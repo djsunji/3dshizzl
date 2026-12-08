@@ -1,6 +1,6 @@
-// Builds the list of capitals (caps.js): one capital per country, German names, coordinates rounded to 1'.
+// Builds the list of capitals (caps.js): one capital per country, English names (German ones as search words), coordinates rounded to 1'.
 // Usage: node build_caps.js <ne_110m_populated_places.geojson> <cities.json> [out]
-// Sources (read as data only): Natural Earth populated places (which city is a capital, German names),
+// Sources (read as data only): Natural Earth populated places (which city is a capital, English and German names),
 // GeoNames via the npm package cities.json (coordinates of the city centre).
 const fs = require('fs');
 const [, , nePath, gnPath, outPath = __dirname + '/build/caps.js'] = process.argv;
@@ -20,14 +20,18 @@ const ADD = [
   ['NR', 'NRU', 'Nauru', 'Yaren', 'Yaren'],                     // seat of government, Nauru has no official capital
   ['PS', 'PSX', 'Palestine', 'Ramallah', 'Ramallah']            // seat of the administration
 ];
+// English names shown on the page, where Natural Earth or the region names of the browser differ from common usage
+const CITY_EN = { ATG: 'St John’s', KAZ: 'Astana', KWT: 'Kuwait City', TKM: 'Ashgabat', PLW: 'Ngerulmud', TON: 'Nuku’alofa', LKA: 'Sri Jayewardenepura Kotte', USA: 'Washington', KIR: 'Tarawa', GRD: 'St George’s' };
+const LAND_EN = { CD: 'DR Congo', CG: 'Congo', MM: 'Myanmar', PS: 'Palestine', ST: 'São Tomé and Príncipe' };
 const CITY_DE = { KAZ: 'Astana', KWT: 'Kuwait-Stadt', TKM: 'Aschgabat', PLW: 'Ngerulmud', TON: 'Nuku’alofa', LKA: 'Sri Jayewardenepura Kotte', USA: 'Washington' };
 const CITY_GN = { KAZ: ['Astana'], PLW: ['Ngerulmud'], MMR: ['Nay Pyi Taw'], PAN: ['Panama', 'Panamá'], FSM: ['Palikir - National Government Center', 'Palikir'], LKA: ['Sri Jayewardenepura Kotte'], MNG: ['Ulan Bator'], KIR: ['Tarawa', 'Bairiki Village', 'Bairiki'], VAT: ['Vatican City'], TON: ['Nuku‘alofa', "Nuku'alofa"], DNK: ['Copenhagen'], USA: ['Washington'] };
 const LAND_DE = { MD: 'Moldova', PS: 'Palästina' };
-// extra search words (German everyday names, abbreviations)
+// extra search words (other English names, German everyday names, abbreviations)
+const WORDS_EN = { CI: 'Ivory Coast', GB: 'Great Britain England UK', US: 'USA America', CZ: 'Czech Republic', SZ: 'Swaziland', TL: 'East Timor', CV: 'Cabo Verde', CD: 'Democratic Republic Kinshasa Zaire', CG: 'Republic Brazzaville', MM: 'Burma', TR: 'Turkey', VA: 'Holy See', MK: 'Macedonia', AE: 'UAE Emirates', KR: 'Korea', RU: 'Russian Federation', PS: 'West Bank', KZ: 'Nur-Sultan', BI: 'Bujumbura', GQ: 'Malabo', PW: 'Melekeok', NL: 'Holland', BY: 'Belarus' };
 const WORDS = { CI: 'Elfenbeinküste', GB: 'Grossbritannien England UK', US: 'USA Amerika', NL: 'Holland', BY: 'Weissrussland', MM: 'Burma Birma', SZ: 'Swasiland', TL: 'Timor-Leste', CV: 'Cabo Verde Kap Verde', AE: 'VAE Emirate', CD: 'Demokratische Republik Kongo DR Kongo Zaire', CG: 'Republik Kongo', MD: 'Moldau Moldawien', CZ: 'Tschechische Republik', KR: 'Korea', MK: 'Mazedonien', VA: 'Vatikan Heiliger Stuhl', RU: 'Russische Föderation', DJ: 'Djibouti', RW: 'Rwanda', ZW: 'Simbabwe', BW: 'Botsuana', KG: 'Kirgistan', BN: 'Brunei Darussalam', SB: 'Salomonen', GQ: 'Malabo', BI: 'Bujumbura', KZ: 'Nur-Sultan', PW: 'Melekeok', IL: '', PS: 'Palestine Westjordanland' };
 const NO_ALT = new Set(['MAR', 'JPN', 'ISR', 'PHL', 'NGA']);   // former, seasonal or disputed "capital alt" entries are not offered as search words
 
-const de = new Intl.DisplayNames(['de-CH'], { type: 'region' });
+const de = new Intl.DisplayNames(['de-CH'], { type: 'region' }), en = new Intl.DisplayNames(['en-GB'], { type: 'region' });
 const byCountry = new Map();
 for (const p of ne) {
   if (!/^Admin-0 capital/.test(p.FEATURECLA) || SKIP.has(p.ADM0_A3)) continue;
@@ -53,18 +57,18 @@ for (const [a3, list] of byCountry) {
   const g = coords(iso2, names, [p.lat, p.lon]);
   if (!g || g.d > 40) report.push('NO MATCH ' + a3 + ' ' + p.NAME + (g ? ' nearest name match ' + g.name + ' at ' + g.d.toFixed(0) + ' km' : ''));
   const others = NO_ALT.has(a3) ? [] : list.filter(q => q !== p).flatMap(q => [q.NAME_DE, q.NAME]);
-  rows.push({ iso2, land: LAND_DE[iso2] || de.of(iso2), city: CITY_DE[a3] || p.NAME_DE || p.NAME, en: [p.ADM0NAME, p.NAME_EN || p.NAME, p.NAMEASCII, ...others, WORDS[iso2] || ''], lat: g ? g.lat : p.lat, lon: g ? g.lon : p.lon, d: g ? g.d : -1, pop: p.POP_MAX, src: g ? 'GeoNames' : 'Natural Earth' });
+  rows.push({ iso2, land: LAND_EN[iso2] || en.of(iso2).replace(' & ', ' and '), city: CITY_EN[a3] || p.NAME_EN || p.NAME, alt: [p.ADM0NAME, p.NAME, p.NAMEASCII, LAND_DE[iso2] || de.of(iso2), CITY_DE[a3] || p.NAME_DE || '', ...others, WORDS_EN[iso2] || '', WORDS[iso2] || ''], lat: g ? g.lat : p.lat, lon: g ? g.lon : p.lon, d: g ? g.d : -1, pop: p.POP_MAX, src: g ? 'GeoNames' : 'Natural Earth' });
 }
-for (const [iso2, a3, en, name, cityDe] of ADD) {
+for (const [iso2, a3, ename, name, cityDe] of ADD) {
   const g = coords(iso2, [name], null); if (!g) throw new Error('not in GeoNames: ' + name);
   const old = (byCountry.get(a3) || []).flatMap(q => [q.NAME_DE, q.NAME]);
-  rows.push({ iso2, land: LAND_DE[iso2] || de.of(iso2), city: cityDe, en: [en, name, ...old, WORDS[iso2] || ''], lat: g.lat, lon: g.lon, d: 0, pop: 50000, src: 'GeoNames' });
+  rows.push({ iso2, land: LAND_EN[iso2] || en.of(iso2).replace(' & ', ' and '), city: name, alt: [ename, LAND_DE[iso2] || de.of(iso2), cityDe, ...old, WORDS_EN[iso2] || '', WORDS[iso2] || ''], lat: g.lat, lon: g.lon, d: 0, pop: 50000, src: 'GeoNames' });
 }
-const coll = new Intl.Collator('de');
+const coll = new Intl.Collator('en');
 rows.sort((a, b) => coll.compare(a.land, b.land));
 const out = rows.map(r => {
   const shown = fold(r.land + ' ' + r.city).split(' ');
-  const extra = [...new Set(r.en.flatMap(s => fold(s).split(' ')).filter(w => w && !shown.includes(w) && !['and', 'the', 'of', 'city', 'saint'].includes(w)))].join(' ');
+  const extra = [...new Set(r.alt.flatMap(s => fold(s).split(' ').concat(fold(String(s || '').replace(/[äÄ]/g, 'ae').replace(/[öÖ]/g, 'oe').replace(/[üÜ]/g, 'ue')).split(' '))).filter(w => w && !shown.includes(w) && !['and', 'the', 'of', 'city', 'saint', 'und', 'die', 'der', 'stadt'].includes(w)))].join(' ');
   return [r.land, r.city, extra, Math.round(r.lat * 60), Math.round(r.lon * 60), Math.max(3, Math.min(7, Math.floor(Math.log10(Math.max(r.pop, 1000)))))];
 });
 fs.writeFileSync(outPath, 'window.CAPS=' + JSON.stringify(out) + ';\n');

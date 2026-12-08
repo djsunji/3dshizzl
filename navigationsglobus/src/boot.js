@@ -5,9 +5,9 @@ function start(data) {
   try { sq = JSON.parse(localStorage.getItem(QKEY) || 'null'); } catch (e) { sq = null; }
   restore(data && data.S ? data.S : stored); quizRestore(data && data.Q ? data.Q : sq);
   if (data && data.view && isFinite(data.view.lon) && isFinite(data.view.lat) && isFinite(data.view.zoom)) Object.assign(view, { lon: +data.view.lon, lat: clamp(+data.view.lat, -90, 90), zoom: clamp(+data.view.zoom, .45, 7) });
-  applyLook(); applySolo(); readColours(); initGL(); if (S.real) loadEarth(); applyReal();
+  applyLook(); applySolo(); applyOpen(); readColours(); initGL(); if (S.real) loadEarth(); applyReal();
   $('snap').checked = S.snap; $('kca').checked = S.ca; $('kcone').checked = S.cone; $('kcaps').checked = S.caps;
-  $('wmmdate').textContent = new Date().toLocaleDateString('de-CH', { month: 'long', year: 'numeric' });
+  $('wmmdate').textContent = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   if (S.mode === 'quiz') quizEnter(); else quizMark();
   fields(); timeFields(); render();
   const figObs = new ResizeObserver(resize); figObs.observe(fig);

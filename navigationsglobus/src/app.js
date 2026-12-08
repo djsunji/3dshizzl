@@ -1,8 +1,9 @@
 // ---------- state ----------
 const $ = id => document.getElementById(id);
 const KEY = 'navglobus.v1', MODES = ['pos', 'dep', 'conv', 'gc', 'var', 'chart', 'time', 'quiz'];
+const DKEYS = ['coord', 'opts', 'calc', 'theory', 'qmore', 'all', 'help', 'about'];   // folded parts of the panel, by kind
 const nowUTC = () => { const d = new Date(); return { day: Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()), tm: floor((d.getUTCHours() * 60 + d.getUTCMinutes()) / 5) * 5 }; };
-const S = Object.assign({ A: { lat: 47 + 28 / 60, lon: 8.55 }, B: { lat: 40 + 38 / 60, lon: -(73 + 47 / 60) }, mode: 'dep', proj: 'lamb', p0: null, ca: true, cone: false, snap: true, caps: true, look: '', real: false, solo: false }, nowUTC());
+const S = Object.assign({ A: { lat: 47 + 28 / 60, lon: 8.55 }, B: { lat: 40 + 38 / 60, lon: -(73 + 47 / 60) }, mode: 'dep', proj: 'lamb', p0: null, ca: true, cone: false, snap: true, caps: true, look: '', real: true, solo: false, open: {} }, nowUTC());
 const view = { lon: -30, lat: 15, zoom: 1 };
 let c = nav(S.A, S.B), userView = false, anim = null, raf = 0;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,10 +15,13 @@ function restore(o) {
   if (MODES.includes(o.mode)) S.mode = o.mode;
   if (['merc', 'lamb', 'ps'].includes(o.proj)) S.proj = o.proj;
   S.p0 = isFinite(o.p0) && o.p0 !== null && abs(o.p0) >= 5 && abs(o.p0) <= 85 ? +o.p0 : null;
-  for (const k of ['ca', 'cone', 'snap', 'caps', 'real', 'solo']) if (typeof o[k] === 'boolean') S[k] = o[k];
+  for (const k of ['ca', 'cone', 'snap', 'caps']) if (typeof o[k] === 'boolean') S[k] = o[k];
+  if (o.v >= 2 && typeof o.real === 'boolean') S.real = o.real;   // before version 2 the flat chart colours were the default: the satellite image is now
   if (o.look === 'light' || o.look === 'dark' || o.look === '') S.look = o.look;
+  if (o.open && typeof o.open === 'object') for (const k of DKEYS) if (typeof o.open[k] === 'boolean') S.open[k] = o.open[k];
 }
-const snapshot = () => ({ A: S.A, B: S.B, mode: S.mode, proj: S.proj, p0: S.p0, ca: S.ca, cone: S.cone, snap: S.snap, caps: S.caps, look: S.look, real: S.real, solo: S.solo });
+// full screen (S.solo) is not kept: a reload starts with the menu
+const snapshot = () => ({ v: 2, A: S.A, B: S.B, mode: S.mode, proj: S.proj, p0: S.p0, ca: S.ca, cone: S.cone, snap: S.snap, caps: S.caps, look: S.look, real: S.real, open: S.open });
 function save() { try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) { /* storage may be unavailable */ } }
 const VM = () => S.mode === 'quiz' ? quizMode() : S.mode;   // the topic whose construction is on the globe
 
@@ -29,7 +33,7 @@ const CAPS = (Array.isArray(window.CAPS) ? window.CAPS : []).map((q, i) => {
   return { i, land: q[0], city: q[1], lat, lon, v: V(lat, lon), r: q[5], fl: foldT(q[0]), fc: foldT(q[1]), key: foldT(name + ' ' + q[2]) + ' ' + fold2(name) };
 });
 const capAt = p => CAPS.find(k => abs(k.lat - p.lat) < 1e-6 && abs(k.lon - p.lon) < 1e-6) || null;
-function capSearch(text) {                               // country or capital, German or English, words in any order; best matches first
+function capSearch(text) {                               // country or capital, English or German, words in any order; best matches first
   const q = foldT(text), q2 = fold2(text); if (!q) return CAPS.slice();
   const ws = q.split(' '), ws2 = q2.split(' '), out = [];
   for (const k of CAPS) {
@@ -373,7 +377,7 @@ function axis() {                                        // the earth's axis as 
     line3(pts, { c: css('ink'), w: 2.2 });
     const tip = [0, 0, s * 1.17]; if (hidden(tip)) continue;
     const p = P(tip); ctx.beginPath(); ctx.arc(p[0], p[1], 3, 0, 7); ctx.fillStyle = css('ink'); ctx.fill();
-    lab(s > 0 ? 'Nordpol' : 'Südpol', [0, 0, s * 1.17], { space: true, dy: s * (P([0, 0, s])[1] < p[1] ? 14 : -14), pri: 6, f: '800 13px' });
+    lab(s > 0 ? 'North Pole' : 'South Pole', [0, 0, s * 1.17], { space: true, dy: s * (P([0, 0, s])[1] < p[1] ? 14 : -14), pri: 6, f: '800 13px' });
   }
 }
 function capitals() {                                    // capitals as small dots; names appear with zoom, by size of the city
@@ -415,9 +419,9 @@ function points() {
 // ---------- topics: what is drawn on the globe ----------
 function depRows() {
   const rows = [];
-  if (abs(c.dlat) < 1e-9) rows.push({ lat: S.A.lat, name: 'Breite', main: true, f: .5 });
-  else rows.push({ lat: S.A.lat, name: 'Breite A', f: .26 }, { lat: S.B.lat, name: 'Breite B', f: .74 }, { lat: c.mlat, name: 'Mittelbreite', main: true, f: .5 });
-  if (!rows.some(r => abs(r.lat) < 1e-9)) rows.push({ lat: 0, name: 'Äquator', eq: true, f: .5 });
+  if (abs(c.dlat) < 1e-9) rows.push({ lat: S.A.lat, name: 'Latitude', main: true, f: .5 });
+  else rows.push({ lat: S.A.lat, name: 'Latitude A', f: .26 }, { lat: S.B.lat, name: 'Latitude B', f: .74 }, { lat: c.mlat, name: 'Mean latitude', main: true, f: .5 });
+  if (!rows.some(r => abs(r.lat) < 1e-9)) rows.push({ lat: 0, name: 'Equator', eq: true, f: .5 });
   return rows;
 }
 let MAG = null;
@@ -456,7 +460,7 @@ function tangentCone(phi, lons, fan) {                   // cone touching the gl
   }
   if (up === s0) {
     const apex = [0, 0, s / sin(f)];
-    if (!hidden(apex)) { const p = P(apex); ctx.beginPath(); ctx.arc(p[0], p[1], 3.5, 0, 7); ctx.fillStyle = css('ink'); ctx.fill(); lab('Kegelspitze', apex, { space: true, al: 'l', dx: 9, pri: 7 }); }
+    if (!hidden(apex)) { const p = P(apex); ctx.beginPath(); ctx.arc(p[0], p[1], 3.5, 0, 7); ctx.fillStyle = css('ink'); ctx.fill(); lab('Cone apex', apex, { space: true, al: 'l', dx: 9, pri: 7 }); }
     return apex;
   }
   return null;
@@ -477,9 +481,9 @@ const DRAW = {
       lab('ch.long ' + fDM(c.dlon) + ' ' + (c.dlon > 0 ? 'E' : 'W'), at(p, .5), { c: css('dep'), pri: 9, dy: c.dlat >= 0 ? -19 : 19, f: '800 14px', tag: true });
     }
     if (hasLat && hasLon) dot2(V(B.lat, A.lon), 4.5, css('paper'), css('ink'));
-    lab('Äquator', V(0, view.lon + 24 / view.zoom), { dy: -10, pri: 3 });
-    lab('Nullmeridian', V(view.lat + 24 / view.zoom, 0), { al: 'l', dx: 7, pri: 3 });
-    lab('Datumsgrenze 180°', V(view.lat + 24 / view.zoom, 180), { al: 'l', dx: 7, pri: 3 });
+    lab('Equator', V(0, view.lon + 24 / view.zoom), { dy: -10, pri: 3 });
+    lab('Prime meridian', V(view.lat + 24 / view.zoom, 0), { al: 'l', dx: 7, pri: 3 });
+    lab('Date line 180°', V(view.lat + 24 / view.zoom, 180), { al: 'l', dx: 7, pri: 3 });
   },
   dep() {
     const { A, B } = S; if (abs(c.dlon) < 1e-9) return;
@@ -487,7 +491,7 @@ const DRAW = {
     for (const r of depRows()) {
       const p = par(r.lat, A.lon, c.dlon, 1.5);
       sph(p, { c: css('dep'), w: r.main ? 6 : r.eq ? 2.5 : 3.5, dash: r.eq ? [7, 6] : null, back: .3 });
-      lab((r.eq ? 'Äquator' : sLat(r.lat)) + ': ' + fNM(c.dep(r.lat)), at(p, r.f), { c: css('dep'), pri: r.main ? 9 : r.eq ? 6 : 7, dy: r.main ? 21 : 16, f: r.main ? '800 15px' : '600 13px', tag: r.main });
+      lab((r.eq ? 'Equator' : sLat(r.lat)) + ': ' + fNM(c.dep(r.lat)), at(p, r.f), { c: css('dep'), pri: r.main ? 9 : r.eq ? 6 : 7, dy: r.main ? 21 : 16, f: r.main ? '800 15px' : '600 13px', tag: r.main });
     }
   },
   conv() {
@@ -506,8 +510,8 @@ const DRAW = {
       sector(c.b, 0, c.dT, r * 1.45, { c: css('gc'), w: 2, fill: css('gc', .34) });
       arrow(c.b, c.dT, L, { c: css('ink', .8), w: 1.6, dash: [4, 3] });
       const tip = P(dest(c.b, c.dT, L * 1.06)), sd = c.dT > 0 ? 1 : -1;
-      if (tip[2] > HZ) lab('Nord von A', null, { xy: [tip[0] + sd * 6, tip[1] - 6], al: sd > 0 ? 'l' : 'r', pri: 6 });
-      lab('Convergency ' + (fDeg(c.conv) === fDeg(abs(c.dT)) ? '' : 'exakt ') + fDeg(abs(c.dT)), dest(c.b, c.dT / 2, L * 1.62), { c: css('gc'), pri: 9, f: '800 14px', tag: true });
+      if (tip[2] > HZ) lab('A’s north', null, { xy: [tip[0] + sd * 6, tip[1] - 6], al: sd > 0 ? 'l' : 'r', pri: 6 });
+      lab('Convergency ' + fDeg(abs(c.dT)) + (fDeg(c.conv) === fDeg(abs(c.dT)) ? '' : ' (exact)'), dest(c.b, c.dT / 2, L * 1.62), { c: css('gc'), pri: 9, f: '800 14px', tag: true });
     }
     for (const g of [c.a, c.b]) {
       arrow(g, 0, L, { c: css('ink'), w: 2 });
@@ -521,7 +525,7 @@ const DRAW = {
         sector(g, t, t + d, r * 2, { c: css('rl'), w: 2.5 });
         const m = P(dest(g, t + d / 2, r * 2)), o = P(dest(g, t + d * 1.5, r * 2)); if (m[2] <= HZ + .015) continue;
         const L = hypot(o[0] - m[0], o[1] - m[1]) || 1, nx = (o[0] - m[0]) / L, ny = (o[1] - m[1]) / L;   // label beside the arc, on the rhumb line's side first
-        lab('CA ' + (fDeg(c.ca) === fDeg(abs(d)) ? '' : 'exakt ') + fDeg(abs(d)), null, { xy: [m[0] + nx * 16, m[1] + ny * 14], c: css('rl'), pri: 8, alts: [[m[0] - nx * 16, m[1] - ny * 14, 'c']] });
+        lab('CA ' + fDeg(abs(d)) + (fDeg(c.ca) === fDeg(abs(d)) ? '' : ' (exact)'), null, { xy: [m[0] + nx * 16, m[1] + ny * 14], c: css('rl'), pri: 8, alts: [[m[0] - nx * 16, m[1] - ny * 14, 'c']] });
       }
     }
   },
@@ -538,8 +542,8 @@ const DRAW = {
     labAt(fTrk(c.t1), c.a, dest(c.a, c.t1 + 180, r * 1.7), { c: css('gc'), pri: 8, fb: 1 });
     labAt(fTrk(c.t2), c.b, dest(c.b, c.t2, r * 1.7), { c: css('gc'), pri: 8, fb: 1 });
     for (const f of [.25, .75]) { const g = gcPoint(c, c.d * f); dot2(g, 3.5, css('gc')); lab(fTrk(gcTrack(c, c.d * f)), g, { c: css('gc'), dy: -up * 14, pri: 6 }); }
-    lab('Grosskreis ' + fNM(c.nm), at(gp, .5), { c: css('gc'), dy: up * 19, pri: 9, f: '800 14px', tag: true });
-    lab('Kursgleiche ' + fNM(c.rlNM) + ', ' + fTrk(c.rlT), at(rp, .5), { c: css('rl'), dy: -up * 20, pri: 9, f: '800 14px', tag: true });
+    lab('Great circle ' + fNM(c.nm), at(gp, .5), { c: css('gc'), dy: up * 19, pri: 9, f: '800 14px', tag: true });
+    lab('Rhumb line ' + fNM(c.rlNM) + ', ' + fTrk(c.rlT), at(rp, .5), { c: css('rl'), dy: -up * 20, pri: 9, f: '800 14px', tag: true });
     if (c.vx && abs(c.vx.lat) < 89.9) {
       const p = P(c.vx.v);
       if (p[2] > HZ) { ctx.beginPath(); ctx.moveTo(p[0], p[1] - 7); ctx.lineTo(p[0] + 6.5, p[1] + 5); ctx.lineTo(p[0] - 6.5, p[1] + 5); ctx.closePath(); ctx.fillStyle = css('gc'); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = css('paper'); ctx.stroke(); }
@@ -555,8 +559,8 @@ const DRAW = {
       if (S.real && !lv) { ctx.strokeStyle = css('img-case', .5); ctx.lineWidth = lw + 2.6; ctx.stroke(); }
       ctx.strokeStyle = onImg(css(lv === 0 ? 'ink' : lv > 0 ? 'rl' : 'dep', lv === 0 ? 1 : .9)); ctx.lineWidth = lw; ctx.stroke();
     }
-    for (const a of M.anchors) lab(a.L ? abs(a.L) + '°' + (a.L > 0 ? 'E' : 'W') : 'Agone 0°', a.g, { c: css(a.L === 0 ? 'ink' : a.L > 0 ? 'rl' : 'dep'), pri: a.L === 0 ? 4 : 2, f: a.L === 0 ? '800 13px' : '600 13px' });
-    for (const [q, name] of [[M.np, 'Magnetischer Nordpol'], [M.sp, 'Magnetischer Südpol']]) {
+    for (const a of M.anchors) lab(a.L ? abs(a.L) + '°' + (a.L > 0 ? 'E' : 'W') : 'Agonic 0°', a.g, { c: css(a.L === 0 ? 'ink' : a.L > 0 ? 'rl' : 'dep'), pri: a.L === 0 ? 4 : 2, f: a.L === 0 ? '800 13px' : '600 13px' });
+    for (const [q, name] of [[M.np, 'Magnetic north pole'], [M.sp, 'Magnetic south pole']]) {
       const g = V(q.lat, q.lon), p = P(g); if (p[2] <= HZ) continue;
       ctx.beginPath(); ctx.moveTo(p[0], p[1] - 8); ctx.lineTo(p[0] + 6, p[1]); ctx.lineTo(p[0], p[1] + 8); ctx.lineTo(p[0] - 6, p[1]); ctx.closePath();
       ctx.fillStyle = css('gc'); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = css('paper'); ctx.stroke();
@@ -576,28 +580,28 @@ const DRAW = {
   chart() {
     const { A } = S, s = c.mlat < 0 ? -1 : 1, o = { c: css('ink', .5), w: 1 }, rim = { c: css('ink', .65), w: 1.2 };
     if (!c.same) { sph(rlPath(A, c, 90), { c: css('rl'), w: 3, back: .3 }); sph(gcPath(c, 0, c.d, 90), { c: css('gc'), w: 3.5, back: .3 }); }
-    if (S.proj === 'lamb') { tangentCone(P0(), null, false); lab('Bezugsbreitenkreis ' + sLat(P0()), V(P0(), view.lon), { c: css('dep'), dy: 14, pri: 7, f: '800 13px' }); }
+    if (S.proj === 'lamb') { tangentCone(P0(), null, false); lab('Parallel of origin ' + sLat(P0()), V(P0(), view.lon), { c: css('dep'), dy: 14, pri: 7, f: '800 13px' }); }
     else if (S.proj === 'merc') {
       const h = 1.15, ring = z => { const q = []; for (let lo = 0; lo <= 360; lo += 5) q.push([cos(lo * RAD), sin(lo * RAD), z]); return q; };
       for (let lo = 0; lo < 360; lo += 15) { const q = []; for (let i = 0; i <= 16; i++) q.push([cos(lo * RAD), sin(lo * RAD), -h + 2 * h * i / 16]); line3(q, o); }
       line3(ring(h), rim); line3(ring(-h), rim); sph(par(0), { c: css('dep'), w: 3 });
-      lab('Berührungskreis: Äquator', V(0, view.lon), { c: css('dep'), dy: 14, pri: 7, f: '800 13px' });
+      lab('Tangent at the equator', V(0, view.lon), { c: css('dep'), dy: 14, pri: 7, f: '800 13px' });
     } else {
       const R1 = 1.25;
       for (let lo = 0; lo < 360; lo += 15) { const q = []; for (let i = 0; i <= 12; i++) q.push([R1 * i / 12 * cos(lo * RAD), R1 * i / 12 * sin(lo * RAD), s]); line3(q, o); }
       for (const rr of [.42, .84, R1]) { const q = []; for (let lo = 0; lo <= 360; lo += 5) q.push([rr * cos(lo * RAD), rr * sin(lo * RAD), s]); line3(q, rr === R1 ? rim : o); }
-      lab('Projektionsebene am ' + (s > 0 ? 'Nordpol' : 'Südpol'), [R1 * cos((view.lon - 62) * RAD), R1 * sin((view.lon - 62) * RAD), s], { space: true, al: 'r', dx: -8, dy: s * 8, c: css('dep'), pri: 7, f: '800 13px' });
+      lab('Projection plane at the ' + (s > 0 ? 'North Pole' : 'South Pole'), [R1 * cos((view.lon - 62) * RAD), R1 * sin((view.lon - 62) * RAD), s], { space: true, al: 'r', dx: -8, dy: s * 8, c: css('dep'), pri: 7, f: '800 13px' });
     }
   },
   time() {
     const sn = sun(S.day + S.tm * 6e4), sv = V(sn.dec, sn.lon), u = nrm(cross(sv, abs(sv[2]) > .99 ? [1, 0, 0] : [0, 0, 1])), w = cross(sv, u);
     const circ = ang => { const o = []; for (let i = 0; i <= 120; i++) o.push(lin(sv, lin(u, w, cos(i * 3 * RAD), sin(i * 3 * RAD)), cos(ang * RAD), sin(ang * RAD))); return o; };
-    for (const [la, name] of [[23.44, 'Nördlicher Wendekreis'], [-23.44, 'Südlicher Wendekreis'], [66.56, 'Nördlicher Polarkreis'], [-66.56, 'Südlicher Polarkreis']]) {
+    for (const [la, name] of [[23.44, 'Tropic of Cancer'], [-23.44, 'Tropic of Capricorn'], [66.56, 'Arctic Circle'], [-66.56, 'Antarctic Circle']]) {
       sph(par(la), { c: css('dep', .9), w: 1.3, dash: [7, 5] }); lab(name, V(la, view.lon + 18 / view.zoom), { c: css('dep'), dy: -10, pri: 3 });
     }
     sph(circ(90), { c: css('ink'), w: 1.8 }); sph(circ(96), { c: css('ink', .8), w: 1.2, dash: [5, 4] });
     sph(mer(sn.lon), { c: css('sun'), w: 2.5 });
-    lab('Mittag (wahre Sonnenzeit)', V(sn.dec + (sn.dec > 0 ? -1 : 1) * 30 / view.zoom, sn.lon), { al: 'l', dx: 7, pri: 4 });
+    lab('Noon (apparent solar time)', V(sn.dec + (sn.dec > 0 ? -1 : 1) * 30 / view.zoom, sn.lon), { al: 'l', dx: 7, pri: 4 });
     for (const q of [S.A, S.B]) sph(mer(q.lon), { c: css('ink', .9), w: 1.5 });
     const p = P(sv);
     if (p[2] > HZ) {
@@ -605,7 +609,7 @@ const DRAW = {
       for (let i = 0; i < 8; i++) { const a = i * PI / 4; ctx.moveTo(p[0] + 12 * cos(a), p[1] + 12 * sin(a)); ctx.lineTo(p[0] + 18 * cos(a), p[1] + 18 * sin(a)); }
       ctx.stroke(); ctx.beginPath(); ctx.arc(p[0], p[1], 8.5, 0, 7); ctx.fillStyle = css('sun'); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = css('ink'); ctx.stroke();
       blocks.push([p[0] - 19, p[1] - 19, p[0] + 19, p[1] + 19]);
-      lab('Sonne im Zenit', sv, { dy: -29, pri: 7, f: '800 13px' });
+      lab('Sun overhead', sv, { dy: -29, pri: 7, f: '800 13px' });
     }
     for (const [g, q] of [[c.a, S.A], [c.b, S.B]]) { const s = P(g); lab('LMT ' + fHM(S.tm / 60 + q.lon / 15), g, { al: 'l', dx: 42, dy: -17, pri: 9, f: '800 14px', tag: true, alts: [[s[0] - 14, s[1] - 17, 'r'], [s[0], s[1] + 24, 'c']] }); }
   },
@@ -672,107 +676,107 @@ const hm0 = h => { const t = round(abs(h) * 60); return floor(t / 60) + ':' + St
 const sg = v => (v < 0 ? '−' : '+') + NB;
 function setRead(a, b) { ['l', 'v', 's'].forEach((k, i) => { $('r1' + k).textContent = a[i]; $('r2' + k).textContent = b[i]; }); }
 function evText(e, lon) {                                // sunrise/sunset pair as local mean time and UTC
-  if (e.rise === 'day') return ['Polartag', 'Sonne geht nicht unter'];
-  if (e.rise === 'night') return ['Polarnacht', 'Sonne geht nicht auf'];
-  const h = t => (t - S.day) / 36e5, mark = t => h(t) < 0 ? ' (Vortag)' : h(t) >= 24 ? ' (Folgetag)' : '';
+  if (e.rise === 'day') return ['Polar day', 'The sun does not set'];
+  if (e.rise === 'night') return ['Polar night', 'The sun does not rise'];
+  const h = t => (t - S.day) / 36e5, mark = t => h(t) < 0 ? ' (day before)' : h(t) >= 24 ? ' (next day)' : '';
   return [fHM(h(e.rise) + lon / 15) + ' / ' + fHM(h(e.set) + lon / 15), fHM(h(e.rise)) + mark(e.rise) + ' / ' + fHM(h(e.set)) + mark(e.set)];
 }
 const PANEL = {
   pos() {
     const { A, B } = S, over = abs(B.lon - A.lon) > 180;
-    setRead(['Breitenunterschied (ch.lat)', fDM(c.dlat) + NB + NS(c.dlat), 'entspricht ' + fNM(abs(c.dlat) * 60) + ' entlang des Meridians'],
-      ['Längenunterschied (ch.long)', fDM(c.dlon) + NB + EW(c.dlon), over ? 'kürzerer Weg über die Datumsgrenze' : 'kürzerer Weg von A nach B']);
-    return li('ch.lat = Breite B − Breite A = ' + fLat(B.lat) + ' − ' + fLat(A.lat), fDM(c.dlat) + NB + NS(c.dlat), 't')
-      + li('als Distanz: ' + fInt(abs(c.dlat) * 60) + '′ × 1 NM je Bogenminute', fNM(abs(c.dlat) * 60))
-      + li('ch.long = Länge B − Länge A = ' + fLon(B.lon) + ' − ' + fLon(A.lon) + (over ? ', über 180° gerechnet' : ''), fDM(c.dlon) + NB + EW(c.dlon), 't')
-      + li('Mittelbreite = (Breite A + Breite B) ÷ 2', fLat(c.mlat));
+    setRead(['Change of latitude (ch.lat)', fDM(c.dlat) + NB + NS(c.dlat), fNM(abs(c.dlat) * 60) + ' along the meridian'],
+      ['Change of longitude (ch.long)', fDM(c.dlon) + NB + EW(c.dlon), over ? 'shorter way, across the date line' : 'shorter way from A to B']);
+    return li('ch.lat = lat B − lat A = ' + fLat(B.lat) + ' − ' + fLat(A.lat), fDM(c.dlat) + NB + NS(c.dlat), 't')
+      + li('As a distance: ' + fInt(abs(c.dlat) * 60) + '′ × 1 NM per minute of arc', fNM(abs(c.dlat) * 60))
+      + li('ch.long = long B − long A = ' + fLon(B.lon) + ' − ' + fLon(A.lon) + (over ? ', taken across 180°' : ''), fDM(c.dlon) + NB + EW(c.dlon), 't')
+      + li('Mean latitude = (lat A + lat B) ÷ 2', fLat(c.mlat));
   },
   dep() {
-    const rows = depRows(), main = rows.find(r => r.main), mix = S.A.lat * S.B.lat < 0;
-    setRead(['Departure auf ' + (rows.length > 2 ? 'Mittelbreite ' : 'Breite ') + sLat(main.lat), fNM(c.dep(main.lat)), fInt(c.dlm) + '′ × cos ' + fDeg(abs(main.lat), 2)],
-      ['Längenunterschied (ch.long)', fDM(c.dlon) + NB + EW(c.dlon), 'am Äquator ' + fNM(c.dlm)]);
-    let h = li('ch.long = ' + fDM(c.dlon) + ' = ' + fInt(abs(c.dlon)) + ' × 60′ + ' + mm(dm(c.dlon)[1]) + '′', fInt(c.dlm) + '′')
-      + li('Departure (NM) = ch.long (′) × cos Breite', '');
+    const rows = depRows(), main = rows.find(r => r.main), mix = S.A.lat * S.B.lat < 0, q = dm(c.dlon);
+    setRead(['Departure on ' + (rows.length > 2 ? 'mean latitude ' : 'latitude ') + sLat(main.lat), fNM(c.dep(main.lat)), fInt(c.dlm) + '′ × cos ' + fDeg(abs(main.lat), 2)],
+      ['Change of longitude (ch.long)', fDM(c.dlon) + NB + EW(c.dlon), fNM(c.dlm) + ' at the equator']);
+    let h = li('ch.long = ' + fDM(c.dlon) + ' = ' + q[0] + ' × 60′ + ' + mm(q[1]) + '′', fInt(c.dlm) + '′')
+      + li('Departure (NM) = ch.long (′) × cos latitude', '');
     for (const r of rows) h += li(r.name + ' ' + (r.eq ? '0°' : sLat(r.lat)) + ': ' + fInt(c.dlm) + ' × ' + cos(r.lat * RAD).toFixed(4), fNM(c.dep(r.lat)), r.main ? 't' : '');
-    if (abs(c.dlat) > 1e-9) h += li('Ost-West-Anteil der Kursgleiche, exakt', fNM(c.ew));
-    if (mix) h += li('A und B liegen auf verschiedenen Halbkugeln: Die Mittelbreite sagt hier wenig aus, massgebend ist der exakte Ost-West-Anteil.', '', 'n');
+    if (abs(c.dlat) > 1e-9) h += li('East-west part of the rhumb line, exact', fNM(c.ew));
+    if (mix) h += li('A and B are in different hemispheres: the mean latitude says little here, the exact east-west part counts.', '', 'n');
     return h;
   },
   conv() {
-    const hemi = abs(c.mlat) < 1e-9 ? 'Mittelbreite 0°: Zunahme und Abnahme heben sich auf' : (c.mlat > 0 ? 'Nordhalbkugel' : 'Südhalbkugel') + ', Flug nach ' + (c.dlon >= 0 ? 'Osten' : 'Westen') + ': Grosskreiskurs nimmt ' + (c.convS > 0 ? 'zu' : 'ab');
+    const hemi = abs(c.mlat) < 1e-9 ? 'Mean latitude 0°: increase and decrease cancel out' : (c.mlat > 0 ? 'Northern' : 'Southern') + ' hemisphere, flying ' + (c.dlon >= 0 ? 'east' : 'west') + ': the great-circle track ' + (c.convS > 0 ? 'increases' : 'decreases');
     const s = c.convS >= 0 ? 1 : -1;
-    setRead(['Convergency', fDeg(c.conv), fDeg(abs(c.dlon), 2) + ' × sin ' + fDeg(abs(c.mlat), 2)], ['Conversion Angle', fDeg(c.ca), 'halbe Convergency']);
-    if (c.same) return li('A und B liegen am selben Ort.', '', 'n');
+    setRead(['Convergency', fDeg(c.conv), fDeg(abs(c.dlon), 2) + ' × sin ' + fDeg(abs(c.mlat), 2)], ['Conversion angle', fDeg(c.ca), 'half the convergency']);
+    if (c.same) return li('A and B are at the same place.', '', 'n');
     return li('ch.long = ' + fDM(c.dlon) + NB + EW(c.dlon), fDeg(abs(c.dlon), 2))
-      + li('Mittelbreite = (' + fLat(S.A.lat) + ' + ' + fLat(S.B.lat) + ') ÷ 2', fLat(c.mlat))
-      + li('Convergency = ch.long × sin Mittelbreite = ' + abs(c.dlon).toFixed(2) + ' × ' + abs(sin(c.mlat * RAD)).toFixed(4), fDeg(c.conv), 't')
-      + li('Conversion Angle = Convergency ÷ 2', fDeg(c.ca), 't')
+      + li('Mean latitude = (' + fLat(S.A.lat) + ' + ' + fLat(S.B.lat) + ') ÷ 2', fLat(c.mlat))
+      + li('Convergency = ch.long × sin mean lat = ' + abs(c.dlon).toFixed(2) + ' × ' + abs(sin(c.mlat * RAD)).toFixed(4), fDeg(c.conv), 't')
+      + li('Conversion angle = convergency ÷ 2', fDeg(c.ca), 't')
       + li(hemi, '', 'n')
-      + li('Grosskreiskurs bei A und bei B, exakt', fTrk(c.t1) + ' / ' + fTrk(c.t2))
-      + li('Convergency exakt = Kursänderung des Grosskreises', sg(c.dT) + fDeg(abs(c.dT)))
-      + li('Kursgleiche ≈ Grosskreiskurs bei A ' + (s > 0 ? '+' : '−') + ' CA = ' + fTrk(c.t1) + ' ' + (s > 0 ? '+' : '−') + ' ' + fDeg(c.ca), fTrk(wrap360(c.t1 + s * c.ca)))
-      + li('Kursgleiche, exakt', fTrk(c.rlT))
-      + li('Conversion Angle exakt bei A und bei B', fDeg(abs(wrap180(c.rlT - c.t1))) + ' / ' + fDeg(abs(wrap180(c.rlT - c.t2))));
+      + li('Great-circle track at A and at B, exact', fTrk(c.t1) + ' / ' + fTrk(c.t2))
+      + li('Exact convergency = change of the great-circle track', sg(c.dT) + fDeg(abs(c.dT)))
+      + li('Rhumb line ≈ great-circle track at A ' + (s > 0 ? '+' : '−') + ' CA = ' + fTrk(c.t1) + ' ' + (s > 0 ? '+' : '−') + ' ' + fDeg(c.ca), fTrk(wrap360(c.t1 + s * c.ca)))
+      + li('Rhumb line track, exact', fTrk(c.rlT))
+      + li('Exact conversion angle at A and at B', fDeg(abs(wrap180(c.rlT - c.t1))) + ' / ' + fDeg(abs(wrap180(c.rlT - c.t2))));
   },
   gc() {
     const more = c.rlNM - c.nm;
-    setRead(['Grosskreis', fNM(c.nm), c.same ? 'A und B am selben Ort' : 'Kurs ' + fTrk(c.t1) + ' bei A, ' + fTrk(c.t2) + ' bei B'],
-      ['Kursgleiche', fNM(c.rlNM), c.same ? '' : 'Kurs ' + fTrk(c.rlT) + ', ' + fNM(more) + ' länger']);
-    if (c.same) return li('A und B liegen am selben Ort.', '', 'n');
+    setRead(['Great circle', fNM(c.nm), c.same ? 'A and B at the same place' : 'track ' + fTrk(c.t1) + ' at A, ' + fTrk(c.t2) + ' at B'],
+      ['Rhumb line', fNM(c.rlNM), c.same ? '' : 'track ' + fTrk(c.rlT) + ', ' + fNM(more) + ' longer']);
+    if (c.same) return li('A and B are at the same place.', '', 'n');
     let h = li('cos d = sin φA × sin φB + cos φA × cos φB × cos ch.long', 'd = ' + fDeg(c.d, 2))
-      + li('Grosskreisdistanz = d × 60 NM', fNM(c.nm) + ' (' + fInt(c.nm * 1.852) + NB + 'km)', 't')
-      + li('Anfangskurs bei A und Endkurs bei B', fTrk(c.t1) + ' / ' + fTrk(c.t2));
-    if (c.anti) h += li('A und B liegen sich fast genau gegenüber: Der Grosskreis ist nicht eindeutig.', '', 'n');
-    if (c.vx) h += li('Vertex, ' + (c.vx.on ? 'auf der Strecke' : 'in der Verlängerung der Strecke'), fLat(c.vx.lat) + ' ' + fLon(c.vx.lon));
-    h += li('Kursgleiche: tan Kurs = ch.long ÷ Unterschied der Mercator-Breiten', fTrk(c.rlT))
-      + li(abs(c.dlat) > 1e-9 ? 'Distanz der Kursgleiche = ch.lat ÷ cos Kurs' : 'Distanz der Kursgleiche = Departure', fNM(c.rlNM), 't')
-      + li('Mehrweg der Kursgleiche', fNM(more) + ' (' + (more / c.nm * 100).toFixed(1) + NB + '%)');
-    if (abs(c.dlat) > 1e-9 && abs(c.dlon) > 1e-9) h += li('Näherung für kurze Strecken: √(ch.lat² + Departure²) auf Mittelbreite', fNM(hypot(c.dlat * 60, c.dep(c.mlat))));
+      + li('Great-circle distance = d × 60 NM', fNM(c.nm) + ' (' + fInt(c.nm * 1.852) + NB + 'km)', 't')
+      + li('Initial track at A, final track at B', fTrk(c.t1) + ' / ' + fTrk(c.t2));
+    if (c.anti) h += li('A and B are almost exactly opposite each other: the great circle is not unique.', '', 'n');
+    if (c.vx) h += li('Vertex, ' + (c.vx.on ? 'on the route' : 'on the extension of the route'), fLat(c.vx.lat) + ' ' + fLon(c.vx.lon));
+    h += li('Rhumb line: tan track = ch.long ÷ difference of meridional parts', fTrk(c.rlT))
+      + li(abs(c.dlat) > 1e-9 ? 'Rhumb line distance = ch.lat ÷ cos track' : 'Rhumb line distance = departure', fNM(c.rlNM), 't')
+      + li('Extra distance on the rhumb line', fNM(more) + ' (' + (more / c.nm * 100).toFixed(1) + NB + '%)');
+    if (abs(c.dlat) > 1e-9 && abs(c.dlon) > 1e-9) h += li('Short-leg approximation: √(ch.lat² + departure²) on the mean latitude', fNM(hypot(c.dlat * 60, c.dep(c.mlat))));
     return h;
   },
   var() {
     const M = ensureMag(), fa = magF(S.A.lat)(S.A.lon), fb = magF(S.B.lat)(S.B.lon);
     const mt = (t, v) => isFinite(t) ? fTrk(wrap360(t - v)) : '–';
-    setRead(['Variation bei A', fVar(fa.d), c.same ? '' : 'TT ' + fTrk(c.t1) + ' wird MT ' + mt(c.t1, fa.d)], ['Variation bei B', fVar(fb.d), c.same ? '' : 'TT ' + fTrk(c.t2) + ' wird MT ' + mt(c.t2, fb.d)]);
-    const pt = (n, q, f, t) => li('Variation bei ' + n + ' (' + fLat(q.lat) + ' ' + fLon(q.lon) + ')', fVar(f.d), 't')
-      + (isFinite(t) ? li('Magnetischer Kurs bei ' + n + ' = TT ' + (f.d < 0 ? '+ Variation West' : '− Variation Ost') + ' = ' + fTrk(t) + ' ' + (f.d < 0 ? '+' : '−') + ' ' + fDeg(abs(f.d)), mt(t, f.d)) : '')
-      + li('Inklination (Dip) und Horizontalkomponente H bei ' + n, fDeg(f.i) + ', ' + (f.h / 1000).toFixed(1) + NB + 'µT');
+    setRead(['Variation at A', fVar(fa.d), c.same ? '' : 'TT ' + fTrk(c.t1) + ' = MT ' + mt(c.t1, fa.d)], ['Variation at B', fVar(fb.d), c.same ? '' : 'TT ' + fTrk(c.t2) + ' = MT ' + mt(c.t2, fb.d)]);
+    const pt = (n, q, f, t) => li('Variation at ' + n + ' (' + fLat(q.lat) + ' ' + fLon(q.lon) + ')', fVar(f.d), 't')
+      + (isFinite(t) ? li('Magnetic track at ' + n + ' = TT ' + (f.d < 0 ? '+ variation west' : '− variation east') + ' = ' + fTrk(t) + ' ' + (f.d < 0 ? '+' : '−') + ' ' + fDeg(abs(f.d)), mt(t, f.d)) : '')
+      + li('Dip and horizontal component H at ' + n, fDeg(f.i) + ', ' + (f.h / 1000).toFixed(1) + NB + 'µT');
     return pt('A', S.A, fa, c.t1) + pt('B', S.B, fb, c.t2)
-      + li('Magnetischer Nordpol (Dip-Pol)', fLat(M.np.lat) + ' ' + fLon(M.np.lon)) + li('Magnetischer Südpol (Dip-Pol)', fLat(M.sp.lat) + ' ' + fLon(M.sp.lon));
+      + li('Magnetic north pole (dip pole)', fLat(M.np.lat) + ' ' + fLon(M.np.lon)) + li('Magnetic south pole (dip pole)', fLat(M.sp.lat) + ' ' + fLon(M.sp.lon));
   },
   chart() {
     const p0 = P0(), k = S.proj, ref = k === 'lamb' ? p0 : k === 'ps' ? (c.mlat < 0 ? -90 : 90) : 0;
     const cc = k === 'merc' ? 0 : k === 'lamb' ? abs(c.dlon) * sin(abs(p0) * RAD) : abs(c.dlon);
-    const name = { merc: 'Mercator', lamb: 'Lambert', ps: 'Polar-stereografisch' }[k];
-    setRead(['Chart Convergency, ' + name, fDeg(cc), k === 'merc' ? 'Meridiane sind parallel' : k === 'lamb' ? fDeg(abs(c.dlon), 2) + ' × sin ' + fDeg(abs(p0), 1) : 'gleich ch.long'],
-      ['Convergency der Erde', fDeg(c.conv), 'auf Mittelbreite ' + sLat(c.mlat)]);
+    const name = { merc: 'Mercator', lamb: 'Lambert', ps: 'polar stereographic' }[k];
+    setRead(['Chart convergency, ' + name, fDeg(cc), k === 'merc' ? 'meridians are parallel' : k === 'lamb' ? fDeg(abs(c.dlon), 2) + ' × sin ' + fDeg(abs(p0), 1) : 'equal to ch.long'],
+      ['Earth convergency', fDeg(c.conv), 'on mean latitude ' + sLat(c.mlat)]);
     $('p0row').hidden = k !== 'lamb'; $('phi0').value = fLat(p0); $('phi0').classList.remove('bad');
     for (const b of $('proj').children) b.setAttribute('aria-pressed', b.dataset.p === k);
     const sc = q => { const v = chartScale(k, q.lat, ref); return isFinite(v) && v < 1e3 ? '×' + v.toFixed(3) : '×∞'; };
-    const txt = { merc: ['Chart Convergency = 0, alle Meridiane sind parallele Geraden', 'Kurve, zum Pol hin gewölbt (hohl zum Äquator)', 'Gerade', 'Massstab bei A und B (1 am Äquator, wächst mit 1 ÷ cos Breite)'],
-      lamb: ['Chart Convergency = ch.long × sin φ0 = ' + abs(c.dlon).toFixed(2) + ' × ' + sin(abs(p0) * RAD).toFixed(4), 'nahezu Gerade, leicht hohl zum Bezugsbreitenkreis', 'Kurve, hohl zum Pol', 'Massstab bei A und B (1 am Bezugsbreitenkreis)'],
-      ps: ['Chart Convergency = ch.long', 'in Polnähe nahezu Gerade, sonst Kurve hohl zum Pol', 'Kurve, hohl zum Pol (Spirale)', 'Massstab bei A und B (1 am Pol)'] }[k];
+    const txt = { merc: ['Chart convergency = 0, all meridians are parallel straight lines', 'Curve, bulging towards the pole (concave to the equator)', 'Straight line', 'Scale at A and B (1 at the equator, grows with 1 ÷ cos lat)'],
+      lamb: ['Chart convergency = ch.long × sin φ0 = ' + abs(c.dlon).toFixed(2) + ' × ' + sin(abs(p0) * RAD).toFixed(4), 'Nearly straight, slightly concave to the parallel of origin', 'Curve, concave to the pole', 'Scale at A and B (1 at the parallel of origin)'],
+      ps: ['Chart convergency = ch.long', 'Nearly straight near the pole, otherwise concave to the pole', 'Curve, concave to the pole (a spiral)', 'Scale at A and B (1 at the pole)'] }[k];
     drawChart(k, ref);
-    return li(txt[0], fDeg(cc), 't') + li('Convergency der Erde auf Mittelbreite ' + sLat(c.mlat), fDeg(c.conv))
-      + li('Grosskreis auf der Karte', txt[1], 'w') + li('Kursgleiche auf der Karte', txt[2], 'w') + li(txt[3], sc(S.A) + ' / ' + sc(S.B))
-      + li('Zum Vergleich: Mercator ' + fDeg(0) + ', Lambert ' + fDeg(abs(c.dlon) * sin(abs(p0) * RAD)) + ', Polar-stereografisch ' + fDeg(abs(c.dlon)), '', 'n');
+    return li(txt[0], fDeg(cc), 't') + li('Earth convergency on mean latitude ' + sLat(c.mlat), fDeg(c.conv))
+      + li('Great circle on the chart', txt[1], 'w') + li('Rhumb line on the chart', txt[2], 'w') + li(txt[3], sc(S.A) + ' / ' + sc(S.B))
+      + li('For comparison: Mercator ' + fDeg(0) + ', Lambert ' + fDeg(abs(c.dlon) * sin(abs(p0) * RAD)) + ', polar stereographic ' + fDeg(abs(c.dlon)), '', 'n');
   },
   time() {
     const t = S.day + S.tm * 6e4, sn = sun(t), ut = S.tm / 60, d = new Date(S.day);
     const off = q => 'UTC ' + (q.lon < 0 ? '−' : '+') + ' ' + hm0(q.lon / 15);
-    setRead(['Mittlere Ortszeit bei A (LMT)', fHM(ut + S.A.lon / 15), off(S.A)], ['Mittlere Ortszeit bei B (LMT)', fHM(ut + S.B.lon / 15), off(S.B)]);
+    setRead(['Local mean time at A (LMT)', fHM(ut + S.A.lon / 15), off(S.A)], ['Local mean time at B (LMT)', fHM(ut + S.B.lon / 15), off(S.B)]);
     $('tmo').textContent = fHM(ut) + ' UTC';
-    const ds = d.toLocaleDateString('de-CH', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
+    const ds = d.toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
     const pt = (n, q) => {
       const r = evText(sunEvents(q.lat, q.lon, S.day, -0.833), q.lon), w = evText(sunEvents(q.lat, q.lon, S.day, -6), q.lon);
       return li('LMT ' + n + ' = UTC ' + (q.lon < 0 ? '−' : '+') + ' ' + fLon(q.lon) + ' ÷ 15 = ' + fHM(ut) + ' ' + (q.lon < 0 ? '−' : '+') + ' ' + hm0(q.lon / 15), fHM(ut + q.lon / 15), 't')
-        + li(n + ': Sonnenaufgang / Sonnenuntergang in LMT', r[0]) + (r[0].includes('/') ? li(n + ': dieselben Zeiten in UTC', r[1]) : li(r[1], '', 'n'))
-        + li(n + ': bürgerliche Dämmerung von / bis in LMT', w[0].includes('/') ? w[0] : w[0] === 'Polartag' ? 'durchgehend hell' : 'keine');
+        + li(n + ': sunrise / sunset in LMT', r[0]) + (r[0].includes('/') ? li(n + ': the same in UTC', r[1]) : li(r[1], '', 'n'))
+        + li(n + ': civil twilight from / to in LMT', w[0].includes('/') ? w[0] : w[0] === 'Polar day' ? 'no darkness' : 'none');
     };
-    return li('Zeitpunkt', fHM(ut) + ' UTC, ' + ds) + pt('A', S.A) + pt('B', S.B)
-      + li('Unterschied der Ortszeit = ch.long × 4 min je Grad = ' + fDeg(abs(c.dlon), 2) + ' × 4 min', fDur(abs(c.dlon) / 15))
-      + li('Sonne im Zenit über', fLat(sn.dec) + ' ' + fLon(sn.lon))
-      + li('Deklination der Sonne und Zeitgleichung', sg(sn.dec) + fDeg(abs(sn.dec)) + ', ' + sg(sn.eot) + abs(sn.eot).toFixed(1) + NB + 'min');
+    return li('Moment', fHM(ut) + ' UTC, ' + ds) + pt('A', S.A) + pt('B', S.B)
+      + li('Difference of LMT = ch.long × 4 min per degree = ' + fDeg(abs(c.dlon), 2) + ' × 4 min', fDur(abs(c.dlon) / 15))
+      + li('Sun overhead at', fLat(sn.dec) + ' ' + fLon(sn.lon))
+      + li('Declination of the sun and equation of time', sg(sn.dec) + fDeg(abs(sn.dec)) + ', ' + sg(sn.eot) + abs(sn.eot).toFixed(1) + NB + 'min');
   }
 };
 function drawChart(k, ref) {                             // small flat picture of the chosen projection
@@ -800,26 +804,27 @@ function drawChart(k, ref) {                             // small flat picture o
     + '<circle cx="' + pa[0] + '" cy="' + pa[1] + '" r="5" fill="var(--ink)"/><circle cx="' + pb[0] + '" cy="' + pb[1] + '" r="5" fill="var(--ink)"/>'
     + '<text x="' + pa[0] + '" y="' + (pa[1] - 11).toFixed(1) + '" text-anchor="middle">A</text><text x="' + pb[0] + '" y="' + (pb[1] - 11).toFixed(1) + '" text-anchor="middle">B</text>';
 }
-const KEYS = { pos: [['gc', 'ch.lat entlang des Meridians'], ['dep', 'ch.long entlang des Breitenkreises']], dep: [['dep', 'Departure zwischen den Meridianen von A und B']],
-  conv: [['gc', 'Grosskreis'], ['rl', 'Kursgleiche']], gc: [['gc', 'Grosskreis'], ['rl', 'Kursgleiche']],
-  var: [['rl', 'Variation Ost'], ['dep', 'Variation West'], ['ink', 'Agone'], ['gc', 'magnetisch Nord']],
-  chart: [['gc', 'Grosskreis'], ['rl', 'Kursgleiche'], ['dep', 'Berührungskreis']], time: [['sun', 'Mittagsmeridian'], ['dep', 'Wende- und Polarkreise'], ['ink', 'Tag-Nacht-Grenze']], quiz: [] };
+const KEYS = { pos: [['gc', 'ch.lat along the meridian'], ['dep', 'ch.long along the parallel']], dep: [['dep', 'Departure on each parallel']],
+  conv: [['gc', 'Great circle'], ['rl', 'Rhumb line']], gc: [['gc', 'Great circle'], ['rl', 'Rhumb line']],
+  var: [['rl', 'Variation east'], ['dep', 'Variation west'], ['ink', 'Agonic line'], ['gc', 'Magnetic north']],
+  chart: [['gc', 'Great circle'], ['rl', 'Rhumb line'], ['dep', 'Tangent circle']], time: [['sun', 'Noon meridian'], ['dep', 'Tropics and polar circles'], ['ink', 'Day and night']], quiz: [] };
 let keyFor = '';
 function render() {
   c = nav(S.A, S.B); capA = capAt(S.A); capB = capAt(S.B);
   const vm = VM(), quiz = S.mode === 'quiz';
-  KEYS.chart[2] = S.proj === 'ps' ? ['ink', 'Projektionsebene'] : ['dep', S.proj === 'lamb' ? 'Bezugsbreitenkreis' : 'Berührungskreis'];
+  KEYS.chart[2] = S.proj === 'ps' ? ['ink', 'Projection plane'] : ['dep', S.proj === 'lamb' ? 'Parallel of origin' : 'Tangent circle'];
   if (keyFor !== vm + S.proj) { keyFor = vm + S.proj; const k = $('key'); k.innerHTML = KEYS[vm].map(q => '<span><i style="background:var(--' + q[0] + ')"></i>' + q[1] + '</span>').join(''); k.hidden = !KEYS[vm].length; layout(); }
   for (const b of $('tabs').querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === S.mode);
   for (const s of document.querySelectorAll('section[data-m]')) s.hidden = s.dataset.m !== S.mode;
   $('secpos').hidden = $('secall').hidden = quiz; document.querySelector('.app').classList.toggle('quiz', quiz);
-  $('r1v').className = ''; $('quizbtn').setAttribute('aria-pressed', quiz);
+  $('r1v').className = '';
+  $('acoord').textContent = fLat(S.A.lat) + ' ' + fLon(S.A.lon); $('bcoord').textContent = fLat(S.B.lat) + ' ' + fLon(S.B.lon);
   $('c-' + S.mode).innerHTML = PANEL[S.mode]();
   const fa = magF(S.A.lat)(S.A.lon).d, fb = magF(S.B.lat)(S.B.lon).d, T = { a: fLat(S.A.lat) + ' ' + fLon(S.A.lon), b: fLat(S.B.lat) + ' ' + fLon(S.B.lon),
     dlat: fDM(c.dlat) + NB + NS(c.dlat) + ' = ' + fNM(abs(c.dlat) * 60), dlon: fDM(c.dlon) + NB + EW(c.dlon), mlat: fLat(c.mlat),
     dep: [S.A.lat, S.B.lat, c.mlat].map(v => fNM(c.dep(v))).join(' / '), conv: fDeg(c.conv), ca: fDeg(c.ca),
     gcd: fNM(c.nm) + ' / ' + fInt(c.nm * 1.852) + NB + 'km', gct: fTrk(c.t1) + ' / ' + fTrk(c.t2), vx: c.vx && !c.same ? fLat(c.vx.lat) + ' ' + fLon(c.vx.lon) : '–',
-    rlt: fTrk(c.rlT), rld: fNM(c.rlNM), lmt: fDur(abs(c.dlon) / 15) + (abs(c.dlon) < 1e-9 ? '' : c.dlon > 0 ? ', B voraus' : ', B zurück'), var: fVar(fa) + ' / ' + fVar(fb) };
+    rlt: fTrk(c.rlT), rld: fNM(c.rlNM), lmt: fDur(abs(c.dlon) / 15) + (abs(c.dlon) < 1e-9 ? '' : c.dlon > 0 ? ', B ahead' : ', B behind'), var: fVar(fa) + ' / ' + fVar(fb) };
   for (const k in T) $('v-' + k).textContent = T[k];
   save(); redraw();
 }
@@ -844,7 +849,7 @@ for (const [id, pt, key] of [['alat', 'A', 'lat'], ['alon', 'A', 'lon'], ['blat'
   const el = $(id), read = fin => {
     const v = parseAng(el.value, key === 'lat');
     el.classList.toggle('bad', v === null && (fin || el.value.trim() !== ''));
-    $('err').hidden = !document.querySelector('.pt input.bad');
+    $('err').hidden = !document.querySelector('.ll input.bad');
     if (v === null) return;
     S[pt][key] = v; syncPreset(); syncCaps(); render();
     if (fin) { el.value = key === 'lat' ? fLat(v) : fLon(v); if (!userView || !seen(V(S[pt].lat, S[pt].lon))) frame(); }
@@ -861,10 +866,10 @@ $('snap').addEventListener('change', e => { S.snap = e.target.checked; save(); }
 function setMode(m) {
   const was = S.mode; S.mode = m; closePick();
   if (m === 'quiz') { if (was !== 'quiz') quizEnter(was); render(); quizFrame(); return; }
+  if (was === 'quiz') quizLeave();                       // leaving practice: the person's own points, chart and time come back
   render(); if (!userView || was === 'quiz' || m === 'chart' || !(seen(c.a) || seen(c.b))) frame();
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) setMode(b.dataset.m); });
-$('quizbtn').addEventListener('click', () => setMode(S.mode === 'quiz' ? quizLeave() : 'quiz'));   // leaving returns to the topic and the points the person had
 $('kcaps').addEventListener('change', e => { S.caps = e.target.checked; hoverCap = null; closePick(); save(); redraw(); });
 $('kca').addEventListener('change', e => { S.ca = e.target.checked; render(); });
 $('kcone').addEventListener('change', e => { S.cone = e.target.checked; render(); frame(); });
@@ -888,7 +893,7 @@ const rootEl = document.documentElement, darkMQ = matchMedia('(prefers-color-sch
 const isDark = () => S.look ? S.look === 'dark' : rootEl.getAttribute('data-theme') ? rootEl.getAttribute('data-theme') === 'dark' : darkMQ.matches;
 function applyLook() {
   if (S.look) rootEl.setAttribute('data-look', S.look); else rootEl.removeAttribute('data-look');
-  const d = isDark(), b = $('look'); b.setAttribute('aria-label', d ? 'Zur hellen Ansicht wechseln' : 'Zur dunklen Ansicht wechseln'); b.title = d ? 'Helle Ansicht' : 'Dunkle Ansicht';
+  const d = isDark(), b = $('look'); b.setAttribute('aria-label', d ? 'Switch to light view' : 'Switch to dark view'); b.title = d ? 'Light view' : 'Dark view';
 }
 $('look').addEventListener('click', () => { S.look = isDark() ? 'light' : 'dark'; applyLook(); save(); readColours(); redraw(); });
 
@@ -901,43 +906,47 @@ function setReal(on) { S.real = on; if (on) loadEarth(); applyReal(); save(); re
 $('real').addEventListener('click', () => setReal(!S.real));
 $('kreal').addEventListener('change', e => setReal(e.target.checked));
 
-// only the globe: menu, readout and panel step aside (data-solo on the root, set early by the script in the head); kept like the look
+// full screen: only the globe, filling the window (data-solo on the root), and the browser's own full screen where the page may ask for it.
+// Not kept: a reload starts with the menu. The same yellow button, F and Esc bring the menu back.
 const FS_OK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
-let soloY = 0;
+let soloY = 0, fsWas = false;
 function applySolo() {
   if (S.solo) rootEl.setAttribute('data-solo', ''); else rootEl.removeAttribute('data-solo');
-  $('fs').hidden = !(S.solo && FS_OK); syncFs();
+  const b = $('fs'); b.setAttribute('aria-pressed', S.solo ? 'true' : 'false'); b.title = S.solo ? 'Exit full screen (F or Esc)' : 'Full screen (F)';
 }
 function setSolo(on) {
   if (on === S.solo) return;
   const f = document.activeElement;
   if (on) soloY = window.scrollY;
-  S.solo = on; closePick(); applySolo(); save();
-  if (!on && fsEl()) toggleFs();
-  if (on && f && f !== ov && f !== document.body && !f.offsetParent) ov.focus({ preventScroll: true });   // focus was on a part that is now hidden
-  if (!on) { window.scrollTo(0, soloY); if (f && (f === $('unsolo') || f === $('fs'))) $('solo').focus({ preventScroll: true }); }
+  S.solo = on; closePick(); applySolo();
+  if (on && f && f !== ov && f !== $('fs') && f !== document.body && !f.offsetParent) ov.focus({ preventScroll: true });   // focus was on a part that is now hidden
+  if (!on) window.scrollTo(0, soloY);
   layout(); redraw();
 }
-function toggleFs() {                                    // full screen, where the browser and the page's frame allow it
-  const d = document, r = d.documentElement, on = !!fsEl(), fn = on ? d.exitFullscreen || d.webkitExitFullscreen : r.requestFullscreen || r.webkitRequestFullscreen;
-  if (!fn) return;
-  try { const q = fn.call(on ? d : r); if (q && q.catch) q.catch(() => {}); } catch (e) { /* not allowed here */ }
+function fsCall(on) {                                    // the browser's full screen, where the browser and the page's frame allow it
+  const d = document, r = d.documentElement, fn = on ? r.requestFullscreen || r.webkitRequestFullscreen : d.exitFullscreen || d.webkitExitFullscreen;
+  if (!FS_OK || !fn || on === !!fsEl()) return;
+  try { const q = fn.call(on ? r : d); if (q && q.catch) q.catch(() => {}); } catch (e) { /* not allowed here */ }
 }
-function syncFs() {                                     // the label changes width, so the labels on the globe make room again
-  const b = $('fs'), on = !!fsEl(), t = on ? 'Vollbild beenden' : 'Vollbild';
-  b.setAttribute('aria-pressed', on ? 'true' : 'false'); if (b.lastChild.textContent !== t) { b.lastChild.textContent = t; if (S.solo) { layout(); redraw(); } }
-}
-for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, syncFs);
-$('solo').addEventListener('click', () => setSolo(true));
-$('unsolo').addEventListener('click', () => setSolo(false));
-$('fs').addEventListener('click', toggleFs);
-document.addEventListener('keydown', e => {                // M shows only the globe or the menu again, Esc returns, F full screen
+function toggleFull() { const on = !S.solo; setSolo(on); fsCall(on); }
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => {   // the browser left full screen (its own Esc): the menu comes back too
+  const on = !!fsEl(); if (fsWas && !on && S.solo) setSolo(false); fsWas = on;
+});
+$('fs').addEventListener('click', toggleFull);
+document.addEventListener('keydown', e => {                // F full screen, Esc back
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
   const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-  if (e.key === 'Escape') { if (S.solo) { e.preventDefault(); setSolo(false); } return; }
+  if (e.key === 'Escape') { if (S.solo) { e.preventDefault(); setSolo(false); fsCall(false); } return; }
   if (typing || e.repeat) return;
-  if (e.key === 'm' || e.key === 'M') { e.preventDefault(); setSolo(!S.solo); }
-  else if ((e.key === 'f' || e.key === 'F') && S.solo && FS_OK) { e.preventDefault(); toggleFs(); }
+  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFull(); }
+});
+
+// folded parts of the panel: every part of one kind (data-k) opens and closes with the others, and stays as the person left it
+function applyOpen() { for (const el of document.querySelectorAll('details[data-k]')) el.open = !!S.open[el.dataset.k]; }
+for (const el of document.querySelectorAll('details[data-k]')) el.addEventListener('toggle', () => {
+  const k = el.dataset.k; if (!!S.open[k] === el.open) return;
+  S.open[k] = el.open; for (const o of document.querySelectorAll('details[data-k="' + k + '"]')) if (o !== el) o.open = el.open;
+  save();
 });
 
 // capital pickers: a search field with a list for each point
@@ -952,7 +961,7 @@ for (const [id, pt] of [['acity', 'A'], ['bcity', 'B']]) {
   };
   const open = all => {
     items = capSearch(all ? '' : el.value); list.textContent = '';
-    if (!items.length) { const o = document.createElement('li'); o.className = 'none'; o.setAttribute('role', 'presentation'); o.textContent = 'Keine Hauptstadt gefunden'; list.append(o); }
+    if (!items.length) { const o = document.createElement('li'); o.className = 'none'; o.setAttribute('role', 'presentation'); o.textContent = 'No capital found'; list.append(o); }
     items.forEach((k, i) => {
       const o = document.createElement('li'), b = document.createElement('b'), n = document.createElement('span'), q = document.createElement('small');
       o.id = id + '-' + i; o.setAttribute('role', 'option'); o.dataset.i = i; b.textContent = k.land; n.textContent = k.city; q.textContent = fLat(k.lat) + ' ' + fLon(k.lon);
@@ -1000,7 +1009,7 @@ function openPick(k) {                                   // small card at a capi
 }
 function closePick() { if (!pickCap) return; pickCap = null; $('pick').hidden = true; redraw(); }
 for (const pt of ['A', 'B']) $('pick' + pt).addEventListener('click', () => { const k = pickCap; closePick(); if (k) setPt(pt, k); });
-$('pick').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closePick(); ov.focus(); } });   // Esc closes the card first, not the globe-only view
+$('pick').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closePick(); ov.focus(); } });   // Esc closes the card first, not the full screen
 ov.addEventListener('pointerdown', e => {
   const [x, y] = xy(e); ptrs.set(e.pointerId, [x, y]); try { ov.setPointerCapture(e.pointerId); } catch (er) { /* pointer already gone */ }
   anim = null; closePick();
@@ -1049,10 +1058,10 @@ ov.addEventListener('keydown', e => {
 
 // ---------- layout ----------
 function layout() {                                      // globe centred in the stage above the legend; labels keep clear of legend and buttons
-  const k = $('key'), t = document.querySelector('.tools'), kh = k.offsetHeight;
+  const k = $('key'), t = document.querySelector('.tools'), b = $('fs'), kh = k.offsetHeight;
   cx = W / 2; cy = (H - kh) / 2 + 2; R0 = .4 * min(W, H);
-  UI = [[k.offsetLeft, k.offsetTop, k.offsetLeft + k.offsetWidth, H], [t.offsetLeft - 4, 0, t.offsetLeft + t.offsetWidth + 4, t.offsetTop + t.offsetHeight + 4]];
-  const sb = $('solobar'); if (S.solo) UI.push([sb.offsetLeft - 4, 0, sb.offsetLeft + sb.offsetWidth + 4, sb.offsetTop + sb.offsetHeight + 4]);
+  UI = [[k.offsetLeft, k.offsetTop, k.offsetLeft + k.offsetWidth, H], [t.offsetLeft - 4, 0, t.offsetLeft + t.offsetWidth + 4, t.offsetTop + t.offsetHeight + 4],
+    [b.offsetLeft - 4, 0, b.offsetLeft + b.offsetWidth + 4, b.offsetTop + b.offsetHeight + 4]];
 }
 function resize() {
   W = fig.clientWidth; H = fig.clientHeight; if (!W || !H) return;

@@ -37,22 +37,22 @@ Lehrmodell mit den Hauptabmessungen des Originals, kein offizielles Material von
 
 ## Navigationsglobus, General Navigation auf der Kugel
 
-`navigationsglobus/` ist ein interaktiver 3D-Globus für die ATPL-Theorie General Navigation: zwei Positionen setzen, Thema wählen, Konstruktion auf der Kugel ansehen und den Rechenweg ablesen.
+`navigationsglobus/` ist ein interaktiver 3D-Globus für die ATPL-Theorie General Navigation: zwei Positionen setzen, Thema wählen, Konstruktion auf der Kugel ansehen und den Rechenweg ablesen. Die Seite ist auf Englisch, für angehende Linienpilotinnen und Linienpiloten, mit den Begriffen der EASA-Prüfung.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/navigationsglobus](https://djsunji.github.io/3dshizzl/navigationsglobus/)
 
-- Positionen eingeben, Beispiele laden oder eine von 197 Hauptstädten wählen; A und B lassen sich direkt auf dem Globus verschieben
-- Sieben Themen mit Rechenweg: Position, Departure, Convergency und Conversion Angle, Grosskreis und Kursgleiche, Variation, Karten (Mercator, Lambert, polar-stereografisch), Zeit mit Sonnenstand und Tag-Nacht-Grenze
-- Übungsmodus «Üben» mit 46 Arten von Rechenaufgaben und 58 Verständnisfragen; nach dem Prüfen zeigt der Globus die Lösung
-- Gradnetz im Stil einer Luftfahrtkarte oder echte Farben als Satellitenbild, jeweils hell oder dunkel
-- «Nur Globus» blendet Menü, Anzeige und Rechenweg aus (Knopf im Menü oder Taste M, zurück mit Esc), Vollbild mit Taste F, wo der Browser es erlaubt
+- Positionen eingeben, Beispiele laden oder eine von 197 Hauptstädten wählen (Suche auf Englisch oder Deutsch); A und B lassen sich direkt auf dem Globus verschieben
+- Sieben Themen: Position, Departure, Convergency und Conversion Angle, Great Circle und Rhumb Line, Variation, Karten (Mercator, Lambert, polar-stereografisch), Zeit mit Sonnenstand und Tag-Nacht-Grenze. Auf den ersten Blick steht nur das Wichtigste da; Rechenweg, Theorie, Koordinaten und alle Werte lassen sich aufklappen
+- Übungsmodus «Practice»: pro Thema mindestens 20 Aufgaben (zusammen 70 Arten von Rechenaufgaben und 75 Verständnisfragen), in Runden zu 20 Aufgaben mit Punktestand; nach dem Prüfen zeigt der Globus die Lösung
+- Standardmässig Satellitenbild, umschaltbar auf ein Gradnetz im Stil einer Luftfahrtkarte; Oberfläche hell oder dunkel
+- Gelber Knopf «Full screen» oben links auf dem Globus (oder Taste F): nur noch der Globus, im Vollbild des Browsers, wo er es erlaubt; zurück mit demselben Knopf oder Esc
 - Bedienung mit Maus, Tastatur oder Touch, eigenes Layout fürs Handy
 
 Ziehen dreht, Mausrad oder zwei Finger zoomen, Pfeiltasten drehen. Ein Klick auf eine Hauptstadt setzt A oder B dorthin.
 
 ### Öffnen
 
-Am einfachsten über GitHub Pages (Link oben). Lokal läuft die Seite auch direkt als Datei (`navigationsglobus/index.html`), nur die echten Farben brauchen einen Webserver, weil das Satellitenbild nachgeladen wird: zum Beispiel `python3 -m http.server` im Ordner `navigationsglobus/` starten und `http://localhost:8000` öffnen. Die Schrift Overpass kommt von Google Fonts.
+Am einfachsten über GitHub Pages (Link oben). Lokal läuft die Seite auch direkt als Datei (`navigationsglobus/index.html`), nur das Satellitenbild braucht einen Webserver, weil es nachgeladen wird (ohne Server zeigt der Globus flache Ersatzfarben): zum Beispiel `python3 -m http.server` im Ordner `navigationsglobus/` starten und `http://localhost:8000` öffnen. Die Schrift Overpass kommt von Google Fonts.
 
 ### Bauen
 
