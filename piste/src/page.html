@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piste 3D – Befeuerung und Markierungen</title>
+<meta name="claude:search" content="Interaktives 3D-Modell einer Instrumentenpiste, 45 oder 60 m breit, mit modellierten Unterflur- und Überflurfeuern, Markierungen, PAPI, ILS und Rollweg nach ICAO Annex 14. Befeuerung wählbar nach Kategorie (Nicht-Präzisionsanflug, CAT I, CAT II, CAT III), je mit mehreren Bauarten der Anflugbefeuerung (ICAO Barretten, Calvert-Distanzcode, FAA ALSF-2, ALSF-1, MALSR, MALSF, ODALS) und zuschaltbaren Lead-in-Feuern. Landschaft mit Feldern, Wäldern, Weilern und Hügeln; Tag, Dämmerung, Nacht und drei Kameraansichten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: präzise, technisch, ruhig – wie ein Befeuerungsplan einer Flugplatzbehörde
+   IDEA: die Piste bei Nacht aus dem Endanflug, mit einer Legende wie auf einer Flugplatzkarte
+   PICTURE: randlose 3D-Szene, jede Lampe ein leuchtender Punkt in ihrer echten Farbe
+   COLOUR and TYPE: Nachtblau als Grund, die Befeuerungsfarben (weiss, gelb, rot, grün, blau) als einzige Akzente; Barlow + Barlow Condensed
+   LAYOUT: Szene füllt den Schirm, Ebenen-Legende schwebt links, auf dem Handy als Sheet unten */
+:root{color-scheme:dark;--bg:#050912;--pan:rgba(8,13,26,.9);--ink:#e9eef8;--mut:#9aa6bd;--line:rgba(255,255,255,.12);--acc:#ffb428;--hi:rgba(255,255,255,.07)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);font:600 17px Barlow,sans-serif;z-index:1}
+.bar{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 14px 22px;background:linear-gradient(rgba(5,9,18,.94) 55%,rgba(5,9,18,0));pointer-events:none}
+.bar>*{pointer-events:auto}
+h1{margin:0 6px 0 0;font:700 26px/1.05 'Barlow Condensed',sans-serif;white-space:nowrap}
+h1 span{color:var(--acc)}
+h1 small{display:block;font:500 13px/1.3 Barlow,sans-serif;color:var(--mut);white-space:normal}
+.grp{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.btn{min-height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:rgba(22,30,50,.88);color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer;white-space:nowrap}
+.btn:hover{background:rgba(44,56,86,.95)}
+.btn.on{background:var(--acc);color:#1d1400;border-color:var(--acc)}
+.btn:focus-visible,.row input:focus-visible~.dot{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg .btn{border:0;border-radius:0}
+#panel{position:fixed;z-index:2;left:12px;top:108px;bottom:12px;width:340px;display:flex;flex-direction:column;background:var(--pan);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#layers{overflow:auto;padding:4px 12px 8px;flex:1}
+.pre{display:flex;gap:5px;flex-wrap:wrap;padding:12px 12px 4px}
+.pre .btn{min-height:32px;font-size:13px;padding:0 10px}
+#panel h2{font:700 16px 'Barlow Condensed',sans-serif;margin:14px 4px 2px;display:flex;justify-content:space-between;align-items:center;color:#d5ddee}
+#panel h2 button{font:600 13px Barlow,sans-serif;color:var(--mut);background:none;border:0;cursor:pointer;padding:8px 6px;border-radius:6px}
+#panel h2 button:hover{color:var(--ink);background:var(--hi)}
+.row{position:relative;display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:7px 6px;border-radius:8px;cursor:pointer;user-select:none}
+.row:hover{background:var(--hi)}
+.row input{position:absolute;opacity:0;width:1px;height:1px}
+.dot{width:13px;height:13px;border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c);transition:opacity .15s}
+.row b{font-weight:600;display:block}
+.row small{color:var(--mut);font-size:13px;line-height:1.3;display:block}
+.row em{font-style:normal;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.off b{color:var(--mut);font-weight:500}
+.row.off .dot{opacity:.18;box-shadow:none}
+.row.off small{opacity:.6}
+.note{margin:0;padding:10px 16px 14px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+#tog{display:none}
+.sys{padding:2px 12px 4px;border-bottom:1px solid var(--line)}
+.als{padding:4px 6px 6px}
+.lbl{display:block;font:600 13px Barlow,sans-serif;color:var(--mut);margin:0 0 4px}
+select{width:100%;min-height:42px;font:600 15px Barlow,sans-serif;color:var(--ink);background:rgba(22,30,50,.95);border:1px solid var(--line);border-radius:8px;padding:0 10px;cursor:pointer}
+select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#ver{width:auto;min-width:230px;min-height:38px;font-size:14px;padding:0 8px;background:rgba(22,30,50,.88)}
+#csel .btn{min-width:64px}
+.row.na .dot{opacity:.3;box-shadow:none}
+.row.na b{color:var(--mut)}
+#hud{position:fixed;right:12px;bottom:12px;z-index:2;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:250px}
+#hud .k{font:700 14px 'Barlow Condensed',sans-serif;color:#d5ddee;display:flex;justify-content:space-between}
+.papi{display:flex;gap:8px;margin:8px 0 6px}
+.papi i{width:18px;height:18px;border-radius:50%;background:#333;transition:background .15s,box-shadow .15s}
+#papiT{font-weight:600}
+#pos{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+#tip{position:fixed;z-index:4;pointer-events:none;background:rgba(5,9,18,.95);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.35;max-width:260px;display:none}
+#tip b{display:block;font-size:14px}
+#hint{position:fixed;right:12px;top:108px;z-index:2;color:var(--mut);font-size:13px;text-align:right;background:rgba(5,9,18,.6);padding:5px 9px;border-radius:8px}
+@media(max-width:760px){
+ .bar{padding:8px 10px 16px;gap:6px 8px}
+ h1{font-size:21px}
+ h1 small{font-size:12px}
+ .sysg{width:100%}
+ #csel{width:100%}
+ #csel .btn{flex:1;min-width:0;padding:0 4px}
+ #ver{flex:1;min-width:0;width:auto}
+ #rlls{padding:0 10px}
+ .camg{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .camg::-webkit-scrollbar{display:none}
+ .camg .seg{flex:none}
+ #panel{left:0;right:0;bottom:0;top:auto;width:auto;height:48vh;border-radius:16px 16px 0 0;transition:transform .25s ease}
+ #panel.min{transform:translateY(calc(100% - 54px))}
+ #tog{display:block;margin:8px 12px 0;min-height:38px}
+ #hud{right:8px;bottom:calc(48vh + 8px);width:auto;max-width:62vw;padding:8px 10px}
+ #panel.min~#hud{bottom:62px}
+ #panel:not(.min)~#hud{display:none}
+ #hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){#panel{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D-Ansicht der Piste: ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen"></canvas>
+<div id="load">3D-Ansicht wird geladen …</div>
+<header class="bar">
+ <h1>Piste 09/27 <span id="dim">3000 × 45 m</span><small id="sub">Präzisionsanflug CAT III · ICAO Barretten · 45 m Piste + 2 × 7,5 m Schultern</small></h1>
+ <div class="grp sysg" role="group" aria-label="Befeuerungssystem">
+  <div class="seg" id="csel" role="group" aria-label="Anflugkategorie"><button class="btn" data-c="npa" title="Nicht-Präzisionsanflug">NPA</button><button class="btn" data-c="cat1">CAT I</button><button class="btn" data-c="cat2">CAT II</button><button class="btn" data-c="cat3">CAT III</button></div>
+  <select id="ver" aria-label="Bauart der Anflugbefeuerung"></select>
+  <button class="btn" id="rlls" aria-pressed="false" title="Lead-in-Feuer (RLLS) zuschalten">Lead-in-Feuer</button>
+ </div>
+ <div class="grp camg">
+  <div class="seg" id="views" role="group" aria-label="Kameraansichten"></div>
+  <div class="seg" id="wsel" role="group" aria-label="Pistenbreite"><button class="btn on" data-w="45">45 m</button><button class="btn" data-w="60">60 m</button></div>
+  <div class="seg" id="tsel" role="group" aria-label="Tageszeit"><button class="btn on" data-t="night">Nacht</button><button class="btn" data-t="dusk">Dämmerung</button><button class="btn" data-t="day">Tag</button></div>
+ </div>
+</header>
+<aside id="panel" aria-label="Ebenen">
+ <button id="tog" class="btn">Ebenen ein-/ausblenden</button>
+ <div class="pre"><button class="btn" data-p="all">Alles</button><button class="btn" data-p="light">Nur Befeuerung</button><button class="btn" data-p="mark">Nur Markierungen</button><button class="btn" data-p="none">Nichts</button></div>
+ <div class="sys"><label class="row" id="realRow"><input type="checkbox" id="real" checked><span class="dot" style="--c:#fff0c8"></span><span><b>Gerichtete Abstrahlung</b><small>Wie echte Feuer: hell nur in Strahlrichtung, Farben je nach Landerichtung 09 oder 27</small></span><em></em></label></div>
+ <div id="layers"></div>
+ <p class="note">Schematisches Lernmodell nach ICAO Annex 14, Band I, und FAA-Normen. Anflugbefeuerung, TDZ, Lead-in-Feuer und PAPI nur für Piste 09. <span id="total"></span> Nicht für operative Zwecke.</p>
+</aside>
+<div id="hud" aria-live="polite">
+ <div class="k"><span>PAPI 3°</span><span id="ang">–</span></div>
+ <div class="papi" id="papi"><i></i><i></i><i></i><i></i></div>
+ <div id="papiT">–</div>
+ <div id="pos">–</div>
+</div>
+<div id="hint">Ziehen: drehen · Rechtsklick/Shift: verschieben · Rad: zoomen<br>Leuchte antippen für Details</div>
+<div id="tip"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

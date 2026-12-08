@@ -73,3 +73,38 @@ Die Daten entstehen mit den Werkzeugen in `navigationsglobus/src/daten/`:
 ### Hinweis
 
 Lernhilfe für die Theorie, nicht für Flugvorbereitung oder Navigation im Flug. Gerechnet wird wie in der Prüfung auf der Kugel mit 1′ Grosskreisbogen = 1 NM; Kurse sind rechtweisend. Variation aus dem World Magnetic Model WMM2025 (NOAA und British Geological Survey), gültig bis Ende 2029. Küsten und Hauptstädte: Natural Earth (gemeinfrei) und GeoNames (CC BY 4.0). Satellitenbild: NASA Earth Observatory, Blue Marble Next Generation mit Relief und Meerestiefen.
+
+## Piste 09/27, Befeuerung und Markierungen
+
+`piste/` ist ein interaktives 3D-Modell einer Instrumentenpiste von 3000 × 45 m mit Markierungen, Pisten-, Rollweg- und Anflugbefeuerung nach ICAO Annex 14 und FAA, mitten in einer Landschaft.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/piste](https://djsunji.github.io/3dshizzl/piste/)
+
+- Kategorie wählen: Nicht-Präzisionsanflug, CAT I, CAT II oder CAT III. Pisten- und Rollwegbefeuerung folgen der Kategorie: Mittellinien- und Aufsetzzonenfeuer, Haltebalken, Rollweg-Mittellinienfeuer und Abstand des Rollhalts
+- Anflugbefeuerung je Kategorie in mehreren Bauarten: ICAO-Barretten, ICAO-Distanzcode (Calvert), FAA ALSF-2, ALSF-1, MALSR, MALSF, ODALS und einfache Anflugbefeuerung, dazu Lead-in-Feuer (RLLS) auf einem gekrümmten Anflugweg und REIL
+- Leuchten als Feuerkörper: Unterflur- und Überflurfeuer, Masten mit Scheinwerfern, PAPI, Blitzfeuer und Runway Guard Lights; die Blitzfeuer laufen im Takt
+- «Gerichtete Abstrahlung»: Feuer sind nur in ihrer Strahlrichtung hell, und beidseitige Feuer zeigen je nach Landerichtung 09 oder 27 andere Farben
+- 31 Ebenen einzeln ein- und ausblenden, auch ILS, RVR-Messstellen, Windsack, Pistenstreifen mit RESA und Schilder; bei der Befeuerung mit Anzahl der Feuer; Schnellwahl «Alles», «Nur Befeuerung», «Nur Markierungen» und «Nichts»
+- Drei Ansichten (Übersicht, Pilotensicht, Draufsicht), Tag, Dämmerung und Nacht, Piste 45 m oder 60 m breit
+- Landschaft mit Feldern, Hecken, Wäldern, Einzelbäumen, Weilern, Fluss und Hügeln; Anflugsektoren und der Weg der Lead-in-Feuer bleiben hindernisfrei
+- PAPI-Anzeige für den Standort der Kamera, Bedienung mit Maus oder Touch, eigenes Layout fürs Handy
+
+Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick oder Shift verschiebt. Ein Klick auf eine Leuchte zeigt Bauart, Farbe, Abstrahlrichtung und Lage.
+
+### Öffnen
+
+Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `piste/index.html` im Browser zu öffnen. Die Seite lädt three.js (r128) und die Schrift Barlow aus dem Netz, braucht also eine Internetverbindung, aber keinen eigenen Server.
+
+### Bauen
+
+Die Quellen liegen in `piste/src/`: `page.html` (Seite, Layout und Stil) und `js/` mit dem Code in Teilen (Grundlagen und Anflugbefeuerungen, Szene und Materialien, Bauteile, Landschaft, Piste, Bedienung).
+
+```sh
+node piste/src/build.js
+```
+
+fügt alles zu `piste/index.html` zusammen. Mit `DEBUG=1` entsteht stattdessen `debug.html` mit Zugängen für Tests; diese Datei gehört nicht ins Repository.
+
+### Hinweis
+
+Schematisches Lernmodell, nicht für operative Zwecke. Grundlage sind ICAO Annex 14, Band I, und die FAA-Normen für Anflugbefeuerungen. Abstände und Anzahl der Feuer folgen diesen Vorgaben, Bauformen und Helligkeiten der Leuchten sind angenähert. Anflugbefeuerung, Aufsetzzonenfeuer, Lead-in-Feuer und PAPI gibt es nur für Piste 09. Die Aufsetzzonenmarkierung folgt Muster A. Flugplatz und Landschaft sind erfunden.

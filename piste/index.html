@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piste 3D – Befeuerung und Markierungen</title>
+<meta name="claude:search" content="Interaktives 3D-Modell einer Instrumentenpiste, 45 oder 60 m breit, mit modellierten Unterflur- und Überflurfeuern, Markierungen, PAPI, ILS und Rollweg nach ICAO Annex 14. Befeuerung wählbar nach Kategorie (Nicht-Präzisionsanflug, CAT I, CAT II, CAT III), je mit mehreren Bauarten der Anflugbefeuerung (ICAO Barretten, Calvert-Distanzcode, FAA ALSF-2, ALSF-1, MALSR, MALSF, ODALS) und zuschaltbaren Lead-in-Feuern. Landschaft mit Feldern, Wäldern, Weilern und Hügeln; Tag, Dämmerung, Nacht und drei Kameraansichten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: präzise, technisch, ruhig – wie ein Befeuerungsplan einer Flugplatzbehörde
+   IDEA: die Piste bei Nacht aus dem Endanflug, mit einer Legende wie auf einer Flugplatzkarte
+   PICTURE: randlose 3D-Szene, jede Lampe ein leuchtender Punkt in ihrer echten Farbe
+   COLOUR and TYPE: Nachtblau als Grund, die Befeuerungsfarben (weiss, gelb, rot, grün, blau) als einzige Akzente; Barlow + Barlow Condensed
+   LAYOUT: Szene füllt den Schirm, Ebenen-Legende schwebt links, auf dem Handy als Sheet unten */
+:root{color-scheme:dark;--bg:#050912;--pan:rgba(8,13,26,.9);--ink:#e9eef8;--mut:#9aa6bd;--line:rgba(255,255,255,.12);--acc:#ffb428;--hi:rgba(255,255,255,.07)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);font:600 17px Barlow,sans-serif;z-index:1}
+.bar{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 14px 22px;background:linear-gradient(rgba(5,9,18,.94) 55%,rgba(5,9,18,0));pointer-events:none}
+.bar>*{pointer-events:auto}
+h1{margin:0 6px 0 0;font:700 26px/1.05 'Barlow Condensed',sans-serif;white-space:nowrap}
+h1 span{color:var(--acc)}
+h1 small{display:block;font:500 13px/1.3 Barlow,sans-serif;color:var(--mut);white-space:normal}
+.grp{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.btn{min-height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:rgba(22,30,50,.88);color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer;white-space:nowrap}
+.btn:hover{background:rgba(44,56,86,.95)}
+.btn.on{background:var(--acc);color:#1d1400;border-color:var(--acc)}
+.btn:focus-visible,.row input:focus-visible~.dot{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg .btn{border:0;border-radius:0}
+#panel{position:fixed;z-index:2;left:12px;top:108px;bottom:12px;width:340px;display:flex;flex-direction:column;background:var(--pan);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#layers{overflow:auto;padding:4px 12px 8px;flex:1}
+.pre{display:flex;gap:5px;flex-wrap:wrap;padding:12px 12px 4px}
+.pre .btn{min-height:32px;font-size:13px;padding:0 10px}
+#panel h2{font:700 16px 'Barlow Condensed',sans-serif;margin:14px 4px 2px;display:flex;justify-content:space-between;align-items:center;color:#d5ddee}
+#panel h2 button{font:600 13px Barlow,sans-serif;color:var(--mut);background:none;border:0;cursor:pointer;padding:8px 6px;border-radius:6px}
+#panel h2 button:hover{color:var(--ink);background:var(--hi)}
+.row{position:relative;display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;padding:7px 6px;border-radius:8px;cursor:pointer;user-select:none}
+.row:hover{background:var(--hi)}
+.row input{position:absolute;opacity:0;width:1px;height:1px}
+.dot{width:13px;height:13px;border-radius:50%;background:var(--c);box-shadow:0 0 9px var(--c);transition:opacity .15s}
+.row b{font-weight:600;display:block}
+.row small{color:var(--mut);font-size:13px;line-height:1.3;display:block}
+.row em{font-style:normal;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row.off b{color:var(--mut);font-weight:500}
+.row.off .dot{opacity:.18;box-shadow:none}
+.row.off small{opacity:.6}
+.note{margin:0;padding:10px 16px 14px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+#tog{display:none}
+.sys{padding:2px 12px 4px;border-bottom:1px solid var(--line)}
+.als{padding:4px 6px 6px}
+.lbl{display:block;font:600 13px Barlow,sans-serif;color:var(--mut);margin:0 0 4px}
+select{width:100%;min-height:42px;font:600 15px Barlow,sans-serif;color:var(--ink);background:rgba(22,30,50,.95);border:1px solid var(--line);border-radius:8px;padding:0 10px;cursor:pointer}
+select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#ver{width:auto;min-width:230px;min-height:38px;font-size:14px;padding:0 8px;background:rgba(22,30,50,.88)}
+#csel .btn{min-width:64px}
+.row.na .dot{opacity:.3;box-shadow:none}
+.row.na b{color:var(--mut)}
+#hud{position:fixed;right:12px;bottom:12px;z-index:2;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:250px}
+#hud .k{font:700 14px 'Barlow Condensed',sans-serif;color:#d5ddee;display:flex;justify-content:space-between}
+.papi{display:flex;gap:8px;margin:8px 0 6px}
+.papi i{width:18px;height:18px;border-radius:50%;background:#333;transition:background .15s,box-shadow .15s}
+#papiT{font-weight:600}
+#pos{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
+#tip{position:fixed;z-index:4;pointer-events:none;background:rgba(5,9,18,.95);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.35;max-width:260px;display:none}
+#tip b{display:block;font-size:14px}
+#hint{position:fixed;right:12px;top:108px;z-index:2;color:var(--mut);font-size:13px;text-align:right;background:rgba(5,9,18,.6);padding:5px 9px;border-radius:8px}
+@media(max-width:760px){
+ .bar{padding:8px 10px 16px;gap:6px 8px}
+ h1{font-size:21px}
+ h1 small{font-size:12px}
+ .sysg{width:100%}
+ #csel{width:100%}
+ #csel .btn{flex:1;min-width:0;padding:0 4px}
+ #ver{flex:1;min-width:0;width:auto}
+ #rlls{padding:0 10px}
+ .camg{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .camg::-webkit-scrollbar{display:none}
+ .camg .seg{flex:none}
+ #panel{left:0;right:0;bottom:0;top:auto;width:auto;height:48vh;border-radius:16px 16px 0 0;transition:transform .25s ease}
+ #panel.min{transform:translateY(calc(100% - 54px))}
+ #tog{display:block;margin:8px 12px 0;min-height:38px}
+ #hud{right:8px;bottom:calc(48vh + 8px);width:auto;max-width:62vw;padding:8px 10px}
+ #panel.min~#hud{bottom:62px}
+ #panel:not(.min)~#hud{display:none}
+ #hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){#panel{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="3D-Ansicht der Piste: ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen"></canvas>
+<div id="load">3D-Ansicht wird geladen …</div>
+<header class="bar">
+ <h1>Piste 09/27 <span id="dim">3000 × 45 m</span><small id="sub">Präzisionsanflug CAT III · ICAO Barretten · 45 m Piste + 2 × 7,5 m Schultern</small></h1>
+ <div class="grp sysg" role="group" aria-label="Befeuerungssystem">
+  <div class="seg" id="csel" role="group" aria-label="Anflugkategorie"><button class="btn" data-c="npa" title="Nicht-Präzisionsanflug">NPA</button><button class="btn" data-c="cat1">CAT I</button><button class="btn" data-c="cat2">CAT II</button><button class="btn" data-c="cat3">CAT III</button></div>
+  <select id="ver" aria-label="Bauart der Anflugbefeuerung"></select>
+  <button class="btn" id="rlls" aria-pressed="false" title="Lead-in-Feuer (RLLS) zuschalten">Lead-in-Feuer</button>
+ </div>
+ <div class="grp camg">
+  <div class="seg" id="views" role="group" aria-label="Kameraansichten"></div>
+  <div class="seg" id="wsel" role="group" aria-label="Pistenbreite"><button class="btn on" data-w="45">45 m</button><button class="btn" data-w="60">60 m</button></div>
+  <div class="seg" id="tsel" role="group" aria-label="Tageszeit"><button class="btn on" data-t="night">Nacht</button><button class="btn" data-t="dusk">Dämmerung</button><button class="btn" data-t="day">Tag</button></div>
+ </div>
+</header>
+<aside id="panel" aria-label="Ebenen">
+ <button id="tog" class="btn">Ebenen ein-/ausblenden</button>
+ <div class="pre"><button class="btn" data-p="all">Alles</button><button class="btn" data-p="light">Nur Befeuerung</button><button class="btn" data-p="mark">Nur Markierungen</button><button class="btn" data-p="none">Nichts</button></div>
+ <div class="sys"><label class="row" id="realRow"><input type="checkbox" id="real" checked><span class="dot" style="--c:#fff0c8"></span><span><b>Gerichtete Abstrahlung</b><small>Wie echte Feuer: hell nur in Strahlrichtung, Farben je nach Landerichtung 09 oder 27</small></span><em></em></label></div>
+ <div id="layers"></div>
+ <p class="note">Schematisches Lernmodell nach ICAO Annex 14, Band I, und FAA-Normen. Anflugbefeuerung, TDZ, Lead-in-Feuer und PAPI nur für Piste 09. <span id="total"></span> Nicht für operative Zwecke.</p>
+</aside>
+<div id="hud" aria-live="polite">
+ <div class="k"><span>PAPI 3°</span><span id="ang">–</span></div>
+ <div class="papi" id="papi"><i></i><i></i><i></i><i></i></div>
+ <div id="papiT">–</div>
+ <div id="pos">–</div>
+</div>
+<div id="hint">Ziehen: drehen · Rechtsklick/Shift: verschieben · Rad: zoomen<br>Leuchte antippen für Details</div>
+<div id="tip"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const fail=m=>{const l=$('#load');if(l)l.textContent=m};
+if(!window.THREE||!THREE.OrbitControls){fail('Die 3D-Bibliothek konnte nicht geladen werden. Bitte Seite neu laden.')}else try{
+const T=THREE,D2R=Math.PI/180,TAN3=Math.tan(3*D2R),FT=.3048;
+const RL=3000,TX=1800,PT=182.5,PAPIX=330,GSX=330,HA=1.0;
+let HOLD=90;
+const PA=[3.5,3+10/60,2+50/60,2.5];
+const C={w:0xfff0c8,y:0xffaa1e,r:0xff2b18,g:0x20ff6e,b:0x3c78ff,f:0xe6eeff};
+const CN={[C.w]:'weiss',[C.y]:'gelb',[C.r]:'rot',[C.g]:'grün',[C.b]:'blau',[C.f]:'weiss blitzend'};
+const css=n=>'#'+n.toString(16).padStart(6,'0');
+const fmt=n=>Math.round(n).toLocaleString('de-CH');
+const ang=a=>{const d=Math.floor(a+1e-6),m=Math.round((a-d)*60);return d+'°'+(m?String(m).padStart(2,'0')+'′':'')};
+const st={W:45,mode:'night',cat:'cat3',ver:{npa:'simple',cat1:'icao1',cat2:'icao23',cat3:'icao23'},rlls:false,real:true,vis:{}};
+
+/* Kategorien: jede verlangt ihre eigene Pisten- und Rollwegbefeuerung (ICAO Annex 14, Band I) und erlaubt bestimmte Anflugbefeuerungen */
+const CATS={
+ npa:{n:'Nicht-Präzisionsanflug',s:'NPA',v:['simple','malsf','odals','none']},
+ cat1:{n:'Präzisionsanflug CAT I',s:'CAT I',v:['icao1','calvert','malsr','alsf1']},
+ cat2:{n:'Präzisionsanflug CAT II',s:'CAT II',v:['icao23','calvert23','alsf2']},
+ cat3:{n:'Präzisionsanflug CAT III',s:'CAT III',v:['icao23','calvert23','alsf2']}};
+const ALSK=()=>st.ver[st.cat];
+/* cl: Abstand der Mittellinienfeuer (0 = keine), tdz: Abstand der Aufsetzzonen-Barretten, clw: Breite der Mittellinienmarkierung, hold: Rollhalt ab Pistenachse */
+function RC(){const c=st.cat,P=c==='cat2'||c==='cat3';
+ return{P,cl:P?15:c==='cat1'&&st.W>50?30:0,tdz:c==='cat3'?30:c==='cat2'?60:0,wing:c!=='npa',stop:P,tcl:P,clw:P?.9:.45,hold:c==='npa'?75:90,sign:'09-27'+(P?'  '+CATS[c].s:'')}}
+
+/* Anflugbefeuerungen. B: Barretten {id,x,zs,c,nm}, S: Blitzfeuer [x,z] von aussen nach innen, G: Blitzgruppen, per: Takt in s */
+const row=(n,sp)=>Array.from({length:n},(_,i)=>+((i-(n-1)/2)*sp).toFixed(3));
+const seq=(a,b,s)=>{const o=[];for(let v=a;s>0?v<=b+1e-6:v>=b-1e-6;v+=s)o.push(+v.toFixed(3));return o};
+function bar2(B,id,x,zs,c,nm){B.push({id,x,zs,c,nm},{id,x,zs:zs.map(z=>-z),c,nm})}
+/* Calvert-Querbalken: die Enden liegen auf zwei Linien, die sich 300 m nach der Schwelle auf der Achse treffen */
+function calv(B,d){const hw=15*(d+300)/600,n=Math.round((hw-2.25)/2.25)+1;bar2(B,'a_bar',-d,Array.from({length:n},(_,i)=>+(2.25+i*(hw-2.25)/(n-1)).toFixed(2)),C.w,'Querbalken '+d+' m')}
+const NOSFL='Nicht vorhanden: Blitzfeuer gehören zu Barretten';
+const ALS={
+ icao23:{n:'ICAO Barretten',d:{a_cl:'Barretten à 5 Feuer (4 m) alle 30 m bis 900 m',a_bar:'Querbalken bei 150 m (füllt die Lücken) und bei 300 m (± 15 m)',a_side:'Rote Seitenreihen in den inneren 270 m, Spurweite 18 m',a_sfl:'Lauffeuer von 900 bis 330 m, 2× pro Sekunde'},
+  f(){const B=[],S=[];for(const x of seq(30,900,30))B.push({id:'a_cl',x:-x,zs:row(5,1.05),c:C.w});
+   bar2(B,'a_bar',-300,seq(3,15,1.5),C.w,'Querbalken 300 m');bar2(B,'a_bar',-150,[4.35,6.6],C.w,'Querbalken 150 m');
+   for(const x of seq(30,270,30))bar2(B,'a_side',-x,[9,10.5,12],C.r,'Rote Seitenreihe');
+   for(const x of seq(900,330,-30))S.push([-x,0]);
+   return{B,S,per:.5,L:[['Querbalken 300 m',-300,18,17],['Querbalken 150 m',-150,18,-17],['Rote Seitenreihen 30–270 m',-90,26,24],['Beginn Anflugbefeuerung 900 m',-900,24,0]]}}},
+ calvert23:{n:'ICAO Distanzcode (Calvert)',d:{a_cl:'Innere 300 m Barretten à 5 Feuer, danach 2 und 3 Einzelfeuer alle 30 m bis 900 m',a_bar:'Bei 150 m (füllt die Lücken) und 300 m (± 15 m), dazu 450, 600 und 750 m',a_side:'Rote Seitenreihen in den inneren 270 m, Spurweite 18 m',a_sfl:NOSFL},
+  f(){const B=[];for(const x of seq(30,900,30))B.push({id:'a_cl',x:-x,zs:x<=300?row(5,1.05):row(x<=600?2:3,1.2),c:C.w});
+   bar2(B,'a_bar',-150,[4.35,6.6],C.w,'Querbalken 150 m');bar2(B,'a_bar',-300,seq(3,15,1.5),C.w,'Querbalken 300 m');for(const d of[450,600,750])calv(B,d);
+   for(const x of seq(30,270,30))bar2(B,'a_side',-x,[9,10.5,12],C.r,'Rote Seitenreihe');
+   return{B,S:[],per:1,L:[['Querbalken 300 m',-300,18,17],['Rote Seitenreihen 30–270 m',-90,26,24],['2 Einzelfeuer',-450,14,0],['3 Einzelfeuer',-750,14,0],['Beginn Anflugbefeuerung 900 m',-900,24,0]]}}},
+ alsf2:{n:'FAA ALSF-2',d:{a_cl:'Barretten à 5 Feuer alle 100 ft (30 m) bis 2400 ft (730 m)',a_bar:'1000-ft-Balken (300 m) und 500-ft-Balken (150 m)',a_side:'Rote Seitenreihen 100–900 ft, innen 36 ft (11 m) von der Achse',a_sfl:'15 Blitzfeuer von 2400 bis 1000 ft, 2× pro Sekunde'},
+  f(){const B=[],S=[];for(let s=1;s<=24;s++)B.push({id:'a_cl',x:-s*100*FT,zs:row(5,1.07),c:C.w});
+   bar2(B,'a_bar',-1000*FT,seq(0,7,1).map(i=>+(4.57+i*1.524).toFixed(2)),C.w,'1000-ft-Balken');bar2(B,'a_bar',-500*FT,[4.27,5.79,7.32,8.84],C.w,'500-ft-Balken');
+   for(let s=1;s<=9;s++)bar2(B,'a_side',-s*100*FT,[10.97,12.5,14.02],C.r,'Rote Seitenreihe');
+   for(let s=24;s>=10;s--)S.push([-s*100*FT,0]);
+   return{B,S,per:.5,L:[['1000-ft-Balken',-1000*FT,18,17],['500-ft-Balken',-500*FT,18,-17],['Beginn 2400 ft (730 m)',-2400*FT,24,0]]}}},
+ icao1:{n:'ICAO Barretten',d:{a_cl:'Barretten à 5 Feuer (4 m) alle 30 m bis 900 m',a_bar:'Querbalken 30 m bei 300 m',a_side:'Bei CAT I nicht vorhanden',a_sfl:'An jeder Barrette ein Blitzfeuer, 900 bis 30 m, 2× pro Sekunde'},
+  f(){const B=[],S=[];for(const x of seq(30,900,30))B.push({id:'a_cl',x:-x,zs:row(5,1.05),c:C.w});
+   bar2(B,'a_bar',-300,seq(3,15,1.5),C.w,'Querbalken 300 m');for(const x of seq(900,30,-30))S.push([-x,0]);
+   return{B,S,per:.5,L:[['Querbalken 300 m',-300,18,17],['Beginn Anflugbefeuerung 900 m',-900,24,0]]}}},
+ calvert:{n:'ICAO Distanzcode (Calvert)',d:{a_cl:'Einzelfeuer alle 30 m: 1 bis 300 m, 2 bis 600 m, 3 bis 900 m',a_bar:'5 Querbalken bei 150 bis 750 m, nach aussen breiter (22,5 bis 52,5 m)',a_side:'Bei CAT I nicht vorhanden',a_sfl:NOSFL},
+  f(){const B=[];for(const x of seq(30,900,30))B.push({id:'a_cl',x:-x,zs:row(x<=300?1:x<=600?2:3,1.2),c:C.w});
+   for(const d of[150,300,450,600,750])calv(B,d);
+   return{B,S:[],per:1,L:[['1 Feuer',-150,14,0],['2 Feuer',-450,14,0],['3 Feuer',-750,14,0],['5 Querbalken, nach aussen breiter',-600,26,34],['Beginn Anflugbefeuerung 900 m',-900,24,0]]}}},
+ malsr:{n:'FAA MALSR',d:{a_cl:'7 Barretten à 5 Feuer alle 200 ft (60 m) bis 1400 ft (430 m)',a_bar:'1000-ft-Balken: 2 × 5 Feuer, innen 23 ft (7 m) von der Achse',a_side:'Nicht vorhanden',a_sfl:'RAIL: 5 Blitzfeuer von 2400 bis 1600 ft, 2× pro Sekunde'},
+  f(){const B=[],S=[];for(let s=2;s<=14;s+=2)B.push({id:'a_cl',x:-s*100*FT,zs:row(5,.76),c:C.w});
+   bar2(B,'a_bar',-1000*FT,[7,7.76,8.53,9.29,10.06],C.w,'1000-ft-Balken');for(let s=24;s>=16;s-=2)S.push([-s*100*FT,0]);
+   return{B,S,per:.5,L:[['1000-ft-Balken',-1000*FT,18,17],['RAIL 1600–2400 ft',-2000*FT,20,0]]}}},
+ alsf1:{n:'FAA ALSF-1',d:{a_cl:'Barretten à 5 Feuer alle 100 ft (30 m) bis 2400 ft (730 m)',a_bar:'1000-ft-Balken (300 m), 2 × 8 Feuer',a_side:'Rote Terminating Bar bei 200 ft und Pre-Threshold Bar bei 100 ft',a_sfl:'15 Blitzfeuer von 2400 bis 1000 ft, 2× pro Sekunde'},
+  f(){const B=[],S=[];for(let s=1;s<=24;s++)B.push({id:'a_cl',x:-s*100*FT,zs:row(5,1.07),c:C.w});
+   bar2(B,'a_bar',-1000*FT,seq(0,7,1).map(i=>+(4.57+i*1.524).toFixed(2)),C.w,'1000-ft-Balken');
+   bar2(B,'a_side',-200*FT,[4.57,6.1,7.62],C.r,'Terminating Bar');bar2(B,'a_side',-100*FT,seq(0,4,1).map(i=>+(22.86+i*1.07).toFixed(2)),C.r,'Pre-Threshold Bar');
+   for(let s=24;s>=10;s--)S.push([-s*100*FT,0]);
+   return{B,S,per:.5,L:[['1000-ft-Balken',-1000*FT,18,17],['Terminating Bar 200 ft',-200*FT,16,-14],['Pre-Threshold Bar 100 ft',-100*FT,22,30],['Beginn 2400 ft (730 m)',-2400*FT,24,0]]}}},
+ simple:{n:'ICAO einfach (420 m)',d:{a_cl:'Einzelfeuer alle 60 m von 60 bis 420 m',a_bar:'Querbalken 30 m bei 300 m, Feuer alle 2,7 m',a_side:'Nicht vorhanden',a_sfl:'Nicht vorhanden'},
+  f(){const B=[];for(const x of seq(60,420,60))B.push({id:'a_cl',x:-x,zs:[0],c:C.w});
+   bar2(B,'a_bar',-300,seq(1.35,14.85,2.7),C.w,'Querbalken 300 m');
+   return{B,S:[],per:1,L:[['Querbalken 300 m',-300,18,17],['Ende 420 m',-420,18,0]]}}},
+ malsf:{n:'FAA MALSF',d:{a_cl:'7 Barretten à 5 Feuer alle 200 ft (60 m) bis 1400 ft (430 m)',a_bar:'1000-ft-Balken: 2 × 5 Feuer',a_side:'Nicht vorhanden',a_sfl:'3 Blitzfeuer an den äussersten Barretten (1400 bis 1000 ft)'},
+  f(){const B=[],S=[];for(let s=2;s<=14;s+=2)B.push({id:'a_cl',x:-s*100*FT,zs:row(5,.76),c:C.w});
+   bar2(B,'a_bar',-1000*FT,[7,7.76,8.53,9.29,10.06],C.w,'1000-ft-Balken');for(const s of[14,12,10])S.push([-s*100*FT,0]);
+   return{B,S,per:.5,L:[['1000-ft-Balken',-1000*FT,18,17],['Blitzfeuer 1000–1400 ft',-1200*FT,20,0]]}}},
+ odals:{n:'FAA ODALS',d:{a_cl:'Nicht vorhanden',a_bar:'Nicht vorhanden',a_side:'Nicht vorhanden',a_sfl:'7 Rundum-Blitzfeuer: 5 auf der Achse (1500 bis 300 ft), dann 2 an der Schwelle'},
+  f(H){const S=[];for(const s of[15,12,9,6,3])S.push([-s*100*FT,0]);S.push([0,H+40*FT],[0,-(H+40*FT)]);
+   return{B:[],S,G:[[0],[1],[2],[3],[4],[5,6]],per:1,omni:1,L:[['ODALS 300–1500 ft',-900*FT,20,0]]}}},
+ none:{n:'Keine Anflugbefeuerung',d:{a_cl:'Nicht vorhanden',a_bar:'Nicht vorhanden',a_side:'Nicht vorhanden',a_sfl:'Nicht vorhanden'},f(){return{B:[],S:[],per:1,L:[]}}}};
+
+/* Lead-in-Feuer (RLLS): gekrümmter Anflugweg. s = Weglänge ab der innersten Gruppe nach aussen; liefert Lage und Richtung nach aussen */
+const LI={x0:-1300,ls:700,rc:3000,th:50*D2R,gs:[5200,3900,2600,1300,0],sp:1300};
+function liAt(s){const {x0,ls,rc,th}=LI;if(s<=ls)return[x0-s,0,-1,0];
+ const p=Math.min(s-ls,rc*th)/rc,dx=-Math.cos(p),dz=Math.sin(p),e=Math.max(0,s-ls-rc*th);
+ return[x0-ls-rc*Math.sin(p)+dx*e,rc-rc*Math.cos(p)+dz*e,dx,dz]}
+const GROUPS=[
+['Markierungen',[
+ ['m_thr','Schwellenmarkierung','Längsstreifen 30 × 1,8 m, beginnend 6 m nach der Schwelle','#f4f4f4','m'],
+ ['m_num','Pistenbezeichnung','09 und 27, Ziffern 9 m hoch, 12 m nach den Schwellenstreifen','#f4f4f4','m'],
+ ['m_cl','Mittellinie','','#f4f4f4','m'],
+ ['m_side','Seitenstreifen','0,9 m breit entlang beider Pistenränder','#f4f4f4','m'],
+ ['m_aim','Zielpunktmarkierung','Ab 400 m: 60 × 10 m, Innenabstand 18 m','#f4f4f4','m'],
+ ['m_tdz','Aufsetzzonenmarkierung','Muster A: Paare 22,5 × 3 m bei 150, 300, 600, 750 und 900 m','#f4f4f4','m']]],
+['Pistenbefeuerung',[
+ ['l_edge','Randfeuer','Überflurfeuer alle 60 m: weiss, auf den letzten 600 m gelb',css(C.w),'l'],
+ ['l_cl','Mittellinienfeuer','',css(C.w),'l'],
+ ['l_tdz','Aufsetzzonenfeuer','',css(C.w),'l'],
+ ['l_thr','Schwellen- und Endfeuer','Unterflur alle 3 m, eine Leuchte für beides: grün zum Anflug, rot zur Piste',css(C.g),'l'],
+ ['l_wing','Schwellen-Flügelbalken','',css(C.g),'l']]],
+['Anflugbefeuerung',[
+ ['a_cl','Anflug-Mittellinie','',css(C.w),'l'],
+ ['a_bar','Querbalken','',css(C.w),'l'],
+ ['a_side','Rote Seitenreihen und Balken','',css(C.r),'l'],
+ ['a_sfl','Blitzfeuer','',css(C.f),'l'],
+ ['a_rlls','Lead-in-Feuer (RLLS)','',css(C.f),'l'],
+ ['a_reil','REIL (Schwellenblitzer)','Zwei synchrone Blitzfeuer neben der Schwelle, 15° nach aussen gerichtet; typisch ohne oder mit einfacher Anflugbefeuerung',css(C.f),'l'],
+ ['a_papi','PAPI','4 Einheiten à 3 Lampen links bei 330 m, 2°30′ bis 3°30′; Farbe folgt der Kamera',css(C.r),'l']]],
+['Navigationshilfen und Umgebung',[
+ ['n_ils','ILS','Localizer 300 m hinter dem Pistenende, Gleitwegsender, 3°-Gleitpfad','#e0338f','o'],
+ ['n_rvr','RVR-Messstellen','Sichtweitenmessung bei Aufsetzzone, Mitte und Ende (TDZ, MID, END)','#9fd0ff','o'],
+ ['n_wind','Windsack','Beleuchtet, neben der Schwelle 09','#ff6a1a','o'],
+ ['n_sh','Pistenschultern','7,5 m auf jeder Seite','#8a8d92','o'],
+ ['n_strip','Pistenstreifen und RESA','Streifen ± 140 m, RESA 240 m an jedem Ende','#86a05e','o'],
+ ['n_veg','Landschaft','Felder, Hecken, Wälder, Einzelbäume und Weiler; Anflugsektoren und Lead-in-Weg bleiben hindernisfrei','#4f7d36','o'],
+ ['n_lab','Beschriftungen','Masse und Bezeichnungen in der Szene','#cfd8ea','o']]],
+['Rollwege',[
+ ['t_surf','Rollwege und Markierungen','','#f2c230','m'],
+ ['t_cl','Rollweg-Mittellinienfeuer','',css(C.g),'l'],
+ ['t_edge','Rollweg-Randfeuer','Überflur mit blauer Glaskuppel, rundum sichtbar',css(C.b),'l'],
+ ['t_stop','Haltebalken (Stop Bar)','',css(C.r),'l'],
+ ['t_rgl','Runway Guard Lights','Gelbe Doppelleuchten, abwechselnd blinkend',css(C.y),'l'],
+ ['t_sign','Schilder','','#e8213b','o']]]];
+const ALL=GROUPS.flatMap(g=>g[1]);
+const NAME=Object.fromEntries(ALL.map(l=>[l[0],l[1]]));
+const UNIT={a_papi:'Einheiten',n_veg:'Bäume'};
+ALL.forEach(l=>st.vis[l[0]]=l[0]!=='a_reil');
+try{const v=JSON.parse(localStorage.getItem('rwy3d-vis')||'{}');for(const k in v)if(k in st.vis)st.vis[k]=!!v[k]}catch(e){}
+
+/* Renderer, Szene, Kamera */
+const cv=$('#c');
+const R=new T.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const S=new T.Scene();
+const cam=new T.PerspectiveCamera(50,1,1,90000);
+const ctl=new T.OrbitControls(cam,cv);
+Object.assign(ctl,{enableDamping:true,dampingFactor:.08,maxPolarAngle:Math.PI/2-.015,minDistance:.6,maxDistance:16000,screenSpacePanning:false,zoomSpeed:1.25});
+const hemi=new T.HemisphereLight(0xffffff,0x333333,1);S.add(hemi);
+const sun=new T.DirectionalLight(0xffffff,1);sun.position.set(-1500,2500,1500);S.add(sun);
+S.fog=new T.Fog(0,2500,24000);
+const ANI=R.capabilities.getMaxAnisotropy();
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const KC=new T.Color();
+function cnv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=ANI;return t}
+const speck=(base,col,n)=>(x,w,h)=>{x.fillStyle=base;x.fillRect(0,0,w,h);for(let i=0;i<n;i++){x.fillStyle=col();x.fillRect(Math.random()*w,Math.random()*h,rnd(1,2.6),rnd(1,2.6))}};
+/* Lichtpunkt: heller Kern, weicher Lichthof */
+const glow=cnv(128,128,x=>{const g=x.createRadialGradient(64,64,0,64,64,64);[[0,1],[.1,1],[.22,.72],[.4,.27],[.66,.08],[1,0]].forEach(([s,a])=>g.addColorStop(s,`rgba(255,255,255,${a})`));x.fillStyle=g;x.fillRect(0,0,128,128)});
+const asph=cnv(256,256,speck('#3e4146',()=>{const v=rnd(44,86)|0;return `rgba(${v},${v},${v+4},.55)`},6500));
+const grass=cnv(256,256,speck('#4a6334',()=>`rgba(${rnd(48,95)|0},${rnd(72,118)|0},${rnd(28,60)|0},.5)`,7000));
+[asph,grass].forEach(t=>{t.wrapS=t.wrapT=T.RepeatWrapping});
+const rubber=cnv(512,64,(x,w,h)=>{for(let i=0;i<1100;i++){const y=h/2+(Math.random()+Math.random()+Math.random()-1.5)*h*.45;x.fillStyle=`rgba(12,12,14,${rnd(.05,.16)})`;x.fillRect(Math.random()*w,y,rnd(20,140),rnd(1,3))}});
+const sock=cnv(8,80,(x)=>{for(let i=0;i<5;i++){x.fillStyle=i%2?'#f4f4f4':'#ff5a14';x.fillRect(0,i*16,8,16)}});
+
+/* Materialien: polygonOffset legt die flachen Schichten sauber übereinander */
+const lam=(c,k,o={})=>new T.MeshLambertMaterial(Object.assign({color:c,polygonOffset:k>0,polygonOffsetFactor:-k,polygonOffsetUnits:-4*k},o));
+const basic=c=>new T.MeshBasicMaterial({color:c});
+const MAT={grass:lam(0xc4cfba,0,{map:grass}),strip:lam(0xffffff,1,{map:grass}),resa:lam(0xffffff,2,{map:grass}),sh:lam(0x5c5f65,2),
+ rwy:lam(0xffffff,3,{map:asph}),taxi:lam(0xb4b8be,3,{map:asph}),rub:lam(0xffffff,4,{map:rubber,transparent:true,depthWrite:false}),
+ white:lam(0xf2f2f2,5),yellow:lam(0xf2bf26,6),papi:lam(0xd8d2c0,0),grey:lam(0x9a9ea6,0),dark:lam(0x2b2f36,0),red:lam(0xd8262b,0),wsk:lam(0xffffff,0,{map:sock,side:T.DoubleSide}),
+ alu:lam(0xa4abb4,0),dkm:lam(0x464c55,0),ylw:lam(0xe3b322,0),mast:lam(0xe6e3da,0),conc:lam(0xa9a69e,0),
+ lens:basic(0xffffff),lensP:basic(0xffffff),clear:basic(0xdfe8f2),obst:basic(0xff3020),
+ leaf:new T.MeshLambertMaterial({vertexColors:true}),bark:lam(0x4f3f30,0),wall:lam(0xffffff,0),roof:lam(0xffffff,0),hill:new T.MeshLambertMaterial({vertexColors:true})};
+
+MAT.strip.color.setRGB(1.36,1.33,1.3);MAT.resa.color.setRGB(1.46,1.38,1.22);
+/* Leuchtpunkte. Jeder Punkt kennt seine Abstrahlrichtung: rundum (0), einseitig (1) oder beidseitig (2).
+   Die Helligkeit folgt dem Winkel zur Kamera wie bei echten gerichteten Feuern; Satz 27 nur, wenn die Abstrahlung eingeschaltet ist. */
+const UREAL={value:1},UCORE={value:.55},UCAM={value:new T.Vector3()};/* PointsMaterial bekommt cameraPosition nicht: eigene Uniform */
+const VPRE=`attribute vec4 beam;
+attribute vec4 bp;
+uniform float uMin;
+uniform float uMax;
+uniform float uReal;
+uniform vec3 uCam;
+varying float vI;
+float beamI( vec3 wp ) {
+	if ( beam.z < .5 ) return 1.;
+	vec3 v = uCam - wp;
+	float h = max( length( v.xz ), 1e-3 );
+	float el = atan( v.y, h );
+	float c = dot( v.xz / h, beam.xy );
+	if ( beam.z > 1.5 ) c = abs( c );
+	float I = max( bp.z, smoothstep( bp.x, bp.y, c ) * ( 1. - .4 * smoothstep( .35, 1.2, el ) ) );
+	I = mix( I, ( 1. - beam.w ) * .9, smoothstep( .95, 1.22, el ) );
+	return mix( 1., I, uReal );
+}
+`;
+function glowMat(){const m=new T.PointsMaterial({size:2.6,map:glow,vertexColors:true,transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending,sizeAttenuation:true,fog:false});
+ m.userData.u={uMin:{value:4},uMax:{value:15}};
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,m.userData.u,{uReal:UREAL,uCore:UCORE,uCam:UCAM});
+  sh.vertexShader=VPRE+sh.vertexShader.replace('gl_PointSize = size;','vI = beamI( ( modelMatrix * vec4( transformed, 1.0 ) ).xyz );\n\tgl_PointSize = size * bp.w;')
+   .replace('if ( isPerspective ) gl_PointSize *= ( scale / - mvPosition.z );','if ( isPerspective ) gl_PointSize = clamp( gl_PointSize * ( scale / - mvPosition.z ), uMin * bp.w, uMax * bp.w );\n\t\tgl_PointSize *= mix( .45, 1., vI );\n\t\tif ( vI < .015 ) gl_PointSize = 0.;');
+  sh.fragmentShader='uniform float uCore;\nvarying float vI;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n\tfloat pr = length( gl_PointCoord - vec2( .5 ) ) * 2.;\n\tdiffuseColor.rgb = mix( diffuseColor.rgb, vec3( 1. ), uCore * ( 1. - smoothstep( 0., .3, pr ) ) );\n\tdiffuseColor.a *= vI;')};
+ return m}
+const LM=glowMat(),FM=glowMat(),PM=glowMat();
+const sstep=(a,b,x)=>{const k=Math.min(1,Math.max(0,(x-a)/(b-a)));return k*k*(3-2*k)};
+/* Gleiche Rechnung wie im Shader, damit beim Antippen nur sichtbare Feuer gefunden werden */
+function beamI(o,i){const B=o.geometry.attributes.beam,P=o.geometry.attributes.bp,X=o.geometry.attributes.position;if(!st.real||B.getZ(i)<.5)return 1;
+ const vx=cam.position.x-X.getX(i),vy=cam.position.y-X.getY(i),vz=cam.position.z-X.getZ(i),h=Math.max(Math.hypot(vx,vz),1e-3),el=Math.atan2(vy,h);
+ let c=(vx*B.getX(i)+vz*B.getY(i))/h;if(B.getZ(i)>1.5)c=Math.abs(c);
+ const I=Math.max(P.getZ(i),sstep(P.getX(i),P.getY(i),c)*(1-.4*sstep(.35,1.2,el))),ov=sstep(.95,1.22,el);return I+((1-B.getW(i))*.9-I)*ov}
+
+/* Himmel mit Verlauf und Sternen, folgt der Kamera */
+const SKR=40000,skyG=new T.SphereGeometry(SKR,32,16);
+skyG.setAttribute('color',new T.BufferAttribute(new Float32Array(skyG.attributes.position.count*3),3));
+const sky=new T.Mesh(skyG,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false,depthWrite:false}));
+sky.renderOrder=-2;S.add(sky);
+const starG=new T.BufferGeometry(),sp=[],sc=[];
+for(let i=0;i<1600;i++){const th=Math.random()*2*Math.PI,v=rnd(.04,1),s=Math.sqrt(1-v*v),r=SKR*.95,b=rnd(.25,1);sp.push(r*s*Math.cos(th),r*v,r*s*Math.sin(th));sc.push(b,b,b*1.05)}
+starG.setAttribute('position',new T.Float32BufferAttribute(sp,3));starG.setAttribute('color',new T.Float32BufferAttribute(sc,3));
+const starM=new T.PointsMaterial({size:1.7,sizeAttenuation:false,vertexColors:true,transparent:true,fog:false,depthWrite:false});
+const stars=new T.Points(starG,starM);stars.renderOrder=-1;sky.add(stars);
+function paintSky(fog,hor,zen){const f=new T.Color(fog),a=new T.Color(hor),b=new T.Color(zen),k=new T.Color(),P=skyG.attributes.position,A=skyG.attributes.color;
+ for(let i=0;i<P.count;i++){const t=P.getY(i)/SKR;if(t<=0)k.copy(f);else if(t<.06)k.copy(f).lerp(a,t/.06);else k.copy(a).lerp(b,Math.pow((t-.06)/.94,.5));A.setXYZ(i,k.r,k.g,k.b)}A.needsUpdate=true}
+const MODES={
+ night:{fog:0x0a1226,hor:0x111d3b,zen:0x01030b,hs:0x5b6fa0,hg:0x0a0f08,hi:.34,sc:0x92a8dc,si:.12,L:[3.6,7,24],F:[9,14,42],P:[3.6,8,24],star:1,core:.55,lens:1},
+ dusk:{fog:0x4a5274,hor:0xe39a6b,zen:0x1b2756,hs:0x8796c8,hg:0x2a3020,hi:.5,sc:0xffa36b,si:.45,L:[3.3,6.5,22],F:[8.5,13,38],P:[3.4,7.5,22],star:.35,core:.45,lens:.92},
+ day:{fog:0xc4d6e6,hor:0xd6e4f0,zen:0x5a90cc,hs:0xdfeaff,hg:0x56653c,hi:.72,sc:0xfff3df,si:.8,L:[2.4,4.5,15],F:[6,9,26],P:[3,6,18],star:0,core:.3,lens:.82}};
+function setMode(m){st.mode=m;const M=MODES[m];paintSky(M.fog,M.hor,M.zen);S.fog.color.setHex(M.fog);
+ hemi.color.setHex(M.hs);hemi.groundColor.setHex(M.hg);hemi.intensity=M.hi;sun.color.setHex(M.sc);sun.intensity=M.si;
+ sun.position.set(m==='day'?-1500:-4000,m==='day'?2500:600,1500);
+ const pr=R.getPixelRatio();for(const [mt,v] of [[LM,M.L],[FM,M.F],[PM,M.P]]){mt.size=v[0];mt.userData.u.uMin.value=v[1]*pr;mt.userData.u.uMax.value=v[2]*pr}
+ UCORE.value=M.core;MAT.lens.color.setScalar(M.lens);MAT.clear.color.setHex(0xdfe8f2).multiplyScalar(M.lens);
+ starM.opacity=M.star;stars.visible=M.star>0;R.setClearColor(M.fog);
+ document.querySelectorAll('#tsel .btn').forEach(b=>b.classList.toggle('on',b.dataset.t===m))}
+
+/* Geometrie-Helfer: q = flache Liste von Vierecken [x0,z0, x1,z1, x2,z2, x3,z3] am Boden */
+const rc=(q,x0,x1,z0,z1)=>q.push(x0,z0,x1,z0,x1,z1,x0,z1);
+const sg=(q,x0,z0,x1,z1,w)=>{const dx=x1-x0,dz=z1-z0,l=Math.hypot(dx,dz)||1,nx=-dz/l*w/2,nz=dx/l*w/2;q.push(x0+nx,z0+nz,x1+nx,z1+nz,x1-nx,z1-nz,x0-nx,z0-nz)};
+const tri=(q,a,b,c)=>q.push(a[0],a[1],b[0],b[1],c[0],c[1],c[0],c[1]);
+const poly=(q,P,w)=>{for(let i=1;i<P.length;i++)sg(q,P[i-1][0],P[i-1][1],P[i][0],P[i][1],w)};
+const arc=(cx,cz,r,a0,a1,n)=>Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*D2R;return[cx+r*Math.cos(a),cz+r*Math.sin(a)]});
+let OWN=[];
+function mesh(q,mat,s=.025,y=0){const p=[],u=[];
+ const t=(a,b,c)=>{if((b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1])<0)[b,c]=[c,b];for(const v of[a,b,c]){p.push(v[0],y,v[1]);u.push(v[0]*s,v[1]*s)}};
+ for(let i=0;i<q.length;i+=8){const v=[[q[i],q[i+1]],[q[i+2],q[i+3]],[q[i+4],q[i+5]],[q[i+6],q[i+7]]];t(v[0],v[1],v[2]);if(v[3][0]!==v[2][0]||v[3][1]!==v[2][1])t(v[0],v[2],v[3])}
+ const g=new T.BufferGeometry(),n=new Float32Array(p.length);for(let i=1;i<n.length;i+=3)n[i]=1;
+ g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));
+ return new T.Mesh(g,mat)}
+const G={};
+/* Leuchtpunkte: list = [x,y,z,Farbe,Name?,Richtung?]; o = {m:0 rundum|1 einseitig|2 beidseitig, b:[bx,bz], c0,c1: Öffnung, fl: Grundhelligkeit, ps: Grösse, d27: für Landungen auf 27, fx: Leuchtenart, dt: Abstrahlung} */
+function lights(id,list,o={},mat=LM){const n=list.length,p=new Float32Array(n*3),c=new Float32Array(n*3),bm=new Float32Array(n*4),bq=new Float32Array(n*4);
+ const m=o.m||0,b0=o.b||[-1,0],c0='c0' in o?o.c0:-.2,c1='c1' in o?o.c1:.7,d=o.d27?1:0;
+ list.forEach((l,i)=>{p.set([l[0],l[1],l[2]],i*3);KC.setHex(l[3]);c.set([KC.r,KC.g,KC.b],i*3);const b=l[5]||b0;bm.set([b[0],b[1],m,d],i*4);bq.set([c0,c1,o.fl||0,o.ps||1],i*4)});
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,3));
+ g.setAttribute('beam',new T.BufferAttribute(bm,4));g.setAttribute('bp',new T.BufferAttribute(bq,4));
+ const pt=new T.Points(g,mat);pt.renderOrder=5;pt.frustumCulled=false;pt.visible=!d||st.real;
+ pt.userData={id,cols:list.map(l=>l[3]),nm:list.map(l=>l[4]),fx:o.fx||'',dt:o.dt||'',d27:!!d,base:c.slice()};G[id].add(pt);return pt}
+function box(id,w,h,d,x,y,z,mat){const m=new T.Mesh(new T.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);G[id].add(m);return m}
+function own(t){OWN.push(t);return t}
+const NUM={};
+function numTex(s){return NUM[s]||(NUM[s]=cnv(500,600,(x,w,h)=>{x.font='700 400px "Barlow Condensed","Arial Narrow",Arial,sans-serif';const m=x.measureText(s),a=m.actualBoundingBoxAscent||300,d=m.actualBoundingBoxDescent||0;
+ x.fillStyle='#fff';x.translate(w/2,h/2);x.scale(w*.94/m.width,h*.96/(a+d));x.textAlign='center';x.fillText(s,0,(a-d)/2)}))}
+const LBH=.023;let LABELS=[];
+const LINE=new T.LineBasicMaterial({color:0xcfd8ea,transparent:true,opacity:.55,depthTest:false});
+function label(txt,x,y,z){const f='600 30px Barlow,sans-serif';const ctx=document.createElement('canvas').getContext('2d');ctx.font=f;const tw=Math.ceil(ctx.measureText(txt).width)+28,th=46;
+ const t=own(cnv(tw,th,(c)=>{c.fillStyle='rgba(5,9,18,.82)';c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();if(c.roundRect)c.roundRect(1,1,tw-2,th-2,9);else c.rect(1,1,tw-2,th-2);c.fill();c.stroke();c.font=f;c.fillStyle='#e9eef8';c.textBaseline='middle';c.fillText(txt,14,th/2+1)}));
+ const m=own(new T.SpriteMaterial({map:t,depthTest:false,depthWrite:false,sizeAttenuation:false,transparent:true}));const s=new T.Sprite(m);
+ s.scale.set(LBH*tw/th,LBH,1);s.center.set(.5,0);s.position.set(x,y,z);s.renderOrder=20;G.n_lab.add(s);
+ const lg=new T.BufferGeometry().setFromPoints([new T.Vector3(x,0,z),new T.Vector3(x,y,z)]);const ln=new T.Line(lg,LINE);ln.renderOrder=19;G.n_lab.add(ln);LABELS.push({s,ln,a:tw/th,x,y,z})}
+/* Beschriftungen entflechten: die nächsten zuerst, überlappende werden ausgeblendet */
+const v3=new T.Vector3();
+const TF=Math.tan(25*D2R);
+/* OCC: Bildschirmflächen unter Kopfzeile, Panel und PAPI-Anzeige; dort erscheinen keine Beschriftungen */
+let OCC=[];
+function declutter(){const Hp=cv.clientHeight,Wp=cv.clientWidth,kf=Math.tan(cam.fov*D2R/2)/TF,hp=LBH*kf/(2*Math.tan(cam.fov*D2R/2))*Hp,placed=[...OCC];
+ for(const l of LABELS)l.d=cam.position.distanceToSquared(l.s.position);
+ for(const l of [...LABELS].sort((a,b)=>a.d-b.d)){v3.set(l.x,l.y,l.z).applyMatrix4(cam.matrixWorldInverse);let ok=v3.z<-cam.near;
+  if(ok){v3.applyMatrix4(cam.projectionMatrix);const sx=(v3.x+1)/2*Wp,sy=(1-v3.y)/2*Hp,w=hp*l.a,r=[sx-w/2-6,sy-hp-6,sx+w/2+6,sy+6];
+   ok=r[2]>0&&r[0]<Wp&&r[3]>0&&r[1]<Hp&&!placed.some(p=>p[0]<r[2]&&p[2]>r[0]&&p[1]<r[3]&&p[3]>r[1]);if(ok)placed.push(r)}
+  l.s.visible=l.ln.visible=ok;if(ok)l.s.scale.set(LBH*kf*l.a,LBH*kf,1)}}
+
+/* Leuchtenkörper in echten Massen (m). Jede Bauart ist eine InstancedMesh je Ebene: tausende Leuchten, wenige Draw Calls */
+const cyl=(a,b,h,s=14)=>new T.CylinderGeometry(a,b,h,s);
+const bxg=(w,h,d)=>new T.BoxGeometry(w,h,d);
+const TILT=6*D2R;
+const PG={
+ in_body:[cyl(.15,.155,.028,20).translate(0,.013,0),MAT.alu],
+ in_lens:[bxg(.03,.016,.085).translate(0,.03,0),MAT.lens],
+ el_base:[cyl(.09,.1,.05,12).translate(0,.025,0),MAT.dkm],
+ el_stem:[cyl(.026,.026,.2,8).translate(0,.15,0),MAT.alu],
+ el_ring:[cyl(.038,.038,.035,10).translate(0,.085,0),MAT.ylw],
+ el_head:[cyl(.07,.065,.05,14).translate(0,.275,0),MAT.ylw],
+ el_lens:[cyl(.058,.062,.1,14).translate(0,.35,0),MAT.lens],
+ el_cap:[cyl(.045,.066,.03,14).translate(0,.415,0),MAT.dkm],
+ tw_dome:[new T.SphereGeometry(.068,14,8,0,Math.PI*2,0,Math.PI/2).translate(0,.3,0),MAT.lens],
+ als_mast:[cyl(.045,.055,1,10).translate(0,.5,0),MAT.mast],
+ als_foot:[bxg(.45,.06,.45).translate(0,.03,0),MAT.conc],
+ als_arm:[bxg(.07,.07,1),MAT.alu],
+ als_can:[cyl(.1,.085,.2,16).rotateZ(Math.PI/2),MAT.dkm],
+ als_lens:[cyl(.088,.088,.012,16).rotateZ(Math.PI/2),MAT.lens],
+ fl_box:[bxg(.3,.26,.3),MAT.dkm],
+ fl_lens:[cyl(.1,.1,.014,16).rotateZ(Math.PI/2),MAT.clear],
+ od_body:[cyl(.11,.12,.22,14).translate(0,.11,0),MAT.dkm],
+ od_dome:[cyl(.085,.1,.12,14).translate(0,.28,0),MAT.clear],
+ rl_stand:[bxg(.08,.56,.08).translate(0,.28,0),MAT.alu],
+ pp_box:[bxg(1.1,.5,1.9),MAT.papi],
+ pp_leg:[bxg(.08,.42,.08).translate(0,.21,0),MAT.alu],
+ pp_lens:[cyl(.12,.12,.02,18).rotateZ(Math.PI/2),MAT.lensP],
+ pp_hood:[bxg(.22,.03,.38),MAT.papi],
+ rg_post:[cyl(.035,.045,.8,10).translate(0,.4,0),MAT.ylw],
+ rg_box:[bxg(.9,.32,.24),MAT.ylw],
+ rg_lens:[cyl(.12,.12,.02,16).rotateX(Math.PI/2),MAT.lens],
+ rg_hood:[bxg(.3,.03,.16),MAT.ylw],
+ ob:[new T.SphereGeometry(.09,10,8),MAT.obst]};
+let FX={},CNT={};const QT=new T.Quaternion(),EU=new T.Euler(),VP=new T.Vector3(),SV=new T.Vector3();
+const cnt=(id,n=1)=>{CNT[id]=(CNT[id]||0)+n};
+function put(id,part,x,y,z,ry=0,rz=0,sx=1,sy=1,sz=1,col){const F=FX[id]||(FX[id]={}),L=F[part]||(F[part]=[]);
+ QT.setFromEuler(EU.set(0,ry,rz,'YZX'));L.push([new T.Matrix4().compose(VP.set(x,y,z),QT,SV.set(sx,sy,sz)),col])}
+function flushFx(){for(const id in FX)for(const part in FX[id]){const L=FX[id][part],[g,m]=PG[part],im=new T.InstancedMesh(g,m,L.length);
+  /* Materialien mit Instanzfarbe dürfen nie ohne Farbe gezeichnet werden, sonst passt das Shaderprogramm nicht */
+  const tint=m===MAT.lens||m===MAT.lensP||m===MAT.clear;L.forEach(([mx,col],i)=>{im.setMatrixAt(i,mx);if(col!=null||tint)im.setColorAt(i,KC.setHex(col!=null?col:0xffffff))});
+  im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true;im.frustumCulled=false;im.userData.part=part;G[id].add(im)}FX={}}
+/* Unterflurfeuer: flacher Deckel, das Licht tritt aus kleinen Prismenfenstern in Strahlrichtung aus */
+function inset(id,x,z,dirs){put(id,'in_body',x,0,z);for(const [bx,bz,c] of dirs)put(id,'in_lens',x+bx*.1,0,z+bz*.1,Math.atan2(-bz,bx),0,1,1,1,c);cnt(id)}
+/* Überflurfeuer: Sockel, gelbe Sollbruchstelle, Kopf mit Glaszylinder oder Glaskuppel */
+function elev(id,x,z,c,dome){for(const p of['el_base','el_stem','el_ring','el_head'])put(id,p,x,0,z);
+ if(dome)put(id,'tw_dome',x,0,z,0,0,1,1,1,c);else{put(id,'el_lens',x,0,z,0,0,1,1,1,c);put(id,'el_cap',x,0,z)}cnt(id)}
+function mast(id,x,z,h){put(id,'als_mast',x,0,z,0,0,1,h,1);put(id,'als_foot',x,0,z)}
+/* Anflug-Barrette: Querträger auf bruchsicheren Masten, darauf PAR-Scheinwerfer, 6° nach oben gerichtet */
+function barrette(id,x,zs,c){const z0=Math.min(...zs),z1=Math.max(...zs),zc=(z0+z1)/2,sp=z1-z0,n=sp<=5?1:Math.ceil(sp/3)+1;
+ put(id,'als_arm',x,HA-.04,zc,0,0,1,1,sp+.34);
+ for(let i=0;i<n;i++)mast(id,x,n===1?zc:z0+sp*i/(n-1),HA-.075);
+ for(const z of zs){put(id,'als_can',x,HA+.1,z,0,-TILT);put(id,'als_lens',x-.104,HA+.111,z,0,-TILT,1,1,1,c)}
+ cnt(id,zs.length);return zs.map(z=>[x-.12,HA+.112,z,c])}
+/* Blitzfeuer-Kopf (Kondensatorentladung) mit klarer Linse, ry dreht ihn aus der Anflugachse */
+function flashHead(id,x,y,z,ry=0){put(id,'fl_box',x,y,z,ry);put(id,'fl_lens',x-.157*Math.cos(ry),y,z+.157*Math.sin(ry),ry,0,1,1,1,C.f);return[x-.17*Math.cos(ry),y,z+.17*Math.sin(ry),C.f]}
+/* PAPI-Einheit: Gehäuse auf vier Füssen, drei Linsen mit Blende, Farbwechsel rot/weiss am Einstellwinkel */
+function papiUnit(x,z){put('a_papi','pp_box',x,.67,z);for(const dx of[-.45,.45])for(const dz of[-.8,.8])put('a_papi','pp_leg',x+dx,0,z+dz);
+ for(const dz of[-.6,0,.6]){put('a_papi','pp_lens',x-.56,.67,z+dz,0,0,1,1,1,C.r);put('a_papi','pp_hood',x-.66,.83,z+dz)}}
+/* Runway Guard Light: gelbes Gehäuse mit zwei Scheinwerfern, zum Rollweg gerichtet */
+function rglUnit(x,z){put('t_rgl','rg_post',x,0,z);put('t_rgl','rg_box',x,.95,z);for(const dx of[-.25,.25]){put('t_rgl','rg_lens',x+dx,.95,z+.13,0,0,1,1,1,C.y);put('t_rgl','rg_hood',x+dx,1.12,z+.2)}cnt('t_rgl',2)}
+
+/* Landschaft rund um den Flugplatz: Felder, Strassen, ein Fluss, Wälder, Hecken, Einzelbäume, Weiler und Hügel am Horizont.
+   Fester Startwert: sieht bei jedem Laden gleich aus. Wird einmal erzeugt und bleibt bei jedem Umbau der Piste bestehen.
+   Hindernisfrei bleiben das Flugplatzgelände, die Anflug- und Abflugsektoren und der Weg der Lead-in-Feuer. */
+let SEED=20261208;
+const RNG=()=>{let t=SEED=SEED+0x6D2B79F5|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+const rr=(a,b)=>a+RNG()*(b-a);
+const UMAC={value:1};let VEGN=0;
+const AP={x0:-450,x1:RL+750,z0:-470,z1:520};
+const MX0=-8500,MZ0=-10000,MS=20000,MN=2048;
+const LIP=[];for(let s=-300;s<=6000;s+=40){const p=liAt(s);LIP.push(p[0],p[1])}
+const ROADS=[
+ {w:9,p:[[-8600,1500],[-5200,1250],[-2600,900],[-600,760],[1500,800],[3600,760],[5200,980],[8000,1400],[11600,1900]]},
+ {w:8,p:[[-3000,-9900],[-2750,-5200],[-2500,-2300],[-2350,-300],[-2500,700],[-2600,900],[-3150,4200],[-3600,9900]]},
+ {w:8,p:[[5200,980],[5650,-1500],[6400,-5200],[7100,-9900]]},
+ {w:6,p:[[1500,800],[1400,2600],[1650,5200],[1500,9900]]},
+ {w:6,p:[[-2500,-2300],[200,-2700],[2600,-2500],[5650,-1500]]}];
+const RIVER=[];for(let x=-9600;x<=12600;x+=120)RIVER.push([x,4300+650*Math.sin(x/1900+.6)+260*Math.sin(x/640+1.7)]);
+const VIL=[[-3050,1320,170],[5500,1260,190],[6200,-3700,160],[-2700,-3150,140],[1600,3000,150]],FARM=[];
+const sd2=(px,pz,ax,az,bx,bz)=>{const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((px-ax)*dx+(pz-az)*dz)/l)):0,ex=ax+dx*t-px,ez=az+dz*t-pz;return ex*ex+ez*ez};
+function nearLine(P,x,z,d){for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];
+ if(Math.min(a[0],b[0])-d>x||Math.max(a[0],b[0])+d<x||Math.min(a[1],b[1])-d>z||Math.max(a[1],b[1])+d<z)continue;if(sd2(x,z,a[0],a[1],b[0],b[1])<d*d)return true}return false}
+/* Darf hier etwas Hohes stehen? m = Sicherheitsabstand in m */
+function vClear(x,z,m){
+ if(x>AP.x0-m&&x<AP.x1+m&&z>AP.z0-m&&z<AP.z1+m)return false;
+ const d=x<0?-x-60:x-RL-60;if(d>-60&&d<3200&&Math.abs(z)<160+.15*Math.max(d,0)+m)return false;
+ if(x<-900&&x>-6400&&z>-350&&z<3500)for(let i=0;i<LIP.length;i+=2){const ex=LIP[i]-x,ez=LIP[i+1]-z;if(ex*ex+ez*ez<(140+m)**2)return false}
+ for(const r of ROADS)if(nearLine(r.p,x,z,r.w/2+m))return false;
+ if(z>3000&&z<5600&&nearLine(RIVER,x,z,16+m))return false;
+ for(const v of VIL)if((x-v[0])**2+(z-v[1])**2<(v[2]+m)**2)return false;
+ for(const f of FARM)if((x-f[0])**2+(z-f[1])**2<(f[2]+m)**2)return false;
+ return true}
+/* Waldstücke: unregelmässige Flecken. x, z, Halbachsen, Drehung, Nadelholzanteil, weit entfernt */
+const blob=(cx,cz,rx,rz,ro,cs,far)=>{const a=rr(0,6.3),b=rr(0,6.3),c=rr(0,6.3);return{cx,cz,rx,rz,ro,cs,far,R:t=>1+.2*Math.sin(2*t+a)+.13*Math.sin(3*t+b)+.07*Math.sin(5*t+c)}};
+const inBlob=(B,x,z)=>{const dx=x-B.cx,dz=z-B.cz,cs=Math.cos(B.ro),sn=Math.sin(B.ro),u=(dx*cs+dz*sn)/B.rx,v=(-dx*sn+dz*cs)/B.rz;return Math.hypot(u,v)<B.R(Math.atan2(v,u))};
+const FOR=[[650,1200,560,230,.15,.55],[2450,1400,640,260,-.25,.45],[-1450,-1250,480,260,.35,.6],[1850,-1300,560,240,.1,.4],[4350,-1000,420,330,.6,.5],[4150,1400,420,380,-.3,.6],[-2250,1700,600,330,.3,.7],[-3650,-2050,560,300,-.4,.6]].map(f=>blob(...f,0))
+ .concat([[-5600,3400,1200,600,.3,.75],[7600,-3900,1300,650,-.2,.6],[700,4700,1300,500,.1,.6],[2600,-4800,1200,600,.2,.65],[-4800,-4900,1000,700,.5,.7],[7800,3300,1100,650,.4,.6],[-6500,-800,650,1000,.1,.8],[3900,6300,1400,450,.2,.5]].map(f=>blob(...f,1)));
+const inForest=(x,z)=>FOR.some(B=>inBlob(B,x,z));
+
+/* Baumformen: Fichte aus drei Kegeln, Laubkrone als unregelmässige Kugel; unten dunkler */
+function mergeIdx(gs){const P=[],N=[],I=[];let o=0;for(const g of gs){const p=g.attributes.position.array,n=g.attributes.normal.array;P.push(...p);N.push(...n);
+ const ix=g.index?g.index.array:Array.from({length:p.length/3},(_,i)=>i);
+ for(let t=0;t<ix.length;t+=3){const [a,b,c]=[ix[t],ix[t+1],ix[t+2]].map(i=>new T.Vector3(p[i*3],p[i*3+1],p[i*3+2]));if(b.sub(a).cross(c.sub(a)).lengthSq()>1e-10)I.push(ix[t]+o,ix[t+1]+o,ix[t+2]+o)}o+=p.length/3}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);return g}
+function shade(g,lo){const p=g.attributes.position,c=new Float32Array(p.count*3);let y0=1e9,y1=-1e9;
+ for(let i=0;i<p.count;i++){y0=Math.min(y0,p.getY(i));y1=Math.max(y1,p.getY(i))}
+ for(let i=0;i<p.count;i++){const k=lo+(1-lo)*(p.getY(i)-y0)/(y1-y0);c[i*3]=c[i*3+1]=c[i*3+2]=k}g.setAttribute('color',new T.BufferAttribute(c,3));return g}
+function crownBall(seed,det){const s=new T.IcosahedronGeometry(1,det),p=s.attributes.position,key={},P=[],I=[];
+ for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=x.toFixed(3)+','+y.toFixed(3)+','+z.toFixed(3);
+  if(!(k in key)){key[k]=P.length/3;const f=1+.13*Math.sin(3.1*x+seed)*Math.sin(2.7*y+2*seed)+.09*Math.sin(4.3*z+3*seed);P.push(x*f,y*f,z*f)}I.push(key[k])}
+ const g=new T.BufferGeometry(),pa=new Float32Array(P);g.setAttribute('position',new T.BufferAttribute(pa,3));g.setIndex(I);g.computeVertexNormals();
+ const n=g.attributes.normal;for(let i=0;i<n.count;i++){const l=Math.hypot(pa[i*3],pa[i*3+1],pa[i*3+2]);n.setXYZ(i,(n.getX(i)+pa[i*3]/l)/2,(n.getY(i)+pa[i*3+1]/l)/2,(n.getZ(i)+pa[i*3+2]/l)/2)}g.normalizeNormals();
+ return shade(g,.5)}
+const GCON=shade(mergeIdx([new T.ConeGeometry(1,.6,7,1,true).translate(0,.3,0),new T.ConeGeometry(.72,.5,7,1,true).translate(0,.63,0),new T.ConeGeometry(.45,.38,7,1,true).translate(0,.81,0)]),.45);
+const GDEC=crownBall(1.3,0),GCLUMP=crownBall(2.1,0),GTRUNK=new T.CylinderGeometry(.5,.65,1,5,1,true).translate(0,.5,0);
+/* Hausform: Wände als Quader, Satteldach als Prisma (First in Längsrichtung) */
+const GWALL=new T.BoxGeometry(1,1,1).translate(0,.5,0);
+const GROOF=(()=>{const A=[-.5,0,-.5],B=[.5,0,-.5],Cc=[0,1,-.5],D=[-.5,0,.5],E=[.5,0,.5],F=[0,1,.5],g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute([A,Cc,B,D,E,F,A,D,F,A,F,Cc,B,Cc,F,B,F,E].flat(),3));g.computeVertexNormals();return g})();
+
+function buildVeg(){
+ const VEG=new T.Group();VEG.visible=st.vis.n_veg;G.n_veg=VEG;S.add(VEG);
+ const TR=[],DOTS=[],HOUSE=[],HEDGE=[];
+ const tree=(k,x,z,h,r)=>{TR.push([k,x,z,h,r])};
+ /* Weiler: Häuser mit Gärten, dazu einzelne Höfe */
+ const house=(x,z,ry,w,d,h,rh,wc,rc)=>HOUSE.push([x,z,ry,w,d,h,rh,wc,rc]);
+ const WC=['#e3dccd','#d9cdb6','#efe9dc','#cbbfa6','#d8d2c6','#e8d9bd'],RCl=['#8c3f2b','#7a3424','#9b4a32','#5e5c5a','#6a3a2c','#7f4a36'];
+ const one=a=>a[Math.floor(RNG()*a.length)];
+ const VR=VIL.map(([vx,vz,vr])=>{let best=null,bd=1e18;
+  for(const r of ROADS)for(let i=1;i<r.p.length;i++){const [ax,az]=r.p[i-1],[bx,bz]=r.p[i],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((vx-ax)*dx+(vz-az)*dz)/(dx*dx+dz*dz))),px=ax+dx*t,pz=az+dz*t,d=(px-vx)**2+(pz-vz)**2;if(d<bd){bd=d;best=[px,pz]}}
+  const d=Math.sqrt(bd),ux=(best[0]-vx)/d,uz=(best[1]-vz)/d;return{w:6,p:[[vx-ux*vr*.95,vz-uz*vr*.95],[vx,vz],d>vr?best:[vx+ux*vr*.95,vz+uz*vr*.95]],a:Math.atan2(-uz,ux)}});
+ ROADS.push(...VR);
+ VIL.forEach(([vx,vz,vr],vi)=>{const base=VR[vi].a,n=Math.round(vr*vr/1250),pl=[];let tries=0;
+  while(pl.length<n&&tries++<900){const a=rr(0,6.283),d=Math.sqrt(RNG())*vr*.9,x=vx+Math.cos(a)*d,z=vz+Math.sin(a)*d;if(pl.some(p=>(p[0]-x)**2+(p[1]-z)**2<24*24)||nearLine(VR[vi].p,x,z,11))continue;
+   pl.push([x,z]);const big=RNG()<.15;house(x,z,base+(RNG()<.5?0:Math.PI/2)+rr(-.08,.08),big?rr(16,24):rr(9,13),big?rr(11,14):rr(8,10),big?rr(5.5,7):rr(4.5,6),big?rr(3.5,5):rr(3,4.5),one(WC),one(RCl))}
+  for(let i=0,k=0;i<n&&k<200;k++){const a=rr(0,6.283),d=Math.sqrt(RNG())*vr*1.05,x=vx+Math.cos(a)*d,z=vz+Math.sin(a)*d;if(pl.some(p=>(p[0]-x)**2+(p[1]-z)**2<14*14)||nearLine(VR[vi].p,x,z,6))continue;tree(1,x,z,rr(7,13),rr(2.6,4.2));i++}});
+ for(let k=0;k<400&&FARM.length<14;k++){const a=rr(0,6.283),d=rr(2300,7200),x=1500+Math.cos(a)*d*1.15,z=Math.sin(a)*d;
+  if(!vClear(x,z,70)||inForest(x,z))continue;const ry=rr(0,Math.PI);FARM.push([x,z,45]);
+  house(x,z,ry,rr(10,13),rr(8,10),rr(5,6.5),rr(3.5,4.5),one(WC),one(RCl));
+  house(x+Math.cos(ry)*24,z-Math.sin(ry)*24,ry,rr(24,34),rr(13,16),rr(6,8),rr(4,5.5),one(['#8a6b4c','#9c9488','#7c5c40']),one(['#6b6b6b','#8c3f2b','#5a4a3c']));
+  for(let i=0;i<6;i++){const b=rr(0,6.283),e=rr(26,40);tree(1,x+Math.cos(b)*e,z+Math.sin(b)*e,rr(9,16),rr(3.4,5.2))}}
+ /* Wälder: nahe als Einzelbäume, ferne als gröbere Baumgruppen */
+ for(const B of FOR){const sp=B.far?60:22,R=1.45*Math.max(B.rx,B.rz),mg=B.far?14:6;
+  for(let gx=B.cx-R;gx<B.cx+R;gx+=sp)for(let gz=B.cz-R;gz<B.cz+R;gz+=sp){const x=gx+rr(-.45,.45)*sp,z=gz+rr(-.45,.45)*sp;
+   if(!inBlob(B,x,z)||!vClear(x,z,mg))continue;const con=RNG()<B.cs+.3*Math.sin(x/210+B.cx)*Math.cos(z/170);
+   if(B.far)tree(con?3:2,x,z,rr(18,27),con?rr(10,13):rr(16,21));else tree(con?0:1,x,z,con?rr(15,27):rr(13,23),con?rr(3,4.2):rr(4.4,6.4));
+   DOTS.push(x,z,B.far?34:14)}}
+ /* Felder im leicht gedrehten Raster, mit Streifenparzellen; einzelne Feldränder tragen Hecken */
+ const AR=.21,ca=Math.cos(AR),sa=Math.sin(AR),W2=(u,v)=>[1500+u*ca-v*sa,u*sa+v*ca],FIELDS=[];
+ const FC=[['#5b7639',5],['#657f42',4],['#516c37',4],['#738b4d',2.5],['#9a9060',2],['#aa9d67',1.5],['#867c53',1.5],['#665542',1.5],['#715f4b',1],['#44602e',2],['#b3a447',.25]],FW=FC.reduce((s,c)=>s+c[1],0);
+ const fcol=()=>{let r=RNG()*FW;for(const c of FC)if((r-=c[1])<0)return c[0];return FC[0][0]};
+ for(let u=-15000;u<15000;){const w=rr(120,400);for(let v=-15000;v<15000;){const h=rr(100,480),ns=RNG()<.25?2+Math.floor(RNG()*3):1;
+   for(let s=0;s<ns;s++){const u0=u+w*s/ns+2.5,w0=w/ns-5;FIELDS.push([u0,v+2.5,w0,h-5,fcol(),...W2(u0+w0/2,v+h/2)])}
+   if(RNG()<.04)HEDGE.push([...W2(u,v),...W2(u+w,v)]);if(RNG()<.03)HEDGE.push([...W2(u,v),...W2(u,v+h)]);v+=h}u+=w}
+ /* Parzellen unter und neben den Weilern sind Wiesen und Gärten */
+ FIELDS.forEach((f,i)=>{for(const [vx,vz,vr] of VIL){const x=vx-1500,uc=x*ca+vz*sa,vc=-x*sa+vz*ca,du=Math.max(f[0]-uc,0,uc-f[0]-f[2]),dv=Math.max(f[1]-vc,0,vc-f[1]-f[3]);if(du*du+dv*dv<(vr*1.05)**2){f[4]=['#5b7639','#627e40','#567137','#5f7a3c'][i%4];break}}});
+ for(const [x0,z0,x1,z1] of HEDGE){const l=Math.hypot(x1-x0,z1-z0),mx=(x0+x1)/2-1500,mz=(z0+z1)/2;if(mx*mx/1.3+mz*mz>5800*5800)continue;
+  for(let s=rr(0,8);s<l;s+=rr(6,10)){if(RNG()<.12){s+=rr(10,30);continue}const x=x0+(x1-x0)*s/l+rr(-1.5,1.5),z=z0+(z1-z0)*s/l+rr(-1.5,1.5);if(!vClear(x,z,4))continue;
+   tree(RNG()<.12?0:1,x,z,rr(7,15),rr(2.6,4.4));DOTS.push(x,z,5)}}
+ for(let i=0,n=0;i<6000&&n<380;i++){const a=rr(0,6.283),d=Math.sqrt(rr(.02,1))*6500,x=1500+Math.cos(a)*d*1.2,z=Math.sin(a)*d;
+  if(!vClear(x,z,12)||inForest(x,z))continue;tree(1,x,z,rr(11,20),rr(4.5,7));DOTS.push(x,z,5);n++}
+ for(let i=1;i<RIVER.length;i++){const [x0,z0]=RIVER[i-1],[x1,z1]=RIVER[i];if(x0<-5500||x0>8500)continue;const l=Math.hypot(x1-x0,z1-z0),nx=-(z1-z0)/l,nz=(x1-x0)/l;
+  for(let s=0;s<l;s+=16)for(const sd of[-1,1]){if(RNG()<.5)continue;const o=sd*rr(22,30),x=x0+(x1-x0)*s/l+nx*o,z=z0+(z1-z0)*s/l+nz*o;if(vClear(x,z,3)&&!inForest(x,z)){tree(1,x,z,rr(9,17),rr(3.2,5));DOTS.push(x,z,5)}}}
+
+ /* Bodentextur: Felder, Fluss, Waldboden, Hecken, Strassen, Weiler, Flugplatzgelände. Grob für 20 km, fein für die inneren 7 km */
+ function paint(N,ox,oz,size,edge,fine){const cv2=document.createElement('canvas');cv2.width=cv2.height=N;const g=cv2.getContext('2d'),k=N/size,mg=size*.55+400,cx=ox+size/2,cz=oz+size/2;
+  const path=(P,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineJoin=g.lineCap='round';g.beginPath();P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()};
+  g.fillStyle='#56693a';g.fillRect(0,0,N,N);g.setTransform(k,0,0,k,-ox*k,-oz*k);
+  g.save();g.translate(1500,0);g.rotate(AR);for(const f of FIELDS)if(Math.abs(f[5]-cx)<mg&&Math.abs(f[6]-cz)<mg){g.fillStyle=f[4];g.fillRect(f[0],f[1],f[2],f[3])}g.restore();
+  path(RIVER,64,'#5e733d');path(RIVER,28,'#2f4651');
+  g.fillStyle='#2c3f23';g.beginPath();for(let i=0;i<DOTS.length;i+=3)if(fine||DOTS[i+2]>8){g.moveTo(DOTS[i]+DOTS[i+2],DOTS[i+1]);g.arc(DOTS[i],DOTS[i+1],DOTS[i+2],0,6.2832)}g.fill();
+  if(fine)for(const [x0,z0,x1,z1] of HEDGE)path([[x0,z0],[x1,z1]],5,'#3a4e2c');
+  for(const r of ROADS)path(r.p,r.w,'#8b887e');
+  for(const [x,z,ry,w,d] of HOUSE){g.save();g.translate(x,z);g.rotate(-ry);g.fillStyle='#8f8c78';g.fillRect(-w/2-4,-d/2-4,w+8,d+8);g.fillStyle='#6a8443';g.fillRect(-w/2-4,d/2+4,w+8,12);g.restore()}
+  g.fillStyle='#587338';g.fillRect(AP.x0,AP.z0,AP.x1-AP.x0,AP.z1-AP.z0);g.fillStyle='#5e7a3c';g.fillRect(-1150,-75,1150+AP.x0,150);
+  g.strokeStyle='#77766e';g.lineWidth=6;g.strokeRect(AP.x0+10,AP.z0+10,AP.x1-AP.x0-20,AP.z1-AP.z0-20);
+  if(edge){g.setTransform(1,0,0,1,0,0);g.strokeStyle='#56693a';g.lineWidth=60;g.strokeRect(0,0,N,N)}
+  const ft=new T.CanvasTexture(cv2);ft.flipY=false;ft.anisotropy=ANI;ft.wrapS=ft.wrapT=T.ClampToEdgeWrapping;return ft}
+ const HX0=-3500,HZ0=-4500,HS=9000,ft=paint(MN,MX0,MZ0,MS,1,0),fh=paint(MN,HX0,HZ0,HS,0,1);
+ MAT.grass.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uMacro:{value:ft},uMacHi:{value:fh},uMacK:UMAC});
+  sh.vertexShader='varying vec2 vMac;\nvarying vec2 vHi;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n\tvec2 wxz = ( modelMatrix * vec4( transformed, 1. ) ).xz;\n\tvMac = ( wxz - vec2( ${MX0}., ${MZ0}. ) ) / ${MS}.;\n\tvHi = ( wxz - vec2( ${HX0}., ${HZ0}. ) ) / ${HS}.;`);
+  sh.fragmentShader='uniform sampler2D uMacro;\nuniform sampler2D uMacHi;\nuniform float uMacK;\nvarying vec2 vMac;\nvarying vec2 vHi;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+	vec2 eh = min( vHi, 1. - vHi );
+	vec3 mc = mix( texture2D( uMacro, vMac ).rgb, texture2D( uMacHi, vHi ).rgb, smoothstep( 0., .04, min( eh.x, eh.y ) ) );
+	diffuseColor.rgb = mix( diffuseColor.rgb, mc * texelColor.g * 2.6, uMacK );`)};
+ MAT.grass.needsUpdate=true;
+
+ /* Bäume als wenige InstancedMeshes: Kronen mit eigener Farbe, Stämme nur in der Nähe */
+ const Q=new T.Quaternion(),EU2=new T.Euler(),M=new T.Matrix4(),P=new T.Vector3(),SC=new T.Vector3(),KC2=new T.Color();
+ const kinds=[[GCON,[.30,.37],[.30,.42],[.11,.17]],[GDEC,[.2,.28],[.35,.5],[.18,.28]],[GCLUMP,[.21,.28],[.3,.42],[.16,.23]],[GCON,[.3,.36],[.28,.38],[.11,.16]]];
+ const near=t=>t[0]===1&&(t[1]-1500)**2/1.6+t[2]**2<2800*2800;
+ const IMs=kinds.map((K,i)=>{const n=TR.filter(t=>t[0]===i).length;if(!n)return null;const im=new T.InstancedMesh(K[0],MAT.leaf,n);im.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);im.frustumCulled=false;im.userData.i=0;VEG.add(im);return im});
+ const nT=TR.filter(near).length,trunk=new T.InstancedMesh(GTRUNK,MAT.bark,Math.max(1,nT));trunk.frustumCulled=false;trunk.count=0;VEG.add(trunk);
+ for(const t of TR){const [kd,x,z,h,r]=t,im=IMs[kd],K=kinds[kd],ry=rr(0,6.283);let cy;
+  if(kd===0||kd===3){cy=h*.1;Q.setFromEuler(EU2.set(0,ry,0));M.compose(P.set(x,cy,z),Q,SC.set(r,h*.92,r))}
+  else{const fl=kd===2?.55:.82;cy=h-fl*r;Q.setFromEuler(EU2.set(rr(-.12,.12),ry,rr(-.12,.12)));M.compose(P.set(x,cy,z),Q,SC.set(r,fl*r,r*rr(.85,1.1)))}
+  const i=im.userData.i++;im.setMatrixAt(i,M);KC2.setHSL(rr(...K[1]),rr(...K[2]),rr(...K[3]));im.setColorAt(i,KC2);
+  if(near(t)){Q.setFromEuler(EU2.set(0,ry,0));M.compose(P.set(x,0,z),Q,SC.set(r*.13,cy+r*.2,r*.13));trunk.setMatrixAt(trunk.count++,M)}}
+ IMs.forEach(im=>{if(im){im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}});trunk.instanceMatrix.needsUpdate=true;
+ VEGN=TR.length;
+ if(HOUSE.length){const wl=new T.InstancedMesh(GWALL,MAT.wall,HOUSE.length),rf=new T.InstancedMesh(GROOF,MAT.roof,HOUSE.length);
+  HOUSE.forEach(([x,z,ry,w,d,h,rh,wc,rc],i)=>{Q.setFromEuler(EU2.set(0,ry,0));M.compose(P.set(x,0,z),Q,SC.set(w,h,d));wl.setMatrixAt(i,M);wl.setColorAt(i,KC2.set(wc));
+   M.compose(P.set(x,h,z),Q,SC.set(w*1.08,rh,d*1.1));rf.setMatrixAt(i,M);rf.setColorAt(i,KC2.set(rc))});
+  for(const m of[wl,rf]){m.frustumCulled=false;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;VEG.add(m)}}
+
+ /* Hügel am Horizont: Ring ab 8,6 km, Höhe bis etwa 700 m, im Dunst bläulich */
+ {const NA=200,NR=18,R0=8600,R1=34000,cx=1500,P2=[],Cl=[],I=[];
+  const hn=t=>.5+.2*Math.sin(3*t+1.3)+.14*Math.sin(7*t+.4)+.09*Math.sin(13*t+2.1)+.05*Math.sin(29*t+.7);
+  for(let i=0;i<=NR;i++){const f=i/NR,r=R0+(R1-R0)*f*f;for(let j=0;j<=NA;j++){const t=j/NA*2*Math.PI,n=Math.max(0,hn(t)+.12*Math.sin(r/1700+5*t)),
+    h=-4+sstep(R0,R0+8000,r)*(40+700*Math.pow(n,1.7))*(1-.25*sstep(26000,R1,r));
+   P2.push(cx+r*Math.cos(t),h,r*Math.sin(t));const q=Math.min(1,Math.max(0,h/600)),v=.9+.2*RNG();Cl.push((.2+.05*q)*v,(.27+.03*q)*v,(.16+.06*q)*v)}}
+  for(let i=0;i<NR;i++)for(let j=0;j<NA;j++){const a=i*(NA+1)+j,b=a+NA+1;I.push(a,a+1,b,b,a+1,b+1)}
+  const hg=new T.BufferGeometry();hg.setAttribute('position',new T.Float32BufferAttribute(P2,3));hg.setAttribute('color',new T.Float32BufferAttribute(Cl,3));hg.setIndex(I);hg.computeVertexNormals();
+  const hm=new T.Mesh(hg,MAT.hill);hm.frustumCulled=false;VEG.add(hm)}
+ UMAC.value=st.vis.n_veg?1:0}
+let root=null,papiPts=null,papiLens=null,rglA=null,rglB=null,FLASH=[];
+function build(){
+ if(root){S.remove(root);root.traverse(o=>{if(o.isInstancedMesh){if(o.dispose)o.dispose()}else if(o.geometry)o.geometry.dispose()});OWN.forEach(o=>o.dispose());OWN=[]}
+ root=new T.Group();S.add(root);LABELS=[];FLASH=[];CNT={};FX={};
+ ALL.forEach(([id])=>{if(id==='n_veg')return;G[id]=new T.Group();G[id].visible=st.vis[id];root.add(G[id])});
+ const W=st.W,H=W/2,SH=7.5,K=RC();HOLD=K.hold;let q,a,b;
+
+ /* Boden in 1-km-Kacheln und mit kleinen Höhenstufen, damit sich nichts überlagert */
+ q=[];for(let i=-40;i<40;i++)for(let j=-40;j<40;j++)rc(q,i*1000,i*1000+1000,j*1000,j*1000+1000);root.add(mesh(q,MAT.grass,.025,-.08));
+ q=[];rc(q,-60,RL+60,-140,140);G.n_strip.add(mesh(q,MAT.strip,.025,-.05));
+ q=[];rc(q,RL+60,RL+300,-W,W);rc(q,-300,-60,-W,W);G.n_strip.add(mesh(q,MAT.resa,.025,-.045));
+ q=[];rc(q,0,RL,H,H+SH);rc(q,0,RL,-H-SH,-H);G.n_sh.add(mesh(q,MAT.sh,.025,-.02));
+ q=[];rc(q,0,RL,-H,H);root.add(mesh(q,MAT.rwy,1/20));
+ for(const [x,r] of [[625,0],[RL-625,Math.PI]]){const g=new T.PlaneGeometry(750,W*.62);g.rotateX(-Math.PI/2);g.rotateY(r);g.translate(x,.002,0);root.add(new T.Mesh(g,MAT.rub))}
+
+ /* Markierungen */
+ q=[];const n=W>=60?8:6,half=Math.min(H-3,27),gap=half/n-1.8;
+ for(let k=0;k<n;k++){const z0=gap+k*(1.8+gap);for(const s of[1,-1]){const z1=Math.min(s*z0,s*(z0+1.8)),z2=Math.max(s*z0,s*(z0+1.8));rc(q,6,36,z1,z2);rc(q,RL-36,RL-6,z1,z2)}}
+ G.m_thr.add(mesh(q,MAT.white,.025,.004));
+ for(const [s,x,r] of [['09',52.5,-Math.PI/2],['27',RL-52.5,Math.PI/2]]){
+  const m=new T.Mesh(new T.PlaneGeometry(7.6,9),lam(0xf2f2f2,5,{map:numTex(s),transparent:true,depthWrite:false}));OWN.push(m.material);
+  m.rotateX(-Math.PI/2);m.rotateZ(r);m.position.set(x,.004,0);G.m_num.add(m)}
+ q=[];const c0=69,c1=RL-69,ns=Math.floor((c1-c0+20)/50),off=c0+((c1-c0+20)-ns*50)/2;
+ for(let i=0;i<ns;i++){const x=off+i*50;rc(q,x,x+30,-K.clw/2,K.clw/2)}
+ G.m_cl.add(mesh(q,MAT.white,.025,.004));
+ q=[];rc(q,0,RL,H-.9,H);rc(q,0,RL,-H,-H+.9);G.m_side.add(mesh(q,MAT.white,.025,.004));
+ q=[];for(const s of[1,-1]){const z1=Math.min(s*9,s*19),z2=Math.max(s*9,s*19);rc(q,400,460,z1,z2);rc(q,RL-460,RL-400,z1,z2)}
+ G.m_aim.add(mesh(q,MAT.white,.025,.004));
+ q=[];for(const p of[150,300,600,750,900])for(const s of[1,-1]){const z1=Math.min(s*9,s*12),z2=Math.max(s*9,s*12);rc(q,p,p+22.5,z1,z2);rc(q,RL-p-22.5,RL-p,z1,z2)}
+ G.m_tdz.add(mesh(q,MAT.white,.025,.004));
+
+ /* Pistenbefeuerung. Satz 09 strahlt nach Westen zu Flugzeugen, die auf 09 landen; Satz 27 nach Osten.
+    Wo eine Leuchte in beide Richtungen verschiedene Farben zeigt, hat sie zwei Lichtaustritte. */
+ const U9={m:1,b:[-1,0],dt:'für Landungen auf 09'},U7={m:1,b:[1,0],d27:1,dt:'für Landungen auf 27'},NB={c0:-.12,c1:.75};
+ a=[];b=[];for(let x=60;x<RL;x+=60)for(const s of[1,-1]){const z=s*(H+1),c9=x>=RL-600?C.y:C.w,c7=x<=600?C.y:C.w;elev('l_edge',x,z,c9);a.push([x,.35,z,c9]);b.push([x,.35,z,c7])}
+ lights('l_edge',a,{...U9,fl:.15,fx:'Überflurfeuer, beidseitig mit Rundumanteil'});lights('l_edge',b,{...U7,fl:.15,fx:'Überflurfeuer, beidseitig mit Rundumanteil'});
+ if(K.cl){a=[];b=[];let k=0;for(let x=K.cl/2;x<RL;x+=K.cl,k++){const d9=RL-x,c9=d9<=300?C.r:d9<=900?(k%2?C.r:C.w):C.w,c7=x<=300?C.r:x<=900?(k%2?C.w:C.r):C.w;
+  inset('l_cl',x,.6,[[-1,0,c9],[1,0,c7]]);a.push([x-.12,.035,.6,c9]);b.push([x+.12,.035,.6,c7])}
+  const fx=`Unterflurfeuer alle ${K.cl} m, 0,6 m neben der Achse`;lights('l_cl',a,{...U9,...NB,ps:.9,fx});lights('l_cl',b,{...U7,...NB,ps:.9,fx})}
+ if(K.tdz){a=[];for(let x=60;x<=900;x+=K.tdz)for(const s of[1,-1])for(const o of[9,10.5,12]){inset('l_tdz',x,s*o,[[-1,0,C.w]]);a.push([x-.12,.035,s*o,C.w])}
+  lights('l_tdz',a,{...U9,...NB,ps:.85,fx:`Unterflurfeuer, Barretten alle ${K.tdz} m`,dt:'leuchtet nur zum Anflug 09'})}
+ a=[];b=[];const nt=Math.round(W/3);for(let i=0;i<=nt;i++){const z=-H+i*W/nt;
+  inset('l_thr',.4,z,[[-1,0,C.g],[1,0,C.r]]);inset('l_thr',RL-.4,z,[[-1,0,C.r],[1,0,C.g]]);
+  a.push([.28,.035,z,C.g,'Schwellenfeuer 09'],[RL-.52,.035,z,C.r,'Pistenendfeuer (Landung 09)']);b.push([.52,.035,z,C.r,'Pistenendfeuer (Landung 27)'],[RL-.28,.035,z,C.g,'Schwellenfeuer 27'])}
+ lights('l_thr',a,{...U9,...NB,fx:'Unterflurfeuer, grün/rot kombiniert'});lights('l_thr',b,{...U7,...NB,fx:'Unterflurfeuer, grün/rot kombiniert'});
+ if(K.wing){a=[];b=[];for(const s of[1,-1])for(let i=0;i<5;i++){const z=s*(H+1+i*2.5);elev('l_wing',0,z,C.g);elev('l_wing',RL,z,C.g);a.push([0,.35,z,C.g,'Flügelbalken 09']);b.push([RL,.35,z,C.g,'Flügelbalken 27'])}
+  lights('l_wing',a,{...U9,...NB,fx:'Überflurfeuer, einseitig'});lights('l_wing',b,{...U7,...NB,fx:'Überflurfeuer, einseitig'})}
+
+ /* Anflugbefeuerung der gewählten Bauart */
+ const A=ALS[ALSK()].f(H),AO={m:1,b:[-1,0],ps:1.1,fx:'PAR-Scheinwerfer auf Mast, 6° nach oben',dt:'leuchtet zum Anflug 09'},pts={a_cl:[],a_bar:[],a_side:[]};
+ for(const B of A.B)for(const p of barrette(B.id,B.x,B.zs,B.c))pts[B.id].push([...p,B.nm]);
+ for(const id in pts)if(pts[id].length)lights(id,pts[id],AO);
+ const clx=new Set(A.B.filter(B=>B.id==='a_cl').map(B=>B.x.toFixed(1))),fp=[];
+ for(const [x,z] of A.S){cnt('a_sfl');
+  if(A.omni){mast('a_sfl',x,z,1);put('a_sfl','od_body',x,1,z);put('a_sfl','od_dome',x,1,z);fp.push([x,1.28,z,C.f])}
+  else if(Math.abs(z)<.01&&clx.has(x.toFixed(1)))fp.push(flashHead('a_sfl',x-.22,HA-.3,z));
+  else{mast('a_sfl',x,z,HA-.05);fp.push(flashHead('a_sfl',x,HA+.08,z))}}
+ if(fp.length){const o=lights('a_sfl',fp,A.omni?{fx:'Rundum-Blitzfeuer auf Mast',dt:'blitzt rundum'}:{m:1,b:[-1,0],fx:'Blitzfeuer (Kondensatorentladung)',dt:'blitzt zum Anflug 09'},FM);
+  FLASH.push({o,G:A.G||fp.map((_,i)=>[i]),per:A.per,span:A.omni?.5:.84,cur:-1})}
+ /* REIL: zwei Blitzfeuer 12 m neben den Pistenrändern, 15° nach aussen gedreht */
+ a=[];for(const s of[1,-1]){const z=s*(H+12.2),ry=s*15*D2R;put('a_reil','rl_stand',-2,0,z);const p=flashHead('a_reil',-2,.7,z,ry);p.push(undefined,[-Math.cos(ry),Math.sin(ry)]);a.push(p);cnt('a_reil')}
+ FLASH.push({o:lights('a_reil',a,{m:1,c0:-.1,c1:.7,fx:'REIL-Blitzfeuer',dt:'blitzt zum Anflug 09'},FM),G:[[0,1]],per:.67,span:.1,cur:-1});
+ /* Lead-in-Feuer: 5 Gruppen à 3 Blitzfeuer auf 2,3-m-Masten, je zum ankommenden Flugzeug gerichtet; das Licht läuft von aussen zur Piste */
+ if(st.rlls){a=[];LI.gs.forEach((s0,gi)=>{for(const ds of[30,0,-30]){const [x,z,dx,dz]=liAt(s0+ds);mast('a_rlls',x,z,2.3);
+   const p=flashHead('a_rlls',x,2.45,z,Math.atan2(dz,-dx));p.push(`Lead-in-Feuer, Gruppe ${gi+1} von ${LI.gs.length}`,[dx,dz]);a.push(p);cnt('a_rlls')}});
+  FLASH.push({o:lights('a_rlls',a,{m:1,c0:-.3,c1:.6,fx:'Blitzfeuer auf Mast, Gruppen à 3',dt:'blitzt dem Anflugweg entlang zur Piste'},FM),G:a.map((_,i)=>[i]),per:2,span:.7,cur:-1});
+  const pp=[];for(let s=-400;s<=5700;s+=50){const [x,z]=liAt(s);pp.push(new T.Vector3(x,.8,z))}
+  const ln=new T.Line(new T.BufferGeometry().setFromPoints(pp),own(new T.LineDashedMaterial({color:0xe6eeff,dashSize:40,gapSize:30,transparent:true,opacity:.55})));ln.computeLineDistances();G.a_rlls.add(ln)}
+
+ /* PAPI: 4 Einheiten, die innerste 15 m neben dem Pistenrand */
+ a=[];for(let i=0;i<4;i++){const z=-(H+15+i*9);papiUnit(PAPIX,z);for(const dz of[-.6,0,.6])a.push([PAPIX-.58,.67,z+dz,C.r])}
+ cnt('a_papi',4);papiPts=lights('a_papi',a,{m:1,b:[-1,0],c0:0,c1:.7,ps:.8,fx:'Gehäuse mit 3 Lampen, scharfer Wechsel rot/weiss'},PM);
+
+ /* ILS: Localizer, Gleitwegsender, Gleitpfad */
+ const OB={fx:'Hindernisfeuer',dt:'leuchtet rundum'};
+ for(let i=0;i<=16;i++){const z=-24+i*3;box('n_ils',.14,2.6,.14,RL+300,1.3,z,MAT.grey);box('n_ils',.14,.14,1.7,RL+300,2.3,z,MAT.grey);box('n_ils',.14,.14,1.2,RL+300,1.6,z,MAT.grey)}
+ box('n_ils',.3,.3,48,RL+300,.15,0,MAT.grey);box('n_ils',3,2.6,2.4,RL+300,1.3,40,MAT.papi);
+ const gz=H+120;
+ for(let i=0;i<5;i++){const m=new T.Mesh(new T.CylinderGeometry(.28,.32,3,12),i%2?MAT.papi:MAT.red);m.position.set(GSX,1.5+i*3,gz);G.n_ils.add(m)}
+ for(const y of[4.5,9,13.5])box('n_ils',.5,1.1,.9,GSX-.45,y,gz,MAT.grey);
+ box('n_ils',2.6,2.5,2.2,GSX+4,1.25,gz+3,MAT.papi);
+ a=[[GSX,15.1,gz,C.r],[RL+300,2.75,-24,C.r],[RL+300,2.75,24,C.r]];a.forEach(l=>put('n_ils','ob',l[0],l[1],l[2]));lights('n_ils',a,OB);
+ const far=-9000,gl=new T.BufferGeometry().setFromPoints([new T.Vector3(GSX,0,0),new T.Vector3(far,(GSX-far)*TAN3,0)]);
+ const gline=new T.Line(gl,own(new T.LineDashedMaterial({color:0xff4fae,dashSize:30,gapSize:20,transparent:true,opacity:.9})));gline.computeLineDistances();G.n_ils.add(gline);
+
+ /* RVR-Messstellen (Vorwärtsstreulicht-Sensoren) */
+ const rz=-(H+105);a=[];
+ for(const x of[330,RL/2,RL-330]){box('n_rvr',.16,3.2,.16,x,1.6,rz,MAT.grey);box('n_rvr',.3,.3,1.8,x,3.25,rz,MAT.papi);box('n_rvr',.5,.6,.4,x,.9,rz+.3,MAT.grey);put('n_rvr','ob',x,3.5,rz);a.push([x,3.5,rz,C.r])}
+ lights('n_rvr',a,OB);
+
+ /* Windsack */
+ const wx=150,wz=-(H+75);
+ const pole=new T.Mesh(new T.CylinderGeometry(.08,.12,6.4,8),MAT.grey);pole.position.set(wx,3.2,wz);G.n_wind.add(pole);
+ const ws=new T.Mesh(new T.CylinderGeometry(.2,.45,4.6,16,1,true),MAT.wsk);ws.rotation.z=98*D2R;ws.position.set(wx-2.6,5.75,wz);G.n_wind.add(ws);
+ put('n_wind','ob',wx,6.5,wz+.2);lights('n_wind',[[wx,6.6,wz,C.w,'Windsack-Beleuchtung'],[wx,6.5,wz+.2,C.r,'Hindernisfeuer']],{dt:'leuchtet rundum'});
+
+ /* Rollwege: Belag */
+ const tw=11.5,tz=PT-tw;
+ q=[];rc(q,TX-tw,TX+tw,H,tz);tri(q,[TX-tw-30,H],[TX-tw,H],[TX-tw,H+30]);tri(q,[TX+tw+30,H],[TX+tw,H],[TX+tw,H+30]);
+ rc(q,-250,RL+250,tz,PT+tw);tri(q,[TX-tw-25,tz],[TX-tw,tz],[TX-tw,tz-25]);tri(q,[TX+tw+25,tz],[TX+tw,tz],[TX+tw,tz-25]);
+ G.t_surf.add(mesh(q,MAT.taxi,1/20,-.01));
+ /* Rollwege: Markierungen (Mittellinie 0,15 m, Rollhalt Muster A) */
+ const lead=arc(TX-60,60,60,-90,0,28),j1=arc(TX-40,PT-40,40,0,90,18),j2=arc(TX+40,PT-40,40,180,90,18);
+ q=[];poly(q,lead,.15);sg(q,TX,60,TX,PT,.15);sg(q,-250,PT,RL+250,PT,.15);poly(q,j1,.15);poly(q,j2,.15);
+ for(const z of[HOLD,HOLD+.3])for(let x=TX-tw;x<TX+tw;x+=2)rc(q,x,Math.min(x+1,TX+tw),z,z+.15);
+ for(const z of[HOLD+.6,HOLD+.9])rc(q,TX-tw,TX+tw,z,z+.15);
+ G.t_surf.add(mesh(q,MAT.yellow,.025,.006));
+
+ /* Rollweg-Mittellinienfeuer, in beide Richtungen entlang der Linie; Abrollweg grün/gelb bis zum Rollhalt */
+ const along=(P,step)=>{const out=[];let acc=0;for(let i=1;i<P.length;i++){const [x0,z0]=P[i-1],[x1,z1]=P[i],l=Math.hypot(x1-x0,z1-z0);while(acc+step<=l){acc+=step;const f=acc/l;out.push([x0+(x1-x0)*f,z0+(z1-z0)*f,(x1-x0)/l,(z1-z0)/l])}acc-=l}return out};
+ const leadP=along([...lead,[TX,PT-40]],7.5).filter(p=>p[1]<PT-40);
+ const inner=leadP.filter(p=>p[1]<HOLD),outer=leadP.filter(p=>p[1]>=HOLD);
+ a=inner.map((p,i)=>[p[0],.035,p[1],(inner.length-1-i)%2?C.g:C.y,'Abrollweg-Mittellinienfeuer',[p[2],p[3]]]).concat(outer.map(p=>[p[0],.035,p[1],C.g,undefined,[p[2],p[3]]]));
+ for(const P of[j1,j2])along(P,7.5).forEach(p=>a.push([p[0],.035,p[1],C.g,undefined,[p[2],p[3]]]));
+ for(let x=-240;x<=RL+240;x+=15)a.push([x,.035,PT,C.g,undefined,[1,0]]);
+ if(K.tcl){a.forEach(l=>inset('t_cl',l[0],l[2],[[l[5][0],l[5][1],l[3]],[-l[5][0],-l[5][1],l[3]]]));
+  lights('t_cl',a,{m:2,fl:.12,ps:.75,fx:'Unterflurfeuer, beidseitig',dt:'leuchtet in beide Rollrichtungen'})}
+ /* Rollweg-Randfeuer */
+ a=[];const eo=tw+1;
+ for(let z=H+30;z<=tz-25;z+=30)a.push([TX-eo,.3,z,C.b],[TX+eo,.3,z,C.b]);
+ for(const s of[1,-1])for(let i=0;i<=3;i++){a.push([TX+s*(eo+30-i*10),.3,H+1+i*10*.97,C.b]);a.push([TX+s*(eo+25-i*8.3),.3,tz-1-i*8.3,C.b])}
+ for(let x=-240;x<=RL+240;x+=60){a.push([x,.3,PT+eo,C.b]);if(Math.abs(x-TX)>eo+28)a.push([x,.3,tz-1,C.b])}
+ a.forEach(l=>elev('t_edge',l[0],l[2],C.b,1));lights('t_edge',a,{ps:.85,fx:'Überflurfeuer mit Glaskuppel',dt:'leuchtet rundum'});
+ /* Haltebalken und Runway Guard Lights, beide nur zum wartenden Flugzeug gerichtet */
+ if(K.stop){const SB={m:1,b:[0,1],dt:'leuchtet zum wartenden Flugzeug'};a=[];
+  for(let x=TX-10.5;x<=TX+10.5;x+=3){inset('t_stop',x,HOLD+1.4,[[0,1,C.r]]);a.push([x,.035,HOLD+1.52,C.r])}
+  lights('t_stop',a,{...SB,ps:.85,fx:'Unterflurfeuer, einseitig'});a=[];
+  for(const x of[TX-eo-1.5,TX+eo+1.5]){elev('t_stop',x,HOLD+1.4,C.r);a.push([x,.35,HOLD+1.4,C.r])}
+  lights('t_stop',a,{...SB,fx:'Überflurfeuer am Rollwegrand'})}
+ for(const x of[TX-16,TX+16])rglUnit(x,HOLD+1.75);
+ const RG={m:1,b:[0,1],fx:'Doppelleuchte, Lampen blinken abwechselnd',dt:'leuchtet zum Rollweg'};
+ rglA=lights('t_rgl',[[TX-16.25,.95,HOLD+1.9,C.y],[TX+15.75,.95,HOLD+1.9,C.y]],RG);
+ rglB=lights('t_rgl',[[TX-15.75,.95,HOLD+1.9,C.y],[TX+16.25,.95,HOLD+1.9,C.y]],RG);
+
+ /* Schilder am Rollhalt: Standortschild A (gelb auf schwarz) und Pflichtschild (weiss auf rot) */
+ const face=(t,w,bg,fg,frame)=>own(cnv(Math.round(128*w),128,(x,cw,ch)=>{x.fillStyle=bg;x.fillRect(0,0,cw,ch);if(frame){x.strokeStyle=fg;x.lineWidth=8;x.strokeRect(10,10,cw-20,ch-20)}
+  x.fillStyle=fg;x.font='700 82px "Barlow Condensed",Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,cw/2,ch/2+4)}));
+ const SG=[['A',1.5,'#111111','#f6c400',1],[K.sign,Math.max(2.6,+(K.sign.length*.42+.6).toFixed(1)),'#c8102e','#ffffff',0]];
+ for(const side of[-1,1]){const parts=side<0?SG:[...SG].reverse();let x=side<0?TX-tw-12-parts.reduce((s,p)=>s+p[1],0):TX+tw+12;
+  for(const [t,w,bg,fg,fr] of parts){const fm=own(new T.MeshBasicMaterial({map:face(t,w,bg,fg,fr)}));
+   const m=new T.Mesh(new T.BoxGeometry(w,1.1,.3),[MAT.dark,MAT.dark,MAT.dark,MAT.dark,fm,MAT.dark]);m.position.set(x+w/2,1.15,HOLD+2.2);G.t_sign.add(m);
+   for(const lx of[x+.25,x+w-.25])box('t_sign',.08,.6,.08,lx,.3,HOLD+2.2,MAT.dark);x+=w}}
+
+ /* Beschriftungen */
+ [['Schwelle 09',0,28,-(H+40)],[`Piste ${W} m · mit Schultern ${W+2*SH} m`,120,16,H+SH+4],['Zielpunkt 400 m',430,20,16],['Ende Aufsetzzone 900 m',911,20,-16],
+  ['Gelbe Randfeuer: letzte 600 m (Landung 09)',RL-600,22,-(H+8)],...(K.cl?[['Mittellinie rot/weiss ab 900 m vor Ende (09)',RL-900,30,0],['Mittellinie rot: letzte 300 m (09)',RL-300,22,0]]:[]),
+  ['Schwelle 27 / Pistenende',RL,28,-(H+40)],['RESA 240 m',RL+180,10,W*.6],['Localizer (LOC)',RL+300,14,0],['Gleitwegsender (GP)',GSX,26,gz],
+  ['PAPI 3°',PAPIX,12,-(H+28.5)],['Windsack',wx,14,wz],['3°-Gleitpfad',-2200,(GSX+2200)*TAN3+14,0],['Rollhalt '+(K.P?CATS[st.cat].s:st.cat==='cat1'?'CAT I':'Nicht-Präzision')+', '+HOLD+' m',TX,12,HOLD],
+  ['Rollweg A',TX,10,135],['Pistenstreifen ± 140 m',1200,10,-140],['RVR TDZ',330,12,rz],['RVR MID',RL/2,12,rz],['RVR END',RL-330,12,rz],...A.L,...(st.rlls?[['Lead-in-Feuer: Gruppen alle 1300 m',liAt(2600)[0],70,liAt(2600)[1]],['Beginn Lead-in-Weg',liAt(5600)[0],50,liAt(5600)[1]]]:[])].forEach(l=>label(...l));
+ flushFx();
+ papiLens=G.a_papi.children.find(o=>o.userData.part==='pp_lens')||null;papiKey='';
+ refreshCounts();
+}
+
+/* Ebenen-Panel: die Beschreibungen folgen der gewählten Kategorie und Bauart */
+function DESC(){const K=RC(),c=st.cat;
+ return Object.assign({},ALS[ALSK()].d,{
+  m_cl:'Strich 30 m, Lücke 20 m, '+(K.P?'0,9 m breit (CAT II/III)':'0,45 m breit (CAT I und Nicht-Präzision)'),
+  l_cl:K.cl===15?'Unterflurfeuer alle 15 m: ab 900 m vor dem Ende rot/weiss, letzte 300 m rot':K.cl?'Alle 30 m; bei CAT I empfohlen, weil die Randfeuer über 50 m auseinander liegen':c==='cat1'?'Bei CAT I nur empfohlen, vor allem wenn die Randfeuer über 50 m auseinander liegen (60-m-Piste)':'Bei Nicht-Präzisionsanflug nicht vorgesehen',
+  l_tdz:K.tdz?`Unterflur, Barretten à 3 Feuer alle ${K.tdz} m von 60 bis 900 m, nur Piste 09`:'Erst ab CAT II vorgeschrieben',
+  l_wing:K.wing?'Überflur, grün, je 5 Feuer neben beiden Schwellen':'Bei Nicht-Präzisionsanflug nur bei versetzter Schwelle',
+  a_rlls:st.rlls?'5 Gruppen à 3 Blitzfeuer alle 1300 m führen auf gekrümmtem Weg zur Anflugbefeuerung':'Nur wo ein bestimmter Anflugweg nötig ist (Gelände, Lärm); oben zuschalten',
+  t_surf:`Gelbe Mittellinie, Rollhalt Muster A bei ${K.hold} m`,
+  t_cl:K.tcl?'Unterflur, grün; vom Abrollpunkt bis zum Rollhalt grün/gelb':'Erst unter 350 m Pistensichtweite vorgeschrieben (CAT II/III)',
+  t_stop:K.stop?'Rot: Unterflur alle 3 m, dazu je ein Überflurfeuer seitlich':'Erst unter 550 m Pistensichtweite vorgeschrieben (CAT II/III)',
+  t_sign:`Pflichtschild ${K.sign.replace(/\s+/g,' ')}, Standortschild A`})}
+function renderPanel(){const D=DESC();
+ $('#layers').innerHTML=GROUPS.map(([gn,ls],gi)=>`<h2>${gn}<button type="button" data-g="${gi}">ein/aus</button></h2>`+
+  ls.map(([id,n,d,c])=>`<label class="row${st.vis[id]?'':' off'}" data-id="${id}"><input type="checkbox" data-id="${id}"${st.vis[id]?' checked':''}><span class="dot" style="--c:${c}"></span><span><b>${n}</b><small id="d-${id}">${D[id]||d}</small></span><em id="n-${id}"></em></label>`).join('')).join('')}
+function refreshCounts(){let tot=0;const D=DESC();
+ for(const [id,,d,,kind] of ALL){const el=document.getElementById('n-'+id);if(!el)continue;const n=CNT[id]||0,ds=document.getElementById('d-'+id);if(ds)ds.textContent=D[id]||d;
+  el.closest('.row').classList.toggle('na',kind==='l'&&!n);
+  if(kind==='l'){el.textContent=n?fmt(n)+' '+(UNIT[id]||'Feuer'):'keine';tot+=n}else el.textContent=id==='n_veg'&&VEGN?fmt(VEGN)+' '+UNIT[id]:''}
+ $('#total').textContent=`Im Modell: ${fmt(tot)} Leuchten.`}
+function setVis(id,v){st.vis[id]=v;if(G[id])G[id].visible=v;if(id==='n_veg')UMAC.value=v?1:0;const r=document.querySelector(`.row[data-id="${id}"]`);if(r){r.classList.toggle('off',!v);r.querySelector('input').checked=v}}
+function save(){try{localStorage.setItem('rwy3d-vis',JSON.stringify(st.vis))}catch(e){}}
+function setReal(v){st.real=v;UREAL.value=v?1:0;if(root)root.traverse(o=>{if(o.isPoints&&o.userData.d27)o.visible=v});$('#real').checked=v;$('#realRow').classList.toggle('off',!v);try{localStorage.setItem('rwy3d-real',v?'1':'0')}catch(e){}}
+$('#layers').addEventListener('change',e=>{const id=e.target.dataset.id;if(id){setVis(id,e.target.checked);save()}});
+$('#layers').addEventListener('click',e=>{const g=e.target.closest('button[data-g]');if(!g)return;const ls=GROUPS[+g.dataset.g][1],on=!ls.every(l=>st.vis[l[0]]);ls.forEach(l=>setVis(l[0],on));save()});
+$('#real').addEventListener('change',e=>setReal(e.target.checked));
+/* Voreinstellungen; die Landschaft bleibt bei «Nur Befeuerung» und «Nur Markierungen» wie sie ist */
+document.querySelectorAll('.pre .btn').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p;ALL.forEach(([id,,,,k])=>{if(id==='n_veg'&&(p==='light'||p==='mark'))return;setVis(id,p==='all'||(p==='light'&&k==='l')||(p==='mark'&&k==='m'))});save()}));
+$('#tog').addEventListener('click',()=>{$('#panel').classList.toggle('min');size()});
+
+/* Befeuerungssystem: Kategorie, Bauart der Anflugbefeuerung, Lead-in-Feuer */
+function renderSys(){document.querySelectorAll('#csel .btn').forEach(b=>{const on=b.dataset.c===st.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ $('#ver').innerHTML=CATS[st.cat].v.map(k=>`<option value="${k}"${k===ALSK()?' selected':''}>${ALS[k].n}</option>`).join('');
+ const r=$('#rlls');r.classList.toggle('on',st.rlls);r.setAttribute('aria-pressed',st.rlls)}
+function sysChanged(){try{localStorage.setItem('rwy3d-sys',JSON.stringify({cat:st.cat,ver:st.ver,rlls:st.rlls}))}catch(e){}renderSys();build();updTitle()}
+$('#csel').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||b.dataset.c===st.cat)return;st.cat=b.dataset.c;sysChanged()});
+$('#ver').addEventListener('change',e=>{if(!ALS[e.target.value])return;st.ver[st.cat]=e.target.value;sysChanged()});
+$('#rlls').addEventListener('click',()=>{st.rlls=!st.rlls;if(st.rlls)setVis('a_rlls',true);save();sysChanged();if(curV===0||curV===2)go(curV);else if(st.rlls)go(0)});
+
+/* Drei Ansichten. Mit Lead-in-Feuern rücken Übersicht und Draufsicht weiter hinaus; auf hohen Bildschirmen steht die Piste in der Draufsicht senkrecht */
+const TALL=()=>innerWidth<innerHeight;
+const VIEWS=[
+ ['Übersicht',()=>{const tl=TALL();return st.rlls?(tl?[[-7600,5200,5400],[-2500,0,1000],55]:[[-7000,2600,4300],[-2200,0,300],45]):(tl?[[-1500,520,-260],[900,0,0],55]:[[-1400,420,-700],[400,0,0],36])}],
+ ['Pilotensicht',()=>[[GSX-58/TAN3,61,0],[800,0,0],TALL()?44:36]],
+ ['Draufsicht',()=>{const tall=TALL();
+  if(st.rlls)return tall?[[-2651,7000,1360],[-2650,0,1360],50]:[[-2700,6800,1301],[-2700,0,1300],50];
+  return tall?[[-201,2100,0],[-200,0,0],50]:[[-250,1250,1],[-250,0,0],50]}]];
+let curV=0;
+$('#views').innerHTML=VIEWS.map((v,i)=>`<button class="btn" data-v="${i}" aria-pressed="false">${v[0]}</button>`).join('');
+$('#views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(+b.dataset.v)});
+function markV(){document.querySelectorAll('#views .btn').forEach((b,i)=>{b.classList.toggle('on',i===curV);b.setAttribute('aria-pressed',i===curV)})}
+function updTitle(){$('#dim').textContent=`${fmt(RL)} × ${st.W} m`;$('#sub').textContent=`${CATS[st.cat].n} · ${ALS[ALSK()].n}${st.rlls?' · Lead-in-Feuer':''} · ${st.W} m Piste + 2 × 7,5 m Schultern`}
+$('#wsel').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||+b.dataset.w===st.W)return;st.W=+b.dataset.w;
+ document.querySelectorAll('#wsel .btn').forEach(x=>x.classList.toggle('on',x===b));build();updTitle();try{localStorage.setItem('rwy3d-w',st.W)}catch(e){}});
+$('#tsel').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){setMode(b.dataset.t);try{localStorage.setItem('rwy3d-t',b.dataset.t)}catch(e){}}});
+
+/* Lampen-Info beim Zeigen oder Antippen; nur Feuer, die aus der Kamera sichtbar leuchten */
+const tip=$('#tip');
+function pick(cx,cy){const r=cv.getBoundingClientRect();let best=null,bd=18*18;
+ for(const [id] of ALL){if(!st.vis[id])continue;for(const o of G[id].children){if(!o.isPoints||!o.visible)continue;const P=o.geometry.attributes.position;
+  for(let i=0;i<P.count;i++){v3.fromBufferAttribute(P,i).applyMatrix4(cam.matrixWorldInverse);if(v3.z>-cam.near)continue;v3.applyMatrix4(cam.projectionMatrix);
+   const sx=(v3.x+1)/2*r.width,sy=(1-v3.y)/2*r.height,d=(sx-cx+r.left)**2+(sy-cy+r.top)**2;
+   if(d<bd&&beamI(o,i)>.1){bd=d;best={id,o,i,x:P.getX(i),z:P.getZ(i)}}}}}
+ return best}
+function where(x,z){let s=x<-.5?`${fmt(-x)} m vor der Schwelle 09`:x>RL+.5?`${fmt(x-RL)} m hinter dem Pistenende`:`${fmt(x)} m nach der Schwelle 09`;
+ if(Math.abs(z)>.7)s+=`, ${fmt(Math.abs(z))} m ${z>0?'rechts':'links'} der Pistenachse`;return s}
+function showTip(b,cx,cy){if(!b){tip.style.display='none';return}
+ const u=b.o.userData;let name=u.nm[b.i]||NAME[b.id],col=CN[u.cols[b.i]]||'',extra='';
+ if(b.o===papiPts){const n=Math.floor(b.i/3);name=`PAPI-Einheit ${n+1}`;col=papiState[n]?'weiss':'rot';extra=`<br>Einstellwinkel ${ang(PA[n])}, gezählt von der Piste aus`}
+ tip.innerHTML=`<b>${name}</b>${u.fx?u.fx+'<br>':''}${col?col+(u.dt?', '+u.dt:'')+'<br>':''}${where(b.x,b.z)}${extra}`;tip.style.display='block';
+ tip.style.left=Math.max(8,Math.min(cx+14,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(8,cy-tip.offsetHeight-12)+'px'}
+let mv=null,pd=null;
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons)mv=[e.clientX,e.clientY]});
+cv.addEventListener('pointerleave',()=>{mv=null;tip.style.display='none'});
+cv.addEventListener('pointerdown',e=>{pd=[e.clientX,e.clientY,performance.now()];tip.style.display='none'});
+cv.addEventListener('pointerup',e=>{if(pd&&Math.hypot(e.clientX-pd[0],e.clientY-pd[1])<6&&performance.now()-pd[2]<500)showTip(pick(e.clientX,e.clientY),e.clientX,e.clientY);pd=null});
+
+/* PAPI-Anzeige: jede Einheit zeigt weiss, wenn der Blickwinkel über ihrem Einstellwinkel liegt */
+const papiState=[0,0,0,0],dots=[...document.querySelectorAll('#papi i')];let hudKey='',papiKey='';
+function updPapi(){const p=cam.position,dx=PAPIX-p.x,behind=dx<15,el=Math.atan2(p.y-.6,Math.max(dx,.01))/D2R;let w=0;
+ for(let i=0;i<4;i++){const wh=!behind&&el>PA[i];papiState[i]=wh;if(wh)w++}
+ const pk=behind+papiState.join();
+ if(pk!==papiKey&&papiPts){papiKey=pk;const A=papiPts.geometry.attributes.color;
+  for(let i=0;i<4;i++){KC.setHex(behind?0x2a0a08:papiState[i]?C.w:C.r);for(let j=0;j<3;j++){A.setXYZ(i*3+j,KC.r,KC.g,KC.b);if(papiLens)papiLens.setColorAt(i*3+j,KC.setHex(behind?0x5a2620:papiState[i]?0xfff4e0:0xff4636))}}
+  A.needsUpdate=true;if(papiLens&&papiLens.instanceColor)papiLens.instanceColor.needsUpdate=true}
+ const key=[behind,papiState.join(),el.toFixed(1),Math.round(p.y),Math.round(p.x)].join('|');if(key===hudKey)return;hudKey=key;
+ dots.forEach((d,j)=>{const u=3-j,c=behind?'#3a2424':papiState[u]?'#fff4d8':'#ff2b18';d.style.background=c;d.style.boxShadow=behind?'none':`0 0 10px ${c}`});
+ $('#papiT').textContent=behind?'Kamera steht hinter dem PAPI':['Viel zu tief','Etwas zu tief','Auf dem Gleitweg','Etwas zu hoch','Viel zu hoch'][w];
+ $('#ang').textContent=behind?'–':el.toFixed(1).replace('.',',')+'°';
+ $('#pos').textContent=`Höhe ${p.y<10?p.y.toFixed(1).replace('.',','):fmt(p.y)} m (${fmt(p.y*3.281)} ft) · `+(p.x<0?`${fmt(-p.x)} m vor der Schwelle`:p.x<=RL?`${fmt(p.x)} m nach der Schwelle`:`${fmt(p.x-RL)} m hinter dem Pistenende`)}
+
+/* Kamerafahrten */
+const clock=new T.Clock(),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let t=0,tw=null;
+function go(i){curV=i;markV();const [p,g,f=50]=VIEWS[i][1]();tw={p0:cam.position.clone(),g0:ctl.target.clone(),p1:new T.Vector3(...p),g1:new T.Vector3(...g),f0:cam.fov,f1:f,k:RM?1:0}}
+ctl.addEventListener('start',()=>{tw=null;if(curV>=0){curV=-1;markV()}});
+if(ctl.listenToKeyEvents)ctl.listenToKeyEvents(cv);
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.1);t+=dt;
+ if(tw){tw.k=Math.min(1,tw.k+dt/1.6);const k=tw.k,e=k<.5?4*k*k*k:1-Math.pow(2-2*k,3)/2;cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.g0,tw.g1,e);if(tw.f0!==tw.f1){cam.fov=tw.f0+(tw.f1-tw.f0)*e;cam.updateProjectionMatrix()}if(k>=1)tw=null}
+ ctl.update();
+ const nn=Math.min(150,Math.max(.05,cam.position.y*.2));if(Math.abs(nn-cam.near)>cam.near*.15){cam.near=nn;cam.updateProjectionMatrix()}
+ /* Blitzfeuer: Gruppen nacheinander, danach Pause bis zum nächsten Takt */
+ for(const f of FLASH){const gi=Math.floor(((t%f.per)/f.per)/f.span*f.G.length);if(gi===f.cur)continue;f.cur=gi;
+  const A=f.o.geometry.attributes.color,B=f.o.userData.base;A.array.fill(0);if(gi<f.G.length)for(const i of f.G[gi])A.array.set(B.subarray(i*3,i*3+3),i*3);A.needsUpdate=true}
+ if(rglA){const on=(t%1.2)<.6;rglA.visible=on;rglB.visible=!on}
+ updPapi();
+ if(st.vis.n_lab)declutter();
+ sky.position.copy(cam.position);UCAM.value.copy(cam.position);
+ if(mv){showTip(pick(mv[0],mv[1]),mv[0],mv[1]);mv=null}
+ R.render(S,cam)}
+/* Auf dem Desktop verdeckt das Panel links einen Teil: Bildmitte um die halbe Panelbreite nach rechts schieben */
+function size(){const w=innerWidth,h=innerHeight,pn=$('#panel'),top=Math.max(96,$('.bar').offsetHeight-10)+'px';
+ pn.style.top=w>760?top:'';$('#hint').style.top=top;
+ R.setSize(w,h,false);cam.aspect=w/h;
+ const d=w>760?Math.round(pn.getBoundingClientRect().right/2):0,dy=w<=760&&!pn.classList.contains('min')?Math.round(pn.offsetHeight/2):0;
+ if(d||dy)cam.setViewOffset(w,h,-d,dy,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();
+ const rb=e=>{const r=e.getBoundingClientRect();return r.width?[r.left,r.top,r.right,r.bottom]:null},bar=$('.bar').offsetHeight-18;
+ OCC=[[0,0,w,bar],rb($('#hud')),w>760?rb(pn):[0,h-(pn.classList.contains('min')?54:pn.offsetHeight),w,h]].filter(Boolean)}
+addEventListener('resize',size);
+
+/* Start */
+try{const w=+localStorage.getItem('rwy3d-w');if(w===60)st.W=60;const m=localStorage.getItem('rwy3d-t');if(MODES[m])st.mode=m;
+ const y=JSON.parse(localStorage.getItem('rwy3d-sys')||'null');if(y){if(CATS[y.cat])st.cat=y.cat;if(y.ver)for(const c in CATS)if(CATS[c].v.includes(y.ver[c]))st.ver[c]=y.ver[c];st.rlls=!!y.rlls}
+ if(localStorage.getItem('rwy3d-real')==='0')st.real=false}catch(e){}
+document.querySelectorAll('#wsel .btn').forEach(x=>x.classList.toggle('on',+x.dataset.w===st.W));
+renderPanel();renderSys();setReal(st.real);updTitle();setMode(st.mode);
+if(innerWidth<=760)$('#panel').classList.add('min');
+size();
+{const [p,g,f]=VIEWS[0][1]();cam.position.set(...p);ctl.target.set(...g);cam.fov=f;ctl.update();markV()}
+const ready=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]):Promise.resolve();
+ready.then(()=>{buildVeg();build();$('#load').remove();size();loop()}).catch(e=>{fail('Fehler beim Aufbau der 3D-Szene: '+e.message);console.error(e)});
+}catch(e){fail('Fehler beim Aufbau der 3D-Szene: '+e.message);console.error(e)}
+}
+</script>
+</body>
+</html>
