@@ -6,6 +6,8 @@ Interaktive 3D-Modelle, die direkt im Browser laufen.
 
 `leap-1a/` ist ein interaktives Schnittmodell des Mantelstromtriebwerks CFM LEAP-1A, das den Airbus A320neo antreibt.
 
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/leap-1a](https://djsunji.github.io/3dshizzl/leap-1a/)
+
 - 32 Baugruppen einzeln ein- und ausblenden oder durchsichtig schalten
 - Längsschnitt (90°, 180°, 270°), Querschnitt und Explosionsansicht
 - Triebwerkslauf vom Anlassen bis zum Startschub, mit Schubumkehr
@@ -17,7 +19,7 @@ Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick
 
 ### Öffnen
 
-`leap-1a/index.html` im Browser öffnen. Die Seite lädt three.js (r128) und die Schriften aus dem Netz. Sie braucht also eine Internetverbindung, aber keinen eigenen Server.
+Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `leap-1a/index.html` im Browser zu öffnen. Die Seite lädt three.js (r128) und die Schriften aus dem Netz, braucht also eine Internetverbindung, aber keinen eigenen Server.
 
 ### Bauen
 
