@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Navigationsglobus</title>
+<meta name="claude:search" content="Interaktiver 3D-Globus für die ATPL-Theorie General Navigation. Man setzt zwei Positionen oder wählt Hauptstädte und sieht Departure, Convergency, Grosskreis und Kursgleiche, Variation, Kartenprojektionen und Ortszeit mit Rechenweg; ein Übungsmodus stellt Aufgaben mit Lösung. Ein Menü aus Kacheln mit kleinen Zeichnungen, das gewählte Thema als gelb-schwarzes Standortschild wie am Flugplatz; «Nur Globus» zeigt die Kugel allein. Gradnetz im Stil einer Luftfahrtkarte oder Satellitenbild, hell oder dunkel; auch Navigationsrechner oder Lernglobus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  learning tool for ATPL students: exact, calm, set like an aeronautical chart
+   IDEA   the plotting globe of a navigation classroom: printed chart tints, engraved graticule, constructions drawn on in coloured pencil
+   PICTURE the rotatable 3D globe itself, carrying the construction of the chosen topic
+   COLOUR chart paper, sea tint, ink; magenta = great circle and meridian arcs, brown = rhumb line, blue = arcs of parallels
+   TYPE   Overpass 800 + Overpass (signage lettering of roads and airfields)
+   LAYOUT globe stage left under title and the menu, big readout beneath it; legend panel right with inputs and worked sums.
+          Phone: title, menu (4 x 2 tiles), globe, sticky readout, panel
+   MENU   one panel of tiles, each topic with a small drawing of its construction in the globe's line colours; the topic in use
+          is an airfield location sign (yellow on black, yellow frame): "you are here". "Nur Globus" lets the globe fill the window
+   MODES  seven topics to explore; "Üben" (button beside the title) turns the panel into an exercise card, the globe shows the solution */
+:root{color-scheme:light;
+--paper:#fbfbf2;--panel:#ffffff;--ink:#13242e;--mute:#4a616d;
+--rule:#cfd8d6;--sea:#bfe3ee;--land:#fbfbf2;--coast:#4f7c8d;
+--gc:#d6127e;--rl:#a8551b;--dep:#0f5bb5;--sun:#e9a800;
+--night:#13242e;--good:#17794a;--bad:#c2261d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+--paper:#0d1c24;--panel:#122630;--ink:#e7eff1;--mute:#9fb6c0;
+--rule:#2b4552;--sea:#1b475c;--land:#0f232c;--coast:#7fb3c4;
+--gc:#ff72b8;--rl:#f0a868;--dep:#7cc4ff;--sun:#ffd24a;
+--night:#02070a;--good:#5fd39a;--bad:#ff8a80}}
+:root[data-theme="dark"],:root[data-look="dark"]{color-scheme:dark;
+--paper:#0d1c24;--panel:#122630;--ink:#e7eff1;--mute:#9fb6c0;
+--rule:#2b4552;--sea:#1b475c;--land:#0f232c;--coast:#7fb3c4;
+--gc:#ff72b8;--rl:#f0a868;--dep:#7cc4ff;--sun:#ffd24a;
+--night:#02070a;--good:#5fd39a;--bad:#ff8a80}
+/* The switch on the globe (data-look) is the person's own choice and wins over the viewer's theme. The build copies the light palette here. */
+:root[data-look="light"]{/*LIGHT*/}
+/* Globe in real colours (satellite image): what is drawn on the image uses these, in both looks; flat colours stand in until the image is loaded. */
+:root{--img-ink:#f3f7f8;--img-gc:#ff6fb8;--img-rl:#ffae5c;--img-dep:#7fd0ff;--img-sun:#ffd84a;--img-case:#06121a;
+--real-sea:#0c2a52;--real-land:#66773f;--real-air:#8cc8ff;
+--sign:#111416;--sign-ink:#ffc61a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Overpass,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1{font-weight:800;font-size:clamp(26px,3.4vw + 12px,40px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-weight:800;font-size:20px;line-height:1.2;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+h3{font-weight:800;font-size:16px;line-height:1.3;margin:20px 0 2px}
+p{margin:0}
+:focus-visible{outline:3px solid var(--gc);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr)}
+.head{padding:18px max(4vw,16px) 4px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 14px}
+.head p{flex:1 1 100%;color:var(--mute);max-width:60ch}
+.go{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:6px 16px 6px 12px;border:2.5px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer}
+.go svg,.solobar svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* The menu: one panel of tiles with fine rules between them. Four columns, in one row where the stage is wide enough. */
+.menu{padding:10px max(4vw,16px);container-type:inline-size}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.tabs button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:56px;padding:6px 1px 5px;border:0;border-radius:0;background:var(--panel);color:var(--ink);font:inherit;font-weight:600;font-size:14px;line-height:1.15;letter-spacing:-.01em;white-space:nowrap;cursor:pointer}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.tabs svg .i-gc{stroke:var(--gc)}
+.tabs svg .i-dep{stroke:var(--dep)}
+.tabs svg .i-rl{stroke:var(--rl)}
+.tabs svg .i-dot{fill:currentColor}
+.tabs svg .i-fill{fill:var(--gc)}
+.tabs button[aria-pressed=true] svg .i-fill{fill:currentColor}
+.tabs button:focus-visible{outline-offset:-3px}
+@container (min-width:600px){.tabs{display:flex}.tabs button{flex:1 1 auto;padding-inline:8px}}
+@media (max-width:419.98px){.tabs button{font-size:13px}}
+@media (max-width:359.98px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{display:flex;justify-content:flex-start;align-items:center;gap:8px;min-height:44px;padding-inline:10px}}
+.seg button{font:inherit;font-weight:600;font-size:15px;min-height:40px;padding:5px 10px;border:1.5px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer}
+/* Hover only where the pointer can hover: on a touch screen it would stay on the button tapped last. The buttons on the globe stay opaque. */
+@media (hover:hover){.seg button:hover,.b:hover,.go:hover{background:var(--rule);background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.tabs button:hover{background:var(--rule);background:color-mix(in srgb,var(--ink) 9%,var(--panel))}
+.tools button:hover,.solobar button:hover{background:var(--rule);background:color-mix(in srgb,var(--ink) 12%,var(--paper))}}
+.tools button:active,.solobar button:active{background:var(--rule);background:color-mix(in srgb,var(--ink) 12%,var(--paper))}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+/* The topic in use, and "Üben" while practising: an airfield location sign, yellow on black inside a yellow frame. */
+.tabs button[aria-pressed=true],.go[aria-pressed=true],.go[aria-pressed=true]:hover{background:var(--sign);color:var(--sign-ink)}
+.tabs button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--sign),inset 0 0 0 5px var(--sign-ink)}
+.tabs button[aria-pressed=true] svg *{stroke:currentColor}
+.go[aria-pressed=true]{border-color:var(--sign);box-shadow:inset 0 0 0 2px var(--sign),inset 0 0 0 4px var(--sign-ink)}
+.fig{position:relative;height:min(94vw,56vh);height:min(94vw,56svh);min-height:300px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#ov{touch-action:none;cursor:grab;outline-offset:-4px}
+.tools{position:absolute;top:8px;right:max(4vw,12px);display:grid;gap:6px}
+.tools button{width:40px;height:40px;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper);color:var(--ink);cursor:pointer;padding:0}
+.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tools svg .half{fill:currentColor;stroke:none}
+.tools #look{margin-top:6px}
+.tools #real[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.tools #real[aria-busy=true] svg{opacity:.45}
+.tools svg .sea{fill:#2f74c0;stroke:none}
+.tools svg .ld{fill:#6aa046;stroke:none}
+/* On a short screen (a phone held sideways) the five buttons stand in two columns: zoom and centre, then the two looks. */
+@media (max-height:560px){.tools{grid-template-rows:repeat(3,40px);grid-auto-flow:column}.tools #look{margin-top:0}}
+/* Only the globe: menu, readout and panel step aside and the stage fills the window; the bar top left brings them back. */
+.solobar{position:absolute;top:8px;left:max(4vw,16px);display:none;flex-wrap:wrap;gap:6px;max-width:calc(100% - 2 * max(4vw,16px) - 48px)}
+.solobar button{display:flex;align-items:center;gap:7px;height:40px;padding:0 13px 0 9px;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper);color:var(--ink);font:inherit;font-weight:600;font-size:15px;white-space:nowrap;cursor:pointer}
+:root[data-solo] body{overflow:hidden}
+:root[data-solo] .app>:not(.fig){display:none}
+:root[data-solo] .app>.fig{position:fixed;inset:0;z-index:10;height:auto;min-height:0;background:var(--paper)}
+:root[data-solo] .solobar{display:flex}
+.key{position:absolute;left:max(4vw,16px);bottom:6px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;font-weight:600;pointer-events:none;max-width:calc(100% - 32px);padding:2px 8px;border-radius:4px;background:var(--paper);background:color-mix(in srgb,var(--paper) 86%,transparent)}
+.key span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.key i{width:18px;height:4px;border-radius:2px;background:var(--gc)}
+.fig.real .key{--gc:var(--img-gc);--rl:var(--img-rl);--dep:var(--img-dep);--sun:var(--img-sun);--ink:var(--img-ink)}
+.fig.real .key i{box-shadow:0 0 0 1.5px var(--img-case)}
+.pick{position:absolute;z-index:2;display:grid;gap:1px;padding:10px 12px 12px;border:1.5px solid var(--ink);border-radius:4px;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.24);font-size:14px;max-width:calc(100% - 12px)}
+.pick b{font-size:15px;font-weight:800}
+.pick span{color:var(--mute);font-variant-numeric:tabular-nums}
+.pick div{display:flex;gap:8px;margin-top:8px}
+.pick .b{height:40px}
+.read{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;padding:10px max(4vw,16px) 12px;background:var(--paper);border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.read div{display:grid;align-content:start}
+.read small{font-size:14px;font-weight:600;color:var(--mute)}
+.read b{font-weight:800;font-size:clamp(25px,2.2vw + 12px,42px);line-height:1.12;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.read span{font-size:14px;color:var(--mute)}
+.panel{background:var(--panel);padding:18px max(4vw,16px) 30px;border-top:2px solid var(--ink)}
+.panel section{padding-block:16px;border-top:1px solid var(--rule)}
+.panel section:first-child,.app.quiz .panel section[data-m=quiz]{padding-top:0;border-top:0}
+.pt{display:grid;grid-template-columns:36px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:end;margin-bottom:14px}
+.tag{grid-row:1/3;align-self:stretch;display:grid;place-items:center;min-height:44px;font-weight:800;font-size:18px;background:var(--ink);color:var(--panel);border-radius:4px}
+.cb{position:relative;grid-column:2/4;display:grid;gap:3px}
+.cb ul{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;max-height:min(44vh,290px);overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1.5px solid var(--ink);border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.24)}
+.cb li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:6px 8px;border-radius:3px;font-size:15px;line-height:1.3;cursor:pointer}
+.cb li b{font-weight:800}
+.cb li span{grid-area:2/1}
+.cb li small{grid-area:1/2/3/3;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (hover:hover){.cb li:hover{background:var(--rule);background:color-mix(in srgb,var(--ink) 12%,transparent)}}
+.cb li[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.cb li[aria-selected=true] small{color:inherit}
+.cb li.none{color:var(--mute);cursor:default;background:none}
+label{font-size:14px;font-weight:600;color:var(--mute);display:grid;gap:3px}
+input,select,button{font:inherit;color:inherit}
+input[type=text],input[type=number],input[type=date],select{font-size:16px;height:44px;padding:0 10px;border:1.5px solid var(--ink);border-radius:4px;background:var(--panel);color:var(--ink);width:100%;font-variant-numeric:tabular-nums}
+input.bad{border-color:var(--gc);box-shadow:0 0 0 1px var(--gc);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 35%,transparent)}
+.err{color:var(--gc);font-size:14px;font-weight:600;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:8px}
+.row>label{flex:1 1 150px}
+.b{height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:4px;background:transparent;font-weight:600;cursor:pointer;white-space:nowrap}
+.b.pri,.b.pri:hover{background:var(--ink);color:var(--paper)}
+@media (hover:hover){.b.pri:hover{opacity:.86}}
+.chk{display:flex;align-items:center;gap:8px;min-height:36px;margin-top:6px;color:var(--ink);font-weight:400;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--ink);flex:none}
+.hint{color:var(--mute);font-size:14px;margin-top:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.calc{list-style:none;margin:0 0 4px;padding:0}
+.calc li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 14px;padding:7px 0;border-bottom:1px solid var(--rule)}
+.calc li>b{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc li.t>b{font-size:19px}
+.calc li.w>b{white-space:normal;text-align:right}
+.calc li.n{color:var(--mute);font-size:15px}
+.note{color:var(--mute);font-size:15px;margin-top:12px;max-width:64ch}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+.tm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center}
+.tm output{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig2{position:relative;height:210px;margin:10px 0 4px;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper);overflow:hidden}
+.fig2 svg{position:absolute;inset:0;width:100%;height:100%}
+.fig2 text{font-size:13px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:baseline;font-weight:400}
+td{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;padding-left:12px}
+td span{white-space:nowrap}
+.foot{color:var(--mute);font-size:14px;max-width:70ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.qcard{border:1.5px solid var(--ink);border-radius:4px;padding:14px;background:var(--paper)}
+.qmeta{font-size:14px;font-weight:600;color:var(--mute)}
+.qtext{font-size:17px;font-weight:600;line-height:1.45;margin:2px 0 10px;max-width:62ch;text-wrap:pretty}
+.qcard .hint{margin:-4px 0 10px}
+.qin{display:flex;align-items:center;gap:8px}
+.qin input{max-width:230px}
+.qin span{font-weight:600;color:var(--ink);white-space:nowrap}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
+.qopt{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border:1.5px solid var(--rule);border-radius:4px;background:var(--panel);color:var(--ink);font-size:16px;font-weight:400;line-height:1.4;cursor:pointer}
+.qopt input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink);flex:none}
+.qopt.ok{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
+.qopt.no{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.qopt.ok::after,.qopt.no::after{margin-left:auto;padding-left:8px;font-size:14px;font-weight:800;white-space:nowrap}
+.qopt.ok::after{content:"richtig";color:var(--good)}
+.qopt.no::after{content:"falsch";color:var(--bad)}
+.qfb{font-weight:800;font-size:17px;line-height:1.4;margin:12px 0 2px}
+.qfb.ok,.read b.ok{color:var(--good)}
+.qfb.no,.read b.no{color:var(--bad)}
+.qfb:empty{display:none}
+.qtop{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;margin-top:8px}
+.qtop button{display:flex;justify-content:space-between;align-items:center;gap:10px;font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:5px 12px;border:1.5px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.qtop button b{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (hover:hover){.qtop button:hover{background:var(--rule);background:color-mix(in srgb,var(--ink) 12%,transparent)}}
+.qtop button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+[hidden]{display:none!important}
+@media(min-width:680px) and (min-height:540px){
+  .app{grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;height:100%}
+  .head{grid-area:1/1;padding:20px clamp(16px,2.4vw,34px) 2px}
+  h1{font-size:clamp(26px,3.8vw,40px)}
+  .menu{grid-area:2/1;padding:10px clamp(16px,2.4vw,34px)}
+  .fig{grid-area:3/1;height:auto;min-height:0}
+  .read{grid-area:4/1;position:static;padding:10px clamp(16px,2.4vw,34px) 16px;border-bottom:0}
+  .tools{right:clamp(12px,2.4vw,34px)}
+  .key,.solobar{left:clamp(16px,2.4vw,34px)}
+  .solobar{max-width:calc(100% - 2 * clamp(16px,2.4vw,34px) - 48px)}
+  .panel{grid-area:1/2/5/3;overflow:auto;border-top:0;border-left:2px solid var(--ink);padding:22px clamp(16px,2.2vw,30px) 34px}
+}
+@media(min-width:680px) and (min-height:540px) and (max-height:840px){.head p{display:none}}
+@media(max-width:679.98px),(max-height:539.98px){
+  .app.quiz .fig{height:min(84vw,40vh);height:min(84vw,40svh);min-height:240px}
+  .app.quiz .head p,.app.quiz .read{display:none}
+}
+</style>
+<script>(function(){try{var o=JSON.parse(localStorage.getItem('navglobus.v1')||'{}')||{},r=document.documentElement;if(o.look==='light'||o.look==='dark')r.setAttribute('data-look',o.look);if(o.solo===true)r.setAttribute('data-solo','')}catch(e){}})()</script>
+</head>
+<body>
+<main class="app">
+  <header class="head">
+    <h1>Navigationsglobus</h1>
+    <button type="button" class="go" id="quizbtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-4.6L15.9 4.6a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L9.1 18.4z"/><path d="M14.2 6.3l3.5 3.5"/></svg>Üben</button>
+    <p>General Navigation auf der Kugel: Positionen setzen oder Hauptstädte wählen, Thema ansehen, Rechenweg ablesen. Unter «Üben» gibt es Aufgaben zu allen Themen.</p>
+  </header>
+
+  <div class="menu">
+  <nav class="tabs" id="tabs" aria-label="Thema und Ansicht">
+    <button type="button" data-m="pos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="i-gc" d="M12 3C7 5.5 7 18.5 12 21"/><path class="i-dep" d="M3.6 9.6c5.3 2.1 11.5 2.1 16.8 0"/><circle class="i-dot" cx="8.3" cy="10.8" r="1.7"/></svg><span>Position</span></button>
+    <button type="button" data-m="dep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21L8.4 3M19 21L15.6 3"/><path class="i-dep" d="M7.7 12.5h8.6M10 10.2l-2.3 2.3 2.3 2.3M14 10.2l2.3 2.3-2.3 2.3" stroke-width="2"/></svg><span>Departure</span></button>
+    <button type="button" data-m="conv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 18.2L12 3.6l7.5 14.6"/><path d="M4.5 18.2a16.4 16.4 0 0 0 15 0" stroke-width="1.3"/><path class="i-gc" d="M9.7 8.1a5 5 0 0 0 4.6 0" stroke-width="2.2"/><circle class="i-dot" cx="12" cy="3.6" r="1.3"/></svg><span>Convergency</span></button>
+    <button type="button" data-m="gc"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-rl" d="M4 17H20" stroke-dasharray="2.2 2.6"/><path class="i-gc" d="M4 17C6.5 7.5 17.5 7.5 20 17" stroke-width="2.2"/><circle class="i-dot" cx="4" cy="17" r="1.8"/><circle class="i-dot" cx="20" cy="17" r="1.8"/></svg><span>Grosskreis</span></button>
+    <button type="button" data-m="var"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8v4.6M12 17.6v4.6" stroke-width="1.5" stroke-dasharray="2 2"/><path class="i-gc i-fill" d="M15.08 3.54l.02 9.59-6.2-2.26z"/><path class="i-dot" d="M8.92 20.46l-.02-9.59 6.2 2.26z"/></svg><span>Variation</span></button>
+    <button type="button" data-m="chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.2L8.8 4l6.4 2.2L21 4v13.8L15.2 20l-6.4-2.2L3 20z"/><path d="M8.8 4v13.8M15.2 6.2V20" stroke-width="1.2"/><path class="i-gc" d="M5.2 15.2C8 10.6 13.6 9.4 18.8 11"/></svg><span>Karten</span></button>
+    <button type="button" data-m="time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.6V12l3.8 2.2"/></svg><span>Zeit</span></button>
+    <button type="button" id="solo" title="Nur den Globus zeigen (Taste M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5v-5h5M15.5 3.5h5v5M20.5 15.5v5h-5M8.5 20.5h-5v-5"/><circle cx="12" cy="12" r="4.3"/><path d="M7.7 12h8.6" stroke-width="1.2"/></svg><span>Nur Globus</span></button>
+  </nav>
+  </div>
+
+  <div class="fig" id="fig">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <canvas id="ov" tabindex="0" role="img" aria-label="Drehbarer Globus mit den Punkten A und B und den Hauptstädten. Pfeiltasten drehen, Plus und Minus zoomen, M zeigt nur den Globus oder wieder das Menü."></canvas>
+    <div class="tools">
+      <button type="button" id="zin" aria-label="Vergrössern"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button>
+      <button type="button" id="zout" aria-label="Verkleinern"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
+      <button type="button" id="zfit" aria-label="Ansicht auf A und B zentrieren"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="4.5"/><path d="M10 1.5v3.5M10 15v3.5M1.5 10H5M15 10h3.5"/></svg></button>
+      <button type="button" id="look" aria-label="Zur dunklen Ansicht wechseln" title="Dunkle Ansicht"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path class="half" d="M10 3a7 7 0 0 0 0 14z"/></svg></button>
+      <button type="button" id="real" aria-pressed="false" aria-label="Echte Farben (Satellitenbild)" title="Echte Farben (Satellitenbild)"><svg viewBox="0 0 20 20"><circle class="sea" cx="10" cy="10" r="7"/><path class="ld" d="M4.6 8.2c.7-1.9 2.6-3.3 4.5-2.9 1 .2.9 1.4 1.8 1.9 1 .5 1.8 1.4 1.2 2.3-.6.9-2 .7-2.9 1.4-.8.6-.6 1.9-1.4 2.4-.9.5-1.8-.5-2.1-1.4-.3-.9-1.4-1.2-1.4-2.2 0-.6.1-1.1.3-1.5z"/><path class="ld" d="M12.9 11.6c1-.3 2.1.2 2.3 1 .2.9-.4 1.8-1.2 2.3-.8.5-1.9.5-2.3-.2-.4-.7-.2-1.6.3-2.2.3-.4.6-.7.9-.9z"/><circle cx="10" cy="10" r="7"/></svg></button>
+    </div>
+    <div class="solobar" id="solobar">
+      <button type="button" id="unsolo" title="Menü einblenden (Taste M oder Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5v5h-5M15.5 3.5v5h5M20.5 15.5h-5v5M3.5 15.5h5v5"/></svg>Menü einblenden</button>
+      <button type="button" id="fs" aria-pressed="false" title="Vollbild (Taste F)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-6.5 6.5M10 20H4v-6M4 20l6.5-6.5"/></svg><span>Vollbild</span></button>
+    </div>
+    <div class="key" id="key" aria-hidden="true"></div>
+    <div class="pick" id="pick" hidden>
+      <b id="pickn"></b><span id="pickp"></span>
+      <div><button type="button" class="b" id="pickA">als A setzen</button><button type="button" class="b" id="pickB">als B setzen</button></div>
+    </div>
+  </div>
+
+  <div class="read" id="read" aria-live="polite">
+    <div><small id="r1l"></small><b id="r1v"></b><span id="r1s"></span></div>
+    <div><small id="r2l"></small><b id="r2v"></b><span id="r2s"></span></div>
+  </div>
+
+  <aside class="panel">
+    <section id="secpos">
+      <h2>Positionen</h2>
+      <div class="pt"><span class="tag">A</span>
+        <div class="cb"><label for="acity">Hauptstadt für A</label>
+          <input type="text" id="acity" role="combobox" aria-expanded="false" aria-controls="alist" aria-autocomplete="list" placeholder="Land oder Stadt suchen" autocomplete="off" spellcheck="false" autocapitalize="off">
+          <ul id="alist" role="listbox" aria-label="Hauptstädte für A" hidden></ul></div>
+        <label>Breite A<input type="text" id="alat" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
+        <label>Länge A<input type="text" id="alon" autocomplete="off" spellcheck="false" autocapitalize="characters"></label></div>
+      <div class="pt"><span class="tag">B</span>
+        <div class="cb"><label for="bcity">Hauptstadt für B</label>
+          <input type="text" id="bcity" role="combobox" aria-expanded="false" aria-controls="blist" aria-autocomplete="list" placeholder="Land oder Stadt suchen" autocomplete="off" spellcheck="false" autocapitalize="off">
+          <ul id="blist" role="listbox" aria-label="Hauptstädte für B" hidden></ul></div>
+        <label>Breite B<input type="text" id="blat" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
+        <label>Länge B<input type="text" id="blon" autocomplete="off" spellcheck="false" autocapitalize="characters"></label></div>
+      <p class="err" id="err" hidden>Bitte Grad und Minuten mit Himmelsrichtung eingeben, zum Beispiel 47 28 N oder 008 33 E.</p>
+      <div class="row">
+        <label>Beispiel laden
+          <select id="preset">
+            <option value="">Eigene Eingabe</option>
+            <optgroup label="Lehrbeispiele">
+              <option value="60,-10,60,10,dep">Departure auf 60°N: 010°W nach 010°E</option>
+              <option value="45,-10,55,30,conv">Convergency: 45°N 010°W nach 55°N 030°E</option>
+              <option value="-30,20,-40,60,conv">Südhalbkugel: 30°S 020°E nach 40°S 060°E</option>
+              <option value="50,170,50,-170,dep">Über die Datumsgrenze: 50°N 170°E nach 170°W</option>
+              <option value="30,10,50,10,pos">Meridianflug: 30°N nach 50°N auf 010°E</option>
+              <option value="20,-40,-20,-10,gc">Über den Äquator: 20°N 040°W nach 20°S 010°W</option>
+            </optgroup>
+            <optgroup label="Strecken">
+              <option value="47.46667,8.55,40.63333,-73.78333">Zürich nach New York (LSZH, KJFK)</option>
+              <option value="47.46667,8.55,35.55,139.78333">Zürich nach Tokio (LSZH, RJTT)</option>
+              <option value="25.25,55.36667,33.95,-118.4">Dubai nach Los Angeles (OMDB, KLAX)</option>
+              <option value="-33.95,151.18333,-33.4,-70.78333">Sydney nach Santiago de Chile (YSSY, SCEL)</option>
+              <option value="51.48333,-0.46667,1.36667,103.98333">London nach Singapur (EGLL, WSSS)</option>
+            </optgroup>
+          </select></label>
+        <button type="button" class="b" id="swap">A und B tauschen</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="kcaps" checked>Hauptstädte auf dem Globus zeigen</label>
+      <label class="chk"><input type="checkbox" id="kreal">Globus in echten Farben (Satellitenbild)</label>
+      <label class="chk"><input type="checkbox" id="snap" checked>Beim Ziehen auf Hauptstädte und ganze Grad einrasten</label>
+      <p class="hint">A und B lassen sich direkt auf dem Globus verschieben. Ein Klick auf eine Hauptstadt setzt A oder B dorthin. Hauptstädte und Flugplätze sind auf 1′ gerundet.</p>
+    </section>
+
+    <section data-m="pos">
+      <h2>Breite, Länge und ihre Differenzen</h2>
+      <ol class="calc" id="c-pos"></ol>
+      <p class="note">Die Breite zählt vom Äquator entlang des Meridians, die Länge vom Nullmeridian entlang des Äquators. Meridiane sind halbe Grosskreise, darum ist 1′ Breitenunterschied überall 1 NM. Breitenkreise sind Kleinkreise, nur der Äquator ist ein Grosskreis.</p>
+    </section>
+
+    <section data-m="dep">
+      <h2>Departure: Ost-West-Distanz zwischen zwei Meridianen</h2>
+      <ol class="calc" id="c-dep"></ol>
+      <div class="row">
+        <label>Departure ab A abtragen (NM)<input type="number" id="depnm" value="600" min="0" step="10" inputmode="decimal"></label>
+        <button type="button" class="b" id="depW">nach Westen</button>
+        <button type="button" class="b" id="depE">nach Osten</button>
+      </div>
+      <p class="note">Am Äquator ist 1° Länge 60 NM lang. Mit zunehmender Breite laufen die Meridiane zusammen: Die Departure schrumpft mit dem Cosinus der Breite, auf 60° ist sie halb so gross und am Pol null.</p>
+    </section>
+
+    <section data-m="conv">
+      <h2>Convergency: Winkel zwischen zwei Meridianen</h2>
+      <ol class="calc" id="c-conv"></ol>
+      <label class="chk"><input type="checkbox" id="kca" checked>Kursgleiche und Conversion Angle zeigen</label>
+      <label class="chk"><input type="checkbox" id="kcone">Tangentenkegel an der Mittelbreite zeigen</label>
+      <p class="note">Der Grosskreis liegt immer polseitig der Kursgleiche. Auf der Nordhalbkugel nimmt der Grosskreiskurs nach Osten zu und nach Westen ab, auf der Südhalbkugel umgekehrt. Am Äquator ist die Convergency null, am Pol gleich dem Längenunterschied. Die Formel gilt genau für kleine Längenunterschiede; auf dem Globus steht der exakte Winkel. Der Tangentenkegel zeigt, woher der Sinus kommt: abgewickelt schliessen seine Mantellinien an der Spitze den Winkel ch.long × sin φ ein.</p>
+    </section>
+
+    <section data-m="gc">
+      <h2>Grosskreis und Kursgleiche</h2>
+      <ol class="calc" id="c-gc"></ol>
+      <p class="note">Der Grosskreis (Orthodrome) ist die kürzeste Verbindung, sein Kurs ändert sich laufend. Die Kursgleiche (Loxodrome, Rhumb Line) schneidet jeden Meridian unter demselben Winkel und ist länger. Im Vertex erreicht der Grosskreis seine höchste Breite, sein Kurs ist dort 090° oder 270°.</p>
+    </section>
+
+    <section data-m="var">
+      <h2>Variation: wahrer und magnetischer Norden</h2>
+      <ol class="calc" id="c-var"></ol>
+      <p class="note">Isogonen verbinden Orte gleicher Variation, die Agone ist die Linie mit 0°. Östliche Variation wird vom wahren Kurs abgezogen, westliche addiert: «Variation East, Magnetic least; Variation West, Magnetic best». Nahe den Magnetpolen wird die Horizontalkomponente H klein und der Kompass unzuverlässig. Modell: World Magnetic Model 2025, gerechnet für <span id="wmmdate"></span> auf Meereshöhe.</p>
+    </section>
+
+    <section data-m="chart">
+      <h2>Kartenprojektionen und Chart Convergency</h2>
+      <div class="seg" id="proj">
+        <button type="button" data-p="merc">Mercator</button>
+        <button type="button" data-p="lamb">Lambert</button>
+        <button type="button" data-p="ps">Polar-stereografisch</button>
+      </div>
+      <div class="row" id="p0row">
+        <label>Bezugsbreitenkreis (Parallel of Origin)<input type="text" id="phi0" autocomplete="off" spellcheck="false"></label>
+        <button type="button" class="b" id="p0auto">auf Mittelbreite</button>
+      </div>
+      <ol class="calc" id="c-chart"></ol>
+      <div class="fig2"><svg id="chart" role="img" aria-label="Kartenbild: Grosskreis und Kursgleiche zwischen A und B in der gewählten Projektion"></svg></div>
+      <p class="hint">Kartenbild der gewählten Projektion mit 10°-Gradnetz, Norden oben.</p>
+      <p class="note">Mercator: Zylinder am Äquator, Meridiane parallel, Chart Convergency null, nur am Äquator gleich der Erde. Lambert: Kegel am Bezugsbreitenkreis, Chart Convergency überall ch.long × sin φ0, am Bezugsbreitenkreis gleich der Erde. Polar-stereografisch: Ebene am Pol, Chart Convergency gleich ch.long, am Pol gleich der Erde.</p>
+    </section>
+
+    <section data-m="time">
+      <h2>Zeit, Sonne und Tag-Nacht-Grenze</h2>
+      <div class="row">
+        <label>Datum (UTC)<input type="date" id="date"></label>
+        <button type="button" class="b" id="now">Jetzt</button>
+      </div>
+      <label style="margin-top:8px">Uhrzeit UTC
+        <span class="tm"><input type="range" id="tm" min="0" max="1435" step="5"><output id="tmo" for="tm"></output></span></label>
+      <ol class="calc" id="c-time"></ol>
+      <p class="note">Die Erde dreht sich in 24 Stunden um 360°, also 15° pro Stunde oder 1° in 4 Minuten. LMT = UTC + Länge Ost ÷ 15, bei westlicher Länge wird abgezogen. Sonnenauf- und Sonnenuntergang: Oberrand der Sonne am Horizont. Bürgerliche Dämmerung: Sonnenmitte 6° unter dem Horizont, auf dem Globus die gestrichelte Linie.</p>
+    </section>
+
+    <section data-m="quiz">
+      <h2>Aufgaben zu allen Themen</h2>
+      <form class="qcard" id="qform" novalidate autocomplete="off">
+        <p class="qmeta" id="qmeta"></p>
+        <p class="qtext" id="qtext"></p>
+        <p class="hint" id="qglob" hidden></p>
+        <div id="qans"></div>
+        <p class="err" id="qerr" role="alert" hidden></p>
+        <div class="row">
+          <button type="submit" class="b pri" id="qcheck">Prüfen</button>
+          <button type="button" class="b" id="qshow">Lösung zeigen</button>
+          <button type="button" class="b pri" id="qnext" hidden>Nächste Aufgabe</button>
+          <button type="button" class="b" id="qopen" hidden></button>
+        </div>
+      </form>
+      <p class="qfb" id="qfb" role="status"></p>
+      <ol class="calc" id="c-quiz"></ol>
+      <h3>Themen und dein Stand</h3>
+      <p class="hint">Wähle ein Thema, um nur dazu Aufgaben zu erhalten.</p>
+      <div class="qtop" id="qtopics" role="group" aria-label="Thema der Aufgaben"></div>
+      <div class="row"><button type="button" class="b" id="qreset">Zähler zurücksetzen</button></div>
+      <p class="note">Gerechnet wird wie in der Prüfung mit den Formeln der Kugel und 1′ = 1 NM. Kleine Rundungsunterschiede werden toleriert. Nach dem Prüfen zeigt der Globus die Konstruktion zur Aufgabe, der Rechenweg steht darunter. Der Stand wird nur in diesem Browser gespeichert.</p>
+    </section>
+
+    <section id="secall">
+      <h2>Alle Werte von A nach B</h2>
+      <table>
+        <tr><th>Position A</th><td id="v-a"></td></tr>
+        <tr><th>Position B</th><td id="v-b"></td></tr>
+        <tr><th>Breitenunterschied (ch.lat)</th><td id="v-dlat"></td></tr>
+        <tr><th>Längenunterschied (ch.long)</th><td id="v-dlon"></td></tr>
+        <tr><th>Mittelbreite</th><td id="v-mlat"></td></tr>
+        <tr><th>Departure auf Breite A, B, Mittelbreite</th><td id="v-dep"></td></tr>
+        <tr><th>Convergency (Formel)</th><td id="v-conv"></td></tr>
+        <tr><th>Conversion Angle</th><td id="v-ca"></td></tr>
+        <tr><th>Grosskreis: Distanz</th><td id="v-gcd"></td></tr>
+        <tr><th>Grosskreis: Kurs bei A, bei B</th><td id="v-gct"></td></tr>
+        <tr><th>Grosskreis: Vertex</th><td id="v-vx"></td></tr>
+        <tr><th>Kursgleiche: Kurs</th><td id="v-rlt"></td></tr>
+        <tr><th>Kursgleiche: Distanz</th><td id="v-rld"></td></tr>
+        <tr><th>Unterschied der Ortszeit (LMT)</th><td id="v-lmt"></td></tr>
+        <tr><th>Variation bei A, bei B</th><td id="v-var"></td></tr>
+      </table>
+    </section>
+
+    <section>
+      <p class="foot">Gerechnet wird auf der Kugel mit 1′ Grosskreisbogen = 1 NM und 1 NM = 1.852 km. Kurse sind rechtweisend (True). Küstenlinien: Natural Earth. Satellitenbild: NASA Earth Observatory, Blue Marble Next Generation mit Relief und Meerestiefen. Hauptstädte: Natural Earth und GeoNames (CC BY 4.0), Stadtmitte auf 1′ gerundet. Variation: World Magnetic Model 2025 (NOAA NCEI und British Geological Survey). Lernhilfe, nicht für die Flugdurchführung.</p>
+    </section>
+  </aside>
+</main>
+<script src="land.js"></script>
+<script>
+/*CAPS*/
+{
+/*MATH*/
+/*APP*/
+/*QUIZ*/
+/*BOOT*/
+}
+</script>
+</body>
+</html>
