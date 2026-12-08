@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEAP-1A Triebwerk 3D</title>
+<meta name="claude:search" content="Interaktives 3D-Schnittmodell des Mantelstromtriebwerks CFM LEAP-1A (Airbus A320neo). Man blendet 32 Baugruppen ein und aus, schneidet das Triebwerk längs oder quer auf, zieht es zur Explosionsansicht auseinander und lässt es vom Anlassen bis zum Startschub laufen. Dunkle Oberfläche mit Bauteilliste, Beschriftungen, Messstationen und Luftstrom; die Menüs lassen sich für eine bildfüllende Ansicht ausblenden. Auch bekannt als Turbofan, Strahltriebwerk, Flugzeugturbine, jet engine cutaway.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: Bauteilliste links, 3D-Bühne in der Mitte, Triebwerkslauf und Bauteilinfo rechts; am Telefon Bühne oben, Reiter darunter */
+  --bg: #0c131b;        /* Hallendunkel */
+  --panel: #121b25;     /* Bedienflächen */
+  --raise: #1a2633;     /* erhabene Flächen, Tasten */
+  --line: #27394b;      /* Trennlinien */
+  --text: #e3eaf0;
+  --muted: #8c9cab;
+  --accent: #ffb224;    /* Auswahl, aktive Schalter */
+  --cold: #56c2f0;      /* kalte Luft, N1 */
+  --hot: #f0663c;       /* heisses Gas, N2, Grenzwerte */
+  --font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Barlow", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--text); font: 400 14px/1.45 var(--font-body);
+  display: grid; grid-template-columns: 286px minmax(0, 1fr) 332px; grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "head head head" "side stage insp"; overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+
+/* ---------- Kopf ---------- */
+#head { grid-area: head; display: flex; align-items: center; gap: 28px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); min-width: 0; }
+.brand { display: flex; align-items: baseline; gap: 14px; min-width: 0; flex: none; }
+.brand h1 { font: 700 26px/1 var(--font-display); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+.brand h1 span { color: var(--accent); }
+.brand p { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.specs { display: flex; gap: 22px; margin-left: auto; min-width: 0; overflow: hidden; flex-wrap: wrap; height: 34px; justify-content: flex-end; }
+.specs li { display: flex; flex-direction: column; line-height: 1.15; white-space: nowrap; }
+.specs b { font: 500 15px/1.15 var(--font-mono); font-variant-numeric: tabular-nums; }
+.specs span { color: var(--muted); font-size: 11px; letter-spacing: .02em; }
+
+/* ---------- Bauteilliste ---------- */
+#side { grid-area: side; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.sec-h { font: 600 13px/1 var(--font-display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); padding: 14px 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#presets { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 0 12px 12px; border-bottom: 1px solid var(--line); }
+#presets button { background: var(--raise); border: 1px solid var(--line); border-radius: 6px; padding: 6px 3px; font: 500 12.5px/1.15 var(--font-body); min-height: 40px; overflow-wrap: break-word; hyphens: auto; }
+#presets button:hover { border-color: var(--muted); }
+#presets button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: #2a2210; }
+#list { overflow-y: auto; flex: 1; min-height: 0; padding-bottom: 12px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.grp-h { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 4px 16px; }
+.grp-h h3 { font: 600 13px/1 var(--font-display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.grp-h button { font-size: 11.5px; color: var(--muted); padding: 3px 6px; border-radius: 4px; }
+.grp-h button:hover { color: var(--text); background: var(--raise); }
+.row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px; align-items: center; padding: 0 8px 0 10px; border-left: 3px solid transparent; }
+.row:hover { background: #162130; }
+.row.sel { background: #22303f; border-left-color: var(--accent); }
+.row.off .nm { color: var(--muted); }
+.row.off .sw { opacity: .35; }
+.row input { width: 16px; height: 16px; margin: 0 0 0 4px; accent-color: var(--accent); cursor: pointer; }
+.nm { display: flex; align-items: center; gap: 9px; text-align: left; padding: 6px 4px; min-width: 0; width: 100%; }
+.nm span { line-height: 1.2; overflow-wrap: break-word; hyphens: auto; }
+.sw { width: 10px; height: 10px; border-radius: 2px; flex: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.gh { width: 26px; height: 26px; border-radius: 5px; display: grid; place-items: center; color: var(--muted); }
+.gh:hover { background: var(--raise); color: var(--text); }
+.gh[aria-pressed="true"] { color: var(--accent); background: #2a2210; }
+.gh svg { width: 15px; height: 15px; }
+#rotOnly { margin: 8px 12px 0; padding: 7px 10px; border: 1px solid var(--accent); border-radius: 6px; color: var(--accent); font-size: 12.5px; display: none; text-align: left; }
+#rotOnly.on { display: block; }
+
+/* ---------- Bühne ---------- */
+#stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: radial-gradient(120% 90% at 50% 35%, #172330 0%, var(--bg) 70%); }
+#cv, #ov { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#cv { touch-action: none; cursor: grab; }
+#cv.onlbl { cursor: pointer; }
+#cv:active { cursor: grabbing; }
+#ov, #labels { pointer-events: none; }
+#labels { position: absolute; inset: 0; overflow: hidden; }
+.lbl { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 12.5px/1 var(--font-display); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--text); background: rgba(12, 19, 27, .82); border: 1px solid var(--line); border-radius: 4px; padding: 4px 7px; visibility: hidden; will-change: transform; }
+.lbl.hov { border-color: var(--accent); color: var(--accent); }
+.lbl.sel { border-color: var(--accent); color: #1a1204; background: var(--accent); }
+.lbl.grp { border-style: dashed; color: var(--muted); }
+.stn { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; background: rgba(12, 19, 27, .88); border: 1px solid var(--line); border-radius: 5px; padding: 5px 8px 6px; display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: baseline; will-change: transform; }
+.stn b { font: 700 17px/1 var(--font-display); color: var(--accent); grid-row: span 2; align-self: center; }
+.stn span { font-size: 11px; color: var(--muted); }
+.stn em { font: 500 12px/1.2 var(--font-mono); font-style: normal; font-variant-numeric: tabular-nums; }
+#load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font: 500 15px var(--font-display); letter-spacing: .12em; text-transform: uppercase; pointer-events: none; transition: opacity .4s; }
+#load.done { opacity: 0; }
+#err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--text); background: var(--bg); }
+#hint { position: absolute; left: 14px; top: 12px; color: var(--muted); font-size: 12px; pointer-events: none; transition: opacity .6s; max-width: calc(100% - 28px); }
+#hint.gone { opacity: 0; }
+/* Vollansicht: Knöpfe oben rechts in der Bühne; body.bare blendet Kopf, Seitenleisten, Ansichtsleiste und Reiter aus */
+#viewBtns { position: absolute; right: 12px; top: 10px; z-index: 6; display: flex; gap: 6px; }
+.vb { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 11px; border-radius: 8px; background: rgba(18, 27, 37, .9); border: 1px solid var(--line); font: 500 13px/1 var(--font-body); white-space: nowrap; backdrop-filter: blur(6px); }
+.vb:hover { border-color: var(--muted); }
+.vb svg { width: 16px; height: 16px; flex: none; }
+.vb[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+body.bare { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "stage"; }
+body.bare #head, body.bare #side, body.bare #insp, body.bare #bar, body.bare #tabs { display: none !important; }
+
+/* ---------- Ansichtsleiste ---------- */
+#bar { grid-area: stage; align-self: end; justify-self: center; z-index: 5; margin: 0 12px 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; max-width: calc(100% - 24px); }
+.tool { background: rgba(18, 27, 37, .92); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px 7px; display: flex; flex-direction: column; gap: 5px; backdrop-filter: blur(6px); }
+.tool > span { font: 600 11px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; }
+.tool > span output { color: var(--text); font: 500 11px/1 var(--font-mono); letter-spacing: 0; text-transform: none; }
+.tool > div { display: flex; align-items: center; gap: 4px; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { padding: 5px 9px; font: 500 12.5px/1.2 var(--font-body); border-right: 1px solid var(--line); min-height: 28px; white-space: nowrap; }
+.seg button:last-child { border-right: 0; }
+.seg button:hover { background: var(--raise); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #1a1204; font-weight: 600; }
+.tog { padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; font: 500 12.5px/1.2 var(--font-body); min-height: 28px; white-space: nowrap; }
+.tog:hover { background: var(--raise); }
+.tog[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: #2a2210; }
+input[type="range"] { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; margin: 0; width: 132px; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--line); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); margin-top: -6px; }
+input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+input[type="range"]:disabled { opacity: .4; cursor: default; }
+
+/* ---------- rechte Spalte ---------- */
+#insp { grid-area: insp; background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+#eng { padding: 0 14px 14px; border-bottom: 1px solid var(--line); flex: none; }
+#eng .sec-h { padding: 14px 2px 10px; }
+.pill { font: 600 12px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--text); white-space: nowrap; }
+.pill.run { border-color: #3fae6a; color: #7fe0a0; }
+.pill.start { border-color: var(--accent); color: var(--accent); }
+.gauges { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gz { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px 9px; display: grid; grid-template-columns: 1fr auto; align-items: baseline; row-gap: 6px; }
+.gz .gl { font: 600 13px/1 var(--font-display); letter-spacing: .08em; color: var(--muted); }
+.gz .gl small { font: 400 11px var(--font-body); letter-spacing: 0; margin-left: 4px; }
+.gz .gv { font: 500 21px/1 var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.gz .gb { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--raise); position: relative; overflow: visible; }
+.gz .gb i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--cold); width: 0; }
+.gz.hotg .gb i { background: linear-gradient(90deg, var(--accent), var(--hot)); }
+.gz .gb u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--hot); border-radius: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 12px; }
+.chips span { font-size: 11.5px; padding: 3px 7px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+.chips span.on { border-color: var(--accent); color: #1a1204; background: var(--accent); font-weight: 600; }
+.ctl { display: grid; grid-template-columns: 1.35fr 1fr; gap: 8px; margin-bottom: 12px; }
+.btn { background: var(--raise); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; font: 600 13px/1.2 var(--font-body); min-height: 38px; }
+.btn:hover { border-color: var(--muted); }
+.btn.prim { background: var(--accent); border-color: var(--accent); color: #1a1204; }
+.btn.prim:hover { filter: brightness(1.08); }
+.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: #2a2210; }
+.btn:disabled { opacity: .45; cursor: default; }
+.lever { display: flex; justify-content: space-between; align-items: baseline; font: 600 12px/1 var(--font-display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.lever output { color: var(--text); font: 500 12.5px/1 var(--font-body); letter-spacing: 0; text-transform: none; }
+#lever { width: 100%; }
+.ticks { position: relative; height: 15px; font-size: 10.5px; color: var(--muted); margin-top: -3px; }
+.ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.ticks span:first-child { transform: none; }
+.ticks span:last-child { transform: translateX(-100%); }
+.fine { color: var(--muted); font-size: 11.5px; line-height: 1.4; margin-top: 10px; }
+#info { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px 18px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#info h2 { font: 600 22px/1.1 var(--font-display); letter-spacing: .01em; text-wrap: balance; }
+.ih { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.ih button { width: 28px; height: 28px; border-radius: 6px; color: var(--muted); font-size: 16px; }
+.ih button:hover { background: var(--raise); color: var(--text); }
+.meta { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0 12px; }
+.meta span { font: 500 11.5px/1 var(--font-mono); padding: 4px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+.meta .n1 { color: var(--cold); border-color: #2a5b78; }
+.meta .n2 { color: var(--hot); border-color: #7a3a2a; }
+.txt { color: #cbd5de; max-width: 62ch; }
+.occ { margin: 0 0 10px; padding: 7px 9px; border: 1px solid #6b4d12; border-radius: 5px; color: var(--accent); font-size: 12.5px; background: rgba(255, 178, 36, .07); }
+.facts { margin: 14px 0 0; border-top: 1px solid var(--line); }
+.facts div { display: grid; grid-template-columns: 42% minmax(0, 1fr); gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.facts dt { color: var(--muted); font-size: 12.5px; }
+.facts dd { font-size: 13px; }
+#info h3 { font: 600 12px/1 var(--font-display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 16px 0 7px; }
+.parts { display: flex; flex-wrap: wrap; gap: 5px; }
+.parts li { font-size: 12px; padding: 3px 7px; border-radius: 4px; background: var(--raise); }
+.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 16px; }
+.acts .btn { font-weight: 500; min-height: 34px; padding: 6px 8px; }
+.empty h2 { margin-bottom: 8px; }
+.empty p { color: #cbd5de; }
+.empty ul { margin-top: 12px; display: grid; gap: 7px; }
+.empty li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; font-size: 13px; }
+.empty li b { font: 500 12px/1.5 var(--font-mono); color: var(--accent); }
+.src { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+
+/* ---------- Reiter am Telefon ---------- */
+#tabs { display: none; }
+@media (max-width: 1180px) {
+  body { grid-template-columns: 250px minmax(0, 1fr) 300px; }
+  .brand p { display: none; }
+}
+@media (max-width: 900px) {
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(230px, 47%) auto minmax(0, 1fr); grid-template-areas: "head" "stage" "tabs" "panel"; }
+  #head { padding: 8px 14px; }
+  .brand h1 { font-size: 21px; }
+  .specs { display: none; }
+  #tabs { grid-area: tabs; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  #tabs button { padding: 10px 4px; font: 600 13px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; }
+  #tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  #insp { display: contents; }
+  #side, #eng, #info, #bar { grid-area: panel; display: none; border: 0; min-height: 0; overflow-y: auto; background: var(--panel); }
+  body[data-tab="teile"] #side { display: flex; }
+  body[data-tab="info"] #info { display: block; }
+  body[data-tab="lauf"] #eng { display: block; padding-top: 2px; }
+  body[data-tab="ansicht"] #bar { display: flex; align-self: stretch; justify-self: stretch; margin: 0; max-width: none; padding: 12px; align-content: flex-start; justify-content: flex-start; }
+  .tool { background: var(--bg); backdrop-filter: none; flex: 1 1 100%; }
+  .tool > div { flex-wrap: wrap; }
+  input[type="range"] { width: 100%; flex: 1 1 140px; }
+  #hint { font-size: 11px; }
+  .lbl { font-size: 10.5px; letter-spacing: .04em; padding: 3px 5px; }
+  .stn { padding: 4px 6px 5px; column-gap: 6px; }
+  .stn span { display: none; }
+  .stn b { font-size: 15px; grid-row: auto; }
+  .stn em { font-size: 11px; }
+  #viewBtns { top: auto; bottom: 10px; right: 10px; }
+  .vb { height: 38px; }
+}
+@media (max-width: 520px) { #fsBtn span { display: none; } #fsBtn { padding: 0 10px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body data-tab="teile">
+<header id="head">
+  <div class="brand"><h1>CFM <span>LEAP-1A</span></h1><p>Mantelstromtriebwerk des Airbus A320neo als interaktives Schnittmodell</p></div>
+  <ul class="specs" aria-label="Kenndaten">
+    <li><b>bis 143 kN</b><span>Startschub</span></li>
+    <li><b>11 : 1</b><span>Nebenstromverhältnis</span></li>
+    <li><b>40 : 1</b><span>Gesamtdruckverhältnis</span></li>
+    <li><b>1,98 m</b><span>Fan-Durchmesser</span></li>
+    <li><b>3,33 m</b><span>Länge</span></li>
+    <li><b>1 + 3 + 10 | 2 + 7</b><span>Verdichter- und Turbinenstufen</span></li>
+  </ul>
+</header>
+
+<aside id="side" aria-label="Bauteile">
+  <div class="sec-h"><span>Ansichten</span></div>
+  <div id="presets"></div>
+  <button id="rotOnly" type="button">Nur Läufer sichtbar. Hier tippen, um Leiträder und Gehäuse wieder zu zeigen.</button>
+  <div id="list"></div>
+</aside>
+
+<section id="stage" aria-label="3D-Ansicht des Triebwerks">
+  <canvas id="cv"></canvas>
+  <canvas id="ov"></canvas>
+  <div id="labels"></div>
+  <div id="load">Modell wird aufgebaut</div>
+  <div id="err">Dieses Gerät kann die 3D-Ansicht nicht darstellen, weil WebGL fehlt oder abgeschaltet ist. In einem aktuellen Browser mit eingeschalteter Hardwarebeschleunigung funktioniert das Modell.</div>
+  <p id="hint">Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick auf ein Bauteil zeigt die Details.</p>
+  <div id="viewBtns">
+    <button type="button" class="vb" id="fsBtn" aria-pressed="false" title="Vollbild" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Vollbild</span></button>
+    <button type="button" class="vb" id="menuBtn" aria-expanded="true" aria-controls="side insp bar" title="Menüs ausblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8.5 4v16M15.5 4v16"/></svg><span>Menü ausblenden</span></button>
+  </div>
+</section>
+
+<div id="bar" role="toolbar" aria-label="Ansicht einstellen">
+  <div class="tool"><span>Längsschnitt</span><div>
+    <div class="seg" id="wedgeSeg"><button type="button" data-w="0">Aus</button><button type="button" data-w="90">90°</button><button type="button" data-w="180">180°</button><button type="button" data-w="270">270°</button></div>
+    <button type="button" class="tog" id="cutRot" aria-pressed="false">Läufer mitschneiden</button>
+  </div></div>
+  <div class="tool"><span><label for="axS">Querschnitt</label><output id="axOut">aus</output></span><div>
+    <button type="button" class="tog" id="axBtn" aria-pressed="false">Ein</button>
+    <input type="range" id="axS" min="-85" max="405" value="150" step="1" disabled>
+  </div></div>
+  <div class="tool"><span><label for="exS">Explosion</label><output id="exOut">0 %</output></span><div>
+    <input type="range" id="exS" min="0" max="100" value="0" step="1">
+  </div></div>
+  <div class="tool"><span>Beschriftung</span><div>
+    <div class="seg" id="lblSeg"><button type="button" data-l="teile">Bauteile</button><button type="button" data-l="stationen">Stationen</button><button type="button" data-l="aus">Aus</button></div>
+    <button type="button" class="tog" id="flowBtn" aria-pressed="true">Luftstrom</button>
+  </div></div>
+  <div class="tool"><span>Kamera</span><div>
+    <div class="seg" id="camSeg"><button type="button" data-v="home">Schräg</button><button type="button" data-v="side">Seite</button><button type="button" data-v="front">Vorn</button><button type="button" data-v="rear">Hinten</button></div>
+  </div></div>
+</div>
+
+<aside id="insp">
+  <section id="eng" aria-label="Triebwerkslauf">
+    <div class="sec-h"><span>Triebwerkslauf</span><span id="phase" class="pill">Aus</span></div>
+    <div class="gauges">
+      <div class="gz" id="gN1"><span class="gl">N1<small>%</small></span><b class="gv">0,0</b><div class="gb"><i></i><u style="left:91.8%"></u></div></div>
+      <div class="gz hotg" id="gEGT"><span class="gl">EGT<small>°C</small></span><b class="gv">15</b><div class="gb"><i></i><u style="left:96.4%"></u></div></div>
+      <div class="gz" id="gN2"><span class="gl">N2<small>%</small></span><b class="gv">0,0</b><div class="gb"><i></i><u style="left:97.1%"></u></div></div>
+      <div class="gz hotg" id="gFF"><span class="gl">FF<small>kg/h</small></span><b class="gv">0</b><div class="gb"><i></i></div></div>
+    </div>
+    <div class="chips" id="chips"><span data-k="sav">Starterventil offen</span><span data-k="ign">Zündung</span><span data-k="fuel">Kraftstoff</span><span data-k="vbv">VBV offen</span><span data-k="tbv">TBV offen</span><span data-k="rev">Schubumkehr</span></div>
+    <div class="ctl"><button type="button" class="btn prim" id="master">Triebwerk starten</button><button type="button" class="btn" id="revBtn" aria-pressed="false">Schubumkehr</button></div>
+    <div class="lever"><label for="lever">Schubhebel</label><output id="leverOut">Leerlauf</output></div>
+    <input type="range" id="lever" min="0" max="100" value="0" step="1">
+    <div class="ticks" id="ticks"><span style="left:0">Leerlauf</span><span style="left:56%">CL</span><span style="left:78%">FLX/MCT</span><span style="left:100%">TOGA</span></div>
+    <p class="fine">Schematische Simulation mit Richtwerten am Boden. Die Drehung ist stark verlangsamt dargestellt.</p>
+  </section>
+  <section id="info" aria-live="polite"></section>
+</aside>
+
+<nav id="tabs" aria-label="Bereiche">
+  <button type="button" data-tab="teile" aria-selected="true">Bauteile</button>
+  <button type="button" data-tab="info" aria-selected="false">Info</button>
+  <button type="button" data-tab="lauf" aria-selected="false">Lauf</button>
+  <button type="button" data-tab="ansicht" aria-selected="false">Ansicht</button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="leap1a.js"></script>
+</body>
+</html>
