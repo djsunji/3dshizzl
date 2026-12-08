@@ -9,23 +9,29 @@ function DESC(){const K=RC(),c=st.cat;
   t_surf:`Gelbe Mittellinie, Rollhalt Muster A bei ${K.hold} m`,
   t_cl:K.tcl?'Unterflur, grün; vom Abrollpunkt bis zum Rollhalt grün/gelb':'Erst unter 350 m Pistensichtweite vorgeschrieben (CAT II/III)',
   t_stop:K.stop?'Rot: Unterflur alle 3 m, dazu je ein Überflurfeuer seitlich':'Erst unter 550 m Pistensichtweite vorgeschrieben (CAT II/III)',
-  t_sign:`Pflichtschild ${K.sign.replace(/\s+/g,' ')}, Standortschild A`})}
+  t_sign:`Pflichtschild ${K.sign.replace(/\s+/g,' ')}, Standortschild A`,
+  w_loc:'90 Hz links, 150 Hz rechts der Kurslinie (im Anflug gesehen); Kurssektor ±1,8°, an der Schwelle 210 m breit. Nah an der Antenne echte Wellen (2,74 m)',
+  n_gs:c==='npa'?'Bei Nicht-Präzisionsanflug kein Gleitweg: nur Localizer (LOC-Anflug)':`Null-Referenz-Antenne 120 m neben der Achse: unten ${f1(GSH1)} m Träger und Seitenbänder, oben ${f1(GSH2)} m nur Seitenbänder; 332,60 MHz, DME 32X`,
+  w_gs:c==='npa'?'Kein Gleitweg bei Nicht-Präzisionsanflug':'90 Hz über, 150 Hz unter dem Gleitweg; kein Signal bei 6° und 12°, falsche Gleitwege bei 9° (Anzeige verkehrt) und 15°. Nah am Mast echte Wellen (0,90 m) mit Bodenspiegelung',
+  n_ilsp:c==='npa'?'Nur bei Präzisionsanflug':c==='cat1'?'Punkte A, B, C und T; Führung bis 200 ft. Entscheidungshöhe 200 ft, RVR ab 550 m':c==='cat2'?'Punkte A, B, C und T; Führung bis 50 ft. Entscheidungshöhe 100 ft, RVR ab 300 m':'Punkte A bis E: Führung bis auf die Piste und entlang. Entscheidungshöhe unter 100 ft oder keine, RVR unter 300 m',
+  n_crit:(c==='cat3'?'LOC 2750 m × ±90 m':c==='cat2'?'LOC 1220 m × ±90 m':'LOC 600 m × ±60 m')+(c==='npa'?'':c==='cat1'?', GS 915 × 60 m':', GS 975 × 90 m')+'; bei Anflügen mit schlechter Sicht frei zu halten (Beispiel B747 nach ICAO Annex 10)'})}
 function renderPanel(){const D=DESC();
  $('#layers').innerHTML=GROUPS.map(([gn,ls],gi)=>`<h2>${gn}<button type="button" data-g="${gi}">ein/aus</button></h2>`+
-  ls.map(([id,n,d,c])=>`<label class="row${st.vis[id]?'':' off'}" data-id="${id}"><input type="checkbox" data-id="${id}"${st.vis[id]?' checked':''}><span class="dot" style="--c:${c}"></span><span><b>${n}</b><small id="d-${id}">${D[id]||d}</small></span><em id="n-${id}"></em></label>`).join('')).join('')}
+  ls.map(([id,n,d,c,,v])=>`<label class="row${st.vis[id]?'':' off'}" data-id="${id}"><input type="checkbox" data-id="${id}"${st.vis[id]?' checked':''}><span class="dot" style="--c:${c}"></span><span><b>${n}</b><small id="d-${id}">${D[id]||d}</small>${v?`<button type="button" class="goto" data-go="${v}">Ansehen</button>`:''}</span><em id="n-${id}"></em></label>`).join('')).join('')}
 function refreshCounts(){let tot=0;const D=DESC();
  for(const [id,,d,,kind] of ALL){const el=document.getElementById('n-'+id);if(!el)continue;const n=CNT[id]||0,ds=document.getElementById('d-'+id);if(ds)ds.textContent=D[id]||d;
-  el.closest('.row').classList.toggle('na',kind==='l'&&!n);
+  el.closest('.row').classList.toggle('na',(kind==='l'&&!n)||(st.cat==='npa'&&(id==='n_gs'||id==='w_gs'||id==='n_ilsp')));
   if(kind==='l'){el.textContent=n?fmt(n)+' '+(UNIT[id]||'Feuer'):'keine';tot+=n}else el.textContent=id==='n_veg'&&VEGN?fmt(VEGN)+' '+UNIT[id]:''}
  $('#total').textContent=`Im Modell: ${fmt(tot)} Leuchten.`}
 function setVis(id,v){st.vis[id]=v;if(G[id])G[id].visible=v;if(id==='n_veg')UMAC.value=v?1:0;const r=document.querySelector(`.row[data-id="${id}"]`);if(r){r.classList.toggle('off',!v);r.querySelector('input').checked=v}}
 function save(){try{localStorage.setItem('rwy3d-vis',JSON.stringify(st.vis))}catch(e){}}
 function setReal(v){st.real=v;UREAL.value=v?1:0;if(root)root.traverse(o=>{if(o.isPoints&&o.userData.d27)o.visible=v});$('#real').checked=v;$('#realRow').classList.toggle('off',!v);try{localStorage.setItem('rwy3d-real',v?'1':'0')}catch(e){}}
 $('#layers').addEventListener('change',e=>{const id=e.target.dataset.id;if(id){setVis(id,e.target.checked);save()}});
-$('#layers').addEventListener('click',e=>{const g=e.target.closest('button[data-g]');if(!g)return;const ls=GROUPS[+g.dataset.g][1],on=!ls.every(l=>st.vis[l[0]]);ls.forEach(l=>setVis(l[0],on));save()});
+$('#layers').addEventListener('click',e=>{const gt=e.target.closest('.goto');if(gt){e.preventDefault();flyTo(gt.dataset.go);return}
+ const g=e.target.closest('button[data-g]');if(!g)return;const ls=GROUPS[+g.dataset.g][1],on=!ls.every(l=>st.vis[l[0]]);ls.forEach(l=>setVis(l[0],on));save()});
 $('#real').addEventListener('change',e=>setReal(e.target.checked));
-/* Voreinstellungen; die Landschaft bleibt bei «Nur Befeuerung» und «Nur Markierungen» wie sie ist */
-document.querySelectorAll('.pre .btn').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p;ALL.forEach(([id,,,,k])=>{if(id==='n_veg'&&(p==='light'||p==='mark'))return;setVis(id,p==='all'||(p==='light'&&k==='l')||(p==='mark'&&k==='m'))});save()}));
+/* Voreinstellungen; die Landschaft bleibt bei «Nur Befeuerung», «Nur Markierungen» und «Nur Funknavigation» wie sie ist */
+document.querySelectorAll('.pre .btn').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p;ALL.forEach(([id,,,,k])=>{if(id==='n_veg'&&p!=='all'&&p!=='none')return;setVis(id,p==='all'||(p==='light'&&k==='l')||(p==='mark'&&k==='m')||(p==='radio'&&(k==='r'||id==='n_lab')))});save()}));
 $('#tog').addEventListener('click',()=>{$('#panel').classList.toggle('min');size()});
 
 /* Befeuerungssystem: Kategorie, Bauart der Anflugbefeuerung, Lead-in-Feuer */
@@ -61,13 +67,28 @@ function pick(cx,cy){const r=cv.getBoundingClientRect();let best=null,bd=18*18;
   for(let i=0;i<P.count;i++){v3.fromBufferAttribute(P,i).applyMatrix4(cam.matrixWorldInverse);if(v3.z>-cam.near)continue;v3.applyMatrix4(cam.projectionMatrix);
    const sx=(v3.x+1)/2*r.width,sy=(1-v3.y)/2*r.height,d=(sx-cx+r.left)**2+(sy-cy+r.top)**2;
    if(d<bd&&beamI(o,i)>.1){bd=d;best={id,o,i,x:P.getX(i),z:P.getZ(i)}}}}}
- return best}
+ return best||pickMesh(cx,cy)}
+/* Anlagen der Funknavigation: Bauteil unter dem Zeiger suchen */
+const RAY=new T.Raycaster(),NDC=new T.Vector2(),NAVL=['n_loc','n_gs','n_vor','n_ndb'];
+function pickMesh(cx,cy){const o=NAVL.filter(id=>st.vis[id]&&G[id]).map(id=>G[id]);if(!o.length)return null;const r=cv.getBoundingClientRect();
+ NDC.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);RAY.setFromCamera(NDC,cam);
+ for(const h of RAY.intersectObjects(o,true)){if(!h.object.isMesh)continue;const u=h.object.userData,inf=PINFO[u.info]||PINFO[u.part];if(inf)return{inf,x:h.point.x,z:h.point.z}}
+ return null}
+/* Nahansicht einer Anlage: Anlage und ihre Abstrahlung einschalten, Kamera hinfahren */
+/* je Anlage: Ebenen, Kamera und Ziel; auf hohen Bildschirmen weiter weg oder mit eigenen Werten (beim Gleitweg stünde die Kamera sonst auf der Piste) */
+const NAVV={loc:['n_loc','w_loc',[NAV.loc.x-64,23,-50],[NAV.loc.x-18,1.5,0],[NAV.loc.x-100,40,-66],[NAV.loc.x-2,1.5,0]],gs:['n_gs','w_gs',[NAV.gs.x-60,12,NAV.gs.z-80],[NAV.gs.x-24,8,NAV.gs.z],[NAV.gs.x-32,14,NAV.gs.z-84],[NAV.gs.x-8,7,NAV.gs.z]],
+ vor:['n_vor','w_vor',[NAV.vor.x-46,24,NAV.vor.z+42],[NAV.vor.x,3,NAV.vor.z]],ndb:['n_ndb','w_ndb',[NAV.ndb.x-82,26,NAV.ndb.z+56],[NAV.ndb.x,9,NAV.ndb.z]]};
+function flyTo(k){let [a,b,p0,g,pt,gt]=NAVV[k],f=TALL()?1.6:1;if(TALL()&&pt){p0=pt;g=gt;f=1}const p=p0.map((v,i)=>g[i]+(v-g[i])*f);setVis(a,true);setVis(b,true);save();
+ curV=-1;markV();tw={p0:cam.position.clone(),g0:ctl.target.clone(),p1:new T.Vector3(...p),g1:new T.Vector3(...g),f0:cam.fov,f1:45,k:RM?1:0};
+ if(innerWidth<=760&&!$('#panel').classList.contains('min')){$('#panel').classList.add('min');size()}}
 function where(x,z){let s=x<-.5?`${fmt(-x)} m vor der Schwelle 09`:x>RL+.5?`${fmt(x-RL)} m hinter dem Pistenende`:`${fmt(x)} m nach der Schwelle 09`;
  if(Math.abs(z)>.7)s+=`, ${fmt(Math.abs(z))} m ${z>0?'rechts':'links'} der Pistenachse`;return s}
 function showTip(b,cx,cy){if(!b){tip.style.display='none';return}
+ if(b.inf)tip.innerHTML=`<b>${b.inf.n}</b>${b.inf.d}<br>${where(b.x,b.z)}`;else{
  const u=b.o.userData;let name=u.nm[b.i]||NAME[b.id],col=CN[u.cols[b.i]]||'',extra='';
  if(b.o===papiPts){const n=Math.floor(b.i/3);name=`PAPI-Einheit ${n+1}`;col=papiState[n]?'weiss':'rot';extra=`<br>Einstellwinkel ${ang(PA[n])}, gezählt von der Piste aus`}
- tip.innerHTML=`<b>${name}</b>${u.fx?u.fx+'<br>':''}${col?col+(u.dt?', '+u.dt:'')+'<br>':''}${where(b.x,b.z)}${extra}`;tip.style.display='block';
+ tip.innerHTML=`<b>${name}</b>${u.fx?u.fx+'<br>':''}${col?col+(u.dt?', '+u.dt:'')+'<br>':''}${where(b.x,b.z)}${extra}`}
+ tip.style.display='block';
  tip.style.left=Math.max(8,Math.min(cx+14,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(8,cy-tip.offsetHeight-12)+'px'}
 let mv=null,pd=null;
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!e.buttons)mv=[e.clientX,e.clientY]});
@@ -102,7 +123,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  for(const f of FLASH){const gi=Math.floor(((t%f.per)/f.per)/f.span*f.G.length);if(gi===f.cur)continue;f.cur=gi;
   const A=f.o.geometry.attributes.color,B=f.o.userData.base;A.array.fill(0);if(gi<f.G.length)for(const i of f.G[gi])A.array.set(B.subarray(i*3,i*3+3),i*3);A.needsUpdate=true}
  if(rglA){const on=(t%1.2)<.6;rglA.visible=on;rglB.visible=!on}
- updPapi();
+ updPapi();navTick();
  if(st.vis.n_lab)declutter();
  sky.position.copy(cam.position);UCAM.value.copy(cam.position);
  if(mv){showTip(pick(mv[0],mv[1]),mv[0],mv[1]);mv=null}

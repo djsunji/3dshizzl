@@ -27,11 +27,12 @@ function numTex(s){return NUM[s]||(NUM[s]=cnv(500,600,(x,w,h)=>{x.font='700 400p
  x.fillStyle='#fff';x.translate(w/2,h/2);x.scale(w*.94/m.width,h*.96/(a+d));x.textAlign='center';x.fillText(s,0,(a-d)/2)}))}
 const LBH=.023;let LABELS=[];
 const LINE=new T.LineBasicMaterial({color:0xcfd8ea,transparent:true,opacity:.55,depthTest:false});
-function label(txt,x,y,z){const f='600 30px Barlow,sans-serif';const ctx=document.createElement('canvas').getContext('2d');ctx.font=f;const tw=Math.ceil(ctx.measureText(txt).width)+28,th=46;
+/* o.lay: nur sichtbar, wenn diese Ebene an ist; o.max: nur bis zu dieser Kameradistanz (m) */
+function label(txt,x,y,z,o={}){const f='600 30px Barlow,sans-serif';const ctx=document.createElement('canvas').getContext('2d');ctx.font=f;const tw=Math.ceil(ctx.measureText(txt).width)+28,th=46;
  const t=own(cnv(tw,th,(c)=>{c.fillStyle='rgba(5,9,18,.82)';c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();if(c.roundRect)c.roundRect(1,1,tw-2,th-2,9);else c.rect(1,1,tw-2,th-2);c.fill();c.stroke();c.font=f;c.fillStyle='#e9eef8';c.textBaseline='middle';c.fillText(txt,14,th/2+1)}));
  const m=own(new T.SpriteMaterial({map:t,depthTest:false,depthWrite:false,sizeAttenuation:false,transparent:true}));const s=new T.Sprite(m);
  s.scale.set(LBH*tw/th,LBH,1);s.center.set(.5,0);s.position.set(x,y,z);s.renderOrder=20;G.n_lab.add(s);
- const lg=new T.BufferGeometry().setFromPoints([new T.Vector3(x,0,z),new T.Vector3(x,y,z)]);const ln=new T.Line(lg,LINE);ln.renderOrder=19;G.n_lab.add(ln);LABELS.push({s,ln,a:tw/th,x,y,z})}
+ const lg=new T.BufferGeometry().setFromPoints([new T.Vector3(x,0,z),new T.Vector3(x,y,z)]);const ln=new T.Line(lg,LINE);ln.renderOrder=19;G.n_lab.add(ln);LABELS.push({s,ln,a:tw/th,x,y,z,lay:o.lay,max:o.max})}
 /* Beschriftungen entflechten: die nächsten zuerst, überlappende werden ausgeblendet */
 const v3=new T.Vector3();
 const TF=Math.tan(25*D2R);
@@ -39,7 +40,8 @@ const TF=Math.tan(25*D2R);
 let OCC=[];
 function declutter(){const Hp=cv.clientHeight,Wp=cv.clientWidth,kf=Math.tan(cam.fov*D2R/2)/TF,hp=LBH*kf/(2*Math.tan(cam.fov*D2R/2))*Hp,placed=[...OCC];
  for(const l of LABELS)l.d=cam.position.distanceToSquared(l.s.position);
- for(const l of [...LABELS].sort((a,b)=>a.d-b.d)){v3.set(l.x,l.y,l.z).applyMatrix4(cam.matrixWorldInverse);let ok=v3.z<-cam.near;
+ for(const l of [...LABELS].sort((a,b)=>a.d-b.d)){if((l.lay&&!st.vis[l.lay])||(l.max&&l.d>l.max*l.max)){l.s.visible=l.ln.visible=false;continue}
+  v3.set(l.x,l.y,l.z).applyMatrix4(cam.matrixWorldInverse);let ok=v3.z<-cam.near;
   if(ok){v3.applyMatrix4(cam.projectionMatrix);const sx=(v3.x+1)/2*Wp,sy=(1-v3.y)/2*Hp,w=hp*l.a,r=[sx-w/2-6,sy-hp-6,sx+w/2+6,sy+6];
    ok=r[2]>0&&r[0]<Wp&&r[3]>0&&r[1]<Hp&&!placed.some(p=>p[0]<r[2]&&p[2]>r[0]&&p[1]<r[3]&&p[3]>r[1]);if(ok)placed.push(r)}
   l.s.visible=l.ln.visible=ok;if(ok)l.s.scale.set(LBH*kf*l.a,LBH*kf,1)}}

@@ -71,18 +71,7 @@ function build(){
  a=[];for(let i=0;i<4;i++){const z=-(H+15+i*9);papiUnit(PAPIX,z);for(const dz of[-.6,0,.6])a.push([PAPIX-.58,.67,z+dz,C.r])}
  cnt('a_papi',4);papiPts=lights('a_papi',a,{m:1,b:[-1,0],c0:0,c1:.7,ps:.8,fx:'Gehäuse mit 3 Lampen, scharfer Wechsel rot/weiss'},PM);
 
- /* ILS: Localizer, Gleitwegsender, Gleitpfad */
  const OB={fx:'Hindernisfeuer',dt:'leuchtet rundum'};
- for(let i=0;i<=16;i++){const z=-24+i*3;box('n_ils',.14,2.6,.14,RL+300,1.3,z,MAT.grey);box('n_ils',.14,.14,1.7,RL+300,2.3,z,MAT.grey);box('n_ils',.14,.14,1.2,RL+300,1.6,z,MAT.grey)}
- box('n_ils',.3,.3,48,RL+300,.15,0,MAT.grey);box('n_ils',3,2.6,2.4,RL+300,1.3,40,MAT.papi);
- const gz=H+120;
- for(let i=0;i<5;i++){const m=new T.Mesh(new T.CylinderGeometry(.28,.32,3,12),i%2?MAT.papi:MAT.red);m.position.set(GSX,1.5+i*3,gz);G.n_ils.add(m)}
- for(const y of[4.5,9,13.5])box('n_ils',.5,1.1,.9,GSX-.45,y,gz,MAT.grey);
- box('n_ils',2.6,2.5,2.2,GSX+4,1.25,gz+3,MAT.papi);
- a=[[GSX,15.1,gz,C.r],[RL+300,2.75,-24,C.r],[RL+300,2.75,24,C.r]];a.forEach(l=>put('n_ils','ob',l[0],l[1],l[2]));lights('n_ils',a,OB);
- const far=-9000,gl=new T.BufferGeometry().setFromPoints([new T.Vector3(GSX,0,0),new T.Vector3(far,(GSX-far)*TAN3,0)]);
- const gline=new T.Line(gl,own(new T.LineDashedMaterial({color:0xff4fae,dashSize:30,gapSize:20,transparent:true,opacity:.9})));gline.computeLineDistances();G.n_ils.add(gline);
-
  /* RVR-Messstellen (Vorwärtsstreulicht-Sensoren) */
  const rz=-(H+105);a=[];
  for(const x of[330,RL/2,RL-330]){box('n_rvr',.16,3.2,.16,x,1.6,rz,MAT.grey);box('n_rvr',.3,.3,1.8,x,3.25,rz,MAT.papi);box('n_rvr',.5,.6,.4,x,.9,rz+.3,MAT.grey);put('n_rvr','ob',x,3.5,rz);a.push([x,3.5,rz,C.r])}
@@ -144,9 +133,10 @@ function build(){
  /* Beschriftungen */
  [['Schwelle 09',0,28,-(H+40)],[`Piste ${W} m · mit Schultern ${W+2*SH} m`,120,16,H+SH+4],['Zielpunkt 400 m',430,20,16],['Ende Aufsetzzone 900 m',911,20,-16],
   ['Gelbe Randfeuer: letzte 600 m (Landung 09)',RL-600,22,-(H+8)],...(K.cl?[['Mittellinie rot/weiss ab 900 m vor Ende (09)',RL-900,30,0],['Mittellinie rot: letzte 300 m (09)',RL-300,22,0]]:[]),
-  ['Schwelle 27 / Pistenende',RL,28,-(H+40)],['RESA 240 m',RL+180,10,W*.6],['Localizer (LOC)',RL+300,14,0],['Gleitwegsender (GP)',GSX,26,gz],
-  ['PAPI 3°',PAPIX,12,-(H+28.5)],['Windsack',wx,14,wz],['3°-Gleitpfad',-2200,(GSX+2200)*TAN3+14,0],['Rollhalt '+(K.P?CATS[st.cat].s:st.cat==='cat1'?'CAT I':'Nicht-Präzision')+', '+HOLD+' m',TX,12,HOLD],
+  ['Schwelle 27 / Pistenende',RL,28,-(H+40)],['RESA 240 m',RL+180,10,W*.6],
+  ['PAPI 3°',PAPIX,12,-(H+28.5)],['Windsack',wx,14,wz],['Rollhalt '+(K.P?CATS[st.cat].s:st.cat==='cat1'?'CAT I':'Nicht-Präzision')+', '+HOLD+' m',TX,12,HOLD],
   ['Rollweg A',TX,10,135],['Pistenstreifen ± 140 m',1200,10,-140],['RVR TDZ',330,12,rz],['RVR MID',RL/2,12,rz],['RVR END',RL-330,12,rz],...A.L,...(st.rlls?[['Lead-in-Feuer: Gruppen alle 1300 m',liAt(2600)[0],70,liAt(2600)[1]],['Beginn Lead-in-Weg',liAt(5600)[0],50,liAt(5600)[1]]]:[])].forEach(l=>label(...l));
+ buildNav(K);
  flushFx();
  papiLens=G.a_papi.children.find(o=>o.userData.part==='pp_lens')||null;papiKey='';
  refreshCounts();

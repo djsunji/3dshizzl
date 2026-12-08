@@ -28,6 +28,8 @@ function vClear(x,z,m){
  if(z>3000&&z<5600&&nearLine(RIVER,x,z,16+m))return false;
  for(const v of VIL)if((x-v[0])**2+(z-v[1])**2<(v[2]+m)**2)return false;
  for(const f of FARM)if((x-f[0])**2+(z-f[1])**2<(f[2]+m)**2)return false;
+ /* Funkfeuer brauchen freies Gelände: DVOR 300 m ohne Bäume und Häuser, NDB 90 m */
+ if((x-NAV.vor.x)**2+(z-NAV.vor.z)**2<(300+m)**2||(x-NAV.ndb.x)**2+(z-NAV.ndb.z)**2<(90+m)**2)return false;
  return true}
 /* Waldstücke: unregelmässige Flecken. x, z, Halbachsen, Drehung, Nadelholzanteil, weit entfernt */
 const blob=(cx,cz,rx,rz,ro,cs,far)=>{const a=rr(0,6.3),b=rr(0,6.3),c=rr(0,6.3);return{cx,cz,rx,rz,ro,cs,far,R:t=>1+.2*Math.sin(2*t+a)+.13*Math.sin(3*t+b)+.07*Math.sin(5*t+c)}};
@@ -69,6 +71,8 @@ function buildVeg(){
   for(const r of ROADS)for(let i=1;i<r.p.length;i++){const [ax,az]=r.p[i-1],[bx,bz]=r.p[i],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((vx-ax)*dx+(vz-az)*dz)/(dx*dx+dz*dz))),px=ax+dx*t,pz=az+dz*t,d=(px-vx)**2+(pz-vz)**2;if(d<bd){bd=d;best=[px,pz]}}
   const d=Math.sqrt(bd),ux=(best[0]-vx)/d,uz=(best[1]-vz)/d;return{w:6,p:[[vx-ux*vr*.95,vz-uz*vr*.95],[vx,vz],d>vr?best:[vx+ux*vr*.95,vz+uz*vr*.95]],a:Math.atan2(-uz,ux)}});
  ROADS.push(...VR);
+ /* Zufahrten zu DVOR und NDB */
+ ROADS.push({w:4,p:[[NAV.vor.x,NAV.vor.z+36],[NAV.vor.x,AP.z0+12]]},{w:4,p:[[NAV.ndb.x+22,NAV.ndb.z],[-2395,0]]});
  VIL.forEach(([vx,vz,vr],vi)=>{const base=VR[vi].a,n=Math.round(vr*vr/1250),pl=[];let tries=0;
   while(pl.length<n&&tries++<900){const a=rr(0,6.283),d=Math.sqrt(RNG())*vr*.9,x=vx+Math.cos(a)*d,z=vz+Math.sin(a)*d;if(pl.some(p=>(p[0]-x)**2+(p[1]-z)**2<24*24)||nearLine(VR[vi].p,x,z,11))continue;
    pl.push([x,z]);const big=RNG()<.15;house(x,z,base+(RNG()<.5?0:Math.PI/2)+rr(-.08,.08),big?rr(16,24):rr(9,13),big?rr(11,14):rr(8,10),big?rr(5.5,7):rr(4.5,6),big?rr(3.5,5):rr(3,4.5),one(WC),one(RCl))}
@@ -109,6 +113,10 @@ function buildVeg(){
   path(RIVER,64,'#5e733d');path(RIVER,28,'#2f4651');
   g.fillStyle='#2c3f23';g.beginPath();for(let i=0;i<DOTS.length;i+=3)if(fine||DOTS[i+2]>8){g.moveTo(DOTS[i]+DOTS[i+2],DOTS[i+1]);g.arc(DOTS[i],DOTS[i+1],DOTS[i+2],0,6.2832)}g.fill();
   if(fine)for(const [x0,z0,x1,z1] of HEDGE)path([[x0,z0],[x1,z1]],5,'#3a4e2c');
+  /* Funkfeuer-Gelände: gemähte Wiese, Kiesplätze */
+  g.fillStyle='#5f7c3e';g.beginPath();g.arc(NAV.vor.x,NAV.vor.z,175,0,6.2832);g.fill();g.fillRect(NAV.ndb.x-45,NAV.ndb.z-60,90,120);
+  g.fillStyle='#4f6a34';g.beginPath();g.arc(NAV.ndb.x,NAV.ndb.z,42,0,6.2832);g.fill();
+  g.fillStyle='#8f8c80';g.fillRect(NAV.vor.x-17,NAV.vor.z-17,34,34);g.fillRect(NAV.ndb.x+14,NAV.ndb.z+22,16,12);
   for(const r of ROADS)path(r.p,r.w,'#8b887e');
   for(const [x,z,ry,w,d] of HOUSE){g.save();g.translate(x,z);g.rotate(-ry);g.fillStyle='#8f8c78';g.fillRect(-w/2-4,-d/2-4,w+8,d+8);g.fillStyle='#6a8443';g.fillRect(-w/2-4,d/2+4,w+8,12);g.restore()}
   g.fillStyle='#587338';g.fillRect(AP.x0,AP.z0,AP.x1-AP.x0,AP.z1-AP.z0);g.fillStyle='#5e7a3c';g.fillRect(-1150,-75,1150+AP.x0,150);

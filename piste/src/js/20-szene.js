@@ -20,8 +20,18 @@ const GROUPS=[
  ['a_rlls','Lead-in-Feuer (RLLS)','',css(C.f),'l'],
  ['a_reil','REIL (Schwellenblitzer)','Zwei synchrone Blitzfeuer neben der Schwelle, 15° nach aussen gerichtet; typisch ohne oder mit einfacher Anflugbefeuerung',css(C.f),'l'],
  ['a_papi','PAPI','4 Einheiten à 3 Lampen links bei 330 m, 2°30′ bis 3°30′; Farbe folgt der Kamera',css(C.r),'l']]],
+['Funknavigation',[
+ ['n_loc','Localizer (LOC)','20 LPDA-Antennen, 51 m breit, 300 m hinter dem Pistenende; 109,50 MHz, Kennung IPS','#ffc94a','r','loc'],
+ ['w_loc','LOC-Signal','','#ffc94a','r'],
+ ['n_gs','Gleitweg (GS) und DME','','#ff7ac8','r','gs'],
+ ['w_gs','GS-Signal','','#ff7ac8','r'],
+ ['n_ilsp','Gleitweg, ILS-Punkte, DH','','#ff8fcb','r'],
+ ['n_crit','ILS-Schutzbereiche','','#ffa31a','r'],
+ ['n_vor','DVOR/DME','48 Seitenbandantennen auf 13,5 m Kreis, Gegengewicht 30 m; 115,35 MHz, Kennung PST, DME 100Y','#55f0b8','r','vor'],
+ ['w_vor','VOR-Signal','Bezugssignal rundum, Umlaufsignal mit 30 Umläufen pro Sekunde (hier verlangsamt); Radiale alle 30°','#55f0b8','r'],
+ ['n_ndb','NDB','T-Antenne zwischen zwei 20-m-Masten, 3,3 km vor der Schwelle; 375 kHz, Kennung PT','#c78cff','r','ndb'],
+ ['w_ndb','NDB-Signal','Senkrecht polarisierte Bodenwelle, 800 m Wellenlänge (massstäblich), rundum gleich','#c78cff','r']]],
 ['Navigationshilfen und Umgebung',[
- ['n_ils','ILS','Localizer 300 m hinter dem Pistenende, Gleitwegsender, 3°-Gleitpfad','#e0338f','o'],
  ['n_rvr','RVR-Messstellen','Sichtweitenmessung bei Aufsetzzone, Mitte und Ende (TDZ, MID, END)','#9fd0ff','o'],
  ['n_wind','Windsack','Beleuchtet, neben der Schwelle 09','#ff6a1a','o'],
  ['n_sh','Pistenschultern','7,5 m auf jeder Seite','#8a8d92','o'],
@@ -38,7 +48,7 @@ const GROUPS=[
 const ALL=GROUPS.flatMap(g=>g[1]);
 const NAME=Object.fromEntries(ALL.map(l=>[l[0],l[1]]));
 const UNIT={a_papi:'Einheiten',n_veg:'Bäume'};
-ALL.forEach(l=>st.vis[l[0]]=l[0]!=='a_reil');
+ALL.forEach(l=>st.vis[l[0]]=!['a_reil','w_vor','w_ndb'].includes(l[0]));
 try{const v=JSON.parse(localStorage.getItem('rwy3d-vis')||'{}');for(const k in v)if(k in st.vis)st.vis[k]=!!v[k]}catch(e){}
 
 /* Renderer, Szene, Kamera */
@@ -135,5 +145,5 @@ function setMode(m){st.mode=m;const M=MODES[m];paintSky(M.fog,M.hor,M.zen);S.fog
  const pr=R.getPixelRatio();for(const [mt,v] of [[LM,M.L],[FM,M.F],[PM,M.P]]){mt.size=v[0];mt.userData.u.uMin.value=v[1]*pr;mt.userData.u.uMax.value=v[2]*pr}
  UCORE.value=M.core;MAT.lens.color.setScalar(M.lens);MAT.clear.color.setHex(0xdfe8f2).multiplyScalar(M.lens);
  starM.opacity=M.star;stars.visible=M.star>0;R.setClearColor(M.fog);
- document.querySelectorAll('#tsel .btn').forEach(b=>b.classList.toggle('on',b.dataset.t===m))}
+ document.querySelectorAll('#tsel .btn').forEach(b=>b.classList.toggle('on',b.dataset.t===m));navMode(m)}
 

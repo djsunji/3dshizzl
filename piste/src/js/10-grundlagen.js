@@ -85,3 +85,8 @@ const LI={x0:-1300,ls:700,rc:3000,th:50*D2R,gs:[5200,3900,2600,1300,0],sp:1300};
 function liAt(s){const {x0,ls,rc,th}=LI;if(s<=ls)return[x0-s,0,-1,0];
  const p=Math.min(s-ls,rc*th)/rc,dx=-Math.cos(p),dz=Math.sin(p),e=Math.max(0,s-ls-rc*th);
  return[x0-ls-rc*Math.sin(p)+dx*e,rc-rc*Math.cos(p)+dz*e,dx,dz]}
+/* Funknavigation: Standorte in m (x längs der Piste ab Schwelle 09, z quer, + = Süden, rechts im Anflug 09).
+   Localizer 300 m hinter dem Pistenende; Gleitwegantenne 120 m neben der Achse, 300 m nach der Schwelle (ILS-Bezugshöhe 15,7 m);
+   DVOR/DME frei im Feld nördlich der Piste; NDB als Locator auf der Anfluggrundlinie. Frequenzen und Kennungen erfunden, Paare gültig */
+const NAV={loc:{x:RL+300,z:0},gs:{x:300,z:120},vor:{x:600,z:-1600},ndb:{x:-3300,z:0}};
+const CLT=299.792458,LAMB={loc:CLT/109.5,gs:CLT/332.6,vor:CLT/115.35,ndb:CLT/.375};
