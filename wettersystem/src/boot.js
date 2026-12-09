@@ -7,10 +7,12 @@ document.querySelectorAll('.langsw button').forEach(b=>b.setAttribute('aria-pres
 if(l!=='en')return;
 document.title='Weather System 3D Aviation';
 const T={'Wettersystem 3D':'Weather System 3D','Flugwetter-Modell · Höhe 50-fach überhöht · nicht massstabsgetreu':'Aviation weather model · heights exaggerated 50× · not to scale',
-'Grosse Ansicht':'Large view','Ziehen: drehen · Rad: zoomen · Rechtsklick: verschieben':'Drag: rotate · Wheel: zoom · Right-click: pan','Klick auf Wolken, Fronten oder Namen: Erklärung':'Click on clouds, fronts or names: explanation',
-'3D-Modell wird geladen …':'Loading 3D model …','Ebenen':'Layers','Erklärung':'Explanation','Legende':'Legend',
+'Menü ausblenden':'Hide menu','Lektionen':'Lessons','Themen':'Topics','Ziehen: drehen · Rad: zoomen · Rechtsklick: verschieben':'Drag: rotate · Wheel: zoom · Right-click: pan','Klick auf Wolken, Fronten oder Namen: Erklärung':'Click on clouds, fronts or names: explanation',
+'3D-Modell wird geladen …':'Loading 3D model …','Ebenen':'Layers','Legende':'Legend',
+'Lektionen zum Fach 050 Meteorologie der ATPL-Theorie (EASA). Jede Lektion führt Schritt für Schritt durchs Modell und endet mit Prüfungsfragen.':'Lessons for subject 050 Meteorology of the ATPL theory (EASA). Each lesson takes you step by step through the model and ends with exam questions.',
+'Erklärungen zu jedem Phänomen mit Gefahren, Faustregeln und Codes. Ein Klick fliegt zur passenden Ansicht.':'Explanations of every phenomenon with hazards, rules of thumb and codes. A click flies to the matching view.',
 'Blende die Phänomene einzeln ein und aus. Ein Klick im Modell auf Wolken, Fronten, Pfeile oder Namen öffnet die fliegerischen Details.':'Show and hide the phenomena one by one. Clicking on clouds, fronts, arrows or names in the model opens the aviation details.',
-'Alles einblenden':'Show all','Alles ausblenden':'Hide all','Ansicht anpassen':'Adjust the view','Höhenüberhöhung':'Vertical exaggeration','50-fach':'50×',
+'Alles einblenden':'Show all','Alles ausblenden':'Hide all','Darstellung':'Display','Höhenüberhöhung':'Vertical exaggeration','50-fach':'50×',
 'Querschnitt':'Cross-section','Kein Schnitt':'No cross-section','West–Ost-Schnitt, Blick nach Norden':'West–east section, looking north','Nord–Süd-Schnitt, Blick nach Westen':'North–south section, looking west','Quer zur Warmfront, Blick nach Nordwesten':'Across the warm front, looking north-west',
 'Lage des Schnitts':'Position of the section','Realistische Wolken':'Realistic clouds','Volumenwolken mit Sonnenlicht, Eigenschatten und Wolkenschatten am Boden':'Volumetric clouds with sunlight, self-shadowing and cloud shadows on the ground',
 'Wind, Jetstream, Föhnströmung, Auf- und Abwinde, Blitze':'Wind, jet stream, foehn flow, updraughts and downdraughts, lightning','Ansicht zurücksetzen':'Reset view',
@@ -37,7 +39,8 @@ const T={'Wettersystem 3D':'Weather System 3D','Flugwetter-Modell · Höhe 50-fa
 'ISA-Standardatmosphäre':'ISA standard atmosphere','Fläche':'Level','Höhe':'Altitude','Druck':'Pressure','Temperatur':'Temperature',
 'Lernmodell mit einer erfundenen, typischen Wetterlage. Ersetzt kein offizielles Flugwetter-Briefing.':'Learning model with an invented but typical weather situation. It does not replace an official aviation weather briefing.',
 'Quellen:':'Sources:','MeteoSchweiz Flugwetter-Info':'MeteoSwiss aviation weather info (in German)','meteoblue: Föhn':'meteoblue: foehn',', FAA Advisory Circular 00-24C (Gewitter).':', FAA Advisory Circular 00-24C (thunderstorms).'};
-const A={'3D-Modell des Wettersystems':'3D model of the weather system','Nur das 3D-Modell zeigen, über die ganze Breite':'Show only the 3D model, across the full width','Ansichten':'Views'};
+const A={'3D-Modell des Wettersystems':'3D model of the weather system','Menü':'Menu','Menü ausblenden, das Modell füllt dann die ganze Breite (Taste M)':'Hide the menu, the model then fills the whole width (key M)',
+'Vollbild':'Full screen','Vollbild (Taste F)':'Full screen (key F)','Menü einblenden':'Show menu','Vorheriger Schritt':'Previous step','Nächster Schritt':'Next step'};
 const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
 while((n=w.nextNode())){const t=n.nodeValue.trim();if(t&&T[t]!=null)n.nodeValue=n.nodeValue.replace(t,()=>T[t]);}
 document.querySelectorAll('[aria-label],[title]').forEach(e=>{for(const a of ['aria-label','title']){const v=e.getAttribute(a);if(v&&A[v]!=null)e.setAttribute(a,A[v]);}});

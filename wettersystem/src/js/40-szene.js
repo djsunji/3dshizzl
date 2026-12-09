@@ -29,9 +29,9 @@ const L={};
 LAYERS.forEach(([,items])=>items.forEach(([k,n,d,t,c])=>{const g=new THREE.Group();world.add(g);const on=saved.l&&k in saved.l?!!saved.l[k]:!(k==='fzl'||k==='surf');g.visible=on;L[k]={g,n,t,c,on};}));
 if(typeof saved.ex==='number')EX=clamp(saved.ex,0.2,1);
 if(typeof saved.an==='boolean')anim=saved.an;
-let volWant=saved.vo!==false,big=saved.bg===true,booted=false,lgSave=LANG;
+let volWant=saved.vo!==false,bare=saved.bg===true,booted=false,lgSave=LANG,tabSave=typeof saved.tb==='string'?saved.tb:'les',PROG=saved.lp&&typeof saved.lp==='object'?saved.lp:{};
 world.scale.y=EX;
-function save(){try{const l={};LK.forEach(k=>l[k]=L[k].on);localStorage.setItem('wetter3d-v1',JSON.stringify({l,ex:EX,an:anim,vo:volWant,bg:big,lg:lgSave}));}catch(e){}}
+function save(){try{const l={};LK.forEach(k=>l[k]=L[k].on);localStorage.setItem('wetter3d-v1',JSON.stringify({l,ex:EX,an:anim,vo:volWant,bg:bare,lg:lgSave,tb:tabSave,lp:PROG}));}catch(e){}}
 
 /* ---------- polylines and fields ---------- */
 function dens(P,step){const c=new THREE.CatmullRomCurve3(P.map(p=>V3(p[0],0,p[1])),false,'centripetal');const n=Math.max(2,Math.ceil(c.getLength()/step));return c.getSpacedPoints(n).map(v=>[v.x,v.z]);}
@@ -119,14 +119,14 @@ function cloudsAt(x,z,h,w,c){
 /* ---------- labels ---------- */
 const LBL=[];
 function addLabel(text,p,layer,topic,pri,cls,color,far){
-  if(EN&&LBL_EN[text]!=null)text=LBL_EN[text];
+  const key=text;if(EN&&LBL_EN[text]!=null)text=LBL_EN[text];
   const el=document.createElement('button');el.type='button';el.className='lb'+(cls?' '+cls:'');
   if(cls==='big'){el.textContent=text[0];const sm=document.createElement('small');sm.textContent=text.slice(1);el.appendChild(sm);}else el.textContent=text;
   el.style.setProperty('--c',color||(topic&&TOP[topic]?TOP[topic].c:'#fff'));
   el.style.display='none';if(pri>1)el.tabIndex=-1;
   el.addEventListener('click',e=>{e.stopPropagation();if(topic)openTopic(topic,true);});
   labelsEl.appendChild(el);
-  const o={el,p:V3(p[0],p[1],p[2]),layer,topic,pri:pri||1,w:0,h:0,vis:false,far:far||(pri>1?24*K:999)};LBL.push(o);return o;
+  const o={el,key,p:V3(p[0],p[1],p[2]),layer,topic,pri:pri||1,w:0,h:0,vis:false,hl:false,far:far||(pri>1?24*K:999)};LBL.push(o);return o;
 }
 
 /* ---------- puff clouds ---------- */
@@ -235,9 +235,9 @@ function buildIsobars(){
   }
   g.add(new THREE.Mesh(geoFrom(pos),mBasic('#f4f8ff',1,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})));
   for(const lv in cand){const c=cand[lv];if(c[2]<0.6)addLabel(lv,[c[0],Hy(c[0],c[1])+0.1,c[1]],'isobars','wind',2,'v',null,30*K);}
-  addLabel((EN?'L':'T')+NUM.pLow,[LOW.x,0.5,LOW.z],'isobars','tief',1,'big','#ff7b6e');
-  addLabel('H'+NUM.pHA,[HA.x,0.4,HA.z],'isobars','hoch',1,'big','#7fb0ff');
-  addLabel('H'+NUM.pHE,[HE.x,0.6,HE.z],'isobars','hoch',1,'big','#7fb0ff');
+  addLabel((EN?'L':'T')+NUM.pLow,[LOW.x,0.5,LOW.z],'isobars','tief',1,'big','#ff7b6e').key='T';
+  addLabel('H'+NUM.pHA,[HA.x,0.4,HA.z],'isobars','hoch',1,'big','#7fb0ff').key='HA';
+  addLabel('H'+NUM.pHE,[HE.x,0.6,HE.z],'isobars','hoch',1,'big','#7fb0ff').key='HE';
 }
 function frontLine(P,col,type,topic){
   const g=L.fronts.g,pos=[],w=0.045,n=P.length;
@@ -492,8 +492,8 @@ function buildFzl(){
       const e=vtx(i,da,FZC),f=vtx(i,db,FZC),h=vtx(i+1,da,FZC),k=vtx(i+1,db,FZC);idx.push(e,h,f,f,h,k);}
     const a=vtx(i,d2,FZC),b=vtx(i,d2,hb+d2*SW),c=vtx(i+1,d2,FZC),d=vtx(i+1,d2,hb2+d2*SW);idx.push(a,c,b,b,c,d);}
   const wm=new THREE.Mesh(geoFrom(pos,idx),mBasic('#ff8a3d',0.36));wm.renderOrder=4;g.add(wm);tag(wm,'nullgrad');
-  addLabel('0 °C · '+NUM.fzW+(EN?' (warm sector)':' (Warmsektor)'),[1.5*K,FZW+0.3,-0.8*K],'fzl','nullgrad',1);
-  addLabel('0 °C · '+NUM.fzC+(EN?' (cold air)':' (Kaltluft)'),[-9.5*K,FZC+0.3,-2.5*K],'fzl','nullgrad',1);
+  addLabel('0 °C · '+NUM.fzW+(EN?' (warm sector)':' (Warmsektor)'),[1.5*K,FZW+0.3,-0.8*K],'fzl','nullgrad',1).key='fzW';
+  addLabel('0 °C · '+NUM.fzC+(EN?' (cold air)':' (Kaltluft)'),[-9.5*K,FZC+0.3,-2.5*K],'fzl','nullgrad',1).key='fzC';
   addLabel('−20 °C',[-9.5*K,FZC+3.4,-2.5*K],'fzl','nullgrad',2);
   const m=Math.floor(n*0.5),dm=(d1+d2)/2;addLabel('Gefrierender Regen (FZRA)',[WFd[m][0]+nrm[m][0]*dm,FZW+0.3,WFd[m][1]+nrm[m][1]*dm],'fzl','nullgrad',1);
 }
@@ -607,7 +607,7 @@ function setSection(mode,c){
 let fl=null;
 function fly(p,t,instant){if(instant){camera.position.copy(p);controls.target.copy(t);controls.update();fl=null;return;}fl={p0:camera.position.clone(),p1:p,t0:controls.target.clone(),t1:t,s:performance.now(),d:1100};}
 function stepFly(now){const k=clamp((now-fl.s)/fl.d,0,1),e=k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;camera.position.lerpVectors(fl.p0,fl.p1,e);controls.target.lerpVectors(fl.t0,fl.t1,e);if(k>=1)fl=null;}
-let curView='over',userMoved=false;
+let curView='over',userMoved=false,viewOv={};
 const FC=new THREE.PerspectiveCamera(),fv=V3(0,0,0);
 function fitDist(t,dir,top){
   FC.fov=camera.fov;FC.aspect=camera.aspect;FC.near=0.1;FC.far=2000;FC.updateProjectionMatrix();
@@ -621,26 +621,28 @@ function fitDist(t,dir,top){
 }
 function viewCam(V){
   let t,p;
-  if(V.sec){const S=secSeg(),len=S.s1-S.s0,tn=Math.tan(camera.fov*Math.PI/360),ph=14*EX,dH=ph*(camera.aspect<1?1.6:1.3)/(2*tn),dW=(len/2+1.2)/(tn*camera.aspect);
+  if(V.sec){/* on small stages the title block covers a good part of the top: keep the section below it */
+    const H=stage.clientHeight,fi=H?clamp(topInset()/H,0,0.3):0,f=fi<0.12?0:fi;
+    const S=secSeg(),len=S.s1-S.s0,tn=Math.tan(camera.fov*Math.PI/360),ph=14*EX,dH=ph*(f?1.12:camera.aspect<1?1.6:1.3)/(2*tn*(1-f)),dW=(len/2+1.2)/(tn*camera.aspect);
     let d=Math.max(dH,dW),sm=(S.s0+S.s1)/2;
-    sec.sl=null;if(dW>dH*1.7){d=dH*1.15;const hw=tn*camera.aspect*d;sm=clamp((V.c[0]-S.ox)*S.r[0]+(V.c[2]-S.oz)*S.r[1]+(V.sh||0),S.s0+hw-0.6,S.s1-hw+0.6);sec.sl=Math.max(S.s0,sm-hw*0.86);}placeScale();
-    t=V3(S.ox+sm*S.r[0],ph*0.47,S.oz+sm*S.r[1]);p=t.clone().add(V3(S.e[0]*d,d*0.16,S.e[1]*d));}
+    sec.sl=null;if(dW>dH*(f?1.2:1.7)){d=dH*(f?1:1.15);const hw=tn*camera.aspect*d;sm=clamp((V.c[0]-S.ox)*S.r[0]+(V.c[2]-S.oz)*S.r[1]+(V.sh||0),S.s0+hw-0.6,S.s1-hw+0.6);sec.sl=Math.max(S.s0,sm-hw*0.86);}placeScale();
+    t=V3(S.ox+sm*S.r[0],ph*0.47+f*d*tn,S.oz+sm*S.r[1]);p=t.clone().add(V3(S.e[0]*d,d*0.16,S.e[1]*d));}
   else{const k=camera.aspect<0.8?1.6:camera.aspect<1.25?1.25:1;t=V3(V.c[0],V.c[1]*EX,V.c[2]);
     if(V.fit){const dir=V3(V.o[0],V.o[1],V.o[2]).normalize();p=t.clone().addScaledVector(dir,fitDist(t,dir,V.fit));}
     else p=t.clone().add(V3(V.o[0]*k,V.o[1]*k,V.o[2]*k));}
   return [p,t];
 }
 /* re-frame the current preset after the stage changes size, unless the user has moved the camera since */
-function refit(instant){if(!curView||userMoved||!VIEWS[curView])return;const [p,t]=viewCam(VIEWS[curView]);fly(p,t,instant||RM);}
-function applyView(id,instant,keep){
-  const V=VIEWS[id];if(!V)return;curView=id;
-  if(!keep&&V.show)LK.forEach(k=>setLayer(k,V.show.includes(k)));
-  if(!keep)setEX(V.ex||0.5);
+function refit(instant){if(!curView||userMoved||!VIEWS[curView])return;const V0=VIEWS[curView],V=viewOv.sec!==undefined?Object.assign({},V0,{sec:viewOv.sec==='off'?null:viewOv.sec}):V0;const [p,t]=viewCam(V);fly(p,t,instant||RM);}
+/* ov: changes for a lesson step: on/off extra layers, ex height factor, sec cross-section ('off' or [mode,c]) */
+function applyView(id,instant,keep,ov){
+  const V0=VIEWS[id];if(!V0)return;curView=id;ov=ov||{};
+  const V=ov.sec!==undefined?Object.assign({},V0,{sec:ov.sec==='off'?null:ov.sec}):V0;
+  if(!keep&&V.show){const on=new Set(V.show.concat(ov.on||[]));(ov.off||[]).forEach(k=>on.delete(k));LK.forEach(k=>setLayer(k,on.has(k)));}
+  if(!keep)setEX(ov.ex||V.ex||0.5);
   if(V.sec)setSection(V.sec[0],V.sec[1]!=null?V.sec[1]:secDef(V.sec[0]));else setSection('off');
   const [p,t]=viewCam(V);
-  fly(p,t,instant||RM);userMoved=false;
-  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===id?'true':'false'));
-  if(V.topic)openTopic(V.topic,false);
+  fly(p,t,instant||RM);userMoved=false;viewOv=ov;
 }
 const v=V3(0,0,0),placed=[];let UIR=[];
 function updLabels(){
@@ -648,10 +650,10 @@ function updLabels(){
   const cc=sec.mode!=='off'&&camera.position.x*sec.e[0]+camera.position.z*sec.e[1]>sec.c;
   for(const o of LBL){
     let ok=L.labels.on&&L[o.layer].on;
-    if(ok){v.copy(o.p);v.y*=EX;if(clipOut(v)||(sec.mode!=='off'&&o.nosec)||(cc&&o.layer!=='secp'&&o.layer!=='scale'&&v.x*sec.e[0]+v.z*sec.e[1]<sec.c-2.2))ok=false;else{o.d=v.distanceTo(camera.position);if(o.d>o.far)ok=false;else{v.project(camera);if(v.z>1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05)ok=false;else{o.sx=(v.x+1)/2*W;o.sy=(1-v.y)/2*Hh;}}}}
+    if(ok){v.copy(o.p);v.y*=EX;if(clipOut(v)||(sec.mode!=='off'&&o.nosec)||(cc&&o.layer!=='secp'&&o.layer!=='scale'&&v.x*sec.e[0]+v.z*sec.e[1]<sec.c-2.2))ok=false;else{o.d=v.distanceTo(camera.position);if(o.d>o.far&&!o.hl)ok=false;else{v.project(camera);if(v.z>1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05)ok=false;else{o.sx=(v.x+1)/2*W;o.sy=(1-v.y)/2*Hh;}}}}
     if(ok)list.push(o);else if(o.vis){o.el.style.display='none';o.vis=false;}
   }
-  list.sort((a,b)=>a.pri-b.pri||a.d-b.d);
+  list.sort((a,b)=>(a.hl?0:a.pri)-(b.hl?0:b.pri)||a.d-b.d);
   for(const o of list){
     if(!o.vis){o.el.style.display='';o.vis=true;}
     if(!o.w){o.w=o.el.offsetWidth;o.h=o.el.offsetHeight;}

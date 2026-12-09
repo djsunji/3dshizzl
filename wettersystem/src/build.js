@@ -3,10 +3,12 @@
 //   10-grundlagen     Hilfsfunktionen, Sprache, Massstab K, Gelände (Küste, Alpen)
 //   20-themen         Erklärungen zu den Themen, deutsch
 //   21-themen-en      dieselben Erklärungen auf Englisch
+//   25-lektionen      Lektionen für die ATPL-Ausbildung (Fach 050 Meteorologie), deutsch, mit Szenen und Quiz
+//   26-lektionen-en   dieselben Lektionen auf Englisch
 //   30-ansichten      Ansichten, Ebenen, Beschriftungen auf Englisch
 //   40-szene          Renderer, Wetterfelder, Bauteile (Druck, Fronten, Cb, Föhn, Jet, Tropopause, Nullgradgrenze), Querschnitt, Kamera
 //   50-wolken         Volumenwolken: Dichtegitter, Licht, Ray-Marching
-//   60-bedienung      Ebenen, Erklärungen, Ansichten, Sprache, grosse Ansicht, Antippen, Schleife, Start
+//   60-bedienung      Menü, Lektionen, Themen, Ebenen, Vollbild, Antippen, Schleife, Start
 // 10-grundlagen.js öffnet einen Block, 60-bedienung.js schliesst ihn.
 // Aufruf: node wettersystem/src/build.js [Zielordner]   ohne Angabe landet index.html eine Ebene höher, neben src/.
 // Mit DEBUG=1 kommt test.js an die Stelle /*TEST*/ in 60-bedienung.js, und die Datei heisst debug.html.
