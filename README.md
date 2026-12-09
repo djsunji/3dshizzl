@@ -111,3 +111,38 @@ fügt alles zu `piste/index.html` zusammen. Mit `DEBUG=1` entsteht stattdessen `
 ### Hinweis
 
 Schematisches Lernmodell, nicht für operative Zwecke. Grundlage sind ICAO Annex 14, Band I, und die FAA-Normen für Anflugbefeuerungen. Abstände und Anzahl der Feuer folgen diesen Vorgaben, Bauformen und Helligkeiten der Leuchten sind angenähert. Anflugbefeuerung, Aufsetzzonenfeuer, Lead-in-Feuer, PAPI und ILS gibt es nur für Piste 09. Die Aufsetzzonenmarkierung folgt Muster A. Die Funkanlagen folgen ICAO Annex 10, die Schutzbereiche dem Beispiel in Anhang C (B747). Die Abstrahlung ist stark verlangsamt und weiter weg als gestreckte Pulse gezeichnet. Flugplatz, Landschaft, Frequenzen und Kennungen sind erfunden.
+
+## Embraer E195-E2, Systeme und Principles of Flight
+
+`e195-e2/` ist ein interaktives 3D-Modell der Embraer E195-E2 (ICAO-Typcode E295) in der Bemalung von ATPLReady, abgestellt auf einem Standplatz am Flughafen Zürich. Am Boden lassen sich alle Systeme ansehen und erklären, im Flug zeigt dasselbe Flugzeug die Principles of Flight für die ATPL-Theorie (EASA 081).
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/e195-e2](https://djsunji.github.io/3dshizzl/e195-e2/)
+
+- Modus «Systeme am Boden»: 19 Systeme nach ATA-Kapitel einzeln ein- und ausblenden, von Primärstruktur, Kabine und Frachträumen über Flugsteuerung, Kraftstoff, Hydraulik, Elektrik, Zapfluft, Klima und Kabinendruck, Sauerstoff, Wasser und Feuerschutz bis zu Fahrwerk, Lichtern, Sensoren und Antennen, APU und Türen
+- Zu jedem System eine Erklärung mit Aufgabe, Aufbau, Funktion und dem Wichtigsten für die Prüfung (EASA-Lernziele 021 und 022). «Systeme erklären» führt der Reihe nach durch alle, «Im Modell zeigen» blendet das System ein und fährt hin
+- Aussenhaut stufenlos durchsichtig, Längs- und Querschnitt, Beschriftungen und Abmessungen, zehn Ansichten bis ins Cockpit und in die Kabine
+- Bewegliche Teile: Fahrwerk, Türen, RAT, APU, Klappen und Vorflügel, Spoiler und Ruder. Beim Öffnen der Türen docken Treppen und Gepäckband an und fahren vor dem Schliessen wieder weg
+- Standplatz mit Markierungen, Bodengeräten (Treppen, Gepäckband, Bodenstromgerät, Schlepper mit Gepäckwagen, Bus), Terminal, Tower und Alpen, bei Tag oder nachts mit Flutlicht; Umgebung «Neutral» für einen ruhigen Hintergrund
+- Modus «Principles of Flight»: Das Flugzeug fliegt. Pfeile zeigen Auftrieb, Gewicht, Schub, Widerstand und Höhenleitwerkslast, Bögen zeigen Anstellwinkel, Längsneigung und Bahnwinkel, Marken zeigen Schwerpunkt, Druckpunkt, aerodynamischen Neutralpunkt und Neutralpunkt auf der MAC; Teilchen zeigen die Strömung um das Flügelprofil
+- 13 Lektionen: Kräfte und Gleichgewicht, Anstellwinkel, Längsneigung und Bahnwinkel, Auftrieb, Druckpunkt, Widerstand, Überziehen, Hochauftrieb, Kurvenflug, Längsstabilität, Machzahl und Verdichtungsstoss, Mach Tuck, Buffet-Grenzen und Coffin Corner, Steuerung um die drei Achsen. Jede mit Reglern, Flugwerten mit Warnungen (Stall, Buffet, Stick Shaker, MMO), Profilschnitt mit Druckverteilung und Stoss, Diagramm und «Merke für die Prüfung»
+- Oberfläche hell oder dunkel nach Einstellung des Systems, Bedienung mit Maus oder Touch, eigenes Layout fürs Handy
+
+Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick auf ein Bauteil zeigt, wozu es gehört; von dort lässt sich heranzoomen, das System allein zeigen oder erklären.
+
+### Öffnen
+
+Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `e195-e2/index.html` im Browser zu öffnen. Die Seite lädt three.js (r147) und die Schriften Barlow und Montserrat aus dem Netz, braucht also eine Internetverbindung, aber keinen eigenen Server.
+
+### Bauen
+
+Die Quellen liegen in `e195-e2/src/`: `base_v2.html` ist das Grundmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Systeme und Bedienung), dazu kommen `sys.js` (Systemerklärungen), `livery.js` (Bemalung), `env.js` (Standplatz und Bodengeräte), `pof_model.js` (Aerodynamik), `lessons.js` (Lektionen) und `pof.js` (Flugmodus mit Pfeilen, Profilschnitt und Diagrammen).
+
+```sh
+python3 e195-e2/src/assemble.py e195-e2/index.html
+```
+
+fügt alles zu `e195-e2/index.html` zusammen.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Embraer und nicht für operative Zwecke. Rumpfkontur, Leitwerk, Fahrwerk, Türlagen und die Standlage am Boden (60 t) folgen den Zeichnungen und Tabellen im Airport Planning Manual der E-Jets E2 von Embraer; Leitungsführung, Sensor-, Antennen- und Geräteorte sowie Klappenwinkel sind schematisch, das Triebwerk ist ein Platzhalter. Die Systemerklärungen sind vereinfacht. Der Flugmodus rechnet mit der ISA-Atmosphäre und vereinfachter Aerodynamik mit plausiblen Werten, nicht mit Daten aus dem Flughandbuch; der Profilschnitt ist eine Joukowski-Näherung, Pfeile für Schub, Widerstand und Höhenleitwerkslast sind vergrössert. Standplatz, Terminal, Tower, Alpen und Bodengeräte sind frei gestaltet und zeigen keine echte Standplatzgeometrie des Flughafens Zürich.
