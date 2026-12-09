@@ -15,24 +15,44 @@ function DESC(){const K=RC(),c=st.cat;
   w_gs:c==='npa'?'Kein Gleitweg bei Nicht-Präzisionsanflug':'90 Hz über, 150 Hz unter dem Gleitweg; kein Signal bei 6° und 12°, falsche Gleitwege bei 9° (Anzeige verkehrt) und 15°. Nah am Mast echte Wellen (0,90 m) mit Bodenspiegelung',
   n_ilsp:c==='npa'?'Nur bei Präzisionsanflug':c==='cat1'?'Punkte A, B, C und T; Führung bis 200 ft. Entscheidungshöhe 200 ft, RVR ab 550 m':c==='cat2'?'Punkte A, B, C und T; Führung bis 50 ft. Entscheidungshöhe 100 ft, RVR ab 300 m':'Punkte A bis E: Führung bis auf die Piste und entlang. Entscheidungshöhe unter 100 ft oder keine, RVR unter 300 m',
   n_crit:(c==='cat3'?'LOC 2750 m × ±90 m':c==='cat2'?'LOC 1220 m × ±90 m':'LOC 600 m × ±60 m')+(c==='npa'?'':c==='cat1'?', GS 915 × 60 m':', GS 975 × 90 m')+'; bei Anflügen mit schlechter Sicht frei zu halten (Beispiel B747 nach ICAO Annex 10)'})}
+/* Menü: Gruppen zum Aufklappen, je mit Schalter; Erklärungen nur auf Wunsch; Schnellwahl */
+let OPEN=new Set(['Pistenbefeuerung','Anflugbefeuerung']);
+try{const o=JSON.parse(localStorage.getItem('rwy3d-open')||'null');if(Array.isArray(o))OPEN=new Set(o)}catch(e){}
+const PRE={std:id=>DEF[id],light:id=>KIND[id]==='l',mark:id=>KIND[id]==='m',none:()=>false};
+/* Gruppe einschalten: ihre Grundeinstellung; bei der Funknavigation alle Anlagen, LOC- und GS-Signal (VOR- und NDB-Signal einzeln) */
+const GON=id=>DEF[id]||(KIND[id]==='r'&&id!=='w_vor'&&id!=='w_ndb');
 function renderPanel(){const D=DESC();
- $('#layers').innerHTML=GROUPS.map(([gn,ls],gi)=>`<h2>${gn}<button type="button" data-g="${gi}">ein/aus</button></h2>`+
-  ls.map(([id,n,d,c,,v])=>`<label class="row${st.vis[id]?'':' off'}" data-id="${id}"><input type="checkbox" data-id="${id}"${st.vis[id]?' checked':''}><span class="dot" style="--c:${c}"></span><span><b>${n}</b><small id="d-${id}">${D[id]||d}</small>${v?`<button type="button" class="goto" data-go="${v}">Ansehen</button>`:''}</span><em id="n-${id}"></em></label>`).join('')).join('')}
+ $('#layers').innerHTML=MENU.map(gi=>{const [gn,ls,sub]=GROUPS[gi],op=OPEN.has(gn);
+  return `<section class="lg${op?' open':''}" data-gi="${gi}"><div class="gh"><button type="button" class="gx" aria-expanded="${op}" aria-controls="gl${gi}"><span>${gn}${sub?` <small>${sub}</small>`:''}</span><span class="gd" aria-hidden="true">${ls.map(l=>`<i data-d="${l[0]}" style="--c:${l[3]}"></i>`).join('')}</span></button>`+
+   `<input type="checkbox" class="sw" data-g="${gi}" aria-label="${gn} ein oder aus"></div><div class="gl" id="gl${gi}">`+
+   ls.map(([id,n,d,c,,v])=>`<label class="row" data-id="${id}"><span class="dot" style="--c:${c}"></span><span class="nm"><b>${n}</b><small id="d-${id}">${D[id]||d}</small></span><span class="cn"><em id="n-${id}"></em>${v?`<button type="button" class="goto" data-go="${v}">Ansehen</button>`:''}</span><input type="checkbox" class="sw" data-id="${id}"></label>`).join('')+'</div></section>'}).join('');
+ ALL.forEach(([id])=>syncRow(id));syncGroups()}
 function refreshCounts(){let tot=0;const D=DESC();
  for(const [id,,d,,kind] of ALL){const el=document.getElementById('n-'+id);if(!el)continue;const n=CNT[id]||0,ds=document.getElementById('d-'+id);if(ds)ds.textContent=D[id]||d;
   el.closest('.row').classList.toggle('na',(kind==='l'&&!n)||(st.cat==='npa'&&(id==='n_gs'||id==='w_gs'||id==='n_ilsp')));
   if(kind==='l'){el.textContent=n?fmt(n)+' '+(UNIT[id]||'Feuer'):'keine';tot+=n}else el.textContent=id==='n_veg'&&VEGN?fmt(VEGN)+' '+UNIT[id]:''}
- $('#total').textContent=`Im Modell: ${fmt(tot)} Leuchten.`}
-function setVis(id,v){st.vis[id]=v;if(G[id])G[id].visible=v;if(id==='n_veg')UMAC.value=v?1:0;const r=document.querySelector(`.row[data-id="${id}"]`);if(r){r.classList.toggle('off',!v);r.querySelector('input').checked=v}}
-function save(){try{localStorage.setItem('rwy3d-vis',JSON.stringify(st.vis))}catch(e){}}
-function setReal(v){st.real=v;UREAL.value=v?1:0;if(root)root.traverse(o=>{if(o.isPoints&&o.userData.d27)o.visible=v});$('#real').checked=v;$('#realRow').classList.toggle('off',!v);try{localStorage.setItem('rwy3d-real',v?'1':'0')}catch(e){}}
-$('#layers').addEventListener('change',e=>{const id=e.target.dataset.id;if(id){setVis(id,e.target.checked);save()}});
+ $('#total').textContent=`${fmt(tot)} Leuchten`}
+function syncRow(id){const v=st.vis[id],r=document.querySelector(`.row[data-id="${id}"]`);if(r){r.classList.toggle('off',!v);r.querySelector('.sw').checked=v}
+ const d=document.querySelector(`.gd i[data-d="${id}"]`);if(d)d.classList.toggle('off',!v)}
+/* Gruppenschalter: an, sobald eine Ebene der Gruppe an ist; dazu die passende Schnellwahl markieren */
+function syncGroups(){for(const gi of MENU){const s=document.querySelector(`.sw[data-g="${gi}"]`);if(s)s.checked=GROUPS[gi][1].some(l=>st.vis[l[0]])}
+ document.querySelectorAll('.pre .btn').forEach(b=>{const p=b.dataset.p,on=ALL.every(([id])=>(id==='n_veg'&&(p==='light'||p==='mark'))||st.vis[id]===PRE[p](id));b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+let sgq=0;
+function setVis(id,v){st.vis[id]=v;if(G[id])G[id].visible=v;if(id==='n_veg')UMAC.value=v?1:0;syncRow(id);if(!sgq){sgq=1;Promise.resolve().then(()=>{sgq=0;syncGroups()})}}
+function save(){try{localStorage.setItem('rwy3d-vis5',JSON.stringify(st.vis))}catch(e){}}
+function setReal(v){st.real=v;UREAL.value=v?1:0;if(root)root.traverse(o=>{if(o.isPoints&&o.userData.d27)o.visible=v});$('#real').checked=v;try{localStorage.setItem('rwy3d-real',v?'1':'0')}catch(e){}}
+$('#layers').addEventListener('change',e=>{const t=e.target,id=t.dataset.id,g=t.dataset.g;
+ if(id){setVis(id,t.checked);save()}
+ else if(g!==undefined){const ls=GROUPS[+g][1],on=!ls.some(l=>st.vis[l[0]]);ls.forEach(([i])=>setVis(i,on&&GON(i)));save()}});
 $('#layers').addEventListener('click',e=>{const gt=e.target.closest('.goto');if(gt){e.preventDefault();flyTo(gt.dataset.go);return}
- const g=e.target.closest('button[data-g]');if(!g)return;const ls=GROUPS[+g.dataset.g][1],on=!ls.every(l=>st.vis[l[0]]);ls.forEach(l=>setVis(l[0],on));save()});
+ const gx=e.target.closest('.gx');if(!gx)return;const sc=gx.closest('.lg'),gn=GROUPS[+sc.dataset.gi][0],op=!sc.classList.contains('open');
+ sc.classList.toggle('open',op);gx.setAttribute('aria-expanded',op);if(op)OPEN.add(gn);else OPEN.delete(gn);try{localStorage.setItem('rwy3d-open',JSON.stringify([...OPEN]))}catch(e){}});
 $('#real').addEventListener('change',e=>setReal(e.target.checked));
-/* Voreinstellungen; die Landschaft bleibt bei «Nur Befeuerung», «Nur Markierungen» und «Nur Funknavigation» wie sie ist */
-document.querySelectorAll('.pre .btn').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p;ALL.forEach(([id,,,,k])=>{if(id==='n_veg'&&p!=='all'&&p!=='none')return;setVis(id,p==='all'||(p==='light'&&k==='l')||(p==='mark'&&k==='m')||(p==='radio'&&(k==='r'||id==='n_lab')))});save()}));
-$('#tog').addEventListener('click',()=>{$('#panel').classList.toggle('min');size()});
+/* Schnellwahl; die Landschaft bleibt bei «Befeuerung» und «Markierungen», wie sie ist */
+document.querySelectorAll('.pre .btn').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p;ALL.forEach(([id])=>{if(id==='n_veg'&&(p==='light'||p==='mark'))return;setVis(id,PRE[p](id))});save()}));
+function setExpl(v){$('#panel').classList.toggle('expl',v);const b=$('#expl');b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);try{localStorage.setItem('rwy3d-expl',v?'1':'0')}catch(e){}}
+$('#expl').addEventListener('click',()=>setExpl(!$('#panel').classList.contains('expl')));
+$('#tog').addEventListener('click',()=>{const m=$('#panel').classList.toggle('min');$('#tog').setAttribute('aria-expanded',!m);size()});
 
 /* Befeuerungssystem: Kategorie, Bauart der Anflugbefeuerung, Lead-in-Feuer */
 function renderSys(){document.querySelectorAll('#csel .btn').forEach(b=>{const on=b.dataset.c===st.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
@@ -80,7 +100,7 @@ const NAVV={loc:['n_loc','w_loc',[NAV.loc.x-64,23,-50],[NAV.loc.x-18,1.5,0],[NAV
  vor:['n_vor','w_vor',[NAV.vor.x-46,24,NAV.vor.z+42],[NAV.vor.x,3,NAV.vor.z]],ndb:['n_ndb','w_ndb',[NAV.ndb.x-82,26,NAV.ndb.z+56],[NAV.ndb.x,9,NAV.ndb.z]]};
 function flyTo(k){let [a,b,p0,g,pt,gt]=NAVV[k],f=TALL()?1.6:1;if(TALL()&&pt){p0=pt;g=gt;f=1}const p=p0.map((v,i)=>g[i]+(v-g[i])*f);setVis(a,true);setVis(b,true);save();
  curV=-1;markV();tw={p0:cam.position.clone(),g0:ctl.target.clone(),p1:new T.Vector3(...p),g1:new T.Vector3(...g),f0:cam.fov,f1:45,k:RM?1:0};
- if(innerWidth<=760&&!$('#panel').classList.contains('min')){$('#panel').classList.add('min');size()}}
+ if(innerWidth<=760&&!$('#panel').classList.contains('min')){$('#panel').classList.add('min');$('#tog').setAttribute('aria-expanded',false);size()}}
 function where(x,z){let s=x<-.5?`${fmt(-x)} m vor der Schwelle 09`:x>RL+.5?`${fmt(x-RL)} m hinter dem Pistenende`:`${fmt(x)} m nach der Schwelle 09`;
  if(Math.abs(z)>.7)s+=`, ${fmt(Math.abs(z))} m ${z>0?'rechts':'links'} der Pistenachse`;return s}
 function showTip(b,cx,cy){if(!b){tip.style.display='none';return}
@@ -144,7 +164,8 @@ try{const w=+localStorage.getItem('rwy3d-w');if(w===60)st.W=60;const m=localStor
  if(localStorage.getItem('rwy3d-real')==='0')st.real=false}catch(e){}
 document.querySelectorAll('#wsel .btn').forEach(x=>x.classList.toggle('on',+x.dataset.w===st.W));
 renderPanel();renderSys();setReal(st.real);updTitle();setMode(st.mode);
-if(innerWidth<=760)$('#panel').classList.add('min');
+try{setExpl(localStorage.getItem('rwy3d-expl')==='1')}catch(e){}
+if(innerWidth<=760)$('#panel').classList.add('min');$('#tog').setAttribute('aria-expanded',!$('#panel').classList.contains('min'));
 size();
 {const [p,g,f]=VIEWS[0][1]();cam.position.set(...p);ctl.target.set(...g);cam.fov=f;ctl.update();markV()}
 /*TEST*/

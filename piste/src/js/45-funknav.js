@@ -219,8 +219,8 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
  shelter('n_loc',L.x+48,-44,0,6,2.6,2.8,'loc_sh');
  mk('n_loc',cyl(.04,.05,2.6,8).translate(0,1.3,0),NM.frp,L.x-70,0,0,'loc_nf');mk('n_loc',lpdaG().scale(.55,.55,.55),NM.gal,L.x-70.4,2.65,0,'loc_nf',Math.PI);
  ob=[[L.x,LOCH+.35,-LOCW/2-.1,C.r],[L.x,LOCH+.35,LOCW/2+.1,C.r]];ob.forEach(l=>put('n_loc','ob',l[0],l[1],l[2]));lights('n_loc',ob,OBN);
- label(`Localizer (LOC) ${NID.ils} · 109,50 MHz`,L.x,16,0);
- label('20 LPDA-Antennen, 51 m breit',L.x,7,-LOCW/2-4,{max:LB});label('Technikgebäude',L.x+48,8,-44,{max:LB});label('Nahfeld-Monitor',L.x-70,6,0,{max:LB});
+ label(`Localizer (LOC) ${NID.ils} · 109,50 MHz`,L.x,16,0,{lay:'n_loc'});
+ label('20 LPDA-Antennen, 51 m breit',L.x,7,-LOCW/2-4,{max:LB,lay:'n_loc'});label('Technikgebäude',L.x+48,8,-44,{max:LB,lay:'n_loc'});label('Nahfeld-Monitor',L.x-70,6,0,{max:LB,lay:'n_loc'});
 
  /* Gleitweg (nicht bei Nicht-Präzisionsanflug): Gittermast, zwei Antennen auf der Pistenseite, DME, Technikgebäude, Nahfeld-Monitor */
  if(P){mk('n_gs',LATT.gs,NM.gal,Gs.x,0,Gs.z,'gs_mast');mk('n_gs',bxg(1.2,.3,1.2),MAT.conc,Gs.x,.15,Gs.z,'gs_mast');
@@ -229,9 +229,9 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
   mk('n_gs',cyl(.07,.09,6,8).translate(0,3,0),NM.gal,Gs.x+14,0,Gs.z+5,'dme');mk('n_gs',cyl(.13,.13,1.7,14).translate(0,.85,0),NM.rad,Gs.x+14,6,Gs.z+5,'dme');
   mk('n_gs',cyl(.035,.04,4.2,8).translate(0,2.1,0),NM.frp,Gs.x-80,0,Gs.z-1,'gs_nf');mk('n_gs',GSANT,NM.gal,Gs.x-80,4.2,Gs.z-1,'gs_nf',Math.PI).scale.setScalar(.5);
   ob=[[Gs.x,12.25,Gs.z,C.r],[Gs.x+14,7.85,Gs.z+5,C.r]];ob.forEach(l=>put('n_gs','ob',l[0],l[1],l[2]));lights('n_gs',ob,OBN);
-  label('Gleitweg (GS) 3° · 332,60 MHz',Gs.x,24,Gs.z);
-  label(`Antenne oben (SBO) ${f1(GSH2)} m`,Gs.x-1,GSH2+1.5,Gs.z-4,{max:LB});label(`Antenne unten (CSB) ${f1(GSH1)} m`,Gs.x-1,GSH1+1.2,Gs.z-4,{max:LB});
-  label('DME 32X',Gs.x+14,10,Gs.z+5,{max:LB});label('Nahfeld-Monitor',Gs.x-80,7,Gs.z-1,{max:LB})}
+  label('Gleitweg (GS) 3° · 332,60 MHz',Gs.x,24,Gs.z,{lay:'n_gs'});
+  label(`Antenne oben (SBO) ${f1(GSH2)} m`,Gs.x-1,GSH2+1.5,Gs.z-4,{max:LB,lay:'n_gs'});label(`Antenne unten (CSB) ${f1(GSH1)} m`,Gs.x-1,GSH1+1.2,Gs.z-4,{max:LB,lay:'n_gs'});
+  label('DME 32X',Gs.x+14,10,Gs.z+5,{max:LB,lay:'n_gs'});label('Nahfeld-Monitor',Gs.x-80,7,Gs.z-1,{max:LB,lay:'n_gs'})}
 
  /* DVOR/DME: Gegengewicht auf Stahlbau, 48 Seitenbandantennen, Trägerantenne, DME, Technikgebäude darunter, Monitor, Zaun */
  mk('n_vor',cyl(VCP,VCP,.12,72),NM.cp,V.x,VCH,V.z,'vor_cp');
@@ -244,9 +244,9 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
  const mx=V.x-57,mz=V.z+57;mk('n_vor',cyl(.06,.08,7,8).translate(0,3.5,0),NM.gal,mx,0,mz,'vor_mon');mk('n_vor',cyl(.25,.25,.3,12).translate(0,.15,0),NM.rad,mx,7,mz,'vor_mon');
  fence('n_vor',V.x-30,V.z-30,V.x+30,V.z+30);
  ob=[[V.x,VCH+6.25,V.z,C.r]];put('n_vor','ob',...ob[0].slice(0,3));lights('n_vor',ob,OBN);
- label(`DVOR/DME ${NID.vor} · 115,35 MHz`,V.x,30,V.z);
- label('48 Seitenbandantennen',V.x+VSR,VCH+3,V.z+VSR,{max:LB});label('Trägerantenne',V.x-.5,VCH+2.2,V.z-1,{max:300});label('DME 100Y',V.x,VCH+8,V.z,{max:LB});
- label('Gegengewicht 30 m',V.x-VCP,VCH+1.5,V.z,{max:LB});label('Monitorantenne',mx,10,mz,{max:LB});
+ label(`DVOR/DME ${NID.vor} · 115,35 MHz`,V.x,30,V.z,{lay:'n_vor'});
+ label('48 Seitenbandantennen',V.x+VSR,VCH+3,V.z+VSR,{max:LB,lay:'n_vor'});label('Trägerantenne',V.x-.5,VCH+2.2,V.z-1,{max:300,lay:'n_vor'});label('DME 100Y',V.x,VCH+8,V.z,{max:LB,lay:'n_vor'});
+ label('Gegengewicht 30 m',V.x-VCP,VCH+1.5,V.z,{max:LB,lay:'n_vor'});label('Monitorantenne',mx,10,mz,{max:LB,lay:'n_vor'});
 
  /* NDB: T-Antenne zwischen zwei abgespannten Gittermasten, Abstimmgerät, Sender, Erdnetz, Zaun */
  const wire=[];
@@ -260,8 +260,8 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
  const rm=mesh(q,NM.dk,.025,.02);rm.userData.info='ndb_rad';G.n_ndb.add(rm);
  fence('n_ndb',N.x-18,N.z-41,N.x+34,N.z+41);
  ob=[[N.x,NDBH+.25,N.z-NDBS/2,C.r],[N.x,NDBH+.25,N.z+NDBS/2,C.r]];ob.forEach(l=>put('n_ndb','ob',l[0],l[1],l[2]));lights('n_ndb',ob,OBN);
- label(`NDB ${NID.ndb} · 375 kHz`,N.x+8,34,N.z);
- label('T-Antenne',N.x,NDBH+3,N.z+8,{max:LB});label('Abstimmgerät (ATU)',N.x,4,N.z,{max:500});label('Sender',N.x+22,7,N.z+28,{max:LB});label('Erdnetz 36 × 40 m',N.x-30,3,N.z-14,{max:LB});
+ label(`NDB ${NID.ndb} · 375 kHz`,N.x+8,34,N.z,{lay:'n_ndb'});
+ label('T-Antenne',N.x,NDBH+3,N.z+8,{max:LB,lay:'n_ndb'});label('Abstimmgerät (ATU)',N.x,4,N.z,{max:500,lay:'n_ndb'});label('Sender',N.x+22,7,N.z+28,{max:LB,lay:'n_ndb'});label('Erdnetz 36 × 40 m',N.x-30,3,N.z-14,{max:LB,lay:'n_ndb'});
 
  /* Abstrahlung */
  wave('w_loc',new T.PlaneGeometry(L.x+12100,15000).rotateX(-Math.PI/2).translate((L.x-6900)/2,.4,0),MW.loc);
@@ -288,14 +288,14 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
   const pts=[['Punkt A · 4 NM vor der Schwelle',-7500,gyp(-7500)],['Punkt B · 1050 m',-1050,gyp(-1050)],['Punkt C · 30 m (100 ft)',Gs.x-30/TAN3,30],
    [`Punkt T · ILS-Bezugshöhe ${f1(RDH)} m`,0,RDH],...(c==='cat3'?[['Punkt D · 900 m nach der Schwelle, 4 m',900,4],['Punkt E · 600 m vor dem Ende, 4 m',RL-600,4]]:[])];
   lights('n_ilsp',pts.map(([n,x,y])=>[x,y,0,0xff8fcb,n]),{fx:'ILS-Punkt nach ICAO Annex 10',dt:'Bezugspunkt für die Führungsgenauigkeit'});
-  pts.forEach(([n,x,y],i)=>label(n,x,y+(i>3?10:14),i===3?-24:0,{max:i?6000:30000}));
+  pts.forEach(([n,x,y],i)=>label(n,x,y+(i>3?10:14),i===3?-24:0,{max:i?6000:30000,lay:'n_ilsp'}));
   if(c==='cat3')lineG('n_ilsp',[[0,RDH,0],[900,4,0],[RL-600,4,0]],NM.gpd,1);
   /* Entscheidungshöhen als Tore im Gleitweg; die gewählte Kategorie hell */
   for(const [k,ft,txt] of[['cat1',200,'DH 200 ft · CAT I · RVR ab 550 m'],['cat2',100,'DH 100 ft · CAT II · RVR ab 300 m'],['cat3',50,'CAT III: DH unter 100 ft (hier 50 ft) oder keine · RVR unter 300 m']]){
    const h=ft*FT,x=Gs.x-h/TAN3,on=k===c,w=40,hh=10;
    lineG('n_ilsp',[[x,h-hh,-w],[x,h+hh,-w],[x,h+hh,w],[x,h-hh,w],[x,h-hh,-w]],on?NM.gateOn:NM.gate);
    if(on){const f=new T.Mesh(new T.PlaneGeometry(2*w,2*hh).rotateY(Math.PI/2).translate(x,h,0),NM.gateF);G.n_ilsp.add(f)}
-   label(txt,x,h+hh+4,on?-w:w,{max:on?9000:2500})}}
+   label(txt,x,h+hh+4,on?-w:w,{max:on?9000:2500,lay:'n_ilsp'})}}
 
  /* Schutzbereiche (Beispiel B747 nach ICAO Annex 10, Anhang C): Localizer X ab der Antenne zur Piste, ± Y; Gleitweg X vor dem Mast, Y zur Piste */
  const [lx,ly]=c==='cat3'?[2750,90]:c==='cat2'?[1220,90]:[600,60],[gx,gy]=c==='cat1'||c==='npa'?[915,60]:[975,90];

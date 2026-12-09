@@ -30,8 +30,8 @@ const GROUPS=[
  ['n_vor','DVOR/DME','48 Seitenbandantennen auf 13,5 m Kreis, Gegengewicht 30 m; 115,35 MHz, Kennung PST, DME 100Y','#55f0b8','r','vor'],
  ['w_vor','VOR-Signal','Bezugssignal rundum, Umlaufsignal mit 30 Umläufen pro Sekunde (hier verlangsamt); Radiale alle 30°','#55f0b8','r'],
  ['n_ndb','NDB','T-Antenne zwischen zwei 20-m-Masten, 3,3 km vor der Schwelle; 375 kHz, Kennung PT','#c78cff','r','ndb'],
- ['w_ndb','NDB-Signal','Senkrecht polarisierte Bodenwelle, 800 m Wellenlänge (massstäblich), rundum gleich','#c78cff','r']]],
-['Navigationshilfen und Umgebung',[
+ ['w_ndb','NDB-Signal','Senkrecht polarisierte Bodenwelle, 800 m Wellenlänge (massstäblich), rundum gleich','#c78cff','r']],'ILS, VOR, NDB'],
+['Umgebung',[
  ['n_rvr','RVR-Messstellen','Sichtweitenmessung bei Aufsetzzone, Mitte und Ende (TDZ, MID, END)','#9fd0ff','o'],
  ['n_wind','Windsack','Beleuchtet, neben der Schwelle 09','#ff6a1a','o'],
  ['n_sh','Pistenschultern','7,5 m auf jeder Seite','#8a8d92','o'],
@@ -48,8 +48,13 @@ const GROUPS=[
 const ALL=GROUPS.flatMap(g=>g[1]);
 const NAME=Object.fromEntries(ALL.map(l=>[l[0],l[1]]));
 const UNIT={a_papi:'Einheiten',n_veg:'Bäume'};
-ALL.forEach(l=>st.vis[l[0]]=!['a_reil','w_vor','w_ndb'].includes(l[0]));
-try{const v=JSON.parse(localStorage.getItem('rwy3d-vis')||'{}');for(const k in v)if(k in st.vis)st.vis[k]=!!v[k]}catch(e){}
+const KIND=Object.fromEntries(ALL.map(l=>[l[0],l[4]]));
+/* Reihenfolge im Menü: Befeuerung zuerst, Funknavigation zuletzt (die Szene behält die Reihenfolge von GROUPS) */
+const MENU=[1,2,5,0,4,3];
+/* Grundeinstellung: alles ausser REIL und Funknavigation. Aus älteren Versionen gespeicherte Werte gelten weiter, nur die Funknavigation startet aus */
+const DEF=Object.fromEntries(ALL.map(l=>[l[0],l[4]!=='r'&&l[0]!=='a_reil']));
+Object.assign(st.vis,DEF);
+try{const s5=localStorage.getItem('rwy3d-vis5'),v=JSON.parse(s5||localStorage.getItem('rwy3d-vis')||'{}');for(const k in v)if(k in st.vis&&(s5||KIND[k]!=='r'))st.vis[k]=!!v[k]}catch(e){}
 
 /* Renderer, Szene, Kamera */
 const cv=$('#c');
