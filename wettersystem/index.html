@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wettersystem 3D Aviatik</title>
+<meta name="claude:search" content="Interaktives 3D-Modell eines Wettersystems für die Fliegerei: Tief, Hoch, Warm- und Kaltfront, Okklusion, Gewitterzelle, Föhn über den Alpen, Jetstream mit CAT, Tropopause und Nullgradgrenze, jede Ebene einzeln ein- und ausblendbar. Man dreht und zoomt die Szene, schneidet sie im Querschnitt auf und liest zu jedem Phänomen Gefahren, Faustregeln und Codes aus METAR, TAF, SIGMET und SWC. Sieht aus wie ein Relief-Diorama unter blauem Himmel mit Wolken, Pfeilen und Beschriftungen. Auch: Flugwetter-Lernmodell, Meteorologie für Piloten, PPL-Meteo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool for pilots: exact like a briefing chart, calm, no decoration
+   IDEA a relief diorama of one weather situation, labelled like a significant-weather chart
+   PICTURE the live 3D model: terrain slab with clouds, fronts, Cb, foehn, jet tube and tropopause sheet
+   COLOUR sky-blue stage (night blue in dark), white or ink panel, chart red/blue/violet for fronts, amber jet
+   TYPE B612 (cockpit display face) for titles and labels, Barlow for text
+   LAYOUT laptop: stage fills the left, 384px panel right; phone: stage 62svh, then panel; views as chips on the stage */
+:root{color-scheme:light;--bg:#fff;--ink:#0e1a2b;--mut:#4d5d72;--line:#d8e0ea;--soft:#f0f4f9;--acc:#0b5fd0;--s1:#1663c7;--s2:#64aef0;--s3:#cfe8fb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1420;--ink:#e8eff8;--mut:#9cb0c7;--line:#223249;--soft:#122036;--acc:#7cb8ff;--s1:#02070f;--s2:#0a1c36;--s3:#173a63}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1420;--ink:#e8eff8;--mut:#9cb0c7;--line:#223249;--soft:#122036;--acc:#7cb8ff;--s1:#02070f;--s2:#0a1c36;--s3:#173a63}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+h1,h2,h3,.tab,.lb,.chip,.bigbtn,.langsw button,.tag,.tchip,th{font-family:B612,"Segoe UI",system-ui,sans-serif}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 384px;height:100%}
+.stage{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--s1),var(--s2) 60%,var(--s3));touch-action:none;user-select:none;-webkit-user-select:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;border:0;border-left:3px solid var(--c,#fff);border-radius:5px;background:rgba(6,16,30,.8);color:#fff;font-size:13px;line-height:1.25;padding:4px 8px;white-space:nowrap}
+.lb:hover,.lb:focus-visible{background:rgba(6,16,30,.96);outline:2px solid #fff;outline-offset:1px}
+.lb.big{background:none;border:0;font-size:26px;font-weight:700;color:var(--c);text-shadow:0 0 3px #000,0 0 9px rgba(0,0,0,.7);padding:0 4px}
+.lb.big small{font-size:14px;font-weight:400;margin-left:3px;color:#fff}
+.lb.v{background:rgba(255,255,255,.9);color:#10202f;border-left:0;padding:1px 5px}
+.brand{position:absolute;left:16px;top:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;max-width:calc(100% - 32px)}
+.brand h1{margin:0;font-size:clamp(22px,2.3vw,30px);line-height:1.05;letter-spacing:-.01em}
+.brand p{margin:4px 0 0;font-size:14px}
+.hint{position:absolute;right:14px;top:66px;color:#fff;font-size:13px;line-height:1.4;text-shadow:0 1px 3px rgba(0,0,0,.6);text-align:right;pointer-events:none;max-width:40%}
+.views{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 14px;overflow-x:auto;scrollbar-width:none}
+.views::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(6,16,30,.74);color:#fff;font-size:14px;cursor:pointer}
+.chip:hover{background:rgba(6,16,30,.92)}
+.tbar{position:absolute;right:12px;top:12px;z-index:3;display:flex;align-items:center;gap:8px}
+.langsw{display:flex;gap:2px;padding:3px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(6,16,30,.74)}
+.langsw button{min-width:40px;min-height:36px;padding:0 8px;border:0;border-radius:18px;background:transparent;color:#fff;font-size:13px;font-weight:700;letter-spacing:.04em;cursor:pointer}
+.langsw button:hover{background:rgba(255,255,255,.16)}
+.langsw button[aria-pressed=true]{background:#fff;color:#0b2a52}
+.bigbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px 0 13px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(6,16,30,.74);color:#fff;font-size:14px;cursor:pointer}
+.bigbtn:hover{background:rgba(6,16,30,.92)}
+.bigbtn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.stage.compact .hint{display:none}.stage.compact .brand{max-width:calc(100% - 290px)}
+.stage.tiny .bigbtn{padding:0}.stage.tiny .bigbtn span{display:none}.stage.tiny .brand{max-width:calc(100% - 164px)}.stage.tiny .brand h1{font-size:20px}
+.big .app{grid-template-columns:minmax(0,1fr)}.big .side{display:none}
+.chip[aria-pressed=true]{background:#fff;color:#0b2a52;border-color:#fff}
+.chip:focus-visible,.bigbtn:focus-visible,.langsw button:focus-visible,.tab:focus-visible,.ib:focus-visible,.btn:focus-visible,.tchip:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbf3c;outline-offset:2px}
+.tip{position:absolute;left:0;top:0;pointer-events:none;background:#fff;color:#0e1a2b;border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.3;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:260px}
+.tip b{display:block;font-family:B612,sans-serif;font-size:14px}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:16px B612,sans-serif;background:rgba(5,15,30,.35);text-align:center;padding:20px}
+.side{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--bg)}
+.tabs{display:flex;padding:6px 10px 0;border-bottom:1px solid var(--line);gap:2px;background:var(--bg)}
+.tab{flex:1;min-height:46px;background:none;border:0;border-bottom:3px solid transparent;font-size:14px;cursor:pointer;color:var(--mut)}
+.tab[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc);font-weight:700}
+.panel{flex:1;min-height:0;overflow-y:auto;padding:16px 18px 32px}
+.panel[hidden]{display:none}
+.intro{margin:0 0 6px;color:var(--mut);font-size:15px}
+.grp{margin:18px 0 2px;font-size:14px;color:var(--mut);font-weight:400}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.row label{cursor:pointer;display:block}
+.row b{display:block;font-weight:600;font-size:16px;line-height:1.25}
+.row small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:7px;box-shadow:0 0 0 1px rgba(0,0,0,.3);vertical-align:1px}
+.sw{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+.sw:checked{background:var(--acc)}
+.sw:checked::after{transform:translateX(18px)}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--soft);cursor:pointer;font:700 15px B612,sans-serif;color:var(--acc)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.ctl{margin:12px 0}
+.ctl>label{display:flex;justify-content:space-between;gap:10px;font-weight:600;margin-bottom:2px}
+.ctl output{font-weight:400;color:var(--mut);white-space:nowrap}
+.ctl[hidden]{display:none}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+select{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--soft);padding:0 10px;font-size:16px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tchip{min-height:38px;padding:0 11px;border-radius:19px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-size:13px}
+.tchip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+article h2{font-size:clamp(26px,2.2vw,30px);line-height:1.08;margin:0 0 10px;letter-spacing:-.015em;text-wrap:balance}
+article h3{font-size:15px;margin:20px 0 6px}
+article .lead{font-size:17px;margin:0}
+article ul{margin:0;padding-left:20px}
+article li{margin:4px 0}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:4px;background:var(--c);color:#fff;margin-bottom:8px}
+.calc{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0}
+.calc h3{margin-top:0}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px}
+.cg label{font-size:13px;color:var(--mut);display:block}
+.cg input{width:100%;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg)}
+.prof{margin:12px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;font-size:15px}
+.prof dd{margin:0;text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.prof dt{color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 4px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:400}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td:first-child{white-space:nowrap;font-weight:600}
+.sym{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 12px;align-items:center;margin:8px 0;font-size:15px}
+.sym svg{width:130px;height:28px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 14px;font-size:14px;margin:6px 0}
+.cols span{display:flex;align-items:center;gap:8px}
+.cols i{flex:none;width:22px;height:10px;border-radius:2px;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.src{font-size:13px;color:var(--mut);margin-top:22px}
+.src a{color:var(--acc)}
+#p-legend h3{font-size:15px;margin:22px 0 4px}
+#p-legend h3:first-child{margin-top:0}
+@media (max-width:820px){.app{display:block;height:auto}.stage{height:62svh;min-height:360px}.big .stage{height:100svh}.side{border-left:0;border-top:1px solid var(--line)}.panel{overflow:visible}.hint{display:none}.tabs{position:sticky;top:0;z-index:2}}
+@media (max-width:600px){.brand p{font-size:13px}table{font-size:13px}th,td{padding:6px 4px}.sym{grid-template-columns:110px minmax(0,1fr)}.sym svg{width:110px}}
+@media (prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<main class="stage" id="stage">
+  <canvas id="gl" aria-label="3D-Modell des Wettersystems"></canvas>
+  <div class="labels" id="labels"></div>
+  <div class="brand"><h1>Wettersystem 3D</h1><p id="sub">Flugwetter-Modell · Höhe 50-fach überhöht · nicht massstabsgetreu</p></div>
+  <div class="tbar" id="tbar"><div class="langsw" role="group" aria-label="Sprache · Language"><button type="button" data-l="de" lang="de" aria-pressed="true" title="Deutsch">DE</button><button type="button" data-l="en" lang="en" aria-pressed="false" title="English">EN</button></div><button class="bigbtn" id="bigbtn" type="button" aria-pressed="false" title="Nur das 3D-Modell zeigen, über die ganze Breite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg><span>Grosse Ansicht</span></button></div>
+  <div class="hint">Ziehen: drehen · Rad: zoomen · Rechtsklick: verschieben<br>Klick auf Wolken, Fronten oder Namen: Erklärung</div>
+  <div class="tip" id="tip" hidden></div>
+  <nav class="views" id="views" aria-label="Ansichten"></nav>
+  <div class="load" id="load">3D-Modell wird geladen …</div>
+</main>
+<aside class="side">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-layers" aria-selected="true" aria-controls="p-layers" data-p="layers">Ebenen</button>
+    <button class="tab" role="tab" id="t-info" aria-selected="false" aria-controls="p-info" data-p="info">Erklärung</button>
+    <button class="tab" role="tab" id="t-legend" aria-selected="false" aria-controls="p-legend" data-p="legend">Legende</button>
+  </div>
+  <section class="panel" id="p-layers" role="tabpanel" aria-labelledby="t-layers">
+    <p class="intro">Blende die Phänomene einzeln ein und aus. Ein Klick im Modell auf Wolken, Fronten, Pfeile oder Namen öffnet die fliegerischen Details.</p>
+    <div id="layerlist"></div>
+    <div class="btns"><button class="btn" id="all-on">Alles einblenden</button><button class="btn" id="all-off">Alles ausblenden</button></div>
+    <h3 class="grp">Ansicht anpassen</h3>
+    <div class="ctl"><label for="ex">Höhenüberhöhung <output id="ex-o">50-fach</output></label><input type="range" id="ex" min="20" max="100" step="5" value="50"></div>
+    <div class="ctl"><label for="sec">Querschnitt</label><select id="sec"><option value="off">Kein Schnitt</option><option value="ns">West–Ost-Schnitt, Blick nach Norden</option><option value="we">Nord–Süd-Schnitt, Blick nach Westen</option><option value="wf">Quer zur Warmfront, Blick nach Nordwesten</option></select></div>
+    <div class="ctl" id="secpos-w" hidden><label for="secpos">Lage des Schnitts <output id="secpos-o"></output></label><input type="range" id="secpos" min="-7.8" max="7.8" step="0.1" value="-1.2"></div>
+    <div class="row" style="border:0"><input type="checkbox" class="sw" id="vol" checked><label for="vol"><b>Realistische Wolken</b><small id="vol-n">Volumenwolken mit Sonnenlicht, Eigenschatten und Wolkenschatten am Boden</small></label><span></span></div>
+    <div class="row" style="border:0"><input type="checkbox" class="sw" id="anim" checked><label for="anim"><b>Animation</b><small>Wind, Jetstream, Föhnströmung, Auf- und Abwinde, Blitze</small></label><span></span></div>
+    <div class="btns"><button class="btn" id="reset">Ansicht zurücksetzen</button></div>
+  </section>
+  <section class="panel" id="p-info" role="tabpanel" aria-labelledby="t-info" hidden>
+    <div class="tchips" id="tchips"></div>
+    <article id="art"></article>
+  </section>
+  <section class="panel" id="p-legend" role="tabpanel" aria-labelledby="t-legend" hidden>
+    <h3>Frontsymbole</h3>
+    <div class="sym"><svg viewBox="0 0 130 28" aria-hidden="true"><path d="M2 20H128" stroke="#2259d6" stroke-width="3"/><g fill="#2259d6"><path d="M10 20l8-13 8 13z"/><path d="M42 20l8-13 8 13z"/><path d="M74 20l8-13 8 13z"/><path d="M106 20l8-13 8 13z"/></g></svg><span>Kaltfront, Dreiecke zeigen in Zugrichtung</span></div>
+    <div class="sym"><svg viewBox="0 0 130 28" aria-hidden="true"><path d="M2 20H128" stroke="#e3342f" stroke-width="3"/><g fill="#e3342f"><path d="M10 20a8 8 0 0 1 16 0z"/><path d="M42 20a8 8 0 0 1 16 0z"/><path d="M74 20a8 8 0 0 1 16 0z"/><path d="M106 20a8 8 0 0 1 16 0z"/></g></svg><span>Warmfront, Halbkreise zeigen in Zugrichtung</span></div>
+    <div class="sym"><svg viewBox="0 0 130 28" aria-hidden="true"><path d="M2 20H128" stroke="#8f3fbf" stroke-width="3"/><g fill="#8f3fbf"><path d="M10 20l8-13 8 13z"/><path d="M42 20a8 8 0 0 1 16 0z"/><path d="M74 20l8-13 8 13z"/><path d="M106 20a8 8 0 0 1 16 0z"/></g></svg><span>Okklusion</span></div>
+    <div class="sym"><svg viewBox="0 0 130 28" aria-hidden="true"><path d="M2 14H34M66 14H98" stroke="#e3342f" stroke-width="3"/><path d="M34 14H66M98 14H128" stroke="#2259d6" stroke-width="3"/><g fill="#e3342f"><path d="M10 14a8 8 0 0 1 16 0z"/><path d="M74 14a8 8 0 0 1 16 0z"/></g><g fill="#2259d6"><path d="M42 14l8 12 8-12z"/><path d="M106 14l8 12 8-12z"/></g></svg><span>Stationäre Front (im Modell nicht vorhanden)</span></div>
+    <h3>Farben im Modell</h3>
+    <div class="cols">
+      <span style="--c:#ff6b35"><i></i>Aufsteigende Luft</span>
+      <span style="--c:#3a86ff"><i></i>Absinkende Luft</span>
+      <span style="--c:#ffd23f"><i></i>Bodenwind</span>
+      <span style="--c:#f4f8ff"><i></i>Isobaren (4 hPa)</span>
+      <span style="--c:#ffd166"><i></i>Jet ab 60 kt</span>
+      <span style="--c:#ff9f1c"><i></i>Jet ab 100 kt</span>
+      <span style="--c:#ff3b1f"><i></i>Jetkern ab 140 kt</span>
+      <span style="--c:#e0479e"><i></i>CAT-Zone</span>
+      <span style="--c:#9b7be0"><i></i>Tropopause</span>
+      <span style="--c:#1fb6d9"><i></i>Nullgradgrenze</span>
+      <span style="--c:#ff8a3d"><i></i>Gefrierender Regen</span>
+      <span style="--c:#ffb86b"><i></i>Inversion</span>
+      <span style="--c:#80b0ff"><i></i>Schnittbild: Kaltluft</span>
+      <span style="--c:#ffb586"><i></i>Schnittbild: Warmluft</span>
+      <span style="--c:#b8a8f2"><i></i>Schnittbild: Stratosphäre</span>
+    </div>
+    <h3>Wolken</h3>
+    <div class="scroll"><table><thead><tr><th>Wolke</th><th>Höhe (Mitteleuropa)</th><th>Fliegerisch</th></tr></thead><tbody>
+      <tr><td><b>Ci</b><br><small>Cirrus</small></td><td>5–13 km</td><td>Eiswolke, harmlos; Vorbote einer Warmfront</td></tr>
+      <tr><td><b>Cs</b><br><small>Cirrostratus</small></td><td>5–13 km</td><td>Halo um Sonne oder Mond: die Front naht</td></tr>
+      <tr><td><b>Ac</b><br><small>Altocumulus</small></td><td>2–7 km</td><td>ACSL (Lenticularis) zeigt Leewellen, Ac castellanus kündet Gewitter an</td></tr>
+      <tr><td><b>As</b><br><small>Altostratus</small></td><td>2–7 km</td><td>Sonne nur als heller Fleck; Vereisung möglich</td></tr>
+      <tr><td><b>Ns</b><br><small>Nimbostratus</small></td><td>0,5 bis über 6 km</td><td>Dauerniederschlag, IMC, Vereisung</td></tr>
+      <tr><td><b>Sc</b><br><small>Stratocumulus</small></td><td>0,5–2 km</td><td>Leichte Turbulenz, Vereisung möglich</td></tr>
+      <tr><td><b>St</b><br><small>Stratus</small></td><td>0–0,6 km</td><td>Hochnebel, tiefe Ceiling, Nebel am Boden</td></tr>
+      <tr><td><b>Cu</b><br><small>Cumulus</small></td><td>Basis 0,5–2 km</td><td>Thermik, Turbulenz unter und in der Wolke</td></tr>
+      <tr><td><b>TCU</b><br><small>Towering Cumulus</small></td><td>bis 6 km und mehr</td><td>Vorstufe des Gewitters</td></tr>
+      <tr><td><b>Cb</b><br><small>Cumulonimbus</small></td><td>Basis 0,5–2 km, Top bis Tropopause</td><td>Alle Gefahren: Turbulenz, Vereisung, Hagel, Blitz, Windscherung</td></tr>
+    </tbody></table></div>
+    <h3>METAR- und TAF-Codes</h3>
+    <div class="scroll"><table><thead><tr><th>Code</th><th>Bedeutung</th></tr></thead><tbody>
+      <tr><td>TS</td><td>Gewitter, z.B. TSRA, +TSRAGR, VCTS</td></tr>
+      <tr><td>CB, TCU</td><td>Cumulonimbus, Towering Cumulus in der Wolkengruppe, z.B. SCT030CB</td></tr>
+      <tr><td>GR, GS</td><td>Hagel (ab 5 mm), Graupel oder kleiner Hagel</td></tr>
+      <tr><td>SH</td><td>Schauer, z.B. SHRA, SHSN</td></tr>
+      <tr><td>FZRA, FZDZ</td><td>Gefrierender Regen, gefrierender Niesel</td></tr>
+      <tr><td>FZFG</td><td>Gefrierender Nebel</td></tr>
+      <tr><td>BR, FG, HZ</td><td>Feuchter Dunst (Sicht 1–5 km), Nebel (unter 1 km), trockener Dunst</td></tr>
+      <tr><td>SQ</td><td>Böen (Squall)</td></tr>
+      <tr><td>VC</td><td>In der Umgebung, 8–16 km vom Flugplatz</td></tr>
+      <tr><td>+ / −</td><td>Stark / leicht</td></tr>
+      <tr><td>CAVOK</td><td>Sicht ab 10 km, keine Wolken unter 5000 ft (oder höchster MSA), kein Cb oder TCU, kein signifikantes Wetter</td></tr>
+      <tr><td>NSC</td><td>Keine signifikanten Wolken</td></tr>
+    </tbody></table></div>
+    <h3>SIGMET und Significant Weather Chart</h3>
+    <div class="scroll"><table><thead><tr><th>Begriff</th><th>Bedeutung</th></tr></thead><tbody>
+      <tr><td>ISOL EMBD CB</td><td>Einzelne, in Schichten eingebettete Cb, unter 50 % des Gebiets</td></tr>
+      <tr><td>OCNL CB</td><td>Gelegentliche Cb, 50–75 % des Gebiets</td></tr>
+      <tr><td>FRQ CB</td><td>Häufige Cb, über 75 % des Gebiets, kaum Lücken</td></tr>
+      <tr><td>EMBD</td><td>Eingebettet in andere Wolken, von aussen nicht erkennbar</td></tr>
+      <tr><td>OBSC TS</td><td>Gewitter durch Dunst oder Rauch verdeckt</td></tr>
+      <tr><td>SQL TS</td><td>Gewitterlinie (Squall Line)</td></tr>
+      <tr><td>MOD / SEV TURB</td><td>Mässige / schwere Turbulenz</td></tr>
+      <tr><td>MOD / SEV ICE</td><td>Mässige / schwere Vereisung</td></tr>
+      <tr><td>XXX</td><td>Obergrenze liegt über dem Kartenbereich</td></tr>
+    </tbody></table></div>
+    <p class="note">Einzelne, nicht eingebettete Cb (ISOL CB) erscheinen auf der WAFC-SWC nicht. Jetstreams werden dort ab 80 kt im Kern eingetragen.</p>
+    <h3>GAFOR Schweiz</h3>
+    <div class="scroll"><table><thead><tr><th>Code</th><th>Lage</th><th class="n">Sicht</th><th class="n">Ceiling über Gelände</th></tr></thead><tbody>
+      <tr><td>O</td><td>Oscar, offen</td><td class="n">ab 8 km</td><td class="n">ab 2000 ft</td></tr>
+      <tr><td>D</td><td>Delta, schwierig</td><td class="n">ab 5 km</td><td class="n">ab 1500 ft</td></tr>
+      <tr><td>M</td><td>Mike, kritisch</td><td class="n">ab 2 km</td><td class="n">ab 1000 ft</td></tr>
+      <tr><td>X</td><td>X-ray, geschlossen</td><td class="n">unter 2 km</td><td class="n">unter 1000 ft</td></tr>
+    </tbody></table></div>
+    <h3>ISA-Standardatmosphäre</h3>
+    <div class="scroll"><table id="isa"><thead><tr><th>Fläche</th><th class="n">Höhe</th><th class="n">Druck</th><th class="n">Temperatur</th></tr></thead><tbody></tbody></table></div>
+    <p class="src">Lernmodell mit einer erfundenen, typischen Wetterlage. Ersetzt kein offizielles Flugwetter-Briefing.<br>Quellen: <a href="https://acct.metoffice.gov.uk/binaries/content/assets/metofficegovuk/pdf/services/transport/aviation/sigwx-interpretation-guide.pdf">WAFC SIGWX Interpretation Guide (Met Office)</a>, <a href="https://www.meteoschweiz.admin.ch/dam/jcr:b72541fe-015d-4da5-bb4f-3f0dae842034/MCH_Flugwetterinfo_D_Web-2023.pdf">MeteoSchweiz Flugwetter-Info</a>, <a href="https://www.meteoblue.com/en/blog/article/show/40350_Weather">meteoblue: Föhn</a>, FAA Advisory Circular 00-24C (Gewitter).</p>
+  </section>
+</aside>
+</div>
+<script>
+/* language: #en / #de in the address, then the saved choice, then the browser language; English replaces the static texts before the 3D library loads */
+(()=>{let l=null;const h=location.hash.slice(1).split(',');if(h.includes('en'))l='en';else if(h.includes('de'))l='de';
+if(!l){try{const s=JSON.parse(localStorage.getItem('wetter3d-v1')||'{}');if(s&&(s.lg==='en'||s.lg==='de'))l=s.lg;}catch(e){}}
+if(!l)l=/^de\b/i.test(navigator.language||'')?'de':'en';
+window.WX_LANG=l;document.documentElement.lang=l==='en'?'en':'de-CH';
+document.querySelectorAll('.langsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l?'true':'false'));
+if(l!=='en')return;
+document.title='Weather System 3D Aviation';
+const T={'Wettersystem 3D':'Weather System 3D','Flugwetter-Modell · Höhe 50-fach überhöht · nicht massstabsgetreu':'Aviation weather model · heights exaggerated 50× · not to scale',
+'Grosse Ansicht':'Large view','Ziehen: drehen · Rad: zoomen · Rechtsklick: verschieben':'Drag: rotate · Wheel: zoom · Right-click: pan','Klick auf Wolken, Fronten oder Namen: Erklärung':'Click on clouds, fronts or names: explanation',
+'3D-Modell wird geladen …':'Loading 3D model …','Ebenen':'Layers','Erklärung':'Explanation','Legende':'Legend',
+'Blende die Phänomene einzeln ein und aus. Ein Klick im Modell auf Wolken, Fronten, Pfeile oder Namen öffnet die fliegerischen Details.':'Show and hide the phenomena one by one. Clicking on clouds, fronts, arrows or names in the model opens the aviation details.',
+'Alles einblenden':'Show all','Alles ausblenden':'Hide all','Ansicht anpassen':'Adjust the view','Höhenüberhöhung':'Vertical exaggeration','50-fach':'50×',
+'Querschnitt':'Cross-section','Kein Schnitt':'No cross-section','West–Ost-Schnitt, Blick nach Norden':'West–east section, looking north','Nord–Süd-Schnitt, Blick nach Westen':'North–south section, looking west','Quer zur Warmfront, Blick nach Nordwesten':'Across the warm front, looking north-west',
+'Lage des Schnitts':'Position of the section','Realistische Wolken':'Realistic clouds','Volumenwolken mit Sonnenlicht, Eigenschatten und Wolkenschatten am Boden':'Volumetric clouds with sunlight, self-shadowing and cloud shadows on the ground',
+'Wind, Jetstream, Föhnströmung, Auf- und Abwinde, Blitze':'Wind, jet stream, foehn flow, updraughts and downdraughts, lightning','Ansicht zurücksetzen':'Reset view',
+'Frontsymbole':'Front symbols','Kaltfront, Dreiecke zeigen in Zugrichtung':'Cold front, the triangles point in the direction of movement','Warmfront, Halbkreise zeigen in Zugrichtung':'Warm front, the semicircles point in the direction of movement','Okklusion':'Occluded front','Stationäre Front (im Modell nicht vorhanden)':'Stationary front (not in the model)',
+'Farben im Modell':'Colours in the model','Aufsteigende Luft':'Rising air','Absinkende Luft':'Sinking air','Bodenwind':'Surface wind','Isobaren (4 hPa)':'Isobars (4 hPa)','Jet ab 60 kt':'Jet from 60 kt','Jet ab 100 kt':'Jet from 100 kt','Jetkern ab 140 kt':'Jet core from 140 kt','CAT-Zone':'CAT zone',
+'Nullgradgrenze':'Freezing level','Gefrierender Regen':'Freezing rain','Schnittbild: Kaltluft':'Cross-section: cold air','Schnittbild: Warmluft':'Cross-section: warm air','Schnittbild: Stratosphäre':'Cross-section: stratosphere',
+'Wolken':'Clouds','Wolke':'Cloud','Höhe (Mitteleuropa)':'Height (central Europe)','Fliegerisch':'For pilots',
+'Eiswolke, harmlos; Vorbote einer Warmfront':'Ice cloud, harmless; herald of a warm front','Halo um Sonne oder Mond: die Front naht':'Halo around the sun or moon: the front is approaching',
+'ACSL (Lenticularis) zeigt Leewellen, Ac castellanus kündet Gewitter an':'ACSL (lenticularis) shows lee waves, Ac castellanus heralds thunderstorms','Sonne nur als heller Fleck; Vereisung möglich':'Sun only as a bright patch; icing possible',
+'0,5 bis über 6 km':'0.5 to over 6 km','Dauerniederschlag, IMC, Vereisung':'Continuous precipitation, IMC, icing','0,5–2 km':'0.5–2 km','Leichte Turbulenz, Vereisung möglich':'Light turbulence, icing possible',
+'0–0,6 km':'0–0.6 km','Hochnebel, tiefe Ceiling, Nebel am Boden':'Low stratus, low ceiling, fog on the ground','Basis 0,5–2 km':'Base 0.5–2 km','Thermik, Turbulenz unter und in der Wolke':'Thermals, turbulence below and inside the cloud',
+'bis 6 km und mehr':'up to 6 km and more','Vorstufe des Gewitters':'Early stage of a thunderstorm','Basis 0,5–2 km, Top bis Tropopause':'Base 0.5–2 km, top up to the tropopause','Alle Gefahren: Turbulenz, Vereisung, Hagel, Blitz, Windscherung':'All hazards: turbulence, icing, hail, lightning, wind shear',
+'METAR- und TAF-Codes':'METAR and TAF codes','Bedeutung':'Meaning','Gewitter, z.B. TSRA, +TSRAGR, VCTS':'Thunderstorm, e.g. TSRA, +TSRAGR, VCTS','Cumulonimbus, Towering Cumulus in der Wolkengruppe, z.B. SCT030CB':'Cumulonimbus, towering cumulus in the cloud group, e.g. SCT030CB',
+'Hagel (ab 5 mm), Graupel oder kleiner Hagel':'Hail (5 mm or more), graupel or small hail','Schauer, z.B. SHRA, SHSN':'Showers, e.g. SHRA, SHSN','Gefrierender Regen, gefrierender Niesel':'Freezing rain, freezing drizzle','Gefrierender Nebel':'Freezing fog',
+'Feuchter Dunst (Sicht 1–5 km), Nebel (unter 1 km), trockener Dunst':'Mist (visibility 1–5 km), fog (below 1 km), haze','Böen (Squall)':'Squall','In der Umgebung, 8–16 km vom Flugplatz':'In the vicinity, 8–16 km from the aerodrome','Stark / leicht':'Heavy / light',
+'Sicht ab 10 km, keine Wolken unter 5000 ft (oder höchster MSA), kein Cb oder TCU, kein signifikantes Wetter':'Visibility 10 km or more, no cloud below 5000 ft (or the highest MSA), no Cb or TCU, no significant weather','Keine signifikanten Wolken':'No significant cloud',
+'SIGMET und Significant Weather Chart':'SIGMET and significant weather chart','Begriff':'Term','Einzelne, in Schichten eingebettete Cb, unter 50 % des Gebiets':'Isolated Cb embedded in layers, less than 50 % of the area',
+'Gelegentliche Cb, 50–75 % des Gebiets':'Occasional Cb, 50–75 % of the area','Häufige Cb, über 75 % des Gebiets, kaum Lücken':'Frequent Cb, more than 75 % of the area, hardly any gaps',
+'Eingebettet in andere Wolken, von aussen nicht erkennbar':'Embedded in other cloud, cannot be seen from outside','Gewitter durch Dunst oder Rauch verdeckt':'Thunderstorms obscured by haze or smoke','Gewitterlinie (Squall Line)':'Squall line',
+'Mässige / schwere Turbulenz':'Moderate / severe turbulence','Mässige / schwere Vereisung':'Moderate / severe icing','Obergrenze liegt über dem Kartenbereich':'Top lies above the chart range',
+'Einzelne, nicht eingebettete Cb (ISOL CB) erscheinen auf der WAFC-SWC nicht. Jetstreams werden dort ab 80 kt im Kern eingetragen.':'Isolated, non-embedded Cb (ISOL CB) do not appear on the WAFC SWC. Jet streams are shown there from 80 kt in the core.',
+'GAFOR Schweiz':'GAFOR Switzerland','Lage':'Category','Sicht':'Visibility','Ceiling über Gelände':'Ceiling above terrain','Oscar, offen':'Oscar, open','ab 8 km':'8 km or more','ab 2000 ft':'2000 ft or more',
+'Delta, schwierig':'Delta, difficult','ab 5 km':'5 km or more','ab 1500 ft':'1500 ft or more','Mike, kritisch':'Mike, marginal','ab 2 km':'2 km or more','ab 1000 ft':'1000 ft or more','X-ray, geschlossen':'X-ray, closed','unter 2 km':'below 2 km','unter 1000 ft':'below 1000 ft',
+'ISA-Standardatmosphäre':'ISA standard atmosphere','Fläche':'Level','Höhe':'Altitude','Druck':'Pressure','Temperatur':'Temperature',
+'Lernmodell mit einer erfundenen, typischen Wetterlage. Ersetzt kein offizielles Flugwetter-Briefing.':'Learning model with an invented but typical weather situation. It does not replace an official aviation weather briefing.',
+'Quellen:':'Sources:','MeteoSchweiz Flugwetter-Info':'MeteoSwiss aviation weather info (in German)','meteoblue: Föhn':'meteoblue: foehn',', FAA Advisory Circular 00-24C (Gewitter).':', FAA Advisory Circular 00-24C (thunderstorms).'};
+const A={'3D-Modell des Wettersystems':'3D model of the weather system','Nur das 3D-Modell zeigen, über die ganze Breite':'Show only the 3D model, across the full width','Ansichten':'Views'};
+const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+while((n=w.nextNode())){const t=n.nodeValue.trim();if(t&&T[t]!=null)n.nodeValue=n.nodeValue.replace(t,()=>T[t]);}
+document.querySelectorAll('[aria-label],[title]').forEach(e=>{for(const a of ['aria-label','title']){const v=e.getAttribute(a);if(v&&A[v]!=null)e.setAttribute(a,A[v]);}});
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const LANG=window.WX_LANG==='en'?'en':'de',EN=LANG==='en';
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,t)=>a+(b-a)*t;
+const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
+const RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=11;
+const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const rr=(a,b)=>a+(b-a)*rnd();
+const fmt=(v,d=1)=>{const t=v.toFixed(d);return (EN?t:t.replace('.',',')).replace('-','−');};
+const FLs=km=>'FL'+String(Math.round(km*3280.84/100/5)*5).padStart(3,'0');
+const isaP=m=>m<=11000?1013.25*Math.pow(1-0.0065*m/288.15,5.25588):226.32*Math.exp(-9.80665*(m-11000)/(287.053*216.65));
+const isaT=m=>m<=11000?15-0.0065*m:-56.5;
+/* layout: the area is K times wider and longer than the first version, so the weather systems sit further apart; each system keeps its size */
+const K=1.4,XW=12*K,ZW=8*K,kk=p=>[p[0]*K,p[1]*K];
+
+/* ---------- geography (x east, z south, 1 unit = 100 km, heights in km) ---------- */
+function hsh(x,z){const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s);}
+function vn(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,u=xf*xf*(3-2*xf),v=zf*zf*(3-2*zf);const a=hsh(xi,zi),b=hsh(xi+1,zi),c=hsh(xi,zi+1),d=hsh(xi+1,zi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;}
+function fbm(x,z){let s=0,a=0.5,f=1;for(let i=0;i<4;i++){s+=a*vn(x*f,z*f);f*=2.03;a*=0.5;}return s/0.9375;}
+const coastX=z=>K*(-6.8+0.9*Math.sin(z/K*0.55+1)+0.35*Math.sin(z/K*1.9));
+const landDist=(x,z)=>Math.min(x-coastX(z),K*((Math.hypot((x/K-2.4)/6.4,(z/K-9.7)/3.0)-1)*2.6+0.2*Math.sin(x/K*1.4)));
+const ridgeZ=x=>K*(3.55+0.45*Math.sin(0.42*x/K-0.9));
+const alpsA=x=>3.25*Math.exp(-(((x/K-3.2)/3.7)**4));
+function H(x,z){
+  const ld=landDist(x,z);if(ld<=0)return -0.06;
+  let h=0.1+0.42*fbm(x*0.55+3.1,z*0.55-1.7);
+  const a=alpsA(x);
+  if(a>0.02){const dz=(z-ridgeZ(x))/0.72;h+=a*Math.exp(-dz*dz)*(0.6+0.55*fbm(x*1.6+7,z*1.6));}
+  return h*smooth(0,0.8,ld);
+}
+
+/* ---------- topics ---------- */
+const TOP={
+uebersicht:{s:'Übersicht',t:'So liest du das Modell',c:'#0b5fd0',view:'over',
+ lead:N=>`Ein Ausschnitt von rund 3400 × 2200 km über Westeuropa und den Alpen, bis 14 km Höhe. Die Höhe ist ${N.ex}-fach überhöht, Wolken und Gewitter sind grösser gezeichnet als in Wirklichkeit. Die Wetterlage ist ein erfundenes, aber typisches Beispiel: ein okkludierendes Tief im Norden, sein Warmsektor über Frankreich und der Schweiz und davor Südföhn in den Alpen.`,
+ sec:[['Bedienen',['Ziehen dreht das Modell, Mausrad oder zwei Finger zoomen, rechte Maustaste oder zwei Finger verschieben.','Klick auf Wolken, Fronten, Pfeile oder Namen öffnet die Erklärung. Die Knöpfe unten im Bild fliegen zu den wichtigsten Ansichten.','«Grosse Ansicht» oben rechts blendet die Seitenleiste aus und zeigt das Modell über die ganze Breite. «Normale Ansicht» oder die Esc-Taste holt sie zurück, ebenso ein Klick auf ein Element im Modell.','DE | EN oben rechts wechselt die Sprache.','Unter «Ebenen» blendest du alles einzeln ein und aus. Der Querschnitt schneidet das Modell auf, damit du ins Innere der Fronten und des Föhns siehst.','Die Wolken sind Volumenwolken: Sonnenlicht, Eigenschatten, dunkle Basis und Wolkenschatten am Boden werden aus der Wolkendichte berechnet. Ist dein Gerät zu langsam, schalte unter «Ebenen» die «Realistischen Wolken» aus.']],
+  ['Farben',['Orange Pfeile: aufsteigende Luft. Blaue Pfeile: absinkende Luft. Gelbe Spuren: Bodenwind.','Rot: Warmfront und Warmluft. Blau: Kaltfront und Kaltluft. Violett: Okklusion und Tropopause.','Cyan: Nullgradgrenze. Magenta: Turbulenz in klarer Luft (CAT). Orange Fläche: gefrierender Regen.']],
+  ['Die Lage im Modell',[N=>`Tief im Norden mit ${N.pLow} hPa, Okklusion, Warm- und Kaltfront`,N=>`Hochkeil über der Biskaya (${N.pHA} hPa), Hoch über der Ostsee (${N.pHE} hPa)`,'Gewitter im Warmsektor vor der Kaltfront',N=>`Südföhn über den Alpen, Druckdifferenz Lugano–Zürich ${N.dp} hPa`,N=>`Polarfrontjet um FL300, Tropopause zwischen ${N.trC} und ${N.trS}`]]]},
+tief:{s:'Tief',t:'Tiefdruckgebiet (Zyklone)',c:'#d6453d',view:'tief',layers:['low','isobars'],
+ lead:N=>`Kerndruck im Modell: ${N.pLow} hPa. Am Boden strömt die Luft gegen den Uhrzeigersinn und wegen der Reibung leicht ins Zentrum hinein (Konvergenz). Sie muss aufsteigen, kühlt ab, Wolken und Niederschlag entstehen. In der Höhe fliesst sie wieder ab (Divergenz).`,
+ sec:[['Wetter',['Ausgedehnte, oft mehrschichtige Bewölkung bis in grosse Höhen','Niederschlag, tiefe Wolkenbasis, eingeschränkte Sicht','Kräftiger, böiger Wind: je enger die Isobaren, desto stärker','Lebenslauf nach der Polarfronttheorie: Welle, offener Warmsektor, Okklusion, Auflösung. Das Modell zeigt das Okklusionsstadium.']],
+  ['Gefahren für die Fliegerei',['IMC über grosse Gebiete, Vereisung in Wolken oberhalb der Nullgradgrenze','Turbulenz und Windscherung, besonders an den Fronten und im Gebirge','Höhenmesser: Ohne neue QNH-Einstellung zeigt er im Tief zu viel an, du bist tiefer als angezeigt («Vom Hoch ins Tief, das geht schief»).','Faustregel: 1 hPa entspricht in Bodennähe etwa 27 ft (8 m). 20 hPa ohne Korrektur sind rund 540 ft.']],
+  ['Navigation',['Buys-Ballot: Mit dem Wind im Rücken liegt das Tief auf der Nordhalbkugel links.','Fliegst du auf ein Tief zu, kommt der Wind von links: Rechtsdrift.','Beim Steigen aus der Reibungsschicht dreht der Wind nach rechts und nimmt zu.']],
+  ['So erkennst du es',['Bodenwetterkarte: T (englisch L) mit Kerndruck und geschlossenen Isobaren','Fallender Luftdruck, aufziehende Cirren, zunehmender Wind','GAFOR der Schweizer Routen häufig D, M oder X (siehe Legende)']]]},
+hoch:{s:'Hoch',t:'Hochdruckgebiet (Antizyklone)',c:'#2f6fe0',view:'hoch',layers:['high','isobars'],
+ lead:N=>`Im Modell ein Hochkeil im Südwesten (${N.pHA} hPa) und ein Hoch im Nordosten (${N.pHE} hPa). Die Luft sinkt grossräumig ab (Subsidenz), erwärmt sich dabei trockenadiabatisch und trocknet aus: Wolken lösen sich auf. Am Boden strömt sie im Uhrzeigersinn und leicht nach aussen.`,
+ sec:[['Wetter',['Schwacher Wind, viel Sonne, stabile Schichtung','Absinkinversion meist in 1000–2000 m: darunter Dunst, über dem Meer oft eine Stratocumulus-Decke','Im Winterhalbjahr Hochnebel unter der Inversion, in der Schweiz typisch über dem Mittelland, oft mit Bise (Nordostwind)','Nachts und morgens Strahlungsnebel in Tälern und Senken']],
+  ['Gefahren für die Fliegerei',['Schlechte Schrägsicht im Dunst, besonders gegen die Sonne','Hochnebel und Nebel: Ceiling und Sicht unter den VFR-Minima; Gefahr, nach dem Start unter die Decke gedrückt zu werden','Unterkühlter Stratus und gefrierender Nebel (FZFG): Vereisung','Windscherung an der Inversion beim Steigen und Sinken','Höhenmesser zeigt im Hoch zu wenig an (du bist höher): unkritisch, trotzdem QNH nachführen']],
+  ['So erkennst du es',['Bodenkarte: H mit weiten Isobarenabständen','METAR am Morgen: BR oder FG, BKN oder OVC in 500–1500 ft; am Nachmittag oft NSC oder CAVOK','Radiosondenaufstieg: Temperatur nimmt mit der Höhe zu, das ist die Inversion','Über dem Nebelmeer auf den Bergen meist CAVOK']]]},
+warmfront:{s:'Warmfront',t:'Warmfront',c:'#d93025',view:'wf',layers:['fronts','surf','wfc'],
+ lead:'Warme Luft gleitet über die keilförmig darunterliegende Kaltluft auf. Die Frontfläche ist flach geneigt, etwa 1:100 bis 1:200 (im Modell 1:150). Deshalb kündigt sich die Front bis rund 1000 km im Voraus mit hohen Wolken an (im Modell auf etwa 850 km gestaucht). Die Ansicht «Querschnitt Warmfront» schneidet senkrecht zur Front: Ns, As, Cs und Ci liegen gestaffelt über der Frontfläche, darunter die schraffierte Zone mit gefrierendem Regen.',
+ sec:[['Wolkenfolge vor der Front',['Ci, dann Cs (Halo um Sonne oder Mond), dann As (Sonne wie hinter Milchglas), zuletzt Ns mit Landregen oder Schnee','Die Wolkenbasis sinkt stetig, die Sicht nimmt ab','Niederschlag oft 200–300 km vor der Bodenfront, über Stunden']],
+  ['Beim Durchgang',['Wind dreht nach rechts, z.B. von SE auf SW','Temperatur und Taupunkt steigen','Der Druckfall lässt nach','Danach Warmsektor: St und Sc, Niesel, mässige Sicht']],
+  ['Gefahren für die Fliegerei',['Grossflächig IMC mit tiefen Wolken, Frontnebel','Vereisung in As und Ns','Gefrierender Regen (FZRA) in der Kaltluft vor der Front: Regen aus der warmen Schicht fällt in Luft unter 0 °C. Schwerste Klareisbildung, sofort verlassen.','Eingelagerte Cb, wenn die aufgleitende Warmluft labil ist','Windscherung an der Frontfläche']],
+  ['So erkennst du es',['Bodenkarte: rote Linie mit Halbkreisen in Zugrichtung','TAF: BECMG mit sinkender Wolkenbasis, RA, BR','Zuggeschwindigkeit etwa 10–20 kt, langsamer als Kaltfronten']]]},
+kaltfront:{s:'Kaltfront',t:'Kaltfront',c:'#1f57c8',view:'kf',layers:['fronts','surf','cfc'],
+ lead:'Kalte Luft schiebt sich keilförmig unter die Warmluft und hebt sie rasch an. Die Frontfläche ist steiler, etwa 1:50 bis 1:100 (im Modell 1:80). Das Wolkenband ist schmal, reicht aber sehr hoch. Im «Querschnitt Kaltfront» siehst du den Kaltluftkeil, darüber den Jetstream im Tropopausenbruch und den Sprung der Nullgradgrenze.',
+ sec:[['Wetter an der Front',['Cb-Linie, oft als Böenlinie (SQL): Schauer, Gewitter, Hagel','Windsprung mit Böen, der Wind dreht kräftig nach rechts, z.B. SW auf NW','Temperatursturz, danach steigt der Druck','Rückseite: sehr gute Sicht, Cu und Schauer-Cb in labiler Kaltluft']],
+  ['Zwei Typen',['Anafront (Kaltfront 1. Art): langsam, Aufgleiten auch hinter der Front, breites Niederschlagsband','Katafront (Kaltfront 2. Art): schnell, Wetter vor der Front, heftige Gewitter, rasche Aufklarung']],
+  ['Gefahren für die Fliegerei',['Eingelagerte Cb (EMBD CB) in der Wolkenmasse, von aussen nicht sichtbar','Starke Turbulenz, Windscherung, Böenwalze','Vereisung in Cb und Cu','Die Front kann schneller sein als erwartet: 20–30 kt und mehr']],
+  ['So erkennst du es',['Bodenkarte: blaue Linie mit Dreiecken in Zugrichtung','Isobarenknick an der Front (Trog)','METAR: Windsprung, TSRA, SQ, +SHRA; SIGMET: SQL TS, EMBD TS']]]},
+okklusion:{s:'Okklusion',t:'Okklusion',c:'#8237b3',view:'tief',layers:['fronts','wfc'],
+ lead:'Die schnellere Kaltfront holt die Warmfront ein und hebt die Warmluft vom Boden ab. Am Okklusionspunkt treffen Warm-, Kalt- und Okklusionsfront zusammen.',
+ sec:[['Zwei Typen',['Warme Okklusion: Die nachfolgende Kaltluft ist wärmer als die vorausliegende, die Front verhält sich wie eine Warmfront.','Kalte Okklusion: Die nachfolgende Kaltluft ist kälter, die Front verhält sich wie eine Kaltfront.']],
+  ['Wetter und Gefahren',['Mischung aus Warm- und Kaltfrontwetter: Ns mit eingelagerten Cb','Vereisung in mächtigen Wolkenschichten','Rund um den Okklusionspunkt oft die stärkste Wetteraktivität','Das Wolkenband wickelt sich spiralförmig um das Tiefzentrum, im Satellitenbild als Kommawolke']],
+  ['So erkennst du es',['Bodenkarte: violette Linie mit abwechselnd Dreiecken und Halbkreisen']]]},
+warmsektor:{s:'Warmsektor',t:'Warmsektor',c:'#b5531f',view:'kf',layers:['fronts','surf'],
+ lead:'Der Keil feuchtwarmer Luft zwischen Warm- und Kaltfront. Im «Querschnitt Kaltfront» siehst du links den steilen Kaltluftkeil, in der Mitte den Warmsektor und rechts den Anstieg der Warmfrontfläche. Im Modell liegen hier auch die Gewitterzelle und der Südföhn über den Alpen.',
+ sec:[['Wetter',['Im Winter: St und Sc, Niesel (DZ), Nebel, schlechte Sicht','Im Sommer: schwül und labil, Wärmegewitter vor der Kaltfront','In den Alpen ist Südföhn typisch, bevor die Kaltfront eintrifft']],
+  ['Gefahren für die Fliegerei',['Tiefe Wolkenbasis über grossem Gebiet, Hügel in Wolken (CFIT-Risiko)','Präfrontale Gewitter und Böenlinien vor der Kaltfront']]]},
+gewitter:{s:'Gewitter',t:'Gewitter (Cumulonimbus)',c:'#4b5a70',view:'cb',layers:['cb'],
+ lead:N=>`Gezeigt ist eine Multizelle: im Süden die junge Zelle im Cumulusstadium, in der Mitte die reife Zelle, im Norden eine zerfallende. Der Amboss breitet sich an der Tropopause (hier um ${N.trW}) aus. Zutaten: Feuchte, labile Schichtung und ein Auslöser wie Thermik, Front, Gebirge oder Konvergenz.`,
+ sec:[['Lebenszyklus, je Zelle etwa 30–60 Minuten',['Cumulusstadium: nur Aufwinde, die Wolke wächst rasch (TCU)','Reifestadium: Auf- und Abwinde, Niederschlag erreicht den Boden, Blitze, Hagel, Böenfront, Amboss an der Tropopause','Auflösungsstadium: Abwinde überwiegen, der Amboss bleibt zurück']],
+  ['Gefahren für die Fliegerei',['Starke bis extreme Turbulenz, Auf- und Abwinde von mehreren tausend ft/min','Downburst und Microburst (unter 4 km Durchmesser): im Anflug erst Gegenwind und Fahrtzunahme, dann Abwind und Rückenwind mit Fahrtverlust','Hagel, auch unter dem Amboss weit weg vom Kern','Starke Vereisung, vor allem zwischen 0 °C und −20 °C','Blitzschlag, häufig in der Nähe der Nullgradgrenze','Die Böenfront läuft der Zelle oft weit voraus, mit Windscherung am Boden','Druckschwankungen verfälschen den Höhenmesser']],
+  ['Ausweichen (Faustregeln nach FAA AC 00-24C)',['Starke Gewitter mit mindestens 20 NM Abstand umfliegen, das gilt auch für den Amboss','Nie unter dem Amboss durchfliegen und nie zwischen nahe beieinander liegenden Zellen','Über ein Gewitter hinweg mindestens 1000 ft pro 10 kt Wind an der Wolkenobergrenze','Gewitter mit Tops über 35 000 ft gelten als extrem gefährlich']],
+  ['So erkennst du es',['METAR und TAF: TS, TSRA, +TSRAGR, VCTS, FEW030CB, TCU, PROB30 TEMPO TSRA','SIGMET: OBSC TS, EMBD TS, FRQ TS, SQL TS, mit Hagel +GR','SWC: ISOL, OCNL, FRQ oder EMBD CB mit Unter- und Obergrenze, XXX = über dem Kartenbereich','Radar und Blitzdaten; Overshooting Tops im Satellitenbild']]]},
+foehn:{s:'Föhn',t:'Föhn',c:'#b96208',view:'foehn',layers:['foehn'],
+ lead:'Südföhn: Eine Südströmung muss über die Alpen. Auf der Südseite wird die Luft gehoben, kühlt ab und regnet sich aus (Stau). Auf der Nordseite sinkt sie trocken ab und erwärmt sich um rund 1 °C pro 100 m: warm, trocken, böig.',
+ calc:true,
+ sec:[['Was du im Modell siehst',['Stau auf der Südseite: Wolken ab dem Kondensationsniveau, Stauniederschlag im Tessin','Föhnmauer: Wolkenwand über dem Kamm, die sich im Lee auflöst','Föhnfenster: wolkenfreie Lücke nördlich der Alpen, ausgezeichnete Sicht','Leewellen mit Lenticularis (ACSL, «Föhnfische»), oft übereinander gestapelt','Rotoren unter den Wellenkämmen, teils mit zerfetzten Rotorwolken']],
+  ['Gefahren für die Fliegerei',['Schwere Turbulenz in den Rotoren und im Lee der Kämme','Starke Fallwinde: Die Steigleistung reicht im Lee oft nicht','Windscherung und Böen in den Föhntälern, auch im Anflug','Südseite in Wolken: IMC, Vereisung, Pässe zu','Höhenmesser in Leewellen und bei starkem Wind unzuverlässig']],
+  ['Faustregeln im Gebirge',['Kämme mit grosszügigem Abstand und im 45°-Winkel anfliegen, damit eine Umkehr jederzeit möglich ist','Im Lee mit Abwind rechnen, die Rotorzone unterhalb der Kammhöhe meiden','Lenticularis zeigen Wellen an: darunter ist mit Rotoren zu rechnen']],
+  ['So erkennst du es',[N=>`Druckdifferenz Süd–Nord, z.B. Lugano–Zürich: je grösser, desto stärker der Föhn. Im Modell: ${N.dp} hPa.`,'Föhnknie: Die Isobaren knicken und drängen sich über dem Alpenkamm','METAR auf der Nordseite: hohe Temperatur, tiefer Taupunkt, Böen, z.B. 18015G35KT','Nordföhn ist das Gegenstück bei Nordströmung, dann ist es im Tessin warm und trocken']]]},
+jet:{s:'Jetstream',t:'Jetstream und CAT',c:'#b55300',view:'jet',layers:['jet'],
+ lead:'Ein Starkwindband knapp unter der Tropopause, über der Polarfront, angetrieben vom grossen Temperaturgegensatz zwischen Polar- und Warmluft. Im Modell: Polarfrontjet mit Kern um FL300 und einem Jetstreak bis 160 kt, dazu ein Stück Subtropenjet um FL380.',
+ sec:[['Kennzahlen',['WMO-Definition: Wind ab 60 kt. Auf der WAFC-SWC eingetragen, wenn der Kern 80 kt erreicht','Kern meist 100–200 kt, tausende Kilometer lang, einige hundert Kilometer breit, wenige Kilometer dick','Polarfrontjet etwa FL250–FL350, Subtropenjet etwa FL350–FL450']],
+  ['CAT, Turbulenz in klarer Luft',['Am häufigsten auf der polwärtigen, kalten Seite sowie über und unter dem Kern','Verstärkt in Trögen, bei starker Krümmung und an Jetstreaks','Faustregel: vertikale Windscherung ab etwa 6 kt pro 1000 ft oder horizontale ab etwa 40 kt auf 150 NM deutet auf CAT','Im Radar nicht sichtbar: PIREPs und SIGMET SEV TURB beachten']],
+  ['Fliegerisch',['Ostwärts den Rückenwind nutzen, westwärts dem Kern ausweichen','Bei CAT die Höhe um einige tausend ft wechseln oder seitlich ausweichen, meist auf die warme Seite','Hinweise: Cirrusbänder mit scharfer Kante, Jetstream-Cirren']],
+  ['Auf der SWC',['Dicke Linie mit Pfeil und Windfahnen (Dreieck 50 kt, Strich 10 kt, halber Strich 5 kt), dazu die Flugfläche des Kerns','Doppelstriche markieren Änderungen um 20 kt oder 3000 ft','Ab 120 kt steht die Schicht dabei, in der der Wind mindestens 80 kt beträgt, z.B. FL250/380']]]},
+tropo:{s:'Tropopause',t:'Tropopause',c:'#6a4fc0',view:'jet',layers:['tropo'],
+ lead:N=>`Die Obergrenze der Troposphäre, darüber liegt die sehr stabile Stratosphäre. Im Modell liegt sie auf der kalten Seite bei ${N.trC}, in der Warmluft bei ${N.trW} und im Süden bei ${N.trS}. Im Bruch zwischen tiefer und hoher Tropopause liegt der Jetstream.`,
+ sec:[['Kennzahlen',['ISA: 11 000 m (36 089 ft), −56,5 °C','In Wirklichkeit über den Polen etwa 8 km, in mittleren Breiten 9–13 km, in den Tropen 16–17 km','Im Sommer und in Warmluft höher, im Winter und in Kaltluft tiefer']],
+  ['Bedeutung',['Das Wetter endet meist an der Tropopause, der Cb-Amboss breitet sich dort aus','Overshooting Tops durchstossen sie: ein Zeichen für sehr starke Aufwinde','Tropopausenbruch und -falte: Stratosphärenluft greift weit herab, oft mit CAT','Darüber kaum noch Temperaturabnahme; Kondensstreifen bilden sich meist erst in sehr kalter Luft, also nahe der Tropopause']],
+  ['Auf der SWC',['Höhe als Flugfläche in Kästchen, z.B. [340]','Tief- und Hochpunkte der Tropopause sind eigens markiert']]]},
+nullgrad:{s:'Nullgradgrenze',t:'Nullgradgrenze und Vereisung',c:'#0f7f9c',view:'wf',layers:['fzl'],
+ lead:N=>`Die Höhe der 0-°C-Isotherme. Im Warmsektor liegt sie im Modell bei ${N.fzW}, in der Kaltluft bei ${N.fzC}. Die Alpengipfel ragen über sie hinaus. Die feinen Linien darüber zeigen die −20-°C-Fläche.`,
+ sec:[['Vereisung',['Nur in Wolken oder Niederschlag mit unterkühltem Wasser, vor allem zwischen 0 °C und −20 °C','Klareis: grosse Tropfen knapp unter 0 °C, häufig in Cu, Cb und gefrierendem Regen; schwer und schlecht sichtbar','Raueis: kleine Tropfen, tiefere Temperaturen, eher in Schichtwolken','Mischeis liegt dazwischen']],
+  ['Gefrierender Regen',['Vor der Warmfront fällt Regen aus der warmen Schicht in Kaltluft unter 0 °C, bleibt flüssig und gefriert beim Auftreffen','Die schwerste Form der Vereisung: sofort verlassen, zurück oder, wenn sicher möglich, in die wärmere Schicht darüber steigen','Im Modell als orange Zone unter der Warmfrontfläche']],
+  ['Fliegerisch',['Vor dem Flug die Nullgradgrenze mit den Wolkenschichten vergleichen: liegt sie tief, bleibt wenig Raum zwischen Gelände und Vereisungszone','Vergaservereisung ist davon unabhängig, auch bei deutlich positiven Temperaturen und hoher Feuchte','Ohne Zulassung für bekannte Vereisung nicht in solche Bedingungen einfliegen']],
+  ['So erkennst du es',['METAR und TAF: FZRA, FZDZ, FZFG','Prognosekarten: Freezing Level als Flugfläche','SIGMET: SEV ICE, SEV ICE (FZRA)']]]},
+wind:{s:'Wind',t:'Isobaren und Wind',c:'#7d6500',view:'karte',layers:['isobars','wind'],
+ lead:'Weisse Linien: Isobaren im Abstand von 4 hPa, auf Meereshöhe reduziert. Gelbe Spuren: Bodenwind. Je enger die Isobaren, desto stärker der Wind.',
+ sec:[['Physik',['Über der Reibungsschicht weht der Wind etwa parallel zu den Isobaren (geostrophisch), auf der Nordhalbkugel mit dem tiefen Druck links','Am Boden bremst die Reibung: Über Land weht der Wind um etwa 30°, über dem Meer um etwa 10–15° zum tiefen Druck hin','Deshalb dreht der Wind beim Steigen nach rechts und nimmt zu, beim Sinken nach links']],
+  ['Fliegerisch',['Starker Gradientwind: Turbulenz in Bodennähe und im Lee von Hindernissen','Isobarenknick bedeutet Front oder Trog: Windsprung','Föhnknie über den Alpen: gedrängte Isobaren, starker Wind über dem Kamm']],
+  ['So erkennst du es',['Bodenwetterkarte (Analyse und Prognose), QNH-Karte','METAR: Wind in Grad und kt, Böen mit G']]]},
+isa:{s:'Höhenmesser',t:'Höhenmesser und ISA',c:'#3d5068',view:'over',layers:['scale'],
+ lead:'Die Skala in der Ecke zeigt Flugflächen mit Druck und ISA-Temperatur. Flugflächen beziehen sich auf 1013,25 hPa, ihre wahre Höhe schwankt mit Druck und Temperatur.',
+ sec:[['ISA',['Meereshöhe: 1013,25 hPa und +15 °C','Abnahme 6,5 °C pro km (rund 2 °C pro 1000 ft) bis 11 km, darüber −56,5 °C','Der Druck nimmt in Bodennähe um rund 1 hPa pro 27 ft ab']],
+  ['Einstellungen',['QNH: Höhe über Meer, unterhalb der Übergangshöhe (in Zürich 7000 ft)','QFE: Höhe über dem Flugplatz','Standard 1013,25 hPa: Flugflächen oberhalb der Übergangsfläche']],
+  ['Fehler',['Tiefer Druck: Ohne neue QNH-Einstellung zeigt der Höhenmesser zu viel an','Kalte Luft: Die wahre Höhe liegt tiefer als angezeigt, rund 4 % pro 10 °C unter ISA','Merksatz: Vom Hoch ins Tief und von warm zu kalt bist du tiefer, als du denkst']]]}
+};
+/* ---------- English texts (same keys as TOP) ---------- */
+const TOP_EN={
+uebersicht:{s:'Overview',t:'How to read the model',
+ lead:N=>`An area of about 3,400 × 2,200 km over Western Europe and the Alps, up to 14 km altitude. Heights are exaggerated ${N.ex} times, and clouds and thunderstorms are drawn larger than in reality. The weather situation is invented but typical: an occluding low in the north, its warm sector over France and Switzerland, and ahead of it south foehn in the Alps.`,
+ sec:[['How to use',['Drag to rotate the model, use the mouse wheel or two fingers to zoom, the right mouse button or two fingers to pan.','Click on clouds, fronts, arrows or names to open the explanation. The buttons at the bottom of the picture fly to the most important views.','“Large view” at the top right hides the side panel and shows the model across the full width. “Normal view” or the Esc key brings the panel back, and so does clicking on something in the model.','DE | EN at the top right switches the language.','Under “Layers” you can show and hide everything individually. The cross-section cuts the model open so you can look inside the fronts and the foehn.','The clouds are volumetric: sunlight, self-shadowing, dark cloud bases and cloud shadows on the ground are calculated from the cloud density. If your device is too slow, switch off “Realistic clouds” under “Layers”.']],
+  ['Colours',['Orange arrows: rising air. Blue arrows: sinking air. Yellow traces: surface wind.','Red: warm front and warm air. Blue: cold front and cold air. Purple: occlusion and tropopause.','Cyan: freezing level. Magenta: clear-air turbulence (CAT). Orange area: freezing rain.']],
+  ['The situation in the model',[N=>`Low in the north with ${N.pLow} hPa, occlusion, warm front and cold front`,N=>`Ridge of high pressure over the Bay of Biscay (${N.pHA} hPa), high over the Baltic Sea (${N.pHE} hPa)`,'Thunderstorms in the warm sector ahead of the cold front',N=>`South foehn over the Alps, pressure difference Lugano–Zurich ${N.dp} hPa`,N=>`Polar front jet around FL300, tropopause between ${N.trC} and ${N.trS}`]]]},
+tief:{s:'Low',t:'Low-pressure area (cyclone)',
+ lead:N=>`Central pressure in the model: ${N.pLow} hPa. At the surface the air flows anticlockwise and, because of friction, slightly into the centre (convergence). It has to rise and cools, and clouds and precipitation form. Aloft it flows out again (divergence).`,
+ sec:[['Weather',['Extensive cloud, often in several layers and up to great heights','Precipitation, low cloud base, reduced visibility','Strong, gusty wind: the tighter the isobars, the stronger the wind','Life cycle according to the polar front theory: wave, open warm sector, occlusion, decay. The model shows the occlusion stage.']],
+  ['Hazards for aviation',['IMC over large areas, icing in cloud above the freezing level','Turbulence and wind shear, especially at the fronts and in the mountains','Altimeter: without a new QNH setting it over-reads in a low, so you are lower than indicated (“From high to low, look out below”).','Rule of thumb: near the ground 1 hPa equals about 27 ft (8 m). 20 hPa without correction is about 540 ft.']],
+  ['Navigation',['Buys Ballot’s law: in the northern hemisphere, with your back to the wind, the low is on your left.','Flying towards a low, the wind comes from the left: you drift to the right.','Climbing out of the friction layer, the wind veers (turns to the right) and increases.']],
+  ['How to recognise it',['Surface chart: L (on German charts T) with the central pressure and closed isobars','Falling pressure, cirrus moving in, increasing wind','GAFOR for the Swiss routes often D, M or X (see legend)']]]},
+hoch:{s:'High',t:'High-pressure area (anticyclone)',
+ lead:N=>`In the model, a ridge in the south-west (${N.pHA} hPa) and a high in the north-east (${N.pHE} hPa). The air subsides over a large area, warms dry-adiabatically and dries out: clouds dissolve. At the surface it flows clockwise and slightly outwards.`,
+ sec:[['Weather',['Light wind, plenty of sunshine, stable layering','Subsidence inversion usually at 1000–2000 m: haze below it, over the sea often a stratocumulus deck','In the winter half-year low stratus under the inversion, in Switzerland typically over the Swiss Plateau, often with bise (north-east wind)','At night and in the morning radiation fog in valleys and hollows']],
+  ['Hazards for aviation',['Poor slant visibility in haze, especially into the sun','Low stratus and fog: ceiling and visibility below VFR minima; risk of being pushed under the cloud deck after take-off','Supercooled stratus and freezing fog (FZFG): icing','Wind shear at the inversion when climbing and descending','In a high the altimeter under-reads (you are higher): not critical, but keep the QNH up to date']],
+  ['How to recognise it',['Surface chart: H with widely spaced isobars','Morning METAR: BR or FG, BKN or OVC at 500–1500 ft; in the afternoon often NSC or CAVOK','Radiosonde ascent: the temperature increases with height, that is the inversion','Above the sea of fog in the mountains usually CAVOK']]]},
+warmfront:{s:'Warm front',t:'Warm front',
+ lead:'Warm air glides up over the wedge of cold air beneath it. The frontal surface has a shallow slope, about 1:100 to 1:200 (1:150 in the model). That is why the front announces itself with high cloud up to about 1000 km ahead (compressed to about 850 km in the model). The “Warm front cross-section” view cuts perpendicular to the front: Ns, As, Cs and Ci are staggered above the frontal surface, with the hatched freezing-rain zone below.',
+ sec:[['Cloud sequence ahead of the front',['Ci, then Cs (halo around the sun or moon), then As (sun as if behind frosted glass), finally Ns with steady rain or snow','The cloud base lowers steadily and the visibility decreases','Precipitation often 200–300 km ahead of the surface front, lasting for hours']],
+  ['As the front passes',['The wind veers, e.g. from SE to SW','Temperature and dew point rise','The pressure stops falling','Then the warm sector: St and Sc, drizzle, moderate visibility']],
+  ['Hazards for aviation',['Widespread IMC with low cloud, frontal fog','Icing in As and Ns','Freezing rain (FZRA) in the cold air ahead of the front: rain from the warm layer falls into air below 0 °C. The most severe clear ice, leave immediately.','Embedded Cb when the overrunning warm air is unstable','Wind shear at the frontal surface']],
+  ['How to recognise it',['Surface chart: red line with semicircles pointing in the direction of movement','TAF: BECMG with lowering cloud base, RA, BR','Moves at about 10–20 kt, slower than cold fronts']]]},
+kaltfront:{s:'Cold front',t:'Cold front',
+ lead:'Cold air pushes in as a wedge under the warm air and lifts it rapidly. The frontal surface is steeper, about 1:50 to 1:100 (1:80 in the model). The cloud band is narrow but reaches very high. In the “Cold front cross-section” you see the cold air wedge, above it the jet stream in the tropopause break, and the jump in the freezing level.',
+ sec:[['Weather at the front',['Cb line, often as a squall line (SQL): showers, thunderstorms, hail','Wind shift with gusts, the wind veers sharply, e.g. from SW to NW','Temperature drop, then the pressure rises','Behind the front: very good visibility, Cu and shower Cb in unstable cold air']],
+  ['Two types',['Ana front (cold front of the first kind): slow, warm air also glides up behind the front, wide band of precipitation','Kata front (cold front of the second kind): fast, weather ahead of the front, violent thunderstorms, rapid clearing']],
+  ['Hazards for aviation',['Embedded Cb (EMBD CB) in the cloud mass, not visible from outside','Severe turbulence, wind shear, roll cloud','Icing in Cb and Cu','The front can move faster than expected: 20–30 kt and more']],
+  ['How to recognise it',['Surface chart: blue line with triangles pointing in the direction of movement','Kink in the isobars at the front (trough)','METAR: wind shift, TSRA, SQ, +SHRA; SIGMET: SQL TS, EMBD TS']]]},
+okklusion:{s:'Occlusion',t:'Occlusion',
+ lead:'The faster cold front catches up with the warm front and lifts the warm air off the ground. At the triple point the warm front, the cold front and the occluded front meet.',
+ sec:[['Two types',['Warm occlusion: the cold air behind is warmer than the cold air ahead, and the front behaves like a warm front.','Cold occlusion: the cold air behind is colder, and the front behaves like a cold front.']],
+  ['Weather and hazards',['A mix of warm front and cold front weather: Ns with embedded Cb','Icing in thick cloud layers','The strongest weather activity is often around the triple point','The cloud band wraps around the centre of the low in a spiral, seen on satellite images as a comma cloud']],
+  ['How to recognise it',['Surface chart: purple line with alternating triangles and semicircles']]]},
+warmsektor:{s:'Warm sector',t:'Warm sector',
+ lead:'The wedge of warm, moist air between the warm front and the cold front. In the “Cold front cross-section” you see the steep cold air wedge on the left, the warm sector in the middle and the rising warm front surface on the right. In the model the thunderstorm cell and the south foehn over the Alps are here as well.',
+ sec:[['Weather',['In winter: St and Sc, drizzle (DZ), fog, poor visibility','In summer: humid and unstable, heat thunderstorms ahead of the cold front','In the Alps south foehn is typical before the cold front arrives']],
+  ['Hazards for aviation',['Low cloud base over a large area, hills in cloud (CFIT risk)','Pre-frontal thunderstorms and squall lines ahead of the cold front']]]},
+gewitter:{s:'Thunderstorm',t:'Thunderstorm (cumulonimbus)',
+ lead:N=>`The model shows a multicell storm: in the south the young cell in the cumulus stage, in the middle the mature cell, in the north a dissipating one. The anvil spreads out at the tropopause (here around ${N.trW}). Ingredients: moisture, unstable layering and a trigger such as thermals, a front, mountains or convergence.`,
+ sec:[['Life cycle, about 30–60 minutes per cell',['Cumulus stage: updraughts only, the cloud grows rapidly (TCU)','Mature stage: updraughts and downdraughts, precipitation reaches the ground, lightning, hail, gust front, anvil at the tropopause','Dissipating stage: downdraughts dominate, the anvil is left behind']],
+  ['Hazards for aviation',['Severe to extreme turbulence, updraughts and downdraughts of several thousand ft/min','Downburst and microburst (less than 4 km across): on approach first a headwind and airspeed gain, then a downdraught and tailwind with loss of airspeed','Hail, also under the anvil far away from the core','Severe icing, above all between 0 °C and −20 °C','Lightning strikes, often near the freezing level','The gust front often runs far ahead of the cell, with wind shear near the ground','Pressure fluctuations make the altimeter read wrong']],
+  ['Avoidance (rules of thumb from FAA AC 00-24C)',['Avoid severe thunderstorms by at least 20 NM, and this includes the anvil','Never fly under the anvil and never between cells that are close together','When flying over a thunderstorm, clear the top by at least 1000 ft for every 10 kt of wind at the cloud top','Thunderstorms with tops above 35,000 ft count as extremely hazardous']],
+  ['How to recognise it',['METAR and TAF: TS, TSRA, +TSRAGR, VCTS, FEW030CB, TCU, PROB30 TEMPO TSRA','SIGMET: OBSC TS, EMBD TS, FRQ TS, SQL TS, with hail TSGR','SWC: ISOL, OCNL, FRQ or EMBD CB with base and top, XXX = above the chart range','Radar and lightning data; overshooting tops on satellite images']]]},
+foehn:{s:'Foehn',t:'Foehn',
+ lead:'South foehn: a southerly flow has to cross the Alps. On the south side the air is lifted, cools and rains out (Stau). On the north side it descends dry and warms by about 1 °C per 100 m: warm, dry and gusty.',
+ sec:[['What you see in the model',['Stau on the south side: cloud from the condensation level upwards, upslope rain in Ticino','Foehn wall: a wall of cloud over the ridge that dissolves in the lee','Foehn gap: a cloud-free gap north of the Alps with excellent visibility','Lee waves with lenticular clouds (ACSL, “foehn fish”), often stacked on top of each other','Rotors under the wave crests, sometimes with ragged rotor clouds']],
+  ['Hazards for aviation',['Severe turbulence in the rotors and in the lee of the ridges','Strong downslope winds: in the lee the climb performance is often not enough','Wind shear and gusts in the foehn valleys, also on approach','South side in cloud: IMC, icing, passes closed','Altimeter unreliable in lee waves and strong wind']],
+  ['Rules of thumb in the mountains',['Approach ridges with generous clearance and at a 45° angle, so that you can turn away at any time','Expect downdraughts in the lee and avoid the rotor zone below ridge height','Lenticular clouds indicate waves: expect rotors below them']],
+  ['How to recognise it',[N=>`Pressure difference south–north, e.g. Lugano–Zurich: the larger it is, the stronger the foehn. In the model: ${N.dp} hPa.`,'Foehn knee: the isobars bend and crowd together over the main Alpine ridge','METAR on the north side: high temperature, low dew point, gusts, e.g. 18015G35KT','North foehn is the counterpart with a northerly flow; then it is warm and dry in Ticino']]]},
+jet:{s:'Jet stream',t:'Jet stream and CAT',
+ lead:'A band of strong wind just below the tropopause, above the polar front, driven by the large temperature contrast between polar air and warm air. In the model: polar front jet with its core around FL300 and a jet streak of up to 160 kt, plus a section of the subtropical jet around FL380.',
+ sec:[['Key figures',['WMO definition: wind of 60 kt or more. Shown on the WAFC SWC when the core reaches 80 kt','Core usually 100–200 kt, thousands of kilometres long, a few hundred kilometres wide and a few kilometres thick','Polar front jet about FL250–FL350, subtropical jet about FL350–FL450']],
+  ['CAT, clear-air turbulence',['Most frequent on the poleward, cold side and above and below the core','Stronger in troughs, with strong curvature and at jet streaks','Rule of thumb: vertical wind shear of about 6 kt per 1000 ft or more, or horizontal shear of about 40 kt per 150 NM or more, points to CAT','Not visible on radar: watch PIREPs and SIGMET SEV TURB']],
+  ['For pilots',['Use the tailwind eastbound, avoid the core westbound','In CAT change altitude by a few thousand ft or deviate sideways, usually towards the warm side','Clues: cirrus bands with a sharp edge, jet stream cirrus']],
+  ['On the SWC',['Thick line with an arrow and wind barbs (pennant 50 kt, full barb 10 kt, half barb 5 kt), plus the flight level of the core','Double bars mark changes of 20 kt or 3000 ft','From 120 kt the layer in which the wind is at least 80 kt is added, e.g. FL250/380']]]},
+tropo:{s:'Tropopause',t:'Tropopause',
+ lead:N=>`The upper boundary of the troposphere; above it lies the very stable stratosphere. In the model it is at ${N.trC} on the cold side, at ${N.trW} in the warm air and at ${N.trS} in the south. The jet stream lies in the break between the low and the high tropopause.`,
+ sec:[['Key figures',['ISA: 11,000 m (36,089 ft), −56.5 °C','In reality about 8 km over the poles, 9–13 km in mid-latitudes and 16–17 km in the tropics','Higher in summer and in warm air, lower in winter and in cold air']],
+  ['Why it matters',['The weather usually ends at the tropopause, and the Cb anvil spreads out there','Overshooting tops punch through it: a sign of very strong updraughts','Tropopause break and fold: stratospheric air reaches far down, often with CAT','Above it the temperature hardly decreases any more; contrails usually only form in very cold air, i.e. close to the tropopause']],
+  ['On the SWC',['Height as a flight level in boxes, e.g. [340]','Low and high points of the tropopause are marked separately']]]},
+nullgrad:{s:'Freezing level',t:'Freezing level and icing',
+ lead:N=>`The height of the 0 °C isotherm. In the model it is at ${N.fzW} in the warm sector and at ${N.fzC} in the cold air. The Alpine peaks rise above it. The fine lines above it show the −20 °C surface.`,
+ sec:[['Icing',['Only in cloud or precipitation with supercooled water, mainly between 0 °C and −20 °C','Clear ice: large droplets just below 0 °C, common in Cu, Cb and freezing rain; heavy and hard to see','Rime ice: small droplets, lower temperatures, more likely in layer cloud','Mixed ice lies in between']],
+  ['Freezing rain',['Ahead of the warm front, rain from the warm layer falls into cold air below 0 °C, stays liquid and freezes on impact','The most severe form of icing: leave immediately, turn back or, if it can be done safely, climb into the warmer layer above','Shown in the model as an orange zone under the warm front surface']],
+  ['For pilots',['Before the flight compare the freezing level with the cloud layers: if it is low, there is little room between the terrain and the icing zone','Carburettor icing is independent of this, even at clearly positive temperatures and high humidity','Without approval for flight into known icing, do not fly into such conditions']],
+  ['How to recognise it',['METAR and TAF: FZRA, FZDZ, FZFG','Forecast charts: freezing level as a flight level','SIGMET: SEV ICE, SEV ICE (FZRA)']]]},
+wind:{s:'Wind',t:'Isobars and wind',
+ lead:'White lines: isobars every 4 hPa, reduced to sea level. Yellow traces: surface wind. The tighter the isobars, the stronger the wind.',
+ sec:[['Physics',['Above the friction layer the wind blows roughly parallel to the isobars (geostrophic wind), in the northern hemisphere with low pressure on the left','At the surface friction slows it down: over land the wind blows about 30°, over the sea about 10–15° across the isobars towards low pressure','That is why the wind veers and increases when you climb, and backs when you descend']],
+  ['For pilots',['Strong gradient wind: turbulence near the ground and in the lee of obstacles','A kink in the isobars means a front or trough: wind shift','Foehn knee over the Alps: crowded isobars, strong wind over the ridge']],
+  ['How to recognise it',['Surface chart (analysis and forecast), QNH chart','METAR: wind in degrees and kt, gusts with G']]]},
+isa:{s:'Altimeter',t:'Altimeter and ISA',
+ lead:'The scale in the corner shows flight levels with pressure and ISA temperature. Flight levels refer to 1013.25 hPa; their true height varies with pressure and temperature.',
+ sec:[['ISA',['Sea level: 1013.25 hPa and +15 °C','Decrease of 6.5 °C per km (about 2 °C per 1000 ft) up to 11 km, above that −56.5 °C','Near the ground the pressure decreases by about 1 hPa per 27 ft']],
+  ['Settings',['QNH: altitude above sea level, below the transition altitude (7000 ft in Zurich)','QFE: height above the aerodrome','Standard 1013.25 hPa: flight levels above the transition level']],
+  ['Errors',['Low pressure: without a new QNH setting the altimeter over-reads','Cold air: the true altitude is lower than indicated, about 4 % per 10 °C below ISA','Mnemonic: from high to low and from hot to cold, look out below']]]}
+};
+if(EN)for(const k in TOP_EN)Object.assign(TOP[k],TOP_EN[k]);
+const B=['terrain','labels','scale'];
+const VIEWS={
+ over:{t:'Übersicht',c:[0,3,0.5*K],o:[7*K,15*K,20*K],fit:11,topic:'uebersicht',show:B.concat(['isobars','wind','low','high','fronts','wfc','cfc','cb','foehn','jet','tropo'])},
+ tief:{t:'Tief & Fronten',c:[-1.8*K,2,-1.6*K],o:[3*K,17*K,11.5*K],topic:'tief',show:B.concat(['isobars','wind','low','fronts','wfc','cfc'])},
+ kf:{t:'Querschnitt Kaltfront',ex:0.8,c:[-4*K,6,0],o:[0,1.4,13],topic:'kaltfront',sec:['ns',0],show:B.concat(['isobars','fronts','surf','cfc','fzl','jet','tropo'])},
+ wf:{t:'Querschnitt Warmfront',ex:0.8,c:[5.76*K,6,-2.11*K],o:[9.44,1.4,8.94],sh:2.4,topic:'warmfront',sec:['wf'],show:B.concat(['isobars','fronts','surf','wfc','fzl','jet','tropo'])},
+ cb:{t:'Gewitter',c:[-0.9*K,5.5,0.9*K],o:[-3.6,2.2,10.4],topic:'gewitter',show:B.concat(['isobars','fronts','cb','tropo'])},
+ foehn:{t:'Föhn-Querschnitt',ex:0.8,c:[3.1*K,3.2,ridgeZ(3.2*K)-0.74],o:[9.5,1.4,0.3],topic:'foehn',sec:['we',3.2*K],show:B.concat(['isobars','foehn'])},
+ hoch:{t:'Hoch & Inversion',c:[-10.4*K+1,1.5,6.6*K-1.2],o:[6.5,6,8],topic:'hoch',show:B.concat(['isobars','wind','high'])},
+ jet:{t:'Jetstream & Tropopause',c:[-1.5*K,9,-1.5*K],o:[10*K,8*K,15*K],topic:'jet',show:B.concat(['fronts','surf','jet','tropo'])},
+ karte:{t:'Bodenkarte',c:[0,0,0],o:[0,29*K,0.01],fit:0.3,topic:'wind',show:['terrain','labels','isobars','fronts','wind','low','high']}
+};
+const LAYERS=[
+ ['Druck und Wind',[['isobars','Isobaren, Hoch und Tief','Bodendruck alle 4 hPa','wind','#f4f8ff'],['wind','Bodenwind','Strömung um Hoch und Tief','wind','#ffd23f']]],
+ ['Druckgebilde',[['low','Tiefdruckgebiet','Konvergenz, Hebung, Divergenz','tief','#ff6b35'],['high','Hochdruckgebiet','Absinken, Inversion, Hochnebel','hoch','#3a86ff']]],
+ ['Fronten',[['fronts','Frontlinien am Boden','Warm-, Kalt- und Okklusionsfront','warmfront','#e3342f'],['surf','Frontflächen in 3D','Aufgleitfläche und Kaltluftkeil','kaltfront','#2259d6'],['wfc','Warmfront- und Okklusionswolken','Ci, Cs, As, Ns, Kommawolke, St','warmfront','#e4e9ee'],['cfc','Kaltfrontwolken','Cb-Linie, Schauer auf der Rückseite','kaltfront','#9aa6b4']]],
+ ['Gewitter und Gebirge',[['cb','Gewitterzelle (Cb)','Multizelle mit Auf- und Abwinden','gewitter','#7b8aa0'],['foehn','Föhn und Leewellen','Stau, Föhnmauer, Lenticularis, Rotor','foehn','#e8891c']]],
+ ['Höhe',[['jet','Jetstream und CAT','Isotachen 60, 100 und 140 kt','jet','#ff9f1c'],['tropo','Tropopause','Höhe, Bruch und Falte','tropo','#9b7be0'],['fzl','Nullgradgrenze und Vereisung','0 °C, −20 °C, gefrierender Regen','nullgrad','#1fb6d9'],['scale','Höhenskala FL und hPa','ISA-Flugflächen, im Schnitt am Bildrand','isa','#e9eef5']]],
+ ['Grundlage',[['terrain','Gelände','Relief mit Alpen, Atlantik und Mittelmeer','uebersicht','#7ba05b'],['labels','Beschriftungen','Namen und Werte im Modell',null,'#ffffff']]]
+];
+
+if(EN){
+  const vt={over:'Overview',tief:'Low & fronts',kf:'Cold front cross-section',wf:'Warm front cross-section',cb:'Thunderstorm',foehn:'Foehn cross-section',hoch:'High & inversion',jet:'Jet stream & tropopause',karte:'Surface chart'};
+  for(const k in vt)VIEWS[k].t=vt[k];
+  const lg=['Pressure and wind','Pressure systems','Fronts','Thunderstorms and mountains','Upper air','Basics'],
+    ly={isobars:['Isobars, highs and lows','Surface pressure every 4 hPa'],wind:['Surface wind','Flow around highs and lows'],
+      low:['Low-pressure area','Convergence, lifting, divergence'],high:['High-pressure area','Subsidence, inversion, low stratus'],
+      fronts:['Surface fronts','Warm, cold and occluded front'],surf:['Frontal surfaces in 3D','Warm front surface and cold air wedge'],
+      wfc:['Warm front and occlusion clouds','Ci, Cs, As, Ns, comma cloud, St'],cfc:['Cold front clouds','Cb line, showers behind the front'],
+      cb:['Thunderstorm cell (Cb)','Multicell with updraughts and downdraughts'],foehn:['Foehn and lee waves','Stau, foehn wall, lenticularis, rotor'],
+      jet:['Jet stream and CAT','Isotachs 60, 100 and 140 kt'],tropo:['Tropopause','Height, break and fold'],
+      fzl:['Freezing level and icing','0 °C, −20 °C, freezing rain'],scale:['Altitude scale FL and hPa','ISA flight levels, at the edge in cross-sections'],
+      terrain:['Terrain','Relief with Alps, Atlantic and Mediterranean'],labels:['Labels','Names and values in the model']};
+  LAYERS.forEach((g,i)=>{g[0]=lg[i]||g[0];g[1].forEach(it=>{const e=ly[it[0]];if(e){it[1]=e[0];it[2]=e[1];}});});
+}
+/* labels in the model: German text -> English */
+const LBL_EN={'Alpen':'Alps','Atlantik':'Atlantic','Mittelmeer':'Mediterranean','Mittelland':'Swiss Plateau',
+ 'Warmfront':'Warm front','Kaltfront':'Cold front','Okklusion':'Occlusion','Okklusionspunkt':'Triple point','Warmsektor':'Warm sector',
+ 'Warmfrontfläche 1:150':'Warm front surface 1:150','Kaltluftkeil 1:80':'Cold air wedge 1:80',
+ 'Ns, Landregen':'Ns, steady rain','Cb-Linie':'Cb line','Rückseite: Cu, Schauer':'Behind the front: Cu, showers','Kommawolke':'Comma cloud','St und Niesel':'St and drizzle',
+ 'Aufsteigende Luft':'Rising air','Konvergenz am Boden':'Convergence at the surface','Divergenz in der Höhe':'Divergence aloft',
+ 'Absinkende Luft':'Sinking air','Sc-Decke und Dunst':'Sc deck and haze','Hochnebel unter Inversion':'Low stratus under the inversion',
+ 'Gewitterzelle (Cb)':'Thunderstorm cell (Cb)','Amboss':'Anvil','Overshooting Top':'Overshooting top','Cumulusstadium (TCU)':'Cumulus stage (TCU)','Auflösungsstadium':'Dissipating stage',
+ 'Böenfront':'Gust front','Aufwind':'Updraught','Hagel unter dem Amboss':'Hail under the anvil','Vereisung 0 bis −20 °C':'Icing 0 to −20 °C',
+ 'Südföhn über den Alpen':'South foehn over the Alps','Stau und Niederschlag':'Stau: upslope cloud and rain','Föhnmauer':'Foehn wall','Föhnfenster':'Foehn gap',
+ 'Polarfrontjet · FL300 · 160 kt':'Polar front jet · FL300 · 160 kt','Subtropenjet · FL380':'Subtropical jet · FL380',
+ 'Tropopausenbruch':'Tropopause break','Stratosphäre':'Stratosphere','Troposphäre':'Troposphere',
+ 'Gefrierender Regen (FZRA)':'Freezing rain (FZRA)','Gefrierender Regen':'Freezing rain','Kaltluft':'Cold air','Warmluft':'Warm air','Jetstream':'Jet stream'};
+
+function init(){
+const stage=$('#stage'),cv=$('#gl'),labelsEl=$('#labels'),tip=$('#tip'),art=$('#art');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.localClippingEnabled=true;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(42,1,0.1,400);
+camera.position.set(7,15,20);
+const controls=new THREE.OrbitControls(camera,cv);
+Object.assign(controls,{enableDamping:true,dampingFactor:0.08,maxPolarAngle:Math.PI*0.49,minDistance:2.5,maxDistance:75*K,screenSpacePanning:true,rotateSpeed:0.7});
+controls.target.set(0,1.5,0);
+controls.addEventListener('start',()=>{userMoved=true;});
+scene.add(new THREE.HemisphereLight(0xe8f3ff,0x5a4b3b,0.72));
+const sun=new THREE.DirectionalLight(0xfff4e2,0.62);sun.position.set(-8,20,14);scene.add(sun);
+const world=new THREE.Group();scene.add(world);
+let EX=0.5,anim=!RM;
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const DOMAIN=[new THREE.Plane(V3(1,0,0),XW+0.01),new THREE.Plane(V3(-1,0,0),XW+0.01),new THREE.Plane(V3(0,0,1),ZW+0.01),new THREE.Plane(V3(0,0,-1),ZW+0.01)];
+const mBasic=(c,o=1,x={})=>new THREE.MeshBasicMaterial(Object.assign({color:c,transparent:o<1,opacity:o,depthWrite:o>=1,side:THREE.DoubleSide,clippingPlanes:DOMAIN},x));
+const mLam=(c,o=1,x={})=>new THREE.MeshLambertMaterial(Object.assign({color:c,transparent:o<1,opacity:o,depthWrite:o>=1,clippingPlanes:DOMAIN},x));
+const mLine=(c,o=1)=>new THREE.LineBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1,clippingPlanes:DOMAIN});
+function geoFrom(pos,idx,col,cs){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(col)g.setAttribute('color',new THREE.Float32BufferAttribute(col,cs||3));if(idx)g.setIndex(idx);return g;}
+const pick=[];
+const tag=(o,topic,sheet)=>{o.userData.topic=topic;if(sheet)o.userData.sheet=true;pick.push(o);return o;};
+
+/* saved state */
+let saved={};try{saved=JSON.parse(localStorage.getItem('wetter3d-v1')||'{}')||{};}catch(e){saved={};}
+const L={};
+LAYERS.forEach(([,items])=>items.forEach(([k,n,d,t,c])=>{const g=new THREE.Group();world.add(g);const on=saved.l&&k in saved.l?!!saved.l[k]:!(k==='fzl'||k==='surf');g.visible=on;L[k]={g,n,t,c,on};}));
+if(typeof saved.ex==='number')EX=clamp(saved.ex,0.2,1);
+if(typeof saved.an==='boolean')anim=saved.an;
+let volWant=saved.vo!==false,big=saved.bg===true,booted=false,lgSave=LANG;
+world.scale.y=EX;
+function save(){try{const l={};LK.forEach(k=>l[k]=L[k].on);localStorage.setItem('wetter3d-v1',JSON.stringify({l,ex:EX,an:anim,vo:volWant,bg:big,lg:lgSave}));}catch(e){}}
+
+/* ---------- polylines and fields ---------- */
+function dens(P,step){const c=new THREE.CatmullRomCurve3(P.map(p=>V3(p[0],0,p[1])),false,'centripetal');const n=Math.max(2,Math.ceil(c.getLength()/step));return c.getSpacedPoints(n).map(v=>[v.x,v.z]);}
+function samples(P,y,n){const c=new THREE.CatmullRomCurve3(P.map(p=>V3(p[0],0,p[1])),false,'centripetal');const pts=c.getSpacedPoints(n);return pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(n,i+1)];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;const t=i/n;return {x:p.x,y:typeof y==='function'?y(t):y,z:p.z,nx:tz,nz:-tx,tx,tz,t};});}
+function pinfo(x,z,P){let best=1e9,side=1,s=0,acc=0,over=0;for(let i=0;i<P.length-1;i++){const ax=P[i][0],az=P[i][1],ex=P[i+1][0]-ax,ez=P[i+1][1]-az,L2=ex*ex+ez*ez,Ln=Math.sqrt(L2);if(Ln<1e-6)continue;const tu=((x-ax)*ex+(z-az)*ez)/L2,t=clamp(tu,0,1),dx=x-(ax+ex*t),dz=z-(az+ez*t),d=Math.hypot(dx,dz);if(d<best){best=d;s=acc+t*Ln;side=(dx*ez-dz*ex)>=0?1:-1;over=(i===P.length-2&&tu>1)?(tu-1)*Ln:0;}acc+=Ln;}return {d:best,s,side,over,len:acc};}
+function plen(P){let a=0;for(let i=0;i<P.length-1;i++)a+=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);return a;}
+function along(P,s){let acc=0;for(let i=0;i<P.length-1;i++){const ax=P[i][0],az=P[i][1],ex=P[i+1][0]-ax,ez=P[i+1][1]-az,Ln=Math.hypot(ex,ez)||1e-6;if(s<=acc+Ln||i===P.length-2){const t=clamp((s-acc)/Ln,0,1);return {x:ax+ex*t,z:az+ez*t,tx:ex/Ln,tz:ez/Ln};}acc+=Ln;}return {x:P[0][0],z:P[0][1],tx:1,tz:0};}
+
+const LOW={x:-4.3*K,z:-5.2*K},HA={x:-10.4*K,z:6.6*K},HE={x:10.6*K,z:-4.6*K},TP=kk([-2.1,-4.3]);
+const OCd=dens([[-4.3,-5.2],[-3.4,-5.45],[-2.6,-5.05]].map(kk).concat([TP]),0.2);
+const WFd=dens([TP].concat([[-0.2,-4.0],[1.8,-3.4],[3.6,-2.4],[5.2,-1.1],[6.4,0.4]].map(kk)),0.2);
+const CFd=dens([TP].concat([[-2.5,-2.6],[-3.3,-0.8],[-4.5,1.2],[-5.9,3.2],[-7.2,5.2],[-8.1,7.4]].map(kk)),0.2);
+const JS=samples([[-12.6,6.6],[-9.6,3.9],[-6.9,1.2],[-4.3,-1.4],[-1.6,-3.5],[1.6,-5.3],[5.2,-6.5],[9,-7.1],[12.6,-7.5]].map(kk),t=>9.2+0.25*Math.sin(Math.PI*t),180);
+const STs=samples([[1.2,7.9],[4.5,7.1],[8.2,6.6],[12.6,6.3]].map(kk),11.6,80);
+const JETd=JS.map(s=>[s.x,s.z]),STJd=STs.map(s=>[s.x,s.z]);
+const sk=t=>Math.exp(-(((t-0.47)/0.15)**2));
+const SW=100/150,SC=100/80,WK=0.8,WB=[3.0*WK,5.6*WK,8.0*WK,10.6*WK];
+function dome(x,z){const w=pinfo(x,z,WFd),c=pinfo(x,z,CFd);const dw=w.side>0?w.d*SW*Math.exp(-(w.over*w.over)/2):0;const dc=c.side<0?c.d*SC:0;return Math.max(dw,dc);}
+function P(x,z){
+  const X=x/K,Z=z/K,q=(a,b)=>((X-a/K)**2+(Z-b/K)**2);
+  let p=1012+0.35*Z;
+  p-=34/(1+q(LOW.x,LOW.z)/5.5);
+  p+=20*Math.exp(-q(HA.x,HA.z)/22);
+  p+=11*Math.exp(-q(HE.x,HE.z)/14);
+  const ax=Math.exp(-(((X-3.2)/4.2)**2)),zr=ridgeZ(x);
+  p+=2.6*ax*Math.exp(-(((z-(zr+1.5))/1.1)**2))-2.4*ax*Math.exp(-(((z-(zr-1.4))/1.1)**2));
+  const d=Math.min(pinfo(x,z,WFd).d,pinfo(x,z,CFd).d,pinfo(x,z,OCd).d);
+  return p-2.2*Math.exp(-d*d/0.25);
+}
+function tropo(x,z){
+  const j=pinfo(x,z,JETd),s=j.side>0?-j.d:j.d;
+  let t=9.5+1.6*Math.tanh(s/0.55)-0.8*Math.exp(-(((s+0.5)/0.35)**2));
+  t-=0.7*Math.exp(-((x+5.2*K)**2+(z+5.4*K)**2)/7);
+  t+=0.35*Math.exp(-((x+10*K)**2+(z-6.4*K)**2)/12);
+  const st=pinfo(x,z,STJd),ss=st.side>0?-st.d:st.d;
+  t+=1.5/(1+Math.exp(-ss/0.35))*smooth(-1.5*K,2.5*K,x);
+  return t+0.12*Math.sin(x*0.9+1)*Math.cos(z*0.7);
+}
+const FZW=3.05,FZC=1.22;
+const fzl=(x,z,D)=>lerp(FZW,FZC,smooth(1.0,1.8,D))+0.06*Math.sin(x*1.3)*Math.cos(z*1.1);
+
+const NX=Math.round(XW*20)+1,NZ=Math.round(ZW*20)+1,GX=i=>-XW+i*0.1,GZ=j=>-ZW+j*0.1;
+const Hg=new Float32Array(NX*NZ),Pg=new Float32Array(NX*NZ);
+for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=GX(i),z=GZ(j);Hg[j*NX+i]=Math.max(0,H(x,z));Pg[j*NX+i]=P(x,z);}
+const Hy=(x,z)=>Hg[clamp(Math.round((z+ZW)*10),0,NZ-1)*NX+clamp(Math.round((x+XW)*10),0,NX-1)];
+const LUG=[3.4*K,ridgeZ(3.4*K)+1.3],ZRH=[2.6*K,ridgeZ(2.6*K)-1.7];
+const NUM={pLow:Math.round(P(LOW.x,LOW.z)),pHA:Math.round(P(HA.x,HA.z)),pHE:Math.round(P(HE.x,HE.z)),dp:fmt(P(LUG[0],LUG[1])-P(ZRH[0],ZRH[1])),trC:FLs(tropo(-9*K,-5*K)),trW:FLs(tropo(2*K,-1*K)),trS:FLs(tropo(6*K,7.8*K)),fzW:FLs(FZW),fzC:FLs(FZC)};
+const nums=()=>Object.assign({ex:Math.round(EX*100)},NUM);
+const LK=[];LAYERS.forEach(([,items])=>items.forEach(it=>LK.push(it[0])));
+const lcF=plen(CFd);
+const cfTop=s=>lerp(4.8,9.4,Math.sin(Math.PI*clamp(s/lcF*1.15,0,1)));
+const FX=3.2*K,FZc=ridgeZ(FX);
+const LENS=[[FZc-1.15,5.7,1.4,0.97],[FZc-1.15,6.45,1.1,0.95],[FZc-2.3,5.6,1.2,0.9],[FZc-3.45,5.5,0.9,0.75]];
+function foehnTop(x,z,h){const zr=ridgeZ(x),dz=z-zr;if(dz<-0.4||dz>2.2)return null;const ex=smooth(FX-1.8,FX-0.9,x)*(1-smooth(FX+1.0,FX+1.8,x)),base=Math.max(h+0.15,1.2),t0=dz<0?lerp(4.8,3.4,-dz/0.4):lerp(4.9,3.3,dz/2.2),top=base+(t0-base)*(0.25+0.75*ex)*(0.82+0.36*fbm(x*2.3,z*2.3));return top>base+0.3?[base,top]:null;}
+const fy=(x,z,y0)=>{const zr=ridgeZ(x),dz=zr-z,crest=Math.max(0,H(x,zr));let y=y0+crest*0.8*Math.exp(-(((z-zr)/1.0)**2))*Math.exp(-Math.max(0,y0-2)/5);
+  if(dz>0){const A=0.7*Math.exp(-(((y0-5)/3)**2));y+=A*Math.cos(2*Math.PI*dz/1.15)*smooth(0,0.35,dz)*Math.exp(-dz/4.5);}return Math.max(y,Hy(x,z)+0.28);};
+const CBc={x:-0.9*K,z:1.0*K},U={x:0.8,z:-0.6},Rt={x:0.6,z:0.8};
+const Yc={x:CBc.x-U.x*1.2+Rt.x*1.2,z:CBc.z-U.z*1.2+Rt.z*1.2},Oc={x:CBc.x+U.x*0.6-Rt.x*1.8,z:CBc.z+U.z*0.6-Rt.z*1.8};
+const STB=[-3.4*K,1.4*K,-3.5*K,0.4*K];
+function cloudsAt(x,z,h,w,c){
+  /* cloud intervals in a vertical column: [base km, top km, layer, opacity, shade at base, roughness] */
+  const cl=[],hy=(a,b)=>Math.hypot(a,b);
+  if(w.side>0&&w.over===0&&w.s>0.4&&w.s<w.len-0.3){const d=w.d,e=smooth(0.4,0.9,w.s)*(1-smooth(w.len-0.8,w.len-0.3,w.s));
+    if(d<WB[3]){const k=smooth(WB[0],WB[3],d),b=d<WB[0]?0.7+0.55*d:0.7+0.55*WB[0]+(d-WB[0]),t=d<WB[0]?5.0+0.5*d:5.0+0.5*WB[0]+(d-WB[0])*0.56;
+      cl.push([b,t,'wfc',e*smooth(0,0.3,d)*(1-0.45*k)*(1-smooth(WB[3]-0.8,WB[3],d)),0.66+0.26*k,0.3]);}}
+  if(c.s>0.5&&c.s<c.len-0.4){const sd=c.side>0?c.d:-c.d,ad=Math.abs(sd-0.22),tp=cfTop(c.s);
+    if(ad<0.95){const q=ad/0.95;cl.push([0.9,tp+0.45*(1-q*q),'cfc',1-smooth(0.55,0.95,ad),0.7,0.9]);}
+    if(tp>7.4&&sd>0.2&&sd<2.8)cl.push([tp-1.5+0.35*(sd-0.2),tp+0.25,'cfc',0.95*(1-smooth(1.9,2.8,sd)),0.88,0.35]);
+    if(sd>-1.6&&sd<0)cl.push([1.0,3.2+sd*0.6,'cfc',0.62*smooth(-1.6,-1.0,sd),0.72,0.6]);
+    if(sd<-1.1&&sd>-4.6){const n=fbm(x*2.4+3.1,z*2.4-1.7);if(n>0.6)cl.push([1.1,1.1+Math.min(2.6,(n-0.6)*14),'cfc',smooth(0.6,0.66,n),0.74,1]);}}
+  const rl=hy(x-LOW.x,z-LOW.z);if(rl<2.3)cl.push([1.0,lerp(3,6,rl/2.3),'wfc',1-smooth(1.8,2.3,rl),0.68,0.6]);
+  if(x>STB[0]&&x<STB[1]&&z>STB[2]&&z<STB[3]&&hy(x-CBc.x,z-CBc.z)>=2.0&&dome(x,z)<0.05)cl.push([0.6,1.1,'wfc',0.9*smooth(STB[0],STB[0]+0.4,x)*(1-smooth(STB[1]-0.4,STB[1],x))*smooth(STB[2],STB[2]+0.4,z)*(1-smooth(STB[3]-0.4,STB[3],z)),0.85,0.3]);
+  const ra=hy(x-HA.x,z-HA.z);if(ra<3.9&&ra>0.9)cl.push([1.0,1.35,'high',smooth(0.9,1.3,ra)*(1-smooth(3.4,3.9,ra)),0.8,0.4]);
+  const rh=hy(x-HE.x,z-HE.z);if(rh<3.1)cl.push([0.5,0.85,'high',1-smooth(2.6,3.1,rh),0.9,0.15]);
+  if(x>=FX-1.7&&x<=FX+1.75){const f=foehnTop(x,z,h);if(f)cl.push([f[0],f[1],'foehn',1,0.74,0.7]);}
+  for(const [zl,yl,a] of LENS){const q=1-((x-(FX-0.2))/a)**2-((z-zl)/0.4)**2;if(q>0){const hh=0.14*Math.sqrt(q);cl.push([yl-hh,yl+hh,'foehn',1,0.86,0.05]);}}
+  const r0=hy(x-(CBc.x+U.x*0.25),z-(CBc.z+U.z*0.25));if(r0<0.85)cl.push([1.4,10.6,'cb',1-smooth(0.7,0.85,r0),0.58]);
+  const r1=hy(x-(CBc.x+U.x*0.5),z-(CBc.z+U.z*0.5));if(r1<0.35)cl.push([10.6,12.2,'cb',1-smooth(0.25,0.35,r1),0.9]);
+  {const rx=x-(CBc.x+U.x*0.4),rz=z-(CBc.z+U.z*0.4),t=rx*U.x+rz*U.z,pp=Math.abs(rx*U.z-rz*U.x),wd=t<0?0.7:lerp(0.8,2.4,t/3.9);if(t>-0.8&&t<3.9&&pp<wd)cl.push([10.3,11.2,'cb',(1-smooth(wd*0.8,wd,pp))*(1-smooth(3.4,3.9,t)),0.86]);}
+  const ry=hy(x-Yc.x,z-Yc.z);if(ry<0.5)cl.push([1.6,6.3,'cb',1-smooth(0.38,0.5,ry),0.68]);
+  const ro=hy(x-(Oc.x+U.x*0.4),z-(Oc.z+U.z*0.4));if(ro<1.25)cl.push([9.2,10.3,'cb',0.85*(1-smooth(1.0,1.25,ro)),0.86]);
+  return cl;
+}
+
+/* ---------- labels ---------- */
+const LBL=[];
+function addLabel(text,p,layer,topic,pri,cls,color,far){
+  if(EN&&LBL_EN[text]!=null)text=LBL_EN[text];
+  const el=document.createElement('button');el.type='button';el.className='lb'+(cls?' '+cls:'');
+  if(cls==='big'){el.textContent=text[0];const sm=document.createElement('small');sm.textContent=text.slice(1);el.appendChild(sm);}else el.textContent=text;
+  el.style.setProperty('--c',color||(topic&&TOP[topic]?TOP[topic].c:'#fff'));
+  el.style.display='none';if(pri>1)el.tabIndex=-1;
+  el.addEventListener('click',e=>{e.stopPropagation();if(topic)openTopic(topic,true);});
+  labelsEl.appendChild(el);
+  const o={el,p:V3(p[0],p[1],p[2]),layer,topic,pri:pri||1,w:0,h:0,vis:false,far:far||(pri>1?24*K:999)};LBL.push(o);return o;
+}
+
+/* ---------- puff clouds ---------- */
+const puffGeo=new THREE.IcosahedronGeometry(1,1),PUFF=[],LENSM=[];
+let TER=null,TBASE=null,SEA=null,SBASE=null;
+function puffSet(topic,op,color,kind){
+  const list=[];
+  return {list,add(x,y,z,a,b,c,sh,rot){list.push([x,y,z,a,b,c,sh==null?1:sh,rot||0]);},
+  build(parent){if(!list.length)return null;const o=op==null?1:op;
+    const m=new THREE.InstancedMesh(puffGeo,mLam(0xffffff,o),list.length);m.frustumCulled=false;
+    const M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=V3(0,0,0),p=V3(0,0,0),c=new THREE.Color(),base=new THREE.Color(color||0xffffff);
+    list.forEach((a,i)=>{p.set(a[0],a[1],a[2]);s.set(a[3],a[4],a[5]);q.setFromEuler(e.set(0,a[7],0));M.compose(p,q,s);m.setMatrixAt(i,M);c.copy(base).multiplyScalar(a[6]);m.setColorAt(i,c);});
+    m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;m.userData.m0=m.instanceMatrix.array.slice();m.userData.kind=kind||null;m.userData.op=o;PUFF.push(m);
+    parent.add(m);tag(m,topic);return m;}};
+}
+const shadeY=(y,b,t,lo)=>(lo==null?0.62:lo)+(1-(lo==null?0.62:lo))*clamp((y-b)/Math.max(0.1,t-b),0,1);
+function tower(S,x,z,base,top,R,dx,dz,step){
+  for(let y=base+0.3;y<=top-0.2;y+=(step||0.8)){const f=(y-base)/(top-base),cx=x+(dx||0)*f,cz=z+(dz||0)*f,r=R*(1-0.18*f),sh=shadeY(y,base,top);
+    const j=rr(0.88,1.12);S.add(cx,y,cz,r*0.82*j,0.72,r*0.82*j,sh);
+    for(let k=0;k<3;k++){const a=k/3*6.283+rr(0,1.5);S.add(cx+Math.cos(a)*r*0.55,y+rr(-0.25,0.25),cz+Math.sin(a)*r*0.55,r*0.58*j,0.62,r*0.58*j,sh);}}
+}
+function anvil(S,x,z,y,len,ux,uz,w0,w1,lo){
+  const px=-uz,pz=ux;
+  for(let t=0;t<=len;t+=0.24){const w=lerp(w0,w1,t/len),n=Math.max(2,Math.round(w*2.6));
+    for(let k=0;k<n;k++){const o=rr(-w,w);S.add(x+ux*t+px*o,y+rr(-0.25,0.2)-t*0.05,z+uz*t+pz*o,rr(0.32,0.48),rr(0.26,0.38),rr(0.32,0.48),rr(lo||0.88,1));}}
+}
+function rain(arr,x,z,yTop,r,n){for(let k=0;k<n;k++){const a=rnd()*6.283,d=Math.sqrt(rnd())*r,px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d,yt=yTop-rr(0,0.3),yb=Hy(px,pz)+0.02;if(yt>yb)arr.push(px,yt,pz,px+0.05,yb,pz+0.03);}}
+function rainMesh(arr,parent,topic,col){if(!arr.length)return;const m=new THREE.LineSegments(geoFrom(arr),mLine(col||'#7fa6d4',0.6));parent.add(m);}
+
+/* ---------- arrows ---------- */
+function flatArrow(pts,w,col,parent,topic,yOff,yFix){
+  const Y=(x,z)=>yFix!=null?yFix:Hy(x,z)+yOff,pos=[],n=pts.length,Lp=[],Rp=[];
+  for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;const x=pts[i][0],z=pts[i][1],y=Y(x,z);Lp.push([x+tz*w/2,y,z-tx*w/2]);Rp.push([x-tz*w/2,y,z+tx*w/2]);}
+  const tri=(a,b,c)=>pos.push(...a,...b,...c);
+  for(let i=0;i<n-1;i++){tri(Lp[i],Rp[i],Lp[i+1]);tri(Rp[i],Rp[i+1],Lp[i+1]);}
+  const e=pts[n-1],p=pts[n-2];let tx=e[0]-p[0],tz=e[1]-p[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;const hw=w*1.7,hl=w*2.8,y=Y(e[0],e[1]);
+  tri([e[0]+tz*hw,y,e[1]-tx*hw],[e[0]-tz*hw,y,e[1]+tx*hw],[e[0]+tx*hl,y,e[1]+tz*hl]);
+  const m=new THREE.Mesh(geoFrom(pos),mBasic(col,1,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));parent.add(m);tag(m,topic);
+}
+function vArrow(x,z,y0,y1,col,parent,topic,r){
+  r=r||0.05;const up=y1>y0,hl=Math.min(1.1,Math.abs(y1-y0)*0.25),len=Math.abs(y1-y0)-hl,mat=mLam(col);
+  const cyl=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,10),mat);cyl.position.set(x,up?y0+len/2:y0-len/2,z);
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(r*2.8,hl,14),mat);cone.position.set(x,up?y1-hl/2:y1+hl/2,z);if(!up)cone.rotation.x=Math.PI;
+  parent.add(cyl,cone);tag(cyl,topic);tag(cone,topic);
+}
+function tubeArrow(pts,r,col,parent,topic){
+  const c=new THREE.CatmullRomCurve3(pts.map(p=>V3(p[0],p[1],p[2])));const mat=mLam(col);
+  const t=new THREE.Mesh(new THREE.TubeGeometry(c,pts.length*8,r,6,false),mat);parent.add(t);tag(t,topic);
+  const e=c.getPoint(1),d=c.getTangent(1).normalize();const cone=new THREE.Mesh(new THREE.ConeGeometry(r*2.8,r*7,12),mat);
+  cone.position.copy(e).addScaledVector(d,r*3);cone.quaternion.setFromUnitVectors(V3(0,1,0),d);parent.add(cone);tag(cone,topic);
+}
+
+/* ---------- particle systems ---------- */
+const SYS=[];
+function psys(layer,n,parent,initF,stepF){
+  const pos=new Float32Array(n*6),col=new Float32Array(n*8),g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,4));
+  const ls=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,clippingPlanes:DOMAIN}));
+  const pt=new THREE.Points(g,new THREE.PointsMaterial({size:2.6,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,clippingPlanes:DOMAIN}));
+  ls.frustumCulled=pt.frustumCulled=false;parent.add(ls,pt);
+  const S=[];for(let i=0;i<n;i++){const s={x:0,y:0,z:0,tx:0,ty:0,tz:0,a:0,r:1,g:1,b:1};initF(s,true);S.push(s);}
+  const o={layer,update(dt){for(let i=0;i<n;i++){const s=S[i];stepF(s,dt);const b=i*6,c=i*8;pos[b]=s.x;pos[b+1]=s.y;pos[b+2]=s.z;pos[b+3]=s.tx;pos[b+4]=s.ty;pos[b+5]=s.tz;col[c]=col[c+4]=s.r;col[c+1]=col[c+5]=s.g;col[c+2]=col[c+6]=s.b;col[c+3]=s.a;col[c+7]=0;}g.attributes.position.needsUpdate=true;g.attributes.color.needsUpdate=true;}};
+  o.update(0.0001);SYS.push(o);return o;
+}
+
+/* ---------- builders ---------- */
+function buildTerrain(){
+  const g=L.terrain.g,geo=new THREE.PlaneGeometry(2*XW,2*ZW,Math.round(240*K),Math.round(160*K));geo.rotateX(-Math.PI/2);
+  const p=geo.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color();
+  const C1=new THREE.Color('#6f9a52'),C2=new THREE.Color('#8fb167'),C3=new THREE.Color('#a39a64'),C4=new THREE.Color('#8a7c6c'),C5=new THREE.Color('#f2f5f8'),C6=new THREE.Color('#d8c99a');
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=H(x,z);p.setY(i,h);
+    if(h<=0.02)c.copy(C6);else{c.copy(C1).lerp(C2,fbm(x*1.3,z*1.3));c.lerp(C3,smooth(0.45,1.1,h));c.lerp(C4,smooth(1.2,2.0,h));c.lerp(C5,smooth(2.25,2.7,h));}
+    col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.computeVertexNormals();
+  TER=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true}));TBASE=col.slice();g.add(TER);
+  const sg=new THREE.PlaneGeometry(2*XW,2*ZW,Math.round(96*K),Math.round(64*K)).rotateX(-Math.PI/2),sc=new Float32Array(sg.attributes.position.count*3),c0=new THREE.Color(0x2b6cab);for(let i=0;i<sc.length;i+=3){sc[i]=c0.r;sc[i+1]=c0.g;sc[i+2]=c0.b;}sg.setAttribute('color',new THREE.BufferAttribute(sc,3));SBASE=sc.slice();
+  SEA=new THREE.Mesh(sg,new THREE.MeshPhongMaterial({vertexColors:true,shininess:40,specular:0x335577}));g.add(SEA);
+  const pos=[],idx=[];
+  for(const [a,b] of [[[-XW,-ZW],[XW,-ZW]],[[XW,-ZW],[XW,ZW]],[[XW,ZW],[-XW,ZW]],[[-XW,ZW],[-XW,-ZW]]]){const n=Math.round(160*K),base=pos.length/3;
+    for(let k=0;k<=n;k++){const t=k/n,x=lerp(a[0],b[0],t),z=lerp(a[1],b[1],t);pos.push(x,Math.max(0,H(x,z)),z,x,-0.02,z);}
+    for(let k=0;k<n;k++){const i=base+k*2;idx.push(i,i+1,i+2,i+1,i+3,i+2);}}
+  g.add(new THREE.Mesh(geoFrom(pos,idx),new THREE.MeshLambertMaterial({color:0x6b5848,side:THREE.DoubleSide})));
+  addLabel('Alpen',[5.4*K,3.9,ridgeZ(5.4*K)],'terrain','foehn',2,'',null,40*K);
+  addLabel('Atlantik',[-10.6*K,0.3,-2.5*K],'terrain','uebersicht',2,'',null,40*K);
+  addLabel('Mittelmeer',[2.6*K,0.3,7.6*K],'terrain','uebersicht',2,'',null,40*K);
+  addLabel('Mittelland',[FX,0.9,ridgeZ(FX)-2.1],'terrain','foehn',2);
+}
+function buildIsobars(){
+  const g=L.isobars.g,pos=[],w=0.024,cand={};
+  const dx=HA.x-LOW.x,dz=HA.z-LOW.z,dl=Math.hypot(dx,dz),ux=dx/dl,uz=dz/dl;
+  const seg=(a,b,lv)=>{let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz);if(l<1e-6)return;tx/=l;tz/=l;const nx=-tz*w,nz=tx*w,ya=Hy(a[0],a[1])+0.07,yb=Hy(b[0],b[1])+0.07;
+    pos.push(a[0]+nx,ya,a[1]+nz,a[0]-nx,ya,a[1]-nz,b[0]+nx,yb,b[1]+nz,a[0]-nx,ya,a[1]-nz,b[0]-nx,yb,b[1]-nz,b[0]+nx,yb,b[1]+nz);
+    const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,u=(mx-LOW.x)*ux+(mz-LOW.z)*uz,pd=Math.abs((mx-LOW.x)*uz-(mz-LOW.z)*ux);
+    if(u>0.5&&u<dl-0.4&&(!cand[lv]||pd<cand[lv][2]))cand[lv]=[mx,mz,pd];};
+  for(let lv=972;lv<=1036;lv+=4){
+    for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){
+      const v0=Pg[j*NX+i]-lv,v1=Pg[j*NX+i+1]-lv,v2=Pg[(j+1)*NX+i+1]-lv,v3=Pg[(j+1)*NX+i]-lv;
+      if((v0>0)===(v1>0)&&(v1>0)===(v2>0)&&(v2>0)===(v3>0))continue;
+      const x0=GX(i),z0=GZ(j),x1=GX(i+1),z1=GZ(j+1),pts=[];
+      if((v0>0)!==(v1>0))pts.push([lerp(x0,x1,v0/(v0-v1)),z0]);
+      if((v1>0)!==(v2>0))pts.push([x1,lerp(z0,z1,v1/(v1-v2))]);
+      if((v2>0)!==(v3>0))pts.push([lerp(x1,x0,v2/(v2-v3)),z1]);
+      if((v3>0)!==(v0>0))pts.push([x0,lerp(z1,z0,v3/(v3-v0))]);
+      if(pts.length===2)seg(pts[0],pts[1],lv);else if(pts.length===4){seg(pts[0],pts[1],lv);seg(pts[2],pts[3],lv);}
+    }
+  }
+  g.add(new THREE.Mesh(geoFrom(pos),mBasic('#f4f8ff',1,{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})));
+  for(const lv in cand){const c=cand[lv];if(c[2]<0.6)addLabel(lv,[c[0],Hy(c[0],c[1])+0.1,c[1]],'isobars','wind',2,'v',null,30*K);}
+  addLabel((EN?'L':'T')+NUM.pLow,[LOW.x,0.5,LOW.z],'isobars','tief',1,'big','#ff7b6e');
+  addLabel('H'+NUM.pHA,[HA.x,0.4,HA.z],'isobars','hoch',1,'big','#7fb0ff');
+  addLabel('H'+NUM.pHE,[HE.x,0.6,HE.z],'isobars','hoch',1,'big','#7fb0ff');
+}
+function frontLine(P,col,type,topic){
+  const g=L.fronts.g,pos=[],w=0.045,n=P.length;
+  for(let i=0;i<n-1;i++){const a=P[i],b=P[i+1];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;const nx=tz*w,nz=-tx*w,ya=Hy(a[0],a[1])+0.09,yb=Hy(b[0],b[1])+0.09;
+    pos.push(a[0]+nx,ya,a[1]+nz,a[0]-nx,ya,a[1]-nz,b[0]+nx,yb,b[1]+nz,a[0]-nx,ya,a[1]-nz,b[0]-nx,yb,b[1]-nz,b[0]+nx,yb,b[1]+nz);}
+  const len=plen(P);let k=0;
+  for(let s=0.35;s<len-0.15;s+=0.62,k++){
+    const a=along(P,s),nx=a.tz,nz=-a.tx,y=Hy(a.x,a.z)+0.1,kind=type==='occl'?(k%2?'semi':'tri'):type==='cold'?'tri':'semi';
+    if(kind==='tri'){pos.push(a.x-a.tx*0.14,y,a.z-a.tz*0.14,a.x+a.tx*0.14,y,a.z+a.tz*0.14,a.x+nx*0.22,y,a.z+nz*0.22);}
+    else{for(let j=0;j<8;j++){const t0=j/8*Math.PI,t1=(j+1)/8*Math.PI,r=0.13;const p0=[a.x+(-a.tx*Math.cos(t0)+nx*Math.sin(t0))*r,a.z+(-a.tz*Math.cos(t0)+nz*Math.sin(t0))*r],p1=[a.x+(-a.tx*Math.cos(t1)+nx*Math.sin(t1))*r,a.z+(-a.tz*Math.cos(t1)+nz*Math.sin(t1))*r];pos.push(a.x,y,a.z,p0[0],y,p0[1],p1[0],y,p1[1]);}}
+  }
+  const m=new THREE.Mesh(geoFrom(pos),mBasic(col,1,{polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));g.add(m);tag(m,topic);
+}
+function buildFronts(){
+  frontLine(WFd,'#e3342f','warm','warmfront');frontLine(CFd,'#2259d6','cold','kaltfront');frontLine(OCd,'#8f3fbf','occl','okklusion');
+  const w=along(WFd,plen(WFd)*0.55),c=along(CFd,plen(CFd)*0.42),o=along(OCd,plen(OCd)*0.45);
+  addLabel('Warmfront',[w.x,Hy(w.x,w.z)+0.5,w.z],'fronts','warmfront',1);
+  addLabel('Kaltfront',[c.x,Hy(c.x,c.z)+0.5,c.z],'fronts','kaltfront',1);
+  addLabel('Okklusion',[o.x,Hy(o.x,o.z)+0.5,o.z],'fronts','okklusion',1);
+  addLabel('Okklusionspunkt',[TP[0],0.6,TP[1]],'fronts','okklusion',2);
+  addLabel('Warmsektor',[-1.5*K,1.6,-1.5*K],'fronts','warmsektor',1);
+}
+function frontSurface(P,slope,dmax,side,colA,colB,topic,lbl,lz){
+  const g=L.surf.g,n=P.length,rows=22,pos=[],col=[],idx=[],ca=new THREE.Color(colA),cb=new THREE.Color(colB),c=new THREE.Color(),lines=[];
+  const nrm=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;return [tz/l*side,-tx/l*side];});
+  const hb=P.map(p=>Hy(p[0],p[1]));
+  for(let i=0;i<n;i++)for(let r=0;r<=rows;r++){const d=dmax*r/rows,x=P[i][0]+nrm[i][0]*d,z=P[i][1]+nrm[i][1]*d;pos.push(x,hb[i]+d*slope,z);c.copy(ca).lerp(cb,r/rows);col.push(c.r,c.g,c.b);}
+  for(let i=0;i<n-1;i++)for(let r=0;r<rows;r++){const a=i*(rows+1)+r,b=a+rows+1;idx.push(a,b,a+1,b,b+1,a+1);}
+  const m=new THREE.Mesh(geoFrom(pos,idx,col),new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0.3,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:DOMAIN}));m.renderOrder=3;g.add(m);tag(m,topic,true);
+  for(let h=1;h<=7;h++){const d=h/slope;if(d>dmax)break;for(let i=0;i<n-1;i++)lines.push(P[i][0]+nrm[i][0]*d,hb[i]+h,P[i][1]+nrm[i][1]*d,P[i+1][0]+nrm[i+1][0]*d,hb[i+1]+h,P[i+1][1]+nrm[i+1][1]*d);}
+  const ln=new THREE.LineSegments(geoFrom(lines),mLine('#ffffff',0.45));ln.renderOrder=4;g.add(ln);
+  const d=dmax*0.55,at=i=>[P[i][0]+nrm[i][0]*d,hb[i]+d*slope+0.3,P[i][1]+nrm[i][1]*d];let lp=at(Math.floor(n*0.5));
+  if(lz!=null)for(let i=0;i<n-1;i++){const a=at(i),b=at(i+1);if((a[2]-lz)*(b[2]-lz)<=0&&a[2]!==b[2]){const t=(lz-a[2])/(b[2]-a[2]);lp=a.map((v,j)=>v+(b[j]-v)*t);break;}}
+  addLabel(lbl,lp,'surf',topic,1);
+}
+function buildSurfaces(){
+  frontSurface(WFd,SW,10.5,1,'#ff5b4f','#ffb08a','warmfront','Warmfrontfläche 1:150');
+  frontSurface(CFd,SC,5.6,-1,'#2f6bff','#9cc2ff','kaltfront','Kaltluftkeil 1:80',0);
+}
+function buildFrontClouds(){
+  const g=L.wfc.g,g2=L.cfc.g,R2=[],NS=puffSet('warmfront',1,null,[0.25,0]),AS=puffSet('warmfront',1,null,[0.12,0]),CS=puffSet('warmfront',0.55,null,[0,0.55,0,0.8]),CI=puffSet('warmfront',0.42,null,[0,1,0,0.9]),CB=puffSet('kaltfront',1,null,[1,0,1]),CU=puffSet('kaltfront',1,null,[1,0]),OC=puffSet('okklusion',1,null,[0.45,0]),ST=puffSet('warmsektor',1,0xe6ebf0,[0,0]),R=[];
+  const lw=plen(WFd);
+  for(let s=0.4;s<lw-0.3;s+=0.36){
+    const a=along(WFd,s),nx=a.tz,nz=-a.tx,ang=Math.atan2(-a.tz,a.tx);
+    for(let d=0.1;d<WB[0];d+=0.38){const x=a.x+nx*d+rr(-0.12,0.12),z=a.z+nz*d+rr(-0.12,0.12),base=0.7+0.55*d,top=5.0+0.5*d;
+      for(let k=0;k<3;k++){const y=lerp(base+0.5,top-0.6,k/2)+rr(-0.2,0.2);NS.add(x,y,z,rr(0.3,0.42),rr(0.75,1.0),rr(0.3,0.42),shadeY(y,base,top,0.55));}
+      if(rnd()<0.8)rain(R,x,z,base,0.3,2);}
+    for(let d=WB[0];d<WB[1];d+=0.42){const x=a.x+nx*d+rr(-0.12,0.12),z=a.z+nz*d+rr(-0.12,0.12),base=2.0+(d-WB[0]),top=6.2+0.56*(d-WB[0]);
+      for(let k=0;k<2;k++){const y=lerp(base+0.3,top-0.4,k);AS.add(x,y,z,rr(0.36,0.46),0.45,rr(0.36,0.46),shadeY(y,base,top,0.75));}}
+    for(let d=WB[1];d<WB[2];d+=0.46)CS.add(a.x+nx*d+rr(-0.15,0.15),rr(6.1,7.8),a.z+nz*d+rr(-0.15,0.15),0.55,0.3,0.55,1);
+    for(let d=WB[2];d<WB[3];d+=0.55)CI.add(a.x+nx*d+rr(-0.2,0.2),rr(8.4,9.6),a.z+nz*d+rr(-0.2,0.2),rr(0.6,0.9),0.12,0.09,1,ang+rr(-0.4,0.4));
+  }
+  const lc=lcF,Ud=[U.x,U.z];
+  for(let s=0.5;s<lc-0.4;s+=0.9){
+    const a=along(CFd,s),nx=a.tz,nz=-a.tx,cx=a.x+nx*0.25,cz=a.z+nz*0.25,top=cfTop(s)*rr(0.85,1.05);
+    tower(CB,cx,cz,0.9,top,0.42,Ud[0]*0.2,Ud[1]*0.2,0.9);
+    if(top>7.4)anvil(CB,cx+Ud[0]*0.2,cz+Ud[1]*0.2,top-0.2,1.3,Ud[0],Ud[1],0.3,0.7);
+    rain(R2,cx,cz,1.0,0.35,8);
+  }
+  for(let k=0;k<Math.round(55*K*K);k++){const x=rr(-XW+0.4,-2.5*K),z=rr(-6.5*K,ZW-0.4),c=pinfo(x,z,CFd);if(c.side>=0||c.d<0.8||c.d>4.5)continue;
+    const big=rnd()<0.12,top=big?rr(5,6.5):rr(1.9,3.2);tower(CU,x,z,1.1,top,big?0.32:0.24,0,0,0.75);if(big){anvil(CU,x,z,top-0.1,0.6,Ud[0],Ud[1],0.15,0.35);rain(R2,x,z,1.1,0.22,5);}}
+  for(let th=0.3;th<6.9;th+=0.1){const r=0.3+0.3*th,al=6.51-th;for(let k=0;k<2;k++){const rj=r+rr(-0.22,0.22),x=LOW.x+rj*Math.cos(al),z=LOW.z-rj*Math.sin(al),top=lerp(3,6.5,th/6.9);const y=rr(1.0,top);OC.add(x,y,z,rr(0.28,0.4),rr(0.6,0.9),rr(0.28,0.4),shadeY(y,1,top,0.6));}}
+  for(let x=STB[0];x<=STB[1];x+=0.32)for(let z=STB[2];z<=STB[3];z+=0.32){const px=x+rr(-0.1,0.1),pz=z+rr(-0.1,0.1);if(dome(px,pz)>0.05||rnd()>0.75)continue;if(Math.hypot(px-CBc.x,pz-CBc.z)<2.0||Math.hypot(px+1.5*K,pz+0.8*K)<1.2)continue;ST.add(px,rr(0.6,1.1),pz,0.42,0.22,0.42,rr(0.82,0.95));}
+  [NS,AS,CS,CI,OC,ST].forEach(S=>S.build(g));[CB,CU].forEach(S=>S.build(g2));rainMesh(R,g,'warmfront');rainMesh(R2,g2,'kaltfront');
+  const m=along(WFd,lw*0.78),nx=m.tz,nz=-m.tx;
+  [['Ns, Landregen',1.1,3.4],['As',3.4,5.6],['Cs',5.4,8.1],['Ci',7.4,9.9]].forEach(([t,d,y])=>addLabel(t,[m.x+nx*d,y,m.z+nz*d],'wfc','warmfront',2));
+  const c=along(CFd,lc*0.62);addLabel('Cb-Linie',[c.x,9.6,c.z],'cfc','kaltfront',2);
+  addLabel('Rückseite: Cu, Schauer',[-8.6*K,3.8,-1.2*K],'cfc','kaltfront',2);
+  addLabel('Kommawolke',[LOW.x-0.8,6.8,LOW.z-0.9],'wfc','okklusion',2);
+  addLabel('St und Niesel',[-2.2*K,1.3,-2.8*K],'wfc','warmsektor',2);
+}
+function ring(parent,x,z,r,y,col,op){const pts=[];for(let k=0;k<=64;k++){const a=k/64*6.2832;pts.push(V3(x+Math.cos(a)*r,y,z+Math.sin(a)*r));}const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mLine(col,op));parent.add(l);}
+function buildPressure(){
+  const gl=L.low.g,gh=L.high.g,up='#ff6b35',dn='#3a86ff',yel='#ffd23f';
+  for(let k=0;k<6;k++){const a0=k/6*6.2832,pts=[];for(let t=0;t<=1.0001;t+=0.1){const al=a0+t*0.9,r=lerp(3.0,2.1,t);pts.push([LOW.x+r*Math.cos(al),LOW.z-r*Math.sin(al)]);}flatArrow(pts,0.09,yel,gl,'tief',0.3);}
+  [[0,0],[0.7,0.2],[-0.6,0.4],[0.2,-0.7],[-0.3,-0.5]].forEach(([dx,dz],i)=>vArrow(LOW.x+dx,LOW.z+dz,1.2+i*0.2,8.0-i*0.3,up,gl,'tief',0.055));
+  for(let k=0;k<6;k++){const a0=k/6*6.2832+0.4,pts=[];for(let t=0;t<=1.0001;t+=0.1){const al=a0-t*0.35,r=lerp(1.0,2.7,t);pts.push([LOW.x+r*Math.cos(al),LOW.z-r*Math.sin(al)]);}flatArrow(pts,0.08,up,gl,'tief',0,9.0);}
+  addLabel('Aufsteigende Luft',[LOW.x,8.9,LOW.z],'low','tief',1);
+  addLabel('Konvergenz am Boden',[LOW.x+2.6,0.6,LOW.z+0.6],'low','tief',2);
+  addLabel('Divergenz in der Höhe',[LOW.x-2.2,9.4,LOW.z],'low','tief',2);
+  const high=(C,inv,rad,deck)=>{
+    for(let k=0;k<6;k++){const a0=k/6*6.2832,pts=[];for(let t=0;t<=1.0001;t+=0.1){const al=a0-t*0.9,r=lerp(0.9,2.5,t);pts.push([C.x+r*Math.cos(al),C.z-r*Math.sin(al)]);}flatArrow(pts,0.09,yel,gh,'hoch',0.3);}
+    [[0,0],[0.7,0.3],[-0.6,0.5],[0.3,-0.7],[-0.5,-0.5]].forEach(([dx,dz],i)=>vArrow(C.x+dx,C.z+dz,8.6-i*0.3,inv+0.5,dn,gh,'hoch',0.055));
+    for(let k=0;k<5;k++){const a0=k/5*6.2832,pts=[];for(let t=0;t<=1.0001;t+=0.1){const al=a0+t*0.3,r=lerp(2.8,1.1,t);pts.push([C.x+r*Math.cos(al),C.z-r*Math.sin(al)]);}flatArrow(pts,0.08,dn,gh,'hoch',0,10.0);}
+    const disc=new THREE.Mesh(new THREE.CircleGeometry(rad,64).rotateX(-Math.PI/2),mBasic('#ffb86b',0.17));disc.position.set(C.x,inv,C.z);disc.renderOrder=2;gh.add(disc);tag(disc,'hoch',true);
+    ring(gh,C.x,C.z,rad,inv,'#ffcf9a',0.9);
+    const haze=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,inv,64,1,true),mBasic('#d4cbb8',0.08));haze.position.set(C.x,inv/2,C.z);haze.renderOrder=2;gh.add(haze);
+    const S=puffSet('hoch',1,0xe9edf2,[0.35,0]);
+    for(let k=0;k<deck.n;k++){const a=rnd()*6.2832,r=Math.sqrt(rnd())*(rad-0.3);if(r<deck.r0)continue;const x=C.x+Math.cos(a)*r,z=C.z+Math.sin(a)*r;if(Math.abs(x)>XW-0.2||Math.abs(z)>ZW-0.2)continue;S.add(x,rr(deck.y0,deck.y1),z,rr(0.3,0.42),0.2,rr(0.3,0.42),rr(0.8,0.95));}
+    S.build(gh);
+  };
+  high(HA,1.6,4.2,{n:230,r0:0.9,y0:1.0,y1:1.35});
+  high(HE,1.1,3.4,{n:260,r0:0,y0:0.5,y1:0.85});
+  addLabel('Absinkende Luft',[HA.x,9.0,HA.z],'high','hoch',1);
+  addLabel('Inversion',[HA.x+3.1,1.8,HA.z-2.4],'high','hoch',2);
+  addLabel('Sc-Decke und Dunst',[HA.x+1.6,1.4,HA.z-0.4],'high','hoch',2);
+  addLabel('Absinkende Luft',[HE.x,9.0,HE.z],'high','hoch',2);
+  addLabel('Hochnebel unter Inversion',[HE.x-1.4,1.3,HE.z+1.0],'high','hoch',1);
+}
+let bolts=[],cbLight=null;
+function buildCb(){
+  const g=L.cb.g,C=CBc,T=puffSet('gewitter',1,null,[1,0,1]),A=puffSet('gewitter',1,null,[0.35,0.35]),Y=puffSet('gewitter',1,null,[1,0]),O=puffSet('gewitter',0.85,null,[0.3,0.45]),R=[],hail=[];
+  const UP={x:C.x+Rt.x*0.25-U.x*0.1,z:C.z+Rt.z*0.25-U.z*0.1},DW={x:C.x+U.x*0.45,z:C.z+U.z*0.45};
+  for(let y=1.6;y<=10.4;y+=0.5){const f=(y-1.5)/9,cx=C.x+U.x*f*0.5,cz=C.z+U.z*f*0.5,R0=0.8+0.1*Math.sin(f*3),sh=shadeY(y,1.4,10.4,0.5);
+    T.add(cx,y,cz,R0*0.75,0.7,R0*0.75,sh);
+    for(let k=0;k<6;k++){const a=k/6*6.2832+rr(0,0.5);T.add(cx+Math.cos(a)*R0*0.62,y+rr(-0.15,0.15),cz+Math.sin(a)*R0*0.62,R0*0.48,0.62,R0*0.48,sh);}}
+  for(let k=0;k<10;k++)T.add(C.x+rr(-0.7,0.7),rr(1.4,1.7),C.z+rr(-0.7,0.7),rr(0.4,0.55),0.25,rr(0.4,0.55),0.45);
+  for(let k=0;k<9;k++)T.add(C.x+U.x*0.5+rr(-0.25,0.25),rr(11.2,12.2),C.z+U.z*0.5+rr(-0.25,0.25),0.3,0.55,0.3,1);
+  anvil(A,C.x+U.x*0.4,C.z+U.z*0.4,10.75,3.9,U.x,U.z,0.8,2.4,0.9);
+  anvil(A,C.x+U.x*0.4,C.z+U.z*0.4,10.6,0.8,-U.x,-U.z,0.6,0.7,0.9);
+  for(let k=0;k<26;k++){const t=rr(1.0,2.8),o=rr(-0.8,0.8);A.add(C.x+U.x*(0.4+t)-U.z*o,9.75,C.z+U.z*(0.4+t)+U.x*o,0.17,0.22,0.17,0.78);}
+  tower(Y,Yc.x,Yc.z,1.6,6.3,0.42,0,0,0.55);
+  for(let k=0;k<40;k++){const a=rnd()*6.2832,r=Math.sqrt(rnd())*1.2;O.add(Oc.x+Math.cos(a)*r+U.x*0.4,rr(9.2,10.3),Oc.z+Math.sin(a)*r+U.z*0.4,rr(0.3,0.45),0.3,rr(0.3,0.45),rr(0.8,0.95));}
+  for(let k=0;k<12;k++)O.add(Oc.x+rr(-0.3,0.3),rr(3,8.5),Oc.z+rr(-0.3,0.3),0.28,0.7,0.28,0.85);
+  for(let k=0;k<22;k++){const px=Oc.x+rr(-0.7,0.7),pz=Oc.z+rr(-0.7,0.7),yt=rr(8.6,9.2);R.push(px,yt,pz,px+0.03,yt-rr(2.5,4.5),pz);}
+  const ca=Math.atan2(U.z+Rt.z*0.6,U.x+Rt.x*0.6);
+  for(let k=0;k<26;k++){const a=ca+rr(-1.25,1.25),r=1.9+rr(-0.12,0.12),x=DW.x+Math.cos(a)*r,z=DW.z+Math.sin(a)*r;Y.add(x,rr(0.75,1.15)+Hy(x,z)*0.3,z,0.42,0.28,0.16,0.62,-a);}
+  rain(R,DW.x,DW.z,1.5,0.5,150);
+  for(let k=0;k<70;k++){const a=rnd()*6.2832,r=Math.sqrt(rnd())*0.35;hail.push(DW.x+Math.cos(a)*r,rr(0.3,8.5),DW.z+Math.sin(a)*r);}
+  for(let k=0;k<26;k++){const t=rr(1.4,2.2);hail.push(C.x+U.x*t+rr(-0.3,0.3),rr(0.3,9.4),C.z+U.z*t+rr(-0.3,0.3));}
+  [T,A,Y,O].forEach(S=>S.build(g));rainMesh(R,g,'gewitter');
+  const hp=new THREE.Points(geoFrom(hail),new THREE.PointsMaterial({color:0xffffff,size:3.2,sizeAttenuation:false,clippingPlanes:DOMAIN}));g.add(hp);
+  [[0,0],[0.25,0.1],[-0.15,0.22]].forEach(([dx,dz])=>vArrow(UP.x+dx,UP.z+dz,0.9,9.4,'#ff6b35',g,'gewitter',0.05));
+  [[0,0],[0.22,-0.12]].forEach(([dx,dz])=>vArrow(DW.x+dx,DW.z+dz,7.2,0.45,'#3a86ff',g,'gewitter',0.05));
+  for(let k=0;k<9;k++){const a=ca+(k-4)*0.36,pts=[];for(let t=0;t<=1.0001;t+=0.2){const r=lerp(0.45,1.75,t);pts.push([DW.x+Math.cos(a)*r,DW.z+Math.sin(a)*r]);}flatArrow(pts,0.07,'#3a86ff',g,'gewitter',0.15);}
+  const ice=new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.02,FZW*1.017,48,1,true),mBasic('#31c4e0',0.16));ice.position.set(C.x+U.x*0.2,FZW+FZW*1.017/2,C.z+U.z*0.2);ice.renderOrder=2;g.add(ice);
+  ring(g,C.x+U.x*0.2,C.z+U.z*0.2,1.02,FZW,'#7fe3f5',0.9);ring(g,C.x+U.x*0.2,C.z+U.z*0.2,1.02,FZW*2.017,'#7fe3f5',0.9);
+  const bolt=(a,b,n,j)=>{const pts=[];for(let k=0;k<=n;k++){const t=k/n,jj=(k>0&&k<n)?j:0;pts.push(V3(lerp(a[0],b[0],t)+rr(-jj,jj),lerp(a[1],b[1],t)+rr(-jj,jj)*2,lerp(a[2],b[2],t)+rr(-jj,jj)));}
+    const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',0),n*6,0.022,5,false),mBasic('#fff6b8'));g.add(m);return m;};
+  bolts=[bolt([DW.x-0.1,5.6,DW.z],[DW.x+0.5,Hy(DW.x+0.5,DW.z+0.3),DW.z+0.3],12,0.12),bolt([C.x-0.2,6.8,C.z+0.1],[C.x+U.x*0.9,8.4,C.z+U.z*0.9],9,0.14),bolt([C.x+U.x*1.3,10.5,C.z+U.z*1.3],[C.x+U.x*3.0,10.3,C.z+U.z*3.0],10,0.16),bolt([C.x+U.x*1.8,9.6,C.z+U.z*1.8],[C.x+U.x*2.1,Hy(C.x+U.x*2.1,C.z+U.z*2.1),C.z+U.z*2.1],12,0.1)];
+  bolts.forEach((b,i)=>b.visible=!anim&&i===0);
+  cbLight=new THREE.PointLight(0xd8e6ff,0,7);cbLight.position.set(C.x+U.x*0.3,5.5,C.z+U.z*0.3);g.add(cbLight);
+  psys('cb',260,g,(s,first)=>{s.up=rnd()<0.6;s.ph=0;if(s.up){s.x=UP.x+rr(-0.28,0.28);s.z=UP.z+rr(-0.28,0.28);s.y=first?rr(1,9.5):rr(0.9,1.4);s.r=1;s.g=0.55;s.b=0.28;}else{s.x=DW.x+rr(-0.25,0.25);s.z=DW.z+rr(-0.25,0.25);s.y=first?rr(0.5,8):rr(6.5,8);s.r=0.5;s.g=0.72;s.b=1;}s.a=0;s.k=0;},
+    (s,dt)=>{s.k=Math.min(1,s.k+dt*2);
+      if(s.up){if(s.ph===0){s.y+=dt*2.4;s.tx=s.x;s.ty=s.y-0.7;s.tz=s.z;if(s.y>9.9){s.ph=1;s.d=0;}}else{s.x+=U.x*dt*1.0;s.z+=U.z*dt*1.0;s.d+=dt*1.0;s.tx=s.x-U.x*0.3;s.ty=s.y;s.tz=s.z-U.z*0.3;if(s.d>2.4){s.ph=0;s.x=UP.x+rr(-0.28,0.28);s.z=UP.z+rr(-0.28,0.28);s.y=rr(0.9,1.4);s.k=0;}}}
+      else{if(s.ph===0){s.y-=dt*2.1;s.tx=s.x;s.ty=s.y+0.7;s.tz=s.z;if(s.y<0.45){s.ph=1;const a=ca+rr(-1.6,1.6);s.vx=Math.cos(a);s.vz=Math.sin(a);}}else{s.x+=s.vx*dt*0.9;s.z+=s.vz*dt*0.9;s.y=Hy(s.x,s.z)+0.25;s.tx=s.x-s.vx*0.3;s.ty=s.y;s.tz=s.z-s.vz*0.3;if(Math.hypot(s.x-DW.x,s.z-DW.z)>1.9){s.ph=0;s.x=DW.x+rr(-0.25,0.25);s.z=DW.z+rr(-0.25,0.25);s.y=rr(6.5,8);s.k=0;}}}
+      s.a=0.95*s.k;});
+  addLabel('Gewitterzelle (Cb)',[C.x+U.x*0.5,12.9,C.z+U.z*0.5],'cb','gewitter',1);
+  addLabel('Amboss',[C.x+U.x*2.6,11.7,C.z+U.z*2.6],'cb','gewitter',2);
+  addLabel('Overshooting Top',[C.x+U.x*0.5-0.8,12.2,C.z+U.z*0.5],'cb','gewitter',2);
+  addLabel('Cumulusstadium (TCU)',[Yc.x,7.0,Yc.z],'cb','gewitter',2);
+  addLabel('Auflösungsstadium',[Oc.x,11.0,Oc.z],'cb','gewitter',2);
+  addLabel('Böenfront',[DW.x+Math.cos(ca)*2.1,1.6,DW.z+Math.sin(ca)*2.1],'cb','gewitter',2);
+  addLabel('Downburst',[DW.x,0.6,DW.z],'cb','gewitter',2);
+  addLabel('Aufwind',[UP.x+0.5,5,UP.z+0.5],'cb','gewitter',2);
+  addLabel('Hagel unter dem Amboss',[C.x+U.x*1.8,5.0,C.z+U.z*1.8],'cb','gewitter',2);
+  addLabel('Vereisung 0 bis −20 °C',[C.x-1.1,4.6,C.z+0.2],'cb','nullgrad',2);
+}
+const F={t:14,td:6,zs:200,zc:3000,zl:450};
+let fl0=[];
+function fcalc(){const {t,td,zs,zc,zl}=F,lcl=zs+125*Math.max(0,t-td),cloud=lcl<zc;let tl=null,tc;
+  if(cloud){tl=t-(lcl-zs)/100;tc=tl-(zc-lcl)*0.0065;}else tc=t-(zc-zs)/100;
+  const tn=tc+(zc-zl)/100,tdn=cloud?tc+0.18*(zc-zl)/100:td-0.18*(zc-zs)/100+0.18*(zc-zl)/100;
+  return {lcl,tl,tc,tn,tdn,cloud,eff:tn-(t-(zl-zs)/100)};}
+let flabels=[];
+function buildFoehn(){
+  const g=L.foehn.g,S=puffSet('foehn',1,null,[0.6,0]),Ro=puffSet('foehn',1,0xd5dbe2,[1,0]),Rn=[];
+  for(let x=FX-1.7;x<=FX+1.75;x+=0.3){const zr=ridgeZ(x);
+    for(let dz=2.2;dz>=-0.4;dz-=0.22){const z=zr+dz+rr(-0.06,0.06),hg=Hy(x,z),ft=foehnTop(x,z,hg);if(!ft||rnd()<0.12)continue;const base=ft[0],top=ft[1];
+      for(let k=0;k<3;k++){const y=lerp(base+0.3,top-0.4,k/2);S.add(x+rr(-0.1,0.1),y,z,rr(0.22,0.32),rr(0.45,0.65),rr(0.2,0.3),shadeY(y,base,top,0.6));}
+      if(dz>0.3&&rnd()<0.7)rain(Rn,x,z,base,0.12,2);}}
+  S.build(g);rainMesh(Rn,g,'foehn');
+  const lens=(z,y,a,op)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,16),mLam(0xffffff,op));m.scale.set(a,0.2,0.27);m.position.set(FX-0.2,y,z);g.add(m);tag(m,'foehn');LENSM.push({m,x:FX-0.2,y,z,a,op});};
+  const zc=FZc;
+  LENS.forEach(l=>lens(l[0],l[1],l[2],l[3]));
+  for(const k of [1,2])for(let i=0;i<9;i++)Ro.add(FX+rr(-0.9,0.4),rr(1.9,2.8),zc-1.15*k+rr(-0.2,0.2),rr(0.12,0.2),rr(0.25,0.4),rr(0.12,0.2),rr(0.75,0.9));
+  Ro.build(g);
+  const rp=[];for(let k=0;k<=24;k++){const th=0.5+k/24*(6.2832-0.9);rp.push([FX-0.1,1.75+0.7*Math.sin(th),zc-1.15+0.42*Math.cos(th)]);}tubeArrow(rp,0.025,'#ffffff',g,'foehn');
+  const lines=[],cB=new THREE.Color('#5aa0ff'),cW=new THREE.Color('#ffffff'),cO=new THREE.Color('#ff8a2a'),c=new THREE.Color();
+  for(const x of [FX-1.0,FX-0.5,FX-0.1])for(const y0 of [0.9,2.4,3.6,4.8,6.0,7.3]){const zr=ridgeZ(x),pts=[];for(let z=zr+2.6;z>=zr-4.6;z-=0.05)pts.push([x,fy(x,z,y0),z]);lines.push(pts);}
+  const lp=[],lc=[];
+  for(const pts of lines)for(let i=0;i<pts.length-1;i++)for(const p of [pts[i],pts[i+1]]){lp.push(p[0],p[1],p[2]);const dz=ridgeZ(p[0])-p[2];if(dz<0)c.copy(cB).lerp(cW,smooth(-1.5,0,dz));else c.copy(cW).lerp(cO,smooth(0,1.0,dz));lc.push(c.r,c.g,c.b);}
+  g.add(new THREE.LineSegments(geoFrom(lp,null,lc),new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0.6,clippingPlanes:DOMAIN})));
+  fl0=lines;
+  psys('foehn',380,g,(s,first)=>{s.li=Math.floor(rnd()*lines.length);s.k=first?rnd()*(lines[s.li].length-1):0;},(s,dt)=>{const ln=lines[s.li];s.k+=dt*30;if(s.k>=ln.length-1){s.li=Math.floor(rnd()*lines.length);s.k=0;}const i=Math.floor(s.k),p=ln[i],tq=ln[Math.max(0,i-6)];s.x=p[0];s.y=p[1];s.z=p[2];s.tx=tq[0];s.ty=tq[1];s.tz=tq[2];const dz=ridgeZ(p[0])-p[2];if(dz<0)c.copy(cB).lerp(cW,smooth(-1.5,0,dz));else c.copy(cW).lerp(cO,smooth(0,1.0,dz));s.r=c.r;s.g=c.g;s.b=c.b;const n=ln.length;s.a=Math.min(1,s.k/12,(n-1-s.k)/12);});
+  addLabel('Südföhn über den Alpen',[FX,8.3,zc+0.4],'foehn','foehn',1);
+  addLabel('Stau und Niederschlag',[FX-0.3,5.6,zc+1.6],'foehn','foehn',2);
+  addLabel('Föhnmauer',[FX-0.3,5.4,zc-0.15],'foehn','foehn',2);
+  addLabel('Föhnfenster',[FX-0.3,4.0,zc-1.9],'foehn','foehn',2);
+  addLabel('Lenticularis',[FX-0.3,7.0,zc-1.15],'foehn','foehn',2);
+  addLabel('Rotor',[FX-0.3,1.0,zc-1.15],'foehn','foehn',2);
+  const xs=FX-0.15;
+  flabels=[addLabel('',[xs,Hy(xs,zc+1.7)+0.15,zc+1.7],'foehn','foehn',2,'',null,30*K),addLabel('',[xs,1.2,zc+1.15],'foehn','foehn',2,'',null,30*K),addLabel('',[xs,Hy(xs,zc)+0.45,zc],'foehn','foehn',2,'',null,30*K),addLabel('',[xs,Hy(xs,zc-1.6)+0.15,zc-1.6],'foehn','foehn',2,'',null,30*K)];
+  updFoehnLabels();
+}
+function updFoehnLabels(){const r=fcalc();const W=EN?['South','Condensation','No condensation','Ridge','North']:['Süd','Kondensation','Keine Kondensation','Kamm','Nord'],t=[`${W[0]} ${F.zs} m: ${fmt(F.t)} °C`,r.cloud?`${W[1]} ${Math.round(r.lcl)} m: ${fmt(r.tl)} °C`:W[2],`${W[3]} ${F.zc} m: ${fmt(r.tc)} °C`,`${W[4]} ${F.zl} m: ${fmt(r.tn)} °C`];flabels.forEach((o,i)=>{o.el.textContent=t[i];o.w=0;});}
+function ellTube(S,rh,rv,col,op,parent,topic,ro){
+  const seg=20,pos=[],idx=[];
+  S.forEach((s,i)=>{const a=rh(s,i),b=rv(s,i);for(let j=0;j<=seg;j++){const t=j/seg*6.2832;pos.push(s.x+s.nx*Math.cos(t)*a,s.y+Math.sin(t)*b,s.z+s.nz*Math.cos(t)*a);}});
+  for(let i=0;i<S.length-1;i++)for(let j=0;j<seg;j++){const a=i*(seg+1)+j,b=a+seg+1;idx.push(a,b,a+1,b,b+1,a+1);}
+  const g=geoFrom(pos,idx);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mLam(col,op,{side:THREE.DoubleSide}));m.renderOrder=ro;parent.add(m);tag(m,topic);return m;
+}
+function buildJet(){
+  const g=L.jet.g;
+  ellTube(JS,()=>1.45,()=>1.9,'#ffd166',0.12,g,'jet',6);
+  ellTube(JS,s=>0.75+0.25*sk(s.t),s=>1.0+0.3*sk(s.t),'#ff9f1c',0.22,g,'jet',7);
+  const core=JS.filter(s=>sk(s.t)>0.12),f=s=>Math.sqrt(Math.max(0,(sk(s.t)-0.12)/0.88));
+  ellTube(core,s=>0.5*f(s),s=>0.65*f(s),'#ff3b1f',0.55,g,'jet',8);
+  ellTube(STs,()=>0.95,()=>1.2,'#ffd166',0.1,g,'jet',6);
+  ellTube(STs,()=>0.5,()=>0.7,'#ff9f1c',0.2,g,'jet',7);
+  const cat=(t,off,y,a,b,c)=>{const s=JS[Math.round(t*180)],ang=Math.atan2(-s.tz,s.tx),geo=new THREE.SphereGeometry(1,16,12);
+    const m=new THREE.Mesh(geo,mBasic('#e0479e',0.2));m.scale.set(a,b,c);m.rotation.y=ang;m.position.set(s.x+s.nx*off,y,s.z+s.nz*off);m.renderOrder=9;g.add(m);tag(m,'jet');
+    const w=new THREE.Mesh(new THREE.SphereGeometry(1,10,6),new THREE.MeshBasicMaterial({color:'#ff86c8',wireframe:true,transparent:true,opacity:0.45,clippingPlanes:DOMAIN}));w.scale.copy(m.scale);w.rotation.copy(m.rotation);w.position.copy(m.position);g.add(w);return m.position;};
+  const c1=cat(0.42,1.1,10.3,1.1,0.6,0.55),c2=cat(0.6,1.2,10.2,0.9,0.55,0.5),c3=cat(0.53,0.55,8.0,0.9,0.45,0.45);
+  const n=JS.length-1;
+  psys('jet',520,g,(s,first)=>{s.t=first?rnd():0;const a=rnd()*6.2832,r=Math.sqrt(rnd())*0.85;s.u=Math.cos(a)*r;s.v=Math.sin(a)*r;s.st=rnd()<0.22;},(s,dt)=>{
+    const S=s.st?STs:JS,m=S.length-1,k=s.st?0.7:sk(s.t);s.t+=dt*(0.03+0.05*k);if(s.t>=1){s.t=0;const a=rnd()*6.2832,r=Math.sqrt(rnd())*0.85;s.u=Math.cos(a)*r;s.v=Math.sin(a)*r;}
+    const at=t=>{const f=clamp(t,0,1)*m,i=Math.min(m-1,Math.floor(f)),q=f-i,A=S[i],B=S[i+1],rh=s.st?0.5:0.75+0.25*sk(t),rv=s.st?0.7:1.0+0.3*sk(t);return [lerp(A.x,B.x,q)+A.nx*s.u*rh,lerp(A.y,B.y,q)+s.v*rv,lerp(A.z,B.z,q)+A.nz*s.u*rh];};
+    const p=at(s.t),q=at(s.t-0.012*(1+1.5*k));s.x=p[0];s.y=p[1];s.z=p[2];s.tx=q[0];s.ty=q[1];s.tz=q[2];s.r=1;s.g=0.93-0.25*k;s.b=0.75-0.45*k;s.a=Math.min(1,s.t*25,(1-s.t)*25);});
+  const top=JS[Math.round(0.47*n)];
+  addLabel('Polarfrontjet · FL300 · 160 kt',[top.x,top.y+2.2,top.z],'jet','jet',1);
+  addLabel('CAT',[c1.x,c1.y+0.8,c1.z],'jet','jet',2);
+  addLabel('CAT',[c3.x,c3.y-0.4,c3.z],'jet','jet',2);
+  const st=STs[40];addLabel('Subtropenjet · FL380',[st.x,st.y+1.4,st.z],'jet','jet',2);
+}
+function sheet(fn,nx,nz,colA,colB,lo,hi,op,layer,topic,gridStep,lineCol){
+  const geo=new THREE.PlaneGeometry(2*XW,2*ZW,Math.round(nx*K),Math.round(nz*K));geo.rotateX(-Math.PI/2);
+  const p=geo.attributes.position,col=new Float32Array(p.count*3),ca=new THREE.Color(colA),cb=new THREE.Color(colB),c=new THREE.Color();
+  for(let i=0;i<p.count;i++){const y=fn(p.getX(i),p.getZ(i));p.setY(i,y);c.copy(ca).lerp(cb,clamp((y-lo)/(hi-lo),0,1));col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
+  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:DOMAIN}));m.renderOrder=5;L[layer].g.add(m);tag(m,topic,true);
+  const ln=[];
+  for(let x=-XW;x<=XW+0.001;x+=gridStep)for(let z=-ZW;z<ZW-0.001;z+=0.2)ln.push(x,fn(x,z)+0.01,z,x,fn(x,z+0.2)+0.01,z+0.2);
+  for(let z=-ZW;z<=ZW+0.001;z+=gridStep)for(let x=-XW;x<XW-0.001;x+=0.2)ln.push(x,fn(x,z)+0.01,z,x+0.2,fn(x+0.2,z)+0.01,z);
+  const l=new THREE.LineSegments(geoFrom(ln),mLine(lineCol,0.32));l.renderOrder=5;L[layer].g.add(l);
+}
+function buildTropo(){
+  sheet(tropo,96,64,'#6d4fd0','#d4c6ff',7.6,12.8,0.24,'tropo','tropo',1,'#efe8ff');
+  const lab=(x,z,txt,pri)=>addLabel(txt,[x,tropo(x,z)+0.35,z],'tropo','tropo',pri);
+  lab(-9*K,-5*K,'Tropopause '+NUM.trC+(EN?' (polar air)':' (Polarluft)'),1);lab(2*K,-1*K,'Tropopause '+NUM.trW,1);lab(6*K,7.8*K,'Tropopause '+NUM.trS+(EN?' (subtropical)':' (subtropisch)'),2);
+  const s=JS[60];addLabel('Tropopausenbruch',[s.x,tropo(s.x,s.z)+1.6,s.z],'tropo','tropo',2);
+  addLabel('Stratosphäre',[7*K,13.4,-5.5*K],'tropo','tropo',2).nosec=1;
+  addLabel('Troposphäre',[7*K,6.2,-5.5*K],'tropo','tropo',2).nosec=1;
+}
+function buildFzl(){
+  const GW=Math.round(XW*10)+1,GH=Math.round(ZW*10)+1,Dg=new Float32Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)Dg[j*GW+i]=dome(-XW+i*0.2,-ZW+j*0.2);
+  const Dat=(x,z)=>{const fi=clamp((x+XW)/0.2,0,GW-1.001),fj=clamp((z+ZW)/0.2,0,GH-1.001),i=Math.floor(fi),j=Math.floor(fj),u=fi-i,v=fj-j,a=Dg[j*GW+i],b=Dg[j*GW+i+1],c=Dg[(j+1)*GW+i],d=Dg[(j+1)*GW+i+1];return lerp(lerp(a,b,u),lerp(c,d,u),v);};
+  const f0=(x,z)=>fzl(x,z,Dat(x,z));
+  sheet(f0,120,80,'#0f8fb0','#58dcf5',FZC,FZW,0.24,'fzl','nullgrad',1,'#c9f4ff');
+  const g=L.fzl.g,ln=[];
+  for(let x=-XW;x<=XW+0.001;x+=1.5)for(let z=-ZW;z<ZW-0.001;z+=0.25)ln.push(x,f0(x,z)+3.08,z,x,f0(x,z+0.25)+3.08,z+0.25);
+  for(let z=-ZW;z<=ZW+0.001;z+=1.5)for(let x=-XW;x<XW-0.001;x+=0.25)ln.push(x,f0(x,z)+3.08,z,x+0.25,f0(x+0.25,z)+3.08,z);
+  g.add(new THREE.LineSegments(geoFrom(ln),mLine('#9be6f7',0.35)));
+  const n=WFd.length,d1=FZC/SW,d2=FZW/SW,rows=6,pos=[],idx=[];
+  const nrm=WFd.map((p,i)=>{const a=WFd[Math.max(0,i-1)],b=WFd[Math.min(n-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;return [tz/l,-tx/l];});
+  const i0=Math.floor(n*0.12),i1=Math.floor(n*0.88);
+  const vtx=(i,d,y)=>{pos.push(WFd[i][0]+nrm[i][0]*d,y,WFd[i][1]+nrm[i][1]*d);return pos.length/3-1;};
+  for(let i=i0;i<i1;i++){const hb=Hy(WFd[i][0],WFd[i][1]),hb2=Hy(WFd[i+1][0],WFd[i+1][1]);
+    for(let r=0;r<rows;r++){const da=lerp(d1,d2,r/rows),db=lerp(d1,d2,(r+1)/rows);
+      const a=vtx(i,da,hb+da*SW),b=vtx(i,db,hb+db*SW),c=vtx(i+1,da,hb2+da*SW),d=vtx(i+1,db,hb2+db*SW);idx.push(a,c,b,b,c,d);
+      const e=vtx(i,da,FZC),f=vtx(i,db,FZC),h=vtx(i+1,da,FZC),k=vtx(i+1,db,FZC);idx.push(e,h,f,f,h,k);}
+    const a=vtx(i,d2,FZC),b=vtx(i,d2,hb+d2*SW),c=vtx(i+1,d2,FZC),d=vtx(i+1,d2,hb2+d2*SW);idx.push(a,c,b,b,c,d);}
+  const wm=new THREE.Mesh(geoFrom(pos,idx),mBasic('#ff8a3d',0.36));wm.renderOrder=4;g.add(wm);tag(wm,'nullgrad');
+  addLabel('0 °C · '+NUM.fzW+(EN?' (warm sector)':' (Warmsektor)'),[1.5*K,FZW+0.3,-0.8*K],'fzl','nullgrad',1);
+  addLabel('0 °C · '+NUM.fzC+(EN?' (cold air)':' (Kaltluft)'),[-9.5*K,FZC+0.3,-2.5*K],'fzl','nullgrad',1);
+  addLabel('−20 °C',[-9.5*K,FZC+3.4,-2.5*K],'fzl','nullgrad',2);
+  const m=Math.floor(n*0.5),dm=(d1+d2)/2;addLabel('Gefrierender Regen (FZRA)',[WFd[m][0]+nrm[m][0]*dm,FZW+0.3,WFd[m][1]+nrm[m][1]*dm],'fzl','nullgrad',1);
+}
+let SCG=null;const SCL=[];
+function buildScale(){
+  const g=L.scale.g,mat=mLam('#f3f6fa');SCG=new THREE.Group();g.add(SCG);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,13.7,8),mat);pole.position.set(-XW,13.7/2,-ZW);SCG.add(pole);
+  const tk=[];for(let km=1;km<=13;km++)tk.push(-XW,km,-ZW,-XW+0.18,km,-ZW);
+  const fls=[50,100,180,240,300,340,390,450];
+  fls.forEach(f=>{const m=f*30.48,km=m/1000;tk.push(-XW,km,-ZW,-XW+0.45,km,-ZW,-XW,km,-ZW,-XW,km,-ZW+0.4);const fl='FL'+String(f).padStart(3,'0'),t0=`${fl} · ${Math.round(isaP(m))} hPa · ${fmt(isaT(m),0)} °C`,o=addLabel(t0,[-XW+0.5,km,-ZW],'scale','isa',[100,180,300,390].includes(f)?1:2,'',null,60*K);o.an='l';o.p0=o.p.clone();o.t0=t0;o.ts=fl;SCL.push(o);});
+  SCG.add(new THREE.LineSegments(geoFrom(tk),mLine('#ffffff',0.9)));
+  const fr=[];for(const [x,z] of [[XW,-ZW],[XW,ZW],[-XW,ZW]])fr.push(x,0,z,x,13.7,z);g.add(new THREE.LineSegments(geoFrom(fr),mLine('#ffffff',0.25)));
+}
+function buildWind(){
+  const g=L.wind.g;
+  const wAt=(x,z)=>{const i=clamp(Math.round((x+XW)*10),1,NX-2),j=clamp(Math.round((z+ZW)*10),1,NZ-2);const px=(Pg[j*NX+i+1]-Pg[j*NX+i-1])/0.2,pz=(Pg[(j+1)*NX+i]-Pg[(j-1)*NX+i])/0.2;let vx=(0.15*pz-0.07*px)*K,vz=(-0.15*px-0.07*pz)*K;const sp=Math.hypot(vx,vz);if(sp>1.3){vx*=1.3/sp;vz*=1.3/sp;}return [vx,vz];};
+  psys('wind',Math.round(1500*K),g,(s,first)=>{s.x=rr(-XW+0.1,XW-0.1);s.z=rr(-ZW+0.1,ZW-0.1);s.life=rr(2.5,6);s.age=first?rr(0,s.life):0;},(s,dt)=>{
+    const [vx,vz]=wAt(s.x,s.z);s.x+=vx*dt;s.z+=vz*dt;s.age+=dt;
+    if(s.age>s.life||Math.abs(s.x)>XW-0.05||Math.abs(s.z)>ZW-0.05){s.x=rr(-XW+0.1,XW-0.1);s.z=rr(-ZW+0.1,ZW-0.1);s.life=rr(2.5,6);s.age=0;}
+    s.y=Hy(s.x,s.z)+0.35;s.tx=s.x-vx*0.45;s.ty=s.y;s.tz=s.z-vz*0.45;const sp=Math.min(1,Math.hypot(vx,vz)/1.1);
+    s.r=lerp(0.78,1,sp);s.g=lerp(0.9,0.84,sp);s.b=lerp(1,0.25,sp);s.a=0.95*Math.min(1,s.age/0.5,(s.life-s.age)/0.6);});
+}
+const slab=new THREE.Mesh(new THREE.BoxGeometry(2*XW,0.5,2*ZW),new THREE.MeshLambertMaterial({color:0x4e4034,side:THREE.DoubleSide}));slab.position.y=-0.26;scene.add(slab);
+[buildTerrain,buildIsobars,buildFronts,buildSurfaces,buildFrontClouds,buildPressure,buildCb,buildFoehn,buildJet,buildTropo,buildFzl,buildScale,buildWind].forEach(f=>{try{f();}catch(e){console.error(f.name,e);}});
+
+/* ---------- section panel ---------- */
+const SPW=Math.round(768*K/16)*16,SPH=320,secCv=document.createElement('canvas');secCv.width=SPW;secCv.height=SPH;const sctx=secCv.getContext('2d');
+const secTex=new THREE.CanvasTexture(secCv);secTex.minFilter=THREE.LinearFilter;secTex.generateMipmaps=false;
+const secMat=new THREE.MeshBasicMaterial({map:secTex,transparent:true,depthWrite:false,side:THREE.DoubleSide});
+const pan=new THREE.Mesh(new THREE.PlaneGeometry(1,14),secMat);pan.position.y=7;pan.renderOrder=12;pan.visible=false;world.add(pan);
+L.secp={g:new THREE.Group(),on:false};
+const secL=[addLabel('Kaltluft',[0,0,0],'secp','kaltfront',1),addLabel('Warmluft',[0,0,0],'secp','warmsektor',1),addLabel('Stratosphäre',[0,0,0],'secp','tropo',1),addLabel('Jetstream',[0,0,0],'secp','jet',1),addLabel('0 °C',[0,0,0],'secp','nullgrad',2),addLabel('Gefrierender Regen',[0,0,0],'secp','nullgrad',1)];
+secL.forEach(o=>o.far=-1);
+/* section geometry: keep the side where p·e <= c, look from +e; r = left-to-right along the cut */
+const WFA=(()=>{const l=plen(WFd),a=along(WFd,l*0.78),b=along(WFd,l*0.78-0.6),c=along(WFd,l*0.78+0.6),n=Math.hypot(c.x-b.x,c.z-b.z);return {x:a.x,z:a.z,e:[(c.x-b.x)/n,(c.z-b.z)/n]};})();
+const WFC=WFA.x*WFA.e[0]+WFA.z*WFA.e[1];
+const SECM={ns:[0,1],we:[1,0],wf:WFA.e},secDef=m=>m==='ns'?0:m==='we'?FX:m==='wf'?WFC:0;
+const sec={mode:'off',c:0,e:null,sl:null},secPlane=new THREE.Plane();
+function secSeg(){const e=sec.e,r=[e[1],-e[0]],ox=sec.c*e[0],oz=sec.c*e[1];let s0=-1e9,s1=1e9;
+  for(const [o,d,M] of [[ox,r[0],XW],[oz,r[1],ZW]]){if(Math.abs(d)<1e-9)continue;let p=(-M-o)/d,q=(M-o)/d;if(p>q){const t=p;p=q;q=t;}s0=Math.max(s0,p);s1=Math.min(s1,q);}
+  return {e,r,s0,s1,ox,oz};}
+const clipOut=p=>sec.mode!=='off'&&p.x*sec.e[0]+p.z*sec.e[1]>sec.c+0.02;
+function cutPuffs(){const on=sec.mode!=='off',e=sec.e,c=sec.c;
+  for(const m of PUFF){const a=m.instanceMatrix.array,b=m.userData.m0;let ch=false;
+    for(let i=0,n=m.count;i<n;i++){const o=i*16;let hide=false;
+      if(on){const r=Math.max(Math.hypot(b[o],b[o+1],b[o+2]),Math.hypot(b[o+8],b[o+9],b[o+10]));hide=Math.abs(b[o+12]*e[0]+b[o+14]*e[1]-c)<r;}
+      if(hide){if(a[o+15]!==0){a.fill(0,o,o+16);ch=true;}}else if(a[o+15]===0){for(let k=0;k<16;k++)a[o+k]=b[o+k];ch=true;}}
+    if(ch)m.instanceMatrix.needsUpdate=true;}}
+function placeScale(){if(!SCG)return;const on=sec.mode!=='off';
+  if(on){const S=secSeg(),th=Math.atan2(-S.r[1],S.r[0]),cs=Math.cos(th),sn=Math.sin(th),s0=sec.sl!=null?clamp(sec.sl,S.s0,S.s1-1):S.s0,px=S.ox+s0*S.r[0]-S.e[0]*0.03,pz=S.oz+s0*S.r[1]-S.e[1]*0.03;
+    SCG.rotation.set(0,th,0);SCG.position.set(px-(-XW*cs-ZW*sn),0,pz-(XW*sn-ZW*cs));}
+  else{SCG.rotation.set(0,0,0);SCG.position.set(0,0,0);}
+  SCG.updateMatrix();
+  SCL.forEach(o=>{o.p.copy(o.p0).applyMatrix4(SCG.matrix);const t=on?o.ts:o.t0;if(o.el.textContent!==t){o.el.textContent=t;o.w=0;}});}
+function drawSection(){
+  const on=sec.mode!=='off';pan.visible=on;L.secp.on=on;placeScale();if(!on)return;
+  const S=secSeg(),{e,r}=S,len=S.s1-S.s0,W=SPW,Hc=SPH,dy=14/Hc,img=sctx.createImageData(W,Hc),px=img.data,cols=[],showJ=L.jet.on,showT=L.tropo.on,showF=L.fzl.on;let iz=-1,bz=0;
+  pan.scale.x=len;pan.rotation.y=Math.atan2(-r[1],r[0]);{const sm=(S.s0+S.s1)/2;pan.position.set(S.ox+sm*r[0]-e[0]*0.003,7,S.oz+sm*r[1]-e[1]*0.003);}
+  for(let i=0;i<W;i++){const u=(i+0.5)/W,sv=S.s0+len*u,x=S.ox+sv*r[0],z=S.oz+sv*r[1],h=Math.max(0,H(x,z)),w=pinfo(x,z,WFd),c=pinfo(x,z,CFd);
+    const Dw=w.side>0?w.d*SW*Math.exp(-(w.over*w.over)/2):0,D=Math.max(Dw,c.side<0?c.d*SC:0),T=tropo(x,z),j=pinfo(x,z,JETd),js=JS[Math.round(clamp(j.s/j.len,0,1)*180)],st=pinfo(x,z,STJd),ss=STs[Math.round(clamp(st.s/st.len,0,1)*80)];
+    const cl=cloudsAt(x,z,h,w,c).filter(q=>L[q[2]].on&&q[3]>0.02).map(q=>{const th=q[1]-q[0],rg=q[5]==null?0.7:q[5],a=rg*Math.min(1.1,0.25+th*0.14),b=rg*Math.min(0.55,0.15+th*0.06),fq=0.6+1.5*rg;return [q[0]+(fbm(sv*fq*1.1+q[0]*3.7,q[1]*1.3)-0.5)*2.2*b,q[1]+(fbm(sv*fq*1.4+9.1,q[1]*2.9+q[0])-0.5)*2.2*a,q[3],Math.min(0.32,0.1+th*0.05),th,q[4]];});
+    const F=fzl(x,z,D),fr=showF&&Dw>=D-0.01&&D>F+0.08&&D<FZW-0.05&&D>h+0.1;if(fr&&D-F>bz&&i>W*0.1&&i<W*0.9){bz=D-F;iz=i;}
+    cols.push({x,z,h,D,T,F,fr,jd:j.d,jy:js.y,jk:sk(js.t),sd:st.d,sy:ss.y,cl,sv});}
+  const M=new Float32Array(W*Hc),SH=new Float32Array(W*Hc).fill(1);
+  for(let i=0;i<W;i++){const o=cols[i];if(!o.cl.length)continue;
+    for(let rw=0;rw<Hc;rw++){const y=14*(1-(rw+0.5)/Hc);if(y<o.h)continue;let m=0,sh=1;
+      for(const q of o.cl){if(y<q[0]-q[3]||y>q[1]+q[3])continue;const a=q[2]*smooth(q[0]-q[3],q[0]+q[3],y)*(1-smooth(q[1]-q[3],q[1]+q[3],y));if(a>m){m=a;sh=q[5]+(1-q[5])*clamp((y-q[0])/Math.max(0.3,q[4]),0,1);}}
+      M[rw*W+i]=m;SH[rw*W+i]=sh;}}
+  const M2=new Float32Array(W*Hc);
+  for(let rw=0;rw<Hc;rw++){const o=rw*W;for(let i=0;i<W;i++){let a=0,wt=0;for(let k=-3;k<=3;k++){const j=i+k;if(j<0||j>=W)continue;const ww=4-Math.abs(k);a+=M[o+j]*ww;wt+=ww;}M2[o+i]=a/wt;}}
+  const FLK=[3.048,6.096,9.144,12.192];
+  for(let rw=0;rw<Hc;rw++){const y=14*(1-(rw+0.5)/Hc);
+    for(let i=0;i<W;i++){const o=cols[i],k=(rw*W+i)*4;let R,G,Bc,A;
+      if(y<o.h){R=112;G=92;Bc=74;A=252;}
+      else{
+        if(y>o.T){R=184;G=168;Bc=242;A=250;}else if(y<o.D){R=128;G=176;Bc=255;A=250;if(o.fr&&y>o.F){if((i+rw)%9<3){R=255;G=128;Bc=50;}else{R=214;G=178;Bc=210;}}}else{R=255;G=181;Bc=134;A=250;}
+        for(const f of FLK)if(Math.abs(y-f)<dy*0.6&&(i%6)<3){R+=(255-R)*0.35;G+=(255-G)*0.35;Bc+=(255-Bc)*0.35;}
+        if(showJ){const e60=(o.jd/1.45)**2+((y-o.jy)/1.9)**2;
+          if(e60<1){R=255;G=220;Bc=120;A=232;const a=0.75+0.25*o.jk,b=1.0+0.3*o.jk;if((o.jd/a)**2+((y-o.jy)/b)**2<1){R=255;G=160;Bc=40;A=240;if(o.jk>0.12){const f=Math.sqrt((o.jk-0.12)/0.88);if((o.jd/(0.5*f))**2+((y-o.jy)/(0.65*f))**2<1){R=232;G=52;Bc=28;A=248;}}}}
+          if((o.sd/0.95)**2+((y-o.sy)/1.2)**2<1){R=255;G=220;Bc=120;A=228;if((o.sd/0.5)**2+((y-o.sy)/0.7)**2<1){R=255;G=160;Bc=40;A=238;}}}
+        const m=M2[rw*W+i];if(m>0.004){const c=252*SH[rw*W+i]*(0.95+0.1*fbm(o.sv*2.6,y*2.2));R+=(c-R)*m;G+=(c-G)*m;Bc+=(c+3-Bc)*m;A+=(248-A)*m;}
+        if(showT&&Math.abs(y-o.T)<dy*1.3){R=120;G=86;Bc=220;A=255;}
+        else if(showF&&(Math.abs(y-o.F)<dy*1.1||(o.D>o.F+0.08&&o.D<FZW&&y>o.D&&Math.abs(y-FZW)<dy*1.1))&&(i%12)<7){R=0;G=170;Bc=215;A=255;}
+        else if(o.D>0.05&&o.D<o.T&&Math.abs(y-o.D)<dy*1.1){R=255;G=255;Bc=255;A=255;}
+      }
+      px[k]=R;px[k+1]=G;px[k+2]=Bc;px[k+3]=A;}}
+  sctx.putImageData(img,0,0);
+  if(sec.mode==='we'&&Math.abs(sec.c-FX)<1.7&&L.foehn.on){const zr=ridgeZ(sec.c),uz=z=>(ZW-z)/(2*ZW)*W,gr=sctx.createLinearGradient(uz(zr+1.5),0,uz(zr-1.2),0);gr.addColorStop(0,'#2f7ff0');gr.addColorStop(0.55,'#ffffff');gr.addColorStop(1,'#ff7a1a');
+    sctx.strokeStyle=gr;sctx.lineWidth=2.5;for(const y0 of [0.9,2.4,3.6,4.8,6.0,7.3]){sctx.beginPath();let f=true;for(let z=zr+2.6;z>=Math.max(-ZW,zr-4.6);z-=0.05){const X=uz(z),Y=(1-fy(sec.c,z,y0)/14)*Hc;if(f){sctx.moveTo(X,Y);f=false;}else sctx.lineTo(X,Y);}sctx.stroke();}}
+  secTex.needsUpdate=true;
+  const put=(o,i,y,t)=>{if(i<0){o.far=-1;return;}const c=cols[i];o.p.set(c.x-e[0]*0.012,y,c.z-e[1]*0.012);o.far=999;if(t&&o.el.textContent!==t){o.el.textContent=t;o.w=0;}};
+  let ic=-1,bc=1e9,iw=-1,bw=1e9,ij=-1,bj=0.45;
+  cols.forEach((c,i)=>{if(c.D>1.2&&c.D<c.T&&c.h<1&&i>W*0.1&&i<W*0.92){const b=Math.abs(c.D-4.2);if(b<bc){bc=b;ic=i;}}if(c.D<0.05&&c.h<0.8){const b=Math.abs(i-W*0.5);if(b<bw){bw=b;iw=i;}}if(showJ&&c.jd<bj){bj=c.jd;ij=i;}});
+  put(secL[0],ic,ic>=0?Math.min(cols[ic].D*0.62,2.8):0);put(secL[1],iw,iw>=0?Math.min(cols[iw].T-1.2,6.5):0);put(secL[2],Math.floor(W*0.5),cols[Math.floor(W*0.5)].T+1.1);
+  put(secL[3],ij,ij>=0?cols[ij].jy+2.1:0);
+  put(secL[5],iz,iz>=0?(cols[iz].F+cols[iz].D)/2-0.25:0);
+  {let i=-1,F=99;if(showF){if(ic>=0&&cols[ic].F<cols[ic].D){i=ic;F=cols[ic].F;}else for(let k=Math.floor(W*0.1);k<W*0.9;k++)if(cols[k].F<F-0.02&&cols[k].F>cols[k].h+0.2&&!cols[k].fr){F=cols[k].F;i=k;}}put(secL[4],i,F+0.1,`0 °C · FL${String(Math.round(F*3.28084*10/5)*5).padStart(3,'0')}`);}
+}
+/* ---------- section, flight, labels ---------- */
+function secOut(){const m=sec.mode,v=Math.round(Math.abs(sec.c)*100),o=$('#secpos-o'),n=sec.c<0;
+  o.textContent=EN?(v===0?'Centre':`${v} km ${m==='ns'?(n?'north':'south'):m==='we'?(n?'west':'east'):(n?'north-west':'south-east')} of centre`):(v===0?'Mitte':`${v} km ${m==='ns'?(n?'nördlich':'südlich'):m==='we'?(n?'westlich':'östlich'):(n?'nordwestlich':'südöstlich')} der Mitte`);}
+function setSection(mode,c){
+  if(mode!=='off'&&!SECM[mode])mode='off';
+  if(mode!==sec.mode)sec.sl=null;sec.mode=mode;if(c!=null)sec.c=c;const w=$('#secpos-w'),r=$('#secpos');
+  if(mode==='off'){renderer.clippingPlanes=[];w.hidden=true;sec.e=null;}
+  else{const e=sec.e=SECM[mode];let lo=1e9,hi=-1e9;for(const [x,z] of [[-XW,-ZW],[XW,-ZW],[-XW,ZW],[XW,ZW]]){const d=x*e[0]+z*e[1];lo=Math.min(lo,d);hi=Math.max(hi,d);}
+    lo+=0.25;hi-=0.25;r.min=lo.toFixed(2);r.max=hi.toFixed(2);sec.c=clamp(sec.c,lo,hi);r.value=sec.c;w.hidden=false;
+    secPlane.set(V3(-e[0],0,-e[1]),sec.c);renderer.clippingPlanes=[secPlane];secOut();}
+  $('#sec').value=mode;cutPuffs();drawSection();
+}
+let fl=null;
+function fly(p,t,instant){if(instant){camera.position.copy(p);controls.target.copy(t);controls.update();fl=null;return;}fl={p0:camera.position.clone(),p1:p,t0:controls.target.clone(),t1:t,s:performance.now(),d:1100};}
+function stepFly(now){const k=clamp((now-fl.s)/fl.d,0,1),e=k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;camera.position.lerpVectors(fl.p0,fl.p1,e);controls.target.lerpVectors(fl.t0,fl.t1,e);if(k>=1)fl=null;}
+let curView='over',userMoved=false;
+const FC=new THREE.PerspectiveCamera(),fv=V3(0,0,0);
+function fitDist(t,dir,top){
+  FC.fov=camera.fov;FC.aspect=camera.aspect;FC.near=0.1;FC.far=2000;FC.updateProjectionMatrix();
+  const P=[];for(const x of [-XW,XW])for(const z of [-ZW,ZW])for(const y of [-0.3,top*EX])P.push(V3(x,y,z));
+  const W=Math.max(1,stage.clientWidth),H=Math.max(1,stage.clientHeight),mx=1-2*14/W,yt=1-2*Math.min(84,H*0.16)/H,yb=-1+2*Math.min(70,H*0.14)/H;
+  let lo=2,hi=400;
+  for(let i=0;i<26;i++){const d=(lo+hi)/2;FC.position.copy(t).addScaledVector(dir,d);FC.lookAt(t);FC.updateMatrixWorld();
+    let ok=true;for(const q of P){fv.copy(q).project(FC);if(fv.z>1||fv.z<-1||Math.abs(fv.x)>mx||fv.y>yt||fv.y<yb){ok=false;break;}}
+    if(ok)hi=d;else lo=d;}
+  return Math.min(hi,controls.maxDistance);
+}
+function viewCam(V){
+  let t,p;
+  if(V.sec){const S=secSeg(),len=S.s1-S.s0,tn=Math.tan(camera.fov*Math.PI/360),ph=14*EX,dH=ph*(camera.aspect<1?1.6:1.3)/(2*tn),dW=(len/2+1.2)/(tn*camera.aspect);
+    let d=Math.max(dH,dW),sm=(S.s0+S.s1)/2;
+    sec.sl=null;if(dW>dH*1.7){d=dH*1.15;const hw=tn*camera.aspect*d;sm=clamp((V.c[0]-S.ox)*S.r[0]+(V.c[2]-S.oz)*S.r[1]+(V.sh||0),S.s0+hw-0.6,S.s1-hw+0.6);sec.sl=Math.max(S.s0,sm-hw*0.86);}placeScale();
+    t=V3(S.ox+sm*S.r[0],ph*0.47,S.oz+sm*S.r[1]);p=t.clone().add(V3(S.e[0]*d,d*0.16,S.e[1]*d));}
+  else{const k=camera.aspect<0.8?1.6:camera.aspect<1.25?1.25:1;t=V3(V.c[0],V.c[1]*EX,V.c[2]);
+    if(V.fit){const dir=V3(V.o[0],V.o[1],V.o[2]).normalize();p=t.clone().addScaledVector(dir,fitDist(t,dir,V.fit));}
+    else p=t.clone().add(V3(V.o[0]*k,V.o[1]*k,V.o[2]*k));}
+  return [p,t];
+}
+/* re-frame the current preset after the stage changes size, unless the user has moved the camera since */
+function refit(instant){if(!curView||userMoved||!VIEWS[curView])return;const [p,t]=viewCam(VIEWS[curView]);fly(p,t,instant||RM);}
+function applyView(id,instant,keep){
+  const V=VIEWS[id];if(!V)return;curView=id;
+  if(!keep&&V.show)LK.forEach(k=>setLayer(k,V.show.includes(k)));
+  if(!keep)setEX(V.ex||0.5);
+  if(V.sec)setSection(V.sec[0],V.sec[1]!=null?V.sec[1]:secDef(V.sec[0]));else setSection('off');
+  const [p,t]=viewCam(V);
+  fly(p,t,instant||RM);userMoved=false;
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===id?'true':'false'));
+  if(V.topic)openTopic(V.topic,false);
+}
+const v=V3(0,0,0),placed=[];let UIR=[];
+function updLabels(){
+  const W=stage.clientWidth,Hh=stage.clientHeight,list=[];placed.length=0;for(const q of UIR)placed.push(q);
+  const cc=sec.mode!=='off'&&camera.position.x*sec.e[0]+camera.position.z*sec.e[1]>sec.c;
+  for(const o of LBL){
+    let ok=L.labels.on&&L[o.layer].on;
+    if(ok){v.copy(o.p);v.y*=EX;if(clipOut(v)||(sec.mode!=='off'&&o.nosec)||(cc&&o.layer!=='secp'&&o.layer!=='scale'&&v.x*sec.e[0]+v.z*sec.e[1]<sec.c-2.2))ok=false;else{o.d=v.distanceTo(camera.position);if(o.d>o.far)ok=false;else{v.project(camera);if(v.z>1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05)ok=false;else{o.sx=(v.x+1)/2*W;o.sy=(1-v.y)/2*Hh;}}}}
+    if(ok)list.push(o);else if(o.vis){o.el.style.display='none';o.vis=false;}
+  }
+  list.sort((a,b)=>a.pri-b.pri||a.d-b.d);
+  for(const o of list){
+    if(!o.vis){o.el.style.display='';o.vis=true;}
+    if(!o.w){o.w=o.el.offsetWidth;o.h=o.el.offsetHeight;}
+    const x=clamp(o.an==='l'?o.sx+4:o.sx-o.w/2,4,W-o.w-4),y=o.an==='l'?o.sy-o.h/2:o.sy-o.h-4;
+    let hit=false;for(const q of placed)if(x<q[2]+3&&x+o.w>q[0]-3&&y<q[3]+2&&y+o.h>q[1]-2){hit=true;break;}
+    if(hit){o.el.style.display='none';o.vis=false;continue;}
+    placed.push([x,y,x+o.w,y+o.h]);o.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  }
+}
+
+/* ---------- volumetric clouds ---------- */
+/* All puff clouds are splatted into one density grid over the whole area (y 0–14 km).
+   Sun and sky light are precomputed per voxel. The GPU ray-marches the grid with detail noise
+   and a short shadow ray, which shapes the billows. */
+const VCL=['wfc','cfc','cb','foehn','high'];
+const VX=Math.round(150*K),VY=88,VZ=Math.round(100*K),VN=VX*VY*VZ,VZS=VX*VY,vdx=2*XW/VX,vdy=14/VY,vdz=2*ZW/VZ;
+const VOL={on:false,ok:false,dirty:true,ldirty:false,lt:0,qs:0.75,ema:16,slow:0,tex:null,note:''};
+const vD=new Float32Array(VN),vB=new Float32Array(VN),vT=new Uint8Array(VN*4);
+const sunD=sun.position.clone().normalize();
+const layerOf=m=>{let o=m.parent;while(o){for(const k of LK)if(L[k].g===o)return k;o=o.parent;}return null;};
+function vSplat(cx,cy,cz,rx,ry,rz,cs,sn,s,kb){
+  const sf=1-kb;rx*=1+0.2*sf;rz*=1+0.2*sf;ry*=1+0.35*sf;
+  rx=Math.max(rx,vdx*0.9);rz=Math.max(rz,vdz*0.9);if(ry<vdy*0.9){s*=0.4+0.6*ry/(vdy*0.9);ry=vdy*0.9;}
+  const fb=1+0.25*kb,R=Math.max(rx,rz)*1.25,Ry=ry*1.25,
+    x0=Math.max(0,Math.floor((cx-R+XW)/vdx)),x1=Math.min(VX-1,Math.ceil((cx+R+XW)/vdx)),
+    y0=Math.max(0,Math.floor((cy-Ry/fb)/vdy)),y1=Math.min(VY-1,Math.ceil((cy+Ry)/vdy)),
+    z0=Math.max(0,Math.floor((cz-R+ZW)/vdz)),z1=Math.min(VZ-1,Math.ceil((cz+R+ZW)/vdz));
+  for(let iz=z0;iz<=z1;iz++){const dz=(iz+0.5)*vdz-ZW-cz;
+    for(let ix=x0;ix<=x1;ix++){const dx=(ix+0.5)*vdx-XW-cx,u=(cs*dx-sn*dz)/rx,w=(sn*dx+cs*dz)/rz,h2=u*u+w*w;if(h2>=1.5625)continue;
+      for(let iy=y0;iy<=y1;iy++){let dy=((iy+0.5)*vdy-cy)/ry;if(dy<0)dy*=fb;const q=h2+dy*dy;if(q>=1.5625)continue;
+        const c=s*(1-smooth(0.3,1.5625,q)),v=ix+iy*VX+iz*VZS,d=vD[v];vD[v]=d+c-d*c;if(c*kb>vB[v])vB[v]=c*kb;}}}
+}
+function vDensity(){
+  vD.fill(0);vB.fill(0);
+  for(const m of PUFF){const k=m.userData.layer||(m.userData.layer=layerOf(m));if(!k||!L[k].on)continue;
+    const b=m.userData.m0,kd=m.userData.kind||[0.5],op=m.userData.op*(kd[3]||1);
+    for(let i=0;i<m.count;i++){const o=i*16,sx=Math.hypot(b[o],b[o+1],b[o+2]);if(!sx)continue;
+      const sy=Math.hypot(b[o+4],b[o+5],b[o+6]),sz=Math.hypot(b[o+8],b[o+9],b[o+10]),cy=b[o+13];let kb=kd[0];
+      if(kd[2])kb*=1-0.65*smooth(8.4,10.6,cy)*(1-smooth(10.9,11.4,cy));
+      vSplat(b[o+12],cy,b[o+14],sx,sy,sz,b[o]/sx,-b[o+2]/sx,op,kb);}}
+  if(L.foehn.on)for(const l of LENSM)vSplat(l.x,l.y,l.z,l.a,0.17,0.27,1,0,l.op,0);
+}
+function vLight(){
+  const s=sunD,dyw=vdy*EX,len=dyw/s.y,ox=(s.x/s.y)*dyw/vdx,oz=(s.z/s.y)*dyw/vdz,sg=4.0*len,sa=2.2*dyw,NH=VX*VZ;
+  let T0=new Float32Array(NH).fill(1),T1=new Float32Array(NH),A0=new Float32Array(NH).fill(1),A1=new Float32Array(NH);
+  for(let iy=VY-1;iy>=0;iy--){const yo=(iy+1)*VX,top=iy===VY-1;
+    for(let iz=0;iz<VZ;iz++)for(let ix=0;ix<VX;ix++){const h=iz*VX+ix;let t=1,a=1;
+      if(!top){a=A0[h]*Math.exp(-sa*Math.max(0,vD[ix+yo+iz*VZS]-0.22)/0.78);const px=ix+ox,pz=iz+oz;
+        if(px>=0&&px<=VX-1&&pz>=0&&pz<=VZ-1){const xa=Math.floor(px),za=Math.floor(pz),xb=Math.min(VX-1,xa+1),zb=Math.min(VZ-1,za+1),fx=px-xa,fz=pz-za;
+          const tp=lerp(lerp(T0[za*VX+xa],T0[za*VX+xb],fx),lerp(T0[zb*VX+xa],T0[zb*VX+xb],fx),fz),
+            dp=lerp(lerp(vD[xa+yo+za*VZS],vD[xb+yo+za*VZS],fx),lerp(vD[xa+yo+zb*VZS],vD[xb+yo+zb*VZS],fx),fz);
+          t=tp*Math.exp(-sg*Math.max(0,dp-0.22)/0.78);}}
+      T1[h]=t;A1[h]=a;const v=ix+iy*VX+iz*VZS,q=v*4,d=vD[v];
+      vT[q]=Math.round(Math.min(1,d)*255);vT[q+1]=Math.round(t*255);vT[q+2]=d>0.002?Math.round(Math.min(1,vB[v]/d)*255):0;vT[q+3]=Math.round(a*255);}
+    let x=T0;T0=T1;T1=x;x=A0;A0=A1;A1=x;}
+}
+function vSun(x,y,z){const fx=clamp((x+XW)/vdx-0.5,0,VX-1.001),fz=clamp((z+ZW)/vdz-0.5,0,VZ-1.001),o=clamp(Math.floor(y/vdy),0,VY-1)*VX,xa=Math.floor(fx),za=Math.floor(fz),ax=fx-xa,az=fz-za,
+  g=(i,k)=>vT[(i+o+k*VZS)*4+1];return lerp(lerp(g(xa,za),g(xa+1,za),ax),lerp(g(xa,za+1),g(xa+1,za+1),ax),az)/255;}
+function vShadows(){
+  for(const [M,B] of [[TER,TBASE],[SEA,SBASE]]){if(!M)continue;const p=M.geometry.attributes.position,c=M.geometry.attributes.color;
+    for(let i=0;i<p.count;i++){const s=0.45+0.55*vSun(p.getX(i),Math.max(0,p.getY(i))+0.2,p.getZ(i));c.array[i*3]=B[i*3]*s;c.array[i*3+1]=B[i*3+1]*s;c.array[i*3+2]=B[i*3+2]*s;}
+    c.needsUpdate=true;}
+}
+function vNoShadow(){for(const [M,B] of [[TER,TBASE],[SEA,SBASE]]){if(!M)continue;const c=M.geometry.attributes.color;c.array.set(B);c.needsUpdate=true;}}
+function vUpdate(full){if(full)vDensity();vLight();vShadows();if(VOL.tex)VOL.tex.needsUpdate=true;VOL.dirty=VOL.ldirty=false;}
+function vDetail(N){
+  const out=new Uint8Array(N*N*N*2),lat=[4,8,16].map(n=>{const a=new Float32Array(n*n*n);for(let i=0;i<a.length;i++)a[i]=rnd();return {n,a};});
+  const vn3=(L0,x,y,z)=>{const n=L0.n,a=L0.a,xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),u=x-xi,v=y-yi,w=z-zi,su=u*u*(3-2*u),sv=v*v*(3-2*v),sw=w*w*(3-2*w),
+    g=(i,j,k)=>a[(i%n)+(j%n)*n+(k%n)*n*n];
+    return lerp(lerp(lerp(g(xi,yi,zi),g(xi+1,yi,zi),su),lerp(g(xi,yi+1,zi),g(xi+1,yi+1,zi),su),sv),lerp(lerp(g(xi,yi,zi+1),g(xi+1,yi,zi+1),su),lerp(g(xi,yi+1,zi+1),g(xi+1,yi+1,zi+1),su),sv),sw);};
+  const cells=[5,11].map(C=>{const p=new Float32Array(C*C*C*3);for(let i=0;i<p.length;i++)p[i]=rnd();return {C,p};});
+  const wor=(W,x,y,z)=>{const C=W.C,p=W.p,X=x*C,Y=y*C,Z=z*C,xi=Math.floor(X),yi=Math.floor(Y),zi=Math.floor(Z);let md=9;
+    for(let k=-1;k<=1;k++)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const cx=xi+i,cy=yi+j,cz=zi+k,o=(((cx%C)+C)%C+(((cy%C)+C)%C)*C+(((cz%C)+C)%C)*C*C)*3,
+      dx=cx+p[o]-X,dy=cy+p[o+1]-Y,dz=cz+p[o+2]-Z,d=dx*dx+dy*dy+dz*dz;if(d<md)md=d;}
+    return Math.sqrt(md);};
+  for(let z=0;z<N;z++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){const u=x/N,v=y/N,w=z/N,i=(x+y*N+z*N*N)*2;
+    const f=vn3(lat[0],u*4,v*4,w*4)*0.55+vn3(lat[1],u*8,v*8,w*8)*0.3+vn3(lat[2],u*16,v*16,w*16)*0.15;
+    const b=1-(wor(cells[0],u,v,w)*0.7+wor(cells[1],u,v,w)*0.3);
+    out[i]=Math.round(clamp((f-0.22)*1.8,0,1)*255);out[i+1]=Math.round(clamp(b*1.25-0.12,0,1)*255);}
+  return out;
+}
+const VS_Q='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
+const GL_WP='vec3 wpos(vec2 uv,float d){vec4 v=uInvProj*vec4(uv*2.0-1.0,d*2.0-1.0,1.0);v/=v.w;return (uCamWorld*v).xyz;}';
+const FS_MARCH=`precision highp sampler3D;
+uniform sampler3D tVol;uniform sampler3D tDet;uniform sampler2D tDepth;
+uniform mat4 uInvProj;uniform mat4 uCamWorld;uniform vec3 uCam;uniform vec3 uSun;uniform vec3 uFlashPos;uniform vec4 uSec;
+uniform float uEX;uniform float uTime;uniform float uFlash;uniform float uK;uniform float uS;
+varying vec2 vUv;
+${GL_WP}
+float hg(float c,float g){float g2=g*g;return (1.0-g2)/pow(1.0+g2-2.0*g*c,1.5);}
+vec4 vol(vec3 p){return texture(tVol,vec3((p.x+${XW.toFixed(3)})/${(2*XW).toFixed(3)},p.y/(14.0*uEX),(p.z+${ZW.toFixed(3)})/${(2*ZW).toFixed(3)}));}
+float fibOf(vec4 v,vec3 p){return (1.0-v.b)*smoothstep(5.5,8.5,p.y/uEX);}
+float dens(vec4 v,vec3 p,float fib,float fine){
+  vec3 dr=vec3(uTime*0.0025,0.0,uTime*0.0012);
+  vec3 dc=vec3(p.x,p.y*0.85,p.z)*0.95+dr;
+  vec3 dcf=vec3(p.x*0.35+p.z*0.2,p.y*1.2,p.z*2.2-p.x*0.4)+dr;
+  vec2 n1=texture(tDet,mix(dc,dcf,fib)).rg;
+  float det=mix(n1.r,n1.g,v.b);
+  if(fine>0.01)det=mix(det,det*0.7+texture(tDet,dc*2.7+vec3(0.37,0.11,0.59)).r*0.3,fine);
+  float e=(mix(0.18,0.62,v.b)+0.22*fib)*(1.0-det);
+  return clamp((v.r-e)/(1.0-e)*1.7,0.0,1.0);
+}
+void main(){
+  float d=texture2D(tDepth,vUv).x;
+  vec3 dir=normalize(wpos(vUv,1.0)-uCam);
+  float tMax=d<0.999999?length(wpos(vUv,d)-uCam):1e5;
+  vec3 inv=1.0/dir,ta=(vec3(-${XW.toFixed(3)},0.0,-${ZW.toFixed(3)})-uCam)*inv,tb=(vec3(${XW.toFixed(3)},13.9*uEX,${ZW.toFixed(3)})-uCam)*inv,t1=min(ta,tb),t2=max(ta,tb);
+  float tn=max(max(max(t1.x,t1.y),t1.z),0.0),tf=min(min(min(t2.x,t2.y),t2.z),tMax);
+  if(uSec.w>0.5){float a=dot(uCam.xz,uSec.xy)-uSec.z,b=dot(dir.xz,uSec.xy);if(abs(b)<1e-5){if(a>0.0)tf=-1.0;}else{float tc=-a/b;if(b>0.0)tf=min(tf,tc);else tn=max(tn,tc);}}
+  if(tf<=tn){gl_FragColor=vec4(0.0);return;}
+  float ct=dot(dir,uSun),ph=0.6*hg(ct,0.55)+0.4*hg(ct,-0.25),ph2=0.5*hg(ct,0.3)+0.5;
+  float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
+  float t=tn+j*0.03,T=1.0,Ls=0.0,La=0.0,tF=-1.0;bool inC=false;int miss=0;
+  for(int i=0;i<420;i++){
+    if(t>tf||T<0.01)break;
+    vec3 p=uCam+dir*t;
+    float ds=0.028+t*0.0011;
+    vec4 v=vol(p);
+    if(!inC){if(v.r>0.004){inC=true;miss=0;t=max(tn,t-0.18);continue;}t+=0.15+t*0.002;continue;}
+    vec2 wn=texture(tDet,p*vec3(0.23,0.5,0.23)+vec3(0.5,0.0,0.3)).rg-0.5;
+    vec3 wp=vec3(wn.x,0.0,wn.y)*0.34;
+    v=vol(p+wp);
+    if(v.r<0.004){miss++;if(miss>6)inC=false;t+=ds;continue;}
+    miss=0;
+    float fib=fibOf(v,p),den=dens(v,p+wp,fib,1.0-smoothstep(14.0,30.0,t));
+    if(den>0.001){
+      float a=1.0-exp(-den*uK*(1.0-0.8*fib)*ds);
+      float tau=0.0,gS=v.g;
+      if(fib<0.6){
+        vec3 p1=p+wp+uSun*0.05;vec4 v1=vol(p1);if(v1.r>0.004)tau+=dens(v1,p1,fibOf(v1,p1),0.0)*0.05;
+        vec3 p2=p+wp+uSun*0.16;vec4 v2=vol(p2);if(v2.r>0.004)tau+=dens(v2,p2,fibOf(v2,p2),0.0)*0.11;
+        tau*=uK*0.55;gS=max(v.g,v2.g);}
+      float sunE=(gS*exp(-tau)*ph+0.35*sqrt(gS)*exp(-tau*0.2)*ph2)*mix(0.55,1.0,1.0-exp(-den*6.0));
+      float ambE=mix(0.34,1.0,sqrt(v.a))*mix(0.8,1.05,clamp(p.y/uEX/12.0,0.0,1.0));
+      if(uFlash>0.0){vec3 fd=p-uFlashPos;sunE+=uFlash*3.0*exp(-dot(fd,fd)*1.2);}
+      Ls+=T*a*sunE;La+=T*a*ambE;T*=1.0-a;
+      if(tF<0.0&&T<0.5)tF=t;
+    }
+    t+=ds;
+  }
+  gl_FragColor=vec4(Ls*uS,La*uS,1.0-T,(tF<0.0?t:tF)/100.0);
+}`;
+const FS_COMP=`uniform sampler2D tC;uniform float uS;varying vec2 vUv;
+void main(){vec4 c=texture2D(tC,vUv);float a=c.b;if(a<0.003)discard;
+  vec3 col=(c.r*vec3(1.0,0.96,0.9)*1.45+c.g*vec3(0.55,0.65,0.83)*0.85)/(uS*a);
+  col=1.0-exp(-col*1.3);gl_FragColor=vec4(col*a,a);}`;
+const FS_DEP=`uniform sampler2D tC;uniform mat4 uViewProj;uniform mat4 uInvProj;uniform mat4 uCamWorld;uniform vec3 uCam;varying vec2 vUv;
+${GL_WP}
+void main(){vec4 c=texture2D(tC,vUv);if(c.b<0.6)discard;vec3 dir=normalize(wpos(vUv,1.0)-uCam);vec4 k=uViewProj*vec4(uCam+dir*c.a*100.0,1.0);
+  gl_FragDepth=clamp(k.z/k.w*0.5+0.5,0.0,1.0);gl_FragColor=vec4(0.0);}`;
+let rtC=null,rtD=null,sMarch=null,sComp=null,sDep=null,mU=null,dU=null;
+const qCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),ovM=new THREE.MeshBasicMaterial({side:THREE.DoubleSide,clippingPlanes:DOMAIN});
+VOL.ok=!!(renderer.capabilities.isWebGL2&&THREE.Data3DTexture);
+if(VOL.ok){try{
+  const hf=renderer.extensions.has('EXT_color_buffer_float')||renderer.extensions.has('EXT_color_buffer_half_float'),uS=hf?1:0.5;
+  const tex=new THREE.Data3DTexture(vT,VX,VY,VZ);tex.format=THREE.RGBAFormat;tex.type=THREE.UnsignedByteType;tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.wrapS=tex.wrapT=tex.wrapR=THREE.ClampToEdgeWrapping;tex.unpackAlignment=1;tex.needsUpdate=true;VOL.tex=tex;
+  const DN=48,det=new THREE.Data3DTexture(vDetail(DN),DN,DN,DN);det.format=THREE.RGFormat;det.type=THREE.UnsignedByteType;det.minFilter=det.magFilter=THREE.LinearFilter;det.wrapS=det.wrapT=det.wrapR=THREE.RepeatWrapping;det.unpackAlignment=1;det.needsUpdate=true;
+  rtC=new THREE.WebGLRenderTarget(64,64,{type:hf?THREE.HalfFloatType:THREE.UnsignedByteType,depthBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
+  rtD=new THREE.WebGLRenderTarget(64,64,{depthBuffer:true});rtD.depthTexture=new THREE.DepthTexture(64,64,THREE.UnsignedIntType);
+  const qs=m=>{const s=new THREE.Scene(),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);q.frustumCulled=false;s.add(q);return s;};
+  mU={tVol:{value:tex},tDet:{value:det},tDepth:{value:rtD.depthTexture},uInvProj:{value:new THREE.Matrix4()},uCamWorld:{value:new THREE.Matrix4()},uCam:{value:V3(0,0,0)},uSun:{value:sunD},uFlashPos:{value:V3(0,0,0)},uSec:{value:new THREE.Vector4(0,0,0,0)},uEX:{value:EX},uTime:{value:0},uFlash:{value:0},uK:{value:28.0},uS:{value:uS}};
+  sMarch=qs(new THREE.ShaderMaterial({vertexShader:VS_Q,fragmentShader:FS_MARCH,uniforms:mU,depthTest:false,depthWrite:false,blending:THREE.NoBlending}));
+  sComp=qs(new THREE.ShaderMaterial({vertexShader:VS_Q,fragmentShader:FS_COMP,uniforms:{tC:{value:rtC.texture},uS:{value:uS}},transparent:true,depthTest:false,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor}));
+  dU={tC:{value:rtC.texture},uViewProj:{value:new THREE.Matrix4()},uInvProj:mU.uInvProj,uCamWorld:mU.uCamWorld,uCam:mU.uCam};
+  sDep=qs(new THREE.ShaderMaterial({vertexShader:VS_Q,fragmentShader:FS_DEP,uniforms:dU,colorWrite:false,depthWrite:true,depthTest:true}));
+}catch(e){console.warn('Volumenwolken nicht verfügbar',e);VOL.ok=false;}}
+if(!VOL.ok)VOL.note=EN?'Your browser does not support volumetric clouds (WebGL 2 is missing). Simple clouds are shown instead.':'Dein Browser unterstützt keine Volumenwolken (WebGL 2 fehlt). Es werden einfache Wolken gezeigt.';
+function vResize(){if(!rtC)return;const w=Math.max(64,Math.round(stage.clientWidth*VOL.qs)),h=Math.max(48,Math.round(stage.clientHeight*VOL.qs));rtC.setSize(w,h);rtD.setSize(w,h);}
+/* layers: 0 opaque meshes (also in the depth pre-pass), 1 transparent, 2 puffs hidden behind the volume, 3 opaque lines and points */
+function assignLayers(){scene.traverse(o=>{if(o.isLight){o.layers.enableAll();return;}if(!(o.isMesh||o.isLine||o.isPoints))return;const m=Array.isArray(o.material)?o.material[0]:o.material;o.layers.set(m&&m.transparent?1:o.isMesh?0:3);});}
+function setVol(on){on=!!on&&VOL.ok;VOL.on=on;
+  for(const m of PUFF)m.layers.set(on?2:(m.material.transparent?1:0));
+  for(const l of LENSM)l.m.layers.set(on?2:(l.m.material.transparent?1:0));
+  const cb=$('#vol');if(cb){cb.checked=on;cb.disabled=!VOL.ok;}const n=$('#vol-n');if(n&&VOL.note)n.textContent=VOL.note;
+  if(on){vResize();VOL.dirty=true;}else vNoShadow();}
+function renderVol(now){
+  camera.updateMatrixWorld();
+  mU.uInvProj.value.copy(camera.projectionMatrixInverse);mU.uCamWorld.value.copy(camera.matrixWorld);mU.uCam.value.copy(camera.position);mU.uEX.value=EX;
+  if(anim)mU.uTime.value=now/1000;
+  if(sec.mode!=='off')mU.uSec.value.set(sec.e[0],sec.e[1],sec.c-0.02,1);else mU.uSec.value.w=0;
+  mU.uFlash.value=cbLight&&L.cb.on?cbLight.intensity/2.4:0;if(cbLight)mU.uFlashPos.value.set(cbLight.position.x,cbLight.position.y*EX,cbLight.position.z);
+  dU.uViewProj.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  renderer.autoClear=false;renderer.setRenderTarget(null);renderer.clear();
+  camera.layers.set(0);renderer.render(scene,camera);
+  renderer.setRenderTarget(rtD);renderer.clear();scene.overrideMaterial=ovM;renderer.render(scene,camera);scene.overrideMaterial=null;
+  renderer.setRenderTarget(rtC);renderer.clear();renderer.render(sMarch,qCam);
+  renderer.setRenderTarget(null);renderer.render(sComp,qCam);renderer.render(sDep,qCam);
+  camera.layers.mask=10;renderer.render(scene,camera);camera.layers.set(0);
+}
+function renderAll(now){
+  if(VOL.on){if(VOL.dirty)vUpdate(true);else if(VOL.ldirty&&now>VOL.lt)vUpdate(false);renderVol(now);}
+  else{renderer.autoClear=true;camera.layers.mask=11;renderer.render(scene,camera);}
+}
+function vPerf(ms){
+  if(!VOL.on||navigator.webdriver||ms>250)return;VOL.ema=VOL.ema*0.94+ms*0.06;
+  if(VOL.ema>42){if(++VOL.slow>90){VOL.slow=0;VOL.ema=30;if(VOL.qs>0.42){VOL.qs*=0.8;vResize();}else{VOL.note=EN?'Switched off automatically because the graphics were too slow. You can switch them on again.':'Automatisch ausgeschaltet, weil die Grafik zu langsam war. Du kannst sie wieder einschalten.';setVol(false);}}}
+  else VOL.slow=Math.max(0,VOL.slow-1);
+}
+
+/* ---------- UI ---------- */
+function setLayer(k,on){if(!L[k])return;const ch=L[k].on!==on;L[k].on=on;L[k].g.visible=on;const cb=$('#ly-'+k);if(cb)cb.checked=on;save();if(ch&&sec.mode!=='off'&&['jet','tropo','fzl','foehn','wfc','cfc','cb','high'].includes(k))drawSection();if(ch&&VCL.includes(k))VOL.dirty=true;}
+$('#layerlist').innerHTML=LAYERS.map(([gname,items])=>`<h3 class="grp">${gname}</h3>`+items.map(([k,n,d,t,c])=>`<div class="row"><input type="checkbox" class="sw" id="ly-${k}" ${L[k].on?'checked':''}><label for="ly-${k}"><b><span class="dot" style="--c:${c}"></span>${n}</b><small>${d}</small></label>${t?`<button class="ib" data-t="${t}" aria-label="${EN?'Explanation':'Erklärung'}: ${n}">i</button>`:'<span></span>'}</div>`).join('')).join('');
+$('#layerlist').addEventListener('change',e=>{const k=e.target.id.slice(3);if(L[k])setLayer(k,e.target.checked);});
+$('#layerlist').addEventListener('click',e=>{const b=e.target.closest('.ib');if(b)openTopic(b.dataset.t,true);});
+$('#all-on').onclick=()=>LK.forEach(k=>setLayer(k,true));
+$('#all-off').onclick=()=>LK.forEach(k=>setLayer(k,k==='terrain'||k==='labels'));
+$('#views').innerHTML=Object.entries(VIEWS).map(([k,o])=>`<button class="chip" data-v="${k}" aria-pressed="false">${o.t}</button>`).join('');
+$('#views').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;applyView(b.dataset.v);try{history.replaceState(null,'','#'+LANG+','+b.dataset.v);}catch(_){}});
+$('#tchips').innerHTML=Object.entries(TOP).map(([k,t])=>`<button class="tchip" data-k="${k}" aria-pressed="false">${t.s}</button>`).join('');
+$('#tchips').addEventListener('click',e=>{const b=e.target.closest('.tchip');if(b)openTopic(b.dataset.k,false);});
+function setTab(id){document.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.p===id;t.setAttribute('aria-selected',on?'true':'false');$('#p-'+t.dataset.p).hidden=!on;});}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setTab(t.dataset.p)));
+const narrow=()=>window.matchMedia('(max-width:820px)').matches;
+let cur=null;
+function calcHTML(){return `<div class="calc"><h3>${EN?'Foehn calculator':'Föhn-Rechner'}</h3><div class="cg">
+<div><label for="f-t">${EN?'Temperature south (°C)':'Temperatur Süd (°C)'}</label><input id="f-t" type="number" step="0.5" value="${F.t}"></div>
+<div><label for="f-td">${EN?'Dew point south (°C)':'Taupunkt Süd (°C)'}</label><input id="f-td" type="number" step="0.5" value="${F.td}"></div>
+<div><label for="f-zs">${EN?'Elevation south (m)':'Höhe Süd (m)'}</label><input id="f-zs" type="number" step="50" value="${F.zs}"></div>
+<div><label for="f-zc">${EN?'Ridge height (m)':'Kammhöhe (m)'}</label><input id="f-zc" type="number" step="100" value="${F.zc}"></div>
+<div><label for="f-zl">${EN?'Elevation north (m)':'Höhe Nord (m)'}</label><input id="f-zl" type="number" step="50" value="${F.zl}"></div>
+</div><dl class="prof" id="f-out"></dl><p class="note">${EN?'Dry adiabatic about 1 °C per 100 m, saturated adiabatic here 0.65 °C per 100 m, condensation level about 125 m × (T − Td). The values also appear in the model. Example: Locarno on the south side, Altdorf on the north side.':'Trockenadiabatisch rund 1 °C pro 100 m, feuchtadiabatisch hier 0,65 °C pro 100 m, Kondensationsniveau rund 125 m × (T − Td). Die Werte erscheinen auch im Modell. Beispiel: Locarno auf der Süd-, Altdorf auf der Nordseite.'}</p></div>`;}
+function calcOut(){const o=$('#f-out');if(!o)return;const r=fcalc();
+  const RL=EN?['Condensation level','above the ridge','Temperature there','Temperature at the ridge','Temperature on the north side','Dew point on the north side','Warmer than on the south side','Foehn effect from condensation']:['Kondensationsniveau','über dem Kamm','Temperatur dort','Temperatur am Kamm','Temperatur Nordseite','Taupunkt Nordseite','Wärmer als auf der Südseite','Föhneffekt durch Kondensation'];
+  const rows=[[RL[0],r.cloud?`${Math.round(r.lcl)} m`:RL[1]],[RL[2],r.cloud?`${fmt(r.tl)} °C`:'–'],[RL[3],`${fmt(r.tc)} °C`],[RL[4],`${fmt(r.tn)} °C`],[RL[5],`≈ ${fmt(r.tdn)} °C`],[RL[6],`${r.tn-F.t>=0?'+':''}${fmt(r.tn-F.t)} °C`],[RL[7],`+${fmt(Math.max(0,r.eff))} °C`]];
+  o.innerHTML=rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');updFoehnLabels();}
+art.addEventListener('input',e=>{const id=e.target.id;if(!id.startsWith('f-'))return;const val=parseFloat(e.target.value);if(!isFinite(val))return;
+  const key={'f-t':'t','f-td':'td','f-zs':'zs','f-zc':'zc','f-zl':'zl'}[id];if(!key)return;F[key]=key==='t'||key==='td'?clamp(val,-30,45):clamp(val,0,5000);
+  if(F.td>F.t)F.td=F.t;calcOut();});
+function openTopic(k,user){
+  const T=TOP[k];if(!T)return;cur=k;if(user&&big)setBig(false);const N=nums();
+  let h=`<span class="tag" style="--c:${T.c}">${T.s}</span><h2>${T.t}</h2><p class="lead">${typeof T.lead==='function'?T.lead(N):T.lead}</p><div class="btns"><button class="btn pri" id="show">${EN?'Show in the model':'Im Modell zeigen'}</button></div>`;
+  if(T.calc)h+=calcHTML();
+  for(const [hd,items] of T.sec)h+=`<h3>${hd}</h3><ul>${items.map(i=>`<li>${typeof i==='function'?i(N):i}</li>`).join('')}</ul>`;
+  art.innerHTML=h;
+  $('#show').onclick=()=>{applyView(T.view);(T.layers||[]).forEach(l=>setLayer(l,true));if(narrow())stage.scrollIntoView({behavior:RM?'auto':'smooth'});};
+  if(T.calc)calcOut();
+  document.querySelectorAll('.tchip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k?'true':'false'));
+  setTab('info');
+  if(user&&narrow())$('.side').scrollIntoView({behavior:RM?'auto':'smooth'});
+}
+const exI=$('#ex');exI.value=Math.round(EX*100);
+const exOut=()=>{const n=Math.round(EX*100);$('#ex-o').textContent=EN?n+'×':n+'-fach';$('#sub').textContent=EN?`Aviation weather model · heights exaggerated ${n}× · not to scale`:`Flugwetter-Modell · Höhe ${n}-fach überhöht · nicht massstabsgetreu`;};exOut();
+function setEX(x){const old=EX;EX=clamp(x,0.2,1);if(EX===old)return;world.scale.y=EX;controls.target.y*=EX/old;exI.value=Math.round(EX*100);exOut();save();VOL.ldirty=true;VOL.lt=performance.now()+200;}
+exI.addEventListener('input',()=>setEX(exI.value/100));
+$('#sec').addEventListener('change',e=>{const m=e.target.value;setSection(m,secDef(m));});
+$('#secpos').addEventListener('input',e=>setSection(sec.mode,parseFloat(e.target.value)));
+const animI=$('#anim');animI.checked=anim;
+function setAnim(on){anim=on;animI.checked=on;bolts.forEach((b,i)=>b.visible=!on&&i===0);if(cbLight)cbLight.intensity=0;save();}
+animI.addEventListener('change',()=>setAnim(animI.checked));
+const volI=$('#vol'),VOLTXT=$('#vol-n').textContent;
+volI.addEventListener('change',()=>{volWant=volI.checked;if(VOL.ok){VOL.note='';$('#vol-n').textContent=VOLTXT;}setVol(volWant);save();});
+$('#reset').onclick=()=>applyView('over');
+const bigB=$('#bigbtn'),BIGP=['M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6','M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6'];
+function setBig(on){big=on;document.body.classList.toggle('big',on);bigB.setAttribute('aria-pressed',on?'true':'false');
+  bigB.querySelector('span').textContent=EN?(on?'Normal view':'Large view'):(on?'Normale Ansicht':'Grosse Ansicht');bigB.querySelector('path').setAttribute('d',BIGP[on?1:0]);
+  bigB.title=EN?(on?'Back to the view with the side panel (Esc)':'Show only the 3D model, across the full width'):(on?'Zurück zur Ansicht mit Seitenleiste (Esc)':'Nur das 3D-Modell zeigen, über die ganze Breite');
+  if(on&&narrow())stage.scrollIntoView({behavior:'auto',block:'start'});save();if(booted){resize();refit(false);}}
+bigB.addEventListener('click',()=>setBig(!big));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&big&&!e.defaultPrevented)setBig(false);});
+if(big)setBig(true);
+/* language switch: remember the choice, keep the view in the address and reload, so every text is built in the new language */
+function setLang(l){if(l===LANG)return;lgSave=l;save();try{history.replaceState(null,'','#'+l+','+curView);}catch(_){}
+  const ld=document.createElement('div');ld.className='load';ld.textContent=l==='en'?'Loading 3D model …':'3D-Modell wird geladen …';stage.appendChild(ld);setTimeout(()=>location.reload(),40);}
+document.querySelectorAll('.langsw button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.l===LANG?'true':'false');b.addEventListener('click',()=>setLang(b.dataset.l));});
+$('#isa tbody').innerHTML=[0,50,100,150,180,240,300,340,390,450].map(f=>{const m=f*30.48;return `<tr><td>${f?'FL'+String(f).padStart(3,'0'):'MSL'}</td><td class="n">${Math.round(m).toLocaleString(EN?'en-GB':'de-CH')} m</td><td class="n">${Math.round(isaP(m))} hPa</td><td class="n">${fmt(isaT(m))} °C</td></tr>`;}).join('');
+
+/* ---------- picking ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();ray.layers.enableAll();
+const isVis=o=>{while(o){if(!o.visible)return false;o=o.parent;}return true;};
+function hit(cx,cy){
+  const r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);
+  const hs=ray.intersectObjects(pick.filter(isVis),false);let sh=null;
+  for(const h of hs){if(clipOut(h.point)||Math.abs(h.point.x)>XW+0.02||Math.abs(h.point.z)>ZW+0.02)continue;if(h.object.userData.sheet){if(!sh)sh=h.object.userData.topic;continue;}return h.object.userData.topic;}
+  return sh;
+}
+let down=null,hoverXY=null,hoverAt=0;
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()};fl=null;tip.hidden=true;});
+cv.addEventListener('pointerup',e=>{if(!down)return;const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;down=null;if(mv<6&&dt<600){const k=hit(e.clientX,e.clientY);if(k)openTopic(k,true);}});
+cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons){hoverXY=null;tip.hidden=true;return;}hoverXY=[e.clientX,e.clientY];});
+cv.addEventListener('pointerleave',()=>{hoverXY=null;tip.hidden=true;});
+function doHover(){const k=hit(hoverXY[0],hoverXY[1]);if(!k){tip.hidden=true;cv.style.cursor='';return;}
+  const r=stage.getBoundingClientRect();tip.innerHTML=`<b>${TOP[k].t}</b>${EN?'Click for the explanation':'Klicken für die Erklärung'}`;tip.hidden=false;cv.style.cursor='pointer';
+  const x=clamp(hoverXY[0]-r.left+14,4,r.width-tip.offsetWidth-4),y=clamp(hoverXY[1]-r.top+16,4,r.height-tip.offsetHeight-4);tip.style.transform=`translate(${x}px,${y}px)`;}
+
+/* ---------- loop ---------- */
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();
+  const s=stage.getBoundingClientRect();stage.classList.toggle('compact',w<860);stage.classList.toggle('tiny',w<700);
+  UIR=[...document.querySelectorAll('.brand h1,.brand p,.hint,#tbar,#views')].map(el=>{const r=el.getBoundingClientRect();return r.width?[r.left-s.left,r.top-s.top,r.right-s.left,r.bottom-s.top]:null;}).filter(Boolean);vResize();}
+let rsT=0;const ro=new ResizeObserver(()=>{resize();if(booted){clearTimeout(rsT);rsT=setTimeout(()=>refit(true),120);}});ro.observe(stage);resize();
+let last=performance.now(),nextFlash=0,flashEnd=0,flashBolt=0;
+function frame(now){
+  const raw=now-last,dt=clamp(raw/1000,0,0.05);last=now;
+  if(fl)stepFly(now);
+  controls.update();
+  if(anim){for(const s of SYS)if(L[s.layer].on)s.update(dt);
+    if(L.cb.on&&bolts.length){if(now>nextFlash){flashBolt=Math.floor(rnd()*bolts.length);flashEnd=now+230;nextFlash=now+1500+rnd()*3000;}
+      const left=flashEnd-now,on=left>0&&(left>140||left<70);bolts.forEach((b,i)=>b.visible=on&&i===flashBolt);if(cbLight)cbLight.intensity=on?2.4:0;}}
+  if(hoverXY&&!fl&&now-hoverAt>120){hoverAt=now;doHover();}
+  updLabels();
+  renderAll(now);vPerf(raw);
+  requestAnimationFrame(frame);
+}
+assignLayers();setVol(volWant);
+const h0=location.hash.slice(1).split(',').find(t=>VIEWS[t])||'';
+applyView(VIEWS[h0]?h0:'over',true,!VIEWS[h0]);booted=true;
+setTab('layers');
+$('#load').remove();
+requestAnimationFrame(frame);
+}
+
+if(typeof THREE!=='undefined'&&THREE.OrbitControls){try{init();}catch(e){console.error(e);const l=$('#load');if(l)l.textContent=(EN?'The 3D model could not be started: ':'Das 3D-Modell konnte nicht gestartet werden: ')+e.message;}}
+else{const l=$('#load');if(l)l.textContent=EN?'The 3D library could not be loaded. Please reload the page.':'Die 3D-Bibliothek konnte nicht geladen werden. Bitte Seite neu laden.';}
+}
+</script>
+</body>
+</html>
