@@ -8,7 +8,9 @@ const VIEWS={
  foehn:{t:'Föhn-Querschnitt',ex:0.8,c:[3.1*K,3.2,ridgeZ(3.2*K)-0.74],o:[9.5,1.4,0.3],topic:'foehn',sec:['we',3.2*K],show:B.concat(['isobars','foehn'])},
  hoch:{t:'Hoch & Inversion',c:[-10.4*K+1,1.5,6.6*K-1.2],o:[6.5,6,8],topic:'hoch',show:B.concat(['isobars','wind','high'])},
  jet:{t:'Jetstream & Tropopause',c:[-1.5*K,9,-1.5*K],o:[10*K,8*K,15*K],topic:'jet',show:B.concat(['fronts','surf','jet','tropo'])},
- karte:{t:'Bodenkarte',c:[0,0,0],o:[0,29*K,0.01],fit:0.3,topic:'wind',show:['terrain','labels','isobars','fronts','wind','low','high']}
+ karte:{t:'Bodenkarte',c:[0,0,0],o:[0,29*K,0.01],fit:0.3,topic:'wind',show:['terrain','labels','isobars','fronts','wind','low','high']},
+ skala:{t:'Höhenskala',c:[-XW+2.6,6.2,-ZW+0.6],o:[3.2,1.1,10.5],topic:'isa',show:B.concat(['isobars','tropo'])},
+ nebel:{t:'Hochnebel',c:[10.6*K-1.6,1.0,-4.6*K+1.2],o:[-3.6,2.6,6.2],topic:'hoch',show:B.concat(['isobars','high'])}
 };
 const LAYERS=[
  ['Druck und Wind',[['isobars','Isobaren, Hoch und Tief','Bodendruck alle 4 hPa','wind','#f4f8ff'],['wind','Bodenwind','Strömung um Hoch und Tief','wind','#ffd23f']]],
@@ -20,7 +22,7 @@ const LAYERS=[
 ];
 
 if(EN){
-  const vt={over:'Overview',tief:'Low & fronts',kf:'Cold front cross-section',wf:'Warm front cross-section',cb:'Thunderstorm',foehn:'Foehn cross-section',hoch:'High & inversion',jet:'Jet stream & tropopause',karte:'Surface chart'};
+  const vt={over:'Overview',tief:'Low & fronts',kf:'Cold front cross-section',wf:'Warm front cross-section',cb:'Thunderstorm',foehn:'Foehn cross-section',hoch:'High & inversion',jet:'Jet stream & tropopause',karte:'Surface chart',skala:'Altitude scale',nebel:'Low stratus'};
   for(const k in vt)VIEWS[k].t=vt[k];
   const lg=['Pressure and wind','Pressure systems','Fronts','Thunderstorms and mountains','Upper air','Basics'],
     ly={isobars:['Isobars, highs and lows','Surface pressure every 4 hPa'],wind:['Surface wind','Flow around highs and lows'],
