@@ -76,8 +76,40 @@ css_add = r'''
 .ctip i{display:inline-block;width:10px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:5px}
 ul.merke{margin:0;padding-left:18px}
 ul.merke li{margin:0 0 6px;font-size:14.5px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 12px}
+.tabs button{flex:1 1 0;min-height:40px;padding:8px 4px 7px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--mute);font-weight:600;font-size:14.5px;line-height:1.15;border-radius:6px 6px 0 0}
+.tabs button:hover{color:var(--ink);background:var(--chip)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.info .tabs{margin:10px 0}
+.info .tabs button{min-height:36px;font-size:14px}
+.info .row.nav{align-items:center;justify-content:space-between;margin-top:12px}
+.info .row.nav .pos{margin:0}
+.info .row.nav .btn{min-width:44px;font-size:18px;padding:0 12px}
+.lead{color:var(--mute);font-size:14px;margin:0 0 10px}
+#layers{margin-top:8px}
+.kap{margin:2px 0 0;font-size:13px;color:var(--mute)}
+#panePof h3{margin:16px 0 8px}
+#panePof .tp>h3:first-child{margin-top:4px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.stp{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:left;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14.5px;line-height:1.35}
+.stp:hover{border-color:var(--acc)}
+.stp b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--chip);font-size:13px;font-weight:600}
+.stp[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.stp[aria-pressed=true] b{background:var(--acc);color:var(--panel)}
+#pofShow .lbl{width:100%;color:var(--mute);font-size:13px;margin-top:8px}
+.go{margin-top:14px}
+details.note summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+details.note[open] summary{margin-bottom:6px}
+.hint{transition:opacity .6s}
+.hint.gone{opacity:0}
+.hud .hw:first-child{margin-top:0}
+.lb sub{font-size:.75em;line-height:0;vertical-align:-.2em}
+.lb.fl{border-left:0;border-right:3px solid var(--c);padding:4px 6px 4px 7px}
+.lb.fl::before{left:auto;right:-7px;transform:translateX(50%)}
+.seg button{flex:1 0 auto;min-width:34px;padding:0 7px}
+.info,.hud{top:var(--vtop,60px)}
 '''
-rep('@media(max-width:760px){\n', css_add + '@media(max-width:760px){\n .hud{top:54px;left:8px;padding:6px 8px;font-size:12px}\n .hud b{font-size:13.5px}\n .hud .hg{gap:2px 8px}\n')
+rep('@media(max-width:760px){\n', css_add + '@media(max-width:760px){\n .hud{top:var(--vtop,54px);left:8px;padding:6px 8px;font-size:12px}\n .hud b{font-size:13.5px}\n .hud .hg{gap:2px 8px}\n')
 
 # ---------------- stage overlays ----------------
 rep('  <div id="tip" class="tip" hidden></div>\n',
@@ -89,13 +121,13 @@ rep('<div class="row"><button class="btn" id="infoFocus">Heranzoomen</button><bu
    <button class="x" id="sysClose" aria-label="Erklärung schliessen">×</button>
    <p class="ata" id="sysAta"><i></i><span></span></p>
    <h2 id="sysName"></h2>
-   <p id="sysDesc"></p>
-   <h4>So funktioniert es</h4><ul id="sysHow"></ul>
-   <dl id="sysData"></dl>
-   <h4>ATPL-Prüfungswissen</h4><ul id="sysAtpl"></ul>
-   <div class="row"><button class="btn" id="sysShow">Im Modell zeigen</button><button class="btn" id="sysPrev" aria-label="Vorheriges System">‹</button><button class="btn" id="sysNext" aria-label="Nächstes System">›</button><span class="pos" id="sysPos"></span></div>
+   <div class="tabs" id="sysCardTabs" role="tablist" aria-label="Teil der Erklärung"><button role="tab" data-t="o" aria-selected="true">Überblick</button><button role="tab" data-t="f" aria-selected="false">Funktion</button><button role="tab" data-t="p" aria-selected="false">ATPL-Prüfung</button></div>
+   <section class="tp" data-p="o"><p id="sysDesc"></p><dl id="sysData"></dl></section>
+   <section class="tp" data-p="f" hidden><ul id="sysHow"></ul></section>
+   <section class="tp" data-p="p" hidden><ul id="sysAtpl"></ul></section>
+   <div class="row nav"><button class="btn" id="sysPrev" aria-label="Vorheriges System">‹</button><span class="pos" id="sysPos"></span><button class="btn" id="sysNext" aria-label="Nächstes System">›</button></div>
   </article>
-  <figure id="foilCard" class="foil" hidden><figcaption><b>Profilschnitt</b><span><i style="--c:var(--suc)"></i>Sog</span><span><i style="--c:var(--prs)"></i>Überdruck</span><span><i style="--c:var(--fl)"></i>Stromlinien</span></figcaption><svg id="foilSvg" viewBox="0 0 340 176" role="img" aria-label="Profilschnitt mit Anströmung, Druckverteilung, Druckpunkt und Auftrieb"></svg></figure>
+  <figure id="foilCard" class="foil" hidden><figcaption><b>Profilschnitt</b><span class="lp"><i style="--c:var(--suc)"></i>Sog</span><span class="lp"><i style="--c:var(--prs)"></i>Überdruck</span><span><i style="--c:var(--fl)"></i>Stromlinien</span></figcaption><svg id="foilSvg" viewBox="0 0 340 176" role="img" aria-label="Profilschnitt mit Anströmung, Druckverteilung, Druckpunkt und Auftrieb"></svg></figure>
 ''')
 
 # ---------------- side panel: mode tabs, systems pane, flight pane ----------------
@@ -144,7 +176,7 @@ rep("const DS=mkS(DT,(s,X,v)=>P(X,VY0+s,v),{cam:0});\n",
     "const DS=mkS(DT,(s,X,v)=>P(X,VY0+s,v),{cam:0});\n"
     "// cabin floor and door sills at 3.07 m in the drawing frame (L1 sill 2.77 m above ground when parked); cockpit and aft cabin bulkheads; engine position\n"
     "const FLY=3.07,CFY=3.12,XCB=4.17,XAB=34.95,ZE=5.25,YE=1.65,XL=13.5;let gpuPt=null;\n" + rd('livery.js') + "\n" + rd('pof_model.js') + "\n")
-rep("const st={gear:1,", "const st={env:'zrh',dk:0,gear:1,")
+rep("const st={gear:1,", "const st={env:'zrh',dk:0,demo:null,gear:1,")
 # build(): stripes -> titles
 cut("// livery stripe along window line and belly line\n", "add(G.skin,sweep(sd<0?33.73:33.64,39.8,45),M.stripe,'rumpf',{shadow:false,ud:{skin:1}});\n}\n")
 rep("/* windows */\n", "// livery titles behind the forward doors on both sides\nfor(const sd of [1,-1]){const m=add(G.skin,fusDecal(TITLE.X0,TITLE.X1,TITLE.y0,TITLE.y1,sd,0.007,72,14),LIV.title,'rumpf',{shadow:false,recv:true,ud:{skin:1}});m.renderOrder=2;decals.push(m);}\n/* windows */\n")
@@ -166,7 +198,14 @@ rep('''<button class="solo" data-solo="${L.id}" aria-label="Nur ${L.n} zeigen">n
 rep("const clipMats=()=>skinMats.concat([M.cabinWall,M.ckWall,M.bulk]);", "const clipMats=()=>skinMats.concat([M.cabinWall,M.ckWall,M.bulk],decalMats);")
 rep("function go(id,instant){const v=VIEWS.find(x=>x[0]===id);", "function go(id,instant){if(mode==='pof'){goP(id);return;}const v=VIEWS.find(x=>x[0]===id);")
 rep("function pick(ev){const r=", "function pick(ev){if(mode==='pof')return null;const r=")
-rep("function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;}", "function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;$('#sysCard').hidden=true;}")
+rep("function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;}", "function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;if(st.demo)$('#sysCard').hidden=false;}")
+# labels: during a demonstration only those of the system shown
+rep("function updLabels(){const w=stage.clientWidth,h=stage.clientHeight;for(let i=0;", "function updLabels(){const w=stage.clientWidth,h=stage.clientHeight,vl=[];for(let i=0;")
+rep("pv.z<-1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){d.style.display='none';continue;}\n d.style.display='';d.style.transform=`translate(${((pv.x+1)/2*w+9).toFixed(1)}px,${((1-pv.y)/2*h-11).toFixed(1)}px)`;}}",
+    "pv.z<-1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){d.style.display='none';continue;}\n vl.push(labIt(d,w,(pv.x+1)/2*w,(1-pv.y)/2*h,l.w||(l.w=l.t.length*6.7+17)));}placeLabs(vl);}")
+rep("const vis=l.l==='dims'?st.dims:(st.labels&&LS[l.l].on);", "const vis=l.l==='dims'?st.dims:((st.demo?l.l===st.demo:st.labels)&&LS[l.l].on);")
+# Escape closes the part info first, then the explanation card
+rep("document.addEventListener('keydown',e=>{if(e.key==='Escape')clearSel();});", "document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#info').hidden)clearSel();else if(!$('#sysCard').hidden)closeSys();});")
 rep("$('#infoSolo').dataset.l=p.l;$('#infoSolo').hidden=p.l==='skin';$('#info').hidden=false;}",
     "$('#infoSolo').dataset.l=p.l;$('#infoSolo').hidden=p.l==='skin';$('#infoSys').dataset.l=p.l;$('#sysCard').hidden=true;$('#info').hidden=false;}")
 rep("$('#layers').addEventListener('click',e=>{const t=e.target.closest('.tg');if(t){setLayer(t.dataset.id,!LS[t.dataset.id].on);return;}",
@@ -191,17 +230,27 @@ function pofLabels(){for(const [k,c] of [['L',FC.L],['W',FC.W],['T',FC.T],['D',F
  ['m_cg','#ffffff'],['m_cp','#e8443a'],['m_ac','#0ca678'],['m_np','#1c7ed6'],['mac','#ffffff'],['xR','#ff8787'],['xP','#69db7c'],['xY','#74c0fc']])plab(k,c);}
 $('#modeTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);});
 $('#envSel').addEventListener('change',e=>{st.env=e.target.value;applyEnv();});
-$('#sysTour').addEventListener('click',()=>showSys(sysCur||LAY[0].id));
-$('#sysClose').addEventListener('click',()=>{$('#sysCard').hidden=true;});
+$('#sysTour').addEventListener('click',()=>showSys(LAY[0].id));
+$('#sysClose').addEventListener('click',()=>closeSys());
 $('#sysPrev').addEventListener('click',()=>{const i=LAY.findIndex(x=>x.id===sysCur);showSys(LAY[(i+LAY.length-1)%LAY.length].id);});
 $('#sysNext').addEventListener('click',()=>{const i=LAY.findIndex(x=>x.id===sysCur);showSys(LAY[(i+1)%LAY.length].id);});
-$('#sysShow').addEventListener('click',()=>{if(sysCur){const id=sysCur;showSysInModel(id);showSys(id);}});
 $('#infoSys').addEventListener('click',e=>{const l=e.currentTarget.dataset.l;if(l)showSys(l);});
-$('#lesSel').innerHTML=LES.map((L,i)=>`<option value="${i}">${i+1}. ${L.t}</option>`).join('');
+{let h='',k=null;LES.forEach((L,i)=>{if(L.k!==k){if(k!==null)h+='</optgroup>';k=L.k;h+=`<optgroup label="${k}">`;}h+=`<option value="${i}">${i+1}. ${L.t}</option>`;});$('#lesSel').innerHTML=h+'</optgroup>';}
+const tabClick=(sel,fn)=>$(sel).addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)fn(b.dataset.t);});
+function setSysPane(t){for(const b of document.querySelectorAll('#sysTabs button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const p of document.querySelectorAll('#paneSys .tp'))p.hidden=p.dataset.p!==t;}
+tabClick('#sysTabs',setSysPane);tabClick('#sysCardTabs',setSysTab);tabClick('#lesTabs',setLesTab);
+$('#lesU').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)applyStep(+b.dataset.st);});
+$('#lesGo').addEventListener('click',()=>setLesTab('u'));$('#lesNext2').addEventListener('click',()=>setLesson(pf.les+1));
+// a change by hand during a demonstration keeps the model as it is when the card closes
+{const take=()=>{demoSave=null;};const P=$('#paneSys');P.addEventListener('click',e=>{if(demoSave&&e.target.closest('.tg,[data-solo],#allSys,#noSys,#bGear,#bDoors,#bRat,#bApu,#flapSeg button,#bNeutral'))take();},true);P.addEventListener('input',()=>{if(demoSave)take();},true);P.addEventListener('change',()=>{if(demoSave)take();},true);}
+// cards and HUD start below the view buttons, also when these wrap to a second row
+{const vb=$('#views'),upd=()=>stage.style.setProperty('--vtop',(vb.offsetTop+vb.offsetHeight+10)+'px');if(window.ResizeObserver)new ResizeObserver(upd).observe(vb);upd();}
+// the operating hint goes once the model has been touched
+{const hn=$('.hint');if(hn){const off=()=>hn.classList.add('gone');renderer.domElement.addEventListener('pointerdown',off,{once:true});setTimeout(off,15000);}}
 $('#lesSel').addEventListener('change',e=>setLesson(+e.target.value));
 $('#lesPrev').addEventListener('click',()=>setLesson(pf.les-1));$('#lesNext').addEventListener('click',()=>setLesson(pf.les+1));
 $('#pofCtl').addEventListener('input',onPofInput);$('#pofCtl').addEventListener('change',onPofInput);
-$('#pofCtl').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;pf.flap=+b.dataset.fl;for(const x of document.querySelectorAll('#pfFlap button'))x.setAttribute('aria-pressed',x===b);pofChanged();});
+$('#pofCtl').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;pf.flap=+b.dataset.fl;clearStep();for(const x of document.querySelectorAll('#pfFlap button'))x.setAttribute('aria-pressed',x===b);pofChanged();});
 $('#pofShow').addEventListener('change',onPofInput);
 {const cv=$('#chartC');cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();CH.hx=e.clientX-r.left;drawChart();});cv.addEventListener('pointerleave',()=>{CH.hx=null;drawChart();});}
 if(wideMQ.addEventListener)wideMQ.addEventListener('change',placeFoil);
@@ -210,5 +259,8 @@ rep("\nfunction start(){", "\n" + rd('lessons.js') + "\n" + rd('pof.js') + wirin
 rep("function start(){try{build();}catch(err){", "function start(){try{build();parkRoot();buildEnv();buildGSE();buildClouds();flowInit();}catch(err){")
 rep(" // parked attitude: rotate about the main-wheel contact, then let the struts settle\n ROOT.rotation.z=PITCH;{const p0=P(PIVX,0,0),q=p0.clone().applyAxisAngle(V(0,0,1),PITCH);ROOT.position.set(p0.x-q.x,p0.y-q.y-SINK,0);}ROOT.updateMatrixWorld(true);\n mkSpots();buildLabels();",
     " mkSpots();buildLabels();pofLabels();")
+# side panel: systems in four parts, lessons in explanation, exercise and summary
+i = s.index(' <aside id="side">'); j = s.index(' </aside>', i) + len(' </aside>')
+s = s[:i] + rd('panel.html').rstrip('\n') + s[j:]
 open(OUT, 'w', encoding='utf-8').write(s)
 print('written', OUT, len(s))

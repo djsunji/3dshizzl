@@ -1,0 +1,78 @@
+ <aside id="side">
+  <h1>E195-E2 Systemmodell</h1>
+  <div class="mode" id="modeTabs" role="tablist" aria-label="Modus"><button role="tab" data-m="sys" aria-selected="true">Systeme am Boden</button><button role="tab" data-m="pof" aria-selected="false">Principles of Flight</button></div>
+  <div id="paneSys">
+   <div class="tabs" id="sysTabs" role="tablist" aria-label="Bereich"><button role="tab" data-t="sys" aria-selected="true">Systeme</button><button role="tab" data-t="mov" aria-selected="false">Bewegen</button><button role="tab" data-t="view" aria-selected="false">Ansicht</button><button role="tab" data-t="data" aria-selected="false">Daten</button></div>
+   <section class="tp" data-p="sys">
+    <p class="lead">Antippen blendet ein System ein oder aus. «Info» erklärt es und zeigt es im Modell.</p>
+    <div class="row"><button class="btn" id="sysTour">Rundgang durch alle Systeme</button></div>
+    <ul id="layers"></ul>
+    <div class="row" style="margin-top:8px"><button class="btn" id="allSys">Alle einblenden</button><button class="btn" id="noSys">Nur Hülle</button></div>
+   </section>
+   <section class="tp" data-p="mov" hidden>
+    <div class="row" style="margin-bottom:8px">
+     <button class="btn" id="bGear" aria-pressed="true">Fahrwerk ausgefahren</button>
+     <button class="btn" id="bDoors" aria-pressed="false">Türen öffnen</button>
+     <button class="btn" id="bRat" aria-pressed="false">RAT ausfahren</button>
+     <button class="btn" id="bApu" aria-pressed="false">APU starten</button>
+    </div>
+    <div class="ctl one"><label>Klappen und Vorflügel</label><div class="seg" id="flapSeg" role="group" aria-label="Klappenstellung"></div></div>
+    <div class="ctl"><label for="cSpd">Spoiler</label><input type="range" id="cSpd" min="0" max="100" value="0"><output id="cSpdV">0 %</output></div>
+    <div class="ctl"><label for="cAil">Rollen</label><input type="range" id="cAil" min="-100" max="100" value="0"><output id="cAilV">0</output></div>
+    <div class="ctl"><label for="cEle">Nicken</label><input type="range" id="cEle" min="-100" max="100" value="0"><output id="cEleV">0</output></div>
+    <div class="ctl"><label for="cRud">Gieren</label><input type="range" id="cRud" min="-100" max="100" value="0"><output id="cRudV">0</output></div>
+    <div class="row"><button class="btn" id="bNeutral">Ruder neutral</button></div>
+   </section>
+   <section class="tp" data-p="view" hidden>
+    <div class="ctl two"><label for="envSel">Umgebung</label><select id="envSel"><option value="zrh">Flughafen Zürich</option><option value="studio">Neutral</option></select></div>
+    <div class="ctl"><label for="skinOp">Aussenhaut</label><input type="range" id="skinOp" min="0" max="100" value="100"><output id="skinOpV">100 %</output></div>
+    <div class="ctl two"><label for="cutMode">Schnitt</label><select id="cutMode"><option value="off">kein Schnitt</option><option value="z">Längsschnitt</option><option value="x">Querschnitt</option></select></div>
+    <div class="ctl" id="cutRow" hidden><label for="cutPos">Schnittlage</label><input type="range" id="cutPos" min="0" max="1000" value="500"><output id="cutPosV"></output></div>
+    <label class="sw"><input type="checkbox" id="optLabels"> Beschriftungen</label>
+    <label class="sw"><input type="checkbox" id="optDims"> Abmessungen</label>
+    <label class="sw"><input type="checkbox" id="optNight"> Nacht, Lichter an</label>
+   </section>
+   <section class="tp" data-p="data" hidden>
+    <p class="sub">Embraer ERJ 190-400, ICAO-Typcode E295, in ATPLReady-Bemalung auf einem Standplatz in Zürich.</p>
+    <div class="figs">
+     <div><b>41,6 m</b><span>Länge</span></div>
+     <div><b>35,12 m</b><span>Spannweite</span></div>
+     <div><b>10,8 m</b><span>Höhe max.</span></div>
+     <div><b>103 m²</b><span>Flügelfläche</span></div>
+     <div><b>61,5–62,5 t</b><span>MTOW</span></div>
+     <div><b>120–146</b><span>Sitze, 2-2</span></div>
+     <div><b>2 × PW1900G</b><span>Getriebefan</span></div>
+     <div><b>M 0,82</b><span>MMO, FL410 max.</span></div>
+    </div>
+    <div class="note">
+     <p>Abmessungen, Kabine, Fracht, Treibstoff und Gewichte aus dem <a href="https://www.embraer.com/media/vmsjxvk5/e-jets-e2_apm_e-jetse2.pdf">Embraer Airport Planning Manual E-Jets E2</a>; Leistungsdaten aus <a href="https://en.wikipedia.org/wiki/Embraer_E-Jet_E2_family">Wikipedia</a>; APU nach <a href="https://www.rtx.com/fr/prattwhitney/newsroom/multimedia/auxiliary-power-units">Pratt &amp; Whitney</a>; Hochauftrieb, Luftmanagement und Fahrwerk nach <a href="https://liebherr.com/en-ch/aerospace-and-transportation-systems/aerospace/products-and-solutions/case-studies/e-jet-e2/e-jet-e2-3895290">Liebherr</a> und <a href="https://www.airport-technology.com/projects/embraer-e-jet-e2/">Airport Technology</a>.</p>
+     <p>Rumpfkontur, Leitwerk, Fahrwerk, Türlagen und die Standlage am Boden (60 t) folgen den Zeichnungen und Tabellen des APM, die Cockpitfenster der Seitenansicht. Leitungsführung, Sensor-, Antennen- und Geräteorte sowie Klappenwinkel sind schematisch. Das Triebwerk ist ein Platzhalter.</p>
+     <p>Bemalung nach dem ATPLReady-Bild der A350. Standplatz, Terminal, Tower, Alpen und Bodengeräte sind frei gestaltet und zeigen keine echte Standplatzgeometrie. Systemerklärungen nach den EASA-ATPL-Lernzielen 021 und 022, vereinfacht.</p>
+    </div>
+   </section>
+  </div>
+  <div id="panePof" hidden>
+   <div class="lesnav"><button class="btn" id="lesPrev" aria-label="Vorherige Lektion">‹</button><select id="lesSel" aria-label="Lektion"></select><button class="btn" id="lesNext" aria-label="Nächste Lektion">›</button></div>
+   <p class="kap" id="lesK"></p>
+   <h2 id="lesT"></h2>
+   <div class="tabs" id="lesTabs" role="tablist" aria-label="Teil der Lektion"><button role="tab" data-t="e" aria-selected="true">Erklärung</button><button role="tab" data-t="u" aria-selected="false">Übung</button><button role="tab" data-t="m" aria-selected="false">Merke</button></div>
+   <section class="tp" data-p="e">
+    <p id="lesD"></p>
+    <div class="fx" id="lesF"></div>
+    <div class="row go"><button class="btn" id="lesGo">Weiter zur Übung</button></div>
+   </section>
+   <section class="tp" data-p="u" hidden>
+    <h3 id="lesUh">Vorführen</h3>
+    <ol class="steps" id="lesU"></ol>
+    <h3>Selbst einstellen</h3>
+    <div id="pofCtl"></div>
+    <div id="pofShow"></div>
+    <figure id="chartBox" hidden><figcaption id="chartT"></figcaption><div class="lg" id="chartLg"></div><div class="cv"><canvas id="chartC" role="img" aria-label="Diagramm zur Lektion"></canvas><div class="ctip" id="chartTip" hidden></div></div></figure>
+   </section>
+   <section class="tp" data-p="m" hidden>
+    <ul class="merke" id="lesM"></ul>
+    <div class="row go"><button class="btn" id="lesNext2">Nächste Lektion</button></div>
+   </section>
+   <details class="note"><summary>Über das Rechenmodell</summary><p>Lehrmodell: ISA-Atmosphäre und vereinfachte Aerodynamik mit plausiblen Werten, keine Daten aus dem Flughandbuch. Bezugsflügel 103 m², MAC 3,67 m, Spannweite 35,12 m. Die Pfeile für Schub, Widerstand und Höhenleitwerkslast sind fünffach vergrössert, die Strömung ist verlangsamt. Der Profilschnitt ist eine Joukowski-Näherung.</p></details>
+  </div>
+ </aside>

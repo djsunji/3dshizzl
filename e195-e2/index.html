@@ -133,8 +133,40 @@ select{font:inherit;font-size:16px;min-height:40px;border-radius:10px;border:1px
 .ctip i{display:inline-block;width:10px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:5px}
 ul.merke{margin:0;padding-left:18px}
 ul.merke li{margin:0 0 6px;font-size:14.5px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 12px}
+.tabs button{flex:1 1 0;min-height:40px;padding:8px 4px 7px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--mute);font-weight:600;font-size:14.5px;line-height:1.15;border-radius:6px 6px 0 0}
+.tabs button:hover{color:var(--ink);background:var(--chip)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.info .tabs{margin:10px 0}
+.info .tabs button{min-height:36px;font-size:14px}
+.info .row.nav{align-items:center;justify-content:space-between;margin-top:12px}
+.info .row.nav .pos{margin:0}
+.info .row.nav .btn{min-width:44px;font-size:18px;padding:0 12px}
+.lead{color:var(--mute);font-size:14px;margin:0 0 10px}
+#layers{margin-top:8px}
+.kap{margin:2px 0 0;font-size:13px;color:var(--mute)}
+#panePof h3{margin:16px 0 8px}
+#panePof .tp>h3:first-child{margin-top:4px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.stp{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:left;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14.5px;line-height:1.35}
+.stp:hover{border-color:var(--acc)}
+.stp b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--chip);font-size:13px;font-weight:600}
+.stp[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.stp[aria-pressed=true] b{background:var(--acc);color:var(--panel)}
+#pofShow .lbl{width:100%;color:var(--mute);font-size:13px;margin-top:8px}
+.go{margin-top:14px}
+details.note summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+details.note[open] summary{margin-bottom:6px}
+.hint{transition:opacity .6s}
+.hint.gone{opacity:0}
+.hud .hw:first-child{margin-top:0}
+.lb sub{font-size:.75em;line-height:0;vertical-align:-.2em}
+.lb.fl{border-left:0;border-right:3px solid var(--c);padding:4px 6px 4px 7px}
+.lb.fl::before{left:auto;right:-7px;transform:translateX(50%)}
+.seg button{flex:1 0 auto;min-width:34px;padding:0 7px}
+.info,.hud{top:var(--vtop,60px)}
 @media(max-width:760px){
- .hud{top:54px;left:8px;padding:6px 8px;font-size:12px}
+ .hud{top:var(--vtop,54px);left:8px;padding:6px 8px;font-size:12px}
  .hud b{font-size:13.5px}
  .hud .hg{gap:2px 8px}
  body{overflow:auto}
@@ -168,77 +200,91 @@ ul.merke li{margin:0 0 6px;font-size:14.5px}
    <button class="x" id="sysClose" aria-label="Erklärung schliessen">×</button>
    <p class="ata" id="sysAta"><i></i><span></span></p>
    <h2 id="sysName"></h2>
-   <p id="sysDesc"></p>
-   <h4>So funktioniert es</h4><ul id="sysHow"></ul>
-   <dl id="sysData"></dl>
-   <h4>ATPL-Prüfungswissen</h4><ul id="sysAtpl"></ul>
-   <div class="row"><button class="btn" id="sysShow">Im Modell zeigen</button><button class="btn" id="sysPrev" aria-label="Vorheriges System">‹</button><button class="btn" id="sysNext" aria-label="Nächstes System">›</button><span class="pos" id="sysPos"></span></div>
+   <div class="tabs" id="sysCardTabs" role="tablist" aria-label="Teil der Erklärung"><button role="tab" data-t="o" aria-selected="true">Überblick</button><button role="tab" data-t="f" aria-selected="false">Funktion</button><button role="tab" data-t="p" aria-selected="false">ATPL-Prüfung</button></div>
+   <section class="tp" data-p="o"><p id="sysDesc"></p><dl id="sysData"></dl></section>
+   <section class="tp" data-p="f" hidden><ul id="sysHow"></ul></section>
+   <section class="tp" data-p="p" hidden><ul id="sysAtpl"></ul></section>
+   <div class="row nav"><button class="btn" id="sysPrev" aria-label="Vorheriges System">‹</button><span class="pos" id="sysPos"></span><button class="btn" id="sysNext" aria-label="Nächstes System">›</button></div>
   </article>
-  <figure id="foilCard" class="foil" hidden><figcaption><b>Profilschnitt</b><span><i style="--c:var(--suc)"></i>Sog</span><span><i style="--c:var(--prs)"></i>Überdruck</span><span><i style="--c:var(--fl)"></i>Stromlinien</span></figcaption><svg id="foilSvg" viewBox="0 0 340 176" role="img" aria-label="Profilschnitt mit Anströmung, Druckverteilung, Druckpunkt und Auftrieb"></svg></figure>
+  <figure id="foilCard" class="foil" hidden><figcaption><b>Profilschnitt</b><span class="lp"><i style="--c:var(--suc)"></i>Sog</span><span class="lp"><i style="--c:var(--prs)"></i>Überdruck</span><span><i style="--c:var(--fl)"></i>Stromlinien</span></figcaption><svg id="foilSvg" viewBox="0 0 340 176" role="img" aria-label="Profilschnitt mit Anströmung, Druckverteilung, Druckpunkt und Auftrieb"></svg></figure>
   <p class="hint">Ziehen dreht, rechte Maustaste oder zwei Finger verschieben, Mausrad oder Pinch zoomt. Teil anklicken für Details.</p>
  </section>
  <aside id="side">
   <h1>E195-E2 Systemmodell</h1>
-  <p class="sub">Embraer ERJ 190-400, ICAO-Typcode E295, in ATPLReady-Bemalung auf einem Standplatz in Zürich. Systeme mit Erklärung, dazu Principles of Flight im Flug.</p>
   <div class="mode" id="modeTabs" role="tablist" aria-label="Modus"><button role="tab" data-m="sys" aria-selected="true">Systeme am Boden</button><button role="tab" data-m="pof" aria-selected="false">Principles of Flight</button></div>
   <div id="paneSys">
-  <div class="figs">
-   <div><b>41,6 m</b><span>Länge</span></div>
-   <div><b>35,12 m</b><span>Spannweite</span></div>
-   <div><b>10,8 m</b><span>Höhe max.</span></div>
-   <div><b>103 m²</b><span>Flügelfläche</span></div>
-   <div><b>61,5–62,5 t</b><span>MTOW</span></div>
-   <div><b>120–146</b><span>Sitze, 2-2</span></div>
-   <div><b>2 × PW1900G</b><span>Getriebefan</span></div>
-   <div><b>M 0,82</b><span>MMO, FL410 max.</span></div>
-  </div>
-
-  <h3>Ansicht</h3>
-  <div class="ctl two"><label for="envSel">Umgebung</label><select id="envSel"><option value="zrh">Flughafen Zürich</option><option value="studio">Neutral</option></select></div>
-  <div class="ctl"><label for="skinOp">Aussenhaut</label><input type="range" id="skinOp" min="0" max="100" value="100"><output id="skinOpV">100 %</output></div>
-  <div class="ctl two"><label for="cutMode">Schnitt</label><select id="cutMode"><option value="off">kein Schnitt</option><option value="z">Längsschnitt</option><option value="x">Querschnitt</option></select></div>
-  <div class="ctl" id="cutRow" hidden><label for="cutPos">Schnittlage</label><input type="range" id="cutPos" min="0" max="1000" value="500"><output id="cutPosV"></output></div>
-  <label class="sw"><input type="checkbox" id="optLabels"> Beschriftungen</label>
-  <label class="sw"><input type="checkbox" id="optDims"> Abmessungen</label>
-  <label class="sw"><input type="checkbox" id="optNight"> Nacht, Lichter an</label>
-
-  <h3>Systeme nach ATA-Kapitel</h3>
-  <div class="row" style="margin-bottom:8px"><button class="btn" id="sysTour">Systeme erklären</button><button class="btn" id="allSys">Alle Systeme</button><button class="btn" id="noSys">Nur Hülle</button></div>
-  <ul id="layers"></ul>
-
-  <h3>Bewegen</h3>
-  <div class="row" style="margin-bottom:8px">
-   <button class="btn" id="bGear" aria-pressed="true">Fahrwerk ausgefahren</button>
-   <button class="btn" id="bDoors" aria-pressed="false">Türen öffnen</button>
-   <button class="btn" id="bRat" aria-pressed="false">RAT ausfahren</button>
-   <button class="btn" id="bApu" aria-pressed="false">APU starten</button>
-  </div>
-  <div class="ctl one"><label>Klappen und Vorflügel</label><div class="seg" id="flapSeg" role="group" aria-label="Klappenstellung"></div></div>
-  <div class="ctl"><label for="cSpd">Spoiler</label><input type="range" id="cSpd" min="0" max="100" value="0"><output id="cSpdV">0 %</output></div>
-  <div class="ctl"><label for="cAil">Rollen</label><input type="range" id="cAil" min="-100" max="100" value="0"><output id="cAilV">0</output></div>
-  <div class="ctl"><label for="cEle">Nicken</label><input type="range" id="cEle" min="-100" max="100" value="0"><output id="cEleV">0</output></div>
-  <div class="ctl"><label for="cRud">Gieren</label><input type="range" id="cRud" min="-100" max="100" value="0"><output id="cRudV">0</output></div>
-  <div class="row"><button class="btn" id="bNeutral">Ruder neutral</button></div>
-
-  <div class="note">
-   <p>Abmessungen, Kabine, Fracht, Treibstoff und Gewichte aus dem <a href="https://www.embraer.com/media/vmsjxvk5/e-jets-e2_apm_e-jetse2.pdf">Embraer Airport Planning Manual E-Jets E2</a>; Leistungsdaten aus <a href="https://en.wikipedia.org/wiki/Embraer_E-Jet_E2_family">Wikipedia</a>; APU nach <a href="https://www.rtx.com/fr/prattwhitney/newsroom/multimedia/auxiliary-power-units">Pratt &amp; Whitney</a>; Hochauftrieb, Luftmanagement und Fahrwerk nach <a href="https://liebherr.com/en-ch/aerospace-and-transportation-systems/aerospace/products-and-solutions/case-studies/e-jet-e2/e-jet-e2-3895290">Liebherr</a> und <a href="https://www.airport-technology.com/projects/embraer-e-jet-e2/">Airport Technology</a>.</p>
-   <p>Rumpfkontur, Leitwerk, Fahrwerk, Türlagen und die Standlage am Boden (60 t) folgen den Zeichnungen und Tabellen des APM, die Cockpitfenster der Seitenansicht. Leitungsführung, Sensor-, Antennen- und Geräteorte sowie Klappenwinkel sind schematisch. Das Triebwerk ist ein Platzhalter.</p>
-   <p>Bemalung nach dem ATPLReady-Bild der A350. Standplatz, Terminal, Tower, Alpen und Bodengeräte sind frei gestaltet und zeigen keine echte Standplatzgeometrie. Systemerklärungen nach den EASA-ATPL-Lernzielen 021 und 022, vereinfacht.</p>
-  </div>
+   <div class="tabs" id="sysTabs" role="tablist" aria-label="Bereich"><button role="tab" data-t="sys" aria-selected="true">Systeme</button><button role="tab" data-t="mov" aria-selected="false">Bewegen</button><button role="tab" data-t="view" aria-selected="false">Ansicht</button><button role="tab" data-t="data" aria-selected="false">Daten</button></div>
+   <section class="tp" data-p="sys">
+    <p class="lead">Antippen blendet ein System ein oder aus. «Info» erklärt es und zeigt es im Modell.</p>
+    <div class="row"><button class="btn" id="sysTour">Rundgang durch alle Systeme</button></div>
+    <ul id="layers"></ul>
+    <div class="row" style="margin-top:8px"><button class="btn" id="allSys">Alle einblenden</button><button class="btn" id="noSys">Nur Hülle</button></div>
+   </section>
+   <section class="tp" data-p="mov" hidden>
+    <div class="row" style="margin-bottom:8px">
+     <button class="btn" id="bGear" aria-pressed="true">Fahrwerk ausgefahren</button>
+     <button class="btn" id="bDoors" aria-pressed="false">Türen öffnen</button>
+     <button class="btn" id="bRat" aria-pressed="false">RAT ausfahren</button>
+     <button class="btn" id="bApu" aria-pressed="false">APU starten</button>
+    </div>
+    <div class="ctl one"><label>Klappen und Vorflügel</label><div class="seg" id="flapSeg" role="group" aria-label="Klappenstellung"></div></div>
+    <div class="ctl"><label for="cSpd">Spoiler</label><input type="range" id="cSpd" min="0" max="100" value="0"><output id="cSpdV">0 %</output></div>
+    <div class="ctl"><label for="cAil">Rollen</label><input type="range" id="cAil" min="-100" max="100" value="0"><output id="cAilV">0</output></div>
+    <div class="ctl"><label for="cEle">Nicken</label><input type="range" id="cEle" min="-100" max="100" value="0"><output id="cEleV">0</output></div>
+    <div class="ctl"><label for="cRud">Gieren</label><input type="range" id="cRud" min="-100" max="100" value="0"><output id="cRudV">0</output></div>
+    <div class="row"><button class="btn" id="bNeutral">Ruder neutral</button></div>
+   </section>
+   <section class="tp" data-p="view" hidden>
+    <div class="ctl two"><label for="envSel">Umgebung</label><select id="envSel"><option value="zrh">Flughafen Zürich</option><option value="studio">Neutral</option></select></div>
+    <div class="ctl"><label for="skinOp">Aussenhaut</label><input type="range" id="skinOp" min="0" max="100" value="100"><output id="skinOpV">100 %</output></div>
+    <div class="ctl two"><label for="cutMode">Schnitt</label><select id="cutMode"><option value="off">kein Schnitt</option><option value="z">Längsschnitt</option><option value="x">Querschnitt</option></select></div>
+    <div class="ctl" id="cutRow" hidden><label for="cutPos">Schnittlage</label><input type="range" id="cutPos" min="0" max="1000" value="500"><output id="cutPosV"></output></div>
+    <label class="sw"><input type="checkbox" id="optLabels"> Beschriftungen</label>
+    <label class="sw"><input type="checkbox" id="optDims"> Abmessungen</label>
+    <label class="sw"><input type="checkbox" id="optNight"> Nacht, Lichter an</label>
+   </section>
+   <section class="tp" data-p="data" hidden>
+    <p class="sub">Embraer ERJ 190-400, ICAO-Typcode E295, in ATPLReady-Bemalung auf einem Standplatz in Zürich.</p>
+    <div class="figs">
+     <div><b>41,6 m</b><span>Länge</span></div>
+     <div><b>35,12 m</b><span>Spannweite</span></div>
+     <div><b>10,8 m</b><span>Höhe max.</span></div>
+     <div><b>103 m²</b><span>Flügelfläche</span></div>
+     <div><b>61,5–62,5 t</b><span>MTOW</span></div>
+     <div><b>120–146</b><span>Sitze, 2-2</span></div>
+     <div><b>2 × PW1900G</b><span>Getriebefan</span></div>
+     <div><b>M 0,82</b><span>MMO, FL410 max.</span></div>
+    </div>
+    <div class="note">
+     <p>Abmessungen, Kabine, Fracht, Treibstoff und Gewichte aus dem <a href="https://www.embraer.com/media/vmsjxvk5/e-jets-e2_apm_e-jetse2.pdf">Embraer Airport Planning Manual E-Jets E2</a>; Leistungsdaten aus <a href="https://en.wikipedia.org/wiki/Embraer_E-Jet_E2_family">Wikipedia</a>; APU nach <a href="https://www.rtx.com/fr/prattwhitney/newsroom/multimedia/auxiliary-power-units">Pratt &amp; Whitney</a>; Hochauftrieb, Luftmanagement und Fahrwerk nach <a href="https://liebherr.com/en-ch/aerospace-and-transportation-systems/aerospace/products-and-solutions/case-studies/e-jet-e2/e-jet-e2-3895290">Liebherr</a> und <a href="https://www.airport-technology.com/projects/embraer-e-jet-e2/">Airport Technology</a>.</p>
+     <p>Rumpfkontur, Leitwerk, Fahrwerk, Türlagen und die Standlage am Boden (60 t) folgen den Zeichnungen und Tabellen des APM, die Cockpitfenster der Seitenansicht. Leitungsführung, Sensor-, Antennen- und Geräteorte sowie Klappenwinkel sind schematisch. Das Triebwerk ist ein Platzhalter.</p>
+     <p>Bemalung nach dem ATPLReady-Bild der A350. Standplatz, Terminal, Tower, Alpen und Bodengeräte sind frei gestaltet und zeigen keine echte Standplatzgeometrie. Systemerklärungen nach den EASA-ATPL-Lernzielen 021 und 022, vereinfacht.</p>
+    </div>
+   </section>
   </div>
   <div id="panePof" hidden>
-   <p class="sub" style="margin-top:12px">EASA ATPL 081: Das Flugzeug fliegt, Pfeile und Winkel zeigen die Aerodynamik. Wähle eine Lektion und verändere die Werte.</p>
    <div class="lesnav"><button class="btn" id="lesPrev" aria-label="Vorherige Lektion">‹</button><select id="lesSel" aria-label="Lektion"></select><button class="btn" id="lesNext" aria-label="Nächste Lektion">›</button></div>
+   <p class="kap" id="lesK"></p>
    <h2 id="lesT"></h2>
-   <p id="lesD"></p>
-   <div class="fx" id="lesF"></div>
-   <h3>Ausprobieren</h3>
-   <div id="pofCtl"></div>
-   <div id="pofShow"></div>
-   <figure id="chartBox" hidden><figcaption id="chartT"></figcaption><div class="lg" id="chartLg"></div><div class="cv"><canvas id="chartC" role="img" aria-label="Diagramm zur Lektion"></canvas><div class="ctip" id="chartTip" hidden></div></div></figure>
-   <h3>Merke für die Prüfung</h3>
-   <ul class="merke" id="lesM"></ul>
-   <div class="note"><p>Lehrmodell: ISA-Atmosphäre und vereinfachte Aerodynamik mit plausiblen Werten, keine Daten aus dem Flughandbuch. Bezugsflügel 103 m², MAC 3,67 m, Spannweite 35,12 m. Die Pfeile für Schub, Widerstand und Höhenleitwerkslast sind fünffach vergrössert, die Strömung ist verlangsamt. Der Profilschnitt ist eine Joukowski-Näherung.</p></div>
+   <div class="tabs" id="lesTabs" role="tablist" aria-label="Teil der Lektion"><button role="tab" data-t="e" aria-selected="true">Erklärung</button><button role="tab" data-t="u" aria-selected="false">Übung</button><button role="tab" data-t="m" aria-selected="false">Merke</button></div>
+   <section class="tp" data-p="e">
+    <p id="lesD"></p>
+    <div class="fx" id="lesF"></div>
+    <div class="row go"><button class="btn" id="lesGo">Weiter zur Übung</button></div>
+   </section>
+   <section class="tp" data-p="u" hidden>
+    <h3 id="lesUh">Vorführen</h3>
+    <ol class="steps" id="lesU"></ol>
+    <h3>Selbst einstellen</h3>
+    <div id="pofCtl"></div>
+    <div id="pofShow"></div>
+    <figure id="chartBox" hidden><figcaption id="chartT"></figcaption><div class="lg" id="chartLg"></div><div class="cv"><canvas id="chartC" role="img" aria-label="Diagramm zur Lektion"></canvas><div class="ctip" id="chartTip" hidden></div></div></figure>
+   </section>
+   <section class="tp" data-p="m" hidden>
+    <ul class="merke" id="lesM"></ul>
+    <div class="row go"><button class="btn" id="lesNext2">Nächste Lektion</button></div>
+   </section>
+   <details class="note"><summary>Über das Rechenmodell</summary><p>Lehrmodell: ISA-Atmosphäre und vereinfachte Aerodynamik mit plausiblen Werten, keine Daten aus dem Flughandbuch. Bezugsflügel 103 m², MAC 3,67 m, Spannweite 35,12 m. Die Pfeile für Schub, Widerstand und Höhenleitwerkslast sind fünffach vergrössert, die Strömung ist verlangsamt. Der Profilschnitt ist eine Joukowski-Näherung.</p></details>
   </div>
  </aside>
 </div>
@@ -734,7 +780,7 @@ const buffetAlt=(M,mt,n)=>altOfP(mt*1000*AC_.g*n/(0.7*M*M*AC_.S*tab(BUF,M)));
 
 /* ================= BUILD ================= */
 const surfs=[],doorsArr=[],labels=[],glows=[];
-const st={env:'zrh',dk:0,gear:1,gA:1,flap:0,flA:0,slA:0,spd:0,ail:0,ele:0,rud:0,doors:0,dA:0,rat:0,rA:0,apu:0,aA:0,night:false,labels:false,dims:false,skinOp:1,cut:'off',cutPos:0.5};
+const st={env:'zrh',dk:0,demo:null,gear:1,gA:1,flap:0,flA:0,slA:0,spd:0,ail:0,ele:0,rud:0,doors:0,dA:0,rat:0,rA:0,apu:0,aA:0,night:false,labels:false,dims:false,skinOp:1,cut:'off',cutPos:0.5};
 const FLAPS=[['0',0,0],['1',7,15],['2',10,15],['3',20,15],['4',20,25],['5',20,25],['FULL',37,25]];
 let rat,apuDoor,gearN,gearM=[],ngDoors=[],ratProp;const braces=[];
 
@@ -1318,9 +1364,9 @@ const labEl=$('#labels');let labNodes=[];
 function layerColor(id){return id==='dims'?'#0f5d7a':LS[id].c;}
 function buildLabels(){labEl.innerHTML='';labNodes=labels.map(l=>{const d=document.createElement('div');d.className='lb';d.textContent=l.t;d.style.setProperty('--c',layerColor(l.l));labEl.appendChild(d);return d;});}
 const pv=V(0,0,0);
-function updLabels(){const w=stage.clientWidth,h=stage.clientHeight;for(let i=0;i<labels.length;i++){const l=labels[i],d=labNodes[i];const vis=l.l==='dims'?st.dims:(st.labels&&LS[l.l].on);if(!vis){if(d.style.display!=='none')d.style.display='none';continue;}
+function updLabels(){const w=stage.clientWidth,h=stage.clientHeight,vl=[];for(let i=0;i<labels.length;i++){const l=labels[i],d=labNodes[i];const vis=l.l==='dims'?st.dims:((st.demo?l.l===st.demo:st.labels)&&LS[l.l].on);if(!vis){if(d.style.display!=='none')d.style.display='none';continue;}
  pv.copy(l.p);if(l.l!=='dims')pv.applyMatrix4(ROOT.matrixWorld);if(l.l==='gear'&&st.gA<0.5){d.style.display='none';continue;}pv.project(camera);if(pv.z>1||pv.z<-1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){d.style.display='none';continue;}
- d.style.display='';d.style.transform=`translate(${((pv.x+1)/2*w+9).toFixed(1)}px,${((1-pv.y)/2*h-11).toFixed(1)}px)`;}}
+ vl.push(labIt(d,w,(pv.x+1)/2*w,(1-pv.y)/2*h,l.w||(l.w=l.t.length*6.7+17)));}placeLabs(vl);}
 
 /* ---------------- picking ---------------- */
 const ray=new T.Raycaster();ray.params.Line.threshold=0.05;const mouse=new T.Vector2();
@@ -1329,7 +1375,7 @@ const shown=o=>{while(o){if(!o.visible)return false;o=o.parent;}return true;};
 function pick(ev){if(mode==='pof')return null;const r=renderer.domElement.getBoundingClientRect();mouse.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);
  const list=pickables.filter(o=>shown(o)&&!(o.userData.skin&&st.skinOp<0.6&&!(o.material&&o.material.emissiveIntensity>0.2)));
  const hits=ray.intersectObjects(list,false);for(const h of hits){if(st.cut!=='off'&&h.object.userData.skin&&cutPlane.distanceToPoint(h.point)<0)continue;if(h.object.userData.pid)return h;}return null;}
-function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;$('#sysCard').hidden=true;}
+function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;if(st.demo)$('#sysCard').hidden=false;}
 function select(h){if(sel)sel.material=selOrig;const o=h.object;sel=o;selOrig=o.material;selHit=h.point.clone();const m=o.material.clone();if(m.emissive){m.emissive=new T.Color(0x2f9cf0);m.emissiveIntensity=0.65;}else m.color=new T.Color(0x2f9cf0);m.transparent=false;m.opacity=1;m.depthWrite=true;o.material=m;showInfo(o.userData.pid);}
 function showInfo(pid){const p=PART[pid];if(!p)return;const L=LS[p.l]||LS.skin;const a=$('#infoAta');a.style.setProperty('--c',L.c);a.querySelector('span').textContent='ATA '+p.a+' · '+L.n;$('#infoName').textContent=p.n;$('#infoDesc').textContent=p.d;
  const dl=$('#infoData');dl.innerHTML='';for(const k of (p.k||[])){const dt=document.createElement('dt');dt.textContent=k[0];const dd=document.createElement('dd');dd.textContent=k[1];dl.appendChild(dt);dl.appendChild(dd);}dl.hidden=!(p.k&&p.k.length);
@@ -1340,7 +1386,7 @@ renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const d=Mat
 renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const now=performance.now();if(now-lastMove<60)return;lastMove=now;const h=pick(e);if(h&&PART[h.object.userData.pid]){tip.textContent=PART[h.object.userData.pid].n;const r=stage.getBoundingClientRect();tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+12)+'px';tip.hidden=false;renderer.domElement.style.cursor='pointer';}else{tip.hidden=true;renderer.domElement.style.cursor='';}});
 renderer.domElement.addEventListener('pointerleave',()=>{tip.hidden=true;});
 $('#infoClose').addEventListener('click',clearSel);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')clearSel();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#info').hidden)clearSel();else if(!$('#sysCard').hidden)closeSys();});
 $('#infoFocus').addEventListener('click',()=>{if(!selHit)return;const dir=camera.position.clone().sub(controls.target).normalize();tw={p0:camera.position.clone(),t0:controls.target.clone(),t1:selHit.clone(),p1:selHit.clone().add(dir.multiplyScalar(5)),s:performance.now(),d:900};controls.minDistance=0.3;});
 $('#infoSolo').addEventListener('click',e=>{solo(e.currentTarget.dataset.l);});
 
@@ -1409,60 +1455,122 @@ const themeObs=new MutationObserver(()=>{setTimeout(()=>{applyNight();if(mode===
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyNight();if(mode==='pof')drawChart();});
 
 /* ---------------- Principles of Flight: lessons (EASA ATPL 081), German ----------------
-   c: controls shown, drive: what the slider drives, p: preset, ch: chart, cam: camera, sh: overlays (F forces, A angles, P points, S streamlines), mk: points shown */
+   k: chapter, c: controls, drive: what the slider drives, p: preset, ch: chart, cam: camera,
+   what the lesson shows, and nothing else: hud (values), ar (arrows L W T D Lt Lc), ang (angles a th g), mk (points on the MAC), fl (airflow), fo (profile section, null = hidden), w (extra notes),
+   u: steps for the demonstration, each sets the preset plus its own values */
 const LES=[
- {t:'Kräfte und Gleichgewicht',d:'Im unbeschleunigten Flug heben sich die vier Kräfte auf. Der Auftrieb L steht senkrecht zur Anströmung, der Widerstand D parallel dazu, das Gewicht W zeigt immer zum Erdmittelpunkt und der Schub T wirkt entlang der Triebwerksachse. Stelle den Bahnwinkel γ ein: Im Steigflug muss der Schub einen Teil des Gewichts tragen.',
+ {k:'Grundlagen',t:'Kräfte und Gleichgewicht',d:'Im unbeschleunigten Flug heben sich die vier Kräfte auf. Der Auftrieb L steht senkrecht zur Anströmung, der Widerstand D parallel dazu, das Gewicht W zeigt immer zum Erdmittelpunkt und der Schub T wirkt entlang der Triebwerksachse.',
   f:['Horizontalflug: L = W, T = D','Steigflug: L = W · cos γ, T = D + W · sin γ','Steigwinkel: sin γ = (T − D) / W','Steigrate: ROC = (T − D) · V / W'],
   m:['Im stationären Steigflug ist der Auftrieb kleiner als das Gewicht; der Schub trägt den Rest.','Der Steigwinkel hängt vom Schubüberschuss ab, die Steigrate vom Leistungsüberschuss.','Im Gleitflug ohne Schub gilt tan γ = D / L: Der beste Gleitwinkel liegt bei maximalem L/D.','Höhere Masse senkt Steigwinkel und Steigrate.'],
-  c:['ias','gamma','mass','alt'],drive:'speed',p:{ias:250,gamma:0,alt:10000,mass:52},ch:null,cam:'pside',sh:{F:1,A:0,P:1,S:0},mk:['cg','cp']},
- {t:'Anstellwinkel, Längsneigung und Bahnwinkel',d:'Der Anstellwinkel α (Angle of Attack) liegt zwischen der Profilsehne und der Anströmung. Die Längsneigung θ (Pitch) misst die Längsachse gegen den Horizont, der Bahnwinkel γ die Flugbahn gegen den Horizont. Im Modell dient die Rumpflängsachse als Bezug, der Einstellwinkel des Flügels ist vernachlässigt.',
+  u:[{t:'Horizontalflug: L = W und T = D.',p:{gamma:0}},
+     {t:'Steigflug mit γ = 6°: Der Schub muss zusätzlich W · sin γ tragen und steigt auf das Dreifache. L wird etwas kleiner als W.',p:{gamma:6}},
+     {t:'Sinkflug mit γ = −3°: Das Gewicht zieht mit, es braucht fast keinen Schub.',p:{gamma:-3}},
+     {t:'Sinkflug mit γ = −5°: Selbst Leerlauf ist zu viel, es braucht die Luftbremse.',p:{gamma:-5}}],
+  c:['ias','gamma','mass','alt'],drive:'speed',p:{ias:250,gamma:0,alt:10000,mass:52},ch:null,cam:'pside',
+  hud:['roc','ld'],ar:['L','W','T','D'],ang:['g'],mk:[],fl:0,fo:null,w:['idle']},
+ {k:'Grundlagen',t:'Anstellwinkel, Längsneigung und Bahnwinkel',d:'Der Anstellwinkel α (Angle of Attack) liegt zwischen der Profilsehne und der Anströmung. Die Längsneigung θ (Pitch) misst die Längsachse gegen den Horizont, der Bahnwinkel γ die Flugbahn gegen den Horizont. Im Modell dient die Rumpflängsachse als Bezug, der Einstellwinkel des Flügels ist vernachlässigt.',
   f:['θ = α + γ','Einstellwinkel (Angle of Incidence): fester Winkel zwischen Flügelsehne und Rumpflängsachse'],
   m:['Der Auftrieb hängt vom Anstellwinkel ab, nicht von der Längsneigung.','Mit gleichem α ist θ im Steigflug grösser; im Sinkflug kann die Nase trotz positivem α unter dem Horizont liegen.','Ein Flugzeug kann bei jeder Längsneigung und jeder Geschwindigkeit überziehen, sobald α den kritischen Wert überschreitet.','Die Anströmung (relativer Wind) ist parallel und entgegengesetzt zur Flugbahn.'],
-  c:['alpha','gamma','mass'],drive:'alpha',p:{alpha:5,gamma:3,alt:8000,mass:52},ch:null,cam:'pside',sh:{F:0,A:1,P:0,S:1},mk:['cg']},
- {t:'Auftrieb und Auftriebskurve',d:'Über der gewölbten Oberseite strömt die Luft schneller, der statische Druck sinkt (Bernoulli). Gleichzeitig lenkt der Flügel die Luft nach unten ab (Newton). Der Auftriebsbeiwert C<sub>L</sub> steigt fast linear mit dem Anstellwinkel bis zum Maximum C<sub>L,max</sub> beim kritischen Anstellwinkel. Achte im Profilschnitt auf den Sog über der Oberseite und den Abwind hinter dem Flügel.',
+  u:[{t:'Horizontalflug: γ = 0, also ist θ gleich α.',p:{alpha:5,gamma:0}},
+     {t:'Steigflug mit γ = 5°: θ = α + γ, die Nase steht 10° über dem Horizont.',p:{alpha:5,gamma:5}},
+     {t:'Sinkflug mit γ = −5°: Die Nase liegt unter dem Horizont, obwohl α positiv ist.',p:{alpha:3,gamma:-5}}],
+  c:['alpha','gamma','mass'],drive:'alpha',p:{alpha:5,gamma:3,alt:8000,mass:52},ch:null,cam:'pside',
+  hud:[],ar:[],ang:['a','th','g'],mk:[],fl:0,fo:[]},
+ {k:'Auftrieb und Widerstand',t:'Auftrieb und Auftriebskurve',d:'Über der gewölbten Oberseite strömt die Luft schneller, der statische Druck sinkt (Bernoulli). Gleichzeitig lenkt der Flügel die Luft nach unten ab (Newton). Der Auftriebsbeiwert C<sub>L</sub> steigt fast linear mit dem Anstellwinkel bis zum Maximum C<sub>L,max</sub> beim kritischen Anstellwinkel. Der Profilschnitt zeigt den Sog über der Oberseite und den Überdruck an der Unterseite.',
   f:['L = ½ · ρ · V² · S · C<sub>L</sub>','q = ½ · ρ · V² (dynamischer Druck, entspricht der IAS)','C<sub>L</sub> = a · (α − α<sub>0</sub>) bis kurz vor C<sub>L,max</sub>'],
-  m:['Doppelte Geschwindigkeit ergibt bei gleichem α den vierfachen Auftrieb.','Mehr Masse braucht mehr α oder mehr IAS: Die Geschwindigkeit für gleiches α steigt mit √W.','In der Höhe bleibt für gleiches α die IAS gleich, die TAS steigt.','Ein gewölbtes Profil trägt schon bei α = 0; der Nullauftriebswinkel α<sub>0</sub> ist negativ.'],
-  c:['alpha','alt','mass'],drive:'alpha',p:{alpha:5,alt:5000,mass:52},ch:'cl',cam:'pwing',sh:{F:1,A:1,P:0,S:1},mk:['cg','cp']},
- {t:'Druckpunkt (CP) und Neutralpunkt (AC)',d:'Der Druckpunkt (Centre of Pressure) ist der Angriffspunkt der resultierenden Luftkraft. Beim gewölbten Profil wandert er mit zunehmendem Anstellwinkel nach vorn und mit abnehmendem nach hinten. Der Neutralpunkt der Tragfläche (Aerodynamic Centre) bei rund 25 % der mittleren aerodynamischen Flügeltiefe (MAC) bleibt im Unterschall fest: Um ihn ändert sich das Moment mit α nicht.',
+  m:['Doppelte Geschwindigkeit ergibt bei gleichem α den vierfachen Auftrieb.','Mehr Masse braucht mehr α oder mehr IAS: Die Geschwindigkeit für gleiches α steigt mit √W.','In der Höhe bleibt für gleiches α die IAS fast gleich, die TAS steigt.','Ein gewölbtes Profil trägt schon bei α = 0; der Nullauftriebswinkel α<sub>0</sub> ist negativ.'],
+  u:[{t:'α 2°: kleines C<sub>L</sub>, das Flugzeug fliegt schnell.',p:{alpha:2}},
+     {t:'α 8°: C<sub>L</sub> mehr als doppelt so gross, die IAS sinkt um rund ein Drittel.',p:{alpha:8}},
+     {t:'Masse 60 t statt 52 t bei α 5°: Für den gleichen Anstellwinkel braucht es mehr IAS (V ~ √W).',p:{alpha:5,mass:60}},
+     {t:'FL 300 statt FL 50 bei α 5°: fast die gleiche IAS, aber eine viel höhere TAS.',p:{alpha:5,alt:30000}}],
+  c:['alpha','alt','mass'],drive:'alpha',p:{alpha:5,alt:5000,mass:52},ch:'cl',cam:'pwing',
+  hud:['cl','ias','tas'],ar:['L','W'],ang:['a'],mk:[],fl:1,fo:['p','ld']},
+ {k:'Auftrieb und Widerstand',t:'Druckpunkt (CP) und Neutralpunkt (AC)',d:'Der Druckpunkt (Centre of Pressure) ist der Angriffspunkt der resultierenden Luftkraft. Beim gewölbten Profil wandert er mit zunehmendem Anstellwinkel nach vorn und mit abnehmendem nach hinten. Der Neutralpunkt der Tragfläche (Aerodynamic Centre) bei rund 25 % der mittleren aerodynamischen Flügeltiefe (MAC) bleibt im Unterschall fest: Um ihn ändert sich das Moment mit α nicht.',
   f:['x<sub>CP</sub> = x<sub>AC</sub> − C<sub>M,AC</sub> / C<sub>L</sub>','C<sub>M,AC</sub> < 0 bei positiver Wölbung (kopflastig)','MAC (Modell): 3,67 m'],
   m:['Steigendes α bis zum Stall: CP wandert nach vorn. Sinkendes α: CP wandert nach hinten.','Beim Stall wandert der CP nach hinten, das Flugzeug senkt die Nase.','Weil das Moment um den AC konstant ist, rechnet man Stabilität mit dem Neutralpunkt, nicht mit dem CP.','Beim symmetrischen Profil fallen CP und AC bei etwa 25 % zusammen.'],
-  c:['alpha','flap'],drive:'alpha',p:{alpha:4,alt:5000,mass:52},ch:'cp',cam:'pside',sh:{F:1,A:0,P:1,S:0},mk:['cg','cp','ac']},
- {t:'Widerstand und Geschwindigkeit',d:'Der Gesamtwiderstand setzt sich aus parasitärem Widerstand (Form-, Reibungs- und Interferenzwiderstand), der mit V² wächst, und induziertem Widerstand zusammen, der mit 1/V² sinkt. Wo beide gleich gross sind, ist der Gesamtwiderstand minimal: bei V<sub>MD</sub>, dem besten Verhältnis L/D. Fahre Klappen und Fahrwerk aus und beobachte die Kurve.',
+  u:[{t:'α 2°: Der Druckpunkt liegt weit hinten, bei rund 42 % MAC.',p:{alpha:2}},
+     {t:'α 10°: Der Druckpunkt wandert nach vorn, der Neutralpunkt AC bleibt bei 25 %.',p:{alpha:10}},
+     {t:'α 17°, Stall: Der Druckpunkt wandert wieder nach hinten.',p:{alpha:17}}],
+  c:['alpha','flap'],drive:'alpha',p:{alpha:4,alt:5000,mass:52},ch:'cp',cam:'pside',
+  hud:['cl'],ar:['L'],ang:[],mk:['cp','ac'],fl:0,fo:['p','ld','cp','ac']},
+ {k:'Auftrieb und Widerstand',t:'Widerstand und Geschwindigkeit',d:'Der Gesamtwiderstand setzt sich aus parasitärem Widerstand (Form-, Reibungs- und Interferenzwiderstand), der mit V² wächst, und induziertem Widerstand zusammen, der mit 1/V² sinkt. Wo beide gleich gross sind, ist der Gesamtwiderstand minimal: bei V<sub>MD</sub>, dem besten Verhältnis L/D.',
   f:['D = ½ · ρ · V² · S · C<sub>D</sub>','C<sub>D</sub> = C<sub>D0</sub> + C<sub>L</sub>² / (π · A · e)','Induziert ~ 1/V², parasitär ~ V²'],
   m:['Bei V<sub>MD</sub> sind induzierter und parasitärer Widerstand gleich gross, L/D ist maximal.','Höhere Masse erhöht den induzierten Widerstand und verschiebt V<sub>MD</sub> zu höherer IAS.','Klappen und Fahrwerk erhöhen den parasitären Widerstand und senken V<sub>MD</sub>.','Unter V<sub>MD</sub> ist der Flug geschwindigkeitsinstabil (Back Side of the Drag Curve).','Induzierter Widerstand entsteht durch Randwirbel und Abwind; grosse Streckung senkt ihn (E195-E2 rund 12).'],
-  c:['ias','mass','alt','flap','gear'],drive:'speed',p:{ias:220,alt:10000,mass:52},ch:'drag',cam:'pq',sh:{F:1,A:0,P:0,S:0},mk:['cg']},
- {t:'Überziehen (Stall)',d:'Überschreitet der Anstellwinkel den kritischen Wert, löst die Strömung auf der Oberseite ab. Der Auftrieb bricht ein, der Widerstand steigt stark und der Druckpunkt wandert nach hinten. Vorher warnen Stick Shaker und Buffeting; die E2 begrenzt den Anstellwinkel zusätzlich im Fly-by-Wire. Ziehe α über den kritischen Wert.',
+  u:[{t:'205 kt, das ist V<sub>MD</sub>: Induzierter und parasitärer Widerstand sind gleich gross, L/D ist maximal.',p:{ias:205}},
+     {t:'160 kt: Unter V<sub>MD</sub> wächst der induzierte Widerstand, der Gesamtwiderstand steigt (Back Side).',p:{ias:160}},
+     {t:'300 kt: Über V<sub>MD</sub> überwiegt der parasitäre Widerstand.',p:{ias:300}},
+     {t:'Klappen 3 und Fahrwerk bei 180 kt: Der Widerstand verdoppelt sich fast, V<sub>MD</sub> sinkt.',p:{ias:180,flap:3,gear:1}}],
+  c:['ias','mass','alt','flap','gear'],drive:'speed',p:{ias:220,alt:10000,mass:52},ch:'drag',cam:'pq',
+  hud:['ias','ld'],ar:['T','D'],ang:[],mk:[],fl:0,fo:null},
+ {k:'Langsamflug und Kurven',t:'Überziehen (Stall)',d:'Überschreitet der Anstellwinkel den kritischen Wert, löst die Strömung auf der Oberseite ab. Der Auftrieb bricht ein, der Widerstand steigt stark und der Druckpunkt wandert nach hinten. Vorher warnen Stick Shaker und Buffeting; die E2 begrenzt den Anstellwinkel zusätzlich im Fly-by-Wire.',
   f:['V<sub>S</sub> = √( 2 · W / (ρ · S · C<sub>L,max</sub>) )','V<sub>S</sub> im Kurvenflug = V<sub>S</sub> · √n','V<sub>S</sub> ~ √W'],
   m:['Der Stall hängt nur vom Anstellwinkel ab, nicht von Geschwindigkeit oder Lage.','Mehr Masse und mehr Lastvielfaches erhöhen V<sub>S</sub>; der kritische Anstellwinkel bleibt gleich.','Ein vorderer Schwerpunkt erhöht V<sub>S</sub> (mehr Abtrieb am Höhenleitwerk).','Recovery: Anstellwinkel verringern, Flügel horizontal, dann Schub anpassen.','Gepfeilte Flügel neigen zum Tip Stall mit Aufbäumen (Pitch-up); Schränkung und Vorflügel wirken dagegen.'],
-  c:['alpha','flap','mass'],drive:'alpha',p:{alpha:12,alt:5000,mass:52},ch:'cl',cam:'pwing',sh:{F:1,A:1,P:1,S:1},mk:['cg','cp']},
- {t:'Hochauftrieb: Klappen und Vorflügel',d:'Landeklappen erhöhen Wölbung und Fläche und damit C<sub>L,max</sub>, die Überziehgeschwindigkeit sinkt. Vorflügel (Slats) führen energiereiche Luft über die Oberseite und verzögern die Ablösung, so dass ein grösserer kritischer Anstellwinkel möglich wird. Im Profilschnitt wächst mit den Klappen die Wölbung.',
+  u:[{t:'α 10°: Die Strömung liegt an.',p:{alpha:10}},
+     {t:'α 12°: Der Stick Shaker warnt, der kritische Anstellwinkel ist nah.',p:{alpha:12}},
+     {t:'α 14°: Buffet, die Strömung beginnt abzulösen.',p:{alpha:14}},
+     {t:'α 17°: Über dem kritischen Anstellwinkel bricht der Auftrieb ein, die Nase senkt sich.',p:{alpha:17}}],
+  c:['alpha','flap','mass'],drive:'alpha',p:{alpha:10,alt:5000,mass:52},ch:'cl',cam:'pwing',
+  hud:['cl','acr','ias','vs'],ar:['L','W'],ang:['a'],mk:[],fl:1,fo:['p','ld']},
+ {k:'Langsamflug und Kurven',t:'Hochauftrieb: Klappen und Vorflügel',d:'Landeklappen erhöhen Wölbung und Fläche und damit C<sub>L,max</sub>, die Überziehgeschwindigkeit sinkt. Vorflügel (Slats) führen energiereiche Luft über die Oberseite und verzögern die Ablösung, so dass ein grösserer kritischer Anstellwinkel möglich wird. Im Profilschnitt wächst mit den Klappen die Wölbung.',
   f:['Klappen: C<sub>L,max</sub> ↑, α<sub>0</sub> negativer, kritischer α leicht ↓','Vorflügel: kritischer α ↑, C<sub>L,max</sub> ↑','Gleiches C<sub>L</sub> mit Klappen: kleineres α, tiefere Nase'],
   m:['Klappen senken V<sub>S</sub> und damit Start- und Anfluggeschwindigkeiten.','Landeklappen erhöhen den Widerstand stark; Startstellungen sind ein Kompromiss zwischen Auftrieb und Widerstand.','Klappen ausfahren erzeugt meist ein kopflastiges Moment (CP wandert nach hinten).','Die E2 hat sieben Hebelstellungen 0 bis FULL; die Werte im Modell sind vereinfacht.'],
-  c:['alpha','flap'],drive:'alpha',p:{alpha:7,alt:3000,mass:50,flap:3},ch:'flaps',cam:'pwing',sh:{F:1,A:1,P:0,S:1},mk:['cg','cp']},
- {t:'Kurvenflug und Lastvielfaches',d:'In der Kurve kippt der Auftrieb mit der Querneigung φ. Seine senkrechte Komponente trägt das Gewicht, die waagrechte zieht das Flugzeug in die Kurve (Zentripetalkraft). Darum muss der Auftrieb grösser sein als das Gewicht: Das Lastvielfache n steigt, und mit ihm die Überziehgeschwindigkeit.',
+  u:[{t:'Klappen 0: V<sub>S</sub> rund 144 kt bei 50 t.',p:{flap:0}},
+     {t:'Stellung 1 mit Vorflügeln: Der kritische Anstellwinkel steigt um gut 2°.',p:{flap:1}},
+     {t:'Stellung 3, Klappen 20°: V<sub>S</sub> sinkt auf rund 118 kt.',p:{flap:3}},
+     {t:'FULL: das grösste C<sub>L,max</sub>, V<sub>S</sub> rund 107 kt, aber mehr als doppelt so viel Widerstand.',p:{flap:6}}],
+  c:['alpha','flap'],drive:'alpha',p:{alpha:7,alt:3000,mass:50,flap:0},ch:'flaps',cam:'pwing',
+  hud:['acr','vs','ld'],ar:['L'],ang:['a'],mk:[],fl:1,fo:['p','ld']},
+ {k:'Langsamflug und Kurven',t:'Kurvenflug und Lastvielfaches',d:'In der Kurve kippt der Auftrieb mit der Querneigung φ. Seine senkrechte Komponente trägt das Gewicht, die waagrechte zieht das Flugzeug in die Kurve (Zentripetalkraft). Darum muss der Auftrieb grösser sein als das Gewicht: Das Lastvielfache n steigt, und mit ihm die Überziehgeschwindigkeit.',
   f:['n = L / W = 1 / cos φ','V<sub>S,Kurve</sub> = V<sub>S</sub> · √n','r = V² / (g · tan φ)','ω = g · tan φ / V'],
   m:['30°: n = 1,15, V<sub>S</sub> + 7 %. 45°: n = 1,41, V<sub>S</sub> + 19 %. 60°: n = 2,0, V<sub>S</sub> + 41 %.','Der Kurvenradius wächst mit dem Quadrat der TAS; die Drehrate sinkt mit steigender TAS.','Für die Höhe in der Kurve braucht es mehr α und mehr Schub.','Grenzlastvielfaches nach CS-25: +2,5 g und −1 g (Klappen eingefahren).'],
-  c:['bank','ias','mass'],drive:'speed',p:{ias:220,bank:30,alt:10000,mass:52},ch:'turn',cam:'pfront',sh:{F:1,A:0,P:0,S:0},mk:['cg']},
- {t:'Längsstabilität: Schwerpunkt und Neutralpunkt',d:'Ein Flugzeug ist statisch längsstabil, wenn es nach einer Störung von selbst zum ursprünglichen Anstellwinkel zurückkehrt. Dafür muss der Schwerpunkt (CG) vor dem Neutralpunkt (NP) des ganzen Flugzeugs liegen. Der Abstand heisst Stabilitätsmass (Static Margin). Das Höhenleitwerk trägt die Last, die das Moment um den Schwerpunkt ausgleicht.',
+  u:[{t:'30° Querneigung: n = 1,15, V<sub>S</sub> steigt um 7 %.',p:{bank:30}},
+     {t:'45°: n = 1,41, V<sub>S</sub> steigt um 19 %.',p:{bank:45}},
+     {t:'60°: n = 2, V<sub>S</sub> steigt um 41 %. Bei 220 kt warnt schon der Stick Shaker.',p:{bank:60}}],
+  c:['bank','ias','mass'],drive:'speed',p:{ias:220,bank:30,alt:10000,mass:52},ch:'turn',cam:'pfront',
+  hud:['n','vs','r','w'],ar:['L','W','Lc'],ang:[],mk:[],fl:0,fo:null},
+ {k:'Stabilität und Steuerung',t:'Längsstabilität: Schwerpunkt und Neutralpunkt',d:'Ein Flugzeug ist statisch längsstabil, wenn es nach einer Störung von selbst zum ursprünglichen Anstellwinkel zurückkehrt. Dafür muss der Schwerpunkt (CG) vor dem Neutralpunkt (NP) des ganzen Flugzeugs liegen. Der Abstand heisst Stabilitätsmass (Static Margin). Das Höhenleitwerk trägt die Last, die das Moment um den Schwerpunkt ausgleicht.',
   f:['Stabilitätsmass = x<sub>NP</sub> − x<sub>CG</sub> (in % MAC)','Gleichgewicht: L · (x<sub>CG</sub> − x<sub>CP</sub>) + L<sub>H</sub> · (x<sub>H</sub> − x<sub>CG</sub>) = 0','Stabil, wenn dC<sub>M</sub>/dα < 0'],
   m:['Vorderer CG: stabiler, höhere Steuerkräfte, mehr Abtrieb am Höhenleitwerk, mehr Widerstand und Verbrauch, höheres V<sub>S</sub>.','Hinterer CG: weniger stabil, leichtere Steuerung, weniger Trimmwiderstand. Hinter dem NP ist das Flugzeug instabil.','Die hintere CG-Grenze sichert die Mindeststabilität, die vordere die Steuerbarkeit beim Abheben und Abfangen.','Im Modell liegt der Neutralpunkt des Flugzeugs bei 48 % MAC.'],
-  c:['cg','ias'],drive:'speed',p:{ias:250,alt:10000,mass:52,cg:20},ch:'stab',cam:'pside',sh:{F:1,A:0,P:1,S:0},mk:['cg','cp','np']},
- {t:'Hochgeschwindigkeit: Machzahl und Verdichtungsstoss',d:'Über der Oberseite wird die Luft beschleunigt. Ab der kritischen Machzahl M<sub>crit</sub> erreicht sie dort lokal Schallgeschwindigkeit. Es entsteht ein Überschallgebiet, das mit einem Verdichtungsstoss endet. Der Stoss erzeugt Wellenwiderstand und kann die Grenzschicht ablösen: Hochgeschwindigkeits-Buffet.',
-  f:['M = TAS / a, a ≈ 38,94 · √T kt (T in Kelvin)','M<sub>crit</sub> sinkt mit steigendem C<sub>L</sub>','Drag Divergence: C<sub>D</sub> steigt kurz über M<sub>crit</sub> steil an'],
-  m:['Die Schallgeschwindigkeit hängt nur von der Temperatur ab: 661 kt in Meereshöhe, 573 kt ab FL 361 (ISA).','Pfeilung erhöht M<sub>crit</sub>, weil nur die Komponente senkrecht zur Vorderkante zählt (M · cos Λ).','Superkritische Profile mit flacher Oberseite schwächen den Stoss ab.','Bei konstanter IAS steigt die Machzahl im Steigflug; über der Crossover-Höhe begrenzt M<sub>MO</sub> statt V<sub>MO</sub>.'],
-  c:['mach','alt','mass'],drive:'mach',p:{mach:0.78,alt:37000,mass:52},ch:'mach',cam:'pwing',sh:{F:0,A:0,P:1,S:1},mk:['cg','cp','ac']},
- {t:'Mach Tuck',d:'Über M<sub>crit</sub> wandert der Stoss auf der Oberseite mit steigender Machzahl nach hinten, der Druckpunkt folgt ihm. Am gepfeilten Flügel verliert zudem der innere Teil zuerst Auftrieb und der Abwind am Höhenleitwerk ändert sich. Es entsteht ein kopflastiges Moment: Die Nase senkt sich, das Flugzeug wird schneller und der Effekt verstärkt sich (Tuck Under). Schalte die Mach-Trimmung aus.',
-  f:['M > M<sub>crit</sub> → CP wandert nach hinten → kopflastiges Moment','Mach Trim: trimmt mit steigender Machzahl automatisch schwanzlastig'],
-  m:['Andere Namen: High Speed Tuck, Tuck Under.','Gegenmittel ist der Mach Trimmer; bei Fly-by-Wire wie der E2 übernimmt das die Flugsteuerung.','Stösse an Steuerflächen verringern deren Wirkung; Querruder können durch Flügeltorsion sogar umkehren (Aileron Reversal).','Ausprobieren: Mach-Trimmung aus, Machzahl über 0,80 erhöhen.'],
-  c:['mach','trim'],drive:'mach',p:{mach:0.80,alt:37000,mass:52,trim:false},ch:'tuck',cam:'pside',sh:{F:1,A:1,P:1,S:0},mk:['cg','cp','ac']},
- {t:'Buffet-Grenzen und Coffin Corner',d:'Bei tiefer Machzahl begrenzt das Überziehen (Low Speed Buffet), bei hoher der Verdichtungsstoss (High Speed Buffet). Mit zunehmender Höhe braucht es für den gleichen Auftrieb ein grösseres C<sub>L</sub>, die beiden Grenzen rücken zusammen. Wo sie sich treffen, liegt die aerodynamische Gipfelhöhe: die Coffin Corner.',
-  f:['C<sub>L</sub> = n · W / (0,7 · p · M² · S)','1,3-g-Buffetmarge: Reserve für Böen und rund 40° Querneigung','Mehr Masse oder mehr Querneigung verkleinern das Fenster'],
-  m:['Die optimale Reiseflughöhe liegt meist unter der 1,3-g-Grenze.','In der Coffin Corner führt Langsamwerden zum Stall, Schnellerwerden zum Stoss-Buffet.','Querneigung erhöht n und damit beide Buffet-Grenzen; in grosser Höhe gelten deshalb Bank-Limits.','Buffet-Onset-Diagramme im Flughandbuch verbinden Masse, CG, Höhe und Lastvielfaches.'],
-  c:['mach','alt','mass','bank'],drive:'mach',p:{mach:0.78,alt:39000,mass:56},ch:'buffet',cam:'pq',sh:{F:1,A:0,P:0,S:0},mk:['cg']},
- {t:'Steuerung um die drei Achsen',d:'Das Flugzeug dreht um drei Achsen durch den Schwerpunkt: um die Längsachse (Rollen, mit Querrudern und Mehrfunktions-Spoilern), die Querachse (Nicken, mit Höhenruder und trimmbarer Höhenflosse) und die Hochachse (Gieren, mit dem Seitenruder). Bewege die Steuer und beobachte die Flächen.',
+  u:[{t:'CG 15 %, weit vorn: grosses Stabilitätsmass und viel Abtrieb am Höhenleitwerk.',p:{cg:15}},
+     {t:'CG 35 %, weit hinten: weniger stabil, das Höhenleitwerk trägt kaum noch Abtrieb.',p:{cg:35}},
+     {t:'CG 52 %, hinter dem Neutralpunkt: Das Flugzeug ist instabil.',p:{cg:52}}],
+  c:['cg','ias'],drive:'speed',p:{ias:250,alt:10000,mass:52,cg:20},ch:'stab',cam:'pside',
+  hud:['sm'],ar:['L','W','Lt'],ang:[],mk:['cg','cp','np'],fl:0,fo:null,w:['sm']},
+ {k:'Stabilität und Steuerung',t:'Steuerung um die drei Achsen',d:'Das Flugzeug dreht um drei Achsen durch den Schwerpunkt: um die Längsachse (Rollen, mit Querrudern und Mehrfunktions-Spoilern), die Querachse (Nicken, mit Höhenruder und trimmbarer Höhenflosse) und die Hochachse (Gieren, mit dem Seitenruder).',
   f:['Rollen: Querruder und Spoiler','Nicken: Höhenruder, Trimm über die Höhenflosse (THS)','Gieren: Seitenruder, Gierdämpfer (Yaw Damper)'],
   m:['Negatives Wendemoment (Adverse Yaw): Das nach unten ausgeschlagene Querruder erzeugt mehr induzierten Widerstand, die Nase giert aus der Kurve. Gegenmittel: Differentialquerruder, Spoiler, Seitenruder.','Spoiler auf der kurveninneren Seite helfen beim Rollen und erzeugen dabei ein günstiges Giermoment.','Die Trimmung entlastet die Steuerkräfte, ändert aber die Stabilität nicht.','Sekundäreffekte: Gieren erzeugt Rollen, Rollen erzeugt Gieren.'],
-  c:['ail','ele','rud','spd'],drive:'speed',p:{ias:250,alt:10000,mass:52},ch:null,cam:'pq',sh:{F:0,A:0,P:0,S:0},mk:['cg'],axes:1}
+  u:[{t:'Rollen nach rechts: Die Querruder schlagen gegensinnig aus, dazu die Spoiler auf dem rechten Flügel.',p:{ail:60}},
+     {t:'Nicken: Das Höhenruder schlägt nach oben aus und drückt das Heck nach unten, die Nase hebt sich.',p:{ele:60}},
+     {t:'Gieren nach rechts: Das Seitenruder schlägt nach rechts aus.',p:{rud:60}},
+     {t:'Luftbremse: Die Spoiler fahren auf beiden Seiten aus.',p:{spd:60}}],
+  c:['ail','ele','rud','spd'],drive:'speed',p:{ias:250,alt:10000,mass:52},ch:null,cam:'pq',
+  hud:[],ar:[],ang:[],mk:[],fl:0,fo:null,axes:1},
+ {k:'Hochgeschwindigkeit',t:'Machzahl und Verdichtungsstoss',d:'Über der Oberseite wird die Luft beschleunigt. Ab der kritischen Machzahl M<sub>crit</sub> erreicht sie dort lokal Schallgeschwindigkeit. Es entsteht ein Überschallgebiet, das mit einem Verdichtungsstoss endet. Der Stoss erzeugt Wellenwiderstand und kann die Grenzschicht ablösen: Hochgeschwindigkeits-Buffet.',
+  f:['M = TAS / a, a ≈ 38,94 · √T kt (T in Kelvin)','M<sub>crit</sub> sinkt mit steigendem C<sub>L</sub>','Drag Divergence: C<sub>D</sub> steigt kurz über M<sub>crit</sub> steil an'],
+  m:['Die Schallgeschwindigkeit hängt nur von der Temperatur ab: 661 kt in Meereshöhe, 573 kt ab FL 361 (ISA).','Pfeilung erhöht M<sub>crit</sub>, weil nur die Komponente senkrecht zur Vorderkante zählt (M · cos Λ).','Superkritische Profile mit flacher Oberseite schwächen den Stoss ab.','Bei konstanter IAS steigt die Machzahl im Steigflug; über der Crossover-Höhe begrenzt M<sub>MO</sub> statt V<sub>MO</sub>.'],
+  u:[{t:'M 0,70: unter M<sub>crit</sub>, nirgends Überschall.',p:{mach:0.70}},
+     {t:'M 0,78: über M<sub>crit</sub>. Auf der Oberseite entsteht ein Überschallgebiet, das mit einem Stoss endet.',p:{mach:0.78}},
+     {t:'M 0,84: Der Stoss wird stärker und wandert nach hinten, der Wellenwiderstand steigt steil.',p:{mach:0.84}}],
+  c:['mach','alt','mass'],drive:'mach',p:{mach:0.78,alt:37000,mass:52},ch:'mach',cam:'pwing',
+  hud:['m','mc','sos','tas'],ar:[],ang:[],mk:[],fl:0,fo:['p','ld']},
+ {k:'Hochgeschwindigkeit',t:'Mach Tuck',d:'Über M<sub>crit</sub> wandert der Stoss auf der Oberseite mit steigender Machzahl nach hinten, der Druckpunkt folgt ihm. Am gepfeilten Flügel verliert zudem der innere Teil zuerst Auftrieb und der Abwind am Höhenleitwerk ändert sich. Es entsteht ein kopflastiges Moment: Die Nase senkt sich, das Flugzeug wird schneller und der Effekt verstärkt sich (Tuck Under).',
+  f:['M > M<sub>crit</sub> → CP wandert nach hinten → kopflastiges Moment','Mach Trim: trimmt mit steigender Machzahl automatisch schwanzlastig'],
+  m:['Andere Namen: High Speed Tuck, Tuck Under.','Gegenmittel ist der Mach Trimmer; bei Fly-by-Wire wie der E2 übernimmt das die Flugsteuerung.','Stösse an Steuerflächen verringern deren Wirkung; Querruder können durch Flügeltorsion sogar umkehren (Aileron Reversal).'],
+  u:[{t:'M 0,76 mit Mach-Trimmung: knapp über M<sub>crit</sub>, noch kaum ein Effekt.',p:{mach:0.76,trim:true}},
+     {t:'M 0,80 ohne Trimmung: Der Druckpunkt wandert nach hinten, die Nase senkt sich.',p:{mach:0.80,trim:false}},
+     {t:'M 0,84 ohne Trimmung: Das Flugzeug wird schneller und der Effekt verstärkt sich (Tuck Under).',p:{mach:0.84,trim:false}},
+     {t:'M 0,84 mit Mach-Trimmung: Das Höhenruder gleicht aus, die Nase bleibt oben.',p:{mach:0.84,trim:true}}],
+  c:['mach','trim'],drive:'mach',p:{mach:0.80,alt:37000,mass:52,trim:false},ch:'tuck',cam:'pside',
+  hud:['m','mc'],ar:['L','Lt'],ang:['th'],mk:['cg','cp'],fl:0,fo:['p','ld','cp','ac'],w:['tuck']},
+ {k:'Hochgeschwindigkeit',t:'Buffet-Grenzen und Coffin Corner',d:'Bei tiefer Machzahl begrenzt das Überziehen (Low Speed Buffet), bei hoher der Verdichtungsstoss (High Speed Buffet). Mit zunehmender Höhe braucht es für den gleichen Auftrieb ein grösseres C<sub>L</sub>, die beiden Grenzen rücken zusammen. Wo sie sich treffen, liegt die aerodynamische Gipfelhöhe: die Coffin Corner.',
+  f:['C<sub>L</sub> = n · W / (0,7 · p · M² · S)','1,3-g-Buffetmarge: Reserve für Böen und rund 40° Querneigung','Mehr Masse oder mehr Querneigung verkleinern das Fenster'],
+  m:['Die optimale Reiseflughöhe liegt meist unter der 1,3-g-Grenze.','In der Coffin Corner führt Langsamwerden zum Stall, Schnellerwerden zum Stoss-Buffet.','Querneigung erhöht n und damit beide Buffet-Grenzen; in grosser Höhe gelten deshalb Bank-Limits.','Buffet-Onset-Diagramme im Flughandbuch verbinden Masse, CG, Höhe und Lastvielfaches.'],
+  u:[{t:'FL 350, M 0,78: Bis zu beiden Buffet-Grenzen bleibt viel Abstand.',p:{alt:35000}},
+     {t:'FL 390: Das Fenster wird schmal, die 1,3-g-Marge ist aufgebraucht.',p:{alt:39000}},
+     {t:'FL 390 mit 40° Querneigung: n = 1,31 genügt, um die Buffet-Grenze zu überschreiten. Hinter dem Stoss reisst die Strömung ab.',p:{alt:39000,bank:40}},
+     {t:'60 t auf FL 410, Coffin Corner: Schon M 0,66 oder M 0,80 führen zu Buffet.',p:{alt:41000,mass:60,mach:0.74}}],
+  c:['mach','alt','mass','bank'],drive:'mach',p:{mach:0.78,alt:39000,mass:56},ch:'buffet',cam:'pq',
+  hud:['m','ias','n'],ar:[],ang:[],mk:[],fl:0,fo:['p']}
 ];
 const PDEF={alpha:4,gamma:0,ias:250,mach:0.78,alt:10000,mass:52,bank:0,cg:25,flap:0,trim:true,gear:0,ail:0,ele:0,rud:0,spd:0};
 const fmt=(v,d=1)=>(v<-1e-9&&Math.abs(v)>=0.5*Math.pow(10,-d)?'−':'')+Math.abs(v).toFixed(d).replace('.',',');
@@ -1474,7 +1582,7 @@ const PCTL={
  mass:{l:'Masse',min:40,max:62,step:0.5,f:v=>fmt(v)+' t'},
  gamma:{l:'Bahnwinkel γ',min:-6,max:10,step:0.1,f:v=>fmt(v)+'°'},
  bank:{l:'Querneigung φ',min:0,max:70,step:1,f:v=>Math.round(v)+'°'},
- cg:{l:'Schwerpunkt',min:10,max:45,step:0.5,f:v=>fmt(v)+' % MAC'},
+ cg:{l:'Schwerpunkt',min:10,max:55,step:0.5,f:v=>fmt(v)+' % MAC'},
  ail:{l:'Rollen',min:-100,max:100,step:1,f:v=>v>0?v+' re':v<0?(-v)+' li':'0'},
  ele:{l:'Nicken',min:-100,max:100,step:1,f:v=>v>0?v+' hoch':v<0?(-v)+' tief':'0'},
  rud:{l:'Gieren',min:-100,max:100,step:1,f:v=>v>0?v+' re':v<0?(-v)+' li':'0'},
@@ -1506,7 +1614,7 @@ const setGeo=(m,g)=>{m.geometry.dispose();m.geometry=g;};
 const FC={L:'#40c057',W:'#ff6b35',T:'#4dabf7',D:'#fab005',Lt:'#f06595',a:'#ffd43b',th:'#ff8cc6',g:'#74c0fc',wind:'#e7f5ff'};
 const AR={L:mkArrow(FC.L),W:mkArrow(FC.W),T:mkArrow(FC.T),D:mkArrow(FC.D),Lt:mkArrow(FC.Lt),Lv:mkArrow('#b2f2bb'),Lh:mkArrow('#b2f2bb'),w0:mkArrow(FC.wind),w1:mkArrow(FC.wind),w2:mkArrow(FC.wind),
  xR:mkArrow('#ff8787'),xP:mkArrow('#69db7c'),xY:mkArrow('#74c0fc')};
-const OV={hor:ovLine('#ffffff',0.75),body:ovLine('#f1f3f5',0.95),path:ovLine(FC.g,0.95),arcA:ovLine(FC.a,1),arcT:ovLine(FC.th,1),arcG:ovLine(FC.g,1),mac:ovLine('#ffffff',0.95),comp:ovLine('#b2f2bb',0.9)};
+const OV={hor:ovLine('#ffffff',0.75),body:ovLine('#f1f3f5',0.95),path:ovLine(FC.g,0.95),arcA:ovLine(FC.a,1),arcT:ovLine(FC.th,1),arcG:ovLine(FC.g,1),mac:ovLine('#ffffff',0.95)};
 function markTex(k){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),R=54;g.translate(64,64);g.fillStyle='#0b0f14';g.beginPath();g.arc(0,0,R+7,0,TAU);g.fill();
  if(k==='cg'){g.fillStyle='#ffffff';g.beginPath();g.arc(0,0,R,0,TAU);g.fill();g.fillStyle='#111518';for(const a of [0,Math.PI]){g.beginPath();g.moveTo(0,0);g.arc(0,0,R,a,a+Math.PI/2);g.closePath();g.fill();}}
  else{g.fillStyle=k==='cp'?'#e8443a':k==='np'?'#1c7ed6':'#0ca678';g.beginPath();g.arc(0,0,R,0,TAU);g.fill();g.fillStyle='#ffffff';g.font='700 44px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(k.toUpperCase(),0,3);}
@@ -1516,10 +1624,21 @@ const MK={};for(const k of ['cg','cp','ac','np']){const s=new T.Sprite(new T.Spr
 /* labels of the overlay, in the same layer as the part labels */
 const PL={};
 function plab(k,c){const d=document.createElement('div');d.className='lb';d.style.setProperty('--c',c);d.style.display='none';labEl.appendChild(d);PL[k]={d,p:V(0,0,0),on:false,t:''};}
-function setLab(k,txt,p){const l=PL[k];l.on=true;l.p.copy(p);if(l.t!==txt){l.t=txt;l.d.textContent=txt;}}
-function updPofLabels(){const w=stage.clientWidth,h=stage.clientHeight;for(const k in PL){const l=PL[k],d=l.d;if(!l.on||mode!=='pof'){if(d.style.display!=='none')d.style.display='none';continue;}
- pv.copy(l.p).project(camera);if(pv.z>1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){d.style.display='none';continue;}
- d.style.display='';d.style.transform=`translate(${((pv.x+1)/2*w+9).toFixed(1)}px,${((1-pv.y)/2*h-11).toFixed(1)}px)`;}}
+function setLab(k,txt,p){const l=PL[k];l.on=true;l.p.copy(p);if(l.t!==txt){l.t=txt;l.d.innerHTML=txt;l.w=txt.replace(/<[^>]+>/g,'').length*6.7+17;}}
+// overlay labels (flight and ground): near the right edge a label flips to the left of its point; overlapping labels are pushed
+// apart downwards, by at most three label heights so that none drifts far from its point
+const LBH=23;
+const labIt=(d,w,ax,ay,lw)=>{const fl=ax+9+lw>w-6;return{d,x:fl?ax-9-lw:ax+9,y:ay-11,y0:ay-11,w:lw,fl};};
+function placeLabs(vis){vis.sort((a,b)=>a.y-b.y);
+ for(let i=1;i<vis.length;i++){const a=vis[i];for(let n=0,mv=true;mv&&n<6;n++){mv=false;for(let j=0;j<i;j++){const b=vis[j];
+  if(a.x<b.x+b.w+4&&b.x<a.x+a.w+4&&a.y<b.y+LBH&&a.y>b.y-LBH&&b.y+LBH-a.y0<=LBH*3){a.y=b.y+LBH;mv=true;}}}}
+ for(const v of vis){const d=v.d;if(d.style.display==='none')d.style.display='';if(d._fl!==v.fl){d._fl=v.fl;d.classList.toggle('fl',v.fl);}
+  d.style.transform=`translate(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px)`;}}
+function updPofLabels(){const w=stage.clientWidth,h=stage.clientHeight,vis=[];
+ for(const k in PL){const l=PL[k],d=l.d;if(!l.on||mode!=='pof'){if(d.style.display!=='none')d.style.display='none';continue;}
+  pv.copy(l.p).project(camera);if(pv.z>1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){if(d.style.display!=='none')d.style.display='none';continue;}
+  vis.push(labIt(d,w,(pv.x+1)/2*w,(1-pv.y)/2*h,l.w||60));}
+ placeLabs(vis);}
 
 /* airflow around the wing section 8.5 m outboard on the left wing: Joukowski profile whose camber matches the zero-lift angle of the
    flap setting, circulation from the Kutta condition. Particles live in that section plane (ROOT-local) and are drawn as short streaks. */
@@ -1568,28 +1687,29 @@ function pofFrame(dt,time){const o=pf.o;if(!o||!o.at)return;const Ls=curL();
  const sh=pf.show,vh=V(Math.cos(ga),Math.sin(ga),0),bx_=V(Math.cos(th),Math.sin(th),0),up=V(-Math.sin(th)*Math.cos(ph),Math.cos(th)*Math.cos(ph),Math.sin(ph));
  const ld=up.clone().sub(vh.clone().multiplyScalar(up.dot(vh))).normalize(),C0=V(0,0,0),SC=11,EX=5;
  const yM=3.0,cgW=wpt(o.Xcg,yM,0),cpW=wpt(o.Xcp,yM,0);
- const showF=!!sh.F,showA=!!sh.A,showP=!!sh.P;
+ const ar=Ls.ar||[],ang=Ls.ang||[],has=k=>ar.includes(k),hasA=k=>ang.includes(k),showF=!!sh.F&&ar.length>0,showA=!!sh.A&&ang.length>0,showP=!!sh.P&&(Ls.mk||[]).length>0;
  for(const k in AR)if(k[0]!=='x')AR[k].visible=false;
  if(showF){const Wn=o.Wt;
-  setArrow(AR.W,cgW,V(0,-1,0),SC);setLab('W','W '+fmt(Wn/1000,0)+' kN',cgW.clone().add(V(0,-SC-0.6,0)));
-  setArrow(AR.L,cpW,ld,SC*o.L/Wn);setLab('L','L '+fmt(o.L/1000,0)+' kN',cpW.clone().addScaledVector(ld,SC*o.L/Wn+0.6));
-  const Tn=Math.max(0,o.T),te=wpt(13.2,YE,-ZE);setArrow(AR.T,te,bx_,SC*EX*Tn/Wn,0.11);setLab('T',(o.T<0?'T Leerlauf':'T '+fmt(Tn/1000,0)+' kN'),te.clone().addScaledVector(bx_,SC*EX*Tn/Wn+0.8));
-  setArrow(AR.D,cgW,vh.clone().negate(),SC*EX*o.D/Wn,0.11);setLab('D','D '+fmt(o.D/1000,0)+' kN',cgW.clone().addScaledVector(vh,-SC*EX*o.D/Wn-1.2).add(V(0,-0.8,0)));
-  const tp=wpt(XHT,HY0+0.6,0),tl=SC*EX*Math.abs(o.Lt)/Wn;setArrow(AR.Lt,tp,o.Lt<0?ld.clone().negate():ld,tl,0.11);setLab('Lt','L_H '+fmt(o.Lt/1000,0)+' kN',tp.clone().addScaledVector(o.Lt<0?ld.clone().negate():ld,tl+0.8));
-  if(pf.bank>1){const lv=SC*o.L/Wn;setArrow(AR.Lv,cpW,V(0,1,0),lv*Math.cos(ph),0.08);setArrow(AR.Lh,cpW,V(0,0,Math.sign(ph)||1),lv*Math.abs(Math.sin(ph)),0.08);
+  if(has('W')){setArrow(AR.W,cgW,V(0,-1,0),SC);setLab('W','W '+fmt(Wn/1000,0)+' kN',cgW.clone().add(V(0,-SC-0.6,0)));}
+  if(has('L')){setArrow(AR.L,cpW,ld,SC*o.L/Wn);setLab('L','L '+fmt(o.L/1000,0)+' kN',cpW.clone().addScaledVector(ld,SC*o.L/Wn+0.6));}
+  if(has('T')){const Tn=Math.max(0,o.T),te=wpt(13.2,YE,-ZE);setArrow(AR.T,te,bx_,SC*EX*Tn/Wn,0.11);setLab('T',(o.T<0?'T Leerlauf':'T '+fmt(Tn/1000,0)+' kN'),te.clone().addScaledVector(bx_,SC*EX*Tn/Wn+0.8));}
+  if(has('D')){setArrow(AR.D,cgW,vh.clone().negate(),SC*EX*o.D/Wn,0.11);setLab('D','D '+fmt(o.D/1000,0)+' kN',cgW.clone().addScaledVector(vh,-SC*EX*o.D/Wn-1.2).add(V(0,-0.8,0)));}
+  if(has('Lt')){const tp=wpt(XHT,HY0+0.6,0),tl=SC*EX*Math.abs(o.Lt)/Wn;setArrow(AR.Lt,tp,o.Lt<0?ld.clone().negate():ld,tl,0.11);setLab('Lt','L<sub>H</sub> '+fmt(o.Lt/1000,0)+' kN',tp.clone().addScaledVector(o.Lt<0?ld.clone().negate():ld,tl+0.8));}
+  if(has('Lc')&&pf.bank>1){const lv=SC*o.L/Wn;setArrow(AR.Lv,cpW,V(0,1,0),lv*Math.cos(ph),0.08);setArrow(AR.Lh,cpW,V(0,0,Math.sign(ph)||1),lv*Math.abs(Math.sin(ph)),0.08);
    setLab('Lv','L · cos φ',cpW.clone().add(V(0,lv*Math.cos(ph)+0.5,0)));setLab('Lh','L · sin φ (Zentripetalkraft)',cpW.clone().add(V(0,0,lv*Math.sin(ph)+0.5)));}
-  if(PL.ex)setLab('ex','T, D und L_H fünffach vergrössert',cgW.clone().add(V(0,-SC-2.2,0)));}
+  {const xs=['T','D','Lt'].filter(has).map(k=>k==='Lt'?'L<sub>H</sub>':k);if(PL.ex&&xs.length)setLab('ex',(xs.length>1?xs.slice(0,-1).join(', ')+' und '+xs[xs.length-1]:xs[0])+' fünffach vergrössert',cgW.clone().add(V(0,-SC-2.2,0)));}}
  // reference lines and angles in the vertical plane through the CG
- OV.hor.visible=OV.body.visible=OV.path.visible=OV.arcA.visible=OV.arcT.visible=OV.arcG.visible=showA;
+ OV.hor.visible=showA&&(hasA('th')||hasA('g'));OV.body.visible=showA&&(hasA('a')||hasA('th'));OV.path.visible=showA&&(hasA('a')||hasA('g'));
+ OV.arcA.visible=showA&&hasA('a');OV.arcT.visible=showA&&hasA('th');OV.arcG.visible=showA&&hasA('g');
  if(showA){const key=[th,ga].map(v=>v.toFixed(4)).join();if(OV.hor.userData.k!==key){OV.hor.userData.k=key;
    setGeo(OV.hor,lineGeo(V(-30,0,0),V(34,0,0),0.045,0.9));setGeo(OV.body,lineGeo(bx_.clone().multiplyScalar(-26),bx_.clone().multiplyScalar(31),0.06));
    setGeo(OV.path,lineGeo(vh.clone().multiplyScalar(-30),vh.clone().multiplyScalar(33),0.06,1.4));
    setGeo(OV.arcA,arcGeo(C0,22,ga,th,0.09));setGeo(OV.arcT,arcGeo(C0,25.5,0,th,0.09));setGeo(OV.arcG,arcGeo(C0,29,0,ga,0.09));}
   const am=(r,a0,a1)=>V(r*Math.cos((a0+a1)/2),r*Math.sin((a0+a1)/2),0);
-  setLab('a','α '+fmt(o.a)+'°',am(22,ga,th).add(V(0.6,0.5,0)));setLab('th','θ '+fmt(pa.th)+'°',am(25.5,0,th).add(V(0.6,0.5,0)));setLab('g','γ '+fmt(pa.g)+'°',am(29,0,ga).add(V(0.6,-0.9,0)));
-  setLab('hz','Horizont',V(-28,0.5,0));setLab('ax','Längsachse',bx_.clone().multiplyScalar(-24).add(V(0,0.6,0)));setLab('fp','Flugbahn',vh.clone().multiplyScalar(-28).add(V(0,-1.0,0)));
-  for(let i=0;i<3;i++){const a=AR['w'+i],nrm=V(-Math.sin(ga),Math.cos(ga),0),b=vh.clone().multiplyScalar(40).addScaledVector(nrm,(i-1)*3.2);setArrow(a,b,vh.clone().negate(),5,0.1);}
-  setLab('wind','Anströmung',vh.clone().multiplyScalar(41).add(V(0,4.4,0)));}
+  if(hasA('a'))setLab('a','α '+fmt(o.a)+'°',am(22,ga,th).add(V(0.6,0.5,0)));if(hasA('th'))setLab('th','θ '+fmt(pa.th)+'°',am(25.5,0,th).add(V(0.6,0.5,0)));if(hasA('g'))setLab('g','γ '+fmt(pa.g)+'°',am(29,0,ga).add(V(0.6,-0.9,0)));
+  if(OV.hor.visible)setLab('hz','Horizont',V(-28,0.5,0));if(OV.body.visible)setLab('ax','Längsachse',bx_.clone().multiplyScalar(-24).add(V(0,0.6,0)));if(OV.path.visible)setLab('fp','Flugbahn',vh.clone().multiplyScalar(-28).add(V(0,-1.0,0)));
+  if(hasA('a')){for(let i=0;i<3;i++){const a=AR['w'+i],nrm=V(-Math.sin(ga),Math.cos(ga),0),b=vh.clone().multiplyScalar(38).addScaledVector(nrm,(i-1)*3.2);setArrow(a,b,vh.clone().negate(),5,0.1);}
+  setLab('wind','Anströmung',vh.clone().multiplyScalar(38.5).add(V(0,4.4,0)));}}
  // MAC with CG, CP, AC, NP
  OV.mac.visible=showP;for(const k in MK)MK[k].visible=false;
  if(showP){const a=wpt(XLEMAC,yM,0),b=wpt(XLEMAC+AC_.MAC,yM,0);setGeo(OV.mac,lineGeo(a,b,0.07));
@@ -1606,24 +1726,29 @@ function pofFrame(dt,time){const o=pf.o;if(!o||!o.at)return;const Ls=curL();
 }
 
 /* ---------------- HUD ---------------- */
-function hudHtml(o){const L=curL(),w=[];
- if(o.stall)w.push(['bad','Strömungsabriss (Stall): Anstellwinkel verringern']);
- else if(o.buffet)w.push(['bad',o.M>=0.6?'Hochgeschwindigkeits-Buffet':'Buffet: kurz vor dem Stall']);
- else if(o.warn)w.push(['warn',o.M>=0.6?'Nahe an der Buffet-Grenze':'Stick Shaker: nahe am kritischen Anstellwinkel']);
+const HUDK={
+ m:['M',o=>fmt(o.M,2)],ias:['IAS',o=>Math.round(o.cas/AC_.KT)+' kt'],tas:['TAS',o=>Math.round(o.tas/AC_.KT)+' kt'],th:['θ',o=>fmt(o.th)+'°'],
+ cl:['C<sub>L</sub>',o=>fmt(o.CL,2)],ld:['L/D',o=>fmt(o.LD)],acr:['α krit.',o=>fmt(o.acr)+'°'],vs:['V<sub>S</sub>',o=>Math.round(o.vs)+' kt'],
+ roc:['Steigrate',o=>{const v=o.tas*Math.sin(o.gam*D2R)*196.85;return(Math.abs(v)<50?'0':fmt(Math.round(v/10)*10,0))+' ft/min';}],
+ n:['n',o=>fmt(o.nz,2)],r:['Radius',o=>isFinite(o.r)?fmt(o.r/1000,2)+' km':'–'],w:['Drehrate',o=>fmt(o.rate)+' °/s'],
+ sm:['Stabilitätsmass',o=>fmt(o.sm,0)+' % MAC'],mc:['M<sub>crit</sub>',o=>fmt(o.mc,3)],sos:['Schallgeschw.',o=>Math.round(o.at.a/AC_.KT)+' kt']};
+// warnings appear when they happen; notes that belong to one topic only in that lesson
+function hudWarn(o,L){const w=[],hs=o.M>=0.74,x=L.w||[];
+ if(o.stall)w.push(['bad',hs?'Strömungsabriss durch Stoss: Last verringern':'Strömungsabriss (Stall): Anstellwinkel verringern']);
+ else if(o.buffet)w.push(['bad',hs?'Hochgeschwindigkeits-Buffet':'Buffet: kurz vor dem Stall']);
+ else if(o.warn)w.push(['warn',hs?'Nahe an der Buffet-Grenze':'Stick Shaker: nahe am kritischen Anstellwinkel']);
  if(o.M>0.82)w.push(['bad','Über M<sub>MO</sub> 0,82']);
- if(o.tuck<-0.2)w.push(['bad','Mach Tuck: die Nase senkt sich']);else if(pf.trim&&o.dM>0.005)w.push(['ok','Mach-Trimmung gleicht aus (Höhenruder hoch)']);
- if(o.T<0&&!o.stall)w.push(['warn','Leerlauf reicht nicht: Luftbremse nötig']);
- const r=(k,v)=>`<span>${k}</span><b>${v}</b>`;
- return '<div class="hg">'+r('IAS',Math.round(o.cas/AC_.KT)+' kt')+r('TAS',Math.round(o.tas/AC_.KT)+' kt')+r('Mach',fmt(o.M,3))+r('Höhe','FL '+Math.round(pf.alt/100))+
-  r('α',fmt(o.a)+'°')+r('θ',fmt(o.th)+'°')+r('γ',fmt(o.gam)+'°')+r('n',fmt(o.nz,2))+r('C<sub>L</sub>',fmt(o.CL,2))+r('L/D',fmt(o.LD))+
-  r('CP',fmt(o.xcp*100,0)+' %')+r('CG',fmt(pf.cg,0)+' %')+(L.ch==='turn'||pf.bank>1?r('Radius',isFinite(o.r)?fmt(o.r/1000,2)+' km':'–')+r('Drehrate',fmt(o.rate)+' °/s'):'')+
-  (L.ch==='mach'||L.ch==='tuck'||L.ch==='buffet'?r('M<sub>crit</sub>',fmt(o.mc,3))+r('V<sub>S</sub>',Math.round(o.vs)+' kt'):r('V<sub>S</sub>',Math.round(o.vs)+' kt')+r('Stab.',fmt(o.sm,0)+' %'))+'</div>'+
-  w.map(x=>`<p class="hw ${x[0]}">${x[1]}</p>`).join('');}
+ if(x.includes('tuck')){if(o.tuck<-0.2)w.push(['bad','Mach Tuck: die Nase senkt sich']);else if(pf.trim&&o.dM>0.005)w.push(['ok','Mach-Trimmung gleicht aus (Höhenruder hoch)']);}
+ if(x.includes('idle')&&o.T<0&&!o.stall)w.push(['warn','Leerlauf reicht nicht: Luftbremse nötig']);
+ if(x.includes('sm')&&o.sm<0)w.push(['bad','Schwerpunkt hinter dem Neutralpunkt: instabil']);
+ return w;}
+function hudHtml(o){const L=curL(),ks=(L.hud||[]).filter(k=>HUDK[k]),w=hudWarn(o,L);if(!ks.length&&!w.length)return '';
+ return(ks.length?'<div class="hg">'+ks.map(k=>`<span>${HUDK[k][0]}</span><b>${HUDK[k][1](o)}</b>`).join('')+'</div>':'')+w.map(x=>`<p class="hw ${x[0]}">${x[1]}</p>`).join('');}
 
 /* ---------------- profile section (SVG) ---------------- */
 const SVGNS='http://www.w3.org/2000/svg';
 function drawFoil(o){const svg=$('#foilSvg');if(!svg||!svg.setAttribute)return;const Wd=340,Hd=176,cx=188,cy=92,ch=176,b=ch/4.2;
- jkSet(pf.flap,o.a,o);const al=-o.a*D2R,ca=Math.cos(al),sa=Math.sin(al);
+ jkSet(pf.flap,o.a,o);const fo=curL().fo||[];const al=-o.a*D2R,ca=Math.cos(al),sa=Math.sin(al);
  const tr=(x,y)=>[cx+(x*ca-y*sa)*b,cy-(x*sa+y*ca)*b];const P2=a=>a.map(v=>v.toFixed(1)).join(',');
  let h='<defs>'+[['mS','--suc'],['mP','--prs'],['mL','--lift'],['mD','--drag'],['mF','--fl']].map(m=>`<marker id="${m[0]}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1L9 5L0 9z" fill="var(${m[1]})"/></marker>`).join('')+'</defs>';
  // streamlines: integrate from upstream (in the profile frame the free stream comes at angle α from the left)
@@ -1641,7 +1766,7 @@ function drawFoil(o){const svg=$('#foilSvg');if(!svg||!svg.setAttribute)return;c
   const L=clamp(Math.abs(cp)*14,0,34),ps=cp<0;const a=tr(p[0],p[1]),e=tr(p[0]+nx*L/b,p[1]+ny*L/b);
   arr+=ps?`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${e[0].toFixed(1)}" y2="${e[1].toFixed(1)}" stroke="var(--suc)" stroke-width="1.6" marker-end="url(#mS)"/>`
    :`<line x1="${e[0].toFixed(1)}" y1="${e[1].toFixed(1)}" x2="${a[0].toFixed(1)}" y2="${a[1].toFixed(1)}" stroke="var(--prs)" stroke-width="1.6" marker-end="url(#mP)"/>`;}
- h+=arr;
+ if(fo.includes('p'))h+=arr;
  // shock wave and supersonic region on the upper surface
  const cX=u=>-2*JK.b+4*JK.b*u;
  if(xs>0){const top=u=>{let best=null;for(let i=0;i<=N/2;i++){const p=jkPt(i/N*TAU);if(best===null||Math.abs((p[0]+2*JK.b)/(4*JK.b)-u)<Math.abs((best[0]+2*JK.b)/(4*JK.b)-u))best=p;}return best;};
@@ -1653,16 +1778,16 @@ function drawFoil(o){const svg=$('#foilSvg');if(!svg||!svg.setAttribute)return;c
  const ext=tr(cX(0)-1.45,0);h+=`<line x1="${le[0].toFixed(1)}" y1="${le[1].toFixed(1)}" x2="${ext[0].toFixed(1)}" y2="${ext[1].toFixed(1)}" stroke="var(--acol)" stroke-width="1.4"/><line x1="${le[0].toFixed(1)}" y1="${le[1].toFixed(1)}" x2="${(le[0]-1.45*b).toFixed(1)}" y2="${le[1].toFixed(1)}" stroke="var(--acol)" stroke-width="1.4"/>`;
  const ra=1.3*b,a2=Math.PI+al;h+=`<path d="M${(le[0]-ra).toFixed(1)} ${le[1].toFixed(1)} A${ra.toFixed(1)} ${ra.toFixed(1)} 0 0 ${o.a>=0?1:0} ${(le[0]+ra*Math.cos(a2)).toFixed(1)} ${(le[1]-ra*Math.sin(a2)).toFixed(1)}" fill="none" stroke="var(--acol)" stroke-width="2"/>`;
  h+=`<text x="${(le[0]-ra-5).toFixed(1)}" y="${(le[1]+4).toFixed(1)}" class="ft" text-anchor="end">α ${fmt(o.a)}°</text>`;
- const xcp=clamp(o.xcp,0,1.15),cpP=tr(cX(xcp),0),acP=tr(cX(o.xac),0),Ll=clamp(o.CL,0,2.8)*24+8;
- h+=`<line x1="${cpP[0].toFixed(1)}" y1="${cpP[1].toFixed(1)}" x2="${cpP[0].toFixed(1)}" y2="${(cpP[1]-Ll).toFixed(1)}" stroke="var(--lift)" stroke-width="3" marker-end="url(#mL)"/>`;
- const Dl=clamp(o.CD*120,3,40);h+=`<line x1="${cpP[0].toFixed(1)}" y1="${cpP[1].toFixed(1)}" x2="${(cpP[0]+Dl).toFixed(1)}" y2="${cpP[1].toFixed(1)}" stroke="var(--drag)" stroke-width="3" marker-end="url(#mD)"/>`;
- h+=`<circle cx="${cpP[0].toFixed(1)}" cy="${cpP[1].toFixed(1)}" r="5" fill="#e8443a" stroke="var(--panel)" stroke-width="2"/><rect x="${(acP[0]-4).toFixed(1)}" y="${(acP[1]-4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${acP[0].toFixed(1)} ${acP[1].toFixed(1)})" fill="#0ca678" stroke="var(--panel)" stroke-width="1.5"/>`;
- h+=`<text x="${(cpP[0]+6).toFixed(1)}" y="${(cpP[1]-Ll+10).toFixed(1)}" class="ft">L</text><text x="${(cpP[0]+Dl+3).toFixed(1)}" y="${(cpP[1]+12).toFixed(1)}" class="ft">D</text>`;
- h+=`<text x="${(cpP[0]).toFixed(1)}" y="${(cpP[1]+24).toFixed(1)}" class="ft" text-anchor="middle">CP ${fmt(o.xcp*100,0)} %${o.xcp>1.15?' (hinter der Hinterkante)':''}</text><text x="${(acP[0]).toFixed(1)}" y="${(acP[1]+38).toFixed(1)}" class="ft" text-anchor="middle">AC ${fmt(o.xac*100,0)} %</text>`;
+ const xcp=clamp(o.xcp,0,1.15),cpP=tr(cX(xcp),0),acP=tr(cX(o.xac),0),Ll=clamp(o.CL,0,2.8)*24+8,Dl=clamp(o.CD*120,3,40);
+ if(fo.includes('ld')){h+=`<line x1="${cpP[0].toFixed(1)}" y1="${cpP[1].toFixed(1)}" x2="${cpP[0].toFixed(1)}" y2="${(cpP[1]-Ll).toFixed(1)}" stroke="var(--lift)" stroke-width="3" marker-end="url(#mL)"/>`;
+  h+=`<line x1="${cpP[0].toFixed(1)}" y1="${cpP[1].toFixed(1)}" x2="${(cpP[0]+Dl).toFixed(1)}" y2="${cpP[1].toFixed(1)}" stroke="var(--drag)" stroke-width="3" marker-end="url(#mD)"/>`;
+  h+=`<text x="${(cpP[0]+6).toFixed(1)}" y="${(cpP[1]-Ll+10).toFixed(1)}" class="ft">L</text><text x="${(cpP[0]+Dl+3).toFixed(1)}" y="${(cpP[1]+12).toFixed(1)}" class="ft">D</text>`;}
+ if(fo.includes('cp'))h+=`<circle cx="${cpP[0].toFixed(1)}" cy="${cpP[1].toFixed(1)}" r="5" fill="#e8443a" stroke="var(--panel)" stroke-width="2"/><text x="${(cpP[0]).toFixed(1)}" y="${(cpP[1]+24).toFixed(1)}" class="ft" text-anchor="middle">CP ${fmt(o.xcp*100,0)} %${o.xcp>1.15?' (hinter der Hinterkante)':''}</text>`;
+ if(fo.includes('ac'))h+=`<rect x="${(acP[0]-4).toFixed(1)}" y="${(acP[1]-4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${acP[0].toFixed(1)} ${acP[1].toFixed(1)})" fill="#0ca678" stroke="var(--panel)" stroke-width="1.5"/><text x="${(acP[0]).toFixed(1)}" y="${(acP[1]+38).toFixed(1)}" class="ft" text-anchor="middle">AC ${fmt(o.xac*100,0)} %</text>`;
  for(const y of [cy-46,cy+44])h+=`<line x1="6" y1="${y}" x2="34" y2="${y}" stroke="var(--fl)" stroke-width="2" marker-end="url(#mF)"/>`;
  h+=`<text x="6" y="${cy+62}" class="ft">Anströmung</text>`;
  if(o.stall)h+=`<text x="${Wd-8}" y="18" class="ft bad" text-anchor="end">Strömung abgelöst</text>`;
- svg.innerHTML=h;}
+ svg.innerHTML=h;const fc=svg.closest?svg.closest('.foil'):null;if(fc)for(const e of fc.querySelectorAll('.lp'))e.hidden=!fo.includes('p');}
 
 /* ---------------- charts (canvas, one axis, legend + direct labels, hover crosshair) ---------------- */
 const isDark=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;};
@@ -1683,9 +1808,9 @@ function chartCfg(id,o){const c=pf.flap,M=o.M,Wt=o.Wt,at=o.at,lv=FLAPS[c][0];con
   const ym=niceMax(Math.max(...s[2].p.map(p=>p[1]),10)*1.05);return{t:'Widerstand in kN über IAS in kt (Horizontalflug)',x:{min:110,max:340,step:40,f:v=>F2(v,0),u:' kt',d:0},y:{min:0,max:ym,step:ym/5,f:v=>F2(v,0),u:' kN',d:1},s,m:{x:o.cas/AC_.KT,y:o.D/1000,si:2},v:vmd?[{x:vmd,l:'V_MD'}]:[],tipx:'IAS'};}
  if(id==='turn'){const s=[{n:'Lastvielfaches n',p:[]},{n:'Faktor für V_S (√n)',p:[]}];for(let b=0;b<=70.001;b+=1){const n=1/Math.cos(b*D2R);s[0].p.push([b,n]);s[1].p.push([b,Math.sqrt(n)]);}
   return{t:'Lastvielfaches und Überziehfaktor über Querneigung',x:{min:0,max:70,step:10,f:v=>F2(v,0)+'°',u:'°',d:0},y:{min:1,max:3,step:0.5,f:v=>F2(v,1),d:2},s,m:{x:pf.bank,y:1/Math.cos(pf.bank*D2R),si:0},v:[],tipx:'φ'};}
- if(id==='stab'){const p=[],CL=o.CL,xcp=o.xcp;for(let g=10;g<=50.001;g+=0.5){const Xg=XLEMAC+g/100*AC_.MAC,Xp=XLEMAC+xcp*AC_.MAC;p.push([g,-o.L*(Xp-Xg)/(XHT-Xp)/1000]);}
+ if(id==='stab'){const p=[],CL=o.CL,xcp=o.xcp;for(let g=10;g<=55.001;g+=0.5){const Xg=XLEMAC+g/100*AC_.MAC,Xp=XLEMAC+xcp*AC_.MAC;p.push([g,-o.L*(Xp-Xg)/(XHT-Xp)/1000]);}
   const lo=Math.min(...p.map(q=>q[1])),hi=Math.max(...p.map(q=>q[1])),ym=niceMax(Math.max(Math.abs(lo),Math.abs(hi))*1.1);
-  return{t:'Höhenleitwerkslast L<sub>H</sub> in kN über Schwerpunkt (% MAC)',x:{min:10,max:50,step:10,f:v=>F2(v,0)+' %',u:' % MAC',d:1},y:{min:-ym,max:ym,step:ym/2,f:v=>F2(v,0),u:' kN',d:1},s:[{n:'L_H (− = Abtrieb)',p}],m:{x:pf.cg,y:o.Lt/1000,si:0},v:[{x:XNP*100,l:'NP'},{x:o.xcp*100,l:'CP'}],tipx:'CG',zero:1};}
+  return{t:'Höhenleitwerkslast L<sub>H</sub> in kN über Schwerpunkt (% MAC)',x:{min:10,max:55,step:10,f:v=>F2(v,0)+' %',u:' % MAC',d:1},y:{min:-ym,max:ym,step:ym/2,f:v=>F2(v,0),u:' kN',d:1},s:[{n:'L_H (− = Abtrieb)',p}],m:{x:pf.cg,y:o.Lt/1000,si:0},v:[{x:XNP*100,l:'NP'},{x:o.xcp*100,l:'CP'}],tipx:'CG',zero:1};}
  if(id==='mach'||id==='tuck'){const p=[];let mcrit=null;const CL=Math.max(o.CL,0.05);for(let Mx=0.5;Mx<=0.92;Mx+=0.002){
    if(id==='mach')p.push([Mx,cdOf(CL,-90,c,Mx,pf.gear)*10000]);else{const dM=Math.max(0,Mx-mcritOf(Math.max(CL,0.05)));p.push([Mx,(0.25+Math.min(0.12,0.9*dM)-(CFGS[c][3]-1.6*dM)/Math.max(CL,0.08))*100]);}
    if(mcrit===null&&Mx>=mcritOf(Math.max(CL,0.05)))mcrit=Mx;}
@@ -1726,27 +1851,39 @@ function drawChart(){const cfg=CH.cfg,box=$('#chartBox');if(!box)return;if(!cfg)
  $('#chartT').innerHTML=cfg.t;$('#chartLg').innerHTML=(cfg.s.length>1?cfg.s.map((s,i)=>`<span><i class="${s.dash?'d':''}" style="--c:${pal.s[i]}"></i>${s.n.replace('_','')}</span>`).join(''):'')+(cfg.m?'<span><b class="dot"></b>aktueller Zustand</span>':'');}
 
 /* ---------------- lesson panel ---------------- */
-function renderLesson(){const L=curL(),i=pf.les;$('#lesSel').value=String(i);$('#lesT').innerHTML=(i+1)+'. '+L.t;$('#lesD').innerHTML=L.d;
- $('#lesF').innerHTML=L.f.map(x=>`<div>${x}</div>`).join('');$('#lesM').innerHTML=L.m.map(x=>`<li>${x}</li>`).join('');
- $('#lesPrev').disabled=i===0;$('#lesNext').disabled=i===LES.length-1;
- let h='';for(const k of L.c){
+// numbers stay with their unit (and FL or M with their number) when a line wraps
+const nb=s=>String(s).replace(/(\d) (?=(%|°|kt|kN|km|ft|t\b|g\b|m\b))/g,'$1&nbsp;').replace(/\b(FL|M) (?=\d)/g,'$1&nbsp;');
+const andJoin=a=>a.length>1?a.slice(0,-1).join(', ')+' und '+a[a.length-1]:(a[0]||'');
+function renderSteps(){const L=curL(),u=L.u||[];$('#lesU').innerHTML=u.map((s,j)=>`<li><button class="stp" data-st="${j}" aria-pressed="${pf.step===j}"><b>${j+1}</b><span>${nb(s.t)}</span></button></li>`).join('');$('#lesUh').hidden=!u.length;}
+function renderCtl(){const L=curL();let h='';for(const k of L.c){
   if(k==='flap')h+=`<div class="ctl one"><label>Klappen und Vorflügel</label><div class="seg" id="pfFlap" role="group" aria-label="Klappenstellung">${FLAPS.map((f,j)=>`<button data-fl="${j}" aria-pressed="${pf.flap===j}">${f[0]}</button>`).join('')}</div></div>`;
   else if(k==='gear')h+=`<label class="sw"><input type="checkbox" data-sw="gear" ${pf.gear?'checked':''}> Fahrwerk ausgefahren</label>`;
   else if(k==='trim')h+=`<label class="sw"><input type="checkbox" data-sw="trim" ${pf.trim?'checked':''}> Mach-Trimmung aktiv</label>`;
   else{const c=PCTL[k];h+=`<div class="ctl pc"><label for="pc_${k}">${c.l}</label><input type="range" id="pc_${k}" data-k="${k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${pf[k]}"><output id="pv_${k}">${c.f(pf[k])}</output></div>`;}}
- $('#pofCtl').innerHTML=h;
- $('#pofShow').innerHTML=[['F','Kräfte'],['A','Winkel'],['P','CG und CP'],['S','Strömung']].map(s=>`<label class="sw"><input type="checkbox" data-show="${s[0]}" ${pf.show[s[0]]?'checked':''}> ${s[1]}</label>`).join('');}
-function setLesson(i,keepCam){pf.les=clamp(i,0,LES.length-1);const L=curL();Object.assign(pf,PDEF,L.p);pf.drive=L.drive;pf.show={F:!!L.sh.F,A:!!L.sh.A,P:!!L.sh.P,S:!!L.sh.S};
- for(const k in PL)PL[k].on=false;renderLesson();pofChanged();if(!keepCam)goP(L.cam);}
-function pofChanged(){const o=pfSolve();$('#hud').innerHTML=hudHtml(o);drawFoil(o);CH.cfg=chartCfg(curL().ch,o);drawChart();}
-function onPofInput(e){const t=e.target;if(t.dataset.k){const k=t.dataset.k;pf[k]=+t.value;const out=$('#pv_'+k);if(out)out.textContent=PCTL[k].f(pf[k]);pofChanged();}
- else if(t.dataset.sw){pf[t.dataset.sw]=t.checked?(t.dataset.sw==='gear'?1:true):(t.dataset.sw==='gear'?0:false);pofChanged();}
+ $('#pofCtl').innerHTML=h;}
+function renderLesson(){const L=curL(),i=pf.les;$('#lesSel').value=String(i);$('#lesK').textContent=L.k+' · Lektion '+(i+1)+' von '+LES.length;$('#lesT').innerHTML=L.t;$('#lesD').innerHTML=nb(L.d);
+ $('#lesF').innerHTML=L.f.map(x=>`<div>${nb(x)}</div>`).join('');$('#lesM').innerHTML=L.m.map(x=>`<li>${nb(x)}</li>`).join('');
+ $('#lesPrev').disabled=i===0;$('#lesNext').disabled=i===LES.length-1;$('#lesNext2').hidden=i===LES.length-1;
+ renderSteps();renderCtl();
+ const mkN={cg:'CG',cp:'CP',ac:'AC',np:'NP'},pts=(L.mk||[]).map(k=>mkN[k]);
+ const grp=[['F','Kräfte',(L.ar||[]).length],['A','Winkel',(L.ang||[]).length],['P',andJoin(pts),pts.length],['S','Strömung',L.fl]].filter(g=>g[2]);
+ $('#pofShow').innerHTML=grp.length?'<span class="lbl">Im Bild</span>'+grp.map(s=>`<label class="sw"><input type="checkbox" data-show="${s[0]}" ${pf.show[s[0]]?'checked':''}> ${s[1]}</label>`).join(''):'';}
+function setLesTab(t){pf.tab=t;for(const b of document.querySelectorAll('#lesTabs button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const p of document.querySelectorAll('#panePof .tp'))p.hidden=p.dataset.p!==t;if(t==='u'){placeFoil();drawChart();}}
+function setLesson(i,keepCam){pf.les=clamp(i,0,LES.length-1);const L=curL();Object.assign(pf,PDEF,L.p);pf.drive=L.drive;pf.step=-1;pf.show={F:(L.ar||[]).length>0,A:(L.ang||[]).length>0,P:(L.mk||[]).length>0,S:!!L.fl};
+ for(const k in PL)PL[k].on=false;renderLesson();setLesTab('e');pofChanged();if(!keepCam)goP(L.cam);}
+// a step of the demonstration: lesson preset plus the values of the step
+function applyStep(j){const L=curL(),s=(L.u||[])[j];if(!s)return;Object.assign(pf,PDEF,L.p,s.p);pf.drive=L.drive;pf.step=j;renderSteps();renderCtl();pofChanged();}
+function clearStep(){if(pf.step<0)return;pf.step=-1;for(const b of document.querySelectorAll('#lesU button'))b.setAttribute('aria-pressed','false');}
+function pofChanged(){const o=pfSolve(),L=curL(),h=hudHtml(o),hd=$('#hud');hd.innerHTML=h;hd.hidden=mode!=='pof'||!h;
+ const fc=$('#foilCard');if(fc)fc.hidden=mode!=='pof'||!L.fo;if(L.fo)drawFoil(o);CH.cfg=chartCfg(L.ch,o);drawChart();}
+function onPofInput(e){const t=e.target;if(t.dataset.k){const k=t.dataset.k;pf[k]=+t.value;const out=$('#pv_'+k);if(out)out.textContent=PCTL[k].f(pf[k]);clearStep();pofChanged();}
+ else if(t.dataset.sw){pf[t.dataset.sw]=t.checked?(t.dataset.sw==='gear'?1:true):(t.dataset.sw==='gear'?0:false);clearStep();pofChanged();}
  else if(t.dataset.show){pf.show[t.dataset.show]=t.checked;}}
 
 /* ---------------- camera views in flight ---------------- */
 const PVIEWS=[['pside','Seite',()=>[V(5,1.5,-74),V(5,0,0)]],['pq','Schräg',()=>[V(36,14,-54),V(2,0,0)]],['pfront','Vorne',()=>[V(70,3,0.01),V(0,1,0)]],
  ['pwing','Profil',()=>{const q=V(fSec.xm,fSec.ym,fSec.z).applyMatrix4(ROOT.matrixWorld);return[V(q.x+1,q.y+0.8,q.z-21),q];}],['ptail','Hinten',()=>[V(-62,10,-10),V(0,1,0)]]];
-function goP(id){const v=PVIEWS.find(x=>x[0]===id);if(!v)return;let [p,t]=v[2]();const k=Math.max(1,1.35/camera.aspect);if(id!=='pwing')p=t.clone().add(p.clone().sub(t).multiplyScalar(k));
+function goP(id){const v=PVIEWS.find(x=>x[0]===id);if(!v)return;let [p,t]=v[2]();const k=Math.max(1,1.5/camera.aspect);if(id!=='pwing')p=t.clone().add(p.clone().sub(t).multiplyScalar(k));
  controls.minDistance=1.2;curView=id;camera.fov=35;camera.updateProjectionMatrix();for(const b of document.querySelectorAll('#views button'))b.setAttribute('aria-pressed',b.dataset.v===id);
  if(reduce){camera.position.copy(p);controls.target.copy(t);controls.update();return;}tw={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,s:performance.now(),d:1100};}
 function renderViews(){const list=mode==='pof'?PVIEWS.map(v=>[v[0],v[1]]):VIEWS.map(v=>[v[0],v[1]]);$('#views').innerHTML=list.map(v=>`<button data-v="${v[0]}" aria-pressed="${v[0]===curView}">${v[1]}</button>`).join('');}
@@ -1765,48 +1902,75 @@ function applyEnv(){const n=st.night&&mode!=='pof',zrh=st.env!=='studio'&&mode!=
 /* ---------------- switching between ground (systems) and flight (principles of flight) ---------------- */
 function parkRoot(){ROOT.rotation.set(0,0,PITCH,'XYZ');const p0=P(PIVX,0,0),q=p0.clone().applyAxisAngle(V(0,0,1),PITCH);ROOT.position.set(p0.x-q.x,p0.y-q.y-SINK,0);ROOT.updateMatrixWorld(true);}
 function setMode(m){if(m===mode)return;
- if(m==='pof'){pofSave={lay:LAY.map(L=>L.on),skinOp:st.skinOp,cut:st.cut,flap:st.flap,gear:st.gear,doors:st.doors,spd:st.spd,ail:st.ail,ele:st.ele,rud:st.rud,labels:st.labels,dims:st.dims,view:curView};
-  clearSel();$('#sysCard').hidden=true;st.cut='off';$('#cutMode').value='off';applyCut();st.dims=false;G.dims.visible=false;st.labels=false;
+ if(m==='pof'){closeSys(true);pofSave={lay:LAY.map(L=>L.on),skinOp:st.skinOp,cut:st.cut,flap:st.flap,gear:st.gear,doors:st.doors,spd:st.spd,ail:st.ail,ele:st.ele,rud:st.rud,labels:st.labels,dims:st.dims,view:curView};
+  clearSel();st.cut='off';$('#cutMode').value='off';applyCut();st.dims=false;G.dims.visible=false;st.labels=false;
   for(const L of LAY)L.on=['skin','gear','eng','lights','nav'].includes(L.id);setSkinOp(1);applyVis();st.doors=0;st.dA=0;st.dk=0;
   mode='pof';pa.init=false;pofG.visible=true;flow.visible=false;applyEnv();renderViews();setLesson(pf.les);}
  else{mode='sys';pofG.visible=false;flow.visible=false;for(const k in PL)PL[k].on=false;G_cloud.rotation.y=0;
   const s=pofSave;if(s){LAY.forEach((L,i)=>L.on=s.lay[i]);st.cut=s.cut;$('#cutMode').value=s.cut;st.flap=s.flap;st.gear=s.gear;st.doors=s.doors;st.spd=s.spd;st.ail=s.ail;st.ele=s.ele;st.rud=s.rud;st.labels=s.labels;st.dims=s.dims;}
-  st.gA=st.gear;const fl=FLAPS[st.flap];st.flA=fl[1];st.slA=fl[2];parkRoot();setSkinOp(s?s.skinOp:1);applyVis();applyCut();G.dims.visible=st.dims;applyEnv();renderViews();go(s?s.view:'ov');}
+  st.gA=st.gear;const fl=FLAPS[st.flap];st.flA=fl[1];st.slA=fl[2];parkRoot();setSkinOp(s?s.skinOp:1);applyVis();applyCut();G.dims.visible=st.dims;applyEnv();renderViews();syncUI();go(s?s.view:'ov');}
  for(const b of document.querySelectorAll('#modeTabs button'))b.setAttribute('aria-selected',b.dataset.m===mode);
- $('#paneSys').hidden=mode!=='sys';$('#panePof').hidden=mode!=='pof';$('#hud').hidden=mode!=='pof';$('#foilCard').hidden=mode!=='pof';stage.classList.toggle('pofm',mode==='pof');
+ $('#paneSys').hidden=mode!=='sys';$('#panePof').hidden=mode!=='pof';stage.classList.toggle('pofm',mode==='pof');
+ if(mode==='pof')pofChanged();else{$('#hud').hidden=true;$('#foilCard').hidden=true;}
  placeFoil();if(mode==='pof')drawChart();}
 // on wide screens the profile card floats over the stage, on narrow screens it sits in the lesson panel
 const wideMQ=matchMedia('(min-width: 1100px)');
 function placeFoil(){const f=$('#foilCard');if(!f||!f.classList)return;if(wideMQ.matches){if(f.parentElement!==stage){stage.appendChild(f);f.classList.remove('inpanel');}}else{const box=$('#chartBox');if(box&&box.parentElement&&f.parentElement!==box.parentElement){box.parentElement.insertBefore(f,box);f.classList.add('inpanel');}}}
 
 /* ---------------- system explanations ---------------- */
-let sysCur=null;
-function showSys(id){const S=SYS[id],L=LS[id];if(!S||!L)return;sysCur=id;clearSel();const a=$('#sysAta');a.style.setProperty('--c',L.c);a.querySelector('span').textContent='ATA '+L.ata+' · '+L.n;
- $('#sysName').textContent=S.t;$('#sysDesc').textContent=S.d;
- const li=arr=>arr.map(x=>{const e=document.createElement('li');e.textContent=x;return e;});
- const fill=(sel,arr)=>{const u=$(sel);u.innerHTML='';for(const e of li(arr||[]))u.appendChild(e);u.hidden=!(arr&&arr.length);u.previousElementSibling&&(u.previousElementSibling.hidden=!(arr&&arr.length));};
+let sysCur=null,sysTab='o',demoSave=null;
+// what the model does to show a system, on top of showing it alone
+const SYSDEMO={fc:{ail:0.6,ele:0.5,rud:0.5,flap:3},doors:{doors:1},cargo:{doors:1},elec:{rat:1},apu:{apu:1},lights:{night:true}};
+const DEMOK=['doors','rat','apu','ail','ele','rud','spd','flap'];
+function syncUI(){const prs=(id,on,a,b)=>{const e=$(id);if(!e)return;e.setAttribute('aria-pressed',!!on);if(a)e.textContent=on?a:b;};
+ prs('#bGear',st.gear,'Fahrwerk ausgefahren','Fahrwerk eingefahren');prs('#bDoors',st.doors,'Türen schliessen','Türen öffnen');prs('#bRat',st.rat,'RAT einfahren','RAT ausfahren');prs('#bApu',st.apu,'APU abstellen','APU starten');
+ const fs=$('#flapSeg');if(fs&&fs.children)for(const x of fs.children)x.setAttribute('aria-pressed',+x.dataset.i===st.flap);
+ for(const [id,k] of [['#cSpd','spd'],['#cAil','ail'],['#cEle','ele'],['#cRud','rud']]){const e=$(id),v=Math.round(st[k]*100);if(e)e.value=v;const o=$(id+'V');if(o)o.textContent=PCTL[k].f(v);}
+ for(const [id,k] of [['#optNight','night'],['#optLabels','labels'],['#optDims','dims']]){const e=$(id);if(e)e.checked=!!st[k];}const cm=$('#cutMode');if(cm)cm.value=st.cut;}
+function setSysTab(t){sysTab=t;for(const b of document.querySelectorAll('#sysCardTabs button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const p of document.querySelectorAll('#sysCard .tp'))p.hidden=p.dataset.p!==t;}
+function showSys(id){const S=SYS[id],L=LS[id];if(!S||!L)return;const fresh=$('#sysCard').hidden;sysCur=id;clearSel();const a=$('#sysAta');a.style.setProperty('--c',L.c);a.querySelector('span').textContent='ATA '+L.ata;
+ $('#sysName').textContent=S.t.replace(/\s*\(ATA[^)]*\)\s*$/,'');$('#sysDesc').textContent=S.d;
+ const fill=(sel,arr)=>{const u=$(sel);u.innerHTML='';for(const x of (arr||[])){const e=document.createElement('li');e.textContent=x;u.appendChild(e);}};
  fill('#sysHow',S.how);fill('#sysAtpl',S.atpl);
  const dl=$('#sysData');dl.innerHTML='';for(const k of (S.k||[])){const dt=document.createElement('dt');dt.textContent=k[0];const dd=document.createElement('dd');dd.textContent=k[1];dl.appendChild(dt);dl.appendChild(dd);}dl.hidden=!(S.k&&S.k.length);
- const i=LAY.findIndex(x=>x.id===id);$('#sysPos').textContent=(i+1)+' von '+LAY.length;$('#sysCard').hidden=false;$('#sysCard').scrollTop=0;}
-function showSysInModel(id){const S=SYS[id];if(!S)return;if(id==='skin'){for(const L of LAY)L.on=['skin','gear','eng','lights','nav'].includes(L.id);setSkinOp(1);applyVis();}else solo(id);
- if(id==='doors')st.doors=1;go(S.v||'ov');}
+ const i=LAY.findIndex(x=>x.id===id);$('#sysPos').textContent=(i+1)+' von '+LAY.length;setSysTab(fresh?'o':sysTab);$('#sysCard').hidden=false;$('#sysCard').scrollTop=0;showSysInModel(id);}
+function showSysInModel(id){const S=SYS[id];if(!S)return;
+ if(!demoSave)demoSave={lay:LAY.map(L=>L.on),skinOp:st.skinOp,night:st.night,cut:st.cut,view:curView,...Object.fromEntries(DEMOK.map(k=>[k,st[k]]))};
+ else{for(const k of DEMOK)st[k]=demoSave[k];if(st.night!==demoSave.night){st.night=demoSave.night;applyNight();}}
+ st.demo=id;if(st.cut!=='off'){st.cut='off';applyCut();}
+ if(id==='skin'){for(const L of LAY)L.on=['skin','gear','eng','lights','nav'].includes(L.id);setSkinOp(1);applyVis();}else solo(id);
+ const d=SYSDEMO[id]||{};for(const k in d){if(k==='night'){if(!st.night){st.night=true;applyNight();}}else st[k]=d[k];}
+ syncUI();go(S.v||'ov');}
+// closing the card ends the demonstration and brings back what was shown before (unless the user changed the model meanwhile)
+function closeSys(stay){$('#sysCard').hidden=true;const s=demoSave;demoSave=null;st.demo=null;if(!s)return;
+ LAY.forEach((L,i)=>L.on=s.lay[i]);for(const k of DEMOK)st[k]=s[k];if(st.night!==s.night){st.night=s.night;applyNight();}st.cut=s.cut;applyCut();setSkinOp(s.skinOp);applyVis();syncUI();if(!stay)go(s.view);}
 
 /* ---------------- wiring of the explanation cards and the flight mode ---------------- */
 function pofLabels(){for(const [k,c] of [['L',FC.L],['W',FC.W],['T',FC.T],['D',FC.D],['Lt',FC.Lt],['Lv','#b2f2bb'],['Lh','#b2f2bb'],['ex','#adb5bd'],['a',FC.a],['th',FC.th],['g',FC.g],['hz','#ffffff'],['ax','#f1f3f5'],['fp',FC.g],['wind',FC.wind],
  ['m_cg','#ffffff'],['m_cp','#e8443a'],['m_ac','#0ca678'],['m_np','#1c7ed6'],['mac','#ffffff'],['xR','#ff8787'],['xP','#69db7c'],['xY','#74c0fc']])plab(k,c);}
 $('#modeTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);});
 $('#envSel').addEventListener('change',e=>{st.env=e.target.value;applyEnv();});
-$('#sysTour').addEventListener('click',()=>showSys(sysCur||LAY[0].id));
-$('#sysClose').addEventListener('click',()=>{$('#sysCard').hidden=true;});
+$('#sysTour').addEventListener('click',()=>showSys(LAY[0].id));
+$('#sysClose').addEventListener('click',()=>closeSys());
 $('#sysPrev').addEventListener('click',()=>{const i=LAY.findIndex(x=>x.id===sysCur);showSys(LAY[(i+LAY.length-1)%LAY.length].id);});
 $('#sysNext').addEventListener('click',()=>{const i=LAY.findIndex(x=>x.id===sysCur);showSys(LAY[(i+1)%LAY.length].id);});
-$('#sysShow').addEventListener('click',()=>{if(sysCur){const id=sysCur;showSysInModel(id);showSys(id);}});
 $('#infoSys').addEventListener('click',e=>{const l=e.currentTarget.dataset.l;if(l)showSys(l);});
-$('#lesSel').innerHTML=LES.map((L,i)=>`<option value="${i}">${i+1}. ${L.t}</option>`).join('');
+{let h='',k=null;LES.forEach((L,i)=>{if(L.k!==k){if(k!==null)h+='</optgroup>';k=L.k;h+=`<optgroup label="${k}">`;}h+=`<option value="${i}">${i+1}. ${L.t}</option>`;});$('#lesSel').innerHTML=h+'</optgroup>';}
+const tabClick=(sel,fn)=>$(sel).addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)fn(b.dataset.t);});
+function setSysPane(t){for(const b of document.querySelectorAll('#sysTabs button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const p of document.querySelectorAll('#paneSys .tp'))p.hidden=p.dataset.p!==t;}
+tabClick('#sysTabs',setSysPane);tabClick('#sysCardTabs',setSysTab);tabClick('#lesTabs',setLesTab);
+$('#lesU').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)applyStep(+b.dataset.st);});
+$('#lesGo').addEventListener('click',()=>setLesTab('u'));$('#lesNext2').addEventListener('click',()=>setLesson(pf.les+1));
+// a change by hand during a demonstration keeps the model as it is when the card closes
+{const take=()=>{demoSave=null;};const P=$('#paneSys');P.addEventListener('click',e=>{if(demoSave&&e.target.closest('.tg,[data-solo],#allSys,#noSys,#bGear,#bDoors,#bRat,#bApu,#flapSeg button,#bNeutral'))take();},true);P.addEventListener('input',()=>{if(demoSave)take();},true);P.addEventListener('change',()=>{if(demoSave)take();},true);}
+// cards and HUD start below the view buttons, also when these wrap to a second row
+{const vb=$('#views'),upd=()=>stage.style.setProperty('--vtop',(vb.offsetTop+vb.offsetHeight+10)+'px');if(window.ResizeObserver)new ResizeObserver(upd).observe(vb);upd();}
+// the operating hint goes once the model has been touched
+{const hn=$('.hint');if(hn){const off=()=>hn.classList.add('gone');renderer.domElement.addEventListener('pointerdown',off,{once:true});setTimeout(off,15000);}}
 $('#lesSel').addEventListener('change',e=>setLesson(+e.target.value));
 $('#lesPrev').addEventListener('click',()=>setLesson(pf.les-1));$('#lesNext').addEventListener('click',()=>setLesson(pf.les+1));
 $('#pofCtl').addEventListener('input',onPofInput);$('#pofCtl').addEventListener('change',onPofInput);
-$('#pofCtl').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;pf.flap=+b.dataset.fl;for(const x of document.querySelectorAll('#pfFlap button'))x.setAttribute('aria-pressed',x===b);pofChanged();});
+$('#pofCtl').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;pf.flap=+b.dataset.fl;clearStep();for(const x of document.querySelectorAll('#pfFlap button'))x.setAttribute('aria-pressed',x===b);pofChanged();});
 $('#pofShow').addEventListener('change',onPofInput);
 {const cv=$('#chartC');cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();CH.hx=e.clientX-r.left;drawChart();});cv.addEventListener('pointerleave',()=>{CH.hx=null;drawChart();});}
 if(wideMQ.addEventListener)wideMQ.addEventListener('change',placeFoil);

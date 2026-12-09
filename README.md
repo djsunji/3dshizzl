@@ -119,12 +119,14 @@ Schematisches Lernmodell, nicht für operative Zwecke. Grundlage sind ICAO Annex
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/e195-e2](https://djsunji.github.io/3dshizzl/e195-e2/)
 
 - Modus «Systeme am Boden»: 19 Systeme nach ATA-Kapitel einzeln ein- und ausblenden, von Primärstruktur, Kabine und Frachträumen über Flugsteuerung, Kraftstoff, Hydraulik, Elektrik, Zapfluft, Klima und Kabinendruck, Sauerstoff, Wasser und Feuerschutz bis zu Fahrwerk, Lichtern, Sensoren und Antennen, APU und Türen
-- Zu jedem System eine Erklärung mit Aufgabe, Aufbau, Funktion und dem Wichtigsten für die Prüfung (EASA-Lernziele 021 und 022). «Systeme erklären» führt der Reihe nach durch alle, «Im Modell zeigen» blendet das System ein und fährt hin
+- Bedienfeld in vier Registern: Systeme, Bewegen, Ansicht und Daten
+- Zu jedem System eine Erklärungskarte in drei Teilen: Überblick, Funktion und ATPL-Prüfung (EASA-Lernziele 021 und 022). Solange die Karte offen ist, zeigt das Modell nur dieses System mit seinen Beschriftungen und passenden Bewegungen (Ruderausschläge, offene Türen, ausgefahrene RAT, laufende APU, Lichter bei Nacht); beim Schliessen kehrt der vorherige Zustand zurück. «Rundgang durch alle Systeme» führt der Reihe nach durch alle 19
 - Aussenhaut stufenlos durchsichtig, Längs- und Querschnitt, Beschriftungen und Abmessungen, zehn Ansichten bis ins Cockpit und in die Kabine
 - Bewegliche Teile: Fahrwerk, Türen, RAT, APU, Klappen und Vorflügel, Spoiler und Ruder. Beim Öffnen der Türen docken Treppen und Gepäckband an und fahren vor dem Schliessen wieder weg
 - Standplatz mit Markierungen, Bodengeräten (Treppen, Gepäckband, Bodenstromgerät, Schlepper mit Gepäckwagen, Bus), Terminal, Tower und Alpen, bei Tag oder nachts mit Flutlicht; Umgebung «Neutral» für einen ruhigen Hintergrund
 - Modus «Principles of Flight»: Das Flugzeug fliegt. Pfeile zeigen Auftrieb, Gewicht, Schub, Widerstand und Höhenleitwerkslast, Bögen zeigen Anstellwinkel, Längsneigung und Bahnwinkel, Marken zeigen Schwerpunkt, Druckpunkt, aerodynamischen Neutralpunkt und Neutralpunkt auf der MAC; Teilchen zeigen die Strömung um das Flügelprofil
-- 13 Lektionen: Kräfte und Gleichgewicht, Anstellwinkel, Längsneigung und Bahnwinkel, Auftrieb, Druckpunkt, Widerstand, Überziehen, Hochauftrieb, Kurvenflug, Längsstabilität, Machzahl und Verdichtungsstoss, Mach Tuck, Buffet-Grenzen und Coffin Corner, Steuerung um die drei Achsen. Jede mit Reglern, Flugwerten mit Warnungen (Stall, Buffet, Stick Shaker, MMO), Profilschnitt mit Druckverteilung und Stoss, Diagramm und «Merke für die Prüfung»
+- 13 Lektionen in fünf Kapiteln: Grundlagen (Kräfte und Gleichgewicht; Anstellwinkel, Längsneigung und Bahnwinkel), Auftrieb und Widerstand (Auftrieb, Druckpunkt, Widerstand), Langsamflug und Kurven (Überziehen, Hochauftrieb, Kurvenflug), Stabilität und Steuerung (Längsstabilität, Steuerung um die drei Achsen), Hochgeschwindigkeit (Machzahl und Verdichtungsstoss, Mach Tuck, Buffet-Grenzen und Coffin Corner)
+- Jede Lektion in drei Registern: Erklärung, Übung und Merke. Die Übung führt in drei bis vier Schritten vor, was passiert, danach lässt sich mit den Reglern selbst einstellen, dazu ein Diagramm. Im Bild, in den Flugwerten und im Profilschnitt erscheint pro Lektion nur, was für sie zählt; Warnungen (Stall, Buffet, Stick Shaker, MMO) erscheinen, sobald sie eintreten
 - Oberfläche hell oder dunkel nach Einstellung des Systems, Bedienung mit Maus oder Touch, eigenes Layout fürs Handy
 
 Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick auf ein Bauteil zeigt, wozu es gehört; von dort lässt sich heranzoomen, das System allein zeigen oder erklären.
@@ -135,7 +137,7 @@ Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `e195-e2/index.
 
 ### Bauen
 
-Die Quellen liegen in `e195-e2/src/`: `base_v2.html` ist das Grundmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Systeme und Bedienung), dazu kommen `sys.js` (Systemerklärungen), `livery.js` (Bemalung), `env.js` (Standplatz und Bodengeräte), `pof_model.js` (Aerodynamik), `lessons.js` (Lektionen) und `pof.js` (Flugmodus mit Pfeilen, Profilschnitt und Diagrammen).
+Die Quellen liegen in `e195-e2/src/`: `base_v2.html` ist das Grundmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Systeme und Bedienung), dazu kommen `sys.js` (Systemerklärungen), `livery.js` (Bemalung), `env.js` (Standplatz und Bodengeräte), `pof_model.js` (Aerodynamik), `lessons.js` (Lektionen mit ihren Schritten und dem, was jede zeigt), `pof.js` (Flugmodus mit Pfeilen, Profilschnitt und Diagrammen, Register und Systemkarten) und `panel.html` (Seitenleiste).
 
 ```sh
 python3 e195-e2/src/assemble.py e195-e2/index.html

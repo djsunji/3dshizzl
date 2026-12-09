@@ -23,7 +23,7 @@ const setGeo=(m,g)=>{m.geometry.dispose();m.geometry=g;};
 const FC={L:'#40c057',W:'#ff6b35',T:'#4dabf7',D:'#fab005',Lt:'#f06595',a:'#ffd43b',th:'#ff8cc6',g:'#74c0fc',wind:'#e7f5ff'};
 const AR={L:mkArrow(FC.L),W:mkArrow(FC.W),T:mkArrow(FC.T),D:mkArrow(FC.D),Lt:mkArrow(FC.Lt),Lv:mkArrow('#b2f2bb'),Lh:mkArrow('#b2f2bb'),w0:mkArrow(FC.wind),w1:mkArrow(FC.wind),w2:mkArrow(FC.wind),
  xR:mkArrow('#ff8787'),xP:mkArrow('#69db7c'),xY:mkArrow('#74c0fc')};
-const OV={hor:ovLine('#ffffff',0.75),body:ovLine('#f1f3f5',0.95),path:ovLine(FC.g,0.95),arcA:ovLine(FC.a,1),arcT:ovLine(FC.th,1),arcG:ovLine(FC.g,1),mac:ovLine('#ffffff',0.95),comp:ovLine('#b2f2bb',0.9)};
+const OV={hor:ovLine('#ffffff',0.75),body:ovLine('#f1f3f5',0.95),path:ovLine(FC.g,0.95),arcA:ovLine(FC.a,1),arcT:ovLine(FC.th,1),arcG:ovLine(FC.g,1),mac:ovLine('#ffffff',0.95)};
 function markTex(k){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),R=54;g.translate(64,64);g.fillStyle='#0b0f14';g.beginPath();g.arc(0,0,R+7,0,TAU);g.fill();
  if(k==='cg'){g.fillStyle='#ffffff';g.beginPath();g.arc(0,0,R,0,TAU);g.fill();g.fillStyle='#111518';for(const a of [0,Math.PI]){g.beginPath();g.moveTo(0,0);g.arc(0,0,R,a,a+Math.PI/2);g.closePath();g.fill();}}
  else{g.fillStyle=k==='cp'?'#e8443a':k==='np'?'#1c7ed6':'#0ca678';g.beginPath();g.arc(0,0,R,0,TAU);g.fill();g.fillStyle='#ffffff';g.font='700 44px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(k.toUpperCase(),0,3);}
@@ -33,10 +33,21 @@ const MK={};for(const k of ['cg','cp','ac','np']){const s=new T.Sprite(new T.Spr
 /* labels of the overlay, in the same layer as the part labels */
 const PL={};
 function plab(k,c){const d=document.createElement('div');d.className='lb';d.style.setProperty('--c',c);d.style.display='none';labEl.appendChild(d);PL[k]={d,p:V(0,0,0),on:false,t:''};}
-function setLab(k,txt,p){const l=PL[k];l.on=true;l.p.copy(p);if(l.t!==txt){l.t=txt;l.d.textContent=txt;}}
-function updPofLabels(){const w=stage.clientWidth,h=stage.clientHeight;for(const k in PL){const l=PL[k],d=l.d;if(!l.on||mode!=='pof'){if(d.style.display!=='none')d.style.display='none';continue;}
- pv.copy(l.p).project(camera);if(pv.z>1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){d.style.display='none';continue;}
- d.style.display='';d.style.transform=`translate(${((pv.x+1)/2*w+9).toFixed(1)}px,${((1-pv.y)/2*h-11).toFixed(1)}px)`;}}
+function setLab(k,txt,p){const l=PL[k];l.on=true;l.p.copy(p);if(l.t!==txt){l.t=txt;l.d.innerHTML=txt;l.w=txt.replace(/<[^>]+>/g,'').length*6.7+17;}}
+// overlay labels (flight and ground): near the right edge a label flips to the left of its point; overlapping labels are pushed
+// apart downwards, by at most three label heights so that none drifts far from its point
+const LBH=23;
+const labIt=(d,w,ax,ay,lw)=>{const fl=ax+9+lw>w-6;return{d,x:fl?ax-9-lw:ax+9,y:ay-11,y0:ay-11,w:lw,fl};};
+function placeLabs(vis){vis.sort((a,b)=>a.y-b.y);
+ for(let i=1;i<vis.length;i++){const a=vis[i];for(let n=0,mv=true;mv&&n<6;n++){mv=false;for(let j=0;j<i;j++){const b=vis[j];
+  if(a.x<b.x+b.w+4&&b.x<a.x+a.w+4&&a.y<b.y+LBH&&a.y>b.y-LBH&&b.y+LBH-a.y0<=LBH*3){a.y=b.y+LBH;mv=true;}}}}
+ for(const v of vis){const d=v.d;if(d.style.display==='none')d.style.display='';if(d._fl!==v.fl){d._fl=v.fl;d.classList.toggle('fl',v.fl);}
+  d.style.transform=`translate(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px)`;}}
+function updPofLabels(){const w=stage.clientWidth,h=stage.clientHeight,vis=[];
+ for(const k in PL){const l=PL[k],d=l.d;if(!l.on||mode!=='pof'){if(d.style.display!=='none')d.style.display='none';continue;}
+  pv.copy(l.p).project(camera);if(pv.z>1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){if(d.style.display!=='none')d.style.display='none';continue;}
+  vis.push(labIt(d,w,(pv.x+1)/2*w,(1-pv.y)/2*h,l.w||60));}
+ placeLabs(vis);}
 
 /* airflow around the wing section 8.5 m outboard on the left wing: Joukowski profile whose camber matches the zero-lift angle of the
    flap setting, circulation from the Kutta condition. Particles live in that section plane (ROOT-local) and are drawn as short streaks. */
@@ -85,28 +96,29 @@ function pofFrame(dt,time){const o=pf.o;if(!o||!o.at)return;const Ls=curL();
  const sh=pf.show,vh=V(Math.cos(ga),Math.sin(ga),0),bx_=V(Math.cos(th),Math.sin(th),0),up=V(-Math.sin(th)*Math.cos(ph),Math.cos(th)*Math.cos(ph),Math.sin(ph));
  const ld=up.clone().sub(vh.clone().multiplyScalar(up.dot(vh))).normalize(),C0=V(0,0,0),SC=11,EX=5;
  const yM=3.0,cgW=wpt(o.Xcg,yM,0),cpW=wpt(o.Xcp,yM,0);
- const showF=!!sh.F,showA=!!sh.A,showP=!!sh.P;
+ const ar=Ls.ar||[],ang=Ls.ang||[],has=k=>ar.includes(k),hasA=k=>ang.includes(k),showF=!!sh.F&&ar.length>0,showA=!!sh.A&&ang.length>0,showP=!!sh.P&&(Ls.mk||[]).length>0;
  for(const k in AR)if(k[0]!=='x')AR[k].visible=false;
  if(showF){const Wn=o.Wt;
-  setArrow(AR.W,cgW,V(0,-1,0),SC);setLab('W','W '+fmt(Wn/1000,0)+' kN',cgW.clone().add(V(0,-SC-0.6,0)));
-  setArrow(AR.L,cpW,ld,SC*o.L/Wn);setLab('L','L '+fmt(o.L/1000,0)+' kN',cpW.clone().addScaledVector(ld,SC*o.L/Wn+0.6));
-  const Tn=Math.max(0,o.T),te=wpt(13.2,YE,-ZE);setArrow(AR.T,te,bx_,SC*EX*Tn/Wn,0.11);setLab('T',(o.T<0?'T Leerlauf':'T '+fmt(Tn/1000,0)+' kN'),te.clone().addScaledVector(bx_,SC*EX*Tn/Wn+0.8));
-  setArrow(AR.D,cgW,vh.clone().negate(),SC*EX*o.D/Wn,0.11);setLab('D','D '+fmt(o.D/1000,0)+' kN',cgW.clone().addScaledVector(vh,-SC*EX*o.D/Wn-1.2).add(V(0,-0.8,0)));
-  const tp=wpt(XHT,HY0+0.6,0),tl=SC*EX*Math.abs(o.Lt)/Wn;setArrow(AR.Lt,tp,o.Lt<0?ld.clone().negate():ld,tl,0.11);setLab('Lt','L_H '+fmt(o.Lt/1000,0)+' kN',tp.clone().addScaledVector(o.Lt<0?ld.clone().negate():ld,tl+0.8));
-  if(pf.bank>1){const lv=SC*o.L/Wn;setArrow(AR.Lv,cpW,V(0,1,0),lv*Math.cos(ph),0.08);setArrow(AR.Lh,cpW,V(0,0,Math.sign(ph)||1),lv*Math.abs(Math.sin(ph)),0.08);
+  if(has('W')){setArrow(AR.W,cgW,V(0,-1,0),SC);setLab('W','W '+fmt(Wn/1000,0)+' kN',cgW.clone().add(V(0,-SC-0.6,0)));}
+  if(has('L')){setArrow(AR.L,cpW,ld,SC*o.L/Wn);setLab('L','L '+fmt(o.L/1000,0)+' kN',cpW.clone().addScaledVector(ld,SC*o.L/Wn+0.6));}
+  if(has('T')){const Tn=Math.max(0,o.T),te=wpt(13.2,YE,-ZE);setArrow(AR.T,te,bx_,SC*EX*Tn/Wn,0.11);setLab('T',(o.T<0?'T Leerlauf':'T '+fmt(Tn/1000,0)+' kN'),te.clone().addScaledVector(bx_,SC*EX*Tn/Wn+0.8));}
+  if(has('D')){setArrow(AR.D,cgW,vh.clone().negate(),SC*EX*o.D/Wn,0.11);setLab('D','D '+fmt(o.D/1000,0)+' kN',cgW.clone().addScaledVector(vh,-SC*EX*o.D/Wn-1.2).add(V(0,-0.8,0)));}
+  if(has('Lt')){const tp=wpt(XHT,HY0+0.6,0),tl=SC*EX*Math.abs(o.Lt)/Wn;setArrow(AR.Lt,tp,o.Lt<0?ld.clone().negate():ld,tl,0.11);setLab('Lt','L<sub>H</sub> '+fmt(o.Lt/1000,0)+' kN',tp.clone().addScaledVector(o.Lt<0?ld.clone().negate():ld,tl+0.8));}
+  if(has('Lc')&&pf.bank>1){const lv=SC*o.L/Wn;setArrow(AR.Lv,cpW,V(0,1,0),lv*Math.cos(ph),0.08);setArrow(AR.Lh,cpW,V(0,0,Math.sign(ph)||1),lv*Math.abs(Math.sin(ph)),0.08);
    setLab('Lv','L · cos φ',cpW.clone().add(V(0,lv*Math.cos(ph)+0.5,0)));setLab('Lh','L · sin φ (Zentripetalkraft)',cpW.clone().add(V(0,0,lv*Math.sin(ph)+0.5)));}
-  if(PL.ex)setLab('ex','T, D und L_H fünffach vergrössert',cgW.clone().add(V(0,-SC-2.2,0)));}
+  {const xs=['T','D','Lt'].filter(has).map(k=>k==='Lt'?'L<sub>H</sub>':k);if(PL.ex&&xs.length)setLab('ex',(xs.length>1?xs.slice(0,-1).join(', ')+' und '+xs[xs.length-1]:xs[0])+' fünffach vergrössert',cgW.clone().add(V(0,-SC-2.2,0)));}}
  // reference lines and angles in the vertical plane through the CG
- OV.hor.visible=OV.body.visible=OV.path.visible=OV.arcA.visible=OV.arcT.visible=OV.arcG.visible=showA;
+ OV.hor.visible=showA&&(hasA('th')||hasA('g'));OV.body.visible=showA&&(hasA('a')||hasA('th'));OV.path.visible=showA&&(hasA('a')||hasA('g'));
+ OV.arcA.visible=showA&&hasA('a');OV.arcT.visible=showA&&hasA('th');OV.arcG.visible=showA&&hasA('g');
  if(showA){const key=[th,ga].map(v=>v.toFixed(4)).join();if(OV.hor.userData.k!==key){OV.hor.userData.k=key;
    setGeo(OV.hor,lineGeo(V(-30,0,0),V(34,0,0),0.045,0.9));setGeo(OV.body,lineGeo(bx_.clone().multiplyScalar(-26),bx_.clone().multiplyScalar(31),0.06));
    setGeo(OV.path,lineGeo(vh.clone().multiplyScalar(-30),vh.clone().multiplyScalar(33),0.06,1.4));
    setGeo(OV.arcA,arcGeo(C0,22,ga,th,0.09));setGeo(OV.arcT,arcGeo(C0,25.5,0,th,0.09));setGeo(OV.arcG,arcGeo(C0,29,0,ga,0.09));}
   const am=(r,a0,a1)=>V(r*Math.cos((a0+a1)/2),r*Math.sin((a0+a1)/2),0);
-  setLab('a','α '+fmt(o.a)+'°',am(22,ga,th).add(V(0.6,0.5,0)));setLab('th','θ '+fmt(pa.th)+'°',am(25.5,0,th).add(V(0.6,0.5,0)));setLab('g','γ '+fmt(pa.g)+'°',am(29,0,ga).add(V(0.6,-0.9,0)));
-  setLab('hz','Horizont',V(-28,0.5,0));setLab('ax','Längsachse',bx_.clone().multiplyScalar(-24).add(V(0,0.6,0)));setLab('fp','Flugbahn',vh.clone().multiplyScalar(-28).add(V(0,-1.0,0)));
-  for(let i=0;i<3;i++){const a=AR['w'+i],nrm=V(-Math.sin(ga),Math.cos(ga),0),b=vh.clone().multiplyScalar(40).addScaledVector(nrm,(i-1)*3.2);setArrow(a,b,vh.clone().negate(),5,0.1);}
-  setLab('wind','Anströmung',vh.clone().multiplyScalar(41).add(V(0,4.4,0)));}
+  if(hasA('a'))setLab('a','α '+fmt(o.a)+'°',am(22,ga,th).add(V(0.6,0.5,0)));if(hasA('th'))setLab('th','θ '+fmt(pa.th)+'°',am(25.5,0,th).add(V(0.6,0.5,0)));if(hasA('g'))setLab('g','γ '+fmt(pa.g)+'°',am(29,0,ga).add(V(0.6,-0.9,0)));
+  if(OV.hor.visible)setLab('hz','Horizont',V(-28,0.5,0));if(OV.body.visible)setLab('ax','Längsachse',bx_.clone().multiplyScalar(-24).add(V(0,0.6,0)));if(OV.path.visible)setLab('fp','Flugbahn',vh.clone().multiplyScalar(-28).add(V(0,-1.0,0)));
+  if(hasA('a')){for(let i=0;i<3;i++){const a=AR['w'+i],nrm=V(-Math.sin(ga),Math.cos(ga),0),b=vh.clone().multiplyScalar(38).addScaledVector(nrm,(i-1)*3.2);setArrow(a,b,vh.clone().negate(),5,0.1);}
+  setLab('wind','Anströmung',vh.clone().multiplyScalar(38.5).add(V(0,4.4,0)));}}
  // MAC with CG, CP, AC, NP
  OV.mac.visible=showP;for(const k in MK)MK[k].visible=false;
  if(showP){const a=wpt(XLEMAC,yM,0),b=wpt(XLEMAC+AC_.MAC,yM,0);setGeo(OV.mac,lineGeo(a,b,0.07));
@@ -123,24 +135,29 @@ function pofFrame(dt,time){const o=pf.o;if(!o||!o.at)return;const Ls=curL();
 }
 
 /* ---------------- HUD ---------------- */
-function hudHtml(o){const L=curL(),w=[];
- if(o.stall)w.push(['bad','Strömungsabriss (Stall): Anstellwinkel verringern']);
- else if(o.buffet)w.push(['bad',o.M>=0.6?'Hochgeschwindigkeits-Buffet':'Buffet: kurz vor dem Stall']);
- else if(o.warn)w.push(['warn',o.M>=0.6?'Nahe an der Buffet-Grenze':'Stick Shaker: nahe am kritischen Anstellwinkel']);
+const HUDK={
+ m:['M',o=>fmt(o.M,2)],ias:['IAS',o=>Math.round(o.cas/AC_.KT)+' kt'],tas:['TAS',o=>Math.round(o.tas/AC_.KT)+' kt'],th:['θ',o=>fmt(o.th)+'°'],
+ cl:['C<sub>L</sub>',o=>fmt(o.CL,2)],ld:['L/D',o=>fmt(o.LD)],acr:['α krit.',o=>fmt(o.acr)+'°'],vs:['V<sub>S</sub>',o=>Math.round(o.vs)+' kt'],
+ roc:['Steigrate',o=>{const v=o.tas*Math.sin(o.gam*D2R)*196.85;return(Math.abs(v)<50?'0':fmt(Math.round(v/10)*10,0))+' ft/min';}],
+ n:['n',o=>fmt(o.nz,2)],r:['Radius',o=>isFinite(o.r)?fmt(o.r/1000,2)+' km':'–'],w:['Drehrate',o=>fmt(o.rate)+' °/s'],
+ sm:['Stabilitätsmass',o=>fmt(o.sm,0)+' % MAC'],mc:['M<sub>crit</sub>',o=>fmt(o.mc,3)],sos:['Schallgeschw.',o=>Math.round(o.at.a/AC_.KT)+' kt']};
+// warnings appear when they happen; notes that belong to one topic only in that lesson
+function hudWarn(o,L){const w=[],hs=o.M>=0.74,x=L.w||[];
+ if(o.stall)w.push(['bad',hs?'Strömungsabriss durch Stoss: Last verringern':'Strömungsabriss (Stall): Anstellwinkel verringern']);
+ else if(o.buffet)w.push(['bad',hs?'Hochgeschwindigkeits-Buffet':'Buffet: kurz vor dem Stall']);
+ else if(o.warn)w.push(['warn',hs?'Nahe an der Buffet-Grenze':'Stick Shaker: nahe am kritischen Anstellwinkel']);
  if(o.M>0.82)w.push(['bad','Über M<sub>MO</sub> 0,82']);
- if(o.tuck<-0.2)w.push(['bad','Mach Tuck: die Nase senkt sich']);else if(pf.trim&&o.dM>0.005)w.push(['ok','Mach-Trimmung gleicht aus (Höhenruder hoch)']);
- if(o.T<0&&!o.stall)w.push(['warn','Leerlauf reicht nicht: Luftbremse nötig']);
- const r=(k,v)=>`<span>${k}</span><b>${v}</b>`;
- return '<div class="hg">'+r('IAS',Math.round(o.cas/AC_.KT)+' kt')+r('TAS',Math.round(o.tas/AC_.KT)+' kt')+r('Mach',fmt(o.M,3))+r('Höhe','FL '+Math.round(pf.alt/100))+
-  r('α',fmt(o.a)+'°')+r('θ',fmt(o.th)+'°')+r('γ',fmt(o.gam)+'°')+r('n',fmt(o.nz,2))+r('C<sub>L</sub>',fmt(o.CL,2))+r('L/D',fmt(o.LD))+
-  r('CP',fmt(o.xcp*100,0)+' %')+r('CG',fmt(pf.cg,0)+' %')+(L.ch==='turn'||pf.bank>1?r('Radius',isFinite(o.r)?fmt(o.r/1000,2)+' km':'–')+r('Drehrate',fmt(o.rate)+' °/s'):'')+
-  (L.ch==='mach'||L.ch==='tuck'||L.ch==='buffet'?r('M<sub>crit</sub>',fmt(o.mc,3))+r('V<sub>S</sub>',Math.round(o.vs)+' kt'):r('V<sub>S</sub>',Math.round(o.vs)+' kt')+r('Stab.',fmt(o.sm,0)+' %'))+'</div>'+
-  w.map(x=>`<p class="hw ${x[0]}">${x[1]}</p>`).join('');}
+ if(x.includes('tuck')){if(o.tuck<-0.2)w.push(['bad','Mach Tuck: die Nase senkt sich']);else if(pf.trim&&o.dM>0.005)w.push(['ok','Mach-Trimmung gleicht aus (Höhenruder hoch)']);}
+ if(x.includes('idle')&&o.T<0&&!o.stall)w.push(['warn','Leerlauf reicht nicht: Luftbremse nötig']);
+ if(x.includes('sm')&&o.sm<0)w.push(['bad','Schwerpunkt hinter dem Neutralpunkt: instabil']);
+ return w;}
+function hudHtml(o){const L=curL(),ks=(L.hud||[]).filter(k=>HUDK[k]),w=hudWarn(o,L);if(!ks.length&&!w.length)return '';
+ return(ks.length?'<div class="hg">'+ks.map(k=>`<span>${HUDK[k][0]}</span><b>${HUDK[k][1](o)}</b>`).join('')+'</div>':'')+w.map(x=>`<p class="hw ${x[0]}">${x[1]}</p>`).join('');}
 
 /* ---------------- profile section (SVG) ---------------- */
 const SVGNS='http://www.w3.org/2000/svg';
 function drawFoil(o){const svg=$('#foilSvg');if(!svg||!svg.setAttribute)return;const Wd=340,Hd=176,cx=188,cy=92,ch=176,b=ch/4.2;
- jkSet(pf.flap,o.a,o);const al=-o.a*D2R,ca=Math.cos(al),sa=Math.sin(al);
+ jkSet(pf.flap,o.a,o);const fo=curL().fo||[];const al=-o.a*D2R,ca=Math.cos(al),sa=Math.sin(al);
  const tr=(x,y)=>[cx+(x*ca-y*sa)*b,cy-(x*sa+y*ca)*b];const P2=a=>a.map(v=>v.toFixed(1)).join(',');
  let h='<defs>'+[['mS','--suc'],['mP','--prs'],['mL','--lift'],['mD','--drag'],['mF','--fl']].map(m=>`<marker id="${m[0]}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1L9 5L0 9z" fill="var(${m[1]})"/></marker>`).join('')+'</defs>';
  // streamlines: integrate from upstream (in the profile frame the free stream comes at angle α from the left)
@@ -158,7 +175,7 @@ function drawFoil(o){const svg=$('#foilSvg');if(!svg||!svg.setAttribute)return;c
   const L=clamp(Math.abs(cp)*14,0,34),ps=cp<0;const a=tr(p[0],p[1]),e=tr(p[0]+nx*L/b,p[1]+ny*L/b);
   arr+=ps?`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${e[0].toFixed(1)}" y2="${e[1].toFixed(1)}" stroke="var(--suc)" stroke-width="1.6" marker-end="url(#mS)"/>`
    :`<line x1="${e[0].toFixed(1)}" y1="${e[1].toFixed(1)}" x2="${a[0].toFixed(1)}" y2="${a[1].toFixed(1)}" stroke="var(--prs)" stroke-width="1.6" marker-end="url(#mP)"/>`;}
- h+=arr;
+ if(fo.includes('p'))h+=arr;
  // shock wave and supersonic region on the upper surface
  const cX=u=>-2*JK.b+4*JK.b*u;
  if(xs>0){const top=u=>{let best=null;for(let i=0;i<=N/2;i++){const p=jkPt(i/N*TAU);if(best===null||Math.abs((p[0]+2*JK.b)/(4*JK.b)-u)<Math.abs((best[0]+2*JK.b)/(4*JK.b)-u))best=p;}return best;};
@@ -170,16 +187,16 @@ function drawFoil(o){const svg=$('#foilSvg');if(!svg||!svg.setAttribute)return;c
  const ext=tr(cX(0)-1.45,0);h+=`<line x1="${le[0].toFixed(1)}" y1="${le[1].toFixed(1)}" x2="${ext[0].toFixed(1)}" y2="${ext[1].toFixed(1)}" stroke="var(--acol)" stroke-width="1.4"/><line x1="${le[0].toFixed(1)}" y1="${le[1].toFixed(1)}" x2="${(le[0]-1.45*b).toFixed(1)}" y2="${le[1].toFixed(1)}" stroke="var(--acol)" stroke-width="1.4"/>`;
  const ra=1.3*b,a2=Math.PI+al;h+=`<path d="M${(le[0]-ra).toFixed(1)} ${le[1].toFixed(1)} A${ra.toFixed(1)} ${ra.toFixed(1)} 0 0 ${o.a>=0?1:0} ${(le[0]+ra*Math.cos(a2)).toFixed(1)} ${(le[1]-ra*Math.sin(a2)).toFixed(1)}" fill="none" stroke="var(--acol)" stroke-width="2"/>`;
  h+=`<text x="${(le[0]-ra-5).toFixed(1)}" y="${(le[1]+4).toFixed(1)}" class="ft" text-anchor="end">α ${fmt(o.a)}°</text>`;
- const xcp=clamp(o.xcp,0,1.15),cpP=tr(cX(xcp),0),acP=tr(cX(o.xac),0),Ll=clamp(o.CL,0,2.8)*24+8;
- h+=`<line x1="${cpP[0].toFixed(1)}" y1="${cpP[1].toFixed(1)}" x2="${cpP[0].toFixed(1)}" y2="${(cpP[1]-Ll).toFixed(1)}" stroke="var(--lift)" stroke-width="3" marker-end="url(#mL)"/>`;
- const Dl=clamp(o.CD*120,3,40);h+=`<line x1="${cpP[0].toFixed(1)}" y1="${cpP[1].toFixed(1)}" x2="${(cpP[0]+Dl).toFixed(1)}" y2="${cpP[1].toFixed(1)}" stroke="var(--drag)" stroke-width="3" marker-end="url(#mD)"/>`;
- h+=`<circle cx="${cpP[0].toFixed(1)}" cy="${cpP[1].toFixed(1)}" r="5" fill="#e8443a" stroke="var(--panel)" stroke-width="2"/><rect x="${(acP[0]-4).toFixed(1)}" y="${(acP[1]-4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${acP[0].toFixed(1)} ${acP[1].toFixed(1)})" fill="#0ca678" stroke="var(--panel)" stroke-width="1.5"/>`;
- h+=`<text x="${(cpP[0]+6).toFixed(1)}" y="${(cpP[1]-Ll+10).toFixed(1)}" class="ft">L</text><text x="${(cpP[0]+Dl+3).toFixed(1)}" y="${(cpP[1]+12).toFixed(1)}" class="ft">D</text>`;
- h+=`<text x="${(cpP[0]).toFixed(1)}" y="${(cpP[1]+24).toFixed(1)}" class="ft" text-anchor="middle">CP ${fmt(o.xcp*100,0)} %${o.xcp>1.15?' (hinter der Hinterkante)':''}</text><text x="${(acP[0]).toFixed(1)}" y="${(acP[1]+38).toFixed(1)}" class="ft" text-anchor="middle">AC ${fmt(o.xac*100,0)} %</text>`;
+ const xcp=clamp(o.xcp,0,1.15),cpP=tr(cX(xcp),0),acP=tr(cX(o.xac),0),Ll=clamp(o.CL,0,2.8)*24+8,Dl=clamp(o.CD*120,3,40);
+ if(fo.includes('ld')){h+=`<line x1="${cpP[0].toFixed(1)}" y1="${cpP[1].toFixed(1)}" x2="${cpP[0].toFixed(1)}" y2="${(cpP[1]-Ll).toFixed(1)}" stroke="var(--lift)" stroke-width="3" marker-end="url(#mL)"/>`;
+  h+=`<line x1="${cpP[0].toFixed(1)}" y1="${cpP[1].toFixed(1)}" x2="${(cpP[0]+Dl).toFixed(1)}" y2="${cpP[1].toFixed(1)}" stroke="var(--drag)" stroke-width="3" marker-end="url(#mD)"/>`;
+  h+=`<text x="${(cpP[0]+6).toFixed(1)}" y="${(cpP[1]-Ll+10).toFixed(1)}" class="ft">L</text><text x="${(cpP[0]+Dl+3).toFixed(1)}" y="${(cpP[1]+12).toFixed(1)}" class="ft">D</text>`;}
+ if(fo.includes('cp'))h+=`<circle cx="${cpP[0].toFixed(1)}" cy="${cpP[1].toFixed(1)}" r="5" fill="#e8443a" stroke="var(--panel)" stroke-width="2"/><text x="${(cpP[0]).toFixed(1)}" y="${(cpP[1]+24).toFixed(1)}" class="ft" text-anchor="middle">CP ${fmt(o.xcp*100,0)} %${o.xcp>1.15?' (hinter der Hinterkante)':''}</text>`;
+ if(fo.includes('ac'))h+=`<rect x="${(acP[0]-4).toFixed(1)}" y="${(acP[1]-4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${acP[0].toFixed(1)} ${acP[1].toFixed(1)})" fill="#0ca678" stroke="var(--panel)" stroke-width="1.5"/><text x="${(acP[0]).toFixed(1)}" y="${(acP[1]+38).toFixed(1)}" class="ft" text-anchor="middle">AC ${fmt(o.xac*100,0)} %</text>`;
  for(const y of [cy-46,cy+44])h+=`<line x1="6" y1="${y}" x2="34" y2="${y}" stroke="var(--fl)" stroke-width="2" marker-end="url(#mF)"/>`;
  h+=`<text x="6" y="${cy+62}" class="ft">Anströmung</text>`;
  if(o.stall)h+=`<text x="${Wd-8}" y="18" class="ft bad" text-anchor="end">Strömung abgelöst</text>`;
- svg.innerHTML=h;}
+ svg.innerHTML=h;const fc=svg.closest?svg.closest('.foil'):null;if(fc)for(const e of fc.querySelectorAll('.lp'))e.hidden=!fo.includes('p');}
 
 /* ---------------- charts (canvas, one axis, legend + direct labels, hover crosshair) ---------------- */
 const isDark=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;};
@@ -200,9 +217,9 @@ function chartCfg(id,o){const c=pf.flap,M=o.M,Wt=o.Wt,at=o.at,lv=FLAPS[c][0];con
   const ym=niceMax(Math.max(...s[2].p.map(p=>p[1]),10)*1.05);return{t:'Widerstand in kN über IAS in kt (Horizontalflug)',x:{min:110,max:340,step:40,f:v=>F2(v,0),u:' kt',d:0},y:{min:0,max:ym,step:ym/5,f:v=>F2(v,0),u:' kN',d:1},s,m:{x:o.cas/AC_.KT,y:o.D/1000,si:2},v:vmd?[{x:vmd,l:'V_MD'}]:[],tipx:'IAS'};}
  if(id==='turn'){const s=[{n:'Lastvielfaches n',p:[]},{n:'Faktor für V_S (√n)',p:[]}];for(let b=0;b<=70.001;b+=1){const n=1/Math.cos(b*D2R);s[0].p.push([b,n]);s[1].p.push([b,Math.sqrt(n)]);}
   return{t:'Lastvielfaches und Überziehfaktor über Querneigung',x:{min:0,max:70,step:10,f:v=>F2(v,0)+'°',u:'°',d:0},y:{min:1,max:3,step:0.5,f:v=>F2(v,1),d:2},s,m:{x:pf.bank,y:1/Math.cos(pf.bank*D2R),si:0},v:[],tipx:'φ'};}
- if(id==='stab'){const p=[],CL=o.CL,xcp=o.xcp;for(let g=10;g<=50.001;g+=0.5){const Xg=XLEMAC+g/100*AC_.MAC,Xp=XLEMAC+xcp*AC_.MAC;p.push([g,-o.L*(Xp-Xg)/(XHT-Xp)/1000]);}
+ if(id==='stab'){const p=[],CL=o.CL,xcp=o.xcp;for(let g=10;g<=55.001;g+=0.5){const Xg=XLEMAC+g/100*AC_.MAC,Xp=XLEMAC+xcp*AC_.MAC;p.push([g,-o.L*(Xp-Xg)/(XHT-Xp)/1000]);}
   const lo=Math.min(...p.map(q=>q[1])),hi=Math.max(...p.map(q=>q[1])),ym=niceMax(Math.max(Math.abs(lo),Math.abs(hi))*1.1);
-  return{t:'Höhenleitwerkslast L<sub>H</sub> in kN über Schwerpunkt (% MAC)',x:{min:10,max:50,step:10,f:v=>F2(v,0)+' %',u:' % MAC',d:1},y:{min:-ym,max:ym,step:ym/2,f:v=>F2(v,0),u:' kN',d:1},s:[{n:'L_H (− = Abtrieb)',p}],m:{x:pf.cg,y:o.Lt/1000,si:0},v:[{x:XNP*100,l:'NP'},{x:o.xcp*100,l:'CP'}],tipx:'CG',zero:1};}
+  return{t:'Höhenleitwerkslast L<sub>H</sub> in kN über Schwerpunkt (% MAC)',x:{min:10,max:55,step:10,f:v=>F2(v,0)+' %',u:' % MAC',d:1},y:{min:-ym,max:ym,step:ym/2,f:v=>F2(v,0),u:' kN',d:1},s:[{n:'L_H (− = Abtrieb)',p}],m:{x:pf.cg,y:o.Lt/1000,si:0},v:[{x:XNP*100,l:'NP'},{x:o.xcp*100,l:'CP'}],tipx:'CG',zero:1};}
  if(id==='mach'||id==='tuck'){const p=[];let mcrit=null;const CL=Math.max(o.CL,0.05);for(let Mx=0.5;Mx<=0.92;Mx+=0.002){
    if(id==='mach')p.push([Mx,cdOf(CL,-90,c,Mx,pf.gear)*10000]);else{const dM=Math.max(0,Mx-mcritOf(Math.max(CL,0.05)));p.push([Mx,(0.25+Math.min(0.12,0.9*dM)-(CFGS[c][3]-1.6*dM)/Math.max(CL,0.08))*100]);}
    if(mcrit===null&&Mx>=mcritOf(Math.max(CL,0.05)))mcrit=Mx;}
@@ -243,27 +260,39 @@ function drawChart(){const cfg=CH.cfg,box=$('#chartBox');if(!box)return;if(!cfg)
  $('#chartT').innerHTML=cfg.t;$('#chartLg').innerHTML=(cfg.s.length>1?cfg.s.map((s,i)=>`<span><i class="${s.dash?'d':''}" style="--c:${pal.s[i]}"></i>${s.n.replace('_','')}</span>`).join(''):'')+(cfg.m?'<span><b class="dot"></b>aktueller Zustand</span>':'');}
 
 /* ---------------- lesson panel ---------------- */
-function renderLesson(){const L=curL(),i=pf.les;$('#lesSel').value=String(i);$('#lesT').innerHTML=(i+1)+'. '+L.t;$('#lesD').innerHTML=L.d;
- $('#lesF').innerHTML=L.f.map(x=>`<div>${x}</div>`).join('');$('#lesM').innerHTML=L.m.map(x=>`<li>${x}</li>`).join('');
- $('#lesPrev').disabled=i===0;$('#lesNext').disabled=i===LES.length-1;
- let h='';for(const k of L.c){
+// numbers stay with their unit (and FL or M with their number) when a line wraps
+const nb=s=>String(s).replace(/(\d) (?=(%|°|kt|kN|km|ft|t\b|g\b|m\b))/g,'$1&nbsp;').replace(/\b(FL|M) (?=\d)/g,'$1&nbsp;');
+const andJoin=a=>a.length>1?a.slice(0,-1).join(', ')+' und '+a[a.length-1]:(a[0]||'');
+function renderSteps(){const L=curL(),u=L.u||[];$('#lesU').innerHTML=u.map((s,j)=>`<li><button class="stp" data-st="${j}" aria-pressed="${pf.step===j}"><b>${j+1}</b><span>${nb(s.t)}</span></button></li>`).join('');$('#lesUh').hidden=!u.length;}
+function renderCtl(){const L=curL();let h='';for(const k of L.c){
   if(k==='flap')h+=`<div class="ctl one"><label>Klappen und Vorflügel</label><div class="seg" id="pfFlap" role="group" aria-label="Klappenstellung">${FLAPS.map((f,j)=>`<button data-fl="${j}" aria-pressed="${pf.flap===j}">${f[0]}</button>`).join('')}</div></div>`;
   else if(k==='gear')h+=`<label class="sw"><input type="checkbox" data-sw="gear" ${pf.gear?'checked':''}> Fahrwerk ausgefahren</label>`;
   else if(k==='trim')h+=`<label class="sw"><input type="checkbox" data-sw="trim" ${pf.trim?'checked':''}> Mach-Trimmung aktiv</label>`;
   else{const c=PCTL[k];h+=`<div class="ctl pc"><label for="pc_${k}">${c.l}</label><input type="range" id="pc_${k}" data-k="${k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${pf[k]}"><output id="pv_${k}">${c.f(pf[k])}</output></div>`;}}
- $('#pofCtl').innerHTML=h;
- $('#pofShow').innerHTML=[['F','Kräfte'],['A','Winkel'],['P','CG und CP'],['S','Strömung']].map(s=>`<label class="sw"><input type="checkbox" data-show="${s[0]}" ${pf.show[s[0]]?'checked':''}> ${s[1]}</label>`).join('');}
-function setLesson(i,keepCam){pf.les=clamp(i,0,LES.length-1);const L=curL();Object.assign(pf,PDEF,L.p);pf.drive=L.drive;pf.show={F:!!L.sh.F,A:!!L.sh.A,P:!!L.sh.P,S:!!L.sh.S};
- for(const k in PL)PL[k].on=false;renderLesson();pofChanged();if(!keepCam)goP(L.cam);}
-function pofChanged(){const o=pfSolve();$('#hud').innerHTML=hudHtml(o);drawFoil(o);CH.cfg=chartCfg(curL().ch,o);drawChart();}
-function onPofInput(e){const t=e.target;if(t.dataset.k){const k=t.dataset.k;pf[k]=+t.value;const out=$('#pv_'+k);if(out)out.textContent=PCTL[k].f(pf[k]);pofChanged();}
- else if(t.dataset.sw){pf[t.dataset.sw]=t.checked?(t.dataset.sw==='gear'?1:true):(t.dataset.sw==='gear'?0:false);pofChanged();}
+ $('#pofCtl').innerHTML=h;}
+function renderLesson(){const L=curL(),i=pf.les;$('#lesSel').value=String(i);$('#lesK').textContent=L.k+' · Lektion '+(i+1)+' von '+LES.length;$('#lesT').innerHTML=L.t;$('#lesD').innerHTML=nb(L.d);
+ $('#lesF').innerHTML=L.f.map(x=>`<div>${nb(x)}</div>`).join('');$('#lesM').innerHTML=L.m.map(x=>`<li>${nb(x)}</li>`).join('');
+ $('#lesPrev').disabled=i===0;$('#lesNext').disabled=i===LES.length-1;$('#lesNext2').hidden=i===LES.length-1;
+ renderSteps();renderCtl();
+ const mkN={cg:'CG',cp:'CP',ac:'AC',np:'NP'},pts=(L.mk||[]).map(k=>mkN[k]);
+ const grp=[['F','Kräfte',(L.ar||[]).length],['A','Winkel',(L.ang||[]).length],['P',andJoin(pts),pts.length],['S','Strömung',L.fl]].filter(g=>g[2]);
+ $('#pofShow').innerHTML=grp.length?'<span class="lbl">Im Bild</span>'+grp.map(s=>`<label class="sw"><input type="checkbox" data-show="${s[0]}" ${pf.show[s[0]]?'checked':''}> ${s[1]}</label>`).join(''):'';}
+function setLesTab(t){pf.tab=t;for(const b of document.querySelectorAll('#lesTabs button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const p of document.querySelectorAll('#panePof .tp'))p.hidden=p.dataset.p!==t;if(t==='u'){placeFoil();drawChart();}}
+function setLesson(i,keepCam){pf.les=clamp(i,0,LES.length-1);const L=curL();Object.assign(pf,PDEF,L.p);pf.drive=L.drive;pf.step=-1;pf.show={F:(L.ar||[]).length>0,A:(L.ang||[]).length>0,P:(L.mk||[]).length>0,S:!!L.fl};
+ for(const k in PL)PL[k].on=false;renderLesson();setLesTab('e');pofChanged();if(!keepCam)goP(L.cam);}
+// a step of the demonstration: lesson preset plus the values of the step
+function applyStep(j){const L=curL(),s=(L.u||[])[j];if(!s)return;Object.assign(pf,PDEF,L.p,s.p);pf.drive=L.drive;pf.step=j;renderSteps();renderCtl();pofChanged();}
+function clearStep(){if(pf.step<0)return;pf.step=-1;for(const b of document.querySelectorAll('#lesU button'))b.setAttribute('aria-pressed','false');}
+function pofChanged(){const o=pfSolve(),L=curL(),h=hudHtml(o),hd=$('#hud');hd.innerHTML=h;hd.hidden=mode!=='pof'||!h;
+ const fc=$('#foilCard');if(fc)fc.hidden=mode!=='pof'||!L.fo;if(L.fo)drawFoil(o);CH.cfg=chartCfg(L.ch,o);drawChart();}
+function onPofInput(e){const t=e.target;if(t.dataset.k){const k=t.dataset.k;pf[k]=+t.value;const out=$('#pv_'+k);if(out)out.textContent=PCTL[k].f(pf[k]);clearStep();pofChanged();}
+ else if(t.dataset.sw){pf[t.dataset.sw]=t.checked?(t.dataset.sw==='gear'?1:true):(t.dataset.sw==='gear'?0:false);clearStep();pofChanged();}
  else if(t.dataset.show){pf.show[t.dataset.show]=t.checked;}}
 
 /* ---------------- camera views in flight ---------------- */
 const PVIEWS=[['pside','Seite',()=>[V(5,1.5,-74),V(5,0,0)]],['pq','Schräg',()=>[V(36,14,-54),V(2,0,0)]],['pfront','Vorne',()=>[V(70,3,0.01),V(0,1,0)]],
  ['pwing','Profil',()=>{const q=V(fSec.xm,fSec.ym,fSec.z).applyMatrix4(ROOT.matrixWorld);return[V(q.x+1,q.y+0.8,q.z-21),q];}],['ptail','Hinten',()=>[V(-62,10,-10),V(0,1,0)]]];
-function goP(id){const v=PVIEWS.find(x=>x[0]===id);if(!v)return;let [p,t]=v[2]();const k=Math.max(1,1.35/camera.aspect);if(id!=='pwing')p=t.clone().add(p.clone().sub(t).multiplyScalar(k));
+function goP(id){const v=PVIEWS.find(x=>x[0]===id);if(!v)return;let [p,t]=v[2]();const k=Math.max(1,1.5/camera.aspect);if(id!=='pwing')p=t.clone().add(p.clone().sub(t).multiplyScalar(k));
  controls.minDistance=1.2;curView=id;camera.fov=35;camera.updateProjectionMatrix();for(const b of document.querySelectorAll('#views button'))b.setAttribute('aria-pressed',b.dataset.v===id);
  if(reduce){camera.position.copy(p);controls.target.copy(t);controls.update();return;}tw={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,s:performance.now(),d:1100};}
 function renderViews(){const list=mode==='pof'?PVIEWS.map(v=>[v[0],v[1]]):VIEWS.map(v=>[v[0],v[1]]);$('#views').innerHTML=list.map(v=>`<button data-v="${v[0]}" aria-pressed="${v[0]===curView}">${v[1]}</button>`).join('');}
@@ -282,28 +311,45 @@ function applyEnv(){const n=st.night&&mode!=='pof',zrh=st.env!=='studio'&&mode!=
 /* ---------------- switching between ground (systems) and flight (principles of flight) ---------------- */
 function parkRoot(){ROOT.rotation.set(0,0,PITCH,'XYZ');const p0=P(PIVX,0,0),q=p0.clone().applyAxisAngle(V(0,0,1),PITCH);ROOT.position.set(p0.x-q.x,p0.y-q.y-SINK,0);ROOT.updateMatrixWorld(true);}
 function setMode(m){if(m===mode)return;
- if(m==='pof'){pofSave={lay:LAY.map(L=>L.on),skinOp:st.skinOp,cut:st.cut,flap:st.flap,gear:st.gear,doors:st.doors,spd:st.spd,ail:st.ail,ele:st.ele,rud:st.rud,labels:st.labels,dims:st.dims,view:curView};
-  clearSel();$('#sysCard').hidden=true;st.cut='off';$('#cutMode').value='off';applyCut();st.dims=false;G.dims.visible=false;st.labels=false;
+ if(m==='pof'){closeSys(true);pofSave={lay:LAY.map(L=>L.on),skinOp:st.skinOp,cut:st.cut,flap:st.flap,gear:st.gear,doors:st.doors,spd:st.spd,ail:st.ail,ele:st.ele,rud:st.rud,labels:st.labels,dims:st.dims,view:curView};
+  clearSel();st.cut='off';$('#cutMode').value='off';applyCut();st.dims=false;G.dims.visible=false;st.labels=false;
   for(const L of LAY)L.on=['skin','gear','eng','lights','nav'].includes(L.id);setSkinOp(1);applyVis();st.doors=0;st.dA=0;st.dk=0;
   mode='pof';pa.init=false;pofG.visible=true;flow.visible=false;applyEnv();renderViews();setLesson(pf.les);}
  else{mode='sys';pofG.visible=false;flow.visible=false;for(const k in PL)PL[k].on=false;G_cloud.rotation.y=0;
   const s=pofSave;if(s){LAY.forEach((L,i)=>L.on=s.lay[i]);st.cut=s.cut;$('#cutMode').value=s.cut;st.flap=s.flap;st.gear=s.gear;st.doors=s.doors;st.spd=s.spd;st.ail=s.ail;st.ele=s.ele;st.rud=s.rud;st.labels=s.labels;st.dims=s.dims;}
-  st.gA=st.gear;const fl=FLAPS[st.flap];st.flA=fl[1];st.slA=fl[2];parkRoot();setSkinOp(s?s.skinOp:1);applyVis();applyCut();G.dims.visible=st.dims;applyEnv();renderViews();go(s?s.view:'ov');}
+  st.gA=st.gear;const fl=FLAPS[st.flap];st.flA=fl[1];st.slA=fl[2];parkRoot();setSkinOp(s?s.skinOp:1);applyVis();applyCut();G.dims.visible=st.dims;applyEnv();renderViews();syncUI();go(s?s.view:'ov');}
  for(const b of document.querySelectorAll('#modeTabs button'))b.setAttribute('aria-selected',b.dataset.m===mode);
- $('#paneSys').hidden=mode!=='sys';$('#panePof').hidden=mode!=='pof';$('#hud').hidden=mode!=='pof';$('#foilCard').hidden=mode!=='pof';stage.classList.toggle('pofm',mode==='pof');
+ $('#paneSys').hidden=mode!=='sys';$('#panePof').hidden=mode!=='pof';stage.classList.toggle('pofm',mode==='pof');
+ if(mode==='pof')pofChanged();else{$('#hud').hidden=true;$('#foilCard').hidden=true;}
  placeFoil();if(mode==='pof')drawChart();}
 // on wide screens the profile card floats over the stage, on narrow screens it sits in the lesson panel
 const wideMQ=matchMedia('(min-width: 1100px)');
 function placeFoil(){const f=$('#foilCard');if(!f||!f.classList)return;if(wideMQ.matches){if(f.parentElement!==stage){stage.appendChild(f);f.classList.remove('inpanel');}}else{const box=$('#chartBox');if(box&&box.parentElement&&f.parentElement!==box.parentElement){box.parentElement.insertBefore(f,box);f.classList.add('inpanel');}}}
 
 /* ---------------- system explanations ---------------- */
-let sysCur=null;
-function showSys(id){const S=SYS[id],L=LS[id];if(!S||!L)return;sysCur=id;clearSel();const a=$('#sysAta');a.style.setProperty('--c',L.c);a.querySelector('span').textContent='ATA '+L.ata+' · '+L.n;
- $('#sysName').textContent=S.t;$('#sysDesc').textContent=S.d;
- const li=arr=>arr.map(x=>{const e=document.createElement('li');e.textContent=x;return e;});
- const fill=(sel,arr)=>{const u=$(sel);u.innerHTML='';for(const e of li(arr||[]))u.appendChild(e);u.hidden=!(arr&&arr.length);u.previousElementSibling&&(u.previousElementSibling.hidden=!(arr&&arr.length));};
+let sysCur=null,sysTab='o',demoSave=null;
+// what the model does to show a system, on top of showing it alone
+const SYSDEMO={fc:{ail:0.6,ele:0.5,rud:0.5,flap:3},doors:{doors:1},cargo:{doors:1},elec:{rat:1},apu:{apu:1},lights:{night:true}};
+const DEMOK=['doors','rat','apu','ail','ele','rud','spd','flap'];
+function syncUI(){const prs=(id,on,a,b)=>{const e=$(id);if(!e)return;e.setAttribute('aria-pressed',!!on);if(a)e.textContent=on?a:b;};
+ prs('#bGear',st.gear,'Fahrwerk ausgefahren','Fahrwerk eingefahren');prs('#bDoors',st.doors,'Türen schliessen','Türen öffnen');prs('#bRat',st.rat,'RAT einfahren','RAT ausfahren');prs('#bApu',st.apu,'APU abstellen','APU starten');
+ const fs=$('#flapSeg');if(fs&&fs.children)for(const x of fs.children)x.setAttribute('aria-pressed',+x.dataset.i===st.flap);
+ for(const [id,k] of [['#cSpd','spd'],['#cAil','ail'],['#cEle','ele'],['#cRud','rud']]){const e=$(id),v=Math.round(st[k]*100);if(e)e.value=v;const o=$(id+'V');if(o)o.textContent=PCTL[k].f(v);}
+ for(const [id,k] of [['#optNight','night'],['#optLabels','labels'],['#optDims','dims']]){const e=$(id);if(e)e.checked=!!st[k];}const cm=$('#cutMode');if(cm)cm.value=st.cut;}
+function setSysTab(t){sysTab=t;for(const b of document.querySelectorAll('#sysCardTabs button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const p of document.querySelectorAll('#sysCard .tp'))p.hidden=p.dataset.p!==t;}
+function showSys(id){const S=SYS[id],L=LS[id];if(!S||!L)return;const fresh=$('#sysCard').hidden;sysCur=id;clearSel();const a=$('#sysAta');a.style.setProperty('--c',L.c);a.querySelector('span').textContent='ATA '+L.ata;
+ $('#sysName').textContent=S.t.replace(/\s*\(ATA[^)]*\)\s*$/,'');$('#sysDesc').textContent=S.d;
+ const fill=(sel,arr)=>{const u=$(sel);u.innerHTML='';for(const x of (arr||[])){const e=document.createElement('li');e.textContent=x;u.appendChild(e);}};
  fill('#sysHow',S.how);fill('#sysAtpl',S.atpl);
  const dl=$('#sysData');dl.innerHTML='';for(const k of (S.k||[])){const dt=document.createElement('dt');dt.textContent=k[0];const dd=document.createElement('dd');dd.textContent=k[1];dl.appendChild(dt);dl.appendChild(dd);}dl.hidden=!(S.k&&S.k.length);
- const i=LAY.findIndex(x=>x.id===id);$('#sysPos').textContent=(i+1)+' von '+LAY.length;$('#sysCard').hidden=false;$('#sysCard').scrollTop=0;}
-function showSysInModel(id){const S=SYS[id];if(!S)return;if(id==='skin'){for(const L of LAY)L.on=['skin','gear','eng','lights','nav'].includes(L.id);setSkinOp(1);applyVis();}else solo(id);
- if(id==='doors')st.doors=1;go(S.v||'ov');}
+ const i=LAY.findIndex(x=>x.id===id);$('#sysPos').textContent=(i+1)+' von '+LAY.length;setSysTab(fresh?'o':sysTab);$('#sysCard').hidden=false;$('#sysCard').scrollTop=0;showSysInModel(id);}
+function showSysInModel(id){const S=SYS[id];if(!S)return;
+ if(!demoSave)demoSave={lay:LAY.map(L=>L.on),skinOp:st.skinOp,night:st.night,cut:st.cut,view:curView,...Object.fromEntries(DEMOK.map(k=>[k,st[k]]))};
+ else{for(const k of DEMOK)st[k]=demoSave[k];if(st.night!==demoSave.night){st.night=demoSave.night;applyNight();}}
+ st.demo=id;if(st.cut!=='off'){st.cut='off';applyCut();}
+ if(id==='skin'){for(const L of LAY)L.on=['skin','gear','eng','lights','nav'].includes(L.id);setSkinOp(1);applyVis();}else solo(id);
+ const d=SYSDEMO[id]||{};for(const k in d){if(k==='night'){if(!st.night){st.night=true;applyNight();}}else st[k]=d[k];}
+ syncUI();go(S.v||'ov');}
+// closing the card ends the demonstration and brings back what was shown before (unless the user changed the model meanwhile)
+function closeSys(stay){$('#sysCard').hidden=true;const s=demoSave;demoSave=null;st.demo=null;if(!s)return;
+ LAY.forEach((L,i)=>L.on=s.lay[i]);for(const k of DEMOK)st[k]=s[k];if(st.night!==s.night){st.night=s.night;applyNight();}st.cut=s.cut;applyCut();setSkinOp(s.skinOp);applyVis();syncUI();if(!stay)go(s.view);}
