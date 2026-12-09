@@ -45,7 +45,7 @@ Lehrmodell mit den Hauptabmessungen des Originals, kein offizielles Material von
 - Sieben Themen: Position, Departure, Convergency und Conversion Angle, Great Circle und Rhumb Line, Variation, Karten (Mercator, Lambert, polar-stereografisch), Zeit mit Sonnenstand und Tag-Nacht-Grenze. Auf den ersten Blick steht nur das Wichtigste da; Rechenweg, Theorie, Koordinaten und alle Werte lassen sich aufklappen
 - Übungsmodus «Practice»: pro Thema mindestens 20 Aufgaben (zusammen 70 Arten von Rechenaufgaben und 75 Verständnisfragen), in Runden zu 20 Aufgaben mit Punktestand; nach dem Prüfen zeigt der Globus die Lösung
 - Standardmässig Satellitenbild, umschaltbar auf ein Gradnetz im Stil einer Luftfahrtkarte; Oberfläche hell oder dunkel
-- Gelber Knopf «Full screen» oben links auf dem Globus (oder Taste F): nur noch der Globus, im Vollbild des Browsers, wo er es erlaubt; zurück mit demselben Knopf oder Esc
+- Gelber Knopf «Full screen» oben links auf dem Globus (oder Taste F): nur noch der Globus, im Vollbild des Browsers, wo er es erlaubt; zurück mit demselben Knopf oder Esc. Im Vollbild blendet «Menu» (Taste M) die Themen ein, «Info» (Taste I) die Anzeige mit Rechenweg und Übungsaufgabe (beim Üben heisst der Knopf «Task»); auf breiten oder quer gehaltenen Bildschirmen stehen sie neben dem Globus, auf dem Handy hochkant darunter
 - Bedienung mit Maus, Tastatur oder Touch, eigenes Layout fürs Handy
 
 Ziehen dreht, Mausrad oder zwei Finger zoomen, Pfeiltasten drehen. Ein Klick auf eine Hauptstadt setzt A oder B dorthin.

@@ -978,7 +978,7 @@ function quizRestore(o) {
 }
 
 // ---------- controls of the practice card ----------
-$('qtopic').addEventListener('change', e => { QZ.topic = e.target.value; QZ.round = { i: 0, ok: 0 }; quizNew(); });
+$('qtopic').addEventListener('change', e => { QZ.topic = e.target.value; QZ.round = { i: 0, ok: 0 }; if (TOPICS[QZ.topic]) delete QZ.pools[QZ.topic]; quizNew(); });   // a topic chosen: a new round through all its tasks, none twice
 $('qform').addEventListener('submit', e => { e.preventDefault(); if (QZ.done) quizNew(); else quizCheck(false); });
 $('qshow').addEventListener('click', () => quizCheck(true));
 $('qnext').addEventListener('click', () => quizNew());

@@ -816,7 +816,8 @@ function render() {
   if (keyFor !== vm + S.proj) { keyFor = vm + S.proj; const k = $('key'); k.innerHTML = KEYS[vm].map(q => '<span><i style="background:var(--' + q[0] + ')"></i>' + q[1] + '</span>').join(''); k.hidden = !KEYS[vm].length; layout(); }
   for (const b of $('tabs').querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === S.mode);
   for (const s of document.querySelectorAll('section[data-m]')) s.hidden = s.dataset.m !== S.mode;
-  $('secpos').hidden = $('secall').hidden = quiz; document.querySelector('.app').classList.toggle('quiz', quiz);
+  $('secpos').hidden = $('secall').hidden = quiz; soloTitles();
+  const app = document.querySelector('.app'); if (app.classList.contains('quiz') !== quiz) { app.classList.toggle('quiz', quiz); if (S.solo) layout(); }   // «Info» becomes «Task»: the row of buttons is measured again
   $('r1v').className = '';
   $('acoord').textContent = fLat(S.A.lat) + ' ' + fLon(S.A.lon); $('bcoord').textContent = fLat(S.B.lat) + ' ' + fLon(S.B.lon);
   $('c-' + S.mode).innerHTML = PANEL[S.mode]();
@@ -869,7 +870,11 @@ function setMode(m) {
   if (was === 'quiz') quizLeave();                       // leaving practice: the person's own points, chart and time come back
   render(); if (!userView || was === 'quiz' || m === 'chart' || !(seen(c.a) || seen(c.b))) frame();
 }
-$('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) setMode(b.dataset.m); });
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-m]'); if (!b) return;
+  if (S.solo && b.dataset.m === 'quiz' && !soloInfo) soloPart('info', true);   // practising in full screen: the task shows at once
+  setMode(b.dataset.m);
+});
 $('kcaps').addEventListener('change', e => { S.caps = e.target.checked; hoverCap = null; closePick(); save(); redraw(); });
 $('kca').addEventListener('change', e => { S.ca = e.target.checked; render(); });
 $('kcone').addEventListener('change', e => { S.cone = e.target.checked; render(); frame(); });
@@ -906,14 +911,30 @@ function setReal(on) { S.real = on; if (on) loadEarth(); applyReal(); save(); re
 $('real').addEventListener('click', () => setReal(!S.real));
 $('kreal').addEventListener('change', e => setReal(e.target.checked));
 
-// full screen: only the globe, filling the window (data-solo on the root), and the browser's own full screen where the page may ask for it.
-// Not kept: a reload starts with the menu. The same yellow button, F and Esc bring the menu back.
+// full screen: the globe filling the window (data-solo on the root), and the browser's own full screen where the page may ask for it.
+// Not kept: a reload starts with the menu. The same yellow button, F and Esc bring the menu back. In full screen «Menu» (M) shows the
+// tiles and «Info» (I) the readout with the panel, «Task» while practising (data-smenu, data-sinfo); both stay as chosen for the visit.
 const FS_OK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
-let soloY = 0, fsWas = false;
+let soloY = 0, fsWas = false, soloMenu = false, soloInfo = false;
 function applySolo() {
-  if (S.solo) rootEl.setAttribute('data-solo', ''); else rootEl.removeAttribute('data-solo');
+  for (const [a, on] of [['data-solo', S.solo], ['data-smenu', soloMenu], ['data-sinfo', soloInfo]]) if (on) rootEl.setAttribute(a, ''); else rootEl.removeAttribute(a);
   const b = $('fs'); b.setAttribute('aria-pressed', S.solo ? 'true' : 'false'); b.title = S.solo ? 'Exit full screen (F or Esc)' : 'Full screen (F)';
+  soloTitles();
 }
+function soloTitles() {
+  const m = $('smenu'), i = $('sinfo');
+  m.setAttribute('aria-expanded', soloMenu ? 'true' : 'false'); m.title = (soloMenu ? 'Hide' : 'Show') + ' the menu (M)';
+  i.setAttribute('aria-expanded', soloInfo ? 'true' : 'false'); i.title = (soloInfo ? 'Hide' : 'Show') + (S.mode === 'quiz' ? ' the task (I)' : ' the info (I)');
+}
+function soloPart(k, on) {                                // full screen: show or hide the menu (k 'menu') or the readout with the panel (k 'info')
+  const f = document.activeElement, b = $(k === 'menu' ? 'smenu' : 'sinfo');
+  if (k === 'menu') soloMenu = on; else soloInfo = on;
+  applySolo(); if (!S.solo) return;
+  if (!on && f && f !== b && f !== document.body && !f.offsetParent) b.focus({ preventScroll: true });   // the focus was in the part now hidden
+  closePick(); layout(); redraw();
+}
+$('smenu').addEventListener('click', () => soloPart('menu', !soloMenu));
+$('sinfo').addEventListener('click', () => soloPart('info', !soloInfo));
 function setSolo(on) {
   if (on === S.solo) return;
   const f = document.activeElement;
@@ -933,12 +954,13 @@ for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEve
   const on = !!fsEl(); if (fsWas && !on && S.solo) setSolo(false); fsWas = on;
 });
 $('fs').addEventListener('click', toggleFull);
-document.addEventListener('keydown', e => {                // F full screen, Esc back
+document.addEventListener('keydown', e => {                // F full screen, Esc back; in full screen M the menu, I the info
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
-  const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)), k = (e.key || '').toLowerCase();
   if (e.key === 'Escape') { if (S.solo) { e.preventDefault(); setSolo(false); fsCall(false); } return; }
   if (typing || e.repeat) return;
-  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFull(); }
+  if (k === 'f') { e.preventDefault(); toggleFull(); }
+  else if (S.solo && (k === 'm' || k === 'i')) { e.preventDefault(); if (k === 'm') soloPart('menu', !soloMenu); else soloPart('info', !soloInfo); }
 });
 
 // folded parts of the panel: every part of one kind (data-k) opens and closes with the others, and stays as the person left it
@@ -1058,8 +1080,12 @@ ov.addEventListener('keydown', e => {
 
 // ---------- layout ----------
 function layout() {                                      // globe centred in the stage above the legend; labels keep clear of legend and buttons
-  const k = $('key'), t = document.querySelector('.tools'), b = $('fs'), kh = k.offsetHeight;
-  cx = W / 2; cy = (H - kh) / 2 + 2; R0 = .4 * min(W, H);
+  const k = $('key'), t = document.querySelector('.tools'), b = $('fsbar'), bs = [...b.children].filter(e => e.offsetParent);
+  b.classList.remove('tight'); if (bs.length > 1 && bs[bs.length - 1].offsetTop > bs[0].offsetTop + 2) b.classList.add('tight');   // the row of buttons would wrap: words only
+  const kh = k.offsetHeight, bot = H - kh, bb = b.offsetTop + b.offsetHeight + 6;
+  let top = 4; cx = W / 2; R0 = .4 * min(W, H);
+  if (S.solo && b.offsetLeft + b.offsetWidth > cx - R0 / 2 && (top + bot) / 2 - R0 < bb) { top = bb; R0 = max(.82 * R0, min(R0, (bot - top) / 2 - 2)); }   // full screen: the row of buttons reaches over the globe, which moves below it
+  cy = (top + bot) / 2;
   UI = [[k.offsetLeft, k.offsetTop, k.offsetLeft + k.offsetWidth, H], [t.offsetLeft - 4, 0, t.offsetLeft + t.offsetWidth + 4, t.offsetTop + t.offsetHeight + 4],
     [b.offsetLeft - 4, 0, b.offsetLeft + b.offsetWidth + 4, b.offsetTop + b.offsetHeight + 4]];
 }

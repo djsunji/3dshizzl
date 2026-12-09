@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Navigation Globe</title>
-<meta name="claude:search" content="Interactive 3D globe for ATPL General Navigation (061), in English for trainee airline pilots. Pick capital cities or enter positions and see departure, convergency, great circle and rhumb line, variation, chart projections and time, each with a worked calculation to fold out. Practice mode with 20 tasks per topic and solutions on the globe. Satellite-image globe by default, light or dark interface, tile menu with icons and a large yellow full-screen button; also a navigation calculator or learning globe.">
+<meta name="claude:search" content="Interactive 3D globe for ATPL General Navigation (061), in English for trainee airline pilots. Pick capital cities or enter positions and see departure, convergency, great circle and rhumb line, variation, chart projections and time, each with a worked calculation to fold out. Practice mode with 20 tasks per topic and solutions on the globe. Satellite-image globe by default, light or dark interface, tile menu with icons and a large yellow full-screen button, in which the menu and the working or the practice task can be shown as well; also a navigation calculator or learning globe.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
@@ -69,22 +69,31 @@ p{margin:0}
 @container (min-width:600px){.tabs{display:flex}.tabs button{flex:1 1 auto;padding-inline:8px}}
 @media (max-width:419.98px){.tabs button{font-size:13px;letter-spacing:-.02em}}
 @media (max-width:359.98px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{display:flex;justify-content:flex-start;align-items:center;gap:8px;min-height:44px;padding-inline:10px}}
+@media (max-width:359.98px){:root[data-solo] .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}:root[data-solo] .tabs button{display:grid;justify-content:normal;gap:3px;min-height:56px;padding-inline:0;font-size:12px}}   /* full screen on a small phone: two rows, so that the globe keeps its room */
+/* A menu narrower than the window (the left column in full screen with the info, a small desktop window): the labels shrink with it. */
+@container (max-width:349.98px){.tabs button{font-size:13px;letter-spacing:-.02em}}
+@media (min-width:360px){
+  @container (max-width:319.98px){.tabs button{font-size:12px;padding-inline:0}}
+  @container (max-width:284.98px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{display:flex;justify-content:flex-start;align-items:center;gap:8px;min-height:44px;padding-inline:10px;font-size:13px}}
+}
 .seg button{font:inherit;font-weight:600;font-size:15px;min-height:40px;padding:5px 10px;border:1.5px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer}
 /* Hover only where the pointer can hover: on a touch screen it would stay on the button tapped last. The buttons on the globe stay opaque. */
 @media (hover:hover){.seg button:hover,.b:hover{background:var(--rule);background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .tabs button:hover{background:var(--rule);background:color-mix(in srgb,var(--ink) 9%,var(--panel))}
 .tools button:hover{background:var(--rule);background:color-mix(in srgb,var(--ink) 12%,var(--paper))}
 .fsb:hover{background:#ffd54f}
+.sbtn:hover{background:var(--rule);background:color-mix(in srgb,var(--ink) 12%,var(--paper))}
+.sbtn[aria-expanded=true]:hover{background:var(--ink);background:color-mix(in srgb,var(--ink) 84%,var(--paper))}
 details.more>summary:hover{color:var(--gc)}}
 .tools button:active{background:var(--rule);background:color-mix(in srgb,var(--ink) 12%,var(--paper))}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 /* The topic in use: an airfield location sign, yellow on black inside a yellow frame. */
 .tabs button[aria-pressed=true]{background:var(--sign);color:var(--sign-ink);box-shadow:inset 0 0 0 3px var(--sign),inset 0 0 0 5px var(--sign-ink)}
 .tabs button[aria-pressed=true] svg *{stroke:currentColor}
-.fig{position:relative;height:min(94vw,56vh);height:min(94vw,56svh);min-height:300px}
+.fig{position:relative;height:min(94vw,56vh);height:min(94vw,56svh);min-height:300px;--fl:max(4vw,16px);--fr:max(4vw,12px);--tw:40px;container-type:inline-size}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ov{touch-action:none;cursor:grab;outline-offset:-4px}
-.tools{position:absolute;top:8px;right:max(4vw,12px);display:grid;gap:6px}
+.tools{position:absolute;top:8px;right:var(--fr);display:grid;gap:6px}
 .tools button{width:40px;height:40px;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper);color:var(--ink);cursor:pointer;padding:0}
 .tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .tools svg .half{fill:currentColor;stroke:none}
@@ -94,18 +103,39 @@ details.more>summary:hover{color:var(--gc)}}
 .tools svg .sea{fill:#2f74c0;stroke:none}
 .tools svg .ld{fill:#6aa046;stroke:none}
 /* On a short screen (a phone held sideways) the five buttons stand in two columns: zoom and centre, then the two looks. */
-@media (max-height:560px){.tools{grid-template-rows:repeat(3,40px);grid-auto-flow:column}.tools #look{margin-top:0}}
-/* Full screen: an airfield direction sign, black on yellow, top left of the globe. It shows only the globe, filling the window,
-   and asks the browser for full screen where the page may; the same button brings the menu back. */
-.fsb{position:absolute;top:8px;left:max(4vw,16px);z-index:2;display:flex;align-items:center;gap:8px;height:46px;padding:0 16px 0 11px;border:2px solid var(--sign);border-radius:6px;background:var(--sign-ink);color:var(--sign);font:inherit;font-weight:800;font-size:16px;letter-spacing:-.005em;white-space:nowrap;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.28)}
+@media (max-height:560px){.fig{--tw:86px}.tools{grid-template-rows:repeat(3,40px);grid-auto-flow:column}.tools #look{margin-top:0}}
+/* Full screen: an airfield direction sign, black on yellow, top left of the globe. The window then shows the globe alone and asks
+   the browser for full screen where the page may; the same button brings everything back. Beside the sign in full screen,
+   «Menu» shows the tiles above the globe and «Info» the readout with the panel (in practice it says «Task»), each on request. */
+.fsbar{position:absolute;top:8px;left:var(--fl);z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:calc(100% - var(--fl) - var(--fr) - var(--tw) - 8px);pointer-events:none}
+.fsbar>*{pointer-events:auto}
+.fsb,.sbtn{display:flex;align-items:center;gap:8px;height:46px;border-radius:6px;font:inherit;font-weight:800;font-size:16px;letter-spacing:-.005em;white-space:nowrap;cursor:pointer}
+.fsb{padding:0 16px 0 11px;border:2px solid var(--sign);background:var(--sign-ink);color:var(--sign);box-shadow:0 2px 10px rgba(0,0,0,.28)}
 .fsb svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .fsb:active{background:#ffd54f}
 .fsb .out,:root[data-solo] .fsb .in{display:none}
 :root[data-solo] .fsb .out{display:inline}
+.sbtn{display:none;gap:7px;padding:0 14px 0 10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.2)}
+:root[data-solo] .sbtn{display:flex}
+.sbtn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sbtn svg .dot{fill:currentColor;stroke:none}
+.sbtn:active{background:var(--rule);background:color-mix(in srgb,var(--ink) 12%,var(--paper))}
+.sbtn[aria-expanded=true]{background:var(--ink);color:var(--paper)}
+.sbtn .q,.app.quiz .sbtn .nq{display:none}
+.app.quiz .sbtn .q{display:inline}
+.fsbar.tight{gap:5px}
+.fsbar.tight .fsb{gap:6px;padding:0 10px 0 8px}
+.fsbar.tight .sbtn svg{display:none}
+.fsbar.tight .sbtn{padding:0 11px}
 :root[data-solo] body{overflow:hidden}
-:root[data-solo] .app>:not(.fig){display:none}
-:root[data-solo] .app>.fig{position:fixed;inset:0;z-index:10;height:auto;min-height:0;background:var(--paper)}
-.key{position:absolute;left:max(4vw,16px);bottom:6px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;font-weight:600;pointer-events:none;max-width:calc(100% - 32px);padding:2px 8px;border-radius:4px;background:var(--paper);background:color-mix(in srgb,var(--paper) 86%,transparent)}
+:root[data-solo] .app{position:fixed;inset:0;z-index:10;height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:var(--paper)}
+:root[data-solo] .app>.head,:root[data-solo]:not([data-smenu]) .app>.menu,:root[data-solo]:not([data-sinfo]) .app>.read,:root[data-solo]:not([data-sinfo]) .app>.panel{display:none}
+:root[data-solo] .app>.menu{grid-area:1/1}
+:root[data-solo] .app>.fig{grid-area:2/1;height:auto;min-height:0}
+:root[data-solo][data-sinfo] .app{grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr)}
+:root[data-solo] .app>.read{grid-area:3/1;position:static}
+:root[data-solo] .app>.panel{grid-area:4/1;overflow:auto;overscroll-behavior:contain}
+.key{position:absolute;left:var(--fl);bottom:6px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;font-weight:600;pointer-events:none;max-width:calc(100% - 32px);padding:2px 8px;border-radius:4px;background:var(--paper);background:color-mix(in srgb,var(--paper) 86%,transparent)}
 .key span{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .key i{width:18px;height:4px;border-radius:2px;background:var(--gc)}
 .fig.real .key{--gc:var(--img-gc);--rl:var(--img-rl);--dep:var(--img-dep);--sun:var(--img-sun);--ink:var(--img-ink)}
@@ -218,14 +248,33 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
   .menu{grid-area:2/1;padding:10px clamp(16px,2.4vw,34px)}
   .fig{grid-area:3/1;height:auto;min-height:0}
   .read{grid-area:4/1;position:static;padding:10px clamp(16px,2.4vw,34px) 16px;border-bottom:0}
-  .tools{right:clamp(12px,2.4vw,34px)}
-  .key,.fsb{left:clamp(16px,2.4vw,34px)}
-  .fsb{height:48px;font-size:17px}
+  .fig{--fl:clamp(16px,2.4vw,34px);--fr:clamp(12px,2.4vw,34px)}
+  .fsb,.sbtn{height:48px;font-size:17px}
   .panel{grid-area:1/2/5/3;overflow:auto;border-top:0;border-left:2px solid var(--ink);padding:22px clamp(16px,2.2vw,30px) 34px}
 }
 @media(max-width:679.98px),(max-height:539.98px){
   .app.quiz .fig{height:min(84vw,40vh);height:min(84vw,40svh);min-height:240px}
   .app.quiz .read{display:none}
+}
+/* Full screen with the info: two columns where the window is wide or lies on its side, the globe (under the menu) on the left,
+   readout and panel on the right; otherwise one column, the panel scrolling below the globe. */
+@media(min-width:680px) and (min-height:540px),(min-width:560px) and (orientation:landscape){
+  :root[data-solo][data-sinfo] .app{grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr)}
+  :root[data-solo][data-sinfo]:not([data-smenu]) .app>.fig{grid-area:1/1/3/2}
+  :root[data-solo][data-sinfo] .app>.menu{align-self:end}
+  :root[data-solo][data-sinfo] .app>.read{grid-area:1/2;border-top:0;border-left:2px solid var(--ink);border-bottom:1px solid var(--rule);padding:12px clamp(16px,2.2vw,30px)}
+  :root[data-solo][data-sinfo] .app>.panel{grid-area:2/2;border-top:0;border-left:2px solid var(--ink);padding:18px clamp(16px,2.2vw,30px) 30px}
+}
+@media(min-width:560px) and (max-width:679.98px) and (orientation:landscape),(min-width:560px) and (max-height:539.98px) and (orientation:landscape){
+  :root[data-solo][data-sinfo] .app.quiz>.panel{grid-area:1/2/3/3}
+}
+/* A narrow stage: the yellow sign says «Exit» and the three buttons move closer, so that they stay in one row. */
+@container (max-width:519.98px){
+  .fsbar{gap:6px}
+  .fsb,.sbtn{font-size:16px}
+  .fsb{padding:0 12px 0 9px}
+  .sbtn{gap:6px;padding:0 11px 0 9px}
+  .fsb .long{display:none}
 }
 @media (prefers-reduced-motion:no-preference){details.more>summary::before{transition:transform .15s,margin .15s}}
 </style>
@@ -238,7 +287,7 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
     <p>ATPL General Navigation</p>
   </header>
 
-  <div class="menu">
+  <div class="menu" id="menu">
   <nav class="tabs" id="tabs" aria-label="Topics">
     <button type="button" data-m="pos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="i-gc" d="M12 3C7 5.5 7 18.5 12 21"/><path class="i-dep" d="M3.6 9.6c5.3 2.1 11.5 2.1 16.8 0"/><circle class="i-dot" cx="8.3" cy="10.8" r="1.7"/></svg><span>Position</span></button>
     <button type="button" data-m="dep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21L8.4 3M19 21L15.6 3"/><path class="i-dep" d="M7.7 12.5h8.6M10 10.2l-2.3 2.3 2.3 2.3M14 10.2l2.3 2.3-2.3 2.3" stroke-width="2"/></svg><span>Departure</span></button>
@@ -254,7 +303,11 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
   <div class="fig" id="fig">
     <canvas id="gl" aria-hidden="true"></canvas>
     <canvas id="ov" tabindex="0" role="img" aria-label="Rotatable globe with the points A and B and the capitals. Arrow keys turn it, plus and minus zoom, F shows it full screen."></canvas>
-    <button type="button" class="fsb" id="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg><span class="in">Full screen</span><span class="out">Exit full screen</span></button>
+    <div class="fsbar" id="fsbar">
+      <button type="button" class="fsb" id="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="in" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="out" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg><span class="in">Full screen</span><span class="out">Exit<span class="long"> full screen</span></span></button>
+      <button type="button" class="sbtn" id="smenu" aria-expanded="false" aria-controls="menu" title="Show the menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Menu</span></button>
+      <button type="button" class="sbtn" id="sinfo" aria-expanded="false" aria-controls="read panel" title="Show the info (I)"><svg class="nq" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.6"/><circle class="dot" cx="12" cy="7.6" r="1.4"/></svg><svg class="q" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-4.6L15.9 4.6a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L9.1 18.4z"/><path d="M14.2 6.3l3.5 3.5"/></svg><span class="nq">Info</span><span class="q">Task</span></button>
+    </div>
     <div class="tools">
       <button type="button" id="zin" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button>
       <button type="button" id="zout" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
@@ -274,7 +327,7 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
     <div><small id="r2l"></small><b id="r2v"></b><span id="r2s"></span></div>
   </div>
 
-  <aside class="panel">
+  <aside class="panel" id="panel">
     <section id="secpos">
       <h2>Route</h2>
       <div class="route">
@@ -452,7 +505,7 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
       <ul class="note">
         <li>Drag the globe to turn it; scroll, pinch or use + and − to zoom.</li>
         <li>Drag the markers A and B, or tap a capital to set A or B there.</li>
-        <li>Full screen: the yellow button or the F key; Esc brings the menu back.</li>
+        <li>Full screen: the yellow button or F. There, Menu (M) changes the topic and Info (I) shows the working or the task; Esc leaves.</li>
         <li>Practice: 20 tasks per topic, each with a worked solution.</li>
       </ul>
     </details>
@@ -1509,7 +1562,8 @@ function render() {
   if (keyFor !== vm + S.proj) { keyFor = vm + S.proj; const k = $('key'); k.innerHTML = KEYS[vm].map(q => '<span><i style="background:var(--' + q[0] + ')"></i>' + q[1] + '</span>').join(''); k.hidden = !KEYS[vm].length; layout(); }
   for (const b of $('tabs').querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', b.dataset.m === S.mode);
   for (const s of document.querySelectorAll('section[data-m]')) s.hidden = s.dataset.m !== S.mode;
-  $('secpos').hidden = $('secall').hidden = quiz; document.querySelector('.app').classList.toggle('quiz', quiz);
+  $('secpos').hidden = $('secall').hidden = quiz; soloTitles();
+  const app = document.querySelector('.app'); if (app.classList.contains('quiz') !== quiz) { app.classList.toggle('quiz', quiz); if (S.solo) layout(); }   // «Info» becomes «Task»: the row of buttons is measured again
   $('r1v').className = '';
   $('acoord').textContent = fLat(S.A.lat) + ' ' + fLon(S.A.lon); $('bcoord').textContent = fLat(S.B.lat) + ' ' + fLon(S.B.lon);
   $('c-' + S.mode).innerHTML = PANEL[S.mode]();
@@ -1562,7 +1616,11 @@ function setMode(m) {
   if (was === 'quiz') quizLeave();                       // leaving practice: the person's own points, chart and time come back
   render(); if (!userView || was === 'quiz' || m === 'chart' || !(seen(c.a) || seen(c.b))) frame();
 }
-$('tabs').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (b) setMode(b.dataset.m); });
+$('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-m]'); if (!b) return;
+  if (S.solo && b.dataset.m === 'quiz' && !soloInfo) soloPart('info', true);   // practising in full screen: the task shows at once
+  setMode(b.dataset.m);
+});
 $('kcaps').addEventListener('change', e => { S.caps = e.target.checked; hoverCap = null; closePick(); save(); redraw(); });
 $('kca').addEventListener('change', e => { S.ca = e.target.checked; render(); });
 $('kcone').addEventListener('change', e => { S.cone = e.target.checked; render(); frame(); });
@@ -1599,14 +1657,30 @@ function setReal(on) { S.real = on; if (on) loadEarth(); applyReal(); save(); re
 $('real').addEventListener('click', () => setReal(!S.real));
 $('kreal').addEventListener('change', e => setReal(e.target.checked));
 
-// full screen: only the globe, filling the window (data-solo on the root), and the browser's own full screen where the page may ask for it.
-// Not kept: a reload starts with the menu. The same yellow button, F and Esc bring the menu back.
+// full screen: the globe filling the window (data-solo on the root), and the browser's own full screen where the page may ask for it.
+// Not kept: a reload starts with the menu. The same yellow button, F and Esc bring the menu back. In full screen «Menu» (M) shows the
+// tiles and «Info» (I) the readout with the panel, «Task» while practising (data-smenu, data-sinfo); both stay as chosen for the visit.
 const FS_OK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled), fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
-let soloY = 0, fsWas = false;
+let soloY = 0, fsWas = false, soloMenu = false, soloInfo = false;
 function applySolo() {
-  if (S.solo) rootEl.setAttribute('data-solo', ''); else rootEl.removeAttribute('data-solo');
+  for (const [a, on] of [['data-solo', S.solo], ['data-smenu', soloMenu], ['data-sinfo', soloInfo]]) if (on) rootEl.setAttribute(a, ''); else rootEl.removeAttribute(a);
   const b = $('fs'); b.setAttribute('aria-pressed', S.solo ? 'true' : 'false'); b.title = S.solo ? 'Exit full screen (F or Esc)' : 'Full screen (F)';
+  soloTitles();
 }
+function soloTitles() {
+  const m = $('smenu'), i = $('sinfo');
+  m.setAttribute('aria-expanded', soloMenu ? 'true' : 'false'); m.title = (soloMenu ? 'Hide' : 'Show') + ' the menu (M)';
+  i.setAttribute('aria-expanded', soloInfo ? 'true' : 'false'); i.title = (soloInfo ? 'Hide' : 'Show') + (S.mode === 'quiz' ? ' the task (I)' : ' the info (I)');
+}
+function soloPart(k, on) {                                // full screen: show or hide the menu (k 'menu') or the readout with the panel (k 'info')
+  const f = document.activeElement, b = $(k === 'menu' ? 'smenu' : 'sinfo');
+  if (k === 'menu') soloMenu = on; else soloInfo = on;
+  applySolo(); if (!S.solo) return;
+  if (!on && f && f !== b && f !== document.body && !f.offsetParent) b.focus({ preventScroll: true });   // the focus was in the part now hidden
+  closePick(); layout(); redraw();
+}
+$('smenu').addEventListener('click', () => soloPart('menu', !soloMenu));
+$('sinfo').addEventListener('click', () => soloPart('info', !soloInfo));
 function setSolo(on) {
   if (on === S.solo) return;
   const f = document.activeElement;
@@ -1626,12 +1700,13 @@ for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEve
   const on = !!fsEl(); if (fsWas && !on && S.solo) setSolo(false); fsWas = on;
 });
 $('fs').addEventListener('click', toggleFull);
-document.addEventListener('keydown', e => {                // F full screen, Esc back
+document.addEventListener('keydown', e => {                // F full screen, Esc back; in full screen M the menu, I the info
   if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.isComposing) return;
-  const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)), k = (e.key || '').toLowerCase();
   if (e.key === 'Escape') { if (S.solo) { e.preventDefault(); setSolo(false); fsCall(false); } return; }
   if (typing || e.repeat) return;
-  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFull(); }
+  if (k === 'f') { e.preventDefault(); toggleFull(); }
+  else if (S.solo && (k === 'm' || k === 'i')) { e.preventDefault(); if (k === 'm') soloPart('menu', !soloMenu); else soloPart('info', !soloInfo); }
 });
 
 // folded parts of the panel: every part of one kind (data-k) opens and closes with the others, and stays as the person left it
@@ -1751,8 +1826,12 @@ ov.addEventListener('keydown', e => {
 
 // ---------- layout ----------
 function layout() {                                      // globe centred in the stage above the legend; labels keep clear of legend and buttons
-  const k = $('key'), t = document.querySelector('.tools'), b = $('fs'), kh = k.offsetHeight;
-  cx = W / 2; cy = (H - kh) / 2 + 2; R0 = .4 * min(W, H);
+  const k = $('key'), t = document.querySelector('.tools'), b = $('fsbar'), bs = [...b.children].filter(e => e.offsetParent);
+  b.classList.remove('tight'); if (bs.length > 1 && bs[bs.length - 1].offsetTop > bs[0].offsetTop + 2) b.classList.add('tight');   // the row of buttons would wrap: words only
+  const kh = k.offsetHeight, bot = H - kh, bb = b.offsetTop + b.offsetHeight + 6;
+  let top = 4; cx = W / 2; R0 = .4 * min(W, H);
+  if (S.solo && b.offsetLeft + b.offsetWidth > cx - R0 / 2 && (top + bot) / 2 - R0 < bb) { top = bb; R0 = max(.82 * R0, min(R0, (bot - top) / 2 - 2)); }   // full screen: the row of buttons reaches over the globe, which moves below it
+  cy = (top + bot) / 2;
   UI = [[k.offsetLeft, k.offsetTop, k.offsetLeft + k.offsetWidth, H], [t.offsetLeft - 4, 0, t.offsetLeft + t.offsetWidth + 4, t.offsetTop + t.offsetHeight + 4],
     [b.offsetLeft - 4, 0, b.offsetLeft + b.offsetWidth + 4, b.offsetTop + b.offsetHeight + 4]];
 }
@@ -2745,7 +2824,7 @@ function quizRestore(o) {
 }
 
 // ---------- controls of the practice card ----------
-$('qtopic').addEventListener('change', e => { QZ.topic = e.target.value; QZ.round = { i: 0, ok: 0 }; quizNew(); });
+$('qtopic').addEventListener('change', e => { QZ.topic = e.target.value; QZ.round = { i: 0, ok: 0 }; if (TOPICS[QZ.topic]) delete QZ.pools[QZ.topic]; quizNew(); });   // a topic chosen: a new round through all its tasks, none twice
 $('qform').addEventListener('submit', e => { e.preventDefault(); if (QZ.done) quizNew(); else quizCheck(false); });
 $('qshow').addEventListener('click', () => quizCheck(true));
 $('qnext').addEventListener('click', () => quizNew());
