@@ -1,24 +1,24 @@
 /* ====================== BEDIENUNG, SIMULATION, DARSTELLUNG ====================== */
 const $ = id => document.getElementById(id);
 const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-const PHONE = window.matchMedia ? window.matchMedia('(max-width: 900px)') : { matches: false };
+const PHONE = window.matchMedia ? window.matchMedia('(max-width: 820px)') : { matches: false };
 const TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 const S = { wedge: 90, cutRot: false, ax: null, explode: 0, exTo: null, lbl: 'teile', lblSys: false, flow: true, sel: null, selT: 0, rotOnly: false, iso: null, preset: 'cut' };
 let dirty = true;
-const fmt = (x, d) => { const p = Math.abs(x).toFixed(d || 0).split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' '); return (x < 0 ? '−' : '') + p.join(','); };
+const fmt = (x, d) => { const p = Math.abs(x).toFixed(d || 0).split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return (x < 0 ? '−' : '') + p.join('.'); };
 const hex = n => '#' + ('00000' + n.toString(16)).slice(-6);
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const _v = new T.Vector3(), _m4b = new T.Matrix4(), _m4c = new T.Matrix4(), _col = new T.Color(), _sph = new T.Spherical();
 
 const CATS = [
-  ['Fan und Booster', ['spinner', 'fan', 'fancase', 'ogv', 'booster', 'fanhub']],
-  ['Kerntriebwerk', ['hpc', 'comb', 'hpt']],
-  ['Turbine und Abgas', ['tcf', 'lpt', 'trf', 'nozzle']],
-  ['Wellen und Lager', ['n1', 'n2', 'brg']],
-  ['Gondel und Aufhängung', ['inlet', 'fancowl', 'reverser', 'corecowl', 'mounts', 'pylon']],
-  ['Systeme und Anbaugeräte', ['agb', 'start', 'eec', 'oil', 'fuel', 'ign', 'bleed', 'acc', 'sens', 'fire']]
+  ['Fan and booster', ['spinner', 'fan', 'fancase', 'ogv', 'booster', 'fanhub']],
+  ['Core engine', ['hpc', 'comb', 'hpt']],
+  ['Turbine and exhaust', ['tcf', 'lpt', 'trf', 'nozzle']],
+  ['Shafts and bearings', ['n1', 'n2', 'brg']],
+  ['Nacelle and mounts', ['inlet', 'fancowl', 'reverser', 'corecowl', 'mounts', 'pylon']],
+  ['Accessories and systems', ['agb', 'start', 'eec', 'oil', 'fuel', 'ign', 'bleed', 'acc', 'sens', 'fire']]
 ];
-const SHORT = { booster: 'Booster', ogv: 'Austrittsleitrad', fanhub: 'Fan Hub mit VBV', nozzle: 'Kerndüse', brg: 'Lager', n1: 'N1-Welle', n2: 'N2-Welle', agb: 'Hilfsgeräteträger', bleed: 'Zapfluft', acc: 'Spaltregelung', eec: 'Regelrechner', mounts: 'Aufhängung', hpc: 'Hochdruckverdichter', hpt: 'Hochdruckturbine', lpt: 'Niederdruckturbine' };
+const SHORT = { booster: 'Booster', ogv: 'Outlet guide vanes', fanhub: 'Fan hub with VBV', nozzle: 'Core nozzle', brg: 'Bearings', n1: 'N1 shaft', n2: 'N2 shaft', agb: 'Accessory gearbox', bleed: 'Bleed air', acc: 'Clearance control', eec: 'FADEC', mounts: 'Mounts', hpc: 'HP compressor', hpt: 'HP turbine', lpt: 'LP turbine', comb: 'Combustor', fancase: 'Fan case', inlet: 'Air intake', fancowl: 'Fan cowl', reverser: 'Thrust reverser', corecowl: 'Core cowl', tcf: 'Turbine centre frame', trf: 'Turbine rear frame' };
 CATS.forEach(g => g[1].forEach(id => { byId[id].cat = g[0]; }));
 
 /* ---------- Bauteile vorbereiten ---------- */
@@ -245,26 +245,26 @@ function focusComp(c) {
 const listEl = $('list'), infoEl = $('info');
 const ICON_GHOST = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>';
 CATS.forEach((g, gi) => {
-  const h = document.createElement('div'); h.className = 'grp-h'; h.innerHTML = '<h3>' + esc(g[0]) + '</h3><button type="button" data-g="' + gi + '">alle aus</button>'; listEl.appendChild(h); g.btn = h.lastChild;
+  const h = document.createElement('div'); h.className = 'grp-h'; h.innerHTML = '<h3>' + esc(g[0]) + '</h3><button type="button" data-g="' + gi + '">Hide all</button>'; listEl.appendChild(h); g.btn = h.lastChild;
   const ul = document.createElement('ul');
   g[1].forEach(id => {
     const c = byId[id], li = document.createElement('li'); li.className = 'row'; li.dataset.id = id;
-    li.innerHTML = '<input type="checkbox" id="v-' + id + '" aria-label="' + esc(c.name) + ' anzeigen"><button type="button" class="nm"><i class="sw" style="background:' + hex(c.color) + '"></i><span>' + esc(c.name) + '</span></button><button type="button" class="gh" aria-pressed="false" aria-label="' + esc(c.name) + ' durchsichtig schalten" title="Durchsichtig">' + ICON_GHOST + '</button>';
+    li.innerHTML = '<input type="checkbox" id="v-' + id + '" aria-label="' + esc(c.name) + ' visible"><button type="button" class="nm"><i class="sw" style="background:' + hex(c.color) + '"></i><span>' + esc(c.name) + '</span></button><button type="button" class="gh" aria-pressed="false" aria-label="' + esc(c.name) + ' see-through" title="See-through">' + ICON_GHOST + '</button>';
     ul.appendChild(li); c.row = li; c.chk = li.firstChild; c.ghBtn = li.lastChild;
   });
   listEl.appendChild(ul);
 });
 const NAC = ['inlet', 'fancowl', 'reverser', 'corecowl'], ALLID = comps.map(c => c.id), without = (a, b) => a.filter(x => b.indexOf(x) < 0);
 const PRESETS = [
-  { id: 'cut', name: 'Aufgeschnitten', vis: without(ALLID, ['pylon']), ghost: [], wedge: 90, dir: 'home' },
-  { id: 'full', name: 'Komplett', vis: ALLID, ghost: [], wedge: 0, dir: 'home' },
-  { id: 'glass', name: 'Gläserne Gondel', vis: without(ALLID, ['pylon']), ghost: NAC.concat(['fancase']), wedge: 0, dir: 'home' },
-  { id: 'bare', name: 'Ohne Gondel', vis: without(ALLID, NAC.concat(['pylon'])), ghost: [], wedge: 0, dir: 'home' },
-  { id: 'core', name: 'Kerntriebwerk', vis: ['hpc', 'comb', 'hpt', 'n2'], ghost: [], wedge: 90, dir: 'core' },
-  { id: 'sys', name: 'Systeme', vis: without(ALLID, NAC.concat(['pylon'])), ghost: [], wedge: 0, dir: 'sys', lblSys: true },
-  { id: 'n1', name: 'N1-Läufer', vis: ['spinner', 'fan', 'booster', 'n1', 'lpt'], ghost: [], wedge: 0, rotOnly: true, dir: 'rotor' },
-  { id: 'n2', name: 'N2-Läufer', vis: ['hpc', 'n2', 'hpt'], ghost: [], wedge: 0, rotOnly: true, dir: 'rotor' },
-  { id: 'ex', name: 'Explosion', vis: without(ALLID, ['pylon']), ghost: [], wedge: 0, explode: 1, dir: 'exp' }
+  { id: 'cut', name: 'Cutaway', vis: without(ALLID, ['pylon']), ghost: [], wedge: 90, dir: 'home' },
+  { id: 'full', name: 'Complete', vis: ALLID, ghost: [], wedge: 0, dir: 'home' },
+  { id: 'glass', name: 'Glass nacelle', vis: without(ALLID, ['pylon']), ghost: NAC.concat(['fancase']), wedge: 0, dir: 'home' },
+  { id: 'bare', name: 'No nacelle', vis: without(ALLID, NAC.concat(['pylon'])), ghost: [], wedge: 0, dir: 'home' },
+  { id: 'core', name: 'Core engine', vis: ['hpc', 'comb', 'hpt', 'n2'], ghost: [], wedge: 90, dir: 'core' },
+  { id: 'sys', name: 'Systems', vis: without(ALLID, NAC.concat(['pylon'])), ghost: [], wedge: 0, dir: 'sys', lblSys: true },
+  { id: 'n1', name: 'N1 spool', vis: ['spinner', 'fan', 'booster', 'n1', 'lpt'], ghost: [], wedge: 0, rotOnly: true, dir: 'rotor' },
+  { id: 'n2', name: 'N2 spool', vis: ['hpc', 'n2', 'hpt'], ghost: [], wedge: 0, rotOnly: true, dir: 'rotor' },
+  { id: 'ex', name: 'Exploded', vis: without(ALLID, ['pylon']), ghost: [], wedge: 0, explode: 1, dir: 'exp' }
 ];
 const presetEl = $('presets');
 PRESETS.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.dataset.p = p.id; b.setAttribute('aria-pressed', 'false'); presetEl.appendChild(b); p.btn = b; });
@@ -287,34 +287,35 @@ listEl.addEventListener('click', e => {
   if (e.target.closest('.gh')) { c.ghost = !c.ghost; if (c.ghost) c.vis = true; applyGhost(c); S.preset = null; applyVis(); }
   else if (e.target.closest('.nm')) select(c, true);
 });
-const INTRO = '<div class="empty"><h2>Bauteil wählen</h2><p>' + (TOUCH ? 'Ein Tipp' : 'Ein Klick') + ' auf ein Bauteil im Modell oder in der Liste zeigt hier Aufgabe, Kenndaten und Bestandteile.</p><ul>' +
-  '<li><b>Häkchen</b><span>Bauteil ein- oder ausblenden</span></li><li><b>Halbkreis</b><span>Bauteil durchsichtig schalten</span></li>' +
-  '<li><b>Längsschnitt</b><span>Keil aus den stehenden Teilen schneiden, auf Wunsch auch aus den Läufern</span></li>' +
-  '<li><b>Querschnitt</b><span>Schnittebene quer zur Achse durch das Triebwerk schieben</span></li>' +
-  '<li><b>Lauf</b><span>Triebwerk anlassen, Schub setzen, Schubumkehr ausfahren</span></li>' +
-  '<li><b>' + (TOUCH ? 'Doppeltipp' : 'Doppelklick') + '</b><span>Kamera fährt an das Bauteil heran</span></li>' +
-  (TOUCH ? '<li><b>Menü</b><span>Der Knopf «Menü ausblenden» im Bild blendet alle Menüs aus und wieder ein</span></li></ul>'
-         : '<li><b>Taste M</b><span>Menüs aus- und einblenden, auch mit dem Knopf «Menü ausblenden» im Bild</span></li></ul>') +
-  '<p class="src">Lehrmodell mit den Hauptabmessungen des Originals. Grundlage sind öffentlich zugängliche Angaben: EASA-Kennblatt E.110, Schulungsunterlagen zum A320neo und Angaben von CFM International. Innere Konturen, Schaufelzahlen und Leitungsverläufe sind sinnvoll angenähert und keine Herstellerdaten.</p></div>';
+/* Bedienhilfe im Reiter Info */
+$('howTo').innerHTML = [
+  ['Checkbox', 'Show or hide a part'], ['Half circle', 'Make a part see-through'],
+  ['Longitudinal cut', 'Cut a wedge out of the static parts, and if you like out of the rotors too (View)'],
+  ['Cross-section', 'Slide a cutting plane across the engine axis (View)'],
+  ['Run', 'Start the engine, set thrust, deploy the reverser'],
+  [TOUCH ? 'Double tap' : 'Double-click', 'The camera moves close to the part'],
+  [TOUCH ? 'Hide menu' : 'Key M', 'Hide or show the menu; the engine then fills the whole screen']
+].map(r => '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>').join('');
+if (TOUCH) $('ctlTxt').textContent = 'One finger rotates, two fingers zoom and pan. Double-tap a part to move the camera close to it.';
 function renderInfo() {
   const c = S.sel;
-  if (!c) { infoEl.innerHTML = INTRO; return; }
-  const sp = c.spool === 1 ? '<span class="n1">dreht mit N1</span>' : c.spool === 2 ? '<span class="n2">dreht mit N2</span>' : '<span>steht</span>';
-  infoEl.innerHTML = '<div class="ih"><h2>' + esc(c.name) + '</h2><button type="button" data-act="close" aria-label="Auswahl aufheben" title="Auswahl aufheben">✕</button></div>' +
-    '<p class="meta"><span>ATA ' + esc(c.ata) + '</span>' + sp + '<span>' + esc(c.cat) + '</span></p><p class="occ" hidden>Im Bild gerade verdeckt. «Freistellen» zeigt das Bauteil allein.</p><p class="txt">' + esc(c.text) + '</p>' +
+  if (!c) { infoEl.innerHTML = ''; return; }
+  const sp = c.spool === 1 ? '<span class="n1">turns with N1</span>' : c.spool === 2 ? '<span class="n2">turns with N2</span>' : '<span>static</span>';
+  infoEl.innerHTML = '<div class="card selc"><div class="ih"><h2>' + esc(c.name) + '</h2><button type="button" data-act="close" aria-label="Clear selection" title="Clear selection">✕</button></div>' +
+    '<p class="meta"><span>ATA ' + esc(c.ata) + '</span>' + sp + '<span>' + esc(c.cat) + '</span></p><p class="occ" hidden>Hidden behind other parts right now. «Show alone» shows the part by itself.</p><p class="txt">' + esc(c.text) + '</p>' +
     (c.facts.length ? '<dl class="facts">' + c.facts.map(f => '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>').join('') + '</dl>' : '') +
-    (c.parts.length ? '<h3>Bestandteile</h3><ul class="parts">' + c.parts.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') +
-    '<div class="acts"><button type="button" class="btn" data-act="focus">Heranfahren</button><button type="button" class="btn" data-act="iso"></button><button type="button" class="btn" data-act="ghost"></button><button type="button" class="btn" data-act="hide"></button></div>';
-  infoEl.scrollTop = 0; syncActs(); syncSeen();
+    (c.parts.length ? '<h3>Components</h3><ul class="parts">' + c.parts.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') +
+    '<div class="acts"><button type="button" class="btn" data-act="focus">Zoom to part</button><button type="button" class="btn" data-act="iso"></button><button type="button" class="btn" data-act="ghost"></button><button type="button" class="btn" data-act="hide"></button></div></div>';
+  syncActs(); syncSeen();
 }
 function syncSeen() { const el = infoEl.querySelector('.occ'), c = S.sel; if (el && c) el.hidden = !c.vis || c.seen !== false; }
 function syncActs() {
   const c = S.sel; if (!c) return;
   const q = a => infoEl.querySelector('[data-act="' + a + '"]');
   if (!q('iso')) return;
-  q('iso').textContent = S.iso && S.iso.c === c ? 'Alle wieder zeigen' : 'Freistellen'; q('iso').setAttribute('aria-pressed', !!(S.iso && S.iso.c === c));
-  q('ghost').textContent = c.ghost ? 'Deckend zeigen' : 'Durchsichtig'; q('ghost').setAttribute('aria-pressed', c.ghost);
-  q('hide').textContent = c.vis ? 'Ausblenden' : 'Einblenden';
+  q('iso').textContent = S.iso && S.iso.c === c ? 'Show all again' : 'Show alone'; q('iso').setAttribute('aria-pressed', !!(S.iso && S.iso.c === c));
+  q('ghost').textContent = c.ghost ? 'Show solid' : 'See-through'; q('ghost').setAttribute('aria-pressed', c.ghost);
+  q('hide').textContent = c.vis ? 'Hide' : 'Show';
 }
 infoEl.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'), c = S.sel; if (!b || !c) return;
@@ -326,46 +327,50 @@ infoEl.addEventListener('click', e => {
   if (a === 'hide') { c.vis = !c.vis; S.iso = null; }
   S.preset = null; applyVis();
 });
-function select(c, fromList) {
-  const prev = S.sel; if (prev === c) { if (c && PHONE.matches) setTab('info'); return; }
+/* quiet: Auswahl aus einer Lektion, ohne den Reiter zu wechseln */
+function showInfo() {
+  Rahmen.show('parts', true);
+  requestAnimationFrame(() => { const side = document.querySelector('.ar-panel[data-panel=parts]'); if (!PHONE.matches && side) side.scrollTop = Math.max(0, infoEl.offsetTop - side.offsetTop - 12); });
+}
+function select(c, fromList, quiet) {
+  const prev = S.sel; if (prev === c) { if (c && !quiet) showInfo(); return; }
   S.sel = c || null; S.selT = performance.now();
   if (prev) emissive(prev);
-  if (c) { emissive(c); if (!fromList && c.row.scrollIntoView) c.row.scrollIntoView({ block: 'nearest' }); if (PHONE.matches) setTab('info'); }
+  if (c) emissive(c);
   renderInfo(); syncUI(); dirty = true;
+  if (c && !fromList && !quiet) showInfo();
 }
 function syncUI() {
   comps.forEach(c => { c.chk.checked = c.vis; c.row.classList.toggle('off', !c.vis); c.row.classList.toggle('sel', S.sel === c); c.ghBtn.setAttribute('aria-pressed', c.ghost); });
-  CATS.forEach(g => { g.btn.textContent = g[1].some(id => byId[id].vis) ? 'alle aus' : 'alle ein'; });
+  CATS.forEach(g => { g.btn.textContent = g[1].some(id => byId[id].vis) ? 'Hide all' : 'Show all'; });
   PRESETS.forEach(p => p.btn.setAttribute('aria-pressed', S.preset === p.id));
   $('rotOnly').classList.toggle('on', S.rotOnly);
   document.querySelectorAll('#wedgeSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.w === S.wedge));
-  $('cutRot').setAttribute('aria-pressed', S.cutRot); $('cutRot').disabled = S.wedge === 0;
+  $('cutRot').checked = S.cutRot; $('cutRot').disabled = S.wedge === 0;
   document.querySelectorAll('#lblSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === S.lbl));
-  $('flowBtn').setAttribute('aria-pressed', S.flow);
-  $('axBtn').setAttribute('aria-pressed', S.ax != null); $('axBtn').textContent = S.ax != null ? 'Aus' : 'Ein'; $('axS').disabled = S.ax == null;
-  $('axOut').textContent = S.ax == null ? 'aus' : region(S.ax) + ' · ' + fmt(S.ax, 2) + ' m';
+  $('flowBtn').checked = S.flow;
+  $('axBtn').checked = S.ax != null; $('axS').disabled = S.ax == null;
+  $('axOut').textContent = S.ax == null ? 'off' : region(S.ax) + ' · ' + fmt(S.ax, 2) + ' m';
   $('exS').value = Math.round(S.explode * 100); $('exOut').textContent = Math.round(S.explode * 100) + ' %';
   syncActs();
 }
 function region(s) {
-  const R = [[-0.72, 'Einlauflippe'], [0, 'Einlauf'], [0.33, 'Fan'], [0.70, 'Booster'], [1.085, 'Fan-Rahmen'], [1.78, 'Hochdruckverdichter'], [2.08, 'Brennkammer'], [2.24, 'Hochdruckturbine'], [2.50, 'Turbinenzwischengehäuse'], [3.03, 'Niederdruckturbine'], [3.20, 'Hinteres Turbinengehäuse']];
+  const R = [[-0.72, 'Intake lip'], [0, 'Intake'], [0.33, 'Fan'], [0.70, 'Booster'], [1.085, 'Fan frame'], [1.78, 'HP compressor'], [2.08, 'Combustor'], [2.24, 'HP turbine'], [2.50, 'Turbine centre frame'], [3.03, 'LP turbine'], [3.20, 'Turbine rear frame']];
   for (let i = 0; i < R.length; i++) if (s < R[i][0]) return R[i][1];
-  return 'Düse';
+  return 'Nozzle';
 }
 
 /* ---------- Ansichtsleiste ---------- */
 $('wedgeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.preset = null; setWedge(+b.dataset.w); } });
-$('cutRot').addEventListener('click', () => { S.cutRot = !S.cutRot; applyCut(); syncUI(); });
-$('axBtn').addEventListener('click', () => { setAx(S.ax == null ? +$('axS').value / 100 : null); });
+$('cutRot').addEventListener('change', e => { S.cutRot = e.target.checked; applyCut(); syncUI(); });
+$('axBtn').addEventListener('change', e => { setAx(e.target.checked ? +$('axS').value / 100 : null); });
 $('axS').addEventListener('input', e => { setAx(+e.target.value / 100); });
 $('exS').addEventListener('input', e => { S.exTo = null; S.explode = +e.target.value / 100; S.preset = null; applyExplode(); syncUI(); });
 /* nach dem Loslassen des Reglers nachführen, falls Teile aus dem Bild gewandert sind oder alles winzig geworden ist */
 $('exS').addEventListener('change', () => { const d = _v.copy(camera.position).sub(controls.target), cur = d.length(), f = fitPose([d.x, d.y, d.z]); if (f && (f.D > cur * 1.03 || f.D < cur * 0.6)) flyTo(f.pos, f.tgt); });
 $('lblSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.lbl = b.dataset.l; if (S.lbl === 'stationen' && S.wedge === 0 && S.ax == null) { S.preset = null; setWedge(90); } syncUI(); dirty = true; } });
-$('flowBtn').addEventListener('click', () => { S.flow = !S.flow; syncUI(); dirty = true; });
+$('flowBtn').addEventListener('change', e => { S.flow = e.target.checked; syncUI(); dirty = true; });
 $('camSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goView(b.dataset.v); });
-function setTab(t) { document.body.dataset.tab = t; document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); }
-$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
 
 /* ---------- Triebwerksbedienung ---------- */
 const G = { n1: $('gN1'), egt: $('gEGT'), n2: $('gN2'), ff: $('gFF') }, gTxt = {}, gW = {};
@@ -381,16 +386,16 @@ function syncEngineUI() {
   for (const k in on) chipEls[k].classList.toggle('on', !!on[k]);
   const P = clamp((E.n1 - IDLE1) / 0.81, 0, 1);
   let ph, cls = 'pill';
-  if (E.master && !E.lit) { ph = E.fuel ? 'Zündung' : 'Anlassen'; cls += ' start'; }
-  else if (E.starting) { ph = 'Hochlauf'; cls += ' start'; }
-  else if (E.lit) { ph = E.rev > 0.5 ? 'Umkehrschub' : P < 0.015 ? 'Leerlauf' : 'Schub ' + Math.round(P * 100) + ' %'; cls += ' run'; }
-  else ph = E.n2 > 0.002 ? 'Auslauf' : 'Aus';
+  if (E.master && !E.lit) { ph = E.fuel ? 'Light-up' : 'Starting'; cls += ' start'; }
+  else if (E.starting) { ph = 'Spooling up'; cls += ' start'; }
+  else if (E.lit) { ph = E.rev > 0.5 ? 'Reverse thrust' : P < 0.015 ? 'Idle' : 'Thrust ' + Math.round(P * 100) + ' %'; cls += ' run'; }
+  else ph = E.n2 > 0.002 ? 'Spooling down' : 'Off';
   if (ph !== phaseTxt) { phaseTxt = ph; $('phase').textContent = ph; $('phase').className = cls; }
-  const mt = E.master ? 'Triebwerk abstellen' : 'Triebwerk starten';
+  const mt = E.master ? 'Shut down engine' : 'Start engine';
   if (mt !== masterTxt) { masterTxt = mt; $('master').textContent = mt; $('master').classList.toggle('prim', !E.master); }
   const L = E.lever;
-  const lt = E.revCmd ? (L < 0.02 ? 'Umkehrschub im Leerlauf' : L > 0.98 ? 'Voller Umkehrschub' : 'Umkehrschub ' + Math.round(L * 100) + ' %')
-    : L < 0.02 ? 'Leerlauf' : Math.abs(L - 0.56) < 0.015 ? 'CL, Steigflug' : Math.abs(L - 0.78) < 0.015 ? 'FLX/MCT' : L > 0.985 ? 'TOGA, Startschub' : 'von Hand, N1-Ziel ' + Math.round(n1Cmd() * 100) + ' %';
+  const lt = E.revCmd ? (L < 0.02 ? 'Reverse idle' : L > 0.98 ? 'Maximum reverse' : 'Reverse thrust ' + Math.round(L * 100) + ' %')
+    : L < 0.02 ? 'Idle' : Math.abs(L - 0.56) < 0.015 ? 'CL, climb' : Math.abs(L - 0.78) < 0.015 ? 'FLX/MCT' : L > 0.985 ? 'TOGA, take-off thrust' : 'manual, N1 target ' + Math.round(n1Cmd() * 100) + ' %';
   if (lt !== leverTxt) { leverTxt = lt; $('leverOut').textContent = lt; }
 }
 $('master').addEventListener('click', () => { E.master = !E.master; if (!E.master) { E.lever = 0; $('lever').value = 0; } dirty = true; });
@@ -473,7 +478,7 @@ const FLOW = (function () {
     }
     gH.attributes.position.needsUpdate = gH.attributes.color.needsUpdate = gL.attributes.position.needsUpdate = gL.attributes.color.needsUpdate = true;
   }
-  return { update, grp };
+  return { update, grp, cIn, cOut, bIn, bOut };
 })();
 
 /* ---------- Was ist im Bild wirklich zu sehen? Hilfsbild mit Bauteilnummer und Tiefe je Bildpunkt ---------- */
@@ -581,12 +586,12 @@ const VISB = (function () {
 const labelsEl = $('labels'), ov = $('ov'), octx = ov.getContext('2d');
 const LBL = comps.map(c => { const el = document.createElement('button'); el.type = 'button'; el.className = 'lbl'; el.textContent = SHORT[c.id] || c.name; el.dataset.id = c.id; el.tabIndex = -1; labelsEl.appendChild(el); return { c, el, w: 0, h: 0, shown: false }; });
 const STN = [
-  { n: '12', t: 'Fan-Eintritt', p: [-0.25, 0.80], lift: 70 }, { n: '13', t: 'Fan-Austritt, Nebenstrom', p: [1.02, 0.85], lift: 60 },
-  { n: '25', t: 'Eintritt Hochdruckverdichter', p: [1.09, 0.18], lift: 215 }, { n: '3', t: 'Austritt Hochdruckverdichter', p: [1.79, 0.195], lift: 170 },
-  { n: '4', t: 'Eintritt Hochdruckturbine', p: [2.085, 0.24], lift: 118 }, { n: '48', t: 'Eintritt Niederdruckturbine, EGT', p: [2.47, 0.39], lift: 66 },
-  { n: '5', t: 'Austritt Niederdruckturbine', p: [3.11, 0.51], lift: 40 }
+  { n: '12', t: 'Fan inlet', p: [-0.25, 0.80], lift: 70 }, { n: '13', t: 'Fan exit, bypass', p: [1.02, 0.85], lift: 60 },
+  { n: '25', t: 'HP compressor inlet', p: [1.09, 0.18], lift: 215 }, { n: '3', t: 'HP compressor exit', p: [1.79, 0.195], lift: 170 },
+  { n: '4', t: 'HP turbine inlet', p: [2.085, 0.24], lift: 118 }, { n: '48', t: 'LP turbine inlet, EGT', p: [2.47, 0.39], lift: 66 },
+  { n: '5', t: 'LP turbine exit', p: [3.11, 0.51], lift: 40 }
 ].map(q => { const el = document.createElement('div'); el.className = 'stn'; el.innerHTML = '<b>' + q.n + '</b><span>' + esc(q.t) + '</span><em></em>'; labelsEl.appendChild(el); q.el = el; q.em = el.lastChild; q.cv = [0, 9, 6, 3].map(h => P3(q.p[0], q.p[1], h)); q.v = q.cv[0]; q.w = 0; q.h = 0; q.shown = false; q.txt = ''; return q; });
-const KITL = (function () { const el = document.createElement('div'); el.className = 'lbl grp'; el.textContent = 'Systeme und Anbaugeräte'; labelsEl.appendChild(el); return { el, w: 0, h: 0, shown: false, kit: true }; })();
+const KITL = (function () { const el = document.createElement('div'); el.className = 'lbl grp'; el.textContent = 'Accessories and systems'; labelsEl.appendChild(el); return { el, w: 0, h: 0, shown: false, kit: true }; })();
 const KITO = ['mounts', 'bleed', 'start', 'agb', 'fuel', 'oil', 'eec', 'acc', 'ign', 'fire', 'sens'].map(id => byId[id]);
 labelsEl.addEventListener('click', e => { const b = e.target.closest('button.lbl'); if (b) select(byId[b.dataset.id]); });
 function stationValues() {
@@ -703,57 +708,12 @@ cv.addEventListener('pointerup', e => {
 });
 cv.addEventListener('dblclick', e => { if (e.timeStamp - tapDbl < 700) return; const c = hit(e); if (c) { select(c); focusComp(c); } });
 cv.addEventListener('wheel', () => { camAnim = null; }, { passive: true });
-/* ---------- Vollansicht und Vollbild ---------- */
-const menuBtn = $('menuBtn'), fsBtn = $('fsBtn'), FS_OK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
-const FS_IN = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', FS_OUT = 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5';
-const isBare = () => document.body.classList.contains('bare');
-const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
-function setBare(on) {
-  on = !!on; if (on === isBare()) return;
-  document.body.classList.toggle('bare', on);
-  menuBtn.lastChild.textContent = on ? 'Menü einblenden' : 'Menü ausblenden';
-  menuBtn.title = (on ? 'Menüs wieder einblenden' : 'Menüs ausblenden, die Turbine füllt dann das ganze Bild') + (TOUCH ? '' : ' (Taste M)');
-  menuBtn.setAttribute('aria-expanded', on ? 'false' : 'true');
-  fitDur = 0.7; resize(); fitDur = 0;
-  /* hochkant begrenzt die Breite: quer gehalten wird die Turbine deutlich grösser */
-  if (on && TOUCH && stage.clientHeight > stage.clientWidth * 1.3) tip('Tipp: Gerät quer halten, dann wird die Turbine grösser.', 6000);
-  dirty = true; visDirty = true;
-}
-function tip(text, ms) {
-  const h = $('hint'); h.textContent = text; h.classList.remove('gone'); resize();
-  clearTimeout(tip.t); tip.t = setTimeout(() => { h.classList.add('gone'); hintBox = null; dirty = true; }, ms);
-}
-function syncFs() {
-  const on = !!fsEl(); fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); fsBtn.querySelector('path').setAttribute('d', on ? FS_OUT : FS_IN);
-  fsBtn.title = on ? 'Vollbild beenden' + (TOUCH ? '' : ' (Taste F oder Esc)') : 'Vollbild' + (TOUCH ? '' : ' (Taste F)');
-}
-function toggleFs() {
-  /* der Rahmen, in dem die Seite läuft, kann Vollbild verweigern: dann verschwindet der Knopf */
-  const no = () => { fsBtn.hidden = true; resize(); };
-  try {
-    if (fsEl()) { const q = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (q && q.then) q.then(syncFs, syncFs); return; }
-    const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (!rq) return no();
-    const p = rq.call(el); if (p && p.then) p.then(syncFs, no);
-  } catch (err) { no(); }
-}
-menuBtn.addEventListener('click', () => setBare(!isBare()));
-fsBtn.addEventListener('click', toggleFs);
-['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, syncFs));
-if (FS_OK) { fsBtn.hidden = false; syncFs(); }
-menuBtn.title = 'Menüs ausblenden, die Turbine füllt dann das ganze Bild' + (TOUCH ? '' : ' (Taste M)');
-window.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (S.sel) select(null); else if (isBare() && !fsEl()) setBare(false); return; }
-  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-  const t = e.target; if (t && (t.isContentEditable || (t.tagName === 'INPUT' && t.type !== 'range' && t.type !== 'checkbox') || t.tagName === 'TEXTAREA')) return;
-  const k = (e.key || '').toLowerCase();
-  if (k === 'm') { e.preventDefault(); setBare(!isBare()); }
-  else if (k === 'f' && FS_OK && !fsBtn.hidden) { e.preventDefault(); toggleFs(); }
-});
+/* ---------- Tasten: «Hide menu» (M) und «Full screen» (F) macht der gemeinsame Rahmen, Esc hebt die Auswahl auf ---------- */
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sel) select(null); });
 controls.addEventListener('change', () => { dirty = true; });
 
 /* ---------- Grösse und Schleife ---------- */
-let pr = DPR, slowN = 0, first = true, lastW = 0, lastH = 0, lastBar = null, fitDur = 0;
+let pr = DPR, slowN = 0, first = true, lastW = 0, lastH = 0, lastBar = null, fitDur = 0.6;
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
   /* Ändert sich die Bühne (Menü aus, Fenster, Gerät gedreht) und war die Turbine als Ganzes im Bild, wird sie neu eingepasst.
@@ -762,10 +722,10 @@ function resize() {
   if (lastW && (w !== lastW || h !== lastH) && !camAnim) { const d = _v.copy(camera.position).sub(controls.target); cur = d.length(); dir = [d.x, d.y, d.z]; f0 = fitPose(dir, lastW, lastH, lastBar); }
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   ovK = Math.min(window.devicePixelRatio || 1, 2); ov.width = Math.round(w * ovK); ov.height = Math.round(h * ovK); U_PX.value = pr; dirty = true;
-  const sb = stage.getBoundingClientRect(), bb = $('bar').getBoundingClientRect();
+  const sb = stage.getBoundingClientRect(), bb = $('camSeg').getBoundingClientRect();
   barBox = (bb.width && bb.top < sb.bottom && bb.bottom > sb.top && bb.left < sb.right) ? { x: bb.left - sb.left, y: bb.top - sb.top, w: bb.width, h: bb.height } : null;
   const hb = $('hint').getBoundingClientRect(); hintBox = hb.width && !$('hint').classList.contains('gone') ? { x: hb.left - sb.left, y: hb.top - sb.top, w: hb.width, h: hb.height } : null;
-  const vb = $('viewBtns').getBoundingClientRect(); btnBox = vb.width ? { x: vb.left - sb.left, y: vb.top - sb.top, w: vb.width, h: vb.height } : null;
+  const vb = $('phud').getBoundingClientRect(); btnBox = vb.width ? { x: vb.left - sb.left, y: vb.top - sb.top, w: vb.width, h: vb.height } : null;
   lastW = w; lastH = h; lastBar = barBox;
   if (f0 && cur >= f0.D * 0.85 && cur <= f0.D * 1.25) { const f1 = fitPose(dir); if (f1) flyTo(f1.pos, f1.tgt, fitDur); }
 }
@@ -777,14 +737,14 @@ function frame(now) {
   stepEngine(dt); stepCam(dt);
   if (S.exTo != null) { S.explode += clamp(S.exTo - S.explode, -dt / 1.1, dt / 1.1); if (Math.abs(S.exTo - S.explode) < 1e-4) { S.explode = S.exTo; S.exTo = null; } applyExplode(); syncUI(); }
   controls.update();
-  const flash = S.sel && now - S.selT < 1400, active = engineActive() || camAnim || S.exTo != null || flash || visDirty || lblAnim || VISB.busy();
-  syncEngineUI();
+  const flash = S.sel && now - S.selT < 1400, pb = PARCEL.step(dt), active = engineActive() || camAnim || S.exTo != null || flash || visDirty || lblAnim || VISB.busy() || pb;
+  syncEngineUI(); liveTick(now);
   if (!(active || dirty || first)) return;
   if (dirty || first || camAnim || S.exTo != null || E.rev !== E.revCmd) visDirty = true;
   comps.forEach(c => { if (c.spool) c.rot.rotation.x = -(c.spool === 1 ? E.ang1 : E.ang2); });
   SPIN.forEach(o => { o.g.rotation.x = -(o.spool === 1 ? E.ang1 : E.ang2); });
   emissive(byId.comb); emissive(byId.hpt); if (S.sel) emissive(S.sel);
-  FLOW.update(dt);
+  FLOW.update(dt); PARCEL.place();
   if (S.ax != null) { const fr = camera.position.x < S.ax; AXCUT.normal.set(fr ? 1 : -1, 0, 0); AXCUT.constant = fr ? -S.ax : S.ax; }
   renderer.clippingPlanes = []; renderer.clear(); renderer.render(bgScene, camera);
   renderer.clippingPlanes = S.ax == null ? [] : [AXCUT]; renderer.render(scene, camera);
@@ -798,14 +758,3 @@ function frame(now) {
   if (raw > 0.045 && pr > 1) { if (++slowN > 40) { pr = Math.max(1, pr - 0.5); slowN = 0; resize(); } } else if (slowN > 0) slowN--;
 }
 
-/* ---------- Start ---------- */
-if (TOUCH) $('hint').textContent = 'Ein Finger dreht, zwei Finger zoomen und verschieben. Ein Tipp auf ein Bauteil zeigt die Details.';
-setTimeout(() => { if (hintBox) { hintBox = null; dirty = true; } $('hint').classList.add('gone'); }, 14000);
-resize();
-renderInfo();
-runPreset(PRESETS[0], 0);
-if (!REDUCED) { E.master = true; E.lit = true; E.fuel = true; E.n2 = IDLE2; E.n1 = IDLE1; E.egt = 440; E.ff = 227; E.heat = 0.3; }
-else { S.flow = false; }
-syncUI(); syncEngineUI();
-requestAnimationFrame(frame);
-window.__leap = { S, E, comps, byId, camera, controls, STN, bare: on => setBare(on), isBare, lblCheck: () => LBL.filter(l => l.shown && !l.c.ghost).map(l => l.c.id + ':' + (VISB.at(l.c) ? 1 : 0)).join(' '), settled: () => !visDirty && !VISB.busy() && !camAnim && !lblAnim && !dirty && S.exTo == null, probe: (s, r, h) => VISB.probe(P3(s, r, h || 0)), skip() { stepCam(9); if (S.exTo != null) { S.explode = S.exTo; S.exTo = null; applyExplode(); syncUI(); } dirty = true; }, warp(t) { for (let i = 0; i < t / 0.05; i++) stepEngine(0.05); dirty = true; }, runPreset: id => runPreset(PRESETS.filter(p => p.id === id)[0], 0), select: id => select(id ? byId[id] : null), setWedge, setAx, goView: n => goView(n, 0), cam(px, py, pz, tx, ty, tz) { camAnim = null; camera.position.set(px, py, pz); controls.target.set(tx, ty, tz); controls.update(); dirty = true; }, set(k, v) { S[k] = v; applyCut(); applyExplode(); applyVis(); }, info() { let tris = 0, calls = 0; root.traverse(o => { if (o.isMesh) { calls++; const n = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; tris += n * (o.isInstancedMesh ? o.count : 1); } }); return { comps: comps.length, tris: Math.round(tris), calls, pr }; } };

@@ -1,6 +1,19 @@
 # 3dshizzl
 
-Interaktive 3D-Modelle, die direkt im Browser laufen.
+Interaktive 3D-Modelle, die direkt im Browser laufen. Sie sind Schulungsunterlagen für Flugschülerinnen und Flugschüler der ATPL-Theorie und sollen später in die App ATPLReady.
+
+## Gemeinsamer Aufbau
+
+Alle fünf Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 11.12.2026) und sind auf Englisch:
+
+- Kopfzeile wie die App ATPLReady: Marke, Titel des Modells (ohne «3D»), Fach der EASA-Prüfung, Knöpfe «Hide menu» (Taste M) und «Full screen» (Taste F)
+- Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (beim Triebwerk zusätzlich Run)
+- Am Handy: 3D-Bild oben, Inhalt darunter, Reiter unten fest
+- Farben und Schrift (Inter) wie die App, hell oder dunkel nach Einstellung des Geräts
+
+Der Rahmen liegt in `gemeinsam/` (`rahmen.css`, `rahmen.js`, Vorlage der Kopfzeile in `kopf.html`) und wird beim Bauen in jede Seite eingesetzt.
+
+Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Am Handy dürfen Titel zwei Zeilen haben.
 
 ## CFM LEAP-1A, Triebwerk im Schnitt
 
@@ -8,22 +21,22 @@ Interaktive 3D-Modelle, die direkt im Browser laufen.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/leap-1a](https://djsunji.github.io/3dshizzl/leap-1a/)
 
-- 32 Baugruppen einzeln ein- und ausblenden oder durchsichtig schalten
+- 11 Lektionen für das Fach 021 Powerplant: Funktionsweise, Fan und Booster, Hochdruckverdichter, Brennkammer, Turbinen und EGT, zwei Wellen, Anlassen, Schubumkehr, Stationen, jede mit Erklärung und «Exam tip»
+- «Journey of an air parcel»: Ein Luftteilchen fliegt durch den Kern oder durch den Nebenstrom. Seine Farbe zeigt die Temperatur, seine Grösse das Volumen (es schrumpft im Verdichter und dehnt sich nach der Brennkammer aus). Eine Anzeige im Bild und ein Verlauf im Panel zeigen Druck, Temperatur, Geschwindigkeit und Volumen, zu jedem Abschnitt gibt es eine ausführliche Erklärung; Abspielen, Pause, Abschnitt vor und zurück, Kamera folgt dem Teilchen
+- 32 Baugruppen mit Erklärung, Kenndaten und Bestandteilen, einzeln ein- und ausblenden oder durchsichtig schalten
 - Längsschnitt (90°, 180°, 270°), Querschnitt und Explosionsansicht
-- Triebwerkslauf vom Anlassen bis zum Startschub, mit Schubumkehr
+- Triebwerkslauf vom Anlassen bis zum Startschub, mit Schubumkehr (Reiter Run)
 - Beschriftungen, Messstationen mit Druck und Temperatur, Luftstrom
-- Menüs ausblendbar, damit die Turbine das ganze Bild füllt (Knopf «Menü ausblenden» oder Taste M), Vollbild mit Taste F, wo der Browser es erlaubt
-- Bedienung mit Maus oder Touch, eigenes Layout fürs Handy
 
-Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick auf ein Bauteil zeigt Aufgabe und Kenndaten, ein Doppelklick fährt heran.
+Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick auf ein Bauteil zeigt Aufgabe und Kenndaten im Reiter Parts, ein Doppelklick fährt heran.
 
 ### Öffnen
 
-Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `leap-1a/index.html` im Browser zu öffnen. Die Seite lädt three.js (r128) und die Schriften aus dem Netz, braucht also eine Internetverbindung, aber keinen eigenen Server.
+Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `leap-1a/index.html` im Browser zu öffnen (zusammen mit `leap-1a/leap1a.js`). Die Seite lädt three.js (r128) und die Schriften aus dem Netz, braucht also eine Internetverbindung, aber keinen eigenen Server.
 
 ### Bauen
 
-Die Quellen liegen in `leap-1a/src/`: `src/js/` enthält den Code in Teilen (Grundlagen, Fan, Kerntriebwerk, Wellen, Gondel, Systeme, Bedienung), `src/shell.html` die Seite mit Layout und Stil.
+Die Quellen liegen in `leap-1a/src/`: `src/js/` enthält den Code in Teilen (Grundlagen, Fan, Kerntriebwerk, Wellen, Gondel, Systeme, Bedienung, Lektionen mit der Reise des Luftteilchens, Start), `src/shell.html` die Seite mit Layout und Stil.
 
 ```sh
 sh leap-1a/src/build.sh
@@ -33,11 +46,11 @@ fügt alles zu `leap-1a/index.html` und `leap-1a/leap1a.js` zusammen.
 
 ### Hinweis
 
-Lehrmodell mit den Hauptabmessungen des Originals, kein offizielles Material von CFM International. Grundlage sind öffentlich zugängliche Angaben: EASA-Kennblatt E.110, Schulungsunterlagen zum A320neo und Angaben von CFM. Innere Konturen, Schaufelzahlen und Leitungsverläufe sind angenähert und keine Herstellerdaten.
+Lehrmodell mit den Hauptabmessungen des Originals, kein offizielles Material von CFM International. Grundlage sind öffentlich zugängliche Angaben: EASA-Kennblatt E.110, Schulungsunterlagen zum A320neo und Angaben von CFM. Innere Konturen, Schaufelzahlen und Leitungsverläufe sind angenähert und keine Herstellerdaten. Die Werte der Lektionen sind gerundete Lehrwerte für Startschub am Boden (Standardtag, Meereshöhe), aus Druckverhältnissen plausibel gerechnet.
 
 ## Navigationsglobus, General Navigation auf der Kugel
 
-`navigationsglobus/` ist ein interaktiver 3D-Globus für die ATPL-Theorie General Navigation: zwei Positionen setzen, Thema wählen, Konstruktion auf der Kugel ansehen und den Rechenweg ablesen. Die Seite ist auf Englisch, für angehende Linienpilotinnen und Linienpiloten, mit den Begriffen der EASA-Prüfung.
+`navigationsglobus/` ist ein interaktiver 3D-Globus für die ATPL-Theorie General Navigation: zwei Positionen setzen, Thema wählen, Konstruktion auf der Kugel ansehen und den Rechenweg ablesen. Die Seite ist auf Englisch, für angehende Linienpilotinnen und Linienpiloten, mit den Begriffen der EASA-Prüfung. Im gemeinsamen Menü stehen Themen und Übungen unter Lessons, die Route unter Parts, die Einstellungen des Globus unter View und Anleitung und Quellen unter Info.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/navigationsglobus](https://djsunji.github.io/3dshizzl/navigationsglobus/)
 
@@ -45,7 +58,7 @@ Lehrmodell mit den Hauptabmessungen des Originals, kein offizielles Material von
 - Sieben Themen: Position, Departure, Convergency und Conversion Angle, Great Circle und Rhumb Line, Variation, Karten (Mercator, Lambert, polar-stereografisch), Zeit mit Sonnenstand und Tag-Nacht-Grenze. Auf den ersten Blick steht nur das Wichtigste da; Rechenweg, Theorie, Koordinaten und alle Werte lassen sich aufklappen
 - Übungsmodus «Practice»: pro Thema mindestens 20 Aufgaben (zusammen 70 Arten von Rechenaufgaben und 75 Verständnisfragen), in Runden zu 20 Aufgaben mit Punktestand; nach dem Prüfen zeigt der Globus die Lösung
 - Standardmässig Satellitenbild, umschaltbar auf ein Gradnetz im Stil einer Luftfahrtkarte; Oberfläche hell oder dunkel
-- Gelber Knopf «Full screen» oben links auf dem Globus (oder Taste F): nur noch der Globus, im Vollbild des Browsers, wo er es erlaubt; zurück mit demselben Knopf oder Esc. Im Vollbild blendet «Menu» (Taste M) die Themen ein, «Info» (Taste I) die Anzeige mit Rechenweg und Übungsaufgabe (beim Üben heisst der Knopf «Task»); auf breiten oder quer gehaltenen Bildschirmen stehen sie neben dem Globus, auf dem Handy hochkant darunter
+- «Hide menu» (Taste M) zeigt nur noch den Globus, «Full screen» (Taste F) schaltet das Vollbild des Browsers, wo er es erlaubt
 - Bedienung mit Maus, Tastatur oder Touch, eigenes Layout fürs Handy
 
 Ziehen dreht, Mausrad oder zwei Finger zoomen, Pfeiltasten drehen. Ein Klick auf eine Hauptstadt setzt A oder B dorthin.
@@ -76,7 +89,7 @@ Lernhilfe für die Theorie, nicht für Flugvorbereitung oder Navigation im Flug.
 
 ## Piste 09/27, Befeuerung, Markierungen und Funknavigation
 
-`piste/` ist ein interaktives 3D-Modell einer Instrumentenpiste von 3000 × 45 m mit Markierungen, Pisten-, Rollweg- und Anflugbefeuerung nach ICAO Annex 14 und FAA, dazu ILS, DVOR/DME und NDB nach ICAO Annex 10, mitten in einer Landschaft.
+`piste/` (Seitentitel «Runway 09/27», auf Englisch, mit 9 Lektionen) ist ein interaktives 3D-Modell einer Instrumentenpiste von 3000 × 45 m mit Markierungen, Pisten-, Rollweg- und Anflugbefeuerung nach ICAO Annex 14 und FAA, dazu ILS, DVOR/DME und NDB nach ICAO Annex 10, mitten in einer Landschaft.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/piste](https://djsunji.github.io/3dshizzl/piste/)
 
@@ -87,7 +100,8 @@ Lernhilfe für die Theorie, nicht für Flugvorbereitung oder Navigation im Flug.
 - Funknavigation in echten Massen: Localizer mit 20 LPDA-Antennen (51 m breit, 300 m hinter dem Pistenende), Gleitweg als Null-Referenz-Antenne am 12-m-Mast 120 m neben der Achse mit DME, DVOR/DME mit 48 Seitenbandantennen auf dem Gegengewicht und NDB mit T-Antenne zwischen zwei Masten, je mit Technikgebäude, Monitorantenne und Zaun. Beim Start ausgeschaltet, weil es vor allem um Piste und Befeuerung geht; die Gruppe «Funknavigation» schaltet sie ein, «Ansehen» fährt zu jeder Anlage, ein Klick auf ein Bauteil erklärt es
 - Abstrahlung als Animation: Localizer mit 90-Hz- und 150-Hz-Seite und Kurssektor, Gleitweg aus direkter und am Boden gespiegelter Welle mit Nullstellen bei 6° und 12° und falschen Gleitwegen bei 9° (Anzeige verkehrt) und 15°; nah an den Antennen laufen die Wellen in echter Wellenlänge (2,74 m und 0,90 m). VOR mit Bezugssignal und umlaufendem Signal, NDB-Bodenwelle mit 800 m Wellenlänge
 - CAT III im ILS: ILS-Punkte A bis E (D und E nur bei CAT III), Entscheidungshöhen 200, 100 und 50 ft als Tore im Gleitweg, ILS-Schutzbereiche je Kategorie; beim Nicht-Präzisionsanflug nur Localizer
-- Menü mit sechs aufklappbaren Gruppen (Pistenbefeuerung, Anflugbefeuerung, Rollwege, Markierungen, Umgebung, Funknavigation), je mit einem Schalter für die ganze Gruppe; darin 40 Ebenen einzeln, auch RVR-Messstellen, Windsack, Pistenstreifen mit RESA und Schilder, bei der Befeuerung mit Anzahl der Feuer. Kurze Erklärungen auf Wunsch, Schnellwahl «Standard», «Befeuerung», «Markierungen» und «Alle aus»
+- 9 Lektionen (Lessons): Markierungen, Pistenbefeuerung bei Nacht, Anflugbefeuerung CAT I und CAT III, PAPI, ILS-Localizer, ILS-Gleitweg, VOR, NDB, Rollweg-Befeuerung und Haltebalken; jede stellt das Modell passend ein
+- Menü (Parts) mit sechs aufklappbaren Gruppen (Pistenbefeuerung, Anflugbefeuerung, Rollwege, Markierungen, Umgebung, Funknavigation), je mit einem Schalter für die ganze Gruppe; darin 40 Ebenen einzeln, auch RVR-Messstellen, Windsack, Pistenstreifen mit RESA und Schilder, bei der Befeuerung mit Anzahl der Feuer. Kurze Erklärungen auf Wunsch, Schnellwahl «Standard», «Befeuerung», «Markierungen» und «Alle aus»
 - Drei Ansichten (Übersicht, Pilotensicht, Draufsicht), Tag, Dämmerung und Nacht, Piste 45 m oder 60 m breit
 - Landschaft mit Feldern, Hecken, Wäldern, Einzelbäumen, Weilern, Fluss und Hügeln; Anflugsektoren und der Weg der Lead-in-Feuer bleiben hindernisfrei
 - PAPI-Anzeige für den Standort der Kamera, Bedienung mit Maus oder Touch, eigenes Layout fürs Handy
@@ -96,7 +110,7 @@ Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick oder Shift verschiebt
 
 ### Öffnen
 
-Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `piste/index.html` im Browser zu öffnen. Die Seite lädt three.js (r128) und die Schrift Barlow aus dem Netz, braucht also eine Internetverbindung, aber keinen eigenen Server.
+Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `piste/index.html` im Browser zu öffnen. Die Seite lädt three.js (r128) und die Schriften Inter und Barlow aus dem Netz, braucht also eine Internetverbindung, aber keinen eigenen Server.
 
 ### Bauen
 
@@ -114,16 +128,15 @@ Schematisches Lernmodell, nicht für operative Zwecke. Grundlage sind ICAO Annex
 
 ## Embraer E195-E2, Systeme und Principles of Flight
 
-`e195-e2/` ist ein interaktives 3D-Modell der Embraer E195-E2 (ICAO-Typcode E295) in der Bemalung von ATPLReady, abgestellt auf einem Standplatz am Flughafen Zürich. Am Boden lassen sich alle Systeme ansehen und erklären, im Flug zeigt dasselbe Flugzeug die Principles of Flight für die ATPL-Theorie (EASA 081).
+`e195-e2/` ist ein interaktives 3D-Modell der Embraer E195-E2 (ICAO-Typcode E295) in der Bemalung von ATPLReady. Die Seite ist auf Englisch. Das Flugzeug wird nur in der Luft gezeigt (Dejan, 11.12.2026: am Boden bringt es nichts): Systeme (021, 022) und Principles of Flight (081) am fliegenden Flugzeug. Die Lektionen der Principles of Flight stehen unter Lessons, die Systeme unter Parts.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/e195-e2](https://djsunji.github.io/3dshizzl/e195-e2/)
 
-- Modus «Systeme am Boden»: 19 Systeme nach ATA-Kapitel einzeln ein- und ausblenden, von Primärstruktur, Kabine und Frachträumen über Flugsteuerung, Kraftstoff, Hydraulik, Elektrik, Zapfluft, Klima und Kabinendruck, Sauerstoff, Wasser und Feuerschutz bis zu Fahrwerk, Lichtern, Sensoren und Antennen, APU und Türen
+- Systeme: 19 Systeme nach ATA-Kapitel einzeln ein- und ausblenden, von Primärstruktur, Kabine und Frachträumen über Flugsteuerung, Kraftstoff, Hydraulik, Elektrik, Zapfluft, Klima und Kabinendruck, Sauerstoff, Wasser und Feuerschutz bis zu Fahrwerk, Lichtern, Sensoren und Antennen, APU und Türen
 - Zu jedem System eine Erklärung mit Aufgabe, Aufbau, Funktion und dem Wichtigsten für die Prüfung (EASA-Lernziele 021 und 022). «Systeme erklären» führt der Reihe nach durch alle, «Im Modell zeigen» blendet das System ein und fährt hin
 - Aussenhaut stufenlos durchsichtig, Längs- und Querschnitt, Beschriftungen und Abmessungen, zehn Ansichten bis ins Cockpit und in die Kabine
-- Bewegliche Teile: Fahrwerk, Türen, RAT, APU, Klappen und Vorflügel, Spoiler und Ruder. Beim Öffnen der Türen docken Treppen und Gepäckband an und fahren vor dem Schliessen wieder weg
-- Standplatz mit Markierungen, Bodengeräten (Treppen, Gepäckband, Bodenstromgerät, Schlepper mit Gepäckwagen, Bus), Terminal, Tower und Alpen, bei Tag oder nachts mit Flutlicht; Umgebung «Neutral» für einen ruhigen Hintergrund
-- Modus «Principles of Flight»: Das Flugzeug fliegt. Pfeile zeigen Auftrieb, Gewicht, Schub, Widerstand und Höhenleitwerkslast, Bögen zeigen Anstellwinkel, Längsneigung und Bahnwinkel, Marken zeigen Schwerpunkt, Druckpunkt, aerodynamischen Neutralpunkt und Neutralpunkt auf der MAC; Teilchen zeigen die Strömung um das Flügelprofil
+- Bewegliche Teile: Fahrwerk, Türen, RAT, APU, Klappen und Vorflügel, Spoiler und Ruder.
+- Principles of Flight: Das Flugzeug fliegt. Pfeile zeigen Auftrieb, Gewicht, Schub, Widerstand und Höhenleitwerkslast, Bögen zeigen Anstellwinkel, Längsneigung und Bahnwinkel, Marken zeigen Schwerpunkt, Druckpunkt, aerodynamischen Neutralpunkt und Neutralpunkt auf der MAC; Teilchen zeigen die Strömung um das Flügelprofil
 - 13 Lektionen: Kräfte und Gleichgewicht, Anstellwinkel, Längsneigung und Bahnwinkel, Auftrieb, Druckpunkt, Widerstand, Überziehen, Hochauftrieb, Kurvenflug, Längsstabilität, Machzahl und Verdichtungsstoss, Mach Tuck, Buffet-Grenzen und Coffin Corner, Steuerung um die drei Achsen. Jede mit Reglern, Flugwerten mit Warnungen (Stall, Buffet, Stick Shaker, MMO), Profilschnitt mit Druckverteilung und Stoss, Diagramm und «Merke für die Prüfung»
 - Oberfläche hell oder dunkel nach Einstellung des Systems, Bedienung mit Maus oder Touch, eigenes Layout fürs Handy
 
@@ -131,11 +144,11 @@ Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick
 
 ### Öffnen
 
-Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `e195-e2/index.html` im Browser zu öffnen. Die Seite lädt three.js (r147) und die Schriften Barlow und Montserrat aus dem Netz, braucht also eine Internetverbindung, aber keinen eigenen Server.
+Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `e195-e2/index.html` im Browser zu öffnen. Die Seite lädt three.js (r147) und die Schriften aus dem Netz, braucht also eine Internetverbindung, aber keinen eigenen Server.
 
 ### Bauen
 
-Die Quellen liegen in `e195-e2/src/`: `base_v2.html` ist das Grundmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Systeme und Bedienung), dazu kommen `sys.js` (Systemerklärungen), `livery.js` (Bemalung), `env.js` (Standplatz und Bodengeräte), `pof_model.js` (Aerodynamik), `lessons.js` (Lektionen) und `pof.js` (Flugmodus mit Pfeilen, Profilschnitt und Diagrammen).
+Die Quellen liegen in `e195-e2/src/`: `base_v2.html` ist das Grundmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Systeme und Bedienung), `rahmen_en.py` setzt den gemeinsamen Rahmen ein und übersetzt die Seite mit `english.json` ins Englische, dazu kommen `sys.js` (Systemerklärungen), `livery.js` (Bemalung), `env.js` (Standplatz und Bodengeräte), `pof_model.js` (Aerodynamik), `lessons.js` (Lektionen) und `pof.js` (Flugmodus mit Pfeilen, Profilschnitt und Diagrammen).
 
 ```sh
 python3 e195-e2/src/assemble.py e195-e2/index.html
@@ -147,9 +160,9 @@ fügt alles zu `e195-e2/index.html` zusammen.
 
 Lehrmodell, kein offizielles Material von Embraer und nicht für operative Zwecke. Rumpfkontur, Leitwerk, Fahrwerk, Türlagen und die Standlage am Boden (60 t) folgen den Zeichnungen und Tabellen im Airport Planning Manual der E-Jets E2 von Embraer; Leitungsführung, Sensor-, Antennen- und Geräteorte sowie Klappenwinkel sind schematisch, das Triebwerk ist ein Platzhalter. Die Systemerklärungen sind vereinfacht. Der Flugmodus rechnet mit der ISA-Atmosphäre und vereinfachter Aerodynamik mit plausiblen Werten, nicht mit Daten aus dem Flughandbuch; der Profilschnitt ist eine Joukowski-Näherung, Pfeile für Schub, Widerstand und Höhenleitwerkslast sind vergrössert. Standplatz, Terminal, Tower, Alpen und Bodengeräte sind frei gestaltet und zeigen keine echte Standplatzgeometrie des Flughafens Zürich.
 
-## Wettersystem 3D, Flugwetter in Lektionen
+## Wettersystem, Flugwetter in Lektionen
 
-`wettersystem/` ist ein interaktives 3D-Modell einer Wetterlage über Westeuropa und den Alpen: Tief mit Warm-, Kalt- und Okklusionsfront, zwei Hochdruckgebiete, eine Gewitterzelle, Südföhn, Jetstream mit CAT, Tropopause und Nullgradgrenze. Dazu kommen Lektionen für die ATPL-Theorie im Fach 050 Meteorologie, die Schritt für Schritt durchs Modell führen und mit Prüfungsfragen enden. Die Seite gibt es auf Deutsch und Englisch.
+`wettersystem/` ist ein interaktives 3D-Modell einer Wetterlage über Westeuropa und den Alpen: Tief mit Warm-, Kalt- und Okklusionsfront, zwei Hochdruckgebiete, eine Gewitterzelle, Südföhn, Jetstream mit CAT, Tropopause und Nullgradgrenze. Dazu kommen Lektionen für die ATPL-Theorie im Fach 050 Meteorologie, die Schritt für Schritt durchs Modell führen und mit Prüfungsfragen enden. Die Seite ist auf Englisch; die deutsche Fassung öffnet sich mit `#de` in der Adresse.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/wettersystem](https://djsunji.github.io/3dshizzl/wettersystem/)
 
@@ -157,7 +170,7 @@ Lehrmodell, kein offizielles Material von Embraer und nicht für operative Zweck
 - «Themen»: 14 Erklärungen zum Nachschlagen, geordnet nach Grundlagen, Druckgebilden, Fronten sowie Gefahren und Höhenwetter, mit Föhn-Rechner und Link zur passenden Lektion
 - «Ebenen»: alle Teile des Modells einzeln ein- und ausblenden, Höhe überhöhen, Querschnitte durch Kaltfront, Warmfront und Föhn, realistische Wolken mit Licht und Schatten oder einfache Wolken für schwächere Geräte
 - «Legende»: Frontsymbole, Farben im Modell, Wolken, METAR- und TAF-Codes, SIGMET und Significant Weather Chart, GAFOR und ISA-Tabelle
-- «Menü ausblenden» (Taste M): Das Modell füllt das ganze Bild, in einer Lektion bleibt unten eine Leiste zum Blättern (Pfeiltasten). Vollbild mit Taste F, wo der Browser es erlaubt
+- «Hide menu» (Taste M): Das Modell füllt das ganze Bild, in einer Lektion bleibt unten eine Leiste zum Blättern (Pfeiltasten). Vollbild mit Taste F, wo der Browser es erlaubt
 - Deutsch und Englisch (Knopf DE | EN), hell oder dunkel nach der Einstellung des Geräts, eigenes Layout fürs Handy
 - Die Adresse merkt sich Sprache und Stelle, Links führen also direkt zu einem Schritt, zum Beispiel `#de,l-foehn.2` zu Schritt 2 der Föhn-Lektion oder `#en,t-jet` zum Thema Jetstream auf Englisch
 

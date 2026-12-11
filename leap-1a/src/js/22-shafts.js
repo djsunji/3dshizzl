@@ -1,19 +1,19 @@
 /* ====================== WELLEN UND LAGER ====================== */
 c = comp({
-  id: 'n1', name: 'Niederdruckwelle (N1)', cat: 'Wellen und Lager', ata: '72-00', color: 0x4c8fd9, spool: 1, ex: [0, 0, 0], anchor: [1.52, 0.045, 0], lift: 20,
-  text: 'Die lange, dünne Welle läuft durch das ganze Triebwerk und verbindet die Niederdruckturbine mit Fan und Booster. Vorn steckt sie mit einer Verzahnung in der Fan-Welle. Sie dreht innerhalb der hohlen Hochdruckwelle, ohne sie zu berühren. Gelagert ist der Niederdruckläufer im Rollenlager Nr. 1, im Kugellager Nr. 2 und im Rollenlager Nr. 5.',
-  facts: [['Verbindet', 'Niederdruckturbine mit Fan und Booster'], ['Lager', 'Nr. 1 (Rolle), Nr. 2 (Kugel), Nr. 5 (Rolle)'], ['100 % N1', '3 856 min⁻¹'], ['Höchstdrehzahl', '3 894 min⁻¹ (101 %)']],
-  parts: ['Fan-Welle', 'Niederdruckwelle']
+  id: 'n1', name: 'Low-pressure shaft (N1)', cat: 'Shafts and bearings', ata: '72-00', color: 0x4c8fd9, spool: 1, ex: [0, 0, 0], anchor: [1.52, 0.045, 0], lift: 20,
+  text: 'The long, thin shaft runs through the whole engine and connects the low-pressure turbine with the fan and booster. At the front it engages the fan shaft with splines. It turns inside the hollow high-pressure shaft without touching it. The low-pressure rotor runs in roller bearing No. 1, ball bearing No. 2 and roller bearing No. 5.',
+  facts: [['Connects', 'low-pressure turbine with fan and booster'], ['Bearings', 'No. 1 (roller), No. 2 (ball), No. 5 (roller)'], ['100 % N1', '3,856 rpm'], ['Maximum speed', '3,894 rpm (101 %)']],
+  parts: ['Fan shaft', 'Low-pressure shaft']
 });
 m = c.mr(c.color, { metal: 0.85, rough: 0.3 });
 c.add(revolve([[0.23, 0.118], [0.34, 0.118], [0.40, 0.102], [0.47, 0.102], [0.62, 0.086], [0.75, 0.076], [0.83, 0.076], [0.90, 0.064], [1.0, 0.060], [1.0, 0.049], [0.90, 0.053], [0.83, 0.064], [0.75, 0.064], [0.62, 0.074], [0.47, 0.090], [0.40, 0.090], [0.34, 0.105], [0.23, 0.105]], { seg: 48 }), m);
 c.add(revolve([[0.86, 0.045], [3.035, 0.045], [3.045, 0.054], [3.13, 0.054], [3.14, 0.045], [3.14, 0.033], [0.86, 0.033]], { seg: 40 }), c.mr(0x3f7fc6, { metal: 0.85, rough: 0.3 }));
 
 c = comp({
-  id: 'n2', name: 'Hochdruckwelle (N2)', cat: 'Wellen und Lager', ata: '72-00', color: 0xe27b3b, spool: 2, ex: [0.9, 0, 0], anchor: [1.95, 0.108, 0], lift: 46,
-  text: 'Die kurze, steife Hohlwelle verbindet die Hochdruckturbine mit dem Hochdruckverdichter. Zusammen mit der Brennkammer bilden sie das Kerntriebwerk, den Gasgenerator. Vorn sitzt das Kegelrad des Inlet Gearbox, das über die Radialwelle den Hilfsgeräteträger antreibt und beim Anlassen in umgekehrter Richtung den Läufer hochdreht. Gelagert ist der Hochdruckläufer vorn im Kugel- und im Rollenlager Nr. 3 und hinten im Rollenlager Nr. 4.',
-  facts: [['Verbindet', 'Hochdruckturbine mit Hochdruckverdichter'], ['Lager', 'Nr. 3 (Kugel und Rolle), Nr. 4 (Rolle)'], ['100 % N2', '16 645 min⁻¹'], ['Höchstdrehzahl', '19 391 min⁻¹ (116,5 %)']],
-  parts: ['Vordere Welle', 'Dichtungstrommel (CDP)', 'Hintere Welle']
+  id: 'n2', name: 'High-pressure shaft (N2)', cat: 'Shafts and bearings', ata: '72-00', color: 0xe27b3b, spool: 2, ex: [0.9, 0, 0], anchor: [1.95, 0.108, 0], lift: 46,
+  text: 'The short, stiff hollow shaft connects the high-pressure turbine with the high-pressure compressor. Together with the combustor they form the core engine, the gas generator. At the front sits the bevel gear of the inlet gearbox, which drives the accessory gearbox through the radial drive shaft and, during start, turns the rotor in the opposite direction of power flow. The high-pressure rotor runs at the front in ball and roller bearing No. 3 and at the rear in roller bearing No. 4.',
+  facts: [['Connects', 'high-pressure turbine with high-pressure compressor'], ['Bearings', 'No. 3 (ball and roller), No. 4 (roller)'], ['100 % N2', '16,645 rpm'], ['Maximum speed', '19,391 rpm (116.5 %)']],
+  parts: ['Forward shaft', 'Seal drum (CDP)', 'Aft shaft']
 });
 m = c.mr(c.color, { metal: 0.85, rough: 0.3 });
 c.add(revolve([[0.985, 0.064], [0.985, 0.080], [1.075, 0.080], [1.118, 0.102], [1.118, 0.090], [1.08, 0.068], [1.0, 0.064]], { seg: 48 }), m);
@@ -21,9 +21,9 @@ c.add(revolve([[1.776, 0.176], [1.80, 0.176], [1.86, 0.112], [2.05, 0.112], [2.1
 c.add(revolve([[2.2225, 0.14], [2.235, 0.14], [2.30, 0.074], [2.385, 0.074], [2.385, 0.060], [2.292, 0.060], [2.2225, 0.126]], { seg: 48 }), m);
 
 c = comp({
-  id: 'brg', name: 'Hauptlager und Lagerkammern', cat: 'Wellen und Lager', ata: '72-00 / 79', color: 0xf3c44f, ex: [0, 0, 0], anchor: [0.435, 0.14, 0], lift: 34,
-  text: 'Sechs Wälzlager tragen die beiden Läufer. Kugellager nehmen den Axialschub auf, Rollenlager lassen die Wärmedehnung der Wellen zu. Die Lager sitzen in drei abgedichteten Kammern: Kammer A vorn im Fan-Rahmen, Kammer B im Turbinenzwischengehäuse und Kammer C im hinteren Turbinengehäuse. Öl schmiert und kühlt sie, Sperrluft hält es in den Kammern.',
-  facts: [['Nr. 1', 'Rollenlager, Fan-Welle (Kammer A)'], ['Nr. 2', 'Kugellager, Fan-Welle (Kammer A)'], ['Nr. 3', 'Kugel- und Rollenlager, HP vorn (Kammer A)'], ['Nr. 4', 'Rollenlager, HP hinten (Kammer B)'], ['Nr. 5', 'Rollenlager, LP hinten (Kammer C)'], ['Schwingungsaufnehmer', 'am Lager Nr. 1 und am TCF']]
+  id: 'brg', name: 'Main bearings and sumps', cat: 'Shafts and bearings', ata: '72-00 / 79', color: 0xf3c44f, ex: [0, 0, 0], anchor: [0.435, 0.14, 0], lift: 34,
+  text: 'Six rolling bearings carry the two rotors. Ball bearings take the axial thrust, roller bearings allow for the thermal expansion of the shafts. The bearings sit in three sealed sumps: sump A at the front in the fan frame, sump B in the turbine centre frame and sump C in the turbine rear frame. Oil lubricates and cools them, and seal pressurisation air keeps it inside the sumps.',
+  facts: [['No. 1', 'Roller bearing, fan shaft (sump A)'], ['No. 2', 'Ball bearing, fan shaft (sump A)'], ['No. 3', 'Ball and roller bearing, HP forward (sump A)'], ['No. 4', 'Roller bearing, HP aft (sump B)'], ['No. 5', 'Roller bearing, LP aft (sump C)'], ['Vibration sensors', 'at bearing No. 1 and on the TCF']]
 });
 (function () {
   const mIn = c.mr(0xd9b040, { metal: 0.9, rough: 0.28 }), mOut = c.ms(0xd9b040, { metal: 0.9, rough: 0.28 }), mB = c.mr(0xf6e7b4, { metal: 0.95, rough: 0.2 });

@@ -8,10 +8,10 @@ const H_AGB = 7.8;   // Uhrposition der Hilfsgeräte-Antriebsgruppe ("8 Uhr")
 })();
 
 c = comp({
-  id: 'agb', name: 'Hilfsgeräteträger mit Antrieb', cat: 'Anbaugeräte und Systeme', ata: '72-60', color: 0x7f8b97, ex: [-0.5, -1.0, 1.4], anchor: [0.62, 1.2, 8], lift: 30, label: false,
-  text: 'Vorn an der Hochdruckwelle sitzt ein Kegelradgetriebe (Inlet Gearbox). Von dort führt die Radialwelle durch eine Strebe des Fan-Rahmens nach aussen zum Umlenkgetriebe (Transfer Gearbox) und weiter in den Hilfsgeräteträger (Accessory Gearbox) auf 8-Uhr-Position. Dort werden Generator, Hydraulikpumpe, Kraftstoffpumpe, Schmierstoffeinheit und der Wechselstromgenerator der Regelrechner angetrieben. Beim Anlassen läuft der Kraftfluss umgekehrt: Der Luftstarter dreht über dieselbe Wellenkette den Hochdruckläufer hoch.',
-  facts: [['Lage', 'Fan-Rahmen, 8 Uhr (linke Seite)'], ['Vorderseite', 'Luftstarter, Generator (IDG), Hydraulikpumpe, Handkurbelanschluss'], ['Rückseite', 'Kraftstoffpumpe, Schmierstoffeinheit, PMA'], ['N2-Geber', 'am Verbindungsrohr TGB zu AGB'], ['Antrieb', 'Hochdruckwelle (N2)']],
-  parts: ['Inlet Gearbox (IGB)', 'Radialwelle (RDS)', 'Transfer Gearbox (TGB)', 'Accessory Gearbox (AGB)', 'Generator (IDG)', 'Hydraulikpumpe', 'PMA']
+  id: 'agb', name: 'Accessory gearbox and drive', cat: 'Accessories and systems', ata: '72-60', color: 0x7f8b97, ex: [-0.5, -1.0, 1.4], anchor: [0.62, 1.2, 8], lift: 30, label: false,
+  text: 'A bevel gearbox (inlet gearbox) sits at the front of the high-pressure shaft. From there the radial drive shaft runs outwards through a strut of the fan frame to the transfer gearbox and on to the accessory gearbox at the 8 o\'clock position. It drives the generator, hydraulic pump, fuel pump, lubrication unit and the alternator of the engine control computers. During start the power flows the other way: the air starter turns the high-pressure rotor through the same chain of shafts.',
+  facts: [['Location', 'fan frame, 8 o\'clock (left side)'], ['Front face', 'air starter, generator (IDG), hydraulic pump, hand cranking pad'], ['Rear face', 'fuel pump, lubrication unit, PMA'], ['N2 sensor', 'on the TGB to AGB connecting tube'], ['Drive', 'High-pressure shaft (N2)']],
+  parts: ['Inlet gearbox (IGB)', 'Radial drive shaft (RDS)', 'Transfer gearbox (TGB)', 'Accessory gearbox (AGB)', 'Generator (IDG)', 'Hydraulic pump', 'PMA']
 });
 (function () {
   const mG = c.ms(c.color, { metal: 0.6, rough: 0.5 }), mSh = c.ms(0xd3dadf, { metal: 0.9, rough: 0.25 });
@@ -28,10 +28,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'start', name: 'Anlasssystem', cat: 'Anbaugeräte und Systeme', ata: '80', color: 0xf08a3c, ex: [-0.5, -1.0, 1.4], anchor: [0.59, 1.2, 7], lift: 30, label: false,
-  text: 'Druckluft aus dem Hilfstriebwerk, vom anderen Triebwerk oder von einem Bodengerät strömt durch die Leitung an der linken Seite zum Starterventil und weiter in den Luftstarter. Dessen Turbine dreht über Hilfsgeräteträger und Radialwelle den Hochdruckläufer hoch. Im automatischen Start zündet die Regelung bei 15 % N2 und gibt bei 20 % N2 Kraftstoff frei. Bei 55 % N2 schaltet die Zündung ab, bei 60 % N2 schliesst das Starterventil.',
-  facts: [['Luftstarter (ATS)', 'Vorderseite AGB, 7 Uhr'], ['Starterventil (SAV)', 'Klappenventil, elektrisch gesteuert, pneumatisch betätigt'], ['Zündung ein', '15 % N2'], ['Kraftstoff ein', '20 % N2'], ['Zündung aus', '55 % N2'], ['Starterventil zu', '60 % N2'], ['Trockenlauf', 'begrenzt auf 30 % N2']],
-  parts: ['Luftstarter', 'Starterventil', 'Starterluftleitung']
+  id: 'start', name: 'Starting system', cat: 'Accessories and systems', ata: '80', color: 0xf08a3c, ex: [-0.5, -1.0, 1.4], anchor: [0.59, 1.2, 7], lift: 30, label: false,
+  text: 'Compressed air from the APU, from the other engine or from a ground cart flows through the duct on the left side to the starter valve and on into the air starter. Its turbine turns the high-pressure rotor through the accessory gearbox and the radial drive shaft. In an automatic start the control switches on ignition at 15 % N2 and opens the fuel at 20 % N2. Ignition switches off at 55 % N2, and the starter valve closes at 60 % N2.',
+  facts: [['Air turbine starter (ATS)', 'front face of the AGB, 7 o\'clock'], ['Starter air valve (SAV)', 'butterfly valve, electrically controlled, pneumatically operated'], ['Ignition on', '15 % N2'], ['Fuel on', '20 % N2'], ['Ignition off', '55 % N2'], ['Starter valve closed', '60 % N2'], ['Dry motoring', 'limited to 30 % N2']],
+  parts: ['Air starter', 'Starter valve', 'Starter air duct']
 });
 (function () {
   const mD = c.mp(c.color, { metal: 0.7, rough: 0.35 });
@@ -42,10 +42,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'eec', name: 'Regelrechner (FADEC)', cat: 'Anbaugeräte und Systeme', ata: '73-20', color: 0x45525f, ex: [-0.6, 0.9, -1.4], anchor: [0.52, 1.13, 1.5], lift: 34, label: false,
-  text: 'Die volldigitale Triebwerksregelung besteht aus zwei getrennten Rechnern, EEC A und EEC B, die sich gegenseitig überwachen. Sie steuern Kraftstoffmenge, Verstellleitschaufeln, Abblaseventile, Spaltregelung, Start und Schubumkehr. Das Druckmessgerät (PSS) liefert ihnen die Drücke, am PSS steckt auch der Kodierstecker mit der Schubstufe des Triebwerks. Im Betrieb versorgt ein eigener Generator am Hilfsgeräteträger die Rechner, sobald N2 über 8 % liegt.',
-  facts: [['EEC A und B', 'rechtes Fan-Gehäuse, 1 und 2 Uhr'], ['Druckmessgerät (PSS)', '4 Uhr'], ['Stromversorgung', 'PMA ab 8 % N2, darunter 28 V Bordnetz'], ['Schubstufe', 'Kodierstecker (Data Entry Plug)'], ['Schnittstelle zum Flugzeug', 'Engine Interface Unit im Avionikraum']],
-  parts: ['EEC A', 'EEC B', 'Druckmessgerät (PSS)']
+  id: 'eec', name: 'Engine control (FADEC)', cat: 'Accessories and systems', ata: '73-20', color: 0x45525f, ex: [-0.6, 0.9, -1.4], anchor: [0.52, 1.13, 1.5], lift: 34, label: false,
+  text: 'The full authority digital engine control consists of two separate computers, EEC A and EEC B, which monitor each other. They control fuel flow, variable stator vanes, bleed valves, clearance control, start and thrust reverser. The pressure sensor unit (PSS) supplies the pressures, and the data entry plug with the engine\'s thrust rating is also fitted on it. In operation a dedicated alternator on the accessory gearbox powers the computers once N2 is above 8 %.',
+  facts: [['EEC A and B', 'right fan case, 1 and 2 o\'clock'], ['Pressure sensor unit (PSS)', '4 o\'clock'], ['Power supply', 'PMA above 8 % N2, below that 28 V aircraft power'], ['Thrust rating', 'data entry plug'], ['Interface to the aircraft', 'engine interface unit in the avionics bay']],
+  parts: ['EEC A', 'EEC B', 'Pressure sensor unit (PSS)']
 });
 (function () {
   const mB = c.ms(c.color, { metal: 0.5, rough: 0.5 }), mC = c.ms(0x6fbf73, { metal: 0.4, rough: 0.5 });
@@ -61,10 +61,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'oil', name: 'Ölsystem', cat: 'Anbaugeräte und Systeme', ata: '79', color: 0xe3b53a, ex: [-0.6, -0.9, -1.4], anchor: [0.52, 1.2, 3], lift: 30, label: false,
-  text: 'Der Öltank sitzt rechts am Fan-Gehäuse. Die Schmierstoffeinheit am Hilfsgeräteträger enthält die Druckpumpe und die Rückförderpumpen. Sie drückt Öl zu den Lagern in den drei Lagerkammern und zu den Getrieben und saugt es wieder ab. Das heisse Rücklauföl gibt seine Wärme im Wärmetauscher an den Kraftstoff ab und wärmt ihn vor, weitere Kühler liegen im Nebenstromkanal. Die Regelrechner überwachen Öldruck, Öltemperatur und Filterverschmutzung.',
-  facts: [['Öltank', 'rechtes Fan-Gehäuse, 3 Uhr'], ['Schmierstoffeinheit', 'Rückseite AGB'], ['Öltemperatur', 'max. 140 °C, kurzzeitig 155 °C'], ['Öldruck im Leerlauf', 'min. 1,2 bar Differenzdruck'], ['Lagerkammern', 'A (vorn), B (TCF), C (TRF)']],
-  parts: ['Öltank', 'Schmierstoffeinheit', 'Kraftstoff-Öl-Wärmetauscher', 'Ölleitungen']
+  id: 'oil', name: 'Oil system', cat: 'Accessories and systems', ata: '79', color: 0xe3b53a, ex: [-0.6, -0.9, -1.4], anchor: [0.52, 1.2, 3], lift: 30, label: false,
+  text: 'The oil tank sits on the right of the fan case. The lubrication unit on the accessory gearbox contains the pressure pump and the scavenge pumps. It pumps oil to the bearings in the three sumps and to the gearboxes and sucks it back. In the heat exchanger the hot return oil gives its heat to the fuel and preheats it; further coolers sit in the bypass duct. The engine control computers monitor oil pressure, oil temperature and filter clogging.',
+  facts: [['Oil tank', 'right fan case, 3 o\'clock'], ['Lubrication unit', 'rear face of the AGB'], ['Oil temperature', 'max. 140 °C, briefly 155 °C'], ['Oil pressure at idle', 'min. 1.2 bar differential pressure'], ['Bearing sumps', 'A (forward), B (TCF), C (TRF)']],
+  parts: ['Oil tank', 'Lubrication unit', 'Fuel-oil heat exchanger', 'Oil lines']
 });
 (function () {
   const mT = c.ms(c.color, { metal: 0.6, rough: 0.38 }), mP = c.mp(0xd9a92e, { metal: 0.6, rough: 0.4 });
@@ -85,10 +85,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fuel', name: 'Kraftstoffsystem', cat: 'Anbaugeräte und Systeme', ata: '73', color: 0xd13a3a, ex: [0.3, -1.1, 1.3], anchor: [0.93, 1.25, 8.6], lift: 30, label: false,
-  text: 'Die Kraftstoffpumpe am Hilfsgeräteträger besteht aus einer Vorförderstufe und einer Zahnradpumpe. Der Kraftstoff kühlt unterwegs das Öl, wird gefiltert und in der Zumesseinheit (FMU) dosiert. Der Durchflussmesser am Kern erfasst die Menge. Das Verteilventil am Hochdruckverdichter (Split Control Unit) teilt den Kraftstoff auf drei Ringleitungen auf, die die 19 Düsen der Brennkammer speisen. Unter Druck stehender Kraftstoff dient ausserdem als Stellflüssigkeit für Leitschaufeln, Abblaseklappen und Kühlluftventile.',
-  facts: [['Pumpe', 'Rückseite AGB, links im Fan-Raum'], ['Zumesseinheit (FMU)', 'Zumessventil und Hochdruck-Absperrventil'], ['Verteilventil (SCU/SVA)', 'HPC-Gehäuse, 7 Uhr'], ['Durchflussmesser', 'Kern, 5 Uhr'], ['Ringleitungen', '3'], ['Düsen', '19'], ['Leerlauf', 'ca. 227 kg/h']],
-  parts: ['Kraftstoffpumpe', 'Filter', 'Zumesseinheit (FMU)', 'Durchflussmesser', 'Verteilventil (SCU/SVA)', 'Ringleitungen']
+  id: 'fuel', name: 'Fuel system', cat: 'Accessories and systems', ata: '73', color: 0xd13a3a, ex: [0.3, -1.1, 1.3], anchor: [0.93, 1.25, 8.6], lift: 30, label: false,
+  text: 'The fuel pump on the accessory gearbox consists of a boost stage and a gear pump. On its way the fuel cools the oil, is filtered and metered in the fuel metering unit (FMU). The flowmeter on the core measures the quantity. The split control unit on the high-pressure compressor divides the fuel between three manifolds that feed the 19 nozzles of the combustor. Pressurised fuel is also used as the actuating fluid for vanes, bleed valves and cooling air valves.',
+  facts: [['Pump', 'rear face of the AGB, left in the fan compartment'], ['Fuel metering unit (FMU)', 'metering valve and high-pressure shut-off valve'], ['Split control unit (SCU/SVA)', 'HPC case, 7 o\'clock'], ['Flowmeter', 'core, 5 o\'clock'], ['Manifolds', '3'], ['Nozzles', '19'], ['Idle', 'approx. 227 kg/h']],
+  parts: ['Fuel pump', 'Filter', 'Fuel metering unit (FMU)', 'Flowmeter', 'Split control unit (SCU/SVA)', 'Manifolds']
 });
 (function () {
   const mU = c.ms(0xb5332f, { metal: 0.6, rough: 0.42 }), mP = c.mp(c.color, { metal: 0.6, rough: 0.38 });
@@ -110,10 +110,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'ign', name: 'Zündanlage', cat: 'Anbaugeräte und Systeme', ata: '74', color: 0xa173e0, ex: [0.9, -1.0, 0.6], anchor: [1.93, 0.42, 7], lift: 30, label: false,
-  text: 'Zwei voneinander unabhängige Zündkreise: Jeder besteht aus einem Zündgerät unten am Hochdruckverdichter, einem abgeschirmten Zündkabel und einer Zündkerze in der Brennkammer. Kreis A hängt an der Notstromschiene, Kreis B an der normalen Bordnetzschiene. Am Boden startet die Regelung abwechselnd mit einem der beiden Kreise. Erkennt sie ein Flammenabreissen, schaltet sie beide von selbst ein.',
-  facts: [['Zündkerzen', '2, Brennkammer 5 und 7 Uhr'], ['Zündgeräte', '2, HPC-Gehäuse 6 Uhr'], ['Versorgung', '115 V Wechselstrom'], ['Zündung beim Start', '15 % bis 55 % N2']],
-  parts: ['Zündgeräte', 'Zündkabel', 'Zündkerzen']
+  id: 'ign', name: 'Ignition system', cat: 'Accessories and systems', ata: '74', color: 0xa173e0, ex: [0.9, -1.0, 0.6], anchor: [1.93, 0.42, 7], lift: 30, label: false,
+  text: 'Two independent ignition circuits: each consists of an ignition exciter low on the high-pressure compressor, a shielded ignition lead and an igniter plug in the combustor. Circuit A is supplied from the emergency busbar, circuit B from the normal busbar. On the ground the control alternates between the two circuits for each start. If it detects a flame-out, it switches both on automatically.',
+  facts: [['Igniter plugs', '2, combustor 5 and 7 o\'clock'], ['Ignition exciters', '2, HPC case 6 o\'clock'], ['Supply', '115 V AC'], ['Ignition during start', '15 % to 55 % N2']],
+  parts: ['Ignition exciters', 'Ignition leads', 'Igniter plugs']
 });
 (function () {
   const mU = c.ms(0x7e55bd, { metal: 0.6, rough: 0.42 }), mP = c.mp(c.color, { metal: 0.5, rough: 0.4 });
@@ -125,10 +125,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'bleed', name: 'Zapfluft und Verdichterregelung', cat: 'Anbaugeräte und Systeme', ata: '36 / 75 / 30', color: 0x9cc4e4, ex: [0.5, 1.1, -1.2], anchor: [1.55, 0.5, 0.6], lift: 40, label: false,
-  text: 'Aus dem Hochdruckverdichter wird Luft für mehrere Aufgaben entnommen. Die Zapfluft für Klimaanlage, Druckkabine und Flügelenteisung kommt im Normalfall aus der 4. Stufe, bei niedriger Leistung aus der 10. Stufe, und strömt durch den Pylon zum Vorkühler. Das Transientenventil (TBV) bläst Luft der 10. Stufe in den Abgasstrom ab und entlastet so den Verdichter beim Beschleunigen und Verzögern. Das Startabblase- und Booster-Enteisungsventil (SB/BAIV) nutzt Luft der 7. Stufe: Sie entlastet den Verdichter beim Start und heizt den Strömungsteiler. Eine weitere Leitung führt heisse Luft durch den Fan-Raum auf 4-Uhr-Position zur Einlauflippe.',
-  facts: [['Kabinenzapfluft', '4. Stufe (normal), 10. Stufe (niedrige Leistung)'], ['Transientenventil (TBV)', '10. Stufe'], ['SB/BAIV', '7. Stufe'], ['Einlaufenteisung', '2 Regelventile, Leitung auf 4 Uhr'], ['Kühlung TCF', '4. Stufe'], ['Kühlung HPT', '7. und 10. Stufe']],
-  parts: ['Zapfluftleitungen zum Pylon', 'Transientenventil (TBV)', 'SB/BAI-Ventil', 'Leitung zur Einlaufenteisung']
+  id: 'bleed', name: 'Bleed air and compressor control', cat: 'Accessories and systems', ata: '36 / 75 / 30', color: 0x9cc4e4, ex: [0.5, 1.1, -1.2], anchor: [1.55, 0.5, 0.6], lift: 40, label: false,
+  text: 'Air is taken from the high-pressure compressor for several tasks. Bleed air for air conditioning, pressurisation and wing anti-ice normally comes from stage 4, at low power from stage 10, and flows through the pylon to the precooler. The transient bleed valve (TBV) dumps stage 10 air into the exhaust stream and so relieves the compressor during acceleration and deceleration. The start bleed and booster anti-ice valve (SB/BAIV) uses stage 7 air: it relieves the compressor during start and heats the flow splitter. A further duct leads hot air through the fan compartment at the 4 o\'clock position to the intake lip.',
+  facts: [['Cabin bleed air', 'stage 4 (normal), stage 10 (low power)'], ['Transient bleed valve (TBV)', 'stage 10'], ['SB/BAIV', 'stage 7'], ['Intake anti-ice', '2 control valves, duct at 4 o\'clock'], ['TCF cooling', 'stage 4'], ['HPT cooling', 'stages 7 and 10']],
+  parts: ['Bleed ducts to the pylon', 'Transient bleed valve (TBV)', 'SB/BAI valve', 'Intake anti-ice duct']
 });
 (function () {
   const mP = c.mp(c.color, { metal: 0.8, rough: 0.3 }), mV = c.ms(0x6f9fc4, { metal: 0.7, rough: 0.4 });
@@ -146,10 +146,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'acc', name: 'Spaltregelung und Turbinenkühlung', cat: 'Anbaugeräte und Systeme', ata: '75-20', color: 0x7ed0b8, ex: [1.9, -1.0, 0.9], anchor: [2.76, 0.54, 8.5], lift: 30, label: false,
-  text: 'Turbinengehäuse dehnen sich bei Hitze aus, der Spalt über den Schaufelspitzen wird grösser und Wirkungsgrad geht verloren. Die aktive Spaltregelung bläst deshalb kühle Fan-Luft von aussen auf die Gehäuse von Hochdruck- und Niederdruckturbine (HPTACC, LPTACC), sodass sie sich im Reiseflug eng um die Laufräder legen. Zwei gleiche Klappenventile dosieren die Luft. Zusätzlich regeln zwei Ventile die Kühlluft für die Schaufeln der ersten Hochdruckturbinenstufe (Modulated Turbine Cooling).',
-  facts: [['HPTACC', 'Fan-Luft auf das HPT-Gehäuse'], ['LPTACC', 'Fan-Luft über Ringrohre auf das LPT-Gehäuse'], ['Ventile', '2 gleiche Klappenventile, mit Kraftstoffdruck betätigt'], ['MTC', '2 Ventile, Luft der 10. Stufe für die HPT-Schaufeln']],
-  parts: ['HPTACC-Ventil und Verteiler', 'LPTACC-Ventil und Ringrohre', 'MTC-Ventile']
+  id: 'acc', name: 'Clearance control and turbine cooling', cat: 'Accessories and systems', ata: '75-20', color: 0x7ed0b8, ex: [1.9, -1.0, 0.9], anchor: [2.76, 0.54, 8.5], lift: 30, label: false,
+  text: 'Turbine cases expand when hot, the gap above the blade tips grows and efficiency is lost. Active clearance control therefore blows cool fan air onto the outside of the high- and low-pressure turbine cases (HPTACC, LPTACC), so that in cruise they close in tightly around the rotors. Two identical butterfly valves meter the air. In addition, two valves control the cooling air for the blades of the first high-pressure turbine stage (modulated turbine cooling).',
+  facts: [['HPTACC', 'fan air onto the HPT case'], ['LPTACC', 'fan air through spray tubes onto the LPT case'], ['Valves', '2 identical butterfly valves, operated by fuel pressure'], ['MTC', '2 valves, stage 10 air for the HPT blades']],
+  parts: ['HPTACC valve and manifold', 'LPTACC valve and spray tubes', 'MTC valves']
 });
 (function () {
   const mP = c.mp(c.color, { metal: 0.75, rough: 0.32 }), mV = c.ms(0x4fa58c, { metal: 0.7, rough: 0.4 });
@@ -164,10 +164,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'sens', name: 'Sensoren', cat: 'Anbaugeräte und Systeme', ata: '77 / 73-21', color: 0xff4fa3, ex: [0, 0, 0], anchor: [2.455, 0.47, 0.75], lift: 34, label: false,
-  text: 'Die Regelrechner brauchen Drehzahlen, Temperaturen und Drücke entlang des ganzen Triebwerks, die meisten davon doppelt gemessen. Im Cockpit erscheinen N1, Abgastemperatur (EGT), N2 und Kraftstoffdurchfluss. Die EGT wird nicht am Brennkammeraustritt gemessen, wo es zu heiss wäre, sondern mit acht Fühlern am Eintritt der Niederdruckturbine (Station 48). Zwei Schwingungsaufnehmer überwachen die Unwucht der Läufer.',
-  facts: [['T12', 'Einlauf, 1 Uhr'], ['T25', 'Fan Hub, 3 Uhr (Eintritt HPC)'], ['T3', 'Austritt HPC, 8 Uhr'], ['T48 (EGT)', '8 Fühler am Eintritt der Niederdruckturbine'], ['EGT-Grenze beim Start', '1 060 °C'], ['N1-Geber', 'in einer Strebe des Fan-Rahmens'], ['N2-Geber', 'am Verbindungsrohr TGB zu AGB'], ['Schwingung', 'Lager Nr. 1 und TCF']],
-  parts: ['T12', 'T25', 'T3', 'EGT-Fühler (T48)', 'N1-Geber', 'N2-Geber', 'Schwingungsaufnehmer']
+  id: 'sens', name: 'Sensors', cat: 'Accessories and systems', ata: '77 / 73-21', color: 0xff4fa3, ex: [0, 0, 0], anchor: [2.455, 0.47, 0.75], lift: 34, label: false,
+  text: 'The engine control computers need speeds, temperatures and pressures along the whole engine, most of them measured twice. The cockpit shows N1, exhaust gas temperature (EGT), N2 and fuel flow. EGT is not measured at the combustor exit, where it would be too hot, but by eight probes at the inlet of the low-pressure turbine (station 48). Two vibration sensors monitor the rotor unbalance.',
+  facts: [['T12', 'intake, 1 o\'clock'], ['T25', 'fan hub, 3 o\'clock (HPC inlet)'], ['T3', 'HPC exit, 8 o\'clock'], ['T48 (EGT)', '8 probes at the low-pressure turbine inlet'], ['EGT limit at take-off', '1 060 °C'], ['N1 sensor', 'in a strut of the fan frame'], ['N2 sensor', 'on the TGB to AGB connecting tube'], ['Vibration', 'bearing No. 1 and TCF']],
+  parts: ['T12', 'T25', 'T3', 'EGT probes (T48)', 'N1 sensor', 'N2 sensor', 'Vibration sensors']
 });
 (function () {
   const mS = c.ms(c.color, { metal: 0.4, rough: 0.4, glow: 0x5a0f33, gi: 1 });
@@ -187,10 +187,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fire', name: 'Brandmeldung', cat: 'Anbaugeräte und Systeme', ata: '26', color: 0xff8c5a, ex: [0.9, -1.0, -0.6], anchor: [2.0, 0.44, 4], lift: 30, label: false,
-  text: 'Zwei parallele Fühlerschleifen (A und B) überwachen die Brandzonen des Triebwerks: den Fan-Raum mit dem Hilfsgeräteträger, die Kernzone und den Pylonbereich. Die dünnen, gasgefüllten Fühlerrohre reagieren auf Hitze: Der Innendruck steigt und schaltet einen Druckschalter. Melden beide Schleifen Feuer, wird im Cockpit Feueralarm ausgelöst. Die beiden Löschmittelflaschen für das Triebwerk sitzen im Pylon.',
-  facts: [['Schleifen', '2 (A und B), parallel verlegt'], ['Überwachte Zonen', 'Fan-Raum, Kernzone, Pylon'], ['Prinzip', 'gasgefülltes Fühlerrohr mit Druckschalter'], ['Löschflaschen', '2, im Pylon']],
-  parts: ['Fühlerschleifen im Fan-Raum', 'Fühlerschleifen in der Kernzone']
+  id: 'fire', name: 'Fire detection', cat: 'Accessories and systems', ata: '26', color: 0xff8c5a, ex: [0.9, -1.0, -0.6], anchor: [2.0, 0.44, 4], lift: 30, label: false,
+  text: 'Two parallel detection loops (A and B) monitor the engine fire zones: the fan compartment with the accessory gearbox, the core compartment and the pylon area. The thin, gas-filled sensing tubes react to heat: the internal pressure rises and operates a pressure switch. If both loops detect fire, the fire warning is triggered in the cockpit. The two extinguisher bottles for the engine sit in the pylon.',
+  facts: [['Loops', '2 (A and B), routed in parallel'], ['Monitored zones', 'fan compartment, core compartment, pylon'], ['Principle', 'gas-filled sensing tube with pressure switch'], ['Extinguisher bottles', '2, in the pylon']],
+  parts: ['Detection loops in the fan compartment', 'Detection loops in the core compartment']
 });
 (function () {
   const mP = c.mp(c.color, { metal: 0.4, rough: 0.4 });
@@ -205,10 +205,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'mounts', name: 'Triebwerksaufhängung', cat: 'Gondel', ata: '71-20', color: 0xc9a25a, ex: [0, 1.6, 0], anchor: [1.22, 0.9, 0], lift: 44, label: false,
-  text: 'Zwei Aufhängungen verbinden das Triebwerk mit dem Pylon. Die vordere greift oben an der Nabe des Fan-Rahmens an: ein Lagerbock auf 12-Uhr-Position, der vordere Hauptträger, ein Ausgleichsbalken und zwei Schubstreben, die den Schub von beiden Seiten der Nabe einleiten. Die hintere Aufhängung hängt das hintere Turbinengehäuse über zwei Lenker und einen Sicherungspunkt an. Jeder Träger ist mit vier Zugbolzen und Scherstiften am Pylon befestigt.',
-  facts: [['Vorn', 'Fan Hub, 12 Uhr: Hauptträger, Ausgleichsbalken, 2 Schubstreben'], ['Hinten', 'TRF, 12 Uhr: 2 Lenker, 1 Sicherungspunkt'], ['Am Pylon', 'je 4 Zugbolzen und Scherstifte']],
-  parts: ['Vordere Aufhängung', 'Schubstreben', 'Hintere Aufhängung']
+  id: 'mounts', name: 'Engine mounts', cat: 'Nacelle', ata: '71-20', color: 0xc9a25a, ex: [0, 1.6, 0], anchor: [1.22, 0.9, 0], lift: 44, label: false,
+  text: 'Two mounts connect the engine to the pylon. The forward mount attaches at the top of the fan frame hub: a clevis at the 12 o\'clock position, the forward mount beam, a whiffletree and two thrust links that transmit the thrust from both sides of the hub. The aft mount hangs the turbine rear frame on two links and a fail-safe point. Each beam is attached to the pylon with four tension bolts and shear pins.',
+  facts: [['Forward', 'fan hub, 12 o\'clock: mount beam, whiffletree, 2 thrust links'], ['Aft', 'TRF, 12 o\'clock: 2 links, 1 fail-safe point'], ['On the pylon', '4 tension bolts and shear pins each']],
+  parts: ['Forward mount', 'Thrust links', 'Aft mount']
 });
 (function () {
   const mM = makeMat(c.color, { metal: 0.85, rough: 0.35 }); c.mats.push(mM);
@@ -229,10 +229,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'pylon', name: 'Pylon', cat: 'Gondel', ata: '54', color: 0xc3cad1, vis: false, ex: [0, 2.2, 0], anchor: [2.2, 1.6, 0], lift: 30,
-  text: 'Der Pylon verbindet das Triebwerk mit dem Flügel und überträgt Schub, Gewicht und Drehmoment. Durch ihn laufen Kraftstoff, Zapfluft, Hydraulik und Kabel. Sein unterer Teil teilt als obere Trennwand den Nebenstromkanal zwischen den beiden Hälften der hinteren Gondel. Im Modell ist er als Stumpf bis kurz unter den Flügel dargestellt.',
-  facts: [['Trägt', 'Fan-Verkleidung und Gondelhälften (Scharniere)'], ['Leitungen', 'Kraftstoff, Zapfluft, Hydraulik, Elektrik'], ['Im Pylon', 'Vorkühler der Zapfluft, Löschmittelflaschen']],
-  parts: ['Pylonkörper', 'Obere Trennwand', 'Zapfluftleitung zum Vorkühler']
+  id: 'pylon', name: 'Pylon', cat: 'Nacelle', ata: '54', color: 0xc3cad1, vis: false, ex: [0, 2.2, 0], anchor: [2.2, 1.6, 0], lift: 30,
+  text: 'The pylon connects the engine to the wing and transmits thrust, weight and torque. Fuel, bleed air, hydraulics and wiring run through it. Its lower part, the upper bifurcation, divides the bypass duct between the two halves of the aft nacelle. In the model it is shown as a stub ending just below the wing.',
+  facts: [['Carries', 'fan cowls and nacelle halves (hinges)'], ['Lines', 'fuel, bleed air, hydraulics, electrics'], ['In the pylon', 'bleed air precooler, extinguisher bottles']],
+  parts: ['Pylon body', 'Upper bifurcation', 'Bleed duct to the precooler']
 });
 (function () {
   const top = curveFn([[0.30, 1.285], [0.5, 1.385], [0.8, 1.485], [1.2, 1.555], [1.8, 1.60], [2.6, 1.60], [3.3, 1.575], [3.7, 1.50], [3.95, 1.40]]);

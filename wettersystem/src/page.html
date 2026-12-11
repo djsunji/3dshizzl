@@ -1,30 +1,24 @@
 <!DOCTYPE html>
-<html lang="de-CH">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wettersystem 3D Aviatik</title>
+<title>Pressure Systems, Fronts &amp; Weather Hazards · ATPLReady</title>
 <meta name="claude:search" content="Interaktives 3D-Modell eines Wettersystems für die Fliegerei: Tief, Hoch, Warm- und Kaltfront, Okklusion, Gewitterzelle, Föhn über den Alpen, Jetstream mit CAT, Tropopause und Nullgradgrenze, jede Ebene einzeln ein- und ausblendbar. Man dreht und zoomt die Szene, schneidet sie im Querschnitt auf und liest zu jedem Phänomen Gefahren, Faustregeln und Codes aus METAR, TAF, SIGMET und SWC. Sieht aus wie ein Relief-Diorama unter blauem Himmel mit Wolken, Pfeilen und Beschriftungen. Auch: Flugwetter-Lernmodell, Meteorologie für Piloten, PPL-Meteo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday learning tool for pilots: exact like a briefing chart, calm, no decoration
-   IDEA a relief diorama of one weather situation, labelled like a significant-weather chart
-   PICTURE the live 3D model: terrain slab with clouds, fronts, Cb, foehn, jet tube and tropopause sheet
-   COLOUR sky-blue stage (night blue in dark), white or ink panel, chart red/blue/violet for fronts, amber jet
-   TYPE B612 (cockpit display face) for titles and labels, Barlow for text
-   LAYOUT laptop: stage fills the left, 384px menu right (Lessons, Topics, Layers, Legend); phone: stage sticky on top, menu below */
-:root{color-scheme:light;--bg:#fff;--ink:#0e1a2b;--mut:#4d5d72;--line:#d8e0ea;--soft:#f0f4f9;--acc:#0b5fd0;--ok:#16733f;--no:#c0362c;--s1:#1663c7;--s2:#64aef0;--s3:#cfe8fb}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1420;--ink:#e8eff8;--mut:#9cb0c7;--line:#223249;--soft:#122036;--acc:#7cb8ff;--ok:#5fd08f;--no:#ff8f86;--s1:#02070f;--s2:#0a1c36;--s3:#173a63}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#0b1420;--ink:#e8eff8;--mut:#9cb0c7;--line:#223249;--soft:#122036;--acc:#7cb8ff;--ok:#5fd08f;--no:#ff8f86;--s1:#02070f;--s2:#0a1c36;--s3:#173a63}
+/*RAHMEN*/
+/* Wettersystem im gemeinsamen Rahmen «A · Panel rechts» (gemeinsam/rahmen.css). Eigene Farben nur noch für die Bühne (Himmel). */
+:root{--bg:var(--ar-surface);--ink:var(--ar-text);--mut:var(--ar-muted);--line:var(--ar-border);--soft:var(--ar-bg);--acc:var(--ar-primary);--ok:var(--ar-good);--no:var(--ar-bad);--s1:#1663c7;--s2:#64aef0;--s3:#cfe8fb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--s1:#02070f;--s2:#0a1c36;--s3:#173a63}}
+:root[data-theme=dark]{--s1:#02070f;--s2:#0a1c36;--s3:#173a63}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+body{background:var(--ar-bg);color:var(--ink);font:15px/1.5 var(--ar-font);overflow-x:clip}
 button,select,input{font:inherit;color:inherit}
-h1,h2,h3,.tab,.lb,.sbtn,.langsw button,.tag,.ln,.ls,.dots button,.oc,.tile b,th{font-family:B612,"Segoe UI",system-ui,sans-serif}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 384px;height:100%}
-.stage{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--s1),var(--s2) 60%,var(--s3));touch-action:none;user-select:none;-webkit-user-select:none}
+.stage{background:linear-gradient(180deg,var(--s1),var(--s2) 60%,var(--s3));touch-action:none;user-select:none;-webkit-user-select:none}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
 .labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;border:0;border-left:3px solid var(--c,#fff);border-radius:5px;background:rgba(6,16,30,.8);color:#fff;font-size:13px;line-height:1.25;padding:4px 8px;white-space:nowrap}
@@ -35,42 +29,23 @@ h1,h2,h3,.tab,.lb,.sbtn,.langsw button,.tag,.ln,.ls,.dots button,.oc,.tile b,th{
 .lb.hl{outline:2px solid #ffd23f;outline-offset:1px;box-shadow:0 0 0 0 rgba(255,210,63,.7);animation:hlp 1.8s ease-out infinite}
 .lb.big.hl{background:rgba(6,16,30,.8);border-radius:8px}
 @keyframes hlp{0%{box-shadow:0 0 0 0 rgba(255,210,63,.7)}70%,100%{box-shadow:0 0 0 10px rgba(255,210,63,0)}}
-.brand{position:absolute;left:16px;top:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none;max-width:calc(100% - 32px)}
-.brand h1{display:inline-block;white-space:nowrap;margin:0;font-size:clamp(22px,2.3vw,30px);line-height:1.05;letter-spacing:-.01em}
-.brand p{margin:4px 0 0;font-size:14px}
-.hint{position:absolute;right:14px;top:66px;color:#fff;font-size:13px;line-height:1.4;text-shadow:0 1px 3px rgba(0,0,0,.6);text-align:right;pointer-events:none;max-width:40%}
-.tbar{position:absolute;right:12px;top:12px;z-index:3;display:flex;align-items:center;gap:8px}
-.langsw{display:flex;gap:2px;padding:3px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(6,16,30,.74)}
-.langsw button{min-width:40px;min-height:36px;padding:0 8px;border:0;border-radius:18px;background:transparent;color:#fff;font-size:13px;font-weight:700;letter-spacing:.04em;cursor:pointer}
-.langsw button:hover{background:rgba(255,255,255,.16)}
-.langsw button[aria-pressed=true]{background:#fff;color:#0b2a52}
-.sbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px 0 13px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(6,16,30,.74);color:#fff;font-size:14px;cursor:pointer}
-.sbtn:hover{background:rgba(6,16,30,.92)}
-.sbtn.ico{padding:0}
-.sbtn[hidden]{display:none}
-.sbtn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .lbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:2px;width:max-content;max-width:calc(100% - 24px);padding:3px;border-radius:25px;border:1px solid rgba(255,255,255,.35);background:rgba(6,16,30,.84);color:#fff}
 .lbar[hidden]{display:none}
 .lbar button{min-height:44px;border:0;border-radius:22px;background:transparent;color:#fff;cursor:pointer}
 .lbar button:hover:not(:disabled){background:rgba(255,255,255,.15)}
-.lbar .lbn{flex:none;width:44px;font:700 22px/1 B612,sans-serif}
+.lbar .lbn{flex:none;width:44px;font:700 22px/1 var(--ar-font)}
 .lbar .lbn:disabled{opacity:.3;cursor:default}
 .lbar .lbt{min-width:0;padding:0 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stage.compact .hint{display:none}
-.brand.st1 p{position:absolute;left:0;top:calc(var(--tb) - 8px);width:var(--w)}.brand.st2{top:calc(var(--tb) + 6px)}.brand.short .sl{display:none}.brand.short #sub::first-letter{text-transform:uppercase}
-.stage.tiny .sbtn{padding:0}.stage.tiny .sbtn span{display:none}.stage.tiny .brand h1{font-size:20px}
-.bare .app{grid-template-columns:minmax(0,1fr)}.bare .side{display:none}
 .sbtn:focus-visible,.lbar button:focus-visible,.langsw button:focus-visible,.tab:focus-visible,.ib:focus-visible,.btn:focus-visible,.back:focus-visible,.lcard:focus-visible,.tile:focus-visible,.lnk:focus-visible,.opt:focus-visible,.dots button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbf3c;outline-offset:2px}
+.hint{position:absolute;right:14px;top:12px;color:#fff;font-size:12px;line-height:1.4;text-shadow:0 1px 3px rgba(0,0,0,.6);text-align:right;pointer-events:none;max-width:40%}
+.stage.compact .hint{display:none}
+.bare .ar{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage"}.bare .ar-side{display:none}
+#legend-wrap h3{font-size:15px;margin:22px 0 4px}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vgrid .btn{font-size:14px;text-align:left;padding:0 12px}.vgrid .btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--ar-accent-bg)}
+#legend-wrap[hidden]{display:none}
 .tip{position:absolute;left:0;top:0;pointer-events:none;background:#fff;color:#0e1a2b;border-radius:6px;padding:6px 10px;font-size:14px;line-height:1.3;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:260px}
-.tip b{display:block;font-family:B612,sans-serif;font-size:14px}
-.load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:16px B612,sans-serif;background:rgba(5,15,30,.35);text-align:center;padding:20px}
-.side{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--bg)}
-.tabs{display:flex;padding:6px 10px 0;border-bottom:1px solid var(--line);gap:2px;background:var(--bg)}
-.tab{flex:1;min-height:46px;padding:0 2px;background:none;border:0;border-bottom:3px solid transparent;font-size:14px;cursor:pointer;color:var(--mut)}
-.tab:hover{color:var(--ink)}
-.tab[aria-selected=true]{color:var(--acc);border-bottom-color:var(--acc);font-weight:700}
-.panel{flex:1;min-height:0;overflow-y:auto;padding:16px 18px 32px}
-.panel[hidden]{display:none}
+.tip b{display:block;font-family:var(--ar-font);font-size:14px}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:16px var(--ar-font);background:rgba(5,15,30,.35);text-align:center;padding:20px}
 .intro{margin:0 0 6px;color:var(--mut);font-size:15px}
 .grp{margin:18px 0 2px;font-size:14px;color:var(--mut);font-weight:400}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
@@ -82,10 +57,10 @@ h1,h2,h3,.tab,.lb,.sbtn,.langsw button,.tag,.ln,.ls,.dots button,.oc,.tile b,th{
 .sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
 .sw:checked{background:var(--acc)}
 .sw:checked::after{transform:translateX(18px)}
-.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--soft);cursor:pointer;font:700 15px B612,sans-serif;color:var(--acc)}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--soft);cursor:pointer;font:700 15px var(--ar-font);color:var(--acc)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:600}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--ar-ptext)}
 .ctl{margin:12px 0}
 .ctl>label{display:flex;justify-content:space-between;gap:10px;font-weight:600;margin-bottom:2px}
 .ctl output{font-weight:400;color:var(--mut);white-space:nowrap}
@@ -94,7 +69,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
 select{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--soft);padding:0 10px;font-size:16px}
 .prog{margin:2px 0 12px;font-size:14px;color:var(--mut)}
 .lcards{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.lcard{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.lcard{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
 .lcard:hover{background:var(--soft)}
 .ln{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;font-size:15px;font-weight:700}
 .lt b{display:block;font-weight:600;font-size:16px;line-height:1.25}
@@ -106,9 +81,9 @@ select{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line)
 .dots{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 2px}
 .dots button{min-width:34px;height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:var(--soft);color:var(--mut);font-size:13px;font-weight:700;cursor:pointer}
 .dots button:hover{border-color:var(--acc)}
-.dots button[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.dots button[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--ar-ptext)}
 .goals{background:var(--soft);border-radius:10px;padding:10px 14px;margin:16px 0 4px;font-size:15px}
-.goals b,.merke b{display:block;font:700 13px B612,sans-serif;margin-bottom:3px}
+.goals b,.merke b{display:block;font:700 13px var(--ar-font);margin-bottom:3px}
 .goals b{color:var(--mut)}
 .goals ul{margin:0;padding-left:20px}
 .sth{font-size:19px;line-height:1.25;margin:20px 0 10px;text-wrap:balance}
@@ -116,7 +91,7 @@ select{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--line)
 #les-view p{margin:0 0 10px}
 #les-view ul{margin:0 0 10px;padding-left:20px}
 #les-view li{margin:5px 0}
-.merke{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:16px 0 6px;font-size:15px}
+.merke{border-left:0;background:var(--ar-accent-bg);border-radius:12px;padding:10px 14px;margin:16px 0 6px;font-size:15px}
 .merke b{color:var(--acc)}
 code{display:block;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere}
 .opts{display:grid;gap:8px;margin:14px 0 10px}
@@ -171,34 +146,34 @@ td:first-child{white-space:nowrap;font-weight:600}
 .cols i{flex:none;width:22px;height:10px;border-radius:2px;background:var(--c);box-shadow:0 0 0 1px rgba(0,0,0,.2)}
 .src{font-size:13px;color:var(--mut);margin-top:22px}
 .src a{color:var(--acc)}
-#p-legend h3{font-size:15px;margin:22px 0 4px}
-#p-legend h3:first-child{margin-top:0}
 #top-list>.grp:first-of-type,#les-list .grp:first-of-type{margin-top:8px}
-@media (max-width:820px){.app{display:block;height:auto}.stage{position:sticky;top:0;z-index:3;height:46svh;min-height:300px}.bare .stage{position:relative;height:100svh}.side{border-left:0;border-top:1px solid var(--line)}.panel{overflow:visible;min-height:calc(100svh - max(46svh,300px) - 47px)}.hint{display:none}.tabs{position:sticky;top:max(46svh,300px);z-index:2;padding:0 4px}.tab{font-size:13px}}
-@media (max-width:600px){.brand p{font-size:13px}table{font-size:13px}th,td{padding:6px 4px}.sym{grid-template-columns:110px minmax(0,1fr)}.sym svg{width:110px}}
+@media (max-width:820px){.hint{display:none}.bare .ar-stage{position:relative;top:0;height:calc(100svh - var(--ar-head))}.bare .ar-tabs{display:none}.bare .ar{padding-bottom:0}}
+@media (max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.sym{grid-template-columns:110px minmax(0,1fr)}.sym svg{width:110px}}
 @media (prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}.lb.hl{animation:none}}
 </style>
 </head>
-<body>
-<div class="app">
-<main class="stage" id="stage">
-  <canvas id="gl" aria-label="3D-Modell des Wettersystems"></canvas>
-  <div class="labels" id="labels"></div>
-  <div class="brand"><h1>Wettersystem 3D</h1><p id="sub">Flugwetter-Modell · Höhe 50-fach überhöht · nicht massstabsgetreu</p></div>
-  <div class="tbar" id="tbar"><div class="langsw" role="group" aria-label="Sprache · Language"><button type="button" data-l="de" lang="de" aria-pressed="true" title="Deutsch">DE</button><button type="button" data-l="en" lang="en" aria-pressed="false" title="English">EN</button></div><button class="sbtn" id="menubtn" type="button" aria-expanded="true" aria-controls="side" title="Menü ausblenden, das Modell füllt dann die ganze Breite (Taste M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h17v15h-17zM14.5 4.5v15"/></svg><span>Menü ausblenden</span></button><button class="sbtn ico" id="fsbtn" type="button" aria-pressed="false" aria-label="Vollbild" title="Vollbild (Taste F)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg></button></div>
-  <div class="hint">Ziehen: drehen · Rad: zoomen · Rechtsklick: verschieben<br>Klick auf Wolken, Fronten oder Namen: Erklärung</div>
-  <div class="tip" id="tip" hidden></div>
-  <div class="lbar" id="lbar" hidden><button class="lbn" id="lb-prev" type="button" aria-label="Vorheriger Schritt">‹</button><button class="lbt" id="lb-t" type="button" title="Menü einblenden"></button><button class="lbn" id="lb-next" type="button" aria-label="Nächster Schritt">›</button></div>
-  <div class="load" id="load">3D-Modell wird geladen …</div>
-</main>
-<aside class="side" id="side" aria-label="Menü">
-  <div class="tabs" role="tablist" aria-label="Menü">
-    <button class="tab" role="tab" id="t-les" aria-selected="true" aria-controls="p-les" data-p="les">Lektionen</button>
-    <button class="tab" role="tab" id="t-top" aria-selected="false" aria-controls="p-top" data-p="top" tabindex="-1">Themen</button>
-    <button class="tab" role="tab" id="t-layers" aria-selected="false" aria-controls="p-layers" data-p="layers" tabindex="-1">Ebenen</button>
-    <button class="tab" role="tab" id="t-legend" aria-selected="false" aria-controls="p-legend" data-p="legend" tabindex="-1">Legende</button>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Pressure Systems, Fronts &amp; Weather Hazards</h1><p id="sub">Aviation weather over Western Europe and the Alps · heights exaggerated 50× · not to scale</p></div><span class="ar-chip">050</span>
+  <div class="ar-act">
+    <button class="ar-btn" id="menubtn" type="button" aria-expanded="true" aria-controls="side" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button class="ar-btn" id="fsbtn" type="button" aria-pressed="false" aria-label="Full screen" title="Full screen (F)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg><span class="ar-lbl">Full screen</span></button>
   </div>
-  <section class="panel" id="p-les" role="tabpanel" aria-labelledby="t-les">
+</header>
+<main class="stage ar-stage" id="stage">
+  <canvas id="gl" aria-label="Model of the weather system"></canvas>
+  <div class="labels" id="labels"></div>
+  <div class="hint">Drag: rotate · Wheel: zoom · Right-click: pan<br>Click on clouds, fronts or names: explanation</div>
+  <div class="tip" id="tip" hidden></div>
+  <div class="ar-views" id="views" role="group" aria-label="Views"></div>
+  <div class="lbar" id="lbar" hidden><button class="lbn" id="lb-prev" type="button" aria-label="Previous step">‹</button><button class="lbt" id="lb-t" type="button" title="Show menu"></button><button class="lbn" id="lb-next" type="button" aria-label="Next step">›</button></div>
+  <div class="load" id="load">Loading model …</div>
+</main>
+<aside class="ar-side" id="side" aria-label="Menu">
+  <nav class="tabs ar-tabs" role="tablist" aria-label="Menu"><button class="tab ar-tab" role="tab" id="t-les" aria-selected="true" aria-controls="p-les" data-p="les"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button class="tab ar-tab" role="tab" id="t-layers" aria-selected="false" aria-controls="p-layers" data-p="layers" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Parts</button><button class="tab ar-tab" role="tab" id="t-view" aria-selected="false" aria-controls="p-view" data-p="view" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>View</button><button class="tab ar-tab" role="tab" id="t-info" aria-selected="false" aria-controls="p-info" data-p="info" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button></nav>
+  <section class="panel ar-panel" id="p-les" role="tabpanel" aria-labelledby="t-les">
     <div id="les-list">
       <p class="intro">Lektionen zum Fach 050 Meteorologie der ATPL-Theorie (EASA). Jede Lektion führt Schritt für Schritt durchs Modell und endet mit Prüfungsfragen.</p>
       <p class="prog" id="les-prog"></p>
@@ -206,18 +181,16 @@ td:first-child{white-space:nowrap;font-weight:600}
     </div>
     <div id="les-view" hidden></div>
   </section>
-  <section class="panel" id="p-top" role="tabpanel" aria-labelledby="t-top" hidden>
-    <div id="top-list">
-      <p class="intro">Erklärungen zu jedem Phänomen mit Gefahren, Faustregeln und Codes. Ein Klick fliegt zur passenden Ansicht.</p>
-      <div id="tiles"></div>
-    </div>
-    <article id="art" hidden></article>
-  </section>
-  <section class="panel" id="p-layers" role="tabpanel" aria-labelledby="t-layers" hidden>
+  <section class="panel ar-panel" id="p-layers" role="tabpanel" aria-labelledby="t-layers" hidden>
     <p class="intro">Blende die Phänomene einzeln ein und aus. Ein Klick im Modell auf Wolken, Fronten, Pfeile oder Namen öffnet die fliegerischen Details.</p>
     <div id="layerlist"></div>
     <div class="btns"><button class="btn" id="all-on">Alles einblenden</button><button class="btn" id="all-off">Alles ausblenden</button></div>
-    <h3 class="grp">Darstellung</h3>
+  </section>
+  <section class="panel ar-panel" id="p-view" role="tabpanel" aria-labelledby="t-view" hidden>
+    <p class="intro">Camera views, vertical exaggeration, cross-sections and how the clouds are drawn.</p>
+    <h3 class="grp">Views</h3>
+    <div class="vgrid" id="vlist"></div>
+    <h3 class="grp">Display</h3>
     <div class="ctl"><label for="ex">Höhenüberhöhung <output id="ex-o">50-fach</output></label><input type="range" id="ex" min="20" max="100" step="5" value="50"></div>
     <div class="ctl"><label for="sec">Querschnitt</label><select id="sec"><option value="off">Kein Schnitt</option><option value="ns">West–Ost-Schnitt, Blick nach Norden</option><option value="we">Nord–Süd-Schnitt, Blick nach Westen</option><option value="wf">Quer zur Warmfront, Blick nach Nordwesten</option></select></div>
     <div class="ctl" id="secpos-w" hidden><label for="secpos">Lage des Schnitts <output id="secpos-o"></output></label><input type="range" id="secpos" min="-7.8" max="7.8" step="0.1" value="-1.2"></div>
@@ -225,7 +198,14 @@ td:first-child{white-space:nowrap;font-weight:600}
     <div class="row" style="border:0"><input type="checkbox" class="sw" id="anim" checked><label for="anim"><b>Animation</b><small>Wind, Jetstream, Föhnströmung, Auf- und Abwinde, Blitze</small></label><span></span></div>
     <div class="btns"><button class="btn" id="reset">Ansicht zurücksetzen</button></div>
   </section>
-  <section class="panel" id="p-legend" role="tabpanel" aria-labelledby="t-legend" hidden>
+  <section class="panel ar-panel" id="p-info" role="tabpanel" aria-labelledby="t-info" hidden>
+    <div id="top-list">
+      <p class="intro">Erklärungen zu jedem Phänomen mit Gefahren, Faustregeln und Codes. Ein Klick fliegt zur passenden Ansicht.</p>
+      <div id="tiles"></div>
+    </div>
+    <article id="art" hidden></article>
+      <div id="legend-wrap">
+    <h3 class="grp">Legend</h3>
     <h3>Frontsymbole</h3>
     <div class="sym"><svg viewBox="0 0 130 28" aria-hidden="true"><path d="M2 20H128" stroke="#2259d6" stroke-width="3"/><g fill="#2259d6"><path d="M10 20l8-13 8 13z"/><path d="M42 20l8-13 8 13z"/><path d="M74 20l8-13 8 13z"/><path d="M106 20l8-13 8 13z"/></g></svg><span>Kaltfront, Dreiecke zeigen in Zugrichtung</span></div>
     <div class="sym"><svg viewBox="0 0 130 28" aria-hidden="true"><path d="M2 20H128" stroke="#e3342f" stroke-width="3"/><g fill="#e3342f"><path d="M10 20a8 8 0 0 1 16 0z"/><path d="M42 20a8 8 0 0 1 16 0z"/><path d="M74 20a8 8 0 0 1 16 0z"/><path d="M106 20a8 8 0 0 1 16 0z"/></g></svg><span>Warmfront, Halbkreise zeigen in Zugrichtung</span></div>
@@ -299,6 +279,7 @@ td:first-child{white-space:nowrap;font-weight:600}
     </tbody></table></div>
     <h3>ISA-Standardatmosphäre</h3>
     <div class="scroll"><table id="isa"><thead><tr><th>Fläche</th><th class="n">Höhe</th><th class="n">Druck</th><th class="n">Temperatur</th></tr></thead><tbody></tbody></table></div>
+    </div>
     <p class="src">Lernmodell mit einer erfundenen, typischen Wetterlage. Ersetzt kein offizielles Flugwetter-Briefing.<br>Quellen: <a href="https://acct.metoffice.gov.uk/binaries/content/assets/metofficegovuk/pdf/services/transport/aviation/sigwx-interpretation-guide.pdf">WAFC SIGWX Interpretation Guide (Met Office)</a>, <a href="https://www.meteoschweiz.admin.ch/dam/jcr:b72541fe-015d-4da5-bb4f-3f0dae842034/MCH_Flugwetterinfo_D_Web-2023.pdf">MeteoSchweiz Flugwetter-Info</a>, <a href="https://www.meteoblue.com/en/blog/article/show/40350_Weather">meteoblue: Föhn</a>, FAA Advisory Circular 00-24C (Gewitter).</p>
   </section>
 </aside>

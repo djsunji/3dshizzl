@@ -1,4 +1,4 @@
-/* CFM LEAP-1A, interaktives Schnittmodell. Quellen: src/js/00-core.js bis 50-app.js, zusammengefügt von src/build.sh */
+/* CFM LEAP-1A, interaktives Schnittmodell. Quellen: src/js/00-core.js bis 60-start.js, zusammengefügt von src/build.sh */
 (function () {
 "use strict";
 const T = window.THREE;
@@ -455,9 +455,9 @@ const VSV = [];                                    // verstellbare Leitschaufelr
 const C_TI = lin(0xc3ccd4), C_CARBON = lin(0x1b2026);
 
 c = comp({
-  id: 'spinner', name: 'Spinner', cat: 'Fan-Modul', ata: '72-21', color: 0x3a424b, spool: 1, ex: [-2.5, 0, 0], anchor: [-0.27, 0.165, 0], lift: 34,
-  text: 'Die Nabenhaube leitet die Luft strömungsgünstig auf die Schaufelfüsse. Sie besteht aus einem vorderen und einem hinteren Konus. Die weisse Spirale zeigt dem Bodenpersonal schon von weitem, ob sich der Fan dreht.',
-  facts: [['Welle', 'N1'], ['Aufbau', 'vorderer und hinterer Konus'], ['Markierung', 'Spirale als Drehwarnung']]
+  id: 'spinner', name: 'Spinner', cat: 'Fan module', ata: '72-21', color: 0x3a424b, spool: 1, ex: [-2.5, 0, 0], anchor: [-0.27, 0.165, 0], lift: 34,
+  text: 'The spinner guides the air smoothly onto the roots of the fan blades. It consists of a front and a rear cone. The white spiral shows ground crew from a distance whether the fan is turning.',
+  facts: [['Shaft', 'N1'], ['Construction', 'front and rear cone'], ['Marking', 'spiral as a rotation warning']]
 });
 (function () {
   const cvs = document.createElement('canvas'); cvs.width = 512; cvs.height = 256;
@@ -476,10 +476,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fan', name: 'Fan', cat: 'Fan-Modul', ata: '72-21', color: 0x2a3138, spool: 1, ex: [-1.9, 0, 0], anchor: [0.16, 0.80, 0], lift: 46,
-  text: 'Der Fan erzeugt den grössten Teil des Schubs. Seine 18 breiten Schaufeln sind aus dreidimensional gewebter Kohlefaser im Harzinjektionsverfahren gefertigt und tragen eine Vorderkante aus Titan gegen Vogelschlag und Erosion. Unter Last entwinden sie sich leicht. Sie stecken mit Schwalbenschwanzfüssen in der Titanscheibe, Plattformen zwischen den Schaufeln bilden die Nabenkontur.',
-  facts: [['Schaufeln', '18, 3D-gewebter CFK'], ['Vorderkante', 'Titan'], ['Durchmesser', '1,98 m (78 in)'], ['Scheibe', 'Titan, 18 Schwalbenschwanznuten'], ['Welle', 'N1, 100 % = 3 856 min⁻¹']],
-  parts: ['Fan-Schaufeln', 'Plattformen', 'Fan-Scheibe']
+  id: 'fan', name: 'Fan', cat: 'Fan module', ata: '72-21', color: 0x2a3138, spool: 1, ex: [-1.9, 0, 0], anchor: [0.16, 0.80, 0], lift: 46,
+  text: 'The fan produces most of the thrust. Its 18 wide blades are made of three-dimensionally woven carbon fibre by resin transfer moulding and have a titanium leading edge against bird strike and erosion. Under load they untwist slightly. Their dovetail roots sit in the titanium disc, and platforms between the blades form the hub contour.',
+  facts: [['Blades', '18, 3D-woven carbon fibre'], ['Leading edge', 'titanium'], ['Diameter', '1.98 m (78 in)'], ['Disc', 'titanium, 18 dovetail slots'], ['Shaft', 'N1, 100 % = 3,856 rpm']],
+  parts: ['Fan blades', 'Platforms', 'Fan disc']
 });
 m = c.mr(0xffffff, { vc: true, metal: 0.5, rough: 0.33, cut: 0x4a535c });
 g = bladeGeo({
@@ -498,10 +498,10 @@ c.add(revolve(shellPts(fHubF, 0.0, 0.315, -0.012, 12), { seg: 72 }), c.mr(0x8a96
 c.add(revolve([[0.03, 0.262], [0.29, 0.305], [0.29, 0.262], [0.205, 0.228], [0.19, 0.16], [0.23, 0.132], [0.23, 0.098], [0.095, 0.098], [0.095, 0.132], [0.14, 0.16], [0.125, 0.215], [0.03, 0.222]], { seg: 72 }), c.mr(0x9aa6b1, { metal: 0.85, rough: 0.35 }));
 
 c = comp({
-  id: 'fancase', name: 'Fan-Gehäuse', cat: 'Fan-Modul', ata: '72-23', color: 0x4f5963, ex: [-1.1, 0, 0], anchor: [0.52, 1.03, 0], lift: 26,
-  text: 'Das Gehäuse aus Kohlefaserverbund hält eine abgerissene Fan-Schaufel sicher zurück (Containment). Über den Schaufelspitzen sitzt ein Einlaufbelag, davor und dahinter schlucken Wabenpaneele den Fan-Lärm. Aussen trägt das Gehäuse die Regelrechner, den Öltank und den Hilfsgeräteträger.',
-  facts: [['Werkstoff', 'CFK'], ['Aufgabe', 'Schaufelrückhalt, Schalldämpfung'], ['Vorderer Flansch', 'Bezugspunkt der Triebwerkslänge']],
-  parts: ['Containment-Ring', 'Einlaufbelag', 'Schallpaneele']
+  id: 'fancase', name: 'Fan case', cat: 'Fan module', ata: '72-23', color: 0x4f5963, ex: [-1.1, 0, 0], anchor: [0.52, 1.03, 0], lift: 26,
+  text: 'The carbon-fibre composite case safely holds back a released fan blade (containment). An abradable lining sits above the blade tips, and honeycomb panels in front of and behind it absorb fan noise. On the outside the case carries the engine control computers, the oil tank and the accessory gearbox.',
+  facts: [['Material', 'carbon fibre composite'], ['Purpose', 'blade containment, noise absorption'], ['Front flange', 'reference point for the engine length']],
+  parts: ['Containment ring', 'Abradable lining', 'Acoustic panels']
 });
 c.add(revolve(casePts(fByO, -0.13, 0.74, 0.028, [[-0.124, 0.03, 0.012], [0.734, 0.03, 0.012], [0.14, 0.022, 0.40], [-0.085, 0.014, 0.008], [0.40, 0.016, 0.008], [0.50, 0.016, 0.008], [0.60, 0.016, 0.008], [0.68, 0.016, 0.008]], 14), {}), c.ms(c.color, { metal: 0.35, rough: 0.5 }));
 c.add(revolve([[0.02, 0.9905], [0.31, 0.9905], [0.31, 0.9962], [0.02, 0.9962]], {}), c.ms(0xa8c9b2, { metal: 0.05, rough: 0.8 }));
@@ -509,9 +509,9 @@ c.add(revolve([[0.345, 0.9925], [0.725, 0.9965], [0.725, 1.0015], [0.345, 0.9965
 c.add(revolve([[-0.122, 0.9925], [0.0, 0.9915], [0.0, 0.9965], [-0.122, 0.9985]], {}), c.ms(0x6c7781, { metal: 0.2, rough: 0.75 }));
 
 c = comp({
-  id: 'ogv', name: 'Fan-Rahmen mit Austrittsleitrad', cat: 'Fan-Modul', ata: '72-23', color: 0x9aa7b3, ex: [-0.5, 0, 0], anchor: [0.91, 0.84, 0], lift: 30,
-  text: 'Die Leitschaufeln hinter dem Fan (Outlet Guide Vanes) nehmen den Drall aus dem Nebenstrom und richten ihn axial aus. Zugleich verbinden sie als tragende Struktur das Fan-Gehäuse mit der Nabe des Fan-Rahmens. Am Aussenring auf 8-Uhr-Position sitzt die Hilfsgeräte-Antriebsgruppe.',
-  facts: [['Englisch', 'Fan Frame, Outlet Guide Vanes'], ['Aufgabe', 'Entdrallen, Lastabtragung'], ['Nabe', 'Compressor Intermediate Case']]
+  id: 'ogv', name: 'Fan frame with outlet guide vanes', cat: 'Fan module', ata: '72-23', color: 0x9aa7b3, ex: [-0.5, 0, 0], anchor: [0.91, 0.84, 0], lift: 30,
+  text: 'The vanes behind the fan (outlet guide vanes) remove the swirl from the bypass flow and straighten it axially. As load-bearing structure they also connect the fan case with the hub of the fan frame. The accessory drive sits on the outer ring at the 8 o\'clock position.',
+  facts: [['English name', 'Fan frame, outlet guide vanes'], ['Purpose', 'removing swirl, carrying loads'], ['Hub', 'Compressor intermediate case']]
 });
 m = c.ms(c.color, { metal: 0.6, rough: 0.4 });
 g = bladeGeo({ s: 0.875, nu: 6, nv: 6, chord: [0.17, 0.2], stag: [0.26, 0.2], camber: 0.055, thick: 0.065, rh: fByI, rt: fByO, embed: 0.006, gap: -0.006, sweep: v => 0.075 * v });
@@ -520,9 +520,9 @@ c.add(revolve(casePts(fByO, 0.74, 1.05, 0.03, [[0.746, 0.028, 0.012], [1.044, 0.
 
 /* ====================== BOOSTER ====================== */
 c = comp({
-  id: 'booster', name: 'Niederdruckverdichter (Booster)', cat: 'Verdichter', ata: '72-21', color: 0x5aa6d8, spool: 1, ex: [-0.95, 0, 0], anchor: [0.53, 0.44, 0], lift: 62,
-  text: 'Drei Laufradstufen direkt hinter der Fan-Nabe verdichten den Kernstrom vor, vier Leitradreihen richten ihn aus. Die Booster-Trommel ist an die Fan-Scheibe geschraubt und dreht mit ihr auf der Niederdruckwelle.',
-  facts: [['Laufradstufen', '3'], ['Leitradreihen', '4'], ['Welle', 'N1'], ['Bauart', 'axial, Trommelrotor']]
+  id: 'booster', name: 'Low-pressure compressor (booster)', cat: 'Compressor', ata: '72-21', color: 0x5aa6d8, spool: 1, ex: [-0.95, 0, 0], anchor: [0.53, 0.44, 0], lift: 62,
+  text: 'Three rotor stages directly behind the fan hub pre-compress the core flow, and four rows of stator vanes straighten it. The booster drum is bolted to the fan disc and turns with it on the low-pressure shaft.',
+  facts: [['Rotor stages', '3'], ['Stator rows', '4'], ['Shaft', 'N1'], ['Type', 'axial, drum rotor']]
 });
 m = c.mr(c.color, { metal: 0.8, rough: 0.32 }); m2 = c.ms(0x7f9db3, { metal: 0.7, rough: 0.4 });
 [0.425, 0.52, 0.615].forEach((s, i) => ring(c.rot, bladeGeo({ s, nu: 5, nv: 3, chord: 0.040, stag: [-0.55, -0.80], camber: [-0.075, -0.04], thick: 0.075, rh: fHubF, rt: fTipF, gap: 0.002 }), m, 62 + i * 5));
@@ -533,10 +533,10 @@ c.add(revolve(casePts(fTipF, 0.352, 0.705, 0.011, [[0.358, 0.012, 0.01], [0.699,
 
 /* ====================== FAN-HUB-RAHMEN ====================== */
 c = comp({
-  id: 'fanhub', name: 'Zwischengehäuse (Fan Hub)', cat: 'Verdichter', ata: '72-23', color: 0x9ca7b0, ex: [-0.2, 0, 0], anchor: [0.93, 0.34, 0], lift: 96,
-  text: 'Die Nabe des Fan-Rahmens trägt die vordere Lagerkammer und die vordere Triebwerksaufhängung. Ihr Schwanenhalskanal führt den Kernstrom vom Booster nach innen zum Hochdruckverdichter. Acht Abblaseklappen (VBV) an einem gemeinsamen Stellring lassen bei niedriger Leistung Booster-Luft in den Nebenstrom ab und schleudern dabei auch Sand, Hagel und Wasser aus dem Kern. Vorn sitzt der Strömungsteiler, dessen Lippe mit Zapfluft enteist wird.',
-  facts: [['Englisch', 'Compressor Intermediate Case'], ['Abblaseklappen (VBV)', '8, ein Stellring, 2 Stellzylinder'], ['Antrieb der Klappen', 'Kraftstoffdruck (Fueldraulik)'], ['Strömungsteiler', 'enteist über SB/BAI-Ventil']],
-  parts: ['Strömungsteiler', 'Streben', 'Abblaseklappen (VBV)', 'Schwanenhalskanal']
+  id: 'fanhub', name: 'Intermediate case (fan hub)', cat: 'Compressor', ata: '72-23', color: 0x9ca7b0, ex: [-0.2, 0, 0], anchor: [0.93, 0.34, 0], lift: 96,
+  text: 'The hub of the fan frame carries the forward bearing sump and the forward engine mount. Its gooseneck duct leads the core flow inwards from the booster to the high-pressure compressor. At low power, eight variable bleed valves (VBV) on a common unison ring dump booster air into the bypass flow, and in doing so also throw sand, hail and water out of the core. At the front sits the flow splitter, whose lip is de-iced with bleed air.',
+  facts: [['English name', 'Compressor intermediate case'], ['Variable bleed valves (VBV)', '8, one unison ring, 2 actuators'], ['Valve actuation', 'fuel pressure (fueldraulic)'], ['Flow splitter', 'de-iced via the SB/BAI valve']],
+  parts: ['Flow splitter', 'Struts', 'Variable bleed valves (VBV)', 'Gooseneck duct']
 });
 m = c.ms(c.color, { metal: 0.75, rough: 0.42 });
 c.add(revolve(shellPts(fByI, 0.345, 0.745, -0.008, 16), {}), m);                      // Strömungsteiler
@@ -575,10 +575,10 @@ const HPC = (function () {
   return { p, base, R, S, end: s, igv: 1.103, nR: [28, 32, 38, 44, 50, 56, 62, 68, 74, 78], nS: [38, 44, 52, 60, 68, 76, 84, 90, 96, 100] };
 })();
 c = comp({
-  id: 'hpc', name: 'Hochdruckverdichter', cat: 'Kerntriebwerk', ata: '72-30', color: 0x39bfb4, spool: 2, ex: [0.35, 0, 0], anchor: [1.42, 0.24, 0], lift: 124,
-  text: 'Zehn Stufen verdichten die Luft auf rund das 22-Fache. Die Laufräder der Stufen 1 bis 5 sind Blisks, also Scheibe und Schaufeln aus einem Stück, die Stufen 6 bis 10 bilden eine gemeinsame Trommel aus fünf Scheiben. Das Eintrittsleitrad und die Leitschaufeln der ersten vier Stufen sind verstellbar (VSV). Stellringe und Hebel am Gehäuse drehen sie je nach Drehzahl, damit der Verdichter nicht pumpt. Aus der 4., 7. und 10. Stufe wird Zapfluft entnommen.',
-  facts: [['Stufen', '10'], ['Druckverhältnis', 'ca. 22 : 1'], ['Blisks', 'Stufen 1 bis 5'], ['Verstellbar', 'Eintrittsleitrad und Stufen 1 bis 4'], ['Welle', 'N2, 100 % = 16 645 min⁻¹'], ['Höchstdrehzahl', '19 391 min⁻¹ (116,5 %)']],
-  parts: ['Blisks 1 bis 5', 'Trommel 6 bis 10', 'Verstellleitschaufeln (VSV)', 'Stellringe', 'Gehäuse mit Zapfluftkammern']
+  id: 'hpc', name: 'High-pressure compressor', cat: 'Core engine', ata: '72-30', color: 0x39bfb4, spool: 2, ex: [0.35, 0, 0], anchor: [1.42, 0.24, 0], lift: 124,
+  text: 'Ten stages compress the air to about 22 times its inlet pressure. The rotors of stages 1 to 5 are blisks, meaning disc and blades are made in one piece; stages 6 to 10 form a common drum of five discs. The inlet guide vanes and the stator vanes of the first four stages are variable (VSV). Unison rings and levers on the case turn them according to speed so that the compressor does not surge. Bleed air is taken from stages 4, 7 and 10.',
+  facts: [['Stages', '10'], ['Pressure ratio', 'approx. 22 : 1'], ['Blisks', 'stages 1 to 5'], ['Variable', 'inlet guide vanes and stages 1 to 4'], ['Shaft', 'N2, 100 % = 16,645 rpm'], ['Maximum speed', '19,391 rpm (116.5 %)']],
+  parts: ['Blisks 1 to 5', 'Drum 6 to 10', 'Variable stator vanes (VSV)', 'Unison rings', 'Case with bleed manifolds']
 });
 (function () {
   const mF = c.mr(0x4fb3d1, { metal: 0.85, rough: 0.3 }), mA = c.mr(0xb89a62, { metal: 0.85, rough: 0.34 });
@@ -619,10 +619,10 @@ c = comp({
 /* ====================== BRENNKAMMER ====================== */
 let flame, flameMat;
 c = comp({
-  id: 'comb', name: 'Brennkammer', cat: 'Kerntriebwerk', ata: '72-40', color: 0xe39a45, ex: [0.95, 0, 0], anchor: [1.95, 0.345, 0], lift: 150,
-  text: 'Die Ringbrennkammer arbeitet nach dem TAPS-II-Prinzip (Twin Annular Premixing Swirler): Kraftstoff und Luft werden vor der Flamme mager vorgemischt. Das senkt die Spitzentemperaturen und damit den Stickoxidausstoss. 19 Kraftstoffdüsen mit 3D-gedruckten Spitzen sitzen im Dom, zwei Zündkerzen in den Öffnungen auf 5- und 7-Uhr-Position zünden beim Start.',
-  facts: [['Bauart', 'Ringbrennkammer, TAPS II'], ['Kraftstoffdüsen', '19'], ['Zündkerzen', '2 (5 und 7 Uhr)'], ['Luftdruck am Eintritt', 'ca. 40 bar beim Start'], ['Gastemperatur', 'über 1 500 °C']],
-  parts: ['Diffusor', 'Aussen- und Innengehäuse', 'Dom mit 19 Drallkörpern', 'Flammrohre', 'Kraftstoffdüsen']
+  id: 'comb', name: 'Combustor', cat: 'Core engine', ata: '72-40', color: 0xe39a45, ex: [0.95, 0, 0], anchor: [1.95, 0.345, 0], lift: 150,
+  text: 'The annular combustor works on the TAPS II principle (Twin Annular Premixing Swirler): fuel and air are premixed lean ahead of the flame. This lowers the peak temperatures and therefore the nitrogen oxide emissions. 19 fuel nozzles with 3D-printed tips sit in the dome, and two igniter plugs in the ports at the 5 and 7 o\'clock positions light the mixture during start.',
+  facts: [['Type', 'annular combustor, TAPS II'], ['Fuel nozzles', '19'], ['Igniter plugs', '2 (5 and 7 o\'clock)'], ['Inlet air pressure', 'approx. 40 bar at take-off'], ['Gas temperature', 'over 1,500 °C']],
+  parts: ['Diffuser', 'Outer and inner casing', 'Dome with 19 swirlers', 'Liners', 'Fuel nozzles']
 });
 (function () {
   const mC = c.ms(0xa8733d, { metal: 0.75, rough: 0.42 }), mL = c.ms(0xdfa052, { metal: 0.7, rough: 0.5 }), mN = c.ms(0xdde2e6, { metal: 0.85, rough: 0.3 });
@@ -653,10 +653,10 @@ c = comp({
 
 /* ====================== HOCHDRUCKTURBINE ====================== */
 c = comp({
-  id: 'hpt', name: 'Hochdruckturbine', cat: 'Kerntriebwerk', ata: '72-50', color: 0xe8563f, spool: 2, ex: [1.45, 0, 0], anchor: [2.16, 0.30, 0], lift: 104,
-  text: 'Zwei Stufen entziehen dem heissen Gas die Leistung für den Hochdruckverdichter und den Hilfsgeräteträger. Die Schaufeln sind von innen luftgekühlt. Die Mantelringe über der ersten Laufradstufe bestehen aus keramischem Faserverbund (CMC), der leichter ist und weniger Kühlluft braucht als Metall. Ein von aussen mit Fan-Luft gekühltes Gehäuse hält den Spalt an den Schaufelspitzen klein (HPTACC).',
-  facts: [['Stufen', '2'], ['Welle', 'N2'], ['Schaufelkühlung', 'intern, Luft aus der 10. HPC-Stufe'], ['Mantelring Stufe 1', 'CMC'], ['Spaltregelung', 'HPTACC mit Fan-Luft']],
-  parts: ['Leitrad 1', 'Laufrad 1', 'Leitrad 2', 'Laufrad 2', 'Scheiben', 'CMC-Mantelringe']
+  id: 'hpt', name: 'High-pressure turbine', cat: 'Core engine', ata: '72-50', color: 0xe8563f, spool: 2, ex: [1.45, 0, 0], anchor: [2.16, 0.30, 0], lift: 104,
+  text: 'Two stages extract from the hot gas the power for the high-pressure compressor and the accessory gearbox. The blades are air-cooled from the inside. The shrouds above the first rotor stage are made of ceramic matrix composite (CMC), which is lighter than metal and needs less cooling air. A case cooled from the outside with fan air keeps the gap at the blade tips small (HPTACC).',
+  facts: [['Stages', '2'], ['Shaft', 'N2'], ['Blade cooling', 'internal, air from HPC stage 10'], ['Stage 1 shroud', 'CMC'], ['Clearance control', 'HPTACC with fan air']],
+  parts: ['Nozzle guide vanes 1', 'Rotor 1', 'Nozzle guide vanes 2', 'Rotor 2', 'Discs', 'CMC shrouds']
 });
 (function () {
   const mB = c.mr(c.color, { metal: 0.8, rough: 0.33 }), mV = c.ms(0xb24332, { metal: 0.75, rough: 0.42 });
@@ -671,9 +671,9 @@ c = comp({
 
 /* ====================== TURBINENZWISCHENGEHÄUSE ====================== */
 c = comp({
-  id: 'tcf', name: 'Turbinenzwischengehäuse', cat: 'Kerntriebwerk', ata: '72-55', color: 0xa9917c, ex: [1.9, 0, 0], anchor: [2.38, 0.36, 0], lift: 72,
-  text: 'Der Übergangskanal (Turbine Center Frame) führt das Gas vom kleinen Durchmesser der Hochdruckturbine steil nach aussen zur Niederdruckturbine. Verkleidete Streben tragen im Inneren die hintere Lagerkammer mit dem Rollenlager Nr. 4 der Hochdruckwelle. Am Austritt messen acht Fühler die Abgastemperatur (EGT, Station 48). Gekühlt wird der Rahmen mit Luft aus der 4. Verdichterstufe.',
-  facts: [['Englisch', 'Turbine Center Frame (TCF)'], ['Trägt', 'Lager Nr. 4 (Lagerkammer B)'], ['EGT-Fühler', '8, am Eintritt der Niederdruckturbine'], ['Kühlluft', '4. HPC-Stufe']]
+  id: 'tcf', name: 'Turbine centre frame', cat: 'Core engine', ata: '72-55', color: 0xa9917c, ex: [1.9, 0, 0], anchor: [2.38, 0.36, 0], lift: 72,
+  text: 'The transition duct (turbine centre frame) leads the gas steeply outwards from the small diameter of the high-pressure turbine to the low-pressure turbine. Inside, faired struts carry the aft bearing sump with the No. 4 roller bearing of the high-pressure shaft. At the exit, eight probes measure the exhaust gas temperature (EGT, station 48). The frame is cooled with air from compressor stage 4.',
+  facts: [['English name', 'Turbine centre frame (TCF)'], ['Carries', 'bearing No. 4 (sump B)'], ['EGT probes', '8, at the low-pressure turbine inlet'], ['Cooling air', 'HPC stage 4']]
 });
 m = c.ms(c.color, { metal: 0.75, rough: 0.45 });
 c.add(revolve(casePts(fTipT, 2.24, 2.50, 0.012, [[2.246, 0.024, 0.012], [2.494, 0.022, 0.012]], 14), {}), m);
@@ -687,10 +687,10 @@ const LPT = (function () {
   return { p, base, V, B, end: s };
 })();
 c = comp({
-  id: 'lpt', name: 'Niederdruckturbine', cat: 'Niederdruckturbine', ata: '72-56', color: 0xdc9c3a, spool: 1, ex: [2.45, 0, 0], anchor: [2.80, 0.52, 0], lift: 44,
-  text: 'Sieben Stufen treiben über die Niederdruckwelle Fan und Booster an. Weil der grosse Fan langsam dreht, braucht die Turbine viele Stufen und einen grossen Durchmesser. Die Schaufeln tragen Deckbänder, die an den Spitzen ineinandergreifen und gegen Wabendichtungen im Gehäuse laufen. Das Gehäuse wird von aussen mit Fan-Luft gekühlt, um die Spalte klein zu halten (LPTACC).',
-  facts: [['Stufen', '7'], ['Welle', 'N1'], ['Höchstdrehzahl', '3 894 min⁻¹ (101 %)'], ['Schaufeln', 'mit Deckband'], ['Spaltregelung', 'LPTACC mit Fan-Luft']],
-  parts: ['7 Leiträder', '7 Laufräder', 'Scheiben und Wellenkonus', 'Gehäuse']
+  id: 'lpt', name: 'Low-pressure turbine', cat: 'Low-pressure turbine', ata: '72-56', color: 0xdc9c3a, spool: 1, ex: [2.45, 0, 0], anchor: [2.80, 0.52, 0], lift: 44,
+  text: 'Seven stages drive the fan and booster through the low-pressure shaft. Because the large fan turns slowly, the turbine needs many stages and a large diameter. The blades carry tip shrouds that interlock and run against honeycomb seals in the case. The case is cooled from the outside with fan air to keep the gaps small (LPTACC).',
+  facts: [['Stages', '7'], ['Shaft', 'N1'], ['Maximum speed', '3,894 rpm (101 %)'], ['Blades', 'with tip shroud'], ['Clearance control', 'LPTACC with fan air']],
+  parts: ['7 stator rows', '7 rotors', 'Discs and shaft cone', 'Case']
 });
 (function () {
   const mB = c.mr(c.color, { metal: 0.82, rough: 0.33 }), mV = c.ms(0xa9772a, { metal: 0.75, rough: 0.42 }), mD = c.mr(0xbd8733, { metal: 0.85, rough: 0.36 });
@@ -711,9 +711,9 @@ c = comp({
 
 /* ====================== HINTERES TURBINENGEHÄUSE ====================== */
 c = comp({
-  id: 'trf', name: 'Hinteres Turbinengehäuse', cat: 'Niederdruckturbine', ata: '72-56', color: 0x8f867a, ex: [3.0, 0, 0], anchor: [3.12, 0.57, 0], lift: 78,
-  text: 'Die Streben des Turbine Rear Frame richten den Abgasstrom gerade und tragen die hintere Lagerkammer mit dem Rollenlager Nr. 5 der Niederdruckwelle. Oben auf 12-Uhr-Position greift die hintere Triebwerksaufhängung an. Der hintere Flansch ist das Ende der offiziellen Triebwerkslänge von 3,328 m.',
-  facts: [['Englisch', 'Turbine Rear Frame (TRF)'], ['Trägt', 'Lager Nr. 5 (Lagerkammer C)'], ['Aufhängung', 'hinten, 12 Uhr']]
+  id: 'trf', name: 'Turbine rear frame', cat: 'Low-pressure turbine', ata: '72-56', color: 0x8f867a, ex: [3.0, 0, 0], anchor: [3.12, 0.57, 0], lift: 78,
+  text: 'The struts of the turbine rear frame straighten the exhaust flow and carry the rear bearing sump with the No. 5 roller bearing of the low-pressure shaft. The aft engine mount attaches at the top, at the 12 o\'clock position. The rear flange marks the end of the official engine length of 3.328 m.',
+  facts: [['English name', 'Turbine rear frame (TRF)'], ['Carries', 'bearing No. 5 (sump C)'], ['Mount', 'aft, 12 o\'clock']]
 });
 m = c.ms(c.color, { metal: 0.75, rough: 0.45 });
 c.add(revolve(casePts(fTipT, 3.03, 3.20, 0.014, [[3.036, 0.022, 0.012], [3.194, 0.022, 0.012]], 8), {}), m);
@@ -722,10 +722,10 @@ ring(c.stat, bladeGeo({ s: 3.115, nu: 6, nv: 4, chord: 0.125, stag: 0.14, camber
 
 /* ====================== ABGAS ====================== */
 c = comp({
-  id: 'nozzle', name: 'Kerndüse und Abgaskonus', cat: 'Niederdruckturbine', ata: '78-11', color: 0x7e7872, ex: [3.6, 0, 0], anchor: [3.55, 0.31, 0], lift: 40,
-  text: 'Die Kerndüse beschleunigt das heisse Abgas ein letztes Mal, der Konus in der Mitte formt den Ringquerschnitt. Durch das Entlüftungsrohr in seiner Spitze (Center Vent Tube) entweicht die Luft aus den Lagerkammern. Der Kernstrahl liefert nur noch einen kleinen Teil des Gesamtschubs.',
-  facts: [['Englisch', 'Exhaust Nozzle, Exhaust Plug'], ['Im Konus', 'Center Vent Tube'], ['Werkstoff', 'hitzefeste Titan- und Nickellegierungen']],
-  parts: ['Kerndüse', 'Abgaskonus', 'Center Vent Tube']
+  id: 'nozzle', name: 'Core nozzle and exhaust plug', cat: 'Low-pressure turbine', ata: '78-11', color: 0x7e7872, ex: [3.6, 0, 0], anchor: [3.55, 0.31, 0], lift: 40,
+  text: 'The core nozzle accelerates the hot exhaust gas one last time, and the plug in the middle shapes the annular cross-section. Air from the bearing sumps escapes through the vent tube in its tip (centre vent tube). The core jet provides only a small part of the total thrust.',
+  facts: [['English name', 'Exhaust nozzle, exhaust plug'], ['In the plug', 'centre vent tube'], ['Material', 'heat-resistant titanium and nickel alloys']],
+  parts: ['Core nozzle', 'Exhaust plug', 'centre vent tube']
 });
 m = c.ms(c.color, { metal: 0.7, rough: 0.5 });
 c.add(revolve(sample(fNozI, 3.20, 3.62, 10).concat(sample(fByI, 3.20, 3.62, 10).reverse()), {}), m);
@@ -736,20 +736,20 @@ c.add(revolve(sample(fNozI, 3.20, 3.62, 10).concat(sample(fByI, 3.20, 3.62, 10).
 })();
 /* ====================== WELLEN UND LAGER ====================== */
 c = comp({
-  id: 'n1', name: 'Niederdruckwelle (N1)', cat: 'Wellen und Lager', ata: '72-00', color: 0x4c8fd9, spool: 1, ex: [0, 0, 0], anchor: [1.52, 0.045, 0], lift: 20,
-  text: 'Die lange, dünne Welle läuft durch das ganze Triebwerk und verbindet die Niederdruckturbine mit Fan und Booster. Vorn steckt sie mit einer Verzahnung in der Fan-Welle. Sie dreht innerhalb der hohlen Hochdruckwelle, ohne sie zu berühren. Gelagert ist der Niederdruckläufer im Rollenlager Nr. 1, im Kugellager Nr. 2 und im Rollenlager Nr. 5.',
-  facts: [['Verbindet', 'Niederdruckturbine mit Fan und Booster'], ['Lager', 'Nr. 1 (Rolle), Nr. 2 (Kugel), Nr. 5 (Rolle)'], ['100 % N1', '3 856 min⁻¹'], ['Höchstdrehzahl', '3 894 min⁻¹ (101 %)']],
-  parts: ['Fan-Welle', 'Niederdruckwelle']
+  id: 'n1', name: 'Low-pressure shaft (N1)', cat: 'Shafts and bearings', ata: '72-00', color: 0x4c8fd9, spool: 1, ex: [0, 0, 0], anchor: [1.52, 0.045, 0], lift: 20,
+  text: 'The long, thin shaft runs through the whole engine and connects the low-pressure turbine with the fan and booster. At the front it engages the fan shaft with splines. It turns inside the hollow high-pressure shaft without touching it. The low-pressure rotor runs in roller bearing No. 1, ball bearing No. 2 and roller bearing No. 5.',
+  facts: [['Connects', 'low-pressure turbine with fan and booster'], ['Bearings', 'No. 1 (roller), No. 2 (ball), No. 5 (roller)'], ['100 % N1', '3,856 rpm'], ['Maximum speed', '3,894 rpm (101 %)']],
+  parts: ['Fan shaft', 'Low-pressure shaft']
 });
 m = c.mr(c.color, { metal: 0.85, rough: 0.3 });
 c.add(revolve([[0.23, 0.118], [0.34, 0.118], [0.40, 0.102], [0.47, 0.102], [0.62, 0.086], [0.75, 0.076], [0.83, 0.076], [0.90, 0.064], [1.0, 0.060], [1.0, 0.049], [0.90, 0.053], [0.83, 0.064], [0.75, 0.064], [0.62, 0.074], [0.47, 0.090], [0.40, 0.090], [0.34, 0.105], [0.23, 0.105]], { seg: 48 }), m);
 c.add(revolve([[0.86, 0.045], [3.035, 0.045], [3.045, 0.054], [3.13, 0.054], [3.14, 0.045], [3.14, 0.033], [0.86, 0.033]], { seg: 40 }), c.mr(0x3f7fc6, { metal: 0.85, rough: 0.3 }));
 
 c = comp({
-  id: 'n2', name: 'Hochdruckwelle (N2)', cat: 'Wellen und Lager', ata: '72-00', color: 0xe27b3b, spool: 2, ex: [0.9, 0, 0], anchor: [1.95, 0.108, 0], lift: 46,
-  text: 'Die kurze, steife Hohlwelle verbindet die Hochdruckturbine mit dem Hochdruckverdichter. Zusammen mit der Brennkammer bilden sie das Kerntriebwerk, den Gasgenerator. Vorn sitzt das Kegelrad des Inlet Gearbox, das über die Radialwelle den Hilfsgeräteträger antreibt und beim Anlassen in umgekehrter Richtung den Läufer hochdreht. Gelagert ist der Hochdruckläufer vorn im Kugel- und im Rollenlager Nr. 3 und hinten im Rollenlager Nr. 4.',
-  facts: [['Verbindet', 'Hochdruckturbine mit Hochdruckverdichter'], ['Lager', 'Nr. 3 (Kugel und Rolle), Nr. 4 (Rolle)'], ['100 % N2', '16 645 min⁻¹'], ['Höchstdrehzahl', '19 391 min⁻¹ (116,5 %)']],
-  parts: ['Vordere Welle', 'Dichtungstrommel (CDP)', 'Hintere Welle']
+  id: 'n2', name: 'High-pressure shaft (N2)', cat: 'Shafts and bearings', ata: '72-00', color: 0xe27b3b, spool: 2, ex: [0.9, 0, 0], anchor: [1.95, 0.108, 0], lift: 46,
+  text: 'The short, stiff hollow shaft connects the high-pressure turbine with the high-pressure compressor. Together with the combustor they form the core engine, the gas generator. At the front sits the bevel gear of the inlet gearbox, which drives the accessory gearbox through the radial drive shaft and, during start, turns the rotor in the opposite direction of power flow. The high-pressure rotor runs at the front in ball and roller bearing No. 3 and at the rear in roller bearing No. 4.',
+  facts: [['Connects', 'high-pressure turbine with high-pressure compressor'], ['Bearings', 'No. 3 (ball and roller), No. 4 (roller)'], ['100 % N2', '16,645 rpm'], ['Maximum speed', '19,391 rpm (116.5 %)']],
+  parts: ['Forward shaft', 'Seal drum (CDP)', 'Aft shaft']
 });
 m = c.mr(c.color, { metal: 0.85, rough: 0.3 });
 c.add(revolve([[0.985, 0.064], [0.985, 0.080], [1.075, 0.080], [1.118, 0.102], [1.118, 0.090], [1.08, 0.068], [1.0, 0.064]], { seg: 48 }), m);
@@ -757,9 +757,9 @@ c.add(revolve([[1.776, 0.176], [1.80, 0.176], [1.86, 0.112], [2.05, 0.112], [2.1
 c.add(revolve([[2.2225, 0.14], [2.235, 0.14], [2.30, 0.074], [2.385, 0.074], [2.385, 0.060], [2.292, 0.060], [2.2225, 0.126]], { seg: 48 }), m);
 
 c = comp({
-  id: 'brg', name: 'Hauptlager und Lagerkammern', cat: 'Wellen und Lager', ata: '72-00 / 79', color: 0xf3c44f, ex: [0, 0, 0], anchor: [0.435, 0.14, 0], lift: 34,
-  text: 'Sechs Wälzlager tragen die beiden Läufer. Kugellager nehmen den Axialschub auf, Rollenlager lassen die Wärmedehnung der Wellen zu. Die Lager sitzen in drei abgedichteten Kammern: Kammer A vorn im Fan-Rahmen, Kammer B im Turbinenzwischengehäuse und Kammer C im hinteren Turbinengehäuse. Öl schmiert und kühlt sie, Sperrluft hält es in den Kammern.',
-  facts: [['Nr. 1', 'Rollenlager, Fan-Welle (Kammer A)'], ['Nr. 2', 'Kugellager, Fan-Welle (Kammer A)'], ['Nr. 3', 'Kugel- und Rollenlager, HP vorn (Kammer A)'], ['Nr. 4', 'Rollenlager, HP hinten (Kammer B)'], ['Nr. 5', 'Rollenlager, LP hinten (Kammer C)'], ['Schwingungsaufnehmer', 'am Lager Nr. 1 und am TCF']]
+  id: 'brg', name: 'Main bearings and sumps', cat: 'Shafts and bearings', ata: '72-00 / 79', color: 0xf3c44f, ex: [0, 0, 0], anchor: [0.435, 0.14, 0], lift: 34,
+  text: 'Six rolling bearings carry the two rotors. Ball bearings take the axial thrust, roller bearings allow for the thermal expansion of the shafts. The bearings sit in three sealed sumps: sump A at the front in the fan frame, sump B in the turbine centre frame and sump C in the turbine rear frame. Oil lubricates and cools them, and seal pressurisation air keeps it inside the sumps.',
+  facts: [['No. 1', 'Roller bearing, fan shaft (sump A)'], ['No. 2', 'Ball bearing, fan shaft (sump A)'], ['No. 3', 'Ball and roller bearing, HP forward (sump A)'], ['No. 4', 'Roller bearing, HP aft (sump B)'], ['No. 5', 'Roller bearing, LP aft (sump C)'], ['Vibration sensors', 'at bearing No. 1 and on the TCF']]
 });
 (function () {
   const mIn = c.mr(0xd9b040, { metal: 0.9, rough: 0.28 }), mOut = c.ms(0xd9b040, { metal: 0.9, rough: 0.28 }), mB = c.mr(0xf6e7b4, { metal: 0.95, rough: 0.2 });
@@ -783,10 +783,10 @@ c = comp({
 })();
 /* ====================== GONDEL ====================== */
 c = comp({
-  id: 'inlet', name: 'Lufteinlauf', cat: 'Gondel', ata: '71-60', color: 0xcdd4da, ex: [-3.1, 0, 0], anchor: [-0.5, 1.235, 0], lift: 34,
-  text: 'Der Einlauf führt die Luft gleichmässig und verlustarm zum Fan. Die Einlauflippe besteht aus Aluminium. Im Flug strömt heisse Zapfluft durch eine Leitung auf 4-Uhr-Position in den Ringkanal hinter der Lippe und hält sie eisfrei, verbraucht tritt die Luft durch ein Gitter wieder aus. Die Innenwand trägt schallschluckende Wabenpaneele. Auf 1-Uhr-Position misst der T12-Fühler die Eintrittstemperatur.',
-  facts: [['Englisch', 'Air Intake Cowl'], ['Lippe', 'Aluminium, mit Zapfluft enteist'], ['Enteisung', 'Zapfluft, 2 Regelventile (PRSOV)'], ['Innenwand', 'Schallpaneele'], ['Befestigung', '36 Bolzen am Fan-Gehäuse']],
-  parts: ['Einlauflippe', 'Enteisungs-Ringkanal', 'Schallpaneele', 'Aussenhaut']
+  id: 'inlet', name: 'Air intake', cat: 'Nacelle', ata: '71-60', color: 0xcdd4da, ex: [-3.1, 0, 0], anchor: [-0.5, 1.235, 0], lift: 34,
+  text: 'The intake leads the air evenly and with little loss to the fan. The intake lip is made of aluminium. In flight, hot bleed air flows through a duct at the 4 o\'clock position into the ring duct behind the lip and keeps it free of ice; the used air leaves through an exhaust grille. The inner wall carries sound-absorbing honeycomb panels. At the 1 o\'clock position the T12 probe measures the inlet temperature.',
+  facts: [['English name', 'Air intake cowl'], ['Lip', 'aluminium, de-iced with bleed air'], ['Anti-ice', 'bleed air, 2 control valves (PRSOV)'], ['Inner wall', 'Acoustic panels'], ['Attachment', '36 bolts on the fan case']],
+  parts: ['Intake lip', 'De-icing ring duct', 'Acoustic panels', 'Outer skin']
 });
 (function () {
   const sL = -0.72;
@@ -802,9 +802,9 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fancowl', name: 'Fan-Verkleidung', cat: 'Gondel', ata: '71-13', color: 0xc8cfd6, ex: [-1.1, 2.6, 0], anchor: [0.45, 1.30, 0], lift: 56,
-  text: 'Zwei Verkleidungsklappen umschliessen das Fan-Gehäuse. Sie sind oben am Pylon angeschlagen, unten mit drei Verschlüssen verriegelt und lassen sich für die Wartung hochklappen. Darunter liegen Hilfsgeräteträger, Regelrechner und Öltank. Aussen sitzen kleine Leitflächen (Strakes), die bei grossen Anstellwinkeln einen Wirbel über den Flügel lenken.',
-  facts: [['Englisch', 'Fan Cowl Doors'], ['Verschlüsse', '3 an der Unterseite'], ['Leitflächen (Strakes)', 'aussen an den Klappen'], ['Zugang', 'Anbaugeräte, EEC, Öltank, Anlasser']]
+  id: 'fancowl', name: 'Fan cowl', cat: 'Nacelle', ata: '71-13', color: 0xc8cfd6, ex: [-1.1, 2.6, 0], anchor: [0.45, 1.30, 0], lift: 56,
+  text: 'Two cowl doors enclose the fan case. They are hinged at the top on the pylon, latched at the bottom with three latches and can be opened upwards for maintenance. Underneath lie the accessory gearbox, the engine control computers and the oil tank. Small strakes on the outside direct a vortex over the wing at high angles of attack.',
+  facts: [['English name', 'Fan cowl doors'], ['Latches', '3 at the bottom'], ['Strakes', 'on the outside of the doors'], ['Access', 'accessories, EEC, oil tank, starter']]
 });
 m = c.ms(c.color, { metal: 0.15, rough: 0.42 });
 c.add(revolve(shellPts(fNaO, -0.128, 1.048, -0.02, 18), {}), m);
@@ -827,10 +827,10 @@ function bifurcation(hw, len, r0, hour, nose) {
 /* ---------- Schubumkehrer ---------- */
 const TR = { doors: [], links: [], rods: [], sleeve: null, D: 0.56, sH: 1.16, a: 0.30, len: 0.36, F: [1.579, 0], L: 0, rH: 0 };
 c = comp({
-  id: 'reverser', name: 'Schubumkehrer', cat: 'Gondel', ata: '78-30', color: 0xc2cad2, ex: [1.2, 2.6, 0], anchor: [1.75, 1.21, 0], lift: 34,
-  text: 'Die hintere Gondel besteht aus zwei aufklappbaren Hälften (C-Ducts). Sie bilden die Aussenwand des Nebenstromkanals und die Nebenstromdüse. Bei der Landung fahren zwei Schiebehülsen nach hinten und geben die Kaskadengitter frei. Dabei ziehen Lenker zehn Sperrklappen in den Kanal, die den kalten Fan-Strahl nach aussen und vorn umlenken. Umgelenkt wird nur der Nebenstrom, der Kernstrahl bleibt unverändert.',
-  facts: [['Bauart', 'Kaskaden-Schubumkehrer, 2 Schiebehülsen'], ['Sperrklappen', '10 (5 je Hälfte)'], ['Kaskaden', '20 (10 je Hälfte)'], ['Stellzylinder', '4, hydraulisch'], ['Hydraulik', 'grün (Triebwerk 1), gelb (Triebwerk 2)'], ['Verriegelung', 'u. a. elektrische Drittverriegelung']],
-  parts: ['Schiebehülsen', 'Kaskadengitter', 'Sperrklappen', 'Lenker', 'Stellzylinder', 'Untere Trennwand']
+  id: 'reverser', name: 'Thrust reverser', cat: 'Nacelle', ata: '78-30', color: 0xc2cad2, ex: [1.2, 2.6, 0], anchor: [1.75, 1.21, 0], lift: 34,
+  text: 'The aft nacelle consists of two hinged halves (C-ducts). They form the outer wall of the bypass duct and the bypass nozzle. On landing, two translating sleeves move aft and uncover the cascades. Drag links pull ten blocker doors into the duct, which turn the cold fan stream outwards and forwards. Only the bypass flow is reversed; the core jet stays unchanged.',
+  facts: [['Type', 'cascade thrust reverser, 2 translating sleeves'], ['Blocker doors', '10 (5 per half)'], ['Cascades', '20 (10 per half)'], ['Actuators', '4, hydraulic'], ['Hydraulics', 'green (engine 1), yellow (engine 2)'], ['Locking', 'including an electrical tertiary lock']],
+  parts: ['Translating sleeves', 'Cascades', 'Blocker doors', 'Drag links', 'Actuators', 'Lower bifurcation']
 });
 (function () {
   const mS = c.ms(c.color, { metal: 0.15, rough: 0.42 }), mK = c.ms(0x9aa6b1, { metal: 0.7, rough: 0.4 }), mD = c.ms(0x7f8b95, { metal: 0.4, rough: 0.55 });
@@ -886,9 +886,9 @@ function setReverser(k) {
 }
 
 c = comp({
-  id: 'corecowl', name: 'Kernverkleidung', cat: 'Gondel', ata: '78-30 / 71-13', color: 0xb6c0c9, ex: [0.9, -2.3, 0], anchor: [2.62, 0.69, 0], lift: 84,
-  text: 'Die Kernverkleidung umhüllt das Kerntriebwerk und bildet die Innenwand des Nebenstromkanals. Sie gehört zu den beiden aufklappbaren Hälften der hinteren Gondel. Der Raum zwischen ihr und den Gehäusen ist die Kernzone, in der Leitungen, Ventile und Zündanlage liegen. Unten führt die Trennwand auf 6-Uhr-Position Leitungen vom Fan-Gehäuse zum Kern.',
-  facts: [['Englisch', 'Inner Fixed Structure (IFS)'], ['Luftanteil aussen', 'rund 11 von 12 Teilen'], ['Belüftung', 'Kernzone mit Fan-Luft gespült']]
+  id: 'corecowl', name: 'Core cowl', cat: 'Nacelle', ata: '78-30 / 71-13', color: 0xb6c0c9, ex: [0.9, -2.3, 0], anchor: [2.62, 0.69, 0], lift: 84,
+  text: 'The core cowl surrounds the core engine and forms the inner wall of the bypass duct. It belongs to the two hinged halves of the aft nacelle. The space between it and the casings is the core compartment, which holds pipes, valves and the ignition system. At the bottom, the bifurcation at the 6 o\'clock position carries lines from the fan case to the core.',
+  facts: [['English name', 'Inner fixed structure (IFS)'], ['Share of air outside the core', 'about 11 of 12 parts'], ['Ventilation', 'core compartment purged with fan air']]
 });
 c.add(revolve(shellPts(fByI, 1.05, 3.215, -0.012, 44), {}), c.ms(c.color, { metal: 0.3, rough: 0.45 }));
 
@@ -922,10 +922,10 @@ const H_AGB = 7.8;   // Uhrposition der Hilfsgeräte-Antriebsgruppe ("8 Uhr")
 })();
 
 c = comp({
-  id: 'agb', name: 'Hilfsgeräteträger mit Antrieb', cat: 'Anbaugeräte und Systeme', ata: '72-60', color: 0x7f8b97, ex: [-0.5, -1.0, 1.4], anchor: [0.62, 1.2, 8], lift: 30, label: false,
-  text: 'Vorn an der Hochdruckwelle sitzt ein Kegelradgetriebe (Inlet Gearbox). Von dort führt die Radialwelle durch eine Strebe des Fan-Rahmens nach aussen zum Umlenkgetriebe (Transfer Gearbox) und weiter in den Hilfsgeräteträger (Accessory Gearbox) auf 8-Uhr-Position. Dort werden Generator, Hydraulikpumpe, Kraftstoffpumpe, Schmierstoffeinheit und der Wechselstromgenerator der Regelrechner angetrieben. Beim Anlassen läuft der Kraftfluss umgekehrt: Der Luftstarter dreht über dieselbe Wellenkette den Hochdruckläufer hoch.',
-  facts: [['Lage', 'Fan-Rahmen, 8 Uhr (linke Seite)'], ['Vorderseite', 'Luftstarter, Generator (IDG), Hydraulikpumpe, Handkurbelanschluss'], ['Rückseite', 'Kraftstoffpumpe, Schmierstoffeinheit, PMA'], ['N2-Geber', 'am Verbindungsrohr TGB zu AGB'], ['Antrieb', 'Hochdruckwelle (N2)']],
-  parts: ['Inlet Gearbox (IGB)', 'Radialwelle (RDS)', 'Transfer Gearbox (TGB)', 'Accessory Gearbox (AGB)', 'Generator (IDG)', 'Hydraulikpumpe', 'PMA']
+  id: 'agb', name: 'Accessory gearbox and drive', cat: 'Accessories and systems', ata: '72-60', color: 0x7f8b97, ex: [-0.5, -1.0, 1.4], anchor: [0.62, 1.2, 8], lift: 30, label: false,
+  text: 'A bevel gearbox (inlet gearbox) sits at the front of the high-pressure shaft. From there the radial drive shaft runs outwards through a strut of the fan frame to the transfer gearbox and on to the accessory gearbox at the 8 o\'clock position. It drives the generator, hydraulic pump, fuel pump, lubrication unit and the alternator of the engine control computers. During start the power flows the other way: the air starter turns the high-pressure rotor through the same chain of shafts.',
+  facts: [['Location', 'fan frame, 8 o\'clock (left side)'], ['Front face', 'air starter, generator (IDG), hydraulic pump, hand cranking pad'], ['Rear face', 'fuel pump, lubrication unit, PMA'], ['N2 sensor', 'on the TGB to AGB connecting tube'], ['Drive', 'High-pressure shaft (N2)']],
+  parts: ['Inlet gearbox (IGB)', 'Radial drive shaft (RDS)', 'Transfer gearbox (TGB)', 'Accessory gearbox (AGB)', 'Generator (IDG)', 'Hydraulic pump', 'PMA']
 });
 (function () {
   const mG = c.ms(c.color, { metal: 0.6, rough: 0.5 }), mSh = c.ms(0xd3dadf, { metal: 0.9, rough: 0.25 });
@@ -942,10 +942,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'start', name: 'Anlasssystem', cat: 'Anbaugeräte und Systeme', ata: '80', color: 0xf08a3c, ex: [-0.5, -1.0, 1.4], anchor: [0.59, 1.2, 7], lift: 30, label: false,
-  text: 'Druckluft aus dem Hilfstriebwerk, vom anderen Triebwerk oder von einem Bodengerät strömt durch die Leitung an der linken Seite zum Starterventil und weiter in den Luftstarter. Dessen Turbine dreht über Hilfsgeräteträger und Radialwelle den Hochdruckläufer hoch. Im automatischen Start zündet die Regelung bei 15 % N2 und gibt bei 20 % N2 Kraftstoff frei. Bei 55 % N2 schaltet die Zündung ab, bei 60 % N2 schliesst das Starterventil.',
-  facts: [['Luftstarter (ATS)', 'Vorderseite AGB, 7 Uhr'], ['Starterventil (SAV)', 'Klappenventil, elektrisch gesteuert, pneumatisch betätigt'], ['Zündung ein', '15 % N2'], ['Kraftstoff ein', '20 % N2'], ['Zündung aus', '55 % N2'], ['Starterventil zu', '60 % N2'], ['Trockenlauf', 'begrenzt auf 30 % N2']],
-  parts: ['Luftstarter', 'Starterventil', 'Starterluftleitung']
+  id: 'start', name: 'Starting system', cat: 'Accessories and systems', ata: '80', color: 0xf08a3c, ex: [-0.5, -1.0, 1.4], anchor: [0.59, 1.2, 7], lift: 30, label: false,
+  text: 'Compressed air from the APU, from the other engine or from a ground cart flows through the duct on the left side to the starter valve and on into the air starter. Its turbine turns the high-pressure rotor through the accessory gearbox and the radial drive shaft. In an automatic start the control switches on ignition at 15 % N2 and opens the fuel at 20 % N2. Ignition switches off at 55 % N2, and the starter valve closes at 60 % N2.',
+  facts: [['Air turbine starter (ATS)', 'front face of the AGB, 7 o\'clock'], ['Starter air valve (SAV)', 'butterfly valve, electrically controlled, pneumatically operated'], ['Ignition on', '15 % N2'], ['Fuel on', '20 % N2'], ['Ignition off', '55 % N2'], ['Starter valve closed', '60 % N2'], ['Dry motoring', 'limited to 30 % N2']],
+  parts: ['Air starter', 'Starter valve', 'Starter air duct']
 });
 (function () {
   const mD = c.mp(c.color, { metal: 0.7, rough: 0.35 });
@@ -956,10 +956,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'eec', name: 'Regelrechner (FADEC)', cat: 'Anbaugeräte und Systeme', ata: '73-20', color: 0x45525f, ex: [-0.6, 0.9, -1.4], anchor: [0.52, 1.13, 1.5], lift: 34, label: false,
-  text: 'Die volldigitale Triebwerksregelung besteht aus zwei getrennten Rechnern, EEC A und EEC B, die sich gegenseitig überwachen. Sie steuern Kraftstoffmenge, Verstellleitschaufeln, Abblaseventile, Spaltregelung, Start und Schubumkehr. Das Druckmessgerät (PSS) liefert ihnen die Drücke, am PSS steckt auch der Kodierstecker mit der Schubstufe des Triebwerks. Im Betrieb versorgt ein eigener Generator am Hilfsgeräteträger die Rechner, sobald N2 über 8 % liegt.',
-  facts: [['EEC A und B', 'rechtes Fan-Gehäuse, 1 und 2 Uhr'], ['Druckmessgerät (PSS)', '4 Uhr'], ['Stromversorgung', 'PMA ab 8 % N2, darunter 28 V Bordnetz'], ['Schubstufe', 'Kodierstecker (Data Entry Plug)'], ['Schnittstelle zum Flugzeug', 'Engine Interface Unit im Avionikraum']],
-  parts: ['EEC A', 'EEC B', 'Druckmessgerät (PSS)']
+  id: 'eec', name: 'Engine control (FADEC)', cat: 'Accessories and systems', ata: '73-20', color: 0x45525f, ex: [-0.6, 0.9, -1.4], anchor: [0.52, 1.13, 1.5], lift: 34, label: false,
+  text: 'The full authority digital engine control consists of two separate computers, EEC A and EEC B, which monitor each other. They control fuel flow, variable stator vanes, bleed valves, clearance control, start and thrust reverser. The pressure sensor unit (PSS) supplies the pressures, and the data entry plug with the engine\'s thrust rating is also fitted on it. In operation a dedicated alternator on the accessory gearbox powers the computers once N2 is above 8 %.',
+  facts: [['EEC A and B', 'right fan case, 1 and 2 o\'clock'], ['Pressure sensor unit (PSS)', '4 o\'clock'], ['Power supply', 'PMA above 8 % N2, below that 28 V aircraft power'], ['Thrust rating', 'data entry plug'], ['Interface to the aircraft', 'engine interface unit in the avionics bay']],
+  parts: ['EEC A', 'EEC B', 'Pressure sensor unit (PSS)']
 });
 (function () {
   const mB = c.ms(c.color, { metal: 0.5, rough: 0.5 }), mC = c.ms(0x6fbf73, { metal: 0.4, rough: 0.5 });
@@ -975,10 +975,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'oil', name: 'Ölsystem', cat: 'Anbaugeräte und Systeme', ata: '79', color: 0xe3b53a, ex: [-0.6, -0.9, -1.4], anchor: [0.52, 1.2, 3], lift: 30, label: false,
-  text: 'Der Öltank sitzt rechts am Fan-Gehäuse. Die Schmierstoffeinheit am Hilfsgeräteträger enthält die Druckpumpe und die Rückförderpumpen. Sie drückt Öl zu den Lagern in den drei Lagerkammern und zu den Getrieben und saugt es wieder ab. Das heisse Rücklauföl gibt seine Wärme im Wärmetauscher an den Kraftstoff ab und wärmt ihn vor, weitere Kühler liegen im Nebenstromkanal. Die Regelrechner überwachen Öldruck, Öltemperatur und Filterverschmutzung.',
-  facts: [['Öltank', 'rechtes Fan-Gehäuse, 3 Uhr'], ['Schmierstoffeinheit', 'Rückseite AGB'], ['Öltemperatur', 'max. 140 °C, kurzzeitig 155 °C'], ['Öldruck im Leerlauf', 'min. 1,2 bar Differenzdruck'], ['Lagerkammern', 'A (vorn), B (TCF), C (TRF)']],
-  parts: ['Öltank', 'Schmierstoffeinheit', 'Kraftstoff-Öl-Wärmetauscher', 'Ölleitungen']
+  id: 'oil', name: 'Oil system', cat: 'Accessories and systems', ata: '79', color: 0xe3b53a, ex: [-0.6, -0.9, -1.4], anchor: [0.52, 1.2, 3], lift: 30, label: false,
+  text: 'The oil tank sits on the right of the fan case. The lubrication unit on the accessory gearbox contains the pressure pump and the scavenge pumps. It pumps oil to the bearings in the three sumps and to the gearboxes and sucks it back. In the heat exchanger the hot return oil gives its heat to the fuel and preheats it; further coolers sit in the bypass duct. The engine control computers monitor oil pressure, oil temperature and filter clogging.',
+  facts: [['Oil tank', 'right fan case, 3 o\'clock'], ['Lubrication unit', 'rear face of the AGB'], ['Oil temperature', 'max. 140 °C, briefly 155 °C'], ['Oil pressure at idle', 'min. 1.2 bar differential pressure'], ['Bearing sumps', 'A (forward), B (TCF), C (TRF)']],
+  parts: ['Oil tank', 'Lubrication unit', 'Fuel-oil heat exchanger', 'Oil lines']
 });
 (function () {
   const mT = c.ms(c.color, { metal: 0.6, rough: 0.38 }), mP = c.mp(0xd9a92e, { metal: 0.6, rough: 0.4 });
@@ -999,10 +999,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fuel', name: 'Kraftstoffsystem', cat: 'Anbaugeräte und Systeme', ata: '73', color: 0xd13a3a, ex: [0.3, -1.1, 1.3], anchor: [0.93, 1.25, 8.6], lift: 30, label: false,
-  text: 'Die Kraftstoffpumpe am Hilfsgeräteträger besteht aus einer Vorförderstufe und einer Zahnradpumpe. Der Kraftstoff kühlt unterwegs das Öl, wird gefiltert und in der Zumesseinheit (FMU) dosiert. Der Durchflussmesser am Kern erfasst die Menge. Das Verteilventil am Hochdruckverdichter (Split Control Unit) teilt den Kraftstoff auf drei Ringleitungen auf, die die 19 Düsen der Brennkammer speisen. Unter Druck stehender Kraftstoff dient ausserdem als Stellflüssigkeit für Leitschaufeln, Abblaseklappen und Kühlluftventile.',
-  facts: [['Pumpe', 'Rückseite AGB, links im Fan-Raum'], ['Zumesseinheit (FMU)', 'Zumessventil und Hochdruck-Absperrventil'], ['Verteilventil (SCU/SVA)', 'HPC-Gehäuse, 7 Uhr'], ['Durchflussmesser', 'Kern, 5 Uhr'], ['Ringleitungen', '3'], ['Düsen', '19'], ['Leerlauf', 'ca. 227 kg/h']],
-  parts: ['Kraftstoffpumpe', 'Filter', 'Zumesseinheit (FMU)', 'Durchflussmesser', 'Verteilventil (SCU/SVA)', 'Ringleitungen']
+  id: 'fuel', name: 'Fuel system', cat: 'Accessories and systems', ata: '73', color: 0xd13a3a, ex: [0.3, -1.1, 1.3], anchor: [0.93, 1.25, 8.6], lift: 30, label: false,
+  text: 'The fuel pump on the accessory gearbox consists of a boost stage and a gear pump. On its way the fuel cools the oil, is filtered and metered in the fuel metering unit (FMU). The flowmeter on the core measures the quantity. The split control unit on the high-pressure compressor divides the fuel between three manifolds that feed the 19 nozzles of the combustor. Pressurised fuel is also used as the actuating fluid for vanes, bleed valves and cooling air valves.',
+  facts: [['Pump', 'rear face of the AGB, left in the fan compartment'], ['Fuel metering unit (FMU)', 'metering valve and high-pressure shut-off valve'], ['Split control unit (SCU/SVA)', 'HPC case, 7 o\'clock'], ['Flowmeter', 'core, 5 o\'clock'], ['Manifolds', '3'], ['Nozzles', '19'], ['Idle', 'approx. 227 kg/h']],
+  parts: ['Fuel pump', 'Filter', 'Fuel metering unit (FMU)', 'Flowmeter', 'Split control unit (SCU/SVA)', 'Manifolds']
 });
 (function () {
   const mU = c.ms(0xb5332f, { metal: 0.6, rough: 0.42 }), mP = c.mp(c.color, { metal: 0.6, rough: 0.38 });
@@ -1024,10 +1024,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'ign', name: 'Zündanlage', cat: 'Anbaugeräte und Systeme', ata: '74', color: 0xa173e0, ex: [0.9, -1.0, 0.6], anchor: [1.93, 0.42, 7], lift: 30, label: false,
-  text: 'Zwei voneinander unabhängige Zündkreise: Jeder besteht aus einem Zündgerät unten am Hochdruckverdichter, einem abgeschirmten Zündkabel und einer Zündkerze in der Brennkammer. Kreis A hängt an der Notstromschiene, Kreis B an der normalen Bordnetzschiene. Am Boden startet die Regelung abwechselnd mit einem der beiden Kreise. Erkennt sie ein Flammenabreissen, schaltet sie beide von selbst ein.',
-  facts: [['Zündkerzen', '2, Brennkammer 5 und 7 Uhr'], ['Zündgeräte', '2, HPC-Gehäuse 6 Uhr'], ['Versorgung', '115 V Wechselstrom'], ['Zündung beim Start', '15 % bis 55 % N2']],
-  parts: ['Zündgeräte', 'Zündkabel', 'Zündkerzen']
+  id: 'ign', name: 'Ignition system', cat: 'Accessories and systems', ata: '74', color: 0xa173e0, ex: [0.9, -1.0, 0.6], anchor: [1.93, 0.42, 7], lift: 30, label: false,
+  text: 'Two independent ignition circuits: each consists of an ignition exciter low on the high-pressure compressor, a shielded ignition lead and an igniter plug in the combustor. Circuit A is supplied from the emergency busbar, circuit B from the normal busbar. On the ground the control alternates between the two circuits for each start. If it detects a flame-out, it switches both on automatically.',
+  facts: [['Igniter plugs', '2, combustor 5 and 7 o\'clock'], ['Ignition exciters', '2, HPC case 6 o\'clock'], ['Supply', '115 V AC'], ['Ignition during start', '15 % to 55 % N2']],
+  parts: ['Ignition exciters', 'Ignition leads', 'Igniter plugs']
 });
 (function () {
   const mU = c.ms(0x7e55bd, { metal: 0.6, rough: 0.42 }), mP = c.mp(c.color, { metal: 0.5, rough: 0.4 });
@@ -1039,10 +1039,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'bleed', name: 'Zapfluft und Verdichterregelung', cat: 'Anbaugeräte und Systeme', ata: '36 / 75 / 30', color: 0x9cc4e4, ex: [0.5, 1.1, -1.2], anchor: [1.55, 0.5, 0.6], lift: 40, label: false,
-  text: 'Aus dem Hochdruckverdichter wird Luft für mehrere Aufgaben entnommen. Die Zapfluft für Klimaanlage, Druckkabine und Flügelenteisung kommt im Normalfall aus der 4. Stufe, bei niedriger Leistung aus der 10. Stufe, und strömt durch den Pylon zum Vorkühler. Das Transientenventil (TBV) bläst Luft der 10. Stufe in den Abgasstrom ab und entlastet so den Verdichter beim Beschleunigen und Verzögern. Das Startabblase- und Booster-Enteisungsventil (SB/BAIV) nutzt Luft der 7. Stufe: Sie entlastet den Verdichter beim Start und heizt den Strömungsteiler. Eine weitere Leitung führt heisse Luft durch den Fan-Raum auf 4-Uhr-Position zur Einlauflippe.',
-  facts: [['Kabinenzapfluft', '4. Stufe (normal), 10. Stufe (niedrige Leistung)'], ['Transientenventil (TBV)', '10. Stufe'], ['SB/BAIV', '7. Stufe'], ['Einlaufenteisung', '2 Regelventile, Leitung auf 4 Uhr'], ['Kühlung TCF', '4. Stufe'], ['Kühlung HPT', '7. und 10. Stufe']],
-  parts: ['Zapfluftleitungen zum Pylon', 'Transientenventil (TBV)', 'SB/BAI-Ventil', 'Leitung zur Einlaufenteisung']
+  id: 'bleed', name: 'Bleed air and compressor control', cat: 'Accessories and systems', ata: '36 / 75 / 30', color: 0x9cc4e4, ex: [0.5, 1.1, -1.2], anchor: [1.55, 0.5, 0.6], lift: 40, label: false,
+  text: 'Air is taken from the high-pressure compressor for several tasks. Bleed air for air conditioning, pressurisation and wing anti-ice normally comes from stage 4, at low power from stage 10, and flows through the pylon to the precooler. The transient bleed valve (TBV) dumps stage 10 air into the exhaust stream and so relieves the compressor during acceleration and deceleration. The start bleed and booster anti-ice valve (SB/BAIV) uses stage 7 air: it relieves the compressor during start and heats the flow splitter. A further duct leads hot air through the fan compartment at the 4 o\'clock position to the intake lip.',
+  facts: [['Cabin bleed air', 'stage 4 (normal), stage 10 (low power)'], ['Transient bleed valve (TBV)', 'stage 10'], ['SB/BAIV', 'stage 7'], ['Intake anti-ice', '2 control valves, duct at 4 o\'clock'], ['TCF cooling', 'stage 4'], ['HPT cooling', 'stages 7 and 10']],
+  parts: ['Bleed ducts to the pylon', 'Transient bleed valve (TBV)', 'SB/BAI valve', 'Intake anti-ice duct']
 });
 (function () {
   const mP = c.mp(c.color, { metal: 0.8, rough: 0.3 }), mV = c.ms(0x6f9fc4, { metal: 0.7, rough: 0.4 });
@@ -1060,10 +1060,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'acc', name: 'Spaltregelung und Turbinenkühlung', cat: 'Anbaugeräte und Systeme', ata: '75-20', color: 0x7ed0b8, ex: [1.9, -1.0, 0.9], anchor: [2.76, 0.54, 8.5], lift: 30, label: false,
-  text: 'Turbinengehäuse dehnen sich bei Hitze aus, der Spalt über den Schaufelspitzen wird grösser und Wirkungsgrad geht verloren. Die aktive Spaltregelung bläst deshalb kühle Fan-Luft von aussen auf die Gehäuse von Hochdruck- und Niederdruckturbine (HPTACC, LPTACC), sodass sie sich im Reiseflug eng um die Laufräder legen. Zwei gleiche Klappenventile dosieren die Luft. Zusätzlich regeln zwei Ventile die Kühlluft für die Schaufeln der ersten Hochdruckturbinenstufe (Modulated Turbine Cooling).',
-  facts: [['HPTACC', 'Fan-Luft auf das HPT-Gehäuse'], ['LPTACC', 'Fan-Luft über Ringrohre auf das LPT-Gehäuse'], ['Ventile', '2 gleiche Klappenventile, mit Kraftstoffdruck betätigt'], ['MTC', '2 Ventile, Luft der 10. Stufe für die HPT-Schaufeln']],
-  parts: ['HPTACC-Ventil und Verteiler', 'LPTACC-Ventil und Ringrohre', 'MTC-Ventile']
+  id: 'acc', name: 'Clearance control and turbine cooling', cat: 'Accessories and systems', ata: '75-20', color: 0x7ed0b8, ex: [1.9, -1.0, 0.9], anchor: [2.76, 0.54, 8.5], lift: 30, label: false,
+  text: 'Turbine cases expand when hot, the gap above the blade tips grows and efficiency is lost. Active clearance control therefore blows cool fan air onto the outside of the high- and low-pressure turbine cases (HPTACC, LPTACC), so that in cruise they close in tightly around the rotors. Two identical butterfly valves meter the air. In addition, two valves control the cooling air for the blades of the first high-pressure turbine stage (modulated turbine cooling).',
+  facts: [['HPTACC', 'fan air onto the HPT case'], ['LPTACC', 'fan air through spray tubes onto the LPT case'], ['Valves', '2 identical butterfly valves, operated by fuel pressure'], ['MTC', '2 valves, stage 10 air for the HPT blades']],
+  parts: ['HPTACC valve and manifold', 'LPTACC valve and spray tubes', 'MTC valves']
 });
 (function () {
   const mP = c.mp(c.color, { metal: 0.75, rough: 0.32 }), mV = c.ms(0x4fa58c, { metal: 0.7, rough: 0.4 });
@@ -1078,10 +1078,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'sens', name: 'Sensoren', cat: 'Anbaugeräte und Systeme', ata: '77 / 73-21', color: 0xff4fa3, ex: [0, 0, 0], anchor: [2.455, 0.47, 0.75], lift: 34, label: false,
-  text: 'Die Regelrechner brauchen Drehzahlen, Temperaturen und Drücke entlang des ganzen Triebwerks, die meisten davon doppelt gemessen. Im Cockpit erscheinen N1, Abgastemperatur (EGT), N2 und Kraftstoffdurchfluss. Die EGT wird nicht am Brennkammeraustritt gemessen, wo es zu heiss wäre, sondern mit acht Fühlern am Eintritt der Niederdruckturbine (Station 48). Zwei Schwingungsaufnehmer überwachen die Unwucht der Läufer.',
-  facts: [['T12', 'Einlauf, 1 Uhr'], ['T25', 'Fan Hub, 3 Uhr (Eintritt HPC)'], ['T3', 'Austritt HPC, 8 Uhr'], ['T48 (EGT)', '8 Fühler am Eintritt der Niederdruckturbine'], ['EGT-Grenze beim Start', '1 060 °C'], ['N1-Geber', 'in einer Strebe des Fan-Rahmens'], ['N2-Geber', 'am Verbindungsrohr TGB zu AGB'], ['Schwingung', 'Lager Nr. 1 und TCF']],
-  parts: ['T12', 'T25', 'T3', 'EGT-Fühler (T48)', 'N1-Geber', 'N2-Geber', 'Schwingungsaufnehmer']
+  id: 'sens', name: 'Sensors', cat: 'Accessories and systems', ata: '77 / 73-21', color: 0xff4fa3, ex: [0, 0, 0], anchor: [2.455, 0.47, 0.75], lift: 34, label: false,
+  text: 'The engine control computers need speeds, temperatures and pressures along the whole engine, most of them measured twice. The cockpit shows N1, exhaust gas temperature (EGT), N2 and fuel flow. EGT is not measured at the combustor exit, where it would be too hot, but by eight probes at the inlet of the low-pressure turbine (station 48). Two vibration sensors monitor the rotor unbalance.',
+  facts: [['T12', 'intake, 1 o\'clock'], ['T25', 'fan hub, 3 o\'clock (HPC inlet)'], ['T3', 'HPC exit, 8 o\'clock'], ['T48 (EGT)', '8 probes at the low-pressure turbine inlet'], ['EGT limit at take-off', '1 060 °C'], ['N1 sensor', 'in a strut of the fan frame'], ['N2 sensor', 'on the TGB to AGB connecting tube'], ['Vibration', 'bearing No. 1 and TCF']],
+  parts: ['T12', 'T25', 'T3', 'EGT probes (T48)', 'N1 sensor', 'N2 sensor', 'Vibration sensors']
 });
 (function () {
   const mS = c.ms(c.color, { metal: 0.4, rough: 0.4, glow: 0x5a0f33, gi: 1 });
@@ -1101,10 +1101,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fire', name: 'Brandmeldung', cat: 'Anbaugeräte und Systeme', ata: '26', color: 0xff8c5a, ex: [0.9, -1.0, -0.6], anchor: [2.0, 0.44, 4], lift: 30, label: false,
-  text: 'Zwei parallele Fühlerschleifen (A und B) überwachen die Brandzonen des Triebwerks: den Fan-Raum mit dem Hilfsgeräteträger, die Kernzone und den Pylonbereich. Die dünnen, gasgefüllten Fühlerrohre reagieren auf Hitze: Der Innendruck steigt und schaltet einen Druckschalter. Melden beide Schleifen Feuer, wird im Cockpit Feueralarm ausgelöst. Die beiden Löschmittelflaschen für das Triebwerk sitzen im Pylon.',
-  facts: [['Schleifen', '2 (A und B), parallel verlegt'], ['Überwachte Zonen', 'Fan-Raum, Kernzone, Pylon'], ['Prinzip', 'gasgefülltes Fühlerrohr mit Druckschalter'], ['Löschflaschen', '2, im Pylon']],
-  parts: ['Fühlerschleifen im Fan-Raum', 'Fühlerschleifen in der Kernzone']
+  id: 'fire', name: 'Fire detection', cat: 'Accessories and systems', ata: '26', color: 0xff8c5a, ex: [0.9, -1.0, -0.6], anchor: [2.0, 0.44, 4], lift: 30, label: false,
+  text: 'Two parallel detection loops (A and B) monitor the engine fire zones: the fan compartment with the accessory gearbox, the core compartment and the pylon area. The thin, gas-filled sensing tubes react to heat: the internal pressure rises and operates a pressure switch. If both loops detect fire, the fire warning is triggered in the cockpit. The two extinguisher bottles for the engine sit in the pylon.',
+  facts: [['Loops', '2 (A and B), routed in parallel'], ['Monitored zones', 'fan compartment, core compartment, pylon'], ['Principle', 'gas-filled sensing tube with pressure switch'], ['Extinguisher bottles', '2, in the pylon']],
+  parts: ['Detection loops in the fan compartment', 'Detection loops in the core compartment']
 });
 (function () {
   const mP = c.mp(c.color, { metal: 0.4, rough: 0.4 });
@@ -1119,10 +1119,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'mounts', name: 'Triebwerksaufhängung', cat: 'Gondel', ata: '71-20', color: 0xc9a25a, ex: [0, 1.6, 0], anchor: [1.22, 0.9, 0], lift: 44, label: false,
-  text: 'Zwei Aufhängungen verbinden das Triebwerk mit dem Pylon. Die vordere greift oben an der Nabe des Fan-Rahmens an: ein Lagerbock auf 12-Uhr-Position, der vordere Hauptträger, ein Ausgleichsbalken und zwei Schubstreben, die den Schub von beiden Seiten der Nabe einleiten. Die hintere Aufhängung hängt das hintere Turbinengehäuse über zwei Lenker und einen Sicherungspunkt an. Jeder Träger ist mit vier Zugbolzen und Scherstiften am Pylon befestigt.',
-  facts: [['Vorn', 'Fan Hub, 12 Uhr: Hauptträger, Ausgleichsbalken, 2 Schubstreben'], ['Hinten', 'TRF, 12 Uhr: 2 Lenker, 1 Sicherungspunkt'], ['Am Pylon', 'je 4 Zugbolzen und Scherstifte']],
-  parts: ['Vordere Aufhängung', 'Schubstreben', 'Hintere Aufhängung']
+  id: 'mounts', name: 'Engine mounts', cat: 'Nacelle', ata: '71-20', color: 0xc9a25a, ex: [0, 1.6, 0], anchor: [1.22, 0.9, 0], lift: 44, label: false,
+  text: 'Two mounts connect the engine to the pylon. The forward mount attaches at the top of the fan frame hub: a clevis at the 12 o\'clock position, the forward mount beam, a whiffletree and two thrust links that transmit the thrust from both sides of the hub. The aft mount hangs the turbine rear frame on two links and a fail-safe point. Each beam is attached to the pylon with four tension bolts and shear pins.',
+  facts: [['Forward', 'fan hub, 12 o\'clock: mount beam, whiffletree, 2 thrust links'], ['Aft', 'TRF, 12 o\'clock: 2 links, 1 fail-safe point'], ['On the pylon', '4 tension bolts and shear pins each']],
+  parts: ['Forward mount', 'Thrust links', 'Aft mount']
 });
 (function () {
   const mM = makeMat(c.color, { metal: 0.85, rough: 0.35 }); c.mats.push(mM);
@@ -1143,10 +1143,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'pylon', name: 'Pylon', cat: 'Gondel', ata: '54', color: 0xc3cad1, vis: false, ex: [0, 2.2, 0], anchor: [2.2, 1.6, 0], lift: 30,
-  text: 'Der Pylon verbindet das Triebwerk mit dem Flügel und überträgt Schub, Gewicht und Drehmoment. Durch ihn laufen Kraftstoff, Zapfluft, Hydraulik und Kabel. Sein unterer Teil teilt als obere Trennwand den Nebenstromkanal zwischen den beiden Hälften der hinteren Gondel. Im Modell ist er als Stumpf bis kurz unter den Flügel dargestellt.',
-  facts: [['Trägt', 'Fan-Verkleidung und Gondelhälften (Scharniere)'], ['Leitungen', 'Kraftstoff, Zapfluft, Hydraulik, Elektrik'], ['Im Pylon', 'Vorkühler der Zapfluft, Löschmittelflaschen']],
-  parts: ['Pylonkörper', 'Obere Trennwand', 'Zapfluftleitung zum Vorkühler']
+  id: 'pylon', name: 'Pylon', cat: 'Nacelle', ata: '54', color: 0xc3cad1, vis: false, ex: [0, 2.2, 0], anchor: [2.2, 1.6, 0], lift: 30,
+  text: 'The pylon connects the engine to the wing and transmits thrust, weight and torque. Fuel, bleed air, hydraulics and wiring run through it. Its lower part, the upper bifurcation, divides the bypass duct between the two halves of the aft nacelle. In the model it is shown as a stub ending just below the wing.',
+  facts: [['Carries', 'fan cowls and nacelle halves (hinges)'], ['Lines', 'fuel, bleed air, hydraulics, electrics'], ['In the pylon', 'bleed air precooler, extinguisher bottles']],
+  parts: ['Pylon body', 'Upper bifurcation', 'Bleed duct to the precooler']
 });
 (function () {
   const top = curveFn([[0.30, 1.285], [0.5, 1.385], [0.8, 1.485], [1.2, 1.555], [1.8, 1.60], [2.6, 1.60], [3.3, 1.575], [3.7, 1.50], [3.95, 1.40]]);
@@ -1162,24 +1162,24 @@ c = comp({
 /* ====================== BEDIENUNG, SIMULATION, DARSTELLUNG ====================== */
 const $ = id => document.getElementById(id);
 const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-const PHONE = window.matchMedia ? window.matchMedia('(max-width: 900px)') : { matches: false };
+const PHONE = window.matchMedia ? window.matchMedia('(max-width: 820px)') : { matches: false };
 const TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 const S = { wedge: 90, cutRot: false, ax: null, explode: 0, exTo: null, lbl: 'teile', lblSys: false, flow: true, sel: null, selT: 0, rotOnly: false, iso: null, preset: 'cut' };
 let dirty = true;
-const fmt = (x, d) => { const p = Math.abs(x).toFixed(d || 0).split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' '); return (x < 0 ? '−' : '') + p.join(','); };
+const fmt = (x, d) => { const p = Math.abs(x).toFixed(d || 0).split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return (x < 0 ? '−' : '') + p.join('.'); };
 const hex = n => '#' + ('00000' + n.toString(16)).slice(-6);
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const _v = new T.Vector3(), _m4b = new T.Matrix4(), _m4c = new T.Matrix4(), _col = new T.Color(), _sph = new T.Spherical();
 
 const CATS = [
-  ['Fan und Booster', ['spinner', 'fan', 'fancase', 'ogv', 'booster', 'fanhub']],
-  ['Kerntriebwerk', ['hpc', 'comb', 'hpt']],
-  ['Turbine und Abgas', ['tcf', 'lpt', 'trf', 'nozzle']],
-  ['Wellen und Lager', ['n1', 'n2', 'brg']],
-  ['Gondel und Aufhängung', ['inlet', 'fancowl', 'reverser', 'corecowl', 'mounts', 'pylon']],
-  ['Systeme und Anbaugeräte', ['agb', 'start', 'eec', 'oil', 'fuel', 'ign', 'bleed', 'acc', 'sens', 'fire']]
+  ['Fan and booster', ['spinner', 'fan', 'fancase', 'ogv', 'booster', 'fanhub']],
+  ['Core engine', ['hpc', 'comb', 'hpt']],
+  ['Turbine and exhaust', ['tcf', 'lpt', 'trf', 'nozzle']],
+  ['Shafts and bearings', ['n1', 'n2', 'brg']],
+  ['Nacelle and mounts', ['inlet', 'fancowl', 'reverser', 'corecowl', 'mounts', 'pylon']],
+  ['Accessories and systems', ['agb', 'start', 'eec', 'oil', 'fuel', 'ign', 'bleed', 'acc', 'sens', 'fire']]
 ];
-const SHORT = { booster: 'Booster', ogv: 'Austrittsleitrad', fanhub: 'Fan Hub mit VBV', nozzle: 'Kerndüse', brg: 'Lager', n1: 'N1-Welle', n2: 'N2-Welle', agb: 'Hilfsgeräteträger', bleed: 'Zapfluft', acc: 'Spaltregelung', eec: 'Regelrechner', mounts: 'Aufhängung', hpc: 'Hochdruckverdichter', hpt: 'Hochdruckturbine', lpt: 'Niederdruckturbine' };
+const SHORT = { booster: 'Booster', ogv: 'Outlet guide vanes', fanhub: 'Fan hub with VBV', nozzle: 'Core nozzle', brg: 'Bearings', n1: 'N1 shaft', n2: 'N2 shaft', agb: 'Accessory gearbox', bleed: 'Bleed air', acc: 'Clearance control', eec: 'FADEC', mounts: 'Mounts', hpc: 'HP compressor', hpt: 'HP turbine', lpt: 'LP turbine', comb: 'Combustor', fancase: 'Fan case', inlet: 'Air intake', fancowl: 'Fan cowl', reverser: 'Thrust reverser', corecowl: 'Core cowl', tcf: 'Turbine centre frame', trf: 'Turbine rear frame' };
 CATS.forEach(g => g[1].forEach(id => { byId[id].cat = g[0]; }));
 
 /* ---------- Bauteile vorbereiten ---------- */
@@ -1406,26 +1406,26 @@ function focusComp(c) {
 const listEl = $('list'), infoEl = $('info');
 const ICON_GHOST = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>';
 CATS.forEach((g, gi) => {
-  const h = document.createElement('div'); h.className = 'grp-h'; h.innerHTML = '<h3>' + esc(g[0]) + '</h3><button type="button" data-g="' + gi + '">alle aus</button>'; listEl.appendChild(h); g.btn = h.lastChild;
+  const h = document.createElement('div'); h.className = 'grp-h'; h.innerHTML = '<h3>' + esc(g[0]) + '</h3><button type="button" data-g="' + gi + '">Hide all</button>'; listEl.appendChild(h); g.btn = h.lastChild;
   const ul = document.createElement('ul');
   g[1].forEach(id => {
     const c = byId[id], li = document.createElement('li'); li.className = 'row'; li.dataset.id = id;
-    li.innerHTML = '<input type="checkbox" id="v-' + id + '" aria-label="' + esc(c.name) + ' anzeigen"><button type="button" class="nm"><i class="sw" style="background:' + hex(c.color) + '"></i><span>' + esc(c.name) + '</span></button><button type="button" class="gh" aria-pressed="false" aria-label="' + esc(c.name) + ' durchsichtig schalten" title="Durchsichtig">' + ICON_GHOST + '</button>';
+    li.innerHTML = '<input type="checkbox" id="v-' + id + '" aria-label="' + esc(c.name) + ' visible"><button type="button" class="nm"><i class="sw" style="background:' + hex(c.color) + '"></i><span>' + esc(c.name) + '</span></button><button type="button" class="gh" aria-pressed="false" aria-label="' + esc(c.name) + ' see-through" title="See-through">' + ICON_GHOST + '</button>';
     ul.appendChild(li); c.row = li; c.chk = li.firstChild; c.ghBtn = li.lastChild;
   });
   listEl.appendChild(ul);
 });
 const NAC = ['inlet', 'fancowl', 'reverser', 'corecowl'], ALLID = comps.map(c => c.id), without = (a, b) => a.filter(x => b.indexOf(x) < 0);
 const PRESETS = [
-  { id: 'cut', name: 'Aufgeschnitten', vis: without(ALLID, ['pylon']), ghost: [], wedge: 90, dir: 'home' },
-  { id: 'full', name: 'Komplett', vis: ALLID, ghost: [], wedge: 0, dir: 'home' },
-  { id: 'glass', name: 'Gläserne Gondel', vis: without(ALLID, ['pylon']), ghost: NAC.concat(['fancase']), wedge: 0, dir: 'home' },
-  { id: 'bare', name: 'Ohne Gondel', vis: without(ALLID, NAC.concat(['pylon'])), ghost: [], wedge: 0, dir: 'home' },
-  { id: 'core', name: 'Kerntriebwerk', vis: ['hpc', 'comb', 'hpt', 'n2'], ghost: [], wedge: 90, dir: 'core' },
-  { id: 'sys', name: 'Systeme', vis: without(ALLID, NAC.concat(['pylon'])), ghost: [], wedge: 0, dir: 'sys', lblSys: true },
-  { id: 'n1', name: 'N1-Läufer', vis: ['spinner', 'fan', 'booster', 'n1', 'lpt'], ghost: [], wedge: 0, rotOnly: true, dir: 'rotor' },
-  { id: 'n2', name: 'N2-Läufer', vis: ['hpc', 'n2', 'hpt'], ghost: [], wedge: 0, rotOnly: true, dir: 'rotor' },
-  { id: 'ex', name: 'Explosion', vis: without(ALLID, ['pylon']), ghost: [], wedge: 0, explode: 1, dir: 'exp' }
+  { id: 'cut', name: 'Cutaway', vis: without(ALLID, ['pylon']), ghost: [], wedge: 90, dir: 'home' },
+  { id: 'full', name: 'Complete', vis: ALLID, ghost: [], wedge: 0, dir: 'home' },
+  { id: 'glass', name: 'Glass nacelle', vis: without(ALLID, ['pylon']), ghost: NAC.concat(['fancase']), wedge: 0, dir: 'home' },
+  { id: 'bare', name: 'No nacelle', vis: without(ALLID, NAC.concat(['pylon'])), ghost: [], wedge: 0, dir: 'home' },
+  { id: 'core', name: 'Core engine', vis: ['hpc', 'comb', 'hpt', 'n2'], ghost: [], wedge: 90, dir: 'core' },
+  { id: 'sys', name: 'Systems', vis: without(ALLID, NAC.concat(['pylon'])), ghost: [], wedge: 0, dir: 'sys', lblSys: true },
+  { id: 'n1', name: 'N1 spool', vis: ['spinner', 'fan', 'booster', 'n1', 'lpt'], ghost: [], wedge: 0, rotOnly: true, dir: 'rotor' },
+  { id: 'n2', name: 'N2 spool', vis: ['hpc', 'n2', 'hpt'], ghost: [], wedge: 0, rotOnly: true, dir: 'rotor' },
+  { id: 'ex', name: 'Exploded', vis: without(ALLID, ['pylon']), ghost: [], wedge: 0, explode: 1, dir: 'exp' }
 ];
 const presetEl = $('presets');
 PRESETS.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.dataset.p = p.id; b.setAttribute('aria-pressed', 'false'); presetEl.appendChild(b); p.btn = b; });
@@ -1448,34 +1448,35 @@ listEl.addEventListener('click', e => {
   if (e.target.closest('.gh')) { c.ghost = !c.ghost; if (c.ghost) c.vis = true; applyGhost(c); S.preset = null; applyVis(); }
   else if (e.target.closest('.nm')) select(c, true);
 });
-const INTRO = '<div class="empty"><h2>Bauteil wählen</h2><p>' + (TOUCH ? 'Ein Tipp' : 'Ein Klick') + ' auf ein Bauteil im Modell oder in der Liste zeigt hier Aufgabe, Kenndaten und Bestandteile.</p><ul>' +
-  '<li><b>Häkchen</b><span>Bauteil ein- oder ausblenden</span></li><li><b>Halbkreis</b><span>Bauteil durchsichtig schalten</span></li>' +
-  '<li><b>Längsschnitt</b><span>Keil aus den stehenden Teilen schneiden, auf Wunsch auch aus den Läufern</span></li>' +
-  '<li><b>Querschnitt</b><span>Schnittebene quer zur Achse durch das Triebwerk schieben</span></li>' +
-  '<li><b>Lauf</b><span>Triebwerk anlassen, Schub setzen, Schubumkehr ausfahren</span></li>' +
-  '<li><b>' + (TOUCH ? 'Doppeltipp' : 'Doppelklick') + '</b><span>Kamera fährt an das Bauteil heran</span></li>' +
-  (TOUCH ? '<li><b>Menü</b><span>Der Knopf «Menü ausblenden» im Bild blendet alle Menüs aus und wieder ein</span></li></ul>'
-         : '<li><b>Taste M</b><span>Menüs aus- und einblenden, auch mit dem Knopf «Menü ausblenden» im Bild</span></li></ul>') +
-  '<p class="src">Lehrmodell mit den Hauptabmessungen des Originals. Grundlage sind öffentlich zugängliche Angaben: EASA-Kennblatt E.110, Schulungsunterlagen zum A320neo und Angaben von CFM International. Innere Konturen, Schaufelzahlen und Leitungsverläufe sind sinnvoll angenähert und keine Herstellerdaten.</p></div>';
+/* Bedienhilfe im Reiter Info */
+$('howTo').innerHTML = [
+  ['Checkbox', 'Show or hide a part'], ['Half circle', 'Make a part see-through'],
+  ['Longitudinal cut', 'Cut a wedge out of the static parts, and if you like out of the rotors too (View)'],
+  ['Cross-section', 'Slide a cutting plane across the engine axis (View)'],
+  ['Run', 'Start the engine, set thrust, deploy the reverser'],
+  [TOUCH ? 'Double tap' : 'Double-click', 'The camera moves close to the part'],
+  [TOUCH ? 'Hide menu' : 'Key M', 'Hide or show the menu; the engine then fills the whole screen']
+].map(r => '<li><b>' + r[0] + '</b><span>' + r[1] + '</span></li>').join('');
+if (TOUCH) $('ctlTxt').textContent = 'One finger rotates, two fingers zoom and pan. Double-tap a part to move the camera close to it.';
 function renderInfo() {
   const c = S.sel;
-  if (!c) { infoEl.innerHTML = INTRO; return; }
-  const sp = c.spool === 1 ? '<span class="n1">dreht mit N1</span>' : c.spool === 2 ? '<span class="n2">dreht mit N2</span>' : '<span>steht</span>';
-  infoEl.innerHTML = '<div class="ih"><h2>' + esc(c.name) + '</h2><button type="button" data-act="close" aria-label="Auswahl aufheben" title="Auswahl aufheben">✕</button></div>' +
-    '<p class="meta"><span>ATA ' + esc(c.ata) + '</span>' + sp + '<span>' + esc(c.cat) + '</span></p><p class="occ" hidden>Im Bild gerade verdeckt. «Freistellen» zeigt das Bauteil allein.</p><p class="txt">' + esc(c.text) + '</p>' +
+  if (!c) { infoEl.innerHTML = ''; return; }
+  const sp = c.spool === 1 ? '<span class="n1">turns with N1</span>' : c.spool === 2 ? '<span class="n2">turns with N2</span>' : '<span>static</span>';
+  infoEl.innerHTML = '<div class="card selc"><div class="ih"><h2>' + esc(c.name) + '</h2><button type="button" data-act="close" aria-label="Clear selection" title="Clear selection">✕</button></div>' +
+    '<p class="meta"><span>ATA ' + esc(c.ata) + '</span>' + sp + '<span>' + esc(c.cat) + '</span></p><p class="occ" hidden>Hidden behind other parts right now. «Show alone» shows the part by itself.</p><p class="txt">' + esc(c.text) + '</p>' +
     (c.facts.length ? '<dl class="facts">' + c.facts.map(f => '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>').join('') + '</dl>' : '') +
-    (c.parts.length ? '<h3>Bestandteile</h3><ul class="parts">' + c.parts.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') +
-    '<div class="acts"><button type="button" class="btn" data-act="focus">Heranfahren</button><button type="button" class="btn" data-act="iso"></button><button type="button" class="btn" data-act="ghost"></button><button type="button" class="btn" data-act="hide"></button></div>';
-  infoEl.scrollTop = 0; syncActs(); syncSeen();
+    (c.parts.length ? '<h3>Components</h3><ul class="parts">' + c.parts.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') +
+    '<div class="acts"><button type="button" class="btn" data-act="focus">Zoom to part</button><button type="button" class="btn" data-act="iso"></button><button type="button" class="btn" data-act="ghost"></button><button type="button" class="btn" data-act="hide"></button></div></div>';
+  syncActs(); syncSeen();
 }
 function syncSeen() { const el = infoEl.querySelector('.occ'), c = S.sel; if (el && c) el.hidden = !c.vis || c.seen !== false; }
 function syncActs() {
   const c = S.sel; if (!c) return;
   const q = a => infoEl.querySelector('[data-act="' + a + '"]');
   if (!q('iso')) return;
-  q('iso').textContent = S.iso && S.iso.c === c ? 'Alle wieder zeigen' : 'Freistellen'; q('iso').setAttribute('aria-pressed', !!(S.iso && S.iso.c === c));
-  q('ghost').textContent = c.ghost ? 'Deckend zeigen' : 'Durchsichtig'; q('ghost').setAttribute('aria-pressed', c.ghost);
-  q('hide').textContent = c.vis ? 'Ausblenden' : 'Einblenden';
+  q('iso').textContent = S.iso && S.iso.c === c ? 'Show all again' : 'Show alone'; q('iso').setAttribute('aria-pressed', !!(S.iso && S.iso.c === c));
+  q('ghost').textContent = c.ghost ? 'Show solid' : 'See-through'; q('ghost').setAttribute('aria-pressed', c.ghost);
+  q('hide').textContent = c.vis ? 'Hide' : 'Show';
 }
 infoEl.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'), c = S.sel; if (!b || !c) return;
@@ -1487,46 +1488,50 @@ infoEl.addEventListener('click', e => {
   if (a === 'hide') { c.vis = !c.vis; S.iso = null; }
   S.preset = null; applyVis();
 });
-function select(c, fromList) {
-  const prev = S.sel; if (prev === c) { if (c && PHONE.matches) setTab('info'); return; }
+/* quiet: Auswahl aus einer Lektion, ohne den Reiter zu wechseln */
+function showInfo() {
+  Rahmen.show('parts', true);
+  requestAnimationFrame(() => { const side = document.querySelector('.ar-panel[data-panel=parts]'); if (!PHONE.matches && side) side.scrollTop = Math.max(0, infoEl.offsetTop - side.offsetTop - 12); });
+}
+function select(c, fromList, quiet) {
+  const prev = S.sel; if (prev === c) { if (c && !quiet) showInfo(); return; }
   S.sel = c || null; S.selT = performance.now();
   if (prev) emissive(prev);
-  if (c) { emissive(c); if (!fromList && c.row.scrollIntoView) c.row.scrollIntoView({ block: 'nearest' }); if (PHONE.matches) setTab('info'); }
+  if (c) emissive(c);
   renderInfo(); syncUI(); dirty = true;
+  if (c && !fromList && !quiet) showInfo();
 }
 function syncUI() {
   comps.forEach(c => { c.chk.checked = c.vis; c.row.classList.toggle('off', !c.vis); c.row.classList.toggle('sel', S.sel === c); c.ghBtn.setAttribute('aria-pressed', c.ghost); });
-  CATS.forEach(g => { g.btn.textContent = g[1].some(id => byId[id].vis) ? 'alle aus' : 'alle ein'; });
+  CATS.forEach(g => { g.btn.textContent = g[1].some(id => byId[id].vis) ? 'Hide all' : 'Show all'; });
   PRESETS.forEach(p => p.btn.setAttribute('aria-pressed', S.preset === p.id));
   $('rotOnly').classList.toggle('on', S.rotOnly);
   document.querySelectorAll('#wedgeSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.w === S.wedge));
-  $('cutRot').setAttribute('aria-pressed', S.cutRot); $('cutRot').disabled = S.wedge === 0;
+  $('cutRot').checked = S.cutRot; $('cutRot').disabled = S.wedge === 0;
   document.querySelectorAll('#lblSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === S.lbl));
-  $('flowBtn').setAttribute('aria-pressed', S.flow);
-  $('axBtn').setAttribute('aria-pressed', S.ax != null); $('axBtn').textContent = S.ax != null ? 'Aus' : 'Ein'; $('axS').disabled = S.ax == null;
-  $('axOut').textContent = S.ax == null ? 'aus' : region(S.ax) + ' · ' + fmt(S.ax, 2) + ' m';
+  $('flowBtn').checked = S.flow;
+  $('axBtn').checked = S.ax != null; $('axS').disabled = S.ax == null;
+  $('axOut').textContent = S.ax == null ? 'off' : region(S.ax) + ' · ' + fmt(S.ax, 2) + ' m';
   $('exS').value = Math.round(S.explode * 100); $('exOut').textContent = Math.round(S.explode * 100) + ' %';
   syncActs();
 }
 function region(s) {
-  const R = [[-0.72, 'Einlauflippe'], [0, 'Einlauf'], [0.33, 'Fan'], [0.70, 'Booster'], [1.085, 'Fan-Rahmen'], [1.78, 'Hochdruckverdichter'], [2.08, 'Brennkammer'], [2.24, 'Hochdruckturbine'], [2.50, 'Turbinenzwischengehäuse'], [3.03, 'Niederdruckturbine'], [3.20, 'Hinteres Turbinengehäuse']];
+  const R = [[-0.72, 'Intake lip'], [0, 'Intake'], [0.33, 'Fan'], [0.70, 'Booster'], [1.085, 'Fan frame'], [1.78, 'HP compressor'], [2.08, 'Combustor'], [2.24, 'HP turbine'], [2.50, 'Turbine centre frame'], [3.03, 'LP turbine'], [3.20, 'Turbine rear frame']];
   for (let i = 0; i < R.length; i++) if (s < R[i][0]) return R[i][1];
-  return 'Düse';
+  return 'Nozzle';
 }
 
 /* ---------- Ansichtsleiste ---------- */
 $('wedgeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.preset = null; setWedge(+b.dataset.w); } });
-$('cutRot').addEventListener('click', () => { S.cutRot = !S.cutRot; applyCut(); syncUI(); });
-$('axBtn').addEventListener('click', () => { setAx(S.ax == null ? +$('axS').value / 100 : null); });
+$('cutRot').addEventListener('change', e => { S.cutRot = e.target.checked; applyCut(); syncUI(); });
+$('axBtn').addEventListener('change', e => { setAx(e.target.checked ? +$('axS').value / 100 : null); });
 $('axS').addEventListener('input', e => { setAx(+e.target.value / 100); });
 $('exS').addEventListener('input', e => { S.exTo = null; S.explode = +e.target.value / 100; S.preset = null; applyExplode(); syncUI(); });
 /* nach dem Loslassen des Reglers nachführen, falls Teile aus dem Bild gewandert sind oder alles winzig geworden ist */
 $('exS').addEventListener('change', () => { const d = _v.copy(camera.position).sub(controls.target), cur = d.length(), f = fitPose([d.x, d.y, d.z]); if (f && (f.D > cur * 1.03 || f.D < cur * 0.6)) flyTo(f.pos, f.tgt); });
 $('lblSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.lbl = b.dataset.l; if (S.lbl === 'stationen' && S.wedge === 0 && S.ax == null) { S.preset = null; setWedge(90); } syncUI(); dirty = true; } });
-$('flowBtn').addEventListener('click', () => { S.flow = !S.flow; syncUI(); dirty = true; });
+$('flowBtn').addEventListener('change', e => { S.flow = e.target.checked; syncUI(); dirty = true; });
 $('camSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goView(b.dataset.v); });
-function setTab(t) { document.body.dataset.tab = t; document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t)); }
-$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.tab); });
 
 /* ---------- Triebwerksbedienung ---------- */
 const G = { n1: $('gN1'), egt: $('gEGT'), n2: $('gN2'), ff: $('gFF') }, gTxt = {}, gW = {};
@@ -1542,16 +1547,16 @@ function syncEngineUI() {
   for (const k in on) chipEls[k].classList.toggle('on', !!on[k]);
   const P = clamp((E.n1 - IDLE1) / 0.81, 0, 1);
   let ph, cls = 'pill';
-  if (E.master && !E.lit) { ph = E.fuel ? 'Zündung' : 'Anlassen'; cls += ' start'; }
-  else if (E.starting) { ph = 'Hochlauf'; cls += ' start'; }
-  else if (E.lit) { ph = E.rev > 0.5 ? 'Umkehrschub' : P < 0.015 ? 'Leerlauf' : 'Schub ' + Math.round(P * 100) + ' %'; cls += ' run'; }
-  else ph = E.n2 > 0.002 ? 'Auslauf' : 'Aus';
+  if (E.master && !E.lit) { ph = E.fuel ? 'Light-up' : 'Starting'; cls += ' start'; }
+  else if (E.starting) { ph = 'Spooling up'; cls += ' start'; }
+  else if (E.lit) { ph = E.rev > 0.5 ? 'Reverse thrust' : P < 0.015 ? 'Idle' : 'Thrust ' + Math.round(P * 100) + ' %'; cls += ' run'; }
+  else ph = E.n2 > 0.002 ? 'Spooling down' : 'Off';
   if (ph !== phaseTxt) { phaseTxt = ph; $('phase').textContent = ph; $('phase').className = cls; }
-  const mt = E.master ? 'Triebwerk abstellen' : 'Triebwerk starten';
+  const mt = E.master ? 'Shut down engine' : 'Start engine';
   if (mt !== masterTxt) { masterTxt = mt; $('master').textContent = mt; $('master').classList.toggle('prim', !E.master); }
   const L = E.lever;
-  const lt = E.revCmd ? (L < 0.02 ? 'Umkehrschub im Leerlauf' : L > 0.98 ? 'Voller Umkehrschub' : 'Umkehrschub ' + Math.round(L * 100) + ' %')
-    : L < 0.02 ? 'Leerlauf' : Math.abs(L - 0.56) < 0.015 ? 'CL, Steigflug' : Math.abs(L - 0.78) < 0.015 ? 'FLX/MCT' : L > 0.985 ? 'TOGA, Startschub' : 'von Hand, N1-Ziel ' + Math.round(n1Cmd() * 100) + ' %';
+  const lt = E.revCmd ? (L < 0.02 ? 'Reverse idle' : L > 0.98 ? 'Maximum reverse' : 'Reverse thrust ' + Math.round(L * 100) + ' %')
+    : L < 0.02 ? 'Idle' : Math.abs(L - 0.56) < 0.015 ? 'CL, climb' : Math.abs(L - 0.78) < 0.015 ? 'FLX/MCT' : L > 0.985 ? 'TOGA, take-off thrust' : 'manual, N1 target ' + Math.round(n1Cmd() * 100) + ' %';
   if (lt !== leverTxt) { leverTxt = lt; $('leverOut').textContent = lt; }
 }
 $('master').addEventListener('click', () => { E.master = !E.master; if (!E.master) { E.lever = 0; $('lever').value = 0; } dirty = true; });
@@ -1634,7 +1639,7 @@ const FLOW = (function () {
     }
     gH.attributes.position.needsUpdate = gH.attributes.color.needsUpdate = gL.attributes.position.needsUpdate = gL.attributes.color.needsUpdate = true;
   }
-  return { update, grp };
+  return { update, grp, cIn, cOut, bIn, bOut };
 })();
 
 /* ---------- Was ist im Bild wirklich zu sehen? Hilfsbild mit Bauteilnummer und Tiefe je Bildpunkt ---------- */
@@ -1742,12 +1747,12 @@ const VISB = (function () {
 const labelsEl = $('labels'), ov = $('ov'), octx = ov.getContext('2d');
 const LBL = comps.map(c => { const el = document.createElement('button'); el.type = 'button'; el.className = 'lbl'; el.textContent = SHORT[c.id] || c.name; el.dataset.id = c.id; el.tabIndex = -1; labelsEl.appendChild(el); return { c, el, w: 0, h: 0, shown: false }; });
 const STN = [
-  { n: '12', t: 'Fan-Eintritt', p: [-0.25, 0.80], lift: 70 }, { n: '13', t: 'Fan-Austritt, Nebenstrom', p: [1.02, 0.85], lift: 60 },
-  { n: '25', t: 'Eintritt Hochdruckverdichter', p: [1.09, 0.18], lift: 215 }, { n: '3', t: 'Austritt Hochdruckverdichter', p: [1.79, 0.195], lift: 170 },
-  { n: '4', t: 'Eintritt Hochdruckturbine', p: [2.085, 0.24], lift: 118 }, { n: '48', t: 'Eintritt Niederdruckturbine, EGT', p: [2.47, 0.39], lift: 66 },
-  { n: '5', t: 'Austritt Niederdruckturbine', p: [3.11, 0.51], lift: 40 }
+  { n: '12', t: 'Fan inlet', p: [-0.25, 0.80], lift: 70 }, { n: '13', t: 'Fan exit, bypass', p: [1.02, 0.85], lift: 60 },
+  { n: '25', t: 'HP compressor inlet', p: [1.09, 0.18], lift: 215 }, { n: '3', t: 'HP compressor exit', p: [1.79, 0.195], lift: 170 },
+  { n: '4', t: 'HP turbine inlet', p: [2.085, 0.24], lift: 118 }, { n: '48', t: 'LP turbine inlet, EGT', p: [2.47, 0.39], lift: 66 },
+  { n: '5', t: 'LP turbine exit', p: [3.11, 0.51], lift: 40 }
 ].map(q => { const el = document.createElement('div'); el.className = 'stn'; el.innerHTML = '<b>' + q.n + '</b><span>' + esc(q.t) + '</span><em></em>'; labelsEl.appendChild(el); q.el = el; q.em = el.lastChild; q.cv = [0, 9, 6, 3].map(h => P3(q.p[0], q.p[1], h)); q.v = q.cv[0]; q.w = 0; q.h = 0; q.shown = false; q.txt = ''; return q; });
-const KITL = (function () { const el = document.createElement('div'); el.className = 'lbl grp'; el.textContent = 'Systeme und Anbaugeräte'; labelsEl.appendChild(el); return { el, w: 0, h: 0, shown: false, kit: true }; })();
+const KITL = (function () { const el = document.createElement('div'); el.className = 'lbl grp'; el.textContent = 'Accessories and systems'; labelsEl.appendChild(el); return { el, w: 0, h: 0, shown: false, kit: true }; })();
 const KITO = ['mounts', 'bleed', 'start', 'agb', 'fuel', 'oil', 'eec', 'acc', 'ign', 'fire', 'sens'].map(id => byId[id]);
 labelsEl.addEventListener('click', e => { const b = e.target.closest('button.lbl'); if (b) select(byId[b.dataset.id]); });
 function stationValues() {
@@ -1864,57 +1869,12 @@ cv.addEventListener('pointerup', e => {
 });
 cv.addEventListener('dblclick', e => { if (e.timeStamp - tapDbl < 700) return; const c = hit(e); if (c) { select(c); focusComp(c); } });
 cv.addEventListener('wheel', () => { camAnim = null; }, { passive: true });
-/* ---------- Vollansicht und Vollbild ---------- */
-const menuBtn = $('menuBtn'), fsBtn = $('fsBtn'), FS_OK = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
-const FS_IN = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', FS_OUT = 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5';
-const isBare = () => document.body.classList.contains('bare');
-const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
-function setBare(on) {
-  on = !!on; if (on === isBare()) return;
-  document.body.classList.toggle('bare', on);
-  menuBtn.lastChild.textContent = on ? 'Menü einblenden' : 'Menü ausblenden';
-  menuBtn.title = (on ? 'Menüs wieder einblenden' : 'Menüs ausblenden, die Turbine füllt dann das ganze Bild') + (TOUCH ? '' : ' (Taste M)');
-  menuBtn.setAttribute('aria-expanded', on ? 'false' : 'true');
-  fitDur = 0.7; resize(); fitDur = 0;
-  /* hochkant begrenzt die Breite: quer gehalten wird die Turbine deutlich grösser */
-  if (on && TOUCH && stage.clientHeight > stage.clientWidth * 1.3) tip('Tipp: Gerät quer halten, dann wird die Turbine grösser.', 6000);
-  dirty = true; visDirty = true;
-}
-function tip(text, ms) {
-  const h = $('hint'); h.textContent = text; h.classList.remove('gone'); resize();
-  clearTimeout(tip.t); tip.t = setTimeout(() => { h.classList.add('gone'); hintBox = null; dirty = true; }, ms);
-}
-function syncFs() {
-  const on = !!fsEl(); fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); fsBtn.querySelector('path').setAttribute('d', on ? FS_OUT : FS_IN);
-  fsBtn.title = on ? 'Vollbild beenden' + (TOUCH ? '' : ' (Taste F oder Esc)') : 'Vollbild' + (TOUCH ? '' : ' (Taste F)');
-}
-function toggleFs() {
-  /* der Rahmen, in dem die Seite läuft, kann Vollbild verweigern: dann verschwindet der Knopf */
-  const no = () => { fsBtn.hidden = true; resize(); };
-  try {
-    if (fsEl()) { const q = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (q && q.then) q.then(syncFs, syncFs); return; }
-    const el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (!rq) return no();
-    const p = rq.call(el); if (p && p.then) p.then(syncFs, no);
-  } catch (err) { no(); }
-}
-menuBtn.addEventListener('click', () => setBare(!isBare()));
-fsBtn.addEventListener('click', toggleFs);
-['fullscreenchange', 'webkitfullscreenchange'].forEach(t => document.addEventListener(t, syncFs));
-if (FS_OK) { fsBtn.hidden = false; syncFs(); }
-menuBtn.title = 'Menüs ausblenden, die Turbine füllt dann das ganze Bild' + (TOUCH ? '' : ' (Taste M)');
-window.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (S.sel) select(null); else if (isBare() && !fsEl()) setBare(false); return; }
-  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-  const t = e.target; if (t && (t.isContentEditable || (t.tagName === 'INPUT' && t.type !== 'range' && t.type !== 'checkbox') || t.tagName === 'TEXTAREA')) return;
-  const k = (e.key || '').toLowerCase();
-  if (k === 'm') { e.preventDefault(); setBare(!isBare()); }
-  else if (k === 'f' && FS_OK && !fsBtn.hidden) { e.preventDefault(); toggleFs(); }
-});
+/* ---------- Tasten: «Hide menu» (M) und «Full screen» (F) macht der gemeinsame Rahmen, Esc hebt die Auswahl auf ---------- */
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && S.sel) select(null); });
 controls.addEventListener('change', () => { dirty = true; });
 
 /* ---------- Grösse und Schleife ---------- */
-let pr = DPR, slowN = 0, first = true, lastW = 0, lastH = 0, lastBar = null, fitDur = 0;
+let pr = DPR, slowN = 0, first = true, lastW = 0, lastH = 0, lastBar = null, fitDur = 0.6;
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
   /* Ändert sich die Bühne (Menü aus, Fenster, Gerät gedreht) und war die Turbine als Ganzes im Bild, wird sie neu eingepasst.
@@ -1923,10 +1883,10 @@ function resize() {
   if (lastW && (w !== lastW || h !== lastH) && !camAnim) { const d = _v.copy(camera.position).sub(controls.target); cur = d.length(); dir = [d.x, d.y, d.z]; f0 = fitPose(dir, lastW, lastH, lastBar); }
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   ovK = Math.min(window.devicePixelRatio || 1, 2); ov.width = Math.round(w * ovK); ov.height = Math.round(h * ovK); U_PX.value = pr; dirty = true;
-  const sb = stage.getBoundingClientRect(), bb = $('bar').getBoundingClientRect();
+  const sb = stage.getBoundingClientRect(), bb = $('camSeg').getBoundingClientRect();
   barBox = (bb.width && bb.top < sb.bottom && bb.bottom > sb.top && bb.left < sb.right) ? { x: bb.left - sb.left, y: bb.top - sb.top, w: bb.width, h: bb.height } : null;
   const hb = $('hint').getBoundingClientRect(); hintBox = hb.width && !$('hint').classList.contains('gone') ? { x: hb.left - sb.left, y: hb.top - sb.top, w: hb.width, h: hb.height } : null;
-  const vb = $('viewBtns').getBoundingClientRect(); btnBox = vb.width ? { x: vb.left - sb.left, y: vb.top - sb.top, w: vb.width, h: vb.height } : null;
+  const vb = $('phud').getBoundingClientRect(); btnBox = vb.width ? { x: vb.left - sb.left, y: vb.top - sb.top, w: vb.width, h: vb.height } : null;
   lastW = w; lastH = h; lastBar = barBox;
   if (f0 && cur >= f0.D * 0.85 && cur <= f0.D * 1.25) { const f1 = fitPose(dir); if (f1) flyTo(f1.pos, f1.tgt, fitDur); }
 }
@@ -1938,14 +1898,14 @@ function frame(now) {
   stepEngine(dt); stepCam(dt);
   if (S.exTo != null) { S.explode += clamp(S.exTo - S.explode, -dt / 1.1, dt / 1.1); if (Math.abs(S.exTo - S.explode) < 1e-4) { S.explode = S.exTo; S.exTo = null; } applyExplode(); syncUI(); }
   controls.update();
-  const flash = S.sel && now - S.selT < 1400, active = engineActive() || camAnim || S.exTo != null || flash || visDirty || lblAnim || VISB.busy();
-  syncEngineUI();
+  const flash = S.sel && now - S.selT < 1400, pb = PARCEL.step(dt), active = engineActive() || camAnim || S.exTo != null || flash || visDirty || lblAnim || VISB.busy() || pb;
+  syncEngineUI(); liveTick(now);
   if (!(active || dirty || first)) return;
   if (dirty || first || camAnim || S.exTo != null || E.rev !== E.revCmd) visDirty = true;
   comps.forEach(c => { if (c.spool) c.rot.rotation.x = -(c.spool === 1 ? E.ang1 : E.ang2); });
   SPIN.forEach(o => { o.g.rotation.x = -(o.spool === 1 ? E.ang1 : E.ang2); });
   emissive(byId.comb); emissive(byId.hpt); if (S.sel) emissive(S.sel);
-  FLOW.update(dt);
+  FLOW.update(dt); PARCEL.place();
   if (S.ax != null) { const fr = camera.position.x < S.ax; AXCUT.normal.set(fr ? 1 : -1, 0, 0); AXCUT.constant = fr ? -S.ax : S.ax; }
   renderer.clippingPlanes = []; renderer.clear(); renderer.render(bgScene, camera);
   renderer.clippingPlanes = S.ax == null ? [] : [AXCUT]; renderer.render(scene, camera);
@@ -1959,15 +1919,315 @@ function frame(now) {
   if (raw > 0.045 && pr > 1) { if (++slowN > 40) { pr = Math.max(1, pr - 0.5); slowN = 0; resize(); } } else if (slowN > 0) slowN--;
 }
 
+/* ====================== LEKTIONEN UND DIE REISE EINES LUFTTEILCHENS ====================== */
+/* Richtwerte für Startschub, Standardtag auf Meereshöhe, am Boden: [Lage s in m, Druck in bar, Temperatur in °C, Geschwindigkeit in m/s].
+   Lehrwerte, gerundet und plausibel aus Druckverhältnissen gerechnet; keine Herstellerdaten. */
+const JOURNEY = {
+  core: {
+    name: 'Core flow', sc: { p: 40, T: 1600, v: 450, V: 3 },
+    K: [[-1.6, 1.01, 15, 10], [-0.85, 0.96, 12, 140], [-0.12, 0.92, 10, 170], [0.34, 1.3, 40, 165], [0.75, 1.8, 70, 150], [1.09, 1.84, 75, 140],
+      [1.78, 40.6, 655, 120], [1.86, 40, 660, 45], [2.08, 38.5, 1645, 150], [2.24, 10, 1060, 210], [2.5, 8.5, 960, 200], [3.03, 1.5, 565, 260],
+      [3.2, 1.45, 560, 240], [3.62, 1.01, 500, 420], [4.3, 1.01, 490, 400]],
+    zones: [[-0.85, -0.12, 'Intake'], [-0.12, 0.34, 'Fan'], [0.34, 1.09, 'LPC'], [1.09, 1.78, 'HPC'], [1.78, 2.08, 'CC'], [2.08, 2.5, 'HPT'], [2.5, 3.03, 'LPT'], [3.03, 3.62, 'Nozzle']],
+    st: [
+      [-1.6, -0.85, '0', 'In front of the engine', 'The parcel starts as still air in front of the engine. At take-off thrust the fan draws in several hundred kilograms of air every second. As the air is sucked towards the intake it speeds up, and its pressure and temperature fall a little: what the air gains in speed, it loses in pressure (Bernoulli).'],
+      [-0.85, -0.12, '1–2', 'Intake', 'The intake guides the air evenly and without swirl to the fan. In flight it works as a diffuser: the duct widens, the air slows down and its pressure rises before the fan (ram rise). On the ground at take-off it is the other way round: the fan sucks the air in, so at the fan face the pressure is slightly below ambient.'],
+      [-0.12, 0.34, '2–21', 'Fan', 'The fan blades do work on the air: pressure and temperature rise. Behind the fan the flow splits at the flow splitter. About 11 parts go outside into the bypass duct and 1 part goes inside into the core (bypass ratio 11 : 1). Our parcel takes the inner path into the core.'],
+      [0.34, 0.75, '21–24', 'Booster (low-pressure compressor)', 'Three booster stages on the N1 shaft pre-compress the core air. In every stage a row of rotor blades adds energy (pressure, temperature and speed rise), then a row of stator vanes slows the air again and turns the extra speed into pressure. So pressure climbs step by step while the speed stays nearly the same.'],
+      [0.75, 1.09, '24–25', 'Gooseneck duct and bleed valves', 'The S-shaped duct in the fan hub leads the air inwards to the smaller diameter of the high-pressure compressor. At low power the variable bleed valves (VBV) open and dump booster air into the bypass duct so that the booster does not stall. They also throw water, hail and sand out of the core.'],
+      [1.09, 1.78, '25–3', 'High-pressure compressor', 'Ten stages on the N2 shaft squeeze the air about 22 times more, to roughly 40 bar at take-off: 40 times the pressure in front of the engine. Compression alone heats it to about 650 °C. The blades get shorter from stage to stage because the denser air needs less flow area at almost the same speed. The parcel now has the highest pressure in the engine, and the same mass of air takes up less than a tenth of its original volume.'],
+      [1.78, 2.08, '3–4', 'Diffuser and combustor', 'A diffuser first widens the duct: the air slows down so that the flame is not blown out. Fuel then burns continuously at almost constant pressure (it drops by only a few per cent). Only part of the air takes part in the combustion. The rest cools the liner walls and is mixed in at the end to bring the gas down to a temperature the turbine can stand. The temperature jumps to about 1,650 °C, the volume more than doubles and the gas speeds up.'],
+      [2.08, 2.24, '4–45', 'High-pressure turbine', 'Nozzle guide vanes accelerate the hot gas and turn it onto the turbine blades. Two stages take energy out of the gas to drive the high-pressure compressor through the N2 shaft, so pressure and temperature fall steeply. This is the hottest place where metal parts turn; the blades are cooled from the inside with compressor air.'],
+      [2.24, 2.5, '45–48', 'Turbine centre frame', 'The duct leads the gas outwards to the larger low-pressure turbine. Here, at station 48, eight probes measure the exhaust gas temperature (EGT) that the crew sees in the cockpit. EGT is the main temperature limit during start and take-off.'],
+      [2.5, 3.03, '48–5', 'Low-pressure turbine', 'Seven stages take most of the remaining energy out of the gas to drive the fan and booster through the N1 shaft. The fan needs a lot of power, so little energy is left in the core gas behind the turbine. The pressure falls to just above ambient and the gas expands to a large volume.'],
+      [3.03, 3.62, '5–9', 'Exhaust nozzle', 'The convergent nozzle turns the remaining pressure into speed. The gas leaves at roughly 400 m/s and ambient pressure, still hot at about 500 °C. The core jet is the fastest flow of the engine.'],
+      [3.62, 4.3, '9', 'Jet', 'The parcel leaves the engine much faster than it came in. This change of momentum is the thrust: mass flow × (jet speed − intake speed). Behind the engine the hot core jet mixes with the cold bypass jet and the surrounding air.']
+    ]
+  },
+  byp: {
+    name: 'Bypass flow', sc: { p: 1.6, T: 60, v: 350, V: 1.5 },
+    K: [[-1.6, 1.01, 15, 10], [-0.85, 0.96, 12, 140], [-0.12, 0.92, 10, 170], [0.34, 1.52, 55, 175], [0.9, 1.5, 55, 150], [2.0, 1.47, 54, 150], [2.45, 1.01, 13, 300], [3.4, 1.01, 14, 290]],
+    zones: [[-0.85, -0.12, 'Intake'], [-0.12, 0.34, 'Fan'], [0.34, 1.09, 'OGV'], [1.09, 2.0, 'Duct'], [2.0, 2.45, 'Nozzle']],
+    st: [
+      [-1.6, -0.12, '0–2', 'Intake', 'Like every parcel, this one is drawn through the intake towards the fan. It speeds up on the way, and its pressure and temperature fall a little.'],
+      [-0.12, 0.34, '2–13', 'Fan', 'The fan blades raise the pressure of the outer air to about 1.5 times ambient, and the temperature rises by about 40 °C. This parcel passes outside the flow splitter into the bypass duct, together with about 11 of every 12 parts of the air.'],
+      [0.34, 1.09, '13', 'Outlet guide vanes', 'The fan leaves the air spinning. The outlet guide vanes remove this swirl and turn the flow straight back, so that its energy goes into thrust and not into rotation.'],
+      [1.09, 2.0, '13–19', 'Bypass duct', 'The cold air flows between the core cowl and the reverser sleeves. Pressure and temperature hardly change. For landing, blocker doors close this duct and the cascades turn exactly this air forwards (reverse thrust).'],
+      [2.0, 2.45, '19', 'Bypass nozzle', 'The duct narrows to the bypass nozzle. The pressure falls to ambient and the air accelerates to about 300 m/s. Because it expands, it also cools down again, almost to the outside temperature.'],
+      [2.45, 3.4, '', 'Cold jet', 'The bypass jet is slower than the core jet, but it carries about 11 times more air. Accelerating a large mass a little is more efficient than accelerating a small mass a lot. That is why the bypass flow produces the large majority of the thrust, quietly and with low fuel burn.']
+    ]
+  }
+};
+const PCOL = { p: '#4f8dff', T: '#ff7a2a', v: '#22b573', V: '#a46be8' };
+const relVol = (p, T) => ((T + 273.15) / p) / (288.15 / 1.01);
+function jAt(K, s) {
+  if (s <= K[0][0]) return K[0].slice(1);
+  for (let i = 1; i < K.length; i++) if (s <= K[i][0]) { const a = K[i - 1], b = K[i], t = (s - a[0]) / (b[0] - a[0]); return [lerp(a[1], b[1], t), lerp(a[2], b[2], t), lerp(a[3], b[3], t)]; }
+  return K[K.length - 1].slice(1);
+}
+
+const PARCEL = (function () {
+  const grp = new T.Group(); grp.visible = false; scene.add(grp);
+  const mBall = new T.MeshBasicMaterial({ color: 0xffffff, depthTest: false, depthWrite: false, transparent: true, toneMapped: false });
+  const ball = new T.Mesh(new T.SphereGeometry(1, 24, 16), mBall); ball.renderOrder = 12;
+  const rim = new T.Mesh(new T.SphereGeometry(1.18, 24, 16), new T.MeshBasicMaterial({ color: 0xffffff, side: T.BackSide, depthTest: false, depthWrite: false, transparent: true, opacity: 0.9, toneMapped: false })); rim.renderOrder = 11;
+  const cvs = document.createElement('canvas'); cvs.width = cvs.height = 64;
+  const x = cvs.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(0.35, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  const mHalo = new T.SpriteMaterial({ map: new T.CanvasTexture(cvs), depthTest: false, depthWrite: false, transparent: true, blending: T.AdditiveBlending, toneMapped: false });
+  const halo = new T.Sprite(mHalo); halo.renderOrder = 10;
+  const NT = 120, tp = new Float32Array(NT * 3), tc = new Float32Array(NT * 4), gT = new T.BufferGeometry();
+  gT.setAttribute('position', new T.BufferAttribute(tp, 3)); gT.setAttribute('color', new T.BufferAttribute(tc, 4));
+  const trail = new T.Line(gT, new T.LineBasicMaterial({ vertexColors: true, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+  trail.frustumCulled = false; trail.renderOrder = 9;
+  grp.add(trail, halo, rim, ball);
+  const TSTOPS = [[15, 0x4fb0f0], [90, 0x5fd9c4], [300, 0xf2d060], [700, 0xffa030], [1100, 0xff6a20], [1550, 0xff3d1f]].map(q => [q[0], new T.Color(q[1])]);
+  const tcol = (Tc, out) => { let k = 0; while (k < TSTOPS.length - 2 && Tc > TSTOPS[k + 1][0]) k++; const a = TSTOPS[k], b = TSTOPS[k + 1]; return out.copy(a[1]).lerp(b[1], clamp((Tc - a[0]) / (b[0] - a[0]), 0, 1)); };
+  const col = new T.Color(), hist = [];
+  let J = null, mode = null, s = 0, playing = false, stopAt = null, follow = true, stIdx = -1, hudTxt = '', moved = false, histT = 0;
+  const hud = $('phud');
+  function radius(s) {
+    if (mode === 'core') { const ri = FLOW.cIn(s), ro = FLOW.cOut(s); return s > 3.62 ? ro * 0.55 : (ri + ro) / 2; }
+    const ri = FLOW.bIn(s), ro = FLOW.bOut(s); return s < -0.6 ? 0.78 + (ri + ro) / 2 * 0 : (ri + ro) / 2;
+  }
+  /* Lage im Bild: auf der Schnittfläche oben (z = 0), die bei einem Längsschnitt von 180° zur Kamera zeigt */
+  function pos(s, out) { let r = radius(s); if (mode === 'byp' && s < -0.12) r = lerp(0.78, (FLOW.bIn(-0.12) + FLOW.bOut(-0.12)) / 2, sstep(-1.6, -0.12, s)); if (mode === 'core' && s < -0.12) r = lerp(0.2, (FLOW.cIn(-0.12) + FLOW.cOut(-0.12)) / 2, sstep(-1.6, -0.12, s)); return out.set(s, r, 0.01); }
+  const P = new T.Vector3(), Q = new T.Vector3();
+  function stageOf(s) { const st = J.st; for (let i = 0; i < st.length; i++) if (s < st[i][1] - 1e-6) return i; return st.length - 1; }
+  function vals() { const v = jAt(J.K, s); return { p: v[0], T: v[1], v: v[2], V: relVol(v[0], v[1]) }; }
+  function bar(lbl, txt, frac, c) { return '<div class="pv"><span>' + lbl + '</span><i><u style="width:' + Math.round(clamp(frac, 0, 1) * 100) + '%;--c:' + c + '"></u></i><b>' + txt + '</b></div>'; }
+  function syncHud() {
+    if (!J) return; const v = vals(), st = J.st[stIdx];
+    const t = '<h4>' + esc(st[3]) + '<small>' + J.name + (st[2] ? ' · station ' + st[2] : '') + '</small></h4>' +
+      bar('Pressure', fmt(v.p, v.p < 9.95 ? 2 : 1) + ' bar', v.p / J.sc.p, PCOL.p) + bar('Temperature', fmt(Math.round(v.T / 5) * 5, 0) + ' °C', v.T / J.sc.T, PCOL.T) +
+      bar('Speed', fmt(Math.round(v.v / 5) * 5, 0) + ' m/s', v.v / J.sc.v, PCOL.v) + bar('Volume', '× ' + fmt(v.V, v.V < 1 ? 2 : 1), v.V / J.sc.V, PCOL.V);
+    if (t !== hudTxt) { hudTxt = t; hud.innerHTML = t; }
+  }
+  function markStage() {
+    const i = stageOf(s); if (i === stIdx) return; stIdx = i;
+    document.querySelectorAll('#pStages .stg').forEach((el, k) => { el.classList.toggle('on', k === i); });
+  }
+  function syncCtl() { const b = $('pPlay'); if (b) { b.textContent = playing ? 'Pause' : (s >= J.K[J.K.length - 1][0] - 1e-3 ? 'Play again' : 'Play'); b.classList.toggle('prim', !playing); } }
+  /* Kamera: seitlich auf die Schnittfläche, etwas von oben; folgt dem Teilchen, ohne das Drehen zu verhindern */
+  const FDIR = new T.Vector3(0.05, 0.32, 1).normalize();
+  function camGoal(out) { pos(s, Q); return out.set(Q.x + 0.18, Q.y * 0.55, 0); }
+  function aim(dur) {
+    if (follow) { const g = camGoal(new T.Vector3()); flyTo(g.clone().addScaledVector(FDIR, PHONE.matches ? 3.6 : 2.9), g, dur); }
+    else { const f = fitPose([FDIR.x, FDIR.y, FDIR.z]); if (f) flyTo(f.pos, f.tgt, dur); }
+  }
+  function start(m) {
+    mode = m; J = JOURNEY[m]; s = J.K[0][0]; playing = !REDUCED; stopAt = null; stIdx = -1; hist.length = 0; hudTxt = '';
+    grp.visible = true; hud.hidden = false; resize(); markStage(); syncHud(); syncCtl(); drawChart(); aim();
+  }
+  function stop() { mode = null; J = null; playing = false; grp.visible = false; hud.hidden = true; hud.innerHTML = ''; resize(); }
+  function jump(i, go) {
+    if (!J) return; i = clamp(i, 0, J.st.length - 1); s = J.st[i][0] + 1e-4; hist.length = 0; stopAt = go ? J.st[i][1] : null; playing = !!go && !REDUCED;
+    if (REDUCED && go) s = J.st[i][1] - 1e-3;
+    markStage(); syncHud(); syncCtl(); if (follow) aim(0.7); dirty = true;
+  }
+  function toggle() {
+    if (!J) return;
+    if (playing) playing = false;
+    else { if (s >= J.K[J.K.length - 1][0] - 1e-3) { s = J.K[0][0]; hist.length = 0; if (follow) aim(0.7); } stopAt = null; playing = true; if (REDUCED) { s = J.K[J.K.length - 1][0]; playing = false; } }
+    syncCtl(); dirty = true;
+  }
+  function setFollow(on) { follow = on; aim(0.8); }
+  /* je Bild: weiterschieben und die Kamera mitnehmen. Gibt true zurück, solange sich etwas bewegt */
+  function step(dt) {
+    if (!J) return false;
+    moved = false;
+    if (playing) {
+      const v = jAt(J.K, s)[2];
+      s += dt * Math.max(0.07, v * 0.0024);
+      const end = stopAt != null ? stopAt : J.K[J.K.length - 1][0];
+      if (s >= end) { s = end - (stopAt != null ? 1e-3 : 0); playing = false; stopAt = null; syncCtl(); }
+      moved = true; markStage(); syncHud(); drawMark();
+    }
+    if (follow && !camAnim) {
+      const g = camGoal(Q), d = P.copy(g).sub(controls.target), k = 1 - Math.exp(-dt * 2.2);
+      if (d.lengthSq() > 1e-7) { d.multiplyScalar(k); controls.target.add(d); camera.position.add(d); moved = true; }
+    }
+    return moved || playing;
+  }
+  /* Kugel, Lichthof und Schweif setzen (vor dem Zeichnen) */
+  function place() {
+    if (!J) return;
+    const v = vals(); pos(s, P);
+    const r = 0.042 * Math.cbrt(v.V);
+    ball.position.copy(P); ball.scale.setScalar(r); rim.position.copy(P); rim.scale.setScalar(r);
+    tcol(v.T, col); mBall.color.copy(col); rim.material.color.copy(col).lerp(new T.Color(0xffffff), 0.6);
+    halo.position.copy(P); halo.scale.setScalar(Math.max(r * 6.5, 0.16)); mHalo.color.copy(col);
+    const now = performance.now();
+    if (moved && now - histT > 30) { histT = now; hist.push(P.x, P.y, P.z, v.T); if (hist.length > NT * 4) hist.splice(0, 4); }
+    const n = hist.length / 4;
+    for (let i = 0; i < NT; i++) {
+      const j = Math.min(i, n - 1) * 4, a = n ? i / Math.max(1, n - 1) : 0;
+      if (n) { tp[i * 3] = hist[j]; tp[i * 3 + 1] = hist[j + 1]; tp[i * 3 + 2] = hist[j + 2]; tcol(hist[j + 3], col); } else { tp[i * 3] = P.x; tp[i * 3 + 1] = P.y; tp[i * 3 + 2] = P.z; }
+      tc[i * 4] = col.r; tc[i * 4 + 1] = col.g; tc[i * 4 + 2] = col.b; tc[i * 4 + 3] = i < n ? 0.85 * a : 0;
+    }
+    gT.setDrawRange(0, Math.max(0, Math.min(n, NT)));
+    gT.attributes.position.needsUpdate = gT.attributes.color.needsUpdate = true;
+  }
+  /* Verlauf von Druck, Temperatur, Geschwindigkeit und Volumen über die Länge des Triebwerks */
+  const CW = 340, CH = 176, X0 = 10, X1 = 330, Y0 = 30, Y1 = 150;
+  const xs = s => X0 + (X1 - X0) * (s - J.K[0][0]) / (J.K[J.K.length - 1][0] - J.K[0][0]);
+  function drawChart() {
+    const el = $('pChart'); if (!el || !J) return;
+    const K = J.K, s0 = K[0][0], s1 = K[K.length - 1][0], N = 120;
+    const line = (f, c, dash) => { let d = ''; for (let i = 0; i <= N; i++) { const q = s0 + (s1 - s0) * i / N, v = jAt(K, q); d += (i ? 'L' : 'M') + xs(q).toFixed(1) + ' ' + (Y1 - (Y1 - Y0) * clamp(f(v), 0, 1)).toFixed(1); } return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="2.2" stroke-linejoin="round"' + (dash ? ' stroke-dasharray="5 4"' : '') + '/>'; };
+    let z = '';
+    J.zones.forEach((q, i) => { const a = xs(q[0]), b = xs(q[1]); z += '<rect x="' + a.toFixed(1) + '" y="' + (Y0 - 4) + '" width="' + (b - a).toFixed(1) + '" height="' + (Y1 - Y0 + 8) + '" fill="currentColor" opacity="' + (i % 2 ? 0.05 : 0.1) + '"/>' +
+      '<text x="' + ((a + b) / 2).toFixed(1) + '" y="' + (Y0 - 10) + '" text-anchor="middle" font-size="' + ((b - a) < 34 ? 8.5 : 10) + '" font-weight="600" fill="currentColor" opacity=".75">' + q[2] + '</text>'; });
+    el.innerHTML = '<svg viewBox="0 0 ' + CW + ' ' + CH + '" role="img" aria-label="Pressure, temperature, speed and volume along the engine">' + z +
+      line(v => v[0] / J.sc.p, PCOL.p) + line(v => v[1] / J.sc.T, PCOL.T) + line(v => v[2] / J.sc.v, PCOL.v) + line(v => relVol(v[0], v[1]) / J.sc.V, PCOL.V, true) +
+      '<line id="pMark" x1="0" x2="0" y1="' + (Y0 - 4) + '" y2="' + (Y1 + 4) + '" stroke="currentColor" stroke-width="1.5"/>' +
+      '<text x="' + X0 + '" y="' + (CH - 8) + '" font-size="10" fill="currentColor" opacity=".7">front</text><text x="' + X1 + '" y="' + (CH - 8) + '" font-size="10" text-anchor="end" fill="currentColor" opacity=".7">rear →</text></svg>';
+    drawMark();
+  }
+  function drawMark() { const m = document.getElementById('pMark'); if (m && J) { const xx = xs(clamp(s, J.K[0][0], J.K[J.K.length - 1][0])).toFixed(1); m.setAttribute('x1', xx); m.setAttribute('x2', xx); } }
+  return { start, stop, jump, toggle, setFollow, step, place, drawChart, prev: () => jump(stIdx - 1, true), next: () => jump(stIdx + 1, true), get on() { return !!J; }, get follow() { return follow; } };
+})();
+
+/* ---------- Triebwerkszustand für die Lektionen sofort setzen ---------- */
+function engineTo(m) {
+  E.revCmd = 0; E.rev = 0; $('revBtn').setAttribute('aria-pressed', 'false'); $('ticks').style.visibility = 'visible';
+  if (m === 'off') { E.master = false; E.lit = E.fuel = E.ign = E.sav = E.starting = E.tbv = false; E.tFuel = 0; E.n1 = E.n2 = 0; E.egt = 15; E.ff = 0; E.heat = 0; E.lever = 0; }
+  else {
+    if (!E.lit || E.starting) { E.master = true; E.lit = true; E.fuel = true; E.starting = false; E.sav = E.ign = false; E.n2 = IDLE2; E.n1 = IDLE1; E.egt = 440; E.ff = 227; E.heat = 0.3; }
+    E.master = true; E.lever = m === 'toga' ? 1 : 0;
+    for (let i = 0; i < 300; i++) stepEngine(0.05);
+  }
+  $('lever').value = Math.round(E.lever * 100); syncEngineUI(); dirty = true;
+}
+function startEngine() { engineTo('off'); stepEngine(0.05); E.master = true; dirty = true; }
+let liveT = 0;
+function liveTick(now) {
+  const el = document.getElementById('live'); if (!el || now - liveT < 150) return; liveT = now;
+  const on = [E.sav && 'starter valve open', E.ign && 'ignition', E.fuel && 'fuel'].filter(Boolean);
+  el.innerHTML = '<b>' + esc($('phase').textContent) + '</b> · N2 ' + fmt(E.n2 * 100, 1) + ' % · N1 ' + fmt(E.n1 * 100, 1) + ' % · EGT ' + fmt(E.egt, 0) + ' °C · FF ' + fmt(Math.round(E.ff / 10) * 10, 0) + ' kg/h' + (on.length ? '<br>' + on.join(', ') : '');
+}
+
+/* ---------- Lektionen ---------- */
+const TIP = t => '<div class="ar-exam"><b>Exam tip:</b> ' + t + '</div>';
+const JOURNEY_BODY = m => '<p>' + (m === 'core'
+  ? 'Follow one parcel of air through the core at take-off thrust. Its <b>colour</b> shows the temperature, its <b>size</b> the volume: it shrinks while it is compressed and swells when it is heated and expands.'
+  : 'Now follow a parcel that takes the outer path, through the fan and the bypass duct. It never meets the fuel, but it produces most of the thrust.') + '</p>' +
+  '<div class="pctl"><button type="button" class="btn" data-a="pPrev" aria-label="Previous stage">◀ Back</button><button type="button" class="btn prim" id="pPlay" data-a="pPlay">Pause</button><button type="button" class="btn" data-a="pNext" aria-label="Next stage">Next ▶</button></div>' +
+  '<label class="opt"><span><b>Follow the parcel</b><small>The camera moves along; switch off to see the whole engine</small></span><input type="checkbox" class="ar-sw" id="pFollow" checked></label>' +
+  '<div class="chart" id="pChart"></div><div class="legend"><span><i style="--c:' + PCOL.p + '"></i>Pressure</span><span><i style="--c:' + PCOL.T + '"></i>Temperature</span><span><i style="--c:' + PCOL.v + '"></i>Speed</span><span><i style="--c:' + PCOL.V + '"></i>Volume (dashed)</span></div>' +
+  '<div class="stages" id="pStages">' + JOURNEY[m].st.map((q, i) => {
+    const K = JOURNEY[m].K, a = jAt(K, q[1]);
+    return '<div class="stg" data-st="' + i + '"><h5><em>' + (q[2] || '–') + '</em>' + esc(q[3]) + '</h5><div>' + esc(q[4]) +
+      '<div class="vals"><span><b>' + fmt(a[0], a[0] < 9.95 ? 2 : 1) + '</b>bar</span><span><b>' + fmt(Math.round(a[1] / 5) * 5, 0) + '</b>°C</span><span><b>' + fmt(Math.round(a[2] / 5) * 5, 0) + '</b>m/s</span><span><b>× ' + fmt(relVol(a[0], a[1]), relVol(a[0], a[1]) < 1 ? 2 : 1) + '</b>volume</span></div></div></div>';
+  }).join('') + '</div>' +
+  '<p class="ar-intro" style="margin-top:12px">Values at the end of each stage. Typical teaching values for take-off thrust on a standard day at sea level; real values depend on the engine, its rating and the conditions.</p>' +
+  (m === 'core' ? TIP('Highest pressure: compressor exit (combustor inlet). Highest temperature: combustor and turbine inlet. Highest speed: exhaust nozzle. In the combustor the pressure drops slightly while temperature and volume rise.')
+                : TIP('Thrust = mass flow × change of speed. A high bypass ratio moves a large mass of air at a moderate jet speed: better propulsive efficiency, lower fuel burn and less noise.'));
+
+const LESSONS = [
+  { t: 'How a turbofan works', sub: 'Suck, squeeze, bang, blow', preset: 'cut', dir: 'home', eng: 'idle',
+    body: '<p>A jet engine is a gas turbine. It works in four steps like a piston engine, but all of them happen at the same time in different places along the engine (Brayton cycle):</p><ul>' +
+      '<li><b>Intake</b> (suck): air flows in through the intake.</li><li><b>Compression</b> (squeeze): fan, booster and high-pressure compressor raise the pressure up to 40 times.</li>' +
+      '<li><b>Combustion</b> (bang): fuel burns continuously at almost constant pressure.</li><li><b>Expansion and exhaust</b> (blow): the turbines take energy out of the gas to drive the compressors and the fan; the nozzles turn the rest into speed.</li></ul>' +
+      '<p>The LEAP-1A is a <b>two-spool, high-bypass turbofan</b>. The large fan pushes most of the air around the core through the bypass duct (bypass ratio 11 : 1). This cold bypass air produces most of the thrust. The blue dots show cold air, yellow to red the hot gas.</p>' +
+      TIP('Thrust = mass flow × change of velocity. A high bypass ratio gives a large mass flow with a moderate jet speed: better propulsive efficiency, lower fuel burn and less noise.') },
+  { t: 'Journey of an air parcel: core', sub: 'Pressure, temperature, speed and volume step by step', parcel: 'core', preset: 'cut', wedge: 180, eng: 'toga', lbl: 'aus', body: JOURNEY_BODY('core') },
+  { t: 'Journey of an air parcel: bypass', sub: 'The cold stream that makes most of the thrust', parcel: 'byp', preset: 'cut', wedge: 180, eng: 'toga', lbl: 'aus', body: JOURNEY_BODY('byp') },
+  { t: 'Fan and booster (N1)', sub: 'The low-pressure spool', preset: 'n1', eng: 'idle', sel: 'fan',
+    body: '<p>The fan is the largest and slowest part. 18 wide carbon-fibre blades accelerate a huge mass of air. At 100 % N1 the fan turns at 3,856 rpm and the blade tips still move faster than sound.</p>' +
+      '<p>Behind the fan the flow splits. The flow splitter leads a small part into the core, where the three-stage booster (low-pressure compressor) pre-compresses it. Fan, booster, the low-pressure shaft and the low-pressure turbine together form the <b>N1 spool</b>, shown here on its own.</p><ul>' +
+      '<li>The outlet guide vanes straighten the bypass flow.</li><li>The variable bleed valves (VBV) open at low power and dump booster air into the bypass duct to prevent booster stall.</li></ul>' +
+      TIP('N1 is the speed of the low-pressure spool and the thrust-setting parameter on the LEAP. The fan is driven by the low-pressure turbine, not by the high-pressure turbine.'),
+    acts: [['Whole engine', () => { runPreset(PRESETS.filter(p => p.id === 'cut')[0]); }], ['N1 spool only', () => { runPreset(PRESETS.filter(p => p.id === 'n1')[0]); }]] },
+  { t: 'High-pressure compressor', sub: 'Axial compressor, variable vanes and surge', preset: 'core', eng: 'idle', sel: 'hpc',
+    body: '<p>An axial compressor works in stages. Each stage has a row of rotating blades (rotor) that adds energy and a row of fixed vanes (stator) that slows the air down and turns the gained speed into pressure. The flow path narrows towards the rear because the air becomes denser.</p>' +
+      '<p>The LEAP-1A has ten stages with a pressure ratio of about 22 : 1. A compressor only works well close to its design speed. At low speed the front stages would stall: the flow breaks away from the blades, which can end in a <b>surge</b>, a flow reversal with bangs and flames. The engine prevents this with:</p><ul>' +
+      '<li><b>Variable stator vanes (VSV)</b>: the inlet guide vanes and the first four stator rows turn with speed. Press «Idle» and «Take-off» and watch them move.</li>' +
+      '<li><b>Bleed valves</b>: the transient bleed valve (TBV) and the start bleed relieve the compressor during start and fast thrust changes.</li></ul>' +
+      TIP('In an axial compressor the pressure rises in rotor and stator, while the axial speed stays roughly constant. The highest pressure in the engine is at the compressor exit (combustor inlet).'),
+    acts: [['Idle', () => engineTo('idle')], ['Take-off', () => { E.lever = 1; $('lever').value = 100; }]] },
+  { t: 'Combustion chamber', sub: 'Where the fuel burns', preset: 'core', eng: 'toga', sel: 'comb', focus: 'comb',
+    body: '<p>The annular combustor sits between the high-pressure compressor and the high-pressure turbine. A diffuser first slows the air so that the flame stays stable. 19 fuel nozzles spray fuel into the swirlers of the dome. Two igniter plugs light the mixture during start; after that the flame burns on its own.</p><ul>' +
+      '<li>Only part of the air burns with the fuel in the primary zone. The rest flows around the liner, cools its walls and is mixed in downstream (dilution) to lower the temperature before the turbine.</li>' +
+      '<li>The pressure falls only slightly (a few per cent), but temperature and volume rise strongly.</li>' +
+      '<li>The TAPS II combustor premixes fuel and air lean, which lowers the NOx emissions.</li></ul>' +
+      TIP('The highest temperature is in the combustor and at the turbine inlet. Turbine inlet temperature limits the thrust; EGT is measured further back because the gas at the turbine inlet is too hot to measure reliably.') },
+  { t: 'Turbines and EGT', sub: 'HPT drives N2, LPT drives N1', preset: 'cut', wedge: 90, dir: 'side', eng: 'toga', lbl: 'stationen',
+    body: '<p>A turbine is a compressor in reverse. Nozzle guide vanes accelerate the gas and turn it onto the turbine blades, which take energy out of it. Pressure and temperature fall from stage to stage. The labels show typical values at the stations.</p><ul>' +
+      '<li><b>High-pressure turbine</b>: 2 stages, drives the high-pressure compressor through the N2 shaft. Its blades are cooled from inside with compressor air and run inside ceramic (CMC) shrouds.</li>' +
+      '<li><b>Low-pressure turbine</b>: 7 stages, drives fan and booster through the N1 shaft. It needs many stages because the fan turns slowly.</li>' +
+      '<li><b>Active clearance control</b> blows fan air onto the turbine cases so that the tip gaps stay small in cruise.</li>' +
+      '<li><b>EGT</b> is measured by eight probes at the low-pressure turbine inlet (station 48). Limit at take-off: 1,060 °C.</li></ul>' +
+      TIP('Across the nozzle guide vanes the gas speeds up; across the turbine, pressure and temperature drop. EGT rises with thrust, with outside air temperature and as the engine wears.') },
+  { t: 'Two spools: N1 and N2', sub: 'Shafts and bearings', preset: 'n2', eng: 'idle', sel: 'n2',
+    body: '<p>The engine has two independent rotating assemblies (spools) on concentric shafts. They turn at different speeds and are linked only by the air that flows through them.</p><ul>' +
+      '<li><b>N1, low-pressure spool</b>: fan, booster and low-pressure turbine. 100 % = 3,856 rpm.</li>' +
+      '<li><b>N2, high-pressure spool</b>: high-pressure compressor and turbine. 100 % = 16,645 rpm. The starter turns N2, and N2 drives the accessory gearbox.</li>' +
+      '<li>The long N1 shaft runs inside the hollow N2 shaft. Ball bearings take the axial thrust, roller bearings allow for thermal growth.</li></ul>' +
+      TIP('Two spools let each part turn at its best speed: the large fan slowly, the small high-pressure compressor fast. This allows a high pressure ratio without surge and makes starting easier, because the starter only has to turn the N2 spool.'),
+    acts: [['N1 spool', () => { runPreset(PRESETS.filter(p => p.id === 'n1')[0]); }], ['N2 spool', () => { runPreset(PRESETS.filter(p => p.id === 'n2')[0]); }], ['Whole engine', () => { runPreset(PRESETS.filter(p => p.id === 'cut')[0]); }]] },
+  { t: 'Engine start', sub: 'The automatic start sequence', preset: 'cut', dir: 'home', eng: 'off',
+    body: '<p>Press «Start the engine» and watch the values below.</p><p class="ar-exam" id="live" style="font-variant-numeric:tabular-nums">–</p><ul>' +
+      '<li>The <b>starter air valve</b> opens. Air from the APU drives the air turbine starter, which turns the N2 spool through the accessory gearbox.</li>' +
+      '<li>At about 15 % N2 the igniters switch on; at about 20 % N2 fuel is added.</li>' +
+      '<li><b>Light-up</b>: the EGT rises quickly. An EGT that rises too high is a <i>hot start</i>; no EGT rise is a <i>no light-up</i>.</li>' +
+      '<li>The engine accelerates with the help of the starter. At about 55 % N2 the igniters switch off, at about 60 % N2 the starter valve closes.</li>' +
+      '<li>The engine settles at idle: N2 about 61 %, N1 about 19 %.</li></ul>' +
+      TIP('On the ground the FADEC watches the automatic start and aborts it for a hot start, a hung start or no light-up. The starter turns only N2; N1 starts to turn once air flows through the engine.'),
+    acts: [['Start the engine', startEngine], ['Shut down', () => { E.master = false; E.lever = 0; $('lever').value = 0; }]] },
+  { t: 'Thrust reverser', sub: 'Cascade type, cold stream only', preset: 'full', dir: 'home', eng: 'idle',
+    body: '<p>For landing the reverser turns the bypass air forwards. The translating sleeves move aft and open the cascades, while blocker doors close the bypass duct. The air leaves through the cascades, outwards and forwards.</p><ul>' +
+      '<li>Only the cold bypass flow is reversed; the hot core jet still points aft.</li>' +
+      '<li>Reverse is selected at idle on the ground; then reverse thrust is increased with the thrust lever.</li>' +
+      '<li>Reverse thrust works best at high speed and is reduced to idle at low speed (about 70 kt on the A320) so that the engine does not ingest its own exhaust and debris.</li></ul>' +
+      TIP('The reverser is moved by hydraulic actuators and held by several locks, including an electrical tertiary lock, so that it cannot deploy in flight.'),
+    acts: [['Deploy reverser', () => { if (!E.revCmd) $('revBtn').click(); }], ['Maximum reverse', () => { if (!E.revCmd) $('revBtn').click(); E.lever = 1; $('lever').value = 100; }], ['Stow', () => { if (E.revCmd) $('revBtn').click(); }]] },
+  { t: 'Stations and exam summary', sub: 'Where pressure, temperature and speed are highest', preset: 'cut', wedge: 90, dir: 'side', eng: 'toga', lbl: 'stationen',
+    body: '<p>Engineers number the positions along the engine: these are the <b>stations</b>. The labels in the model show typical pressure and temperature at each station while the engine runs.</p><ul>' +
+      '<li>Highest pressure: high-pressure compressor exit, combustor inlet (station 3).</li><li>Highest temperature: combustor and high-pressure turbine inlet (station 4).</li>' +
+      '<li>Highest speed: exhaust nozzle (core jet).</li><li>Pressure loss in the combustor: small, a few per cent.</li>' +
+      '<li>EGT, measured at station 48 on the LEAP: main temperature limit in the cockpit.</li><li>Thrust is set with N1; N2 is used for start and engine monitoring.</li></ul>' +
+      TIP('Typical exam questions ask where pressure, temperature or velocity are highest, what drives the fan and why bypass engines are efficient. The two «Journey of an air parcel» lessons show all of this in motion.') }
+];
+let curL = -1;
+function renderLessons() {
+  $('lessons').innerHTML = LESSONS.map((l, i) => '<div class="lc' + (i === curL ? ' on' : '') + '"><button type="button" data-l="' + i + '" aria-expanded="' + (i === curL) + '"><span class="n">' + (i + 1) + '</span><span><b>' + esc(l.t) + '</b><small>' + esc(l.sub) + '</small></span></button>' +
+    '<div class="lb">' + (i === curL ? l.body + (l.acts ? '<div class="acts">' + l.acts.map((a, k) => '<button type="button" class="btn" data-act-l="' + k + '">' + esc(a[0]) + '</button>').join('') + '</div>' : '') : '') + '</div></div>').join('');
+}
+function lesson(i) {
+  const l = LESSONS[i]; curL = i; renderLessons();
+  PARCEL.stop(); select(null);
+  runPreset(PRESETS.filter(p => p.id === l.preset)[0], l.parcel ? 0 : undefined);
+  if (l.wedge != null) setWedge(l.wedge);
+  S.lbl = l.lbl || 'teile'; S.flow = !REDUCED; engineTo(l.eng || 'idle');
+  if (l.sel) select(byId[l.sel], true, true);
+  if (l.parcel) PARCEL.start(l.parcel);
+  else if (l.focus) focusComp(byId[l.focus]);
+  else if (l.dir) goView(l.dir);
+  syncUI(); dirty = true;
+  const card = $('lessons').children[i]; if (card && card.scrollIntoView && !PHONE.matches) card.scrollIntoView({ block: 'nearest' });
+}
+$('lessons').addEventListener('click', e => {
+  const h = e.target.closest('[data-l]');
+  if (h) { const i = +h.dataset.l; if (i !== curL) lesson(i); return; }
+  const a = e.target.closest('[data-act-l]'); if (a && curL >= 0) { LESSONS[curL].acts[+a.dataset.actL][1](); syncUI(); dirty = true; return; }
+  const b = e.target.closest('[data-a]');
+  if (b) { const k = b.dataset.a; if (k === 'pPlay') PARCEL.toggle(); else if (k === 'pPrev') PARCEL.prev(); else if (k === 'pNext') PARCEL.next(); return; }
+  const st = e.target.closest('.stg'); if (st) PARCEL.jump(+st.dataset.st, true);
+});
+$('lessons').addEventListener('change', e => { if (e.target.id === 'pFollow') PARCEL.setFollow(e.target.checked); });
+renderLessons();
 /* ---------- Start ---------- */
-if (TOUCH) $('hint').textContent = 'Ein Finger dreht, zwei Finger zoomen und verschieben. Ein Tipp auf ein Bauteil zeigt die Details.';
+if (TOUCH) $('hint').textContent = 'One finger rotates, two fingers zoom and pan. Tap a part for details.';
 setTimeout(() => { if (hintBox) { hintBox = null; dirty = true; } $('hint').classList.add('gone'); }, 14000);
+Rahmen.init({ onLayout: resize });
 resize();
 renderInfo();
 runPreset(PRESETS[0], 0);
 if (!REDUCED) { E.master = true; E.lit = true; E.fuel = true; E.n2 = IDLE2; E.n1 = IDLE1; E.egt = 440; E.ff = 227; E.heat = 0.3; }
 else { S.flow = false; }
+lesson(0);
 syncUI(); syncEngineUI();
 requestAnimationFrame(frame);
-window.__leap = { S, E, comps, byId, camera, controls, STN, bare: on => setBare(on), isBare, lblCheck: () => LBL.filter(l => l.shown && !l.c.ghost).map(l => l.c.id + ':' + (VISB.at(l.c) ? 1 : 0)).join(' '), settled: () => !visDirty && !VISB.busy() && !camAnim && !lblAnim && !dirty && S.exTo == null, probe: (s, r, h) => VISB.probe(P3(s, r, h || 0)), skip() { stepCam(9); if (S.exTo != null) { S.explode = S.exTo; S.exTo = null; applyExplode(); syncUI(); } dirty = true; }, warp(t) { for (let i = 0; i < t / 0.05; i++) stepEngine(0.05); dirty = true; }, runPreset: id => runPreset(PRESETS.filter(p => p.id === id)[0], 0), select: id => select(id ? byId[id] : null), setWedge, setAx, goView: n => goView(n, 0), cam(px, py, pz, tx, ty, tz) { camAnim = null; camera.position.set(px, py, pz); controls.target.set(tx, ty, tz); controls.update(); dirty = true; }, set(k, v) { S[k] = v; applyCut(); applyExplode(); applyVis(); }, info() { let tris = 0, calls = 0; root.traverse(o => { if (o.isMesh) { calls++; const n = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; tris += n * (o.isInstancedMesh ? o.count : 1); } }); return { comps: comps.length, tris: Math.round(tris), calls, pr }; } };
+window.__leap = { S, E, lesson, PARCEL, comps, byId, camera, controls, STN, bare: on => Rahmen.setMenu(!on), isBare: () => document.body.classList.contains('ar-bare'), lblCheck: () => LBL.filter(l => l.shown && !l.c.ghost).map(l => l.c.id + ':' + (VISB.at(l.c) ? 1 : 0)).join(' '), settled: () => !visDirty && !VISB.busy() && !camAnim && !lblAnim && !dirty && S.exTo == null, probe: (s, r, h) => VISB.probe(P3(s, r, h || 0)), skip() { stepCam(9); if (S.exTo != null) { S.explode = S.exTo; S.exTo = null; applyExplode(); syncUI(); } dirty = true; }, warp(t) { for (let i = 0; i < t / 0.05; i++) stepEngine(0.05); dirty = true; }, runPreset: id => runPreset(PRESETS.filter(p => p.id === id)[0], 0), select: id => select(id ? byId[id] : null), setWedge, setAx, goView: n => goView(n, 0), cam(px, py, pz, tx, ty, tz) { camAnim = null; camera.position.set(px, py, pz); controls.target.set(tx, ty, tz); controls.update(); dirty = true; }, set(k, v) { S[k] = v; applyCut(); applyExplode(); applyVis(); }, info() { let tris = 0, calls = 0; root.traverse(o => { if (o.isMesh) { calls++; const n = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; tris += n * (o.isInstancedMesh ? o.count : 1); } }); return { comps: comps.length, tris: Math.round(tris), calls, pr }; } };
 })();

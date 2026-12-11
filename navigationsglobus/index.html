@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Navigation Globe</title>
+<title>Position, Distance &amp; Direction on the Earth · ATPLReady</title>
 <meta name="claude:search" content="Interactive 3D globe for ATPL General Navigation (061), in English for trainee airline pilots. Pick capital cities or enter positions and see departure, convergency, great circle and rhumb line, variation, chart projections and time, each with a worked calculation to fold out. Practice mode with 20 tasks per topic and solutions on the globe. Satellite-image globe by default, light or dark interface, tile menu with icons and a large yellow full-screen button, in which the menu and the working or the practice task can be shown as well; also a navigation calculator or learning globe.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE  learning tool for trainee airline pilots (ATPL 061 General Navigation): exact, calm, set like an aeronautical chart
    IDEA   the plotting globe of a navigation classroom: engraved graticule over the earth as seen from space, constructions drawn on in coloured pencil
@@ -19,45 +19,130 @@
           its calculation and theory. Phone: title, menu (4 x 2 tiles), globe, sticky readout, panel
    DETAIL only what a student needs at first glance is open; working, theory, all values and sources fold out (and stay as chosen) */
 :root{color-scheme:light;
---paper:#fbfbf2;--panel:#ffffff;--ink:#13242e;--mute:#4a616d;
---rule:#cfd8d6;--sea:#bfe3ee;--land:#fbfbf2;--coast:#4f7c8d;
+--paper:#F3F7FC;--panel:#FFFFFF;--ink:#0E1B2C;--mute:#5A6B80;
+--rule:#DCE5F0;--sea:#bfe3ee;--land:#fbfbf2;--coast:#4f7c8d;
 --gc:#d6127e;--rl:#a8551b;--dep:#0f5bb5;--sun:#e9a800;
 --night:#13242e;--good:#17794a;--bad:#c2261d}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
---paper:#0d1c24;--panel:#122630;--ink:#e7eff1;--mute:#9fb6c0;
---rule:#2b4552;--sea:#1b475c;--land:#0f232c;--coast:#7fb3c4;
+--paper:#091327;--panel:#111D35;--ink:#EAF1FB;--mute:#8FA0BC;
+--rule:#22355A;--sea:#1b475c;--land:#0f232c;--coast:#7fb3c4;
 --gc:#ff72b8;--rl:#f0a868;--dep:#7cc4ff;--sun:#ffd24a;
 --night:#02070a;--good:#5fd39a;--bad:#ff8a80}}
 :root[data-theme="dark"],:root[data-look="dark"]{color-scheme:dark;
---paper:#0d1c24;--panel:#122630;--ink:#e7eff1;--mute:#9fb6c0;
---rule:#2b4552;--sea:#1b475c;--land:#0f232c;--coast:#7fb3c4;
+--paper:#091327;--panel:#111D35;--ink:#EAF1FB;--mute:#8FA0BC;
+--rule:#22355A;--sea:#1b475c;--land:#0f232c;--coast:#7fb3c4;
 --gc:#ff72b8;--rl:#f0a868;--dep:#7cc4ff;--sun:#ffd24a;
 --night:#02070a;--good:#5fd39a;--bad:#ff8a80}
 /* The switch on the globe (data-look) is the person's own choice and wins over the viewer's theme. The build copies the light palette here. */
 :root[data-look="light"]{color-scheme:light;
---paper:#fbfbf2;--panel:#ffffff;--ink:#13242e;--mute:#4a616d;
---rule:#cfd8d6;--sea:#bfe3ee;--land:#fbfbf2;--coast:#4f7c8d;
+--paper:#F3F7FC;--panel:#FFFFFF;--ink:#0E1B2C;--mute:#5A6B80;
+--rule:#DCE5F0;--sea:#bfe3ee;--land:#fbfbf2;--coast:#4f7c8d;
 --gc:#d6127e;--rl:#a8551b;--dep:#0f5bb5;--sun:#e9a800;
 --night:#13242e;--good:#17794a;--bad:#c2261d}
 /* Globe in real colours (satellite image): what is drawn on the image uses these, in both looks; flat colours stand in until the image is loaded. */
 :root{--img-ink:#f3f7f8;--img-gc:#ff6fb8;--img-rl:#ffae5c;--img-dep:#7fd0ff;--img-sun:#ffd84a;--img-case:#06121a;
 --real-sea:#0c2a52;--real-land:#66773f;--real-air:#8cc8ff;
 --sign:#111416;--sign-ink:#ffc61a}
+/* Gemeinsamer Rahmen «A · Panel rechts» für alle Modelle (Dejan, 11.12.2026).
+   Farben und Schrift wie die App ATPLReady («Classic» hell, «Classic Nacht» dunkel, Schrift Inter).
+   Aufbau Computer: Kopfzeile oben, 3D-Bild links, Panel rechts mit den Reitern Lessons · Parts · View · Info.
+   Aufbau Handy (bis 820 px): Kopfzeile, 3D-Bild oben (bleibt stehen), Inhalt darunter, Reiter unten fest.
+   «Hide menu» (Taste M) blendet das Panel aus, «Full screen» (Taste F) schaltet das Vollbild des Browsers. */
+:root{color-scheme:light;--ar-bg:#F3F7FC;--ar-surface:#FFFFFF;--ar-border:#DCE5F0;--ar-text:#0E1B2C;--ar-muted:#5A6B80;--ar-primary:#1D5FD1;--ar-ptext:#FFFFFF;--ar-accent-bg:#E3ECFA;--ar-good:#117D4A;--ar-good-bg:#E2F6EC;--ar-warn:#A06000;--ar-warn-bg:#FFF3D9;--ar-bad:#B3261E;--ar-bad-bg:#FBE7E5;--ar-atpl:#0b2350;--ar-ready:#1e8ff0;--ar-shadow:0 6px 20px rgba(20,50,100,.10);--ar-glass:rgba(255,255,255,.88);--ar-head:56px;--ar-side:420px;--ar-tabbar:62px;--ar-font:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ar-bg:#091327;--ar-surface:#111D35;--ar-border:#22355A;--ar-text:#EAF1FB;--ar-muted:#8FA0BC;--ar-primary:#76A6FF;--ar-ptext:#08122A;--ar-accent-bg:#16284A;--ar-good:#3DDC97;--ar-good-bg:#0F3127;--ar-warn:#F5A623;--ar-warn-bg:#3A2A0C;--ar-bad:#FF8A80;--ar-bad-bg:#3A1614;--ar-atpl:#FFFFFF;--ar-ready:#3ea2ff;--ar-shadow:0 6px 24px rgba(0,0,0,.45);--ar-glass:rgba(17,29,53,.88)}}
+:root[data-theme=dark]{color-scheme:dark;--ar-bg:#091327;--ar-surface:#111D35;--ar-border:#22355A;--ar-text:#EAF1FB;--ar-muted:#8FA0BC;--ar-primary:#76A6FF;--ar-ptext:#08122A;--ar-accent-bg:#16284A;--ar-good:#3DDC97;--ar-good-bg:#0F3127;--ar-warn:#F5A623;--ar-warn-bg:#3A2A0C;--ar-bad:#FF8A80;--ar-bad-bg:#3A1614;--ar-atpl:#FFFFFF;--ar-ready:#3ea2ff;--ar-shadow:0 6px 24px rgba(0,0,0,.45);--ar-glass:rgba(17,29,53,.88)}
+html,body{height:100%;margin:0}
+body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar-font);-webkit-font-smoothing:antialiased}
+.ar{display:grid;grid-template-columns:minmax(0,1fr) var(--ar-side);grid-template-rows:var(--ar-head) minmax(0,1fr);grid-template-areas:"head head" "stage side";height:100vh;height:100dvh}
+.ar-head{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 16px 0 20px;background:var(--ar-surface);border-bottom:1px solid var(--ar-border);z-index:5;min-width:0}
+.ar-brand{font:800 15px/1 var(--ar-font);letter-spacing:-.01em;color:var(--ar-atpl);white-space:nowrap;text-decoration:none}
+.ar-brand b{color:var(--ar-ready);font-weight:800}
+.ar-sep{width:1px;height:28px;background:var(--ar-border);flex:none}
+.ar-title{min-width:0}
+.ar-title h1{margin:0;font:700 18px/1.2 var(--ar-font);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ar-text)}
+.ar-title p{margin:1px 0 0;font-size:12px;line-height:1.3;color:var(--ar-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--ar-accent-bg);color:var(--ar-primary);font:600 12px/1.5 var(--ar-font);white-space:nowrap;flex:none}
+.ar-act{margin-left:auto;display:flex;gap:8px;flex:none}
+.ar-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;min-width:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:600 14px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+.ar-btn:hover{background:var(--ar-bg)}
+.ar-btn.ar-p{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+.ar-btn svg,.ar-tab svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ar-btn[hidden]{display:none}
+.ar-stage{grid-area:stage;position:relative;overflow:hidden;min-height:0}
+.ar-side{grid-area:side;display:flex;flex-direction:column;min-height:0;background:var(--ar-surface);border-left:1px solid var(--ar-border)}
+.ar-tabs{display:flex;gap:22px;padding:0 20px;border-bottom:1px solid var(--ar-border);flex:none;background:var(--ar-surface)}
+.ar-tab{display:flex;align-items:center;gap:7px;padding:14px 2px 12px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ar-muted);font:600 14px/1 var(--ar-font);cursor:pointer}
+.ar-tab svg{display:none}
+.ar-tab:hover{color:var(--ar-text)}
+.ar-tab[aria-selected=true]{color:var(--ar-primary);border-bottom-color:var(--ar-primary)}
+.ar-tab[hidden]{display:none}
+.ar-panel{flex:1;min-height:0;overflow-y:auto;padding:18px 20px 32px}
+.ar-panel[hidden]{display:none}
+/* Ansichten unten links im Bild */
+.ar-views{position:absolute;left:16px;bottom:16px;z-index:4;display:flex;flex-wrap:wrap;gap:4px;padding:5px;max-width:calc(100% - 32px);background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ar-views button{flex:none;min-height:34px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:var(--ar-text);font:600 13px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+.ar-views button:hover{background:var(--ar-accent-bg)}
+.ar-views button[aria-pressed=true],.ar-views button.on{background:var(--ar-primary);color:var(--ar-ptext)}
+/* Bausteine im Panel, für alle Modelle gleich */
+.ar-h3{margin:20px 0 8px;font:700 12px/1.3 var(--ar-font);text-transform:uppercase;letter-spacing:.6px;color:var(--ar-muted)}
+.ar-h3:first-child{margin-top:0}
+.ar-intro{margin:0 0 12px;color:var(--ar-muted);font-size:14px;line-height:1.5}
+.ar-card{background:var(--ar-surface);border:1px solid var(--ar-border);border-radius:16px;padding:14px 16px}
+.ar-exam{padding:10px 12px;border-radius:12px;background:var(--ar-accent-bg);font-size:13px;line-height:1.45;margin:12px 0}
+.ar-exam b{color:var(--ar-primary)}
+.ar-vals{display:flex;gap:8px;margin:12px 0}
+.ar-vals>div{flex:1;padding:8px 10px;border-radius:12px;background:var(--ar-bg);border:1px solid var(--ar-border);min-width:0}
+.ar-vals b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.ar-vals span{font-size:11px;color:var(--ar-muted)}
+.ar-prog{height:6px;border-radius:3px;background:var(--ar-border);overflow:hidden;margin:10px 0 12px}
+.ar-prog i{display:block;height:100%;background:var(--ar-primary)}
+.ar-seg{display:flex;flex-wrap:wrap;background:var(--ar-bg);border:1px solid var(--ar-border);border-radius:12px;padding:3px;gap:2px}
+.ar-seg button{flex:1;min-height:34px;padding:0 8px;border:0;border-radius:9px;background:transparent;color:var(--ar-muted);font:600 13px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+.ar-seg button[aria-pressed=true],.ar-seg button.on{background:var(--ar-surface);color:var(--ar-text);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.ar-sw{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:12px;background:var(--ar-border);position:relative;cursor:pointer;margin:0;flex:none;transition:background .15s}
+.ar-sw::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+.ar-sw:checked{background:var(--ar-primary)}
+.ar-sw:checked::after{transform:translateX(16px)}
+.ar :focus-visible{outline:3px solid var(--ar-ready);outline-offset:2px}
+/* Menü aus */
+.ar-bare .ar{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage"}
+.ar-bare .ar-side{display:none}
+.ar-only-m{display:none}
+/* Handy */
+@media (max-width:820px){
+  :root{--ar-head:52px}
+  .ar{display:block;height:auto;min-height:100svh;padding-bottom:calc(var(--ar-tabbar) + env(safe-area-inset-bottom))}
+  .ar-head{position:sticky;top:0;height:var(--ar-head);gap:10px;padding:0 10px 0 14px}
+  .ar-brand,.ar-sep,.ar-title p,.ar-btn .ar-lbl{display:none}
+  .ar-title h1{font-size:15px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .ar-btn{min-width:38px;min-height:38px;padding:0}
+  .ar-stage{position:sticky;top:var(--ar-head);z-index:3;height:46svh;min-height:280px;border-bottom:1px solid var(--ar-border)}
+  .ar-side{border-left:0}
+  .ar-tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;gap:0;padding:0 0 env(safe-area-inset-bottom);border-top:1px solid var(--ar-border);border-bottom:0;height:calc(var(--ar-tabbar) + env(safe-area-inset-bottom))}
+  .ar-tab{flex:1;flex-direction:column;justify-content:center;gap:3px;padding:6px 0;border:0;font-size:11px}
+  .ar-tab svg{display:block;width:22px;height:22px}
+  .ar-tab[aria-selected=true]{border:0}
+  .ar-panel{overflow:visible;padding:14px 16px 24px;min-height:calc(100svh - var(--ar-head) - max(46svh,280px) - var(--ar-tabbar))}
+  .ar-views{left:8px;right:8px;bottom:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .ar-views button{min-height:32px;padding:0 10px}
+  .ar-only-m{display:initial}
+  .ar-bare .ar-stage{position:relative;top:0;height:calc(100svh - var(--ar-head))}
+  .ar-bare .ar-tabs{display:none}
+  .ar-bare .ar{padding-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.ar-sw,.ar-sw::after{transition:none}}
+/* The globe's own switch (data-look) also sets the frame's colours */
+:root[data-look="dark"]{color-scheme:dark;--ar-bg:#091327;--ar-surface:#111D35;--ar-border:#22355A;--ar-text:#EAF1FB;--ar-muted:#8FA0BC;--ar-primary:#76A6FF;--ar-ptext:#08122A;--ar-accent-bg:#16284A;--ar-atpl:#FFFFFF;--ar-ready:#3ea2ff;--ar-glass:rgba(17,29,53,.88)}
+:root[data-look="light"]{color-scheme:light;--ar-bg:#F3F7FC;--ar-surface:#FFFFFF;--ar-border:#DCE5F0;--ar-text:#0E1B2C;--ar-muted:#5A6B80;--ar-primary:#1D5FD1;--ar-ptext:#FFFFFF;--ar-accent-bg:#E3ECFA;--ar-atpl:#0b2350;--ar-ready:#1e8ff0;--ar-glass:rgba(255,255,255,.88)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Overpass,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-h1{font-weight:800;font-size:clamp(26px,3.4vw + 12px,40px);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
-h2{font-weight:800;font-size:20px;line-height:1.2;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--ar-font);overflow-x:clip}
+h2{font-weight:700;font-size:18px;line-height:1.2;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
 p{margin:0}
-:focus-visible{outline:3px solid var(--gc);outline-offset:2px}
-.app{display:grid;grid-template-columns:minmax(0,1fr)}
-.head{padding:18px max(4vw,16px) 2px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
-.head p{font-size:15px;font-weight:600;color:var(--mute)}
-@media (max-width:479.98px){.head p{display:none}}
+:focus-visible{outline:3px solid var(--ar-ready);outline-offset:2px}
 /* The menu: one panel of tiles with fine rules between them. Four columns, in one row where the stage is wide enough. */
-.menu{padding:10px max(4vw,16px);container-type:inline-size}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
-.tabs button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:56px;padding:6px 1px 5px;border:0;border-radius:0;background:var(--panel);color:var(--ink);font:inherit;font-weight:600;font-size:14px;line-height:1.15;letter-spacing:-.01em;white-space:nowrap;cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:16px}
+.tabs button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:58px;padding:6px 1px 5px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-weight:600;font-size:14px;line-height:1.15;letter-spacing:-.01em;white-space:nowrap;cursor:pointer}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .tabs svg .i-gc{stroke:var(--gc)}
 .tabs svg .i-dep{stroke:var(--dep)}
@@ -66,17 +151,15 @@ p{margin:0}
 .tabs svg .i-fill{fill:var(--gc)}
 .tabs button[aria-pressed=true] svg .i-fill{fill:currentColor}
 .tabs button:focus-visible{outline-offset:-3px}
-@container (min-width:600px){.tabs{display:flex}.tabs button{flex:1 1 auto;padding-inline:8px}}
 @media (max-width:419.98px){.tabs button{font-size:13px;letter-spacing:-.02em}}
 @media (max-width:359.98px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{display:flex;justify-content:flex-start;align-items:center;gap:8px;min-height:44px;padding-inline:10px}}
-@media (max-width:359.98px){:root[data-solo] .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}:root[data-solo] .tabs button{display:grid;justify-content:normal;gap:3px;min-height:56px;padding-inline:0;font-size:12px}}   /* full screen on a small phone: two rows, so that the globe keeps its room */
 /* A menu narrower than the window (the left column in full screen with the info, a small desktop window): the labels shrink with it. */
 @container (max-width:349.98px){.tabs button{font-size:13px;letter-spacing:-.02em}}
 @media (min-width:360px){
   @container (max-width:319.98px){.tabs button{font-size:12px;padding-inline:0}}
   @container (max-width:284.98px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{display:flex;justify-content:flex-start;align-items:center;gap:8px;min-height:44px;padding-inline:10px;font-size:13px}}
 }
-.seg button{font:inherit;font-weight:600;font-size:15px;min-height:40px;padding:5px 10px;border:1.5px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button{font:inherit;font-weight:600;font-size:14px;min-height:40px;padding:5px 12px;border:1px solid var(--rule);border-radius:12px;background:transparent;color:var(--ink);cursor:pointer}
 /* Hover only where the pointer can hover: on a touch screen it would stay on the button tapped last. The buttons on the globe stay opaque. */
 @media (hover:hover){.seg button:hover,.b:hover{background:var(--rule);background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .tabs button:hover{background:var(--rule);background:color-mix(in srgb,var(--ink) 9%,var(--panel))}
@@ -86,15 +169,15 @@ p{margin:0}
 .sbtn[aria-expanded=true]:hover{background:var(--ink);background:color-mix(in srgb,var(--ink) 84%,var(--paper))}
 details.more>summary:hover{color:var(--gc)}}
 .tools button:active{background:var(--rule);background:color-mix(in srgb,var(--ink) 12%,var(--paper))}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.seg button[aria-pressed=true]{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
 /* The topic in use: an airfield location sign, yellow on black inside a yellow frame. */
-.tabs button[aria-pressed=true]{background:var(--sign);color:var(--sign-ink);box-shadow:inset 0 0 0 3px var(--sign),inset 0 0 0 5px var(--sign-ink)}
+.tabs button[aria-pressed=true]{background:var(--ar-accent-bg);border-color:var(--ar-primary);color:var(--ar-primary);box-shadow:inset 0 0 0 1px var(--ar-primary)}
 .tabs button[aria-pressed=true] svg *{stroke:currentColor}
-.fig{position:relative;height:min(94vw,56vh);height:min(94vw,56svh);min-height:300px;--fl:max(4vw,16px);--fr:max(4vw,12px);--tw:40px;container-type:inline-size}
+.fig{position:absolute;inset:0;background:var(--paper);--fl:16px;--fr:14px;--tw:40px;container-type:inline-size}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #ov{touch-action:none;cursor:grab;outline-offset:-4px}
 .tools{position:absolute;top:8px;right:var(--fr);display:grid;gap:6px}
-.tools button{width:40px;height:40px;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper);color:var(--ink);cursor:pointer;padding:0}
+.tools button{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--ink);cursor:pointer;padding:0}
 .tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .tools svg .half{fill:currentColor;stroke:none}
 .tools #look{margin-top:6px}
@@ -107,16 +190,13 @@ details.more>summary:hover{color:var(--gc)}}
 /* Full screen: an airfield direction sign, black on yellow, top left of the globe. The window then shows the globe alone and asks
    the browser for full screen where the page may; the same button brings everything back. Beside the sign in full screen,
    «Menu» shows the tiles above the globe and «Info» the readout with the panel (in practice it says «Task»), each on request. */
-.fsbar{position:absolute;top:8px;left:var(--fl);z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:calc(100% - var(--fl) - var(--fr) - var(--tw) - 8px);pointer-events:none}
+.fsbar{display:none!important;position:absolute;top:8px;left:var(--fl);z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:calc(100% - var(--fl) - var(--fr) - var(--tw) - 8px);pointer-events:none}
 .fsbar>*{pointer-events:auto}
 .fsb,.sbtn{display:flex;align-items:center;gap:8px;height:46px;border-radius:6px;font:inherit;font-weight:800;font-size:16px;letter-spacing:-.005em;white-space:nowrap;cursor:pointer}
 .fsb{padding:0 16px 0 11px;border:2px solid var(--sign);background:var(--sign-ink);color:var(--sign);box-shadow:0 2px 10px rgba(0,0,0,.28)}
 .fsb svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .fsb:active{background:#ffd54f}
-.fsb .out,:root[data-solo] .fsb .in{display:none}
-:root[data-solo] .fsb .out{display:inline}
-.sbtn{display:none;gap:7px;padding:0 14px 0 10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.2)}
-:root[data-solo] .sbtn{display:flex}
+.fsb .out,.sbtn{display:none;gap:7px;padding:0 14px 0 10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.2)}
 .sbtn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .sbtn svg .dot{fill:currentColor;stroke:none}
 .sbtn:active{background:var(--rule);background:color-mix(in srgb,var(--ink) 12%,var(--paper))}
@@ -127,35 +207,27 @@ details.more>summary:hover{color:var(--gc)}}
 .fsbar.tight .fsb{gap:6px;padding:0 10px 0 8px}
 .fsbar.tight .sbtn svg{display:none}
 .fsbar.tight .sbtn{padding:0 11px}
-:root[data-solo] body{overflow:hidden}
-:root[data-solo] .app{position:fixed;inset:0;z-index:10;height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);background:var(--paper)}
-:root[data-solo] .app>.head,:root[data-solo]:not([data-smenu]) .app>.menu,:root[data-solo]:not([data-sinfo]) .app>.read,:root[data-solo]:not([data-sinfo]) .app>.panel{display:none}
-:root[data-solo] .app>.menu{grid-area:1/1}
-:root[data-solo] .app>.fig{grid-area:2/1;height:auto;min-height:0}
-:root[data-solo][data-sinfo] .app{grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr)}
-:root[data-solo] .app>.read{grid-area:3/1;position:static}
-:root[data-solo] .app>.panel{grid-area:4/1;overflow:auto;overscroll-behavior:contain}
 .key{position:absolute;left:var(--fl);bottom:6px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;font-weight:600;pointer-events:none;max-width:calc(100% - 32px);padding:2px 8px;border-radius:4px;background:var(--paper);background:color-mix(in srgb,var(--paper) 86%,transparent)}
 .key span{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .key i{width:18px;height:4px;border-radius:2px;background:var(--gc)}
 .fig.real .key{--gc:var(--img-gc);--rl:var(--img-rl);--dep:var(--img-dep);--sun:var(--img-sun);--ink:var(--img-ink)}
 .fig.real .key i{box-shadow:0 0 0 1.5px var(--img-case)}
-.pick{position:absolute;z-index:3;display:grid;gap:1px;padding:10px 12px 12px;border:1.5px solid var(--ink);border-radius:4px;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.24);font-size:14px;max-width:calc(100% - 12px)}
+.pick{position:absolute;z-index:3;display:grid;gap:1px;padding:10px 12px 12px;border:1px solid var(--rule);border-radius:16px;background:var(--panel);box-shadow:0 6px 18px rgba(0,0,0,.24);font-size:14px;max-width:calc(100% - 12px)}
 .pick b{font-size:15px;font-weight:800}
 .pick span{color:var(--mute);font-variant-numeric:tabular-nums}
 .pick div{display:flex;gap:8px;margin-top:8px}
 .pick .b{height:40px}
-.read{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px;padding:10px max(4vw,16px) 12px;background:var(--paper);border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.read{position:absolute;left:16px;bottom:16px;z-index:3;display:grid;grid-template-columns:repeat(2,auto);gap:4px 24px;padding:10px 16px 12px;max-width:calc(100% - 32px);background:var(--ar-glass);border:1px solid var(--rule);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .read div{display:grid;align-content:start}
-.read small{font-size:14px;font-weight:600;color:var(--mute)}
-.read b{font-weight:800;font-size:clamp(25px,2.2vw + 12px,42px);line-height:1.12;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.read span{font-size:14px;color:var(--mute)}
-.panel{background:var(--panel);padding:16px max(4vw,16px) 30px;border-top:2px solid var(--ink)}
-.panel>section{padding-block:16px;border-top:1px solid var(--rule)}
-.panel>section:first-of-type,.app.quiz .panel section[data-m=quiz]{padding-top:0;border-top:0}
+.read small{font-size:12px;font-weight:600;color:var(--mute)}
+.read b{font-weight:700;font-size:clamp(20px,1.4vw + 10px,30px);line-height:1.12;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.read span{font-size:12px;color:var(--mute)}
+.key{bottom:auto!important;top:12px}
+.ar-panel>section{padding-block:4px 12px}
+.ar-panel h2+details.more,.ar-panel>details.more:first-child{margin-top:4px}
 /* The route: a search field for each point with its position below it, the swap button between them. */
 .route{display:grid;grid-template-columns:36px minmax(0,1fr) 44px;gap:10px 8px;align-items:start}
-.tag{display:grid;place-items:center;min-height:44px;font-weight:800;font-size:18px;background:var(--ink);color:var(--panel);border-radius:4px}
+.tag{display:grid;place-items:center;min-height:44px;font-weight:800;font-size:18px;background:var(--ink);color:var(--panel);border-radius:12px}
 .cb{position:relative}
 .cb ul{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;max-height:min(44vh,290px);overflow:auto;overscroll-behavior:contain;background:var(--panel);border:1.5px solid var(--ink);border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.24)}
 .cb li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:6px 8px;border-radius:3px;font-size:15px;line-height:1.3;cursor:pointer}
@@ -173,16 +245,16 @@ details.more>summary:hover{color:var(--gc)}}
 .ll .tag{font-size:15px}
 label{font-size:14px;font-weight:600;color:var(--mute);display:grid;gap:3px}
 input,select,button{font:inherit;color:inherit}
-input[type=text],input[type=number],input[type=date],select{font-size:16px;height:44px;padding:0 10px;border:1.5px solid var(--ink);border-radius:4px;background:var(--panel);color:var(--ink);width:100%;font-variant-numeric:tabular-nums}
+input[type=text],input[type=number],input[type=date],select{font-size:16px;height:44px;padding:0 10px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--ink);width:100%;font-variant-numeric:tabular-nums}
 input.bad{border-color:var(--gc);box-shadow:0 0 0 1px var(--gc);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc) 35%,transparent)}
 .err{color:var(--gc);font-size:14px;font-weight:600;margin:0 0 8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:8px}
 .row>label{flex:1 1 150px}
-.b{height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:4px;background:transparent;font-weight:600;cursor:pointer;white-space:nowrap}
-.b.pri,.b.pri:hover{background:var(--ink);color:var(--paper)}
+.b{height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);background:transparent;font-weight:600;cursor:pointer;white-space:nowrap}
+.b.pri,.b.pri:hover{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
 @media (hover:hover){.b.pri:hover{opacity:.86}}
 .chk{display:flex;align-items:center;gap:8px;min-height:36px;margin-top:4px;color:var(--ink);font-weight:400;font-size:15px}
-.chk input{width:20px;height:20px;accent-color:var(--ink);flex:none}
+.chk input{width:20px;height:20px;accent-color:var(--ar-primary);flex:none}
 .hint{color:var(--mute);font-size:14px;margin-top:6px}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 /* Folded parts: a row with a chevron; what is opened stays open, for every topic alike. */
@@ -193,8 +265,8 @@ details.more>summary::before{content:"";flex:none;width:7px;height:7px;margin:0 
 details.more[open]>summary::before{margin-bottom:6px;transform:rotate(45deg)}
 details.more>summary:focus-visible{outline-offset:-2px}
 details.more>:not(summary){margin-bottom:6px}
-.panel>details.more{margin-top:0}
-.panel>details.more:last-of-type{border-bottom:1px solid var(--rule)}
+.ar-panel>details.more{margin-top:0}
+.ar-panel>details.more:last-of-type{border-bottom:1px solid var(--rule)}
 .calc{list-style:none;margin:0 0 4px;padding:0}
 .calc li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 14px;padding:7px 0;border-bottom:1px solid var(--rule)}
 .calc li>b{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -206,10 +278,10 @@ details.more>:not(summary){margin-bottom:6px}
 .note+.note{margin-top:8px}
 ul.note{margin:0;padding-left:20px}
 ul.note li+li{margin-top:4px}
-input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ar-primary)}
 .tm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center}
 .tm output{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.fig2{position:relative;height:210px;margin:10px 0 4px;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper);overflow:hidden}
+.fig2{position:relative;height:210px;margin:10px 0 4px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);overflow:hidden}
 .fig2 svg{position:absolute;inset:0;width:100%;height:100%}
 .fig2 text{font-size:13px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
 table{border-collapse:collapse;width:100%}
@@ -220,7 +292,7 @@ td span{white-space:nowrap}
 .qhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:10px}
 .qhead h2{margin:0}
 .qhead select{width:auto;max-width:100%;font-weight:600}
-.qcard{border:1.5px solid var(--ink);border-radius:4px;padding:14px;background:var(--paper)}
+.qcard{border:1px solid var(--rule);border-radius:16px;padding:14px;background:var(--paper)}
 .qmeta{font-size:14px;font-weight:600;color:var(--mute)}
 .qtext{font-size:17px;font-weight:600;line-height:1.45;margin:2px 0 10px;max-width:62ch;text-wrap:pretty}
 .qcard .hint{margin:-4px 0 10px}
@@ -228,8 +300,8 @@ td span{white-space:nowrap}
 .qin input{max-width:230px}
 .qin span{font-weight:600;color:var(--ink);white-space:nowrap}
 fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
-.qopt{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border:1.5px solid var(--rule);border-radius:4px;background:var(--panel);color:var(--ink);font-size:16px;font-weight:400;line-height:1.4;cursor:pointer}
-.qopt input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink);flex:none}
+.qopt{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border:1px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--ink);font-size:16px;font-weight:400;line-height:1.4;cursor:pointer}
+.qopt input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--ar-primary);flex:none}
 .qopt.ok{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
 .qopt.no{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
 .qopt.ok::after,.qopt.no::after{margin-left:auto;padding-left:8px;font-size:14px;font-weight:800;white-space:nowrap}
@@ -241,65 +313,22 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
 .qfb:empty{display:none}
 #c-quiz:not(:empty){margin-top:6px}
 [hidden]{display:none!important}
-@media(min-width:680px) and (min-height:540px){
-  .app{grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;height:100%}
-  .head{grid-area:1/1;padding:20px clamp(16px,2.4vw,34px) 2px}
-  h1{font-size:clamp(26px,3.8vw,40px)}
-  .menu{grid-area:2/1;padding:10px clamp(16px,2.4vw,34px)}
-  .fig{grid-area:3/1;height:auto;min-height:0}
-  .read{grid-area:4/1;position:static;padding:10px clamp(16px,2.4vw,34px) 16px;border-bottom:0}
-  .fig{--fl:clamp(16px,2.4vw,34px);--fr:clamp(12px,2.4vw,34px)}
-  .fsb,.sbtn{height:48px;font-size:17px}
-  .panel{grid-area:1/2/5/3;overflow:auto;border-top:0;border-left:2px solid var(--ink);padding:22px clamp(16px,2.2vw,30px) 34px}
-}
-@media(max-width:679.98px),(max-height:539.98px){
-  .app.quiz .fig{height:min(84vw,40vh);height:min(84vw,40svh);min-height:240px}
-  .app.quiz .read{display:none}
-}
-/* Full screen with the info: two columns where the window is wide or lies on its side, the globe (under the menu) on the left,
-   readout and panel on the right; otherwise one column, the panel scrolling below the globe. */
-@media(min-width:680px) and (min-height:540px),(min-width:560px) and (orientation:landscape){
-  :root[data-solo][data-sinfo] .app{grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr)}
-  :root[data-solo][data-sinfo]:not([data-smenu]) .app>.fig{grid-area:1/1/3/2}
-  :root[data-solo][data-sinfo] .app>.menu{align-self:end}
-  :root[data-solo][data-sinfo] .app>.read{grid-area:1/2;border-top:0;border-left:2px solid var(--ink);border-bottom:1px solid var(--rule);padding:12px clamp(16px,2.2vw,30px)}
-  :root[data-solo][data-sinfo] .app>.panel{grid-area:2/2;border-top:0;border-left:2px solid var(--ink);padding:18px clamp(16px,2.2vw,30px) 30px}
-}
-@media(min-width:560px) and (max-width:679.98px) and (orientation:landscape),(min-width:560px) and (max-height:539.98px) and (orientation:landscape){
-  :root[data-solo][data-sinfo] .app.quiz>.panel{grid-area:1/2/3/3}
-}
-/* A narrow stage: the yellow sign says «Exit» and the three buttons move closer, so that they stay in one row. */
-@container (max-width:519.98px){
-  .fsbar{gap:6px}
-  .fsb,.sbtn{font-size:16px}
-  .fsb{padding:0 12px 0 9px}
-  .sbtn{gap:6px;padding:0 11px 0 9px}
-  .fsb .long{display:none}
-}
+@media (max-width:820px){.read{left:8px;bottom:8px;gap:2px 16px;padding:8px 12px}.read b{font-size:20px}.read span{display:none}.tabs button{min-height:54px;font-size:12px}}
 @media (prefers-reduced-motion:no-preference){details.more>summary::before{transition:transform .15s,margin .15s}}
 </style>
 <script>(function(){try{var o=JSON.parse(localStorage.getItem('navglobus.v1')||'{}')||{};if(o.look==='light'||o.look==='dark')document.documentElement.setAttribute('data-look',o.look)}catch(e){}})()</script>
 </head>
-<body>
-<main class="app">
-  <header class="head">
-    <h1>Navigation Globe</h1>
-    <p>ATPL General Navigation</p>
-  </header>
-
-  <div class="menu" id="menu">
-  <nav class="tabs" id="tabs" aria-label="Topics">
-    <button type="button" data-m="pos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="i-gc" d="M12 3C7 5.5 7 18.5 12 21"/><path class="i-dep" d="M3.6 9.6c5.3 2.1 11.5 2.1 16.8 0"/><circle class="i-dot" cx="8.3" cy="10.8" r="1.7"/></svg><span>Position</span></button>
-    <button type="button" data-m="dep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21L8.4 3M19 21L15.6 3"/><path class="i-dep" d="M7.7 12.5h8.6M10 10.2l-2.3 2.3 2.3 2.3M14 10.2l2.3 2.3-2.3 2.3" stroke-width="2"/></svg><span>Departure</span></button>
-    <button type="button" data-m="conv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 18.2L12 3.6l7.5 14.6"/><path d="M4.5 18.2a16.4 16.4 0 0 0 15 0" stroke-width="1.3"/><path class="i-gc" d="M9.7 8.1a5 5 0 0 0 4.6 0" stroke-width="2.2"/><circle class="i-dot" cx="12" cy="3.6" r="1.3"/></svg><span>Convergency</span></button>
-    <button type="button" data-m="gc"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-rl" d="M4 17H20" stroke-dasharray="2.2 2.6"/><path class="i-gc" d="M4 17C6.5 7.5 17.5 7.5 20 17" stroke-width="2.2"/><circle class="i-dot" cx="4" cy="17" r="1.8"/><circle class="i-dot" cx="20" cy="17" r="1.8"/></svg><span>Great circle</span></button>
-    <button type="button" data-m="var"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8v4.6M12 17.6v4.6" stroke-width="1.5" stroke-dasharray="2 2"/><path class="i-gc i-fill" d="M15.08 3.54l.02 9.59-6.2-2.26z"/><path class="i-dot" d="M8.92 20.46l-.02-9.59 6.2 2.26z"/></svg><span>Variation</span></button>
-    <button type="button" data-m="chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.2L8.8 4l6.4 2.2L21 4v13.8L15.2 20l-6.4-2.2L3 20z"/><path d="M8.8 4v13.8M15.2 6.2V20" stroke-width="1.2"/><path class="i-gc" d="M5.2 15.2C8 10.6 13.6 9.4 18.8 11"/></svg><span>Charts</span></button>
-    <button type="button" data-m="time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.6V12l3.8 2.2"/></svg><span>Time</span></button>
-    <button type="button" data-m="quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-4.6L15.9 4.6a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L9.1 18.4z"/><path class="i-gc" d="M14.2 6.3l3.5 3.5"/></svg><span>Practice</span></button>
-  </nav>
+<body class="ar-body">
+<div class="ar app">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Position, Distance &amp; Direction on the Earth</h1><p>Latitude, departure, convergency, great circles, variation, charts and time</p></div><span class="ar-chip">061</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
   </div>
-
+</header>
+<main class="ar-stage">
   <div class="fig" id="fig">
     <canvas id="gl" aria-hidden="true"></canvas>
     <canvas id="ov" tabindex="0" role="img" aria-label="Rotatable globe with the points A and B and the capitals. Arrow keys turn it, plus and minus zoom, F shows it full screen."></canvas>
@@ -327,59 +356,20 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
     <div><small id="r2l"></small><b id="r2v"></b><span id="r2s"></span></div>
   </div>
 
-  <aside class="panel" id="panel">
-    <section id="secpos">
-      <h2>Route</h2>
-      <div class="route">
-        <span class="tag" aria-hidden="true">A</span>
-        <div><div class="cb">
-          <input type="text" id="acity" role="combobox" aria-expanded="false" aria-controls="alist" aria-autocomplete="list" aria-label="Point A: search a capital or country" placeholder="Search capital or country" autocomplete="off" spellcheck="false" autocapitalize="off">
-          <ul id="alist" role="listbox" aria-label="Capitals for A" hidden></ul></div>
-          <span class="coord" id="acoord"></span></div>
-        <button type="button" class="b" id="swap" aria-label="Swap A and B" title="Swap A and B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15M4.5 15.5L8 19l3.5-3.5M16 20V5M12.5 8.5L16 5l3.5 3.5"/></svg></button>
-        <span class="tag" aria-hidden="true">B</span>
-        <div><div class="cb">
-          <input type="text" id="bcity" role="combobox" aria-expanded="false" aria-controls="blist" aria-autocomplete="list" aria-label="Point B: search a capital or country" placeholder="Search capital or country" autocomplete="off" spellcheck="false" autocapitalize="off">
-          <ul id="blist" role="listbox" aria-label="Capitals for B" hidden></ul></div>
-          <span class="coord" id="bcoord"></span></div>
-      </div>
-      <details class="more" data-k="coord"><summary>Coordinates and examples</summary>
-        <div class="ll">
-          <span class="tag" aria-hidden="true">A</span>
-          <label>Latitude A<input type="text" id="alat" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
-          <label>Longitude A<input type="text" id="alon" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
-          <span class="tag" aria-hidden="true">B</span>
-          <label>Latitude B<input type="text" id="blat" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
-          <label>Longitude B<input type="text" id="blon" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
-        </div>
-        <p class="err" id="err" hidden>Enter degrees and minutes with a direction, for example 47 28 N or 008 33 E.</p>
-        <label>Example
-          <select id="preset">
-            <option value="">Own positions</option>
-            <optgroup label="Textbook examples">
-              <option value="60,-10,60,10,dep">Departure on 60°N: 010°W to 010°E</option>
-              <option value="45,-10,55,30,conv">Convergency: 45°N 010°W to 55°N 030°E</option>
-              <option value="-30,20,-40,60,conv">Southern hemisphere: 30°S 020°E to 40°S 060°E</option>
-              <option value="50,170,50,-170,dep">Across the date line: 50°N 170°E to 170°W</option>
-              <option value="30,10,50,10,pos">Along a meridian: 30°N to 50°N on 010°E</option>
-              <option value="20,-40,-20,-10,gc">Across the equator: 20°N 040°W to 20°S 010°W</option>
-            </optgroup>
-            <optgroup label="Routes">
-              <option value="47.46667,8.55,40.63333,-73.78333">Zurich to New York (LSZH, KJFK)</option>
-              <option value="47.46667,8.55,35.55,139.78333">Zurich to Tokyo (LSZH, RJTT)</option>
-              <option value="25.25,55.36667,33.95,-118.4">Dubai to Los Angeles (OMDB, KLAX)</option>
-              <option value="-33.95,151.18333,-33.4,-70.78333">Sydney to Santiago (YSSY, SCEL)</option>
-              <option value="51.48333,-0.46667,1.36667,103.98333">London to Singapore (EGLL, WSSS)</option>
-            </optgroup>
-          </select></label>
-      </details>
-      <details class="more" data-k="opts"><summary>Globe options</summary>
-        <label class="chk"><input type="checkbox" id="kreal" checked>Satellite image</label>
-        <label class="chk"><input type="checkbox" id="kcaps" checked>Show capitals</label>
-        <label class="chk"><input type="checkbox" id="snap" checked>Snap to capitals and whole degrees when dragging A or B</label>
-      </details>
-    </section>
-
+</main>
+<aside class="ar-side panel" id="panel">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="parts" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Parts</button><button type="button" class="ar-tab" role="tab" data-tab="view" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>View</button><button type="button" class="ar-tab" role="tab" data-tab="info" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button></nav>
+  <div class="ar-panel" data-panel="lessons">
+  <nav class="tabs" id="tabs" aria-label="Topics">
+    <button type="button" data-m="pos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path class="i-gc" d="M12 3C7 5.5 7 18.5 12 21"/><path class="i-dep" d="M3.6 9.6c5.3 2.1 11.5 2.1 16.8 0"/><circle class="i-dot" cx="8.3" cy="10.8" r="1.7"/></svg><span>Position</span></button>
+    <button type="button" data-m="dep"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21L8.4 3M19 21L15.6 3"/><path class="i-dep" d="M7.7 12.5h8.6M10 10.2l-2.3 2.3 2.3 2.3M14 10.2l2.3 2.3-2.3 2.3" stroke-width="2"/></svg><span>Departure</span></button>
+    <button type="button" data-m="conv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 18.2L12 3.6l7.5 14.6"/><path d="M4.5 18.2a16.4 16.4 0 0 0 15 0" stroke-width="1.3"/><path class="i-gc" d="M9.7 8.1a5 5 0 0 0 4.6 0" stroke-width="2.2"/><circle class="i-dot" cx="12" cy="3.6" r="1.3"/></svg><span>Convergency</span></button>
+    <button type="button" data-m="gc"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-rl" d="M4 17H20" stroke-dasharray="2.2 2.6"/><path class="i-gc" d="M4 17C6.5 7.5 17.5 7.5 20 17" stroke-width="2.2"/><circle class="i-dot" cx="4" cy="17" r="1.8"/><circle class="i-dot" cx="20" cy="17" r="1.8"/></svg><span>Great circle</span></button>
+    <button type="button" data-m="var"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8v4.6M12 17.6v4.6" stroke-width="1.5" stroke-dasharray="2 2"/><path class="i-gc i-fill" d="M15.08 3.54l.02 9.59-6.2-2.26z"/><path class="i-dot" d="M8.92 20.46l-.02-9.59 6.2 2.26z"/></svg><span>Variation</span></button>
+    <button type="button" data-m="chart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.2L8.8 4l6.4 2.2L21 4v13.8L15.2 20l-6.4-2.2L3 20z"/><path d="M8.8 4v13.8M15.2 6.2V20" stroke-width="1.2"/><path class="i-gc" d="M5.2 15.2C8 10.6 13.6 9.4 18.8 11"/></svg><span>Charts</span></button>
+    <button type="button" data-m="time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.6V12l3.8 2.2"/></svg><span>Time</span></button>
+    <button type="button" data-m="quiz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-4.6L15.9 4.6a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L9.1 18.4z"/><path class="i-gc" d="M14.2 6.3l3.5 3.5"/></svg><span>Practice</span></button>
+  </nav>
     <section data-m="pos">
       <h2>Latitude and longitude</h2>
       <details class="more" data-k="calc"><summary>Calculation</summary><ol class="calc" id="c-pos"></ol></details>
@@ -501,6 +491,65 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
         <tr><th>Variation at A, at B</th><td id="v-var"></td></tr>
       </table>
     </details>
+  </div>
+  <div class="ar-panel" data-panel="parts" hidden>
+    <section id="secpos">
+      <h2>Route</h2>
+      <div class="route">
+        <span class="tag" aria-hidden="true">A</span>
+        <div><div class="cb">
+          <input type="text" id="acity" role="combobox" aria-expanded="false" aria-controls="alist" aria-autocomplete="list" aria-label="Point A: search a capital or country" placeholder="Search capital or country" autocomplete="off" spellcheck="false" autocapitalize="off">
+          <ul id="alist" role="listbox" aria-label="Capitals for A" hidden></ul></div>
+          <span class="coord" id="acoord"></span></div>
+        <button type="button" class="b" id="swap" aria-label="Swap A and B" title="Swap A and B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v15M4.5 15.5L8 19l3.5-3.5M16 20V5M12.5 8.5L16 5l3.5 3.5"/></svg></button>
+        <span class="tag" aria-hidden="true">B</span>
+        <div><div class="cb">
+          <input type="text" id="bcity" role="combobox" aria-expanded="false" aria-controls="blist" aria-autocomplete="list" aria-label="Point B: search a capital or country" placeholder="Search capital or country" autocomplete="off" spellcheck="false" autocapitalize="off">
+          <ul id="blist" role="listbox" aria-label="Capitals for B" hidden></ul></div>
+          <span class="coord" id="bcoord"></span></div>
+      </div>
+      <details class="more" data-k="coord"><summary>Coordinates and examples</summary>
+        <div class="ll">
+          <span class="tag" aria-hidden="true">A</span>
+          <label>Latitude A<input type="text" id="alat" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
+          <label>Longitude A<input type="text" id="alon" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
+          <span class="tag" aria-hidden="true">B</span>
+          <label>Latitude B<input type="text" id="blat" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
+          <label>Longitude B<input type="text" id="blon" autocomplete="off" spellcheck="false" autocapitalize="characters"></label>
+        </div>
+        <p class="err" id="err" hidden>Enter degrees and minutes with a direction, for example 47 28 N or 008 33 E.</p>
+        <label>Example
+          <select id="preset">
+            <option value="">Own positions</option>
+            <optgroup label="Textbook examples">
+              <option value="60,-10,60,10,dep">Departure on 60°N: 010°W to 010°E</option>
+              <option value="45,-10,55,30,conv">Convergency: 45°N 010°W to 55°N 030°E</option>
+              <option value="-30,20,-40,60,conv">Southern hemisphere: 30°S 020°E to 40°S 060°E</option>
+              <option value="50,170,50,-170,dep">Across the date line: 50°N 170°E to 170°W</option>
+              <option value="30,10,50,10,pos">Along a meridian: 30°N to 50°N on 010°E</option>
+              <option value="20,-40,-20,-10,gc">Across the equator: 20°N 040°W to 20°S 010°W</option>
+            </optgroup>
+            <optgroup label="Routes">
+              <option value="47.46667,8.55,40.63333,-73.78333">Zurich to New York (LSZH, KJFK)</option>
+              <option value="47.46667,8.55,35.55,139.78333">Zurich to Tokyo (LSZH, RJTT)</option>
+              <option value="25.25,55.36667,33.95,-118.4">Dubai to Los Angeles (OMDB, KLAX)</option>
+              <option value="-33.95,151.18333,-33.4,-70.78333">Sydney to Santiago (YSSY, SCEL)</option>
+              <option value="51.48333,-0.46667,1.36667,103.98333">London to Singapore (EGLL, WSSS)</option>
+            </optgroup>
+          </select></label>
+      </details>
+    </section>
+
+  </div>
+  <div class="ar-panel" data-panel="view" hidden>
+    <p class="ar-intro">How the globe is drawn. The buttons on the globe zoom, centre on A and B, and switch between light and dark.</p>
+      <section id="secopts"><h2>Globe</h2>
+        <label class="chk"><input type="checkbox" id="kreal" checked>Satellite image</label>
+        <label class="chk"><input type="checkbox" id="kcaps" checked>Show capitals</label>
+        <label class="chk"><input type="checkbox" id="snap" checked>Snap to capitals and whole degrees when dragging A or B</label>
+      </section>
+  </div>
+  <div class="ar-panel" data-panel="info" hidden>
     <details class="more" data-k="help"><summary>How to use</summary>
       <ul class="note">
         <li>Drag the globe to turn it; scroll, pinch or use + and − to zoom.</li>
@@ -512,8 +561,9 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
     <details class="more" data-k="about"><summary>About and sources</summary>
       <p class="note">Calculated on a sphere with 1′ of great-circle arc = 1 NM and 1 NM = 1.852 km. Tracks are true unless marked magnetic. Coastlines: Natural Earth. Satellite image: NASA Earth Observatory, Blue Marble Next Generation with topography and bathymetry. Capitals: Natural Earth and GeoNames (CC BY 4.0), city centre rounded to 1′. Variation: World Magnetic Model 2025 (NOAA NCEI and British Geological Survey). A learning aid, not for flight operations.</p>
     </details>
+  </div>
   </aside>
-</main>
+</div>
 <script src="land.js"></script>
 <script>
 window.CAPS=[["Afghanistan","Kabul","",2072,4150,6],["Albania","Tirana","albanien",2480,1189,5],["Algeria","Algiers","algerien algier",2204,185,6],["Andorra","Andorra la Vella","",2550,91,4],["Angola","Luanda","",-530,794,6],["Antigua and Barbuda","St John’s","",1027,-3711,4],["Argentina","Buenos Aires","argentinien",-2077,-3503,7],["Armenia","Yerevan","armenien jerewan",2411,2671,6],["Australia","Canberra","australien",-2117,8948,5],["Austria","Vienna","osterreich oesterreich wien",2893,982,6],["Azerbaijan","Baku","aserbaidschan",2423,2994,6],["Bahamas","Nassau","",1503,-4641,5],["Bahrain","Manama","",1574,3035,5],["Bangladesh","Dhaka","bangladesch",1423,5424,7],["Barbados","Bridgetown","",786,-3577,5],["Belarus","Minsk","weissrussland",3234,1654,6],["Belgium","Brussels","belgien brussel bruessel",3051,261,6],["Belize","Belmopan","",1035,-5326,4],["Benin","Porto-Novo","cotonou",390,156,5],["Bhutan","Thimphu","",1648,5379,4],["Bolivia","Sucre","bolivien la paz",-1142,-3916,5],["Bosnia and Herzegovina","Sarajevo","bosnien herzegowina",2631,1101,5],["Botswana","Gaborone","botsuana",-1479,1555,5],["Brazil","Brasília","brasilien",-947,-2876,6],["Brunei","Bandar Seri Begawan","darussalam",293,6896,5],["Bulgaria","Sofia","bulgarien",2562,1399,6],["Burkina Faso","Ouagadougou","",742,-92,6],["Burundi","Gitega","bujumbura",-206,1795,4],["Cambodia","Phnom Penh","kambodscha",694,6295,6],["Cameroon","Yaoundé","kamerun",232,691,6],["Canada","Ottawa","kanada",2725,-4542,6],["Cape Verde","Praia","kapverden cabo kap",896,-1411,5],["Central African Republic","Bangui","zentralafrikanische republik",262,1113,5],["Chad","N'Djamena","tschad",726,903,5],["Chile","Santiago","de valparaiso",-2007,-4239,6],["China","Beijing","peking",2394,6984,7],["Colombia","Bogotá","kolumbien",277,-4445,6],["Comoros","Moroni","komoren",-702,2595,5],["Congo","Brazzaville","kongo republic republik",-256,917,6],["Costa Rica","San José","",596,-5045,6],["Côte d’Ivoire","Yamoussoukro","ivory coast abidjan elfenbeinkuste elfenbeinkueste",409,-317,5],["Croatia","Zagreb","kroatien",2749,959,5],["Cuba","Havana","kuba havanna",1388,-4943,6],["Cyprus","Nicosia","zypern nikosia",2110,2001,5],["Czechia","Prague","tschechien prag czech republic tschechische republik",3005,865,6],["Denmark","Copenhagen","københavn kobenhavn danemark daenemark kopenhagen",3341,754,6],["Djibouti","Djibouti","dschibuti",695,2589,5],["Dominica","Roseau","",918,-3683,4],["Dominican Republic","Santo Domingo","dominikanische republik",1108,-4194,6],["DR Congo","Kinshasa","kongo democratic republic zaire demokratische republik",-260,919,6],["Ecuador","Quito","",-14,-4711,6],["Egypt","Cairo","agypten aegypten kairo",1804,1875,7],["El Salvador","San Salvador","",821,-5351,6],["Equatorial Guinea","Ciudad de la Paz","aquatorialguinea aequatorialguinea malabo",96,649,4],["Eritrea","Asmara","",920,2336,5],["Estonia","Tallinn","estland",3566,1485,5],["Eswatini","Mbabane","lobamba swaziland swasiland",-1579,1868,4],["Ethiopia","Addis Ababa","athiopien aethiopien abeba",541,2325,6],["Fiji","Suva","fidschi",-1088,10706,5],["Finland","Helsinki","finnland",3610,1496,6],["France","Paris","frankreich",2931,141,6],["Gabon","Libreville","gabun",24,567,5],["Gambia","Banjul","",807,-995,4],["Georgia","Tbilisi","georgien tiflis",2501,2690,6],["Germany","Berlin","deutschland",3151,805,6],["Ghana","Accra","",333,-12,6],["Greece","Athens","griechenland athen",2279,1424,6],["Grenada","St George’s","",723,-3705,4],["Guatemala","Guatemala City","",878,-5431,6],["Guinea","Conakry","",572,-821,6],["Guinea-Bissau","Bissau","",712,-936,5],["Guyana","Georgetown","",408,-3489,5],["Haiti","Port-au-Prince","",1113,-4340,6],["Honduras","Tegucigalpa","",845,-5232,5],["Hungary","Budapest","ungarn",2850,1142,6],["Iceland","Reykjavík","island",3848,-1314,5],["India","New Delhi","indien neu",1717,4633,5],["Indonesia","Jakarta","indonesien",-373,6411,6],["Iran","Tehran","teheran",2142,3085,6],["Iraq","Baghdad","irak bagdad",2000,2664,6],["Ireland","Dublin","irland",3200,-375,6],["Israel","Jerusalem","",1906,2113,6],["Italy","Rome","italien rom",2514,751,6],["Jamaica","Kingston","jamaika",1080,-4608,5],["Japan","Tokyo","tokio",2141,8382,7],["Jordan","Amman","jordanien",1917,2157,6],["Kazakhstan","Astana","nur sultan kasachstan",3071,4287,5],["Kenya","Nairobi","kenia",-77,2209,6],["Kiribati","Tarawa","south",80,10379,4],["Kosovo","Pristina","",2560,1270,5],["Kuwait","Kuwait City","",1762,2878,6],["Kyrgyzstan","Bishkek","kirgisistan bischkek kirgistan",2572,4475,5],["Laos","Vientiane","",1078,6156,5],["Latvia","Riga","lettland",3417,1446,5],["Lebanon","Beirut","libanon",2034,2130,6],["Lesotho","Maseru","",-1759,1649,5],["Liberia","Monrovia","",378,-648,6],["Libya","Tripoli","libyen tripolis",1973,791,6],["Liechtenstein","Vaduz","",2828,571,4],["Lithuania","Vilnius","litauen",3281,1517,5],["Luxembourg","Luxembourg","luxemburg",2977,368,5],["Madagascar","Antananarivo","madagaskar",-1135,2852,6],["Malawi","Lilongwe","",-838,2027,5],["Malaysia","Kuala Lumpur","putrajaya",188,6101,6],["Maldives","Malé","malediven",251,4411,5],["Mali","Bamako","",757,-479,6],["Malta","Valletta","",2154,871,5],["Marshall Islands","Majuro","marshallinseln",425,10283,4],["Mauritania","Nouakchott","mauretanien",1085,-959,5],["Mauritius","Port Louis","",-1210,3450,5],["Mexico","Mexico City","mexiko",1166,-5948,7],["Micronesia","Palikir","federated states mikronesien",415,9490,3],["Moldova","Chișinău","moldau moldawien",2821,1732,5],["Monaco","Monaco","",2624,445,4],["Mongolia","Ulaanbaatar","mongolei",2874,6413,5],["Montenegro","Podgorica","",2546,1156,5],["Morocco","Rabat","marokko",2041,-410,6],["Mozambique","Maputo","mosambik",-1558,1955,6],["Myanmar","Naypyidaw","rangun yangon burma birma",1185,5768,5],["Namibia","Windhoek","",-1354,1025,5],["Nauru","Yaren","",-33,10016,4],["Nepal","Kathmandu","",1662,5119,5],["Netherlands","Amsterdam","niederlande den haag hague holland",3142,293,6],["New Zealand","Wellington","neuseeland",-2477,10487,5],["Nicaragua","Managua","",728,-5175,5],["Niger","Niamey","",811,127,5],["Nigeria","Abuja","",543,450,6],["North Korea","Pyongyang","nordkorea pjongjang pjoengjang",2342,7545,6],["North Macedonia","Skopje","nordmazedonien mazedonien",2520,1286,5],["Norway","Oslo","norwegen",3595,645,5],["Oman","Muscat","maskat",1415,3504,5],["Pakistan","Islamabad","",2023,4383,5],["Palau","Ngerulmud","melekeok",450,8077,3],["Palestine","Ramallah","palastina palaestina west bank westjordanland",1914,2112,4],["Panama","Panama City","",540,-4771,6],["Papua New Guinea","Port Moresby","neuguinea",-569,8829,5],["Paraguay","Asunción","",-1517,-3459,6],["Peru","Lima","",-723,-4622,6],["Philippines","Manila","philippinen",876,7259,7],["Poland","Warsaw","polen warschau",3134,1261,6],["Portugal","Lisbon","lissabon",2324,-549,6],["Qatar","Doha","katar",1517,3092,6],["Romania","Bucharest","rumanien rumaenien bukarest",2666,1566,6],["Russia","Moscow","russland moskau russian federation russische foderation foederation",3345,2257,7],["Rwanda","Kigali","ruanda",-117,1804,5],["Samoa","Apia","",-830,-10306,4],["San Marino","San Marino","",2636,747,4],["São Tomé and Príncipe","São Tomé","",20,404,4],["Saudi Arabia","Riyadh","arabien riad",1481,2803,6],["Senegal","Dakar","",882,-1047,6],["Serbia","Belgrade","serbien belgrad",2688,1228,6],["Seychelles","Victoria","seychellen",-277,3327,4],["Sierra Leone","Freetown","",509,-794,5],["Singapore","Singapore","singapur",77,6231,6],["Slovakia","Bratislava","slowakei",2889,1026,5],["Slovenia","Ljubljana","slowenien",2763,870,5],["Solomon Islands","Honiara","salomon inseln salomonen",-566,9597,4],["Somalia","Mogadishu","mogadischu",122,2721,6],["South Africa","Pretoria","sudafrika suedafrika bloemfontein johannesburg kapstadt cape town",-1545,1691,6],["South Korea","Seoul","sudkorea suedkorea",2254,7619,6],["South Sudan","Juba","sudsudan suedsudan",291,1895,5],["Spain","Madrid","spanien",2425,-222,6],["Sri Lanka","Sri Jayewardenepura Kotte","jayawardenepura jawewardenepura colombo",413,4794,5],["St Kitts and Nevis","Basseterre","",1038,-3763,4],["St Lucia","Castries","",840,-3660,4],["St Vincent and the Grenadines","Kingstown","grenadinen",789,-3674,4],["Sudan","Khartoum","khartum",933,1952,6],["Suriname","Paramaribo","",352,-3310,5],["Sweden","Stockholm","schweden",3560,1084,6],["Switzerland","Bern","schweiz",2817,447,5],["Syria","Damascus","syrien damaskus",2011,2177,6],["Taiwan","Taipei","taipeh",1503,7292,6],["Tajikistan","Dushanbe","tadschikistan duschanbe",2312,4127,6],["Tanzania","Dodoma","tansania daressalam dar es salaam",-370,2144,5],["Thailand","Bangkok","",825,6030,6],["Timor-Leste","Dili","east osttimor",-514,7534,5],["Togo","Lomé","",368,73,6],["Tonga","Nuku’alofa","",-1268,-10512,4],["Trinidad and Tobago","Port of Spain","",640,-3691,5],["Tunisia","Tunis","tunesien",2209,610,6],["Türkiye","Ankara","turkey turkei tuerkei",2395,1971,6],["Turkmenistan","Ashgabat","aschgabat",2277,3503,5],["Tuvalu","Funafuti","",-511,10752,3],["Uganda","Kampala","",19,1955,6],["Ukraine","Kyiv","kiev kiew",3027,1831,6],["United Arab Emirates","Abu Dhabi","vereinigte arabische emirate uae vae",1467,3264,5],["United Kingdom","London","vereinigtes konigreich koenigreich great britain england uk grossbritannien",3091,-8,6],["United States","Washington","america dc vereinigte staaten usa amerika",2334,-4622,6],["Uruguay","Montevideo","",-2094,-3371,6],["Uzbekistan","Tashkent","usbekistan taschkent",2476,4153,6],["Vanuatu","Port Vila","",-1064,10099,4],["Vatican City","Vatican City","vatikanstadt holy see vatikan heiliger stuhl",2514,747,3],["Venezuela","Caracas","",629,-4013,6],["Vietnam","Hanoi","",1261,6350,6],["Yemen","Sanaa","jemen",921,2652,6],["Zambia","Lusaka","sambia",-924,1697,6],["Zimbabwe","Harare","simbabwe",-1070,1863,6]];
@@ -1705,8 +1755,7 @@ document.addEventListener('keydown', e => {                // F full screen, Esc
   const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)), k = (e.key || '').toLowerCase();
   if (e.key === 'Escape') { if (S.solo) { e.preventDefault(); setSolo(false); fsCall(false); } return; }
   if (typing || e.repeat) return;
-  if (k === 'f') { e.preventDefault(); toggleFull(); }
-  else if (S.solo && (k === 'm' || k === 'i')) { e.preventDefault(); if (k === 'm') soloPart('menu', !soloMenu); else soloPart('info', !soloInfo); }
+  if (S.solo && (k === 'm' || k === 'i')) { e.preventDefault(); if (k === 'm') soloPart('menu', !soloMenu); else soloPart('info', !soloInfo); }
 });
 
 // folded parts of the panel: every part of one kind (data-k) opens and closes with the others, and stays as the person left it
@@ -1828,11 +1877,11 @@ ov.addEventListener('keydown', e => {
 function layout() {                                      // globe centred in the stage above the legend; labels keep clear of legend and buttons
   const k = $('key'), t = document.querySelector('.tools'), b = $('fsbar'), bs = [...b.children].filter(e => e.offsetParent);
   b.classList.remove('tight'); if (bs.length > 1 && bs[bs.length - 1].offsetTop > bs[0].offsetTop + 2) b.classList.add('tight');   // the row of buttons would wrap: words only
-  const kh = k.offsetHeight, bot = H - kh, bb = b.offsetTop + b.offsetHeight + 6;
-  let top = 4; cx = W / 2; R0 = .4 * min(W, H);
+  const rd = document.querySelector('.read'), kh = k.offsetHeight, bot = H - (rd && rd.offsetParent ? rd.offsetHeight + 22 : 4), bb = b.offsetTop + b.offsetHeight + 6;   // legend at the top, readout card at the bottom of the stage
+  let top = kh + 12; cx = W / 2; R0 = .4 * min(W, H);
   if (S.solo && b.offsetLeft + b.offsetWidth > cx - R0 / 2 && (top + bot) / 2 - R0 < bb) { top = bb; R0 = max(.82 * R0, min(R0, (bot - top) / 2 - 2)); }   // full screen: the row of buttons reaches over the globe, which moves below it
   cy = (top + bot) / 2;
-  UI = [[k.offsetLeft, k.offsetTop, k.offsetLeft + k.offsetWidth, H], [t.offsetLeft - 4, 0, t.offsetLeft + t.offsetWidth + 4, t.offsetTop + t.offsetHeight + 4],
+  UI = [[k.offsetLeft, k.offsetTop, k.offsetLeft + k.offsetWidth, k.offsetTop + k.offsetHeight], rd ? [rd.offsetLeft, rd.offsetTop, rd.offsetLeft + rd.offsetWidth, H] : [0, 0, 0, 0], [t.offsetLeft - 4, 0, t.offsetLeft + t.offsetWidth + 4, t.offsetTop + t.offsetHeight + 4],
     [b.offsetLeft - 4, 0, b.offsetLeft + b.offsetWidth + 4, b.offsetTop + b.offsetHeight + 4]];
 }
 function resize() {
@@ -2854,6 +2903,70 @@ if (hot && hot.snapshot) hot.snapshot(() => ({ S: snapshot(), view: { ...view },
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
 
 }
+</script>
+<script>
+// Gemeinsamer Rahmen «A · Panel rechts»: Reiter, «Hide menu» (M), «Full screen» (F, Vollbild des Browsers; der Knopf fehlt, wo der Browser es nicht erlaubt).
+// Rahmen.init({ onTab(name), onLayout() }) einmal aufrufen; Rahmen.show('lessons') wählt einen Reiter.
+window.Rahmen = (function () {
+  var opts = {}, body = document.body;
+  function layout() { window.dispatchEvent(new Event('resize')); requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); if (opts.onLayout) opts.onLayout(); }); }
+  function show(name, scroll) {
+    var tabs = document.querySelectorAll('.ar-tab'), panels = document.querySelectorAll('.ar-panel');
+    tabs.forEach(function (t) { var on = t.dataset.tab === name; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
+    panels.forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    if (body.classList.contains('ar-bare')) setMenu(true);
+    if (scroll && matchMedia('(max-width:820px)').matches) {
+      var side = document.querySelector('.ar-side'); if (side) window.scrollTo({ top: Math.max(0, side.offsetTop - document.querySelector('.ar-head').offsetHeight - document.querySelector('.ar-stage').offsetHeight), behavior: 'smooth' });
+    }
+    if (opts.onTab) opts.onTab(name);
+  }
+  function setMenu(on) {
+    body.classList.toggle('ar-bare', !on);
+    document.querySelectorAll('[data-ar=menu]').forEach(function (b) { b.setAttribute('aria-expanded', on ? 'true' : 'false'); var l = b.querySelector('.ar-lbl'); if (l) l.textContent = on ? 'Hide menu' : 'Show menu'; b.title = (on ? 'Hide menu' : 'Show menu') + ' (M)'; });
+    layout();
+  }
+  var fsOk = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function setFull(on) {
+    var el = document.documentElement;
+    try {
+      if (on && fsOk && !isFs()) { var r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(function () {}); }
+      else if (!on && isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } catch (e) {}
+    layout();
+  }
+  function syncFs() {
+    var on = isFs();
+    document.querySelectorAll('[data-ar=fs]').forEach(function (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); var l = b.querySelector('.ar-lbl'); if (l) l.textContent = on ? 'Exit full screen' : 'Full screen'; b.title = (on ? 'Exit full screen' : 'Full screen') + ' (F)'; });
+    layout();
+  }
+  function init(o) {
+    opts = o || {};
+    body.classList.add('ar-body');
+    document.querySelectorAll('.ar-tab').forEach(function (t) {
+      t.addEventListener('click', function () { show(t.dataset.tab, true); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        var all = Array.prototype.filter.call(document.querySelectorAll('.ar-tab'), function (x) { return !x.hidden; }), i = all.indexOf(t);
+        var n = all[(i + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length]; n.focus(); show(n.dataset.tab); e.preventDefault();
+      });
+    });
+    document.querySelectorAll('[data-ar=menu]').forEach(function (b) { b.addEventListener('click', function () { setMenu(body.classList.contains('ar-bare')); }); });
+    document.querySelectorAll('[data-ar=fs]').forEach(function (b) { b.hidden = !fsOk; b.addEventListener('click', function () { setFull(!isFs()); }); });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (n) { document.addEventListener(n, syncFs); });
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === 'INPUT' && !/^(checkbox|radio|range|button)$/.test(t.type) || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      if (e.key === 'm' || e.key === 'M') { setMenu(body.classList.contains('ar-bare')); e.preventDefault(); }
+      else if ((e.key === 'f' || e.key === 'F') && fsOk) { setFull(!isFs()); e.preventDefault(); }
+    });
+    var first = document.querySelector('.ar-tab[aria-selected=true]') || document.querySelector('.ar-tab:not([hidden])');
+    if (first) show(first.dataset.tab);
+  }
+  return { init: init, show: show, setMenu: setMenu, setFull: setFull };
+})();
+Rahmen.init({});
 </script>
 </body>
 </html>

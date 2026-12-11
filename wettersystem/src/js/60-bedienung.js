@@ -8,8 +8,8 @@ $('#all-off').onclick=()=>LK.forEach(k=>setLayer(k,k==='terrain'||k==='labels'))
 /* ---------- menu: tabs ---------- */
 const TOUCH=window.matchMedia('(pointer:coarse)').matches;
 const narrow=()=>window.matchMedia('(max-width:820px)').matches;
-const TABS=['les','top','layers','legend'],tabB=[...document.querySelectorAll('.tab')];
-function setTab(id,user){if(!TABS.includes(id))id='les';
+const TABS=['les','layers','view','info'],tabB=[...document.querySelectorAll('.tab')];
+function setTab(id,user){if(id==='top'||id==='legend')id='info';if(!TABS.includes(id))id='les';
   tabB.forEach(t=>{const on=t.dataset.p===id;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;$('#p-'+t.dataset.p).hidden=!on;});
   if(user){tabSave=id;save();if(id==='les'&&LS.id&&owner!=='les')sceneOf(LS.l,LS.p);}}
 tabB.forEach(t=>t.addEventListener('click',()=>setTab(t.dataset.p,true)));
@@ -57,9 +57,9 @@ function showTopic(k,fly,instant){
   art.innerHTML=h;$('#top-list').hidden=true;art.hidden=false;
   $('#show').onclick=()=>showTopic(k,true);
   if(T.calc)calcOut();
-  setTab('top');panelTop();
+  $('#legend-wrap').hidden=true;setTab('info');panelTop();
 }
-function topList(){cur=null;art.hidden=true;art.innerHTML='';$('#top-list').hidden=false;panelTop();if(owner==='top')hashSet(curView);}
+function topList(){cur=null;art.hidden=true;art.innerHTML='';$('#top-list').hidden=false;$('#legend-wrap').hidden=false;panelTop();if(owner==='top')hashSet(curView);}
 art.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='t-back')topList();else if(b.dataset.les)openLesson(b.dataset.les,0);});
 /* click in the model, on a label or on i in the layer list: show the text, keep the camera */
 function openTopic(k,user){if(user&&bare)setBare(false);showTopic(k,false);}
@@ -140,15 +140,9 @@ function lbarUpd(){const on=!!(LS.l&&bare);lbar.hidden=!on;
 $('#lb-prev').onclick=()=>{if(!LS.l)return;if(LS.p>=LS.l.st.length)step(LS.l.st.length-1);else step(LS.p-1);};
 $('#lb-next').onclick=()=>{if(!LS.l)return;if(LS.p<LS.l.st.length-1)step(LS.p+1);else{setBare(false);quizStart();}};
 $('#lb-t').onclick=()=>setBare(false);
-/* title and subtitle never run under the buttons: 0 beside them, 1 subtitle below them, 2 everything below them */
-const brandEl=$('.brand'),tbarEl=$('#tbar'),h1El=$('.brand h1');
-function fitBrand(){const s=stage.getBoundingClientRect(),t=tbarEl.getBoundingClientRect();if(!s.width)return;
-  const free=Math.round(t.left-s.left-22),w=Math.round(s.width-32),mode=free>=330?0:free>=h1El.offsetWidth?1:2,B=brandEl.classList;
-  B.toggle('st1',mode===1);B.toggle('st2',mode===2);B.toggle('short',mode>0&&w<470);
-  brandEl.style.maxWidth=(mode===0?free:w)+'px';brandEl.style.setProperty('--w',w+'px');brandEl.style.setProperty('--tb',Math.round(t.bottom-s.top)+'px');}
-/* how far the title block reaches into the stage from the top, in px */
-function topInset(){const s=stage.getBoundingClientRect();let b=0;for(const el of [tbarEl,h1El,$('#sub')]){const r=el.getBoundingClientRect();if(r.width)b=Math.max(b,r.bottom-s.top);}return b;}
-function calcUIR(){fitBrand();const s=stage.getBoundingClientRect();UIR=[...document.querySelectorAll('.brand h1,.brand p,.hint,#tbar,#lbar')].map(el=>{const r=el.getBoundingClientRect();return r.width?[r.left-s.left,r.top-s.top,r.right-s.left,r.bottom-s.top]:null;}).filter(Boolean);}
+/* the title sits in the header above the stage: nothing reaches into the stage from the top except the hint */
+function topInset(){return 8;}
+function calcUIR(){const s=stage.getBoundingClientRect();UIR=[...document.querySelectorAll('.hint,#lbar,#views')].map(el=>{const r=el.getBoundingClientRect();return r.width?[r.left-s.left,r.top-s.top,r.right-s.left,r.bottom-s.top]:null;}).filter(Boolean);}
 
 /* ---------- display settings ---------- */
 const exI=$('#ex');exI.value=Math.round(EX*100);
@@ -162,11 +156,18 @@ function setAnim(on){anim=on;animI.checked=on;bolts.forEach((b,i)=>b.visible=!on
 animI.addEventListener('change',()=>setAnim(animI.checked));
 const volI=$('#vol'),VOLTXT=$('#vol-n').textContent;
 volI.addEventListener('change',()=>{volWant=volI.checked;if(VOL.ok){VOL.note='';$('#vol-n').textContent=VOLTXT;}setVol(volWant);save();});
-$('#reset').onclick=()=>{applyView('over');setHL([]);owner='';hashSet('over');};
+$('#reset').onclick=()=>goView('over');
+/* views: a short row in the stage, all of them in the View tab */
+const VQ=['over','tief','kf','wf','cb','foehn','jet','karte'];
+function goView(k){applyView(k);setHL([]);owner='';hashSet(k);markView(k);}
+function markView(k){document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k?'true':'false'));}
+$('#views').innerHTML=VQ.map(k=>`<button type="button" data-v="${k}" aria-pressed="false">${VIEWS[k].t.replace(/ cross-section$/,'')}</button>`).join('');
+$('#vlist').innerHTML=Object.keys(VIEWS).map(k=>`<button type="button" class="btn" data-v="${k}" aria-pressed="false">${VIEWS[k].t}</button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&VIEWS[b.dataset.v])goView(b.dataset.v);});
 
 /* ---------- hide the menu (M), full screen (F) ---------- */
 const menuB=$('#menubtn'),fsB=$('#fsbtn');
-function setBare(on){bare=on;document.body.classList.toggle('bare',on);menuB.setAttribute('aria-expanded',on?'false':'true');
+function setBare(on){bare=on;document.body.classList.toggle('bare',on);document.body.classList.toggle('ar-bare',on);menuB.setAttribute('aria-expanded',on?'false':'true');
   const t=EN?(on?'Show menu':'Hide menu'):(on?'Menü einblenden':'Menü ausblenden');menuB.querySelector('span').textContent=t;menuB.setAttribute('aria-label',t);
   menuB.title=(EN?(on?'Show the menu again':'Hide the menu, the model then fills the whole width'):(on?'Menü wieder einblenden':'Menü ausblenden, das Modell füllt dann die ganze Breite'))+(TOUCH?'':EN?' (key M)':' (Taste M)');
   if(on&&narrow())window.scrollTo({top:0,behavior:'auto'});save();lbarUpd();if(booted){resize();refit(false);}}
@@ -243,7 +244,7 @@ lesList();
 {const tk=location.hash.slice(1).split(','),lt=tk.find(t=>/^l-[\w]+\.\d+$/.test(t)),tt=tk.find(t=>/^t-\w+$/.test(t)&&TOP[t.slice(2)]),vt=tk.find(t=>VIEWS[t]);
   let ok=false;if(lt){const m=lt.match(/^l-(\w+)\.(\d+)$/);ok=openLesson(m[1],+m[2]-1,true);}
   if(!ok&&tt){showTopic(tt.slice(2),true,true);ok=true;}
-  if(!ok){applyView(vt||'over',true,!vt);if(vt)hashSet(vt);setTab(tabSave);}}
+  if(!ok){applyView(vt||'over',true,!vt);if(vt)hashSet(vt);setTab(tabSave);markView(vt||'over');}}
 booted=true;
 /* the web fonts change the width of the title: place it again once they are loaded */
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{const a=topInset();calcUIR();if(Math.abs(topInset()-a)>4)refit(true);});

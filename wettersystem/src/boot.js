@@ -1,11 +1,8 @@
-/* language: #en / #de in the address, then the saved choice, then the browser language; English replaces the static texts before the 3D library loads */
-(()=>{let l=null;const h=location.hash.slice(1).split(',');if(h.includes('en'))l='en';else if(h.includes('de'))l='de';
-if(!l){try{const s=JSON.parse(localStorage.getItem('wetter3d-v1')||'{}');if(s&&(s.lg==='en'||s.lg==='de'))l=s.lg;}catch(e){}}
-if(!l)l=/^de\b/i.test(navigator.language||'')?'de':'en';
+/* language: English, German only with #de in the address; English replaces the static texts before the 3D library loads */
+(()=>{const h=location.hash.slice(1).split(',');const l=h.includes('de')?'de':'en';/* English by default (ATPLReady, 11.12.2026); German only with #de in the address */
 window.WX_LANG=l;document.documentElement.lang=l==='en'?'en':'de-CH';
 document.querySelectorAll('.langsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l?'true':'false'));
 if(l!=='en')return;
-document.title='Weather System 3D Aviation';
 const T={'Wettersystem 3D':'Weather System 3D','Flugwetter-Modell · Höhe 50-fach überhöht · nicht massstabsgetreu':'Aviation weather model · heights exaggerated 50× · not to scale',
 'Menü ausblenden':'Hide menu','Lektionen':'Lessons','Themen':'Topics','Ziehen: drehen · Rad: zoomen · Rechtsklick: verschieben':'Drag: rotate · Wheel: zoom · Right-click: pan','Klick auf Wolken, Fronten oder Namen: Erklärung':'Click on clouds, fronts or names: explanation',
 '3D-Modell wird geladen …':'Loading 3D model …','Ebenen':'Layers','Legende':'Legend',

@@ -1,0 +1,3652 @@
+[
+[
+"attr",
+"Interaktives 3D-Modell des Regionaljets Embraer E195-E2 (ICAO-Typcode E295) in ATPLReady-Bemalung, abgestellt auf einem Standplatz am Flughafen Zürich mit Bodengeräten. Jedes System wird mit Funktion und ATPL-Prüfungswissen erklärt; ein Modus Principles of Flight zeigt das Flugzeug im Flug mit Kräften, Anstellwinkel, Druckpunkt, Mach Tuck und Buffet-Grenzen in 13 Lektionen. Man dreht, zoomt und schneidet das Flugzeug und blendet Systeme nach ATA-Kapiteln ein und aus: Struktur, Kabine, Kraftstoff, Hydraulik, Elektrik, Zapfluft, Klima, Sauerstoff, Wasser, Feuerschutz, Fahrwerk, Lichter, Antennen, APU und Türen. Ruder, Klappen, Spoiler, Fahrwerk und Türen lassen sich bewegen, mit Röntgenansicht, Nachtmodus, Cockpit- und Kabinenblick. Wirkt wie ein digitales Wartungs- und Schulungsmodell.",
+"Interactive model of the Embraer E195-E2 regional jet (ICAO type code E295) in ATPLReady livery, shown in flight. Every system is explained with its function and ATPL exam knowledge; a Principles of Flight mode shows forces, angle of attack, centre of pressure, Mach tuck and buffet limits in 13 lessons. Rotate, zoom and cut the aircraft, show and hide systems by ATA chapter: structure, cabin, fuel, hydraulics, electrics, bleed air, air conditioning, oxygen, water, fire protection, landing gear, lights, antennas, APU and doors. Control surfaces, flaps, spoilers, landing gear and doors move, with X-ray view, night mode, cockpit and cabin views."
+],
+[
+"text",
+"E195-E2 Systemmodell",
+"E195-E2"
+],
+[
+"attr",
+"3D-Ansicht des Flugzeugs",
+"Aircraft scene"
+],
+[
+"attr",
+"Kameraansichten",
+"Camera views"
+],
+[
+"attr",
+"Details schliessen",
+"Close details"
+],
+[
+"attr",
+"Erklärung schliessen",
+"Close explanation"
+],
+[
+"attr",
+"Vorheriges System",
+"Previous system"
+],
+[
+"attr",
+"Nächstes System",
+"Next system"
+],
+[
+"attr",
+"Profilschnitt mit Anströmung, Druckverteilung, Druckpunkt und Auftrieb",
+"Aerofoil section with airflow, pressure distribution, centre of pressure and lift"
+],
+[
+"attr",
+"Modus",
+"Mode"
+],
+[
+"attr",
+"Klappenstellung",
+"Flap setting"
+],
+[
+"attr",
+"Vorherige Lektion",
+"Previous lesson"
+],
+[
+"attr",
+"Lektion",
+"Lesson"
+],
+[
+"attr",
+"Nächste Lektion",
+"Next lesson"
+],
+[
+"attr",
+"Diagramm zur Lektion",
+"Chart for the lesson"
+],
+[
+"text",
+"3D-Modell wird geladen …",
+"Loading the aircraft …"
+],
+[
+"text",
+"Heranzoomen",
+"Zoom in"
+],
+[
+"text",
+"Nur dieses System",
+"This system only"
+],
+[
+"text",
+"System erklären",
+"Explain system"
+],
+[
+"text",
+"So funktioniert es",
+"How it works"
+],
+[
+"text",
+"ATPL-Prüfungswissen",
+"ATPL exam knowledge"
+],
+[
+"text",
+"Im Modell zeigen",
+"Show in the model"
+],
+[
+"text",
+"Profilschnitt",
+"Aerofoil section"
+],
+[
+"text",
+"Überdruck",
+"Overpressure"
+],
+[
+"text",
+"Stromlinien",
+"Streamlines"
+],
+[
+"text",
+"Ziehen dreht, rechte Maustaste oder zwei Finger verschieben, Mausrad oder Pinch zoomt. Teil anklicken für Details.",
+"Drag to rotate, right mouse button or two fingers to pan, wheel or pinch to zoom. Click a part for details."
+],
+[
+"text",
+"Embraer ERJ 190-400, ICAO-Typcode E295, in ATPLReady-Bemalung auf einem Standplatz in Zürich. Systeme mit Erklärung, dazu Principles of Flight im Flug.",
+"Embraer ERJ 190-400, ICAO type code E295, in ATPLReady livery. Systems with explanations, plus principles of flight."
+],
+[
+"text",
+"Systeme am Boden",
+"Systems"
+],
+[
+"text",
+"Länge",
+"Length"
+],
+[
+"text",
+"Spannweite",
+"Wingspan"
+],
+[
+"text",
+"Höhe max.",
+"Max. height"
+],
+[
+"text",
+"Flügelfläche",
+"Wing area"
+],
+[
+"text",
+"Sitze, 2-2",
+"Seats, 2-2"
+],
+[
+"text",
+"Getriebefan",
+"Geared turbofan"
+],
+[
+"text",
+"Ansicht",
+"Display"
+],
+[
+"text",
+"Umgebung",
+"Surroundings"
+],
+[
+"text",
+"Flughafen Zürich",
+"Zurich Airport"
+],
+[
+"text",
+"Neutral",
+"Neutral"
+],
+[
+"text",
+"Aussenhaut",
+"Outer skin"
+],
+[
+"text",
+"Schnitt",
+"Cut"
+],
+[
+"text",
+"kein Schnitt",
+"no cut"
+],
+[
+"text",
+"Längsschnitt",
+"Longitudinal section"
+],
+[
+"text",
+"Querschnitt",
+"Cross-section"
+],
+[
+"text",
+"Schnittlage",
+"Cut position"
+],
+[
+"text",
+"Beschriftungen",
+"Labels"
+],
+[
+"text",
+"Abmessungen",
+"Dimensions"
+],
+[
+"text",
+"Nacht, Lichter an",
+"Night, lights on"
+],
+[
+"text",
+"Systeme nach ATA-Kapitel",
+"Systems by ATA chapter"
+],
+[
+"text",
+"Systeme erklären",
+"Explain systems"
+],
+[
+"text",
+"Alle Systeme",
+"All systems"
+],
+[
+"text",
+"Nur Hülle",
+"Shell only"
+],
+[
+"text",
+"Bewegen",
+"Move"
+],
+[
+"text",
+"Fahrwerk ausgefahren",
+"Gear extended"
+],
+[
+"text",
+"Türen öffnen",
+"Open doors"
+],
+[
+"text",
+"RAT ausfahren",
+"Extend RAT"
+],
+[
+"text",
+"APU starten",
+"Start APU"
+],
+[
+"text",
+"Klappen und Vorflügel",
+"Flaps and slats"
+],
+[
+"text",
+"Rollen",
+"Roll"
+],
+[
+"text",
+"Nicken",
+"Pitch"
+],
+[
+"text",
+"Gieren",
+"Yaw"
+],
+[
+"text",
+"Ruder neutral",
+"Controls neutral"
+],
+[
+"text",
+"Abmessungen, Kabine, Fracht, Treibstoff und Gewichte aus dem",
+"Dimensions, cabin, cargo, fuel and masses from the"
+],
+[
+"text",
+"; Leistungsdaten aus",
+"; performance data from"
+],
+[
+"text",
+"; APU nach",
+"; APU from"
+],
+[
+"text",
+"; Hochauftrieb, Luftmanagement und Fahrwerk nach",
+"; high lift, air management and landing gear from"
+],
+[
+"text",
+"Rumpfkontur, Leitwerk, Fahrwerk, Türlagen und die Standlage am Boden (60 t) folgen den Zeichnungen und Tabellen des APM, die Cockpitfenster der Seitenansicht. Leitungsführung, Sensor-, Antennen- und Geräteorte sowie Klappenwinkel sind schematisch. Das Triebwerk ist ein Platzhalter.",
+"Fuselage contour, tail, landing gear, door positions and the parked attitude (60 t) follow the drawings and tables of the APM, the cockpit windows the side view. Routing of lines, positions of sensors, antennas and equipment, and flap angles are schematic. The engine is a placeholder."
+],
+[
+"text",
+"Bemalung nach dem ATPLReady-Bild der A350. Standplatz, Terminal, Tower, Alpen und Bodengeräte sind frei gestaltet und zeigen keine echte Standplatzgeometrie. Systemerklärungen nach den EASA-ATPL-Lernzielen 021 und 022, vereinfacht.",
+"Livery based on the ATPLReady A350 picture. System explanations follow the EASA ATPL learning objectives 021 and 022, simplified."
+],
+[
+"text",
+"EASA ATPL 081: Das Flugzeug fliegt, Pfeile und Winkel zeigen die Aerodynamik. Wähle eine Lektion und verändere die Werte.",
+"EASA ATPL 081: the aircraft is flying; arrows and angles show the aerodynamics. Choose a lesson and change the values."
+],
+[
+"text",
+"Ausprobieren",
+"Try it"
+],
+[
+"text",
+"Merke für die Prüfung",
+"Remember for the exam"
+],
+[
+"text",
+"Lehrmodell: ISA-Atmosphäre und vereinfachte Aerodynamik mit plausiblen Werten, keine Daten aus dem Flughandbuch. Bezugsflügel 103 m², MAC 3,67 m, Spannweite 35,12 m. Die Pfeile für Schub, Widerstand und Höhenleitwerkslast sind fünffach vergrössert, die Strömung ist verlangsamt. Der Profilschnitt ist eine Joukowski-Näherung.",
+"Training model: ISA atmosphere and simplified aerodynamics with plausible values, no data from the flight manual. Reference wing 103 m², MAC 3.67 m, wingspan 35.12 m. The arrows for thrust, drag and tailplane load are enlarged five times and the airflow is slowed down. The aerofoil section is a Joukowski approximation."
+],
+[
+"js",
+"Die 3D-Bibliothek konnte nicht geladen werden. Bitte die Seite neu laden.",
+"The graphics library could not be loaded. Please reload the page."
+],
+[
+"js",
+"Druckrumpf in Halbschalenbauweise mit Doppelblasen-Querschnitt. Alle E2-Varianten teilen den Querschnitt; die E195-E2 ist die längste Version.",
+"Pressurised semi-monocoque fuselage with a double-bubble cross-section. All E2 variants share the cross-section; the E195-E2 is the longest version."
+],
+[
+"js",
+"Kabinenhöhe",
+"Cabin height"
+],
+[
+"js",
+"Radartransparente Nasenkappe. Dahinter sitzen die Wetterradarantenne und der vordere Druckschott.",
+"Radar-transparent nose cone. Behind it sit the weather radar antenna and the forward pressure bulkhead."
+],
+[
+"js",
+"Grosse Kabinenfenster, auf jeder Seite eine Reihe. Über dem Flügel ersetzen zwei Notausgänge je Seite zwei Fenster.",
+"Large cabin windows, one row on each side. Over the wing, two emergency exits per side replace two windows."
+],
+[
+"js",
+"Zwei elektrisch beheizte Frontscheiben mit Mittelpfosten und je ein grosses Seitenfenster, Umriss nach der Embraer-Seitenansicht.",
+"Two electrically heated windshields with a centre post and one large side window each, outline from the Embraer side view."
+],
+[
+"js",
+"Flügel-Rumpf-Verkleidung",
+"Wing-to-body fairing"
+],
+[
+"js",
+"Belly Fairing um den Flügelmittelkasten. Darin liegen Klimaaggregate, Hydraulikschacht und die eingefahrenen Hauptfahrwerksräder.",
+"Belly fairing around the wing centre box. It houses the air conditioning packs, the hydraulic bay and the retracted main gear wheels."
+],
+[
+"js",
+"Tragfläche",
+"Wing"
+],
+[
+"js",
+"Neu konstruierter Flügel mit höherer Streckung und angeschrägten Flügelspitzen (Raked Wingtips) statt Winglets.",
+"Newly designed wing with a higher aspect ratio and raked wingtips instead of winglets."
+],
+[
+"js",
+"Fläche",
+"Area"
+],
+[
+"js",
+"V-Stellung (Modell)",
+"Dihedral (model)"
+],
+[
+"js",
+"Höhenleitwerk (THS)",
+"Horizontal stabiliser (THS)"
+],
+[
+"js",
+"Trimmbare Höhenflosse. Dank Closed-Loop-Fly-by-Wire rund 26 % kleiner als bei der ersten E-Jet-Generation. Trimmsteuerung von Collins.",
+"Trimmable horizontal stabiliser. Thanks to closed-loop fly-by-wire about 26 % smaller than on the first E-Jet generation. Trim control by Collins."
+],
+[
+"js",
+"Seitenflosse mit Rückenflosse (Dorsal Fin) und durchgehendem Seitenruder.",
+"Fin with dorsal fin and a single-piece rudder."
+],
+[
+"js",
+"Höhe",
+"Height"
+],
+[
+"js",
+"Je ein Querruder aussen am Flügel, hydraulisch betätigt und per Fly-by-Wire angesteuert. Die Mehrfunktions-Spoiler unterstützen das Rollen.",
+"One aileron on the outer wing on each side, hydraulically actuated and controlled by fly-by-wire. The multifunction spoilers assist in roll."
+],
+[
+"js",
+"Landeklappen",
+"Flaps"
+],
+[
+"js",
+"Zwei Klappensegmente pro Flügel. Das Hochauftriebssystem von Liebherr arbeitet per Fly-by-Wire mit Schräglauf-Erkennung. Stellungen 0 bis FULL.",
+"Two flap segments per wing. The Liebherr high-lift system works by fly-by-wire with skew detection. Settings 0 to FULL."
+],
+[
+"js",
+"Vorflügel (Slats)",
+"Slats"
+],
+[
+"js",
+"Vorflügel an der Flügelvorderkante, im Modell vier Segmente pro Seite. Sie werden mit heisser Zapfluft enteist.",
+"Slats on the wing leading edge, four segments per side in the model. They are de-iced with hot bleed air."
+],
+[
+"js",
+"Mehrfunktions-Spoiler",
+"Multifunction spoilers"
+],
+[
+"js",
+"Drei Spoiler pro Flügel: Rollunterstützung, Luftbremse im Flug und Auftriebsvernichtung nach dem Aufsetzen.",
+"Three spoilers per wing: roll assistance, speed brake in flight and lift dumping after touchdown."
+],
+[
+"js",
+"Zwei innere Spoiler pro Flügel, die nur am Boden ausfahren (Lift Dumping).",
+"Two inboard spoilers per wing that only extend on the ground (lift dumping)."
+],
+[
+"js",
+"Höhenruder",
+"Elevators"
+],
+[
+"js",
+"Zwei Höhenruder an der trimmbaren Höhenflosse, hydraulisch betätigt.",
+"Two elevators on the trimmable horizontal stabiliser, hydraulically actuated."
+],
+[
+"js",
+"Einteiliges Seitenruder mit Fly-by-Wire-Ansteuerung und Gierdämpfung.",
+"Single-piece rudder with fly-by-wire control and yaw damping."
+],
+[
+"js",
+"Closed-Loop-Fly-by-Wire der vierten Generation mit vollem Flugbereichsschutz (Moog). Die Rechner sitzen im Elektronikraum, die Signale laufen elektrisch zu den Stellzylindern.",
+"Fourth-generation closed-loop fly-by-wire with full flight envelope protection (Moog). The computers sit in the electronics bay; the signals run electrically to the actuators."
+],
+[
+"js",
+"Stellzylinder (PCU)",
+"Actuators (PCU)"
+],
+[
+"js",
+"Hydraulische oder elektromechanische Stellantriebe an jeder Steuerfläche.",
+"Hydraulic or electromechanical actuators on every control surface."
+],
+[
+"js",
+"Flight Control Computer und Module im vorderen Elektronikraum, mehrfach redundant.",
+"Flight control computers and modules in the forward electronics bay, multiply redundant."
+],
+[
+"js",
+"Flügeltank links",
+"Left wing tank"
+],
+[
+"js",
+"Integraltank zwischen Vorder- und Hinterholm, inklusive Anteil im Mittelkasten.",
+"Integral tank between the front and rear spar, including the share in the centre box."
+],
+[
+"js",
+"Nutzbar gesamt",
+"Usable total"
+],
+[
+"js",
+"Volumen gesamt",
+"Total volume"
+],
+[
+"js",
+"Flügeltank rechts",
+"Right wing tank"
+],
+[
+"js",
+"Sammelbehälter",
+"Collector tank"
+],
+[
+"js",
+"Kleiner Behälter im inneren Tankbereich. Er hält die Förderpumpen auch in Schräglage und bei geringem Füllstand unter Kraftstoff.",
+"Small tank in the inner tank area. It keeps the boost pumps covered with fuel even in a bank and at low fuel level."
+],
+[
+"js",
+"Ausgleichstank (Surge Tank)",
+"Surge tank"
+],
+[
+"js",
+"Fängt Überlauf und Ausdehnung ab und entlüftet das Tanksystem über einen NACA-Einlass auf der Unterseite.",
+"Catches overflow and expansion and vents the fuel system through a NACA inlet on the underside."
+],
+[
+"js",
+"Triebwerks-Versorgungsleitung",
+"Engine feed line"
+],
+[
+"js",
+"Vom Sammelbehälter durch den Pylon zur Kraftstoffregelung des Triebwerks.",
+"From the collector tank through the pylon to the engine fuel control."
+],
+[
+"js",
+"Crossfeed-Leitung",
+"Crossfeed line"
+],
+[
+"js",
+"Verbindet linke und rechte Seite, damit bei Ungleichgewicht beide Triebwerke aus einem Tank versorgt werden können.",
+"Connects the left and right side so that both engines can be fed from one tank in case of imbalance."
+],
+[
+"js",
+"Leitung vom Tank durch den Unterrumpf zur APU im Heck.",
+"Line from the tank through the lower fuselage to the APU in the tail."
+],
+[
+"js",
+"Einpunkt-Druckbetankung an der rechten Flügelunterseite.",
+"Single-point pressure refuelling under the right wing."
+],
+[
+"js",
+"Hydrauliksystem 1",
+"Hydraulic system 1"
+],
+[
+"js",
+"Versorgt vom linken Triebwerk über eine triebwerksgetriebene Pumpe (EDP), ergänzt durch eine elektrische Pumpe. Speist u. a. Spoiler und Ruder der linken Seite. 3000 psi.",
+"Supplied by the left engine through an engine-driven pump (EDP), plus an electric pump. Feeds, among others, spoilers and control surfaces on the left side. 3000 psi."
+],
+[
+"js",
+"Hydrauliksystem 2",
+"Hydraulic system 2"
+],
+[
+"js",
+"Versorgt vom rechten Triebwerk über eine EDP plus elektrische Pumpe. Speist u. a. Fahrwerk, Bremsen und Bugradlenkung. 3000 psi.",
+"Supplied by the right engine through an EDP plus an electric pump. Feeds, among others, landing gear, brakes and nose wheel steering. 3000 psi."
+],
+[
+"js",
+"Hydrauliksystem 3",
+"Hydraulic system 3"
+],
+[
+"js",
+"Unabhängig von den Triebwerken, mit elektrischen Pumpen. Sichert Höhen- und Seitenruder ab. 3000 psi.",
+"Independent of the engines, with electric pumps. Backs up elevators and rudder. 3000 psi."
+],
+[
+"js",
+"Behälter, Druckspeicher, Filter und elektrische Pumpen der drei Systeme in der hinteren Bauchverkleidung.",
+"Reservoirs, accumulators, filters and electric pumps of the three systems in the rear belly fairing."
+],
+[
+"js",
+"Triebwerkspumpe (EDP)",
+"Engine-driven pump (EDP)"
+],
+[
+"js",
+"Vom Zubehörgetriebe des Triebwerks angetriebene Hydraulikpumpe.",
+"Hydraulic pump driven by the engine accessory gearbox."
+],
+[
+"js",
+"Hauptkabelstränge",
+"Main wiring looms"
+],
+[
+"js",
+"Stromverteilung vom Elektronikraum zu Flügeln, Triebwerken, Kabine und Heck. AC 115 V und DC 28 V.",
+"Power distribution from the electronics bay to wings, engines, cabin and tail. AC 115 V and DC 28 V."
+],
+[
+"js",
+"Je ein Generator am Zubehörgetriebe jedes Triebwerks. Dazu kommt der APU-Generator im Heck.",
+"One generator on the accessory gearbox of each engine. In addition there is the APU generator in the tail."
+],
+[
+"js",
+"Hauptbatterien",
+"Main batteries"
+],
+[
+"js",
+"Zwei Batterien im vorderen Elektronikraum für APU-Start und Notstrom.",
+"Two batteries in the forward electronics bay for APU start and emergency power."
+],
+[
+"js",
+"Vorderer Elektronikraum",
+"Forward electronics bay"
+],
+[
+"js",
+"E-Bay unter dem Cockpitboden: Avionik-Racks, Stromverteilung, Flugsteuerungs- und Datenrechner. Zugang über eine Bodenluke.",
+"E-bay under the cockpit floor: avionics racks, power distribution, flight control and data computers. Access through a floor hatch."
+],
+[
+"js",
+"Fährt bei Ausfall der Hauptstromversorgung automatisch aus und erzeugt im Fahrtwind Notstrom. Taste «RAT ausfahren» unter Bewegen.",
+"Deploys automatically if the main power supply fails and generates emergency power in the airflow. Button «Extend RAT» under Move."
+],
+[
+"js",
+"Anschluss für das Bodenstromaggregat (GPU), 115 V AC, 400 Hz.",
+"Connection for the ground power unit (GPU), 115 V AC, 400 Hz."
+],
+[
+"js",
+"Heisse Druckluft vom Triebwerksverdichter über den Vorkühler zu den Klimaaggregaten und zur Flügelenteisung.",
+"Hot compressed air from the engine compressor through the precooler to the air conditioning packs and the wing anti-ice."
+],
+[
+"js",
+"Vorkühler (Precooler)",
+"Precooler"
+],
+[
+"js",
+"Wärmetauscher im Pylon, kühlt die Zapfluft mit Fan-Luft herunter.",
+"Heat exchanger in the pylon, cools the bleed air with fan air."
+],
+[
+"js",
+"Flügelenteisung",
+"Wing anti-ice"
+],
+[
+"js",
+"Heisse Zapfluft strömt durch Rohre in den Vorflügeln und hält die Vorderkante eisfrei.",
+"Hot bleed air flows through ducts in the slats and keeps the leading edge free of ice."
+],
+[
+"js",
+"Triebwerkseinlauf-Enteisung",
+"Engine inlet anti-ice"
+],
+[
+"js",
+"Zapfluft beheizt die Einlauflippe des Triebwerks.",
+"Bleed air heats the engine inlet lip."
+],
+[
+"js",
+"Am Boden liefert die APU Druckluft für Klimaanlage und Triebwerksstart.",
+"On the ground the APU supplies compressed air for air conditioning and engine start."
+],
+[
+"js",
+"Klimaaggregat (Pack)",
+"Air conditioning pack"
+],
+[
+"js",
+"Zwei Air-Cycle-Packs in der Bauchverkleidung kühlen und entfeuchten die Zapfluft. Luftmanagementsystem von Liebherr.",
+"Two air cycle packs in the belly fairing cool and dry the bleed air. Air management system by Liebherr."
+],
+[
+"js",
+"Stauluft-Einlass",
+"Ram air inlet"
+],
+[
+"js",
+"Kühlluft für die Wärmetauscher der Packs.",
+"Cooling air for the heat exchangers of the packs."
+],
+[
+"js",
+"Mischt aufbereitete Frischluft mit gefilterter Umluft aus der Kabine.",
+"Mixes conditioned fresh air with filtered recirculated cabin air."
+],
+[
+"js",
+"Steigleitungen in den Seitenwänden und Verteilkanäle über den Gepäckfächern versorgen Cockpit und Kabinenzonen.",
+"Risers in the side walls and distribution ducts above the overhead bins supply the cockpit and cabin zones."
+],
+[
+"js",
+"Regelt den Kabinendruck, indem es Kabinenluft kontrolliert ins Freie lässt.",
+"Controls cabin pressure by letting cabin air out in a controlled way."
+],
+[
+"js",
+"Besatzungs-Sauerstoff",
+"Crew oxygen"
+],
+[
+"js",
+"Sauerstoffflasche im Elektronikraum, Leitungen zu den Schnellanlegemasken der Piloten.",
+"Oxygen cylinder in the electronics bay, lines to the pilots' quick-donning masks."
+],
+[
+"js",
+"Passagier-Sauerstoffgeneratoren",
+"Passenger oxygen generators"
+],
+[
+"js",
+"Chemische Generatoren in den Service-Einheiten über jeder Sitzreihe. Masken fallen bei Druckverlust automatisch.",
+"Chemical generators in the service units above each seat row. Masks drop automatically on decompression."
+],
+[
+"js",
+"Versorgt Bordküchen und Waschbecken, druckbeaufschlagt.",
+"Supplies galleys and wash basins, pressurised."
+],
+[
+"js",
+"Sammeltank des Vakuum-Toilettensystems, wird am Boden über das Servicepanel entleert.",
+"Collection tank of the vacuum toilet system, emptied on the ground through the service panel."
+],
+[
+"js",
+"Vom Tank zu Bordküchen und Toiletten vorn und hinten.",
+"From the tank to the galleys and toilets front and rear."
+],
+[
+"js",
+"Von den Toiletten zum Abwassertank.",
+"From the toilets to the waste tank."
+],
+[
+"js",
+"Beheizter Ablass für Grauwasser aus Waschbecken und Küchen.",
+"Heated drain for grey water from wash basins and galleys."
+],
+[
+"js",
+"Triebwerks-Löschflaschen",
+"Engine fire bottles"
+],
+[
+"js",
+"Zwei Löschmittelbehälter, die wahlweise in das linke oder rechte Triebwerk entladen werden können.",
+"Two extinguisher bottles that can be discharged into either the left or the right engine."
+],
+[
+"js",
+"APU-Löschflasche",
+"APU fire bottle"
+],
+[
+"js",
+"Eigener Löschbehälter für den APU-Raum.",
+"Separate extinguisher bottle for the APU compartment."
+],
+[
+"js",
+"Frachtraum-Löschung",
+"Cargo fire extinguishing"
+],
+[
+"js",
+"Löschflaschen mit Düsen in den Frachträumen, ausgelöst nach Rauchmeldung.",
+"Fire bottles with nozzles in the cargo holds, discharged after a smoke warning."
+],
+[
+"js",
+"Detektionsschleifen um Triebwerkskern und APU, Rauchmelder in den Frachträumen.",
+"Detection loops around the engine core and APU, smoke detectors in the cargo holds."
+],
+[
+"js",
+"Löschmittelleitung",
+"Extinguishing agent line"
+],
+[
+"js",
+"Leitungen von den Flaschen zu Triebwerken, APU und Frachträumen.",
+"Lines from the bottles to the engines, APU and cargo holds."
+],
+[
+"js",
+"Doppelbereiftes Fahrwerk mit Schwinghebel aus Titan und Federbein aus Stahl. Wegen der grösseren Triebwerke rund 23 bis 25 cm höher als bei der E1. Fährt nach innen ein.",
+"Twin-wheel landing gear with a titanium trailing link and a steel shock strut. Because of the larger engines about 23 to 25 cm taller than on the E1. Retracts inwards."
+],
+[
+"js",
+"Lenkbares Bugfahrwerk mit Doppelrad, fährt nach vorn ein. Lenksteuerung von Liebherr.",
+"Steerable twin-wheel nose gear, retracts forwards. Steering control by Liebherr."
+],
+[
+"js",
+"Radbremsen",
+"Wheel brakes"
+],
+[
+"js",
+"Mehrscheibenbremsen in jedem Hauptrad, Brake-by-Wire mit Antiblockiersystem.",
+"Multi-disc brakes in every main wheel, brake-by-wire with anti-skid."
+],
+[
+"js",
+"Bugfahrwerkstüren",
+"Nose gear doors"
+],
+[
+"js",
+"Öffnen beim Aus- und Einfahren und schliessen danach wieder.",
+"Open during extension and retraction and close again afterwards."
+],
+[
+"js",
+"Positionslicht links",
+"Left navigation light"
+],
+[
+"js",
+"Rotes Positionslicht an der linken Flügelspitze, kombiniert mit dem weissen Blitzlicht.",
+"Red navigation light at the left wingtip, combined with the white strobe."
+],
+[
+"js",
+"Positionslicht rechts",
+"Right navigation light"
+],
+[
+"js",
+"Grünes Positionslicht an der rechten Flügelspitze, kombiniert mit dem weissen Blitzlicht.",
+"Green navigation light at the right wingtip, combined with the white strobe."
+],
+[
+"js",
+"Weisses Positions- und Blitzlicht am Heckkonus.",
+"White navigation light and strobe on the tail cone."
+],
+[
+"js",
+"Beacon (Warnlicht)",
+"Beacon (anti-collision light)"
+],
+[
+"js",
+"Rotes Blinklicht oben und unten am Rumpf, an solange die Triebwerke laufen.",
+"Red flashing light on top and bottom of the fuselage, on while the engines are running."
+],
+[
+"js",
+"In der Flügelwurzel; dazu kommen Lande- und Rollscheinwerfer am Bugfahrwerk.",
+"In the wing root; in addition landing and taxi lights on the nose gear."
+],
+[
+"js",
+"Logo-Beleuchtung",
+"Logo lights"
+],
+[
+"js",
+"Leuchten auf der Höhenflosse, die das Seitenleitwerk anstrahlen.",
+"Lights on the horizontal stabiliser that illuminate the fin."
+],
+[
+"js",
+"Flügelinspektionslicht",
+"Wing inspection light"
+],
+[
+"js",
+"Leuchtet nachts die Flügelvorderkante an, um Eisansatz zu erkennen.",
+"Lights up the wing leading edge at night to detect ice."
+],
+[
+"js",
+"Schwenkbare Flachantenne hinter dem Radom, erkennt Niederschlag und Windscherung.",
+"Tilting flat-plate antenna behind the radome, detects precipitation and windshear."
+],
+[
+"js",
+"Luftdatensonden",
+"Air data probes"
+],
+[
+"js",
+"Sonden für Staudruck, statischen Druck und Anstellwinkel an beiden Rumpfseiten der Nase.",
+"Probes for pitot pressure, static pressure and angle of attack on both sides of the nose."
+],
+[
+"js",
+"Temperatursonde (TAT)",
+"Temperature probe (TAT)"
+],
+[
+"js",
+"Misst die Gesamttemperatur der Aussenluft.",
+"Measures the total air temperature."
+],
+[
+"js",
+"Meldet Eisansatz an die Enteisungssteuerung.",
+"Reports ice accretion to the anti-ice control."
+],
+[
+"js",
+"Drei VHF-Antennen für Sprechfunk und Datenlink.",
+"Three VHF antennas for voice radio and datalink."
+],
+[
+"js",
+"Transponder- / TCAS-Antenne",
+"Transponder / TCAS antenna"
+],
+[
+"js",
+"Oben und unten am Rumpf für Transponder und Kollisionswarnung.",
+"On top and bottom of the fuselage for transponder and collision avoidance."
+],
+[
+"js",
+"Flache Satellitennavigations-Antennen auf dem Rumpfrücken.",
+"Flat satellite navigation antennas on the fuselage crown."
+],
+[
+"js",
+"Satcom-Antenne",
+"Satcom antenna"
+],
+[
+"js",
+"Flache Antenne für Satellitenkommunikation und Kabinen-Internet (optional).",
+"Flat antenna for satellite communication and cabin internet (optional)."
+],
+[
+"js",
+"Notsender (ELT)",
+"Emergency locator transmitter (ELT)"
+],
+[
+"js",
+"Sendet nach einem Unfall automatisch auf den Notfrequenzen.",
+"Transmits automatically on the emergency frequencies after an accident."
+],
+[
+"js",
+"Radiohöhenmesser-Antenne",
+"Radio altimeter antenna"
+],
+[
+"js",
+"Misst die Höhe über Grund im Anflug.",
+"Measures the height above ground on the approach."
+],
+[
+"js",
+"Entfernungsmessung zu Bodenstationen.",
+"Distance measuring to ground stations."
+],
+[
+"js",
+"In der Seitenleitwerksspitze.",
+"In the fin tip."
+],
+[
+"js",
+"Hilfsgasturbine im Heckkonus. Liefert am Boden und im Notfall Strom und Druckluft und startet die Triebwerke.",
+"Auxiliary gas turbine in the tail cone. Supplies electrical power and compressed air on the ground and in an emergency and starts the engines."
+],
+[
+"js",
+"Klappe öffnet beim APU-Start. Taste «APU starten» unter Bewegen.",
+"Flap opens on APU start. Button «Start APU» under Move."
+],
+[
+"js",
+"Abgasrohr am Ende des Heckkonus.",
+"Exhaust pipe at the end of the tail cone."
+],
+[
+"js",
+"Passagiertür L1",
+"Passenger door L1"
+],
+[
+"js",
+"Vordere Einstiegstür links, nach aussen und vorn schwenkend, mit Notrutsche.",
+"Forward boarding door on the left, swinging outwards and forwards, with escape slide."
+],
+[
+"js",
+"Passagiertür L2",
+"Passenger door L2"
+],
+[
+"js",
+"Hintere Einstiegstür links, mit Notrutsche.",
+"Rear boarding door on the left, with escape slide."
+],
+[
+"js",
+"Servicetür R1",
+"Service door R1"
+],
+[
+"js",
+"Vordere Servicetür rechts für Catering, zugleich Notausgang mit Rutsche.",
+"Forward service door on the right for catering, also an emergency exit with slide."
+],
+[
+"js",
+"Servicetür R2",
+"Service door R2"
+],
+[
+"js",
+"Hintere Servicetür rechts, zugleich Notausgang mit Rutsche.",
+"Rear service door on the right, also an emergency exit with slide."
+],
+[
+"js",
+"Vorderes Frachttor",
+"Forward cargo door"
+],
+[
+"js",
+"Nach oben öffnendes Tor rechts unten zum vorderen Frachtraum.",
+"Upward-opening door at the lower right to the forward cargo hold."
+],
+[
+"js",
+"Hinteres Frachttor",
+"Aft cargo door"
+],
+[
+"js",
+"Nach oben öffnendes Tor rechts unten zum hinteren Frachtraum.",
+"Upward-opening door at the lower right to the aft cargo hold."
+],
+[
+"js",
+"Überflügel-Notausgang",
+"Overwing emergency exit"
+],
+[
+"js",
+"Zwei Notausstiege je Seite über dem Flügel.",
+"Two emergency exits per side over the wing."
+],
+[
+"js",
+"Passagiersitze 2-2",
+"Passenger seats 2-2"
+],
+[
+"js",
+"Kein Mittelsitz. Im Modell 32 Reihen zu 4 Sitzen, also 128 Plätze bei rund 31 in (78 cm) Sitzabstand. Maximal 146 Sitze bei 28 in.",
+"No middle seat. The model has 32 rows of 4 seats, i.e. 128 seats at about 31 in (78 cm) seat pitch. Maximum 146 seats at 28 in."
+],
+[
+"js",
+"Sitze (Modell)",
+"Seats (model)"
+],
+[
+"js",
+"Gepäckfächer",
+"Overhead bins"
+],
+[
+"js",
+"Gegenüber der E1 rund 40 % mehr Volumen, Rollkoffer passen hochkant.",
+"About 40 % more volume than on the E1; wheeled bags fit on edge."
+],
+[
+"js",
+"Bordküche",
+"Galley"
+],
+[
+"js",
+"Vorn rechts und hinten, mit Trolleys, Öfen und Kaffeemaschinen.",
+"Front right and rear, with trolleys, ovens and coffee makers."
+],
+[
+"js",
+"Vakuumtoiletten vorn links und hinten.",
+"Vacuum toilets front left and rear."
+],
+[
+"js",
+"Kabinenboden",
+"Cabin floor"
+],
+[
+"js",
+"Bodenplatten auf Querträgern, darunter die Frachträume.",
+"Floor panels on cross beams, the cargo holds underneath."
+],
+[
+"js",
+"Honeywell Primus Epic 2 mit grossen Querformat-Displays, zwei Piloten plus Beobachtersitz. Ansicht «Cockpit» setzt dich auf den Kapitänssitz.",
+"Honeywell Primus Epic 2 with large landscape displays, two pilots plus an observer seat. The «Cockpit» view puts you in the captain's seat."
+],
+[
+"js",
+"Cockpittür und Trennwand",
+"Cockpit door and partition"
+],
+[
+"js",
+"Verstärkte, verriegelbare Cockpittür.",
+"Reinforced, lockable cockpit door."
+],
+[
+"js",
+"Frachtraum vorn",
+"Forward cargo hold"
+],
+[
+"js",
+"Unter dem Kabinenboden vor dem Flügel, Zugang durch das vordere Frachttor.",
+"Under the cabin floor ahead of the wing, access through the forward cargo door."
+],
+[
+"js",
+"Volumen",
+"Volume"
+],
+[
+"js",
+"Max. Last",
+"Max. load"
+],
+[
+"js",
+"Frachtraum hinten",
+"Aft cargo hold"
+],
+[
+"js",
+"Unter dem Kabinenboden hinter dem Flügel, Zugang durch das hintere Frachttor.",
+"Under the cabin floor behind the wing, access through the aft cargo door."
+],
+[
+"js",
+"Spanten und Stringer",
+"Frames and stringers"
+],
+[
+"js",
+"Ringspanten in Querrichtung, Stringer in Längsrichtung tragen die Haut.",
+"Ring frames run across, stringers run lengthwise; together they carry the skin."
+],
+[
+"js",
+"Vorderer Druckschott",
+"Forward pressure bulkhead"
+],
+[
+"js",
+"Trennt das Radom vom Druckrumpf.",
+"Separates the radome from the pressurised fuselage."
+],
+[
+"js",
+"Hinterer Druckschott",
+"Aft pressure bulkhead"
+],
+[
+"js",
+"Kalottenförmiger Abschluss des Druckrumpfs vor dem Heckkonus.",
+"Dome-shaped end of the pressurised fuselage ahead of the tail cone."
+],
+[
+"js",
+"Holme und Rippen",
+"Spars and ribs"
+],
+[
+"js",
+"Vorder- und Hinterholm mit Rippen bilden den Flügelkasten, der zugleich Tank ist.",
+"Front and rear spar with ribs form the wing box, which is also the fuel tank."
+],
+[
+"js",
+"Bodenquerträger",
+"Floor beams"
+],
+[
+"js",
+"Tragen den Kabinenboden und trennen Kabine und Frachtraum.",
+"Carry the cabin floor and separate cabin and cargo hold."
+],
+[
+"js",
+"Triebwerk PW1900G (Platzhalter)",
+"Engine PW1900G (placeholder)"
+],
+[
+"js",
+"Pratt & Whitney Getriebefan. Das Detailmodell folgt, hier nur Gondel, Fan und Kern als Platzhalter.",
+"Pratt & Whitney geared turbofan. The detailed model will follow; here only nacelle, fan and core as a placeholder."
+],
+[
+"js",
+"Triebwerksaufhängung (Pylon)",
+"Engine mount (pylon)"
+],
+[
+"js",
+"Trägt das Triebwerk unter dem Flügel und führt Kraftstoff-, Hydraulik-, Zapfluft- und Kabelleitungen.",
+"Carries the engine under the wing and routes fuel, hydraulic, bleed air and electrical lines."
+],
+[
+"js",
+"Zelle und Aussenhaut",
+"Airframe and skin"
+],
+[
+"js",
+"Rumpf, Tragflächen, Leitwerk, Pylone und Verkleidungen bilden die Zelle. In der Halbschalenbauweise trägt die Aussenhaut einen grossen Teil der Lasten mit.",
+"Fuselage, wings, tail, pylons and fairings form the airframe. In semi-monocoque construction the skin carries a large part of the loads."
+],
+[
+"js",
+"Der Rumpf ist ein Druckbehälter: Bei jedem Flug dehnt ihn der Kabinendruck einmal auf und wieder zurück (ein Druckzyklus). Ermüdung ist deshalb die wichtigste Auslegungsgrösse.",
+"The fuselage is a pressure vessel: on every flight the cabin pressure expands it once and lets it relax again (one pressure cycle). Fatigue is therefore the most important design criterion."
+],
+[
+"js",
+"Das Radom an der Nase besteht aus Faserverbund und lässt die Wellen des Wetterradars durch.",
+"The radome at the nose is made of fibre composite and lets the weather radar waves through."
+],
+[
+"js",
+"Die Flügel-Rumpf-Verkleidung senkt den Interferenzwiderstand und nimmt Klimaaggregate, Hydraulik und das eingefahrene Hauptfahrwerk auf.",
+"The wing-to-body fairing reduces interference drag and houses the air conditioning packs, hydraulics and the retracted main gear."
+],
+[
+"js",
+"Rumpfbreite (Modell)",
+"Fuselage width (model)"
+],
+[
+"js",
+"Halbschale (Semi-Monocoque): Haut, Stringer in Längsrichtung, Spanten quer. Die Haut nimmt Schub- und Torsionslasten auf.",
+"Semi-monocoque: skin, stringers lengthwise, frames across. The skin takes shear and torsion loads."
+],
+[
+"js",
+"Auslegungsprinzipien: Safe-Life (feste Lebensdauer), Fail-Safe (Ersatzlastpfade) und Damage-Tolerance (Risse wachsen langsam und werden bei Inspektionen gefunden).",
+"Design philosophies: safe-life (fixed service life), fail-safe (alternative load paths) and damage tolerance (cracks grow slowly and are found during inspections)."
+],
+[
+"js",
+"Im dünnwandigen Druckrumpf ist die Umfangsspannung doppelt so gross wie die Längsspannung; Längsrisse sind deshalb kritischer.",
+"In a thin-walled pressurised fuselage the hoop stress is twice the longitudinal stress; longitudinal cracks are therefore more critical."
+],
+[
+"js",
+"Primärstruktur",
+"Primary structure"
+],
+[
+"js",
+"Spanten, Stringer, Bodenträger und Druckschotte im Rumpf, Holme und Rippen im Flügel. Der Flügelkasten zwischen Vorder- und Hinterholm ist zugleich Tank.",
+"Frames, stringers, floor beams and pressure bulkheads in the fuselage, spars and ribs in the wing. The wing box between front and rear spar is also the fuel tank."
+],
+[
+"js",
+"Der vordere Druckschott trennt das Radom vom Druckrumpf, der hintere ist kalottenförmig, weil eine gewölbte Schale den Druck besser trägt.",
+"The forward pressure bulkhead separates the radome from the pressurised fuselage; the aft one is dome-shaped because a curved shell carries pressure better."
+],
+[
+"js",
+"Im Flug biegt der Auftrieb die Flügel nach oben. Treibstoff in den Flügeln wirkt dieser Biegung entgegen.",
+"In flight the lift bends the wings upwards. Fuel in the wings counteracts this bending."
+],
+[
+"js",
+"Bodenquerträger tragen Kabinenboden und Sitzschienen und trennen Kabine und Frachtraum.",
+"Floor beams carry the cabin floor and seat rails and separate cabin and cargo hold."
+],
+[
+"js",
+"Primärstruktur: Ihr Versagen gefährdet das Flugzeug. Sekundärstruktur: Versagen ist nicht sicherheitskritisch.",
+"Primary structure: its failure endangers the aircraft. Secondary structure: failure is not safety-critical."
+],
+[
+"js",
+"Maximum Zero Fuel Mass (MZFM) schützt die Flügelwurzel: Ohne Treibstoff im Flügel fehlt die Entlastung gegen die Biegung (Bending Relief).",
+"The maximum zero fuel mass (MZFM) protects the wing root: without fuel in the wing the relief against bending is missing (bending relief)."
+],
+[
+"js",
+"Druckdifferenz, Lastvielfaches und Böen bestimmen die Belastung; Korrosion und Ermüdung begrenzen die Lebensdauer.",
+"Pressure differential, load factor and gusts determine the loads; corrosion and fatigue limit the service life."
+],
+[
+"js",
+"Kabine und Cockpit",
+"Cabin and cockpit"
+],
+[
+"js",
+"Kabine mit 2-2-Bestuhlung ohne Mittelsitz, vorne und hinten Bordküche und Toiletten. Das Cockpit hat Honeywell Primus Epic 2 mit grossen Querformat-Displays und Steuerhörnern; die Signale laufen per Fly-by-Wire.",
+"Cabin with 2-2 seating and no middle seat, galleys and toilets front and rear. The cockpit has Honeywell Primus Epic 2 with large landscape displays and control columns; the signals run by fly-by-wire."
+],
+[
+"js",
+"Gepäckfächer, Sitze und Monumente hängen an Sitzschienen und Rahmen der Primärstruktur.",
+"Overhead bins, seats and monuments are attached to seat rails and frames of the primary structure."
+],
+[
+"js",
+"Die verstärkte Cockpittür lässt sich von innen verriegeln.",
+"The reinforced cockpit door can be locked from the inside."
+],
+[
+"js",
+"Die Ansicht «Cockpit» setzt dich auf den Kapitänssitz, «Kabine» in den hinteren Gang.",
+"The «Cockpit» view puts you in the captain's seat, «Cabin» in the rear aisle."
+],
+[
+"js",
+"3 (Modell)",
+"3 (model)"
+],
+[
+"js",
+"Rutschen an allen Türen auf Bodenhöhe; vor dem Start scharf (Armed), beim Öffnen blasen sie sich selbst auf.",
+"Slides at all floor-level doors; armed before departure, they inflate by themselves when the door is opened."
+],
+[
+"js",
+"Evakuierung nach CS 25.803: alle Insassen in 90 Sekunden durch die Hälfte der Notausgänge.",
+"Evacuation per CS 25.803: all occupants out within 90 seconds through half of the emergency exits."
+],
+[
+"js",
+"Notbeleuchtung mit eigener Stromquelle, mindestens 10 Minuten (CS 25.812), mit Wegmarkierung am Boden.",
+"Emergency lighting with its own power source, at least 10 minutes (CS 25.812), with floor path marking."
+],
+[
+"js",
+"Frachträume",
+"Cargo holds"
+],
+[
+"js",
+"Zwei Frachträume unter dem Kabinenboden, vor und hinter dem Flügelkasten, je mit nach oben öffnendem Tor auf der rechten Seite.",
+"Two cargo holds under the cabin floor, ahead of and behind the wing box, each with an upward-opening door on the right side."
+],
+[
+"js",
+"Beide Räume liegen im Druckrumpf und sind beheizt.",
+"Both holds are inside the pressurised fuselage and heated."
+],
+[
+"js",
+"Rauchmelder melden einen Brand ins Cockpit; Löschflaschen fluten den Raum mit Löschmittel.",
+"Smoke detectors report a fire to the cockpit; fire bottles flood the hold with extinguishing agent."
+],
+[
+"js",
+"Hinten",
+"Aft"
+],
+[
+"js",
+"Frachtraumklassen (CS 25.857): Klasse C hat Rauch- oder Brandmeldung im Cockpit, eine eingebaute Löschanlage und Belüftungskontrolle.",
+"Cargo compartment classes (CS 25.857): class C has smoke or fire detection in the cockpit, a built-in extinguishing system and ventilation control."
+],
+[
+"js",
+"Gefahrgut nur nach den Vorschriften der ICAO Technical Instructions; der Kommandant erhält die NOTOC.",
+"Dangerous goods only according to the ICAO Technical Instructions; the commander receives the NOTOC."
+],
+[
+"js",
+"Strukturgrenzen: maximale Flächenlast (kg/m²) und Laufmeterlast beachten.",
+"Structural limits: observe the maximum floor load (kg/m²) and running load."
+],
+[
+"js",
+"Flugsteuerung (ATA 27)",
+"Flight controls (ATA 27)"
+],
+[
+"js",
+"Closed-Loop-Fly-by-Wire mit vollem Flugbereichsschutz. Die Rechner vergleichen die gemessene Flugzeugreaktion mit der verlangten und steuern die Stellzylinder entsprechend.",
+"Closed-loop fly-by-wire with full flight envelope protection. The computers compare the measured aircraft response with the demanded one and command the actuators accordingly."
+],
+[
+"js",
+"Primäre Steuerflächen: Querruder (Rollen), Höhenruder (Nicken), Seitenruder (Gieren). Sekundär: trimmbare Höhenflosse, Landeklappen, Vorflügel und Spoiler.",
+"Primary control surfaces: ailerons (roll), elevators (pitch), rudder (yaw). Secondary: trimmable horizontal stabiliser, flaps, slats and spoilers."
+],
+[
+"js",
+"Mehrfunktions-Spoiler helfen beim Rollen, wirken als Luftbremse und vernichten nach dem Aufsetzen den Auftrieb; die Bodenspoiler fahren nur am Boden aus.",
+"Multifunction spoilers help in roll, act as speed brakes and dump lift after touchdown; the ground spoilers only extend on the ground."
+],
+[
+"js",
+"Dank Closed-Loop-Regelung konnte die Höhenflosse rund 26 % kleiner werden als bei der ersten E-Jet-Generation.",
+"Thanks to closed-loop control the horizontal stabiliser could be made about 26 % smaller than on the first E-Jet generation."
+],
+[
+"js",
+"Fly-by-Wire, Steuerhorn",
+"Fly-by-wire, control column"
+],
+[
+"js",
+"Spoiler je Seite",
+"Spoilers per side"
+],
+[
+"js",
+"3 + 2 (Modell)",
+"3 + 2 (model)"
+],
+[
+"js",
+"Klappenstellungen",
+"Flap settings"
+],
+[
+"js",
+"Fly-by-Wire: Steuereingaben gehen als elektrische Signale an Rechner; Steuergesetze (Normal, Alternate, Direct) bestimmen, wie stark die Flächen ausschlagen.",
+"Fly-by-wire: control inputs go to computers as electrical signals; control laws (normal, alternate, direct) decide how far the surfaces move."
+],
+[
+"js",
+"Bei hydraulisch betätigten Steuerflächen kommt keine Ruderkraft zum Steuer zurück; ein künstliches Steuergefühl (Artificial Feel) ersetzt sie.",
+"With hydraulically powered control surfaces no aerodynamic force comes back to the controls; artificial feel replaces it."
+],
+[
+"js",
+"Roll-Spoiler fahren auf dem sinkenden Flügel aus und erzeugen dort Widerstand: Das wirkt dem negativen Wendemoment entgegen.",
+"Roll spoilers extend on the descending wing and create drag there: this counteracts adverse yaw."
+],
+[
+"js",
+"Die trimmbare Höhenflosse (THS) übernimmt Dauerkräfte aus Schwerpunkt, Klappen und Fahrt; das Höhenruder bleibt für Manöver frei.",
+"The trimmable horizontal stabiliser (THS) takes the steady forces from centre of gravity, flaps and speed; the elevator stays free for manoeuvres."
+],
+[
+"js",
+"Kraftstoff (ATA 28)",
+"Fuel (ATA 28)"
+],
+[
+"js",
+"Integraltanks in den Flügeln zwischen Vorder- und Hinterholm, mit Anteil im Mittelkasten. Sammelbehälter halten die Förderpumpen auch in Schräglage unter Kraftstoff.",
+"Integral tanks in the wings between front and rear spar, with a share in the centre box. Collector tanks keep the boost pumps covered with fuel even in a bank."
+],
+[
+"js",
+"Elektrische Förderpumpen drücken den Kraftstoff aus dem Sammelbehälter zum Triebwerk; die Triebwerkspumpe erhöht den Druck für die Einspritzung.",
+"Electric boost pumps push the fuel from the collector tank to the engine; the engine-driven pump raises the pressure for injection."
+],
+[
+"js",
+"Die Crossfeed-Leitung verbindet beide Seiten, damit ein Ungleichgewicht ausgeglichen werden kann.",
+"The crossfeed line connects both sides so that an imbalance can be corrected."
+],
+[
+"js",
+"Betankt wird mit Druck über einen Anschluss unter dem rechten Flügel; die Tanks entlüften über Ausgleichstanks und NACA-Einlässe.",
+"Pressure refuelling through a coupling under the right wing; the tanks vent through surge tanks and NACA inlets."
+],
+[
+"js",
+"Jet A-1: Gefrierpunkt höchstens −47 °C, Dichte rund 0,8 kg/l. Mit sinkender Temperatur steigt die Dichte.",
+"Jet A-1: freezing point at most −47 °C, density about 0.8 kg/l. The density rises as the temperature falls."
+],
+[
+"js",
+"Strahlpumpen (Ejector Pumps) fördern ohne bewegliche Teile: Ein Treibstrahl unter Druck reisst Kraftstoff mit.",
+"Ejector pumps work without moving parts: a motive flow under pressure entrains the fuel."
+],
+[
+"js",
+"Kraftstoff in den Flügeln entlastet die Flügelwurzel (Bending Relief); Mitteltanks werden darum zuerst verbraucht.",
+"Fuel in the wings relieves the wing root (bending relief); centre tanks are therefore used first."
+],
+[
+"js",
+"Tankentlüftung verhindert Über- und Unterdruck im Tank beim Steigen, Sinken und Betanken.",
+"Tank venting prevents overpressure and underpressure in the tank during climb, descent and refuelling."
+],
+[
+"js",
+"Hydraulik (ATA 29)",
+"Hydraulics (ATA 29)"
+],
+[
+"js",
+"Drei unabhängige Systeme. System 1 und 2 haben je eine triebwerksgetriebene Pumpe (EDP) und elektrische Pumpen, System 3 arbeitet nur elektrisch. Dazu kommen Power Transfer Units (PTU). Pumpen und PTU liefert Eaton.",
+"Three independent systems. Systems 1 and 2 each have an engine-driven pump (EDP) and electric pumps, system 3 is electric only. In addition there are power transfer units (PTU). Pumps and PTU are supplied by Eaton."
+],
+[
+"js",
+"System 1 (links) und System 2 (rechts) versorgen Spoiler, Steuerflächen, Fahrwerk, Bremsen und Bugradlenkung; System 3 sichert die Flugsteuerung ab.",
+"System 1 (left) and system 2 (right) supply spoilers, control surfaces, landing gear, brakes and nose wheel steering; system 3 backs up the flight controls."
+],
+[
+"js",
+"Behälter, Filter und Druckspeicher sitzen im Hydraulikschacht in der hinteren Bauchverkleidung.",
+"Reservoirs, filters and accumulators sit in the hydraulic bay in the rear belly fairing."
+],
+[
+"js",
+"Fällt ein Triebwerk aus, kann eine PTU Leistung von einem System ins andere übertragen, ohne dass Flüssigkeit ausgetauscht wird.",
+"If an engine fails, a PTU can transfer power from one system to the other without exchanging fluid."
+],
+[
+"js",
+"Nenndruck (E-Jets)",
+"Nominal pressure (E-Jets)"
+],
+[
+"js",
+"Pumpen",
+"Pumps"
+],
+[
+"js",
+"Gesetz von Pascal: Der Druck wirkt in einer eingeschlossenen Flüssigkeit in alle Richtungen gleich. Kraft = Druck × Fläche.",
+"Pascal's law: in an enclosed fluid the pressure acts equally in all directions. Force = pressure × area."
+],
+[
+"js",
+"Hydraulikflüssigkeit in Verkehrsflugzeugen ist meist Phosphatester (z. B. Skydrol): schwer entflammbar, greift Haut, Lack und Gummi an.",
+"Hydraulic fluid in airliners is usually phosphate ester (e.g. Skydrol): fire-resistant, attacks skin, paint and rubber."
+],
+[
+"js",
+"Behälter stehen unter Druck, damit die Pumpen nicht kavitieren. Druckspeicher (Akkumulatoren) dämpfen Druckspitzen und liefern Notdruck, etwa für die Parkbremse.",
+"Reservoirs are pressurised so that the pumps do not cavitate. Accumulators damp pressure peaks and provide emergency pressure, e.g. for the parking brake."
+],
+[
+"js",
+"Prioritätsventile versorgen bei tiefem Druck zuerst die Flugsteuerung.",
+"Priority valves supply the flight controls first when pressure is low."
+],
+[
+"js",
+"Elektrik (ATA 24)",
+"Electrical power (ATA 24)"
+],
+[
+"js",
+"Je ein Integrated Drive Generator (IDG) von Collins an jedem Triebwerk liefert Wechselstrom mit konstanter Frequenz, dazu der Generator der APU. Batterien und die Ram Air Turbine (RAT) sichern den Notbetrieb.",
+"An integrated drive generator (IDG) by Collins on each engine delivers constant-frequency AC, plus the APU generator. Batteries and the ram air turbine (RAT) cover emergency operation."
+],
+[
+"js",
+"Wechselstrom 115 V, 400 Hz für grosse Verbraucher; Gleichrichter (TRU) machen daraus 28 V Gleichstrom für Avionik und Steuerung.",
+"AC 115 V, 400 Hz for large consumers; transformer rectifier units (TRU) turn it into 28 V DC for avionics and controls."
+],
+[
+"js",
+"Am Boden versorgt das Bodenstromaggregat (GPU) das Flugzeug über die Steckdose vorne rechts.",
+"On the ground the ground power unit (GPU) supplies the aircraft through the receptacle at the front right."
+],
+[
+"js",
+"Fallen alle Generatoren aus, fährt die RAT aus und erzeugt im Fahrtwind Strom für die wichtigsten Verbraucher.",
+"If all generators fail, the RAT extends and generates power in the airflow for the most important consumers."
+],
+[
+"js",
+"Generatoren",
+"Generators"
+],
+[
+"js",
+"RAT, Batterien",
+"RAT, batteries"
+],
+[
+"js",
+"IDG: Ein Konstantdrehzahlgetriebe (CSD) hält die Generatordrehzahl und damit 400 Hz konstant, obwohl die Triebwerksdrehzahl schwankt.",
+"IDG: a constant speed drive (CSD) keeps the generator speed and thus 400 Hz constant although the engine speed varies."
+],
+[
+"js",
+"Ein IDG lässt sich im Cockpit mechanisch abkuppeln (z. B. bei tiefem Öldruck oder Übertemperatur); wieder einkuppeln nur am Boden.",
+"An IDG can be disconnected mechanically from the cockpit (e.g. for low oil pressure or overtemperature); it can only be reconnected on the ground."
+],
+[
+"js",
+"Die Generatorsteuerung (GCU) überwacht Spannung und Frequenz und trennt einen fehlerhaften Generator vom Netz.",
+"The generator control unit (GCU) monitors voltage and frequency and takes a faulty generator off line."
+],
+[
+"js",
+"Statischer Wechselrichter (Inverter): macht aus Batteriegleichstrom Notwechselstrom. Lastabwurf (Load Shedding) schützt die Notstromquellen.",
+"Static inverter: turns battery DC into emergency AC. Load shedding protects the emergency power sources."
+],
+[
+"js",
+"Zapfluft und Enteisung (ATA 36 / 30)",
+"Bleed air and ice protection (ATA 36 / 30)"
+],
+[
+"js",
+"Heisse Druckluft aus dem Triebwerksverdichter wird im Vorkühler mit Fan-Luft gekühlt und versorgt Klimaanlage, Flügel- und Triebwerksenteisung. Am Boden liefert die APU Zapfluft.",
+"Hot compressed air from the engine compressor is cooled with fan air in the precooler and supplies air conditioning, wing and engine anti-ice. On the ground the APU supplies bleed air."
+],
+[
+"js",
+"Je nach Schub kommt die Luft aus einer Niederdruck- oder Hochdruckstufe; Ventile regeln Druck und schalten um.",
+"Depending on thrust the air comes from a low-pressure or high-pressure stage; valves regulate the pressure and switch over."
+],
+[
+"js",
+"Die Flügelenteisung bläst heisse Luft in die Vorflügel und hält die Vorderkante eisfrei; die Einlauflippe der Triebwerke wird ebenso beheizt.",
+"The wing anti-ice blows hot air into the slats and keeps the leading edge free of ice; the engine inlet lip is heated the same way."
+],
+[
+"js",
+"Frontscheiben und Sonden werden elektrisch beheizt.",
+"Windshields and probes are heated electrically."
+],
+[
+"js",
+"Enteisung (De-Icing) entfernt vorhandenes Eis, Eisverhütung (Anti-Icing) verhindert die Bildung. Thermische Flügelenteisung mit Zapfluft ist Anti-Icing.",
+"De-icing removes existing ice, anti-icing prevents it from forming. Thermal wing ice protection with bleed air is anti-icing."
+],
+[
+"js",
+"Zapfluftlecks melden Überhitzungsdetektoren entlang der Leitungen (Bleed Leak).",
+"Bleed air leaks are reported by overheat detectors along the ducts (bleed leak)."
+],
+[
+"js",
+"Schon dünner Raureif auf dem Flügel senkt C_L max und den kritischen Anstellwinkel deutlich und erhöht die Stall-Geschwindigkeit.",
+"Even thin frost on the wing clearly lowers C_L max and the critical angle of attack and raises the stall speed."
+],
+[
+"js",
+"Zapfluftentnahme kostet Schub und erhöht den Verbrauch.",
+"Taking bleed air costs thrust and increases fuel burn."
+],
+[
+"js",
+"Klima und Kabinendruck (ATA 21)",
+"Air conditioning and pressurisation (ATA 21)"
+],
+[
+"js",
+"Zwei Klimaaggregate (Packs) von Liebherr in der Bauchverkleidung kühlen und trocknen die Zapfluft. In der Mischkammer kommt gefilterte Umluft dazu; das Ausflussventil regelt den Kabinendruck.",
+"Two air conditioning packs by Liebherr in the belly fairing cool and dry the bleed air. Filtered recirculated air is added in the mixing chamber; the outflow valve controls cabin pressure."
+],
+[
+"js",
+"Air Cycle Machine (Bootstrap): Wärmetauscher, Verdichter, zweiter Wärmetauscher, dann kühlt die Expansion in der Turbine die Luft stark ab; ein Wasserabscheider entfeuchtet.",
+"Air cycle machine (bootstrap): heat exchanger, compressor, second heat exchanger, then expansion in the turbine cools the air strongly; a water separator dries it."
+],
+[
+"js",
+"Stauluft (Ram Air) kühlt die Wärmetauscher.",
+"Ram air cools the heat exchangers."
+],
+[
+"js",
+"Das Ausflussventil lässt kontrolliert Luft entweichen: Schliesst es, steigt der Kabinendruck und die Kabinenhöhe sinkt.",
+"The outflow valve lets air escape in a controlled way: when it closes, cabin pressure rises and cabin altitude falls."
+],
+[
+"js",
+"Kabinenhöhe im Normalbetrieb höchstens 8000 ft (CS 25.841); ab 10 000 ft Kabinenhöhe kommt eine Warnung.",
+"Cabin altitude in normal operation at most 8000 ft (CS 25.841); a warning comes at 10,000 ft cabin altitude."
+],
+[
+"js",
+"Überdruckventile begrenzen die maximale Druckdifferenz, Unterdruckventile verhindern, dass der Aussendruck den Innendruck übersteigt.",
+"Safety valves limit the maximum pressure differential, negative pressure relief valves prevent outside pressure from exceeding inside pressure."
+],
+[
+"js",
+"Rund die Hälfte der Kabinenluft ist gefilterte Umluft (HEPA-Filter).",
+"About half of the cabin air is filtered recirculated air (HEPA filters)."
+],
+[
+"js",
+"Beim schnellen Druckverlust: Sauerstoffmasken auf, Notabstieg.",
+"In a rapid decompression: oxygen masks on, emergency descent."
+],
+[
+"js",
+"Sauerstoff (ATA 35)",
+"Oxygen (ATA 35)"
+],
+[
+"js",
+"Die Piloten atmen aus einer Sauerstoffflasche über Schnellanlegemasken. Für die Passagiere erzeugen chemische Generatoren über den Sitzreihen Sauerstoff.",
+"The pilots breathe from an oxygen cylinder through quick-donning masks. For the passengers chemical generators above the seat rows produce oxygen."
+],
+[
+"js",
+"Bei Druckverlust fallen die Passagiermasken automatisch aus den Service-Einheiten.",
+"On decompression the passenger masks drop automatically from the service units."
+],
+[
+"js",
+"Ziehen an der Maske zündet den Generator; er läuft bis zum Ende und lässt sich nicht abstellen.",
+"Pulling the mask fires the generator; it runs until it is exhausted and cannot be switched off."
+],
+[
+"js",
+"Besatzungsmasken (Diluter Demand): Stellungen Normal (Luftgemisch), 100 % und Emergency (Überdruck gegen Rauch).",
+"Crew masks (diluter demand): settings normal (air mix), 100 % and emergency (overpressure against smoke)."
+],
+[
+"js",
+"Passagiermasken fallen automatisch, wenn die Kabinenhöhe etwa 14 000 ft übersteigt.",
+"Passenger masks drop automatically when the cabin altitude exceeds about 14,000 ft."
+],
+[
+"js",
+"Chemische Generatoren werden sehr heiss und liefern je nach Auslegung rund 12 bis 22 Minuten Sauerstoff.",
+"Chemical generators get very hot and supply oxygen for about 12 to 22 minutes depending on the design."
+],
+[
+"js",
+"Zeit nutzbaren Bewusstseins (TUC), Richtwerte: FL250 3 bis 5 Minuten, FL350 30 bis 60 Sekunden, FL400 15 bis 20 Sekunden.",
+"Time of useful consciousness (TUC), guide values: FL250 3 to 5 minutes, FL350 30 to 60 seconds, FL400 15 to 20 seconds."
+],
+[
+"js",
+"Wasser und Abwasser (ATA 38)",
+"Water and waste (ATA 38)"
+],
+[
+"js",
+"Ein Frischwassertank versorgt Bordküchen und Waschbecken. Die Vakuumtoiletten fördern in einen Abwassertank, der am Boden über das Servicepanel geleert wird.",
+"A potable water tank supplies galleys and wash basins. The vacuum toilets feed a waste tank that is emptied on the ground through the service panel."
+],
+[
+"js",
+"Der Frischwassertank steht unter Druck, damit das Wasser ohne Pumpe zu den Zapfstellen fliesst.",
+"The potable water tank is pressurised so that the water flows to the taps without a pump."
+],
+[
+"js",
+"Grauwasser aus Waschbecken und Küchen läuft über beheizte Drainmasten ab.",
+"Grey water from wash basins and galleys drains through heated drain masts."
+],
+[
+"js",
+"Vakuumtoiletten nutzen im Flug den Druckunterschied zwischen Kabine und Aussenluft; am Boden und in geringer Höhe erzeugt ein Vakuumgenerator den Unterdruck.",
+"In flight vacuum toilets use the pressure difference between cabin and outside air; on the ground and at low altitude a vacuum generator creates the suction."
+],
+[
+"js",
+"Drainmasten sind beheizt, damit austretendes Wasser nicht gefriert und keine Eisbrocken abfallen.",
+"Drain masts are heated so that escaping water does not freeze and no lumps of ice fall off."
+],
+[
+"js",
+"Feuerschutz (ATA 26)",
+"Fire protection (ATA 26)"
+],
+[
+"js",
+"Meldeschleifen um Triebwerkskern und APU, Rauchmelder in Frachträumen und Toiletten. Löschflaschen für die Triebwerke (wahlweise links oder rechts entladbar), die APU und die Frachträume.",
+"Detection loops around the engine core and APU, smoke detectors in cargo holds and toilets. Fire bottles for the engines (dischargeable left or right), the APU and the cargo holds."
+],
+[
+"js",
+"Ziehen des Feuergriffs schliesst Kraftstoff-, Hydraulik- und Zapfluftventile, trennt den Generator und macht die Löschflaschen scharf.",
+"Pulling the fire handle closes fuel, hydraulic and bleed valves, disconnects the generator and arms the fire bottles."
+],
+[
+"js",
+"In der Kabine stehen Handfeuerlöscher bereit; die Abfallbehälter der Toiletten haben eigene Löscher.",
+"Hand-held fire extinguishers are ready in the cabin; the toilet waste bins have their own extinguishers."
+],
+[
+"js",
+"Brandklassen: A feste Stoffe, B Flüssigkeiten, C Gase, D Metalle (in Europa zusätzlich F: Speisefette).",
+"Fire classes: A solids, B liquids, C gases, D metals (in Europe also F: cooking fats)."
+],
+[
+"js",
+"Meldeschleifen: Ihr Widerstand oder ihre Kapazität ändert sich bei Hitze (Eutektikum) oder ein Gas dehnt sich aus und löst einen Druckschalter aus (pneumatisch).",
+"Detection loops: their resistance or capacitance changes with heat (eutectic), or a gas expands and trips a pressure switch (pneumatic)."
+],
+[
+"js",
+"Triebwerke und Frachträume werden traditionell mit Halon 1301 gelöscht, Handfeuerlöscher enthalten oft Halon 1211; neue Mittel ersetzen Halon schrittweise.",
+"Engines and cargo holds are traditionally extinguished with Halon 1301, hand-held extinguishers often contain Halon 1211; new agents are gradually replacing halon."
+],
+[
+"js",
+"Fahrwerk und Bremsen (ATA 32)",
+"Landing gear and brakes (ATA 32)"
+],
+[
+"js",
+"Hauptfahrwerk mit Schwinghebel (Trailing Link), fährt nach innen ein; lenkbares Bugfahrwerk mit Doppelrad fährt nach vorn ein. Bremsen elektrisch angesteuert (Brake-by-Wire) mit Antiblockiersystem.",
+"Main gear with trailing link, retracts inwards; steerable twin-wheel nose gear retracts forwards. Brakes electrically controlled (brake-by-wire) with anti-skid."
+],
+[
+"js",
+"Das Federbein (Oleo) federt mit Stickstoff und dämpft mit Öl, das durch Drosselbohrungen strömt.",
+"The shock strut (oleo) springs with nitrogen and damps with oil flowing through orifices."
+],
+[
+"js",
+"Fahrwerk und Bremsen werden hydraulisch betätigt; das Ausfahren funktioniert notfalls mit der Schwerkraft.",
+"Landing gear and brakes are operated hydraulically; if necessary the gear extends by gravity."
+],
+[
+"js",
+"Die Taste «Fahrwerk» unter Bewegen fährt es ein und aus.",
+"The «Gear» button under Move retracts and extends it."
+],
+[
+"js",
+"Reifen",
+"Tyres"
+],
+[
+"js",
+"Antiskid vergleicht die Raddrehzahl mit der Referenz und löst die Bremse, bevor ein Rad blockiert; Autobrake hält eine gewählte Verzögerung.",
+"Anti-skid compares wheel speed with the reference and releases the brake before a wheel locks; autobrake holds a selected deceleration."
+],
+[
+"js",
+"Notausfahren (Free Fall): Verriegelungen werden gelöst, Schwerkraft und Fahrtwind fahren das Fahrwerk aus.",
+"Emergency extension (free fall): the uplocks are released, gravity and airflow extend the gear."
+],
+[
+"js",
+"Reifen sind mit Stickstoff gefüllt; Schmelzsicherungen (Fusible Plugs) lassen bei heissen Bremsen Druck ab.",
+"Tyres are filled with nitrogen; fusible plugs release pressure when the brakes are hot."
+],
+[
+"js",
+"Dynamisches Aquaplaning ab etwa 9 · √p (kt, Reifendruck p in psi) beim drehenden Rad.",
+"Dynamic aquaplaning from about 9 · √p (kt, tyre pressure p in psi) with a rotating wheel."
+],
+[
+"js",
+"Lichter (ATA 33)",
+"Lights (ATA 33)"
+],
+[
+"js",
+"Positionslichter an den Flügelspitzen und am Heck, rote Beacons oben und unten, weisse Strobes, Lande-, Roll-, Logo- und Flügelinspektionslichter. Mit «Nacht» unter Ansicht leuchten sie.",
+"Navigation lights at the wingtips and the tail, red beacons on top and bottom, white strobes, landing, taxi, logo and wing inspection lights. With «Night» in View they light up."
+],
+[
+"js",
+"Das Beacon blinkt, solange die Triebwerke laufen (und davor beim Anlassen).",
+"The beacon flashes while the engines are running (and before, during start)."
+],
+[
+"js",
+"Das Flügelinspektionslicht strahlt die Vorderkante an, damit die Besatzung nachts Eis erkennt.",
+"The wing inspection light illuminates the leading edge so that the crew can see ice at night."
+],
+[
+"js",
+"Positionslichter: rot links und grün rechts über je 110°, weiss nach hinten über 140°.",
+"Navigation lights: red on the left and green on the right over 110° each, white to the rear over 140°."
+],
+[
+"js",
+"Antikollisionslichter: rote Beacons und weisse Strobes.",
+"Anti-collision lights: red beacons and white strobes."
+],
+[
+"js",
+"Notbeleuchtung mindestens 10 Minuten mit eigener Batterie, mit Wegmarkierung am Boden.",
+"Emergency lighting at least 10 minutes with its own battery, with floor path marking."
+],
+[
+"js",
+"Sensoren und Antennen (ATA 34 / 23)",
+"Sensors and antennas (ATA 34 / 23)"
+],
+[
+"js",
+"Pitot-, Statik- und Anstellwinkelsonden an der Nase, Temperatursonde, Eisdetektoren, dazu Antennen für Funk, Navigation, Transponder, TCAS, GPS und Satcom sowie das Wetterradar im Radom.",
+"Pitot, static and angle-of-attack probes on the nose, temperature probe, ice detectors, plus antennas for radio, navigation, transponder, TCAS, GPS and satcom, and the weather radar in the radome."
+],
+[
+"js",
+"Die Luftdaten gehen an die Luftdatenrechner (ADC), die Fahrt, Höhe, Machzahl und Vertikalgeschwindigkeit berechnen.",
+"The air data go to the air data computers (ADC), which calculate airspeed, altitude, Mach number and vertical speed."
+],
+[
+"js",
+"Die Anstellwinkelsonden liefern den Wert für Stall-Warnung und Flugbereichsschutz.",
+"The angle-of-attack probes provide the value for stall warning and flight envelope protection."
+],
+[
+"js",
+"Pitot misst den Gesamtdruck, die statischen Öffnungen den statischen Druck; der Fahrtmesser zeigt die Differenz (Staudruck).",
+"The pitot measures total pressure, the static ports static pressure; the airspeed indicator shows the difference (dynamic pressure)."
+],
+[
+"js",
+"Pitot verstopft, Drain offen: Fahrt fällt auf null. Pitot und Drain verstopft: Der Fahrtmesser verhält sich wie ein Höhenmesser.",
+"Pitot blocked, drain open: airspeed drops to zero. Pitot and drain blocked: the airspeed indicator behaves like an altimeter."
+],
+[
+"js",
+"Statik verstopft: Höhenmesser bleibt stehen, Variometer zeigt null, Fahrtmesser zeigt im Steigflug zu wenig und im Sinkflug zu viel.",
+"Static blocked: altimeter freezes, VSI shows zero, airspeed indicator under-reads in a climb and over-reads in a descent."
+],
+[
+"js",
+"Wetterradar im X-Band (rund 9,3 GHz) sieht Niederschlag, nicht Wolken; TCAS II gibt Ausweichempfehlungen nur vertikal; der ELT sendet auf 406 MHz und 121,5 MHz.",
+"Weather radar in X band (about 9.3 GHz) sees precipitation, not clouds; TCAS II gives resolution advisories only in the vertical; the ELT transmits on 406 MHz and 121.5 MHz."
+],
+[
+"js",
+"Hilfsturbine APU (ATA 49)",
+"Auxiliary power unit APU (ATA 49)"
+],
+[
+"js",
+"Pratt & Whitney APS2600[E] im Heckkonus (EASA-Kennblatt). Sie liefert Strom und Zapfluft am Boden, startet die Triebwerke und dient im Flug als Reserve.",
+"Pratt & Whitney APS2600[E] in the tail cone (EASA type certificate data sheet). It supplies power and bleed air on the ground, starts the engines and serves as a backup in flight."
+],
+[
+"js",
+"Die APU läuft mit konstanter Drehzahl und treibt einen Generator und einen Lastverdichter für die Zapfluft.",
+"The APU runs at constant speed and drives a generator and a load compressor for the bleed air."
+],
+[
+"js",
+"Beim Start öffnet die Einlassklappe; Taste «APU starten» unter Bewegen.",
+"On start the inlet flap opens; button «Start APU» under Move."
+],
+[
+"js",
+"Die APU ist eine kleine Gasturbine mit eigener Kraftstoffversorgung aus den Flügeltanks, eigener Brandmeldung und Löschflasche.",
+"The APU is a small gas turbine with its own fuel supply from the wing tanks, its own fire detection and fire bottle."
+],
+[
+"js",
+"Bei einem Brand am Boden schaltet sie automatisch ab.",
+"In case of a fire on the ground it shuts down automatically."
+],
+[
+"js",
+"APU-Zapfluft steht meist nur bis zu einer begrenzten Höhe zur Verfügung, der Generator auch höher.",
+"APU bleed air is usually only available up to a limited altitude, the generator also higher up."
+],
+[
+"js",
+"Türen und Notausgänge (ATA 52)",
+"Doors and emergency exits (ATA 52)"
+],
+[
+"js",
+"Passagiertüren L1 und L2 links, Servicetüren R1 und R2 rechts, je zwei Überflügel-Notausgänge pro Seite, zwei Frachttore rechts unten.",
+"Passenger doors L1 and L2 on the left, service doors R1 and R2 on the right, two overwing emergency exits per side, two cargo doors at the lower right."
+],
+[
+"js",
+"Die Passagiertüren schwenken nach aussen und vorn; die Frachttore öffnen nach oben. Taste «Türen öffnen» unter Bewegen.",
+"The passenger doors swing outwards and forwards; the cargo doors open upwards. Button «Open doors» under Move."
+],
+[
+"js",
+"Alle Türen auf Bodenhöhe haben eine Notrutsche.",
+"All floor-level doors have an escape slide."
+],
+[
+"js",
+"Steckertüren (Plug Doors) sind grösser als ihr Rahmen und werden vom Kabinendruck hineingepresst; im Flug lassen sie sich nicht öffnen.",
+"Plug doors are larger than their frame and are pressed in by cabin pressure; they cannot be opened in flight."
+],
+[
+"js",
+"Rutschen sind vor dem Rollen scharf (Armed) und nach dem Andocken entschärft (Disarmed).",
+"Slides are armed before taxiing and disarmed after docking."
+],
+[
+"js",
+"Überflügel-Notausgänge führen über den Flügel nach hinten zum Boden.",
+"Overwing emergency exits lead over the wing to the rear and down to the ground."
+],
+[
+"js",
+"Triebwerke PW1900G (ATA 71–80)",
+"Engines PW1900G (ATA 71–80)"
+],
+[
+"js",
+"Pratt & Whitney Getriebefan (PW1921G oder PW1923G laut EASA-Kennblatt). Im Modell vorerst ein Platzhalter; das Detailmodell folgt.",
+"Pratt & Whitney geared turbofan (PW1921G or PW1923G according to the EASA type certificate data sheet). For now a placeholder in the model; the detailed model will follow."
+],
+[
+"js",
+"Ein Untersetzungsgetriebe lässt den grossen Fan langsamer drehen als die Niederdruckturbine; beide arbeiten näher an ihrem besten Wirkungsgrad.",
+"A reduction gearbox lets the large fan turn more slowly than the low-pressure turbine; both work closer to their best efficiency."
+],
+[
+"js",
+"Der grösste Teil des Schubs kommt vom Mantelstrom des Fans.",
+"Most of the thrust comes from the fan's bypass flow."
+],
+[
+"js",
+"Hohes Nebenstromverhältnis senkt den spezifischen Verbrauch und den Lärm.",
+"A high bypass ratio lowers specific fuel consumption and noise."
+],
+[
+"js",
+"FADEC regelt das Triebwerk vollständig elektronisch; die Schubhebel geben nur den Sollwert vor.",
+"FADEC controls the engine fully electronically; the thrust levers only set the demand."
+],
+[
+"js",
+"Der Schub nimmt mit der Höhe (Dichte) und mit steigender Fluggeschwindigkeit ab.",
+"Thrust decreases with altitude (density) and with increasing airspeed."
+],
+[
+"js",
+"Zapfluft und Enteisung",
+"Bleed air and ice protection"
+],
+[
+"js",
+"Klima und Kabinendruck",
+"Air conditioning and pressurisation"
+],
+[
+"js",
+"Wasser und Abwasser",
+"Water and waste"
+],
+[
+"js",
+"Sensoren und Antennen",
+"Sensors and antennas"
+],
+[
+"js",
+"Türen und Notausgänge",
+"Doors and emergency exits"
+],
+[
+"js",
+"Triebwerke (Platzhalter)",
+"Engines (placeholder)"
+],
+[
+"js",
+"WebGL ist in diesem Browser nicht verfügbar.",
+"WebGL is not available in this browser."
+],
+[
+"js",
+"Länge 41,6 m",
+"Length 41.6 m"
+],
+[
+"js",
+"Spannweite 35,12 m",
+"Wingspan 35.12 m"
+],
+[
+"js",
+"Höhe 10,4 m bei 60 t",
+"Height 10.4 m at 60 t"
+],
+[
+"js",
+"Spurweite 6,74 m",
+"Track 6.74 m"
+],
+[
+"js",
+"Radstand 15,71 m",
+"Wheelbase 15.71 m"
+],
+[
+"js",
+"Höhenleitwerk",
+"Horizontal tail"
+],
+[
+"js",
+"Vorflügel",
+"Slats"
+],
+[
+"js",
+"Surge-Tank",
+"Surge tank"
+],
+[
+"js",
+"Batterien",
+"Batteries"
+],
+[
+"js",
+"Vorkühler",
+"Precooler"
+],
+[
+"js",
+"Crew-Sauerstoff",
+"Crew oxygen"
+],
+[
+"js",
+"Generatoren über den Sitzen",
+"Generators above the seats"
+],
+[
+"js",
+"Positionslicht rot",
+"Navigation light red"
+],
+[
+"js",
+"Positionslicht grün",
+"Navigation light green"
+],
+[
+"js",
+"Frachttor vorn",
+"Forward cargo door"
+],
+[
+"js",
+"Frachttor hinten",
+"Aft cargo door"
+],
+[
+"js",
+"Notausgänge",
+"Emergency exits"
+],
+[
+"js",
+"PW1900G (Platzhalter)",
+"PW1900G (placeholder)"
+],
+[
+"js",
+"Cockpit-Displays",
+"Cockpit displays"
+],
+[
+"js",
+"Sitze 2-2",
+"Seats 2-2"
+],
+[
+"js",
+"Druckschott vorn",
+"Forward pressure bulkhead"
+],
+[
+"js",
+"Druckschott hinten",
+"Aft pressure bulkhead"
+],
+[
+"js",
+"<li><button class=\"tg\" data-id=\"${L.id}\" aria-pressed=\"${L.on}\" style=\"--c:${L.c}\"><i></i><span><b>${L.n}</b><small>ATA ${L.ata}</small></span></button><button class=\"solo\" data-info=\"${L.id}\" aria-label=\"${L.n} erklären\">Info</button><button class=\"solo\" data-solo=\"${L.id}\" aria-label=\"Nur ${L.n} zeigen\">nur</button></li>",
+"<li><button class=\"tg\" data-id=\"${L.id}\" aria-pressed=\"${L.on}\" style=\"--c:${L.c}\"><i></i><span><b>${L.n}</b><small>ATA ${L.ata}</small></span></button><button class=\"solo\" data-info=\"${L.id}\" aria-label=\"Explain ${L.n}\">Info</button><button class=\"solo\" data-solo=\"${L.id}\" aria-label=\"Show only ${L.n}\">only</button></li>"
+],
+[
+"js",
+"Aussenhaut auf 30 % gestellt, damit das System sichtbar ist.",
+"Outer skin set to 30 % so that the system is visible."
+],
+[
+"js",
+"Übersicht",
+"Overview"
+],
+[
+"js",
+"Flügel",
+"Wing"
+],
+[
+"js",
+"Fahrwerk eingefahren",
+"Gear retracted"
+],
+[
+"js",
+"Türen schliessen",
+"Close doors"
+],
+[
+"js",
+"Kräfte und Gleichgewicht",
+"Forces and equilibrium"
+],
+[
+"js",
+"Im unbeschleunigten Flug heben sich die vier Kräfte auf. Der Auftrieb L steht senkrecht zur Anströmung, der Widerstand D parallel dazu, das Gewicht W zeigt immer zum Erdmittelpunkt und der Schub T wirkt entlang der Triebwerksachse. Stelle den Bahnwinkel γ ein: Im Steigflug muss der Schub einen Teil des Gewichts tragen.",
+"In unaccelerated flight the four forces cancel out. Lift L acts perpendicular to the relative airflow, drag D parallel to it, weight W always points towards the centre of the earth and thrust T acts along the engine axis. Set the flight path angle γ: in a climb the thrust has to carry part of the weight."
+],
+[
+"js",
+"Im stationären Steigflug ist der Auftrieb kleiner als das Gewicht; der Schub trägt den Rest.",
+"In a steady climb lift is smaller than weight; thrust carries the rest."
+],
+[
+"js",
+"Der Steigwinkel hängt vom Schubüberschuss ab, die Steigrate vom Leistungsüberschuss.",
+"The climb angle depends on excess thrust, the rate of climb on excess power."
+],
+[
+"js",
+"Im Gleitflug ohne Schub gilt tan γ = D / L: Der beste Gleitwinkel liegt bei maximalem L/D.",
+"In a glide without thrust tan γ = D / L: the best glide angle is at maximum L/D."
+],
+[
+"js",
+"Höhere Masse senkt Steigwinkel und Steigrate.",
+"Higher mass reduces climb angle and rate of climb."
+],
+[
+"js",
+"Anstellwinkel, Längsneigung und Bahnwinkel",
+"Angle of attack, pitch attitude and flight path angle"
+],
+[
+"js",
+"Der Anstellwinkel α (Angle of Attack) liegt zwischen der Profilsehne und der Anströmung. Die Längsneigung θ (Pitch) misst die Längsachse gegen den Horizont, der Bahnwinkel γ die Flugbahn gegen den Horizont. Im Modell dient die Rumpflängsachse als Bezug, der Einstellwinkel des Flügels ist vernachlässigt.",
+"The angle of attack α lies between the chord line and the relative airflow. The pitch attitude θ measures the longitudinal axis against the horizon, the flight path angle γ the flight path against the horizon. The model uses the fuselage longitudinal axis as reference; the wing angle of incidence is neglected."
+],
+[
+"js",
+"Einstellwinkel (Angle of Incidence): fester Winkel zwischen Flügelsehne und Rumpflängsachse",
+"Angle of incidence: fixed angle between wing chord and fuselage longitudinal axis"
+],
+[
+"js",
+"Der Auftrieb hängt vom Anstellwinkel ab, nicht von der Längsneigung.",
+"Lift depends on the angle of attack, not on the pitch attitude."
+],
+[
+"js",
+"Mit gleichem α ist θ im Steigflug grösser; im Sinkflug kann die Nase trotz positivem α unter dem Horizont liegen.",
+"With the same α, θ is larger in a climb; in a descent the nose can be below the horizon despite a positive α."
+],
+[
+"js",
+"Ein Flugzeug kann bei jeder Längsneigung und jeder Geschwindigkeit überziehen, sobald α den kritischen Wert überschreitet.",
+"An aircraft can stall at any pitch attitude and any speed as soon as α exceeds the critical value."
+],
+[
+"js",
+"Die Anströmung (relativer Wind) ist parallel und entgegengesetzt zur Flugbahn.",
+"The relative airflow (relative wind) is parallel and opposite to the flight path."
+],
+[
+"js",
+"Auftrieb und Auftriebskurve",
+"Lift and the lift curve"
+],
+[
+"js",
+"Über der gewölbten Oberseite strömt die Luft schneller, der statische Druck sinkt (Bernoulli). Gleichzeitig lenkt der Flügel die Luft nach unten ab (Newton). Der Auftriebsbeiwert C<sub>L</sub> steigt fast linear mit dem Anstellwinkel bis zum Maximum C<sub>L,max</sub> beim kritischen Anstellwinkel. Achte im Profilschnitt auf den Sog über der Oberseite und den Abwind hinter dem Flügel.",
+"Over the cambered upper surface the air flows faster and the static pressure drops (Bernoulli). At the same time the wing deflects the air downwards (Newton). The lift coefficient C<sub>L</sub> rises almost linearly with the angle of attack up to the maximum C<sub>L,max</sub> at the critical angle of attack. In the aerofoil section, watch the suction over the upper surface and the downwash behind the wing."
+],
+[
+"js",
+"q = ½ · ρ · V² (dynamischer Druck, entspricht der IAS)",
+"q = ½ · ρ · V² (dynamic pressure, corresponds to IAS)"
+],
+[
+"js",
+"C<sub>L</sub> = a · (α − α<sub>0</sub>) bis kurz vor C<sub>L,max</sub>",
+"C<sub>L</sub> = a · (α − α<sub>0</sub>) up to just below C<sub>L,max</sub>"
+],
+[
+"js",
+"Doppelte Geschwindigkeit ergibt bei gleichem α den vierfachen Auftrieb.",
+"Twice the speed gives four times the lift at the same α."
+],
+[
+"js",
+"Mehr Masse braucht mehr α oder mehr IAS: Die Geschwindigkeit für gleiches α steigt mit √W.",
+"More mass needs more α or more IAS: the speed for the same α rises with √W."
+],
+[
+"js",
+"In der Höhe bleibt für gleiches α die IAS gleich, die TAS steigt.",
+"At altitude the IAS for the same α stays the same, the TAS increases."
+],
+[
+"js",
+"Ein gewölbtes Profil trägt schon bei α = 0; der Nullauftriebswinkel α<sub>0</sub> ist negativ.",
+"A cambered aerofoil produces lift even at α = 0; the zero-lift angle α<sub>0</sub> is negative."
+],
+[
+"js",
+"Druckpunkt (CP) und Neutralpunkt (AC)",
+"Centre of pressure (CP) and aerodynamic centre (AC)"
+],
+[
+"js",
+"Der Druckpunkt (Centre of Pressure) ist der Angriffspunkt der resultierenden Luftkraft. Beim gewölbten Profil wandert er mit zunehmendem Anstellwinkel nach vorn und mit abnehmendem nach hinten. Der Neutralpunkt der Tragfläche (Aerodynamic Centre) bei rund 25 % der mittleren aerodynamischen Flügeltiefe (MAC) bleibt im Unterschall fest: Um ihn ändert sich das Moment mit α nicht.",
+"The centre of pressure is the point where the resultant aerodynamic force acts. On a cambered aerofoil it moves forward as the angle of attack increases and aft as it decreases. The aerodynamic centre of the wing at about 25 % of the mean aerodynamic chord (MAC) stays fixed in subsonic flow: about it the moment does not change with α."
+],
+[
+"js",
+"C<sub>M,AC</sub> < 0 bei positiver Wölbung (kopflastig)",
+"C<sub>M,AC</sub> < 0 with positive camber (nose-down)"
+],
+[
+"js",
+"MAC (Modell): 3,67 m",
+"MAC (model): 3.67 m"
+],
+[
+"js",
+"Steigendes α bis zum Stall: CP wandert nach vorn. Sinkendes α: CP wandert nach hinten.",
+"Increasing α up to the stall: CP moves forward. Decreasing α: CP moves aft."
+],
+[
+"js",
+"Beim Stall wandert der CP nach hinten, das Flugzeug senkt die Nase.",
+"At the stall the CP moves aft and the aircraft pitches nose-down."
+],
+[
+"js",
+"Weil das Moment um den AC konstant ist, rechnet man Stabilität mit dem Neutralpunkt, nicht mit dem CP.",
+"Because the moment about the AC is constant, stability is calculated with the aerodynamic centre, not with the CP."
+],
+[
+"js",
+"Beim symmetrischen Profil fallen CP und AC bei etwa 25 % zusammen.",
+"On a symmetrical aerofoil CP and AC coincide at about 25 %."
+],
+[
+"js",
+"Widerstand und Geschwindigkeit",
+"Drag and speed"
+],
+[
+"js",
+"Der Gesamtwiderstand setzt sich aus parasitärem Widerstand (Form-, Reibungs- und Interferenzwiderstand), der mit V² wächst, und induziertem Widerstand zusammen, der mit 1/V² sinkt. Wo beide gleich gross sind, ist der Gesamtwiderstand minimal: bei V<sub>MD</sub>, dem besten Verhältnis L/D. Fahre Klappen und Fahrwerk aus und beobachte die Kurve.",
+"Total drag is made up of parasite drag (form, friction and interference drag), which grows with V², and induced drag, which falls with 1/V². Where both are equal, total drag is at its minimum: at V<sub>MD</sub>, the best lift-to-drag ratio L/D. Extend flaps and landing gear and watch the curve."
+],
+[
+"js",
+"Induziert ~ 1/V², parasitär ~ V²",
+"Induced ~ 1/V², parasite ~ V²"
+],
+[
+"js",
+"Bei V<sub>MD</sub> sind induzierter und parasitärer Widerstand gleich gross, L/D ist maximal.",
+"At V<sub>MD</sub> induced and parasite drag are equal and L/D is at its maximum."
+],
+[
+"js",
+"Höhere Masse erhöht den induzierten Widerstand und verschiebt V<sub>MD</sub> zu höherer IAS.",
+"Higher mass increases induced drag and moves V<sub>MD</sub> to a higher IAS."
+],
+[
+"js",
+"Klappen und Fahrwerk erhöhen den parasitären Widerstand und senken V<sub>MD</sub>.",
+"Flaps and landing gear increase parasite drag and lower V<sub>MD</sub>."
+],
+[
+"js",
+"Unter V<sub>MD</sub> ist der Flug geschwindigkeitsinstabil (Back Side of the Drag Curve).",
+"Below V<sub>MD</sub> the flight is speed-unstable (back side of the drag curve)."
+],
+[
+"js",
+"Induzierter Widerstand entsteht durch Randwirbel und Abwind; grosse Streckung senkt ihn (E195-E2 rund 12).",
+"Induced drag comes from wingtip vortices and downwash; a high aspect ratio reduces it (E195-E2 about 12)."
+],
+[
+"js",
+"Überziehen (Stall)",
+"Stall"
+],
+[
+"js",
+"Überschreitet der Anstellwinkel den kritischen Wert, löst die Strömung auf der Oberseite ab. Der Auftrieb bricht ein, der Widerstand steigt stark und der Druckpunkt wandert nach hinten. Vorher warnen Stick Shaker und Buffeting; die E2 begrenzt den Anstellwinkel zusätzlich im Fly-by-Wire. Ziehe α über den kritischen Wert.",
+"When the angle of attack exceeds the critical value, the flow separates on the upper surface. Lift collapses, drag rises sharply and the centre of pressure moves aft. Before that, the stick shaker and buffeting warn; the E2 also limits the angle of attack in the fly-by-wire. Pull α beyond the critical value."
+],
+[
+"js",
+"V<sub>S</sub> im Kurvenflug = V<sub>S</sub> · √n",
+"V<sub>S</sub> in a turn = V<sub>S</sub> · √n"
+],
+[
+"js",
+"Der Stall hängt nur vom Anstellwinkel ab, nicht von Geschwindigkeit oder Lage.",
+"The stall depends only on the angle of attack, not on speed or attitude."
+],
+[
+"js",
+"Mehr Masse und mehr Lastvielfaches erhöhen V<sub>S</sub>; der kritische Anstellwinkel bleibt gleich.",
+"More mass and a higher load factor increase V<sub>S</sub>; the critical angle of attack stays the same."
+],
+[
+"js",
+"Ein vorderer Schwerpunkt erhöht V<sub>S</sub> (mehr Abtrieb am Höhenleitwerk).",
+"A forward centre of gravity increases V<sub>S</sub> (more downforce on the tailplane)."
+],
+[
+"js",
+"Recovery: Anstellwinkel verringern, Flügel horizontal, dann Schub anpassen.",
+"Recovery: reduce the angle of attack, level the wings, then adjust thrust."
+],
+[
+"js",
+"Gepfeilte Flügel neigen zum Tip Stall mit Aufbäumen (Pitch-up); Schränkung und Vorflügel wirken dagegen.",
+"Swept wings tend to tip-stall with pitch-up; washout and slats counteract this."
+],
+[
+"js",
+"Hochauftrieb: Klappen und Vorflügel",
+"High lift: flaps and slats"
+],
+[
+"js",
+"Landeklappen erhöhen Wölbung und Fläche und damit C<sub>L,max</sub>, die Überziehgeschwindigkeit sinkt. Vorflügel (Slats) führen energiereiche Luft über die Oberseite und verzögern die Ablösung, so dass ein grösserer kritischer Anstellwinkel möglich wird. Im Profilschnitt wächst mit den Klappen die Wölbung.",
+"Flaps increase camber and area and thus C<sub>L,max</sub>; the stall speed falls. Slats lead energetic air over the upper surface and delay separation, so a larger critical angle of attack becomes possible. In the aerofoil section the camber grows with the flaps."
+],
+[
+"js",
+"Vorflügel: kritischer α ↑, C<sub>L,max</sub> ↑",
+"Slats: critical α ↑, C<sub>L,max</sub> ↑"
+],
+[
+"js",
+"Gleiches C<sub>L</sub> mit Klappen: kleineres α, tiefere Nase",
+"Same C<sub>L</sub> with flaps: smaller α, lower nose"
+],
+[
+"js",
+"Klappen senken V<sub>S</sub> und damit Start- und Anfluggeschwindigkeiten.",
+"Flaps lower V<sub>S</sub> and thus take-off and approach speeds."
+],
+[
+"js",
+"Landeklappen erhöhen den Widerstand stark; Startstellungen sind ein Kompromiss zwischen Auftrieb und Widerstand.",
+"Landing flaps increase drag strongly; take-off settings are a compromise between lift and drag."
+],
+[
+"js",
+"Klappen ausfahren erzeugt meist ein kopflastiges Moment (CP wandert nach hinten).",
+"Extending flaps usually creates a nose-down moment (CP moves aft)."
+],
+[
+"js",
+"Die E2 hat sieben Hebelstellungen 0 bis FULL; die Werte im Modell sind vereinfacht.",
+"The E2 has seven lever positions 0 to FULL; the values in the model are simplified."
+],
+[
+"js",
+"Kurvenflug und Lastvielfaches",
+"Turning flight and load factor"
+],
+[
+"js",
+"In der Kurve kippt der Auftrieb mit der Querneigung φ. Seine senkrechte Komponente trägt das Gewicht, die waagrechte zieht das Flugzeug in die Kurve (Zentripetalkraft). Darum muss der Auftrieb grösser sein als das Gewicht: Das Lastvielfache n steigt, und mit ihm die Überziehgeschwindigkeit.",
+"In a turn the lift tilts with the bank angle φ. Its vertical component carries the weight, the horizontal one pulls the aircraft into the turn (centripetal force). Therefore lift must be greater than weight: the load factor n rises, and with it the stall speed."
+],
+[
+"js",
+"Der Kurvenradius wächst mit dem Quadrat der TAS; die Drehrate sinkt mit steigender TAS.",
+"The turn radius grows with the square of the TAS; the rate of turn falls as TAS increases."
+],
+[
+"js",
+"Für die Höhe in der Kurve braucht es mehr α und mehr Schub.",
+"Holding altitude in a turn needs more α and more thrust."
+],
+[
+"js",
+"Grenzlastvielfaches nach CS-25: +2,5 g und −1 g (Klappen eingefahren).",
+"Limit load factors per CS-25: +2.5 g and −1 g (flaps retracted)."
+],
+[
+"js",
+"Längsstabilität: Schwerpunkt und Neutralpunkt",
+"Longitudinal stability: centre of gravity and neutral point"
+],
+[
+"js",
+"Ein Flugzeug ist statisch längsstabil, wenn es nach einer Störung von selbst zum ursprünglichen Anstellwinkel zurückkehrt. Dafür muss der Schwerpunkt (CG) vor dem Neutralpunkt (NP) des ganzen Flugzeugs liegen. Der Abstand heisst Stabilitätsmass (Static Margin). Das Höhenleitwerk trägt die Last, die das Moment um den Schwerpunkt ausgleicht.",
+"An aircraft is statically stable in pitch if it returns by itself to the original angle of attack after a disturbance. For this, the centre of gravity (CG) must lie ahead of the neutral point (NP) of the whole aircraft. The distance is called the static margin. The tailplane carries the load that balances the moment about the centre of gravity."
+],
+[
+"js",
+"Stabilitätsmass = x<sub>NP</sub> − x<sub>CG</sub> (in % MAC)",
+"Static margin = x<sub>NP</sub> − x<sub>CG</sub> (in % MAC)"
+],
+[
+"js",
+"Vorderer CG: stabiler, höhere Steuerkräfte, mehr Abtrieb am Höhenleitwerk, mehr Widerstand und Verbrauch, höheres V<sub>S</sub>.",
+"Forward CG: more stable, higher control forces, more downforce on the tailplane, more drag and fuel burn, higher V<sub>S</sub>."
+],
+[
+"js",
+"Hinterer CG: weniger stabil, leichtere Steuerung, weniger Trimmwiderstand. Hinter dem NP ist das Flugzeug instabil.",
+"Aft CG: less stable, lighter controls, less trim drag. Behind the NP the aircraft is unstable."
+],
+[
+"js",
+"Die hintere CG-Grenze sichert die Mindeststabilität, die vordere die Steuerbarkeit beim Abheben und Abfangen.",
+"The aft CG limit ensures minimum stability, the forward one controllability at rotation and flare."
+],
+[
+"js",
+"Im Modell liegt der Neutralpunkt des Flugzeugs bei 48 % MAC.",
+"In the model the neutral point of the aircraft is at 48 % MAC."
+],
+[
+"js",
+"Hochgeschwindigkeit: Machzahl und Verdichtungsstoss",
+"High speed: Mach number and shock wave"
+],
+[
+"js",
+"Über der Oberseite wird die Luft beschleunigt. Ab der kritischen Machzahl M<sub>crit</sub> erreicht sie dort lokal Schallgeschwindigkeit. Es entsteht ein Überschallgebiet, das mit einem Verdichtungsstoss endet. Der Stoss erzeugt Wellenwiderstand und kann die Grenzschicht ablösen: Hochgeschwindigkeits-Buffet.",
+"The air is accelerated over the upper surface. From the critical Mach number M<sub>crit</sub> it reaches the speed of sound locally. A supersonic region forms that ends in a shock wave. The shock creates wave drag and can separate the boundary layer: high-speed buffet."
+],
+[
+"js",
+"M<sub>crit</sub> sinkt mit steigendem C<sub>L</sub>",
+"M<sub>crit</sub> falls as C<sub>L</sub> increases"
+],
+[
+"js",
+"Drag Divergence: C<sub>D</sub> steigt kurz über M<sub>crit</sub> steil an",
+"Drag divergence: C<sub>D</sub> rises steeply just above M<sub>crit</sub>"
+],
+[
+"js",
+"Die Schallgeschwindigkeit hängt nur von der Temperatur ab: 661 kt in Meereshöhe, 573 kt ab FL 361 (ISA).",
+"The speed of sound depends only on temperature: 661 kt at sea level, 573 kt from FL 361 (ISA)."
+],
+[
+"js",
+"Pfeilung erhöht M<sub>crit</sub>, weil nur die Komponente senkrecht zur Vorderkante zählt (M · cos Λ).",
+"Sweep raises M<sub>crit</sub> because only the component perpendicular to the leading edge counts (M · cos Λ)."
+],
+[
+"js",
+"Superkritische Profile mit flacher Oberseite schwächen den Stoss ab.",
+"Supercritical aerofoils with a flat upper surface weaken the shock."
+],
+[
+"js",
+"Bei konstanter IAS steigt die Machzahl im Steigflug; über der Crossover-Höhe begrenzt M<sub>MO</sub> statt V<sub>MO</sub>.",
+"At constant IAS the Mach number rises in a climb; above the crossover altitude M<sub>MO</sub> limits instead of V<sub>MO</sub>."
+],
+[
+"js",
+"Über M<sub>crit</sub> wandert der Stoss auf der Oberseite mit steigender Machzahl nach hinten, der Druckpunkt folgt ihm. Am gepfeilten Flügel verliert zudem der innere Teil zuerst Auftrieb und der Abwind am Höhenleitwerk ändert sich. Es entsteht ein kopflastiges Moment: Die Nase senkt sich, das Flugzeug wird schneller und der Effekt verstärkt sich (Tuck Under). Schalte die Mach-Trimmung aus.",
+"Above M<sub>crit</sub> the shock on the upper surface moves aft as the Mach number rises, and the centre of pressure follows it. On a swept wing the inner part also loses lift first and the downwash at the tailplane changes. A nose-down moment results: the nose drops, the aircraft speeds up and the effect grows (tuck under). Switch the Mach trim off."
+],
+[
+"js",
+"M > M<sub>crit</sub> → CP wandert nach hinten → kopflastiges Moment",
+"M > M<sub>crit</sub> → CP moves aft → nose-down moment"
+],
+[
+"js",
+"Mach Trim: trimmt mit steigender Machzahl automatisch schwanzlastig",
+"Mach trim: trims nose-up automatically as the Mach number rises"
+],
+[
+"js",
+"Andere Namen: High Speed Tuck, Tuck Under.",
+"Other names: high-speed tuck, tuck under."
+],
+[
+"js",
+"Gegenmittel ist der Mach Trimmer; bei Fly-by-Wire wie der E2 übernimmt das die Flugsteuerung.",
+"The remedy is the Mach trimmer; with fly-by-wire like on the E2 the flight controls do this."
+],
+[
+"js",
+"Stösse an Steuerflächen verringern deren Wirkung; Querruder können durch Flügeltorsion sogar umkehren (Aileron Reversal).",
+"Shocks on control surfaces reduce their effectiveness; ailerons can even reverse through wing torsion (aileron reversal)."
+],
+[
+"js",
+"Ausprobieren: Mach-Trimmung aus, Machzahl über 0,80 erhöhen.",
+"Try it: switch Mach trim off and increase the Mach number above 0.80."
+],
+[
+"js",
+"Buffet-Grenzen und Coffin Corner",
+"Buffet limits and coffin corner"
+],
+[
+"js",
+"Bei tiefer Machzahl begrenzt das Überziehen (Low Speed Buffet), bei hoher der Verdichtungsstoss (High Speed Buffet). Mit zunehmender Höhe braucht es für den gleichen Auftrieb ein grösseres C<sub>L</sub>, die beiden Grenzen rücken zusammen. Wo sie sich treffen, liegt die aerodynamische Gipfelhöhe: die Coffin Corner.",
+"At low Mach number the stall is the limit (low-speed buffet), at high Mach number the shock wave (high-speed buffet). With increasing altitude a larger C<sub>L</sub> is needed for the same lift, so the two limits move closer together. Where they meet lies the aerodynamic ceiling: the coffin corner."
+],
+[
+"js",
+"1,3-g-Buffetmarge: Reserve für Böen und rund 40° Querneigung",
+"1.3 g buffet margin: reserve for gusts and about 40° of bank"
+],
+[
+"js",
+"Mehr Masse oder mehr Querneigung verkleinern das Fenster",
+"More mass or more bank make the window smaller"
+],
+[
+"js",
+"Die optimale Reiseflughöhe liegt meist unter der 1,3-g-Grenze.",
+"The optimum cruise altitude is usually below the 1.3 g limit."
+],
+[
+"js",
+"In der Coffin Corner führt Langsamwerden zum Stall, Schnellerwerden zum Stoss-Buffet.",
+"In the coffin corner slowing down leads to the stall, speeding up to shock buffet."
+],
+[
+"js",
+"Querneigung erhöht n und damit beide Buffet-Grenzen; in grosser Höhe gelten deshalb Bank-Limits.",
+"Bank increases n and thus both buffet limits; that is why bank limits apply at high altitude."
+],
+[
+"js",
+"Buffet-Onset-Diagramme im Flughandbuch verbinden Masse, CG, Höhe und Lastvielfaches.",
+"Buffet onset charts in the flight manual combine mass, CG, altitude and load factor."
+],
+[
+"js",
+"Steuerung um die drei Achsen",
+"Control about the three axes"
+],
+[
+"js",
+"Das Flugzeug dreht um drei Achsen durch den Schwerpunkt: um die Längsachse (Rollen, mit Querrudern und Mehrfunktions-Spoilern), die Querachse (Nicken, mit Höhenruder und trimmbarer Höhenflosse) und die Hochachse (Gieren, mit dem Seitenruder). Bewege die Steuer und beobachte die Flächen.",
+"The aircraft rotates about three axes through the centre of gravity: the longitudinal axis (roll, with ailerons and multifunction spoilers), the lateral axis (pitch, with elevator and trimmable horizontal stabiliser) and the vertical axis (yaw, with the rudder). Move the controls and watch the surfaces."
+],
+[
+"js",
+"Rollen: Querruder und Spoiler",
+"Roll: ailerons and spoilers"
+],
+[
+"js",
+"Nicken: Höhenruder, Trimm über die Höhenflosse (THS)",
+"Pitch: elevator, trim with the horizontal stabiliser (THS)"
+],
+[
+"js",
+"Gieren: Seitenruder, Gierdämpfer (Yaw Damper)",
+"Yaw: rudder, yaw damper"
+],
+[
+"js",
+"Negatives Wendemoment (Adverse Yaw): Das nach unten ausgeschlagene Querruder erzeugt mehr induzierten Widerstand, die Nase giert aus der Kurve. Gegenmittel: Differentialquerruder, Spoiler, Seitenruder.",
+"Adverse yaw: the down-going aileron creates more induced drag, the nose yaws out of the turn. Remedies: differential ailerons, spoilers, rudder."
+],
+[
+"js",
+"Spoiler auf der kurveninneren Seite helfen beim Rollen und erzeugen dabei ein günstiges Giermoment.",
+"Spoilers on the inside of the turn help in roll and create a favourable yawing moment."
+],
+[
+"js",
+"Die Trimmung entlastet die Steuerkräfte, ändert aber die Stabilität nicht.",
+"Trim relieves the control forces but does not change stability."
+],
+[
+"js",
+"Sekundäreffekte: Gieren erzeugt Rollen, Rollen erzeugt Gieren.",
+"Secondary effects: yaw causes roll, roll causes yaw."
+],
+[
+"js",
+"Anstellwinkel α",
+"Angle of attack α"
+],
+[
+"js",
+"Bahnwinkel γ",
+"Flight path angle γ"
+],
+[
+"js",
+"Querneigung φ",
+"Bank angle φ"
+],
+[
+"js",
+"T Leerlauf",
+"T idle"
+],
+[
+"js",
+"L · sin φ (Zentripetalkraft)",
+"L · sin φ (centripetal force)"
+],
+[
+"js",
+"T, D und L_H fünffach vergrössert",
+"T, D and L_H enlarged five times"
+],
+[
+"js",
+"Längsachse",
+"Longitudinal axis"
+],
+[
+"js",
+"Anströmung",
+"Relative airflow"
+],
+[
+"js",
+"Längsachse: Rollen",
+"Longitudinal axis: roll"
+],
+[
+"js",
+"Querachse: Nicken",
+"Lateral axis: pitch"
+],
+[
+"js",
+"Hochachse: Gieren",
+"Vertical axis: yaw"
+],
+[
+"js",
+"Strömungsabriss (Stall): Anstellwinkel verringern",
+"Stall: reduce the angle of attack"
+],
+[
+"js",
+"Hochgeschwindigkeits-Buffet",
+"High-speed buffet"
+],
+[
+"js",
+"Buffet: kurz vor dem Stall",
+"Buffet: just before the stall"
+],
+[
+"js",
+"Nahe an der Buffet-Grenze",
+"Close to the buffet limit"
+],
+[
+"js",
+"Stick Shaker: nahe am kritischen Anstellwinkel",
+"Stick shaker: close to the critical angle of attack"
+],
+[
+"js",
+"Über M<sub>MO</sub> 0,82",
+"Above M<sub>MO</sub> 0.82"
+],
+[
+"js",
+"Mach Tuck: die Nase senkt sich",
+"Mach tuck: the nose drops"
+],
+[
+"js",
+"Mach-Trimmung gleicht aus (Höhenruder hoch)",
+"Mach trim compensates (elevator up)"
+],
+[
+"js",
+"Leerlauf reicht nicht: Luftbremse nötig",
+"Idle is not enough: speed brake needed"
+],
+[
+"js",
+"Stab.",
+"Margin"
+],
+[
+"js",
+"<text x=\"6\" y=\"${cy+62}\" class=\"ft\">Anströmung</text>",
+"<text x=\"6\" y=\"${cy+62}\" class=\"ft\">Relative airflow</text>"
+],
+[
+"js",
+"<text x=\"${Wd-8}\" y=\"18\" class=\"ft bad\" text-anchor=\"end\">Strömung abgelöst</text>",
+"<text x=\"${Wd-8}\" y=\"18\" class=\"ft bad\" text-anchor=\"end\">Flow separated</text>"
+],
+[
+"js",
+"Klappen",
+"Flaps"
+],
+[
+"js",
+"Auftriebsbeiwert C<sub>L</sub> über Anstellwinkel α",
+"Lift coefficient C<sub>L</sub> against angle of attack α"
+],
+[
+"js",
+"Lage von CP und AC in % MAC über α",
+"Position of CP and AC in % MAC against α"
+],
+[
+"js",
+"Druckpunkt CP",
+"Centre of pressure CP"
+],
+[
+"js",
+"Neutralpunkt AC",
+"Aerodynamic centre AC"
+],
+[
+"js",
+"parasitär",
+"parasite"
+],
+[
+"js",
+"Widerstand in kN über IAS in kt (Horizontalflug)",
+"Drag in kN against IAS in kt (level flight)"
+],
+[
+"js",
+"Lastvielfaches n",
+"Load factor n"
+],
+[
+"js",
+"Faktor für V_S (√n)",
+"Factor for V_S (√n)"
+],
+[
+"js",
+"Lastvielfaches und Überziehfaktor über Querneigung",
+"Load factor and stall factor against bank angle"
+],
+[
+"js",
+"Höhenleitwerkslast L<sub>H</sub> in kN über Schwerpunkt (% MAC)",
+"Tailplane load L<sub>H</sub> in kN against centre of gravity (% MAC)"
+],
+[
+"js",
+"Buffet-Grenzen: Flugfläche über Machzahl (",
+"Buffet limits: flight level against Mach number ("
+],
+[
+"js",
+"<div class=\"ctl one\"><label>Klappen und Vorflügel</label><div class=\"seg\" id=\"pfFlap\" role=\"group\" aria-label=\"Klappenstellung\">${FLAPS.map((f,j)=>",
+"<div class=\"ctl one\"><label>Flaps and slats</label><div class=\"seg\" id=\"pfFlap\" role=\"group\" aria-label=\"Flap setting\">${FLAPS.map((f,j)=>"
+],
+[
+"js",
+"Kräfte",
+"Forces"
+],
+[
+"js",
+"CG und CP",
+"CG and CP"
+],
+[
+"js",
+"Strömung",
+"Flow"
+],
+[
+"js",
+"Schräg",
+"Oblique"
+],
+[
+"js",
+"APU-Abgasaustritt",
+"APU exhaust"
+],
+[
+"js",
+"APU-Einlass",
+"APU inlet"
+],
+[
+"js",
+"APU-Kraftstoffleitung",
+"APU fuel line"
+],
+[
+"js",
+"APU-Lufteinlass",
+"APU air inlet"
+],
+[
+"js",
+"APU-Zapfluft",
+"APU bleed air"
+],
+[
+"js",
+"APU-Zapfluftleitung",
+"APU bleed duct"
+],
+[
+"js",
+"Abwassertank",
+"Waste tank"
+],
+[
+"js",
+"Ausflussventil",
+"Outflow valve"
+],
+[
+"js",
+"Bodenspoiler",
+"Ground spoilers"
+],
+[
+"js",
+"Bodenstromanschluss",
+"Ground power receptacle"
+],
+[
+"js",
+"Branddetektion",
+"Fire detection"
+],
+[
+"js",
+"Bugfahrwerk",
+"Nose landing gear"
+],
+[
+"js",
+"Cockpitfenster",
+"Cockpit windows"
+],
+[
+"js",
+"DME-Antenne",
+"DME antenna"
+],
+[
+"js",
+"Drainmast",
+"Drain mast"
+],
+[
+"js",
+"Drehrate",
+"Rate of turn"
+],
+[
+"js",
+"Druckbetankungsanschluss",
+"Pressure refuelling coupling"
+],
+[
+"js",
+"Druckrumpf",
+"Pressure fuselage"
+],
+[
+"js",
+"Eisdetektor",
+"Ice detector"
+],
+[
+"js",
+"Elektrik",
+"Electrics"
+],
+[
+"js",
+"Fahrwerk",
+"Landing gear"
+],
+[
+"js",
+"Feuerschutz",
+"Fire protection"
+],
+[
+"js",
+"Flugbahn",
+"Flight path"
+],
+[
+"js",
+"Flugsteuerung",
+"Flight controls"
+],
+[
+"js",
+"Flugsteuerungsrechner",
+"Flight control computers"
+],
+[
+"js",
+"Fly-by-Wire-Signalleitungen",
+"Fly-by-wire signal lines"
+],
+[
+"js",
+"Frischwasser",
+"Potable water"
+],
+[
+"js",
+"Frischwasserleitung",
+"Potable water line"
+],
+[
+"js",
+"Frischwassertank",
+"Potable water tank"
+],
+[
+"js",
+"GPS-Antenne",
+"GPS antenna"
+],
+[
+"js",
+"Gangbreite",
+"Aisle width"
+],
+[
+"js",
+"Hauptfahrwerk",
+"Main landing gear"
+],
+[
+"js",
+"Heck",
+"Tail"
+],
+[
+"js",
+"Hecklicht",
+"Tail light"
+],
+[
+"js",
+"Horizont",
+"Horizon"
+],
+[
+"js",
+"Hydraulik",
+"Hydraulics"
+],
+[
+"js",
+"Hydraulikschacht",
+"Hydraulic bay"
+],
+[
+"js",
+"Kabine",
+"Cabin"
+],
+[
+"js",
+"Kabinenbesatzung",
+"Cabin crew"
+],
+[
+"js",
+"Kabinenbreite",
+"Cabin width"
+],
+[
+"js",
+"Kabinenfenster",
+"Cabin windows"
+],
+[
+"js",
+"Kabinenluftverteilung",
+"Cabin air distribution"
+],
+[
+"js",
+"Kraftstoff",
+"Fuel"
+],
+[
+"js",
+"Landescheinwerfer",
+"Landing lights"
+],
+[
+"js",
+"Lichter",
+"Lights"
+],
+[
+"js",
+"Links",
+"Left"
+],
+[
+"js",
+"Luftverteilung",
+"Air distribution"
+],
+[
+"js",
+"Machzahl",
+"Mach number"
+],
+[
+"js",
+"Masse",
+"Mass"
+],
+[
+"js",
+"Maximal",
+"Maximum"
+],
+[
+"js",
+"Mischkammer",
+"Mixing chamber"
+],
+[
+"js",
+"Nebenstrom",
+"Bypass flow"
+],
+[
+"js",
+"Netz",
+"Network"
+],
+[
+"js",
+"Notstrom",
+"Emergency power"
+],
+[
+"js",
+"Nutzbar",
+"Usable"
+],
+[
+"js",
+"Oben",
+"Top"
+],
+[
+"js",
+"Profil",
+"Aerofoil"
+],
+[
+"js",
+"Querruder",
+"Ailerons"
+],
+[
+"js",
+"Radom",
+"Radome"
+],
+[
+"js",
+"Radstand",
+"Wheelbase"
+],
+[
+"js",
+"Rumpf",
+"Fuselage"
+],
+[
+"js",
+"Sauerstoff",
+"Oxygen"
+],
+[
+"js",
+"Schub",
+"Thrust"
+],
+[
+"js",
+"Schwerpunkt",
+"Centre of gravity"
+],
+[
+"js",
+"Seite",
+"Side"
+],
+[
+"js",
+"Seitenleitwerk",
+"Vertical tail"
+],
+[
+"js",
+"Seitenruder",
+"Rudder"
+],
+[
+"js",
+"Sitze",
+"Seats"
+],
+[
+"js",
+"Spurweite",
+"Track"
+],
+[
+"js",
+"Steuerung",
+"Control"
+],
+[
+"js",
+"Streckung",
+"Aspect ratio"
+],
+[
+"js",
+"Systeme",
+"Systems"
+],
+[
+"js",
+"Toilette",
+"Toilet"
+],
+[
+"js",
+"Triebwerksgenerator",
+"Engine generator"
+],
+[
+"js",
+"Unten",
+"Bottom"
+],
+[
+"js",
+"VHF-Funkantenne",
+"VHF radio antenna"
+],
+[
+"js",
+"Vakuumleitung",
+"Vacuum line"
+],
+[
+"js",
+"Vorne",
+"Front"
+],
+[
+"js",
+"Wetterradar",
+"Weather radar"
+],
+[
+"js",
+"Winkel",
+"Angles"
+],
+[
+"js",
+"Zapfluftleitung",
+"Bleed air duct"
+],
+[
+"js",
+"VOR / LOC-Antenne",
+"VOR / LOC antenna"
+],
+[
+"js",
+"EDP, elektrisch, PTU",
+"EDP, electric, PTU"
+],
+[
+"js",
+"E-Bay vorn",
+"Forward e-bay"
+],
+[
+"js",
+"Fahrwerk ausgefahren",
+"Gear extended"
+],
+[
+"js",
+"Türen öffnen",
+"Open doors"
+],
+[
+"js",
+"RAT einfahren",
+"Retract RAT"
+],
+[
+"js",
+"RAT ausfahren",
+"Extend RAT"
+],
+[
+"js",
+"APU abstellen",
+"Stop APU"
+],
+[
+"js",
+"APU starten",
+"Start APU"
+],
+[
+"js",
+"Horizontalflug: L = W, T = D",
+"Level flight: L = W, T = D"
+],
+[
+"js",
+"Steigflug: L = W · cos γ, T = D + W · sin γ",
+"Climb: L = W · cos γ, T = D + W · sin γ"
+],
+[
+"js",
+"Steigwinkel: sin γ = (T − D) / W",
+"Climb angle: sin γ = (T − D) / W"
+],
+[
+"js",
+"Steigrate: ROC = (T − D) · V / W",
+"Rate of climb: ROC = (T − D) · V / W"
+],
+[
+"js",
+"Klappen: C<sub>L,max</sub> ↑, α<sub>0</sub> negativer, kritischer α leicht ↓",
+"Flaps: C<sub>L,max</sub> ↑, α<sub>0</sub> more negative, critical α slightly ↓"
+],
+[
+"js",
+"V<sub>S,Kurve</sub> = V<sub>S</sub> · √n",
+"V<sub>S,turn</sub> = V<sub>S</sub> · √n"
+],
+[
+"js",
+"30°: n = 1,15, V<sub>S</sub> + 7 %. 45°: n = 1,41, V<sub>S</sub> + 19 %. 60°: n = 2,0, V<sub>S</sub> + 41 %.",
+"30°: n = 1.15, V<sub>S</sub> + 7 %. 45°: n = 1.41, V<sub>S</sub> + 19 %. 60°: n = 2.0, V<sub>S</sub> + 41 %."
+],
+[
+"js",
+"Gleichgewicht: L · (x<sub>CG</sub> − x<sub>CP</sub>) + L<sub>H</sub> · (x<sub>H</sub> − x<sub>CG</sub>) = 0",
+"Equilibrium: L · (x<sub>CG</sub> − x<sub>CP</sub>) + L<sub>H</sub> · (x<sub>H</sub> − x<sub>CG</sub>) = 0"
+],
+[
+"js",
+"Stabil, wenn dC<sub>M</sub>/dα < 0",
+"Stable if dC<sub>M</sub>/dα < 0"
+],
+[
+"js",
+"M = TAS / a, a ≈ 38,94 · √T kt (T in Kelvin)",
+"M = TAS / a, a ≈ 38.94 · √T kt (T in kelvin)"
+],
+[
+"js",
+"C<sub>L</sub> = n · W / (0,7 · p · M² · S)",
+"C<sub>L</sub> = n · W / (0.7 · p · M² · S)"
+],
+[
+"js",
+"α krit.",
+"α crit."
+],
+[
+"js",
+"L_H (− = Abtrieb)",
+"L_H (− = downforce)"
+],
+[
+"js",
+"<span><b class=\"dot\"></b>aktueller Zustand</span>",
+"<span><b class=\"dot\"></b>current state</span>"
+],
+[
+"js",
+"induziert",
+"induced"
+],
+[
+"js",
+"gesamt",
+"total"
+],
+[
+"js",
+"Widerstandsbeiwert C<sub>D</sub> in Counts (×10⁻⁴) über Machzahl, C<sub>L</sub> = ",
+"Drag coefficient C<sub>D</sub> in counts (×10⁻⁴) against Mach number, C<sub>L</sub> = "
+],
+[
+"js",
+"Lage des Druckpunkts (% MAC) über Machzahl, C<sub>L</sub> = ",
+"Position of the centre of pressure (% MAC) against Mach number, C<sub>L</sub> = "
+],
+[
+"js",
+" konstant",
+" constant"
+],
+[
+"js",
+" (Querneigung)",
+" (bank)"
+],
+[
+"js",
+"Fehler beim Aufbau des Modells: ",
+"The model could not be built: "
+],
+[
+"js",
+"0,49 m",
+"0.49 m"
+],
+[
+"js",
+"1,3 g",
+"1.3 g"
+],
+[
+"js",
+"1,85 m (73 in)",
+"1.85 m (73 in)"
+],
+[
+"js",
+"14,77 m³",
+"14.77 m³"
+],
+[
+"js",
+"14,77 m³ · 2375 kg",
+"14.77 m³ · 2375 kg"
+],
+[
+"js",
+"15,20 m³",
+"15.20 m³"
+],
+[
+"js",
+"15,20 m³ · 2555 kg",
+"15.20 m³ · 2555 kg"
+],
+[
+"js",
+"15,71 m",
+"15.71 m"
+],
+[
+"js",
+"15,71 m (APM)",
+"15.71 m (APM)"
+],
+[
+"js",
+"16,20 m²",
+"16.20 m²"
+],
+[
+"js",
+"2,00 m",
+"2.00 m"
+],
+[
+"js",
+"2,52 m",
+"2.52 m"
+],
+[
+"js",
+"23,25 m²",
+"23.25 m²"
+],
+[
+"js",
+"3,01 m",
+"3.01 m"
+],
+[
+"js",
+"35,12 m",
+"35.12 m"
+],
+[
+"js",
+"41,6 m",
+"41.6 m"
+],
+[
+"js",
+"5,27 m",
+"5.27 m"
+],
+[
+"js",
+"6,74 m",
+"6.74 m"
+],
+[
+"js",
+"6,74 m (APM)",
+"6.74 m (APM)"
+],
+[
+"js",
+"73 in (1,85 m)",
+"73 in (1.85 m)"
+],
+[
+"js",
+"9,84 m",
+"9.84 m"
+],
+[
+"js",
+"Aussenhaut",
+"Outer skin"
+],
+[
+"js",
+"Flügelfläche",
+"Wing area"
+],
+[
+"js",
+"Gieren",
+"Yaw"
+],
+[
+"js",
+"Länge",
+"Length"
+],
+[
+"js",
+"Nicken",
+"Pitch"
+],
+[
+"js",
+"Rollen",
+"Roll"
+],
+[
+"js",
+"Spannweite",
+"Wingspan"
+],
+[
+"js",
+" von ",
+" of "
+],
+[
+"js",
+"≈34,3 m",
+"≈34.3 m"
+]
+]
