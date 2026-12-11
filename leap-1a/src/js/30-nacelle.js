@@ -1,9 +1,9 @@
 /* ====================== GONDEL ====================== */
 c = comp({
-  id: 'inlet', name: 'Lufteinlauf', cat: 'Gondel', ata: '71-60', color: 0xcdd4da, ex: [-3.1, 0, 0], anchor: [-0.5, 1.235, 0], lift: 34,
-  text: 'Der Einlauf führt die Luft gleichmässig und verlustarm zum Fan. Die Einlauflippe besteht aus Aluminium. Im Flug strömt heisse Zapfluft durch eine Leitung auf 4-Uhr-Position in den Ringkanal hinter der Lippe und hält sie eisfrei, verbraucht tritt die Luft durch ein Gitter wieder aus. Die Innenwand trägt schallschluckende Wabenpaneele. Auf 1-Uhr-Position misst der T12-Fühler die Eintrittstemperatur.',
-  facts: [['Englisch', 'Air Intake Cowl'], ['Lippe', 'Aluminium, mit Zapfluft enteist'], ['Enteisung', 'Zapfluft, 2 Regelventile (PRSOV)'], ['Innenwand', 'Schallpaneele'], ['Befestigung', '36 Bolzen am Fan-Gehäuse']],
-  parts: ['Einlauflippe', 'Enteisungs-Ringkanal', 'Schallpaneele', 'Aussenhaut']
+  id: 'inlet', name: 'Air intake', cat: 'Nacelle', ata: '71-60', color: 0xcdd4da, ex: [-3.1, 0, 0], anchor: [-0.5, 1.235, 0], lift: 34,
+  text: 'The intake leads the air evenly and with little loss to the fan. The intake lip is made of aluminium. In flight, hot bleed air flows through a duct at the 4 o\'clock position into the ring duct behind the lip and keeps it free of ice; the used air leaves through an exhaust grille. The inner wall carries sound-absorbing honeycomb panels. At the 1 o\'clock position the T12 probe measures the inlet temperature.',
+  facts: [['English name', 'Air intake cowl'], ['Lip', 'aluminium, de-iced with bleed air'], ['Anti-ice', 'bleed air, 2 control valves (PRSOV)'], ['Inner wall', 'Acoustic panels'], ['Attachment', '36 bolts on the fan case']],
+  parts: ['Intake lip', 'De-icing ring duct', 'Acoustic panels', 'Outer skin']
 });
 (function () {
   const sL = -0.72;
@@ -19,9 +19,9 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fancowl', name: 'Fan-Verkleidung', cat: 'Gondel', ata: '71-13', color: 0xc8cfd6, ex: [-1.1, 2.6, 0], anchor: [0.45, 1.30, 0], lift: 56,
-  text: 'Zwei Verkleidungsklappen umschliessen das Fan-Gehäuse. Sie sind oben am Pylon angeschlagen, unten mit drei Verschlüssen verriegelt und lassen sich für die Wartung hochklappen. Darunter liegen Hilfsgeräteträger, Regelrechner und Öltank. Aussen sitzen kleine Leitflächen (Strakes), die bei grossen Anstellwinkeln einen Wirbel über den Flügel lenken.',
-  facts: [['Englisch', 'Fan Cowl Doors'], ['Verschlüsse', '3 an der Unterseite'], ['Leitflächen (Strakes)', 'aussen an den Klappen'], ['Zugang', 'Anbaugeräte, EEC, Öltank, Anlasser']]
+  id: 'fancowl', name: 'Fan cowl', cat: 'Nacelle', ata: '71-13', color: 0xc8cfd6, ex: [-1.1, 2.6, 0], anchor: [0.45, 1.30, 0], lift: 56,
+  text: 'Two cowl doors enclose the fan case. They are hinged at the top on the pylon, latched at the bottom with three latches and can be opened upwards for maintenance. Underneath lie the accessory gearbox, the engine control computers and the oil tank. Small strakes on the outside direct a vortex over the wing at high angles of attack.',
+  facts: [['English name', 'Fan cowl doors'], ['Latches', '3 at the bottom'], ['Strakes', 'on the outside of the doors'], ['Access', 'accessories, EEC, oil tank, starter']]
 });
 m = c.ms(c.color, { metal: 0.15, rough: 0.42 });
 c.add(revolve(shellPts(fNaO, -0.128, 1.048, -0.02, 18), {}), m);
@@ -44,10 +44,10 @@ function bifurcation(hw, len, r0, hour, nose) {
 /* ---------- Schubumkehrer ---------- */
 const TR = { doors: [], links: [], rods: [], sleeve: null, D: 0.56, sH: 1.16, a: 0.30, len: 0.36, F: [1.579, 0], L: 0, rH: 0 };
 c = comp({
-  id: 'reverser', name: 'Schubumkehrer', cat: 'Gondel', ata: '78-30', color: 0xc2cad2, ex: [1.2, 2.6, 0], anchor: [1.75, 1.21, 0], lift: 34,
-  text: 'Die hintere Gondel besteht aus zwei aufklappbaren Hälften (C-Ducts). Sie bilden die Aussenwand des Nebenstromkanals und die Nebenstromdüse. Bei der Landung fahren zwei Schiebehülsen nach hinten und geben die Kaskadengitter frei. Dabei ziehen Lenker zehn Sperrklappen in den Kanal, die den kalten Fan-Strahl nach aussen und vorn umlenken. Umgelenkt wird nur der Nebenstrom, der Kernstrahl bleibt unverändert.',
-  facts: [['Bauart', 'Kaskaden-Schubumkehrer, 2 Schiebehülsen'], ['Sperrklappen', '10 (5 je Hälfte)'], ['Kaskaden', '20 (10 je Hälfte)'], ['Stellzylinder', '4, hydraulisch'], ['Hydraulik', 'grün (Triebwerk 1), gelb (Triebwerk 2)'], ['Verriegelung', 'u. a. elektrische Drittverriegelung']],
-  parts: ['Schiebehülsen', 'Kaskadengitter', 'Sperrklappen', 'Lenker', 'Stellzylinder', 'Untere Trennwand']
+  id: 'reverser', name: 'Thrust reverser', cat: 'Nacelle', ata: '78-30', color: 0xc2cad2, ex: [1.2, 2.6, 0], anchor: [1.75, 1.21, 0], lift: 34,
+  text: 'The aft nacelle consists of two hinged halves (C-ducts). They form the outer wall of the bypass duct and the bypass nozzle. On landing, two translating sleeves move aft and uncover the cascades. Drag links pull ten blocker doors into the duct, which turn the cold fan stream outwards and forwards. Only the bypass flow is reversed; the core jet stays unchanged.',
+  facts: [['Type', 'cascade thrust reverser, 2 translating sleeves'], ['Blocker doors', '10 (5 per half)'], ['Cascades', '20 (10 per half)'], ['Actuators', '4, hydraulic'], ['Hydraulics', 'green (engine 1), yellow (engine 2)'], ['Locking', 'including an electrical tertiary lock']],
+  parts: ['Translating sleeves', 'Cascades', 'Blocker doors', 'Drag links', 'Actuators', 'Lower bifurcation']
 });
 (function () {
   const mS = c.ms(c.color, { metal: 0.15, rough: 0.42 }), mK = c.ms(0x9aa6b1, { metal: 0.7, rough: 0.4 }), mD = c.ms(0x7f8b95, { metal: 0.4, rough: 0.55 });
@@ -103,9 +103,9 @@ function setReverser(k) {
 }
 
 c = comp({
-  id: 'corecowl', name: 'Kernverkleidung', cat: 'Gondel', ata: '78-30 / 71-13', color: 0xb6c0c9, ex: [0.9, -2.3, 0], anchor: [2.62, 0.69, 0], lift: 84,
-  text: 'Die Kernverkleidung umhüllt das Kerntriebwerk und bildet die Innenwand des Nebenstromkanals. Sie gehört zu den beiden aufklappbaren Hälften der hinteren Gondel. Der Raum zwischen ihr und den Gehäusen ist die Kernzone, in der Leitungen, Ventile und Zündanlage liegen. Unten führt die Trennwand auf 6-Uhr-Position Leitungen vom Fan-Gehäuse zum Kern.',
-  facts: [['Englisch', 'Inner Fixed Structure (IFS)'], ['Luftanteil aussen', 'rund 11 von 12 Teilen'], ['Belüftung', 'Kernzone mit Fan-Luft gespült']]
+  id: 'corecowl', name: 'Core cowl', cat: 'Nacelle', ata: '78-30 / 71-13', color: 0xb6c0c9, ex: [0.9, -2.3, 0], anchor: [2.62, 0.69, 0], lift: 84,
+  text: 'The core cowl surrounds the core engine and forms the inner wall of the bypass duct. It belongs to the two hinged halves of the aft nacelle. The space between it and the casings is the core compartment, which holds pipes, valves and the ignition system. At the bottom, the bifurcation at the 6 o\'clock position carries lines from the fan case to the core.',
+  facts: [['English name', 'Inner fixed structure (IFS)'], ['Share of air outside the core', 'about 11 of 12 parts'], ['Ventilation', 'core compartment purged with fan air']]
 });
 c.add(revolve(shellPts(fByI, 1.05, 3.215, -0.012, 44), {}), c.ms(c.color, { metal: 0.3, rough: 0.45 }));
 
