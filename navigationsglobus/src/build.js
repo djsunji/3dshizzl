@@ -18,6 +18,8 @@ let out = page;
 const light = (page.match(/^:root\{([^}]*)\}/m) || [])[1];   // the light palette, repeated for the person's own choice of "light"
 if (!light || !out.includes('/*LIGHT*/')) throw new Error('light palette or its placeholder missing');
 out = out.replace('/*LIGHT*/', () => light);
+const rahmen = d => fs.readFileSync(path.join(here, '..', '..', 'gemeinsam', d), 'utf8').replace(/\n$/, '');
+parts.RAHMEN = rahmen('rahmen.css'); parts.RAHMENJS = rahmen('rahmen.js');
 for (const k in parts) { const m = '/*' + k + '*/'; if (!out.includes(m)) throw new Error('placeholder ' + m + ' missing'); out = out.replace(m, () => parts[k]); }
 fs.mkdirSync(outDir, { recursive: true });
 const file = path.join(outDir, process.env.DEBUG ? 'debug.html' : 'index.html');

@@ -959,8 +959,7 @@ document.addEventListener('keydown', e => {                // F full screen, Esc
   const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)), k = (e.key || '').toLowerCase();
   if (e.key === 'Escape') { if (S.solo) { e.preventDefault(); setSolo(false); fsCall(false); } return; }
   if (typing || e.repeat) return;
-  if (k === 'f') { e.preventDefault(); toggleFull(); }
-  else if (S.solo && (k === 'm' || k === 'i')) { e.preventDefault(); if (k === 'm') soloPart('menu', !soloMenu); else soloPart('info', !soloInfo); }
+  if (S.solo && (k === 'm' || k === 'i')) { e.preventDefault(); if (k === 'm') soloPart('menu', !soloMenu); else soloPart('info', !soloInfo); }
 });
 
 // folded parts of the panel: every part of one kind (data-k) opens and closes with the others, and stays as the person left it
@@ -1082,11 +1081,11 @@ ov.addEventListener('keydown', e => {
 function layout() {                                      // globe centred in the stage above the legend; labels keep clear of legend and buttons
   const k = $('key'), t = document.querySelector('.tools'), b = $('fsbar'), bs = [...b.children].filter(e => e.offsetParent);
   b.classList.remove('tight'); if (bs.length > 1 && bs[bs.length - 1].offsetTop > bs[0].offsetTop + 2) b.classList.add('tight');   // the row of buttons would wrap: words only
-  const kh = k.offsetHeight, bot = H - kh, bb = b.offsetTop + b.offsetHeight + 6;
-  let top = 4; cx = W / 2; R0 = .4 * min(W, H);
+  const rd = document.querySelector('.read'), kh = k.offsetHeight, bot = H - (rd && rd.offsetParent ? rd.offsetHeight + 22 : 4), bb = b.offsetTop + b.offsetHeight + 6;   // legend at the top, readout card at the bottom of the stage
+  let top = kh + 12; cx = W / 2; R0 = .4 * min(W, H);
   if (S.solo && b.offsetLeft + b.offsetWidth > cx - R0 / 2 && (top + bot) / 2 - R0 < bb) { top = bb; R0 = max(.82 * R0, min(R0, (bot - top) / 2 - 2)); }   // full screen: the row of buttons reaches over the globe, which moves below it
   cy = (top + bot) / 2;
-  UI = [[k.offsetLeft, k.offsetTop, k.offsetLeft + k.offsetWidth, H], [t.offsetLeft - 4, 0, t.offsetLeft + t.offsetWidth + 4, t.offsetTop + t.offsetHeight + 4],
+  UI = [[k.offsetLeft, k.offsetTop, k.offsetLeft + k.offsetWidth, k.offsetTop + k.offsetHeight], rd ? [rd.offsetLeft, rd.offsetTop, rd.offsetLeft + rd.offsetWidth, H] : [0, 0, 0, 0], [t.offsetLeft - 4, 0, t.offsetLeft + t.offsetWidth + 4, t.offsetTop + t.offsetHeight + 4],
     [b.offsetLeft - 4, 0, b.offsetLeft + b.offsetWidth + 4, b.offsetTop + b.offsetHeight + 4]];
 }
 function resize() {
