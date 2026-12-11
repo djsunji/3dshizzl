@@ -210,5 +210,6 @@ rep("\nfunction start(){", "\n" + rd('lessons.js') + "\n" + rd('pof.js') + wirin
 rep("function start(){try{build();}catch(err){", "function start(){try{build();parkRoot();buildEnv();buildGSE();buildClouds();flowInit();}catch(err){")
 rep(" // parked attitude: rotate about the main-wheel contact, then let the struts settle\n ROOT.rotation.z=PITCH;{const p0=P(PIVX,0,0),q=p0.clone().applyAxisAngle(V(0,0,1),PITCH);ROOT.position.set(p0.x-q.x,p0.y-q.y-SINK,0);}ROOT.updateMatrixWorld(true);\n mkSpots();buildLabels();",
     " mkSpots();buildLabels();pofLabels();")
+exec(open(V3 + 'rahmen_en.py', encoding='utf-8').read())
 open(OUT, 'w', encoding='utf-8').write(s)
 print('written', OUT, len(s))
