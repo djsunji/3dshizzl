@@ -8,7 +8,7 @@ rahmen_js = open(ROOT + 'gemeinsam/rahmen.js', encoding='utf-8').read().rstrip('
 
 # ---------------- Seite: Kopf, Bühne, Panel mit Lessons · Parts · View · Info ----------------
 rep('<html lang="de">', '<html lang="en">')
-s = re.sub(r'<title>[^<]*</title>', '<title>E195-E2 · ATPLReady</title>', s, count=1)
+s = re.sub(r'<title>[^<]*</title>', '<title>Principles of Flight &amp; Aircraft Systems · ATPLReady</title>', s, count=1)
 rep('family=Barlow:wght@400;500;600&', 'family=Inter:wght@400;500;600;700;800&family=Barlow:wght@400;500;600&')
 i = s.index('<body>'); j = s.index('<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js">')
 TABS = s_tabs = '''<nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="parts" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Parts</button><button type="button" class="ar-tab" role="tab" data-tab="view" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>View</button><button type="button" class="ar-tab" role="tab" data-tab="info" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button></nav>'''
@@ -16,7 +16,7 @@ BODY = '''<body class="ar-body">
 <div id="app" class="ar">
 <header class="ar-head">
   <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
-  <div class="ar-title"><h1>Embraer E195-E2</h1><p>Aircraft systems and principles of flight</p></div><span class="ar-chip">021 · 022 · 081</span>
+  <div class="ar-title"><h1>Principles of Flight &amp; Aircraft Systems</h1><p>Lift, drag, stall, stability and high-speed flight on the Embraer E195-E2</p></div><span class="ar-chip">021 · 022 · 081</span>
   <div class="ar-act">
     <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
     <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>

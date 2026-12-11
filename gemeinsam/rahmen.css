@@ -69,7 +69,7 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
   .ar{display:block;height:auto;min-height:100svh;padding-bottom:calc(var(--ar-tabbar) + env(safe-area-inset-bottom))}
   .ar-head{position:sticky;top:0;height:var(--ar-head);gap:10px;padding:0 10px 0 14px}
   .ar-brand,.ar-sep,.ar-title p,.ar-btn .ar-lbl{display:none}
-  .ar-title h1{font-size:16px}
+  .ar-title h1{font-size:15px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .ar-btn{min-width:38px;min-height:38px;padding:0}
   .ar-stage{position:sticky;top:var(--ar-head);z-index:3;height:46svh;min-height:280px;border-bottom:1px solid var(--ar-border)}
   .ar-side{border-left:0}
