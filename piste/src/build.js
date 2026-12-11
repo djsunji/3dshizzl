@@ -19,7 +19,9 @@ if (!mark.test(js)) throw new Error('Platzhalter /*TEST*/ fehlt in js/');
 js = js.replace(mark, () => process.env.DEBUG ? fs.readFileSync(path.join(here, 'test.js'), 'utf8') : '');
 if (!page.includes('/*JS*/')) throw new Error('Platzhalter /*JS*/ fehlt in page.html');
 new Function(js);   // nur prüfen, ob sich das Skript übersetzen lässt; ausgeführt wird es hier nicht
-const out = page.replace('/*JS*/', () => js.replace(/\n$/, ''));
+const rahmen = d => fs.readFileSync(path.join(here, '..', '..', 'gemeinsam', d), 'utf8').replace(/\n$/, '');
+for (const m of ['/*RAHMEN*/', '/*RAHMENJS*/']) if (!page.includes(m)) throw new Error('Platzhalter ' + m + ' fehlt in page.html');
+const out = page.replace('/*RAHMEN*/', () => rahmen('rahmen.css')).replace('/*RAHMENJS*/', () => rahmen('rahmen.js')).replace('/*JS*/', () => js.replace(/\n$/, ''));
 fs.mkdirSync(outDir, { recursive: true });
 const file = path.join(outDir, process.env.DEBUG ? 'debug.html' : 'index.html');
 fs.writeFileSync(file, out);

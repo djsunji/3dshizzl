@@ -1,53 +1,53 @@
 const GROUPS=[
-['Markierungen',[
- ['m_thr','Schwellenmarkierung','Längsstreifen 30 × 1,8 m, beginnend 6 m nach der Schwelle','#f4f4f4','m'],
- ['m_num','Pistenbezeichnung','09 und 27, Ziffern 9 m hoch, 12 m nach den Schwellenstreifen','#f4f4f4','m'],
- ['m_cl','Mittellinie','','#f4f4f4','m'],
- ['m_side','Seitenstreifen','0,9 m breit entlang beider Pistenränder','#f4f4f4','m'],
- ['m_aim','Zielpunktmarkierung','Ab 400 m: 60 × 10 m, Innenabstand 18 m','#f4f4f4','m'],
- ['m_tdz','Aufsetzzonenmarkierung','Muster A: Paare 22,5 × 3 m bei 150, 300, 600, 750 und 900 m','#f4f4f4','m']]],
-['Pistenbefeuerung',[
- ['l_edge','Randfeuer','Überflurfeuer alle 60 m: weiss, auf den letzten 600 m gelb',css(C.w),'l'],
- ['l_cl','Mittellinienfeuer','',css(C.w),'l'],
- ['l_tdz','Aufsetzzonenfeuer','',css(C.w),'l'],
- ['l_thr','Schwellen- und Endfeuer','Unterflur alle 3 m, eine Leuchte für beides: grün zum Anflug, rot zur Piste',css(C.g),'l'],
- ['l_wing','Schwellen-Flügelbalken','',css(C.g),'l']]],
-['Anflugbefeuerung',[
- ['a_cl','Anflug-Mittellinie','',css(C.w),'l'],
- ['a_bar','Querbalken','',css(C.w),'l'],
- ['a_side','Rote Seitenreihen und Balken','',css(C.r),'l'],
- ['a_sfl','Blitzfeuer','',css(C.f),'l'],
- ['a_rlls','Lead-in-Feuer (RLLS)','',css(C.f),'l'],
- ['a_reil','REIL (Schwellenblitzer)','Zwei synchrone Blitzfeuer neben der Schwelle, 15° nach aussen gerichtet; typisch ohne oder mit einfacher Anflugbefeuerung',css(C.f),'l'],
- ['a_papi','PAPI','4 Einheiten à 3 Lampen links bei 330 m, 2°30′ bis 3°30′; Farbe folgt der Kamera',css(C.r),'l']]],
-['Funknavigation',[
- ['n_loc','Localizer (LOC)','20 LPDA-Antennen, 51 m breit, 300 m hinter dem Pistenende; 109,50 MHz, Kennung IPS','#ffc94a','r','loc'],
- ['w_loc','LOC-Signal','','#ffc94a','r'],
- ['n_gs','Gleitweg (GS) und DME','','#ff7ac8','r','gs'],
- ['w_gs','GS-Signal','','#ff7ac8','r'],
- ['n_ilsp','Gleitweg, ILS-Punkte, DH','','#ff8fcb','r'],
- ['n_crit','ILS-Schutzbereiche','','#ffa31a','r'],
- ['n_vor','DVOR/DME','48 Seitenbandantennen auf 13,5 m Kreis, Gegengewicht 30 m; 115,35 MHz, Kennung PST, DME 100Y','#55f0b8','r','vor'],
- ['w_vor','VOR-Signal','Bezugssignal rundum, Umlaufsignal mit 30 Umläufen pro Sekunde (hier verlangsamt); Radiale alle 30°','#55f0b8','r'],
- ['n_ndb','NDB','T-Antenne zwischen zwei 20-m-Masten, 3,3 km vor der Schwelle; 375 kHz, Kennung PT','#c78cff','r','ndb'],
- ['w_ndb','NDB-Signal','Senkrecht polarisierte Bodenwelle, 800 m Wellenlänge (massstäblich), rundum gleich','#c78cff','r']],'ILS, VOR, NDB'],
-['Umgebung',[
- ['n_rvr','RVR-Messstellen','Sichtweitenmessung bei Aufsetzzone, Mitte und Ende (TDZ, MID, END)','#9fd0ff','o'],
- ['n_wind','Windsack','Beleuchtet, neben der Schwelle 09','#ff6a1a','o'],
- ['n_sh','Pistenschultern','7,5 m auf jeder Seite','#8a8d92','o'],
- ['n_strip','Pistenstreifen und RESA','Streifen ± 140 m, RESA 240 m an jedem Ende','#86a05e','o'],
- ['n_veg','Landschaft','Felder, Hecken, Wälder, Einzelbäume und Weiler; Anflugsektoren und Lead-in-Weg bleiben hindernisfrei','#4f7d36','o'],
- ['n_lab','Beschriftungen','Masse und Bezeichnungen in der Szene','#cfd8ea','o']]],
-['Rollwege',[
- ['t_surf','Rollwege und Markierungen','','#f2c230','m'],
- ['t_cl','Rollweg-Mittellinienfeuer','',css(C.g),'l'],
- ['t_edge','Rollweg-Randfeuer','Überflur mit blauer Glaskuppel, rundum sichtbar',css(C.b),'l'],
- ['t_stop','Haltebalken (Stop Bar)','',css(C.r),'l'],
- ['t_rgl','Runway Guard Lights','Gelbe Doppelleuchten, abwechselnd blinkend',css(C.y),'l'],
- ['t_sign','Schilder','','#e8213b','o']]]];
+['Markings',[
+ ['m_thr','Threshold marking','Longitudinal stripes 30 × 1.8 m, starting 6 m after the threshold','#f4f4f4','m'],
+ ['m_num','Runway designation','09 and 27, digits 9 m high, 12 m after the threshold stripes','#f4f4f4','m'],
+ ['m_cl','Centreline','','#f4f4f4','m'],
+ ['m_side','Side stripes','0.9 m wide along both runway edges','#f4f4f4','m'],
+ ['m_aim','Aiming point marking','From 400 m: 60 × 10 m, inner spacing 18 m','#f4f4f4','m'],
+ ['m_tdz','Touchdown zone marking','Pattern A: pairs 22.5 × 3 m at 150, 300, 600, 750 and 900 m','#f4f4f4','m']]],
+['Runway lighting',[
+ ['l_edge','Edge lights','Elevated lights every 60 m: white, yellow on the last 600 m',css(C.w),'l'],
+ ['l_cl','Centreline lights','',css(C.w),'l'],
+ ['l_tdz','Touchdown zone lights','',css(C.w),'l'],
+ ['l_thr','Threshold and end lights','Inset every 3 m, one fitting for both: green towards the approach, red towards the runway',css(C.g),'l'],
+ ['l_wing','Threshold wing bars','',css(C.g),'l']]],
+['Approach lighting',[
+ ['a_cl','Approach centreline','',css(C.w),'l'],
+ ['a_bar','Crossbars','',css(C.w),'l'],
+ ['a_side','Red side rows and bars','',css(C.r),'l'],
+ ['a_sfl','Flashing lights','',css(C.f),'l'],
+ ['a_rlls','Lead-in lights (RLLS)','',css(C.f),'l'],
+ ['a_reil','REIL (runway end identifier lights)','Two synchronised flashing lights beside the threshold, aimed 15° outwards; typical where there is no or only simple approach lighting',css(C.f),'l'],
+ ['a_papi','PAPI','4 units of 3 lamps on the left at 330 m, 2°30′ to 3°30′; colour follows the camera',css(C.r),'l']]],
+['Radio navigation',[
+ ['n_loc','Localizer (LOC)','20 LPDA antennas, 51 m wide, 300 m beyond the runway end; 109.50 MHz, ident IPS','#ffc94a','r','loc'],
+ ['w_loc','LOC signal','','#ffc94a','r'],
+ ['n_gs','Glide path (GS) and DME','','#ff7ac8','r','gs'],
+ ['w_gs','GS signal','','#ff7ac8','r'],
+ ['n_ilsp','Glide path, ILS points, DH','','#ff8fcb','r'],
+ ['n_crit','ILS critical areas','','#ffa31a','r'],
+ ['n_vor','DVOR/DME','48 sideband antennas on a 13.5 m circle, counterpoise 30 m; 115.35 MHz, ident PST, DME 100Y','#55f0b8','r','vor'],
+ ['w_vor','VOR signal','Reference signal in all directions, rotating signal at 30 revolutions per second (slowed down here); radials every 30°','#55f0b8','r'],
+ ['n_ndb','NDB','T antenna between two 20 m masts, 3.3 km before the threshold; 375 kHz, ident PT','#c78cff','r','ndb'],
+ ['w_ndb','NDB signal','Vertically polarised ground wave, 800 m wavelength (to scale), the same in all directions','#c78cff','r']],'ILS, VOR, NDB'],
+['Surroundings',[
+ ['n_rvr','RVR sensors','Visibility measurement at touchdown zone, midpoint and end (TDZ, MID, END)','#9fd0ff','o'],
+ ['n_wind','Windsock','Lit, beside threshold 09','#ff6a1a','o'],
+ ['n_sh','Runway shoulders','7.5 m on each side','#8a8d92','o'],
+ ['n_strip','Runway strip and RESA','Strip ± 140 m, RESA 240 m at each end','#86a05e','o'],
+ ['n_veg','Landscape','Fields, hedges, woods, single trees and hamlets; approach sectors and the lead-in path stay free of obstacles','#4f7d36','o'],
+ ['n_lab','Labels','Dimensions and names in the scene','#cfd8ea','o']]],
+['Taxiways',[
+ ['t_surf','Taxiways and markings','','#f2c230','m'],
+ ['t_cl','Taxiway centreline lights','',css(C.g),'l'],
+ ['t_edge','Taxiway edge lights','Elevated with a blue glass dome, visible all round',css(C.b),'l'],
+ ['t_stop','Stop bar','',css(C.r),'l'],
+ ['t_rgl','Runway guard lights','Yellow twin lights, flashing alternately',css(C.y),'l'],
+ ['t_sign','Signs','','#e8213b','o']]]];
 const ALL=GROUPS.flatMap(g=>g[1]);
 const NAME=Object.fromEntries(ALL.map(l=>[l[0],l[1]]));
-const UNIT={a_papi:'Einheiten',n_veg:'Bäume'};
+const UNIT={a_papi:'units',n_veg:'trees'};
 const KIND=Object.fromEntries(ALL.map(l=>[l[0],l[4]]));
 /* Reihenfolge im Menü: Befeuerung zuerst, Funknavigation zuletzt (die Szene behält die Reihenfolge von GROUPS) */
 const MENU=[1,2,5,0,4,3];

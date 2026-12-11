@@ -4,7 +4,7 @@
    Nahe an Localizer und Gleitweg laufen die Wellen in echter Wellenlänge, weiter weg als gestreckte Pulse; alles stark verlangsamt. */
 const MORSE={I:'··',P:'·––·',S:'···',T:'–'},morse=s=>[...s].map(c=>MORSE[c]).join(' ');
 const NID={ils:'IPS',vor:'PST',ndb:'PT'};
-const f1=n=>n.toFixed(1).replace('.',',');
+const f1=n=>n.toFixed(1);
 const GSH1=LAMB.gs/(4*Math.sin(3*D2R)),GSH2=2*GSH1,RDH=NAV.gs.x*TAN3;
 const LOCN=20,LOCD=2.7,LOCH=2.45,LOCW=(LOCN-1)*LOCD;
 const VCP=15,VCH=3,VSR=6.76,VTV=8;   /* DVOR: Gegengewicht Radius und Höhe, Radius des Antennenkreises, Umlaufzeit in der Darstellung (echt 1/30 s) */
@@ -71,33 +71,33 @@ const segG=(id,P,mat)=>{const g=new T.BufferGeometry().setFromPoints(P.map(p=>ne
 
 /* Texte beim Antippen */
 const PINFO={
- loc_ant:{n:'LPDA-Antenne des Localizers',d:'Eine von 20 log-periodischen Dipolantennen, waagrecht polarisiert. Die Gruppe ist 51 m breit und sendet zwei Frequenzen: Kurs (schmal) und Clearance (breit, bis ±35°).'},
- loc_post:{n:'Antennenträger',d:'Bruchsicherer Glasfaserträger, 2,45 m hoch: knickt bei einem Anprall weg.'},
- loc_foot:{n:'Fundament',d:'Betonsockel des Antennenträgers.'},
- loc_duct:{n:'Kabelkanal',d:'Speiseleitungen vom Sender: jede Antenne erhält Träger mit Seitenbändern (CSB) und reine Seitenbänder (SBO) in eigener Stärke und Phase.'},
- loc_adu:{n:'Antennenverteiler',d:'Teilt CSB und SBO auf die 20 Antennen auf; daraus entstehen die 90- und 150-Hz-Keulen.'},
- loc_sh:{n:'Technikgebäude Localizer',d:'Haupt- und Reservesender, Monitor, Batterie. Läuft ein Wert aus der Toleranz, schaltet der Monitor auf Reserve oder stellt ab.'},
- loc_nf:{n:'Nahfeld-Monitor',d:'Empfangsantenne 70 m vor der Gruppe auf der Kurslinie: prüft laufend Kurslage und Kurssektor.'},
- gs_mast:{n:'Gleitwegmast',d:'12 m hoher Gittermast, 120 m neben der Pistenachse und 300 m nach der Schwelle.'},
- gs_lo:{n:'Gleitwegantenne unten (CSB)',d:`Träger mit Seitenbändern auf ${f1(GSH1)} m, das ist λ/(4·sin 3°). Zusammen mit ihrem Spiegelbild im Boden strahlt sie bei 3° am stärksten.`},
- gs_hi:{n:'Gleitwegantenne oben (SBO)',d:`Nur Seitenbänder, auf ${f1(GSH2)} m. Mit dem Spiegelbild im Boden hat sie bei 3° eine Nullstelle: dort sind 90 und 150 Hz gleich stark.`},
- gs_nf:{n:'Nahfeld-Monitor Gleitweg',d:'Empfangsantenne 80 m vor dem Mast auf 4,2 m, also im Gleitweg.'},
- gs_sh:{n:'Technikgebäude Gleitweg',d:'Sender, Monitor und das DME des ILS.'},
- dme:{n:'DME-Antenne (ILS/DME)',d:'Entfernungsmessung, Kanal 32X, gekoppelt an 109,50 MHz. Angezeigt wird die Schrägentfernung zu dieser Antenne.'},
- vor_dme:{n:'DME-Antenne (VOR/DME)',d:'Kanal 100Y, gekoppelt an 115,35 MHz. Angezeigt wird die Schrägentfernung.'},
- vor_cp:{n:'Gegengewicht (Counterpoise)',d:'Metallgitter, 30 m Durchmesser, 3 m über Boden. Es ersetzt den unebenen Boden als Spiegel und macht die Abstrahlung gleichmässig.'},
- vor_sb:{n:'Seitenbandantenne (DVOR)',d:'Eine von 48 Alford-Schleifen auf einem Kreis von 13,5 m. Die Seitenbänder springen 30-mal pro Sekunde reihum, gegen den Uhrzeigersinn; der Doppler-Effekt macht daraus das richtungsabhängige 30-Hz-Signal.'},
- vor_sbs:{n:'Seitenbandantenne (DVOR)',d:'Halter einer der 48 Antennen.'},
- vor_car:{n:'Trägerantenne (DVOR)',d:'In der Mitte: Träger mit dem Bezugssignal (30 Hz AM), in alle Richtungen gleich.'},
- vor_col:{n:'Stahlbau',d:'Trägt das Gegengewicht; darunter steht das Technikgebäude.'},vor_beam:{n:'Stahlbau',d:'Träger unter dem Gegengewicht.'},
- vor_sh:{n:'Technikgebäude DVOR',d:'Sender, Monitor und die Umschaltung der 48 Antennen.'},
- vor_mon:{n:'Monitorantenne DVOR',d:'80 m entfernt: prüft laufend Radial und Signalstärke.'},
- ndb_mast:{n:'Antennenmast NDB',d:'20 m Gittermast, abgespannt. Zwischen zwei Masten hängt die T-Antenne.'},
- ndb_ins:{n:'Isolator',d:'Trennt den Antennendraht vom Mast.'},
- ndb_atu:{n:'Antennenabstimmung (ATU)',d:'Passt die kurze Antenne (20 m bei 800 m Wellenlänge) an den Sender an.'},
- ndb_sh:{n:'Sender NDB',d:`375 kHz, Kennung ${NID.ndb} in Morse (${morse(NID.ndb)}).`},
- ndb_rad:{n:'Erdnetz',d:'36 vergrabene Drähte, je 40 m: gute Erde für die senkrecht polarisierte Bodenwelle.'},
- fence:{n:'Zaun',d:'Schützt die Anlage.'},fn_post:{n:'Zaun',d:'Schützt die Anlage.'}};
+ loc_ant:{n:'Localizer LPDA antenna',d:'One of 20 log-periodic dipole antennas, horizontally polarised. The array is 51 m wide and transmits two frequencies: course (narrow) and clearance (wide, up to ±35°).'},
+ loc_post:{n:'Antenna support',d:'Frangible fibreglass support, 2.45 m high: it breaks away on impact.'},
+ loc_foot:{n:'Foundation',d:'Concrete base of the antenna support.'},
+ loc_duct:{n:'Cable duct',d:'Feeder cables from the transmitter: each antenna receives carrier plus sidebands (CSB) and sidebands only (SBO), each with its own amplitude and phase.'},
+ loc_adu:{n:'Antenna distribution unit',d:'Splits CSB and SBO across the 20 antennas; this creates the 90 Hz and 150 Hz lobes.'},
+ loc_sh:{n:'Localizer equipment shelter',d:'Main and standby transmitters, monitor, battery. If a value goes out of tolerance, the monitor switches to standby or shuts the system down.'},
+ loc_nf:{n:'Near-field monitor',d:'Receiving antenna 70 m in front of the array on the course line: continuously checks course alignment and course sector.'},
+ gs_mast:{n:'Glide path mast',d:'12 m lattice mast, 120 m from the runway centreline and 300 m after the threshold.'},
+ gs_lo:{n:'Lower glide path antenna (CSB)',d:`Carrier with sidebands at ${f1(GSH1)} m, that is λ/(4·sin 3°). Together with its mirror image in the ground it radiates most strongly at 3°.`},
+ gs_hi:{n:'Upper glide path antenna (SBO)',d:`Sidebands only, at ${f1(GSH2)} m. With its mirror image in the ground it has a null at 3°: there 90 Hz and 150 Hz are equally strong.`},
+ gs_nf:{n:'Glide path near-field monitor',d:'Receiving antenna 80 m in front of the mast at 4.2 m, i.e. on the glide path.'},
+ gs_sh:{n:'Glide path equipment shelter',d:'Transmitter, monitor and the ILS DME.'},
+ dme:{n:'DME antenna (ILS/DME)',d:'Distance measuring, channel 32X, paired with 109.50 MHz. The display shows the slant range to this antenna.'},
+ vor_dme:{n:'DME antenna (VOR/DME)',d:'Channel 100Y, paired with 115.35 MHz. The display shows the slant range.'},
+ vor_cp:{n:'Counterpoise',d:'Metal mesh, 30 m in diameter, 3 m above the ground. It replaces the uneven ground as a reflector and makes the radiation even.'},
+ vor_sb:{n:'Sideband antenna (DVOR)',d:'One of 48 Alford loops on a 13.5 m circle. The sidebands hop round the circle 30 times per second, anticlockwise; the Doppler effect turns this into the direction-dependent 30 Hz signal.'},
+ vor_sbs:{n:'Sideband antenna (DVOR)',d:'Mount of one of the 48 antennas.'},
+ vor_car:{n:'Carrier antenna (DVOR)',d:'In the centre: carrier with the reference signal (30 Hz AM), the same in all directions.'},
+ vor_col:{n:'Steel structure',d:'Supports the counterpoise; the equipment shelter stands underneath.'},vor_beam:{n:'Steel structure',d:'Beam under the counterpoise.'},
+ vor_sh:{n:'DVOR equipment shelter',d:'Transmitter, monitor and the switching of the 48 antennas.'},
+ vor_mon:{n:'DVOR monitor antenna',d:'80 m away: continuously checks radial and signal strength.'},
+ ndb_mast:{n:'NDB antenna mast',d:'20 m guyed lattice mast. The T antenna hangs between two masts.'},
+ ndb_ins:{n:'Insulator',d:'Separates the antenna wire from the mast.'},
+ ndb_atu:{n:'Antenna tuning unit (ATU)',d:'Matches the short antenna (20 m at 800 m wavelength) to the transmitter.'},
+ ndb_sh:{n:'NDB transmitter',d:`375 kHz, ident ${NID.ndb} in Morse (${morse(NID.ndb)}).`},
+ ndb_rad:{n:'Ground system',d:'36 buried wires, each 40 m: a good earth for the vertically polarised ground wave.'},
+ fence:{n:'Fence',d:'Protects the installation.'},fn_post:{n:'Fence',d:'Protects the installation.'}};
 
 /* Abstrahlung als Shader */
 const WV=`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
@@ -193,7 +193,7 @@ const ROSE=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.8
  x.lineWidth=4;x.beginPath();x.arc(c,c,R,0,6.2832);x.stroke();
  for(let d=0;d<360;d+=5){const a=d*D2R,l=d%30?d%10?14:28:46;x.lineWidth=d%30?2:5;x.beginPath();x.moveTo(c+Math.sin(a)*R,c-Math.cos(a)*R);x.lineTo(c+Math.sin(a)*(R-l),c-Math.cos(a)*(R-l));x.stroke()}
  x.font='700 52px Barlow,sans-serif';x.textAlign='center';x.textBaseline='middle';
- ['N','3','6','O','12','15','S','21','24','W','30','33'].forEach((s,i)=>{const a=i*30*D2R;x.save();x.translate(c+Math.sin(a)*(R-88),c-Math.cos(a)*(R-88));x.rotate(a);x.fillText(s,0,0);x.restore()})})});
+ ['N','3','6','E','12','15','S','21','24','W','30','33'].forEach((s,i)=>{const a=i*30*D2R;x.save();x.translate(c+Math.sin(a)*(R-88),c-Math.cos(a)*(R-88));x.rotate(a);x.fillText(s,0,0);x.restore()})})});
 let vorAct=null;
 NM.cp.emissiveMap=NM.cp.map;NM.fence.emissiveMap=NM.fence.map;
 function navMode(m){for(const w of WAVES){w.blending=m==='day'?T.NormalBlending:T.AdditiveBlending;w.uniforms.uA.value=m==='day'?.85:m==='dusk'?.95:1;w.needsUpdate=true}
@@ -209,7 +209,7 @@ function navTick(){UT.value=t;const c=cam.position;
 const wave=(id,geo,mat,ro=2)=>{const m=new T.Mesh(geo,mat);m.renderOrder=ro;m.frustumCulled=false;G[id].add(m);return m};
 
 /* Aufbau aller Anlagen; die Kategorie bestimmt Gleitweg, ILS-Punkte und Schutzbereiche */
-function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=NAV.ndb,OBN={fx:'Hindernisfeuer',dt:'leuchtet rundum'},LB=900;let ob;
+function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=NAV.ndb,OBN={fx:'Obstacle light',dt:'shines in all directions'},LB=900;let ob;
 
  /* Localizer: 20 LPDA auf Glasfaserträgern quer zur Achse, Kabelkanal, Verteiler, Technikgebäude, Nahfeld-Monitor */
  for(let i=0;i<LOCN;i++){const z=-LOCW/2+i*LOCD;put('n_loc','loc_post',L.x,0,z);put('n_loc','loc_foot',L.x,0,z);put('n_loc','loc_ant',L.x+.6,LOCH,z)}
@@ -219,8 +219,8 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
  shelter('n_loc',L.x+48,-44,0,6,2.6,2.8,'loc_sh');
  mk('n_loc',cyl(.04,.05,2.6,8).translate(0,1.3,0),NM.frp,L.x-70,0,0,'loc_nf');mk('n_loc',lpdaG().scale(.55,.55,.55),NM.gal,L.x-70.4,2.65,0,'loc_nf',Math.PI);
  ob=[[L.x,LOCH+.35,-LOCW/2-.1,C.r],[L.x,LOCH+.35,LOCW/2+.1,C.r]];ob.forEach(l=>put('n_loc','ob',l[0],l[1],l[2]));lights('n_loc',ob,OBN);
- label(`Localizer (LOC) ${NID.ils} · 109,50 MHz`,L.x,16,0,{lay:'n_loc'});
- label('20 LPDA-Antennen, 51 m breit',L.x,7,-LOCW/2-4,{max:LB,lay:'n_loc'});label('Technikgebäude',L.x+48,8,-44,{max:LB,lay:'n_loc'});label('Nahfeld-Monitor',L.x-70,6,0,{max:LB,lay:'n_loc'});
+ label(`Localizer (LOC) ${NID.ils} · 109.50 MHz`,L.x,16,0,{lay:'n_loc'});
+ label('20 LPDA antennas, 51 m wide',L.x,7,-LOCW/2-4,{max:LB,lay:'n_loc'});label('Equipment shelter',L.x+48,8,-44,{max:LB,lay:'n_loc'});label('Near-field monitor',L.x-70,6,0,{max:LB,lay:'n_loc'});
 
  /* Gleitweg (nicht bei Nicht-Präzisionsanflug): Gittermast, zwei Antennen auf der Pistenseite, DME, Technikgebäude, Nahfeld-Monitor */
  if(P){mk('n_gs',LATT.gs,NM.gal,Gs.x,0,Gs.z,'gs_mast');mk('n_gs',bxg(1.2,.3,1.2),MAT.conc,Gs.x,.15,Gs.z,'gs_mast');
@@ -229,9 +229,9 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
   mk('n_gs',cyl(.07,.09,6,8).translate(0,3,0),NM.gal,Gs.x+14,0,Gs.z+5,'dme');mk('n_gs',cyl(.13,.13,1.7,14).translate(0,.85,0),NM.rad,Gs.x+14,6,Gs.z+5,'dme');
   mk('n_gs',cyl(.035,.04,4.2,8).translate(0,2.1,0),NM.frp,Gs.x-80,0,Gs.z-1,'gs_nf');mk('n_gs',GSANT,NM.gal,Gs.x-80,4.2,Gs.z-1,'gs_nf',Math.PI).scale.setScalar(.5);
   ob=[[Gs.x,12.25,Gs.z,C.r],[Gs.x+14,7.85,Gs.z+5,C.r]];ob.forEach(l=>put('n_gs','ob',l[0],l[1],l[2]));lights('n_gs',ob,OBN);
-  label('Gleitweg (GS) 3° · 332,60 MHz',Gs.x,24,Gs.z,{lay:'n_gs'});
-  label(`Antenne oben (SBO) ${f1(GSH2)} m`,Gs.x-1,GSH2+1.5,Gs.z-4,{max:LB,lay:'n_gs'});label(`Antenne unten (CSB) ${f1(GSH1)} m`,Gs.x-1,GSH1+1.2,Gs.z-4,{max:LB,lay:'n_gs'});
-  label('DME 32X',Gs.x+14,10,Gs.z+5,{max:LB,lay:'n_gs'});label('Nahfeld-Monitor',Gs.x-80,7,Gs.z-1,{max:LB,lay:'n_gs'})}
+  label('Glide path (GS) 3° · 332.60 MHz',Gs.x,24,Gs.z,{lay:'n_gs'});
+  label(`Upper antenna (SBO) ${f1(GSH2)} m`,Gs.x-1,GSH2+1.5,Gs.z-4,{max:LB,lay:'n_gs'});label(`Lower antenna (CSB) ${f1(GSH1)} m`,Gs.x-1,GSH1+1.2,Gs.z-4,{max:LB,lay:'n_gs'});
+  label('DME 32X',Gs.x+14,10,Gs.z+5,{max:LB,lay:'n_gs'});label('Near-field monitor',Gs.x-80,7,Gs.z-1,{max:LB,lay:'n_gs'})}
 
  /* DVOR/DME: Gegengewicht auf Stahlbau, 48 Seitenbandantennen, Trägerantenne, DME, Technikgebäude darunter, Monitor, Zaun */
  mk('n_vor',cyl(VCP,VCP,.12,72),NM.cp,V.x,VCH,V.z,'vor_cp');
@@ -244,9 +244,9 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
  const mx=V.x-57,mz=V.z+57;mk('n_vor',cyl(.06,.08,7,8).translate(0,3.5,0),NM.gal,mx,0,mz,'vor_mon');mk('n_vor',cyl(.25,.25,.3,12).translate(0,.15,0),NM.rad,mx,7,mz,'vor_mon');
  fence('n_vor',V.x-30,V.z-30,V.x+30,V.z+30);
  ob=[[V.x,VCH+6.25,V.z,C.r]];put('n_vor','ob',...ob[0].slice(0,3));lights('n_vor',ob,OBN);
- label(`DVOR/DME ${NID.vor} · 115,35 MHz`,V.x,30,V.z,{lay:'n_vor'});
- label('48 Seitenbandantennen',V.x+VSR,VCH+3,V.z+VSR,{max:LB,lay:'n_vor'});label('Trägerantenne',V.x-.5,VCH+2.2,V.z-1,{max:300,lay:'n_vor'});label('DME 100Y',V.x,VCH+8,V.z,{max:LB,lay:'n_vor'});
- label('Gegengewicht 30 m',V.x-VCP,VCH+1.5,V.z,{max:LB,lay:'n_vor'});label('Monitorantenne',mx,10,mz,{max:LB,lay:'n_vor'});
+ label(`DVOR/DME ${NID.vor} · 115.35 MHz`,V.x,30,V.z,{lay:'n_vor'});
+ label('48 sideband antennas',V.x+VSR,VCH+3,V.z+VSR,{max:LB,lay:'n_vor'});label('Carrier antenna',V.x-.5,VCH+2.2,V.z-1,{max:300,lay:'n_vor'});label('DME 100Y',V.x,VCH+8,V.z,{max:LB,lay:'n_vor'});
+ label('Counterpoise 30 m',V.x-VCP,VCH+1.5,V.z,{max:LB,lay:'n_vor'});label('Monitor antenna',mx,10,mz,{max:LB,lay:'n_vor'});
 
  /* NDB: T-Antenne zwischen zwei abgespannten Gittermasten, Abstimmgerät, Sender, Erdnetz, Zaun */
  const wire=[];
@@ -261,37 +261,37 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
  fence('n_ndb',N.x-18,N.z-41,N.x+34,N.z+41);
  ob=[[N.x,NDBH+.25,N.z-NDBS/2,C.r],[N.x,NDBH+.25,N.z+NDBS/2,C.r]];ob.forEach(l=>put('n_ndb','ob',l[0],l[1],l[2]));lights('n_ndb',ob,OBN);
  label(`NDB ${NID.ndb} · 375 kHz`,N.x+8,34,N.z,{lay:'n_ndb'});
- label('T-Antenne',N.x,NDBH+3,N.z+8,{max:LB,lay:'n_ndb'});label('Abstimmgerät (ATU)',N.x,4,N.z,{max:500,lay:'n_ndb'});label('Sender',N.x+22,7,N.z+28,{max:LB,lay:'n_ndb'});label('Erdnetz 36 × 40 m',N.x-30,3,N.z-14,{max:LB,lay:'n_ndb'});
+ label('T antenna',N.x,NDBH+3,N.z+8,{max:LB,lay:'n_ndb'});label('Tuning unit (ATU)',N.x,4,N.z,{max:500,lay:'n_ndb'});label('Transmitter',N.x+22,7,N.z+28,{max:LB,lay:'n_ndb'});label('Ground system 36 × 40 m',N.x-30,3,N.z-14,{max:LB,lay:'n_ndb'});
 
  /* Abstrahlung */
  wave('w_loc',new T.PlaneGeometry(L.x+12100,15000).rotateX(-Math.PI/2).translate((L.x-6900)/2,.4,0),MW.loc);
- label('90 Hz überwiegt (links im Anflug)',L.x-3800,40,-430,{lay:'w_loc',max:4500});label('150 Hz überwiegt (rechts im Anflug)',L.x-3800,40,430,{lay:'w_loc',max:4500});
- label('Kurslinie: 90 Hz = 150 Hz',-2600,50,0,{lay:'w_loc',max:4500});label('Kurssektor 210 m breit an der Schwelle',-60,30,-105,{lay:'w_loc',max:5000});
+ label('90 Hz dominates (left on approach)',L.x-3800,40,-430,{lay:'w_loc',max:4500});label('150 Hz dominates (right on approach)',L.x-3800,40,430,{lay:'w_loc',max:4500});
+ label('Course line: 90 Hz = 150 Hz',-2600,50,0,{lay:'w_loc',max:4500});label('Course sector 210 m wide at the threshold',-60,30,-105,{lay:'w_loc',max:5000});
  if(P){wave('w_gs',new T.PlaneGeometry(Gs.x+9500,3000).translate((Gs.x-9500)/2,1500,0),MW.gs);
   wave('w_gs',new T.PlaneGeometry(170,34).translate(Gs.x-84.7,17,Gs.z-1.05),MW.gsn,3);
   const dx=4000,X=Gs.x-dx,hd=a=>Math.hypot(dx,Gs.z)*Math.tan(a*D2R);
-  label('Gleitweg 3°',X,hd(3)+8,0,{lay:'w_gs',max:7000});label('Keine Anzeige bei 6° (Flagge)',X,hd(6),0,{lay:'w_gs',max:7000});label('Falscher Gleitweg 9°, Anzeige verkehrt',X,hd(9),0,{lay:'w_gs',max:7000});
-  label('Falscher Gleitweg 15°',X,hd(15),0,{lay:'w_gs',max:7000});label('90 Hz überwiegt (darüber)',X-1800,hd(4.6)+90,0,{lay:'w_gs',max:7000});label('150 Hz überwiegt (darunter)',X-1800,hd(1.6),0,{lay:'w_gs',max:7000});
-  label('Welle der unteren Antenne + Spiegelwelle aus dem Boden',Gs.x-110,12,Gs.z-1,{lay:'w_gs',max:700})}
+  label('Glide path 3°',X,hd(3)+8,0,{lay:'w_gs',max:7000});label('No indication at 6° (flag)',X,hd(6),0,{lay:'w_gs',max:7000});label('False glide path 9°, reversed indication',X,hd(9),0,{lay:'w_gs',max:7000});
+  label('False glide path 15°',X,hd(15),0,{lay:'w_gs',max:7000});label('90 Hz dominates (above)',X-1800,hd(4.6)+90,0,{lay:'w_gs',max:7000});label('150 Hz dominates (below)',X-1800,hd(1.6),0,{lay:'w_gs',max:7000});
+  label('Wave from the lower antenna + reflected wave from the ground',Gs.x-110,12,Gs.z-1,{lay:'w_gs',max:700})}
  wave('w_vor',new T.CircleGeometry(7600,160).rotateX(-Math.PI/2).translate(V.x,.5,V.z),MW.vor);
  const rose=new T.Mesh(new T.PlaneGeometry(1400,1400).rotateX(-Math.PI/2).translate(V.x,.55,V.z),ROSE);rose.renderOrder=2;G.w_vor.add(rose);
  vorAct=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([V.x,VCH+.55,V.z,V.x,VCH+.55,V.z],3)),
   own(new T.PointsMaterial({size:3.4,map:glow,color:0x8dffd6,transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending})));vorAct.renderOrder=6;vorAct.frustumCulled=false;G.w_vor.add(vorAct);
- label('Bezugssignal rundum: Blitz, wenn das Umlaufsignal Norden passiert',V.x,60,V.z-2300,{lay:'w_vor',max:5000});label('Umlaufsignal im Uhrzeigersinn: Radial = Phasenunterschied',V.x+2300,60,V.z,{lay:'w_vor',max:5000});
- label('Seitenbänder springen gegen den Uhrzeigersinn',V.x+VSR+3,VCH+4.5,V.z-VSR,{lay:'w_vor',max:400});
+ label('Reference signal in all directions: flash when the rotating signal passes north',V.x,60,V.z-2300,{lay:'w_vor',max:5000});label('Rotating signal clockwise: radial = phase difference',V.x+2300,60,V.z,{lay:'w_vor',max:5000});
+ label('Sidebands hop anticlockwise',V.x+VSR+3,VCH+4.5,V.z-VSR,{lay:'w_vor',max:400});
  wave('w_ndb',new T.CircleGeometry(9600,160).rotateX(-Math.PI/2).translate(N.x,.45,N.z),MW.ndb);
- label('NDB-Bodenwelle: 800 m Wellenlänge, massstäblich',N.x-1500,40,N.z-900,{lay:'w_ndb',max:4500});
+ label('NDB ground wave: 800 m wavelength, to scale',N.x-1500,40,N.z-900,{lay:'w_ndb',max:4500});
 
  /* Gleitweg, ILS-Punkte A bis E und Entscheidungshöhen (nur Präzisionsanflug) */
  if(P){const gp=[];for(let x=-9000;x<=Gs.x;x+=x<-1500?250:25)gp.push([x,gyp(x),0]);lineG('n_ilsp',gp,NM.gp);
   lineG('n_ilsp',[[-1200,(Gs.x+1200)*TAN3,0],[Gs.x,0,0]],NM.gpd,1);
-  const pts=[['Punkt A · 4 NM vor der Schwelle',-7500,gyp(-7500)],['Punkt B · 1050 m',-1050,gyp(-1050)],['Punkt C · 30 m (100 ft)',Gs.x-30/TAN3,30],
-   [`Punkt T · ILS-Bezugshöhe ${f1(RDH)} m`,0,RDH],...(c==='cat3'?[['Punkt D · 900 m nach der Schwelle, 4 m',900,4],['Punkt E · 600 m vor dem Ende, 4 m',RL-600,4]]:[])];
-  lights('n_ilsp',pts.map(([n,x,y])=>[x,y,0,0xff8fcb,n]),{fx:'ILS-Punkt nach ICAO Annex 10',dt:'Bezugspunkt für die Führungsgenauigkeit'});
+  const pts=[['Point A · 4 NM before the threshold',-7500,gyp(-7500)],['Point B · 1050 m',-1050,gyp(-1050)],['Point C · 30 m (100 ft)',Gs.x-30/TAN3,30],
+   [`Point T · ILS reference datum height ${f1(RDH)} m`,0,RDH],...(c==='cat3'?[['Point D · 900 m after the threshold, 4 m',900,4],['Point E · 600 m before the end, 4 m',RL-600,4]]:[])];
+  lights('n_ilsp',pts.map(([n,x,y])=>[x,y,0,0xff8fcb,n]),{fx:'ILS point per ICAO Annex 10',dt:'reference point for guidance accuracy'});
   pts.forEach(([n,x,y],i)=>label(n,x,y+(i>3?10:14),i===3?-24:0,{max:i?6000:30000,lay:'n_ilsp'}));
   if(c==='cat3')lineG('n_ilsp',[[0,RDH,0],[900,4,0],[RL-600,4,0]],NM.gpd,1);
   /* Entscheidungshöhen als Tore im Gleitweg; die gewählte Kategorie hell */
-  for(const [k,ft,txt] of[['cat1',200,'DH 200 ft · CAT I · RVR ab 550 m'],['cat2',100,'DH 100 ft · CAT II · RVR ab 300 m'],['cat3',50,'CAT III: DH unter 100 ft (hier 50 ft) oder keine · RVR unter 300 m']]){
+  for(const [k,ft,txt] of[['cat1',200,'DH 200 ft · CAT I · RVR from 550 m'],['cat2',100,'DH 100 ft · CAT II · RVR from 300 m'],['cat3',50,'CAT III: DH below 100 ft (here 50 ft) or none · RVR below 300 m']]){
    const h=ft*FT,x=Gs.x-h/TAN3,on=k===c,w=40,hh=10;
    lineG('n_ilsp',[[x,h-hh,-w],[x,h+hh,-w],[x,h+hh,w],[x,h-hh,w],[x,h-hh,-w]],on?NM.gateOn:NM.gate);
    if(on){const f=new T.Mesh(new T.PlaneGeometry(2*w,2*hh).rotateY(Math.PI/2).translate(x,h,0),NM.gateF);G.n_ilsp.add(f)}
@@ -304,5 +304,5 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
  const area=(x0,x1,z0,z1)=>{const b=8,w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2;pl(cx,cz,w,d,1,1,NM.critF);
   pl(cx,z0+b/2,w,b,w/b,1,NM.crit);pl(cx,z1-b/2,w,b,w/b,1,NM.crit);pl(x0+b/2,cz,b,d-2*b,1,(d-2*b)/b,NM.crit);pl(x1-b/2,cz,b,d-2*b,1,(d-2*b)/b,NM.crit);
   lineG('n_crit',[[x0,.05,z0],[x1,.05,z0],[x1,.05,z1],[x0,.05,z1],[x0,.05,z0]],NM.critL)};
- area(L.x-lx,L.x+30,-ly,ly);label(`LOC-Schutzbereich ${CATS[c].s}: ${fmt(lx)} m × ±${ly} m`,L.x-lx/2,14,-ly,{lay:'n_crit'});
- if(P){area(Gs.x-gx,Gs.x+30,Gs.z-gy,Gs.z+15);label(`GS-Schutzbereich ${CATS[c].s}: ${fmt(gx)} m × ${gy} m`,Gs.x-gx/2,14,Gs.z+15,{lay:'n_crit'})}}
+ area(L.x-lx,L.x+30,-ly,ly);label(`LOC critical area ${CATS[c].s}: ${fmt(lx)} m × ±${ly} m`,L.x-lx/2,14,-ly,{lay:'n_crit'});
+ if(P){area(Gs.x-gx,Gs.x+30,Gs.z-gy,Gs.z+15);label(`GS critical area ${CATS[c].s}: ${fmt(gx)} m × ${gy} m`,Gs.x-gx/2,14,Gs.z+15,{lay:'n_crit'})}}

@@ -1,164 +1,175 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Piste 3D – Befeuerung und Markierungen</title>
-<meta name="claude:search" content="Interaktives 3D-Modell einer Instrumentenpiste, 45 oder 60 m breit, mit modellierten Unterflur- und Überflurfeuern, Markierungen, PAPI und Rollweg nach ICAO Annex 14. Funknavigation in echten Massen: ILS mit Localizer (20 LPDA-Antennen) und Gleitweg (Null-Referenz-Antenne) samt DME, DVOR/DME und NDB mit T-Antenne, jeweils mit animierter Abstrahlung (90/150 Hz, Gleitweg aus Bodenreflexion mit falschen Gleitwegen, umlaufendes VOR-Signal, Bodenwelle), ILS-Punkte A bis E, Entscheidungshöhen und Schutzbereiche je Kategorie. Befeuerung wählbar nach Kategorie (Nicht-Präzisionsanflug, CAT I, CAT II, CAT III), je mit mehreren Bauarten der Anflugbefeuerung (ICAO Barretten, Calvert-Distanzcode, FAA ALSF-2, ALSF-1, MALSR, MALSF, ODALS) und zuschaltbaren Lead-in-Feuern. Landschaft mit Feldern, Wäldern, Weilern und Hügeln; Tag, Dämmerung, Nacht und drei Kameraansichten.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Runway 09/27 · ATPLReady</title>
+<meta name="claude:search" content="Interactive model of an instrument runway, 45 or 60 m wide, with modelled inset and elevated lights, markings, PAPI and taxiway according to ICAO Annex 14. Radio navigation at real size: ILS with localizer (20 LPDA antennas) and glide path (null-reference antenna) with DME, DVOR/DME and NDB with T antenna, each with animated radiation (90/150 Hz, glide path from ground reflection with false glide paths, rotating VOR signal, ground wave), ILS points A to E, decision heights and critical areas per category. Lighting selectable by category (non-precision, CAT I, CAT II, CAT III), each with several approach lighting systems (ICAO barrettes, Calvert distance-coded, FAA ALSF-2, ALSF-1, MALSR, MALSF, ODALS) and optional lead-in lights. Guided lessons, landscape, day, dusk and night, three camera views.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: präzise, technisch, ruhig – wie ein Befeuerungsplan einer Flugplatzbehörde
-   IDEA: die Piste bei Nacht aus dem Endanflug, mit einer Legende wie auf einer Flugplatzkarte
-   PICTURE: randlose 3D-Szene, jede Lampe ein leuchtender Punkt in ihrer echten Farbe
-   COLOUR and TYPE: Nachtblau als Grund, die Befeuerungsfarben (weiss, gelb, rot, grün, blau) als einzige Akzente; Barlow + Barlow Condensed
-   LAYOUT: Szene füllt den Schirm, Ebenen-Legende schwebt links, auf dem Handy als Sheet unten */
-:root{color-scheme:dark;--bg:#050912;--pan:rgba(8,13,26,.9);--ink:#e9eef8;--mut:#9aa6bd;--line:rgba(255,255,255,.12);--acc:#ffb428;--hi:rgba(255,255,255,.07)}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+/*RAHMEN*/
+/* Runway 09/27 im gemeinsamen Rahmen A: 3D-Bild links (Nachtszene), Panel rechts mit Lessons · Parts · View · Info.
+   Die Lampenfarben (weiss, gelb, rot, grün, blau) bleiben die einzigen bunten Punkte; die Bedienung hat die Farben von ATPLReady. */
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
-#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);font:600 17px Barlow,sans-serif;z-index:1}
-.bar{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 14px 22px;background:linear-gradient(rgba(5,9,18,.94) 55%,rgba(5,9,18,0));pointer-events:none}
-.bar>*{pointer-events:auto}
-h1{margin:0 6px 0 0;font:700 26px/1.05 'Barlow Condensed',sans-serif;white-space:nowrap}
-h1 span{color:var(--acc)}
-h1 small{display:block;font:500 13px/1.3 Barlow,sans-serif;color:var(--mut);white-space:normal}
-.grp{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
-.btn{min-height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:rgba(22,30,50,.88);color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer;white-space:nowrap}
-.btn:hover{background:rgba(44,56,86,.95)}
-.btn.on{background:var(--acc);color:#1d1400;border-color:var(--acc)}
-.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
-.seg .btn{border:0;border-radius:0}
-#panel{position:fixed;z-index:2;left:12px;top:108px;bottom:12px;width:340px;display:flex;flex-direction:column;background:var(--pan);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-/* Menü: Kopf mit Schnellwahl, Gruppen zum Aufklappen mit Schalter, Erklärungen nur auf Wunsch */
-.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 10px 16px}
-.ph h2{margin:0;font:700 19px 'Barlow Condensed',sans-serif;color:#dbe2f0}
-.btn.sm{min-height:30px;padding:0 10px;font-size:13px}
-.pre{margin:0 12px 10px}
-.pre .btn{flex:1 1 auto;min-height:32px;padding:0 6px;font-size:13px}
-.pre .btn+.btn{border-left:1px solid var(--line)}
-.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 16px 10px;border-top:1px solid var(--line);cursor:pointer;user-select:none}
-.opt b{font-weight:600;display:block}
-.opt small,.row small{display:none;color:var(--mut);font-size:13px;line-height:1.3}
-.expl .opt small,.expl .row small{display:block}
-#layers{overflow:auto;flex:1;padding:0 8px 6px;border-top:1px solid var(--line)}
-.lg{border-bottom:1px solid var(--line)}
-.lg:last-child{border-bottom:0}
-.gh{display:flex;align-items:center;gap:8px;padding-right:8px}
-.gx{flex:1;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 6px;border:0;border-radius:8px;background:none;color:#dbe2f0;font:700 17px 'Barlow Condensed',sans-serif;text-align:left;cursor:pointer}
-.gx small{font:500 12px Barlow,sans-serif;color:var(--mut);margin-left:3px}
-.gx:hover{background:var(--hi)}
-.gx:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-.gx::before{content:'';flex:none;width:6px;height:6px;margin:0 4px 0 3px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);transition:transform .15s}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;background:#050912}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#9aa6bd;font:600 16px var(--ar-font);z-index:1;background:#050912;text-align:center;padding:20px}
+#hud{position:absolute;right:16px;bottom:16px;z-index:3;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;padding:10px 14px;width:240px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#hud .k{font:700 12px/1.3 var(--ar-font);text-transform:uppercase;letter-spacing:.5px;color:var(--ar-muted);display:flex;justify-content:space-between}
+#hud .k #ang{color:var(--ar-text);font-variant-numeric:tabular-nums}
+.papi{display:flex;gap:8px;margin:8px 0 6px;padding:6px 8px;border-radius:10px;background:#0b1220;width:max-content}
+.papi i{width:16px;height:16px;border-radius:50%;background:#333;transition:background .15s,box-shadow .15s}
+#papiT{font-weight:700;font-size:14px}
+#pos{color:var(--ar-muted);font-size:12px;font-variant-numeric:tabular-nums}
+#hint{position:absolute;right:16px;top:14px;z-index:3;color:#c7d0e2;font-size:12px;text-align:right;background:rgba(5,9,18,.62);padding:6px 10px;border-radius:10px;pointer-events:none}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--ar-surface);color:var(--ar-text);border:1px solid var(--ar-border);box-shadow:var(--ar-shadow);border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.4;max-width:300px;display:none}
+#tip b{display:block;font-size:14px}
+/* Bausteine im Panel */
+.btn{font:600 13px/1 var(--ar-font)}
+.ar-side .btn:not(.ar-seg .btn){min-height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);cursor:pointer;white-space:nowrap}
+.ar-side .btn.on:not(.ar-seg .btn){background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+select{width:100%;min-height:40px;margin-top:8px;font:600 14px var(--ar-font);color:var(--ar-text);background:var(--ar-surface);border:1px solid var(--ar-border);border-radius:12px;padding:0 10px;cursor:pointer}
+.sysrow,.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;cursor:pointer;user-select:none}
+.sysrow{border-bottom:1px solid var(--ar-border)}
+.opt b,.sysrow b{font-weight:600;display:block}
+.opt small,.row small,.sysrow small{display:none;color:var(--ar-muted);font-size:12.5px;line-height:1.35}
+.sysrow small,.expl .opt small,.expl .row small{display:block}
+.lyhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:20px 0 8px}
+.lyhead .ar-h3{margin:0}
+.pre{margin:0 0 6px}
+#layers{margin-top:6px;border-top:1px solid var(--ar-border)}
+.lg{border-bottom:1px solid var(--ar-border)}
+.gh{display:flex;align-items:center;gap:8px}
+.gx{flex:1;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 4px;border:0;border-radius:10px;background:none;color:var(--ar-text);font:700 15px var(--ar-font);text-align:left;cursor:pointer}
+.gx small{font:500 12px var(--ar-font);color:var(--ar-muted);margin-left:3px}
+.gx:hover{background:var(--ar-bg)}
+.gx::before{content:'';flex:none;width:6px;height:6px;margin:0 6px 0 3px;border-right:2px solid var(--ar-muted);border-bottom:2px solid var(--ar-muted);transform:rotate(-45deg);transition:transform .15s}
 .lg.open .gx::before{transform:rotate(45deg) translate(-2px,-2px)}
-.gd{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;margin-left:auto;max-width:96px}
+.gd{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;margin-left:auto;max-width:96px;padding:4px;border-radius:8px;background:#0b1220}
 .gd i{width:6px;height:6px;border-radius:50%;background:var(--c)}
 .gd i.off{opacity:.18}
 .lg.open .gd{display:none}
 .gl{display:none;padding:0 0 8px}
 .lg.open .gl{display:block}
-.row{display:grid;grid-template-columns:10px 1fr auto auto;gap:10px;align-items:center;min-height:36px;padding:4px 8px 4px 22px;border-radius:8px;cursor:pointer;user-select:none}
-.row:hover{background:var(--hi)}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);transition:opacity .15s}
+.row{display:grid;grid-template-columns:14px 1fr auto auto;gap:10px;align-items:center;min-height:40px;padding:4px 0 4px 18px;border-radius:10px;cursor:pointer;user-select:none}
+.row:hover{background:var(--ar-bg)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid #0b1220;box-shadow:0 0 0 1px var(--ar-border);transition:opacity .15s}
 .row b{font-weight:500;display:block}
-.row em{font-style:normal;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row em{font-style:normal;color:var(--ar-muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cn{display:flex;align-items:center;gap:6px}
-.row.off b{color:var(--mut)}
-.row.off .dot{opacity:.2;box-shadow:none}
-.row.off small{opacity:.6}
-.sw{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:36px;height:21px;margin:0;border-radius:11px;background:rgba(255,255,255,.17);cursor:pointer;transition:background .15s}
-.sw::before{content:'';position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#d9dfea;transition:transform .15s}
-.sw:checked{background:var(--acc)}
-.sw:checked::before{transform:translateX(15px);background:#fff}
-.sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.note{margin:0;padding:0 16px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
-.note summary{display:flex;justify-content:space-between;gap:10px;padding:10px 0;cursor:pointer;list-style:none;font-weight:600}
-.note summary::-webkit-details-marker{display:none}
-.note summary span:first-child::after{content:' ›';display:inline-block;transition:transform .15s}
-.note[open] summary span:first-child::after{transform:rotate(90deg)}
-.note summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
-#total{font-weight:500;font-variant-numeric:tabular-nums}
-.note p{margin:0 0 12px}
-#tog{display:none}
-select{width:100%;min-height:42px;font:600 15px Barlow,sans-serif;color:var(--ink);background:rgba(22,30,50,.95);border:1px solid var(--line);border-radius:8px;padding:0 10px;cursor:pointer}
-select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#ver{width:auto;min-width:230px;min-height:38px;font-size:14px;padding:0 8px;background:rgba(22,30,50,.88)}
-#csel .btn{min-width:64px}
-.row.na .dot{opacity:.3;box-shadow:none}
-.row.na b{color:var(--mut)}
-#hud{position:fixed;right:12px;bottom:12px;z-index:2;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:250px}
-#hud .k{font:700 14px 'Barlow Condensed',sans-serif;color:#d5ddee;display:flex;justify-content:space-between}
-.papi{display:flex;gap:8px;margin:8px 0 6px}
-.papi i{width:18px;height:18px;border-radius:50%;background:#333;transition:background .15s,box-shadow .15s}
-#papiT{font-weight:600}
-#pos{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
-#tip{position:fixed;z-index:4;pointer-events:none;background:rgba(5,9,18,.95);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.35;max-width:300px;display:none}
-.goto{min-height:26px;padding:0 9px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font:600 12px/24px Barlow,sans-serif;cursor:pointer}
-.goto:hover{background:var(--hi)}
-.goto:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row.off b{color:var(--ar-muted)}
+.row.off .dot{opacity:.25}
+.row.na .dot{opacity:.3}
+.row.na b{color:var(--ar-muted)}
 .row.na .goto{display:none}
-#tip b{display:block;font-size:14px}
-#hint{position:fixed;right:12px;top:108px;z-index:2;color:var(--mut);font-size:13px;text-align:right;background:rgba(5,9,18,.6);padding:5px 9px;border-radius:8px}
-@media(max-width:760px){
- .bar{padding:8px 10px 16px;gap:6px 8px}
- h1{font-size:21px}
- h1 small{display:none}
- .sysg{width:100%}
- #csel{width:100%}
- #csel .btn{flex:1;min-width:0;padding:0 4px}
- #ver{flex:1;min-width:0;width:auto}
- #rlls{padding:0 10px}
- .camg{width:100%}
- .bar .btn{min-height:36px}
- #panel{left:0;right:0;bottom:0;top:auto;width:auto;height:48vh;border-radius:16px 16px 0 0;transition:transform .25s ease}
- #panel.min{transform:translateY(calc(100% - 54px))}
- .ph{padding:8px 12px}
- .ph h2{display:none}
- #tog{display:block;flex:1;min-height:38px}
- #hud{right:8px;bottom:calc(48vh + 8px);width:auto;max-width:62vw;padding:8px 10px}
- #panel.min~#hud{bottom:62px}
- #panel:not(.min)~#hud{display:none}
+.goto{min-height:28px;padding:0 10px;border-radius:9px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-primary);font:600 12px/26px var(--ar-font);cursor:pointer}
+.goto:hover{background:var(--ar-accent-bg)}
+.sw{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:12px;background:var(--ar-border);position:relative;cursor:pointer;margin:0;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+.sw:checked{background:var(--ar-primary)}
+.sw:checked::after{transform:translateX(16px)}
+#total{font-weight:600;font-variant-numeric:tabular-nums}
+/* Lessons */
+.les{display:grid;gap:10px}
+.lc{display:block;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--ar-border);border-radius:16px;background:var(--ar-surface);color:var(--ar-text);font:inherit;cursor:pointer}
+.lc:hover{border-color:var(--ar-primary)}
+.lc .n{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:50%;background:var(--ar-accent-bg);color:var(--ar-primary);font:700 12px var(--ar-font)}
+.lc b{font-size:15px}
+.lc p{display:none;margin:8px 0 0;color:var(--ar-text);font-size:14px;line-height:1.55}
+.lc ul{display:none;margin:8px 0 0;padding-left:18px;color:var(--ar-text);font-size:14px;line-height:1.5}
+.lc .look{display:none;margin-top:10px;color:var(--ar-muted);font-size:12.5px}
+.lc.on{border-color:var(--ar-primary);box-shadow:0 0 0 1px var(--ar-primary)}
+.lc.on p,.lc.on ul,.lc.on .look{display:block}
+.lc.on .n{background:var(--ar-primary);color:var(--ar-ptext)}
+.key{display:grid;grid-template-columns:16px 1fr;gap:8px 10px;align-items:start;font-size:14px}
+.key i{width:12px;height:12px;margin-top:4px;border-radius:50%;background:var(--c);border:2px solid #0b1220;box-shadow:0 0 0 1px var(--ar-border)}
+.vlist{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.vlist button{min-height:40px;border:1px solid var(--ar-border);border-radius:12px;background:var(--ar-surface);color:var(--ar-text);font:600 13px var(--ar-font);cursor:pointer}
+.vlist button.on{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+@media (max-width:820px){
+ #hud{right:8px;top:8px;bottom:auto;width:auto;max-width:58vw;padding:7px 10px}
+ #hud #pos{display:none}
+ .papi{margin:5px 0 3px}
+ .papi i{width:12px;height:12px}
+ #papiT{font-size:12px}
  #hint{display:none}
+ #dim{display:none}
 }
-@media(prefers-reduced-motion:reduce){#panel{transition:none}}
+@media(prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
 </style>
 </head>
-<body>
-<canvas id="c" tabindex="0" aria-label="3D-Ansicht der Piste: ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen"></canvas>
-<div id="load">3D-Ansicht wird geladen …</div>
-<header class="bar">
- <h1>Piste 09/27 <span id="dim">3000 × 45 m</span><small id="sub">Präzisionsanflug CAT III · ICAO Barretten · 45 m Piste + 2 × 7,5 m Schultern</small></h1>
- <div class="grp sysg" role="group" aria-label="Befeuerungssystem">
-  <div class="seg" id="csel" role="group" aria-label="Anflugkategorie"><button class="btn" data-c="npa" title="Nicht-Präzisionsanflug">NPA</button><button class="btn" data-c="cat1">CAT I</button><button class="btn" data-c="cat2">CAT II</button><button class="btn" data-c="cat3">CAT III</button></div>
-  <select id="ver" aria-label="Bauart der Anflugbefeuerung"></select>
-  <button class="btn" id="rlls" aria-pressed="false" title="Lead-in-Feuer (RLLS) zuschalten">Lead-in-Feuer</button>
- </div>
- <div class="grp camg">
-  <div class="seg" id="views" role="group" aria-label="Kameraansichten"></div>
-  <div class="seg" id="wsel" role="group" aria-label="Pistenbreite"><button class="btn on" data-w="45">45 m</button><button class="btn" data-w="60">60 m</button></div>
-  <div class="seg" id="tsel" role="group" aria-label="Tageszeit"><button class="btn on" data-t="night">Nacht</button><button class="btn" data-t="dusk">Dämmerung</button><button class="btn" data-t="day">Tag</button></div>
- </div>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Runway 09/27<span id="dim"> 3,000 × 45 m</span></h1><p id="sub">Precision approach CAT III · ICAO barrettes · 45 m runway + 2 × 7.5 m shoulders</p></div><span class="ar-chip">010 · 062</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
 </header>
-<aside id="panel" aria-label="Ebenen">
- <div class="ph"><button id="tog" class="btn" aria-expanded="true">Ebenen</button><h2>Ebenen</h2><button type="button" class="btn sm" id="expl" aria-pressed="false" title="Zu jeder Ebene eine kurze Erklärung zeigen">Erklärungen</button></div>
- <div class="pre seg" role="group" aria-label="Schnellwahl"><button class="btn" data-p="std" title="Alles ausser REIL und Funknavigation">Standard</button><button class="btn" data-p="light" title="Nur Feuer">Befeuerung</button><button class="btn" data-p="mark" title="Nur Markierungen">Markierungen</button><button class="btn" data-p="none">Alle aus</button></div>
- <label class="opt" id="realRow"><span><b>Gerichtete Abstrahlung</b><small>Wie echte Feuer: hell nur in Strahlrichtung, Farben je nach Landerichtung 09 oder 27</small></span><input type="checkbox" class="sw" id="real" checked></label>
- <div id="layers"></div>
- <details class="note"><summary><span>Über das Modell</span><span id="total"></span></summary><p>Schematisches Lernmodell nach ICAO Annex 14, Band I, Annex 10 und FAA-Normen. Anflugbefeuerung, TDZ, Lead-in-Feuer, PAPI und ILS nur für Piste 09; Frequenzen und Kennungen erfunden. Nicht für operative Zwecke.</p></details>
+<main class="ar-stage" id="stage">
+  <canvas id="c" tabindex="0" aria-label="Runway scene: drag to rotate, scroll wheel or two fingers to zoom"></canvas>
+  <div id="load">Loading the runway …</div>
+  <div id="hint">Drag: rotate · right-click/Shift: pan · wheel: zoom<br>Tap a light or installation for details</div>
+  <div id="hud" aria-live="polite">
+    <div class="k"><span>PAPI 3°</span><span id="ang">–</span></div>
+    <div class="papi" id="papi"><i></i><i></i><i></i><i></i></div>
+    <div id="papiT">–</div>
+    <div id="pos">–</div>
+  </div>
+  <div class="ar-views" id="views" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" id="panel" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="parts" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Parts</button><button type="button" class="ar-tab" role="tab" data-tab="view" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>View</button><button type="button" class="ar-tab" role="tab" data-tab="info" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button></nav>
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets up the scene for you; then rotate, zoom and tap the lights to explore.</p>
+    <div class="les" id="lessons"></div>
+  </div>
+  <div class="ar-panel" data-panel="parts" hidden>
+    <h3 class="ar-h3">Lighting system</h3>
+    <div class="ar-seg" id="csel" role="group" aria-label="Approach category"><button class="btn" data-c="npa" title="Non-precision approach">NPA</button><button class="btn" data-c="cat1">CAT I</button><button class="btn" data-c="cat2">CAT II</button><button class="btn" data-c="cat3">CAT III</button></div>
+    <select id="ver" aria-label="Approach lighting system"></select>
+    <div class="sysrow"><span><b>Lead-in lights (RLLS)</b><small>Flashing groups that lead the aircraft along a curved approach path</small></span><button type="button" class="btn" id="rlls" aria-pressed="false">Off</button></div>
+    <label class="opt" id="realRow"><span><b>Directional radiation</b><small>Like real lights: bright only in the beam direction, colours depend on landing direction 09 or 27</small></span><input type="checkbox" class="sw" id="real" checked></label>
+    <div class="lyhead"><h3 class="ar-h3">Layers</h3><button type="button" class="btn" id="expl" aria-pressed="false" title="Show a short explanation for each layer">Explanations</button></div>
+    <div class="pre ar-seg" role="group" aria-label="Quick selection"><button class="btn" data-p="std" title="Everything except REIL and radio navigation">Standard</button><button class="btn" data-p="light" title="Lights only">Lights</button><button class="btn" data-p="mark" title="Markings only">Markings</button><button class="btn" data-p="none">All off</button></div>
+    <div id="layers"></div>
+  </div>
+  <div class="ar-panel" data-panel="view" hidden>
+    <h3 class="ar-h3">Camera</h3>
+    <div class="vlist" id="vlist"></div>
+    <h3 class="ar-h3">Time of day</h3>
+    <div class="ar-seg" id="tsel" role="group" aria-label="Time of day"><button class="btn on" data-t="night">Night</button><button class="btn" data-t="dusk">Dusk</button><button class="btn" data-t="day">Day</button></div>
+    <h3 class="ar-h3">Runway width</h3>
+    <div class="ar-seg" id="wsel" role="group" aria-label="Runway width"><button class="btn on" data-w="45">45 m</button><button class="btn" data-w="60">60 m</button></div>
+    <h3 class="ar-h3">Controls</h3>
+    <p class="ar-intro">Drag to rotate, right-click or Shift-drag to pan, scroll to zoom. On a phone: one finger rotates, two fingers zoom and pan. Tap any light or radio installation for its name, colour and position.</p>
+  </div>
+  <div class="ar-panel" data-panel="info" hidden>
+    <h3 class="ar-h3">Light colours</h3>
+    <div class="key">
+      <i style="--c:#fff0c8"></i><span><b>White</b> · runway edge and centreline, approach lighting, PAPI above the slope</span>
+      <i style="--c:#ffaa1e"></i><span><b>Yellow</b> · last 600 m of the edge lights (caution zone), runway guard lights</span>
+      <i style="--c:#ff2b18"></i><span><b>Red</b> · runway end, stop bars, side rows, PAPI below the slope, obstacles</span>
+      <i style="--c:#20ff6e"></i><span><b>Green</b> · threshold and wing bars, taxiway centreline</span>
+      <i style="--c:#3c78ff"></i><span><b>Blue</b> · taxiway edge</span>
+    </div>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">Schematic training model based on ICAO Annex 14 Volume I, Annex 10 and FAA standards. Approach lighting, touchdown zone lights, lead-in lights, PAPI and ILS are modelled for runway 09 only; frequencies and idents are invented. Not for operational use.</p>
+    <p class="ar-intro">Lights in this scene: <span id="total"></span></p>
+    <h3 class="ar-h3">Keys</h3>
+    <p class="ar-intro">M hides or shows the menu, F switches full screen.</p>
+  </div>
 </aside>
-<div id="hud" aria-live="polite">
- <div class="k"><span>PAPI 3°</span><span id="ang">–</span></div>
- <div class="papi" id="papi"><i></i><i></i><i></i><i></i></div>
- <div id="papiT">–</div>
- <div id="pos">–</div>
 </div>
-<div id="hint">Ziehen: drehen · Rechtsklick/Shift: verschieben · Rad: zoomen<br>Leuchte oder Anlage antippen für Details</div>
 <div id="tip"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
 <script>
 /*JS*/
 </script>

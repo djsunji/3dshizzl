@@ -1,186 +1,344 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Piste 3D – Befeuerung und Markierungen</title>
-<meta name="claude:search" content="Interaktives 3D-Modell einer Instrumentenpiste, 45 oder 60 m breit, mit modellierten Unterflur- und Überflurfeuern, Markierungen, PAPI und Rollweg nach ICAO Annex 14. Funknavigation in echten Massen: ILS mit Localizer (20 LPDA-Antennen) und Gleitweg (Null-Referenz-Antenne) samt DME, DVOR/DME und NDB mit T-Antenne, jeweils mit animierter Abstrahlung (90/150 Hz, Gleitweg aus Bodenreflexion mit falschen Gleitwegen, umlaufendes VOR-Signal, Bodenwelle), ILS-Punkte A bis E, Entscheidungshöhen und Schutzbereiche je Kategorie. Befeuerung wählbar nach Kategorie (Nicht-Präzisionsanflug, CAT I, CAT II, CAT III), je mit mehreren Bauarten der Anflugbefeuerung (ICAO Barretten, Calvert-Distanzcode, FAA ALSF-2, ALSF-1, MALSR, MALSF, ODALS) und zuschaltbaren Lead-in-Feuern. Landschaft mit Feldern, Wäldern, Weilern und Hügeln; Tag, Dämmerung, Nacht und drei Kameraansichten.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Runway 09/27 · ATPLReady</title>
+<meta name="claude:search" content="Interactive model of an instrument runway, 45 or 60 m wide, with modelled inset and elevated lights, markings, PAPI and taxiway according to ICAO Annex 14. Radio navigation at real size: ILS with localizer (20 LPDA antennas) and glide path (null-reference antenna) with DME, DVOR/DME and NDB with T antenna, each with animated radiation (90/150 Hz, glide path from ground reflection with false glide paths, rotating VOR signal, ground wave), ILS points A to E, decision heights and critical areas per category. Lighting selectable by category (non-precision, CAT I, CAT II, CAT III), each with several approach lighting systems (ICAO barrettes, Calvert distance-coded, FAA ALSF-2, ALSF-1, MALSR, MALSF, ODALS) and optional lead-in lights. Guided lessons, landscape, day, dusk and night, three camera views.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: präzise, technisch, ruhig – wie ein Befeuerungsplan einer Flugplatzbehörde
-   IDEA: die Piste bei Nacht aus dem Endanflug, mit einer Legende wie auf einer Flugplatzkarte
-   PICTURE: randlose 3D-Szene, jede Lampe ein leuchtender Punkt in ihrer echten Farbe
-   COLOUR and TYPE: Nachtblau als Grund, die Befeuerungsfarben (weiss, gelb, rot, grün, blau) als einzige Akzente; Barlow + Barlow Condensed
-   LAYOUT: Szene füllt den Schirm, Ebenen-Legende schwebt links, auf dem Handy als Sheet unten */
-:root{color-scheme:dark;--bg:#050912;--pan:rgba(8,13,26,.9);--ink:#e9eef8;--mut:#9aa6bd;--line:rgba(255,255,255,.12);--acc:#ffb428;--hi:rgba(255,255,255,.07)}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+/* Gemeinsamer Rahmen «A · Panel rechts» für alle Modelle (Dejan, 11.12.2026).
+   Farben und Schrift wie die App ATPLReady («Classic» hell, «Classic Nacht» dunkel, Schrift Inter).
+   Aufbau Computer: Kopfzeile oben, 3D-Bild links, Panel rechts mit den Reitern Lessons · Parts · View · Info.
+   Aufbau Handy (bis 820 px): Kopfzeile, 3D-Bild oben (bleibt stehen), Inhalt darunter, Reiter unten fest.
+   «Hide menu» (Taste M) blendet das Panel aus, «Full screen» (Taste F) schaltet das Vollbild des Browsers. */
+:root{color-scheme:light;--ar-bg:#F3F7FC;--ar-surface:#FFFFFF;--ar-border:#DCE5F0;--ar-text:#0E1B2C;--ar-muted:#5A6B80;--ar-primary:#1D5FD1;--ar-ptext:#FFFFFF;--ar-accent-bg:#E3ECFA;--ar-good:#117D4A;--ar-good-bg:#E2F6EC;--ar-warn:#A06000;--ar-warn-bg:#FFF3D9;--ar-bad:#B3261E;--ar-bad-bg:#FBE7E5;--ar-atpl:#0b2350;--ar-ready:#1e8ff0;--ar-shadow:0 6px 20px rgba(20,50,100,.10);--ar-glass:rgba(255,255,255,.88);--ar-head:56px;--ar-side:420px;--ar-tabbar:62px;--ar-font:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ar-bg:#091327;--ar-surface:#111D35;--ar-border:#22355A;--ar-text:#EAF1FB;--ar-muted:#8FA0BC;--ar-primary:#76A6FF;--ar-ptext:#08122A;--ar-accent-bg:#16284A;--ar-good:#3DDC97;--ar-good-bg:#0F3127;--ar-warn:#F5A623;--ar-warn-bg:#3A2A0C;--ar-bad:#FF8A80;--ar-bad-bg:#3A1614;--ar-atpl:#FFFFFF;--ar-ready:#3ea2ff;--ar-shadow:0 6px 24px rgba(0,0,0,.45);--ar-glass:rgba(17,29,53,.88)}}
+:root[data-theme=dark]{color-scheme:dark;--ar-bg:#091327;--ar-surface:#111D35;--ar-border:#22355A;--ar-text:#EAF1FB;--ar-muted:#8FA0BC;--ar-primary:#76A6FF;--ar-ptext:#08122A;--ar-accent-bg:#16284A;--ar-good:#3DDC97;--ar-good-bg:#0F3127;--ar-warn:#F5A623;--ar-warn-bg:#3A2A0C;--ar-bad:#FF8A80;--ar-bad-bg:#3A1614;--ar-atpl:#FFFFFF;--ar-ready:#3ea2ff;--ar-shadow:0 6px 24px rgba(0,0,0,.45);--ar-glass:rgba(17,29,53,.88)}
+html,body{height:100%;margin:0}
+body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar-font);-webkit-font-smoothing:antialiased}
+.ar{display:grid;grid-template-columns:minmax(0,1fr) var(--ar-side);grid-template-rows:var(--ar-head) minmax(0,1fr);grid-template-areas:"head head" "stage side";height:100vh;height:100dvh}
+.ar-head{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 16px 0 20px;background:var(--ar-surface);border-bottom:1px solid var(--ar-border);z-index:5;min-width:0}
+.ar-brand{font:800 15px/1 var(--ar-font);letter-spacing:-.01em;color:var(--ar-atpl);white-space:nowrap;text-decoration:none}
+.ar-brand b{color:var(--ar-ready);font-weight:800}
+.ar-sep{width:1px;height:28px;background:var(--ar-border);flex:none}
+.ar-title{min-width:0}
+.ar-title h1{margin:0;font:700 18px/1.2 var(--ar-font);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ar-text)}
+.ar-title p{margin:1px 0 0;font-size:12px;line-height:1.3;color:var(--ar-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--ar-accent-bg);color:var(--ar-primary);font:600 12px/1.5 var(--ar-font);white-space:nowrap;flex:none}
+.ar-act{margin-left:auto;display:flex;gap:8px;flex:none}
+.ar-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;min-width:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:600 14px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+.ar-btn:hover{background:var(--ar-bg)}
+.ar-btn.ar-p{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+.ar-btn svg,.ar-tab svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ar-btn[hidden]{display:none}
+.ar-stage{grid-area:stage;position:relative;overflow:hidden;min-height:0}
+.ar-side{grid-area:side;display:flex;flex-direction:column;min-height:0;background:var(--ar-surface);border-left:1px solid var(--ar-border)}
+.ar-tabs{display:flex;gap:22px;padding:0 20px;border-bottom:1px solid var(--ar-border);flex:none;background:var(--ar-surface)}
+.ar-tab{display:flex;align-items:center;gap:7px;padding:14px 2px 12px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ar-muted);font:600 14px/1 var(--ar-font);cursor:pointer}
+.ar-tab svg{display:none}
+.ar-tab:hover{color:var(--ar-text)}
+.ar-tab[aria-selected=true]{color:var(--ar-primary);border-bottom-color:var(--ar-primary)}
+.ar-tab[hidden]{display:none}
+.ar-panel{flex:1;min-height:0;overflow-y:auto;padding:18px 20px 32px}
+.ar-panel[hidden]{display:none}
+/* Ansichten unten links im Bild */
+.ar-views{position:absolute;left:16px;bottom:16px;z-index:4;display:flex;flex-wrap:wrap;gap:4px;padding:5px;max-width:calc(100% - 32px);background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ar-views button{flex:none;min-height:34px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:var(--ar-text);font:600 13px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+.ar-views button:hover{background:var(--ar-accent-bg)}
+.ar-views button[aria-pressed=true],.ar-views button.on{background:var(--ar-primary);color:var(--ar-ptext)}
+/* Bausteine im Panel, für alle Modelle gleich */
+.ar-h3{margin:20px 0 8px;font:700 12px/1.3 var(--ar-font);text-transform:uppercase;letter-spacing:.6px;color:var(--ar-muted)}
+.ar-h3:first-child{margin-top:0}
+.ar-intro{margin:0 0 12px;color:var(--ar-muted);font-size:14px;line-height:1.5}
+.ar-card{background:var(--ar-surface);border:1px solid var(--ar-border);border-radius:16px;padding:14px 16px}
+.ar-exam{padding:10px 12px;border-radius:12px;background:var(--ar-accent-bg);font-size:13px;line-height:1.45;margin:12px 0}
+.ar-exam b{color:var(--ar-primary)}
+.ar-vals{display:flex;gap:8px;margin:12px 0}
+.ar-vals>div{flex:1;padding:8px 10px;border-radius:12px;background:var(--ar-bg);border:1px solid var(--ar-border);min-width:0}
+.ar-vals b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.ar-vals span{font-size:11px;color:var(--ar-muted)}
+.ar-prog{height:6px;border-radius:3px;background:var(--ar-border);overflow:hidden;margin:10px 0 12px}
+.ar-prog i{display:block;height:100%;background:var(--ar-primary)}
+.ar-seg{display:flex;flex-wrap:wrap;background:var(--ar-bg);border:1px solid var(--ar-border);border-radius:12px;padding:3px;gap:2px}
+.ar-seg button{flex:1;min-height:34px;padding:0 8px;border:0;border-radius:9px;background:transparent;color:var(--ar-muted);font:600 13px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+.ar-seg button[aria-pressed=true],.ar-seg button.on{background:var(--ar-surface);color:var(--ar-text);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.ar-sw{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:12px;background:var(--ar-border);position:relative;cursor:pointer;margin:0;flex:none;transition:background .15s}
+.ar-sw::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+.ar-sw:checked{background:var(--ar-primary)}
+.ar-sw:checked::after{transform:translateX(16px)}
+.ar :focus-visible{outline:3px solid var(--ar-ready);outline-offset:2px}
+/* Menü aus */
+.ar-bare .ar{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage"}
+.ar-bare .ar-side{display:none}
+.ar-only-m{display:none}
+/* Handy */
+@media (max-width:820px){
+  :root{--ar-head:52px}
+  .ar{display:block;height:auto;min-height:100svh;padding-bottom:calc(var(--ar-tabbar) + env(safe-area-inset-bottom))}
+  .ar-head{position:sticky;top:0;height:var(--ar-head);gap:10px;padding:0 10px 0 14px}
+  .ar-brand,.ar-sep,.ar-title p,.ar-btn .ar-lbl{display:none}
+  .ar-title h1{font-size:16px}
+  .ar-btn{min-width:38px;min-height:38px;padding:0}
+  .ar-stage{position:sticky;top:var(--ar-head);z-index:3;height:46svh;min-height:280px;border-bottom:1px solid var(--ar-border)}
+  .ar-side{border-left:0}
+  .ar-tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;gap:0;padding:0 0 env(safe-area-inset-bottom);border-top:1px solid var(--ar-border);border-bottom:0;height:calc(var(--ar-tabbar) + env(safe-area-inset-bottom))}
+  .ar-tab{flex:1;flex-direction:column;justify-content:center;gap:3px;padding:6px 0;border:0;font-size:11px}
+  .ar-tab svg{display:block;width:22px;height:22px}
+  .ar-tab[aria-selected=true]{border:0}
+  .ar-panel{overflow:visible;padding:14px 16px 24px;min-height:calc(100svh - var(--ar-head) - max(46svh,280px) - var(--ar-tabbar))}
+  .ar-views{left:8px;right:8px;bottom:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .ar-views button{min-height:32px;padding:0 10px}
+  .ar-only-m{display:initial}
+  .ar-bare .ar-stage{position:relative;top:0;height:calc(100svh - var(--ar-head))}
+  .ar-bare .ar-tabs{display:none}
+  .ar-bare .ar{padding-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.ar-sw,.ar-sw::after{transition:none}}
+/* Runway 09/27 im gemeinsamen Rahmen A: 3D-Bild links (Nachtszene), Panel rechts mit Lessons · Parts · View · Info.
+   Die Lampenfarben (weiss, gelb, rot, grün, blau) bleiben die einzigen bunten Punkte; die Bedienung hat die Farben von ATPLReady. */
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
-#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);font:600 17px Barlow,sans-serif;z-index:1}
-.bar{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 14px 22px;background:linear-gradient(rgba(5,9,18,.94) 55%,rgba(5,9,18,0));pointer-events:none}
-.bar>*{pointer-events:auto}
-h1{margin:0 6px 0 0;font:700 26px/1.05 'Barlow Condensed',sans-serif;white-space:nowrap}
-h1 span{color:var(--acc)}
-h1 small{display:block;font:500 13px/1.3 Barlow,sans-serif;color:var(--mut);white-space:normal}
-.grp{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
-.btn{min-height:38px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:rgba(22,30,50,.88);color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer;white-space:nowrap}
-.btn:hover{background:rgba(44,56,86,.95)}
-.btn.on{background:var(--acc);color:#1d1400;border-color:var(--acc)}
-.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
-.seg .btn{border:0;border-radius:0}
-#panel{position:fixed;z-index:2;left:12px;top:108px;bottom:12px;width:340px;display:flex;flex-direction:column;background:var(--pan);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-/* Menü: Kopf mit Schnellwahl, Gruppen zum Aufklappen mit Schalter, Erklärungen nur auf Wunsch */
-.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 10px 16px}
-.ph h2{margin:0;font:700 19px 'Barlow Condensed',sans-serif;color:#dbe2f0}
-.btn.sm{min-height:30px;padding:0 10px;font-size:13px}
-.pre{margin:0 12px 10px}
-.pre .btn{flex:1 1 auto;min-height:32px;padding:0 6px;font-size:13px}
-.pre .btn+.btn{border-left:1px solid var(--line)}
-.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 16px 10px;border-top:1px solid var(--line);cursor:pointer;user-select:none}
-.opt b{font-weight:600;display:block}
-.opt small,.row small{display:none;color:var(--mut);font-size:13px;line-height:1.3}
-.expl .opt small,.expl .row small{display:block}
-#layers{overflow:auto;flex:1;padding:0 8px 6px;border-top:1px solid var(--line)}
-.lg{border-bottom:1px solid var(--line)}
-.lg:last-child{border-bottom:0}
-.gh{display:flex;align-items:center;gap:8px;padding-right:8px}
-.gx{flex:1;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 6px;border:0;border-radius:8px;background:none;color:#dbe2f0;font:700 17px 'Barlow Condensed',sans-serif;text-align:left;cursor:pointer}
-.gx small{font:500 12px Barlow,sans-serif;color:var(--mut);margin-left:3px}
-.gx:hover{background:var(--hi)}
-.gx:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-.gx::before{content:'';flex:none;width:6px;height:6px;margin:0 4px 0 3px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(-45deg);transition:transform .15s}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;background:#050912}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#9aa6bd;font:600 16px var(--ar-font);z-index:1;background:#050912;text-align:center;padding:20px}
+#hud{position:absolute;right:16px;bottom:16px;z-index:3;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;padding:10px 14px;width:240px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#hud .k{font:700 12px/1.3 var(--ar-font);text-transform:uppercase;letter-spacing:.5px;color:var(--ar-muted);display:flex;justify-content:space-between}
+#hud .k #ang{color:var(--ar-text);font-variant-numeric:tabular-nums}
+.papi{display:flex;gap:8px;margin:8px 0 6px;padding:6px 8px;border-radius:10px;background:#0b1220;width:max-content}
+.papi i{width:16px;height:16px;border-radius:50%;background:#333;transition:background .15s,box-shadow .15s}
+#papiT{font-weight:700;font-size:14px}
+#pos{color:var(--ar-muted);font-size:12px;font-variant-numeric:tabular-nums}
+#hint{position:absolute;right:16px;top:14px;z-index:3;color:#c7d0e2;font-size:12px;text-align:right;background:rgba(5,9,18,.62);padding:6px 10px;border-radius:10px;pointer-events:none}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--ar-surface);color:var(--ar-text);border:1px solid var(--ar-border);box-shadow:var(--ar-shadow);border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.4;max-width:300px;display:none}
+#tip b{display:block;font-size:14px}
+/* Bausteine im Panel */
+.btn{font:600 13px/1 var(--ar-font)}
+.ar-side .btn:not(.ar-seg .btn){min-height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);cursor:pointer;white-space:nowrap}
+.ar-side .btn.on:not(.ar-seg .btn){background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+select{width:100%;min-height:40px;margin-top:8px;font:600 14px var(--ar-font);color:var(--ar-text);background:var(--ar-surface);border:1px solid var(--ar-border);border-radius:12px;padding:0 10px;cursor:pointer}
+.sysrow,.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;cursor:pointer;user-select:none}
+.sysrow{border-bottom:1px solid var(--ar-border)}
+.opt b,.sysrow b{font-weight:600;display:block}
+.opt small,.row small,.sysrow small{display:none;color:var(--ar-muted);font-size:12.5px;line-height:1.35}
+.sysrow small,.expl .opt small,.expl .row small{display:block}
+.lyhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:20px 0 8px}
+.lyhead .ar-h3{margin:0}
+.pre{margin:0 0 6px}
+#layers{margin-top:6px;border-top:1px solid var(--ar-border)}
+.lg{border-bottom:1px solid var(--ar-border)}
+.gh{display:flex;align-items:center;gap:8px}
+.gx{flex:1;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 4px;border:0;border-radius:10px;background:none;color:var(--ar-text);font:700 15px var(--ar-font);text-align:left;cursor:pointer}
+.gx small{font:500 12px var(--ar-font);color:var(--ar-muted);margin-left:3px}
+.gx:hover{background:var(--ar-bg)}
+.gx::before{content:'';flex:none;width:6px;height:6px;margin:0 6px 0 3px;border-right:2px solid var(--ar-muted);border-bottom:2px solid var(--ar-muted);transform:rotate(-45deg);transition:transform .15s}
 .lg.open .gx::before{transform:rotate(45deg) translate(-2px,-2px)}
-.gd{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;margin-left:auto;max-width:96px}
+.gd{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;margin-left:auto;max-width:96px;padding:4px;border-radius:8px;background:#0b1220}
 .gd i{width:6px;height:6px;border-radius:50%;background:var(--c)}
 .gd i.off{opacity:.18}
 .lg.open .gd{display:none}
 .gl{display:none;padding:0 0 8px}
 .lg.open .gl{display:block}
-.row{display:grid;grid-template-columns:10px 1fr auto auto;gap:10px;align-items:center;min-height:36px;padding:4px 8px 4px 22px;border-radius:8px;cursor:pointer;user-select:none}
-.row:hover{background:var(--hi)}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);transition:opacity .15s}
+.row{display:grid;grid-template-columns:14px 1fr auto auto;gap:10px;align-items:center;min-height:40px;padding:4px 0 4px 18px;border-radius:10px;cursor:pointer;user-select:none}
+.row:hover{background:var(--ar-bg)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid #0b1220;box-shadow:0 0 0 1px var(--ar-border);transition:opacity .15s}
 .row b{font-weight:500;display:block}
-.row em{font-style:normal;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row em{font-style:normal;color:var(--ar-muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cn{display:flex;align-items:center;gap:6px}
-.row.off b{color:var(--mut)}
-.row.off .dot{opacity:.2;box-shadow:none}
-.row.off small{opacity:.6}
-.sw{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:36px;height:21px;margin:0;border-radius:11px;background:rgba(255,255,255,.17);cursor:pointer;transition:background .15s}
-.sw::before{content:'';position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#d9dfea;transition:transform .15s}
-.sw:checked{background:var(--acc)}
-.sw:checked::before{transform:translateX(15px);background:#fff}
-.sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.note{margin:0;padding:0 16px;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
-.note summary{display:flex;justify-content:space-between;gap:10px;padding:10px 0;cursor:pointer;list-style:none;font-weight:600}
-.note summary::-webkit-details-marker{display:none}
-.note summary span:first-child::after{content:' ›';display:inline-block;transition:transform .15s}
-.note[open] summary span:first-child::after{transform:rotate(90deg)}
-.note summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
-#total{font-weight:500;font-variant-numeric:tabular-nums}
-.note p{margin:0 0 12px}
-#tog{display:none}
-select{width:100%;min-height:42px;font:600 15px Barlow,sans-serif;color:var(--ink);background:rgba(22,30,50,.95);border:1px solid var(--line);border-radius:8px;padding:0 10px;cursor:pointer}
-select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#ver{width:auto;min-width:230px;min-height:38px;font-size:14px;padding:0 8px;background:rgba(22,30,50,.88)}
-#csel .btn{min-width:64px}
-.row.na .dot{opacity:.3;box-shadow:none}
-.row.na b{color:var(--mut)}
-#hud{position:fixed;right:12px;bottom:12px;z-index:2;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:250px}
-#hud .k{font:700 14px 'Barlow Condensed',sans-serif;color:#d5ddee;display:flex;justify-content:space-between}
-.papi{display:flex;gap:8px;margin:8px 0 6px}
-.papi i{width:18px;height:18px;border-radius:50%;background:#333;transition:background .15s,box-shadow .15s}
-#papiT{font-weight:600}
-#pos{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
-#tip{position:fixed;z-index:4;pointer-events:none;background:rgba(5,9,18,.95);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.35;max-width:300px;display:none}
-.goto{min-height:26px;padding:0 9px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);font:600 12px/24px Barlow,sans-serif;cursor:pointer}
-.goto:hover{background:var(--hi)}
-.goto:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row.off b{color:var(--ar-muted)}
+.row.off .dot{opacity:.25}
+.row.na .dot{opacity:.3}
+.row.na b{color:var(--ar-muted)}
 .row.na .goto{display:none}
-#tip b{display:block;font-size:14px}
-#hint{position:fixed;right:12px;top:108px;z-index:2;color:var(--mut);font-size:13px;text-align:right;background:rgba(5,9,18,.6);padding:5px 9px;border-radius:8px}
-@media(max-width:760px){
- .bar{padding:8px 10px 16px;gap:6px 8px}
- h1{font-size:21px}
- h1 small{display:none}
- .sysg{width:100%}
- #csel{width:100%}
- #csel .btn{flex:1;min-width:0;padding:0 4px}
- #ver{flex:1;min-width:0;width:auto}
- #rlls{padding:0 10px}
- .camg{width:100%}
- .bar .btn{min-height:36px}
- #panel{left:0;right:0;bottom:0;top:auto;width:auto;height:48vh;border-radius:16px 16px 0 0;transition:transform .25s ease}
- #panel.min{transform:translateY(calc(100% - 54px))}
- .ph{padding:8px 12px}
- .ph h2{display:none}
- #tog{display:block;flex:1;min-height:38px}
- #hud{right:8px;bottom:calc(48vh + 8px);width:auto;max-width:62vw;padding:8px 10px}
- #panel.min~#hud{bottom:62px}
- #panel:not(.min)~#hud{display:none}
+.goto{min-height:28px;padding:0 10px;border-radius:9px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-primary);font:600 12px/26px var(--ar-font);cursor:pointer}
+.goto:hover{background:var(--ar-accent-bg)}
+.sw{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:12px;background:var(--ar-border);position:relative;cursor:pointer;margin:0;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+.sw:checked{background:var(--ar-primary)}
+.sw:checked::after{transform:translateX(16px)}
+#total{font-weight:600;font-variant-numeric:tabular-nums}
+/* Lessons */
+.les{display:grid;gap:10px}
+.lc{display:block;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--ar-border);border-radius:16px;background:var(--ar-surface);color:var(--ar-text);font:inherit;cursor:pointer}
+.lc:hover{border-color:var(--ar-primary)}
+.lc .n{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:50%;background:var(--ar-accent-bg);color:var(--ar-primary);font:700 12px var(--ar-font)}
+.lc b{font-size:15px}
+.lc p{display:none;margin:8px 0 0;color:var(--ar-text);font-size:14px;line-height:1.55}
+.lc ul{display:none;margin:8px 0 0;padding-left:18px;color:var(--ar-text);font-size:14px;line-height:1.5}
+.lc .look{display:none;margin-top:10px;color:var(--ar-muted);font-size:12.5px}
+.lc.on{border-color:var(--ar-primary);box-shadow:0 0 0 1px var(--ar-primary)}
+.lc.on p,.lc.on ul,.lc.on .look{display:block}
+.lc.on .n{background:var(--ar-primary);color:var(--ar-ptext)}
+.key{display:grid;grid-template-columns:16px 1fr;gap:8px 10px;align-items:start;font-size:14px}
+.key i{width:12px;height:12px;margin-top:4px;border-radius:50%;background:var(--c);border:2px solid #0b1220;box-shadow:0 0 0 1px var(--ar-border)}
+.vlist{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.vlist button{min-height:40px;border:1px solid var(--ar-border);border-radius:12px;background:var(--ar-surface);color:var(--ar-text);font:600 13px var(--ar-font);cursor:pointer}
+.vlist button.on{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+@media (max-width:820px){
+ #hud{right:8px;top:8px;bottom:auto;width:auto;max-width:58vw;padding:7px 10px}
+ #hud #pos{display:none}
+ .papi{margin:5px 0 3px}
+ .papi i{width:12px;height:12px}
+ #papiT{font-size:12px}
  #hint{display:none}
+ #dim{display:none}
 }
-@media(prefers-reduced-motion:reduce){#panel{transition:none}}
+@media(prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
 </style>
 </head>
-<body>
-<canvas id="c" tabindex="0" aria-label="3D-Ansicht der Piste: ziehen zum Drehen, Mausrad oder zwei Finger zum Zoomen"></canvas>
-<div id="load">3D-Ansicht wird geladen …</div>
-<header class="bar">
- <h1>Piste 09/27 <span id="dim">3000 × 45 m</span><small id="sub">Präzisionsanflug CAT III · ICAO Barretten · 45 m Piste + 2 × 7,5 m Schultern</small></h1>
- <div class="grp sysg" role="group" aria-label="Befeuerungssystem">
-  <div class="seg" id="csel" role="group" aria-label="Anflugkategorie"><button class="btn" data-c="npa" title="Nicht-Präzisionsanflug">NPA</button><button class="btn" data-c="cat1">CAT I</button><button class="btn" data-c="cat2">CAT II</button><button class="btn" data-c="cat3">CAT III</button></div>
-  <select id="ver" aria-label="Bauart der Anflugbefeuerung"></select>
-  <button class="btn" id="rlls" aria-pressed="false" title="Lead-in-Feuer (RLLS) zuschalten">Lead-in-Feuer</button>
- </div>
- <div class="grp camg">
-  <div class="seg" id="views" role="group" aria-label="Kameraansichten"></div>
-  <div class="seg" id="wsel" role="group" aria-label="Pistenbreite"><button class="btn on" data-w="45">45 m</button><button class="btn" data-w="60">60 m</button></div>
-  <div class="seg" id="tsel" role="group" aria-label="Tageszeit"><button class="btn on" data-t="night">Nacht</button><button class="btn" data-t="dusk">Dämmerung</button><button class="btn" data-t="day">Tag</button></div>
- </div>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Runway 09/27<span id="dim"> 3,000 × 45 m</span></h1><p id="sub">Precision approach CAT III · ICAO barrettes · 45 m runway + 2 × 7.5 m shoulders</p></div><span class="ar-chip">010 · 062</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
 </header>
-<aside id="panel" aria-label="Ebenen">
- <div class="ph"><button id="tog" class="btn" aria-expanded="true">Ebenen</button><h2>Ebenen</h2><button type="button" class="btn sm" id="expl" aria-pressed="false" title="Zu jeder Ebene eine kurze Erklärung zeigen">Erklärungen</button></div>
- <div class="pre seg" role="group" aria-label="Schnellwahl"><button class="btn" data-p="std" title="Alles ausser REIL und Funknavigation">Standard</button><button class="btn" data-p="light" title="Nur Feuer">Befeuerung</button><button class="btn" data-p="mark" title="Nur Markierungen">Markierungen</button><button class="btn" data-p="none">Alle aus</button></div>
- <label class="opt" id="realRow"><span><b>Gerichtete Abstrahlung</b><small>Wie echte Feuer: hell nur in Strahlrichtung, Farben je nach Landerichtung 09 oder 27</small></span><input type="checkbox" class="sw" id="real" checked></label>
- <div id="layers"></div>
- <details class="note"><summary><span>Über das Modell</span><span id="total"></span></summary><p>Schematisches Lernmodell nach ICAO Annex 14, Band I, Annex 10 und FAA-Normen. Anflugbefeuerung, TDZ, Lead-in-Feuer, PAPI und ILS nur für Piste 09; Frequenzen und Kennungen erfunden. Nicht für operative Zwecke.</p></details>
+<main class="ar-stage" id="stage">
+  <canvas id="c" tabindex="0" aria-label="Runway scene: drag to rotate, scroll wheel or two fingers to zoom"></canvas>
+  <div id="load">Loading the runway …</div>
+  <div id="hint">Drag: rotate · right-click/Shift: pan · wheel: zoom<br>Tap a light or installation for details</div>
+  <div id="hud" aria-live="polite">
+    <div class="k"><span>PAPI 3°</span><span id="ang">–</span></div>
+    <div class="papi" id="papi"><i></i><i></i><i></i><i></i></div>
+    <div id="papiT">–</div>
+    <div id="pos">–</div>
+  </div>
+  <div class="ar-views" id="views" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" id="panel" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="parts" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Parts</button><button type="button" class="ar-tab" role="tab" data-tab="view" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>View</button><button type="button" class="ar-tab" role="tab" data-tab="info" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button></nav>
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets up the scene for you; then rotate, zoom and tap the lights to explore.</p>
+    <div class="les" id="lessons"></div>
+  </div>
+  <div class="ar-panel" data-panel="parts" hidden>
+    <h3 class="ar-h3">Lighting system</h3>
+    <div class="ar-seg" id="csel" role="group" aria-label="Approach category"><button class="btn" data-c="npa" title="Non-precision approach">NPA</button><button class="btn" data-c="cat1">CAT I</button><button class="btn" data-c="cat2">CAT II</button><button class="btn" data-c="cat3">CAT III</button></div>
+    <select id="ver" aria-label="Approach lighting system"></select>
+    <div class="sysrow"><span><b>Lead-in lights (RLLS)</b><small>Flashing groups that lead the aircraft along a curved approach path</small></span><button type="button" class="btn" id="rlls" aria-pressed="false">Off</button></div>
+    <label class="opt" id="realRow"><span><b>Directional radiation</b><small>Like real lights: bright only in the beam direction, colours depend on landing direction 09 or 27</small></span><input type="checkbox" class="sw" id="real" checked></label>
+    <div class="lyhead"><h3 class="ar-h3">Layers</h3><button type="button" class="btn" id="expl" aria-pressed="false" title="Show a short explanation for each layer">Explanations</button></div>
+    <div class="pre ar-seg" role="group" aria-label="Quick selection"><button class="btn" data-p="std" title="Everything except REIL and radio navigation">Standard</button><button class="btn" data-p="light" title="Lights only">Lights</button><button class="btn" data-p="mark" title="Markings only">Markings</button><button class="btn" data-p="none">All off</button></div>
+    <div id="layers"></div>
+  </div>
+  <div class="ar-panel" data-panel="view" hidden>
+    <h3 class="ar-h3">Camera</h3>
+    <div class="vlist" id="vlist"></div>
+    <h3 class="ar-h3">Time of day</h3>
+    <div class="ar-seg" id="tsel" role="group" aria-label="Time of day"><button class="btn on" data-t="night">Night</button><button class="btn" data-t="dusk">Dusk</button><button class="btn" data-t="day">Day</button></div>
+    <h3 class="ar-h3">Runway width</h3>
+    <div class="ar-seg" id="wsel" role="group" aria-label="Runway width"><button class="btn on" data-w="45">45 m</button><button class="btn" data-w="60">60 m</button></div>
+    <h3 class="ar-h3">Controls</h3>
+    <p class="ar-intro">Drag to rotate, right-click or Shift-drag to pan, scroll to zoom. On a phone: one finger rotates, two fingers zoom and pan. Tap any light or radio installation for its name, colour and position.</p>
+  </div>
+  <div class="ar-panel" data-panel="info" hidden>
+    <h3 class="ar-h3">Light colours</h3>
+    <div class="key">
+      <i style="--c:#fff0c8"></i><span><b>White</b> · runway edge and centreline, approach lighting, PAPI above the slope</span>
+      <i style="--c:#ffaa1e"></i><span><b>Yellow</b> · last 600 m of the edge lights (caution zone), runway guard lights</span>
+      <i style="--c:#ff2b18"></i><span><b>Red</b> · runway end, stop bars, side rows, PAPI below the slope, obstacles</span>
+      <i style="--c:#20ff6e"></i><span><b>Green</b> · threshold and wing bars, taxiway centreline</span>
+      <i style="--c:#3c78ff"></i><span><b>Blue</b> · taxiway edge</span>
+    </div>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">Schematic training model based on ICAO Annex 14 Volume I, Annex 10 and FAA standards. Approach lighting, touchdown zone lights, lead-in lights, PAPI and ILS are modelled for runway 09 only; frequencies and idents are invented. Not for operational use.</p>
+    <p class="ar-intro">Lights in this scene: <span id="total"></span></p>
+    <h3 class="ar-h3">Keys</h3>
+    <p class="ar-intro">M hides or shows the menu, F switches full screen.</p>
+  </div>
 </aside>
-<div id="hud" aria-live="polite">
- <div class="k"><span>PAPI 3°</span><span id="ang">–</span></div>
- <div class="papi" id="papi"><i></i><i></i><i></i><i></i></div>
- <div id="papiT">–</div>
- <div id="pos">–</div>
 </div>
-<div id="hint">Ziehen: drehen · Rechtsklick/Shift: verschieben · Rad: zoomen<br>Leuchte oder Anlage antippen für Details</div>
 <div id="tip"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
+// Gemeinsamer Rahmen «A · Panel rechts»: Reiter, «Hide menu» (M), «Full screen» (F, Vollbild des Browsers; der Knopf fehlt, wo der Browser es nicht erlaubt).
+// Rahmen.init({ onTab(name), onLayout() }) einmal aufrufen; Rahmen.show('lessons') wählt einen Reiter.
+window.Rahmen = (function () {
+  var opts = {}, body = document.body;
+  function layout() { window.dispatchEvent(new Event('resize')); requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); if (opts.onLayout) opts.onLayout(); }); }
+  function show(name, scroll) {
+    var tabs = document.querySelectorAll('.ar-tab'), panels = document.querySelectorAll('.ar-panel');
+    tabs.forEach(function (t) { var on = t.dataset.tab === name; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
+    panels.forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    if (body.classList.contains('ar-bare')) setMenu(true);
+    if (scroll && matchMedia('(max-width:820px)').matches) {
+      var side = document.querySelector('.ar-side'); if (side) window.scrollTo({ top: Math.max(0, side.offsetTop - document.querySelector('.ar-head').offsetHeight - document.querySelector('.ar-stage').offsetHeight), behavior: 'smooth' });
+    }
+    if (opts.onTab) opts.onTab(name);
+  }
+  function setMenu(on) {
+    body.classList.toggle('ar-bare', !on);
+    document.querySelectorAll('[data-ar=menu]').forEach(function (b) { b.setAttribute('aria-expanded', on ? 'true' : 'false'); var l = b.querySelector('.ar-lbl'); if (l) l.textContent = on ? 'Hide menu' : 'Show menu'; b.title = (on ? 'Hide menu' : 'Show menu') + ' (M)'; });
+    layout();
+  }
+  var fsOk = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function setFull(on) {
+    var el = document.documentElement;
+    try {
+      if (on && fsOk && !isFs()) { var r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(function () {}); }
+      else if (!on && isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } catch (e) {}
+    layout();
+  }
+  function syncFs() {
+    var on = isFs();
+    document.querySelectorAll('[data-ar=fs]').forEach(function (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); var l = b.querySelector('.ar-lbl'); if (l) l.textContent = on ? 'Exit full screen' : 'Full screen'; b.title = (on ? 'Exit full screen' : 'Full screen') + ' (F)'; });
+    layout();
+  }
+  function init(o) {
+    opts = o || {};
+    body.classList.add('ar-body');
+    document.querySelectorAll('.ar-tab').forEach(function (t) {
+      t.addEventListener('click', function () { show(t.dataset.tab, true); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        var all = Array.prototype.filter.call(document.querySelectorAll('.ar-tab'), function (x) { return !x.hidden; }), i = all.indexOf(t);
+        var n = all[(i + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length]; n.focus(); show(n.dataset.tab); e.preventDefault();
+      });
+    });
+    document.querySelectorAll('[data-ar=menu]').forEach(function (b) { b.addEventListener('click', function () { setMenu(body.classList.contains('ar-bare')); }); });
+    document.querySelectorAll('[data-ar=fs]').forEach(function (b) { b.hidden = !fsOk; b.addEventListener('click', function () { setFull(!isFs()); }); });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (n) { document.addEventListener(n, syncFs); });
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === 'INPUT' && !/^(checkbox|radio|range|button)$/.test(t.type) || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      if (e.key === 'm' || e.key === 'M') { setMenu(body.classList.contains('ar-bare')); e.preventDefault(); }
+      else if ((e.key === 'f' || e.key === 'F') && fsOk) { setFull(!isFs()); e.preventDefault(); }
+    });
+    var first = document.querySelector('.ar-tab[aria-selected=true]') || document.querySelector('.ar-tab:not([hidden])');
+    if (first) show(first.dataset.tab);
+  }
+  return { init: init, show: show, setMenu: setMenu, setFull: setFull };
+})();
+</script>
+<script>
 {
 const $=s=>document.querySelector(s);
 const fail=m=>{const l=$('#load');if(l)l.textContent=m};
-if(!window.THREE||!THREE.OrbitControls){fail('Die 3D-Bibliothek konnte nicht geladen werden. Bitte Seite neu laden.')}else try{
+if(!window.THREE||!THREE.OrbitControls){fail('The graphics library could not be loaded. Please reload the page.')}else try{
 const T=THREE,D2R=Math.PI/180,TAN3=Math.tan(3*D2R),FT=.3048;
 const RL=3000,TX=1800,PT=182.5,PAPIX=330,GSX=330,HA=1.0;
 let HOLD=90;
 const PA=[3.5,3+10/60,2+50/60,2.5];
 const C={w:0xfff0c8,y:0xffaa1e,r:0xff2b18,g:0x20ff6e,b:0x3c78ff,f:0xe6eeff};
-const CN={[C.w]:'weiss',[C.y]:'gelb',[C.r]:'rot',[C.g]:'grün',[C.b]:'blau',[C.f]:'weiss blitzend'};
+const CN={[C.w]:'white',[C.y]:'yellow',[C.r]:'red',[C.g]:'green',[C.b]:'blue',[C.f]:'white flashing'};
 const css=n=>'#'+n.toString(16).padStart(6,'0');
-const fmt=n=>Math.round(n).toLocaleString('de-CH');
+const fmt=n=>Math.round(n).toLocaleString('en-GB');
 const ang=a=>{const d=Math.floor(a+1e-6),m=Math.round((a-d)*60);return d+'°'+(m?String(m).padStart(2,'0')+'′':'')};
 const st={W:45,mode:'night',cat:'cat3',ver:{npa:'simple',cat1:'icao1',cat2:'icao23',cat3:'icao23'},rlls:false,real:true,vis:{}};
 
 /* Kategorien: jede verlangt ihre eigene Pisten- und Rollwegbefeuerung (ICAO Annex 14, Band I) und erlaubt bestimmte Anflugbefeuerungen */
 const CATS={
- npa:{n:'Nicht-Präzisionsanflug',s:'NPA',v:['simple','malsf','odals','none']},
- cat1:{n:'Präzisionsanflug CAT I',s:'CAT I',v:['icao1','calvert','malsr','alsf1']},
- cat2:{n:'Präzisionsanflug CAT II',s:'CAT II',v:['icao23','calvert23','alsf2']},
- cat3:{n:'Präzisionsanflug CAT III',s:'CAT III',v:['icao23','calvert23','alsf2']}};
+ npa:{n:'Non-precision approach',s:'NPA',v:['simple','malsf','odals','none']},
+ cat1:{n:'Precision approach CAT I',s:'CAT I',v:['icao1','calvert','malsr','alsf1']},
+ cat2:{n:'Precision approach CAT II',s:'CAT II',v:['icao23','calvert23','alsf2']},
+ cat3:{n:'Precision approach CAT III',s:'CAT III',v:['icao23','calvert23','alsf2']}};
 const ALSK=()=>st.ver[st.cat];
 /* cl: Abstand der Mittellinienfeuer (0 = keine), tdz: Abstand der Aufsetzzonen-Barretten, clw: Breite der Mittellinienmarkierung, hold: Rollhalt ab Pistenachse */
 function RC(){const c=st.cat,P=c==='cat2'||c==='cat3';
@@ -191,56 +349,56 @@ const row=(n,sp)=>Array.from({length:n},(_,i)=>+((i-(n-1)/2)*sp).toFixed(3));
 const seq=(a,b,s)=>{const o=[];for(let v=a;s>0?v<=b+1e-6:v>=b-1e-6;v+=s)o.push(+v.toFixed(3));return o};
 function bar2(B,id,x,zs,c,nm){B.push({id,x,zs,c,nm},{id,x,zs:zs.map(z=>-z),c,nm})}
 /* Calvert-Querbalken: die Enden liegen auf zwei Linien, die sich 300 m nach der Schwelle auf der Achse treffen */
-function calv(B,d){const hw=15*(d+300)/600,n=Math.round((hw-2.25)/2.25)+1;bar2(B,'a_bar',-d,Array.from({length:n},(_,i)=>+(2.25+i*(hw-2.25)/(n-1)).toFixed(2)),C.w,'Querbalken '+d+' m')}
-const NOSFL='Nicht vorhanden: Blitzfeuer gehören zu Barretten';
+function calv(B,d){const hw=15*(d+300)/600,n=Math.round((hw-2.25)/2.25)+1;bar2(B,'a_bar',-d,Array.from({length:n},(_,i)=>+(2.25+i*(hw-2.25)/(n-1)).toFixed(2)),C.w,'Crossbar '+d+' m')}
+const NOSFL='Not installed: flashing lights belong to barrettes';
 const ALS={
- icao23:{n:'ICAO Barretten',d:{a_cl:'Barretten à 5 Feuer (4 m) alle 30 m bis 900 m',a_bar:'Querbalken bei 150 m (füllt die Lücken) und bei 300 m (± 15 m)',a_side:'Rote Seitenreihen in den inneren 270 m, Spurweite 18 m',a_sfl:'Lauffeuer von 900 bis 330 m, 2× pro Sekunde'},
+ icao23:{n:'ICAO barrettes',d:{a_cl:'Barrettes of 5 lights (4 m) every 30 m out to 900 m',a_bar:'Crossbars at 150 m (fills the gaps) and at 300 m (± 15 m)',a_side:'Red side rows in the inner 270 m, gauge 18 m',a_sfl:'Sequenced flashing lights from 900 to 330 m, twice per second'},
   f(){const B=[],S=[];for(const x of seq(30,900,30))B.push({id:'a_cl',x:-x,zs:row(5,1.05),c:C.w});
-   bar2(B,'a_bar',-300,seq(3,15,1.5),C.w,'Querbalken 300 m');bar2(B,'a_bar',-150,[4.35,6.6],C.w,'Querbalken 150 m');
-   for(const x of seq(30,270,30))bar2(B,'a_side',-x,[9,10.5,12],C.r,'Rote Seitenreihe');
+   bar2(B,'a_bar',-300,seq(3,15,1.5),C.w,'Crossbar 300 m');bar2(B,'a_bar',-150,[4.35,6.6],C.w,'Crossbar 150 m');
+   for(const x of seq(30,270,30))bar2(B,'a_side',-x,[9,10.5,12],C.r,'Red side row');
    for(const x of seq(900,330,-30))S.push([-x,0]);
-   return{B,S,per:.5,L:[['Querbalken 300 m',-300,18,17],['Querbalken 150 m',-150,18,-17],['Rote Seitenreihen 30–270 m',-90,26,24],['Beginn Anflugbefeuerung 900 m',-900,24,0]]}}},
- calvert23:{n:'ICAO Distanzcode (Calvert)',d:{a_cl:'Innere 300 m Barretten à 5 Feuer, danach 2 und 3 Einzelfeuer alle 30 m bis 900 m',a_bar:'Bei 150 m (füllt die Lücken) und 300 m (± 15 m), dazu 450, 600 und 750 m',a_side:'Rote Seitenreihen in den inneren 270 m, Spurweite 18 m',a_sfl:NOSFL},
+   return{B,S,per:.5,L:[['Crossbar 300 m',-300,18,17],['Crossbar 150 m',-150,18,-17],['Red side rows 30–270 m',-90,26,24],['Start of approach lighting 900 m',-900,24,0]]}}},
+ calvert23:{n:'ICAO distance-coded (Calvert)',d:{a_cl:'Inner 300 m barrettes of 5 lights, then 2 and 3 single lights every 30 m out to 900 m',a_bar:'At 150 m (fills the gaps) and 300 m (± 15 m), plus 450, 600 and 750 m',a_side:'Red side rows in the inner 270 m, gauge 18 m',a_sfl:NOSFL},
   f(){const B=[];for(const x of seq(30,900,30))B.push({id:'a_cl',x:-x,zs:x<=300?row(5,1.05):row(x<=600?2:3,1.2),c:C.w});
-   bar2(B,'a_bar',-150,[4.35,6.6],C.w,'Querbalken 150 m');bar2(B,'a_bar',-300,seq(3,15,1.5),C.w,'Querbalken 300 m');for(const d of[450,600,750])calv(B,d);
-   for(const x of seq(30,270,30))bar2(B,'a_side',-x,[9,10.5,12],C.r,'Rote Seitenreihe');
-   return{B,S:[],per:1,L:[['Querbalken 300 m',-300,18,17],['Rote Seitenreihen 30–270 m',-90,26,24],['2 Einzelfeuer',-450,14,0],['3 Einzelfeuer',-750,14,0],['Beginn Anflugbefeuerung 900 m',-900,24,0]]}}},
- alsf2:{n:'FAA ALSF-2',d:{a_cl:'Barretten à 5 Feuer alle 100 ft (30 m) bis 2400 ft (730 m)',a_bar:'1000-ft-Balken (300 m) und 500-ft-Balken (150 m)',a_side:'Rote Seitenreihen 100–900 ft, innen 36 ft (11 m) von der Achse',a_sfl:'15 Blitzfeuer von 2400 bis 1000 ft, 2× pro Sekunde'},
+   bar2(B,'a_bar',-150,[4.35,6.6],C.w,'Crossbar 150 m');bar2(B,'a_bar',-300,seq(3,15,1.5),C.w,'Crossbar 300 m');for(const d of[450,600,750])calv(B,d);
+   for(const x of seq(30,270,30))bar2(B,'a_side',-x,[9,10.5,12],C.r,'Red side row');
+   return{B,S:[],per:1,L:[['Crossbar 300 m',-300,18,17],['Red side rows 30–270 m',-90,26,24],['2 single lights',-450,14,0],['3 single lights',-750,14,0],['Start of approach lighting 900 m',-900,24,0]]}}},
+ alsf2:{n:'FAA ALSF-2',d:{a_cl:'Barrettes of 5 lights every 100 ft (30 m) out to 2400 ft (730 m)',a_bar:'1000 ft bar (300 m) and 500 ft bar (150 m)',a_side:'Red side rows 100–900 ft, inner edge 36 ft (11 m) from the centreline',a_sfl:'15 flashing lights from 2400 to 1000 ft, twice per second'},
   f(){const B=[],S=[];for(let s=1;s<=24;s++)B.push({id:'a_cl',x:-s*100*FT,zs:row(5,1.07),c:C.w});
-   bar2(B,'a_bar',-1000*FT,seq(0,7,1).map(i=>+(4.57+i*1.524).toFixed(2)),C.w,'1000-ft-Balken');bar2(B,'a_bar',-500*FT,[4.27,5.79,7.32,8.84],C.w,'500-ft-Balken');
-   for(let s=1;s<=9;s++)bar2(B,'a_side',-s*100*FT,[10.97,12.5,14.02],C.r,'Rote Seitenreihe');
+   bar2(B,'a_bar',-1000*FT,seq(0,7,1).map(i=>+(4.57+i*1.524).toFixed(2)),C.w,'1000 ft bar');bar2(B,'a_bar',-500*FT,[4.27,5.79,7.32,8.84],C.w,'500 ft bar');
+   for(let s=1;s<=9;s++)bar2(B,'a_side',-s*100*FT,[10.97,12.5,14.02],C.r,'Red side row');
    for(let s=24;s>=10;s--)S.push([-s*100*FT,0]);
-   return{B,S,per:.5,L:[['1000-ft-Balken',-1000*FT,18,17],['500-ft-Balken',-500*FT,18,-17],['Beginn 2400 ft (730 m)',-2400*FT,24,0]]}}},
- icao1:{n:'ICAO Barretten',d:{a_cl:'Barretten à 5 Feuer (4 m) alle 30 m bis 900 m',a_bar:'Querbalken 30 m bei 300 m',a_side:'Bei CAT I nicht vorhanden',a_sfl:'An jeder Barrette ein Blitzfeuer, 900 bis 30 m, 2× pro Sekunde'},
+   return{B,S,per:.5,L:[['1000 ft bar',-1000*FT,18,17],['500 ft bar',-500*FT,18,-17],['Start 2400 ft (730 m)',-2400*FT,24,0]]}}},
+ icao1:{n:'ICAO barrettes',d:{a_cl:'Barrettes of 5 lights (4 m) every 30 m out to 900 m',a_bar:'30 m crossbar at 300 m',a_side:'Not installed for CAT I',a_sfl:'One flashing light at each barrette, 900 to 30 m, twice per second'},
   f(){const B=[],S=[];for(const x of seq(30,900,30))B.push({id:'a_cl',x:-x,zs:row(5,1.05),c:C.w});
-   bar2(B,'a_bar',-300,seq(3,15,1.5),C.w,'Querbalken 300 m');for(const x of seq(900,30,-30))S.push([-x,0]);
-   return{B,S,per:.5,L:[['Querbalken 300 m',-300,18,17],['Beginn Anflugbefeuerung 900 m',-900,24,0]]}}},
- calvert:{n:'ICAO Distanzcode (Calvert)',d:{a_cl:'Einzelfeuer alle 30 m: 1 bis 300 m, 2 bis 600 m, 3 bis 900 m',a_bar:'5 Querbalken bei 150 bis 750 m, nach aussen breiter (22,5 bis 52,5 m)',a_side:'Bei CAT I nicht vorhanden',a_sfl:NOSFL},
+   bar2(B,'a_bar',-300,seq(3,15,1.5),C.w,'Crossbar 300 m');for(const x of seq(900,30,-30))S.push([-x,0]);
+   return{B,S,per:.5,L:[['Crossbar 300 m',-300,18,17],['Start of approach lighting 900 m',-900,24,0]]}}},
+ calvert:{n:'ICAO distance-coded (Calvert)',d:{a_cl:'Single lights every 30 m: 1 to 300 m, 2 to 600 m, 3 to 900 m',a_bar:'5 crossbars at 150 to 750 m, wider further out (22.5 to 52.5 m)',a_side:'Not installed for CAT I',a_sfl:NOSFL},
   f(){const B=[];for(const x of seq(30,900,30))B.push({id:'a_cl',x:-x,zs:row(x<=300?1:x<=600?2:3,1.2),c:C.w});
    for(const d of[150,300,450,600,750])calv(B,d);
-   return{B,S:[],per:1,L:[['1 Feuer',-150,14,0],['2 Feuer',-450,14,0],['3 Feuer',-750,14,0],['5 Querbalken, nach aussen breiter',-600,26,34],['Beginn Anflugbefeuerung 900 m',-900,24,0]]}}},
- malsr:{n:'FAA MALSR',d:{a_cl:'7 Barretten à 5 Feuer alle 200 ft (60 m) bis 1400 ft (430 m)',a_bar:'1000-ft-Balken: 2 × 5 Feuer, innen 23 ft (7 m) von der Achse',a_side:'Nicht vorhanden',a_sfl:'RAIL: 5 Blitzfeuer von 2400 bis 1600 ft, 2× pro Sekunde'},
+   return{B,S:[],per:1,L:[['1 light',-150,14,0],['2 lights',-450,14,0],['3 lights',-750,14,0],['5 crossbars, wider further out',-600,26,34],['Start of approach lighting 900 m',-900,24,0]]}}},
+ malsr:{n:'FAA MALSR',d:{a_cl:'7 barrettes of 5 lights every 200 ft (60 m) out to 1400 ft (430 m)',a_bar:'1000 ft bar: 2 × 5 lights, inner edge 23 ft (7 m) from the centreline',a_side:'Not installed',a_sfl:'RAIL: 5 flashing lights from 2400 to 1600 ft, twice per second'},
   f(){const B=[],S=[];for(let s=2;s<=14;s+=2)B.push({id:'a_cl',x:-s*100*FT,zs:row(5,.76),c:C.w});
-   bar2(B,'a_bar',-1000*FT,[7,7.76,8.53,9.29,10.06],C.w,'1000-ft-Balken');for(let s=24;s>=16;s-=2)S.push([-s*100*FT,0]);
-   return{B,S,per:.5,L:[['1000-ft-Balken',-1000*FT,18,17],['RAIL 1600–2400 ft',-2000*FT,20,0]]}}},
- alsf1:{n:'FAA ALSF-1',d:{a_cl:'Barretten à 5 Feuer alle 100 ft (30 m) bis 2400 ft (730 m)',a_bar:'1000-ft-Balken (300 m), 2 × 8 Feuer',a_side:'Rote Terminating Bar bei 200 ft und Pre-Threshold Bar bei 100 ft',a_sfl:'15 Blitzfeuer von 2400 bis 1000 ft, 2× pro Sekunde'},
+   bar2(B,'a_bar',-1000*FT,[7,7.76,8.53,9.29,10.06],C.w,'1000 ft bar');for(let s=24;s>=16;s-=2)S.push([-s*100*FT,0]);
+   return{B,S,per:.5,L:[['1000 ft bar',-1000*FT,18,17],['RAIL 1600–2400 ft',-2000*FT,20,0]]}}},
+ alsf1:{n:'FAA ALSF-1',d:{a_cl:'Barrettes of 5 lights every 100 ft (30 m) out to 2400 ft (730 m)',a_bar:'1000 ft bar (300 m), 2 × 8 lights',a_side:'Red terminating bar at 200 ft and pre-threshold bar at 100 ft',a_sfl:'15 flashing lights from 2400 to 1000 ft, twice per second'},
   f(){const B=[],S=[];for(let s=1;s<=24;s++)B.push({id:'a_cl',x:-s*100*FT,zs:row(5,1.07),c:C.w});
-   bar2(B,'a_bar',-1000*FT,seq(0,7,1).map(i=>+(4.57+i*1.524).toFixed(2)),C.w,'1000-ft-Balken');
-   bar2(B,'a_side',-200*FT,[4.57,6.1,7.62],C.r,'Terminating Bar');bar2(B,'a_side',-100*FT,seq(0,4,1).map(i=>+(22.86+i*1.07).toFixed(2)),C.r,'Pre-Threshold Bar');
+   bar2(B,'a_bar',-1000*FT,seq(0,7,1).map(i=>+(4.57+i*1.524).toFixed(2)),C.w,'1000 ft bar');
+   bar2(B,'a_side',-200*FT,[4.57,6.1,7.62],C.r,'Terminating bar');bar2(B,'a_side',-100*FT,seq(0,4,1).map(i=>+(22.86+i*1.07).toFixed(2)),C.r,'Pre-threshold bar');
    for(let s=24;s>=10;s--)S.push([-s*100*FT,0]);
-   return{B,S,per:.5,L:[['1000-ft-Balken',-1000*FT,18,17],['Terminating Bar 200 ft',-200*FT,16,-14],['Pre-Threshold Bar 100 ft',-100*FT,22,30],['Beginn 2400 ft (730 m)',-2400*FT,24,0]]}}},
- simple:{n:'ICAO einfach (420 m)',d:{a_cl:'Einzelfeuer alle 60 m von 60 bis 420 m',a_bar:'Querbalken 30 m bei 300 m, Feuer alle 2,7 m',a_side:'Nicht vorhanden',a_sfl:'Nicht vorhanden'},
+   return{B,S,per:.5,L:[['1000 ft bar',-1000*FT,18,17],['Terminating Bar 200 ft',-200*FT,16,-14],['Pre-Threshold Bar 100 ft',-100*FT,22,30],['Start 2400 ft (730 m)',-2400*FT,24,0]]}}},
+ simple:{n:'ICAO simple (420 m)',d:{a_cl:'Single lights every 60 m from 60 to 420 m',a_bar:'30 m crossbar at 300 m, lights every 2.7 m',a_side:'Not installed',a_sfl:'Not installed'},
   f(){const B=[];for(const x of seq(60,420,60))B.push({id:'a_cl',x:-x,zs:[0],c:C.w});
-   bar2(B,'a_bar',-300,seq(1.35,14.85,2.7),C.w,'Querbalken 300 m');
-   return{B,S:[],per:1,L:[['Querbalken 300 m',-300,18,17],['Ende 420 m',-420,18,0]]}}},
- malsf:{n:'FAA MALSF',d:{a_cl:'7 Barretten à 5 Feuer alle 200 ft (60 m) bis 1400 ft (430 m)',a_bar:'1000-ft-Balken: 2 × 5 Feuer',a_side:'Nicht vorhanden',a_sfl:'3 Blitzfeuer an den äussersten Barretten (1400 bis 1000 ft)'},
+   bar2(B,'a_bar',-300,seq(1.35,14.85,2.7),C.w,'Crossbar 300 m');
+   return{B,S:[],per:1,L:[['Crossbar 300 m',-300,18,17],['End 420 m',-420,18,0]]}}},
+ malsf:{n:'FAA MALSF',d:{a_cl:'7 barrettes of 5 lights every 200 ft (60 m) out to 1400 ft (430 m)',a_bar:'1000 ft bar: 2 × 5 lights',a_side:'Not installed',a_sfl:'3 flashing lights on the outermost barrettes (1400 to 1000 ft)'},
   f(){const B=[],S=[];for(let s=2;s<=14;s+=2)B.push({id:'a_cl',x:-s*100*FT,zs:row(5,.76),c:C.w});
-   bar2(B,'a_bar',-1000*FT,[7,7.76,8.53,9.29,10.06],C.w,'1000-ft-Balken');for(const s of[14,12,10])S.push([-s*100*FT,0]);
-   return{B,S,per:.5,L:[['1000-ft-Balken',-1000*FT,18,17],['Blitzfeuer 1000–1400 ft',-1200*FT,20,0]]}}},
- odals:{n:'FAA ODALS',d:{a_cl:'Nicht vorhanden',a_bar:'Nicht vorhanden',a_side:'Nicht vorhanden',a_sfl:'7 Rundum-Blitzfeuer: 5 auf der Achse (1500 bis 300 ft), dann 2 an der Schwelle'},
+   bar2(B,'a_bar',-1000*FT,[7,7.76,8.53,9.29,10.06],C.w,'1000 ft bar');for(const s of[14,12,10])S.push([-s*100*FT,0]);
+   return{B,S,per:.5,L:[['1000 ft bar',-1000*FT,18,17],['Flashing lights 1000–1400 ft',-1200*FT,20,0]]}}},
+ odals:{n:'FAA ODALS',d:{a_cl:'Not installed',a_bar:'Not installed',a_side:'Not installed',a_sfl:'7 omnidirectional flashing lights: 5 on the centreline (1500 to 300 ft), then 2 at the threshold'},
   f(H){const S=[];for(const s of[15,12,9,6,3])S.push([-s*100*FT,0]);S.push([0,H+40*FT],[0,-(H+40*FT)]);
    return{B:[],S,G:[[0],[1],[2],[3],[4],[5,6]],per:1,omni:1,L:[['ODALS 300–1500 ft',-900*FT,20,0]]}}},
- none:{n:'Keine Anflugbefeuerung',d:{a_cl:'Nicht vorhanden',a_bar:'Nicht vorhanden',a_side:'Nicht vorhanden',a_sfl:'Nicht vorhanden'},f(){return{B:[],S:[],per:1,L:[]}}}};
+ none:{n:'No approach lighting',d:{a_cl:'Not installed',a_bar:'Not installed',a_side:'Not installed',a_sfl:'Not installed'},f(){return{B:[],S:[],per:1,L:[]}}}};
 
 /* Lead-in-Feuer (RLLS): gekrümmter Anflugweg. s = Weglänge ab der innersten Gruppe nach aussen; liefert Lage und Richtung nach aussen */
 const LI={x0:-1300,ls:700,rc:3000,th:50*D2R,gs:[5200,3900,2600,1300,0],sp:1300};
@@ -253,55 +411,55 @@ function liAt(s){const {x0,ls,rc,th}=LI;if(s<=ls)return[x0-s,0,-1,0];
 const NAV={loc:{x:RL+300,z:0},gs:{x:300,z:120},vor:{x:600,z:-1600},ndb:{x:-3300,z:0}};
 const CLT=299.792458,LAMB={loc:CLT/109.5,gs:CLT/332.6,vor:CLT/115.35,ndb:CLT/.375};
 const GROUPS=[
-['Markierungen',[
- ['m_thr','Schwellenmarkierung','Längsstreifen 30 × 1,8 m, beginnend 6 m nach der Schwelle','#f4f4f4','m'],
- ['m_num','Pistenbezeichnung','09 und 27, Ziffern 9 m hoch, 12 m nach den Schwellenstreifen','#f4f4f4','m'],
- ['m_cl','Mittellinie','','#f4f4f4','m'],
- ['m_side','Seitenstreifen','0,9 m breit entlang beider Pistenränder','#f4f4f4','m'],
- ['m_aim','Zielpunktmarkierung','Ab 400 m: 60 × 10 m, Innenabstand 18 m','#f4f4f4','m'],
- ['m_tdz','Aufsetzzonenmarkierung','Muster A: Paare 22,5 × 3 m bei 150, 300, 600, 750 und 900 m','#f4f4f4','m']]],
-['Pistenbefeuerung',[
- ['l_edge','Randfeuer','Überflurfeuer alle 60 m: weiss, auf den letzten 600 m gelb',css(C.w),'l'],
- ['l_cl','Mittellinienfeuer','',css(C.w),'l'],
- ['l_tdz','Aufsetzzonenfeuer','',css(C.w),'l'],
- ['l_thr','Schwellen- und Endfeuer','Unterflur alle 3 m, eine Leuchte für beides: grün zum Anflug, rot zur Piste',css(C.g),'l'],
- ['l_wing','Schwellen-Flügelbalken','',css(C.g),'l']]],
-['Anflugbefeuerung',[
- ['a_cl','Anflug-Mittellinie','',css(C.w),'l'],
- ['a_bar','Querbalken','',css(C.w),'l'],
- ['a_side','Rote Seitenreihen und Balken','',css(C.r),'l'],
- ['a_sfl','Blitzfeuer','',css(C.f),'l'],
- ['a_rlls','Lead-in-Feuer (RLLS)','',css(C.f),'l'],
- ['a_reil','REIL (Schwellenblitzer)','Zwei synchrone Blitzfeuer neben der Schwelle, 15° nach aussen gerichtet; typisch ohne oder mit einfacher Anflugbefeuerung',css(C.f),'l'],
- ['a_papi','PAPI','4 Einheiten à 3 Lampen links bei 330 m, 2°30′ bis 3°30′; Farbe folgt der Kamera',css(C.r),'l']]],
-['Funknavigation',[
- ['n_loc','Localizer (LOC)','20 LPDA-Antennen, 51 m breit, 300 m hinter dem Pistenende; 109,50 MHz, Kennung IPS','#ffc94a','r','loc'],
- ['w_loc','LOC-Signal','','#ffc94a','r'],
- ['n_gs','Gleitweg (GS) und DME','','#ff7ac8','r','gs'],
- ['w_gs','GS-Signal','','#ff7ac8','r'],
- ['n_ilsp','Gleitweg, ILS-Punkte, DH','','#ff8fcb','r'],
- ['n_crit','ILS-Schutzbereiche','','#ffa31a','r'],
- ['n_vor','DVOR/DME','48 Seitenbandantennen auf 13,5 m Kreis, Gegengewicht 30 m; 115,35 MHz, Kennung PST, DME 100Y','#55f0b8','r','vor'],
- ['w_vor','VOR-Signal','Bezugssignal rundum, Umlaufsignal mit 30 Umläufen pro Sekunde (hier verlangsamt); Radiale alle 30°','#55f0b8','r'],
- ['n_ndb','NDB','T-Antenne zwischen zwei 20-m-Masten, 3,3 km vor der Schwelle; 375 kHz, Kennung PT','#c78cff','r','ndb'],
- ['w_ndb','NDB-Signal','Senkrecht polarisierte Bodenwelle, 800 m Wellenlänge (massstäblich), rundum gleich','#c78cff','r']],'ILS, VOR, NDB'],
-['Umgebung',[
- ['n_rvr','RVR-Messstellen','Sichtweitenmessung bei Aufsetzzone, Mitte und Ende (TDZ, MID, END)','#9fd0ff','o'],
- ['n_wind','Windsack','Beleuchtet, neben der Schwelle 09','#ff6a1a','o'],
- ['n_sh','Pistenschultern','7,5 m auf jeder Seite','#8a8d92','o'],
- ['n_strip','Pistenstreifen und RESA','Streifen ± 140 m, RESA 240 m an jedem Ende','#86a05e','o'],
- ['n_veg','Landschaft','Felder, Hecken, Wälder, Einzelbäume und Weiler; Anflugsektoren und Lead-in-Weg bleiben hindernisfrei','#4f7d36','o'],
- ['n_lab','Beschriftungen','Masse und Bezeichnungen in der Szene','#cfd8ea','o']]],
-['Rollwege',[
- ['t_surf','Rollwege und Markierungen','','#f2c230','m'],
- ['t_cl','Rollweg-Mittellinienfeuer','',css(C.g),'l'],
- ['t_edge','Rollweg-Randfeuer','Überflur mit blauer Glaskuppel, rundum sichtbar',css(C.b),'l'],
- ['t_stop','Haltebalken (Stop Bar)','',css(C.r),'l'],
- ['t_rgl','Runway Guard Lights','Gelbe Doppelleuchten, abwechselnd blinkend',css(C.y),'l'],
- ['t_sign','Schilder','','#e8213b','o']]]];
+['Markings',[
+ ['m_thr','Threshold marking','Longitudinal stripes 30 × 1.8 m, starting 6 m after the threshold','#f4f4f4','m'],
+ ['m_num','Runway designation','09 and 27, digits 9 m high, 12 m after the threshold stripes','#f4f4f4','m'],
+ ['m_cl','Centreline','','#f4f4f4','m'],
+ ['m_side','Side stripes','0.9 m wide along both runway edges','#f4f4f4','m'],
+ ['m_aim','Aiming point marking','From 400 m: 60 × 10 m, inner spacing 18 m','#f4f4f4','m'],
+ ['m_tdz','Touchdown zone marking','Pattern A: pairs 22.5 × 3 m at 150, 300, 600, 750 and 900 m','#f4f4f4','m']]],
+['Runway lighting',[
+ ['l_edge','Edge lights','Elevated lights every 60 m: white, yellow on the last 600 m',css(C.w),'l'],
+ ['l_cl','Centreline lights','',css(C.w),'l'],
+ ['l_tdz','Touchdown zone lights','',css(C.w),'l'],
+ ['l_thr','Threshold and end lights','Inset every 3 m, one fitting for both: green towards the approach, red towards the runway',css(C.g),'l'],
+ ['l_wing','Threshold wing bars','',css(C.g),'l']]],
+['Approach lighting',[
+ ['a_cl','Approach centreline','',css(C.w),'l'],
+ ['a_bar','Crossbars','',css(C.w),'l'],
+ ['a_side','Red side rows and bars','',css(C.r),'l'],
+ ['a_sfl','Flashing lights','',css(C.f),'l'],
+ ['a_rlls','Lead-in lights (RLLS)','',css(C.f),'l'],
+ ['a_reil','REIL (runway end identifier lights)','Two synchronised flashing lights beside the threshold, aimed 15° outwards; typical where there is no or only simple approach lighting',css(C.f),'l'],
+ ['a_papi','PAPI','4 units of 3 lamps on the left at 330 m, 2°30′ to 3°30′; colour follows the camera',css(C.r),'l']]],
+['Radio navigation',[
+ ['n_loc','Localizer (LOC)','20 LPDA antennas, 51 m wide, 300 m beyond the runway end; 109.50 MHz, ident IPS','#ffc94a','r','loc'],
+ ['w_loc','LOC signal','','#ffc94a','r'],
+ ['n_gs','Glide path (GS) and DME','','#ff7ac8','r','gs'],
+ ['w_gs','GS signal','','#ff7ac8','r'],
+ ['n_ilsp','Glide path, ILS points, DH','','#ff8fcb','r'],
+ ['n_crit','ILS critical areas','','#ffa31a','r'],
+ ['n_vor','DVOR/DME','48 sideband antennas on a 13.5 m circle, counterpoise 30 m; 115.35 MHz, ident PST, DME 100Y','#55f0b8','r','vor'],
+ ['w_vor','VOR signal','Reference signal in all directions, rotating signal at 30 revolutions per second (slowed down here); radials every 30°','#55f0b8','r'],
+ ['n_ndb','NDB','T antenna between two 20 m masts, 3.3 km before the threshold; 375 kHz, ident PT','#c78cff','r','ndb'],
+ ['w_ndb','NDB signal','Vertically polarised ground wave, 800 m wavelength (to scale), the same in all directions','#c78cff','r']],'ILS, VOR, NDB'],
+['Surroundings',[
+ ['n_rvr','RVR sensors','Visibility measurement at touchdown zone, midpoint and end (TDZ, MID, END)','#9fd0ff','o'],
+ ['n_wind','Windsock','Lit, beside threshold 09','#ff6a1a','o'],
+ ['n_sh','Runway shoulders','7.5 m on each side','#8a8d92','o'],
+ ['n_strip','Runway strip and RESA','Strip ± 140 m, RESA 240 m at each end','#86a05e','o'],
+ ['n_veg','Landscape','Fields, hedges, woods, single trees and hamlets; approach sectors and the lead-in path stay free of obstacles','#4f7d36','o'],
+ ['n_lab','Labels','Dimensions and names in the scene','#cfd8ea','o']]],
+['Taxiways',[
+ ['t_surf','Taxiways and markings','','#f2c230','m'],
+ ['t_cl','Taxiway centreline lights','',css(C.g),'l'],
+ ['t_edge','Taxiway edge lights','Elevated with a blue glass dome, visible all round',css(C.b),'l'],
+ ['t_stop','Stop bar','',css(C.r),'l'],
+ ['t_rgl','Runway guard lights','Yellow twin lights, flashing alternately',css(C.y),'l'],
+ ['t_sign','Signs','','#e8213b','o']]]];
 const ALL=GROUPS.flatMap(g=>g[1]);
 const NAME=Object.fromEntries(ALL.map(l=>[l[0],l[1]]));
-const UNIT={a_papi:'Einheiten',n_veg:'Bäume'};
+const UNIT={a_papi:'units',n_veg:'trees'};
 const KIND=Object.fromEntries(ALL.map(l=>[l[0],l[4]]));
 /* Reihenfolge im Menü: Befeuerung zuerst, Funknavigation zuletzt (die Szene behält die Reihenfolge von GROUPS) */
 const MENU=[1,2,5,0,4,3];
@@ -683,7 +841,7 @@ function buildVeg(){
    Nahe an Localizer und Gleitweg laufen die Wellen in echter Wellenlänge, weiter weg als gestreckte Pulse; alles stark verlangsamt. */
 const MORSE={I:'··',P:'·––·',S:'···',T:'–'},morse=s=>[...s].map(c=>MORSE[c]).join(' ');
 const NID={ils:'IPS',vor:'PST',ndb:'PT'};
-const f1=n=>n.toFixed(1).replace('.',',');
+const f1=n=>n.toFixed(1);
 const GSH1=LAMB.gs/(4*Math.sin(3*D2R)),GSH2=2*GSH1,RDH=NAV.gs.x*TAN3;
 const LOCN=20,LOCD=2.7,LOCH=2.45,LOCW=(LOCN-1)*LOCD;
 const VCP=15,VCH=3,VSR=6.76,VTV=8;   /* DVOR: Gegengewicht Radius und Höhe, Radius des Antennenkreises, Umlaufzeit in der Darstellung (echt 1/30 s) */
@@ -750,33 +908,33 @@ const segG=(id,P,mat)=>{const g=new T.BufferGeometry().setFromPoints(P.map(p=>ne
 
 /* Texte beim Antippen */
 const PINFO={
- loc_ant:{n:'LPDA-Antenne des Localizers',d:'Eine von 20 log-periodischen Dipolantennen, waagrecht polarisiert. Die Gruppe ist 51 m breit und sendet zwei Frequenzen: Kurs (schmal) und Clearance (breit, bis ±35°).'},
- loc_post:{n:'Antennenträger',d:'Bruchsicherer Glasfaserträger, 2,45 m hoch: knickt bei einem Anprall weg.'},
- loc_foot:{n:'Fundament',d:'Betonsockel des Antennenträgers.'},
- loc_duct:{n:'Kabelkanal',d:'Speiseleitungen vom Sender: jede Antenne erhält Träger mit Seitenbändern (CSB) und reine Seitenbänder (SBO) in eigener Stärke und Phase.'},
- loc_adu:{n:'Antennenverteiler',d:'Teilt CSB und SBO auf die 20 Antennen auf; daraus entstehen die 90- und 150-Hz-Keulen.'},
- loc_sh:{n:'Technikgebäude Localizer',d:'Haupt- und Reservesender, Monitor, Batterie. Läuft ein Wert aus der Toleranz, schaltet der Monitor auf Reserve oder stellt ab.'},
- loc_nf:{n:'Nahfeld-Monitor',d:'Empfangsantenne 70 m vor der Gruppe auf der Kurslinie: prüft laufend Kurslage und Kurssektor.'},
- gs_mast:{n:'Gleitwegmast',d:'12 m hoher Gittermast, 120 m neben der Pistenachse und 300 m nach der Schwelle.'},
- gs_lo:{n:'Gleitwegantenne unten (CSB)',d:`Träger mit Seitenbändern auf ${f1(GSH1)} m, das ist λ/(4·sin 3°). Zusammen mit ihrem Spiegelbild im Boden strahlt sie bei 3° am stärksten.`},
- gs_hi:{n:'Gleitwegantenne oben (SBO)',d:`Nur Seitenbänder, auf ${f1(GSH2)} m. Mit dem Spiegelbild im Boden hat sie bei 3° eine Nullstelle: dort sind 90 und 150 Hz gleich stark.`},
- gs_nf:{n:'Nahfeld-Monitor Gleitweg',d:'Empfangsantenne 80 m vor dem Mast auf 4,2 m, also im Gleitweg.'},
- gs_sh:{n:'Technikgebäude Gleitweg',d:'Sender, Monitor und das DME des ILS.'},
- dme:{n:'DME-Antenne (ILS/DME)',d:'Entfernungsmessung, Kanal 32X, gekoppelt an 109,50 MHz. Angezeigt wird die Schrägentfernung zu dieser Antenne.'},
- vor_dme:{n:'DME-Antenne (VOR/DME)',d:'Kanal 100Y, gekoppelt an 115,35 MHz. Angezeigt wird die Schrägentfernung.'},
- vor_cp:{n:'Gegengewicht (Counterpoise)',d:'Metallgitter, 30 m Durchmesser, 3 m über Boden. Es ersetzt den unebenen Boden als Spiegel und macht die Abstrahlung gleichmässig.'},
- vor_sb:{n:'Seitenbandantenne (DVOR)',d:'Eine von 48 Alford-Schleifen auf einem Kreis von 13,5 m. Die Seitenbänder springen 30-mal pro Sekunde reihum, gegen den Uhrzeigersinn; der Doppler-Effekt macht daraus das richtungsabhängige 30-Hz-Signal.'},
- vor_sbs:{n:'Seitenbandantenne (DVOR)',d:'Halter einer der 48 Antennen.'},
- vor_car:{n:'Trägerantenne (DVOR)',d:'In der Mitte: Träger mit dem Bezugssignal (30 Hz AM), in alle Richtungen gleich.'},
- vor_col:{n:'Stahlbau',d:'Trägt das Gegengewicht; darunter steht das Technikgebäude.'},vor_beam:{n:'Stahlbau',d:'Träger unter dem Gegengewicht.'},
- vor_sh:{n:'Technikgebäude DVOR',d:'Sender, Monitor und die Umschaltung der 48 Antennen.'},
- vor_mon:{n:'Monitorantenne DVOR',d:'80 m entfernt: prüft laufend Radial und Signalstärke.'},
- ndb_mast:{n:'Antennenmast NDB',d:'20 m Gittermast, abgespannt. Zwischen zwei Masten hängt die T-Antenne.'},
- ndb_ins:{n:'Isolator',d:'Trennt den Antennendraht vom Mast.'},
- ndb_atu:{n:'Antennenabstimmung (ATU)',d:'Passt die kurze Antenne (20 m bei 800 m Wellenlänge) an den Sender an.'},
- ndb_sh:{n:'Sender NDB',d:`375 kHz, Kennung ${NID.ndb} in Morse (${morse(NID.ndb)}).`},
- ndb_rad:{n:'Erdnetz',d:'36 vergrabene Drähte, je 40 m: gute Erde für die senkrecht polarisierte Bodenwelle.'},
- fence:{n:'Zaun',d:'Schützt die Anlage.'},fn_post:{n:'Zaun',d:'Schützt die Anlage.'}};
+ loc_ant:{n:'Localizer LPDA antenna',d:'One of 20 log-periodic dipole antennas, horizontally polarised. The array is 51 m wide and transmits two frequencies: course (narrow) and clearance (wide, up to ±35°).'},
+ loc_post:{n:'Antenna support',d:'Frangible fibreglass support, 2.45 m high: it breaks away on impact.'},
+ loc_foot:{n:'Foundation',d:'Concrete base of the antenna support.'},
+ loc_duct:{n:'Cable duct',d:'Feeder cables from the transmitter: each antenna receives carrier plus sidebands (CSB) and sidebands only (SBO), each with its own amplitude and phase.'},
+ loc_adu:{n:'Antenna distribution unit',d:'Splits CSB and SBO across the 20 antennas; this creates the 90 Hz and 150 Hz lobes.'},
+ loc_sh:{n:'Localizer equipment shelter',d:'Main and standby transmitters, monitor, battery. If a value goes out of tolerance, the monitor switches to standby or shuts the system down.'},
+ loc_nf:{n:'Near-field monitor',d:'Receiving antenna 70 m in front of the array on the course line: continuously checks course alignment and course sector.'},
+ gs_mast:{n:'Glide path mast',d:'12 m lattice mast, 120 m from the runway centreline and 300 m after the threshold.'},
+ gs_lo:{n:'Lower glide path antenna (CSB)',d:`Carrier with sidebands at ${f1(GSH1)} m, that is λ/(4·sin 3°). Together with its mirror image in the ground it radiates most strongly at 3°.`},
+ gs_hi:{n:'Upper glide path antenna (SBO)',d:`Sidebands only, at ${f1(GSH2)} m. With its mirror image in the ground it has a null at 3°: there 90 Hz and 150 Hz are equally strong.`},
+ gs_nf:{n:'Glide path near-field monitor',d:'Receiving antenna 80 m in front of the mast at 4.2 m, i.e. on the glide path.'},
+ gs_sh:{n:'Glide path equipment shelter',d:'Transmitter, monitor and the ILS DME.'},
+ dme:{n:'DME antenna (ILS/DME)',d:'Distance measuring, channel 32X, paired with 109.50 MHz. The display shows the slant range to this antenna.'},
+ vor_dme:{n:'DME antenna (VOR/DME)',d:'Channel 100Y, paired with 115.35 MHz. The display shows the slant range.'},
+ vor_cp:{n:'Counterpoise',d:'Metal mesh, 30 m in diameter, 3 m above the ground. It replaces the uneven ground as a reflector and makes the radiation even.'},
+ vor_sb:{n:'Sideband antenna (DVOR)',d:'One of 48 Alford loops on a 13.5 m circle. The sidebands hop round the circle 30 times per second, anticlockwise; the Doppler effect turns this into the direction-dependent 30 Hz signal.'},
+ vor_sbs:{n:'Sideband antenna (DVOR)',d:'Mount of one of the 48 antennas.'},
+ vor_car:{n:'Carrier antenna (DVOR)',d:'In the centre: carrier with the reference signal (30 Hz AM), the same in all directions.'},
+ vor_col:{n:'Steel structure',d:'Supports the counterpoise; the equipment shelter stands underneath.'},vor_beam:{n:'Steel structure',d:'Beam under the counterpoise.'},
+ vor_sh:{n:'DVOR equipment shelter',d:'Transmitter, monitor and the switching of the 48 antennas.'},
+ vor_mon:{n:'DVOR monitor antenna',d:'80 m away: continuously checks radial and signal strength.'},
+ ndb_mast:{n:'NDB antenna mast',d:'20 m guyed lattice mast. The T antenna hangs between two masts.'},
+ ndb_ins:{n:'Insulator',d:'Separates the antenna wire from the mast.'},
+ ndb_atu:{n:'Antenna tuning unit (ATU)',d:'Matches the short antenna (20 m at 800 m wavelength) to the transmitter.'},
+ ndb_sh:{n:'NDB transmitter',d:`375 kHz, ident ${NID.ndb} in Morse (${morse(NID.ndb)}).`},
+ ndb_rad:{n:'Ground system',d:'36 buried wires, each 40 m: a good earth for the vertically polarised ground wave.'},
+ fence:{n:'Fence',d:'Protects the installation.'},fn_post:{n:'Fence',d:'Protects the installation.'}};
 
 /* Abstrahlung als Shader */
 const WV=`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
@@ -872,7 +1030,7 @@ const ROSE=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.8
  x.lineWidth=4;x.beginPath();x.arc(c,c,R,0,6.2832);x.stroke();
  for(let d=0;d<360;d+=5){const a=d*D2R,l=d%30?d%10?14:28:46;x.lineWidth=d%30?2:5;x.beginPath();x.moveTo(c+Math.sin(a)*R,c-Math.cos(a)*R);x.lineTo(c+Math.sin(a)*(R-l),c-Math.cos(a)*(R-l));x.stroke()}
  x.font='700 52px Barlow,sans-serif';x.textAlign='center';x.textBaseline='middle';
- ['N','3','6','O','12','15','S','21','24','W','30','33'].forEach((s,i)=>{const a=i*30*D2R;x.save();x.translate(c+Math.sin(a)*(R-88),c-Math.cos(a)*(R-88));x.rotate(a);x.fillText(s,0,0);x.restore()})})});
+ ['N','3','6','E','12','15','S','21','24','W','30','33'].forEach((s,i)=>{const a=i*30*D2R;x.save();x.translate(c+Math.sin(a)*(R-88),c-Math.cos(a)*(R-88));x.rotate(a);x.fillText(s,0,0);x.restore()})})});
 let vorAct=null;
 NM.cp.emissiveMap=NM.cp.map;NM.fence.emissiveMap=NM.fence.map;
 function navMode(m){for(const w of WAVES){w.blending=m==='day'?T.NormalBlending:T.AdditiveBlending;w.uniforms.uA.value=m==='day'?.85:m==='dusk'?.95:1;w.needsUpdate=true}
@@ -888,7 +1046,7 @@ function navTick(){UT.value=t;const c=cam.position;
 const wave=(id,geo,mat,ro=2)=>{const m=new T.Mesh(geo,mat);m.renderOrder=ro;m.frustumCulled=false;G[id].add(m);return m};
 
 /* Aufbau aller Anlagen; die Kategorie bestimmt Gleitweg, ILS-Punkte und Schutzbereiche */
-function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=NAV.ndb,OBN={fx:'Hindernisfeuer',dt:'leuchtet rundum'},LB=900;let ob;
+function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=NAV.ndb,OBN={fx:'Obstacle light',dt:'shines in all directions'},LB=900;let ob;
 
  /* Localizer: 20 LPDA auf Glasfaserträgern quer zur Achse, Kabelkanal, Verteiler, Technikgebäude, Nahfeld-Monitor */
  for(let i=0;i<LOCN;i++){const z=-LOCW/2+i*LOCD;put('n_loc','loc_post',L.x,0,z);put('n_loc','loc_foot',L.x,0,z);put('n_loc','loc_ant',L.x+.6,LOCH,z)}
@@ -898,8 +1056,8 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
  shelter('n_loc',L.x+48,-44,0,6,2.6,2.8,'loc_sh');
  mk('n_loc',cyl(.04,.05,2.6,8).translate(0,1.3,0),NM.frp,L.x-70,0,0,'loc_nf');mk('n_loc',lpdaG().scale(.55,.55,.55),NM.gal,L.x-70.4,2.65,0,'loc_nf',Math.PI);
  ob=[[L.x,LOCH+.35,-LOCW/2-.1,C.r],[L.x,LOCH+.35,LOCW/2+.1,C.r]];ob.forEach(l=>put('n_loc','ob',l[0],l[1],l[2]));lights('n_loc',ob,OBN);
- label(`Localizer (LOC) ${NID.ils} · 109,50 MHz`,L.x,16,0,{lay:'n_loc'});
- label('20 LPDA-Antennen, 51 m breit',L.x,7,-LOCW/2-4,{max:LB,lay:'n_loc'});label('Technikgebäude',L.x+48,8,-44,{max:LB,lay:'n_loc'});label('Nahfeld-Monitor',L.x-70,6,0,{max:LB,lay:'n_loc'});
+ label(`Localizer (LOC) ${NID.ils} · 109.50 MHz`,L.x,16,0,{lay:'n_loc'});
+ label('20 LPDA antennas, 51 m wide',L.x,7,-LOCW/2-4,{max:LB,lay:'n_loc'});label('Equipment shelter',L.x+48,8,-44,{max:LB,lay:'n_loc'});label('Near-field monitor',L.x-70,6,0,{max:LB,lay:'n_loc'});
 
  /* Gleitweg (nicht bei Nicht-Präzisionsanflug): Gittermast, zwei Antennen auf der Pistenseite, DME, Technikgebäude, Nahfeld-Monitor */
  if(P){mk('n_gs',LATT.gs,NM.gal,Gs.x,0,Gs.z,'gs_mast');mk('n_gs',bxg(1.2,.3,1.2),MAT.conc,Gs.x,.15,Gs.z,'gs_mast');
@@ -908,9 +1066,9 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
   mk('n_gs',cyl(.07,.09,6,8).translate(0,3,0),NM.gal,Gs.x+14,0,Gs.z+5,'dme');mk('n_gs',cyl(.13,.13,1.7,14).translate(0,.85,0),NM.rad,Gs.x+14,6,Gs.z+5,'dme');
   mk('n_gs',cyl(.035,.04,4.2,8).translate(0,2.1,0),NM.frp,Gs.x-80,0,Gs.z-1,'gs_nf');mk('n_gs',GSANT,NM.gal,Gs.x-80,4.2,Gs.z-1,'gs_nf',Math.PI).scale.setScalar(.5);
   ob=[[Gs.x,12.25,Gs.z,C.r],[Gs.x+14,7.85,Gs.z+5,C.r]];ob.forEach(l=>put('n_gs','ob',l[0],l[1],l[2]));lights('n_gs',ob,OBN);
-  label('Gleitweg (GS) 3° · 332,60 MHz',Gs.x,24,Gs.z,{lay:'n_gs'});
-  label(`Antenne oben (SBO) ${f1(GSH2)} m`,Gs.x-1,GSH2+1.5,Gs.z-4,{max:LB,lay:'n_gs'});label(`Antenne unten (CSB) ${f1(GSH1)} m`,Gs.x-1,GSH1+1.2,Gs.z-4,{max:LB,lay:'n_gs'});
-  label('DME 32X',Gs.x+14,10,Gs.z+5,{max:LB,lay:'n_gs'});label('Nahfeld-Monitor',Gs.x-80,7,Gs.z-1,{max:LB,lay:'n_gs'})}
+  label('Glide path (GS) 3° · 332.60 MHz',Gs.x,24,Gs.z,{lay:'n_gs'});
+  label(`Upper antenna (SBO) ${f1(GSH2)} m`,Gs.x-1,GSH2+1.5,Gs.z-4,{max:LB,lay:'n_gs'});label(`Lower antenna (CSB) ${f1(GSH1)} m`,Gs.x-1,GSH1+1.2,Gs.z-4,{max:LB,lay:'n_gs'});
+  label('DME 32X',Gs.x+14,10,Gs.z+5,{max:LB,lay:'n_gs'});label('Near-field monitor',Gs.x-80,7,Gs.z-1,{max:LB,lay:'n_gs'})}
 
  /* DVOR/DME: Gegengewicht auf Stahlbau, 48 Seitenbandantennen, Trägerantenne, DME, Technikgebäude darunter, Monitor, Zaun */
  mk('n_vor',cyl(VCP,VCP,.12,72),NM.cp,V.x,VCH,V.z,'vor_cp');
@@ -923,9 +1081,9 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
  const mx=V.x-57,mz=V.z+57;mk('n_vor',cyl(.06,.08,7,8).translate(0,3.5,0),NM.gal,mx,0,mz,'vor_mon');mk('n_vor',cyl(.25,.25,.3,12).translate(0,.15,0),NM.rad,mx,7,mz,'vor_mon');
  fence('n_vor',V.x-30,V.z-30,V.x+30,V.z+30);
  ob=[[V.x,VCH+6.25,V.z,C.r]];put('n_vor','ob',...ob[0].slice(0,3));lights('n_vor',ob,OBN);
- label(`DVOR/DME ${NID.vor} · 115,35 MHz`,V.x,30,V.z,{lay:'n_vor'});
- label('48 Seitenbandantennen',V.x+VSR,VCH+3,V.z+VSR,{max:LB,lay:'n_vor'});label('Trägerantenne',V.x-.5,VCH+2.2,V.z-1,{max:300,lay:'n_vor'});label('DME 100Y',V.x,VCH+8,V.z,{max:LB,lay:'n_vor'});
- label('Gegengewicht 30 m',V.x-VCP,VCH+1.5,V.z,{max:LB,lay:'n_vor'});label('Monitorantenne',mx,10,mz,{max:LB,lay:'n_vor'});
+ label(`DVOR/DME ${NID.vor} · 115.35 MHz`,V.x,30,V.z,{lay:'n_vor'});
+ label('48 sideband antennas',V.x+VSR,VCH+3,V.z+VSR,{max:LB,lay:'n_vor'});label('Carrier antenna',V.x-.5,VCH+2.2,V.z-1,{max:300,lay:'n_vor'});label('DME 100Y',V.x,VCH+8,V.z,{max:LB,lay:'n_vor'});
+ label('Counterpoise 30 m',V.x-VCP,VCH+1.5,V.z,{max:LB,lay:'n_vor'});label('Monitor antenna',mx,10,mz,{max:LB,lay:'n_vor'});
 
  /* NDB: T-Antenne zwischen zwei abgespannten Gittermasten, Abstimmgerät, Sender, Erdnetz, Zaun */
  const wire=[];
@@ -940,37 +1098,37 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
  fence('n_ndb',N.x-18,N.z-41,N.x+34,N.z+41);
  ob=[[N.x,NDBH+.25,N.z-NDBS/2,C.r],[N.x,NDBH+.25,N.z+NDBS/2,C.r]];ob.forEach(l=>put('n_ndb','ob',l[0],l[1],l[2]));lights('n_ndb',ob,OBN);
  label(`NDB ${NID.ndb} · 375 kHz`,N.x+8,34,N.z,{lay:'n_ndb'});
- label('T-Antenne',N.x,NDBH+3,N.z+8,{max:LB,lay:'n_ndb'});label('Abstimmgerät (ATU)',N.x,4,N.z,{max:500,lay:'n_ndb'});label('Sender',N.x+22,7,N.z+28,{max:LB,lay:'n_ndb'});label('Erdnetz 36 × 40 m',N.x-30,3,N.z-14,{max:LB,lay:'n_ndb'});
+ label('T antenna',N.x,NDBH+3,N.z+8,{max:LB,lay:'n_ndb'});label('Tuning unit (ATU)',N.x,4,N.z,{max:500,lay:'n_ndb'});label('Transmitter',N.x+22,7,N.z+28,{max:LB,lay:'n_ndb'});label('Ground system 36 × 40 m',N.x-30,3,N.z-14,{max:LB,lay:'n_ndb'});
 
  /* Abstrahlung */
  wave('w_loc',new T.PlaneGeometry(L.x+12100,15000).rotateX(-Math.PI/2).translate((L.x-6900)/2,.4,0),MW.loc);
- label('90 Hz überwiegt (links im Anflug)',L.x-3800,40,-430,{lay:'w_loc',max:4500});label('150 Hz überwiegt (rechts im Anflug)',L.x-3800,40,430,{lay:'w_loc',max:4500});
- label('Kurslinie: 90 Hz = 150 Hz',-2600,50,0,{lay:'w_loc',max:4500});label('Kurssektor 210 m breit an der Schwelle',-60,30,-105,{lay:'w_loc',max:5000});
+ label('90 Hz dominates (left on approach)',L.x-3800,40,-430,{lay:'w_loc',max:4500});label('150 Hz dominates (right on approach)',L.x-3800,40,430,{lay:'w_loc',max:4500});
+ label('Course line: 90 Hz = 150 Hz',-2600,50,0,{lay:'w_loc',max:4500});label('Course sector 210 m wide at the threshold',-60,30,-105,{lay:'w_loc',max:5000});
  if(P){wave('w_gs',new T.PlaneGeometry(Gs.x+9500,3000).translate((Gs.x-9500)/2,1500,0),MW.gs);
   wave('w_gs',new T.PlaneGeometry(170,34).translate(Gs.x-84.7,17,Gs.z-1.05),MW.gsn,3);
   const dx=4000,X=Gs.x-dx,hd=a=>Math.hypot(dx,Gs.z)*Math.tan(a*D2R);
-  label('Gleitweg 3°',X,hd(3)+8,0,{lay:'w_gs',max:7000});label('Keine Anzeige bei 6° (Flagge)',X,hd(6),0,{lay:'w_gs',max:7000});label('Falscher Gleitweg 9°, Anzeige verkehrt',X,hd(9),0,{lay:'w_gs',max:7000});
-  label('Falscher Gleitweg 15°',X,hd(15),0,{lay:'w_gs',max:7000});label('90 Hz überwiegt (darüber)',X-1800,hd(4.6)+90,0,{lay:'w_gs',max:7000});label('150 Hz überwiegt (darunter)',X-1800,hd(1.6),0,{lay:'w_gs',max:7000});
-  label('Welle der unteren Antenne + Spiegelwelle aus dem Boden',Gs.x-110,12,Gs.z-1,{lay:'w_gs',max:700})}
+  label('Glide path 3°',X,hd(3)+8,0,{lay:'w_gs',max:7000});label('No indication at 6° (flag)',X,hd(6),0,{lay:'w_gs',max:7000});label('False glide path 9°, reversed indication',X,hd(9),0,{lay:'w_gs',max:7000});
+  label('False glide path 15°',X,hd(15),0,{lay:'w_gs',max:7000});label('90 Hz dominates (above)',X-1800,hd(4.6)+90,0,{lay:'w_gs',max:7000});label('150 Hz dominates (below)',X-1800,hd(1.6),0,{lay:'w_gs',max:7000});
+  label('Wave from the lower antenna + reflected wave from the ground',Gs.x-110,12,Gs.z-1,{lay:'w_gs',max:700})}
  wave('w_vor',new T.CircleGeometry(7600,160).rotateX(-Math.PI/2).translate(V.x,.5,V.z),MW.vor);
  const rose=new T.Mesh(new T.PlaneGeometry(1400,1400).rotateX(-Math.PI/2).translate(V.x,.55,V.z),ROSE);rose.renderOrder=2;G.w_vor.add(rose);
  vorAct=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([V.x,VCH+.55,V.z,V.x,VCH+.55,V.z],3)),
   own(new T.PointsMaterial({size:3.4,map:glow,color:0x8dffd6,transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending})));vorAct.renderOrder=6;vorAct.frustumCulled=false;G.w_vor.add(vorAct);
- label('Bezugssignal rundum: Blitz, wenn das Umlaufsignal Norden passiert',V.x,60,V.z-2300,{lay:'w_vor',max:5000});label('Umlaufsignal im Uhrzeigersinn: Radial = Phasenunterschied',V.x+2300,60,V.z,{lay:'w_vor',max:5000});
- label('Seitenbänder springen gegen den Uhrzeigersinn',V.x+VSR+3,VCH+4.5,V.z-VSR,{lay:'w_vor',max:400});
+ label('Reference signal in all directions: flash when the rotating signal passes north',V.x,60,V.z-2300,{lay:'w_vor',max:5000});label('Rotating signal clockwise: radial = phase difference',V.x+2300,60,V.z,{lay:'w_vor',max:5000});
+ label('Sidebands hop anticlockwise',V.x+VSR+3,VCH+4.5,V.z-VSR,{lay:'w_vor',max:400});
  wave('w_ndb',new T.CircleGeometry(9600,160).rotateX(-Math.PI/2).translate(N.x,.45,N.z),MW.ndb);
- label('NDB-Bodenwelle: 800 m Wellenlänge, massstäblich',N.x-1500,40,N.z-900,{lay:'w_ndb',max:4500});
+ label('NDB ground wave: 800 m wavelength, to scale',N.x-1500,40,N.z-900,{lay:'w_ndb',max:4500});
 
  /* Gleitweg, ILS-Punkte A bis E und Entscheidungshöhen (nur Präzisionsanflug) */
  if(P){const gp=[];for(let x=-9000;x<=Gs.x;x+=x<-1500?250:25)gp.push([x,gyp(x),0]);lineG('n_ilsp',gp,NM.gp);
   lineG('n_ilsp',[[-1200,(Gs.x+1200)*TAN3,0],[Gs.x,0,0]],NM.gpd,1);
-  const pts=[['Punkt A · 4 NM vor der Schwelle',-7500,gyp(-7500)],['Punkt B · 1050 m',-1050,gyp(-1050)],['Punkt C · 30 m (100 ft)',Gs.x-30/TAN3,30],
-   [`Punkt T · ILS-Bezugshöhe ${f1(RDH)} m`,0,RDH],...(c==='cat3'?[['Punkt D · 900 m nach der Schwelle, 4 m',900,4],['Punkt E · 600 m vor dem Ende, 4 m',RL-600,4]]:[])];
-  lights('n_ilsp',pts.map(([n,x,y])=>[x,y,0,0xff8fcb,n]),{fx:'ILS-Punkt nach ICAO Annex 10',dt:'Bezugspunkt für die Führungsgenauigkeit'});
+  const pts=[['Point A · 4 NM before the threshold',-7500,gyp(-7500)],['Point B · 1050 m',-1050,gyp(-1050)],['Point C · 30 m (100 ft)',Gs.x-30/TAN3,30],
+   [`Point T · ILS reference datum height ${f1(RDH)} m`,0,RDH],...(c==='cat3'?[['Point D · 900 m after the threshold, 4 m',900,4],['Point E · 600 m before the end, 4 m',RL-600,4]]:[])];
+  lights('n_ilsp',pts.map(([n,x,y])=>[x,y,0,0xff8fcb,n]),{fx:'ILS point per ICAO Annex 10',dt:'reference point for guidance accuracy'});
   pts.forEach(([n,x,y],i)=>label(n,x,y+(i>3?10:14),i===3?-24:0,{max:i?6000:30000,lay:'n_ilsp'}));
   if(c==='cat3')lineG('n_ilsp',[[0,RDH,0],[900,4,0],[RL-600,4,0]],NM.gpd,1);
   /* Entscheidungshöhen als Tore im Gleitweg; die gewählte Kategorie hell */
-  for(const [k,ft,txt] of[['cat1',200,'DH 200 ft · CAT I · RVR ab 550 m'],['cat2',100,'DH 100 ft · CAT II · RVR ab 300 m'],['cat3',50,'CAT III: DH unter 100 ft (hier 50 ft) oder keine · RVR unter 300 m']]){
+  for(const [k,ft,txt] of[['cat1',200,'DH 200 ft · CAT I · RVR from 550 m'],['cat2',100,'DH 100 ft · CAT II · RVR from 300 m'],['cat3',50,'CAT III: DH below 100 ft (here 50 ft) or none · RVR below 300 m']]){
    const h=ft*FT,x=Gs.x-h/TAN3,on=k===c,w=40,hh=10;
    lineG('n_ilsp',[[x,h-hh,-w],[x,h+hh,-w],[x,h+hh,w],[x,h-hh,w],[x,h-hh,-w]],on?NM.gateOn:NM.gate);
    if(on){const f=new T.Mesh(new T.PlaneGeometry(2*w,2*hh).rotateY(Math.PI/2).translate(x,h,0),NM.gateF);G.n_ilsp.add(f)}
@@ -983,8 +1141,8 @@ function buildNav(K){const c=st.cat,P=c!=='npa',L=NAV.loc,Gs=NAV.gs,V=NAV.vor,N=
  const area=(x0,x1,z0,z1)=>{const b=8,w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2;pl(cx,cz,w,d,1,1,NM.critF);
   pl(cx,z0+b/2,w,b,w/b,1,NM.crit);pl(cx,z1-b/2,w,b,w/b,1,NM.crit);pl(x0+b/2,cz,b,d-2*b,1,(d-2*b)/b,NM.crit);pl(x1-b/2,cz,b,d-2*b,1,(d-2*b)/b,NM.crit);
   lineG('n_crit',[[x0,.05,z0],[x1,.05,z0],[x1,.05,z1],[x0,.05,z1],[x0,.05,z0]],NM.critL)};
- area(L.x-lx,L.x+30,-ly,ly);label(`LOC-Schutzbereich ${CATS[c].s}: ${fmt(lx)} m × ±${ly} m`,L.x-lx/2,14,-ly,{lay:'n_crit'});
- if(P){area(Gs.x-gx,Gs.x+30,Gs.z-gy,Gs.z+15);label(`GS-Schutzbereich ${CATS[c].s}: ${fmt(gx)} m × ${gy} m`,Gs.x-gx/2,14,Gs.z+15,{lay:'n_crit'})}}
+ area(L.x-lx,L.x+30,-ly,ly);label(`LOC critical area ${CATS[c].s}: ${fmt(lx)} m × ±${ly} m`,L.x-lx/2,14,-ly,{lay:'n_crit'});
+ if(P){area(Gs.x-gx,Gs.x+30,Gs.z-gy,Gs.z+15);label(`GS critical area ${CATS[c].s}: ${fmt(gx)} m × ${gy} m`,Gs.x-gx/2,14,Gs.z+15,{lay:'n_crit'})}}
 let root=null,papiPts=null,papiLens=null,rglA=null,rglB=null,FLASH=[];
 function build(){
  if(root){S.remove(root);root.traverse(o=>{if(o.isInstancedMesh){if(o.dispose)o.dispose()}else if(o.geometry)o.geometry.dispose()});OWN.forEach(o=>o.dispose());OWN=[]}
@@ -1018,23 +1176,23 @@ function build(){
 
  /* Pistenbefeuerung. Satz 09 strahlt nach Westen zu Flugzeugen, die auf 09 landen; Satz 27 nach Osten.
     Wo eine Leuchte in beide Richtungen verschiedene Farben zeigt, hat sie zwei Lichtaustritte. */
- const U9={m:1,b:[-1,0],dt:'für Landungen auf 09'},U7={m:1,b:[1,0],d27:1,dt:'für Landungen auf 27'},NB={c0:-.12,c1:.75};
+ const U9={m:1,b:[-1,0],dt:'for landings on 09'},U7={m:1,b:[1,0],d27:1,dt:'for landings on 27'},NB={c0:-.12,c1:.75};
  a=[];b=[];for(let x=60;x<RL;x+=60)for(const s of[1,-1]){const z=s*(H+1),c9=x>=RL-600?C.y:C.w,c7=x<=600?C.y:C.w;elev('l_edge',x,z,c9);a.push([x,.35,z,c9]);b.push([x,.35,z,c7])}
- lights('l_edge',a,{...U9,fl:.15,fx:'Überflurfeuer, beidseitig mit Rundumanteil'});lights('l_edge',b,{...U7,fl:.15,fx:'Überflurfeuer, beidseitig mit Rundumanteil'});
+ lights('l_edge',a,{...U9,fl:.15,fx:'Elevated light, bidirectional with omnidirectional component'});lights('l_edge',b,{...U7,fl:.15,fx:'Elevated light, bidirectional with omnidirectional component'});
  if(K.cl){a=[];b=[];let k=0;for(let x=K.cl/2;x<RL;x+=K.cl,k++){const d9=RL-x,c9=d9<=300?C.r:d9<=900?(k%2?C.r:C.w):C.w,c7=x<=300?C.r:x<=900?(k%2?C.w:C.r):C.w;
   inset('l_cl',x,.6,[[-1,0,c9],[1,0,c7]]);a.push([x-.12,.035,.6,c9]);b.push([x+.12,.035,.6,c7])}
   const fx=`Unterflurfeuer alle ${K.cl} m, 0,6 m neben der Achse`;lights('l_cl',a,{...U9,...NB,ps:.9,fx});lights('l_cl',b,{...U7,...NB,ps:.9,fx})}
  if(K.tdz){a=[];for(let x=60;x<=900;x+=K.tdz)for(const s of[1,-1])for(const o of[9,10.5,12]){inset('l_tdz',x,s*o,[[-1,0,C.w]]);a.push([x-.12,.035,s*o,C.w])}
-  lights('l_tdz',a,{...U9,...NB,ps:.85,fx:`Unterflurfeuer, Barretten alle ${K.tdz} m`,dt:'leuchtet nur zum Anflug 09'})}
+  lights('l_tdz',a,{...U9,...NB,ps:.85,fx:`Unterflurfeuer, Barretten alle ${K.tdz} m`,dt:'shines only towards the approach to 09'})}
  a=[];b=[];const nt=Math.round(W/3);for(let i=0;i<=nt;i++){const z=-H+i*W/nt;
   inset('l_thr',.4,z,[[-1,0,C.g],[1,0,C.r]]);inset('l_thr',RL-.4,z,[[-1,0,C.r],[1,0,C.g]]);
-  a.push([.28,.035,z,C.g,'Schwellenfeuer 09'],[RL-.52,.035,z,C.r,'Pistenendfeuer (Landung 09)']);b.push([.52,.035,z,C.r,'Pistenendfeuer (Landung 27)'],[RL-.28,.035,z,C.g,'Schwellenfeuer 27'])}
- lights('l_thr',a,{...U9,...NB,fx:'Unterflurfeuer, grün/rot kombiniert'});lights('l_thr',b,{...U7,...NB,fx:'Unterflurfeuer, grün/rot kombiniert'});
- if(K.wing){a=[];b=[];for(const s of[1,-1])for(let i=0;i<5;i++){const z=s*(H+1+i*2.5);elev('l_wing',0,z,C.g);elev('l_wing',RL,z,C.g);a.push([0,.35,z,C.g,'Flügelbalken 09']);b.push([RL,.35,z,C.g,'Flügelbalken 27'])}
-  lights('l_wing',a,{...U9,...NB,fx:'Überflurfeuer, einseitig'});lights('l_wing',b,{...U7,...NB,fx:'Überflurfeuer, einseitig'})}
+  a.push([.28,.035,z,C.g,'Threshold light 09'],[RL-.52,.035,z,C.r,'Runway end light (landing 09)']);b.push([.52,.035,z,C.r,'Runway end light (landing 27)'],[RL-.28,.035,z,C.g,'Threshold light 27'])}
+ lights('l_thr',a,{...U9,...NB,fx:'Inset light, combined green/red'});lights('l_thr',b,{...U7,...NB,fx:'Inset light, combined green/red'});
+ if(K.wing){a=[];b=[];for(const s of[1,-1])for(let i=0;i<5;i++){const z=s*(H+1+i*2.5);elev('l_wing',0,z,C.g);elev('l_wing',RL,z,C.g);a.push([0,.35,z,C.g,'Wing bar 09']);b.push([RL,.35,z,C.g,'Wing bar 27'])}
+  lights('l_wing',a,{...U9,...NB,fx:'Elevated light, unidirectional'});lights('l_wing',b,{...U7,...NB,fx:'Elevated light, unidirectional'})}
 
  /* Anflugbefeuerung der gewählten Bauart */
- const A=ALS[ALSK()].f(H),AO={m:1,b:[-1,0],ps:1.1,fx:'PAR-Scheinwerfer auf Mast, 6° nach oben',dt:'leuchtet zum Anflug 09'},pts={a_cl:[],a_bar:[],a_side:[]};
+ const A=ALS[ALSK()].f(H),AO={m:1,b:[-1,0],ps:1.1,fx:'PAR floodlight on a mast, 6° upwards',dt:'shines towards the approach to 09'},pts={a_cl:[],a_bar:[],a_side:[]};
  for(const B of A.B)for(const p of barrette(B.id,B.x,B.zs,B.c))pts[B.id].push([...p,B.nm]);
  for(const id in pts)if(pts[id].length)lights(id,pts[id],AO);
  const clx=new Set(A.B.filter(B=>B.id==='a_cl').map(B=>B.x.toFixed(1))),fp=[];
@@ -1042,23 +1200,23 @@ function build(){
   if(A.omni){mast('a_sfl',x,z,1);put('a_sfl','od_body',x,1,z);put('a_sfl','od_dome',x,1,z);fp.push([x,1.28,z,C.f])}
   else if(Math.abs(z)<.01&&clx.has(x.toFixed(1)))fp.push(flashHead('a_sfl',x-.22,HA-.3,z));
   else{mast('a_sfl',x,z,HA-.05);fp.push(flashHead('a_sfl',x,HA+.08,z))}}
- if(fp.length){const o=lights('a_sfl',fp,A.omni?{fx:'Rundum-Blitzfeuer auf Mast',dt:'blitzt rundum'}:{m:1,b:[-1,0],fx:'Blitzfeuer (Kondensatorentladung)',dt:'blitzt zum Anflug 09'},FM);
+ if(fp.length){const o=lights('a_sfl',fp,A.omni?{fx:'Omnidirectional flashing light on a mast',dt:'flashes in all directions'}:{m:1,b:[-1,0],fx:'Flashing light (capacitor discharge)',dt:'flashes towards the approach to 09'},FM);
   FLASH.push({o,G:A.G||fp.map((_,i)=>[i]),per:A.per,span:A.omni?.5:.84,cur:-1})}
  /* REIL: zwei Blitzfeuer 12 m neben den Pistenrändern, 15° nach aussen gedreht */
  a=[];for(const s of[1,-1]){const z=s*(H+12.2),ry=s*15*D2R;put('a_reil','rl_stand',-2,0,z);const p=flashHead('a_reil',-2,.7,z,ry);p.push(undefined,[-Math.cos(ry),Math.sin(ry)]);a.push(p);cnt('a_reil')}
- FLASH.push({o:lights('a_reil',a,{m:1,c0:-.1,c1:.7,fx:'REIL-Blitzfeuer',dt:'blitzt zum Anflug 09'},FM),G:[[0,1]],per:.67,span:.1,cur:-1});
+ FLASH.push({o:lights('a_reil',a,{m:1,c0:-.1,c1:.7,fx:'REIL flashing light',dt:'flashes towards the approach to 09'},FM),G:[[0,1]],per:.67,span:.1,cur:-1});
  /* Lead-in-Feuer: 5 Gruppen à 3 Blitzfeuer auf 2,3-m-Masten, je zum ankommenden Flugzeug gerichtet; das Licht läuft von aussen zur Piste */
  if(st.rlls){a=[];LI.gs.forEach((s0,gi)=>{for(const ds of[30,0,-30]){const [x,z,dx,dz]=liAt(s0+ds);mast('a_rlls',x,z,2.3);
    const p=flashHead('a_rlls',x,2.45,z,Math.atan2(dz,-dx));p.push(`Lead-in-Feuer, Gruppe ${gi+1} von ${LI.gs.length}`,[dx,dz]);a.push(p);cnt('a_rlls')}});
-  FLASH.push({o:lights('a_rlls',a,{m:1,c0:-.3,c1:.6,fx:'Blitzfeuer auf Mast, Gruppen à 3',dt:'blitzt dem Anflugweg entlang zur Piste'},FM),G:a.map((_,i)=>[i]),per:2,span:.7,cur:-1});
+  FLASH.push({o:lights('a_rlls',a,{m:1,c0:-.3,c1:.6,fx:'Flashing light on a mast, groups of 3',dt:'flashes along the approach path towards the runway'},FM),G:a.map((_,i)=>[i]),per:2,span:.7,cur:-1});
   const pp=[];for(let s=-400;s<=5700;s+=50){const [x,z]=liAt(s);pp.push(new T.Vector3(x,.8,z))}
   const ln=new T.Line(new T.BufferGeometry().setFromPoints(pp),own(new T.LineDashedMaterial({color:0xe6eeff,dashSize:40,gapSize:30,transparent:true,opacity:.55})));ln.computeLineDistances();G.a_rlls.add(ln)}
 
  /* PAPI: 4 Einheiten, die innerste 15 m neben dem Pistenrand */
  a=[];for(let i=0;i<4;i++){const z=-(H+15+i*9);papiUnit(PAPIX,z);for(const dz of[-.6,0,.6])a.push([PAPIX-.58,.67,z+dz,C.r])}
- cnt('a_papi',4);papiPts=lights('a_papi',a,{m:1,b:[-1,0],c0:0,c1:.7,ps:.8,fx:'Gehäuse mit 3 Lampen, scharfer Wechsel rot/weiss'},PM);
+ cnt('a_papi',4);papiPts=lights('a_papi',a,{m:1,b:[-1,0],c0:0,c1:.7,ps:.8,fx:'Housing with 3 lamps, sharp red/white transition'},PM);
 
- const OB={fx:'Hindernisfeuer',dt:'leuchtet rundum'};
+ const OB={fx:'Obstacle light',dt:'shines in all directions'};
  /* RVR-Messstellen (Vorwärtsstreulicht-Sensoren) */
  const rz=-(H+105);a=[];
  for(const x of[330,RL/2,RL-330]){box('n_rvr',.16,3.2,.16,x,1.6,rz,MAT.grey);box('n_rvr',.3,.3,1.8,x,3.25,rz,MAT.papi);box('n_rvr',.5,.6,.4,x,.9,rz+.3,MAT.grey);put('n_rvr','ob',x,3.5,rz);a.push([x,3.5,rz,C.r])}
@@ -1068,7 +1226,7 @@ function build(){
  const wx=150,wz=-(H+75);
  const pole=new T.Mesh(new T.CylinderGeometry(.08,.12,6.4,8),MAT.grey);pole.position.set(wx,3.2,wz);G.n_wind.add(pole);
  const ws=new T.Mesh(new T.CylinderGeometry(.2,.45,4.6,16,1,true),MAT.wsk);ws.rotation.z=98*D2R;ws.position.set(wx-2.6,5.75,wz);G.n_wind.add(ws);
- put('n_wind','ob',wx,6.5,wz+.2);lights('n_wind',[[wx,6.6,wz,C.w,'Windsack-Beleuchtung'],[wx,6.5,wz+.2,C.r,'Hindernisfeuer']],{dt:'leuchtet rundum'});
+ put('n_wind','ob',wx,6.5,wz+.2);lights('n_wind',[[wx,6.6,wz,C.w,'Windsock lighting'],[wx,6.5,wz+.2,C.r,'Obstacle light']],{dt:'shines in all directions'});
 
  /* Rollwege: Belag */
  const tw=11.5,tz=PT-tw;
@@ -1086,25 +1244,25 @@ function build(){
  const along=(P,step)=>{const out=[];let acc=0;for(let i=1;i<P.length;i++){const [x0,z0]=P[i-1],[x1,z1]=P[i],l=Math.hypot(x1-x0,z1-z0);while(acc+step<=l){acc+=step;const f=acc/l;out.push([x0+(x1-x0)*f,z0+(z1-z0)*f,(x1-x0)/l,(z1-z0)/l])}acc-=l}return out};
  const leadP=along([...lead,[TX,PT-40]],7.5).filter(p=>p[1]<PT-40);
  const inner=leadP.filter(p=>p[1]<HOLD),outer=leadP.filter(p=>p[1]>=HOLD);
- a=inner.map((p,i)=>[p[0],.035,p[1],(inner.length-1-i)%2?C.g:C.y,'Abrollweg-Mittellinienfeuer',[p[2],p[3]]]).concat(outer.map(p=>[p[0],.035,p[1],C.g,undefined,[p[2],p[3]]]));
+ a=inner.map((p,i)=>[p[0],.035,p[1],(inner.length-1-i)%2?C.g:C.y,'Exit taxiway centreline light',[p[2],p[3]]]).concat(outer.map(p=>[p[0],.035,p[1],C.g,undefined,[p[2],p[3]]]));
  for(const P of[j1,j2])along(P,7.5).forEach(p=>a.push([p[0],.035,p[1],C.g,undefined,[p[2],p[3]]]));
  for(let x=-240;x<=RL+240;x+=15)a.push([x,.035,PT,C.g,undefined,[1,0]]);
  if(K.tcl){a.forEach(l=>inset('t_cl',l[0],l[2],[[l[5][0],l[5][1],l[3]],[-l[5][0],-l[5][1],l[3]]]));
-  lights('t_cl',a,{m:2,fl:.12,ps:.75,fx:'Unterflurfeuer, beidseitig',dt:'leuchtet in beide Rollrichtungen'})}
+  lights('t_cl',a,{m:2,fl:.12,ps:.75,fx:'Inset light, bidirectional',dt:'shines in both taxi directions'})}
  /* Rollweg-Randfeuer */
  a=[];const eo=tw+1;
  for(let z=H+30;z<=tz-25;z+=30)a.push([TX-eo,.3,z,C.b],[TX+eo,.3,z,C.b]);
  for(const s of[1,-1])for(let i=0;i<=3;i++){a.push([TX+s*(eo+30-i*10),.3,H+1+i*10*.97,C.b]);a.push([TX+s*(eo+25-i*8.3),.3,tz-1-i*8.3,C.b])}
  for(let x=-240;x<=RL+240;x+=60){a.push([x,.3,PT+eo,C.b]);if(Math.abs(x-TX)>eo+28)a.push([x,.3,tz-1,C.b])}
- a.forEach(l=>elev('t_edge',l[0],l[2],C.b,1));lights('t_edge',a,{ps:.85,fx:'Überflurfeuer mit Glaskuppel',dt:'leuchtet rundum'});
+ a.forEach(l=>elev('t_edge',l[0],l[2],C.b,1));lights('t_edge',a,{ps:.85,fx:'Elevated light with glass dome',dt:'shines in all directions'});
  /* Haltebalken und Runway Guard Lights, beide nur zum wartenden Flugzeug gerichtet */
- if(K.stop){const SB={m:1,b:[0,1],dt:'leuchtet zum wartenden Flugzeug'};a=[];
+ if(K.stop){const SB={m:1,b:[0,1],dt:'shines towards the waiting aircraft'};a=[];
   for(let x=TX-10.5;x<=TX+10.5;x+=3){inset('t_stop',x,HOLD+1.4,[[0,1,C.r]]);a.push([x,.035,HOLD+1.52,C.r])}
-  lights('t_stop',a,{...SB,ps:.85,fx:'Unterflurfeuer, einseitig'});a=[];
+  lights('t_stop',a,{...SB,ps:.85,fx:'Inset light, unidirectional'});a=[];
   for(const x of[TX-eo-1.5,TX+eo+1.5]){elev('t_stop',x,HOLD+1.4,C.r);a.push([x,.35,HOLD+1.4,C.r])}
-  lights('t_stop',a,{...SB,fx:'Überflurfeuer am Rollwegrand'})}
+  lights('t_stop',a,{...SB,fx:'Elevated light at the taxiway edge'})}
  for(const x of[TX-16,TX+16])rglUnit(x,HOLD+1.75);
- const RG={m:1,b:[0,1],fx:'Doppelleuchte, Lampen blinken abwechselnd',dt:'leuchtet zum Rollweg'};
+ const RG={m:1,b:[0,1],fx:'Twin light, lamps flash alternately',dt:'shines towards the taxiway'};
  rglA=lights('t_rgl',[[TX-16.25,.95,HOLD+1.9,C.y],[TX+15.75,.95,HOLD+1.9,C.y]],RG);
  rglB=lights('t_rgl',[[TX-15.75,.95,HOLD+1.9,C.y],[TX+16.25,.95,HOLD+1.9,C.y]],RG);
 
@@ -1118,11 +1276,11 @@ function build(){
    for(const lx of[x+.25,x+w-.25])box('t_sign',.08,.6,.08,lx,.3,HOLD+2.2,MAT.dark);x+=w}}
 
  /* Beschriftungen */
- [['Schwelle 09',0,28,-(H+40)],[`Piste ${W} m · mit Schultern ${W+2*SH} m`,120,16,H+SH+4],['Zielpunkt 400 m',430,20,16],['Ende Aufsetzzone 900 m',911,20,-16],
-  ['Gelbe Randfeuer: letzte 600 m (Landung 09)',RL-600,22,-(H+8)],...(K.cl?[['Mittellinie rot/weiss ab 900 m vor Ende (09)',RL-900,30,0],['Mittellinie rot: letzte 300 m (09)',RL-300,22,0]]:[]),
-  ['Schwelle 27 / Pistenende',RL,28,-(H+40)],['RESA 240 m',RL+180,10,W*.6],
-  ['PAPI 3°',PAPIX,12,-(H+28.5)],['Windsack',wx,14,wz],['Rollhalt '+(K.P?CATS[st.cat].s:st.cat==='cat1'?'CAT I':'Nicht-Präzision')+', '+HOLD+' m',TX,12,HOLD],
-  ['Rollweg A',TX,10,135],['Pistenstreifen ± 140 m',1200,10,-140],['RVR TDZ',330,12,rz],['RVR MID',RL/2,12,rz],['RVR END',RL-330,12,rz],...A.L,...(st.rlls?[['Lead-in-Feuer: Gruppen alle 1300 m',liAt(2600)[0],70,liAt(2600)[1]],['Beginn Lead-in-Weg',liAt(5600)[0],50,liAt(5600)[1]]]:[])].forEach(l=>label(...l));
+ [['Threshold 09',0,28,-(H+40)],[`Runway ${W} m · with shoulders ${W+2*SH} m`,120,16,H+SH+4],['Aiming point 400 m',430,20,16],['End of touchdown zone 900 m',911,20,-16],
+  ['Yellow edge lights: last 600 m (landing 09)',RL-600,22,-(H+8)],...(K.cl?[['Centreline red/white from 900 m before the end (09)',RL-900,30,0],['Centreline red: last 300 m (09)',RL-300,22,0]]:[]),
+  ['Threshold 27 / runway end',RL,28,-(H+40)],['RESA 240 m',RL+180,10,W*.6],
+  ['PAPI 3°',PAPIX,12,-(H+28.5)],['Windsock',wx,14,wz],['Holding point '+(K.P?CATS[st.cat].s:st.cat==='cat1'?'CAT I':'non-precision')+', '+HOLD+' m',TX,12,HOLD],
+  ['Taxiway A',TX,10,135],['Runway strip ± 140 m',1200,10,-140],['RVR TDZ',330,12,rz],['RVR MID',RL/2,12,rz],['RVR END',RL-330,12,rz],...A.L,...(st.rlls?[['Lead-in lights: groups every 1300 m',liAt(2600)[0],70,liAt(2600)[1]],['Start of lead-in path',liAt(5600)[0],50,liAt(5600)[1]]]:[])].forEach(l=>label(...l));
  buildNav(K);
  flushFx();
  papiLens=G.a_papi.children.find(o=>o.userData.part==='pp_lens')||null;papiKey='';
@@ -1132,37 +1290,37 @@ function build(){
 /* Ebenen-Panel: die Beschreibungen folgen der gewählten Kategorie und Bauart */
 function DESC(){const K=RC(),c=st.cat;
  return Object.assign({},ALS[ALSK()].d,{
-  m_cl:'Strich 30 m, Lücke 20 m, '+(K.P?'0,9 m breit (CAT II/III)':'0,45 m breit (CAT I und Nicht-Präzision)'),
-  l_cl:K.cl===15?'Unterflurfeuer alle 15 m: ab 900 m vor dem Ende rot/weiss, letzte 300 m rot':K.cl?'Alle 30 m; bei CAT I empfohlen, weil die Randfeuer über 50 m auseinander liegen':c==='cat1'?'Bei CAT I nur empfohlen, vor allem wenn die Randfeuer über 50 m auseinander liegen (60-m-Piste)':'Bei Nicht-Präzisionsanflug nicht vorgesehen',
-  l_tdz:K.tdz?`Unterflur, Barretten à 3 Feuer alle ${K.tdz} m von 60 bis 900 m, nur Piste 09`:'Erst ab CAT II vorgeschrieben',
-  l_wing:K.wing?'Überflur, grün, je 5 Feuer neben beiden Schwellen':'Bei Nicht-Präzisionsanflug nur bei versetzter Schwelle',
-  a_rlls:st.rlls?'5 Gruppen à 3 Blitzfeuer alle 1300 m führen auf gekrümmtem Weg zur Anflugbefeuerung':'Nur wo ein bestimmter Anflugweg nötig ist (Gelände, Lärm); oben zuschalten',
-  t_surf:`Gelbe Mittellinie, Rollhalt Muster A bei ${K.hold} m`,
-  t_cl:K.tcl?'Unterflur, grün; vom Abrollpunkt bis zum Rollhalt grün/gelb':'Erst unter 350 m Pistensichtweite vorgeschrieben (CAT II/III)',
-  t_stop:K.stop?'Rot: Unterflur alle 3 m, dazu je ein Überflurfeuer seitlich':'Erst unter 550 m Pistensichtweite vorgeschrieben (CAT II/III)',
-  t_sign:`Pflichtschild ${K.sign.replace(/\s+/g,' ')}, Standortschild A`,
-  w_loc:'90 Hz links, 150 Hz rechts der Kurslinie (im Anflug gesehen); Kurssektor ±1,8°, an der Schwelle 210 m breit. Nah an der Antenne echte Wellen (2,74 m)',
-  n_gs:c==='npa'?'Bei Nicht-Präzisionsanflug kein Gleitweg: nur Localizer (LOC-Anflug)':`Null-Referenz-Antenne 120 m neben der Achse: unten ${f1(GSH1)} m Träger und Seitenbänder, oben ${f1(GSH2)} m nur Seitenbänder; 332,60 MHz, DME 32X`,
-  w_gs:c==='npa'?'Kein Gleitweg bei Nicht-Präzisionsanflug':'90 Hz über, 150 Hz unter dem Gleitweg; kein Signal bei 6° und 12°, falsche Gleitwege bei 9° (Anzeige verkehrt) und 15°. Nah am Mast echte Wellen (0,90 m) mit Bodenspiegelung',
-  n_ilsp:c==='npa'?'Nur bei Präzisionsanflug':c==='cat1'?'Punkte A, B, C und T; Führung bis 200 ft. Entscheidungshöhe 200 ft, RVR ab 550 m':c==='cat2'?'Punkte A, B, C und T; Führung bis 50 ft. Entscheidungshöhe 100 ft, RVR ab 300 m':'Punkte A bis E: Führung bis auf die Piste und entlang. Entscheidungshöhe unter 100 ft oder keine, RVR unter 300 m',
-  n_crit:(c==='cat3'?'LOC 2750 m × ±90 m':c==='cat2'?'LOC 1220 m × ±90 m':'LOC 600 m × ±60 m')+(c==='npa'?'':c==='cat1'?', GS 915 × 60 m':', GS 975 × 90 m')+'; bei Anflügen mit schlechter Sicht frei zu halten (Beispiel B747 nach ICAO Annex 10)'})}
+  m_cl:'Stripe 30 m, gap 20 m, '+(K.P?'0.9 m wide (CAT II/III)':'0.45 m wide (CAT I and non-precision)'),
+  l_cl:K.cl===15?'Inset lights every 15 m: red/white from 900 m before the end, red on the last 300 m':K.cl?'Every 30 m; recommended for CAT I because the edge lights are more than 50 m apart':c==='cat1'?'Only recommended for CAT I, mainly when the edge lights are more than 50 m apart (60 m runway)':'Not provided for a non-precision approach',
+  l_tdz:K.tdz?`Inset, barrettes of 3 lights every ${K.tdz} m from 60 to 900 m, runway 09 only`:'Required from CAT II',
+  l_wing:K.wing?'Elevated, green, 5 lights beside each threshold':'For a non-precision approach only with a displaced threshold',
+  a_rlls:st.rlls?'5 groups of 3 flashing lights every 1300 m lead along a curved path to the approach lighting':'Only where a specific approach path is needed (terrain, noise); switch on above',
+  t_surf:`Yellow centreline, holding position pattern A at ${K.hold} m`,
+  t_cl:K.tcl?'Inset, green; green/yellow from the exit point to the holding position':'Required below 350 m RVR (CAT II/III)',
+  t_stop:K.stop?'Red: inset every 3 m, plus one elevated light on each side':'Required below 550 m RVR (CAT II/III)',
+  t_sign:`Mandatory sign ${K.sign.replace(/\s+/g,' ')}, location sign A`,
+  w_loc:'90 Hz left, 150 Hz right of the course line (seen on approach); course sector ±1.8°, 210 m wide at the threshold. Close to the antenna real waves (2.74 m)',
+  n_gs:c==='npa'?'No glide path for a non-precision approach: localizer only (LOC approach)':`Null-reference antenna 120 m from the centreline: lower ${f1(GSH1)} m carrier and sidebands, upper ${f1(GSH2)} m sidebands only; 332.60 MHz, DME 32X`,
+  w_gs:c==='npa'?'No glide path for a non-precision approach':'90 Hz above, 150 Hz below the glide path; no signal at 6° and 12°, false glide paths at 9° (reversed indication) and 15°. Close to the mast real waves (0.90 m) with ground reflection',
+  n_ilsp:c==='npa'?'Precision approach only':c==='cat1'?'Points A, B, C and T; guidance down to 200 ft. Decision height 200 ft, RVR from 550 m':c==='cat2'?'Points A, B, C and T; guidance down to 50 ft. Decision height 100 ft, RVR from 300 m':'Points A to E: guidance onto and along the runway. Decision height below 100 ft or none, RVR below 300 m',
+  n_crit:(c==='cat3'?'LOC 2750 m × ±90 m':c==='cat2'?'LOC 1220 m × ±90 m':'LOC 600 m × ±60 m')+(c==='npa'?'':c==='cat1'?', GS 915 × 60 m':', GS 975 × 90 m')+'; must be kept clear during low-visibility approaches (B747 example per ICAO Annex 10)'})}
 /* Menü: Gruppen zum Aufklappen, je mit Schalter; Erklärungen nur auf Wunsch; Schnellwahl */
-let OPEN=new Set(['Pistenbefeuerung','Anflugbefeuerung']);
-try{const o=JSON.parse(localStorage.getItem('rwy3d-open')||'null');if(Array.isArray(o))OPEN=new Set(o)}catch(e){}
+let OPEN=new Set(['Runway lighting','Approach lighting']);
+try{const o=JSON.parse(localStorage.getItem('rwy3d-open-en')||'null');if(Array.isArray(o))OPEN=new Set(o)}catch(e){}
 const PRE={std:id=>DEF[id],light:id=>KIND[id]==='l',mark:id=>KIND[id]==='m',none:()=>false};
 /* Gruppe einschalten: ihre Grundeinstellung; bei der Funknavigation alle Anlagen, LOC- und GS-Signal (VOR- und NDB-Signal einzeln) */
 const GON=id=>DEF[id]||(KIND[id]==='r'&&id!=='w_vor'&&id!=='w_ndb');
 function renderPanel(){const D=DESC();
  $('#layers').innerHTML=MENU.map(gi=>{const [gn,ls,sub]=GROUPS[gi],op=OPEN.has(gn);
   return `<section class="lg${op?' open':''}" data-gi="${gi}"><div class="gh"><button type="button" class="gx" aria-expanded="${op}" aria-controls="gl${gi}"><span>${gn}${sub?` <small>${sub}</small>`:''}</span><span class="gd" aria-hidden="true">${ls.map(l=>`<i data-d="${l[0]}" style="--c:${l[3]}"></i>`).join('')}</span></button>`+
-   `<input type="checkbox" class="sw" data-g="${gi}" aria-label="${gn} ein oder aus"></div><div class="gl" id="gl${gi}">`+
-   ls.map(([id,n,d,c,,v])=>`<label class="row" data-id="${id}"><span class="dot" style="--c:${c}"></span><span class="nm"><b>${n}</b><small id="d-${id}">${D[id]||d}</small></span><span class="cn"><em id="n-${id}"></em>${v?`<button type="button" class="goto" data-go="${v}">Ansehen</button>`:''}</span><input type="checkbox" class="sw" data-id="${id}"></label>`).join('')+'</div></section>'}).join('');
+   `<input type="checkbox" class="sw" data-g="${gi}" aria-label="${gn} on or off"></div><div class="gl" id="gl${gi}">`+
+   ls.map(([id,n,d,c,,v])=>`<label class="row" data-id="${id}"><span class="dot" style="--c:${c}"></span><span class="nm"><b>${n}</b><small id="d-${id}">${D[id]||d}</small></span><span class="cn"><em id="n-${id}"></em>${v?`<button type="button" class="goto" data-go="${v}">Look</button>`:''}</span><input type="checkbox" class="sw" data-id="${id}"></label>`).join('')+'</div></section>'}).join('');
  ALL.forEach(([id])=>syncRow(id));syncGroups()}
 function refreshCounts(){let tot=0;const D=DESC();
  for(const [id,,d,,kind] of ALL){const el=document.getElementById('n-'+id);if(!el)continue;const n=CNT[id]||0,ds=document.getElementById('d-'+id);if(ds)ds.textContent=D[id]||d;
   el.closest('.row').classList.toggle('na',(kind==='l'&&!n)||(st.cat==='npa'&&(id==='n_gs'||id==='w_gs'||id==='n_ilsp')));
-  if(kind==='l'){el.textContent=n?fmt(n)+' '+(UNIT[id]||'Feuer'):'keine';tot+=n}else el.textContent=id==='n_veg'&&VEGN?fmt(VEGN)+' '+UNIT[id]:''}
- $('#total').textContent=`${fmt(tot)} Leuchten`}
+  if(kind==='l'){el.textContent=n?fmt(n)+' '+(UNIT[id]||'lights'):'none';tot+=n}else el.textContent=id==='n_veg'&&VEGN?fmt(VEGN)+' '+UNIT[id]:''}
+ $('#total').textContent=`${fmt(tot)}`}
 function syncRow(id){const v=st.vis[id],r=document.querySelector(`.row[data-id="${id}"]`);if(r){r.classList.toggle('off',!v);r.querySelector('.sw').checked=v}
  const d=document.querySelector(`.gd i[data-d="${id}"]`);if(d)d.classList.toggle('off',!v)}
 /* Gruppenschalter: an, sobald eine Ebene der Gruppe an ist; dazu die passende Schnellwahl markieren */
@@ -1177,36 +1335,35 @@ $('#layers').addEventListener('change',e=>{const t=e.target,id=t.dataset.id,g=t.
  else if(g!==undefined){const ls=GROUPS[+g][1],on=!ls.some(l=>st.vis[l[0]]);ls.forEach(([i])=>setVis(i,on&&GON(i)));save()}});
 $('#layers').addEventListener('click',e=>{const gt=e.target.closest('.goto');if(gt){e.preventDefault();flyTo(gt.dataset.go);return}
  const gx=e.target.closest('.gx');if(!gx)return;const sc=gx.closest('.lg'),gn=GROUPS[+sc.dataset.gi][0],op=!sc.classList.contains('open');
- sc.classList.toggle('open',op);gx.setAttribute('aria-expanded',op);if(op)OPEN.add(gn);else OPEN.delete(gn);try{localStorage.setItem('rwy3d-open',JSON.stringify([...OPEN]))}catch(e){}});
+ sc.classList.toggle('open',op);gx.setAttribute('aria-expanded',op);if(op)OPEN.add(gn);else OPEN.delete(gn);try{localStorage.setItem('rwy3d-open-en',JSON.stringify([...OPEN]))}catch(e){}});
 $('#real').addEventListener('change',e=>setReal(e.target.checked));
 /* Schnellwahl; die Landschaft bleibt bei «Befeuerung» und «Markierungen», wie sie ist */
 document.querySelectorAll('.pre .btn').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p;ALL.forEach(([id])=>{if(id==='n_veg'&&(p==='light'||p==='mark'))return;setVis(id,PRE[p](id))});save()}));
 function setExpl(v){$('#panel').classList.toggle('expl',v);const b=$('#expl');b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);try{localStorage.setItem('rwy3d-expl',v?'1':'0')}catch(e){}}
 $('#expl').addEventListener('click',()=>setExpl(!$('#panel').classList.contains('expl')));
-$('#tog').addEventListener('click',()=>{const m=$('#panel').classList.toggle('min');$('#tog').setAttribute('aria-expanded',!m);size()});
 
 /* Befeuerungssystem: Kategorie, Bauart der Anflugbefeuerung, Lead-in-Feuer */
 function renderSys(){document.querySelectorAll('#csel .btn').forEach(b=>{const on=b.dataset.c===st.cat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  $('#ver').innerHTML=CATS[st.cat].v.map(k=>`<option value="${k}"${k===ALSK()?' selected':''}>${ALS[k].n}</option>`).join('');
- const r=$('#rlls');r.classList.toggle('on',st.rlls);r.setAttribute('aria-pressed',st.rlls)}
+ const r=$('#rlls');r.classList.toggle('on',st.rlls);r.setAttribute('aria-pressed',st.rlls);r.textContent=st.rlls?'On':'Off'}
 function sysChanged(){try{localStorage.setItem('rwy3d-sys',JSON.stringify({cat:st.cat,ver:st.ver,rlls:st.rlls}))}catch(e){}renderSys();build();updTitle()}
 $('#csel').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||b.dataset.c===st.cat)return;st.cat=b.dataset.c;sysChanged()});
 $('#ver').addEventListener('change',e=>{if(!ALS[e.target.value])return;st.ver[st.cat]=e.target.value;sysChanged()});
 $('#rlls').addEventListener('click',()=>{st.rlls=!st.rlls;if(st.rlls)setVis('a_rlls',true);save();sysChanged();if(curV===0||curV===2)go(curV);else if(st.rlls)go(0)});
 
 /* Drei Ansichten. Mit Lead-in-Feuern rücken Übersicht und Draufsicht weiter hinaus; auf hohen Bildschirmen steht die Piste in der Draufsicht senkrecht */
-const TALL=()=>innerWidth<innerHeight;
+const TALL=()=>cv.clientWidth<cv.clientHeight;
 const VIEWS=[
- ['Übersicht',()=>{const tl=TALL();return st.rlls?(tl?[[-7600,5200,5400],[-2500,0,1000],55]:[[-7000,2600,4300],[-2200,0,300],45]):(tl?[[-1500,520,-260],[900,0,0],55]:[[-1400,420,-700],[400,0,0],36])}],
- ['Pilotensicht',()=>[[GSX-58/TAN3,61,0],[800,0,0],TALL()?44:36]],
- ['Draufsicht',()=>{const tall=TALL();
+ ['Overview',()=>{const tl=TALL();return st.rlls?(tl?[[-7600,5200,5400],[-2500,0,1000],55]:[[-7000,2600,4300],[-2200,0,300],45]):(tl?[[-1500,520,-260],[900,0,0],55]:[[-1400,420,-700],[400,0,0],36])}],
+ ["Pilot's view",()=>[[GSX-58/TAN3,61,0],[800,0,0],TALL()?44:36]],
+ ['Top view',()=>{const tall=TALL();
   if(st.rlls)return tall?[[-2651,7000,1360],[-2650,0,1360],50]:[[-2700,6800,1301],[-2700,0,1300],50];
   return tall?[[-201,2100,0],[-200,0,0],50]:[[-250,1250,1],[-250,0,0],50]}]];
 let curV=0;
-$('#views').innerHTML=VIEWS.map((v,i)=>`<button class="btn" data-v="${i}" aria-pressed="false">${v[0]}</button>`).join('');
-$('#views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(+b.dataset.v)});
-function markV(){document.querySelectorAll('#views .btn').forEach((b,i)=>{b.classList.toggle('on',i===curV);b.setAttribute('aria-pressed',i===curV)})}
-function updTitle(){$('#dim').textContent=`${fmt(RL)} × ${st.W} m`;$('#sub').textContent=`${CATS[st.cat].n} · ${ALS[ALSK()].n}${st.rlls?' · Lead-in-Feuer':''} · ${st.W} m Piste + 2 × 7,5 m Schultern`}
+for(const el of[$('#views'),$('#vlist')]){el.innerHTML=VIEWS.map((v,i)=>`<button type="button" data-v="${i}" aria-pressed="false">${v[0]}</button>`).join('');
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(+b.dataset.v)})}
+function markV(){document.querySelectorAll('#views [data-v],#vlist [data-v]').forEach(b=>{const on=+b.dataset.v===curV;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+function updTitle(){$('#dim').textContent=` ${fmt(RL)} × ${st.W} m`;$('#sub').textContent=`${CATS[st.cat].n} · ${ALS[ALSK()].n}${st.rlls?' · lead-in lights':''} · ${st.W} m runway + 2 × 7.5 m shoulders`}
 $('#wsel').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||+b.dataset.w===st.W)return;st.W=+b.dataset.w;
  document.querySelectorAll('#wsel .btn').forEach(x=>x.classList.toggle('on',x===b));build();updTitle();try{localStorage.setItem('rwy3d-w',st.W)}catch(e){}});
 $('#tsel').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){setMode(b.dataset.t);try{localStorage.setItem('rwy3d-t',b.dataset.t)}catch(e){}}});
@@ -1230,14 +1387,13 @@ function pickMesh(cx,cy){const o=NAVL.filter(id=>st.vis[id]&&G[id]).map(id=>G[id
 const NAVV={loc:['n_loc','w_loc',[NAV.loc.x-64,23,-50],[NAV.loc.x-18,1.5,0],[NAV.loc.x-100,40,-66],[NAV.loc.x-2,1.5,0]],gs:['n_gs','w_gs',[NAV.gs.x-60,12,NAV.gs.z-80],[NAV.gs.x-24,8,NAV.gs.z],[NAV.gs.x-32,14,NAV.gs.z-84],[NAV.gs.x-8,7,NAV.gs.z]],
  vor:['n_vor','w_vor',[NAV.vor.x-46,24,NAV.vor.z+42],[NAV.vor.x,3,NAV.vor.z]],ndb:['n_ndb','w_ndb',[NAV.ndb.x-82,26,NAV.ndb.z+56],[NAV.ndb.x,9,NAV.ndb.z]]};
 function flyTo(k){let [a,b,p0,g,pt,gt]=NAVV[k],f=TALL()?1.6:1;if(TALL()&&pt){p0=pt;g=gt;f=1}const p=p0.map((v,i)=>g[i]+(v-g[i])*f);setVis(a,true);setVis(b,true);save();
- curV=-1;markV();tw={p0:cam.position.clone(),g0:ctl.target.clone(),p1:new T.Vector3(...p),g1:new T.Vector3(...g),f0:cam.fov,f1:45,k:RM?1:0};
- if(innerWidth<=760&&!$('#panel').classList.contains('min')){$('#panel').classList.add('min');$('#tog').setAttribute('aria-expanded',false);size()}}
-function where(x,z){let s=x<-.5?`${fmt(-x)} m vor der Schwelle 09`:x>RL+.5?`${fmt(x-RL)} m hinter dem Pistenende`:`${fmt(x)} m nach der Schwelle 09`;
- if(Math.abs(z)>.7)s+=`, ${fmt(Math.abs(z))} m ${z>0?'rechts':'links'} der Pistenachse`;return s}
+ curV=-1;markV();tw={p0:cam.position.clone(),g0:ctl.target.clone(),p1:new T.Vector3(...p),g1:new T.Vector3(...g),f0:cam.fov,f1:45,k:RM?1:0};}
+function where(x,z){let s=x<-.5?`${fmt(-x)} m before threshold 09`:x>RL+.5?`${fmt(x-RL)} m beyond the runway end`:`${fmt(x)} m after threshold 09`;
+ if(Math.abs(z)>.7)s+=`, ${fmt(Math.abs(z))} m ${z>0?'right':'left'} of the runway centreline`;return s}
 function showTip(b,cx,cy){if(!b){tip.style.display='none';return}
  if(b.inf)tip.innerHTML=`<b>${b.inf.n}</b>${b.inf.d}<br>${where(b.x,b.z)}`;else{
  const u=b.o.userData;let name=u.nm[b.i]||NAME[b.id],col=CN[u.cols[b.i]]||'',extra='';
- if(b.o===papiPts){const n=Math.floor(b.i/3);name=`PAPI-Einheit ${n+1}`;col=papiState[n]?'weiss':'rot';extra=`<br>Einstellwinkel ${ang(PA[n])}, gezählt von der Piste aus`}
+ if(b.o===papiPts){const n=Math.floor(b.i/3);name=`PAPI unit ${n+1}`;col=papiState[n]?'white':'red';extra=`<br>Setting angle ${ang(PA[n])}, counted from the runway`}
  tip.innerHTML=`<b>${name}</b>${u.fx?u.fx+'<br>':''}${col?col+(u.dt?', '+u.dt:'')+'<br>':''}${where(b.x,b.z)}${extra}`}
  tip.style.display='block';
  tip.style.left=Math.max(8,Math.min(cx+14,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(8,cy-tip.offsetHeight-12)+'px'}
@@ -1257,9 +1413,9 @@ function updPapi(){const p=cam.position,dx=PAPIX-p.x,behind=dx<15,el=Math.atan2(
   A.needsUpdate=true;if(papiLens&&papiLens.instanceColor)papiLens.instanceColor.needsUpdate=true}
  const key=[behind,papiState.join(),el.toFixed(1),Math.round(p.y),Math.round(p.x)].join('|');if(key===hudKey)return;hudKey=key;
  dots.forEach((d,j)=>{const u=3-j,c=behind?'#3a2424':papiState[u]?'#fff4d8':'#ff2b18';d.style.background=c;d.style.boxShadow=behind?'none':`0 0 10px ${c}`});
- $('#papiT').textContent=behind?'Kamera steht hinter dem PAPI':['Viel zu tief','Etwas zu tief','Auf dem Gleitweg','Etwas zu hoch','Viel zu hoch'][w];
- $('#ang').textContent=behind?'–':el.toFixed(1).replace('.',',')+'°';
- $('#pos').textContent=`Höhe ${p.y<10?p.y.toFixed(1).replace('.',','):fmt(p.y)} m (${fmt(p.y*3.281)} ft) · `+(p.x<0?`${fmt(-p.x)} m vor der Schwelle`:p.x<=RL?`${fmt(p.x)} m nach der Schwelle`:`${fmt(p.x-RL)} m hinter dem Pistenende`)}
+ $('#papiT').textContent=behind?'Camera is behind the PAPI':['Far too low','Slightly low','On the glide path','Slightly high','Far too high'][w];
+ $('#ang').textContent=behind?'–':el.toFixed(1)+'°';
+ $('#pos').textContent=`Height ${p.y<10?p.y.toFixed(1):fmt(p.y)} m (${fmt(p.y*3.281)} ft) · `+(p.x<0?`${fmt(-p.x)} m before the threshold`:p.x<=RL?`${fmt(p.x)} m after the threshold`:`${fmt(p.x-RL)} m beyond the runway end`)}
 
 /* Kamerafahrten */
 const clock=new T.Clock(),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let t=0,tw=null;
@@ -1279,29 +1435,66 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
  sky.position.copy(cam.position);UCAM.value.copy(cam.position);
  if(mv){showTip(pick(mv[0],mv[1]),mv[0],mv[1]);mv=null}
  R.render(S,cam)}
-/* Auf dem Desktop verdeckt das Panel links einen Teil: Bildmitte um die halbe Panelbreite nach rechts schieben */
-function size(){const w=innerWidth,h=innerHeight,pn=$('#panel'),top=Math.max(96,$('.bar').offsetHeight-10)+'px';
- pn.style.top=w>760?top:'';$('#hint').style.top=top;
- R.setSize(w,h,false);cam.aspect=w/h;
- const d=w>760?Math.round(pn.getBoundingClientRect().right/2):0,dy=w<=760&&!pn.classList.contains('min')?Math.round(pn.offsetHeight/2):0;
- if(d||dy)cam.setViewOffset(w,h,-d,dy,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();
- const rb=e=>{const r=e.getBoundingClientRect();return r.width?[r.left,r.top,r.right,r.bottom]:null},bar=$('.bar').offsetHeight-18;
- OCC=[[0,0,w,bar],rb($('#hud')),w>760?rb(pn):[0,h-(pn.classList.contains('min')?54:pn.offsetHeight),w,h]].filter(Boolean)}
+/* Bildgrösse folgt der Bühne links (Rahmen A); OCC: Flächen unter PAPI-Anzeige, Hinweis und Ansichten, dort keine Beschriftungen */
+function size(){const w=Math.max(1,cv.clientWidth),h=Math.max(1,cv.clientHeight);
+ R.setSize(w,h,false);cam.aspect=w/h;cam.clearViewOffset();cam.updateProjectionMatrix();
+ const c=cv.getBoundingClientRect(),rb=e=>{if(!e)return null;const r=e.getBoundingClientRect();return r.width&&getComputedStyle(e).display!=='none'?[r.left-c.left,r.top-c.top,r.right-c.left,r.bottom-c.top]:null};
+ OCC=[rb($('#hud')),rb($('#hint')),rb($('#views'))].filter(Boolean)}
 addEventListener('resize',size);
+
+/* Lessons: jede Lektion stellt die Szene ein (Kategorie, Tageszeit, Ebenen, Kamera) und erklärt, worauf man achten soll */
+const BASE=['n_veg','n_lab','n_sh','n_strip','m_thr','m_num','m_cl','m_side','m_aim','m_tdz'];
+const RWYL=['l_edge','l_cl','l_tdz','l_thr','l_wing'],APPL=['a_cl','a_bar','a_side','a_sfl'];
+const LESSONS=[
+ {t:'Runway markings',p:'Markings tell you where you are on the runway by day. On a precision runway they are white and laid out by ICAO Annex 14.',
+  pts:['Threshold stripes: their number shows the runway width (12 stripes for 45 m, 16 for 60 m).','Designator 09 or 27: the magnetic direction divided by ten, rounded.','Aiming point: two large blocks at 400 m, where the glide path meets the runway.','Touchdown zone: pairs of stripes every 150 m up to 900 m.','Centreline: 30 m stripe, 20 m gap.'],
+  look:'Switch the width to 60 m in View and count the threshold stripes again.',cat:'cat3',mode:'day',only:BASE.concat(['t_surf']),view:2},
+ {t:'Runway lights at night',p:'At night the colours of the runway lights tell you how much runway is left.',
+  pts:['Edge lights: white, yellow on the last 600 m (caution zone).','Centreline lights: white, red/white alternating from 900 m before the end, red on the last 300 m.','Threshold: green towards the approach. Runway end: red towards the runway.','Touchdown zone lights: white barrettes on the first 900 m (CAT II/III).'],
+  look:'Tap single lights: the label tells you colour, type and position.',cat:'cat3',ver:'icao23',mode:'night',only:BASE.concat(RWYL),view:0},
+ {t:'Approach lighting: CAT I and CAT III',p:'Approach lights lead the eye from the approach to the threshold, out to 900 m. The more precise the approach category, the more lights there are near the threshold.',
+  pts:['CAT I: centreline barrettes every 30 m and one crossbar at 300 m.','CAT II/III: extra crossbar at 150 m and red side rows on the inner 270 m.','Sequenced flashing lights run towards the runway twice per second.'],
+  look:"In Parts, switch between CAT I and CAT III and watch the inner 300 m from the pilot's view.",cat:'cat1',ver:'icao1',mode:'night',only:BASE.concat(RWYL,APPL),view:1},
+ {t:'PAPI: reading the glide path',p:'The PAPI stands on the left of the runway, about 330 m after the threshold. Each of its 4 units shows white above its setting angle and red below it.',
+  pts:['2 white, 2 red: on the 3° glide path.','More white: too high. More red: too low.','The units are set to 2°30′, 2°50′, 3°10′ and 3°30′.'],
+  look:'Zoom and move the camera up and down: the box at the bottom right shows what the pilot sees.',cat:'cat1',ver:'icao1',mode:'night',only:BASE.concat(RWYL,APPL,['a_papi']),view:1},
+ {t:'ILS localizer',p:'The localizer gives lateral guidance along the extended centreline. Its antenna array stands about 300 m beyond the far end of the runway.',
+  pts:['VHF 108.10–111.95 MHz.','Seen on approach: 90 Hz dominates on the left, 150 Hz on the right; on the course line both are equal.','The ident is sent in Morse code.'],
+  look:'Tap the antennas and the equipment shelter for details.',cat:'cat3',ver:'icao23',mode:'night',only:BASE.concat(RWYL,['n_loc','w_loc']),fly:'loc'},
+ {t:'ILS glide path',p:'The glide path gives vertical guidance, usually 3°. Its antenna stands beside the runway, about 300 m after the threshold.',
+  pts:['UHF 329.15–335.00 MHz, paired with the localizer frequency.','90 Hz dominates above the glide path, 150 Hz below.','False glide paths appear at steeper angles above the real one: always intercept the glide path from below.'],
+  look:'Switch on «Glide path, ILS points, DH» in Parts to see the decision heights per category.',cat:'cat3',ver:'icao23',mode:'night',only:BASE.concat(RWYL,['n_gs','w_gs','n_ilsp']),fly:'gs'},
+ {t:'VOR',p:'A VOR tells you on which radial you are, measured from magnetic north. This one is a Doppler VOR (DVOR) with a DME.',
+  pts:['VHF 108.00–117.95 MHz.','Reference signal: the same in all directions.','Variable signal: rotates 30 times per second; the phase difference between the two is the radial.'],
+  look:'Watch the flash when the rotating signal passes north.',cat:'cat3',mode:'night',only:BASE.concat(['n_vor','w_vor']),fly:'vor'},
+ {t:'NDB',p:'An NDB transmits the same signal in all directions. The ADF in the aircraft shows the relative bearing to the beacon.',
+  pts:['LF/MF 190–1750 kHz, here 375 kHz.','Vertically polarised ground wave, 800 m wavelength at this frequency.','Errors to know: night effect, thunderstorms, coastal refraction and mountain effect.'],
+  look:'Tap the T antenna, the tuning unit and the ground system.',cat:'cat3',mode:'night',only:BASE.concat(['n_ndb','w_ndb']),fly:'ndb'},
+ {t:'Taxiway lights and stop bar',p:'Taxiway lights guide you between runway and apron. At the holding position they protect the runway in low visibility.',
+  pts:['Centreline: green; green/yellow on an exit taxiway up to the holding position.','Edge: blue, visible all round.','Stop bar: red lights across the taxiway. Never cross a lit stop bar.','Runway guard lights: yellow, flashing alternately.'],
+  look:'Tap a red stop bar light and a yellow runway guard light.',cat:'cat3',ver:'icao23',mode:'night',only:BASE.concat(RWYL,['t_surf','t_cl','t_edge','t_stop','t_rgl','t_sign']),cam:[[TX-170,55,300],[TX,0,60],45]}];
+let curL=-1;
+function renderLessons(){$('#lessons').innerHTML=LESSONS.map((l,i)=>`<button type="button" class="lc${i===curL?' on':''}" data-l="${i}" aria-expanded="${i===curL}"><span class="n">${i+1}</span><b>${l.t}</b><p>${l.p}</p><ul>${l.pts.map(x=>`<li>${x}</li>`).join('')}</ul><span class="look">Try it: ${l.look}</span></button>`).join('')}
+function lesson(i){const l=LESSONS[i];curL=i;renderLessons();
+ let ch=false;if(l.cat&&st.cat!==l.cat){st.cat=l.cat;ch=true}if(l.ver&&st.ver[st.cat]!==l.ver){st.ver[st.cat]=l.ver;ch=true}if(st.rlls){st.rlls=false;ch=true}if(ch)sysChanged();
+ if(l.mode&&st.mode!==l.mode){setMode(l.mode);try{localStorage.setItem('rwy3d-t',l.mode)}catch(e){}}
+ ALL.forEach(([id])=>setVis(id,l.only.includes(id)));save();
+ if(l.fly)flyTo(l.fly);else if(l.cam){curV=-1;markV();const [p,g,f]=l.cam;tw={p0:cam.position.clone(),g0:ctl.target.clone(),p1:new T.Vector3(...p),g1:new T.Vector3(...g),f0:cam.fov,f1:f,k:RM?1:0}}else go(l.view)}
+$('#lessons').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b&&+b.dataset.l!==curL)lesson(+b.dataset.l)});
 
 /* Start */
 try{const w=+localStorage.getItem('rwy3d-w');if(w===60)st.W=60;const m=localStorage.getItem('rwy3d-t');if(MODES[m])st.mode=m;
  const y=JSON.parse(localStorage.getItem('rwy3d-sys')||'null');if(y){if(CATS[y.cat])st.cat=y.cat;if(y.ver)for(const c in CATS)if(CATS[c].v.includes(y.ver[c]))st.ver[c]=y.ver[c];st.rlls=!!y.rlls}
  if(localStorage.getItem('rwy3d-real')==='0')st.real=false}catch(e){}
 document.querySelectorAll('#wsel .btn').forEach(x=>x.classList.toggle('on',+x.dataset.w===st.W));
-renderPanel();renderSys();setReal(st.real);updTitle();setMode(st.mode);
+renderPanel();renderLessons();renderSys();setReal(st.real);updTitle();setMode(st.mode);
 try{setExpl(localStorage.getItem('rwy3d-expl')==='1')}catch(e){}
-if(innerWidth<=760)$('#panel').classList.add('min');$('#tog').setAttribute('aria-expanded',!$('#panel').classList.contains('min'));
+Rahmen.init({onLayout:size});
 size();
 {const [p,g,f]=VIEWS[0][1]();cam.position.set(...p);ctl.target.set(...g);cam.fov=f;ctl.update();markV()}
 const ready=document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]):Promise.resolve();
-ready.then(()=>{buildVeg();build();$('#load').remove();size();loop()}).catch(e=>{fail('Fehler beim Aufbau der 3D-Szene: '+e.message);console.error(e)});
-}catch(e){fail('Fehler beim Aufbau der 3D-Szene: '+e.message);console.error(e)}
+ready.then(()=>{buildVeg();build();$('#load').remove();size();loop()}).catch(e=>{fail('The scene could not be built: '+e.message);console.error(e)});
+}catch(e){fail('The scene could not be built: '+e.message);console.error(e)}
 }
 </script>
 </body>
