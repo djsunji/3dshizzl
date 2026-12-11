@@ -1207,7 +1207,7 @@ function build(){
  FLASH.push({o:lights('a_reil',a,{m:1,c0:-.1,c1:.7,fx:'REIL flashing light',dt:'flashes towards the approach to 09'},FM),G:[[0,1]],per:.67,span:.1,cur:-1});
  /* Lead-in-Feuer: 5 Gruppen à 3 Blitzfeuer auf 2,3-m-Masten, je zum ankommenden Flugzeug gerichtet; das Licht läuft von aussen zur Piste */
  if(st.rlls){a=[];LI.gs.forEach((s0,gi)=>{for(const ds of[30,0,-30]){const [x,z,dx,dz]=liAt(s0+ds);mast('a_rlls',x,z,2.3);
-   const p=flashHead('a_rlls',x,2.45,z,Math.atan2(dz,-dx));p.push(`Lead-in-Feuer, Gruppe ${gi+1} von ${LI.gs.length}`,[dx,dz]);a.push(p);cnt('a_rlls')}});
+   const p=flashHead('a_rlls',x,2.45,z,Math.atan2(dz,-dx));p.push(`Lead-in light, group ${gi+1} of ${LI.gs.length}`,[dx,dz]);a.push(p);cnt('a_rlls')}});
   FLASH.push({o:lights('a_rlls',a,{m:1,c0:-.3,c1:.6,fx:'Flashing light on a mast, groups of 3',dt:'flashes along the approach path towards the runway'},FM),G:a.map((_,i)=>[i]),per:2,span:.7,cur:-1});
   const pp=[];for(let s=-400;s<=5700;s+=50){const [x,z]=liAt(s);pp.push(new T.Vector3(x,.8,z))}
   const ln=new T.Line(new T.BufferGeometry().setFromPoints(pp),own(new T.LineDashedMaterial({color:0xe6eeff,dashSize:40,gapSize:30,transparent:true,opacity:.55})));ln.computeLineDistances();G.a_rlls.add(ln)}
