@@ -2,7 +2,8 @@
    Steuerung, Bremsen, Pitot-Statik, Unterdruck, Überziehwarnung, Lichter und Antennen. Leitungsführung schematisch.
    Strömungspunkte laufen nur, wenn im Motorlauf (E) wirklich etwas fliesst. */
 const Wp = (z, xc, k) => wingPt(z, xc, false, k == null ? 0.45 : k);          // Punkt im Flügel, zwischen Sehne und Unterseite
-const GP = { asi: V(-0.44, 0.152, -0.345), ai: V(-0.44, 0.152, -0.223), alt: V(-0.44, 0.152, -0.102), tc: V(-0.44, 0.029, -0.345), dg: V(-0.44, 0.029, -0.223), vsi: V(-0.44, 0.029, -0.102) };
+const GPS = PANEL.w / 1.04, gp = (y, z) => V(-0.44, PANEL.y + (y - PANEL.y) * GPS, z * GPS);          // Lage der sechs Instrumente auf dem Brett
+const GP = { asi: gp(0.152, -0.345), ai: gp(0.152, -0.223), alt: gp(0.152, -0.102), tc: gp(0.029, -0.345), dg: gp(0.029, -0.223), vsi: gp(0.029, -0.102) };
 const BUS = V(-0.43, -0.085, -0.3);
 
 /* ---------- Kraftstoff ---------- */
@@ -23,12 +24,13 @@ const TANKLIQ = {};
     const cap = wingPt(s * 1.3, 0.3, true, 1); P_TANKS.g.add(rod(cap, cap.clone().add(V(0, 0.012, 0)), 0.04, MAT.red, 16));
     /* Entnahme vorn und hinten, durch die Türpfosten zum Wahlschalter am Boden */
     const on = () => fuelMove() && feeds(s);
-    pipe(P_FLINE, [Wp(s * 0.74, 0.16, 0.5), V(-0.64, 0.7, s * 0.52), V(-0.38, 0.15, s * 0.53), V(-0.38, -0.44, s * 0.5), V(-0.5, -0.47, s * 0.3), V(-0.76, -0.47, s * 0.035)], 0.007, MAT.s_fuel, { rad: 0.05, flow: FL(on) });
-    pipe(P_FLINE, [Wp(s * 0.74, 0.5, 0.5), V(-1.21, 0.7, s * 0.52), V(-1.21, -0.44, s * 0.5), V(-1.0, -0.47, s * 0.3), V(-0.8, -0.47, s * 0.035)], 0.007, MAT.s_fuel, { rad: 0.05, flow: FL(on) });
+    pipe(P_FLINE, [Wp(s * 0.74, 0.16, 0.5), Wp(s * 0.45, 0.11, 0.3), postF(0.585, s), postF(0.25, s), postF(0.15, s), postF(-0.44, s, 0.03), V(-0.72, -0.47, s * 0.3), V(-0.76, -0.47, s * 0.035)], 0.007, MAT.s_fuel, { rad: 0.04, flow: FL(on) });
+    pipe(P_FLINE, [Wp(s * 0.74, 0.5, 0.5), Wp(s * 0.45, 0.655, 0.3), postR(0.585, s), postR(-0.44, s, 0.03), V(-1.5, -0.47, s * 0.3), V(-0.8, -0.47, s * 0.035)], 0.007, MAT.s_fuel, { rad: 0.04, flow: FL(on) });
     /* fünf Ablässe unter jedem Tank */
     [[0.8, 0.2], [0.8, 0.5], [1.3, 0.35], [1.9, 0.2], [1.9, 0.5]].forEach(q => { const p = wingPt(s * q[0], q[1], false, 1); P_DRAIN.g.add(rod(p, p.clone().add(V(0, -0.014, 0)), 0.011, MAT.brass, 8)); });
   });
-  [V(-0.78, -0.665, 0), V(-0.58, -0.66, 0), V(0.065, -0.47, -0.14)].forEach(p => P_DRAIN.g.add(rod(p, p.clone().add(V(0, -0.016, 0)), 0.011, MAT.brass, 8)));
+  [V(-0.78, 0, 0), V(-0.58, 0, 0), V(0.065, 0, -0.14)].forEach(p => { p.y = fusUnder(p.x, p.z) + 0.004; P_DRAIN.g.add(rod(p, p.clone().add(V(0, -0.016, 0)), 0.011, MAT.brass, 8)); });
+  P_DRAIN.g.add(rod(V(0.065, -0.455, -0.14), V(0.065, fusUnder(0.065, -0.14) + 0.004, -0.14), 0.004, MAT.brass, 6), rod(V(-0.78, -0.5, 0), V(-0.78, fusUnder(-0.78, 0) + 0.004, 0), 0.004, MAT.brass, 6), rod(V(-0.58, -0.56, 0), V(-0.58, fusUnder(-0.58, 0) + 0.004, 0), 0.004, MAT.brass, 6));
   /* Belüftung: Rohr unter dem linken Flügel hinter der Strebe, Ausgleichsleitung zum rechten Tank */
   const v0 = Wp(-1.95, 0.45, 0.6), vout = wingPt(-2.2, 0.42, false, 1);
   pipe(P_VENT, [v0, Wp(-2.2, 0.42, 0.6), vout, vout.clone().add(V(0.03, -0.07, 0)), vout.clone().add(V(0.09, -0.085, 0))], 0.006, MAT.s_air, { rad: 0.02 });
@@ -143,16 +145,16 @@ const P_INSTR = part('instruments', 'inst');
   W([V(0.8, -0.135, 0.19), V(0.5, -0.31, 0.25), V(0.14, -0.27, 0.22), V(0.03, 0.02, 0.0), V(0.05, 0.2, -0.14)], 0.005, () => E.altOn, () => clamp(E.load / 15, 0.4, 2.2));
   W([V(0.02, 0.17, -0.2), V(-0.2, 0.08, -0.32), V(BUS.x, BUS.y, -0.32)], 0.005, () => E.bus && E.load > 0, () => clamp(E.load / 15, 0.4, 2.2));
   /* Kabelbäume: linker Flügel (Positionslicht, Blitz, Lande- und Rolllicht, Pitotheizung), rechter Flügel (Lichter, Klappenmotor), Heck (Beacon, Hecklicht) */
-  const run = s => [V(BUS.x, BUS.y, s * 0.42), V(-0.4, 0.14, s * 0.525), V(-0.63, 0.69, s * 0.5), Wp(s * 0.75, 0.3), Wp(s * 2.55, 0.3), Wp(s * 5.22, 0.3), wingPt(s * 5.44, 0.2, true, 0.3)];
+  const run = s => [V(BUS.x, BUS.y, s * 0.42), wall(-0.45, 0.12, s, 0.03), postF(0.24, s, 0.03), postF(0.585, s, 0.03), Wp(s * 0.45, 0.12, 0.3), Wp(s * 0.75, 0.3), Wp(s * 2.55, 0.3), Wp(s * 5.22, 0.3), wingPt(s * 5.44, 0.2, true, 0.3)];
   W(run(-1), 0.004, any('nav', 'strobe', 'land', 'taxi', 'pitot')); W(run(1), 0.004, () => E.bus && (E.sw.nav || E.sw.strobe || E.flapMoving));
-  W([V(BUS.x, BUS.y, -0.2), V(-0.5, -0.46, -0.3), V(-2.9, -0.42, -0.3), V(-4.5, -0.12, -0.1), V(-5.3, 0.12, 0), vtPt(0.3, 0.3, 1).setZ(0), vtPt(1.4, 0.3, 1).setZ(0)], 0.004, any('bcn', 'nav'));
+  W([V(BUS.x, BUS.y, -0.2), V(-0.5, -0.46, -0.3), V(-2.2, -0.47, -0.3), V(-2.9, -0.36, -0.28), V(-4.5, -0.1, -0.1), V(-5.3, 0.2, 0), vtPt(0.62, 0.3, 1).setZ(0), vtPt(1.72, 0.2, 1).setZ(0)], 0.004, any('bcn', 'nav'));
   W([V(BUS.x, BUS.y, -0.1), V(-0.4, -0.3, -0.1), V(-0.34, -0.5, -0.06)], 0.0035, () => E.bus && E.pump && E.sys === 'inj').userData.only = 'inj';
   W([V(BUS.x, BUS.y, -0.38), GP.tc.clone().add(V(0.08, 0, 0))], 0.003, () => E.bus);
   /* Kurzschlussleitungen (P-Leads) von den Magneten zum Zündschalter */
   [['L', MAT.ignL], ['R', MAT.ignR]].forEach(q => { const p = MAGPOS[q[0]]; pipe(P_PLEAD, [V(0.14, p.y - 0.04, p.z), V(0.08, 0.0, p.z * 1.6), V(0.01, 0.05, -0.3), V(-0.2, -0.05, -0.4), V(-0.455, -0.11, -0.44)], 0.003, q[1], { rad: 0.05 }); });
   P_PLEAD.g.add(rod(V(-0.455, -0.11, -0.44), V(-0.5, -0.11, -0.44), 0.018, MAT.dark, 12));
   P_ELT.g.add(box(0.2, 0.08, 0.09, MAT.filt, -3.3, 0.0, 0.2));
-  Object.keys(GP).forEach(k => P_INSTR.g.add(rod(GP[k], GP[k].clone().add(V(0.085, 0, 0)), 0.04, MAT.dark, 16)));
+  Object.keys(GP).forEach(k => P_INSTR.g.add(rod(GP[k], GP[k].clone().add(V(0.085, 0, 0)), 0.04 * GPS, MAT.dark, 16)));
 })();
 
 /* ---------- Lichter und Antennen ---------- */
@@ -160,9 +162,9 @@ const P_NAV = part('nav-lights', 'light'), P_STROBE = part('strobes', 'light'), 
 const LIGHTS = { nav: [], strobe: [], bcn: [], land: [], taxi: [] };
 (function () {
   const lens = (p, pos, col, r, key, size) => { p.g.add(ball(r, M(col, { roughness: 0.2, emissive: lin(col), emissiveIntensity: 0.15 }), pos.x, pos.y, pos.z, 10)); const g = glow(col, size); g.position.copy(pos); g.visible = false; p.g.add(g); LIGHTS[key].push(g); return g; };
-  lens(P_NAV, wingPt(-5.49, 0.12, true, 0.3), 0xff2a2a, 0.028, 'nav', 0.36); lens(P_NAV, wingPt(5.49, 0.12, true, 0.3), 0x22e06a, 0.028, 'nav', 0.36); lens(P_NAV, V(-5.89, 0.0, 0), 0xffffff, 0.022, 'nav', 0.3);
+  lens(P_NAV, wingPt(-5.49, 0.12, true, 0.3), 0xff2a2a, 0.028, 'nav', 0.36); lens(P_NAV, wingPt(5.49, 0.12, true, 0.3), 0x22e06a, 0.028, 'nav', 0.36); lens(P_NAV, V(-6.285, 0.095, 0), 0xffffff, 0.02, 'nav', 0.3);
   [1, -1].forEach(s => lens(P_STROBE, wingPt(s * 5.5, 0.4, true, 0.2), 0xffffff, 0.024, 'strobe', 1.0));
-  const bp = vtPt(1.47, 0.42, 1).setZ(0).add(V(0, 0.035, 0)); P_BEACON.g.add(rod(bp.clone().add(V(0, -0.035, 0)), bp.clone().add(V(0, -0.012, 0)), 0.022, MAT.dark, 10)); lens(P_BEACON, bp, 0xff2a2a, 0.026, 'bcn', 0.9);
+  const bp = vtPt(VT.y1, 0.2, 1).setZ(0).add(V(0, 0.03, 0)); P_BEACON.g.add(rod(bp.clone().add(V(0, -0.035, 0)), bp.clone().add(V(0, -0.012, 0)), 0.022, MAT.dark, 10)); lens(P_BEACON, bp, 0xff2a2a, 0.026, 'bcn', 0.9);
   [[-2.95, 'land'], [-3.14, 'taxi']].forEach(q => {
     const p = wingPt(q[0], 0.012, true, 0.1); P_LAND.g.add(rod(p.clone().add(V(-0.03, 0, 0)), p.clone().add(V(0.012, 0, 0)), 0.045, MAT.chrome, 16));
     lens(P_LAND, p.clone().add(V(0.02, 0, 0)), 0xfff4d6, 0.03, q[1], 0.55);
@@ -171,8 +173,8 @@ const LIGHTS = { nav: [], strobe: [], bcn: [], land: [], taxi: [] };
   });
   const wm = M(0xf1f3f5, { roughness: 0.4 });
   [[-1.25, 0.2], [-1.95, -0.2]].forEach(q => P_ANT.g.add(rod(V(q[0], fusTop(q[0]) - 0.01, q[1]), V(q[0] - 0.2, fusTop(q[0]) + 0.36, q[1]), 0.008, wm, 8, 0.004)));
-  const vp = vtPt(1.2, 0.2, 1).setZ(0); [1, -1].forEach(s => P_ANT.g.add(rod(vp, vp.clone().add(V(-0.28, 0.02, s * 0.3)), 0.005, MAT.chrome, 6)));
-  P_ANT.g.add(box(0.1, 0.07, 0.006, wm, -1.1, fusBot(-1.1) - 0.03, 0.12), rod(V(-0.92, 0.765, 0), V(-0.92, 0.785, 0), 0.045, wm, 16), rod(V(-3.55, fusTop(-3.55) - 0.01, 0), V(-3.75, fusTop(-3.55) + 0.3, 0), 0.006, wm, 6, 0.003));
+  const vp = vtPt(1.6, 0.22, 1).setZ(0); [1, -1].forEach(s => P_ANT.g.add(rod(vp, vp.clone().add(V(-0.28, 0.02, s * 0.3)), 0.005, MAT.chrome, 6)));
+  P_ANT.g.add(box(0.1, 0.07, 0.006, wm, -1.1, fusBot(-1.1) - 0.03, 0.12), rod(V(-0.92, fusTop(-0.92) - 0.004, 0), V(-0.92, fusTop(-0.92) + 0.016, 0), 0.045, wm, 16), rod(V(-3.13, fusTop(-3.13) - 0.01, 0), V(-3.37, fusTop(-3.13) + 0.31, 0), 0.006, wm, 6, 0.003));
 })();
 /* Lichter schalten: t = Zeit in Sekunden für Beacon und Blitzlichter */
 function setLights(t) {
@@ -184,22 +186,22 @@ function setLights(t) {
 /* ---------- Steuerung: Seile, Stangen, Trimmung, Klappenantrieb ---------- */
 const P_ACAB = part('aileron-cables', 'ctl'), P_ECAB = part('elevator-cables', 'ctl'), P_RCAB = part('rudder-cables', 'ctl'), P_STEER = part('steering-rods', 'gear'), P_TRIM = part('trim-system', 'ctl'), P_FDRIVE = part('flap-drive', 'ctl'), P_ECTL = epart('engine-control-cables', 'engine', { exHide: true });
 (function () {
-  const cab = (p, pts, r) => pipe(p, pts, r || 0.003, MAT.s_ctl, { rad: 0.035 }), COL = V(-0.38, -0.4, 0);
+  const cab = (p, pts, r) => pipe(p, pts, r || 0.003, MAT.s_ctl, { rad: 0.035 }), COL = V(-0.38, -0.4, 0), RUDBAR = V(vtHinge(0.44) + 0.005, 0.44, 0);          // Ruderhebel unten am Seitenruder, ragt wie beim Vorbild seitlich aus dem Rumpfende
   /* Steuersäule hinter dem Brett */
   P_ACAB.g.add(rod(V(PANEL.x + 0.03, 0.0, -0.27), V(PANEL.x + 0.03, 0.0, 0.27), 0.012, MAT.chrome, 8), rod(V(PANEL.x + 0.03, 0.0, 0), COL, 0.014, MAT.steel, 8));
   [1, -1].forEach(s => {
     const bc = Wp(s * 3.4, 0.66), hingeP = wingPt(s * 3.4, WING.ail[2] + 0.03, false, 0.6);
-    cab(P_ACAB, [COL, V(-0.6, -0.45, s * 0.3), V(-1.21, -0.44, s * 0.5), V(-1.21, 0.69, s * 0.5), Wp(s * 0.75, 0.64), Wp(s * 2.55, 0.64), bc]);
+    cab(P_ACAB, [COL, V(-0.6, -0.47, s * 0.3), V(-1.55, -0.47, s * 0.42), postR(-0.44, s, 0.035), postR(0.585, s, 0.035), Wp(s * 0.44, 0.665, 0.3), Wp(s * 0.75, 0.64), Wp(s * 2.55, 0.64), bc]);
     P_ACAB.g.add(box(0.07, 0.01, 0.07, MAT.steel, bc.x, bc.y, bc.z), rod(bc, hingeP, 0.006, MAT.steel, 6));
-    cab(P_RCAB, [V(-0.2, -0.42, s * 0.2), V(-0.5, -0.46, s * 0.25), V(-2.9, -0.42, s * 0.22), V(-4.6, -0.12, s * 0.1), V(-5.78, 0.03, s * 0.07)]);
-    P_STEER.g.add(rod(V(-0.2, -0.42, s * 0.2), V(0.08, -0.6, s * 0.045), 0.006, MAT.steel, 6));
-    cab(P_ECAB, [COL, V(-0.6, -0.46, s * 0.04), V(-2.9, -0.43, s * 0.04), V(-4.6, -0.1, s * 0.03), V(-5.45, 0.1 + s * 0.035, s * 0.02)]);
+    cab(P_RCAB, [V(-0.2, -0.42, s * 0.2), V(-0.5, -0.46, s * 0.25), V(-2.2, -0.47, s * 0.24), V(-2.9, -0.36, s * 0.22), V(-4.6, -0.1, s * 0.1), V(-5.6, 0.2, s * 0.07), V(RUDBAR.x + 0.012, RUDBAR.y, s * 0.07)]);
+    P_STEER.g.add(rod(V(-0.2, -0.42, s * 0.2), V(0.079, -0.525, s * 0.045), 0.006, MAT.steel, 6));
+    cab(P_ECAB, [COL, V(-0.6, -0.46, s * 0.04), V(-2.2, -0.47, s * 0.04), V(-2.9, -0.37, s * 0.04), V(-4.6, -0.1, s * 0.03), V(-5.45, 0.1 + s * 0.035, s * 0.02)]);
   });
   cab(P_ACAB, [Wp(-3.4, 0.68), Wp(-0.75, 0.68), V(-1.6, 0.735, 0), Wp(0.75, 0.68), Wp(3.4, 0.68)]);                     // Ausgleichsseil zwischen den Querrudern
   P_ECAB.g.add(box(0.012, 0.13, 0.03, MAT.steel, -5.45, 0.1, 0), rod(V(-5.45, 0.14, 0), V(HT.xh - 0.03, HT.y - 0.05, 0), 0.007, MAT.steel, 6));
-  P_RCAB.g.add(box(0.03, 0.012, 0.17, MAT.steel, -5.8, 0.03, 0));
+  P_RCAB.g.add(box(0.03, 0.012, 0.17, MAT.steel, RUDBAR.x, RUDBAR.y, 0), rod(RUDBAR, V(vtHinge(0.52), 0.52, 0), 0.008, MAT.steel, 6));
   /* Trimmung: Rad, Kette und Seile zur Spindel im rechten Höhenleitwerk, Stange zur Trimmklappe */
-  cab(P_TRIM, [V(-0.62, -0.3, 0.03), V(-0.7, -0.45, 0.1), V(-2.9, -0.42, 0.12), V(-4.6, -0.08, 0.06), V(-5.4, 0.18, 0.1), V(-5.72, HT.y, 0.55)]);
+  cab(P_TRIM, [V(-0.62, -0.3, 0.03), V(-0.7, -0.45, 0.1), V(-2.2, -0.47, 0.12), V(-2.9, -0.36, 0.12), V(-4.6, -0.08, 0.06), V(-5.4, 0.18, 0.1), V(-5.72, HT.y, 0.55)]);
   P_TRIM.g.add(rod(V(-5.72, HT.y, 0.55), V(-5.84, HT.y, 0.55), 0.014, MAT.brass, 10), rod(V(-5.84, HT.y, 0.55), htPt(0.55, 0.88, false), 0.005, MAT.steel, 6));
   /* Klappen: Elektromotor mit Spindel im rechten Flügel, Stange zur rechten Klappe, Seile zur linken */
   const m0 = Wp(1.15, 0.5), m1 = Wp(1.15, 0.66);
@@ -217,7 +219,7 @@ const P_BLINE = part('brake-lines', 'gear');
   [-0.36, -0.18].forEach((z, i) => {
     const s = i ? 1 : -1, c = MAINW[i ? 0 : 1];
     P_BLINE.g.add(rod(V(-0.19, -0.33, z), V(-0.15, -0.42, z), 0.012, MAT.s_hyd, 8));                                       // Hauptbremszylinder an den Pedalen des Piloten
-    pipe(P_BLINE, [V(-0.15, -0.42, z), V(-0.3, -0.47, z), V(-1.3, -0.47, s * 0.3), V(-1.45, -0.56, s * 0.42), V(-1.475, c.y + 0.03, s * 1.09), V(c.x - 0.085, c.y + 0.045, s * 1.168)], 0.0045, MAT.s_hyd, { rad: 0.04, flow: { col: SYS.hyd, size: 0.008, gap: 0.08, v: 0.25, on: () => E.brake } });
+    pipe(P_BLINE, [V(-0.15, -0.42, z), V(-0.3, -0.47, z), V(-1.3, -0.47, s * 0.3), V(-1.47, -0.56, s * 0.44), V(-1.475, c.y + 0.07, s * (WHEEL.mz - 0.2)), V(c.x - 0.085, c.y + 0.045, s * (WHEEL.mz - 0.107))], 0.0045, MAT.s_hyd, { rad: 0.04, flow: { col: SYS.hyd, size: 0.008, gap: 0.08, v: 0.25, on: () => E.brake } });
   });
 })();
 
@@ -226,9 +228,9 @@ const P_PITOT = part('pitot-tube', 'inst'), P_PLINE = part('pitot-line', 'inst')
 (function () {
   const p0 = wingPt(-2.8, 0.32, false, 1), p1 = p0.clone().add(V(0.02, -0.1, 0));
   P_PITOT.g.add(mesh(sweep(rline([p0, p1, p1.clone().add(V(0.2, 0, 0))], 0.025, 4), 0.0085, 8), MAT.chrome));
-  pipe(P_PLINE, [p0, Wp(-2.8, 0.3), Wp(-0.75, 0.3), V(-0.63, 0.69, -0.5), V(-0.385, 0.15, -0.535), V(-0.385, 0.152, -0.42), GP.asi.clone().add(V(0.085, 0, -0.02))], 0.0045, MAT.s_pitot, { rad: 0.04 });
+  pipe(P_PLINE, [p0, Wp(-2.8, 0.3), Wp(-0.75, 0.3), Wp(-0.44, 0.13, 0.3), postF(0.585, -1, 0.045), postF(0.24, -1, 0.045), wall(-0.45, 0.16, -1, 0.045), V(-0.4, 0.152, -0.45), GP.asi.clone().add(V(0.085, 0, -0.02))], 0.0045, MAT.s_pitot, { rad: 0.04 });
   /* Statikdruck: Öffnung links vorn am Rumpf, Leitung zu Fahrtmesser, Höhenmesser und Variometer, Notventil unter dem Brett */
-  const sp = V(-0.2, -0.02, -fusAt(-0.2)[4] - 0.002);
+  const sp = V(-0.2, -0.02, -fusHalf(-0.2, -0.02) - 0.002);
   P_STATIC.g.add(rod(sp, sp.clone().add(V(0, 0, -0.004)), 0.022, MAT.chrome, 16), rod(sp, sp.clone().add(V(0, 0, -0.005)), 0.005, MAT.black, 8));
   const j = V(-0.355, 0.09, -0.2);
   pipe(P_STATIC, [sp, V(-0.25, -0.02, -0.5), V(-0.34, 0.05, -0.45), j], 0.0045, MAT.s_stat, { rad: 0.04 });

@@ -19,7 +19,11 @@ const camera = new T.PerspectiveCamera(32, 1, 0.03, 300);
 const controls = new T.OrbitControls(camera, cv);
 controls.enableDamping = true; controls.dampingFactor = 0.09;
 controls.minDistance = 0.1; controls.maxDistance = 45; controls.zoomSpeed = 0.9; controls.rotateSpeed = 0.8;
-const GROUND = -1.25;                       // Boden unter der Kurbelwellenachse (Propellernabe 1,25 m über Grund)
+/* Stand am Boden: die 172 steht nicht waagrecht, sondern mit der Nase rund 4° nach oben. Alle Masse des Flugzeugs gelten im Rumpfsystem
+   (x entlang der Kurbelwellenachse); gedreht wird das ganze Modell um die Querachse, bis Bugrad und Haupträder den Boden berühren. */
+const WHEEL = { nx: 0.185, ny: -1.03, nr: 0.18, mx: -1.47, my: -0.87, mr: 0.2225, mz: 1.275 };          // Bugrad und Haupträder: Achse und Reifenradius, halbe Spur
+const STANCE = Math.atan2((WHEEL.my - WHEEL.mr) - (WHEEL.ny - WHEEL.nr), WHEEL.nx - WHEEL.mx);
+const GROUND = WHEEL.nx * Math.sin(STANCE) + (WHEEL.ny - WHEEL.nr) * Math.cos(STANCE);       // Höhe des Bodens in der Szene
 
 /* Umgebung für Metallreflexe: Halle mit Lichtbändern. Nach einem verlorenen Grafikkontext (Handy im Hintergrund) wird sie neu erzeugt. */
 function makeEnv() {
@@ -71,7 +75,9 @@ const rim = new T.DirectionalLight(0x9cc8ff, 0.38); rim.position.set(-7, 4, -8);
 })();
 
 const root = new T.Group(); scene.add(root);
+root.rotation.z = STANCE; root.updateMatrix();
 const V = (x, y, z) => new T.Vector3(x, y, z);
+const toWorld = v => v.applyMatrix4(root.matrix);                // Punkt aus dem Rumpfsystem in die Szene
 
 /* ---------- Materialien ---------- */
 /* Farben sind als sRGB gemeint; three.js r128 rechnet intern linear, deshalb hier umrechnen */
@@ -123,7 +129,7 @@ function ghostOf(m) {
 }
 /* Schnitt durch den Motor: zwei Ebenen auf Höhe der Kurbelwellenachse, eine für Zylinder und Köpfe, eine für das Gehäuse.
    Aus = Ebene weit oben. Schnittflächen entstehen aus den Rückseiten der geschlossenen Körper in einer festen Farbe. */
-const cutCyl = new T.Plane(V(0, -1, 0), 1e3), cutCase = new T.Plane(V(0, -1, 0), 1e3);
+const cutCyl = new T.Plane(V(0, -1, 0).applyAxisAngle(V(0, 0, 1), STANCE), 1e3), cutCase = new T.Plane(V(0, -1, 0).applyAxisAngle(V(0, 0, 1), STANCE), 1e3);      // Ebenen stehen in der Szene, also mit dem Modell gedreht
 const CAPS = { cyl: new T.MeshBasicMaterial({ color: lin(0xd4553a), side: T.BackSide, clippingPlanes: [cutCyl] }), kase: new T.MeshBasicMaterial({ color: lin(0xb8452f), side: T.BackSide, clippingPlanes: [cutCase] }) };
 const capMeshes = { cyl: [], kase: [] };
 function cutMat(m, level) { const c = m.clone(); c.clippingPlanes = [level === 'cyl' ? cutCyl : cutCase]; c.userData = { cut: level }; return c; }
@@ -182,11 +188,13 @@ function revolve(prof, o) {
   if (o.axis === 'x') g.rotateZ(-PI / 2); else if (o.axis === 'z') g.rotateX(PI / 2);
   return g;
 }
-/* Hülle über Ringe aus Punkten (alle gleich lang). o: open (Ring nicht schliessen), capA, capB (Deckel), mats (Funktion (i, j) -> Materialnummer), solid (Flächen nach aussen drehen) */
+/* Hülle über Ringe aus Punkten (alle gleich lang). o: open (Ring nicht schliessen), capA, capB (Deckel), mats (Funktion (i, j) -> Materialnummer), solid (Flächen nach aussen drehen),
+   uvf (Funktion Punkt -> [u, v] für eine Textur, die von der Seite aufgelegt wird) */
 function loft(rings, o) {
   o = o || {};
   const n = rings.length, m = rings[0].length, closed = !o.open, pos = [], uv = [];
-  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const p = rings[i][j]; pos.push(p.x, p.y, p.z); uv.push(i / (n - 1), j / m); }
+  const UV = (p, a, b) => { if (o.uvf) { const q = o.uvf(p); uv.push(q[0], q[1]); } else uv.push(a, b); };
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const p = rings[i][j]; pos.push(p.x, p.y, p.z); UV(p, i / (n - 1), j / m); }
   const buckets = {}, add = (k, a, b, c) => { (buckets[k] || (buckets[k] = [])).push(a, b, c); };
   for (let i = 0; i < n - 1; i++) for (let j = 0; j < (closed ? m : m - 1); j++) {
     const a = i * m + j, b = i * m + (j + 1) % m, c = (i + 1) * m + (j + 1) % m, d = (i + 1) * m + j, k = o.mats ? o.mats(i, j) : 0;
@@ -194,8 +202,8 @@ function loft(rings, o) {
     add(k, a, b, c); add(k, a, c, d);
   }
   const cap = (i, k, rev) => {
-    const c = V(0, 0, 0); rings[i].forEach(p => c.add(p)); c.multiplyScalar(1 / m); const ci = pos.length / 3; pos.push(c.x, c.y, c.z); uv.push(0, 0);
-    rings[i].forEach(p => { pos.push(p.x, p.y, p.z); uv.push(0, 0); });                     // eigene Punkte: harte Kante zum Deckel
+    const c = V(0, 0, 0); rings[i].forEach(p => c.add(p)); c.multiplyScalar(1 / m); const ci = pos.length / 3; pos.push(c.x, c.y, c.z); UV(c, 0, 0);
+    rings[i].forEach(p => { pos.push(p.x, p.y, p.z); UV(p, 0, 0); });                     // eigene Punkte: harte Kante zum Deckel
     for (let j = 0; j < m; j++) { const a = ci + 1 + j, b = ci + 1 + (j + 1) % m; if (rev) add(k, ci, b, a); else add(k, ci, a, b); }
   };
   if (o.capA != null) cap(0, o.capA === true ? 0 : o.capA, true);

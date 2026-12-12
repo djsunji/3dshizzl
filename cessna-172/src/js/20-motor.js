@@ -83,7 +83,7 @@ const INTAKE_PATH = [], STACK_PATH = [];
   }
   const mn = exNode(P_MUFF.g, P_MUFF.ex);
   mn.add(mesh(revolve([[0, -mz - 0.02], [0.05, -mz - 0.02], [0.062, -mz + 0.02], [0.062, mz - 0.02], [0.05, mz + 0.02], [0, mz + 0.02]], { axis: 'z', seg: 24 }), MAT.rust, mx, my, 0));
-  const tail = rline([V(mx, my, 0.14), V(mx - 0.03, my - 0.07, 0.17), V(0.2, -0.47, 0.2), V(0.12, -0.56, 0.2)], 0.05, 5);
+  const tail = rline([V(mx, my, 0.14), V(mx - 0.03, my - 0.07, 0.17), V(0.2, -0.47, 0.2), V(0.13, -0.58, 0.2), V(0.09, -0.69, 0.2)], 0.05, 5);          // Endrohr ragt unten aus der Haube
   mn.add(mesh(sweep(tail, 0.026, 12), MAT.rust)); P_MUFF.tail = tail;
   const sh = exNode(P_SHROUD.g, P_SHROUD.ex);
   sh.add(mesh(revolve([[0.08, -0.17], [0.08, 0.17]], { axis: 'z', seg: 24, open: true }), M(0xaab2bb, { roughness: 0.35, metalness: 0.9, transparent: true, opacity: 0.45, side: T.DoubleSide, depthWrite: false }), mx, my, 0));
@@ -149,14 +149,16 @@ const P_FILL = epart('oil-filler', 'oil', { ex: [0, 0.12, 0.05] }), P_COOLER = e
 const P_BAFFLE = epart('baffles', 'air', { ex: [0, 0.32, 0] });
 (function () {
   const n = exNode(P_BAFFLE.g, P_BAFFLE.ex), sheet = (pts) => { const g = new T.BufferGeometry(), a = []; pts.forEach(p => a.push(p.x, p.y, p.z)); g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); g.setIndex(pts.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2, 0, 2, 3, 0, 3, 4]); g.computeVertexNormals(); return g; };
-  const top = x => fusAt(x)[6] - 0.035, W = x => fusAt(x)[4] - 0.04;
+  const top = x => fusTop(x) - 0.035, W = x => fusHalf(x, 0.05) - 0.04, Wh = (x, y) => fusHalf(x, y) - 0.02, edge = x => fusAt(x)[7];          // die Bleche enden knapp unter der Haube
   [[1, 0.355], [-1, 0.305]].forEach(q => {
     const s = q[0], x = q[1];
-    n.add(mesh(sheet([V(x, -0.03, s * 0.114), V(x, -0.03, s * W(x)), V(x, top(x) - 0.03, s * W(x)), V(x, top(x), s * (W(x) - 0.1)), V(x, top(x), s * 0.0)]), MAT.baffle));       // Rückwand
+    const r1 = V(x, -0.03, s * W(x)), r2 = V(x, edge(x), s * Wh(x, edge(x))), r3 = V(x, top(x) - 0.008, s * Wh(x, top(x) - 0.008)), r4 = V(x, top(x), 0);
+    n.add(mesh(sheet([V(x, -0.03, s * 0.114), r1, r2, r3, r4]), MAT.baffle));       // Rückwand
     const xf = s > 0 ? 0.775 : 0.725;
-    n.add(mesh(sheet([V(x, -0.03, s * 0.418), V(xf, -0.03, s * 0.418), V(xf, 0.16, s * 0.418), V(x, top(x) - 0.03, s * 0.418)]), MAT.baffle));                               // Seitenwand aussen an den Köpfen
-    n.add(mesh(sweep([V(x, top(x) - 0.03, s * 0.418), V(xf, 0.16, s * 0.418)], 0.008, 5), MAT.seal));
-    n.add(mesh(sweep(rline([V(x, top(x) - 0.03, s * W(x)), V(x, top(x), s * (W(x) - 0.1)), V(x, top(x), 0)], 0.03), 0.008, 5), MAT.seal));
+    const zf = Math.min(0.418, Wh(xf, 0.15));
+    n.add(mesh(sheet([V(x, -0.03, s * 0.418), V(xf, -0.03, s * Math.min(0.418, Wh(xf, -0.03))), V(xf, 0.15, s * zf), r2]), MAT.baffle));                                     // Seitenwand aussen an den Köpfen
+    n.add(mesh(sweep([r2, V(xf, 0.15, s * zf)], 0.008, 5), MAT.seal));
+    n.add(mesh(sweep(rline([r2, r3, r4], 0.03), 0.008, 5), MAT.seal));
     n.add(mesh(sheet([V(xf, -0.03, s * 0.418), V(xf, -0.03, s * 0.2), V(xf + 0.09, -0.1, s * 0.2), V(xf + 0.09, -0.1, s * 0.36)]), MAT.baffle));                               // Rampe unter dem Lufteinlass
   });
 })();
@@ -164,7 +166,7 @@ const P_COOLAIR = epart('cooling-air', 'air');
 [1, -1].forEach(s => {
   [0, 1].forEach(k => {
     const xc = k ? (s > 0 ? 0.46 : 0.41) : (s > 0 ? 0.66 : 0.61);
-    flow(rline([V(1.15, 0.035, s * 0.19), V(0.95, 0.04, s * 0.2), V(xc + 0.03, 0.17, s * 0.24), V(xc, 0.12, s * 0.25), V(xc - 0.01, -0.13, s * 0.26), V(0.3, -0.33, s * 0.3), V(0.1, -0.5, s * 0.25), V(-0.25, -0.62, s * 0.22)], 0.07, 5),
+    flow(rline([V(1.2, COWLIN.y, s * COWLIN.z), V(0.95, COWLIN.y + 0.005, s * COWLIN.z), V(xc + 0.03, 0.17, s * 0.24), V(xc, 0.12, s * 0.25), V(xc - 0.01, -0.13, s * 0.26), V(0.3, -0.36, s * 0.3), V(0.12, -0.56, s * 0.24), V(0.0, -0.7, s * 0.2), V(-0.35, -0.77, s * 0.18)], 0.07, 5),
       { part: P_COOLAIR, col: SYS.air, size: 0.016, gap: 0.16, v: 1.3, on: () => E.rpm > 200, rate: () => 0.35 + E.rpm / 2700 });
   });
 });
