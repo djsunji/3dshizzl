@@ -27,7 +27,8 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
 .ar-title{min-width:0}
 .ar-title h1{margin:0;font:700 18px/1.2 var(--ar-font);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ar-text)}
 .ar-title p{margin:1px 0 0;font-size:12px;line-height:1.3;color:var(--ar-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ar-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--ar-accent-bg);color:var(--ar-primary);font:600 12px/1.5 var(--ar-font);white-space:nowrap;flex:none}
+.ar-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--ar-accent-bg);color:var(--ar-primary);font:600 12px/1.5 var(--ar-font);white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){.ar-chip{white-space:normal;border-radius:12px;line-height:1.35;padding:4px 10px}}
 .ar-act{margin-left:auto;display:flex;gap:8px;flex:none}
 .ar-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;min-width:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:600 14px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
 .ar-btn:hover{background:var(--ar-bg)}
@@ -269,7 +270,7 @@ h2{font-size:20px;font-weight:700}
 <div id="app" class="ar">
 <header class="ar-head">
   <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
-  <div class="ar-title"><h1>Principles of Flight &amp; Aircraft Systems</h1><p>Lift, drag, stall, stability and high-speed flight on the Embraer E195-E2</p></div><span class="ar-chip">021 · 022 · 081</span>
+  <div class="ar-title"><h1>Principles of Flight &amp; Aircraft Systems</h1><p>Lift, drag, stall, stability and high-speed flight on the Embraer E195-E2</p></div><span class="ar-chip" title="021 Airframe, Systems &amp; Power Plant · 022 Instrumentation · 081 Principles of Flight">021 Airframe, Systems &amp; Power Plant · 022 Instrumentation · 081 Principles of Flight</span>
   <div class="ar-act">
     <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
     <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
@@ -1063,7 +1064,7 @@ for(const sd of [1,-1]){const pv=P(19.6,2.5,sd*3.25);const grp=new T.Group();grp
  for(const p of parts){grp.add(p);tag(p,'gearM');}braces.push(parts[3]);
  const door=new T.Mesh(new T.BoxGeometry(0.62,1.2,0.04),M.paint);door.position.copy(L(P(19.68,1.85,sd*3.47)));door.rotation.z=-0.08;door.castShadow=true;grp.add(door);tag(door,'gearM');
  for(const o of [-0.45,0.45]){const c=L(P(20.26,0.71,sd*3.37+o));wheel(grp,c,0.56,0.41,'gearM');const bk=new T.Mesh(new T.CylinderGeometry(0.3,0.3,0.3,20),M.dark);bk.rotation.x=Math.PI/2;bk.position.copy(c).add(V(0,0,o>0?-0.02:0.02));grp.add(bk);tag(bk,'brake');}
- gearM.push({grp,sd});
+ gearM.push({grp,sd,pv:pv.clone()});
  // hydraulic line to gear
 }
 // nose gear: axle at station 4.55 (wheelbase 15.71 m), twin tyres 0.76 m at +-0.227 m (APM)
@@ -1305,7 +1306,7 @@ mkTex();
 /* ---------------- surroundings: sky, apron stand at Zurich (LSZH), ground equipment; clouds for the flight mode ---------------- */
 let seed=20260;const rnd=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};
 const SKY={day:{top:'#1f5ebd',mid:'#4a89d6',hor:'#cde0f1',gnd:'#9b9c99',fog:[170,820]},night:{top:'#02050b',mid:'#06101f',hor:'#18243a',gnd:'#0a0c10',fog:[120,700]},
- flight:{top:'#1550ad',mid:'#3b7dd3',hor:'#d5e6f5',gnd:'#b7c9de',fog:null},studio:{top:'#c4c9ce',mid:'#d0d4d8',hor:'#e2e4e6',gnd:'#b6b8ba',fog:null}};
+ flight:{top:'#1550ad',mid:'#3b7dd3',hor:'#d5e6f5',gnd:'#b7c9de',fog:null},flightDark:{top:'#040b1c',mid:'#0c2149',hor:'#3d5d8a',gnd:'#1d2c45',fog:null},studio:{top:'#c4c9ce',mid:'#d0d4d8',hor:'#e2e4e6',gnd:'#b6b8ba',fog:null}};
 function skyAt(p,y){const top=col(p.top),mid=col(p.mid),hor=col(p.hor),gnd=col(p.gnd);if(y>=0.3)return mid.lerp(top,smooth(0.3,0.95,y));if(y>=0)return hor.lerp(mid,smooth(0,0.3,y));return hor.lerp(gnd,smooth(0,-0.1,y));}
 const skyGeo=new T.SphereGeometry(780,48,24),skyCol=new Float32Array(skyGeo.attributes.position.count*3);skyGeo.setAttribute('color',new T.BufferAttribute(skyCol,3));
 const sky=new T.Mesh(skyGeo,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,depthWrite:false,fog:false,toneMapped:false}));sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky);
@@ -1578,7 +1579,8 @@ function update(dt,time){
   s.piv.quaternion.setFromAxisAngle(s.axis,a);}
  const g=ease(st.gA);
  if(gearN)gearN.grp.rotation.z=(1-g)*92*D2R;
- for(const m of gearM)m.grp.rotation.x=m.sd*(1-g)*88*D2R;
+ // retracted: wheels tucked into the belly fairing, not through the fuselage side
+ for(const m of gearM){m.grp.rotation.x=m.sd*(1-g)*88*D2R;m.grp.position.set(m.pv.x,m.pv.y-(1-g)*0.3,m.pv.z-m.sd*(1-g)*0.6);}
  for(const b of braces)b.visible=st.gA>0.55;
  const nd=Math.sin(Math.PI*clamp(st.gA,0,1));for(const d of ngDoors)d.piv.quaternion.setFromAxisAngle(d.axis,-d.sd*nd*85*D2R);
  for(const d of doorsArr){const a=st.dA;if(d.mode==='swing'){const o=ease(clamp(a/0.3,0,1)),r=ease(clamp((a-0.3)/0.7,0,1));d.piv.position.copy(d.H0).addScaledVector(d.n,0.3*o);d.piv.rotation.y=d.sd*r*d.amp*D2R;}
@@ -1943,7 +1945,9 @@ function renderViews(){const list=mode==='pof'?PVIEWS.map(v=>[v[0],v[1]]):VIEWS.
 
 /* ---------------- surroundings and light for each mode ---------------- */
 function applyEnv(){const n=st.night&&mode!=='pof',zrh=false;
- paintSky(n?SKY.night:SKY.flight);scene.background=null;
+ // dark page (ATPLReady night mode): flight at dusk, aircraft still lit so the lessons stay readable
+ const th=document.documentElement.getAttribute('data-theme'),dk=!n&&(th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches);
+ paintSky(n?SKY.night:dk?SKY.flightDark:SKY.flight);for(const c of clouds)c.material.color.set(dk?'#6f7f9c':'#ffffff');scene.background=null;
  G_env.visible=false;G_gse.visible=false;G_cloud.visible=true;if(studioGround)studioGround.visible=false;
  if(groundMat)groundMat.color.copy(col(n?'#15181d':'#7a8188'));
  hemi.color.copy(col(n?'#334466':'#dfeaff'));hemi.groundColor.copy(col(n?'#0b0c0e':zrh?'#8f8d86':'#6e757b'));hemi.intensity=n?0.08:0.42;
