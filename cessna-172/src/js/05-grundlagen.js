@@ -262,47 +262,6 @@ function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.w
 const glowTex = canvasTex(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
 function glow(col, size) { const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: lin(col), transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); s.scale.setScalar(size); s.raycast = function () {}; return s; }
 
-/* ---------- Himmel wie beim E195-E2: Verlauf mit Sonne und einer Wolkendecke unter dem Flugzeug; ist die Seite dunkel, Dämmerung ---------- */
-const SKY = { day: { top: '#1550ad', mid: '#3b7dd3', hor: '#d5e6f5', gnd: '#b7c9de', cloud: '#ffffff' }, dusk: { top: '#040b1c', mid: '#0c2149', hor: '#3d5d8a', gnd: '#1d2c45', cloud: '#6f7f9c' } };
-const SKYR = 250, skyGeo = new T.SphereGeometry(SKYR, 48, 24), skyCol = new Float32Array(skyGeo.attributes.position.count * 3);
-skyGeo.setAttribute('color', new T.BufferAttribute(skyCol, 3));
-const sky = new T.Mesh(skyGeo, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false }));
-sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
-const sunSpr = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xfff3d6, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false, toneMapped: false }));
-sunSpr.scale.setScalar(SKYR * 0.18); sunSpr.position.copy(sun.position).normalize().multiplyScalar(SKYR * 0.9); sky.add(sunSpr);
-function skyAt(c, y) { if (y >= 0.3) return c.mid.clone().lerp(c.top, sstep(0.3, 0.95, y)); if (y >= 0) return c.hor.clone().lerp(c.mid, sstep(0, 0.3, y)); return c.hor.clone().lerp(c.gnd, sstep(0, -0.1, y)); }
-const CLOUDS = new T.Group(); scene.add(CLOUDS);
-(function () {
-  let seed = 20260; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const tex = [0, 1, 2].map(() => canvasTex(256, 256, (g, W, H) => {
-    for (let k = 0; k < 30; k++) { const x = 44 + rnd() * 168, y = 100 + rnd() * 70 - k * 0.6, r = 20 + rnd() * 46, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.6, 'rgba(250,252,255,0.55)'); gr.addColorStop(1, 'rgba(245,248,252,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
-    const sh = g.createLinearGradient(0, 120, 0, 230); sh.addColorStop(0, 'rgba(120,140,165,0)'); sh.addColorStop(1, 'rgba(120,140,165,0.35)'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = sh; g.fillRect(0, 0, W, H);
-  }));
-  const k0 = SKYR / 780;                                       // Anordnung wie beim E195, auf den kleineren Himmel verkleinert
-  for (let k = 0; k < 90; k++) {
-    const deck = k < 60, s = new T.Sprite(new T.SpriteMaterial({ map: tex[k % 3], transparent: true, depthWrite: false, fog: false, opacity: deck ? 0.95 : 0.85 }));
-    const sc = (deck ? 90 + rnd() * 120 : 40 + rnd() * 60) * k0; s.scale.set(sc * 1.6, sc, 1);
-    s.position.set((-700 + rnd() * 1400) * k0, (deck ? -150 + rnd() * 40 : -40 + rnd() * 120) * k0, ((deck ? -700 : -640) + rnd() * (deck ? 1400 : 1280)) * k0);
-    if (!deck && Math.abs(s.position.z) < 160 * k0) s.position.z += Math.sign(s.position.z || 1) * 200 * k0;
-    s.userData.op = s.material.opacity; s.raycast = function () {}; CLOUDS.add(s);
-  }
-})();
-let skyNow = '';
-/* skin: Deckkraft der Aussenhaut. Ist sie durchsichtig, wird der Himmel zur Dämmerung ohne Wolken, damit Leitungen und Strömungspunkte gut zu sehen sind */
-function paintSky(redraw, skin) {
-  const th = document.documentElement.getAttribute('data-theme'), dark = th ? th === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-  const xr = Math.round(sstep(0.75, 0.25, skin == null ? 1 : skin) * 20) / 20, d = dark ? 1 : xr, key = d + '/' + xr;
-  if (key === skyNow) return; skyNow = key;
-  const c = {}; ['top', 'mid', 'hor', 'gnd'].forEach(k => { c[k] = lin(SKY.day[k]).lerp(lin(SKY.dusk[k]), d); });
-  const pos = skyGeo.attributes.position; for (let i = 0; i < pos.count; i++) { const k = skyAt(c, pos.getY(i) / SKYR); skyCol[i * 3] = k.r; skyCol[i * 3 + 1] = k.g; skyCol[i * 3 + 2] = k.b; }
-  skyGeo.attributes.color.needsUpdate = true; sunSpr.visible = d < 0.5;
-  const cc = new T.Color(SKY.day.cloud).lerp(new T.Color(SKY.dusk.cloud), d), fade = 1 - 0.88 * xr;
-  CLOUDS.children.forEach(s => { s.material.color.copy(cc); s.material.opacity = s.userData.op * fade; }); CLOUDS.visible = fade > 0.02;
-  if (redraw) dirty = true;
-}
-paintSky(false, 1);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => paintSky(true, S.skin));
-new MutationObserver(() => paintSky(true, S.skin)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 /* Fasst die Körper einer Gruppe zusammen, die dasselbe Material haben und sich nicht einzeln bewegen: weniger Zeichenaufrufe.
    Erfasst nur direkte Kinder ohne eigene Kinder; userData.keep schützt einzelne Körper. */
 function fuse(group) {
