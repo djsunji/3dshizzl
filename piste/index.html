@@ -98,6 +98,13 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
   .ar-bare .ar{padding-bottom:0}
 }
 @media (prefers-reduced-motion:reduce){.ar-sw,.ar-sw::after{transition:none}}
+/* Wischen und Zoomen im 3D-Bild bewegen nur das Modell, nie die Seite drumherum (Dejan 12.12.2026): keine Browsergesten
+   auf der Bühne (die Knopfleiste am Handy scrollt nur seitwärts), und das Scrollen geht nie an die Seite weiter,
+   in der das Modell steckt (Website: iframe, Apps: WebView). */
+html,body{overscroll-behavior:none}
+.ar-stage{touch-action:none}
+.ar-views{touch-action:pan-x}
+.ar-panel{overscroll-behavior:contain}
 /* Runway 09/27 im gemeinsamen Rahmen A: 3D-Bild links (Nachtszene), Panel rechts mit Lessons · Parts · View · Info.
    Die Lampenfarben (weiss, gelb, rot, grün, blau) bleiben die einzigen bunten Punkte; die Bedienung hat die Farben von ATPLReady. */
 *{box-sizing:border-box;min-width:0}
