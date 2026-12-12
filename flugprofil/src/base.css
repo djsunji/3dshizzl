@@ -44,6 +44,8 @@ ul{padding:0;list-style:none}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--ar-bg)}
 #hint{position:absolute;left:16px;top:14px;z-index:3;color:#e8eef7;font-size:12px;background:rgba(5,9,18,.62);padding:6px 10px;border-radius:10px;pointer-events:none;transition:opacity .6s;max-width:calc(100% - 32px)}
 #hint.gone{opacity:0}
+/* Die Anzeige oben rechts ist immer da: der Hinweis bleibt links davon (am Handy ist er aus) */
+#hint{max-width:calc(100% - 348px)}
 #hud{position:absolute;right:16px;top:14px;z-index:3;width:250px;padding:10px 12px 11px;border-radius:14px;background:var(--ar-glass);border:1px solid var(--ar-border);color:var(--ar-text);font-size:12.5px;line-height:1.4;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none}
 #hud[hidden]{display:none}
 #hud h4{font:700 14px/1.25 var(--ar-font);display:flex;align-items:center;gap:8px}
