@@ -4,7 +4,7 @@
         sys, motion, run ('idle', 'off', Gashebel als Zahl), labels, hud ('cyl' mit den vier Zylindern, true nur Drehzahl), cyl,
         quiet (Teile, deren Strömungspunkte in dieser Lektion nicht laufen). */
 const CAMS = {
-  home: [6.4, 2.5, -7.4, -1.5, 0.0, 0], side: [-2.4, 0.5, -14.5, -2.4, 0.15, 0], front: [13, 0.8, 0.01, 0, 0.1, 0], top: [-2.3, 17, 0.01, -2.3, 0, 0],
+  home: [6.8, 1.2, -7.8, -1.6, -0.05, 0], side: [-2.4, 0.5, -14.5, -2.4, 0.15, 0], front: [13, 0.8, 0.01, 0, 0.1, 0], top: [-2.3, 17, 0.01, -2.3, 0, 0],
   engine: [2.35, 0.9, -1.65, 0.48, -0.05, 0], cockpit: [-1.06, 0.4, -0.25, -0.47, 0.07, -0.06, 72]        // siebter Wert: Bildwinkel
 };
 /* Teile, die in den Schnittansichten nur stören */

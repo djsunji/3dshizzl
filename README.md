@@ -56,7 +56,7 @@ Lehrmodell mit den Hauptabmessungen des Originals, kein offizielles Material von
 
 - 21 Lektionen (Lessons) in drei Gruppen. Flugzeug: Überblick. Kolbenmotor: Aufbau, vier Takte, Kurbeltrieb und Verdichtungsverhältnis, Zündfolge, Ventiltrieb und Steuerzeiten, Zündung, Vergaser, Vergaservereisung, Einspritzung, Gemisch, Schmierung, Kühlung, Ansaug- und Abgasanlage, Propeller, Anlassen mit Magnetcheck und Abstellen. Systeme: Kraftstoff, Elektrik, Steuerung mit Klappen und Trimmung, Fahrwerk und Bremsen, Pitot-Statik mit Unterdruck und Überziehwarnung. Jede Lektion stellt das Modell ein, hat einen «Exam tip» und meist Knöpfe, die das Modell bedienen
 - Beim Öffnen steht nur die Cessna da: Motor und Strom aus, keine Strömungspunkte, keine Beschriftungen. Erst die Lektionen und der Reiter Run lassen den Motor laufen und zeigen, was fliesst
-- Himmel wie beim E195-E2: blauer Verlauf mit Sonne und einer Wolkendecke unter dem Flugzeug, bei dunkler Seite Dämmerung. Ist die Aussenhaut durchsichtig, wird der Himmel dunkel und die Wolken treten zurück, damit Leitungen und Strömungen gut zu sehen sind
+- Die Cessna steht auf einem kleinen Flugplatz: Abstellplatz 2 mit gelber Einfahrtslinie, Haltebalken für das Bugrad, Nummer und Verankerungsringen, Bremsklötze an den Haupträdern, Rollgasse mit Rollhalt vor der Piste, Hangar, Clubhaus mit Turm, Tankstelle und Windsack, dahinter Wald, Hügel und die Alpen. Bei dunkler Seite Abenddämmerung. Ist die Aussenhaut durchsichtig, wird die Umgebung dunkler, damit Leitungen und Strömungen gut zu sehen sind
 - Motor innen mit richtiger Kinematik: Kurbelwelle mit vier Hubzapfen, Pleuel, Kolben mit Ringen, Nockenwelle mit sechs Nocken (je zwei gegenüberliegende Zylinder teilen sich einen Einlassnocken), Stössel, Stossstangen, Kipphebel, Ventile mit Federn, Steuerräder 2 : 1, zwei Magnete mit Dauermagnet, Spule und Verteiler, acht Kerzen. Zündfolge 1-3-2-4, Funke 25° vor OT, Steuerzeiten als typische Lehrwerte
 - Schnitt (View): «Cylinders» nimmt die obere Hälfte von Zylindern und Köpfen weg, «Whole engine» auch die des Gehäuses, mit gefüllten Schnittflächen. Das Gas im Zylinder zeigt mit seiner Farbe den Takt, die Anzeige im Bild nennt ihn für alle vier Zylinder. Dazu eine Explosionsansicht des Motors
 - Run: Anlassen, Magnetcheck und Abstellen als geführte Abläufe mit Erklärung zu jedem Schritt (der Einspritzmotor wie im Flughandbuch der 172S: vorpumpen, mit Gemisch auf «idle cut-off» anlassen, beim Anspringen reich), oder alles von Hand: Zündschloss, Gas, Gemisch, Tankwahlschalter, Vergaservorwärmung und Vereisung oder elektrische Kraftstoffpumpe. Anzeigen für Drehzahl, Durchfluss, EGT, CHT, Öltemperatur und Öldruck, Spannung, Batteriestrom und Unterdruck. Bewegung «Running», «Slow motion» oder «By hand» mit Kurbelwinkel, dazu Arbeitsdiagramm (p-V) und Steuerdiagramm für den gewählten Zylinder
@@ -76,7 +76,7 @@ Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `cessna-172/ind
 
 ### Bauen
 
-Die Quellen liegen in `cessna-172/src/`: `page.html` (Seite, Layout und Stil) und `js/` mit dem Code in Teilen (Rechenkern, Grundlagen, Zelle, Motor aussen, Motor innen, Systeme, Bauteiltexte, Lektionen, Motorlauf, Bedienung, Start).
+Die Quellen liegen in `cessna-172/src/`: `page.html` (Seite, Layout und Stil) und `js/` mit dem Code in Teilen (Rechenkern, Grundlagen, Flugplatz, Zelle, Motor aussen, Motor innen, Systeme, Bauteiltexte, Lektionen, Motorlauf, Bedienung, Start).
 
 ```sh
 node cessna-172/src/build.js

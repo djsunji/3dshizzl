@@ -308,6 +308,7 @@ function tick(dt) {
   if (camAnim) { camAnim.k = Math.min(1, camAnim.k + dt / camAnim.dur); const e = sstep(0, 1, camAnim.k); camera.position.lerpVectors(camAnim.p0, camAnim.p1, e); controls.target.lerpVectors(camAnim.t0, camAnim.t1, e); if (camAnim.f0 !== camAnim.f1) { camera.fov = lerp(camAnim.f0, camAnim.f1, e); camera.updateProjectionMatrix(); } if (camAnim.k >= 1) camAnim = null; moved = true; }
   else if (camera.fov > FOV + 0.5 && camera.position.distanceTo(controls.target) > 1.6) { camera.fov = Math.max(FOV, camera.fov - dt * 60); camera.updateProjectionMatrix(); moved = true; }      // aus dem Cockpit herausgezoomt: wieder der normale Bildwinkel
   controls.update();
+  if (camera.position.y < GROUND + 0.06) camera.position.y = GROUND + 0.06;                    // nicht unter den Boden
   const blink = E.bus && (E.sw.bcn || E.sw.strobe);
   if (moved || fl || dirty || blink || lit || E.rpm > 1 || E.seq || E.flapMoving) { updateLabels(); renderer.render(scene, camera); dirty = false; }
   syncRun(); drawCharts(); drawPanel();
