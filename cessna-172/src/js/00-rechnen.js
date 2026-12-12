@@ -83,7 +83,7 @@ const TANK = 100;                                                               
 const PFT = [[0.55, 0], [0.62, 0.25], [0.7, 0.55], [0.8, 0.78], [0.9, 0.9], [1.0, 0.955], [1.1, 0.99], [1.17, 1.0], [1.3, 0.985], [1.4, 0.96], [1.6, 0.86], [1.9, 0.5], [2.2, 0]];   // Leistung über dem Luftverhältnis (1 = stöchiometrisch)
 const EGTT = [[0.6, 0.8], [0.8, 0.93], [0.95, 0.99], [1.0, 1.0], [1.1, 0.975], [1.2, 0.94], [1.38, 0.86], [1.6, 0.78], [2, 0.65]];
 const CHTT = [[0.6, 0.7], [0.8, 0.88], [0.95, 0.97], [1.05, 1.0], [1.15, 0.97], [1.38, 0.86], [1.6, 0.78], [2, 0.7]];
-const PHI_RICH = 1.38, PF0 = tab(PFT, PHI_RICH);
+const PHI_RICH = 1.38, PHI_PRIME = 1.2, PF0 = tab(PFT, PHI_RICH);
 const RPM_STATIC = 2350, RPM_MAX = 2700;
 const AIR0 = 0.045, THR_1000 = 0.165, THR_1800 = 0.59;      // Luft im Leerlauf (Anteil der Volllast), Gashebel für 1000 und 1800 RPM
 
@@ -111,10 +111,11 @@ function say(E, k, v) { E.note = { k: k, v: v || null }; E.noteN++; }
 const SEQ = {
   start: [
     [0, e => { e.master = true; e.alt = true; e.sw.bcn = true; }, 'st1'],
-    [1.6, e => { e.mix = 1; e.thr = 0.1; e.heat = false; if (e.sel === 'OFF') e.sel = 'BOTH'; }, 'st2'],
-    [1.6, e => { if (e.sys === 'inj') e.pump = true; else e.prime = 0.7; }, e => e.sys === 'inj' ? 'st3i' : 'st3c'],
-    [2.4, e => { e.pump = false; e.key = 'START'; e.starter = true; e.crankT = 0; }, 'st4'],
-    ['run', e => { e.starter = false; e.key = 'BOTH'; }, 'st5', 9],
+    [1.6, e => { e.thr = 0.1; e.heat = false; if (e.sel === 'OFF') e.sel = 'BOTH'; e.mix = e.sys === 'inj' ? 0 : 1; }, e => e.sys === 'inj' ? 'st2i' : 'st2c'],
+    [1.6, e => { if (e.sys === 'inj') { e.pump = true; e.mix = 1; } else e.prime = 0.7; }, e => e.sys === 'inj' ? 'st3i' : 'st3c'],   // Einspritzer: vorpumpen mit reichem Gemisch
+    [2.6, e => { if (e.sys === 'inj') { e.pump = false; e.mix = 0; } }, e => e.sys === 'inj' ? 'st3j' : null],                        // dann Gemisch zurück auf idle cut-off
+    [e => e.sys === 'inj' ? 1.6 : 0, e => { e.pump = false; e.key = 'START'; e.starter = true; e.crankT = 0; }, 'st4'],
+    ['run', e => { e.starter = false; e.key = 'BOTH'; e.mix = 1; }, e => e.sys === 'inj' ? 'st5i' : 'st5c', 9],
     [2.5, e => { e.thr = THR_1000; }, 'st6'],
     [4, null, 'st7']
   ],
@@ -174,6 +175,7 @@ function stepSim(E, dt) {
   const lever = E.mix < 0.06 ? 0 : Math.pow(E.mix, 0.6);
   let phi = PHI_RICH * lever * (heat ? 1.1 : 1) * (1 + 0.35 * E.ice);
   if (!press || phi <= 0) { E.cut += dt; if (E.cut > 0.4) phi = 0; else phi = E.phi; } else E.cut = 0;   // der Rest in den Leitungen reicht kurz
+  if (phi <= 0 && E.prime > 0.1 && (E.starter || E.running)) phi = PHI_PRIME;                          // vorgepumpter Kraftstoff in den Einlasskanälen brennt auch bei Gemisch auf idle cut-off, für ein bis zwei Sekunden
   E.phi = phi;
   const burn = phi > 0 ? tab(PFT, phi) / PF0 : 0;
   /* Anlasser */

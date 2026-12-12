@@ -7,11 +7,14 @@ const S = { skin: 1, cowl: 'on', cut: 'off', explode: 0, labels: true, flows: tr
 const STROKE_COL = ['#ffb224', '#9aa3ad', '#56c2f0', '#a08cf5'];             // Power, Exhaust, Induction, Compression
 const NOTES = {
   st1: 'Master switch on: the battery contactor closes and the battery feeds the bus. Beacon on. The low-voltage light is on, because the alternator is not turning yet.',
-  st2: 'Mixture full rich, throttle open a little.',
-  st3i: 'Auxiliary fuel pump on for a few seconds: fuel pressure builds up and primes the injection lines.',
+  st2c: 'Mixture full rich, throttle open a little.',
+  st2i: 'Throttle open a quarter of an inch, mixture at idle cut-off.',
+  st3i: 'Auxiliary fuel pump on and mixture full rich for a few seconds: fuel flows and primes the injection lines.',
+  st3j: 'Mixture back to idle cut-off, pump off. The fuel for the start is now in the inlet ports.',
   st3c: 'Primer: a few strokes spray fuel straight into the inlet ports.',
   st4: 'Key to START: the starter contactor closes and the starter turns the engine through the ring gear. The impulse coupling gives a strong, retarded spark.',
-  st5: 'The engine fires. Key released to BOTH, the starter disengages.',
+  st5c: 'The engine fires. Key released to BOTH, the starter disengages.',
+  st5i: 'The engine fires on the primed fuel. Mixture smoothly to full rich, key released to BOTH: the starter disengages.',
   st6: 'Throttle set for 1000 RPM. The oil pressure rises; it must be in the green within 30 seconds. The alternator now charges the battery and the low-voltage light goes out.',
   st7: 'The engine is running. The magneto check comes next.',
   nostart: 'The engine does not start: no fuel reaches the cylinders or the ignition is off. Check fuel selector, mixture and magnetos.',

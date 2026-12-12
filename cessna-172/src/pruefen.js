@@ -93,6 +93,20 @@ for (const sys of ['inj', 'carb']) {
   N.starter = false; N.master = false; run(N, 3); ok(N.rpm === 0, 'ohne Anlasser bleibt der Motor stehen');
   const F = K.newState(); K.runSeq(F, 'start'); F.sel = 'OFF'; run(F, 1.5); F.sel = 'OFF'; run(F, 0.2); ok(F.sel !== 'OFF', 'der Anlassablauf öffnet den Wahlschalter');
 }
+{
+  /* Anlassen des Einspritzmotors wie im Flughandbuch der 172S: mit reichem Gemisch vorpumpen, mit Gemisch auf idle cut-off anlassen, beim Anspringen reich */
+  const A = K.newState(); A.sys = 'inj'; let mixA = -1, primeA = 0, pumpA = null;
+  K.runSeq(A, 'start'); run(A, 22, e => { if (e.starter && mixA < 0) { mixA = e.mix; primeA = e.prime; pumpA = e.pump; } });
+  ok(mixA === 0 && primeA > 0.5 && pumpA === false, 'inj: der Anlasser dreht mit Gemisch auf idle cut-off, vorgepumpt, Pumpe aus (Gemisch ' + mixA + ', vorgepumpt ' + primeA.toFixed(2) + ')');
+  ok(A.running && A.mix === 1 && A.rpm > 900 && A.rpm < 1100 && !A.seq, 'inj: nach dem Anspringen Gemisch reich und rund 1000 RPM');
+  const B = K.newState(); B.sys = 'inj'; B.master = true; B.key = 'BOTH'; B.thr = 0.1; B.mix = 1; B.pump = true; run(B, 3);
+  B.pump = false; B.mix = 0; B.key = 'START'; B.starter = true; let fired = false;
+  run(B, 3, e => { if (e.running && !fired) { fired = true; e.starter = false; e.key = 'BOTH'; } });
+  ok(fired, 'inj: vorgepumpt springt der Motor auch mit Gemisch auf idle cut-off an');
+  run(B, 5); ok(!B.running, 'inj: bleibt das Gemisch auf idle cut-off, stirbt er nach wenigen Sekunden wieder ab');
+  const C = K.newState(); C.sys = 'carb'; let mixC = -1; K.runSeq(C, 'start'); run(C, 22, e => { if (e.starter && mixC < 0) mixC = e.mix; });
+  ok(mixC === 1 && C.running && C.mix === 1, 'carb: der Vergasermotor wird mit reichem Gemisch angelassen');
+}
 near(K.rpmFor(1), 2350, 2, 'Gleichgewicht bei voller Leistung im Stand');
 
 console.log(bad ? bad + ' von ' + n + ' Prüfungen fehlgeschlagen' : 'alle ' + n + ' Prüfungen bestanden');

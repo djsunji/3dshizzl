@@ -572,7 +572,7 @@ const TANK = 100;                                                               
 const PFT = [[0.55, 0], [0.62, 0.25], [0.7, 0.55], [0.8, 0.78], [0.9, 0.9], [1.0, 0.955], [1.1, 0.99], [1.17, 1.0], [1.3, 0.985], [1.4, 0.96], [1.6, 0.86], [1.9, 0.5], [2.2, 0]];   // Leistung über dem Luftverhältnis (1 = stöchiometrisch)
 const EGTT = [[0.6, 0.8], [0.8, 0.93], [0.95, 0.99], [1.0, 1.0], [1.1, 0.975], [1.2, 0.94], [1.38, 0.86], [1.6, 0.78], [2, 0.65]];
 const CHTT = [[0.6, 0.7], [0.8, 0.88], [0.95, 0.97], [1.05, 1.0], [1.15, 0.97], [1.38, 0.86], [1.6, 0.78], [2, 0.7]];
-const PHI_RICH = 1.38, PF0 = tab(PFT, PHI_RICH);
+const PHI_RICH = 1.38, PHI_PRIME = 1.2, PF0 = tab(PFT, PHI_RICH);
 const RPM_STATIC = 2350, RPM_MAX = 2700;
 const AIR0 = 0.045, THR_1000 = 0.165, THR_1800 = 0.59;      // Luft im Leerlauf (Anteil der Volllast), Gashebel für 1000 und 1800 RPM
 
@@ -600,10 +600,11 @@ function say(E, k, v) { E.note = { k: k, v: v || null }; E.noteN++; }
 const SEQ = {
   start: [
     [0, e => { e.master = true; e.alt = true; e.sw.bcn = true; }, 'st1'],
-    [1.6, e => { e.mix = 1; e.thr = 0.1; e.heat = false; if (e.sel === 'OFF') e.sel = 'BOTH'; }, 'st2'],
-    [1.6, e => { if (e.sys === 'inj') e.pump = true; else e.prime = 0.7; }, e => e.sys === 'inj' ? 'st3i' : 'st3c'],
-    [2.4, e => { e.pump = false; e.key = 'START'; e.starter = true; e.crankT = 0; }, 'st4'],
-    ['run', e => { e.starter = false; e.key = 'BOTH'; }, 'st5', 9],
+    [1.6, e => { e.thr = 0.1; e.heat = false; if (e.sel === 'OFF') e.sel = 'BOTH'; e.mix = e.sys === 'inj' ? 0 : 1; }, e => e.sys === 'inj' ? 'st2i' : 'st2c'],
+    [1.6, e => { if (e.sys === 'inj') { e.pump = true; e.mix = 1; } else e.prime = 0.7; }, e => e.sys === 'inj' ? 'st3i' : 'st3c'],   // Einspritzer: vorpumpen mit reichem Gemisch
+    [2.6, e => { if (e.sys === 'inj') { e.pump = false; e.mix = 0; } }, e => e.sys === 'inj' ? 'st3j' : null],                        // dann Gemisch zurück auf idle cut-off
+    [e => e.sys === 'inj' ? 1.6 : 0, e => { e.pump = false; e.key = 'START'; e.starter = true; e.crankT = 0; }, 'st4'],
+    ['run', e => { e.starter = false; e.key = 'BOTH'; e.mix = 1; }, e => e.sys === 'inj' ? 'st5i' : 'st5c', 9],
     [2.5, e => { e.thr = THR_1000; }, 'st6'],
     [4, null, 'st7']
   ],
@@ -663,6 +664,7 @@ function stepSim(E, dt) {
   const lever = E.mix < 0.06 ? 0 : Math.pow(E.mix, 0.6);
   let phi = PHI_RICH * lever * (heat ? 1.1 : 1) * (1 + 0.35 * E.ice);
   if (!press || phi <= 0) { E.cut += dt; if (E.cut > 0.4) phi = 0; else phi = E.phi; } else E.cut = 0;   // der Rest in den Leitungen reicht kurz
+  if (phi <= 0 && E.prime > 0.1 && (E.starter || E.running)) phi = PHI_PRIME;                          // vorgepumpter Kraftstoff in den Einlasskanälen brennt auch bei Gemisch auf idle cut-off, für ein bis zwei Sekunden
   E.phi = phi;
   const burn = phi > 0 ? tab(PFT, phi) / PF0 : 0;
   /* Anlasser */
@@ -2030,12 +2032,12 @@ const INFO = {
   alternator: { n: 'Alternator', d: 'Belt-driven three-phase alternator. Its alternating current is rectified to direct current by built-in diodes. Unlike a DC generator it gives nearly full output even at low engine speed, but it needs a small current from the battery for its field before it can produce anything.', f: [['Output', '28 volts DC, 60 amperes'], ['Drive', 'V-belt from the crankshaft']], a: [0.83, -0.06, 0.19] },
   belt: { n: 'Alternator belt', d: 'If the belt breaks, the alternator stops charging: the ammeter shows a discharge and the low-voltage light comes on.', a: [0.9125, -0.02, 0.1] },
   battery: { n: 'Battery', d: 'Supplies the starter and the systems before the engine runs, and is the only source of electrical power if the alternator fails. Its capacity in ampere-hours tells how long: non-essential loads are switched off to make it last.', f: [['Voltage', '24 volts'], ['Capacity', '12.75 ampere-hours (standard)']], a: [0.08, 0.08, -0.34] },
-  'junction-box': { n: 'Power distribution box', d: 'On the firewall. It contains the battery (master) contactor, the starter contactor and the alternator control unit, which regulates the voltage, protects against over-voltage and switches on the low-voltage warning. A ground service socket lets an external 28-volt supply feed the system on the ground.', a: [0.04, 0.24, -0.2] },
+  'junction-box': { n: 'Power distribution box', d: 'On the firewall. It contains the battery (master) contactor, the starter contactor and the alternator control unit, which regulates the voltage, protects against over-voltage and switches on the low-voltage warning. An external power receptacle on the left side of the cowling lets a ground supply feed the system.', a: [0.04, 0.24, -0.2] },
   'bus-bars': { n: 'Bus bars and circuit breakers', d: 'The bus bars distribute the power. Each circuit is protected by a circuit breaker, which trips when the current is too high. The avionics bus is fed through the avionics master switch.', a: [-0.43, -0.085, -0.25] },
   wiring: { n: 'Wiring', d: 'Single-wire system: one wire runs to each consumer and the metal airframe is the return path to the negative pole of the battery. Yellow dots move along a wire in the model when current flows.', a: [-0.5, 0.45, -0.51] },
   elt: { n: 'Emergency locator transmitter', d: 'In the tail cone, with its own battery. A g-switch activates it in a crash; it transmits on 406 MHz to the satellite system and on 121.5 MHz for homing.', a: [-3.3, 0.06, 0.2] },
   /* ----- Pitot-static, vacuum ----- */
-  'vacuum-pump': { n: 'Vacuum pump', d: 'Engine-driven dry vane pump on the accessory housing. It produces the suction that drives the gyros of the attitude indicator and the heading indicator. The 172S has two pumps; the model shows one.', a: [0.17, 0.06, 0] },
+  'vacuum-pump': { n: 'Vacuum pump', d: 'Engine-driven dry vane pump on the accessory housing. It produces the suction that drives the gyros of the attitude indicator and the heading indicator. The 172S with conventional instruments has two pumps; the model shows one.', a: [0.17, 0.06, 0] },
   instruments: { n: 'Flight instruments', d: 'What each one needs: the airspeed indicator pitot and static pressure, altimeter and vertical speed indicator static pressure only, attitude indicator and heading indicator suction for their gyros, the turn coordinator electrical power. Because the turn coordinator is electric, one gyro instrument remains if the vacuum system fails.', a: [-0.4, 0.2, -0.22] },
   'pitot-tube': { n: 'Pitot tube', d: 'Under the left wing, outside the propeller slipstream. It senses total pressure: static plus dynamic pressure. It is electrically heated against icing and has a drain hole for water.', a: [-1.0, 0.6, -2.8] },
   'pitot-line': { n: 'Pitot line', d: 'Carries total pressure to the airspeed indicator and to no other instrument. If the tube ices over together with its drain hole, the pressure is trapped and the airspeed indicator behaves like an altimeter: it reads more in a climb.', a: [-1.11, 0.7, -1.5] },
@@ -2138,7 +2140,7 @@ const LESSONS = [
     acts: [['Stop the engine', 'seq:stop'], ['Start the engine', 'seq:start']],
     set: { cam: [3.1, 0.55, -1.75, 0.85, 0.0, 0], run: 'idle', hud: true, labels: ['propeller'] } },
   { t: 'Start, run-up and shut-down', s: 'What the checks are for',
-    b: '<p>Let the model do it, and read what happens at each step.</p><p class="note" data-note></p><ul><li><b>Start:</b> master switch on, beacon on, mixture rich, throttle slightly open, prime, key to START. When the engine fires, release the key. The oil pressure must be in the green within 30 seconds, otherwise shut down.</li><li><b>Run-up at 1800 RPM:</b> each magneto in turn. The drop on either one and the difference between the two must stay within the limits of the flight manual. On carburettor engines the carburettor heat is checked as well.</li><li><b>Shut-down:</b> mixture to idle cut-off. The engine stops because it gets no fuel, and no mixture is left in the cylinders. Then ignition and master switch off.</li></ul>',
+    b: '<p>Let the model do it, and read what happens at each step.</p><p class="note" data-note></p><ul><li><b>Start:</b> master switch on, beacon on, throttle slightly open, prime, key to START. When the engine fires, release the key. The injected engine is primed with the auxiliary pump and cranked with the mixture at idle cut-off; the mixture goes to rich as soon as it fires. A carburettor engine is started with the mixture rich. The oil pressure must be in the green within 30 seconds, otherwise shut down.</li><li><b>Run-up at 1800 RPM:</b> each magneto in turn. The drop on either one and the difference between the two must stay within the limits of the flight manual. On carburettor engines the carburettor heat is checked as well.</li><li><b>Shut-down:</b> mixture to idle cut-off. The engine stops because it gets no fuel, and no mixture is left in the cylinders. Then ignition and master switch off.</li></ul>',
     x: 'Why is the engine stopped with the mixture control and not with the ignition switch? With the ignition off, unburnt mixture would stay in the cylinders, and a magneto that is still live could fire it when the propeller is moved.',
     acts: [['Start the engine', 'seq:start'], ['Magneto check', 'seq:mag'], ['Shut down', 'seq:stop']],
     set: { cam: [3.3, 1.0, -2.6, 0.3, -0.05, 0], cowl: 'glass', run: 'off', hud: true, labels: ['starter', 'battery', 'magneto-l', 'magneto-r'] } },
@@ -2179,11 +2181,14 @@ const S = { skin: 1, cowl: 'on', cut: 'off', explode: 0, labels: true, flows: tr
 const STROKE_COL = ['#ffb224', '#9aa3ad', '#56c2f0', '#a08cf5'];             // Power, Exhaust, Induction, Compression
 const NOTES = {
   st1: 'Master switch on: the battery contactor closes and the battery feeds the bus. Beacon on. The low-voltage light is on, because the alternator is not turning yet.',
-  st2: 'Mixture full rich, throttle open a little.',
-  st3i: 'Auxiliary fuel pump on for a few seconds: fuel pressure builds up and primes the injection lines.',
+  st2c: 'Mixture full rich, throttle open a little.',
+  st2i: 'Throttle open a quarter of an inch, mixture at idle cut-off.',
+  st3i: 'Auxiliary fuel pump on and mixture full rich for a few seconds: fuel flows and primes the injection lines.',
+  st3j: 'Mixture back to idle cut-off, pump off. The fuel for the start is now in the inlet ports.',
   st3c: 'Primer: a few strokes spray fuel straight into the inlet ports.',
   st4: 'Key to START: the starter contactor closes and the starter turns the engine through the ring gear. The impulse coupling gives a strong, retarded spark.',
-  st5: 'The engine fires. Key released to BOTH, the starter disengages.',
+  st5c: 'The engine fires. Key released to BOTH, the starter disengages.',
+  st5i: 'The engine fires on the primed fuel. Mixture smoothly to full rich, key released to BOTH: the starter disengages.',
   st6: 'Throttle set for 1000 RPM. The oil pressure rises; it must be in the green within 30 seconds. The alternator now charges the battery and the low-voltage light goes out.',
   st7: 'The engine is running. The magneto check comes next.',
   nostart: 'The engine does not start: no fuel reaches the cylinders or the ignition is off. Check fuel selector, mixture and magnetos.',
