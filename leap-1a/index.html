@@ -27,7 +27,8 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
 .ar-title{min-width:0}
 .ar-title h1{margin:0;font:700 18px/1.2 var(--ar-font);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ar-text)}
 .ar-title p{margin:1px 0 0;font-size:12px;line-height:1.3;color:var(--ar-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ar-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--ar-accent-bg);color:var(--ar-primary);font:600 12px/1.5 var(--ar-font);white-space:nowrap;flex:none}
+.ar-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--ar-accent-bg);color:var(--ar-primary);font:600 12px/1.5 var(--ar-font);white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){.ar-chip{white-space:normal;border-radius:12px;line-height:1.35;padding:4px 10px}}
 .ar-act{margin-left:auto;display:flex;gap:8px;flex:none}
 .ar-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;min-width:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:600 14px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
 .ar-btn:hover{background:var(--ar-bg)}
@@ -300,7 +301,7 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 <div class="ar">
 <header class="ar-head">
   <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
-  <div class="ar-title"><h1>How a Turbofan Engine Works</h1><p>What happens to the air from intake to exhaust · CFM LEAP-1A of the Airbus A320neo</p></div><span class="ar-chip">021 · Powerplant</span>
+  <div class="ar-title"><h1>How a Turbofan Engine Works</h1><p>What happens to the air from intake to exhaust · CFM LEAP-1A of the Airbus A320neo</p></div><span class="ar-chip" title="021 Airframe, Systems &amp; Power Plant">021 Airframe, Systems &amp; Power Plant</span>
   <div class="ar-act">
     <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
     <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
