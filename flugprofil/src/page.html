@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flight Profile: Climb, Cruise &amp; Descent · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D model of an airline flight from Zurich to Lisbon in an Embraer E195-E2 for ATPL theory 033 Flight Planning &amp; Monitoring and 032 Performance: vertical profile over real terrain, take-off, climb with the crossover altitude, top of climb, cruise level and step climb, top of descent, descent and ILS approach, with speeds, fuel plan and masses along the route.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+/* Flugprofil: Marken, Flughäfen, Orte, Achsen */
+.lbl.mk{background:rgba(255,255,255,.96);color:#0e1b2c;border:0;border-radius:9px;padding:4px 9px 5px 8px;font:700 12px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 22px));box-shadow:0 3px 12px rgba(14,27,44,.16),0 0 0 1px rgba(14,27,44,.06)}
+.lbl.mk::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:1px}
+.lbl.mk::after{content:"";position:absolute;left:50%;top:100%;height:22px;border-left:1.5px solid var(--c)}
+.lbl.mk small{display:block;color:#5a6b80;font:500 11px/1.25 var(--ar-font);margin-left:14px}
+.lbl.ap{background:#0b2350;color:#fff;border:0;border-radius:8px;padding:4px 8px 5px;font:800 12px/1.15 var(--ar-font);letter-spacing:.03em;transform:translate(-50%,calc(-100% - 9px));box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.lbl.ap small{color:#b9c8e6;font:500 10.5px/1.2 var(--ar-font);letter-spacing:0}
+.lbl.ap::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#0b2350}
+.lbl.ap.altn{background:#5b3fc4}
+.lbl.ap.altn::after{border-top-color:#5b3fc4}
+.lbl.city{font:italic 500 11.5px/1 var(--ar-font);opacity:.95;padding-left:9px;transform:translate(-3px,-50%)}
+.lbl.city::before{content:"";position:absolute;left:0;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(14,27,44,.55)}
+.lbl.reg{background:none;border:0;padding:0;color:rgba(255,255,255,.86);font:600 12.5px/1 var(--ar-font);letter-spacing:.22em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.lbl.reg.sea{color:rgba(225,240,255,.85);font-style:italic;text-transform:none;letter-spacing:.08em;font-size:13px}
+.lbl.nm{background:none;border:0;padding:0;color:#0e1b2c;font:700 11px/1.1 var(--ar-font);letter-spacing:0;transform:translate(-50%,6px);text-shadow:0 0 3px #fff,0 0 3px #fff}
+.lbl.trk{background:none;border:0;padding:0;color:#33475f;font:italic 600 11px/1.1 var(--ar-font);letter-spacing:0;transform:translate(-50%,22px);text-shadow:0 0 3px #fff,0 0 3px #fff}
+.lbl.ref{background:none;border:0;padding:0;color:#33475f;font:700 10.5px/1.1 var(--ar-font);letter-spacing:.02em;transform:translate(-100%,-50%);text-shadow:0 0 3px #fff,0 0 3px #fff}
+.lbl.ref.end{transform:translate(0,-50%)}
+.lbl.atm{background:none;border:0;padding:0;color:rgba(29,95,209,.55);font:700 13px/1 var(--ar-font);letter-spacing:.32em;text-transform:uppercase}
+.lbl.plane{background:#0e1b2c;color:#fff;border:0;border-radius:6px;padding:2px 6px;font:700 10.5px/1.2 var(--ar-font);letter-spacing:.02em;transform:translate(-50%,70%)}
+:root[data-theme=dark] .lbl.mk{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 3px 12px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] .lbl.nm,:root[data-theme=dark] .lbl.ref{color:#dfe8f5;text-shadow:0 0 3px #000,0 0 3px #000}
+:root[data-theme=dark] .lbl.trk{color:#b9c7da;text-shadow:0 0 3px #000,0 0 3px #000}
+:root[data-theme=dark] .lbl.atm{color:rgba(150,180,255,.5)}
+/* base.css färbt im Dunkelmodus alle Beschriftungen als Kästchen: die freistehenden hier ausnehmen (ID schlägt die vielen :not) */
+:root[data-theme=dark] #labels .lbl.reg,:root[data-theme=dark] #labels .lbl.nm,:root[data-theme=dark] #labels .lbl.trk,:root[data-theme=dark] #labels .lbl.ref,:root[data-theme=dark] #labels .lbl.atm{background:none}
+:root[data-theme=dark] #labels .lbl.reg{color:rgba(255,255,255,.8)}
+:root[data-theme=dark] #labels .lbl.reg.sea{color:rgba(200,225,255,.8)}
+:root[data-theme=dark] #labels .lbl.nm,:root[data-theme=dark] #labels .lbl.ref{color:#dfe8f5;text-shadow:0 0 3px #000,0 0 3px #000}
+:root[data-theme=dark] #labels .lbl.trk{color:#b9c7da;text-shadow:0 0 3px #000,0 0 3px #000}
+:root[data-theme=dark] #labels .lbl.atm{color:rgba(150,180,255,.5)}
+:root[data-theme=dark] #labels .lbl.ap{background:#16306a;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.14)}
+:root[data-theme=dark] #labels .lbl.ap::after{border-top-color:#16306a}
+:root[data-theme=dark] #labels .lbl.ap.altn{background:#5b3fc4}
+:root[data-theme=dark] #labels .lbl.ap.altn::after{border-top-color:#5b3fc4}
+/* Anzeige oben rechts */
+#hud{width:292px;padding:12px 14px 13px}
+#hud .top{display:flex;align-items:center;gap:8px}
+#hud .ph{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:var(--c);color:#fff;font:700 12.5px var(--ar-font)}
+#hud .lv{margin-left:auto;font:800 23px/1 var(--ar-font);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#hud .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+#hud .tiles div{padding:6px 7px 7px;border-radius:10px;background:var(--ar-bg);border:1px solid var(--ar-border)}
+#hud .tiles div.on{border-color:var(--ar-primary);box-shadow:inset 0 0 0 1px var(--ar-primary)}
+#hud .tiles b{display:block;font:700 15px/1.15 var(--ar-font);font-variant-numeric:tabular-nums}
+#hud .tiles span{display:block;font-size:10.5px;line-height:1.2;color:var(--ar-muted);white-space:nowrap}
+#hud .rt{position:relative;margin:13px 0 5px}
+#hud .rt .bar{display:flex;height:7px;border-radius:4px;overflow:hidden}
+#hud .rt .bar i{display:block;height:100%}
+#hud .rt .rest{position:absolute;top:0;right:0;height:7px;background:var(--ar-surface);opacity:.62;border-radius:0 4px 4px 0}
+#hud .rt .pin{position:absolute;top:-4px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;background:#fff;border:3px solid #d6246e;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+#hud .row{display:flex;justify-content:space-between;gap:8px;font-size:12px;line-height:1.35;color:var(--ar-muted);font-variant-numeric:tabular-nums}
+#hud .row b{color:var(--ar-text);font-weight:600}
+#hud .fuel{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:var(--ar-muted)}
+#hud .fuel b{color:var(--ar-text);font-weight:600;font-variant-numeric:tabular-nums}
+#hud .gauge{display:flex;height:7px;border-radius:4px;background:var(--ar-border);overflow:hidden}
+#hud .gauge i{display:block;height:100%}
+#hud .sum{display:none}
+@media (max-width:820px){
+  .lbl.mk{font-size:11px;padding:3px 8px 4px 7px;transform:translate(-50%,calc(-100% - 16px))}.lbl.mk::after{height:16px}.lbl.mk small{font-size:10px;margin-left:13px}
+  .lbl.ap{font-size:11px;padding:3px 7px 4px}.lbl.ap small{font-size:9.5px}
+  .lbl.city{font-size:10.5px}.lbl.reg{font-size:10.5px;letter-spacing:.16em}.lbl.reg.sea{font-size:11px}
+  .lbl.nm,.lbl.trk,.lbl.ref{font-size:9.5px}.lbl.trk{transform:translate(-50%,19px)}.lbl.atm{font-size:11px;letter-spacing:.24em}.lbl.plane{font-size:9.5px}
+}
+@media (max-width:820px){#hud{width:auto;max-width:214px;padding:8px 10px 9px}#hud .tiles,#hud .fuel,#hud .row{display:none}#hud .sum{display:block;margin-top:6px;font-size:11.5px;font-weight:600;color:var(--ar-muted);font-variant-numeric:tabular-nums}#hud .lv{font-size:17px;margin-left:12px}#hud .ph{height:22px;font-size:11.5px}#hud .rt{margin:9px 0 2px}#hint{display:none}}
+/* Phasen und Treibstoff im Panel */
+.fl li{grid-template-columns:10px minmax(0,1fr) auto}
+.fl li .sw{width:10px;border-radius:4px;background:var(--c)}
+.fl li em{font-style:normal;color:var(--ar-muted);font-size:12px;text-align:right;white-space:nowrap}
+.fuel{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.fuel td{padding:7px 4px;border-bottom:1px solid var(--ar-border)}
+.fuel td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fuel td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--c);vertical-align:-1px}
+.fuel td small{display:block;color:var(--ar-muted);font-size:12px;margin-left:18px}
+.fuel tr.sum td{font-weight:700;border-bottom:0;border-top:2px solid var(--ar-text)}
+.stack{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:10px 0 4px}
+.stack i{display:block;height:100%;background:var(--c)}
+.mass{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.mass div{padding:9px 10px;border-radius:12px;background:var(--ar-bg);border:1px solid var(--ar-border)}
+.mass b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.mass span{display:block;font-size:11.5px;color:var(--ar-muted);line-height:1.3}
+.chart{padding:4px 2px 0}
+.chart text{font:600 10px var(--ar-font);fill:var(--ar-muted)}
+.chart text.k{font-weight:700;fill:var(--ar-text)}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Flight Profile: Climb, Cruise &amp; Descent</h1><p>Zurich to Lisbon in an E195-E2 · phases, levels, speeds, fuel and mass · typical values</p></div><span class="ar-chip" title="033 Flight Planning &amp; Monitoring · 032 Performance">033 Flight Planning &amp; Monitoring · 032 Performance</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of the flight profile">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Loading terrain and flight …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. Press Play in the Flight tab to fly.</p>
+  <div id="hud" aria-live="polite"></div>
+  <div id="compass" aria-hidden="true"><span>N</span></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"><button type="button" data-v="over">Overview</button><button type="button" data-v="prof">Profile</button><button type="button" data-v="top">From above</button><button type="button" data-v="pilot">Aircraft</button></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="fly" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l20-8-6 12-3-5z"/></svg>Flight</button><button type="button" class="ar-tab" role="tab" data-tab="fuel" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h14M9 8h4M16 10l3 2v6a1.5 1.5 0 0 1-3 0"/></svg>Fuel</button><button type="button" class="ar-tab" role="tab" data-tab="view" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>View</button><button type="button" class="ar-tab" role="tab" data-tab="info" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets up the view and puts the aircraft at the right place on the route.</p>
+    <div class="les" id="lessons"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="fly" hidden>
+    <p class="ar-intro">Fly the whole route. The box at the top right shows the phase, level, speeds, fuel and mass at each point.</p>
+    <div class="ctl"><button type="button" class="btn prim" id="playBtn">Play</button><button type="button" class="btn" id="resetBtn">From the start</button></div>
+    <div class="slide"><label for="pos">Position on the route</label><output id="posOut">0 NM</output></div>
+    <input type="range" id="pos" min="0" max="931" value="0" step="1">
+    <svg class="chart" id="chart" viewBox="0 0 340 168" role="img" aria-label="Vertical profile and fuel on board"></svg>
+    <div class="legend" id="chartLegend"></div>
+    <h3 class="ar-h3">Phases of the flight</h3>
+    <ul class="fl" id="legs"></ul>
+  </div>
+
+  <div class="ar-panel" data-panel="fuel" hidden>
+    <p class="ar-intro">The fuel plan of this flight, as on an operational flight plan. Masses change as the fuel burns.</p>
+    <div class="stack" id="stack"></div>
+    <table class="fuel" id="fuelTab"></table>
+    <h3 class="ar-h3">Masses</h3>
+    <div class="mass" id="massBox"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="view" hidden>
+    <h3 class="ar-h3">Height</h3>
+    <div class="slide"><label for="exag">Vertical exaggeration</label><output id="exagOut">10 ×</output></div>
+    <input type="range" id="exag" min="5" max="40" value="10" step="1">
+    <h3 class="ar-h3">Display</h3>
+    <label class="opt"><span><b>Labels</b><small>Top of climb, top of descent and the other points</small></span><input type="checkbox" class="ar-sw" id="lblBtn" checked></label>
+    <label class="opt"><span><b>Curtain under the path</b><small>Coloured by phase</small></span><input type="checkbox" class="ar-sw" id="curBtn" checked></label>
+    <label class="opt"><span><b>Levels and tropopause</b><small>Lines at FL100, FL200, FL300 and 36,089 ft</small></span><input type="checkbox" class="ar-sw" id="gridBtn" checked></label>
+    <label class="opt"><span><b>Places</b><small>Cities, mountains and seas along the route</small></span><input type="checkbox" class="ar-sw" id="placeBtn" checked></label>
+  </div>
+
+  <div class="ar-panel" data-panel="info" hidden>
+    <h3 class="ar-h3">The flight</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">Teaching model with typical, rounded values for an Embraer E195-E2; not from a flight manual and <b>not for flight planning</b>.</p>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="fp-data.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*E195*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
