@@ -14,7 +14,7 @@ const LESSONS = [
   { t: 'The Cessna 172 at a glance', s: 'Airframe, engine and where the systems are',
     b: '<p>The Cessna 172 Skyhawk is a four-seat, all-metal, high-wing aeroplane with a fixed tricycle landing gear. One piston engine drives a fixed-pitch propeller directly.</p><p>Everything in this model can be opened up. <b>Parts</b> switches systems on and off, <b>View</b> makes the skin transparent and cuts the engine open, and in <b>Run</b> you start the engine and work the controls.</p><ul><li><b>Structure:</b> semi-monocoque fuselage, strut-braced wing with two spars</li><li><b>Powerplant:</b> air-cooled four-cylinder Lycoming, 180 hp at 2700 RPM</li><li><b>Systems:</b> fuel by gravity from two wing tanks, 28-volt electrics, cable-operated controls, electric flaps, hydraulic brakes</li></ul>',
     x: 'Monocoque: the skin carries all the loads. Semi-monocoque: skin together with frames and stringers. Truss: a framework of tubes carries the loads and the covering carries none.',
-    acts: [['See-through', 'preset:xray'], ['Open the cowling', 'preset:engine'], ['Whole aircraft', 'preset:all']], set: { cam: CAMS.home, wide: true, run: 'idle' } },
+    acts: [['See-through', 'preset:xray'], ['Open the cowling', 'preset:engine'], ['Whole aircraft', 'preset:all']], set: { cam: CAMS.home, wide: true, run: 'off' } },          // beim Öffnen steht die Cessna ruhig da: Motor aus, keine Strömungen, keine Beschriftungen
 
   { g: 'The piston engine' },
   { t: 'Engine layout', s: 'Horizontally opposed, air-cooled, direct drive',

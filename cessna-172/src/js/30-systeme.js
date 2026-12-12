@@ -178,9 +178,10 @@ const LIGHTS = { nav: [], strobe: [], bcn: [], land: [], taxi: [] };
 })();
 /* Lichter schalten: t = Zeit in Sekunden für Beacon und Blitzlichter */
 function setLights(t) {
-  const b = E.bus, nav = b && E.sw.nav, bc = b && E.sw.bcn && (t % 1.15) < 0.13, sp = t % 1.3, st = b && E.sw.strobe && (sp < 0.05 || (sp > 0.15 && sp < 0.2));
-  LIGHTS.nav.forEach(g => { g.visible = nav; }); LIGHTS.bcn.forEach(g => { g.visible = bc; }); LIGHTS.strobe.forEach(g => { g.visible = st; });
-  LIGHTS.land.forEach(g => { g.visible = b && E.sw.land; }); LIGHTS.taxi.forEach(g => { g.visible = b && E.sw.taxi; });
+  const b = !!E.bus, sp = t % 1.3, want = { nav: b && E.sw.nav, bcn: b && E.sw.bcn && (t % 1.15) < 0.13, strobe: b && E.sw.strobe && (sp < 0.05 || (sp > 0.15 && sp < 0.2)), land: b && E.sw.land, taxi: b && E.sw.taxi };
+  let ch = false;                     // nur echte Wahrheitswerte: three.js zeichnet ein Objekt mit visible = undefined
+  for (const k in want) LIGHTS[k].forEach(g => { const v = !!want[k]; if (g.visible !== v) { g.visible = v; ch = true; } });
+  return ch;                          // geändert: das Bild muss neu gezeichnet werden, auch wenn sich sonst nichts bewegt
 }
 
 /* ---------- Steuerung: Seile, Stangen, Trimmung, Klappenantrieb ---------- */

@@ -20,7 +20,8 @@ ul{padding:0;list-style:none}
 :root{--amber:#ffb224;--cold:#56c2f0;--hot:#f0663c;--font-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--stage-bg:#0c131b}
 
 /* ---------- 3D-Bild ---------- */
-#stage{background:radial-gradient(120% 90% at 50% 30%,#1b2a3a 0%,var(--stage-bg) 72%);color:#e3eaf0}
+#stage{background:linear-gradient(#1550ad,#3b7dd3 38%,#d5e6f5 72%,#b7c9de);color:#e3eaf0}
+@media (prefers-color-scheme:dark){#stage{background:linear-gradient(#040b1c,#0c2149 38%,#3d5d8a 72%,#1d2c45)}}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #cv.onpart{cursor:pointer}
 #cv:active{cursor:grabbing}
@@ -210,7 +211,7 @@ details.sec[open]>summary::after{transform:rotate(225deg)}
 <div class="ar">
 <header class="ar-head">
   <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
-  <div class="ar-title"><h1>Piston Engine &amp; Light Aircraft Systems</h1><p>Every system of the Cessna 172 Skyhawk · a Lycoming flat-four you can run, slow down and cut open</p></div><span class="ar-chip">021 · 022</span>
+  <div class="ar-title"><h1>Piston Engine &amp; Light Aircraft Systems</h1><p>Every system of the Cessna 172 Skyhawk · a Lycoming flat-four you can run, slow down and cut open</p></div><span class="ar-chip" title="021 Airframe, Systems &amp; Power Plant · 022 Instrumentation">021 Airframe, Systems &amp; Power Plant · 022 Instrumentation</span>
   <div class="ar-act">
     <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
     <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>

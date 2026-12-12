@@ -27,7 +27,8 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
 .ar-title{min-width:0}
 .ar-title h1{margin:0;font:700 18px/1.2 var(--ar-font);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ar-text)}
 .ar-title p{margin:1px 0 0;font-size:12px;line-height:1.3;color:var(--ar-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ar-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--ar-accent-bg);color:var(--ar-primary);font:600 12px/1.5 var(--ar-font);white-space:nowrap;flex:none}
+.ar-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--ar-accent-bg);color:var(--ar-primary);font:600 12px/1.5 var(--ar-font);white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){.ar-chip{white-space:normal;border-radius:12px;line-height:1.35;padding:4px 10px}}
 .ar-act{margin-left:auto;display:flex;gap:8px;flex:none}
 .ar-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;min-width:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:600 14px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
 .ar-btn:hover{background:var(--ar-bg)}
@@ -107,7 +108,8 @@ ul{padding:0;list-style:none}
 :root{--amber:#ffb224;--cold:#56c2f0;--hot:#f0663c;--font-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--stage-bg:#0c131b}
 
 /* ---------- 3D-Bild ---------- */
-#stage{background:radial-gradient(120% 90% at 50% 30%,#1b2a3a 0%,var(--stage-bg) 72%);color:#e3eaf0}
+#stage{background:linear-gradient(#1550ad,#3b7dd3 38%,#d5e6f5 72%,#b7c9de);color:#e3eaf0}
+@media (prefers-color-scheme:dark){#stage{background:linear-gradient(#040b1c,#0c2149 38%,#3d5d8a 72%,#1d2c45)}}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #cv.onpart{cursor:pointer}
 #cv:active{cursor:grabbing}
@@ -297,7 +299,7 @@ details.sec[open]>summary::after{transform:rotate(225deg)}
 <div class="ar">
 <header class="ar-head">
   <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
-  <div class="ar-title"><h1>Piston Engine &amp; Light Aircraft Systems</h1><p>Every system of the Cessna 172 Skyhawk · a Lycoming flat-four you can run, slow down and cut open</p></div><span class="ar-chip">021 · 022</span>
+  <div class="ar-title"><h1>Piston Engine &amp; Light Aircraft Systems</h1><p>Every system of the Cessna 172 Skyhawk · a Lycoming flat-four you can run, slow down and cut open</p></div><span class="ar-chip" title="021 Airframe, Systems &amp; Power Plant · 022 Instrumentation">021 Airframe, Systems &amp; Power Plant · 022 Instrumentation</span>
   <div class="ar-act">
     <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
     <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
@@ -772,27 +774,6 @@ scene.add(new T.HemisphereLight(0xdcebf8, 0x27313c, 0.5));
 const sun = new T.DirectionalLight(0xfff6ea, 0.95); sun.position.set(6, 9, 5); scene.add(sun);
 const rim = new T.DirectionalLight(0x9cc8ff, 0.38); rim.position.set(-7, 4, -8); scene.add(rim);
 
-/* Hallenboden mit Raster und weichem Schatten des Flugzeugs */
-(function () {
-  const c = document.createElement('canvas'); c.width = c.height = 1024;
-  const x = c.getContext('2d'), g = x.createRadialGradient(512, 512, 40, 512, 512, 512);
-  g.addColorStop(0, 'rgba(46,62,80,.95)'); g.addColorStop(0.45, 'rgba(30,42,56,.8)'); g.addColorStop(1, 'rgba(12,19,27,0)');
-  x.fillStyle = g; x.fillRect(0, 0, 1024, 1024);
-  x.globalCompositeOperation = 'source-atop'; x.strokeStyle = 'rgba(120,150,180,.16)'; x.lineWidth = 1;
-  for (let i = 0; i <= 1024; i += 32) { x.beginPath(); x.moveTo(i + .5, 0); x.lineTo(i + .5, 1024); x.moveTo(0, i + .5); x.lineTo(1024, i + .5); x.stroke(); }
-  const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4;
-  const fl = new T.Mesh(new T.PlaneGeometry(32, 32), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false }));
-  fl.rotation.x = -PI / 2; fl.position.y = GROUND - 0.004; fl.renderOrder = -2; scene.add(fl);
-  const s = document.createElement('canvas'); s.width = 512; s.height = 512;
-  const y = s.getContext('2d'); y.shadowColor = 'rgba(0,0,0,.6)'; y.shadowBlur = 26; y.shadowOffsetX = 1000; y.fillStyle = '#000';
-  /* Umriss von oben, 1 m = 40 px, Mitte bei (256, 200): Rumpf, Flügel, Höhenleitwerk */
-  const E = (cx, cy, rx, ry) => { y.beginPath(); y.ellipse(cx - 1000, cy, rx, ry, 0, 0, TAU); y.fill(); };
-  E(256, 256, 22, 160); E(256, 197, 220, 34); E(256, 368, 69, 22);
-  const st = new T.CanvasTexture(s);
-  const sh = new T.Mesh(new T.PlaneGeometry(12.8, 12.8), new T.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, opacity: 0.75 }));
-  sh.rotation.x = -PI / 2; sh.rotation.z = -PI / 2; sh.position.set(-2.9, GROUND - 0.002, 0); sh.renderOrder = -1; scene.add(sh);
-})();
-
 const root = new T.Group(); scene.add(root);
 root.rotation.z = STANCE; root.updateMatrix();
 const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -1001,6 +982,48 @@ function canvasTex(w, h, draw) { const c = document.createElement('canvas'); c.w
 /* Leuchtpunkt für Lichter, Funken und Flammen */
 const glowTex = canvasTex(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
 function glow(col, size) { const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: lin(col), transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); s.scale.setScalar(size); s.raycast = function () {}; return s; }
+
+/* ---------- Himmel wie beim E195-E2: Verlauf mit Sonne und einer Wolkendecke unter dem Flugzeug; ist die Seite dunkel, Dämmerung ---------- */
+const SKY = { day: { top: '#1550ad', mid: '#3b7dd3', hor: '#d5e6f5', gnd: '#b7c9de', cloud: '#ffffff' }, dusk: { top: '#040b1c', mid: '#0c2149', hor: '#3d5d8a', gnd: '#1d2c45', cloud: '#6f7f9c' } };
+const SKYR = 250, skyGeo = new T.SphereGeometry(SKYR, 48, 24), skyCol = new Float32Array(skyGeo.attributes.position.count * 3);
+skyGeo.setAttribute('color', new T.BufferAttribute(skyCol, 3));
+const sky = new T.Mesh(skyGeo, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false }));
+sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+const sunSpr = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xfff3d6, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false, toneMapped: false }));
+sunSpr.scale.setScalar(SKYR * 0.18); sunSpr.position.copy(sun.position).normalize().multiplyScalar(SKYR * 0.9); sky.add(sunSpr);
+function skyAt(c, y) { if (y >= 0.3) return c.mid.clone().lerp(c.top, sstep(0.3, 0.95, y)); if (y >= 0) return c.hor.clone().lerp(c.mid, sstep(0, 0.3, y)); return c.hor.clone().lerp(c.gnd, sstep(0, -0.1, y)); }
+const CLOUDS = new T.Group(); scene.add(CLOUDS);
+(function () {
+  let seed = 20260; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const tex = [0, 1, 2].map(() => canvasTex(256, 256, (g, W, H) => {
+    for (let k = 0; k < 30; k++) { const x = 44 + rnd() * 168, y = 100 + rnd() * 70 - k * 0.6, r = 20 + rnd() * 46, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.6, 'rgba(250,252,255,0.55)'); gr.addColorStop(1, 'rgba(245,248,252,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+    const sh = g.createLinearGradient(0, 120, 0, 230); sh.addColorStop(0, 'rgba(120,140,165,0)'); sh.addColorStop(1, 'rgba(120,140,165,0.35)'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = sh; g.fillRect(0, 0, W, H);
+  }));
+  const k0 = SKYR / 780;                                       // Anordnung wie beim E195, auf den kleineren Himmel verkleinert
+  for (let k = 0; k < 90; k++) {
+    const deck = k < 60, s = new T.Sprite(new T.SpriteMaterial({ map: tex[k % 3], transparent: true, depthWrite: false, fog: false, opacity: deck ? 0.95 : 0.85 }));
+    const sc = (deck ? 90 + rnd() * 120 : 40 + rnd() * 60) * k0; s.scale.set(sc * 1.6, sc, 1);
+    s.position.set((-700 + rnd() * 1400) * k0, (deck ? -150 + rnd() * 40 : -40 + rnd() * 120) * k0, ((deck ? -700 : -640) + rnd() * (deck ? 1400 : 1280)) * k0);
+    if (!deck && Math.abs(s.position.z) < 160 * k0) s.position.z += Math.sign(s.position.z || 1) * 200 * k0;
+    s.userData.op = s.material.opacity; s.raycast = function () {}; CLOUDS.add(s);
+  }
+})();
+let skyNow = '';
+/* skin: Deckkraft der Aussenhaut. Ist sie durchsichtig, wird der Himmel zur Dämmerung ohne Wolken, damit Leitungen und Strömungspunkte gut zu sehen sind */
+function paintSky(redraw, skin) {
+  const th = document.documentElement.getAttribute('data-theme'), dark = th ? th === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const xr = Math.round(sstep(0.75, 0.25, skin == null ? 1 : skin) * 20) / 20, d = dark ? 1 : xr, key = d + '/' + xr;
+  if (key === skyNow) return; skyNow = key;
+  const c = {}; ['top', 'mid', 'hor', 'gnd'].forEach(k => { c[k] = lin(SKY.day[k]).lerp(lin(SKY.dusk[k]), d); });
+  const pos = skyGeo.attributes.position; for (let i = 0; i < pos.count; i++) { const k = skyAt(c, pos.getY(i) / SKYR); skyCol[i * 3] = k.r; skyCol[i * 3 + 1] = k.g; skyCol[i * 3 + 2] = k.b; }
+  skyGeo.attributes.color.needsUpdate = true; sunSpr.visible = d < 0.5;
+  const cc = new T.Color(SKY.day.cloud).lerp(new T.Color(SKY.dusk.cloud), d), fade = 1 - 0.88 * xr;
+  CLOUDS.children.forEach(s => { s.material.color.copy(cc); s.material.opacity = s.userData.op * fade; }); CLOUDS.visible = fade > 0.02;
+  if (redraw) dirty = true;
+}
+paintSky(false, 1);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => paintSky(true, S.skin));
+new MutationObserver(() => paintSky(true, S.skin)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 /* Fasst die Körper einer Gruppe zusammen, die dasselbe Material haben und sich nicht einzeln bewegen: weniger Zeichenaufrufe.
    Erfasst nur direkte Kinder ohne eigene Kinder; userData.keep schützt einzelne Körper. */
 function fuse(group) {
@@ -1975,9 +1998,10 @@ const LIGHTS = { nav: [], strobe: [], bcn: [], land: [], taxi: [] };
 })();
 /* Lichter schalten: t = Zeit in Sekunden für Beacon und Blitzlichter */
 function setLights(t) {
-  const b = E.bus, nav = b && E.sw.nav, bc = b && E.sw.bcn && (t % 1.15) < 0.13, sp = t % 1.3, st = b && E.sw.strobe && (sp < 0.05 || (sp > 0.15 && sp < 0.2));
-  LIGHTS.nav.forEach(g => { g.visible = nav; }); LIGHTS.bcn.forEach(g => { g.visible = bc; }); LIGHTS.strobe.forEach(g => { g.visible = st; });
-  LIGHTS.land.forEach(g => { g.visible = b && E.sw.land; }); LIGHTS.taxi.forEach(g => { g.visible = b && E.sw.taxi; });
+  const b = !!E.bus, sp = t % 1.3, want = { nav: b && E.sw.nav, bcn: b && E.sw.bcn && (t % 1.15) < 0.13, strobe: b && E.sw.strobe && (sp < 0.05 || (sp > 0.15 && sp < 0.2)), land: b && E.sw.land, taxi: b && E.sw.taxi };
+  let ch = false;                     // nur echte Wahrheitswerte: three.js zeichnet ein Objekt mit visible = undefined
+  for (const k in want) LIGHTS[k].forEach(g => { const v = !!want[k]; if (g.visible !== v) { g.visible = v; ch = true; } });
+  return ch;                          // geändert: das Bild muss neu gezeichnet werden, auch wenn sich sonst nichts bewegt
 }
 
 /* ---------- Steuerung: Seile, Stangen, Trimmung, Klappenantrieb ---------- */
@@ -2196,7 +2220,7 @@ const LESSONS = [
   { t: 'The Cessna 172 at a glance', s: 'Airframe, engine and where the systems are',
     b: '<p>The Cessna 172 Skyhawk is a four-seat, all-metal, high-wing aeroplane with a fixed tricycle landing gear. One piston engine drives a fixed-pitch propeller directly.</p><p>Everything in this model can be opened up. <b>Parts</b> switches systems on and off, <b>View</b> makes the skin transparent and cuts the engine open, and in <b>Run</b> you start the engine and work the controls.</p><ul><li><b>Structure:</b> semi-monocoque fuselage, strut-braced wing with two spars</li><li><b>Powerplant:</b> air-cooled four-cylinder Lycoming, 180 hp at 2700 RPM</li><li><b>Systems:</b> fuel by gravity from two wing tanks, 28-volt electrics, cable-operated controls, electric flaps, hydraulic brakes</li></ul>',
     x: 'Monocoque: the skin carries all the loads. Semi-monocoque: skin together with frames and stringers. Truss: a framework of tubes carries the loads and the covering carries none.',
-    acts: [['See-through', 'preset:xray'], ['Open the cowling', 'preset:engine'], ['Whole aircraft', 'preset:all']], set: { cam: CAMS.home, wide: true, run: 'idle' } },
+    acts: [['See-through', 'preset:xray'], ['Open the cowling', 'preset:engine'], ['Whole aircraft', 'preset:all']], set: { cam: CAMS.home, wide: true, run: 'off' } },          // beim Öffnen steht die Cessna ruhig da: Motor aus, keine Strömungen, keine Beschriftungen
 
   { g: 'The piston engine' },
   { t: 'Engine layout', s: 'Horizontally opposed, air-cooled, direct drive',
@@ -2583,7 +2607,7 @@ function applyVis() {
   const c = S.cut !== 'off', f = S.cut === 'full';
   cutCyl.constant = c ? 0.0006 : 1e3; cutCase.constant = f ? 0.0006 : 1e3;
   capMeshes.cyl.forEach(m => { m.visible = c && !isGhost(partOf(m)); }); capMeshes.kase.forEach(m => { m.visible = f && !isGhost(partOf(m)); });
-  dirty = true; syncList();
+  paintSky(false, S.skin); dirty = true; syncList();
 }
 let exAnim = null;
 function applyExplode() { EXP.forEach(n => n.o.position.copy(n.ex).multiplyScalar(S.explode)); }
@@ -2854,16 +2878,15 @@ function tick(dt) {
   setGas(E.th, E.running ? clamp(0.25 + E.ind, 0, 1) : 0, magL, magR, S.gas, E.rpm > 20 || S.motion === 'hand');
   if (E.starter) { startSpin.rotation.x -= dt * 25; moved = true; }
   ENG.position.y = E.rough > 0.3 && !S.pause ? (Math.random() - 0.5) * 0.004 * E.rough : 0;
-  setLights(tAnim);
+  const lit = setLights(tAnim);
   if (updateRunVisuals(dt)) moved = true;
   const fl = updateFlows(dt);
   if (exAnim) { exAnim.k = Math.min(1, exAnim.k + dt / 0.9); S.explode = lerp(exAnim.from, exAnim.to, sstep(0, 1, exAnim.k)); applyExplode(); if (exAnim.k >= 1) { exAnim = null; applyVis(); } syncView(); moved = true; }
   if (camAnim) { camAnim.k = Math.min(1, camAnim.k + dt / camAnim.dur); const e = sstep(0, 1, camAnim.k); camera.position.lerpVectors(camAnim.p0, camAnim.p1, e); controls.target.lerpVectors(camAnim.t0, camAnim.t1, e); if (camAnim.f0 !== camAnim.f1) { camera.fov = lerp(camAnim.f0, camAnim.f1, e); camera.updateProjectionMatrix(); } if (camAnim.k >= 1) camAnim = null; moved = true; }
   else if (camera.fov > FOV + 0.5 && camera.position.distanceTo(controls.target) > 1.6) { camera.fov = Math.max(FOV, camera.fov - dt * 60); camera.updateProjectionMatrix(); moved = true; }      // aus dem Cockpit herausgezoomt: wieder der normale Bildwinkel
   controls.update();
-  if (camera.position.y < GROUND + 0.06) camera.position.y = GROUND + 0.06;
   const blink = E.bus && (E.sw.bcn || E.sw.strobe);
-  if (moved || fl || dirty || blink || E.rpm > 1 || E.seq || E.flapMoving) { updateLabels(); renderer.render(scene, camera); dirty = false; }
+  if (moved || fl || dirty || blink || lit || E.rpm > 1 || E.seq || E.flapMoving) { updateLabels(); renderer.render(scene, camera); dirty = false; }
   syncRun(); drawCharts(); drawPanel();
 }
 function frame(now) { if (!running) return; requestAnimationFrame(frame); const dt = clamp((now - lastT) / 1000, 0, 0.25); lastT = now; tick(dt); }
