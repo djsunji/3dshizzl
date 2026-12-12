@@ -402,6 +402,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <ul class="specs" id="specs"></ul>
     <h3 class="ar-h3">About the model</h3>
     <p class="ar-intro">Teaching model with typical, rounded values for an Embraer E195-E2; not from a flight manual and <b>not for flight planning</b>.</p>
+    <p class="ar-intro">Take-off on runway 28 in Zurich, landing on runway 20 in Lisbon. Runways from OurAirports (position, length, width, displaced thresholds); markings and lights after ICAO Annex 14, simplified. In the view <b>Aircraft</b> the model shows the aircraft and the runway at their real size near the ground.</p>
   </div>
 </aside>
 </div>
@@ -913,7 +914,8 @@ const HS = (() => { const k = [0.06, 0.24, 0.4, 0.24, 0.06], a = Float32Array.fr
 function hAt(akm, ckm) {
   const fi = clamp((akm - A0) / CELL, 0, NA - 1.0001), fj = clamp((ckm + HALF) / CELL, 0, NC - 1.0001);
   const i = fi | 0, j = fj | 0, u = fi - i, v = fj - j, k = i * NC + j;
-  return (HS[k] * (1 - v) + HS[k + 1] * v) * (1 - u) + (HS[k + NC] * (1 - v) + HS[k + NC + 1] * v) * u;
+  const h = (HS[k] * (1 - v) + HS[k + 1] * v) * (1 - u) + (HS[k + NC] * (1 - v) + HS[k + NC + 1] * v) * u, f = flatK(akm, ckm);
+  return f ? h + (f[1] - h) * f[0] : h;
 }
 // Am Rand läuft das Gelände in 60 km weich auf Meereshöhe aus und geht in die flache Karte über (kein Block mehr)
 function taper(akm, ckm) { const e = Math.min(akm - A0, AEND - akm, HALF - Math.abs(ckm)), u = clamp(e / 60, 0, 1); return u * u * (3 - 2 * u); }
@@ -924,7 +926,10 @@ const PH = { clb: { n: 'Climb', c: '#0fa37f' }, crz: { n: 'Cruise', c: '#2563eb'
 const ACC = '#d6246e';
 const grp = ph => ph === 'to' ? 'clb' : ph;
 function st(d) {
-  d = clamp(d, 0, LNM);
+  if (d < 0 || d > LNM) { // Startlauf und Ausrollen auf der Piste: Geschwindigkeit wächst bzw. sinkt gleichmässig mit der Strecke
+    const s = st(clamp(d, 0, LNM)), k = d < 0 ? clamp(1 - d / D0, 0, 1) : clamp(1 - (d - LNM) / (DEND - LNM), 0.03, 1), v = (d < 0 ? s.cas : 135) * Math.sqrt(k);
+    return Object.assign(s, { cas: v, tas: v, gs: v, m: v / 661.5 });
+  }
   let i = Math.min(P.length - 2, Math.floor(d / 2)); while (i < P.length - 2 && P[i + 1].d < d) i++;
   const a = P[i], b = P[i + 1], u = b.d > a.d ? (d - a.d) / (b.d - a.d) : 0, L = k => a[k] + (b[k] - a[k]) * u;
   return { d, ft: L('ft'), cas: L('cas'), m: L('m'), tas: L('tas'), gs: L('gs'), t: L('t'), fu: L('fu'), fob: L('fob'), mass: L('mass'), ph: u < 0.5 ? a.ph : b.ph };
@@ -935,6 +940,55 @@ function lvl(s) { const useFl = s.d < LNM / 2 ? s.ft >= FP.TA[0] : s.ft >= 5000;
 const total = P[P.length - 1].t;
 const XO = [dAtFt(FP.XOVER), dAtFt(FP.XOVER_D, true)];
 
+/* ---------- Pisten und Bahn am Boden (Dejan 12.12.2026: «bei start landung noch die 3d piste einbauen») ----------
+   Pistenenden aus OurAirports (runways.csv, Dezember 2026), umgerechnet in den Streckenrahmen wie korridor.py:
+   km entlang des Grosskreises ab Zürich und km quer dazu (+ = rechts). Start auf Piste 28 in Zürich (276°, 34° rechts der Strecke),
+   Landung auf Piste 20 in Lissabon (202°, 28° links der Strecke; Piste 02 ginge nur mit einer Schleife um die Stadt).
+   Die Bahn biegt nach dem Start in einer Kurve auf die Strecke und vor dem Endanflug auf die verlängerte Pistenachse. */
+const RAD = Math.PI / 180, RE = 6371.0088, GA = [47.4647, 8.5492], GB = [38.7742, -9.1342];
+const gcB = (p, q) => { const a = p[0] * RAD, b = q[0] * RAD, l = (q[1] - p[1]) * RAD; return Math.atan2(Math.sin(l) * Math.cos(b), Math.cos(a) * Math.sin(b) - Math.sin(a) * Math.cos(b) * Math.cos(l)); };
+const gcD = (p, q) => { const a = p[0] * RAD, b = q[0] * RAD, h = Math.sin((b - a) / 2) ** 2 + Math.cos(a) * Math.cos(b) * Math.sin((q[1] - p[1]) * RAD / 2) ** 2; return 2 * Math.asin(Math.sqrt(h)); };
+const G12 = gcB(GA, GB);
+function toAC(p) { const d = gcD(GA, p), t = gcB(GA, p) - G12, xt = Math.asin(Math.sin(d) * Math.sin(t)); return [Math.acos(clamp(Math.cos(d) / Math.cos(xt), -1, 1)) * (Math.cos(t) < 0 ? -1 : 1) * RE, xt * RE]; }
+// n: Bezeichnung am Ende a und b, w: Breite m, dt: versetzte Schwelle (m) an den Enden a und b; use: in Betrieb, Richtung von b nach a
+const RWY = [
+  { apt: 0, n: ['10', '28'], p: [[47.4589005, 8.53746987], [47.4566002, 8.57044983]], w: 60, dt: [0, 0], use: 'dep' },
+  { apt: 0, n: ['14', '32'], p: [[47.483101, 8.53473], [47.4613, 8.56446]], w: 60, dt: [150, 0] },
+  { apt: 0, n: ['16', '34'], p: [[47.475601, 8.53595], [47.4454, 8.55673]], w: 60, dt: [0, 470] },
+  { apt: 1, n: ['02', '20'], p: [[38.765678, -9.144302], [38.797313, -9.127376]], w: 45, dt: [88, 597], use: 'arr' },
+];
+RWY.forEach(r => { r.a = toAC(r.p[0]); r.b = toAC(r.p[1]); const dx = r.b[0] - r.a[0], dz = r.b[1] - r.a[1]; r.len = Math.hypot(dx, dz); r.u = [dx / r.len, dz / r.len]; });
+const DEP = RWY.find(r => r.use === 'dep'), ARR = RWY.find(r => r.use === 'arr');
+const add2 = (p, u, k) => [p[0] + u[0] * k, p[1] + u[1] * k];
+const uD = [-DEP.u[0], -DEP.u[1]], uA = [-ARR.u[0], -ARR.u[1]], hD = Math.atan2(uD[1], uD[0]), hA = Math.atan2(uA[1], uA[0]);
+const ROLL = 1.3, ROLLOUT = 1.1;                       // km: Startlauf bis zum Abheben (E195-E2, 54 t), Ausrollen nach dem Aufsetzen
+const S0 = DEP.b, L0 = add2(S0, uD, ROLL);              // Beginn des Startlaufs (Schwelle 28), Abheben
+const THR = add2(ARR.b, uA, ARR.dt[1] / 1000), TD = add2(THR, uA, 0.45); // Schwelle 20 (versetzt), Aufsetzpunkt 450 m danach
+const D0 = -ROLL / NM, DEND = LNM + ROLLOUT / NM, DM = 16, DB = FP.GS_INT - 36;
+const FAP = add2(TD, uA, -(LNM - FP.GS_INT) * NM);      // Beginn des Endanflugs auf dem Gleitweg
+function herm(P0, d0, P1, d1, t) { // kubische Hermite-Kurve, Tangenten so lang wie die Sehne; liefert km entlang, km quer, Kurs
+  const c = Math.hypot(P1[0] - P0[0], P1[1] - P0[1]), t2 = t * t, t3 = t2 * t, h = [2 * t3 - 3 * t2 + 1, t3 - 2 * t2 + t, -2 * t3 + 3 * t2, t3 - t2], g = [6 * t2 - 6 * t, 3 * t2 - 4 * t + 1, -6 * t2 + 6 * t, 3 * t2 - 2 * t];
+  const f = (w, i) => w[0] * P0[i] + w[1] * c * d0[i] + w[2] * P1[i] + w[3] * c * d1[i];
+  return [f(h, 0), f(h, 1), Math.atan2(f(g, 1), f(g, 0))];
+}
+// Abflug: nach dem Abheben 1,5 NM geradeaus auf Pistenkurs, dann Linkskurve mit 3 km Radius (rund 15–20° Querneigung)
+// auf 3° zur Strecke hin, danach flach zurück auf die Strecke (bei DM)
+const DS = 1.5, R_TURN = 3, HX = -3 * RAD, P_DS = add2(L0, uD, DS * NM), CT = add2(P_DS, [Math.sin(hD), -Math.cos(hD)], R_TURN);
+const D_ARC = DS + R_TURN * (hD - HX) / NM, P_X = [CT[0] - R_TURN * Math.sin(HX), CT[1] + R_TURN * Math.cos(HX)];
+function posAt(d) { // Lage über Grund bei d NM: [km entlang, km quer, Kurs gegenüber der Strecke (rad, + = nach rechts)]
+  if (d <= 0) return [...add2(S0, uD, (d - D0) * NM), hD];
+  if (d <= DS) return [...add2(L0, uD, d * NM), hD];
+  if (d <= D_ARC) { const h = hD - (d - DS) * NM / R_TURN; return [CT[0] - R_TURN * Math.sin(h), CT[1] + R_TURN * Math.cos(h), h]; }
+  if (d < DM) return herm(P_X, [Math.cos(HX), Math.sin(HX)], [DM * NM, 0], [1, 0], (d - D_ARC) / (DM - D_ARC));
+  if (d <= DB) return [d * NM, 0, 0];
+  if (d < FP.GS_INT) return herm([DB * NM, 0], [1, 0], FAP, uA, (d - DB) / (FP.GS_INT - DB));
+  return [...add2(TD, uA, (d - LNM) * NM), hA];
+}
+// Flughäfen eben: im Umkreis der Pisten liegt das Gelände auf Platzhöhe, sonst stünden die Pisten in echter Grösse halb im Boden
+const APT = [0, 1].map(i => { const e = RWY.filter(r => r.apt === i).flatMap(r => [r.a, r.b]), c = [0, 1].map(j => e.reduce((s, p) => s + p[j], 0) / e.length);
+  const r0 = Math.max(...e.map(p => Math.hypot(p[0] - c[0], p[1] - c[1]))) + 1; return { c, r0, r1: r0 + 3, h: FP.elev[i] * 0.3048 }; });
+function flatK(akm, ckm) { for (const a of APT) { const r = Math.hypot(akm - a.c[0], ckm - a.c[1]); if (r < a.r1) { const u = clamp((r - a.r0) / (a.r1 - a.r0), 0, 1); return [1 - u * u * (3 - 2 * u), a.h]; } } return null; }
+
 /* ---------- Renderer, Szene, Kamera ---------- */
 let renderer;
 try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); }
@@ -942,10 +996,12 @@ catch (e) { fail(); throw e; }
 renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
 renderer.localClippingEnabled = true;
 const scene = new T.Scene();
+// Alles, was mit der Überhöhung mitgeht, liegt in «world»: in der Ansicht «Aircraft» wird es nahe am Boden auf echte Höhe gestaucht
+const world = new T.Group(); scene.add(world);
 scene.fog = new T.Fog(0xdce7f3, 200, 600);
 const camera = new T.PerspectiveCamera(34, 1, 0.3, 5000);
 const controls = new T.OrbitControls(camera, cv);
-controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 560; controls.minDistance = 2; controls.maxPolarAngle = Math.PI * 0.49; controls.zoomSpeed = 1.15;
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 560; controls.minDistance = 0.008; controls.maxPolarAngle = Math.PI * 0.49; controls.zoomSpeed = 1.15;
 // Sonne von der Zürcher Seite und von Südsüdost: in der Hauptansicht (Blick nach Südsüdost) kommt das Licht von oben links
 const SUN = new T.Vector3(-0.45, 0.66, -0.6).normalize(), SUN_CUT = new T.Vector3(-0.35, 0.8, 0.5).normalize();
 const hemi = new T.HemisphereLight(0xffffff, 0x7d7262, 0.85); scene.add(hemi);
@@ -986,16 +1042,16 @@ const tIdx = new Uint32Array((NA - 1) * (NC - 1) * 6);
 const terrGeo = new T.BufferGeometry();
 terrGeo.setAttribute('position', new T.BufferAttribute(tPos, 3)); terrGeo.setAttribute('uv', new T.BufferAttribute(tUv, 2)); terrGeo.setIndex(new T.BufferAttribute(tIdx, 1));
 // Farbe aus dem Bild (dort ist die Schummerung schon drin), dazu nur eine leichte Beleuchtung relativ zur Ebene: flache Flächen bleiben wie im Bild
-const terrU = T.UniformsUtils.merge([T.UniformsLib.fog, { uMap: { value: null }, uHas: { value: 0 }, uSun: { value: new T.Vector3() }, uRel: { value: 0.32 }, uTint: { value: new T.Color(1, 1, 1) } }]);
+const terrU = T.UniformsUtils.merge([T.UniformsLib.fog, { uMap: { value: null }, uHas: { value: 0 }, uSun: { value: new T.Vector3() }, uRel: { value: 0.32 }, uTint: { value: new T.Color(1, 1, 1) }, uDet: { value: null }, uCamP: { value: new T.Vector3() } }]);
 terrU.uSun.value.copy(SUN);
 const terrMat = new T.ShaderMaterial({
   uniforms: terrU, fog: true, clipping: true,
   vertexShader: `#include <common>
 #include <fog_pars_vertex>
 #include <clipping_planes_pars_vertex>
-varying vec2 vUv; varying vec3 vN;
+varying vec2 vUv; varying vec3 vN; varying vec3 vW;
 void main(){
-  vUv = uv; vN = normal;
+  vUv = uv; vN = normal; vW = (modelMatrix * vec4(position, 1.0)).xyz;
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mvPosition;
   #include <clipping_planes_vertex>
@@ -1004,19 +1060,22 @@ void main(){
   fragmentShader: `#include <common>
 #include <fog_pars_fragment>
 #include <clipping_planes_pars_fragment>
-uniform sampler2D uMap; uniform float uHas; uniform vec3 uSun; uniform float uRel; uniform vec3 uTint;
-varying vec2 vUv; varying vec3 vN;
+uniform sampler2D uMap; uniform float uHas; uniform vec3 uSun; uniform float uRel; uniform vec3 uTint; uniform sampler2D uDet; uniform vec3 uCamP;
+varying vec2 vUv; varying vec3 vN; varying vec3 vW;
 void main(){
   #include <clipping_planes_fragment>
   vec3 c = uHas > 0.5 ? texture2D(uMap, vUv).rgb : vec3(0.55, 0.6, 0.5);
+  // ganz nah (Start und Landung in echter Grösse): feine Struktur über dem groben Bild
+  float k = 1.0 - smoothstep(0.04, 0.5, distance(vW.xz, uCamP.xz));
+  if (k > 0.0) { float n = texture2D(uDet, vW.xz * 160.0).r * 0.55 + texture2D(uDet, vW.xz * 21.0).r * 0.45; c *= mix(1.0, 0.72 + n * 0.56, k); }
   float l = 1.0 + uRel * (dot(normalize(vN), uSun) - uSun.y);
   gl_FragColor = vec4(c * clamp(l, 0.55, 1.3) * uTint, 1.0);
   #include <fog_fragment>
 }`,
 });
-const terr = new T.Mesh(terrGeo, terrMat); scene.add(terr);
+const terr = new T.Mesh(terrGeo, terrMat); world.add(terr);
 function setTerrainY() {
-  for (let k = 0; k < NA * NC; k++) tPos[3 * k + 1] = yM(HS[k]) * TAP[k];
+  for (let i = 0; i < NA; i++) for (let j = 0; j < NC; j++) { const k = i * NC + j, f = flatK(A0 + i * CELL, -HALF + j * CELL); tPos[3 * k + 1] = yM(f ? HS[k] + (f[1] - HS[k]) * f[0] : HS[k]) * TAP[k]; }
   terrGeo.attributes.position.needsUpdate = true; terrGeo.computeVertexNormals(); terrGeo.computeBoundingSphere();
 }
 let toLoad = 2;
@@ -1026,11 +1085,11 @@ new T.TextureLoader().load('fp-relief.webp', t => { t.anisotropy = Math.min(8, r
 const mapW = MAP.nx * MAP.cell * SC, mapH = MAP.nz * MAP.cell * SC;
 const mapMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 8 });
 const mapMesh = new T.Mesh(new T.PlaneGeometry(mapW, mapH), mapMat);
-mapMesh.rotation.x = -Math.PI / 2; mapMesh.position.set(xOf(MAP.a0 - MAP.cell / 2) + mapW / 2, -0.03, 0); mapMesh.renderOrder = -5; mapMesh.visible = false; scene.add(mapMesh);
+mapMesh.rotation.x = -Math.PI / 2; mapMesh.position.set(xOf(MAP.a0 - MAP.cell / 2) + mapW / 2, -0.03, 0); mapMesh.renderOrder = -5; mapMesh.visible = false; world.add(mapMesh);
 new T.TextureLoader().load('fp-map.webp', t => { t.flipY = false; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); mapMat.map = t; mapMat.needsUpdate = true; mapMesh.visible = true; loaded(); }, undefined, loaded);
 /* Schnittfläche entlang der Strecke (nur in der Profilansicht) */
 const capMat = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide });
-const cap = new T.Mesh(new T.BufferGeometry(), capMat); cap.visible = false; scene.add(cap);
+const cap = new T.Mesh(new T.BufferGeometry(), capMat); cap.visible = false; world.add(cap);
 const CAPC = { top: new T.Color(), bot: new T.Color(), sea: new T.Color() };
 function buildCap() {
   const pos = [], col = [], idx = [], jm = (NC - 1) / 2;
@@ -1050,8 +1109,11 @@ function setCut(on) {
 }
 
 /* ---------- Bahn, Vorhang, Bodenspur, Marken, Höhenlinien ---------- */
-const pt3 = p => new T.Vector3(xOf(p.d * NM), yFt(p.ft), 0);
-const pathG = new T.Group(); scene.add(pathG);
+const pt3 = p => { const [a, c] = posAt(p.d); return new T.Vector3(xOf(a), yFt(p.ft), zOf(c)); };
+// Bahnpunkte alle 2 NM, nahe den Flughäfen alle 0,25 NM: dort biegt die Bahn von der Piste auf die Strecke und zurück
+const PD = (() => { const ds = new Set(P.map(p => p.d)); for (let d = 0.25; d < DM + 2; d += 0.25) ds.add(+d.toFixed(2)); for (let d = DB - 2; d < LNM; d += 0.25) ds.add(+d.toFixed(2));
+  return [...ds].sort((a, b) => a - b).map(d => P.find(p => p.d === d) || st(d)); })();
+const pathG = new T.Group(); world.add(pathG);
 let tubeR = 0.3;
 function buildPath() {
   for (const o of [...pathG.children]) { o.geometry.dispose(); pathG.remove(o); }
@@ -1059,7 +1121,7 @@ function buildPath() {
   const flush = () => { if (pts.length < 2) return; const curve = new T.CatmullRomCurve3(pts, false, 'centripetal'), n = Math.max(8, pts.length * 3);
     pathG.add(new T.Mesh(new T.TubeGeometry(curve, n, tubeR, 12, false), new T.MeshLambertMaterial({ color: PH[cur].c, emissive: PH[cur].c, emissiveIntensity: 0.45 })));
     const halo = new T.Mesh(new T.TubeGeometry(curve, n, tubeR * 2.2, 12, false), new T.MeshBasicMaterial({ color: PH[cur].c, transparent: true, opacity: 0.16, depthWrite: false })); halo.renderOrder = 2; pathG.add(halo); };
-  for (const p of P) { const g = grp(p.ph), v = pt3(p); if (g !== cur) { if (pts.length) { pts.push(v); flush(); } cur = g; pts = [v]; } else pts.push(v); }
+  for (const p of PD) { const g = grp(p.ph), v = pt3(p); if (g !== cur) { if (pts.length) { pts.push(v); flush(); } cur = g; pts = [v]; } else pts.push(v); }
   flush();
 }
 const curMat = new T.ShaderMaterial({
@@ -1068,21 +1130,22 @@ const curMat = new T.ShaderMaterial({
   vertexShader: 'attribute float aT; varying float vT; varying vec3 vC;\nvoid main(){ vT = aT; vC = color; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: 'uniform float uA; varying float vT; varying vec3 vC;\nvoid main(){ gl_FragColor = vec4(vC, uA * pow(vT, 1.25)); }',
 });
-const curtain = new T.Mesh(new T.BufferGeometry(), curMat); curtain.renderOrder = 1; scene.add(curtain);
+const curtain = new T.Mesh(new T.BufferGeometry(), curMat); curtain.renderOrder = 1; world.add(curtain);
 function buildCurtain() {
   const pos = [], col = [], at = [], idx = [];
-  P.forEach((p, n) => { const x = xOf(p.d * NM), c = new T.Color(PH[grp(p.ph)].c); pos.push(x, yFt(p.ft), 0, x, gY(p.d * NM, 0) + 0.02, 0); col.push(c.r, c.g, c.b, c.r, c.g, c.b); at.push(1, 0); if (n) { const a = 2 * n - 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } });
+  PD.forEach((p, n) => { const [a, q] = posAt(p.d), x = xOf(a), z = zOf(q), c = new T.Color(PH[grp(p.ph)].c); pos.push(x, yFt(p.ft), z, x, gY(a, q) + 0.02, z); col.push(c.r, c.g, c.b, c.r, c.g, c.b); at.push(1, 0); if (n) { const a = 2 * n - 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('aT', new T.Float32BufferAttribute(at, 1)); g.setIndex(idx);
   curtain.geometry.dispose(); curtain.geometry = g;
 }
 /* Bodenspur: gestrichelte weisse Linie auf dem Gelände unter der Bahn */
 const trackMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false });
-const trackG = new T.Mesh(new T.BufferGeometry(), trackMat); trackG.renderOrder = 1; scene.add(trackG);
+const trackG = new T.Mesh(new T.BufferGeometry(), trackMat); trackG.renderOrder = 1; world.add(trackG);
 function buildTrack() {
   const pos = [], idx = [], w = Math.max(0.05, tubeR * 0.5); let n = 0;
   for (let a = 4; a < LKM - 4; a += 20) {
     const b = Math.min(LKM - 4, a + 11), steps = Math.max(2, Math.ceil((b - a) / 2));
-    for (let s = 0; s <= steps; s++) { const u = a + (b - a) * s / steps, y = Math.max(gY(u, -w * 10), gY(u, 0), gY(u, w * 10)) + 0.03; pos.push(xOf(u), y, -w, xOf(u), y, w); if (s) { const q = n + 2 * s - 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } }
+    for (let s = 0; s <= steps; s++) { const [ak, ck, hd] = posAt((a + (b - a) * s / steps) / NM), nx = -Math.sin(hd) * w, nz = Math.cos(hd) * w, y = Math.max(gY(ak, ck - w * 10), gY(ak, ck), gY(ak, ck + w * 10)) + 0.03, X = xOf(ak), Z = zOf(ck);
+      pos.push(X - nx, y, Z - nz, X + nx, y, Z + nz); if (s) { const q = n + 2 * s - 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } }
     n += 2 * (steps + 1);
   }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
@@ -1096,25 +1159,25 @@ const MK = [
   { id: 'tod', d: FP.TOD, c: PH.des.c, t: 'Top of descent', s: Math.round(LNM - FP.TOD) + ' NM to go', p: 1 },
   { id: 'xod', d: XO[1], c: PH.des.c, t: 'Crossover FL' + Math.round(FP.XOVER_D / 100), s: `Mach ${SPD.des_m}, then ${SPD.des_cas} kt`, p: 2 },
   { id: 'fl100d', d: FP.FL100[1], c: PH.des.c, t: 'FL100', s: '250 kt below', p: 2 },
-  { id: 'gs', d: FP.GS_INT, c: PH.app.c, t: 'Glide path 3°', s: 'ILS runway 02', p: 2 },
+  { id: 'gs', d: FP.GS_INT, c: PH.app.c, t: 'Glide path 3°', s: 'ILS runway 20', p: 2 },
 ];
-const mkG = new T.Group(); scene.add(mkG);
+const mkG = new T.Group(); world.add(mkG);
 const dropMat = new T.LineDashedMaterial({ color: 0x0e1b2c, dashSize: 0.35, gapSize: 0.3, transparent: true, opacity: 0.4 });
 let mkR = 0.6, mkShow = null;
 function buildMarkers() {
   for (const o of [...mkG.children]) { o.traverse(c => c.geometry && c.geometry.dispose()); mkG.remove(o); }
   for (const m of MK) {
-    const s = st(m.d), x = xOf(m.d * NM), y = yFt(s.ft), g = new T.Group();
-    const ball = new T.Mesh(new T.SphereGeometry(mkR, 20, 14), new T.MeshBasicMaterial({ color: 0xffffff })); ball.position.set(x, y, 0); g.add(ball);
+    const s = st(m.d), [ak, ck] = posAt(m.d), x = xOf(ak), z = zOf(ck), y = yFt(s.ft), g = new T.Group();
+    const ball = new T.Mesh(new T.SphereGeometry(mkR, 20, 14), new T.MeshBasicMaterial({ color: 0xffffff })); ball.position.set(x, y, z); g.add(ball);
     const ring = new T.Mesh(new T.SphereGeometry(mkR * 1.5, 20, 14), new T.MeshBasicMaterial({ color: m.c })); ring.position.copy(ball.position); ring.renderOrder = -1; g.add(ring);
-    const ln = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(x, y - mkR * 1.5, 0), new T.Vector3(x, gY(m.d * NM, 0), 0)]), dropMat); ln.computeLineDistances(); g.add(ln);
+    const ln = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(x, y - mkR * 1.5, z), new T.Vector3(x, gY(ak, ck), z)]), dropMat); ln.computeLineDistances(); g.add(ln);
     m.g = g; g.visible = !mkShow || mkShow.includes(m.id); mkG.add(g);
   }
 }
 const LEVELS = [10000, 20000, 30000];
 const gridMat = new T.LineBasicMaterial({ color: 0x33404f, transparent: true, opacity: 0.3 });
 const tropoMat = new T.LineDashedMaterial({ color: 0x6d4bd6, dashSize: 1.4, gapSize: 0.9, transparent: true, opacity: 0.75 });
-const gridG = new T.Group(); scene.add(gridG);
+const gridG = new T.Group(); world.add(gridG);
 function buildGrid() {
   for (const o of [...gridG.children]) { o.geometry.dispose(); gridG.remove(o); }
   const xa = xOf(0) - 3, xb = xOf(LKM) + 3;
@@ -1164,16 +1227,141 @@ function poseE195(c) { // wie update() der E195-Seite, aber sofort
 }
 let planeS = 2, pilot = null; // pilot: Versatz der Kamera zum Flugzeug in der Ansicht «Aircraft»
 const fl = { d: 512, play: false };
+/* ---------- Pisten in echter Grösse: Markierungen und Befeuerung wie im Modell «piste» (ICAO Annex 14, vereinfacht) ---------- */
+const PM = 0.0001; // 1 m in Einheiten des Modells (1 km = 0,1)
+const rnd = (a, b) => a + Math.random() * (b - a);
+function cnvT(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; }
+const speck = (base, col, n) => (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { x.fillStyle = col(); x.fillRect(Math.random() * w, Math.random() * h, rnd(1, 2.6), rnd(1, 2.6)); } };
+const RT = {
+  asph: cnvT(256, 256, speck('#3e4146', () => { const v = rnd(44, 86) | 0; return `rgba(${v},${v},${v + 4},.55)`; }, 6500)),
+  rub: cnvT(512, 64, (x, w, h) => { for (let i = 0; i < 1100; i++) { const y = h / 2 + (Math.random() + Math.random() + Math.random() - 1.5) * h * 0.45; x.fillStyle = `rgba(12,12,14,${rnd(0.05, 0.16)})`; x.fillRect(Math.random() * w, y, rnd(20, 140), rnd(1, 3)); } }),
+  glow: cnvT(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, 1], [0.1, 1], [0.22, 0.72], [0.4, 0.27], [0.66, 0.08], [1, 0]].forEach(([s, a]) => g.addColorStop(s, `rgba(255,255,255,${a})`)); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }),
+  shadow: cnvT(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.55, 'rgba(0,0,0,0.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }),
+  det: cnvT(256, 256, speck('#808080', () => { const v = rnd(70, 190) | 0; return `rgba(${v},${v},${v},.5)`; }, 9000)),
+};
+[RT.asph, RT.det].forEach(t => { t.wrapS = t.wrapT = T.RepeatWrapping; });
+terrU.uDet.value = RT.det;
+// flache Schichten mit polygonOffset sauber übereinander (Gras, Schulter, Belag, Abrieb, Farbe)
+// Pistenflächen schreiben keine Tiefe und liegen in Schichten (renderOrder k) über dem Gelände: so verdecken sie die Lichter
+// in der Ferne nicht (polygonOffset zieht flach gesehene Flächen weit nach vorn); das Flugzeug verdeckt sie weiterhin
+const lamb = (c, k, o) => { const m = new T.MeshLambertMaterial(Object.assign({ color: c, polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -4 * k, depthWrite: false }, o || {})); m.userData.ro = k; return m; };
+const RM = { sh: lamb(0x5c5f65, 2), rwy: lamb(0xffffff, 3, { map: RT.asph }), rub: lamb(0xffffff, 4, { map: RT.rub, transparent: true, depthWrite: false }), white: lamb(0xf2f2f2, 5) };
+const NUMT = {};
+function drawNum(c, s) { const x = c.getContext('2d'), w = c.width, h = c.height; x.clearRect(0, 0, w, h); x.font = '700 400px "Barlow Condensed","Arial Narrow",Arial,sans-serif';
+  const m = x.measureText(s), a = m.actualBoundingBoxAscent || 300, d = m.actualBoundingBoxDescent || 0; x.save(); x.fillStyle = '#fff'; x.translate(w / 2, h / 2); x.scale(w * 0.94 / m.width, h * 0.96 / (a + d)); x.textAlign = 'center'; x.fillText(s, 0, (a - d) / 2); x.restore(); }
+function numMat(s) { if (!NUMT[s]) { const c = document.createElement('canvas'); c.width = 500; c.height = 600; drawNum(c, s); const t = new T.CanvasTexture(c); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); NUMT[s] = { c, t, m: lamb(0xf2f2f2, 5, { map: t, transparent: true, depthWrite: false }) }; } return NUMT[s].m; }
+// Ziffern in Barlow Condensed: die Schrift kommt erst nach dem Laden, dann neu zeichnen
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const s in NUMT) { drawNum(NUMT[s].c, s); NUMT[s].t.needsUpdate = true; } dirty = true; });
+function quads(q, mat, s) { // Vierecke in der Ebene (x, z in m), nach oben gerichtet
+  const p = [], u = [], t = (a, b, c) => { if ((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) < 0) [b, c] = [c, b]; for (const v of [a, b, c]) { p.push(v[0], 0, v[1]); u.push(v[0] * s, v[1] * s); } };
+  for (let i = 0; i < q.length; i += 8) { const v = [[q[i], q[i + 1]], [q[i + 2], q[i + 3]], [q[i + 4], q[i + 5]], [q[i + 6], q[i + 7]]]; t(v[0], v[1], v[2]); if (v[3][0] !== v[2][0] || v[3][1] !== v[2][1]) t(v[0], v[2], v[3]); }
+  const g = new T.BufferGeometry(), n = new Float32Array(p.length); for (let i = 1; i < n.length; i += 3) n[i] = 1;
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2));
+  const m = new T.Mesh(g, mat); m.renderOrder = mat.userData.ro || 0; return m;
+}
+const rc = (q, x0, x1, z0, z1) => q.push(x0, z0, x1, z0, x1, z1, x0, z1);
+const sg = (q, x0, z0, x1, z1, w) => { const dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2; q.push(x0 + nx, z0 + nz, x1 + nx, z1 + nz, x1 - nx, z1 - nz, x0 - nx, z0 - nz); };
+// Leuchtpunkte: heller Kern, weicher Hof; Grösse in Metern, auf dem Bildschirm begrenzt
+const LC = { w: 0xfff0c8, y: 0xffaa1e, r: 0xff2b18, g: 0x20ff6e };
+function glowMat(size, minPx, maxPx) {
+  const m = new T.PointsMaterial({ size: size * PM, map: RT.glow, vertexColors: true, transparent: true, depthWrite: false, blending: T.AdditiveBlending, sizeAttenuation: true, fog: false });
+  // Lichter 0,5 % näher zur Kamera rücken (gleicher Bildort): sonst verschwinden sie in der Ferne im Pistenbelag, auf dem sie liegen
+  m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n\tmvPosition.xyz *= 0.995;\n\tgl_Position = projectionMatrix * mvPosition;')
+    .replace('if ( isPerspective ) gl_PointSize *= ( scale / - mvPosition.z );', `if ( isPerspective ) gl_PointSize = clamp( gl_PointSize * ( scale / - mvPosition.z ), ${minPx.toFixed(1)}, ${maxPx.toFixed(1)} );`); };
+  return m;
+}
+const LM = glowMat(4, 3, 16), PAM = glowMat(6, 4, 20);
+function pts(list, mat) { const n = list.length, p = new Float32Array(n * 3), c = new Float32Array(n * 3), k = new T.Color();
+  list.forEach((l, i) => { p.set([l[0], l[1], l[2]], 3 * i); k.setHex(l[3]); c.set([k.r, k.g, k.b], 3 * i); });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3));
+  const o = new T.Points(g, mat); o.renderOrder = 6; o.frustumCulled = false; return o; }
+const PAPI_A = [3.5, 3 + 10 / 60, 2 + 50 / 60, 2.5]; // Einstellwinkel, Einheit an der Piste zuerst
+function buildRunway(r) { // Piste in Metern: x von Ende a nach Ende b, z quer (+ = rechts mit Blick nach b), y oben
+  const g = new T.Group(), L = r.len * 1000, W = r.w, H = W / 2, SH = 7.5; let q;
+  q = []; rc(q, 0, L, H, H + SH); rc(q, 0, L, -H - SH, -H); g.add(quads(q, RM.sh, 0.025));
+  q = []; rc(q, 0, L, -H, H); g.add(quads(q, RM.rwy, 1 / 20));
+  const E = [{ x: r.dt[0], s: 1, n: r.n[0], dt: r.dt[0] }, { x: L - r.dt[1], s: -1, n: r.n[1], dt: r.dt[1] }]; // Schwellen; s zeigt ins Pisteninnere
+  const X = (e, a, b) => e.s > 0 ? [e.x + a, e.x + b] : [e.x - b, e.x - a];
+  const ns = W >= 60 ? 8 : 6, half = Math.min(H - 3, 27), gap = half / ns - 1.8;
+  q = [];
+  for (const e of E) {
+    for (let k = 0; k < ns; k++) { const z0 = gap + k * (1.8 + gap); for (const sd of [1, -1]) rc(q, ...X(e, 6, 36), Math.min(sd * z0, sd * (z0 + 1.8)), Math.max(sd * z0, sd * (z0 + 1.8))); }
+    for (const sd of [1, -1]) rc(q, ...X(e, 400, 460), Math.min(sd * 9, sd * 19), Math.max(sd * 9, sd * 19));
+    for (const p of [150, 300, 600, 750, 900]) for (const sd of [1, -1]) rc(q, ...X(e, p, p + 22.5), Math.min(sd * 9, sd * 12), Math.max(sd * 9, sd * 12));
+    if (e.dt > 0) { // versetzte Schwelle: Querbalken, davor Pfeile auf der Achse
+      rc(q, ...X(e, -1.8, 0), -H + 1, H - 1);
+      for (let a = 20; a + 40 < e.dt; a += 60) { const tip = e.x - e.s * a; sg(q, tip - e.s * 30, 0, tip - e.s * 2, 0, 0.9); sg(q, tip, 0, tip - e.s * 10, 3.6, 0.9); sg(q, tip, 0, tip - e.s * 10, -3.6, 0.9); }
+    }
+  }
+  const c0 = E[0].x + 69, c1 = E[1].x - 69, nc = Math.floor((c1 - c0 + 20) / 50), off = c0 + ((c1 - c0 + 20) - nc * 50) / 2;
+  for (let i = 0; i < nc; i++) { const x = off + i * 50; rc(q, x, x + 30, -0.45, 0.45); }
+  rc(q, 0, L, H - 0.9, H); rc(q, 0, L, -H, -H + 0.9);
+  g.add(quads(q, RM.white, 0.025));
+  for (const e of E) {
+    const m = new T.Mesh(new T.PlaneGeometry(7.6, 9), numMat(e.n)); m.rotation.set(-Math.PI / 2, 0, e.s > 0 ? -Math.PI / 2 : Math.PI / 2); m.position.set(e.x + e.s * 52.5, 0, 0); m.renderOrder = 5; g.add(m);
+    const pg = new T.PlaneGeometry(750, W * 0.62); pg.rotateX(-Math.PI / 2); pg.translate(e.x + e.s * 625, 0, 0); const rm = new T.Mesh(pg, RM.rub); rm.renderOrder = 4; g.add(rm);
+  }
+  if (r.use) { // in Betrieb, Richtung von b nach a: Befeuerung wie bei einer Präzisionspiste
+    const LT = [], add = (x, y, z, c) => LT.push([x, y, z, c]), tb = E[1].x;
+    for (let x = 60; x < L; x += 60) for (const sd of [1, -1]) add(x, 0.35, sd * (H + 1), x <= 600 ? LC.y : LC.w); // Rand, die letzten 600 m gelb
+    let k = 0; for (let x = L - 7.5; x > 0; x -= 15, k++) add(x, 0.04, 0.6, x <= 300 ? LC.r : x <= 900 ? (k % 2 ? LC.r : LC.w) : LC.w); // Achse, Ende rot-weiss, dann rot
+    if (r.use === 'arr') for (let a = 60; a <= 900; a += 60) for (const sd of [1, -1]) for (const o of [9, 10.5, 12]) add(tb - a, 0.04, sd * o, LC.w); // Aufsetzzone
+    for (let a = 30; a <= 900; a += 30) for (const o of [-2, -1, 0, 1, 2]) add(tb + a, tb + a > L ? 1 : 0.04, o, LC.w); // Anflug: Barretten bis 900 m
+    for (const sd of [1, -1]) for (let o = 4.5; o <= 15; o += 1.5) add(tb + 300, tb + 300 > L ? 1 : 0.04, sd * o, LC.w); // Querbalken bei 300 m
+    for (let i = 0, n = Math.round(W / 3); i <= n; i++) add(0.3, 0.04, -H + i * W / n, LC.r); // Pistenende a: rot
+    g.add(pts(LT, LM));
+    const thr = [], end = []; for (let i = 0, n = Math.round(W / 3); i <= n; i++) { const z = -H + i * W / n; thr.push([tb + 0.3, 0.04, z, LC.g]); end.push([L - 0.3, 0.04, z, LC.r]); }
+    r.thrL = pts(thr, LM); r.endL = pts(end, LM); r.tb = tb; g.add(r.thrL, r.endL); // Schwelle grün von aussen, Pistenende b rot von innen
+    r.papi = pts(PAPI_A.map((a, i) => [tb - 330, 0.9, H + 15 + i * 9, LC.r]), PAM); g.add(r.papi); // PAPI links, 330 m nach der Schwelle
+    const pk = [tb - 330, H + 15 + 13.5]; r.papiAC = [r.a[0] + (r.u[0] * pk[0] - r.u[1] * pk[1]) / 1000, r.a[1] + (r.u[1] * pk[0] + r.u[0] * pk[1]) / 1000];
+  }
+  g.position.set(xOf(r.a[0]), 0, zOf(r.a[1])); g.rotation.y = Math.atan2(-r.u[1], r.u[0]); g.scale.setScalar(PM);
+  r.obj = g; r.mid = new T.Vector3(xOf((r.a[0] + r.b[0]) / 2), 0, zOf((r.a[1] + r.b[1]) / 2)); scene.add(g);
+}
+RWY.forEach(buildRunway);
+// Schatten unter dem Flugzeug, nahe am Boden
+const shadow = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: RT.shadow, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }));
+shadow.rotation.order = 'YXZ'; shadow.visible = false; scene.add(shadow);
+const lp = new T.Vector3(), pcol = new T.Color();
+function updRunways() {
+  const exE = EX * world.scale.y, s = st(fl.d), [ak, ck] = posAt(fl.d);
+  for (const r of RWY) {
+    const y = FP.elev[r.apt] * KFT * SC * exE + 0.3 * PM; r.obj.position.y = y; r.mid.y = y;
+    r.obj.visible = camera.position.distanceTo(r.mid) < 9;
+    if (!r.obj.visible || !r.use) continue;
+    r.obj.updateMatrixWorld(); lp.copy(camera.position); r.obj.worldToLocal(lp);
+    r.thrL.visible = lp.x > r.tb; r.endL.visible = lp.x < r.len * 1000 - 0.3;
+    // PAPI: Höhenwinkel des Flugzeugs über der Anlage; Einheit weiss, wenn das Flugzeug höher ist als ihr Einstellwinkel
+    const hm = Math.hypot(ak - r.papiAC[0], ck - r.papiAC[1]) * 1000, el = Math.atan2((s.ft - FP.elev[r.apt]) * 0.3048 - 0.9, Math.max(hm, 1)) / RAD;
+    const c = r.papi.geometry.attributes.color; PAPI_A.forEach((a, i) => { pcol.setHex(r.use === 'arr' ? (el > a ? LC.w : LC.r) : (i < 2 ? LC.r : LC.w)); c.setXYZ(i, pcol.r, pcol.g, pcol.b); }); c.needsUpdate = true;
+  }
+}
+
+/* Ansicht «Aircraft»: am Boden und bis 1000 ft über dem Platz alles in echter Grösse (Flugzeug, Piste, Höhe ohne Überhöhung);
+   bis 15 000 ft wächst die Darstellung stetig in die Reiseflug-Ansicht (Flugzeug gross, Höhe 6-fach). Die Kamera bleibt gleich weit
+   hinter dem Flugzeug, gemessen in Flugzeuglängen. Z.s: 0 = echt … 1 = Reiseflug; Z.f: Grösse von Flugzeug und Kameraabstand; Z.r: Anteil der Überhöhung */
+const PS_REAL = PM / K195, ZH0 = 1000, ZH1 = 15000;
+const Z = { s: 1, f: 1, r: 1 };
+function zoomS(s, d) { const h = d <= 0 || d >= LNM ? 0 : s.ft - FP.elev[d < LNM / 2 ? 0 : 1], u = clamp(Math.log(Math.max(h, ZH0) / ZH0) / Math.log(ZH1 / ZH0), 0, 1); return u * u * (3 - 2 * u); }
+function setZoom(S) { Z.s = S; Z.f = Math.pow(PS_REAL / PILOT_S, 1 - S); Z.r = (1 + (EX - 1) * S) / EX; world.scale.y = Z.r; }
+plane.rotation.order = 'YZX'; // Kurs, dann Längsneigung, dann Querneigung
 function placePlane() {
-  const s = st(fl.d), a = st(fl.d - 1.5), b = st(fl.d + 1.5), c = configAt(s), air = smooth(c.h, 0, 300);
+  const s = st(fl.d), a = st(fl.d - 1.5), b = st(fl.d + 1.5), c = configAt(s), air = smooth(c.h, 0, 300), [ak, ck, hd] = posAt(fl.d);
   poseE195(c);
-  // am Boden stehen die Räder auf der Piste und die Nase ist waagrecht; in der Luft liegt die Bahn in der Rumpfmitte
-  plane.position.set(xOf(s.d * NM), yFt(s.ft) + (1 - air) * WHEEL * K195 * planeS, 0);
-  plane.rotation.set(0, 0, air * Math.atan2(yFt(b.ft) - yFt(a.ft), (b.d - a.d) * NM * SC));
+  if (pilot) { setZoom(zoomS(s, fl.d)); planeS = PILOT_S * Z.f; }
+  // Längsneigung aus der Bahn (mit der Überhöhung), nahe am Boden dazu der Anstellwinkel; Querneigung aus der Kurve
+  const pitch = air * (Math.atan2((yFt(b.ft) - yFt(a.ft)) * Z.r, (b.d - a.d) * NM * SC) + (1 - Z.s) * 5 * RAD);
+  const v = s.tas * 0.5144, kap = (posAt(fl.d + 0.2)[2] - posAt(fl.d - 0.2)[2]) / (0.4 * NM * 1000), bank = air * clamp(Math.atan(v * v * kap / 9.81), -0.45, 0.45);
+  // am Boden stehen die Räder auf der Piste; in der Luft liegt die Bahn in der Rumpfmitte
+  plane.position.set(xOf(ak), yFt(s.ft) * Z.r + (1 - air) * WHEEL * K195 * planeS, zOf(ck));
+  plane.rotation.set(bank, -hd, pitch);
   plane.scale.setScalar(planeS);
+  // Schatten unter dem Flugzeug, solange es nahe am Boden und in echter Grösse ist
+  const sh = pilot && Z.s < 0.2 ? (1 - smooth(c.h, 0, 400)) * (1 - Z.s / 0.2) : 0; shadow.visible = sh > 0.01;
+  if (shadow.visible) { shadow.material.opacity = sh; shadow.position.set(plane.position.x, gY(ak, ck) * Z.r + 0.4 * PM, plane.position.z); shadow.rotation.set(-Math.PI / 2, -hd, 0); shadow.scale.set(44 * PM * planeS / PS_REAL, 36 * PM * planeS / PS_REAL, 1); }
   if (pilot && !tw) { const [cp, ct] = pilotCam(); camera.position.copy(cp); controls.target.copy(ct); }
   hud(s);
-  $('#pos').value = Math.round(fl.d); $('#posOut').textContent = Math.round(fl.d) + ' NM';
+  $('#pos').value = Math.round(fl.d); $('#posOut').textContent = Math.round(clamp(fl.d, 0, LNM)) + ' NM';
   chartPos(s);
   dirty = true;
 }
@@ -1181,7 +1369,7 @@ function placePlane() {
 /* ---------- Beschriftungen ---------- */
 const labels = $('#labels'), L = [];
 function mkLabel(html, cls, get, extra) { const d = document.createElement('div'); d.className = 'lbl' + (cls ? ' ' + cls : ''); d.innerHTML = html; labels.appendChild(d); const o = Object.assign({ d, get }, extra || {}); L.push(o); return o; }
-MK.forEach(m => { m.lbl = mkLabel(`${m.t}<small>${m.s}</small>`, 'mk', () => new T.Vector3(xOf(m.d * NM), yFt(st(m.d).ft) + mkR * 1.5, 0), { mk: m }); m.lbl.d.style.setProperty('--c', m.c); });
+MK.forEach(m => { m.lbl = mkLabel(`${m.t}<small>${m.s}</small>`, 'mk', () => { const [ak, ck] = posAt(m.d); return new T.Vector3(xOf(ak), yFt(st(m.d).ft) + mkR * 1.5, zOf(ck)); }, { mk: m }); m.lbl.d.style.setProperty('--c', m.c); });
 F.airports.forEach(a => { a.lbl = mkLabel(`${a.name}<small>${a.icao} · ${a.altn ? 'alternate' : fmt(a.icao === 'LSZH' ? FP.elev[0] : FP.elev[1]) + ' ft'}</small>`, a.altn ? 'ap altn' : 'ap', () => new T.Vector3(xOf(a.at), gY(a.at, a.xt) + 0.15, zOf(a.xt)), { apt: a }); });
 const CITIES = ['Geneva', 'Lyon', 'Toulouse', 'Bordeaux', 'Bilbao', 'Madrid'];
 CITIES.forEach(n => { const [ak, ck] = F.places[n]; mkLabel(n, 'city', () => new T.Vector3(xOf(ak), gY(ak, ck) + 0.1, zOf(ck)), { place: { ak, ck } }); });
@@ -1194,7 +1382,7 @@ const nmL = []; for (let n = 0; n <= 900; n += 100) nmL.push(mkLabel(n + ' NM', 
 ['Geneva', 'Lyon', 'Clermont-Ferrand', 'Biarritz', 'Burgos', 'Valladolid', 'Salamanca'].forEach(n => { const [ak] = F.places[n]; mkLabel(n, 'trk', () => new T.Vector3(xOf(ak), BASE - 0.7, 0), { axis: true, trk: true }); });
 F.airports.filter(a => !a.altn).forEach(a => mkLabel(`<b>${a.name}</b>`, 'trk', () => new T.Vector3(xOf(a.at), BASE - 0.7, 0), { aptAx: true }));
 /* Ausweichflugplatz: Durchstarten in Lissabon, dann nach Porto (Alternate fuel) */
-const altnG = new T.Group(); altnG.visible = false; scene.add(altnG);
+const altnG = new T.Group(); altnG.visible = false; world.add(altnG);
 function buildAltn() {
   for (const o of [...altnG.children]) { o.geometry.dispose(); altnG.remove(o); }
   const A = F.airports.find(a => a.icao === 'LPPT'), B = F.airports.find(a => a.altn), pts = [];
@@ -1274,8 +1462,8 @@ const LESSONS = [
 <p>Heights are stretched 20 times, in the profile view 30 times: otherwise the cruise at 11.6 km would be a thin line over 1724 km.</p>`, acts: [['over', 'Overview'], ['prof', 'Profile']],
     x: 'In flight planning the climb and the descent are taken from tables or graphs (time, fuel and distance). The cruise is what remains of the distance between top of climb and top of descent.',
     q: { q: 'In which phase does the aircraft burn the most fuel per hour?', a: ['Take-off and climb', 'Cruise', 'Descent'], c: 0, why: 'Take-off and climb need high thrust. The cruise needs much less, and the descent is flown with the thrust levers near idle.' } },
-  { t: 'Take-off and climb to FL100', s: '250 kt below FL100', set: { view: 'climb', d: 12 },
-    b: `<p>After take-off the ${AC} climbs at 250 kt CAS. The crew retracts the gear after lift-off and the flaps by about 3000 ft above the airport. Below FL100 the usual speed limit in Europe is 250 kt; the flight management system uses it as its default.</p><p>Passing the transition altitude of Zurich (7000 ft) the crew sets 1013.25 hPa. From now on the height is a flight level.</p>`,
+  { t: 'Take-off and climb to FL100', s: '250 kt below FL100', set: { view: 'climb', d: 12 }, acts: [['fly:to', 'Watch the take-off']],
+    b: `<p>The ${AC} takes off from runway 28, turns left towards the south-west and climbs at 250 kt CAS. The crew retracts the gear after lift-off and the flaps by about 3000 ft above the airport. Below FL100 the usual speed limit in Europe is 250 kt; the flight management system uses it as its default.</p><p>Passing the transition altitude of Zurich (7000 ft) the crew sets 1013.25 hPa. From now on the height is a flight level.</p>`,
     x: 'SERA Appendix 4: at most 250 kt IAS below 10,000 ft AMSL in airspace classes D, E, F and G, and for VFR flights also in class C. Classes A and B, and IFR flights in class C, have no SERA speed limit; departure procedures and ATC often set one.',
     q: { q: 'Under SERA, an IFR flight in class D airspace below 10,000 ft AMSL may fly at most …', a: ['250 kt IAS', '250 kt groundspeed', 'any speed'], c: 0, why: 'SERA Appendix 4: 250 kt IAS below 10,000 ft AMSL in classes D to G (VFR also in class C).' } },
   { t: 'Climb: first CAS, then Mach', s: 'Crossover at FL' + Math.round(FP.XOVER / 100), set: { view: 'climb', d: Math.round(XO[0]) },
@@ -1299,8 +1487,8 @@ const LESSONS = [
     b: `<p>The descent starts at Mach ${SPD.des_m}. Lower down the same Mach means more CAS: at about FL${Math.round(FP.XOVER_D / 100)} Mach ${SPD.des_m} equals ${SPD.des_cas} kt. Below it the aircraft descends at ${SPD.des_cas} kt and slows to 250 kt before FL100.</p>`,
     x: 'The relation between CAS and Mach depends only on pressure. So the crossover altitude depends only on the CAS and Mach chosen, not on the temperature or the mass.',
     q: { q: 'The aircraft descends at constant Mach. What does the CAS do?', a: ['It increases', 'It stays the same', 'It decreases'], c: 0, why: 'Lower down the air pressure is higher, so the same Mach number means a higher CAS.' } },
-  { t: 'Approach and landing', s: 'ILS runway 02 at Lisbon', set: { view: 'desc', d: FP.GS_INT },
-    b: `<p>About 10 NM out, 3000 ft above the airport, the aircraft intercepts the 3° glide path: about 300 ft per NM. The flaps come out in steps, the gear goes down at about 2000 ft above the airport, and the ${AC} lands with full flaps at about 130 kt.</p>`,
+  { t: 'Approach and landing', s: 'ILS runway 20 at Lisbon', set: { view: 'desc', d: FP.GS_INT }, acts: [['fly:app', 'Watch the landing']],
+    b: `<p>About 10 NM out, 3000 ft above the airport, the aircraft intercepts the 3° glide path of runway 20: about 300 ft per NM. The flaps come out in steps, the gear goes down at about 2000 ft above the airport, and the ${AC} lands with full flaps at about 130 kt.</p><p>The threshold of runway 20 is displaced: the arrows mark a part of the runway that may be used for take-off and for the landing roll from the other direction, but not for touching down.</p>`,
     x: 'Rate of descent on a 3° glide path ≈ 5 × groundspeed: at 140 kt about 700 ft/min. With a tailwind the groundspeed and the rate of descent are higher.',
     q: { q: 'Groundspeed 140 kt on a 3° glide path. About what rate of descent?', a: ['420 ft/min', '700 ft/min', '1400 ft/min'], c: 1, why: 'Rule of thumb: 5 × groundspeed = 5 × 140 = 700 ft/min.' } },
   { g: 'Fuel and mass' },
@@ -1319,11 +1507,14 @@ function buildLessons() {
   let i = 0;
   $('#lessons').innerHTML = LESSONS.map(l => l.g ? `<p class="lgrp">${l.g}</p>` : (() => { const k = i++; return `<div class="lc" data-l="${k}"><button type="button" aria-expanded="false"><span class="n">${k + 1}</span><span><b>${l.t}</b><small>${l.s}</small></span></button><div class="lb">${l.b}${l.acts ? `<div class="acts">${l.acts.map(([v, n]) => `<button type="button" class="btn" data-go="${v}">${n}</button>`).join('')}</div>` : ''}${l.x ? `<div class="ar-exam"><b>Exam tip</b> ${l.x}</div>` : ''}${l.q ? `<div class="quiz"><p class="q">${l.q.q}</p>${l.q.a.map((a, j) => `<button type="button" data-j="${j}">${a}</button>`).join('')}<p class="why"></p></div>` : ''}</div></div>`; })()).join('');
   $$('.lc>button').forEach(b => b.addEventListener('click', () => { const k = +b.parentNode.dataset.l; openLesson(curLes === k ? -1 : k); }));
-  $$('.lc [data-go]').forEach(b => b.addEventListener('click', () => { const g = b.dataset.go; if (g.startsWith('tab:')) Rahmen.show(g.slice(4), true); else go(g); }));
+  $$('.lc [data-go]').forEach(b => b.addEventListener('click', () => { const g = b.dataset.go; if (g.startsWith('tab:')) Rahmen.show(g.slice(4), true); else if (g.startsWith('fly:')) fly(g.slice(4)); else go(g); }));
   $$('.quiz').forEach(q => { const Q = lessonItems[+q.closest('.lc').dataset.l].q;
     q.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const j = +b.dataset.j;
       q.querySelectorAll('button').forEach(x => { x.disabled = true; const jj = +x.dataset.j; if (jj === Q.c) x.classList.add('ok'); else if (jj === j) x.classList.add('bad'); });
       q.querySelector('.why').innerHTML = (j === Q.c ? '<b>Right.</b> ' : '<b>Not quite.</b> ') + Q.why; })); });
+}
+function fly(w) { // Start oder Landung in der Ansicht «Aircraft» abspielen, ab Beginn des Startlaufs bzw. ab dem Gleitweg
+  fl.d = w === 'to' ? D0 : FP.GS_INT; go('pilot'); fl.play = true; $('#playBtn').textContent = 'Pause';
 }
 function openLesson(k) {
   curLes = k;
@@ -1364,11 +1555,10 @@ function go(id) {
     setCut(false); trackG.visible = false; gridOn = false; gridG.visible = false; altnG.visible = false; setMk(['toc', 'step', 'tod']); refEnd = false; scaleL.forEach(o => o.d.classList.remove('end'));
     // weniger überhöht als die Übersicht: sonst steigt das Flugzeug nach dem Start fast senkrecht
     if (!exTouched && EX !== PILOT_EX) setExag(PILOT_EX);
-    planeS = PILOT_S; placePlane();
-    pilot = { off: new T.Vector3(-6.4, 2.3, 2.4), look: new T.Vector3(6, -1.2, -0.4) }; curtain.visible = false;
-    [p, t] = pilotCam();
+    pilot = { off: new T.Vector3(-6.4, 2.3, 2.4), look: new T.Vector3(6, -1.2, -0.4), offG: new T.Vector3(-6.4, 1.6, 1.0), lookG: new T.Vector3(7, -0.6, -0.15) }; curtain.visible = false;
+    placePlane(); [p, t] = pilotCam();
   } else {
-    curtain.visible = $('#curBtn').checked;
+    curtain.visible = $('#curBtn').checked; setZoom(1); pathG.visible = true;
     const v = VIEWS[id]; if (!v) return;
     const asp = stage.clientWidth / Math.max(1, stage.clientHeight), ph = asp < 1.15 && PHONE[id], ex = (ph && ph.ex) || v.ex;
     if (!exTouched && ex !== EX) setExag(ex);
@@ -1384,19 +1574,22 @@ function setExag(x) {
   setTerrainY(); buildCap(); buildPath(); buildCurtain(); buildTrack(); buildMarkers(); buildGrid(); buildAltn(); placePlane(); dirty = true;
 }
 const PILOT_S = 1.3, PILOT_EX = 6;
-const ZAX = new T.Vector3(0, 0, 1);
-function pilotCam() { // Kamera folgt 60 % der Längsneigung und bleibt über dem Gelände
-  const q = new T.Quaternion().setFromAxisAngle(ZAX, plane.rotation.z * 0.6);
-  const p = plane.position.clone().add(pilot.off.clone().applyQuaternion(q)), t = plane.position.clone().add(pilot.look.clone().applyQuaternion(q));
-  const g = gY(p.x / SC + LKM / 2, p.z / SC) + 0.5; if (p.y < g) { t.y += g - p.y; p.y = g; }
+function pilotCam() { // Kamera folgt dem Kurs und 60 % der Längsneigung, Abstand mit dem Zoom; bleibt über dem Gelände
+  // nahe am Boden (Z.s 0) sitzt die Kamera tiefer und fast genau hinter dem Flugzeug: Piste und Anflugbefeuerung liegen voraus in der Bildmitte
+  const q = new T.Quaternion().setFromEuler(new T.Euler(0, plane.rotation.y, plane.rotation.z * 0.6, 'YZX'));
+  const off = pilot.offG.clone().lerp(pilot.off, Z.s), look = pilot.lookG.clone().lerp(pilot.look, Z.s);
+  const p = plane.position.clone().add(off.multiplyScalar(Z.f).applyQuaternion(q)), t = plane.position.clone().add(look.multiplyScalar(Z.f).applyQuaternion(q));
+  const g = gY(p.x / SC + LKM / 2, p.z / SC) * Z.r + 0.5 * Z.f; if (p.y < g) { t.y += g - p.y; p.y = g; }
   return [p, t];
 }
 function sizeToView() { // Bahn, Marken und Flugzeug wachsen mit dem Abstand der Kamera, damit sie lesbar bleiben
-  const dist = camera.position.distanceTo(controls.target), r = pilot ? 0.025 : clamp(dist * 0.0016, 0.05, 0.42), ps = pilot ? PILOT_S : clamp(dist * 0.024, 0.35, 6.5);
+  // ganz nah (unter 2 Einheiten, z. B. nach Start oder Landung in echter Grösse) werden Bahn und Flugzeug weiter kleiner, bis zur echten Grösse
+  const dist = camera.position.distanceTo(controls.target), r = pilot ? 0.025 * Z.f : dist < 2 ? dist * 0.025 : clamp(dist * 0.0016, 0.05, 0.42), ps = dist < 2 ? Math.max(PS_REAL, dist * 0.175) : clamp(dist * 0.024, 0.35, 6.5);
   if (Math.abs(r / tubeR - 1) > 0.25) { tubeR = r; mkR = r * 1.9; buildPath(); buildMarkers(); buildAltn(); buildTrack(); }
-  if (Math.abs(ps / planeS - 1) > 0.15) { planeS = ps; placePlane(); }
-  if (pilot) { scene.fog.near = 40; scene.fog.far = 320; } else { scene.fog.near = dist * (cutOn ? 0.9 : 0.9); scene.fog.far = dist * (cutOn ? 1.35 : 2.8); }
-  const near = clamp(dist * 0.004, 0.05, 1.5); if (Math.abs(near / camera.near - 1) > 0.2) { camera.near = near; camera.updateProjectionMatrix(); }
+  if (!pilot && Math.abs(ps / planeS - 1) > 0.15) { planeS = ps; placePlane(); }
+  pathG.visible = !pilot || Z.s > 0.3; // nahe am Boden in echter Grösse ohne Bahn-Schlauch
+  if (pilot) { const k = Math.sqrt(Z.f); scene.fog.near = 40 * k; scene.fog.far = 320 * k; } else { scene.fog.near = dist * (cutOn ? 0.9 : 0.9); scene.fog.far = dist * (cutOn ? 1.35 : 2.8); }
+  const near = clamp(dist * 0.004, 0.00005, 1.5); if (Math.abs(near / camera.near - 1) > 0.2) { camera.near = near; camera.updateProjectionMatrix(); }
 }
 
 /* ---------- Hell und dunkel ---------- */
@@ -1410,7 +1603,8 @@ function applyTheme() {
   skyU.uTop.value.set(th.top); skyU.uHor.value.set(th.hor); skyU.uBot.value.set(th.bot); skyU.uSunC.value.set(th.sunC); skyU.uGlow.value.set(th.glow); skyU.uDark.value = d ? 1 : 0;
   scene.fog.color.set(th.fog); hemi.intensity = th.hemi; sunL.intensity = th.sun; gridMat.color.set(th.grid); dropMat.color.set(th.drop);
   hemi.color.set(d ? 0x9fb0d8 : 0xffffff); terrU.uTint.value.setRGB(...th.tint); mapMat.color.setRGB(...th.map); trackMat.color.set(th.track);
-  CAPC.top.set(th.capTop); CAPC.bot.set(th.capBot); CAPC.sea.set(th.sea); buildCap(); dirty = true;
+  CAPC.top.set(th.capTop); CAPC.bot.set(th.capBot); CAPC.sea.set(th.sea); buildCap();
+  LM.opacity = d ? 1 : 0.6; PAM.opacity = d ? 1 : 0.85; dirty = true;
 }
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
@@ -1418,9 +1612,9 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme
 /* ---------- Bedienung ---------- */
 cv.addEventListener('pointerdown', () => $('#hint').classList.add('gone'));
 $$('#camSeg button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
-$('#playBtn').addEventListener('click', () => { if (fl.d >= LNM - 0.01) fl.d = 0; fl.play = !fl.play; $('#playBtn').textContent = fl.play ? 'Pause' : 'Play'; });
-$('#resetBtn').addEventListener('click', () => { fl.d = 0; fl.play = false; $('#playBtn').textContent = 'Play'; placePlane(); });
-$('#pos').addEventListener('input', () => { fl.d = +$('#pos').value; fl.play = false; $('#playBtn').textContent = 'Play'; placePlane(); });
+$('#playBtn').addEventListener('click', () => { if (fl.d >= DEND - 0.01) fl.d = D0; fl.play = !fl.play; $('#playBtn').textContent = fl.play ? 'Pause' : 'Play'; });
+$('#resetBtn').addEventListener('click', () => { fl.d = D0; fl.play = false; $('#playBtn').textContent = 'Play'; placePlane(); });
+$('#pos').addEventListener('input', () => { const v = +$('#pos').value; fl.d = v <= 0 ? D0 : v >= Math.ceil(LNM) ? DEND : v; fl.play = false; $('#playBtn').textContent = 'Play'; placePlane(); });
 $('#exag').addEventListener('input', () => { exTouched = true; setExag(+$('#exag').value); });
 $('#lblBtn').addEventListener('change', () => { dirty = true; });
 $('#curBtn').addEventListener('change', () => { curtain.visible = $('#curBtn').checked; dirty = true; });
@@ -1434,7 +1628,8 @@ const v3 = new T.Vector3();
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; }
 function lblVisible(o) {
   if (o.plane) return !pilot; // in der Ansicht «Aircraft» zeigt die Anzeige oben rechts die Höhe
-  if (pilot && !o.mk && o.get().distanceTo(plane.position) > 70) return false; // dort nur Namen in der Nähe
+  if (pilot && Z.s < 0.35) return false; // in echter Grösse nahe am Boden keine Namen
+  if (pilot && !o.mk && o.get().distanceTo(plane.position) > 70 * Math.max(Z.f, 0.15)) return false; // dort nur Namen in der Nähe
   if (o.grid) return gridG.visible;
   if (o.atm) return gridG.visible && cutOn;
   if (o.axis || o.aptAx) return cutOn;
@@ -1458,7 +1653,7 @@ function updLabels() {
   const w = stage.clientWidth, h = stage.clientHeight;
   for (const o of L) {
     if (!lblVisible(o)) { o.d.style.visibility = 'hidden'; continue; }
-    v3.copy(o.get()).project(camera);
+    v3.copy(o.get()); if (!o.plane) v3.y *= Z.r; v3.project(camera);
     if (v3.z > 1 || Math.abs(v3.x) > 1.02 || Math.abs(v3.y) > 1.02) { o.d.style.visibility = 'hidden'; continue; }
     o.d.style.visibility = 'visible'; o.d.style.left = ((v3.x + 1) / 2 * w).toFixed(1) + 'px'; o.d.style.top = ((1 - v3.y) / 2 * h).toFixed(1) + 'px';
   }
@@ -1469,11 +1664,12 @@ function updLabels() {
 const compass = $('#compass');
 function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (tw && pilot) { const [cp, ct] = pilotCam(); tw.p1.copy(cp); tw.t1.copy(ct); } // Flugzeug bewegt sich während der Kamerafahrt
   if (tw) { const k = Math.min(1, (now - tw.s) / tw.d), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e); if (k >= 1) tw = null; dirty = true; }
-  if (fl.play) { fl.d = Math.min(LNM, fl.d + dt * LNM / 60); if (fl.d >= LNM) { fl.play = false; $('#playBtn').textContent = 'Play'; } placePlane(); }
+  if (fl.play) { fl.d = Math.min(DEND, fl.d + dt * LNM / 60 * (pilot ? Math.pow(Z.f, 0.6) : 1)); if (fl.d >= DEND) { fl.play = false; $('#playBtn').textContent = 'Play'; } placePlane(); }
   if (controls.update()) dirty = true;
   if (dirty) {
-    sizeToView();
+    sizeToView(); updRunways(); terrU.uCamP.value.copy(camera.position);
     renderer.render(scene, camera); updLabels();
     // Kompass: +X zeigt in Flugrichtung (rechtweisend 242°), +Z nach rechts davon (332°); Peilung der Blickrichtung = 242° + Winkel von +X nach +Z
     if (compass) { const brg = 242 + Math.atan2(controls.target.z - camera.position.z, controls.target.x - camera.position.x) * 180 / Math.PI; compass.style.transform = `rotate(${-brg}deg)`; }
