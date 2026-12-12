@@ -4,16 +4,16 @@ Interaktive 3D-Modelle, die direkt im Browser laufen. Sie sind Schulungsunterlag
 
 ## Gemeinsamer Aufbau
 
-Alle sieben Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 11.12.2026) und sind auf Englisch:
+Alle acht Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 11.12.2026) und sind auf Englisch:
 
 - Kopfzeile wie die App ATPLReady: Marke, Titel des Modells (ohne «3D»), Fach der EASA-Prüfung, Knöpfe «Hide menu» (Taste M) und «Full screen» (Taste F)
-- Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (beim Triebwerk und bei der Cessna 172 zusätzlich Run)
+- Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (beim Triebwerk und bei der Cessna 172 zusätzlich Run; beim Luftraum Airspace und Fly, beim Flugprofil Flight und Fuel statt Parts)
 - Am Handy: 3D-Bild oben, Inhalt darunter, Reiter unten fest
 - Farben und Schrift (Inter) wie die App, hell oder dunkel nach Einstellung des Geräts
 
 Der Rahmen liegt in `gemeinsam/` (`rahmen.css`, `rahmen.js`, Vorlage der Kopfzeile in `kopf.html`) und wird beim Bauen in jede Seite eingesetzt.
 
-Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes». Am Handy dürfen Titel zwei Zeilen haben.
+Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes», das Flugprofil (12.12.2026) «Flight Profile: Climb, Cruise & Descent». Am Handy dürfen Titel zwei Zeilen haben.
 
 ## CFM LEAP-1A, Triebwerk im Schnitt
 
@@ -273,3 +273,49 @@ fügt alles zu `luftraum/index.html` zusammen. Die Daten daneben (`zh-data.js` m
 ### Hinweis
 
 Lernmodell, nicht für die Flugvorbereitung. Massgebend sind die Luftfahrtkarte und das AIP der Schweiz. Seitliche Grenzen nach den Geodaten des BAZL, Höhen nach der Verfügung des BAZL vom 17.12.2025 und der AIC 001/2025 B: Die TMA Zürich reicht bis FL100 (die Geodaten nennen noch FL195). Regeln nach SERA (Verordnung (EU) Nr. 923/2012, Anhang 4 und SERA.5001) und ICAO Annex 11. Gelände und Luftbild © swisstopo. Die Flugwege sind Beispiele, keine veröffentlichten Verfahren. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Flugprofil Zürich–Lissabon, Steigflug, Reiseflug und Sinkflug
+
+`flugprofil/` (Seitentitel «Flight Profile: Climb, Cruise & Descent», auf Englisch) zeigt einen typischen Linienflug von Zürich nach Lissabon mit der Embraer E195-E2 für die Fächer 033 Flight Planning & Monitoring und 032 Performance: das senkrechte Flugprofil über echtem Gelände, mit Geschwindigkeiten, Treibstoff und Massen an jeder Stelle der Strecke.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/flugprofil](https://djsunji.github.io/3dshizzl/flugprofil/)
+
+- Strecke auf dem Grosskreis von LSZH nach LPPT, 931 NM, Anfangskurs 242° rechtweisend. Gelände aus den offenen AWS Terrain Tiles (0,5-km-Raster entlang der Strecke) mit den Farben der Blue Marble und Schummerung, rundum eine Europakarte. Die Höhen sind überhöht: 20-fach in der Übersicht, 30-fach im Profil, 6-fach in der Ansicht «Aircraft» (Regler im Reiter View)
+- Die Bahn ist nach Phase gefärbt (Climb grün, Cruise blau, Descent orange, Approach rot), darunter ein Vorhang bis zum Boden. Marken für FL100, Crossover, Top of climb, Step climb, Top of descent und Gleitweg; im Profil Flugflächen, Tropopause und Meilen
+- Das Flugzeug ist das E195-E2-Modell aus `e195-e2/` in ATPLReady-Bemalung. Fahrwerk und Klappen folgen der Flugphase: nach dem Start Fahrwerk ein, Klappen bis etwa 3000 ft über Platz ein; im Anflug Klappen in Stufen, Fahrwerk bei etwa 2000 ft aus, Landung mit voll ausgefahrenen Klappen
+- 10 Lektionen in drei Gruppen, je mit Erklärung, «Exam tip» und Frage: der Flug (Profil lesen, Start und Steigflug bis FL100, erst CAS dann Mach mit Crossover, Top of climb und Reiseflughöhe, Step climb), die Ankunft (Top of descent mit 3 NM pro 1000 ft, erst Mach dann CAS, Anflug und Landung) und Treibstoff (Treibstoffplan, Treibstoff und Masse unterwegs)
+- Reiter Flight: Abspielen oder Schieberegler über die ganze Strecke, Verlauf von Höhe und Treibstoff, Liste der Phasen. Eine Anzeige oben rechts nennt Phase, Fläche oder Höhe, Mach, CAS und Grundgeschwindigkeit (die gerade geflogene hervorgehoben), Strecke, Zeit, Treibstoff und Masse
+- Reiter Fuel: Treibstoffplan wie auf einem Operational Flight Plan (Taxi, Trip, Contingency, Alternate Porto, Final reserve, Extra) und die Massen ZFM, TOM und LM
+- Ansichten: Overview (schräg über die ganze Strecke), Profile (von der Seite, Schnitt durchs Gelände), From above und Aircraft (Kamera fliegt hinter dem Flugzeug mit). Am Handy eigene Blickwinkel, bei dunkler Seite Nacht
+
+Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt.
+
+### Öffnen
+
+Am einfachsten über GitHub Pages (Link oben). Lokal braucht die Seite einen kleinen Webserver (zum Beispiel `python3 -m http.server` im Hauptordner), weil sie die Geländebilder als Dateien lädt. three.js (r147) und die Schriften kommen aus dem Netz.
+
+### Bauen
+
+Die Quellen liegen in `flugprofil/src/`: `page.html` (Seite und Stil), `base.css` (Bild und Beschriftungen), `main.js` (der Code) und `e195-auszug.js`, das beim Bauen die Aussenhaut der E195-E2 aus `e195-e2/index.html` ausschneidet.
+
+```sh
+node flugprofil/src/build.js
+```
+
+fügt alles zu `flugprofil/index.html` zusammen. Ändert sich `e195-e2/index.html`, genügt es, neu zu bauen; fehlt eine der Marken, an denen geschnitten wird, bricht der Bau mit einer Meldung ab.
+
+Die Daten daneben entstehen mit den Python-Skripten in `flugprofil/werkzeug/` (Zwischendateien in `werkzeug/out/`, nicht im Repo):
+
+```sh
+cd flugprofil/werkzeug
+python3 korridor.py 47.4647 8.5492 38.7742 -9.1342 150 150 260 0.5 8 out/strip
+python3 korridor.py 47.4647 8.5492 38.7742 -9.1342 700 700 1000 2 6 out/map
+python3 relief.py ../../navigationsglobus/earth.webp ..
+python3 profil.py
+```
+
+`korridor.py` holt das Gelände entlang der Strecke und rundum, `relief.py` malt `fp-relief.webp` und `fp-map.webp`, `profil.py` rechnet das Flugprofil (Höhen, Geschwindigkeiten, Zeiten, Treibstoff, Massen) und schreibt `fp-data.js`.
+
+### Hinweis
+
+Lernmodell mit typischen, gerundeten Werten für eine Embraer E195-E2, nicht aus einem Flughandbuch und nicht für die Flugplanung. Grenzwerte nach den Angaben von Embraer (MTOW 62 500 kg, MLW 54 000 kg, Treibstoff 13 690 kg, höchstens M0.82, FL410), Leermasse und Reisemach (M0.78) nach öffentlichen Angaben; Verbrauch, Steig- und Sinkraten sind plausibel gerechnet. Treibstoffregeln nach Verordnung (EU) Nr. 965/2012 in der Fassung 2021/1296 (CAT.OP.MPA.181), Halbkreisregel nach SERA.5015 und ICAO Annex 2. Das Profil folgt der geraden Linie zwischen den Flughäfen; echte Abflug- und Anflugwege, Luftstrassen und Pisten sind nicht dargestellt. Gelände: AWS Terrain Tiles (Mapzen, aus SRTM, GMTED und ETOPO1), Farben: NASA Blue Marble. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
