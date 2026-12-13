@@ -269,6 +269,10 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 #camSeg .s{display:none}
 @media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
 @media (max-width:560px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+/* Ansichten und Pause-Knopf dürfen sich nie überdecken: bei schmalem Bild kurze Namen, notfalls zweizeilig */
+#stage{container:stage/inline-size}
+@container stage (max-width:586px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@media (min-width:821px){#camSeg{max-width:calc(100% - 88px)}}
 /* Bildschirme im Menü */
 .scr{display:block;width:100%;height:auto;margin:4px 0 0;border-radius:14px;background:#06121c;touch-action:manipulation}
 .scrcap{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
