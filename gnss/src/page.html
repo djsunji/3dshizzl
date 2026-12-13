@@ -38,6 +38,10 @@
 #camSeg .s{display:none}
 @media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
 @media (max-width:560px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+/* Ansichten und Zeitleiste dürfen sich nie überdecken: bei schmalem Bild kurze Namen, notfalls zweizeilig */
+#stage{container:stage/inline-size}
+@container stage (max-width:668px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@media (min-width:821px){#camSeg{max-width:calc(100% - 236px)}}
 .lbl.free{background:none;border:0;padding:0;color:var(--c);font:700 11.5px/1.2 var(--ar-font);letter-spacing:.02em;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
 :root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
 :root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small{color:#a8b6ca}
