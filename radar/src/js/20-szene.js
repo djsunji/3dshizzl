@@ -52,7 +52,7 @@ shadTex.magFilter = T.LinearFilter; shadTex.minFilter = T.LinearFilter; shadTex.
 const MAXCL = 8;
 const terrU = share({ tMain: { value: null }, tApt: { value: null }, uMainR: { value: new T.Vector4() }, uAptR: { value: new T.Vector4() }, uReady: { value: 0 },
   uCl: { value: Array.from({ length: MAXCL }, () => new T.Vector4(0, -99, 0, 0.001)) }, uNCl: { value: 0 }, uClS: { value: 0.45 }, uSkyC: { value: new T.Color() },
-  tShad: { value: shadTex }, uShadOn: { value: 0 }, uShH: { value: 10 }, uShR: { value: new T.Vector4(X0, N0, 1 / (X1 - X0), 1 / (N1 - N0)) } },
+  tShad: { value: shadTex }, uShadOn: { value: 0 }, uShH: { value: 10 }, uShR: { value: new T.Vector4(X0, N0, 1 / (X1 - X0), 1 / (N1 - N0)) }, uBox: { value: new T.Vector4(X0, N0, X1, N1) }, uTop: skyU.uTop, uHor: skyU.uHor, uBot: skyU.uBot, uGlow: skyU.uGlow },
 'uSun', 'uFogC', 'uFogD', 'uDark');
 { const m = Z.tex.main, a = Z.tex.apt; terrU.uMainR.value.set(m.x0, m.n0, 1 / (m.x1 - m.x0), 1 / (m.n1 - m.n0)); terrU.uAptR.value.set(a.x0, a.n0, 1 / (a.x1 - a.x0), 1 / (a.n1 - a.n0)); }
 const terrMat = new T.ShaderMaterial({
@@ -60,16 +60,22 @@ const terrMat = new T.ShaderMaterial({
   vertexShader: 'varying vec3 vW; varying vec3 vN;\nvoid main(){ vW = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
   fragmentShader: `uniform sampler2D tMain; uniform sampler2D tApt; uniform sampler2D tShad; uniform vec4 uMainR; uniform vec4 uAptR; uniform vec4 uShR; uniform float uReady;
 uniform vec3 uSun; uniform vec3 uFogC; uniform float uFogD; uniform float uDark; uniform vec3 uSkyC; uniform float uShadOn; uniform float uShH;
-uniform vec4 uCl[${MAXCL}]; uniform int uNCl; uniform float uClS;
+uniform vec4 uCl[${MAXCL}]; uniform int uNCl; uniform float uClS; uniform vec4 uBox; uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uBot; uniform vec3 uGlow;
 varying vec3 vW; varying vec3 vN;
+// Farbe des Himmels in Blickrichtung d (wie im Himmel-Shader): dorthin löst sich der Rand des Geländes auf
+vec3 skyAt(vec3 d){ float h = d.y; vec3 c = h > 0.0 ? mix(uHor, uTop, pow(clamp(h, 0.0, 1.0), 0.55)) : mix(uHor, uBot, smoothstep(0.0, 0.35, -h));
+  vec2 xz = d.xz + vec2(1e-4); return c + uGlow * exp(-abs(h) * 8.0) * (0.3 + 0.7 * max(dot(normalize(xz), normalize(vec2(-0.85, 0.5))), 0.0)); }
 void main(){
   vec3 V = normalize(cameraPosition - vW);
   float fog = 1.0 - exp(-length(cameraPosition - vW) * uFogD);
+  // am Rand des Geländes in den Dunst übergehen statt einer harten Kante
+  float dE = min(min(vW.x - uBox.x, uBox.z - vW.x), min(-vW.z - uBox.y, uBox.w + vW.z)), eK = smoothstep(0.0, 7.0, dE);
+  vec3 skyC = skyAt(-V);
   if (!gl_FrontFacing) {
     float k = clamp(vW.y * 0.12 + 0.35, 0.0, 1.0);
     vec3 e = mix(vec3(0.22, 0.17, 0.13), vec3(0.47, 0.37, 0.27), k);
     e = mix(e, e * vec3(0.5, 0.55, 0.7), uDark);
-    gl_FragColor = vec4(mix(e, uFogC, fog * 0.6), 1.0); return;
+    gl_FragColor = vec4(mix(skyC, mix(e, uFogC, fog * 0.6), eK), 1.0); return;
   }
   float n = -vW.z;
   vec3 col = texture2D(tMain, vec2((vW.x - uMainR.x) * uMainR.z, (n - uMainR.y) * uMainR.w)).rgb;
@@ -99,7 +105,7 @@ void main(){
     col = mix(col, mix(col * vec3(0.55, 0.3, 0.32), vec3(0.86, 0.13, 0.2), 0.42), s);
   }
   col = mix(col, col * vec3(0.34, 0.38, 0.55) + vec3(0.0, 0.01, 0.03), uDark);
-  gl_FragColor = vec4(mix(col, uFogC, fog), 1.0);
+  gl_FragColor = vec4(mix(skyC, mix(col, uFogC, fog), eK), 1.0);
 }`,
 });
 const terrain = new T.Mesh(terrGeo, terrMat); terrain.frustumCulled = false; scene.add(terrain);
@@ -134,6 +140,7 @@ void main(){
 });
 const skirtGeo = new T.BufferGeometry();
 const skirt = new T.Mesh(skirtGeo, skirtMat); skirt.frustumCulled = false; scene.add(skirt);
+skirt.visible = false; // das Gelände geht am Rand in den Dunst über (Gelände-Shader), die Erdwände stören dann nur
 function buildSkirt() {
   const P = [], Nn = [], A = [], I = [];
   const edge = (pts, nx, nz) => {
@@ -183,7 +190,7 @@ const lineMats = [];
 function lineMat(w, o) { const m = new T.ShaderMaterial(Object.assign({ uniforms: { uPx: { value: PX.k }, uW: { value: w } }, vertexShader: LINE_VS, fragmentShader: LINE_FS, transparent: true, depthWrite: false }, o)); lineMats.push(m); return m; }
 const SIDES = 6, RING6 = [...Array(SIDES)].map((_, k) => [Math.cos(k / SIDES * 2 * Math.PI), Math.sin(k / SIDES * 2 * Math.PI)]);
 const _t = new T.Vector3(), _n1 = new T.Vector3(), _n2 = new T.Vector3(), _h = new T.Vector3(), _col = new T.Color();
-// lines: [{ p: [Vector3 …], c: Farbe, a: Deckkraft, dash: Anzahl Striche (0 = durchgezogen), closed }]
+// lines: [{ p: [Vector3 …], c: Farbe, a: Deckkraft, a1: Deckkraft am Ende (sonst wie a), dash: Anzahl Striche (0 = durchgezogen), closed }]
 function tubeGeo(lines, geo) {
   let nv = 0, ni = 0;
   for (const l of lines) { const n = l.p.length + (l.closed ? 1 : 0); if (n < 2) continue; nv += n * SIDES; ni += (n - 1) * SIDES * 6; }
@@ -192,7 +199,7 @@ function tubeGeo(lines, geo) {
   for (const l of lines) {
     const P = l.closed ? [...l.p, l.p[0]] : l.p, n = P.length; if (n < 2) continue;
     let tot = 0; const cum = [0]; for (let i = 1; i < n; i++) { tot += P[i].distanceTo(P[i - 1]); cum.push(tot); }
-    _col.set(l.c); const a = l.a === undefined ? 1 : l.a, base = v;
+    _col.set(l.c); const a = l.a === undefined ? 1 : l.a, a1 = l.a1 === undefined ? a : l.a1, base = v;
     for (let i = 0; i < n; i++) {
       if (l.closed && (i === 0 || i === n - 1)) _t.subVectors(P[1], P[n - 2]); else _t.subVectors(P[Math.min(n - 1, i + 1)], P[Math.max(0, i - 1)]);
       _t.normalize();
@@ -204,7 +211,7 @@ function tubeGeo(lines, geo) {
         pos[o] = P[i].x; pos[o + 1] = P[i].y; pos[o + 2] = P[i].z;
         nor[o] = _n1.x * c + _n2.x * s; nor[o + 1] = _n1.y * c + _n2.y * s; nor[o + 2] = _n1.z * c + _n2.z * s;
         al[v] = l.dash ? cum[i] / (tot || 1) * l.dash : -1;
-        col[v * 4] = _col.r; col[v * 4 + 1] = _col.g; col[v * 4 + 2] = _col.b; col[v * 4 + 3] = a; v++;
+        col[v * 4] = _col.r; col[v * 4 + 1] = _col.g; col[v * 4 + 2] = _col.b; col[v * 4 + 3] = a + (a1 - a) * cum[i] / (tot || 1); v++;
       }
     }
     for (let i = 0; i < n - 1; i++) for (let k = 0; k < SIDES; k++) {
@@ -231,8 +238,8 @@ function dotMat(px) {
 
 /* ---------- Hell und dunkel ---------- */
 const THEME = {
-  light: { top: '#3d74c8', hor: '#d6e2ee', bot: '#c2d1e1', sunC: '#fff3d6', glow: '#0a0806', fog: '#d3dfec', skyC: '#a9c9ec', cTop: '#ffffff', cBot: '#7d8798', cSun: '#fff6e0', fogD: 0.0016, beam: '#0aa36b', beamA: 0.42 },
-  dark: { top: '#040a1a', hor: '#2a3150', bot: '#141a2e', sunC: '#ffb27a', glow: '#7a3a1c', fog: '#232a45', skyC: '#33406a', cTop: '#b9c2d8', cBot: '#1f2638', cSun: '#ffcfa8', fogD: 0.002, beam: '#3cff9a', beamA: 0.34 },
+  light: { top: '#3d74c8', hor: '#d6e2ee', bot: '#c2d1e1', sunC: '#fff3d6', glow: '#0a0806', fog: '#d3dfec', skyC: '#a9c9ec', cTop: '#ffffff', cMid: '#aab6c8', cBot: '#5a6474', cSun: '#fff0d4', fogD: 0.0016, beam: '#0aa36b', beamA: 0.42 },
+  dark: { top: '#040a1a', hor: '#2a3150', bot: '#141a2e', sunC: '#ffb27a', glow: '#7a3a1c', fog: '#232a45', skyC: '#33406a', cTop: '#8a95b3', cMid: '#3e4763', cBot: '#171c2b', cSun: '#ffb98f', fogD: 0.002, beam: '#3cff9a', beamA: 0.34 },
 };
 let TH = THEME.light;
 function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }

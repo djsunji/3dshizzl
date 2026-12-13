@@ -41,8 +41,8 @@ function placeBeam() {
   const a = ownState(), R = S.wxR * NM, t = S.tilt * DEG, bw = BW * DEG;
   coneGeo(beam.geometry, a, t, R); coneGeo(envU.geometry, a, t + bw / 2, R); coneGeo(envL.geometry, a, t - bw / 2, R);
   wedgeGeo(wedge.geometry, a, t, bw, R);
-  const lc = isDark() ? '#e6f1ff' : '#1d3f8f';
-  tubeGeo([{ p: beamLine(a, t + bw / 2, R), c: lc, a: 0.75 }, { p: beamLine(a, t - bw / 2, R), c: lc, a: 0.75 }, { p: beamLine(a, t, R), c: lc, a: 0.6, dash: 18 }], beamLines.geometry);
+  const lc = isDark() ? '#dff0ff' : '#2b5fae';
+  tubeGeo([{ p: beamLine(a, t + bw / 2, R), c: lc, a: 0.7, a1: 0.12 }, { p: beamLine(a, t - bw / 2, R), c: lc, a: 0.7, a1: 0.12 }, { p: beamLine(a, t, R), c: lc, a: 0.55, a1: 0.1, dash: 18 }], beamLines.geometry);
   // wo die Mitte des Strahls in Flugrichtung den Boden trifft
   G.gnd = null;
   if (S.mode === 'wx') for (let b = 4; b < NB; b++) {
@@ -53,13 +53,13 @@ function placeBeam() {
 // Fächer des Bodenradars nicht in den Wetter-Ansichten, Strahl des Wetterradars nicht in den Bodenradar-Lektionen
 function beamVis() {
   fan.visible = S.beams && !wxView();
-  beam.visible = envU.visible = envL.visible = wedge.visible = beamLines.visible = S.beams && !S.wxDim;
+  beam.visible = echo.visible = envU.visible = envL.visible = wedge.visible = beamLines.visible = S.beams && !S.wxDim;
 }
 function changed() {
   if (EX !== exDone) rebuildEx();
   if (wxScan()) { wxTexture(); placeBeam(); }
   terrU.uShadOn.value = S.shadow ? 1 : 0; terrU.uShH.value = S.shH / 100;
-  cores.visible = S.cores; cloudU.uOp.value = S.cores ? 0.3 : S.wxDim ? 0.16 : 1; shaftU.uA.value = S.cores || S.wxDim ? 0.1 : 0.3;
+  cores.visible = S.cores; cloudU.uOp.value = S.cores ? 0.3 : S.wxDim ? 0.16 : 1; shaftU.uA.value = S.cores || S.wxDim ? 0.2 : 0.62;
   clouds.visible = shafts.visible = S.clouds;
   frz.visible = S.frz;
   beamVis();
@@ -128,12 +128,12 @@ function applyTheme() {
   const d = isDark(); TH = THEME[d ? 'dark' : 'light'];
   skyU.uTop.value.set(TH.top); skyU.uHor.value.set(TH.hor); skyU.uBot.value.set(TH.bot); skyU.uSunC.value.set(TH.sunC); skyU.uGlow.value.set(TH.glow);
   U.uFogC.value.set(TH.fog); U.uFogD.value = TH.fogD; U.uDark.value = d ? 1 : 0; terrU.uSkyC.value.set(TH.skyC);
-  cloudU.uTopC.value.set(TH.cTop); cloudU.uBotC.value.set(TH.cBot); cloudU.uSunC.value.set(TH.cSun);
-  fanU.uC.value.set(TH.beam); fanU.uA.value = TH.beamA; beamU.uC.value.set(d ? '#9fd8ff' : '#ffffff'); beamU.uA.value = d ? 0.12 : 0.16;
+  cloudU.uTopC.value.set(TH.cTop); cloudU.uMidC.value.set(TH.cMid); cloudU.uBotC.value.set(TH.cBot); cloudU.uSunC.value.set(TH.cSun);
+  fanU.uC.value.set(TH.beam); fanU.uA.value = TH.beamA; beamU.uC.value.set(d ? '#9fd8ff' : '#dff6ff'); beamU.uA.value = d ? 0.14 : 0.26;
   envMat.uniforms.uA.value = d ? 0.06 : 0.08; frzU.uC.value.set(d ? '#6ea8ff' : '#2f6fe4');
   wedgeU.uC.value.set(d ? '#bfe3ff' : '#ffffff'); wedgeU.uA.value = d ? 0.16 : 0.3;
   if (typeof placeBeam === 'function' && beam.geometry.attributes.position) placeBeam();
-  shaftU.uC.value.set(d ? '#3a4658' : '#5d6d82');
+  shaftU.uC.value.set(d ? '#3a4658' : '#4d5c72');
   dirty = true;
 }
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -199,6 +199,7 @@ function tick(now) {
   ant.rotation.y = -antAz * DEG; fan.position.copy(antTop); fan.rotation.y = -antAz * DEG;
   updAntenna();
   wxSweep = 60 * (2 * Math.abs(((tSim / 4.4) % 2) - 1) - 1);
+  beamU.uSw.value = (wxSweep + 60) / 120; shaftU.uT.value = tSim;
   updDots();
   if (S.los && (tSim - lastLos > 0.2 || lastLos < 0 || !S.play)) { losUpdate(); lastLos = tSim; }
   // Blitze in der Nacht

@@ -1065,7 +1065,7 @@ shadTex.magFilter = T.LinearFilter; shadTex.minFilter = T.LinearFilter; shadTex.
 const MAXCL = 8;
 const terrU = share({ tMain: { value: null }, tApt: { value: null }, uMainR: { value: new T.Vector4() }, uAptR: { value: new T.Vector4() }, uReady: { value: 0 },
   uCl: { value: Array.from({ length: MAXCL }, () => new T.Vector4(0, -99, 0, 0.001)) }, uNCl: { value: 0 }, uClS: { value: 0.45 }, uSkyC: { value: new T.Color() },
-  tShad: { value: shadTex }, uShadOn: { value: 0 }, uShH: { value: 10 }, uShR: { value: new T.Vector4(X0, N0, 1 / (X1 - X0), 1 / (N1 - N0)) } },
+  tShad: { value: shadTex }, uShadOn: { value: 0 }, uShH: { value: 10 }, uShR: { value: new T.Vector4(X0, N0, 1 / (X1 - X0), 1 / (N1 - N0)) }, uBox: { value: new T.Vector4(X0, N0, X1, N1) }, uTop: skyU.uTop, uHor: skyU.uHor, uBot: skyU.uBot, uGlow: skyU.uGlow },
 'uSun', 'uFogC', 'uFogD', 'uDark');
 { const m = Z.tex.main, a = Z.tex.apt; terrU.uMainR.value.set(m.x0, m.n0, 1 / (m.x1 - m.x0), 1 / (m.n1 - m.n0)); terrU.uAptR.value.set(a.x0, a.n0, 1 / (a.x1 - a.x0), 1 / (a.n1 - a.n0)); }
 const terrMat = new T.ShaderMaterial({
@@ -1073,16 +1073,22 @@ const terrMat = new T.ShaderMaterial({
   vertexShader: 'varying vec3 vW; varying vec3 vN;\nvoid main(){ vW = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
   fragmentShader: `uniform sampler2D tMain; uniform sampler2D tApt; uniform sampler2D tShad; uniform vec4 uMainR; uniform vec4 uAptR; uniform vec4 uShR; uniform float uReady;
 uniform vec3 uSun; uniform vec3 uFogC; uniform float uFogD; uniform float uDark; uniform vec3 uSkyC; uniform float uShadOn; uniform float uShH;
-uniform vec4 uCl[${MAXCL}]; uniform int uNCl; uniform float uClS;
+uniform vec4 uCl[${MAXCL}]; uniform int uNCl; uniform float uClS; uniform vec4 uBox; uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uBot; uniform vec3 uGlow;
 varying vec3 vW; varying vec3 vN;
+// Farbe des Himmels in Blickrichtung d (wie im Himmel-Shader): dorthin löst sich der Rand des Geländes auf
+vec3 skyAt(vec3 d){ float h = d.y; vec3 c = h > 0.0 ? mix(uHor, uTop, pow(clamp(h, 0.0, 1.0), 0.55)) : mix(uHor, uBot, smoothstep(0.0, 0.35, -h));
+  vec2 xz = d.xz + vec2(1e-4); return c + uGlow * exp(-abs(h) * 8.0) * (0.3 + 0.7 * max(dot(normalize(xz), normalize(vec2(-0.85, 0.5))), 0.0)); }
 void main(){
   vec3 V = normalize(cameraPosition - vW);
   float fog = 1.0 - exp(-length(cameraPosition - vW) * uFogD);
+  // am Rand des Geländes in den Dunst übergehen statt einer harten Kante
+  float dE = min(min(vW.x - uBox.x, uBox.z - vW.x), min(-vW.z - uBox.y, uBox.w + vW.z)), eK = smoothstep(0.0, 7.0, dE);
+  vec3 skyC = skyAt(-V);
   if (!gl_FrontFacing) {
     float k = clamp(vW.y * 0.12 + 0.35, 0.0, 1.0);
     vec3 e = mix(vec3(0.22, 0.17, 0.13), vec3(0.47, 0.37, 0.27), k);
     e = mix(e, e * vec3(0.5, 0.55, 0.7), uDark);
-    gl_FragColor = vec4(mix(e, uFogC, fog * 0.6), 1.0); return;
+    gl_FragColor = vec4(mix(skyC, mix(e, uFogC, fog * 0.6), eK), 1.0); return;
   }
   float n = -vW.z;
   vec3 col = texture2D(tMain, vec2((vW.x - uMainR.x) * uMainR.z, (n - uMainR.y) * uMainR.w)).rgb;
@@ -1112,7 +1118,7 @@ void main(){
     col = mix(col, mix(col * vec3(0.55, 0.3, 0.32), vec3(0.86, 0.13, 0.2), 0.42), s);
   }
   col = mix(col, col * vec3(0.34, 0.38, 0.55) + vec3(0.0, 0.01, 0.03), uDark);
-  gl_FragColor = vec4(mix(col, uFogC, fog), 1.0);
+  gl_FragColor = vec4(mix(skyC, mix(col, uFogC, fog), eK), 1.0);
 }`,
 });
 const terrain = new T.Mesh(terrGeo, terrMat); terrain.frustumCulled = false; scene.add(terrain);
@@ -1147,6 +1153,7 @@ void main(){
 });
 const skirtGeo = new T.BufferGeometry();
 const skirt = new T.Mesh(skirtGeo, skirtMat); skirt.frustumCulled = false; scene.add(skirt);
+skirt.visible = false; // das Gelände geht am Rand in den Dunst über (Gelände-Shader), die Erdwände stören dann nur
 function buildSkirt() {
   const P = [], Nn = [], A = [], I = [];
   const edge = (pts, nx, nz) => {
@@ -1196,7 +1203,7 @@ const lineMats = [];
 function lineMat(w, o) { const m = new T.ShaderMaterial(Object.assign({ uniforms: { uPx: { value: PX.k }, uW: { value: w } }, vertexShader: LINE_VS, fragmentShader: LINE_FS, transparent: true, depthWrite: false }, o)); lineMats.push(m); return m; }
 const SIDES = 6, RING6 = [...Array(SIDES)].map((_, k) => [Math.cos(k / SIDES * 2 * Math.PI), Math.sin(k / SIDES * 2 * Math.PI)]);
 const _t = new T.Vector3(), _n1 = new T.Vector3(), _n2 = new T.Vector3(), _h = new T.Vector3(), _col = new T.Color();
-// lines: [{ p: [Vector3 …], c: Farbe, a: Deckkraft, dash: Anzahl Striche (0 = durchgezogen), closed }]
+// lines: [{ p: [Vector3 …], c: Farbe, a: Deckkraft, a1: Deckkraft am Ende (sonst wie a), dash: Anzahl Striche (0 = durchgezogen), closed }]
 function tubeGeo(lines, geo) {
   let nv = 0, ni = 0;
   for (const l of lines) { const n = l.p.length + (l.closed ? 1 : 0); if (n < 2) continue; nv += n * SIDES; ni += (n - 1) * SIDES * 6; }
@@ -1205,7 +1212,7 @@ function tubeGeo(lines, geo) {
   for (const l of lines) {
     const P = l.closed ? [...l.p, l.p[0]] : l.p, n = P.length; if (n < 2) continue;
     let tot = 0; const cum = [0]; for (let i = 1; i < n; i++) { tot += P[i].distanceTo(P[i - 1]); cum.push(tot); }
-    _col.set(l.c); const a = l.a === undefined ? 1 : l.a, base = v;
+    _col.set(l.c); const a = l.a === undefined ? 1 : l.a, a1 = l.a1 === undefined ? a : l.a1, base = v;
     for (let i = 0; i < n; i++) {
       if (l.closed && (i === 0 || i === n - 1)) _t.subVectors(P[1], P[n - 2]); else _t.subVectors(P[Math.min(n - 1, i + 1)], P[Math.max(0, i - 1)]);
       _t.normalize();
@@ -1217,7 +1224,7 @@ function tubeGeo(lines, geo) {
         pos[o] = P[i].x; pos[o + 1] = P[i].y; pos[o + 2] = P[i].z;
         nor[o] = _n1.x * c + _n2.x * s; nor[o + 1] = _n1.y * c + _n2.y * s; nor[o + 2] = _n1.z * c + _n2.z * s;
         al[v] = l.dash ? cum[i] / (tot || 1) * l.dash : -1;
-        col[v * 4] = _col.r; col[v * 4 + 1] = _col.g; col[v * 4 + 2] = _col.b; col[v * 4 + 3] = a; v++;
+        col[v * 4] = _col.r; col[v * 4 + 1] = _col.g; col[v * 4 + 2] = _col.b; col[v * 4 + 3] = a + (a1 - a) * cum[i] / (tot || 1); v++;
       }
     }
     for (let i = 0; i < n - 1; i++) for (let k = 0; k < SIDES; k++) {
@@ -1244,8 +1251,8 @@ function dotMat(px) {
 
 /* ---------- Hell und dunkel ---------- */
 const THEME = {
-  light: { top: '#3d74c8', hor: '#d6e2ee', bot: '#c2d1e1', sunC: '#fff3d6', glow: '#0a0806', fog: '#d3dfec', skyC: '#a9c9ec', cTop: '#ffffff', cBot: '#7d8798', cSun: '#fff6e0', fogD: 0.0016, beam: '#0aa36b', beamA: 0.42 },
-  dark: { top: '#040a1a', hor: '#2a3150', bot: '#141a2e', sunC: '#ffb27a', glow: '#7a3a1c', fog: '#232a45', skyC: '#33406a', cTop: '#b9c2d8', cBot: '#1f2638', cSun: '#ffcfa8', fogD: 0.002, beam: '#3cff9a', beamA: 0.34 },
+  light: { top: '#3d74c8', hor: '#d6e2ee', bot: '#c2d1e1', sunC: '#fff3d6', glow: '#0a0806', fog: '#d3dfec', skyC: '#a9c9ec', cTop: '#ffffff', cMid: '#aab6c8', cBot: '#5a6474', cSun: '#fff0d4', fogD: 0.0016, beam: '#0aa36b', beamA: 0.42 },
+  dark: { top: '#040a1a', hor: '#2a3150', bot: '#141a2e', sunC: '#ffb27a', glow: '#7a3a1c', fog: '#232a45', skyC: '#33406a', cTop: '#8a95b3', cMid: '#3e4763', cBot: '#171c2b', cSun: '#ffb98f', fogD: 0.002, beam: '#3cff9a', beamA: 0.34 },
 };
 let TH = THEME.light;
 function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
@@ -1381,50 +1388,100 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setT
 
 /* ---------- Gewitterwolken: viele weiche Bällchen, die zur Kamera schauen (wie im Luftraum-Modell) ---------- */
 function rng(s) { return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// Bällchen-Atlas (2 × 2): je ein «Blumenkohl» aus Kugelbuckeln, im Gerät gerechnet.
+// R, G = Richtung der Oberfläche (Normale), B = Falten zwischen den Buckeln, A = Abstand zum Rand (0.5 = Rand):
+// so zeichnet jedes Bällchen seinen Rand scharf (Türme oben) oder weich (Basis, Amboss).
 function puffTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), R = rng(11);
-  for (let k = 0; k < 4; k++) {
-    const ox = (k % 2) * 128 + 64, oy = (k >> 1) * 128 + 64;
-    for (let i = 0; i < 34; i++) {
-      const a = R() * 6.283, d = Math.sqrt(R()) * 28, x = ox + Math.cos(a) * d, y = oy + Math.sin(a) * d, r = 13 + R() * 17, v = 200 + (R() * 55 | 0);
-      const gr = g.createRadialGradient(x, y, 0, x, y, r);
-      gr.addColorStop(0, `rgba(${v},${v},${v},0.42)`); gr.addColorStop(0.5, `rgba(${v},${v},${v},0.2)`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`);
-      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
+  const C = 256, W = 2 * C, D = new Uint8Array(W * W * 4), R = rng(11);
+  const NZ = new Float32Array(C * C); // weiches, kachelbares Rauschen für die feinen Buckel
+  for (const [g, amp] of [[8, 0.5], [16, 0.3], [32, 0.2]]) {
+    const L = Float32Array.from({ length: g * g }, () => R());
+    for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) {
+      const fx = i / C * g, fy = j / C * g, x0 = fx | 0, y0 = fy | 0, u = fx - x0, v = fy - y0, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+      const x1 = (x0 + 1) % g, y1 = (y0 + 1) % g;
+      NZ[j * C + i] += amp * ((L[y0 * g + x0] * (1 - su) + L[y0 * g + x1] * su) * (1 - sv) + (L[y1 * g + x0] * (1 - su) + L[y1 * g + x1] * su) * sv);
     }
   }
-  const t = new T.CanvasTexture(c); t.generateMipmaps = true; return t;
+  const nzAt = (i, j) => NZ[(((j % C) + C) % C) * C + ((i % C) + C) % C];
+  for (let k = 0; k < 4; k++) {
+    const ox = (k % 2) * C, oy = (k >> 1) * C, sh = k * 61;
+    const B = [{ x: (R() - 0.5) * 0.05, y: -0.03, r: 0.21 + R() * 0.04, z: 0 }];
+    for (let i = 0, m = 11 + (R() * 6 | 0); i < m; i++) {
+      const a = R() * 6.283, d = 0.1 + R() * 0.19, r = Math.min(0.37 - d, 0.07 + R() * 0.1);
+      if (r > 0.05) B.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, r, z: -0.55 * d + R() * 0.04 });
+    }
+    for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) {
+      const px = (i + 0.5) / C - 0.5, py = (j + 0.5) / C - 0.5;
+      let top = -9, bb = null, sd = -9;
+      for (const b of B) {
+        const dx = px - b.x, dy = py - b.y, d2 = dx * dx + dy * dy, e = b.r - Math.sqrt(d2);
+        if (e > sd) sd = e;
+        if (e > 0) { const z = b.z + Math.sqrt(b.r * b.r - d2); if (z > top) { top = z; bb = b; } }
+      }
+      const o = ((oy + j) * W + ox + i) * 4;
+      let nx = 0, ny = 0, ao = 1;
+      if (bb) {
+        nx = (px - bb.x) / bb.r - (nzAt(i + sh + 1, j + sh) - nzAt(i + sh - 1, j + sh)) * 7;
+        ny = (py - bb.y) / bb.r - (nzAt(i + sh, j + sh + 1) - nzAt(i + sh, j + sh - 1)) * 7;
+        const L = Math.hypot(nx, ny); if (L > 0.97) { nx *= 0.97 / L; ny *= 0.97 / L; }
+        ao = 1 - (1 - Math.sqrt((top - bb.z) / bb.r)) * smooth(sd, 0.0, 0.07);
+      }
+      D[o] = Math.round((nx * 0.5 + 0.5) * 255); D[o + 1] = Math.round((ny * 0.5 + 0.5) * 255); D[o + 2] = Math.round(ao * 255);
+      D[o + 3] = Math.round(clamp(0.5 + (sd + (nzAt(i + sh, j + sh) - 0.5) * 0.035) * 5, 0, 1) * 255);
+    }
+  }
+  const t = new T.DataTexture(D, W, W, T.RGBAFormat, T.UnsignedByteType);
+  t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.needsUpdate = true;
+  return t;
 }
-const cloudU = share({ tPuff: { value: puffTexture() }, uSunV: { value: new T.Vector3() }, uTopC: { value: new T.Color() }, uBotC: { value: new T.Color() }, uSunC: { value: new T.Color() }, uOp: { value: 1 },
-  uFl: { value: new T.Vector4(0, -99, 0, 0) } }, 'uFogC', 'uFogD');
+const cloudU = share({ tPuff: { value: puffTexture() }, uSunV: { value: new T.Vector3() }, uTopC: { value: new T.Color() }, uMidC: { value: new T.Color() }, uBotC: { value: new T.Color() }, uSunC: { value: new T.Color() }, uOp: { value: 1 },
+  uFl: { value: new T.Vector4(0, -99, 0, 0) }, uYb: { value: 0 }, uYt: { value: 1 } }, 'uFogC', 'uFogD');
+// Licht: vHf = wie viel Sonne diese Stelle der Wolke erreicht (beim Bauen gerechnet), dazu die Buckel aus dem Atlas,
+// Himmelslicht nach der Höhe (unten dunkel), Silberrand, wenn die Sonne hinter der Wolke steht.
 const cloudMat = new T.ShaderMaterial({
   uniforms: cloudU, transparent: true, depthWrite: false,
-  vertexShader: `attribute vec3 aC; attribute vec2 aQ; attribute vec4 aR;
-uniform float uFogD;
-varying vec2 vQ; varying vec2 vUv; varying float vHf; varying float vFog; varying vec3 vW;
+  vertexShader: `attribute vec3 aC; attribute vec2 aQ; attribute vec4 aR; attribute vec3 aN;
+uniform float uFogD; uniform float uYb; uniform float uYt;
+varying vec2 vQ; varying vec2 vUv; varying vec2 vCs; varying float vHf; varying float vSoft; varying float vDet; varying float vAmb; varying float vFog; varying vec3 vW; varying vec3 vNv; varying float vUp; varying float vY; varying float vAnv;
 void main(){
   vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
   vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
-  vec3 w = aC + (right * aQ.x + up * aQ.y) * aR.x;
-  vQ = aQ; vHf = aR.y; vW = aC;
+  vec3 w = aC + (right * aQ.x + up * aQ.y) * aR.x; vY = w.y;
+  vQ = aQ; vHf = aR.y; vSoft = fract(aR.z); vDet = 1.0 - floor(aR.z) / 9.0; vAnv = step(6.5, floor(aR.z)); vW = aC;
+  vAmb = clamp((aC.y - uYb) / (uYt - uYb), 0.0, 1.0);
+  vNv = normalize(mat3(viewMatrix) * aN); vUp = aN.y;
   float cell = floor(aR.w * 4.0); float ang = fract(aR.w * 4.0) * 6.2832;
-  vec2 q = mat2(cos(ang), sin(ang), -sin(ang), cos(ang)) * aQ;
+  vCs = vec2(cos(ang), sin(ang));
+  vec2 q = mat2(vCs.x, vCs.y, -vCs.y, vCs.x) * aQ;
   vUv = (vec2(mod(cell, 2.0), floor(cell / 2.0)) + q * 0.5 + 0.5) * 0.5;
   vFog = 1.0 - exp(-length(cameraPosition - aC) * uFogD);
   gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
 }`,
-  fragmentShader: `uniform sampler2D tPuff; uniform vec3 uSunV; uniform vec3 uTopC; uniform vec3 uBotC; uniform vec3 uSunC; uniform vec3 uFogC; uniform float uOp; uniform vec4 uFl;
-varying vec2 vQ; varying vec2 vUv; varying float vHf; varying float vFog; varying vec3 vW;
+  fragmentShader: `uniform sampler2D tPuff; uniform vec3 uSunV; uniform vec3 uTopC; uniform vec3 uMidC; uniform vec3 uBotC; uniform vec3 uSunC; uniform vec3 uFogC; uniform float uOp; uniform vec4 uFl; uniform float uYb;
+varying vec2 vQ; varying vec2 vUv; varying vec2 vCs; varying float vHf; varying float vSoft; varying float vDet; varying float vAmb; varying float vFog; varying vec3 vW; varying vec3 vNv; varying float vUp; varying float vY; varying float vAnv;
 void main(){
   float r2 = dot(vQ, vQ); if (r2 > 1.0) discard;
   vec4 tx = texture2D(tPuff, vUv);
-  float a = tx.a; if (a < 0.004) discard;
-  vec3 nr = vec3(vQ, sqrt(1.0 - r2));
-  float l = dot(nr, uSunV);
-  float k = clamp(0.12 + 0.62 * vHf + 0.36 * l, 0.0, 1.0);
-  vec3 c = mix(uBotC, uTopC, smoothstep(0.0, 1.0, k)) * (0.9 + 0.1 * tx.r);
-  c += uSunC * pow(max(l, 0.0), 4.0) * 0.12;
+  float w = mix(0.07, 0.42, vSoft);
+  // flache Wolkenbasis: unter der Basis schneiden (darunter fällt der Regen)
+  float a = smoothstep(0.5 - w, 0.5 + w, tx.a) * uOp * smoothstep(uYb - 0.3, uYb + 0.12, vY);
+  if (a < 0.004) discard;
+  vec2 nt = tx.rg * 2.0 - 1.0;
+  vec2 nb = vec2(vCs.x * nt.x + vCs.y * nt.y, -vCs.y * nt.x + vCs.x * nt.y);
+  // grosse Form: Normale der Wolkenoberfläche an diesem Bällchen; die Buckel aus dem Atlas neigen sie nur
+  vec3 N = normalize(normalize(vNv) + vec3(nb, 0.0) * 0.75 * vDet);
+  float l = dot(N, uSunV);
+  float sun = vHf * (0.12 + 0.88 * smoothstep(-0.35, 0.75, l));
+  // Bällchen auf der abgewandten Seite (z. B. die Oberseite des Ambosses von unten) sieht man nur durch die Wolke: kaum Sonne
+  // beim Amboss stärker: von unten sieht man nur seine graue Unterseite
+  sun *= mix(mix(0.3, 0.22, vAnv), 1.0, smoothstep(mix(-0.45, -0.28, vAnv), mix(0.05, 0.02, vAnv), normalize(vNv).z));
+  vec3 amb = mix(uBotC, uMidC, smoothstep(0.0, 1.0, vAmb)) * mix(0.66, 1.0, tx.b) * (0.9 + 0.1 * vUp);
+  vec3 c = mix(amb, uTopC, sun);
+  c += uSunC * pow(max(l, 0.0), 8.0) * vHf * 0.16;
+  float back = max(-uSunV.z, 0.0);
+  c += uSunC * back * back * pow(1.0 - N.z, 3.0) * vHf * 0.6;
   c += vec3(0.75, 0.8, 1.0) * uFl.w * exp(-length(vW - uFl.xyz) * 0.09);
-  gl_FragColor = vec4(mix(c, uFogC, vFog * 0.85), a * uOp);
+  gl_FragColor = vec4(mix(c, uFogC, vFog * 0.85), a);
 }`,
 });
 const cloudGeo = new T.BufferGeometry();
@@ -1436,7 +1493,8 @@ const WIND = { x: 0.94, n: 0.34 }; // Höhenwind nach Ost-Nordost: dorthin zieht
 function buildClouds() {
   const R = rng(5), sh = terrU.uCl.value; puffs = [];
   const sx = SUN.x, sy = SUN.y, sz = SUN.z;
-  const putW = (x, y, z, s, hf) => puffs.push({ x, y, z, s, hf: clamp(hf, 0, 1), rnd: R() });
+  const putW = (x, y, z, s, hf, soft, smoothK, nrm) => puffs.push({ x, y, z, s, hf: clamp(hf, 0, 1), soft: Math.min(0.99, clamp(soft, 0, 1)) + (smoothK || 0), rnd: R(), nrm });
+  cloudU.uYb.value = Y(CBASE); cloudU.uYt.value = Y(9.5);
   CELLS.forEach((c, ci) => {
     const Rt = c.rc * 1.5, yb = Y(CBASE), topK = c.anvil ? c.top - 1.1 : c.top - 0.3, yt = Y(topK), Hw = yt - yb;
     // 1. Kugeln entlang des Turms: unten breit, oben etwas schmaler, leicht mit dem Wind geneigt
@@ -1455,7 +1513,17 @@ function buildClouds() {
     const lt = 2.2 * Math.pow(Math.min(1, (yt - yb) / Hw), 2);
     B.push({ x: c.x + WIND.x * lt, y: yt - Rt * 0.25, z: -(c.n + WIND.n * lt), r: Rt * 0.62 });
     if (c.anvil) B.push({ x: c.x + WIND.x * (lt + 0.6), y: Y(c.top) + 0.2, z: -(c.n + WIND.n * (lt + 0.6)), r: Rt * 0.42 });
-    // Bällchen auf den Kugeln, nur wo sie nicht tief in einer anderen Kugel stecken
+    // Sonnenlicht an einer Stelle: wie viel Wolke (Kugeln) liegt zwischen ihr und der Sonne
+    const sunVis = (x, y, z) => {
+      let L = 0;
+      for (const o of B) {
+        const dx = o.x - x, dy = o.y - y, dz = o.z - z, tc = dx * sx + dy * sy + dz * sz, d2 = dx * dx + dy * dy + dz * dz - tc * tc, r2 = o.r * o.r;
+        if (d2 >= r2) continue;
+        const hc = Math.sqrt(r2 - d2), t1 = tc + hc; if (t1 > 0) L += t1 - Math.max(0, tc - hc);
+      }
+      return Math.exp(-L / 6);
+    };
+    // Bällchen auf den Kugeln, nur wo sie nicht tief in einer anderen Kugel stecken; oben scharf (Blumenkohl), unten weicher
     for (const b of B) {
       const m = Math.round(10 + b.r * b.r * 0.9);
       for (let i = 0; i < m; i++) {
@@ -1465,18 +1533,18 @@ function buildClouds() {
         let inside = false;
         for (const o of B) { if (o === b) continue; const dx = x - o.x, dy = y - o.y, dz = z - o.z; if (dx * dx + dy * dy + dz * dz < o.r * o.r * 0.62) { inside = true; break; } }
         if (inside) continue;
-        const f = (y - yb) / Hw, lit = Math.max(0, nx * sx + ny * sy + nz * sz);
-        putW(x, y, z, b.r * (0.62 + 0.3 * R()), -0.08 + 0.66 * f + 0.3 * lit + 0.06 * ny);
+        const f = (y - yb) / Hw;
+        putW(x, y, z, b.r * (0.75 + 0.36 * R()), sunVis(x, y, z), 0.85 - f * 1.7, 0, [nx, ny, nz]);
       }
       // ein paar grössere Füllbällchen innen, damit die Wolke nicht durchscheint
-      for (let i = 0; i < 3; i++) putW(b.x + (R() - 0.5) * b.r * 0.6, b.y + (R() - 0.5) * b.r * 0.6, b.z + (R() - 0.5) * b.r * 0.6, b.r * 1.05, -0.05 + 0.6 * (b.y - yb) / Hw);
+      for (let i = 0; i < 3; i++) { const x = b.x + (R() - 0.5) * b.r * 0.6, y = b.y + (R() - 0.5) * b.r * 0.6, z = b.z + (R() - 0.5) * b.r * 0.6, L = Math.hypot(x - b.x, y - b.y, z - b.z) || 1; putW(x, y, z, b.r * 0.85, sunVis(x, y, z), 0.7, 3, [(x - b.x) / L, (y - b.y) / L, (z - b.z) / L]); }
     }
     // 2. dunkle, flache Basis mit Böenkragen auf der Vorderseite
-    for (let i = 0; i < Math.round(Rt * Rt * 2.2); i++) {
-      const a = R() * 6.283, d = Rt * 1.15 * Math.sqrt(R());
-      putW(c.x + Math.cos(a) * d, yb + 0.1 + R() * 0.5, -(c.n + Math.sin(a) * d), 1.5 + R() * 1.1, 0.02 + 0.06 * R());
+    for (let i = 0; i < Math.round(Rt * Rt * 3.2); i++) {
+      const a = R() * 6.283, d = Rt * 1.1 * Math.sqrt(R()), x = c.x + Math.cos(a) * d, y = yb + 0.2 + R() * 0.45, z = -(c.n + Math.sin(a) * d);
+      putW(x, y, z, 1.2 + R() * 0.8, Math.min(0.22, sunVis(x, y, z)), 0.95, 4, [Math.cos(a) * 0.45 * d / Rt, -0.9, -Math.sin(a) * 0.45 * d / Rt]);
     }
-    // 3. Amboss: flach unter der Tropopause, mit dem Höhenwind keilförmig ausgezogen, oben hell, unten grau
+    // 3. Amboss: flach unter der Tropopause, mit dem Höhenwind keilförmig ausgezogen, oben hell und glatt, unten im Schatten
     if (c.anvil) {
       const L = 26 * c.anvil, W0 = Rt * 0.9, W1 = Rt * 2.3 * c.anvil + 2, yT = Y(c.top), th = Y(1.9) * (0.6 + 0.4 * c.anvil);
       const nA = Math.round(520 * c.anvil * c.anvil + 60);
@@ -1485,15 +1553,15 @@ function buildClouds() {
         const side = v * w * (1 - 0.25 * v * v), thick = th * (1 - 0.55 * t) * (1 - 0.5 * v * v), top = R() < 0.55;
         const x = c.x + along * WIND.x - side * WIND.n, n = c.n + along * WIND.n + side * WIND.x;
         const y = yT - 0.15 - (top ? R() * 0.35 : 0.35 + R() * 0.65) * thick;
-        putW(x, y, -n, (2.1 + R() * 1.6) * (1 - 0.3 * t), top ? 0.82 + 0.18 * R() : 0.34 + 0.2 * R() + 0.2 * (1 - t));
+        putW(x, y, -n, (2.5 + R() * 1.9) * (1 - 0.3 * t), top ? 0.9 + 0.1 * R() : 0.5 + 0.12 * R(), top ? 0.62 + 0.3 * t : 0.85, 7, [-WIND.n * v * 0.35, 1, -WIND.x * v * 0.35]);
       }
     }
     if (ci < MAXCL) sh[ci].set(c.x + 7 * c.anvil, Y(c.top * 0.6), -(c.n + 2.5 * c.anvil), (Rt * 1.1 + 9 * c.anvil));
   });
   terrU.uNCl.value = Math.min(MAXCL, CELLS.length);
-  const n = puffs.length, C = new Float32Array(n * 12), Q = new Float32Array(n * 8), Rr = new Float32Array(n * 16), QC = [-1, -1, 1, -1, 1, 1, -1, 1];
-  puffs.forEach((p, i) => { for (let v = 0; v < 4; v++) { const k = i * 4 + v; C.set([p.x, p.y, p.z], k * 3); Q[k * 2] = QC[v * 2]; Q[k * 2 + 1] = QC[v * 2 + 1]; Rr.set([p.s, p.hf, 0, p.rnd], k * 4); } });
-  cloudGeo.setAttribute('aC', new T.BufferAttribute(C, 3)); cloudGeo.setAttribute('aQ', new T.BufferAttribute(Q, 2)); cloudGeo.setAttribute('aR', new T.BufferAttribute(Rr, 4));
+  const n = puffs.length, C = new Float32Array(n * 12), Q = new Float32Array(n * 8), Rr = new Float32Array(n * 16), Nn = new Float32Array(n * 12), QC = [-1, -1, 1, -1, 1, 1, -1, 1];
+  puffs.forEach((p, i) => { for (let v = 0; v < 4; v++) { const k = i * 4 + v; C.set([p.x, p.y, p.z], k * 3); Q[k * 2] = QC[v * 2]; Q[k * 2 + 1] = QC[v * 2 + 1]; Rr.set([p.s, p.hf, p.soft, p.rnd], k * 4); Nn.set(p.nrm, k * 3); } });
+  cloudGeo.setAttribute('aC', new T.BufferAttribute(C, 3)); cloudGeo.setAttribute('aQ', new T.BufferAttribute(Q, 2)); cloudGeo.setAttribute('aR', new T.BufferAttribute(Rr, 4)); cloudGeo.setAttribute('aN', new T.BufferAttribute(Nn, 3));
   cloudGeo.setAttribute('position', new T.BufferAttribute(C, 3));
   cloudGeo.setIndex(new T.BufferAttribute(new Uint32Array(n * 6), 1));
   sortClouds(true);
@@ -1509,20 +1577,42 @@ function sortClouds(force) {
   order.forEach(([i], k) => { const v = i * 4; idx.set([v, v + 1, v + 2, v, v + 2, v + 3], k * 6); });
   cloudGeo.index.needsUpdate = true;
 }
-// Regenschleier unter der Wolkenbasis
-const shaftU = share({ uC: { value: new T.Color('#5d6d82') }, uA: { value: 0.3 } }, 'uFogC', 'uFogD');
+// Regen unter der Wolkenbasis: ein Vorhang aus fallenden Schlieren, in der Mitte dichter (dort schaut man durch mehr Regen),
+// am Rand weich, unten etwas breiter und vom Abwind leicht versetzt
+const shaftU = share({ uC: { value: new T.Color('#4d5c72') }, uA: { value: 0.62 }, uT: { value: 0 } }, 'uFogC', 'uFogD');
 const shaftMat = new T.ShaderMaterial({ uniforms: shaftU, transparent: true, depthWrite: false, side: T.DoubleSide,
-  vertexShader: 'varying vec3 vW; varying vec2 vU; void main(){ vU = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-  fragmentShader: `uniform vec3 uC; uniform float uA; uniform vec3 uFogC; uniform float uFogD; varying vec3 vW; varying vec2 vU;
-float h1(float x){ return fract(sin(x * 91.7) * 43758.5); }
-void main(){ float s = 0.55 + 0.45 * h1(floor(vU.x * 140.0)); float a = uA * s * smoothstep(0.0, 0.25, vU.y) * (0.6 + 0.4 * vU.y);
-  float fog = 1.0 - exp(-length(cameraPosition - vW) * uFogD); gl_FragColor = vec4(mix(uC, uFogC, fog * 0.8), a * (1.0 - fog * 0.6)); }` });
+  vertexShader: 'varying vec3 vW; varying vec3 vN; varying vec2 vU; void main(){ vU = uv; vN = normal; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform vec3 uC; uniform float uA; uniform float uT; uniform vec3 uFogC; uniform float uFogD; varying vec3 vW; varying vec3 vN; varying vec2 vU;
+float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p, float P){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float i0 = mod(i.x, P), i1 = mod(i.x + 1.0, P);
+  return mix(mix(h2(vec2(i0, i.y)), h2(vec2(i1, i.y)), f.x), mix(h2(vec2(i0, i.y + 1.0)), h2(vec2(i1, i.y + 1.0)), f.x), f.y); }
+void main(){
+  vec3 V = normalize(cameraPosition - vW);
+  float thr = abs(dot(normalize(vN), V));
+  float st = vn(vec2(vU.x * 240.0, vU.y * 5.0 + uT * 1.7), 240.0) * 0.6 + vn(vec2(vU.x * 96.0, vU.y * 2.4 + uT * 1.15), 96.0) * 0.4;
+  float cu = vn(vec2(vU.x * 9.0, vU.y * 0.7 - uT * 0.05), 9.0);
+  float a = uA * smoothstep(0.05, 0.6, thr) * (0.3 + 0.95 * st) * (0.5 + 0.7 * cu) * smoothstep(1.0, 0.86, vU.y) * (0.5 + 0.5 * smoothstep(0.0, 0.35, vU.y));
+  float fog = 1.0 - exp(-length(cameraPosition - vW) * uFogD);
+  gl_FragColor = vec4(mix(uC * (0.85 + 0.3 * st), uFogC, fog * 0.8), a * (1.0 - fog * 0.6));
+}` });
 const shafts = new T.Group(); scene.add(shafts);
+// offenes Rohr vom Boden (y = 0) bis zur Wolkenbasis, unten um «foot» breiter und um dx, dz versetzt
+function shaftGeo(r, top, foot, dx, dz) {
+  const NA = 56, NH = 10, P = [], Nn = [], UV = [], I = [];
+  for (let j = 0; j <= NH; j++) {
+    const v = j / NH, y = top * (1 - v), rr = r * (1 + (foot - 1) * Math.pow(v, 1.5)), ox = dx * v * v, oz = dz * v * v;
+    for (let i = 0; i <= NA; i++) { const a = i / NA * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a); P.push(ox + c * rr, y, oz + s * rr); Nn.push(c, 0, s); UV.push(i / NA, 1 - v); }
+  }
+  for (let j = 0; j < NH; j++) for (let i = 0; i < NA; i++) { const a = j * (NA + 1) + i, b = a + 1, c = a + NA + 1, d = c + 1; I.push(a, c, b, b, c, d); }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(Nn, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(UV, 2)); g.setIndex(I);
+  return g;
+}
 function buildShafts() {
   shafts.children.slice().forEach(m => { m.geometry.dispose(); shafts.remove(m); });
   for (const c of CELLS) {
-    const r = c.rc * (c.z > 50 ? 1.05 : 0.85), top = Y(CBASE + 0.1), m = new T.Mesh(new T.CylinderGeometry(r, r * 1.25, top, 40, 1, true), shaftMat);
-    m.position.set(c.x, top / 2, -c.n); m.renderOrder = 5; shafts.add(m);
+    const r = c.rc * (c.z > 50 ? 1.05 : 0.85), m = new T.Mesh(shaftGeo(r, Y(CBASE + 0.1), 1.3, -0.45, 0.3), shaftMat);
+    m.position.set(c.x, 0, -c.n); m.renderOrder = 5; shafts.add(m);
   }
 }
 
@@ -1563,21 +1653,30 @@ const wxData = new Uint8Array(NAZ * NB * 4);
 const wxTex = new T.DataTexture(wxData, NAZ, NB, T.RGBAFormat, T.UnsignedByteType);
 wxTex.magFilter = T.LinearFilter; wxTex.minFilter = T.LinearFilter; wxTex.needsUpdate = true;
 // Die Textur speichert die Stärke des Echos (dBZ), die Farben kommen erst hier dazu: so werden die Ränder glatt statt treppig.
-const beamU = { tWx: { value: wxTex }, uC: { value: new T.Color() }, uA: { value: 0.1 }, uImg: { value: 1 },
+// Zwei Durchgänge: zuerst das Echo deckend (mit Tiefe, damit Wolken davor es verdecken), nach den Wolken der Strahl selbst
+// als Licht mit dem schwenkenden Abtaststreifen und das Echo noch einmal halb durchsichtig, damit man es auch in der Wolke sieht.
+const beamU = { tWx: { value: wxTex }, uC: { value: new T.Color() }, uA: { value: 0.1 }, uImg: { value: 1 }, uSw: { value: 0.5 }, uGh: { value: 0.38 },
   uL: { value: new T.Vector4(20, 30, 40, 50) }, uP0: { value: new T.Color() }, uP1: { value: new T.Color() }, uP2: { value: new T.Color() }, uP3: { value: new T.Color() } };
-const beamMat = new T.ShaderMaterial({ uniforms: beamU, transparent: true, depthWrite: false, side: T.DoubleSide,
-  vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tWx; uniform vec3 uC; uniform float uA; uniform float uImg; uniform vec4 uL; uniform vec3 uP0; uniform vec3 uP1; uniform vec3 uP2; uniform vec3 uP3; varying vec2 vU;
-void main(){ float v = texture2D(tWx, vU).r * 85.0 - 10.0, w = 0.7;
-  float e = smoothstep(uL.x - w, uL.x + w, v);
-  vec3 p = mix(uP0, uP1, smoothstep(uL.y - w, uL.y + w, v)); p = mix(p, uP2, smoothstep(uL.z - w, uL.z + w, v)); p = mix(p, uP3, smoothstep(uL.w - w, uL.w + w, v));
-  float edge = smoothstep(0.0, 0.03, vU.x) * smoothstep(1.0, 0.97, vU.x);
-  float a = uA * (1.0 - 0.6 * vU.y) * edge; vec3 c = mix(uC, p, e * uImg); gl_FragColor = vec4(c, max(a, e * 0.88 * uImg * edge) * smoothstep(0.0, 0.015, vU.y)); }` });
-const envMat = new T.ShaderMaterial({ uniforms: { uC: beamU.uC, uA: { value: 0.07 } }, transparent: true, depthWrite: false, side: T.DoubleSide,
-  vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: 'uniform vec3 uC; uniform float uA; varying vec2 vU; void main(){ gl_FragColor = vec4(uC, uA * (1.0 - 0.7 * vU.y) * smoothstep(0.0, 0.02, vU.y)); }' });
+const BEAM_VS = 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+const BEAM_FN = `uniform sampler2D tWx; uniform vec4 uL; uniform vec3 uP0; uniform vec3 uP1; uniform vec3 uP2; uniform vec3 uP3; uniform float uImg; varying vec2 vU;
+float dbzV(){ return texture2D(tWx, vU).r * 85.0 - 10.0; }
+float echoA(float v){ return smoothstep(uL.x - 2.0, uL.x + 1.0, v) * uImg; }
+vec3 pal(float v){ float w = 0.9; vec3 p = mix(uP0, uP1, smoothstep(uL.y - w, uL.y + w, v)); p = mix(p, uP2, smoothstep(uL.z - w, uL.z + w, v)); return mix(p, uP3, smoothstep(uL.w - w, uL.w + w, v)); }
+float sideE(){ return smoothstep(0.0, 0.06, vU.x) * smoothstep(1.0, 0.94, vU.x) * smoothstep(0.0, 0.015, vU.y); }
+`;
+const echoMat = new T.ShaderMaterial({ uniforms: beamU, transparent: true, depthWrite: true, side: T.DoubleSide, vertexShader: BEAM_VS,
+  fragmentShader: BEAM_FN + 'void main(){ float v = dbzV(), e = echoA(v) * sideE(); if (e < 0.5) discard; gl_FragColor = vec4(pal(v), 0.92 * e); }' });
+const beamMat = new T.ShaderMaterial({ uniforms: beamU, transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: BEAM_VS,
+  fragmentShader: BEAM_FN + `uniform vec3 uC; uniform float uA; uniform float uSw; uniform float uGh;
+void main(){ float v = dbzV(), se = sideE(), e = echoA(v) * se * uGh;
+  float sw = exp(-pow((vU.x - uSw) * 15.0, 2.0)), fall = pow(1.0 - vU.y, 1.2);
+  float b = uA * se * fall * (0.75 + 1.7 * sw), a = b + e * (1.0 - b);
+  gl_FragColor = vec4(mix(uC, pal(v), e / max(a, 1e-4)), a); }` });
+const envMat = new T.ShaderMaterial({ uniforms: { uC: beamU.uC, uA: { value: 0.07 } }, transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: BEAM_VS,
+  fragmentShader: 'uniform vec3 uC; uniform float uA; varying vec2 vU; void main(){ float se = smoothstep(0.0, 0.06, vU.x) * smoothstep(1.0, 0.94, vU.x) * smoothstep(0.0, 0.02, vU.y); gl_FragColor = vec4(uC, uA * se * pow(1.0 - vU.y, 1.3)); }' });
 const beam = new T.Mesh(new T.BufferGeometry(), beamMat), envU = new T.Mesh(new T.BufferGeometry(), envMat), envL = new T.Mesh(new T.BufferGeometry(), envMat);
 [beam, envU, envL].forEach((m, i) => { m.frustumCulled = false; m.renderOrder = 12 + i; scene.add(m); });
+const echo = new T.Mesh(beam.geometry, echoMat); echo.frustumCulled = false; echo.renderOrder = 3; scene.add(echo);
 // Senkrechter Schnitt durch den Strahl in Flugrichtung: von der Seite sieht man, wie Tilt den Strahl hebt und senkt
 const wedgeU = { uC: { value: new T.Color('#ffffff') }, uA: { value: 0.2 } };
 const wedge = new T.Mesh(new T.BufferGeometry(), new T.ShaderMaterial({ uniforms: wedgeU, transparent: true, depthWrite: false, side: T.DoubleSide,
@@ -2240,8 +2339,8 @@ function placeBeam() {
   const a = ownState(), R = S.wxR * NM, t = S.tilt * DEG, bw = BW * DEG;
   coneGeo(beam.geometry, a, t, R); coneGeo(envU.geometry, a, t + bw / 2, R); coneGeo(envL.geometry, a, t - bw / 2, R);
   wedgeGeo(wedge.geometry, a, t, bw, R);
-  const lc = isDark() ? '#e6f1ff' : '#1d3f8f';
-  tubeGeo([{ p: beamLine(a, t + bw / 2, R), c: lc, a: 0.75 }, { p: beamLine(a, t - bw / 2, R), c: lc, a: 0.75 }, { p: beamLine(a, t, R), c: lc, a: 0.6, dash: 18 }], beamLines.geometry);
+  const lc = isDark() ? '#dff0ff' : '#2b5fae';
+  tubeGeo([{ p: beamLine(a, t + bw / 2, R), c: lc, a: 0.7, a1: 0.12 }, { p: beamLine(a, t - bw / 2, R), c: lc, a: 0.7, a1: 0.12 }, { p: beamLine(a, t, R), c: lc, a: 0.55, a1: 0.1, dash: 18 }], beamLines.geometry);
   // wo die Mitte des Strahls in Flugrichtung den Boden trifft
   G.gnd = null;
   if (S.mode === 'wx') for (let b = 4; b < NB; b++) {
@@ -2252,13 +2351,13 @@ function placeBeam() {
 // Fächer des Bodenradars nicht in den Wetter-Ansichten, Strahl des Wetterradars nicht in den Bodenradar-Lektionen
 function beamVis() {
   fan.visible = S.beams && !wxView();
-  beam.visible = envU.visible = envL.visible = wedge.visible = beamLines.visible = S.beams && !S.wxDim;
+  beam.visible = echo.visible = envU.visible = envL.visible = wedge.visible = beamLines.visible = S.beams && !S.wxDim;
 }
 function changed() {
   if (EX !== exDone) rebuildEx();
   if (wxScan()) { wxTexture(); placeBeam(); }
   terrU.uShadOn.value = S.shadow ? 1 : 0; terrU.uShH.value = S.shH / 100;
-  cores.visible = S.cores; cloudU.uOp.value = S.cores ? 0.3 : S.wxDim ? 0.16 : 1; shaftU.uA.value = S.cores || S.wxDim ? 0.1 : 0.3;
+  cores.visible = S.cores; cloudU.uOp.value = S.cores ? 0.3 : S.wxDim ? 0.16 : 1; shaftU.uA.value = S.cores || S.wxDim ? 0.2 : 0.62;
   clouds.visible = shafts.visible = S.clouds;
   frz.visible = S.frz;
   beamVis();
@@ -2327,12 +2426,12 @@ function applyTheme() {
   const d = isDark(); TH = THEME[d ? 'dark' : 'light'];
   skyU.uTop.value.set(TH.top); skyU.uHor.value.set(TH.hor); skyU.uBot.value.set(TH.bot); skyU.uSunC.value.set(TH.sunC); skyU.uGlow.value.set(TH.glow);
   U.uFogC.value.set(TH.fog); U.uFogD.value = TH.fogD; U.uDark.value = d ? 1 : 0; terrU.uSkyC.value.set(TH.skyC);
-  cloudU.uTopC.value.set(TH.cTop); cloudU.uBotC.value.set(TH.cBot); cloudU.uSunC.value.set(TH.cSun);
-  fanU.uC.value.set(TH.beam); fanU.uA.value = TH.beamA; beamU.uC.value.set(d ? '#9fd8ff' : '#ffffff'); beamU.uA.value = d ? 0.12 : 0.16;
+  cloudU.uTopC.value.set(TH.cTop); cloudU.uMidC.value.set(TH.cMid); cloudU.uBotC.value.set(TH.cBot); cloudU.uSunC.value.set(TH.cSun);
+  fanU.uC.value.set(TH.beam); fanU.uA.value = TH.beamA; beamU.uC.value.set(d ? '#9fd8ff' : '#dff6ff'); beamU.uA.value = d ? 0.14 : 0.26;
   envMat.uniforms.uA.value = d ? 0.06 : 0.08; frzU.uC.value.set(d ? '#6ea8ff' : '#2f6fe4');
   wedgeU.uC.value.set(d ? '#bfe3ff' : '#ffffff'); wedgeU.uA.value = d ? 0.16 : 0.3;
   if (typeof placeBeam === 'function' && beam.geometry.attributes.position) placeBeam();
-  shaftU.uC.value.set(d ? '#3a4658' : '#5d6d82');
+  shaftU.uC.value.set(d ? '#3a4658' : '#4d5c72');
   dirty = true;
 }
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -2398,6 +2497,7 @@ function tick(now) {
   ant.rotation.y = -antAz * DEG; fan.position.copy(antTop); fan.rotation.y = -antAz * DEG;
   updAntenna();
   wxSweep = 60 * (2 * Math.abs(((tSim / 4.4) % 2) - 1) - 1);
+  beamU.uSw.value = (wxSweep + 60) / 120; shaftU.uT.value = tSim;
   updDots();
   if (S.los && (tSim - lastLos > 0.2 || lastLos < 0 || !S.play)) { losUpdate(); lastLos = tSim; }
   // Blitze in der Nacht
