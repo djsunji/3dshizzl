@@ -22,7 +22,9 @@ const P = F.profile.slice(); P.push(Object.assign({}, P[P.length - 1], { d: LNM,
 (() => { const d = FP.TOD, i = P.findIndex(p => p.d >= d); if (i > 0 && P[i].d !== d) { const a = P[i - 1], b = P[i], u = (d - a.d) / (b.d - a.d), q = {};
   for (const k in a) q[k] = typeof a[k] === 'number' ? a[k] + (b[k] - a[k]) * u : a[k];
   q.d = d; q.ft = a.ft; q.ph = 'des'; P.splice(i, 0, q); } })();
-let EX = 20, dirty = true;
+// Überhöhung fest 5-fach, ohne Regler (Dejan 13.12.2026: «vertical exaggeration 5x und default und entferne den regler»)
+const EX = 5;
+let dirty = true;
 const xOf = akm => (akm - LKM / 2) * SC, zOf = ckm => ckm * SC;
 const yM = m => m * 0.001 * SC * EX, yFt = ft => ft * KFT * SC * EX;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -585,7 +587,7 @@ const LESSONS = [
   { t: 'Reading the profile', s: `Zurich to Lisbon: ${fmt(LNM)} NM in ${hm(total)} h`, set: { view: 'over', d: 512 },
     b: `<p>The model shows a typical ${AC} flight from Zurich (LSZH, 1416 ft) to Lisbon (LPPT, 355 ft) along the great circle: ${fmt(LNM)} NM, initial true track 242°. The coloured path is the vertical profile.</p>
 <ul><li><b class="phw"><i style="background:${PH.clb.c}"></i>Climb</b> to the top of climb</li><li><b class="phw"><i style="background:${PH.crz.c}"></i>Cruise</b> at FL360, later FL380</li><li><b class="phw"><i style="background:${PH.des.c}"></i>Descent</b> from the top of descent</li><li><b class="phw"><i style="background:${PH.app.c}"></i>Approach</b> and landing</li></ul>
-<p>Heights are stretched 20 times, in the profile view 30 times: otherwise the cruise at 11.6 km would be a thin line over 1724 km.</p>`, acts: [['over', 'Overview'], ['prof', 'Profile']],
+<p>Heights are shown 5 times higher than they are. Even so the cruise at 11.6 km is a thin line over 1724 km: a real flight profile is very flat.</p>`, acts: [['over', 'Overview'], ['prof', 'Profile']],
     x: 'In flight planning the climb and the descent are taken from tables or graphs (time, fuel and distance). The cruise is what remains of the distance between top of climb and top of descent.',
     q: { q: 'In which phase does the aircraft burn the most fuel per hour?', a: ['Take-off and climb', 'Cruise', 'Descent'], c: 0, why: 'Take-off and climb need high thrust. The cruise needs much less, and the descent is flown with the thrust levers near idle.' } },
   { t: 'Take-off and climb to FL100', s: '250 kt below FL100', set: { view: 'climb', d: 12 }, acts: [['fly:to', 'Watch the take-off']],
@@ -655,23 +657,23 @@ function openLesson(k) {
 
 /* ---------- Kamera, Überhöhung ---------- */
 const VIEWS = {
-  over: { ex: 20, cut: false, grid: false, mk: ['toc', 'step', 'tod'], p: [-150, 118, 170], t: [0, 8, -22] },
-  plan: { ex: 20, cut: false, grid: false, altn: true, mk: [], p: [-150, 118, 170], t: [0, 8, -22] },
-  prof: { ex: 30, cut: true, grid: true, mk: ['fl100c', 'toc', 'step', 'tod', 'fl100d'], p: [-7, 56, 270], t: [-7, 35, -6] },
-  top: { ex: 20, cut: false, grid: false, mk: ['toc', 'step', 'tod'], p: [0, 300, -0.01], t: [0, 0, 0] },
-  climb: { ex: 30, cut: true, grid: true, mk: ['fl100c', 'xoc', 'toc'], p: [xOf(150), 34, 102], t: [xOf(150), 14, -6] },
-  desc: { ex: 20, cut: true, grid: true, refEnd: true, mk: ['tod', 'xod', 'fl100d', 'gs'], p: [xOf(1635), 29, 70], t: [xOf(1635), 9, -6] },
-  arr: { ex: 20, cut: false, grid: false, altn: true, mk: ['gs'], p: [xOf(1655) - 24, 63, -88], t: [xOf(1655), 3, 6] },
+  over: { cut: false, grid: false, mk: ['toc', 'step', 'tod'], p: [-150, 112, 170], t: [0, 3, -22] },
+  plan: { cut: false, grid: false, altn: true, mk: [], p: [-150, 112, 170], t: [0, 3, -22] },
+  prof: { cut: true, grid: true, mk: ['fl100c', 'toc', 'step', 'tod', 'fl100d'], p: [-2, 14, 236], t: [-2, 2.5, -6] },
+  top: { cut: false, grid: false, mk: ['toc', 'step', 'tod'], p: [0, 300, -0.01], t: [0, 0, 0] },
+  climb: { cut: true, grid: true, mk: ['fl100c', 'xoc', 'toc'], p: [xOf(150), 8.5, 40], t: [xOf(150), 2.6, -6] },
+  desc: { cut: true, grid: true, refEnd: true, mk: ['tod', 'xod', 'fl100d', 'gs'], p: [xOf(1622), 8.5, 40], t: [xOf(1622), 2.6, -6] },
+  arr: { cut: false, grid: false, altn: true, mk: ['gs'], p: [xOf(1655) - 24, 63, -88], t: [xOf(1655), 3, 6] },
 };
 // Handy (Bild fast quadratisch): eigene Blickwinkel, damit die ganze Strecke Platz hat
 const PHONE = {
   over: { mk: [], p: [120, 237, 154], t: [0, 0, -5] },
-  prof: { ex: 50, mk: ['toc', 'tod'], p: [-13, 58, 365], t: [-13, 40, -6] },
+  prof: { mk: ['toc', 'tod'], p: [-4, 22, 340], t: [-4, 3, -6] },
   top: { p: [0, 330, -0.01], t: [0, 0, 0] },
-  climb: { p: [xOf(160), 46, 170], t: [xOf(160), 20, -6] },
-  desc: { p: [xOf(1608), 34, 110], t: [xOf(1608), 9, -6] },
+  climb: { p: [xOf(165), 11, 62], t: [xOf(165), 2.6, -6] },
+  desc: { p: [xOf(1612), 11, 62], t: [xOf(1612), 2.6, -6] },
 };
-let tw = null, exTouched = false, gridOn = false;
+let tw = null, gridOn = false;
 function setMk(list) { mkShow = list || null; MK.forEach(m => { if (m.g) m.g.visible = !mkShow || mkShow.includes(m.id); }); dirty = true; }
 function go(id) {
   let p, t;
@@ -679,15 +681,12 @@ function go(id) {
   if (id === 'pilot') {
     // Hinter und neben dem Flugzeug, das Flugzeug in fester Grösse; beim Abspielen fliegt die Kamera mit
     setCut(false); trackG.visible = false; gridOn = false; gridG.visible = false; altnG.visible = false; setMk(['toc', 'step', 'tod']); refEnd = false; scaleL.forEach(o => o.d.classList.remove('end'));
-    // weniger überhöht als die Übersicht: sonst steigt das Flugzeug nach dem Start fast senkrecht
-    if (!exTouched && EX !== PILOT_EX) setExag(PILOT_EX);
     pilot = { off: new T.Vector3(-6.4, 2.3, 2.4), look: new T.Vector3(6, -1.2, -0.4), offG: new T.Vector3(-6.4, 1.6, 1.0), lookG: new T.Vector3(7, -0.6, -0.15) }; curtain.visible = false;
     placePlane(); [p, t] = pilotCam();
   } else {
     curtain.visible = $('#curBtn').checked; setZoom(1); pathG.visible = true;
     const v = VIEWS[id]; if (!v) return;
-    const asp = stage.clientWidth / Math.max(1, stage.clientHeight), ph = asp < 1.15 && PHONE[id], ex = (ph && ph.ex) || v.ex;
-    if (!exTouched && ex !== EX) setExag(ex);
+    const asp = stage.clientWidth / Math.max(1, stage.clientHeight), ph = asp < 1.15 && PHONE[id];
     setCut(v.cut); gridOn = v.grid; refEnd = !!v.refEnd; scaleL.forEach(o => o.d.classList.toggle('end', refEnd)); gridG.visible = gridOn && $('#gridBtn').checked; altnG.visible = !!v.altn; setMk(ph && ph.mk || v.mk);
     p = new T.Vector3(...(ph ? ph.p : v.p)); t = new T.Vector3(...(ph ? ph.t : v.t));
     if (!ph && asp < 1.15) p.sub(t).multiplyScalar(1.9).add(t);
@@ -695,11 +694,10 @@ function go(id) {
   tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: p, t1: t, s: performance.now(), d: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 1100 };
   $$('#camSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === id));
 }
-function setExag(x) {
-  EX = x; $('#exag').value = x; $('#exagOut').textContent = x + ' ×';
+function rebuild() {
   setTerrainY(); buildCap(); buildPath(); buildCurtain(); buildTrack(); buildMarkers(); buildGrid(); buildAltn(); placePlane(); dirty = true;
 }
-const PILOT_S = 1.3, PILOT_EX = 6;
+const PILOT_S = 1.3;
 function pilotCam() { // Kamera folgt dem Kurs und 60 % der Längsneigung, Abstand mit dem Zoom; bleibt über dem Gelände
   // nahe am Boden (Z.s 0) sitzt die Kamera tiefer und fast genau hinter dem Flugzeug: Piste und Anflugbefeuerung liegen voraus in der Bildmitte
   const q = new T.Quaternion().setFromEuler(new T.Euler(0, plane.rotation.y, plane.rotation.z * 0.6, 'YZX'));
@@ -741,7 +739,6 @@ $$('#camSeg button').forEach(b => b.addEventListener('click', () => go(b.dataset
 $('#playBtn').addEventListener('click', () => { if (fl.d >= DEND - 0.01) fl.d = D0; fl.play = !fl.play; $('#playBtn').textContent = fl.play ? 'Pause' : 'Play'; });
 $('#resetBtn').addEventListener('click', () => { fl.d = D0; fl.play = false; $('#playBtn').textContent = 'Play'; placePlane(); });
 $('#pos').addEventListener('input', () => { const v = +$('#pos').value; fl.d = v <= 0 ? D0 : v >= Math.ceil(LNM) ? DEND : v; fl.play = false; $('#playBtn').textContent = 'Play'; placePlane(); });
-$('#exag').addEventListener('input', () => { exTouched = true; setExag(+$('#exag').value); });
 $('#lblBtn').addEventListener('change', () => { dirty = true; });
 $('#curBtn').addEventListener('change', () => { curtain.visible = $('#curBtn').checked; dirty = true; });
 $('#gridBtn').addEventListener('change', () => { gridG.visible = gridOn && $('#gridBtn').checked; dirty = true; });
@@ -810,7 +807,7 @@ controls.addEventListener('start', () => { if (pilot) { pilot = null; curtain.vi
 Rahmen.init({ onLayout: resize, onTab() { dirty = true; } });
 new ResizeObserver(resize).observe(stage);
 buildLessons(); buildChart(); buildLegs(); buildFuel(); buildInfo();
-applyTheme(); resize(); setExag(20);
+applyTheme(); resize(); rebuild();
 camera.position.set(...VIEWS.over.p); controls.target.set(...VIEWS.over.t); go('over');
 requestAnimationFrame(tick);
-window.FPX = { altn: on => { altnG.visible = on; dirty = true; }, cam: (p, t, ex, cut, grid, mk) => { if (ex && ex !== EX) setExag(ex); setCut(!!cut); gridOn = !!grid; gridG.visible = gridOn; setMk(mk); tw = null; camera.position.set(...p); controls.target.set(...t); controls.update(); dirty = true; }, xOf, yFt, go, openLesson, setPos: d => { fl.d = d; placePlane(); }, setExag, Rahmen: window.Rahmen, VIEWS, PHONE };
+window.FPX = { altn: on => { altnG.visible = on; dirty = true; }, cam: (p, t, ex, cut, grid, mk) => { setCut(!!cut); gridOn = !!grid; gridG.visible = gridOn; setMk(mk); tw = null; camera.position.set(...p); controls.target.set(...t); controls.update(); dirty = true; }, xOf, yFt, go, openLesson, setPos: d => { fl.d = d; placePlane(); }, Rahmen: window.Rahmen, VIEWS, PHONE };
