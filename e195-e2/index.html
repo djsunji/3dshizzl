@@ -261,6 +261,8 @@ h2{font-size:20px;font-weight:700}
 .btn{border-radius:10px}
 .figs{margin-top:8px}
 .note p{font-size:13px;color:var(--ar-muted)}
+/* Hinweis über den Ansichtsknöpfen, nicht auf ihnen (Bug-Check 13.12.2026) */
+.toast{bottom:68px}
 @media (max-width:820px){
  body.ar-body{overflow:auto}
  #app.ar{display:block;height:auto}
@@ -270,6 +272,9 @@ h2{font-size:20px;font-weight:700}
  .hud .hg{gap:1px 7px}
  #side.ar-side{overflow:visible;border-top:0}
  .info{top:auto;bottom:56px;max-height:calc(100% - 70px)}
+ /* Bug-Check 13.12.2026: Karte und Hinweis lagen am Handy über den Ansichtsknöpfen (zwei Reihen) */
+ .info{top:8px;bottom:auto;max-height:calc(100% - 108px)}
+ .toast{bottom:100px}
 }
 </style>
 </head>
