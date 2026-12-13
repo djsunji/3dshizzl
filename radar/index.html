@@ -272,10 +272,10 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 .scrcap{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
 .keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--ar-muted)}
 .keys span{display:inline-flex;align-items:center;gap:6px}
-.keys i{display:inline-block;width:14px;height:10px;border-radius:3px;background:var(--c)}
+.keys i{display:inline-block;width:14px;height:10px;border-radius:3px;background:var(--c);box-shadow:0 0 0 3px #0e1b2c;margin:0 3px}
 .keys i.sq{width:9px;height:9px;border-radius:1px}
-.keys i.op{background:none;border:2px solid var(--c);width:10px;height:10px}
-.keys i.x{background:none;width:11px;height:11px;position:relative}
+.keys i.op{background:#0e1b2c;border:2px solid var(--c);width:10px;height:10px;box-sizing:border-box}
+.keys i.x{background:#0e1b2c;width:11px;height:11px;position:relative}
 .keys i.x::before,.keys i.x::after{content:"";position:absolute;left:5px;top:0;width:2px;height:11px;background:var(--c)}
 .keys i.x::after{transform:rotate(90deg)}
 .wxkey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
