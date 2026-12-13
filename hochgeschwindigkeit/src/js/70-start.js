@@ -69,9 +69,9 @@ function camPose(id) {
     return far(V(0.5, 0.7, 0), V(0.5, 1.4, 15.5));
   }
   if (S.mode === 'sweep') {
-    if (id === 'above') return far(V(-2, 0, 0), V(-2.5, 84, 0.5));
-    if (id === 'front') return far(V(0, 0, 0), V(42, 9, 0));
-    return far(V(-2, 0, 0), V(34, 34, 44));
+    if (id === 'above') return far(V(-1, 0, 0), V(-1.6, 80, 0));
+    if (id === 'front') return far(V(0, 0.3, 0), V(54, 7, 0));
+    return far(V(-1, -0.5, 1.5), V(-1, -0.5, 1.5).add(V(-40, 32, 26).multiplyScalar(phone() ? 1.08 : 1)));
   }
   // Buffet-Tafel
   const ac = V(DX(S.bM), DY(S.bft / 100), 14);
