@@ -17,7 +17,7 @@ function restore(o) {
   S.p0 = isFinite(o.p0) && o.p0 !== null && abs(o.p0) >= 5 && abs(o.p0) <= 85 ? +o.p0 : null;
   for (const k of ['ca', 'cone', 'snap', 'caps']) if (typeof o[k] === 'boolean') S[k] = o[k];
   if (o.v >= 2 && typeof o.real === 'boolean') S.real = o.real;   // before version 2 the flat chart colours were the default: the satellite image is now
-  if (o.look === 'light' || o.look === 'dark' || o.look === '') S.look = o.look;
+  if ((o.look === 'light' || o.look === 'dark' || o.look === '') && !/[?&]theme=(dark|light)/.test(location.search)) S.look = o.look;   // in ATPLReady the app's mode wins
   if (o.open && typeof o.open === 'object') for (const k of DKEYS) if (typeof o.open[k] === 'boolean') S.open[k] = o.open[k];
 }
 // full screen (S.solo) is not kept: a reload starts with the menu
@@ -894,13 +894,16 @@ const fit = () => { closePick(); if (S.mode === 'quiz') quizFrame(); else frame(
 $('zin').addEventListener('click', () => zoomBy(1.4, 300)); $('zout').addEventListener('click', () => zoomBy(1 / 1.4, 300)); $('zfit').addEventListener('click', fit);
 
 // light or dark: the person's own choice (S.look) wins over the viewer's theme; '' follows the viewer
+// In ATPLReady (theme= in the address, Dejan 12.12.2026) the app's mode always wins: the stored choice is ignored and the switch hidden.
+const APP_THEME = /[?&]theme=(dark|light)/.test(location.search);
+if (APP_THEME) { S.look = ''; $('look').hidden = true; }
 const rootEl = document.documentElement, darkMQ = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => S.look ? S.look === 'dark' : rootEl.getAttribute('data-theme') ? rootEl.getAttribute('data-theme') === 'dark' : darkMQ.matches;
 function applyLook() {
   if (S.look) rootEl.setAttribute('data-look', S.look); else rootEl.removeAttribute('data-look');
   const d = isDark(), b = $('look'); b.setAttribute('aria-label', d ? 'Switch to light view' : 'Switch to dark view'); b.title = d ? 'Light view' : 'Dark view';
 }
-$('look').addEventListener('click', () => { S.look = isDark() ? 'light' : 'dark'; applyLook(); save(); readColours(); redraw(); });
+$('look').addEventListener('click', () => { if (APP_THEME) return; S.look = isDark() ? 'light' : 'dark'; applyLook(); save(); readColours(); redraw(); });
 
 // real colours (satellite image) or the colours of a chart: a choice of its own, with either look
 function applyReal() {

@@ -189,7 +189,9 @@ details.more>summary:hover{color:var(--gc)}}
 .tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .tools svg .half{fill:currentColor;stroke:none}
 .tools #look{margin-top:6px}
-.tools #real[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.tools #real[aria-pressed=true]{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+/* In ATPLReady (theme= in the address) the app's light or dark mode always wins: no switch of its own on the globe. */
+.tools #look[hidden]{display:none}
 .tools #real[aria-busy=true] svg{opacity:.45}
 .tools svg .sea{fill:#2f74c0;stroke:none}
 .tools svg .ld{fill:#6aa046;stroke:none}
@@ -243,7 +245,7 @@ details.more>summary:hover{color:var(--gc)}}
 .cb li span{grid-area:2/1}
 .cb li small{grid-area:1/2/3/3;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (hover:hover){.cb li:hover{background:var(--rule);background:color-mix(in srgb,var(--ink) 12%,transparent)}}
-.cb li[aria-selected=true]{background:var(--ink);color:var(--paper)}
+.cb li[aria-selected=true]{background:var(--ar-primary);color:var(--ar-ptext)}
 .cb li[aria-selected=true] small{color:inherit}
 .cb li.none{color:var(--mute);cursor:default;background:none}
 .coord{display:block;margin:3px 0 0 2px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -324,7 +326,7 @@ fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
 @media (max-width:820px){.read{left:8px;bottom:8px;gap:2px 16px;padding:8px 12px}.read b{font-size:20px}.read span{display:none}.tabs button{min-height:54px;font-size:12px}}
 @media (prefers-reduced-motion:no-preference){details.more>summary::before{transition:transform .15s,margin .15s}}
 </style>
-<script>(function(){try{var o=JSON.parse(localStorage.getItem('navglobus.v1')||'{}')||{};if(o.look==='light'||o.look==='dark')document.documentElement.setAttribute('data-look',o.look)}catch(e){}})()</script>
+<script>(function(){try{if(/[?&]theme=(dark|light)/.test(location.search))return;var o=JSON.parse(localStorage.getItem('navglobus.v1')||'{}')||{};if(o.look==='light'||o.look==='dark')document.documentElement.setAttribute('data-look',o.look)}catch(e){}})()</script>
 </head>
 <body class="ar-body">
 <div class="ar app">
@@ -821,7 +823,7 @@ function restore(o) {
   S.p0 = isFinite(o.p0) && o.p0 !== null && abs(o.p0) >= 5 && abs(o.p0) <= 85 ? +o.p0 : null;
   for (const k of ['ca', 'cone', 'snap', 'caps']) if (typeof o[k] === 'boolean') S[k] = o[k];
   if (o.v >= 2 && typeof o.real === 'boolean') S.real = o.real;   // before version 2 the flat chart colours were the default: the satellite image is now
-  if (o.look === 'light' || o.look === 'dark' || o.look === '') S.look = o.look;
+  if ((o.look === 'light' || o.look === 'dark' || o.look === '') && !/[?&]theme=(dark|light)/.test(location.search)) S.look = o.look;   // in ATPLReady the app's mode wins
   if (o.open && typeof o.open === 'object') for (const k of DKEYS) if (typeof o.open[k] === 'boolean') S.open[k] = o.open[k];
 }
 // full screen (S.solo) is not kept: a reload starts with the menu
@@ -1698,13 +1700,16 @@ const fit = () => { closePick(); if (S.mode === 'quiz') quizFrame(); else frame(
 $('zin').addEventListener('click', () => zoomBy(1.4, 300)); $('zout').addEventListener('click', () => zoomBy(1 / 1.4, 300)); $('zfit').addEventListener('click', fit);
 
 // light or dark: the person's own choice (S.look) wins over the viewer's theme; '' follows the viewer
+// In ATPLReady (theme= in the address, Dejan 12.12.2026) the app's mode always wins: the stored choice is ignored and the switch hidden.
+const APP_THEME = /[?&]theme=(dark|light)/.test(location.search);
+if (APP_THEME) { S.look = ''; $('look').hidden = true; }
 const rootEl = document.documentElement, darkMQ = matchMedia('(prefers-color-scheme: dark)');
 const isDark = () => S.look ? S.look === 'dark' : rootEl.getAttribute('data-theme') ? rootEl.getAttribute('data-theme') === 'dark' : darkMQ.matches;
 function applyLook() {
   if (S.look) rootEl.setAttribute('data-look', S.look); else rootEl.removeAttribute('data-look');
   const d = isDark(), b = $('look'); b.setAttribute('aria-label', d ? 'Switch to light view' : 'Switch to dark view'); b.title = d ? 'Light view' : 'Dark view';
 }
-$('look').addEventListener('click', () => { S.look = isDark() ? 'light' : 'dark'; applyLook(); save(); readColours(); redraw(); });
+$('look').addEventListener('click', () => { if (APP_THEME) return; S.look = isDark() ? 'light' : 'dark'; applyLook(); save(); readColours(); redraw(); });
 
 // real colours (satellite image) or the colours of a chart: a choice of its own, with either look
 function applyReal() {

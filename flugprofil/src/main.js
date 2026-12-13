@@ -584,7 +584,7 @@ const LESSONS = [
   { g: 'The flight' },
   { t: 'Reading the profile', s: `Zurich to Lisbon: ${fmt(LNM)} NM in ${hm(total)} h`, set: { view: 'over', d: 512 },
     b: `<p>The model shows a typical ${AC} flight from Zurich (LSZH, 1416 ft) to Lisbon (LPPT, 355 ft) along the great circle: ${fmt(LNM)} NM, initial true track 242°. The coloured path is the vertical profile.</p>
-<ul><li><b style="color:${PH.clb.c}">Climb</b> to the top of climb</li><li><b style="color:${PH.crz.c}">Cruise</b> at FL360, later FL380</li><li><b style="color:${PH.des.c}">Descent</b> from the top of descent</li><li><b style="color:${PH.app.c}">Approach</b> and landing</li></ul>
+<ul><li><b class="phw"><i style="background:${PH.clb.c}"></i>Climb</b> to the top of climb</li><li><b class="phw"><i style="background:${PH.crz.c}"></i>Cruise</b> at FL360, later FL380</li><li><b class="phw"><i style="background:${PH.des.c}"></i>Descent</b> from the top of descent</li><li><b class="phw"><i style="background:${PH.app.c}"></i>Approach</b> and landing</li></ul>
 <p>Heights are stretched 20 times, in the profile view 30 times: otherwise the cruise at 11.6 km would be a thin line over 1724 km.</p>`, acts: [['over', 'Overview'], ['prof', 'Profile']],
     x: 'In flight planning the climb and the descent are taken from tables or graphs (time, fuel and distance). The cruise is what remains of the distance between top of climb and top of descent.',
     q: { q: 'In which phase does the aircraft burn the most fuel per hour?', a: ['Take-off and climb', 'Cruise', 'Descent'], c: 0, why: 'Take-off and climb need high thrust. The cruise needs much less, and the descent is flown with the thrust levers near idle.' } },

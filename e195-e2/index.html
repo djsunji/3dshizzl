@@ -152,7 +152,7 @@ h3{font:600 17px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;margin:22px 0 8px
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .btn{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--chip);font-weight:500}
 .btn:hover{border-color:var(--acc)}
-.btn[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.btn[aria-pressed=true]{background:var(--ar-accent-bg);color:var(--ar-primary);border-color:var(--ar-primary)}
 .hint{position:absolute;left:12px;bottom:10px;right:12px;margin:0;font-size:13px;color:var(--mute);pointer-events:none;z-index:1}
 .toast{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);background:rgba(17,21,24,.92);color:#fff;padding:8px 12px;border-radius:8px;font-size:14px;z-index:6;max-width:calc(100% - 24px);text-align:center}
 .ctl{display:grid;grid-template-columns:110px minmax(0,1fr) 46px;align-items:center;gap:10px;margin:6px 0}
@@ -165,8 +165,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:28px}
 .sw{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
 .sw input{width:20px;height:20px;accent-color:var(--acc);margin:0}
 .seg{display:flex;flex-wrap:wrap;gap:4px}
-.seg button{flex:1 0 38px;min-width:38px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--chip);font-weight:600;font-size:14px}
-.seg button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.seg button{flex:1 1 0;min-width:0;padding:0 2px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--chip);font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--ar-ptext);border-color:var(--acc)}
 select{font:inherit;font-size:16px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:0 8px}
 #layers{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 #layers li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-radius:10px}
