@@ -1571,6 +1571,14 @@ function movement(I, nCap, capMat) {
   const sect = mesh(gearGeo(0.42, 14, 0.05, 1.1), M.brass, I.rock, [0, 0, 0.35]); sect.rotation.z = -Math.PI / 2;
   mesh(new T.BoxGeometry(0.05, 0.35, 0.05), M.brass, I.rock, [0, -0.15, 0.35]);
   I.pin = mesh(gearGeo(0.09, 10, 0.1), M.brass, g, [0, 0, -0.9]);                                                   // Ritzel auf der Zeigerachse
+  // Zeiger im Werk: zeigt von oben (Schnitt) dieselbe Anzeige wie das Zifferblatt
+  const nd = group(I.pin, [0, 0, -0.13]);
+  mesh(new T.BoxGeometry(0.1, 0.78, 0.04), mStd('#ffffff', { emissive: '#9aa3ad', roughness: 0.4 }), nd, [0, 0.33, 0]);
+  mesh(new T.ConeGeometry(0.06, 0.16, 12), mStd('#ff5a1f', { emissive: '#ff5a1f', roughness: 0.4 }), nd, [0, 0.79, 0]);
+  mesh(new T.CylinderGeometry(0.07, 0.07, 0.05, 16), M.black, nd, null, [Math.PI / 2, 0, 0]);
+  // Skala hinter dem Zeiger (Scheibe mit Strichen), damit man den Ausschlag sieht
+  const dial = canvasTex(256, 256); { const d = dial.g; d.fillStyle = 'rgba(20,22,26,.92)'; d.beginPath(); d.arc(128, 128, 126, 0, TAU); d.fill(); d.strokeStyle = '#d8dde3'; d.lineWidth = 3; for (let k = 0; k < 36; k++) { const a = k / 36 * TAU, r0 = k % 3 ? 108 : 96; d.beginPath(); d.moveTo(128 + Math.sin(a) * r0, 128 - Math.cos(a) * r0); d.lineTo(128 + Math.sin(a) * 122, 128 - Math.cos(a) * 122); d.stroke(); } dial.t.needsUpdate = true; }
+  mesh(new T.CircleGeometry(0.88, 48), new T.MeshBasicMaterial({ map: dial.t, transparent: true, toneMapped: false, side: T.DoubleSide }), g, [0, 0, -0.76]);
   const hs = hairspring(0.05, 0.3, 5); hs.position.set(0, 0, -0.55); g.add(hs);
   // Grundplatten
   for (const z of [-0.7, -1.45]) { const p = mesh(new T.CylinderGeometry(0.82, 0.82, 0.04, 40, 1, false), M.alu, g, [0, 0, z], [Math.PI / 2, 0, 0]); p.scale.set(1, 1, 0.6); p.position.y = -0.3; }
@@ -1816,11 +1824,12 @@ function psPlace(dt) {
   PIPES.alt.visible = f === 'alt';
   // Dosen, Wippe, Ritzel
   const mv = (I, e, needle) => {
-    const n = I.caps.length; I.caps.forEach((c, i) => { c.scale.z = clamp(1 + e * 0.9, 0.35, 2.4); c.position.z = -I.L + 0.55 + i * 0.42 * c.scale.z; });
+    const n = I.caps.length; I.caps.forEach((c, i) => { c.scale.z = clamp(0.55 + e * (n > 1 ? 0.9 : 1.35), 0.4, 2.2); c.position.z = -I.L + 0.55 + i * 0.42 * c.scale.z; });
     const top = I.caps[n - 1].position.z + 0.17 * I.caps[n - 1].scale.z; I.push.position.z = top + 0.2;
-    I.rock.rotation.x = clamp(e, -1, 1) * 0.25; I.pin.rotation.z = -needle;
+    I.rock.rotation.x = clamp(e - 0.5, -1, 1) * 0.5; I.pin.rotation.z = -needle;
   };
-  mv(INST.asi, r.eAsi * 1.1 - 0.35, asiA(r.ias)); mv(INST.alt, (r.eAlt - 1.2) * 0.8, r.hInd / 1000 * TAU); mv(INST.vsi, clamp(r.eVsi, -0.5, 0.5), vsiA(r.vsInd));
+  // Ausschlag deutlich sichtbar (im Bild überhöht): Fahrtmesser 40–200 kt, Höhenmesser 3,800–5,200 ft, Variometer ±2,000 ft/min
+  mv(INST.asi, clamp((r.ias - 40) / 160, 0, 1.1), asiA(r.ias)); mv(INST.alt, clamp((r.hInd - 3800) / 1400, -0.1, 1.1), r.hInd / 1000 * TAU); mv(INST.vsi, clamp(0.5 - r.vsInd / 4000, -0.05, 1.05), vsiA(r.vsInd));
   // Luft fliesst, wo der Druck sich ändert (zum Instrument hin, wenn er steigt)
   const k = 0.35;
   FL.pitot.on = true; FL.pitot.v = clamp(r.dPt * k, -0.5, 0.5);
