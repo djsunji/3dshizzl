@@ -4,16 +4,16 @@ Interaktive 3D-Modelle, die direkt im Browser laufen. Sie sind Schulungsunterlag
 
 ## Gemeinsamer Aufbau
 
-Alle elf Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 11.12.2026) und sind auf Englisch:
+Alle zwölf Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 11.12.2026) und sind auf Englisch:
 
 - Kopfzeile wie die App ATPLReady: Marke, Titel des Modells (ohne «3D»), Fach der EASA-Prüfung, Knöpfe «Hide menu» (Taste M) und «Full screen» (Taste F)
-- Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (beim Triebwerk und bei der Cessna 172 zusätzlich Run; beim Luftraum Airspace und Fly, beim Flugprofil Flight und Fuel, bei GNSS Sky und Systems, beim Radar Ground und Weather, bei TCAS und Geländewarnung TCAS und Terrain statt Parts)
+- Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (beim Triebwerk und bei der Cessna 172 zusätzlich Run; beim Luftraum Airspace und Fly, beim Flugprofil Flight und Fuel, bei GNSS Sky und Systems, beim Radar Ground und Weather, bei TCAS und Geländewarnung TCAS und Terrain statt Parts, bei den Fluginstrumenten Pitot-static, Gyros und Compass)
 - Am Handy: 3D-Bild oben, Inhalt darunter, Reiter unten fest
 - Farben und Schrift (Inter) wie die App, hell oder dunkel nach Einstellung des Geräts
 
 Der Rahmen liegt in `gemeinsam/` (`rahmen.css`, `rahmen.js`, Vorlage der Kopfzeile in `kopf.html`) und wird beim Bauen in jede Seite eingesetzt.
 
-Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes», das Flugprofil (12.12.2026) «Flight Profile: Climb, Cruise & Descent», die Satellitennavigation (13.12.2026) «Satellite Navigation: GNSS, DOP & RAIM», das Radar (13.12.2026) «Primary, Secondary & Weather Radar», TCAS und Geländewarnung (13.12.2026) «Collision Avoidance: TCAS & Terrain Warning» (am Handy kurz «TCAS & Terrain Warning», damit die beiden Fächer daneben Platz haben). Am Handy dürfen Titel zwei Zeilen haben.
+Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes», das Flugprofil (12.12.2026) «Flight Profile: Climb, Cruise & Descent», die Satellitennavigation (13.12.2026) «Satellite Navigation: GNSS, DOP & RAIM», das Radar (13.12.2026) «Primary, Secondary & Weather Radar», TCAS und Geländewarnung (13.12.2026) «Collision Avoidance: TCAS & Terrain Warning» (am Handy kurz «TCAS & Terrain Warning», damit die beiden Fächer daneben Platz haben), die Fluginstrumente (13.12.2026) «Flight Instruments: Pitot-Static, Gyros & Compass» (am Handy «Pitot-Static, Gyros & Compass»). Am Handy dürfen Titel zwei Zeilen haben.
 
 ## CFM LEAP-1A, Triebwerk im Schnitt
 
@@ -431,3 +431,28 @@ fügt alles zu `tcas/index.html` zusammen und schneidet dabei die Aussenhaut der
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Begegnungen, Wege und Besatzungen sind Beispiele, keine echten Flüge. TCAS-Schwellen nach FAA «Introduction to TCAS II Version 7.1» (Tau, DMOD, ZTHR, ALIM je Höhe; unter 1000 ft über Grund nur TA), Reaktion auf die erste RA in 5 s mit 0,25 g auf 1500 ft/min, auf eine verstärkte oder umgekehrte in 2,5 s mit 0,35 g; die Logik der Abstimmung, Verstärkung und Umkehr ist vereinfacht. EGPWS nach dem Pilotenhandbuch von Honeywell: Vorsicht etwa 60 s, Warnung etwa 30 s, Farben der Geländeanzeige; Mode 4 (500 ft und 190 kt, 245 ft und 159 kt) und Mode 5 (1,3 Punkte unter 1000 ft, 2 Punkte unter 300 ft) nach den Werten dort. Die Grenzen von Mode 1 bis 3 hängen vom Gerät ab: das Modell rechnet mit einfachen Grenzen und nennt in den Lektionen keine Zahlen dazu. Die Vorausschau folgt im Modell dem geraden Weg mit der jetzigen Steig- oder Sinkrate. Pflicht: ACAS II für Turbinenflugzeuge über 5700 kg oder mit mehr als 19 Sitzen, TAWS Klasse A über 5700 kg oder mit mehr als 9 Sitzen (EASA Air OPS). Gelände und Luftbild © swisstopo. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Fluginstrumente: Pitot-statisch, Kreisel, Kompass
+
+`instrumente/` (Seitentitel «Flight Instruments: Pitot-Static, Gyros & Compass», auf Englisch) zeigt die Grundinstrumente für das Fach 022 Instrumentation, für ATPL und PPL. Eine Seite mit drei Teilen, je ein Reiter (Dejan, 13.12.2026).
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/instrumente](https://djsunji.github.io/3dshizzl/instrumente/)
+
+- Reiter Pitot-static: Rumpfspitze mit Pitotrohr, Wasserloch und statischer Öffnung; offene Leitungen (orange Staudruck, blau statisch) führen zu Fahrtmesser, Höhenmesser und Variometer, die vergrössert über dem Rumpf stehen. Die Dosen bewegen sich mit, Punkte in den Leitungen zeigen, wohin die Luft fliesst. Flug: Reiseflug, Steigflug, beschleunigen, Sinkflug, verzögern. Fehler ab 10 s: Pitotrohr vereist mit offenem oder verstopftem Wasserloch, statische Öffnung verstopft, alternative statische Quelle in der Kabine. Oben rechts wahre und angezeigte Werte, im Panel die Verläufe und die Ereignisse
+- Reiter Gyros: Kreisel in zwei Rahmen auf einem Ständer (Starrheit, mit und ohne drehenden Läufer; Präzession: Kraft oben, Wirkung 90° weiter), Lagekreisel (Achse senkrecht) und Kurskreisel (Achse waagrecht) in einem Flugzeug, Wendezeiger (ein Rahmen, Federn, Rate eins und zwei) und das scheinbare Wandern mit der Erddrehung auf der Erdkugel (15° × sin Breite je Stunde, Breite einstellbar). Das Zifferblatt des Instruments steht oben rechts und im Panel
+- Reiter Compass: Kompass mit Rose und Magneten, die wie ein Pendel in Flüssigkeit hängen; Erdfeld mit H und Z, freie Nadel mit der Inklination, kleine Erdkugel mit Feldlinien. Kurven durch Nord und Süd (UNOS), Beschleunigen und Verzögern auf Ost, West und Nord (ANDS), Nord- oder Südhalbkugel, magnetische Breite einstellbar; Verlauf von Kurs und Anzeige
+- 17 Lektionen in drei Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `instrumente/src/`: `page.html`, `base.css` und `js/` (`10-basis.js` Rechnungen: Normatmosphäre, Leitungen und Variometer, Kreisel, Kompass; `20-szene.js` Bild und Beschriftungen; `30-pitot.js`, `40-kreisel.js`, `50-kompass.js` die drei Teile; `60-lektionen.js`; `70-start.js` Zeit, Kameras, Anzeigen, Bedienung).
+
+```sh
+node instrumente/src/build.js
+```
+
+Die Erdkugel lädt `navigationsglobus/earth.webp`, darum lokal mit einem kleinen Webserver öffnen.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Drücke nach der Normatmosphäre (ISA), Variometer mit etwa 5 s Verzögerung, Kabinendruck etwa 1,6 hPa unter dem statischen Druck (typischer Wert). Scheinbares Wandern 15° × sin(Breite) je Stunde, im Norden liest der Kurskreisel mit der Zeit weniger (wie im Lehrbuch). Kompassfehler aus einem einfachen Pendelmodell (Fehler ∝ tan(Inklination) × Ostkomponente der Beschleunigung), Grösse typisch, Richtung stimmt immer. Inklination aus dem Dipolfeld (tan I = 2 tan magnetische Breite). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
