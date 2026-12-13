@@ -273,8 +273,11 @@ function buildClouds() {
         let inside = false;
         for (const o of B) { if (o === b) continue; const dx = x - o.x, dy = y - o.y, dz = z - o.z; if (dx * dx + dy * dy + dz * dz < o.r * o.r * 0.62) { inside = true; break; } }
         if (inside) continue;
-        const f = (y - yb) / Hw;
-        putW(x, y, z, b.r * (0.75 + 0.36 * R()), sunVis(x, y, z), 0.85 - f * 1.7, 0, [nx, ny, nz]);
+        const f = (y - yb) / Hw, sv = sunVis(x, y, z);
+        // Kuppel über dem Amboss (Overshooting Top): Licht wie die glatte, helle Oberseite des Ambosses (Normale eher nach oben,
+        // kaum Eigenschatten), sonst sitzen graue Flecken auf dem weissen Amboss
+        const hi = c.anvil && y > Y(c.top) - 0.8, nl = hi ? Math.hypot(nx, ny + 1.6, nz) : 1;
+        putW(x, y, z, b.r * (0.75 + 0.36 * R()), hi ? 1 - (1 - sv) * 0.3 : sv, 0.85 - f * 1.7, 0, hi ? [nx / nl, (ny + 1.6) / nl, nz / nl] : [nx, ny, nz]);
       }
       // ein paar grössere Füllbällchen innen, damit die Wolke nicht durchscheint
       for (let i = 0; i < 3; i++) { const x = b.x + (R() - 0.5) * b.r * 0.6, y = b.y + (R() - 0.5) * b.r * 0.6, z = b.z + (R() - 0.5) * b.r * 0.6, L = Math.hypot(x - b.x, y - b.y, z - b.z) || 1; putW(x, y, z, b.r * 0.85, sunVis(x, y, z), 0.7, 3, [(x - b.x) / L, (y - b.y) / L, (z - b.z) / L]); }
