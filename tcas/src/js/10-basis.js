@@ -1,6 +1,6 @@
 // Grundlagen: Hilfen, Gelände, die Lagen (TCAS-Begegnung, Berg voraus, Anflug und Start in Zürich) und der Zustand.
 // Koordinaten wie im Luftraum- und Radar-Modell: x = Ost, n = Nord in km ab dem Flugplatzbezugspunkt LSZH (LV95 2683650 / 1256970),
-// Höhen h in km über Meer. Im Bild: X = x, Z = -n, Y = h × EX (Höhen fest 4-fach wie im Luftraum-Modell).
+// Höhen h in km über Meer. Im Bild: X = x, Z = -n, Y = h × EX (Höhen fest 2-fach wie im Radar-Modell; 4-fach war Dejan zu steil, 13.12.2026).
 const T = THREE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const stage = $('#stage'), cv = $('#cv');
 function fail(msg) { const e = $('#err'); if (msg) e.textContent = msg; e.style.display = 'flex'; $('#load').classList.add('done'); }
@@ -15,7 +15,7 @@ const ftOf = km => km / FT;
 const ft = f => f * FT;
 const lvl = km => { const f = ftOf(km); return f >= 10000 ? 'FL' + String(Math.round(f / 100)).padStart(3, '0') : fmt(Math.round(f / 10) * 10) + ' ft'; };
 const fpmOf = v => v / FPM;
-const EX = 4;
+const EX = 2;
 let dirty = true;
 const Y = h => h * EX;
 

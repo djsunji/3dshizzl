@@ -407,7 +407,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <p class="scrcap">Tau: seconds to the closest point. ZTHR: height range of the RA area when neither aircraft climbs or descends. ALIM: the vertical distance an RA aims for. Source: FAA, Introduction to TCAS II Version 7.1.</p>
     <h3 class="ar-h3">About the model</h3>
     <p class="ar-intro">Terrain and aerial images of the area around Zurich come from swisstopo (swissALTI3D, DHM25, SWISSIMAGE). The encounters, the flight paths and the crews are examples, not real flights. TCAS is worked out in the model with tau, DMOD and the height thresholds of version 7.1; the coordination, the stronger RA, the reversal and "clear of conflict" are simplified.</p>
-    <p class="ar-intro">The terrain warning looks ahead along the straight flight path with the current climb or descent, which is simpler than a real EGPWS. The exact limits of the basic GPWS modes 1 to 3 depend on the equipment; the model uses simple limits only to show the idea. Our aircraft is the Embraer E195-E2 in ATPLReady colours. Heights are stretched four times in the 3D view. Teaching model, <b>not for navigation</b>.</p>
+    <p class="ar-intro">The terrain warning looks ahead along the straight flight path with the current climb or descent, which is simpler than a real EGPWS. The exact limits of the basic GPWS modes 1 to 3 depend on the equipment; the model uses simple limits only to show the idea. Our aircraft is the Embraer E195-E2 in ATPLReady colours. Heights are stretched two times in the 3D view. Teaching model, <b>not for navigation</b>.</p>
   </div>
 </aside>
 </div>
@@ -880,7 +880,7 @@ return { ROOT, G, st, surfs, gearM, gearN, ngDoors, braces, FLAPS, M, allMats, O
 /* ---- 10-basis.js ---- */
 // Grundlagen: Hilfen, Gelände, die Lagen (TCAS-Begegnung, Berg voraus, Anflug und Start in Zürich) und der Zustand.
 // Koordinaten wie im Luftraum- und Radar-Modell: x = Ost, n = Nord in km ab dem Flugplatzbezugspunkt LSZH (LV95 2683650 / 1256970),
-// Höhen h in km über Meer. Im Bild: X = x, Z = -n, Y = h × EX (Höhen fest 4-fach wie im Luftraum-Modell).
+// Höhen h in km über Meer. Im Bild: X = x, Z = -n, Y = h × EX (Höhen fest 2-fach wie im Radar-Modell; 4-fach war Dejan zu steil, 13.12.2026).
 const T = THREE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const stage = $('#stage'), cv = $('#cv');
 function fail(msg) { const e = $('#err'); if (msg) e.textContent = msg; e.style.display = 'flex'; $('#load').classList.add('done'); }
@@ -895,7 +895,7 @@ const ftOf = km => km / FT;
 const ft = f => f * FT;
 const lvl = km => { const f = ftOf(km); return f >= 10000 ? 'FL' + String(Math.round(f / 100)).padStart(3, '0') : fmt(Math.round(f / 10) * 10) + ' ft'; };
 const fpmOf = v => v / FPM;
-const EX = 4;
+const EX = 2;
 let dirty = true;
 const Y = h => h * EX;
 
@@ -1056,7 +1056,7 @@ void main(){
   col = mix(col, mix(col, uSkyC, fres) + spec * 0.7, water * uReady);
   // Farben der Geländeanzeige: Höhe des Geländes gegenüber unserem Flugzeug (ft), wie auf dem Navigationsdisplay
   if (uTaws > 0.5) {
-    float hT = vW.y / 4.0;
+    float hT = vW.y / ${EX.toFixed(1)};
     float d = (hT - uOwnH) / 0.0003048;
     vec3 bc = vec3(0.0); float cov = 0.0;
     if (d > 2000.0) { bc = vec3(0.95, 0.14, 0.16); cov = 0.5; }

@@ -99,7 +99,7 @@ void main(){
   col = mix(col, mix(col, uSkyC, fres) + spec * 0.7, water * uReady);
   // Farben der Geländeanzeige: Höhe des Geländes gegenüber unserem Flugzeug (ft), wie auf dem Navigationsdisplay
   if (uTaws > 0.5) {
-    float hT = vW.y / 4.0;
+    float hT = vW.y / ${EX.toFixed(1)};
     float d = (hT - uOwnH) / 0.0003048;
     vec3 bc = vec3(0.0); float cov = 0.0;
     if (d > 2000.0) { bc = vec3(0.95, 0.14, 0.16); cov = 0.5; }
