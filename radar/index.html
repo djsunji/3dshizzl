@@ -1955,6 +1955,27 @@ function updLabelText() {
   }
   if (S.echo) echoL.d.innerHTML = `Echo after ${fmt(S.echo.us)} µs<small>${fmt(S.echo.us)} ÷ 12.36 µs = ${f1(S.echo.d / NM)} NM</small>`;
 }
+// Schilder nicht unter die Anzeigen im Bild (Bildschirm oben rechts, Zeit, Ansichten): ein Stück daneben schieben, sonst ausblenden
+const PANELS = ['#hud', '#timebar', '#camSeg'].map(s => $(s)).filter(Boolean);
+const hits = (r, b) => r.left < b.right + 4 && r.right > b.left - 4 && r.top < b.bottom + 3 && r.bottom > b.top - 3;
+function besidePanels(o, r, sr, obs) {
+  for (let i = 0; i < 2; i++) {
+    const b = obs.find(b => hits(r, b));
+    if (!b) return r;
+    const w = r.right - r.left, h = r.bottom - r.top;
+    let best = null;
+    for (const [sx, sy] of [[b.left - 5 - r.right, 0], [b.right + 5 - r.left, 0], [0, b.top - 4 - r.bottom], [0, b.bottom + 4 - r.top]]) {
+      if (Math.abs(sx) > w * 0.6 || Math.abs(sy) > h * 1.2) continue;
+      if (r.left + sx < sr.left + 4 || r.right + sx > sr.right - 4 || r.top + sy < sr.top + 2 || r.bottom + sy > sr.bottom - 2) continue;
+      if (!best || Math.abs(sx) + Math.abs(sy) < Math.abs(best[0]) + Math.abs(best[1])) best = [sx, sy];
+    }
+    if (!best) return null;
+    o.d.style.left = (parseFloat(o.d.style.left) + best[0]).toFixed(1) + 'px';
+    o.d.style.top = (parseFloat(o.d.style.top) + best[1]).toFixed(1) + 'px';
+    r = { left: r.left + best[0], right: r.right + best[0], top: r.top + best[1], bottom: r.bottom + best[1] };
+  }
+  return obs.some(b => hits(r, b)) ? null : r;
+}
 function updLabels() {
   const w = stage.clientWidth, h = stage.clientHeight;
   for (const o of LB) {
@@ -1963,12 +1984,13 @@ function updLabels() {
     if (v3.z > 1 || Math.abs(v3.x) > 1.02 || Math.abs(v3.y) > 1.02) { o.d.style.visibility = 'hidden'; continue; }
     o.d.style.visibility = 'visible'; o.d.style.left = ((v3.x + 1) / 2 * w).toFixed(1) + 'px'; o.d.style.top = ((1 - v3.y) / 2 * h).toFixed(1) + 'px';
   }
-  const shown = LB.filter(o => o.d.style.visibility === 'visible').sort((a, b) => (a.ac && a.ac.id === S.sel ? -1 : a.pr) - (b.ac && b.ac.id === S.sel ? -1 : b.pr)), kept = [], sr = stage.getBoundingClientRect();
+  const shown = LB.filter(o => o.d.style.visibility === 'visible').sort((a, b) => (a.ac && a.ac.id === S.sel ? -1 : a.pr) - (b.ac && b.ac.id === S.sel ? -1 : b.pr)), kept = [], sr = stage.getBoundingClientRect(), obs = PANELS.map(e => e.getBoundingClientRect()).filter(b => b.width > 0 && b.height > 0);
   for (const o of shown) {
     let r = o.d.getBoundingClientRect();
     const dx = r.left < sr.left + 4 ? sr.left + 4 - r.left : r.right > sr.right - 4 ? sr.right - 4 - r.right : 0;
     if (dx && r.width < sr.width - 8) { o.d.style.left = (parseFloat(o.d.style.left) + dx).toFixed(1) + 'px'; r = { left: r.left + dx, right: r.right + dx, top: r.top, bottom: r.bottom }; }
-    if (kept.some(k => r.left < k.right + 3 && r.right > k.left - 3 && r.top < k.bottom + 2 && r.bottom > k.top - 2)) o.d.style.visibility = 'hidden'; else kept.push(r);
+    r = besidePanels(o, r, sr, obs);
+    if (!r || kept.some(k => r.left < k.right + 3 && r.right > k.left - 3 && r.top < k.bottom + 2 && r.bottom > k.top - 2)) o.d.style.visibility = 'hidden'; else kept.push(r);
   }
 }
 
