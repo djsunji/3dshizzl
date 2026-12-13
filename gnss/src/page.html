@@ -16,13 +16,13 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:radial-gradient(120% 95% at 50% 42%,#0d1c3f 0%,#070f24 52%,#02050d 100%)}}
 :root[data-theme=dark] #stage{background:radial-gradient(120% 95% at 50% 42%,#0d1c3f 0%,#070f24 52%,#02050d 100%)}
 /* Beschriftungen im Bild */
-.lbl.sat{background:var(--c);color:#fff;border:0;border-radius:999px;padding:1px 6px 2px;font:700 10.5px/1.25 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 1px 4px rgba(0,0,0,.28)}
-.lbl.sat.lo{background:#8c9cab}
-.lbl.sat.off{background:#8c9cab;text-decoration:line-through}
-.lbl.sat.bad{background:#e0364b;box-shadow:0 0 0 2px #fff,0 1px 6px rgba(0,0,0,.4)}
-.lbl.sat.ex{background:#5a6b80;text-decoration:line-through}
+.lbl.sat{background:var(--c);color:var(--ink,#fff);border:0;border-radius:999px;padding:1px 6px 2px;font:700 10.5px/1.25 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.lbl.sat.lo{background:#708093;color:#fff}
+.lbl.sat.off{background:#708093;text-decoration:line-through;color:#fff}
+.lbl.sat.bad{background:#e0364b;color:#fff;box-shadow:0 0 0 2px #fff,0 1px 6px rgba(0,0,0,.4)}
+.lbl.sat.ex{background:#5a6b80;text-decoration:line-through;color:#fff}
 .lbl.sat.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c),0 1px 6px rgba(0,0,0,.35)}
-.lbl.pl{display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border:0;border-radius:999px;background:var(--c);color:#fff;font:800 12.5px/1 var(--ar-font);letter-spacing:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.lbl.pl{display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border:0;border-radius:999px;background:var(--c);color:var(--ink,#fff);font:800 12.5px/1 var(--ar-font);letter-spacing:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .lbl.pl small{display:none}
 .lbl.rx{background:#0b2350;color:#fff;border:0;border-radius:8px;padding:4px 8px 5px;font:800 12px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,16px);box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .lbl.rx small{color:#b9c8e6;font:500 10.5px/1.2 var(--ar-font)}

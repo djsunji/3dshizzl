@@ -116,3 +116,5 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   #hud{right:8px;top:8px;width:200px;padding:7px 9px 8px;font-size:11.5px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* System names in the text: a dot in the system colour, the name in the normal text colour (Galileo yellow on white was too faint, 13.12.2026). */
+.sysw i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 6px 1px 0;vertical-align:middle}

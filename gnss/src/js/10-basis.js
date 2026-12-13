@@ -90,3 +90,5 @@ const S = {
 };
 const onlyGps = () => S.sys.gps && !S.sys.gal && !S.sys.glo && !S.sys.bds;
 const colOf = s => s.sys === 'gps' && onlyGps() ? PLC[s.pl] : SYS[s.sys].c;
+// Schrift auf einer farbigen Fläche: dunkel, wenn Weiss zu wenig Kontrast hat (Galileo-Gelb, Orange der Bahn C).
+const inkOn = hex => { const v = [1, 3, 5].map(i => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] > 0.3 ? '#1a1406' : '#fff'; };

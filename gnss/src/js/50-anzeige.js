@@ -29,9 +29,9 @@ function updLabelText() {
   G.capSats.forEach((s, k) => { capL[k].d.innerHTML = `Sphere around ${satName(s)}<small>radius ${fmt(s.pr * 1000)} km</small>`; });
   if (G.capFix) fixL.d.innerHTML = `Fix from 3 satellites<small>${fmt(G.capFix.distanceTo(R0) * 1000)} km wrong: the clock error is not solved</small>`;
   SATS.forEach(s => { const l = s.lbl, bad = s.id === S.fault && s.use && !s.excl;
-    l.d.style.setProperty('--c', colOf(s));
+    l.d.style.setProperty('--c', colOf(s)); l.d.style.setProperty('--ink', inkOn(colOf(s)));
     l.d.className = 'lbl sat' + (S.off.has(s.id) ? ' off' : s.excl ? ' ex' : bad ? ' bad' : s.vis && !s.inMask ? ' lo' : '') + (s.id === S.sel ? ' sel' : ''); });
-  planeL.forEach(l => l.d.style.setProperty('--c', colOf(l.pl.s)));
+  planeL.forEach(l => { l.d.style.setProperty('--c', colOf(l.pl.s)); l.d.style.setProperty('--ink', inkOn(colOf(l.pl.s))); });
 }
 function updLabels() {
   const w = stage.clientWidth, h = stage.clientHeight;
@@ -135,5 +135,5 @@ function buildSystems() {
 }
 function syncSystems() { $$('#sysList [data-sys]').forEach(i => { i.checked = !!S.sys[i.dataset.sys]; }); }
 function buildInfo() {
-  $('#specs').innerHTML = ['gps', 'gal', 'glo', 'bds'].map(k => { const y = SYS[k]; return `<li><b style="color:${y.c}">${y.n}</b><span>${y.rows[1][1].split(',')[0]} · ${y.rows[2][1]} · ${y.rows[3][1].replace('about ', '')}</span></li>`; }).join('');
+  $('#specs').innerHTML = ['gps', 'gal', 'glo', 'bds'].map(k => { const y = SYS[k]; return `<li><b class="sysw"><i style="background:${y.c}"></i>${y.n}</b><span>${y.rows[1][1].split(',')[0]} · ${y.rows[2][1].replace(' (MEO)', '')} · ${y.rows[3][1].replace('about ', '')}</span></li>`; }).join('');
 }

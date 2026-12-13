@@ -223,18 +223,20 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   #hud{right:8px;top:8px;width:200px;padding:7px 9px 8px;font-size:11.5px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* System names in the text: a dot in the system colour, the name in the normal text colour (Galileo yellow on white was too faint, 13.12.2026). */
+.sysw i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 6px 1px 0;vertical-align:middle}
 /* Bühne: hell wie ein Lehrbuch, dunkel wie der Weltraum */
 #stage{background:radial-gradient(120% 95% at 50% 42%,#ffffff 0%,#eaf0f8 55%,#d6e0ee 100%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:radial-gradient(120% 95% at 50% 42%,#0d1c3f 0%,#070f24 52%,#02050d 100%)}}
 :root[data-theme=dark] #stage{background:radial-gradient(120% 95% at 50% 42%,#0d1c3f 0%,#070f24 52%,#02050d 100%)}
 /* Beschriftungen im Bild */
-.lbl.sat{background:var(--c);color:#fff;border:0;border-radius:999px;padding:1px 6px 2px;font:700 10.5px/1.25 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 1px 4px rgba(0,0,0,.28)}
-.lbl.sat.lo{background:#8c9cab}
-.lbl.sat.off{background:#8c9cab;text-decoration:line-through}
-.lbl.sat.bad{background:#e0364b;box-shadow:0 0 0 2px #fff,0 1px 6px rgba(0,0,0,.4)}
-.lbl.sat.ex{background:#5a6b80;text-decoration:line-through}
+.lbl.sat{background:var(--c);color:var(--ink,#fff);border:0;border-radius:999px;padding:1px 6px 2px;font:700 10.5px/1.25 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.lbl.sat.lo{background:#708093;color:#fff}
+.lbl.sat.off{background:#708093;text-decoration:line-through;color:#fff}
+.lbl.sat.bad{background:#e0364b;color:#fff;box-shadow:0 0 0 2px #fff,0 1px 6px rgba(0,0,0,.4)}
+.lbl.sat.ex{background:#5a6b80;text-decoration:line-through;color:#fff}
 .lbl.sat.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c),0 1px 6px rgba(0,0,0,.35)}
-.lbl.pl{display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border:0;border-radius:999px;background:var(--c);color:#fff;font:800 12.5px/1 var(--ar-font);letter-spacing:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.lbl.pl{display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border:0;border-radius:999px;background:var(--c);color:var(--ink,#fff);font:800 12.5px/1 var(--ar-font);letter-spacing:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .lbl.pl small{display:none}
 .lbl.rx{background:#0b2350;color:#fff;border:0;border-radius:8px;padding:4px 8px 5px;font:800 12px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,16px);box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .lbl.rx small{color:#b9c8e6;font:500 10.5px/1.2 var(--ar-font)}
@@ -586,6 +588,8 @@ const S = {
 };
 const onlyGps = () => S.sys.gps && !S.sys.gal && !S.sys.glo && !S.sys.bds;
 const colOf = s => s.sys === 'gps' && onlyGps() ? PLC[s.pl] : SYS[s.sys].c;
+// Schrift auf einer farbigen Fläche: dunkel, wenn Weiss zu wenig Kontrast hat (Galileo-Gelb, Orange der Bahn C).
+const inkOn = hex => { const v = [1, 3, 5].map(i => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] > 0.3 ? '#1a1406' : '#fff'; };
 
 /* ---- 20-szene.js ---- */
 // Bühne: Renderer, Kamera, Licht, Erde mit Atmosphäre, Sterne, Linien mit fester Breite in Pixeln, hell und dunkel.
@@ -1048,9 +1052,9 @@ function updLabelText() {
   G.capSats.forEach((s, k) => { capL[k].d.innerHTML = `Sphere around ${satName(s)}<small>radius ${fmt(s.pr * 1000)} km</small>`; });
   if (G.capFix) fixL.d.innerHTML = `Fix from 3 satellites<small>${fmt(G.capFix.distanceTo(R0) * 1000)} km wrong: the clock error is not solved</small>`;
   SATS.forEach(s => { const l = s.lbl, bad = s.id === S.fault && s.use && !s.excl;
-    l.d.style.setProperty('--c', colOf(s));
+    l.d.style.setProperty('--c', colOf(s)); l.d.style.setProperty('--ink', inkOn(colOf(s)));
     l.d.className = 'lbl sat' + (S.off.has(s.id) ? ' off' : s.excl ? ' ex' : bad ? ' bad' : s.vis && !s.inMask ? ' lo' : '') + (s.id === S.sel ? ' sel' : ''); });
-  planeL.forEach(l => l.d.style.setProperty('--c', colOf(l.pl.s)));
+  planeL.forEach(l => { l.d.style.setProperty('--c', colOf(l.pl.s)); l.d.style.setProperty('--ink', inkOn(colOf(l.pl.s))); });
 }
 function updLabels() {
   const w = stage.clientWidth, h = stage.clientHeight;
@@ -1154,7 +1158,7 @@ function buildSystems() {
 }
 function syncSystems() { $$('#sysList [data-sys]').forEach(i => { i.checked = !!S.sys[i.dataset.sys]; }); }
 function buildInfo() {
-  $('#specs').innerHTML = ['gps', 'gal', 'glo', 'bds'].map(k => { const y = SYS[k]; return `<li><b style="color:${y.c}">${y.n}</b><span>${y.rows[1][1].split(',')[0]} · ${y.rows[2][1]} · ${y.rows[3][1].replace('about ', '')}</span></li>`; }).join('');
+  $('#specs').innerHTML = ['gps', 'gal', 'glo', 'bds'].map(k => { const y = SYS[k]; return `<li><b class="sysw"><i style="background:${y.c}"></i>${y.n}</b><span>${y.rows[1][1].split(',')[0]} · ${y.rows[2][1].replace(' (MEO)', '')} · ${y.rows[3][1].replace('about ', '')}</span></li>`; }).join('');
 }
 
 /* ---- 60-lektionen.js ---- */
@@ -1185,7 +1189,7 @@ const LESSONS = [
     x: 'GPS: 24 satellites in 6 planes, inclination 55°, altitude about 20,200 km, period about 12 hours. The constellation is designed so that at least 4 satellites, normally 6 to 10, are above 5° elevation anywhere on Earth.',
     q: { q: 'How long does a GPS satellite take to go once round the Earth?', a: ['About 12 hours', 'About 24 hours', 'About 90 minutes'], c: 0, why: '11 h 58 min, half a sidereal day. A geostationary satellite needs 24 hours, a low orbit like the ISS about 90 minutes.' } },
   { t: 'Four global systems', s: 'GPS, Galileo, GLONASS, BeiDou', set: { view: 'all', sys: { gal: 1, glo: 1, bds: 1 }, play: 1 }, acts: [['tab:systems', 'Compare the systems']],
-    b: `<p>Four systems cover the whole Earth. They work the same way, but their orbits differ:</p><ul><li><b style="color:${SYS.gps.c}">GPS</b> (USA): 6 planes, 55°, 20,200 km</li><li><b style="color:${SYS.gal.c}">Galileo</b> (EU): 3 planes, 56°, 23,222 km</li><li><b style="color:${SYS.glo.c}">GLONASS</b> (Russia): 3 planes, 64.8°, 19,100 km</li><li><b style="color:${SYS.bds.c}">BeiDou</b> (China): 3 planes, 55°, 21,528 km, plus satellites in geostationary orbit over Asia</li></ul><p>A multi-constellation receiver uses satellites of several systems: more satellites in view, a better geometry, and still enough when some are hidden. GLONASS has the steepest orbits and covers high latitudes best.</p>`,
+    b: `<p>Four systems cover the whole Earth. They work the same way, but their orbits differ:</p><ul><li><b class="sysw"><i style="background:${SYS.gps.c}"></i>GPS</b> (USA): 6 planes, 55°, 20,200 km</li><li><b class="sysw"><i style="background:${SYS.gal.c}"></i>Galileo</b> (EU): 3 planes, 56°, 23,222 km</li><li><b class="sysw"><i style="background:${SYS.glo.c}"></i>GLONASS</b> (Russia): 3 planes, 64.8°, 19,100 km</li><li><b class="sysw"><i style="background:${SYS.bds.c}"></i>BeiDou</b> (China): 3 planes, 55°, 21,528 km, plus satellites in geostationary orbit over Asia</li></ul><p>A multi-constellation receiver uses satellites of several systems: more satellites in view, a better geometry, and still enough when some are hidden. GLONASS has the steepest orbits and covers high latitudes best.</p>`,
     x: 'GLONASS: inclination 64.8°, 3 planes. Galileo: 3 planes, 56°, the highest orbits. GPS, Galileo and BeiDou tell the satellites apart by their codes (CDMA); the classic GLONASS signals give each satellite its own frequency (FDMA).',
     q: { q: 'Which system has the highest orbit inclination?', a: ['GLONASS', 'GPS', 'Galileo'], c: 0, why: 'GLONASS 64.8°, Galileo 56°, GPS 55°.' } },
   { t: 'Signals and the navigation message', s: 'L1, codes, almanac and ephemeris', set: { view: 'eu', sel: 'top' },
