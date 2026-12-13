@@ -3,13 +3,27 @@
 /* ---------- Satelliten (gross gezeichnet, auf dem Bildschirm immer gleich gross) ---------- */
 const NS = SATS.length;
 // Massstab des Symbols: Spannweite der Segel 10 Einheiten
-const satBody = new T.InstancedMesh(new T.BoxGeometry(2.3, 2.6, 2.3), new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0x333333 }), NS);
+const satBody = new T.InstancedMesh(new T.BoxGeometry(2.3, 2.6, 2.3), new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0x262626 }), NS);
+// Sonnensegel: dunkelblaue Solarzellen mit feinem Gitter
+const cellTex = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 128, 64); gr.addColorStop(0, '#1d3a86'); gr.addColorStop(0.55, '#10245c'); gr.addColorStop(1, '#1a3478'); g.fillStyle = gr; g.fillRect(0, 0, 128, 64);
+  g.strokeStyle = 'rgba(170,195,255,0.55)'; g.lineWidth = 1.2; for (let x = 0; x <= 128; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 64); g.stroke(); } for (let y = 0; y <= 64; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(128, y); g.stroke(); }
+  g.strokeStyle = '#8d9bb5'; g.lineWidth = 2; g.strokeRect(1, 1, 126, 62); const t = new T.CanvasTexture(c); t.anisotropy = 4; return t; })();
 const satPanel = new T.InstancedMesh((() => { const a = new T.BoxGeometry(3.6, 2.3, 0.12), b = a.clone(); a.translate(3.2, 0, 0); b.translate(-3.2, 0, 0);
   const g = new T.BufferGeometry(), pa = a.attributes.position.array, pb = b.attributes.position.array, na = a.attributes.normal.array, nb = b.attributes.normal.array, ia = a.index.array, n = pa.length / 3;
   g.setAttribute('position', new T.BufferAttribute(Float32Array.from([...pa, ...pb]), 3)); g.setAttribute('normal', new T.BufferAttribute(Float32Array.from([...na, ...nb]), 3));
-  g.setIndex([...ia, ...b.index.array.map(i => i + n)]); return g; })(), new T.MeshLambertMaterial({ color: 0x2b55b8, emissive: 0x10265c }), NS);
+  g.setAttribute('uv', new T.BufferAttribute(Float32Array.from([...a.attributes.uv.array, ...b.attributes.uv.array]), 2));
+  g.setIndex([...ia, ...b.index.array.map(i => i + n)]); return g; })(), new T.MeshPhongMaterial({ map: cellTex, color: 0x7d90c4, emissive: 0x08143a, specular: 0x4a5c8a, shininess: 36 }), NS);
 const satBoom = new T.InstancedMesh(new T.BoxGeometry(2.8, 0.22, 0.22), new T.MeshBasicMaterial({ color: 0x9aa7b8 }), NS);
 [satBody, satPanel, satBoom].forEach(m => { m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.frustumCulled = false; scene.add(m); });
+// Leuchtpunkt in der Systemfarbe: so sieht man die Satelliten auch aus der Ferne
+const glowGeo = new T.BufferGeometry();
+glowGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(NS * 3), 3).setUsage(T.DynamicDrawUsage));
+glowGeo.setAttribute('color', new T.BufferAttribute(new Float32Array(NS * 3), 3).setUsage(T.DynamicDrawUsage));
+const satGlow = new T.Points(glowGeo, new T.ShaderMaterial({ uniforms: { uS: { value: 34 * Math.min(2, devicePixelRatio || 1) } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+  vertexShader: 'attribute vec3 color; uniform float uS; varying vec3 vC; void main(){ vC = color; gl_PointSize = uS; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'varying vec3 vC; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; float g = exp(-r * r * 4.5) * 0.8 * smoothstep(0.1, 0.34, r); gl_FragColor = vec4(vC * g, 1.0); }' }));
+satGlow.frustumCulled = false; satGlow.renderOrder = 2; scene.add(satGlow);
 const _m4 = new T.Matrix4(), _x = new T.Vector3(), _y = new T.Vector3(), _z = new T.Vector3(), _q = new T.Vector3();
 const ZERO = new T.Matrix4().makeScale(0, 0, 0);
 function satColors() { SATS.forEach(s => satBody.setColorAt(s.idx, _col.set(colOf(s)))); if (satBody.instanceColor) satBody.instanceColor.needsUpdate = true; }
@@ -27,6 +41,9 @@ function placeSats() { // Rumpf zeigt zur Erde, Sonnensegel drehen sich zur Sonn
     _m4.makeBasis(_x.clone().multiplyScalar(sc), _y.clone().multiplyScalar(sc), _z.clone().multiplyScalar(sc)).setPosition(s.p); satPanel.setMatrixAt(s.idx, _m4);
   }
   satBody.instanceMatrix.needsUpdate = true; satPanel.instanceMatrix.needsUpdate = true; satBoom.instanceMatrix.needsUpdate = true;
+  const gp = glowGeo.attributes.position.array, gc = glowGeo.attributes.color.array;
+  for (const s of SATS) { gp.set([s.p.x, s.p.y, s.p.z], s.idx * 3); _col.set(colOf(s)); const k = S.sys[s.sys] ? 1 : 0; gc.set([_col.r * k, _col.g * k, _col.b * k], s.idx * 3); }
+  glowGeo.attributes.position.needsUpdate = true; glowGeo.attributes.color.needsUpdate = true;
 }
 // Ringe um gewählte und fehlerhafte Satelliten
 function hiRing(c) { const m = new T.Mesh(new T.RingGeometry(0.78, 1, 48), new T.MeshBasicMaterial({ color: c, transparent: true, depthTest: false, depthWrite: false })); m.renderOrder = 9; m.visible = false; scene.add(m); return m; }
@@ -40,11 +57,20 @@ const PLANES = [];
 SATS.forEach(s => { if (s.geo === undefined && !PLANES.some(p => p.sys === s.sys && p.pl === s.pl)) PLANES.push({ sys: s.sys, pl: s.pl, om: s.om, inc: s.inc, a: s.a, s }); });
 function planePts(p, n) { return [...Array(n)].map((_, k) => eciPos(Object.assign({}, p.s, { u0: k / n * 2 * Math.PI, n: 0 }), 0, new T.Vector3())); }
 const ORB = {};
-['gps', 'gal', 'glo', 'bds'].forEach(k => { ORB[k] = tubes(2); orbG.add(ORB[k]); });
-const geoRing = tubes(1.6); scene.add(geoRing);
+['gps', 'gal', 'glo', 'bds'].forEach(k => { ORB[k] = tubes(1.3); orbG.add(ORB[k]); });
+const geoRing = tubes(1.3); scene.add(geoRing);
 function buildOrbits() {
   ['gps', 'gal', 'glo', 'bds'].forEach(k => tubeGeo(PLANES.filter(p => p.sys === k).map(p => ({ p: planePts(p, 240), c: colOf(p.s), a: TH.orbitA, closed: true })), ORB[k].geometry));
-  tubeGeo([{ p: circle(new T.Vector3(), new T.Vector3(1, 0, 0), new T.Vector3(0, 0, 1), R_GEO, 240), c: '#8b7fd0', a: TH.orbitA * 0.8, closed: true, dash: 120 }], geoRing.geometry);
+  tubeGeo([{ p: circle(new T.Vector3(), new T.Vector3(1, 0, 0), new T.Vector3(0, 0, 1), R_GEO, 240), c: '#8b7fd0', a: TH.orbitA * 1.2, closed: true, dash: 120 }], geoRing.geometry);
+  trailPts = null; buildTrails();
+}
+const TRAIL_N = 26, TRAIL_ANG = 40 * DEG;
+const trails = tubes(2.6); orbG.add(trails);
+let trailPts = null;
+function buildTrails() { // im raumfesten System, wie die Bahnen
+  const list = SATS.filter(s => s.geo === undefined && S.sys[s.sys]);
+  if (!trailPts || trailPts.length !== list.length) trailPts = list.map(() => [...Array(TRAIL_N)].map(() => new T.Vector3()));
+  tubeGeo(list.map((s, i) => { const P = trailPts[i], dt = TRAIL_ANG / ((TRAIL_N - 1) * s.n); P.forEach((v, k) => eciPos(s, S.t - k * dt, v)); return { p: P, c: colOf(s), a: 0.95, fade: 1.4 }; }), trails.geometry);
 }
 // Punkt oben auf einer Bahn (Argument der Breite 90°), erdfest, für die Beschriftung
 function planeTop(p, th) { return rotY(eciPos(Object.assign({}, p.s, { u0: Math.PI / 2, n: 0 }), 0, new T.Vector3()), -th); }
@@ -143,7 +169,7 @@ const gbasEdge = tubes(3.2); gbasG.add(gbasEdge);
 tubeGeo([{ p: circle(APT, EAST, NORTH, GB_R, 72), c: '#0fa37f', a: 1, closed: true }], gbasEdge.geometry);
 
 /* ---------- Linien zum Flugzeug und Signale ---------- */
-const sigLines = tubes(2); scene.add(sigLines);
+const sigLines = tubes(1.7); scene.add(sigLines);
 const PULSE_N = 3, pulseMax = NS * PULSE_N;
 const pulseGeo = new T.BufferGeometry();
 pulseGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(pulseMax * 3), 3).setUsage(T.DynamicDrawUsage));

@@ -81,8 +81,8 @@ addEventListener('keydown', e => { if (e.target.closest('input,select,textarea,b
 /* ---------- Hell und dunkel ---------- */
 function applyTheme() {
   const d = isDark(); TH = THEME[d ? 'dark' : 'light'];
-  amb.intensity = TH.amb; sunL.intensity = TH.sun; atmU.uC.value.set(TH.atm); atmU.uK.value = TH.atmK; stars.visible = TH.stars;
-  horDisc.material.color.set(d ? 0x9fb3d6 : 0xffffff); horDisc.material.opacity = d ? 0.12 : 0.24;
+  amb.intensity = TH.amb; sunL.intensity = TH.sun; atmU.uC.value.set(TH.atm); atmU.uK.value = TH.atmK;
+  horDisc.material.color.set(0x9fb3d6); horDisc.material.opacity = 0.12;
   buildOrbits(); needCompute = true; dirty = true;
 }
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -93,7 +93,7 @@ function resize() {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   PX.k = 2 * Math.tan(camera.fov / 2 * DEG) / h; lineMats.forEach(m => { m.uniforms.uPx.value = PX.k; });
-  const small = w < 600; satPx = small ? 24 : 30; planePx = small ? 30 : 38; stPx = small ? 6 : 7; dirty = true;
+  const small = w < 600; satPx = small ? 24 : 30; planePx = small ? 30 : 38; stPx = small ? 6 : 7; satGlow.material.uniforms.uS.value = (small ? 24 : 32) * Math.min(2, devicePixelRatio || 1); dirty = true;
 }
 let last = performance.now(), lastUi = 0, nPulse = 0;
 function tick(now) {

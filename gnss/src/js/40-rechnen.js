@@ -36,7 +36,7 @@ const DOPQ = p => p <= 2 ? { n: 'excellent', c: 'var(--ar-good)' } : p <= 5 ? { 
 function compute() {
   const th = theta(S.t); G.th = th;
   sunDir.copy(SUN_ECI); rotY(sunDir, -th); sunL.position.copy(sunDir).multiplyScalar(300);
-  orbG.rotation.y = -th;
+  orbG.rotation.y = -th; skyG.rotation.y = -th; if (orbG.visible) buildTrails();
   for (const s of SATS) {
     satPos(s, S.t, th, s.p); s.excl = false;
     _r.subVectors(s.p, R0); s.rho = _r.length(); _r.divideScalar(s.rho);

@@ -12,9 +12,8 @@
 /*RAHMEN*/
 /*BASECSS*/
 /* Bühne: hell wie ein Lehrbuch, dunkel wie der Weltraum */
-#stage{background:radial-gradient(120% 95% at 50% 42%,#ffffff 0%,#eaf0f8 55%,#d6e0ee 100%)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:radial-gradient(120% 95% at 50% 42%,#0d1c3f 0%,#070f24 52%,#02050d 100%)}}
-:root[data-theme=dark] #stage{background:radial-gradient(120% 95% at 50% 42%,#0d1c3f 0%,#070f24 52%,#02050d 100%)}
+/* Weltraum: in beiden Farbmustern dunkel (der Himmel wird im 3D-Bild gezeichnet, dies gilt nur bis er geladen ist) */
+#stage{background:radial-gradient(120% 95% at 50% 42%,#0d1c3f 0%,#070f24 52%,#02050d 100%)}
 /* Beschriftungen im Bild */
 .lbl.sat{background:var(--c);color:var(--ink,#fff);border:0;border-radius:999px;padding:1px 6px 2px;font:700 10.5px/1.25 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 1px 4px rgba(0,0,0,.28)}
 .lbl.sat.lo{background:#708093;color:#fff}
@@ -42,17 +41,15 @@
 #stage{container:stage/inline-size}
 @container stage (max-width:668px){#camSeg .w{display:none}#camSeg .s{display:inline}}
 @media (min-width:821px){#camSeg{max-width:calc(100% - 236px)}}
-.lbl.free{background:none;border:0;padding:0;color:var(--c);font:700 11.5px/1.2 var(--ar-font);letter-spacing:.02em;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+.lbl.free{background:none;border:0;padding:0;color:color-mix(in srgb,var(--c) 50%,#fff);font:700 11.5px/1.2 var(--ar-font);letter-spacing:.02em;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000}
 :root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
 :root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small{color:#a8b6ca}
 :root[data-theme=dark] #labels .lbl.rx{background:#16306a;box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
 :root[data-theme=dark] #labels .lbl.rx::after{border-bottom-color:#16306a}
-:root[data-theme=dark] #labels .lbl.free{color:color-mix(in srgb,var(--c) 50%,#fff);text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note{background:rgba(13,21,37,.94);color:#eaf1fb}
   :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small{color:#a8b6ca}
   :root:not([data-theme=light]) #labels .lbl.rx{background:#16306a}:root:not([data-theme=light]) #labels .lbl.rx::after{border-bottom-color:#16306a}
-  :root:not([data-theme=light]) #labels .lbl.free{color:color-mix(in srgb,var(--c) 50%,#fff);text-shadow:0 0 3px #000,0 0 3px #000}
 }
 /* Anzeige oben rechts */
 #hud{width:236px;padding:11px 13px 12px}
@@ -213,7 +210,7 @@
     <ul class="specs" id="specs"></ul>
     <h3 class="ar-h3">About the model</h3>
     <p class="ar-intro">The 24 GPS satellites fly on the slots of the baseline constellation in the GPS SPS Performance Standard (2020). Galileo, GLONASS and BeiDou fly on their nominal patterns; EGNOS uses its two operational geostationary satellites, PRN 121 (Eutelsat 5 West B, about 5° W) and PRN 136 (SES-5, about 5° E). The model uses circular orbits and a round Earth. It shows how the systems work, not where the real satellites are today.</p>
-    <p class="ar-intro">The aircraft flies at FL350 over Zurich. Times are UTC on a winter day. The ground stations of the control segment and of EGNOS are drawn at approximate places. Earth image: NASA Blue Marble. Teaching model, <b>not for navigation</b>.</p>
+    <p class="ar-intro">The aircraft flies at FL350 over Zurich. Times are UTC on a winter day. The ground stations of the control segment and of EGNOS are drawn at approximate places. Earth images: NASA Blue Marble (day) and Black Marble (city lights at night). Teaching model, <b>not for navigation</b>.</p>
   </div>
 </aside>
 </div>

@@ -334,13 +334,14 @@ Lernmodell mit typischen, gerundeten Werten für eine Embraer E195-E2, nicht aus
 - RAIM als Lehrlogik: ab 6 Messungen Fehler finden und ausschliessen (FDE), mit 5 nur erkennen (Alarm), darunter keine Prüfung; Baro-Aiding zählt als eine Messung mehr. Ein unerkannter Fehler zeigt, wie weit die Position daneben liegt
 - Ionosphäre als Schale (50 bis 1000 km) mit den Wegstücken der Signale darin; Kontrollsegment von GPS (Master control station, Bodenantennen, Überwachungsstationen); EGNOS mit Referenzstationen (RIMS), den Zentralen Torrejón und Fucino und den geostationären Satelliten PRN 121 (5° W) und PRN 136 (5° E); GBAS am Flughafen Zürich mit etwa 23 NM
 - 12 Lektionen in vier Gruppen, je mit Erklärung, «Exam tip» und Frage: das System (drei Segmente, GPS-Konstellation, vier Systeme, Signale und Navigationsnachricht), die Position (Entfernung messen, vier Satelliten, Maskenwinkel), Genauigkeit und Integrität (DOP, Fehler und Ionosphäre, RAIM) und Ergänzungssysteme (SBAS mit EGNOS, GBAS)
-- Ansichten: Overview, Over Europe, From the pole und At the aircraft; am Handy kürzer (Europe, Pole, Aircraft) und eigene Blickwinkel, bei dunkler Seite Nacht mit Sternen
+- Ansichten: Overview, Over Europe, From the pole und At the aircraft; am Handy kürzer (Europe, Pole, Aircraft) und eigene Blickwinkel
+- Aussehen (Fassung 2, 13.12.2026): Weltraum mit Milchstrasse und Sternen in beiden Farbmustern dunkel (nur die Bedienung folgt hell und dunkel); Erde mit Tag und Nacht nach dem Stand der Sonne, Stadtlichtern auf der Nachtseite, Sonnenglanz auf dem Meer und Atmosphäre; Satelliten mit Solarzellen und Leuchtpunkt in der Systemfarbe, feine Bahnen und eine Leuchtspur hinter jedem Satelliten
 
 Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Tipp auf einen Satelliten zeigt Höhenwinkel, Azimut, Entfernung und Laufzeit des Signals.
 
 ### Öffnen
 
-Am einfachsten über GitHub Pages (Link oben). Lokal braucht die Seite einen kleinen Webserver (zum Beispiel `python3 -m http.server` im Hauptordner), weil sie das Erdbild aus `navigationsglobus/earth.webp` lädt. three.js (r147) und die Schriften kommen aus dem Netz.
+Am einfachsten über GitHub Pages (Link oben). Lokal braucht die Seite einen kleinen Webserver (zum Beispiel `python3 -m http.server` im Hauptordner), weil sie das Erdbild aus `navigationsglobus/earth.webp` lädt (dazu `gnss/earth-night.webp` und `gnss/earth-water.webp`). three.js (r147) und die Schriften kommen aus dem Netz.
 
 ### Bauen
 
@@ -351,6 +352,12 @@ node gnss/src/build.js
 ```
 
 fügt alles zu `gnss/index.html` zusammen.
+
+Die Nachtseite (Stadtlichter, NASA Black Marble) und die Wassermaske für den Sonnenglanz kommen wie das Tagbild aus dem npm-Paket three-globe:
+
+```sh
+python3 -I gnss/src/daten/build_textures.py <three-globe>/example/img gnss
+```
 
 ### Hinweis
 

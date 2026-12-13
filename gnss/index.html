@@ -226,9 +226,8 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 /* System names in the text: a dot in the system colour, the name in the normal text colour (Galileo yellow on white was too faint, 13.12.2026). */
 .sysw i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 6px 1px 0;vertical-align:middle}
 /* Bühne: hell wie ein Lehrbuch, dunkel wie der Weltraum */
-#stage{background:radial-gradient(120% 95% at 50% 42%,#ffffff 0%,#eaf0f8 55%,#d6e0ee 100%)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:radial-gradient(120% 95% at 50% 42%,#0d1c3f 0%,#070f24 52%,#02050d 100%)}}
-:root[data-theme=dark] #stage{background:radial-gradient(120% 95% at 50% 42%,#0d1c3f 0%,#070f24 52%,#02050d 100%)}
+/* Weltraum: in beiden Farbmustern dunkel (der Himmel wird im 3D-Bild gezeichnet, dies gilt nur bis er geladen ist) */
+#stage{background:radial-gradient(120% 95% at 50% 42%,#0d1c3f 0%,#070f24 52%,#02050d 100%)}
 /* Beschriftungen im Bild */
 .lbl.sat{background:var(--c);color:var(--ink,#fff);border:0;border-radius:999px;padding:1px 6px 2px;font:700 10.5px/1.25 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 1px 4px rgba(0,0,0,.28)}
 .lbl.sat.lo{background:#708093;color:#fff}
@@ -256,17 +255,15 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 #stage{container:stage/inline-size}
 @container stage (max-width:668px){#camSeg .w{display:none}#camSeg .s{display:inline}}
 @media (min-width:821px){#camSeg{max-width:calc(100% - 236px)}}
-.lbl.free{background:none;border:0;padding:0;color:var(--c);font:700 11.5px/1.2 var(--ar-font);letter-spacing:.02em;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+.lbl.free{background:none;border:0;padding:0;color:color-mix(in srgb,var(--c) 50%,#fff);font:700 11.5px/1.2 var(--ar-font);letter-spacing:.02em;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000}
 :root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
 :root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small{color:#a8b6ca}
 :root[data-theme=dark] #labels .lbl.rx{background:#16306a;box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
 :root[data-theme=dark] #labels .lbl.rx::after{border-bottom-color:#16306a}
-:root[data-theme=dark] #labels .lbl.free{color:color-mix(in srgb,var(--c) 50%,#fff);text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note{background:rgba(13,21,37,.94);color:#eaf1fb}
   :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small{color:#a8b6ca}
   :root:not([data-theme=light]) #labels .lbl.rx{background:#16306a}:root:not([data-theme=light]) #labels .lbl.rx::after{border-bottom-color:#16306a}
-  :root:not([data-theme=light]) #labels .lbl.free{color:color-mix(in srgb,var(--c) 50%,#fff);text-shadow:0 0 3px #000,0 0 3px #000}
 }
 /* Anzeige oben rechts */
 #hud{width:236px;padding:11px 13px 12px}
@@ -427,7 +424,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <ul class="specs" id="specs"></ul>
     <h3 class="ar-h3">About the model</h3>
     <p class="ar-intro">The 24 GPS satellites fly on the slots of the baseline constellation in the GPS SPS Performance Standard (2020). Galileo, GLONASS and BeiDou fly on their nominal patterns; EGNOS uses its two operational geostationary satellites, PRN 121 (Eutelsat 5 West B, about 5° W) and PRN 136 (SES-5, about 5° E). The model uses circular orbits and a round Earth. It shows how the systems work, not where the real satellites are today.</p>
-    <p class="ar-intro">The aircraft flies at FL350 over Zurich. Times are UTC on a winter day. The ground stations of the control segment and of EGNOS are drawn at approximate places. Earth image: NASA Blue Marble. Teaching model, <b>not for navigation</b>.</p>
+    <p class="ar-intro">The aircraft flies at FL350 over Zurich. Times are UTC on a winter day. The ground stations of the control segment and of EGNOS are drawn at approximate places. Earth images: NASA Blue Marble (day) and Black Marble (city lights at night). Teaching model, <b>not for navigation</b>.</p>
   </div>
 </aside>
 </div>
@@ -612,32 +609,98 @@ const amb = new T.AmbientLight(0xffffff, 0.6); scene.add(amb);
 const sunL = new T.DirectionalLight(0xffffff, 0.85); scene.add(sunL);
 const sunDir = new T.Vector3();
 
-/* ---------- Erde ---------- */
-const earthMat = new T.MeshPhongMaterial({ color: 0x5f84b0, specular: 0x18202b, shininess: 14 });
+/* ---------- Erde: Tag und Nacht nach dem Stand der Sonne ---------- */
+// Tagseite: Satellitenbild (NASA Blue Marble), Nachtseite: Stadtlichter (NASA Black Marble), Sonnenglanz auf dem Wasser, Saum der Atmosphäre.
+const earthU = { tDay: { value: null }, tNight: { value: null }, tWater: { value: null }, uSun: { value: sunDir }, uReady: { value: 0 }, uNight: { value: 0 } };
+const earthMat = new T.ShaderMaterial({ uniforms: earthU,
+  vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform sampler2D tDay; uniform sampler2D tNight; uniform sampler2D tWater; uniform vec3 uSun; uniform float uReady; uniform float uNight;
+varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+void main(){
+  vec3 N = normalize(vN), V = normalize(cameraPosition - vW), L = normalize(uSun);
+  float ndl = dot(N, L), day = smoothstep(-0.08, 0.16, ndl);
+  vec3 dc = mix(vec3(0.16, 0.27, 0.45), texture2D(tDay, vUv).rgb, uReady);
+  vec3 dayC = dc * (0.07 + 1.12 * max(ndl, 0.0));
+  vec3 nc = texture2D(tNight, vUv).rgb * uNight;
+  float city = smoothstep(0.28, 0.75, dot(nc, vec3(0.45, 0.45, 0.1)));
+  vec3 nightC = nc * 0.5 + vec3(1.0, 0.74, 0.38) * city * 0.85 + vec3(0.006, 0.012, 0.03);
+  vec3 col = mix(nightC, dayC, day);
+  float w = texture2D(tWater, vUv).r * uReady;
+  vec3 H = normalize(L + V);
+  col += vec3(1.0, 0.93, 0.8) * (pow(max(dot(N, H), 0.0), 220.0) * 0.55 + pow(max(dot(N, H), 0.0), 24.0) * 0.07) * w * day;
+  float fr = pow(1.0 - max(dot(N, V), 0.0), 2.2);
+  col = mix(col, vec3(0.36, 0.6, 1.0), fr * 0.6 * smoothstep(-0.25, 0.35, ndl));
+  col += vec3(1.0, 0.42, 0.16) * exp(-ndl * ndl / 0.0025) * 0.07 * (0.4 + fr);
+  gl_FragColor = vec4(col, 1.0);
+}` });
 const earth = new T.Mesh(new T.SphereGeometry(RE, 192, 96), earthMat); scene.add(earth);
-let toLoad = 1;
+let toLoad = 3;
 const loaded = () => { if (--toLoad <= 0) $('#load').classList.add('done'); dirty = true; };
-new T.TextureLoader().load('../navigationsglobus/earth.webp', tx => {
-  tx.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); earthMat.map = tx; earthMat.color.set(0xffffff); earthMat.needsUpdate = true; loaded();
-}, undefined, () => loaded());
+const texL = new T.TextureLoader(), aniso = tx => { tx.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return tx; };
+earthU.tDay.value = texL.load('../navigationsglobus/earth.webp', tx => { aniso(tx); earthU.uReady.value = 1; loaded(); }, undefined, () => loaded());
+earthU.tNight.value = texL.load('earth-night.webp', tx => { aniso(tx); earthU.uNight.value = 1; loaded(); }, undefined, () => loaded());
+earthU.tWater.value = texL.load('earth-water.webp', () => loaded(), undefined, () => loaded());
 
-// Atmosphäre: Saum am Rand der Erde und weicher Schein ausserhalb
+// Atmosphäre: weicher Schein ausserhalb der Erde, auf der Tagseite hell, an der Grenze zur Nacht warm
 const ATM_VS = 'varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }';
-const atmU = { uC: { value: new T.Color('#4f8fe8') }, uK: { value: 0.6 } };
-const halo = new T.Mesh(new T.SphereGeometry(RE * 1.06, 96, 48), new T.ShaderMaterial({ uniforms: atmU, side: T.BackSide, transparent: true, depthWrite: false, vertexShader: ATM_VS,
-  fragmentShader: 'uniform vec3 uC; uniform float uK; varying vec3 vN; varying vec3 vV; void main(){ float d = -dot(normalize(vN), normalize(vV)); float a = smoothstep(0.0, 0.36, d); gl_FragColor = vec4(uC, a * a * uK); }' }));
-const rim = new T.Mesh(new T.SphereGeometry(RE * 1.003, 128, 64), new T.ShaderMaterial({ uniforms: atmU, transparent: true, depthWrite: false, vertexShader: ATM_VS,
-  fragmentShader: 'uniform vec3 uC; uniform float uK; varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - max(dot(normalize(vN), normalize(vV)), 0.0); gl_FragColor = vec4(uC, pow(f, 2.6) * 0.9 * uK); }' }));
-scene.add(halo, rim);
+const atmU = { uC: { value: new T.Color('#4f8fe8') }, uK: { value: 1 }, uSun: { value: sunDir } };
+const halo = new T.Mesh(new T.SphereGeometry(RE * 1.085, 128, 64), new T.ShaderMaterial({ uniforms: atmU, side: T.BackSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+  vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vP = normalize(w.xyz); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform vec3 uC; uniform float uK; uniform vec3 uSun; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+void main(){
+  float d = -dot(normalize(vN), normalize(vV));
+  float a = pow(smoothstep(0.0, 0.42, d), 2.4);
+  float sd = dot(normalize(vP), normalize(uSun));
+  float lit = smoothstep(-0.35, 0.45, sd);
+  vec3 c = mix(vec3(1.0, 0.5, 0.25), uC, smoothstep(-0.2, 0.3, sd));
+  gl_FragColor = vec4(c * a * (0.12 + 0.95 * lit) * uK, 1.0);
+}` }));
+scene.add(halo);
 
-// Sterne (nur im Dunkeln)
+/* ---------- Weltraum: Milchstrasse und Sterne ---------- */
+// Raumfest: die Gruppe dreht wie die Bahnen mit der Sternzeit. Der Weltraum bleibt in beiden Farbmustern dunkel.
+const skyG = new T.Group(); scene.add(skyG);
+const eqDir = (ra, de) => new T.Vector3(Math.cos(de * DEG) * Math.cos(ra * DEG), Math.sin(de * DEG), -Math.cos(de * DEG) * Math.sin(ra * DEG));
+const GAL_N = eqDir(192.86, 27.13), GAL_C = eqDir(266.4, -28.94); // galaktischer Nordpol und Zentrum
+const skyU = { uGN: { value: GAL_N }, uGC: { value: GAL_C } };
+const sky = new T.Mesh(new T.SphereGeometry(1, 64, 32), new T.ShaderMaterial({ uniforms: skyU, side: T.BackSide, depthWrite: false, depthTest: false,
+  vertexShader: 'varying vec3 vD; void main(){ vD = mat3(modelMatrix) * position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * vD * 100.0, 1.0); gl_Position = p.xyww; }',
+  fragmentShader: `uniform vec3 uGN; uniform vec3 uGC; varying vec3 vD;
+float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 0.0)), h3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+             mix(mix(h3(i + vec3(0.0, 0.0, 1.0)), h3(i + vec3(1.0, 0.0, 1.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 1.0)), h3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n3(p); p *= 2.03; a *= 0.5; } return s; }
+void main(){
+  vec3 d = normalize(vD);
+  float b = dot(d, uGN), core = max(dot(d, uGC), 0.0);
+  float band = exp(-b * b / (0.012 + 0.035 * core * core));
+  float cl = fbm(d * 3.4 + 4.0), dust = fbm(d * 8.0 + 11.0);
+  float mw = band * (0.3 + 0.7 * cl) * (1.0 - 0.7 * smoothstep(0.42, 0.7, dust) * exp(-b * b / 0.003));
+  mw *= 0.5 + 1.1 * pow(core, 3.0);
+  vec3 c = vec3(0.008, 0.013, 0.032) + vec3(0.012, 0.018, 0.04) * band;
+  c += mw * mix(vec3(0.17, 0.21, 0.36), vec3(0.4, 0.33, 0.27), pow(core, 2.0)) * 0.8;
+  c += vec3(0.04, 0.015, 0.06) * smoothstep(0.58, 0.82, fbm(d * 1.7 + 20.0)) * 0.7;
+  gl_FragColor = vec4(c, 1.0);
+}` }));
+sky.frustumCulled = false; sky.renderOrder = -10; skyG.add(sky);
 const stars = (() => {
-  const n = 1800, p = new Float32Array(n * 3), c = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = Math.sqrt(1 - u * u), b = 0.3 + rnd() * 0.7; p.set([r * Math.cos(a) * 1500, u * 1500, r * Math.sin(a) * 1500], i * 3); c.set([b, b, b * (0.88 + rnd() * 0.24)], i * 3); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3));
-  return new T.Points(g, new T.PointsMaterial({ size: 1.7, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false }));
+  const n = 5200, p = new Float32Array(n * 3), c = new Float32Array(n * 3), z = new Float32Array(n), v = new T.Vector3();
+  for (let i = 0; i < n; i++) {
+    const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = Math.sqrt(1 - u * u); v.set(r * Math.cos(a), u, r * Math.sin(a));
+    if (i % 3 === 0) v.addScaledVector(GAL_N, -v.dot(GAL_N) * 0.82).normalize(); // ein Drittel der Sterne liegt in der Milchstrasse
+    p.set([v.x * 1500, v.y * 1500, v.z * 1500], i * 3);
+    const m = Math.pow(rnd(), 7), t = rnd(), br = 0.28 + 0.72 * Math.min(1, m * 4 + 0.3 * rnd());
+    const col = t < 0.16 ? [0.72, 0.8, 1] : t < 0.76 ? [1, 1, 1] : t < 0.92 ? [1, 0.92, 0.78] : [1, 0.78, 0.6];
+    c.set(col.map(x => x * br), i * 3); z[i] = 1.3 + m * 4.2;
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('aS', new T.BufferAttribute(z, 1));
+  const m = new T.ShaderMaterial({ uniforms: { uD: { value: Math.min(2, devicePixelRatio || 1) } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    vertexShader: 'attribute vec3 color; attribute float aS; uniform float uD; varying vec3 vC; void main(){ vC = color; gl_PointSize = aS * uD; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec3 vC; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; gl_FragColor = vec4(vC * (smoothstep(1.0, 0.0, r) * 0.55 + smoothstep(0.45, 0.0, r) * 0.6), 1.0); }' });
+  const pts = new T.Points(g, m); pts.frustumCulled = false; pts.renderOrder = -9; return pts;
 })();
-scene.add(stars);
+skyG.add(stars);
 
 /* ---------- Linien mit fester Breite in Pixeln ---------- */
 // Röhren, deren Radius mit dem Abstand zur Kamera wächst: auf dem Bildschirm immer gleich breit. aL ≥ 0: gestrichelt.
@@ -648,11 +711,14 @@ const lineMats = [];
 function lineMat(w, o) { const m = new T.ShaderMaterial(Object.assign({ uniforms: { uPx: { value: PX.k }, uW: { value: w } }, vertexShader: LINE_VS, fragmentShader: LINE_FS, transparent: true, depthWrite: false }, o)); lineMats.push(m); return m; }
 const SIDES = 6, RING6 = [...Array(SIDES)].map((_, k) => [Math.cos(k / SIDES * 2 * Math.PI), Math.sin(k / SIDES * 2 * Math.PI)]);
 const _t = new T.Vector3(), _n1 = new T.Vector3(), _n2 = new T.Vector3(), _h = new T.Vector3(), _col = new T.Color();
-// lines: [{ p: [Vector3 …], c: Farbe, a: Deckkraft, dash: Anzahl Striche (0 = durchgezogen), closed }]
+// lines: [{ p: [Vector3 …], c: Farbe, a: Deckkraft, dash: Anzahl Striche (0 = durchgezogen), closed, fade: Deckkraft nimmt zum Ende hin ab (Exponent) }]
+// Gleich viele Punkte wie beim letzten Mal: die Puffer werden weiterverwendet (für Linien, die sich jedes Bild ändern).
 function tubeGeo(lines, geo) {
   let nv = 0, ni = 0;
   for (const l of lines) { const n = l.p.length + (l.closed ? 1 : 0); if (n < 2) continue; nv += n * SIDES; ni += (n - 1) * SIDES * 6; }
-  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), al = new Float32Array(nv), col = new Float32Array(nv * 4), idx = new Uint32Array(ni);
+  const same = geo && geo.attributes.position && geo.attributes.position.count === nv && geo.index && geo.index.count === ni;
+  const pos = same ? geo.attributes.position.array : new Float32Array(nv * 3), nor = same ? geo.attributes.aN.array : new Float32Array(nv * 3),
+    al = same ? geo.attributes.aL.array : new Float32Array(nv), col = same ? geo.attributes.aCol.array : new Float32Array(nv * 4), idx = same ? geo.index.array : new Uint32Array(ni);
   let v = 0, ii = 0;
   for (const l of lines) {
     const P = l.closed ? [...l.p, l.p[0]] : l.p, n = P.length; if (n < 2) continue;
@@ -669,7 +735,7 @@ function tubeGeo(lines, geo) {
         pos[o] = P[i].x; pos[o + 1] = P[i].y; pos[o + 2] = P[i].z;
         nor[o] = _n1.x * c + _n2.x * s; nor[o + 1] = _n1.y * c + _n2.y * s; nor[o + 2] = _n1.z * c + _n2.z * s;
         al[v] = l.dash ? cum[i] / (tot || 1) * l.dash : -1;
-        col[v * 4] = _col.r; col[v * 4 + 1] = _col.g; col[v * 4 + 2] = _col.b; col[v * 4 + 3] = a; v++;
+        col[v * 4] = _col.r; col[v * 4 + 1] = _col.g; col[v * 4 + 2] = _col.b; col[v * 4 + 3] = l.fade ? a * Math.pow(1 - i / (n - 1), l.fade) : a; v++;
       }
     }
     for (let i = 0; i < n - 1; i++) for (let k = 0; k < SIDES; k++) {
@@ -677,6 +743,7 @@ function tubeGeo(lines, geo) {
       idx[ii++] = a0; idx[ii++] = a0 + SIDES; idx[ii++] = a1; idx[ii++] = a1; idx[ii++] = a0 + SIDES; idx[ii++] = a1 + SIDES;
     }
   }
+  if (same) { ['position', 'aN', 'aL', 'aCol'].forEach(k => { geo.attributes[k].needsUpdate = true; }); geo.index.needsUpdate = true; geo.computeBoundingSphere(); return geo; }
   if (geo) geo.dispose(); else geo = new T.BufferGeometry();
   geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('aN', new T.BufferAttribute(nor, 3));
   geo.setAttribute('aL', new T.BufferAttribute(al, 1)); geo.setAttribute('aCol', new T.BufferAttribute(col, 4));
@@ -696,9 +763,9 @@ function dotMat(px) {
 }
 
 /* ---------- Hell und dunkel ---------- */
-const THEME = {
-  light: { amb: 0.62, sun: 0.82, atm: '#4f8fe8', atmK: 0.55, stars: false, orbitA: 0.62, lineA: 0.9 },
-  dark: { amb: 0.2, sun: 1.05, atm: '#3f86ff', atmK: 1.0, stars: true, orbitA: 0.7, lineA: 0.95 },
+const THEME = { // der Weltraum ist in beiden Farbmustern dunkel; nur die Bedienelemente folgen hell und dunkel
+  light: { amb: 0.32, sun: 1.0, atm: '#4a8cff', atmK: 1.0, orbitA: 0.3, lineA: 0.95 },
+  dark: { amb: 0.3, sun: 1.0, atm: '#4a8cff', atmK: 1.0, orbitA: 0.3, lineA: 0.95 },
 };
 let TH = THEME.light;
 function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
@@ -709,13 +776,27 @@ function isDark() { const t = document.documentElement.getAttribute('data-theme'
 /* ---------- Satelliten (gross gezeichnet, auf dem Bildschirm immer gleich gross) ---------- */
 const NS = SATS.length;
 // Massstab des Symbols: Spannweite der Segel 10 Einheiten
-const satBody = new T.InstancedMesh(new T.BoxGeometry(2.3, 2.6, 2.3), new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0x333333 }), NS);
+const satBody = new T.InstancedMesh(new T.BoxGeometry(2.3, 2.6, 2.3), new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0x262626 }), NS);
+// Sonnensegel: dunkelblaue Solarzellen mit feinem Gitter
+const cellTex = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 128, 64); gr.addColorStop(0, '#1d3a86'); gr.addColorStop(0.55, '#10245c'); gr.addColorStop(1, '#1a3478'); g.fillStyle = gr; g.fillRect(0, 0, 128, 64);
+  g.strokeStyle = 'rgba(170,195,255,0.55)'; g.lineWidth = 1.2; for (let x = 0; x <= 128; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 64); g.stroke(); } for (let y = 0; y <= 64; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(128, y); g.stroke(); }
+  g.strokeStyle = '#8d9bb5'; g.lineWidth = 2; g.strokeRect(1, 1, 126, 62); const t = new T.CanvasTexture(c); t.anisotropy = 4; return t; })();
 const satPanel = new T.InstancedMesh((() => { const a = new T.BoxGeometry(3.6, 2.3, 0.12), b = a.clone(); a.translate(3.2, 0, 0); b.translate(-3.2, 0, 0);
   const g = new T.BufferGeometry(), pa = a.attributes.position.array, pb = b.attributes.position.array, na = a.attributes.normal.array, nb = b.attributes.normal.array, ia = a.index.array, n = pa.length / 3;
   g.setAttribute('position', new T.BufferAttribute(Float32Array.from([...pa, ...pb]), 3)); g.setAttribute('normal', new T.BufferAttribute(Float32Array.from([...na, ...nb]), 3));
-  g.setIndex([...ia, ...b.index.array.map(i => i + n)]); return g; })(), new T.MeshLambertMaterial({ color: 0x2b55b8, emissive: 0x10265c }), NS);
+  g.setAttribute('uv', new T.BufferAttribute(Float32Array.from([...a.attributes.uv.array, ...b.attributes.uv.array]), 2));
+  g.setIndex([...ia, ...b.index.array.map(i => i + n)]); return g; })(), new T.MeshPhongMaterial({ map: cellTex, color: 0x7d90c4, emissive: 0x08143a, specular: 0x4a5c8a, shininess: 36 }), NS);
 const satBoom = new T.InstancedMesh(new T.BoxGeometry(2.8, 0.22, 0.22), new T.MeshBasicMaterial({ color: 0x9aa7b8 }), NS);
 [satBody, satPanel, satBoom].forEach(m => { m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.frustumCulled = false; scene.add(m); });
+// Leuchtpunkt in der Systemfarbe: so sieht man die Satelliten auch aus der Ferne
+const glowGeo = new T.BufferGeometry();
+glowGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(NS * 3), 3).setUsage(T.DynamicDrawUsage));
+glowGeo.setAttribute('color', new T.BufferAttribute(new Float32Array(NS * 3), 3).setUsage(T.DynamicDrawUsage));
+const satGlow = new T.Points(glowGeo, new T.ShaderMaterial({ uniforms: { uS: { value: 34 * Math.min(2, devicePixelRatio || 1) } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+  vertexShader: 'attribute vec3 color; uniform float uS; varying vec3 vC; void main(){ vC = color; gl_PointSize = uS; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'varying vec3 vC; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; float g = exp(-r * r * 4.5) * 0.8 * smoothstep(0.1, 0.34, r); gl_FragColor = vec4(vC * g, 1.0); }' }));
+satGlow.frustumCulled = false; satGlow.renderOrder = 2; scene.add(satGlow);
 const _m4 = new T.Matrix4(), _x = new T.Vector3(), _y = new T.Vector3(), _z = new T.Vector3(), _q = new T.Vector3();
 const ZERO = new T.Matrix4().makeScale(0, 0, 0);
 function satColors() { SATS.forEach(s => satBody.setColorAt(s.idx, _col.set(colOf(s)))); if (satBody.instanceColor) satBody.instanceColor.needsUpdate = true; }
@@ -733,6 +814,9 @@ function placeSats() { // Rumpf zeigt zur Erde, Sonnensegel drehen sich zur Sonn
     _m4.makeBasis(_x.clone().multiplyScalar(sc), _y.clone().multiplyScalar(sc), _z.clone().multiplyScalar(sc)).setPosition(s.p); satPanel.setMatrixAt(s.idx, _m4);
   }
   satBody.instanceMatrix.needsUpdate = true; satPanel.instanceMatrix.needsUpdate = true; satBoom.instanceMatrix.needsUpdate = true;
+  const gp = glowGeo.attributes.position.array, gc = glowGeo.attributes.color.array;
+  for (const s of SATS) { gp.set([s.p.x, s.p.y, s.p.z], s.idx * 3); _col.set(colOf(s)); const k = S.sys[s.sys] ? 1 : 0; gc.set([_col.r * k, _col.g * k, _col.b * k], s.idx * 3); }
+  glowGeo.attributes.position.needsUpdate = true; glowGeo.attributes.color.needsUpdate = true;
 }
 // Ringe um gewählte und fehlerhafte Satelliten
 function hiRing(c) { const m = new T.Mesh(new T.RingGeometry(0.78, 1, 48), new T.MeshBasicMaterial({ color: c, transparent: true, depthTest: false, depthWrite: false })); m.renderOrder = 9; m.visible = false; scene.add(m); return m; }
@@ -746,11 +830,20 @@ const PLANES = [];
 SATS.forEach(s => { if (s.geo === undefined && !PLANES.some(p => p.sys === s.sys && p.pl === s.pl)) PLANES.push({ sys: s.sys, pl: s.pl, om: s.om, inc: s.inc, a: s.a, s }); });
 function planePts(p, n) { return [...Array(n)].map((_, k) => eciPos(Object.assign({}, p.s, { u0: k / n * 2 * Math.PI, n: 0 }), 0, new T.Vector3())); }
 const ORB = {};
-['gps', 'gal', 'glo', 'bds'].forEach(k => { ORB[k] = tubes(2); orbG.add(ORB[k]); });
-const geoRing = tubes(1.6); scene.add(geoRing);
+['gps', 'gal', 'glo', 'bds'].forEach(k => { ORB[k] = tubes(1.3); orbG.add(ORB[k]); });
+const geoRing = tubes(1.3); scene.add(geoRing);
 function buildOrbits() {
   ['gps', 'gal', 'glo', 'bds'].forEach(k => tubeGeo(PLANES.filter(p => p.sys === k).map(p => ({ p: planePts(p, 240), c: colOf(p.s), a: TH.orbitA, closed: true })), ORB[k].geometry));
-  tubeGeo([{ p: circle(new T.Vector3(), new T.Vector3(1, 0, 0), new T.Vector3(0, 0, 1), R_GEO, 240), c: '#8b7fd0', a: TH.orbitA * 0.8, closed: true, dash: 120 }], geoRing.geometry);
+  tubeGeo([{ p: circle(new T.Vector3(), new T.Vector3(1, 0, 0), new T.Vector3(0, 0, 1), R_GEO, 240), c: '#8b7fd0', a: TH.orbitA * 1.2, closed: true, dash: 120 }], geoRing.geometry);
+  trailPts = null; buildTrails();
+}
+const TRAIL_N = 26, TRAIL_ANG = 40 * DEG;
+const trails = tubes(2.6); orbG.add(trails);
+let trailPts = null;
+function buildTrails() { // im raumfesten System, wie die Bahnen
+  const list = SATS.filter(s => s.geo === undefined && S.sys[s.sys]);
+  if (!trailPts || trailPts.length !== list.length) trailPts = list.map(() => [...Array(TRAIL_N)].map(() => new T.Vector3()));
+  tubeGeo(list.map((s, i) => { const P = trailPts[i], dt = TRAIL_ANG / ((TRAIL_N - 1) * s.n); P.forEach((v, k) => eciPos(s, S.t - k * dt, v)); return { p: P, c: colOf(s), a: 0.95, fade: 1.4 }; }), trails.geometry);
 }
 // Punkt oben auf einer Bahn (Argument der Breite 90°), erdfest, für die Beschriftung
 function planeTop(p, th) { return rotY(eciPos(Object.assign({}, p.s, { u0: Math.PI / 2, n: 0 }), 0, new T.Vector3()), -th); }
@@ -849,7 +942,7 @@ const gbasEdge = tubes(3.2); gbasG.add(gbasEdge);
 tubeGeo([{ p: circle(APT, EAST, NORTH, GB_R, 72), c: '#0fa37f', a: 1, closed: true }], gbasEdge.geometry);
 
 /* ---------- Linien zum Flugzeug und Signale ---------- */
-const sigLines = tubes(2); scene.add(sigLines);
+const sigLines = tubes(1.7); scene.add(sigLines);
 const PULSE_N = 3, pulseMax = NS * PULSE_N;
 const pulseGeo = new T.BufferGeometry();
 pulseGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(pulseMax * 3), 3).setUsage(T.DynamicDrawUsage));
@@ -895,7 +988,7 @@ const DOPQ = p => p <= 2 ? { n: 'excellent', c: 'var(--ar-good)' } : p <= 5 ? { 
 function compute() {
   const th = theta(S.t); G.th = th;
   sunDir.copy(SUN_ECI); rotY(sunDir, -th); sunL.position.copy(sunDir).multiplyScalar(300);
-  orbG.rotation.y = -th;
+  orbG.rotation.y = -th; skyG.rotation.y = -th; if (orbG.visible) buildTrails();
   for (const s of SATS) {
     satPos(s, S.t, th, s.p); s.excl = false;
     _r.subVectors(s.p, R0); s.rho = _r.length(); _r.divideScalar(s.rho);
@@ -1399,8 +1492,8 @@ addEventListener('keydown', e => { if (e.target.closest('input,select,textarea,b
 /* ---------- Hell und dunkel ---------- */
 function applyTheme() {
   const d = isDark(); TH = THEME[d ? 'dark' : 'light'];
-  amb.intensity = TH.amb; sunL.intensity = TH.sun; atmU.uC.value.set(TH.atm); atmU.uK.value = TH.atmK; stars.visible = TH.stars;
-  horDisc.material.color.set(d ? 0x9fb3d6 : 0xffffff); horDisc.material.opacity = d ? 0.12 : 0.24;
+  amb.intensity = TH.amb; sunL.intensity = TH.sun; atmU.uC.value.set(TH.atm); atmU.uK.value = TH.atmK;
+  horDisc.material.color.set(0x9fb3d6); horDisc.material.opacity = 0.12;
   buildOrbits(); needCompute = true; dirty = true;
 }
 new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -1411,7 +1504,7 @@ function resize() {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   PX.k = 2 * Math.tan(camera.fov / 2 * DEG) / h; lineMats.forEach(m => { m.uniforms.uPx.value = PX.k; });
-  const small = w < 600; satPx = small ? 24 : 30; planePx = small ? 30 : 38; stPx = small ? 6 : 7; dirty = true;
+  const small = w < 600; satPx = small ? 24 : 30; planePx = small ? 30 : 38; stPx = small ? 6 : 7; satGlow.material.uniforms.uS.value = (small ? 24 : 32) * Math.min(2, devicePixelRatio || 1); dirty = true;
 }
 let last = performance.now(), lastUi = 0, nPulse = 0;
 function tick(now) {
