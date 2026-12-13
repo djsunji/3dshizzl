@@ -270,6 +270,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 #hint{max-width:calc(100% - 300px)}
 /* Zeit: abspielen, anhalten, springen */
 #timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar[hidden]{display:none}
 #timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
 #timebar button.sec{background:transparent;color:var(--ar-text)}
 #timebar button.sec:hover{background:var(--ar-accent-bg)}
