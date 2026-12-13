@@ -1,3 +1,5 @@
+// Eis auf einfachen Körpern (ohne Farbwerte je Ecke, sonst schwarz)
+const RIME_P = M.rime.clone(); RIME_P.vertexColors = false; const MIXED_P = M.mixed.clone(); MIXED_P.vertexColors = false;
 // Teil «Protection»: Flügel-Enteisung mit Heissluft (Piccolo-Rohr in den Vorflügeln), Triebwerkseinlauf, elektrische
 // Heizung mit Eiswarngerät, Gummimatten (Boots) am Turboprop-Flügelschnitt und Vergaservereisung am Kolbenmotor.
 
@@ -59,18 +61,36 @@ const prAt = t => PRUN.R[clamp(Math.round(t / 0.1), 0, PRUN.R.length - 1)];
 const _ghost = new WeakMap();
 function ghostMat(m, op) { const g = m.clone(); g.transparent = true; g.opacity = op; g.depthWrite = false; g.side = T.DoubleSide; return g; }
 function setGhost(meshes, on, op) { meshes.forEach(o => { if (!_ghost.has(o)) _ghost.set(o, { m: o.material, g: Array.isArray(o.material) ? o.material.map(x => ghostMat(x, op)) : ghostMat(o.material, op) }); const e = _ghost.get(o); o.material = on ? e.g : e.m; }); dirty = true; }
+// Aufgeschnitten: Schnittebene (im Rumpf-Rahmen) wird in Weltkoordinaten umgerechnet; Innenseiten sichtbar
+const _cut = new WeakMap();
+function cutMat(m, pl) { const g = m.clone(); g.clippingPlanes = Array.isArray(pl) ? pl : [pl]; g.clipIntersection = Array.isArray(pl); g.clipShadows = true; g.side = T.DoubleSide; return g; }
+function setCut(meshes, on, pl) { meshes.forEach(o => { if (!_cut.has(o) && !on) return; if (!_cut.has(o)) _cut.set(o, { m: o.material, c: Array.isArray(o.material) ? o.material.map(x => cutMat(x, pl)) : cutMat(o.material, pl) }); const e = _cut.get(o); o.material = on ? e.c : e.m; }); dirty = true; }
+const CUT_ENG = new T.Plane(), CUT_SLAT = new T.Plane(), CUT_ENG_L = new T.Plane(), CUT_SLAT_L = new T.Plane();
+// Vorflügel: nur ein Fenster (Oberseite weg zwischen zwei Spannweiten-Stationen), sonst bleibt der Flügel ganz
+const CUT_S0 = new T.Plane(), CUT_S1 = new T.Plane(), CUT_S0_L = new T.Plane(), CUT_S1_L = new T.Plane(), CUT_WIN = [CUT_SLAT, CUT_S0, CUT_S1];
+function cutPlanes() { E195.ROOT.updateMatrixWorld(true); const mw = E195.ROOT.matrixWorld; CUT_ENG.copy(CUT_ENG_L).applyMatrix4(mw); CUT_SLAT.copy(CUT_SLAT_L).applyMatrix4(mw); CUT_S0.copy(CUT_S0_L).applyMatrix4(mw); CUT_S1.copy(CUT_S1_L).applyMatrix4(mw); }
 const SLATS_L = E195.surfs.filter(s => s.type === 'slat' && s.sd === -1).map(s => s.mesh);
-const NAC_L = []; E195.G.eng.updateMatrixWorld(true); E195.G.eng.traverse(o => { if (o.isMesh) { const p = new T.Vector3(); o.getWorldPosition(p); const b = new T.Box3().setFromObject(o); if (b.max.z < 0.5 && (b.max.z - b.min.z) > 1.0 && (b.max.y - b.min.y) > 1.2) NAC_L.push(o); } });
+const NAC_L = []; { // Gondel und Einlauflippe des linken Triebwerks (Schalen: gross in Höhe und Breite)
+  E195.ROOT.updateMatrixWorld(true); const xl = E195.OX - E195.XL, zl = -E195.ZE, inv = new T.Matrix4().copy(E195.ROOT.matrixWorld).invert();
+  E195.ROOT.traverse(o => { if (!o.isMesh || !o.visible) return; const b = new T.Box3().setFromObject(o).applyMatrix4(inv), c = b.getCenter(new T.Vector3()), sz = b.getSize(new T.Vector3());
+    if (Math.abs(c.z - zl) < 0.6 && c.x > xl - 5.5 && c.x < xl + 0.6 && Math.abs(c.y - E195.YE) < 0.8 && sz.y > 1.2 && sz.z > 1.0 && sz.y < 3.2) NAC_L.push(o); }); }
 
 /* ---------- Flügel: Piccolo-Rohr und Heissluft ---------- */
 const GW = group(E195.ROOT); GW.visible = false;
+{ // Vorflügel: Oberseite weggeschnitten (Ebene entlang der Spannweite knapp über dem Rohr), Triebwerk: äussere Hälfte weg
+  const A = wm(EW[-1], 3, 0.045), B = wm(EW[-1], 15, 0.045), n = B.clone().sub(A).cross(V(1, 0, 0)).normalize(); if (n.y > 0) n.negate();
+  CUT_SLAT_L.setFromNormalAndCoplanarPoint(n, A.clone().add(V(0, 0.05, 0)));
+  const d = B.clone().sub(A).normalize(); // nach aussen
+  CUT_S0_L.setFromNormalAndCoplanarPoint(d.clone().negate(), wm(EW[-1], 6.2, 0.045)); CUT_S1_L.setFromNormalAndCoplanarPoint(d, wm(EW[-1], 12.6, 0.045));
+  CUT_ENG_L.setFromNormalAndCoplanarPoint(V(0, 0, 1), V(0, 0, -E195.ZE));
+}
 const PIC = []; for (let s = 2.15; s <= 16.1; s += 0.35) PIC.push(wm(EW[-1], s, 0.045));
 const picPipe = pipe(PIC.map(p => [p.x, p.y, p.z]), 0.035, M.copper, GW);
 const duct = pipe([[E195.OX - 15.9, 2.05, -E195.ZE], [E195.OX - 15.6, 2.45, -E195.ZE], wm(EW[-1], E195.ZE, 0.045).toArray()], 0.06, M.steel, GW);
 const valveW = mesh(new T.CylinderGeometry(0.11, 0.11, 0.2, 20), M.green, GW, [E195.OX - 15.75, 2.27, -E195.ZE]);
 const hotIM = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6), new T.MeshBasicMaterial({ color: 0xffffff }), 420); hotIM.frustumCulled = false; hotIM.instanceColor = new T.InstancedBufferAttribute(new Float32Array(420 * 3).fill(1), 3);
 E195.ROOT.add(hotIM); hotIM.visible = false;
-const HOTP = []; { const r = rng(57); for (let i = 0; i < 420; i++) HOTP.push({ s: 2.2 + r() * 13.8, u: r(), up: r() < 0.55, sp: 0.6 + r() * 0.5 }); }
+const HOTP = []; { const r = rng(57); for (let i = 0; i < 420; i++) HOTP.push({ s: 6.4 + r() * 6.0, u: r(), up: r() < 0.55, sp: 0.6 + r() * 0.5 }); }
 const cHot = new T.Color('#ff5a1f'), cWarm2 = new T.Color('#ffc233');
 function wingHotPlace(dt, on) {
   hotIM.visible = on && S.flow; if (!hotIM.visible) return;
@@ -80,12 +100,12 @@ function wingHotPlace(dt, on) {
     let p; const mid = wm(EW[-1], h.s, 0.3);
     if (h.u < 0.3) p = tube.clone().lerp(nose, h.u / 0.3);
     else { const f = 0.006 + (h.u - 0.3) / 0.7 * 0.12, q = EW[-1].pt(h.s, f, h.up ? 1 : 0); p = q.addScaledVector(mid.clone().sub(q).normalize(), 0.035); }
-    _s.setScalar(0.028); _m4.compose(p, _q.identity(), _s); hotIM.setMatrixAt(i, _m4); _c.copy(cHot).lerp(cWarm2, smooth(h.u, 0.3, 1)); hotIM.setColorAt(i, _c);
+    _s.setScalar(0.013); _m4.compose(p, _q.identity(), _s); hotIM.setMatrixAt(i, _m4); _c.copy(cHot).lerp(cWarm2, smooth(h.u, 0.3, 1)); hotIM.setColorAt(i, _c);
   }
   hotIM.instanceMatrix.needsUpdate = true; hotIM.instanceColor.needsUpdate = true;
 }
 // warme Haut an der Vorderkante (Leuchten nach Temperatur)
-const glowMat = new T.MeshBasicMaterial({ color: lin('#ff6a2a'), transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending });
+const glowMat = new T.MeshBasicMaterial({ color: lin('#ff6a2a'), transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, clippingPlanes: CUT_WIN, clipIntersection: true });
 const glowW = [mesh(surfPatch(EW[-1], 2.1, 16.15, 0.0, 0.07, 1, 0.012, 30, 5), glowMat, GW), mesh(surfPatch(EW[-1], 2.1, 16.15, 0.0, 0.07, 0, 0.012, 30, 5), glowMat, GW)];
 
 /* ---------- Triebwerkseinlauf: Ringkanal (D-duct) mit Heissluft ---------- */
@@ -109,12 +129,13 @@ function engHotPlace(dt, on) {
   }
   hotE.instanceMatrix.needsUpdate = true; hotE.instanceColor.needsUpdate = true;
 }
-const lipGlow = mesh(new T.TorusGeometry(1.005, 0.06, 10, 80), glowMat, GE, [XLIP + 0.01, YLIP, ZL]); lipGlow.rotation.y = Math.PI / 2;
+const glowMatE = glowMat.clone(); glowMatE.clippingPlanes = [CUT_ENG];
+const lipGlow = mesh(new T.TorusGeometry(1.005, 0.06, 10, 80), glowMatE, GE, [XLIP + 0.01, YLIP, ZL]); lipGlow.rotation.y = Math.PI / 2;
 // abgebrochene Eisstücke fliegen in den Fan
 const chunkGeo = new T.DodecahedronGeometry(1, 0);
-const chunkE = new T.InstancedMesh(chunkGeo, M.rime, 40); chunkE.frustumCulled = false; GE.add(chunkE);
+const chunkE = new T.InstancedMesh(chunkGeo, RIME_P, 40); chunkE.frustumCulled = false; GE.add(chunkE);
 const CHE = []; { const r = rng(91); for (let i = 0; i < 40; i++) CHE.push({ a: r() * TAU, d: r() * 0.6, s: 0.03 + r() * 0.05, sp: r() }); }
-const lipIceM = mesh(new T.TorusGeometry(1.0, 0.04, 10, 64), M.rime, GE, [XLIP + 0.04, YLIP, ZL]); lipIceM.rotation.y = Math.PI / 2;
+const lipIceM = mesh(new T.TorusGeometry(1.0, 0.04, 10, 64), RIME_P, GE, [XLIP + 0.04, YLIP, ZL]); lipIceM.rotation.y = Math.PI / 2;
 
 /* ---------- elektrische Heizung: Fenster, Sonden, Eiswarngerät ---------- */
 const GL = group(E195.ROOT); GL.visible = false;
@@ -143,11 +164,11 @@ function pidMeshes(pid) { const L = []; E195.ROOT.updateMatrixWorld(true); E195.
   tat.forEach(a => { a.o.material = heatTip; }); ice.forEach(a => { a.o.material = heatTip; });
   const left = L => L.filter(a => a.c.z < 0).sort((u, v) => v.c.y - u.c.y);
   const tp = left(tubes)[0] || left(adp)[0] || { c: V(E195.OX - 1.5, 1.0, -1.2), mx: V(E195.OX - 1.3, 1, -1.2) };
-  g('pitot', V(tp.mx.x, tp.c.y, tp.c.z), gr => { mesh(new T.SphereGeometry(0.03, 10, 8), M.rime, gr).name = 'ice'; });
+  g('pitot', V(tp.mx.x, tp.c.y, tp.c.z), gr => { mesh(new T.SphereGeometry(0.03, 10, 8), RIME_P, gr).name = 'ice'; });
   const tt = left(tat)[0] || { c: V(E195.OX - 2.9, 0.3, -1.3) };
   g('tat', tt.c, gr => { });
   const ic = left(ice)[0] || { c: V(E195.OX - 2.2, 0.7, -1.3) };
-  g('det', ic.c, gr => { mesh(new T.CylinderGeometry(0.03, 0.03, 0.016, 12), M.rime, gr, [0, 0, -0.035]).name = 'ice'; gr.children[0].rotation.x = Math.PI / 2; });
+  g('det', ic.c, gr => { mesh(new T.CylinderGeometry(0.03, 0.03, 0.016, 12), RIME_P, gr, [0, 0, -0.035]).name = 'ice'; gr.children[0].rotation.x = Math.PI / 2; });
   PROBES.det.probe = ic.o || mesh(new T.CylinderGeometry(0.018, 0.018, 0.07, 8), heatTip, PROBES.det.grp);
   WS_C.set(tp.c.x - 0.75, tp.c.y + 1.0, -0.55);
   const ap = skinPoint(3.6, tp.c.y - 0.45);
@@ -174,7 +195,7 @@ function bootGeo() {
 }
 let bootKey = '';
 function bootUpdate() { const k = bootInfl.map(v => v.toFixed(2)).join(); if (k === bootKey) return; bootKey = k; bootMesh.geometry.dispose(); bootMesh.geometry = bootGeo(); dirty = true; }
-const bootChunks = new T.InstancedMesh(chunkGeo, M.mixed, 160); bootChunks.frustumCulled = false; GI.add(bootChunks); bootChunks.visible = false;
+const bootChunks = new T.InstancedMesh(chunkGeo, MIXED_P, 160); bootChunks.frustumCulled = false; GI.add(bootChunks); bootChunks.visible = false;
 const BCH = []; { const r = rng(101); for (let i = 0; i < 160; i++) BCH.push({ s: lerp(PROT[0] + 0.005, PROT[1] - 0.003, r()), z: (r() * 2 - 1) * (SPN / 2 - 0.1), v: 0.6 + r() * 1.4, a: r() * TAU, sc: 0.6 + r() * 0.8, up: r() }); }
 let BDROP = null;
 function bootIce(mm) {
@@ -209,8 +230,8 @@ const hotDuct = pipe([[0.6, -1.25, 0], [1.1, -1.25, 0], [1.4, -1.45, 0], [1.6, -
 const flap = mesh(new T.BoxGeometry(0.02, 0.44, 0.66), M.dark, GC, [0.3, -1.25, 0]);
 const manif = pipe([[0, 1.05, 0], [0, 1.4, 0], [-0.3, 1.7, 0], [-1.2, 1.9, 0]], 0.28, ghostMat(carbBody, 0.3), GC);
 // Eis an der engsten Stelle und an der Drosselklappe
-const carbIce = half([[0.16, -0.25], [0.11, -0.12], [0.08, 0.0], [0.11, 0.12], [0.18, 0.3]], 40, M.rime, GC); carbIce.scale.set(1, 1, 1);
-const thrIce = mesh(new T.TorusGeometry(0.29, 0.03, 8, 40), M.rime, GC, [0, 0.62, 0]); thrIce.rotation.x = Math.PI / 2; thrIce.rotation.y = 0.5;
+const carbIce = half([[0.16, -0.25], [0.11, -0.12], [0.08, 0.0], [0.11, 0.12], [0.18, 0.3]], 40, RIME_P, GC); carbIce.scale.set(1, 1, 1);
+const thrIce = mesh(new T.TorusGeometry(0.29, 0.03, 8, 40), RIME_P, GC, [0, 0.62, 0]); thrIce.rotation.x = Math.PI / 2; thrIce.rotation.y = 0.5;
 // Teilchen: Luft (Farbe = Temperatur), Treibstoff (gelb)
 const NCA = 340, carbIM = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6), new T.MeshBasicMaterial({ color: 0xffffff }), NCA); carbIM.frustumCulled = false;
 carbIM.instanceColor = new T.InstancedBufferAttribute(new Float32Array(NCA * 3).fill(1), 3); GC.add(carbIM);
@@ -220,7 +241,7 @@ const ventR = y => { for (let i = 1; i < VENT.length; i++) if (VENT[i][1] >= y) 
 function carbPlace(dt, r) {
   const heat = r.x.heat, ice = Math.min(1, r.b), choke = Math.min(1, r.b);
   flap.rotation.y = heat ? -0.9 : 0; flap.position.x = heat ? 0.45 : 0.3;
-  carbIce.visible = ice > 0.03; carbIce.scale.set(0.6 + 0.4 * ice, 1, 0.6 + 0.4 * ice); carbIce.material = M.rime;
+  carbIce.visible = ice > 0.03; carbIce.scale.set(0.6 + 0.4 * ice, 1, 0.6 + 0.4 * ice); carbIce.material = RIME_P;
   carbIce.scale.x = carbIce.scale.z = 1 + (1 - ice) * 0.6;
   thrIce.visible = ice > 0.25; thrIce.scale.setScalar(0.85 + 0.15 * ice);
   throttle.rotation.z = 0.55;
@@ -277,15 +298,15 @@ function protPlace(dt) {
   const onAc = sys === 'wing' || sys === 'engine' || sys === 'elec';
   GF.visible = onAc; GI.visible = sys === 'boots'; GC.visible = sys === 'carb';
   GW.visible = sys === 'wing'; GE.visible = sys === 'engine'; GL.visible = sys === 'elec';
-  setGhost(SLATS_L, sys === 'wing', 0.22); setGhost(NAC_L, sys === 'engine', 0.2);
+  cutPlanes(); setCut(SLATS_L, sys === 'wing', CUT_WIN); setCut(NAC_L, sys === 'engine', CUT_ENG);
   wsOver.forEach(([a, b]) => { a.visible = b.visible = sys === 'elec'; });
   if (onAc) {
     GA.rotation.set(0, 0, 3 * DEG); cfg(0, 0); sepPlace(0, 0, false); flowPlace(dt, 0, 0, false); puffSpeed = 1.3; puffPlace(dt, true);
-    const ice = r.x.ice || 0;
-    if (sys === 'wing') { acIce(clamp(ice / 26, 0, 1), 'rime', { wing: 1, tail: 0, lip: 0 }); glowMat.opacity = on ? 0.55 * smooth(r.a, 5, 35) : 0; wingHotPlace(dt, on); }
+    const ice = r.x.ice || 0; glowMat.opacity = 0; glowMatE.opacity = 0;
+    if (sys === 'wing') { acIce(clamp(ice / 26, 0, 1), 'rime', { wing: 1, tail: 0, lip: 0 }); glowMat.opacity = on ? 0.32 * smooth(r.a, 5, 35) : 0; wingHotPlace(dt, on); }
     else acIce(0, 'rime');
     if (sys === 'engine') {
-      glowMat.opacity = on ? 0.5 * smooth(r.a, 5, 70) : 0; engHotPlace(dt, on); valveE.material = on ? M.green : M.red;
+      glowMat.opacity = 0; glowMatE.opacity = on ? 0.5 * smooth(r.a, 5, 70) : 0; engHotPlace(dt, on); valveE.material = on ? M.green : M.red;
       lipIceM.visible = !on && ice > 0.3; lipIceM.scale.set(1, 1, 0.3 + Math.min(ice, 14) / 8); lipIceM.geometry !== null;
       const shed = !on && S.t > 16 && S.t < 18.5; chunkE.visible = shed;
       if (!on) { lipIceM.visible = ice > 0.3 && !(S.t > 16 && S.t < 16.4); }
@@ -299,7 +320,7 @@ function protPlace(dt) {
       det.position.z = Math.sin(performance.now() / 12) * 0.003;
       det.material = u >= 0.85 ? M.hot : heatTip;
     }
-  } else { glowMat.opacity = 0; }
+  } else { glowMat.opacity = 0; glowMatE.opacity = 0; }
   if (sys === 'boots') {
     heatBand.visible = false; dropIM.visible = false; frostIM.visible = frostLayer.visible = false; limMarks.visible = false; airLines.visible = false; bootMesh.visible = true;
     const cyc = 10, u = S.t % cyc, inf = on && S.t > 5 && u >= 8.6 && u < 9.8;

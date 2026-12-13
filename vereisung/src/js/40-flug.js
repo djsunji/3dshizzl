@@ -69,43 +69,57 @@ function acIce(k, kind, parts) {
   acIceMeshes.forEach(m => { m.geometry.dispose(); ACICE.remove(m); }); acIceMeshes.length = 0;
   const mat = kind === 'rime' ? M.rime : M.mixed;
   for (const sd of [1, -1]) {
-    if (parts.wing) acIceMeshes.push(mesh(lsIceGeo(EW[sd], 1.7, 17.3, kind, 0.055 * k, 0.22), mat, ACICE));
-    if (parts.tail) acIceMeshes.push(mesh(lsIceGeo(EH[sd], 0.3, 4.85, kind, 0.055 * k * 1.25, 0.15), mat, ACICE));
+    if (parts.wing) acIceMeshes.push(mesh(lsIceGeo(EW[sd], 1.7, 17.3, kind, 0.11 * k, 0.22), mat, ACICE));
+    if (parts.tail) acIceMeshes.push(mesh(lsIceGeo(EH[sd], 0.3, 4.85, kind, 0.13 * k, 0.15), mat, ACICE));
     if (parts.lip) { const m = mesh(new T.TorusGeometry(1.0, 0.035 * k + 0.004, 10, 64), mat, ACICE); m.rotation.y = Math.PI / 2; m.position.set(E195.OX - E195.XL + 0.03, E195.YE, sd * E195.ZE); acIceMeshes.push(m); }
   }
   dirty = true;
 }
 
-/* ---------- Strömung auf dem linken Flügel und am Höhenleitwerk ---------- */
-const WST = [3, 5, 7, 9, 11, 13, 15], NWD = 16, TST = [0.9, 2.2, 3.5], NTD = 14;
-const flowMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95 });
-const flowIM = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6), flowMat, WST.length * NWD + TST.length * NTD * 2);
+/* ---------- Wollfäden auf dem linken Flügel und unter dem Höhenleitwerk (wie im Flugversuch) ---------- */
+// Anliegende Strömung: der Faden liegt ruhig nach hinten. Abgelöst: er flattert, steht auf und zeigt sogar nach vorn.
+const TUFT_W = [], TUFT_T = [];
+for (let s = 2.6; s <= 16.6; s += 1.4) for (const f of [0.22, 0.36, 0.5, 0.64, 0.78, 0.9]) TUFT_W.push([s, f]);
+for (const sd of [-1, 1]) for (let s = 0.7; s <= 4.5; s += 0.6) for (const f of [0.3, 0.5, 0.7]) TUFT_T.push([s, f, sd]);
+const tuftGeo = new T.BoxGeometry(1, 1, 1); tuftGeo.translate(0.5, 0, 0);
+const tuftMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0 });
+const flowIM = new T.InstancedMesh(tuftGeo, tuftMat, TUFT_W.length + TUFT_T.length);
 flowIM.instanceColor = new T.InstancedBufferAttribute(new Float32Array(flowIM.count * 3).fill(1), 3); flowIM.frustumCulled = false; E195.ROOT.add(flowIM);
+// Fadenknoten (kleine Klebepunkte) bleiben sichtbar
+const knotIM = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 10), mStd('#f4f6f8', { roughness: 0.6 }), flowIM.count); knotIM.frustumCulled = false; E195.ROOT.add(knotIM);
 let flowPh = 0; const fr = rng(31), FJ = []; for (let i = 0; i < flowIM.count; i++) FJ.push([fr() - 0.5, fr() - 0.5, fr()]);
-const cAtt = new T.Color('#3aa0ff'), cSep = new T.Color('#ff4a4a'), cWarm = new T.Color('#f2a516');
+const cAtt = new T.Color('#c3182f'), cSep = new T.Color('#ff3046'), cWarm = new T.Color('#f2a516');
+const _bx = new T.Vector3(), _by = new T.Vector3(), _bz = new T.Vector3(), _bm = new T.Matrix4(), _tq = new T.Quaternion();
 // sepW: Anteil der Flügeloberseite mit abgelöster Strömung (0 … 1), sepT: dasselbe auf der Unterseite des Höhenleitwerks
 function flowPlace(dt, sepW, sepT, show) {
-  flowIM.visible = show && S.flow; if (!flowIM.visible) return;
-  flowPh += dt * 0.35; let k = 0;
-  const put = (SS, s, f, up, sep, jit, off) => {
-    const p = SS.pt(s, clamp(f, 0.002, 0.995), up ? 1 : 0), mid = wm(SS, s, clamp(f, 0.02, 0.98)), n = p.clone().sub(mid).normalize();
-    p.addScaledVector(n, off + (sep ? 0.12 + 0.35 * Math.abs(jit[1]) : 0));
-    if (sep) { p.x += jit[0] * 0.5; p.z += jit[1] * 0.3; }
-    _s.setScalar(sep ? 0.075 : 0.06); _m4.compose(p, _q.identity(), _s); flowIM.setMatrixAt(k, _m4); flowIM.setColorAt(k, sep ? cSep : cAtt); k++;
+  flowIM.visible = knotIM.visible = show && S.flow; if (!flowIM.visible) return;
+  if (S.play) flowPh += dt; let k = 0;
+  const put = (SS, s, f, up, sepAmt, len) => {
+    const p = SS.pt(s, f, up), mid = wm(SS, s, clamp(f, 0.03, 0.97)), n = p.clone().sub(mid).normalize();
+    const d = SS.pt(s, Math.min(f + 0.04, 0.995), up).sub(p).normalize();
+    const j = FJ[k], t = flowPh;
+    let yaw = Math.sin(t * 7 + j[2] * 30) * 0.06, lift = 0.02 + 0.02 * Math.sin(t * 11 + j[0] * 20);
+    if (sepAmt > 0) {
+      // abgelöst: wildes Flattern, Fäden stehen auf, einige zeigen nach vorn
+      const w = sepAmt;
+      yaw = w * (Math.sin(t * 5.3 + j[2] * 40) * 1.6 + Math.sin(t * 13.1 + j[0] * 17) * 0.7 + (j[1] > 0.25 ? Math.PI * 0.85 : 0));
+      lift = w * (0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 9.7 + j[1] * 23)));
+    }
+    _tq.setFromAxisAngle(n, yaw); _bx.copy(d).applyQuaternion(_tq);
+    _bz.crossVectors(_bx, n).normalize(); _tq.setFromAxisAngle(_bz, lift); _bx.applyQuaternion(_tq).normalize();
+    _by.crossVectors(_bz, _bx).normalize();
+    _bm.makeBasis(_bx, _by, _bz); _bm.scale(_s.set(len, 0.035, 0.035)); _bm.setPosition(p.addScaledVector(n, 0.012));
+    flowIM.setMatrixAt(k, _bm); flowIM.setColorAt(k, sepAmt > 0 ? cSep : cAtt);
+    _bm.makeBasis(_bz, n, _bx); _bm.scale(_s.set(0.03, 0.006, 0.03)); _bm.setPosition(p); knotIM.setMatrixAt(k, _bm);
+    k++;
   };
-  for (const s of WST) for (let i = 0; i < NWD; i++) {
-    const j = FJ[k]; let f = (i / NWD + flowPh * (1 + 0.1 * j[2])) % 1; const fs = 1 - sepW * 0.92, sep = sepW > 0.02 && f > fs;
-    if (sep) f = fs + (f - fs) * 0.6 + Math.sin(flowPh * 9 + j[2] * 9) * 0.03;
-    put(EW[-1], s, f, 1, sep, [Math.sin(flowPh * 6 + j[2] * 20) * 0.6, Math.cos(flowPh * 5 + j[0] * 20) * 0.6], 0.045);
-  }
-  for (const sd of [-1, 1]) for (const s of TST) for (let i = 0; i < NTD; i++) {
-    const j = FJ[k]; let f = (i / NTD + flowPh * 1.1) % 1; const fs = 1 - sepT * 0.95, sep = sepT > 0.02 && f > fs;
-    put(EH[sd], s, f, 0, sep, [Math.sin(flowPh * 7 + j[2] * 20) * 0.5, Math.cos(flowPh * 6 + j[0] * 20) * 0.5], 0.05);
-  }
-  flowIM.instanceMatrix.needsUpdate = true; flowIM.instanceColor.needsUpdate = true;
+  const fsW = 1 - sepW * 0.92, fsT = 1 - sepT * 0.95;
+  for (const [sp, f] of TUFT_W) put(EW[-1], sp, f, 1, sepW > 0.02 && f > fsW - 0.04 ? clamp((f - fsW + 0.04) / 0.12, 0.25, 1) : 0, 0.42);
+  for (const [sp, f, sd] of TUFT_T) put(EH[sd], sp, f, 0, sepT > 0.02 && f > fsT - 0.04 ? clamp((f - fsT + 0.04) / 0.12, 0.25, 1) : 0, 0.24);
+  flowIM.instanceMatrix.needsUpdate = true; flowIM.instanceColor.needsUpdate = true; knotIM.instanceMatrix.needsUpdate = true;
 }
 // abgelöste Strömung als rote Fläche über der Oberseite beider Flügel
-const sepMat = new T.MeshBasicMaterial({ color: lin('#ff3b3b'), transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide });
+const sepMat = new T.MeshBasicMaterial({ color: lin('#ff3b3b'), transparent: true, opacity: 0.13, depthWrite: false, side: T.DoubleSide });
 function surfPatch(SS, s0, s1, f0, f1, up, off, ns, nf) {
   const pos = [], idx = [];
   for (let j = 0; j <= ns; j++) for (let i = 0; i <= nf; i++) { const s = lerp(s0, s1, j / ns), f = lerp(f0, f1, i / nf), p = SS.pt(s, f, up), n = p.clone().sub(wm(SS, s, clamp(f, 0.03, 0.97))).normalize(); p.addScaledVector(n, off); pos.push(p.x, p.y, p.z); }
@@ -126,12 +140,12 @@ function sepPlace(sepW, sepT, show) {
 
 /* ---------- Wolkenfetzen, die am Flugzeug vorbeiziehen ---------- */
 function puffTex() { const { c, g, t } = canvasTex(128, 128); const gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); t.needsUpdate = true; return t; }
-const PUFFT = puffTex(), PUFFS = [];
-const puffMat = new T.SpriteMaterial({ map: PUFFT, color: 0xe9eef3, transparent: true, opacity: 0.55, depthWrite: false, fog: false });
+const PUFFT = cloudTex(3), PUFFS = [];
+const puffMat = new T.SpriteMaterial({ map: PUFFT, color: 0xe9eef3, transparent: true, opacity: 0.7, depthWrite: false, fog: false });
 { const r = rng(77); for (let i = 0; i < 60; i++) { const sp = new T.Sprite(puffMat); const sc = 14 + r() * 30; sp.scale.set(sc, sc * 0.6, 1); sp.position.set(-220 + r() * 440, -40 + r() * 70, (r() < 0.5 ? -1 : 1) * (28 + r() * 140)); GF.add(sp); PUFFS.push(sp); } }
 let puffSpeed = 1;
 function puffPlace(dt, show) { PUFFS.forEach(p => { p.visible = show; if (show && S.play) { p.position.x -= dt * 38 * puffSpeed; if (p.position.x < -230) p.position.x += 460; } }); }
-themeHooks.push(d => { puffMat.color.set(d ? '#5d6b80' : '#eef2f6'); puffMat.opacity = d ? 0.4 : 0.55; });
+themeHooks.push(d => { puffMat.color.set(d ? '#5d6b80' : '#f4f6f9'); puffMat.opacity = d ? 0.45 : 0.75; });
 
 /* ---------- Teil «Effects» ---------- */
 let FR = null, frKey = '', frLast = null;
@@ -153,7 +167,7 @@ function fxPlace(dt) {
 }
 // Beschriftungen am Flugzeug
 const LBL_AC = [];
-LBL_AC.push(label('Ice on the leading edge', '', '#5a6b80', () => acW(EW[-1].pt(12, 0, 1)), () => S.mode === 'fx' && ACICE.visible, 2));
+LBL_AC.push(label('Ice on the leading edge', 'drawn thicker', '#5a6b80', () => acW(EW[-1].pt(12, 0, 1)), () => S.mode === 'fx' && ACICE.visible, 2));
 LBL_AC.push(label('Tailplane', 'thin leading edge collects more ice', '#5a6b80', () => acW(EH[-1].pt(3.4, 0, 1)), () => S.mode === 'fx' && ACICE.visible && S.fx !== 'stall', 3));
 LBL_AC.push(label('Flow separated', '', '#e0364b', () => acW(EW[-1].pt(8, 0.85, 1)).add(V(0, 0.6, 0)), () => S.mode === 'fx' && sepMeshes[0].visible, 1));
 LBL_AC.push(label('Tailplane stalled', 'down-force lost', '#e0364b', () => acW(EH[-1].pt(2.5, 0.7, 0)).add(V(0, -0.5, 0)), () => S.mode === 'fx' && sepTail[0].visible && S.fx === 'tail', 1));

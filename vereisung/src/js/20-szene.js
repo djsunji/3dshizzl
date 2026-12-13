@@ -50,8 +50,8 @@ const M = {
   shell: new T.MeshStandardMaterial({ color: lin('#f4f7fb'), roughness: 0.5, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide }),
   // Eis: Raueis weiss und matt, Klareis durchsichtig und glänzend, Mischeis dazwischen, Reif fein und hell
   rime: new T.MeshStandardMaterial({ color: lin('#f3f7fb'), roughness: 0.92, metalness: 0, vertexColors: true, emissive: lin('#2a3644'), emissiveIntensity: 0.18 }),
-  clear: new T.MeshPhysicalMaterial({ color: lin('#d9efff'), roughness: 0.04, metalness: 0, transparent: true, opacity: 0.62, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2.4, vertexColors: true, depthWrite: true, side: T.DoubleSide }),
-  mixed: new T.MeshPhysicalMaterial({ color: lin('#e8f3fb'), roughness: 0.45, metalness: 0, transparent: true, opacity: 0.9, clearcoat: 0.6, envMapIntensity: 1.6, vertexColors: true }),
+  clear: new T.MeshPhysicalMaterial({ color: lin('#eaf6ff'), roughness: 0.05, metalness: 0, transmission: 0.82, thickness: 0.03, ior: 1.31, attenuationColor: lin('#9fd0f5'), attenuationDistance: 0.08, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 2.2, vertexColors: true, side: T.DoubleSide }),
+  mixed: new T.MeshPhysicalMaterial({ color: lin('#f0f7fd'), roughness: 0.32, metalness: 0, transmission: 0.38, thickness: 0.03, ior: 1.31, clearcoat: 0.6, envMapIntensity: 1.6, vertexColors: true }),
   frost: new T.MeshStandardMaterial({ color: lin('#f7fbff'), roughness: 0.85, metalness: 0, transparent: true, opacity: 0.9, emissive: lin('#3a4a5c'), emissiveIntensity: 0.2 }),
   snow: new T.MeshStandardMaterial({ color: lin('#fbfdff'), roughness: 0.95, metalness: 0, emissive: lin('#46566a'), emissiveIntensity: 0.22 }),
   hot: mStd(C.hot, { emissive: C.hot, emissiveIntensity: 0.6, roughness: 0.4 }), amber: mStd(C.amber), blue: mStd('#2a56b8', { roughness: 0.4, metalness: 0.1 }),
@@ -141,11 +141,25 @@ const SKY = new T.Mesh(new T.SphereGeometry(2500, 48, 24), new T.ShaderMaterial(
 SKY.renderOrder = -10; SKY.frustumCulled = false; scene.add(SKY);
 // Farben je Teil, hell und dunkel (sRGB-Hex; im Shader linear)
 const SKIES = {
-  cloud: { light: ['#aab6c2', '#d5dce3', '#c2cad3'], dark: ['#1c2533', '#323d4d', '#232c3a'] },
+  cloud: { light: ['#8293a8', '#c6cfd9', '#a3afbd'], dark: ['#1c2533', '#323d4d', '#232c3a'] },
   fly: { light: ['#5d8fce', '#c9dcef', '#e4ebf2'], dark: ['#0c1a33', '#2b3f63', '#1b2638'] },
   ground: { light: ['#8a98a8', '#cdd4dc', '#e6eaee'], dark: ['#0b1220', '#1f2a3c', '#141a24'] },
   shop: { light: ['#dfe7f1', '#eef3f8', '#d4dce6'], dark: ['#0b1426', '#15213a', '#0b1426'] },
+  dawn: { light: ['#5b7bb0', '#f0c7a2', '#c8ced6'], dark: ['#050b1b', '#1f2c4a', '#0e1420'] },
+  snow: { light: ['#9aa6b4', '#d7dde4', '#eef1f4'], dark: ['#0b1220', '#273347', '#151c28'] },
 };
 let skyKey = 'shop';
 function setSky(k) { skyKey = k || skyKey; const c = SKIES[skyKey][isDark() ? 'dark' : 'light']; SKY.material.uniforms.top.value.set(c[0]).convertSRGBToLinear(); SKY.material.uniforms.mid.value.set(c[1]).convertSRGBToLinear(); SKY.material.uniforms.bot.value.set(c[2]).convertSRGBToLinear(); dirty = true; }
 themeHooks.push(() => setSky());
+
+/* ---------- Wolkenbild (Blumenkohl aus vielen weichen Kreisen), für vorbeiziehende Wolkenfetzen ---------- */
+function cloudTex(seed) {
+  const N = 256, { c, g, t } = canvasTex(N, N), r = rng(seed || 5);
+  for (let i = 0; i < 26; i++) {
+    const a = r() * Math.PI * 2, d = Math.pow(r(), 0.7) * N * 0.26, x = N / 2 + Math.cos(a) * d * 1.25, y = N / 2 + Math.sin(a) * d * 0.7, R = N * (0.1 + r() * 0.16);
+    const gr = g.createRadialGradient(x, y - R * 0.25, R * 0.1, x, y, R); const lt = 0.75 + r() * 0.25;
+    gr.addColorStop(0, `rgba(255,255,255,${0.55 * lt})`); gr.addColorStop(0.6, `rgba(240,244,248,${0.3 * lt})`); gr.addColorStop(1, 'rgba(230,236,242,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, N, N);
+  }
+  t.needsUpdate = true; return t;
+}

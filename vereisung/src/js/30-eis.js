@@ -10,14 +10,56 @@ const PROT = [-0.085, 0.055];                       // geschützter Teil (Bogenl
 const foilShape = new T.Shape(FOIL.P.map(p => new T.Vector2(PX(p[0]), PY(p[1]))));
 const foilGeo = new T.ExtrudeGeometry(foilShape, { depth: SPN, bevelEnabled: false, curveSegments: 1, steps: 1 });
 foilGeo.translate(0, 0, -SPN / 2); foilGeo.computeVertexNormals();
-const WING_PAINT = mStd('#9eabbb', { roughness: 0.38, metalness: 0.35 });
-const foilMesh = mesh(foilGeo, [mStd('#7d8794', { roughness: 0.75, metalness: 0.3 }), WING_PAINT], GI);
-// Schnittfläche vorn und hinten mit Rippen-Andeutung (dunkle Linien), damit man sieht: hier ist aufgeschnitten
-function capLines(z) {
-  const pts = []; for (const f of [0.25, 0.5, 0.75]) { let a = null, b = null; FOIL.P.forEach(p => { if (Math.abs(p[0] - f) < 0.02) { if (p[1] > 0) a = p; else b = p; } }); if (a && b) pts.push(V(PX(f), PY(a[1]) - 0.01, z), V(PX(f), PY(b[1]) + 0.01, z)); }
-  const l = new T.LineSegments(new T.BufferGeometry().setFromPoints(pts), new T.LineBasicMaterial({ color: 0x3a434f })); GI.add(l); return l;
+const WING_PAINT = mStd('#aab5c3', { roughness: 0.36, metalness: 0.4 });
+// Schnittfläche: echter Aufbau eines Flügels (Haut, Vorder- und Hinterholm mit Gurten, Stringer, Heissluftrohr in der Nase)
+function capTex() {
+  const W = 2048, Hh = 512, { c, g, t } = canvasTex(W, Hh);
+  const X = xn => xn * W, Y = yn => (0.5 - 4 * yn) * Hh;
+  const up = xn => { let b = -9; FOIL.P.forEach(p => { if (Math.abs(p[0] - xn) < 0.006) b = Math.max(b, p[1]); }); return b; };
+  const lo = xn => { let b = 9; FOIL.P.forEach(p => { if (Math.abs(p[0] - xn) < 0.006) b = Math.min(b, p[1]); }); return b; };
+  g.fillStyle = '#20262e'; g.fillRect(0, 0, W, Hh);
+  g.beginPath(); FOIL.P.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.closePath();
+  g.save(); g.clip();
+  // Innenraum: dunkel, nach hinten heller (Licht durch die Holme), Kasten zwischen den Holmen leicht bläulich (Tank)
+  const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#2b323c'); gr.addColorStop(0.5, '#353e4a'); gr.addColorStop(1, '#2a3038'); g.fillStyle = gr; g.fillRect(0, 0, W, Hh);
+  g.fillStyle = 'rgba(70,110,160,0.16)'; g.fillRect(X(0.18), 0, X(0.62) - X(0.18), Hh);
+  // Haut: breiter Rand innen an der Kontur
+  g.strokeStyle = '#c9d1db'; g.lineWidth = 14; g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 2; g.stroke();
+  // Holme mit Gurten
+  for (const [xs, w] of [[0.18, 9], [0.62, 7]]) {
+    const yu = Y(up(xs)), yl = Y(lo(xs));
+    g.fillStyle = '#b5bec9'; g.fillRect(X(xs) - w / 2, yu, w, yl - yu);
+    g.fillRect(X(xs) - 34, yu + 4, 68, 8); g.fillRect(X(xs) - 34, yl - 12, 68, 8);
+    g.fillStyle = 'rgba(255,255,255,0.25)'; g.fillRect(X(xs) - w / 2, yu, 2, yl - yu);
+  }
+  // Stringer (Z-Profile) an Ober- und Unterhaut
+  g.fillStyle = '#aeb8c4';
+  for (let xs = 0.24; xs < 0.6; xs += 0.045) { const yu = Y(up(xs)) + 6, yl = Y(lo(xs)) - 6; g.fillRect(X(xs) - 3, yu, 6, 20); g.fillRect(X(xs) - 3, yu + 17, 14, 5); g.fillRect(X(xs) - 3, yl - 20, 6, 20); g.fillRect(X(xs) - 3, yl - 22, 14, 5); }
+  for (let xs = 0.66; xs < 0.88; xs += 0.06) { const yu = Y(up(xs)) + 6, yl = Y(lo(xs)) - 6; if (yl - yu > 40) { g.fillRect(X(xs) - 3, yu, 6, 14); g.fillRect(X(xs) - 3, yl - 14, 6, 14); } }
+  // Nase: Heissluftrohr (Piccolo) mit Halter
+  const tx = X(0.045), ty = Y(0.004);
+  g.fillStyle = '#9aa4b0'; g.fillRect(tx - 3, ty, 6, Y(lo(0.045)) - ty - 6);
+  g.beginPath(); g.arc(tx, ty, 17, 0, Math.PI * 2); g.fillStyle = '#c27a48'; g.fill(); g.beginPath(); g.arc(tx, ty, 11, 0, Math.PI * 2); g.fillStyle = '#3a2418'; g.fill();
+  // Nasenrippe angedeutet (Wand zwischen Nase und Holm, mit Erleichterungsloch)
+  g.restore();
+  t.repeat.set(1 / CH, 4 / CH); t.offset.set(-X0 / CH, 0.5); t.needsUpdate = true; return t;
 }
-capLines(SPN / 2 + 0.002); capLines(-SPN / 2 - 0.002);
+const CAP_MAT = new T.MeshStandardMaterial({ map: capTex(), roughness: 0.62, metalness: 0.25 });
+const foilMesh = mesh(foilGeo, [CAP_MAT, WING_PAINT], GI);
+// Nietreihen und Blechstösse auf der Haut (feine Linien)
+{
+  const pts = [], P = FOIL.P, off = 0.0016, onS = (xn, upper) => { let best = null; P.forEach(p => { if ((upper ? p[1] >= 0 || p[0] > 0.98 : p[1] < 0.01) && Math.abs(p[0] - xn) < 0.012 && (!best || Math.abs(p[0] - xn) < Math.abs(best[0] - xn))) best = p; }); return best; };
+  const spanLine = (xn, upper) => { const p = onS(xn, upper); if (!p) return; const sg = upper ? 1 : -1; for (let z = -SPN / 2 + 0.01; z < SPN / 2 - 0.02; z += 0.05) pts.push(V(PX(p[0]), PY(p[1]) + sg * off, z), V(PX(p[0]), PY(p[1]) + sg * off, z + 0.022)); };
+  [0.12, 0.18, 0.62].forEach(x => { spanLine(x, true); spanLine(x, false); });
+  // Rippenstösse quer über das Profil
+  for (const z of [-0.9, 0.2, 1.3]) { for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; if (a[0] < 0.1 || b[0] < 0.1) continue; const na = a[1] >= 0 ? 1 : -1; pts.push(V(PX(a[0]), PY(a[1]) + na * off, z), V(PX(b[0]), PY(b[1]) + na * off, z)); } }
+  const rivM = new T.LineBasicMaterial({ color: 0x5d6978, transparent: true, opacity: 0.55 });
+  const riv = new T.LineSegments(new T.BufferGeometry().setFromPoints(pts), rivM); GI.add(riv);
+  themeHooks.push(d => { rivM.color.set(d ? '#3d4756' : '#5d6978'); });
+}
+// Heissluftrohr in der Schnittfläche glüht, wenn die Heizung läuft
+const picGlow = mesh(new T.CircleGeometry(0.0125, 24), new T.MeshBasicMaterial({ color: lin('#ff7a2c'), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }), GI, [PX(0.045), PY(0.004), SPN / 2 + 0.003]);
 // Rumpfwand und Holm der Andeutung halber (eine Wand, aus der der Schnitt kommt)
 const wall = mesh(new T.BoxGeometry(CH * 1.25, CH * 0.9, 0.06), mStd('#b8c1cc', { roughness: 0.6, metalness: 0.2 }), GI, [PX(0.45), 0, -SPN / 2 - 0.03]);
 wall.visible = false;
@@ -34,6 +76,12 @@ const heatMat = new T.MeshStandardMaterial({ color: lin('#ff7a3c'), emissive: li
 const heatBand = mesh(bandGeo(PROT[0], PROT[1], 0.003, SPN / 2 - 0.004), heatMat, GI);
 heatBand.visible = false;
 
+/* ---------- Wolkenfetzen ziehen hinter dem Schnitt vorbei (Fahrtgefühl) ---------- */
+const WISPM = new T.SpriteMaterial({ map: cloudTex(8), color: 0xf4f6f9, transparent: true, opacity: 0.6, depthWrite: false, fog: false });
+const WISPS = []; { const r = rng(61); for (let i = 0; i < 46; i++) { const sp = new T.Sprite(WISPM); const sc = 1.6 + r() * 3.8; sp.scale.set(sc * 1.5, sc * 0.75, 1); sp.position.set(-9 + r() * 18, -3.2 + r() * 6.4, -2.5 - r() * 12); GI.add(sp); WISPS.push(sp); } }
+function wispPlace(dt) { const show = S.mode === 'ice' && S.cloud !== 'frost'; WISPS.forEach(p => { p.visible = show; if (show && S.play) { p.position.x += dt * (0.8 + S.kt / 160) * (1.2 - p.position.z * 0.05); if (p.position.x > 9) p.position.x -= 18; } }); }
+themeHooks.push(d => { WISPM.color.set(d ? '#4a5568' : '#f4f6f9'); WISPM.opacity = d ? 0.45 : 0.6; });
+
 /* ---------- Tropfen und Bahnen ---------- */
 let DROP = null, dropKey = '';
 function dropCompute() {
@@ -47,8 +95,8 @@ function dropCompute() {
   }
   dropReset(); iceDirty = true;
 }
-const ND = 520, dropGeo = new T.SphereGeometry(1, 10, 8);
-const dropMat = new T.MeshStandardMaterial({ color: lin('#4aa3ff'), emissive: lin('#1f6fd8'), emissiveIntensity: 0.35, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.92 });
+const ND = 520, dropGeo = new T.SphereGeometry(1, 12, 8);
+const dropMat = new T.MeshStandardMaterial({ color: lin('#3d9bff'), emissive: lin('#1f6fd8'), emissiveIntensity: 0.45, roughness: 0.25, metalness: 0, envMapIntensity: 1.2, transparent: true, opacity: 0.9 });
 const dropIM = new T.InstancedMesh(dropGeo, dropMat, ND); dropIM.instanceMatrix.setUsage(T.DynamicDrawUsage); dropIM.frustumCulled = false; GI.add(dropIM);
 dropIM.instanceColor = new T.InstancedBufferAttribute(new Float32Array(ND * 3).fill(1), 3);
 const DR = []; const drng = rng(7);
@@ -60,7 +108,7 @@ function spawnDrop(d, first) {
   d.k = hitK.length && drng() < 0.55 ? hitK[Math.floor(drng() * hitK.length)] : Math.floor(drng() * out.length);
   d.z = (drng() * 2 - 1) * (SPN / 2 - 0.06); d.age = first ? -drng() * 3.2 : -drng() * 0.4; d.jit = (drng() - 0.5) * 0.012;
 }
-const _m4 = new T.Matrix4(), _q = new T.Quaternion(), _s = new T.Vector3(), _p = new T.Vector3(), _c = new T.Color();
+const ZA = new T.Vector3(0, 0, 1), _m4 = new T.Matrix4(), _q = new T.Quaternion(), _s = new T.Vector3(), _p = new T.Vector3(), _c = new T.Color();
 function dropRadius() { const d = CLOUDS[S.cloud].d; return d > 800 ? 0.028 : d > 100 ? 0.02 : d > 25 ? 0.013 : 0.0095; }
 function trajAt(o, tph) {
   const P = o.pts; if (tph <= P[0][2]) return P[0];
@@ -79,7 +127,8 @@ function dropPlace(dt) {
     if (d.age < 0) { _s.set(0, 0, 0); _m4.compose(_p.set(0, -99, 0), _q, _s); dropIM.setMatrixAt(i, _m4); continue; }
     const tph = d.age / DROP.slow, last = o.pts[o.pts.length - 1];
     let p = trajAt(o, tph);
-    if (p) { x = p[0]; y = p[1]; if (x > 1.7) { spawnDrop(d); continue; } }
+    let ang = 0, str = 1;
+    if (p) { x = p[0]; y = p[1]; if (x > 1.7) { spawnDrop(d); continue; } const p2 = trajAt(o, tph + 0.0015) || p; ang = Math.atan2(p2[1] - p[1], p2[0] - p[0]); str = 2.2; }
     else if (o.hit !== null) {
       // aufgeschlagen: sofort gefroren (weiss) oder läuft als Wasser nach hinten (Klareis)
       const u = (tph - last[2]) * DROP.slow;
@@ -91,7 +140,7 @@ function dropPlace(dt) {
       col = type === 'none' || heated ? null : '#ffffff';
       if (u > 1.3) { spawnDrop(d); continue; }
     } else { spawnDrop(d); continue; }
-    _p.set(PX(x), PY(y) + d.jit, d.z); _s.setScalar(sc); _m4.compose(_p, _q, _s); dropIM.setMatrixAt(i, _m4);
+    _p.set(PX(x), PY(y) + d.jit, d.z); _s.set(sc * str, sc, sc); _q.setFromAxisAngle(ZA, ang); _m4.compose(_p, _q, _s); dropIM.setMatrixAt(i, _m4);
     _c.set(col || (cold ? '#8cc6ff' : '#9fdcff')); if (!col) _c.setRGB(1, 1, 1); else _c.setRGB(2.2, 2.2, 2.4);
     dropIM.setColorAt(i, _c);
   }
@@ -211,7 +260,7 @@ function iceUpdate(force) {
     iceMesh.visible = iceNow.k !== 'none' && H > 0.0002;
     if (iceMesh.visible) { iceMesh.geometry.dispose(); iceMesh.geometry = buildIceGeo(iceNow.k, H, iceNow.sld, S.heat); iceMesh.material = M[iceNow.k]; }
   }
-  heatBand.visible = S.heat && S.cloud !== 'frost';
+  heatBand.visible = S.heat && S.cloud !== 'frost'; picGlow.material.opacity = heatBand.visible ? 0.9 : 0;
   dirty = true;
 }
 const ICE_MIN_PER_S = 1, ICE_T = 20;              // 20 s Zeitleiste = 20 Minuten im Vereisungsgebiet
@@ -234,7 +283,7 @@ label('Heated leading edge', 'protected area', '#ff6a2a', () => { const p = foil
 label('Airflow', 'streamlines', '#7fb2e6', () => V(PX(-0.5), PY(0.33), SPN / 2 + 0.03), () => S.mode === 'ice' && S.flow && airLines.visible, 6);
 label('Hoar frost', 'on the whole upper side', '#5a6b80', () => { const p = foilAt(0.35); return V(PX(p.x), PY(p.y) + 0.05, 0.4); }, () => S.mode === 'ice' && frostIM.visible, 1);
 function icePlace(dt) {
-  iceUpdate(); dropPlace(dt); limPlace();
+  iceUpdate(); dropPlace(dt); limPlace(); wispPlace(dt);
   airLines.visible = S.flow && S.cloud !== 'frost'; if (airLines.visible) airBuild();
   setLabel(iceNameLbl, iceNow.n || 'Ice', iceMm >= 0.1 ? (iceMm < 10 ? f1(iceMm) : fmt(iceMm)) + ' mm after ' + f1(S.t * ICE_MIN_PER_S).replace('.0', '') + ' min' : '');
   if (S.heat) heatMat.emissiveIntensity = 0.45 + 0.15 * Math.sin(performance.now() / 300);

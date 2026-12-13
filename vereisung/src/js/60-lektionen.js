@@ -71,7 +71,7 @@ const LESSONS = [
   { t: 'The stall warning comes too late', s: 'Set for a clean wing',
     set: { mode: 'fx', fx: 'stall', ice: 2, t: 16, view: 'wing' },
     b: `<p>The stick shaker works with the angle of attack and is set a little below the critical angle of the <b>clean</b> wing.</p>
-<ul><li>With severe ice the wing stalls at a smaller angle: it is stalled <b>before</b> the shaker fires.</li><li>Watch the red area: the flow separates from the trailing edge forward, the wing drops and the aircraft shakes.</li><li>Recovery: reduce the angle of attack first (push), then power. Keep more speed in icing conditions.</li></ul>`,
+<ul><li>With severe ice the wing stalls at a smaller angle: it is stalled <b>before</b> the shaker fires.</li><li>Watch the wool tufts and the red area: the flow separates from the trailing edge forward, the tufts flutter and point forward, the wing drops and the aircraft shakes.</li><li>Recovery: reduce the angle of attack first (push), then power. Keep more speed in icing conditions.</li></ul>`,
     acts: [['view:wing', 'Look at the wing'], ['ice:0', 'Clean: shaker in time'], ['ice:2', 'Severe ice: stall first']],
     x: 'An AoA-based stall warning set for a clean wing may trigger only after an iced wing has already stalled. Some aircraft move the warning threshold when ice protection is on.',
     q: { q: 'Why may the stall warning not protect an iced aircraft?', a: ['The iced wing stalls at a smaller angle of attack than the warning setting', 'Ice blocks the stall warning horn', 'The stall speed falls with ice', 'The warning works only with flaps extended'], c: 0, why: 'The critical angle falls with ice; a warning set for the clean wing comes after the iced wing has stalled.' } },

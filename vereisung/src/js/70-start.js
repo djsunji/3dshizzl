@@ -1,8 +1,8 @@
 // Start: Teil wählen, Zeit, Kameras, Anzeigen (oben rechts, Bilder im Menü, Ereignisse), Bedienung, hell/dunkel, Bildschleife.
 
 /* ---------- Teil und Zeit ---------- */
-const iceFog = new T.Fog(0xc9d1da, 3, 16);
-themeHooks.push(d => iceFog.color.set(d ? '#2a3444' : '#cdd5dd'));
+const iceFog = new T.Fog(0xc6cfd9, 6, 30);
+themeHooks.push(d => iceFog.color.set(d ? '#2a3444' : '#c6cfd9'));
 const runT = () => S.mode === 'ice' ? ICE_T : S.mode === 'fx' ? (fxRecompute(), FR.T) : S.mode === 'prot' ? PROT_T[S.prot] : (gndRecompute(), GP.T);
 let uiDirty = true, lastPanel = 0;
 function setMode(m, t, view) {
@@ -13,7 +13,7 @@ function setMode(m, t, view) {
   if (S.mode === 'gnd') { if (GA.parent !== GPLANE) GPLANE.add(GA); GA.position.set(0, 2.25, 0); }
   else { if (GA.parent !== GF) GF.add(GA); GA.position.set(0, 0, 0); GPLANE.position.set(0, 0, 0); }
   // Teile anderer Abschnitte zurückstellen
-  if (S.mode !== 'prot') { setGhost(SLATS_L, false); setGhost(NAC_L, false); GW.visible = GE.visible = GL.visible = false; wsOver.forEach(([a, b]) => { a.visible = b.visible = false; }); bootMesh.visible = bootChunks.visible = false; glowMat.opacity = 0; }
+  if (S.mode !== 'prot') { setCut(SLATS_L, false); setCut(NAC_L, false); GW.visible = GE.visible = GL.visible = false; wsOver.forEach(([a, b]) => { a.visible = b.visible = false; }); bootMesh.visible = bootChunks.visible = false; glowMat.opacity = 0; }
   // Tiefenauflösung: nahe Schnittebene je Szene (sonst flimmern Türen und Bodenmarkierungen)
   camera.near = (GI.visible || GC.visible) ? 0.01 : S.mode === 'gnd' ? 0.4 : 0.2; camera.updateProjectionMatrix(); controls.minDistance = (GI.visible || GC.visible) ? 0.12 : 1.2;
   WSNOW.visible = S.mode === 'gnd';
@@ -22,7 +22,7 @@ function setMode(m, t, view) {
   if (S.mode !== 'gnd') { sprayIM.visible = false; }
   hotIM.visible = false; hotE.visible = false;
   iceMeshI = null; cfgNow = ''; acIceKey = ''; sepKey = '';
-  setSky(S.mode === 'ice' ? (S.cloud === 'frost' ? 'ground' : 'cloud') : S.mode === 'gnd' ? 'ground' : S.mode === 'prot' && S.prot === 'carb' ? 'shop' : S.mode === 'prot' && S.prot === 'boots' ? 'cloud' : 'fly');
+  setSky(S.mode === 'ice' ? (S.cloud === 'frost' ? 'dawn' : 'cloud') : S.mode === 'gnd' ? (S.wx === 'frost' ? 'dawn' : 'snow') : S.mode === 'prot' && S.prot === 'carb' ? 'shop' : 'cloud');
   scene.fog = S.mode === 'ice' && S.cloud !== 'frost' ? iceFog : null;
   if (S.mode === 'fx') { frKey = ''; fxRecompute(); }
   if (S.mode === 'prot') { prKey = ''; protRun(); }
@@ -58,7 +58,7 @@ function camPose(id) {
   if (sec) {
     if (id === 'nose') return far(V(PX(0.02), 0.0, SPN / 2 - 0.55), V(PX(0) - 0.75, 0.32, SPN / 2 + 0.75));
     if (id === 'side') return far(V(PX(0.38), 0, 0), V(PX(0.3), 0.25, SPN / 2 + 3.6));
-    return far(V(PX(0.12), -0.05, 0.5), V(PX(0) - 1.9, 0.62, 4.3));
+    return far(V(PX(0.3), -0.04, 0.55), V(PX(0) - 1.15, 0.42, 3.75));
   }
   if (S.mode === 'prot' && S.prot === 'carb') { if (id === 'throat') return far(V(0, 0.05, 0), V(0.35, 0.35, 1.5)); return far(V(0.3, -0.15, 0), V(1.4, 0.9, 4.4)); }
   if (S.mode === 'gnd') {
@@ -68,7 +68,7 @@ function camPose(id) {
     return far(a.clone().add(V(-2, 0, -4)), a.clone().add(V(34, 17, -44)));
   }
   if (S.mode === 'prot') {
-    if (id === 'wing') { const w = acW(EW[-1].pt(9.5, 0.04, 1)); return far(w, w.clone().add(V(5.5, 3.2, -4.5))); }
+    if (id === 'wing') { const w = acW(EW[-1].pt(9.4, 0.04, 1)); return far(w, w.clone().add(V(3.9, 6.8, -3.9))); }
     if (id === 'engine') { const w = acW(V(XLIP - 0.4, YLIP, ZL)); return far(w, w.clone().add(V(3.6, 1.6, -3.6))); }
     if (id === 'nose') { const w = acW(PROBES.pitot.p.clone().add(V(-0.9, -0.25, 0))); return far(w, w.clone().add(V(2.4, 0.5, -3.4))); }
     if (id === 'ws') { const w = acW(WS_C.clone()); return far(w, w.clone().add(V(3.6, 0.9, -3.0))); }
