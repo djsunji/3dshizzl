@@ -4,25 +4,50 @@ try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true,
 catch (e) { fail(); throw e; }
 renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
 renderer.setClearColor(0x000000, 0);
+renderer.outputEncoding = T.sRGBEncoding;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 const scene = new T.Scene();
-const camera = new T.PerspectiveCamera(34, 1, 0.05, 400);
+const camera = new T.PerspectiveCamera(34, 1, 0.01, 400);
 camera.position.set(0, 4, 24);
 const controls = new T.OrbitControls(camera, cv);
-controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 80; controls.minDistance = 1.5; controls.zoomSpeed = 1.1;
-const hemiL = new T.HemisphereLight(0xffffff, 0x8a93a8, 0.75); scene.add(hemiL);
-const keyL = new T.DirectionalLight(0xffffff, 0.75); keyL.position.set(6, 12, 10); scene.add(keyL);
-const rimL = new T.DirectionalLight(0xbfd4ff, 0.3); rimL.position.set(-10, 4, -8); scene.add(rimL);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 80; controls.minDistance = 0.12; controls.zoomSpeed = 1.1;
+/* Umgebung für Spiegelungen: Studio mit Lichtbändern (wie beim Cessna-Modell), nach verlorenem Grafikkontext neu */
+function makeEnv() {
+  const es = new T.Scene();
+  const sky = new T.Mesh(new T.SphereGeometry(40, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide, vertexColors: true }));
+  const p = sky.geometry.attributes.position, col = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const h = p.getY(i) / 40, k = Math.max(0, h);
+    col[i * 3] = 0.07 + 0.26 * k; col[i * 3 + 1] = 0.08 + 0.3 * k; col[i * 3 + 2] = 0.1 + 0.36 * k;
+    if (h < 0) { col[i * 3] = 0.07 - 0.02 * h; col[i * 3 + 1] = 0.075 - 0.02 * h; col[i * 3 + 2] = 0.08 - 0.02 * h; }
+  }
+  sky.geometry.setAttribute('color', new T.BufferAttribute(col, 3)); es.add(sky);
+  const pane = (x, y, z, w, h, i, t) => { t = t || [1, 1, 1]; const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(i * t[0], i * t[1], i * t[2]), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
+  pane(0, 24, 0, 34, 10, 7); pane(-12, 22, 12, 6, 18, 5); pane(13, 22, -11, 6, 18, 5);
+  pane(-24, 6, 9, 10, 13, 2.4, [1, .96, .9]); pane(24, 7, -7, 10, 15, 2.0, [.85, .93, 1]);
+  pane(0, 5, 28, 20, 8, 2.2); pane(0, 4, -28, 20, 8, 1.5, [.8, .9, 1]); pane(0, -16, 0, 44, 44, .4);
+  const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, 0.035).texture; pm.dispose();
+}
+makeEnv();
+cv.addEventListener('webglcontextrestored', () => { makeEnv(); dirty = true; });
+const hemiL = new T.HemisphereLight(0xdcebf8, 0x2a333e, 0.45); scene.add(hemiL);
+const keyL = new T.DirectionalLight(0xfff6ea, 0.9); keyL.position.set(6, 12, 8); scene.add(keyL);
+const rimL = new T.DirectionalLight(0x9cc8ff, 0.35); rimL.position.set(-10, 4, -8); scene.add(rimL);
+const lin = c => new T.Color(c).convertSRGBToLinear();
 
 /* ---------- Werkstoffe ---------- */
 const C = { pitot: '#e8590c', stat: '#1d6fe0', case: '#8796ab', metal: '#b9c2cf', dark: '#26303f', brass: '#c99a3c', ice: '#e6f6ff', red: '#e0364b', green: '#16a34a', mag: '#d6246e', amber: '#f2a516' };
-const mStd = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5, metalness: 0.15 }, o));
+const mStd = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: lin(c), roughness: 0.5, metalness: 0.15 }, o, o && o.emissive ? { emissive: lin(o.emissive) } : {}));
 const M = {
-  metal: mStd(C.metal, { metalness: 0.55, roughness: 0.35 }), dark: mStd(C.dark, { roughness: 0.6 }), brass: mStd(C.brass, { metalness: 0.6, roughness: 0.35 }),
-  glass: new T.MeshPhysicalMaterial({ color: 0xdfeaf7, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, side: T.DoubleSide }),
-  shell: new T.MeshStandardMaterial({ color: 0xf4f7fb, roughness: 0.5, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide }),
-  pitot: mStd(C.pitot, { roughness: 0.4 }), stat: mStd(C.stat, { roughness: 0.4 }), red: mStd(C.red), green: mStd(C.green), mag: mStd(C.mag),
-  white: mStd('#f4f6fa'), ice: new T.MeshStandardMaterial({ color: C.ice, roughness: 0.25, transparent: true, opacity: 0.9, emissive: 0x334455, emissiveIntensity: 0.15 }),
-  amber: mStd(C.amber),
+  metal: mStd('#c4cbd3', { metalness: 1, roughness: 0.26 }), steel: mStd('#9da6b0', { metalness: 1, roughness: 0.3 }), chrome: mStd('#e3e7ea', { metalness: 1, roughness: 0.1 }),
+  alu: mStd('#c9ced4', { metalness: 0.92, roughness: 0.34 }), dark: mStd('#262b31', { metalness: 0.55, roughness: 0.42 }), black: mStd('#141619', { metalness: 0.1, roughness: 0.78 }),
+  brass: mStd('#d2aa52', { metalness: 1, roughness: 0.24 }), bronze: mStd('#a8743c', { metalness: 1, roughness: 0.35 }), copper: mStd('#c27a48', { metalness: 1, roughness: 0.3 }),
+  glass: new T.MeshPhysicalMaterial({ color: lin('#e8f1fa'), roughness: 0.02, metalness: 0, transparent: true, opacity: 0.12, depthWrite: false, side: T.DoubleSide, envMapIntensity: 2.2, clearcoat: 1 }),
+  shell: new T.MeshStandardMaterial({ color: lin('#f4f7fb'), roughness: 0.5, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide }),
+  pitot: mStd(C.pitot, { roughness: 0.4 }), stat: mStd(C.stat, { roughness: 0.4 }), red: mStd('#c8282c', { roughness: 0.4, metalness: 0.1 }), green: mStd(C.green), mag: mStd(C.mag),
+  white: mStd('#f1f3f5', { roughness: 0.35 }), ice: new T.MeshPhysicalMaterial({ color: lin('#eef8ff'), roughness: 0.18, transparent: true, opacity: 0.88, clearcoat: 1, envMapIntensity: 1.5, emissive: lin('#6f8ca8'), emissiveIntensity: 0.12 }),
+  amber: mStd(C.amber), blue: mStd('#2a56b8', { roughness: 0.4, metalness: 0.1 }),
 };
 const edgeMat = new T.LineBasicMaterial({ color: 0x6f819b, transparent: true, opacity: 0.55 });
 function edges(mesh, ang) { const e = new T.LineSegments(new T.EdgesGeometry(mesh.geometry, ang || 30), edgeMat); mesh.add(e); return e; }
@@ -43,7 +68,7 @@ function arrow(color, r) {
 }
 
 /* ---------- Leinwand-Texturen (Zifferblätter, Kompassrose) ---------- */
-function canvasTex(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.anisotropy = 4; return { c, g: c.getContext('2d'), t }; }
+function canvasTex(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.anisotropy = 8; t.encoding = T.sRGBEncoding; return { c, g: c.getContext('2d'), t }; }
 const FONT = '"Inter", system-ui, sans-serif';
 
 /* ---------- Beschriftungen im Bild ---------- */

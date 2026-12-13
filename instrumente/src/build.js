@@ -5,7 +5,8 @@ const fs = require('fs'), path = require('path');
 const here = __dirname, repo = path.join(here, '..', '..');
 const page = fs.readFileSync(path.join(here, 'page.html'), 'utf8');
 const parts = fs.readdirSync(path.join(here, 'js')).filter(f => /^\d\d-.*\.js$/.test(f)).sort();
-const js = '(function () {\n"use strict";\n' + parts.map(f => '/* ---- ' + f + ' ---- */\n' + fs.readFileSync(path.join(here, 'js', f), 'utf8')).join('\n') + '\n})();';
+const c172 = require('./c172-auszug.js')(path.join(repo, 'cessna-172', 'src', 'js'));
+const js = '(function () {\n"use strict";\n' + c172 + parts.map(f => '/* ---- ' + f + ' ---- */\n' + fs.readFileSync(path.join(here, 'js', f), 'utf8')).join('\n') + '\n})();';
 new Function(js);
 const rd = f => fs.readFileSync(f, 'utf8').replace(/\n$/, '');
 const out = page.replace('/*RAHMEN*/', () => rd(path.join(repo, 'gemeinsam', 'rahmen.css'))).replace('/*BASECSS*/', () => rd(path.join(here, 'base.css')))

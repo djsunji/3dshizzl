@@ -15,7 +15,7 @@ function changed() { uiDirty = true; dirty = true; lastPanel = 0; }
 
 /* ---------- Kameras ---------- */
 const VIEWS = {
-  pitot: [['all', 'Overview', 'All'], ['inst', 'Instruments', 'Instr.'], ['pitot', 'Pitot tube', 'Pitot'], ['static', 'Static port', 'Static']],
+  pitot: [['all', 'Overview', 'All'], ['panel', 'Cockpit', 'Cockpit'], ['inst', 'Behind the panel', 'Inside'], ['pitot', 'Pitot tube', 'Pitot'], ['static', 'Static port', 'Static']],
   gyroStand: [['all', 'Overview', 'All'], ['front', 'From the front', 'Front'], ['above', 'From above', 'Above']],
   gyroPlane: [['all', 'Overview', 'All'], ['behind', 'From behind', 'Behind'], ['above', 'From above', 'Above']],
   gyroEarth: [['all', 'Overview', 'All'], ['spot', 'Close-up', 'Close']],
@@ -28,13 +28,16 @@ function buildViews() {
   seg.innerHTML = L.map(([v, w, s]) => `<button type="button" data-v="${v}"><span class="w">${w}</span><span class="s">${s}</span></button>`).join('');
   seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
 }
-const V = (x, y, z) => new T.Vector3(x, y, z);
 function camPose(id) {
   const f = matchMedia('(max-width:820px)').matches ? 1.25 : 1, far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
   if (S.mode === 'pitot') {
-    const P = { all: [V(0.6, 0.9, 0), V(6, 5.5, 21)], inst: [V(0, 3.0, 0), V(1.8, 3.9, 11)], pitot: [V(3.9, -3.4, 0.7), V(6.6, -2.4, 5.4)], static: [V(0.6, -1.3, 1.5), V(2.6, -0.4, 6.4)],
-      asi: [V(-3.3, 3.0, 0), V(-2.2, 3.5, 5.4)], alt: [V(0, 3.0, 0), V(1.1, 3.5, 5.4)], vsi: [V(3.4, 2.9, 0), V(4.8, 3.4, 5.6)] }[id] || [V(0.6, 0.9, 0), V(6, 5.5, 21)];
-    return far(P[0], P[1]);
+    // Punkte im Rumpfsystem der Cessna; die Kamera folgt der Neigung des Flugzeugs
+    const P = { all: [V(-1.2, 0.2, -1.2), V(1.7, 1.25, -6.2)], panel: [V(-0.47, 0.1, -0.2), V(-1.12, 0.32, -0.27)], inst: [V(-0.4, 0.09, -0.22), V(-0.2, 0.5, -0.5)],
+      pitot: [PTIP.clone().add(V(-0.1, 0, 0)), PTIP.clone().add(V(0.22, -0.13, -0.42))], static: [SP.clone(), SP.clone().add(V(0.12, 0.05, -0.42))],
+      asi: [V(-0.4, G6.asi.y, G6.asi.z), V(-0.24, G6.asi.y + 0.16, G6.asi.z - 0.11)], alt: [V(-0.4, G6.alt.y, G6.alt.z), V(-0.24, G6.alt.y + 0.16, G6.alt.z - 0.11)],
+      vsi: [V(-0.4, G6.vsi.y, G6.vsi.z), V(-0.24, G6.vsi.y + 0.15, G6.vsi.z - 0.13)] }[id] || [V(-1.6, 0.0, -1.2), V(4.2, 1.6, -10.5)];
+    AC.updateWorldMatrix(true, true);
+    return far(CR.localToWorld(P[0].clone()), CR.localToWorld(P[1].clone()));
   }
   if (S.mode === 'gyro') {
     if (S.gy === 'earth') {
@@ -43,7 +46,7 @@ function camPose(id) {
       return far(V(0, 0.8, 0), n.clone().multiplyScalar(17).add(V(0, 3, 0)));
     }
     if (/rigid|prec/.test(S.gy)) return far(V(0, 0, 0), { all: V(8.5, 5, 11.5), front: V(0.5, 1, 13.5), above: V(0.3, 14, 1.5) }[id] || V(8.5, 5, 11.5));
-    return far(V(0, 0, 0), { all: V(-11, 7, 13), behind: V(-15.5, 3.5, 0.8), above: V(0.4, 18, 1) }[id] || V(-11, 7, 13));
+    return far(V(0, 0, 0), { all: V(-16, 9.5, 19), behind: V(-23, 5, 1), above: V(0.4, 27, 1) }[id] || V(-16, 9.5, 19));
   }
   if (id === 'earth') return far(V(-6.2, 0.9, -1.5), V(-5.6, 2.4, 5.5));
   if (id === 'compass') { const h = ((cmpLast ? cmpLast.hd : CMP[S.cmp].h0)) * DEG, b = V(-Math.sin(h), 0, Math.cos(h)); return far(V(0, 0.2, 0), V(0, 1.7, 0).addScaledVector(b, 9.5)); }

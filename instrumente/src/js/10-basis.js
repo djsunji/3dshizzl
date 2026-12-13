@@ -13,6 +13,7 @@ const wrap180 = d => ((d + 180) % 360 + 360) % 360 - 180;
 const hdg = d => String(Math.round(wrap360(d)) % 360 || 360).padStart(3, '0') + '°';
 const sgn = (v, unit) => (v > 0.5 ? '+' : v < -0.5 ? '−' : '') + fmt(Math.abs(v)) + (unit || '');
 let dirty = true;
+const V = (x, y, z) => new T.Vector3(x, y, z);
 
 /* ---------- Zustand ---------- */
 const S = {
