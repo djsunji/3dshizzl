@@ -58,6 +58,73 @@ const WAVE_H = wavePlane(-Math.PI / 2), WAVE_V = wavePlane(0);
 WAVE_H.scale.y = -1; // in der waagrechten Ebene: y des Kreises = z der Welt
 themeHooks.push(d => { waveU.uDark.value = d ? 1 : 0; });
 
+/* ---------- Druckwellen als Kugelschalen (3D): jede Welle eine durchsichtige Blase, am Rand hell wie eine Seifenblase ---------- */
+const SHELL = { n: 15, dt: 0.32 };
+const shellGeo = new T.SphereGeometry(1, 72, 36);
+const SHELL_VS = 'varying vec3 vN; varying vec3 vV; varying float vX; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal); vV = cameraPosition - w.xyz; vX = position.x; gl_Position = projectionMatrix * viewMatrix * w; }';
+const SHELL_FS = `uniform float uF; uniform float uDark; uniform float uPile; varying vec3 vN; varying vec3 vV; varying float vX;
+void main(){
+  float f = 1.0 - abs(dot(normalize(vN), normalize(vV)));
+  float rim = pow(f, 3.2), front = smoothstep(-0.2, 1.0, vX);
+  vec3 c = mix(vec3(0.08, 0.38, 0.86), vec3(0.45, 0.82, 1.0), uDark);
+  c = mix(c, mix(vec3(0.86, 0.12, 0.25), vec3(1.0, 0.45, 0.5), uDark), uPile * front * 0.8);
+  float a = (rim * 0.5 + 0.01 + 0.12 * uPile * front * rim) * uF;
+  gl_FragColor = vec4(c + vec3(0.25) * pow(f, 8.0), a);
+}`;
+const SHELLS = [...Array(SHELL.n)].map(() => {
+  const u = { uF: { value: 0 }, uDark: waveU.uDark, uPile: { value: 0 } };
+  const m = new T.Mesh(shellGeo, new T.ShaderMaterial({ uniforms: u, vertexShader: SHELL_VS, fragmentShader: SHELL_FS, transparent: true, depthWrite: false, side: T.DoubleSide }));
+  m.renderOrder = 2; m.frustumCulled = false; AC_G.add(m); m.userData.u = u; return m;
+});
+// Machkegel über M 1: durchsichtiger Kegel, Spitze an der Nase
+const coneU = { uDark: waveU.uDark, uA: { value: 0 } };
+const machCone = new T.Mesh(new T.ConeGeometry(1, 1, 96, 1, true), new T.ShaderMaterial({ uniforms: coneU, transparent: true, depthWrite: false, side: T.DoubleSide,
+  vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal); vV = cameraPosition - w.xyz; vY = position.y; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: 'uniform float uDark; uniform float uA; varying vec3 vN; varying vec3 vV; varying float vY; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); float a = (pow(f, 2.5) * 0.32 + 0.02) * uA * smoothstep(-0.5, 0.2, vY); gl_FragColor = vec4(mix(vec3(0.86, 0.12, 0.25), vec3(1.0, 0.5, 0.55), uDark), a); }' }));
+machCone.rotation.z = Math.PI / 2; machCone.renderOrder = 2; AC_G.add(machCone);
+function placeShells(t, M, show) {
+  const ph = t % SHELL.dt, life = SHELL.dt * SHELL.n, pile = smooth(M, 0.9, 1.0);
+  SHELLS.forEach((m, k) => {
+    const age = ph + k * SHELL.dt, r = WAVE.a * age;
+    m.visible = show; if (!show) return;
+    m.position.set(NOSE.x - M * WAVE.a * age, NOSE.y, NOSE.z); m.scale.setScalar(Math.max(0.05, r));
+    const fade = 1 - age / life; m.userData.u.uF.value = fade * fade * smooth(age, 0, 0.18); m.userData.u.uPile.value = pile;
+  });
+  // Kegel: Halbwinkel mu, Länge bis zur ältesten Welle
+  const on = show && M > 1.0;
+  machCone.visible = on;
+  if (on) { const L = M * WAVE.a * life * 0.85, R = L * Math.tan(Math.asin(1 / M)); machCone.scale.set(R, L, R); machCone.position.set(NOSE.x - L / 2, NOSE.y, NOSE.z); coneU.uA.value = smooth(M, 1.0, 1.08); }
+}
+
+/* ---------- Kondensstreifen: nur in kalter Luft (etwa unter −40 °C), weiten sich hinter den Triebwerken auf ---------- */
+const trailU = { uT: { value: 0 }, uSp: { value: 36 }, uDark: waveU.uDark, uA: { value: 0 } };
+const TRAIL_L = 520;
+const trailGeo = (() => { const g = new T.CylinderGeometry(1, 1, 1, 28, 120, true); g.rotateZ(Math.PI / 2); g.translate(-0.5, 0, 0); return g; })();
+const TRAIL_VS = `varying vec2 vQ; varying vec3 vN; varying vec3 vV; void main(){
+  vec3 p = position; float s = -p.x; float r = mix(0.3, 6.5, pow(s, 0.85));
+  vec3 q = vec3(p.x * ${TRAIL_L}.0, p.y * r, p.z * r);
+  vec4 w = modelMatrix * vec4(q, 1.0); vN = normalize(mat3(modelMatrix) * vec3(0.0, p.y, p.z)); vV = cameraPosition - w.xyz;
+  vQ = vec2(s, atan(p.z, p.y)); gl_Position = projectionMatrix * viewMatrix * w; }`;
+const TRAIL_FS = `uniform float uT; uniform float uSp; uniform float uDark; uniform float uA; varying vec2 vQ; varying vec3 vN; varying vec3 vV;
+float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+void main(){
+  float s = vQ.x, x = s * ${TRAIL_L}.0 + uT * uSp;
+  float n = n2(vec2(x * 0.09, vQ.y * 1.3)) * 0.6 + n2(vec2(x * 0.27, vQ.y * 3.1)) * 0.4;
+  float edge = abs(dot(normalize(vN), normalize(vV)));
+  float a = uA * smoothstep(0.02, 0.07, s) * (1.0 - smoothstep(0.45, 1.0, s)) * smoothstep(0.05, 0.6, edge) * (0.55 + 0.6 * n) * (1.0 - 0.55 * s);
+  gl_FragColor = vec4(mix(vec3(1.0), vec3(0.78, 0.84, 0.95), uDark), a * 0.7);
+}`;
+const TRAILS = E195 ? [1, -1].map(sd => {
+  const m = new T.Mesh(trailGeo, new T.ShaderMaterial({ uniforms: trailU, vertexShader: TRAIL_VS, fragmentShader: TRAIL_FS, transparent: true, depthWrite: false, side: T.DoubleSide }));
+  m.position.set(OX - (E195.XL + 4.6), E195.YE - 3.5 - 0.25, sd * E195.ZE); m.renderOrder = 1; m.frustumCulled = false; ACF.add(m); return m;
+}) : [];
+function placeTrails(t, M, sat, show) {
+  const a = show ? smooth(-sat, 38, 46) : 0;
+  trailU.uT.value = t; trailU.uSp.value = M * WAVE.a; trailU.uA.value = a;
+  TRAILS.forEach(m => { m.visible = a > 0.01; });
+}
+
 /* ---------- Örtliche Machzahl auf der Oberseite der Flügel ---------- */
 // Gitter über die Flügeloberseite (Spannweite × Sehne), Farben aus dem Profilschnitt (superkritisch), zur Spitze und zur Wurzel schwächer
 const WDEC = { nu: 26, nv: 44, meshes: [] };

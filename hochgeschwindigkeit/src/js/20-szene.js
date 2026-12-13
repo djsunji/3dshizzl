@@ -118,6 +118,10 @@ function tubeGeo(lines, geo) {
   geo.setAttribute('aL', new T.BufferAttribute(al, 1)); geo.setAttribute('aCol', new T.BufferAttribute(col, 4));
   geo.setIndex(new T.BufferAttribute(idx, 1)); geo.computeBoundingSphere(); return geo;
 }
+// Stromlinien mit wandernden Lichtpunkten (aL = Weg in Abständen der Punkte, uSp = Punkte je Sekunde)
+const FLOW_FS = 'uniform float uT; uniform float uSp; varying vec4 vCol; varying float vL; void main(){ float f = fract(vL - uT * uSp); float a = 0.3 + 0.7 * pow(f, 6.0); gl_FragColor = vec4(mix(vCol.rgb, vec3(1.0), 0.35 * pow(f, 12.0)), vCol.a * a); }';
+function flowMat(w, sp) { const m = new T.ShaderMaterial({ uniforms: { uPx: { value: PX.k }, uW: { value: w }, uT: { value: 0 }, uSp: { value: sp || 1 } }, vertexShader: LINE_VS, fragmentShader: FLOW_FS, transparent: true, depthWrite: false }); lineMats.push(m); return m; }
+function flowTubes(w, sp) { const m = new T.Mesh(new T.BufferGeometry(), flowMat(w, sp)); m.frustumCulled = false; return m; }
 function tubes(w, o) { const m = new T.Mesh(new T.BufferGeometry(), lineMat(w, o)); m.frustumCulled = false; return m; }
 const seg = (a, b, n) => [...Array((n || 30) + 1)].map((_, k) => a.clone().lerp(b, k / (n || 30)));
 
@@ -184,11 +188,21 @@ const THEME = {
 };
 let TH = THEME.light;
 const themeHooks = [];
+// Spiegelungen: der Himmel als Umgebung (PMREM), damit Rumpf, Flügel und Metall glänzen
+const pmrem = new T.PMREMGenerator(renderer), envScene = new T.Scene();
+envScene.add(new T.Mesh(sky.geometry, sky.material));
+let envRT = null;
+function buildEnv() {
+  const h = skyU.uHigh.value; skyU.uHigh.value = 0.25;
+  const old = envRT; envRT = pmrem.fromScene(envScene, 0.035); skyU.uHigh.value = h;
+  scene.environment = envRT.texture; if (old) old.dispose();
+}
 function applyTheme() {
   const d = isDark(); TH = THEME[d ? 'dark' : 'light'];
   skyU.uTop.value.set(TH.top); skyU.uHor.value.set(TH.hor); skyU.uBot.value.set(TH.bot); skyU.uDark.value = d ? 1 : 0;
   cloudU.uDark.value = d ? 1 : 0; cloudU.uFog.value.set(TH.hor);
-  hemiL.intensity = TH.hemi; keyL.intensity = TH.key;
+  hemiL.intensity = TH.hemi * 0.55; keyL.intensity = TH.key * 1.15;
+  try { buildEnv(); } catch (e) { console.warn('env', e); }
   themeHooks.forEach(f => f(d));
   dirty = true;
 }

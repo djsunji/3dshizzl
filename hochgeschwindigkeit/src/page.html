@@ -176,7 +176,7 @@
   </div>
 
   <div class="ar-panel" data-panel="mach" hidden>
-    <p class="ar-intro">The E195-E2 in the cruise. Blue circles are the pressure waves from the nose; they travel at the speed of sound.</p>
+    <p class="ar-intro">The E195-E2 in the cruise. The blue bubbles are the pressure waves from the nose; they travel at the speed of sound. In cold air above about FL 300 the engines leave contrails.</p>
     <div class="pick three" id="runSeg">
       <button type="button" data-r="free">Free<small>Set it yourself</small></button>
       <button type="button" data-r="climb">Climb<small>290 kt, M 0.78</small></button>
@@ -187,7 +187,7 @@
     <div class="slrow"><span>Flight level</span><output id="ftOut"></output></div><input type="range" id="ftSl" min="0" max="45000" step="500" aria-label="Flight level">
     <div class="slrow"><span>Temperature</span><output id="dtOut"></output></div><input type="range" id="dtSl" min="-20" max="20" step="1" aria-label="Deviation from ISA">
     <h3 class="ar-h3">Waves</h3>
-    <div class="ar-seg" id="wavSeg" role="group" aria-label="Waves"><button type="button" data-w="both">Both planes</button><button type="button" data-w="h">Horizontal</button><button type="button" data-w="off">Off</button></div>
+    <div class="ar-seg" id="wavSeg" role="group" aria-label="Waves"><button type="button" data-w="sph">3D spheres</button><button type="button" data-w="flat">Flat slices</button><button type="button" data-w="off">Off</button></div>
     <h3 class="ar-h3">Speed of sound against height</h3>
     <canvas class="scr chart" id="aCv" width="640" height="300" aria-label="Speed of sound against flight level"></canvas>
     <div class="legend"><span><i style="--c:#1d6fe0"></i>ISA</span><span><i style="--c:#e8590c"></i>With the set temperature</span></div>

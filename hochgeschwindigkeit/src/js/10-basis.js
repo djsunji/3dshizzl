@@ -18,7 +18,7 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 const S = {
   mode: 'mach', play: true, t: 0, view: 'all', labels: true, flow: true,
   // Mach: Lage im Flug, Wellen, Steig- und Sinkflug
-  M: 0.78, ft: 37000, dT: 0, run: 'free', waves: 'both',
+  M: 0.78, ft: 37000, dT: 0, run: 'free', waves: 'sph',
   // Stoss: Profilschnitt
   sM: 0.78, aoa: 4.3, foil: 'super', press: true, trim: true, vg: false,
   // Pfeilung

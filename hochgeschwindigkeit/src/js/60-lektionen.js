@@ -20,7 +20,7 @@ const LESSONS = [
     q: { q: 'An aircraft flies at FL 350 with constant CAS. The air becomes warmer. What happens to the Mach number?', a: ['It stays the same', 'It increases', 'It decreases', 'It increases, then decreases'], c: 0, why: 'At constant pressure altitude and CAS the Mach number is fixed. The warmer air raises the TAS and the speed of sound by the same factor.' } },
   { t: 'Pressure waves ahead of the aircraft', s: 'Subsonic, sonic and supersonic',
     set: { mode: 'mach', run: 'free', M: 0.5, ft: 37000, view: 'above' },
-    b: `<p>The aircraft sends out pressure waves that travel at the speed of sound. Watch the blue circles from the nose.</p>
+    b: `<p>The aircraft sends out pressure waves that travel at the speed of sound. Watch the blue wave fronts spreading from the nose like bubbles.</p>
 <ul><li><b>Subsonic</b>: the waves run ahead and "warn" the air, which starts to move aside before the wing arrives.</li><li><b>M 1</b>: the waves cannot get ahead; they pile up at the nose into one strong front.</li><li><b>Supersonic</b>: the aircraft overtakes its own waves. They form the <b>Mach cone</b> with the half-angle μ, sin μ = 1 ÷ M. The air gets no warning and must change suddenly: a <b>shock wave</b>.</li></ul>
 <p>The E195-E2 cannot fly faster than M 0.82 (MMO). Above that the model only shows the idea.</p>`,
     acts: [['M:0.5', 'M 0.5'], ['M:0.9', 'M 0.9'], ['M:1', 'M 1.0'], ['M:1.5', 'M 1.5']],

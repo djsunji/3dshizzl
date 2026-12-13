@@ -4,17 +4,36 @@
 const SWP = group(scene);
 const WS = { b: 8.2, cr: 3.6, ct: 2.0, nu: 22, nv: 34, gap: 13 };
 const FV2 = [...Array(WS.nv + 1)].map((_, j) => 0.5 - 0.5 * Math.cos(j / WS.nv * Math.PI));
-const bodyMat = mStd('#dfe4ea', { roughness: 0.4, metalness: 0.2 });
+// Rumpf weiss lackiert mit Fensterreihe, Cockpitscheiben und grauem Bauch (Bemalung als Bild auf dem Drehkörper)
+const bodyTex = (() => {
+  const t = canvasTex(1024, 512), g = t.g, W = 1024, H = 512, fy = v => (1 - v) * H, fx = u => u * W;
+  const gr = g.createLinearGradient(0, 0, W, 0); // u: 0 Seite rechts, 0.25 unten, 0.5 Seite links, 0.75 oben
+  gr.addColorStop(0, '#f4f6f9'); gr.addColorStop(0.18, '#c9d1dc'); gr.addColorStop(0.32, '#c9d1dc'); gr.addColorStop(0.5, '#f4f6f9'); gr.addColorStop(1, '#f4f6f9');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#1b2a40';
+  for (const u0 of [0.965, 0.535]) for (let v = 0.16; v < 0.74; v += 0.022) g.fillRect(fx(u0) - 5, fy(v) - 4, 10, 7);
+  // Cockpit
+  g.fillStyle = '#0f1a2a'; for (const u0 of [0.93, 0.975, 0.5, 0.545]) g.fillRect(fx(u0) - 14, fy(0.085) - 9, 26, 12);
+  // Zierstreifen
+  g.fillStyle = '#1d6fe0'; for (const u0 of [0.985, 0.515]) g.fillRect(fx(u0) - 2, fy(0.9), 4, fy(0.12) - fy(0.9));
+  return t.t;
+})();
+const bodyMat = new T.MeshStandardMaterial({ map: bodyTex, roughness: 0.28, metalness: 0.12 });
+const finMat = mStd('#0f2a55', { roughness: 0.35, metalness: 0.15 }), tpMat = mStd('#e9edf2', { roughness: 0.35, metalness: 0.2 });
+const nacMat = mStd('#eef1f5', { roughness: 0.3, metalness: 0.25 }), lipMat = mStd('#9aa6b5', { metalness: 0.8, roughness: 0.25 }), fanMat = mStd('#1a2230', { roughness: 0.6 });
+const nacGeo = new T.LatheGeometry([[0.42, -1.6], [0.52, -1.2], [0.56, -0.2], [0.5, 1.0], [0.44, 1.5], [0.3, 1.7]].map(p => new T.Vector2(p[0], p[1])), 32);
 function makePlane(zc) {
   const g = group(SWP, [0, 0, zc]);
-  const body = new T.LatheGeometry([...Array(25)].map((_, i) => { const u = i / 24, x = -11 + 22 * u; const r = 1.05 * Math.min(1, Math.sqrt(Math.max(0, (x + 11) / 4.5))) * (x > 5 ? Math.max(0.25, 1 - (x - 5) / 7) : 1); return new T.Vector2(Math.max(0.02, r), x); }), 28);
+  const body = new T.LatheGeometry([...Array(41)].map((_, i) => { const u = i / 40, x = -11 + 22 * u; const r = 1.05 * Math.min(1, Math.pow(Math.max(0, (x + 11) / 4.2), 0.55)) * (x > 5 ? Math.max(0.22, 1 - Math.pow((x - 5) / 6.6, 1.4)) : 1); return new T.Vector2(Math.max(0.02, r), x); }), 48);
   const bm = mesh(body, bodyMat, g); bm.rotation.z = -Math.PI / 2; bm.rotation.y = 0; bm.scale.y = -1; // Nase nach +x
-  const fin = new T.Shape(); fin.moveTo(-6.5, 0.6); fin.lineTo(-9.8, 4.0); fin.lineTo(-11.2, 4.0); fin.lineTo(-10.6, 0.6);
-  mesh(new T.ExtrudeGeometry(fin, { depth: 0.18, bevelEnabled: false }), bodyMat, g, [0, 0, -0.09]);
+  const fin = new T.Shape(); fin.moveTo(-6.3, 0.55); fin.lineTo(-9.6, 4.1); fin.lineTo(-11.0, 4.1); fin.lineTo(-10.7, 0.55);
+  mesh(new T.ExtrudeGeometry(fin, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 2 }), finMat, g, [0, 0, -0.09]);
   const tp = new T.Shape(); tp.moveTo(-8.6, 0); tp.lineTo(-10.8, 3.6); tp.lineTo(-11.6, 3.6); tp.lineTo(-10.9, 0); tp.lineTo(-11.6, -3.6); tp.lineTo(-10.8, -3.6);
-  const tm = mesh(new T.ExtrudeGeometry(tp, { depth: 0.12, bevelEnabled: false }), bodyMat, g); tm.rotation.x = Math.PI / 2; tm.position.y = 0.5;
-  const wg = new T.BufferGeometry(), wm = mesh(wg, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.15, side: T.DoubleSide }), g);
-  return { g, wg, wm, lam: 0 };
+  const tm = mesh(new T.ExtrudeGeometry(tp, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 }), tpMat, g); tm.rotation.x = Math.PI / 2; tm.position.y = 0.5;
+  const wg = new T.BufferGeometry(), wm = mesh(wg, new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.18, side: T.DoubleSide }), g);
+  // Triebwerke unter den Flügeln
+  const eng = [1, -1].map(sd => { const e = group(g); const n = mesh(nacGeo, nacMat, e); n.rotation.z = -Math.PI / 2; n.scale.y = -1; const lip = mesh(new T.TorusGeometry(0.47, 0.06, 10, 32), lipMat, e); lip.rotation.y = Math.PI / 2; lip.position.x = 1.6; const fan = mesh(new T.CircleGeometry(0.44, 32), fanMat, e); fan.rotation.y = Math.PI / 2; fan.position.x = 1.45; const py = mesh(new T.BoxGeometry(1.6, 0.5, 0.12), tpMat, e); py.position.set(-0.1, 0.55, 0); e.userData.sd = sd; return e; });
+  return { g, wg, wm, lam: 0, eng };
 }
 const PL = { str: makePlane(-WS.gap), swp: makePlane(WS.gap) };
 // Punkt auf dem Flügel: Seite sd (+1 rechts), Anteil Spannweite u, Anteil Sehne f, oben/unten
@@ -30,6 +49,7 @@ function buildSweep(P, lam) {
   for (let q = 0; q < 4; q++) { const up = q < 2, sd = q % 2 ? -1 : 1, o = q * blk; for (let i = 0; i < WS.nu; i++) for (let j = 0; j < WS.nv; j++) { const a = o + i * row + j, b = a + 1, c = a + row, d = c + 1; if (up === (sd > 0)) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d); } }
   P.wg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); P.wg.setAttribute('color', new T.BufferAttribute(new Float32Array(pos.length).fill(1), 3));
   P.wg.setIndex(idx); P.wg.computeVertexNormals(); P.lam = lam;
+  for (const e of P.eng) { const q = wingPt(lam, e.userData.sd, 0.34, 0.0, 0); e.position.set(q[0] + 0.9, q[1] - 0.95, q[2]); }
 }
 function paintSweep(P, sec) {
   const col = P.wg.attributes.color, row = WS.nv + 1, blk = (WS.nu + 1) * row, white = [0.93, 0.94, 0.96];
@@ -56,9 +76,26 @@ function placeDecomp() {
   tubeGeo([{ p: seg(V(q0[0], q0[1] + 0.1, q0[2]), V(q1[0], q1[1] + 0.1, q1[2]), 20), c: '#0e1b2c', a: 0.7, dash: 14 }], qcLine.geometry);
   Object.values(decA).forEach(x => { x.visible = x.visible && !S.lowspd; }); qcLine.visible = true;
 }
-// Luftteilchen auf beiden Flügeln, auf dem Pfeilflügel mit Querströmung nach aussen
-const NPW = 520, WPRT = { str: dots(NPW, 4), swp: dots(NPW, 4) };
-PL.str.g.add(WPRT.str); PL.swp.g.add(WPRT.swp);
+// Stromlinien über die Oberseite: am Pfeilflügel biegen sie nach aussen ab (Querströmung)
+const WSTR = { str: flowTubes(2.0, 0.9), swp: flowTubes(2.0, 0.9) };
+PL.str.g.add(WSTR.str); PL.swp.g.add(WSTR.swp);
+function buildWingStreams(k) {
+  const lam = k === 'swp' ? S.lam : 0, L = [], dk = TH.field, c = dk ? '#ffffff' : '#123a7a';
+  for (const sd of [1, -1]) for (let i = 0; i < 9; i++) {
+    let u = 0.06 + i * 0.1; const pts = [];
+    for (let f = -0.3; f <= 1.35; f += 0.03) {
+      if (lam > 0.5 && f > 0) u += 0.03 * 0.07 * Math.sin(lam * DEG) * (S.lowspd ? 2.5 : 1) * (0.4 + f);
+      const uu = clamp(u, 0, 1), ff = clamp(f, 0, 1), q = wingPt(lam, sd, uu, ff, 1), cc = lerp(WS.cr, WS.ct, uu);
+      const ext = f < 0 ? -f * cc : f > 1 ? -(f - 1) * cc : 0, h = 0.09 + (f < 0 ? -f * 0.25 : f > 1 ? (f - 1) * 0.12 : 0);
+      pts.push(V(q[0] + ext, q[1] + h, q[2]));
+      if (u > 1.02) break;
+    }
+    let tot = 0; for (let j = 1; j < pts.length; j++) tot += pts[j].distanceTo(pts[j - 1]);
+    L.push({ p: pts, c, a: dk ? 0.85 : 0.6, dash: tot / 1.4 });
+  }
+  tubeGeo(L, WSTR[k].geometry);
+}
+const NPW = 0, WPRT = { str: dots(1, 4), swp: dots(1, 4) };
 const WPS = { str: [], swp: [] };
 for (const k of ['str', 'swp']) for (let i = 0; i < NPW; i++) WPS[k].push({ f: Math.random() * 1.6 - 0.3, u: Math.random() * 0.95, sd: i % 2 ? 1 : -1, h: Math.random() * 0.25 + 0.04, s: Math.random() });
 function stepWingParticles(k, P, sec, dt) {
@@ -99,19 +136,19 @@ function sweepRebuild() {
   sweepCompute();
   if (PL.str.lam !== 0 || !PL.str.wg.attributes.position) buildSweep(PL.str, 0);
   if (PL.swp.lam !== S.lam || !PL.swp.wg.attributes.position) buildSweep(PL.swp, S.lam);
-  paintSweep(PL.str, SWN.str); paintSweep(PL.swp, SWN.swp); placeDecomp();
+  paintSweep(PL.str, SWN.str); paintSweep(PL.swp, SWN.swp); placeDecomp(); buildWingStreams('str'); buildWingStreams('swp');
 }
 let swT = 0;
 function sweepPlace(dt) {
   swT += dt;
   if (!SWN) return;
-  for (const k of ['str', 'swp']) { WPRT[k].visible = S.flow && !S.lowspd; if (WPRT[k].visible) stepWingParticles(k, PL[k], SWN[k], dt); placeTufts(k, swT); }
+  for (const k of ['str', 'swp']) { WPRT[k].visible = false; WSTR[k].visible = S.flow && !S.lowspd; WSTR[k].material.uniforms.uT.value = swT; placeTufts(k, swT); }
   // Buffet am geraden Flügel, wenn der Stoss die Strömung ablöst
   PL.str.g.position.y = SWN.str.buffet && !S.lowspd ? Math.sin(swT * 47) * 0.05 : 0;
   PL.swp.g.position.y = SWN.swp.buffet && !S.lowspd ? Math.sin(swT * 47) * 0.05 : 0;
 }
-label('Straight wing', '', '#5a6b80', () => V(2, 2.6, -WS.gap - 9.5), () => S.mode === 'sweep', 2);
-const lblSw = label('Swept wing', '', '#5a6b80', () => V(2 - 8 * Math.tan(S.lam * DEG), 2.6, WS.gap + 9.5), () => S.mode === 'sweep', 2);
+label('Straight wing', '', '#5a6b80', () => V(9, 2.2, -WS.gap), () => S.mode === 'sweep', 2);
+const lblSw = label('Swept wing', '', '#5a6b80', () => V(9, 2.2, WS.gap), () => S.mode === 'sweep', 2);
 const lblStrM = label('', '', '#d6246e', () => V(-1.2, 1.4, -WS.gap - 4.5), () => S.mode === 'sweep' && !S.lowspd, 3);
 const lblSwM = label('', '', '#d6246e', () => { const q = wingPt(S.lam, 1, 0.45, 0.6, 1); return V(q[0], q[1] + 0.9, q[2]); }, () => S.mode === 'sweep' && !S.lowspd, 3);
 label('M', 'flight Mach number', C.blue, () => { const q = wingPt(S.lam, 1, 0.55, 0.25, 1); return V(q[0] + 1.4, q[1] + 1.3, q[2] + WS.gap); }, () => S.mode === 'sweep' && !S.lowspd, 4);

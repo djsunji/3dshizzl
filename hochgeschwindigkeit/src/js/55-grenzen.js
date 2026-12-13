@@ -10,6 +10,10 @@ const dgMesh = mesh(new T.PlaneGeometry(DW, DH), new T.MeshBasicMaterial({ map: 
 dgMesh.position.set((DX(DG.m0) + DX(DG.m1)) / 2, (DY(DG.f0) + DY(DG.f1)) / 2, 0); dgMesh.renderOrder = 1;
 dgTex.t.anisotropy = 8;
 const bLines = tubes(4); BUFG.add(bLines); bLines.renderOrder = 3;
+// Punkt der jetzigen Lage auf der Tafel: Scheibe mit pulsierendem Ring
+const ptMat = new T.MeshBasicMaterial({ color: new T.Color('#16a34a'), transparent: true, opacity: 0.9, depthWrite: false });
+const ptMk = group(BUFG), ptRing = mesh(new T.RingGeometry(3.2, 4.0, 48), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false }), ptMk);
+mesh(new T.CircleGeometry(2.6, 48), ptMat, ptMk); ptMk.renderOrder = 4; ptMk.children.forEach(c => { c.renderOrder = 4; });
 // Lastvielfaches jetzt: Schräglage und Böe
 const gustN = () => S.gust >= 0 ? 0.38 * Math.sin(Math.PI * clamp(S.gust / 1.8, 0, 1)) : 0;
 const nNow = () => 1 / Math.cos(S.bank * DEG) + gustN();
@@ -38,30 +42,31 @@ function drawDiagram() {
   g.fillStyle = dk ? 'rgba(22,163,74,0.16)' : 'rgba(22,163,74,0.12)'; g.beginPath(); g.moveTo(PX_(cN[0][0]), H); cN.forEach(p => g.lineTo(PX_(p[0]), PY_(Math.min(DG.f1, p[1])))); g.lineTo(PX_(cN[cN.length - 1][0]), H); g.closePath(); g.fill();
   // Gitter
   g.strokeStyle = dk ? 'rgba(160,180,210,0.18)' : 'rgba(14,27,44,0.1)'; g.lineWidth = 2;
-  g.font = `600 30px ${FONT}`; g.fillStyle = mut;
-  for (let m = 0.4; m <= 0.92 + 1e-9; m += 0.05) { const x = PX_(m); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.textAlign = 'center'; g.fillText(m.toFixed(2), x, H - 18); }
-  for (let f = 200; f <= 480; f += 40) { const y = PY_(f); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.textAlign = 'left'; g.fillText('FL ' + f, 18, y - 10); }
+  g.font = `600 38px ${FONT}`; g.fillStyle = mut;
+  for (let m = 0.4; m <= 0.92 + 1e-9; m += 0.05) { const x = PX_(m); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); g.textAlign = 'center'; if (m > 0.41 && m < 0.91) g.fillText(m.toFixed(2), x, H - 22); }
+  for (let f = 200; f <= 480; f += 40) { const y = PY_(f); g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); g.textAlign = 'left'; g.fillText('FL ' + f, 26, y - 12); }
   // MMO und höchste Flughöhe
   g.setLineDash([18, 14]); g.lineWidth = 5; g.strokeStyle = dk ? '#ff8a96' : '#b3122e';
   g.beginPath(); g.moveTo(PX_(AC.MMO), 0); g.lineTo(PX_(AC.MMO), H); g.stroke();
   g.strokeStyle = mut; g.beginPath(); g.moveTo(0, PY_(AC.FLMAX)); g.lineTo(W, PY_(AC.FLMAX)); g.stroke(); g.setLineDash([]);
-  g.font = `700 32px ${FONT}`; g.fillStyle = dk ? '#ff8a96' : '#b3122e'; g.textAlign = 'left'; g.fillText('MMO 0.82', PX_(AC.MMO) + 14, 60);
-  g.fillStyle = mut; g.textAlign = 'right'; g.fillText('FL 410 maximum operating altitude', W - 24, PY_(AC.FLMAX) - 14);
+  g.font = `700 38px ${FONT}`; g.fillStyle = dk ? '#ff8a96' : '#b3122e'; g.textAlign = 'right'; g.fillText('MMO 0.82', PX_(AC.MMO) - 16, H - 90);
+  g.fillStyle = mut; g.textAlign = 'left'; g.fillText('FL 410 maximum operating altitude', 26, PY_(AC.FLMAX) - 16);
   // Kurven: 1 g und 1.3 g dünn, jetzt dick
   const line = (pts, col, w, dash) => { g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); pts.forEach((p, i) => { const x = PX_(p[0]), y = PY_(Math.min(DG.f1 + 5, p[1])); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]); };
   if (Math.abs(BN.n - 1) > 0.02) line(c1, mut, 3, [10, 10]);
   line(curve(1.3), dk ? '#c9d6ea' : '#33445a', 3, [4, 10]);
   line(cN, dk ? '#ffffff' : '#0e1b2c', 7);
   // Texte in den Gebieten
-  g.font = `800 40px ${FONT}`; g.textAlign = 'center';
-  g.fillStyle = dk ? '#ffd27a' : '#a8670a'; g.fillText('Low-speed buffet', PX_(0.5), PY_(Math.min(460, top[1] + 30)));
-  g.font = `500 30px ${FONT}`; g.fillText('stall: CLmax reached', PX_(0.5), PY_(Math.min(460, top[1] + 30)) + 40);
-  g.font = `800 40px ${FONT}`; g.fillStyle = dk ? '#ff9aa5' : '#b3122e'; g.fillText('High-speed buffet', PX_(0.875), PY_(Math.min(460, top[1] + 30)));
-  g.font = `500 30px ${FONT}`; g.fillText('shock-induced separation', PX_(0.875), PY_(Math.min(460, top[1] + 30)) + 40);
-  g.font = `800 40px ${FONT}`; g.fillStyle = dk ? '#9ff0bd' : '#0f7a37'; g.fillText('Buffet-free', PX_(0.66), PY_(Math.max(DG.f0 + 20, top[1] - 120)));
+  const ty = PY_(DG.f1) + 120;
+  g.font = `800 54px ${FONT}`; g.textAlign = 'left';
+  g.fillStyle = dk ? '#ffd27a' : '#a8670a'; g.fillText('Low-speed buffet', 40, ty);
+  g.font = `500 36px ${FONT}`; g.fillText('stall: CLmax reached', 40, ty + 48);
+  g.textAlign = 'right'; g.font = `800 54px ${FONT}`; g.fillStyle = dk ? '#ff9aa5' : '#b3122e'; g.fillText('High-speed', W - 40, ty); g.fillText('buffet', W - 40, ty + 56);
+  g.font = `500 36px ${FONT}`; g.fillText('shock-induced', W - 40, ty + 104); g.fillText('separation', W - 40, ty + 146);
+  g.textAlign = 'center'; g.font = `800 56px ${FONT}`; g.fillStyle = dk ? '#9ff0bd' : '#0f7a37'; g.fillText('Buffet-free', PX_(0.6), PY_(Math.max(DG.f0 + 30, top[1] - 150)));
   // Achsen
-  g.font = `700 34px ${FONT}`; g.fillStyle = ink; g.textAlign = 'right'; g.fillText('Mach number →', W - 24, H - 60);
-  g.save(); g.translate(64, H * 0.5); g.rotate(-Math.PI / 2); g.textAlign = 'center'; g.fillText('Flight level →', 0, 0); g.restore();
+  g.font = `700 40px ${FONT}`; g.fillStyle = ink; g.textAlign = 'right'; g.fillText('Mach number →', W - 30, H - 84);
+
   dgTex.t.needsUpdate = true;
   // 3D: dicke Kurve vor der Tafel, Ecke, Fadenkreuz
   const z = 1.2, L = [{ p: cN.filter(p => p[1] <= DG.f1).map(p => V(DX(p[0]), DY(p[1]), z)), c: dk ? '#ffffff' : '#0e1b2c', a: 0.9 }];
@@ -72,15 +77,16 @@ function drawDiagram() {
   BN.top = top;
 }
 // E195-E2 vor der Tafel (verkleinert), fliegt in die Tafel hinein; Schräglage; Rütteln im Buffet
-const KB = 0.42;
+const KB = 0.95;
 let bufT = 0;
 function bufPlace(dt) {
   bufT += dt;
   if (S.gust >= 0) { S.gust += dt; if (S.gust > 1.8) S.gust = -1; bufRebuild(); }
   const out = BN && BN.out, sh = out ? (BN.cl / BN.clb - 1) * 3 + 0.3 : 0;
-  AC_G.position.set(DX(S.bM), DY(S.bft / 100), 14);
+  AC_G.position.set(DX(S.bM), DY(S.bft / 100) - 1.5, 16);
+  ptMk.position.set(DX(S.bM), DY(S.bft / 100), 1.4); ptRing.scale.setScalar(1 + 0.25 * Math.sin(bufT * 4)); ptMat.color.set(out ? '#e0364b' : '#16a34a');
   ACF.rotation.set(0, 0, 0);
-  AC_G.rotation.set(0, Math.PI / 2, 0); AC_G.scale.setScalar(KB);
+  AC_G.rotation.set(0, -0.22, 0); AC_G.scale.setScalar(KB);
   ACF.rotation.x = -S.bank * DEG;
   ACF.position.set(0, out ? Math.sin(bufT * 43) * 0.25 * clamp(sh, 0, 1) : 0, out ? Math.sin(bufT * 29) * 0.12 * clamp(sh, 0, 1) : 0);
 }

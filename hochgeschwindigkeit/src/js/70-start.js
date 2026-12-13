@@ -19,7 +19,9 @@ function setMode(m, view) {
 function visibility() {
   const air = S.mode === 'mach' || S.mode === 'buffet' || (S.mode === 'shock' && S.view === 'aircraft');
   AC_G.visible = air; SEC.visible = S.mode === 'shock' && S.view !== 'aircraft'; SWP.visible = S.mode === 'sweep'; BUFG.visible = S.mode === 'buffet';
-  WAVE_H.visible = S.mode === 'mach' && S.waves !== 'off'; WAVE_V.visible = S.mode === 'mach' && S.waves === 'both';
+  WAVE_H.visible = WAVE_V.visible = S.mode === 'mach' && S.waves === 'flat';
+  if (!(S.mode === 'mach' && S.waves === 'sph')) placeShells(0, S.M, false);
+  if (S.mode !== 'mach' && !(S.mode === 'shock' && S.view === 'aircraft')) placeTrails(0, S.M, 0, false);
   WDEC.meshes.forEach(m => { m.visible = S.mode === 'mach' || (S.mode === 'shock' && S.view === 'aircraft'); });
   TUCK.visible = S.mode === 'shock' && S.view === 'aircraft';
   fldMesh.material.opacity = S.view === 'wing' ? 0.3 : 1;
@@ -59,7 +61,7 @@ function camPose(id) {
     if (id === 'side') return far(V(-30, 0, 0), V(-30, 6, 150));
     if (id === 'above') return far(V(-60, 0, 0), V(-60, 230, 8));
     if (id === 'nose') return far(V(14, 0, 0), V(40, 12, 34));
-    return far(V(-40, -2, 0), V(70, 70, 150));
+    return far(V(-18, -1, 0), V(52, 34, 108));
   }
   if (S.mode === 'shock') {
     if (id === 'aircraft') return far(V(-2, 1, 0), V(-2, 8, 72));
@@ -74,8 +76,8 @@ function camPose(id) {
   // Buffet-Tafel
   const ac = V(DX(S.bM), DY(S.bft / 100), 14);
   if (id === 'corner') { const tp = BN && BN.top ? V(DX(BN.top[0]), DY(Math.min(DG.f1, BN.top[1])), 0) : ac; const c = tp.clone().lerp(ac, 0.35); return far(c, c.clone().add(V(40, 25, 190))); }
-  if (id === 'aircraft') return far(ac.clone().add(V(0, 2, -6)), ac.clone().add(V(-22, 14, 62)));
-  return far(V(4, DH / 2 - 4, 0), V(60, DH / 2 + 34, 540));
+  if (id === 'aircraft') return far(ac.clone().add(V(2, 0, 10)), ac.clone().add(V(-72, 20, 118)));
+  return far(V(44, DH / 2 - 6, 0), V(86, DH / 2 + 30, 560));
 }
 let tw = null;
 function go(id, instant) {
@@ -278,7 +280,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { ap
 let last = performance.now(), lastUi = 0, wT = 0, cOff = 0;
 function placeAll(dt) {
   if (S.mode === 'mach' && MS) {
-    wT += dt; waveU.uT.value = wT;
+    wT += dt; waveU.uT.value = wT; placeShells(wT, S.M, S.waves === 'sph'); placeTrails(wT, S.M, MS.sp.sat, true);
     const r = RUNS[S.run], pitch = r ? (S.run === 'climb' ? 4.5 : -2) * (S.t < r.T - 0.05 ? 1 : 0.2) : 2.2;
     ACF.rotation.set(0, 0, pitch * DEG);
     // Höhe: Wolken tiefer, Himmel dunkler blau; Wolken ziehen mit der TAS vorbei
@@ -290,6 +292,7 @@ function placeAll(dt) {
       const tk = placeTuck(SECN, S.trim);
       ACF.rotation.z = (2 - (S.trim ? 0 : tk * 45)) * DEG; setElev(S.trim ? tk * 60 : 0);
       clouds.position.y = -1700; skyU.uHigh.value = 0.9; cOff += dt * 450; cloudU.uOff.value.set(cOff, 0);
+      wT += dt; placeTrails(wT, SECN.M, -56, true);
     }
   } else if (S.mode === 'sweep') { sweepPlace(dt); clouds.position.y = -1400; skyU.uHigh.value = 0.8; }
   else if (S.mode === 'buffet') { bufPlace(dt); skyU.uHigh.value = 1; }

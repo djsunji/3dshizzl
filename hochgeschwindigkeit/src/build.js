@@ -11,7 +11,7 @@ let e195 = require(path.join(repo, 'flugprofil', 'src', 'e195-auszug.js'))(path.
 // Hier braucht es auch die Flügel (W) und das Höhenleitwerk (H): Umriss für die Farben auf der Oberseite und den Druckpunkt
 const ret = 'return { ROOT, G, st, surfs,';
 if (!e195.includes(ret)) throw new Error('E195-Auszug: return nicht gefunden');
-e195 = e195.replace(ret, 'return { W, H, WY0, WDH, ROOT, G, st, surfs,');
+e195 = e195.replace(ret, 'return { W, H, WY0, WDH, ZE, YE, XL, ROOT, G, st, surfs,');
 new Function(e195);
 // 05-rechnen.js endet mit einem module.exports für node: im Browser ohne Wirkung (typeof module).
 const rd = f => fs.readFileSync(f, 'utf8').replace(/\n$/, '');
