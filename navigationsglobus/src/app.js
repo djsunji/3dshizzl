@@ -219,8 +219,10 @@ function loadEarth() {
   if (earthState || !gl) return;
   earthState = 'load'; let url = '';
   const viaImg = b => new Promise((ok, no) => { const im = new Image(); url = URL.createObjectURL(b); im.onload = () => ok(im); im.onerror = no; im.src = url; });
+  // Offline in the ATPLReady apps the page is a file on the device, where fetch() cannot read files: then the image directly.
+  const direct = () => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = 'earth.webp'; });
   fetch('earth.webp').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
-    .then(b => typeof createImageBitmap === 'function' ? createImageBitmap(b).catch(() => viaImg(b)) : viaImg(b))
+    .then(b => typeof createImageBitmap === 'function' ? createImageBitmap(b).catch(() => viaImg(b)) : viaImg(b), () => direct())
     .then(im => { EARTH = im; upEarth(); earthState = earthTex ? 'ok' : 'fail'; })
     .catch(() => { earthState = 'fail'; })
     .then(() => { if (EARTH && EARTH.close) EARTH.close(); EARTH = null; if (url) URL.revokeObjectURL(url); applyReal(); redraw(); });
