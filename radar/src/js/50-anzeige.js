@@ -10,7 +10,7 @@ const stL = mkLabel('Ground radar<small>PSR and SSR · example position</small>'
 stL.d.style.setProperty('--c', '#0aa36b');
 const aptL = mkLabel('Zurich airport', 'st', () => P3(0.3, -0.4, 0.44), { pr: 6, show: () => S.labels && !wxView() }); aptL.d.style.setProperty('--c', '#5a6b80');
 TRAFFIC.forEach(a => { a.lbl = mkLabel('', 'ac' + (a.own ? ' own' : ''), () => MODELS[a.id].position.clone().add(new T.Vector3(0, 0.006 * scOf(MODELS[a.id]), 0)), { pr: a.own ? 0 : 2, ac: a, show: () => (S.labels && (a.own || !wxView())) || S.sel === a.id }); });
-CELLS.forEach(c => { c.lbl = mkLabel(c.id, 'cell', () => P3(c.x, c.n, c.top + 0.4), { pr: 3, show: () => S.labels && S.clouds }); c.lbl.d.style.setProperty('--c', c.z >= 50 ? '#d61ec8' : c.z >= 45 ? '#e3262b' : '#c99a06'); });
+CELLS.forEach(c => { c.lbl = mkLabel(c.id, 'cell', () => P3(c.x, c.n, c.top + 0.4), { pr: 3, show: () => S.labels && S.clouds }); c.lbl.d.style.setProperty('--c', c.z >= 50 ? '#d61ec8' : c.z >= 45 ? '#e3262b' : '#c99a06'); if (c.z < 45) c.lbl.d.style.setProperty('--ink', '#1a1406'); });
 const frzL = mkLabel('Freezing level<small>0 °C at about 13,000 ft</small>', 'note', () => P3(-40, -20, FRZ), { pr: 4, show: () => S.frz }); frzL.d.style.setProperty('--c', '#2f6fe4');
 const linthL = mkLabel('Linth valley<small>hidden behind the hills</small>', 'note up', () => P3(39.8, -41, 1.6), { pr: 4, show: () => !!S.notes.linth }); linthL.d.style.setProperty('--c', '#e0364b');
 const shadL = mkLabel('Radar shadow<small>cell B hides behind cell A</small>', 'note up', () => P3(CELL.B.x, CELL.B.n, 6.5), { pr: 2, show: () => !!S.notes.shad && S.trk === 'c' }); shadL.d.style.setProperty('--c', '#e0364b');
