@@ -152,7 +152,9 @@ label('Speeder spring', 'set by the propeller lever', '#9da6b0', ggw(V(0.02, 0.1
 label('Pilot valve', '', '#e3e7ea', ggw(V(-0.018, 0.04, 0)), () => isG() && S.view === 'gov', 4);
 label('Oil pump', '', '#e09a1c', ggw(V(0.03, -0.005, 0)), () => isG() && S.view === 'gov', 6);
 label('Pitch-change piston', '', '#c99a3c', () => { HUBG.updateWorldMatrix(true, true); return HUBG.localToWorld(V(PISTON.position.x, 0.065, 0.01)); }, () => isG() && S.view !== 'gov', 3);
-label('Oil to the hub', 'through the crankshaft', '#e09a1c', () => V(-0.2, 0.0, 0.02), () => isG() && S.view === 'hub', 5);
+label('Oil to the hub', 'through the crankshaft', '#e09a1c', () => { HUBG.updateWorldMatrix(true, true); return HUBG.localToWorld(V(-0.16, -0.01, 0.02)); }, () => isG() && S.view === 'hub', 5);
 label('Feather spring', '', '#9da6b0', () => { HUBG.updateWorldMatrix(true, true); return HUBG.localToWorld(V(0.05, -0.05, 0.01)); }, () => isG() && S.hub === 'twin' && S.view === 'hub', 5);
+label('Pitch link', 'piston pushes, blade turns', '#9da6b0', () => { LINKS[0].lk.updateWorldMatrix(true, false); return LINKS[0].lk.localToWorld(V(0, 0, 0)); }, () => isG() && S.view === 'hub', 6);
+label('Blade root', 'turns in its bearing', '#262b31', () => { SHANKS[0].updateWorldMatrix(true, false); return SHANKS[0].localToWorld(V(0, 0.16, 0)); }, () => isG() && S.view === 'hub' && S.hub !== 'twin', 7);
 label('Counterweight', '', '#262b31', () => { SHANKS[0].updateWorldMatrix(true, false); return SHANKS[0].localToWorld(V(-0.05, 0.12, 0)); }, () => isG() && S.hub === 'twin' && S.view === 'hub', 6);
 addCaps(GG);

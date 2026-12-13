@@ -47,7 +47,7 @@ function camPose(id) {
   const f = phone() ? 1.3 : 1, far = (t, p, up) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)), up });
   if (S.mode === 'blade') {
     const y = BL ? BL.st[S.sta].r : 0.6;
-    if (id === 'section') return far(V(0.14, y, 0.22), V(0.14, y + 1.25, 0.22), V(1, 0, 0));
+    if (id === 'section') { const z = phone() ? 0.15 : 0.22; return far(V(0.14, y, z), V(0.14, y + 1.25, z), V(1, 0, 0)); }
     if (id === 'prop') return far(V(0, 0.1, 0), V(2.1, 0.5, -1.7));
     if (id === 'helix') return far(V(-1.3, 0, 0), V(-0.9, 1.5, -4.6));
     return far(V(-0.6, 0.25, 0), V(2.4, 1.3, -3.1));
@@ -63,7 +63,7 @@ function camPose(id) {
     return far(V(-0.8, 0.1, 0), V(1.6, 1.5, -4.2));
   }
   if (id === 'behind') return far(V(-0.6, 0.6, 0), V(-11, 1.9, 0));
-  if (id === 'above') return far(V(-1.4, 0.4, 0), V(-1.2, 11, 0.3));
+  if (id === 'above') return far(V(-1.4, 0.4, 0), V(-3.2, 21, 0));
   return far(V(-1.2, 0.5, 0), V(4.5, 2.8, -7.5));
 }
 let tw = null;

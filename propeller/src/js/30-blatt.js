@@ -22,9 +22,10 @@ function bladeRings(o, flat) {
   return out;
 }
 function bladeMesh(o, flat) {
-  const rings = bladeRings(o, flat), g = new T.Group();
-  g.add(new T.Mesh(C1.loft(rings, { capA: true, capB: true, solid: true }), o.mat || M.paint));
-  if (o.tip) { const k = o.tipFrom || rings.length - 3, tg = C1.loft(rings.slice(k), { capB: true }); const tm = new T.Mesh(tg, o.tip); tm.scale.set(1.012, 1, 1.012); g.add(tm); }
+  // Ein Netz mit drei Farben: Vorderseite (gewölbt, Index 0), Rückseite zum Piloten (matt schwarz gegen Blendung, 1), Spitze (Warnfarbe, 2)
+  const rings = bladeRings(o, flat), half = rings[0].length / 2, k0 = o.tip ? (o.tipFrom || rings.length - 3) : 99;
+  const geo = C1.loft(rings, { capA: 1, capB: o.tip ? 2 : 0, solid: true, mats: (i, j) => i >= k0 ? 2 : (j < half ? 0 : 1) });
+  const g = new T.Group(); g.add(new T.Mesh(geo, [o.mat || M.paint, o.back || o.mat || M.paint, o.tip || o.mat || M.paint]));
   return g;
 }
 // Ein Propeller: spin (dreht um x) → je Blatt eine Gruppe (Lage im Kreis) → pitch (verstellt um die Blattachse y)
@@ -43,12 +44,14 @@ function makeProp(o) {
 const C172P = {
   B: 2, R: PR.R, rs: [0.09, 0.16, 0.26, 0.4, 0.55, 0.7, 0.82, 0.91, 0.95, 0.965],
   chord: (r, i) => i >= 8 ? [0.085, 0.05][i - 8] : PR.chord(r), th: r => lerp(0.3, 0.085, Math.pow((r - 0.09) / 0.875, 0.55)), beta: r => PR.beta(r, 0),
-  tip: M.tipW, tipFrom: 6, flat: true, mat: M.paint,
+  tip: M.tipW, tipFrom: 7, flat: true, mat: M.paint,
 };
 // Schnittebene für die Ansicht entlang des Blatts: alles über y = r weg (nur das obere Blatt reicht so hoch)
 const BLADE_CLIP = new T.Plane(V(0, -1, 0), 50);
-C172P.mat = M.paint.clone(); C172P.mat.clippingPlanes = [BLADE_CLIP]; C172P.mat.side = T.DoubleSide;
-C172P.tip = M.tipW.clone(); C172P.tip.clippingPlanes = [BLADE_CLIP];
+// McCauley-Blatt der Cessna: Vorderseite Aluminium lackiert (grau), Rückseite matt schwarz, Spitze weiss
+C172P.mat = mStd('#a9b0b7', { metalness: 0.55, roughness: 0.38 }); C172P.mat.clippingPlanes = [BLADE_CLIP]; C172P.mat.side = T.DoubleSide;
+C172P.back = M.black.clone(); C172P.back.clippingPlanes = [BLADE_CLIP]; C172P.back.side = T.DoubleSide;
+C172P.tip = M.tipW.clone(); C172P.tip.clippingPlanes = [BLADE_CLIP]; C172P.tip.side = T.DoubleSide;
 const PROPB = makeProp(C172P);
 const SPIN_B = PROPB.spin;
 // Spinner: gleich wie bei der Cessna (spitz, poliert)
@@ -122,7 +125,7 @@ function bladePlace(dt) {
   const sec = S.mode === 'blade' && S.view === 'section' && !S.spin;
   for (const k in SLICES) { const s = SLICES[k]; s.a.visible = !BL.flat; s.b.visible = BL.flat; const on = S.sta === k; [s.a, s.b].forEach(g => { g.children[1].material = on ? (sec ? SLICE_CUT : SLICE_MAT) : SLICE_DIM; }); }
   // Entlang des Blatts: Blatt unter dem Schnitt nur angedeutet, der Schnitt selbst dunkel wie das Blatt
-  C172P.mat.transparent = sec; C172P.mat.opacity = sec ? 0.22 : 1; C172P.mat.depthWrite = !sec; C172P.tip.transparent = sec; C172P.tip.opacity = sec ? 0.22 : 1;
+  [C172P.mat, C172P.back, C172P.tip].forEach(m => { m.transparent = sec; m.opacity = sec ? 0.22 : 1; m.depthWrite = !sec; });
   // Drehen (stark verlangsamt) oder Blatt oben stehen lassen, damit man die Winkel lesen kann
   if (S.spin && S.mode === 'blade') { bladeAng += dt * TAU * 0.35 * BL.rpm / 2400; dirty = true; }
   else bladeAng = 0;

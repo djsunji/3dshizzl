@@ -67,7 +67,7 @@ const GASD = []; const gasM = [0, 1, 2, 3].map(i => new T.MeshBasicMaterial({ co
 for (let i = 0; i < 90; i++) { const d = new T.Mesh(new T.SphereGeometry(0.014, 8, 6), gasM[0]); d.userData.u = i / 90; GT.add(d); GASD.push(d); }
 // Luft durch die Propellerscheibe: Punkte auf Stromlinien (8 Richtungen, 3 Radien)
 const DISC_D = []; const airM = new T.MeshBasicMaterial({ color: lin('#8cc4ff'), transparent: true, opacity: 0.8 });
-for (let a = 0; a < 8; a++) for (const r of [0.45, 0.8, 1.1]) for (let k = 0; k < 7; k++) { const d = new T.Mesh(new T.SphereGeometry(0.02, 8, 6), airM); d.userData = { a: a / 8 * TAU + r, r, u: k / 7 }; GT.add(d); DISC_D.push(d); }
+for (let a = 0; a < 8; a++) for (const r of [0.45, 0.8, 1.1]) for (let k = 0; k < 7; k++) { const d = new T.Mesh(new T.SphereGeometry(0.013, 8, 6), airM); d.userData = { a: a / 8 * TAU + r, r, u: k / 7 }; GT.add(d); DISC_D.push(d); }
 const THR_A = arrow(C.thrust, 0.03); GT.add(THR_A);
 
 /* ---------- Lauf ---------- */
@@ -92,14 +92,14 @@ function tpPlace(dt) {
   for (const d of DISC_D) {
     if (S.play) d.userData.u = (d.userData.u + dt * 0.45 * Math.abs(sp)) % 1;
     // Stromlinie von 1,8 m vor bis 2,6 m hinter der Scheibe (bei Umkehr umgekehrt); hinter der Scheibe zieht sie sich zusammen
-    const u = d.userData.u, x = sp >= 0 ? 1.8 - u * 4.4 : -2.6 + u * 4.4, behind = sp >= 0 ? x < 0 : x > 0.3, k = behind ? 0.82 + 0.18 * Math.exp(-Math.abs(x) * 1.5) : 1, sw = (sp >= 0 ? -x : x) * 0.25 * (sp >= 0 ? 1 : -1);
+    const u = d.userData.u, x = sp >= 0 ? 1.3 - u * 3.9 : -2.6 + u * 3.9, behind = sp >= 0 ? x < 0 : x > 0.3, k = behind ? 0.82 + 0.18 * Math.exp(-Math.abs(x) * 1.5) : 1, sw = (sp >= 0 ? -x : x) * 0.25 * (sp >= 0 ? 1 : -1);
     const a = d.userData.a + (behind ? sw : 0);
     d.position.set(x, Math.cos(a) * d.userData.r * k, Math.sin(a) * d.userData.r * k);
     d.visible = S.flow && sp !== 0 && S.mode === 'tp';
   }
   airM.opacity = 0.35 + 0.5 * Math.min(1, Math.abs(sp));
   THR_A.visible = Math.abs(th) > 0.03 && S.mode === 'tp';
-  if (THR_A.visible) { THR_A.set(V(th > 0 ? 0.55 : 0.0, 0, 0), V(th > 0 ? 1 : -1, 0, 0), 0.25 + Math.abs(th) * 1.1); THR_A.userData.mat.color.copy(lin(th > 0 ? C.thrust : '#e0364b')); THR_A.userData.mat.emissive.copy(THR_A.userData.mat.color); }
+  if (THR_A.visible) { THR_A.set(V(th > 0 ? 0.55 : 0.0, 0, 0), V(th > 0 ? 1 : -1, 0, 0), 0.22 + Math.abs(th) * 0.75); THR_A.userData.mat.color.copy(lin(th > 0 ? C.thrust : '#e0364b')); THR_A.userData.mat.emissive.copy(THR_A.userData.mat.color); }
   dirty = true;
 }
 /* ---------- Beschriftungen ---------- */
