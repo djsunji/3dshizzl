@@ -126,6 +126,8 @@ button,select,input{font:inherit;color:inherit}
 @keyframes hlp{0%{box-shadow:0 0 0 0 rgba(255,210,63,.7)}70%,100%{box-shadow:0 0 0 10px rgba(255,210,63,0)}}
 .lbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:2px;width:max-content;max-width:calc(100% - 24px);padding:3px;border-radius:25px;border:1px solid rgba(255,255,255,.35);background:rgba(6,16,30,.84);color:#fff}
 .lbar[hidden]{display:none}
+/* Bug-Check 13.12.2026: über der Ansichtsleiste, nicht dahinter (Menü ausgeblendet) */
+.lbar{bottom:72px}@media (max-width:820px){.lbar{bottom:62px}}
 .lbar button{min-height:44px;border:0;border-radius:22px;background:transparent;color:#fff;cursor:pointer}
 .lbar button:hover:not(:disabled){background:rgba(255,255,255,.15)}
 .lbar .lbn{flex:none;width:44px;font:700 22px/1 var(--ar-font)}
