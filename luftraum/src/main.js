@@ -681,7 +681,7 @@ function setFlight(id, t) {
   $$('#flightSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === id));
   buildRoute();
   fl.t = typeof t === 'string' ? fl.wt[+t.slice(1)] : t || 0;
-  $('#legs').innerHTML = id ? FLIGHTS[id].legs.map((l, i) => `<li data-i="${i}"><span class="chipc" style="--c:var(--ar-primary)">${i + 1}</span><span><b>${l.t}</b>${l.b}</span></li>`).join('') : '';
+  $('#legs').innerHTML = id ? FLIGHTS[id].legs.map((l, i) => `<li data-i="${i}"><span class="chipc" style="--c:var(--ar-primary);color:var(--ar-ptext)">${i + 1}</span><span><b>${l.t}</b>${l.b}</span></li>`).join('') : '';
   $$('#legs li').forEach(li => li.addEventListener('click', () => { lesHi = null; fl.t = fl.wt[FLIGHTS[fl.id].legs[+li.dataset.i].w] + 0.004; placeFlight(); dirty = true; }));
   if (!id) hiOnly(null, true);
   placeFlight(); dirty = true;
