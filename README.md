@@ -456,3 +456,24 @@ Die Erdkugel lädt `navigationsglobus/earth.webp`, darum lokal mit einem kleinen
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Drücke nach der Normatmosphäre (ISA), Variometer mit etwa 5 s Verzögerung, Kabinendruck etwa 1,6 hPa unter dem statischen Druck (typischer Wert). Scheinbares Wandern 15° × sin(Breite) je Stunde, im Norden liest der Kurskreisel mit der Zeit weniger (wie im Lehrbuch). Kompassfehler aus einem einfachen Pendelmodell (Fehler ∝ tan(Inklination) × Ostkomponente der Beschleunigung), Grösse typisch, Richtung stimmt immer. Inklination aus dem Dipolfeld (tan I = 2 tan magnetische Breite). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Start- und Landestrecken (Take-off & Landing Performance)
+
+`startstrecken/index.html`: Dejans E195-E2 auf einer erfundenen Piste 27 (TORA 2'200 m, Stopway 200 m, Clearway 300 m, versetzte Schwelle 250 m) mit Lichtern, Markierungen, Flughafen und Gelände. Fach 032 Performance (Klasse A, CS-25).
+
+- Take-off: alle Triebwerke, Ausfall bei V1 (weiter), Ausfall vor V1 (Abbruch), Abbruch nach V1 (falsch), Ausfall unter VMCG; Strecken TOR/TOD/ASD gegen TORA/TODA/ASDA, Balanced-Field-Grafik, Regler für Masse, Temperatur, Höhe, Wind, Neigung, Klappen, nass
+- Climb: vier Segmente bis 1'500 ft mit einem und zwei Triebwerken, Netto-Flugbahn (−0,8 %), Hindernisbereich und Mast
+- Landing: 50 ft über der Schwelle bis zum Stillstand, ÷ 0,6 und × 1,15, Alltagslandung mit Autobrake und Umkehrschub
+- 21 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Quellen in `startstrecken/src/`: `page.html`, `base.css`, `js/` (`05-rechnen.js` Rechnung, auch mit node prüfbar; `10-basis.js`; `20-szene.js` Gelände, Piste, Lichter; `30-objekte.js` Flugzeug und Zeichen; `40-ablauf.js`; `50-anzeige.js` Anzeigen und Grafiken; `60-lektionen.js`; `70-start.js`). Die E195-E2 wird beim Bauen aus `e195-e2/index.html` ausgeschnitten (`flugprofil/src/e195-auszug.js`, hier mit Option `srgb`).
+
+```sh
+node startstrecken/src/build.js
+```
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Werte typisch für ein Regionalflugzeug dieser Grösse, nicht aus dem Flughandbuch der E195-E2. Regeln nach CS-25.107–.125 und CAT.POL.A.205–.235. Höhen im Climb-Teil 5-fach gestreckt.
