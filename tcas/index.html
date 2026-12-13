@@ -1931,7 +1931,7 @@ function evList(el) {
 function buildInfo() {
   $('#specs').innerHTML = [
     ['1030 / 1090 MHz', 'TCAS asks, the transponders answer'], ['TA · RA', 'traffic advisory · resolution advisory'], ['5 s · 0.25 g', 'response to the first RA'], ['2.5 s · 0.35 g', 'to a stronger or reversed RA'],
-    ['1500 ft/min', 'climb or descend RA'], ['2500 ft/min', 'increase climb or descent'], ['below 1000 ft', 'above the ground: TA only, no RA'], ['14 NM', 'reliable surveillance range of TCAS II'],
+    ['1500 ft/min', 'climb or descend RA'], ['2500 ft/min', 'increase climb or descent'], ['below 1000 ft', 'above the ground: TA only, no RA'], ['35–40 NM', 'typical detection range of TCAS II'],
     ['about 60 s', 'EGPWS caution: CAUTION TERRAIN'], ['about 30 s', 'EGPWS warning: TERRAIN, TERRAIN, PULL UP'], ['500 ft · 190 kt', 'Mode 4: TOO LOW, GEAR'], ['1.3 dots · 1000 ft', 'Mode 5: GLIDESLOPE (soft)'],
   ].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('');
   $('#slTab').innerHTML = '<thead><tr><th>Own altitude</th><th>Tau TA</th><th>Tau RA</th><th>ZTHR RA</th><th>ALIM</th></tr></thead><tbody>' + [
