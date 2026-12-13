@@ -180,6 +180,7 @@ function placeCraft() {
   const td = RUN.kind === 'ldg' ? RUN.E.find(e => e.k === 'td') : null;
   for (const m of SMOKE) { if (!td) { m.s.visible = false; continue; } const u = S.t - td.t - m.k * 0.05; if (u < 0 || u > 2.2) { m.s.visible = false; continue; }
     m.s.visible = true; const sx = td.x + 0.4 - u * 6 - m.k * 1.5; m.s.position.set(sx + 0, 0.6 + u * 1.2, m.sd * (3.37 + u * 0.8)); m.s.scale.setScalar(1.2 + u * 3.2); m.s.material.opacity = 0.75 * (1 - u / 2.2); }
+  setWet(RUN.kind === 'ldg' ? S.lwet : S.c.wet); placeSpray(s);
   // geflogener Weg
   if (Math.abs(doneT - S.t) > 0.04) { doneT = S.t; tubeGeo(trPath(RUN.tr, S.t), pathDone.geometry); }
 }

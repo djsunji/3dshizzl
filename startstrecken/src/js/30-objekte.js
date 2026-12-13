@@ -3,11 +3,16 @@
 // Steigsegmente, Nettobahn, Hindernisraum und der Abstand über dem Mast.
 const craft = new T.Group(); craft.rotation.order = 'YZX'; scene.add(craft);
 const body = new T.Group(); craft.add(body);
-let E195 = null; const FANS = [];
+let E195 = null; const FANS = [], ACL = [], ACLB = [];
 const PITCH0 = -0.56 * DEG;
 try {
   E195 = window.makeE195(T, renderer);
-  E195.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; if (c.isMesh) { c.castShadow = true; } });
+  E195.ROOT.traverse(c => {
+    if (c.isSprite && c.userData && /^(nav|strobe|land|beaconT|beaconB)$/.test(c.userData.kind)) { ACL.push(c); c.material.toneMapped = false; c.material.depthWrite = false; }
+    else if (c.userData && c.userData.kind === 'beam') { ACLB.push(c); c.material.opacity = 0.22; c.visible = false; }
+    else if (c.isSprite) c.visible = false;
+    if (c.isMesh) { c.castShadow = true; } });
+  if (E195.G && E195.G.glow) E195.G.glow.visible = true;
   // Hauptfahrwerk (Station 20,26 m, Reifen unten 0,15 m) in den Ursprung
   E195.ROOT.position.set(-(20.75 - 20.26), -0.15, 0);
   body.add(E195.ROOT);
@@ -105,3 +110,50 @@ const mastLab = label('dim', () => W(RW.obs.x, OBS_TOP * 0.55, RW.obs.z + 30), (
 const domLab = label('dim', () => W(RW.obs.x - 1500, 2, 330), () => S.mode === 'climb' && S.dom && domM.visible, 4); setLabel(domLab, 'Obstacle domain <small>widens by 12.5 % each side</small>', '#f2a516');
 // Landung: 50-ft-Schranke über der Schwelle, Aufsetzpunkt, Halt
 const ldgLab = label('v', () => W(RW.thr, 50 * FT + 8, 0), () => S.mode === 'ldg', 1);
+
+/* ---------- Lichter am Flugzeug ---------- */
+// Positionslichter (rot links, grün rechts, weiss hinten), Blitzlichter, rote Drehlichter oben und unten, Landelichter.
+// Nachts dazu ein Scheinwerferkegel auf die Piste.
+const llTex = cnvT(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,236,200,0.75)'); g.addColorStop(0.45, 'rgba(255,226,180,0.32)'); g.addColorStop(1, 'rgba(255,220,170,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }, false);
+const LLS = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: llTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -36 }));
+LLS.rotation.order = 'YXZ'; LLS.renderOrder = 8; LLS.visible = false; scene.add(LLS);
+function acLights(time) {
+  const d = U.uDark.value > 0.5, s = cur, onRwy = !!s, land = !!s && (s.h < 900 * FT || RUN.kind !== 'climb');
+  const ph = time % 1.2, strobe = (ph < 0.05) || (ph > 0.15 && ph < 0.2), b = time % 1.0;
+  for (const c of ACL) { const k = c.userData.kind, z = c.userData.size || 1; let sc = 0.001;
+    if (k === 'nav') sc = z * (d ? 1.25 : 0.55);
+    else if (k === 'land') sc = land ? (d ? 3.2 : 1.5) : 0.001;
+    else if (k === 'strobe') sc = onRwy && strobe ? (d ? 6 : 3) : 0.001;
+    else if (k === 'beaconT') sc = b < 0.12 ? (d ? 3.4 : 1.6) : 0.001;
+    else if (k === 'beaconB') sc = b > 0.5 && b < 0.62 ? (d ? 3.4 : 1.6) : 0.001;
+    c.scale.setScalar(sc); }
+  const hh = s ? s.h : 999, k = d && land ? clamp(1 - hh / 70, 0, 1) : 0;
+  LLS.visible = k > 0.01; if (LLS.visible) { const ya = craft.rotation.y; LLS.position.set(craft.position.x + Math.cos(ya) * 95, 0.15, craft.position.z - Math.sin(ya) * 95); LLS.rotation.set(-Math.PI / 2, ya, 0, 'YXZ'); LLS.rotation.set(0, ya, 0); LLS.rotateX(-Math.PI / 2); LLS.scale.set(150, 42, 1); LLS.material.opacity = k; }
+}
+/* ---------- Nasse Piste: glänzender Belag, Gischt hinter den Rädern, Himmel bedeckt ---------- */
+const SPRAY = [];
+for (let i = 0; i < 42; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, opacity: 0, color: 0xdfe6ee })); s.visible = false; scene.add(s); SPRAY.push({ s, sd: i % 3 - 1, k: Math.floor(i / 3) }); }
+const RM0 = new Map([[RM.rwy, 0xffffff], [RM.stp, 0xb9b3a2], [RM.twy, 0xd8d8d8], [RM.sh, 0x6d6f70]]);
+let wetNow = null;
+function setWet(w) {
+  w = !!w; if (w === wetNow) return; wetNow = w;
+  for (const [m, c] of RM0) { m.color.set(c); if (w) m.color.multiplyScalar(0.62); m.roughness = w ? 0.2 : 0.92; m.metalness = w ? 0.1 : 0; m.envMapIntensity = w ? 1.7 : 1; m.needsUpdate = true; }
+  RM.white.roughness = RM.yel.roughness = w ? 0.3 : 0.8;
+  U.uCov.value = w ? 0.66 : 0.34;
+  sunL.intensity = TH.sun * (w ? 0.45 : 1); hemiL.intensity = TH.hemi * (w ? 1.12 : 1);
+  skyU.uTop.value.set(TH.top).lerp(new T.Color(U.uDark.value > 0.5 ? '#0b0f1a' : '#7d8ba0'), w ? 0.7 : 0);
+  dirty = true;
+}
+themeHooks.push(() => { const w = wetNow; wetNow = null; setWet(w); });
+function placeSpray(s) {
+  const wet = RUN.kind === 'ldg' ? S.lwet : S.c.wet, on = wet && s && s.h < 0.3 && s.gs > 12;
+  const k0 = on ? clamp((s.gs - 12) / 45, 0, 1) : 0, ph = (S.t * 28) % 2.4;
+  for (const p of SPRAY) {
+    if (!k0) { p.s.visible = false; continue; }
+    const back = p.k * 2.4 + ph, nose = p.sd === 0, x0 = nose ? 16.3 : -0.6;
+    const zz = (s.z || 0) + (nose ? 0 : p.sd * (3.37 + p.k * 0.32));
+    p.s.visible = true; p.s.position.set(s.x + x0 - back - 1.5, 0.5 + p.k * (nose ? 0.12 : 0.22), zz);
+    p.s.scale.setScalar((nose ? 1.6 : 2.4) + p.k * (nose ? 0.7 : 1.15));
+    p.s.material.opacity = k0 * (nose ? 0.55 : 0.85) * (1 - p.k / 15);
+  }
+}

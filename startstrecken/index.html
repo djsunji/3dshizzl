@@ -1302,20 +1302,30 @@ function forestAt(x, z) {
 for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) forest[j * FW + i] = forestAt(TX0 + (i + 0.5) / FW * (TX1 - TX0), TZ0 + (j + 0.5) / FH * (TZ1 - TZ0)) * 255;
 const forestTex = new T.DataTexture(forest, FW, FH, T.RedFormat, T.UnsignedByteType); forestTex.magFilter = T.LinearFilter; forestTex.minFilter = T.LinearFilter; forestTex.needsUpdate = true;
 
-const U = { uSun: { value: SUN }, uFogC: { value: new T.Color() }, uFogD: { value: 0.00006 }, uDark: { value: 0 }, uExh: { value: 1 } };
-const terrU = { tForest: { value: forestTex }, uRect: { value: new T.Vector4(TX0, TZ0, 1 / (TX1 - TX0), 1 / (TZ1 - TZ0)) }, uSun: U.uSun, uFogC: U.uFogC, uFogD: U.uFogD, uDark: U.uDark,
+const U = { uSun: { value: SUN }, uFogC: { value: new T.Color() }, uFogD: { value: 0.00006 }, uDark: { value: 0 }, uExh: { value: 1 }, uCov: { value: 0.42 }, uCB: { value: 2300 } };
+const terrU = { tForest: { value: forestTex }, uRect: { value: new T.Vector4(TX0, TZ0, 1 / (TX1 - TX0), 1 / (TZ1 - TZ0)) }, uSun: U.uSun, uFogC: U.uFogC, uFogD: U.uFogD, uDark: U.uDark, uCov: U.uCov, uCB: U.uCB,
   uHor: { value: new T.Color() }, uTop: { value: new T.Color() } };
 const NOISE_GLSL = `
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), u.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), u.x), u.y); }
 float fb(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ s += a * vn(p); p = p * 2.03 + 11.7; a *= 0.5; } return s / 0.9375; }`;
+// Schönwetter-Cumulus (bei nasser Piste fast bedeckt): Dichte an einem Punkt der Wolkenebene (m)
+const CLOUD_GLSL = `
+uniform float uCov; uniform float uCB;
+float cloudD(vec2 p){
+  float n = fb(p / 1300.0 + vec2(3.7, 1.3)) * 0.8 + fb(p / 5200.0 - 2.3) * 0.2;
+  float d = smoothstep(1.0 - uCov, 1.0 - uCov + 0.1, n);
+  d *= 0.55 + 0.6 * fb(p / 260.0 + 7.1);
+  return clamp(d, 0.0, 1.0);
+}`;
 const terrMat = new T.ShaderMaterial({
   uniforms: terrU, toneMapped: false,
   vertexShader: 'varying vec3 vW; varying vec3 vN; varying vec3 vP;\nvoid main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vP = position; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }',
   fragmentShader: `uniform sampler2D tForest; uniform vec4 uRect; uniform vec3 uSun; uniform vec3 uFogC; uniform float uFogD; uniform float uDark; uniform vec3 uHor; uniform vec3 uTop;
 varying vec3 vW; varying vec3 vN; varying vec3 vP;
 ${NOISE_GLSL}
+${CLOUD_GLSL}
 void main(){
   vec2 p = vP.xz; float hgt = vP.y;
   // Felder: gedrehte Raster mit Zufallsgrössen, je Feld eine Frucht
@@ -1343,12 +1353,14 @@ void main(){
   c = mix(c, c * 0.88 + vec3(0.03, 0.02, 0.0), 1.0 - smoothstep(0.0, 2.0, edge)); // Ackergrenzen
   // Flugplatz: gemähtes Gras mit Streifen
   float apt = (1.0 - smoothstep(330.0, 380.0, abs(p.y + 40.0))) * (1.0 - smoothstep(-1300.0, -1180.0, -p.x)) * (1.0 - smoothstep(3250.0, 3380.0, p.x));
-  vec3 grass = vec3(0.40, 0.56, 0.24) * (0.92 + 0.12 * step(0.5, fract(p.y / 24.0))) * (0.9 + 0.2 * vn(p / 25.0));
+  vec3 grass = vec3(0.40, 0.56, 0.24) * (0.95 + 0.06 * smoothstep(0.35, 0.65, abs(fract(p.y / 24.0) - 0.5) * 2.0)) * (0.86 + 0.16 * vn(p / 25.0) + 0.08 * vn(p / 3.0));
   c = mix(c, grass, apt);
   // Wald
   float fo = texture2D(tForest, vec2((p.x - uRect.x) * uRect.z, (p.y - uRect.y) * uRect.w)).r;
   float fd = smoothstep(0.35, 0.6, fo + (vn(p / 60.0) - 0.5) * 0.35);
-  vec3 wood = vec3(0.16, 0.28, 0.13) * (0.7 + 0.6 * vn(p / 9.0)) + vec3(0.03, 0.02, 0.0) * vn(p / 300.0);
+  float cr = vn(p / 5.0) * 0.6 + vn(p / 13.0) * 0.4;
+  vec3 wood = mix(vec3(0.12, 0.21, 0.10), vec3(0.27, 0.39, 0.18), cr) * (0.85 + 0.3 * vn(p / 70.0)) + vec3(0.05, 0.03, 0.0) * smoothstep(0.6, 0.9, vn(p / 260.0));
+  wood *= 0.8 + 0.2 * smoothstep(0.35, 0.75, fo);
   c = mix(c, wood, fd);
   // Felsen und Schnee in den Bergen
   float rock = smoothstep(0.55, 0.8, 1.0 - vN.y) * smoothstep(400.0, 700.0, hgt);
@@ -1358,6 +1370,9 @@ void main(){
   // Licht
   vec3 N = normalize(vN);
   float lit = 0.5 + 0.72 * max(dot(N, uSun), 0.0);
+  vec2 sp = vP.xz + uSun.xz / max(uSun.y, 0.25) * (uCB - hgt);
+  float csh = cloudD(sp) * (1.0 - uDark) * smoothstep(1300.0, 2600.0, length((vP.xz - vec2(1150.0, -120.0)) * vec2(0.62, 1.0)));
+  lit *= 1.0 - 0.34 * csh;
   c *= lit;
   c = mix(c, c * vec3(0.28, 0.32, 0.46) + vec3(0.004, 0.006, 0.014), uDark);
   // Dunst
@@ -1371,12 +1386,14 @@ void main(){
 const terrain = new T.Mesh(terrGeo, terrMat); terrain.frustumCulled = false; terrain.receiveShadow = false; world.add(terrain);
 
 /* ---------- Himmel ---------- */
-const skyU = { uTop: { value: new T.Color() }, uHor: { value: new T.Color() }, uBot: { value: new T.Color() }, uSunC: { value: new T.Color() }, uGlow: { value: new T.Color() }, uSun: U.uSun, uDark: U.uDark };
+const skyU = { uTop: { value: new T.Color() }, uHor: { value: new T.Color() }, uBot: { value: new T.Color() }, uSunC: { value: new T.Color() }, uGlow: { value: new T.Color() }, uSun: U.uSun, uDark: U.uDark, uCov: U.uCov, uCB: U.uCB, uCam: { value: new T.Vector3() } };
 const sky = new T.Mesh(new T.SphereGeometry(1, 64, 32), new T.ShaderMaterial({
   uniforms: skyU, side: T.BackSide, depthWrite: false, depthTest: false, toneMapped: false,
   vertexShader: 'varying vec3 vD;\nvoid main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position * 10.0, 1.0); gl_Position = p.xyww; }',
-  fragmentShader: `uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uBot; uniform vec3 uSunC; uniform vec3 uGlow; uniform vec3 uSun; uniform float uDark;
+  fragmentShader: `uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uBot; uniform vec3 uSunC; uniform vec3 uGlow; uniform vec3 uSun; uniform float uDark; uniform vec3 uCam;
 varying vec3 vD;
+${NOISE_GLSL}
+${CLOUD_GLSL}
 float hash(vec3 p){ p = fract(p * 0.3183099 + vec3(0.11, 0.23, 0.37)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 void main(){
   vec3 d = normalize(vD); float h = d.y;
@@ -1386,10 +1403,26 @@ void main(){
   vec2 xz = d.xz + vec2(1e-4);
   c += uGlow * exp(-abs(h) * 7.0) * (0.25 + 0.75 * max(dot(normalize(xz), normalize(uSun.xz * -1.0 + vec2(0.0, 0.0))), 0.0));
   if (uDark > 0.5 && h > 0.04) { float st = step(0.9983, hash(floor(d * 420.0))); c += vec3(0.85) * st * smoothstep(0.05, 0.35, h); }
+  // Wolken: Ebene in uCB m Höhe, von unten gesehen; zur Sonne hin heller, dicke Stellen unten grau
+  if (h > 0.0 && uCam.y < uCB - 50.0) {
+    float t = (uCB - uCam.y) / max(h, 0.015);
+    vec2 cp = uCam.xz + d.xz * t;
+    float cd = cloudD(cp) * (1.0 - smoothstep(22000.0, 95000.0, t));
+    if (cd > 0.001) {
+      float th = cloudD(cp + uSun.xz * 420.0);
+      float sf = pow(max(dot(d, uSun), 0.0), 4.0);
+      vec3 cc = mix(vec3(0.60, 0.64, 0.71), vec3(1.0, 0.985, 0.96), clamp(0.82 - th * 0.55 - cd * 0.25 + sf * 0.5, 0.0, 1.0));
+      cc += uSunC * pow(max(dot(d, uSun), 0.0), 12.0) * (1.0 - cd) * 0.6;
+      cc = mix(cc, uHor, smoothstep(6000.0, 60000.0, t) * 0.8);
+      cc = mix(cc, vec3(0.07, 0.075, 0.11) + uGlow * 0.22 * exp(-h * 5.0), uDark);
+      c = mix(c, cc, cd * 0.94);
+    }
+  }
   gl_FragColor = vec4(c, 1.0);
 }`,
 }));
 sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
+sky.onBeforeRender = (r, sc, cam) => skyU.uCam.value.copy(cam.position);
 
 /* ---------- Leinwand-Texturen ---------- */
 function cnvT(w, h, f, srgb) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); if (srgb !== false) t.encoding = T.sRGBEncoding; return t; }
@@ -1407,7 +1440,7 @@ const TXR = {
 /* ---------- Flächen am Boden (Piste, Rollwege, Markierungen) ---------- */
 // Schichten über dem Gelände mit polygonOffset (k höher = weiter oben)
 const flat = (c, k, o) => { const m = new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.92, metalness: 0, polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -4 * k }, o || {})); m.userData.ro = k; return m; };
-const RM = { sh: flat(0x6d6f70, 2, { map: TXR.conc }), rwy: flat(0xffffff, 3, { map: TXR.asph }), twy: flat(0xd8d8d8, 3, { map: TXR.asph }), apron: flat(0xffffff, 3, { map: TXR.conc }), rub: flat(0xffffff, 4, { map: TXR.rub, transparent: true, depthWrite: false }),
+const RM = { sh: flat(0x6d6f70, 2, { map: TXR.conc }), rwy: flat(0xffffff, 3, { map: TXR.asph }), twy: flat(0xd8d8d8, 3, { map: TXR.asph }), apron: flat(0x5f5e5a, 3, { map: TXR.conc }), rub: flat(0xffffff, 4, { map: TXR.rub, transparent: true, depthWrite: false }),
   white: flat(0xd9d7d0, 5, { roughness: 0.85 }), yel: flat(0xf3c316, 5, { roughness: 0.75 }), stp: flat(0xb9b3a2, 3, { map: TXR.asph }) };
 function quads(q, mat, s, y) { // Vierecke in der Ebene (x, z in m) auf Höhe y, nach oben gerichtet
   const p = [], u = [], t = (a, b, c) => { if ((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) < 0) [b, c] = [c, b]; for (const v of [a, b, c]) { p.push(v[0], y || 0, v[1]); u.push(v[0] * s, v[1] * s); } };
@@ -1434,7 +1467,7 @@ function glowMat(size, minPx, maxPx) {
   return m;
 }
 const LIGHTK = { value: 1 };
-const LM = glowMat(3.2, 2.2, 14), PAM = glowMat(5, 3, 18);
+const LM = glowMat(4.2, 2.4, 17), PAM = glowMat(5.5, 3, 20);
 function pts(list, mat) { const n = list.length, p = new Float32Array(n * 3), c = new Float32Array(n * 3), k = new T.Color();
   list.forEach((l, i) => { p.set([l[0], l[1], l[2]], 3 * i); k.setHex(l[3]); c.set([k.r, k.g, k.b], 3 * i); });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3));
@@ -1501,9 +1534,8 @@ function pts(list, mat) { const n = list.length, p = new Float32Array(n * 3), c 
   const g = airport, TZ = RW.twZ, TW = 23; let q = [];
   rc(q, -80, RW.L + 80, TZ - TW / 2, TZ + TW / 2);
   for (const x of [-40, 700, 1500, RW.L + 40]) rc(q, x - TW / 2, x + TW / 2, TZ, -RW.H - 7);
-  rc(q, 780, 1520, TZ - TW / 2 - 200, TZ - TW / 2); // Vorfeld
   g.add(quads(q, RM.twy, 1 / 24));
-  q = []; rc(q, 800, 1500, TZ - 230, TZ - 212); g.add(quads(q, RM.apron, 1 / 30));
+  q = []; rc(q, 780, 1520, TZ - 247, TZ - TW / 2); g.add(quads(q, RM.apron, 1 / 30)); // Vorfeld bis ans Terminal
   // gelbe Linien: Achsen und Haltelinien vor der Piste
   q = [];
   rc(q, -80, RW.L + 80, TZ - 0.08, TZ + 0.08);
@@ -1513,7 +1545,6 @@ function pts(list, mat) { const n = list.length, p = new Float32Array(n * 3), c 
     for (const o of [0, 0.9]) rc(q, x - TW / 2, x + TW / 2, hz - o - 0.15, hz - o + 0.15);
     for (let d = x - TW / 2; d < x + TW / 2; d += 1.8) for (const o of [2.4, 3.3]) rc(q, d, d + 0.9, hz - o - 0.15, hz - o + 0.15);
   }
-  for (let i = 0; i < 7; i++) { const x = 850 + i * 95; sg(q, x, TZ - TW / 2, x, TZ - 200, 0.16); } // Standplätze
   g.add(quads(q, RM.yel, 0.025, 0.01));
   // Rollweg: blaue Ränder, grüne Achse
   const LT = [];
@@ -1530,25 +1561,12 @@ const BLD = { wall: mS(0x6a655c), dark: mS(0x2e3640), glass: mS(0x1d2a3a, { roug
 BLD.win = mS(0xffffff, { map: TXR.win, roughness: 0.4 }); TXR.win.wrapS = T.RepeatWrapping;
 {
   const g = airport, TZ = RW.twZ;
-  // Terminal mit Glasband und Fluggastbrücken
-  box(g, 640, 16, 46, BLD.wall, 1150, 0, TZ - 270);
-  { const m = box(g, 642, 6, 47, BLD.glass, 1150, 6, TZ - 270); const gw = new T.Mesh(new T.PlaneGeometry(640, 9), BLD.win); gw.material.map.repeat.set(40, 1); gw.position.set(1150, 9, TZ - 270 + 23.6); g.add(gw); }
-  for (let i = 0; i < 9; i++) box(g, 14, 3, 10, BLD.hang, 900 + i * 62, 17, TZ - 275 + (i % 2) * 8);
-  box(g, 600, 2, 40, BLD.roof, 1150, 16, TZ - 270);
-  for (let i = 0; i < 4; i++) { const m = box(g, 4, 4, 34, BLD.wall, 900 + i * 190, 3.5, TZ - 230); m.material = mS(0x9aa0a6); }
   // Turm
   const tw = new T.Group(); tw.position.set(1640, 0, TZ - 245); g.add(tw);
   const sh = new T.Mesh(new T.CylinderGeometry(3.2, 4, 38, 20), BLD.wall); sh.position.y = 19; sh.castShadow = true; tw.add(sh);
   const cab = new T.Mesh(new T.CylinderGeometry(7.5, 6, 6, 8), BLD.glass); cab.position.y = 41; tw.add(cab);
   const cr = new T.Mesh(new T.CylinderGeometry(8, 8, 1.4, 8), BLD.roof); cr.position.y = 44.6; tw.add(cr);
   const ant = new T.Mesh(new T.CylinderGeometry(0.15, 0.15, 8, 6), BLD.red); ant.position.y = 49; tw.add(ant);
-  // Hangars mit Bogendach
-  for (const x of [280, 470]) {
-    const hg = new T.Group(); hg.position.set(x, 0, TZ - 150); g.add(hg);
-    const b = new T.Mesh(new T.BoxGeometry(150, 14, 80), BLD.hang); b.position.y = 7; b.castShadow = b.receiveShadow = true; hg.add(b);
-    const r = new T.Mesh(new T.CylinderGeometry(75, 75, 80, 40, 1, false, -0.46, 0.92), BLD.hang); r.rotation.x = Math.PI / 2; r.rotation.z = Math.PI / 2 * 0; r.position.y = 14 - 75 * Math.cos(0.46); r.rotation.set(Math.PI / 2, 0, 0); hg.add(r);
-    const d = new T.Mesh(new T.PlaneGeometry(130, 12), BLD.dark); d.position.set(0, 7, 40.1); hg.add(d);
-  }
   // Gleitwegsender rechts der Aufsetzzone, Landekurssender hinter dem Stopway, Windsack
   const gs = new T.Group(); gs.position.set(RW.thr + 300, 0, RW.H + 120); g.add(gs);
   for (let i = 0; i < 4; i++) { const p = new T.Mesh(new T.CylinderGeometry(0.4, 0.4, 4, 8), i % 2 ? BLD.white : BLD.red); p.position.y = 2 + i * 4; gs.add(p); }
@@ -1574,7 +1592,6 @@ function makeJet(len, tail) {
   for (const z of [-5.8, 5.8]) cyl(0.95 * s, 0.8 * s, 4 * s, drk, 1 * s, 1.5 * s, z * s);
   return o;
 }
-[[895, '#2f6fe4'], [1085, '#d6362c'], [1275, '#0e9f9a']].forEach(([x, c]) => { const j = makeJet(38, c); j.rotation.y = Math.PI / 2; j.position.set(x + 47, 0, RW.twZ - 185); airport.add(j); });
 
 /* ---------- Hügel mit Sendemast ---------- */
 const mast = new T.Group(); world.add(mast);
@@ -1622,8 +1639,8 @@ world.add(mastLights);
     const a = rnd() * TAU, r = Math.sqrt(rnd()) * (60 + n * 4), x = vx + Math.cos(a) * r, z = vz + Math.sin(a) * r, y = hAtGround(x, z);
     const w = 9 + rnd() * 8, d = 8 + rnd() * 6, h = 5 + rnd() * 4;
     Q.setFromAxisAngle(V(0, 1, 0), Math.round(rnd() * 4) * Math.PI / 2 + (rnd() - 0.5) * 0.3); Sc.set(w, h, d); Ps.set(x, y, z); M.compose(Ps, Q, Sc);
-    IH.setMatrixAt(nh, M); col.setHSL(0.1, 0.12, 0.82 + rnd() * 0.12); IH.setColorAt(nh, col);
-    Sc.set(w * 1.05, h * 0.8, d * 1.1); M.compose(Ps, Q, Sc); IR.setMatrixAt(nh, M); col.setHSL(0.03 + rnd() * 0.03, 0.45, 0.32 + rnd() * 0.1); IR.setColorAt(nh, col);
+    IH.setMatrixAt(nh, M); col.setHSL(0.07 + rnd() * 0.07, 0.16 + rnd() * 0.12, 0.42 + rnd() * 0.12); IH.setColorAt(nh, col);
+    Sc.set(w * 1.05, h * 0.8, d * 1.1); M.compose(Ps, Q, Sc); IR.setMatrixAt(nh, M); if (rnd() < 0.8) col.setHSL(0.02 + rnd() * 0.03, 0.5, 0.2 + rnd() * 0.08); else col.setHSL(0.6, 0.06, 0.16 + rnd() * 0.06); IR.setColorAt(nh, col);
     if (rnd() < 0.6) WL.push([x + (rnd() - 0.5) * 6, y + 2.5, z + (rnd() - 0.5) * 6, 0xffc070]);
     nh++;
   }
@@ -1749,11 +1766,16 @@ function applyTheme() {
 // Steigsegmente, Nettobahn, Hindernisraum und der Abstand über dem Mast.
 const craft = new T.Group(); craft.rotation.order = 'YZX'; scene.add(craft);
 const body = new T.Group(); craft.add(body);
-let E195 = null; const FANS = [];
+let E195 = null; const FANS = [], ACL = [], ACLB = [];
 const PITCH0 = -0.56 * DEG;
 try {
   E195 = window.makeE195(T, renderer);
-  E195.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; if (c.isMesh) { c.castShadow = true; } });
+  E195.ROOT.traverse(c => {
+    if (c.isSprite && c.userData && /^(nav|strobe|land|beaconT|beaconB)$/.test(c.userData.kind)) { ACL.push(c); c.material.toneMapped = false; c.material.depthWrite = false; }
+    else if (c.userData && c.userData.kind === 'beam') { ACLB.push(c); c.material.opacity = 0.22; c.visible = false; }
+    else if (c.isSprite) c.visible = false;
+    if (c.isMesh) { c.castShadow = true; } });
+  if (E195.G && E195.G.glow) E195.G.glow.visible = true;
   // Hauptfahrwerk (Station 20,26 m, Reifen unten 0,15 m) in den Ursprung
   E195.ROOT.position.set(-(20.75 - 20.26), -0.15, 0);
   body.add(E195.ROOT);
@@ -1851,6 +1873,234 @@ const mastLab = label('dim', () => W(RW.obs.x, OBS_TOP * 0.55, RW.obs.z + 30), (
 const domLab = label('dim', () => W(RW.obs.x - 1500, 2, 330), () => S.mode === 'climb' && S.dom && domM.visible, 4); setLabel(domLab, 'Obstacle domain <small>widens by 12.5 % each side</small>', '#f2a516');
 // Landung: 50-ft-Schranke über der Schwelle, Aufsetzpunkt, Halt
 const ldgLab = label('v', () => W(RW.thr, 50 * FT + 8, 0), () => S.mode === 'ldg', 1);
+
+/* ---------- Lichter am Flugzeug ---------- */
+// Positionslichter (rot links, grün rechts, weiss hinten), Blitzlichter, rote Drehlichter oben und unten, Landelichter.
+// Nachts dazu ein Scheinwerferkegel auf die Piste.
+const llTex = cnvT(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,236,200,0.75)'); g.addColorStop(0.45, 'rgba(255,226,180,0.32)'); g.addColorStop(1, 'rgba(255,220,170,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }, false);
+const LLS = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: llTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -9, polygonOffsetUnits: -36 }));
+LLS.rotation.order = 'YXZ'; LLS.renderOrder = 8; LLS.visible = false; scene.add(LLS);
+function acLights(time) {
+  const d = U.uDark.value > 0.5, s = cur, onRwy = !!s, land = !!s && (s.h < 900 * FT || RUN.kind !== 'climb');
+  const ph = time % 1.2, strobe = (ph < 0.05) || (ph > 0.15 && ph < 0.2), b = time % 1.0;
+  for (const c of ACL) { const k = c.userData.kind, z = c.userData.size || 1; let sc = 0.001;
+    if (k === 'nav') sc = z * (d ? 1.25 : 0.55);
+    else if (k === 'land') sc = land ? (d ? 3.2 : 1.5) : 0.001;
+    else if (k === 'strobe') sc = onRwy && strobe ? (d ? 6 : 3) : 0.001;
+    else if (k === 'beaconT') sc = b < 0.12 ? (d ? 3.4 : 1.6) : 0.001;
+    else if (k === 'beaconB') sc = b > 0.5 && b < 0.62 ? (d ? 3.4 : 1.6) : 0.001;
+    c.scale.setScalar(sc); }
+  const hh = s ? s.h : 999, k = d && land ? clamp(1 - hh / 70, 0, 1) : 0;
+  LLS.visible = k > 0.01; if (LLS.visible) { const ya = craft.rotation.y; LLS.position.set(craft.position.x + Math.cos(ya) * 95, 0.15, craft.position.z - Math.sin(ya) * 95); LLS.rotation.set(-Math.PI / 2, ya, 0, 'YXZ'); LLS.rotation.set(0, ya, 0); LLS.rotateX(-Math.PI / 2); LLS.scale.set(150, 42, 1); LLS.material.opacity = k; }
+}
+/* ---------- Nasse Piste: glänzender Belag, Gischt hinter den Rädern, Himmel bedeckt ---------- */
+const SPRAY = [];
+for (let i = 0; i < 42; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false, opacity: 0, color: 0xdfe6ee })); s.visible = false; scene.add(s); SPRAY.push({ s, sd: i % 3 - 1, k: Math.floor(i / 3) }); }
+const RM0 = new Map([[RM.rwy, 0xffffff], [RM.stp, 0xb9b3a2], [RM.twy, 0xd8d8d8], [RM.sh, 0x6d6f70]]);
+let wetNow = null;
+function setWet(w) {
+  w = !!w; if (w === wetNow) return; wetNow = w;
+  for (const [m, c] of RM0) { m.color.set(c); if (w) m.color.multiplyScalar(0.62); m.roughness = w ? 0.2 : 0.92; m.metalness = w ? 0.1 : 0; m.envMapIntensity = w ? 1.7 : 1; m.needsUpdate = true; }
+  RM.white.roughness = RM.yel.roughness = w ? 0.3 : 0.8;
+  U.uCov.value = w ? 0.66 : 0.34;
+  sunL.intensity = TH.sun * (w ? 0.45 : 1); hemiL.intensity = TH.hemi * (w ? 1.12 : 1);
+  skyU.uTop.value.set(TH.top).lerp(new T.Color(U.uDark.value > 0.5 ? '#0b0f1a' : '#7d8ba0'), w ? 0.7 : 0);
+  dirty = true;
+}
+themeHooks.push(() => { const w = wetNow; wetNow = null; setWet(w); });
+function placeSpray(s) {
+  const wet = RUN.kind === 'ldg' ? S.lwet : S.c.wet, on = wet && s && s.h < 0.3 && s.gs > 12;
+  const k0 = on ? clamp((s.gs - 12) / 45, 0, 1) : 0, ph = (S.t * 28) % 2.4;
+  for (const p of SPRAY) {
+    if (!k0) { p.s.visible = false; continue; }
+    const back = p.k * 2.4 + ph, nose = p.sd === 0, x0 = nose ? 16.3 : -0.6;
+    const zz = (s.z || 0) + (nose ? 0 : p.sd * (3.37 + p.k * 0.32));
+    p.s.visible = true; p.s.position.set(s.x + x0 - back - 1.5, 0.5 + p.k * (nose ? 0.12 : 0.22), zz);
+    p.s.scale.setScalar((nose ? 1.6 : 2.4) + p.k * (nose ? 0.7 : 1.15));
+    p.s.material.opacity = k0 * (nose ? 0.55 : 0.85) * (1 - p.k / 15);
+  }
+}
+
+/* ---- 35-flughafen.js ---- */
+// Flughafen in schön: Terminal mit Glasfassade (nachts beleuchtet), Fluggastbrücken, vier E195-E2 am Gate (aus Dejans Modell,
+// zu wenigen Zeichenaufrufen zusammengebacken), Bodenfahrzeuge, Vorfeld-Markierungen, Flutlichtmasten, Hangars mit Bogendach,
+// Rollhalte-Schilder. Alles am Boden in der Welt-Gruppe.
+
+/* ---------- Hilfen ---------- */
+// Weicher Kontaktschatten unter Gebäuden und Flugzeugen (die Sonnen-Schattenkarte reicht nur ums eigene Flugzeug)
+const softTex = cnvT(128, 128, x => { x.fillStyle = 'rgba(0,0,0,0)'; x.fillRect(0, 0, 128, 128); x.filter = 'blur(14px)'; x.fillStyle = 'rgba(0,0,0,0.55)'; x.fillRect(30, 30, 68, 68); x.filter = 'none'; }, false);
+const softMat = new T.MeshBasicMaterial({ map: softTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -24, toneMapped: false });
+function softShadow(x, z, w, d, k) { const m = new T.Mesh(new T.PlaneGeometry(w * 1.75, d * 1.75), k ? softMat.clone() : softMat); if (k) m.material.opacity = k; m.rotation.x = -Math.PI / 2; m.position.set(x + w * 0.08, 0.06, z - d * 0.06); m.renderOrder = 5; airport.add(m); return m; }
+// Ein Objekt mit vielen Teilen zu je einem Netz pro Material zusammenbacken (für die geparkten Flugzeuge)
+function bakeStatic(root) {
+  root.updateMatrixWorld(true);
+  // relativ zum Elternteil: die eigene Drehung und Lage des Modells bleiben drin
+  const inv = root.parent ? new T.Matrix4().copy(root.parent.matrixWorld).invert() : new T.Matrix4(), rel = new T.Matrix4(), by = new Map();
+  const vis = o => { for (let p = o; p && p !== root.parent; p = p.parent) if (!p.visible) return false; return true; };
+  root.traverse(o => {
+    if (!o.isMesh || Array.isArray(o.material) || !vis(o)) return;
+    const m = o.material; if (m.blending === T.AdditiveBlending || (m.transparent && m.opacity < 0.05)) return;
+    let g = o.geometry; if (!g.attributes.position) return;
+    g = g.index ? g.toNonIndexed() : g.clone(); if (!g.attributes.normal) g.computeVertexNormals();
+    rel.multiplyMatrices(inv, o.matrixWorld); g.applyMatrix4(rel);
+    if (!by.has(m)) by.set(m, []); by.get(m).push(g);
+  });
+  const out = new T.Group();
+  for (const [m, list] of by) {
+    let n = 0; for (const g of list) n += g.attributes.position.count;
+    const P = new Float32Array(n * 3), N = new Float32Array(n * 3), UV = new Float32Array(n * 2); let o3 = 0, o2 = 0;
+    for (const g of list) { const c = g.attributes.position.count; P.set(g.attributes.position.array.subarray(0, c * 3), o3); N.set(g.attributes.normal.array.subarray(0, c * 3), o3);
+      if (g.attributes.uv) UV.set(g.attributes.uv.array.subarray(0, c * 2), o2); o3 += c * 3; o2 += c * 2; g.dispose(); }
+    const bg = new T.BufferGeometry(); bg.setAttribute('position', new T.BufferAttribute(P, 3)); bg.setAttribute('normal', new T.BufferAttribute(N, 3)); bg.setAttribute('uv', new T.BufferAttribute(UV, 2));
+    const me = new T.Mesh(bg, m); me.castShadow = true; me.receiveShadow = true; out.add(me);
+  }
+  return out;
+}
+
+/* ---------- Terminal ---------- */
+const TERM = { x: 1150, z: RW.twZ - 267, w: 640, d: 40, front: RW.twZ - 247 };   // Vorderkante 437 m links der Pistenachse
+const facadeTex = cnvT(512, 128, (x, w, h) => {
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#8fa7c0'); g.addColorStop(0.45, '#4d6580'); g.addColorStop(1, '#23303f'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(255,255,255,${0.03 + rnd() * 0.06})`; x.fillRect(rnd() * w, 0, 8 + rnd() * 40, h); }
+  x.fillStyle = '#161d26'; for (let i = 0; i <= 16; i++) x.fillRect(i * 32 - 1.5, 0, 3, h); x.fillRect(0, 0, w, 5); x.fillRect(0, 62, w, 4); x.fillRect(0, h - 5, w, 5);
+});
+const facadeN = cnvT(512, 128, (x, w, h) => {
+  x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 16; i++) for (const [y0, y1] of [[5, 62], [66, 123]]) { const k = rnd(); x.fillStyle = k < 0.2 ? '#2a2012' : k < 0.7 ? '#b98a4a' : '#d9b27a'; x.fillRect(i * 32 + 1.5, y0, 29, y1 - y0); }
+});
+[facadeTex, facadeN].forEach(t => { t.wrapS = T.RepeatWrapping; t.repeat.set(TERM.w / 64, 1); });
+const FAC = mS(0xffffff, { map: facadeTex, emissiveMap: facadeN, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.18, metalness: 0.35, envMapIntensity: 1 });
+{
+  const g = airport, { x, z, w, d } = TERM, wall = mS(0x77726a), roof = mS(0x3a3e43, { roughness: 0.9 }), trim = mS(0xb7bbc0, { roughness: 0.5, metalness: 0.3 });
+  box(g, w, 14, d, wall, x, 0, z);
+  const f = new T.Mesh(new T.PlaneGeometry(w - 8, 11.5), FAC); f.position.set(x, 7.2, TERM.front + 0.08); g.add(f);
+  const fb = new T.Mesh(new T.PlaneGeometry(w - 8, 11.5), FAC); fb.rotation.y = Math.PI; fb.position.set(x, 7.2, z - d / 2 - 0.08); g.add(fb);
+  box(g, w + 6, 1.4, d + 6, trim, x, 14, z);             // Dachrand, leicht auskragend
+  box(g, w - 30, 0.3, d - 6, roof, x, 15.4, z);
+  box(g, w * 0.7, 5, 22, wall, x - 20, 15.4, z - 4);      // Oberes Geschoss mit Glasband
+  const f2 = new T.Mesh(new T.PlaneGeometry(w * 0.7 - 4, 3.6), FAC); f2.position.set(x - 20, 17.9, z + 7.08); g.add(f2);
+  box(g, w * 0.7 + 3, 0.8, 25, trim, x - 20, 20.4, z - 4);
+  for (let i = 0; i < 10; i++) box(g, 8 + rnd() * 8, 2.6, 6 + rnd() * 5, mS(0x8d9399, { metalness: 0.4, roughness: 0.5 }), x - 230 + i * 50 + rnd() * 10, 21.2, z - 4 + (rnd() - 0.5) * 8);
+  // Vordach über der Vorfahrt auf der Landseite
+  box(g, w * 0.5, 0.8, 12, trim, x, 6, z - d / 2 - 6);
+  softShadow(x, z, w, d, 0.9);
+}
+
+/* ---------- Standplätze mit Flugzeugen, Brücken und Fahrzeugen ---------- */
+const STANDS = [900, 1040, 1260, 1400];
+const STAND_Z = TERM.front + 29;                         // Mitte des geparkten Flugzeugs (Nase 8 m vor dem Terminal)
+{
+  const g = airport;
+  // Markierungen: gelbe Einfahrlinie mit Haltebalken, rote Sicherheitslinien
+  const red = flat(0xb8322a, 5, { roughness: 0.8 });
+  let q = [], qr = [];
+  const noseGearZ = STAND_Z - 16.3;
+  for (const sx of STANDS) {
+    sg(q, sx, RW.twZ - 11.5, sx, noseGearZ, 0.32);
+    rc(q, sx - 2.6, sx + 2.6, noseGearZ - 0.35, noseGearZ + 0.15);
+    for (const sd of [-1, 1]) rc(qr, sx + sd * 26 - 0.18, sx + sd * 26 + 0.18, TERM.front + 1, STAND_Z + 26);
+  }
+  rc(qr, 780, 1520, STAND_Z + 26, STAND_Z + 26.35);
+  g.add(quads(q, RM.yel, 0.025, 0.012)); g.add(quads(qr, red, 0.025, 0.012));
+  // Flugzeuge
+  let jet = null;
+  try { if (E195) { jet = bakeStatic(E195.ROOT); } } catch (e) { console.warn('bake', e); }
+  STANDS.forEach((sx, i) => {
+    const j = jet ? jet.clone() : makeJet(41.5, '#2f6fe4');
+    j.rotation.y = Math.PI / 2; j.position.set(sx, 0, STAND_Z); g.add(j);
+    const sh = new T.Mesh(new T.PlaneGeometry(40, 36), new T.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -20, toneMapped: false }));
+    sh.rotation.x = -Math.PI / 2; sh.rotation.z = Math.PI / 2; sh.position.set(sx + 2, 0.07, STAND_Z - 1); sh.renderOrder = 5; g.add(sh);
+  });
+  // Fluggastbrücke: Rotunde am Terminal, Tunnel, Kabine an der vorderen linken Tür
+  const bm = mS(0x9aa1a8, { roughness: 0.45, metalness: 0.4 }), bg = mS(0x2a3440, { roughness: 0.3, metalness: 0.3 }), wheel = mS(0x1c1f22);
+  for (const sx of STANDS) {
+    const r0 = V(sx - 15, 0, TERM.front + 3), door = V(sx - 3.4, 0, STAND_Z - 17.2);
+    const rot = new T.Mesh(new T.CylinderGeometry(2.6, 2.6, 4.2, 16), bm); rot.position.set(r0.x, 4.6, r0.z); rot.castShadow = true; g.add(rot);
+    const leg0 = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 2.6, 10), bm); leg0.position.set(r0.x, 1.3, r0.z); g.add(leg0);
+    const dir = door.clone().sub(r0), L = dir.length() - 3.2, ang = Math.atan2(dir.x, dir.z), hEnd = 3.5;
+    const tun = new T.Group(); tun.position.set(r0.x, 0, r0.z); tun.rotation.y = ang; g.add(tun);
+    const tb = new T.Mesh(new T.BoxGeometry(2.9, 2.9, L), bm); tb.position.set(0, (4.6 + hEnd) / 2, L / 2 + 2); tb.rotation.x = Math.atan2(4.6 - hEnd, L); tb.castShadow = true; tun.add(tb);
+    const gl = new T.Mesh(new T.BoxGeometry(2.95, 0.9, L * 0.9), bg); gl.position.copy(tb.position); gl.position.y += 0.4; gl.rotation.x = tb.rotation.x; tun.add(gl);
+    const cab = new T.Mesh(new T.BoxGeometry(3.6, 3.1, 3.2), bm); cab.position.set(0, hEnd, L + 3.4); cab.castShadow = true; tun.add(cab);
+    for (const sd of [-1, 1]) { const lg = new T.Mesh(new T.BoxGeometry(0.35, hEnd - 1.4, 0.35), bm); lg.position.set(sd * 1.1, (hEnd - 1.4) / 2, L * 0.72); tun.add(lg); const wh = new T.Mesh(new T.CylinderGeometry(0.45, 0.45, 0.4, 12), wheel); wh.rotation.z = Math.PI / 2; wh.position.set(sd * 1.1, 0.45, L * 0.72); tun.add(wh); }
+    softShadow(r0.x + dir.x * 0.5, r0.z + dir.z * 0.5, 4, L, 0.5);
+  }
+  // Bodenfahrzeuge: Schlepper, Gepäckband, Gepäckwagen, Tankwagen, Catering
+  const wht = mS(0xe9ecef, { roughness: 0.5 }), yel = mS(0xf2b705, { roughness: 0.5 }), dk = mS(0x23272c, { roughness: 0.7 }), blu = mS(0x2563eb, { roughness: 0.5 });
+  const veh = (x, z, w, h, d, m, ry) => { const o = new T.Group(); o.position.set(x, 0, z); o.rotation.y = ry || 0; g.add(o);
+    const b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.y = 0.45 + h / 2; b.castShadow = true; o.add(b);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const wh = new T.Mesh(new T.CylinderGeometry(0.38, 0.38, 0.3, 10), dk); wh.rotation.x = Math.PI / 2; wh.position.set(sx * w * 0.32, 0.38, sz * (d / 2)); o.add(wh); }
+    return o; };
+  STANDS.forEach((sx, i) => {
+    const t = veh(sx + 0.3, STAND_Z - 26.5, 2.2, 1.1, 4.2, yel); const c = new T.Mesh(new T.BoxGeometry(1.6, 1, 1.2), dk); c.position.set(0, 2.1, -1.2); t.add(c);   // Schlepper vor dem Bugrad
+    const bl = veh(sx + 4.6, STAND_Z + 6, 1.8, 0.9, 7, wht, 0.15); const belt = new T.Mesh(new T.BoxGeometry(1.2, 0.25, 8), dk); belt.position.set(0, 2.0, 1.2); belt.rotation.x = -0.24; bl.add(belt);
+    for (let k = 0; k < 3; k++) { const cart = veh(sx + 11 + k * 0.2, STAND_Z + 10 + k * 4.2, 1.6, 1.3, 3.2, k % 2 ? wht : mS(0xc9ced4)); }
+    if (i === 1 || i === 3) { const ft = veh(sx + 13, STAND_Z - 6, 2.5, 2.4, 9, wht, Math.PI / 2 + 0.1); const cb = new T.Mesh(new T.BoxGeometry(2.5, 1.8, 2.4), blu); cb.position.set(0, 1.4, 5.4); ft.add(cb); }
+    if (i === 0 || i === 2) { const ct = veh(sx - 9, STAND_Z + 12, 2.4, 3.2, 6.5, wht, 0.6); }
+  });
+  // Flutlichtmasten mit Lichtkegeln am Boden (nachts)
+  const poolTex = cnvT(128, 128, x => { const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,214,150,0.55)'); gr.addColorStop(0.5, 'rgba(255,200,130,0.22)'); gr.addColorStop(1, 'rgba(255,190,120,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); }, false);
+  const poolMat = new T.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -28 });
+  const ML = [], mm = mS(0x9aa0a6, { metalness: 0.5, roughness: 0.4 });
+  for (const mx of [830, 970, 1150, 1330, 1470]) {
+    const mz = RW.twZ - 20; const p = new T.Mesh(new T.CylinderGeometry(0.35, 0.55, 32, 8), mm); p.position.set(mx, 16, mz); p.castShadow = true; g.add(p);
+    const hd = new T.Mesh(new T.BoxGeometry(5, 1.2, 1.4), mm); hd.position.set(mx, 32.4, mz - 0.4); g.add(hd);
+    for (let k = -2; k <= 2; k++) ML.push([mx + k * 1.1, 32, mz - 1.2, 0xffe0b0]);
+    const pool = new T.Mesh(new T.PlaneGeometry(150, 150), poolMat); pool.rotation.x = -Math.PI / 2; pool.position.set(mx, 0.08, mz - 75); pool.renderOrder = 7; pool.userData.night = true; g.add(pool);
+  }
+  const ml = pts(ML, glowMat(3, 2, 12)); ml.userData.night = true; g.add(ml);
+}
+
+/* ---------- Hangars mit Bogendach und Werkstatt ---------- */
+const ribTex = cnvT(256, 64, (x, w, h) => { x.fillStyle = '#aeb5bd'; x.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 8) { x.fillStyle = 'rgba(40,46,54,0.45)'; x.fillRect(i, 0, 2, h); x.fillStyle = 'rgba(255,255,255,0.25)'; x.fillRect(i + 3, 0, 1, h); } for (let i = 0; i < 30; i++) { x.fillStyle = `rgba(60,50,40,${rnd() * 0.08})`; x.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 20, 2 + rnd() * 30); } });
+ribTex.wrapS = ribTex.wrapT = T.RepeatWrapping;
+const doorTex = cnvT(512, 64, (x, w, h) => { x.fillStyle = '#c3cbd3'; x.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 6) { x.fillStyle = 'rgba(30,40,52,0.35)'; x.fillRect(i, 0, 1.5, h); } x.fillStyle = '#2b3440'; for (let i = 0; i <= 8; i++) x.fillRect(i * w / 8 - 2, 0, 4, h); x.fillStyle = '#3b6fd0'; x.fillRect(0, 0, w, 5); });
+{
+  const g = airport;
+  function hangar(cx, cz, W, D, Hw, rise, open) {
+    const o = new T.Group(); o.position.set(cx, 0, cz); g.add(o);
+    const wallT = ribTex.clone(); wallT.needsUpdate = true; wallT.repeat.set(D / 16, 1);
+    const wm = mS(0x6d7680, { map: wallT, roughness: 0.6, metalness: 0.25 });
+    for (const sd of [-1, 1]) { const s = new T.Mesh(new T.PlaneGeometry(D, Hw), wm); s.rotation.y = sd * Math.PI / 2; s.position.set(sd * W / 2, Hw / 2, 0); s.castShadow = true; o.add(s); }
+    // Bogendach (Kreisbogen über die ganze Breite)
+    const a = Math.asin(Math.min(0.99, (W / 2) / ((W * W / 4 + rise * rise) / (2 * rise)))), R = (W * W / 4 + rise * rise) / (2 * rise);
+    const roofT = ribTex.clone(); roofT.needsUpdate = true; roofT.repeat.set(W / 10, D / 50);
+    const rm = mS(0x5c656e, { map: roofT, roughness: 0.42, metalness: 0.45, side: T.DoubleSide });
+    const rg = new T.CylinderGeometry(R, R, D, 64, 1, true, -a, 2 * a); const r = new T.Mesh(rg, rm); r.rotation.x = -Math.PI / 2; r.position.y = Hw - R * Math.cos(a); r.castShadow = true; o.add(r);
+    // Stirnwände: oben Bogenfeld, unten Tore (vorne, ein Tor offen) und Wand (hinten)
+    const sh = new T.Shape(); sh.moveTo(-W / 2, Hw); for (let i = 0; i <= 40; i++) { const t = -a + 2 * a * i / 40; sh.lineTo(R * Math.sin(t), Hw - R * Math.cos(a) + R * Math.cos(t)); } sh.lineTo(W / 2, Hw);
+    const gm = mS(0x7a838c, { map: wallT, roughness: 0.6, metalness: 0.25, side: T.DoubleSide });
+    for (const sd of [-1, 1]) { const ge = new T.Mesh(new T.ShapeGeometry(sh), gm); ge.position.z = sd * D / 2; o.add(ge); }
+    const back = new T.Mesh(new T.PlaneGeometry(W, Hw), wm); back.rotation.y = Math.PI; back.position.set(0, Hw / 2, -D / 2); o.add(back);
+    const dT = doorTex.clone(); dT.needsUpdate = true; dT.wrapS = T.RepeatWrapping; dT.repeat.set(W / 80, 1);
+    const dm = mS(0x8d96a0, { map: dT, roughness: 0.5, metalness: 0.3 });
+    const ow = open ? W * 0.3 : 0;
+    const door = new T.Mesh(new T.PlaneGeometry(W - ow, Hw), dm); door.position.set(ow / 2, Hw / 2, D / 2 + 0.05); o.add(door);
+    if (open) { const inn = new T.Mesh(new T.PlaneGeometry(ow, Hw), mS(0x0e1114, { roughness: 1 })); inn.position.set(-W / 2 + ow / 2, Hw / 2, D / 2 - 6); o.add(inn);
+      const fl = new T.Mesh(new T.PlaneGeometry(ow, 6), mS(0x4b4f54)); fl.rotation.x = -Math.PI / 2; fl.position.set(-W / 2 + ow / 2, 0.05, D / 2 - 3); o.add(fl);
+      const lamp = pts([...Array(6)].map((_, k) => [cx - W / 2 + 4 + k * (ow - 8) / 5, Hw - 1.5, cz + D / 2 - 7, 0xfff3dc]), glowMat(2, 1.5, 8)); lamp.userData.night = true; g.add(lamp); }
+    softShadow(cx, cz, W, D, 0.85);
+    return o;
+  }
+  hangar(300, RW.twZ - 150, 120, 80, 14, 11, true);
+  hangar(470, RW.twZ - 150, 90, 70, 12, 8, false);
+  // Werkstatt- und Feuerwehrgebäude
+  box(g, 60, 8, 24, mS(0x8a5a44), 640, 0, RW.twZ - 140); box(g, 62, 0.8, 26, mS(0x3a3e43), 640, 8, RW.twZ - 140);
+  { const fd = new T.Mesh(new T.PlaneGeometry(56, 6), mS(0xffffff, { map: doorTex })); fd.position.set(640, 3.2, RW.twZ - 127.9); g.add(fd); }
+  softShadow(640, RW.twZ - 140, 60, 24, 0.7);
+}
+
+/* ---------- Rollhalteort-Schilder (rot mit weisser Schrift) ---------- */
+{
+  const tex = cnvT(256, 64, (x, w, h) => { x.fillStyle = '#c8102e'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = '700 44px "Barlow Condensed", Arial Narrow, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('27 - 09', w / 2, h / 2 + 2); });
+  const sm = mS(0xffffff, { map: tex, roughness: 0.6 }), leg = mS(0x6b7178);
+  for (const xh of [-40, 700, 1500, RW.L + 40]) for (const sd of [-1, 1]) {
+    const o = new T.Group(); o.position.set(xh + sd * 17, 0, -RW.H - 67); o.rotation.y = 0; airport.add(o);
+    const b = new T.Mesh(new T.BoxGeometry(3.2, 0.8, 0.25), [leg, leg, leg, leg, sm, sm]); b.position.y = 1.0; o.add(b);
+    for (const k of [-1, 1]) { const l = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.6, 6), leg); l.position.set(k * 1.2, 0.3, 0); o.add(l); }
+  }
+}
+themeHooks.push(d => { FAC.emissiveIntensity = d ? 0.8 : 0; });
 
 /* ---- 40-ablauf.js ---- */
 // Abläufe: aus den Rechnungen die Spur für die Zeitleiste (Start, Steigflug, Landung), Marken und Zeichen im Bild,
@@ -2035,6 +2285,7 @@ function placeCraft() {
   const td = RUN.kind === 'ldg' ? RUN.E.find(e => e.k === 'td') : null;
   for (const m of SMOKE) { if (!td) { m.s.visible = false; continue; } const u = S.t - td.t - m.k * 0.05; if (u < 0 || u > 2.2) { m.s.visible = false; continue; }
     m.s.visible = true; const sx = td.x + 0.4 - u * 6 - m.k * 1.5; m.s.position.set(sx + 0, 0.6 + u * 1.2, m.sd * (3.37 + u * 0.8)); m.s.scale.setScalar(1.2 + u * 3.2); m.s.material.opacity = 0.75 * (1 - u / 2.2); }
+  setWet(RUN.kind === 'ldg' ? S.lwet : S.c.wet); placeSpray(s);
   // geflogener Weg
   if (Math.abs(doneT - S.t) > 0.04) { doneT = S.t; tubeGeo(trPath(RUN.tr, S.t), pathDone.geometry); }
 }
@@ -2619,7 +2870,7 @@ function tick(now) {
   // Höhen strecken (nur im Steigflug)
   if (Math.abs(EXH.v - EXH.to) > 0.001) { EXH.v = lerp(EXH.v, EXH.to, clamp(dt * 4, 0, 1)); if (Math.abs(EXH.v - EXH.to) < 0.01) EXH.v = EXH.to; world.scale.y = EXH.v; dirty = true; }
   const before = craft.position.clone();
-  placeCraft(); spinFans(dt); if (FANS.length) dirty = true;
+  placeCraft(); spinFans(dt); acLights(now / 1000); if (FANS.length) dirty = true;
   // Kameras, die dem Flugzeug folgen, gehen mit
   const delta = craft.position.clone().sub(before);
   if (S.view === 'cockpit') cockpitCam();
@@ -2657,7 +2908,7 @@ resize(); setMode('to', 0, 'over'); EXH.v = EXH.to; world.scale.y = EXH.v; syncU
 $('#load').classList.add('done');
 setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
-window.STR = { S, go, act, openLesson, setMode, setTime, syncUi, recompute, camera, controls, P, get RUN() { return RUN; }, get TO() { return TO; }, get cur() { return cur; }, E195: () => E195 };
+window.STR = { S, U, LLS, go, act, openLesson, setMode, setTime, syncUi, recompute, camera, controls, P, get RUN() { return RUN; }, get TO() { return TO; }, get cur() { return cur; }, E195: () => E195 };
 
 })();
 </script>

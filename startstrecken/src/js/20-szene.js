@@ -68,20 +68,30 @@ function forestAt(x, z) {
 for (let j = 0; j < FH; j++) for (let i = 0; i < FW; i++) forest[j * FW + i] = forestAt(TX0 + (i + 0.5) / FW * (TX1 - TX0), TZ0 + (j + 0.5) / FH * (TZ1 - TZ0)) * 255;
 const forestTex = new T.DataTexture(forest, FW, FH, T.RedFormat, T.UnsignedByteType); forestTex.magFilter = T.LinearFilter; forestTex.minFilter = T.LinearFilter; forestTex.needsUpdate = true;
 
-const U = { uSun: { value: SUN }, uFogC: { value: new T.Color() }, uFogD: { value: 0.00006 }, uDark: { value: 0 }, uExh: { value: 1 } };
-const terrU = { tForest: { value: forestTex }, uRect: { value: new T.Vector4(TX0, TZ0, 1 / (TX1 - TX0), 1 / (TZ1 - TZ0)) }, uSun: U.uSun, uFogC: U.uFogC, uFogD: U.uFogD, uDark: U.uDark,
+const U = { uSun: { value: SUN }, uFogC: { value: new T.Color() }, uFogD: { value: 0.00006 }, uDark: { value: 0 }, uExh: { value: 1 }, uCov: { value: 0.42 }, uCB: { value: 2300 } };
+const terrU = { tForest: { value: forestTex }, uRect: { value: new T.Vector4(TX0, TZ0, 1 / (TX1 - TX0), 1 / (TZ1 - TZ0)) }, uSun: U.uSun, uFogC: U.uFogC, uFogD: U.uFogD, uDark: U.uDark, uCov: U.uCov, uCB: U.uCB,
   uHor: { value: new T.Color() }, uTop: { value: new T.Color() } };
 const NOISE_GLSL = `
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), u.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), u.x), u.y); }
 float fb(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ s += a * vn(p); p = p * 2.03 + 11.7; a *= 0.5; } return s / 0.9375; }`;
+// Schönwetter-Cumulus (bei nasser Piste fast bedeckt): Dichte an einem Punkt der Wolkenebene (m)
+const CLOUD_GLSL = `
+uniform float uCov; uniform float uCB;
+float cloudD(vec2 p){
+  float n = fb(p / 1300.0 + vec2(3.7, 1.3)) * 0.8 + fb(p / 5200.0 - 2.3) * 0.2;
+  float d = smoothstep(1.0 - uCov, 1.0 - uCov + 0.1, n);
+  d *= 0.55 + 0.6 * fb(p / 260.0 + 7.1);
+  return clamp(d, 0.0, 1.0);
+}`;
 const terrMat = new T.ShaderMaterial({
   uniforms: terrU, toneMapped: false,
   vertexShader: 'varying vec3 vW; varying vec3 vN; varying vec3 vP;\nvoid main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vP = position; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }',
   fragmentShader: `uniform sampler2D tForest; uniform vec4 uRect; uniform vec3 uSun; uniform vec3 uFogC; uniform float uFogD; uniform float uDark; uniform vec3 uHor; uniform vec3 uTop;
 varying vec3 vW; varying vec3 vN; varying vec3 vP;
 ${NOISE_GLSL}
+${CLOUD_GLSL}
 void main(){
   vec2 p = vP.xz; float hgt = vP.y;
   // Felder: gedrehte Raster mit Zufallsgrössen, je Feld eine Frucht
@@ -109,12 +119,14 @@ void main(){
   c = mix(c, c * 0.88 + vec3(0.03, 0.02, 0.0), 1.0 - smoothstep(0.0, 2.0, edge)); // Ackergrenzen
   // Flugplatz: gemähtes Gras mit Streifen
   float apt = (1.0 - smoothstep(330.0, 380.0, abs(p.y + 40.0))) * (1.0 - smoothstep(-1300.0, -1180.0, -p.x)) * (1.0 - smoothstep(3250.0, 3380.0, p.x));
-  vec3 grass = vec3(0.40, 0.56, 0.24) * (0.92 + 0.12 * step(0.5, fract(p.y / 24.0))) * (0.9 + 0.2 * vn(p / 25.0));
+  vec3 grass = vec3(0.40, 0.56, 0.24) * (0.95 + 0.06 * smoothstep(0.35, 0.65, abs(fract(p.y / 24.0) - 0.5) * 2.0)) * (0.86 + 0.16 * vn(p / 25.0) + 0.08 * vn(p / 3.0));
   c = mix(c, grass, apt);
   // Wald
   float fo = texture2D(tForest, vec2((p.x - uRect.x) * uRect.z, (p.y - uRect.y) * uRect.w)).r;
   float fd = smoothstep(0.35, 0.6, fo + (vn(p / 60.0) - 0.5) * 0.35);
-  vec3 wood = vec3(0.16, 0.28, 0.13) * (0.7 + 0.6 * vn(p / 9.0)) + vec3(0.03, 0.02, 0.0) * vn(p / 300.0);
+  float cr = vn(p / 5.0) * 0.6 + vn(p / 13.0) * 0.4;
+  vec3 wood = mix(vec3(0.12, 0.21, 0.10), vec3(0.27, 0.39, 0.18), cr) * (0.85 + 0.3 * vn(p / 70.0)) + vec3(0.05, 0.03, 0.0) * smoothstep(0.6, 0.9, vn(p / 260.0));
+  wood *= 0.8 + 0.2 * smoothstep(0.35, 0.75, fo);
   c = mix(c, wood, fd);
   // Felsen und Schnee in den Bergen
   float rock = smoothstep(0.55, 0.8, 1.0 - vN.y) * smoothstep(400.0, 700.0, hgt);
@@ -124,6 +136,9 @@ void main(){
   // Licht
   vec3 N = normalize(vN);
   float lit = 0.5 + 0.72 * max(dot(N, uSun), 0.0);
+  vec2 sp = vP.xz + uSun.xz / max(uSun.y, 0.25) * (uCB - hgt);
+  float csh = cloudD(sp) * (1.0 - uDark) * smoothstep(1300.0, 2600.0, length((vP.xz - vec2(1150.0, -120.0)) * vec2(0.62, 1.0)));
+  lit *= 1.0 - 0.34 * csh;
   c *= lit;
   c = mix(c, c * vec3(0.28, 0.32, 0.46) + vec3(0.004, 0.006, 0.014), uDark);
   // Dunst
@@ -137,12 +152,14 @@ void main(){
 const terrain = new T.Mesh(terrGeo, terrMat); terrain.frustumCulled = false; terrain.receiveShadow = false; world.add(terrain);
 
 /* ---------- Himmel ---------- */
-const skyU = { uTop: { value: new T.Color() }, uHor: { value: new T.Color() }, uBot: { value: new T.Color() }, uSunC: { value: new T.Color() }, uGlow: { value: new T.Color() }, uSun: U.uSun, uDark: U.uDark };
+const skyU = { uTop: { value: new T.Color() }, uHor: { value: new T.Color() }, uBot: { value: new T.Color() }, uSunC: { value: new T.Color() }, uGlow: { value: new T.Color() }, uSun: U.uSun, uDark: U.uDark, uCov: U.uCov, uCB: U.uCB, uCam: { value: new T.Vector3() } };
 const sky = new T.Mesh(new T.SphereGeometry(1, 64, 32), new T.ShaderMaterial({
   uniforms: skyU, side: T.BackSide, depthWrite: false, depthTest: false, toneMapped: false,
   vertexShader: 'varying vec3 vD;\nvoid main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position * 10.0, 1.0); gl_Position = p.xyww; }',
-  fragmentShader: `uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uBot; uniform vec3 uSunC; uniform vec3 uGlow; uniform vec3 uSun; uniform float uDark;
+  fragmentShader: `uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uBot; uniform vec3 uSunC; uniform vec3 uGlow; uniform vec3 uSun; uniform float uDark; uniform vec3 uCam;
 varying vec3 vD;
+${NOISE_GLSL}
+${CLOUD_GLSL}
 float hash(vec3 p){ p = fract(p * 0.3183099 + vec3(0.11, 0.23, 0.37)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 void main(){
   vec3 d = normalize(vD); float h = d.y;
@@ -152,10 +169,26 @@ void main(){
   vec2 xz = d.xz + vec2(1e-4);
   c += uGlow * exp(-abs(h) * 7.0) * (0.25 + 0.75 * max(dot(normalize(xz), normalize(uSun.xz * -1.0 + vec2(0.0, 0.0))), 0.0));
   if (uDark > 0.5 && h > 0.04) { float st = step(0.9983, hash(floor(d * 420.0))); c += vec3(0.85) * st * smoothstep(0.05, 0.35, h); }
+  // Wolken: Ebene in uCB m Höhe, von unten gesehen; zur Sonne hin heller, dicke Stellen unten grau
+  if (h > 0.0 && uCam.y < uCB - 50.0) {
+    float t = (uCB - uCam.y) / max(h, 0.015);
+    vec2 cp = uCam.xz + d.xz * t;
+    float cd = cloudD(cp) * (1.0 - smoothstep(22000.0, 95000.0, t));
+    if (cd > 0.001) {
+      float th = cloudD(cp + uSun.xz * 420.0);
+      float sf = pow(max(dot(d, uSun), 0.0), 4.0);
+      vec3 cc = mix(vec3(0.60, 0.64, 0.71), vec3(1.0, 0.985, 0.96), clamp(0.82 - th * 0.55 - cd * 0.25 + sf * 0.5, 0.0, 1.0));
+      cc += uSunC * pow(max(dot(d, uSun), 0.0), 12.0) * (1.0 - cd) * 0.6;
+      cc = mix(cc, uHor, smoothstep(6000.0, 60000.0, t) * 0.8);
+      cc = mix(cc, vec3(0.07, 0.075, 0.11) + uGlow * 0.22 * exp(-h * 5.0), uDark);
+      c = mix(c, cc, cd * 0.94);
+    }
+  }
   gl_FragColor = vec4(c, 1.0);
 }`,
 }));
 sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
+sky.onBeforeRender = (r, sc, cam) => skyU.uCam.value.copy(cam.position);
 
 /* ---------- Leinwand-Texturen ---------- */
 function cnvT(w, h, f, srgb) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); if (srgb !== false) t.encoding = T.sRGBEncoding; return t; }
@@ -173,7 +206,7 @@ const TXR = {
 /* ---------- Flächen am Boden (Piste, Rollwege, Markierungen) ---------- */
 // Schichten über dem Gelände mit polygonOffset (k höher = weiter oben)
 const flat = (c, k, o) => { const m = new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.92, metalness: 0, polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -4 * k }, o || {})); m.userData.ro = k; return m; };
-const RM = { sh: flat(0x6d6f70, 2, { map: TXR.conc }), rwy: flat(0xffffff, 3, { map: TXR.asph }), twy: flat(0xd8d8d8, 3, { map: TXR.asph }), apron: flat(0xffffff, 3, { map: TXR.conc }), rub: flat(0xffffff, 4, { map: TXR.rub, transparent: true, depthWrite: false }),
+const RM = { sh: flat(0x6d6f70, 2, { map: TXR.conc }), rwy: flat(0xffffff, 3, { map: TXR.asph }), twy: flat(0xd8d8d8, 3, { map: TXR.asph }), apron: flat(0x5f5e5a, 3, { map: TXR.conc }), rub: flat(0xffffff, 4, { map: TXR.rub, transparent: true, depthWrite: false }),
   white: flat(0xd9d7d0, 5, { roughness: 0.85 }), yel: flat(0xf3c316, 5, { roughness: 0.75 }), stp: flat(0xb9b3a2, 3, { map: TXR.asph }) };
 function quads(q, mat, s, y) { // Vierecke in der Ebene (x, z in m) auf Höhe y, nach oben gerichtet
   const p = [], u = [], t = (a, b, c) => { if ((b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) < 0) [b, c] = [c, b]; for (const v of [a, b, c]) { p.push(v[0], y || 0, v[1]); u.push(v[0] * s, v[1] * s); } };
@@ -200,7 +233,7 @@ function glowMat(size, minPx, maxPx) {
   return m;
 }
 const LIGHTK = { value: 1 };
-const LM = glowMat(3.2, 2.2, 14), PAM = glowMat(5, 3, 18);
+const LM = glowMat(4.2, 2.4, 17), PAM = glowMat(5.5, 3, 20);
 function pts(list, mat) { const n = list.length, p = new Float32Array(n * 3), c = new Float32Array(n * 3), k = new T.Color();
   list.forEach((l, i) => { p.set([l[0], l[1], l[2]], 3 * i); k.setHex(l[3]); c.set([k.r, k.g, k.b], 3 * i); });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3));
@@ -267,9 +300,8 @@ function pts(list, mat) { const n = list.length, p = new Float32Array(n * 3), c 
   const g = airport, TZ = RW.twZ, TW = 23; let q = [];
   rc(q, -80, RW.L + 80, TZ - TW / 2, TZ + TW / 2);
   for (const x of [-40, 700, 1500, RW.L + 40]) rc(q, x - TW / 2, x + TW / 2, TZ, -RW.H - 7);
-  rc(q, 780, 1520, TZ - TW / 2 - 200, TZ - TW / 2); // Vorfeld
   g.add(quads(q, RM.twy, 1 / 24));
-  q = []; rc(q, 800, 1500, TZ - 230, TZ - 212); g.add(quads(q, RM.apron, 1 / 30));
+  q = []; rc(q, 780, 1520, TZ - 247, TZ - TW / 2); g.add(quads(q, RM.apron, 1 / 30)); // Vorfeld bis ans Terminal
   // gelbe Linien: Achsen und Haltelinien vor der Piste
   q = [];
   rc(q, -80, RW.L + 80, TZ - 0.08, TZ + 0.08);
@@ -279,7 +311,6 @@ function pts(list, mat) { const n = list.length, p = new Float32Array(n * 3), c 
     for (const o of [0, 0.9]) rc(q, x - TW / 2, x + TW / 2, hz - o - 0.15, hz - o + 0.15);
     for (let d = x - TW / 2; d < x + TW / 2; d += 1.8) for (const o of [2.4, 3.3]) rc(q, d, d + 0.9, hz - o - 0.15, hz - o + 0.15);
   }
-  for (let i = 0; i < 7; i++) { const x = 850 + i * 95; sg(q, x, TZ - TW / 2, x, TZ - 200, 0.16); } // Standplätze
   g.add(quads(q, RM.yel, 0.025, 0.01));
   // Rollweg: blaue Ränder, grüne Achse
   const LT = [];
@@ -296,25 +327,12 @@ const BLD = { wall: mS(0x6a655c), dark: mS(0x2e3640), glass: mS(0x1d2a3a, { roug
 BLD.win = mS(0xffffff, { map: TXR.win, roughness: 0.4 }); TXR.win.wrapS = T.RepeatWrapping;
 {
   const g = airport, TZ = RW.twZ;
-  // Terminal mit Glasband und Fluggastbrücken
-  box(g, 640, 16, 46, BLD.wall, 1150, 0, TZ - 270);
-  { const m = box(g, 642, 6, 47, BLD.glass, 1150, 6, TZ - 270); const gw = new T.Mesh(new T.PlaneGeometry(640, 9), BLD.win); gw.material.map.repeat.set(40, 1); gw.position.set(1150, 9, TZ - 270 + 23.6); g.add(gw); }
-  for (let i = 0; i < 9; i++) box(g, 14, 3, 10, BLD.hang, 900 + i * 62, 17, TZ - 275 + (i % 2) * 8);
-  box(g, 600, 2, 40, BLD.roof, 1150, 16, TZ - 270);
-  for (let i = 0; i < 4; i++) { const m = box(g, 4, 4, 34, BLD.wall, 900 + i * 190, 3.5, TZ - 230); m.material = mS(0x9aa0a6); }
   // Turm
   const tw = new T.Group(); tw.position.set(1640, 0, TZ - 245); g.add(tw);
   const sh = new T.Mesh(new T.CylinderGeometry(3.2, 4, 38, 20), BLD.wall); sh.position.y = 19; sh.castShadow = true; tw.add(sh);
   const cab = new T.Mesh(new T.CylinderGeometry(7.5, 6, 6, 8), BLD.glass); cab.position.y = 41; tw.add(cab);
   const cr = new T.Mesh(new T.CylinderGeometry(8, 8, 1.4, 8), BLD.roof); cr.position.y = 44.6; tw.add(cr);
   const ant = new T.Mesh(new T.CylinderGeometry(0.15, 0.15, 8, 6), BLD.red); ant.position.y = 49; tw.add(ant);
-  // Hangars mit Bogendach
-  for (const x of [280, 470]) {
-    const hg = new T.Group(); hg.position.set(x, 0, TZ - 150); g.add(hg);
-    const b = new T.Mesh(new T.BoxGeometry(150, 14, 80), BLD.hang); b.position.y = 7; b.castShadow = b.receiveShadow = true; hg.add(b);
-    const r = new T.Mesh(new T.CylinderGeometry(75, 75, 80, 40, 1, false, -0.46, 0.92), BLD.hang); r.rotation.x = Math.PI / 2; r.rotation.z = Math.PI / 2 * 0; r.position.y = 14 - 75 * Math.cos(0.46); r.rotation.set(Math.PI / 2, 0, 0); hg.add(r);
-    const d = new T.Mesh(new T.PlaneGeometry(130, 12), BLD.dark); d.position.set(0, 7, 40.1); hg.add(d);
-  }
   // Gleitwegsender rechts der Aufsetzzone, Landekurssender hinter dem Stopway, Windsack
   const gs = new T.Group(); gs.position.set(RW.thr + 300, 0, RW.H + 120); g.add(gs);
   for (let i = 0; i < 4; i++) { const p = new T.Mesh(new T.CylinderGeometry(0.4, 0.4, 4, 8), i % 2 ? BLD.white : BLD.red); p.position.y = 2 + i * 4; gs.add(p); }
@@ -340,7 +358,6 @@ function makeJet(len, tail) {
   for (const z of [-5.8, 5.8]) cyl(0.95 * s, 0.8 * s, 4 * s, drk, 1 * s, 1.5 * s, z * s);
   return o;
 }
-[[895, '#2f6fe4'], [1085, '#d6362c'], [1275, '#0e9f9a']].forEach(([x, c]) => { const j = makeJet(38, c); j.rotation.y = Math.PI / 2; j.position.set(x + 47, 0, RW.twZ - 185); airport.add(j); });
 
 /* ---------- Hügel mit Sendemast ---------- */
 const mast = new T.Group(); world.add(mast);
@@ -388,8 +405,8 @@ world.add(mastLights);
     const a = rnd() * TAU, r = Math.sqrt(rnd()) * (60 + n * 4), x = vx + Math.cos(a) * r, z = vz + Math.sin(a) * r, y = hAtGround(x, z);
     const w = 9 + rnd() * 8, d = 8 + rnd() * 6, h = 5 + rnd() * 4;
     Q.setFromAxisAngle(V(0, 1, 0), Math.round(rnd() * 4) * Math.PI / 2 + (rnd() - 0.5) * 0.3); Sc.set(w, h, d); Ps.set(x, y, z); M.compose(Ps, Q, Sc);
-    IH.setMatrixAt(nh, M); col.setHSL(0.1, 0.12, 0.82 + rnd() * 0.12); IH.setColorAt(nh, col);
-    Sc.set(w * 1.05, h * 0.8, d * 1.1); M.compose(Ps, Q, Sc); IR.setMatrixAt(nh, M); col.setHSL(0.03 + rnd() * 0.03, 0.45, 0.32 + rnd() * 0.1); IR.setColorAt(nh, col);
+    IH.setMatrixAt(nh, M); col.setHSL(0.07 + rnd() * 0.07, 0.16 + rnd() * 0.12, 0.42 + rnd() * 0.12); IH.setColorAt(nh, col);
+    Sc.set(w * 1.05, h * 0.8, d * 1.1); M.compose(Ps, Q, Sc); IR.setMatrixAt(nh, M); if (rnd() < 0.8) col.setHSL(0.02 + rnd() * 0.03, 0.5, 0.2 + rnd() * 0.08); else col.setHSL(0.6, 0.06, 0.16 + rnd() * 0.06); IR.setColorAt(nh, col);
     if (rnd() < 0.6) WL.push([x + (rnd() - 0.5) * 6, y + 2.5, z + (rnd() - 0.5) * 6, 0xffc070]);
     nh++;
   }

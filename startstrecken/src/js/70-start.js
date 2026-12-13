@@ -140,7 +140,7 @@ function tick(now) {
   // Höhen strecken (nur im Steigflug)
   if (Math.abs(EXH.v - EXH.to) > 0.001) { EXH.v = lerp(EXH.v, EXH.to, clamp(dt * 4, 0, 1)); if (Math.abs(EXH.v - EXH.to) < 0.01) EXH.v = EXH.to; world.scale.y = EXH.v; dirty = true; }
   const before = craft.position.clone();
-  placeCraft(); spinFans(dt); if (FANS.length) dirty = true;
+  placeCraft(); spinFans(dt); acLights(now / 1000); if (FANS.length) dirty = true;
   // Kameras, die dem Flugzeug folgen, gehen mit
   const delta = craft.position.clone().sub(before);
   if (S.view === 'cockpit') cockpitCam();
@@ -178,4 +178,4 @@ resize(); setMode('to', 0, 'over'); EXH.v = EXH.to; world.scale.y = EXH.v; syncU
 $('#load').classList.add('done');
 setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
-window.STR = { S, go, act, openLesson, setMode, setTime, syncUi, recompute, camera, controls, P, get RUN() { return RUN; }, get TO() { return TO; }, get cur() { return cur; }, E195: () => E195 };
+window.STR = { S, U, LLS, go, act, openLesson, setMode, setTime, syncUi, recompute, camera, controls, P, get RUN() { return RUN; }, get TO() { return TO; }, get cur() { return cur; }, E195: () => E195 };
