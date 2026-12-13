@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Primary, Secondary &amp; Weather Radar · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D model of radar for ATPL theory 062 Radio Navigation: pulse and echo, radar mile, pulse repetition frequency and maximum range, beam width, radar horizon and terrain shadow around Zurich, primary surveillance radar (PSR) with ground clutter, weather echoes and MTI, secondary surveillance radar (SSR) with interrogation on 1030 MHz and reply on 1090 MHz, Mode A, Mode C and Mode S, squawk codes 7000, 7500, 7600 and 7700, and the airborne weather radar of an Embraer E195-E2 with tilt, gain, colours, attenuation, radar shadow behind a thunderstorm, ground mapping and storm avoidance.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#cfdcea}
+:root[data-theme=dark] #stage{background:#0a1022}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0a1022}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{color:#c2cfe8;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe0ec}
+.lbl.ac.hid{background:#66727f}
+.lbl.ac.hid small{color:#e6ebf2}
+.lbl.ac.emg{background:#e0364b}
+.lbl.ac.emg small{color:#ffe3e6}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.cell{display:grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border:0;border-radius:999px;background:var(--c);color:var(--ink,#fff);font:800 12px/1 var(--ar-font);letter-spacing:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:4px 8px 5px;font:700 11.5px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.note.up{transform:translate(-50%,calc(-100% - 10px))}
+.lbl.free{background:none;border:0;padding:0;color:var(--c);font:700 11.5px/1.2 var(--ar-font);letter-spacing:.02em;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+:root[data-theme=dark] #labels .lbl.free{color:color-mix(in srgb,var(--c) 50%,#fff);text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small{color:#a8b6ca}
+  :root:not([data-theme=light]) #labels .lbl.free{color:color-mix(in srgb,var(--c) 50%,#fff);text-shadow:0 0 3px #000,0 0 3px #000}
+}
+/* Bildschirm oben rechts */
+#hud{width:252px;padding:8px;pointer-events:auto}
+#hud .hh{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+#hud .hh b{font:700 12.5px/1.2 var(--ar-font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .sw{display:flex;gap:2px;padding:2px;border-radius:9px;background:var(--ar-bg);border:1px solid var(--ar-border)}
+#hud .sw button{border:0;background:none;padding:3px 7px;border-radius:7px;font:600 11px/1.2 var(--ar-font);color:var(--ar-muted);cursor:pointer}
+#hud .sw button[aria-pressed=true]{background:var(--ar-primary);color:var(--ar-ptext)}
+#hud canvas{display:block;width:100%;height:auto;border-radius:10px;cursor:pointer}
+#hud .cap{margin-top:5px;font-size:11px;line-height:1.35;color:var(--ar-muted)}
+#hint{max-width:calc(100% - 300px)}
+/* Laufen und Anhalten */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:4px;padding:5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar button{display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#camSeg .s{display:none}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+@media (max-width:560px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+/* Ansichten und Pause-Knopf dürfen sich nie überdecken: bei schmalem Bild kurze Namen, notfalls zweizeilig */
+#stage{container:stage/inline-size}
+@container stage (max-width:586px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@media (min-width:821px){#camSeg{max-width:calc(100% - 88px)}}
+/* Bildschirme im Menü */
+.scr{display:block;width:100%;height:auto;margin:4px 0 0;border-radius:14px;background:#06121c;touch-action:manipulation}
+.scrcap{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.keys{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--ar-muted)}
+.keys span{display:inline-flex;align-items:center;gap:6px}
+.keys i{display:inline-block;width:14px;height:10px;border-radius:3px;background:var(--c);box-shadow:0 0 0 3px #0e1b2c;margin:0 3px}
+.keys i.sq{width:9px;height:9px;border-radius:1px}
+.keys i.op{background:#0e1b2c;border:2px solid var(--c);width:10px;height:10px;box-sizing:border-box}
+.keys i.x{background:#0e1b2c;width:11px;height:11px;position:relative}
+.keys i.x::before,.keys i.x::after{content:"";position:absolute;left:5px;top:0;width:2px;height:11px;background:var(--c)}
+.keys i.x::after{transform:rotate(90deg)}
+.wxkey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.wxkey div{padding:6px 4px 7px;border-radius:10px;border:1px solid var(--ar-border);background:var(--ar-bg);text-align:center;font-size:11px;line-height:1.3;color:var(--ar-muted)}
+.wxkey b{display:block;height:8px;border-radius:4px;background:var(--c);margin:0 4px 5px}
+.wxkey span{display:block;color:var(--ar-text);font-weight:600}
+.tg{display:grid;gap:8px;margin-top:8px}
+.tg .row{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;border:1px solid var(--ar-border);background:var(--ar-surface)}
+.tg .row i{flex:none;width:11px;height:11px;border-radius:3px;background:var(--c)}
+.tg .row div{flex:1;min-width:0}
+.tg .row b{display:block;font-size:13.5px;line-height:1.3}
+.tg .row small{display:block;color:var(--ar-muted);font-size:12px;line-height:1.35}
+.tg .row em{font-style:normal;font:700 11px/1 var(--ar-font);padding:4px 7px;border-radius:7px;background:var(--bg);color:var(--fg);white-space:nowrap}
+.sq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.sq button{min-height:44px;padding:4px 2px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 14px/1.1 var(--ar-font);color:var(--ar-text)}
+.sq button small{display:block;font:500 10.5px/1.2 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.sq button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.ar-seg{margin-top:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns .btn{flex:1 1 46%}
+.fig{display:block;width:100%;height:auto;margin:10px 0 2px;border-radius:12px;background:var(--ar-bg);border:1px solid var(--ar-border)}
+.fig text{font:600 10.5px var(--ar-font);fill:var(--ar-text)}
+.fig text.m{fill:var(--ar-muted);font-weight:500}
+@media (max-width:820px){
+  .lbl.ac{font-size:10px;padding:2px 6px 3px}.lbl.ac small{font-size:9px}
+  .lbl.st,.lbl.note{font-size:10px}.lbl.st small,.lbl.note small{font-size:9.5px}
+  .lbl.cell{min-width:20px;height:20px;font-size:11px}
+  #hud{width:150px;padding:5px}
+  #hud .hh{margin-bottom:4px}#hud .hh b{display:none}#hud .sw{flex:1}#hud .sw button{flex:1;padding:3px 4px;font-size:10px}
+  #hud .cap{display:none}
+  #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px;border-radius:13px}
+  #timebar button{min-height:30px;min-width:30px}
+  #hint{display:none}
+}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Primary, Secondary &amp; Weather Radar</h1><p>Pulse and echo · PSR and SSR around Zurich · the weather radar of the E195-E2 with tilt, gain and radar shadow</p></div><span class="ar-chip" title="062 Radio Navigation">062 Radio Navigation</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of the radar station, the traffic and the thunderstorms around Zurich">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Loading the terrain around Zurich …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. Tap an aircraft or a storm cell.</p>
+  <div id="hud"><div class="hh"><b id="hudT">ATC screen</b><div class="sw" role="group" aria-label="Screen"><button type="button" data-d="gnd" aria-pressed="true">Ground</button><button type="button" data-d="wx" aria-pressed="false">Weather</button></div></div><canvas id="hudCv" width="236" height="236" title="Open the screen in the menu"></canvas><p class="cap" id="hudCap"></p></div>
+  <div id="timebar" role="group" aria-label="Motion"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"><button type="button" data-v="all">Overview</button><button type="button" data-v="radar"><span class="w">Ground radar</span><span class="s">Radar</span></button><button type="button" data-v="ac"><span class="w">Behind the E195</span><span class="s">E195</span></button><button type="button" data-v="storm"><span class="w">Storms from the side</span><span class="s">Storms</span></button></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="ground" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6-6"/></svg>Ground</button><button type="button" class="ar-tab" role="tab" data-tab="wx" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a9 9 0 0 1 18 0M7 18a5 5 0 0 1 10 0M12 18V9"/></svg>Weather</button><button type="button" class="ar-tab" role="tab" data-tab="view" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>View</button><button type="button" class="ar-tab" role="tab" data-tab="info" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets up the view, the radar and the traffic.</p>
+    <div class="les" id="lessons"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="ground" hidden>
+    <p class="ar-intro">The screen of the ground radar north of Zurich airport. The line turns with the antenna, once every 4 seconds. North is up.</p>
+    <canvas class="scr" id="ppi" width="640" height="640" aria-label="Screen of the ground radar"></canvas>
+    <div class="keys" id="ppiKeys"></div>
+    <h3 class="ar-h3">Radar</h3>
+    <label class="opt"><span><b>Primary radar (PSR)</b><small>Sends pulses and listens for echoes</small></span><input type="checkbox" class="ar-sw" id="psrBtn" checked></label>
+    <label class="opt"><span><b>Secondary radar (SSR)</b><small>Asks the transponders on 1030 MHz, they answer on 1090 MHz</small></span><input type="checkbox" class="ar-sw" id="ssrBtn" checked></label>
+    <label class="opt"><span><b>Moving target indicator (MTI)</b><small>Removes echoes that do not move: ground and most of the rain</small></span><input type="checkbox" class="ar-sw" id="mtiBtn"></label>
+    <div class="slide"><label for="prf">Pulse repetition frequency</label><output id="prfOut"></output></div>
+    <input type="range" id="prf" min="400" max="3000" value="1000" step="50">
+    <div class="ar-seg" id="ppiRng" role="group" aria-label="Range of the screen"><button type="button" data-r="20">20 NM</button><button type="button" data-r="40">40 NM</button><button type="button" data-r="60">60 NM</button></div>
+    <h3 class="ar-h3">Traffic</h3>
+    <div class="tg" id="tgtList"></div>
+    <h3 class="ar-h3">Squawk of the Cessna</h3>
+    <div class="sq" id="sqSel"><button type="button" data-sq="7000">7000<small>VFR</small></button><button type="button" data-sq="7700">7700<small>Emergency</small></button><button type="button" data-sq="7600">7600<small>Radio failure</small></button><button type="button" data-sq="7500">7500<small>Unlawful interference</small></button></div>
+    <div class="btns"><button type="button" class="btn" id="identBtn">Ident (SPI)</button></div>
+    <h3 class="ar-h3">Helicopter in the Linth valley</h3>
+    <div class="slide"><label for="heli">Height above the ground</label><output id="heliOut"></output></div>
+    <input type="range" id="heli" min="300" max="6000" value="500" step="100">
+  </div>
+
+  <div class="ar-panel" data-panel="wx" hidden>
+    <p class="ar-intro">The weather radar of our E195-E2, shown on the navigation display. The aircraft flies east towards the thunderstorms over Zurich.</p>
+    <canvas class="scr" id="nd" width="640" height="400" aria-label="Weather radar on the navigation display"></canvas>
+    <div class="wxkey" id="wxKey"></div>
+    <h3 class="ar-h3">Side view along the track</h3>
+    <canvas class="scr" id="side" width="640" height="260" aria-label="Side view of the radar beam and the storms along the track"></canvas>
+    <p class="scrcap" id="sideCap"></p>
+    <h3 class="ar-h3">Radar controls</h3>
+    <div class="ar-seg" id="modeSeg" role="group" aria-label="Mode"><button type="button" data-m="wx">WX (weather)</button><button type="button" data-m="map">MAP (ground)</button></div>
+    <div class="slide"><label for="tilt">Tilt</label><output id="tiltOut"></output></div>
+    <input type="range" id="tilt" min="-15" max="15" value="0" step="0.25">
+    <div class="slide"><label for="gain">Gain</label><output id="gainOut"></output></div>
+    <input type="range" id="gain" min="-15" max="8" value="0" step="1">
+    <div class="ar-seg" id="wxRng" role="group" aria-label="Range"><button type="button" data-r="10">10 NM</button><button type="button" data-r="20">20 NM</button><button type="button" data-r="40">40 NM</button><button type="button" data-r="80">80 NM</button></div>
+    <h3 class="ar-h3">Our aircraft</h3>
+    <div class="slide"><label for="alt">Altitude</label><output id="altOut"></output></div>
+    <input type="range" id="alt" min="5000" max="39000" value="15000" step="1000">
+    <div class="slide"><label for="pos">Distance to storm A</label><output id="posOut"></output></div>
+    <input type="range" id="pos" min="4" max="34" value="29" step="0.5">
+    <div class="ar-seg" id="trkSeg" role="group" aria-label="Track"><button type="button" data-o="n">10 km further north</button><button type="button" data-o="c">Straight at A</button></div>
+    <label class="opt"><span><b>Rain cores</b><small>See into the clouds: where the radar gets its echoes</small></span><input type="checkbox" class="ar-sw" id="coreBtn2"></label>
+  </div>
+
+  <div class="ar-panel" data-panel="view" hidden>
+    <h3 class="ar-h3">Show</h3>
+    <label class="opt"><span><b>Labels</b><small>Aircraft, radar station, storm cells</small></span><input type="checkbox" class="ar-sw" id="lblBtn" checked></label>
+    <label class="opt"><span><b>Radar beams</b><small>The turning beam of the ground radar and the beam of the weather radar</small></span><input type="checkbox" class="ar-sw" id="beamBtn" checked></label>
+    <label class="opt"><span><b>Lines of sight</b><small>From the ground radar to every aircraft</small></span><input type="checkbox" class="ar-sw" id="losBtn"></label>
+    <label class="opt"><span><b>Clouds</b><small>The thunderstorms west of and over Zurich</small></span><input type="checkbox" class="ar-sw" id="cloudBtn" checked></label>
+    <label class="opt"><span><b>Rain cores</b><small>Rain and hail inside the clouds, coloured like the radar</small></span><input type="checkbox" class="ar-sw" id="coreBtn"></label>
+    <label class="opt"><span><b>Radar shadow on the ground</b><small>Where the ground radar cannot see an aircraft at the height below</small></span><input type="checkbox" class="ar-sw" id="shadowBtn"></label>
+    <div class="slide"><label for="shH">Height above the ground</label><output id="shHOut"></output></div>
+    <input type="range" id="shH" min="500" max="5000" value="1000" step="100">
+    <div class="slide"><label for="exag">Vertical exaggeration</label><output id="exagOut"></output></div>
+    <input type="range" id="exag" min="1" max="5" value="2" step="0.5">
+  </div>
+
+  <div class="ar-panel" data-panel="info" hidden>
+    <h3 class="ar-h3">Radar in numbers</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">Terrain and aerial images of the area around Zurich come from swisstopo (swissALTI3D, DHM25, SWISSIMAGE), 140 km from east to west and 96 km from north to south. The ground radar stands on a hill north of the airport; its place, the traffic and the thunderstorms are examples, not real data. The radar pictures are worked out in the model from the terrain, the storms and the beam, with a radar horizon for the standard atmosphere (4/3 of the Earth radius).</p>
+    <p class="ar-intro">The aircraft with the weather radar is the Embraer E195-E2 in ATPLReady colours. Heights are stretched in the 3D view (View → Vertical exaggeration). Teaching model, <b>not for navigation</b>.</p>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../luftraum/zh-data.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*E195*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
