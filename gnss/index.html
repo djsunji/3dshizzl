@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Satellite Navigation: GNSS, DOP &amp; RAIM · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D model of satellite navigation for ATPL theory 062 Radio Navigation: GPS, Galileo, GLONASS and BeiDou satellites on their orbits around the Earth, an aircraft over Zurich with its receiver, pseudo-ranges and the four-satellite fix with the receiver clock error, mask angle, sky plot, dilution of precision (GDOP, PDOP, HDOP, VDOP, TDOP), error sources and the ionosphere, RAIM fault detection and exclusion, SBAS with EGNOS and GBAS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Gemeinsamer Rahmen «A · Panel rechts» für alle Modelle (Dejan, 11.12.2026).
+   Farben und Schrift wie die App ATPLReady («Classic» hell, «Classic Nacht» dunkel, Schrift Inter).
+   Aufbau Computer: Kopfzeile oben, 3D-Bild links, Panel rechts mit den Reitern Lessons · Parts · View · Info.
+   Aufbau Handy (bis 820 px): Kopfzeile, 3D-Bild oben (bleibt stehen), Inhalt darunter, Reiter unten fest.
+   «Hide menu» (Taste M) blendet das Panel aus, «Full screen» (Taste F) schaltet das Vollbild des Browsers. */
+:root{color-scheme:light;--ar-bg:#F3F7FC;--ar-surface:#FFFFFF;--ar-border:#DCE5F0;--ar-text:#0E1B2C;--ar-muted:#5A6B80;--ar-primary:#1D5FD1;--ar-ptext:#FFFFFF;--ar-accent-bg:#E3ECFA;--ar-good:#117D4A;--ar-good-bg:#E2F6EC;--ar-warn:#A06000;--ar-warn-bg:#FFF3D9;--ar-bad:#B3261E;--ar-bad-bg:#FBE7E5;--ar-atpl:#0b2350;--ar-ready:#1e8ff0;--ar-shadow:0 6px 20px rgba(20,50,100,.10);--ar-glass:rgba(255,255,255,.88);--ar-head:56px;--ar-side:420px;--ar-tabbar:62px;--ar-font:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ar-bg:#091327;--ar-surface:#111D35;--ar-border:#22355A;--ar-text:#EAF1FB;--ar-muted:#8FA0BC;--ar-primary:#76A6FF;--ar-ptext:#08122A;--ar-accent-bg:#16284A;--ar-good:#3DDC97;--ar-good-bg:#0F3127;--ar-warn:#F5A623;--ar-warn-bg:#3A2A0C;--ar-bad:#FF8A80;--ar-bad-bg:#3A1614;--ar-atpl:#FFFFFF;--ar-ready:#3ea2ff;--ar-shadow:0 6px 24px rgba(0,0,0,.45);--ar-glass:rgba(17,29,53,.88)}}
+:root[data-theme=dark]{color-scheme:dark;--ar-bg:#091327;--ar-surface:#111D35;--ar-border:#22355A;--ar-text:#EAF1FB;--ar-muted:#8FA0BC;--ar-primary:#76A6FF;--ar-ptext:#08122A;--ar-accent-bg:#16284A;--ar-good:#3DDC97;--ar-good-bg:#0F3127;--ar-warn:#F5A623;--ar-warn-bg:#3A2A0C;--ar-bad:#FF8A80;--ar-bad-bg:#3A1614;--ar-atpl:#FFFFFF;--ar-ready:#3ea2ff;--ar-shadow:0 6px 24px rgba(0,0,0,.45);--ar-glass:rgba(17,29,53,.88)}
+html,body{height:100%;margin:0}
+body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar-font);-webkit-font-smoothing:antialiased}
+.ar{display:grid;grid-template-columns:minmax(0,1fr) var(--ar-side);grid-template-rows:var(--ar-head) minmax(0,1fr);grid-template-areas:"head head" "stage side";height:100vh;height:100dvh}
+.ar-head{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 16px 0 20px;background:var(--ar-surface);border-bottom:1px solid var(--ar-border);z-index:5;min-width:0}
+.ar-brand{font:800 15px/1 var(--ar-font);letter-spacing:-.01em;color:var(--ar-atpl);white-space:nowrap;text-decoration:none}
+.ar-brand b{color:var(--ar-ready);font-weight:800}
+.ar-sep{width:1px;height:28px;background:var(--ar-border);flex:none}
+.ar-title{min-width:0}
+.ar-title h1{margin:0;font:700 18px/1.2 var(--ar-font);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ar-text)}
+.ar-title p{margin:1px 0 0;font-size:12px;line-height:1.3;color:var(--ar-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--ar-accent-bg);color:var(--ar-primary);font:600 12px/1.5 var(--ar-font);white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){.ar-chip{white-space:normal;border-radius:12px;line-height:1.35;padding:4px 10px}}
+.ar-act{margin-left:auto;display:flex;gap:8px;flex:none}
+.ar-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;min-width:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:600 14px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+.ar-btn:hover{background:var(--ar-bg)}
+.ar-btn.ar-p{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+.ar-btn svg,.ar-tab svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ar-btn[hidden]{display:none}
+.ar-stage{grid-area:stage;position:relative;overflow:hidden;min-height:0}
+.ar-side{grid-area:side;display:flex;flex-direction:column;min-height:0;background:var(--ar-surface);border-left:1px solid var(--ar-border)}
+.ar-tabs{display:flex;gap:22px;padding:0 20px;border-bottom:1px solid var(--ar-border);flex:none;background:var(--ar-surface)}
+.ar-tab{display:flex;align-items:center;gap:7px;padding:14px 2px 12px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ar-muted);font:600 14px/1 var(--ar-font);cursor:pointer}
+.ar-tab svg{display:none}
+.ar-tab:hover{color:var(--ar-text)}
+.ar-tab[aria-selected=true]{color:var(--ar-primary);border-bottom-color:var(--ar-primary)}
+.ar-tab[hidden]{display:none}
+.ar-panel{flex:1;min-height:0;overflow-y:auto;padding:18px 20px 32px}
+.ar-panel[hidden]{display:none}
+/* Ansichten unten links im Bild */
+.ar-views{position:absolute;left:16px;bottom:16px;z-index:4;display:flex;flex-wrap:wrap;gap:4px;padding:5px;max-width:calc(100% - 32px);background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ar-views button{flex:none;min-height:34px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:var(--ar-text);font:600 13px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+.ar-views button:hover{background:var(--ar-accent-bg)}
+.ar-views button[aria-pressed=true],.ar-views button.on{background:var(--ar-primary);color:var(--ar-ptext)}
+/* Bausteine im Panel, für alle Modelle gleich */
+.ar-h3{margin:20px 0 8px;font:700 12px/1.3 var(--ar-font);text-transform:uppercase;letter-spacing:.6px;color:var(--ar-muted)}
+.ar-h3:first-child{margin-top:0}
+.ar-intro{margin:0 0 12px;color:var(--ar-muted);font-size:14px;line-height:1.5}
+.ar-card{background:var(--ar-surface);border:1px solid var(--ar-border);border-radius:16px;padding:14px 16px}
+.ar-exam{padding:10px 12px;border-radius:12px;background:var(--ar-accent-bg);font-size:13px;line-height:1.45;margin:12px 0}
+.ar-exam b{color:var(--ar-primary)}
+.ar-vals{display:flex;gap:8px;margin:12px 0}
+.ar-vals>div{flex:1;padding:8px 10px;border-radius:12px;background:var(--ar-bg);border:1px solid var(--ar-border);min-width:0}
+.ar-vals b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.ar-vals span{font-size:11px;color:var(--ar-muted)}
+.ar-prog{height:6px;border-radius:3px;background:var(--ar-border);overflow:hidden;margin:10px 0 12px}
+.ar-prog i{display:block;height:100%;background:var(--ar-primary)}
+.ar-seg{display:flex;flex-wrap:wrap;background:var(--ar-bg);border:1px solid var(--ar-border);border-radius:12px;padding:3px;gap:2px}
+.ar-seg button{flex:1;min-height:34px;padding:0 8px;border:0;border-radius:9px;background:transparent;color:var(--ar-muted);font:600 13px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+.ar-seg button[aria-pressed=true],.ar-seg button.on{background:var(--ar-surface);color:var(--ar-text);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.ar-sw{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:12px;background:var(--ar-border);position:relative;cursor:pointer;margin:0;flex:none;transition:background .15s}
+.ar-sw::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+.ar-sw:checked{background:var(--ar-primary)}
+.ar-sw:checked::after{transform:translateX(16px)}
+.ar :focus-visible{outline:3px solid var(--ar-ready);outline-offset:2px}
+/* Menü aus */
+.ar-bare .ar{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage"}
+.ar-bare .ar-side{display:none}
+.ar-only-m{display:none}
+/* Handy */
+@media (max-width:820px){
+  :root{--ar-head:52px}
+  .ar{display:block;height:auto;min-height:100svh;padding-bottom:calc(var(--ar-tabbar) + env(safe-area-inset-bottom))}
+  .ar-head{position:sticky;top:0;height:var(--ar-head);gap:10px;padding:0 10px 0 14px}
+  .ar-brand,.ar-sep,.ar-title p,.ar-btn .ar-lbl{display:none}
+  .ar-title h1{font-size:15px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .ar-btn{min-width:38px;min-height:38px;padding:0}
+  .ar-stage{position:sticky;top:var(--ar-head);z-index:3;height:46svh;min-height:280px;border-bottom:1px solid var(--ar-border)}
+  .ar-side{border-left:0}
+  .ar-tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;gap:0;padding:0 0 env(safe-area-inset-bottom);border-top:1px solid var(--ar-border);border-bottom:0;height:calc(var(--ar-tabbar) + env(safe-area-inset-bottom))}
+  .ar-tab{flex:1;flex-direction:column;justify-content:center;gap:3px;padding:6px 0;border:0;font-size:11px}
+  .ar-tab svg{display:block;width:22px;height:22px}
+  .ar-tab[aria-selected=true]{border:0}
+  .ar-panel{overflow:visible;padding:14px 16px 24px;min-height:calc(100svh - var(--ar-head) - max(46svh,280px) - var(--ar-tabbar))}
+  .ar-views{left:8px;right:8px;bottom:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .ar-views button{min-height:32px;padding:0 10px}
+  .ar-only-m{display:initial}
+  .ar-bare .ar-stage{position:relative;top:0;height:calc(100svh - var(--ar-head))}
+  .ar-bare .ar-tabs{display:none}
+  .ar-bare .ar{padding-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.ar-sw,.ar-sw::after{transition:none}}
+/* Wischen und Zoomen im 3D-Bild bewegen nur das Modell, nie die Seite drumherum (Dejan 12.12.2026): keine Browsergesten
+   auf der Bühne (die Knopfleiste am Handy scrollt nur seitwärts), und das Scrollen geht nie an die Seite weiter,
+   in der das Modell steckt (Website: iframe, Apps: WebView). */
+html,body{overscroll-behavior:none}
+.ar-stage{touch-action:none}
+.ar-views{touch-action:pan-x}
+.ar-panel{overscroll-behavior:contain}
+*{box-sizing:border-box}
+button,input{font:inherit;color:inherit}
+h1,h2,h3,h4,p,ul,dl,dd{margin:0}
+ul{padding:0;list-style:none}
+:root{--font-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lbl{position:absolute;left:0;top:0;white-space:nowrap;font:600 12.5px/1.1 var(--font-display);letter-spacing:.05em;color:#0e1b2c;background:rgba(255,255,255,.9);border:1px solid var(--c,#8c9cab);border-left:4px solid var(--c,#8c9cab);border-radius:4px;padding:3px 6px;visibility:hidden;transform:translate(-50%,-50%)}
+.lbl small{display:block;font:500 11px/1.2 var(--ar-font);letter-spacing:0;color:#4a5a70}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#5a6b80;font:600 15px var(--ar-font);pointer-events:none;transition:opacity .4s}
+#load.done{opacity:0}
+#err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--ar-bg)}
+#hint{position:absolute;left:16px;top:14px;z-index:3;color:#e8eef7;font-size:12px;background:rgba(5,9,18,.62);padding:6px 10px;border-radius:10px;pointer-events:none;transition:opacity .6s;max-width:calc(100% - 32px)}
+#hint.gone{opacity:0}
+/* Die Anzeige oben rechts ist immer da: der Hinweis bleibt links davon (am Handy ist er aus) */
+#hint{max-width:calc(100% - 348px)}
+#hud{position:absolute;right:16px;top:14px;z-index:3;width:250px;padding:10px 12px 11px;border-radius:14px;background:var(--ar-glass);border:1px solid var(--ar-border);color:var(--ar-text);font-size:12.5px;line-height:1.4;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none}
+#hud[hidden]{display:none}
+#hud h4{font:700 14px/1.25 var(--ar-font);display:flex;align-items:center;gap:8px}
+#hud .cls{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:7px;background:var(--c);color:#fff;font:800 14px var(--ar-font)}
+#hud dl{margin-top:7px;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
+#hud dt{color:var(--ar-muted)}
+#hud dd{font-weight:600;text-align:right}
+#hud .yes{color:var(--ar-bad)}
+#hud .no{color:var(--ar-good)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:600 13.5px/1.2 var(--ar-font);cursor:pointer;text-align:center}
+.btn:hover{background:var(--ar-bg)}
+.btn.prim{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+.btn.prim:hover{filter:brightness(1.06)}
+.btn[aria-pressed=true]{background:var(--ar-accent-bg);border-color:var(--ar-primary);color:var(--ar-primary)}
+.btn:disabled{opacity:.45;cursor:default}
+.ar-seg button{font-family:var(--ar-font)}
+.ar-seg button:disabled{opacity:.4;cursor:default}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--ar-border)}
+.opt b{font-weight:600;display:block}
+.opt small{display:block;color:var(--ar-muted);font-size:12.5px;line-height:1.35}
+.opt[hidden]{display:none}
+.slide{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-weight:600}
+.slide output{color:var(--ar-muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:2px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--ar-border)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--ar-border)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--ar-primary);border:3px solid var(--ar-surface);box-shadow:0 1px 3px rgba(0,0,0,.3);margin-top:-7px}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ar-primary);border:3px solid var(--ar-surface)}
+input[type=range]:disabled{opacity:.4;cursor:default}
+input[type=range].red::-webkit-slider-thumb{background:#d6362c}
+input[type=range].red::-moz-range-thumb{background:#d6362c}
+.ticks{position:relative;height:16px;font-size:11px;color:var(--ar-muted)}
+.ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}
+.ticks span:last-child{transform:translateX(-100%)}
+
+/* Lessons */
+.les{display:grid;gap:10px}
+.lgrp{margin:14px 0 0;font:700 12px/1.3 var(--ar-font);text-transform:uppercase;letter-spacing:.6px;color:var(--ar-muted)}
+.lgrp:first-child{margin-top:0}
+.lc{border:1px solid var(--ar-border);border-radius:16px;background:var(--ar-surface)}
+.lc>button{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;background:none;color:var(--ar-text);text-align:left;cursor:pointer;font:inherit;border-radius:16px}
+.lc>button:hover{background:var(--ar-bg)}
+.lc .n{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ar-accent-bg);color:var(--ar-primary);font:700 12.5px var(--ar-font)}
+.lc>button b{font-size:15px;font-weight:700;line-height:1.3}
+.lc>button small{display:block;color:var(--ar-muted);font-size:12.5px;font-weight:500;line-height:1.35;margin-top:1px}
+.lc .lb{display:none;padding:2px 16px 16px;font-size:14px;line-height:1.55}
+.lc .lb p{margin:8px 0 0}
+.lc .lb ul{margin:8px 0 0;padding-left:18px;list-style:disc}
+.lc .lb li{margin:3px 0}
+.lc .lb .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lc .lb .acts .btn{flex:1 1 46%}
+.lc.on{border-color:var(--ar-primary);box-shadow:0 0 0 1px var(--ar-primary)}
+.lc.on .n{background:var(--ar-primary);color:var(--ar-ptext)}
+.lc.on .lb{display:block}
+.lc.on>button:hover{background:none}
+.chart{display:block;width:100%;height:auto;margin:12px 0 4px;border-radius:12px;background:var(--ar-bg);border:1px solid var(--ar-border)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ar-muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle;background:var(--c)}
+.def{margin:10px 0 0;display:grid;gap:6px}
+.def div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;font-size:13.5px;line-height:1.45}
+.def b{color:var(--ar-primary);font-weight:700;font-size:13px}
+
+
+.chipc{flex:none;display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:6px;background:var(--c);color:#fff;font:800 12px var(--ar-font)}
+.card{border:1px solid var(--ar-border);border-radius:16px;padding:14px 16px;background:var(--ar-surface);margin-bottom:6px}
+.card h2{font:700 18px/1.25 var(--ar-font);display:flex;align-items:center;gap:8px}
+.card p{margin-top:8px;font-size:14px;line-height:1.5}
+.facts{margin:10px 0 0;border-top:1px solid var(--ar-border)}
+.facts div{display:grid;grid-template-columns:44% minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--ar-border);font-size:13.5px}
+.facts dt{color:var(--ar-muted)}
+.facts dd{font-weight:600}
+/* Quiz */
+.quiz{margin-top:14px;padding:12px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-bg)}
+.quiz p.q{font-weight:600;margin:0 0 8px}
+.quiz button{display:block;width:100%;text-align:left;margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font-size:13.5px;line-height:1.35}
+.quiz button.ok{border-color:var(--ar-good);background:var(--ar-good-bg);color:var(--ar-good);font-weight:600}
+.quiz button.bad{border-color:var(--ar-bad);background:var(--ar-bad-bg);color:var(--ar-bad)}
+.quiz .why{margin-top:8px;font-size:13px;line-height:1.45}
+.quiz .why:empty{display:none}
+/* Fly */
+.fl{display:grid;gap:6px;margin-top:10px}
+.fl li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:8px 10px;border-radius:12px;border:1px solid var(--ar-border);font-size:13px;line-height:1.4;cursor:pointer}
+.fl li b{display:block;font-size:13.5px}
+.fl li .chipc{margin-top:1px}
+.fl li.on{border-color:var(--ar-primary);background:var(--ar-accent-bg)}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+/* Info */
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.specs li{padding:9px 11px;border-radius:14px;background:var(--ar-bg);border:1px solid var(--ar-border)}
+.specs b{display:block;font-size:15px}
+.specs span{font-size:12px;color:var(--ar-muted)}
+.legend2{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px}
+.legend2 span{display:flex;align-items:center;gap:8px}
+@media (max-width:820px){
+  #hint{font-size:11px;left:8px;top:8px}
+  .lbl{font-size:10.5px;padding:2px 4px}
+  .lbl small{font-size:9.5px}
+  #hud{right:8px;top:8px;width:200px;padding:7px 9px 8px;font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* System names in the text: a dot in the system colour, the name in the normal text colour (Galileo yellow on white was too faint, 13.12.2026). */
+.sysw i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 6px 1px 0;vertical-align:middle}
+/* Bühne: hell wie ein Lehrbuch, dunkel wie der Weltraum */
+/* Weltraum: in beiden Farbmustern dunkel (der Himmel wird im 3D-Bild gezeichnet, dies gilt nur bis er geladen ist) */
+#stage{background:radial-gradient(120% 95% at 50% 42%,#0d1c3f 0%,#070f24 52%,#02050d 100%)}
+/* Beschriftungen im Bild */
+.lbl.sat{background:var(--c);color:var(--ink,#fff);border:0;border-radius:999px;padding:1px 6px 2px;font:700 10.5px/1.25 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 1px 4px rgba(0,0,0,.28)}
+.lbl.sat.lo{background:#708093;color:#fff}
+.lbl.sat.off{background:#708093;text-decoration:line-through;color:#fff}
+.lbl.sat.bad{background:#e0364b;color:#fff;box-shadow:0 0 0 2px #fff,0 1px 6px rgba(0,0,0,.4)}
+.lbl.sat.ex{background:#5a6b80;text-decoration:line-through;color:#fff}
+.lbl.sat.sel{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c),0 1px 6px rgba(0,0,0,.35)}
+.lbl.pl{display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border:0;border-radius:999px;background:var(--c);color:var(--ink,#fff);font:800 12.5px/1 var(--ar-font);letter-spacing:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.lbl.pl small{display:none}
+.lbl.rx{background:#0b2350;color:#fff;border:0;border-radius:8px;padding:4px 8px 5px;font:800 12px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,16px);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.lbl.rx small{color:#b9c8e6;font:500 10.5px/1.2 var(--ar-font)}
+.lbl.rx::after{content:"";position:absolute;left:50%;bottom:100%;margin-left:-5px;border:5px solid transparent;border-bottom-color:#0b2350}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:4px 8px 5px;font:700 11.5px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.note.up{transform:translate(10px,calc(-100% - 8px))}
+.lbl.bad{background:#e0364b;color:#fff;border:0;border-radius:7px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.lbl.bad small{color:#ffe1e4;font:500 10.5px/1.2 var(--ar-font)}
+#camSeg .s{display:none}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+@media (max-width:560px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+/* Ansichten und Zeitleiste dürfen sich nie überdecken: bei schmalem Bild kurze Namen, notfalls zweizeilig */
+#stage{container:stage/inline-size}
+@container stage (max-width:668px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@media (min-width:821px){#camSeg{max-width:calc(100% - 236px)}}
+.lbl.free{background:none;border:0;padding:0;color:color-mix(in srgb,var(--c) 50%,#fff);font:700 11.5px/1.2 var(--ar-font);letter-spacing:.02em;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.rx{background:#16306a;box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+:root[data-theme=dark] #labels .lbl.rx::after{border-bottom-color:#16306a}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small{color:#a8b6ca}
+  :root:not([data-theme=light]) #labels .lbl.rx{background:#16306a}:root:not([data-theme=light]) #labels .lbl.rx::after{border-bottom-color:#16306a}
+}
+/* Anzeige oben rechts */
+#hud{width:236px;padding:11px 13px 12px}
+#hud .top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#hud .clk{font:800 21px/1 var(--ar-font);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+#hud .clk small{font:600 11px var(--ar-font);color:var(--ar-muted);margin-left:4px;letter-spacing:.04em}
+#hud .nv{font-size:12px;color:var(--ar-muted)}
+#hud .nv b{color:var(--ar-text);font-size:14px}
+#hud .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+#hud .tiles div{padding:5px 7px 6px;border-radius:10px;background:var(--ar-bg);border:1px solid var(--ar-border)}
+#hud .tiles b{display:block;font:700 15px/1.15 var(--ar-font);font-variant-numeric:tabular-nums}
+#hud .tiles span{display:block;font-size:10.5px;line-height:1.2;color:var(--ar-muted)}
+#hud .tiles div.k{border-color:var(--q);box-shadow:inset 0 0 0 1px var(--q)}
+#hud .tiles div.k b{color:var(--q)}
+#hud .rm{display:flex;align-items:center;gap:7px;margin-top:9px;padding:6px 8px;border-radius:10px;font:600 12px/1.3 var(--ar-font);background:var(--bg);color:var(--fg)}
+#hud .rm i{flex:none;width:9px;height:9px;border-radius:50%;background:currentColor}
+#hud .sum{display:none}
+/* Zeit unten rechts */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:4px;padding:5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;min-width:34px;padding:0 10px;border:0;border-radius:11px;background:transparent;color:var(--ar-text);font:600 13px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+#timebar button:hover{background:var(--ar-accent-bg)}
+#timebar #playBtn{background:var(--ar-primary);color:var(--ar-ptext);padding:0}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#timebar output{min-width:64px;text-align:center;font:700 13px/1 var(--ar-font);font-variant-numeric:tabular-nums}
+#hint{max-width:calc(100% - 290px)}
+/* Himmelskarte und Werte */
+.sky{display:block;width:100%;max-width:340px;margin:4px auto 0;height:auto;touch-action:manipulation}
+.sky .ring{fill:none;stroke:var(--ar-border);stroke-width:1}
+.sky .bgc{fill:var(--ar-bg);stroke:var(--ar-muted);stroke-width:1.2}
+.sky .ax{stroke:var(--ar-border);stroke-width:1}
+.sky .mask{fill:none;stroke:#e08a00;stroke-width:1.6;stroke-dasharray:5 4}
+.sky .maskf{fill:rgba(224,138,0,.10)}
+.sky text{font:600 10px var(--ar-font);fill:var(--ar-muted)}
+.sky text.c{font:800 12px var(--ar-font);fill:var(--ar-text)}
+.sky .s{cursor:pointer}
+.sky .s text{font:800 8.5px var(--ar-font);fill:#fff;pointer-events:none}
+.sky .s.lo circle{opacity:.45}
+.sky .s.off circle{fill:var(--ar-surface)!important;stroke:#8c9cab!important;stroke-dasharray:3 2}
+.sky .s.off text{fill:#8c9cab}
+.sky .trk{fill:none;stroke-width:1.2;opacity:.35}
+.sky .selr{fill:none;stroke:var(--ar-text);stroke-width:2}
+.dops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.dops div{padding:7px 4px 8px;border-radius:12px;background:var(--ar-bg);border:1px solid var(--ar-border);text-align:center}
+.dops b{display:block;font:700 16px/1.15 var(--ar-font);font-variant-numeric:tabular-nums}
+.dops span{display:block;font-size:11px;color:var(--ar-muted)}
+.dops div.k{border-color:var(--q);box-shadow:inset 0 0 0 1px var(--q)}
+.dops div.k b{color:var(--q)}
+.dopnote{margin:6px 0 0;font-size:13px;color:var(--ar-muted)}
+.raim{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--bg);color:var(--fg);font-size:13px;line-height:1.45}
+.raim b{display:block;font-size:14px}
+.raim span{color:var(--ar-text)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns .btn{flex:1 1 46%}
+.seldet{margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--ar-border);background:var(--ar-surface)}
+.seldet h4{display:flex;align-items:center;gap:8px;font:700 15px/1.3 var(--ar-font)}
+.seldet h4 i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.seldet dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-top:8px;font-size:13px}
+.seldet dt{color:var(--ar-muted)}
+.seldet dd{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.seldet:empty{display:none}
+.legend{margin-top:6px}
+.legend i.dot{width:10px;height:10px;border-radius:50%}
+/* Systeme */
+.sysc{border:1px solid var(--ar-border);border-radius:16px;padding:12px 14px;background:var(--ar-surface);margin-bottom:10px}
+.sysc .hd{display:flex;align-items:center;gap:10px}
+.sysc .hd i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.sysc .hd b{font:700 15px/1.25 var(--ar-font);display:block}
+.sysc .hd small{display:block;color:var(--ar-muted);font-size:12.5px}
+.sysc .hd .ar-sw{margin-left:auto}
+.sysc .facts{margin-top:8px}
+.sysc p{margin:8px 0 0;font-size:13.5px;line-height:1.5}
+/* Skizzen in den Lektionen */
+.fig{display:block;width:100%;height:auto;margin:10px 0 2px;border-radius:12px;background:var(--ar-bg);border:1px solid var(--ar-border)}
+.fig text{font:600 10.5px var(--ar-font);fill:var(--ar-text)}
+.fig text.m{fill:var(--ar-muted);font-weight:500}
+@media (max-width:820px){
+  .lbl.sat{font-size:9.5px;padding:1px 5px}
+  .lbl.rx{font-size:11px;padding:3px 7px 4px}.lbl.rx small{font-size:9.5px}
+  .lbl.st,.lbl.note,.lbl.bad{font-size:10px}.lbl.st small,.lbl.note small,.lbl.bad small{font-size:9.5px}
+  .lbl.pl{min-width:20px;height:20px;font-size:11px}
+  #hud{width:auto;max-width:170px;padding:7px 9px 8px}#hud .tiles,#hud .nv{display:none}#hud .clk{font-size:16px}#hud .clk small{font-size:10px}
+  #hud .sum{display:block;margin-top:4px;font-size:11.5px;font-weight:600;color:var(--ar-muted);font-variant-numeric:tabular-nums}
+  #hud .rm{margin-top:5px;padding:4px 7px;font-size:11px}
+  #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px;border-radius:13px}
+  #timebar button{min-height:30px;min-width:30px;padding:0 8px;font-size:12px}
+  #timebar output{min-width:54px;font-size:12px}
+  #hint{display:none}
+}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Satellite Navigation: GNSS, DOP &amp; RAIM</h1><p>GPS, Galileo, GLONASS and BeiDou in orbit · position fix, accuracy and integrity · SBAS and GBAS</p></div><span class="ar-chip" title="062 Radio Navigation">062 Radio Navigation</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of the satellites around the Earth">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Loading the Earth and the satellites …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. Tap a satellite to see its details.</p>
+  <div id="hud" aria-live="polite"></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Play" title="Play or pause the time (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><output id="clock" aria-label="Time UTC">10:00 UTC</output><button type="button" id="spdBtn" title="Speed of the time">10 min/s</button></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"><button type="button" data-v="all">Overview</button><button type="button" data-v="eu"><span class="w">Over Europe</span><span class="s">Europe</span></button><button type="button" data-v="pole"><span class="w">From the pole</span><span class="s">Pole</span></button><button type="button" data-v="rx"><span class="w">At the aircraft</span><span class="s">Aircraft</span></button></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="sky" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v18M3 12h18"/></svg>Sky</button><button type="button" class="ar-tab" role="tab" data-tab="systems" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9l6 6M10.5 7.5l3-3 6 6-3 3M7.5 10.5l-3 3 6 6 3-3M4 20l3-3M15 4.5a4.5 4.5 0 0 1 4.5 4.5"/></svg>Systems</button><button type="button" class="ar-tab" role="tab" data-tab="view" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>View</button><button type="button" class="ar-tab" role="tab" data-tab="info" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets up the view, the satellites and the time.</p>
+    <div class="les" id="lessons"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="sky" hidden>
+    <p class="ar-intro">What the receiver of the aircraft over Zurich sees: every satellite above the horizon by its direction (azimuth) and its height above the horizon (elevation). Tap a satellite to select it.</p>
+    <svg class="sky" id="sky" viewBox="0 0 320 320" role="img" aria-label="Sky plot of the satellites above Zurich"></svg>
+    <div class="legend" id="skyLegend"></div>
+    <div class="dops" id="dops"></div>
+    <p class="dopnote" id="dopNote"></p>
+    <div class="raim" id="raim"></div>
+    <div class="seldet" id="selDet"></div>
+    <h3 class="ar-h3">Time and mask angle</h3>
+    <div class="slide"><label for="tday">Time of day (UTC)</label><output id="tdayOut">10:00</output></div>
+    <input type="range" id="tday" min="0" max="1439" value="600" step="1">
+    <div class="slide"><label for="mask">Mask angle</label><output id="maskOut">5°</output></div>
+    <input type="range" id="mask" min="0" max="30" value="5" step="1">
+    <h3 class="ar-h3">Integrity</h3>
+    <label class="opt"><span><b>Baro-aiding</b><small>The altitude from the altimeter counts as one more measurement</small></span><input type="checkbox" class="ar-sw" id="baroBtn"></label>
+    <div class="btns"><button type="button" class="btn" id="faultBtn">Make a satellite faulty</button><button type="button" class="btn" id="only5Btn">Leave only 5 satellites</button><button type="button" class="btn" id="poorBtn">Poor geometry</button><button type="button" class="btn" id="allOnBtn">All satellites on</button></div>
+  </div>
+
+  <div class="ar-panel" data-panel="systems" hidden>
+    <p class="ar-intro">Switch the global systems on or off. A receiver that uses several systems sees more satellites and gets a better geometry.</p>
+    <div id="sysList"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="view" hidden>
+    <h3 class="ar-h3">Show</h3>
+    <label class="opt"><span><b>Labels</b><small>Satellites, planes, ground stations</small></span><input type="checkbox" class="ar-sw" id="lblBtn" checked></label>
+    <label class="opt"><span><b>Orbits</b><small>The paths of the satellites</small></span><input type="checkbox" class="ar-sw" id="orbBtn" checked></label>
+    <label class="opt"><span><b>Lines to the aircraft</b><small>From every satellite above the horizon</small></span><input type="checkbox" class="ar-sw" id="lineBtn" checked></label>
+    <label class="opt"><span><b>Signals</b><small>Moving dots from the satellites to the receiver</small></span><input type="checkbox" class="ar-sw" id="sigBtn" checked></label>
+    <label class="opt"><span><b>Horizon and mask angle</b><small>At the aircraft</small></span><input type="checkbox" class="ar-sw" id="horBtn" checked></label>
+    <label class="opt"><span><b>Range spheres</b><small>Parts of the spheres around four satellites, near the aircraft</small></span><input type="checkbox" class="ar-sw" id="capBtn"></label>
+    <div class="slide"><label for="clk">Receiver clock error</label><output id="clkOut">0 µs</output></div>
+    <input type="range" id="clk" min="0" max="1000" value="0" step="10">
+    <label class="opt"><span><b>Ionosphere</b><small>The layer from about 50 to 1000 km</small></span><input type="checkbox" class="ar-sw" id="ionoBtn"></label>
+    <label class="opt"><span><b>GPS control segment</b><small>Master control station, ground antennas, monitor stations</small></span><input type="checkbox" class="ar-sw" id="ctrlBtn"></label>
+  </div>
+
+  <div class="ar-panel" data-panel="info" hidden>
+    <h3 class="ar-h3">The four global systems</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">The 24 GPS satellites fly on the slots of the baseline constellation in the GPS SPS Performance Standard (2020). Galileo, GLONASS and BeiDou fly on their nominal patterns; EGNOS uses its two operational geostationary satellites, PRN 121 (Eutelsat 5 West B, about 5° W) and PRN 136 (SES-5, about 5° E). The model uses circular orbits and a round Earth. It shows how the systems work, not where the real satellites are today.</p>
+    <p class="ar-intro">The aircraft flies at FL350 over Zurich. Times are UTC on a winter day. The ground stations of the control segment and of EGNOS are drawn at approximate places. Earth images: NASA Blue Marble (day) and Black Marble (city lights at night). Teaching model, <b>not for navigation</b>.</p>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// Gemeinsamer Rahmen «A · Panel rechts»: Reiter, «Hide menu» (M), «Full screen» (F, Vollbild des Browsers; der Knopf fehlt, wo der Browser es nicht erlaubt).
+// Rahmen.init({ onTab(name), onLayout() }) einmal aufrufen; Rahmen.show('lessons') wählt einen Reiter.
+window.Rahmen = (function () {
+  var opts = {}, body = document.body;
+  function layout() { window.dispatchEvent(new Event('resize')); requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); if (opts.onLayout) opts.onLayout(); }); }
+  function show(name, scroll) {
+    var tabs = document.querySelectorAll('.ar-tab'), panels = document.querySelectorAll('.ar-panel');
+    tabs.forEach(function (t) { var on = t.dataset.tab === name; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
+    panels.forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    if (body.classList.contains('ar-bare')) setMenu(true);
+    if (scroll && matchMedia('(max-width:820px)').matches) {
+      var side = document.querySelector('.ar-side'); if (side) window.scrollTo({ top: Math.max(0, side.offsetTop - document.querySelector('.ar-head').offsetHeight - document.querySelector('.ar-stage').offsetHeight), behavior: 'smooth' });
+    }
+    if (opts.onTab) opts.onTab(name);
+  }
+  function setMenu(on) {
+    body.classList.toggle('ar-bare', !on);
+    document.querySelectorAll('[data-ar=menu]').forEach(function (b) { b.setAttribute('aria-expanded', on ? 'true' : 'false'); var l = b.querySelector('.ar-lbl'); if (l) l.textContent = on ? 'Hide menu' : 'Show menu'; b.title = (on ? 'Hide menu' : 'Show menu') + ' (M)'; });
+    layout();
+  }
+  var fsOk = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function setFull(on) {
+    var el = document.documentElement;
+    try {
+      if (on && fsOk && !isFs()) { var r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(function () {}); }
+      else if (!on && isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } catch (e) {}
+    layout();
+  }
+  function syncFs() {
+    var on = isFs();
+    document.querySelectorAll('[data-ar=fs]').forEach(function (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); var l = b.querySelector('.ar-lbl'); if (l) l.textContent = on ? 'Exit full screen' : 'Full screen'; b.title = (on ? 'Exit full screen' : 'Full screen') + ' (F)'; });
+    layout();
+  }
+  function init(o) {
+    opts = o || {};
+    body.classList.add('ar-body');
+    document.querySelectorAll('.ar-tab').forEach(function (t) {
+      t.addEventListener('click', function () { show(t.dataset.tab, true); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        var all = Array.prototype.filter.call(document.querySelectorAll('.ar-tab'), function (x) { return !x.hidden; }), i = all.indexOf(t);
+        var n = all[(i + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length]; n.focus(); show(n.dataset.tab); e.preventDefault();
+      });
+    });
+    document.querySelectorAll('[data-ar=menu]').forEach(function (b) { b.addEventListener('click', function () { setMenu(body.classList.contains('ar-bare')); }); });
+    document.querySelectorAll('[data-ar=fs]').forEach(function (b) { b.hidden = !fsOk; b.addEventListener('click', function () { setFull(!isFs()); }); });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (n) { document.addEventListener(n, syncFs); });
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === 'INPUT' && !/^(checkbox|radio|range|button)$/.test(t.type) || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      if (e.key === 'm' || e.key === 'M') { setMenu(body.classList.contains('ar-bare')); e.preventDefault(); }
+      else if ((e.key === 'f' || e.key === 'F') && fsOk) { setFull(!isFs()); e.preventDefault(); }
+    });
+    var first = document.querySelector('.ar-tab[aria-selected=true]') || document.querySelector('.ar-tab:not([hidden])');
+    if (first) show(first.dataset.tab);
+  }
+  return { init: init, show: show, setMenu: setMenu, setFull: setFull };
+})();
+</script>
+<script>
+(function () {
+"use strict";
+/* ---- 10-basis.js ---- */
+// Grundlagen: Hilfen, Konstanten, Satellitenkatalog und Bahnrechnung.
+// Massstab: 1 Einheit = 1000 km. Achsen wie three.js: x zum Nullmeridian am Äquator, y zum Nordpol, z = -(90° Ost).
+const T = THREE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const stage = $('#stage'), cv = $('#cv');
+function fail(msg) { const e = $('#err'); if (msg) e.textContent = msg; e.style.display = 'flex'; $('#load').classList.add('done'); }
+const DEG = Math.PI / 180, RE = 6.371, C_KM = 299792.458;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const f1 = n => (Math.round(n * 10) / 10).toFixed(1);
+const hhmm = s => { const m = Math.floor((((s % 86400) + 86400) % 86400) / 60); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let dirty = true;
+
+/* ---------- Systeme ---------- */
+// a: Bahnradius km, i: Neigung °, T: Umlaufzeit s (GPS: halber Sterntag)
+const SYS = {
+  gps: { n: 'GPS', who: 'United States (US Space Force)', c: '#2f6fe4', a: 26561.75, i: 55, T: 43082.05, k: 'G',
+    rows: [['Satellites', '24 slots, usually about 30 in use'], ['Orbit planes', '6 (A to F), 60° apart'], ['Inclination', '55°'], ['Altitude', 'about 20,200 km'], ['Period', '11 h 58 min'], ['Signals', 'L1 1575.42 · L2 1227.60 · L5 1176.45 MHz']],
+    p: 'The first global system, working since 1995. Civil users get the C/A code on L1; newer satellites add L2C and L5.' },
+  gal: { n: 'Galileo', who: 'European Union', c: '#e0a106', a: 29600.3, i: 56, T: 50682, k: 'E',
+    rows: [['Satellites', '24 plus spares'], ['Orbit planes', '3, 120° apart'], ['Inclination', '56°'], ['Altitude', 'about 23,222 km'], ['Period', '14 h 05 min'], ['Signals', 'E1 1575.42 · E5a 1176.45 · E5b 1207.14 · E6 1278.75 MHz']],
+    p: 'Civil system of the European Union. E1 and E5a use the same frequencies as GPS L1 and L5, so one receiver can use both.' },
+  glo: { n: 'GLONASS', who: 'Russia', c: '#e0364b', a: 25508, i: 64.8, T: 40544, k: 'R',
+    rows: [['Satellites', '24'], ['Orbit planes', '3, 120° apart'], ['Inclination', '64.8°'], ['Altitude', 'about 19,100 km'], ['Period', '11 h 16 min'], ['Signals', 'L1 about 1602 MHz, L2 about 1246 MHz']],
+    p: 'The steep orbits give good coverage at high latitudes. The classic signals use a different frequency for each satellite (FDMA).' },
+  bds: { n: 'BeiDou', who: 'China', c: '#0e9f9a', a: 27906, i: 55, T: 46404, k: 'C',
+    rows: [['Satellites', '24 MEO, plus 3 geostationary and 3 inclined geosynchronous'], ['Orbit planes', '3, 120° apart (MEO)'], ['Inclination', '55° (MEO)'], ['Altitude', 'about 21,528 km (MEO)'], ['Period', '12 h 53 min (MEO)'], ['Signals', 'B1I 1561.098 · B1C 1575.42 · B2a 1176.45 MHz']],
+    p: 'Global since 2020. The geostationary satellites stand over Asia and are not in view from Europe.' },
+  sbas: { n: 'EGNOS', who: 'European Union (SBAS)', c: '#7c5cf0', k: 'S',
+    rows: [['Satellites', 'geostationary, about 36,000 km over the equator'], ['In this model', 'PRN 121 at about 5° W, PRN 136 at about 5° E'], ['Signal', 'L1 1575.42 MHz, like GPS'], ['Ground', 'about 40 reference stations (RIMS), 2 mission control centres']],
+    p: 'Satellite-based augmentation system for Europe: corrections and integrity for GPS, safety-of-life service for aviation since 2011.' },
+};
+const SYS_KEYS = ['gps', 'gal', 'glo', 'bds', 'sbas'];
+const PLC = ['#2f6fe4', '#0fa37f', '#f08c1a', '#d6246e', '#7c5cf0', '#0b9bbd']; // GPS-Bahnebenen A bis F
+
+/* ---------- Satelliten ---------- */
+// GPS: Grundkonstellation mit 24 Plätzen nach SPS Performance Standard 2020, Tabelle 3.2-1 (Epoche Woche 1930, TOW 0):
+// Platz, Rektaszension des aufsteigenden Knotens (°), Argument der Breite (°)
+const GPS_SLOTS = [['A1', 288.85, 239.54], ['A2', 288.85, 133.20], ['A3', 288.85, 343.09], ['A4', 288.85, 13.22],
+  ['B1', 348.85, 52.37], ['B2', 348.85, 144.75], ['B3', 348.85, 281.39], ['B4', 348.85, 175.79],
+  ['C1', 48.85, 83.29], ['C2', 48.85, 343.21], ['C3', 48.85, 311.08], ['C4', 48.85, 212.97],
+  ['D1', 108.85, 106.64], ['D2', 108.85, 236.86], ['D3', 108.85, 6.57], ['D4', 108.85, 138.77],
+  ['E1', 168.85, 168.46], ['E2', 168.85, 274.01], ['E3', 168.85, 37.48], ['E4', 168.85, 305.10],
+  ['F1', 228.85, 210.30], ['F2', 228.85, 316.64], ['F3', 228.85, 76.62], ['F4', 228.85, 106.76]];
+const SATS = [];
+function addSat(o) { const s = Object.assign({ p: new T.Vector3(), el: -90, az: 0, rho: 0, vis: false, inMask: false, use: false, excl: false }, o); s.idx = SATS.length; SATS.push(s); return s; }
+GPS_SLOTS.forEach(([id, om, u]) => { const y = SYS.gps; addSat({ id, sys: 'gps', pl: id.charCodeAt(0) - 65, om: om * DEG, u0: u * DEG, a: y.a / 1000, inc: y.i * DEG, n: 2 * Math.PI / y.T }); });
+// Galileo, GLONASS, BeiDou: Walker 24/3/1 (8 je Ebene, 45° auseinander, Nachbarebene 15° versetzt), Lage der Ebenen frei gewählt
+function walker(key, om0, u0) {
+  const y = SYS[key];
+  for (let k = 0; k < 3; k++) for (let j = 0; j < 8; j++)
+    addSat({ id: y.k + String(k * 8 + j + 1).padStart(2, '0'), sys: key, pl: k, om: (om0 + 120 * k) * DEG, u0: (u0 + 45 * j + 15 * k) * DEG, a: y.a / 1000, inc: y.i * DEG, n: 2 * Math.PI / y.T });
+}
+walker('gal', 15, 0); walker('glo', 75, 10); walker('bds', 40, 20);
+const R_GEO = 42.164;
+[['C25', 80], ['C26', 110.5], ['C27', 140]].forEach(([id, lon]) => addSat({ id, sys: 'bds', pl: 3, geo: lon, a: R_GEO }));
+[['121', -5], ['136', 5]].forEach(([id, lon]) => addSat({ id, sys: 'sbas', pl: 0, geo: lon, a: R_GEO, prn: id }));
+const SAT = Object.fromEntries(SATS.map(s => [s.id, s]));
+
+/* ---------- Zeit, Erde, Sonne ---------- */
+// Modellzeit t: Sekunden ab 00:00 UTC des Modelltags (GPS-Epoche 31.12.2016 23:59:42 UTC, gerundet); Sternzeit Greenwich dort 100.8°
+const WE = 7.2921159e-5, TH0 = 100.78 * DEG;
+const theta = t => TH0 + WE * t;
+const SUN_ECI = (() => { const ra = 281.3 * DEG, de = -23.0 * DEG; return new T.Vector3(Math.cos(de) * Math.cos(ra), Math.sin(de), -Math.cos(de) * Math.sin(ra)); })();
+function rotY(v, a) { const c = Math.cos(a), s = Math.sin(a), x = v.x, z = v.z; v.x = x * c + z * s; v.z = -x * s + z * c; return v; }
+function eciPos(s, t, v) { // Kreisbahn: Ort im raumfesten System (three-Achsen)
+  const u = s.u0 + s.n * t, cu = Math.cos(u), su = Math.sin(u), co = Math.cos(s.om), so = Math.sin(s.om), ci = Math.cos(s.inc), si = Math.sin(s.inc);
+  return v.set((co * cu - so * su * ci) * s.a, su * si * s.a, -(so * cu + co * su * ci) * s.a);
+}
+function satPos(s, t, th, v) { // erdfest: das Bild dreht mit der Erde, die Bahnen drehen in 24 h einmal nach Westen
+  if (s.geo !== undefined) return v.set(Math.cos(s.geo * DEG) * s.a, 0, -Math.sin(s.geo * DEG) * s.a);
+  return rotY(eciPos(s, t, v), -th);
+}
+function llh(lat, lon, r, v) { const cl = Math.cos(lat * DEG); return (v || new T.Vector3()).set(cl * Math.cos(lon * DEG) * r, Math.sin(lat * DEG) * r, -cl * Math.sin(lon * DEG) * r); }
+
+/* ---------- Empfänger: Flugzeug über Zürich, FL350 ---------- */
+const RX = { lat: 47.4647, lon: 8.5492, alt: 0.0107 };
+const R0 = llh(RX.lat, RX.lon, RE + RX.alt), UP = R0.clone().normalize();
+const EAST = new T.Vector3(-Math.sin(RX.lon * DEG), 0, -Math.cos(RX.lon * DEG));
+const NORTH = new T.Vector3().crossVectors(UP, EAST);
+const enu = (e, n, u) => new T.Vector3().addScaledVector(EAST, e).addScaledVector(NORTH, n).addScaledVector(UP, u);
+const dirAE = (az, el) => enu(Math.sin(az * DEG) * Math.cos(el * DEG), Math.cos(az * DEG) * Math.cos(el * DEG), Math.sin(el * DEG));
+
+/* ---------- Zustand ---------- */
+const SPEEDS = [[60, '1 min/s'], [600, '10 min/s'], [3600, '1 h/s']];
+const S = {
+  t: 10 * 3600, play: false, spd: 600, mask: 5, baro: false, fault: null, sel: null, off: new Set(),
+  sys: { gps: true, gal: false, glo: false, bds: false, sbas: false },
+  caps: false, clock: 0, iono: false, ctrl: false, gbas: false, view: 'all',
+};
+const onlyGps = () => S.sys.gps && !S.sys.gal && !S.sys.glo && !S.sys.bds;
+const colOf = s => s.sys === 'gps' && onlyGps() ? PLC[s.pl] : SYS[s.sys].c;
+// Schrift auf einer farbigen Fläche: dunkel, wenn Weiss zu wenig Kontrast hat (Galileo-Gelb, Orange der Bahn C).
+const inkOn = hex => { const v = [1, 3, 5].map(i => { const c = parseInt(hex.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] > 0.3 ? '#1a1406' : '#fff'; };
+
+/* ---- 20-szene.js ---- */
+// Bühne: Renderer, Kamera, Licht, Erde mit Atmosphäre, Sterne, Linien mit fester Breite in Pixeln, hell und dunkel.
+let renderer;
+try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+catch (e) { fail(); throw e; }
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+renderer.setClearColor(0x000000, 0); // der Hintergrund von #stage (CSS) scheint durch
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(36, 1, 0.01, 4000);
+const controls = new T.OrbitControls(camera, cv);
+controls.enableDamping = true; controls.dampingFactor = 0.09; controls.rotateSpeed = 0.55; controls.zoomSpeed = 0.9; controls.minDistance = 0.3; controls.maxDistance = 420;
+
+/* ---------- Licht: Sonne (1. Januar) und Grundlicht ---------- */
+const amb = new T.AmbientLight(0xffffff, 0.6); scene.add(amb);
+const sunL = new T.DirectionalLight(0xffffff, 0.85); scene.add(sunL);
+const sunDir = new T.Vector3();
+
+/* ---------- Erde: Tag und Nacht nach dem Stand der Sonne ---------- */
+// Tagseite: Satellitenbild (NASA Blue Marble), Nachtseite: Stadtlichter (NASA Black Marble), Sonnenglanz auf dem Wasser, Saum der Atmosphäre.
+const earthU = { tDay: { value: null }, tNight: { value: null }, tWater: { value: null }, uSun: { value: sunDir }, uReady: { value: 0 }, uNight: { value: 0 } };
+const earthMat = new T.ShaderMaterial({ uniforms: earthU,
+  vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform sampler2D tDay; uniform sampler2D tNight; uniform sampler2D tWater; uniform vec3 uSun; uniform float uReady; uniform float uNight;
+varying vec2 vUv; varying vec3 vN; varying vec3 vW;
+void main(){
+  vec3 N = normalize(vN), V = normalize(cameraPosition - vW), L = normalize(uSun);
+  float ndl = dot(N, L), day = smoothstep(-0.08, 0.16, ndl);
+  vec3 dc = mix(vec3(0.16, 0.27, 0.45), texture2D(tDay, vUv).rgb, uReady);
+  vec3 dayC = dc * (0.07 + 1.12 * max(ndl, 0.0));
+  vec3 nc = texture2D(tNight, vUv).rgb * uNight;
+  float city = smoothstep(0.28, 0.75, dot(nc, vec3(0.45, 0.45, 0.1)));
+  vec3 nightC = nc * 0.5 + vec3(1.0, 0.74, 0.38) * city * 0.85 + vec3(0.006, 0.012, 0.03);
+  vec3 col = mix(nightC, dayC, day);
+  float w = texture2D(tWater, vUv).r * uReady;
+  vec3 H = normalize(L + V);
+  col += vec3(1.0, 0.93, 0.8) * (pow(max(dot(N, H), 0.0), 220.0) * 0.55 + pow(max(dot(N, H), 0.0), 24.0) * 0.07) * w * day;
+  float fr = pow(1.0 - max(dot(N, V), 0.0), 2.2);
+  col = mix(col, vec3(0.36, 0.6, 1.0), fr * 0.6 * smoothstep(-0.25, 0.35, ndl));
+  col += vec3(1.0, 0.42, 0.16) * exp(-ndl * ndl / 0.0025) * 0.07 * (0.4 + fr);
+  gl_FragColor = vec4(col, 1.0);
+}` });
+const earth = new T.Mesh(new T.SphereGeometry(RE, 192, 96), earthMat); scene.add(earth);
+let toLoad = 3;
+const loaded = () => { if (--toLoad <= 0) $('#load').classList.add('done'); dirty = true; };
+const texL = new T.TextureLoader(), aniso = tx => { tx.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return tx; };
+earthU.tDay.value = texL.load('../navigationsglobus/earth.webp', tx => { aniso(tx); earthU.uReady.value = 1; loaded(); }, undefined, () => loaded());
+earthU.tNight.value = texL.load('earth-night.webp', tx => { aniso(tx); earthU.uNight.value = 1; loaded(); }, undefined, () => loaded());
+earthU.tWater.value = texL.load('earth-water.webp', () => loaded(), undefined, () => loaded());
+
+// Atmosphäre: weicher Schein ausserhalb der Erde, auf der Tagseite hell, an der Grenze zur Nacht warm
+const ATM_VS = 'varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }';
+const atmU = { uC: { value: new T.Color('#4f8fe8') }, uK: { value: 1 }, uSun: { value: sunDir } };
+const halo = new T.Mesh(new T.SphereGeometry(RE * 1.085, 128, 64), new T.ShaderMaterial({ uniforms: atmU, side: T.BackSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+  vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vP = normalize(w.xyz); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform vec3 uC; uniform float uK; uniform vec3 uSun; varying vec3 vN; varying vec3 vV; varying vec3 vP;
+void main(){
+  float d = -dot(normalize(vN), normalize(vV));
+  float a = pow(smoothstep(0.0, 0.42, d), 2.4);
+  float sd = dot(normalize(vP), normalize(uSun));
+  float lit = smoothstep(-0.35, 0.45, sd);
+  vec3 c = mix(vec3(1.0, 0.5, 0.25), uC, smoothstep(-0.2, 0.3, sd));
+  gl_FragColor = vec4(c * a * (0.12 + 0.95 * lit) * uK, 1.0);
+}` }));
+scene.add(halo);
+
+/* ---------- Weltraum: Milchstrasse und Sterne ---------- */
+// Raumfest: die Gruppe dreht wie die Bahnen mit der Sternzeit. Der Weltraum bleibt in beiden Farbmustern dunkel.
+const skyG = new T.Group(); scene.add(skyG);
+const eqDir = (ra, de) => new T.Vector3(Math.cos(de * DEG) * Math.cos(ra * DEG), Math.sin(de * DEG), -Math.cos(de * DEG) * Math.sin(ra * DEG));
+const GAL_N = eqDir(192.86, 27.13), GAL_C = eqDir(266.4, -28.94); // galaktischer Nordpol und Zentrum
+const skyU = { uGN: { value: GAL_N }, uGC: { value: GAL_C } };
+const sky = new T.Mesh(new T.SphereGeometry(1, 64, 32), new T.ShaderMaterial({ uniforms: skyU, side: T.BackSide, depthWrite: false, depthTest: false,
+  vertexShader: 'varying vec3 vD; void main(){ vD = mat3(modelMatrix) * position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * vD * 100.0, 1.0); gl_Position = p.xyww; }',
+  fragmentShader: `uniform vec3 uGN; uniform vec3 uGC; varying vec3 vD;
+float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1.0, 0.0, 0.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 0.0)), h3(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+             mix(mix(h3(i + vec3(0.0, 0.0, 1.0)), h3(i + vec3(1.0, 0.0, 1.0)), f.x), mix(h3(i + vec3(0.0, 1.0, 1.0)), h3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n3(p); p *= 2.03; a *= 0.5; } return s; }
+void main(){
+  vec3 d = normalize(vD);
+  float b = dot(d, uGN), core = max(dot(d, uGC), 0.0);
+  float band = exp(-b * b / (0.012 + 0.035 * core * core));
+  float cl = fbm(d * 3.4 + 4.0), dust = fbm(d * 8.0 + 11.0);
+  float mw = band * (0.3 + 0.7 * cl) * (1.0 - 0.7 * smoothstep(0.42, 0.7, dust) * exp(-b * b / 0.003));
+  mw *= 0.5 + 1.1 * pow(core, 3.0);
+  vec3 c = vec3(0.008, 0.013, 0.032) + vec3(0.012, 0.018, 0.04) * band;
+  c += mw * mix(vec3(0.17, 0.21, 0.36), vec3(0.4, 0.33, 0.27), pow(core, 2.0)) * 0.8;
+  c += vec3(0.04, 0.015, 0.06) * smoothstep(0.58, 0.82, fbm(d * 1.7 + 20.0)) * 0.7;
+  gl_FragColor = vec4(c, 1.0);
+}` }));
+sky.frustumCulled = false; sky.renderOrder = -10; skyG.add(sky);
+const stars = (() => {
+  const n = 5200, p = new Float32Array(n * 3), c = new Float32Array(n * 3), z = new Float32Array(n), v = new T.Vector3();
+  for (let i = 0; i < n; i++) {
+    const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = Math.sqrt(1 - u * u); v.set(r * Math.cos(a), u, r * Math.sin(a));
+    if (i % 3 === 0) v.addScaledVector(GAL_N, -v.dot(GAL_N) * 0.82).normalize(); // ein Drittel der Sterne liegt in der Milchstrasse
+    p.set([v.x * 1500, v.y * 1500, v.z * 1500], i * 3);
+    const m = Math.pow(rnd(), 7), t = rnd(), br = 0.28 + 0.72 * Math.min(1, m * 4 + 0.3 * rnd());
+    const col = t < 0.16 ? [0.72, 0.8, 1] : t < 0.76 ? [1, 1, 1] : t < 0.92 ? [1, 0.92, 0.78] : [1, 0.78, 0.6];
+    c.set(col.map(x => x * br), i * 3); z[i] = 1.3 + m * 4.2;
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('aS', new T.BufferAttribute(z, 1));
+  const m = new T.ShaderMaterial({ uniforms: { uD: { value: Math.min(2, devicePixelRatio || 1) } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    vertexShader: 'attribute vec3 color; attribute float aS; uniform float uD; varying vec3 vC; void main(){ vC = color; gl_PointSize = aS * uD; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec3 vC; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; gl_FragColor = vec4(vC * (smoothstep(1.0, 0.0, r) * 0.55 + smoothstep(0.45, 0.0, r) * 0.6), 1.0); }' });
+  const pts = new T.Points(g, m); pts.frustumCulled = false; pts.renderOrder = -9; return pts;
+})();
+skyG.add(stars);
+
+/* ---------- Linien mit fester Breite in Pixeln ---------- */
+// Röhren, deren Radius mit dem Abstand zur Kamera wächst: auf dem Bildschirm immer gleich breit. aL ≥ 0: gestrichelt.
+const PX = { k: 0.001 }; // Welt-Einheiten pro Bildschirmpixel in 1 Einheit Abstand
+const LINE_VS = 'attribute vec3 aN; attribute float aL; attribute vec4 aCol; uniform float uPx; uniform float uW; varying vec4 vCol; varying float vL; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); float d = length(cameraPosition - w.xyz); w.xyz += normalize(mat3(modelMatrix) * aN) * (uW * 0.5 * uPx * d); vCol = aCol; vL = aL; gl_Position = projectionMatrix * viewMatrix * w; }';
+const LINE_FS = 'varying vec4 vCol; varying float vL; void main(){ if (vL >= 0.0 && fract(vL) > 0.55) discard; gl_FragColor = vCol; }';
+const lineMats = [];
+function lineMat(w, o) { const m = new T.ShaderMaterial(Object.assign({ uniforms: { uPx: { value: PX.k }, uW: { value: w } }, vertexShader: LINE_VS, fragmentShader: LINE_FS, transparent: true, depthWrite: false }, o)); lineMats.push(m); return m; }
+const SIDES = 6, RING6 = [...Array(SIDES)].map((_, k) => [Math.cos(k / SIDES * 2 * Math.PI), Math.sin(k / SIDES * 2 * Math.PI)]);
+const _t = new T.Vector3(), _n1 = new T.Vector3(), _n2 = new T.Vector3(), _h = new T.Vector3(), _col = new T.Color();
+// lines: [{ p: [Vector3 …], c: Farbe, a: Deckkraft, dash: Anzahl Striche (0 = durchgezogen), closed, fade: Deckkraft nimmt zum Ende hin ab (Exponent) }]
+// Gleich viele Punkte wie beim letzten Mal: die Puffer werden weiterverwendet (für Linien, die sich jedes Bild ändern).
+function tubeGeo(lines, geo) {
+  let nv = 0, ni = 0;
+  for (const l of lines) { const n = l.p.length + (l.closed ? 1 : 0); if (n < 2) continue; nv += n * SIDES; ni += (n - 1) * SIDES * 6; }
+  const same = geo && geo.attributes.position && geo.attributes.position.count === nv && geo.index && geo.index.count === ni;
+  const pos = same ? geo.attributes.position.array : new Float32Array(nv * 3), nor = same ? geo.attributes.aN.array : new Float32Array(nv * 3),
+    al = same ? geo.attributes.aL.array : new Float32Array(nv), col = same ? geo.attributes.aCol.array : new Float32Array(nv * 4), idx = same ? geo.index.array : new Uint32Array(ni);
+  let v = 0, ii = 0;
+  for (const l of lines) {
+    const P = l.closed ? [...l.p, l.p[0]] : l.p, n = P.length; if (n < 2) continue;
+    let tot = 0; const cum = [0]; for (let i = 1; i < n; i++) { tot += P[i].distanceTo(P[i - 1]); cum.push(tot); }
+    _col.set(l.c); const a = l.a === undefined ? 1 : l.a, base = v;
+    for (let i = 0; i < n; i++) {
+      if (l.closed && (i === 0 || i === n - 1)) _t.subVectors(P[1], P[n - 2]); else _t.subVectors(P[Math.min(n - 1, i + 1)], P[Math.max(0, i - 1)]);
+      _t.normalize();
+      if (i === 0) { _h.set(0, 1, 0); if (Math.abs(_t.dot(_h)) > 0.9) _h.set(1, 0, 0); _n1.crossVectors(_t, _h).normalize(); }
+      else _n1.addScaledVector(_t, -_n1.dot(_t)).normalize();
+      _n2.crossVectors(_t, _n1);
+      for (let k = 0; k < SIDES; k++) {
+        const o = v * 3, c = RING6[k][0], s = RING6[k][1];
+        pos[o] = P[i].x; pos[o + 1] = P[i].y; pos[o + 2] = P[i].z;
+        nor[o] = _n1.x * c + _n2.x * s; nor[o + 1] = _n1.y * c + _n2.y * s; nor[o + 2] = _n1.z * c + _n2.z * s;
+        al[v] = l.dash ? cum[i] / (tot || 1) * l.dash : -1;
+        col[v * 4] = _col.r; col[v * 4 + 1] = _col.g; col[v * 4 + 2] = _col.b; col[v * 4 + 3] = l.fade ? a * Math.pow(1 - i / (n - 1), l.fade) : a; v++;
+      }
+    }
+    for (let i = 0; i < n - 1; i++) for (let k = 0; k < SIDES; k++) {
+      const a0 = base + i * SIDES + k, a1 = base + i * SIDES + (k + 1) % SIDES;
+      idx[ii++] = a0; idx[ii++] = a0 + SIDES; idx[ii++] = a1; idx[ii++] = a1; idx[ii++] = a0 + SIDES; idx[ii++] = a1 + SIDES;
+    }
+  }
+  if (same) { ['position', 'aN', 'aL', 'aCol'].forEach(k => { geo.attributes[k].needsUpdate = true; }); geo.index.needsUpdate = true; geo.computeBoundingSphere(); return geo; }
+  if (geo) geo.dispose(); else geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('aN', new T.BufferAttribute(nor, 3));
+  geo.setAttribute('aL', new T.BufferAttribute(al, 1)); geo.setAttribute('aCol', new T.BufferAttribute(col, 4));
+  geo.setIndex(new T.BufferAttribute(idx, 1)); geo.computeBoundingSphere(); return geo;
+}
+function tubes(w, o) { const m = new T.Mesh(new T.BufferGeometry(), lineMat(w, o)); m.frustumCulled = false; return m; }
+// Lange Linien fein unterteilen, dicht beim Ende b: die Breite wird an jedem Punkt aus dem Abstand zur Kamera gerechnet
+const seg = (a, b, n) => [...Array((n || 40) + 1)].map((_, k) => { const u = k / (n || 40), f = 1 - (1 - u) * (1 - u); return a.clone().lerp(b, f); });
+const circle = (c, a, b, r, n) => [...Array(n)].map((_, k) => { const q = k / n * 2 * Math.PI; return c.clone().addScaledVector(a, Math.cos(q) * r).addScaledVector(b, Math.sin(q) * r); });
+
+/* ---------- Leuchtpunkte (Signale) ---------- */
+function dotMat(px) {
+  const m = new T.ShaderMaterial({ uniforms: { uS: { value: px * Math.min(2, devicePixelRatio || 1) } }, transparent: true, depthWrite: false,
+    vertexShader: 'attribute vec3 color; uniform float uS; varying vec3 vC; void main(){ vC = color; gl_PointSize = uS; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec3 vC; void main(){ vec2 q = gl_PointCoord - 0.5; float r = length(q); if (r > 0.5) discard; float core = smoothstep(0.5, 0.18, r); gl_FragColor = vec4(mix(vC, vec3(1.0), smoothstep(0.3, 0.0, r) * 0.75), core); }' });
+  return m;
+}
+
+/* ---------- Hell und dunkel ---------- */
+const THEME = { // der Weltraum ist in beiden Farbmustern dunkel; nur die Bedienelemente folgen hell und dunkel
+  light: { amb: 0.32, sun: 1.0, atm: '#4a8cff', atmK: 1.0, orbitA: 0.3, lineA: 0.95 },
+  dark: { amb: 0.3, sun: 1.0, atm: '#4a8cff', atmK: 1.0, orbitA: 0.3, lineA: 0.95 },
+};
+let TH = THEME.light;
+function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+
+/* ---- 30-objekte.js ---- */
+// Dinge im Bild: Satelliten, Bahnen, Flugzeug, Horizont und Maskenwinkel, Bodenstationen, Entfernungskugeln, Ionosphäre, GBAS, Signale.
+
+/* ---------- Satelliten (gross gezeichnet, auf dem Bildschirm immer gleich gross) ---------- */
+const NS = SATS.length;
+// Massstab des Symbols: Spannweite der Segel 10 Einheiten
+const satBody = new T.InstancedMesh(new T.BoxGeometry(2.3, 2.6, 2.3), new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0x262626 }), NS);
+// Sonnensegel: dunkelblaue Solarzellen mit feinem Gitter
+const cellTex = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 64; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 128, 64); gr.addColorStop(0, '#1d3a86'); gr.addColorStop(0.55, '#10245c'); gr.addColorStop(1, '#1a3478'); g.fillStyle = gr; g.fillRect(0, 0, 128, 64);
+  g.strokeStyle = 'rgba(170,195,255,0.55)'; g.lineWidth = 1.2; for (let x = 0; x <= 128; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 64); g.stroke(); } for (let y = 0; y <= 64; y += 16) { g.beginPath(); g.moveTo(0, y); g.lineTo(128, y); g.stroke(); }
+  g.strokeStyle = '#8d9bb5'; g.lineWidth = 2; g.strokeRect(1, 1, 126, 62); const t = new T.CanvasTexture(c); t.anisotropy = 4; return t; })();
+const satPanel = new T.InstancedMesh((() => { const a = new T.BoxGeometry(3.6, 2.3, 0.12), b = a.clone(); a.translate(3.2, 0, 0); b.translate(-3.2, 0, 0);
+  const g = new T.BufferGeometry(), pa = a.attributes.position.array, pb = b.attributes.position.array, na = a.attributes.normal.array, nb = b.attributes.normal.array, ia = a.index.array, n = pa.length / 3;
+  g.setAttribute('position', new T.BufferAttribute(Float32Array.from([...pa, ...pb]), 3)); g.setAttribute('normal', new T.BufferAttribute(Float32Array.from([...na, ...nb]), 3));
+  g.setAttribute('uv', new T.BufferAttribute(Float32Array.from([...a.attributes.uv.array, ...b.attributes.uv.array]), 2));
+  g.setIndex([...ia, ...b.index.array.map(i => i + n)]); return g; })(), new T.MeshPhongMaterial({ map: cellTex, color: 0x7d90c4, emissive: 0x08143a, specular: 0x4a5c8a, shininess: 36 }), NS);
+const satBoom = new T.InstancedMesh(new T.BoxGeometry(2.8, 0.22, 0.22), new T.MeshBasicMaterial({ color: 0x9aa7b8 }), NS);
+[satBody, satPanel, satBoom].forEach(m => { m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.frustumCulled = false; scene.add(m); });
+// Leuchtpunkt in der Systemfarbe: so sieht man die Satelliten auch aus der Ferne
+const glowGeo = new T.BufferGeometry();
+glowGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(NS * 3), 3).setUsage(T.DynamicDrawUsage));
+glowGeo.setAttribute('color', new T.BufferAttribute(new Float32Array(NS * 3), 3).setUsage(T.DynamicDrawUsage));
+const satGlow = new T.Points(glowGeo, new T.ShaderMaterial({ uniforms: { uS: { value: 34 * Math.min(2, devicePixelRatio || 1) } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+  vertexShader: 'attribute vec3 color; uniform float uS; varying vec3 vC; void main(){ vC = color; gl_PointSize = uS; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: 'varying vec3 vC; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; float g = exp(-r * r * 4.5) * 0.8 * smoothstep(0.1, 0.34, r); gl_FragColor = vec4(vC * g, 1.0); }' }));
+satGlow.frustumCulled = false; satGlow.renderOrder = 2; scene.add(satGlow);
+const _m4 = new T.Matrix4(), _x = new T.Vector3(), _y = new T.Vector3(), _z = new T.Vector3(), _q = new T.Vector3();
+const ZERO = new T.Matrix4().makeScale(0, 0, 0);
+function satColors() { SATS.forEach(s => satBody.setColorAt(s.idx, _col.set(colOf(s)))); if (satBody.instanceColor) satBody.instanceColor.needsUpdate = true; }
+satColors();
+let satPx = 26;
+function placeSats() { // Rumpf zeigt zur Erde, Sonnensegel drehen sich zur Sonne (Gierlenkung wie bei GPS)
+  for (const s of SATS) {
+    if (!S.sys[s.sys]) { satBody.setMatrixAt(s.idx, ZERO); satPanel.setMatrixAt(s.idx, ZERO); satBoom.setMatrixAt(s.idx, ZERO); continue; }
+    const sc = satPx * PX.k * camera.position.distanceTo(s.p) / 10;
+    _y.copy(s.p).normalize(); _x.crossVectors(_y, sunDir);
+    if (_x.lengthSq() < 1e-6) _x.crossVectors(_y, _q.set(0, 1, 0.01));
+    _x.normalize(); _z.crossVectors(_x, _y);
+    _m4.makeBasis(_x.clone().multiplyScalar(sc), _y.clone().multiplyScalar(sc), _z.clone().multiplyScalar(sc)).setPosition(s.p); satBody.setMatrixAt(s.idx, _m4); satBoom.setMatrixAt(s.idx, _m4);
+    _z.copy(sunDir).addScaledVector(_x, -sunDir.dot(_x)).normalize(); _y.crossVectors(_z, _x);
+    _m4.makeBasis(_x.clone().multiplyScalar(sc), _y.clone().multiplyScalar(sc), _z.clone().multiplyScalar(sc)).setPosition(s.p); satPanel.setMatrixAt(s.idx, _m4);
+  }
+  satBody.instanceMatrix.needsUpdate = true; satPanel.instanceMatrix.needsUpdate = true; satBoom.instanceMatrix.needsUpdate = true;
+  const gp = glowGeo.attributes.position.array, gc = glowGeo.attributes.color.array;
+  for (const s of SATS) { gp.set([s.p.x, s.p.y, s.p.z], s.idx * 3); _col.set(colOf(s)); const k = S.sys[s.sys] ? 1 : 0; gc.set([_col.r * k, _col.g * k, _col.b * k], s.idx * 3); }
+  glowGeo.attributes.position.needsUpdate = true; glowGeo.attributes.color.needsUpdate = true;
+}
+// Ringe um gewählte und fehlerhafte Satelliten
+function hiRing(c) { const m = new T.Mesh(new T.RingGeometry(0.78, 1, 48), new T.MeshBasicMaterial({ color: c, transparent: true, depthTest: false, depthWrite: false })); m.renderOrder = 9; m.visible = false; scene.add(m); return m; }
+const selRing = hiRing(0xffffff), badRing = hiRing(0xe0364b);
+function placeRing(m, p, px) { m.position.copy(p); m.quaternion.copy(camera.quaternion); m.scale.setScalar(px * PX.k * camera.position.distanceTo(p)); }
+
+/* ---------- Bahnen ---------- */
+// In einem Kreis im raumfesten System gezeichnet; die Gruppe dreht mit -Sternzeit, so passen sie zur erdfesten Erde.
+const orbG = new T.Group(); scene.add(orbG);
+const PLANES = [];
+SATS.forEach(s => { if (s.geo === undefined && !PLANES.some(p => p.sys === s.sys && p.pl === s.pl)) PLANES.push({ sys: s.sys, pl: s.pl, om: s.om, inc: s.inc, a: s.a, s }); });
+function planePts(p, n) { return [...Array(n)].map((_, k) => eciPos(Object.assign({}, p.s, { u0: k / n * 2 * Math.PI, n: 0 }), 0, new T.Vector3())); }
+const ORB = {};
+['gps', 'gal', 'glo', 'bds'].forEach(k => { ORB[k] = tubes(1.3); orbG.add(ORB[k]); });
+const geoRing = tubes(1.3); scene.add(geoRing);
+function buildOrbits() {
+  ['gps', 'gal', 'glo', 'bds'].forEach(k => tubeGeo(PLANES.filter(p => p.sys === k).map(p => ({ p: planePts(p, 240), c: colOf(p.s), a: TH.orbitA, closed: true })), ORB[k].geometry));
+  tubeGeo([{ p: circle(new T.Vector3(), new T.Vector3(1, 0, 0), new T.Vector3(0, 0, 1), R_GEO, 240), c: '#8b7fd0', a: TH.orbitA * 1.2, closed: true, dash: 120 }], geoRing.geometry);
+  trailPts = null; buildTrails();
+}
+const TRAIL_N = 26, TRAIL_ANG = 40 * DEG;
+const trails = tubes(2.6); orbG.add(trails);
+let trailPts = null;
+function buildTrails() { // im raumfesten System, wie die Bahnen
+  const list = SATS.filter(s => s.geo === undefined && S.sys[s.sys]);
+  if (!trailPts || trailPts.length !== list.length) trailPts = list.map(() => [...Array(TRAIL_N)].map(() => new T.Vector3()));
+  tubeGeo(list.map((s, i) => { const P = trailPts[i], dt = TRAIL_ANG / ((TRAIL_N - 1) * s.n); P.forEach((v, k) => eciPos(s, S.t - k * dt, v)); return { p: P, c: colOf(s), a: 0.95, fade: 1.4 }; }), trails.geometry);
+}
+// Punkt oben auf einer Bahn (Argument der Breite 90°), erdfest, für die Beschriftung
+function planeTop(p, th) { return rotY(eciPos(Object.assign({}, p.s, { u0: Math.PI / 2, n: 0 }), 0, new T.Vector3()), -th); }
+
+/* ---------- Flugzeug mit Empfänger ---------- */
+function flat(pts, depth) { const sh = new T.Shape(pts.map(([x, y]) => new T.Vector2(x, y))); return new T.ExtrudeGeometry(sh, { depth, bevelEnabled: false }); }
+const plane = (() => {
+  const g = new T.Group(), w = new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0x3a4250 }), acc = new T.MeshLambertMaterial({ color: 0xd6246e, emissive: 0x52102c }), grey = new T.MeshLambertMaterial({ color: 0x9aa7b8, emissive: 0x2a313c });
+  const fus = new T.Mesh(new T.CylinderGeometry(0.52, 0.52, 6.4, 18), w); fus.rotation.z = Math.PI / 2; g.add(fus);
+  const nose = new T.Mesh(new T.SphereGeometry(0.52, 18, 12), w); nose.scale.set(2.3, 1, 1); nose.position.x = 3.2; g.add(nose);
+  const tail = new T.Mesh(new T.ConeGeometry(0.52, 2.0, 18), w); tail.rotation.z = Math.PI / 2; tail.position.x = -4.2; g.add(tail);
+  const wing = new T.Mesh(flat([[1.1, 0], [-1.2, 4.8], [-2.0, 4.8], [-1.3, 0], [-2.0, -4.8], [-1.2, -4.8]], 0.14), w); wing.rotation.x = -Math.PI / 2; wing.position.y = -0.22; g.add(wing);
+  const hs = new T.Mesh(flat([[-3.4, 0], [-4.4, 1.9], [-4.9, 1.9], [-4.6, 0], [-4.9, -1.9], [-4.4, -1.9]], 0.1), w); hs.rotation.x = -Math.PI / 2; hs.position.y = 0.05; g.add(hs);
+  const fin = new T.Mesh(flat([[-3.0, 0.3], [-4.5, 2.3], [-5.1, 2.3], [-4.8, 0.3]], 0.12), acc); fin.position.z = -0.06; g.add(fin);
+  [-1.75, 1.75].forEach(z => { const e = new T.Mesh(new T.CylinderGeometry(0.3, 0.27, 1.3, 14), grey); e.rotation.z = Math.PI / 2; e.position.set(0.4, -0.5, z); g.add(e); });
+  const ant = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.12, 14), acc); ant.position.set(0.6, 0.56, 0); g.add(ant); // GNSS-Antenne oben auf dem Rumpf
+  return g;
+})();
+scene.add(plane);
+const HDG = 240 * DEG;
+(() => { const nose = new T.Vector3().addScaledVector(NORTH, Math.cos(HDG)).addScaledVector(EAST, Math.sin(HDG)), right = new T.Vector3().crossVectors(nose, UP);
+  plane.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(nose, UP, right)); plane.position.copy(R0); })();
+let planePx = 36;
+function placePlane() { plane.scale.setScalar(planePx * PX.k * camera.position.distanceTo(R0) / 10); }
+
+/* ---------- Horizont und Maskenwinkel am Flugzeug ---------- */
+const HOR_R = 3.2;
+const horG = new T.Group(); scene.add(horG);
+const horDisc = new T.Mesh(new T.CircleGeometry(HOR_R, 96), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false }));
+horDisc.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), UP); horDisc.position.copy(R0); horG.add(horDisc);
+const horEdge = tubes(1.6); horG.add(horEdge);
+tubeGeo([{ p: circle(R0, EAST, NORTH, HOR_R, 160), c: '#8c9cab', a: 0.9, closed: true }], horEdge.geometry);
+const maskCone = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: 0xe08a00, transparent: true, opacity: 0.07, side: T.DoubleSide, depthWrite: false })); horG.add(maskCone);
+const maskEdge = tubes(2); horG.add(maskEdge);
+function buildMask() {
+  const n = 96, p = new Float32Array((n + 2) * 3); p.set([R0.x, R0.y, R0.z], 0);
+  const ring = [];
+  for (let k = 0; k <= n; k++) { const v = R0.clone().addScaledVector(dirAE(k / n * 360, S.mask), HOR_R); p.set([v.x, v.y, v.z], (k + 1) * 3); if (k < n) ring.push(v); }
+  const idx = []; for (let k = 1; k <= n; k++) idx.push(0, k, k + 1);
+  const g = maskCone.geometry; g.dispose(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setIndex(idx); g.computeBoundingSphere();
+  tubeGeo([{ p: ring, c: '#e08a00', a: 0.95, closed: true, dash: 60 }], maskEdge.geometry);
+}
+
+/* ---------- Bodenstationen ---------- */
+const STATIONS = [
+  { g: 'ctrl', n: 'Master control station', s: 'Schriever, Colorado', lat: 38.80, lon: -104.53, c: '#d6246e', big: 1 },
+  { g: 'ctrl', n: 'Alternate master control station', s: 'Vandenberg, California', lat: 34.74, lon: -120.57, c: '#d6246e' },
+  { g: 'ctrl', n: 'Ground antenna, monitor station', s: 'Cape Canaveral', lat: 28.49, lon: -80.58, c: '#f08c1a' },
+  { g: 'ctrl', n: 'Ground antenna, monitor station', s: 'Ascension Island', lat: -7.95, lon: -14.41, c: '#f08c1a' },
+  { g: 'ctrl', n: 'Ground antenna, monitor station', s: 'Diego Garcia', lat: -7.27, lon: 72.37, c: '#f08c1a' },
+  { g: 'ctrl', n: 'Ground antenna, monitor station', s: 'Kwajalein', lat: 8.72, lon: 167.73, c: '#f08c1a' },
+  { g: 'ctrl', n: 'Monitor station', s: 'Hawaii', lat: 21.56, lon: -158.24, c: '#0fa37f' },
+  { g: 'mcc', n: 'Mission control centre', s: 'Torrejón, Spain', lat: 40.48, lon: -3.45, c: '#7c5cf0', big: 1 },
+  { g: 'mcc', n: 'Mission control centre', s: 'Fucino, Italy', lat: 41.98, lon: 13.60, c: '#7c5cf0', big: 1 },
+];
+// EGNOS-Referenzstationen (RIMS): ungefähre Orte, nur zur Veranschaulichung
+const RIMS = [[64.1, -21.9], [69.7, 18.9], [60.7, 17.1], [55.9, -4.3], [51.9, -8.5], [50.9, -1.3], [48.9, 2.4], [43.6, 1.4], [52.5, 13.4], [52.2, 21.0],
+  [38.7, -9.1], [42.9, -8.5], [36.7, -4.4], [39.6, 2.7], [28.1, -15.4], [37.5, 15.1], [37.9, 23.7], [42.7, 23.3], [34.9, 33.6], [30.4, -9.6], [33.9, 10.8], [31.2, 29.9], [47.5, 19.0], [59.4, 24.7]];
+STATIONS.forEach(st => { st.p = llh(st.lat, st.lon, RE); });
+const stMat = c => new T.MeshLambertMaterial({ color: c, emissive: new T.Color(c).multiplyScalar(0.35) });
+const pinGeo = (() => { const g = new T.CylinderGeometry(0.16, 0.16, 1.4, 10); g.translate(0, 0.7, 0); return g; })(), headGeo = new T.SphereGeometry(0.42, 16, 12);
+const stG = new T.Group(); scene.add(stG);
+function pin(p, c, s) { const m = new T.Group(); m.add(new T.Mesh(pinGeo, stMat(c))); const h = new T.Mesh(headGeo, stMat(c)); h.position.y = 1.5; m.add(h); m.position.copy(p); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), p.clone().normalize()); m.userData.s = s || 1; stG.add(m); return m; }
+STATIONS.forEach(st => { st.m = pin(st.p, st.c, st.big ? 1.25 : 1); });
+const rimsPins = RIMS.map(([la, lo]) => { const p = llh(la, lo, RE); return { p, m: pin(p, '#9b8af0', 0.7) }; });
+let stPx = 7;
+function placeStations() { stG.children.forEach(m => m.scale.setScalar(stPx * m.userData.s * PX.k * camera.position.distanceTo(m.position))); }
+const sbasLines = tubes(1.6); scene.add(sbasLines);
+const ctrlLines = tubes(2); scene.add(ctrlLines);
+
+/* ---------- Entfernungskugeln (Ausschnitte nahe am Flugzeug) ---------- */
+const CAPC = ['#2f6fe4', '#0fa37f', '#f08c1a', '#d6246e'];
+const capG = new T.Group(); scene.add(capG);
+const capMesh = CAPC.map(c => { const m = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false })); capG.add(m); return m; });
+const capEdge = tubes(2.4); capG.add(capEdge);
+const capRays = tubes(1.6); capG.add(capRays);
+const fixDot = new T.Mesh(new T.SphereGeometry(1, 20, 14), new T.MeshBasicMaterial({ color: 0xe0364b, depthTest: false, transparent: true })); fixDot.renderOrder = 10; capG.add(fixDot);
+const fixLine = tubes(2.2, { depthTest: false }); fixLine.renderOrder = 10; capG.add(fixLine);
+let capTheta = 0;
+function capGeo(th) { capMesh.forEach(m => { m.geometry.dispose(); m.geometry = new T.SphereGeometry(1, 72, 10, 0, 2 * Math.PI, 0, th); }); capTheta = th; }
+
+/* ---------- Ionosphäre ---------- */
+const IONO = [RE + 0.05, RE + 1.0];
+const ionoU = { uC: { value: new T.Color('#9b5cf6') }, uK: { value: 1 } };
+const iono = new T.Mesh(new T.SphereGeometry(IONO[1], 128, 64), new T.ShaderMaterial({ uniforms: ionoU, transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: ATM_VS,
+  fragmentShader: 'uniform vec3 uC; uniform float uK; varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(uC, (0.02 + pow(f, 4.0) * 0.26) * uK); }' }));
+iono.visible = false; scene.add(iono);
+const ionoLines = tubes(6.5); scene.add(ionoLines);
+
+/* ---------- GBAS am Flughafen Zürich: Abdeckung etwa 23 NM ---------- */
+const APT = llh(47.4647, 8.5492, RE), GB_R = 23 * 1.852 / 1000;
+const gbasG = new T.Group(); gbasG.visible = false; scene.add(gbasG);
+const gbasDome = new T.Mesh(new T.SphereGeometry(GB_R, 48, 16, 0, 2 * Math.PI, 0, Math.PI / 2), new T.MeshBasicMaterial({ color: 0x0fa37f, transparent: true, opacity: 0.38, side: T.DoubleSide, depthWrite: false }));
+gbasDome.position.copy(APT); gbasDome.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), UP); gbasDome.scale.set(1, 0.3, 1); gbasG.add(gbasDome);
+const gbasEdge = tubes(3.2); gbasG.add(gbasEdge);
+tubeGeo([{ p: circle(APT, EAST, NORTH, GB_R, 72), c: '#0fa37f', a: 1, closed: true }], gbasEdge.geometry);
+
+/* ---------- Linien zum Flugzeug und Signale ---------- */
+const sigLines = tubes(1.7); scene.add(sigLines);
+const PULSE_N = 3, pulseMax = NS * PULSE_N;
+const pulseGeo = new T.BufferGeometry();
+pulseGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(pulseMax * 3), 3).setUsage(T.DynamicDrawUsage));
+pulseGeo.setAttribute('color', new T.BufferAttribute(new Float32Array(pulseMax * 3), 3).setUsage(T.DynamicDrawUsage));
+const pulses = new T.Points(pulseGeo, dotMat(7)); pulses.frustumCulled = false; scene.add(pulses);
+
+/* ---- 40-rechnen.js ---- */
+// Rechnen: Satelliten in Sicht, DOP, RAIM, Lagefehler, Entfernungskugeln mit Uhrfehler, Linien und Signale.
+const G = { th: 0, used: [], nUse: 0, nEff: 0, raim: 'na', dop: null, err: null, capSats: [], capFix: null, capC: [] };
+const _r = new T.Vector3();
+let needCompute = true, uiDirty = true;
+
+function inv4(A) { // Gauss-Jordan, 4×4
+  const M = A.map((r, i) => [...r, ...[0, 1, 2, 3].map(j => i === j ? 1 : 0)]);
+  for (let c = 0; c < 4; c++) {
+    let p = c; for (let r = c + 1; r < 4; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    if (Math.abs(M[p][c]) < 1e-9) return null;
+    [M[c], M[p]] = [M[p], M[c]];
+    const d = M[c][c]; for (let j = 0; j < 8; j++) M[c][j] /= d;
+    for (let r = 0; r < 4; r++) if (r !== c) { const k = M[r][c]; if (k) for (let j = 0; j < 8; j++) M[r][j] -= k * M[c][j]; }
+  }
+  return M.map(r => r.slice(4));
+}
+// Zeilen der Geometriematrix: Richtung zum Satelliten (Ost, Nord, Oben) und 1 für die Empfängeruhr
+const gRow = s => [-s.ve, -s.vn, -s.vu, 1];
+function dopOf(list) {
+  if (list.length < 4) return null;
+  const A = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+  for (const s of list) { const g = gRow(s); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) A[i][j] += g[i] * g[j]; }
+  const Q = inv4(A); if (!Q) return null;
+  const q = i => Math.max(0, Q[i][i]);
+  const d = { g: Math.sqrt(q(0) + q(1) + q(2) + q(3)), p: Math.sqrt(q(0) + q(1) + q(2)), h: Math.sqrt(q(0) + q(1)), v: Math.sqrt(q(2)), t: Math.sqrt(q(3)), Q };
+  return d.p > 99 ? null : d;
+}
+// Lagefehler (m), wenn ein Satellit einen falschen Wert sendet: dx = (GᵀG)⁻¹ Gᵀ dρ
+function posErr(list, f, km) {
+  const d = dopOf(list); if (!d) return null;
+  const g = gRow(f), x = [0, 1, 2].map(i => (d.Q[i][0] * g[0] + d.Q[i][1] * g[1] + d.Q[i][2] * g[2] + d.Q[i][3] * g[3]) * km * 1000);
+  return { h: Math.hypot(x[0], x[1]), v: Math.abs(x[2]) };
+}
+const DOPQ = p => p <= 2 ? { n: 'excellent', c: 'var(--ar-good)' } : p <= 5 ? { n: 'good', c: 'var(--ar-good)' } : p <= 10 ? { n: 'moderate', c: 'var(--ar-warn)' } : { n: 'poor', c: 'var(--ar-bad)' };
+
+function compute() {
+  const th = theta(S.t); G.th = th;
+  sunDir.copy(SUN_ECI); rotY(sunDir, -th); sunL.position.copy(sunDir).multiplyScalar(300);
+  orbG.rotation.y = -th; skyG.rotation.y = -th; if (orbG.visible) buildTrails();
+  for (const s of SATS) {
+    satPos(s, S.t, th, s.p); s.excl = false;
+    _r.subVectors(s.p, R0); s.rho = _r.length(); _r.divideScalar(s.rho);
+    s.ve = _r.dot(EAST); s.vn = _r.dot(NORTH); s.vu = _r.dot(UP); // Richtung vom Flugzeug zum Satelliten (Ost, Nord, Oben)
+    s.el = Math.asin(clamp(s.vu, -1, 1)) / DEG; s.az = (Math.atan2(s.ve, s.vn) / DEG + 360) % 360;
+    s.vis = S.sys[s.sys] && s.el > 0;
+    s.inMask = s.vis && s.el >= S.mask;
+    s.use = s.inMask && !S.off.has(s.id) && s.sys !== 'sbas'; // EGNOS sendet Korrekturen, keine Entfernungen
+  }
+  let used = SATS.filter(s => s.use);
+  const nEff = used.length + (S.baro ? 1 : 0), f = S.fault ? SAT[S.fault] : null, fUsed = !!(f && f.use);
+  let st;
+  if (fUsed) {
+    if (nEff >= 6) { f.excl = true; used = used.filter(s => s !== f); st = 'excl'; }
+    else st = nEff === 5 ? 'alert' : 'undet';
+  } else st = nEff >= 6 ? 'ok' : nEff === 5 ? 'fd' : 'na';
+  G.used = used; G.nUse = used.length; G.nEff = nEff; G.raim = st;
+  G.dop = dopOf(used);
+  G.err = fUsed && !f.excl ? posErr(used, f, 0.3) : null; // der fehlerhafte Satellit sendet 300 m zu viel
+  if (S.caps) computeCaps(); else G.capFix = null;
+  updLines(); uiDirty = true; dirty = true;
+}
+
+/* ---------- Vier Entfernungskugeln und die Lösung aus nur drei Satelliten ---------- */
+function bestSet(list, k) { // Auswahl mit dem kleinsten PDOP
+  let best = null, bp = 1e9;
+  const pick = (from, cur) => {
+    if (cur.length === k) { const d = dopOf(cur); if (d && d.p < bp) { bp = d.p; best = cur.slice(); } return; }
+    for (let i = from; i < list.length; i++) { cur.push(list[i]); pick(i + 1, cur); cur.pop(); }
+  };
+  pick(0, []); return best || [];
+}
+function solve3(A, y) {
+  const det = m => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+  const D = det(A); if (Math.abs(D) < 1e-12) return null;
+  return [0, 1, 2].map(c => det(A.map((row, i) => row.map((v, j) => j === c ? y[i] : v))) / D);
+}
+function computeCaps() {
+  if (G.capSats.length !== 4 || G.capSats.some(s => !s.use)) G.capSats = bestSet(G.used.filter(s => s.el >= 15).sort((a, b) => b.el - a.el).slice(0, 9), 4);
+  const cs = G.capSats; if (cs.length !== 4) { G.capFix = null; return; }
+  const b = S.clock * 1e-6 * C_KM / 1000; // µs Uhrfehler → Einheiten (1000 km)
+  cs.forEach(s => { s.pr = s.rho + b; });
+  const x = R0.clone(), d = new T.Vector3();
+  for (let it = 0; it < 10; it++) { // Newton: |S_k − x| = Pseudoentfernung für k = 1..3
+    const J = [], r = [];
+    for (let k = 0; k < 3; k++) { d.subVectors(cs[k].p, x); const L = d.length(); J.push([-d.x / L, -d.y / L, -d.z / L]); r.push(-(L - cs[k].pr)); }
+    const dx = solve3(J, r); if (!dx) break;
+    x.x += dx[0]; x.y += dx[1]; x.z += dx[2]; if (Math.hypot(...dx) < 1e-8) break;
+  }
+  G.capFix = b > 0 ? x : null;
+}
+function drawCaps() {
+  capG.visible = S.caps && G.capSats.length === 4;
+  if (!capG.visible) { G.capC = []; return; }
+  const cs = G.capSats, M = G.capFix ? R0.clone().lerp(G.capFix, 0.5) : R0, ext = Math.max(1.25, G.capFix ? G.capFix.distanceTo(R0) * 0.75 + 0.9 : 0);
+  const prm = cs.reduce((a, s) => a + s.pr, 0) / 4, th = Math.min(0.6, ext / prm);
+  if (Math.abs(th - capTheta) > capTheta * 0.04) capGeo(th);
+  const edges = [];
+  G.capC = cs.map((s, k) => {
+    const ax = M.clone().sub(s.p).normalize(), m = capMesh[k];
+    m.position.copy(s.p); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), ax); m.scale.setScalar(s.pr);
+    const a = new T.Vector3().crossVectors(ax, UP); if (a.lengthSq() < 1e-6) a.copy(EAST); a.normalize(); const bb = new T.Vector3().crossVectors(ax, a);
+    edges.push({ p: circle(s.p.clone().addScaledVector(ax, s.pr * Math.cos(capTheta)), a, bb, s.pr * Math.sin(capTheta), 120), c: CAPC[k], a: 0.95, closed: true });
+    const q = (k * 90 + 35) * DEG; // Beschriftung auf der Fläche, für jede Kugel in eine andere Richtung
+    return s.p.clone().addScaledVector(ax, s.pr).addScaledVector(a, Math.cos(q) * ext * 0.62).addScaledVector(bb, Math.sin(q) * ext * 0.62);
+  });
+  tubeGeo(edges, capEdge.geometry);
+  fixDot.visible = fixLine.visible = !!G.capFix;
+  if (G.capFix) { fixDot.position.copy(G.capFix); fixDot.scale.setScalar(6 * PX.k * camera.position.distanceTo(G.capFix)); tubeGeo([{ p: seg(G.capFix, R0, 24), c: '#e0364b', a: 1, dash: 14 }], fixLine.geometry); }
+}
+
+/* ---------- Linien zum Flugzeug, Wege durch die Ionosphäre, EGNOS ---------- */
+const SHOW = { lines: true, pulses: true, labels: true, orbits: true, horizon: true };
+function layerHit(D, r) { const b = R0.dot(D); return -b + Math.sqrt(b * b - R0.lengthSq() + r * r); }
+function updLines() {
+  const L = [], ion = [], sb = [], capCol = new Map(S.caps ? G.capSats.map((s, k) => [s, CAPC[k]]) : []);
+  for (const s of SATS) {
+    if (!s.vis || s.sys === 'sbas' || S.off.has(s.id)) continue;
+    let c = capCol.get(s) || colOf(s), a = TH.lineA, dash = 0;
+    if (!s.inMask) { c = '#8c9cab'; a = 0.75; dash = 36; }
+    else if (s.id === S.fault && s.use) { c = '#e0364b'; if (s.excl) { dash = 40; a = 0.7; } }
+    if (SHOW.lines || capCol.has(s)) L.push({ p: seg(s.p, R0), c, a, dash });
+    if (S.iono && s.inMask) { const D = s.p.clone().sub(R0).normalize(); ion.push({ p: [R0.clone().addScaledVector(D, layerHit(D, IONO[0])), R0.clone().addScaledVector(D, layerHit(D, IONO[1]))], c: '#9b5cf6', a: 0.9 }); }
+  }
+  if (S.sys.sbas) {
+    const mcc = STATIONS.filter(st => st.g === 'mcc'), geos = SATS.filter(s => s.sys === 'sbas');
+    geos.forEach(g => { if (g.vis) sb.push({ p: seg(g.p, R0), c: '#7c5cf0', a: 0.95, dash: 70 }); mcc.forEach(m => sb.push({ p: seg(g.p, m.p), c: '#7c5cf0', a: 0.55, dash: 60 })); });
+    rimsPins.forEach(r => { const m = mcc.reduce((a, b) => a.p.distanceTo(r.p) < b.p.distanceTo(r.p) ? a : b); const mid = r.p.clone().add(m.p).normalize().multiplyScalar(RE + 0.12); sb.push({ p: [r.p, mid, m.p], c: '#9b8af0', a: 0.6 }); });
+  }
+  // Kontrollsegment: jede Bodenantenne (orange) mit dem Satelliten, den sie gerade lädt; reine Überwachungsstation gestrichelt
+  const cl = [];
+  if (S.ctrl) for (const st of STATIONS) {
+    if (st.g !== 'ctrl' || st.c === '#d6246e') continue;
+    const up = st.p.clone().normalize(); let best = null, be = 10 * DEG;
+    for (const s of SATS) { if (s.sys !== 'gps') continue; const e = Math.asin(clamp(s.p.clone().sub(st.p).normalize().dot(up), -1, 1)); if (e > be) { be = e; best = s; } }
+    if (best) cl.push({ p: seg(best.p, st.p, 24), c: st.c, a: 0.95, dash: /antenna/.test(st.n) ? 0 : 40 });
+  }
+  tubeGeo(L, sigLines.geometry); tubeGeo(ion, ionoLines.geometry); tubeGeo(sb, sbasLines.geometry); tubeGeo(cl, ctrlLines.geometry);
+}
+// Schlechte Geometrie für die Lektion: 4 Satelliten auf einer Seite des Himmels, mit möglichst hohem PDOP (höchstens 25)
+function poorSet(list) {
+  const ang = (a, b) => Math.acos(clamp(a.ve * b.ve + a.vn * b.vn + a.vu * b.vu, -1, 1)), n = list.length;
+  let best = null, bp = 0;
+  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) for (let c = b + 1; c < n; c++) for (let d = c + 1; d < n; d++) {
+    const set = [list[a], list[b], list[c], list[d]]; let m = 0;
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) m = Math.max(m, ang(set[i], set[j]));
+    if (m > 100 * DEG) continue;
+    const q = dopOf(set); if (q && q.p <= 25 && q.p > bp) { bp = q.p; best = set; }
+  }
+  return best;
+}
+let pulseT = 0;
+function updPulses(dt) {
+  pulseT = (pulseT + dt * 0.5) % 1;
+  const pos = pulseGeo.attributes.position.array, col = pulseGeo.attributes.color.array; let n = 0;
+  if (SHOW.pulses) for (const s of SATS) {
+    if (!(s.use || s.sys === 'sbas' && s.vis)) continue;
+    _col.set(s.id === S.fault && !s.excl ? '#e0364b' : colOf(s));
+    for (let k = 0; k < PULSE_N; k++) {
+      const f = (pulseT + k / PULSE_N + s.idx * 0.137) % 1;
+      pos[n * 3] = s.p.x + (R0.x - s.p.x) * f; pos[n * 3 + 1] = s.p.y + (R0.y - s.p.y) * f; pos[n * 3 + 2] = s.p.z + (R0.z - s.p.z) * f;
+      col[n * 3] = _col.r; col[n * 3 + 1] = _col.g; col[n * 3 + 2] = _col.b; n++;
+    }
+  }
+  pulseGeo.setDrawRange(0, n); pulseGeo.attributes.position.needsUpdate = true; pulseGeo.attributes.color.needsUpdate = true;
+  return n;
+}
+
+/* ---- 50-anzeige.js ---- */
+// Anzeigen: Beschriftungen im Bild, Anzeige oben rechts, Himmelskarte, DOP, RAIM, gewählter Satellit, Systeme, Info.
+
+/* ---------- Beschriftungen ---------- */
+const labels = $('#labels'), LB = [];
+function mkLabel(html, cls, get, o) { const d = document.createElement('div'); d.className = 'lbl' + (cls ? ' ' + cls : ''); d.innerHTML = html; labels.appendChild(d); const l = Object.assign({ d, get, pr: 5, show: () => true }, o); LB.push(l); return l; }
+const satName = s => s.sys === 'sbas' ? 'EGNOS ' + s.id : s.id;
+SATS.forEach(s => { s.lbl = mkLabel(satName(s), 'sat', () => s.p, { sat: s, pr: 3, show: () => S.sys[s.sys] && (s.id === S.sel || s.id === S.fault && s.vis || SHOW.labels && (s.vis && (S.view === 'eu' || S.view === 'rx') || s.geo !== undefined && S.view === 'all')) }); });
+const planeL = PLANES.map(p => mkLabel(p.sys === 'gps' ? String.fromCharCode(65 + p.pl) : SYS[p.sys].n, 'pl', () => planeTop(p, G.th), { pl: p, pr: 6,
+  show: () => SHOW.labels && SHOW.orbits && S.sys[p.sys] && (S.view === 'all' || S.view === 'pole') && (onlyGps() ? p.sys === 'gps' : p.pl === 0) }));
+const rxL = mkLabel('Aircraft over Zurich<small>FL350 · GNSS receiver</small>', 'rx', () => R0, { pr: 0, show: () => SHOW.labels || S.view === 'rx' });
+STATIONS.forEach(st => { st.lbl = mkLabel(`${st.n}<small>${st.s}</small>`, 'st', () => st.p, { pr: st.big ? 2 : 4, show: () => SHOW.labels && (st.g === 'ctrl' ? S.ctrl : S.sys.sbas) }); st.lbl.d.style.setProperty('--c', st.c); });
+const rimsL = mkLabel('Reference stations (RIMS)<small>about 40, places approximate</small>', 'st', () => rimsPins[6].p, { pr: 4, show: () => SHOW.labels && S.sys.sbas }); rimsL.d.style.setProperty('--c', '#9b8af0');
+const geoL = mkLabel('Geostationary orbit<small>35,786 km above the equator</small>', 'note', () => new T.Vector3(Math.cos(-60 * DEG), 0, -Math.sin(-60 * DEG)).multiplyScalar(R_GEO), { pr: 5, show: () => SHOW.labels && SHOW.orbits && (S.sys.sbas || S.sys.bds) && S.view === 'all' }); geoL.d.style.setProperty('--c', '#8b7fd0');
+const horL = mkLabel('Horizon of the aircraft', 'free', () => R0.clone().addScaledVector(dirAE(325, 0), HOR_R * 0.97), { pr: 5, show: () => SHOW.horizon && S.view === 'rx' && S.camId !== 'gbas' }); horL.d.style.setProperty('--c', '#5a6b80');
+const maskL = mkLabel('', 'free', () => R0.clone().addScaledVector(dirAE(30, S.mask), HOR_R * 0.97), { pr: 4, show: () => SHOW.horizon && S.view === 'rx' && S.camId !== 'gbas' }); maskL.d.style.setProperty('--c', '#c07400');
+const ionoL = mkLabel('Ionosphere<small>about 50 to 1000 km above the Earth</small>', 'note', () => R0.clone().addScaledVector(UP, IONO[1] - RE).addScaledVector(dirAE(150, 0), 1.6), { pr: 2, show: () => S.iono && SHOW.labels }); ionoL.d.style.setProperty('--c', '#9b5cf6');
+const gbasL = mkLabel('GBAS at Zurich airport<small>corrections by VHF, about 23 NM around the airport</small>', 'note up', () => APT.clone().addScaledVector(EAST, GB_R * 1.05), { pr: 1, show: () => S.gbas }); gbasL.d.style.setProperty('--c', '#0fa37f');
+const capL = [0, 1, 2, 3].map(k => mkLabel('', 'note', () => G.capC[k] || R0, { pr: 2, cap: k, show: () => S.caps && G.capC.length === 4 && S.view === 'rx' }));
+capL.forEach((l, k) => l.d.style.setProperty('--c', CAPC[k]));
+const fixL = mkLabel('', 'bad', () => G.capFix || R0, { pr: 1, show: () => S.caps && !!G.capFix });
+const v3 = new T.Vector3(), _d = new T.Vector3();
+function behind(p) { // liegt der Punkt von der Kamera aus hinter der Erde?
+  _d.subVectors(p, camera.position); const L = _d.length(); _d.divideScalar(L);
+  const b = camera.position.dot(_d), disc = b * b - camera.position.lengthSq() + RE * RE;
+  if (disc <= 0) return false; const t1 = -b - Math.sqrt(disc); return t1 > 0 && t1 < L - 0.02;
+}
+function updLabelText() {
+  maskL.d.textContent = 'Mask angle ' + S.mask + '°';
+  G.capSats.forEach((s, k) => { capL[k].d.innerHTML = `Sphere around ${satName(s)}<small>radius ${fmt(s.pr * 1000)} km</small>`; });
+  if (G.capFix) fixL.d.innerHTML = `Fix from 3 satellites<small>${fmt(G.capFix.distanceTo(R0) * 1000)} km wrong: the clock error is not solved</small>`;
+  SATS.forEach(s => { const l = s.lbl, bad = s.id === S.fault && s.use && !s.excl;
+    l.d.style.setProperty('--c', colOf(s)); l.d.style.setProperty('--ink', inkOn(colOf(s)));
+    l.d.className = 'lbl sat' + (S.off.has(s.id) ? ' off' : s.excl ? ' ex' : bad ? ' bad' : s.vis && !s.inMask ? ' lo' : '') + (s.id === S.sel ? ' sel' : ''); });
+  planeL.forEach(l => { l.d.style.setProperty('--c', colOf(l.pl.s)); l.d.style.setProperty('--ink', inkOn(colOf(l.pl.s))); });
+}
+// Schilder nicht unter die Anzeigen im Bild (Zeit, Zustand oben rechts, Ansichten): ein Stück daneben schieben, sonst ausblenden
+const PANELS = ['#hud', '#timebar', '#camSeg'].map(s => $(s)).filter(Boolean);
+const hits = (r, b) => r.left < b.right + 4 && r.right > b.left - 4 && r.top < b.bottom + 3 && r.bottom > b.top - 3;
+function besidePanels(o, r, sr, obs) {
+  for (let i = 0; i < 2; i++) {
+    const b = obs.find(b => hits(r, b));
+    if (!b) return r;
+    const w = r.right - r.left, h = r.bottom - r.top;
+    let best = null;
+    for (const [sx, sy] of [[b.left - 5 - r.right, 0], [b.right + 5 - r.left, 0], [0, b.top - 4 - r.bottom], [0, b.bottom + 4 - r.top]]) {
+      if (Math.abs(sx) > w * 0.6 || Math.abs(sy) > h * 1.2) continue;
+      if (r.left + sx < sr.left + 4 || r.right + sx > sr.right - 4 || r.top + sy < sr.top + 2 || r.bottom + sy > sr.bottom - 2) continue;
+      if (!best || Math.abs(sx) + Math.abs(sy) < Math.abs(best[0]) + Math.abs(best[1])) best = [sx, sy];
+    }
+    if (!best) return null;
+    o.d.style.left = (parseFloat(o.d.style.left) + best[0]).toFixed(1) + 'px';
+    o.d.style.top = (parseFloat(o.d.style.top) + best[1]).toFixed(1) + 'px';
+    r = { left: r.left + best[0], right: r.right + best[0], top: r.top + best[1], bottom: r.bottom + best[1] };
+  }
+  return obs.some(b => hits(r, b)) ? null : r;
+}
+function updLabels() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  for (const o of LB) {
+    if (!o.show()) { o.d.style.visibility = 'hidden'; continue; }
+    v3.copy(o.get());
+    if (behind(v3)) { o.d.style.visibility = 'hidden'; continue; }
+    v3.project(camera);
+    if (v3.z > 1 || Math.abs(v3.x) > 1.02 || Math.abs(v3.y) > 1.02) { o.d.style.visibility = 'hidden'; continue; }
+    o.d.style.visibility = 'visible'; o.d.style.left = ((v3.x + 1) / 2 * w).toFixed(1) + 'px'; o.d.style.top = ((1 - v3.y) / 2 * h).toFixed(1) + 'px';
+  }
+  const shown = LB.filter(o => o.d.style.visibility === 'visible').sort((a, b) => (a.sat && a.sat.id === S.sel ? 1 : a.pr) - (b.sat && b.sat.id === S.sel ? 1 : b.pr)), kept = [], sr = stage.getBoundingClientRect(), obs = PANELS.map(e => e.getBoundingClientRect()).filter(b => b.width > 0 && b.height > 0);
+  for (const o of shown) {
+    let r = o.d.getBoundingClientRect();
+    // Schilder am Rand ganz ins Bild schieben
+    const dx = r.left < sr.left + 4 ? sr.left + 4 - r.left : r.right > sr.right - 4 ? sr.right - 4 - r.right : 0;
+    if (dx && r.width < sr.width - 8) { o.d.style.left = (parseFloat(o.d.style.left) + dx).toFixed(1) + 'px'; r = { left: r.left + dx, right: r.right + dx, top: r.top, bottom: r.bottom }; }
+    r = besidePanels(o, r, sr, obs);
+    if (!r || kept.some(k => r.left < k.right + 3 && r.right > k.left - 3 && r.top < k.bottom + 2 && r.bottom > k.top - 2)) o.d.style.visibility = 'hidden'; else kept.push(r);
+  }
+}
+
+/* ---------- RAIM ---------- */
+const RAIM_ST = {
+  ok: { s: 'RAIM: FDE available', l: 'Fault detection and exclusion available', d: () => `${G.nEff} measurements. With 6 or more, RAIM can find a faulty satellite and leave it out.`, k: 'good' },
+  fd: { s: 'RAIM: detection only', l: 'Fault detection only (FD)', d: () => `${G.nEff} measurements. A faulty satellite would be noticed, but RAIM could not tell which one: an alert, no exclusion.`, k: 'warn' },
+  na: { s: 'RAIM not available', l: 'RAIM not available', d: () => G.nUse >= 4 ? `${G.nEff} measurements: still a position, but no check of the satellites.` : 'Fewer than 4 satellites: no 3D position.', k: 'bad' },
+  excl: { s: 'RAIM: fault excluded', l: `Faulty satellite detected and excluded`, d: () => `${satName(SAT[S.fault])} is left out. Navigation continues with ${G.nUse} satellites.`, k: 'good' },
+  alert: { s: 'RAIM alert', l: 'Fault detected, cannot be excluded', d: () => 'Only 5 measurements: RAIM sees that something is wrong, but not which satellite. Warning to the crew: do not use GNSS for navigation.', k: 'bad' },
+  undet: { s: 'Fault not detected!', l: 'Faulty satellite not detected', d: () => G.err ? `The position is about ${fmt(G.err.h)} m wrong sideways and ${fmt(G.err.v)} m in height, and nobody is warned.` : 'Too few satellites to check anything.', k: 'bad' },
+};
+const KC = k => `--bg:var(--ar-${k}-bg);--fg:var(--ar-${k})`;
+
+/* ---------- Anzeige oben rechts ---------- */
+const hudEl = $('#hud');
+function hud() {
+  const d = G.dop, q = d ? DOPQ(d.p) : null, r = RAIM_ST[G.raim], sel = S.sel && SAT[S.sel];
+  hudEl.innerHTML = `<div class="top"><span class="clk">${hhmm(S.t)}<small>UTC</small></span><span class="nv">in use <b>${G.nUse}</b></span></div>`
+    + `<div class="tiles"><div class="k" style="--q:${q ? q.c : 'var(--ar-muted)'}"><b>${d ? f1(d.p) : '–'}</b><span>PDOP</span></div><div><b>${d ? f1(d.h) : '–'}</b><span>HDOP</span></div><div><b>${d ? f1(d.v) : '–'}</b><span>VDOP</span></div></div>`
+    + `<div class="sum">${G.nUse} satellites · PDOP ${d ? f1(d.p) : '–'}</div>`
+    + `<div class="rm" style="${KC(r.k)}"><i></i>${r.s}</div>`
+    + (sel ? `<div class="sum" style="display:block;margin-top:7px">${satName(sel)}: ${sel.vis ? `elevation ${Math.round(sel.el)}° · ${fmt(sel.rho * 1000)} km · ${f1(sel.rho / C_KM * 1e6)} ms` : 'below the horizon'}</div>` : '');
+}
+
+/* ---------- Himmelskarte ---------- */
+const skyEl = $('#sky'), SC = 160, SR = 140, rEl = el => SR * (90 - el) / 90;
+const xy = (az, el) => [SC + rEl(el) * Math.sin(az * DEG), SC - rEl(el) * Math.cos(az * DEG)];
+function skyPlot() {
+  const rm = rEl(S.mask);
+  let h = `<circle class="bgc" cx="${SC}" cy="${SC}" r="${SR}"/>`
+    + `<path class="maskf" fill-rule="evenodd" d="M${SC - SR} ${SC}a${SR} ${SR} 0 1 0 ${2 * SR} 0a${SR} ${SR} 0 1 0 ${-2 * SR} 0ZM${SC - rm} ${SC}a${rm} ${rm} 0 1 0 ${2 * rm} 0a${rm} ${rm} 0 1 0 ${-2 * rm} 0Z"/>`
+    + [30, 60].map(e => `<circle class="ring" cx="${SC}" cy="${SC}" r="${rEl(e)}"/>`).join('')
+    + `<path class="ax" d="M${SC} ${SC - SR}V${SC + SR}M${SC - SR} ${SC}H${SC + SR}"/>`
+    + (S.mask > 0 ? `<circle class="mask" cx="${SC}" cy="${SC}" r="${rm}"/>` : '')
+    + `<text class="c" x="${SC}" y="${SC - SR - 6}" text-anchor="middle">N</text><text class="c" x="${SC + SR + 8}" y="${SC + 4}" text-anchor="middle">E</text><text class="c" x="${SC}" y="${SC + SR + 15}" text-anchor="middle">S</text><text class="c" x="${SC - SR - 8}" y="${SC + 4}" text-anchor="middle">W</text>`
+    + [30, 60].map(e => `<text x="${SC + 4}" y="${SC - rEl(e) - 3}">${e}°</text>`).join('') + `<text x="${SC + 4}" y="${SC - 3}">90°</text>`;
+  // Spuren der nächsten Stunde
+  const th1 = [];
+  for (const s of SATS) { if (!s.vis || s.geo !== undefined) continue; const pts = []; for (let m = 0; m <= 60; m += 6) { const p = satPos(s, S.t + m * 60, theta(S.t + m * 60), new T.Vector3()); const d = p.sub(R0).normalize(); const el = Math.asin(d.dot(UP)) / DEG; if (el < 0) break; pts.push(xy((Math.atan2(d.dot(EAST), d.dot(NORTH)) / DEG + 360) % 360, el)); } if (pts.length > 1) th1.push(`<path class="trk" stroke="${colOf(s)}" d="M${pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L')}"/>`); }
+  h += th1.join('');
+  const list = SATS.filter(s => s.vis).sort((a, b) => (a.id === S.sel) - (b.id === S.sel) || (a.id === S.fault) - (b.id === S.fault));
+  for (const s of list) {
+    const [x, y] = xy(s.az, s.el), off = S.off.has(s.id), bad = s.id === S.fault && s.use && !s.excl;
+    const c = bad ? '#e0364b' : s.excl ? '#5a6b80' : colOf(s), cls = 's' + (off ? ' off' : !s.inMask ? ' lo' : '');
+    h += `<g class="${cls}" data-id="${s.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" role="button" aria-label="${satName(s)}">${s.id === S.sel ? '<circle class="selr" r="15"/>' : ''}`
+      + (s.sys === 'sbas' ? `<rect x="-12" y="-9" width="24" height="18" rx="5" fill="${c}"/>` : `<circle r="11" fill="${c}" stroke="#fff" stroke-width="1.5"/>`)
+      + `<text text-anchor="middle" dy="3">${s.excl ? '✕' : bad ? '!' : s.id}</text></g>`;
+  }
+  skyEl.innerHTML = h;
+}
+function skyLegend() {
+  const on = SYS_KEYS.filter(k => S.sys[k]);
+  $('#skyLegend').innerHTML = (onlyGps() && !S.sys.sbas ? PLANES.filter(p => p.sys === 'gps').map(p => `<span><i class="dot" style="--c:${PLC[p.pl]}"></i>Plane ${String.fromCharCode(65 + p.pl)}</span>`).join('') : on.map(k => `<span><i class="dot" style="--c:${SYS[k].c}"></i>${SYS[k].n}</span>`).join(''))
+    + `<span><i class="dot" style="--c:#8c9cab;opacity:.5"></i>Below the mask</span><span><i class="dot" style="--c:#e0364b"></i>Faulty</span>`;
+}
+
+/* ---------- DOP, RAIM, gewählter Satellit ---------- */
+function dopPanel() {
+  const d = G.dop, q = d ? DOPQ(d.p) : null;
+  $('#dops').innerHTML = [['g', 'GDOP'], ['p', 'PDOP'], ['h', 'HDOP'], ['v', 'VDOP'], ['t', 'TDOP']].map(([k, n]) => `<div${k === 'p' ? ` class="k" style="--q:${q ? q.c : 'var(--ar-muted)'}"` : ''}><b>${d ? f1(d[k]) : '–'}</b><span>${n}</span></div>`).join('');
+  $('#dopNote').innerHTML = d ? `PDOP ${f1(d.p)}: <b style="color:${q.c}">${q.n}</b> geometry with ${G.nUse} satellites. Position error ≈ DOP × range error.` : `Only ${G.nUse} satellite${G.nUse === 1 ? '' : 's'} in use: no 3D position, no DOP.`;
+  const r = RAIM_ST[G.raim];
+  $('#raim').setAttribute('style', KC(r.k)); $('#raim').innerHTML = `<b>${r.l}</b><span>${r.d()}</span>`;
+  $('#faultBtn').textContent = S.fault ? 'Repair the satellite' : 'Make a satellite faulty';
+  $('#baroBtn').checked = S.baro;
+}
+function selDetail() {
+  const s = S.sel && SAT[S.sel], el = $('#selDet');
+  if (!s) { el.innerHTML = ''; return; }
+  const st = !S.sys[s.sys] ? 'system switched off' : S.off.has(s.id) ? 'switched off' : !s.vis ? 'below the horizon' : !s.inMask ? 'below the mask angle, not used' : s.sys === 'sbas' ? 'sends corrections and integrity data' : s.excl ? 'excluded by RAIM' : s.id === S.fault ? 'faulty, still used' : 'in use';
+  const pl = s.geo !== undefined ? 'geostationary, ' + Math.abs(s.geo) + '° ' + (s.geo < 0 ? 'W' : 'E') : s.sys === 'gps' ? 'plane ' + String.fromCharCode(65 + s.pl) : 'plane ' + (s.pl + 1);
+  el.style.setProperty('--c', colOf(s));
+  el.innerHTML = `<h4><i></i>${satName(s)} · ${SYS[s.sys].n}, ${pl}</h4><dl><dt>Status</dt><dd>${st}</dd>`
+    + (s.vis ? `<dt>Elevation · azimuth</dt><dd>${Math.round(s.el)}° · ${String(Math.round(s.az) % 360).padStart(3, '0')}°</dd><dt>Distance</dt><dd>${fmt(s.rho * 1000)} km</dd><dt>Signal travel time</dt><dd>${(s.rho / C_KM * 1e6).toFixed(1)} ms</dd>` : '')
+    + `<dt>Height above the Earth</dt><dd>${fmt((s.a - RE) * 1000)} km</dd></dl>`
+    + (s.sys !== 'sbas' && S.sys[s.sys] ? `<div class="btns"><button type="button" class="btn" data-sa="off">${S.off.has(s.id) ? 'Switch on' : 'Switch off'}</button><button type="button" class="btn" data-sa="bad">${S.fault === s.id ? 'Repair' : 'Make faulty'}</button></div>` : '');
+}
+
+/* ---------- Systeme und Info ---------- */
+function buildSystems() {
+  $('#sysList').innerHTML = SYS_KEYS.map(k => { const y = SYS[k]; return `<div class="sysc" style="--c:${y.c}"><label class="hd"><i></i><span><b>${y.n}</b><small>${y.who}</small></span><input type="checkbox" class="ar-sw" data-sys="${k}"${S.sys[k] ? ' checked' : ''} aria-label="${y.n}"></label><dl class="facts">${y.rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p>${y.p}</p></div>`; }).join('');
+}
+function syncSystems() { $$('#sysList [data-sys]').forEach(i => { i.checked = !!S.sys[i.dataset.sys]; }); }
+function buildInfo() {
+  $('#specs').innerHTML = ['gps', 'gal', 'glo', 'bds'].map(k => { const y = SYS[k]; return `<li><b class="sysw"><i style="background:${y.c}"></i>${y.n}</b><span>${y.rows[1][1].split(',')[0]} · ${y.rows[2][1].replace(' (MEO)', '')} · ${y.rows[3][1].replace('about ', '')}</span></li>`; }).join('');
+}
+
+/* ---- 60-lektionen.js ---- */
+// Lektionen: Aufbau, Text, Prüfungstipp, Frage. «set» stellt Ansicht, Systeme, Zeit und Werkzeuge ein.
+const GBAS_FIG = `<svg class="fig" viewBox="0 0 340 168" role="img" aria-label="Sketch of GBAS at an airport">
+<path d="M0 138H340" stroke="var(--ar-muted)" stroke-width="1.2"/>
+<rect x="176" y="134" width="150" height="8" rx="1.5" fill="#4b5563"/><path d="M186 138H316" stroke="#fff" stroke-width="1" stroke-dasharray="8 6"/>
+${[196, 226, 256, 286].map(x => `<path d="M${x} 133l-5 -12h10z" fill="#0fa37f"/><path d="M${x} 121v-3" stroke="#0fa37f" stroke-width="2"/>`).join('')}
+<text x="241" y="160" text-anchor="middle" class="m">reference receivers at known places</text>
+<rect x="96" y="112" width="44" height="26" rx="4" fill="#0e9f9a"/><text x="118" y="129" text-anchor="middle" fill="#fff" style="fill:#fff">GBAS</text>
+<path d="M150 138V92" stroke="var(--ar-text)" stroke-width="2.4"/><circle cx="150" cy="90" r="3" fill="var(--ar-text)"/>
+${[12, 22, 32].map(r => `<path d="M${150 - r * 0.8} ${90 - r * 0.6}a${r} ${r} 0 0 0 0 ${r * 1.2}" fill="none" stroke="#0fa37f" stroke-width="1.6"/>`).join('')}
+<text x="96" y="64" text-anchor="middle">VHF data broadcast</text><text x="96" y="77" text-anchor="middle" class="m">108–118 MHz, about 23 NM</text>
+<path d="M22 48L186 134" stroke="var(--ar-muted)" stroke-width="1.2" stroke-dasharray="5 4"/>
+<g transform="translate(38 56) rotate(28)"><path d="M-16 0h30l4 2-4 2h-30z" fill="var(--ar-text)"/><path d="M-2 1l-8 10h4l10-10zM-2 3l-8 -10h4l10 10z" fill="var(--ar-text)"/><path d="M-15 1l-4 -6h3l5 6z" fill="#d6246e"/></g>
+<text x="20" y="98" class="m">GLS approach</text><text x="20" y="111" class="m">like an ILS</text>
+${[[70, 16], [190, 12], [300, 20]].map(([x, y]) => `<g transform="translate(${x} ${y})"><rect x="-4" y="-4" width="8" height="8" fill="#2f6fe4"/><rect x="-15" y="-2" width="9" height="4" fill="#24479c"/><rect x="6" y="-2" width="9" height="4" fill="#24479c"/></g>`).join('')}
+<path d="M70 22L44 52M190 18L230 118M300 26L284 118" stroke="#2f6fe4" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>
+</svg>`;
+const LESSONS = [
+  { g: 'The system' },
+  { t: 'Three segments', s: 'Space, control and user segment', set: { view: 'all', cam: { ll: [50, -48], d: 66 }, ctrl: 1, play: 1 },
+    b: `<p>A satellite navigation system has three parts:</p><ul><li>The <b>space segment</b>: the satellites. GPS is built for 24 and usually has about 30 in use.</li><li>The <b>control segment</b> on the ground: monitor stations track the satellites, the <b>master control station</b> in Colorado works out their exact orbits and clock errors, and ground antennas upload this navigation data to them. In the picture each orange ground antenna has a line to the satellite it is loading.</li><li>The <b>user segment</b>: every receiver, like the one in the aircraft over Zurich.</li></ul><p>The receiver only listens and sends nothing back. So any number of users can use the system at the same time.</p>`,
+    x: 'The control segment monitors the satellites, computes ephemeris and clock corrections and uploads them. The user segment is passive (receive only), so GNSS has no limit on the number of users.',
+    q: { q: 'Which segment calculates the orbits and clock corrections and sends them up to the satellites?', a: ['The control segment', 'The space segment', 'The user segment'], c: 0, why: 'Monitor stations measure the satellites, the master control station computes the navigation data, and ground antennas upload it.' } },
+  { t: 'The GPS constellation', s: '24 slots, 6 planes, 55°, 20,200 km', set: { view: 'all', play: 1 }, acts: [['view:pole', 'From the pole'], ['view:all', 'Overview']],
+    b: `<p>The 24 basic GPS satellites fly in <b>6 orbital planes</b> (A to F), 4 in each. The planes are tilted <b>55°</b> to the equator and spaced <b>60°</b> apart around the Earth.</p><p>The satellites fly at about <b>20,200 km</b> above the Earth and go round it in <b>11 h 58 min</b>, half a sidereal day. Each satellite comes back to the same place in the sky after one sidereal day: the whole picture repeats about <b>4 minutes earlier every day</b>.</p><p>These are medium Earth orbits (MEO): high enough that one satellite sees a large part of the Earth, low enough for a usable signal.</p>`,
+    x: 'GPS: 24 satellites in 6 planes, inclination 55°, altitude about 20,200 km, period about 12 hours. The constellation is designed so that at least 4 satellites, normally 6 to 10, are above 5° elevation anywhere on Earth.',
+    q: { q: 'How long does a GPS satellite take to go once round the Earth?', a: ['About 12 hours', 'About 24 hours', 'About 90 minutes'], c: 0, why: '11 h 58 min, half a sidereal day. A geostationary satellite needs 24 hours, a low orbit like the ISS about 90 minutes.' } },
+  { t: 'Four global systems', s: 'GPS, Galileo, GLONASS, BeiDou', set: { view: 'all', sys: { gal: 1, glo: 1, bds: 1 }, play: 1 }, acts: [['tab:systems', 'Compare the systems']],
+    b: `<p>Four systems cover the whole Earth. They work the same way, but their orbits differ:</p><ul><li><b class="sysw"><i style="background:${SYS.gps.c}"></i>GPS</b> (USA): 6 planes, 55°, 20,200 km</li><li><b class="sysw"><i style="background:${SYS.gal.c}"></i>Galileo</b> (EU): 3 planes, 56°, 23,222 km</li><li><b class="sysw"><i style="background:${SYS.glo.c}"></i>GLONASS</b> (Russia): 3 planes, 64.8°, 19,100 km</li><li><b class="sysw"><i style="background:${SYS.bds.c}"></i>BeiDou</b> (China): 3 planes, 55°, 21,528 km, plus satellites in geostationary orbit over Asia</li></ul><p>A multi-constellation receiver uses satellites of several systems: more satellites in view, a better geometry, and still enough when some are hidden. GLONASS has the steepest orbits and covers high latitudes best.</p>`,
+    x: 'GLONASS: inclination 64.8°, 3 planes. Galileo: 3 planes, 56°, the highest orbits. GPS, Galileo and BeiDou tell the satellites apart by their codes (CDMA); the classic GLONASS signals give each satellite its own frequency (FDMA).',
+    q: { q: 'Which system has the highest orbit inclination?', a: ['GLONASS', 'GPS', 'Galileo'], c: 0, why: 'GLONASS 64.8°, Galileo 56°, GPS 55°.' } },
+  { t: 'Signals and the navigation message', s: 'L1, codes, almanac and ephemeris', set: { view: 'eu', sel: 'top' },
+    b: `<p>All GPS satellites send on the same frequencies: <b>L1 1575.42 MHz</b>, L2 1227.60 MHz and L5 1176.45 MHz. Each satellite has its own pseudo-random code (the civil C/A code on L1 repeats every millisecond), so the receiver can tell the signals apart.</p><p>On top of the code each satellite sends its <b>navigation message</b> at 50 bits per second:</p><ul><li><b>Ephemeris</b>: the exact orbit of this satellite</li><li><b>Clock correction</b> for its atomic clock</li><li><b>Almanac</b>: rough orbits of all satellites, so the receiver knows which ones to look for</li><li>Health of the satellites and a model of the ionosphere</li></ul><p>The dots show the signals. From a satellite overhead they need about <b>67 ms</b>, from one near the horizon about <b>86 ms</b>.</p>`,
+    x: 'Almanac = coarse orbits of all satellites, sent completely every 12.5 minutes; used to find the satellites quickly and to predict RAIM. Ephemeris = precise orbit of one satellite, repeated every 30 seconds and used for the position.',
+    q: { q: 'What does the receiver use the almanac for?', a: ['To know which satellites are in view and where to look for them', 'To calculate the exact position of a satellite', 'To correct the delay in the ionosphere'], c: 0, why: 'The almanac gives approximate orbits of all satellites. For the position fix the receiver uses the precise ephemeris of each satellite.' } },
+  { g: 'Finding the position' },
+  { t: 'Measuring the range', s: 'Travel time × speed of light', set: { view: 'rx', caps: 1 },
+    b: `<p>The receiver compares the code it receives with a copy it makes itself and measures how long the signal was on its way. Travel time × speed of light (about 300,000 km/s) = distance to the satellite.</p><p>Each distance puts the aircraft somewhere on a <b>sphere</b> around that satellite. The coloured surfaces are small parts of these spheres, near the aircraft. They all meet at the aircraft.</p><p>The receiver only has a simple quartz clock. If it is 1 µs (a millionth of a second) wrong, every distance is 300 m wrong. That is why a measured distance is called a <b>pseudo-range</b>.</p>`,
+    x: 'Pseudo-range = signal travel time × speed of light, including the error of the receiver clock. The satellites carry atomic clocks; the receiver has a quartz clock.',
+    q: { q: 'The receiver clock is 1 microsecond wrong. How large is the error in each pseudo-range?', a: ['About 300 m', 'About 3 m', 'About 30 km'], c: 0, why: 'Light travels about 300 m in a microsecond: 300,000 km/s × 0.000001 s.' } },
+  { t: 'Four satellites for a fix', s: 'Position in 3D plus the clock error', set: { view: 'rx', caps: 1, clock: 1000 }, acts: [['clock:0', 'No clock error'], ['clock:1000', 'Clock error 1 ms']],
+    b: `<p>The receiver has four unknowns: its position in three dimensions and the <b>error of its own clock</b>. Four unknowns need four measurements: <b>4 satellites</b> for a 3D fix.</p><p>Here the receiver clock is 1 ms wrong. All four pseudo-ranges are 300 km too long, and the four spheres no longer meet in one point. With only three satellites the receiver would find a wrong position (red). With the fourth it can work out the one clock error that makes all four spheres meet again. So it knows its position and the exact time.</p><p>If the altitude is known, for example from the barometric altimeter, 3 satellites are enough for a horizontal (2D) fix.</p>`,
+    x: 'Latitude, longitude, altitude and time need 4 satellites. A 2D position with known altitude needs 3. Because the receiver solves its clock error, GNSS is also a very accurate time source.',
+    q: { q: 'Why does a GPS receiver need a fourth satellite for a 3D position?', a: ['To solve the error of its own clock', 'To correct the delay in the ionosphere', 'To check the integrity of the other three'], c: 0, why: 'Three unknowns for the position plus one for the receiver clock: four equations, four satellites.' } },
+  { t: 'Mask angle', s: 'Satellites low on the horizon are not used', set: { view: 'rx', mask: 5 }, acts: [['mask:5', 'Mask 5°'], ['mask:25', 'Mask 25°'], ['tab:sky', 'Open the sky plot']],
+    b: `<p>Signals from satellites low on the horizon travel a long way through the atmosphere and are often reflected by the ground or buildings (<b>multipath</b>). The receiver therefore ignores satellites below the <b>mask angle</b>, usually about 5°.</p><p>The amber cone above the aircraft shows the mask angle; grey dashed lines go to satellites that are above the horizon but below the mask. Try a mask of 25°: fewer satellites are left, and the geometry gets worse.</p>`,
+    x: 'The mask angle is the lowest elevation at which the receiver uses a satellite, typically 5°. A higher mask angle leaves fewer satellites and a higher DOP.',
+    q: { q: 'Why are satellites below the mask angle not used?', a: ['Their signals pass through more atmosphere and suffer from multipath', 'They are too far away to be received', 'They belong to another orbital plane'], c: 0, why: 'Low signals have the longest path through the ionosphere and troposphere and are easily reflected near the ground.' } },
+  { g: 'Accuracy and integrity' },
+  { t: 'DOP: the geometry', s: 'Spread out is good, bunched is bad', set: { view: 'eu' }, acts: [['geo:good', 'Good geometry'], ['geo:poor', 'Poor geometry'], ['tab:sky', 'Open the sky plot']],
+    b: `<p>Every pseudo-range has a small error. How much these errors spoil the position depends on where the satellites are in the sky: the <b>dilution of precision</b> (DOP).</p><ul><li>Satellites <b>spread across the sky</b>: the spheres cut at large angles, low DOP, a good fix.</li><li>Satellites <b>bunched together</b> or all on one side of the sky: the spheres cut at flat angles, high DOP, a poor fix.</li></ul><p>Position error ≈ DOP × range error. <b>PDOP</b> is for the 3D position, <b>HDOP</b> horizontal, <b>VDOP</b> vertical, <b>TDOP</b> time, GDOP all together. VDOP is usually larger than HDOP, because all satellites are above the aircraft and none below.</p>`,
+    x: 'Best geometry: one satellite high overhead and others spread all round, low above the horizon. PDOP² = HDOP² + VDOP². The lower the DOP, the better; as a rough guide, PDOP 1 to 2 is excellent, 2 to 5 good, 5 to 10 moderate and above 10 poor.',
+    q: { q: 'Which satellite geometry gives the lowest DOP?', a: ['One satellite high, the others spread all round low in the sky', 'All satellites close together high in the sky', 'All satellites low in the same direction'], c: 0, why: 'Widely spread satellites make the range spheres cross at large angles, so small range errors move the fix only a little.' } },
+  { t: 'Errors and the ionosphere', s: 'Where the metres come from', set: { view: 'rx', iono: 1 },
+    b: `<p>The range errors come from:</p><ul><li>The <b>ionosphere</b>, about 50 to 1000 km up: free electrons slow the signal. This is the largest error for a single-frequency receiver. It is larger by day, at low elevation and in years with high solar activity.</li><li>The <b>troposphere</b>: air and water vapour near the ground.</li><li>Errors of the <b>satellite clock and orbit</b> (ephemeris).</li><li><b>Multipath</b>: signals reflected by the ground, buildings or the aircraft itself.</li><li><b>Receiver noise</b>.</li></ul><p>The thick violet parts of the lines are the paths through the ionosphere: from a low satellite the path is much longer. Receivers with two frequencies (L1 and L5) measure the delay and remove most of it, because it depends on the frequency.</p>`,
+    x: 'Largest error of single-frequency GPS: the ionospheric delay. It is reduced by the model in the navigation message, by dual-frequency receivers or by SBAS. Selective Availability, a deliberate error, was switched off in May 2000.',
+    q: { q: 'Which error is usually the largest for a single-frequency GPS receiver?', a: ['The ionospheric delay', 'Receiver noise', 'The satellite clock error'], c: 0, why: 'The free electrons of the ionosphere delay the signal by several metres, more by day and at low elevation.' } },
+  { t: 'RAIM: checking the satellites', s: '5 to detect, 6 to exclude', set: { view: 'eu' }, acts: [['fault', 'Make a satellite faulty'], ['only5', 'Leave only 5 satellites'], ['baro', 'Baro-aiding on or off'], ['allon', 'All satellites on']],
+    b: `<p>A satellite can send wrong data without knowing it. For navigation the receiver must notice this: <b>integrity</b>. RAIM (receiver autonomous integrity monitoring) checks the satellites against each other.</p><ul><li><b>4 satellites</b>: a position, but no check.</li><li><b>5 satellites</b>: RAIM can <b>detect</b> a fault (FD) and warns the crew, but cannot tell which satellite is wrong.</li><li><b>6 satellites</b>: RAIM can also <b>exclude</b> the bad satellite (FDE), and the navigation goes on.</li></ul><p>Baro-aiding, the altitude from the altimeter, counts as one more measurement. Try it: make a satellite faulty, then leave only 5 satellites. The box at the top right shows what RAIM does.</p>`,
+    x: 'RAIM is a form of ABAS (aircraft-based augmentation). Fault detection needs at least 5 satellites, detection and exclusion at least 6, one fewer with baro-aiding. Where GNSS is used without SBAS, RAIM availability is predicted before flight, for example with EUROCONTROL\'s AUGUR.',
+    q: { q: 'How many satellites does RAIM need to detect and exclude a faulty satellite, without baro-aiding?', a: ['6', '5', '4'], c: 0, why: 'Five satellites are enough to see that one is wrong; a sixth is needed to find out which one and leave it out.' } },
+  { g: 'Augmentation' },
+  { t: 'SBAS: EGNOS', s: 'Corrections and integrity from geostationary satellites', set: { view: 'eu', sys: { sbas: 1 }, cam: 'sbas' }, acts: [['cam:sbas', 'Satellites and ground'], ['view:rx', 'Close-up of Europe']],
+    b: `<p>A <b>satellite-based augmentation system</b> (SBAS) makes GPS better over a whole region. In Europe it is <b>EGNOS</b>:</p><ul><li>About 40 reference stations (<b>RIMS</b>) measure the GPS signals at known places.</li><li><b>Mission control centres</b> compute corrections for the orbits, the clocks and the ionosphere, and integrity information: which satellites must not be used.</li><li>Uplink stations send this to <b>geostationary satellites</b>, which broadcast it on <b>L1</b> like an extra GPS satellite.</li></ul><p>With SBAS the aircraft can fly <b>LPV approaches</b> with vertical guidance, down to a decision height of 200 ft. Other systems of the same kind: WAAS (USA), MSAS (Japan), GAGAN (India), SDCM (Russia).</p><p>The geostationary satellites stand over the equator, seen from Zurich only about 35° above the southern horizon, lower further north. Mountains or a banked wing can hide them.</p>`,
+    x: 'SBAS: WAAS, EGNOS, MSAS, GAGAN. Corrections and integrity come from geostationary satellites on the GPS L1 frequency. EGNOS has offered its safety-of-life service for aviation since March 2011 and makes LPV approaches possible.',
+    q: { q: 'How do the EGNOS corrections reach the aircraft?', a: ['From geostationary satellites on the L1 frequency', 'From a VHF transmitter at the airport', 'Through the GPS satellites themselves'], c: 0, why: 'The corrections go up to geostationary satellites, which broadcast them on L1. A VHF transmitter at the airport is GBAS.' } },
+  { t: 'GBAS: precision approach at the airport', s: 'Local corrections by VHF data broadcast', set: { view: 'rx', gbas: 1, sys: { sbas: 1 }, cam: 'gbas' },
+    b: `<p>A <b>ground-based augmentation system</b> (GBAS) serves one airport. Several reference receivers at known places on the airport measure the error of every satellite in view. The ground station sends corrections, integrity data and the approach paths by <b>VHF data broadcast</b> (VDB, 108–118 MHz) to aircraft within about <b>23 NM</b>.</p>${GBAS_FIG}<p>The aircraft flies a <b>GLS approach</b>, guided like on an ILS: mostly CAT I, with newer ground stations also CAT II and III. One GBAS station can serve all runway ends of the airport. Zurich airport has a GBAS ground station, run by skyguide. In the picture the green circle shows the area it serves; EGNOS covers all of Europe.</p>`,
+    x: 'GBAS = local, corrections by VHF data broadcast, about 23 NM, precision approaches (GLS). SBAS = wide area, corrections from geostationary satellites, LPV approaches.',
+    q: { q: 'How does a GBAS ground station send its corrections to the aircraft?', a: ['By VHF data broadcast', 'Through geostationary satellites', 'By the transponder on 1030 MHz'], c: 0, why: 'GBAS uses a VHF data link (VDB) in the band of VOR and ILS. Geostationary satellites are SBAS.' } },
+];
+const lessonItems = LESSONS.filter(l => !l.g);
+let curLes = -1;
+function buildLessons() {
+  let i = 0;
+  $('#lessons').innerHTML = LESSONS.map(l => l.g ? `<p class="lgrp">${l.g}</p>` : (() => { const k = i++; return `<div class="lc" data-l="${k}"><button type="button" aria-expanded="false"><span class="n">${k + 1}</span><span><b>${l.t}</b><small>${l.s}</small></span></button><div class="lb">${l.b}${l.acts ? `<div class="acts">${l.acts.map(([v, n]) => `<button type="button" class="btn" data-go="${v}">${n}</button>`).join('')}</div>` : ''}${l.x ? `<div class="ar-exam"><b>Exam tip</b> ${l.x}</div>` : ''}${l.q ? `<div class="quiz"><p class="q">${l.q.q}</p>${l.q.a.map((a, j) => `<button type="button" data-j="${j}">${a}</button>`).join('')}<p class="why"></p></div>` : ''}</div></div>`; })()).join('');
+  $$('.lc>button').forEach(b => b.addEventListener('click', () => { const k = +b.parentNode.dataset.l; openLesson(curLes === k ? -1 : k); }));
+  $$('.lc [data-go]').forEach(b => b.addEventListener('click', () => act(b.dataset.go)));
+  $$('.quiz').forEach(q => { const Q = lessonItems[+q.closest('.lc').dataset.l].q;
+    q.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const j = +b.dataset.j;
+      q.querySelectorAll('button').forEach(x => { x.disabled = true; const jj = +x.dataset.j; if (jj === Q.c) x.classList.add('ok'); else if (jj === j) x.classList.add('bad'); });
+      q.querySelector('.why').innerHTML = (j === Q.c ? '<b>Right.</b> ' : '<b>Not quite.</b> ') + Q.why; })); });
+}
+function resetState() {
+  S.sys = { gps: true, gal: false, glo: false, bds: false, sbas: false }; S.mask = 5; S.caps = false; S.clock = 0; S.iono = false; S.ctrl = false; S.gbas = false;
+  S.off.clear(); S.fault = null; S.baro = false; S.sel = null; S.play = false; G.capSats = [];
+}
+function openLesson(k) {
+  curLes = k;
+  $$('.lc').forEach(c => { const on = +c.dataset.l === k; c.classList.toggle('on', on); c.querySelector('button').setAttribute('aria-expanded', on); });
+  if (k < 0) return;
+  const s = lessonItems[k].set || {};
+  resetState(); S.t = 12 * 3600;
+  if (s.sys) Object.keys(s.sys).forEach(y => { S.sys[y] = !!s.sys[y]; });
+  ['mask', 'clock'].forEach(n => { if (s[n] !== undefined) S[n] = s[n]; });
+  ['caps', 'iono', 'ctrl', 'gbas'].forEach(n => { if (s[n]) S[n] = true; });
+  if (s.play) S.play = true;
+  compute();
+  if (s.sel === 'top') { const top = G.used.slice().sort((a, b) => b.el - a.el)[0]; S.sel = top ? top.id : null; }
+  syncUi(); go(s.view || 'all', s.cam);
+  const card = document.querySelector(`.lc[data-l="${k}"]`);
+  // am Handy den Kopf der Karte direkt unter das 3D-Bild holen (die vorige Karte klappt zu, sonst springt der Inhalt weg)
+  if (card) requestAnimationFrame(() => card.scrollIntoView({ block: matchMedia('(max-width:820px)').matches ? 'start' : 'nearest', behavior: 'smooth' }));
+}
+// Knöpfe in den Lektionen und im Reiter Sky
+function act(g) {
+  if (g.startsWith('tab:')) { Rahmen.show(g.slice(4), true); return; }
+  if (g.startsWith('view:')) { go(g.slice(5)); return; }
+  if (g.startsWith('cam:')) { go(S.view, g.slice(4)); return; }
+  if (g.startsWith('clock:')) S.clock = +g.slice(6);
+  else if (g.startsWith('mask:')) S.mask = +g.slice(5);
+  else if (g === 'geo:good' || g === 'allon') { S.off.clear(); S.fault = null; }
+  else if (g === 'geo:poor') { // nur 4 Satelliten auf einer Seite des Himmels lassen
+    S.off.clear(); S.fault = null; compute();
+    const keep = new Set((poorSet(G.used) || G.used.slice(0, 4)).map(s => s.id));
+    G.used.forEach(s => { if (!keep.has(s.id)) S.off.add(s.id); });
+  } else if (g === 'only5') {
+    S.off.clear(); compute();
+    const keep = new Set(bestSet(G.used.filter(s => s.el > 10).slice(0, 10), 5).map(s => s.id));
+    if (S.fault && !keep.has(S.fault) && SAT[S.fault].use) { const drop = [...keep].pop(); keep.delete(drop); keep.add(S.fault); }
+    G.used.forEach(s => { if (!keep.has(s.id)) S.off.add(s.id); });
+  } else if (g === 'fault') {
+    if (S.fault) S.fault = null;
+    else { compute(); const pick = (S.sel && SAT[S.sel].use && SAT[S.sel]) || G.used.slice().sort((a, b) => Math.abs(a.el - 40) - Math.abs(b.el - 40))[0]; S.fault = pick ? pick.id : null; if (pick) S.sel = pick.id; }
+  } else if (g === 'baro') S.baro = !S.baro;
+  compute(); syncUi();
+}
+
+/* ---- 70-start.js ---- */
+// Ansichten, Bedienung, hell/dunkel, Schleife und Start.
+
+/* ---------- Ansichten ---------- */
+function camPose(id, cam) {
+  const asp = stage.clientWidth / Math.max(1, stage.clientHeight), ph = asp < 1.1, k = ph ? 1.5 : 1;
+  if (cam && cam.ll) return [llh(cam.ll[0], cam.ll[1], cam.d * k), new T.Vector3()];
+  if (cam === 'sbas') { // Erde und beide EGNOS-Satelliten im Bild, Linien quer zur Blickrichtung
+    if (ph) { const t = new T.Vector3(21.8, 1.8, 2.0); return [t.clone().add(llh(25, 45, 1).multiplyScalar(68)), t]; }
+    const t = new T.Vector3(23.4, -1.4, -0.4); return [t.clone().add(llh(45, -45, 1).multiplyScalar(56)), t]; }
+  if (cam === 'gbas') { const t = APT.clone().addScaledVector(UP, 0.02); return [APT.clone().add(enu(-0.45, -1.7, 1.0).multiplyScalar(ph ? 1.35 : 1)), t]; }
+  if (id === 'pole') return [new T.Vector3(0, 98 * k, 0.01), new T.Vector3()];
+  if (id === 'eu') { const t = R0.clone().addScaledVector(UP, 7.5); return [t.clone().add(enu(-0.42, -0.8, 0.46).normalize().multiplyScalar(72 * k)), t]; }
+  if (id === 'rx') { const t = R0.clone().addScaledVector(UP, 0.5); return [R0.clone().add(enu(-1.3, -5.2, 1.7).multiplyScalar(ph ? 1.4 : 1)), t]; }
+  return [llh(24, 12, 100 * (ph ? 1.3 : 1)), new T.Vector3()];
+}
+let tw = null;
+function go(id, cam) {
+  S.view = id; S.camId = typeof cam === 'string' ? cam : null; const [p, t] = camPose(id, cam);
+  tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: p, t1: t, s: performance.now(), d: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 1200 };
+  $$('#camSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === id));
+  horG.visible = SHOW.horizon && id === 'rx' && S.camId !== 'gbas';
+  dirty = true;
+}
+function keepOut() { if (camera.position.length() < RE + 0.03) camera.position.setLength(RE + 0.03); }
+function updNear() { const n = clamp((camera.position.length() - RE) * 0.25, 0.004, 1.5); if (Math.abs(n - camera.near) > camera.near * 0.1) { camera.near = n; camera.updateProjectionMatrix(); } }
+
+/* ---------- Bedienung ---------- */
+const PLAY_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+function playUi() { const b = $('#playBtn'); b.innerHTML = S.play ? PAUSE_I : PLAY_I; b.setAttribute('aria-label', S.play ? 'Pause' : 'Play'); $('#spdBtn').textContent = (SPEEDS.find(x => x[0] === S.spd) || SPEEDS[1])[1]; }
+function syncUi() {
+  $('#mask').value = S.mask; $('#maskOut').textContent = S.mask + '°';
+  $('#clk').value = S.clock; $('#clkOut').textContent = S.clock >= 1000 ? f1(S.clock / 1000).replace('.0', '') + ' ms' : S.clock + ' µs';
+  $('#tday').value = Math.floor((((S.t % 86400) + 86400) % 86400) / 60); $('#tdayOut').textContent = hhmm(S.t);
+  $('#capBtn').checked = S.caps; $('#ionoBtn').checked = S.iono; $('#ctrlBtn').checked = S.ctrl; $('#baroBtn').checked = S.baro;
+  syncSystems(); playUi();
+  iono.visible = S.iono; gbasG.visible = S.gbas;
+  STATIONS.forEach(st => { st.m.visible = st.g === 'ctrl' ? S.ctrl : S.sys.sbas; });
+  rimsPins.forEach(r => { r.m.visible = S.sys.sbas; });
+  orbG.visible = SHOW.orbits; ['gps', 'gal', 'glo', 'bds'].forEach(k => { ORB[k].visible = S.sys[k]; }); geoRing.visible = SHOW.orbits && (S.sys.sbas || S.sys.bds);
+  horG.visible = SHOW.horizon && S.view === 'rx' && S.camId !== 'gbas';
+  satColors(); buildOrbits(); skyLegend(); buildMask(); updLabelText();
+  uiDirty = true; dirty = true;
+}
+$$('#camSeg button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
+$('#playBtn').addEventListener('click', () => { S.play = !S.play; playUi(); });
+$('#spdBtn').addEventListener('click', () => { const i = SPEEDS.findIndex(x => x[0] === S.spd); S.spd = SPEEDS[(i + 1) % SPEEDS.length][0]; playUi(); });
+$('#tday').addEventListener('input', () => { S.play = false; playUi(); S.t = Math.floor(S.t / 86400) * 86400 + +$('#tday').value * 60; $('#tdayOut').textContent = hhmm(S.t); needCompute = true; });
+$('#mask').addEventListener('input', () => { S.mask = +$('#mask').value; $('#maskOut').textContent = S.mask + '°'; buildMask(); needCompute = true; });
+$('#clk').addEventListener('input', () => { S.clock = +$('#clk').value; if (!S.caps) { S.caps = true; $('#capBtn').checked = true; } syncUi(); needCompute = true; });
+$('#baroBtn').addEventListener('change', () => { S.baro = $('#baroBtn').checked; needCompute = true; });
+$('#capBtn').addEventListener('change', () => { S.caps = $('#capBtn').checked; G.capSats = []; needCompute = true; if (S.caps && S.view !== 'rx') go('rx'); });
+$('#ionoBtn').addEventListener('change', () => { S.iono = $('#ionoBtn').checked; iono.visible = S.iono; needCompute = true; });
+$('#ctrlBtn').addEventListener('change', () => { S.ctrl = $('#ctrlBtn').checked; syncUi(); });
+$('#lblBtn').addEventListener('change', () => { SHOW.labels = $('#lblBtn').checked; dirty = true; });
+$('#orbBtn').addEventListener('change', () => { SHOW.orbits = $('#orbBtn').checked; syncUi(); });
+$('#lineBtn').addEventListener('change', () => { SHOW.lines = $('#lineBtn').checked; needCompute = true; });
+$('#sigBtn').addEventListener('change', () => { SHOW.pulses = $('#sigBtn').checked; dirty = true; });
+$('#horBtn').addEventListener('change', () => { SHOW.horizon = $('#horBtn').checked; syncUi(); });
+$('#faultBtn').addEventListener('click', () => act('fault'));
+$('#only5Btn').addEventListener('click', () => act('only5'));
+$('#poorBtn').addEventListener('click', () => act('geo:poor'));
+$('#allOnBtn').addEventListener('click', () => act('allon'));
+$('#sysList').addEventListener('change', e => { const k = e.target.dataset.sys; if (!k) return; S.sys[k] = e.target.checked; G.capSats = []; if (S.sel && !S.sys[SAT[S.sel].sys]) S.sel = null; compute(); syncUi(); });
+function select(id) { S.sel = S.sel === id ? null : id; uiDirty = true; dirty = true; updLabelText(); }
+$('#sky').addEventListener('click', e => { const g = e.target.closest('.s'); if (g) select(g.dataset.id); });
+$('#selDet').addEventListener('click', e => { const b = e.target.closest('[data-sa]'); if (!b || !S.sel) return; const id = S.sel;
+  if (b.dataset.sa === 'off') { if (S.off.has(id)) S.off.delete(id); else S.off.add(id); } else S.fault = S.fault === id ? null : id;
+  compute(); syncUi(); });
+// Satellit im Bild antippen
+let down = null;
+cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; $('#hint').classList.add('gone'); });
+cv.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; down = null;
+  const r = cv.getBoundingClientRect(); let best = null, bd = 24;
+  for (const s of SATS) { if (!S.sys[s.sys] || behind(s.p)) continue; v3.copy(s.p).project(camera); if (v3.z > 1) continue;
+    const d = Math.hypot(r.left + (v3.x + 1) / 2 * r.width - e.clientX, r.top + (1 - v3.y) / 2 * r.height - e.clientY); if (d < bd) { bd = d; best = s; } }
+  if (best) select(best.id); else if (S.sel) select(S.sel);
+});
+addEventListener('keydown', e => { if (e.target.closest('input,select,textarea,button')) return; if (e.key === ' ') { e.preventDefault(); S.play = !S.play; playUi(); } });
+
+/* ---------- Hell und dunkel ---------- */
+function applyTheme() {
+  const d = isDark(); TH = THEME[d ? 'dark' : 'light'];
+  amb.intensity = TH.amb; sunL.intensity = TH.sun; atmU.uC.value.set(TH.atm); atmU.uK.value = TH.atmK;
+  horDisc.material.color.set(0x9fb3d6); horDisc.material.opacity = 0.12;
+  buildOrbits(); needCompute = true; dirty = true;
+}
+new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
+/* ---------- Schleife ---------- */
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  PX.k = 2 * Math.tan(camera.fov / 2 * DEG) / h; lineMats.forEach(m => { m.uniforms.uPx.value = PX.k; });
+  const small = w < 600; satPx = small ? 24 : 30; planePx = small ? 30 : 38; stPx = small ? 6 : 7; satGlow.material.uniforms.uS.value = (small ? 24 : 32) * Math.min(2, devicePixelRatio || 1); dirty = true;
+}
+let last = performance.now(), lastUi = 0, nPulse = 0;
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (S.play) { S.t += dt * S.spd; needCompute = true; }
+  if (tw) {
+    const k = Math.min(1, (now - tw.s) / tw.d), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    camera.position.lerpVectors(tw.p0, tw.p1, e); const mn = Math.min(tw.p0.length(), tw.p1.length()) * 0.85; if (camera.position.length() < mn) camera.position.setLength(mn);
+    controls.target.lerpVectors(tw.t0, tw.t1, e); if (k >= 1) tw = null; dirty = true;
+  }
+  if (controls.update()) dirty = true;
+  if (needCompute) { compute(); needCompute = false; }
+  if (dirty || SHOW.pulses && nPulse > 0 && !document.hidden) {
+    keepOut(); updNear(); placeSats(); placePlane(); placeStations(); drawCaps();
+    const sel = S.sel && SAT[S.sel]; selRing.visible = !!(sel && S.sys[sel.sys]); if (selRing.visible) placeRing(selRing, sel.p, 18);
+    const bad = S.fault && SAT[S.fault]; badRing.visible = !!(bad && S.sys[bad.sys] && bad.vis && !bad.excl); if (badRing.visible) placeRing(badRing, bad.p, 22);
+    nPulse = updPulses(dt);
+    renderer.render(scene, camera); updLabels(); dirty = false;
+  }
+  if (uiDirty && now - lastUi > 180) {
+    hud(); skyPlot(); dopPanel(); selDetail(); updLabelText();
+    $('#clock').textContent = hhmm(S.t) + ' UTC'; if (S.play) { $('#tday').value = Math.floor((((S.t % 86400) + 86400) % 86400) / 60); $('#tdayOut').textContent = hhmm(S.t); }
+    lastUi = now; uiDirty = false;
+  }
+  requestAnimationFrame(tick);
+}
+controls.addEventListener('change', () => { dirty = true; });
+controls.addEventListener('start', () => { tw = null; });
+
+/* ---------- Start ---------- */
+Rahmen.init({ onLayout: resize, onTab() { dirty = true; uiDirty = true; } });
+new ResizeObserver(resize).observe(stage);
+buildLessons(); buildSystems(); buildInfo(); applyTheme(); resize();
+S.t = 12 * 3600; S.play = true; compute(); syncUi();
+{ const [p0, t0] = camPose('all'); camera.position.copy(p0); controls.target.copy(t0); go('all'); }
+requestAnimationFrame(tick);
+window.GNX = { S, G, SAT, SATS, go, openLesson, act, compute, syncUi, select, Rahmen: window.Rahmen, camPose, llh, enu, APT, R0, UP, T,
+  set(o) { Object.assign(S, o); if (o.t !== undefined) S.t = o.t * 3600; compute(); syncUi(); },
+  cam(p, t) { tw = null; camera.position.set(...p); controls.target.set(...t); controls.update(); dirty = true; } };
+
+})();
+</script>
+</body>
+</html>
