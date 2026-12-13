@@ -659,9 +659,9 @@ function openLesson(k) {
 const VIEWS = {
   over: { cut: false, grid: false, mk: ['toc', 'step', 'tod'], p: [-150, 112, 170], t: [0, 3, -22] },
   plan: { cut: false, grid: false, altn: true, mk: [], p: [-150, 112, 170], t: [0, 3, -22] },
-  prof: { cut: true, grid: true, mk: ['fl100c', 'toc', 'step', 'tod', 'fl100d'], p: [-2, 14, 236], t: [-2, 2.5, -6] },
+  prof: { cut: true, grid: true, mk: ['fl100c', 'toc', 'step', 'tod', 'fl100d'], p: [-2, 15, 264], t: [-2, 2.5, -6] },
   top: { cut: false, grid: false, mk: ['toc', 'step', 'tod'], p: [0, 300, -0.01], t: [0, 0, 0] },
-  climb: { cut: true, grid: true, mk: ['fl100c', 'xoc', 'toc'], p: [xOf(150), 8.5, 40], t: [xOf(150), 2.6, -6] },
+  climb: { cut: true, grid: true, mk: ['fl100c', 'xoc', 'toc'], p: [xOf(130), 8.5, 40], t: [xOf(130), 2.6, -6] },
   desc: { cut: true, grid: true, refEnd: true, mk: ['tod', 'xod', 'fl100d', 'gs'], p: [xOf(1622), 8.5, 40], t: [xOf(1622), 2.6, -6] },
   arr: { cut: false, grid: false, altn: true, mk: ['gs'], p: [xOf(1655) - 24, 63, -88], t: [xOf(1655), 3, 6] },
 };
@@ -670,7 +670,7 @@ const PHONE = {
   over: { mk: [], p: [120, 237, 154], t: [0, 0, -5] },
   prof: { mk: ['toc', 'tod'], p: [-4, 22, 340], t: [-4, 3, -6] },
   top: { p: [0, 330, -0.01], t: [0, 0, 0] },
-  climb: { p: [xOf(165), 11, 62], t: [xOf(165), 2.6, -6] },
+  climb: { p: [xOf(155), 11, 62], t: [xOf(155), 2.6, -6] },
   desc: { p: [xOf(1612), 11, 62], t: [xOf(1612), 2.6, -6] },
 };
 let tw = null, gridOn = false;
