@@ -4,7 +4,9 @@
 // Fehlt eine Marke in der E195-Seite, bricht der Bau ab: dann hier die Marken nachführen.
 const fs = require('fs');
 
-module.exports = function e195Auszug(e195Html) {
+// opts.srgb: Farben und Bilder wie im Original in sRGB lassen (für Seiten mit sRGB-Ausgabe, z. B. startstrecken)
+module.exports = function e195Auszug(e195Html, opts) {
+  const srgb = !!(opts && opts.srgb);
   const s = fs.readFileSync(e195Html, 'utf8');
   const need = (cond, what) => { if (!cond) throw new Error('E195-Auszug: ' + what + ' nicht gefunden'); };
   // Text von der Marke a bis vor die Marke b (b ausgeschlossen); mitB: bis Zeilenende von b
@@ -19,13 +21,13 @@ module.exports = function e195Auszug(e195Html) {
   let helpers = cut('const T=THREE,D2R', 'const reduce=', true);
   // Farben ohne Umrechnung: die Flugprofil-Seite rechnet linear ohne sRGB-Ausgabe
   need(helpers.includes('const col=h=>new T.Color(h).convertSRGBToLinear();'), 'col()');
-  helpers = helpers.replace('const col=h=>new T.Color(h).convertSRGBToLinear();', 'const col=h=>new T.Color(h);');
+  if (!srgb) helpers = helpers.replace('const col=h=>new T.Color(h).convertSRGBToLinear();', 'const col=h=>new T.Color(h);');
   const materials = cut('/* ---------------- materials', '/* ---------------- groups');
   let groups = cut('/* ---------------- groups', '/* ---------------- math helpers');
   need(groups.includes('scene.add(ROOT);') && groups.includes('scene.add(G.dims);'), 'scene.add in groups');
   groups = groups.replace('scene.add(ROOT);', '').replace('scene.add(G.dims);', '');
   let geom = cut('/* ---------------- math helpers', '/* ================= PRINCIPLES OF FLIGHT');
-  geom = geom.split('t.encoding=T.sRGBEncoding;').join('');
+  if (!srgb) geom = geom.split('t.encoding=T.sRGBEncoding;').join('');
   // Bau bis vor «structure»: Haut, Flügel, Leitwerk, Türen, Triebwerke, Fahrwerk, Lichter, Antennen
   const build = cut('/* ================= BUILD', '/* ---- structure ---- */') + '\n}\n';
   const surf = cut('/* control-surface registration */', 'mkTex();', true);

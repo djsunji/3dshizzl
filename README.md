@@ -7,13 +7,13 @@ Interaktive 3D-Modelle, die direkt im Browser laufen. Sie sind Schulungsunterlag
 Alle zwölf Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 11.12.2026) und sind auf Englisch:
 
 - Kopfzeile wie die App ATPLReady: Marke, Titel des Modells (ohne «3D»), Fach der EASA-Prüfung, Knöpfe «Hide menu» (Taste M) und «Full screen» (Taste F)
-- Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (beim Triebwerk und bei der Cessna 172 zusätzlich Run; beim Luftraum Airspace und Fly, beim Flugprofil Flight und Fuel, bei GNSS Sky und Systems, beim Radar Ground und Weather, bei TCAS und Geländewarnung TCAS und Terrain statt Parts, bei den Fluginstrumenten Pitot-static, Gyros und Compass)
+- Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (beim Triebwerk und bei der Cessna 172 zusätzlich Run; beim Luftraum Airspace und Fly, beim Flugprofil Flight und Fuel, bei GNSS Sky und Systems, beim Radar Ground und Weather, bei TCAS und Geländewarnung TCAS und Terrain statt Parts, bei den Fluginstrumenten Pitot-static, Gyros und Compass, bei der Druckkabine Pressure, Decompression, Oxygen und Hypoxia)
 - Am Handy: 3D-Bild oben, Inhalt darunter, Reiter unten fest
 - Farben und Schrift (Inter) wie die App, hell oder dunkel nach Einstellung des Geräts
 
 Der Rahmen liegt in `gemeinsam/` (`rahmen.css`, `rahmen.js`, Vorlage der Kopfzeile in `kopf.html`) und wird beim Bauen in jede Seite eingesetzt.
 
-Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes», das Flugprofil (12.12.2026) «Flight Profile: Climb, Cruise & Descent», die Satellitennavigation (13.12.2026) «Satellite Navigation: GNSS, DOP & RAIM», das Radar (13.12.2026) «Primary, Secondary & Weather Radar», TCAS und Geländewarnung (13.12.2026) «Collision Avoidance: TCAS & Terrain Warning» (am Handy kurz «TCAS & Terrain Warning», damit die beiden Fächer daneben Platz haben), die Fluginstrumente (13.12.2026) «Flight Instruments: Pitot-Static, Gyros & Compass» (am Handy «Pitot-Static, Gyros & Compass»), der Hochgeschwindigkeitsflug (13.12.2026) «High-Speed Flight: Mach, Shock Waves & Swept Wings» (am Handy «Mach, Shock Waves & Swept Wings»). Am Handy dürfen Titel zwei Zeilen haben.
+Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes», das Flugprofil (12.12.2026) «Flight Profile: Climb, Cruise & Descent», die Satellitennavigation (13.12.2026) «Satellite Navigation: GNSS, DOP & RAIM», das Radar (13.12.2026) «Primary, Secondary & Weather Radar», TCAS und Geländewarnung (13.12.2026) «Collision Avoidance: TCAS & Terrain Warning» (am Handy kurz «TCAS & Terrain Warning», damit die beiden Fächer daneben Platz haben), die Fluginstrumente (13.12.2026) «Flight Instruments: Pitot-Static, Gyros & Compass» (am Handy «Pitot-Static, Gyros & Compass»), die Druckkabine (13.12.2026) «Pressurisation, Oxygen & Hypoxia», der Hochgeschwindigkeitsflug (13.12.2026) «High-Speed Flight: Mach, Shock Waves & Swept Wings» (am Handy «Mach, Shock Waves & Swept Wings»). Am Handy dürfen Titel zwei Zeilen haben.
 
 ## CFM LEAP-1A, Triebwerk im Schnitt
 
@@ -457,6 +457,54 @@ Die Erdkugel lädt `navigationsglobus/earth.webp`, darum lokal mit einem kleinen
 
 Lernmodell, nicht für den Flugbetrieb. Drücke nach der Normatmosphäre (ISA), Variometer mit etwa 5 s Verzögerung, Kabinendruck etwa 1,6 hPa unter dem statischen Druck (typischer Wert). Scheinbares Wandern 15° × sin(Breite) je Stunde, im Norden liest der Kurskreisel mit der Zeit weniger (wie im Lehrbuch). Kompassfehler aus einem einfachen Pendelmodell (Fehler ∝ tan(Inklination) × Ostkomponente der Beschleunigung), Grösse typisch, Richtung stimmt immer. Inklination aus dem Dipolfeld (tan I = 2 tan magnetische Breite). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
+## Druckkabine, Sauerstoff und Hypoxie
+
+`druckkabine/` (Seitentitel «Pressurisation, Oxygen & Hypoxia», auf Englisch) zeigt die Druckkabine für die Fächer 021 Airframe, Systems & Power Plant und 040 Human Performance, dazu das Notabsinken aus 070. Gebaut in der Kabine der E195-E2 aus `e195-e2/` (Dejan, 13.12.2026).
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/druckkabine](https://djsunji.github.io/3dshizzl/druckkabine/)
+
+- Reiter Pressure: ganzer Flug mit Packs, Steigleitungen, Ausströmventil (Outflow valve), Sicherheitsventilen und Unterdruckventil; Kabinenhöhe, Druckdifferenz und Kabinenrate wie auf dem Kabinendruck-Bildschirm. Störungen: Ausströmventil klemmt zu (Sicherheitsventile öffnen bei 8,8 psi), beide Packs aus
+- Reiter Decompression: langsame (Türdichtung), schnelle (Fenster) und explosive Dekompression (Frachttür) aus FL370 mit Luftstrom, Nebel, Masken bei 14'000 ft, Warnung über 10'000 ft und Notabstieg
+- Reiter Oxygen: chemischer Generator der Fluggäste (aufgeschnitten, Zündstift, 15 min) und Schnellmaske der Piloten mit Regler N/100 %/Emergency; Tabelle der Sauerstoffmengen nach CAT.IDE.A.235
+- Reiter Hypoxia: Luftproben in der Höhe (Moleküle O₂ und N₂), Sauerstoff-Partialdruck in der Lunge, Sättigung, Stufen der Hypoxie, Time of useful consciousness, Gasausdehnung im Körper
+- 18 Lektionen in vier Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `druckkabine/src/`: `page.html`, `base.css`, `e195-kabine-auszug.js` (schneidet die E195-E2 aus `e195-e2/index.html` aus) und `js/` (`05-rechnen.js` Rechnungen: Normatmosphäre, Massenstrom durch Öffnungen, Druckregler, Dekompression, Alveolargas, Sättigung, TUC; auch mit node prüfbar; `10-basis.js`; `20-szene.js`; `30-flugzeug.js` Ventile, Luftstrom, Loch, Masken, Generator, Cockpit, Himmel; `40-hypoxie.js`; `60-lektionen.js`; `70-start.js`).
+
+```sh
+node druckkabine/src/build.js
+```
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Kabinenwerte typisch für die E-Jets (etwa 7,8 psi bis FL370, 8,4 psi darüber, Kabine höchstens 8000 ft, CS 25.841). Druck nach der Normatmosphäre, Luftmengen aus einer einfachen Massenbilanz (Kabinenvolumen 170 m³), Grössen der Löcher als Beispiele. Masken fallen bei 14'000 ft Kabinenhöhe, Warnung über 10'000 ft. Sauerstoffmengen nach EASA Air OPS CAT.IDE.A.235 und CAT.OP.MPA.285, TUC nach den EASA-Lernzielen 040. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Start- und Landestrecken (Take-off & Landing Performance)
+
+`startstrecken/index.html`: Dejans E195-E2 auf einer erfundenen Piste 27 (TORA 2'200 m, Stopway 200 m, Clearway 300 m, versetzte Schwelle 250 m) mit Lichtern, Markierungen, Flughafen und Gelände. Fach 032 Performance (Klasse A, CS-25).
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/startstrecken](https://djsunji.github.io/3dshizzl/startstrecken/)
+
+- Take-off: alle Triebwerke, Ausfall bei V1 (weiter), Ausfall vor V1 (Abbruch), Abbruch nach V1 (falsch), Ausfall unter VMCG; Strecken TOR/TOD/ASD gegen TORA/TODA/ASDA, Balanced-Field-Grafik, Regler für Masse, Temperatur, Höhe, Wind, Neigung, Klappen, nass
+- Climb: vier Segmente bis 1'500 ft mit einem und zwei Triebwerken, Netto-Flugbahn (−0,8 %), Hindernisbereich und Mast
+- Landing: 50 ft über der Schwelle bis zum Stillstand, ÷ 0,6 und × 1,15, Alltagslandung mit Autobrake und Umkehrschub
+- 21 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage
+- Flughafen mit Terminal, Fluggastbrücken, vier geparkten E195-E2 (beim Laden zu wenigen Netzen zusammengebacken), Hangars; Wolken mit Schatten; nachts Flugzeuglichter und Flutlicht; nasse Piste glänzt mit Gischt
+
+### Bauen
+
+Quellen in `startstrecken/src/`: `page.html`, `base.css`, `js/` (`05-rechnen.js` Rechnung, auch mit node prüfbar; `10-basis.js`; `20-szene.js` Gelände, Piste, Lichter; `30-objekte.js` Flugzeug und Zeichen; `40-ablauf.js`; `50-anzeige.js` Anzeigen und Grafiken; `60-lektionen.js`; `70-start.js`). Die E195-E2 wird beim Bauen aus `e195-e2/index.html` ausgeschnitten (`flugprofil/src/e195-auszug.js`, hier mit Option `srgb`).
+
+```sh
+node startstrecken/src/build.js
+```
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Werte typisch für ein Regionalflugzeug dieser Grösse, nicht aus dem Flughandbuch der E195-E2. Regeln nach CS-25.107–.125 und CAT.POL.A.205–.235. Höhen im Climb-Teil 5-fach gestreckt.
+
 ## Hochgeschwindigkeitsflug: Mach, Stosswellen, Pfeilung, Buffet
 
 `hochgeschwindigkeit/` (Seitentitel «High-Speed Flight: Mach, Shock Waves & Swept Wings», auf Englisch) zeigt den Hochgeschwindigkeitsflug für das Fach 081 Principles of Flight an der E195-E2 (Dejan, 13.12.2026). Reiter Lessons · Mach · Shock · Sweep · Buffet.
@@ -465,7 +513,7 @@ Lernmodell, nicht für den Flugbetrieb. Drücke nach der Normatmosphäre (ISA), 
 
 - Reiter Mach: E195-E2 über einer Wolkendecke mit den Druckwellen, die sie aussendet (waagrecht und senkrecht), von M 0.2 bis M 1.6 (über M 1 der Machkegel, nur als Begriff). Höhe und Temperaturabweichung einstellbar; oben rechts TAS, IAS, Aussentemperatur, Schallgeschwindigkeit. Steigflug mit 290 kt und M 0.78 und Sinkflug zurück, mit der Übergangshöhe (crossover); Diagramme Schallgeschwindigkeit über der Höhe und IAS/Mach im Steigflug
 - Reiter Shock: Flügelstück im Schnitt mit der örtlichen Machzahl als Farbe, Schalllinie, Überschallgebiet, Verdichtungsstoss oben und unten, abgelöster Strömung, Druckpfeilen und Druckpunkt. Normales oder überkritisches Profil, Machzahl, Anstellwinkel, Wirbelgeneratoren. Ansicht «Aircraft: Mach tuck» mit wanderndem Druckpunkt und Mach-Trimmung. Diagramme örtliche Machzahl entlang der Sehne und Widerstandsanstieg (Mcrit, MDD)
-- Reiter Sweep: zwei Flugzeuge mit demselben Profil, gerader und gepfeilter Flügel; M · cos Λ, Querströmung, Wollfäden im Langsamflug (gepfeilt reisst aussen zuerst ab); Pfeilung der E195-E2 per Knopf
+- Reiter Sweep: zwei E195-E2 mit demselben Profil, links mit geschertem geradem Flügel, rechts mit Pfeilflügel nach Regler; M · cos Λ, Querströmung, Wollfäden im Langsamflug (gepfeilt reisst aussen zuerst ab); Pfeilung der E195-E2 per Knopf
 - Reiter Buffet: Buffet-Grenzen als grosse Tafel mit der E195-E2 (Low- und High-speed buffet, Coffin corner, FL 410, MMO 0.82); Masse, Querneigung, Schwerpunkt und eine Böe verschieben die Grenzen. Diagramm CL nötig und CL bei Buffet-Beginn
 - 21 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage
 
