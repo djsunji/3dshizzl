@@ -13,7 +13,7 @@ Alle zwölf Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dej
 
 Der Rahmen liegt in `gemeinsam/` (`rahmen.css`, `rahmen.js`, Vorlage der Kopfzeile in `kopf.html`) und wird beim Bauen in jede Seite eingesetzt.
 
-Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes», das Flugprofil (12.12.2026) «Flight Profile: Climb, Cruise & Descent», die Satellitennavigation (13.12.2026) «Satellite Navigation: GNSS, DOP & RAIM», das Radar (13.12.2026) «Primary, Secondary & Weather Radar», TCAS und Geländewarnung (13.12.2026) «Collision Avoidance: TCAS & Terrain Warning» (am Handy kurz «TCAS & Terrain Warning», damit die beiden Fächer daneben Platz haben), die Fluginstrumente (13.12.2026) «Flight Instruments: Pitot-Static, Gyros & Compass» (am Handy «Pitot-Static, Gyros & Compass»), die Druckkabine (13.12.2026) «Pressurisation, Oxygen & Hypoxia». Am Handy dürfen Titel zwei Zeilen haben.
+Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes», das Flugprofil (12.12.2026) «Flight Profile: Climb, Cruise & Descent», die Satellitennavigation (13.12.2026) «Satellite Navigation: GNSS, DOP & RAIM», das Radar (13.12.2026) «Primary, Secondary & Weather Radar», TCAS und Geländewarnung (13.12.2026) «Collision Avoidance: TCAS & Terrain Warning» (am Handy kurz «TCAS & Terrain Warning», damit die beiden Fächer daneben Platz haben), die Fluginstrumente (13.12.2026) «Flight Instruments: Pitot-Static, Gyros & Compass» (am Handy «Pitot-Static, Gyros & Compass»), die Druckkabine (13.12.2026) «Pressurisation, Oxygen & Hypoxia», der Hochgeschwindigkeitsflug (13.12.2026) «High-Speed Flight: Mach, Shock Waves & Swept Wings» (am Handy «Mach, Shock Waves & Swept Wings»). Am Handy dürfen Titel zwei Zeilen haben.
 
 ## CFM LEAP-1A, Triebwerk im Schnitt
 
@@ -504,3 +504,29 @@ node startstrecken/src/build.js
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Werte typisch für ein Regionalflugzeug dieser Grösse, nicht aus dem Flughandbuch der E195-E2. Regeln nach CS-25.107–.125 und CAT.POL.A.205–.235. Höhen im Climb-Teil 5-fach gestreckt.
+
+## Hochgeschwindigkeitsflug: Mach, Stosswellen, Pfeilung, Buffet
+
+`hochgeschwindigkeit/` (Seitentitel «High-Speed Flight: Mach, Shock Waves & Swept Wings», auf Englisch) zeigt den Hochgeschwindigkeitsflug für das Fach 081 Principles of Flight an der E195-E2 (Dejan, 13.12.2026). Reiter Lessons · Mach · Shock · Sweep · Buffet.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/hochgeschwindigkeit](https://djsunji.github.io/3dshizzl/hochgeschwindigkeit/)
+
+- Reiter Mach: E195-E2 über einer Wolkendecke mit den Druckwellen, die sie aussendet (waagrecht und senkrecht), von M 0.2 bis M 1.6 (über M 1 der Machkegel, nur als Begriff). Höhe und Temperaturabweichung einstellbar; oben rechts TAS, IAS, Aussentemperatur, Schallgeschwindigkeit. Steigflug mit 290 kt und M 0.78 und Sinkflug zurück, mit der Übergangshöhe (crossover); Diagramme Schallgeschwindigkeit über der Höhe und IAS/Mach im Steigflug
+- Reiter Shock: Flügelstück im Schnitt mit der örtlichen Machzahl als Farbe, Schalllinie, Überschallgebiet, Verdichtungsstoss oben und unten, abgelöster Strömung, Druckpfeilen und Druckpunkt. Normales oder überkritisches Profil, Machzahl, Anstellwinkel, Wirbelgeneratoren. Ansicht «Aircraft: Mach tuck» mit wanderndem Druckpunkt und Mach-Trimmung. Diagramme örtliche Machzahl entlang der Sehne und Widerstandsanstieg (Mcrit, MDD)
+- Reiter Sweep: zwei E195-E2 mit demselben Profil, links mit geschertem geradem Flügel, rechts mit Pfeilflügel nach Regler; M · cos Λ, Querströmung, Wollfäden im Langsamflug (gepfeilt reisst aussen zuerst ab); Pfeilung der E195-E2 per Knopf
+- Reiter Buffet: Buffet-Grenzen als grosse Tafel mit der E195-E2 (Low- und High-speed buffet, Coffin corner, FL 410, MMO 0.82); Masse, Querneigung, Schwerpunkt und eine Böe verschieben die Grenzen. Diagramm CL nötig und CL bei Buffet-Beginn
+- 21 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `hochgeschwindigkeit/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Normatmosphäre, Mach/IAS, Stossgleichungen, Profilmodell, Pfeilung, Buffet-Grenzen, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild, Himmel, Wolken, Farbskala; `30-flugzeug.js` E195-E2, Druckwellen, Farben auf dem Flügel, Mach tuck; `40-profil.js` Flügelschnitt; `50-pfeilung.js`; `55-grenzen.js` Buffet-Tafel; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
+
+```sh
+node hochgeschwindigkeit/src/build.js
+```
+
+schneidet die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprofil/src/e195-auszug.js`).
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindigkeit 38,95 √T kt, Stossgleichungen exakt (normaler Stoss). Die örtliche Machzahl am Profil kommt aus einem einfachen Modell (Prandtl-Glauert/Kármán-Tsien mit vorgegebener Druckverteilung), Mcrit und MDD sind typische Werte, keine Messungen. Pfeilung: einfache Theorie M · cos Λ und eine grobe Kurve für echte Flügel. Buffet-Grenzen der E195-E2 geschätzt aus Flügelfläche 103 m², Masse bis 62,5 t (EASA TCDS IM.A.071) und einer typischen CL-Buffet-Kurve; MMO 0.82, höchste Flughöhe FL 410. Für echte Werte gilt das Flughandbuch. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
