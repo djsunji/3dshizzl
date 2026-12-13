@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flight Instruments: Pitot-Static, Gyros &amp; Compass · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D teaching model of the basic flight instruments for pilot theory (022 Instrumentation). Open pitot and static pipes feed the airspeed indicator, altimeter and vertical speed indicator, with blocked pitot tube, blocked static port and alternate static. Gyros show rigidity, precession, attitude, heading and turn indicators and drift with the Earth rotation. The magnetic compass shows dip and its acceleration and turning errors. Lessons with exam tips and quiz questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Gemeinsamer Rahmen «A · Panel rechts» für alle Modelle (Dejan, 11.12.2026).
+   Farben und Schrift wie die App ATPLReady («Classic» hell, «Classic Nacht» dunkel, Schrift Inter).
+   Aufbau Computer: Kopfzeile oben, 3D-Bild links, Panel rechts mit den Reitern Lessons · Parts · View · Info.
+   Aufbau Handy (bis 820 px): Kopfzeile, 3D-Bild oben (bleibt stehen), Inhalt darunter, Reiter unten fest.
+   «Hide menu» (Taste M) blendet das Panel aus, «Full screen» (Taste F) schaltet das Vollbild des Browsers. */
+:root{color-scheme:light;--ar-bg:#F3F7FC;--ar-surface:#FFFFFF;--ar-border:#DCE5F0;--ar-text:#0E1B2C;--ar-muted:#5A6B80;--ar-primary:#1D5FD1;--ar-ptext:#FFFFFF;--ar-accent-bg:#E3ECFA;--ar-good:#117D4A;--ar-good-bg:#E2F6EC;--ar-warn:#A06000;--ar-warn-bg:#FFF3D9;--ar-bad:#B3261E;--ar-bad-bg:#FBE7E5;--ar-atpl:#0b2350;--ar-ready:#1e8ff0;--ar-shadow:0 6px 20px rgba(20,50,100,.10);--ar-glass:rgba(255,255,255,.88);--ar-head:56px;--ar-side:420px;--ar-tabbar:62px;--ar-font:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--ar-bg:#091327;--ar-surface:#111D35;--ar-border:#22355A;--ar-text:#EAF1FB;--ar-muted:#8FA0BC;--ar-primary:#76A6FF;--ar-ptext:#08122A;--ar-accent-bg:#16284A;--ar-good:#3DDC97;--ar-good-bg:#0F3127;--ar-warn:#F5A623;--ar-warn-bg:#3A2A0C;--ar-bad:#FF8A80;--ar-bad-bg:#3A1614;--ar-atpl:#FFFFFF;--ar-ready:#3ea2ff;--ar-shadow:0 6px 24px rgba(0,0,0,.45);--ar-glass:rgba(17,29,53,.88)}}
+:root[data-theme=dark]{color-scheme:dark;--ar-bg:#091327;--ar-surface:#111D35;--ar-border:#22355A;--ar-text:#EAF1FB;--ar-muted:#8FA0BC;--ar-primary:#76A6FF;--ar-ptext:#08122A;--ar-accent-bg:#16284A;--ar-good:#3DDC97;--ar-good-bg:#0F3127;--ar-warn:#F5A623;--ar-warn-bg:#3A2A0C;--ar-bad:#FF8A80;--ar-bad-bg:#3A1614;--ar-atpl:#FFFFFF;--ar-ready:#3ea2ff;--ar-shadow:0 6px 24px rgba(0,0,0,.45);--ar-glass:rgba(17,29,53,.88)}
+html,body{height:100%;margin:0}
+body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar-font);-webkit-font-smoothing:antialiased}
+.ar{display:grid;grid-template-columns:minmax(0,1fr) var(--ar-side);grid-template-rows:var(--ar-head) minmax(0,1fr);grid-template-areas:"head head" "stage side";height:100vh;height:100dvh}
+.ar-head{grid-area:head;display:flex;align-items:center;gap:14px;padding:0 16px 0 20px;background:var(--ar-surface);border-bottom:1px solid var(--ar-border);z-index:5;min-width:0}
+.ar-brand{font:800 15px/1 var(--ar-font);letter-spacing:-.01em;color:var(--ar-atpl);white-space:nowrap;text-decoration:none}
+.ar-brand b{color:var(--ar-ready);font-weight:800}
+.ar-sep{width:1px;height:28px;background:var(--ar-border);flex:none}
+.ar-title{min-width:0}
+.ar-title h1{margin:0;font:700 18px/1.2 var(--ar-font);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ar-text)}
+.ar-title p{margin:1px 0 0;font-size:12px;line-height:1.3;color:var(--ar-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--ar-accent-bg);color:var(--ar-primary);font:600 12px/1.5 var(--ar-font);white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:600px){.ar-chip{white-space:normal;border-radius:12px;line-height:1.35;padding:4px 10px}}
+.ar-act{margin-left:auto;display:flex;gap:8px;flex:none}
+.ar-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;min-width:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:600 14px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+.ar-btn:hover{background:var(--ar-bg)}
+.ar-btn.ar-p{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+.ar-btn svg,.ar-tab svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ar-btn[hidden]{display:none}
+.ar-stage{grid-area:stage;position:relative;overflow:hidden;min-height:0}
+.ar-side{grid-area:side;display:flex;flex-direction:column;min-height:0;background:var(--ar-surface);border-left:1px solid var(--ar-border)}
+.ar-tabs{display:flex;gap:22px;padding:0 20px;border-bottom:1px solid var(--ar-border);flex:none;background:var(--ar-surface)}
+.ar-tab{display:flex;align-items:center;gap:7px;padding:14px 2px 12px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ar-muted);font:600 14px/1 var(--ar-font);cursor:pointer}
+.ar-tab svg{display:none}
+.ar-tab:hover{color:var(--ar-text)}
+.ar-tab[aria-selected=true]{color:var(--ar-primary);border-bottom-color:var(--ar-primary)}
+.ar-tab[hidden]{display:none}
+.ar-panel{flex:1;min-height:0;overflow-y:auto;padding:18px 20px 32px}
+.ar-panel[hidden]{display:none}
+/* Ansichten unten links im Bild */
+.ar-views{position:absolute;left:16px;bottom:16px;z-index:4;display:flex;flex-wrap:wrap;gap:4px;padding:5px;max-width:calc(100% - 32px);background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ar-views button{flex:none;min-height:34px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:var(--ar-text);font:600 13px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+.ar-views button:hover{background:var(--ar-accent-bg)}
+.ar-views button[aria-pressed=true],.ar-views button.on{background:var(--ar-primary);color:var(--ar-ptext)}
+/* Bausteine im Panel, für alle Modelle gleich */
+.ar-h3{margin:20px 0 8px;font:700 12px/1.3 var(--ar-font);text-transform:uppercase;letter-spacing:.6px;color:var(--ar-muted)}
+.ar-h3:first-child{margin-top:0}
+.ar-intro{margin:0 0 12px;color:var(--ar-muted);font-size:14px;line-height:1.5}
+.ar-card{background:var(--ar-surface);border:1px solid var(--ar-border);border-radius:16px;padding:14px 16px}
+.ar-exam{padding:10px 12px;border-radius:12px;background:var(--ar-accent-bg);font-size:13px;line-height:1.45;margin:12px 0}
+.ar-exam b{color:var(--ar-primary)}
+.ar-vals{display:flex;gap:8px;margin:12px 0}
+.ar-vals>div{flex:1;padding:8px 10px;border-radius:12px;background:var(--ar-bg);border:1px solid var(--ar-border);min-width:0}
+.ar-vals b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.ar-vals span{font-size:11px;color:var(--ar-muted)}
+.ar-prog{height:6px;border-radius:3px;background:var(--ar-border);overflow:hidden;margin:10px 0 12px}
+.ar-prog i{display:block;height:100%;background:var(--ar-primary)}
+.ar-seg{display:flex;flex-wrap:wrap;background:var(--ar-bg);border:1px solid var(--ar-border);border-radius:12px;padding:3px;gap:2px}
+.ar-seg button{flex:1;min-height:34px;padding:0 8px;border:0;border-radius:9px;background:transparent;color:var(--ar-muted);font:600 13px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+.ar-seg button[aria-pressed=true],.ar-seg button.on{background:var(--ar-surface);color:var(--ar-text);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.ar-sw{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:12px;background:var(--ar-border);position:relative;cursor:pointer;margin:0;flex:none;transition:background .15s}
+.ar-sw::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+.ar-sw:checked{background:var(--ar-primary)}
+.ar-sw:checked::after{transform:translateX(16px)}
+.ar :focus-visible{outline:3px solid var(--ar-ready);outline-offset:2px}
+/* Menü aus */
+.ar-bare .ar{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage"}
+.ar-bare .ar-side{display:none}
+.ar-only-m{display:none}
+/* Handy */
+@media (max-width:820px){
+  :root{--ar-head:52px}
+  .ar{display:block;height:auto;min-height:100svh;padding-bottom:calc(var(--ar-tabbar) + env(safe-area-inset-bottom))}
+  .ar-head{position:sticky;top:0;height:var(--ar-head);gap:10px;padding:0 10px 0 14px}
+  .ar-brand,.ar-sep,.ar-title p,.ar-btn .ar-lbl{display:none}
+  .ar-title h1{font-size:15px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .ar-btn{min-width:38px;min-height:38px;padding:0}
+  .ar-stage{position:sticky;top:var(--ar-head);z-index:3;height:46svh;min-height:280px;border-bottom:1px solid var(--ar-border)}
+  .ar-side{border-left:0}
+  .ar-tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;gap:0;padding:0 0 env(safe-area-inset-bottom);border-top:1px solid var(--ar-border);border-bottom:0;height:calc(var(--ar-tabbar) + env(safe-area-inset-bottom))}
+  .ar-tab{flex:1;flex-direction:column;justify-content:center;gap:3px;padding:6px 0;border:0;font-size:11px}
+  .ar-tab svg{display:block;width:22px;height:22px}
+  .ar-tab[aria-selected=true]{border:0}
+  .ar-panel{overflow:visible;padding:14px 16px 24px;min-height:calc(100svh - var(--ar-head) - max(46svh,280px) - var(--ar-tabbar))}
+  .ar-views{left:8px;right:8px;bottom:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .ar-views button{min-height:32px;padding:0 10px}
+  .ar-only-m{display:initial}
+  .ar-bare .ar-stage{position:relative;top:0;height:calc(100svh - var(--ar-head))}
+  .ar-bare .ar-tabs{display:none}
+  .ar-bare .ar{padding-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.ar-sw,.ar-sw::after{transition:none}}
+/* Wischen und Zoomen im 3D-Bild bewegen nur das Modell, nie die Seite drumherum (Dejan 12.12.2026): keine Browsergesten
+   auf der Bühne (die Knopfleiste am Handy scrollt nur seitwärts), und das Scrollen geht nie an die Seite weiter,
+   in der das Modell steckt (Website: iframe, Apps: WebView). */
+html,body{overscroll-behavior:none}
+.ar-stage{touch-action:none}
+.ar-views{touch-action:pan-x}
+.ar-panel{overscroll-behavior:contain}
+*{box-sizing:border-box}
+button,input{font:inherit;color:inherit}
+h1,h2,h3,h4,p,ul,dl,dd{margin:0}
+ul{padding:0;list-style:none}
+:root{--font-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lbl{position:absolute;left:0;top:0;white-space:nowrap;font:600 12.5px/1.1 var(--font-display);letter-spacing:.05em;color:#0e1b2c;background:rgba(255,255,255,.9);border:1px solid var(--c,#8c9cab);border-left:4px solid var(--c,#8c9cab);border-radius:4px;padding:3px 6px;visibility:hidden;transform:translate(-50%,-50%)}
+.lbl small{display:block;font:500 11px/1.2 var(--ar-font);letter-spacing:0;color:#4a5a70}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#5a6b80;font:600 15px var(--ar-font);pointer-events:none;transition:opacity .4s}
+#load.done{opacity:0}
+#err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--ar-bg)}
+#hint{position:absolute;left:16px;top:14px;z-index:3;color:#e8eef7;font-size:12px;background:rgba(5,9,18,.62);padding:6px 10px;border-radius:10px;pointer-events:none;transition:opacity .6s;max-width:calc(100% - 32px)}
+#hint.gone{opacity:0}
+/* Die Anzeige oben rechts ist immer da: der Hinweis bleibt links davon (am Handy ist er aus) */
+#hint{max-width:calc(100% - 348px)}
+#hud{position:absolute;right:16px;top:14px;z-index:3;width:250px;padding:10px 12px 11px;border-radius:14px;background:var(--ar-glass);border:1px solid var(--ar-border);color:var(--ar-text);font-size:12.5px;line-height:1.4;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none}
+#hud[hidden]{display:none}
+#hud h4{font:700 14px/1.25 var(--ar-font);display:flex;align-items:center;gap:8px}
+#hud .cls{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:7px;background:var(--c);color:#fff;font:800 14px var(--ar-font)}
+#hud dl{margin-top:7px;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
+#hud dt{color:var(--ar-muted)}
+#hud dd{font-weight:600;text-align:right}
+#hud .yes{color:var(--ar-bad)}
+#hud .no{color:var(--ar-good)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:600 13.5px/1.2 var(--ar-font);cursor:pointer;text-align:center}
+.btn:hover{background:var(--ar-bg)}
+.btn.prim{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+.btn.prim:hover{filter:brightness(1.06)}
+.btn[aria-pressed=true]{background:var(--ar-accent-bg);border-color:var(--ar-primary);color:var(--ar-primary)}
+.btn:disabled{opacity:.45;cursor:default}
+.ar-seg button{font-family:var(--ar-font)}
+.ar-seg button:disabled{opacity:.4;cursor:default}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--ar-border)}
+.opt b{font-weight:600;display:block}
+.opt small{display:block;color:var(--ar-muted);font-size:12.5px;line-height:1.35}
+.opt[hidden]{display:none}
+.slide{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-weight:600}
+.slide output{color:var(--ar-muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:2px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--ar-border)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--ar-border)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--ar-primary);border:3px solid var(--ar-surface);box-shadow:0 1px 3px rgba(0,0,0,.3);margin-top:-7px}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ar-primary);border:3px solid var(--ar-surface)}
+input[type=range]:disabled{opacity:.4;cursor:default}
+input[type=range].red::-webkit-slider-thumb{background:#d6362c}
+input[type=range].red::-moz-range-thumb{background:#d6362c}
+.ticks{position:relative;height:16px;font-size:11px;color:var(--ar-muted)}
+.ticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child{transform:none}
+.ticks span:last-child{transform:translateX(-100%)}
+
+/* Lessons */
+.les{display:grid;gap:10px}
+.lgrp{margin:14px 0 0;font:700 12px/1.3 var(--ar-font);text-transform:uppercase;letter-spacing:.6px;color:var(--ar-muted)}
+.lgrp:first-child{margin-top:0}
+.lc{border:1px solid var(--ar-border);border-radius:16px;background:var(--ar-surface)}
+.lc>button{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:0;background:none;color:var(--ar-text);text-align:left;cursor:pointer;font:inherit;border-radius:16px}
+.lc>button:hover{background:var(--ar-bg)}
+.lc .n{flex:none;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ar-accent-bg);color:var(--ar-primary);font:700 12.5px var(--ar-font)}
+.lc>button b{font-size:15px;font-weight:700;line-height:1.3}
+.lc>button small{display:block;color:var(--ar-muted);font-size:12.5px;font-weight:500;line-height:1.35;margin-top:1px}
+.lc .lb{display:none;padding:2px 16px 16px;font-size:14px;line-height:1.55}
+.lc .lb p{margin:8px 0 0}
+.lc .lb ul{margin:8px 0 0;padding-left:18px;list-style:disc}
+.lc .lb li{margin:3px 0}
+.lc .lb .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lc .lb .acts .btn{flex:1 1 46%}
+.lc.on{border-color:var(--ar-primary);box-shadow:0 0 0 1px var(--ar-primary)}
+.lc.on .n{background:var(--ar-primary);color:var(--ar-ptext)}
+.lc.on .lb{display:block}
+.lc.on>button:hover{background:none}
+.chart{display:block;width:100%;height:auto;margin:12px 0 4px;border-radius:12px;background:var(--ar-bg);border:1px solid var(--ar-border)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ar-muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle;background:var(--c)}
+.def{margin:10px 0 0;display:grid;gap:6px}
+.def div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;font-size:13.5px;line-height:1.45}
+.def b{color:var(--ar-primary);font-weight:700;font-size:13px}
+
+
+.chipc{flex:none;display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:6px;background:var(--c);color:#fff;font:800 12px var(--ar-font)}
+.card{border:1px solid var(--ar-border);border-radius:16px;padding:14px 16px;background:var(--ar-surface);margin-bottom:6px}
+.card h2{font:700 18px/1.25 var(--ar-font);display:flex;align-items:center;gap:8px}
+.card p{margin-top:8px;font-size:14px;line-height:1.5}
+.facts{margin:10px 0 0;border-top:1px solid var(--ar-border)}
+.facts div{display:grid;grid-template-columns:44% minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--ar-border);font-size:13.5px}
+.facts dt{color:var(--ar-muted)}
+.facts dd{font-weight:600}
+/* Quiz */
+.quiz{margin-top:14px;padding:12px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-bg)}
+.quiz p.q{font-weight:600;margin:0 0 8px}
+.quiz button{display:block;width:100%;text-align:left;margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font-size:13.5px;line-height:1.35}
+.quiz button.ok{border-color:var(--ar-good);background:var(--ar-good-bg);color:var(--ar-good);font-weight:600}
+.quiz button.bad{border-color:var(--ar-bad);background:var(--ar-bad-bg);color:var(--ar-bad)}
+.quiz .why{margin-top:8px;font-size:13px;line-height:1.45}
+.quiz .why:empty{display:none}
+/* Fly */
+.fl{display:grid;gap:6px;margin-top:10px}
+.fl li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:8px 10px;border-radius:12px;border:1px solid var(--ar-border);font-size:13px;line-height:1.4;cursor:pointer}
+.fl li b{display:block;font-size:13.5px}
+.fl li .chipc{margin-top:1px}
+.fl li.on{border-color:var(--ar-primary);background:var(--ar-accent-bg)}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+/* Info */
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.specs li{padding:9px 11px;border-radius:14px;background:var(--ar-bg);border:1px solid var(--ar-border)}
+.specs b{display:block;font-size:15px}
+.specs span{font-size:12px;color:var(--ar-muted)}
+.legend2{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:13px}
+.legend2 span{display:flex;align-items:center;gap:8px}
+@media (max-width:820px){
+  #hint{font-size:11px;left:8px;top:8px}
+  .lbl{font-size:10.5px;padding:2px 4px}
+  .lbl small{font-size:9.5px}
+  #hud{right:8px;top:8px;width:200px;padding:7px 9px 8px;font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#stage{background:#dfe7f1;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0b1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe6ef}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.tag{transform:translate(-50%,calc(-100% - 6px))}
+.lbl.tag small,.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.note.up{transform:translate(-50%,calc(-100% - 10px))}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note,:root[data-theme=dark] #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small,:root[data-theme=dark] #labels .lbl.tag small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note,:root:not([data-theme=light]) #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small,:root:not([data-theme=light]) #labels .lbl.tag small{color:#a8b6ca}
+}
+/* Ansage oben links: was gerade passiert */
+#call{position:absolute;left:16px;top:14px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 300px);padding:8px 14px 9px 11px;border-radius:13px;background:rgba(6,10,17,.88);border-left:5px solid var(--c,#fff);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}
+#call small{flex:none;font:700 10px/1.2 var(--ar-font);letter-spacing:.07em;text-transform:uppercase;color:#b6c3d4}
+#call b{font:700 15px/1.2 var(--ar-font);color:var(--c)}
+#call.red{--c:#ff7a85}#call.amber{--c:#ffc233}#call.green{--c:#42e283}#call.blue{--c:#a9cbff}
+:root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
+/* Werte oben rechts: wahr und angezeigt */
+#hud{width:252px;padding:9px 11px 10px;pointer-events:auto}
+#hud .hh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#hud .hh b{font:700 12.5px/1.2 var(--ar-font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.25}
+#hud th{font:600 10.5px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:2px 0 3px 6px}
+#hud th:first-child{text-align:left;padding-left:0}
+#hud td{padding:3px 0 3px 6px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--ar-border);white-space:nowrap}
+#hud td:first-child{text-align:left;padding-left:0;color:var(--ar-muted)}
+#hud td.bad{color:var(--ar-bad);font-weight:700}
+#hud td.ok{font-weight:700}
+#hud canvas{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px}
+#hud canvas[hidden],#hud table[hidden],#hud.empty{display:none}
+#hud .cap{margin-top:5px;font-size:11px;line-height:1.35;color:var(--ar-muted)}
+#hud .cap:empty{display:none}
+#hint{max-width:calc(100% - 300px)}
+/* Zeit: abspielen, anhalten, springen */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover{background:var(--ar-accent-bg)}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tSl{width:clamp(80px,22cqw,240px);height:26px;margin:0;touch-action:pan-x}
+#tOut{flex:none;min-width:44px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(78% - 190px)}}
+@container stage (max-width:800px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@container stage (max-width:540px){#tSl{width:70px}}
+/* Handy: kurzer Titel, Fach klein, damit beides in die Kopfzeile passt */
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+/* Bausteine im Menü */
+.scr{display:block;width:100%;height:auto;margin:4px 0 0;border-radius:14px;touch-action:manipulation}
+.scr.sq{max-width:300px;margin-left:auto;margin-right:auto}
+.scr.chart{background:var(--ar-bg);border:1px solid var(--ar-border)}
+.scrcap{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+.pick button:disabled{opacity:.42;cursor:default}
+.pick .wide{grid-column:1/-1}
+.evs{display:grid;gap:6px;margin-top:8px}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:1px 10px;width:100%;padding:7px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);text-align:left;cursor:pointer}
+.ev:hover{border-color:var(--ar-primary)}
+.ev.now{border-color:var(--ar-primary);background:var(--ar-accent-bg)}
+.ev span{grid-row:span 2;font:700 12px/1 var(--ar-font);color:var(--ar-muted);font-variant-numeric:tabular-nums}
+.ev b{font:700 13px/1.3 var(--ar-font)}
+.ev small{font-size:11.5px;line-height:1.3;color:var(--ar-muted)}
+.legend{margin-top:8px}
+.legend i{height:4px}
+.legend i.th{height:2px;background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+.slrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;font-weight:600;font-size:14px}
+.slrow output{color:var(--ar-muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.box{margin-top:10px}
+.box[hidden]{display:none}
+.btn.wide{width:100%;margin-top:10px}
+@media (max-width:820px){
+  .lbl.st,.lbl.note,.lbl.tag{font-size:10px}.lbl.st small,.lbl.note small,.lbl.tag small{font-size:9.5px}
+  #hud{width:168px;padding:6px 8px}
+  #hud .hh{display:none}
+  #hud table{font-size:10.5px}
+  #hud th{font-size:9.5px}
+  #hud td{padding:2px 0 2px 4px}
+  #hud canvas{margin-top:2px}
+  #hud .cap{display:none}
+  #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px 8px 3px 3px;border-radius:13px;gap:4px}
+  #timebar button{min-height:30px;min-width:30px}
+  #timebar .sec{display:none}
+  #tSl{width:clamp(70px,calc(100cqw - 290px),130px)}
+  #tOut{min-width:36px;font-size:11.5px}
+  #call{left:8px;top:50px;max-width:calc(100% - 190px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}
+  #call b{font-size:12px}
+  #call small{font-size:9px}
+  #hint{display:none}
+}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1><span class="lg">Flight Instruments: </span>Pitot-Static, Gyros &amp; Compass</h1><p>Airspeed indicator, altimeter and VSI with blocked tubes · rigidity, precession and the gyro instruments · dip, acceleration and turning errors of the compass</p></div><span class="ar-chip" title="022 Instrumentation">022 Instrumentation</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of the flight instruments">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Loading the instruments …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. Use the time bar to go back and forth.</p>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="hud"><div class="hh"><b id="hudT">Instruments</b></div><table id="hudTab"></table><canvas id="hudCv" width="232" height="232" hidden></canvas><p class="cap" id="hudCap"></p></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="100" step="0.05" value="0" aria-label="Time in the situation"><output id="tOut">0 s</output></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="pitot" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h9M12 15V9h9"/><circle cx="5" cy="15" r="1.5"/><path d="M17 6v6"/></svg>Pitot-static</button><button type="button" class="ar-tab" role="tab" data-tab="gyro" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.5" ry="8"/><path d="M12 1v22"/></svg>Gyros</button><button type="button" class="ar-tab" role="tab" data-tab="compass" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 5l2.5 7h-5zM12 19l-2.5-7h5z"/></svg>Compass</button><button type="button" class="ar-tab" role="tab" data-tab="info" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets up the instrument, the situation, the time and the view.</p>
+    <div class="les" id="lessons"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="pitot" hidden>
+    <p class="ar-intro">A light aircraft climbs 1,000 ft, speeds up, descends again and slows down. The pitot tube and the static port feed the three instruments through open pipes. Choose what goes wrong and watch which needle lies.</p>
+    <h3 class="ar-h3">What goes wrong after 10 s</h3>
+    <div class="pick" id="faultSeg">
+      <button type="button" class="wide" data-f="none">Nothing<small>All three instruments work</small></button>
+      <button type="button" data-f="pitotDrain">Pitot tube iced<small>Drain hole open</small></button>
+      <button type="button" data-f="pitotAll">Pitot tube iced<small>Drain hole blocked too</small></button>
+      <button type="button" data-f="static">Static port blocked<small>Ice or tape on the port</small></button>
+      <button type="button" data-f="alt">Static blocked<small>Alternate static in the cabin</small></button>
+    </div>
+    <h3 class="ar-h3">True and indicated</h3>
+    <canvas class="scr chart" id="psChart" width="640" height="480" aria-label="True and indicated airspeed, altitude and vertical speed over time"></canvas>
+    <div class="legend"><span><i class="th" style="--c:var(--ar-muted)"></i>True value</span><span><i style="--c:#d6246e"></i>What the instrument shows</span></div>
+    <h3 class="ar-h3">What happens</h3>
+    <div class="evs" id="psEv"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="gyro" hidden>
+    <p class="ar-intro" id="gyIntro"></p>
+    <div class="pick" id="gySeg">
+      <button type="button" data-g="rigid">Rigidity<small>The spin axis stays put</small></button>
+      <button type="button" data-g="prec">Precession<small>Push here, it moves there</small></button>
+      <button type="button" data-g="ai">Attitude indicator<small>Earth gyro, axis vertical</small></button>
+      <button type="button" data-g="di">Heading indicator<small>Tied gyro, axis horizontal</small></button>
+      <button type="button" data-g="turn">Turn indicator<small>Rate gyro, one gimbal</small></button>
+      <button type="button" data-g="earth">Earth rotation<small>Apparent drift</small></button>
+    </div>
+    <div class="box" id="gySpinBox"><label class="opt"><span><b>Rotor spinning</b><small>Switch it off and compare</small></span><input type="checkbox" class="ar-sw" id="spinBtn" checked></label></div>
+    <div class="box" id="gyLatBox"><div class="slrow"><span>Latitude</span><output id="latOut"></output></div><input type="range" id="latSl" min="-90" max="90" step="1" value="47" aria-label="Latitude"></div>
+    <h3 class="ar-h3" id="gyFaceH">The instrument</h3>
+    <canvas class="scr sq" id="gyFace" width="600" height="600" aria-label="Face of the instrument"></canvas>
+    <p class="scrcap" id="gyCap"></p>
+  </div>
+
+  <div class="ar-panel" data-panel="compass" hidden>
+    <p class="ar-intro">A direct reading compass hangs like a pendulum in liquid. Pick a manoeuvre: the card shows the magnetic heading only in steady, straight and level flight.</p>
+    <div class="pick" id="cmpSeg">
+      <button type="button" data-c="turnN">Turn through north<small>From 300° to 060°</small></button>
+      <button type="button" data-c="turnS">Turn through south<small>From 120° to 240°</small></button>
+      <button type="button" data-c="accE">Speed up on east<small>Heading 090°</small></button>
+      <button type="button" data-c="decE">Slow down on east<small>Heading 090°</small></button>
+      <button type="button" data-c="accW">Speed up on west<small>Heading 270°</small></button>
+      <button type="button" data-c="accN">Speed up on north<small>Heading 360°</small></button>
+    </div>
+    <h3 class="ar-h3">Where we fly</h3>
+    <div class="ar-seg" id="hemiSeg" role="group" aria-label="Hemisphere"><button type="button" data-h="N">Northern hemisphere</button><button type="button" data-h="S">Southern hemisphere</button></div>
+    <div class="slrow"><span>Magnetic latitude</span><output id="mlatOut"></output></div><input type="range" id="mlatSl" min="0" max="80" step="1" value="45" aria-label="Magnetic latitude">
+    <h3 class="ar-h3">Heading over time</h3>
+    <canvas class="scr chart" id="cmpChart" width="640" height="300" aria-label="True magnetic heading and compass reading over time"></canvas>
+    <div class="legend"><span><i class="th" style="--c:var(--ar-muted)"></i>Magnetic heading</span><span><i style="--c:#d6246e"></i>Compass reading</span></div>
+    <h3 class="ar-h3">What happens</h3>
+    <div class="evs" id="cmpEv"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="info" hidden>
+    <h3 class="ar-h3">Show</h3>
+    <label class="opt"><span><b>Labels</b><small>Names of the parts in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn" checked></label>
+    <label class="opt"><span><b>Air moving in the pipes</b><small>Dots flow where the pressure changes</small></span><input type="checkbox" class="ar-sw" id="flowBtn" checked></label>
+    <h3 class="ar-h3">In numbers</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">The pipes and instruments are drawn much larger than in a real aircraft and laid out so that you can see inside. Pressures follow the standard atmosphere (ISA). The vertical speed indicator lags with a time constant of about 5 s; the leak of the static line and the cabin pressure are typical values, not those of a certain aircraft.</p>
+    <p class="ar-intro">The gyros are shown slowed down so that you can see the rotor turn. Precession, the turn indicator and the drift with the Earth rotation are calculated from the textbook formulas. The compass errors come from a simple pendulum model: the size of the error is typical, the direction is always right. Teaching model, <b>not for navigation</b>.</p>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// Gemeinsamer Rahmen «A · Panel rechts»: Reiter, «Hide menu» (M), «Full screen» (F, Vollbild des Browsers; der Knopf fehlt, wo der Browser es nicht erlaubt).
+// Rahmen.init({ onTab(name), onLayout() }) einmal aufrufen; Rahmen.show('lessons') wählt einen Reiter.
+window.Rahmen = (function () {
+  var opts = {}, body = document.body;
+  function layout() { window.dispatchEvent(new Event('resize')); requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); if (opts.onLayout) opts.onLayout(); }); }
+  function show(name, scroll) {
+    var tabs = document.querySelectorAll('.ar-tab'), panels = document.querySelectorAll('.ar-panel');
+    tabs.forEach(function (t) { var on = t.dataset.tab === name; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; });
+    panels.forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    if (body.classList.contains('ar-bare')) setMenu(true);
+    if (scroll && matchMedia('(max-width:820px)').matches) {
+      var side = document.querySelector('.ar-side'); if (side) window.scrollTo({ top: Math.max(0, side.offsetTop - document.querySelector('.ar-head').offsetHeight - document.querySelector('.ar-stage').offsetHeight), behavior: 'smooth' });
+    }
+    if (opts.onTab) opts.onTab(name);
+  }
+  function setMenu(on) {
+    body.classList.toggle('ar-bare', !on);
+    document.querySelectorAll('[data-ar=menu]').forEach(function (b) { b.setAttribute('aria-expanded', on ? 'true' : 'false'); var l = b.querySelector('.ar-lbl'); if (l) l.textContent = on ? 'Hide menu' : 'Show menu'; b.title = (on ? 'Hide menu' : 'Show menu') + ' (M)'; });
+    layout();
+  }
+  var fsOk = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  function isFs() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function setFull(on) {
+    var el = document.documentElement;
+    try {
+      if (on && fsOk && !isFs()) { var r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.catch) r.catch(function () {}); }
+      else if (!on && isFs()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } catch (e) {}
+    layout();
+  }
+  function syncFs() {
+    var on = isFs();
+    document.querySelectorAll('[data-ar=fs]').forEach(function (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); var l = b.querySelector('.ar-lbl'); if (l) l.textContent = on ? 'Exit full screen' : 'Full screen'; b.title = (on ? 'Exit full screen' : 'Full screen') + ' (F)'; });
+    layout();
+  }
+  function init(o) {
+    opts = o || {};
+    body.classList.add('ar-body');
+    document.querySelectorAll('.ar-tab').forEach(function (t) {
+      t.addEventListener('click', function () { show(t.dataset.tab, true); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        var all = Array.prototype.filter.call(document.querySelectorAll('.ar-tab'), function (x) { return !x.hidden; }), i = all.indexOf(t);
+        var n = all[(i + (e.key === 'ArrowRight' ? 1 : all.length - 1)) % all.length]; n.focus(); show(n.dataset.tab); e.preventDefault();
+      });
+    });
+    document.querySelectorAll('[data-ar=menu]').forEach(function (b) { b.addEventListener('click', function () { setMenu(body.classList.contains('ar-bare')); }); });
+    document.querySelectorAll('[data-ar=fs]').forEach(function (b) { b.hidden = !fsOk; b.addEventListener('click', function () { setFull(!isFs()); }); });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (n) { document.addEventListener(n, syncFs); });
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var t = e.target, tag = t && t.tagName;
+      if (tag === 'INPUT' && !/^(checkbox|radio|range|button)$/.test(t.type) || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      if (e.key === 'm' || e.key === 'M') { setMenu(body.classList.contains('ar-bare')); e.preventDefault(); }
+      else if ((e.key === 'f' || e.key === 'F') && fsOk) { setFull(!isFs()); e.preventDefault(); }
+    });
+    var first = document.querySelector('.ar-tab[aria-selected=true]') || document.querySelector('.ar-tab:not([hidden])');
+    if (first) show(first.dataset.tab);
+  }
+  return { init: init, show: show, setMenu: setMenu, setFull: setFull };
+})();
+</script>
+<script>
+(function () {
+"use strict";
+/* ---- 10-basis.js ---- */
+// Grundlagen: Hilfen, Zustand und die Rechnungen der drei Teile (Pitot-statisch, Kreisel, Kompass).
+// Masse im Bild: 1 Einheit ≈ 10 cm (die Instrumente sind stark vergrössert). Y nach oben.
+const T = THREE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const stage = $('#stage'), cv = $('#cv');
+function fail(msg) { const e = $('#err'); if (msg) e.textContent = msg; e.style.display = 'flex'; $('#load').classList.add('done'); }
+const DEG = Math.PI / 180, TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (x, a, b) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+const lerp = (a, b, u) => a + (b - a) * u;
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const wrap360 = d => ((d % 360) + 360) % 360;
+const wrap180 = d => ((d + 180) % 360 + 360) % 360 - 180;
+const hdg = d => String(Math.round(wrap360(d)) % 360 || 360).padStart(3, '0') + '°';
+const sgn = (v, unit) => (v > 0.5 ? '+' : v < -0.5 ? '−' : '') + fmt(Math.abs(v)) + (unit || '');
+let dirty = true;
+
+/* ---------- Zustand ---------- */
+const S = {
+  mode: 'pitot', play: true, t: 0,
+  fault: 'none',              // Pitot-statisch: none, pitotDrain, pitotAll, static, alt
+  gy: 'rigid', spin: true, lat: 47,  // Kreisel
+  cmp: 'turnN', hemi: 'N', mlat: 45, // Kompass
+  labels: true, flow: true, view: 'all',
+};
+
+/* ---------- Normatmosphäre (ISA) ---------- */
+const P0 = 1013.25;
+const pOf = ft => P0 * Math.pow(1 - 6.8756e-6 * ft, 5.2559);      // hPa
+const ftOf = p => (1 - Math.pow(p / P0, 1 / 5.2559)) / 6.8756e-6;  // Druckhöhe
+const qOf = kt => 0.5 * 1.225 * Math.pow(kt * 0.51444, 2) / 100;   // Staudruck in hPa (inkompressibel, Meereshöhe: IAS)
+const ktOf = q => Math.sqrt(Math.max(0, q) * 200 / 1.225) / 0.51444;
+
+/* ---------- Pitot-statisch: Flug und Fehler ---------- */
+// 0–15 s Reiseflug 4,000 ft / 140 kt · 15–55 s Steigflug 1,500 ft/min · 55–70 s gerade, beschleunigen auf 170 kt ·
+// 70–110 s Sinkflug 1,500 ft/min · 110–125 s gerade, verzögern auf 140 kt. Der Fehler beginnt bei 10 s.
+const PS = { T: 125, DT: 0.05, tF: 10, tauVsi: 5, cabin: 1.6 };
+const PS_PHASES = [[0, 'Level at 4,000 ft, 140 kt'], [15, 'Climb at 1,500 ft/min'], [55, 'Level, speed up to 170 kt'], [70, 'Descend at 1,500 ft/min'], [110, 'Level, slow down to 140 kt']];
+function psTruth(t) {
+  const climb = clamp((t - 15) / 40, 0, 1) * 1000, desc = clamp((t - 70) / 40, 0, 1) * 1000;
+  const kt = t < 55 ? 140 : t < 70 ? lerp(140, 170, smooth(t, 55, 68)) : t < 110 ? 170 : lerp(170, 140, smooth(t, 110, 123));
+  return { h: 4000 + climb - desc, kt };
+}
+function psRun(fault) {
+  const n = Math.round(PS.T / PS.DT), R = [], ev = [];
+  let pt = 0, ps = 0, pc = 0, lastPs = 0, lastPt = 0, lastPc = 0;
+  for (let i = 0; i <= n; i++) {
+    const t = i * PS.DT, tr = psTruth(t), pA = pOf(tr.h), q = qOf(tr.kt), on = t >= PS.tF;
+    let ptT = pA + q, psT = pA;
+    if (i === 0) { pt = ptT; ps = psT; pc = psT; }
+    // Pitotleitung
+    if (on && fault === 'pitotDrain') pt += (ps - pt) * (1 - Math.exp(-PS.DT / 1.2));       // Luft entweicht durch das Wasserloch: Staudruck fällt auf den statischen Druck
+    else if (on && fault === 'pitotAll') { /* eingeschlossen: bleibt */ }
+    else pt = ptT;
+    // statische Leitung
+    if (on && fault === 'static') { /* eingeschlossen */ }
+    else if (on && fault === 'alt') ps += (pA - PS.cabin - ps) * (1 - Math.exp(-PS.DT / 0.8)); // Kabine: etwas tieferer Druck (Sog am Rumpf)
+    else ps = psT;
+    // Variometer: Gehäuse über die Drossel (kalibriertes Leck)
+    pc += (ps - pc) * (1 - Math.exp(-PS.DT / PS.tauVsi));
+    const hInd = ftOf(ps), dPdh = (pOf(hInd + 50) - pOf(hInd - 50)) / 100; // hPa je ft (negativ)
+    const vsInd = (pc - ps) / PS.tauVsi / -dPdh * 60;
+    const ias = ktOf(pt - ps);
+    R.push({ t, h: tr.h, vs: psTruthVs(t), kt: tr.kt, pt, ps, pc, hInd, vsInd, ias,
+      dPt: i ? (pt - lastPt) / PS.DT : 0, dPs: i ? (ps - lastPs) / PS.DT : 0, dPc: i ? (pc - lastPc) / PS.DT : 0,
+      eAsi: (pt - ps) / qOf(200), eAlt: (P0 - ps) / 120, eVsi: (ps - pc) / 1.2 });
+    lastPt = pt; lastPs = ps; lastPc = pc;
+  }
+  for (const [t, txt] of PS_PHASES) ev.push({ t, k: 'phase', b: txt, s: psPhaseNote(fault, t) });
+  if (fault !== 'none') ev.push({ t: PS.tF, k: 'fault', b: FAULTS[fault].ev, s: FAULTS[fault].evs });
+  ev.sort((a, b) => a.t - b.t);
+  return { R, ev, T: PS.T, fault };
+}
+function psTruthVs(t) { return 1500 * (smooth(t, 14, 16) - smooth(t, 54, 56) - smooth(t, 69, 71) + smooth(t, 109, 111)); }
+const FAULTS = {
+  none: { n: 'Nothing wrong', ev: '', evs: '' },
+  pitotDrain: { n: 'Pitot tube iced, drain open', ev: 'Ice blocks the pitot tube, the drain hole stays open', evs: 'The air in the pitot line escapes through the drain hole: the airspeed drops to zero.' },
+  pitotAll: { n: 'Pitot tube and drain blocked', ev: 'Ice blocks the pitot tube and the drain hole', evs: 'The pressure in the pitot line is trapped. The airspeed indicator now works like an altimeter.' },
+  static: { n: 'Static port blocked', ev: 'The static port is blocked', evs: 'The static pressure is trapped: the altimeter freezes, the VSI goes to zero.' },
+  alt: { n: 'Alternate static in the cabin', ev: 'Static port blocked, the pilot opens the alternate static', evs: 'The cabin pressure is a little lower than outside: the altimeter and the airspeed read high, the VSI jumps up for a moment.' },
+};
+function psPhaseNote(f, t) {
+  const climb = t === 15, desc = t === 70, fast = t === 55, slow = t === 110;
+  if (f === 'pitotDrain') return t >= 15 ? 'Airspeed stays at zero, altimeter and VSI are right.' : 'All three are right before the ice.';
+  if (f === 'pitotAll') return climb ? 'Airspeed creeps up although the speed stays the same: it over-reads.' : fast ? 'The speed goes up, the airspeed needle does not move.' : desc ? 'Airspeed falls although we fly faster: it under-reads.' : slow ? 'The speed goes down, the airspeed needle does not move.' : 'All three are right before the ice.';
+  if (f === 'static') return climb ? 'Altimeter stuck, VSI at zero, airspeed under-reads.' : fast ? 'Airspeed follows the speed change, but with the old error.' : desc ? 'Altimeter stuck, VSI at zero, airspeed over-reads.' : slow ? 'Back at 4,000 ft: the airspeed is right again.' : 'All three are right before the blockage.';
+  if (f === 'alt') return climb ? 'All three follow again, the altimeter and airspeed slightly high.' : t === 0 ? 'All three are right before the blockage.' : 'The small error stays.';
+  return climb ? 'The VSI follows after a few seconds of lag.' : desc ? 'The altimeter unwinds, the VSI shows the descent.' : fast ? 'Only the airspeed changes.' : slow ? 'Only the airspeed changes.' : 'All three instruments are right.';
+}
+
+/* ---------- Kreisel ---------- */
+const GY = {
+  rigid: { T: 24, n: 'Rigidity' }, prec: { T: 14, n: 'Precession' }, ai: { T: 32, n: 'Attitude indicator' },
+  di: { T: 30, n: 'Heading indicator' }, turn: { T: 36, n: 'Turn indicator' }, earth: { T: 24, n: 'Earth rotation' },
+};
+// Lage des Flugzeugs (Grad) über die Zeit, für Lagekreisel und Kurskreisel
+function aiAtt(t) {
+  const bank = 30 * (smooth(t, 2, 5) - smooth(t, 10, 13)) - 30 * (smooth(t, 14, 17) - smooth(t, 21, 24));
+  const pitch = 10 * (smooth(t, 24, 26) - smooth(t, 28, 30.5));
+  return { bank, pitch };
+}
+// Kurskreisel: Rechtskurve von 000° bis 090°, dann Linkskurve zurück (im Modell 9°/s, damit es nicht zu lange dauert)
+function diRate(t) { return 9 * (smooth(t, 2, 3.5) - smooth(t, 12, 13.5)) - 9 * (smooth(t, 15, 16.5) - smooth(t, 25, 26.5)); }
+const DI_H = (() => { const a = [0]; for (let i = 1; i <= 30 * 20; i++) a.push(a[i - 1] + diRate((i - 0.5) / 20) / 20); return a; })();
+function diHdg(t) { const k = clamp(t * 20, 0, DI_H.length - 1), i = Math.floor(k), u = k - i; return lerp(DI_H[i], DI_H[Math.min(i + 1, DI_H.length - 1)], u); }
+function diBank(t) { return diRate(t) / 9 * 25; }
+// Wendezeiger: gerade, Rate eins rechts (3°/s), Rate zwei rechts, Rate eins links
+function turnRate(t) { return 3 * (smooth(t, 3, 5) - smooth(t, 11, 13)) + 6 * (smooth(t, 15, 17) - smooth(t, 23, 25)) - 3 * (smooth(t, 27, 29) - smooth(t, 33, 35)); }
+// Erddrehung: 1 s im Modell = 1 Stunde. Scheinbares Wandern 15° × sin(Breite) je Stunde, im Norden liest der Kurskreisel weniger.
+const earthDrift = (lat, h) => 15 * Math.sin(lat * DEG) * h;
+
+/* ---------- Kompass ---------- */
+// Inklination aus dem Dipolfeld: tan(I) = 2 tan(magnetische Breite). Zürich: etwa 63°.
+const dipOf = mlat => Math.atan(2 * Math.tan(mlat * DEG)) / DEG;
+const CMP = {
+  turnN: { n: 'Turn through north', h0: 300, T: 48 }, turnS: { n: 'Turn through south', h0: 120, T: 48 },
+  accE: { n: 'Speed up on east', h0: 90, T: 26 }, decE: { n: 'Slow down on east', h0: 90, T: 26 },
+  accW: { n: 'Speed up on west', h0: 270, T: 26 }, accN: { n: 'Speed up on north', h0: 360, T: 26 },
+};
+// Flug: Rechtskurve mit Rate eins (3°/s, 40 s = 120°) bei 120 kt, oder Beschleunigen/Verzögern um etwa 0,1 g
+const cmpRate = (id, t) => /^turn/.test(id) ? 3 * (smooth(t, 3, 5) - smooth(t, 43, 45)) : 0;
+const cmpAcc = (id, t) => /^turn/.test(id) ? 0 : (id === 'decE' ? -1 : 1) * (smooth(t, 4, 5.5) - smooth(t, 16, 17.5));
+// Pendelkompass: Die Beschleunigung lenkt den tief liegenden Schwerpunkt aus. Die senkrechte Feldkomponente Z dreht
+// dann das Magnetsystem. Fehler ≈ −K × tan(I) × (Ostkomponente der Beschleunigung) / g; Flüssigkeit dämpft (Zeitkonstante 0,8 s).
+function cmpRun(id, hemi, mlat) {
+  const c = CMP[id], DT = 0.05, n = Math.round(c.T / DT), R = [], dip = dipOf(mlat) * (hemi === 'S' ? -1 : 1), K = 38, V = 61.7, G = 9.81;
+  let err = 0, hd = c.h0;
+  for (let i = 0; i <= n; i++) {
+    const t = i * DT, r = cmpRate(id, t), aLong = cmpAcc(id, t), aLat = V * r * DEG, h = hd * DEG;
+    // Beschleunigung nach Nord und Ost: längs (Kurs) und quer (zum Kurvenmittelpunkt, rechts = Kurs + 90°)
+    const aN = aLong * Math.cos(h) - aLat * Math.sin(h), aE = aLong * Math.sin(h) + aLat * Math.cos(h);
+    const target = clamp(-K * Math.tan(dip * DEG) * aE / G, -40, 40);
+    err += (target - err) * (1 - Math.exp(-DT / 0.8));
+    R.push({ t, hd: wrap360(hd), rate: r, bank: Math.atan(aLat / G) / DEG, aN, aE, aLong, aLat, err, ind: wrap360(hd + err) });
+    hd += r * DT;
+  }
+  return { R, T: c.T, dip, id };
+}
+
+/* ---- 20-szene.js ---- */
+// Bühne: Renderer, Kamera, Licht, Hintergrund, Werkstoffe, Zifferblätter auf Leinwand, Beschriftungen, hell und dunkel.
+let renderer;
+try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+catch (e) { fail(); throw e; }
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+renderer.setClearColor(0x000000, 0);
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(34, 1, 0.05, 400);
+camera.position.set(0, 4, 24);
+const controls = new T.OrbitControls(camera, cv);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 80; controls.minDistance = 1.5; controls.zoomSpeed = 1.1;
+const hemiL = new T.HemisphereLight(0xffffff, 0x8a93a8, 0.75); scene.add(hemiL);
+const keyL = new T.DirectionalLight(0xffffff, 0.75); keyL.position.set(6, 12, 10); scene.add(keyL);
+const rimL = new T.DirectionalLight(0xbfd4ff, 0.3); rimL.position.set(-10, 4, -8); scene.add(rimL);
+
+/* ---------- Werkstoffe ---------- */
+const C = { pitot: '#e8590c', stat: '#1d6fe0', case: '#8796ab', metal: '#b9c2cf', dark: '#26303f', brass: '#c99a3c', ice: '#e6f6ff', red: '#e0364b', green: '#16a34a', mag: '#d6246e', amber: '#f2a516' };
+const mStd = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5, metalness: 0.15 }, o));
+const M = {
+  metal: mStd(C.metal, { metalness: 0.55, roughness: 0.35 }), dark: mStd(C.dark, { roughness: 0.6 }), brass: mStd(C.brass, { metalness: 0.6, roughness: 0.35 }),
+  glass: new T.MeshPhysicalMaterial({ color: 0xdfeaf7, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, side: T.DoubleSide }),
+  shell: new T.MeshStandardMaterial({ color: 0xf4f7fb, roughness: 0.5, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide }),
+  pitot: mStd(C.pitot, { roughness: 0.4 }), stat: mStd(C.stat, { roughness: 0.4 }), red: mStd(C.red), green: mStd(C.green), mag: mStd(C.mag),
+  white: mStd('#f4f6fa'), ice: new T.MeshStandardMaterial({ color: C.ice, roughness: 0.25, transparent: true, opacity: 0.9, emissive: 0x334455, emissiveIntensity: 0.15 }),
+  amber: mStd(C.amber),
+};
+const edgeMat = new T.LineBasicMaterial({ color: 0x6f819b, transparent: true, opacity: 0.55 });
+function edges(mesh, ang) { const e = new T.LineSegments(new T.EdgesGeometry(mesh.geometry, ang || 30), edgeMat); mesh.add(e); return e; }
+function mesh(geo, mat, parent, pos, rot) { const m = new T.Mesh(geo, mat); if (pos) m.position.set(...pos); if (rot) m.rotation.set(...rot); if (parent) parent.add(m); return m; }
+function group(parent, pos) { const g = new T.Group(); if (pos) g.position.set(...pos); if (parent) parent.add(g); return g; }
+// Rohr entlang von Punkten (Bildkoordinaten)
+function pipe(pts, r, mat, parent) {
+  const cur = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p)), false, 'catmullrom', 0.1);
+  const m = new T.Mesh(new T.TubeGeometry(cur, Math.max(24, pts.length * 14), r, 10, false), mat); if (parent) parent.add(m); m.userData.curve = cur; return m;
+}
+// Pfeil (Schaft und Spitze) von a in Richtung d mit Länge L
+function arrow(color, r) {
+  const g = new T.Group(), mat = mStd(color, { roughness: 0.4, emissive: new T.Color(color), emissiveIntensity: 0.25 });
+  const sh = mesh(new T.CylinderGeometry(r, r, 1, 12), mat, g), hd = mesh(new T.ConeGeometry(r * 2.6, r * 6, 16), mat, g);
+  g.userData = { sh, hd, r, mat };
+  g.set = (a, d, L) => { const u = d.clone().normalize(), hl = Math.min(r * 6, L * 0.5); g.position.copy(a); g.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), u); sh.scale.set(1, Math.max(0.001, L - hl), 1); sh.position.y = (L - hl) / 2; hd.position.y = L - hl / 2; hd.scale.set(1, hl / (r * 6), 1); g.visible = L > 0.01; };
+  return g;
+}
+
+/* ---------- Leinwand-Texturen (Zifferblätter, Kompassrose) ---------- */
+function canvasTex(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.anisotropy = 4; return { c, g: c.getContext('2d'), t }; }
+const FONT = '"Inter", system-ui, sans-serif';
+
+/* ---------- Beschriftungen im Bild ---------- */
+const LB = [];
+const labelsEl = $('#labels');
+// text, small, colour, get() → Vector3 (Welt), show() → bool, pr (kleiner = wichtiger)
+function label(txt, small, c, get, show, pr) {
+  const d = document.createElement('div'); d.className = 'lbl tag'; d.style.setProperty('--c', c || '#8c9cab');
+  d.innerHTML = txt + (small ? `<br><small>${small}</small>` : ''); labelsEl.appendChild(d);
+  const o = { d, get, show: show || (() => true), pr: pr || 5, txt, small }; LB.push(o); return o;
+}
+function setLabel(o, txt, small) { const h = txt + (small ? `<br><small>${small}</small>` : ''); if (o.html !== h) { o.html = h; o.d.innerHTML = h; } }
+const v3 = new T.Vector3();
+const PANELS = ['#hud', '#timebar', '#camSeg', '#call'].map(s => $(s)).filter(Boolean);
+const hits = (a, b) => a.left < b.right + 3 && a.right > b.left - 3 && a.top < b.bottom + 3 && a.bottom > b.top - 3;
+function updLabels() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  for (const o of LB) {
+    if (!S.labels || !o.show()) { o.d.style.visibility = 'hidden'; continue; }
+    v3.copy(o.get()).project(camera);
+    if (v3.z > 1 || Math.abs(v3.x) > 1.02 || Math.abs(v3.y) > 1.02) { o.d.style.visibility = 'hidden'; continue; }
+    o.d.style.visibility = 'visible'; o.d.style.left = ((v3.x + 1) / 2 * w).toFixed(1) + 'px'; o.d.style.top = ((1 - v3.y) / 2 * h).toFixed(1) + 'px';
+  }
+  const shown = LB.filter(o => o.d.style.visibility === 'visible').sort((a, b) => a.pr - b.pr), kept = [], sr = stage.getBoundingClientRect();
+  const obs = PANELS.filter(e => getComputedStyle(e).display !== 'none' && !e.hidden).map(e => e.getBoundingClientRect()).filter(b => b.width > 0 && b.height > 0);
+  for (const o of shown) {
+    let r = o.d.getBoundingClientRect();
+    const dx = r.left < sr.left + 4 ? sr.left + 4 - r.left : r.right > sr.right - 4 ? sr.right - 4 - r.right : 0;
+    const dy = r.top < sr.top + 2 ? sr.top + 2 - r.top : 0;
+    if (dx || dy) { o.d.style.left = (parseFloat(o.d.style.left) + dx).toFixed(1) + 'px'; o.d.style.top = (parseFloat(o.d.style.top) + dy).toFixed(1) + 'px'; r = { left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy }; }
+    if (obs.some(b => hits(r, b)) || kept.some(k => hits(r, k))) o.d.style.visibility = 'hidden'; else kept.push(r);
+  }
+}
+
+/* ---------- Hell und dunkel ---------- */
+function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+const THEME = {
+  light: { hemi: 0.8, key: 0.75, edge: 0x6f819b, edgeA: 0.55, shell: 0xf4f7fb, shellA: 0.24, glassA: 0.16, ink: '#0e1b2c', muted: '#5a6b80', face: '#151b24', faceInk: '#f4f6fa', bg: '#f3f7fc', grid: '#dce5f0' },
+  dark: { hemi: 0.62, key: 0.7, edge: 0x8aa0c4, edgeA: 0.5, shell: 0x9fb4d6, shellA: 0.13, glassA: 0.12, ink: '#eaf1fb', muted: '#8fa0bc', face: '#0b0f16', faceInk: '#f4f6fa', bg: '#091327', grid: '#22355a' },
+};
+let TH = THEME.light;
+const themeHooks = [];
+function applyTheme() {
+  const d = isDark(); TH = THEME[d ? 'dark' : 'light'];
+  hemiL.intensity = TH.hemi; keyL.intensity = TH.key;
+  edgeMat.color.setHex(TH.edge); edgeMat.opacity = TH.edgeA;
+  M.shell.color.setHex(TH.shell); M.shell.opacity = TH.shellA; M.glass.opacity = TH.glassA;
+  themeHooks.forEach(f => f(d));
+  dirty = true;
+}
+
+/* ---- 30-pitot.js ---- */
+// Pitot-statisches System: Rumpfspitze mit Pitotrohr, Wasserloch und statischer Öffnung, offene Leitungen zu Fahrtmesser,
+// Höhenmesser und Variometer (vergrössert über dem Rumpf), Dosen bewegen sich mit, Luft fliesst in den Leitungen.
+const GP = group(scene);              // ganzes Bild dieses Teils
+const AC = group(GP, [0, -1.2, 0]);   // Flugzeug (neigt sich im Steig- und Sinkflug)
+const IX = { asi: -3.3, alt: 0, vsi: 3.3 }, IY = 4.3, IR = 1.25;
+
+/* ---------- Rumpf ---------- */
+{
+  const body = mesh(new T.CylinderGeometry(1.7, 1.7, 8.5, 48, 1, true), M.shell, AC, [-1.25, 0, 0], [0, 0, Math.PI / 2]); edges(body, 40);
+  const ng = new T.SphereGeometry(1.7, 48, 24, 0, TAU, 0, Math.PI / 2); ng.scale(1, 1.75, 1); ng.rotateZ(-Math.PI / 2);
+  const nose = mesh(ng, M.shell, AC, [3, 0, 0]); edges(nose, 50);
+  // Frontscheibe als Andeutung
+  const ws = mesh(new T.CylinderGeometry(1.705, 1.705, 1.2, 32, 1, true, -0.55, 1.1), new T.MeshStandardMaterial({ color: 0x5b7fa8, transparent: true, opacity: 0.28, depthWrite: false, side: T.DoubleSide }), AC, [2.4, 0, 0], [0, 0, Math.PI / 2]);
+  ws.rotation.set(Math.PI / 2 - 0.0, 0, Math.PI / 2); ws.visible = false;
+}
+/* ---------- Pitotrohr mit Wasserloch ---------- */
+const PITOT_TIP = new T.Vector3(4.7, -2.35, 0.7), DRAIN = new T.Vector3(3.05, -2.47, 0.7);
+{
+  const strut = mesh(new T.BoxGeometry(0.22, 1.05, 0.12), M.metal, AC, [2.75, -1.85, 0.7]); strut.rotation.z = -0.25;
+  const tube = mesh(new T.CylinderGeometry(0.13, 0.15, 2.3, 24), M.metal, AC, [3.55, -2.35, 0.7], [0, 0, Math.PI / 2]);
+  mesh(new T.CylinderGeometry(0.075, 0.075, 0.05, 20), M.dark, AC, [4.71, -2.35, 0.7], [0, 0, Math.PI / 2]); // Öffnung vorne
+  mesh(new T.CylinderGeometry(0.05, 0.05, 0.08, 12), M.dark, AC, [3.05, -2.47, 0.7]);                       // Wasserloch unten
+}
+const iceTip = mesh(new T.IcosahedronGeometry(0.3, 1), M.ice, AC, [4.78, -2.35, 0.7]); iceTip.scale.set(1.3, 0.95, 0.95);
+const iceDrain = mesh(new T.IcosahedronGeometry(0.13, 1), M.ice, AC, [3.05, -2.55, 0.7]);
+/* ---------- Statische Öffnung (auf beiden Seiten; hier die rechte, zum Betrachter) ---------- */
+const STATIC_P = new T.Vector3(0.4, -0.35, 1.7);
+{
+  const plate = mesh(new T.CylinderGeometry(0.32, 0.32, 0.04, 32), M.metal, AC, [0.4, -0.35, 1.69], [Math.PI / 2, 0, 0]);
+  for (const [dx, dy] of [[0, 0], [0.12, 0.07], [-0.12, 0.07], [0.12, -0.07], [-0.12, -0.07], [0, 0.14], [0, -0.14]]) mesh(new T.CircleGeometry(0.035, 12), M.dark, AC, [0.4 + dx, -0.35 + dy, 1.715]);
+}
+const iceStatic = mesh(new T.CylinderGeometry(0.36, 0.36, 0.07, 32), M.ice, AC, [0.4, -0.35, 1.74], [Math.PI / 2, 0, 0]);
+/* ---------- Alternative statische Quelle in der Kabine ---------- */
+const ALT_V = new T.Vector3(2.0, 0.85, 0.35);
+const altValve = mesh(new T.BoxGeometry(0.42, 0.3, 0.3), M.dark, AC, ALT_V.toArray());
+const altLever = mesh(new T.BoxGeometry(0.08, 0.5, 0.08), M.red, altValve, [0, 0.3, 0.12]);
+const altOpen = mesh(new T.CircleGeometry(0.09, 16), M.green, altValve, [0.22, 0, 0], [0, Math.PI / 2, 0]);
+
+/* ---------- Leitungen ---------- */
+const PP = { // Bildkoordinaten im Flugzeug (AC)
+  pitot: [[2.62, -1.45, 0.7], [2.2, -1.15, 0.55], [-2.2, -1.0, 0.1], [-3.3, -0.3, -0.1], [-3.3, 1.6, -0.15], [-3.3, IY - 1.2 - 0.01, -0.15]],
+  trunk: [[0.4, -0.35, 1.66], [0.4, -0.3, 1.2], [0.9, 0.3, 0.8], [1.0, 1.3, 0.55], [1.0, 2.35, 0.5]],
+  header: [[-2.65, 2.35, 0.5], [1.0, 2.35, 0.5], [3.95, 2.35, 0.5]],
+  asiCase: [[-2.65, 2.35, 0.5], [-2.65, 2.9, 0.35], [-2.65, IY - 1.07, 0.3]],
+  altCase: [[0.65, 2.35, 0.5], [0.65, 2.9, 0.35], [0.65, IY - 1.07, 0.3]],
+  vsiCap: [[3.3, 2.35, 0.5], [3.3, 2.75, 0.1], [3.3, IY - 1.2 - 0.01, -0.15]],
+  vsiCase: [[3.95, 2.35, 0.5], [3.95, 2.9, 0.35], [3.95, IY - 1.07, 0.3]],
+  alt: [[ALT_V.x - 0.2, ALT_V.y, ALT_V.z], [1.4, 1.0, 0.45], [1.0, 1.3, 0.55]],
+};
+const pipeMat = { pitot: mStd(C.pitot, { roughness: 0.45 }), stat: mStd(C.stat, { roughness: 0.45 }) };
+const PIPES = {};
+for (const [k, pts] of Object.entries(PP)) PIPES[k] = pipe(pts, 0.065, k === 'pitot' ? pipeMat.pitot : pipeMat.stat, AC);
+// Drossel (kalibriertes Leck) am Eingang des Variometer-Gehäuses
+const meter = mesh(new T.CylinderGeometry(0.15, 0.15, 0.36, 20), M.brass, AC, [3.95, IY - 1.32, 0.3]);
+
+/* ---------- Instrumente ---------- */
+// Dose (Membrandose): gewellte Linse, Achse senkrecht; scale.y zeigt die Ausdehnung
+function capsuleGeo(r, th) {
+  const P = [];
+  for (let i = 0; i <= 24; i++) { const u = i / 24, x = r * u, w = Math.sqrt(Math.max(0, 1 - u * u)) * th / 2 + (u < 0.95 ? Math.sin(u * 18) * 0.012 : 0); P.push(new T.Vector2(Math.max(0.001, x), w)); }
+  for (let i = 24; i >= 0; i--) { const u = i / 24, x = r * u, w = -(Math.sqrt(Math.max(0, 1 - u * u)) * th / 2 + (u < 0.95 ? Math.sin(u * 18) * 0.012 : 0)); P.push(new T.Vector2(Math.max(0.001, x), w)); }
+  return new T.LatheGeometry(P, 40);
+}
+function faceTex() { const f = canvasTex(512, 512); f.t.needsUpdate = true; return f; }
+const INST = {};
+function instrument(k, x, capCol, nCap) {
+  const g = group(AC, [x, IY, 0]);
+  const cs = mesh(new T.CylinderGeometry(IR, IR, 1.4, 56, 1, true), M.glass, g, [0, 0, -0.05], [Math.PI / 2, 0, 0]);
+  for (const z of [-0.75, 0.65]) mesh(new T.TorusGeometry(IR, 0.04, 8, 64), M.metal, g, [0, 0, z]);
+  mesh(new T.TorusGeometry(IR + 0.02, 0.09, 12, 64), M.dark, g, [0, 0, 0.7]);
+  mesh(new T.CircleGeometry(IR, 56), M.dark, g, [0, 0, -0.75]);
+  const f = faceTex();
+  const face = mesh(new T.PlaneGeometry(2 * IR, 2 * IR), new T.MeshBasicMaterial({ map: f.t, transparent: true, depthWrite: false }), g, [0, 0, 0.62]);
+  face.renderOrder = 3;
+  const capMat = mStd(capCol, { metalness: 0.55, roughness: 0.3 });
+  const caps = [];
+  for (let i = 0; i < nCap; i++) caps.push(mesh(capsuleGeo(0.55, 0.2), capMat, g, [0, -0.55 + i * 0.28, -0.15]));
+  const rod = mesh(new T.CylinderGeometry(0.025, 0.025, 1, 8), M.brass, g, [0, 0, -0.15]);
+  const shaft = mesh(new T.CylinderGeometry(0.05, 0.05, 0.75, 12), M.brass, g, [0, 0.08, 0.2], [Math.PI / 2, 0, 0]);
+  const arm = mesh(new T.BoxGeometry(0.42, 0.04, 0.04), M.brass, shaft, [0.21, 0, -0.3]);
+  INST[k] = { g, f, caps, rod, shaft, arm, v: 0 };
+}
+instrument('asi', IX.asi, C.pitot, 1);
+instrument('alt', IX.alt, '#9aa7b8', 2);
+instrument('vsi', IX.vsi, C.stat, 1);
+// Rohrstutzen in die Dose (ASI: Staudruck, VSI: statischer Druck), Höhenmesserdosen sind verschlossen
+mesh(new T.CylinderGeometry(0.06, 0.06, 0.6, 10), pipeMat.pitot, INST.asi.g, [0, -0.95, -0.15]);
+mesh(new T.CylinderGeometry(0.06, 0.06, 0.6, 10), pipeMat.stat, INST.vsi.g, [0, -0.95, -0.15]);
+mesh(new T.CylinderGeometry(0.03, 0.03, 0.5, 8), M.brass, INST.alt.g, [0, -0.8, -0.15]); // Feder der Dosen
+
+/* ---------- Zifferblätter ---------- */
+function ring(g, r0, r1) { g.beginPath(); g.arc(256, 256, r1, 0, TAU); g.arc(256, 256, r0, 0, TAU, true); g.fill(); }
+function arcBand(g, a0, a1, r0, r1, col) { g.fillStyle = col; g.beginPath(); g.arc(256, 256, r1, a0 - Math.PI / 2, a1 - Math.PI / 2); g.arc(256, 256, r0, a1 - Math.PI / 2, a0 - Math.PI / 2, true); g.closePath(); g.fill(); }
+function dTick(g, a, r0, r1, w) { g.lineWidth = w; g.beginPath(); g.moveTo(256 + Math.sin(a) * r0, 256 - Math.cos(a) * r0); g.lineTo(256 + Math.sin(a) * r1, 256 - Math.cos(a) * r1); g.stroke(); }
+function num(g, a, r, s, size) { g.font = `700 ${size || 34}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, 256 + Math.sin(a) * r, 256 - Math.cos(a) * r); }
+function hand(g, a, len, w, col, tail) {
+  g.save(); g.translate(256, 256); g.rotate(a); g.fillStyle = col; g.beginPath();
+  g.moveTo(-w / 2, tail || 24); g.lineTo(-w / 2, -len + w); g.lineTo(0, -len); g.lineTo(w / 2, -len + w); g.lineTo(w / 2, tail || 24); g.closePath(); g.fill(); g.restore();
+}
+function hub(g) { g.fillStyle = '#2a313c'; g.beginPath(); g.arc(256, 256, 18, 0, TAU); g.fill(); g.fillStyle = '#c9d1dc'; g.beginPath(); g.arc(256, 256, 7, 0, TAU); g.fill(); }
+const asiA = kt => kt < 40 ? -2.75 + Math.max(0, kt) / 40 * 0.2 : (-150 + (Math.min(kt, 210) - 40) / 170 * 300) * DEG;
+function drawASI(f, kt) {
+  const g = f.g; g.clearRect(0, 0, 512, 512); g.fillStyle = 'rgba(14,18,24,.94)'; ring(g, 150, 252);
+  arcBand(g, asiA(50), asiA(100), 214, 236, '#f4f6fa'); arcBand(g, asiA(55), asiA(150), 190, 210, '#22c55e'); arcBand(g, asiA(150), asiA(185), 190, 210, '#facc15');
+  g.strokeStyle = '#ef4444'; dTick(g, asiA(185), 182, 240, 8);
+  g.strokeStyle = '#f4f6fa'; g.fillStyle = '#f4f6fa';
+  for (let v = 40; v <= 210; v += 10) dTick(g, asiA(v), v % 20 ? 222 : 206, 246, v % 20 ? 3 : 5);
+  for (let v = 40; v <= 200; v += 40) num(g, asiA(v), 165, String(v), 32);
+  g.font = `700 22px ${FONT}`; g.fillText('AIRSPEED', 256, 330); g.fillText('KNOTS', 256, 356);
+  hand(g, asiA(kt), 232, 16, '#ffffff'); hub(g); f.t.needsUpdate = true;
+}
+function drawALT(f, ft) {
+  const g = f.g; g.clearRect(0, 0, 512, 512); g.fillStyle = 'rgba(14,18,24,.94)'; ring(g, 150, 252);
+  g.strokeStyle = '#f4f6fa'; g.fillStyle = '#f4f6fa';
+  for (let i = 0; i < 50; i++) dTick(g, i / 50 * TAU, i % 5 ? 226 : 206, 246, i % 5 ? 3 : 5);
+  for (let i = 0; i < 10; i++) num(g, i / 10 * TAU, 172, String(i), 38);
+  g.font = `700 20px ${FONT}`; g.fillText('ALT', 256, 186); g.fillText('100 FEET', 256, 336);
+  // Druckfenster (Kollsman)
+  g.fillStyle = '#05070a'; g.fillRect(352, 236, 86, 40); g.fillStyle = '#f4f6fa'; g.font = `700 24px ${FONT}`; g.fillText('1013', 395, 257);
+  hand(g, (ft / 10000) * TAU, 120, 24, '#f4f6fa', 18); hand(g, (ft / 1000) * TAU, 236, 14, '#ffffff', 30); hub(g); f.t.needsUpdate = true;
+}
+const vsiA = fpm => (-90 + clamp(fpm, -2100, 2100) / 2000 * 165) * DEG;
+function drawVSI(f, fpm) {
+  const g = f.g; g.clearRect(0, 0, 512, 512); g.fillStyle = 'rgba(14,18,24,.94)'; ring(g, 150, 252);
+  g.strokeStyle = '#f4f6fa'; g.fillStyle = '#f4f6fa';
+  for (let v = -2000; v <= 2000; v += 100) dTick(g, vsiA(v), v % 500 ? 226 : 204, 246, v % 500 ? 3 : 5);
+  for (const v of [0, 500, 1000, 1500, 2000]) { num(g, vsiA(v), 172, String(v / 100), 34); if (v) num(g, vsiA(-v), 172, String(v / 100), 34); }
+  g.font = `700 22px ${FONT}`; g.fillText('UP', 220, 200); g.fillText('DOWN', 222, 318); g.font = `600 16px ${FONT}`; g.fillText('100 FT/MIN', 330, 256);
+  hand(g, vsiA(fpm), 232, 16, '#ffffff'); hub(g); f.t.needsUpdate = true;
+}
+
+/* ---------- Luft in den Leitungen ---------- */
+const flowGeo = new T.SphereGeometry(0.055, 10, 8);
+const FLOW = [];
+function flowLine(curve, col, n) {
+  const m = new T.InstancedMesh(flowGeo, new T.MeshBasicMaterial({ color: col }), n); m.frustumCulled = false; AC.add(m);
+  const o = { curve, m, n, u: 0, v: 0, on: false }; FLOW.push(o); return o;
+}
+const FL = {
+  pitot: flowLine(PIPES.pitot.userData.curve, '#ffd2b5', 22), trunk: flowLine(PIPES.trunk.userData.curve, '#cfe2ff', 10), header: flowLine(PIPES.header.userData.curve, '#cfe2ff', 18),
+  asiCase: flowLine(PIPES.asiCase.userData.curve, '#cfe2ff', 4), altCase: flowLine(PIPES.altCase.userData.curve, '#cfe2ff', 4), vsiCap: flowLine(PIPES.vsiCap.userData.curve, '#cfe2ff', 4),
+  vsiCase: flowLine(PIPES.vsiCase.userData.curve, '#cfe2ff', 4), alt: flowLine(PIPES.alt.userData.curve, '#cfe2ff', 5),
+};
+// Luft, die aus dem Wasserloch entweicht
+const drainCurve = new T.CatmullRomCurve3([DRAIN.clone(), DRAIN.clone().add(new T.Vector3(-0.1, -0.5, 0)), DRAIN.clone().add(new T.Vector3(-0.6, -0.9, 0))]);
+FL.drain = flowLine(drainCurve, '#ffd2b5', 5);
+const _mx = new T.Matrix4(), _p = new T.Vector3();
+function updFlow(dt) {
+  for (const o of FLOW) {
+    o.m.visible = S.flow && o.on && Math.abs(o.v) > 0.004;
+    if (!o.m.visible) continue;
+    o.u = (o.u + o.v * dt + 10) % 1;
+    for (let i = 0; i < o.n; i++) { o.curve.getPointAt(((i / o.n + o.u) % 1 + 1) % 1, _p); _mx.makeTranslation(_p.x, _p.y, _p.z); o.m.setMatrixAt(i, _mx); }
+    o.m.instanceMatrix.needsUpdate = true;
+  }
+}
+
+/* ---------- Fahrtwind ---------- */
+const STREAK = new T.InstancedMesh(new T.BoxGeometry(0.9, 0.025, 0.025), new T.MeshBasicMaterial({ color: 0x9fb6d6, transparent: true, opacity: 0.55, depthWrite: false }), 46);
+STREAK.frustumCulled = false; GP.add(STREAK);
+const STR = [...Array(46)].map((_, i) => { const a = Math.random() * TAU, r = 2.3 + Math.random() * 2.2; return { x: Math.random() * 18 - 9, y: Math.sin(a) * r - 1.2, z: Math.cos(a) * r }; });
+function updStreaks(dt, kt) {
+  for (let i = 0; i < STR.length; i++) { const s = STR[i]; s.x -= dt * kt * 0.06; if (s.x < -9) s.x += 18; _mx.makeTranslation(s.x, s.y, s.z); STREAK.setMatrixAt(i, _mx); }
+  STREAK.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- Beschriftungen ---------- */
+const inPS = () => S.mode === 'pitot';
+const wp = (o, v) => () => o.localToWorld(v.clone());
+label('Pitot tube', 'Total pressure: static + dynamic', C.pitot, wp(AC, PITOT_TIP.clone().add(new T.Vector3(-0.6, -0.25, 0))), inPS, 1);
+label('Drain hole', 'Lets water out', C.pitot, wp(AC, DRAIN.clone().add(new T.Vector3(-0.3, -0.35, 0))), inPS, 4);
+label('Static port', 'Static pressure only', C.stat, wp(AC, STATIC_P.clone().add(new T.Vector3(0, -0.45, 0.05))), inPS, 1);
+label('Airspeed indicator', 'Capsule: pitot · Case: static', C.pitot, wp(AC, new T.Vector3(IX.asi, IY + IR + 0.15, 0.5)), inPS, 2);
+label('Altimeter', 'Sealed capsules · Case: static', '#7a8a99', wp(AC, new T.Vector3(IX.alt, IY + IR + 0.15, 0.5)), inPS, 2);
+label('Vertical speed indicator', 'Capsule: static · Case: through a leak', C.stat, wp(AC, new T.Vector3(IX.vsi, IY + IR + 0.15, 0.5)), inPS, 2);
+label('Metering unit', 'Calibrated leak into the case', C.brass, wp(AC, new T.Vector3(3.95 + 0.45, IY - 1.35, 0.4)), () => inPS() && S.view !== 'all', 6);
+const lbAlt = label('Alternate static', 'Opens to the cabin', C.green, wp(AC, ALT_V.clone().add(new T.Vector3(0.3, 0.55, 0))), () => inPS() && S.fault === 'alt', 3);
+
+/* ---------- Lauf ---------- */
+let PSR = null;
+const psAt = t => { const R = PSR.R, k = clamp(t / PS.DT, 0, R.length - 1), i = Math.floor(k), j = Math.min(i + 1, R.length - 1), u = k - i, a = R[i], b = R[j], o = {};
+  for (const n in a) o[n] = typeof a[n] === 'number' ? a[n] + (b[n] - a[n]) * u : a[n]; return o; };
+function psRecompute() { PSR = psRun(S.fault); }
+let psLast = null;
+function psPlace(dt) {
+  const r = psAt(S.t); psLast = r;
+  const on = S.t >= PS.tF, f = S.fault;
+  AC.rotation.z = clamp(r.vs / 1500, -1, 1) * (r.vs > 0 ? 5 : 3) * DEG;
+  const grow = smooth(S.t, PS.tF - 1.5, PS.tF + 1.5);
+  iceTip.visible = /pitot/.test(f) && S.t > PS.tF - 1.5; iceTip.scale.set(1.3 * grow + 0.01, 0.95 * grow + 0.01, 0.95 * grow + 0.01);
+  iceDrain.visible = f === 'pitotAll' && S.t > PS.tF - 1.5; iceDrain.scale.setScalar(grow + 0.01);
+  iceStatic.visible = (f === 'static' || f === 'alt') && S.t > PS.tF - 1.5; iceStatic.scale.set(grow + 0.01, 1, grow + 0.01);
+  const altOn = f === 'alt' && on; altLever.rotation.z = altOn ? -1.2 : 0; altLever.position.x = altOn ? 0.2 : 0; altOpen.visible = altOn;
+  PIPES.alt.visible = FL.alt.on = f === 'alt';
+  // Dosen und Gestänge
+  const cap = (I, e, base) => { I.caps.forEach((c, i) => { c.scale.y = clamp(1 + e * 1.6, 0.25, 3); }); const top = I.caps[I.caps.length - 1].position.y + 0.1 * I.caps[I.caps.length - 1].scale.y; I.rod.scale.y = Math.max(0.01, 0.08 - top + 0.02); I.rod.position.y = (top + 0.08) / 2; };
+  cap(INST.asi, r.eAsi * 1.2 - 0.3); cap(INST.alt, (r.eAlt - 1.2) * 0.9); cap(INST.vsi, clamp(r.eVsi, -0.5, 0.5));
+  INST.asi.shaft.rotation.y = asiA(r.ias); INST.alt.shaft.rotation.y = r.hInd / 1000 * TAU; INST.vsi.shaft.rotation.y = vsiA(r.vsInd);
+  // Luft fliesst, wo der Druck sich ändert (zum Instrument hin, wenn er steigt)
+  const k = 0.35;
+  FL.pitot.on = true; FL.pitot.v = clamp(r.dPt * k, -0.5, 0.5);
+  const stat = r.dPs * k, staticBlocked = (f === 'static' || f === 'alt') && on;
+  FL.trunk.on = !staticBlocked; FL.trunk.v = clamp(stat, -0.5, 0.5);
+  FL.header.on = FL.asiCase.on = FL.altCase.on = FL.vsiCap.on = true; FL.header.v = FL.asiCase.v = FL.altCase.v = FL.vsiCap.v = clamp(stat * 1.4, -0.5, 0.5);
+  FL.vsiCase.on = true; FL.vsiCase.v = clamp(r.dPc * k * 1.4, -0.5, 0.5);
+  FL.alt.on = f === 'alt' && on; FL.alt.v = clamp(stat * 1.5, -0.5, 0.5);
+  FL.drain.on = f === 'pitotDrain' && on; FL.drain.v = clamp(-r.dPt * 0.5, 0, 0.6) + (FL.drain.on ? 0.15 : 0);
+  if (FL.pitot.v === 0 && f === 'pitotDrain' && on) FL.pitot.v = -0.02;
+  updFlow(dt); updStreaks(dt, r.kt);
+}
+let psFaceT = -1;
+function psFaces() {
+  if (psFaceT === S.t || !psLast) return; psFaceT = S.t;
+  drawASI(INST.asi.f, psLast.ias); drawALT(INST.alt.f, psLast.hInd); drawVSI(INST.vsi.f, psLast.vsInd);
+}
+
+/* ---- 40-kreisel.js ---- */
+// Kreisel: Läufer in kardanischer Aufhängung (Starrheit, Präzession), Lagekreisel und Kurskreisel in einem Flugzeug,
+// Wendezeiger (ein Rahmen, Federn) und das scheinbare Wandern mit der Erddrehung auf der Erdkugel.
+const GG = group(scene);
+const _q = new T.Quaternion(), _a = new T.Vector3();
+
+/* ---------- Kreisel mit zwei Rahmen ---------- */
+// root: fest mit dem Gehäuse; outer dreht um root-y, inner um outer-z, Läuferachse = inner-x.
+function makeGyro(parent, R) {
+  const root = group(parent), outer = group(root), inner = group(outer), rotor = group(inner);
+  const ringM = mStd('#7d8ba0', { metalness: 0.6, roughness: 0.3 }), ringM2 = mStd('#a3b1c4', { metalness: 0.6, roughness: 0.3 });
+  mesh(new T.TorusGeometry(R, 0.07, 12, 72), ringM, outer, null, [0, Math.PI / 2, 0]);           // äusserer Rahmen (Ebene y-z)
+  mesh(new T.TorusGeometry(R * 0.8, 0.065, 12, 72), ringM2, inner, null, [Math.PI / 2, 0, 0]);  // innerer Rahmen (Ebene x-z)
+  for (const s of [1, -1]) {
+    mesh(new T.CylinderGeometry(0.1, 0.1, 0.32, 12), M.brass, root, [0, s * (R + 0.12), 0]);                       // Lager aussen (oben, unten)
+    mesh(new T.CylinderGeometry(0.09, 0.09, R * 0.22, 12), M.brass, outer, [0, 0, s * R * 0.9], [Math.PI / 2, 0, 0]); // Lager innen
+    mesh(new T.CylinderGeometry(0.06, 0.06, R * 0.25, 10), M.metal, inner, [s * R * 0.7, 0, 0], [0, 0, Math.PI / 2]); // Läuferachse
+  }
+  const disc = mesh(new T.CylinderGeometry(R * 0.55, R * 0.55, R * 0.2, 48), mStd('#cfd6e0', { metalness: 0.3, roughness: 0.35 }), rotor, null, [0, 0, Math.PI / 2]);
+  mesh(new T.TorusGeometry(R * 0.55, R * 0.06, 10, 48), mStd('#aab4c2', { metalness: 0.3, roughness: 0.35 }), rotor, null, [0, Math.PI / 2, 0]);
+  for (let k = 0; k < 4; k++) { const a = k / 4 * TAU; mesh(new T.BoxGeometry(R * 0.21, R * 0.12, R * 0.12), M.mag, rotor, [0, Math.cos(a) * R * 0.45, Math.sin(a) * R * 0.45]); }
+  const ax = arrow(C.mag, 0.05); GG.add(ax);
+  const o = { root, outer, inner, rotor, R, ax, spin: 0 };
+  o.setAxisWorld = aW => { root.updateWorldMatrix(true, false); root.getWorldQuaternion(_q); _a.copy(aW).applyQuaternion(_q.invert()).normalize(); inner.rotation.z = Math.asin(clamp(_a.y, -1, 1)); outer.rotation.y = Math.atan2(-_a.z, _a.x); };
+  o.axisWorld = v => { inner.updateWorldMatrix(true, false); return v.set(1, 0, 0).transformDirection(inner.matrixWorld); };
+  o.showAxis = (on, len) => { ax.visible = on; if (!on) return; const c = new T.Vector3(); root.getWorldPosition(c); const a = o.axisWorld(new T.Vector3()); ax.set(c.clone().addScaledVector(a, -len), a, 2 * len); };
+  return o;
+}
+// einfaches Flugzeug (Nase +x, rechte Fläche +z), durchsichtig
+function makePlane(parent, L) {
+  const g = group(parent), m = new T.MeshStandardMaterial({ color: 0xf2f5fa, roughness: 0.5, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide });
+  const fus = mesh(new T.CapsuleGeometry(L * 0.07, L * 0.8, 6, 20), m, g, [0, 0, 0], [0, 0, Math.PI / 2]); edges(fus, 40);
+  const wing = mesh(new T.BoxGeometry(L * 0.2, L * 0.015, L * 1.05), m, g, [L * 0.02, -L * 0.03, 0]); edges(wing);
+  const tail = mesh(new T.BoxGeometry(L * 0.12, L * 0.012, L * 0.38), m, g, [-L * 0.42, 0, 0]); edges(tail);
+  const fin = mesh(new T.BoxGeometry(L * 0.13, L * 0.16, L * 0.012), m, g, [-L * 0.43, L * 0.09, 0]); edges(fin);
+  const nose = mesh(new T.ConeGeometry(L * 0.025, L * 0.06, 12), M.mag, g, [L * 0.5, 0, 0], [0, 0, -Math.PI / 2]);
+  return g;
+}
+function setAtt(g, hdgDeg, pitchDeg, bankDeg) { g.rotation.order = 'YZX'; g.rotation.set(bankDeg * DEG, -hdgDeg * DEG, pitchDeg * DEG); }
+
+/* ---------- Starrheit und Präzession: Kreisel auf einem Ständer ---------- */
+const RIG = group(GG), RIG_B = group(RIG);
+mesh(new T.CylinderGeometry(2.4, 2.6, 0.3, 48), M.dark, RIG_B, [0, -2.75, 0]);
+mesh(new T.TorusGeometry(2.45, 0.09, 10, 64, Math.PI), mStd('#56637a', { metalness: 0.5, roughness: 0.4 }), RIG_B, [0, 0, 0], [0, 0, Math.PI / 2]); // Gabel hält den äusseren Rahmen oben und unten
+const GYR = makeGyro(RIG_B, 2.2);
+const ghostAx = arrow('#8c9cab', 0.03); GG.add(ghostAx);
+const pushA = arrow(C.red, 0.08), actA = arrow(C.green, 0.08), precA = arrow(C.amber, 0.06); GG.add(pushA, actA, precA);
+
+/* ---------- Lagekreisel und Kurskreisel im Flugzeug ---------- */
+const AIG = group(GG), AIP = makePlane(AIG, 12);
+const AIGY = makeGyro(AIP, 1.6); AIGY.root.rotation.z = Math.PI / 2; // Achse in Ruhe senkrecht
+const DIG = group(GG), DIP = makePlane(DIG, 12);
+const DIGY = makeGyro(DIP, 1.6);
+const caseM = new T.MeshStandardMaterial({ color: 0x9fb4d6, transparent: true, opacity: 0.12, depthWrite: false });
+for (const p of [AIP, DIP]) { const b = mesh(new T.BoxGeometry(4.2, 4.2, 4.2), caseM, p); edges(b); }
+
+/* ---------- Wendezeiger: ein Rahmen, Läuferachse quer, Federn ---------- */
+const TUG = group(GG), TUP = makePlane(TUG, 12);
+const TU = { gim: group(TUP), rotor: null };
+{
+  const R = 1.6, ringM = mStd('#7d8ba0', { metalness: 0.6, roughness: 0.3 });
+  mesh(new T.TorusGeometry(R, 0.07, 12, 72), ringM, TU.gim);                                 // Rahmen in der Ebene x-y, kippt um die Längsachse x
+  for (const s of [1, -1]) {
+    mesh(new T.CylinderGeometry(0.1, 0.1, 0.4, 12), M.brass, TUP, [s * (R + 0.15), 0, 0], [0, 0, Math.PI / 2]); // Lager vorne/hinten
+  }
+  TU.rotor = group(TU.gim);
+  mesh(new T.CylinderGeometry(R * 0.55, R * 0.55, R * 0.2, 48), mStd('#cfd6e0', { metalness: 0.3, roughness: 0.35 }), TU.rotor, null, [Math.PI / 2, 0, 0]);
+  for (let k = 0; k < 4; k++) { const a = k / 4 * TAU; mesh(new T.BoxGeometry(R * 0.12, R * 0.12, R * 0.21), M.mag, TU.rotor, [Math.cos(a) * R * 0.45, Math.sin(a) * R * 0.45, 0]); }
+  mesh(new T.CylinderGeometry(0.06, 0.06, R * 2, 10), M.metal, TU.gim, null, [Math.PI / 2, 0, 0]); // Läuferachse quer (z)
+  // Federn zwischen Rahmen und Gehäuse
+  TU.springs = [1, -1].map(s => mesh(new T.CylinderGeometry(0.07, 0.07, 1, 10), M.amber, TUP, [0, 0, 0]));
+  mesh(new T.BoxGeometry(4.2, 4.2, 4.2), caseM, TUP);
+}
+TU.ax = arrow(C.mag, 0.05); GG.add(TU.ax);
+TU.gim.position.set(0, 0, 0);
+
+/* ---------- Erdkugel: scheinbares Wandern ---------- */
+const EG = group(GG), ER = 4;
+const earthMat = new T.MeshStandardMaterial({ color: 0x3d78c2, roughness: 0.85 });
+const EARTH = mesh(new T.SphereGeometry(ER, 72, 48), earthMat, EG);
+new T.TextureLoader().load('../navigationsglobus/earth.webp', t => { earthMat.map = t; earthMat.color.set(0xffffff); earthMat.needsUpdate = true; dirty = true; }, undefined, () => {});
+const axisLine = mesh(new T.CylinderGeometry(0.035, 0.035, ER * 2.7, 10), M.dark, EG);
+const EP = group(EARTH); // Ort auf der Erde (dreht mit)
+const EPF = group(EP);   // lokale Ebene: x = Ost, y = oben, z = Süd
+EPF.scale.setScalar(1.25);
+// Sterne: zeigen den festen Raum, gegen den sich die Erde dreht
+{ const P = []; for (let i = 0; i < 700; i++) { const u = Math.random() * 2 - 1, a = Math.random() * TAU, r = 70; P.push(Math.sqrt(1 - u * u) * Math.cos(a) * r, u * r, Math.sqrt(1 - u * u) * Math.sin(a) * r); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); EG.add(new T.Points(g, new T.PointsMaterial({ color: 0x8c9cab, size: 2, sizeAttenuation: false }))); }
+mesh(new T.CylinderGeometry(0.9, 0.9, 0.06, 40), mStd('#f4f6fa', { transparent: true, opacity: 0.85 }), EPF);
+const northA = arrow(C.green, 0.05), gyroA = arrow(C.mag, 0.06); EPF.add(northA, gyroA);
+// Pfeile im lokalen System: y = oben (senkrecht), Nord = −z
+function placeEarthSpot(lat) {
+  const lon = 8.5 * DEG, la = lat * DEG;
+  // three.js-Kugel: u = Länge (Textur 0 bei −180°), Punkt = (−cos(lat)cos(lon+π)… ) — wir rechnen mit der Kugel-Parametrisierung
+  const phi = (lon + Math.PI), th = Math.PI / 2 - la;
+  const p = new T.Vector3(-Math.cos(phi) * Math.sin(th), Math.cos(th), Math.sin(phi) * Math.sin(th));
+  EP.position.copy(p.clone().multiplyScalar(ER * 1.005));
+  const up = p.clone().normalize(), north = new T.Vector3(0, 1, 0).addScaledVector(up, -up.y);
+  if (north.lengthSq() < 1e-6) north.set(-Math.cos(phi), 0, Math.sin(phi)).multiplyScalar(-1);
+  north.normalize();
+  const east = new T.Vector3().crossVectors(north, up).normalize();
+  // lokale Achsen: x = Ost, y = oben, z = Süd (also −z = Nord)
+  EP.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(east, up, north.clone().negate()));
+}
+
+/* ---------- Beschriftungen ---------- */
+const inG = id => () => S.mode === 'gyro' && S.gy === id;
+const wpos = o => () => o.getWorldPosition(new T.Vector3());
+const gLbl = (id, t, s, c, o, pr) => label(t, s, c, typeof o === 'function' ? o : wpos(o), inG(id), pr);
+const spot = (o, x, y, z) => () => o.localToWorld(new T.Vector3(x, y, z));
+gLbl('rigid', 'Spin axis', 'Stays fixed in space', C.mag, () => GYR.ax.localToWorld(new T.Vector3(0, 0.2, 0)).add(new T.Vector3(0, 0.35, 0)), 1);
+gLbl('rigid', 'Outer gimbal', 'Turns about the vertical', '#7d8ba0', spot(GYR.outer, 0, 1.6, 1.5), 3);
+gLbl('rigid', 'Inner gimbal', 'Tilts about the horizontal', '#a3b1c4', spot(GYR.inner, 0.4, 0, 1.9), 3);
+gLbl('prec', 'Push here', 'Force on the top of the rim', C.red, spot(GYR.inner, -0.6, 1.5, 0), 1);
+gLbl('prec', 'It acts here', '90° later in the direction of spin', C.green, spot(GYR.inner, -0.6, 0, 1.5), 1);
+gLbl('ai', 'Spin axis vertical', 'Earth gyro: stays upright', C.mag, () => wpos(AIGY.root)().add(new T.Vector3(0, 2.9, 0)), 1);
+gLbl('ai', 'Outer gimbal', 'Pivots on the roll axis', '#7d8ba0', spot(AIGY.outer, 0, 1.6, 1.5), 3);
+gLbl('di', 'Spin axis horizontal', 'Tied gyro: keeps its direction', C.mag, () => wpos(DIGY.root)().add(new T.Vector3(2.6, 0.4, 0)), 1);
+gLbl('turn', 'One gimbal', 'Tilts against the springs', '#7d8ba0', spot(TU.gim, 0, 1.75, 0), 2);
+gLbl('turn', 'Spin axis across', 'Rate gyro', C.mag, () => wpos(TU.gim)().add(new T.Vector3(0, 0.2, 2.4)), 1);
+gLbl('earth', 'Local north', 'Turns with the Earth', C.green, () => EPF.localToWorld(new T.Vector3(0, 0.2, -1.6)), 1);
+gLbl('earth', 'Gyro axis', 'Keeps its direction in space', C.mag, () => gyroA.localToWorld(new T.Vector3(0, 1.6, 0)), 1);
+gLbl('earth', 'Earth axis', '15° per hour', '#7a8a99', () => EG.localToWorld(new T.Vector3(0, ER * 1.3, 0)), 4);
+
+/* ---------- Lauf ---------- */
+const X1 = new T.Vector3(1, 0, 0), Y1 = new T.Vector3(0, 1, 0);
+let gyState = {};
+function rigidBase(t) { const w = smooth(t, 3, 5) - smooth(t, 19, 21); return { yaw: 55 * Math.sin((t - 3) * 0.45) * w, tilt: 32 * Math.sin((t - 3) * 0.62) * w, roll: 22 * Math.sin((t - 3) * 0.31) * w }; }
+function gyPlace(dt) {
+  const t = S.t, id = S.gy, spinOn = S.spin || id !== 'rigid' && id !== 'prec';
+  RIG.visible = id === 'rigid' || id === 'prec'; AIG.visible = id === 'ai'; DIG.visible = id === 'di'; TUG.visible = id === 'turn'; EG.visible = id === 'earth';
+  const spinRate = (S.play ? 1 : 0) * 14; // im Bild langsam, damit man das Drehen sieht
+  GYR.ax.visible = AIGY.ax.visible = DIGY.ax.visible = TU.ax.visible = ghostAx.visible = pushA.visible = actA.visible = precA.visible = false;
+  if (id === 'rigid') {
+    const b = rigidBase(t); RIG_B.rotation.order = 'YXZ'; RIG_B.rotation.set(b.tilt * DEG, b.yaw * DEG, b.roll * DEG);
+    if (spinOn) GYR.setAxisWorld(new T.Vector3(1, 0, 0.35).normalize()); else { GYR.outer.rotation.y = -Math.atan(0.35); GYR.inner.rotation.z = 0; }
+    if (spinOn) GYR.rotor.rotation.x += spinRate * dt;
+    GYR.showAxis(true, 3.4);
+    ghostAx.visible = true; ghostAx.set(new T.Vector3(1, 0, 0.35).normalize().multiplyScalar(-3.6), new T.Vector3(1, 0, 0.35), 7.2);
+    gyState = { b };
+  } else if (id === 'prec') {
+    RIG_B.rotation.set(0, 0, 0);
+    const p = smooth(t, 3, 7);
+    if (spinOn) { GYR.outer.rotation.y = -65 * DEG * p; GYR.inner.rotation.z = 0; GYR.rotor.rotation.x += spinRate * dt; }
+    else { GYR.outer.rotation.y = 0; GYR.inner.rotation.z = 55 * DEG * p; }
+    GYR.showAxis(true, 3.4);
+    const pushing = t > 2.5 && t < 7.5;
+    if (pushing) {
+      GYR.inner.updateWorldMatrix(true, true);
+      const top = GYR.inner.localToWorld(new T.Vector3(0, 1.25, 0)), dir = new T.Vector3(-1, 0, 0).transformDirection(GYR.inner.matrixWorld);
+      pushA.visible = true; pushA.set(top.clone().addScaledVector(dir, -1.6), dir, 1.5);
+      if (spinOn) { const side = GYR.inner.localToWorld(new T.Vector3(0, 0, 1.25)); actA.visible = true; actA.set(side.clone().addScaledVector(dir, -1.6), dir, 1.5); }
+    }
+    gyState = { p, pushing };
+  } else if (id === 'ai') {
+    const a = aiAtt(t); setAtt(AIP, 25, a.pitch, a.bank); AIG.rotation.y = 0;
+    AIGY.setAxisWorld(Y1); AIGY.rotor.rotation.x += spinRate * dt; AIGY.showAxis(true, 2.6);
+    gyState = a;
+  } else if (id === 'di') {
+    const h = diHdg(t); setAtt(DIP, h, 0, diBank(t));
+    DIGY.setAxisWorld(X1); DIGY.rotor.rotation.x += spinRate * dt; DIGY.showAxis(true, 2.6);
+    gyState = { h };
+  } else if (id === 'turn') {
+    const r = turnRate(t), hd = TU_H(t), bank = Math.atan(61.7 * r * DEG / 9.81) / DEG;
+    setAtt(TUP, hd, 0, bank);
+    TU.gim.rotation.x = -r / 3 * 14 * DEG; // Präzession gegen die Federn: Ausschlag ∝ Drehrate
+    TU.rotor.rotation.z += spinRate * dt;
+    TU.springs.forEach((sp, i) => { const s = i ? -1 : 1, top = new T.Vector3(0, s * 1.6, 0).applyEuler(TU.gim.rotation), base = new T.Vector3(0, s * 2.1, 0.0); const mid = top.clone().add(base).multiplyScalar(0.5); sp.position.copy(mid).add(new T.Vector3(0, 0, 0)); sp.scale.y = Math.max(0.05, top.distanceTo(base)); sp.quaternion.setFromUnitVectors(Y1, base.clone().sub(top).normalize()); });
+    TUP.updateWorldMatrix(true, true);
+    const c = new T.Vector3(); TU.gim.getWorldPosition(c); const a = new T.Vector3(0, 0, 1).transformDirection(TU.gim.matrixWorld); TU.ax.visible = true; TU.ax.set(c.clone().addScaledVector(a, -2.5), a, 5);
+    gyState = { r, hd, bank };
+  } else if (id === 'earth') {
+    placeEarthSpot(S.lat);
+    const rot = t * 15 * DEG; yawFollow(rot - (gyState.rot || 0)); EARTH.rotation.y = rot;
+    const d = earthDrift(S.lat, t);
+    northA.set(new T.Vector3(0, 0.08, 0), new T.Vector3(0, 0, -1), 1.3);
+    const g = new T.Vector3(Math.sin(d * DEG), 0, -Math.cos(d * DEG)); // im Uhrzeigersinn von oben gesehen
+    gyroA.set(new T.Vector3(0, 0.12, 0), g, 1.3);
+    gyState = { d, rot };
+  }
+}
+const TU_H = (() => { const a = [0]; for (let i = 1; i <= 36 * 20; i++) a.push(a[i - 1] + turnRate((i - 0.5) / 20) / 20); return t => a[clamp(Math.round(t * 20), 0, a.length - 1)]; })();
+
+/* ---- 50-kompass.js ---- */
+// Magnetkompass: Gehäuse fest im Flugzeug, Magnetsystem mit Rose hängt wie ein Pendel in Flüssigkeit.
+// Erdfeld als Pfeil mit horizontaler (H) und senkrechter (Z) Komponente, freie Inklinationsnadel daneben,
+// kleine Erdkugel mit Feldlinien und dem Ort. Im Bild: Nord = −z, Ost = +x.
+const GC = group(scene);
+const CH = group(GC);                    // Gehäuse (dreht und neigt sich mit dem Flugzeug)
+const MA = group(GC);                    // Magnetsystem mit Rose (hängt am Drehpunkt, Lage aus der Rechnung)
+MA.position.set(0, 0.7, 0);
+{
+  const bowl = mesh(new T.SphereGeometry(2.05, 48, 32), new T.MeshPhysicalMaterial({ color: 0xcfe4f7, roughness: 0.05, transparent: true, opacity: 0.14, depthWrite: false, side: T.DoubleSide }), CH); edges(bowl, 60);
+  const liquid = mesh(new T.SphereGeometry(1.98, 40, 24, 0, TAU, Math.PI * 0.22, Math.PI * 0.78), new T.MeshStandardMaterial({ color: 0xe9c46a, transparent: true, opacity: 0.08, depthWrite: false, side: T.DoubleSide }), CH);
+  mesh(new T.CylinderGeometry(1.6, 1.8, 0.5, 40), M.dark, CH, [0, -2.0, 0]);                 // Fuss
+  mesh(new T.CylinderGeometry(0.05, 0.05, 1.2, 10), M.brass, CH, [0, 1.4, 0]);                // Aufhängung oben
+  mesh(new T.ConeGeometry(0.09, 0.18, 12), M.brass, CH, [0, 0.8, 0], [Math.PI, 0, 0]);         // Drehpunkt (Spitze)
+  // Steuerstrich am Fenster (Pilot sitzt hinten, also bei −x im Gehäuse)
+  mesh(new T.BoxGeometry(0.05, 0.95, 0.05), M.red, CH, [-2.08, 0.15, 0]);
+}
+// Rose: senkrechter Ring mit Kursen, das Magnetsystem darunter
+const card = canvasTex(2048, 160);
+{
+  const g = card.g; g.fillStyle = '#10151d'; g.fillRect(0, 0, 2048, 160);
+  g.fillStyle = '#f4f6fa'; g.strokeStyle = '#f4f6fa'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let v = 0; v < 360; v += 5) {
+    const u = ((1 - v / 360) % 1 + 1) % 1, x = u * 2048, big = v % 30 === 0;
+    g.lineWidth = v % 10 ? 2 : 4; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, big ? 44 : v % 10 ? 18 : 30); g.stroke();
+    if (big) { const s = v === 0 ? 'N' : v === 90 ? 'E' : v === 180 ? 'S' : v === 270 ? 'W' : String(v / 10); g.font = `800 ${/[NESW]/.test(s) ? 70 : 58}px ${FONT}`; g.fillStyle = s === 'N' ? '#ff6b7a' : '#f4f6fa'; for (const dx of [0, -2048, 2048]) g.fillText(s, x + dx, 104); }
+  }
+  card.t.needsUpdate = true; card.t.wrapS = T.RepeatWrapping;
+}
+mesh(new T.CylinderGeometry(1.5, 1.5, 0.62, 72, 1, true), new T.MeshBasicMaterial({ map: card.t, side: T.DoubleSide }), MA, [0, -0.6, 0]);
+mesh(new T.SphereGeometry(0.75, 32, 16, 0, TAU, 0, Math.PI / 2), mStd('#e5e9ef', { roughness: 0.4 }), MA, [0, -0.3, 0], [Math.PI, 0, 0]); // Schwimmer
+mesh(new T.CylinderGeometry(0.06, 0.06, 0.7, 10), M.brass, MA, [0, -0.15, 0]);
+for (const dx of [0.22, -0.22]) {                                                                       // zwei Stabmagnete, Nordende rot
+  mesh(new T.BoxGeometry(0.12, 0.12, 1.25), M.red, MA, [dx, -1.05, -0.62]);
+  mesh(new T.BoxGeometry(0.12, 0.12, 1.25), mStd('#2f6fe4'), MA, [dx, -1.05, 0.62]);
+}
+const cmpPlane = makePlane(CH, 3.2); cmpPlane.position.set(0, 2.55, 0);
+
+/* ---------- Erdfeld am Ort ---------- */
+const BF = group(GC, [4.6, 0.7, 0]);   // Erdfeld am Ort, bei der freien Nadel
+const bA = arrow('#7c3aed', 0.07), hA = arrow(C.green, 0.06), zA = arrow(C.amber, 0.06); BF.add(bA, hA, zA);
+const DIPN = group(GC, [4.6, 0.7, 0]);   // freie Inklinationsnadel
+{
+  mesh(new T.TorusGeometry(1.1, 0.04, 8, 48), M.metal, DIPN);
+  mesh(new T.BoxGeometry(0.4, 0.3, 0.1), M.dark, DIPN, [0, -1.35, 0]);
+}
+const dipNeedle = group(DIPN);
+mesh(new T.BoxGeometry(0.1, 0.1, 1.0), M.red, dipNeedle, [0, 0, -0.5]); mesh(new T.BoxGeometry(0.1, 0.1, 1.0), mStd('#2f6fe4'), dipNeedle, [0, 0, 0.5]);
+DIPN.rotation.y = 0;
+
+/* ---------- Erdkugel mit Feldlinien ---------- */
+const MG = group(GC, [-6.2, 0.7, -1.5]), MGR = 1.7;
+const mEarth = mesh(new T.SphereGeometry(MGR, 48, 32), earthMat, MG);
+const fieldM = new T.LineBasicMaterial({ color: 0x7c3aed, transparent: true, opacity: 0.75 });
+for (let k = 0; k < 4; k++) for (const L of [1.35, 1.9, 2.6]) {
+  const P = []; const lam0 = Math.acos(Math.sqrt(1 / L));
+  for (let i = 0; i <= 60; i++) { const lam = -lam0 + 2 * lam0 * i / 60, r = MGR * L * Math.cos(lam) ** 2; P.push(new T.Vector3(r * Math.cos(lam), r * Math.sin(lam), 0)); }
+  const ln = new T.Line(new T.BufferGeometry().setFromPoints(P), fieldM); ln.rotation.y = k / 4 * TAU + 0.4; MG.add(ln);
+}
+const mSpot = mesh(new T.SphereGeometry(0.08, 16, 12), M.mag, MG);
+const mEq = mesh(new T.TorusGeometry(MGR * 1.003, 0.02, 6, 96), M.amber, MG, null, [Math.PI / 2, 0, 0]);
+
+/* ---------- Beschriftungen ---------- */
+const inC = () => S.mode === 'compass', inCF = () => inC() && S.view !== 'compass';
+label('Lubber line', 'Read the heading here', C.red, () => CH.localToWorld(new T.Vector3(-2.15, 0.85, 0)), inC, 2);
+label('Card and magnets', 'Hang like a pendulum in liquid', '#2f6fe4', () => MA.localToWorld(new T.Vector3(1.4, -1.3, 0.5)), inC, 3);
+label('Earth field', 'Points north and down', '#7c3aed', () => BF.localToWorld((bA.userData.tip || new T.Vector3()).clone().add(new T.Vector3(0, 0.3, 0))), inCF, 1);
+const lbH = label('H', 'Horizontal part: steers the compass', C.green, () => BF.localToWorld(new T.Vector3(0, 0.15, -Math.cos(CMR.dip * DEG) * 2.1 - 0.3)), inCF, 2);
+const lbZ = label('Z', 'Vertical part: causes the errors', C.amber, () => BF.localToWorld(new T.Vector3(0.3, -Math.abs(Math.sin(CMR.dip * DEG)) * 2.1 * Math.sign(CMR.dip || 1) - 0.2, 0)), inCF, 2);
+const lbDip = label('Free magnet', '', '#7c3aed', () => DIPN.localToWorld(new T.Vector3(0, 1.45, 0)), inCF, 3);
+label('Magnetic equator', 'Dip 0°', C.amber, () => MG.localToWorld(new T.Vector3(0, 0, MGR + 0.2)), () => inC() && S.view === 'earth', 4);
+const lbSpot = label('We fly here', '', C.mag, () => mSpot.getWorldPosition(new T.Vector3()).add(new T.Vector3(0, 0.3, 0)), inCF, 2);
+
+/* ---------- Lauf ---------- */
+let CMR = null, cmpLast = null;
+function cmpRecompute() { CMR = cmpRun(S.cmp, S.hemi, S.mlat); }
+const cmpAt = t => { const R = CMR.R, k = clamp(Math.round(t / 0.05), 0, R.length - 1); return R[k]; };
+const _qy = new T.Quaternion(), _qt = new T.Quaternion(), _qd = new T.Quaternion();
+function cmpPlace() {
+  const r = cmpAt(S.t);
+  cmpLast = r;
+  MG.visible = S.view !== 'compass'; BF.visible = DIPN.visible = S.view !== 'compass';
+  setAtt(CH, r.hd - 90, 0, r.bank);
+  // Magnetsystem: Kurs der Rose = Fehler, Neigung = Rest-Inklination (Nordende leicht tief) + Auslenkung durch die Beschleunigung
+  const res = clamp(CMR.dip * 0.05, -4, 4) * DEG;
+  _qy.setFromAxisAngle(new T.Vector3(0, 1, 0), r.err * DEG);
+  _qd.setFromAxisAngle(new T.Vector3(1, 0, 0), -res);
+  const k = 0.55, aW = new T.Vector3(r.aE, 0, -r.aN), d1 = new T.Vector3(-aW.x * k, -9.81, -aW.z * k).normalize();
+  _qt.setFromUnitVectors(new T.Vector3(0, -1, 0), d1);
+  MA.quaternion.copy(_qt).multiply(_qy).multiply(_qd);
+  // Erdfeld: nach Norden (−z) und, im Norden, nach unten
+  const I = CMR.dip * DEG, L = 2.5, dir = new T.Vector3(0, -Math.sin(I), -Math.cos(I));
+  bA.set(dir.clone().multiplyScalar(-L * 0.35), dir, L); bA.userData.tip = dir.clone().multiplyScalar(L * 0.6);
+  hA.set(new T.Vector3(0, 0, 0), new T.Vector3(0, 0, -1), Math.cos(I) * L * 0.85 + 0.01);
+  zA.set(new T.Vector3(0, 0, 0), new T.Vector3(0, -Math.sign(I) || -1, 0), Math.abs(Math.sin(I)) * L * 0.85 + 0.01);
+  dipNeedle.rotation.x = -I; // freie Nadel: Nordende (−z) zeigt um I nach unten
+  setLabel(lbDip, 'Free magnet', `Dips ${Math.abs(Math.round(CMR.dip))}° ${CMR.dip >= 0 ? 'north end down' : 'south end down'}`);
+  setLabel(lbH, 'H', 'Horizontal part: steers the compass'); setLabel(lbZ, 'Z', CMR.dip >= 0 ? 'Vertical part, down in the north: causes the errors' : 'Vertical part, up in the south: causes the errors');
+  // Ort auf der kleinen Erdkugel (Meridian zum Betrachter)
+  const ml = (S.hemi === 'S' ? -1 : 1) * S.mlat * DEG; mSpot.position.set(0, Math.sin(ml) * MGR, Math.cos(ml) * MGR);
+  setLabel(lbSpot, 'We fly here', `Magnetic latitude ${S.mlat}° ${S.hemi} · dip ${Math.abs(Math.round(CMR.dip))}°`);
+}
+
+/* ---- 60-lektionen.js ---- */
+// Lektionen: Text, Knöpfe, Prüfungstipp und eine Frage. «set» stellt Teil, Lage, Zeit und Ansicht ein.
+const LESSONS = [
+  { g: 'Pitot-static instruments' },
+  { t: 'Pitot pressure and static pressure', s: 'Two holes feed three instruments',
+    set: { mode: 'pitot', fault: 'none', t: 2, view: 'all' },
+    b: `<p>The <b>pitot tube</b> points into the airflow. The air is stopped in it, so it feels the <b>total pressure</b> (also called pitot pressure): the static pressure plus the dynamic pressure of the moving air.</p>
+<ul><li>The <b>static port</b> sits flush on the side of the fuselage and feels only the <b>static pressure</b> of the air around the aircraft. There is usually one on each side, to balance errors in sideslip.</li><li><b>Dynamic pressure</b> = total − static = ½ ρ V². The airspeed indicator measures it.</li><li>The <b>altimeter</b> and the <b>vertical speed indicator</b> need static pressure only.</li><li>The <b>drain hole</b> lets water out of the pitot tube. A heater keeps the tube free of ice.</li></ul>`,
+    acts: [['view:pitot', 'Show the pitot tube'], ['view:static', 'Show the static port'], ['view:inst', 'Show the instruments']],
+    x: 'Total (pitot) pressure = static pressure + dynamic pressure. The ASI uses pitot and static, the altimeter and the VSI use static pressure only.',
+    q: { q: 'Which instruments are connected to the pitot tube?', a: ['Only the airspeed indicator', 'The airspeed indicator and the altimeter', 'All three: ASI, altimeter and VSI', 'Only the vertical speed indicator'], c: 0, why: 'Only the ASI needs the total pressure from the pitot tube. Altimeter and VSI work with static pressure alone.' } },
+  { t: 'Airspeed indicator', s: 'A capsule that feels the dynamic pressure',
+    set: { mode: 'pitot', fault: 'none', t: 54, view: 'inst' },
+    b: `<p>Inside the ASI is a thin, corrugated <b>capsule</b>. The pitot pressure goes into the capsule, the static pressure fills the case around it.</p>
+<ul><li>The static pressure acts inside and outside: it cancels. What is left pushes the capsule open: the <b>dynamic pressure</b>.</li><li>More speed, more dynamic pressure, the capsule opens wider and turns the needle through a small linkage.</li><li>Watch the orange capsule when the aircraft speeds up from 140 to 170 kt.</li><li>The scale is calibrated for the standard sea-level density: the needle shows <b>IAS</b>, not TAS.</li></ul>`,
+    acts: [['t:54', 'Watch the speed-up'], ['view:inst', 'Look at the instruments'], ['view:asi', 'Close-up of the ASI']],
+    x: 'ASI: pitot pressure into the capsule, static pressure into the case. The capsule moves with the dynamic pressure (½ ρ V²). Calibrated to ISA sea-level density.',
+    q: { q: 'In the airspeed indicator, where does the static pressure go?', a: ['Into the case around the capsule', 'Into the capsule', 'Into the capsule and the case', 'Nowhere: the ASI needs pitot pressure only'], c: 0, why: 'Pitot pressure goes into the capsule, static pressure into the sealed case. The difference, the dynamic pressure, moves the capsule.' } },
+  { t: 'Altimeter', s: 'Sealed capsules that grow as you climb',
+    set: { mode: 'pitot', fault: 'none', t: 14, view: 'alt' },
+    b: `<p>The altimeter is a barometer. Its <b>aneroid capsules</b> are almost empty of air and sealed; a spring keeps them from collapsing. The case is connected to the static port.</p>
+<ul><li>Climb: the static pressure falls, the capsules <b>expand</b>, the needles turn clockwise.</li><li>Descend: the pressure rises, the capsules are pressed together.</li><li>The scale follows the standard atmosphere. The subscale (here 1013 hPa) sets the reference pressure.</li><li>Errors: pressure error (wrong setting), temperature error, instrument error, position error of the static port, and lag.</li><li>Flying from high to low pressure or into colder air, the aircraft is <b>lower than indicated</b>: "from high to low, look out below".</li></ul>`,
+    acts: [['t:14', 'Watch the climb'], ['t:69', 'Watch the descent'], ['view:alt', 'Close-up of the altimeter']],
+    x: 'Altimeter: sealed (evacuated) aneroid capsules in a case at static pressure. In colder than ISA air or flying towards lower pressure the true altitude is lower than indicated.',
+    q: { q: 'The aircraft climbs. What happens inside the altimeter?', a: ['The static pressure in the case falls and the aneroid capsules expand', 'The capsules fill with static air and expand', 'Pitot pressure presses the capsules together', 'The case pressure rises and the capsules shrink'], c: 0, why: 'The capsules are sealed. With falling static pressure in the case they expand, and the linkage turns the needles to a higher altitude.' } },
+  { t: 'Vertical speed indicator', s: 'A capsule and a calibrated leak',
+    set: { mode: 'pitot', fault: 'none', t: 13, view: 'vsi' },
+    b: `<p>The VSI compares the static pressure <b>now</b> with the static pressure of a few seconds ago.</p>
+<ul><li>Static pressure goes straight into the <b>capsule</b>, and into the <b>case through a metering unit</b>, a calibrated leak.</li><li>In a climb the pressure in the capsule falls at once, the case follows only slowly through the leak: the capsule is squeezed, the needle shows UP.</li><li>In steady climb the difference stays constant: the needle shows the rate.</li><li>The VSI <b>lags</b> a few seconds behind. An IVSI (instantaneous VSI) adds small accelerometer pistons (dashpots) to remove most of the lag.</li></ul>`,
+    acts: [['t:13', 'Watch the start of the climb'], ['t:68', 'Watch the start of the descent'], ['view:vsi', 'Close-up of the VSI']],
+    x: 'VSI: static pressure directly into the capsule and through a metering unit (calibrated leak) into the case. The pressure difference is proportional to the rate of climb or descent. It lags; the IVSI reduces the lag.',
+    q: { q: 'What causes the lag of a VSI?', a: ['The metering unit lets the case pressure follow only slowly', 'The pitot pressure reaches the capsule late', 'The aneroid capsule is sealed', 'The static port is too small'], c: 0, why: 'The calibrated leak delays the case pressure on purpose. That delay creates the pressure difference, but also makes the needle lag when the rate changes.' } },
+  { t: 'Pitot tube iced, drain open', s: 'The airspeed falls to zero',
+    set: { mode: 'pitot', fault: 'pitotDrain', t: 7, view: 'all' },
+    b: `<p>Ice closes the front of the pitot tube, but the <b>drain hole stays open</b>.</p>
+<ul><li>The trapped air escapes through the drain hole until the pitot line has only <b>static pressure</b>.</li><li>Pitot and static are now the same: the ASI drops to <b>zero</b>.</li><li>The altimeter and the VSI are not affected: they use the static port.</li><li>Prevention: pitot heat ON before flight into visible moisture.</li></ul>`,
+    acts: [['t:7', 'Watch the ice form'], ['view:pitot', 'Close-up of the pitot tube'], ['tab:pitot', 'Compare true and indicated']],
+    x: 'Pitot tube blocked, drain hole open: the ASI reads zero (or drops slowly towards zero). Altimeter and VSI still read correctly.',
+    q: { q: 'Ice blocks the pitot tube, the drain hole stays open. What does the ASI show?', a: ['It drops to zero', 'It freezes at the last value', 'It over-reads in a climb', 'It reads correctly'], c: 0, why: 'Through the open drain hole the pitot line loses its total pressure until only static pressure is left. No dynamic pressure, no airspeed.' } },
+  { t: 'Pitot tube and drain blocked', s: 'The ASI turns into an altimeter',
+    set: { mode: 'pitot', fault: 'pitotAll', t: 9, view: 'inst' },
+    b: `<p>Now ice closes the pitot tube <b>and</b> the drain hole. The air in the pitot line is trapped.</p>
+<ul><li>In level flight the ASI freezes. It does not react when the aircraft speeds up or slows down.</li><li>In a <b>climb</b> the static pressure in the case falls, the trapped capsule pressure stays: the ASI <b>over-reads</b>.</li><li>In a <b>descent</b> it <b>under-reads</b>.</li><li>Danger: in a climb with a rising airspeed the pilot pulls up further and gets close to a stall.</li></ul>`,
+    acts: [['t:9', 'Watch from before the ice'], ['t:54', 'Speed-up: the needle stays'], ['t:69', 'Watch the descent'], ['tab:pitot', 'Compare true and indicated']],
+    x: 'Pitot tube and drain blocked: the ASI acts like an altimeter. It over-reads in a climb, under-reads in a descent, and does not respond to speed changes.',
+    q: { q: 'Pitot tube and drain hole are blocked by ice. The aircraft climbs at constant IAS. What does the ASI show?', a: ['An increasing speed: it over-reads', 'A decreasing speed: it under-reads', 'Zero', 'The correct speed'], c: 0, why: 'The pressure in the capsule is trapped, the static pressure in the case falls with height. The difference grows: the ASI shows more and more speed.' } },
+  { t: 'Static port blocked', s: 'Altimeter stuck, VSI at zero, ASI wrong',
+    set: { mode: 'pitot', fault: 'static', t: 9, view: 'all' },
+    b: `<p>Ice or a forgotten cover closes the <b>static port</b>. The static line keeps the pressure of the moment it was blocked.</p>
+<ul><li><b>Altimeter</b>: freezes at the altitude where the port was blocked.</li><li><b>VSI</b>: the pressure does not change any more, it returns to <b>zero</b>.</li><li><b>ASI</b>: the case keeps the old static pressure. In a <b>climb</b> it is too high, the ASI <b>under-reads</b>; in a <b>descent</b> it <b>over-reads</b>.</li><li>Under-reading in a climb can lead to too high a speed, over-reading in a descent to a stall on approach.</li></ul>`,
+    acts: [['t:9', 'Watch from before the blockage'], ['t:40', 'In the climb'], ['t:95', 'In the descent'], ['view:static', 'Close-up of the static port']],
+    x: 'Static port blocked: altimeter frozen, VSI zero, ASI under-reads in a climb and over-reads in a descent.',
+    q: { q: 'The static source is blocked during a descent. What does the ASI do?', a: ['It over-reads', 'It under-reads', 'It reads zero', 'It reads correctly'], c: 0, why: 'The trapped static pressure in the case is lower than the real static pressure lower down. Pitot minus this low pressure gives too much: the ASI over-reads.' } },
+  { t: 'Alternate static source', s: 'Air from the cabin: everything reads a little high',
+    set: { mode: 'pitot', fault: 'alt', t: 9, view: 'static' },
+    b: `<p>With a blocked static port the pilot opens the <b>alternate static source</b>. In an unpressurised aircraft it takes static pressure from inside the cabin.</p>
+<ul><li>The air flowing round the fuselage makes the cabin pressure a little <b>lower</b> than outside.</li><li><b>Altimeter</b> reads slightly <b>high</b>, <b>ASI</b> reads slightly <b>high</b>.</li><li>The <b>VSI</b> jumps up for a moment when the valve is opened, then shows the rate correctly again.</li><li>The flight manual gives corrections for the alternate static source.</li></ul>`,
+    acts: [['t:9', 'Watch the switch to the cabin'], ['view:inst', 'Look at the instruments'], ['tab:pitot', 'Compare true and indicated']],
+    x: 'Alternate static source in an unpressurised cabin: lower pressure, so altimeter and ASI read high and the VSI shows a momentary climb.',
+    q: { q: 'The pilot selects the alternate static source inside an unpressurised cabin. What happens?', a: ['Altimeter and ASI read slightly high, the VSI briefly shows a climb', 'Altimeter and ASI read slightly low, the VSI briefly shows a descent', 'Only the VSI changes', 'Nothing changes'], c: 0, why: 'Cabin pressure is a little lower than the outside static pressure. Lower static pressure means a higher altitude, a higher airspeed, and for a moment a climb on the VSI.' } },
+  { g: 'Gyroscopic instruments' },
+  { t: 'Rigidity in space', s: 'A spinning rotor keeps its direction',
+    set: { mode: 'gyro', gy: 'rigid', spin: 1, t: 2, view: 'all' },
+    b: `<p>A fast-spinning rotor keeps its spin axis pointing in the same direction in space: <b>rigidity</b> (gyroscopic inertia). The gimbals let the base turn around it.</p>
+<ul><li>The stand tilts and turns, the magenta spin axis stays on the grey line.</li><li>Switch the rotor off: now it simply turns with the stand.</li><li>Rigidity grows with the <b>mass</b> of the rotor, with mass far from the centre (<b>radius</b>, a heavy rim) and with the <b>speed</b> of rotation.</li><li>Each gimbal gives one degree of freedom. Attitude and heading indicator have two gimbals, the turn indicator one.</li></ul>`,
+    acts: [['spin:1', 'Rotor spinning'], ['spin:0', 'Rotor stopped'], ['view:front', 'View from the front']],
+    x: 'Rigidity of a gyro increases with rotor mass, with mass concentrated at the rim (radius) and with rotor speed (rpm).',
+    q: { q: 'How can the rigidity of a gyroscope be increased?', a: ['Higher rotor speed and more mass at the rim', 'Lower rotor speed and a lighter rotor', 'A smaller rotor with the mass near the axle', 'More gimbals'], c: 0, why: 'Rigidity depends on the angular momentum: moment of inertia (mass and how far it is from the axle) times speed.' } },
+  { t: 'Precession', s: 'Push here, it moves 90° further on',
+    set: { mode: 'gyro', gy: 'prec', spin: 1, t: 1, view: 'all' },
+    b: `<p>Push the top of the spinning rotor. It does not tilt where you push: the force acts as if it were applied <b>90° later in the direction of rotation</b>. The spin axis turns sideways: <b>precession</b>.</p>
+<ul><li>Red: where the force is applied. Green: where it takes effect.</li><li>Stop the rotor and push again: now it simply tilts.</li><li>Rate of precession = applied torque ÷ angular momentum: a faster rotor precesses more slowly.</li><li>Precession is useful in the turn indicator. Unwanted precession from friction in the gimbals is <b>real wander</b>.</li></ul>`,
+    acts: [['spin:1', 'Push the spinning rotor'], ['spin:0', 'Push the stopped rotor'], ['view:above', 'View from above']],
+    x: 'Precession: a force on the rim of a gyro acts 90° further in the direction of rotation. Precession rate is proportional to the torque and inversely proportional to the rotor speed.',
+    q: { q: 'A force is applied to the rim of a spinning gyro. Where does it take effect?', a: ['90° further round in the direction of rotation', 'At the point where it is applied', '90° against the direction of rotation', '180° opposite'], c: 0, why: 'That is the rule of precession: the applied force acts at a point 90° further on in the direction the rotor spins.' } },
+  { t: 'Attitude indicator', s: 'An earth gyro with its axis vertical',
+    set: { mode: 'gyro', gy: 'ai', t: 1, view: 'all' },
+    b: `<p>The attitude indicator (artificial horizon) uses a gyro with its <b>spin axis vertical</b>, an <b>earth gyro</b>. It has two gimbals, for roll and pitch.</p>
+<ul><li>The aircraft banks and pitches, the rotor stays upright. The horizon bar is linked to the gyro, the little aircraft symbol to the case.</li><li>An erection system keeps the axis vertical: pendulous vanes in air-driven gyros, torque motors in electric ones.</li><li>Errors: during a long acceleration (take-off) many attitude indicators show a slight false nose-up; turns cause small roll and pitch errors.</li></ul>`,
+    acts: [['t:1', 'Watch the turns and the pitch-up'], ['view:behind', 'View from behind'], ['tab:gyro', 'Show the instrument']],
+    x: 'Attitude indicator: earth gyro, spin axis vertical, two degrees of freedom (two gimbals), kept vertical by an erection system.',
+    q: { q: 'What kind of gyro is used in an attitude indicator?', a: ['An earth gyro with a vertical spin axis', 'A tied gyro with a horizontal spin axis', 'A rate gyro with one gimbal', 'A space gyro with no erection'], c: 0, why: 'The attitude indicator needs a reference to the true vertical: an earth gyro with its spin axis kept vertical.' } },
+  { t: 'Heading indicator', s: 'A tied gyro with its axis horizontal',
+    set: { mode: 'gyro', gy: 'di', t: 1, view: 'above' },
+    b: `<p>The heading indicator (directional gyro, DI) uses a gyro with a <b>horizontal spin axis</b>. It is <b>tied</b> to the local horizontal and has two gimbals.</p>
+<ul><li>The aircraft turns round the gyro; the card is linked to the gyro and shows the heading.</li><li>It does not find north by itself: align it with the magnetic compass before flight and <b>every 10 to 15 minutes</b>, in straight and level flight.</li><li>It does not have the compass errors in turns and accelerations, which is why pilots turn with the DI.</li><li>Errors: <b>drift</b> (wander), see the next lesson.</li></ul>`,
+    acts: [['t:1', 'Watch the turns'], ['view:behind', 'View from behind'], ['tab:gyro', 'Show the instrument']],
+    x: 'Heading indicator: tied gyro, horizontal spin axis, two gimbals. Align with the magnetic compass about every 15 minutes.',
+    q: { q: 'Why must the heading indicator be aligned with the magnetic compass regularly?', a: ['Because the gyro drifts and has no north reference of its own', 'Because it shows turning errors', 'Because it has acceleration errors on east and west', 'Because its card is magnetic'], c: 0, why: 'The DI only keeps a direction. Real and apparent drift slowly change it, so it is reset to the compass about every 15 minutes.' } },
+  { t: 'Drift with the Earth rotation', s: '15° × sin(latitude) per hour',
+    set: { mode: 'gyro', gy: 'earth', lat: 47, t: 0, view: 'all' },
+    b: `<p>The gyro keeps its direction <b>in space</b>. The Earth turns below it by 15° per hour. Seen on the ground, the gyro seems to turn: <b>apparent drift</b> (earth rate).</p>
+<ul><li>Apparent drift = <b>15° × sin(latitude)</b> per hour: 0 at the equator, 15°/h at the poles, about 11°/h at 47° N.</li><li>In the northern hemisphere the gyro drifts clockwise: the heading indicator <b>reads too low</b> as time goes on. In the south it is the other way round.</li><li>A <b>latitude nut</b> makes the gyro precess the other way to cancel it, set for one latitude.</li><li>Flying east or west adds <b>transport wander</b>. Friction and imbalance give <b>real wander</b>.</li></ul>`,
+    acts: [['lat:47', 'At 47° N'], ['lat:90', 'At the North Pole'], ['lat:0', 'At the equator'], ['lat:-47', 'At 47° S']],
+    x: 'Apparent drift (earth rate) = 15° × sin(latitude) per hour. In the northern hemisphere an uncorrected DI under-reads with time.',
+    q: { q: 'What is the apparent drift of an uncorrected directional gyro at 30° N?', a: ['7.5° per hour', '15° per hour', '13° per hour', '0° per hour'], c: 0, why: '15° × sin 30° = 15° × 0.5 = 7.5° per hour.' } },
+  { t: 'Turn indicator', s: 'A rate gyro with one gimbal and springs',
+    set: { mode: 'gyro', gy: 'turn', t: 1, view: 'all' },
+    b: `<p>The turn indicator uses a <b>rate gyro</b>: the spin axis lies <b>across</b> the aircraft, in <b>one gimbal</b> that can tilt about the longitudinal axis. Springs hold the gimbal.</p>
+<ul><li>When the aircraft turns, the yaw makes the rotor precess: the gimbal tilts against the springs. The faster the turn, the larger the tilt.</li><li><b>Rate one</b> = 3° per second = 360° in 2 minutes. Rate two = 6° per second.</li><li>The <b>turn coordinator</b> has its gimbal tilted about 30°, so it also senses roll and reacts earlier.</li><li>The ball below it shows slip and skid.</li></ul>`,
+    acts: [['t:1', 'Straight, then rate one'], ['t:14', 'Rate two'], ['t:26', 'Rate one to the left'], ['tab:gyro', 'Show the instrument']],
+    x: 'Turn indicator: rate gyro, one gimbal, spin axis horizontal across the aircraft, restrained by springs. Rate one turn = 3°/s (2 minutes for 360°).',
+    q: { q: 'How long does a rate one turn through 360° take?', a: ['2 minutes', '1 minute', '3 minutes', '4 minutes'], c: 0, why: 'Rate one is 3° per second: 360° ÷ 3°/s = 120 s = 2 minutes.' } },
+  { g: 'Magnetic compass' },
+  { t: 'Dip: the field points down', s: 'H steers the compass, Z causes the errors',
+    set: { mode: 'compass', cmp: 'accN', hemi: 'N', mlat: 45, t: 0, play: 0, view: 'earth' },
+    b: `<p>The Earth's magnetic field points to magnetic north <b>and downwards</b> in the northern hemisphere. The angle below the horizontal is the <b>dip</b> or <b>inclination</b>.</p>
+<ul><li>Dip is 0° at the magnetic equator and 90° at the magnetic poles. Around Zurich it is about 63°.</li><li>Only the horizontal part <b>H</b> turns the compass to north. Near the magnetic poles H becomes very small and the compass gets sluggish and useless.</li><li>The vertical part <b>Z</b> would pull the north end of the magnet down. The magnet system hangs <b>like a pendulum</b> below its pivot, so it stays almost level; a small tilt is left.</li><li>In the southern hemisphere the field points up: the south end is pulled down.</li></ul>`,
+    acts: [['mlat:0', 'At the magnetic equator'], ['mlat:45', 'Dip about 63°'], ['mlat:75', 'Close to the magnetic pole'], ['view:compass', 'Look at the compass']],
+    x: 'Dip (inclination) is 0° at the magnetic equator and 90° at the magnetic poles. The horizontal component H directs the compass; the vertical component Z causes the turning and acceleration errors.',
+    q: { q: 'Where is the horizontal component H of the Earth field largest?', a: ['Near the magnetic equator', 'Near the magnetic poles', 'At 45° magnetic latitude', 'It is the same everywhere'], c: 0, why: 'At the magnetic equator the field is horizontal (dip 0°), so all of it is H. Near the poles it points almost straight down and H is very small.' } },
+  { t: 'Acceleration errors', s: 'ANDS: accelerate north, decelerate south',
+    set: { mode: 'compass', cmp: 'accE', hemi: 'N', mlat: 45, t: 2, view: 'compass' },
+    b: `<p>The magnet system hangs below its pivot. When the aircraft speeds up, the low centre of gravity swings back. Now Z can twist the magnet.</p>
+<ul><li>Northern hemisphere, on <b>east or west</b>: <b>accelerating</b> shows an apparent turn towards <b>north</b>, <b>decelerating</b> towards <b>south</b>. Memory aid: <b>ANDS</b>.</li><li>On <b>north and south</b> headings there is <b>no</b> acceleration error.</li><li>The error is largest on east and west and grows with the dip.</li><li>Southern hemisphere: the other way round.</li></ul>`,
+    acts: [['cmp:accE', 'Speed up on east'], ['cmp:decE', 'Slow down on east'], ['cmp:accW', 'Speed up on west'], ['cmp:accN', 'Speed up on north']],
+    x: 'Acceleration error (northern hemisphere): on east/west headings, accelerate = apparent turn north, decelerate = apparent turn south (ANDS). None on north/south headings. Reversed in the southern hemisphere.',
+    q: { q: 'Northern hemisphere, heading 270°. The aircraft accelerates. What does the compass show?', a: ['An apparent turn towards north, the reading increases', 'An apparent turn towards south, the reading decreases', 'No change', 'An apparent turn towards north, the reading decreases'], c: 0, why: 'ANDS: accelerating shows a turn towards north. From 270° towards 360° the reading increases, for example to 280°.' } },
+  { t: 'Turning errors', s: 'UNOS: undershoot north, overshoot south',
+    set: { mode: 'compass', cmp: 'turnN', hemi: 'N', mlat: 45, t: 2, view: 'compass' },
+    b: `<p>In a turn the centripetal acceleration swings the magnet system sideways, and Z twists it again.</p>
+<ul><li>Northern hemisphere, <b>turning through north</b>: the compass <b>lags</b> behind the turn (at first it can even turn the wrong way). Roll out <b>before</b> the compass shows the heading: <b>undershoot north</b>.</li><li><b>Turning through south</b>: the compass <b>leads</b> the turn. Roll out <b>after</b> the compass shows the heading: <b>overshoot south</b>. Memory aid: <b>UNOS</b>.</li><li>Largest on north and south, nearly none on east and west. Liquid swirl adds to it.</li><li>Southern hemisphere: the other way round. Best practice: turn with the heading indicator.</li></ul>`,
+    acts: [['cmp:turnN', 'Turn through north'], ['cmp:turnS', 'Turn through south'], ['hemi:S', 'Southern hemisphere'], ['hemi:N', 'Northern hemisphere']],
+    x: 'Turning error (northern hemisphere): turning through north the compass lags (undershoot north), through south it leads (overshoot south) – UNOS. Largest on N/S headings, reversed in the southern hemisphere.',
+    q: { q: 'Northern hemisphere: you turn right from 300° to 360° using the compass only. When do you roll out?', a: ['Before the compass shows 360°', 'After the compass shows 360°', 'Exactly when it shows 360°', 'After the compass has stopped swinging for 10 s'], c: 0, why: 'Turning through north the compass lags behind the real heading, so roll out early: undershoot north.' } },
+];
+const lessonItems = LESSONS.filter(l => !l.g);
+let curLes = -1;
+function buildLessons() {
+  let i = 0;
+  $('#lessons').innerHTML = LESSONS.map(l => l.g ? `<p class="lgrp">${l.g}</p>` : (() => { const k = i++; return `<div class="lc" data-l="${k}"><button type="button" aria-expanded="false"><span class="n">${k + 1}</span><span><b>${l.t}</b><small>${l.s}</small></span></button><div class="lb">${l.b}${l.acts ? `<div class="acts">${l.acts.map(([v, n]) => `<button type="button" class="btn" data-go="${v}">${n}</button>`).join('')}</div>` : ''}${l.x ? `<div class="ar-exam"><b>Exam tip</b> ${l.x}</div>` : ''}${l.q ? `<div class="quiz"><p class="q">${l.q.q}</p>${l.q.a.map((a, j) => `<button type="button" data-j="${j}">${a}</button>`).join('')}<p class="why"></p></div>` : ''}</div></div>`; })()).join('');
+  $$('.lc>button').forEach(b => b.addEventListener('click', () => { const k = +b.parentNode.dataset.l; openLesson(curLes === k ? -1 : k); }));
+  $$('.lc [data-go]').forEach(b => b.addEventListener('click', () => act(b.dataset.go)));
+  // Antworten gemischt anzeigen (die richtige ist im Text immer die erste)
+  $$('.quiz').forEach((q, qi) => { const Q = lessonItems[+q.closest('.lc').dataset.l].q, bs = [...q.querySelectorAll('button')], why = q.querySelector('.why'), rot = (qi * 3 + 1) % bs.length;
+    bs.slice(rot).concat(bs.slice(0, rot)).forEach(b => q.insertBefore(b, why));
+    bs.forEach(b => b.addEventListener('click', () => { const j = +b.dataset.j;
+      bs.forEach(x => { x.disabled = true; const jj = +x.dataset.j; if (jj === Q.c) x.classList.add('ok'); else if (jj === j) x.classList.add('bad'); });
+      q.querySelector('.why').innerHTML = (j === Q.c ? '<b>Right.</b> ' : '<b>Not quite.</b> ') + Q.why; })); });
+}
+function openLesson(k) {
+  curLes = k;
+  $$('.lc').forEach(c => { const on = +c.dataset.l === k; c.classList.toggle('on', on); c.querySelector('button').setAttribute('aria-expanded', on); });
+  if (k < 0) return;
+  const s = lessonItems[k].set || {};
+  for (const n of ['fault', 'gy', 'lat', 'cmp', 'hemi', 'mlat']) if (s[n] !== undefined) S[n] = s[n];
+  S.spin = s.spin === undefined ? true : !!s.spin;
+  setMode(s.mode, s.t || 0, s.view || 'all');
+  S.play = s.play !== 0; syncUi();
+  if (s.tab) Rahmen.show(s.tab, false);
+  const card = document.querySelector(`.lc[data-l="${k}"]`);
+  if (card) requestAnimationFrame(() => card.scrollIntoView({ block: matchMedia('(max-width:820px)').matches ? 'start' : 'nearest', behavior: 'smooth' }));
+}
+// Knöpfe in den Lektionen
+function act(g) {
+  const [k, v] = g.split(':');
+  if (k === 'tab') { Rahmen.show(v, true); return; }
+  if (k === 'view') { go(v); return; }
+  if (k === 't') { setTime(+v); S.play = true; syncUi(); return; }
+  if (k === 'spin') { S.spin = v === '1'; setTime(S.gy === 'prec' ? 1 : S.t); S.play = true; syncUi(); return; }
+  if (k === 'lat') { S.lat = +v; setTime(0); S.play = true; syncUi(); return; }
+  if (k === 'fault') { S.fault = v; setMode('pitot', 7, S.view); }
+  else if (k === 'gy') { S.gy = v; setMode('gyro', 0, 'all'); }
+  else if (k === 'cmp') { S.cmp = v; setMode('compass', 2, S.mode === 'compass' ? S.view : 'compass'); }
+  else if (k === 'hemi') { S.hemi = v; setMode('compass', 2, S.view); }
+  else if (k === 'mlat') { S.mlat = +v; setMode('compass', S.t, S.view); }
+  S.play = true; syncUi();
+}
+
+/* ---- 70-start.js ---- */
+// Start: Teil wählen, Zeit, Kameras, Anzeigen (oben rechts, Verläufe, Ereignisse), Bedienung, hell/dunkel, Grösse, Bildschleife.
+
+/* ---------- Teil und Zeit ---------- */
+const runT = () => S.mode === 'pitot' ? PS.T : S.mode === 'gyro' ? GY[S.gy].T : CMP[S.cmp].T;
+let uiDirty = true, lastPanel = 0;
+function setMode(m, t, view) {
+  S.mode = m || S.mode;
+  if (S.mode === 'pitot') psRecompute(); else if (S.mode === 'compass') cmpRecompute();
+  GP.visible = S.mode === 'pitot'; GG.visible = S.mode === 'gyro'; GC.visible = S.mode === 'compass';
+  buildViews(); setTime(t || 0); placeAll(0); go(view || 'all');
+  evBuilt = null; changed();
+}
+function setTime(t) { S.t = clamp(t, 0, runT()); psFaceT = -1; changed(); }
+function changed() { uiDirty = true; dirty = true; lastPanel = 0; }
+
+/* ---------- Kameras ---------- */
+const VIEWS = {
+  pitot: [['all', 'Overview', 'All'], ['inst', 'Instruments', 'Instr.'], ['pitot', 'Pitot tube', 'Pitot'], ['static', 'Static port', 'Static']],
+  gyroStand: [['all', 'Overview', 'All'], ['front', 'From the front', 'Front'], ['above', 'From above', 'Above']],
+  gyroPlane: [['all', 'Overview', 'All'], ['behind', 'From behind', 'Behind'], ['above', 'From above', 'Above']],
+  gyroEarth: [['all', 'Overview', 'All'], ['spot', 'Close-up', 'Close']],
+  compass: [['all', 'Overview', 'All'], ['compass', "Pilot's view", 'Pilot'], ['earth', 'Earth field', 'Earth']],
+};
+const VIEWS_OF = () => S.mode === 'pitot' ? VIEWS.pitot : S.mode === 'compass' ? VIEWS.compass : S.gy === 'earth' ? VIEWS.gyroEarth : /rigid|prec/.test(S.gy) ? VIEWS.gyroStand : VIEWS.gyroPlane;
+function buildViews() {
+  const L = VIEWS_OF(), key = L.map(v => v[0]).join();
+  const seg = $('#camSeg'); if (seg._k === key) return; seg._k = key;
+  seg.innerHTML = L.map(([v, w, s]) => `<button type="button" data-v="${v}"><span class="w">${w}</span><span class="s">${s}</span></button>`).join('');
+  seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
+}
+const V = (x, y, z) => new T.Vector3(x, y, z);
+function camPose(id) {
+  const f = matchMedia('(max-width:820px)').matches ? 1.25 : 1, far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
+  if (S.mode === 'pitot') {
+    const P = { all: [V(0.6, 0.9, 0), V(6, 5.5, 21)], inst: [V(0, 3.0, 0), V(1.8, 3.9, 11)], pitot: [V(3.9, -3.4, 0.7), V(6.6, -2.4, 5.4)], static: [V(0.6, -1.3, 1.5), V(2.6, -0.4, 6.4)],
+      asi: [V(-3.3, 3.0, 0), V(-2.2, 3.5, 5.4)], alt: [V(0, 3.0, 0), V(1.1, 3.5, 5.4)], vsi: [V(3.4, 2.9, 0), V(4.8, 3.4, 5.6)] }[id] || [V(0.6, 0.9, 0), V(6, 5.5, 21)];
+    return far(P[0], P[1]);
+  }
+  if (S.mode === 'gyro') {
+    if (S.gy === 'earth') {
+      EP.updateWorldMatrix(true, false); const p = EP.getWorldPosition(V(0, 0, 0)), n = p.clone().normalize();
+      if (id === 'spot') return far(p, p.clone().addScaledVector(n, 6.5).add(V(0, 2.2, 0)));
+      return far(V(0, 0.8, 0), n.clone().multiplyScalar(17).add(V(0, 3, 0)));
+    }
+    if (/rigid|prec/.test(S.gy)) return far(V(0, 0, 0), { all: V(8.5, 5, 11.5), front: V(0.5, 1, 13.5), above: V(0.3, 14, 1.5) }[id] || V(8.5, 5, 11.5));
+    return far(V(0, 0, 0), { all: V(-11, 7, 13), behind: V(-15.5, 3.5, 0.8), above: V(0.4, 18, 1) }[id] || V(-11, 7, 13));
+  }
+  if (id === 'earth') return far(V(-6.2, 0.9, -1.5), V(-5.6, 2.4, 5.5));
+  if (id === 'compass') { const h = ((cmpLast ? cmpLast.hd : CMP[S.cmp].h0)) * DEG, b = V(-Math.sin(h), 0, Math.cos(h)); return far(V(0, 0.2, 0), V(0, 1.7, 0).addScaledVector(b, 9.5)); }
+  return far(V(0.4, 0.4, 0), V(2.5, 5, 14.5));
+}
+let tw = null;
+// Kamera dreht um die senkrechte Achse durch den Ursprung mit (Erde dreht sich, Kompass im Flugzeug dreht sich)
+const _yq = new T.Quaternion(), _Y = new T.Vector3(0, 1, 0);
+function yawFollow(da) {
+  if (!da) return; _yq.setFromAxisAngle(_Y, da);
+  camera.position.applyQuaternion(_yq); controls.target.applyQuaternion(_yq);
+  if (tw) for (const k of ['p0', 't0', 'p1', 't1']) tw[k].applyQuaternion(_yq);
+  dirty = true;
+}
+function go(id, instant) {
+  S.view = id; const c = camPose(id);
+  $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === id));
+  if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); tw = null; dirty = true; return; }
+  tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: c.p, t1: c.t, s: performance.now(), d: 1000 };
+}
+
+/* ---------- Werte oben rechts ---------- */
+const hudTab = $('#hudTab'), hudCv = $('#hudCv');
+function row(n, a, b, bad) { return `<tr><td>${n}</td><td>${a}</td><td class="${bad ? 'bad' : 'ok'}">${b}</td></tr>`; }
+function hudHtml() {
+  if (S.mode === 'pitot' && psLast) {
+    const r = psLast;
+    return '<tr><th></th><th>True</th><th>Shown</th></tr>' + row('Airspeed', fmt(r.kt) + ' kt', fmt(r.ias) + ' kt', Math.abs(r.ias - r.kt) > 3) +
+      row('Altitude', fmt(r.h) + ' ft', fmt(Math.round(r.hInd / 10) * 10) + ' ft', Math.abs(r.hInd - r.h) > 30) + row('Vertical speed', sgn(Math.round(r.vs / 10) * 10), sgn(Math.round(r.vsInd / 10) * 10), Math.abs(r.vsInd - r.vs) > 300);
+  }
+  if (S.mode === 'compass' && cmpLast) {
+    const r = cmpLast;
+    return '<tr><th></th><th>True</th><th>Compass</th></tr>' + row('Magnetic heading', hdg(r.hd), hdg(r.ind), Math.abs(r.err) > 2) +
+      `<tr><td>Error</td><td></td><td class="${Math.abs(r.err) > 2 ? 'bad' : 'ok'}">${Math.abs(r.err) < 0.5 ? '0°' : (r.err > 0 ? '+' : '−') + Math.abs(Math.round(r.err)) + '°'}</td></tr>` +
+      `<tr><td>Dip here</td><td></td><td>${Math.abs(Math.round(CMR.dip))}°</td></tr>`;
+  }
+  return '';
+}
+const GY_INTRO = {
+  rigid: 'A rotor in two gimbals on a stand. The stand tilts and turns. Watch the spin axis (magenta) with the rotor spinning and stopped.',
+  prec: 'The same gyro. A force pushes the top of the rotor towards you. Watch where the spin axis goes.',
+  ai: 'An aircraft banks left and right, then pitches up. Inside, the gyro of the attitude indicator keeps its spin axis vertical.',
+  di: 'An aircraft turns right to 090° and back to 000°. The gyro of the heading indicator keeps its spin axis horizontal and pointing the same way.',
+  turn: 'An aircraft flies straight, then turns at rate one, at rate two, and at rate one to the left. The gimbal of the rate gyro tilts against its springs.',
+  earth: 'A heading indicator stands still on the ground for 24 hours (1 s in the model = 1 hour). The gyro keeps its direction in space while the Earth turns.',
+};
+function gyCaption() {
+  const g = gyState || {};
+  if (S.gy === 'rigid') return S.spin ? 'Spinning: the spin axis keeps its direction in space while the stand moves.' : 'Stopped: the rotor turns with the stand. No rigidity.';
+  if (S.gy === 'prec') return S.t < 2.5 ? 'Wait for the push …' : S.spin ? 'Pushed at the top, the spinning rotor turns sideways: the force acts 90° further on.' : 'Pushed at the top, the stopped rotor simply tilts where it is pushed.';
+  if (S.gy === 'ai') return `Bank ${Math.abs(Math.round(g.bank || 0))}° ${g.bank > 0.5 ? 'right' : g.bank < -0.5 ? 'left' : ''} · pitch ${Math.round(g.pitch || 0)}° ${g.pitch > 0.5 ? 'up' : ''}`.replace(/\s+·/, ' ·');
+  if (S.gy === 'di') return `Heading ${hdg(g.h || 0)}: the card is held by the gyro, the aircraft turns round it.`;
+  if (S.gy === 'turn') { const r = Math.abs(g.r || 0); return r < 0.3 ? 'Straight: the gimbal stands upright, the needle is in the middle.' : `Turning ${g.r > 0 ? 'right' : 'left'} at ${r.toFixed(1)}°/s${Math.abs(r - 3) < 0.3 ? ' = rate one' : Math.abs(r - 6) < 0.3 ? ' = rate two' : ''}.`; }
+  if (S.gy === 'earth') { const h = Math.floor(S.t), d = earthDrift(S.lat, S.t); return `After ${h} h at ${Math.abs(S.lat)}° ${S.lat >= 0 ? 'N' : 'S'}: drift ${Math.abs(d).toFixed(0)}° ${d >= 0 ? 'clockwise' : 'anticlockwise'} (${Math.abs(15 * Math.sin(S.lat * DEG)).toFixed(1)}°/h). The heading indicator reads ${hdg(-d)} instead of 360°.`; }
+  return '';
+}
+
+/* ---------- Zifferblätter der Kreiselinstrumente (2D) ---------- */
+function drawGyroFace(cvs) {
+  const g = cvs.getContext('2d'), W = cvs.width, s = W / 600, st = gyState || {};
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W); g.setTransform(s, 0, 0, s, 0, 0);
+  const R = 285; g.save(); g.beginPath(); g.arc(300, 300, R, 0, TAU); g.clip();
+  g.fillStyle = '#151b24'; g.fillRect(0, 0, 600, 600);
+  const txt = (t, x, y, sz, c, w) => { g.fillStyle = c || '#f4f6fa'; g.font = `${w || 700} ${sz}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y); };
+  if (S.gy === 'ai') {
+    g.save(); g.translate(300, 300); g.rotate(-(st.bank || 0) * DEG); const py = (st.pitch || 0) * 6;
+    g.fillStyle = '#2f7fd6'; g.fillRect(-500, -900 + py, 1000, 900); g.fillStyle = '#8a5a2b'; g.fillRect(-500, py, 1000, 900);
+    g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.moveTo(-500, py); g.lineTo(500, py); g.stroke();
+    g.lineWidth = 3; for (const p of [-20, -10, 10, 20]) { const w = Math.abs(p) === 10 ? 70 : 110; g.beginPath(); g.moveTo(-w, py - p * 6); g.lineTo(w, py - p * 6); g.stroke(); }
+    g.restore();
+    g.save(); g.translate(300, 300); g.rotate(-(st.bank || 0) * DEG); g.strokeStyle = '#fff'; g.lineWidth = 5;
+    for (const a of [-60, -30, -20, -10, 10, 20, 30, 60]) { g.save(); g.rotate(a * DEG); g.beginPath(); g.moveTo(0, -R + 6); g.lineTo(0, -R + (Math.abs(a) % 30 === 0 ? 46 : 30)); g.stroke(); g.restore(); }
+    g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, -R + 8); g.lineTo(-14, -R + 34); g.lineTo(14, -R + 34); g.fill(); g.restore();
+    g.fillStyle = '#ffc233'; g.beginPath(); g.moveTo(300, 50); g.lineTo(286, 76); g.lineTo(314, 76); g.fill();
+    g.strokeStyle = '#ffc233'; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.moveTo(170, 300); g.lineTo(255, 300); g.lineTo(285, 325); g.lineTo(300, 300); g.lineTo(315, 325); g.lineTo(345, 300); g.lineTo(430, 300); g.stroke();
+    g.fillStyle = '#ffc233'; g.beginPath(); g.arc(300, 300, 9, 0, TAU); g.fill();
+  } else if (S.gy === 'di' || S.gy === 'earth' || S.gy === 'rigid' || S.gy === 'prec') {
+    const h = S.gy === 'di' ? (st.h || 0) : S.gy === 'earth' ? -(st.d || 0) : 0;
+    g.save(); g.translate(300, 300); g.rotate(-h * DEG); g.strokeStyle = '#f4f6fa';
+    for (let v = 0; v < 360; v += 5) { g.save(); g.rotate(v * DEG); g.lineWidth = v % 10 ? 2 : 4; g.beginPath(); g.moveTo(0, -R + 6); g.lineTo(0, -R + (v % 30 === 0 ? 46 : v % 10 ? 22 : 32)); g.stroke();
+      if (v % 30 === 0) { const t = v === 0 ? 'N' : v === 90 ? 'E' : v === 180 ? 'S' : v === 270 ? 'W' : String(v / 10); txt(t, 0, -R + 82, /[NESW]/.test(t) ? 52 : 44, t === 'N' ? '#ff8a95' : '#f4f6fa', 800); }
+      g.restore(); }
+    g.restore();
+    g.fillStyle = '#ffc233'; g.beginPath(); g.moveTo(300, 18); g.lineTo(284, 52); g.lineTo(316, 52); g.fill();
+    g.strokeStyle = '#ffc233'; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(300, 210); g.lineTo(300, 390); g.moveTo(230, 290); g.lineTo(370, 290); g.moveTo(265, 375); g.lineTo(335, 375); g.stroke();
+    txt(hdg(h), 300, 452, 40, '#ffc233', 800);
+  } else if (S.gy === 'turn') {
+    const r = st.r || 0, a = clamp(r / 3, -2.2, 2.2) * 22 * DEG;
+    g.strokeStyle = '#f4f6fa'; g.lineWidth = 10;
+    for (const m of [-22, 0, 22]) { g.save(); g.translate(300, 300); g.rotate(m * DEG); g.beginPath(); g.moveTo(0, -R + 10); g.lineTo(0, -R + 70); g.stroke(); g.restore(); }
+    txt('L', 165, 140, 44); txt('R', 435, 140, 44); txt('2 MIN', 300, 400, 34); txt('TURN', 300, 210, 26, '#8fa0bc', 700);
+    g.save(); g.translate(300, 300); g.rotate(a); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-9, 60); g.lineTo(-6, -R + 40); g.lineTo(0, -R + 20); g.lineTo(6, -R + 40); g.lineTo(9, 60); g.fill(); g.restore();
+    g.fillStyle = '#2a313c'; g.beginPath(); g.arc(300, 300, 24, 0, TAU); g.fill();
+    // Kugel (Libelle): koordiniert, also in der Mitte
+    g.fillStyle = '#0b0f16'; g.strokeStyle = '#8fa0bc'; g.lineWidth = 3; g.beginPath(); g.roundRect ? g.roundRect(170, 455, 260, 50, 25) : g.rect(170, 455, 260, 50); g.fill(); g.stroke();
+    g.fillStyle = '#e8eef7'; g.beginPath(); g.arc(300, 480, 20, 0, TAU); g.fill(); g.strokeStyle = '#8fa0bc'; g.beginPath(); g.moveTo(272, 455); g.lineTo(272, 505); g.moveTo(328, 455); g.lineTo(328, 505); g.stroke();
+  }
+  g.restore();
+  g.strokeStyle = '#2a313c'; g.lineWidth = 14; g.beginPath(); g.arc(300, 300, R + 4, 0, TAU); g.stroke();
+}
+
+/* ---------- Verläufe ---------- */
+function chartBase(cv) { const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); const cs = getComputedStyle(document.documentElement); return { g, ink: cs.getPropertyValue('--ar-text').trim() || TH.ink, muted: cs.getPropertyValue('--ar-muted').trim() || TH.muted, grid: cs.getPropertyValue('--ar-border').trim() || TH.grid }; }
+function drawPsChart() {
+  const cvs = $('#psChart'), { g, ink, muted, grid } = chartBase(cvs), W = cvs.width, H = cvs.height, L = 64, Rr = 14, lanes = [['Airspeed (kt)', 'kt', 'ias', 0, 220], ['Altitude (ft)', 'h', 'hInd', 3800, 5200], ['Vertical speed (ft/min)', 'vs', 'vsInd', -2200, 2200]];
+  const lh = (H - 30) / 3, X = t => L + t / PS.T * (W - L - Rr);
+  g.font = `600 13px ${FONT}`;
+  lanes.forEach(([n, a, b, lo, hi], i) => {
+    const y0 = 10 + i * lh, y1 = y0 + lh - 22, Y = v => y1 - (clamp(v, lo, hi) - lo) / (hi - lo) * (y1 - y0 - 18);
+    g.fillStyle = muted; g.textAlign = 'left'; g.fillText(n, L, y0 + 10);
+    g.strokeStyle = grid; g.lineWidth = 1; g.beginPath(); for (const v of [lo, (lo + hi) / 2, hi]) { g.moveTo(L, Y(v)); g.lineTo(W - Rr, Y(v)); } g.stroke();
+    g.textAlign = 'right'; g.font = `500 11px ${FONT}`; for (const v of [lo, (lo + hi) / 2, hi]) g.fillText(fmt(v), L - 6, Y(v) + 4); g.font = `600 13px ${FONT}`;
+    const line = (k, c, w, dash) => { g.strokeStyle = c; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); PSR.R.forEach((r, j) => { if (j % 10) return; const x = X(r.t), y = Y(r[k]); j ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]); };
+    line(a, muted, 2, [6, 5]); line(b, C.mag, 2.6);
+  });
+  g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(S.t), 6); g.lineTo(X(S.t), H - 26); g.stroke();
+  g.fillStyle = muted; g.textAlign = 'center'; g.font = `500 11px ${FONT}`; for (let t = 0; t <= PS.T; t += 25) g.fillText(t + ' s', X(t), H - 8);
+  if (S.fault !== 'none') { g.fillStyle = 'rgba(224,54,75,.12)'; g.fillRect(X(PS.tF), 6, 2, H - 32); }
+}
+function drawCmpChart() {
+  const cvs = $('#cmpChart'), { g, ink, muted, grid } = chartBase(cvs), W = cvs.width, H = cvs.height, L = 58, Rr = 14, h0 = CMP[S.cmp].h0;
+  const un = v => { let d = wrap180(v - h0); if (/^turn/.test(S.cmp) && d < -60) d += 360; return d; };
+  let lo = 1e9, hi = -1e9; for (const r of CMR.R) { lo = Math.min(lo, un(r.hd), un(r.ind)); hi = Math.max(hi, un(r.hd), un(r.ind)); }
+  lo = Math.floor((lo - 5) / 10) * 10; hi = Math.ceil((hi + 5) / 10) * 10;
+  const X = t => L + t / CMR.T * (W - L - Rr), Y = v => H - 30 - (v - lo) / (hi - lo) * (H - 46);
+  const step = hi - lo > 80 ? 30 : 10;
+  g.strokeStyle = grid; g.lineWidth = 1; g.font = `500 11px ${FONT}`; g.fillStyle = muted; g.textAlign = 'right';
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - Rr, Y(v)); g.stroke(); g.fillText(hdg(h0 + v), L - 6, Y(v) + 4); }
+  const line = (k, c, w, dash) => { g.strokeStyle = c; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); CMR.R.forEach((r, j) => { if (j % 4) return; const x = X(r.t), y = Y(un(r[k])); j ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]); };
+  line('hd', muted, 2, [6, 5]); line('ind', C.mag, 2.6);
+  g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(S.t), 6); g.lineTo(X(S.t), H - 26); g.stroke();
+  g.textAlign = 'center'; for (let t = 0; t <= CMR.T; t += 10) g.fillText(t + ' s', X(t), H - 8);
+}
+
+/* ---------- Ereignisse ---------- */
+let evBuilt = null;
+function cmpEvents() {
+  const R = CMR.R, at = t => R[clamp(Math.round(t / 0.05), 0, R.length - 1)], E = [], c = CMP[S.cmp], hemi = S.hemi === 'N' ? 'northern' : 'southern';
+  if (/^turn/.test(S.cmp)) {
+    const card = S.cmp === 'turnN' ? 0 : 180; let tc = 0; for (const r of R) if (Math.abs(wrap180(r.hd - card)) < 1.6) { tc = r.t; break; }
+    E.push({ t: 0, b: `Straight on ${hdg(c.h0)}`, s: 'Steady flight: the compass is right.' });
+    E.push({ t: 4, b: 'Rate one turn to the right', s: 'The bank swings the magnet system sideways.' });
+    const r = at(tc), lead = wrap180(r.ind - r.hd);
+    E.push({ t: tc, b: `Passing ${hdg(card)}`, s: `The compass shows ${hdg(r.ind)}: it ${lead > 0 ? 'leads' : 'lags'} by ${Math.abs(Math.round(lead))}° (${hemi} hemisphere).` });
+    E.push({ t: 45, b: `Rolled out on ${hdg(c.h0 + 120)}`, s: 'After a few seconds of swinging the compass is right again.' });
+  } else {
+    const dec = S.cmp === 'decE', r = at(12), d = wrap180(r.ind - r.hd);
+    E.push({ t: 0, b: `Straight on ${hdg(c.h0)}`, s: 'Steady speed: the compass is right.' });
+    E.push({ t: 4, b: dec ? 'Slowing down' : 'Speeding up', s: 'The low centre of gravity of the magnet system swings.' });
+    E.push({ t: 12, b: Math.abs(d) < 1 ? 'No error' : `The compass shows ${hdg(r.ind)}`, s: Math.abs(d) < 1 ? 'On north and south there is no acceleration error.' : `An apparent turn towards ${(d < 0) === (c.h0 === 90) ? 'north' : 'south'}, although the aircraft flies straight.` });
+    E.push({ t: 18, b: 'Steady speed again', s: 'The magnet system settles, the compass is right.' });
+  }
+  return E;
+}
+function evList(el, E) {
+  el.innerHTML = E.map(e => `<button type="button" class="ev" data-t="${e.t}"><span>${Math.round(e.t)} s</span><b>${e.b}</b><small>${e.s || ''}</small></button>`).join('');
+  el.querySelectorAll('.ev').forEach(b => b.addEventListener('click', () => { setTime(+b.dataset.t); S.play = true; syncUi(); }));
+}
+function markEv(el) { let last = null; el.querySelectorAll('.ev').forEach(b => { b.classList.remove('now'); if (+b.dataset.t <= S.t + 1e-6) last = b; }); if (last) last.classList.add('now'); }
+
+/* ---------- Ansage oben links ---------- */
+const callEl = $('#call');
+function updCall() {
+  let c = null;
+  if (S.mode === 'pitot' && PSR) { for (const e of PSR.ev) if (e.t <= S.t && S.t - e.t < 7 && e.k === 'fault') c = { k: 'red', s: 'Failure', b: e.b }; }
+  if (S.mode === 'gyro' && S.gy === 'prec' && gyState.pushing) c = { k: 'amber', s: 'Push', b: S.spin ? 'Force on top, the axis turns sideways' : 'Force on top, the rotor tilts' };
+  const key = c ? c.k + c.b : '';
+  if (callEl._k === key) return; callEl._k = key;
+  callEl.className = c ? 'on ' + c.k : ''; callEl.innerHTML = c ? `<small>${c.s}</small><b>${c.b}</b>` : '';
+}
+
+/* ---------- Bedienung ---------- */
+const sw = (id, k, fn) => { const e = $(id); e.addEventListener('change', () => { S[k] = e.checked; if (fn) fn(); changed(); syncUi(); }); };
+sw('#lblBtn', 'labels'); sw('#flowBtn', 'flow'); sw('#spinBtn', 'spin', () => setTime(S.gy === 'prec' ? 1 : S.t));
+$$('#faultSeg [data-f]').forEach(b => b.addEventListener('click', () => act('fault:' + b.dataset.f)));
+$$('#gySeg [data-g]').forEach(b => b.addEventListener('click', () => act('gy:' + b.dataset.g)));
+$$('#cmpSeg [data-c]').forEach(b => b.addEventListener('click', () => act('cmp:' + b.dataset.c)));
+$$('#hemiSeg [data-h]').forEach(b => b.addEventListener('click', () => act('hemi:' + b.dataset.h)));
+$('#latSl').addEventListener('input', e => { S.lat = +e.target.value; changed(); syncUi(); });
+$('#mlatSl').addEventListener('input', e => { S.mlat = +e.target.value; cmpRecompute(); evBuilt = null; changed(); syncUi(); });
+const PLAY_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+function togglePlay() { if (!S.play && S.t >= runT() - 0.05) setTime(0); S.play = !S.play; syncUi(); }
+$('#playBtn').addEventListener('click', togglePlay);
+$('#restartBtn').addEventListener('click', () => { setTime(0); S.play = true; syncUi(); });
+const tSl = $('#tSl');
+tSl.addEventListener('input', () => { S.play = false; setTime(+tSl.value); syncUi(); });
+document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|BUTTON|TEXTAREA|SELECT/.test(e.target.tagName)) { togglePlay(); e.preventDefault(); } });
+function setOut(id, v) { const e = $(id); if (e.textContent !== v) e.textContent = v; }
+const tTxt = () => S.mode === 'gyro' && S.gy === 'earth' ? Math.floor(S.t + 1e-6) + ' h' : Math.floor(S.t + 1e-6) + ' s';
+function syncUi() {
+  $('#lblBtn').checked = S.labels; $('#flowBtn').checked = S.flow; $('#spinBtn').checked = S.spin;
+  $$('#faultSeg [data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.fault));
+  $$('#gySeg [data-g]').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === S.gy));
+  $$('#cmpSeg [data-c]').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === S.cmp));
+  $$('#hemiSeg [data-h]').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === S.hemi));
+  $('#gySpinBox').hidden = !/rigid|prec/.test(S.gy); $('#gyLatBox').hidden = S.gy !== 'earth';
+  $('#latSl').value = S.lat; setOut('#latOut', Math.abs(S.lat) + '° ' + (S.lat > 0 ? 'N' : S.lat < 0 ? 'S' : '') + ' · ' + Math.abs(15 * Math.sin(S.lat * DEG)).toFixed(1) + '° per hour');
+  $('#mlatSl').value = S.mlat; setOut('#mlatOut', S.mlat + '° · dip ' + Math.abs(Math.round(dipOf(S.mlat))) + '°');
+  $('#gyFaceH').hidden = $('#gyFace').hidden = /rigid|prec/.test(S.gy);
+  setOut('#gyFaceH', { ai: 'Attitude indicator', di: 'Heading indicator', turn: 'Turn indicator', earth: 'Heading indicator on the ground' }[S.gy] || '');
+  setOut('#gyIntro', GY_INTRO[S.gy]);
+  $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
+  tSl.max = runT(); tSl.value = S.t; setOut('#tOut', tTxt());
+  const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play');
+  setOut('#hudT', S.mode === 'pitot' ? 'Instruments: ' + FAULTS[S.fault].n : S.mode === 'gyro' ? GY[S.gy].n : 'Magnetic compass · ' + (S.hemi === 'N' ? 'north' : 'south'));
+  uiDirty = true; lastPanel = 0;
+}
+function buildInfo() {
+  const sp = [['Total pressure', 'static + dynamic'], ['Dynamic pressure', '½ ρ V²'], ['VSI lag', 'a few seconds'], ['Rate one turn', '3°/s · 2 min for 360°'],
+    ['Apparent drift', '15° × sin(latitude) per hour'], ['At 47° N', `${(15 * Math.sin(47 * DEG)).toFixed(1)}° per hour`], ['Align the DI', 'every 10 to 15 min'], ['Dip around Zurich', 'about 63°'],
+    ['Acceleration error', 'ANDS (north)'], ['Turning error', 'UNOS (north)']];
+  $('#specs').innerHTML = sp.map(([a, b]) => `<li><b>${b}</b><span>${a}</span></li>`).join('');
+}
+
+/* ---------- Grösse ---------- */
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; uiDirty = true;
+}
+window.addEventListener('resize', resize);
+new MutationObserver(() => { applyTheme(); changed(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(); changed(); });
+
+/* ---------- Bildschleife ---------- */
+function placeAll(dt) {
+  if (S.mode === 'pitot') { psPlace(dt); psFaces(); }
+  else if (S.mode === 'gyro') gyPlace(dt);
+  else cmpPlace();
+}
+let last = performance.now(), lastUi = 0, faceT = -1;
+function drawPanels(now) {
+  if (now - lastPanel < (S.play ? 120 : 400)) return; lastPanel = now;
+  if (S.mode === 'pitot' && !$('[data-panel=pitot]').hidden) { drawPsChart(); const e = $('#psEv'); if (evBuilt !== 'p' + S.fault) { evBuilt = 'p' + S.fault; evList(e, PSR.ev.map(x => ({ t: x.t, b: x.b, s: x.s }))); } markEv(e); }
+  if (S.mode === 'gyro' && !$('[data-panel=gyro]').hidden) { if (!$('#gyFace').hidden) drawGyroFace($('#gyFace')); setOut('#gyCap', gyCaption()); }
+  if (S.mode === 'compass' && !$('[data-panel=compass]').hidden) { drawCmpChart(); const e = $('#cmpEv'), k = 'c' + S.cmp + S.hemi + S.mlat; if (evBuilt !== k) { evBuilt = k; evList(e, cmpEvents()); } markEv(e); }
+}
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = clamp((now - last) / 1000, 0, 0.1); last = now;
+  if (S.play) { S.t = Math.min(runT(), S.t + dt); if (S.t >= runT()) { S.play = false; syncUi(); } dirty = true; }
+  if (S.mode === 'pitot' || S.mode === 'gyro' && S.play) dirty = true; // Luft in den Leitungen, Läufer drehen
+  placeAll(dt);
+  if (tw) {
+    const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e);
+    if (u >= 1) tw = null; dirty = true;
+  }
+  // Sicht des Piloten: Kamera sitzt fest hinter dem Kompass und dreht mit dem Flugzeug
+  controls.enabled = !(S.mode === 'compass' && S.view === 'compass');
+  if (!controls.enabled && !tw) { const c = camPose('compass'); if (c.p.distanceToSquared(camera.position) > 1e-8) { camera.position.copy(c.p); controls.target.copy(c.t); camera.lookAt(c.t); dirty = true; } }
+  else if (controls.update()) dirty = true;
+  if (now - lastUi > 200 || uiDirty) {
+    lastUi = now; uiDirty = false;
+    const hh = hudHtml(); if (hudTab._h !== hh) { hudTab._h = hh; hudTab.innerHTML = hh; } hudTab.hidden = !hh;
+    const face = S.mode === 'gyro' && !/rigid|prec/.test(S.gy); hudCv.hidden = !face;
+    $('#hud').classList.toggle('empty', !hh && !face && matchMedia('(max-width:820px)').matches);
+    if (face && faceT !== S.t) { faceT = S.t; drawGyroFace(hudCv); }
+    setOut('#hudCap', S.mode === 'gyro' ? gyCaption() : S.mode === 'pitot' ? (PS_PHASES.filter(p => p[0] <= S.t).pop() || [0, ''])[1] : (CMP[S.cmp].n));
+    setOut('#tOut', tTxt());
+    if (document.activeElement !== tSl) tSl.value = S.t;
+    dirty = true;
+  }
+  if (dirty) { renderer.render(scene, camera); updLabels(); dirty = false; }
+  updCall();
+  if (callEl.classList.contains('on')) $('#hint').classList.add('gone');
+  drawPanels(now);
+}
+
+/* ---------- Start ---------- */
+buildLessons(); buildInfo(); applyTheme();
+const TAB_MODE = { pitot: 'pitot', gyro: 'gyro', compass: 'compass' };
+Rahmen.init({ onTab: n => { if (TAB_MODE[n] && S.mode !== TAB_MODE[n]) { setMode(TAB_MODE[n], 0, 'all'); S.play = true; } syncUi(); }, onLayout: resize });
+setMode('pitot', 0, 'all'); resize(); syncUi(); go('all', true);
+$('#load').classList.add('done');
+setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
+requestAnimationFrame(tick);
+window.INSTR = { S, go, act, openLesson, setMode, setTime, syncUi, camera, controls, get PSR() { return PSR; }, get CMR() { return CMR; } };
+
+})();
+</script>
+</body>
+</html>
