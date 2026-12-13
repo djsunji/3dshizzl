@@ -25,6 +25,8 @@ const CKBULK = E.pickables.filter(o => o.userData.pid === 'bulk');
 const BINS = E.pickables.filter(o => o.userData.pid === 'bins');
 const BIN_GLASS = E.M.bin.clone(); BIN_GLASS.transparent = true; BIN_GLASS.opacity = 0.22; BIN_GLASS.depthWrite = false;
 function binsGlass(on) { for (const b of BINS) b.material = on ? BIN_GLASS : E.M.bin; }
+const MONUMENTS = E.pickables.filter(o => o.userData.pid === 'galley' || o.userData.pid === 'lav');
+function monumentsShow(on) { for (const o of MONUMENTS) o.visible = on; }
 function cockpitOpen(on) { for (const o of CKBULK) o.visible = !on; }
 ACF.traverse(o => { if (o.isSprite || (o.userData && o.userData.kind === 'beam')) o.visible = false; });
 // Haut durchsichtig
@@ -276,7 +278,7 @@ function placeMasks(d, t, focusRow, pull, bag) {
     let v = m.top.clone(); v.y -= drop;
     const sw = 0.025 * Math.sin(t * 1.7 + m.ph) * (1 - (m.k === focusRow ? pull : 0));
     v.x += sw; v.z += sw * 0.5;
-    if (m.k === focusRow && m.j < 2 && pull > 0) { const face = P(m.r.X + 0.19, 4.17, m.r.sd * (0.5 + m.j * 0.45)); v.lerp(face, smooth(pull, 0, 1)); }
+    if (m.k === focusRow && m.j < 2 && pull > 0) { const face = P(m.r.X + 0.2, 4.27, m.r.sd * (0.5 + m.j * 0.45)); v.lerp(face, smooth(pull, 0, 1)); }
     _q.setFromAxisAngle(V(0, 0, 1), m.k === focusRow && m.j < 2 ? smooth(pull, 0, 1) * 90 * DEG : 0);
     _sc.set(1, 1, 1); _m4.compose(v, _q, _sc); MASKS.cup.setMatrixAt(i, _m4);
     const b = m.k === focusRow ? bag : 0.25; _v.copy(v).add(V(0, -0.075, 0)); _sc.set(1 + b * 0.25, 0.8 + b * 0.6, 1 + b * 0.25); _m4.compose(_v, _q.identity(), _sc); MASKS.bag.setMatrixAt(i, _m4);
@@ -356,12 +358,12 @@ const CREW = { masks: [], pilots: [] };
     mesh(new T.BoxGeometry(0.06, 0.004, 0.03), mStd('#f2a516', { roughness: 0.4 }), box, [0.05, 0.068, 0.03]);
     // Maske: Mund-Nasen-Schale, aufblasbares Kopfgeschirr (rot), Schlauch
     const m = new T.Group(); ACF.add(m);
-    const cup = mesh(new T.SphereGeometry(0.075, 18, 12, 0, TAU, 0, Math.PI / 2), mStd('#2d3239', { roughness: 0.5, side: T.DoubleSide }), m, [0, 0, 0], [0, 0, -Math.PI / 2]);
+    const cup = mesh(new T.SphereGeometry(0.06, 18, 12, 0, TAU, 0, Math.PI / 2), mStd('#59626e', { roughness: 0.5, side: T.DoubleSide }), m, [0, 0, 0], [0, 0, -Math.PI / 2]);
     mesh(new T.CylinderGeometry(0.03, 0.03, 0.05, 14), mStd('#e3e6ea', { metalness: 0.4, roughness: 0.4 }), m, [0.07, -0.02, 0], [0, 0, Math.PI / 2]);
-    const harness = new T.Group(); m.add(harness);
+    const harness = new T.Group(); harness.position.set(-0.125, 0.03, 0); m.add(harness);
     const hm = mStd('#d8262e', { roughness: 0.45 });
-    mesh(new T.TorusGeometry(0.115, 0.014, 8, 32, Math.PI * 1.3), hm, harness, [-0.11, 0.03, 0], [Math.PI / 2, 0, Math.PI * 0.35]);
-    mesh(new T.TorusGeometry(0.11, 0.014, 8, 32, Math.PI), hm, harness, [-0.1, 0.06, 0], [0, 0, Math.PI * 0.62]);
+    mesh(new T.TorusGeometry(0.1, 0.016, 8, 36, Math.PI * 1.3), hm, harness, [0, -0.01, 0], [Math.PI / 2, 0, Math.PI * 0.35]);
+    mesh(new T.TorusGeometry(0.108, 0.016, 8, 36, Math.PI * 0.75), hm, harness, [0, 0, 0], [0, 0, Math.PI * 0.25]);
     const hose = new T.Line(new T.BufferGeometry().setFromPoints(new Array(16).fill(0).map(() => V(0, 0, 0))), new T.LineBasicMaterial({ color: 0x2b3035 })); hose.frustumCulled = false; ACF.add(hose);
     CREW.masks.push({ m, cup, harness, box, door: doorL, hose, z, head: P(2.98, 4.41, z) });
     void cup;
@@ -377,7 +379,7 @@ function placeCrew(on, inflate, show) {
     const p = on < 0.35 ? inBox.clone().lerp(lift, a) : lift.clone().lerp(face, b);
     c.m.position.copy(p); c.m.rotation.set(0, 0, 0);
     c.door.rotation.x = -Math.sign(c.z) * a * 1.4;
-    const s = 0.75 + 0.5 * inflate; c.harness.scale.set(s, s, s); c.harness.visible = on > 0.15;
+    const s = 1 + 0.3 * inflate; c.harness.scale.set(s, s, s); c.harness.visible = on > 0.15;
     const g = c.hose.geometry.attributes.position, A = c.box.position.clone().add(V(-0.05, -0.04, 0)), B = p.clone().add(V(0.08, -0.04, 0));
     for (let i = 0; i < 16; i++) { const u = i / 15; const q = A.clone().lerp(B, u); q.y -= Math.sin(u * Math.PI) * 0.12; g.setXYZ(i, q.x, q.y, q.z); }
     g.needsUpdate = true;

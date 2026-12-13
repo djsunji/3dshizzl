@@ -50,7 +50,7 @@ function decoHole() { return holeInfo(DECO_KIND[S.deco]); }
 const DECO_KIND = { slow: 'seal', rapid: 'window', explosive: 'door' };
 function camPose(id) {
   const f = !phone() ? 1 : S.mode === 'hyp' && id === 'all' ? 1.6 : (id === 'all' && S.mode !== 'oxy') ? 0.95 : 1.35, far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
-  if (S.mode === 'hyp') { const c = HYP.position; if (id === 'bag') return far(c.clone().add(V(3.5, 0.1, 0)), c.clone().add(V(4.4, 1.2, 4.6))); return far(c.clone().add(V(phone() ? 1.7 : 0.9, -0.1, 0)), c.clone().add(V(phone() ? 2.2 : 1.6, 1.3, 6.6))); }
+  if (S.mode === 'hyp') { const c = HYP.position; if (id === 'bag') return far(c.clone().add(V(3.45, -0.35, 0)), c.clone().add(V(5.6, 0.45, 2.7))); return far(c.clone().add(V(phone() ? 1.2 : 1.15, -0.25, 0)), c.clone().add(V(phone() ? 1.4 : 1.25, 1.9, 8.8))); }
   if (S.mode === 'oxy') {
     const r = MASKS.rows[GEN.row];
     if (id === 'gen') { const g = GEN.g.position; return far(g.clone(), g.clone().add(V(0.55, -0.3, 0.95))); }
@@ -98,7 +98,7 @@ const GEN_LB = label('Oxygen generator', 'sodium chlorate core', C.o2, () => GEN
 label('Firing pin', 'pulled by the mask', '#d6246e', () => GEN.g.position.clone().add(V(0.135, -0.05, 0)), () => S.mode === 'oxy' && S.oxy === 'pax' && S.view === 'gen', 2);
 label('Reservoir bag', 'may not inflate', C.mask, () => { const m = MASKS.items[GEN.row * 3]; return P(m.r.X + 0.35, 4.0, m.r.sd * 0.48); }, () => S.mode === 'oxy' && S.oxy === 'pax' && S.t > 6, 3);
 label('Quick-donning mask', 'harness inflates', '#d8262e', () => CREW.masks[0].m.position, () => S.mode === 'oxy' && S.oxy === 'crew', 1);
-const HB = [label('Sea level', '', '#8aa0c4', () => HYP.position.clone().add(V(-1.25, 0.95, 0)), inMode('hyp'), 1), label('', '', '#d6246e', () => HYP.position.clone().add(V(1.25, 0.95, 0)), inMode('hyp'), 1), label('Sealed at sea level', '', '#d6246e', () => HYP.position.clone().add(V(3.55, 0.75, 0)), inMode('hyp'), 2)];
+const HB = [label('Sea level', '', '#8aa0c4', () => HYP.position.clone().add(V(-1.25, 0.95, 0)), inMode('hyp'), 1), label('', '', '#d6246e', () => HYP.position.clone().add(V(1.25, 0.95, 0)), inMode('hyp'), 1), label('Sealed at sea level', '', '#d6246e', () => HYP.position.clone().add(V(3.55, 0.3, 0)), inMode('hyp'), 2)];
 
 /* ---------- Werte oben rechts ---------- */
 const hudTab = $('#hudTab');
@@ -305,7 +305,7 @@ function placeAll(dt) {
   simT += dt;
   const st = state(); cur = st;
   if (st.k === 'press' || st.k === 'deco') {
-    const p = st.p; PAX.forEach(g => g.visible = false); binsGlass(false); cockpitOpen(false);
+    const p = st.p; PAX.forEach(g => g.visible = false); binsGlass(false); cockpitOpen(false); monumentsShow(!(S.mode === 'press' && (S.view === 'ofv' || S.view === 'neg' || S.view === 'aft')));
     placeSky(p.h, true);
     placeOFV(p.ofv); placeSafety(p.relief, p.neg);
     const full = R.orifice(R.CAB.ofv, p.pc, p.po, 295), fl = Math.max(0, p.ofv * full) / Math.max(0.2, p.packs * R.CAB.inflow);
@@ -323,7 +323,7 @@ function placeAll(dt) {
   } else if (st.k === 'oxy') {
     placeSky(10000, true); placeOFV(0.05); placeSafety(0, 0);
     placeFlow(dt, { packs: 0, ofv: 0, relief: 0, show: false }); placeHole('none', 0); placeJet(dt, { kind: 'seal', rush: 0, fog: 0, show: false, t: simT });
-    const paxOn = S.oxy === 'pax'; PAX.forEach(g => g.visible = paxOn); binsGlass(paxOn); cockpitOpen(!paxOn);
+    const paxOn = S.oxy === 'pax'; PAX.forEach(g => g.visible = paxOn); binsGlass(paxOn); cockpitOpen(!paxOn); monumentsShow(true);
     if (S.oxy === 'pax') { const o = oxyPax(); placeMasks(o.drop, simT, GEN.row, o.pull, o.bag); const m = MASKS.items[GEN.row * 3]; placeGen(o.burn, o.on, o.pin, P(m.r.X + 0.35, 4.12, m.r.sd * 0.48)); placeCrew(0, 0, false); }
     else { placeMasks(1, simT, -1, 0, 0); const c = oxyCrew(); placeCrew(c.on, c.inflate, true); placeGen(0, false, 0, GEN.g.position); }
   } else {
