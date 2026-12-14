@@ -95,6 +95,8 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
   .ar-views button{min-height:32px;padding:0 10px}
   .ar-only-m{display:initial}
   .ar-bare .ar-stage{position:relative;top:0;height:calc(100svh - var(--ar-head))}
+  .rl-quiz:not(.ar-bare):not(.bare) .ar-stage{height:24svh;min-height:150px}
+  .rl-quiz .ar-views{display:none}
   .ar-bare .ar-tabs{display:none}
   .ar-bare .ar{padding-bottom:0}
 }
@@ -152,6 +154,10 @@ html,body{overscroll-behavior:none}
 .rl-steps button.done i{background:var(--ar-good)}
 .rl-steps button[aria-current=step]{color:var(--ar-primary)}
 .rl-steps button[aria-current=step] i{background:var(--ar-primary)}
+.rl-steps:has(button:nth-child(8)){gap:4px}
+.rl-steps:has(button:nth-child(8)) button{font-size:11px;letter-spacing:-.2px}
+.rl-steps:has(button:nth-child(10)){gap:3px}
+.rl-steps:has(button:nth-child(10)) button{font-size:10px;letter-spacing:-.3px}
 .rl-body{font-size:14.5px;line-height:1.55;color:var(--ar-text)}
 .rl-body p{margin:10px 0 0}
 .rl-body ul{margin:10px 0 0;padding-left:20px;list-style:disc}
@@ -4674,8 +4680,8 @@ function openLesson(id,p,instant){const l=LES.find(x=>x.id===id);if(!l)return fa
   if(p==null){const r=PROG[id];p=r&&!r.n&&r.p?r.p:0;}
   if(p>=l.st.length)quizStart(instant);else step(p,instant);
   return true;}
-function leaveLesson(){LS.id=null;LS.l=null;lesMode(false);lesV.hidden=true;lesV.innerHTML='';lesL.hidden=false;if(owner==='les'){setHL([]);owner='';hashSet(curView);}lesList();lbarUpd();panelTop();}
-function step(p,instant){const l=LS.l,n=l.st.length;p=clamp(p,0,n-1);LS.p=p;const S=l.st[p];
+function leaveLesson(){quizView(false);LS.id=null;LS.l=null;lesMode(false);lesV.hidden=true;lesV.innerHTML='';lesL.hidden=false;if(owner==='les'){setHL([]);owner='';hashSet(curView);}lesList();lbarUpd();panelTop();}
+function step(p,instant){quizView(false);const l=LS.l,n=l.st.length;p=clamp(p,0,n-1);LS.p=p;const S=l.st[p];
   sceneOf(l,p,instant);const N=nums();
   let h='<div class="rl-scroll">'+lesHead(l)+'<div class="rl-body">';
   if(p===0)h+=`<div class="goals"><b>${EN?'Learning goals':'Lernziele'}</b><ul>${l.z.map(z=>`<li>${z}</li>`).join('')}</ul></div>`;
@@ -4694,7 +4700,9 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function quizStart(instant){const l=LS.l;LS.p=l.st.length;LS.qi=0;LS.ok=0;LS.ans=[];
   if(owner!=='les'||instant)sceneOf(l,l.st.length-1,instant);
   LS.ord=l.q.map(q=>shuffle(q.o.map((_,i)=>i)));quizQ();}
-function quizQ(){const l=LS.l,i=LS.qi,Q=l.q[i],N=nums(),n=l.q.length;
+/* Quiz: on the phone the 3D picture gets smaller, so the question and all answers fit (Dejan 14.12.2026). */
+function quizView(on){if(document.body.classList.contains('rl-quiz')===on)return;document.body.classList.toggle('rl-quiz',on);resize();}
+function quizQ(){quizView(true);const l=LS.l,i=LS.qi,Q=l.q[i],N=nums(),n=l.q.length;
   lesV.innerHTML='<div class="rl-scroll">'+lesHead(l)+`<div class="rl-body"><div class="rl-q"><p>${tx(Q.q,N)}</p>`+
    `<div role="group" aria-label="${EN?'Answers':'Antworten'}">${LS.ord[i].map((oi,j)=>`<button type="button" data-o="${oi}"><span class="oc">${'ABCD'[j]}</span><span>${tx(Q.o[oi],N)}</span></button>`).join('')}</div>`+
    `<div class="rl-why" id="q-fb" aria-live="polite" hidden></div></div></div></div>`+
@@ -4706,7 +4714,7 @@ function answer(oi){const Q=LS.l.q[LS.qi];if(LS.ans[LS.qi]!=null)return;LS.ans[L
   const fb=$('#q-fb');fb.hidden=false;fb.className='rl-why '+(ok?'ok':'bad');fb.innerHTML=`<b>${ok?(EN?'Correct.':'Richtig.'):(EN?'Not quite.':'Leider falsch.')}</b> ${tx(Q.e,nums())}`;
   const nb=$('#q-next');nb.disabled=false;nb.focus({preventScroll:true});
   if(narrow())fb.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});}
-function result(){const l=LS.l,n=l.q.length,k=LS.ok,pass=k/n>=0.75,r=PROG[l.id]||(PROG[l.id]={});
+function result(){quizView(true);const l=LS.l,n=l.q.length,k=LS.ok,pass=k/n>=0.75,r=PROG[l.id]||(PROG[l.id]={});
   r.b=Math.max(k,r.b||0);r.n=n;r.p=0;save();LS.p=l.st.length+1;
   const nx=LES[LES.indexOf(l)+1];
   lesV.innerHTML='<div class="rl-scroll">'+lesHead(l)+`<div class="rl-body"><h3 class="sth">${k} ${EN?'of':'von'} ${n} ${EN?'correct':'richtig'} (${Math.round(k/n*100)} %)</h3>`+
