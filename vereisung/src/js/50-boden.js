@@ -67,15 +67,15 @@ function snowPatch(SS, s0, s1, th, nsn) {
   for (let j = 0; j < ns; j++) for (let i = 0; i < nf; i++) { const a = j * (nf + 1) + i, b = a + 1, c = a + nf + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); if (col.length) g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
-const WSNOW = group(E195.ROOT); WSNOW.visible = false;
+const WSNOW = group(A321.ROOT); WSNOW.visible = false;
 for (const sd of [1, -1]) for (let k = 0; k < NCH; k++) {
-  const s0 = lerp(1.4, 17.2, k / NCH), s1 = lerp(1.4, 17.2, (k + 1) / NCH);
+  const s0 = lerp(2.1, 16.7, k / NCH), s1 = lerp(2.1, 16.7, (k + 1) / NCH);
   const snow = mesh(snowPatch(EW[sd], s0, s1, 0.1, k * 7 + sd), snowM, WSNOW), frost = mesh(snowPatch(EW[sd], s0, s1, 0.003, 0), frostM2, WSNOW);
   const fl1 = mesh(snowPatch(EW[sd], s0, s1, 0.006, 0), M.t1, WSNOW), fl4 = mesh(snowPatch(EW[sd], s0, s1, 0.009, 0), M.t4, WSNOW), re = mesh(snowPatch(EW[sd], s0, s1, 0.02, k * 3 - sd), reMat, WSNOW);
   CHS.push({ sd, k, u: (k + 0.5) / NCH, snow, frost, fl1, fl4, re, s: (s0 + s1) / 2 });
 }
 // Höhenleitwerk: ebenfalls Schnee (ein Stück je Seite), wird mit dem letzten Flügelstück behandelt
-for (const sd of [1, -1]) { const snow = mesh(snowPatch(EH[sd], 0.3, 4.8, 0.035, 9), snowM, WSNOW), frost = mesh(snowPatch(EH[sd], 0.3, 4.8, 0.003, 0), frostM2, WSNOW), fl1 = mesh(snowPatch(EH[sd], 0.3, 4.8, 0.006, 0), M.t1, WSNOW), fl4 = mesh(snowPatch(EH[sd], 0.3, 4.8, 0.009, 0), M.t4, WSNOW), re = mesh(snowPatch(EH[sd], 0.3, 4.8, 0.015, 5), reMat, WSNOW); CHS.push({ sd, k: -1, u: 1.02, snow, frost, fl1, fl4, re, tail: true }); }
+for (const sd of [1, -1]) { const snow = mesh(snowPatch(EH[sd], HS0, HS1, 0.035, 9), snowM, WSNOW), frost = mesh(snowPatch(EH[sd], HS0, HS1, 0.003, 0), frostM2, WSNOW), fl1 = mesh(snowPatch(EH[sd], HS0, HS1, 0.006, 0), M.t1, WSNOW), fl4 = mesh(snowPatch(EH[sd], HS0, HS1, 0.009, 0), M.t4, WSNOW), re = mesh(snowPatch(EH[sd], HS0, HS1, 0.015, 5), reMat, WSNOW); CHS.push({ sd, k: -1, u: 1.02, snow, frost, fl1, fl4, re, tail: true }); }
 
 /* ---------- Enteisungsfahrzeuge ---------- */
 function decalTex(txt, bg, fg) { const { c, g, t } = canvasTex(512, 128); g.fillStyle = bg; g.fillRect(0, 0, 512, 128); g.fillStyle = fg; g.font = '800 64px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 68); t.needsUpdate = true; return t; }

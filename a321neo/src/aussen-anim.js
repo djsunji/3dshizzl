@@ -64,11 +64,29 @@ const fans = ENG.map(E => ({ left: E.side > 0, set: a => { E.comps.forEach(ec =>
    bei der Spannweitenstation s (m ab Rumpfmitte) und pt(s, f, up) = Punkt der Ober- oder Unterseite beim Sehnenanteil f, im Rahmen von ROOT */
 const Wg = {}; [1, -1].forEach(sd => { Wg[sd] = { pl: s => ({ xle: W.le(s), c: W.ch(s) }), pt: (s, f, up) => { const q = foilPt(W, s, f, up ? 1 : -1); return new T.Vector3(OX - q[0], CY + q[1], sd * s); } }; });
 const Hg = {}; [1, -1].forEach(sd => { Hg[sd] = { pl: s => ({ xle: HT.le(s), c: HT.ch(s) }), pt: (s, f, up) => { const q = foilPt(HT, s, f, up ? 1 : -1); return new T.Vector3(OX - q[0], CY + q[1], sd * s); } }; });
+/* Für die Vereisungs-Seite: Mitte zwischen Ober- und Unterseite, Vorflügel-Netze je Seite (sd wie oben), die Cockpitscheiben mit pid
+   'cockpitfenster' und die Sonden der linken und rechten Bugseite als eigene Netze (pid 'adp' Staurohre, 'tat', 'iced' Eiswarngerät).
+   probes: Fusspunkte der linken Sonden und Mitte der linken Frontscheibe im Rahmen von ROOT. */
+const PP = (x, y, z) => new T.Vector3(OX - x, CY + y, -z);
+const wm = (SS, s, f) => SS.pt(s, f, 1).lerp(SS.pt(s, f, 0), 0.5);
+const slatMeshes = { 1: [], '-1': [] };
+ANIM.slats.forEach(p => p.inner.traverse(o => { if (o.isMesh) slatMeshes[p.side > 0 ? -1 : 1].push(o); }));
+root.traverse(o => { if (o.isMesh && o.userData.sub === 'Cockpitscheiben' && o.material.side === T.FrontSide && o.material.transparent) o.userData.pid = 'cockpitfenster'; });
+const Mx = { chrome: new T.MeshStandardMaterial({ color: 0xc9ced4, metalness: 0.9, roughness: 0.3 }) };
+const probes = {};
+{ const prbA = (q, h) => { const t = tOf(q[0], q[1], q[2]), b = fv3(q[0], t, 0), n = fnorm(q[0], t); return { b, n, e: b.clone().addScaledVector(n, h) }; };
+  const pg = new T.Group(); root.add(pg);
+  const put = (pid, key, q, h, geo) => { const p = prbA(q, h), me = new T.Mesh(geo(p), Mx.chrome); me.userData.pid = pid; pg.add(me); if (q[2] > 0 && !probes[key]) probes[key] = PP(p.b.x, p.b.y, p.b.z); };
+  [[2.50, -1.74, 1], [2.50, -1.74, -1], [2.92, -1.66, 1]].forEach(q => put('adp', 'pitot', q, 0.085, p => merge([rod(p.b, p.e, 0.012, 8), cyl(0.012, 0.012, 0.17, 'x', p.e.x - 0.06, p.e.y, p.e.z, 10)])));
+  [[2.14, -1.71, 1], [2.14, -1.71, -1]].forEach(q => put('tat', 'tat', q, 0.06, p => merge([rod(p.b, p.e, 0.013, 8), cyl(0.014, 0.014, 0.06, 'x', p.e.x - 0.012, p.e.y, p.e.z, 10)])));
+  [[2.78, -1.20, 1], [2.78, -1.20, -1]].forEach(q => put('iced', 'ice', q, 0.07, p => rod(p.b, p.e, 0.016, 10)));
+  { const p = prbA([3.15, -1.13, 1], 0); probes.aoa = PP(p.b.x, p.b.y, p.b.z); }
+  const w0 = CWIN[0].map(q => cwPt(q, 1)), c0 = w0.reduce((a, q) => a.add(q), V(0, 0, 0)).multiplyScalar(1 / w0.length); probes.ws = PP(c0.x, c0.y, c0.z); }
 /* Punkt des Modells (Station x ab der Radomspitze, Höhe über der Rumpfmitte, z nach links) im Rahmen von ROOT */
 const P = (x, y, z) => new T.Vector3(OX - x, CY + y, -z);
 return {
   ROOT, root, OX, CY, LEN, P, pose, state: A, CONF, comps, byId, ANIM, ENG, fans,
-  surfs, gearN, gearM, braces: [], ngDoors: [], FLAPS, G, allMats, M: {}, st: {},
+  surfs, gearN, gearM, braces: [], ngDoors: [], FLAPS, G, allMats, M: Mx, st: {}, wm, slatMeshes, probes,
   W: Wg, H: Hg, WY0: CY - 1.30, WDH: 0.0893, XL: XE - 0.85, YE: CY + YE, ZE,
   /* Masse für die Seiten: Spannweite, Höhe, Triebwerksachse (Station der Fan-Ebene, Höhe über Boden, Abstand von der Mitte), Hauptfahrwerk, Flügel */
   DIM: { len: LEN, span: 35.80, height: 11.76, fus: 4.14, noseY: CY + NTIP, eng: { x: XE, y: CY + YE, z: ZE, r: 1.30 }, mlg: { x: 21.97, z: 3.37 }, nlg: { x: 5.07 }, wing: W, mac: { c: 4.30, xle: 19.53 } }
