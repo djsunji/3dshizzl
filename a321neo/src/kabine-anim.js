@@ -31,10 +31,13 @@ API.rows = []; [[9.75, 5], [14.86, 13], [25.25, 13]].forEach(zn => { for (let r 
   const mats = ids => { const L = []; ids.forEach(id => byId[id] && byId[id].g.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (L.indexOf(m) < 0) L.push(m); }); })); return L; };
   const dec = m => !!(m.transparent && m.map);                              // Schriftzug und Monogramm liegen als durchsichtige Folien auf der Haut
   const all = mats(['rumpf', 'radom', 'verkleidung', 'tueren', 'fluegel', 'sharklet', 'hoehenleitwerk', 'seitenleitwerk', 'vorfluegel', 'klappen', 'querruder', 'spoiler', 'hoehenruder', 'seitenruder', 'gondel', 'pylone']);
-  API.decalMats = all.filter(dec); API.skinMats = all.filter(m => !dec(m) && !m.transparent); API.lineMat = { opacity: 1 };
+  API.decalMats = all.filter(dec); API.skinMats = all.filter(m => !dec(m) && !m.transparent); API.lineMat = { opacity: 1, userData: {} };
   const one = pid => API.pickables.find(o => o.userData.pid === pid), wall = API.pickables.find(o => o.userData.sub === 'Kabinenverkleidung');
   API.M.bin = one('bins') && one('bins').material; API.M.cabinWall = wall && wall.material; API.M.seat2 = null; }
 /* Frachttore mit Gelenk (vorn, hinten, Bulk; alle rechts): piv.quaternion.setFromAxisAngle(Achse, Winkel) öffnet nach oben */
 API.doorsArr = ANIM.cargo.map(p => ({ kind: 'cargo', sd: 1, H0: { x: OX - p.A.x }, meshes: p.inner.children.slice(), piv: { quaternion: { setFromAxisAngle: (ax, a) => setPivot(p, Math.abs(a)), identity: () => setPivot(p, 0) } } }));
 API.pose = pose; API.WINX = WINX.slice(); API.WINY = CY + (WIN.y0 + WIN.y1) / 2;
+API.zAt = (X, y, ins) => halfW(X, y - CY, ins || 0);                     // halbe Rumpfbreite innen bei Station X und Höhe y ab Boden
+API.matsOf = ids => { const L = []; ids.forEach(id => byId[id] && byId[id].g.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (L.indexOf(m) < 0) L.push(m); }); })); return L; };
+root.traverse(o => { if (o.isMesh && /, Kraftstoff$/.test(o.userData.sub || '')) o.userData.pid = 'tankL'; });   // Mitteltank und Flügeltanks (beide Seiten in einem Netz)
 API.sub = nm => { const L = []; root.traverse(o => { if (o.isMesh && o.userData.sub === nm) L.push(o); }); return L; };

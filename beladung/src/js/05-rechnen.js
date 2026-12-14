@@ -1,27 +1,27 @@
 // Rechnungen ohne Bild: Massen, Momente, Schwerpunkt in % MAC, Hüllkurve, zulässige Startmasse, Index, Trimmung, Wägung.
 // Auch mit node prüfbar: node beladung/src/pruefen.js
-// Lage im Flugzeug als Hebelarm in Metern ab der Bezugslinie (Datum) an der Flugzeugnase, wie die Stationen X der E195-E2 in e195-e2/.
+// Lage im Flugzeug als Hebelarm in Metern ab der Bezugslinie (Datum) an der Flugzeugnase, wie die Stationen X des A321neo in a321neo/.
 const R = (function () {
-  /* ---------- Flügel der E195-E2 (Tabelle WT aus e195-e2/index.html, beim Bauen geprüft) ---------- */
+  /* ---------- Flügel des A321neo (Grundriss des Modells in a321neo/: Wurzel 6,07 m bis zur Rumpfseite, Knick bei 6,4 m) ---------- */
   // [Spannweitenstation s, Vorderkante X, Flügeltiefe c, Dicke t/c]
-  const WT = [[0, 13.70, 6.60, 0.135], [1.5, 14.35, 5.95, 0.13], [5.5, 16.42, 3.95, 0.12], [16.3, 21.62, 1.30, 0.105], [17.56, 22.85, 0.40, 0.10]];
+  const WT = [[0, 17.10, 6.07, 0.15], [1.9, 17.10, 6.07, 0.15], [6.4, 19.35, 3.94, 0.12], [17.9, 25.21, 1.43, 0.108]];
   function wing(s) {
     for (let i = 0; i < WT.length - 1; i++) {
       const a = WT[i], b = WT[i + 1];
       if (s <= b[0] || i === WT.length - 2) { const u = Math.max(0, Math.min(1, (s - a[0]) / (b[0] - a[0]))); return { xle: a[1] + (b[1] - a[1]) * u, c: a[2] + (b[2] - a[2]) * u, tc: a[3] + (b[3] - a[3]) * u }; }
     }
   }
-  // MAC 3.665 m (EASA TCDS IM.A.071); LEMAC dort, wo die Flügeltiefe der Planform gleich der MAC ist (wie in e195-e2)
-  const MAC = 3.665;
-  const MACS = (() => { let s = 0; for (; s < 17; s += 0.01) if (wing(s).c <= MAC) break; return s; })();
-  const LEMAC = wing(MACS).xle;
+  // MAC 4,194 m, Vorderkante der MAC 19,53 m hinter der Nase (Airbus: 22,07 m hinter dem Datum, das 2,54 m vor der Nase liegt).
+  // MACS: Spannweitenstation, an der die Flügelvorderkante des Modells bei LEMAC liegt (dort liegt das Lineal auf dem Flügel).
+  const MAC = 4.194, LEMAC = 19.53;
+  const MACS = (() => { let s = 2; for (; s < 17; s += 0.01) if (wing(s).xle >= LEMAC) break; return s; })();
   const pct = x => (x - LEMAC) / MAC * 100;           // Hebelarm → % MAC
   const armOf = p => LEMAC + p / 100 * MAC;           // % MAC → Hebelarm
 
-  /* ---------- Grenzen (Embraer-Angaben, gerundet) ---------- */
-  const LIM = { MTOM: 62500, MLM: 54000, MZFM: 51850, FUEL: 13690, TAXI: 200, MRM: 62700 };
+  /* ---------- Grenzen (A321neo, Gewichtsvariante mit 93,5 t; Treibstoff 23 490 L ohne Zusatztanks) ---------- */
+  const LIM = { MTOM: 93500, MLM: 79200, MZFM: 75600, FUEL: 18440, TAXI: 300, MRM: 93900 };
   // Schwerpunktgrenzen: typische Form, keine Werte aus dem Flughandbuch. [Masse kg, % MAC]
-  const ENV = { fwd: [[30000, 8], [46000, 8], [62500, 15]], aft: [[30000, 36], [50000, 36], [62500, 30]] };
+  const ENV = { fwd: [[45000, 15], [72000, 15], [93500, 20]], aft: [[45000, 38], [78000, 38], [93500, 33]] };
   function lerpTab(tab, m) {
     if (m <= tab[0][0]) return tab[0][1];
     for (let i = 0; i < tab.length - 1; i++) { const a = tab[i], b = tab[i + 1]; if (m <= b[0]) return a[1] + (b[1] - a[1]) * (m - a[0]) / (b[0] - a[0]); }
@@ -38,33 +38,43 @@ const R = (function () {
 
   /* ---------- Flugzeug leer und betriebsbereit ---------- */
   // Leermasse aus der Wägung, dazu Besatzung, Verpflegung und Wasser = Betriebsleermasse (DOM). Typische Werte.
-  const ARM = { nose: 4.55, main: 20.26, ckpt: 3.1, galF: 5.5, galA: 34.3 };
-  const BEM = { m: 35100, x: 17.58 };
+  const ARM = { nose: 5.07, main: 21.97, ckpt: 2.9, galF: 4.95, galA: 37.1 };
+  const BEM = { m: 48400, x: 20.40 };
   const DOMITEMS = [
     { id: 'bem', n: 'Basic empty mass', m: BEM.m, x: BEM.x },
     { id: 'fc', n: 'Flight crew (2)', m: 2 * 85, x: ARM.ckpt },
-    { id: 'cc', n: 'Cabin crew (3)', m: 3 * 75, x: (2 * ARM.galF + ARM.galA) / 3 },
-    { id: 'cat', n: 'Catering and water', m: 505, x: (200 * ARM.galF + 305 * ARM.galA) / 505 },
+    { id: 'cc', n: 'Cabin crew (5)', m: 5 * 75, x: (2 * ARM.galF + 3 * ARM.galA) / 5 },
+    { id: 'cat', n: 'Catering and water', m: 1155, x: (400 * ARM.galF + 755 * ARM.galA) / 1155 },
   ];
   const DOM = sum(DOMITEMS);
 
-  /* ---------- Kabine: 32 Reihen zu 4 Sitzen wie in e195-e2 (Reihe r bei X = 6.85 + 0.78 r), vier Zonen ---------- */
-  const SEAT = { X0: 6.85, pitch: 0.78, rows: 32, sit: 0.3 };
-  const rowArm = r => SEAT.X0 + r * SEAT.pitch + SEAT.sit;      // r = 0 … 31
-  const ZONES = ['A', 'B', 'C', 'D'].map((n, i) => {
-    let s = 0; for (let r = i * 8; r < i * 8 + 8; r++) s += rowArm(r);
-    return { id: 'z' + n, n: 'Zone ' + n, rows: (i * 8 + 1) + '–' + (i * 8 + 8), seats: 32, x: s / 8 };
+  /* ---------- Kabine wie in a321neo/: 4 Reihen Business (2-2) und 31 Reihen Economy (3-3, die letzten zwei 2-2), vier Zonen ---------- */
+  // Sitzmitte je Reihe (Station X) und Sitzplätze quer (z, rechts positiv); der Schwerpunkt eines Fluggasts liegt SEAT.sit hinter der Sitzmitte
+  const SEAT = { sit: 0.1, J: [-1.32, -0.62, 0.62, 1.32], Y6: [-1.5, -1.0, -0.49, 0.49, 1.0, 1.5], Y4: [-1.0, -0.49, 0.49, 1.0] };
+  const ROWS = [];
+  for (let r = 0; r < 4; r++) ROWS.push({ X: 6.2 + r * 0.89, z: SEAT.J });
+  [[9.75, 5], [14.86, 13], [25.25, 13]].forEach(zn => { for (let r = 0; r < zn[1]; r++) ROWS.push({ X: zn[0] + r * 0.737, z: SEAT.Y6 }); });
+  ROWS[33].z = ROWS[34].z = SEAT.Y4;
+  ROWS.forEach((r, i) => { r.n = i + 1; });
+  SEAT.rows = ROWS.length;
+  const rowArm = r => ROWS[r].X + SEAT.sit;                     // r = 0 … 34
+  // Zonen: A Reihen 1–9 (Business und Economy bis Tür 2), B 10–22 (bis Tür 3), C 23–29, D 30–35
+  const ZONES = [['A', 0, 9], ['B', 9, 22], ['C', 22, 29], ['D', 29, 35]].map(([n, a, b]) => {
+    const list = []; for (let r = a; r < b; r++) for (const z of ROWS[r].z) list.push({ X: ROWS[r].X, z, r });
+    let s = 0; for (const q of list) s += q.X + SEAT.sit;
+    return { id: 'z' + n, n: 'Zone ' + n, rows: (a + 1) + '–' + b, r0: a, r1: b, seats: list.length, list, x: s / list.length, X0: ROWS[a].X - 0.38, X1: ROWS[b - 1].X + 0.4 };
   });
-  // Frachträume aus e195-e2 (vorne X 6.9–12.1, hinten 24.7–31.6), Höchstlasten aus dem Airport Planning Manual
-  const HOLDS = [{ id: 'h1', n: 'Forward hold', x: (6.9 + 12.1) / 2, max: 2375 }, { id: 'h2', n: 'Aft hold', x: (24.7 + 31.6) / 2, max: 2555 }];
+  const NSEATS = ZONES.reduce((a, z) => a + z.seats, 0);
+  // Frachträume wie in a321neo/ (vorn X 6,95–14,75, hinten mit Bulk 23,65–34,3); Höchstlasten als typische Werte der A321
+  const HOLDS = [{ id: 'h1', n: 'Forward hold', x: (6.95 + 14.75) / 2, max: 5670, X0: 6.95, X1: 14.75 }, { id: 'h2', n: 'Aft and bulk hold', x: 28.7, max: 7167, X0: 23.65, X1: 34.3 }];
   // Standardmassen nach EASA Air OPS CAT.POL.MAB.100 (30 Sitze und mehr): Erwachsene 84 kg, Ferienflug 76 kg, Kinder 35 kg; Gepäck je Stück
   const STD = { adult: 84, charter: 76, child: 35, bagEU: 13, bagDom: 11, bagIntl: 15 };
 
   /* ---------- Treibstoff: Flügeltanks füllen sich von der Wurzel nach aussen ---------- */
-  // Tank zwischen 17 % und 60 % der Flügeltiefe, Spannweite 0 … 15.2 m je Seite (wie in e195-e2). Inhalt je Streifen ~ c² · t/c.
-  const TANK = { s1: 15.2, f0: 0.17, f1: 0.60 };
+  // Mitteltank und Flügeltanks zwischen 16 % und 60 % der Flügeltiefe, Spannweite 0 … 15,85 m je Seite (wie in a321neo). Inhalt je Streifen ~ c² · t/c.
+  const TANK = { s1: 15.85, f0: 0.16, f1: 0.60 };
   const FT = (() => {
-    const n = 304, ds = TANK.s1 / n, out = [{ s: 0, v: 0, mx: 0 }]; let v = 0, mx = 0;
+    const n = 317, ds = TANK.s1 / n, out = [{ s: 0, v: 0, mx: 0 }]; let v = 0, mx = 0;
     for (let i = 0; i < n; i++) {
       const w = wing((i + 0.5) * ds), dv = w.c * w.c * w.tc * ds, x = w.xle + w.c * (TANK.f0 + TANK.f1) / 2;
       v += dv; mx += dv * x; out.push({ s: (i + 1) * ds, v, mx });
@@ -128,8 +138,8 @@ const R = (function () {
   }
 
   /* ---------- Index ---------- */
-  // Index = (Hebelarm − 17.50 m) × Masse / 1000 + 50. Bezug 17.50 m ≈ 14 % MAC.
-  const IDX = { ref: 17.5, C: 1000, K: 50 };
+  // Index = (Hebelarm − 20.50 m) × Masse / 1000 + 50. Bezug 20.50 m ≈ 23 % MAC.
+  const IDX = { ref: 20.5, C: 1000, K: 50 };
   const idx = (m, x) => (x - IDX.ref) * m / IDX.C;
   const DOI = IDX.K + idx(DOM.m, DOM.x);
   // Index → % MAC bei der Masse m und umgekehrt
@@ -145,6 +155,6 @@ const R = (function () {
   /* ---------- Umladen: Masse m um d Meter verschieben → Schwerpunkt wandert um m · d / M ---------- */
   const shift = (M, m, d) => m * d / M;
 
-  return { WT, wing, MAC, MACS, LEMAC, pct, armOf, LIM, ENV, limits, check, ARM, BEM, DOMITEMS, DOM, SEAT, rowArm, ZONES, HOLDS, STD, TANK, fuelAt, sum, items, solve, burnPath, IDX, idx, DOI, idxToPct, pctToIdx, trim, weigh, shift };
+  return { WT, wing, MAC, MACS, LEMAC, pct, armOf, LIM, ENV, limits, check, ARM, BEM, DOMITEMS, DOM, SEAT, ROWS, NSEATS, rowArm, ZONES, HOLDS, STD, TANK, fuelAt, sum, items, solve, burnPath, IDX, idx, DOI, idxToPct, pctToIdx, trim, weigh, shift };
 })();
 if (typeof module !== 'undefined') module.exports = R;

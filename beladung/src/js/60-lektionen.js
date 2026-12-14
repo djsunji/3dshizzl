@@ -20,17 +20,17 @@ const LESSONS = [
   { t: 'Why there is a maximum zero fuel mass', s: 'Fuel in the wing relieves it',
     set: { pre: 'full', view: 'fuel' },
     b: `<p>In flight the lift acts on the wings, while the fuselage with its load hangs in the middle. The wing roots bend upwards.</p>
-<ul><li>Fuel in the wing tanks sits where the lift is. It counteracts the bending: <b>bending relief</b>.</li><li>The heavier the fuselage without fuel, the larger the bending moment at the wing root. The <b>maximum zero fuel mass</b> (MZFM) limits it. Here: <b>51,850 kg</b>.</li><li>Any mass above the MZFM must therefore be <b>fuel</b>.</li><li>Watch the tanks: they fill from the root outwards and empty back towards the root.</li></ul>`,
+<ul><li>Fuel in the wing tanks sits where the lift is. It counteracts the bending: <b>bending relief</b>.</li><li>The heavier the fuselage without fuel, the larger the bending moment at the wing root. The <b>maximum zero fuel mass</b> (MZFM) limits it. Here: <b>75,600 kg</b>.</li><li>Any mass above the MZFM must therefore be <b>fuel</b>.</li><li>Watch the tanks: they fill from the root outwards and empty back towards the root.</li></ul>`,
     acts: [['view:fuel', 'Wing tanks'], ['fuel:13490', 'Tanks full'], ['fuel:2500', 'Little fuel']],
     x: 'MZFM limits the bending moment at the wing root. Any mass in excess of the MZFM must be usable fuel.',
     q: { q: 'What is the reason for a maximum zero fuel mass?', a: ['To limit the bending moment at the wing root', 'To limit the load on the landing gear', 'To keep the CG inside the envelope', 'To guarantee the take-off performance'], c: 0, why: 'Without fuel in the wings nothing counteracts the upward bending of the wings by the lift: the root carries the largest moment.' } },
   { t: 'The allowed take-off mass', s: 'Three limits, the lowest wins',
     set: { pre: 'heavy', view: 'all' },
     b: `<p>Three structural limits decide how heavy the aircraft may be at brake release. Each one is turned into a take-off mass:</p>
-<ul><li><b>MZFM + take-off fuel</b> = 51,850 kg + fuel.</li><li><b>MTOM</b> = 62,500 kg (or a lower performance-limited take-off mass from the runway and climb).</li><li><b>MLM + trip fuel</b> = 54,000 kg + fuel burned to the destination.</li><li>The <b>lowest</b> of the three is the allowed TOM. The difference to the actual TOM is the <b>underload</b>: traffic load that could still be added.</li><li>Here the holds are full and the landing mass limit is the lowest. The aircraft is too heavy by a few hundred kilograms.</li></ul>`,
+<ul><li><b>MZFM + take-off fuel</b> = 75,600 kg + fuel.</li><li><b>MTOM</b> = 93,500 kg (or a lower performance-limited take-off mass from the runway and climb).</li><li><b>MLM + trip fuel</b> = 79,200 kg + fuel burned to the destination.</li><li>The <b>lowest</b> of the three is the allowed TOM. The difference to the actual TOM is the <b>underload</b>: traffic load that could still be added.</li><li>Here the cabin is full, the holds carry 8.7 t and the landing mass limit is the lowest. The aircraft is too heavy by a few hundred kilograms.</li></ul>`,
     acts: [['tab:trim', 'Load sheet: allowed TOM'], ['pre:heavy', 'Too heavy'], ['pre:typ', 'Typical: underload']],
     x: 'Allowed TOM = lowest of (MZFM + TOF), MTOM (or performance-limited TOM), (MLM + trip fuel). Underload = allowed TOM − actual TOM.',
-    q: { q: 'MZFM 51,850 kg, MTOM 62,500 kg, MLM 54,000 kg, take-off fuel 10,000 kg, trip fuel 7,500 kg. What is the allowed take-off mass?', a: ['61,500 kg', '61,850 kg', '62,500 kg', '59,500 kg'], c: 0, why: 'MZFM + TOF = 61,850, MTOM = 62,500, MLM + trip = 61,500. The lowest, 61,500 kg, is limited by the landing mass.' } },
+    q: { q: 'MZFM 75,600 kg, MTOM 93,500 kg, MLM 79,200 kg, take-off fuel 15,000 kg, trip fuel 11,000 kg. What is the allowed take-off mass?', a: ['90,200 kg', '90,600 kg', '93,500 kg', '86,600 kg'], c: 0, why: 'MZFM + TOF = 90,600, MTOM = 93,500, MLM + trip = 90,200. The lowest, 90,200 kg, is limited by the landing mass.' } },
   { g: 'Centre of gravity' },
   { t: 'Moment and arm', s: 'The seesaw',
     set: { pre: 'typ', view: 'saw', saw: 1 },
@@ -42,21 +42,21 @@ const LESSONS = [
   { t: 'The datum', s: 'Where the arms start',
     set: { pre: 'typ', view: 'side', rulers: 1 },
     b: `<p>The datum is a reference plane chosen by the manufacturer. In this model it is at the nose: the arm is the distance aft of the nose.</p>
-<ul><li>Arms aft of the datum are <b>positive</b>, ahead of it <b>negative</b>. Manufacturers often put the datum ahead of the nose, so that every arm is positive.</li><li>The ruler on the apron shows the arms. The green part is the mean aerodynamic chord.</li><li>Moving the datum changes all the numbers, but not where the CG really is.</li><li>The <b>balance arm</b> of a compartment is the arm of its centroid: here forward hold 9.50 m, aft hold 28.15 m.</li></ul>`,
+<ul><li>Arms aft of the datum are <b>positive</b>, ahead of it <b>negative</b>. Manufacturers often put the datum ahead of the nose, so that every arm is positive.</li><li>The ruler on the apron shows the arms. The green part is the mean aerodynamic chord.</li><li>Moving the datum changes all the numbers, but not where the CG really is.</li><li>The <b>balance arm</b> of a compartment is the arm of its centroid: here forward hold 10.85 m, aft and bulk hold 28.70 m.</li></ul>`,
     acts: [['view:side', 'Side view'], ['rulers:1', 'Rulers on'], ['view:holds', 'Cargo holds']],
     x: 'Datum: reference from which all arms are measured. Arms aft of the datum positive, ahead negative. The choice of datum does not change the physical CG position.',
     q: { q: 'An item is moved from 4 m ahead of the datum to 6 m aft of it. By how much does its arm change?', a: ['+10 m', '+2 m', '−10 m', '+6 m'], c: 0, why: 'From −4 m to +6 m: the arm grows by 10 m.' } },
   { t: 'Centre of gravity in % MAC', s: 'The wing as a ruler',
     set: { pre: 'typ', view: 'mac' },
     b: `<p>Limits are given in per cent of the <b>mean aerodynamic chord</b> (MAC), because stability depends on where the CG sits relative to the wing.</p>
-<ul><li>MAC of the E195-E2: <b>3.665 m</b>. Its leading edge (LEMAC) is at <b>16.98 m</b> from the datum in this model.</li><li><b>CG % MAC = (CG arm − LEMAC) ÷ MAC × 100.</b></li><li>0 % is the leading edge of the MAC, 100 % the trailing edge. Typical airliner CGs lie between about 10 and 40 % MAC.</li><li>The ruler on the left wing shows the CG and the allowed range for the current mass.</li></ul>`,
+<ul><li>MAC of the A321neo: <b>4.194 m</b>. Its leading edge (LEMAC) is at <b>19.53 m</b> from the datum in this model, the nose.</li><li><b>CG % MAC = (CG arm − LEMAC) ÷ MAC × 100.</b></li><li>0 % is the leading edge of the MAC, 100 % the trailing edge. Typical airliner CGs lie between about 10 and 40 % MAC.</li><li>The ruler on the left wing shows the CG and the allowed range for the current mass.</li></ul>`,
     acts: [['view:mac', 'MAC ruler on the wing'], ['pre:nose', 'Nose-heavy'], ['pre:tail', 'Tail-heavy']],
     x: 'CG in % MAC = (CG − LEMAC) / MAC × 100. Convert back: CG arm = LEMAC + % MAC × MAC / 100.',
-    q: { q: 'LEMAC is 16.98 m aft of the datum, MAC 3.665 m. The CG is at 17.90 m. What is the CG in % MAC?', a: ['25.1 %', '9.2 %', '74.9 %', '20.5 %'], c: 0, why: '(17.90 − 16.98) ÷ 3.665 × 100 = 0.92 ÷ 3.665 × 100 = 25.1 %.' } },
+    q: { q: 'LEMAC is 19.53 m aft of the datum, MAC 4.194 m. The CG is at 20.58 m. What is the CG in % MAC?', a: ['25.0 %', '10.5 %', '75.0 %', '20.6 %'], c: 0, why: '(20.58 − 19.53) ÷ 4.194 × 100 = 1.05 ÷ 4.194 × 100 = 25.0 %.' } },
   { t: 'Weighing the aircraft', s: 'Three scales give the empty CG',
     set: { pre: 'empty', view: 'scales', weigh: 1 },
     b: `<p>The basic empty mass and its CG are not calculated: the aircraft is <b>weighed</b>, on one scale under each landing gear.</p>
-<ul><li>Total mass = sum of the three readings. The CG follows from the moments: each reading × the arm of its gear.</li><li>Here: nose gear at 4.55 m, main gear at 20.26 m.</li><li>Weighing is required before the aircraft enters service, then again every <b>4 years</b> with individual masses (9 years with fleet masses), and when modifications change the mass or CG noticeably.</li></ul>`,
+<ul><li>Total mass = sum of the three readings. The CG follows from the moments: each reading × the arm of its gear.</li><li>Here: nose gear at 5.07 m, main gear at 21.97 m.</li><li>Weighing is required before the aircraft enters service, then again every <b>4 years</b> with individual masses (9 years with fleet masses), and when modifications change the mass or CG noticeably.</li></ul>`,
     acts: [['view:scales', 'The three scales'], ['weigh:0', 'Back to the loaded aircraft'], ['weigh:1', 'Weigh again']],
     x: 'CG from weighing = Σ(reading × gear arm) ÷ Σ readings. Re-weighing every 4 years (individual mass) or 9 years (fleet mass), or after changes beyond the limits.',
     q: { q: 'Weighing: nose 6,000 kg at 4.5 m, each main gear 14,500 kg at 20.0 m. Where is the CG?', a: ['17.34 m', '12.25 m', '16.43 m', '18.10 m'], c: 0, why: 'Total 35,000 kg. Moments: 6,000 × 4.5 = 27,000 and 29,000 × 20 = 580,000, together 607,000 kgm. CG = 607,000 ÷ 35,000 = 17.34 m.' } },
@@ -71,10 +71,10 @@ const LESSONS = [
   { t: 'Shifting load', s: 'Δ CG = mass moved × distance ÷ total mass',
     set: { pre: 'typ', view: 'saw', saw: 1 },
     b: `<p>Moving load inside the aircraft does not change the mass, only the CG. One formula covers it:</p>
-<ul><li><b>Δ CG = m × d ÷ M</b>: m the mass moved, d the distance it moves, M the total mass.</li><li>Solve for m to find how much must be moved: <b>m = M × Δ CG ÷ d</b>.</li><li>The CG moves in the same direction as the load.</li><li>In this cabin, 10 passengers from zone D to zone A move 840 kg over 18.7 m.</li></ul>`,
+<ul><li><b>Δ CG = m × d ÷ M</b>: m the mass moved, d the distance it moves, M the total mass.</li><li>Solve for m to find how much must be moved: <b>m = M × Δ CG ÷ d</b>.</li><li>The CG moves in the same direction as the load.</li><li>In this cabin, 10 passengers from zone D to zone A move 840 kg over 22.1 m.</li></ul>`,
     acts: [['move:10:3:0', '10 pax · D → A'], ['move:500:h2:h1', '500 kg · aft → fwd hold'], ['tab:cg', 'See the calculation']],
     x: 'Δ CG = m × d / M, m = M × Δ CG / d. The total mass stays the same. Convert Δ CG to % MAC by dividing by the MAC.',
-    q: { q: 'TOM 60,000 kg. The CG must move 0.30 m forward. The holds are 18.65 m apart. How much cargo must be moved from the aft to the forward hold?', a: ['965 kg', '311 kg', '1,800 kg', '3,357 kg'], c: 0, why: 'm = M × Δ CG ÷ d = 60,000 × 0.30 ÷ 18.65 = 965 kg.' } },
+    q: { q: 'TOM 80,000 kg. The CG must move 0.25 m forward. The holds are 17.85 m apart. How much cargo must be moved from the aft to the forward hold?', a: ['1,120 kg', '357 kg', '2,000 kg', '4,463 kg'], c: 0, why: 'm = M × Δ CG ÷ d = 80,000 × 0.25 ÷ 17.85 = 1,120 kg.' } },
   { t: 'Fuel burn moves the CG', s: 'Check ZFM, TOM and LM',
     set: { pre: 'typ', view: 'fuel', t: 0 },
     b: `<p>Press play: the aircraft flies, the tanks empty from the outside in, and the CG moves along a line on the envelope from TOM to LM.</p>
@@ -108,10 +108,10 @@ const LESSONS = [
   { t: 'Index units', s: 'Small numbers instead of huge moments',
     set: { pre: 'typ', view: 'all' },
     b: `<p>Moments run to hundreds of thousands of kilogram-metres. An <b>index</b> turns them into handy numbers that can be added on a sheet.</p>
-<ul><li><b>Index = (arm − reference arm) × mass ÷ C + K.</b> Here: reference arm 17.50 m, C = 1,000, K = 50.</li><li>The <b>dry operating index</b> (DOI) is the index of the DOM: here about 52.</li><li>Each item adds its own index: negative ahead of the reference, positive behind it.</li><li>Add all indices, then read the CG from a chart or convert back.</li></ul>`,
+<ul><li><b>Index = (arm − reference arm) × mass ÷ C + K.</b> Here: reference arm 20.50 m, C = 1,000, K = 50.</li><li>The <b>dry operating index</b> (DOI) is the index of the DOM: here about 50.</li><li>Each item adds its own index: negative ahead of the reference, positive behind it.</li><li>Add all indices, then read the CG from a chart or convert back.</li></ul>`,
     acts: [['tab:trim', 'Index table'], ['pre:nose', 'Nose-heavy'], ['pre:typ', 'Typical']],
     x: 'Index = (H − Href) × M / C + K. The constant K keeps all values positive. The index of the DOM is the DOI.',
-    q: { q: 'Index = (arm − 17.5 m) × mass ÷ 1,000. What index does 2,000 kg at 27.5 m add?', a: ['+20', '+55', '−20', '+2'], c: 0, why: '(27.5 − 17.5) × 2,000 ÷ 1,000 = 10 × 2 = +20.' } },
+    q: { q: 'Index = (arm − 20.5 m) × mass ÷ 1,000. What index does 2,000 kg at 30.5 m add?', a: ['+20', '+61', '−20', '+2'], c: 0, why: '(30.5 − 20.5) × 2,000 ÷ 1,000 = 10 × 2 = +20.' } },
   { t: 'The load and trim sheet', s: 'Masses, balance, envelope',
     set: { pre: 'typ', view: 'all' },
     b: `<p>Before every flight the load control issues a <b>load and trim sheet</b>, signed by the commander (CAT.POL.MAB.105).</p>
@@ -191,7 +191,7 @@ function moveLoad(n, from, to) {
     const A = R.HOLDS.find(h => h.id === from), B = R.HOLDS.find(h => h.id === to);
     m = Math.min(n, L[from], B.max - L[to]); L[from] -= m; L[to] += m; xa = A.x; xb = B.x; what = fmt(m) + ' kg from the ' + A.n.toLowerCase() + ' to the ' + B.n.toLowerCase();
   } else {
-    const i = +from, j = +to, c = Math.min(n, L.pax[i], 32 - L.pax[j]);
+    const i = +from, j = +to, c = Math.min(n, L.pax[i], R.ZONES[j].seats - L.pax[j]);
     L.pax[i] -= c; L.pax[j] += c; m = c * L.pm; xa = R.ZONES[i].x; xb = R.ZONES[j].x; what = c + ' passengers (' + fmt(m) + ' kg) from ' + R.ZONES[i].n.toLowerCase() + ' to ' + R.ZONES[j].n.toLowerCase();
   }
   S.pre = null; S.weigh = false; S.t = 0;
@@ -202,7 +202,7 @@ function moveLoad(n, from, to) {
 function lmc(a) {
   if (!S.sheet) S.sheet = R.solve(S.L);
   const L = S.L;
-  if (a[0] === 'pax') { const i = +a[1], n = +a[2]; L.pax[i] = clamp(L.pax[i] + n, 0, 32); }
+  if (a[0] === 'pax') { const i = +a[1], n = +a[2]; L.pax[i] = clamp(L.pax[i] + n, 0, R.ZONES[i].seats); }
   else if (a[0] === 'h1' || a[0] === 'h2') { const H = R.HOLDS.find(x => x.id === a[0]); L[a[0]] = clamp(L[a[0]] + +a[1], 0, H.max); }
   else if (a[0] === 'fuel') { L.tof = clamp(L.tof + +a[1], 0, R.LIM.FUEL - R.LIM.TAXI); }
   S.pre = null; S.weigh = false; S.t = 0;

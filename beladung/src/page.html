@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
 <title>Mass &amp; Balance: Loading, CG &amp; Trim · ATPLReady</title>
-<meta name="claude:search" content="Interactive 3D teaching model of mass and balance for pilot theory (031 Mass and Balance). Embraer E195-E2 with see-through fuselage: load passengers by zone, baggage and cargo in the forward and aft holds and fuel in the wing tanks; dry operating mass, traffic load, zero fuel mass, take-off and landing mass with their limits and the allowed take-off mass; moments, arms and datum; centre of gravity in % MAC with a seesaw and a MAC ruler on the wing; CG envelope with ZFM, TOM and LM and the CG shift as fuel burns; shifting and adding load; weighing the aircraft; index units, load and trim sheet, last-minute changes and stabiliser trim for take-off.">
+<meta name="claude:search" content="Interactive 3D teaching model of mass and balance for pilot theory (031 Mass and Balance). Airbus A321neo with see-through fuselage: load passengers by zone, baggage and cargo in the forward and aft holds and fuel in the wing tanks; dry operating mass, traffic load, zero fuel mass, take-off and landing mass with their limits and the allowed take-off mass; moments, arms and datum; centre of gravity in % MAC with a seesaw and a MAC ruler on the wing; CG envelope with ZFM, TOM and LM and the CG shift as fuel burns; shifting and adding load; weighing the aircraft; index units, load and trim sheet, last-minute changes and stabiliser trim for take-off.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
@@ -206,7 +206,7 @@
     <h3 class="ar-h3">In numbers</h3>
     <ul class="specs" id="specs"></ul>
     <h3 class="ar-h3">About the model</h3>
-    <p class="ar-intro">The aircraft is Dejan's E195-E2 with its cabin, cargo holds and wing tanks. Maximum masses, fuel capacity and hold limits follow Embraer's published figures. The empty mass and its CG, the CG envelope, the index formula and the trim values are typical teaching values for an aircraft of this size, not figures from the weight and balance manual. The MAC position comes from the wing of the model.</p>
+    <p class="ar-intro">The aircraft is the Airbus A321neo with its cabin, cargo holds and fuel tanks. Maximum masses, fuel capacity and hold limits are typical figures for an A321neo with a 93.5 t take-off mass. The empty mass and its CG, the CG envelope, the index formula and the trim values are typical teaching values for an aircraft of this size, not figures from the weight and balance manual. The MAC and its position are those of the A321 (4.194 m, leading edge 19.53 m aft of the nose).</p>
     <p class="ar-intro">Rules and terms from Regulation (EU) 965/2012 (CAT.POL.MAB.100 and 105, standard masses in Table 1 to 3) and the EASA learning objectives for 031. Teaching model, <b>not for loading an aircraft</b>.</p>
   </div>
 
@@ -226,8 +226,8 @@
     <h3 class="ar-h3">Baggage and cargo</h3>
     <div id="holds"></div>
     <h3 class="ar-h3">Fuel</h3>
-    <div class="zrow"><b>Take-off<small>in the tanks</small></b><input type="range" id="tofSl" min="0" max="13490" step="50" aria-label="Take-off fuel"><output id="tofOut"></output></div>
-    <div class="zrow"><b>Trip<small>burned to dest.</small></b><input type="range" id="tripSl" min="0" max="13490" step="50" aria-label="Trip fuel"><output id="tripOut"></output></div>
+    <div class="zrow"><b>Take-off<small>in the tanks</small></b><input type="range" id="tofSl" min="0" max="18140" step="50" aria-label="Take-off fuel"><output id="tofOut"></output></div>
+    <div class="zrow"><b>Trip<small>burned to dest.</small></b><input type="range" id="tripSl" min="0" max="18140" step="50" aria-label="Trip fuel"><output id="tripOut"></output></div>
     <h3 class="ar-h3">Masses and limits</h3>
     <div class="mbar" id="massBar" role="img" aria-label="Take-off mass against the limits"></div>
     <div class="mleg" id="massLeg"></div>
@@ -284,7 +284,7 @@
 /*RAHMENJS*/
 </script>
 <script>
-/*E195*/
+/*A321*/
 </script>
 <script>
 /*JS*/

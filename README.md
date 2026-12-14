@@ -231,7 +231,7 @@ fügt `a321neo/src/js/*.js` zu `a321neo/a321.js` zusammen und kopiert `shell.htm
 
 ### Hinweis
 
-Lehrmodell, kein offizielles Material von Airbus oder CFM und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die Rechenwerte von Flugprofil (`flugprofil/werkzeug/a321-werte.js`: ZFM 68 t, Trip 5,6 t), Startstrecken (MTOM 89 t, 2 × 143 kN, CONF 1+F/2/3) und Hochgeschwindigkeit (S 122,6 m², MMO 0,82, FL 391) sind auf den A321neo umgestellt; die Vereisung nutzt zusätzlich `wm`, `slatMeshes` und `probes` der Schnittstelle. Die Stabilität verstellt Leitwerke und V-Stellung über `shape({ fin, tail, dih })` und rechnet mit 75 t, S 122,6 m², MAC 4,19 m; die Wirbelschleppen mit 73 t im Anflug. Die Druckkabine nutzt den Auszug mit Kabine, Cockpit und Systemen (`a321Auszug(repo, { kabine: true })`, `window.makeA321Kabine`, Zusatz `src/kabine-anim.js`: Baugruppen `G`, Teile mit `pid`, Hautpunkte `fpt`, `tAtY`, `surfFrame`, Sitzreihen `rows`, Frachttore `doorsArr`). Offen: Beladung, EFIS/Autopilot/FMS und Flugzeugsysteme zeigen weiter die E195-E2 in «Horizont», weil sie deren Kabine, Cockpit und Systeme brauchen.
+Lehrmodell, kein offizielles Material von Airbus oder CFM und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die Rechenwerte von Flugprofil (`flugprofil/werkzeug/a321-werte.js`: ZFM 68 t, Trip 5,6 t), Startstrecken (MTOM 89 t, 2 × 143 kN, CONF 1+F/2/3) und Hochgeschwindigkeit (S 122,6 m², MMO 0,82, FL 391) sind auf den A321neo umgestellt; die Vereisung nutzt zusätzlich `wm`, `slatMeshes` und `probes` der Schnittstelle. Die Stabilität verstellt Leitwerke und V-Stellung über `shape({ fin, tail, dih })` und rechnet mit 75 t, S 122,6 m², MAC 4,19 m; die Wirbelschleppen mit 73 t im Anflug. Druckkabine und Beladung nutzen den Auszug mit Kabine, Cockpit und Systemen (`a321Auszug(repo, { kabine: true })`, `window.makeA321Kabine`, Zusatz `src/kabine-anim.js`: Baugruppen `G`, Teile mit `pid`, Hautpunkte `fpt`, `tAtY`, `surfFrame`, Sitzreihen `rows`, Frachttore `doorsArr`). Die Beladung nutzt denselben Auszug (dazu `zAt`, `matsOf`, Tanks mit `pid` `tankL`). Offen: EFIS/Autopilot/FMS und Flugzeugsysteme zeigen weiter die E195-E2 in «Horizont», weil sie deren Kabine, Cockpit und Systeme brauchen.
 
 ## Wettersystem, Flugwetter in Lektionen
 
@@ -648,7 +648,7 @@ Lernmodell, nicht für die Navigation. Die Erde ist eine Kugel mit 3440 NM (6371
 
 ## Beladung: Masse und Schwerpunkt (Mass & Balance)
 
-`beladung/` (Seitentitel «Mass & Balance: Loading, CG & Trim», auf Englisch) zeigt das Fach 031 Mass & Balance an Dejans E195-E2 am Stand: Haut durchsichtig, 128 Sitze in vier Zonen, vorderer und hinterer Frachtraum, Flügeltanks. Reiter Lessons · Load · CG · Trim.
+`beladung/` (Seitentitel «Mass & Balance: Loading, CG & Trim», auf Englisch) zeigt das Fach 031 Mass & Balance am A321neo am Stand (seit 15.12.2026, vorher an der E195-E2): Rumpf aufgeschnitten, 198 Sitze in vier Zonen (A Reihen 1–9 mit Business, B 10–22, C 23–29, D 30–35), vorderer und hinterer Frachtraum mit Bulk, Mitteltank und Flügeltanks. Reiter Lessons · Load · CG · Trim.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/beladung](https://djsunji.github.io/3dshizzl/beladung/)
 
@@ -666,7 +666,7 @@ Die Quellen liegen in `beladung/src/`: `page.html`, `base.css` und `js/` (`05-re
 node beladung/src/build.js
 ```
 
-schneidet die E195-E2 mit Kabine, Frachträumen und Tanks aus `e195-e2/index.html` aus (mit `druckkabine/src/e195-kabine-auszug.js`) und prüft, dass die Flügeltabelle im Rechenkern noch die der E195-E2 ist.
+holt den A321neo mit Kabine, Frachträumen und Tanks aus `a321neo/src/a321-auszug.js` (`{ kabine: true }`, `window.makeA321Kabine`). Sitzplan, Frachträume und Flügelgrundriss stehen im Rechenkern (`05-rechnen.js`) und müssen zum Modell in `a321neo/` passen.
 
 ```sh
 node beladung/src/pruefen.js
@@ -676,7 +676,7 @@ prüft den Rechenkern und die Zahlen in den Fragen der Lektionen ohne Browser.
 
 ### Hinweis
 
-Lernmodell, nicht für die Beladung eines Flugzeugs. Höchstmassen (MTOM 62'500 kg, MLM 54'000 kg), Treibstoffmenge (13'690 kg) und Höchstlasten der Frachträume nach den Angaben von Embraer; MZFM 51'850 kg aus Leermasse und grösster Zuladung. Leermasse (35'100 kg) und ihr Schwerpunkt, DOM, Schwerpunktgrenzen, Indexformel und Trimmwerte sind typische Lehrwerte, nicht aus dem Wägebericht oder Flughandbuch. MAC 3,665 m (EASA TCDS IM.A.071), die Lage der MAC kommt aus dem Flügel des Modells. Treibstoff im Tank vereinfacht: Inhalt je Flügelstreifen ∝ Tiefe² · Dicke, gefüllt von innen nach aussen. Standardmassen nach Air OPS CAT.POL.MAB.100. Die Höhenflosse dreht im Bild doppelt so weit wie die Trimmeinheiten. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+Lernmodell, nicht für die Beladung eines Flugzeugs. Höchstmassen (MTOM 93'500 kg, MLM 79'200 kg, MZFM 75'600 kg), Treibstoffmenge (18'440 kg, 23'490 L ohne Zusatztanks) und Höchstlasten der Frachträume (5'670 kg vorn, 7'167 kg hinten mit Bulk) sind typische Werte eines A321neo, nicht aus einem Wägebericht geprüft. Leermasse (48'400 kg) und ihr Schwerpunkt, DOM 50'100 kg, Schwerpunktgrenzen (15–20 % vorn, 38–33 % hinten), Indexformel (Bezug 20,5 m) und Trimmwerte sind Lehrwerte, nicht aus dem Flughandbuch. MAC 4,194 m, Vorderkante 19,53 m hinter der Nase (Airbus: 22,07 m hinter dem Datum, das 2,54 m vor der Nase liegt; im Modell ist die Nase das Datum). Treibstoff im Tank vereinfacht: Inhalt je Flügelstreifen ∝ Tiefe² · Dicke, gefüllt von innen nach aussen. Standardmassen nach Air OPS CAT.POL.MAB.100. Die Höhenflosse dreht im Bild doppelt so weit wie die Trimmeinheiten. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Atmosphäre: Stabilität, Temperaturgradienten und Wolken
 
