@@ -1,72 +1,38 @@
-// Die E195-E2 (Dejans Modell aus e195-e2/index.html): im Schwerpunkt gelagert (AC_G dreht um den Schwerpunkt), Leitwerke und
+// Die A321neo (Dejans Modell aus a321neo/src): im Schwerpunkt gelagert (AC_G dreht um den Schwerpunkt), Leitwerke und
 // V-Stellung verstellbar, Marken für Schwerpunkt und Neutralpunkt, Flügelspitzen für die Spuren.
 const AC_G = group(scene);            // Lage im Raum: Ursprung im Schwerpunkt, Drehung = Lagewinkel
 const ACF = group(AC_G);              // Halter des Modells: so verschoben, dass der Schwerpunkt im Ursprung liegt
-let E195 = null;
+let A321 = null;
 try {
-  E195 = window.makeE195(T, renderer);
-  E195.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
-  ACF.add(E195.ROOT);
-} catch (e) { console.error('E195', e); fail('The aircraft model could not be built. Please reload the page.'); }
+  A321 = window.makeA321(T, renderer, { srgb: false });
+  A321.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
+  ACF.add(A321.ROOT);
+} catch (e) { console.error('A321', e); fail('The aircraft model could not be built. Please reload the page.'); }
 // Fahrwerk eingefahren, Klappen null (wie im Reiseflug)
-if (E195) {
-  for (const s of E195.surfs) s.piv.quaternion.identity();
-  if (E195.gearN) E195.gearN.grp.rotation.z = 92 * DEG;
-  for (const m of E195.gearM) { m.grp.rotation.x = m.sd * 88 * DEG; m.grp.position.set(m.pv.x, m.pv.y - 0.3, m.pv.z - m.sd * 0.6); }
-  for (const b of E195.braces) b.visible = false;
+if (A321) {
+  for (const s of A321.surfs) s.piv.quaternion.identity();
+  if (A321.gearN) A321.gearN.grp.rotation.z = 92 * DEG;
+  for (const m of A321.gearM) { m.grp.rotation.x = m.sd * 88 * DEG; m.grp.position.set(m.pv.x, m.pv.y - 0.3, m.pv.z - m.sd * 0.6); }
+  for (const b of A321.braces) b.visible = false;
 }
-const OX = E195 ? E195.OX : 20.75;
+const OX = A321 ? A321.OX : 21.0;
 const stn = X => OX - X;              // Station (m ab Nase) → x im Modell
 // Mittlere aerodynamische Flügeltiefe: Stelle der Spannweite, wo die Tiefe der MAC gleich ist, und ihre Vorderkante
-const MACS = (() => { if (!E195) return { s: 7, xle: 17.3 }; let s = 0; for (; s < 17; s += 0.01) if (E195.W[1].pl(s).c <= AC.c) break; return { s, xle: E195.W[1].pl(s).xle }; })();
+const MACS = (() => { if (!A321) return { s: 7, xle: 19.5 }; let s = 0; for (; s < 17; s += 0.01) if (A321.W[1].pl(s).c <= AC.c) break; return { s, xle: A321.W[1].pl(s).xle }; })();
 const xOfMac = pct => stn(MACS.xle + pct / 100 * AC.c);   // % MAC → x im Modell
-const Y_AX = 3.5;                     // Höhe der Rumpfachse im Modell (Rumpf 1.85 bis 5.20 m; Schwerpunkt etwa dort)
-const SPAN2 = 17.56;                  // halbe Spannweite
+const Y_AX = 3.82;                    // Höhe der Rumpfachse im Modell (Rumpf 1.75 bis 5.89 m; Schwerpunkt etwa dort)
+const SPAN2 = 17.0;                   // Flügelspitze vor dem Sharklet (halbe Spannweite mit Sharklet 17.9 m)
 // Flügelspitze und andere Punkte im Halter (Schwerpunkt = Ursprung)
 const cgX = () => xOfMac(S.cg);
 function placeCg() { ACF.position.set(-cgX(), -Y_AX, 0); }
 
 /* ---------- Leitwerke und V-Stellung verstellen ---------- */
 // Teile sammeln: Seitenleitwerk ('vtp', Seitenruder), Höhenleitwerk ('htp', Höhenruder, Logolicht), Flügel mit allem daran (|z| > 2.6)
-const PARTS = { fin: [], tail: [], wing: [] };
-if (E195) {
-  const box = new T.Box3(), ctr = V(0, 0, 0);
-  E195.ROOT.updateMatrixWorld(true);
-  const keep = (list, o, extra) => list.push(Object.assign({ o, p0: o.position.clone(), q0: o.quaternion.clone(), s0: o.scale.clone() }, extra || {}));
-  for (const s of E195.surfs) { if (s.type === 'rud') keep(PARTS.fin, s.piv); else if (s.type === 'elev') keep(PARTS.tail, s.piv); }
-  E195.ROOT.traverse(o => {
-    if (!o.isMesh || !o.parent) return;
-    const pid = o.userData.pid;
-    if (E195.surfs.some(s => s.piv === o.parent)) return;           // Ruder: schon über ihr Gelenk erfasst
-    if (pid === 'vtp' || pid === 'vor') { keep(PARTS.fin, o); return; }
-    if (pid === 'htp' || pid === 'logo') { keep(PARTS.tail, o); return; }
-  });
-  // Flügel: alles, was seitlich weit draussen und nicht hinten am Leitwerk sitzt (Haut, Klappen, Triebwerke, Lichter)
-  const wingObjs = new Set();
-  for (const s of E195.surfs) if (!['rud', 'elev'].includes(s.type)) { box.setFromObject(s.piv); box.getCenter(ctr); if (Math.abs(ctr.z) > 2.6) wingObjs.add(s.piv); }
-  for (const id of ['skin', 'eng', 'lights', 'nav']) for (const o of E195.G[id].children) {
-    if (wingObjs.has(o) || !o.isObject3D) continue;
-    box.setFromObject(o); if (box.isEmpty()) continue; box.getCenter(ctr);
-    if (Math.abs(ctr.z) > 2.6 && ctr.x > stn(30) && box.max.y < 6) wingObjs.add(o);
-  }
-  for (const o of wingObjs) { box.setFromObject(o); box.getCenter(ctr); keep(PARTS.wing, o, { sd: Math.sign(ctr.z) }); }
-}
-const FIN_P = V(stn(34.85), E195 ? E195.VY0 : 4.8, 0), TAIL_P = V(stn(36.74), E195 ? E195.HY0 : 4.19, 0);
-const DIH0 = E195 ? Math.atan(E195.WDH) / DEG : 5.75, ROOTZ = 1.55;
+// Das Aussenmodell des A321neo verstellt Leitwerke und V-Stellung selbst: A321.shape({ fin, tail, dih })
+const DIH0 = A321 ? Math.atan(A321.WDH) / DEG : 5.1, ROOTZ = A321 ? A321.DIM.rootZ : 1.9;
 const _q = new T.Quaternion(), _ax = V(1, 0, 0), _p = V(0, 0, 0);
-function scaleAbout(list, P, k) {
-  for (const it of list) { it.o.visible = k > 0.02; it.o.scale.copy(it.s0).multiplyScalar(Math.max(k, 0.02)); it.o.position.copy(it.p0).sub(P).multiplyScalar(Math.max(k, 0.02)).add(P); }
-}
 function applyShape() {
-  scaleAbout(PARTS.fin, FIN_P, Math.sqrt(S.fin / 100));
-  scaleAbout(PARTS.tail, TAIL_P, Math.sqrt(S.tail / 100));
-  const d = (S.dih - DIH0) * DEG;
-  for (const it of PARTS.wing) {
-    const piv = V(0, (E195 ? E195.WY0 : 2.27) + ROOTZ * (E195 ? E195.WDH : 0.1), it.sd * ROOTZ);
-    _q.setFromAxisAngle(_ax, -it.sd * d);
-    it.o.quaternion.copy(_q).multiply(it.q0);
-    it.o.position.copy(it.p0).sub(piv).applyQuaternion(_q).add(piv);
-  }
+  if (A321) A321.shape({ fin: Math.sqrt(S.fin / 100), tail: Math.sqrt(S.tail / 100), dih: S.dih - DIH0 });
   placeCg(); placeNav();
 }
 // Positionslichter an den Flügelspitzen: rot links, grün rechts (wie die Spuren der Flügelspitzen)
@@ -84,16 +50,16 @@ const NAV = [];
 function placeNav() { for (const n of NAV) tipPos(n.sd, n.m.position).add(V(0.05, 0, 0.12 * n.sd)); }
 // Flügelspitze (sd = 1 rechts, −1 links) im Halter-Bezug (Schwerpunkt im Ursprung), mit der eingestellten V-Stellung
 function tipPos(sd, out) {
-  const p = E195 ? E195.W[1].pt(SPAN2 - 0.1, 0.5, 1) : V(stn(22.9), 4, SPAN2);
+  const p = A321 ? A321.W[1].pt(SPAN2 - 0.1, 0.5, 1) : V(stn(26.5), 4.3, SPAN2);
   out = out || V(0, 0, 0); out.set(p.x, p.y, sd * Math.abs(p.z));
-  const piv = V(0, (E195 ? E195.WY0 : 2.27) + ROOTZ * (E195 ? E195.WDH : 0.1), sd * ROOTZ), d = (S.dih - DIH0) * DEG;
+  const piv = V(0, (A321 ? A321.WY0 : 2.27) + ROOTZ * (A321 ? A321.WDH : 0.1), sd * ROOTZ), d = (S.dih - DIH0) * DEG;
   out.sub(piv).applyAxisAngle(_ax, -sd * d).add(piv);
   return out.add(ACF.position);
 }
 // Höhenruder und Seitenruder sichtbar ausschlagen (Grad, + = Nase hoch bzw. Nase links)
 function setRudders(deDeg, drDeg) {
-  if (!E195) return;
-  for (const s of E195.surfs) {
+  if (!A321) return;
+  for (const s of A321.surfs) {
     if (s.type === 'elev') s.piv.quaternion.setFromAxisAngle(s.axis, s.sd * (-deDeg) * DEG);
     else if (s.type === 'rud') s.piv.quaternion.setFromAxisAngle(s.axis, drDeg * DEG);
     else if (s.type === 'ail') s.piv.quaternion.setFromAxisAngle(s.axis, s.sd * (S.ail || 0) * DEG);

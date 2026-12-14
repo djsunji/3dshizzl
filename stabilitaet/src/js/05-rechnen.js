@@ -1,4 +1,4 @@
-// Rechnungen (auch mit node prüfbar): Normatmosphäre, Flugzustand der E195-E2, Stabilitätsbeiwerte aus der Auslegung
+// Rechnungen (auch mit node prüfbar): Normatmosphäre, Flugzustand der A321neo, Stabilitätsbeiwerte aus der Auslegung
 // (Schwerpunkt, Höhenleitwerk, Seitenleitwerk, V-Stellung, Pfeilung, Lage des Flügels), Bewegungsgleichungen mit kleinen
 // Störungen (lineare Aerodynamik, Schwerkraft und Lagewinkel nichtlinear), Runge-Kutta, Eigenformen (Pendelbewegung, Anstellwinkel-
 // schwingung, Rollbewegung, Spiralbewegung, Taumelschwingung) aus den Nullstellen des charakteristischen Polynoms, und die
@@ -18,15 +18,15 @@ function isa(ft) {
 const machOfCas = (Vc, p) => { const qc = P0 * (Math.pow(1 + 0.2 * (Vc / A0) ** 2, 3.5) - 1); return Math.sqrt(5 * (Math.pow(qc / p + 1, 2 / 7) - 1)); };
 const casOf = (M, p) => { const qc = p * (Math.pow(1 + 0.2 * M * M, 3.5) - 1); return A0 * Math.sqrt(5 * (Math.pow(qc / P0 + 1, 2 / 7) - 1)); };
 
-/* ---------- Die E195-E2 (Lehrwerte) ---------- */
-// S, b, MAC aus dem EASA-Kennblatt (IM.A.071) und Dejans Modell; Masse eine typische Reiseflugmasse; Trägheitsmomente geschätzt
+/* ---------- Die A321neo (Lehrwerte) ---------- */
+// S, b, MAC nach den öffentlichen Angaben von Airbus zum A321neo (bis 14.12.2026 stand hier die E195-E2); Masse eine typische Reiseflugmasse; Trägheitsmomente geschätzt
 // (Trägheitsradien wie bei Flugzeugen dieser Grösse). Neutralpunkt aus Flügel mit Rumpf (18 % MAC) und Höhenleitwerk.
 const AC = {
-  S: 103, b: 35.12, c: 3.665, m: 52000, Ix: 1.3e6, Iy: 3.4e6, Iz: 4.5e6,
+  S: 122.6, b: 35.8, c: 4.19, m: 75000, Ix: 1.94e6, Iy: 5.65e6, Iz: 7.46e6,
   CLa: 6.0, CD0: 0.020, e: 0.8,
   hWB: 0.18, kTail: 0.28,          // Neutralpunkt = 18 % MAC + 28 % MAC × Grösse des Höhenleitwerks
   CG_FWD: 10, CG_AFT: 37,          // Schwerpunktgrenzen in % MAC (Lehrwerte)
-  DIH: 6, SWEEP: 23,               // V-Stellung und Pfeilung (25-%-Linie) wie in Dejans Modell, gerundet
+  DIH: 5, SWEEP: 25,               // V-Stellung und Pfeilung (25-%-Linie) wie in Dejans Modell, gerundet
 };
 AC.A = AC.b * AC.b / AC.S;
 // Flugzustände: Reiseflug FL 350 mit M 0.78, oder FL 100 mit 250 kt. Der Staudruck ist fast gleich, die Luftdichte nicht.
@@ -85,7 +85,7 @@ function derivs(cfg) {
     Yb: qS * c.Cyb / AC.m,
     Lb: kx * c.Clb, Lp: kx * bv * c.Clp, Lr: kx * bv * c.Clr, Lda: kx * c.Clda, Ldr: kx * c.Cldr,
     Nb: kz * c.Cnb, Np: kz * bv * c.Cnp, Nr: kz * bv * c.Cnr, Nda: kz * c.Cnda, Ndr: kz * c.Cndr,
-    YD_K: 0.9, YD_TAU: 4,          // Yaw damper: Seitenruder = 0.9 × Gierrate (rad je rad/s) gegen das Gieren, Washout 4 s
+    YD_K: 1.1, YD_TAU: 4,          // Yaw damper: Seitenruder = 1.1 × Gierrate (rad je rad/s) gegen das Gieren, Washout 4 s
   };
 }
 

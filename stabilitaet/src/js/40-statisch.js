@@ -1,4 +1,4 @@
-// Statische Stabilität: die E195-E2 im Schwerpunkt gelagert, um eine Achse drehbar, im Wind (Luftpunkte). Nach der Störung
+// Statische Stabilität: die A321neo im Schwerpunkt gelagert, um eine Achse drehbar, im Wind (Luftpunkte). Nach der Störung
 // zeigen Pfeile die zusätzliche Kraft (Auftrieb am Neutralpunkt, Seitenkraft am Seitenleitwerk und am Rumpf, Auftrieb an der
 // tiefen und der hohen Fläche) und das Moment um den Schwerpunkt: grün zurück, rot weiter weg.
 let STN = null;
@@ -51,14 +51,14 @@ function staticPlace(dt) {
   if (S.axis === 'pitch') {
     // zusätzlicher Auftrieb am Neutralpunkt (senkrecht zum Wind, also senkrecht in der Welt)
     // am Flügel auf der Seite der Kamera, auf der Höhe des Neutralpunkts
-    const xn = xOfMac(neutralPt(S.tail)) - cgX(), L = 6 * k, up = Math.sign(a), p = body(xn, (E195 ? E195.WY0 : 2.27) + 0.35 - Y_AX + (up < 0 ? L : 0), 4.5);
+    const xn = xOfMac(neutralPt(S.tail)) - cgX(), L = 6 * k, up = Math.sign(a), p = body(xn, (A321 ? A321.WY0 : 2.27) + 0.35 - Y_AX + (up < 0 ? L : 0), 4.5);
     if (L > 0.15) aMain.set(p, V(0, up, 0), L);
     if (size > 0) arcAround(V(0, 0, 0), V(0, 0, 1), V(0, 1, 0), SMOM, -dir * size / 2, dir * size, col);
   } else if (S.axis === 'yaw') {
     // Seitenkraft am Seitenleitwerk (zurück) und am Rumpf vorne (weiter weg)
     const fin = cnbParts(cfgNow());
     const fF = fin[1][1] / 0.21, fN = 0.07 / 0.21, side = V(0, 0, Math.sign(a));
-    const fs = Math.sqrt(S.fin / 100), pf = body(stn(38.6) - cgX(), 4.8 + 3.2 * fs - Y_AX, 0), pn = body(stn(5) - cgX(), 2.4, 0);
+    const fs = Math.sqrt(S.fin / 100), pf = body(stn(40.3) - cgX(), 5.4 + 3.2 * fs - Y_AX, 0), pn = body(stn(5) - cgX(), 2.4, 0);
     if (k * fF > 0.03) aMain.set(pf, side, 6 * k * fF);
     if (k > 0.03) aSecond.set(pn, side, 6 * k * fN);
     if (size > 0) arcAround(V(0, 0, 0), V(0, -1, 0), V(1, 0, 0), SMOM + 10, -dir * size / 2, dir * size, col);

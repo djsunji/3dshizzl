@@ -1,5 +1,5 @@
 // Lektionen: Text, Knöpfe, Prüfungstipp und eine Frage. «set» stellt Teil, Achse oder Eigenform, Auslegung und Ansicht ein
-// (alles andere zurück auf die E195-E2). Inhalt nach EASA-Lernzielen 081.07 (Stability: static and dynamic longitudinal,
+// (alles andere zurück auf die A321neo). Inhalt nach EASA-Lernzielen 081.07 (Stability: static and dynamic longitudinal,
 // directional and lateral stability, neutral point, static margin, CG limits, stick force per g, phugoid, short period,
 // roll, spiral and Dutch roll, yaw damper) und 081.08.03 (Control: effect of CG on controllability).
 const LESSONS = [
@@ -7,7 +7,7 @@ const LESSONS = [
   { t: 'Stable, neutral, unstable', s: 'Static and dynamic stability',
     set: { mode: 'static', axis: 'pitch', view: 'side' },
     b: `<p>Stability describes what an aircraft does <b>after a disturbance</b>, for example a gust, with the controls left alone.</p>
-<p>Here the E195-E2 is held at its centre of gravity like a model in a wind tunnel and pitched 5° nose up. The green arc is the moment that turns it back.</p>
+<p>Here the A321neo is held at its centre of gravity like a model in a wind tunnel and pitched 5° nose up. The green arc is the moment that turns it back.</p>
 <ul><li><b>Static stability</b> is the <b>first tendency</b>: a moment back (positive), no moment (neutral), or a moment further away (negative, unstable). Think of a ball in a bowl, on a flat table, on top of a dome.</li><li><b>Dynamic stability</b> is what happens <b>over time</b>: the motion dies out (positive), keeps its size (neutral) or grows (negative).</li><li>Try the centre of gravity on and behind the neutral point.</li></ul>`,
     acts: [['kick', 'Disturb again'], ['cg:46', 'CG at the neutral point'], ['cg:52', 'CG behind it'], ['cg:25', 'Back to 25 % MAC']],
     x: 'Static stability = the initial tendency after a disturbance. Dynamic stability = the motion over time. Positive static stability is needed for positive dynamic stability, but it does not guarantee it.',
@@ -99,7 +99,7 @@ const LESSONS = [
     q: { q: 'Roll damping is caused by …', a: ['the increase of angle of attack on the down-going wing', 'the dihedral effect in a sideslip', 'the fin in a sideslip', 'the yaw damper'], c: 0, why: 'The down-going wing meets the relative wind at a larger angle of attack and makes more lift, which opposes the roll.' } },
   { t: 'The spiral mode', s: 'Fin against dihedral effect',
     set: { mode: 'modes', run: 'spiral', view: 'chase' },
-    b: `<p>Hands off at 10° bank. The bank makes the aircraft turn; the fin keeps the nose in the turn while the dihedral effect tries to level the wings. The E195-E2 in this model is almost neutral: after two minutes it still has about 10° of bank and has turned through some 50°.</p>
+    b: `<p>Hands off at 10° bank. The bank makes the aircraft turn; the fin keeps the nose in the turn while the dihedral effect tries to level the wings. The A321neo in this model is almost neutral: after two minutes it still has about 10° of bank and has turned through some 50°.</p>
 <ul><li>Big fin and little dihedral effect: the fin wins. Bank and turn tighten, the nose drops, the speed rises: a <b>spiral dive</b> (spiral instability).</li><li>Small fin and strong dihedral effect: the wings come back level (spirally stable).</li><li>The spiral mode is slow, tens of seconds: easy to correct when the pilot can see it, dangerous in cloud without instruments.</li></ul>`,
     acts: [['spiral:div', 'Big fin, no dihedral'], ['spiral:stab', 'Small fin, big dihedral'], ['spiral:e2', 'Back to the E2']],
     x: 'Spiral instability: strong directional stability with weak lateral stability. Slow and non-oscillatory; bank, turn rate and speed increase in a descending spiral. Most aircraft are slightly spirally unstable.',

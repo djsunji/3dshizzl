@@ -1,6 +1,6 @@
 // Bühne (wie im Modell zum Hochgeschwindigkeitsflug): Renderer, Kamera, Himmel (je nach Flughöhe dunkler blau) mit Wolkendecke,
 // Licht, Werkstoffe, Pfeile, Linien mit fester Breite, Luftpunkte, Beschriftungen im Bild, hell und dunkel.
-// Farben ohne sRGB-Umrechnung wie im Flugprofil- und TCAS-Modell (die E195-E2 ist so gebaut).
+// Farben ohne sRGB-Umrechnung wie im Flugprofil- und TCAS-Modell (die A321neo ist so gebaut).
 let renderer;
 try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); }
 catch (e) { fail(); throw e; }

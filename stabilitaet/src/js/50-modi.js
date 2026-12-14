@@ -1,4 +1,4 @@
-// Eigenformen: die E195-E2 fliegt frei (Simulation aus 05-rechnen.js) mit Spur des Schwerpunkts, Spuren der Flügelspitzen,
+// Eigenformen: die A321neo fliegt frei (Simulation aus 05-rechnen.js) mit Spur des Schwerpunkts, Spuren der Flügelspitzen,
 // der Bahn des getrimmten Flugs als gestrichelter Linie und Zeitmarken auf der Spur.
 // Die Spur ist ein Bild in einem Rahmen, der mit der getrimmten Geschwindigkeit mitfliegt: entlang der Bahn verkürzt (sV),
 // Abweichungen nach vorn und zur Seite (sD) und in der Höhe (sH) im angegebenen Massstab. Das Flugzeug selbst ist 1 : 1.

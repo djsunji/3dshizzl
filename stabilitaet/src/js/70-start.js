@@ -332,7 +332,7 @@ function syncUi() {
   visibility(); uiDirty = true; lastPanel = 0;
 }
 function buildInfo() {
-  const sp = [['E195-E2 in this model', '52 t · S 103 m² · b 35.1 m'], ['Mean aerodynamic chord', '3.665 m'], ['Neutral point (stick-fixed)', '46 % MAC'], ['CG limits (teaching values)', '10 – 37 % MAC'],
+  const sp = [['A321neo in this model', '75 t · S 122.6 m² · b 35.8 m'], ['Mean aerodynamic chord', '4.19 m'], ['Neutral point (stick-fixed)', '46 % MAC'], ['CG limits (teaching values)', '10 – 37 % MAC'],
     ['Static margin', 'neutral point − CG'], ['Stable in pitch', 'dC<sub>m</sub>/dα < 0'], ['Stable in yaw', 'C<sub>nβ</sub> > 0'], ['Stable in roll', 'C<sub>lβ</sub> < 0'],
     ['Phugoid period', 'T ≈ 0.45 × TAS (m/s)'], ['Short period', 'a few seconds'], ['Spiral vs Dutch roll', 'fin ↔ dihedral effect'], ['Yaw damper', 'rudder ∝ yaw rate, washout']];
   $('#specs').innerHTML = sp.map(([a, b]) => `<li><b>${b}</b><span>${a}</span></li>`).join('');

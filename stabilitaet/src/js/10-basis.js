@@ -1,5 +1,5 @@
 // Grundlagen: Hilfen und Zustand. Die Rechnungen stehen in 05-rechnen.js. Masse im Bild in Metern, y nach oben,
-// die E195-E2 fliegt nach +x, die rechte Fläche zeigt nach +z.
+// die A321neo fliegt nach +x, die rechte Fläche zeigt nach +z.
 const T = THREE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const stage = $('#stage'), cv = $('#cv');
 function fail(msg) { const e = $('#err'); if (msg) e.textContent = msg; e.style.display = 'flex'; $('#load').classList.add('done'); }
