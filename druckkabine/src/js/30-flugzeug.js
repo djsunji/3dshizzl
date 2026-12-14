@@ -1,24 +1,20 @@
-// Das Flugzeug: Dejans E195-E2 mit Kabine (aus e195-e2, siehe e195-kabine-auszug.js), Haut durchsichtig, dazu
+// Das Flugzeug: der A321neo mit Kabine, Cockpit und Systemen (aus a321neo, siehe a321neo/src/a321-auszug.js und kabine-anim.js),
+// Haut durchsichtig, dazu
 // Ausflussventil, Sicherheitsventile, Luftteilchen, Löcher, Nebel, Masken, Sauerstoffgenerator und Pilotenmasken.
-// E195-Koordinaten: P(X, y, z) mit X von der Nase nach hinten (m), y nach oben, z nach rechts (sd = +1 rechts, −1 links).
+// Koordinaten: P(X, y, z) mit X von der Nase nach hinten (m), y ab Boden nach oben, z nach rechts (sd = +1 rechts, −1 links).
+// Kabinenboden bei y 3,39, Rumpfmitte 3,82, Cockpit-Rückwand X 4,69, hintere Druckkalotte X 38,4.
 let E;
-try { E = window.makeE195Kabine(T, renderer); } catch (e) { console.error('E195', e); fail('The aircraft could not be built.'); throw e; }
-const P = E.P, ACF = E.ROOT;
+try { E = window.makeA321Kabine(T, renderer); } catch (e) { console.error('A321', e); fail('The aircraft could not be built.'); throw e; }
+const P = E.PK, ACF = E.ROOT;
 scene.add(ACF);
-// Fahrwerk eingefahren, Klappen eingefahren (wie im TCAS-Modell)
-(function () {
-  const R = Math.PI / 180;
-  for (const s of E.surfs) s.piv.quaternion.identity();
-  if (E.gearN) E.gearN.grp.rotation.z = 92 * R;
-  for (const m of E.gearM) { m.grp.rotation.x = m.sd * 88 * R; m.grp.position.set(m.pv.x, m.pv.y - 0.3, m.pv.z - m.sd * 0.6); }
-  for (const b of E.braces) b.visible = false;
-})();
+// Fahrwerk und Klappen eingefahren
+E.pose({ gear: 0, conf: 0 });
+const midY = X => (E.fTop(X) + E.fBot(X)) / 2;
 // Was man sieht: Kabine, Klimaanlage, Zapfluft, Sauerstoff; ohne Treibstoff, Hydraulik, Elektrik usw.
 const SHOW = { skin: 1, surf: 1, doorP: 1, struct: 1, cabin: 1, interior: 1, cargo: 0, fc: 0, fuel: 0, hyd: 0, elec: 0, pneu: 1, ac: 1, oxy: 1, water: 0, fire: 0, gear: 0, lights: 0, nav: 0, apu: 0, doors: 0, eng: 1, dims: 0, glow: 0 };
 for (const k in E.G) E.G[k].visible = !!SHOW[k];
-E.G.struct.traverse(o => { if (o.isLineSegments) o.visible = false; });
 // Die grünen Sauerstoff-Kästen des Systembilds weg: hier gibt es echte Klappen und Masken
-E.G.oxy.traverse(o => { if (o.userData && o.userData.pid === 'o2pax') o.visible = false; });
+for (const o of E.pickables) if (o.userData.pid === 'o2pax') o.visible = false;
 // Cockpit-Trennwand und Tür (für den Blick ins Cockpit von hinten ausblendbar)
 const CKBULK = E.pickables.filter(o => o.userData.pid === 'bulk');
 // Gepäckfächer: eigenes Material, damit sie bei den Sauerstoffmasken durchsichtig werden
@@ -39,7 +35,7 @@ function setSkin(op) {
 }
 setSkin(skinOp);
 // Kabinenwand innen etwas heller, damit man von aussen hineinsieht
-E.M.cabinWall.side = T.BackSide;
+if (E.M.cabinWall) E.M.cabinWall.side = T.BackSide;
 
 /* ---------- Punkte auf der Haut ---------- */
 const skinPt = (X, y, sd, off) => E.surfFrame(X, E.tAtY(X, y, sd), off || 0);
@@ -49,8 +45,8 @@ function skinBasis(X, y, sd, off) {
   const m = new T.Matrix4().makeBasis(ax2, ay, n); return { p: f.p, n, q: new T.Quaternion().setFromRotationMatrix(m) };
 }
 
-/* ---------- Ausflussventil (Outflow valve) hinten links unten ---------- */
-const OFV = { X: 34.05, y: 3.02, sd: -1 };
+/* ---------- Ausflussventil (Outflow valve) hinten rechts unten ---------- */
+const OFV = { X: 34.0, y: 2.77, sd: 1 };
 const OFVG = new T.Group(); ACF.add(OFVG);
 {
   const b = skinBasis(OFV.X, OFV.y, OFV.sd, 0.004); OFVG.position.copy(b.p); OFVG.quaternion.copy(b.q); OFV.n = b.n; OFV.p = b.p.clone();
@@ -85,9 +81,9 @@ placeOFV(0.1);
 /* ---------- Sicherheitsventile im hinteren Druckschott, Unterdruckventil unten ---------- */
 const SAFE = [];
 {
-  const yc = (E.fTop(35.05) + E.fBot(35.05)) / 2 + 0.25;
+  const yc = midY(38.4);
   for (const z of [-0.42, 0.42]) {
-    const g = new T.Group(); g.position.copy(P(35.32, yc + 0.35, z)); g.rotation.z = Math.PI / 2; ACF.add(g);
+    const g = new T.Group(); g.position.copy(P(38.9, yc + 0.35, z)); g.rotation.z = Math.PI / 2; ACF.add(g);
     mesh(new T.CylinderGeometry(0.11, 0.11, 0.05, 28), mStd('#c3cad2', { metalness: 0.85, roughness: 0.3 }), g);
     mesh(new T.TorusGeometry(0.1, 0.012, 8, 28), M.chrome, g, [0, 0.03, 0], [Math.PI / 2, 0, 0]);
     const pop = mesh(new T.CylinderGeometry(0.085, 0.085, 0.02, 28), mStd('#e0364b', { roughness: 0.35 }), g, [0, -0.045, 0]);
@@ -97,7 +93,7 @@ const SAFE = [];
 }
 const NEG = {};
 {
-  const b = skinBasis(32.6, 2.6, 1, 0.004), g = new T.Group(); g.position.copy(b.p); g.quaternion.copy(b.q); ACF.add(g); NEG.g = g; NEG.n = b.n; NEG.p = b.p.clone();
+  const b = skinBasis(32.3, 2.75, -1, 0.004), g = new T.Group(); g.position.copy(b.p); g.quaternion.copy(b.q); ACF.add(g); NEG.g = g; NEG.n = b.n; NEG.p = b.p.clone();
   const fm = mStd('#c3cad2', { metalness: 0.85, roughness: 0.3 });
   mesh(new T.TorusGeometry(0.1, 0.014, 8, 26), fm, g);
   NEG.flap = new T.Group(); NEG.flap.position.set(0, 0.1, 0); g.add(NEG.flap);
@@ -113,20 +109,20 @@ function placeSafety(rel, neg) {
 function polyline(pts) { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + pts[i].distanceTo(pts[i - 1])); return { pts, L, len: L[L.length - 1] }; }
 function along(pl, s, out) { const L = pl.L; s = clamp(s, 0, pl.len); let i = 1; while (i < L.length - 1 && L[i] < s) i++; const u = (s - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]); return out.copy(pl.pts[i - 1]).lerp(pl.pts[i], clamp(u, 0, 1)); }
 function smoothPts(pts, n) { const c = new T.CatmullRomCurve3(pts, false, 'catmullrom', 0.25); return c.getPoints(n || pts.length * 8); }
-// Zuluft: Pack → Steigleitung → Verteilrohr oben → Auslass über den Sitzreihen
+// Zuluft: Pack → Mischkammer unter dem Boden → Steigleitung in der Seitenwand → Deckenkanal → Auslass über den Sitzreihen
 function freshPath(sd, X0) {
-  const a = [P(14.3, 2.28, sd * 0.72), P(14.25, 2.75, sd * 0.38), P(14.2, 2.95, sd * 1.3), P(14.2, 4.3, sd * 1.3), P(14.2, 5.0, sd * 0.62), P(X0 < 14.2 ? 13.6 : 14.8, 5.04, sd * 0.5), P(X0, 5.04, sd * 0.5)];
+  const a = [P(16.3, 2.2, sd * 0.85), P(15.6, 2.57, sd * 0.55), P(15.0, 2.82, sd * 0.25), P(15.1, 2.92, sd * 1.25), P(15.2, 3.62, sd * 1.75), P(15.25, 4.82, sd * 1.72), P(15.3, 5.67, sd * 0.6), P(X0 < 15.3 ? 14.7 : 15.9, 5.7, sd * 0.5), P(X0, 5.7, sd * 0.5)];
   return polyline(smoothPts(a, 60));
 }
-// Kabinenluft: aus dem Auslass, über die Sitze, zum Bodengitter an der Seitenwand, unter dem Boden nach hinten
+// Kabinenluft: aus dem Auslass an der Decke, unter den Gepäckfächern über die Sitze, zum Bodengitter an der Seitenwand, unter dem Boden nach hinten
 function cabinPath(sd, X0) {
-  const a = [P(X0, 4.96, sd * 0.62), P(X0 + 0.15, 4.55, sd * 0.95), P(X0 + 0.25, 3.95, sd * 0.35), P(X0 + 0.38, 3.35, sd * 1.05), P(X0 + 0.45, 3.12, sd * 1.28), P(X0 + 0.6, 2.92, sd * 1.12), P((X0 + 33.2) / 2, 2.88, sd * 0.95), P(33.2, 2.9, sd * 0.4)];
+  const a = [P(X0, 5.58, sd * 0.42), P(X0 + 0.15, 5.15, sd * 0.36), P(X0 + 0.25, 4.76, sd * 0.85), P(X0 + 0.38, 4.1, sd * 1.66), P(X0 + 0.45, 3.5, sd * 1.78), P(X0 + 0.6, 3.22, sd * 1.5), P((X0 + 33.2) / 2 + 0.6, 3.0, sd * 1.15), P(Math.max(33.2, X0 + 1), 2.95, sd * 0.4)];
   return polyline(smoothPts(a, 50));
 }
-// Ausgänge: Ausflussventil, Sicherheitsventile (in den Heckkonus und hinaus), Lecks
+// Ausgänge: Ausflussventil, Sicherheitsventile (durch die Druckkalotte in den Heckkonus und hinaus), Lecks
 const exitPaths = {
-  ofv: () => polyline(smoothPts([P(33.2, 2.9, -0.4), P(33.75, 2.95, -0.9), OFV.p.clone().addScaledVector(OFV.n, -0.25), OFV.p.clone(), OFV.p.clone().addScaledVector(OFV.n, 0.7).add(V(-0.8, 0, 0)), OFV.p.clone().addScaledVector(OFV.n, 1.1).add(V(-4.5, -0.2, 0))], 40)),
-  relief: () => polyline(smoothPts([P(33.2, 2.9, 0.1), P(34.4, 3.6, 0.2), P(35.1, 4.15, 0.42), P(35.6, 4.2, 0.42), P(37.5, 4.3, 0.3), P(40.5, 4.3, 0.1), P(44, 4.3, 0)], 40)),
+  ofv: () => polyline(smoothPts([P(33.2, 2.95, 0.4), P(33.6, 2.9, 0.75), OFV.p.clone().addScaledVector(OFV.n, -0.25), OFV.p.clone(), OFV.p.clone().addScaledVector(OFV.n, 0.7).add(V(-0.8, 0, 0)), OFV.p.clone().addScaledVector(OFV.n, 1.1).add(V(-4.5, -0.2, 0))], 40)),
+  relief: () => { const y = midY(38.4) + 0.35; return polyline(smoothPts([P(33.2, 2.95, 0.1), P(35.6, 3.5, 0.2), P(37.6, y - 0.1, 0.42), P(38.9, y, 0.42), P(39.6, y + 0.05, 0.42), P(41.5, midY(41.5), 0.25), P(43.6, midY(43.6), 0.08), P(47.5, midY(44.2), 0)], 40)); },
 };
 const FLOW = { n: 0, items: [] };
 {
@@ -137,7 +133,7 @@ const FLOW = { n: 0, items: [] };
   const ofvP = exitPaths.ofv(), relP = exitPaths.relief();
   FLOW.exits = { ofv: ofvP, relief: relP };
   for (let i = 0; i < NP; i++) {
-    const sd = i % 2 ? 1 : -1, X0 = 6.8 + Math.random() * 26;
+    const sd = i % 2 ? 1 : -1, X0 = 5.4 + Math.random() * 30.4;
     FLOW.items.push({ f: freshPath(sd, X0), c: cabinPath(sd, X0), seg: Math.floor(Math.random() * 3), s: Math.random() * 30, ex: 'ofv', jit: V((Math.random() - 0.5) * 0.08, (Math.random() - 0.5) * 0.08, (Math.random() - 0.5) * 0.08) });
   }
 }
@@ -175,24 +171,30 @@ function placeFlow(dt, st) {
 /* ---------- Löcher: Türdichtung, Fenster, Frachttür ---------- */
 const HOLE = {};
 {
-  // Fenster links auf Höhe der Flügel (Reihe 15), Loch mit ausgefranstem Rand
-  const wX = 6.63 + 16 * 0.85, b = skinBasis(wX, 4.09, -1, 0.012), g = new T.Group(); g.position.copy(b.p); g.quaternion.copy(b.q); ACF.add(g);
+  // Fenster links über dem Flügel, Loch mit ausgefranstem Rand
+  const wX = E.WINX[25], b = skinBasis(wX, E.WINY, -1, 0.012), g = new T.Group(); g.position.copy(b.p); g.quaternion.copy(b.q); ACF.add(g);
   const sh = new T.Shape(); for (let k = 0; k <= 40; k++) { const a = k / 40 * TAU, r = 1 + 0.18 * Math.sin(a * 5) * Math.cos(a * 3); const x = Math.cos(a) * 0.2 * r, y = Math.sin(a) * 0.26 * r; if (k) sh.lineTo(x, y); else sh.moveTo(x, y); }
   mesh(new T.ShapeGeometry(sh), new T.MeshBasicMaterial({ color: 0x050608, side: T.DoubleSide }), g);
   mesh(new T.TorusGeometry(0.24, 0.025, 6, 30), mStd('#8d96a0', { metalness: 0.8, roughness: 0.5 }), g, [0, 0, 0.01]).scale.set(0.9, 1.15, 1);
   HOLE.window = { g, p: b.p.clone(), n: b.n.clone(), X: wX };
   g.visible = false;
   // Türdichtung vorne links (L1): kein sichtbares Loch, nur ein feiner Strahl am Türspalt
-  const d = skinBasis(5.13 - 0.42, 4.4, -1, 0.02);
-  HOLE.seal = { p: d.p.clone(), n: d.n.clone(), X: 4.75 };
+  const d = skinBasis(5.33 - 0.41, 4.45, -1, 0.02);
+  HOLE.seal = { p: d.p.clone(), n: d.n.clone(), X: 4.95 };
   // hintere Frachttür rechts: fliegt auf
   const door = E.doorsArr.find(x => x.kind === 'cargo' && x.H0.x < 0);
-  const c = skinBasis(30.38, 2.51, 1, 0.02);
-  HOLE.door = { door, p: c.p.clone(), n: c.n.clone(), X: 30.38 };
+  const c = skinBasis(29.62, 2.64, 1, 0.02);
+  HOLE.door = { door, p: c.p.clone(), n: c.n.clone(), X: 29.62 };
+  // Das Türblatt bleibt deckend, damit man es an der durchsichtigen Haut sieht; dahinter eine dunkle Öffnung
+  if (door) for (const o of door.meshes) { o.material = o.material.clone(); o.material.transparent = false; o.material.opacity = 1; o.material.depthWrite = true; }
+  const dk = new T.Group(); dk.position.copy(c.p).addScaledVector(c.n.clone().normalize(), -0.03); dk.quaternion.copy(c.q); ACF.add(dk);
+  mesh(new T.PlaneGeometry(1.82, 1.24), new T.MeshBasicMaterial({ color: 0x050608, side: T.DoubleSide }), dk);
+  HOLE.door.dark = dk; dk.visible = false;
 }
 function placeHole(kind, open) {
   HOLE.window.g.visible = kind === 'window' && open > 0;
   const d = HOLE.door.door;
+  HOLE.door.dark.visible = kind === 'door' && open > 0;
   if (d) { const a = kind === 'door' ? smooth(open, 0, 1) * 118 * DEG : 0; d.piv.quaternion.setFromAxisAngle(V(1, 0, 0), -d.sd * a); }
 }
 
@@ -201,14 +203,14 @@ const JET = { n: 260, items: [] };
 {
   const im = new T.InstancedMesh(new T.SphereGeometry(0.05, 8, 6), new T.MeshBasicMaterial({ color: lin('#dfe8f2'), transparent: true, opacity: 0.85, toneMapped: false }), JET.n);
   im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.frustumCulled = false; ACF.add(im); JET.im = im;
-  for (let i = 0; i < JET.n; i++) JET.items.push({ a: P(7 + Math.random() * 26, 3.3 + Math.random() * 1.5, (Math.random() - 0.5) * 2.2), u: Math.random(), spd: 0.6 + Math.random() * 0.8, sp: V(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5) });
+  for (let i = 0; i < JET.n; i++) JET.items.push({ a: P(6 + Math.random() * 30, 3.6 + Math.random() * 1.8, (Math.random() - 0.5) * 3.2), u: Math.random(), spd: 0.6 + Math.random() * 0.8, sp: V(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5) });
 }
 // Papierstücke: im Stand verteilt, beim grossen Loch zum Loch gerissen
 const PAPER = { n: 40, items: [] };
 {
   const im = new T.InstancedMesh(new T.PlaneGeometry(0.21, 0.15), mStd('#f7f5ef', { roughness: 0.9, side: T.DoubleSide }), PAPER.n);
   im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.frustumCulled = false; ACF.add(im); PAPER.im = im;
-  for (let i = 0; i < PAPER.n; i++) PAPER.items.push({ a: P(8 + Math.random() * 24, 3.6 + Math.random() * 0.3, (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.7)), r: V(Math.random() * 6, Math.random() * 6, Math.random() * 6), d: Math.random() });
+  for (let i = 0; i < PAPER.n; i++) PAPER.items.push({ a: P(7 + Math.random() * 28, 3.95 + Math.random() * 0.3, (Math.random() < 0.5 ? -1 : 1) * (0.3 + Math.random() * 1.3)), r: V(Math.random() * 6, Math.random() * 6, Math.random() * 6), d: Math.random() });
 }
 // Nebel in der Kabine: innere Hülle, weiss, durchsichtig
 const FOG = (function () {
@@ -229,7 +231,7 @@ function placeJet(dt, st) {
     if (!on) { _sc.set(0, 0, 0); _m4.compose(p.a, _q, _sc); im.setMatrixAt(i, _m4); continue; }
     const big = st.kind !== 'seal';
     p.u += dt * p.spd * (big ? 0.35 + st.rush * 1.6 : 0.6);
-    if (p.u > 1) { p.u = 0; p.a.copy(big ? P(lerp(h.X - 9, h.X + 9, Math.random()), 3.3 + Math.random() * 1.6, (Math.random() - 0.5) * 2.2) : h.p.clone().addScaledVector(h.n, -0.15).add(V((Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.6, 0))); }
+    if (p.u > 1) { p.u = 0; p.a.copy(big ? P(clamp(lerp(h.X - 9, h.X + 9, Math.random()), 5.2, 37.6), 3.6 + Math.random() * 1.8, (Math.random() - 0.5) * 3.2) : h.p.clone().addScaledVector(h.n, -0.15).add(V((Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.6, 0))); }
     // erst zum Loch, dann hinaus und nach hinten weg
     const u = p.u, k = big ? 0.7 : 0.3;
     if (u < k) _v.copy(p.a).lerp(h.p, Math.pow(u / k, 2.2));
@@ -250,35 +252,36 @@ function placeJet(dt, st) {
   FOG.material.opacity = st.fog * (isDark() ? 0.5 : 0.62); FOG.visible = st.fog > 0.01;
 }
 
-/* ---------- Masken über den Sitzen (2 + 1 je Reihe und Seite) ---------- */
+/* ---------- Masken über den Sitzen (drei je Reihe und Seite, aus der Serviceeinheit unter dem Gepäckfach) ---------- */
+const MASK = { topY: 4.94, drop: 0.66, z: [0.95, 1.29, 1.12], seatZ: [0.49, 1.0], faceY: 4.59, hipY: E.FLY + 0.5 };
 const MASKS = { items: [] };
 {
-  const NR = 32, SX0 = 6.85, SP = 0.78, rows = [];
-  for (let r = 0; r < NR; r++) for (const sd of [-1, 1]) rows.push({ X: SX0 + r * SP + 0.1, sd });
+  const rows = [];
+  for (const r of E.rows) for (const sd of [-1, 1]) rows.push({ X: r.X - 0.15, sd });   // X: 15 cm vor der Sitzmitte
   const cupG = new T.CylinderGeometry(0.062, 0.045, 0.085, 18, 1, true), bagG = new T.SphereGeometry(0.055, 12, 8);
   const cupM = mStd(C.mask, { roughness: 0.45, side: T.DoubleSide }), bagM = mStd('#bfe8c8', { roughness: 0.4, transparent: true, opacity: 0.75 });
   const n = rows.length * 3;
   MASKS.cup = new T.InstancedMesh(cupG, cupM, n); MASKS.bag = new T.InstancedMesh(bagG, bagM, n);
   for (const im of [MASKS.cup, MASKS.bag]) { im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.frustumCulled = false; ACF.add(im); }
-  MASKS.lid = new T.InstancedMesh(new T.BoxGeometry(0.2, 0.012, 0.44), mStd('#eceae4', { roughness: 0.6 }), rows.length); MASKS.lid.instanceMatrix.setUsage(T.DynamicDrawUsage); ACF.add(MASKS.lid);
+  MASKS.lid = new T.InstancedMesh(new T.BoxGeometry(0.24, 0.012, 0.4), mStd('#eceae4', { roughness: 0.6 }), rows.length); MASKS.lid.instanceMatrix.setUsage(T.DynamicDrawUsage); ACF.add(MASKS.lid);
   const tubePos = new Float32Array(n * 6); const tg = new T.BufferGeometry(); tg.setAttribute('position', new T.BufferAttribute(tubePos, 3));
   MASKS.tube = new T.LineSegments(tg, new T.LineBasicMaterial({ color: lin('#e8f4ff'), transparent: true, opacity: 0.9 })); MASKS.tube.frustumCulled = false; ACF.add(MASKS.tube);
-  rows.forEach((r, k) => { for (let j = 0; j < 3; j++) MASKS.items.push({ r, k, j, top: P(r.X + 0.12 - j * 0.04, 4.34, r.sd * [0.5, 0.95, 0.73][j]), ph: Math.random() * TAU }); });
+  rows.forEach((r, k) => { for (let j = 0; j < 3; j++) MASKS.items.push({ r, k, j, top: P(r.X + 0.12 - j * 0.04, MASK.topY, r.sd * MASK.z[j]), ph: Math.random() * TAU }); });
   MASKS.rows = rows;
 }
 // d: 0 versteckt … 1 ganz herabgefallen; pull: 0..1 (Maske zum Gesicht gezogen, nur Reihe «focusRow»); bag 0..1
 function placeMasks(d, t, focusRow, pull, bag) {
   const pos = MASKS.tube.geometry.attributes.position.array, show = d > 0.001;
   MASKS.cup.visible = MASKS.bag.visible = MASKS.tube.visible = show;
-  MASKS.rows.forEach((r, k) => { const a = smooth(d * 3, 0, 1) * 80 * DEG; _q.setFromAxisAngle(V(1, 0, 0), -r.sd * a); _v.copy(P(r.X - 0.04, 4.355, r.sd * 0.78)); _sc.set(1, 1, 1); _m4.compose(_v, _q, _sc); MASKS.lid.setMatrixAt(k, _m4); });
+  MASKS.rows.forEach((r, k) => { const a = smooth(d * 3, 0, 1) * 80 * DEG; _q.setFromAxisAngle(V(1, 0, 0), -r.sd * a); _v.copy(P(r.X + 0.08, MASK.topY + 0.008, r.sd * 1.12)); _sc.set(1, 1, 1); _m4.compose(_v, _q, _sc); MASKS.lid.setMatrixAt(k, _m4); });
   MASKS.lid.instanceMatrix.needsUpdate = true;
   if (!show) return;
   MASKS.items.forEach((m, i) => {
-    let drop = 0.42 * Math.min(1, d * 1.15) + 0.03 * Math.sin(d * 18) * (1 - d);
+    let drop = MASK.drop * Math.min(1, d * 1.15) + 0.03 * Math.sin(d * 18) * (1 - d);
     let v = m.top.clone(); v.y -= drop;
     const sw = 0.025 * Math.sin(t * 1.7 + m.ph) * (1 - (m.k === focusRow ? pull : 0));
     v.x += sw; v.z += sw * 0.5;
-    if (m.k === focusRow && m.j < 2 && pull > 0) { const face = P(m.r.X + 0.2, 4.27, m.r.sd * (0.5 + m.j * 0.45)); v.lerp(face, smooth(pull, 0, 1)); }
+    if (m.k === focusRow && m.j < 2 && pull > 0) { const face = P(m.r.X + 0.2, MASK.faceY, m.r.sd * MASK.seatZ[m.j]); v.lerp(face, smooth(pull, 0, 1)); }
     _q.setFromAxisAngle(V(0, 0, 1), m.k === focusRow && m.j < 2 ? smooth(pull, 0, 1) * 90 * DEG : 0);
     _sc.set(1, 1, 1); _m4.compose(v, _q, _sc); MASKS.cup.setMatrixAt(i, _m4);
     const b = m.k === focusRow ? bag : 0.25; _v.copy(v).add(V(0, -0.075, 0)); _sc.set(1 + b * 0.25, 0.8 + b * 0.6, 1 + b * 0.25); _m4.compose(_v, _q.identity(), _sc); MASKS.bag.setMatrixAt(i, _m4);
@@ -292,9 +295,9 @@ function placeMasks(d, t, focusRow, pull, bag) {
 const PAX = [];
 {
   const skinT = ['#c9a385', '#8d5b3e', '#e2c2a4'], shirts = ['#3d7be0', '#b8486a', '#4f8f5b'];
-  const r = MASKS.rows[2 * 17];
-  [0.5, 0.95].forEach((z, i) => {
-    const g = new T.Group(); g.position.copy(P(r.X + 0.3, 3.57, r.sd * z)); ACF.add(g); PAX.push(g);
+  const r = MASKS.rows[2 * 12];
+  MASK.seatZ.forEach((z, i) => {
+    const g = new T.Group(); g.position.copy(P(r.X + 0.3, MASK.hipY, r.sd * z)); ACF.add(g); PAX.push(g);
     const sh = mStd(shirts[i], { roughness: 0.75 }), sk = mStd(skinT[i], { roughness: 0.7 }), tr = mStd('#2b3340', { roughness: 0.8 });
     mesh(new T.CylinderGeometry(0.15, 0.17, 0.52, 16), sh, g, [0, 0.3, 0], [0, 0, 0.12]);
     mesh(new T.SphereGeometry(0.15, 16, 10, 0, TAU, 0, Math.PI / 2), sh, g, [-0.03, 0.55, 0], [0, 0, 0.12]);
@@ -310,10 +313,10 @@ const PAX = [];
   });
 }
 
-/* ---------- Sauerstoffgenerator (aufgeschnitten) über Reihe 18 links ---------- */
-const GEN = { row: 2 * 17 };   // Index in MASKS.rows: Reihe 18, links
+/* ---------- Sauerstoffgenerator (aufgeschnitten) über der 13. Economy-Reihe links, über dem Flügel ---------- */
+const GEN = { row: 2 * 12 };   // Index in MASKS.rows: 13. Economy-Reihe, links
 {
-  const r = MASKS.rows[GEN.row], g = new T.Group(); g.position.copy(P(r.X + 0.16, 4.405, -0.8)); ACF.add(g); GEN.g = g;
+  const r = MASKS.rows[GEN.row], g = new T.Group(); g.position.copy(P(r.X + 0.16, 5.02, -1.12)); ACF.add(g); GEN.g = g;
   // Gehäuse (Stahl, aufgeschnitten: halb durchsichtig)
   const shell = mesh(new T.CylinderGeometry(0.045, 0.045, 0.24, 28, 1, true, 0, Math.PI * 1.35), mStd('#b9c2cf', { metalness: 0.9, roughness: 0.3, side: T.DoubleSide }), g, [0, 0, 0], [0, 0, Math.PI / 2]);
   shell.rotation.x = 0.9;
@@ -342,17 +345,18 @@ function placeGen(burn, on, pinOut, maskPos) {
 }
 
 /* ---------- Pilotinnen und Piloten mit Schnellmaske ---------- */
-const CREW = { masks: [], pilots: [] };
+const CREW = { masks: [], pilots: [] }, CK = { X: 2.86, y: 3.815, boxX: 2.88, boxY: 4.04, boxZ: 1.25 };
 {
   const skin = mStd('#c9a385', { roughness: 0.7 }), shirt = mStd('#f4f6f8', { roughness: 0.7 }), dark = mStd('#1f2a3a', { roughness: 0.6 });
-  for (const z of [-0.52, 0.52]) {
-    const g = new T.Group(); g.position.copy(P(3.08, 3.55, z)); ACF.add(g); CREW.pilots.push(g);
+  // Hüfte so, dass die Augen am Augenpunkt des A321-Cockpits liegen (X 2,70, y 4,70, z ±0,56)
+  for (const z of [-0.56, 0.56]) {
+    const g = new T.Group(); g.position.copy(P(CK.X, CK.y, z)); ACF.add(g); CREW.pilots.push(g);
     mesh(new T.CapsuleGeometry ? new T.CapsuleGeometry(0.17, 0.42, 6, 12) : new T.CylinderGeometry(0.17, 0.17, 0.7, 12), shirt, g, [0.05, 0.36, 0]);
     for (const s of [-1, 1]) mesh(new T.BoxGeometry(0.06, 0.012, 0.012), dark, g, [0.2, 0.56, s * 0.05], [0, 0, 0.3]);
     mesh(new T.SphereGeometry(0.105, 20, 16), skin, g, [0.08, 0.86, 0]);
     mesh(new T.SphereGeometry(0.108, 20, 12, 0, TAU, 0, Math.PI * 0.42), dark, g, [0.06, 0.88, 0]);
     // Stauraum der Maske an der Seitenkonsole
-    const box = new T.Group(); box.position.copy(P(3.05, 3.62, z * 1.62)); ACF.add(box);
+    const box = new T.Group(); box.position.copy(P(CK.boxX, CK.boxY, Math.sign(z) * CK.boxZ)); ACF.add(box);
     mesh(new T.BoxGeometry(0.2, 0.12, 0.13), mStd('#2a2f34', { roughness: 0.6 }), box);
     const doorL = mesh(new T.BoxGeometry(0.2, 0.006, 0.065), mStd('#3a4048', { roughness: 0.5 }), box, [0, 0.063, -0.033]);
     mesh(new T.BoxGeometry(0.06, 0.004, 0.03), mStd('#f2a516', { roughness: 0.4 }), box, [0.05, 0.068, 0.03]);
@@ -365,7 +369,7 @@ const CREW = { masks: [], pilots: [] };
     mesh(new T.TorusGeometry(0.1, 0.016, 8, 36, Math.PI * 1.3), hm, harness, [0, -0.01, 0], [Math.PI / 2, 0, Math.PI * 0.35]);
     mesh(new T.TorusGeometry(0.108, 0.016, 8, 36, Math.PI * 0.75), hm, harness, [0, 0, 0], [0, 0, Math.PI * 0.25]);
     const hose = new T.Line(new T.BufferGeometry().setFromPoints(new Array(16).fill(0).map(() => V(0, 0, 0))), new T.LineBasicMaterial({ color: 0x2b3035 })); hose.frustumCulled = false; ACF.add(hose);
-    CREW.masks.push({ m, cup, harness, box, door: doorL, hose, z, head: P(2.98, 4.41, z) });
+    CREW.masks.push({ m, cup, harness, box, door: doorL, hose, z, head: P(CK.X - 0.1, CK.y + 0.86, z) });
     void cup;
   }
 }

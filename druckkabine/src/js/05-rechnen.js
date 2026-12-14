@@ -17,11 +17,11 @@ const R = (function () {
 
   /* ---------- Kabine: Werte dieses Modells ---------- */
   const CAB = {
-    V: 170,            // Druckkörper (Kabine, Cockpit, Frachträume) in m³
+    V: 310,            // Druckkörper des A321 (Kabine, Cockpit, Frachträume) in m³
     T: 295,            // Kabinentemperatur in K (die Packs halten sie)
-    inflow: 1.1,       // beide Packs zusammen in kg/s
-    leak: 0.0018,      // Undichtigkeiten in m² (immer offen)
-    ofv: 0.06,         // Ausflussventil ganz offen in m²
+    inflow: 1.6,       // beide Packs zusammen in kg/s
+    leak: 0.0026,      // Undichtigkeiten in m² (immer offen)
+    ofv: 0.087,        // Ausflussventil ganz offen in m²
     maxDp: 8.4,        // grösster normaler Differenzdruck in psi (über FL370), darunter 7.8
     relief: 8.8,       // Sicherheitsventil öffnet bei psi
     negRelief: -0.5,   // Unterdruck-Ventil öffnet bei psi
@@ -145,9 +145,9 @@ const R = (function () {
 
   /* ---------- Druckabfall: drei Fälle ---------- */
   const DECO = {
-    slow: { n: 'Slow decompression', hole: 0.0095, where: 'Door seal leaking', kind: 'seal' },
+    slow: { n: 'Slow decompression', hole: 0.0138, where: 'Door seal leaking', kind: 'seal' },
     rapid: { n: 'Rapid decompression', hole: 0.09, where: 'Cabin window lost', kind: 'window' },
-    explosive: { n: 'Explosive decompression', hole: 1.0, where: 'Cargo door lost', kind: 'door' },
+    explosive: { n: 'Explosive decompression', hole: 2.2, where: 'Cargo door lost', kind: 'door' },
   };
   const CRUISE = 37000, T0 = 6;          // Ereignis bei 6 s
   function decoRun(key) {

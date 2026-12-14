@@ -173,8 +173,8 @@ function clOf(i, al) {
 }
 function alphaFor(i, cl) { const w = WINGS[i]; if (cl > clMax(i)) return null; let lo = w.a0, hi = w.as; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (clOf(i, m) < cl) lo = m; else hi = m; } return (lo + hi) / 2; }
 const cdOf = (i, cl) => [0.024, 0.032, 0.048][i] + cl * cl * [0.045, 0.05, 0.058][i];
-// E195: Masse 52 t, Flügel 103 m², Luftdichte in 6000 ft
-const AC = { m: 52000, S: 103, rho: 1.02, g: 9.81 };
+// A321neo: Masse 62 t, Flügel 122,6 m² (gleiche Flächenbelastung wie vorher die E195-E2), Luftdichte in 6000 ft
+const AC = { m: 62000, S: 122.6, rho: 1.02, g: 9.81 };
 const clReq = kt => 2 * AC.m * AC.g / (AC.rho * Math.pow(kt * 0.5144, 2) * AC.S);
 const vStall = i => Math.sqrt(2 * AC.m * AC.g / (AC.rho * AC.S * clMax(i))) / 0.5144;
 

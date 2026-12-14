@@ -3,8 +3,7 @@
 // core cowl, core nozzle and plug behind it as drawn there. Inside: spinner, fan and outlet guide vanes after the PW1900G model
 // of this repository (pw1900g/): fan 1.85 m (73 in) with 18 blades, fan face 0.86 m behind the lip, spinner with spiral marking.
 // Seams, latches, drain mast and liner are schematic. a = distance aft of the inlet lip, r = radius; local x = -a.
-// Source: e195-e2/src/pw1900g-e2.js, inserted into index.html in place of the old placeholder.
-const ZE=5.25,YE=1.65,XL=13.5;
+// Source: e195-e2/src/pw1900g-e2.js, put in place of the old placeholder by src/assemble.py.
 {
 const crv=pts=>{const d=new T.SplineCurve(pts.map(p=>new T.Vector2(p[0],p[1]))).getSpacedPoints(Math.max(80,pts.length*24));
  return a=>{if(a<=d[0].x)return d[0].y;for(let i=1;i<d.length;i++)if(a<=d[i].x){const p=d[i-1],q=d[i],w=q.x-p.x;return w<1e-9?q.y:p.y+(q.y-p.y)*(a-p.x)/w;}return d[d.length-1].y;};};

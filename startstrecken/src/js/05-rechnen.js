@@ -1,26 +1,27 @@
 // Rechnungen ohne Bild: Atmosphäre, Schub, Startlauf mit und ohne Triebwerksausfall, Startabbruch, V1 und Bahnlängen,
 // Steigsegmente und Landung. Alles in SI (m, s, N, kg); Fahrt in kt nur für die Anzeige. Auch mit node prüfbar:
 //   node -e "const P=require('./startstrecken/src/js/05-rechnen.js'); console.log(P.takeoff(P.defaults()))"
-// Flugzeug: ein Strahlflugzeug der Klasse A mit zwei Triebwerken in der Grösse der E195-E2 (typische, gerundete Lehrwerte,
-// keine Herstellerdaten). Regeln nach CS-25.105–.125 und Teil-CAT (CAT.POL.A.205–.235), wie im ATPLReady-Stoff 032.
+// Flugzeug: Airbus A321neo in der Gewichtsvariante mit 89 t MTOM, zwei LEAP-1A mit je 143 kN (typische, gerundete Lehrwerte,
+// keine Herstellerdaten; Widerstand und Schubabfall so gewählt, dass die Lektionen auf der 2200-m-Piste aufgehen).
+// Startklappen: Schlüssel 1, 2, 4 = CONF 1+F, CONF 2, CONF 3 (idx = Stufe im Aussenmodell). Regeln nach CS-25.105–.125 und Teil-CAT (CAT.POL.A.205–.235), wie im ATPLReady-Stoff 032.
 const PERF = (function () {
   const G = 9.80665, KT = 0.514444, FT = 0.3048, RHO0 = 1.225;
   const AC = {
-    S: 103, b: 35.1, mtom: 61500, mlm: 54000, oew: 36000,
-    T0: 102000,            // Startschub je Triebwerk, Stand, Meereshöhe, bis ISA+15 °C (flat rated)
-    lapse: [0.0026, 0.0000045], // Schub fällt mit der Fahrt: 1 − a·V + b·V² (V in kt)
+    S: 122.6, b: 35.8, mtom: 89000, mlm: 79200, oew: 50100,
+    T0: 143000,            // Startschub je Triebwerk, Stand, Meereshöhe, bis ISA+15 °C (flat rated)
+    lapse: [0.0017, 0.0000045], // Schub fällt mit der Fahrt: 1 − a·V + b·V² (V in kt)
     mct: 0.9,              // maximaler Dauerschub (MCT) im Verhältnis zum Startschub
-    k: 0.038,              // induzierter Widerstand CDi = k·CL² (Streckung 12, Oswald 0,7)
+    k: 0.046,              // induzierter Widerstand CDi = k·CL² (Streckung 10,5, Oswald 0,8)
     clG: 0.62,             // Auftrieb im Rollen (Klappen gesetzt, Rumpf waagrecht)
     mu: 0.02,              // Rollreibung
-    vmcg: 105, vmca: 110, vmcl: 108, // Mindestgeschwindigkeiten (kt CAS)
-    vmbe: 172,             // grösste Geschwindigkeit, aus der die Bremsen noch anhalten (kt), bei MTOM
+    vmcg: 109, vmca: 112, vmcl: 113, // Mindestgeschwindigkeiten (kt CAS)
+    vmbe: 180,             // grösste Geschwindigkeit, aus der die Bremsen noch anhalten (kt), bei MTOM
     tyre: 195,             // Reifengeschwindigkeit (kt Grund)
     gearDrag: 0.016, oeiDrag: 0.009, // Fahrwerk draussen; Ausfall: Seitenruder, Schieben, stehender Fan
   };
   // Startklappen: CLmax (bezogen auf VSR), CD0 mit eingefahrenem Fahrwerk
-  const FLAP = { 1: { cl: 2.05, cd0: 0.034, idx: 1 }, 2: { cl: 2.16, cd0: 0.038, idx: 2 }, 4: { cl: 2.32, cd0: 0.046, idx: 4 } };
-  const CLEAN = { cl: 1.42, cd0: 0.019 }, LAND = { cl: 2.72, cd0: 0.088, idx: 6 };
+  const FLAP = { 1: { cl: 2.22, cd0: 0.036, idx: 2 }, 2: { cl: 2.4, cd0: 0.041, idx: 3 }, 4: { cl: 2.58, cd0: 0.05, idx: 4 } };
+  const CLEAN = { cl: 1.45, cd0: 0.020 }, LAND = { cl: 3.15, cd0: 0.090, idx: 6 };
   // Pistenmasse: Startrichtung 27 (in der Rechnung x = 0 am Anfang der Piste)
   const RWY = { len: 2200, w: 45, dt: 250, stop: 200, clear: 300, resa: 240, elev: 1400 };
   const DECL = { tora: 2200, toda: 2500, asda: 2400, lda: 1950 };
@@ -37,13 +38,13 @@ const PERF = (function () {
   }
   const vsr = (m, cl, sigma) => Math.sqrt(2 * m * G / (RHO0 * AC.S * cl)); // EAS in m/s (≈ CAS am Boden)
 
-  function defaults() { return { m: 58000, oat: 15, elev: RWY.elev, wind: 0, slope: 0, wet: false, flap: 1, v1: null, accFt: 1000 }; }
+  function defaults() { return { m: 83000, oat: 15, elev: RWY.elev, wind: 0, slope: 0, wet: false, flap: 1, v1: null, accFt: 1000 }; }
 
   // Geschwindigkeiten (kt CAS)
   function speeds(c) {
     const F = FLAP[c.flap], vs = vsr(c.m, F.cl) / KT;
     const v2min = Math.max(1.13 * vs, 1.10 * AC.vmca);
-    return { vsr: vs, v2: v2min, vmcg: AC.vmcg, vmca: AC.vmca, vmu: vs * 1.04, vmbe: AC.vmbe - (c.m - AC.mtom) / 1000 * -1.5 - Math.max(0, c.oat - 15) * 0.25 - c.elev / 1000 * 1.2 };
+    return { vsr: vs, v2: v2min, vmcg: AC.vmcg, vmca: AC.vmca, vmu: vs * 1.04, vmbe: AC.vmbe - (c.m - AC.mtom) / 1000 * -0.8 - Math.max(0, c.oat - 15) * 0.25 - c.elev / 1000 * 1.2 };
   }
 
   /* ---------- Startlauf: ein Ablauf in Schritten von 0,05 s ----------

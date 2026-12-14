@@ -68,9 +68,9 @@ function camPose(id) {
     return far(a.clone().add(V(-2, 0, -4)), a.clone().add(V(34, 17, -44)));
   }
   if (S.mode === 'prot') {
-    if (id === 'wing') { const w = acW(EW[-1].pt(9.4, 0.04, 1)); return far(w, w.clone().add(V(3.9, 6.8, -3.9))); }
+    if (id === 'wing') { const w = acW(EW[-1].pt(11.6, 0.04, 1)); return far(w, w.clone().add(V(3.9, 6.8, -3.9))); }
     if (id === 'engine') { const w = acW(V(XLIP - 0.4, YLIP, ZL)); return far(w, w.clone().add(V(3.6, 1.6, -3.6))); }
-    if (id === 'nose') { const w = acW(PROBES.pitot.p.clone().add(V(-0.9, -0.25, 0))); return far(w, w.clone().add(V(2.4, 0.5, -3.4))); }
+    if (id === 'nose') { const w = acW(PROBES.pitot.p.clone().add(V(-0.35, 0.3, 0))); return far(w, w.clone().add(V(2.3, -1.5, -3.3))); }
     if (id === 'ws') { const w = acW(WS_C.clone()); return far(w, w.clone().add(V(3.6, 0.9, -3.0))); }
     return far(V(0, 0.5, -4), V(27, 5, -31));
   }
@@ -443,4 +443,4 @@ setMode('ice', 6, 'all'); resize(); syncUi(); go('all', true);
 $('#load').classList.add('done');
 setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
-window.ICE = { S, go, act, openLesson, setMode, setTime, syncUi, camera, controls, get DROP() { return DROP; }, get GP() { return GP; }, get FR() { return FR; }, E195 };
+window.ICE = { S, go, act, openLesson, setMode, setTime, syncUi, camera, controls, get DROP() { return DROP; }, get GP() { return GP; }, get FR() { return FR; }, A321 };

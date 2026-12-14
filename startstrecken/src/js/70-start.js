@@ -178,4 +178,4 @@ resize(); setMode('to', 0, 'over'); EXH.v = EXH.to; world.scale.y = EXH.v; syncU
 $('#load').classList.add('done');
 setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
-window.STR = { S, U, LLS, go, act, openLesson, setMode, setTime, syncUi, recompute, camera, controls, P, get RUN() { return RUN; }, get TO() { return TO; }, get cur() { return cur; }, E195: () => E195 };
+window.STR = { S, U, LLS, go, act, openLesson, setMode, setTime, syncUi, recompute, camera, controls, P, get RUN() { return RUN; }, get TO() { return TO; }, get cur() { return cur; }, A321: () => A321 };

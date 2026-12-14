@@ -76,6 +76,20 @@ css_add = r'''
 .ctip i{display:inline-block;width:10px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:5px}
 ul.merke{margin:0;padding-left:18px}
 ul.merke li{margin:0 0 6px;font-size:14.5px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 12px}
+.tabs button{flex:1 1 0;min-height:40px;padding:8px 4px 7px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--mute);font-weight:600;font-size:14.5px;line-height:1.15;border-radius:6px 6px 0 0}
+.tabs button:hover{color:var(--ink);background:var(--chip)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.info .tabs{margin:10px 0}
+.info .tabs button{min-height:36px;font-size:14px}
+.info .row.nav{align-items:center;justify-content:space-between;margin-top:12px}
+.info .row.nav .pos{margin:0}
+.info .row.nav .btn{min-width:44px;font-size:18px;padding:0 12px}
+#pofShow .lbl{width:100%;color:var(--mute);font-size:13px;margin-top:8px}
+.hud .hw:first-child{margin-top:0}
+.lb sub{font-size:.75em;line-height:0;vertical-align:-.2em}
+.lb.fl{border-left:0;border-right:3px solid var(--c);padding:4px 6px 4px 7px}
+.lb.fl::before{left:auto;right:-7px;transform:translateX(50%)}
 '''
 rep('@media(max-width:760px){\n', css_add + '@media(max-width:760px){\n .hud{top:54px;left:8px;padding:6px 8px;font-size:12px}\n .hud b{font-size:13.5px}\n .hud .hg{gap:2px 8px}\n')
 
@@ -166,7 +180,14 @@ rep('''<button class="solo" data-solo="${L.id}" aria-label="Nur ${L.n} zeigen">n
 rep("const clipMats=()=>skinMats.concat([M.cabinWall,M.ckWall,M.bulk]);", "const clipMats=()=>skinMats.concat([M.cabinWall,M.ckWall,M.bulk],decalMats);")
 rep("function go(id,instant){const v=VIEWS.find(x=>x[0]===id);", "function go(id,instant){if(mode==='pof'){goP(id);return;}const v=VIEWS.find(x=>x[0]===id);")
 rep("function pick(ev){const r=", "function pick(ev){if(mode==='pof')return null;const r=")
-rep("function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;}", "function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;$('#sysCard').hidden=true;}")
+rep("function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;}", "function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;if(st.demo)$('#sysCard').hidden=false;}")
+# labels: during a demonstration only those of the system shown; near the right edge they flip, overlapping ones move apart
+rep("function updLabels(){const w=stage.clientWidth,h=stage.clientHeight;for(let i=0;", "function updLabels(){const w=stage.clientWidth,h=stage.clientHeight,vl=[];for(let i=0;")
+rep("pv.z<-1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){d.style.display='none';continue;}\n d.style.display='';d.style.transform=`translate(${((pv.x+1)/2*w+9).toFixed(1)}px,${((1-pv.y)/2*h-11).toFixed(1)}px)`;}}",
+    "pv.z<-1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){d.style.display='none';continue;}\n vl.push(labIt(d,w,(pv.x+1)/2*w,(1-pv.y)/2*h,l.w||(l.w=l.t.length*6.7+17)));}placeLabs(vl);}")
+rep("const vis=l.l==='dims'?st.dims:(st.labels&&LS[l.l].on);", "const vis=l.l==='dims'?st.dims:((st.demo?l.l===st.demo:st.labels)&&LS[l.l].on);")
+# Escape closes the part info first, then the explanation card
+rep("document.addEventListener('keydown',e=>{if(e.key==='Escape')clearSel();});", "document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#info').hidden)clearSel();else if(!$('#sysCard').hidden)closeSys();});")
 rep("$('#infoSolo').dataset.l=p.l;$('#infoSolo').hidden=p.l==='skin';$('#info').hidden=false;}",
     "$('#infoSolo').dataset.l=p.l;$('#infoSolo').hidden=p.l==='skin';$('#infoSys').dataset.l=p.l;$('#sysCard').hidden=true;$('#info').hidden=false;}")
 rep("$('#layers').addEventListener('click',e=>{const t=e.target.closest('.tg');if(t){setLayer(t.dataset.id,!LS[t.dataset.id].on);return;}",
@@ -191,17 +212,38 @@ function pofLabels(){for(const [k,c] of [['L',FC.L],['W',FC.W],['T',FC.T],['D',F
  ['m_cg','#ffffff'],['m_cp','#e8443a'],['m_ac','#0ca678'],['m_np','#1c7ed6'],['mac','#ffffff'],['xR','#ff8787'],['xP','#69db7c'],['xY','#74c0fc']])plab(k,c);}
 $('#modeTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);});
 $('#envSel').addEventListener('change',e=>{st.env=e.target.value;applyEnv();});
-$('#sysTour').addEventListener('click',()=>showSys(sysCur||LAY[0].id));
-$('#sysClose').addEventListener('click',()=>{$('#sysCard').hidden=true;});
+$('#sysTour').addEventListener('click',()=>showSys(LAY[0].id));
+$('#sysClose').addEventListener('click',()=>closeSys());
 $('#sysPrev').addEventListener('click',()=>{const i=LAY.findIndex(x=>x.id===sysCur);showSys(LAY[(i+LAY.length-1)%LAY.length].id);});
 $('#sysNext').addEventListener('click',()=>{const i=LAY.findIndex(x=>x.id===sysCur);showSys(LAY[(i+1)%LAY.length].id);});
-$('#sysShow').addEventListener('click',()=>{if(sysCur){const id=sysCur;showSysInModel(id);showSys(id);}});
 $('#infoSys').addEventListener('click',e=>{const l=e.currentTarget.dataset.l;if(l)showSys(l);});
-$('#lesSel').innerHTML=LES.map((L,i)=>`<option value="${i}">${i+1}. ${L.t}</option>`).join('');
-$('#lesSel').addEventListener('change',e=>setLesson(+e.target.value));
-$('#lesPrev').addEventListener('click',()=>setLesson(pf.les-1));$('#lesNext').addEventListener('click',()=>setLesson(pf.les+1));
+/* Lektionen «Schritt für Schritt» aus dem gemeinsamen Rahmen, nach Kapiteln (L.k): Watch (Erklärung, Formeln) · Try it (die Schritte
+   der Vorführung als Knöpfe, darunter was der gewählte Schritt zeigt, dann die eigenen Regler, «Im Bild» und das Diagramm) · Exam tip.
+   Regler, Anzeigen und Diagramm bleiben dieselben Elemente: sie wandern in den Schritt «Try it» und sonst in den versteckten #lesPark.
+   Ein Schritt setzt die Vorgabe der Lektion und seine eigenen Werte (applyStep); jede eigene Einstellung beendet ihn (clearStep). */
+let LESP=null;
+const LESN=['lesDemoH','stepNote','lesOwnH','pofCtl','pofShow','chartBox','foilCard','lesPark'].reduce((o,id)=>(o[id]=$('#'+id),o),{});/* feste Verweise: beim Neuzeichnen eines Schritts sind die Elemente kurz ausgehängt */
+function lesPlace(k,step){const slot=step==='Try it'?document.querySelector('#lessons .lesTry'):null,to=slot||LESN.lesPark,f=LESN.foilCard;
+ const acts=slot&&document.querySelector('#lessons .rl-acts');
+ to.appendChild(LESN.lesDemoH);if(acts)to.appendChild(acts);
+ for(const id of ['stepNote','lesOwnH','pofCtl','pofShow','chartBox'])to.appendChild(LESN[id]);
+ if(f&&(!wideMQ.matches||!f.isConnected)){to.insertBefore(f,LESN.chartBox);f.classList.add('inpanel');if(wideMQ.matches)placeFoil();}
+ if(slot){renderStepNote();drawChart();}}
+function buildLessons(){const items=[];let k=null;
+ LES.forEach(L=>{if(L.k!==k){k=L.k;items.push({g:k});}
+  items.push({t:L.t,w:`<p>${nb(L.d)}</p><div class="fx">${L.f.map(x=>`<div>${nb(x)}</div>`).join('')}</div>`,b:'<div class="lesTry"></div>',
+   acts:(L.u||[]).map((u,j)=>['st:'+j,nb(u.b)]),x:`<ul class="merke">${L.m.map(x=>`<li>${nb(x)}</li>`).join('')}</ul>`});});
+ LESP=Rahmen.lessons({el:'#lessons',key:'e195-e2',items,open:k=>setLesson(k),act:c=>{if(c.slice(0,3)==='st:')applyStep(+c.slice(3));},
+  isActive:c=>c==='st:'+pf.step,after:lesPlace});}
+/* Systemkarte in Teilen: Überblick, Funktion, ATPL-Prüfung */
+$('#sysCardTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)setSysTab(b.dataset.t);});
+/* Eine Änderung von Hand während einer Vorführung behält das Modell so, wie es beim Schliessen der Karte ist */
+{const take=()=>{demoSave=null;};
+ for(const P of document.querySelectorAll('[data-panel=parts],[data-panel=view]')){
+  P.addEventListener('click',e=>{if(demoSave&&e.target.closest('.tg,[data-solo],#allSys,#noSys,#bGear,#bDoors,#bRat,#bApu,#flapSeg button,#bNeutral'))take();},true);
+  P.addEventListener('input',()=>{if(demoSave)take();},true);P.addEventListener('change',()=>{if(demoSave)take();},true);}}
 $('#pofCtl').addEventListener('input',onPofInput);$('#pofCtl').addEventListener('change',onPofInput);
-$('#pofCtl').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;pf.flap=+b.dataset.fl;for(const x of document.querySelectorAll('#pfFlap button'))x.setAttribute('aria-pressed',x===b);pofChanged();});
+$('#pofCtl').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;pf.flap=+b.dataset.fl;clearStep();for(const x of document.querySelectorAll('#pfFlap button'))x.setAttribute('aria-pressed',x===b);pofChanged();});
 $('#pofShow').addEventListener('change',onPofInput);
 {const cv=$('#chartC');cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();CH.hx=e.clientX-r.left;drawChart();});cv.addEventListener('pointerleave',()=>{CH.hx=null;drawChart();});}
 if(wideMQ.addEventListener)wideMQ.addEventListener('change',placeFoil);
@@ -211,5 +253,34 @@ rep("function start(){try{build();}catch(err){", "function start(){try{build();p
 rep(" // parked attitude: rotate about the main-wheel contact, then let the struts settle\n ROOT.rotation.z=PITCH;{const p0=P(PIVX,0,0),q=p0.clone().applyAxisAngle(V(0,0,1),PITCH);ROOT.position.set(p0.x-q.x,p0.y-q.y-SINK,0);}ROOT.updateMatrixWorld(true);\n mkSpots();buildLabels();",
     " mkSpots();buildLabels();pofLabels();")
 exec(open(V3 + 'rahmen_en.py', encoding='utf-8').read())
+# Lackierung «Horizont» (14.12.2026): horizont.js hat zwei Teile, getrennt durch die Marke «nach dem Bau».
+# Teil 1 (Shader und Farben) kommt hinter die Zeile 'const LIV={title:decalMat(titleTex),logo'…, Teil 2 (Gondeln, hzBake) hinter die Zeile '{const g=new T.CylinderGeometry(0.27,0.2'…
+_hz = rd('horizont.js').split('/* ==== nach dem Bau ==== */\n')
+for _anc, _blk in (('const LIV={title:decalMat(titleTex),logo:decalMat(logoTex)};', _hz[0]), ('{const g=new T.CylinderGeometry(0.27,0.27,0.03,40);const m=n', _hz[1])):
+    _i = s.index(_anc); _j = s.index('\n', _i) + 1
+    if s.count(_anc) != 1: raise SystemExit('horizont: Marke nicht eindeutig: ' + _anc)
+    s = s[:_j] + _blk + s[_j:]
+
+# Triebwerk PW1900G (14.12.2026): ersetzt den Platzhalter; Gondel, Fan und Spinner aus src/pw1900g-e2.js (ZE, YE, XL kommen mit den Kabinenmassen oben)
+rep('    <p>Fuselage contour, tail, landing gear and door positions follow the drawings and tables of the APM, the cockpit windows the side view. Routing of lines, positions of sensors, antennas and equipment, and flap angles are schematic. The engine is a placeholder. Livery based on the ATPLReady A350 picture.</p>\n',
+    '    <p>Fuselage contour, tail, landing gear and door positions follow the drawings and tables of the APM, the cockpit windows the side view. Routing of lines, positions of sensors, antennas and equipment, and flap angles are schematic. The engines follow the outer lines of the APM; fan, spinner and outlet guide vanes come from the PW1900G model of this collection. Livery based on the ATPLReady A350 picture.</p>\n')
+rep(" eng:{n:'Engine PW1900G (placeholder)',a:'71–80',l:'eng',d:'Pratt & Whitney geared turbofan. The detailed model will follow; here only nacelle, fan and core as a placeholder.',k:[['Fan','73 in (1.85 m)'],['Thrust','85–102 kN'],['Bypass flow','≈12:1']]},\n",
+    " eng:{n:'Engine PW1900G',a:'71–80',l:'eng',d:'Pratt & Whitney geared turbofan in its nacelle. Through the inlet you see the spinner with its spiral marking, the 18 wide-chord fan blades with titanium leading edges and the outlet guide vanes behind them. Aft of the fan nozzle come the core cowl, the core nozzle and the plug. Inlet cowl, fan cowl and the translating sleeve of the thrust reverser are separated by seams; latches and the drain mast sit at the bottom. The whole engine in cutaway is on its own page, PW1900G.',k:[['Fan','73 in (1.85 m), 18 blades'],['Take-off thrust','up to 107 kN'],['Bypass flow','≈12:1'],['Fan gear','3.0625 : 1']]},\n")
+rep(" eng:{t:'Engines PW1900G (ATA 71–80)',d:'Pratt & Whitney geared turbofan (PW1921G or PW1923G according to the EASA type certificate data sheet). For now a placeholder in the model; the detailed model will follow.',\n",
+    " eng:{t:'Engines PW1900G (ATA 71–80)',d:'Pratt & Whitney geared turbofan (PW1921G or PW1923G according to the EASA type certificate data sheet). The fan turns about three times slower than the low-pressure turbine that drives it through the gearbox. The cutaway model of the whole engine is on its own page, PW1900G.',\n")
+rep("  k:[['Fan','1.85 m (73 in)'],['Thrust','85–102 kN'],['Bypass flow','≈ 12:1']],\n",
+    "  k:[['Fan','1.85 m (73 in)'],['Take-off thrust','up to 107 kN'],['Fan gear','3.0625 : 1'],['Bypass flow','≈ 12:1']],\n")
+rep(" {id:'eng',ata:'71–80',n:'Engines (placeholder)',c:'#c3c9cf',on:true}\n",
+    " {id:'eng',ata:'71–80',n:'Engines',c:'#c3c9cf',on:true}\n")
+rep('let rat,apuDoor,gearN,gearM=[],ngDoors=[],ratProp;const braces=[];\n',
+    'let rat,apuDoor,gearN,gearM=[],ngDoors=[],ratProp;const braces=[];const engFans=[];\n')
+rep("L('PW1900G (placeholder)',P(15.0,YE,-ZE),'eng');L('Pylon',P(16.8,2.95,ZE),'eng');\n",
+    "L('PW1900G',P(15.0,YE,-ZE),'eng');L('Pylon',P(16.8,2.95,ZE),'eng');\n")
+_i = s.index('/* ---- engines (placeholder) ---- */\n'); _j = s.index(' // engine systems inside nacelle\n', _i)
+s = s[:_i] + rd('pw1900g-e2.js').rstrip('\n') + '\n' + s[_j:]
+rep(" const pc=boxAt(15.9,16.7,2.66,2.86,z-0.12,z+0.12,S_.pn);G.pneu.add(pc);tag(pc,'precool');\n}\n\n/* ---- landing gear ---- */",
+    " const pc=boxAt(15.9,16.7,2.66,2.86,z-0.12,z+0.12,S_.pn);G.pneu.add(pc);tag(pc,'precool');\n}\n}\n\n/* ---- landing gear ---- */")
+rep('function update(dt,time){\n',
+    'function update(dt,time){\n if(!reduce)for(const f of engFans)f.rotation.x-=dt*(mode==="pof"?9:6);   // fan turns clockwise seen from behind\n')
 open(OUT, 'w', encoding='utf-8').write(s)
 print('written', OUT, len(s))
