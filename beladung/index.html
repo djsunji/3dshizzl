@@ -95,6 +95,8 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
   .ar-views button{min-height:32px;padding:0 10px}
   .ar-only-m{display:initial}
   .ar-bare .ar-stage{position:relative;top:0;height:calc(100svh - var(--ar-head))}
+  .rl-quiz:not(.ar-bare):not(.bare) .ar-stage{height:24svh;min-height:150px}
+  .rl-quiz .ar-views{display:none}
   .ar-bare .ar-tabs{display:none}
   .ar-bare .ar{padding-bottom:0}
 }
@@ -152,6 +154,10 @@ html,body{overscroll-behavior:none}
 .rl-steps button.done i{background:var(--ar-good)}
 .rl-steps button[aria-current=step]{color:var(--ar-primary)}
 .rl-steps button[aria-current=step] i{background:var(--ar-primary)}
+.rl-steps:has(button:nth-child(8)){gap:4px}
+.rl-steps:has(button:nth-child(8)) button{font-size:11px;letter-spacing:-.2px}
+.rl-steps:has(button:nth-child(10)){gap:3px}
+.rl-steps:has(button:nth-child(10)) button{font-size:10px;letter-spacing:-.3px}
 .rl-body{font-size:14.5px;line-height:1.55;color:var(--ar-text)}
 .rl-body p{margin:10px 0 0}
 .rl-body ul{margin:10px 0 0;padding-left:20px;list-style:disc}
@@ -322,9 +328,9 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   #hud{right:8px;top:8px;width:200px;padding:7px 9px 8px;font-size:11.5px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-#stage{background:#dfe7f1;container:stage/inline-size}
-:root[data-theme=dark] #stage{background:#0b1426}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+#stage{background:linear-gradient(180deg,#9fbfe2 0%,#c4d7ec 38%,#e3eaf2 62%);container:stage/inline-size}
+:root[data-theme=dark] #stage{background:linear-gradient(180deg,#050a16 0%,#0d1730 45%,#16213a 65%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:linear-gradient(180deg,#050a16 0%,#0d1730 45%,#16213a 65%)}}
 /* Beschriftungen im Bild */
 .lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
@@ -431,6 +437,18 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   #hint{display:none}
 }
 /* Beladung: Tabellen, Zahlen, Regler */
+.mbar{position:relative;height:74px;margin:10px 0 4px;font:600 10.5px/1 var(--ar-font)}
+.mbar .tr{position:absolute;left:0;right:0;top:24px;height:24px;border-radius:7px;background:var(--ar-bg);border:1px solid var(--ar-border);overflow:hidden}
+.mbar .sg{position:absolute;top:0;bottom:0;transition:left .35s,width .35s}
+.mbar .sg.trip{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 4px,transparent 4px 8px)}
+.mbar .mk{position:absolute;top:18px;height:36px;width:0;border-left:2px solid var(--ar-text)}
+.mbar .mk.al{border-left:2px dashed var(--ar-bad)}
+.mbar .mk span{position:absolute;left:0;transform:translateX(-50%);white-space:nowrap;color:var(--ar-muted)}
+.mbar .mk.t span{top:-14px}.mbar .mk.b span{top:40px}
+.mbar .mk.al span{color:var(--ar-bad)}
+.mbar .ax{position:absolute;top:58px;font-weight:500;color:var(--ar-muted)}
+.mleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ar-muted);margin:0 0 4px}
+.mleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
 .tbl th{font:600 11px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:4px 0 4px 6px;white-space:nowrap}
 .tbl th:first-child{text-align:left;padding-left:0}
@@ -499,6 +517,8 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <label class="opt"><span><b>Labels</b><small>Names and values in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn" checked></label>
     <label class="opt"><span><b>Seesaw</b><small>Masses on a beam that balances on the CG</small></span><input type="checkbox" class="ar-sw" id="sawBtn"></label>
     <label class="opt"><span><b>Rulers</b><small>Arms from the datum, MAC on the wing</small></span><input type="checkbox" class="ar-sw" id="rulBtn" checked></label>
+    <div class="opt" style="border-bottom:0;padding-bottom:6px"><span><b>Fuselage</b><small>How the skin is drawn</small></span></div>
+    <div class="ar-seg" style="margin-bottom:10px" id="skinSeg" role="group" aria-label="Fuselage skin"><button type="button" data-skin="cut">Cutaway</button><button type="button" data-skin="glass">See-through</button><button type="button" data-skin="solid">Closed</button></div>
     <h3 class="ar-h3">In numbers</h3>
     <ul class="specs" id="specs"></ul>
     <h3 class="ar-h3">About the model</h3>
@@ -525,6 +545,8 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <div class="zrow"><b>Take-off<small>in the tanks</small></b><input type="range" id="tofSl" min="0" max="13490" step="50" aria-label="Take-off fuel"><output id="tofOut"></output></div>
     <div class="zrow"><b>Trip<small>burned to dest.</small></b><input type="range" id="tripSl" min="0" max="13490" step="50" aria-label="Trip fuel"><output id="tripOut"></output></div>
     <h3 class="ar-h3">Masses and limits</h3>
+    <div class="mbar" id="massBar" role="img" aria-label="Take-off mass against the limits"></div>
+    <div class="mleg" id="massLeg"></div>
     <table class="tbl" id="massTab"></table>
   </div>
 
@@ -694,7 +716,7 @@ window.Rahmen = (function () {
     }
     function cnt(ks) { return ks.filter(isDone).length; }
     function list() {
-      cur = -1; panel.classList.remove('rl-on'); body.classList.remove('rl-open'); clearMarks();
+      cur = -1; panel.classList.remove('rl-on'); body.classList.remove('rl-open'); quizMode(false); clearMarks();
       var n = items.length, d = cnt(items.map(function (_, k) { return k; }));
       var h = '<div class="rl"><div class="rl-sum">' + d + ' of ' + n + ' lessons done<span>' + Math.round(d / n * 100) + ' %</span></div><div class="rl-bar"><i style="width:' + (d / n * 100) + '%"></i></div>';
       var c = st.cur && items.findIndex(function (l, k) { return id(k) === st.cur.id; });
@@ -729,10 +751,14 @@ window.Rahmen = (function () {
       render(true);
       setTimeout(function () { marks(k); }, 120);
     }
+    // Question step: on the phone the 3D picture gets smaller, so the question and all answers fit (Dejan 14.12.2026:
+    // «das Quiz so, dass man schön alles anschauen kann»).
+    function quizMode(on) { if (body.classList.contains('rl-quiz') === on) return; body.classList.toggle('rl-quiz', on); layout(); }
     function grpName(k) { for (var i = 0; i < groups.length; i++) if (groups[i].ks.indexOf(k) >= 0) return groups[i].g; return ''; }
     function render(first) {
       var l = items[cur], S = steps[step];
       st.cur = { id: id(cur), step: step }; save();
+      quizMode(!!S.q);
       var h = '<div class="rl-scroll"><div class="rl-top"><button type="button" class="rl-back" data-x="list">‹ All lessons</button><span>Lesson ' + (cur + 1) + ' of ' + items.length + '</span></div>' +
         (grpName(cur) ? '<p class="rl-grp">' + grpName(cur) + '</p>' : '') + '<h2 class="rl-t">' + l.t + '</h2>' +
         '<nav class="rl-steps" aria-label="Steps">' + steps.map(function (x, i) { return '<button type="button" data-st="' + i + '" class="' + (i < step ? 'done' : '') + '"' + (i === step ? ' aria-current="step"' : '') + '><i></i>' + (i < step ? '✓ ' : '') + x.n + '</button>'; }).join('') + '</nav><div class="rl-body">';
@@ -1562,7 +1588,7 @@ const S = {
   L: JSON.parse(JSON.stringify(PRESETS.typ)), pre: 'typ',
   t: 0, play: false,           // Flugzeit in Minuten (0 = am Stand)
   tab: 'lessons', view: 'all',
-  labels: true, saw: false, rulers: true,
+  labels: true, saw: false, rulers: true, skin: 'cut',
   weigh: false,                // leeres Flugzeug auf drei Waagen
   focus: null,                 // hervorgehobener Teil: 'dom','zfm','tom','lm','pax','holds','fuel'
   sheet: null,                 // Trimmblatt, wie es gedruckt wurde (für Last-minute changes)
@@ -1684,7 +1710,7 @@ function updLabels() {
 /* ---------- Hell und dunkel ---------- */
 function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 const THEME = {
-  light: { ground: '#b9c1cb', mark: '#e3b021', hemi: 0.8, key: 0.75, edge: 0x6f819b, edgeA: 0.55, shell: 0xf4f7fb, shellA: 0.24, glassA: 0.16, ink: '#0e1b2c', muted: '#5a6b80', face: '#151b24', faceInk: '#f4f6fa', bg: '#f3f7fc', grid: '#dce5f0' },
+  light: { ground: '#a7b0bb', mark: '#e3b021', hemi: 0.8, key: 0.75, edge: 0x6f819b, edgeA: 0.55, shell: 0xf4f7fb, shellA: 0.24, glassA: 0.16, ink: '#0e1b2c', muted: '#5a6b80', face: '#151b24', faceInk: '#f4f6fa', bg: '#f3f7fc', grid: '#dce5f0' },
   dark: { ground: '#2a3345', mark: '#b88a12', hemi: 0.62, key: 0.7, edge: 0x8aa0c4, edgeA: 0.5, shell: 0x9fb4d6, shellA: 0.13, glassA: 0.12, ink: '#eaf1fb', muted: '#8fa0bc', face: '#0b0f16', faceInk: '#f4f6fa', bg: '#091327', grid: '#22355a' },
 };
 let TH = THEME.light;
@@ -1698,29 +1724,72 @@ function applyTheme() {
   dirty = true;
 }
 
-/* ---------- Vorfeld: Abstellplatz mit Einfahrtslinie und Haltebalken (frei gestaltet) ---------- */
+/* ---------- Umgebung: Vorfeld mit Abstellplatz, Gras, Terminal, Tower, Alpen im Dunst (frei gestaltet, kein echter Standplatz) ---------- */
+const HAZE = { light: { fog: '#e3eaf2', grass: '#9fb08f', far: '#a9b4c2', snow: '#f4f7fb', term: '#d7dde5', glass: '#5f7f9f' }, dark: { fog: '#16213a', grass: '#1d2a2a', far: '#1d2840', snow: '#5d6d88', term: '#28324a', glass: '#f6c56a' } };
+scene.fog = new T.Fog(lin(HAZE.light.fog), 140, 560);
 const GROUND = (function () {
   const g = new T.Group(); scene.add(g);
+  // Gras und Feld bis zum Horizont
+  const grassM = new T.MeshStandardMaterial({ color: lin(HAZE.light.grass), roughness: 1 });
+  const grass = mesh(new T.CircleGeometry(900, 64), grassM, g); grass.rotation.x = -Math.PI / 2; grass.position.y = -0.03; grass.receiveShadow = true;
+  // Vorfeld: Betonplatten, Einfahrtslinie, Haltebalken, Rollweg mit Mittellinie (Textur 1024 px = 160 m)
   const tx = canvasTex(1024, 1024), c = tx.g;
   function paint() {
     c.fillStyle = TH.ground; c.fillRect(0, 0, 1024, 1024);
-    // Betonplatten
-    c.strokeStyle = 'rgba(0,0,0,0.07)'; c.lineWidth = 2;
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { const v = ((i * 7 + j * 13) % 5) / 5; c.fillStyle = `rgba(${v > 0.5 ? '255,255,255' : '0,0,0'},${0.018 + v * 0.02})`; c.fillRect(i * 64, j * 64, 64, 64); }
+    c.strokeStyle = 'rgba(0,0,0,0.09)'; c.lineWidth = 2;
     for (let i = 0; i <= 1024; i += 64) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 1024); c.stroke(); c.beginPath(); c.moveTo(0, i); c.lineTo(1024, i); c.stroke(); }
-    // Einfahrtslinie (gelb) entlang der Rumpfachse, Haltebalken vor dem Bugrad
-    c.fillStyle = TH.mark; c.fillRect(0, 509, 1024, 6);
-    c.fillRect(612, 478, 7, 68);
+    // Rollweg hinter dem Stand (z ≈ −52 m) mit gelber Mittellinie und Randlinien
+    c.fillStyle = 'rgba(40,45,52,0.18)'; c.fillRect(0, 830, 1024, 110);
+    c.fillStyle = TH.mark; c.fillRect(0, 883, 1024, 5); c.fillRect(0, 832, 1024, 3); c.fillRect(0, 936, 1024, 3);
+    // Einfahrtslinie, Haltebalken, Bezeichnung, Sicherheitslinie des Standplatzes
+    c.fillRect(0, 509, 1024, 6); c.fillRect(612, 478, 7, 68);
     c.font = '700 26px ' + FONT; c.save(); c.translate(650, 512); c.rotate(Math.PI / 2); c.textAlign = 'center'; c.fillText('E195-E2', 0, 0); c.restore();
-    // Rand des Standplatzes
+    c.font = '800 54px ' + FONT; c.save(); c.translate(704, 600); c.rotate(Math.PI / 2); c.fillText('B 27', 0, 0); c.restore();
+    c.strokeStyle = '#d23b3b'; c.lineWidth = 4; c.setLineDash([18, 12]); c.beginPath(); c.moveTo(250, 380); c.lineTo(760, 380); c.moveTo(250, 650); c.lineTo(760, 650); c.stroke(); c.setLineDash([]);
     tx.t.needsUpdate = true;
   }
-  const mat = new T.MeshStandardMaterial({ map: tx.t, roughness: 0.92, metalness: 0 });
-  const m = new T.Mesh(new T.CircleGeometry(80, 96), mat); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; g.add(m);
-  // Kartenausschnitt: 1024 px = 160 m, Mitte bei Welt (0, 0)
-  const map = m.geometry.attributes.uv, pos = m.geometry.attributes.position;
-  for (let i = 0; i < pos.count; i++) map.setXY(i, 0.5 + pos.getX(i) / 160, 0.5 + pos.getY(i) / 160);
-  map.needsUpdate = true;
-  themeHooks.push(paint); paint();
+  const mat = new T.MeshStandardMaterial({ map: tx.t, color: lin('#c9ced6'), roughness: 0.9, metalness: 0 });
+  const m = mesh(new T.PlaneGeometry(160, 160), mat, g); m.rotation.x = -Math.PI / 2; m.receiveShadow = true;
+  // Terminal mit Glasband und Tower hinter dem Flugzeug (z > 0), Hangar links
+  const termM = mStd(HAZE.light.term, { roughness: 0.75 }), glassM = new T.MeshStandardMaterial({ color: lin(HAZE.light.glass), roughness: 0.2, metalness: 0.4, emissive: lin('#f6c56a'), emissiveIntensity: 0 });
+  const ext = mesh(new T.PlaneGeometry(420, 90), new T.MeshStandardMaterial({ color: lin(TH.ground), roughness: 0.95 }), g, [0, -0.015, 125]); ext.rotation.x = -Math.PI / 2; ext.receiveShadow = true;
+  const term = group(g, [0, 0, 150]);
+  mesh(new T.BoxGeometry(170, 13, 26), termM, term, [0, 6.5, 0]).receiveShadow = true;
+  mesh(new T.BoxGeometry(170.4, 4.2, 26.4), glassM, term, [0, 8.2, 0]);
+  mesh(new T.BoxGeometry(174, 1.2, 30), mStd('#8d97a5', { roughness: 0.6, metalness: 0.4 }), term, [0, 13.4, 0]);
+  for (let x = -70; x <= 70; x += 35) { mesh(new T.BoxGeometry(3.4, 3.2, 16), termM, term, [x, 5.6, -20]); mesh(new T.BoxGeometry(3.6, 0.6, 16.2), mStd('#8d97a5', { roughness: 0.6 }), term, [x, 7.4, -20]); }
+  const tower = group(g, [128, 0, 176]);
+  mesh(new T.CylinderGeometry(2.6, 3.4, 34, 16), termM, tower, [0, 17, 0]);
+  mesh(new T.CylinderGeometry(6, 4.2, 4.5, 16), glassM, tower, [0, 36.2, 0]);
+  mesh(new T.CylinderGeometry(6.6, 6.6, 0.8, 16), mStd('#8d97a5', { roughness: 0.6 }), tower, [0, 38.8, 0]);
+  const hang = group(g, [-120, 0, 110]);
+  const hs = new T.Shape(); hs.moveTo(-30, 0); hs.lineTo(-30, 14); hs.quadraticCurveTo(0, 22, 30, 14); hs.lineTo(30, 0); hs.lineTo(-30, 0);
+  const hg = new T.ExtrudeGeometry(hs, { depth: 40, bevelEnabled: false }); hg.translate(0, 0, -20); mesh(hg, termM, hang);
+  // Alpen am Horizont: Grat aus Dreiecken mit Schnee oben
+  const pos = [], col = [], cf = new T.Color(), cs = new T.Color(), ridge = [];
+  for (let i = 0; i <= 160; i++) { const x = -900 + i * 11.25, h = 40 + 55 * Math.abs(Math.sin(i * 0.37) * Math.cos(i * 0.113)) + 30 * Math.abs(Math.sin(i * 1.7)); ridge.push([x, h]); }
+  function mount(zb) {
+    for (let i = 0; i < ridge.length - 1; i++) {
+      const [x0, h0] = ridge[i], [x1, h1] = ridge[i + 1];
+      pos.push(x0, 0, zb, x1, 0, zb, x0, h0, zb + 30, x1, 0, zb, x1, h1, zb + 30, x0, h0, zb + 30);
+      for (const y of [0, 0, h0, 0, h1, h0]) { const k = y > 62 ? cs : cf; col.push(k.r, k.g, k.b); }
+    }
+  }
+  const mg = new T.BufferGeometry(), mm = new T.MeshBasicMaterial({ vertexColors: true, fog: true });
+  const alps = new T.Mesh(mg, mm); g.add(alps);
+  function paintAlps() {
+    const H = isDark() ? HAZE.dark : HAZE.light; cf.set(H.far).convertSRGBToLinear(); cs.set(H.snow).convertSRGBToLinear();
+    pos.length = 0; col.length = 0; mount(480);
+    mg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); mg.setAttribute('color', new T.Float32BufferAttribute(col, 3)); mg.computeVertexNormals();
+  }
+  themeHooks.push(d => {
+    const H = d ? HAZE.dark : HAZE.light;
+    scene.fog.color.set(H.fog).convertSRGBToLinear(); grassM.color.set(H.grass).convertSRGBToLinear(); termM.color.set(H.term).convertSRGBToLinear();
+    glassM.color.set(H.glass).convertSRGBToLinear(); glassM.emissiveIntensity = d ? 0.9 : 0;
+    ext.material.color.set(TH.ground).convertSRGBToLinear(); paint(); paintAlps();
+  });
+  paint(); paintAlps();
   return g;
 })();
 
@@ -1743,14 +1812,30 @@ E.G.struct.traverse(o => { if (o.isLineSegments) o.visible = false; });
 ACF.traverse(o => { if (o.isSprite || (o.userData && o.userData.kind === 'beam')) o.visible = false; });
 ACF.traverse(o => { if (o.isMesh && o.castShadow) o.receiveShadow = false; });
 E.M.cabinWall.side = T.BackSide;
-let skinOp = 0.24;
-function setSkin(op) {
-  skinOp = op;
-  for (const m of E.skinMats) { m.transparent = op < 0.999; m.opacity = op; m.depthWrite = op >= 0.999; m.needsUpdate = true; }
-  for (const m of E.decalMats) m.opacity = op;
-  E.lineMat.opacity = 0.9 * Math.min(1, op * 2.5);
+// Haut: «cut» Schnittmodell (linke Rumpfhälfte weg, Rest deckend, Flügel halb durchsichtig für die Tanks),
+// «glass» alles durchsichtig, «solid» geschlossen wie draussen am Stand
+const M_ = E.M, WINGM = [M_.wing, M_.le], OPAQUE = [M_.tail, M_.nac, M_.lip];
+const FUSM = E.skinMats.filter(m => !WINGM.includes(m) && !OPAQUE.includes(m));
+const CUT = [new T.Plane(V(0, 0, 1), 0.01)];
+let skinMode = 'cut';
+function setMat(m, op, clip) {
+  m.transparent = op < 0.999; m.opacity = op; m.depthWrite = op >= 0.999;
+  m.clippingPlanes = clip ? CUT : null; m.side = clip ? T.DoubleSide : m.userData.side0; m.needsUpdate = true;
 }
-setSkin(skinOp);
+for (const m of E.skinMats.concat(E.decalMats)) m.userData.side0 = m.side;
+E.lineMat.userData.side0 = E.lineMat.side;
+function setSkin(mode) {
+  skinMode = mode;
+  const cut = mode === 'cut', glass = mode === 'glass';
+  for (const m of FUSM) setMat(m, glass ? 0.22 : 1, cut);
+  for (const m of WINGM) setMat(m, glass ? 0.22 : cut ? 0.32 : 1, false);
+  for (const m of OPAQUE) setMat(m, glass ? 0.3 : 1, false);
+  for (const m of E.decalMats) { m.opacity = glass ? 0.22 : 1; m.clippingPlanes = cut ? CUT : null; m.needsUpdate = true; }
+  if (M_.ckWall) { M_.ckWall.clippingPlanes = cut ? CUT : null; M_.ckWall.needsUpdate = true; }
+  E.lineMat.opacity = glass ? 0.35 : 0.9; E.lineMat.clippingPlanes = cut ? CUT : null; E.lineMat.needsUpdate = true;
+  dirty = true;
+}
+setSkin('cut');
 // Gepäckfächer durchsichtig, damit man die Fluggäste von oben sieht
 const BINS = E.pickables.filter(o => o.userData.pid === 'bins');
 const BIN_GLASS = E.M.bin.clone(); BIN_GLASS.transparent = true; BIN_GLASS.opacity = 0.25; BIN_GLASS.depthWrite = false;
@@ -1918,13 +2003,15 @@ const MACR = (function () {
   const tx = canvasTex(1024, 256), g0 = new T.Group(); ACF.add(g0);
   const m = mesh(new T.PlaneGeometry(R.MAC, R.MAC * 0.25), new T.MeshBasicMaterial({ map: tx.t, transparent: true, depthWrite: false, side: T.DoubleSide }), g0);
   m.rotation.set(-Math.PI / 2, 0, Math.PI); m.position.copy(P(R.LEMAC + R.MAC / 2, top + 0.22, -s)); m.renderOrder = 4;
-  function draw(o, mass) {
+  function draw(o, mass, marks) {
     const g = tx.g, W = 1024, X = p => p / 100 * W; g.clearRect(0, 0, W, 256);
     g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(0, 40, W, 176);
     if (mass) { const l = R.limits(mass); g.fillStyle = 'rgba(22,163,74,0.3)'; g.fillRect(X(l.fwd), 40, X(l.aft) - X(l.fwd), 176); g.fillStyle = '#16a34a'; g.fillRect(X(l.fwd) - 3, 40, 6, 176); g.fillRect(X(l.aft) - 3, 40, 6, 176); }
     g.fillStyle = '#0e1b2c'; g.font = `700 40px ${FONT}`; g.textAlign = 'center';
     for (let p = 0; p <= 100; p += 5) { const big = p % 25 === 0; g.fillRect(X(p) - (big ? 3 : 1.5), 40, big ? 6 : 3, big ? 60 : 32); if (big && p > 0 && p < 100) g.fillText(p + ' %', X(p), 160); }
     g.font = `800 34px ${FONT}`; g.textAlign = 'left'; g.fillText('LEMAC', 10, 200); g.textAlign = 'right'; g.fillText('TEMAC', W - 10, 200);
+    // ZFM, TOM und LM als kleine Marken an der Hinterkante des Lineals
+    for (const q of marks || []) { const x = X(clamp(q.p, 0, 100)); g.fillStyle = q.c; g.beginPath(); g.moveTo(x, 214); g.lineTo(x - 22, 256); g.lineTo(x + 22, 256); g.fill(); g.fillRect(x - 2, 176, 4, 40); g.fillStyle = '#fff'; g.font = `800 22px ${FONT}`; g.textAlign = 'center'; g.fillText(q.t, x, 251); }
     if (o && o.p > -5 && o.p < 105) { const x = X(clamp(o.p, 0, 100)); g.fillStyle = C.cg; g.beginPath(); g.moveTo(x, 44); g.lineTo(x - 26, 0); g.lineTo(x + 26, 0); g.fill(); g.fillRect(x - 4, 40, 8, 176); }
     tx.t.needsUpdate = true;
   }
@@ -1934,29 +2021,44 @@ const MACR = (function () {
 /* ---------- Wippe: alle Massen auf einem Balken, der auf dem Schwerpunkt liegt ---------- */
 const SAW = (function () {
   const g = new T.Group(); g.position.set(0, 0, 23); scene.add(g);
-  const beamY = 2.4;
-  const beam = mesh(new T.BoxGeometry(44, 0.22, 1.6), mStd('#d9dee5', { metalness: 0.5, roughness: 0.4 }), g, [wx(20.5), beamY, 0]);
+  const beamY = 2.4, BH = 0.45, X0 = -1.5, X1 = 42.5, LEN = X1 - X0;
+  // Schiene am Boden, auf der das Lager zum Schwerpunkt fährt
+  const railM = mStd('#5b6573', { roughness: 0.55, metalness: 0.5 });
+  mesh(new T.BoxGeometry(LEN + 2, 0.16, 2.2), railM, g, [wx(20.5), 0.08, 0]).receiveShadow = true;
+  mesh(new T.BoxGeometry(LEN + 2, 0.04, 0.12), mStd('#f2c230', { roughness: 0.5 }), g, [wx(20.5), 0.17, 1.02]);
+  mesh(new T.BoxGeometry(LEN + 2, 0.04, 0.12), mStd('#f2c230', { roughness: 0.5 }), g, [wx(20.5), 0.17, -1.02]);
+  // Wippe: rock dreht um die Lagerspitze, inner trägt Balken und Blöcke in Flugzeugkoordinaten
+  const rock = new T.Group(); g.add(rock); const inner = new T.Group(); rock.add(inner);
+  const beam = mesh(new T.BoxGeometry(LEN, BH, 1.6), mStd('#d9dee5', { metalness: 0.5, roughness: 0.4 }), inner, [wx(20.5), beamY + BH / 2, 0]);
   beam.castShadow = true; beam.receiveShadow = true;
-  // Teilung am Balken: Meter ab Datum
-  const tickM = mStd('#0e1b2c', { roughness: 0.5 });
-  for (let s = 0; s <= 40; s += 5) mesh(new T.BoxGeometry(0.06, 0.24, 1.62), tickM, g, [wx(s), beamY, 0]);
+  // Massstab auf der Vorderseite: Arm ab Datum in Metern
+  const ct = canvasTex(4096, 64), c = ct.g;
+  c.fillStyle = '#f4f6f9'; c.fillRect(0, 0, 4096, 64); c.fillStyle = '#0e1b2c'; c.textAlign = 'center'; c.font = '700 30px ' + FONT;
+  for (let X = 0; X <= 42; X++) { const u = (X1 - X) / LEN * 4096; c.fillRect(u - (X % 5 ? 1.5 : 3), 0, X % 5 ? 3 : 6, X % 5 ? 16 : 26); if (X % 5 === 0) c.fillText(X + ' m', u, 56); }
+  ct.t.needsUpdate = true;
+  mesh(new T.PlaneGeometry(LEN, BH * 0.92), new T.MeshStandardMaterial({ map: ct.t, roughness: 0.6 }), inner, [wx(20.5), beamY + BH / 2, 0.81]);
   // Lager (Keil) unter dem Schwerpunkt
-  const sh = new T.Shape(); sh.moveTo(-0.8, 0); sh.lineTo(0.8, 0); sh.lineTo(0, beamY - 0.11); sh.lineTo(-0.8, 0);
-  const pivot = mesh(new T.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false }), mStd(C.cg, { roughness: 0.4 }), g); pivot.geometry.translate(0, 0, -0.6); pivot.castShadow = true;
+  const sh = new T.Shape(); sh.moveTo(-0.8, 0); sh.lineTo(0.8, 0); sh.lineTo(0, beamY - 0.16); sh.lineTo(-0.8, 0);
+  const pivot = mesh(new T.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false }), mStd(C.cg, { roughness: 0.4 }), g); pivot.geometry.translate(0, 0.16, -0.6); pivot.castShadow = true;
   // Blöcke: Höhe proportional zur Masse (10 cm je Tonne)
   const k = 0.1 / 1000, blocks = {};
-  function block(id, color, wdt) { const b = mesh(new T.BoxGeometry(wdt, 1, 1.3), mStd(color, { roughness: 0.55 }), g); b.castShadow = true; blocks[id] = b; return b; }
+  function block(id, color, wdt) { const b = mesh(new T.BoxGeometry(wdt, 1, 1.3), mStd(color, { roughness: 0.55 }), inner); b.castShadow = true; blocks[id] = b; return b; }
   block('dom', C.dom, 2.6); ['zA', 'zB', 'zC', 'zD'].forEach((z, i) => block(z, ZC[i], 1.6)); block('h1', C.hold, 1.2); block('h2', C.hold, 1.2); block('fuel', C.fuel, 1.8);
-  let px = null;
+  let px = null, ang = 0;
   function place(items, cgx, dt) {
     for (const it of items) {
       const b = blocks[it.id]; if (!b) continue;
-      const h = Math.max(0.001, it.m * k); b.visible = it.m > 0; b.scale.y = h; b.position.set(wx(it.x), beamY + 0.11 + h / 2, 0);
+      const h = Math.max(0.001, it.m * k); b.visible = it.m > 0; b.scale.y = h; b.position.set(wx(it.x), beamY + BH + h / 2, 0);
     }
-    px = px === null || dt < 0 ? cgx : lerp(px, cgx, 1 - Math.exp(-dt * 6));
+    // Das Lager folgt dem Schwerpunkt langsam; solange es daneben steht, kippt die Wippe zur schweren Seite
+    px = px === null || dt < 0 ? cgx : lerp(px, cgx, 1 - Math.exp(-dt * 1.2));
+    const tgt = clamp((cgx - px) * 0.8, -0.1, 0.1);
+    ang = dt < 0 ? tgt : lerp(ang, tgt, 1 - Math.exp(-dt * 7));
     pivot.position.set(wx(px), 0, 0);
+    rock.position.set(wx(px), beamY, 0); rock.rotation.z = ang;
+    inner.position.set(-wx(px), -beamY, 0);
   }
-  return { g, place, blocks, beamY, k, pivot };
+  return { g, place, blocks, beamY, k, pivot, rock, tilt: () => ang, px: () => px };
 })();
 
 /* ---------- Waagen unter den Rädern (Wägung) ---------- */
@@ -2208,7 +2310,7 @@ function camPose(id) {
   const W = (X, y, z) => P(X, y, z).add(up);
   if (id === 'side') return far(W(20, 3.0, 0), W(20, 4.6, -41));
   if (id === 'cabin') return far(W(20.5, 3.3, 0), W(22, 24, -12));
-  if (id === 'holds') return far(W(19, 2.5, 0), W(19, 1.2, 27));
+  if (id === 'holds') return far(W(19, 2.7, 0), W(19, 3.9, -37));
   if (id === 'fuel') return far(W(18.5, 2.8, -7), W(31, 17, -19));
   if (id === 'mac') { const c = W(R.LEMAC + R.MAC / 2, MACR.top, -R.MACS); return far(c, c.clone().add(V(-3.5, 5.5, -5.5))); }
   if (id === 'tail') return far(W(38.8, 4.6, 0), W(37.5, 5.6, -12));
@@ -2350,6 +2452,19 @@ function massRows(o, sheet) {
     r('Trip fuel', o.trip) + r('Landing mass', o.lm.m, o.lm.m > R.LIM.MLM, 1) + lim('max. landing mass', R.LIM.MLM);
 }
 
+/* Gestapelter Massenbalken: DOM, Passagiere, Fracht, Treibstoff gegen MZFM, MLM, MTOM und die erlaubte TOM */
+function massBar(o) {
+  const A = 30000, B = 66000, X = v => clamp((v - A) / (B - A) * 100, 0, 100).toFixed(2) + '%';
+  const pax = o.pax * S.L.pm, cargo = S.L.h1 + S.L.h2, lm = o.tom.m - o.trip;
+  const segs = [[A, o.dom.m, C.dom, ''], [o.dom.m, o.dom.m + pax, C.zfm, ''], [o.dom.m + pax, o.zfm.m, C.hold, ''], [o.zfm.m, lm, C.fuel, ''], [lm, o.tom.m, C.fuel, ' trip']];
+  let h = '<div class="tr">' + segs.map(([a, b, c, k]) => b > a ? `<div class="sg${k}" style="left:${X(a)};width:calc(${X(b)} - ${X(a)});background-color:${c}"></div>` : '').join('') + '</div>';
+  const mk = (v, t, k) => `<div class="mk ${k}" style="left:${X(v)}"><span>${t}</span></div>`;
+  h += mk(R.LIM.MZFM, 'MZFM', 't') + mk(R.LIM.MTOM, 'MTOM', 't') + mk(R.LIM.MLM, 'MLM', 'b') + (o.allowed < R.LIM.MTOM - 1 ? mk(o.allowed, '', 'al') : '');
+  for (let v = 30000; v <= 45000; v += 5000) h += `<div class="ax" style="left:calc(${X(v)} - ${v === 30000 ? 0 : 8}px)">${v / 1000} t</div>`;
+  return h;
+}
+const massLeg = o => [['DOM', C.dom], ['Passengers', C.zfm], ['Baggage and cargo', C.hold], ['Fuel (striped: trip)', C.fuel]].map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('') + `<span style="color:var(--ar-bad)"><i style="background:none;border-left:2px dashed var(--ar-bad);border-radius:0;width:2px"></i>allowed TOM ${kg(o.allowed)}</span>`;
+
 /* ---------- Reiter CG ---------- */
 function momRows(o) {
   const r = (n, m, x, sm, b) => `<tr${sm ? ' class="sum"' : ''}><td>${n}</td><td>${fmt(m)}</td><td>${f2(x)}</td><td${cls(b)}>${fmt(m * x)}</td></tr>`;
@@ -2385,6 +2500,7 @@ const swc = (id, k) => { const e = $(id); e.addEventListener('change', () => { S
 swc('#lblBtn', 'labels'); swc('#sawBtn', 'saw'); swc('#rulBtn', 'rulers');
 $$('#preSeg [data-pre]').forEach(b => b.addEventListener('click', () => act('pre:' + b.dataset.pre)));
 $$('#pmSeg [data-pm]').forEach(b => b.addEventListener('click', () => act('pm:' + b.dataset.pm)));
+$$('#skinSeg [data-skin]').forEach(b => b.addEventListener('click', () => { S.skin = b.dataset.skin; setSkin(S.skin); changed(); syncUi(); }));
 $$('#mvBtns [data-go], #lmcBtns [data-go]').forEach(b => b.addEventListener('click', () => act(b.dataset.go)));
 const PLAY_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 function togglePlay() { if (S.weigh) { S.weigh = false; go('all'); } if (!S.play && S.t >= flightT() - 0.05) S.t = 0; S.play = !S.play; changed(); syncUi(); }
@@ -2398,6 +2514,7 @@ function setHtml(el, h) { if (typeof el === 'string') el = $(el); if (el && el._
 function syncUi() {
   $('#lblBtn').checked = S.labels; $('#sawBtn').checked = S.saw; $('#rulBtn').checked = S.rulers;
   $$('#preSeg [data-pre]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pre === S.pre));
+  $$('#skinSeg [data-skin]').forEach(b => { const on = b.dataset.skin === S.skin; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $$('#pmSeg [data-pm]').forEach(b => { const on = +b.dataset.pm === S.L.pm; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $$('#zones [data-z]').forEach(e => { e.value = S.L.pax[+e.dataset.z]; });
   $$('#holds [data-h]').forEach(e => { e.value = S.L[e.dataset.h]; });
@@ -2426,19 +2543,27 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { ap
 
 /* ---------- Bild einstellen ---------- */
 let rulKey = '';
+const DISP = { pax: [null, null, null, null], h1: null, h2: null, fuel: null };
 function placeAll(dt) {
   const o = solveNow(); cur = o;
   const a = air(), w = S.weigh;
   park((w ? SCALES.h : 0) + 7 * a, a);
   SCALES.g.visible = w;
-  placePax(S.L, !w); placeHolds(S.L, !w); placeFuel(w ? 0 : o.now.fuel, !w);
+  // Sichtbares Beladen: Passagiere, Koffer und Treibstoff laufen den Zielwerten nach
+  const D = DISP, step = (v, t, r) => v === null || dt < 0 ? t : v < t ? Math.min(t, v + r * dt) : Math.max(t, v - r * dt);
+  const fast = S.play || dt < 0;
+  for (let i = 0; i < 4; i++) D.pax[i] = fast ? S.L.pax[i] : step(D.pax[i], S.L.pax[i], 40);
+  D.h1 = fast ? S.L.h1 : step(D.h1, S.L.h1, 3000); D.h2 = fast ? S.L.h2 : step(D.h2, S.L.h2, 3000);
+  D.fuel = S.play ? o.now.fuel : step(D.fuel, o.now.fuel, 8000);
+  placePax({ pax: D.pax.map(Math.round) }, !w); placeHolds(D, !w); placeFuel(w ? 0 : D.fuel, !w);
   for (const z of ZONE3) z.m.visible = !w;
   const x = w ? R.BEM.x : o.now.x, p = R.pct(x), m = w ? R.BEM.m : o.now.m;
-  placeCG(x, true);
+  D.x = fast || w || D.x == null ? x : lerp(D.x, x, 1 - Math.exp(-dt * 5)); placeCG(D.x, true);
   placeTrim(o.trim);
   RUL.visible = S.rulers; MACR.g.visible = S.rulers;
-  const k = [f2(x), Math.round(m / 50), S.rulers].join();
-  if (k !== rulKey) { rulKey = k; ARMR.draw({ x }); MACR.draw({ p }, m); }
+  const mk = w ? [] : [[o.zfm, C.zfm, 'Z'], [o.lm, C.lm, 'L'], [o.tom, C.tom, 'T']].map(([q, c, t]) => ({ p: q.p, c, t }));
+  const k = [f2(x), Math.round(m / 50), S.rulers, mk.map(q => f1(q.p)).join('/')].join();
+  if (k !== rulKey) { rulKey = k; ARMR.draw({ x }); MACR.draw({ p }, m, mk); }
   SAW.g.visible = S.saw;
   if (S.saw) {
     const its = w ? [{ id: 'dom', m: R.BEM.m, x: R.BEM.x }] : o.it.concat([{ id: 'fuel', m: o.now.fuel, x: R.fuelAt(o.now.fuel).x }]);
@@ -2465,7 +2590,7 @@ function drawPanels(now) {
     R.HOLDS.forEach(h => setHtml('#ho' + h.id, `${kg(S.L[h.id])}<small>${f1(S.L[h.id] / h.max * 100)} %</small>`));
     setHtml('#tofOut', `${kg(S.L.tof)}<small>block ${fmt(S.L.tof + R.LIM.TAXI)}</small>`);
     setHtml('#tripOut', `${kg(S.L.trip)}<small>${hmm(flightT())} h</small>`);
-    setHtml('#massTab', massRows(o));
+    setHtml('#massTab', massRows(o)); setHtml('#massBar', massBar(o)); setHtml('#massLeg', massLeg(o));
   }
   if (vis('cg')) {
     const b = (q, n) => `<div class="${q.st !== 'ok' ? 'bad' : ''}"><b>${f1(q.p)} %</b><small>${n} · ${kg(q.m)}${q.st !== 'ok' ? ' · ' + ST[q.st] : ''}</small></div>`;

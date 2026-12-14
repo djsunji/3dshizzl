@@ -29,7 +29,7 @@ const S = {
   L: JSON.parse(JSON.stringify(PRESETS.typ)), pre: 'typ',
   t: 0, play: false,           // Flugzeit in Minuten (0 = am Stand)
   tab: 'lessons', view: 'all',
-  labels: true, saw: false, rulers: true,
+  labels: true, saw: false, rulers: true, skin: 'cut',
   weigh: false,                // leeres Flugzeug auf drei Waagen
   focus: null,                 // hervorgehobener Teil: 'dom','zfm','tom','lm','pax','holds','fuel'
   sheet: null,                 // Trimmblatt, wie es gedruckt wurde (für Last-minute changes)

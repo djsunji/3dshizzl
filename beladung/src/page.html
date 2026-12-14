@@ -12,9 +12,9 @@
 <style>
 /*RAHMEN*/
 /*BASECSS*/
-#stage{background:#dfe7f1;container:stage/inline-size}
-:root[data-theme=dark] #stage{background:#0b1426}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+#stage{background:linear-gradient(180deg,#9fbfe2 0%,#c4d7ec 38%,#e3eaf2 62%);container:stage/inline-size}
+:root[data-theme=dark] #stage{background:linear-gradient(180deg,#050a16 0%,#0d1730 45%,#16213a 65%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:linear-gradient(180deg,#050a16 0%,#0d1730 45%,#16213a 65%)}}
 /* Beschriftungen im Bild */
 .lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
@@ -121,6 +121,18 @@
   #hint{display:none}
 }
 /* Beladung: Tabellen, Zahlen, Regler */
+.mbar{position:relative;height:74px;margin:10px 0 4px;font:600 10.5px/1 var(--ar-font)}
+.mbar .tr{position:absolute;left:0;right:0;top:24px;height:24px;border-radius:7px;background:var(--ar-bg);border:1px solid var(--ar-border);overflow:hidden}
+.mbar .sg{position:absolute;top:0;bottom:0;transition:left .35s,width .35s}
+.mbar .sg.trip{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 4px,transparent 4px 8px)}
+.mbar .mk{position:absolute;top:18px;height:36px;width:0;border-left:2px solid var(--ar-text)}
+.mbar .mk.al{border-left:2px dashed var(--ar-bad)}
+.mbar .mk span{position:absolute;left:0;transform:translateX(-50%);white-space:nowrap;color:var(--ar-muted)}
+.mbar .mk.t span{top:-14px}.mbar .mk.b span{top:40px}
+.mbar .mk.al span{color:var(--ar-bad)}
+.mbar .ax{position:absolute;top:58px;font-weight:500;color:var(--ar-muted)}
+.mleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--ar-muted);margin:0 0 4px}
+.mleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
 .tbl th{font:600 11px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:4px 0 4px 6px;white-space:nowrap}
 .tbl th:first-child{text-align:left;padding-left:0}
@@ -189,6 +201,8 @@
     <label class="opt"><span><b>Labels</b><small>Names and values in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn" checked></label>
     <label class="opt"><span><b>Seesaw</b><small>Masses on a beam that balances on the CG</small></span><input type="checkbox" class="ar-sw" id="sawBtn"></label>
     <label class="opt"><span><b>Rulers</b><small>Arms from the datum, MAC on the wing</small></span><input type="checkbox" class="ar-sw" id="rulBtn" checked></label>
+    <div class="opt" style="border-bottom:0;padding-bottom:6px"><span><b>Fuselage</b><small>How the skin is drawn</small></span></div>
+    <div class="ar-seg" style="margin-bottom:10px" id="skinSeg" role="group" aria-label="Fuselage skin"><button type="button" data-skin="cut">Cutaway</button><button type="button" data-skin="glass">See-through</button><button type="button" data-skin="solid">Closed</button></div>
     <h3 class="ar-h3">In numbers</h3>
     <ul class="specs" id="specs"></ul>
     <h3 class="ar-h3">About the model</h3>
@@ -215,6 +229,8 @@
     <div class="zrow"><b>Take-off<small>in the tanks</small></b><input type="range" id="tofSl" min="0" max="13490" step="50" aria-label="Take-off fuel"><output id="tofOut"></output></div>
     <div class="zrow"><b>Trip<small>burned to dest.</small></b><input type="range" id="tripSl" min="0" max="13490" step="50" aria-label="Trip fuel"><output id="tripOut"></output></div>
     <h3 class="ar-h3">Masses and limits</h3>
+    <div class="mbar" id="massBar" role="img" aria-label="Take-off mass against the limits"></div>
+    <div class="mleg" id="massLeg"></div>
     <table class="tbl" id="massTab"></table>
   </div>
 

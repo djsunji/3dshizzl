@@ -21,7 +21,7 @@ function camPose(id) {
   const W = (X, y, z) => P(X, y, z).add(up);
   if (id === 'side') return far(W(20, 3.0, 0), W(20, 4.6, -41));
   if (id === 'cabin') return far(W(20.5, 3.3, 0), W(22, 24, -12));
-  if (id === 'holds') return far(W(19, 2.5, 0), W(19, 1.2, 27));
+  if (id === 'holds') return far(W(19, 2.7, 0), W(19, 3.9, -37));
   if (id === 'fuel') return far(W(18.5, 2.8, -7), W(31, 17, -19));
   if (id === 'mac') { const c = W(R.LEMAC + R.MAC / 2, MACR.top, -R.MACS); return far(c, c.clone().add(V(-3.5, 5.5, -5.5))); }
   if (id === 'tail') return far(W(38.8, 4.6, 0), W(37.5, 5.6, -12));
@@ -163,6 +163,19 @@ function massRows(o, sheet) {
     r('Trip fuel', o.trip) + r('Landing mass', o.lm.m, o.lm.m > R.LIM.MLM, 1) + lim('max. landing mass', R.LIM.MLM);
 }
 
+/* Gestapelter Massenbalken: DOM, Passagiere, Fracht, Treibstoff gegen MZFM, MLM, MTOM und die erlaubte TOM */
+function massBar(o) {
+  const A = 30000, B = 66000, X = v => clamp((v - A) / (B - A) * 100, 0, 100).toFixed(2) + '%';
+  const pax = o.pax * S.L.pm, cargo = S.L.h1 + S.L.h2, lm = o.tom.m - o.trip;
+  const segs = [[A, o.dom.m, C.dom, ''], [o.dom.m, o.dom.m + pax, C.zfm, ''], [o.dom.m + pax, o.zfm.m, C.hold, ''], [o.zfm.m, lm, C.fuel, ''], [lm, o.tom.m, C.fuel, ' trip']];
+  let h = '<div class="tr">' + segs.map(([a, b, c, k]) => b > a ? `<div class="sg${k}" style="left:${X(a)};width:calc(${X(b)} - ${X(a)});background-color:${c}"></div>` : '').join('') + '</div>';
+  const mk = (v, t, k) => `<div class="mk ${k}" style="left:${X(v)}"><span>${t}</span></div>`;
+  h += mk(R.LIM.MZFM, 'MZFM', 't') + mk(R.LIM.MTOM, 'MTOM', 't') + mk(R.LIM.MLM, 'MLM', 'b') + (o.allowed < R.LIM.MTOM - 1 ? mk(o.allowed, '', 'al') : '');
+  for (let v = 30000; v <= 45000; v += 5000) h += `<div class="ax" style="left:calc(${X(v)} - ${v === 30000 ? 0 : 8}px)">${v / 1000} t</div>`;
+  return h;
+}
+const massLeg = o => [['DOM', C.dom], ['Passengers', C.zfm], ['Baggage and cargo', C.hold], ['Fuel (striped: trip)', C.fuel]].map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('') + `<span style="color:var(--ar-bad)"><i style="background:none;border-left:2px dashed var(--ar-bad);border-radius:0;width:2px"></i>allowed TOM ${kg(o.allowed)}</span>`;
+
 /* ---------- Reiter CG ---------- */
 function momRows(o) {
   const r = (n, m, x, sm, b) => `<tr${sm ? ' class="sum"' : ''}><td>${n}</td><td>${fmt(m)}</td><td>${f2(x)}</td><td${cls(b)}>${fmt(m * x)}</td></tr>`;
@@ -198,6 +211,7 @@ const swc = (id, k) => { const e = $(id); e.addEventListener('change', () => { S
 swc('#lblBtn', 'labels'); swc('#sawBtn', 'saw'); swc('#rulBtn', 'rulers');
 $$('#preSeg [data-pre]').forEach(b => b.addEventListener('click', () => act('pre:' + b.dataset.pre)));
 $$('#pmSeg [data-pm]').forEach(b => b.addEventListener('click', () => act('pm:' + b.dataset.pm)));
+$$('#skinSeg [data-skin]').forEach(b => b.addEventListener('click', () => { S.skin = b.dataset.skin; setSkin(S.skin); changed(); syncUi(); }));
 $$('#mvBtns [data-go], #lmcBtns [data-go]').forEach(b => b.addEventListener('click', () => act(b.dataset.go)));
 const PLAY_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 function togglePlay() { if (S.weigh) { S.weigh = false; go('all'); } if (!S.play && S.t >= flightT() - 0.05) S.t = 0; S.play = !S.play; changed(); syncUi(); }
@@ -211,6 +225,7 @@ function setHtml(el, h) { if (typeof el === 'string') el = $(el); if (el && el._
 function syncUi() {
   $('#lblBtn').checked = S.labels; $('#sawBtn').checked = S.saw; $('#rulBtn').checked = S.rulers;
   $$('#preSeg [data-pre]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pre === S.pre));
+  $$('#skinSeg [data-skin]').forEach(b => { const on = b.dataset.skin === S.skin; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $$('#pmSeg [data-pm]').forEach(b => { const on = +b.dataset.pm === S.L.pm; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $$('#zones [data-z]').forEach(e => { e.value = S.L.pax[+e.dataset.z]; });
   $$('#holds [data-h]').forEach(e => { e.value = S.L[e.dataset.h]; });
@@ -239,19 +254,27 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { ap
 
 /* ---------- Bild einstellen ---------- */
 let rulKey = '';
+const DISP = { pax: [null, null, null, null], h1: null, h2: null, fuel: null };
 function placeAll(dt) {
   const o = solveNow(); cur = o;
   const a = air(), w = S.weigh;
   park((w ? SCALES.h : 0) + 7 * a, a);
   SCALES.g.visible = w;
-  placePax(S.L, !w); placeHolds(S.L, !w); placeFuel(w ? 0 : o.now.fuel, !w);
+  // Sichtbares Beladen: Passagiere, Koffer und Treibstoff laufen den Zielwerten nach
+  const D = DISP, step = (v, t, r) => v === null || dt < 0 ? t : v < t ? Math.min(t, v + r * dt) : Math.max(t, v - r * dt);
+  const fast = S.play || dt < 0;
+  for (let i = 0; i < 4; i++) D.pax[i] = fast ? S.L.pax[i] : step(D.pax[i], S.L.pax[i], 40);
+  D.h1 = fast ? S.L.h1 : step(D.h1, S.L.h1, 3000); D.h2 = fast ? S.L.h2 : step(D.h2, S.L.h2, 3000);
+  D.fuel = S.play ? o.now.fuel : step(D.fuel, o.now.fuel, 8000);
+  placePax({ pax: D.pax.map(Math.round) }, !w); placeHolds(D, !w); placeFuel(w ? 0 : D.fuel, !w);
   for (const z of ZONE3) z.m.visible = !w;
   const x = w ? R.BEM.x : o.now.x, p = R.pct(x), m = w ? R.BEM.m : o.now.m;
-  placeCG(x, true);
+  D.x = fast || w || D.x == null ? x : lerp(D.x, x, 1 - Math.exp(-dt * 5)); placeCG(D.x, true);
   placeTrim(o.trim);
   RUL.visible = S.rulers; MACR.g.visible = S.rulers;
-  const k = [f2(x), Math.round(m / 50), S.rulers].join();
-  if (k !== rulKey) { rulKey = k; ARMR.draw({ x }); MACR.draw({ p }, m); }
+  const mk = w ? [] : [[o.zfm, C.zfm, 'Z'], [o.lm, C.lm, 'L'], [o.tom, C.tom, 'T']].map(([q, c, t]) => ({ p: q.p, c, t }));
+  const k = [f2(x), Math.round(m / 50), S.rulers, mk.map(q => f1(q.p)).join('/')].join();
+  if (k !== rulKey) { rulKey = k; ARMR.draw({ x }); MACR.draw({ p }, m, mk); }
   SAW.g.visible = S.saw;
   if (S.saw) {
     const its = w ? [{ id: 'dom', m: R.BEM.m, x: R.BEM.x }] : o.it.concat([{ id: 'fuel', m: o.now.fuel, x: R.fuelAt(o.now.fuel).x }]);
@@ -278,7 +301,7 @@ function drawPanels(now) {
     R.HOLDS.forEach(h => setHtml('#ho' + h.id, `${kg(S.L[h.id])}<small>${f1(S.L[h.id] / h.max * 100)} %</small>`));
     setHtml('#tofOut', `${kg(S.L.tof)}<small>block ${fmt(S.L.tof + R.LIM.TAXI)}</small>`);
     setHtml('#tripOut', `${kg(S.L.trip)}<small>${hmm(flightT())} h</small>`);
-    setHtml('#massTab', massRows(o));
+    setHtml('#massTab', massRows(o)); setHtml('#massBar', massBar(o)); setHtml('#massLeg', massLeg(o));
   }
   if (vis('cg')) {
     const b = (q, n) => `<div class="${q.st !== 'ok' ? 'bad' : ''}"><b>${f1(q.p)} %</b><small>${n} · ${kg(q.m)}${q.st !== 'ok' ? ' · ' + ST[q.st] : ''}</small></div>`;

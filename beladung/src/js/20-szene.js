@@ -108,7 +108,7 @@ function updLabels() {
 /* ---------- Hell und dunkel ---------- */
 function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 const THEME = {
-  light: { ground: '#b9c1cb', mark: '#e3b021', hemi: 0.8, key: 0.75, edge: 0x6f819b, edgeA: 0.55, shell: 0xf4f7fb, shellA: 0.24, glassA: 0.16, ink: '#0e1b2c', muted: '#5a6b80', face: '#151b24', faceInk: '#f4f6fa', bg: '#f3f7fc', grid: '#dce5f0' },
+  light: { ground: '#a7b0bb', mark: '#e3b021', hemi: 0.8, key: 0.75, edge: 0x6f819b, edgeA: 0.55, shell: 0xf4f7fb, shellA: 0.24, glassA: 0.16, ink: '#0e1b2c', muted: '#5a6b80', face: '#151b24', faceInk: '#f4f6fa', bg: '#f3f7fc', grid: '#dce5f0' },
   dark: { ground: '#2a3345', mark: '#b88a12', hemi: 0.62, key: 0.7, edge: 0x8aa0c4, edgeA: 0.5, shell: 0x9fb4d6, shellA: 0.13, glassA: 0.12, ink: '#eaf1fb', muted: '#8fa0bc', face: '#0b0f16', faceInk: '#f4f6fa', bg: '#091327', grid: '#22355a' },
 };
 let TH = THEME.light;
@@ -122,28 +122,71 @@ function applyTheme() {
   dirty = true;
 }
 
-/* ---------- Vorfeld: Abstellplatz mit Einfahrtslinie und Haltebalken (frei gestaltet) ---------- */
+/* ---------- Umgebung: Vorfeld mit Abstellplatz, Gras, Terminal, Tower, Alpen im Dunst (frei gestaltet, kein echter Standplatz) ---------- */
+const HAZE = { light: { fog: '#e3eaf2', grass: '#9fb08f', far: '#a9b4c2', snow: '#f4f7fb', term: '#d7dde5', glass: '#5f7f9f' }, dark: { fog: '#16213a', grass: '#1d2a2a', far: '#1d2840', snow: '#5d6d88', term: '#28324a', glass: '#f6c56a' } };
+scene.fog = new T.Fog(lin(HAZE.light.fog), 140, 560);
 const GROUND = (function () {
   const g = new T.Group(); scene.add(g);
+  // Gras und Feld bis zum Horizont
+  const grassM = new T.MeshStandardMaterial({ color: lin(HAZE.light.grass), roughness: 1 });
+  const grass = mesh(new T.CircleGeometry(900, 64), grassM, g); grass.rotation.x = -Math.PI / 2; grass.position.y = -0.03; grass.receiveShadow = true;
+  // Vorfeld: Betonplatten, Einfahrtslinie, Haltebalken, Rollweg mit Mittellinie (Textur 1024 px = 160 m)
   const tx = canvasTex(1024, 1024), c = tx.g;
   function paint() {
     c.fillStyle = TH.ground; c.fillRect(0, 0, 1024, 1024);
-    // Betonplatten
-    c.strokeStyle = 'rgba(0,0,0,0.07)'; c.lineWidth = 2;
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) { const v = ((i * 7 + j * 13) % 5) / 5; c.fillStyle = `rgba(${v > 0.5 ? '255,255,255' : '0,0,0'},${0.018 + v * 0.02})`; c.fillRect(i * 64, j * 64, 64, 64); }
+    c.strokeStyle = 'rgba(0,0,0,0.09)'; c.lineWidth = 2;
     for (let i = 0; i <= 1024; i += 64) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 1024); c.stroke(); c.beginPath(); c.moveTo(0, i); c.lineTo(1024, i); c.stroke(); }
-    // Einfahrtslinie (gelb) entlang der Rumpfachse, Haltebalken vor dem Bugrad
-    c.fillStyle = TH.mark; c.fillRect(0, 509, 1024, 6);
-    c.fillRect(612, 478, 7, 68);
+    // Rollweg hinter dem Stand (z ≈ −52 m) mit gelber Mittellinie und Randlinien
+    c.fillStyle = 'rgba(40,45,52,0.18)'; c.fillRect(0, 830, 1024, 110);
+    c.fillStyle = TH.mark; c.fillRect(0, 883, 1024, 5); c.fillRect(0, 832, 1024, 3); c.fillRect(0, 936, 1024, 3);
+    // Einfahrtslinie, Haltebalken, Bezeichnung, Sicherheitslinie des Standplatzes
+    c.fillRect(0, 509, 1024, 6); c.fillRect(612, 478, 7, 68);
     c.font = '700 26px ' + FONT; c.save(); c.translate(650, 512); c.rotate(Math.PI / 2); c.textAlign = 'center'; c.fillText('E195-E2', 0, 0); c.restore();
-    // Rand des Standplatzes
+    c.font = '800 54px ' + FONT; c.save(); c.translate(704, 600); c.rotate(Math.PI / 2); c.fillText('B 27', 0, 0); c.restore();
+    c.strokeStyle = '#d23b3b'; c.lineWidth = 4; c.setLineDash([18, 12]); c.beginPath(); c.moveTo(250, 380); c.lineTo(760, 380); c.moveTo(250, 650); c.lineTo(760, 650); c.stroke(); c.setLineDash([]);
     tx.t.needsUpdate = true;
   }
-  const mat = new T.MeshStandardMaterial({ map: tx.t, roughness: 0.92, metalness: 0 });
-  const m = new T.Mesh(new T.CircleGeometry(80, 96), mat); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; g.add(m);
-  // Kartenausschnitt: 1024 px = 160 m, Mitte bei Welt (0, 0)
-  const map = m.geometry.attributes.uv, pos = m.geometry.attributes.position;
-  for (let i = 0; i < pos.count; i++) map.setXY(i, 0.5 + pos.getX(i) / 160, 0.5 + pos.getY(i) / 160);
-  map.needsUpdate = true;
-  themeHooks.push(paint); paint();
+  const mat = new T.MeshStandardMaterial({ map: tx.t, color: lin('#c9ced6'), roughness: 0.9, metalness: 0 });
+  const m = mesh(new T.PlaneGeometry(160, 160), mat, g); m.rotation.x = -Math.PI / 2; m.receiveShadow = true;
+  // Terminal mit Glasband und Tower hinter dem Flugzeug (z > 0), Hangar links
+  const termM = mStd(HAZE.light.term, { roughness: 0.75 }), glassM = new T.MeshStandardMaterial({ color: lin(HAZE.light.glass), roughness: 0.2, metalness: 0.4, emissive: lin('#f6c56a'), emissiveIntensity: 0 });
+  const ext = mesh(new T.PlaneGeometry(420, 90), new T.MeshStandardMaterial({ color: lin(TH.ground), roughness: 0.95 }), g, [0, -0.015, 125]); ext.rotation.x = -Math.PI / 2; ext.receiveShadow = true;
+  const term = group(g, [0, 0, 150]);
+  mesh(new T.BoxGeometry(170, 13, 26), termM, term, [0, 6.5, 0]).receiveShadow = true;
+  mesh(new T.BoxGeometry(170.4, 4.2, 26.4), glassM, term, [0, 8.2, 0]);
+  mesh(new T.BoxGeometry(174, 1.2, 30), mStd('#8d97a5', { roughness: 0.6, metalness: 0.4 }), term, [0, 13.4, 0]);
+  for (let x = -70; x <= 70; x += 35) { mesh(new T.BoxGeometry(3.4, 3.2, 16), termM, term, [x, 5.6, -20]); mesh(new T.BoxGeometry(3.6, 0.6, 16.2), mStd('#8d97a5', { roughness: 0.6 }), term, [x, 7.4, -20]); }
+  const tower = group(g, [128, 0, 176]);
+  mesh(new T.CylinderGeometry(2.6, 3.4, 34, 16), termM, tower, [0, 17, 0]);
+  mesh(new T.CylinderGeometry(6, 4.2, 4.5, 16), glassM, tower, [0, 36.2, 0]);
+  mesh(new T.CylinderGeometry(6.6, 6.6, 0.8, 16), mStd('#8d97a5', { roughness: 0.6 }), tower, [0, 38.8, 0]);
+  const hang = group(g, [-120, 0, 110]);
+  const hs = new T.Shape(); hs.moveTo(-30, 0); hs.lineTo(-30, 14); hs.quadraticCurveTo(0, 22, 30, 14); hs.lineTo(30, 0); hs.lineTo(-30, 0);
+  const hg = new T.ExtrudeGeometry(hs, { depth: 40, bevelEnabled: false }); hg.translate(0, 0, -20); mesh(hg, termM, hang);
+  // Alpen am Horizont: Grat aus Dreiecken mit Schnee oben
+  const pos = [], col = [], cf = new T.Color(), cs = new T.Color(), ridge = [];
+  for (let i = 0; i <= 160; i++) { const x = -900 + i * 11.25, h = 40 + 55 * Math.abs(Math.sin(i * 0.37) * Math.cos(i * 0.113)) + 30 * Math.abs(Math.sin(i * 1.7)); ridge.push([x, h]); }
+  function mount(zb) {
+    for (let i = 0; i < ridge.length - 1; i++) {
+      const [x0, h0] = ridge[i], [x1, h1] = ridge[i + 1];
+      pos.push(x0, 0, zb, x1, 0, zb, x0, h0, zb + 30, x1, 0, zb, x1, h1, zb + 30, x0, h0, zb + 30);
+      for (const y of [0, 0, h0, 0, h1, h0]) { const k = y > 62 ? cs : cf; col.push(k.r, k.g, k.b); }
+    }
+  }
+  const mg = new T.BufferGeometry(), mm = new T.MeshBasicMaterial({ vertexColors: true, fog: true });
+  const alps = new T.Mesh(mg, mm); g.add(alps);
+  function paintAlps() {
+    const H = isDark() ? HAZE.dark : HAZE.light; cf.set(H.far).convertSRGBToLinear(); cs.set(H.snow).convertSRGBToLinear();
+    pos.length = 0; col.length = 0; mount(480);
+    mg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); mg.setAttribute('color', new T.Float32BufferAttribute(col, 3)); mg.computeVertexNormals();
+  }
+  themeHooks.push(d => {
+    const H = d ? HAZE.dark : HAZE.light;
+    scene.fog.color.set(H.fog).convertSRGBToLinear(); grassM.color.set(H.grass).convertSRGBToLinear(); termM.color.set(H.term).convertSRGBToLinear();
+    glassM.color.set(H.glass).convertSRGBToLinear(); glassM.emissiveIntensity = d ? 0.9 : 0;
+    ext.material.color.set(TH.ground).convertSRGBToLinear(); paint(); paintAlps();
+  });
+  paint(); paintAlps();
   return g;
 })();

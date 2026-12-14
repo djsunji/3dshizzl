@@ -16,14 +16,30 @@ E.G.struct.traverse(o => { if (o.isLineSegments) o.visible = false; });
 ACF.traverse(o => { if (o.isSprite || (o.userData && o.userData.kind === 'beam')) o.visible = false; });
 ACF.traverse(o => { if (o.isMesh && o.castShadow) o.receiveShadow = false; });
 E.M.cabinWall.side = T.BackSide;
-let skinOp = 0.24;
-function setSkin(op) {
-  skinOp = op;
-  for (const m of E.skinMats) { m.transparent = op < 0.999; m.opacity = op; m.depthWrite = op >= 0.999; m.needsUpdate = true; }
-  for (const m of E.decalMats) m.opacity = op;
-  E.lineMat.opacity = 0.9 * Math.min(1, op * 2.5);
+// Haut: «cut» Schnittmodell (linke Rumpfhälfte weg, Rest deckend, Flügel halb durchsichtig für die Tanks),
+// «glass» alles durchsichtig, «solid» geschlossen wie draussen am Stand
+const M_ = E.M, WINGM = [M_.wing, M_.le], OPAQUE = [M_.tail, M_.nac, M_.lip];
+const FUSM = E.skinMats.filter(m => !WINGM.includes(m) && !OPAQUE.includes(m));
+const CUT = [new T.Plane(V(0, 0, 1), 0.01)];
+let skinMode = 'cut';
+function setMat(m, op, clip) {
+  m.transparent = op < 0.999; m.opacity = op; m.depthWrite = op >= 0.999;
+  m.clippingPlanes = clip ? CUT : null; m.side = clip ? T.DoubleSide : m.userData.side0; m.needsUpdate = true;
 }
-setSkin(skinOp);
+for (const m of E.skinMats.concat(E.decalMats)) m.userData.side0 = m.side;
+E.lineMat.userData.side0 = E.lineMat.side;
+function setSkin(mode) {
+  skinMode = mode;
+  const cut = mode === 'cut', glass = mode === 'glass';
+  for (const m of FUSM) setMat(m, glass ? 0.22 : 1, cut);
+  for (const m of WINGM) setMat(m, glass ? 0.22 : cut ? 0.32 : 1, false);
+  for (const m of OPAQUE) setMat(m, glass ? 0.3 : 1, false);
+  for (const m of E.decalMats) { m.opacity = glass ? 0.22 : 1; m.clippingPlanes = cut ? CUT : null; m.needsUpdate = true; }
+  if (M_.ckWall) { M_.ckWall.clippingPlanes = cut ? CUT : null; M_.ckWall.needsUpdate = true; }
+  E.lineMat.opacity = glass ? 0.35 : 0.9; E.lineMat.clippingPlanes = cut ? CUT : null; E.lineMat.needsUpdate = true;
+  dirty = true;
+}
+setSkin('cut');
 // Gepäckfächer durchsichtig, damit man die Fluggäste von oben sieht
 const BINS = E.pickables.filter(o => o.userData.pid === 'bins');
 const BIN_GLASS = E.M.bin.clone(); BIN_GLASS.transparent = true; BIN_GLASS.opacity = 0.25; BIN_GLASS.depthWrite = false;
@@ -191,13 +207,15 @@ const MACR = (function () {
   const tx = canvasTex(1024, 256), g0 = new T.Group(); ACF.add(g0);
   const m = mesh(new T.PlaneGeometry(R.MAC, R.MAC * 0.25), new T.MeshBasicMaterial({ map: tx.t, transparent: true, depthWrite: false, side: T.DoubleSide }), g0);
   m.rotation.set(-Math.PI / 2, 0, Math.PI); m.position.copy(P(R.LEMAC + R.MAC / 2, top + 0.22, -s)); m.renderOrder = 4;
-  function draw(o, mass) {
+  function draw(o, mass, marks) {
     const g = tx.g, W = 1024, X = p => p / 100 * W; g.clearRect(0, 0, W, 256);
     g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(0, 40, W, 176);
     if (mass) { const l = R.limits(mass); g.fillStyle = 'rgba(22,163,74,0.3)'; g.fillRect(X(l.fwd), 40, X(l.aft) - X(l.fwd), 176); g.fillStyle = '#16a34a'; g.fillRect(X(l.fwd) - 3, 40, 6, 176); g.fillRect(X(l.aft) - 3, 40, 6, 176); }
     g.fillStyle = '#0e1b2c'; g.font = `700 40px ${FONT}`; g.textAlign = 'center';
     for (let p = 0; p <= 100; p += 5) { const big = p % 25 === 0; g.fillRect(X(p) - (big ? 3 : 1.5), 40, big ? 6 : 3, big ? 60 : 32); if (big && p > 0 && p < 100) g.fillText(p + ' %', X(p), 160); }
     g.font = `800 34px ${FONT}`; g.textAlign = 'left'; g.fillText('LEMAC', 10, 200); g.textAlign = 'right'; g.fillText('TEMAC', W - 10, 200);
+    // ZFM, TOM und LM als kleine Marken an der Hinterkante des Lineals
+    for (const q of marks || []) { const x = X(clamp(q.p, 0, 100)); g.fillStyle = q.c; g.beginPath(); g.moveTo(x, 214); g.lineTo(x - 22, 256); g.lineTo(x + 22, 256); g.fill(); g.fillRect(x - 2, 176, 4, 40); g.fillStyle = '#fff'; g.font = `800 22px ${FONT}`; g.textAlign = 'center'; g.fillText(q.t, x, 251); }
     if (o && o.p > -5 && o.p < 105) { const x = X(clamp(o.p, 0, 100)); g.fillStyle = C.cg; g.beginPath(); g.moveTo(x, 44); g.lineTo(x - 26, 0); g.lineTo(x + 26, 0); g.fill(); g.fillRect(x - 4, 40, 8, 176); }
     tx.t.needsUpdate = true;
   }
@@ -207,29 +225,44 @@ const MACR = (function () {
 /* ---------- Wippe: alle Massen auf einem Balken, der auf dem Schwerpunkt liegt ---------- */
 const SAW = (function () {
   const g = new T.Group(); g.position.set(0, 0, 23); scene.add(g);
-  const beamY = 2.4;
-  const beam = mesh(new T.BoxGeometry(44, 0.22, 1.6), mStd('#d9dee5', { metalness: 0.5, roughness: 0.4 }), g, [wx(20.5), beamY, 0]);
+  const beamY = 2.4, BH = 0.45, X0 = -1.5, X1 = 42.5, LEN = X1 - X0;
+  // Schiene am Boden, auf der das Lager zum Schwerpunkt fährt
+  const railM = mStd('#5b6573', { roughness: 0.55, metalness: 0.5 });
+  mesh(new T.BoxGeometry(LEN + 2, 0.16, 2.2), railM, g, [wx(20.5), 0.08, 0]).receiveShadow = true;
+  mesh(new T.BoxGeometry(LEN + 2, 0.04, 0.12), mStd('#f2c230', { roughness: 0.5 }), g, [wx(20.5), 0.17, 1.02]);
+  mesh(new T.BoxGeometry(LEN + 2, 0.04, 0.12), mStd('#f2c230', { roughness: 0.5 }), g, [wx(20.5), 0.17, -1.02]);
+  // Wippe: rock dreht um die Lagerspitze, inner trägt Balken und Blöcke in Flugzeugkoordinaten
+  const rock = new T.Group(); g.add(rock); const inner = new T.Group(); rock.add(inner);
+  const beam = mesh(new T.BoxGeometry(LEN, BH, 1.6), mStd('#d9dee5', { metalness: 0.5, roughness: 0.4 }), inner, [wx(20.5), beamY + BH / 2, 0]);
   beam.castShadow = true; beam.receiveShadow = true;
-  // Teilung am Balken: Meter ab Datum
-  const tickM = mStd('#0e1b2c', { roughness: 0.5 });
-  for (let s = 0; s <= 40; s += 5) mesh(new T.BoxGeometry(0.06, 0.24, 1.62), tickM, g, [wx(s), beamY, 0]);
+  // Massstab auf der Vorderseite: Arm ab Datum in Metern
+  const ct = canvasTex(4096, 64), c = ct.g;
+  c.fillStyle = '#f4f6f9'; c.fillRect(0, 0, 4096, 64); c.fillStyle = '#0e1b2c'; c.textAlign = 'center'; c.font = '700 30px ' + FONT;
+  for (let X = 0; X <= 42; X++) { const u = (X1 - X) / LEN * 4096; c.fillRect(u - (X % 5 ? 1.5 : 3), 0, X % 5 ? 3 : 6, X % 5 ? 16 : 26); if (X % 5 === 0) c.fillText(X + ' m', u, 56); }
+  ct.t.needsUpdate = true;
+  mesh(new T.PlaneGeometry(LEN, BH * 0.92), new T.MeshStandardMaterial({ map: ct.t, roughness: 0.6 }), inner, [wx(20.5), beamY + BH / 2, 0.81]);
   // Lager (Keil) unter dem Schwerpunkt
-  const sh = new T.Shape(); sh.moveTo(-0.8, 0); sh.lineTo(0.8, 0); sh.lineTo(0, beamY - 0.11); sh.lineTo(-0.8, 0);
-  const pivot = mesh(new T.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false }), mStd(C.cg, { roughness: 0.4 }), g); pivot.geometry.translate(0, 0, -0.6); pivot.castShadow = true;
+  const sh = new T.Shape(); sh.moveTo(-0.8, 0); sh.lineTo(0.8, 0); sh.lineTo(0, beamY - 0.16); sh.lineTo(-0.8, 0);
+  const pivot = mesh(new T.ExtrudeGeometry(sh, { depth: 1.2, bevelEnabled: false }), mStd(C.cg, { roughness: 0.4 }), g); pivot.geometry.translate(0, 0.16, -0.6); pivot.castShadow = true;
   // Blöcke: Höhe proportional zur Masse (10 cm je Tonne)
   const k = 0.1 / 1000, blocks = {};
-  function block(id, color, wdt) { const b = mesh(new T.BoxGeometry(wdt, 1, 1.3), mStd(color, { roughness: 0.55 }), g); b.castShadow = true; blocks[id] = b; return b; }
+  function block(id, color, wdt) { const b = mesh(new T.BoxGeometry(wdt, 1, 1.3), mStd(color, { roughness: 0.55 }), inner); b.castShadow = true; blocks[id] = b; return b; }
   block('dom', C.dom, 2.6); ['zA', 'zB', 'zC', 'zD'].forEach((z, i) => block(z, ZC[i], 1.6)); block('h1', C.hold, 1.2); block('h2', C.hold, 1.2); block('fuel', C.fuel, 1.8);
-  let px = null;
+  let px = null, ang = 0;
   function place(items, cgx, dt) {
     for (const it of items) {
       const b = blocks[it.id]; if (!b) continue;
-      const h = Math.max(0.001, it.m * k); b.visible = it.m > 0; b.scale.y = h; b.position.set(wx(it.x), beamY + 0.11 + h / 2, 0);
+      const h = Math.max(0.001, it.m * k); b.visible = it.m > 0; b.scale.y = h; b.position.set(wx(it.x), beamY + BH + h / 2, 0);
     }
-    px = px === null || dt < 0 ? cgx : lerp(px, cgx, 1 - Math.exp(-dt * 6));
+    // Das Lager folgt dem Schwerpunkt langsam; solange es daneben steht, kippt die Wippe zur schweren Seite
+    px = px === null || dt < 0 ? cgx : lerp(px, cgx, 1 - Math.exp(-dt * 1.2));
+    const tgt = clamp((cgx - px) * 0.8, -0.1, 0.1);
+    ang = dt < 0 ? tgt : lerp(ang, tgt, 1 - Math.exp(-dt * 7));
     pivot.position.set(wx(px), 0, 0);
+    rock.position.set(wx(px), beamY, 0); rock.rotation.z = ang;
+    inner.position.set(-wx(px), -beamY, 0);
   }
-  return { g, place, blocks, beamY, k, pivot };
+  return { g, place, blocks, beamY, k, pivot, rock, tilt: () => ang, px: () => px };
 })();
 
 /* ---------- Waagen unter den Rädern (Wägung) ---------- */
