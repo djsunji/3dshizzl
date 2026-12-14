@@ -94,21 +94,16 @@ const LESSONS = [
 ];
 const lessonItems = LESSONS.filter(l => !l.g);
 let curLes = -1;
+let LES = null;
 function buildLessons() {
-  let i = 0;
-  $('#lessons').innerHTML = LESSONS.map(l => l.g ? `<p class="lgrp">${l.g}</p>` : (() => { const k = i++; return `<div class="lc" data-l="${k}"><button type="button" aria-expanded="false"><span class="n">${k + 1}</span><span><b>${l.t}</b><small>${l.s}</small></span></button><div class="lb">${l.b}${l.acts ? `<div class="acts">${l.acts.map(([v, n]) => `<button type="button" class="btn" data-go="${v}">${n}</button>`).join('')}</div>` : ''}${l.x ? `<div class="ar-exam"><b>Exam tip</b> ${l.x}</div>` : ''}${l.q ? `<div class="quiz"><p class="q">${l.q.q}</p>${l.q.a.map((a, j) => `<button type="button" data-j="${j}">${a}</button>`).join('')}<p class="why"></p></div>` : ''}</div></div>`; })()).join('');
-  $$('.lc>button').forEach(b => b.addEventListener('click', () => { const k = +b.parentNode.dataset.l; openLesson(curLes === k ? -1 : k); }));
-  $$('.lc [data-go]').forEach(b => b.addEventListener('click', () => act(b.dataset.go)));
-  $$('.quiz').forEach(q => { const Q = lessonItems[+q.closest('.lc').dataset.l].q;
-    q.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const j = +b.dataset.j;
-      q.querySelectorAll('button').forEach(x => { x.disabled = true; const jj = +x.dataset.j; if (jj === Q.c) x.classList.add('ok'); else if (jj === j) x.classList.add('bad'); });
-      q.querySelector('.why').innerHTML = (j === Q.c ? '<b>Right.</b> ' : '<b>Not quite.</b> ') + Q.why; })); });
+  // Lektionen «Schritt für Schritt» im gemeinsamen Rahmen (Dejan, 13.12.2026): Liste mit Fortschritt, Schritte, Back/Next
+  LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'radar', open: setupLesson, act });
 }
 const DEF = { psr: true, ssr: true, mti: false, prf: 1000, ppiR: 40, sq: '7000', heliAgl: 500, mode: 'wx', tilt: 0, gain: 0, wxR: 40, alt: 15000, pos: 29, trk: 'c', los: false, cores: false, shadow: false, shH: 1000, frz: false, pulse: null, wxDim: false };
 function resetState() { Object.assign(S, DEF); S.notes = {}; S.echo = null; S.identT = -99; }
-function openLesson(k) {
+// stellt das Modell für Lektion k ein (die Anzeige macht Rahmen.lessons)
+function setupLesson(k) {
   curLes = k;
-  $$('.lc').forEach(c => { const on = +c.dataset.l === k; c.classList.toggle('on', on); c.querySelector('button').setAttribute('aria-expanded', on); });
   if (k < 0) return;
   const s = lessonItems[k].set || {};
   resetState();
@@ -116,10 +111,9 @@ function openLesson(k) {
   if (s.notes) S.notes = Object.assign({}, s.notes);
   if (s.hud) S.hud = s.hud;
   changed(); syncUi(); go(s.view || 'all');
-  const card = document.querySelector(`.lc[data-l="${k}"]`);
-  // am Handy den Kopf der Karte direkt unter das 3D-Bild holen
-  if (card) requestAnimationFrame(() => card.scrollIntoView({ block: matchMedia('(max-width:820px)').matches ? 'start' : 'nearest', behavior: 'smooth' }));
 }
+// Lektion von aussen öffnen (Links, Prüfroboter); k < 0 zeigt die Liste
+function openLesson(k) { if (k < 0) LES.list(); else LES.open(k, 0); }
 // Knöpfe in den Lektionen
 function act(g) {
   const [k, v] = g.split(':');

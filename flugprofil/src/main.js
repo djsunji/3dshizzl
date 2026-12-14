@@ -630,30 +630,23 @@ const LESSONS = [
     q: { q: 'Zero fuel mass 48.0 t, take-off fuel 6.0 t, trip fuel 4.0 t. What is the landing mass?', a: ['44.0 t', '50.0 t', '54.0 t'], c: 1, why: 'Take-off mass 48.0 + 6.0 = 54.0 t, landing mass 54.0 − 4.0 = 50.0 t.' } },
 ];
 const lessonItems = LESSONS.filter(l => !l.g);
-let curLes = -1;
+let curLes = -1, LES = null;
+/* Lektionen «Schritt für Schritt» aus dem gemeinsamen Rahmen: Watch · Try it · Exam tip · Question */
+function lesAct(g) { if (g.startsWith('tab:')) Rahmen.show(g.slice(4), true); else if (g.startsWith('fly:')) fly(g.slice(4)); else go(g); }
 function buildLessons() {
-  let i = 0;
-  $('#lessons').innerHTML = LESSONS.map(l => l.g ? `<p class="lgrp">${l.g}</p>` : (() => { const k = i++; return `<div class="lc" data-l="${k}"><button type="button" aria-expanded="false"><span class="n">${k + 1}</span><span><b>${l.t}</b><small>${l.s}</small></span></button><div class="lb">${l.b}${l.acts ? `<div class="acts">${l.acts.map(([v, n]) => `<button type="button" class="btn" data-go="${v}">${n}</button>`).join('')}</div>` : ''}${l.x ? `<div class="ar-exam"><b>Exam tip</b> ${l.x}</div>` : ''}${l.q ? `<div class="quiz"><p class="q">${l.q.q}</p>${l.q.a.map((a, j) => `<button type="button" data-j="${j}">${a}</button>`).join('')}<p class="why"></p></div>` : ''}</div></div>`; })()).join('');
-  $$('.lc>button').forEach(b => b.addEventListener('click', () => { const k = +b.parentNode.dataset.l; openLesson(curLes === k ? -1 : k); }));
-  $$('.lc [data-go]').forEach(b => b.addEventListener('click', () => { const g = b.dataset.go; if (g.startsWith('tab:')) Rahmen.show(g.slice(4), true); else if (g.startsWith('fly:')) fly(g.slice(4)); else go(g); }));
-  $$('.quiz').forEach(q => { const Q = lessonItems[+q.closest('.lc').dataset.l].q;
-    q.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const j = +b.dataset.j;
-      q.querySelectorAll('button').forEach(x => { x.disabled = true; const jj = +x.dataset.j; if (jj === Q.c) x.classList.add('ok'); else if (jj === j) x.classList.add('bad'); });
-      q.querySelector('.why').innerHTML = (j === Q.c ? '<b>Right.</b> ' : '<b>Not quite.</b> ') + Q.why; })); });
+  LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'flugprofil', open: setupLesson, act: lesAct });
 }
 function fly(w) { // Start oder Landung in der Ansicht «Aircraft» abspielen, ab Beginn des Startlaufs bzw. ab dem Gleitweg
   fl.d = w === 'to' ? D0 : FP.GS_INT; go('pilot'); fl.play = true; $('#playBtn').textContent = 'Pause';
 }
-function openLesson(k) {
+function setupLesson(k) {
   curLes = k;
-  $$('.lc').forEach(c => { const on = +c.dataset.l === k; c.classList.toggle('on', on); c.querySelector('button').setAttribute('aria-expanded', on); });
-  if (k < 0) return;
   const s = lessonItems[k].set || {};
   fl.play = false; $('#playBtn').textContent = 'Play';
   if (s.d !== undefined) { fl.d = s.d; placePlane(); }
   if (s.view) go(s.view);
-  if (s.tab) Rahmen.show(s.tab, true);
 }
+function openLesson(k) { if (k < 0) LES.list(); else LES.open(k, 0); }
 
 /* ---------- Kamera, Überhöhung ---------- */
 const VIEWS = {

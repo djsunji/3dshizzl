@@ -161,21 +161,14 @@ const LESSONS = [
 ];
 const lessonItems = LESSONS.filter(l => !l.g);
 let curLes = -1;
+let LES = null;
 function buildLessons() {
-  let i = 0;
-  $('#lessons').innerHTML = LESSONS.map(l => l.g ? `<p class="lgrp">${l.g}</p>` : (() => { const k = i++; return `<div class="lc" data-l="${k}"><button type="button" aria-expanded="false"><span class="n">${k + 1}</span><span><b>${l.t}</b><small>${l.s}</small></span></button><div class="lb">${l.b}${l.acts ? `<div class="acts">${l.acts.map(([v, n]) => `<button type="button" class="btn" data-go="${v}">${n}</button>`).join('')}</div>` : ''}${l.x ? `<div class="ar-exam"><b>Exam tip</b> ${l.x}</div>` : ''}${l.q ? `<div class="quiz"><p class="q">${l.q.q}</p>${l.q.a.map((a, j) => `<button type="button" data-j="${j}">${a}</button>`).join('')}<p class="why"></p></div>` : ''}</div></div>`; })()).join('');
-  $$('.lc>button').forEach(b => b.addEventListener('click', () => { const k = +b.parentNode.dataset.l; openLesson(curLes === k ? -1 : k); }));
-  $$('.lc [data-go]').forEach(b => b.addEventListener('click', () => act(b.dataset.go)));
-  // Antworten gemischt anzeigen (die richtige ist im Text immer die erste)
-  $$('.quiz').forEach((q, qi) => { const Q = lessonItems[+q.closest('.lc').dataset.l].q, bs = [...q.querySelectorAll('button')], why = q.querySelector('.why'), rot = (qi * 3 + 1) % bs.length;
-    bs.slice(rot).concat(bs.slice(0, rot)).forEach(b => q.insertBefore(b, why));
-    bs.forEach(b => b.addEventListener('click', () => { const j = +b.dataset.j;
-      bs.forEach(x => { x.disabled = true; const jj = +x.dataset.j; if (jj === Q.c) x.classList.add('ok'); else if (jj === j) x.classList.add('bad'); });
-      q.querySelector('.why').innerHTML = (j === Q.c ? '<b>Right.</b> ' : '<b>Not quite.</b> ') + Q.why; })); });
+  // Lektionen «Schritt für Schritt» im gemeinsamen Rahmen (Dejan, 13.12.2026): Liste mit Fortschritt, Schritte, Back/Next
+  LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'startstrecken', open: setupLesson, act });
 }
-function openLesson(k) {
+// stellt das Modell für Lektion k ein (die Anzeige macht Rahmen.lessons)
+function setupLesson(k) {
   curLes = k;
-  $$('.lc').forEach(c => { const on = +c.dataset.l === k; c.classList.toggle('on', on); c.querySelector('button').setAttribute('aria-expanded', on); });
   if (k < 0) return;
   const s = lessonItems[k].set || {};
   stdDay();
@@ -185,9 +178,9 @@ function openLesson(k) {
   setMode(s.mode, s.t || 0, s.view || 'over');
   S.play = s.play !== 0; syncUi();
   if (s.tab) Rahmen.show(s.tab, false), Rahmen.show('lessons', false);
-  const card = document.querySelector(`.lc[data-l="${k}"]`);
-  if (card) requestAnimationFrame(() => card.scrollIntoView({ block: matchMedia('(max-width:820px)').matches ? 'start' : 'nearest', behavior: 'smooth' }));
 }
+// Lektion von aussen öffnen (Links, Prüfroboter); k < 0 zeigt die Liste
+function openLesson(k) { if (k < 0) LES.list(); else LES.open(k, 0); }
 function stdDay() { const m = S.c.accFt; S.c = P.defaults(); S.c.m = 58000; S.c.accFt = m || 1000; S.lm = 50000; S.lwind = 0; S.lwet = false; S.v1 = 'bal'; S.net = true; S.dom = true; }
 // Knöpfe in den Lektionen
 function act(g) {

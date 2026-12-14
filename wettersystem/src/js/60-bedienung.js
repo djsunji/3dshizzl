@@ -11,6 +11,7 @@ const narrow=()=>window.matchMedia('(max-width:820px)').matches;
 const TABS=['les','layers','view','info'],tabB=[...document.querySelectorAll('.tab')];
 function setTab(id,user){if(id==='top'||id==='legend')id='info';if(!TABS.includes(id))id='les';
   tabB.forEach(t=>{const on=t.dataset.p===id;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;$('#p-'+t.dataset.p).hidden=!on;});
+  document.body.classList.toggle('rl-tab',id==='les');
   if(user){tabSave=id;save();if(id==='les'&&LS.id&&owner!=='les')sceneOf(LS.l,LS.p);}}
 tabB.forEach(t=>t.addEventListener('click',()=>setTab(t.dataset.p,true)));
 $('.tabs').addEventListener('keydown',e=>{const i=tabB.indexOf(document.activeElement);if(i<0)return;let j=-1;
@@ -68,59 +69,74 @@ function openTopic(k,user){if(user&&bare)setBare(false);showTopic(k,false);}
 const lesV=$('#les-view'),lesL=$('#les-list'),lbar=$('#lbar');
 const LS={id:null,l:null,p:0,qi:0,ok:0,ans:[],ord:[]};/* p: step index; p equal to the number of steps: quiz or result */
 const passed=id=>{const r=PROG[id];return !!(r&&r.n&&r.b/r.n>=0.75);};
+/* Aussehen wie die Lektionen aller 3D-Modelle (gemeinsam/rahmen.css, «Schritt für Schritt», Dejan 13.12.2026):
+   Liste mit Fortschritt und «Continue», in der Lektion Schrittbalken und «Back»/«Next» fest unten (am Handy anstelle der Reiter). */
+const lesP=$('#p-les'),ICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function lesMode(on){lesP.classList.toggle('rl-on',on);lesV.classList.toggle('rl-host',on);document.body.classList.toggle('rl-open',on);}
 function lesList(){
-  const n=LES.filter(l=>passed(l.id)).length;
-  $('#les-prog').textContent=EN?`${n} of ${LES.length} lessons passed`:`${n} von ${LES.length} Lektionen bestanden`;
-  $('#les-cards').innerHTML=LES.map((l,i)=>{const r=PROG[l.id]||{};let st='';
-    if(r.n)st=`<span class="ls${passed(l.id)?' ok':''}">${passed(l.id)?'✓ ':''}${r.b}/${r.n}</span>`;else if(r.p)st=`<span class="ls">${EN?'Step':'Schritt'} ${Math.min(r.p,l.st.length-1)+1}/${l.st.length}</span>`;
-    return `<li><button class="lcard" data-id="${l.id}" style="--c:${TOP[l.k].c}"><span class="ln">${i+1}</span><span class="lt"><b>${l.t}</b><small>${l.a} · ${l.min} ${EN?'min':'Min.'} · ${l.q.length} ${EN?'questions':'Fragen'}</small><small>${l.d}</small></span>${st}</button></li>`;}).join('');}
-$('#les-cards').addEventListener('click',e=>{const b=e.target.closest('.lcard');if(b)openLesson(b.dataset.id);});
+  const N=LES.length,n=LES.filter(l=>passed(l.id)).length,inP=l=>{const r=PROG[l.id];return !!(r&&!r.n&&r.p);};
+  let h=`<div class="rl-sum">${EN?`${n} of ${N} lessons passed`:`${n} von ${N} Lektionen bestanden`}<span>${Math.round(n/N*100)} %</span></div><div class="rl-bar"><i style="width:${n/N*100}%"></i></div>`;
+  const c=LES.find(l=>inP(l)&&!passed(l.id)),nx=c||LES.find(l=>!passed(l.id));
+  if(nx){const i=LES.indexOf(nx),p=c?Math.min(PROG[c.id].p,c.st.length-1):0;
+    h+=`<button type="button" class="rl-cont" data-id="${nx.id}"><span class="tx"><small>${c?(EN?'Continue':'Weiter'):n?(EN?'Next lesson':'Nächste Lektion'):(EN?'Start here':'Hier beginnen')}</small><b>${i+1} · ${nx.t}</b><em>${c?`${EN?'Step':'Schritt'} ${p+1} ${EN?'of':'von'} ${nx.st.length} · ${nx.st[p].h}`:nx.d}</em></span><span class="go">${c?(EN?'Continue':'Weiter'):(EN?'Start':'Los')} ›</span></button>`;}
+  h+=LES.map((l,i)=>{const r=PROG[l.id]||{},ok=passed(l.id),cu=inP(l)&&!ok;
+    const st=r.n?`<span class="st${ok?' ok':''}">${r.b}/${r.n}</span>`:cu?`<span class="st">${EN?'Step':'Schritt'} ${Math.min(r.p,l.st.length-1)+1}/${l.st.length}</span>`:'';
+    return `<button type="button" class="rl-li${ok?' done':''}${cu?' cur':''}" data-id="${l.id}"><span class="n">${ok?ICK:i+1}</span><span class="tx"><b>${l.t}</b><small>${l.a} · ${l.min} ${EN?'min':'Min.'} · ${l.q.length} ${EN?'questions':'Fragen'}</small></span>${st}</button>`;}).join('');
+  $('#les-cards').innerHTML=`<div class="rl">${h}</div>`;}
+$('#les-cards').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openLesson(b.dataset.id);});
 function sceneOf(l,p,instant){const S=l.st[Math.min(p,l.st.length-1)];applyView(S.v||'over',instant,false,{on:S.on,off:S.off,ex:S.ex,sec:S.sec});setHL(S.look||[]);owner='les';}
 function lesHead(l){const n=l.st.length;
-  return `<button class="back" data-back="1">‹ ${EN?'All lessons':'Alle Lektionen'}</button><br><span class="tag" style="--c:${TOP[l.k].c}">${EN?'Lesson':'Lektion'} ${LES.indexOf(l)+1} · ${l.a}</span><h2>${l.t}</h2>`+
-   `<nav class="dots" aria-label="${EN?'Steps':'Schritte'}">${l.st.map((S,j)=>`<button data-go="${j}" title="${S.h}" aria-label="${EN?'Step':'Schritt'} ${j+1}: ${S.h}"${j===LS.p?' aria-current="step"':''}>${j+1}</button>`).join('')}<button data-go="${n}"${LS.p>=n?' aria-current="step"':''}>Quiz</button></nav>`;}
+  return `<div class="rl-top"><button type="button" class="rl-back" data-back="1">‹ ${EN?'All lessons':'Alle Lektionen'}</button><span>${EN?'Lesson':'Lektion'} ${LES.indexOf(l)+1} ${EN?'of':'von'} ${LES.length}</span></div><div class="rl-grp">${l.a}</div><h2 class="rl-t">${l.t}</h2>`+
+   `<nav class="rl-steps" aria-label="${EN?'Steps':'Schritte'}">${l.st.map((S,j)=>`<button type="button" data-go="${j}" class="${j<LS.p?'done':''}" title="${S.h}" aria-label="${EN?'Step':'Schritt'} ${j+1}: ${S.h}"${j===LS.p?' aria-current="step"':''}><i></i>${j<LS.p?'✓ ':''}${j+1}</button>`).join('')}<button type="button" data-go="${n}" class="${LS.p>n?'done':''}"${LS.p>=n?' aria-current="step"':''}><i></i>${LS.p>n?'✓ ':''}Quiz</button></nav>`;}
+function lesFoot(l,m,b){return `<div class="rl-foot">${l}<span class="mid">${m}</span>${b}</div>`;}
+function lesFit(){const f=lesV.querySelector('.rl-foot');if(!f)return;f.classList.remove('tight');const m=f.querySelector('.mid');if(m&&m.scrollWidth>m.clientWidth+1)f.classList.add('tight');}
+addEventListener('resize',()=>{if(LS.l)lesFit();});
 function openLesson(id,p,instant){const l=LES.find(x=>x.id===id);if(!l)return false;
-  LS.id=id;LS.l=l;lesL.hidden=true;lesV.hidden=false;setTab('les');
+  LS.id=id;LS.l=l;lesL.hidden=true;lesV.hidden=false;lesMode(true);setTab('les');
   if(p==null){const r=PROG[id];p=r&&!r.n&&r.p?r.p:0;}
   if(p>=l.st.length)quizStart(instant);else step(p,instant);
   return true;}
-function leaveLesson(){LS.id=null;LS.l=null;lesV.hidden=true;lesV.innerHTML='';lesL.hidden=false;if(owner==='les'){setHL([]);owner='';hashSet(curView);}lesList();lbarUpd();panelTop();}
-function step(p,instant){const l=LS.l;p=clamp(p,0,l.st.length-1);LS.p=p;const S=l.st[p];
+function leaveLesson(){LS.id=null;LS.l=null;lesMode(false);lesV.hidden=true;lesV.innerHTML='';lesL.hidden=false;if(owner==='les'){setHL([]);owner='';hashSet(curView);}lesList();lbarUpd();panelTop();}
+function step(p,instant){const l=LS.l,n=l.st.length;p=clamp(p,0,n-1);LS.p=p;const S=l.st[p];
   sceneOf(l,p,instant);const N=nums();
-  let h=lesHead(l);
+  let h='<div class="rl-scroll">'+lesHead(l)+'<div class="rl-body">';
   if(p===0)h+=`<div class="goals"><b>${EN?'Learning goals':'Lernziele'}</b><ul>${l.z.map(z=>`<li>${z}</li>`).join('')}</ul></div>`;
-  h+=`<h3 class="sth"><small>${EN?'Step':'Schritt'} ${p+1} ${EN?'of':'von'} ${l.st.length}</small>${S.h}</h3>`;
+  h+=`<h3 class="sth">${S.h}</h3>`;
   (S.p||[]).forEach(x=>h+=`<p>${tx(x,N)}</p>`);
   if(S.li)h+=`<ul>${S.li.map(x=>`<li>${tx(x,N)}</li>`).join('')}</ul>`;
-  if(S.m)h+=`<div class="merke"><b>${EN?'Remember':'Merke'}</b>${tx(S.m,N)}</div>`;
-  if(p===l.st.length-1){const ks=[l.k].concat(l.also||[]).filter(k=>k!=='uebersicht'||l.id==='modell');
+  if(S.m)h+=`<div class="rl-exam"><b>${EN?'Remember':'Merke'}</b>${tx(S.m,N)}</div>`;
+  if(p===n-1){const ks=[l.k].concat(l.also||[]).filter(k=>k!=='uebersicht'||l.id==='modell');
     if(ks.length)h+=`<div class="rel"><h3>${EN?'More on this':'Mehr dazu'}</h3>${ks.map(k=>`<button class="lnk" data-t="${k}"><span>${EN?'Topic':'Thema'}: ${TOP[k].t}</span><span aria-hidden="true">›</span></button>`).join('')}</div>`;}
-  h+=`<div class="lnav">${p>0?`<button class="btn" data-go="${p-1}">‹ ${EN?'Back':'Zurück'}</button>`:'<span></span>'}<button class="btn pri" data-go="${p+1}">${p===l.st.length-1?(EN?'To the quiz ›':'Zum Quiz ›'):(EN?'Next ›':'Weiter ›')}</button></div>`;
-  lesV.innerHTML=h;
+  h+='</div></div>'+lesFoot(`<button type="button" class="rl-btn" data-go="${p-1}"${p?'':' disabled'}>‹ ${EN?'Back':'Zurück'}</button>`,`${EN?'Step':'Schritt'} ${p+1} ${EN?'of':'von'} ${n}`,
+    `<button type="button" class="rl-btn p" data-go="${p+1}">${p===n-1?(EN?'To the quiz ›':'Zum Quiz ›'):(EN?'Next ›':'Weiter ›')}</button>`);
+  lesV.innerHTML=h;lesFit();
   const r=PROG[l.id]||(PROG[l.id]={});r.p=p;save();
   hashSet('l-'+l.id+'.'+(p+1));panelTop();lbarUpd();}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function quizStart(instant){const l=LS.l;LS.p=l.st.length;LS.qi=0;LS.ok=0;LS.ans=[];
   if(owner!=='les'||instant)sceneOf(l,l.st.length-1,instant);
   LS.ord=l.q.map(q=>shuffle(q.o.map((_,i)=>i)));quizQ();}
-function quizQ(){const l=LS.l,i=LS.qi,Q=l.q[i],N=nums();
-  lesV.innerHTML=lesHead(l)+`<h3 class="sth"><small>Quiz · ${EN?'Question':'Frage'} ${i+1} ${EN?'of':'von'} ${l.q.length}</small>${tx(Q.q,N)}</h3>`+
-   `<div class="opts" role="group" aria-label="${EN?'Answers':'Antworten'}">${LS.ord[i].map((oi,j)=>`<button class="opt" data-o="${oi}"><span class="oc">${'ABCD'[j]}</span><span>${tx(Q.o[oi],N)}</span></button>`).join('')}</div>`+
-   `<div class="fb" id="q-fb" aria-live="polite"></div>`+
-   `<div class="lnav"><button class="btn" data-go="${l.st.length-1}">‹ ${EN?'Steps':'Schritte'}</button><button class="btn pri" id="q-next" disabled>${i===l.q.length-1?(EN?'Result ›':'Ergebnis ›'):(EN?'Next question ›':'Nächste Frage ›')}</button></div>`;
-  hashSet('l-'+l.id+'.'+(l.st.length+1));panelTop();lbarUpd();}
+function quizQ(){const l=LS.l,i=LS.qi,Q=l.q[i],N=nums(),n=l.q.length;
+  lesV.innerHTML='<div class="rl-scroll">'+lesHead(l)+`<div class="rl-body"><div class="rl-q"><p>${tx(Q.q,N)}</p>`+
+   `<div role="group" aria-label="${EN?'Answers':'Antworten'}">${LS.ord[i].map((oi,j)=>`<button type="button" data-o="${oi}"><span class="oc">${'ABCD'[j]}</span><span>${tx(Q.o[oi],N)}</span></button>`).join('')}</div>`+
+   `<div class="rl-why" id="q-fb" aria-live="polite" hidden></div></div></div></div>`+
+   lesFoot(`<button type="button" class="rl-btn" data-go="${l.st.length-1}">‹ ${EN?'Steps':'Schritte'}</button>`,`${EN?'Question':'Frage'} ${i+1} ${EN?'of':'von'} ${n}`,
+    `<button type="button" class="rl-btn p" id="q-next" disabled>${i===n-1?(EN?'Result ›':'Ergebnis ›'):(EN?'Next question ›':'Nächste Frage ›')}</button>`);
+  lesFit();hashSet('l-'+l.id+'.'+(l.st.length+1));panelTop();lbarUpd();}
 function answer(oi){const Q=LS.l.q[LS.qi];if(LS.ans[LS.qi]!=null)return;LS.ans[LS.qi]=oi;const ok=oi===0;if(ok)LS.ok++;
-  lesV.querySelectorAll('.opt').forEach(b=>{const o=+b.dataset.o;b.disabled=true;if(o===0)b.classList.add('right');else if(o===oi)b.classList.add('wrong');});
-  const fb=$('#q-fb');fb.className='fb '+(ok?'ok':'no');fb.innerHTML=`<b>${ok?(EN?'Correct.':'Richtig.'):(EN?'Not quite.':'Leider falsch.')}</b> ${tx(Q.e,nums())}`;
+  lesV.querySelectorAll('.rl-q button').forEach(b=>{const o=+b.dataset.o;b.disabled=true;if(o===0)b.classList.add('ok');else if(o===oi)b.classList.add('bad');});
+  const fb=$('#q-fb');fb.hidden=false;fb.className='rl-why '+(ok?'ok':'bad');fb.innerHTML=`<b>${ok?(EN?'Correct.':'Richtig.'):(EN?'Not quite.':'Leider falsch.')}</b> ${tx(Q.e,nums())}`;
   const nb=$('#q-next');nb.disabled=false;nb.focus({preventScroll:true});
   if(narrow())fb.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});}
 function result(){const l=LS.l,n=l.q.length,k=LS.ok,pass=k/n>=0.75,r=PROG[l.id]||(PROG[l.id]={});
-  r.b=Math.max(k,r.b||0);r.n=n;r.p=0;save();
+  r.b=Math.max(k,r.b||0);r.n=n;r.p=0;save();LS.p=l.st.length+1;
   const nx=LES[LES.indexOf(l)+1];
-  lesV.innerHTML=lesHead(l)+`<h3 class="sth"><small>${EN?'Result':'Ergebnis'}</small>${k} ${EN?'of':'von'} ${n} ${EN?'correct':'richtig'} (${Math.round(k/n*100)} %)</h3>`+
+  lesV.innerHTML='<div class="rl-scroll">'+lesHead(l)+`<div class="rl-body"><h3 class="sth">${k} ${EN?'of':'von'} ${n} ${EN?'correct':'richtig'} (${Math.round(k/n*100)} %)</h3>`+
    `<p>${pass?`<span class="res ok">${EN?'Passed.':'Bestanden.'}</span> ${EN?'The exam requires 75 %.':'In der Prüfung braucht es 75 %.'}`:`<span class="res no">${EN?'Not passed yet.':'Noch nicht bestanden.'}</span> ${EN?'The exam requires 75 %. Go through the steps again and then try once more.':'In der Prüfung braucht es 75 %. Geh die Schritte nochmals durch und versuche es dann noch einmal.'}`}</p>`+
-   `<div class="btns">${nx?`<button class="btn pri" data-les="${nx.id}">${EN?'Next lesson':'Nächste Lektion'}: ${nx.t} ›</button>`:''}<button class="btn" id="q-again">${EN?'Repeat the quiz':'Quiz wiederholen'}</button><button class="btn" data-back="1">${EN?'All lessons':'Alle Lektionen'}</button></div>`;
-  panelTop();lbarUpd();}
+   (nx?`<p>${EN?'Next lesson':'Nächste Lektion'}: <b>${nx.t}</b></p>`:'')+'</div></div>'+
+   lesFoot(`<button type="button" class="rl-btn" id="q-again">${EN?'Repeat quiz':'Quiz wiederholen'}</button>`,'',
+    nx?`<button type="button" class="rl-btn p" data-les="${nx.id}">${EN?'Next lesson ›':'Nächste Lektion ›'}</button>`:`<button type="button" class="rl-btn p" data-back="1">${EN?'All lessons':'Alle Lektionen'} ✓</button>`);
+  lesFit();panelTop();lbarUpd();}
 lesV.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||!LS.l)return;
   if(b.dataset.back)leaveLesson();
   else if(b.dataset.go!=null){const g=+b.dataset.go;if(g>=LS.l.st.length)quizStart();else step(g);}
@@ -193,7 +209,7 @@ document.addEventListener('keydown',e=>{
   else if(k==='f'&&!e.repeat&&FS_OK&&!fsB.hidden){e.preventDefault();toggleFs();}
   else if(LS.l&&(k==='arrowright'||k==='arrowleft')){const n=LS.l.st.length;
     if(LS.p<n){e.preventDefault();if(k==='arrowright'){if(LS.p<n-1)step(LS.p+1);else quizStart();}else if(LS.p>0)step(LS.p-1);}}
-  else if(LS.l&&LS.p>=LS.l.st.length&&/^[1-4a-d]$/.test(k)){const b=lesV.querySelectorAll('.opt')[('1234'.indexOf(k)+1||'abcd'.indexOf(k)+1)-1];if(b&&!b.disabled){e.preventDefault();b.click();}}});
+  else if(LS.l&&LS.p>=LS.l.st.length&&/^[1-4a-d]$/.test(k)){const b=lesV.querySelectorAll('.rl-q button')[('1234'.indexOf(k)+1||'abcd'.indexOf(k)+1)-1];if(b&&!b.disabled){e.preventDefault();b.click();}}});
 setBare(bare);
 /* language switch: remember the choice, keep the state in the address and reload, so every text is built in the new language */
 function setLang(l){if(l===LANG)return;lgSave=l;save();try{history.replaceState(null,'','#'+l+','+stateTok);}catch(_){}

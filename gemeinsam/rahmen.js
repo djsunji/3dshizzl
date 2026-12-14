@@ -1,5 +1,6 @@
 // Gemeinsamer Rahmen «A · Panel rechts»: Reiter, «Hide menu» (M), «Full screen» (F, Vollbild des Browsers; der Knopf fehlt, wo der Browser es nicht erlaubt).
 // Rahmen.init({ onTab(name), onLayout() }) einmal aufrufen; Rahmen.show('lessons') wählt einen Reiter.
+// Rahmen.lessons({ el, items, key, open(k), act(code), isActive(code)?, after(k, schritt)? }) baut die Lektionen «Schritt für Schritt» (siehe unten).
 window.Rahmen = (function () {
   var opts = {}, body = document.body;
   function layout() { window.dispatchEvent(new Event('resize')); requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); if (opts.onLayout) opts.onLayout(); }); }
@@ -11,6 +12,7 @@ window.Rahmen = (function () {
     if (scroll && matchMedia('(max-width:820px)').matches) {
       var side = document.querySelector('.ar-side'); if (side) window.scrollTo({ top: Math.max(0, side.offsetTop - document.querySelector('.ar-head').offsetHeight - document.querySelector('.ar-stage').offsetHeight), behavior: 'smooth' });
     }
+    lesTab(name);
     if (opts.onTab) opts.onTab(name);
   }
   function setMenu(on) {
@@ -54,8 +56,181 @@ window.Rahmen = (function () {
       if (e.key === 'm' || e.key === 'M') { setMenu(body.classList.contains('ar-bare')); e.preventDefault(); }
       else if ((e.key === 'f' || e.key === 'F') && fsOk) { setFull(!isFs()); e.preventDefault(); }
     });
+    if (document.getElementById('timebar')) { var stg = document.querySelector('.ar-stage'); if (stg) stg.classList.add('ar-has-time'); }
     var first = document.querySelector('.ar-tab[aria-selected=true]') || document.querySelector('.ar-tab:not([hidden])');
     if (first) show(first.dataset.tab);
   }
-  return { init: init, show: show, setMenu: setMenu, setFull: setFull };
+
+  // ---- Lektionen «Schritt für Schritt» (Dejan, Vorschlag A, 13.12.2026) ----
+  // o.el: Behälter im Panel der Lektionen; o.items: Liste wie LESSONS ({ g } = Kapitel, sonst Lektion
+  // { t, s, b, acts:[[code, Name]], x, q:{ q, a:[…], c, why } }); o.key: Name für den gespeicherten Fortschritt;
+  // o.open(k): stellt das Modell für Lektion k ein; o.act(code): führt einen Knopf aus.
+  // Schritte: Watch (Absätze am Anfang von b, oder w), Try it (Rest von b und die Knöpfe), Exam tip (x), Question (q).
+  // o.after(k, Schrittname) läuft nach jedem Zeichnen eines Schritts (z. B. um eigene Anzeigen im Text zu füllen), nach der Liste mit (-1, null).
+  // Knöpfe «t:Sekunden» werden Marken auf der Zeitleiste (#timebar mit dem Regler #tSl).
+  var LS = null;
+  function lesTab(name) { if (!LS) return; var on = name === LS.tab; body.classList.toggle('rl-tab', on); if (!on) LS.clearMarks(); }
+  // Fuss zu schmal (schmales Panel): «Step 2 of 4» weglassen, damit «Back» und «Next» ganz bleiben
+  function fitFoot(el) { var f = el.querySelector('.rl-foot'); if (!f) return; f.classList.remove('tight'); var m = f.querySelector('.mid'); if (m && m.scrollWidth > m.clientWidth + 1) f.classList.add('tight'); }
+  var ICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function lessons(o) {
+    var host = typeof o.el === 'string' ? document.querySelector(o.el) : o.el;
+    var panel = host.closest('.ar-panel');
+    host.classList.add('rl-host');
+    var items = [], groups = [], g = null;
+    o.items.forEach(function (l) {
+      if (l.g) { g = { g: l.g, ks: [] }; groups.push(g); return; }
+      if (!g) { g = { g: '', ks: [] }; groups.push(g); }
+      g.ks.push(items.length); items.push(l);
+    });
+    var store = 'ar-lessons:' + (o.key || location.pathname), st = { done: {}, cur: null };
+    try { var r = JSON.parse(localStorage.getItem(store) || 'null'); if (r && r.done) st = r; } catch (e) {}
+    function save() { try { localStorage.setItem(store, JSON.stringify(st)); } catch (e) {} }
+    function id(k) { return items[k].id || items[k].t; }
+    function isDone(k) { return !!st.done[id(k)]; }
+    function narrow() { return matchMedia('(max-width:820px)').matches; }
+    var cur = -1, step = 0, steps = [], open = {}, sel = {};
+    // Knöpfe der Lektion zeigen, welche Wahl gerade gilt (Dejan: Knöpfe «tun nichts», wenn der Zustand schon zu sehen ist).
+    // o.isActive(code) fragt das Modell; sonst gilt pro Schlüssel «key:wert» der zuletzt gewählte Wert, am Anfang der aus items[k].set.
+    function plain(c) { return !/^(tab|t):/.test(c); }
+    function keyOf(c) { var i = c.indexOf(':'); return i < 0 ? ['', c] : [c.slice(0, i), c.slice(i + 1)]; }
+    function syncActs() {
+      host.querySelectorAll('.rl-acts [data-go]').forEach(function (b) {
+        var c = b.dataset.go; if (!plain(c)) return;
+        var kv = keyOf(c), on = o.isActive ? !!o.isActive(c) : sel[kv[0]] === kv[1];
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    function stepsOf(l) {
+      var d = document.createElement('div'); d.innerHTML = l.b || '';
+      var kids = Array.prototype.slice.call(d.children), lead = [];
+      if (l.w) lead = [l.w];
+      else while (kids.length && kids[0].tagName === 'P') lead.push(kids.shift().outerHTML);
+      var rest = kids.map(function (e) { return e.outerHTML; }).join('');
+      if (!lead.length) { lead = [rest]; rest = ''; }
+      var out = [], acts = (l.acts || []);
+      if (lead.join('')) out.push({ n: 'Watch', html: lead.join(''), replay: acts.some(function (a) { return /^t:/.test(a[0]); }) });
+      if (rest || acts.length) out.push({ n: 'Try it', html: rest, acts: acts });
+      if (l.x) out.push({ n: 'Exam tip', exam: l.x });
+      if (l.q) out.push({ n: 'Question', q: l.q });
+      return out;
+    }
+    function cnt(ks) { return ks.filter(isDone).length; }
+    function list() {
+      cur = -1; panel.classList.remove('rl-on'); body.classList.remove('rl-open'); clearMarks();
+      var n = items.length, d = cnt(items.map(function (_, k) { return k; }));
+      var h = '<div class="rl"><div class="rl-sum">' + d + ' of ' + n + ' lessons done<span>' + Math.round(d / n * 100) + ' %</span></div><div class="rl-bar"><i style="width:' + (d / n * 100) + '%"></i></div>';
+      var c = st.cur && items.findIndex(function (l, k) { return id(k) === st.cur.id; });
+      if (c >= 0 && c !== null && !isDone(c)) {
+        var ss = stepsOf(items[c]), sp = Math.min(st.cur.step || 0, ss.length - 1);
+        h += '<button type="button" class="rl-cont" data-k="' + c + '" data-s="' + sp + '"><span class="tx"><small>Continue</small><b>' + (c + 1) + ' · ' + items[c].t + '</b><em>Step ' + (sp + 1) + ' of ' + ss.length + ' · ' + ss[sp].n + '</em></span><span class="go">Continue ›</span></button>';
+      } else if (d < n) {
+        var nx = items.findIndex(function (_, k) { return !isDone(k); });
+        h += '<button type="button" class="rl-cont" data-k="' + nx + '" data-s="0"><span class="tx"><small>' + (d ? 'Next lesson' : 'Start here') + '</small><b>' + (nx + 1) + ' · ' + items[nx].t + '</b><em>' + (items[nx].s || '') + '</em></span><span class="go">Start ›</span></button>';
+      }
+      groups.forEach(function (gr, gi) {
+        var dn = cnt(gr.ks), all = dn === gr.ks.length;
+        if (all && !open[gi] && gr.g) { h += '<button type="button" class="rl-gdone" data-g="' + gi + '" aria-expanded="false">' + gr.g + '<span class="ok">' + ICK + dn + ' of ' + gr.ks.length + '</span></button>'; return; }
+        if (gr.g) h += '<div class="rl-gh"><p>' + gr.g + '</p><span' + (all ? ' class="ok"' : '') + '>' + dn + ' of ' + gr.ks.length + '</span></div>';
+        gr.ks.forEach(function (k) {
+          var l = items[k], dk = isDone(k), ck = !dk && st.cur && st.cur.id === id(k);
+          h += '<button type="button" class="rl-li' + (dk ? ' done' : '') + (ck ? ' cur' : '') + '" data-k="' + k + '"><span class="n">' + (dk ? ICK : k + 1) + '</span><span class="tx"><b>' + l.t + '</b>' + (l.s ? '<small>' + l.s + '</small>' : '') + '</span>' + (ck ? '<span class="st">Step ' + ((st.cur.step || 0) + 1) + '/' + stepsOf(l).length + '</span>' : '') + '</button>';
+        });
+      });
+      host.innerHTML = h + '</div>';
+      host.querySelectorAll('[data-k]').forEach(function (b) { b.addEventListener('click', function () { go(+b.dataset.k, +(b.dataset.s || 0)); }); });
+      host.querySelectorAll('[data-g]').forEach(function (b) { b.addEventListener('click', function () { open[+b.dataset.g] = true; list(); }); });
+      if (o.after) o.after(-1, null);
+    }
+    function go(k, s) {
+      cur = k; steps = stepsOf(items[k]); step = Math.max(0, Math.min(s || 0, steps.length - 1));
+      sel = {}; var set0 = items[k].set || {}; for (var sk in set0) sel[sk] = String(set0[sk]);
+      panel.classList.add('rl-on'); body.classList.add('rl-open');
+      o.open(k);
+      var at = document.querySelector('.ar-tab[aria-selected=true]');
+      if (at && at.dataset.tab !== LS.tab) show(LS.tab, false);
+      render(true);
+      setTimeout(function () { marks(k); }, 120);
+    }
+    function grpName(k) { for (var i = 0; i < groups.length; i++) if (groups[i].ks.indexOf(k) >= 0) return groups[i].g; return ''; }
+    function render(first) {
+      var l = items[cur], S = steps[step];
+      st.cur = { id: id(cur), step: step }; save();
+      var h = '<div class="rl-scroll"><div class="rl-top"><button type="button" class="rl-back" data-x="list">‹ All lessons</button><span>Lesson ' + (cur + 1) + ' of ' + items.length + '</span></div>' +
+        (grpName(cur) ? '<p class="rl-grp">' + grpName(cur) + '</p>' : '') + '<h2 class="rl-t">' + l.t + '</h2>' +
+        '<nav class="rl-steps" aria-label="Steps">' + steps.map(function (x, i) { return '<button type="button" data-st="' + i + '" class="' + (i < step ? 'done' : '') + '"' + (i === step ? ' aria-current="step"' : '') + '><i></i>' + (i < step ? '✓ ' : '') + x.n + '</button>'; }).join('') + '</nav><div class="rl-body">';
+      if (S.html) h += S.html;
+      if (S.replay) h += '<div class="rl-acts"><button type="button" class="rl-btn p wide" data-go="t:0">▶ Watch from the start</button></div>';
+      if (S.acts && S.acts.length) h += '<div class="rl-acts">' + S.acts.map(function (a, i) { return '<button type="button" class="rl-btn' + (S.acts.length % 2 && i === S.acts.length - 1 ? ' wide' : '') + '" data-go="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>';
+      if (S.exam) h += '<div class="rl-exam"><b>Exam tip</b>' + S.exam + '</div>';
+      if (S.q) {
+        var n = S.q.a.length, rot = (cur * 3 + 1) % n, ord = [];
+        for (var i = 0; i < n; i++) ord.push((i + rot) % n);
+        h += '<div class="rl-q"><p>' + S.q.q + '</p>' + ord.map(function (j, i) { return '<button type="button" data-j="' + j + '"><span class="oc">' + 'ABCDEF'[i] + '</span><span>' + S.q.a[j] + '</span></button>'; }).join('') + '<div class="rl-why" hidden></div></div>';
+      }
+      h += '</div></div>';
+      var last = step === steps.length - 1, nextL = cur + 1 < items.length;
+      h += '<div class="rl-foot"><button type="button" class="rl-btn" data-x="back"' + (step === 0 ? ' disabled' : '') + '>‹ Back</button><span class="mid">Step ' + (step + 1) + ' of ' + steps.length + '</span>' +
+        '<button type="button" class="rl-btn p" data-x="next">' + (last ? (nextL ? 'Next lesson ›' : 'Finish ✓') : 'Next: ' + steps[step + 1].n + ' ›') + '</button></div>';
+      host.innerHTML = h;
+      host.querySelector('[data-x=list]').addEventListener('click', list);
+      host.querySelector('[data-x=back]').addEventListener('click', function () { if (step > 0) { step--; render(); } });
+      host.querySelector('[data-x=next]').addEventListener('click', function () {
+        if (!last) { step++; render(); return; }
+        st.done[id(cur)] = 1; st.cur = null; save();
+        if (nextL) go(cur + 1, 0); else list();
+      });
+      host.querySelectorAll('.rl-steps [data-st]').forEach(function (b) { b.addEventListener('click', function () { step = +b.dataset.st; render(); }); });
+      host.querySelectorAll('.rl-acts [data-go]').forEach(function (b) { b.addEventListener('click', function () {
+        var c = b.dataset.go; o.act(c);
+        if (plain(c)) { var kv = keyOf(c); sel[kv[0]] = kv[1]; }
+        syncActs();
+      }); });
+      syncActs();
+      var q = host.querySelector('.rl-q');
+      if (q) q.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () {
+        var j = +b.dataset.j, ok = j === S.q.c, why = q.querySelector('.rl-why');
+        q.querySelectorAll('button').forEach(function (x) { x.disabled = true; var jj = +x.dataset.j; if (jj === S.q.c) x.classList.add('ok'); else if (jj === j) x.classList.add('bad'); });
+        why.hidden = false; why.className = 'rl-why ' + (ok ? 'ok' : 'bad'); why.innerHTML = '<b>' + (ok ? 'Right.' : 'Not quite.') + '</b> ' + (S.q.why || '');
+        st.done[id(cur)] = 1; save();
+        if (narrow()) why.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }); });
+      fitFoot(host);
+      if (o.after) o.after(cur, S.n);
+      var sc = host.querySelector('.rl-scroll');
+      if (narrow()) {
+        var head = document.querySelector('.ar-head'), stg = document.querySelector('.ar-stage');
+        var y = host.getBoundingClientRect().top + window.scrollY - (head ? head.offsetHeight : 0) - (stg && !body.classList.contains('ar-bare') ? stg.offsetHeight : 0);
+        if (first || window.scrollY > y) window.scrollTo({ top: Math.max(0, y), behavior: first ? 'auto' : 'smooth' });
+      } else sc.scrollTop = 0;
+    }
+    var mk = [];
+    function clearMarks() { mk.forEach(function (e) { e.remove(); }); mk = []; }
+    function marks(k) {
+      clearMarks();
+      var ev = (items[k].acts || []).filter(function (a) { return /^t:/.test(a[0]); }).map(function (a) { return [+a[0].slice(2), a[1]]; }).sort(function (a, b) { return a[0] - b[0]; });
+      var sl = document.getElementById('tSl'), tb = document.getElementById('timebar');
+      if (!ev.length || !sl || !tb || tb.hidden || !tb.offsetWidth) return;
+      var min = +sl.min || 0, max = +sl.max || 0; if (max <= min) return;
+      var rs = sl.getBoundingClientRect(), rb = tb.getBoundingClientRect(), th = 8, rows = [];
+      ev.forEach(function (e) {
+        if (e[0] < min || e[0] > max) return;
+        var x = rs.left - rb.left + th + (rs.width - 2 * th) * (e[0] - min) / (max - min);
+        var t = document.createElement('i'); t.className = 'rl-mk'; t.style.left = x + 'px'; tb.appendChild(t); mk.push(t);
+        var lb = document.createElement('span'); lb.className = 'rl-ml'; lb.textContent = e[1]; lb.style.left = x + 'px'; tb.appendChild(lb); mk.push(lb);
+        var w = lb.offsetWidth, stg = tb.closest('.ar-stage'), sr = stg ? stg.getBoundingClientRect().right : innerWidth, ax = rb.left + x;
+        if (ax + w / 2 > sr - 6) lb.classList.add('r'); else if (ax - w / 2 < (stg ? stg.getBoundingClientRect().left : 0) + 6) lb.classList.add('l');
+        var lx = lb.classList.contains('r') ? x - w + 10 : lb.classList.contains('l') ? x - 10 : x - w / 2, row = 0;
+        while (row < rows.length && lx < rows[row] + 6) row++;
+        rows[row] = lx + w; lb.style.zIndex = 20 - row; if (row) { lb.style.marginBottom = (6 + 26 * row) + 'px'; lb.style.setProperty('--rl-up', (10 + 26 * row) + 'px'); }
+      });
+    }
+    LS = { tab: panel ? panel.dataset.panel : 'lessons', clearMarks: clearMarks };
+    var act = document.querySelector('.ar-tab[aria-selected=true]');
+    body.classList.toggle('rl-tab', !act || act.dataset.tab === LS.tab);
+    window.addEventListener('resize', function () { if (cur >= 0) fitFoot(host); if (cur >= 0 && mk.length) marks(cur); });
+    list();
+    return { open: go, list: list, refresh: syncActs, get current() { return cur; } };
+  }
+  return { init: init, show: show, setMenu: setMenu, setFull: setFull, lessons: lessons, fitFoot: fitFoot };
 })();

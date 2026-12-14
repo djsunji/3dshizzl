@@ -105,6 +105,104 @@ html,body{overscroll-behavior:none}
 .ar-stage{touch-action:none}
 .ar-views{touch-action:pan-x}
 .ar-panel{overscroll-behavior:contain}
+/* Lektionen «Schritt für Schritt» (Dejan, Vorschlag A, 13.12.2026): Liste mit Fortschritt, Häkchen und «Continue»;
+   eine Lektion in Schritten Watch · Try it · Exam tip · Question; «Back» und «Next» fest unten im Panel,
+   am Handy anstelle der Reiter. Marken auf der Zeitleiste aus den Knöpfen «t:Sekunden» der Lektion. */
+.rl-sum{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:700 15px/1.3 var(--ar-font);color:var(--ar-text)}
+.rl-sum span{font:600 12.5px var(--ar-font);color:var(--ar-muted)}
+.rl-bar{height:6px;border-radius:3px;background:var(--ar-border);overflow:hidden;margin:8px 0 14px}
+.rl-bar i{display:block;height:100%;border-radius:3px;background:var(--ar-good)}
+.rl-cont{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin:0 0 4px;border-radius:16px;border:1px solid var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-text);text-align:left;font:inherit;cursor:pointer}
+.rl-cont .tx{flex:1;min-width:0}
+.rl-cont small{display:block;font:700 11.5px/1.3 var(--ar-font);text-transform:uppercase;letter-spacing:.5px;color:var(--ar-primary)}
+.rl-cont b{display:block;font:700 15px/1.3 var(--ar-font);margin-top:2px}
+.rl-cont em{display:block;font-style:normal;font-size:12.5px;line-height:1.35;color:var(--ar-muted);margin-top:2px}
+.rl-cont .go{flex:none;display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:12px;background:var(--ar-primary);color:var(--ar-ptext);font:600 14.5px/1 var(--ar-font);white-space:nowrap}
+.rl-gh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 0}
+.rl-gh p{margin:0;font:700 12px/1.3 var(--ar-font);text-transform:uppercase;letter-spacing:.6px;color:var(--ar-muted)}
+.rl-gh span{flex:none;font:600 12px var(--ar-font);color:var(--ar-muted)}
+.rl-gh span.ok{color:var(--ar-good)}
+.rl-gdone{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin-top:8px;border-radius:14px;background:var(--ar-bg);border:1px solid var(--ar-border);color:var(--ar-text);font:600 14px/1.3 var(--ar-font);text-align:left;cursor:pointer}
+.rl-gdone .ok{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;color:var(--ar-good);font-size:12.5px}
+.rl svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rl-li{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;margin-top:8px;border-radius:14px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);text-align:left;font:inherit;cursor:pointer}
+.rl-li:hover{border-color:var(--ar-primary)}
+.rl-li .n{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ar-accent-bg);color:var(--ar-primary);font:700 12.5px var(--ar-font)}
+.rl-li.done .n{background:var(--ar-good);color:#fff}
+.rl-li.cur{border-color:var(--ar-primary);box-shadow:0 0 0 1px var(--ar-primary)}
+.rl-li .tx{flex:1;min-width:0}
+.rl-li b{display:block;font:700 14.5px/1.3 var(--ar-font)}
+.rl-li small{display:block;font-size:12.5px;line-height:1.35;color:var(--ar-muted);margin-top:1px}
+.rl-li .st{flex:none;font:600 11.5px var(--ar-font);color:var(--ar-primary)}
+.rl-li .st.ok{color:var(--ar-good)}
+.ar-panel.rl-on:not([hidden]){display:flex;flex-direction:column;padding:0;overflow:hidden}
+.ar-panel.rl-on>:not(.rl-host){display:none!important}
+.ar-panel.rl-on>.rl-host{flex:1;min-height:0;display:flex;flex-direction:column;gap:0}
+.rl-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px 24px}
+.rl-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rl-back{display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:4px 0;color:var(--ar-primary);font:600 14px/1 var(--ar-font);cursor:pointer}
+.rl-top span{font:600 12.5px var(--ar-font);color:var(--ar-muted)}
+.rl-grp{margin:14px 0 0;font:700 11.5px/1.3 var(--ar-font);text-transform:uppercase;letter-spacing:.6px;color:var(--ar-muted)}
+.rl-t{margin:4px 0 0;font:700 20px/1.25 var(--ar-font);letter-spacing:-.2px;color:var(--ar-text)}
+.rl-steps{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:6px;margin:14px 0 4px}
+.rl-steps button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:0 0 4px;border:0;background:none;color:var(--ar-muted);font:600 12px/1.2 var(--ar-font);text-align:left;cursor:pointer;white-space:nowrap}
+.rl-steps button i{display:block;align-self:stretch;height:5px;border-radius:3px;background:var(--ar-border)}
+.rl-steps button.done{color:var(--ar-text)}
+.rl-steps button.done i{background:var(--ar-good)}
+.rl-steps button[aria-current=step]{color:var(--ar-primary)}
+.rl-steps button[aria-current=step] i{background:var(--ar-primary)}
+.rl-body{font-size:14.5px;line-height:1.55;color:var(--ar-text)}
+.rl-body p{margin:10px 0 0}
+.rl-body ul{margin:10px 0 0;padding-left:20px;list-style:disc}
+.rl-body ol{margin:10px 0 0;padding-left:20px}
+.rl-body li{margin:5px 0}
+.rl-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.rl-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:600 14.5px/1.2 var(--ar-font);cursor:pointer;text-align:center}
+.rl-btn:hover{border-color:var(--ar-primary)}
+.rl-btn.p{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+.rl-btn:disabled{opacity:.4;cursor:default}
+.rl-acts .rl-btn{flex:1 1 40%;min-height:42px;font-size:14px}
+.rl-acts .rl-btn.on{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.rl-acts .rl-btn.on::before{content:"\2713";font-weight:700}
+.rl-acts .rl-btn.wide{flex-basis:100%}
+.rl-exam{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--ar-accent-bg);font-size:14.5px;line-height:1.5}
+.rl-exam b{display:block;margin-bottom:4px;color:var(--ar-primary);font:700 12px/1.3 var(--ar-font);text-transform:uppercase;letter-spacing:.6px}
+.rl-q{margin-top:14px}
+.rl-q>p{margin:0 0 4px;font:700 15px/1.4 var(--ar-font)}
+.rl-q button{display:flex;gap:10px;align-items:center;width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:500 14px/1.35 var(--ar-font);text-align:left;cursor:pointer}
+.rl-q button:hover:not(:disabled){border-color:var(--ar-primary)}
+.rl-q button:disabled{cursor:default}
+.rl-q button .oc{flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--ar-bg);border:1px solid var(--ar-border);color:var(--ar-muted);font:700 12px var(--ar-font)}
+.rl-q button.ok{border-color:var(--ar-good);background:var(--ar-good-bg)}
+.rl-q button.ok .oc{background:var(--ar-good);border-color:var(--ar-good);color:#fff}
+.rl-q button.bad{border-color:var(--ar-bad);background:var(--ar-bad-bg)}
+.rl-q button.bad .oc{background:var(--ar-bad);border-color:var(--ar-bad);color:#fff}
+.rl-why{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.45}
+.rl-why.ok{background:var(--ar-good-bg)}.rl-why.ok b{color:var(--ar-good)}
+.rl-why.bad{background:var(--ar-bad-bg)}.rl-why.bad b{color:var(--ar-bad)}
+.rl-foot{flex:none;display:flex;align-items:center;gap:10px;padding:12px 20px;border-top:1px solid var(--ar-border);background:var(--ar-surface)}
+.rl-foot .mid{flex:1;min-width:0;text-align:center;font:600 13px/1.2 var(--ar-font);color:var(--ar-muted);white-space:nowrap;overflow:hidden}
+.rl-foot.tight .mid{display:none}
+.rl-foot.tight .rl-btn.p{margin-left:auto}
+.rl-foot .rl-btn{flex:none}
+.rl-mk{position:absolute;top:50%;width:3px;height:14px;margin:-7px 0 0 -1.5px;border-radius:2px;background:var(--ar-warn);pointer-events:none;z-index:1}
+.rl-ml{position:absolute;bottom:100%;margin-bottom:6px;transform:translateX(-50%);padding:3px 8px;border-radius:8px;background:var(--ar-glass);border:1px solid var(--ar-border);color:var(--ar-text);font:600 11.5px/1.2 var(--ar-font);white-space:nowrap;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.rl-ml::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:var(--rl-up,10px);margin-left:-1px;background:var(--ar-warn)}
+.rl-ml.r{transform:translateX(calc(-100% + 10px))}.rl-ml.r::after{left:calc(100% - 10px)}
+.rl-ml.l{transform:translateX(-10px)}.rl-ml.l::after{left:10px}
+@media (max-width:820px){
+  .ar-panel.rl-on:not([hidden]){display:block;overflow:visible;padding:0 0 96px}
+  .rl-scroll{overflow:visible;padding:14px 16px 16px}
+  .rl-open.rl-tab .ar-tabs{display:none}
+  .rl-foot{position:fixed;left:0;right:0;bottom:0;z-index:21;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(10,20,40,.08)}
+  .rl-ml{display:none}
+  /* Zeitleiste unten neben den Ansichten statt oben über dem Modell (deckte Schilder zu) */
+  .ar-has-time #timebar{top:auto;bottom:8px;left:auto;right:8px}
+  .ar-has-time .ar-views{right:auto;max-width:calc(100% - 196px)}
+  .ar-has-time #tSl{width:78px}
+  .ar-has-time #call{top:8px}
+}
+.ar-bare .rl-foot{display:none}
 /* CFM LEAP-1A im gemeinsamen Rahmen A: dunkle Werkhalle als 3D-Bild links, Panel rechts mit Lessons · Parts · Run · View · Info.
    Im 3D-Bild bleiben Bernstein (Auswahl, Stationen), Blau (kalte Luft) und Rot (heisses Gas); die Bedienung hat die Farben von ATPLReady. */
 *{box-sizing:border-box}
@@ -400,6 +498,7 @@ input[type=range]:disabled{opacity:.4;cursor:default}
 <script>
 // Gemeinsamer Rahmen «A · Panel rechts»: Reiter, «Hide menu» (M), «Full screen» (F, Vollbild des Browsers; der Knopf fehlt, wo der Browser es nicht erlaubt).
 // Rahmen.init({ onTab(name), onLayout() }) einmal aufrufen; Rahmen.show('lessons') wählt einen Reiter.
+// Rahmen.lessons({ el, items, key, open(k), act(code), isActive(code)?, after(k, schritt)? }) baut die Lektionen «Schritt für Schritt» (siehe unten).
 window.Rahmen = (function () {
   var opts = {}, body = document.body;
   function layout() { window.dispatchEvent(new Event('resize')); requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); if (opts.onLayout) opts.onLayout(); }); }
@@ -411,6 +510,7 @@ window.Rahmen = (function () {
     if (scroll && matchMedia('(max-width:820px)').matches) {
       var side = document.querySelector('.ar-side'); if (side) window.scrollTo({ top: Math.max(0, side.offsetTop - document.querySelector('.ar-head').offsetHeight - document.querySelector('.ar-stage').offsetHeight), behavior: 'smooth' });
     }
+    lesTab(name);
     if (opts.onTab) opts.onTab(name);
   }
   function setMenu(on) {
@@ -454,10 +554,183 @@ window.Rahmen = (function () {
       if (e.key === 'm' || e.key === 'M') { setMenu(body.classList.contains('ar-bare')); e.preventDefault(); }
       else if ((e.key === 'f' || e.key === 'F') && fsOk) { setFull(!isFs()); e.preventDefault(); }
     });
+    if (document.getElementById('timebar')) { var stg = document.querySelector('.ar-stage'); if (stg) stg.classList.add('ar-has-time'); }
     var first = document.querySelector('.ar-tab[aria-selected=true]') || document.querySelector('.ar-tab:not([hidden])');
     if (first) show(first.dataset.tab);
   }
-  return { init: init, show: show, setMenu: setMenu, setFull: setFull };
+
+  // ---- Lektionen «Schritt für Schritt» (Dejan, Vorschlag A, 13.12.2026) ----
+  // o.el: Behälter im Panel der Lektionen; o.items: Liste wie LESSONS ({ g } = Kapitel, sonst Lektion
+  // { t, s, b, acts:[[code, Name]], x, q:{ q, a:[…], c, why } }); o.key: Name für den gespeicherten Fortschritt;
+  // o.open(k): stellt das Modell für Lektion k ein; o.act(code): führt einen Knopf aus.
+  // Schritte: Watch (Absätze am Anfang von b, oder w), Try it (Rest von b und die Knöpfe), Exam tip (x), Question (q).
+  // o.after(k, Schrittname) läuft nach jedem Zeichnen eines Schritts (z. B. um eigene Anzeigen im Text zu füllen), nach der Liste mit (-1, null).
+  // Knöpfe «t:Sekunden» werden Marken auf der Zeitleiste (#timebar mit dem Regler #tSl).
+  var LS = null;
+  function lesTab(name) { if (!LS) return; var on = name === LS.tab; body.classList.toggle('rl-tab', on); if (!on) LS.clearMarks(); }
+  // Fuss zu schmal (schmales Panel): «Step 2 of 4» weglassen, damit «Back» und «Next» ganz bleiben
+  function fitFoot(el) { var f = el.querySelector('.rl-foot'); if (!f) return; f.classList.remove('tight'); var m = f.querySelector('.mid'); if (m && m.scrollWidth > m.clientWidth + 1) f.classList.add('tight'); }
+  var ICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function lessons(o) {
+    var host = typeof o.el === 'string' ? document.querySelector(o.el) : o.el;
+    var panel = host.closest('.ar-panel');
+    host.classList.add('rl-host');
+    var items = [], groups = [], g = null;
+    o.items.forEach(function (l) {
+      if (l.g) { g = { g: l.g, ks: [] }; groups.push(g); return; }
+      if (!g) { g = { g: '', ks: [] }; groups.push(g); }
+      g.ks.push(items.length); items.push(l);
+    });
+    var store = 'ar-lessons:' + (o.key || location.pathname), st = { done: {}, cur: null };
+    try { var r = JSON.parse(localStorage.getItem(store) || 'null'); if (r && r.done) st = r; } catch (e) {}
+    function save() { try { localStorage.setItem(store, JSON.stringify(st)); } catch (e) {} }
+    function id(k) { return items[k].id || items[k].t; }
+    function isDone(k) { return !!st.done[id(k)]; }
+    function narrow() { return matchMedia('(max-width:820px)').matches; }
+    var cur = -1, step = 0, steps = [], open = {}, sel = {};
+    // Knöpfe der Lektion zeigen, welche Wahl gerade gilt (Dejan: Knöpfe «tun nichts», wenn der Zustand schon zu sehen ist).
+    // o.isActive(code) fragt das Modell; sonst gilt pro Schlüssel «key:wert» der zuletzt gewählte Wert, am Anfang der aus items[k].set.
+    function plain(c) { return !/^(tab|t):/.test(c); }
+    function keyOf(c) { var i = c.indexOf(':'); return i < 0 ? ['', c] : [c.slice(0, i), c.slice(i + 1)]; }
+    function syncActs() {
+      host.querySelectorAll('.rl-acts [data-go]').forEach(function (b) {
+        var c = b.dataset.go; if (!plain(c)) return;
+        var kv = keyOf(c), on = o.isActive ? !!o.isActive(c) : sel[kv[0]] === kv[1];
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    function stepsOf(l) {
+      var d = document.createElement('div'); d.innerHTML = l.b || '';
+      var kids = Array.prototype.slice.call(d.children), lead = [];
+      if (l.w) lead = [l.w];
+      else while (kids.length && kids[0].tagName === 'P') lead.push(kids.shift().outerHTML);
+      var rest = kids.map(function (e) { return e.outerHTML; }).join('');
+      if (!lead.length) { lead = [rest]; rest = ''; }
+      var out = [], acts = (l.acts || []);
+      if (lead.join('')) out.push({ n: 'Watch', html: lead.join(''), replay: acts.some(function (a) { return /^t:/.test(a[0]); }) });
+      if (rest || acts.length) out.push({ n: 'Try it', html: rest, acts: acts });
+      if (l.x) out.push({ n: 'Exam tip', exam: l.x });
+      if (l.q) out.push({ n: 'Question', q: l.q });
+      return out;
+    }
+    function cnt(ks) { return ks.filter(isDone).length; }
+    function list() {
+      cur = -1; panel.classList.remove('rl-on'); body.classList.remove('rl-open'); clearMarks();
+      var n = items.length, d = cnt(items.map(function (_, k) { return k; }));
+      var h = '<div class="rl"><div class="rl-sum">' + d + ' of ' + n + ' lessons done<span>' + Math.round(d / n * 100) + ' %</span></div><div class="rl-bar"><i style="width:' + (d / n * 100) + '%"></i></div>';
+      var c = st.cur && items.findIndex(function (l, k) { return id(k) === st.cur.id; });
+      if (c >= 0 && c !== null && !isDone(c)) {
+        var ss = stepsOf(items[c]), sp = Math.min(st.cur.step || 0, ss.length - 1);
+        h += '<button type="button" class="rl-cont" data-k="' + c + '" data-s="' + sp + '"><span class="tx"><small>Continue</small><b>' + (c + 1) + ' · ' + items[c].t + '</b><em>Step ' + (sp + 1) + ' of ' + ss.length + ' · ' + ss[sp].n + '</em></span><span class="go">Continue ›</span></button>';
+      } else if (d < n) {
+        var nx = items.findIndex(function (_, k) { return !isDone(k); });
+        h += '<button type="button" class="rl-cont" data-k="' + nx + '" data-s="0"><span class="tx"><small>' + (d ? 'Next lesson' : 'Start here') + '</small><b>' + (nx + 1) + ' · ' + items[nx].t + '</b><em>' + (items[nx].s || '') + '</em></span><span class="go">Start ›</span></button>';
+      }
+      groups.forEach(function (gr, gi) {
+        var dn = cnt(gr.ks), all = dn === gr.ks.length;
+        if (all && !open[gi] && gr.g) { h += '<button type="button" class="rl-gdone" data-g="' + gi + '" aria-expanded="false">' + gr.g + '<span class="ok">' + ICK + dn + ' of ' + gr.ks.length + '</span></button>'; return; }
+        if (gr.g) h += '<div class="rl-gh"><p>' + gr.g + '</p><span' + (all ? ' class="ok"' : '') + '>' + dn + ' of ' + gr.ks.length + '</span></div>';
+        gr.ks.forEach(function (k) {
+          var l = items[k], dk = isDone(k), ck = !dk && st.cur && st.cur.id === id(k);
+          h += '<button type="button" class="rl-li' + (dk ? ' done' : '') + (ck ? ' cur' : '') + '" data-k="' + k + '"><span class="n">' + (dk ? ICK : k + 1) + '</span><span class="tx"><b>' + l.t + '</b>' + (l.s ? '<small>' + l.s + '</small>' : '') + '</span>' + (ck ? '<span class="st">Step ' + ((st.cur.step || 0) + 1) + '/' + stepsOf(l).length + '</span>' : '') + '</button>';
+        });
+      });
+      host.innerHTML = h + '</div>';
+      host.querySelectorAll('[data-k]').forEach(function (b) { b.addEventListener('click', function () { go(+b.dataset.k, +(b.dataset.s || 0)); }); });
+      host.querySelectorAll('[data-g]').forEach(function (b) { b.addEventListener('click', function () { open[+b.dataset.g] = true; list(); }); });
+      if (o.after) o.after(-1, null);
+    }
+    function go(k, s) {
+      cur = k; steps = stepsOf(items[k]); step = Math.max(0, Math.min(s || 0, steps.length - 1));
+      sel = {}; var set0 = items[k].set || {}; for (var sk in set0) sel[sk] = String(set0[sk]);
+      panel.classList.add('rl-on'); body.classList.add('rl-open');
+      o.open(k);
+      var at = document.querySelector('.ar-tab[aria-selected=true]');
+      if (at && at.dataset.tab !== LS.tab) show(LS.tab, false);
+      render(true);
+      setTimeout(function () { marks(k); }, 120);
+    }
+    function grpName(k) { for (var i = 0; i < groups.length; i++) if (groups[i].ks.indexOf(k) >= 0) return groups[i].g; return ''; }
+    function render(first) {
+      var l = items[cur], S = steps[step];
+      st.cur = { id: id(cur), step: step }; save();
+      var h = '<div class="rl-scroll"><div class="rl-top"><button type="button" class="rl-back" data-x="list">‹ All lessons</button><span>Lesson ' + (cur + 1) + ' of ' + items.length + '</span></div>' +
+        (grpName(cur) ? '<p class="rl-grp">' + grpName(cur) + '</p>' : '') + '<h2 class="rl-t">' + l.t + '</h2>' +
+        '<nav class="rl-steps" aria-label="Steps">' + steps.map(function (x, i) { return '<button type="button" data-st="' + i + '" class="' + (i < step ? 'done' : '') + '"' + (i === step ? ' aria-current="step"' : '') + '><i></i>' + (i < step ? '✓ ' : '') + x.n + '</button>'; }).join('') + '</nav><div class="rl-body">';
+      if (S.html) h += S.html;
+      if (S.replay) h += '<div class="rl-acts"><button type="button" class="rl-btn p wide" data-go="t:0">▶ Watch from the start</button></div>';
+      if (S.acts && S.acts.length) h += '<div class="rl-acts">' + S.acts.map(function (a, i) { return '<button type="button" class="rl-btn' + (S.acts.length % 2 && i === S.acts.length - 1 ? ' wide' : '') + '" data-go="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>';
+      if (S.exam) h += '<div class="rl-exam"><b>Exam tip</b>' + S.exam + '</div>';
+      if (S.q) {
+        var n = S.q.a.length, rot = (cur * 3 + 1) % n, ord = [];
+        for (var i = 0; i < n; i++) ord.push((i + rot) % n);
+        h += '<div class="rl-q"><p>' + S.q.q + '</p>' + ord.map(function (j, i) { return '<button type="button" data-j="' + j + '"><span class="oc">' + 'ABCDEF'[i] + '</span><span>' + S.q.a[j] + '</span></button>'; }).join('') + '<div class="rl-why" hidden></div></div>';
+      }
+      h += '</div></div>';
+      var last = step === steps.length - 1, nextL = cur + 1 < items.length;
+      h += '<div class="rl-foot"><button type="button" class="rl-btn" data-x="back"' + (step === 0 ? ' disabled' : '') + '>‹ Back</button><span class="mid">Step ' + (step + 1) + ' of ' + steps.length + '</span>' +
+        '<button type="button" class="rl-btn p" data-x="next">' + (last ? (nextL ? 'Next lesson ›' : 'Finish ✓') : 'Next: ' + steps[step + 1].n + ' ›') + '</button></div>';
+      host.innerHTML = h;
+      host.querySelector('[data-x=list]').addEventListener('click', list);
+      host.querySelector('[data-x=back]').addEventListener('click', function () { if (step > 0) { step--; render(); } });
+      host.querySelector('[data-x=next]').addEventListener('click', function () {
+        if (!last) { step++; render(); return; }
+        st.done[id(cur)] = 1; st.cur = null; save();
+        if (nextL) go(cur + 1, 0); else list();
+      });
+      host.querySelectorAll('.rl-steps [data-st]').forEach(function (b) { b.addEventListener('click', function () { step = +b.dataset.st; render(); }); });
+      host.querySelectorAll('.rl-acts [data-go]').forEach(function (b) { b.addEventListener('click', function () {
+        var c = b.dataset.go; o.act(c);
+        if (plain(c)) { var kv = keyOf(c); sel[kv[0]] = kv[1]; }
+        syncActs();
+      }); });
+      syncActs();
+      var q = host.querySelector('.rl-q');
+      if (q) q.querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () {
+        var j = +b.dataset.j, ok = j === S.q.c, why = q.querySelector('.rl-why');
+        q.querySelectorAll('button').forEach(function (x) { x.disabled = true; var jj = +x.dataset.j; if (jj === S.q.c) x.classList.add('ok'); else if (jj === j) x.classList.add('bad'); });
+        why.hidden = false; why.className = 'rl-why ' + (ok ? 'ok' : 'bad'); why.innerHTML = '<b>' + (ok ? 'Right.' : 'Not quite.') + '</b> ' + (S.q.why || '');
+        st.done[id(cur)] = 1; save();
+        if (narrow()) why.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }); });
+      fitFoot(host);
+      if (o.after) o.after(cur, S.n);
+      var sc = host.querySelector('.rl-scroll');
+      if (narrow()) {
+        var head = document.querySelector('.ar-head'), stg = document.querySelector('.ar-stage');
+        var y = host.getBoundingClientRect().top + window.scrollY - (head ? head.offsetHeight : 0) - (stg && !body.classList.contains('ar-bare') ? stg.offsetHeight : 0);
+        if (first || window.scrollY > y) window.scrollTo({ top: Math.max(0, y), behavior: first ? 'auto' : 'smooth' });
+      } else sc.scrollTop = 0;
+    }
+    var mk = [];
+    function clearMarks() { mk.forEach(function (e) { e.remove(); }); mk = []; }
+    function marks(k) {
+      clearMarks();
+      var ev = (items[k].acts || []).filter(function (a) { return /^t:/.test(a[0]); }).map(function (a) { return [+a[0].slice(2), a[1]]; }).sort(function (a, b) { return a[0] - b[0]; });
+      var sl = document.getElementById('tSl'), tb = document.getElementById('timebar');
+      if (!ev.length || !sl || !tb || tb.hidden || !tb.offsetWidth) return;
+      var min = +sl.min || 0, max = +sl.max || 0; if (max <= min) return;
+      var rs = sl.getBoundingClientRect(), rb = tb.getBoundingClientRect(), th = 8, rows = [];
+      ev.forEach(function (e) {
+        if (e[0] < min || e[0] > max) return;
+        var x = rs.left - rb.left + th + (rs.width - 2 * th) * (e[0] - min) / (max - min);
+        var t = document.createElement('i'); t.className = 'rl-mk'; t.style.left = x + 'px'; tb.appendChild(t); mk.push(t);
+        var lb = document.createElement('span'); lb.className = 'rl-ml'; lb.textContent = e[1]; lb.style.left = x + 'px'; tb.appendChild(lb); mk.push(lb);
+        var w = lb.offsetWidth, stg = tb.closest('.ar-stage'), sr = stg ? stg.getBoundingClientRect().right : innerWidth, ax = rb.left + x;
+        if (ax + w / 2 > sr - 6) lb.classList.add('r'); else if (ax - w / 2 < (stg ? stg.getBoundingClientRect().left : 0) + 6) lb.classList.add('l');
+        var lx = lb.classList.contains('r') ? x - w + 10 : lb.classList.contains('l') ? x - 10 : x - w / 2, row = 0;
+        while (row < rows.length && lx < rows[row] + 6) row++;
+        rows[row] = lx + w; lb.style.zIndex = 20 - row; if (row) { lb.style.marginBottom = (6 + 26 * row) + 'px'; lb.style.setProperty('--rl-up', (10 + 26 * row) + 'px'); }
+      });
+    }
+    LS = { tab: panel ? panel.dataset.panel : 'lessons', clearMarks: clearMarks };
+    var act = document.querySelector('.ar-tab[aria-selected=true]');
+    body.classList.toggle('rl-tab', !act || act.dataset.tab === LS.tab);
+    window.addEventListener('resize', function () { if (cur >= 0) fitFoot(host); if (cur >= 0 && mk.length) marks(cur); });
+    list();
+    return { open: go, list: list, refresh: syncActs, get current() { return cur; } };
+  }
+  return { init: init, show: show, setMenu: setMenu, setFull: setFull, lessons: lessons, fitFoot: fitFoot };
 })();
 </script>
 <script src="leap1a.js"></script>

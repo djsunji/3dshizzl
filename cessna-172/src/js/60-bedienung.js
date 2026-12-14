@@ -124,28 +124,22 @@ function select(p, fromList) {
 }
 
 /* ---------- Lektionen ---------- */
-const lesEl = [];
+const LES_IDX = [];     // Lektion k (ohne Kapitel) → Index in LESSONS
+let LES = null;
 function buildLessons() {
-  const host = $('lessons'); let n = 0;
-  LESSONS.forEach((L, i) => {
-    if (L.g) { const h = document.createElement('h3'); h.className = 'lgrp'; h.textContent = L.g; host.appendChild(h); lesEl.push(null); return; }
-    n++; const c = document.createElement('div'); c.className = 'lc';
-    c.innerHTML = '<button type="button" aria-expanded="false"><span class="n">' + n + '</span><span><b></b><small></small></span></button><div class="lb">' + L.b + '<div class="ar-exam"><b>Exam tip</b> <span></span></div>' + (L.acts ? '<div class="acts">' + L.acts.map(a => '<button type="button" class="btn" data-act="' + a[1] + '">' + a[0] + '</button>').join('') + '</div>' : '') + '</div>';
-    c.querySelector('b').textContent = L.t; c.querySelector('small').textContent = L.s; c.querySelector('.ar-exam span').textContent = L.x;
-    c.firstChild.addEventListener('click', () => lesson(S.lesson === i ? -1 : i));
-    c.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => act(b.dataset.act)));
-    host.appendChild(c); lesEl.push(c);
-  });
+  // Lektionen «Schritt für Schritt» im gemeinsamen Rahmen (Dejan, 13.12.2026). Knöpfe hier [Name, Befehl], im Rahmen [Befehl, Name].
+  const items = LESSONS.map((L, i) => { if (L.g) return L; LES_IDX.push(i); return Object.assign({}, L, { acts: (L.acts || []).map(a => [a[1], a[0]]) }); });
+  LES = Rahmen.lessons({ el: '#lessons', items, key: 'cessna-172', open: k => lesson(LES_IDX[k]), act });
 }
-function markLesson() { lesEl.forEach((c, i) => { if (!c) return; c.classList.toggle('on', i === S.lesson); c.firstChild.setAttribute('aria-expanded', i === S.lesson ? 'true' : 'false'); }); lastNote = -1; }
-function lesson(i, quiet) {
+function markLesson() { lastNote = -1; }
+// stellt das Modell für LESSONS[i] ein (die Anzeige macht Rahmen.lessons)
+function lesson(i) {
   S.lesson = i; markLesson();
   if (i < 0) return;
   E.note = null; E.noteN++;
   if (S.sel) select(null, true);
   applySet(LESSONS[i].set); $('presets').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false'));
   drawCharts(true);
-  if (!quiet) { const c = lesEl[i], side = c.closest('.ar-panel'); if (matchMedia('(max-width:820px)').matches) { const y = c.getBoundingClientRect().top + window.scrollY - $('stage').offsetHeight - document.querySelector('.ar-head').offsetHeight - 8; window.scrollTo({ top: Math.max(0, y), behavior: REDUCED ? 'auto' : 'smooth' }); } else side.scrollTop = Math.max(0, c.offsetTop - side.offsetTop - 12); }
 }
 
 /* ---------- Reiter View und Info ---------- */
