@@ -168,6 +168,8 @@ function placeFly(p) {
   GROUND.visible = !imc; GROUND.material.color.set(night ? '#0b0d12' : '#ffffff'); GROUND.material.envMapIntensity = night ? 0 : 0.5;
   NIGHT.p.visible = NIGHT.p2.visible = night;
   PUFFS.g.visible = imc;
+  if (FSKY.m.parent !== FLY) FLY.add(FSKY.m);
+  FSKY.m.position.set(0, 0, 0);
   paintSky(night);
   FSKY.m.visible = true;
   scene.fog = imc ? FOG : night ? null : null;

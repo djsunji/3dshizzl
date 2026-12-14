@@ -82,7 +82,7 @@ function camPose(id) {
   if (S.mode === 'fly') {
     const e195 = R.CASES[flyCase()].ac === 'e195', s = e195 ? 3.2 : 1, psi = cur && cur.p ? cur.p.psi : 0;
     const rot = v => v.applyAxisAngle(V(0, 1, 0), -psi * DEG);
-    if (id === 'side') return e195 ? { t: rot(V(-90, -45, 0)), p: rot(V(-90, 5, 420).multiplyScalar(f)) } : { t: V(0, 0, 0), p: rot(V(-3, 3, 30 * s).multiplyScalar(f)) };
+    if (id === 'side') return e195 ? { t: rot(V(-35, -18, 0)), p: rot(V(-45, 12, 250).multiplyScalar(f)) } : { t: V(0, 0, 0), p: rot(V(-3, 3, 30 * s).multiplyScalar(f)) };
     if (id === 'front') return { t: V(0, 0, 0), p: rot(V(22 * s, 4 * s, 6 * s).multiplyScalar(f)) };
     return { t: V(0, 0, 0), p: rot(V(-20 * s, 6 * s, 7 * s).multiplyScalar(f)) };
   }
@@ -94,10 +94,11 @@ function camPose(id) {
   const a = cur && cur.a ? cur.a : apprAt(S.t), ac = V(-a.d, a.h * 0.3048, 0);
   if (id === 'behind') return { t: ac.clone().add(V(60, -8, 0)), p: ac.clone().add(V(-110, 26, 34)) };
   if (id === 'pilot') return pilotPose(a);
-  const m = sideMid(a), D = Math.max(2600, 1.45 * (a.d + A0.aim)) * f;
-  return { t: m, p: m.clone().add(V(-0.3, 0.38, 0.87).multiplyScalar(D)) };
+  const m = sideMid(a), D = sideD(a) * f;
+  return { t: m, p: m.clone().add(V(0.05, 0.27, 0.96).multiplyScalar(D)) };
 }
 // Mitte zwischen Flugzeug und Zielpunkt: von der Seite sind beide im Bild
+function sideD(a) { return Math.max(2600, 1.9 * (Math.max(0, a.d) + A0.aim)); }
 function sideMid(a) { return V((A0.aim - a.d) / 2, a.h * 0.3048 / 2, 0); }
 function pilotPose(a) { const eye = V(-a.d + 17, a.h * 0.3048 + 3.4, 0), aim = V(A0.aim, A0.aim * S.slope / 100, 0); return { t: eye.clone().add(aim.clone().sub(eye).normalize().multiplyScalar(80)), p: eye }; }
 let tw = null, follow = null;
@@ -109,7 +110,7 @@ function go(id, instant) {
   camera.updateProjectionMatrix();
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === id));
   controls.enabled = !(S.mode === 'appr' && id === 'pilot');
-  follow = S.mode === 'fly' ? { psi: cur && cur.p ? cur.p.psi : 0 } : S.mode === 'appr' && id === 'behind' ? { pos: V(-apprAt(S.t).d, apprAt(S.t).h * 0.3048, 0) } : S.mode === 'appr' && id === 'side' ? { pos: sideMid(apprAt(S.t)) } : null;
+  follow = S.mode === 'fly' ? { psi: cur && cur.p ? cur.p.psi : 0 } : S.mode === 'appr' && id === 'behind' ? { pos: V(-apprAt(S.t).d, apprAt(S.t).h * 0.3048, 0) } : S.mode === 'appr' && id === 'side' ? { pos: sideMid(apprAt(S.t)), D: sideD(apprAt(S.t)) } : null;
   if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); tw = null; dirty = true; return; }
   tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: c.p, t1: c.t, s: performance.now(), d: 1100, id };
 }
@@ -121,7 +122,17 @@ function followCam() {
   }
   if (S.mode === 'appr' && cur && cur.a) {
     if (S.view === 'pilot') { const c = pilotPose(cur.a); if (tw) { tw.p1 = c.p; tw.t1 = c.t; } else { camera.position.copy(c.p); controls.target.copy(c.t); camera.lookAt(c.t); } }
-    else if ((S.view === 'behind' || S.view === 'side') && follow) { const np = S.view === 'side' ? sideMid(cur.a) : V(-cur.a.d, cur.a.h * 0.3048, 0), dd = np.clone().sub(follow.pos); follow.pos = np; camera.position.add(dd); controls.target.add(dd); if (tw) { tw.p1.add(dd); tw.t1.add(dd); } }
+    else if (S.view === 'side' && follow) {
+      // Mitte zwischen Flugzeug und Piste mitführen; der Abstand wächst und schrumpft mit der Strecke, die Blickrichtung des Nutzers bleibt
+      const np = sideMid(cur.a), nD = sideD(cur.a), k = nD / follow.D;
+      if (Math.abs(k - 1) > 1e-4 || np.distanceToSquared(follow.pos) > 1e-4) {
+        const off = camera.position.clone().sub(controls.target).multiplyScalar(k);
+        controls.target.copy(np); camera.position.copy(np).add(off);
+        if (tw) { const o2 = tw.p1.clone().sub(tw.t1).multiplyScalar(k); tw.t1 = np.clone(); tw.p1 = np.clone().add(o2); }
+        follow.pos = np; follow.D = nD;
+      }
+    }
+    else if (S.view === 'behind' && follow) { const np = S.view === 'side' ? sideMid(cur.a) : V(-cur.a.d, cur.a.h * 0.3048, 0), dd = np.clone().sub(follow.pos); follow.pos = np; camera.position.add(dd); controls.target.add(dd); if (tw) { tw.p1.add(dd); tw.t1.add(dd); } }
   }
 }
 
@@ -317,10 +328,10 @@ function drawDensity() {
   g.font = `500 11px ${FONT}`; g.strokeStyle = grid; g.fillStyle = muted; g.lineWidth = 1; g.textAlign = 'right';
   for (let v = 0; v <= 160; v += 40) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - Rr, Y(v)); g.stroke(); g.fillText(v + 'k', L - 6, Y(v) + 4); }
   g.textAlign = 'center'; for (let e = -60; e <= 60; e += 20) g.fillText((e > 0 ? e + '° temporal' : e < 0 ? -e + '° nasal' : 'fovea'), X(e), H - 10);
-  // im Gesichtsfeld: + = Schläfe; die Netzhaut ist gespiegelt (Blinder Fleck im Feld bei +15°)
-  g.fillStyle = 'rgba(127,142,163,.18)'; g.fillRect(X(12), top, X(18) - X(12), bot - top);
-  for (const [fn, c] of [[e => R.cones(-e), '#e0a800'], [e => R.rods(-e), '#8a3fa8']]) { g.strokeStyle = c; g.lineWidth = 2.4; g.beginPath(); for (let e = -60; e <= 60; e += 0.25) { const y = Y(Math.min(160, fn(e))); e === -60 ? g.moveTo(X(e), y) : g.lineTo(X(e), y); } g.stroke(); }
-  const v = eyeSees(); g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(v.e), top); g.lineTo(X(v.e), bot); g.stroke();
+  // auf der Netzhaut: − = nasal (Blinder Fleck bei −15°); ein Ziel 15° zur Schläfe hin bildet sich dort ab
+  g.fillStyle = 'rgba(127,142,163,.18)'; g.fillRect(X(-18), top, X(-12) - X(-18), bot - top);
+  for (const [fn, c] of [[e => R.cones(e), '#e0a800'], [e => R.rods(e), '#8a3fa8']]) { g.strokeStyle = c; g.lineWidth = 2.4; g.beginPath(); for (let e = -60; e <= 60; e += 0.25) { const y = Y(Math.min(160, fn(e))); e === -60 ? g.moveTo(X(e), y) : g.lineTo(X(e), y); } g.stroke(); }
+  const v = eyeSees(); g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(-v.e), top); g.lineTo(X(-v.e), bot); g.stroke();
 }
 function drawDark() {
   const cvs = $('#darkCv'), { g, ink, muted, grid } = chartBase(cvs), W = cvs.width, H = cvs.height, L = 44, Rr = 10, top = 12, bot = H - 30;
@@ -387,7 +398,12 @@ $('#playBtn').addEventListener('click', togglePlay);
 $('#restartBtn').addEventListener('click', () => { setTime(0); S.play = true; syncUi(); });
 const tSl = $('#tSl');
 tSl.addEventListener('input', () => { S.play = false; setTime(+tSl.value); syncUi(); });
-document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|BUTTON|TEXTAREA|SELECT/.test(e.target.tagName)) { togglePlay(); e.preventDefault(); } });
+// Leertaste: Start/Pause; Pfeil links/rechts: Zeit in kleinen Schritten (wie der Regler)
+document.addEventListener('keydown', e => {
+  if (/INPUT|BUTTON|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === ' ') { togglePlay(); e.preventDefault(); }
+  else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && runT()) { S.play = false; setTime(S.t + (e.key === 'ArrowRight' ? 1 : -1) * Math.max(1, runT() / 60) * (e.shiftKey ? 5 : 1)); syncUi(); e.preventDefault(); }
+});
 function setOut(id, v) { const e = $(id); if (e.textContent !== v) e.textContent = v; }
 const fmtT = t => S.mode === 'eye' && S.eye === 'night' ? Math.floor(t / 60) + ' min' : mmss(t);
 function syncUi() {

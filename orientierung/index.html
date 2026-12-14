@@ -2664,6 +2664,8 @@ function placeFly(p) {
   GROUND.visible = !imc; GROUND.material.color.set(night ? '#0b0d12' : '#ffffff'); GROUND.material.envMapIntensity = night ? 0 : 0.5;
   NIGHT.p.visible = NIGHT.p2.visible = night;
   PUFFS.g.visible = imc;
+  if (FSKY.m.parent !== FLY) FLY.add(FSKY.m);
+  FSKY.m.position.set(0, 0, 0);
   paintSky(night);
   FSKY.m.visible = true;
   scene.fog = imc ? FOG : night ? null : null;
@@ -2759,7 +2761,7 @@ function placeEye() {
   const a = k.ang * DEG, dir = V(Math.cos(a), 0, Math.sin(a));
   TGT.position.copy(dir.clone().multiplyScalar(k.far)).add(V(0, 0.0, 0));
   TGT_AC.visible = !k.light; TGT_LIGHT.visible = k.light;
-  if (TGT_AC) { const sc = S.eye === 'blind' ? 0.06 * clamp(3000 / k.d, 1, 6) * (k.far / 12) : 0.06; TGT_AC.scale.setScalar(sc); }
+  if (TGT_AC) { const sc = S.eye === 'blind' ? 0.09 * clamp(3000 / k.d, 1, 6) * (k.far / 12) : 0.09; TGT_AC.scale.setScalar(sc); }
   // Strahlen: parallel aus der Richtung des Ziels, durch die Pupille, gebrochen zur Netzhaut
   const rel = (k.ang - gz) * DEG, dRel = V(Math.cos(rel), 0, Math.sin(rel));
   // Bildpunkt: Gerade durch den Knotenpunkt auf die Netzhaut (Kugel mit Radius rr)
@@ -2824,7 +2826,7 @@ const TERR = (function () {
 function terrH(x, z, s) {
   const k = smooth(Math.abs(z), 500, 1400), along = clamp(x, -400, 3400) * s / 100;
   const hill = (Math.sin(x * 0.0007) * Math.cos(z * 0.0011) + 1) * 30 * smooth(Math.hypot(x - 1500, z), 4000, 9000);
-  const pad = (1 - smooth(Math.abs(z), 60, 160)) * (1 - smooth(x, 3050, 3250)) * smooth(x, -250, -50);
+  const pad = (1 - smooth(z < 0 ? -z : z * 0.25, 60, 160)) * (1 - smooth(x, 3050, 3250)) * smooth(x, -250, -50);
   return along * (1 - k) + hill - 1.5 * pad;
 }
 function shapeTerrain(s) {
@@ -2859,6 +2861,27 @@ const RUNWAY = mesh(new T.PlaneGeometry(45, 3000), new T.MeshStandardMaterial({ 
 // Textur: v läuft längs der Piste (Schwelle 27 unten im Bild); nach den Drehungen zeigt sie nach +x
 RUNWAY.geometry.rotateX(-Math.PI / 2); RUNWAY.geometry.rotateY(-Math.PI / 2); RUNWAY.position.set(1500, 0.15, 0);
 const SHOULDER = mesh(new T.PlaneGeometry(3060, 1), mStd('#7d8a6d', { roughness: 1 }), RWY, [1500, 0.08, 0], [-Math.PI / 2, 0, 0]);
+// Flughafen rechts der Piste: Rollweg, Vorfeld, Abfertigungsgebäude, Turm und Hallen (kippt mit der Piste)
+const PORT = (function () {
+  const g = group(RWY), off = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 };
+  const asph = mStd('#4a4f57', Object.assign({ roughness: 0.9 }, off)), conc = mStd('#9da3aa', Object.assign({ roughness: 0.85 }, off));
+  const flat = (w, d, m, x, z, y) => mesh(new T.PlaneGeometry(w, d), m, g, [x, y || 0.12, z], [-Math.PI / 2, 0, 0]);
+  flat(3000, 23, asph, 1500, 190);                                   // Parallelrollweg
+  for (const x of [0, 700, 1500, 2300, 3000]) flat(23, 170, asph, x, 105);   // Verbindungen
+  flat(820, 170, conc, 1500, 330, 0.1);                              // Vorfeld
+  // gelbe Rollweg-Mittellinie
+  const ylw = new T.MeshBasicMaterial({ color: lin('#e8b70e'), polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -12 });
+  mesh(new T.PlaneGeometry(3000, 0.6), ylw, g, [1500, 0.14, 190], [-Math.PI / 2, 0, 0]);
+  const wall = mStd('#dfe3e8', { roughness: 0.6 }), roof = mStd('#8e98a4', { roughness: 0.7 }), glass = mStd('#2b3d55', { roughness: 0.15, metalness: 0.4 });
+  const box = (w, h, d, m, x, z, y) => mesh(new T.BoxGeometry(w, h, d), m, g, [x, (y || 0) + h / 2, z]);
+  box(720, 16, 46, wall, 1500, 445); box(722, 1.2, 48, roof, 1500, 445, 16); box(722, 5, 47, glass, 1500, 445, 6);
+  for (const x of [1260, 1420, 1580, 1740]) box(6, 5, 40, wall, x, 405, 1);                  // Fluggastbrücken
+  box(9, 42, 9, wall, 1960, 430); box(15, 6, 15, glass, 1960, 430, 42); box(16, 1, 16, roof, 1960, 430, 48);   // Turm
+  for (const x of [2280, 2420]) { box(110, 22, 70, mStd('#c9ced5', { roughness: 0.7 }), x, 360); box(112, 1.4, 72, roof, x, 360, 22); }
+  const mats = [asph, conc, wall, roof, glass]; g.traverse(o => { if (o.material && !mats.includes(o.material) && o.material !== ylw) mats.push(o.material); });
+  mats.forEach(m => { m._base = m.color.clone(); });
+  return { g, glass, mats, ylw };
+})();
 // Lichter (nachts): Randfeuer, Schwelle grün, Ende rot, Anflugbefeuerung
 const RLIGHTS = (function () {
   const pts = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ size: 3.5, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false, toneMapped: false }));
@@ -2891,12 +2914,12 @@ const CITY = (function () {
 })();
 // Wege: 3° (grün, gestrichelt) und geflogen (orange)
 // als Röhren, damit sie auch aus Kilometern Entfernung zu sehen sind
-function pathTube(color, op) { const m = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: lin(color), transparent: true, opacity: op, depthWrite: false })); m.frustumCulled = false; APPR.add(m); return m; }
+function pathTube(color, op) { const m = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: lin(color), transparent: true, opacity: op, depthWrite: false, fog: false })); m.frustumCulled = false; APPR.add(m); return m; }
 function setTube(m, pts, r) {
   m.geometry.dispose();
   m.geometry = pts.length > 1 ? new T.TubeGeometry(new T.CatmullRomCurve3(pts, false, 'centripetal'), Math.min(400, pts.length * 3), r, 6, false) : new T.BufferGeometry();
 }
-const GS_LINE = pathTube('#16a34a', 0.55), FLOWN = pathTube('#e8590c', 0.95), FLOWN_AHEAD = pathTube('#e8590c', 0.3);
+const GS_LINE = pathTube('#16a34a', 0.75), FLOWN = pathTube('#e8590c', 0.95), FLOWN_AHEAD = pathTube('#e8590c', 0.3);
 
 /* ---------- Fall ---------- */
 const APPR_SET = {
@@ -2934,6 +2957,7 @@ function buildAppr() {
   for (let x = -900; x < 0; x += 30) for (let j = -2; j <= 2; j++) { big.push(x, 0.8 + (-x) * s / 100 * 0, j * 1.1); bc.push(1, 1, 0.92); }
   for (let j = -7; j <= 7; j++) { big.push(-300, 0.8, j * 2.6); bc.push(1, 1, 0.92); }
   for (let m = 0; m < 900; m += 15) { pts.push(m + 7, 0.3, 0); col.push(1, 1, 1); }
+  for (let x = 0; x <= 3000; x += 60) for (const z of [178, 202]) { pts.push(x, 0.5, z); col.push(0.25, 0.45, 1); }
   RLIGHTS.pts.geometry.dispose(); RLIGHTS.pts.geometry = new T.BufferGeometry(); RLIGHTS.pts.geometry.setAttribute('position', new T.Float32BufferAttribute(pts, 3)); RLIGHTS.pts.geometry.setAttribute('color', new T.Float32BufferAttribute(col, 3));
   RLIGHTS.big.geometry.dispose(); RLIGHTS.big.geometry = new T.BufferGeometry(); RLIGHTS.big.geometry.setAttribute('position', new T.Float32BufferAttribute(big, 3)); RLIGHTS.big.geometry.setAttribute('color', new T.Float32BufferAttribute(bc, 3));
   PAPI_G.position.set(R.RW.papi, 0, -(S.width / 2 + 15));
@@ -2945,12 +2969,22 @@ function buildAppr() {
   APPR._gs = gs; APPR._gsR = 0;
   APPR._fl = fl;
 }
+const APPR_FOG = new T.FogExp2(0xcfe1f2, 0.000045);
 function placeAppr(st) {
   buildAppr();
   const night = S.night || S.appr === 'black', black = S.appr === 'black';
-  TERR.m.color.set(black ? '#020304' : night ? '#0c0f14' : '#ffffff'); RUNWAY.material.color.set(night ? '#2a2d33' : '#ffffff'); TERR.m.envMapIntensity = RUNWAY.material.envMapIntensity = night ? 0 : 0.5;
+  TERR.m.color.set(black ? '#000000' : night ? '#0c0f14' : '#ffffff'); RUNWAY.material.color.set(night ? '#2a2d33' : '#ffffff'); TERR.m.envMapIntensity = RUNWAY.material.envMapIntensity = night ? 0 : 0.5;
   RLIGHTS.pts.visible = RLIGHTS.big.visible = night;
+  PORT.glass.emissive.set(night ? '#7a5a22' : '#000000');
+  PORT.ylw.color.copy(lin(night ? '#3a2e08' : '#e8b70e'));
+  SHOULDER.material.color.set(night ? '#05070a' : '#7d8a6d');
+  for (const m of PORT.mats) { m.color.copy(m._base).multiplyScalar(night ? 0.07 : 1); m.envMapIntensity = night ? 0 : 1; }
   scene.background = night ? (scene._night || (scene._night = new T.Color('#06080d'))) : null;
+  // Himmel mit Dunst am Horizont: die Kuppel aus dem Flug wandert mit der Kamera
+  if (FSKY.m.parent !== APPR) APPR.add(FSKY.m);
+  paintSky(night); FSKY.m.visible = true; FSKY.m.position.copy(camera.position);
+  if (FSKY.m.material._imc !== false) { FSKY.m.material.color.set('#ffffff'); FSKY.m.material.vertexColors = true; FSKY.m.material.needsUpdate = true; FSKY.m.material._imc = false; }
+  scene.fog = APPR_FOG; APPR_FOG.color.copy(lin(night ? '#0d1424' : '#cfe1f2')); APPR_FOG.density = night ? 0.00003 : 0.000045;
   CITY.city.visible = night; CITY.vil.visible = night && !black;
   // Flugzeug
   const a = st, x = -a.d, y = a.h * 0.3048 + 2.2;
@@ -2960,7 +2994,7 @@ function placeAppr(st) {
   const fl = APPR._fl, past = fl.filter(p => p.x <= x), ahead = fl.filter(p => p.x >= x);
   const here = V(x, a.h * 0.3048, 0), pv = S.view !== 'pilot';
   // dick von der Seite (Kilometer weit weg), dünn hinter dem Flugzeug
-  const r = S.view === 'side' ? 6 : 0.6;
+  const r = S.view === 'side' ? Math.round(Math.max(6, sideD(st) / 1500)) : 0.35;
   if (APPR._gsR !== r) { APPR._gsR = r; setTube(GS_LINE, APPR._gs, r * 0.8); }
   setTube(FLOWN, past.length ? past.filter(p => p.x < x - 20).concat([here]) : [], r);
   setTube(FLOWN_AHEAD, ahead.length ? [here].concat(ahead.filter(p => p.x > x + 20)) : [], r * 0.7);
@@ -3273,7 +3307,7 @@ function camPose(id) {
   if (S.mode === 'fly') {
     const e195 = R.CASES[flyCase()].ac === 'e195', s = e195 ? 3.2 : 1, psi = cur && cur.p ? cur.p.psi : 0;
     const rot = v => v.applyAxisAngle(V(0, 1, 0), -psi * DEG);
-    if (id === 'side') return e195 ? { t: rot(V(-90, -45, 0)), p: rot(V(-90, 5, 420).multiplyScalar(f)) } : { t: V(0, 0, 0), p: rot(V(-3, 3, 30 * s).multiplyScalar(f)) };
+    if (id === 'side') return e195 ? { t: rot(V(-35, -18, 0)), p: rot(V(-45, 12, 250).multiplyScalar(f)) } : { t: V(0, 0, 0), p: rot(V(-3, 3, 30 * s).multiplyScalar(f)) };
     if (id === 'front') return { t: V(0, 0, 0), p: rot(V(22 * s, 4 * s, 6 * s).multiplyScalar(f)) };
     return { t: V(0, 0, 0), p: rot(V(-20 * s, 6 * s, 7 * s).multiplyScalar(f)) };
   }
@@ -3285,10 +3319,11 @@ function camPose(id) {
   const a = cur && cur.a ? cur.a : apprAt(S.t), ac = V(-a.d, a.h * 0.3048, 0);
   if (id === 'behind') return { t: ac.clone().add(V(60, -8, 0)), p: ac.clone().add(V(-110, 26, 34)) };
   if (id === 'pilot') return pilotPose(a);
-  const m = sideMid(a), D = Math.max(2600, 1.45 * (a.d + A0.aim)) * f;
-  return { t: m, p: m.clone().add(V(-0.3, 0.38, 0.87).multiplyScalar(D)) };
+  const m = sideMid(a), D = sideD(a) * f;
+  return { t: m, p: m.clone().add(V(0.05, 0.27, 0.96).multiplyScalar(D)) };
 }
 // Mitte zwischen Flugzeug und Zielpunkt: von der Seite sind beide im Bild
+function sideD(a) { return Math.max(2600, 1.9 * (Math.max(0, a.d) + A0.aim)); }
 function sideMid(a) { return V((A0.aim - a.d) / 2, a.h * 0.3048 / 2, 0); }
 function pilotPose(a) { const eye = V(-a.d + 17, a.h * 0.3048 + 3.4, 0), aim = V(A0.aim, A0.aim * S.slope / 100, 0); return { t: eye.clone().add(aim.clone().sub(eye).normalize().multiplyScalar(80)), p: eye }; }
 let tw = null, follow = null;
@@ -3300,7 +3335,7 @@ function go(id, instant) {
   camera.updateProjectionMatrix();
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === id));
   controls.enabled = !(S.mode === 'appr' && id === 'pilot');
-  follow = S.mode === 'fly' ? { psi: cur && cur.p ? cur.p.psi : 0 } : S.mode === 'appr' && id === 'behind' ? { pos: V(-apprAt(S.t).d, apprAt(S.t).h * 0.3048, 0) } : S.mode === 'appr' && id === 'side' ? { pos: sideMid(apprAt(S.t)) } : null;
+  follow = S.mode === 'fly' ? { psi: cur && cur.p ? cur.p.psi : 0 } : S.mode === 'appr' && id === 'behind' ? { pos: V(-apprAt(S.t).d, apprAt(S.t).h * 0.3048, 0) } : S.mode === 'appr' && id === 'side' ? { pos: sideMid(apprAt(S.t)), D: sideD(apprAt(S.t)) } : null;
   if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); tw = null; dirty = true; return; }
   tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: c.p, t1: c.t, s: performance.now(), d: 1100, id };
 }
@@ -3312,7 +3347,17 @@ function followCam() {
   }
   if (S.mode === 'appr' && cur && cur.a) {
     if (S.view === 'pilot') { const c = pilotPose(cur.a); if (tw) { tw.p1 = c.p; tw.t1 = c.t; } else { camera.position.copy(c.p); controls.target.copy(c.t); camera.lookAt(c.t); } }
-    else if ((S.view === 'behind' || S.view === 'side') && follow) { const np = S.view === 'side' ? sideMid(cur.a) : V(-cur.a.d, cur.a.h * 0.3048, 0), dd = np.clone().sub(follow.pos); follow.pos = np; camera.position.add(dd); controls.target.add(dd); if (tw) { tw.p1.add(dd); tw.t1.add(dd); } }
+    else if (S.view === 'side' && follow) {
+      // Mitte zwischen Flugzeug und Piste mitführen; der Abstand wächst und schrumpft mit der Strecke, die Blickrichtung des Nutzers bleibt
+      const np = sideMid(cur.a), nD = sideD(cur.a), k = nD / follow.D;
+      if (Math.abs(k - 1) > 1e-4 || np.distanceToSquared(follow.pos) > 1e-4) {
+        const off = camera.position.clone().sub(controls.target).multiplyScalar(k);
+        controls.target.copy(np); camera.position.copy(np).add(off);
+        if (tw) { const o2 = tw.p1.clone().sub(tw.t1).multiplyScalar(k); tw.t1 = np.clone(); tw.p1 = np.clone().add(o2); }
+        follow.pos = np; follow.D = nD;
+      }
+    }
+    else if (S.view === 'behind' && follow) { const np = S.view === 'side' ? sideMid(cur.a) : V(-cur.a.d, cur.a.h * 0.3048, 0), dd = np.clone().sub(follow.pos); follow.pos = np; camera.position.add(dd); controls.target.add(dd); if (tw) { tw.p1.add(dd); tw.t1.add(dd); } }
   }
 }
 
@@ -3508,10 +3553,10 @@ function drawDensity() {
   g.font = `500 11px ${FONT}`; g.strokeStyle = grid; g.fillStyle = muted; g.lineWidth = 1; g.textAlign = 'right';
   for (let v = 0; v <= 160; v += 40) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - Rr, Y(v)); g.stroke(); g.fillText(v + 'k', L - 6, Y(v) + 4); }
   g.textAlign = 'center'; for (let e = -60; e <= 60; e += 20) g.fillText((e > 0 ? e + '° temporal' : e < 0 ? -e + '° nasal' : 'fovea'), X(e), H - 10);
-  // im Gesichtsfeld: + = Schläfe; die Netzhaut ist gespiegelt (Blinder Fleck im Feld bei +15°)
-  g.fillStyle = 'rgba(127,142,163,.18)'; g.fillRect(X(12), top, X(18) - X(12), bot - top);
-  for (const [fn, c] of [[e => R.cones(-e), '#e0a800'], [e => R.rods(-e), '#8a3fa8']]) { g.strokeStyle = c; g.lineWidth = 2.4; g.beginPath(); for (let e = -60; e <= 60; e += 0.25) { const y = Y(Math.min(160, fn(e))); e === -60 ? g.moveTo(X(e), y) : g.lineTo(X(e), y); } g.stroke(); }
-  const v = eyeSees(); g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(v.e), top); g.lineTo(X(v.e), bot); g.stroke();
+  // auf der Netzhaut: − = nasal (Blinder Fleck bei −15°); ein Ziel 15° zur Schläfe hin bildet sich dort ab
+  g.fillStyle = 'rgba(127,142,163,.18)'; g.fillRect(X(-18), top, X(-12) - X(-18), bot - top);
+  for (const [fn, c] of [[e => R.cones(e), '#e0a800'], [e => R.rods(e), '#8a3fa8']]) { g.strokeStyle = c; g.lineWidth = 2.4; g.beginPath(); for (let e = -60; e <= 60; e += 0.25) { const y = Y(Math.min(160, fn(e))); e === -60 ? g.moveTo(X(e), y) : g.lineTo(X(e), y); } g.stroke(); }
+  const v = eyeSees(); g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(-v.e), top); g.lineTo(X(-v.e), bot); g.stroke();
 }
 function drawDark() {
   const cvs = $('#darkCv'), { g, ink, muted, grid } = chartBase(cvs), W = cvs.width, H = cvs.height, L = 44, Rr = 10, top = 12, bot = H - 30;
@@ -3578,7 +3623,12 @@ $('#playBtn').addEventListener('click', togglePlay);
 $('#restartBtn').addEventListener('click', () => { setTime(0); S.play = true; syncUi(); });
 const tSl = $('#tSl');
 tSl.addEventListener('input', () => { S.play = false; setTime(+tSl.value); syncUi(); });
-document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|BUTTON|TEXTAREA|SELECT/.test(e.target.tagName)) { togglePlay(); e.preventDefault(); } });
+// Leertaste: Start/Pause; Pfeil links/rechts: Zeit in kleinen Schritten (wie der Regler)
+document.addEventListener('keydown', e => {
+  if (/INPUT|BUTTON|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === ' ') { togglePlay(); e.preventDefault(); }
+  else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && runT()) { S.play = false; setTime(S.t + (e.key === 'ArrowRight' ? 1 : -1) * Math.max(1, runT() / 60) * (e.shiftKey ? 5 : 1)); syncUi(); e.preventDefault(); }
+});
 function setOut(id, v) { const e = $(id); if (e.textContent !== v) e.textContent = v; }
 const fmtT = t => S.mode === 'eye' && S.eye === 'night' ? Math.floor(t / 60) + ' min' : mmss(t);
 function syncUi() {

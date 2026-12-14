@@ -81,7 +81,7 @@ function placeEye() {
   const a = k.ang * DEG, dir = V(Math.cos(a), 0, Math.sin(a));
   TGT.position.copy(dir.clone().multiplyScalar(k.far)).add(V(0, 0.0, 0));
   TGT_AC.visible = !k.light; TGT_LIGHT.visible = k.light;
-  if (TGT_AC) { const sc = S.eye === 'blind' ? 0.06 * clamp(3000 / k.d, 1, 6) * (k.far / 12) : 0.06; TGT_AC.scale.setScalar(sc); }
+  if (TGT_AC) { const sc = S.eye === 'blind' ? 0.09 * clamp(3000 / k.d, 1, 6) * (k.far / 12) : 0.09; TGT_AC.scale.setScalar(sc); }
   // Strahlen: parallel aus der Richtung des Ziels, durch die Pupille, gebrochen zur Netzhaut
   const rel = (k.ang - gz) * DEG, dRel = V(Math.cos(rel), 0, Math.sin(rel));
   // Bildpunkt: Gerade durch den Knotenpunkt auf die Netzhaut (Kugel mit Radius rr)
