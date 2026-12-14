@@ -76,6 +76,20 @@ css_add = r'''
 .ctip i{display:inline-block;width:10px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:5px}
 ul.merke{margin:0;padding-left:18px}
 ul.merke li{margin:0 0 6px;font-size:14.5px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 12px}
+.tabs button{flex:1 1 0;min-height:40px;padding:8px 4px 7px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--mute);font-weight:600;font-size:14.5px;line-height:1.15;border-radius:6px 6px 0 0}
+.tabs button:hover{color:var(--ink);background:var(--chip)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.info .tabs{margin:10px 0}
+.info .tabs button{min-height:36px;font-size:14px}
+.info .row.nav{align-items:center;justify-content:space-between;margin-top:12px}
+.info .row.nav .pos{margin:0}
+.info .row.nav .btn{min-width:44px;font-size:18px;padding:0 12px}
+#pofShow .lbl{width:100%;color:var(--mute);font-size:13px;margin-top:8px}
+.hud .hw:first-child{margin-top:0}
+.lb sub{font-size:.75em;line-height:0;vertical-align:-.2em}
+.lb.fl{border-left:0;border-right:3px solid var(--c);padding:4px 6px 4px 7px}
+.lb.fl::before{left:auto;right:-7px;transform:translateX(50%)}
 '''
 rep('@media(max-width:760px){\n', css_add + '@media(max-width:760px){\n .hud{top:54px;left:8px;padding:6px 8px;font-size:12px}\n .hud b{font-size:13.5px}\n .hud .hg{gap:2px 8px}\n')
 
@@ -166,7 +180,14 @@ rep('''<button class="solo" data-solo="${L.id}" aria-label="Nur ${L.n} zeigen">n
 rep("const clipMats=()=>skinMats.concat([M.cabinWall,M.ckWall,M.bulk]);", "const clipMats=()=>skinMats.concat([M.cabinWall,M.ckWall,M.bulk],decalMats);")
 rep("function go(id,instant){const v=VIEWS.find(x=>x[0]===id);", "function go(id,instant){if(mode==='pof'){goP(id);return;}const v=VIEWS.find(x=>x[0]===id);")
 rep("function pick(ev){const r=", "function pick(ev){if(mode==='pof')return null;const r=")
-rep("function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;}", "function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;$('#sysCard').hidden=true;}")
+rep("function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;}", "function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;if(st.demo)$('#sysCard').hidden=false;}")
+# labels: during a demonstration only those of the system shown; near the right edge they flip, overlapping ones move apart
+rep("function updLabels(){const w=stage.clientWidth,h=stage.clientHeight;for(let i=0;", "function updLabels(){const w=stage.clientWidth,h=stage.clientHeight,vl=[];for(let i=0;")
+rep("pv.z<-1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){d.style.display='none';continue;}\n d.style.display='';d.style.transform=`translate(${((pv.x+1)/2*w+9).toFixed(1)}px,${((1-pv.y)/2*h-11).toFixed(1)}px)`;}}",
+    "pv.z<-1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){d.style.display='none';continue;}\n vl.push(labIt(d,w,(pv.x+1)/2*w,(1-pv.y)/2*h,l.w||(l.w=l.t.length*6.7+17)));}placeLabs(vl);}")
+rep("const vis=l.l==='dims'?st.dims:(st.labels&&LS[l.l].on);", "const vis=l.l==='dims'?st.dims:((st.demo?l.l===st.demo:st.labels)&&LS[l.l].on);")
+# Escape closes the part info first, then the explanation card
+rep("document.addEventListener('keydown',e=>{if(e.key==='Escape')clearSel();});", "document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#info').hidden)clearSel();else if(!$('#sysCard').hidden)closeSys();});")
 rep("$('#infoSolo').dataset.l=p.l;$('#infoSolo').hidden=p.l==='skin';$('#info').hidden=false;}",
     "$('#infoSolo').dataset.l=p.l;$('#infoSolo').hidden=p.l==='skin';$('#infoSys').dataset.l=p.l;$('#sysCard').hidden=true;$('#info').hidden=false;}")
 rep("$('#layers').addEventListener('click',e=>{const t=e.target.closest('.tg');if(t){setLayer(t.dataset.id,!LS[t.dataset.id].on);return;}",
@@ -191,17 +212,38 @@ function pofLabels(){for(const [k,c] of [['L',FC.L],['W',FC.W],['T',FC.T],['D',F
  ['m_cg','#ffffff'],['m_cp','#e8443a'],['m_ac','#0ca678'],['m_np','#1c7ed6'],['mac','#ffffff'],['xR','#ff8787'],['xP','#69db7c'],['xY','#74c0fc']])plab(k,c);}
 $('#modeTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);});
 $('#envSel').addEventListener('change',e=>{st.env=e.target.value;applyEnv();});
-$('#sysTour').addEventListener('click',()=>showSys(sysCur||LAY[0].id));
-$('#sysClose').addEventListener('click',()=>{$('#sysCard').hidden=true;});
+$('#sysTour').addEventListener('click',()=>showSys(LAY[0].id));
+$('#sysClose').addEventListener('click',()=>closeSys());
 $('#sysPrev').addEventListener('click',()=>{const i=LAY.findIndex(x=>x.id===sysCur);showSys(LAY[(i+LAY.length-1)%LAY.length].id);});
 $('#sysNext').addEventListener('click',()=>{const i=LAY.findIndex(x=>x.id===sysCur);showSys(LAY[(i+1)%LAY.length].id);});
-$('#sysShow').addEventListener('click',()=>{if(sysCur){const id=sysCur;showSysInModel(id);showSys(id);}});
 $('#infoSys').addEventListener('click',e=>{const l=e.currentTarget.dataset.l;if(l)showSys(l);});
-$('#lesSel').innerHTML=LES.map((L,i)=>`<option value="${i}">${i+1}. ${L.t}</option>`).join('');
-$('#lesSel').addEventListener('change',e=>setLesson(+e.target.value));
-$('#lesPrev').addEventListener('click',()=>setLesson(pf.les-1));$('#lesNext').addEventListener('click',()=>setLesson(pf.les+1));
+/* Lektionen «Schritt für Schritt» aus dem gemeinsamen Rahmen, nach Kapiteln (L.k): Watch (Erklärung, Formeln) · Try it (die Schritte
+   der Vorführung als Knöpfe, darunter was der gewählte Schritt zeigt, dann die eigenen Regler, «Im Bild» und das Diagramm) · Exam tip.
+   Regler, Anzeigen und Diagramm bleiben dieselben Elemente: sie wandern in den Schritt «Try it» und sonst in den versteckten #lesPark.
+   Ein Schritt setzt die Vorgabe der Lektion und seine eigenen Werte (applyStep); jede eigene Einstellung beendet ihn (clearStep). */
+let LESP=null;
+const LESN=['lesDemoH','stepNote','lesOwnH','pofCtl','pofShow','chartBox','foilCard','lesPark'].reduce((o,id)=>(o[id]=$('#'+id),o),{});/* feste Verweise: beim Neuzeichnen eines Schritts sind die Elemente kurz ausgehängt */
+function lesPlace(k,step){const slot=step==='Try it'?document.querySelector('#lessons .lesTry'):null,to=slot||LESN.lesPark,f=LESN.foilCard;
+ const acts=slot&&document.querySelector('#lessons .rl-acts');
+ to.appendChild(LESN.lesDemoH);if(acts)to.appendChild(acts);
+ for(const id of ['stepNote','lesOwnH','pofCtl','pofShow','chartBox'])to.appendChild(LESN[id]);
+ if(f&&(!wideMQ.matches||!f.isConnected)){to.insertBefore(f,LESN.chartBox);f.classList.add('inpanel');if(wideMQ.matches)placeFoil();}
+ if(slot){renderStepNote();drawChart();}}
+function buildLessons(){const items=[];let k=null;
+ LES.forEach(L=>{if(L.k!==k){k=L.k;items.push({g:k});}
+  items.push({t:L.t,w:`<p>${nb(L.d)}</p><div class="fx">${L.f.map(x=>`<div>${nb(x)}</div>`).join('')}</div>`,b:'<div class="lesTry"></div>',
+   acts:(L.u||[]).map((u,j)=>['st:'+j,nb(u.b)]),x:`<ul class="merke">${L.m.map(x=>`<li>${nb(x)}</li>`).join('')}</ul>`});});
+ LESP=Rahmen.lessons({el:'#lessons',key:'e195-e2',items,open:k=>setLesson(k),act:c=>{if(c.slice(0,3)==='st:')applyStep(+c.slice(3));},
+  isActive:c=>c==='st:'+pf.step,after:lesPlace});}
+/* Systemkarte in Teilen: Überblick, Funktion, ATPL-Prüfung */
+$('#sysCardTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)setSysTab(b.dataset.t);});
+/* Eine Änderung von Hand während einer Vorführung behält das Modell so, wie es beim Schliessen der Karte ist */
+{const take=()=>{demoSave=null;};
+ for(const P of document.querySelectorAll('[data-panel=parts],[data-panel=view]')){
+  P.addEventListener('click',e=>{if(demoSave&&e.target.closest('.tg,[data-solo],#allSys,#noSys,#bGear,#bDoors,#bRat,#bApu,#flapSeg button,#bNeutral'))take();},true);
+  P.addEventListener('input',()=>{if(demoSave)take();},true);P.addEventListener('change',()=>{if(demoSave)take();},true);}}
 $('#pofCtl').addEventListener('input',onPofInput);$('#pofCtl').addEventListener('change',onPofInput);
-$('#pofCtl').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;pf.flap=+b.dataset.fl;for(const x of document.querySelectorAll('#pfFlap button'))x.setAttribute('aria-pressed',x===b);pofChanged();});
+$('#pofCtl').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;pf.flap=+b.dataset.fl;clearStep();for(const x of document.querySelectorAll('#pfFlap button'))x.setAttribute('aria-pressed',x===b);pofChanged();});
 $('#pofShow').addEventListener('change',onPofInput);
 {const cv=$('#chartC');cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();CH.hx=e.clientX-r.left;drawChart();});cv.addEventListener('pointerleave',()=>{CH.hx=null;drawChart();});}
 if(wideMQ.addEventListener)wideMQ.addEventListener('change',placeFoil);
