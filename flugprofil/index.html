@@ -759,13 +759,14 @@ window.Rahmen = (function () {
 <script>
 /* A321neo aus a321neo/src/js (beim Bauen ausgeschnitten, siehe a321neo/src/a321-auszug.js) */
 window.makeA321 = function (THREE, renderer, opts) {
+const KABINE = false;
 'use strict';
 opts = opts || {};
 const T = THREE, PI = Math.PI, TAU = PI * 2, D2R = PI / 180;
 const LOW = opts.low != null ? !!opts.low : !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches), DPR = Math.min(window.devicePixelRatio || 1, 2), MAXANI = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 let shadowDirty = false, dirty = false;
 const SRGB_FN = opts.srgb === false ? 'clone' : 'convertSRGBToLinear', TEXENC = opts.srgb === false ? T.LinearEncoding : T.sRGBEncoding;
-const root = new T.Group();
+const root = new T.Group(), scene = root;
 /* ---------- Mathe ---------- */
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -3167,6 +3168,7 @@ ENG.forEach(E => ['inlet', 'fancowl', 'reverser'].forEach(id => { const ec = E.b
   LIVP.logo(LIVS[LIVI]);
 })();
 
+
 /* ====================== AUSSENMODELL: Lage, Bewegung und Schnittstelle für die anderen Seiten ======================
    Rahmen wie bei der E195-Seite, damit die Seiten gleich rechnen können: Nase nach +x, y nach oben mit 0 = Radunterkante,
    rechter Flügel +z; Weltpunkt x = OX − Station (m ab der Radomspitze). Rumpfmitte 3,82 m über dem Boden. */
@@ -3268,7 +3270,7 @@ function shape(o) {
 }
 /* Punkt des Modells (Station x ab der Radomspitze, Höhe über der Rumpfmitte, z nach links) im Rahmen von ROOT */
 const P = (x, y, z) => new T.Vector3(OX - x, CY + y, -z);
-return {
+const API = {
   ROOT, root, OX, CY, LEN, P, pose, state: A, CONF, comps, byId, ANIM, ENG, fans,
   surfs, gearN, gearM, braces: [], ngDoors: [], FLAPS, G, allMats, M: Mx, st: {}, wm, slatMeshes, probes, shape,
   W: Wg, H: Hg, WY0: CY - 1.30, WDH: 0.0893, XL: XE - 0.85, YE: CY + YE, ZE,
@@ -3276,6 +3278,8 @@ return {
   DIM: { len: LEN, span: 35.80, height: 11.76, fus: 4.14, noseY: CY + NTIP, eng: { x: XE, y: CY + YE, z: ZE, r: 1.30 }, mlg: { x: 21.97, z: 3.37 }, nlg: { x: 5.07 }, wing: W, mac: { c: 4.30, xle: 19.53 }, fin: { x: SHP.fin.x, y: CY + SHP.fin.y }, htp: { x: SHP.htp.x, y: CY + SHP.htp.y }, rootZ: SHP.rz }
 };
 
+
+return API;
 };
 
 </script>
