@@ -219,7 +219,7 @@ Lehrmodell, kein offizielles Material von Embraer und nicht für operative Zweck
 - Nase, Cockpitfenster, Türen, Fenster und Triebwerkslage sind an einem Airbus-Bild und den Airbus-Unterlagen (Aircraft Characteristics) vermessen
 - Standplatz frei nach dem Flughafen Zürich
 
-Seit dem 14.12.2026 ist der A321neo das Flugzeug in den Seiten TCAS, Radar, Flugprofil, Startstrecken und Hochgeschwindigkeit (vorher die E195-E2). `a321neo/src/a321-auszug.js` schneidet dafür das Aussenmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Gondeln) aus den Quellen und verpackt es als `makeA321(THREE, renderer, opts)`; `a321neo/src/aussen-anim.js` beschreibt die Schnittstelle (Lage, `pose()`, Klappen, Fahrwerk, Flügelpunkte). Die Schnittstelle ist dieselbe wie beim früheren E195-Auszug, darum laufen die Seiten mit ihren alten Stellbefehlen weiter.
+Seit dem 14.12.2026 ist der A321neo das Flugzeug in den Seiten TCAS, Radar, Flugprofil, Startstrecken, Hochgeschwindigkeit und Vereisung (vorher die E195-E2). `a321neo/src/a321-auszug.js` schneidet dafür das Aussenmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Gondeln) aus den Quellen und verpackt es als `makeA321(THREE, renderer, opts)`; `a321neo/src/aussen-anim.js` beschreibt die Schnittstelle (Lage, `pose()`, Klappen, Fahrwerk, Flügelpunkte). Die Schnittstelle ist dieselbe wie beim früheren E195-Auszug, darum laufen die Seiten mit ihren alten Stellbefehlen weiter.
 
 ### Bauen
 
@@ -231,7 +231,7 @@ fügt `a321neo/src/js/*.js` zu `a321neo/a321.js` zusammen und kopiert `shell.htm
 
 ### Hinweis
 
-Lehrmodell, kein offizielles Material von Airbus oder CFM und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Offen: Startstrecken und Flugprofil rechnen noch mit den Werten der E195-E2 (rund 60 t), Vereisung und Druckkabine zeigen noch die E195-E2.
+Lehrmodell, kein offizielles Material von Airbus oder CFM und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die Rechenwerte von Flugprofil (`flugprofil/werkzeug/a321-werte.js`: ZFM 68 t, Trip 5,6 t), Startstrecken (MTOM 89 t, 2 × 143 kN, CONF 1+F/2/3) und Hochgeschwindigkeit (S 122,6 m², MMO 0,82, FL 391) sind auf den A321neo umgestellt; die Vereisung nutzt zusätzlich `wm`, `slatMeshes` und `probes` der Schnittstelle. Offen: die Druckkabine zeigt noch die E195-E2 (sie braucht deren Kabine, Struktur und Sauerstoffanlage).
 
 ## Wettersystem, Flugwetter in Lektionen
 
@@ -308,13 +308,13 @@ Lernmodell, nicht für die Flugvorbereitung. Massgebend sind die Luftfahrtkarte 
 
 ## Flugprofil Zürich–Lissabon, Steigflug, Reiseflug und Sinkflug
 
-`flugprofil/` (Seitentitel «Flight Profile: Climb, Cruise & Descent», auf Englisch) zeigt einen typischen Linienflug von Zürich nach Lissabon mit der Embraer E195-E2 für die Fächer 033 Flight Planning & Monitoring und 032 Performance: das senkrechte Flugprofil über echtem Gelände, mit Geschwindigkeiten, Treibstoff und Massen an jeder Stelle der Strecke.
+`flugprofil/` (Seitentitel «Flight Profile: Climb, Cruise & Descent», auf Englisch) zeigt einen typischen Linienflug von Zürich nach Lissabon mit dem Airbus A321neo für die Fächer 033 Flight Planning & Monitoring und 032 Performance: das senkrechte Flugprofil über echtem Gelände, mit Geschwindigkeiten, Treibstoff und Massen an jeder Stelle der Strecke.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/flugprofil](https://djsunji.github.io/3dshizzl/flugprofil/)
 
 - Strecke auf dem Grosskreis von LSZH nach LPPT, 931 NM, Anfangskurs 242° rechtweisend. Gelände aus den offenen AWS Terrain Tiles (0,5-km-Raster entlang der Strecke) mit den Farben der Blue Marble und Schummerung, rundum eine Europakarte. Die Höhen sind in allen Ansichten fest fünffach überhöht (Dejan, 13.12.2026: ohne Regler), in der Ansicht «Aircraft» nahe am Boden ohne Überhöhung
 - Die Bahn ist nach Phase gefärbt (Climb grün, Cruise blau, Descent orange, Approach rot), darunter ein Vorhang bis zum Boden. Marken für FL100, Crossover, Top of climb, Step climb, Top of descent und Gleitweg; im Profil Flugflächen, Tropopause und Meilen
-- Das Flugzeug ist das E195-E2-Modell aus `e195-e2/` in ATPLReady-Bemalung. Fahrwerk und Klappen folgen der Flugphase: nach dem Start Fahrwerk ein, Klappen bis etwa 3000 ft über Platz ein; im Anflug Klappen in Stufen, Fahrwerk bei etwa 2000 ft aus, Landung mit voll ausgefahrenen Klappen
+- Das Flugzeug ist das A321neo-Aussenmodell aus `a321neo/` in ATPLReady-Bemalung. Fahrwerk und Klappen folgen der Flugphase: nach dem Start Fahrwerk ein, Klappen bis etwa 3000 ft über Platz ein; im Anflug Klappen in Stufen, Fahrwerk bei etwa 2000 ft aus, Landung mit voll ausgefahrenen Klappen
 - Pisten in echter Lage und Grösse (OurAirports, Dezember 2026): Start auf Piste 28 in Zürich, 1,5 NM geradeaus, dann Linkskurve auf die Strecke; Landung auf Piste 20 in Lissabon (Schwelle 597 m versetzt) über den Endanflug auf dem Gleitweg. Markierungen und Befeuerung nach ICAO Annex 14, vereinfacht: Schwelle, Ziffern, Zielpunkt, Aufsetzzone, Achse, Rand-, Achsen-, Aufsetzzonen- und Anflugbefeuerung, PAPI (Farben nach dem Höhenwinkel des Flugzeugs). In der Ansicht «Aircraft» ist bis 1000 ft über dem Platz alles in echter Grösse; bis 15 000 ft wächst die Darstellung stetig in die Reiseflug-Ansicht
 - 10 Lektionen in drei Gruppen, je mit Erklärung, «Exam tip» und Frage: der Flug (Profil lesen, Start und Steigflug bis FL100, erst CAS dann Mach mit Crossover, Top of climb und Reiseflughöhe, Step climb), die Ankunft (Top of descent mit 3 NM pro 1000 ft, erst Mach dann CAS, Anflug und Landung) und Treibstoff (Treibstoffplan, Treibstoff und Masse unterwegs). In den Lektionen zu Start und Landung spielen die Knöpfe «Watch the take-off» und «Watch the landing» den Abschnitt in der Ansicht «Aircraft» ab
 - Reiter Flight: Abspielen oder Schieberegler über die ganze Strecke, Verlauf von Höhe und Treibstoff, Liste der Phasen. Eine Anzeige oben rechts nennt Phase, Fläche oder Höhe, Mach, CAS und Grundgeschwindigkeit (die gerade geflogene hervorgehoben), Strecke, Zeit, Treibstoff und Masse
@@ -329,7 +329,7 @@ Am einfachsten über GitHub Pages (Link oben). Lokal braucht die Seite einen kle
 
 ### Bauen
 
-Die Quellen liegen in `flugprofil/src/`: `page.html` (Seite und Stil), `base.css` (Bild und Beschriftungen), `main.js` (der Code) und `e195-auszug.js`, das beim Bauen die Aussenhaut der E195-E2 aus `e195-e2/index.html` ausschneidet.
+Die Quellen liegen in `flugprofil/src/`: `page.html` (Seite und Stil), `base.css` (Bild und Beschriftungen), `main.js` (der Code) und `../../a321neo/src/a321-auszug.js`, das beim Bauen die Aussenhaut des A321neo aus `a321neo/src/js/` ausschneidet.
 
 ```sh
 node flugprofil/src/build.js
@@ -351,7 +351,7 @@ python3 profil.py
 
 ### Hinweis
 
-Lernmodell mit typischen, gerundeten Werten für eine Embraer E195-E2, nicht aus einem Flughandbuch und nicht für die Flugplanung. Grenzwerte nach den Angaben von Embraer (MTOW 62 500 kg, MLW 54 000 kg, Treibstoff 13 690 kg, höchstens M0.82, FL410), Leermasse und Reisemach (M0.78) nach öffentlichen Angaben; Verbrauch, Steig- und Sinkraten sind plausibel gerechnet. Treibstoffregeln nach Verordnung (EU) Nr. 965/2012 in der Fassung 2021/1296 (CAT.OP.MPA.181), Halbkreisregel nach SERA.5015 und ICAO Annex 2. Das Profil folgt der geraden Linie zwischen den Flughäfen; echte Abflug- und Anflugwege, Luftstrassen und Pisten sind nicht dargestellt. Gelände: AWS Terrain Tiles (Mapzen, aus SRTM, GMTED und ETOPO1), Farben: NASA Blue Marble. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+Lernmodell mit typischen, gerundeten Werten für einen Airbus A321neo, nicht aus einem Flughandbuch und nicht für die Flugplanung. Grenzwerte nach den Angaben von Airbus (MTOW 97 000 kg, MLW 79 200 kg, höchstens M0.82), Leermasse und Reisemach (M0.78) nach öffentlichen Angaben; Verbrauch, Steig- und Sinkraten sind plausibel gerechnet. Treibstoffregeln nach Verordnung (EU) Nr. 965/2012 in der Fassung 2021/1296 (CAT.OP.MPA.181), Halbkreisregel nach SERA.5015 und ICAO Annex 2. Das Profil folgt der geraden Linie zwischen den Flughäfen; echte Abflug- und Anflugwege, Luftstrassen und Pisten sind nicht dargestellt. Gelände: AWS Terrain Tiles (Mapzen, aus SRTM, GMTED und ETOPO1), Farben: NASA Blue Marble. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Satellitennavigation, GNSS, DOP und RAIM
 
@@ -397,18 +397,18 @@ Lernmodell, nicht für die Navigation. GPS-Plätze nach dem GPS SPS Performance 
 
 ## Radar: Primär-, Sekundär- und Wetterradar
 
-`radar/` (Seitentitel «Primary, Secondary & Weather Radar», auf Englisch) zeigt das Radar für das Fach 062 Radio Navigation: wie Puls und Echo die Entfernung geben, das Primär- und das Sekundärradar der Flugsicherung rund um Zürich und das Wetterradar im Bug der E195-E2 mit Tilt, Gain und Abschattung.
+`radar/` (Seitentitel «Primary, Secondary & Weather Radar», auf Englisch) zeigt das Radar für das Fach 062 Radio Navigation: wie Puls und Echo die Entfernung geben, das Primär- und das Sekundärradar der Flugsicherung rund um Zürich und das Wetterradar im Bug des A321neo mit Tilt, Gain und Abschattung.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/radar](https://djsunji.github.io/3dshizzl/radar/)
 
 - Gelände und Luftbild rund um Zürich aus dem Luftraum-Modell (swisstopo), Höhen zweifach überhöht (Regler im Reiter View). Eine Radarstation an einem Beispielort auf einem Hügel 10 km nördlich des Flughafens: Antenne mit 15 Umdrehungen pro Minute, der Fächer des Strahls dreht im Bild mit
-- Verkehr: ein Airbus im Anflug und einer im Abflug (Mode S), eine Cessna über dem Zürichsee (Mode A/C, Squawk wählbar), ein Segelflugzeug ohne Transponder, ein Helikopter im Linthtal (Höhe über Grund wählbar) und die eigene E195-E2 auf dem Weg zu den Gewittern
+- Verkehr: ein Airbus im Anflug und einer im Abflug (Mode S), eine Cessna über dem Zürichsee (Mode A/C, Squawk wählbar), ein Segelflugzeug ohne Transponder, ein Helikopter im Linthtal (Höhe über Grund wählbar) und die eigene A321neo auf dem Weg zu den Gewittern
 - Reiter Ground: der Radarschirm der Flugsicherung (PPI) mit Nachleuchten, PSR und SSR einzeln schaltbar, MTI gegen Bodenechos, Pulsfrequenz 400 bis 3000 pro Sekunde mit der grössten eindeutigen Entfernung und Echos aus dem zweiten Durchgang (second-trace), Reichweite 20, 40 oder 60 NM, Squawk 7000, 7500, 7600, 7700 und Ident, Liste aller Ziele mit dem, was das Radar von ihnen sieht
 - Sichtlinie: Linien von der Antenne zu jedem Flugzeug, rot, wo ein Hügel dazwischen liegt; rote Fläche auf dem Gelände, wo ein Flugzeug in 500 bis 5000 ft über Grund verdeckt ist; Erdkrümmung mit 4/3-Erdradius
 - Reiter Weather: das Wetterradar im Navigation Display (WX und MAP), Tilt −15° bis +15°, Gain, Reichweite 10 bis 80 NM, Flughöhe, Abstand zum Gewitter und ein Kurs 10 km weiter nördlich; darunter ein senkrechter Schnitt mit Strahl, Gewitterkernen und Nullgradgrenze. Im Bild zeigt die Fläche in der Mitte des Strahls die Echos in den Radarfarben, ein senkrechter Keil zeigt den Strahl von der Seite
 - Vier Gewitterzellen (A bis D) als Wolken mit Amboss, Regenschleier und zuschaltbaren Kernen (20, 30, 40 und 50 dBZ). Starker Regen schwächt den Strahl (Dämpfung im X-Band): Zelle B liegt im Radarschatten hinter Zelle A
 - 12 Lektionen in drei Gruppen, je mit Erklärung, «Exam tip» und Frage: wie Radar funktioniert (Puls und Echo, Pulsfrequenz und Reichweite, Sichtlinie und Radarhorizont), Bodenradar (PSR, SSR, Mode S, Squawks) und Wetterradar (X-Band und Farben, Tilt, Dämpfung und Radarschatten, Bodenabbildung, Gewitter umfliegen)
-- Ansichten: Overview, Ground radar, Behind the E195 und Storms from the side; am Handy kürzer, bei dunkler Seite Nacht mit Blitzen. In den Bodenradar-Lektionen sind die Gewitter blass, damit Station und Verkehr frei sind
+- Ansichten: Overview, Ground radar, Behind the A321 und Storms from the side; am Handy kürzer, bei dunkler Seite Nacht mit Blitzen. In den Bodenradar-Lektionen sind die Gewitter blass, damit Station und Verkehr frei sind
 - Aussehen (Fassung 2, 13.12.2026): Gewitterwolken aus Blumenkohl-Buckeln mit Sonnen- und Schattenseite (das Sonnenlicht wird für jedes Bällchen durch die Wolke gerechnet), flacher Basis und glattem Amboss, darunter fallender Regen als Vorhang. Der Strahl des Wetterradars leuchtet mit einem schwenkenden Abtaststreifen; Echos in einer Wolke sieht man halb durchsichtig. Das Gelände geht am Rand in den Himmel über, ohne Erdwände
 
 Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Tipp auf ein Flugzeug wählt es aus, ein Tipp auf die Station öffnet den Radarschirm.
@@ -425,7 +425,7 @@ Die Quellen liegen in `radar/src/`: `page.html` (Seite und Stil), `base.css` (Bi
 node radar/src/build.js
 ```
 
-fügt alles zu `radar/index.html` zusammen und schneidet dabei die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprofil/src/e195-auszug.js`).
+fügt alles zu `radar/index.html` zusammen und schneidet dabei die Aussenhaut des A321neo aus `a321neo/src/js/` aus (mit `a321neo/src/a321-auszug.js`).
 
 ### Hinweis
 
@@ -437,11 +437,11 @@ Lernmodell, nicht für die Flugvorbereitung. Ort der Radarstation, Verkehr und G
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/tcas](https://djsunji.github.io/3dshizzl/tcas/)
 
-- Gelände und Luftbild rund um Zürich aus dem Luftraum-Modell (swisstopo), Höhen zweifach überhöht (wie beim Radar). Das eigene Flugzeug ist die E195-E2 (Aussenhaut aus `e195-e2/`), Fahrwerk und Klappen je nach Lage
+- Gelände und Luftbild rund um Zürich aus dem Luftraum-Modell (swisstopo), Höhen zweifach überhöht (wie beim Radar). Das eigene Flugzeug ist der A321neo (Aussenhaut aus `a321neo/`), Fahrwerk und Klappen je nach Lage
 - Reiter TCAS: Begegnung über dem Zürcher Oberland auf 7000 ft, der andere kommt auf derselben Höhe entgegen. Wählbar sind ein Airbus A320 mit TCAS (Mode S), eine Cessna 172 mit Mode C, eine mit Mode A und ein Segelflugzeug ohne Transponder; die eigene Besatzung folgt der RA, beachtet sie nicht oder folgt einer Anweisung der Flugsicherung (wie in Überlingen 2002). Die Schutzräume für TA und RA um das Flugzeug sind nach Tau und DMOD gerechnet (TCAS II 7.1), Abstimmung zwischen zwei TCAS, verstärkte RA, Umkehr («CLIMB, CLIMB NOW») und «Clear of conflict»
 - Anzeigen: TCAS im Variometer (rote und grüne Bögen, Symbole für RA, TA, nahen und anderen Verkehr, Höhenunterschied in Hunderten Fuss), Höhen beider Flugzeuge über der Zeit, Liste der Ansagen zum Hinspringen. Oben links im Bild steht die Ansage wie im Cockpit, auf Wunsch spricht sie die Computerstimme
 - Reiter Terrain: Sinkflug in den Wolken gegen den Säntis mit EGPWS: Vorausschau mit Vorsicht etwa 60 s («CAUTION TERRAIN») und Warnung etwa 30 s («TERRAIN, TERRAIN, PULL UP»), Geländeanzeige mit den Farbpunkten nach der Höhe über oder unter dem Flugzeug (auf Wunsch auch auf dem Gelände im Bild), Seitenansicht entlang des Wegs; die Besatzung zieht sofort, 12 s zu spät oder gar nicht hoch. Dazu das alte GPWS mit dem Radiohöhenmesser in Zürich: Mode 1 (zu steil), Mode 3 (Sinken nach dem Start), Mode 4 (Fahrwerk nicht draussen) und Mode 5 (unter dem Gleitweg)
-- Zeitleiste mit Abspielen, Anhalten und Springen; Ansichten Overview, Behind the E195 (die Kamera fliegt mit), From the side und From above
+- Zeitleiste mit Abspielen, Anhalten und Springen; Ansichten Overview, Behind the A321 (die Kamera fliegt mit), From the side und From above
 - 14 Lektionen in zwei Gruppen, je mit Erklärung, «Exam tip» und Frage: TCAS (was es tut, Sekunden statt Meilen, die Anzeige, TA, RA, RA vor ATC, was TCAS nicht sieht, Clear of conflict) und Geländewarnung (GPWS und EGPWS, Vorausschau, Geländeanzeige, Ausweichmanöver, Mode 1 und 3, Mode 2, 4 und 5)
 
 Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Die Leertaste hält die Zeit an.
@@ -458,7 +458,7 @@ Die Quellen liegen in `tcas/src/`: `page.html` (Seite und Stil), `base.css` (Bil
 node tcas/src/build.js
 ```
 
-fügt alles zu `tcas/index.html` zusammen und schneidet dabei die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprofil/src/e195-auszug.js`).
+fügt alles zu `tcas/index.html` zusammen und schneidet dabei die Aussenhaut des A321neo aus `a321neo/src/js/` aus (mit `a321neo/src/a321-auszug.js`).
 
 ### Hinweis
 
@@ -515,7 +515,7 @@ Lernmodell, nicht für den Flugbetrieb. Kabinenwerte typisch für die E-Jets (et
 
 ## Start- und Landestrecken (Take-off & Landing Performance)
 
-`startstrecken/index.html`: Dejans E195-E2 auf einer erfundenen Piste 27 (TORA 2'200 m, Stopway 200 m, Clearway 300 m, versetzte Schwelle 250 m) mit Lichtern, Markierungen, Flughafen und Gelände. Fach 032 Performance (Klasse A, CS-25).
+`startstrecken/index.html`: Dejans A321neo auf einer erfundenen Piste 27 (TORA 2'200 m, Stopway 200 m, Clearway 300 m, versetzte Schwelle 250 m) mit Lichtern, Markierungen, Flughafen und Gelände. Fach 032 Performance (Klasse A, CS-25).
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/startstrecken](https://djsunji.github.io/3dshizzl/startstrecken/)
 
@@ -523,11 +523,11 @@ Lernmodell, nicht für den Flugbetrieb. Kabinenwerte typisch für die E-Jets (et
 - Climb: vier Segmente bis 1'500 ft mit einem und zwei Triebwerken, Netto-Flugbahn (−0,8 %), Hindernisbereich und Mast
 - Landing: 50 ft über der Schwelle bis zum Stillstand, ÷ 0,6 und × 1,15, Alltagslandung mit Autobrake und Umkehrschub
 - 21 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage
-- Flughafen mit Terminal, Fluggastbrücken, vier geparkten E195-E2 (beim Laden zu wenigen Netzen zusammengebacken), Hangars; Wolken mit Schatten; nachts Flugzeuglichter und Flutlicht; nasse Piste glänzt mit Gischt
+- Flughafen mit Terminal, Fluggastbrücken, vier geparkten A321neo (beim Laden zu wenigen Netzen zusammengebacken), Hangars; Wolken mit Schatten; nachts Flugzeuglichter und Flutlicht; nasse Piste glänzt mit Gischt
 
 ### Bauen
 
-Quellen in `startstrecken/src/`: `page.html`, `base.css`, `js/` (`05-rechnen.js` Rechnung, auch mit node prüfbar; `10-basis.js`; `20-szene.js` Gelände, Piste, Lichter; `30-objekte.js` Flugzeug und Zeichen; `40-ablauf.js`; `50-anzeige.js` Anzeigen und Grafiken; `60-lektionen.js`; `70-start.js`). Die E195-E2 wird beim Bauen aus `e195-e2/index.html` ausgeschnitten (`flugprofil/src/e195-auszug.js`, hier mit Option `srgb`).
+Quellen in `startstrecken/src/`: `page.html`, `base.css`, `js/` (`05-rechnen.js` Rechnung, auch mit node prüfbar; `10-basis.js`; `20-szene.js` Gelände, Piste, Lichter; `30-objekte.js` Flugzeug und Zeichen; `40-ablauf.js`; `50-anzeige.js` Anzeigen und Grafiken; `60-lektionen.js`; `70-start.js`). Die A321neo wird beim Bauen aus `a321neo/src/js/` ausgeschnitten (`flugprofil/src/e195-auszug.js`, hier mit Option `srgb`).
 
 ```sh
 node startstrecken/src/build.js
@@ -535,30 +535,30 @@ node startstrecken/src/build.js
 
 ### Hinweis
 
-Lernmodell, nicht für den Flugbetrieb. Werte typisch für ein Regionalflugzeug dieser Grösse, nicht aus dem Flughandbuch der E195-E2. Regeln nach CS-25.107–.125 und CAT.POL.A.205–.235. Höhen im Climb-Teil 5-fach gestreckt.
+Lernmodell, nicht für den Flugbetrieb. Werte typisch für einen A321neo mit 89 t MTOM, nicht aus dem Flughandbuch. Regeln nach CS-25.107–.125 und CAT.POL.A.205–.235. Höhen im Climb-Teil 5-fach gestreckt.
 
 ## Hochgeschwindigkeitsflug: Mach, Stosswellen, Pfeilung, Buffet
 
-`hochgeschwindigkeit/` (Seitentitel «High-Speed Flight: Mach, Shock Waves & Swept Wings», auf Englisch) zeigt den Hochgeschwindigkeitsflug für das Fach 081 Principles of Flight an der E195-E2 (Dejan, 13.12.2026). Reiter Lessons · Mach · Shock · Sweep · Buffet.
+`hochgeschwindigkeit/` (Seitentitel «High-Speed Flight: Mach, Shock Waves & Swept Wings», auf Englisch) zeigt den Hochgeschwindigkeitsflug für das Fach 081 Principles of Flight am A321neo (Dejan, 13.12.2026). Reiter Lessons · Mach · Shock · Sweep · Buffet.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/hochgeschwindigkeit](https://djsunji.github.io/3dshizzl/hochgeschwindigkeit/)
 
-- Reiter Mach: E195-E2 über einer Wolkendecke mit den Druckwellen, die sie aussendet (waagrecht und senkrecht), von M 0.2 bis M 1.6 (über M 1 der Machkegel, nur als Begriff). Höhe und Temperaturabweichung einstellbar; oben rechts TAS, IAS, Aussentemperatur, Schallgeschwindigkeit. Steigflug mit 290 kt und M 0.78 und Sinkflug zurück, mit der Übergangshöhe (crossover); Diagramme Schallgeschwindigkeit über der Höhe und IAS/Mach im Steigflug
+- Reiter Mach: A321neo über einer Wolkendecke mit den Druckwellen, die sie aussendet (waagrecht und senkrecht), von M 0.2 bis M 1.6 (über M 1 der Machkegel, nur als Begriff). Höhe und Temperaturabweichung einstellbar; oben rechts TAS, IAS, Aussentemperatur, Schallgeschwindigkeit. Steigflug mit 290 kt und M 0.78 und Sinkflug zurück, mit der Übergangshöhe (crossover); Diagramme Schallgeschwindigkeit über der Höhe und IAS/Mach im Steigflug
 - Reiter Shock: Flügelstück im Schnitt mit der örtlichen Machzahl als Farbe, Schalllinie, Überschallgebiet, Verdichtungsstoss oben und unten, abgelöster Strömung, Druckpfeilen und Druckpunkt. Normales oder überkritisches Profil, Machzahl, Anstellwinkel, Wirbelgeneratoren. Ansicht «Aircraft: Mach tuck» mit wanderndem Druckpunkt und Mach-Trimmung. Diagramme örtliche Machzahl entlang der Sehne und Widerstandsanstieg (Mcrit, MDD)
-- Reiter Sweep: zwei E195-E2 mit demselben Profil, links mit geschertem geradem Flügel, rechts mit Pfeilflügel nach Regler; M · cos Λ, Querströmung, Wollfäden im Langsamflug (gepfeilt reisst aussen zuerst ab); Pfeilung der E195-E2 per Knopf
-- Reiter Buffet: Buffet-Grenzen als grosse Tafel mit der E195-E2 (Low- und High-speed buffet, Coffin corner, FL 410, MMO 0.82); Masse, Querneigung, Schwerpunkt und eine Böe verschieben die Grenzen. Diagramm CL nötig und CL bei Buffet-Beginn
+- Reiter Sweep: zwei A321neo mit demselben Profil, links mit geschertem geradem Flügel, rechts mit Pfeilflügel nach Regler; M · cos Λ, Querströmung, Wollfäden im Langsamflug (gepfeilt reisst aussen zuerst ab); Pfeilung des A321neo per Knopf
+- Reiter Buffet: Buffet-Grenzen als grosse Tafel mit dem A321neo (Low- und High-speed buffet, Coffin corner, FL 391, MMO 0.82); Masse, Querneigung, Schwerpunkt und eine Böe verschieben die Grenzen. Diagramm CL nötig und CL bei Buffet-Beginn
 - 21 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage
 
 ### Bauen
 
-Die Quellen liegen in `hochgeschwindigkeit/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Normatmosphäre, Mach/IAS, Stossgleichungen, Profilmodell, Pfeilung, Buffet-Grenzen, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild, Himmel, Wolken, Farbskala; `30-flugzeug.js` E195-E2, Druckwellen, Farben auf dem Flügel, Mach tuck; `40-profil.js` Flügelschnitt; `50-pfeilung.js`; `55-grenzen.js` Buffet-Tafel; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
+Die Quellen liegen in `hochgeschwindigkeit/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Normatmosphäre, Mach/IAS, Stossgleichungen, Profilmodell, Pfeilung, Buffet-Grenzen, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild, Himmel, Wolken, Farbskala; `30-flugzeug.js` A321neo, Druckwellen, Farben auf dem Flügel, Mach tuck; `40-profil.js` Flügelschnitt; `50-pfeilung.js`; `55-grenzen.js` Buffet-Tafel; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
 
 ```sh
 node hochgeschwindigkeit/src/build.js
 ```
 
-schneidet die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprofil/src/e195-auszug.js`).
+schneidet die Aussenhaut des A321neo aus `a321neo/src/js/` aus (mit `a321neo/src/a321-auszug.js`).
 
 ### Hinweis
 
-Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindigkeit 38,95 √T kt, Stossgleichungen exakt (normaler Stoss). Die örtliche Machzahl am Profil kommt aus einem einfachen Modell (Prandtl-Glauert/Kármán-Tsien mit vorgegebener Druckverteilung), Mcrit und MDD sind typische Werte, keine Messungen. Pfeilung: einfache Theorie M · cos Λ und eine grobe Kurve für echte Flügel. Buffet-Grenzen der E195-E2 geschätzt aus Flügelfläche 103 m², Masse bis 62,5 t (EASA TCDS IM.A.071) und einer typischen CL-Buffet-Kurve; MMO 0.82, höchste Flughöhe FL 410. Für echte Werte gilt das Flughandbuch. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindigkeit 38,95 √T kt, Stossgleichungen exakt (normaler Stoss). Die örtliche Machzahl am Profil kommt aus einem einfachen Modell (Prandtl-Glauert/Kármán-Tsien mit vorgegebener Druckverteilung), Mcrit und MDD sind typische Werte, keine Messungen. Pfeilung: einfache Theorie M · cos Λ und eine grobe Kurve für echte Flügel. Buffet-Grenzen des A321neo geschätzt aus Flügelfläche 122,6 m², Masse bis 97 t und einer typischen CL-Buffet-Kurve; MMO 0.82, höchste Flughöhe FL 410. Für echte Werte gilt das Flughandbuch. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
