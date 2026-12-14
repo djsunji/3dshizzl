@@ -538,3 +538,29 @@ schneidet die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprof
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindigkeit 38,95 √T kt, Stossgleichungen exakt (normaler Stoss). Die örtliche Machzahl am Profil kommt aus einem einfachen Modell (Prandtl-Glauert/Kármán-Tsien mit vorgegebener Druckverteilung), Mcrit und MDD sind typische Werte, keine Messungen. Pfeilung: einfache Theorie M · cos Λ und eine grobe Kurve für echte Flügel. Buffet-Grenzen der E195-E2 geschätzt aus Flügelfläche 103 m², Masse bis 62,5 t (EASA TCDS IM.A.071) und einer typischen CL-Buffet-Kurve; MMO 0.82, höchste Flughöhe FL 410. Für echte Werte gilt das Flughandbuch. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Instrumentenverfahren: Warteschleife, SID, STAR und Anflug
+
+`verfahren/` (Seitentitel «Instrument Procedures: Holding, SID, STAR & Approach», auf Englisch) zeigt Instrumentenverfahren für die Fächer 010 Air Law, 033 Flight Planning und 062 Radio Navigation im echten Gelände um Zürich (Dejan, 14.12.2026). Die E195-E2 fliegt die Verfahren. Reiter Lessons · Hold · SID/STAR · Approach · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/verfahren](https://djsunji.github.io/3dshizzl/verfahren/)
+
+- Reiter Hold: Warteschleife über dem VOR/DME RDY (Anflugkurs 222°, 7000 ft). Kurs beim Ankommen wählbar, die drei Sektoren leuchten auf und die E195-E2 fliegt das passende Einflugverfahren (direkt, parallel, versetzt). Rechts- oder Linkskurven, 7000 ft (1 min) oder FL150 (1,5 min), Wind mit dreifachem Vorhaltewinkel und angepasster Abflugzeit. Schutzraum mit 984 ft und 5-NM-Puffer, tiefste Wartehöhe aus dem Gelände
+- Reiter SID/STAR: Abflug von Piste 28 mit Hindernisfläche 2,5 % ab 16 ft über dem Pistenende, 3,3 % und dem höheren Gradienten bis zu einer Höhe (SID mit Linkskurve oder gerade über die Lägern), Kurve nicht unter 394 ft über dem Pistenende. STAR von FL150 nach RDY mit Höhen- und Geschwindigkeitsbeschränkungen. Höhenprofil und Karte
+- Reiter Approach: ILS oder LOC auf Piste 14 mit Anfangs-, Zwischen- und Endanflug als Wannen (Haupt- und Nebenzone, MOC 984/492/246 ft), Stufenfix, DA und MDA, CDFA, Landung oder Fehlanflug mit 2,5 %. Mindestsektorhöhen 25 NM
+- 17 Lektionen in drei Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `verfahren/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Kurven, Wartesektoren und der Flug in der Warteschleife mit Wind, auch mit `node` prüfbar; `10-basis.js` Gelände, Piste, Wegpunkte, Zustand; `20-szene.js` Bild, Himmel, Gelände; `30-objekte.js` E195-E2, Schutzräume, Sektoren, MSA; `40-flug.js` alle Flüge und Mindesthöhen aus dem Gelände; `45-lage.js` Bild der Lage; `50-anzeige.js` Beschriftungen, Karte, Profile; `60-lektionen.js`; `70-start.js` Zeit, Kameras, Bedienung).
+
+```sh
+node verfahren/src/build.js
+node verfahren/src/pruefen.js
+```
+
+`build.js` fügt alles zu `verfahren/index.html` zusammen und schneidet die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprofil/src/e195-auszug.js`). Gelände und Luftbild kommen zur Laufzeit aus `luftraum/` (`zh-data.js`, `zh-aerial.webp`, `zh-airport.webp`). `pruefen.js` prüft die Sektorgrenzen und fliegt die Warteschleife für alle Kurse und mehrere Winde.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Die Verfahren (Warteschleife RDY, STAR LUNOR 1R, SID TOLVA 1W, Anflüge auf Piste 14) sind für den Unterricht erfunden; die echten Karten stehen im Schweizer AIP. Mindesthöhen und Gradienten sind aus dem Geländemodell mit den Werten aus PANS-OPS (ICAO Doc 8168) gerechnet, die Flächen aber vereinfacht (Warteraum als runde Form, ILS-Flächen als eine schiefe Ebene, ohne Gebäude und Masten). Gelände und Luftbild © swisstopo. Höhen im Bild 3-fach gestreckt.
