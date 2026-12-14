@@ -38,7 +38,17 @@ const pathFt = x => profFt(x) + 300;
 
 /* ---------- Gelände-Netz ---------- */
 const TERR = group(scene);
-const terrMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, envMapIntensity: 0.22 });
+// feine Körnung als Bild (wiederholt), damit Wiesen, Wald und Fels nicht flächig wirken
+function grainTex() {
+  const N = 256, { c, g, t } = canvasTex(N, N), im = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const v = 0.55 * vnoise(x / 9, y / 9) + 0.3 * vnoise(x / 3.5 + 40, y / 3.5) + 0.15 * hash2(x, y), q = Math.round(255 * (0.8 + 0.24 * v)), i = (y * N + x) * 4;
+    im.data[i] = im.data[i + 1] = im.data[i + 2] = Math.min(255, q); im.data[i + 3] = 255;
+  }
+  // nahtlos: Ränder weich überblenden
+  g.putImageData(im, 0, 0); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(22, 14); t.needsUpdate = true; return t;
+}
+const terrMat = new T.MeshStandardMaterial({ vertexColors: true, map: grainTex(), roughness: 0.95, metalness: 0, envMapIntensity: 0.22 });
 (function buildTerrain() {
   const nx = 260, nz = 160, geo = new T.PlaneGeometry(GX1 - GX0, GZ1 - GZ0, nx, nz); geo.rotateX(-Math.PI / 2);
   const p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new T.Color();
@@ -55,12 +65,31 @@ const terrMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95
   }
   geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.computeVertexNormals();
   mesh(geo, terrMat, TERR);
-  // Seitenwände des Blocks
-  const wall = new T.MeshStandardMaterial({ color: new T.Color('#5a4a3c'), roughness: 1, envMapIntensity: 0.2 }), wallTop = [];
-  const side = (pts) => { const pos = [], idx = []; pts.forEach(([x, z], k) => { pos.push(x, Y(hFt(x, z)), z, x, -0.25, z); if (k) { const a = (k - 1) * 2; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = mesh(g, wall, TERR); m.material.side = T.DoubleSide; };
-  const N = 200; const L = (a, b) => [...Array(N + 1)].map((_, k) => [a[0] + (b[0] - a[0]) * k / N, a[1] + (b[1] - a[1]) * k / N]);
+  // Seitenwände des Blocks: Gesteinsschichten (im Gebirge verfaltet), oben eine dunkle Bodenschicht
+  const strata = (() => {
+    const { c, g, t } = canvasTex(512, 1024); let q = 0; const rr = (a, b) => a + (b - a) * hash2(q++ * 0.731, 5.3), rnd = { r: () => hash2(q++ * 0.913, 8.1) };
+    const cols = ['#8b7a66', '#a8957a', '#7a6a5a', '#b9a888', '#6c5f55', '#9c8670', '#82786f', '#a99a86', '#5f564f', '#8f8276', '#6f6661', '#7d756f'];
+    let y = 0, k = 0; while (y < 1024) { const h = rr(26, 90); g.fillStyle = cols[k++ % cols.length]; g.fillRect(0, y, 512, h + 1); y += h; }
+    for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${rnd.r() < 0.5 ? '255,255,255' : '0,0,0'},${rr(0.03, 0.09)})`; g.fillRect(rr(0, 512), rr(0, 1024), rr(6, 40), rr(1, 3)); }
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.needsUpdate = true; return t;
+  })();
+  const wall = new T.MeshStandardMaterial({ map: strata, color: new T.Color('#ffffff'), roughness: 1, envMapIntensity: 0.2, side: T.DoubleSide });
+  const soil = new T.MeshStandardMaterial({ color: new T.Color('#4b3b2d'), roughness: 1, envMapIntensity: 0.15, side: T.DoubleSide });
+  const side = (pts) => {
+    const pos = [], uv = [], idx = [], sp = [], si = []; let run = 0;
+    pts.forEach(([x, z], k) => {
+      if (k) run += Math.hypot(x - pts[k - 1][0], z - pts[k - 1][1]);
+      const top = Y(hFt(x, z)), fold = 0.06 * Math.sin(run * 0.5) * (0.3 + mtn(x)) + 0.12 * mtn(x) * mtn(x);
+      pos.push(x, top - 0.05, z, x, -0.25, z); uv.push(run / 9, 1 - (top - 0.05 + 0.25) / 7 + fold, run / 9, 1 + 0.25 / 7 - 0.25 / 7 + fold);
+      sp.push(x, top + 0.002, z, x, top - 0.06, z);
+      if (k) { const a = (k - 1) * 2; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); si.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
+    });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); mesh(g, wall, TERR);
+    const g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.Float32BufferAttribute(sp, 3)); g2.setIndex(si); g2.computeVertexNormals(); mesh(g2, soil, TERR);
+  };
+  const N = 260; const L = (a, b) => [...Array(N + 1)].map((_, k) => [a[0] + (b[0] - a[0]) * k / N, a[1] + (b[1] - a[1]) * k / N]);
   side(L([GX0, GZ1], [GX1, GZ1])); side(L([GX0, GZ0], [GX1, GZ0])); side(L([GX0, GZ0], [GX0, GZ1])); side(L([GX1, GZ0], [GX1, GZ1]));
-  mesh(new T.BoxGeometry(GX1 - GX0, 0.02, GZ1 - GZ0), wall, TERR, [0, -0.25, 0]);
+  mesh(new T.BoxGeometry(GX1 - GX0, 0.02, GZ1 - GZ0), soil, TERR, [0, -0.25, 0]);
   // Seen
   const water = new T.MeshStandardMaterial({ color: new T.Color('#2f5f8f'), roughness: 0.5, metalness: 0.05, envMapIntensity: 0.45 });
   for (const Lk of LAKES) { const g = new T.CircleGeometry(1, 64); g.rotateX(-Math.PI / 2); const m = mesh(g, water, TERR, [Lk.x, Y(Lk.ft) + 0.004, Lk.z]); m.scale.set(Lk.a * 1.12, 1, Lk.b * 1.12); m.rotation.y = -Lk.r; }
@@ -75,6 +104,20 @@ const terrMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95
     im.count = k; TERR.add(im);
   };
   houses(-17.2, 6.4, 160, 1.4); houses(14.2, -0.6, 320, 2);
+  // Wald: kleine Nadelbäume (Kegel) im Waldgürtel am Hang und in Waldstücken der Ebenen
+  const treeGeo = new T.ConeGeometry(1, 1, 6); treeGeo.translate(0, 0.5, 0);
+  const NT = 5200, trees = new T.InstancedMesh(treeGeo, new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9, envMapIntensity: 0.15 }), NT), o = new T.Object3D(), tc = new T.Color();
+  let k = 0;
+  for (let i = 0; i < 60000 && k < NT; i++) {
+    const x = GX0 + 0.3 + hash2(i * 0.37, 1.1) * (GX1 - GX0 - 0.6), z = GZ0 + 0.3 + hash2(2.3, i * 0.53) * (GZ1 - GZ0 - 0.6), h = hFt(x, z), n = fbm(x * 0.9, z * 0.9, 3);
+    if (LAKES.some(Lk => lakeIn(Lk, x, z) < 1.6) || Math.hypot(x - 14.2, z + 0.6) < 2.2 || Math.hypot(x + 17.2, z - 6.4) < 1.6) continue;
+    const sl = Math.abs(hFt(x + 0.15, z) - hFt(x - 0.15, z)) + Math.abs(hFt(x, z + 0.15) - hFt(x, z - 0.15));
+    const belt = h > 3600 + n * 900 && h < 6000 + (n - 0.5) * 1200 && sl < 1500, patch = h < 3600 && smooth(fbm(x * 1.7 + 5, z * 1.7, 3), 0.52, 0.66) > 0.5;
+    if (!belt && !patch) continue;
+    const s = 0.045 + hash2(i, 7.7) * 0.035; o.position.set(x, Y(h) - 0.01, z); o.scale.set(s, s * (2.6 + hash2(i, 3.1)), s); o.updateMatrix(); trees.setMatrixAt(k, o.matrix);
+    tc.set('#2c4a26').lerp(new T.Color('#46682f'), hash2(i, 9.9)).multiplyScalar(belt ? 0.9 : 1); trees.setColorAt(k, tc); k++;
+  }
+  trees.count = k; trees.instanceColor.needsUpdate = true; TERR.add(trees);
 })();
 
 /* ---------- Beschriftungen der Landschaft ---------- */

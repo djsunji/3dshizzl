@@ -2,18 +2,33 @@
 // Jeder Ballen hat einen «Auftritt» aRev (0…1): mit uProg wachsen die Ballen der Reihe nach, so entsteht eine Wolke im Ablauf.
 // Dazu Niederschlag (Regen unter, Schnee über der Nullgradgrenze), Cirrus als Faserstreifen und die zehn Wolkengattungen.
 const PUFF_GEO = new T.IcosahedronGeometry(1, 3);
-const PUFF_VS = `attribute float aShade; attribute float aRev; uniform float uProg; varying vec3 vN; varying vec3 vW; varying float vSh; varying float vA;
-void main(){ float g = smoothstep(aRev, aRev + 0.07, uProg); vec4 w = modelMatrix * instanceMatrix * vec4(position * max(g, 0.001), 1.0);
+// Rauschen (3D-Wertrauschen) für unregelmässige Ränder: Ballen werden beulig, der Rand franst aus
+const NOISE_GL = `float h3(vec3 p){ p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`;
+const PUFF_VS = `attribute float aShade; attribute float aRev; uniform float uProg; uniform float uT; varying vec3 vN; varying vec3 vW; varying float vSh; varying float vA;
+${NOISE_GL}
+void main(){ float g = smoothstep(aRev, aRev + 0.07, uProg); vec3 seed = instanceMatrix[3].xyz * 1.7;
+  float b = n3(position * 2.1 + seed + vec3(0.0, uT * 0.05, 0.0)) * 0.65 + n3(position * 4.7 + seed.zxy) * 0.35;
+  vec3 pos = position * (0.86 + 0.32 * b);
+  vec4 w = modelMatrix * instanceMatrix * vec4(pos * max(g, 0.001), 1.0);
   vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal); vW = w.xyz; vSh = aShade; vA = g; gl_Position = projectionMatrix * viewMatrix * w; }`;
-const PUFF_FS = `uniform vec3 uSun; uniform float uDark; uniform float uOp; uniform vec3 uTint; varying vec3 vN; varying vec3 vW; varying float vSh; varying float vA;
-void main(){ vec3 n = normalize(vN), v = normalize(cameraPosition - vW); float ndl = dot(n, uSun);
-  float lit = 0.7 + 0.28 * max(ndl, 0.0) + 0.08 * ndl; vec3 c = uTint * lit * mix(0.6, 1.03, vSh);
+const PUFF_FS = `uniform vec3 uSun; uniform float uDark; uniform float uOp; uniform vec3 uTint; uniform float uFlash; varying vec3 vN; varying vec3 vW; varying float vSh; varying float vA;
+${NOISE_GL}
+void main(){ vec3 n = normalize(vN), v = normalize(cameraPosition - vW); float ndl = dot(n, uSun), nv = abs(dot(n, v));
+  float lit = 0.68 + 0.3 * max(ndl, 0.0) + 0.08 * ndl;
+  vec3 base = mix(vec3(0.62, 0.67, 0.76), vec3(1.04, 1.03, 1.0), smoothstep(0.0, 0.85, vSh));
+  vec3 c = uTint * lit * base;
+  float rim = pow(1.0 - nv, 3.0); c += vec3(1.0, 0.96, 0.88) * rim * (0.12 + 0.45 * max(dot(-v, uSun), 0.0)) * (1.0 - uDark);
   c = mix(c, c * vec3(0.34, 0.38, 0.52), uDark);
-  float a = uOp * vA * smoothstep(0.02, 0.85, abs(dot(n, v)));
+  c += vec3(0.72, 0.78, 1.0) * uFlash * (1.1 - vSh * 0.5);
+  float nz = n3(vW * 3.1) * 0.6 + n3(vW * 7.3) * 0.4;
+  float a = uOp * vA * smoothstep(0.04, 0.75, nv * (0.7 + 0.6 * nz));
   gl_FragColor = vec4(c, a); }`;
 const puffMats = [];
 function puffMat(tint, op) {
-  const m = new T.ShaderMaterial({ uniforms: { uSun: { value: SUN }, uDark: { value: 0 }, uOp: { value: op === undefined ? 0.92 : op }, uTint: { value: new T.Color(tint || '#ffffff') }, uProg: { value: 1 } },
+  const m = new T.ShaderMaterial({ uniforms: { uSun: { value: SUN }, uDark: { value: 0 }, uOp: { value: op === undefined ? 0.92 : op }, uTint: { value: new T.Color(tint || '#ffffff') }, uProg: { value: 1 }, uT: { value: 0 }, uFlash: { value: 0 } },
     vertexShader: PUFF_VS, fragmentShader: PUFF_FS, transparent: true, depthWrite: false });
   puffMats.push(m); return m;
 }
@@ -35,7 +50,7 @@ const rr = (a, b) => a + (b - a) * rnd.r();
 function cuPuffs(out, x, z, yb, yt, w, o) {
   o = o || {}; const H = Math.max(0.3, yt - yb), lay = Math.max(2, Math.round(H / (o.step || 0.55)));
   for (let i = 0; i <= lay; i++) {
-    const u = i / lay, y = yb + H * u, rad = w * (o.tower ? 0.5 * (1 - 0.25 * u) : 0.55 * Math.sqrt(Math.max(0.05, 1 - Math.pow(u, 2.2))) + 0.12);
+    const u = i / lay, y = yb + H * u, rad = w * (o.tower ? 0.5 * (1 - 0.25 * u) * (1 + 0.1 * Math.sin(u * 17 + x)) : 0.55 * Math.sqrt(Math.max(0.05, 1 - Math.pow(u, 2.2))) + 0.12);
     const n = Math.max(1, Math.round(rad * 3.2));
     for (let k = 0; k < n; k++) {
       const a = k / n * TAU + rr(0, 0.6), r = rad * rr(0.25, 0.75), pr = Math.max(0.28, rad * rr(0.45, 0.7));
@@ -71,8 +86,12 @@ function layerPuffs(out, x0, x1, z0, z1, yb, yt, o) {
 // Punkte fallen in einem Kasten; über uZero (Bild-y der Nullgradgrenze) weiss als Schnee, darunter blaugrau als Regen
 const PRECIP_VS = `attribute float aR; uniform float uT; uniform float uTop; uniform float uBot; uniform float uZero; uniform float uS; varying float vSnow; varying float vF;
 void main(){ float h = uTop - uBot; float y = uTop - mod(position.y + uT * mix(1.6, 5.0, aR), h); vec3 p = vec3(position.x + sin(uT * 0.7 + aR * 9.0) * 0.08, y, position.z);
-  vSnow = step(uZero, y); vF = smoothstep(uBot, uBot + 0.3, y) * smoothstep(uTop, uTop - 0.3, y); vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = uS * mix(1.0, 1.6, vSnow) / -mv.z * 40.0; gl_Position = projectionMatrix * mv; }`;
-const PRECIP_FS = `uniform float uDark; varying float vSnow; varying float vF; void main(){ vec2 q = gl_PointCoord - 0.5; if (length(q) > 0.5) discard; vec3 c = mix(vec3(0.42, 0.55, 0.72), vec3(1.0), vSnow); c = mix(c, c * 0.7, uDark); gl_FragColor = vec4(c, vF * mix(0.75, 0.95, vSnow)); }`;
+  vSnow = step(uZero, y); vF = smoothstep(uBot, uBot + 0.3, y) * smoothstep(uTop, uTop - 0.3, y); vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_PointSize = uS * mix(3.6, 1.7, vSnow) / -mv.z * 40.0; gl_Position = projectionMatrix * mv; }`;
+// Regen als feine schräge Striche, Schnee als runde Flocken
+const PRECIP_FS = `uniform float uDark; varying float vSnow; varying float vF; void main(){ vec2 q = gl_PointCoord - 0.5; float a;
+  if (vSnow > 0.5) { if (length(q) > 0.5) discard; a = smoothstep(0.5, 0.2, length(q)) * 0.95; }
+  else { float x = q.x + q.y * 0.18; if (abs(x) > 0.09) discard; a = (1.0 - abs(x) / 0.09) * smoothstep(0.5, -0.1, q.y) * smoothstep(-0.5, -0.3, q.y) * 0.8; }
+  vec3 c = mix(vec3(0.5, 0.62, 0.78), vec3(1.0), vSnow); c = mix(c, c * 0.75, uDark); gl_FragColor = vec4(c, vF * a); }`;
 function precip(n) {
   const g = new T.BufferGeometry(), p = new Float32Array(n * 3), r = new Float32Array(n);
   g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('aR', new T.BufferAttribute(r, 1));
@@ -89,6 +108,32 @@ function precip(n) {
 }
 const precipAll = [];
 themeHooks.push(d => precipAll.forEach(p => { p.material.uniforms.uDark.value = d ? 1 : 0; }));
+
+/* ---------- Blitze im Cumulonimbus ---------- */
+// Quellen liefern src() → { x, z, yb, r, mat } oder null; ein Blitz zuckt alle paar Sekunden, die Wolke leuchtet dabei auf
+const BOLT = tubes(2.2), BOLT_G = tubes(8); BOLT.renderOrder = 7; BOLT_G.renderOrder = 6; BOLT.visible = BOLT_G.visible = false; scene.add(BOLT, BOLT_G);
+const BOLT_SRC = [];
+let boltNext = 0, boltEnd = 0, boltCur = null;
+const mr = (a, b) => a + (b - a) * Math.random();
+function boltPath(q) {
+  const an = mr(0, TAU), rq = q.r * mr(0.8, 1.05); let x = q.x + Math.cos(an) * rq, z = q.z + Math.sin(an) * rq, y = q.yb; const L = [], main = [], st = Math.max(0.12, (y - Y(hFt(x, z))) / 13);
+  main.push(V(x, y, z));
+  for (let i = 0; i < 80 && y > Y(hFt(x, z)); i++) {
+    y -= st * mr(0.6, 1.3); x += mr(-0.6, 0.6) * st; z += mr(-0.6, 0.6) * st; main.push(V(x, Math.max(y, Y(hFt(x, z))), z));
+    if (Math.random() < 0.22) { const b = [main[main.length - 1].clone()]; let bx = x, by = y, bz = z; const dx = mr(-0.4, 0.4), dz = mr(-0.4, 0.4); for (let k = 0; k < 5; k++) { by -= st * mr(0.4, 0.9); bx += (dx + mr(-0.15, 0.15)) * st * 2; bz += (dz + mr(-0.15, 0.15)) * st * 2; b.push(V(bx, by, bz)); } L.push({ p: b, c: '#ffffff', a: 0.85, a1: 0.1 }); }
+  }
+  L.unshift({ p: main, c: '#ffffff', a: 1 }); return L;
+}
+function boltGlow(L) { return L.map(l => Object.assign({}, l, { c: '#8b7dff', a: (l.a || 1) * 0.4, a1: (l.a1 === undefined ? l.a : l.a1) * 0.4 })); }
+function boltTick(now) {
+  const act = BOLT_SRC.map(f => f()).filter(Boolean), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const m of puffMats) m.uniforms.uFlash.value = 0;
+  if (!act.length || still) { BOLT.visible = BOLT_G.visible = false; boltCur = null; return; }
+  if (now > boltNext) { boltCur = act[Math.floor(Math.random() * act.length)]; const bp = boltPath(boltCur); tubeGeo(bp, BOLT.geometry); tubeGeo(boltGlow(bp), BOLT_G.geometry); boltEnd = now + 320; boltNext = now + mr(1800, 5200); }
+  const on = now < boltEnd && boltCur && act.some(q => q.mat === boltCur.mat), u = on ? (boltEnd - now) / 320 : 0;
+  const fl = on ? (u > 0.6 ? 1 : u > 0.42 ? 0.15 : u > 0.2 ? 0.8 : 0.1) : 0;
+  BOLT.visible = BOLT_G.visible = fl > 0.5; if (on && boltCur.mat) boltCur.mat.uniforms.uFlash.value = fl * 0.5;
+}
 
 /* ---------- Faserwolken (Cirrus) und Schleier (Cirrostratus) als Bild auf Flächen ---------- */
 function fiberTex(seed, veil) {
@@ -156,6 +201,7 @@ const GAL = group(scene), GAL_M = {};
     G.lbl = label(G.n + ' (' + G.a + ')', G.et, G.c, () => V(x, yt + 0.5, z), () => S.mode === 'clouds' && (S.genus === 'all' || S.genus === G.k), 3);
   }
 })();
+BOLT_SRC.push(() => S.mode === 'clouds' && (S.genus === 'all' || S.genus === 'cb') ? { x: -20, z: 1, yb: Y(4300), r: 3.4, mat: GAL_M.cb.userData.mat } : null);
 // gewählte Gattung hervorheben, die anderen blass
 function galleryFocus() {
   for (const G of GENERA) {

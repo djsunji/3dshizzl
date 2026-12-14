@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const here = __dirname, repo = path.join(here, '..', '..');
 const page = fs.readFileSync(path.join(here, 'page.html'), 'utf8');
 const parts = fs.readdirSync(path.join(here, 'js')).filter(f => /^\d\d-.*\.js$/.test(f)).sort();
-const dbg = process.env.DEBUG ? '\nwindow.__A = { S, act, setMode, go, setTime, refresh, sample, get MD() { return MD; }, LESSONS, openLesson: k => LES.open(k, 0), camera, controls, renderer, scene };' : '';
+const dbg = process.env.DEBUG ? '\nwindow.__A = { forceBolt: () => { boltNext = 0; }, holdBolt: () => { boltEnd = performance.now() + 1e5; boltNext = boltEnd; }, BOLT, S, act, setMode, go, setTime, refresh, sample, get MD() { return MD; }, LESSONS, openLesson: k => LES.open(k, 0), camera, controls, renderer, scene };' : '';
 const js = '(function () {\n"use strict";\n' + parts.map(f => '/* ---- ' + f + ' ---- */\n' + fs.readFileSync(path.join(here, 'js', f), 'utf8')).join('\n') + dbg + '\n})();';
 new Function(js);
 // 05-rechnen.js endet mit einem module.exports für node: im Browser ohne Wirkung (typeof module).

@@ -4,7 +4,7 @@
 const DC = { env: '#0e1b2c', dry: '#e8590c', sat: '#16a34a', dew: '#1d6fe0', zero: '#0ea5c6', inv: '#f2a516', warm: 'rgba(224,54,75,0.16)', cold: 'rgba(29,111,224,0.13)' };
 function diagPal(board) {
   const d = isDark();
-  return { bg: board ? (d ? 'rgba(10,18,34,0.9)' : 'rgba(255,255,255,0.9)') : null, ink: d ? '#eaf1fb' : '#0e1b2c', muted: d ? '#9fb0c8' : '#5a6b80', grid: d ? 'rgba(160,185,220,0.16)' : 'rgba(14,27,44,0.09)', env: d ? '#f4f7fb' : '#0e1b2c', dot: d ? '#091327' : '#fff' };
+  return { bg: board ? (d ? 'rgba(10,18,34,0.97)' : 'rgba(255,255,255,0.97)') : null, ink: d ? '#eaf1fb' : '#0e1b2c', muted: d ? '#9fb0c8' : '#5a6b80', grid: d ? 'rgba(160,185,220,0.16)' : 'rgba(14,27,44,0.09)', env: d ? '#f4f7fb' : '#0e1b2c', dot: d ? '#091327' : '#fff' };
 }
 // Ränder in Pixeln bei Breite 640 (werden mitskaliert)
 const DM = { L: 66, R: 14, T: 14, B: 42 };

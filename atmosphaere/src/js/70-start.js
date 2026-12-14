@@ -2,10 +2,10 @@
 
 /* ---------- Teil wählen ---------- */
 const MODE_VIEWS = {
-  oro: [['all', 'Overview', 'All'], ['follow', 'Follow the parcel', 'Parcel'], ['section', 'From the side', 'Side'], ['board', 'Diagram', 'Diagram']],
-  conv: [['all', 'Overview', 'All'], ['follow', 'Follow the parcel', 'Parcel'], ['cloud', 'At the cloud', 'Cloud'], ['board', 'Diagram', 'Diagram']],
-  push: [['all', 'Overview', 'All'], ['close', 'Close up', 'Close'], ['board', 'Diagram', 'Diagram']],
-  clouds: [['all', 'All clouds', 'All'], ['low', 'Low', 'Low'], ['high', 'Medium and high', 'High'], ['focus', 'Selected cloud', 'Selected']],
+  oro: [['all', 'Overview', 'All'], ['follow', 'Follow the parcel', 'Parcel'], ['section', 'From the side', 'Side'], ['board', 'Diagram', 'Chart']],
+  conv: [['all', 'Overview', 'All'], ['follow', 'Follow the parcel', 'Parcel'], ['cloud', 'At the cloud', 'Cloud'], ['board', 'Diagram', 'Chart']],
+  push: [['all', 'Overview', 'All'], ['close', 'Close up', 'Close'], ['board', 'Diagram', 'Chart']],
+  clouds: [['all', 'All clouds', 'All'], ['low', 'Low', 'Low'], ['high', 'Medium and high', 'High'], ['focus', 'Selected cloud', 'One']],
 };
 let uiDirty = true, lastPanel = 0, lastLift = 'oro';
 function setMode(m, view) {
@@ -18,7 +18,7 @@ function setMode(m, view) {
 }
 function visibility() {
   GAL.visible = S.mode === 'clouds'; CLD.visible = S.mode === 'oro' || S.mode === 'conv';
-  BOARD.mesh.visible = S.board; levels.visible = S.mode !== 'clouds';
+  BOARD.mesh.visible = BOARD.frame.visible = BOARD.foot.visible = S.board; levels.visible = S.mode !== 'clouds';
   $('#legend').hidden = !(S.board && S.mode !== 'clouds');
   if (S.mode === 'clouds') galleryFocus();
 }
@@ -58,7 +58,7 @@ function camPose(id) {
   }
   if (S.mode === 'push') {
     if (id === 'close') return followPose();
-    const y = Y(S.h1); return far(V(GEO.xTh + 7, y, 0), V(GEO.xTh + 2, y + 4, 34));
+    const y = Y(S.h1); return far(V(GEO.xTh + 6.5, y - 0.3, 0), V(GEO.xTh - 1, y + 4.5, 44));
   }
   // Wolken
   if (id === 'low') return far(V(0, 2.5, 0), V(-3, 10, 50));
@@ -94,7 +94,7 @@ function hudHtml() {
     return row('Level', G.et) + row('Typical heights', fmt(G.h[0]) + '–' + fmt(G.h[1]) + ' ft', 0, 1) + row('Precipitation', G.p) + row('Icing', G.i, /severe/i.test(G.i) ? 'bad' : 'ok') + row('Turbulence', G.tb, /severe/i.test(G.tb) ? 'bad' : 'ok', 1);
   }
   const cu = sample(); if (!cu) return '';
-  const d = cu.t - cu.te, verdict = cu.ph === 'down' ? sgnC(d) + ': föhn air' : cu.ph === 'top' && cu.ft <= TROPO ? 'about equal: top' : cu.ft > TROPO && d > 0 ? sgnC(d) + ': overshoot' : Math.abs(d) < 0.05 ? 'same: stays' : d > 0 ? sgnC(d) + ': rises' : sgnC(d) + ': sinks';
+  const d = cu.t - cu.te, verdict = cu.ph === 'down' ? sgnC(d) + ': föhn air' : cu.ph === 'top' && cu.ft <= TROPO ? 'about equal: top' : cu.ft > TROPO && d > 0 ? sgnC(d) + ': overshoot' : Math.abs(d) < 0.05 ? 'same: stays' : d > 0 ? sgnC(d) + ': rises' : S.mode === 'oro' && cu.ph === 'up' ? sgnC(d) + ': forced up' : sgnC(d) + ': sinks';
   let h = row('Height', ftS(cu.ft)) + row('Parcel', tC1(cu.t)) + row('Surrounding air', tC1(cu.te)) + row('Parcel vs. around', verdict, d > 0.05 ? 'bad' : 'ok');
   if (S.mode === 'push') { const st = stability(lapseAt(MD.env.E, cu.ft), salr(cu.te, cu.ft)); return h + row('Parcel is', S.pSat ? 'saturated (SALR)' : 'dry (DALR 3.0)', 0, 1) + row('Layer here', st.n, /unstable/i.test(st.n) ? 'bad' : 'ok', 1); }
   h += row(cu.sat ? 'In cloud' : 'Dew point', cu.sat ? 'saturated' : tC1(cu.td) + ' · RH ' + Math.round(rhOf(cu.t, cu.td)) + ' %', 0, 1) + row('Cooling now', coolRate(cu), 0, 1);
@@ -186,6 +186,17 @@ $('#upBtn').addEventListener('click', () => act('push:1')); $('#dnBtn').addEvent
 $('#gPick').innerHTML = GENERA.map(G => `<button type="button" data-g="${G.k}" style="--c:${G.c}" title="${G.n}">${G.a}<small>${G.n}</small></button>`).join('');
 $$('#gPick [data-g]').forEach(b => b.addEventListener('click', () => act('genus:' + b.dataset.g)));
 $('#gAll').addEventListener('click', () => act('genus:all'));
+// Wolke im Bild antippen: Gattung wählen (Raycast auf die Galerie), Zeiger als Hand über einer Wolke
+const ray = new T.Raycaster(), ndc = new T.Vector2();
+function cloudAt(e) {
+  if (S.mode !== 'clouds') return null; const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, camera); const hit = ray.intersectObjects(GAL.children, true)[0]; let o = hit && hit.object;
+  while (o && o.parent !== GAL) o = o.parent; return o && o.userData.k || null;
+}
+let downAt = null;
+cv.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
+cv.addEventListener('pointerup', e => { if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return; const k = cloudAt(e); if (k) { act('genus:' + k); if (S.view !== 'focus') go('focus'); } });
+let hovT = 0; cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || performance.now() - hovT < 80) return; hovT = performance.now(); cv.style.cursor = cloudAt(e) ? 'pointer' : ''; });
 const PLAY_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 function togglePlay() { if (!S.play && S.t >= (RUNS[S.mode] || 0) - 0.05) setTime(0); S.play = !S.play; syncUi(); }
 $('#playBtn').addEventListener('click', togglePlay);
@@ -246,7 +257,7 @@ function tick(now) {
   requestAnimationFrame(tick);
   const dt = clamp((now - last) / 1000, 0, 0.1), rt = RUNS[S.mode] || 0; last = now;
   if (S.play && rt > 0) { S.t = Math.min(rt, S.t + dt); if (S.t >= rt) { S.play = false; syncUi(); } uiDirty = true; }
-  placeParcel(dt, now); dirty = true;
+  placeParcel(dt, now); boltTick(now); for (const m of puffMats) m.uniforms.uT.value = now / 1000; dirty = true;
   if (tw) {
     const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
     camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e);

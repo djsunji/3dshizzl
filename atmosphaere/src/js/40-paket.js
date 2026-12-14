@@ -62,6 +62,17 @@ const invMat = new T.MeshBasicMaterial({ color: '#f2a516', transparent: true, op
 const INV = mesh(new T.BoxGeometry(GX1 - GX0, 1, GZ1 - GZ0), invMat, PK);
 const tropMat = new T.MeshBasicMaterial({ color: '#7c8ca8', transparent: true, opacity: 0.12, depthWrite: false, side: T.DoubleSide });
 const TROP = mesh(new T.PlaneGeometry(GX1 - GX0 + 26, GZ1 - GZ0), tropMat, PK, [6, Y(TROPO), 0], [-Math.PI / 2, 0, 0]);
+// Luftsäule beim Auslenken: Farbe nach der Temperatur der Umgebung (rot warm, blau kalt), mit Höhenmassstab
+const colGeo = new T.CylinderGeometry(1.25, 1.25, 1, 48, 60, true); colGeo.translate(0, 0.5, 0);
+colGeo.setAttribute('color', new T.BufferAttribute(new Float32Array(colGeo.attributes.position.count * 3), 3));
+const COLUMN = mesh(colGeo, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide }), PK, [GEO.xTh, 0, GEO.zTh]);
+const tempCol = (t, c) => { const u = clamp((t + 30) / 60, 0, 1); return c.set('#2f6fe0').lerp(new T.Color('#f2f4f7'), clamp(u * 2, 0, 1)).lerp(new T.Color('#e0364b'), clamp(u * 2 - 1, 0, 1)); };
+function paintColumn() {
+  const y0 = Y(hFt(GEO.xTh, GEO.zTh)), y1 = Y(20000), p = colGeo.attributes.position, c = colGeo.attributes.color, tc = new T.Color();
+  COLUMN.position.y = y0; COLUMN.scale.y = y1 - y0;
+  for (let i = 0; i < p.count; i++) { const ft = FTof(y0 + p.getY(i) * (y1 - y0)); tempCol(MD.env.at(ft), tc); c.setXYZ(i, tc.r, tc.g, tc.b); }
+  c.needsUpdate = true;
+}
 // Thermik: warmer Fleck am Boden und aufsteigende Bläschen
 const HOT = mesh(new T.CircleGeometry(1.3, 48), new T.MeshBasicMaterial({ color: '#ff8a3d', transparent: true, opacity: 0.45, depthWrite: false }), PK, [GEO.xTh, Y(hFt(GEO.xTh, GEO.zTh)) + 0.02, GEO.zTh], [-Math.PI / 2, 0, 0]);
 const BUB = dots(160, 6); PK.add(BUB);
@@ -122,6 +133,12 @@ function buildClouds() {
   if (list.length) { cldMat = puffMat('#ffffff', 0.93); CLD.add(puffs(list, cldMat)); cldMat.uniforms.uDark.value = isDark() ? 1 : 0; }
   if (cldPr) cldPr.material.uniforms.uDark.value = isDark() ? 1 : 0;
 }
+BOLT_SRC.push(() => {
+  if (!cldMat || !MD || !MD.R) return null; const R = MD.R, s = runS();
+  if (S.mode === 'oro' && R.free > 25000 && s > 0.8) return { x: 1.2, z: 0, yb: Y(12500), r: 4.6, mat: cldMat };
+  if (S.mode === 'conv' && R.kind === 'cb' && s > 0.82) return { x: GEO.xTh, z: GEO.zTh, yb: Y(R.base) + 0.2, r: 3.6, mat: cldMat };
+  return null;
+});
 // Linien der Wolkenbasis und Nullgradgrenze (gestrichelte Rahmen um den Block), Dunst und Inversion
 function rectAt(y, c, a, dash) { return { p: [V(GX0, y, GZ0), V(GX1, y, GZ0), V(GX1, y, GZ1), V(GX0, y, GZ1)], c, a, dash, closed: true }; }
 function buildLevels() {
@@ -136,12 +153,24 @@ function buildLevels() {
   TROP.visible = S.mode === 'conv' || S.mode === 'clouds';
   HOT.visible = S.mode === 'conv'; HOT.material.opacity = 0.12 + S.heat * 0.09;
   WIND.visible = S.mode === 'oro';
+  COLUMN.visible = S.mode === 'push'; if (COLUMN.visible) paintColumn();
+  if (S.mode === 'push') { // Höhenmassstab neben der Säule, alle 1000 ft ein Strich
+    const x = GEO.xTh - 1.6, z = GEO.zTh + 1.25, y0 = Y(hFt(GEO.xTh, GEO.zTh));
+    L.push({ p: [V(x, y0, z), V(x, Y(20000), z)], c: '#5a6b80', a: 0.7 });
+    for (let f = 2000; f <= 20000; f += 1000) L.push({ p: [V(x, Y(f), z), V(x + (f % 5000 ? 0.3 : 0.6), Y(f), z)], c: '#5a6b80', a: 0.8 });
+    tubeGeo(L, levels.geometry);
+  }
 }
 
 /* ---------- Diagramm-Tafel im Bild ---------- */
 const BOARD = { x0: 27.5, cv: null, tex: null, mesh: null, key: '' };
 const boardMat = new T.MeshBasicMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide });
 BOARD.mesh = mesh(new T.PlaneGeometry(1, 1), boardMat, scene);
+// Rahmen hinter der Tafel und ein Fuss, damit sie wie ein Schild neben dem Gelände steht
+const frameMat = mStd('#dfe6ef', { roughness: 0.6, metalness: 0.2, envMapIntensity: 0.4 });
+BOARD.frame = mesh(new T.BoxGeometry(1, 1, 1), frameMat, scene);
+BOARD.foot = mesh(new T.BoxGeometry(1, 1, 1), frameMat, scene);
+themeHooks.push(d => frameMat.color.set(d ? '#24324a' : '#dfe6ef'));
 function diagSpec() {
   const cu = sample(), R = MD.R;
   if (S.mode === 'clouds') return null;
@@ -178,6 +207,8 @@ function drawBoard() {
     const k = W / 640, plotH = H - (DM.T + DM.B) * k, hw = Y(fMax) * H / plotH, ww = hw * W / H;
     BOARD.mesh.scale.set(ww, hw, 1); BOARD.mesh.position.set(BOARD.x0 + ww / 2, hw / 2 - DM.B * k / H * hw, 0);
     BOARD.w = ww; BOARD.h = hw;
+    const by = BOARD.mesh.position.y; BOARD.frame.scale.set(ww + 0.32, hw + 0.32, 0.12); BOARD.frame.position.set(BOARD.mesh.position.x, by, -0.08);
+    const bot = by - hw / 2 - 0.16; BOARD.foot.scale.set(ww * 0.6, 0.12, 3); BOARD.foot.position.set(BOARD.mesh.position.x, Math.min(bot, -0.25) - 0.06, -0.08);
   }
   const g = BOARD.cv.getContext('2d');
   if (S.mode === 'clouds') drawEtages(g, W, H, 40000, true);
@@ -204,7 +235,7 @@ function placeParcel(dt, now) {
   parcelMat.color.copy(col); parcelMat.emissive.copy(col); parcelMat.opacity = cu.sat ? 0.9 : 0.78;
   PARCEL_RING.position.copy(PARCEL.position); PARCEL_RING.scale.setScalar(r); PARCEL_RING.visible = S.mode === 'push';
   if (S.mode === 'push') { PARCEL_RING.position.y = Y(S.h1); PARCEL_RING.scale.setScalar(r * 1.05); }
-  setLabel(lblParcel, (cu.sat ? 'Saturated parcel ' : 'Air parcel ') + tC1(cu.t), cu.ph === 'down' ? 'descends dry: +3 °C/1000 ft' : cu.ph === 'top' || (cu.ph === 'free' && runS() > 0.97) ? (cu.ft > TROPO ? 'overshoots the tropopause' : 'top: no longer rising') : (Math.abs(d) < 0.05 ? 'same as around' : sgnC(d) + (d > 0 ? ' warmer: rises' : ' colder: sinks')));
+  setLabel(lblParcel, (cu.sat ? 'Saturated parcel ' : 'Air parcel ') + tC1(cu.t), cu.ph === 'down' ? 'descends dry: +3 °C/1000 ft' : cu.ph === 'top' || (cu.ph === 'free' && runS() > 0.97) ? (cu.ft > TROPO ? 'overshoots the tropopause' : 'top: no longer rising') : (Math.abs(d) < 0.05 ? 'same as around' : sgnC(d) + (d > 0 ? ' warmer: rises' : S.mode === 'oro' && cu.ph === 'up' ? ' colder: forced up the slope' : ' colder: sinks')));
   lblParcel.d.style.setProperty('--c', d > 0.05 ? '#e0364b' : d < -0.05 ? '#1d6fe0' : '#8796ab');
   if (S.mode === 'push') {
     const a = clamp(d, -4, 4); BUOY.visible = Math.abs(a) > 0.05; BUOY.userData.mat.color.set(a > 0 ? '#e0364b' : '#1d6fe0'); BUOY.userData.mat.emissive.set(a > 0 ? '#e0364b' : '#1d6fe0');
