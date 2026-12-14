@@ -555,7 +555,7 @@ document.querySelectorAll('[aria-label],[title]').forEach(e=>{for(const a of ['a
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
-const APP={"id":"wettersystem","store":"wetter3d-v1","apps":[{"id":"wettersystem","n":["Wettersystem","Weather system"],"d":["Tief, Hoch, Fronten, Gewitter, Jet und Vereisung","Lows, highs, fronts, thunderstorms, jet and icing"],"c":"#0b5fd0"},{"id":"hurrikan","n":["Hurrikan","Hurricane"],"d":["Tropischer Wirbelsturm von der Welle bis zum Landfall","Tropical revolving storm from the wave to landfall"],"c":"#b0263f"},{"id":"monsun","n":["Monsun","Monsoon"],"d":["ITCZ, Südwestmonsun, Onset, Pausen und Rückzug","ITCZ, south-west monsoon, onset, breaks and withdrawal"],"c":"#2e7d32"},{"id":"superzelle","n":["Superzelle","Supercell"],"d":["Rotierendes Gewitter mit Mesozyklone, Hagel und Tornado","Rotating thunderstorm with mesocyclone, hail and tornado"],"c":"#5e35b1"},{"id":"polartief","n":["Polartief","Polar low"],"d":["Kaltluftausbruch, Komma-Wolke und Auge über der Barentssee","Cold-air outbreak, comma cloud and eye over the Barents Sea"],"c":"#1e6a96"}],"moved":{"hur":"hurrikan","hurrikan":"hurrikan","mon":"monsun","monsun":"monsun","sup":"superzelle","superzelle":"superzelle","pol":"polartief","polartief":"polartief"}};
+const APP={"id":"wettersystem","store":"wetter3d-v1","apps":[{"id":"wettersystem","n":["Wettersystem","Weather system"],"d":["Tief, Hoch, Fronten, Gewitter, Jet und Vereisung","Lows, highs, fronts, thunderstorms, jet and icing"],"c":"#0b5fd0"},{"id":"foehn","n":["Föhn","Foehn"],"d":["Südföhn, Nordföhn, Leewellen und Rotoren über den Alpen","South foehn, north foehn, lee waves and rotors over the Alps"],"c":"#d9622b"},{"id":"hurrikan","n":["Hurrikan","Hurricane"],"d":["Tropischer Wirbelsturm von der Welle bis zum Landfall","Tropical revolving storm from the wave to landfall"],"c":"#b0263f"},{"id":"monsun","n":["Monsun","Monsoon"],"d":["ITCZ, Südwestmonsun, Onset, Pausen und Rückzug","ITCZ, south-west monsoon, onset, breaks and withdrawal"],"c":"#2e7d32"},{"id":"superzelle","n":["Superzelle","Supercell"],"d":["Rotierendes Gewitter mit Mesozyklone, Hagel und Tornado","Rotating thunderstorm with mesocyclone, hail and tornado"],"c":"#5e35b1"},{"id":"polartief","n":["Polartief","Polar low"],"d":["Kaltluftausbruch, Komma-Wolke und Auge über der Barentssee","Cold-air outbreak, comma cloud and eye over the Barents Sea"],"c":"#1e6a96"}],"moved":{"hur":"hurrikan","hurrikan":"hurrikan","mon":"monsun","monsun":"monsun","sup":"superzelle","superzelle":"superzelle","pol":"polartief","polartief":"polartief"}};
 const $=s=>document.querySelector(s);
 const LANG=window.WX_LANG==='en'?'en':'de',EN=LANG==='en';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -1861,7 +1861,7 @@ function cutPuffs(){const on=sec.mode!=='off',e=sec.e,c=sec.c;
     if(ch)m.instanceMatrix.needsUpdate=true;}}
 /* the height scale moves to the left edge of the visible part of the cut; a scene can place it itself (scalePlace) */
 function placeScale(){const S=SCE[SCN];if(S.scalePlace)return S.scalePlace();const o=S.scaleObj;if(!o)return;
-  if(sec.mode==='off')o.place();else{const G=secSeg(),s0=sec.sl!=null?clamp(sec.sl,G.s0,G.s1-1):G.s0+0.4;o.place(G.ox+s0*G.r[0]-G.e[0]*0.03,G.oz+s0*G.r[1]-G.e[1]*0.03);}}
+  if(sec.mode==='off')o.place();else{const G=secSeg(),s0=sec.sl!=null?clamp(sec.sl,G.s0,G.s1-1):G.s0+0.4;o.place(G.ox+s0*G.r[0]-G.e[0]*0.03,G.oz+s0*G.r[1]-G.e[1]*0.03,G);}}
 /* a scene can draw its own section panel (secDraw); otherwise the 3D model itself is cut */
 function drawSection(){const S=SCE[SCN];if(S.secDraw)S.secDraw();else placeScale();}
 /* default position of a section of the current scene */
@@ -1911,7 +1911,7 @@ function viewCam(V){
 function refit(instant){if(!curView||userMoved||!VIEWS[curView])return;const V0=VIEWS[curView],V=viewOv.sec!==undefined?Object.assign({},V0,{sec:viewOv.sec==='off'?null:viewOv.sec}):V0;const [p,t]=viewCam(V);fly(p,t,instant||RM);}
 /* ov: changes for a lesson step: on/off extra layers, ex height factor, sec cross-section ('off' or [mode,c]) */
 function applyView(id,instant,keep,ov){
-  const V0=VIEWS[id];if(!V0)return;if(V0.s!==SCN)setScene(V0.s);curView=id;ov=ov||{};
+  const V0=VIEWS[id];if(!V0)return;if(V0.s!==SCN)setScene(V0.s);curView=id;markView(id);ov=ov||{};
   const V=ov.sec!==undefined?Object.assign({},V0,{sec:ov.sec==='off'?null:ov.sec}):V0;
   if(!keep&&V.show){const on=new Set(V.show.concat(ov.on||[]));(ov.off||[]).forEach(k=>on.delete(k));SCE[SCN].keys.forEach(k=>setLayer(k,on.has(k)));}
   if(!keep)setEX(ov.ex||V.ex||SCE[SCN].ex||0.5);
@@ -2270,7 +2270,7 @@ function sceneScale(layer,fls,top,x,z){
   fls.forEach(f=>{const m=f*30.48,km=m/1000;tk.push(x,km,z,x+0.45,km,z,x,km,z,x,km,z+0.4);
     const o=addLabel(`FL${String(f).padStart(3,'0')} · ${Math.round(isaP(m))} hPa`,[x+0.5,km,z],layer,'isa',[100,300,450].includes(f)?1:2,'',null,99);o.an='l';o.p0=o.p.clone();lab.push(o);});
   g.add(new THREE.LineSegments(geoFrom(tk),mLine('#ffffff',0.9)));
-  return {place(px,pz){const dx=px==null?0:px-x,dz=pz==null?0:pz-z;g.position.set(dx,0,dz);for(const o of lab)o.p.set(o.p0.x+dx,o.p0.y,o.p0.z+dz);}};
+  return {place(px,pz,G){const dx=px==null?0:px-x,dz=pz==null?0:pz-z;g.position.set(dx,0,dz);for(const o of lab){if(G)o.p.set(px+G.r[0]*0.45,o.p0.y,pz+G.r[1]*0.45);else o.p.set(o.p0.x+dx,o.p0.y,o.p0.z+dz);}}};
 }
 /* colour helper: mix of two hex colours into c */
 const hexA=h=>{const c=new THREE.Color(h);return [c.r,c.g,c.b];};
@@ -2911,7 +2911,7 @@ $('#lb-t').onclick=()=>setBare(false);
 /* the title sits in the header above the stage: nothing reaches into the stage from the top except the hint */
 function topInset(){return 8;}
 /* --vtop: height of the views row above the stage bottom; the timeline and the lesson bar sit above it, also when it wraps */
-function calcUIR(){const s=stage.getBoundingClientRect(),vr=$('#views').getBoundingClientRect();stage.style.setProperty('--vtop',(vr.height?Math.round(s.bottom-vr.top):6)+'px');UIR=[...document.querySelectorAll('.hint,#lbar,#views,#cyc')].map(el=>{const r=el.getBoundingClientRect();return r.width?[r.left-s.left,r.top-s.top,r.right-s.left,r.bottom-s.top]:null;}).filter(Boolean);}
+function calcUIR(){const s=stage.getBoundingClientRect(),vr=$('#views').getBoundingClientRect();stage.style.setProperty('--vtop',(vr.height?Math.round(s.bottom-vr.top):6)+'px');UIR=[...document.querySelectorAll('.hint,#lbar,#views,#cyc,.metar')].map(el=>{const r=el.getBoundingClientRect();return r.width?[r.left-s.left,r.top-s.top,r.right-s.left,r.bottom-s.top]:null;}).filter(Boolean);}
 new ResizeObserver(()=>calcUIR()).observe($('#views'));
 
 /* ---------- display settings ---------- */

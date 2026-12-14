@@ -115,7 +115,7 @@ function sceneScale(layer,fls,top,x,z){
   fls.forEach(f=>{const m=f*30.48,km=m/1000;tk.push(x,km,z,x+0.45,km,z,x,km,z,x,km,z+0.4);
     const o=addLabel(`FL${String(f).padStart(3,'0')} · ${Math.round(isaP(m))} hPa`,[x+0.5,km,z],layer,'isa',[100,300,450].includes(f)?1:2,'',null,99);o.an='l';o.p0=o.p.clone();lab.push(o);});
   g.add(new THREE.LineSegments(geoFrom(tk),mLine('#ffffff',0.9)));
-  return {place(px,pz){const dx=px==null?0:px-x,dz=pz==null?0:pz-z;g.position.set(dx,0,dz);for(const o of lab)o.p.set(o.p0.x+dx,o.p0.y,o.p0.z+dz);}};
+  return {place(px,pz,G){const dx=px==null?0:px-x,dz=pz==null?0:pz-z;g.position.set(dx,0,dz);for(const o of lab){if(G)o.p.set(px+G.r[0]*0.45,o.p0.y,pz+G.r[1]*0.45);else o.p.set(o.p0.x+dx,o.p0.y,o.p0.z+dz);}}};
 }
 /* colour helper: mix of two hex colours into c */
 const hexA=h=>{const c=new THREE.Color(h);return [c.r,c.g,c.b];};

@@ -165,7 +165,7 @@ function cutPuffs(){const on=sec.mode!=='off',e=sec.e,c=sec.c;
     if(ch)m.instanceMatrix.needsUpdate=true;}}
 /* the height scale moves to the left edge of the visible part of the cut; a scene can place it itself (scalePlace) */
 function placeScale(){const S=SCE[SCN];if(S.scalePlace)return S.scalePlace();const o=S.scaleObj;if(!o)return;
-  if(sec.mode==='off')o.place();else{const G=secSeg(),s0=sec.sl!=null?clamp(sec.sl,G.s0,G.s1-1):G.s0+0.4;o.place(G.ox+s0*G.r[0]-G.e[0]*0.03,G.oz+s0*G.r[1]-G.e[1]*0.03);}}
+  if(sec.mode==='off')o.place();else{const G=secSeg(),s0=sec.sl!=null?clamp(sec.sl,G.s0,G.s1-1):G.s0+0.4;o.place(G.ox+s0*G.r[0]-G.e[0]*0.03,G.oz+s0*G.r[1]-G.e[1]*0.03,G);}}
 /* a scene can draw its own section panel (secDraw); otherwise the 3D model itself is cut */
 function drawSection(){const S=SCE[SCN];if(S.secDraw)S.secDraw();else placeScale();}
 /* default position of a section of the current scene */
@@ -215,7 +215,7 @@ function viewCam(V){
 function refit(instant){if(!curView||userMoved||!VIEWS[curView])return;const V0=VIEWS[curView],V=viewOv.sec!==undefined?Object.assign({},V0,{sec:viewOv.sec==='off'?null:viewOv.sec}):V0;const [p,t]=viewCam(V);fly(p,t,instant||RM);}
 /* ov: changes for a lesson step: on/off extra layers, ex height factor, sec cross-section ('off' or [mode,c]) */
 function applyView(id,instant,keep,ov){
-  const V0=VIEWS[id];if(!V0)return;if(V0.s!==SCN)setScene(V0.s);curView=id;ov=ov||{};
+  const V0=VIEWS[id];if(!V0)return;if(V0.s!==SCN)setScene(V0.s);curView=id;markView(id);ov=ov||{};
   const V=ov.sec!==undefined?Object.assign({},V0,{sec:ov.sec==='off'?null:ov.sec}):V0;
   if(!keep&&V.show){const on=new Set(V.show.concat(ov.on||[]));(ov.off||[]).forEach(k=>on.delete(k));SCE[SCN].keys.forEach(k=>setLayer(k,on.has(k)));}
   if(!keep)setEX(ov.ex||V.ex||SCE[SCN].ex||0.5);

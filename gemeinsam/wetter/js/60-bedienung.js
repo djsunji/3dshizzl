@@ -166,7 +166,7 @@ $('#lb-t').onclick=()=>setBare(false);
 /* the title sits in the header above the stage: nothing reaches into the stage from the top except the hint */
 function topInset(){return 8;}
 /* --vtop: height of the views row above the stage bottom; the timeline and the lesson bar sit above it, also when it wraps */
-function calcUIR(){const s=stage.getBoundingClientRect(),vr=$('#views').getBoundingClientRect();stage.style.setProperty('--vtop',(vr.height?Math.round(s.bottom-vr.top):6)+'px');UIR=[...document.querySelectorAll('.hint,#lbar,#views,#cyc')].map(el=>{const r=el.getBoundingClientRect();return r.width?[r.left-s.left,r.top-s.top,r.right-s.left,r.bottom-s.top]:null;}).filter(Boolean);}
+function calcUIR(){const s=stage.getBoundingClientRect(),vr=$('#views').getBoundingClientRect();stage.style.setProperty('--vtop',(vr.height?Math.round(s.bottom-vr.top):6)+'px');UIR=[...document.querySelectorAll('.hint,#lbar,#views,#cyc,.metar')].map(el=>{const r=el.getBoundingClientRect();return r.width?[r.left-s.left,r.top-s.top,r.right-s.left,r.bottom-s.top]:null;}).filter(Boolean);}
 new ResizeObserver(()=>calcUIR()).observe($('#views'));
 
 /* ---------- display settings ---------- */

@@ -5,6 +5,7 @@
 //   <app>/src/app.json             Titel, Untertitel, Fach, Suchtext, Name und Kurzbeschreibung für die Links zwischen den Apps
 //   <app>/src/legende.html         Legende im Reiter Info (deutsch), legende-en.json die englischen Texte dazu
 //   <app>/src/js/NN-*.js           Themen (20–24), Lektionen (25–29), je deutsch und englisch, und die Szenen der App (53–59)
+//   gemeinsam/wetter/extra/NN-*.js Bausteine, die nur einige Apps brauchen (in app.json unter "teile", z.B. 55-lokal für die Lokalwinde)
 // Alle js-Teile werden nach ihren Nummern sortiert zusammengefügt: 10 öffnet einen Block, 40 beginnt function init(){, 60 schliesst beides.
 // Die erste Szene, die eine App mit regScene() anmeldet, ist ihre Startszene.
 // Aufruf: node gemeinsam/wetter/build.js [app …]   ohne Angabe alle Wetter-Apps; jede App kann auch mit node <app>/src/build.js gebaut werden.
@@ -21,7 +22,8 @@ const parts = d => fs.existsSync(d) ? fs.readdirSync(d).filter(f => /^\d\d-[\w-]
 
 function build(id) {
   const A = cfg(id), dir = path.join(root, id, 'src');
-  const files = parts(path.join(kern, 'js')).concat(parts(path.join(dir, 'js')));
+  const extra = (A.teile || []).map(t => { const f = path.join(kern, 'extra', t + '.js'); if (!fs.existsSync(f)) throw new Error(id + ': Baustein ' + t + ' fehlt'); return f; });
+  const files = parts(path.join(kern, 'js')).concat(extra, parts(path.join(dir, 'js')));
   const names = files.map(f => path.basename(f));
   names.forEach((n, i) => { if (names.indexOf(n) !== i) throw new Error(id + ': Teil ' + n + ' gibt es im Kern und in der App'); });
   files.sort((a, b) => path.basename(a) < path.basename(b) ? -1 : 1);
