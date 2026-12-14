@@ -67,8 +67,21 @@ function applyShape() {
     it.o.quaternion.copy(_q).multiply(it.q0);
     it.o.position.copy(it.p0).sub(piv).applyQuaternion(_q).add(piv);
   }
-  placeCg();
+  placeCg(); placeNav();
 }
+// Positionslichter an den Flügelspitzen: rot links, grün rechts (wie die Spuren der Flügelspitzen)
+const NAV = [];
+{
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  const tex = new T.CanvasTexture(c);
+  for (const [sd, col] of [[1, '#22e06a'], [-1, '#ff3b4e']]) {
+    const m = mesh(new T.SphereGeometry(0.13, 12, 8), new T.MeshBasicMaterial({ color: col }), AC_G);
+    const h = new T.Sprite(new T.SpriteMaterial({ map: tex, color: col, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.9 }));
+    h.scale.set(1.15, 1.15, 1); m.add(h); NAV.push({ sd, m });
+  }
+}
+function placeNav() { for (const n of NAV) tipPos(n.sd, n.m.position).add(V(0.05, 0, 0.12 * n.sd)); }
 // Flügelspitze (sd = 1 rechts, −1 links) im Halter-Bezug (Schwerpunkt im Ursprung), mit der eingestellten V-Stellung
 function tipPos(sd, out) {
   const p = E195 ? E195.W[1].pt(SPAN2 - 0.1, 0.5, 1) : V(stn(22.9), 4, SPAN2);
@@ -109,12 +122,15 @@ function placeMarks() {
 /* ---------- Lagerung (nur statisch): Stiel von unten und Drehachse ---------- */
 const STING = group(scene);
 const metal = new T.MeshStandardMaterial({ color: 0x8a96a8, metalness: 0.7, roughness: 0.35 });
-const stingRod = mesh(new T.CylinderGeometry(0.22, 0.32, 1, 16), metal, STING);
+// Stiel wie im Windkanal: schlank, oben dünn, nach unten in den Dunst; Ring als Lager unter dem Rumpf
+const stingMat = new T.MeshStandardMaterial({ color: 0x4a5668, metalness: 0.55, roughness: 0.4 });
+const stingRod = mesh(new T.CylinderGeometry(0.2, 0.55, 1, 20), stingMat, STING);
+const collar = mesh(new T.CylinderGeometry(0.42, 0.42, 0.5, 24), metal, STING);
 const axleMat = new T.MeshStandardMaterial({ color: new T.Color(C.amber), emissive: new T.Color(C.amber), emissiveIntensity: 0.35, transparent: true, opacity: 0.85 });
 const axle = mesh(new T.CylinderGeometry(0.09, 0.09, 1, 10), axleMat, STING);
 const hub = mesh(new T.SphereGeometry(0.42, 20, 14), metal, STING);
 function placeSting(axis) {
-  stingRod.scale.y = 14; stingRod.position.set(0, -7 - 0.2, 0);
+  stingRod.scale.y = 70; stingRod.position.set(0, -35 - 0.2, 0); collar.position.set(0, -1.95, 0);
   hub.position.set(0, 0, 0);
   if (axis === 'pitch') { axle.rotation.set(Math.PI / 2, 0, 0); axle.scale.y = 7; }
   else if (axis === 'yaw') { axle.rotation.set(0, 0, 0); axle.scale.y = 9; axle.position.set(0, 1, 0); }

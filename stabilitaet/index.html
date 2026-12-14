@@ -95,6 +95,8 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
   .ar-views button{min-height:32px;padding:0 10px}
   .ar-only-m{display:initial}
   .ar-bare .ar-stage{position:relative;top:0;height:calc(100svh - var(--ar-head))}
+  .rl-quiz:not(.ar-bare):not(.bare) .ar-stage{height:24svh;min-height:150px}
+  .rl-quiz .ar-views{display:none}
   .ar-bare .ar-tabs{display:none}
   .ar-bare .ar{padding-bottom:0}
 }
@@ -152,6 +154,10 @@ html,body{overscroll-behavior:none}
 .rl-steps button.done i{background:var(--ar-good)}
 .rl-steps button[aria-current=step]{color:var(--ar-primary)}
 .rl-steps button[aria-current=step] i{background:var(--ar-primary)}
+.rl-steps:has(button:nth-child(8)){gap:4px}
+.rl-steps:has(button:nth-child(8)) button{font-size:11px;letter-spacing:-.2px}
+.rl-steps:has(button:nth-child(10)){gap:3px}
+.rl-steps:has(button:nth-child(10)) button{font-size:10px;letter-spacing:-.3px}
 .rl-body{font-size:14.5px;line-height:1.55;color:var(--ar-text)}
 .rl-body p{margin:10px 0 0}
 .rl-body ul{margin:10px 0 0;padding-left:20px;list-style:disc}
@@ -372,6 +378,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 #timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
 #timebar button.sec{background:transparent;color:var(--ar-text)}
 #timebar button.sec:hover{background:var(--ar-accent-bg)}
+#timebar button.spd{min-width:40px;padding:0 6px;font:700 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;border:1px solid var(--ar-border)}
 #timebar svg{width:16px;height:16px;fill:currentColor}
 #tSl{width:clamp(80px,22cqw,240px);height:26px;margin:0;touch-action:pan-x}
 #tOut{flex:none;min-width:44px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
@@ -379,6 +386,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 @media (min-width:821px){#camSeg{max-width:calc(78% - 190px)}}
 @container stage (max-width:800px){#camSeg .w{display:none}#camSeg .s{display:inline}}
 @container stage (max-width:540px){#tSl{width:70px}}
+@container stage (max-width:430px){#tSl{width:clamp(54px,calc(100cqw - 300px),90px)}#tOut{display:none}}
 /* Handy: kurzer Titel, Fach klein, damit beides in die Kopfzeile passt */
 @media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
 @media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
@@ -422,7 +430,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   #hud tr.mi,#hud canvas{display:none}
   #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px 8px 3px 3px;border-radius:13px;gap:4px}
   #timebar button{min-height:30px;min-width:30px}
-  #timebar .sec{display:none}
+  #timebar .sec:not(.spd){display:none}#timebar button.spd{min-width:34px;font-size:11.5px}
   #tSl{width:clamp(70px,calc(100cqw - 290px),130px)}
   #tOut{min-width:36px;font-size:11.5px}
   #call{left:8px;top:50px;max-width:calc(100% - 190px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}
@@ -431,8 +439,11 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   #hint{display:none}
 }
 /* Stabilität: Hinweis zur Spur unten links */
-#legend{position:absolute;left:16px;bottom:62px;z-index:3;max-width:290px;padding:7px 10px 8px;border-radius:12px;background:var(--ar-glass);border:1px solid var(--ar-border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;font:500 11.5px/1.35 var(--ar-font);color:var(--ar-text)}
+#legend{position:absolute;left:16px;bottom:62px;z-index:3;max-width:330px;padding:7px 10px 8px;border-radius:12px;background:var(--ar-glass);border:1px solid var(--ar-border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;font:500 11.5px/1.35 var(--ar-font);color:var(--ar-text)}
 #legend b{font-weight:700}
+.keys{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:13px;color:var(--ar-muted)}
+.keys kbd{display:inline-block;min-width:22px;padding:2px 6px;margin-right:2px;border:1px solid var(--ar-border);border-bottom-width:2px;border-radius:6px;background:var(--ar-bg);font:600 11.5px/1.3 var(--ar-font);color:var(--ar-text);text-align:center}
+@media (hover:none) and (pointer:coarse){.keys,.keysh{display:none}}
 #legend[hidden]{display:none}
 #legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle;background:var(--c)}
 #legend span{display:block;margin-top:2px;color:var(--ar-muted)}
@@ -469,7 +480,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   <div id="call" role="status" aria-live="polite"></div>
   <div id="hud"><div class="hh"><b id="hudT">Stability</b></div><table id="hudTab"></table><p class="cap" id="hudCap"></p></div>
   <div id="legend" hidden></div>
-  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="Disturb again" title="Disturb again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="100" step="0.05" value="0" aria-label="Time after the disturbance"><output id="tOut">0 s</output></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="Disturb again" title="Disturb again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="100" step="0.05" value="0" aria-label="Time after the disturbance"><output id="tOut">0 s</output><button type="button" class="sec spd" id="spdBtn" aria-label="Replay speed" title="Replay speed (S)">1×</button></div>
   <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
 </main>
 <aside class="ar-side" aria-label="Menu">
@@ -481,7 +492,9 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <h3 class="ar-h3">Show</h3>
     <label class="opt"><span><b>Labels</b><small>Names and values in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn" checked></label>
     <label class="opt"><span><b>Forces and moments</b><small>Arrows for the extra lift, side force and the moment</small></span><input type="checkbox" class="ar-sw" id="arrBtn" checked></label>
-    <label class="opt"><span><b>Air moving</b><small>Dots show the relative wind</small></span><input type="checkbox" class="ar-sw" id="flowBtn" checked></label>
+    <label class="opt"><span><b>Air moving</b><small>Streamlines show the relative wind</small></span><input type="checkbox" class="ar-sw" id="flowBtn" checked></label>
+    <h3 class="ar-h3 keysh">Keys</h3>
+    <ul class="keys"><li><kbd>Space</kbd> play or pause</li><li><kbd>D</kbd> disturb again</li><li><kbd>R</kbd> back to the start</li><li><kbd>←</kbd> <kbd>→</kbd> step through time</li><li><kbd>S</kbd> replay speed</li><li><kbd>M</kbd> menu · <kbd>F</kbd> full screen</li></ul>
     <h3 class="ar-h3">In numbers</h3>
     <ul class="specs" id="specs"></ul>
     <h3 class="ar-h3">About the model</h3>
@@ -676,7 +689,7 @@ window.Rahmen = (function () {
     }
     function cnt(ks) { return ks.filter(isDone).length; }
     function list() {
-      cur = -1; panel.classList.remove('rl-on'); body.classList.remove('rl-open'); clearMarks();
+      cur = -1; panel.classList.remove('rl-on'); body.classList.remove('rl-open'); quizMode(false); clearMarks();
       var n = items.length, d = cnt(items.map(function (_, k) { return k; }));
       var h = '<div class="rl"><div class="rl-sum">' + d + ' of ' + n + ' lessons done<span>' + Math.round(d / n * 100) + ' %</span></div><div class="rl-bar"><i style="width:' + (d / n * 100) + '%"></i></div>';
       var c = st.cur && items.findIndex(function (l, k) { return id(k) === st.cur.id; });
@@ -711,10 +724,14 @@ window.Rahmen = (function () {
       render(true);
       setTimeout(function () { marks(k); }, 120);
     }
+    // Question step: on the phone the 3D picture gets smaller, so the question and all answers fit (Dejan 14.12.2026:
+    // «das Quiz so, dass man schön alles anschauen kann»).
+    function quizMode(on) { if (body.classList.contains('rl-quiz') === on) return; body.classList.toggle('rl-quiz', on); layout(); }
     function grpName(k) { for (var i = 0; i < groups.length; i++) if (groups[i].ks.indexOf(k) >= 0) return groups[i].g; return ''; }
     function render(first) {
       var l = items[cur], S = steps[step];
       st.cur = { id: id(cur), step: step }; save();
+      quizMode(!!S.q);
       var h = '<div class="rl-scroll"><div class="rl-top"><button type="button" class="rl-back" data-x="list">‹ All lessons</button><span>Lesson ' + (cur + 1) + ' of ' + items.length + '</span></div>' +
         (grpName(cur) ? '<p class="rl-grp">' + grpName(cur) + '</p>' : '') + '<h2 class="rl-t">' + l.t + '</h2>' +
         '<nav class="rl-steps" aria-label="Steps">' + steps.map(function (x, i) { return '<button type="button" data-st="' + i + '" class="' + (i < step ? 'done' : '') + '"' + (i === step ? ' aria-current="step"' : '') + '><i></i>' + (i < step ? '✓ ' : '') + x.n + '</button>'; }).join('') + '</nav><div class="rl-body">';
@@ -1494,7 +1511,7 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 /* ---------- Zustand ---------- */
 // mode: 'static' oder 'modes'; axis: Achse der statischen Vorführung; run: Eigenform; t: Zeit seit der Störung (s, simuliert)
 const S = {
-  mode: 'static', axis: 'pitch', run: 'phugoid', play: true, t: 0, view: 'side', labels: true, arrows: true, flow: true,
+  mode: 'static', axis: 'pitch', run: 'phugoid', play: true, t: 0, speed: 1, view: 'side', labels: true, arrows: true, flow: true,
   cg: CFG0.cg, tail: CFG0.tail, fin: CFG0.fin, dih: CFG0.dih, sweep: CFG0.sweep, wing: CFG0.wing, yd: false, fc: 'cruise',
 };
 const cfgNow = () => ({ cg: S.cg, tail: S.tail, fin: S.fin, dih: S.dih, sweep: S.sweep, wing: S.wing, yd: S.yd, fc: S.fc });
@@ -1770,8 +1787,21 @@ function applyShape() {
     it.o.quaternion.copy(_q).multiply(it.q0);
     it.o.position.copy(it.p0).sub(piv).applyQuaternion(_q).add(piv);
   }
-  placeCg();
+  placeCg(); placeNav();
 }
+// Positionslichter an den Flügelspitzen: rot links, grün rechts (wie die Spuren der Flügelspitzen)
+const NAV = [];
+{
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  const tex = new T.CanvasTexture(c);
+  for (const [sd, col] of [[1, '#22e06a'], [-1, '#ff3b4e']]) {
+    const m = mesh(new T.SphereGeometry(0.13, 12, 8), new T.MeshBasicMaterial({ color: col }), AC_G);
+    const h = new T.Sprite(new T.SpriteMaterial({ map: tex, color: col, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.9 }));
+    h.scale.set(1.15, 1.15, 1); m.add(h); NAV.push({ sd, m });
+  }
+}
+function placeNav() { for (const n of NAV) tipPos(n.sd, n.m.position).add(V(0.05, 0, 0.12 * n.sd)); }
 // Flügelspitze (sd = 1 rechts, −1 links) im Halter-Bezug (Schwerpunkt im Ursprung), mit der eingestellten V-Stellung
 function tipPos(sd, out) {
   const p = E195 ? E195.W[1].pt(SPAN2 - 0.1, 0.5, 1) : V(stn(22.9), 4, SPAN2);
@@ -1812,12 +1842,15 @@ function placeMarks() {
 /* ---------- Lagerung (nur statisch): Stiel von unten und Drehachse ---------- */
 const STING = group(scene);
 const metal = new T.MeshStandardMaterial({ color: 0x8a96a8, metalness: 0.7, roughness: 0.35 });
-const stingRod = mesh(new T.CylinderGeometry(0.22, 0.32, 1, 16), metal, STING);
+// Stiel wie im Windkanal: schlank, oben dünn, nach unten in den Dunst; Ring als Lager unter dem Rumpf
+const stingMat = new T.MeshStandardMaterial({ color: 0x4a5668, metalness: 0.55, roughness: 0.4 });
+const stingRod = mesh(new T.CylinderGeometry(0.2, 0.55, 1, 20), stingMat, STING);
+const collar = mesh(new T.CylinderGeometry(0.42, 0.42, 0.5, 24), metal, STING);
 const axleMat = new T.MeshStandardMaterial({ color: new T.Color(C.amber), emissive: new T.Color(C.amber), emissiveIntensity: 0.35, transparent: true, opacity: 0.85 });
 const axle = mesh(new T.CylinderGeometry(0.09, 0.09, 1, 10), axleMat, STING);
 const hub = mesh(new T.SphereGeometry(0.42, 20, 14), metal, STING);
 function placeSting(axis) {
-  stingRod.scale.y = 14; stingRod.position.set(0, -7 - 0.2, 0);
+  stingRod.scale.y = 70; stingRod.position.set(0, -35 - 0.2, 0); collar.position.set(0, -1.95, 0);
   hub.position.set(0, 0, 0);
   if (axis === 'pitch') { axle.rotation.set(Math.PI / 2, 0, 0); axle.scale.y = 7; }
   else if (axis === 'yaw') { axle.rotation.set(0, 0, 0); axle.scale.y = 9; axle.position.set(0, 1, 0); }
@@ -1868,7 +1901,13 @@ function placeFlow(dt, beta) {
   if (flowB !== null && Math.abs(flowB - beta) < 0.002) return; flowB = beta;
   const cb = Math.cos(beta), sb = Math.sin(beta), dk = TH === THEME.dark, c = dk ? '#8fc3ff' : '#2f6fd6';
   // Wind kommt von vorn (+x) und beim Schieben von der Seite: Richtung (−cosβ, 0, −sinβ)
-  tubeGeo(FLOW_L.map(([y, z]) => { const a = V(70 * cb - z * sb, y, 70 * sb + z * cb), d = V(-cb, 0, -sb); return { p: [a, a.clone().addScaledVector(d, 70), a.clone().addScaledVector(d, 140)], c, a: dk ? 0.8 : 0.7, dash: 16 }; }), flowPts.geometry);
+  // je Linie drei Stücke: einblenden, voll, ausblenden; Längen in ganzen Punktabständen, damit die Punkte durchlaufen
+  const A = dk ? 0.75 : 0.6, L = [];
+  FLOW_L.forEach(([y, z]) => {
+    const a = V(70 * cb - z * sb, y, 70 * sb + z * cb), d = V(-cb, 0, -sb), at = s => a.clone().addScaledVector(d, s);
+    L.push({ p: seg(at(0), at(35), 4), c, a: 0, a1: A, dash: 4 }, { p: seg(at(35), at(105), 4), c, a: A, dash: 8 }, { p: seg(at(105), at(140), 4), c, a: A, a1: 0, dash: 4 });
+  });
+  tubeGeo(L, flowPts.geometry);
 }
 themeHooks.push(() => { flowB = null; });
 
@@ -1940,6 +1979,7 @@ const MODEG = group(scene); MODEG.add(trail, tipR, tipL, refLine);
 const tickDots = dots(40, 9); MODEG.add(tickDots);
 const TICKLB = [...Array(4)].map(() => label('', '', C.grey, () => V(0, 0, 0), () => false, 6));
 const lblRef = label('Trimmed flight path', 'no disturbance', C.grey, () => V(0, 0, 0), () => false, 7);
+const trailCol = () => TH === THEME.dark ? '#b49cff' : C.violet, _tc = new T.Color();
 const _p1 = V(0, 0, 0), _tip = V(0, 0, 0), _eul = new T.Euler(0, 0, 0, 'YZX');
 const N_TR = 360;
 function modesPlace() {
@@ -1964,7 +2004,7 @@ function modesPlace() {
     }
   }
   const dark = TH === THEME.dark;
-  tubeGeo([{ p: P, c: C.mag, a: 0.15, a1: 0.95 }], trail.geometry);
+  tubeGeo([{ p: P, c: trailCol(), a: 0.15, a1: 0.95 }], trail.geometry);
   tubeGeo(d.tips ? [{ p: TR, c: '#16a34a', a: 0.08, a1: 0.85 }] : [], tipR.geometry);
   tubeGeo(d.tips ? [{ p: TL, c: '#e0364b', a: 0.08, a1: 0.85 }] : [], tipL.geometry);
   tipR.visible = tipL.visible = d.tips;
@@ -1973,8 +2013,9 @@ function modesPlace() {
   tubeGeo([{ p: seg(V(-back, 0, 0), V(80, 0, 0), 2), c: dark ? '#9fb3cf' : '#5a6b80', a: 0.7, dash: Math.round((back + 80) / 6) }], refLine.geometry);
   lblRef.get = () => V(Math.min(60, p.x + 55), 0, 0); lblRef.show = () => S.mode === 'modes';
   // Zeitmarken auf der Spur: alle d.tick Sekunden zurück
+  _tc.set(trailCol());
   const tp = tickDots.geometry.attributes.position, tc = tickDots.geometry.attributes.color; let m = 0; const ticks = [];
-  for (let s = d.tick; s <= t - t0 + 1e-6 && m < 40; s += d.tick, m++) { sample(SIM, t - s, X); const q = dispPos(X, t - s, t); tp.setXYZ(m, q.x, q.y, q.z); tc.setXYZ(m, 0.84, 0.14, 0.43); ticks.push([s, q]); }
+  for (let s = d.tick; s <= t - t0 + 1e-6 && m < 40; s += d.tick, m++) { sample(SIM, t - s, X); const q = dispPos(X, t - s, t); tp.setXYZ(m, q.x, q.y, q.z); tc.setXYZ(m, _tc.r, _tc.g, _tc.b); ticks.push([s, q]); }
   for (; m < 40; m++) tp.setXYZ(m, 0, -1e5, 0);
   tp.needsUpdate = true; tc.needsUpdate = true;
   const every = Math.max(1, Math.ceil(ticks.length / 4));
@@ -1984,8 +2025,8 @@ function modesPlace() {
 function trailLegend() {
   const d = DISP[S.run], R = RUNS[S.run], sh = Math.round(1 / d.sV), sd = Math.round(1 / d.sD), hh = Math.round(1 / d.sH);
   const same = d.sV === d.sD && d.sD === d.sH;
-  return `<i style="--c:${C.mag}"></i><b>Trail</b> of the last ${R.keep} s` + (d.tips ? ` · <i style="--c:#16a34a"></i>right and <i style="--c:#e0364b"></i>left wingtip` : '') +
-    `<span>${same ? 'Flight path to scale 1 : ' + sh : 'Along the path 1 : ' + sh + (sd === hh ? ' · deviations 1 : ' + sd : ' · fore-aft and sideways 1 : ' + sd + ' · height 1 : ' + hh)}. Aircraft 1 : 1.</span>`;
+  return `<i style="--c:${trailCol()}"></i><b>Trail</b>, last ${R.keep} s` + (d.tips ? `<br><i style="--c:#16a34a"></i>Right wingtip <i style="--c:#e0364b"></i>Left wingtip` : '') +
+    `<span>${same ? 'Path 1 : ' + sh : 'Along the path 1 : ' + sh + (sd === hh ? ', deviations 1 : ' + sd : ', sideways 1 : ' + sd + ', height 1 : ' + hh)}; aircraft full size</span>`;
 }
 
 /* ---- 60-lektionen.js ---- */
@@ -2184,7 +2225,7 @@ const AXIS_VIEW = { pitch: 'side', yaw: 'above', roll: 'front' };
 const RUN_VIEW = { phugoid: 'side', short: 'side', roll: 'behind', spiral: 'chase', dutch: 'chase' };
 let uiDirty = true, lastPanel = 0;
 const runT = () => S.mode === 'static' ? (STN ? (STN.stop || STATIC[S.axis].T) : 1) : (SIM ? (SIM.stop || RUNS[S.run].T) : 1);
-const rateNow = () => S.mode === 'static' ? STATIC[S.axis].rate : RUNS[S.run].rate;
+const rateNow = () => (S.mode === 'static' ? STATIC[S.axis].rate : RUNS[S.run].rate) * (S.speed || 1);
 function setMode(m, view) {
   S.mode = m || S.mode;
   rebuild(true);
@@ -2289,15 +2330,21 @@ function hudHtml() {
 }
 
 /* ---------- Diagramme im Menü ---------- */
-function chartBase(cv) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); const cs = getComputedStyle(document.documentElement); return { g, ink: cs.getPropertyValue('--ar-text').trim() || TH.ink, muted: cs.getPropertyValue('--ar-muted').trim() || TH.muted, grid: cs.getPropertyValue('--ar-border').trim() || TH.grid }; }
+// Diagramme in echter Grösse zeichnen: Breite wie im Menü, Höhe im Verhältnis der Vorgabe, scharf auf Retina
+function chartBase(cv) {
+  if (!cv._r) cv._r = cv.height / cv.width;
+  const dpr = Math.min(2.5, devicePixelRatio || 1), W = Math.round(cv.clientWidth || cv._W || 380), H = Math.round(Math.max(150, W * cv._r * (W < 420 ? 1.12 : 1)));
+  if (cv._W !== W || cv._H !== H || cv._d !== dpr) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv._W = W; cv._H = H; cv._d = dpr; }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); const cs = getComputedStyle(document.documentElement); return { g, W, H, ink: cs.getPropertyValue('--ar-text').trim() || TH.ink, muted: cs.getPropertyValue('--ar-muted').trim() || TH.muted, grid: cs.getPropertyValue('--ar-border').trim() || TH.grid };
+}
 function axes(cvs, o) {
-  const { g, ink, muted, grid } = chartBase(cvs), W = cvs.width, H = cvs.height, L = o.L || 58, R = o.R || 16, Tp = o.Tp || 14, B = 40;
+  const { g, ink, muted, grid, W, H } = chartBase(cvs), L = o.L || 52, R = o.R || 16, Tp = Math.max(o.Tp || 14, o.yl ? 30 : 0), B = 40;
   const X = v => L + (v - o.x0) / (o.x1 - o.x0) * (W - L - R), Y = v => H - B - (v - o.y0) / (o.y1 - o.y0) * (H - B - Tp);
   g.font = `500 12px ${FONT}`; g.lineWidth = 1;
   for (const v of o.yt) { g.strokeStyle = grid; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillStyle = muted; g.textAlign = 'right'; g.fillText(o.yf ? o.yf(v) : v, L - 6, Y(v) + 4); }
   for (const v of o.xt) { g.fillStyle = muted; g.textAlign = 'center'; g.fillText(o.xf ? o.xf(v) : v, X(v), H - B + 18); }
   if (o.xl) { g.textAlign = 'right'; g.fillStyle = muted; g.fillText(o.xl, W - R, H - 4); }
-  if (o.yl) { g.textAlign = 'left'; g.fillStyle = muted; g.fillText(o.yl, 4, Tp - 2 > 10 ? Tp - 2 : 11); }
+  if (o.yl) { g.textAlign = 'left'; g.fillStyle = muted; g.fillText(o.yl, 6, 14); }
   return { g, ink, muted, grid, X, Y, W, H, L, R, Tp, B };
 }
 const poly = (A, pts, c, w, dash, alpha) => { const g = A.g; g.globalAlpha = alpha === undefined ? 1 : alpha; g.strokeStyle = c; g.lineWidth = w || 2.6; g.setLineDash(dash || []); g.beginPath(); pts.forEach(([x, y], i) => { const px = A.X(x), py = A.Y(y); i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; };
@@ -2316,7 +2363,7 @@ function drawCm() {
 }
 // Balken der Beiträge: positiv = stabilisierend (rechts, grün), negativ = destabilisierend (links, rot)
 function drawBars(cvs, parts, unit) {
-  const { g, ink, muted, grid } = chartBase(cvs), W = cvs.width, H = cvs.height, rows = parts.length + 1, top = 16, rh = (H - top - 30) / rows, L = 170, R = 70;
+  const { g, ink, muted, grid, W, H } = chartBase(cvs), rows = parts.length + 1, top = 12, rh = (H - top - 28) / rows, L = Math.min(150, W * 0.34), R = 58;
   const mx = Math.max(0.06, ...parts.map(p => Math.abs(p[1])), Math.abs(sum(parts))) * 1.08, X = v => L + (v + mx) / (2 * mx) * (W - L - R);
   g.strokeStyle = grid; g.lineWidth = 1; g.beginPath(); g.moveTo(X(0), top - 6); g.lineTo(X(0), H - 24); g.stroke();
   g.font = `600 13px ${FONT}`;
@@ -2343,14 +2390,14 @@ function drawCl() {
 }
 // Skizze von vorn: Rumpf, Flügel mit V-Stellung und Lage, Seitenleitwerk
 function drawFront() {
-  const cvs = $('#frCv'), { g, ink, muted } = chartBase(cvs), W = cvs.width, H = cvs.height, cx = W / 2, cy = H * 0.58, R = 34, span = 270;
+  const cvs = $('#frCv'), { g, ink, muted, W, H } = chartBase(cvs), k = Math.min(1, W / 560), cx = W / 2, cy = H * 0.58, R = 34 * k, span = 250 * k;
   const wy = S.wing === 'high' ? cy - R * 0.8 : S.wing === 'mid' ? cy : cy + R * 0.72, a = S.dih * DEG;
   const fc = TH === THEME.dark ? '#c9d4e4' : '#9aa8bb';
-  g.strokeStyle = fc; g.lineWidth = 9; g.lineCap = 'round';
+  g.strokeStyle = fc; g.lineWidth = 9 * k; g.lineCap = 'round';
   for (const sd of [1, -1]) { g.beginPath(); g.moveTo(cx + sd * R * 0.6, wy); g.lineTo(cx + sd * (R * 0.6 + span * Math.cos(a)), wy - span * Math.sin(a)); g.stroke(); }
-  const fh = 78 * Math.sqrt(S.fin / 100);
-  g.lineWidth = 7; g.beginPath(); g.moveTo(cx, cy - R + 2); g.lineTo(cx, cy - R - fh); g.stroke();
-  g.lineWidth = 5; g.beginPath(); g.moveTo(cx - 70 * Math.sqrt(S.tail / 100), cy - R * 0.3); g.lineTo(cx + 70 * Math.sqrt(S.tail / 100), cy - R * 0.3); g.stroke();
+  const fh = 78 * k * Math.sqrt(S.fin / 100);
+  g.lineWidth = 7 * k; g.beginPath(); g.moveTo(cx, cy - R + 2); g.lineTo(cx, cy - R - fh); g.stroke();
+  g.lineWidth = 5 * k; g.beginPath(); g.moveTo(cx - 70 * k * Math.sqrt(S.tail / 100), cy - R * 0.3); g.lineTo(cx + 70 * k * Math.sqrt(S.tail / 100), cy - R * 0.3); g.stroke();
   g.fillStyle = TH === THEME.dark ? '#22355a' : '#e9eef5'; g.strokeStyle = fc; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill(); g.stroke();
   g.lineCap = 'butt';
   // Winkel anschreiben
@@ -2463,7 +2510,19 @@ $('#playBtn').addEventListener('click', togglePlay);
 $('#restartBtn').addEventListener('click', () => { setTime(0); S.play = true; syncUi(); });
 const tSl = $('#tSl');
 tSl.addEventListener('input', () => { S.play = false; setTime(+tSl.value); syncUi(); });
-document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|BUTTON|TEXTAREA|SELECT/.test(e.target.tagName)) { togglePlay(); e.preventDefault(); } });
+const SPEEDS = [0.5, 1, 2, 4];
+function setSpeed(v) { S.speed = v; $('#spdBtn').textContent = (v === 0.5 ? '½' : v) + '×'; uiDirty = true; }
+$('#spdBtn').addEventListener('click', () => setSpeed(SPEEDS[(SPEEDS.indexOf(S.speed || 1) + 1) % SPEEDS.length]));
+// Tasten: Leertaste spielen/anhalten, D neu stören, R von vorn, Pfeile eine Sekunde, S Tempo
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ' && e.target.tagName !== 'BUTTON') { togglePlay(); e.preventDefault(); }
+  else if (k === 'd') (S.mode === 'modes' ? $('#againBtn') : $('#kickBtn')).click();
+  else if (k === 'r') $('#restartBtn').click();
+  else if (k === 's') $('#spdBtn').click();
+  else if ((k === 'arrowleft' || k === 'arrowright') && e.target.tagName !== 'BUTTON') { S.play = false; setTime(clamp(S.t + (k === 'arrowright' ? 1 : -1) * Math.max(0.2, runT() / 60), 0, runT())); syncUi(); e.preventDefault(); }
+});
 function setOut(id, v) { const e = $(id); if (e.innerHTML !== v) e.innerHTML = v; }
 function syncUi() {
   $('#lblBtn').checked = S.labels; $('#arrBtn').checked = S.arrows; $('#flowBtn').checked = S.flow; $('#ydBtn').checked = S.yd;
@@ -2476,7 +2535,7 @@ function syncUi() {
   for (const s of ['', '2']) { $('#cgSl' + s).value = S.cg; setOut('#cgOut' + s, cgT); $('#finSl' + s).value = S.fin; setOut('#finOut' + s, S.fin + ' %'); $('#dihSl' + s).value = S.dih; setOut('#dihOut' + s, (S.dih > 0 ? '+' : S.dih < 0 ? '−' : '') + Math.abs(S.dih) + '°' + (S.dih === CFG0.dih ? ' (E2)' : '')); }
   $('#tailSl').value = S.tail; setOut('#tailOut', S.tail + ' %' + (S.tail === 100 ? ' (E2)' : '') + ' · neutral point ' + Math.round(neutralPt(S.tail)) + ' % MAC');
   const np = neutralPt(S.tail), pos = v => ((v - 5) / 50 * 100) + '%';
-  $('#cgTicks').innerHTML = `<span style="left:${pos(AC.CG_FWD)}">Fwd limit</span><span style="left:${pos(AC.CG_AFT)}">Aft</span>` + (np >= 5 && np <= 55 ? `<span style="left:${pos(np)};color:${C.violet}">NP</span>` : '');
+  $('#cgTicks').innerHTML = `<span style="left:${pos(AC.CG_FWD)}">Fwd limit</span><span style="left:${pos(AC.CG_AFT)}">Aft limit</span>` + (np >= 5 && np <= 55 ? `<span style="left:${pos(np)};color:${C.violet}">NP</span>` : '');
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
   tSl.max = runT(); tSl.value = S.t;
   const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play');

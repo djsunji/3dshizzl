@@ -23,7 +23,13 @@ function placeFlow(dt, beta) {
   if (flowB !== null && Math.abs(flowB - beta) < 0.002) return; flowB = beta;
   const cb = Math.cos(beta), sb = Math.sin(beta), dk = TH === THEME.dark, c = dk ? '#8fc3ff' : '#2f6fd6';
   // Wind kommt von vorn (+x) und beim Schieben von der Seite: Richtung (−cosβ, 0, −sinβ)
-  tubeGeo(FLOW_L.map(([y, z]) => { const a = V(70 * cb - z * sb, y, 70 * sb + z * cb), d = V(-cb, 0, -sb); return { p: [a, a.clone().addScaledVector(d, 70), a.clone().addScaledVector(d, 140)], c, a: dk ? 0.8 : 0.7, dash: 16 }; }), flowPts.geometry);
+  // je Linie drei Stücke: einblenden, voll, ausblenden; Längen in ganzen Punktabständen, damit die Punkte durchlaufen
+  const A = dk ? 0.75 : 0.6, L = [];
+  FLOW_L.forEach(([y, z]) => {
+    const a = V(70 * cb - z * sb, y, 70 * sb + z * cb), d = V(-cb, 0, -sb), at = s => a.clone().addScaledVector(d, s);
+    L.push({ p: seg(at(0), at(35), 4), c, a: 0, a1: A, dash: 4 }, { p: seg(at(35), at(105), 4), c, a: A, dash: 8 }, { p: seg(at(105), at(140), 4), c, a: A, a1: 0, dash: 4 });
+  });
+  tubeGeo(L, flowPts.geometry);
 }
 themeHooks.push(() => { flowB = null; });
 

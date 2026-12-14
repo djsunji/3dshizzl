@@ -17,7 +17,7 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 /* ---------- Zustand ---------- */
 // mode: 'static' oder 'modes'; axis: Achse der statischen Vorführung; run: Eigenform; t: Zeit seit der Störung (s, simuliert)
 const S = {
-  mode: 'static', axis: 'pitch', run: 'phugoid', play: true, t: 0, view: 'side', labels: true, arrows: true, flow: true,
+  mode: 'static', axis: 'pitch', run: 'phugoid', play: true, t: 0, speed: 1, view: 'side', labels: true, arrows: true, flow: true,
   cg: CFG0.cg, tail: CFG0.tail, fin: CFG0.fin, dih: CFG0.dih, sweep: CFG0.sweep, wing: CFG0.wing, yd: false, fc: 'cruise',
 };
 const cfgNow = () => ({ cg: S.cg, tail: S.tail, fin: S.fin, dih: S.dih, sweep: S.sweep, wing: S.wing, yd: S.yd, fc: S.fc });

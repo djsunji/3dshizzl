@@ -22,6 +22,7 @@ const MODEG = group(scene); MODEG.add(trail, tipR, tipL, refLine);
 const tickDots = dots(40, 9); MODEG.add(tickDots);
 const TICKLB = [...Array(4)].map(() => label('', '', C.grey, () => V(0, 0, 0), () => false, 6));
 const lblRef = label('Trimmed flight path', 'no disturbance', C.grey, () => V(0, 0, 0), () => false, 7);
+const trailCol = () => TH === THEME.dark ? '#b49cff' : C.violet, _tc = new T.Color();
 const _p1 = V(0, 0, 0), _tip = V(0, 0, 0), _eul = new T.Euler(0, 0, 0, 'YZX');
 const N_TR = 360;
 function modesPlace() {
@@ -46,7 +47,7 @@ function modesPlace() {
     }
   }
   const dark = TH === THEME.dark;
-  tubeGeo([{ p: P, c: C.mag, a: 0.15, a1: 0.95 }], trail.geometry);
+  tubeGeo([{ p: P, c: trailCol(), a: 0.15, a1: 0.95 }], trail.geometry);
   tubeGeo(d.tips ? [{ p: TR, c: '#16a34a', a: 0.08, a1: 0.85 }] : [], tipR.geometry);
   tubeGeo(d.tips ? [{ p: TL, c: '#e0364b', a: 0.08, a1: 0.85 }] : [], tipL.geometry);
   tipR.visible = tipL.visible = d.tips;
@@ -55,8 +56,9 @@ function modesPlace() {
   tubeGeo([{ p: seg(V(-back, 0, 0), V(80, 0, 0), 2), c: dark ? '#9fb3cf' : '#5a6b80', a: 0.7, dash: Math.round((back + 80) / 6) }], refLine.geometry);
   lblRef.get = () => V(Math.min(60, p.x + 55), 0, 0); lblRef.show = () => S.mode === 'modes';
   // Zeitmarken auf der Spur: alle d.tick Sekunden zurück
+  _tc.set(trailCol());
   const tp = tickDots.geometry.attributes.position, tc = tickDots.geometry.attributes.color; let m = 0; const ticks = [];
-  for (let s = d.tick; s <= t - t0 + 1e-6 && m < 40; s += d.tick, m++) { sample(SIM, t - s, X); const q = dispPos(X, t - s, t); tp.setXYZ(m, q.x, q.y, q.z); tc.setXYZ(m, 0.84, 0.14, 0.43); ticks.push([s, q]); }
+  for (let s = d.tick; s <= t - t0 + 1e-6 && m < 40; s += d.tick, m++) { sample(SIM, t - s, X); const q = dispPos(X, t - s, t); tp.setXYZ(m, q.x, q.y, q.z); tc.setXYZ(m, _tc.r, _tc.g, _tc.b); ticks.push([s, q]); }
   for (; m < 40; m++) tp.setXYZ(m, 0, -1e5, 0);
   tp.needsUpdate = true; tc.needsUpdate = true;
   const every = Math.max(1, Math.ceil(ticks.length / 4));
@@ -66,6 +68,6 @@ function modesPlace() {
 function trailLegend() {
   const d = DISP[S.run], R = RUNS[S.run], sh = Math.round(1 / d.sV), sd = Math.round(1 / d.sD), hh = Math.round(1 / d.sH);
   const same = d.sV === d.sD && d.sD === d.sH;
-  return `<i style="--c:${C.mag}"></i><b>Trail</b> of the last ${R.keep} s` + (d.tips ? ` · <i style="--c:#16a34a"></i>right and <i style="--c:#e0364b"></i>left wingtip` : '') +
-    `<span>${same ? 'Flight path to scale 1 : ' + sh : 'Along the path 1 : ' + sh + (sd === hh ? ' · deviations 1 : ' + sd : ' · fore-aft and sideways 1 : ' + sd + ' · height 1 : ' + hh)}. Aircraft 1 : 1.</span>`;
+  return `<i style="--c:${trailCol()}"></i><b>Trail</b>, last ${R.keep} s` + (d.tips ? `<br><i style="--c:#16a34a"></i>Right wingtip <i style="--c:#e0364b"></i>Left wingtip` : '') +
+    `<span>${same ? 'Path 1 : ' + sh : 'Along the path 1 : ' + sh + (sd === hh ? ', deviations 1 : ' + sd : ', sideways 1 : ' + sd + ', height 1 : ' + hh)}; aircraft full size</span>`;
 }

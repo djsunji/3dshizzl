@@ -9,7 +9,7 @@ const AXIS_VIEW = { pitch: 'side', yaw: 'above', roll: 'front' };
 const RUN_VIEW = { phugoid: 'side', short: 'side', roll: 'behind', spiral: 'chase', dutch: 'chase' };
 let uiDirty = true, lastPanel = 0;
 const runT = () => S.mode === 'static' ? (STN ? (STN.stop || STATIC[S.axis].T) : 1) : (SIM ? (SIM.stop || RUNS[S.run].T) : 1);
-const rateNow = () => S.mode === 'static' ? STATIC[S.axis].rate : RUNS[S.run].rate;
+const rateNow = () => (S.mode === 'static' ? STATIC[S.axis].rate : RUNS[S.run].rate) * (S.speed || 1);
 function setMode(m, view) {
   S.mode = m || S.mode;
   rebuild(true);
@@ -114,15 +114,21 @@ function hudHtml() {
 }
 
 /* ---------- Diagramme im Menü ---------- */
-function chartBase(cv) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); const cs = getComputedStyle(document.documentElement); return { g, ink: cs.getPropertyValue('--ar-text').trim() || TH.ink, muted: cs.getPropertyValue('--ar-muted').trim() || TH.muted, grid: cs.getPropertyValue('--ar-border').trim() || TH.grid }; }
+// Diagramme in echter Grösse zeichnen: Breite wie im Menü, Höhe im Verhältnis der Vorgabe, scharf auf Retina
+function chartBase(cv) {
+  if (!cv._r) cv._r = cv.height / cv.width;
+  const dpr = Math.min(2.5, devicePixelRatio || 1), W = Math.round(cv.clientWidth || cv._W || 380), H = Math.round(Math.max(150, W * cv._r * (W < 420 ? 1.12 : 1)));
+  if (cv._W !== W || cv._H !== H || cv._d !== dpr) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv._W = W; cv._H = H; cv._d = dpr; }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); const cs = getComputedStyle(document.documentElement); return { g, W, H, ink: cs.getPropertyValue('--ar-text').trim() || TH.ink, muted: cs.getPropertyValue('--ar-muted').trim() || TH.muted, grid: cs.getPropertyValue('--ar-border').trim() || TH.grid };
+}
 function axes(cvs, o) {
-  const { g, ink, muted, grid } = chartBase(cvs), W = cvs.width, H = cvs.height, L = o.L || 58, R = o.R || 16, Tp = o.Tp || 14, B = 40;
+  const { g, ink, muted, grid, W, H } = chartBase(cvs), L = o.L || 52, R = o.R || 16, Tp = Math.max(o.Tp || 14, o.yl ? 30 : 0), B = 40;
   const X = v => L + (v - o.x0) / (o.x1 - o.x0) * (W - L - R), Y = v => H - B - (v - o.y0) / (o.y1 - o.y0) * (H - B - Tp);
   g.font = `500 12px ${FONT}`; g.lineWidth = 1;
   for (const v of o.yt) { g.strokeStyle = grid; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillStyle = muted; g.textAlign = 'right'; g.fillText(o.yf ? o.yf(v) : v, L - 6, Y(v) + 4); }
   for (const v of o.xt) { g.fillStyle = muted; g.textAlign = 'center'; g.fillText(o.xf ? o.xf(v) : v, X(v), H - B + 18); }
   if (o.xl) { g.textAlign = 'right'; g.fillStyle = muted; g.fillText(o.xl, W - R, H - 4); }
-  if (o.yl) { g.textAlign = 'left'; g.fillStyle = muted; g.fillText(o.yl, 4, Tp - 2 > 10 ? Tp - 2 : 11); }
+  if (o.yl) { g.textAlign = 'left'; g.fillStyle = muted; g.fillText(o.yl, 6, 14); }
   return { g, ink, muted, grid, X, Y, W, H, L, R, Tp, B };
 }
 const poly = (A, pts, c, w, dash, alpha) => { const g = A.g; g.globalAlpha = alpha === undefined ? 1 : alpha; g.strokeStyle = c; g.lineWidth = w || 2.6; g.setLineDash(dash || []); g.beginPath(); pts.forEach(([x, y], i) => { const px = A.X(x), py = A.Y(y); i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; };
@@ -141,7 +147,7 @@ function drawCm() {
 }
 // Balken der Beiträge: positiv = stabilisierend (rechts, grün), negativ = destabilisierend (links, rot)
 function drawBars(cvs, parts, unit) {
-  const { g, ink, muted, grid } = chartBase(cvs), W = cvs.width, H = cvs.height, rows = parts.length + 1, top = 16, rh = (H - top - 30) / rows, L = 170, R = 70;
+  const { g, ink, muted, grid, W, H } = chartBase(cvs), rows = parts.length + 1, top = 12, rh = (H - top - 28) / rows, L = Math.min(150, W * 0.34), R = 58;
   const mx = Math.max(0.06, ...parts.map(p => Math.abs(p[1])), Math.abs(sum(parts))) * 1.08, X = v => L + (v + mx) / (2 * mx) * (W - L - R);
   g.strokeStyle = grid; g.lineWidth = 1; g.beginPath(); g.moveTo(X(0), top - 6); g.lineTo(X(0), H - 24); g.stroke();
   g.font = `600 13px ${FONT}`;
@@ -168,14 +174,14 @@ function drawCl() {
 }
 // Skizze von vorn: Rumpf, Flügel mit V-Stellung und Lage, Seitenleitwerk
 function drawFront() {
-  const cvs = $('#frCv'), { g, ink, muted } = chartBase(cvs), W = cvs.width, H = cvs.height, cx = W / 2, cy = H * 0.58, R = 34, span = 270;
+  const cvs = $('#frCv'), { g, ink, muted, W, H } = chartBase(cvs), k = Math.min(1, W / 560), cx = W / 2, cy = H * 0.58, R = 34 * k, span = 250 * k;
   const wy = S.wing === 'high' ? cy - R * 0.8 : S.wing === 'mid' ? cy : cy + R * 0.72, a = S.dih * DEG;
   const fc = TH === THEME.dark ? '#c9d4e4' : '#9aa8bb';
-  g.strokeStyle = fc; g.lineWidth = 9; g.lineCap = 'round';
+  g.strokeStyle = fc; g.lineWidth = 9 * k; g.lineCap = 'round';
   for (const sd of [1, -1]) { g.beginPath(); g.moveTo(cx + sd * R * 0.6, wy); g.lineTo(cx + sd * (R * 0.6 + span * Math.cos(a)), wy - span * Math.sin(a)); g.stroke(); }
-  const fh = 78 * Math.sqrt(S.fin / 100);
-  g.lineWidth = 7; g.beginPath(); g.moveTo(cx, cy - R + 2); g.lineTo(cx, cy - R - fh); g.stroke();
-  g.lineWidth = 5; g.beginPath(); g.moveTo(cx - 70 * Math.sqrt(S.tail / 100), cy - R * 0.3); g.lineTo(cx + 70 * Math.sqrt(S.tail / 100), cy - R * 0.3); g.stroke();
+  const fh = 78 * k * Math.sqrt(S.fin / 100);
+  g.lineWidth = 7 * k; g.beginPath(); g.moveTo(cx, cy - R + 2); g.lineTo(cx, cy - R - fh); g.stroke();
+  g.lineWidth = 5 * k; g.beginPath(); g.moveTo(cx - 70 * k * Math.sqrt(S.tail / 100), cy - R * 0.3); g.lineTo(cx + 70 * k * Math.sqrt(S.tail / 100), cy - R * 0.3); g.stroke();
   g.fillStyle = TH === THEME.dark ? '#22355a' : '#e9eef5'; g.strokeStyle = fc; g.lineWidth = 3; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill(); g.stroke();
   g.lineCap = 'butt';
   // Winkel anschreiben
@@ -288,7 +294,19 @@ $('#playBtn').addEventListener('click', togglePlay);
 $('#restartBtn').addEventListener('click', () => { setTime(0); S.play = true; syncUi(); });
 const tSl = $('#tSl');
 tSl.addEventListener('input', () => { S.play = false; setTime(+tSl.value); syncUi(); });
-document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|BUTTON|TEXTAREA|SELECT/.test(e.target.tagName)) { togglePlay(); e.preventDefault(); } });
+const SPEEDS = [0.5, 1, 2, 4];
+function setSpeed(v) { S.speed = v; $('#spdBtn').textContent = (v === 0.5 ? '½' : v) + '×'; uiDirty = true; }
+$('#spdBtn').addEventListener('click', () => setSpeed(SPEEDS[(SPEEDS.indexOf(S.speed || 1) + 1) % SPEEDS.length]));
+// Tasten: Leertaste spielen/anhalten, D neu stören, R von vorn, Pfeile eine Sekunde, S Tempo
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ' && e.target.tagName !== 'BUTTON') { togglePlay(); e.preventDefault(); }
+  else if (k === 'd') (S.mode === 'modes' ? $('#againBtn') : $('#kickBtn')).click();
+  else if (k === 'r') $('#restartBtn').click();
+  else if (k === 's') $('#spdBtn').click();
+  else if ((k === 'arrowleft' || k === 'arrowright') && e.target.tagName !== 'BUTTON') { S.play = false; setTime(clamp(S.t + (k === 'arrowright' ? 1 : -1) * Math.max(0.2, runT() / 60), 0, runT())); syncUi(); e.preventDefault(); }
+});
 function setOut(id, v) { const e = $(id); if (e.innerHTML !== v) e.innerHTML = v; }
 function syncUi() {
   $('#lblBtn').checked = S.labels; $('#arrBtn').checked = S.arrows; $('#flowBtn').checked = S.flow; $('#ydBtn').checked = S.yd;
@@ -301,7 +319,7 @@ function syncUi() {
   for (const s of ['', '2']) { $('#cgSl' + s).value = S.cg; setOut('#cgOut' + s, cgT); $('#finSl' + s).value = S.fin; setOut('#finOut' + s, S.fin + ' %'); $('#dihSl' + s).value = S.dih; setOut('#dihOut' + s, (S.dih > 0 ? '+' : S.dih < 0 ? '−' : '') + Math.abs(S.dih) + '°' + (S.dih === CFG0.dih ? ' (E2)' : '')); }
   $('#tailSl').value = S.tail; setOut('#tailOut', S.tail + ' %' + (S.tail === 100 ? ' (E2)' : '') + ' · neutral point ' + Math.round(neutralPt(S.tail)) + ' % MAC');
   const np = neutralPt(S.tail), pos = v => ((v - 5) / 50 * 100) + '%';
-  $('#cgTicks').innerHTML = `<span style="left:${pos(AC.CG_FWD)}">Fwd limit</span><span style="left:${pos(AC.CG_AFT)}">Aft</span>` + (np >= 5 && np <= 55 ? `<span style="left:${pos(np)};color:${C.violet}">NP</span>` : '');
+  $('#cgTicks').innerHTML = `<span style="left:${pos(AC.CG_FWD)}">Fwd limit</span><span style="left:${pos(AC.CG_AFT)}">Aft limit</span>` + (np >= 5 && np <= 55 ? `<span style="left:${pos(np)};color:${C.violet}">NP</span>` : '');
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
   tSl.max = runT(); tSl.value = S.t;
   const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play');
