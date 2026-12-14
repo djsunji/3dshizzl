@@ -363,7 +363,7 @@ function syncUi() {
   uiDirty = true; lastPanel = 0;
 }
 function buildInfo() {
-  const sp = [['EDTO threshold (twins, EU)', '60 min one engine'], ['EDTO speed of the model', AC.oeiTAS + ' kt TAS, still air'], ['Zürich – New York', nm(ROUTE.D) + ' great circle'], ['Initial course', Math.round(courseOf(AP.LSZH.ll, AP.KJFK.ll)) + '° true'],
+  const sp = [['Aircraft', AC.n], ['EDTO threshold (twins, EU)', '60 min one engine'], ['EDTO speed of the model', AC.oeiTAS + ' kt TAS, still air'], ['Zürich – New York', nm(ROUTE.D) + ' great circle'], ['Initial course', Math.round(courseOf(AP.LSZH.ll, AP.KJFK.ll)) + '° true'],
     ['ETP from A', 'D × H ÷ (O + H)'], ['PNR time', 'E × H ÷ (O + H)'], ['PNR distance', 'E × O × H ÷ (O + H)'], ['Wind and the PNR', 'always closer to home'],
     ['Critical fuel cases', 'depressurisation · engine · both'], ['Allowances', '5 % · icing · APU · 15 min hold · approach'], ['Alternate planning minima', 'precision +200 ft, +800 m'], ['Cargo fire suppression', AC.cargoFire + ' min → 180 min max']];
   $('#specs').innerHTML = sp.map(([a, b]) => `<li><b>${b}</b><span>${a}</span></li>`).join('');

@@ -5,7 +5,7 @@ const LESSONS = [
   { g: 'EDTO: twins far from land' },
   { t: 'Zürich to New York with two engines', s: 'Why twins have a distance rule',
     set: { mode: 'edto', appr: 120, closed: [], wd: 270, ws: 60, view: 'all', t: 0 },
-    b: `<p>The long-haul twin flies the great circle from Zürich to New York JFK: <b>3,407 NM</b>, initial course 296° true, about 8 hours with a 60 kt westerly headwind.</p>
+    b: `<p>A Boeing 777-300ER flies the great circle from Zürich to New York JFK: <b>3,407 NM</b>, initial course 296° true, about 8 hours with a 60 kt westerly headwind.</p>
 <p>Over the ocean the nearest runway can be hours away. If one of the two engines fails, the other one alone must bring the aircraft to an aerodrome. That is why twins may fly far from land only with a special approval.</p>
 <ul><li><b>EDTO</b> (extended diversion time operations) is the ICAO term. EU Air OPS and the FAA call it <b>ETOPS</b>.</li><li>The route is coloured: <b>green</b> within 60 min of an aerodrome, <b>blue</b> the EDTO segment, red where the approved time is exceeded.</li><li>Press play: the panel on the right shows the nearest aerodrome and how many minutes away it is with one engine.</li></ul>`,
     acts: [['view:all', 'North Atlantic'], ['view:chase', 'Behind the aircraft'], ['at:0', 'Fly from the start']],
@@ -90,15 +90,15 @@ const LESSONS = [
 
   { g: 'Point of no return (PNR)' },
   { t: 'The point of no return', s: 'Out and back with the fuel on board',
-    set: { mode: 'pnr', fob: 58, res: 5.6, ws: 0, wd: 270, view: 'all', t: 0 },
+    set: { mode: 'pnr', fob: 72.5, res: 7, ws: 0, wd: 270, view: 'all', t: 0 },
     b: `<p>The <b>point of no return</b> (PNR), or point of safe return, is the farthest point from which the aircraft can still fly back to the departure aerodrome and land with the required reserve.</p>
-<p>It depends on the <b>safe endurance</b> E: usable fuel (fuel on board minus reserves) divided by the fuel flow. Here 58 t at take-off, 5.6 t reserve: E = 8 h 18 min.</p>
+<p>It depends on the <b>safe endurance</b> E: usable fuel (fuel on board minus reserves) divided by the fuel flow. Here 72.5 t at take-off, 7 t reserve: E = 8 h 18 min.</p>
 <ul><li>In still air, half of E out and half back: the PNR is 4 h 09 min and 2,000 NM from Zürich.</li><li>Press play: the aircraft turns at the PNR and lands in Zürich with exactly the reserve.</li></ul>`,
-    acts: [['at:0', 'Watch out and back'], ['view:pnr', 'At the PNR'], ['fob:68', 'Fuel 68 t'], ['fob:58', 'Fuel 58 t']],
+    acts: [['at:0', 'Watch out and back'], ['view:pnr', 'At the PNR'], ['fob:85', 'Fuel 85 t'], ['fob:72.5', 'Fuel 72.5 t']],
     x: 'Safe endurance E = (fuel on board − reserves) ÷ fuel flow. Time to PNR = E × H ÷ (O + H). In still air: E ÷ 2.',
     q: { q: 'Which change moves the PNR further away from the departure aerodrome?', a: ['More usable fuel on board', 'A stronger tailwind on the outbound leg', 'A stronger headwind on the outbound leg', 'A higher required reserve'], c: 0, why: 'More usable fuel gives a longer safe endurance and a farther PNR. Any wind brings the PNR closer.' } },
   { t: 'Any wind brings the PNR closer', s: 'E × O × H ÷ (O + H)',
-    set: { mode: 'pnr', fob: 58, res: 5.6, ws: 60, wd: 270, view: 'all' },
+    set: { mode: 'pnr', fob: 72.5, res: 7, ws: 60, wd: 270, view: 'all' },
     b: `<p>With 60 kt of wind the PNR comes <b>closer</b> to Zürich: 1,970 NM instead of 2,000. It does not matter whether the wind blows from the west or from the east.</p>
 <p>The time lost against the wind is never fully regained with it: a headwind leg takes longer than a tailwind leg of the same length saves.</p>
 <ul><li>Time to the PNR = <b>E × H ÷ (O + H)</b>. Distance = <b>E × O × H ÷ (O + H)</b>.</li><li>With a headwind out the PNR is reached later in time (more time out, less back), but still at a shorter distance.</li><li>Try 120 kt: 1,879 NM.</li></ul>`,
@@ -106,10 +106,10 @@ const LESSONS = [
     x: 'Wind always reduces the PNR distance, headwind or tailwind. The PNR time increases with a headwind out and decreases with a tailwind out.',
     q: { q: 'Safe endurance 6 h, TAS 300 kt, tailwind 50 kt outbound. What is the distance to the PNR?', a: ['875 NM', '900 NM', '1,050 NM', '750 NM'], c: 0, why: 'O = 350 kt, H = 250 kt. Time = 6 × 250 ÷ 600 = 2.5 h; distance = 2.5 × 350 = 875 NM. In still air it would be 900 NM.' } },
   { t: 'PNR or ETP?', s: 'Fuel decides one, ground speed the other',
-    set: { mode: 'pnr', fob: 58, res: 5.6, ws: 60, wd: 270, view: 'all' },
+    set: { mode: 'pnr', fob: 72.5, res: 7, ws: 60, wd: 270, view: 'all' },
     b: `<p>Both points are about turning back, but they answer different questions.</p>
 <ul><li><b>ETP</b>: which way is quicker after a problem? It depends only on distances and ground speeds, <b>not on fuel</b>.</li><li><b>PNR</b>: how far can I go and still come back? It depends on the <b>fuel</b> as well.</li><li>The PNR is used where there is no en-route alternate, for example to a remote island. On EDTO routes the en-route alternates and the critical fuel take its place.</li><li>If the PNR lies before the ETP, the fuel is the limit: the crew must decide at the PNR whether to continue.</li></ul>`,
-    acts: [['tab:pnr', 'PNR'], ['tab:etp', 'ETP'], ['res:8', 'Reserve 8 t'], ['res:5.6', 'Reserve 5.6 t']],
+    acts: [['tab:pnr', 'PNR'], ['tab:etp', 'ETP'], ['res:10', 'Reserve 10 t'], ['res:7', 'Reserve 7 t']],
     x: 'ETP: independent of fuel and endurance. PNR: depends on safe endurance (fuel) and ground speeds. Wind moves the ETP into the wind but always brings the PNR closer.',
     q: { q: 'An aircraft takes 5 t more fuel. What happens to the ETP and the PNR?', a: ['The ETP stays, the PNR moves further away', 'Both move further away', 'The ETP moves further away, the PNR stays', 'Neither changes'], c: 0, why: 'The ETP depends only on ground speeds and distance. The PNR depends on the safe endurance, which grows with the fuel.' } },
 
@@ -117,7 +117,7 @@ const LESSONS = [
   { t: 'Three things that can go wrong', s: 'Depressurisation, engine failure or both',
     set: { mode: 'fuel', fsc: 'auto', fpair: -1, closed: [], appr: 120, ice: false, apu: false, ws: 60, wd: 270, view: 'side', t: 0 },
     b: `<p>At the critical point the EDTO fuel is calculated for three cases. Each one starts at the ETP and ends with a landing at the en-route alternate.</p>
-<ul><li><b>Depressurisation</b>: both engines run, but the aircraft must descend to <b>10,000 ft</b> (FL 100) where nobody needs oxygen. Down there two engines burn a lot: 7.6 t/h at 340 kt.</li><li><b>Engine failure and depressurisation</b>: one engine at FL 100.</li><li><b>Engine failure</b> only: the aircraft drifts down to its one-engine level (about FL 220) and flies there efficiently.</li></ul>
+<ul><li><b>Depressurisation</b>: both engines run, but the aircraft must descend to <b>10,000 ft</b> (FL 100) where nobody needs oxygen. Down there two engines burn a lot: 9.5 t/h at 340 kt.</li><li><b>Engine failure and depressurisation</b>: one engine at FL 100.</li><li><b>Engine failure</b> only: the aircraft drifts down to its one-engine level (about FL 220) and flies there efficiently.</li></ul>
 <p>The depressurisation case is usually the most critical: about <b>22 kg per NM</b> at FL 100 against 12 kg per NM in normal cruise. Press play to watch the emergency descent in the profile view.</p>`,
     acts: [['fsc:dep', 'Depressurisation'], ['fsc:both', 'Both'], ['fsc:eng', 'Engine failure'], ['at:etp', 'Jump to the critical point']],
     x: 'EDTO critical fuel scenarios: (1) depressurisation, all engines, descent to 10,000 ft; (2) engine failure and depressurisation; (3) engine failure, drift down to one-engine cruise level. The highest fuel requirement counts; usually the depressurisation.',
@@ -131,11 +131,11 @@ const LESSONS = [
     q: { q: 'Which holding allowance is part of the EDTO critical fuel?', a: ['15 min at 1,500 ft above the en-route alternate', '30 min at 1,500 ft above the en-route alternate', '30 min at FL 100', '45 min at cruise level'], c: 0, why: 'The critical fuel includes 15 minutes of holding at 1,500 ft and then an approach and landing. The 30-minute final reserve belongs to the normal fuel plan.' } },
   { t: 'Critical fuel against planned fuel', s: 'When the plan needs extra fuel',
     set: { mode: 'fuel', fsc: 'auto', fpair: -1, closed: [], appr: 120, ice: false, apu: false, ws: 60, wd: 270, view: 'all' },
-    b: `<p>The critical fuel is compared with the fuel the <b>normal flight plan</b> still has on board at each ETP. On the North Atlantic the normal plan usually covers it: at the ETP Keflavík–Gander the aircraft still carries 30.8 t, the depressurisation case needs 20.7 t.</p>
+    b: `<p>The critical fuel is compared with the fuel the <b>normal flight plan</b> still has on board at each ETP. On the North Atlantic the normal plan usually covers it: at the ETP Keflavík–Gander the aircraft still carries 38.5 t, the depressurisation case needs 25.9 t.</p>
 <ul><li>Close Keflavík and Gander and set 180 min: the ETP moves west and the diversion to Halifax is long. With icing and the APU the critical fuel is <b>more than planned</b>: the difference is loaded as <b>extra fuel</b> in Zürich.</li><li>The take-off fuel is the higher of the normal plan and the plan with the EDTO extra.</li><li>The most critical point is often the last ETP, where the least fuel is left.</li></ul>`,
     acts: [['scen:hard', 'Keflavík and Gander closed, icing, APU'], ['scen:easy', 'All open, no icing'], ['tab:fuel', 'See the fuel tab']],
     x: 'If the EDTO critical fuel at an ETP is more than the planned fuel remaining there, the difference must be added as extra fuel at departure.',
-    q: { q: 'At the most critical ETP the planned fuel on board is 24 t, the EDTO critical fuel is 26 t. What must the operator do?', a: ['Load 2 t additional fuel at departure', 'Nothing: the final reserve covers it', 'Reduce the contingency fuel by 2 t', 'Plan the flight without an en-route alternate'], c: 0, why: 'The planned fuel must be at least the critical fuel at every ETP. The shortfall is carried as additional fuel from the start.' } },
+    q: { q: 'At the most critical ETP the planned fuel on board is 30 t, the EDTO critical fuel is 32 t. What must the operator do?', a: ['Load 2 t additional fuel at departure', 'Nothing: the final reserve covers it', 'Reduce the contingency fuel by 2 t', 'Plan the flight without an en-route alternate'], c: 0, why: 'The planned fuel must be at least the critical fuel at every ETP. The shortfall is carried as additional fuel from the start.' } },
 ];
 const lessonItems = LESSONS.filter(l => !l.g);
 let curLes = -1, LES = null;

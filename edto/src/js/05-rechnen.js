@@ -21,21 +21,21 @@ const APS = [
 ];
 const AP = Object.fromEntries(APS.map(a => [a.id, a]));
 
-/* ---------- Flugzeug: Langstrecken-Zweistrahler (Klasse A350-900 / 787-9), typische Lehrwerte ---------- */
+/* ---------- Flugzeug: Boeing 777-300ER, gerundete Lehrwerte (nicht aus dem Flughandbuch) ---------- */
 // Szenarien für die Umleitung: TAS (kt), Flugfläche, Treibstofffluss (t/h), Warteschleife 15 min (t), Anflug und Landung (t)
 const AC = {
-  n: 'Long-haul twin', len: 66.8, span: 64.8, mtow: 280, fuelMax: 110,
-  tasCr: 482, flCr: 370, ffCr: 6.0, // Reiseflug M 0.84 auf FL 370 (ISA), 6,0 t/h
+  n: 'Boeing 777-300ER', len: 73.9, span: 64.8, mtow: 351.5, fuelMax: 145,
+  tasCr: 482, flCr: 370, ffCr: 7.5, // Reiseflug M 0.84 auf FL 370 (ISA), 7,5 t/h
   oeiTAS: 410, // EDTO-Geschwindigkeit: Reisefahrt mit einem Triebwerk, ISA, Windstille (vom Betreiber festgelegt)
   cargoFire: 195, // längste Löschzeit im Frachtraum (min): Umleitung höchstens 195 − 15 = 180 min
-  climbExtra: 2.0, taxi: 0.6, altFuel: 3.2, finalRes: 2.4, // Treibstoffplan: Mehrverbrauch im Steigflug, Rollen, Ausweichflughafen Boston, Endreserve 30 min
+  climbExtra: 2.5, taxi: 0.75, altFuel: 4.0, finalRes: 3.0, // Treibstoffplan: Mehrverbrauch im Steigflug, Rollen, Ausweichflughafen Boston, Endreserve 30 min
   SC: {
-    normal: { n: 'Normal cruise', s: 'Both engines, FL 370', tas: 482, fl: 370, ff: 6.0, hold: 1.3, app: 0.6, desc: 120, oei: false },
-    eng: { n: 'Engine failure', s: 'One engine, drift down to FL 220', tas: 410, fl: 220, ff: 4.6, hold: 1.1, app: 0.5, desc: 150, oei: true },
-    dep: { n: 'Depressurisation', s: 'Both engines, FL 100', tas: 340, fl: 100, ff: 7.6, hold: 1.3, app: 0.6, desc: 40, oei: false },
-    both: { n: 'Engine failure and depressurisation', s: 'One engine, FL 100', tas: 320, fl: 100, ff: 5.8, hold: 1.1, app: 0.5, desc: 40, oei: true },
+    normal: { n: 'Normal cruise', s: 'Both engines, FL 370', tas: 482, fl: 370, ff: 7.5, hold: 1.6, app: 0.75, desc: 120, oei: false },
+    eng: { n: 'Engine failure', s: 'One engine, drift down to FL 220', tas: 410, fl: 220, ff: 5.75, hold: 1.4, app: 0.65, desc: 150, oei: true },
+    dep: { n: 'Depressurisation', s: 'Both engines, FL 100', tas: 340, fl: 100, ff: 9.5, hold: 1.6, app: 0.75, desc: 40, oei: false },
+    both: { n: 'Engine failure and depressurisation', s: 'One engine, FL 100', tas: 320, fl: 100, ff: 7.25, hold: 1.4, app: 0.65, desc: 40, oei: true },
   },
-  APU: 0.25, // t/h, wenn die APU während der Umleitung laufen muss
+  APU: 0.3, // t/h, wenn die APU während der Umleitung laufen muss
 };
 const SC_KEYS = ['normal', 'eng', 'dep', 'both'];
 const CRIT_KEYS = ['dep', 'both', 'eng']; // die drei Fälle der Critical-fuel-Rechnung

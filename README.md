@@ -541,7 +541,7 @@ Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindig
 
 ## EDTO, Critical Point und Point of No Return
 
-`edto/` (Seitentitel «EDTO, Critical Point & Point of No Return», am Handy «Critical Point & Point of No Return») zeigt einen Flug Zürich–New York mit einem zweistrahligen Langstreckenflugzeug auf dem Globus, für die Fächer 033 Flight Planning und 061 General Navigation (Dejan, 14.12.2026). Reiter Lessons · EDTO · CP · PNR · Fuel.
+`edto/` (Seitentitel «EDTO, Critical Point & Point of No Return», am Handy «Critical Point & Point of No Return») zeigt einen Flug Zürich–New York mit einer Boeing 777-300ER auf dem Globus, für die Fächer 033 Flight Planning und 061 General Navigation (Dejan, 14.12.2026). Reiter Lessons · EDTO · CP · PNR · Fuel.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/edto](https://djsunji.github.io/3dshizzl/edto/)
 
@@ -550,7 +550,7 @@ Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindig
 - Reiter PNR: Punkt ohne Rückkehr aus Treibstoff an Bord und Reserve, mit Wind; Formel E·O·H/(O+H)
 - Reiter Fuel: kritischer Treibstoff nach AMC 20-6 (Druckverlust auf 10 000 ft, Triebwerksausfall, beides) von jedem ETP, mit 5 %, Vereisung, APU, 15 min Warteschleife, Anflug; Vergleich mit dem normalen Plan und Zusatztreibstoff. Seitenansicht mit dem Notabstieg
 - 17 Lektionen in vier Gruppen (EDTO, ETP, PNR, Critical fuel), je mit Watch · Try it · Exam tip · Question
-- Neues Flugzeug: generischer Langstrecken-Zweistrahler der Klasse A350-900 / 787-9 (kein bestimmter Typ) in ATPLReady-Bemalung, prozedural gebaut; das ausgefallene Triebwerk dreht im Fahrtwind. In den fernen Ansichten markiert ein Ring das Flugzeug, auf der Zeitleiste zeigen Marken Eintritt, Austritt, ETP, PNR und Umleitung
+- Neues Flugzeug: Boeing 777-300ER in ATPLReady-Bemalung, prozedural gebaut nach den Massen von Boeing (73,9 m lang, 64,8 m Spannweite mit schrägen Flügelspitzen, GE90-115B, Heckkonus als Klinge). Die Funktion `TWIN` in `edto/src/js/30-flugzeug.js` braucht nur three.js und lässt sich in andere Modelle übernehmen; das ausgefallene Triebwerk dreht im Fahrtwind. In den fernen Ansichten markiert ein Ring das Flugzeug, auf der Zeitleiste zeigen Marken Eintritt, Austritt, ETP, PNR und Umleitung
 
 ### Bauen
 
@@ -565,4 +565,4 @@ Wie die neueren Modelle lädt die Seite three.js r147. Sie braucht einen Webserv
 
 ### Hinweis
 
-Lernmodell, nicht für die Flugplanung. Geschwindigkeiten, Verbrauch und Flughäfen sind Lehrwerte, nicht aus einem Flughandbuch oder einer Genehmigung. Regeln nach CAT.OP.MPA.140, SPA.ETOPS.110 bis .115 und AMC 20-6 (EASA). Höhen 12-fach gestreckt.
+Lernmodell, nicht für die Flugplanung. Geschwindigkeiten und Verbrauch sind gerundete Lehrwerte für die 777-300ER (Reiseflug 7,5 t/h), nicht aus dem Flughandbuch oder einer Genehmigung. Regeln nach CAT.OP.MPA.140, SPA.ETOPS.110 bis .115 und AMC 20-6 (EASA). Höhen 12-fach gestreckt.

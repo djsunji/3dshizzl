@@ -36,13 +36,13 @@ ok(R.etp('LSZH', 'KJFK', 'dep', 270, 60).s > e1.s, 'langsamer nach dem Ereignis:
 ok(near(R.etpFormula(1200, 350, 450), 675, 0.01), 'Lehrbuchbeispiel ETP 675 NM');
 
 // PNR
-const p0 = R.pnr(58, 5.6, 270, 0), pW = R.pnr(58, 5.6, 270, 60), pE = R.pnr(58, 5.6, 90, 60);
+const p0 = R.pnr(72.5, 7, 270, 0), pW = R.pnr(72.5, 7, 270, 60), pE = R.pnr(72.5, 7, 90, 60);
 ok(near(p0.tOut, p0.E / 2, 0.01), 'PNR in Windstille bei der halben sicheren Flugzeit');
 ok(pW.s < p0.s && pE.s < p0.s, 'jeder Wind bringt den PNR näher');
 ok(near(pW.s, pE.s, 3), 'Westwind und Ostwind gleich viel');
 ok(near(R.pnrFormula(pW.E, pW.O, pW.H).d, pW.s, 1), 'Formel E × O × H ÷ (O + H)');
 ok(near(R.pnrFormula(6, 350, 250).d, 875, 0.01), 'Lehrbuchbeispiel PNR 875 NM');
-ok(R.pnr(68, 5.6, 270, 60).s > pW.s, 'mehr Treibstoff: PNR weiter weg');
+ok(R.pnr(85, 7, 270, 60).s > pW.s, 'mehr Treibstoff: PNR weiter weg');
 
 // Critical fuel
 const f = R.edtoFuel(c120, 270, 60, {});

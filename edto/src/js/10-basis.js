@@ -43,7 +43,7 @@ const S = {
   // Critical point: Paar und Fall
   pair: 'BIKF-CYQX', sc: 'normal',
   // Point of no return: Treibstoff beim Start, Reserve bei der Rückkehr (t)
-  fob: 58, res: 5.6,
+  fob: 72.5, res: 7,
   // Critical fuel: Vereisung, APU, gewählter Fall und gewähltes ETP-Paar (−1 = das kritischste)
   ice: false, apu: false, fsc: 'auto', fpair: -1,
 };
