@@ -1147,6 +1147,23 @@ drawTitle();drawLogo();
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('600 120px Montserrat'),document.fonts.load('500 120px Montserrat')]).then(()=>{drawTitle();drawLogo();}).catch(()=>{});
 const decalMat=tex=>{const m=new T.MeshStandardMaterial({map:tex,transparent:true,depthWrite:false,roughness:0.32,metalness:0.02,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});allMats.push(m);decalMats.push(m);return m;};
 const LIV={title:decalMat(titleTex),logo:decalMat(logoTex)};
+/* ---- livery «Horizont» (chosen by Dejan, 14.12.2026): white above a navy belly; the blue line between them is the horizon of the attitude
+   indicator: thin at the nose, wider towards the tail, where it climbs into the navy fin. Painted in the shader of M.paint from the rest
+   position of every vertex (station X, height y; attribute hz, baked by hzBake after the build), so doors keep their paint when they move. ---- */
+const HZ={navy:'#0b1a47',sky:'#0868e2',N:96,x0:1.7};
+{const k=[[1.9,0.03],[3.8,0.11],[6.7,0.17],[10.5,0.205],[16.2,0.22],[22.9,0.23],[27.2,0.27],[30.0,0.39],[32.0,0.56],[33.4,0.75],[34.5,1.02],[35.3,1.25],[41.62,1.3]],f=mono(k.map(q=>q[0]),k.map(q=>q[1]));
+ HZ.line=X=>fBot(X)+f(clamp(X,1.9,FLEN))*(fTop(X)-fBot(X));HZ.arr=new Float32Array(HZ.N);for(let i=0;i<HZ.N;i++)HZ.arr[i]=HZ.line(i/(HZ.N-1)*FLEN);}
+function hzPaint(m){m.onBeforeCompile=sh=>{sh.uniforms.uHz={value:HZ.arr};sh.uniforms.uHzNavy={value:col(HZ.navy)};sh.uniforms.uHzSky={value:col(HZ.sky)};
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 hz;varying vec2 vHz;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHz=hz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vHz;uniform float uHz['+HZ.N+'];uniform vec3 uHzNavy;uniform vec3 uHzSky;')
+   .replace('#include <color_fragment>','#include <color_fragment>\n{float fx=clamp(vHz.x/'+FLEN.toFixed(2)+',0.0,1.0)*'+(HZ.N-1)+'.0;int i0=int(floor(fx));int i1=i0+1;if(i1>'+(HZ.N-1)+')i1='+(HZ.N-1)+';float yl=mix(uHz[i0],uHz[i1],fract(fx));'
+    +'float w=0.07+0.37*smoothstep(17.8,33.2,vHz.x);float aa=fwidth(vHz.y)*0.75+0.0005;float on=step('+HZ.x0.toFixed(2)+',vHz.x);'
+    +'diffuseColor.rgb=mix(diffuseColor.rgb,uHzSky,on*smoothstep(-aa,aa,yl+w-vHz.y));diffuseColor.rgb=mix(diffuseColor.rgb,uHzNavy,on*smoothstep(-aa,aa,yl-0.05-vHz.y));}');};
+ m.customProgramCacheKey=()=>'hz';m.needsUpdate=true;}
+function hzBake(){ROOT.updateMatrixWorld(true);const inv=ROOT.matrixWorld.clone().invert(),v=new T.Vector3();
+ ROOT.traverse(o=>{if(!o.isMesh||o.material!==M.paint||o.geometry.getAttribute('hz'))return;const p=o.geometry.getAttribute('position'),a=new Float32Array(p.count*2);
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).applyMatrix4(inv);a[2*i]=OX-v.x;a[2*i+1]=v.y;}o.geometry.setAttribute('hz',new T.BufferAttribute(a,2));});}
+hzPaint(M.paint);M.fair.color.copy(col(HZ.navy));M.tail.color.copy(col(HZ.navy));
 // fuselage decal: box in station X and height y mapped onto side sd. u runs nose to tail on the left and tail to nose on the right, so the titles read on both sides
 function fusDecal(X0,X1,y0,y1,sd,off,nu,nv){const pos=[],nor=[],uv=[],idx=[];
  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const a=i/nu,b=j/nv,X=lerp(X0,X1,a),y=lerp(y0,y1,b),t=tAtY(X,y,sd),n=fnorm(X,t),p=fpt(X,t).addScaledVector(n,off);pos.push(p.x,p.y,p.z);nor.push(n.x,n.y,n.z);uv.push(sd<0?a:1-a,b);}
@@ -1384,6 +1401,10 @@ for(const sd of [1,-1])for(const q of [[1.37,3.01],[1.63,3.28]]){const f=surfFra
 {const f=surfFrame(2.9,tAtY(2.9,2.32,-1),0);const a=f.p.clone().addScaledVector(f.n,0.08);G.nav.add(tag(cyl(f.p,a.clone().add(V(-0.03,0,0)),0.025,M.metal,8),'tat'));}
 for(const sd of [1,-1]){const f=surfFrame(2.2,tAtY(2.2,2.75,sd),0);G.nav.add(tag(cyl(f.p,f.p.clone().addScaledVector(f.n,0.07),0.018,M.metal,8),'iced'));}
 {const g=new T.CylinderGeometry(0.27,0.27,0.03,40);const m=new T.Mesh(g,mat('#d6d9dc',{metalness:0.6,roughness:0.3}));m.rotation.z=Math.PI/2;m.position.copy(P(0.40,2.74,0));G.nav.add(m);tag(m,'wxr');G.nav.add(tag(cyl(P(0.44,2.74,0),P(0.72,2.74,0),0.045,M.dark),'wxr'));}
+
+/* livery «Horizont»: navy nacelles (the pylons stay white), paint coordinates for the fuselage shader */
+{const pyl=M.nac.clone();allMats.push(pyl);skinMats.push(pyl);ROOT.traverse(o=>{if(o.isMesh&&o.material===M.nac&&o.userData.pid==='pylon')o.material=pyl;});M.nac.color.copy(col(HZ.navy));}
+hzBake();
 
 /* ---- control-surface pivots helper defined below ---- */
 
