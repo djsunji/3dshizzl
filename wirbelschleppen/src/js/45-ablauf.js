@@ -102,11 +102,27 @@ function buildStatic() {
   tubeGeo(P.length > 1 ? [{ p: P, c: '#5b7fbf', a: 0.45 }] : [], pathAll.geometry);
   wakeT = -1; wakeRun = null;
 }
+// Abstand zwischen Vorder- und Hinterflugzeug im Bild: gestrichelte Linie mit Angabe in NM und Sekunden
+const gapT = tubes(2.4); gapT.renderOrder = 34; scene.add(gapT);
+const gapLab = label('tag', () => gapLab.p, () => gapLab.on, 2); gapLab.p = V(); gapLab.on = false;
+function placeGap(a, b, bh, bz) {
+  gapLab.on = false; if (!a || !b) { gapT.visible = false; return; }
+  const A = V(a.x, a.h + 3, 0), B = V(b.x, bh + 3, bz || 0), d = A.distanceTo(B); if (d < 60) { gapT.visible = false; return; }
+  const p = S.sp, m = sepMin(p), dNM = (a.x - b.x) / NM, behind = (a.x - b.x) / Math.max(b.gs || b.v || 0, 40);
+  const ok = p.kind === 'arr' ? dNM >= m.v - 0.05 : true, col = a.td ? '#7b8ba3' : ok ? C.ok : C.amb, n = Math.max(6, Math.round(d / 140)), L = [];
+  for (let k = 0; k < n; k++) L.push({ p: [A.clone().lerp(B, k / n), A.clone().lerp(B, (k + 0.55) / n)], c: col, a: 0.9 });
+  tubeGeo(L, gapT.geometry); gapT.visible = true;
+  gapLab.on = true; gapLab.p.copy(A).lerp(B, 0.5).add(V(0, Math.max(12, d * 0.02), 0));
+  let sub = a.td ? 'leader on the runway' : `${fmt(behind)} s behind`;
+  if (p.kind === 'dep') { const lf = RUN.trL.find(q => q.lof); sub = lf && S.t > lf.t ? `leader airborne ${fmt(S.t - lf.t)} s` : 'leader on its take-off run'; }
+  setLabel(gapLab, `${dNM.toFixed(1)} NM <small>${sub}</small>`, col);
+}
 const encAt = t => { const tr = RUN.enc.tr; if (!tr.length) return null; const dt = tr.length > 1 ? tr[1].t - tr[0].t : 1, i = clamp(Math.round((t - tr[0].t) / dt), 0, tr.length - 1); return t < tr[0].t ? null : tr[i]; };
 let cur = null;                                           // was gerade ist (für Anzeigen)
 function place() {
   const t = S.t; cur = { t };
   if (!RUN) return;
+  if (RUN.kind !== 'sep') placeGap(null);
   if (RUN.kind === 'wake') {
     const p = WK.at(RUN.tr, t), w = S.wk;
     poseSlot(SA, { x: p.x, h: p.h, th: p.th, gear: p.gear, flap: p.flap, spd: p.td ? 1 : 0 }, true); poseSlot(SB, null, false);
@@ -115,7 +131,7 @@ function place() {
     const a = WK.at(RUN.trL, t), b = WK.at(RUN.trF, t), e = encAt(t);
     poseSlot(SA, { x: a.x, h: a.h, th: a.th, gear: a.gear, flap: a.flap, spd: a.td ? 1 : 0 }, true);
     poseSlot(SB, { x: b.x, h: e ? e.h : b.h, z: e ? e.z : 0, th: b.th, bank: e ? -e.bank : 0, gear: b.gear, flap: b.flap, spd: b.td ? 1 : 0 }, true);
-    cur.a = a; cur.b = b; cur.e = e;
+    cur.a = a; cur.b = b; cur.e = e; placeGap(a, b, e ? e.h : b.h, e ? e.z : 0);
   } else {
     const tr = RUN.R.tr, p = WK.at(tr, t), q = WK.at(tr, t - 0.5) || p;
     let dpsi = (p.psi - q.psi) / 0.5, bank = Math.atan(p.V * dpsi / 9.81) / DEG;
