@@ -7,6 +7,10 @@ const ROOT = new T.Group(); root.rotation.y = PI; root.position.set(OX, CY, 0); 
 ENG.forEach(E => E.comps.forEach(ec => { if (ec.inner && ec.g.parent) ec.g.parent.remove(ec.g); }));
 if (opts.shadow !== false) root.traverse(o => { if (o.isMesh && !(o.material && o.material.transparent)) { o.castShadow = true; } });
 livMats(LIVS[LIVI]);
+/* ausgeblendete Baugruppen (Struktur) bleiben aus; Kennung pid an den Flügel- und Leitwerksteilen wie bei der E195-Seite */
+comps.forEach(c => { if (c.vis === false) c.g.visible = false; });
+{ const PID = { fluegel: 'fluegel', sharklet: 'fluegel', vorfluegel: 'slat', klappen: 'flap', querruder: 'ail', spoiler: 'gs', hoehenleitwerk: 'htp', hoehenruder: 'elev', seitenleitwerk: 'vtp', seitenruder: 'rud' };
+  Object.keys(PID).forEach(id => { if (byId[id]) byId[id].g.userData.pid = PID[id]; }); }
 const CONF = [[0, 0, '0'], [18, 0, '1'], [18, 10, '1+F'], [22, 14, '2'], [22, 21, '3'], [27, 25, 'FULL']];
 const A = { gear: 1, slat: 0, flap: 0, sb: 0, gs: 0, roll: 0, pitch: 0, yaw: 0, ths: 0, ang1: 0, door: 0 };
 function applyAnim() {
@@ -56,11 +60,16 @@ const allMats = []; root.traverse(o => { if (o.isMesh) (Array.isArray(o.material
 const G = { skin: root, glow: new T.Group() }; ROOT.add(G.glow);
 /* Fans: Drehkörper je Triebwerk (Drehung um die x-Achse des Triebwerks) */
 const fans = ENG.map(E => ({ left: E.side > 0, set: a => { E.comps.forEach(ec => { if (ec.spool === 1) ec.rot.rotation.x = -a; }); E.SPIN.forEach(o => { if (o.spool === 1) o.g.rotation.x = -a; }); } }));
+/* Flügel für die Seiten, die auf dem Flügel zeichnen: Wg[sd] (sd +1 rechts, −1 links) mit pl(s) = { xle: Station der Vorderkante, c: Sehne }
+   bei der Spannweitenstation s (m ab Rumpfmitte) und pt(s, f, up) = Punkt der Ober- oder Unterseite beim Sehnenanteil f, im Rahmen von ROOT */
+const Wg = {}; [1, -1].forEach(sd => { Wg[sd] = { pl: s => ({ xle: W.le(s), c: W.ch(s) }), pt: (s, f, up) => { const q = foilPt(W, s, f, up ? 1 : -1); return new T.Vector3(OX - q[0], CY + q[1], sd * s); } }; });
+const Hg = {}; [1, -1].forEach(sd => { Hg[sd] = { pl: s => ({ xle: HT.le(s), c: HT.ch(s) }), pt: (s, f, up) => { const q = foilPt(HT, s, f, up ? 1 : -1); return new T.Vector3(OX - q[0], CY + q[1], sd * s); } }; });
 /* Punkt des Modells (Station x ab der Radomspitze, Höhe über der Rumpfmitte, z nach links) im Rahmen von ROOT */
 const P = (x, y, z) => new T.Vector3(OX - x, CY + y, -z);
 return {
   ROOT, root, OX, CY, LEN, P, pose, state: A, CONF, comps, byId, ANIM, ENG, fans,
   surfs, gearN, gearM, braces: [], ngDoors: [], FLAPS, G, allMats, M: {}, st: {},
+  W: Wg, H: Hg, WY0: CY - 1.30, WDH: 0.0893, XL: XE - 0.85, YE: CY + YE, ZE,
   /* Masse für die Seiten: Spannweite, Höhe, Triebwerksachse (Station der Fan-Ebene, Höhe über Boden, Abstand von der Mitte), Hauptfahrwerk, Flügel */
   DIM: { len: LEN, span: 35.80, height: 11.76, fus: 4.14, noseY: CY + NTIP, eng: { x: XE, y: CY + YE, z: ZE, r: 1.30 }, mlg: { x: 21.97, z: 3.37 }, nlg: { x: 5.07 }, wing: W, mac: { c: 4.30, xle: 19.53 } }
 };

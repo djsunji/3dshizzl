@@ -1,4 +1,4 @@
-// Grundlagen: Hilfen und Zustand. Die Rechnungen stehen in 05-rechnen.js. Masse im Bild in Metern, y nach oben, die E195-E2 fliegt nach +x.
+// Grundlagen: Hilfen und Zustand. Die Rechnungen stehen in 05-rechnen.js. Masse im Bild in Metern, y nach oben, die A321neo fliegt nach +x.
 const T = THREE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const stage = $('#stage'), cv = $('#cv');
 function fail(msg) { const e = $('#err'); if (msg) e.textContent = msg; e.style.display = 'flex'; $('#load').classList.add('done'); }
@@ -24,7 +24,7 @@ const S = {
   // Pfeilung
   wM: 0.78, lam: 30, lowspd: false,
   // Buffet-Grenzen
-  bM: 0.78, bft: 37000, mass: 52, bank: 0, cg: 25, gust: -1,
+  bM: 0.78, bft: 37000, mass: 62, bank: 0, cg: 25, gust: -1,
 };
 // Steigflug und Sinkflug: Plan der Fahrt (CAS bis zur Umschalthöhe, darüber Mach), Dauer der Vorführung in s
 const RUNS = {

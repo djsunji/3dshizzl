@@ -22,7 +22,7 @@ const LESSONS = [
     set: { mode: 'mach', run: 'free', M: 0.5, ft: 37000, view: 'above' },
     b: `<p>The aircraft sends out pressure waves that travel at the speed of sound. Watch the blue wave fronts spreading from the nose like bubbles.</p>
 <ul><li><b>Subsonic</b>: the waves run ahead and "warn" the air, which starts to move aside before the wing arrives.</li><li><b>M 1</b>: the waves cannot get ahead; they pile up at the nose into one strong front.</li><li><b>Supersonic</b>: the aircraft overtakes its own waves. They form the <b>Mach cone</b> with the half-angle μ, sin μ = 1 ÷ M. The air gets no warning and must change suddenly: a <b>shock wave</b>.</li></ul>
-<p>The E195-E2 cannot fly faster than M 0.82 (MMO). Above that the model only shows the idea.</p>`,
+<p>The A321neo cannot fly faster than M 0.82 (MMO). Above that the model only shows the idea.</p>`,
     acts: [['M:0.5', 'M 0.5'], ['M:0.9', 'M 0.9'], ['M:1', 'M 1.0'], ['M:1.5', 'M 1.5']],
     x: 'Mach angle: sin μ = 1 / M. M 1.5 → μ ≈ 42°; M 2 → 30°. Higher Mach, narrower cone.',
     q: { q: 'What is the half-angle of the Mach cone at M 2.0?', a: ['30°', '60°', '45°', '90°'], c: 0, why: 'sin μ = 1 / M = 0.5, so μ = 30°.' } },
@@ -35,7 +35,7 @@ const LESSONS = [
     q: { q: 'In which regime do subsonic and supersonic flow exist side by side on the aircraft?', a: ['Transonic', 'Subsonic', 'Supersonic', 'Hypersonic'], c: 0, why: 'In the transonic range the free stream may be subsonic while the flow over the wing is locally supersonic, or the reverse.' } },
   { t: 'Climbing at constant IAS, then Mach', s: 'The crossover altitude',
     set: { mode: 'mach', run: 'climb', view: 'side' },
-    b: `<p>The E195-E2 climbs at 290 kt IAS. TAS rises with height and the speed of sound falls, so the <b>Mach number rises quickly</b>.</p>
+    b: `<p>The A321neo climbs at 290 kt IAS. TAS rises with height and the speed of sound falls, so the <b>Mach number rises quickly</b>.</p>
 <ul><li>At the <b>crossover altitude</b> 290 kt and M 0.78 give the same TAS (here near FL 310). Above it the crew climbs at constant Mach.</li><li>Climbing at constant Mach in the troposphere: TAS falls with the temperature, and IAS falls even faster.</li><li>Above the tropopause TAS stays constant while IAS keeps falling.</li><li>Risk below the crossover: exceeding <b>MMO</b> if IAS is held too long. Risk above: a low IAS near the stall at high altitude.</li></ul>`,
     acts: [['run:climb', 'Climb again'], ['tab:mach', 'See IAS, TAS and Mach']],
     x: 'Climb at constant IAS: TAS and Mach increase. Climb at constant Mach: TAS and IAS decrease (TAS constant above the tropopause). The crossover altitude does not depend on the temperature.',
@@ -134,32 +134,32 @@ const LESSONS = [
 
   { g: 'The buffet limits' },
   { t: 'Low-speed and high-speed buffet', s: 'Two limits at high altitude',
-    set: { mode: 'buffet', bM: 0.78, bft: 37000, mass: 52, bank: 0, cg: 25, view: 'all' },
-    b: `<p>The board in the sky shows the flight level against the Mach number for the E195-E2.</p>
+    set: { mode: 'buffet', bM: 0.78, bft: 37000, mass: 62, bank: 0, cg: 25, view: 'all' },
+    b: `<p>The board in the sky shows the flight level against the Mach number for the A321neo.</p>
 <ul><li>Left: <b>low-speed buffet</b>, separation as CLmax is reached. CLmax is already reduced by the Mach number.</li><li>Right: <b>high-speed buffet</b>, shock-induced separation.</li><li>Both depend on the lift coefficient the wing must produce: <b>CL = n · W ÷ (0.7 · p · M² · S)</b>, with p the static pressure. At high altitude p is small, so CL is large.</li><li>The green bar is the buffet-free Mach range at this level.</li></ul>`,
     acts: [['bM:0.6', 'Slow'], ['bM:0.78', 'Cruise'], ['bM:0.86', 'Fast']],
     x: 'Low-speed buffet = approach to CLmax (stall). High-speed buffet = shock-induced separation. Both depend on the required CL = n·W / (0.7·p·M²·S).',
     q: { q: 'What causes high-speed buffet?', a: ['Shock-induced separation of the boundary layer', 'Flow separation at CLmax at low Mach number', 'Flutter of the ailerons', 'Turbulence from the engines'], c: 0, why: 'Above Mcrit a strong shock separates the boundary layer. The unsteady wake shakes the aircraft.' } },
   { t: 'What narrows the buffet-free range', s: 'Mass, altitude, load factor, CG',
-    set: { mode: 'buffet', bM: 0.78, bft: 37000, mass: 52, bank: 0, cg: 25, view: 'all' },
+    set: { mode: 'buffet', bM: 0.78, bft: 37000, mass: 62, bank: 0, cg: 25, view: 'all' },
     b: `<p>Anything that increases the required CL brings both limits closer together:</p>
 <ul><li><b>Higher mass</b> (the margin grows as fuel burns).</li><li><b>Higher altitude</b> (lower static pressure).</li><li><b>Load factor and bank</b>: low-speed buffet at a higher speed, high-speed buffet at a lower Mach. At 40° bank the low-speed buffet speed is about 14 % higher.</li><li><b>Forward CG</b>: more tail download, so more wing lift, like extra mass.</li><li>A gust that raises the angle of attack.</li></ul>
 <p><b>Descending</b> raises the pressure, lowers the required CL and widens the range: the most effective cure when buffet appears at altitude.</p>`,
-    acts: [['mass:60', 'Heavy, 60 t'], ['bank:40', 'Bank 40°'], ['gust:1', 'Gust'], ['bft:31000', 'Descend to FL 310']],
+    acts: [['mass:72', 'Heavier, 72 t'], ['bank:40', 'Bank 40°'], ['gust:1', 'Gust'], ['bft:31000', 'Descend to FL 310']],
     x: 'Narrower buffet margin: higher mass, higher altitude, bank/load factor, forward CG, gusts. Wider: descend, burn fuel, aft CG.',
     q: { q: 'An aircraft cruises close to its buffet limits. Which action increases the buffet margin most effectively?', a: ['Descending to a lower flight level', 'Climbing to a higher flight level', 'Banking to turn away from turbulence', 'Moving the CG forward'], c: 0, why: 'Lower down the static pressure is higher, so the required CL is smaller and both buffet limits move apart.' } },
   { t: 'The coffin corner', s: 'The aerodynamic ceiling',
-    set: { mode: 'buffet', bM: 0.74, bft: 44500, mass: 58, bank: 0, cg: 25, view: 'corner' },
+    set: { mode: 'buffet', bM: 0.74, bft: 44500, mass: 69, bank: 0, cg: 25, view: 'corner' },
     b: `<p>With increasing altitude the two limits close in until they meet at 1 g: the <b>aerodynamic ceiling</b>.</p>
 <ul><li>The region where stall and Mach buffet nearly coincide is the <b>coffin corner</b>. Any gust or bank causes buffet or a stall.</li><li>A higher mass lowers the aerodynamic ceiling.</li><li>The aerodynamic ceiling is not the same as the <b>thrust-limited</b> ceiling, which depends on the engines. Here the certified limit is FL 410 anyway.</li></ul>`,
-    acts: [['mass:46', 'Light, 46 t'], ['mass:58', 'Heavy, 58 t'], ['bank:25', 'Bank 25°'], ['bank:0', 'Wings level']],
+    acts: [['mass:55', 'Light, 55 t'], ['mass:69', 'Heavier, 69 t'], ['bank:25', 'Bank 25°'], ['bank:0', 'Wings level']],
     x: 'Coffin corner = altitude where low-speed and high-speed buffet meet (aerodynamic ceiling, 1 g). Higher mass → lower aerodynamic ceiling.',
     q: { q: 'What happens to the aerodynamic ceiling when the mass increases?', a: ['It decreases', 'It increases', 'It stays the same', 'It only changes with temperature'], c: 0, why: 'More mass needs a higher CL at every Mach number. The two buffet limits meet at a lower altitude.' } },
   { t: 'The 1.3 g buffet margin and MMO', s: 'Room for a gust',
-    set: { mode: 'buffet', bM: 0.78, bft: 39000, mass: 52, bank: 0, cg: 25, view: 'all' },
+    set: { mode: 'buffet', bM: 0.78, bft: 39000, mass: 62, bank: 0, cg: 25, view: 'all' },
     b: `<p>Operators keep a margin of <b>0.3 g</b> to buffet onset: enough for a moderate gust or a level turn at about 40° bank (n = 1 ÷ cos 40° ≈ 1.3). The dotted curve is the 1.3 g boundary.</p>
 <ul><li>The <b>1.3 g buffet margin altitude</b> is the highest level at which 1.3 g is available. It rises as fuel is burnt.</li><li><b>MMO</b> (here 0.82) is set below the Mach number of buffet in 1 g flight, to leave a margin for gusts and upsets. Beyond it: light buffet first, growing heavier, possibly Mach tuck.</li><li>VMO protects the structure lower down (flutter, loads); MMO protects against compressibility effects high up.</li></ul>`,
-    acts: [['bank:40', 'Bank 40° (1.3 g)'], ['bank:0', 'Wings level'], ['bft:41000', 'FL 410'], ['bft:35000', 'FL 350']],
+    acts: [['bank:40', 'Bank 40° (1.3 g)'], ['bank:0', 'Wings level'], ['bft:39000', 'FL 390'], ['bft:35000', 'FL 350']],
     x: '1.3 g buffet margin: 0.3 g to buffet onset, covers a 40° bank turn or a moderate gust. MMO lies below the 1 g Mach buffet; above it compressibility effects.',
     q: { q: 'An aircraft must have a 1.3 g buffet margin. Which bank angle in a level turn uses up this margin?', a: ['About 40°', 'About 30°', 'About 50°', 'About 60°'], c: 0, why: 'In a level turn n = 1 / cos φ. 1 / cos 40° ≈ 1.31.' } },
 ];

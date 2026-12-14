@@ -1,7 +1,8 @@
 // Rechnungen ohne Bild: Atmosphäre, Schub, Startlauf mit und ohne Triebwerksausfall, Startabbruch, V1 und Bahnlängen,
 // Steigsegmente und Landung. Alles in SI (m, s, N, kg); Fahrt in kt nur für die Anzeige. Auch mit node prüfbar:
 //   node -e "const P=require('./startstrecken/src/js/05-rechnen.js'); console.log(P.takeoff(P.defaults()))"
-// Flugzeug: ein Strahlflugzeug der Klasse A mit zwei Triebwerken in der Grösse der E195-E2 (typische, gerundete Lehrwerte,
+// Flugzeug: ein Strahlflugzeug der Klasse A mit zwei Triebwerken von rund 60 t (typische, gerundete Lehrwerte; noch die Rechenwerte
+// der früheren E195-E2, das Bild zeigt seit dem 14.12.2026 den A321neo,
 // keine Herstellerdaten). Regeln nach CS-25.105–.125 und Teil-CAT (CAT.POL.A.205–.235), wie im ATPLReady-Stoff 032.
 const PERF = (function () {
   const G = 9.80665, KT = 0.514444, FT = 0.3048, RHO0 = 1.225;

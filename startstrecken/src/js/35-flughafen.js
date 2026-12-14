@@ -1,4 +1,4 @@
-// Flughafen in schön: Terminal mit Glasfassade (nachts beleuchtet), Fluggastbrücken, vier E195-E2 am Gate (aus Dejans Modell,
+// Flughafen in schön: Terminal mit Glasfassade (nachts beleuchtet), Fluggastbrücken, vier A321neo am Gate (aus Dejans Modell,
 // zu wenigen Zeichenaufrufen zusammengebacken), Bodenfahrzeuge, Vorfeld-Markierungen, Flutlichtmasten, Hangars mit Bogendach,
 // Rollhalte-Schilder. Alles am Boden in der Welt-Gruppe.
 
@@ -80,7 +80,7 @@ const STAND_Z = TERM.front + 29;                         // Mitte des geparkten 
   g.add(quads(q, RM.yel, 0.025, 0.012)); g.add(quads(qr, red, 0.025, 0.012));
   // Flugzeuge
   let jet = null;
-  try { if (E195) { jet = bakeStatic(E195.ROOT); } } catch (e) { console.warn('bake', e); }
+  try { if (A321) { jet = bakeStatic(A321.ROOT); } } catch (e) { console.warn('bake', e); }
   STANDS.forEach((sx, i) => {
     const j = jet ? jet.clone() : makeJet(41.5, '#2f6fe4');
     j.rotation.y = Math.PI / 2; j.position.set(sx, 0, STAND_Z); g.add(j);
