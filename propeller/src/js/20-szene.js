@@ -87,12 +87,13 @@ function setLabel(o, txt, small) { const h = txt + (small ? `<br><small>${small}
 const v3 = new T.Vector3();
 const PANELS = ['#hud', '#timebar', '#camSeg', '#call'].map(s => $(s)).filter(Boolean);
 const hits = (a, b) => a.left < b.right + 3 && a.right > b.left - 3 && a.top < b.bottom + 3 && a.bottom > b.top - 3;
+let lblWait = false;
 function updLabels() {
   const w = stage.clientWidth, h = stage.clientHeight;
   for (const o of LB) {
-    if (!S.labels || !o.show()) { o.d.style.visibility = 'hidden'; continue; }
+    if (!S.labels || !o.show()) { o.d.style.visibility = 'hidden'; o.on = o.blocked = false; continue; }
     v3.copy(o.get()).project(camera);
-    if (v3.z > 1 || Math.abs(v3.x) > 1.02 || Math.abs(v3.y) > 1.02) { o.d.style.visibility = 'hidden'; continue; }
+    if (v3.z > 1 || Math.abs(v3.x) > 1.02 || Math.abs(v3.y) > 1.02) { o.d.style.visibility = 'hidden'; o.on = o.blocked = false; continue; }
     o.d.style.visibility = 'visible'; o.d.style.left = ((v3.x + 1) / 2 * w).toFixed(1) + 'px'; o.d.style.top = ((1 - v3.y) / 2 * h).toFixed(1) + 'px';
   }
   const shown = LB.filter(o => o.d.style.visibility === 'visible').sort((a, b) => a.pr - b.pr), kept = [], sr = stage.getBoundingClientRect();
@@ -102,8 +103,12 @@ function updLabels() {
     const dx = r.left < sr.left + 4 ? sr.left + 4 - r.left : r.right > sr.right - 4 ? sr.right - 4 - r.right : 0;
     const dy = r.top < sr.top + 2 ? sr.top + 2 - r.top : 0;
     if (dx || dy) { o.d.style.left = (parseFloat(o.d.style.left) + dx).toFixed(1) + 'px'; o.d.style.top = (parseFloat(o.d.style.top) + dy).toFixed(1) + 'px'; r = { left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy }; }
-    if (obs.some(b => hits(r, b)) || kept.some(k => hits(r, k))) o.d.style.visibility = 'hidden'; else kept.push(r);
+    // Mit Verzögerung ein- und ausblenden, damit Schilder bei kleinen Bewegungen nicht flackern
+    const coll = obs.some(b => hits(r, b)) || kept.some(k => hits(r, k));
+    if (coll) { o.free = 0; o.miss = (o.miss || 0) + 1; if (o.on && o.miss < 14) kept.push(r); else { o.on = false; o.blocked = true; o.d.style.visibility = 'hidden'; } }
+    else { o.miss = 0; if (o.blocked && (o.free = (o.free || 0) + 1) < 10) o.d.style.visibility = 'hidden'; else { o.blocked = false; o.free = 0; o.on = true; kept.push(r); } }
   }
+  lblWait = LB.some(o => o.blocked && o.free > 0) || LB.some(o => o.on && o.miss > 0);
 }
 
 /* ---------- Hell und dunkel ---------- */
