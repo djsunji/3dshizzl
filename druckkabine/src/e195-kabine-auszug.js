@@ -1,3 +1,4 @@
+// Wird noch von beladung und cockpit-systeme gebraucht (die Druckkabine selbst nutzt den A321, siehe build.js).
 // Schneidet Dejans E195-E2 aus e195-e2/index.html MIT Kabine und Systemen (Struktur, Sitze, Gepäckfächer, Küchen,
 // Cockpit, Klimaanlage mit Ausflussventil, Sauerstoff) und verpackt sie als Funktion makeE195Kabine(THREE, renderer).
 // Gleiches Vorgehen wie flugprofil/src/e195-auszug.js, nur endet der Bau erst vor «dimensions».

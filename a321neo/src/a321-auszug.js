@@ -20,7 +20,11 @@ module.exports = function a321Auszug(repo, o) {
   eng = eng.replace('window.buildLEAP1A(DPR)', 'buildLEAP1A(DPR)');
   const anim = fs.readFileSync(path.join(repo, 'a321neo', 'src', 'aussen-anim.js'), 'utf8');
 
-  const innen = o.kabine ? ['05b-displays.js', '05c-cockpit-kit.js', '05d-cockpit-panels.js', '05e-cockpit-build.js', '06-interior.js', '07-systems.js', '07b-avionik.js'].map(f => rd(f).split('T.sRGBEncoding').join('TEXENC')).join('\n') : '';
+  // { auslassventil: false } lässt den Kasten des Auslassventils weg (die Druckkabine baut dort ihr eigenes Ventil mit Klappen)
+  const OFVBOX = 'U.push(rbox(0.5, 0.3, 0.06, 0.02, ov[0], ov[1], ov[2]));';
+  if (o.kabine) need(rd('07-systems.js').includes(OFVBOX), 'Auslassventil');
+  const sys = f => f === '07-systems.js' && o.auslassventil === false ? rd(f).replace(OFVBOX, '') : rd(f);
+  const innen = o.kabine ? ['05b-displays.js', '05c-cockpit-kit.js', '05d-cockpit-panels.js', '05e-cockpit-build.js', '06-interior.js', '07-systems.js', '07b-avionik.js'].map(f => sys(f).split('T.sRGBEncoding').join('TEXENC')).join('\n') : '';
   // Farben: opts.srgb === false lässt Farben und Bilder unverändert (für Seiten, die linear ohne sRGB-Ausgabe rechnen)
   const fix = t => { need(t.includes('.convertSRGBToLinear()'), 'convertSRGBToLinear'); return t.split('.convertSRGBToLinear()').join('[SRGB_FN]()').split('T.sRGBEncoding').join('TEXENC'); };
   helpers = fix(helpers);

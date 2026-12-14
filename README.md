@@ -231,7 +231,7 @@ fügt `a321neo/src/js/*.js` zu `a321neo/a321.js` zusammen und kopiert `shell.htm
 
 ### Hinweis
 
-Lehrmodell, kein offizielles Material von Airbus oder CFM und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die Rechenwerte von Flugprofil (`flugprofil/werkzeug/a321-werte.js`: ZFM 68 t, Trip 5,6 t), Startstrecken (MTOM 89 t, 2 × 143 kN, CONF 1+F/2/3) und Hochgeschwindigkeit (S 122,6 m², MMO 0,82, FL 391) sind auf den A321neo umgestellt; die Vereisung nutzt zusätzlich `wm`, `slatMeshes` und `probes` der Schnittstelle. Die Stabilität verstellt Leitwerke und V-Stellung über `shape({ fin, tail, dih })` und rechnet mit 75 t, S 122,6 m², MAC 4,19 m; die Wirbelschleppen mit 73 t im Anflug. Offen: Druckkabine, Beladung, EFIS/Autopilot/FMS und Flugzeugsysteme zeigen weiter die E195-E2 in «Horizont», weil sie deren Kabine, Cockpit und Systeme brauchen.
+Lehrmodell, kein offizielles Material von Airbus oder CFM und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die Rechenwerte von Flugprofil (`flugprofil/werkzeug/a321-werte.js`: ZFM 68 t, Trip 5,6 t), Startstrecken (MTOM 89 t, 2 × 143 kN, CONF 1+F/2/3) und Hochgeschwindigkeit (S 122,6 m², MMO 0,82, FL 391) sind auf den A321neo umgestellt; die Vereisung nutzt zusätzlich `wm`, `slatMeshes` und `probes` der Schnittstelle. Die Stabilität verstellt Leitwerke und V-Stellung über `shape({ fin, tail, dih })` und rechnet mit 75 t, S 122,6 m², MAC 4,19 m; die Wirbelschleppen mit 73 t im Anflug. Die Druckkabine nutzt den Auszug mit Kabine, Cockpit und Systemen (`a321Auszug(repo, { kabine: true })`, `window.makeA321Kabine`, Zusatz `src/kabine-anim.js`: Baugruppen `G`, Teile mit `pid`, Hautpunkte `fpt`, `tAtY`, `surfFrame`, Sitzreihen `rows`, Frachttore `doorsArr`). Offen: Beladung, EFIS/Autopilot/FMS und Flugzeugsysteme zeigen weiter die E195-E2 in «Horizont», weil sie deren Kabine, Cockpit und Systeme brauchen.
 
 ## Wettersystem, Flugwetter in Lektionen
 
@@ -491,7 +491,7 @@ Lernmodell, nicht für den Flugbetrieb. Drücke nach der Normatmosphäre (ISA), 
 
 ## Druckkabine, Sauerstoff und Hypoxie
 
-`druckkabine/` (Seitentitel «Pressurisation, Oxygen & Hypoxia», auf Englisch) zeigt die Druckkabine für die Fächer 021 Airframe, Systems & Power Plant und 040 Human Performance, dazu das Notabsinken aus 070. Gebaut in der Kabine der E195-E2 aus `e195-e2/` (Dejan, 13.12.2026).
+`druckkabine/` (Seitentitel «Pressurisation, Oxygen & Hypoxia», auf Englisch) zeigt die Druckkabine für die Fächer 021 Airframe, Systems & Power Plant und 040 Human Performance, dazu das Notabsinken aus 070. Gebaut in der Kabine des A321neo aus `a321neo/` (seit 15.12.2026, vorher in der E195-E2): Packs, Mischkammer, Steigleitungen und Deckenkanäle, Auslassventil hinten rechts, Sicherheitsventile in der hinteren Druckkalotte, Masken aus den Serviceeinheiten unter den Gepäckfächern, Schnellmasken im A321-Cockpit.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/druckkabine](https://djsunji.github.io/3dshizzl/druckkabine/)
 
@@ -503,7 +503,7 @@ Lernmodell, nicht für den Flugbetrieb. Drücke nach der Normatmosphäre (ISA), 
 
 ### Bauen
 
-Die Quellen liegen in `druckkabine/src/`: `page.html`, `base.css`, `e195-kabine-auszug.js` (schneidet die E195-E2 aus `e195-e2/index.html` aus) und `js/` (`05-rechnen.js` Rechnungen: Normatmosphäre, Massenstrom durch Öffnungen, Druckregler, Dekompression, Alveolargas, Sättigung, TUC; auch mit node prüfbar; `10-basis.js`; `20-szene.js`; `30-flugzeug.js` Ventile, Luftstrom, Loch, Masken, Generator, Cockpit, Himmel; `40-hypoxie.js`; `60-lektionen.js`; `70-start.js`).
+Die Quellen liegen in `druckkabine/src/`: `page.html`, `base.css`, und `js/`; das Flugzeug kommt beim Bauen aus `a321neo/src/a321-auszug.js` mit `{ kabine: true, auslassventil: false }` (`window.makeA321Kabine`, Schnittstelle in `a321neo/src/kabine-anim.js`). `e195-kabine-auszug.js` liegt noch hier, weil Beladung und Cockpit-Systeme es brauchen. In `js/` liegen (`05-rechnen.js` Rechnungen: Normatmosphäre, Massenstrom durch Öffnungen, Druckregler, Dekompression, Alveolargas, Sättigung, TUC; auch mit node prüfbar; `10-basis.js`; `20-szene.js`; `30-flugzeug.js` Ventile, Luftstrom, Loch, Masken, Generator, Cockpit, Himmel; `40-hypoxie.js`; `60-lektionen.js`; `70-start.js`).
 
 ```sh
 node druckkabine/src/build.js
@@ -511,7 +511,7 @@ node druckkabine/src/build.js
 
 ### Hinweis
 
-Lernmodell, nicht für den Flugbetrieb. Kabinenwerte typisch für die E-Jets (etwa 7,8 psi bis FL370, 8,4 psi darüber, Kabine höchstens 8000 ft, CS 25.841). Druck nach der Normatmosphäre, Luftmengen aus einer einfachen Massenbilanz (Kabinenvolumen 170 m³), Grössen der Löcher als Beispiele. Masken fallen bei 14'000 ft Kabinenhöhe, Warnung über 10'000 ft. Sauerstoffmengen nach EASA Air OPS CAT.IDE.A.235 und CAT.OP.MPA.285, TUC nach den EASA-Lernzielen 040. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+Lernmodell, nicht für den Flugbetrieb. Der Druckverlauf ist ein typischer Verlauf für ein Verkehrsflugzeug (etwa 7,8 psi bis FL370, 8,4 psi darüber, Kabine höchstens 8000 ft, CS 25.841), nicht die Werte von Airbus. Druck nach der Normatmosphäre, Luftmengen aus einer einfachen Massenbilanz (Druckkörper 310 m³, Packs 1,6 kg/s), Grössen der Löcher als Beispiele (Türdichtung 140 cm², Fenster 0,09 m², Frachttor 2,2 m²). Masken fallen bei 14'000 ft Kabinenhöhe, Warnung über 10'000 ft. Sauerstoffmengen nach EASA Air OPS CAT.IDE.A.235 und CAT.OP.MPA.285, TUC nach den EASA-Lernzielen 040. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Start- und Landestrecken (Take-off & Landing Performance)
 
