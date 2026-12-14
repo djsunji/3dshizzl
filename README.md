@@ -197,7 +197,7 @@ Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `e195-e2/index.
 
 ### Bauen
 
-Die Quellen liegen in `e195-e2/src/`: `base_v2.html` ist das Grundmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Systeme und Bedienung), `rahmen_en.py` setzt den gemeinsamen Rahmen ein und übersetzt die Seite mit `english.json` ins Englische, dazu kommen `sys.js` (Systemerklärungen), `livery.js` (Bemalung), `env.js` (Standplatz und Bodengeräte), `pof_model.js` (Aerodynamik), `lessons.js` (Lektionen) und `pof.js` (Flugmodus mit Pfeilen, Profilschnitt und Diagrammen).
+Die Quellen liegen in `e195-e2/src/`: `base_v2.html` ist das Grundmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Systeme und Bedienung), `rahmen_en.py` setzt den gemeinsamen Rahmen ein und übersetzt die Seite mit `english.json` ins Englische, dazu kommen `sys.js` (Systemerklärungen), `horizont.js` (Lackierung «Horizont», von `assemble.py` nach dem Rahmen eingesetzt), `livery.js` (Bemalung), `env.js` (Standplatz und Bodengeräte), `pof_model.js` (Aerodynamik), `lessons.js` (Lektionen) und `pof.js` (Flugmodus mit Pfeilen, Profilschnitt und Diagrammen).
 
 ```sh
 python3 e195-e2/src/assemble.py e195-e2/index.html

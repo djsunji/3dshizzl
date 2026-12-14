@@ -253,5 +253,12 @@ rep("function start(){try{build();}catch(err){", "function start(){try{build();p
 rep(" // parked attitude: rotate about the main-wheel contact, then let the struts settle\n ROOT.rotation.z=PITCH;{const p0=P(PIVX,0,0),q=p0.clone().applyAxisAngle(V(0,0,1),PITCH);ROOT.position.set(p0.x-q.x,p0.y-q.y-SINK,0);}ROOT.updateMatrixWorld(true);\n mkSpots();buildLabels();",
     " mkSpots();buildLabels();pofLabels();")
 exec(open(V3 + 'rahmen_en.py', encoding='utf-8').read())
+# Lackierung «Horizont» (14.12.2026): horizont.js hat zwei Teile, getrennt durch die Marke «nach dem Bau».
+# Teil 1 (Shader und Farben) kommt hinter die Zeile 'const LIV={title:decalMat(titleTex),logo'…, Teil 2 (Gondeln, hzBake) hinter die Zeile '{const g=new T.CylinderGeometry(0.27,0.2'…
+_hz = rd('horizont.js').split('/* ==== nach dem Bau ==== */\n')
+for _anc, _blk in (('const LIV={title:decalMat(titleTex),logo:decalMat(logoTex)};', _hz[0]), ('{const g=new T.CylinderGeometry(0.27,0.27,0.03,40);const m=n', _hz[1])):
+    _i = s.index(_anc); _j = s.index('\n', _i) + 1
+    if s.count(_anc) != 1: raise SystemExit('horizont: Marke nicht eindeutig: ' + _anc)
+    s = s[:_j] + _blk + s[_j:]
 open(OUT, 'w', encoding='utf-8').write(s)
 print('written', OUT, len(s))
