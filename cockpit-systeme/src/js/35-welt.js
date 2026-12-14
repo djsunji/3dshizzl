@@ -23,6 +23,24 @@ function paintSky(dark) {
 }
 scene.fog = new T.Fog(0xc4d5e8, 30000, 175000);
 
+/* ---------- Schönwetter-Cumulus: Basis um 7000 ft, weit über dem Anflug ---------- */
+const CLOUDS = (function () {
+  let sd = 4242; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const list = [];
+  for (let i = 0; i < 90; i++) {
+    const E = -70000 + rn() * 220000, N = -70000 + rn() * 170000;
+    if (Math.abs(N) < 4000 && E > -6000 && E < 26000) continue;     // Anflugschneise frei lassen
+    const base = (6600 + rn() * 1400) * FTM, size = 500 + rn() * 900, n = 6 + Math.floor(rn() * 6);
+    for (let k = 0; k < n; k++) { const a = rn() * TAU, r = rn() * size * 1.2; list.push([E + Math.cos(a) * r, base + size * (0.15 + rn() * 0.55), -N + Math.sin(a) * r, size * (0.45 + rn() * 0.5)]); }
+  }
+  const geo = new T.IcosahedronGeometry(1, 2);
+  const mat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, emissive: lin('#8da4bf'), emissiveIntensity: 0.35 });
+  const im = new T.InstancedMesh(geo, mat, list.length), m4 = new T.Matrix4(), q = new T.Quaternion();
+  list.forEach(([x, y, z, s], i) => { m4.compose(V(x, y, z), q, V(s * 1.25, s * 0.62, s * 1.1)); im.setMatrixAt(i, m4); });
+  im.frustumCulled = false; WORLD.add(im);
+  return im;
+})();
+
 /* ---------- Boden: Karte mit Feldern, Wald, See, Dörfern ---------- */
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 function groundTex(size, half, cE, cN) {

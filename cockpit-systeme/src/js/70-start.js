@@ -146,7 +146,7 @@ function camPose(id) {
   if (id === 'nd') return facing(CK.disp.ndL, 0.5);
   if (id === 'eicas') return facing(CK.disp.mfdR, 0.5);
   if (id === 'gp') return facing(CK.gpm, 0.62);
-  if (id === 'mcdu') { const c = ph ? wpos(CK.mcdu[0]) : wpos(CK.mcdu[0]).add(wpos(CK.mcdu[1])).multiplyScalar(0.5), n = wdir(CK.mcdu[0]); return { t: c, p: c.clone().addScaledVector(n, ph ? 0.42 : 0.62).add(V(0.12, 0, 0)) }; }
+  if (id === 'mcdu') { const c = ph ? wpos(CK.mcduG[0]) : wpos(CK.mcduG[0]).add(wpos(CK.mcduG[1])).multiplyScalar(0.5), n = wdir(CK.mcdu[0]); return { t: c, p: c.clone().addScaledVector(n, ph ? 0.55 : 0.68).add(V(0.1, 0.02, 0)) }; }
   if (id === 'sensors') return { t: PW(3.4, 2.9, 0), p: PW(-0.6, 4.1, ph ? -6.8 : -5.4) };
   if (id === 'ebay') return { t: PW(3.6, 2.8, 0), p: PW(6.5, 4.6, -6.5) };
   if (id === 'gate') return { t: V(0, 7, 0), p: ph ? V(-76, 20, 8) : V(-58, 16, 6) };   // von Westen: Norden zeigt nach links
@@ -447,10 +447,10 @@ function placeAll(dt) {
     placeWorld(p, isFix());
     const sc = S.view === 'map' ? 70 : 1; ACP.scale.setScalar(lerp(ACP.scale.x, sc, 0.15));
     setGear(p.gear || p.onGnd); placeTrail(S.t);
-    ILS.visible = S.scn === 'ils'; ROUTE.visible = !!RUN.rt; TRAIL.line.visible = TRAIL.fut.visible = !isFix();
+    ILS.visible = S.scn === 'ils' && !isCk(); ROUTE.visible = !!RUN.rt && !isCk(); CLOUDS.visible = S.view !== 'map'; TRAIL.line.visible = TRAIL.fut.visible = !isFix();
     setSkin(S.view === 'sensors' ? 0.14 : 1); setAvionics(S.view === 'sensors'); cockpitOpen(false);
     if (S.view === 'sensors') { placeFlow(dt, S.flow, S.t >= S.failT && S.fail !== 'none' ? 1 : 0); probeColors(S.t >= S.failT ? S.fail : 'none'); }
-    CK.thr.forEach(t => t.rotation.z = -0.5 + p.thr * 0.9);
+    ckLive(p, simT);
     if (chaseHdg !== null && S.view === 'chase' && !tw) { const d = R.dAng(chaseHdg, p.hdg) * DEG; if (Math.abs(d) > 1e-5) { const off = camera.position.clone().sub(controls.target); off.applyAxisAngle(V(0, 1, 0), -d); camera.position.copy(controls.target).add(off); chaseHdg = p.hdg; } }
   } else if (S.mode === 'align') {
     ACP.scale.setScalar(1); setGear(true);
@@ -516,6 +516,52 @@ function tick(now) {
 }
 
 /* ---------- Start ---------- */
+/* ---------- Im Cockpit anklicken: Bildschirm → Ansicht, Guidance panel und MCDU bedienen ---------- */
+const ray = new T.Raycaster(), _ndc = new T.Vector2();
+const GPK = ['FD', 'HDG', 'NAV', 'APP', 'AP', 'AT', 'FLCH', 'VS', 'VNAV', 'ALT'], GP_WIN = [['spd', 12], ['hdg', 140], ['alt', 770], ['vs', 898]];
+const DISP_VIEW = { pfdL: 'pfd', ndL: 'nd', mfdR: 'eicas', pfdR: 'pfd' };
+function pickHit(ev) {
+  if (S.mode !== 'fly' || !isCk()) return null;
+  const r = cv.getBoundingClientRect(); _ndc.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(_ndc, camera);
+  const objs = [CK.disp.pfdL, CK.disp.ndL, CK.disp.mfdR, CK.disp.pfdR, CK.gpm, ...CK.mcdu, ...CK.mcduFace];
+  const h = ray.intersectObjects(objs, false)[0]; if (!h || !h.uv) return null;
+  const pk = h.object.userData.pick; if (!pk) return null;
+  if (pk.kind === 'disp') return S.view === DISP_VIEW[pk.id] && pk.id !== 'ndL' ? null : { a: S.view === 'nd' && pk.id === 'ndL' ? 'ndmode' : 'go:' + DISP_VIEW[pk.id] };
+  if (pk.kind === 'gp') {
+    if (S.view !== 'gp') return { a: 'go:gp' };
+    const x = h.uv.x * 1024, y = (1 - h.uv.y) * 160;
+    for (let i = 0; i < GPK.length; i++) { const kx = 272 + (i % 5) * 98, ky = 16 + Math.floor(i / 5) * 70; if (x >= kx && x <= kx + 86 && y >= ky && y <= ky + 58) return { a: 'gp:' + GPK[i] }; }
+    for (const [k, wx] of GP_WIN) if (x >= wx && x <= wx + 110 && y > 40) return { a: 'knob:' + k + ':' + (x < wx + 55 ? -1 : 1) };
+    return null;
+  }
+  if (S.view !== 'mcdu') return { a: 'go:mcdu' };
+  if (pk.kind === 'mcduKeys') {
+    const tx = h.object.userData.tex.c, x = h.uv.x * tx.width, y = (1 - h.uv.y) * tx.height;
+    const k = CK.keys.find(k => x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h); return k ? { a: k.a } : null;
+  }
+  return null;
+}
+function doPick(a) {
+  if (a.startsWith('go:')) { go(a.slice(3)); return; }
+  if (a === 'ndmode') { const m = ['arc', 'rose', 'plan']; act('nd:' + m[(m.indexOf(S.nd) + 1) % 3]); return; }
+  if (a.startsWith('gp:')) { const b = $(`#gp [data-m="${a.slice(3)}"]`); if (b) b.click(); return; }
+  if (a.startsWith('knob:')) { const [, k, sg] = a.split(':'); const b = $$(`#gp [data-k="${k}"]`).find(x => Math.sign(+x.dataset.d) === +sg); if (b) b.click(); return; }
+  if (a.startsWith('page:')) { act(a); return; }
+  if (a.startsWith('lskL')) { const b = $(`#lskL [data-l="${a.slice(4)}"]`); if (b) b.click(); }
+}
+{
+  let down = null, hoverT = 0;
+  cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  cv.addEventListener('pointerup', e => {
+    if (!down) return; const d = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t; down = null;
+    if (d > 6 || dt > 600) return; const h = pickHit(e); if (h) doPick(h.a);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (e.buttons) return; const now = performance.now(); if (now - hoverT < 60) return; hoverT = now;
+    cv.style.cursor = pickHit(e) ? 'pointer' : '';
+  });
+}
 const TAB_GO = {
   disp: () => { if (S.mode !== 'fly' || !['ils', 'climb', 'vnav'].includes(S.scn)) setMode('fly', { scn: 'ils', view: 'seat', t: 120 }); },
   air: () => { if (S.mode === 'fly' && S.scn !== 'cruise') setMode('fly', { scn: 'cruise', view: 'sensors', t: 20 }); },
@@ -529,4 +575,4 @@ resize(); setMode('fly', { scn: 'ils', view: 'seat', t: 150, instant: true }); s
 $('#load').classList.add('done');
 setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
-window.EFIS = { PW, SCR, ACP, WORLD, S, go, act, openLesson, setMode, setTime, syncUi, camera, controls, R, E, state, CK, RUNS, getRun: () => RUN, userPress };
+window.EFIS = { pickHit, doPick, PW, SCR, ACP, WORLD, S, go, act, openLesson, setMode, setTime, syncUi, camera, controls, R, E, state, CK, RUNS, getRun: () => RUN, userPress };

@@ -53,57 +53,255 @@ const SCR = { pfdL: dispTex(1040, 800), ndL: dispTex(1040, 800), mfdR: dispTex(1
 const scrMat = t => new T.MeshBasicMaterial({ map: t.t, toneMapped: false });
 
 /* ---------- Neues Cockpit ---------- */
-const CK = {};
+// Feste Beschriftungen (Tastatur, Bedienteile, Overhead) werden auf Leinwände gezeichnet; KEYS merkt sich,
+// wo auf einer Leinwand welche Taste liegt, damit sie im 3D-Bild anklickbar sind.
+const CK = { keys: [] };
+// Ebene so drehen, dass ihre Bildachsen u (rechts), v (oben) und die Normale n sind
+function orient(o, u, v, n) { o.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(u, v, n)); return o; }
+// Abgerundetes Rechteck als flache Geometrie (für Gehäuse)
+function rboxGeo(w, h, d, r) {
+  const s = new T.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: Math.min(0.004, d / 4), bevelSize: Math.min(0.004, r / 2), bevelSegments: 2, curveSegments: 6 }); g.translate(0, 0, -d); return g;
+}
+const CKF = { lab: '600 {s}px "Barlow Condensed", Inter, sans-serif', key: '700 {s}px "Barlow Condensed", Inter, sans-serif' };
+const ckFont = (k, s) => CKF[k].replace('{s}', s);
+function ckRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+// Taste zeichnen; lit: Leuchtbalken grün
+function ckKey(g, x, y, w, h, label, o) {
+  o = o || {};
+  const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, o.light ? '#5a6472' : '#3d4550'); gr.addColorStop(1, o.light ? '#3f4752' : '#272d35');
+  g.fillStyle = gr; ckRR(g, x, y, w, h, Math.min(6, h / 4)); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 2; g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 4, y + 1.5); g.lineTo(x + w - 4, y + 1.5); g.stroke();
+  if (label) {
+    g.fillStyle = o.col || '#e9eef5'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const lines = String(label).split('\n'), fs = o.fs || Math.min(h * 0.42, 22);
+    g.font = ckFont('key', fs);
+    lines.forEach((l, i) => g.fillText(l, x + w / 2, y + h / 2 + (i - (lines.length - 1) / 2) * fs * 0.95));
+    g.textBaseline = 'alphabetic';
+  }
+}
+function ckScrew(g, x, y, r) { const gr = g.createRadialGradient(x - r / 3, y - r / 3, 0, x, y, r); gr.addColorStop(0, '#8a939f'); gr.addColorStop(1, '#3b424c'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.strokeStyle = '#1b1f24'; g.lineWidth = r / 3; g.beginPath(); g.moveTo(x - r * 0.6, y); g.lineTo(x + r * 0.6, y); g.stroke(); }
+// feine Struktur (Pulverlack) als wiederholtes Muster, einmal gerechnet
+const NOISE = (function () {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), im = g.createImageData(128, 128), d = im.data; let s = 11;
+  for (let i = 0; i < d.length; i += 4) { s = (s * 16807) % 2147483647; const v = s / 2147483647; d[i] = d[i + 1] = d[i + 2] = v > 0.5 ? 255 : 0; d[i + 3] = Math.abs(v - 0.5) * 22; }
+  g.putImageData(im, 0, 0); return c;
+})();
+function ckPanelBg(g, w, h, base) {
+  g.fillStyle = base || '#2a2f36'; g.fillRect(0, 0, w, h);
+  g.fillStyle = g.createPattern(NOISE, 'repeat'); g.fillRect(0, 0, w, h);
+}
+function ckLab(g, s, x, y, sz, c, al) { g.fillStyle = c || '#d8dee6'; g.font = ckFont('lab', sz); g.textAlign = al || 'center'; g.fillText(s, x, y); }
+const KNOB_TEX = {};
+// Drehknopf von oben gezeichnet
+function ckKnob(g, x, y, r, lab) {
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(x + 2, y + 3, r, 0, TAU); g.fill();
+  const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r); gr.addColorStop(0, '#6c7682'); gr.addColorStop(1, '#262c33');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  g.strokeStyle = '#f2f5f8'; g.lineWidth = Math.max(2, r / 7); g.beginPath(); g.moveTo(x, y - r * 0.85); g.lineTo(x, y - r * 0.35); g.stroke();
+  if (lab) ckLab(g, lab, x, y + r + 16, 14, '#cfd6df');
+}
+const ckMats = [];
+function ckTexPlane(w, h, pxPerM, draw) {
+  const T2 = canvasTex(Math.round(w * pxPerM), Math.round(h * pxPerM)); T2.t.anisotropy = 8;
+  const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: T2.t, roughness: 0.7, metalness: 0.15 }));
+  const redraw = () => { draw(T2.g, T2.c.width, T2.c.height); T2.t.needsUpdate = true; };
+  redraw(); ckMats.push(redraw); m.userData.tex = T2; return m;
+}
 {
-  const panelM = mStd('#2b3037', { roughness: 0.75, metalness: 0.1 }), bezelM = mStd('#15181d', { roughness: 0.5, metalness: 0.2 }), knobM = mStd('#3a414c', { roughness: 0.45, metalness: 0.3 });
+  const panelM = mStd('#2b3037', { roughness: 0.78, metalness: 0.1 }), bezelM = mStd('#14171b', { roughness: 0.45, metalness: 0.25 }), knobM = mStd('#3a414c', { roughness: 0.4, metalness: 0.35 });
+  const glareM = mStd('#1b1e23', { roughness: 0.95, metalness: 0.02 }), metalM = mStd('#c9ced4', { metalness: 0.9, roughness: 0.28 }), blackM = mStd('#101317', { roughness: 0.55 });
+  const U = V(0, 0, 1), UP = V(0, 1, 0), AFT = V(-1, 0, 0);
   // Instrumentenbrett, oben nach vorn geneigt
   const pnl = new T.Group(); pnl.position.copy(P(2.44, 3.38, 0)); pnl.rotation.z = -0.16; ACF.add(pnl); CK.panel = pnl;
-  mesh(new T.BoxGeometry(0.12, 0.6, 1.66), panelM, pnl, [0.06, 0.3, 0]);
+  mesh(new T.BoxGeometry(0.12, 0.62, 1.68), panelM, pnl, [0.06, 0.3, 0]);
+  // Frontplatte mit Fugen und Schrauben
+  const face = ckTexPlane(1.68, 0.62, 900, (g, w, h) => {
+    ckPanelBg(g, w, h, '#2b3037');
+    g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 3;
+    for (const z of [-0.39, -0.0, 0.39]) { const x = (z + 0.84) * 900; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+    g.beginPath(); g.moveTo(0, h - 0.16 * 900); g.lineTo(w, h - 0.16 * 900); g.stroke();
+    for (const z of [-0.8, -0.43, -0.35, 0.35, 0.43, 0.8]) for (const y of [0.02, 0.44, 0.58]) ckScrew(g, (z + 0.84) * 900, h - y * 900, 7);
+    ckLab(g, 'LANDING GEAR', (0.3 + 0.84) * 900, h - 0.135 * 900, 22, '#d8dee6');
+    ckLab(g, 'AUTO BRAKE', (0.56 + 0.84) * 900, h - 0.135 * 900, 22, '#d8dee6');
+    ckLab(g, 'LO   MED   HI', (0.56 + 0.84) * 900, h - 0.03 * 900, 18, '#aab3be');
+  });
+  orient(face, U, UP, AFT).position.set(-0.0015, 0.3, 0); pnl.add(face);
   const DZ = [-0.58, -0.2, 0.2, 0.58], keys = ['pfdL', 'ndL', 'mfdR', 'pfdR'];
   CK.disp = {};
+  const bezGeo = rboxGeo(0.372, 0.296, 0.02, 0.014);
   DZ.forEach((z, i) => {
-    mesh(new T.BoxGeometry(0.02, 0.29, 0.365), bezelM, pnl, [-0.005, 0.31, z]);
-    const d = mesh(new T.PlaneGeometry(0.33, 0.254), scrMat(SCR[keys[i]]), pnl, [-0.016, 0.31, z], [0, -Math.PI / 2, 0]);
+    const b = mesh(bezGeo, bezelM, pnl); orient(b, U, UP, AFT).position.set(-0.016, 0.31, z);
+    // Rahmen mit kleinen Tasten unten (Helligkeit, Anzeigewahl)
+    const bf = ckTexPlane(0.372, 0.296, 1000, (g, w, h) => {
+      g.fillStyle = '#16191e'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#05080c'; g.fillRect(18, 14, w - 36, h - 44);
+      for (let k = 0; k < 5; k++) { g.fillStyle = '#2b3139'; ckRR(g, 70 + k * 52, h - 24, 36, 14, 4); g.fill(); }
+      g.fillStyle = '#0c0f13'; g.beginPath(); g.arc(w - 30, h - 17, 6, 0, TAU); g.fill();
+      ckKnob(g, 34, h - 17, 9);
+    });
+    bf.material.roughness = 0.5; orient(bf, U, UP, AFT).position.set(-0.0205, 0.31, z); pnl.add(bf);
+    const d = mesh(new T.PlaneGeometry(0.33, 0.254), scrMat(SCR[keys[i]]), pnl, [-0.0225, 0.325, z], [0, -Math.PI / 2, 0]);
+    d.userData.pick = { kind: 'disp', id: keys[i] };
     CK.disp[keys[i]] = d;
+    // Glas: leichte Spiegelung
+    const gl = mesh(new T.PlaneGeometry(0.33, 0.254), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.06, roughness: 0.08, metalness: 1, depthWrite: false }), pnl, [-0.0235, 0.325, z], [0, -Math.PI / 2, 0]);
+    gl.renderOrder = 2; gl.raycast = () => {};
   });
-  // Blendschutz mit Guidance panel in der Mitte und EFIS-Bedienteilen links und rechts
+  // Fahrwerkshebel mit drei Lampen (unter dem rechten MFD)
+  {
+    const gb = mesh(new T.BoxGeometry(0.02, 0.12, 0.1), blackM, pnl, [-0.01, 0.075, 0.3]);
+    const lights = []; for (const dz of [-0.025, 0, 0.025]) { const l = mesh(new T.BoxGeometry(0.006, 0.014, 0.018), new T.MeshStandardMaterial({ color: lin('#1d2a1f'), emissive: lin('#000000'), roughness: 0.3 }), pnl, [-0.021, 0.115, 0.3 + dz]); lights.push(l); }
+    const lv = new T.Group(); lv.position.set(-0.02, 0.07, 0.3); pnl.add(lv);
+    mesh(new T.CylinderGeometry(0.004, 0.004, 0.06, 8), metalM, lv, [-0.03, 0, 0], [0, 0, Math.PI / 2]);
+    const wheel = mesh(new T.CylinderGeometry(0.016, 0.016, 0.012, 20), mStd('#e9ecef', { roughness: 0.4 }), lv, [-0.062, 0, 0], [0, 0, Math.PI / 2]);
+    CK.gear = { lv, lights }; void gb; void wheel;
+    // Autobrake-Knopf
+    mesh(new T.CylinderGeometry(0.012, 0.014, 0.014, 18), knobM, pnl, [-0.008, 0.075, 0.56], [0, 0, Math.PI / 2]);
+  }
+  // Blendschutz: abgerundete Kante, matt; Guidance panel in der Mitte, EFIS-Bedienteile links und rechts
   const gs = new T.Group(); gs.position.copy(P(2.36, 3.98, 0)); ACF.add(gs); CK.gs = gs;
-  mesh(new T.BoxGeometry(0.42, 0.06, 1.7), panelM, gs, [0.06, 0.03, 0]);
-  mesh(new T.BoxGeometry(0.04, 0.12, 1.66), panelM, gs, [-0.13, -0.02, 0]);
-  const gpm = mesh(new T.PlaneGeometry(0.66, 0.103), scrMat(SCR.gp), gs, [-0.152, -0.02, 0], [0, -Math.PI / 2, 0]); gpm.rotateX(-0.2); CK.gpm = gpm;
+  {
+    const pr = new T.Shape(); pr.moveTo(0.3, 0.0); pr.lineTo(0.3, 0.06); pr.lineTo(-0.1, 0.066); pr.quadraticCurveTo(-0.17, 0.066, -0.17, 0.02); pr.lineTo(-0.17, -0.1); pr.lineTo(-0.11, -0.1); pr.lineTo(-0.11, 0.0); pr.closePath();
+    const gg = new T.ExtrudeGeometry(pr, { depth: 1.74, bevelEnabled: false, curveSegments: 10 }); gg.translate(0, 0, -0.87); mesh(gg, glareM, gs);
+  }
+  const gpBox = mesh(new T.BoxGeometry(0.03, 0.118, 0.69), blackM, gs, [-0.172, -0.024, 0]); void gpBox;
+  const gpm = mesh(new T.PlaneGeometry(0.66, 0.103), scrMat(SCR.gp), gs, [-0.188, -0.024, 0], [0, -Math.PI / 2, 0]); CK.gpm = gpm;
+  gpm.userData.pick = { kind: 'gp' };
+  // Drehknöpfe vor dem GP-Bild (SPD, HDG, ALT, VS): Lage wie in drawGP
+  for (const cx of [67, 195, 825, 953]) { const zz = (cx / 1024 - 0.5) * 0.66, yy = -0.024 + (0.5 - 128 / 160) * 0.103; const k = mesh(new T.CylinderGeometry(0.012, 0.0135, 0.014, 22), knobM, gs, [-0.195, yy, zz], [0, 0, Math.PI / 2]); k.raycast = () => {}; }
   for (const s of [-1, 1]) {
-    mesh(new T.BoxGeometry(0.01, 0.1, 0.24), bezelM, gs, [-0.152, -0.02, s * 0.62]);
-    for (const k of [-0.07, 0, 0.07]) mesh(new T.CylinderGeometry(0.016, 0.018, 0.02, 18), knobM, gs, [-0.165, -0.02, s * 0.62 + k], [0, 0, Math.PI / 2]);
+    const ef = ckTexPlane(0.25, 0.1, 1000, (g, w, h) => {
+      ckPanelBg(g, w, h, '#23282f');
+      ckLab(g, s < 0 ? 'EFIS 1' : 'EFIS 2', 14, 18, 15, '#aab3be', 'left');
+      [['MINIMUMS', 40], ['BARO', 110], ['RANGE', 180], ['NAV SRC', 232]].forEach(([l, x]) => { if (x < 230) ckKnob(g, x, 52, 17); ckLab(g, l, x, 94, 13); });
+      ckKey(g, 212, 32, 34, 26, 'TFC', { fs: 13 });
+    });
+    orient(ef, U, UP, AFT).position.set(-0.176, -0.03, s * 0.6); gs.add(ef);
+    for (const cx of [40, 110, 180]) { const k = mesh(new T.CylinderGeometry(0.014, 0.016, 0.014, 20), knobM, gs, [-0.183, -0.03 + (0.5 - 52 / 100) * 0.1, s * 0.6 + (cx / 250 - 0.5) * 0.25], [0, 0, Math.PI / 2]); k.raycast = () => {}; }
+    // Master warning (rot) und Master caution (gelb)
+    const mk = (dz, col) => { const m = new T.MeshStandardMaterial({ color: lin('#2a1214'), emissive: lin(col), emissiveIntensity: 0, roughness: 0.35 }); mesh(new T.BoxGeometry(0.014, 0.03, 0.036), m, gs, [-0.177, 0.0, s * (0.79 + dz)]); return m; };
+    (CK.mw = CK.mw || []).push(mk(0, '#ff2a2a')); (CK.mc = CK.mc || []).push(mk(-0.045, '#ffb000'));
   }
-  // Mittelsockel mit zwei MCDUs und den Schubhebeln
+  // Mittelsockel: vorne hoch, schräge Fläche mit den MCDUs, dahinter Schubhebel, Klappen- und Bremshebel
   const ped = new T.Group(); ped.position.copy(P(2.5, E.CFY, 0)); ACF.add(ped); CK.ped = ped;
-  const prof = new T.Shape(); prof.moveTo(0, 0); prof.lineTo(-0.95, 0); prof.lineTo(-0.95, 0.5); prof.lineTo(-0.35, 0.52); prof.lineTo(0.0, 0.3); prof.closePath();
-  const pg = new T.ExtrudeGeometry(prof, { depth: 0.42, bevelEnabled: false }); pg.translate(0, 0, -0.21); mesh(pg, panelM, ped);
-  // MCDUs auf der schrägen Fläche (von (−0.35, 0.52) nach (0, 0.3))
-  const nrm = V(-0.22, 0.35, 0).normalize();
-  CK.mcdu = [];
-  for (const [z, key] of [[-0.1, 'mcduL'], [0.1, 'mcduR']]) {
-    const c = V(-0.17, 0.415, z).addScaledVector(nrm, 0.004);
-    const fr = mesh(new T.BoxGeometry(0.17, 0.2, 0.01), bezelM, ped); fr.position.copy(c).addScaledVector(nrm, -0.004); fr.lookAt(fr.position.clone().add(nrm));
-    const m = mesh(new T.PlaneGeometry(0.13, 0.108), scrMat(SCR[key]), ped); m.position.copy(c).addScaledVector(nrm, 0.003).addScaledVector(V(nrm.y, -nrm.x, 0), -0.02); m.lookAt(m.position.clone().add(nrm)); CK.mcdu.push(m);
+  const PW2 = 0.46;
+  {
+    const prof = new T.Shape(); prof.moveTo(0.04, 0); prof.lineTo(0.04, 0.38); prof.quadraticCurveTo(0.03, 0.43, -0.02, 0.43); prof.lineTo(-0.36, 0.25); prof.lineTo(-1.0, 0.25); prof.quadraticCurveTo(-1.04, 0.25, -1.04, 0.21); prof.lineTo(-1.04, 0); prof.closePath();
+    const pg = new T.ExtrudeGeometry(prof, { depth: PW2, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2, curveSegments: 8 }); pg.translate(0, 0, -PW2 / 2); mesh(pg, panelM, ped);
   }
-  // Schubhebel
+  // MCDUs auf der Schräge
+  const t0 = V(-0.02, 0.43, 0), t1 = V(-0.36, 0.25, 0), up = t0.clone().sub(t1).normalize(), nrm = V(-up.y, up.x, 0).multiplyScalar(-1);
+  if (nrm.y < 0) nrm.multiplyScalar(-1);
+  CK.mcdu = []; CK.mcduG = [];
+  const mid = t0.clone().lerp(t1, 0.5);
+  for (const [z, key] of [[-0.11, 'mcduL'], [0.11, 'mcduR']]) {
+    const g = new T.Group(); orient(g, V(0, 0, 1), up, nrm); g.position.copy(mid).addScaledVector(nrm, 0.012).setZ(z); ped.add(g); CK.mcduG.push(g);
+    mesh(rboxGeo(0.155, 0.33, 0.03, 0.01), blackM, g, [0, 0, 0]);
+    const kf = ckTexPlane(0.155, 0.33, 2000, (gg, w, h) => drawMcduFace(gg, w, h));
+    kf.position.set(0, 0, 0.0045); kf.material.roughness = 0.6; g.add(kf); kf.userData.pick = { kind: 'mcduKeys', side: key }; (CK.mcduFace = CK.mcduFace || []).push(kf);
+    const m = mesh(new T.PlaneGeometry(0.11, 0.0917), scrMat(SCR[key]), g, [0, 0.165 - 0.07, 0.006]); CK.mcdu.push(m);
+    m.userData.pick = { kind: 'mcduScr' };
+  }
+  // Schubhebel im Quadranten
   CK.thr = [];
-  for (const z of [-0.05, 0.05]) {
-    const pv = new T.Group(); pv.position.set(-0.62, 0.5, z); ped.add(pv);
-    mesh(new T.BoxGeometry(0.02, 0.16, 0.018), mStd('#c9ced4', { metalness: 0.9, roughness: 0.3 }), pv, [0, 0.08, 0]);
-    mesh(new T.BoxGeometry(0.05, 0.03, 0.045), mStd('#1b1e22', { roughness: 0.6 }), pv, [0, 0.17, 0]);
+  mesh(new T.BoxGeometry(0.34, 0.012, 0.2), blackM, ped, [-0.6, 0.257, 0]);
+  for (const z of [-0.045, 0.045]) mesh(new T.BoxGeometry(0.3, 0.004, 0.008), mStd('#05070a'), ped, [-0.6, 0.264, z]);
+  for (const z of [-0.045, 0.045]) {
+    const pv = new T.Group(); pv.position.set(-0.6, 0.2, z); ped.add(pv);
+    mesh(new T.BoxGeometry(0.018, 0.2, 0.012), metalM, pv, [0, 0.1, 0]);
+    const hd = mesh(new T.CylinderGeometry(0.018, 0.018, 0.075, 16), mStd('#22262c', { roughness: 0.55 }), pv, [0, 0.205, z < 0 ? -0.022 : 0.022], [Math.PI / 2, 0, 0]); void hd;
     CK.thr.push(pv);
   }
-  // Steuersäulen mit Horn, tiefer als im Grundmodell, damit die Displays frei sind
-  for (const z of [-0.52, 0.52]) {
-    const col = mesh(new T.CylinderGeometry(0.03, 0.035, 0.4, 12), mStd('#262b31', { roughness: 0.5 }), ACF); col.position.copy(P(2.66, E.CFY + 0.2, z));
-    const yk = new T.Group(); yk.position.copy(P(2.68, E.CFY + 0.43, z)); ACF.add(yk);
-    const wh = mesh(new T.TorusGeometry(0.12, 0.016, 8, 20, Math.PI), mStd('#262b31', { roughness: 0.5 }), yk); wh.rotation.y = Math.PI / 2; wh.rotation.z = Math.PI;
+  CK.setThr = thr => CK.thr.forEach(t => { t.rotation.z = 0.42 - thr * 0.84; });
+  // Klappenhebel (rechts) und Spoilerhebel (links)
+  for (const [z, c] of [[0.165, '#e9ecef'], [-0.165, '#3c434c']]) {
+    const pv = new T.Group(); pv.position.set(-0.62, 0.22, z); ped.add(pv);
+    mesh(new T.BoxGeometry(0.012, 0.12, 0.01), metalM, pv, [0, 0.06, 0]);
+    mesh(new T.BoxGeometry(0.03, 0.03, 0.045), mStd(c, { roughness: 0.5 }), pv, [0, 0.125, 0]);
+    if (z > 0) CK.flap = pv;
   }
-  // Overhead-Panel
-  const ovh = mesh(new T.BoxGeometry(0.85, 0.06, 0.7), panelM, ACF); ovh.position.copy(P(3.35, 4.68, 0)); ovh.rotation.z = 0.12;
+  // hinten: Cursorbedienung (CCD) und Funk-Bedienteil
+  const rad = ckTexPlane(0.44, 0.2, 900, (g, w, h) => {
+    ckPanelBg(g, w, h, '#262b32');
+    for (const x of [66, w - 66]) { g.fillStyle = '#14171b'; ckRR(g, x - 54, 14, 108, 150, 12); g.fill(); g.fillStyle = '#2c333c'; ckRR(g, x - 42, 26, 84, 74, 9); g.fill(); ckKey(g, x - 42, 108, 40, 18, '', {}); ckKey(g, x + 2, 108, 40, 18, '', {}); ckLab(g, 'CCD', x, 150, 17, '#aab3be'); }
+    g.fillStyle = '#05080c'; g.fillRect(132, 22, w - 264, 46); g.font = ckFont('key', 21); g.textAlign = 'center'; g.fillStyle = '#3ee07a'; g.fillText('118.100', w / 2 - 34, 53); g.fillStyle = '#5fd3ff'; g.fillText('121.500', w / 2 + 34, 53);
+    ckKnob(g, w / 2 - 34, 108, 20); ckKnob(g, w / 2 + 34, 108, 20); ckLab(g, 'COM 1', w / 2, 164, 16, '#aab3be');
+  });
+  orient(rad, V(0, 0, 1), V(1, 0, 0), V(0, 1, 0)).position.set(-0.895, 0.2585, 0); ped.add(rad);
+  // Steuersäulen mit Hörnern
+  const colM = mStd('#262b31', { roughness: 0.5 }), gripM = mStd('#15181c', { roughness: 0.85 });
+  for (const z of [-0.52, 0.52]) {
+    const col = mesh(new T.CylinderGeometry(0.028, 0.04, 0.42, 14), colM, ACF); col.position.copy(P(2.68, E.CFY + 0.21, z)); col.rotation.z = -0.12;
+    const yk = new T.Group(); yk.position.copy(P(2.71, E.CFY + 0.44, z)); ACF.add(yk);
+    mesh(new T.BoxGeometry(0.05, 0.05, 0.16), colM, yk);
+    for (const s of [-1, 1]) { const h = mesh(new T.CylinderGeometry(0.017, 0.017, 0.11, 12), gripM, yk, [0, 0.035, s * 0.105], [0, 0, 0]); h.rotation.x = s * 0.25; }
+    const logo = ckTexPlane(0.07, 0.035, 2000, (g, w, h) => { g.fillStyle = '#1d2228'; g.fillRect(0, 0, w, h); ckLab(g, 'AP DISC', w / 2, 30, 18, '#ff5a5a'); ckLab(g, 'TRIM', w / 2, 58, 16, '#cfd6df'); });
+    orient(logo, V(0, 0, 1), V(0, 1, 0), V(-1, 0, 0)).position.set(-0.026, 0, 0); yk.add(logo);
+  }
+  // Overhead-Panel mit Schalterfeldern (Bild von unten gesehen: oben = hinten)
+  const ovh = new T.Group(); ovh.position.copy(P(3.35, 4.68, 0)); ovh.rotation.z = 0.12; ACF.add(ovh);
+  mesh(new T.BoxGeometry(0.85, 0.06, 0.7), panelM, ovh);
+  const ovf = ckTexPlane(0.7, 0.85, 1000, (g, w, h) => {
+    ckPanelBg(g, w, h, '#2b3037');
+    const blocks = [['ELECTRICAL', 20, 20, 320, 190], ['HYDRAULIC', 360, 20, 320, 190], ['FUEL', 20, 230, 320, 190], ['AIR / PRESSURISATION', 360, 230, 320, 190], ['ANTI-ICE', 20, 440, 320, 170], ['ENGINE / APU START', 360, 440, 320, 170], ['EXTERNAL LIGHTS', 20, 630, 660, 200]];
+    let sd = 3; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    for (const [n, x, y, bw, bh] of blocks) {
+      g.strokeStyle = '#d8dee6'; g.lineWidth = 2; g.strokeRect(x + 6, y + 6, bw - 12, bh - 12);
+      g.fillStyle = '#2b3037'; const tw = g.measureText(n).width; g.fillRect(x + 16, y, n.length * 9 + 14, 14);
+      ckLab(g, n, x + 22, y + 12, 16, '#d8dee6', 'left');
+      const cols = Math.floor((bw - 30) / 62), rows = Math.floor((bh - 40) / 62);
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const cx = x + 30 + c * 62 + 14, cy = y + 34 + r * 62;
+        if (rn() < 0.55) { ckKey(g, cx - 4, cy, 46, 36, '', {}); g.fillStyle = rn() < 0.25 ? '#8a6d1b' : '#1b2a3a'; g.fillRect(cx + 4, cy + 7, 30, 8); }
+        else { g.fillStyle = '#15181c'; g.beginPath(); g.arc(cx + 19, cy + 18, 13, 0, TAU); g.fill(); g.fillStyle = '#cfd6df'; g.fillRect(cx + 16, cy + 4 + (rn() < 0.5 ? 0 : 14), 6, 14); }
+      }
+      void tw;
+    }
+  });
+  orient(ovf, V(0, 0, 1), V(-1, 0, 0), V(0, -1, 0)).position.set(0, -0.031, 0); ovh.add(ovf);
 }
+// Tastatur der MCDU: Zeilentasten links/rechts, Seitentasten, Buchstaben und Zahlen
+function drawMcduFace(g, w, h) {
+  CK.keys = CK.keys.filter(k => k.on !== 'mcdu');
+  ckPanelBg(g, w, h, '#24292f');
+  const S = w / 155;          // px pro mm
+  const sx = (155 - 110) / 2 * S, sy = 0.07 * 1000 * S - 0.0917 / 2 * 1000 * S, sw = 110 * S, sh = 91.7 * S;
+  g.fillStyle = '#05080c'; g.fillRect(sx - 6, sy - 6, sw + 12, sh + 12);
+  for (let i = 0; i < 6; i++) {
+    const y = sy + sh * (0.2 + i * 0.13) - 10;
+    for (const [side, x] of [['L', 8], ['R', w - 8 - 30]]) { ckKey(g, x, y, 30, 20, '', {}); g.fillStyle = '#cfd6df'; g.fillRect(x + 9, y + 9, 12, 2); CK.keys.push({ on: 'mcdu', x, y, w: 30, h: 20, a: 'lsk' + side + (i + 1) }); }
+  }
+  const fk = [['INIT\nREF', 'perf'], ['RTE', 'legs'], ['LEGS', 'legs'], ['VNAV', 'vnav'], ['PERF', 'perf'], ['DIR\nINTC', 'legs'], ['PROG', 'prog'], ['POS', 'pos'], ['NAV\nRAD', ''], ['MENU', '']];
+  const fy = sy + sh + 22, fw = (w - 24 - 4 * 8) / 5;
+  fk.forEach(([l, a], i) => { const c = i % 5, r = Math.floor(i / 5), x = 12 + c * (fw + 8), y = fy + r * 46; ckKey(g, x, y, fw, 38, l, { fs: 16, light: true }); if (a) CK.keys.push({ on: 'mcdu', x, y, w: fw, h: 38, a: 'page:' + a }); });
+  const ky = fy + 2 * 46 + 12;
+  ckKey(g, w - 12 - fw, ky, fw, 30, 'EXEC', { fs: 16 }); g.fillStyle = '#e8edf2'; g.fillRect(w - 12 - fw + fw / 2 - 12, ky + 4, 24, 3);
+  // Zahlen links, Buchstaben rechts
+  const nums = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '+/-'], ab = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat(['SP', 'DEL', '/', 'CLR']);
+  const nx = 12, nw = 30, ny = ky + 40;
+  nums.forEach((n, i) => ckKey(g, nx + (i % 3) * (nw + 5), ny + Math.floor(i / 3) * 40, nw, 32, n, { fs: 17 }));
+  const ax = nx + 3 * (nw + 5) + 12, aw = (w - ax - 12 - 4 * 5) / 5;
+  ab.forEach((n, i) => ckKey(g, ax + (i % 5) * (aw + 5), ny + Math.floor(i / 5) * 29, aw, 24, n, { fs: n.length > 1 ? 12 : 16 }));
+  ckLab(g, 'BRT', w - 30, h - 14, 14, '#aab3be');
+}
+// Lebendige Teile im Cockpit: Schubhebel, Klappenhebel, Fahrwerk, Warnlampen
+function ckLive(p, t) {
+  CK.setThr(p.thr || 0);
+  if (CK.flap) CK.flap.rotation.z = -((p.flaps || 0) / 5) * 0.7;
+  const down = !!(p.gear || p.onGnd);
+  CK.gear.lv.rotation.z = down ? -0.5 : 0.5;
+  CK.gear.lights.forEach(l => { l.material.emissive.copy(lin(down ? '#3ee07a' : '#000000')); l.material.emissiveIntensity = down ? 2.2 : 0; });
+  const blink = (Math.floor(t * 2.5) % 2) === 0;
+  const warn = p.shaker || (!p.ap && p.apOff > 0 && S.t - p.apOff < 6);
+  const caut = p.at === 'LIM' || (S.fail !== 'none' && S.t >= S.failT);
+  CK.mw.forEach(m => { m.emissiveIntensity = warn && blink ? 3 : 0; });
+  CK.mc.forEach(m => { m.emissiveIntensity = caut ? 2.4 : 0; });
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ckMats.forEach(f => f()); dirty = true; });
 
 /* ---------- Sonden und Avionik ---------- */
 // Lage der vier Luftdatensonden (wie im Grundmodell) und der TAT-Sonde, links (sd −1) und rechts
