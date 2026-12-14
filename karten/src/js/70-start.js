@@ -177,7 +177,12 @@ $('#playBtn').addEventListener('click', togglePlay);
 $('#restartBtn').addEventListener('click', () => { setTime(0); S.play = true; syncUi(); });
 const tSl = $('#tSl');
 tSl.addEventListener('input', () => { S.play = false; setTime(+tSl.value); syncUi(); });
-document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|TEXTAREA|BUTTON|SELECT/.test(document.activeElement.tagName)) { togglePlay(); e.preventDefault(); } });
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === ' ' && document.activeElement.tagName !== 'BUTTON') { togglePlay(); e.preventDefault(); return; }
+  const p = { 1: 'merc', 2: 'lamb', 3: 'polar' }[e.key];
+  if (p) { const b = $(`#projSeg [data-p="${p}"]`); if (b) b.click(); }
+});
 const phaseName = t => t < TL.light ? 'Globe' : t < TL.lit ? 'Light' : t < TL.unroll ? 'Lit' : S.proj === 'polar' ? (t < TL.move ? 'Lifting' : 'Flat') : t < TL.flat ? 'Unrolling' : t < TL.move ? 'Moving' : 'Flat';
 
 /* ---------- Grösse ---------- */
@@ -203,7 +208,7 @@ function drawPanels(now) {
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tick(now) {
   requestAnimationFrame(tick);
-  const dt = clamp((now - last) / 1000, 0, 0.1); last = now;
+  const dt = clamp((now - last) / 1000, 0, 0.1); last = now; TICK.dt = reduced ? 0 : dt;
   if (S.play) { S.t = Math.min(TL.end, S.t + dt); if (S.t >= TL.end) { S.play = false; syncUi(); } uiDirty = true; }
   applyTime(); followFlat();
   placeAircraft(reduced ? 0 : dt); placeEnds();
@@ -230,6 +235,7 @@ function tick(now) {
 buildViews(); buildLessons(); buildInfo(); applyTheme();
 computeRoute(); setProj(S.proj);
 Rahmen.init({ onTab: n => { if (n === 'chart' || n === 'scale') S.surf = true; if (n === 'scale') S.probeOn = true; else if (n !== 'lessons') S.probeOn = false; syncUi(); changed(); }, onLayout: resize });
+hoverInit('#chCv', 'full'); hoverInit('#rtCv', 'route');
 resize(); go('all', true); syncUi();
 setTimeout(() => $('#hint').classList.add('gone'), 6000);
 requestAnimationFrame(t => { last = t; $('#load').classList.add('done'); tick(t); });

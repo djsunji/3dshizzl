@@ -23,12 +23,29 @@ const endDots = [0, 1].map(() => { const m = mesh(dotGeo, new T.MeshBasicMateria
 const endDotsG = [0, 1].map(() => { const m = mesh(dotGeo, new T.MeshBasicMaterial({ color: new T.Color(C.ink) }), EARTH); m.renderOrder = 8; return m; });
 themeHooks.push(d => { for (const m of [...endDots, ...endDotsG]) m.material.color.set(d ? '#ffffff' : '#0e1b2c'); });
 const FLY = { u: 0, T: 14, trk: 0, ll: ZRH.ll };
+// Kondensstreifen: die letzten Punkte des Flugs, hinten verblassend
+const trail = tubes(3.4); trail.renderOrder = 5; EARTH.add(trail);
+const TRAIL = { pts: [], key: '', lastU: 0 };
+let trailCol = '#ffffff';
+themeHooks.push(d => { trailCol = d ? '#e8f0ff' : '#ffffff'; });
+function placeTrail(ll, u, alt) {
+  const key = S.route + S.fly;
+  if (key !== TRAIL.key || u < TRAIL.lastU) { TRAIL.pts = []; TRAIL.key = key; }
+  TRAIL.lastU = u;
+  const L = TRAIL.pts, p = L[L.length - 1];
+  if (!p || Math.abs(p[0] - ll[0]) + Math.abs(wrap180(p[1] - ll[1])) * Math.cos(ll[0] * RAD) > 0.35) { L.push(ll.slice()); if (L.length > 70) L.shift(); }
+  if (L.length < 2) { trail.visible = false; return; }
+  trail.visible = true;
+  const pts = L.map(q => { const v = llVec(q[0], q[1]); return V(v[0], v[1], v[2]).multiplyScalar(RE * (alt - 0.003)); });
+  pts.push(AC.position.clone());
+  trail.geometry = tubeGeo([{ p: pts, c: trailCol, a: 0, a1: 0.9 }], trail.geometry);
+}
 const _f = V(0, 0, 0), _u = V(0, 0, 0), _r = V(0, 0, 0), _m4 = new T.Matrix4(), _q = V(0, 0, 0);
 function flyPts() { return !ROUTE ? null : S.fly === 'rl' ? ROUTE.rl.pts : ROUTE.gc.pts; }
 function placeAircraft(dt) {
   const pts = flyPts(), on = !!pts && S.fly !== 'off';
   AC.visible = on; acDot.visible = on && SF.s + SF.u1 > -1;
-  if (!on) return;
+  if (!on) { trail.visible = false; return; }
   if (S.play || S.flyAlways) FLY.u = (FLY.u + dt / FLY.T) % 1.08;
   const u = Math.min(1, FLY.u), x = u * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(x)), w = x - i;
   const a = pts[i], b = pts[i + 1], ll = [lerp(a[0], b[0], w), a[1] + wrap180(b[1] - a[1]) * w];
@@ -41,6 +58,7 @@ function placeAircraft(dt) {
   _f.copy(n).multiplyScalar(Math.cos(FLY.trk * RAD)).addScaledVector(e, Math.sin(FLY.trk * RAD)).normalize();
   _r.crossVectors(_f, _u);
   _m4.makeBasis(_f, _u, _r); AC.quaternion.setFromRotationMatrix(_m4);
+  placeTrail(ll, u, alt);
   // derselbe Punkt auf der Karte
   const P = SF.P, inside = ll[0] >= P.lat0 && ll[0] <= P.lat1;
   acDot.visible = inside && sLines.visible;

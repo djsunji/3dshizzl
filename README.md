@@ -549,7 +549,9 @@ Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindig
 - Reiter Chart: Projektion wählen, beim Lambert beide Standardparallelen einstellen (Bezugsbreite und Kegelkonstante n = sin φ0 laufen mit), Projektionslinien und Massstabskreise (Tissot) ein- und ausschalten, die flache Karte im Menü und eine Tabelle der Eigenschaften
 - Reiter Route: von Zürich nach New York, Tokio, Anchorage oder Lissabon, Grosskreis (magenta) und Loxodrome (blau) auf Kugel und Karte, Meridiane an beiden Enden. Die E195-E2 (stark vergrössert, als Sinnbild) fliegt den Grosskreis oder die Loxodrome auf der Kugel, ein Punkt zeigt sie auf der Karte; oben rechts der Kurs. Ausschnitt der Karte mit der Kartenkonvergenz, Tabelle mit Entfernungen, Kursen, Erdkonvergenz, Konversionswinkel und Kartenkonvergenz
 - Reiter Scale: violetter Massstabskreis auf einer wählbaren Breite, Diagramm Massstabsfaktor über der Breite für alle drei Karten, Flächenfaktor, 1:1 000 000 und 10 NM umgerechnet
-- Ansichten Overview, From the side, Over the pole und The flat chart
+- Ansichten Overview, From the side, Over the pole und The flat chart; Tasten 1, 2, 3 wechseln die Projektion, die Leertaste hält an
+- Optik: Meer mit Farbverlauf zum Äquator, Eis in hohen Breiten, Glanzlicht und Atmosphärensaum an der Kugel, Sterne im dunklen Modus, Lichtpunkte, die entlang der Projektionslinien wandern, Kondensstreifen hinter der E195-E2, Rand um die abgerollte Karte
+- Karten im Menü mit weichen Küsten, Gradzahlen am Rand und Anzeige von Breite, Länge und Massstabsfaktor unter dem Finger oder der Maus; liegt die Kegelspitze oder der Pol im Ausschnitt, zeigt ein grüner Bogen die Kartenkonvergenz
 - 12 Lektionen in fünf Gruppen (vom Globus zur Karte, Mercator, Lambert, polarstereografisch, Karte wählen), je mit Erklärung, «Exam tip» und Frage
 
 ### Bauen

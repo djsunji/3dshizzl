@@ -108,8 +108,8 @@ function updLabels() {
 function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 // Kartenfarben: Meer, Land, Gradnetz, Standardparallele, leere Kartenfläche (Papier)
 const THEME = {
-  light: { sea: '#cfe3f4', land: '#f1e7cf', grid: '#5f7493', std: '#d6246e', paper: '#f7f9fc', ink: '#0e1b2c', muted: '#5a6b80', bg: '#f3f7fc', hemi: 0.75, key: 0.75 },
-  dark: { sea: '#163257', land: '#4b5566', grid: '#9fb4d3', std: '#ff5c9a', paper: '#1b2a44', ink: '#eaf1fb', muted: '#8fa0bc', bg: '#091327', hemi: 0.6, key: 0.7 },
+  light: { sea: '#c4dcf2', sea2: '#9cc3e6', ice: '#f7fafc', land: '#efe3c4', grid: '#5f7493', std: '#d6246e', paper: '#f7f9fc', ink: '#0e1b2c', muted: '#5a6b80', bg: '#f3f7fc', hemi: 0.75, key: 0.75 },
+  dark: { sea: '#17355e', sea2: '#0d2244', ice: '#9aa8bd', land: '#5b5a55', grid: '#9fb4d3', std: '#ff5c9a', paper: '#1b2a44', ink: '#eaf1fb', muted: '#8fa0bc', bg: '#091327', hemi: 0.6, key: 0.7 },
 };
 let TH = THEME.light;
 const themeHooks = [];

@@ -12,6 +12,7 @@ const f2 = n => n.toFixed(2), f3 = n => n.toFixed(3);
 const deg3 = d => String(Math.round(wrap360(d)) % 360).padStart(3, '0') + '°';
 const latS = d => Math.abs(d).toFixed(d % 1 ? 1 : 0) + '°' + (d >= 0 ? 'N' : 'S');
 let dirty = true;
+const TICK = { dt: 0 };
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
 /* ---------- Zustand ---------- */

@@ -95,6 +95,8 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
   .ar-views button{min-height:32px;padding:0 10px}
   .ar-only-m{display:initial}
   .ar-bare .ar-stage{position:relative;top:0;height:calc(100svh - var(--ar-head))}
+  .rl-quiz:not(.ar-bare):not(.bare) .ar-stage{height:24svh;min-height:150px}
+  .rl-quiz .ar-views{display:none}
   .ar-bare .ar-tabs{display:none}
   .ar-bare .ar{padding-bottom:0}
 }
@@ -152,6 +154,10 @@ html,body{overscroll-behavior:none}
 .rl-steps button.done i{background:var(--ar-good)}
 .rl-steps button[aria-current=step]{color:var(--ar-primary)}
 .rl-steps button[aria-current=step] i{background:var(--ar-primary)}
+.rl-steps:has(button:nth-child(8)){gap:4px}
+.rl-steps:has(button:nth-child(8)) button{font-size:11px;letter-spacing:-.2px}
+.rl-steps:has(button:nth-child(10)){gap:3px}
+.rl-steps:has(button:nth-child(10)) button{font-size:10px;letter-spacing:-.3px}
 .rl-body{font-size:14.5px;line-height:1.55;color:var(--ar-text)}
 .rl-body p{margin:10px 0 0}
 .rl-body ul{margin:10px 0 0;padding-left:20px;list-style:disc}
@@ -425,7 +431,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   <div id="labels"></div>
   <div id="load">Loading the globe …</div>
   <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
-  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan.</p>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. Keys 1 · 2 · 3 switch the projection, space pauses.</p>
   <div id="call" role="status" aria-live="polite"></div>
   <div id="hud"><div class="hh"><b id="hudT">Mercator</b></div><table id="hudTab"></table><p class="cap" id="hudCap"></p></div>
   <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="12" step="0.02" value="0" aria-label="From the globe to the flat chart"><output id="tOut">Globe</output></div>
@@ -619,7 +625,7 @@ window.Rahmen = (function () {
     }
     function cnt(ks) { return ks.filter(isDone).length; }
     function list() {
-      cur = -1; panel.classList.remove('rl-on'); body.classList.remove('rl-open'); clearMarks();
+      cur = -1; panel.classList.remove('rl-on'); body.classList.remove('rl-open'); quizMode(false); clearMarks();
       var n = items.length, d = cnt(items.map(function (_, k) { return k; }));
       var h = '<div class="rl"><div class="rl-sum">' + d + ' of ' + n + ' lessons done<span>' + Math.round(d / n * 100) + ' %</span></div><div class="rl-bar"><i style="width:' + (d / n * 100) + '%"></i></div>';
       var c = st.cur && items.findIndex(function (l, k) { return id(k) === st.cur.id; });
@@ -654,10 +660,14 @@ window.Rahmen = (function () {
       render(true);
       setTimeout(function () { marks(k); }, 120);
     }
+    // Question step: on the phone the 3D picture gets smaller, so the question and all answers fit (Dejan 14.12.2026:
+    // «das Quiz so, dass man schön alles anschauen kann»).
+    function quizMode(on) { if (body.classList.contains('rl-quiz') === on) return; body.classList.toggle('rl-quiz', on); layout(); }
     function grpName(k) { for (var i = 0; i < groups.length; i++) if (groups[i].ks.indexOf(k) >= 0) return groups[i].g; return ''; }
     function render(first) {
       var l = items[cur], S = steps[step];
       st.cur = { id: id(cur), step: step }; save();
+      quizMode(!!S.q);
       var h = '<div class="rl-scroll"><div class="rl-top"><button type="button" class="rl-back" data-x="list">‹ All lessons</button><span>Lesson ' + (cur + 1) + ' of ' + items.length + '</span></div>' +
         (grpName(cur) ? '<p class="rl-grp">' + grpName(cur) + '</p>' : '') + '<h2 class="rl-t">' + l.t + '</h2>' +
         '<nav class="rl-steps" aria-label="Steps">' + steps.map(function (x, i) { return '<button type="button" data-st="' + i + '" class="' + (i < step ? 'done' : '') + '"' + (i === step ? ' aria-current="step"' : '') + '><i></i>' + (i < step ? '✓ ' : '') + x.n + '</button>'; }).join('') + '</nav><div class="rl-body">';
@@ -1247,6 +1257,7 @@ const f2 = n => n.toFixed(2), f3 = n => n.toFixed(3);
 const deg3 = d => String(Math.round(wrap360(d)) % 360).padStart(3, '0') + '°';
 const latS = d => Math.abs(d).toFixed(d % 1 ? 1 : 0) + '°' + (d >= 0 ? 'N' : 'S');
 let dirty = true;
+const TICK = { dt: 0 };
 const V = (x, y, z) => new T.Vector3(x, y, z);
 
 /* ---------- Zustand ---------- */
@@ -1383,8 +1394,8 @@ function updLabels() {
 function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 // Kartenfarben: Meer, Land, Gradnetz, Standardparallele, leere Kartenfläche (Papier)
 const THEME = {
-  light: { sea: '#cfe3f4', land: '#f1e7cf', grid: '#5f7493', std: '#d6246e', paper: '#f7f9fc', ink: '#0e1b2c', muted: '#5a6b80', bg: '#f3f7fc', hemi: 0.75, key: 0.75 },
-  dark: { sea: '#163257', land: '#4b5566', grid: '#9fb4d3', std: '#ff5c9a', paper: '#1b2a44', ink: '#eaf1fb', muted: '#8fa0bc', bg: '#091327', hemi: 0.6, key: 0.7 },
+  light: { sea: '#c4dcf2', sea2: '#9cc3e6', ice: '#f7fafc', land: '#efe3c4', grid: '#5f7493', std: '#d6246e', paper: '#f7f9fc', ink: '#0e1b2c', muted: '#5a6b80', bg: '#f3f7fc', hemi: 0.75, key: 0.75 },
+  dark: { sea: '#17355e', sea2: '#0d2244', ice: '#9aa8bd', land: '#5b5a55', grid: '#9fb4d3', std: '#ff5c9a', paper: '#1b2a44', ink: '#eaf1fb', muted: '#8fa0bc', bg: '#091327', hemi: 0.6, key: 0.7 },
 };
 let TH = THEME.light;
 const themeHooks = [];
@@ -1432,15 +1443,23 @@ const maskCv = landMask(MASKW, MASKW / 2048);
 const maskTex = new T.CanvasTexture(maskCv);
 maskTex.wrapS = T.RepeatWrapping; maskTex.minFilter = T.LinearFilter; maskTex.magFilter = T.LinearFilter; maskTex.generateMipmaps = false;
 // Für die Karten im Menü: Maske als Zahlen (1024 × 512 genügt)
-const MASK2D = (() => { const c = landMask(1024), d = c.getContext('2d').getImageData(0, 0, 1024, 512).data, a = new Uint8Array(1024 * 512); for (let i = 0; i < a.length; i++) a[i] = d[i * 4]; return a; })();
-const isLand = (lat, lon) => { const x = Math.floor((wrap180(lon) + 180) / 360 * 1024) & 1023, y = clamp(Math.floor((90 - lat) / 180 * 512), 0, 511); return MASK2D[y * 1024 + x] > 127; };
+const M2W = 2048, M2H = 1024;
+const MASK2D = (() => { const c = landMask(M2W, 1), d = c.getContext('2d').getImageData(0, 0, M2W, M2H).data, a = new Float32Array(M2W * M2H); for (let i = 0; i < a.length; i++) a[i] = d[i * 4] / 255; return a; })();
+// Landanteil 0..1, bilinear: weiche Küsten auf den Karten im Menü
+const landF = (lat, lon) => {
+  const fx = (wrap180(lon) + 180) / 360 * M2W - 0.5, fy = clamp((90 - lat) / 180 * M2H - 0.5, 0, M2H - 1.001);
+  const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, xa = (x0 + M2W) % M2W, xb = (x0 + 1) % M2W, r0 = y0 * M2W, r1 = r0 + M2W;
+  return (MASK2D[r0 + xa] * (1 - tx) + MASK2D[r0 + xb] * tx) * (1 - ty) + (MASK2D[r1 + xa] * (1 - tx) + MASK2D[r1 + xb] * tx) * ty;
+};
+const isLand = (lat, lon) => landF(lat, lon) > 0.5;
 
 /* ---------- Kartenbild im Shader ---------- */
 const MU = {
   uMask: { value: maskTex }, uSea: { value: new T.Color() }, uLand: { value: new T.Color() }, uGrid: { value: new T.Color() }, uStdC: { value: new T.Color() },
-  uPaper: { value: new T.Color() }, uGlow: { value: new T.Color(C.light) }, uS1: { value: 30 }, uS2: { value: 60 }, uStdOn: { value: 1 }, uGridOn: { value: 1 }, uL: { value: SUN },
+  uPaper: { value: new T.Color() }, uSea2: { value: new T.Color() }, uIce: { value: new T.Color() }, uGlow: { value: new T.Color(C.light) }, uS1: { value: 30 }, uS2: { value: 60 }, uStdOn: { value: 1 }, uGridOn: { value: 1 }, uL: { value: SUN },
 };
 const MAP_FS = `uniform sampler2D uMask; uniform vec3 uSea; uniform vec3 uLand; uniform vec3 uGrid; uniform vec3 uStdC; uniform vec3 uPaper; uniform vec3 uGlow;
+uniform vec3 uSea2; uniform vec3 uIce;
 uniform float uS1; uniform float uS2; uniform float uStdOn; uniform float uGridOn; uniform vec3 uL;
 uniform float uRev; uniform float uMode; uniform float uOp; uniform float uGlobe;
 varying vec2 vLL; varying vec3 vW; varying vec3 vP;
@@ -1448,7 +1467,10 @@ void main(){
   vec2 ll = vLL;
   if (uGlobe > 0.5) { vec3 p = normalize(vP); ll = vec2(degrees(atan(p.x, p.z)), degrees(asin(clamp(p.y, -1.0, 1.0)))); }
   float m = texture2D(uMask, vec2(ll.x / 360.0 + 0.5, ll.y / 180.0 + 0.5)).r;
-  vec3 c = mix(uSea, uLand, smoothstep(0.35, 0.65, m));
+  float landA = smoothstep(0.35, 0.65, m);
+  vec3 sea = mix(uSea2, uSea, smoothstep(0.0, 60.0, abs(ll.y)));
+  vec3 land = mix(uLand, uIce, smoothstep(62.0, 74.0, abs(ll.y)));
+  vec3 c = mix(sea, land, landA);
   float cw = fwidth(m) + 1e-4;
   c = mix(c, uGrid, (1.0 - smoothstep(0.0, 1.6 * cw, abs(m - 0.5))) * 0.55);
   vec2 w = vec2(min(fwidth(ll.x), fwidth(mod(ll.x + 360.0, 360.0))), fwidth(ll.y)) + 1e-5;
@@ -1470,7 +1492,9 @@ void main(){
   }
   vec3 n = uGlobe > 0.5 ? normalize(vW) : normalize(cross(dFdx(vW), dFdy(vW)));
   float sh = uGlobe > 0.5 ? 0.72 + 0.34 * max(dot(n, uL), 0.0) : 0.86 + 0.16 * abs(dot(n, uL));
-  gl_FragColor = vec4(c * sh, a);
+  vec3 col = c * sh;
+  if (uGlobe > 0.5) { vec3 v = normalize(cameraPosition - vW); col += vec3(1.0) * pow(max(dot(reflect(-uL, n), v), 0.0), 40.0) * 0.28 * (1.0 - landA); }
+  gl_FragColor = vec4(col, a);
 }`;
 const SURF_VS = 'attribute vec2 aLL; varying vec2 vLL; varying vec3 vW; varying vec3 vP; void main(){ vLL = aLL; vP = position; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
 function mapMat(globe, o) {
@@ -1479,13 +1503,31 @@ function mapMat(globe, o) {
     vertexShader: SURF_VS, fragmentShader: MAP_FS, extensions: { derivatives: true },
   }, o));
 }
-themeHooks.push(() => { MU.uSea.value.set(TH.sea); MU.uLand.value.set(TH.land); MU.uGrid.value.set(TH.grid); MU.uStdC.value.set(TH.std); MU.uPaper.value.set(TH.paper); });
+themeHooks.push(() => { MU.uSea.value.set(TH.sea); MU.uLand.value.set(TH.land); MU.uGrid.value.set(TH.grid); MU.uStdC.value.set(TH.std); MU.uPaper.value.set(TH.paper); MU.uSea2.value.set(TH.sea2); MU.uIce.value.set(TH.ice); });
 
 /* ---------- Erdkugel und Achse ---------- */
 const EARTH = group(scene);
 const globeMat = mapMat(true, { transparent: true });
 const globe = mesh(new T.SphereGeometry(RE, 160, 96), globeMat, EARTH);
 globe.renderOrder = 0;
+// Lufthülle: heller Saum am Rand der Kugel (Fresnel), tags himmelblau, nachts tiefer
+const atmoU = { uC: { value: new T.Color('#8cc4ff') }, uK: { value: 0.75 } };
+const atmo = mesh(new T.SphereGeometry(RE * 1.045, 96, 48), new T.ShaderMaterial({
+  uniforms: atmoU, transparent: true, depthWrite: false, side: T.BackSide,
+  vertexShader: 'varying vec3 vN; varying vec3 vW; void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: 'uniform vec3 uC; uniform float uK; varying vec3 vN; varying vec3 vW; void main(){ vec3 v = normalize(cameraPosition - vW); float f = pow(clamp(1.0 + dot(v, vN) * 1.0, 0.0, 1.0), 2.0); float r = clamp(-dot(v, vN), 0.0, 1.0); float a = smoothstep(0.0, 0.35, r) * (1.0 - smoothstep(0.35, 1.0, r)) * uK; gl_FragColor = vec4(uC, a); }',
+}), EARTH);
+atmo.renderOrder = -1;
+// Sterne in der dunklen Ansicht
+const stars = (() => {
+  const n = 1400, a = new Float32Array(n * 3); let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) { const u = rnd() * 2 - 1, t = rnd() * TAU, r = Math.sqrt(1 - u * u); a.set([r * Math.cos(t) * 900, u * 900, r * Math.sin(t) * 900], i * 3); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(a, 3));
+  const p = new T.Points(g, new T.PointsMaterial({ color: 0xcfdcff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.75, depthWrite: false }));
+  p.renderOrder = -2; scene.add(p); return p;
+})();
+themeHooks.push(d => { stars.visible = d; atmoU.uC.value.set(d ? '#4f8dff' : '#7fb8ff'); atmoU.uK.value = d ? 0.9 : 0.8; });
 const axisL = tubes(1.4); axisL.geometry = tubeGeo([{ p: [V(0, -RE * 1.9, 0), V(0, RE * 2.6, 0)], c: C.grey, a: 0.7, dash: 28 }]); EARTH.add(axisL);
 
 /* ---------- Kartenfläche: Gitter in Länge und Breite, flache Koordinaten aus 05-rechnen ---------- */
@@ -1602,13 +1644,18 @@ function lineList() {
   }
   if (S.tissot) for (const [f, l] of TISSOT) L.push({ ll: smallCircle(f, l, 4.5, 36), c: C.orange, a: 0.95, thin: 1 });
   if (S.probeOn) L.push({ ll: smallCircle(S.probe, ZRH.ll[1], 5, 48), c: C.violet, a: 1 });
+  // Rand der Karte
+  const P = SF.P, par = f => { const m = []; for (let l = -180; l <= 180; l += 2.5) m.push([f, l]); return m; }, mer = (l, a, b) => { const m = []; for (let f = a; f <= b + 1e-9; f += 1) m.push([Math.min(f, b), l]); return m; };
+  const top = S.proj === 'lamb' ? 89.6 : P.lat1;
+  const edge = S.proj === 'polar' ? [par(P.lat0)] : [par(P.lat0), ...(S.proj === 'merc' ? [par(P.lat1)] : []), mer(-180, P.lat0, top), mer(180, P.lat0, top)];
+  for (const e of edge) L.push({ ll: e, c: TH.grid, a: 0.95, thin: 1, surfOnly: 1 });
   return L;
 }
 // zerlegt eine Linie an den Rändern der Karte (Breiten ausserhalb) und an Sprüngen über den Schnitt bei ±180°
 function splitFor(P, ll) {
   const out = []; let cur = [];
   for (let i = 0; i < ll.length; i++) {
-    const [f, l0] = ll[i], l = wrap180(l0);
+    const [f, l0] = ll[i], l = l0 > 180 + 1e-9 || l0 < -180 - 1e-9 ? wrap180(l0) : l0;
     const inside = f >= P.lat0 - 1e-9 && f <= P.lat1 + 1e-9;
     if (!inside) { if (cur.length > 1) out.push(cur); cur = []; continue; }
     if (cur.length && Math.abs(l - cur[cur.length - 1][1]) > 180) { if (cur.length > 1) out.push(cur); cur = []; }
@@ -1617,12 +1664,13 @@ function splitFor(P, ll) {
   if (cur.length > 1) out.push(cur);
   return out;
 }
+themeHooks.push(() => { linesDirty = true; });
 function rebuildLines() {
   linesDirty = false;
   const L = lineList(), gW = [], gT = [], sW = [], sT = [];
   for (const o of L) {
     const g = o.ll.map(([f, l]) => { const v = llVec(f, l); return V(v[0], v[1], v[2]).multiplyScalar(RE * 1.008); });
-    (o.thin ? gT : gW).push({ p: g, c: o.c, a: o.a, dash: o.dash });
+    if (!o.surfOnly) (o.thin ? gT : gW).push({ p: g, c: o.c, a: o.a, dash: o.dash });
     for (const part of splitFor(SF.P, o.ll)) {
       const p = part.map(([f, l]) => { const xy = SF.P.xy(f, l); return surfPosUp(xy[0], xy[1], V(0, 0, 0)); });
       (o.thin ? sT : sW).push({ p, c: o.c, a: o.a, dash: o.dash ? Math.max(4, Math.round(o.dash * part.length / o.ll.length)) : 0 });
@@ -1648,6 +1696,24 @@ const srcDots = new T.InstancedMesh(new T.SphereGeometry(1, 16, 12), new T.MeshB
 srcDots.renderOrder = 6; srcDots.frustumCulled = false; scene.add(srcDots);
 const lamp = new T.Sprite(new T.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,240,180,1)'); gr.addColorStop(0.25, 'rgba(255,207,74,0.85)'); gr.addColorStop(1, 'rgba(255,207,74,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })(), transparent: true, depthWrite: false, depthTest: false }));
 lamp.renderOrder = 7; scene.add(lamp);
+// Lichtpunkte wandern auf den Projektionslinien von der Quelle zur Fläche
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,230,150,0.95)'); gr.addColorStop(1, 'rgba(255,207,74,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+const PULSE_N = 3;
+const pulses = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ map: dotTex, size: 11, sizeAttenuation: false, transparent: true, depthTest: false, depthWrite: false, opacity: 1 }));
+pulses.geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(64 * PULSE_N * 3), 3));
+pulses.renderOrder = 7; pulses.frustumCulled = false; scene.add(pulses);
+let pulseT = 0;
+function placePulses(dt, grow, alpha) {
+  pulses.visible = rays.visible; if (!pulses.visible) return;
+  pulseT += dt;
+  const a = pulses.geometry.attributes.position.array; let k = 0;
+  for (const r of RAYS) for (let j = 0; j < PULSE_N && k < 64 * PULSE_N; j++) {
+    const u = ((pulseT * 0.45 + j / PULSE_N + (r.src.y * 0.013)) % 1) * Math.min(1, grow * 1.05);
+    a[k * 3] = lerp(r.src.x, r.p.x, u); a[k * 3 + 1] = lerp(r.src.y, r.p.y, u); a[k * 3 + 2] = lerp(r.src.z, r.p.z, u); k++;
+  }
+  pulses.geometry.setDrawRange(0, k); pulses.geometry.attributes.position.needsUpdate = true;
+  pulses.material.opacity = alpha;
+}
 let RAYS = [];
 function computeRays() {
   const u1 = SF.u1, s = SF.s; SF.u1 = 0; SF.s = 0;
@@ -1695,7 +1761,7 @@ function applyTime() {
   const flat = Math.max(q.u1, q.s);
   for (const m of [surfMatF, surfMatB]) m.uniforms.uRev.value = q.rev;
   surfMatF.uniforms.uOp.value = lerp(0.82, 1, smooth(flat, 0.4, 1)); surfMatB.uniforms.uOp.value = lerp(0.45, 1, smooth(flat, 0.4, 1));
-  placeRays(S.surf ? q.grow : 0, q.fade);
+  placeRays(S.surf ? q.grow : 0, q.fade); placePulses(TICK.dt, q.grow, q.fade);
   surfF.visible = surfB.visible = S.surf;
   globeMat.uniforms.uOp.value = S.rays && S.surf ? lerp(1, 0.55, q.grow * q.fade) : 1;
   if (linesDirty) rebuildLines();
@@ -1731,12 +1797,29 @@ const endDots = [0, 1].map(() => { const m = mesh(dotGeo, new T.MeshBasicMateria
 const endDotsG = [0, 1].map(() => { const m = mesh(dotGeo, new T.MeshBasicMaterial({ color: new T.Color(C.ink) }), EARTH); m.renderOrder = 8; return m; });
 themeHooks.push(d => { for (const m of [...endDots, ...endDotsG]) m.material.color.set(d ? '#ffffff' : '#0e1b2c'); });
 const FLY = { u: 0, T: 14, trk: 0, ll: ZRH.ll };
+// Kondensstreifen: die letzten Punkte des Flugs, hinten verblassend
+const trail = tubes(3.4); trail.renderOrder = 5; EARTH.add(trail);
+const TRAIL = { pts: [], key: '', lastU: 0 };
+let trailCol = '#ffffff';
+themeHooks.push(d => { trailCol = d ? '#e8f0ff' : '#ffffff'; });
+function placeTrail(ll, u, alt) {
+  const key = S.route + S.fly;
+  if (key !== TRAIL.key || u < TRAIL.lastU) { TRAIL.pts = []; TRAIL.key = key; }
+  TRAIL.lastU = u;
+  const L = TRAIL.pts, p = L[L.length - 1];
+  if (!p || Math.abs(p[0] - ll[0]) + Math.abs(wrap180(p[1] - ll[1])) * Math.cos(ll[0] * RAD) > 0.35) { L.push(ll.slice()); if (L.length > 70) L.shift(); }
+  if (L.length < 2) { trail.visible = false; return; }
+  trail.visible = true;
+  const pts = L.map(q => { const v = llVec(q[0], q[1]); return V(v[0], v[1], v[2]).multiplyScalar(RE * (alt - 0.003)); });
+  pts.push(AC.position.clone());
+  trail.geometry = tubeGeo([{ p: pts, c: trailCol, a: 0, a1: 0.9 }], trail.geometry);
+}
 const _f = V(0, 0, 0), _u = V(0, 0, 0), _r = V(0, 0, 0), _m4 = new T.Matrix4(), _q = V(0, 0, 0);
 function flyPts() { return !ROUTE ? null : S.fly === 'rl' ? ROUTE.rl.pts : ROUTE.gc.pts; }
 function placeAircraft(dt) {
   const pts = flyPts(), on = !!pts && S.fly !== 'off';
   AC.visible = on; acDot.visible = on && SF.s + SF.u1 > -1;
-  if (!on) return;
+  if (!on) { trail.visible = false; return; }
   if (S.play || S.flyAlways) FLY.u = (FLY.u + dt / FLY.T) % 1.08;
   const u = Math.min(1, FLY.u), x = u * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(x)), w = x - i;
   const a = pts[i], b = pts[i + 1], ll = [lerp(a[0], b[0], w), a[1] + wrap180(b[1] - a[1]) * w];
@@ -1749,6 +1832,7 @@ function placeAircraft(dt) {
   _f.copy(n).multiplyScalar(Math.cos(FLY.trk * RAD)).addScaledVector(e, Math.sin(FLY.trk * RAD)).normalize();
   _r.crossVectors(_f, _u);
   _m4.makeBasis(_f, _u, _r); AC.quaternion.setFromRotationMatrix(_m4);
+  placeTrail(ll, u, alt);
   // derselbe Punkt auf der Karte
   const P = SF.P, inside = ll[0] >= P.lat0 && ll[0] <= P.lat1;
   acDot.visible = inside && sLines.visible;
@@ -1778,10 +1862,16 @@ function inChart(P, lat, lon) { return lat >= P.lat0 - 1e-9 && lat <= P.lat1 + 1
 function raster(g, F, P, key) {
   let img = rasterCache[key];
   if (!img) {
-    img = g.createImageData(F.W, F.H); const d = img.data, sea = hexRGB(TH.sea), land = hexRGB(TH.land);
+    img = g.createImageData(F.W, F.H); const d = img.data, sea = hexRGB(TH.sea), sea2 = hexRGB(TH.sea2), land = hexRGB(TH.land), ice = hexRGB(TH.ice), coast = hexRGB(TH.grid);
+    const ss = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), mx = (a, b, t, i) => a[i] + (b[i] - a[i]) * t;
+    // Pixelgrösse in Grad, damit die Küste genau ein Pixel weich wird
+    const pxDeg = 360 / (2 * Math.PI) / F.sc;
     for (let py = 0; py < F.H; py++) for (let px = 0; px < F.W; px++) {
       const ll = P.inv(F.ix(px + 0.5), F.iy(py + 0.5)); if (!isFinite(ll[0]) || !inChart(P, ll[0], ll[1])) continue;
-      const c = isLand(ll[0], ll[1]) ? land : sea, o = (py * F.W + px) * 4; d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+      const m = landF(ll[0], ll[1]), al = Math.abs(ll[0]), k = P.k(ll[0]) || 1, wv = clamp(0.12 * pxDeg / k * 6, 0.06, 0.3);
+      const la = ss((m - 0.5 + wv) / (2 * wv)), ts = ss(al / 60), ti = ss((al - 62) / 12), cl = Math.max(0, 1 - Math.abs(m - 0.5) / wv) * 0.45, o = (py * F.W + px) * 4;
+      for (let i = 0; i < 3; i++) { const sv = mx(sea2, sea, ts, i), lv = mx(land, ice, ti, i), v = sv + (lv - sv) * la; d[o + i] = v + (coast[i] - v) * cl; }
+      d[o + 3] = 255;
     }
     for (const k in rasterCache) delete rasterCache[k];
     rasterCache[key] = img;
@@ -1810,6 +1900,7 @@ function drawChart(cvs, mode) {
   for (let l = -180; l <= 180; l += step) { const m = []; for (let f = P.lat0; f <= P.lat1; f += 1) m.push([f, l]); polyLL(g, F, P, m); }
   for (let f = Math.ceil(P.lat0 / step) * step; f <= Math.min(P.lat1, 89); f += step) { const m = []; for (let l = -180; l <= 180; l += 2) m.push([f, l]); polyLL(g, F, P, m); }
   g.globalAlpha = 1;
+  gridLabels(g, F, P, mode, v);
   // Standardparallelen bzw. Berührungslinie
   g.strokeStyle = TH.std; g.lineWidth = 2.2;
   for (const s of P.std) if (s < 89.9) { const m = []; for (let l = -180; l <= 180; l += 2) m.push([s, l]); polyLL(g, F, P, m); }
@@ -1833,10 +1924,52 @@ function drawChart(cvs, mode) {
       g.lineWidth = 3.5; g.strokeStyle = isDark() ? 'rgba(9,19,39,.85)' : 'rgba(255,255,255,.9)'; g.strokeText(n, x + (right ? 8 : -8), y - 9); g.fillText(n, x + (right ? 8 : -8), y - 9);
     });
     if (AC.visible && inChart(P, FLY.ll[0], wrap180(FLY.ll[1]))) { const xy = P.xy(FLY.ll[0], wrap180(FLY.ll[1])); g.fillStyle = C.mag; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(F.X(xy[0]), F.Y(xy[1]), 5.5, 0, TAU); g.fill(); g.stroke(); }
-    if (mode === 'route') convNote(g, F, P, v);
+    if (mode === 'route') { convArc(g, F, P); convNote(g, F, P, v); }
   }
   // Pol und Kegelspitze
   if (S.proj !== 'merc' && mode !== 'route') { g.fillStyle = v.ink; g.beginPath(); g.arc(F.X(0), F.Y(0), 3, 0, TAU); g.fill(); }
+  cvs._F = F; cvs._P = P;
+  if (HOV.cv === cvs) hoverMark(g, F, P, v);
+}
+// Gradzahlen am Rand: Breiten am ersten sichtbaren Punkt von Westen, Längen am Ende beim untersten Breitenkreis der Karte
+const fLat = f => f === 0 ? '0°' : Math.abs(f) + '°' + (f > 0 ? 'N' : 'S'), fLon = l => (l === 0 || Math.abs(l) === 180) ? Math.abs(l) + '°' : Math.abs(l) + '°' + (l > 0 ? 'E' : 'W');
+function halo(g, t, x, y) { g.lineWidth = 3; g.strokeStyle = isDark() ? 'rgba(9,19,39,.85)' : 'rgba(255,255,255,.92)'; g.strokeText(t, x, y); g.fillText(t, x, y); }
+function gridLabels(g, F, P, mode, v) {
+  const m = 10, ins = (x, y) => x > m && x < F.W - m && y > m && y < F.H - m;
+  const ls = mode === 'route' ? 10 : 20, ms = mode === 'route' ? 10 : S.proj === 'merc' ? 60 : 30;
+  g.font = `600 ${mode === 'route' ? 11.5 : 11}px ${FONT}`; g.fillStyle = v.muted; g.textBaseline = 'middle';
+  const used = [];
+  const put = (t, x, y, al) => { const w = g.measureText(t).width + 4, bx = al === 'left' ? x : x - w / 2; if (used.some(u => bx < u[0] + u[2] && bx + w > u[0] && Math.abs(y - u[1]) < 13)) return; used.push([bx, y, w]); g.textAlign = al; halo(g, t, x, y); };
+  for (let f = Math.ceil((P.lat0 + 0.01) / ls) * ls; f < Math.min(P.lat1, 89); f += ls) {
+    for (let l = -180; l <= 180; l += 1) { const xy = P.xy(f, l), x = F.X(xy[0]), y = F.Y(xy[1]); if (ins(x, y)) { put(fLat(f), x + 4, y - 7, 'left'); break; } }
+  }
+  for (let l = -180; l < 180; l += ms) {
+    for (let f = P.lat0; f <= Math.min(P.lat1, 88); f += 0.5) { const xy = P.xy(f, l), x = F.X(xy[0]), y = F.Y(xy[1]); if (ins(x, y)) { put(fLon(l), x, y - 9, 'center'); break; } }
+  }
+}
+// Anzeige unter dem Finger oder der Maus: Breite, Länge und Massstab an diesem Punkt
+const HOV = { cv: null, x: 0, y: 0 };
+function hoverMark(g, F, P, v) {
+  const ll = P.inv(F.ix(HOV.x), F.iy(HOV.y)); if (!isFinite(ll[0]) || !inChart(P, ll[0], ll[1])) return;
+  const t = `${Math.abs(ll[0]).toFixed(1)}°${ll[0] >= 0 ? 'N' : 'S'}  ${Math.abs(ll[1]).toFixed(1)}°${ll[1] >= 0 ? 'E' : 'W'}  ·  scale × ${f3(P.k(ll[0]))}`;
+  g.strokeStyle = v.ink; g.lineWidth = 1.2; g.beginPath(); g.arc(HOV.x, HOV.y, 6, 0, TAU); g.moveTo(HOV.x - 11, HOV.y); g.lineTo(HOV.x - 3, HOV.y); g.moveTo(HOV.x + 3, HOV.y); g.lineTo(HOV.x + 11, HOV.y); g.stroke();
+  g.font = `700 13px ${FONT}`; const w = g.measureText(t).width + 16, bx = clamp(HOV.x - w / 2, 6, F.W - w - 6), by = HOV.y > 50 ? HOV.y - 40 : HOV.y + 16;
+  g.fillStyle = isDark() ? 'rgba(13,21,37,.94)' : 'rgba(255,255,255,.96)'; g.strokeStyle = v.grid; g.beginPath(); g.roundRect ? g.roundRect(bx, by, w, 26, 8) : g.rect(bx, by, w, 26); g.fill(); g.stroke();
+  g.fillStyle = v.ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(t, bx + 8, by + 13);
+}
+function hoverInit(id, mode) {
+  const c = $(id);
+  const mv = e => { const r = c.getBoundingClientRect(); HOV.cv = c; HOV.x = (e.clientX - r.left) * c.width / r.width; HOV.y = (e.clientY - r.top) * c.height / r.height; drawChart(c, mode); };
+  c.addEventListener('pointermove', mv); c.addEventListener('pointerdown', mv);
+  c.addEventListener('pointerleave', () => { HOV.cv = null; drawChart(c, mode); });
+}
+// Bogen zwischen den beiden Meridianen an der Kegelspitze bzw. am Pol, wenn diese im Ausschnitt liegt
+function convArc(g, F, P) {
+  if (S.proj === 'merc') return;
+  const ax = F.X(0), ay = F.Y(0); if (ax < 20 || ax > F.W - 20 || ay < 20 || ay > F.H - 20) return;
+  const ang = l => { const xy = P.xy(P.lat0 + 5, l); return Math.atan2(F.Y(xy[1]) - ay, F.X(xy[0]) - ax); };
+  let a0 = ang(ZRH.ll[1]), a1 = ang(ROUTE.d.ll[1]); if (a1 - a0 > Math.PI) a1 -= TAU; if (a0 - a1 > Math.PI) a0 -= TAU;
+  g.strokeStyle = C.green; g.lineWidth = 2.5; g.beginPath(); g.arc(ax, ay, 38, Math.min(a0, a1), Math.max(a0, a1)); g.stroke();
 }
 // Kartenkonvergenz: Winkel zwischen den beiden Meridianen auf der Karte
 function convNote(g, F, P, v) {
@@ -2195,7 +2328,12 @@ $('#playBtn').addEventListener('click', togglePlay);
 $('#restartBtn').addEventListener('click', () => { setTime(0); S.play = true; syncUi(); });
 const tSl = $('#tSl');
 tSl.addEventListener('input', () => { S.play = false; setTime(+tSl.value); syncUi(); });
-document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|TEXTAREA|BUTTON|SELECT/.test(document.activeElement.tagName)) { togglePlay(); e.preventDefault(); } });
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === ' ' && document.activeElement.tagName !== 'BUTTON') { togglePlay(); e.preventDefault(); return; }
+  const p = { 1: 'merc', 2: 'lamb', 3: 'polar' }[e.key];
+  if (p) { const b = $(`#projSeg [data-p="${p}"]`); if (b) b.click(); }
+});
 const phaseName = t => t < TL.light ? 'Globe' : t < TL.lit ? 'Light' : t < TL.unroll ? 'Lit' : S.proj === 'polar' ? (t < TL.move ? 'Lifting' : 'Flat') : t < TL.flat ? 'Unrolling' : t < TL.move ? 'Moving' : 'Flat';
 
 /* ---------- Grösse ---------- */
@@ -2221,7 +2359,7 @@ function drawPanels(now) {
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tick(now) {
   requestAnimationFrame(tick);
-  const dt = clamp((now - last) / 1000, 0, 0.1); last = now;
+  const dt = clamp((now - last) / 1000, 0, 0.1); last = now; TICK.dt = reduced ? 0 : dt;
   if (S.play) { S.t = Math.min(TL.end, S.t + dt); if (S.t >= TL.end) { S.play = false; syncUi(); } uiDirty = true; }
   applyTime(); followFlat();
   placeAircraft(reduced ? 0 : dt); placeEnds();
@@ -2248,6 +2386,7 @@ function tick(now) {
 buildViews(); buildLessons(); buildInfo(); applyTheme();
 computeRoute(); setProj(S.proj);
 Rahmen.init({ onTab: n => { if (n === 'chart' || n === 'scale') S.surf = true; if (n === 'scale') S.probeOn = true; else if (n !== 'lessons') S.probeOn = false; syncUi(); changed(); }, onLayout: resize });
+hoverInit('#chCv', 'full'); hoverInit('#rtCv', 'route');
 resize(); go('all', true); syncUi();
 setTimeout(() => $('#hint').classList.add('gone'), 6000);
 requestAnimationFrame(t => { last = t; $('#load').classList.add('done'); tick(t); });

@@ -34,15 +34,23 @@ const maskCv = landMask(MASKW, MASKW / 2048);
 const maskTex = new T.CanvasTexture(maskCv);
 maskTex.wrapS = T.RepeatWrapping; maskTex.minFilter = T.LinearFilter; maskTex.magFilter = T.LinearFilter; maskTex.generateMipmaps = false;
 // Für die Karten im Menü: Maske als Zahlen (1024 × 512 genügt)
-const MASK2D = (() => { const c = landMask(1024), d = c.getContext('2d').getImageData(0, 0, 1024, 512).data, a = new Uint8Array(1024 * 512); for (let i = 0; i < a.length; i++) a[i] = d[i * 4]; return a; })();
-const isLand = (lat, lon) => { const x = Math.floor((wrap180(lon) + 180) / 360 * 1024) & 1023, y = clamp(Math.floor((90 - lat) / 180 * 512), 0, 511); return MASK2D[y * 1024 + x] > 127; };
+const M2W = 2048, M2H = 1024;
+const MASK2D = (() => { const c = landMask(M2W, 1), d = c.getContext('2d').getImageData(0, 0, M2W, M2H).data, a = new Float32Array(M2W * M2H); for (let i = 0; i < a.length; i++) a[i] = d[i * 4] / 255; return a; })();
+// Landanteil 0..1, bilinear: weiche Küsten auf den Karten im Menü
+const landF = (lat, lon) => {
+  const fx = (wrap180(lon) + 180) / 360 * M2W - 0.5, fy = clamp((90 - lat) / 180 * M2H - 0.5, 0, M2H - 1.001);
+  const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, xa = (x0 + M2W) % M2W, xb = (x0 + 1) % M2W, r0 = y0 * M2W, r1 = r0 + M2W;
+  return (MASK2D[r0 + xa] * (1 - tx) + MASK2D[r0 + xb] * tx) * (1 - ty) + (MASK2D[r1 + xa] * (1 - tx) + MASK2D[r1 + xb] * tx) * ty;
+};
+const isLand = (lat, lon) => landF(lat, lon) > 0.5;
 
 /* ---------- Kartenbild im Shader ---------- */
 const MU = {
   uMask: { value: maskTex }, uSea: { value: new T.Color() }, uLand: { value: new T.Color() }, uGrid: { value: new T.Color() }, uStdC: { value: new T.Color() },
-  uPaper: { value: new T.Color() }, uGlow: { value: new T.Color(C.light) }, uS1: { value: 30 }, uS2: { value: 60 }, uStdOn: { value: 1 }, uGridOn: { value: 1 }, uL: { value: SUN },
+  uPaper: { value: new T.Color() }, uSea2: { value: new T.Color() }, uIce: { value: new T.Color() }, uGlow: { value: new T.Color(C.light) }, uS1: { value: 30 }, uS2: { value: 60 }, uStdOn: { value: 1 }, uGridOn: { value: 1 }, uL: { value: SUN },
 };
 const MAP_FS = `uniform sampler2D uMask; uniform vec3 uSea; uniform vec3 uLand; uniform vec3 uGrid; uniform vec3 uStdC; uniform vec3 uPaper; uniform vec3 uGlow;
+uniform vec3 uSea2; uniform vec3 uIce;
 uniform float uS1; uniform float uS2; uniform float uStdOn; uniform float uGridOn; uniform vec3 uL;
 uniform float uRev; uniform float uMode; uniform float uOp; uniform float uGlobe;
 varying vec2 vLL; varying vec3 vW; varying vec3 vP;
@@ -50,7 +58,10 @@ void main(){
   vec2 ll = vLL;
   if (uGlobe > 0.5) { vec3 p = normalize(vP); ll = vec2(degrees(atan(p.x, p.z)), degrees(asin(clamp(p.y, -1.0, 1.0)))); }
   float m = texture2D(uMask, vec2(ll.x / 360.0 + 0.5, ll.y / 180.0 + 0.5)).r;
-  vec3 c = mix(uSea, uLand, smoothstep(0.35, 0.65, m));
+  float landA = smoothstep(0.35, 0.65, m);
+  vec3 sea = mix(uSea2, uSea, smoothstep(0.0, 60.0, abs(ll.y)));
+  vec3 land = mix(uLand, uIce, smoothstep(62.0, 74.0, abs(ll.y)));
+  vec3 c = mix(sea, land, landA);
   float cw = fwidth(m) + 1e-4;
   c = mix(c, uGrid, (1.0 - smoothstep(0.0, 1.6 * cw, abs(m - 0.5))) * 0.55);
   vec2 w = vec2(min(fwidth(ll.x), fwidth(mod(ll.x + 360.0, 360.0))), fwidth(ll.y)) + 1e-5;
@@ -72,7 +83,9 @@ void main(){
   }
   vec3 n = uGlobe > 0.5 ? normalize(vW) : normalize(cross(dFdx(vW), dFdy(vW)));
   float sh = uGlobe > 0.5 ? 0.72 + 0.34 * max(dot(n, uL), 0.0) : 0.86 + 0.16 * abs(dot(n, uL));
-  gl_FragColor = vec4(c * sh, a);
+  vec3 col = c * sh;
+  if (uGlobe > 0.5) { vec3 v = normalize(cameraPosition - vW); col += vec3(1.0) * pow(max(dot(reflect(-uL, n), v), 0.0), 40.0) * 0.28 * (1.0 - landA); }
+  gl_FragColor = vec4(col, a);
 }`;
 const SURF_VS = 'attribute vec2 aLL; varying vec2 vLL; varying vec3 vW; varying vec3 vP; void main(){ vLL = aLL; vP = position; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }';
 function mapMat(globe, o) {
@@ -81,13 +94,31 @@ function mapMat(globe, o) {
     vertexShader: SURF_VS, fragmentShader: MAP_FS, extensions: { derivatives: true },
   }, o));
 }
-themeHooks.push(() => { MU.uSea.value.set(TH.sea); MU.uLand.value.set(TH.land); MU.uGrid.value.set(TH.grid); MU.uStdC.value.set(TH.std); MU.uPaper.value.set(TH.paper); });
+themeHooks.push(() => { MU.uSea.value.set(TH.sea); MU.uLand.value.set(TH.land); MU.uGrid.value.set(TH.grid); MU.uStdC.value.set(TH.std); MU.uPaper.value.set(TH.paper); MU.uSea2.value.set(TH.sea2); MU.uIce.value.set(TH.ice); });
 
 /* ---------- Erdkugel und Achse ---------- */
 const EARTH = group(scene);
 const globeMat = mapMat(true, { transparent: true });
 const globe = mesh(new T.SphereGeometry(RE, 160, 96), globeMat, EARTH);
 globe.renderOrder = 0;
+// Lufthülle: heller Saum am Rand der Kugel (Fresnel), tags himmelblau, nachts tiefer
+const atmoU = { uC: { value: new T.Color('#8cc4ff') }, uK: { value: 0.75 } };
+const atmo = mesh(new T.SphereGeometry(RE * 1.045, 96, 48), new T.ShaderMaterial({
+  uniforms: atmoU, transparent: true, depthWrite: false, side: T.BackSide,
+  vertexShader: 'varying vec3 vN; varying vec3 vW; void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: 'uniform vec3 uC; uniform float uK; varying vec3 vN; varying vec3 vW; void main(){ vec3 v = normalize(cameraPosition - vW); float f = pow(clamp(1.0 + dot(v, vN) * 1.0, 0.0, 1.0), 2.0); float r = clamp(-dot(v, vN), 0.0, 1.0); float a = smoothstep(0.0, 0.35, r) * (1.0 - smoothstep(0.35, 1.0, r)) * uK; gl_FragColor = vec4(uC, a); }',
+}), EARTH);
+atmo.renderOrder = -1;
+// Sterne in der dunklen Ansicht
+const stars = (() => {
+  const n = 1400, a = new Float32Array(n * 3); let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) { const u = rnd() * 2 - 1, t = rnd() * TAU, r = Math.sqrt(1 - u * u); a.set([r * Math.cos(t) * 900, u * 900, r * Math.sin(t) * 900], i * 3); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(a, 3));
+  const p = new T.Points(g, new T.PointsMaterial({ color: 0xcfdcff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.75, depthWrite: false }));
+  p.renderOrder = -2; scene.add(p); return p;
+})();
+themeHooks.push(d => { stars.visible = d; atmoU.uC.value.set(d ? '#4f8dff' : '#7fb8ff'); atmoU.uK.value = d ? 0.9 : 0.8; });
 const axisL = tubes(1.4); axisL.geometry = tubeGeo([{ p: [V(0, -RE * 1.9, 0), V(0, RE * 2.6, 0)], c: C.grey, a: 0.7, dash: 28 }]); EARTH.add(axisL);
 
 /* ---------- Kartenfläche: Gitter in Länge und Breite, flache Koordinaten aus 05-rechnen ---------- */
@@ -204,13 +235,18 @@ function lineList() {
   }
   if (S.tissot) for (const [f, l] of TISSOT) L.push({ ll: smallCircle(f, l, 4.5, 36), c: C.orange, a: 0.95, thin: 1 });
   if (S.probeOn) L.push({ ll: smallCircle(S.probe, ZRH.ll[1], 5, 48), c: C.violet, a: 1 });
+  // Rand der Karte
+  const P = SF.P, par = f => { const m = []; for (let l = -180; l <= 180; l += 2.5) m.push([f, l]); return m; }, mer = (l, a, b) => { const m = []; for (let f = a; f <= b + 1e-9; f += 1) m.push([Math.min(f, b), l]); return m; };
+  const top = S.proj === 'lamb' ? 89.6 : P.lat1;
+  const edge = S.proj === 'polar' ? [par(P.lat0)] : [par(P.lat0), ...(S.proj === 'merc' ? [par(P.lat1)] : []), mer(-180, P.lat0, top), mer(180, P.lat0, top)];
+  for (const e of edge) L.push({ ll: e, c: TH.grid, a: 0.95, thin: 1, surfOnly: 1 });
   return L;
 }
 // zerlegt eine Linie an den Rändern der Karte (Breiten ausserhalb) und an Sprüngen über den Schnitt bei ±180°
 function splitFor(P, ll) {
   const out = []; let cur = [];
   for (let i = 0; i < ll.length; i++) {
-    const [f, l0] = ll[i], l = wrap180(l0);
+    const [f, l0] = ll[i], l = l0 > 180 + 1e-9 || l0 < -180 - 1e-9 ? wrap180(l0) : l0;
     const inside = f >= P.lat0 - 1e-9 && f <= P.lat1 + 1e-9;
     if (!inside) { if (cur.length > 1) out.push(cur); cur = []; continue; }
     if (cur.length && Math.abs(l - cur[cur.length - 1][1]) > 180) { if (cur.length > 1) out.push(cur); cur = []; }
@@ -219,12 +255,13 @@ function splitFor(P, ll) {
   if (cur.length > 1) out.push(cur);
   return out;
 }
+themeHooks.push(() => { linesDirty = true; });
 function rebuildLines() {
   linesDirty = false;
   const L = lineList(), gW = [], gT = [], sW = [], sT = [];
   for (const o of L) {
     const g = o.ll.map(([f, l]) => { const v = llVec(f, l); return V(v[0], v[1], v[2]).multiplyScalar(RE * 1.008); });
-    (o.thin ? gT : gW).push({ p: g, c: o.c, a: o.a, dash: o.dash });
+    if (!o.surfOnly) (o.thin ? gT : gW).push({ p: g, c: o.c, a: o.a, dash: o.dash });
     for (const part of splitFor(SF.P, o.ll)) {
       const p = part.map(([f, l]) => { const xy = SF.P.xy(f, l); return surfPosUp(xy[0], xy[1], V(0, 0, 0)); });
       (o.thin ? sT : sW).push({ p, c: o.c, a: o.a, dash: o.dash ? Math.max(4, Math.round(o.dash * part.length / o.ll.length)) : 0 });
@@ -250,6 +287,24 @@ const srcDots = new T.InstancedMesh(new T.SphereGeometry(1, 16, 12), new T.MeshB
 srcDots.renderOrder = 6; srcDots.frustumCulled = false; scene.add(srcDots);
 const lamp = new T.Sprite(new T.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,240,180,1)'); gr.addColorStop(0.25, 'rgba(255,207,74,0.85)'); gr.addColorStop(1, 'rgba(255,207,74,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })(), transparent: true, depthWrite: false, depthTest: false }));
 lamp.renderOrder = 7; scene.add(lamp);
+// Lichtpunkte wandern auf den Projektionslinien von der Quelle zur Fläche
+const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,230,150,0.95)'); gr.addColorStop(1, 'rgba(255,207,74,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
+const PULSE_N = 3;
+const pulses = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ map: dotTex, size: 11, sizeAttenuation: false, transparent: true, depthTest: false, depthWrite: false, opacity: 1 }));
+pulses.geometry.setAttribute('position', new T.BufferAttribute(new Float32Array(64 * PULSE_N * 3), 3));
+pulses.renderOrder = 7; pulses.frustumCulled = false; scene.add(pulses);
+let pulseT = 0;
+function placePulses(dt, grow, alpha) {
+  pulses.visible = rays.visible; if (!pulses.visible) return;
+  pulseT += dt;
+  const a = pulses.geometry.attributes.position.array; let k = 0;
+  for (const r of RAYS) for (let j = 0; j < PULSE_N && k < 64 * PULSE_N; j++) {
+    const u = ((pulseT * 0.45 + j / PULSE_N + (r.src.y * 0.013)) % 1) * Math.min(1, grow * 1.05);
+    a[k * 3] = lerp(r.src.x, r.p.x, u); a[k * 3 + 1] = lerp(r.src.y, r.p.y, u); a[k * 3 + 2] = lerp(r.src.z, r.p.z, u); k++;
+  }
+  pulses.geometry.setDrawRange(0, k); pulses.geometry.attributes.position.needsUpdate = true;
+  pulses.material.opacity = alpha;
+}
 let RAYS = [];
 function computeRays() {
   const u1 = SF.u1, s = SF.s; SF.u1 = 0; SF.s = 0;
@@ -297,7 +352,7 @@ function applyTime() {
   const flat = Math.max(q.u1, q.s);
   for (const m of [surfMatF, surfMatB]) m.uniforms.uRev.value = q.rev;
   surfMatF.uniforms.uOp.value = lerp(0.82, 1, smooth(flat, 0.4, 1)); surfMatB.uniforms.uOp.value = lerp(0.45, 1, smooth(flat, 0.4, 1));
-  placeRays(S.surf ? q.grow : 0, q.fade);
+  placeRays(S.surf ? q.grow : 0, q.fade); placePulses(TICK.dt, q.grow, q.fade);
   surfF.visible = surfB.visible = S.surf;
   globeMat.uniforms.uOp.value = S.rays && S.surf ? lerp(1, 0.55, q.grow * q.fade) : 1;
   if (linesDirty) rebuildLines();
