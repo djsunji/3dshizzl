@@ -700,6 +700,26 @@ Die Quellen liegen in `systeme-e195/src/`: `page.html`, `base.css`, `e195-system
 
 ```sh
 node systeme-e195/src/build.js
+
+## Räumliche Desorientierung: Gleichgewicht und Sehen
+
+`orientierung/` (Seitentitel «Spatial Disorientation: Balance & Vision», auf Englisch) zeigt das Gleichgewichtsorgan und das Auge für das Fach 040 Human Performance & Limitations. Gebaut mit der Cessna 172 aus `cessna-172/`, der E195-E2 aus `e195-e2/` und der Piste 27 (Dejan, 14.12.2026).
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/orientierung](https://djsunji.github.io/3dshizzl/orientierung/)
+
+- Reiter Balance: Person auf dem Drehstuhl, daneben das vergrösserte Innenohr mit den drei Bogengängen (Endolymphe, Cupula) und dem Otolithenorgan (Kristalle auf der Gallertschicht). Drehen und Anhalten, Kopf senken in der Drehung (Coriolis), Zurückkippen, Beschleunigen und Bremsen auf dem Schlitten; rosa ist, was die Person spürt
+- Reiter Flight: Cessna 172 in der Wolke mit rosa «gefühltem» Flugzeug und Künstlichem Horizont: the leans, graveyard spiral, Coriolis in der Kurve; E195-E2 beim Durchstarten in der Nacht (somatogravische Täuschung), nach Gefühl oder nach Instrumenten geflogen, mit GPWS-Warnung
+- Reiter Vision: aufgeschnittenes rechtes Auge mit Hornhaut, Linse, Netzhaut (Zapfen und Stäbchen), Fovea und blindem Fleck; Tag, Nachtsehen mit Dunkelanpassung, Flugzeug auf Kollisionskurs im blinden Fleck, Leerfeld-Kurzsichtigkeit
+- Reiter Approach: Anflug der E195-E2 auf die Piste 27, ansteigend, abfallend, schmal, breit und Black hole bei Nacht; 3°-Gleitweg gegen den geflogenen Weg, PAPI, Bild der Piste aus dem Cockpit im Vergleich
+- 20 Lektionen in vier Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `orientierung/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechnungen: Bogengänge, Otolithen, gefühlte Lage, Flugfälle, Dichte der Zapfen und Stäbchen, Dunkelanpassung, Anflugwege, PAPI; auch mit node prüfbar; `10-basis.js`; `20-szene.js`; `30-kopf.js` Person, Stuhl, Innenohr; `40-flug.js` Cessna, E195-E2, Gelände, Wolken; `45-auge.js`; `50-piste.js`; `60-lektionen.js`; `70-start.js`). Die Cessna wird aus `instrumente/src/c172-auszug.js`, die E195-E2 aus `flugprofil/src/e195-auszug.js` (Option `srgb`) übernommen.
+
+```sh
+node orientierung/src/build.js
+node orientierung/src/pruefen.js
 ```
 
 ### Hinweis
@@ -731,3 +751,5 @@ node verfahren/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Die Verfahren (Warteschleife RDY, STAR LUNOR 1R, SID TOLVA 1W, Anflüge auf Piste 14) sind für den Unterricht erfunden; die echten Karten stehen im Schweizer AIP. Mindesthöhen und Gradienten sind aus dem Geländemodell mit den Werten aus PANS-OPS (ICAO Doc 8168) gerechnet, die Flächen aber vereinfacht (Warteraum als runde Form, ILS-Flächen als eine schiefe Ebene, ohne Gebäude und Masten). Gelände und Luftbild © swisstopo. Höhen im Bild 3-fach gestreckt.
+
+Lernmodell, nicht für den Flugbetrieb. Bogengänge als Hochpass erster Ordnung (Zeitkonstante 8 s, Schwelle etwa 2°/s), die gefühlte Lage gleitet mit 10 s zur Lotrichtung der Otolithen. Die senkrechten Bogengänge sind vereinfacht in den Ebenen der Achsen gezeichnet. Anflugwege so geflogen, dass der Winkel der Piste im Bild gleich bleibt; Black hole nach Kraft (1978). Dichte der Zapfen und Stäbchen nach Østerberg (1935), vereinfacht. Inhalte nach den EASA-Lernzielen 040. Three.js r147 wie die neueren Modelle. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
