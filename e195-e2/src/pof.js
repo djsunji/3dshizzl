@@ -243,9 +243,7 @@ function drawChart(){const cfg=CH.cfg,box=$('#chartBox');if(!box)return;if(!cfg)
  $('#chartT').innerHTML=cfg.t;$('#chartLg').innerHTML=(cfg.s.length>1?cfg.s.map((s,i)=>`<span><i class="${s.dash?'d':''}" style="--c:${pal.s[i]}"></i>${s.n.replace('_','')}</span>`).join(''):'')+(cfg.m?'<span><b class="dot"></b>aktueller Zustand</span>':'');}
 
 /* ---------------- lesson panel ---------------- */
-function renderLesson(){const L=curL(),i=pf.les;$('#lesSel').value=String(i);$('#lesT').innerHTML=(i+1)+'. '+L.t;$('#lesD').innerHTML=L.d;
- $('#lesF').innerHTML=L.f.map(x=>`<div>${x}</div>`).join('');$('#lesM').innerHTML=L.m.map(x=>`<li>${x}</li>`).join('');
- $('#lesPrev').disabled=i===0;$('#lesNext').disabled=i===LES.length-1;
+function renderLesson(){const L=curL();
  let h='';for(const k of L.c){
   if(k==='flap')h+=`<div class="ctl one"><label>Klappen und Vorflügel</label><div class="seg" id="pfFlap" role="group" aria-label="Klappenstellung">${FLAPS.map((f,j)=>`<button data-fl="${j}" aria-pressed="${pf.flap===j}">${f[0]}</button>`).join('')}</div></div>`;
   else if(k==='gear')h+=`<label class="sw"><input type="checkbox" data-sw="gear" ${pf.gear?'checked':''}> Fahrwerk ausgefahren</label>`;

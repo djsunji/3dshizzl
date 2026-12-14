@@ -197,9 +197,16 @@ $('#sysPrev').addEventListener('click',()=>{const i=LAY.findIndex(x=>x.id===sysC
 $('#sysNext').addEventListener('click',()=>{const i=LAY.findIndex(x=>x.id===sysCur);showSys(LAY[(i+1)%LAY.length].id);});
 $('#sysShow').addEventListener('click',()=>{if(sysCur){const id=sysCur;showSysInModel(id);showSys(id);}});
 $('#infoSys').addEventListener('click',e=>{const l=e.currentTarget.dataset.l;if(l)showSys(l);});
-$('#lesSel').innerHTML=LES.map((L,i)=>`<option value="${i}">${i+1}. ${L.t}</option>`).join('');
-$('#lesSel').addEventListener('change',e=>setLesson(+e.target.value));
-$('#lesPrev').addEventListener('click',()=>setLesson(pf.les-1));$('#lesNext').addEventListener('click',()=>setLesson(pf.les+1));
+/* Lektionen «Schritt für Schritt» aus dem gemeinsamen Rahmen: Watch (Erklärung, Formeln) · Try it (Regler, Diagramm) · Exam tip.
+   Regler, Anzeigen und Diagramm bleiben dieselben Elemente: sie wandern in den Schritt «Try it» und sonst in den versteckten #lesPark. */
+let LESP=null;
+const LESN=['pofCtl','pofShow','chartBox','foilCard','lesPark'].reduce((o,id)=>(o[id]=$('#'+id),o),{});/* feste Verweise: beim Neuzeichnen eines Schritts sind die Elemente kurz ausgehängt */
+function lesPlace(k,step){const slot=step==='Try it'?document.querySelector('#lessons .lesTry'):null,to=slot||LESN.lesPark,f=LESN.foilCard;
+ for(const id of ['pofCtl','pofShow','chartBox'])to.appendChild(LESN[id]);
+ if(f&&(!wideMQ.matches||!f.isConnected)){to.insertBefore(f,LESN.chartBox);f.classList.add('inpanel');if(wideMQ.matches)placeFoil();}
+ if(slot)drawChart();}
+function buildLessons(){LESP=Rahmen.lessons({el:'#lessons',key:'e195-e2',open:k=>setLesson(k),act:()=>{},after:lesPlace,
+ items:LES.map(L=>({t:L.t,w:`<p>${L.d}</p><div class="fx">${L.f.map(x=>`<div>${x}</div>`).join('')}</div>`,b:'<div class="lesTry"></div>',x:`<ul class="merke">${L.m.map(x=>`<li>${x}</li>`).join('')}</ul>`}))});}
 $('#pofCtl').addEventListener('input',onPofInput);$('#pofCtl').addEventListener('change',onPofInput);
 $('#pofCtl').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;pf.flap=+b.dataset.fl;for(const x of document.querySelectorAll('#pfFlap button'))x.setAttribute('aria-pressed',x===b);pofChanged();});
 $('#pofShow').addEventListener('change',onPofInput);

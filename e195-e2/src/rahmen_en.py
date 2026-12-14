@@ -16,7 +16,7 @@ BODY = '''<body class="ar-body">
 <div id="app" class="ar">
 <header class="ar-head">
   <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
-  <div class="ar-title"><h1>Principles of Flight &amp; Aircraft Systems</h1><p>Lift, drag, stall, stability and high-speed flight on the Embraer E195-E2</p></div><span class="ar-chip">021 · 022 · 081</span>
+  <div class="ar-title"><h1>Principles of Flight &amp; Aircraft Systems</h1><p>Lift, drag, stall, stability and high-speed flight on the Embraer E195-E2</p></div><span class="ar-chip" title="021 Airframe, Systems &amp; Power Plant · 022 Instrumentation · 081 Principles of Flight">021 Airframe, Systems &amp; Power Plant · 022 Instrumentation · 081 Principles of Flight</span>
   <div class="ar-act">
     <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
     <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
@@ -53,16 +53,12 @@ BODY = '''<body class="ar-body">
   ''' + TABS + '''
   <div class="ar-panel" data-panel="lessons">
    <p class="ar-intro">EASA ATPL 081: the aircraft is flying; arrows and angles show the aerodynamics. Choose a lesson and change the values.</p>
-   <div class="lesnav"><button class="btn" id="lesPrev" aria-label="Previous lesson">‹</button><select id="lesSel" aria-label="Lesson"></select><button class="btn" id="lesNext" aria-label="Next lesson">›</button></div>
-   <h2 id="lesT"></h2>
-   <p id="lesD"></p>
-   <div class="fx" id="lesF"></div>
-   <h3 class="ar-h3">Try it</h3>
+   <div class="les" id="lessons"></div>
+   <div id="lesPark" hidden>
    <div id="pofCtl"></div>
    <div id="pofShow"></div>
    <figure id="chartBox" hidden><figcaption id="chartT"></figcaption><div class="lg" id="chartLg"></div><div class="cv"><canvas id="chartC" role="img" aria-label="Chart for the lesson"></canvas><div class="ctip" id="chartTip" hidden></div></div></figure>
-   <h3 class="ar-h3">Remember for the exam</h3>
-   <ul class="merke" id="lesM"></ul>
+   </div>
   </div>
   <div class="ar-panel" data-panel="parts" hidden>
    <p class="ar-intro">Systems by ATA chapter. Tap a system to show or hide it, «Info» explains it, «only» shows it alone.</p>
@@ -144,6 +140,8 @@ h2{font-size:20px;font-weight:700}
 .btn{border-radius:10px}
 .figs{margin-top:8px}
 .note p{font-size:13px;color:var(--ar-muted)}
+/* Hinweis über den Ansichtsknöpfen, nicht auf ihnen (Bug-Check 13.12.2026) */
+.toast{bottom:68px}
 @media (max-width:820px){
  body.ar-body{overflow:auto}
  #app.ar{display:block;height:auto}
@@ -153,6 +151,9 @@ h2{font-size:20px;font-weight:700}
  .hud .hg{gap:1px 7px}
  #side.ar-side{overflow:visible;border-top:0}
  .info{top:auto;bottom:56px;max-height:calc(100% - 70px)}
+ /* Bug-Check 13.12.2026: Karte und Hinweis lagen am Handy über den Ansichtsknöpfen (zwei Reihen) */
+ .info{top:8px;bottom:auto;max-height:calc(100% - 108px)}
+ .toast{bottom:100px}
 }
 </style>'''
 k = s.index('</style>')
@@ -161,12 +162,19 @@ s = s[:k] + CSS + s[k + len('</style>'):]
 # ---------------- nur in der Luft: kein Standplatz, kein Boden, Fahrwerk zu Beginn eingefahren ----------------
 rep("const st={env:'zrh',dk:0,gear:1,gA:1,", "const st={env:'studio',dk:0,gear:0,gA:0,")
 rep("function applyEnv(){const n=st.night&&mode!=='pof',zrh=st.env!=='studio'&&mode!=='pof';\n paintSky(mode==='pof'?SKY.flight:n?SKY.night:zrh?SKY.day:SKY.studio);",
-    "function applyEnv(){const n=st.night&&mode!=='pof',zrh=false;\n paintSky(n?SKY.night:SKY.flight);")
+    "function applyEnv(){const n=st.night&&mode!=='pof',zrh=false;\n // dark page (ATPLReady night mode): flight at dusk, aircraft still lit so the lessons stay readable\n const th=document.documentElement.getAttribute('data-theme'),dk=!n&&(th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches);\n paintSky(n?SKY.night:dk?SKY.flightDark:SKY.flight);for(const c of clouds)c.material.color.set(dk?'#6f7f9c':'#ffffff');")
 rep("G_env.visible=zrh;G_gse.visible=zrh;G_cloud.visible=mode==='pof';if(studioGround)studioGround.visible=!zrh&&mode!=='pof';",
     "G_env.visible=false;G_gse.visible=false;G_cloud.visible=true;if(studioGround)studioGround.visible=false;")
+# Fahrwerk eingefahren: Räder in der Bauchverkleidung, nicht durch die Rumpfseite (Bug-Check 13.12.2026)
+rep(" gearM.push({grp,sd});", " gearM.push({grp,sd,pv:pv.clone()});")
+rep(" for(const m of gearM)m.grp.rotation.x=m.sd*(1-g)*88*D2R;",
+    " // retracted: wheels tucked into the belly fairing, not through the fuselage side\n for(const m of gearM){m.grp.rotation.x=m.sd*(1-g)*88*D2R;m.grp.position.set(m.pv.x,m.pv.y-(1-g)*0.3,m.pv.z-m.sd*(1-g)*0.6);}")
+# Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich
+rep('<meta name="viewport" content="width=device-width,initial-scale=1">',
+    '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">\n<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>')
 # Reiter steuern den Modus: Lessons = Principles of Flight, Parts und View = Systeme
 rep("statusEl.remove();requestAnimationFrame(tick);}",
-    "statusEl.remove();requestAnimationFrame(tick);\n Rahmen.init({onTab:t=>{if(t==='lessons')setMode('pof');else if(t!=='info')setMode('sys');}});}")
+    "statusEl.remove();requestAnimationFrame(tick);\n Rahmen.init({onTab:t=>{if(t==='lessons')setMode('pof');else if(t!=='info')setMode('sys');}});buildLessons();}")
 
 # ---------------- Englisch ----------------
 rep("Math.abs(v).toFixed(d).replace('.',',');", "Math.abs(v).toFixed(d);")
