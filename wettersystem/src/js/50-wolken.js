@@ -3,11 +3,12 @@
    Sun and sky light are precomputed per voxel. The GPU ray-marches the grid with detail noise
    and a short shadow ray, which shapes the billows. */
 const VCL=['wfc','cfc','cb','foehn','high'];
-const VX=Math.round(150*K),VY=88,VZ=Math.round(100*K),VN=VX*VY*VZ,VZS=VX*VY,vdx=2*XW/VX,vdy=14/VY,vdz=2*ZW/VZ;
-const VOL={on:false,ok:false,dirty:true,ldirty:false,lt:0,qs:0.75,ema:16,slow:0,tex:null,note:''};
+const VX=Math.round(150*K),VY=88,VZ=Math.round(100*K),VN=VX*VY*VZ,VZS=VX*VY,vdx=2*XW/VX,vdz=2*ZW/VZ;
+let vdy=14/VY;/* the grid reaches 14 km in Europe and higher in the tropics (see setScene) */
+const VOL={on:false,ok:false,dirty:true,ldirty:false,lt:0,qs:0.75,ema:16,slow:0,tex:null,note:'',live:false,slice:9};
 const vD=new Float32Array(VN),vB=new Float32Array(VN),vT=new Uint8Array(VN*4);
 const sunD=sun.position.clone().normalize();
-const layerOf=m=>{let o=m.parent;while(o){for(const k of LK)if(L[k].g===o)return k;o=o.parent;}return null;};
+const layerOf=m=>{let o=m.parent;while(o){for(const k in L)if(L[k].g===o)return k;o=o.parent;}return null;};
 function vSplat(cx,cy,cz,rx,ry,rz,cs,sn,s,kb){
   const sf=1-kb;rx*=1+0.2*sf;rz*=1+0.2*sf;ry*=1+0.35*sf;
   rx=Math.max(rx,vdx*0.9);rz=Math.max(rz,vdz*0.9);if(ry<vdy*0.9){s*=0.4+0.6*ry/(vdy*0.9);ry=vdy*0.9;}
@@ -22,37 +23,62 @@ function vSplat(cx,cy,cz,rx,ry,rz,cs,sn,s,kb){
 }
 function vDensity(){
   vD.fill(0);vB.fill(0);
-  for(const m of PUFF){const k=m.userData.layer||(m.userData.layer=layerOf(m));if(!k||!L[k].on)continue;
+  for(const m of PUFF){const k=m.userData.layer||(m.userData.layer=layerOf(m));if(!k||!L[k].on||L[k].s!==SCN)continue;
     const b=m.userData.m0,kd=m.userData.kind||[0.5],op=m.userData.op*(kd[3]||1);
-    for(let i=0;i<m.count;i++){const o=i*16,sx=Math.hypot(b[o],b[o+1],b[o+2]);if(!sx)continue;
+    for(let i=0;i<m.count;i++){const o=i*16,sx=Math.hypot(b[o],b[o+1],b[o+2]);if(!sx||slabOut(b[o+12],b[o+14]))continue;
       const sy=Math.hypot(b[o+4],b[o+5],b[o+6]),sz=Math.hypot(b[o+8],b[o+9],b[o+10]),cy=b[o+13];let kb=kd[0];
       if(kd[2])kb*=1-0.65*smooth(8.4,10.6,cy)*(1-smooth(10.9,11.4,cy));
       vSplat(b[o+12],cy,b[o+14],sx,sy,sz,b[o]/sx,-b[o+2]/sx,op,kb);}}
-  if(L.foehn.on)for(const l of LENSM)vSplat(l.x,l.y,l.z,l.a,0.17,0.27,1,0,l.op,0);
+  if(SCN==='eu'&&L.foehn.on)for(const l of LENSM)vSplat(l.x,l.y,l.z,l.a,0.17,0.27,1,0,l.op,0);
 }
-function vLight(){
-  const s=sunD,dyw=vdy*EX,len=dyw/s.y,ox=(s.x/s.y)*dyw/vdx,oz=(s.z/s.y)*dyw/vdz,sg=4.0*len,sa=2.2*dyw,NH=VX*VZ;
-  let T0=new Float32Array(NH).fill(1),T1=new Float32Array(NH),A0=new Float32Array(NH).fill(1),A1=new Float32Array(NH);
-  for(let iy=VY-1;iy>=0;iy--){const yo=(iy+1)*VX,top=iy===VY-1;
-    for(let iz=0;iz<VZ;iz++)for(let ix=0;ix<VX;ix++){const h=iz*VX+ix;let t=1,a=1;
-      if(!top){a=A0[h]*Math.exp(-sa*Math.max(0,vD[ix+yo+iz*VZS]-0.22)/0.78);const px=ix+ox,pz=iz+oz;
-        if(px>=0&&px<=VX-1&&pz>=0&&pz<=VZ-1){const xa=Math.floor(px),za=Math.floor(pz),xb=Math.min(VX-1,xa+1),zb=Math.min(VZ-1,za+1),fx=px-xa,fz=pz-za;
-          const tp=lerp(lerp(T0[za*VX+xa],T0[za*VX+xb],fx),lerp(T0[zb*VX+xa],T0[zb*VX+xb],fx),fz),
-            dp=lerp(lerp(vD[xa+yo+za*VZS],vD[xb+yo+za*VZS],fx),lerp(vD[xa+yo+zb*VZS],vD[xb+yo+zb*VZS],fx),fz);
-          t=tp*Math.exp(-sg*Math.max(0,dp-0.22)/0.78);}}
-      T1[h]=t;A1[h]=a;const v=ix+iy*VX+iz*VZS,q=v*4,d=vD[v];
-      vT[q]=Math.round(Math.min(1,d)*255);vT[q+1]=Math.round(t*255);vT[q+2]=d>0.002?Math.round(Math.min(1,vB[v]/d)*255):0;vT[q+3]=Math.round(a*255);}
-    let x=T0;T0=T1;T1=x;x=A0;A0=A1;A1=x;}
+/* sun and sky light, layer by layer from the top: T is the light from the sun, A the light from the sky above */
+const NH=VX*VZ,LB={T0:new Float32Array(NH),T1:new Float32Array(NH),A0:new Float32Array(NH),A1:new Float32Array(NH)};let LP=null;
+function vLightBegin(){const s=sunD,dyw=vdy*EX,len=dyw/s.y;LP={ox:(s.x/s.y)*dyw/vdx,oz:(s.z/s.y)*dyw/vdz,sg:4.0*len,sa:2.2*dyw};LB.T0.fill(1);LB.A0.fill(1);}
+function vLightSlice(iy){
+  const {ox,oz,sg,sa}=LP,T0=LB.T0,T1=LB.T1,A0=LB.A0,A1=LB.A1,yo=(iy+1)*VX,top=iy===VY-1;
+  for(let iz=0;iz<VZ;iz++)for(let ix=0;ix<VX;ix++){const h=iz*VX+ix;let t=1,a=1;
+    if(!top){a=A0[h]*Math.exp(-sa*Math.max(0,vD[ix+yo+iz*VZS]-0.22)/0.78);const px=ix+ox,pz=iz+oz;
+      if(px>=0&&px<=VX-1&&pz>=0&&pz<=VZ-1){const xa=Math.floor(px),za=Math.floor(pz),xb=Math.min(VX-1,xa+1),zb=Math.min(VZ-1,za+1),fx=px-xa,fz=pz-za;
+        const tp=lerp(lerp(T0[za*VX+xa],T0[za*VX+xb],fx),lerp(T0[zb*VX+xa],T0[zb*VX+xb],fx),fz),
+          dp=lerp(lerp(vD[xa+yo+za*VZS],vD[xb+yo+za*VZS],fx),lerp(vD[xa+yo+zb*VZS],vD[xb+yo+zb*VZS],fx),fz);
+        t=tp*Math.exp(-sg*Math.max(0,dp-0.22)/0.78);}}
+    T1[h]=t;A1[h]=a;const v=ix+iy*VX+iz*VZS,q=v*4,d=vD[v];
+    vT[q]=Math.round(Math.min(1,d)*255);vT[q+1]=Math.round(t*255);vT[q+2]=d>0.002?Math.round(Math.min(1,vB[v]/d)*255):0;vT[q+3]=Math.round(a*255);}
+  LB.T0=T1;LB.T1=T0;LB.A0=A1;LB.A1=A0;
 }
+function vLight(){vLightBegin();for(let iy=VY-1;iy>=0;iy--)vLightSlice(iy);}
 function vSun(x,y,z){const fx=clamp((x+XW)/vdx-0.5,0,VX-1.001),fz=clamp((z+ZW)/vdz-0.5,0,VZ-1.001),o=clamp(Math.floor(y/vdy),0,VY-1)*VX,xa=Math.floor(fx),za=Math.floor(fz),ax=fx-xa,az=fz-za,
   g=(i,k)=>vT[(i+o+k*VZS)*4+1];return lerp(lerp(g(xa,za),g(xa+1,za),ax),lerp(g(xa,za+1),g(xa+1,za+1),ax),az)/255;}
+/* the shadow factor of each vertex is kept, so a special scene can repaint its ground between two volume updates (reshade) */
 function vShadows(){
-  for(const [M,B] of [[TER,TBASE],[SEA,SBASE]]){if(!M)continue;const p=M.geometry.attributes.position,c=M.geometry.attributes.color;
-    for(let i=0;i<p.count;i++){const s=0.45+0.55*vSun(p.getX(i),Math.max(0,p.getY(i))+0.2,p.getZ(i));c.array[i*3]=B[i*3]*s;c.array[i*3+1]=B[i*3+1]*s;c.array[i*3+2]=B[i*3+2]*s;}
+  for(const [M,B] of SCE[SCN].shadow()){if(!M)continue;const p=M.geometry.attributes.position,c=M.geometry.attributes.color;
+    let S=M.userData.sh;if(!S||S.length!==p.count)S=M.userData.sh=new Float32Array(p.count);
+    for(let i=0;i<p.count;i++){const s=S[i]=0.45+0.55*vSun(p.getX(i),Math.max(0,p.getY(i))+0.2,p.getZ(i));c.array[i*3]=B[i*3]*s;c.array[i*3+1]=B[i*3+1]*s;c.array[i*3+2]=B[i*3+2]*s;}
     c.needsUpdate=true;}
 }
-function vNoShadow(){for(const [M,B] of [[TER,TBASE],[SEA,SBASE]]){if(!M)continue;const c=M.geometry.attributes.color;c.array.set(B);c.needsUpdate=true;}}
+function vNoShadow(){for(const [M,B] of SCE[SCN].shadow()){if(!M)continue;const c=M.geometry.attributes.color;c.array.set(B);c.needsUpdate=true;}}
 function vUpdate(full){if(full)vDensity();vLight();vShadows();if(VOL.tex)VOL.tex.needsUpdate=true;VOL.dirty=VOL.ldirty=false;}
+/* the same in time slices while a timeline plays or its slider is dragged: the old volume stays visible until the new one is complete */
+const VJ={on:false,ph:0,mi:0,ii:0,iy:0};
+function vJobStep(ms){
+  const t0=performance.now();
+  if(!VJ.on){VJ.on=true;VJ.ph=0;VJ.mi=0;VJ.ii=0;vD.fill(0);vB.fill(0);VOL.dirty=false;}
+  while(performance.now()-t0<ms){
+    if(VJ.ph===0){
+      const m=PUFF[VJ.mi];
+      if(!m){if(SCN==='eu'&&L.foehn.on)for(const l of LENSM)vSplat(l.x,l.y,l.z,l.a,0.17,0.27,1,0,l.op,0);VJ.ph=1;vLightBegin();VJ.iy=VY-1;continue;}
+      const k=m.userData.layer||(m.userData.layer=layerOf(m));
+      if(!k||!L[k].on||L[k].s!==SCN){VJ.mi++;VJ.ii=0;continue;}
+      const b=m.userData.m0,kd=m.userData.kind||[0.5],op=m.userData.op*(kd[3]||1),e=Math.min(m.count,VJ.ii+250);
+      for(let i=VJ.ii;i<e;i++){const o=i*16,sx=Math.hypot(b[o],b[o+1],b[o+2]);if(!sx||slabOut(b[o+12],b[o+14]))continue;
+        const sy=Math.hypot(b[o+4],b[o+5],b[o+6]),sz=Math.hypot(b[o+8],b[o+9],b[o+10]),cy=b[o+13];let kb=kd[0];
+        if(kd[2])kb*=1-0.65*smooth(8.4,10.6,cy)*(1-smooth(10.9,11.4,cy));
+        vSplat(b[o+12],cy,b[o+14],sx,sy,sz,b[o]/sx,-b[o+2]/sx,op,kb);}
+      if(e>=m.count){VJ.mi++;VJ.ii=0;}else VJ.ii=e;
+    }else if(VJ.ph===1){vLightSlice(VJ.iy);if(--VJ.iy<0)VJ.ph=2;}
+    else{vShadows();if(VOL.tex)VOL.tex.needsUpdate=true;VOL.ldirty=false;VJ.on=false;return;}
+  }
+}
 function vDetail(N){
   const out=new Uint8Array(N*N*N*2),lat=[4,8,16].map(n=>{const a=new Float32Array(n*n*n);for(let i=0;i<a.length;i++)a[i]=rnd();return {n,a};});
   const vn3=(L0,x,y,z)=>{const n=L0.n,a=L0.a,xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),u=x-xi,v=y-yi,w=z-zi,su=u*u*(3-2*u),sv=v*v*(3-2*v),sw=w*w*(3-2*w),
@@ -74,12 +100,12 @@ const GL_WP='vec3 wpos(vec2 uv,float d){vec4 v=uInvProj*vec4(uv*2.0-1.0,d*2.0-1.
 const FS_MARCH=`precision highp sampler3D;
 uniform sampler3D tVol;uniform sampler3D tDet;uniform sampler2D tDepth;
 uniform mat4 uInvProj;uniform mat4 uCamWorld;uniform vec3 uCam;uniform vec3 uSun;uniform vec3 uFlashPos;uniform vec4 uSec;
-uniform float uEX;uniform float uTime;uniform float uFlash;uniform float uK;uniform float uS;
+uniform float uEX;uniform float uTime;uniform float uFlash;uniform float uK;uniform float uS;uniform float uTop;uniform vec2 uFib;
 varying vec2 vUv;
 ${GL_WP}
 float hg(float c,float g){float g2=g*g;return (1.0-g2)/pow(1.0+g2-2.0*g*c,1.5);}
-vec4 vol(vec3 p){return texture(tVol,vec3((p.x+${XW.toFixed(3)})/${(2*XW).toFixed(3)},p.y/(14.0*uEX),(p.z+${ZW.toFixed(3)})/${(2*ZW).toFixed(3)}));}
-float fibOf(vec4 v,vec3 p){return (1.0-v.b)*smoothstep(5.5,8.5,p.y/uEX);}
+vec4 vol(vec3 p){return texture(tVol,vec3((p.x+${XW.toFixed(3)})/${(2*XW).toFixed(3)},p.y/(uTop*uEX),(p.z+${ZW.toFixed(3)})/${(2*ZW).toFixed(3)}));}
+float fibOf(vec4 v,vec3 p){return (1.0-v.b)*smoothstep(uFib.x,uFib.y,p.y/uEX);}
 float dens(vec4 v,vec3 p,float fib,float fine){
   vec3 dr=vec3(uTime*0.0025,0.0,uTime*0.0012);
   vec3 dc=vec3(p.x,p.y*0.85,p.z)*0.95+dr;
@@ -94,7 +120,7 @@ void main(){
   float d=texture2D(tDepth,vUv).x;
   vec3 dir=normalize(wpos(vUv,1.0)-uCam);
   float tMax=d<0.999999?length(wpos(vUv,d)-uCam):1e5;
-  vec3 inv=1.0/dir,ta=(vec3(-${XW.toFixed(3)},0.0,-${ZW.toFixed(3)})-uCam)*inv,tb=(vec3(${XW.toFixed(3)},13.9*uEX,${ZW.toFixed(3)})-uCam)*inv,t1=min(ta,tb),t2=max(ta,tb);
+  vec3 inv=1.0/dir,ta=(vec3(-${XW.toFixed(3)},0.0,-${ZW.toFixed(3)})-uCam)*inv,tb=(vec3(${XW.toFixed(3)},(uTop-0.1)*uEX,${ZW.toFixed(3)})-uCam)*inv,t1=min(ta,tb),t2=max(ta,tb);
   float tn=max(max(max(t1.x,t1.y),t1.z),0.0),tf=min(min(min(t2.x,t2.y),t2.z),tMax);
   if(uSec.w>0.5){float a=dot(uCam.xz,uSec.xy)-uSec.z,b=dot(dir.xz,uSec.xy);if(abs(b)<1e-5){if(a>0.0)tf=-1.0;}else{float tc=-a/b;if(b>0.0)tf=min(tf,tc);else tn=max(tn,tc);}}
   if(tf<=tn){gl_FragColor=vec4(0.0);return;}
@@ -121,7 +147,7 @@ void main(){
         vec3 p2=p+wp+uSun*0.16;vec4 v2=vol(p2);if(v2.r>0.004)tau+=dens(v2,p2,fibOf(v2,p2),0.0)*0.11;
         tau*=uK*0.55;gS=max(v.g,v2.g);}
       float sunE=(gS*exp(-tau)*ph+0.35*sqrt(gS)*exp(-tau*0.2)*ph2)*mix(0.55,1.0,1.0-exp(-den*6.0));
-      float ambE=mix(0.34,1.0,sqrt(v.a))*mix(0.8,1.05,clamp(p.y/uEX/12.0,0.0,1.0));
+      float ambE=mix(0.34,1.0,sqrt(v.a))*mix(0.8,1.05,clamp(p.y/uEX/(uTop*0.86),0.0,1.0));
       if(uFlash>0.0){vec3 fd=p-uFlashPos;sunE+=uFlash*3.0*exp(-dot(fd,fd)*1.2);}
       Ls+=T*a*sunE;La+=T*a*ambE;T*=1.0-a;
       if(tF<0.0&&T<0.5)tF=t;
@@ -148,7 +174,7 @@ if(VOL.ok){try{
   rtC=new THREE.WebGLRenderTarget(64,64,{type:hf?THREE.HalfFloatType:THREE.UnsignedByteType,depthBuffer:false,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
   rtD=new THREE.WebGLRenderTarget(64,64,{depthBuffer:true});rtD.depthTexture=new THREE.DepthTexture(64,64,THREE.UnsignedIntType);
   const qs=m=>{const s=new THREE.Scene(),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);q.frustumCulled=false;s.add(q);return s;};
-  mU={tVol:{value:tex},tDet:{value:det},tDepth:{value:rtD.depthTexture},uInvProj:{value:new THREE.Matrix4()},uCamWorld:{value:new THREE.Matrix4()},uCam:{value:V3(0,0,0)},uSun:{value:sunD},uFlashPos:{value:V3(0,0,0)},uSec:{value:new THREE.Vector4(0,0,0,0)},uEX:{value:EX},uTime:{value:0},uFlash:{value:0},uK:{value:28.0},uS:{value:uS}};
+  mU={tVol:{value:tex},tDet:{value:det},tDepth:{value:rtD.depthTexture},uInvProj:{value:new THREE.Matrix4()},uCamWorld:{value:new THREE.Matrix4()},uCam:{value:V3(0,0,0)},uSun:{value:sunD},uFlashPos:{value:V3(0,0,0)},uSec:{value:new THREE.Vector4(0,0,0,0)},uEX:{value:EX},uTime:{value:0},uFlash:{value:0},uK:{value:28.0},uS:{value:uS},uTop:{value:14},uFib:{value:new THREE.Vector2(5.5,8.5)}};
   sMarch=qs(new THREE.ShaderMaterial({vertexShader:VS_Q,fragmentShader:FS_MARCH,uniforms:mU,depthTest:false,depthWrite:false,blending:THREE.NoBlending}));
   sComp=qs(new THREE.ShaderMaterial({vertexShader:VS_Q,fragmentShader:FS_COMP,uniforms:{tC:{value:rtC.texture},uS:{value:uS}},transparent:true,depthTest:false,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor}));
   dU={tC:{value:rtC.texture},uViewProj:{value:new THREE.Matrix4()},uInvProj:mU.uInvProj,uCamWorld:mU.uCamWorld,uCam:mU.uCam};
@@ -168,7 +194,8 @@ function renderVol(now){
   mU.uInvProj.value.copy(camera.projectionMatrixInverse);mU.uCamWorld.value.copy(camera.matrixWorld);mU.uCam.value.copy(camera.position);mU.uEX.value=EX;
   if(anim)mU.uTime.value=now/1000;
   if(sec.mode!=='off')mU.uSec.value.set(sec.e[0],sec.e[1],sec.c-0.02,1);else mU.uSec.value.w=0;
-  mU.uFlash.value=cbLight&&L.cb.on?cbLight.intensity/2.4:0;if(cbLight)mU.uFlashPos.value.set(cbLight.position.x,cbLight.position.y*EX,cbLight.position.z);
+  if(SCN==='eu'){mU.uFlash.value=cbLight&&L.cb.on?cbLight.intensity/2.4:0;if(cbLight)mU.uFlashPos.value.set(cbLight.position.x,cbLight.position.y*EX,cbLight.position.z);}
+  else{const f=SCE[SCN].flash;mU.uFlash.value=f?f[3]:0;if(f)mU.uFlashPos.value.set(f[0],f[1]*EX,f[2]);}
   dU.uViewProj.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
   renderer.autoClear=false;renderer.setRenderTarget(null);renderer.clear();
   camera.layers.set(0);renderer.render(scene,camera);
@@ -178,7 +205,7 @@ function renderVol(now){
   camera.layers.mask=10;renderer.render(scene,camera);camera.layers.set(0);
 }
 function renderAll(now){
-  if(VOL.on){if(VOL.dirty)vUpdate(true);else if(VOL.ldirty&&now>VOL.lt)vUpdate(false);renderVol(now);}
+  if(VOL.on){if(VOL.live||VJ.on){if(VJ.on||VOL.dirty)vJobStep(VOL.slice);}else if(VOL.dirty)vUpdate(true);else if(VOL.ldirty&&now>VOL.lt)vUpdate(false);renderVol(now);}
   else{renderer.autoClear=true;camera.layers.mask=11;renderer.render(scene,camera);}
 }
 function vPerf(ms){

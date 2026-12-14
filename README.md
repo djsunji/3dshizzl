@@ -211,17 +211,22 @@ Lehrmodell, kein offizielles Material von Embraer und nicht für operative Zweck
 
 ## Wettersystem, Flugwetter in Lektionen
 
-`wettersystem/` ist ein interaktives 3D-Modell einer Wetterlage über Westeuropa und den Alpen: Tief mit Warm-, Kalt- und Okklusionsfront, zwei Hochdruckgebiete, eine Gewitterzelle, Südföhn, Jetstream mit CAT, Tropopause und Nullgradgrenze. Dazu kommen Lektionen für die ATPL-Theorie im Fach 050 Meteorologie, die Schritt für Schritt durchs Modell führen und mit Prüfungsfragen enden. Die Seite ist auf Englisch; die deutsche Fassung öffnet sich mit `#de` in der Adresse.
+`wettersystem/` ist ein interaktives 3D-Modell einer Wetterlage über Westeuropa und den Alpen: Tief mit Warm-, Kalt- und Okklusionsfront, zwei Hochdruckgebiete, eine Gewitterzelle, Südföhn, Jetstream mit CAT, Tropopause und Nullgradgrenze. Vier weitere Szenen zeigen spezielle Wettersysteme, wie sie entstehen, leben und sich auflösen: Hurrikan, Monsun mit ITCZ, Superzelle mit Tornado und Polartief. Dazu kommen Lektionen für die ATPL-Theorie im Fach 050 Meteorologie, die Schritt für Schritt durchs Modell führen und mit Prüfungsfragen enden. Die Seite ist auf Englisch; die deutsche Fassung öffnet sich mit `#de` in der Adresse.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/wettersystem](https://djsunji.github.io/3dshizzl/wettersystem/)
 
-- 13 Lektionen mit 58 Schritten und 74 Prüfungsfragen: Das Modell lesen, Atmosphäre und Höhenmesser, Druck und Wind, Tief und Polarfront, Warmfront, Kaltfront, Okklusion, Hoch und Nebel, Gewitter, Föhn und Leewellen, Jetstream und CAT, Vereisung, Flugwetter-Briefing mit METAR und TAF. Jeder Schritt stellt das Modell passend ein und hebt die besprochenen Stellen hervor. Ein Quiz ist ab 75 % bestanden, der Fortschritt bleibt im Browser gespeichert
-- «Themen»: 14 Erklärungen zum Nachschlagen, geordnet nach Grundlagen, Druckgebilden, Fronten sowie Gefahren und Höhenwetter, mit Föhn-Rechner und Link zur passenden Lektion
-- «Ebenen»: alle Teile des Modells einzeln ein- und ausblenden, Höhe überhöhen, Querschnitte durch Kaltfront, Warmfront und Föhn, realistische Wolken mit Licht und Schatten oder einfache Wolken für schwächere Geräte
-- «Legende»: Frontsymbole, Farben im Modell, Wolken, METAR- und TAF-Codes, SIGMET und Significant Weather Chart, GAFOR und ISA-Tabelle
+- 17 Lektionen mit 91 Schritten und 105 Prüfungsfragen: Das Modell lesen, Atmosphäre und Höhenmesser, Druck und Wind, Tief und Polarfront, Warmfront, Kaltfront, Okklusion, Hoch und Nebel, Gewitter, Föhn und Leewellen, Jetstream und CAT, Vereisung, Flugwetter-Briefing mit METAR und TAF, dazu Hurrikan, Monsun und ITCZ, Superzelle und Tornado sowie Polartief. Jeder Schritt stellt das Modell passend ein, wählt in den Szenen den Zeitpunkt und hebt die besprochenen Stellen hervor. Ein Quiz ist ab 75 % bestanden, der Fortschritt bleibt im Browser gespeichert
+- Spezielle Wettersysteme, jedes als eigene Szene mit Zeitleiste von der Entstehung bis zur Auflösung (abspielen, Schieber oder Stadium wählen; Leertaste spielt ab, die Pfeiltasten springen von Stadium zu Stadium):
+  - Hurrikan: zehn Tage von der tropischen Welle über Kategorie 5 mit Auge, Hot Towers und Augenwand-Ersatz bis zum Landfall mit Sturmflut; Schnitt durchs Auge, Windradien und gefährlicher Halbkreis, Meerestemperatur mit kalter Spur
+  - Monsun mit ITCZ: Südasien vom 1. April bis 31. Dezember nach den Normaldaten des indischen Wetterdienstes, mit Hitzetief, Somali-Jet, Tropischem Ostjet, Onset in Kerala, Vorstoss, Monsuntief, Pause, Rückzug, Nordostmonsun und Winternebel; Schnitte über die Westghats und quer durch Indien
+  - Superzelle mit Tornado: zweieinhalb Stunden von Cumulus und Zellteilung über Mesozyklone, Wandwolke und Hakenecho bis zum Tornado mit Seilstadium, zweiter Mesozyklone und verwaistem Amboss; Radarbild und Schnitt durch den Aufwind
+  - Polartief: 36 Stunden über der Barentssee, vom Kaltluftausbruch mit Seerauch, Wolkenstrassen und offenen Zellen über Komma-Wolke und Auge bis zum Landfall in Troms
+- «Info»: 18 Themen zum Nachschlagen, geordnet nach Grundlagen, Druckgebilden, Fronten, Gefahren und Höhenwetter sowie speziellen Wettersystemen, mit Föhn-Rechner, Lebenslauf der Szenen und Link zur passenden Lektion. Darunter die Legende: Frontsymbole, Farben im Modell, Wolken, METAR- und TAF-Codes, SIGMET und Significant Weather Chart, GAFOR und ISA-Tabelle
+- «Parts»: alle Teile des Modells einzeln ein- und ausblenden
+- «View»: Szene wählen, Ansichten, Höhe überhöhen, Querschnitte, realistische Wolken mit Licht und Schatten oder einfache Wolken für schwächere Geräte
 - «Hide menu» (Taste M): Das Modell füllt das ganze Bild, in einer Lektion bleibt unten eine Leiste zum Blättern (Pfeiltasten). Vollbild mit Taste F, wo der Browser es erlaubt
-- Deutsch und Englisch (Knopf DE | EN), hell oder dunkel nach der Einstellung des Geräts, eigenes Layout fürs Handy
-- Die Adresse merkt sich Sprache und Stelle, Links führen also direkt zu einem Schritt, zum Beispiel `#de,l-foehn.2` zu Schritt 2 der Föhn-Lektion oder `#en,t-jet` zum Thema Jetstream auf Englisch
+- Englisch, mit `#de` in der Adresse Deutsch; hell oder dunkel nach der Einstellung des Geräts, eigenes Layout fürs Handy
+- Die Adresse merkt sich Sprache und Stelle, Links führen also direkt zu einem Schritt, zum Beispiel `#de,l-foehn.2` zu Schritt 2 der Föhn-Lektion, `#en,t-jet` zum Thema Jetstream auf Englisch oder `#de,hur-auge` zum Schnitt durchs Auge des Hurrikans
 
 Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick auf eine Wolke, eine Front oder eine Beschriftung öffnet die Erklärung dazu.
 
@@ -231,7 +236,7 @@ Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `wettersystem/i
 
 ### Bauen
 
-Die Quellen liegen in `wettersystem/src/`: `page.html` (Seite, Layout und Stil), `boot.js` (Sprachwahl und englische Texte der Seite) und `js/` mit dem Code in Teilen (Grundlagen, Themen, Lektionen, Ansichten, Szene, Wolken, Bedienung). Die englischen Texte der Themen und Lektionen stehen in eigenen Dateien neben den deutschen.
+Die Quellen liegen in `wettersystem/src/`: `page.html` (Seite, Layout und Stil), `boot.js` (Sprachwahl und englische Texte der Seite) und `js/` mit dem Code in Teilen (Grundlagen, Themen, Lektionen, Ansichten, Szene, Wolken, Szenen mit Zeitleiste, je eine Datei pro Wettersystem, Bedienung). Die englischen Texte der Themen und Lektionen stehen in eigenen Dateien neben den deutschen. Die Küstenlinien der Monsun- und der Polartief-Szene schneidet `node wettersystem/src/daten/kueste.js` aus den Landflächen des Navigationsglobus (Natural Earth) zu.
 
 ```sh
 node wettersystem/src/build.js
@@ -241,7 +246,7 @@ fügt alles zu `wettersystem/index.html` zusammen. Mit `DEBUG=1` entsteht stattd
 
 ### Hinweis
 
-Schematisches Lernmodell, nicht für Flugvorbereitung oder Flugwetterberatung. Die Wetterlage ist erfunden, Abstände und Höhen sind vereinfacht und die Höhe ist stark überhöht dargestellt. Werte und Faustregeln folgen der ICAO-Standardatmosphäre (Doc 7488), den Lernzielen der EASA für das Fach 050 und den Angaben der FAA (AC 00-30C zur CAT, Aeronautical Information Manual zu Microbursts). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+Schematisches Lernmodell, nicht für Flugvorbereitung oder Flugwetterberatung. Die Wetterlage ist erfunden, Abstände und Höhen sind vereinfacht und die Höhe ist stark überhöht dargestellt. Werte und Faustregeln folgen der ICAO-Standardatmosphäre (Doc 7488), den Lernzielen der EASA für das Fach 050 und den Angaben der FAA (AC 00-30C zur CAT, Aeronautical Information Manual zu Microbursts). Die speziellen Wettersysteme sind idealisierte Fälle nach typischen Werten: Hurrikan nach der Saffir-Simpson-Skala des NHC, Monsun nach den Normaldaten des India Meteorological Department, Superzelle nach dem Modell von Lemon und Doswell, Polartief nach der European Polar Low Working Group und EUMETrain. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Luftraum Zürich, Luftraumstruktur und Klassen
 

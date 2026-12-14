@@ -1,10 +1,12 @@
 /* ---------- UI ---------- */
-function setLayer(k,on){if(!L[k])return;const ch=L[k].on!==on;L[k].on=on;L[k].g.visible=on;const cb=$('#ly-'+k);if(cb)cb.checked=on;save();if(ch&&sec.mode!=='off'&&['jet','tropo','fzl','foehn','wfc','cfc','cb','high'].includes(k))drawSection();if(ch&&VCL.includes(k))VOL.dirty=true;}
-$('#layerlist').innerHTML=LAYERS.map(([gname,items])=>`<h3 class="grp">${gname}</h3>`+items.map(([k,n,d,t,c])=>`<div class="row"><input type="checkbox" class="sw" id="ly-${k}" ${L[k].on?'checked':''}><label for="ly-${k}"><b><span class="dot" style="--c:${c}"></span>${n}</b><small>${d}</small></label>${t?`<button class="ib" data-t="${t}" aria-label="${EN?'Explanation':'Erklärung'}: ${n}">i</button>`:'<span></span>'}</div>`).join('')).join('');
+function setLayer(k,on){if(!L[k])return;const ch=L[k].on!==on;L[k].on=on;L[k].g.visible=on;const cb=$('#ly-'+k);if(cb)cb.checked=on;save();if(ch&&sec.mode!=='off'&&['jet','tropo','fzl','foehn','wfc','cfc','cb','high'].includes(k))drawSection();if(ch&&(VCL.includes(k)||L[k].vol))VOL.dirty=true;}
+/* the layer list shows the layers of the current scene */
+function layerUI(){$('#layerlist').innerHTML=(SCN==='eu'?LAYERS:SCE[SCN].layers).map(([gname,items])=>`<h3 class="grp">${gname}</h3>`+items.map(([k,n,d,t,c])=>`<div class="row"><input type="checkbox" class="sw" id="ly-${k}" ${L[k].on?'checked':''}><label for="ly-${k}"><b><span class="dot" style="--c:${c}"></span>${n}</b><small>${d}</small></label>${t?`<button class="ib" data-t="${t}" aria-label="${EN?'Explanation':'Erklärung'}: ${n}">i</button>`:'<span></span>'}</div>`).join('')).join('');}
+layerUI();
 $('#layerlist').addEventListener('change',e=>{const k=e.target.id.slice(3);if(L[k])setLayer(k,e.target.checked);});
 $('#layerlist').addEventListener('click',e=>{const b=e.target.closest('.ib');if(b)openTopic(b.dataset.t,true);});
-$('#all-on').onclick=()=>LK.forEach(k=>setLayer(k,true));
-$('#all-off').onclick=()=>LK.forEach(k=>setLayer(k,k==='terrain'||k==='labels'));
+$('#all-on').onclick=()=>SCE[SCN].keys.forEach(k=>setLayer(k,true));
+$('#all-off').onclick=()=>SCE[SCN].keys.forEach(k=>setLayer(k,k==='labels'||(SCE[SCN].keep||['terrain']).includes(k)));
 /* ---------- menu: tabs ---------- */
 const TOUCH=window.matchMedia('(pointer:coarse)').matches;
 const narrow=()=>window.matchMedia('(max-width:820px)').matches;
@@ -28,7 +30,7 @@ let owner='';/* who set the current scene: 'les' for a lesson step, 'top' for a 
 const tx=(v,N)=>typeof v==='function'?v(N):v;
 
 /* ---------- topics ---------- */
-const TGR=[[EN?'Basics':'Grundlagen',['uebersicht','wind','isa']],[EN?'Pressure systems':'Druckgebilde',['tief','hoch']],[EN?'Fronts':'Fronten',['warmfront','kaltfront','okklusion','warmsektor']],[EN?'Hazards and upper air':'Gefahren und Höhenwetter',['gewitter','foehn','jet','tropo','nullgrad']]];
+const TGR=[[EN?'Basics':'Grundlagen',['uebersicht','wind','isa']],[EN?'Pressure systems':'Druckgebilde',['tief','hoch']],[EN?'Fronts':'Fronten',['warmfront','kaltfront','okklusion','warmsektor']],[EN?'Hazards and upper air':'Gefahren und Höhenwetter',['gewitter','foehn','jet','tropo','nullgrad']],[EN?'Special weather systems':'Spezielle Wettersysteme',['hurrikan','monsun','superzelle','polartief'].filter(k=>TOP[k])]].filter(g=>g[1].length);
 $('#tiles').innerHTML=TGR.map(([g,ks])=>`<h3 class="grp">${g}</h3><div class="tgrid">${ks.map(k=>`<button class="tile" data-k="${k}" style="--c:${TOP[k].c}"><b>${TOP[k].s}</b><small>${TOP[k].d}</small></button>`).join('')}</div>`).join('');
 $('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)showTopic(b.dataset.k,true);});
 let cur=null;
@@ -53,15 +55,18 @@ function showTopic(k,fly,instant){
   const rel=LES.filter(l=>l.k===k||(l.also||[]).includes(k));
   let h=`<button class="back" id="t-back">‹ ${EN?'All topics':'Alle Themen'}</button><br><span class="tag" style="--c:${T.c}">${T.s}</span><h2>${T.t}</h2><p class="lead">${tx(T.lead,N)}</p><div class="btns"><button class="btn pri" id="show">${EN?'Show in the model':'Im Modell zeigen'}</button></div>`;
   if(T.calc)h+=calcHTML();
+  if(T.scene&&SCE[T.scene]&&SCE[T.scene].tl){const Z=SCE[T.scene].tl;
+    h+=`<h3>${EN?'Life cycle':'Lebenslauf'}</h3><p class="stgi">${EN?'Choose a stage, or play the timeline at the bottom of the model.':'Wähle ein Stadium oder spiele die Zeitleiste unten im Modell ab.'}</p><ol class="stg">${Z.stages.map((q,i)=>`<li><button data-tl="${q.t}" data-i="${i}"><b>${Z.when(q.t)} · ${q.h}</b><span>${q.d}</span></button></li>`).join('')}</ol>`;}
   for(const [hd,items] of T.sec)h+=`<h3>${hd}</h3><ul>${items.map(i=>`<li>${tx(i,N)}</li>`).join('')}</ul>`;
   if(rel.length)h+=`<div class="rel"><h3>${rel.length>1?(EN?'Lessons on this':'Lektionen dazu'):(EN?'Lesson on this':'Lektion dazu')}</h3>${rel.map(l=>`<button class="lnk" data-les="${l.id}"><span>${EN?'Lesson':'Lektion'} ${LES.indexOf(l)+1} · ${l.t}</span><span aria-hidden="true">›</span></button>`).join('')}</div>`;
   art.innerHTML=h;$('#top-list').hidden=true;art.hidden=false;
   $('#show').onclick=()=>showTopic(k,true);
   if(T.calc)calcOut();
-  $('#legend-wrap').hidden=true;setTab('info');panelTop();
+  $('#legend-wrap').hidden=true;setTab('info');panelTop();cycUI();
 }
 function topList(){cur=null;art.hidden=true;art.innerHTML='';$('#top-list').hidden=false;$('#legend-wrap').hidden=false;panelTop();if(owner==='top')hashSet(curView);}
-art.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='t-back')topList();else if(b.dataset.les)openLesson(b.dataset.les,0);});
+art.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='t-back')topList();else if(b.dataset.les)openLesson(b.dataset.les,0);
+  else if(b.dataset.tl!=null){const T=TOP[cur];if(T&&T.scene&&SCN!==T.scene)showTopic(cur,true);tlPlay(false);tlSet(+b.dataset.tl);}});
 /* click in the model, on a label or on i in the layer list: show the text, keep the camera */
 function openTopic(k,user){if(user&&bare)setBare(false);showTopic(k,false);}
 
@@ -84,7 +89,7 @@ function lesList(){
     return `<button type="button" class="rl-li${ok?' done':''}${cu?' cur':''}" data-id="${l.id}"><span class="n">${ok?ICK:i+1}</span><span class="tx"><b>${l.t}</b><small>${l.a} · ${l.min} ${EN?'min':'Min.'} · ${l.q.length} ${EN?'questions':'Fragen'}</small></span>${st}</button>`;}).join('');
   $('#les-cards').innerHTML=`<div class="rl">${h}</div>`;}
 $('#les-cards').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openLesson(b.dataset.id);});
-function sceneOf(l,p,instant){const S=l.st[Math.min(p,l.st.length-1)];applyView(S.v||'over',instant,false,{on:S.on,off:S.off,ex:S.ex,sec:S.sec});setHL(S.look||[]);owner='les';}
+function sceneOf(l,p,instant){const S=l.st[Math.min(p,l.st.length-1)];applyView(S.v||'over',instant,false,{on:S.on,off:S.off,ex:S.ex,sec:S.sec});if(SCE[SCN].tl){tlPlay(false);if(S.tl!=null)tlSet(S.tl);}setHL(S.look||[]);owner='les';}
 function lesHead(l){const n=l.st.length;
   return `<div class="rl-top"><button type="button" class="rl-back" data-back="1">‹ ${EN?'All lessons':'Alle Lektionen'}</button><span>${EN?'Lesson':'Lektion'} ${LES.indexOf(l)+1} ${EN?'of':'von'} ${LES.length}</span></div><div class="rl-grp">${l.a}</div><h2 class="rl-t">${l.t}</h2>`+
    `<nav class="rl-steps" aria-label="${EN?'Steps':'Schritte'}">${l.st.map((S,j)=>`<button type="button" data-go="${j}" class="${j<LS.p?'done':''}" title="${S.h}" aria-label="${EN?'Step':'Schritt'} ${j+1}: ${S.h}"${j===LS.p?' aria-current="step"':''}><i></i>${j<LS.p?'✓ ':''}${j+1}</button>`).join('')}<button type="button" data-go="${n}" class="${LS.p>n?'done':''}"${LS.p>=n?' aria-current="step"':''}><i></i>${LS.p>n?'✓ ':''}Quiz</button></nav>`;}
@@ -158,27 +163,38 @@ $('#lb-next').onclick=()=>{if(!LS.l)return;if(LS.p<LS.l.st.length-1)step(LS.p+1)
 $('#lb-t').onclick=()=>setBare(false);
 /* the title sits in the header above the stage: nothing reaches into the stage from the top except the hint */
 function topInset(){return 8;}
-function calcUIR(){const s=stage.getBoundingClientRect();UIR=[...document.querySelectorAll('.hint,#lbar,#views')].map(el=>{const r=el.getBoundingClientRect();return r.width?[r.left-s.left,r.top-s.top,r.right-s.left,r.bottom-s.top]:null;}).filter(Boolean);}
+/* --vtop: height of the views row above the stage bottom; the timeline and the lesson bar sit above it, also when it wraps */
+function calcUIR(){const s=stage.getBoundingClientRect(),vr=$('#views').getBoundingClientRect();stage.style.setProperty('--vtop',(vr.height?Math.round(s.bottom-vr.top):6)+'px');UIR=[...document.querySelectorAll('.hint,#lbar,#views,#cyc')].map(el=>{const r=el.getBoundingClientRect();return r.width?[r.left-s.left,r.top-s.top,r.right-s.left,r.bottom-s.top]:null;}).filter(Boolean);}
+new ResizeObserver(()=>calcUIR()).observe($('#views'));
 
 /* ---------- display settings ---------- */
 const exI=$('#ex');exI.value=Math.round(EX*100);
-const exOut=()=>{const n=Math.round(EX*100);$('#ex-o').textContent=EN?n+'×':n+'-fach';$('#sub').innerHTML=EN?`<span class="sl">Aviation weather model · </span>heights exaggerated ${n}× · not to scale`:`<span class="sl">Flugwetter-Modell · </span>Höhe ${n}-fach überhöht · nicht massstabsgetreu`;};exOut();
-function setEX(x){const old=EX;EX=clamp(x,0.2,1);if(EX===old)return;world.scale.y=EX;controls.target.y*=EX/old;exI.value=Math.round(EX*100);exOut();save();VOL.ldirty=true;VOL.lt=performance.now()+200;}
+/* exaggeration = world units per km of height times km per world unit of the scene */
+const exN=()=>EX*SCE[SCN].km,exT=()=>{const n=exN();return n<1.05?'1:1':n<9.5?fmt(n,1).replace(/[.,]0$/,''):String(Math.round(n));};
+const exOut=()=>{const n=exN(),t=exT(),S=SCE[SCN],nm=SCN==='eu'?(EN?'Aviation weather model':'Flugwetter-Modell'):S.t;$('#ex-o').textContent=n<1.05?t:EN?t+'×':t+'-fach';
+  $('#sub').innerHTML=n<1.05?(EN?`<span class="sl">${nm} · </span>heights to scale`:`<span class="sl">${nm} · </span>Höhe massstabsgetreu`):EN?`<span class="sl">${nm} · </span>heights exaggerated ${t}× · not to scale`:`<span class="sl">${nm} · </span>Höhe ${t}-fach überhöht · nicht massstabsgetreu`;};exOut();
+function exRange(){const r=SCE[SCN].exr;exI.min=Math.round(r[0]*100);exI.max=Math.round(r[1]*100);exI.step=SCN==='eu'?5:1;if(EX<r[0]||EX>r[1])setEX(clamp(EX,r[0],r[1]));exI.value=Math.round(EX*100);exOut();}
+function setEX(x){const old=EX,r=SCE[SCN].exr;EX=clamp(x,r[0],r[1]);if(EX===old)return;world.scale.y=EX;controls.target.y*=EX/old;exI.value=Math.round(EX*100);exOut();save();VOL.ldirty=true;VOL.lt=performance.now()+200;}
 exI.addEventListener('input',()=>setEX(exI.value/100));
-$('#sec').addEventListener('change',e=>{const m=e.target.value;setSection(m,secDef(m));});
+const SECO=$('#sec').innerHTML;
+function secOptions(){const S=SCE[SCN];$('#sec').innerHTML=SCN==='eu'?SECO:`<option value="off">${EN?'No cross-section':'Kein Schnitt'}</option>`+(S.secs||[]).map(([m,t])=>`<option value="${m}">${t}</option>`).join('');$('#sec').closest('.ctl').hidden=SCN!=='eu'&&!(S.secs||[]).length;$('#sec').value=sec.mode;}
+$('#sec').addEventListener('change',e=>{const m=e.target.value;setSection(m,SCN==='eu'?secDef(m):(SCE[SCN].secC||(()=>0))(m));});
 $('#secpos').addEventListener('input',e=>setSection(sec.mode,parseFloat(e.target.value)));
 const animI=$('#anim');animI.checked=anim;
 function setAnim(on){anim=on;animI.checked=on;bolts.forEach((b,i)=>b.visible=!on&&i===0);if(cbLight)cbLight.intensity=0;save();}
 animI.addEventListener('change',()=>setAnim(animI.checked));
 const volI=$('#vol'),VOLTXT=$('#vol-n').textContent;
 volI.addEventListener('change',()=>{volWant=volI.checked;if(VOL.ok){VOL.note='';$('#vol-n').textContent=VOLTXT;}setVol(volWant);save();});
-$('#reset').onclick=()=>goView('over');
-/* views: a short row in the stage, all of them in the View tab */
-const VQ=['over','tief','kf','wf','cb','foehn','jet','karte'];
+$('#reset').onclick=()=>goView(SCE[SCN].v0);
+/* views: a short row in the stage with the views of the current scene, all views of all scenes in the View tab */
+const VQ={eu:['over','tief','kf','wf','cb','foehn','jet','karte']};
+const vqOf=s=>VQ[s]||Object.keys(VIEWS).filter(k=>VIEWS[k].s===s);
+const vName=(k,short)=>{let t=VIEWS[k].t;if(short){t=t.replace(/ cross-section$/,'');if(VIEWS[k].s&&VIEWS[k].s!=='eu')t=t.replace(/^[^:]*: /,'');t=t.charAt(0).toUpperCase()+t.slice(1);}return t;};
 function goView(k){applyView(k);setHL([]);owner='';hashSet(k);markView(k);}
 function markView(k){document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===k?'true':'false'));}
-$('#views').innerHTML=VQ.map(k=>`<button type="button" data-v="${k}" aria-pressed="false">${VIEWS[k].t.replace(/ cross-section$/,'')}</button>`).join('');
-$('#vlist').innerHTML=Object.keys(VIEWS).map(k=>`<button type="button" class="btn" data-v="${k}" aria-pressed="false">${VIEWS[k].t}</button>`).join('');
+function viewsUI(){$('#views').innerHTML=vqOf(SCN).map(k=>`<button type="button" data-v="${k}" aria-pressed="${k===curView}">${vName(k,true)}</button>`).join('');
+  $('#vlist').innerHTML=vqOf(SCN).concat(Object.keys(VIEWS).filter(k=>(VIEWS[k].s||'eu')===SCN&&!vqOf(SCN).includes(k))).map(k=>`<button type="button" class="btn" data-v="${k}" aria-pressed="${k===curView}">${vName(k,SCN!=='eu')}</button>`).join('');}
+viewsUI();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&VIEWS[b.dataset.v])goView(b.dataset.v);});
 
 /* ---------- hide the menu (M), full screen (F) ---------- */
@@ -205,6 +221,9 @@ document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   const t=e.target;if(t&&(t.isContentEditable||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||(t.tagName==='INPUT'&&t.type!=='checkbox')||t.closest('[role=tablist]')))return;
   const k=(e.key||'').toLowerCase();
+  const Z=SCE[SCN].tl;
+  if(k===' '&&Z&&!e.repeat&&!(t&&t.closest('button,a,input,select'))){e.preventDefault();tlPlay(!TL.play);return;}
+  if(Z&&!LS.l&&(k==='arrowright'||k==='arrowleft')&&!(t&&t.closest('input'))){e.preventDefault();tlPlay(false);const st=Z.stages,i=tlStage();tlSet(st[clamp(i+(k==='arrowright'?1:(TL.t>st[i].t+1e-6?0:-1)),0,st.length-1)].t);return;}
   if(k==='m'&&!e.repeat){e.preventDefault();setBare(!bare);}
   else if(k==='f'&&!e.repeat&&FS_OK&&!fsB.hidden){e.preventDefault();toggleFs();}
   else if(LS.l&&(k==='arrowright'||k==='arrowleft')){const n=LS.l.st.length;
@@ -246,8 +265,9 @@ function frame(now){
   const raw=now-last,dt=clamp(raw/1000,0,0.05);last=now;
   if(fl)stepFly(now);
   controls.update();
-  if(anim){for(const s of SYS)if(L[s.layer].on)s.update(dt);
-    if(L.cb.on&&bolts.length){if(now>nextFlash){flashBolt=Math.floor(rnd()*bolts.length);flashEnd=now+230;nextFlash=now+1500+rnd()*3000;}
+  tlFrame(dt);const SC=SCE[SCN];if(SC.frame)SC.frame(dt,now);
+  if(anim){for(const s of SYS){const Ls=L[s.layer];if(Ls.on&&(Ls.s===SCN||Ls.s==='*'))s.update(dt);}
+    if(SCN==='eu'&&L.cb.on&&bolts.length){if(now>nextFlash){flashBolt=Math.floor(rnd()*bolts.length);flashEnd=now+230;nextFlash=now+1500+rnd()*3000;}
       const left=flashEnd-now,on=left>0&&(left>140||left<70);bolts.forEach((b,i)=>b.visible=on&&i===flashBolt);if(cbLight)cbLight.intensity=on?2.4:0;}}
   if(hoverXY&&!fl&&now-hoverAt>120){hoverAt=now;doHover();}
   updLabels();
@@ -256,6 +276,7 @@ function frame(now){
 }
 assignLayers();setVol(volWant);
 /*TEST*/
+scnUI();secOptions();exRange();cycUI();
 lesList();
 {const tk=location.hash.slice(1).split(','),lt=tk.find(t=>/^l-[\w]+\.\d+$/.test(t)),tt=tk.find(t=>/^t-\w+$/.test(t)&&TOP[t.slice(2)]),vt=tk.find(t=>VIEWS[t]);
   let ok=false;if(lt){const m=lt.match(/^l-(\w+)\.(\d+)$/);ok=openLesson(m[1],+m[2]-1,true);}

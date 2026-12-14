@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
 <title>Pressure Systems, Fronts &amp; Weather Hazards · ATPLReady</title>
-<meta name="claude:search" content="Interaktives 3D-Modell eines Wettersystems für die Fliegerei: Tief, Hoch, Warm- und Kaltfront, Okklusion, Gewitterzelle, Föhn über den Alpen, Jetstream mit CAT, Tropopause und Nullgradgrenze, jede Ebene einzeln ein- und ausblendbar. Man dreht und zoomt die Szene, schneidet sie im Querschnitt auf und liest zu jedem Phänomen Gefahren, Faustregeln und Codes aus METAR, TAF, SIGMET und SWC. Sieht aus wie ein Relief-Diorama unter blauem Himmel mit Wolken, Pfeilen und Beschriftungen. Auch: Flugwetter-Lernmodell, Meteorologie für Piloten, PPL-Meteo.">
+<meta name="claude:search" content="Interaktives 3D-Modell eines Wettersystems für die Fliegerei: Tief, Hoch, Fronten, Gewitter, Föhn, Jetstream mit CAT, Tropopause und Nullgradgrenze, dazu Hurrikan, Monsun mit ITCZ, Superzelle mit Tornado und Polartief, jedes mit Zeitleiste von der Entstehung bis zur Auflösung. Man dreht, zoomt und schneidet die Szene auf, folgt Lektionen mit Quiz und liest Gefahren, Faustregeln und Codes aus METAR, TAF und SIGMET. Sieht aus wie ein Relief-Diorama mit Volumenwolken und Beschriftungen. Auch: Flugwetter-Lernmodell, ATPL-Meteorologie.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -33,13 +33,28 @@ button,select,input{font:inherit;color:inherit}
 .lbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:2px;width:max-content;max-width:calc(100% - 24px);padding:3px;border-radius:25px;border:1px solid rgba(255,255,255,.35);background:rgba(6,16,30,.84);color:#fff}
 .lbar[hidden]{display:none}
 /* Bug-Check 13.12.2026: über der Ansichtsleiste, nicht dahinter (Menü ausgeblendet) */
-.lbar{bottom:72px}@media (max-width:820px){.lbar{bottom:62px}}
+.lbar{bottom:calc(var(--vtop,62px) + 10px)}
 .lbar button{min-height:44px;border:0;border-radius:22px;background:transparent;color:#fff;cursor:pointer}
 .lbar button:hover:not(:disabled){background:rgba(255,255,255,.15)}
 .lbar .lbn{flex:none;width:44px;font:700 22px/1 var(--ar-font)}
 .lbar .lbn:disabled{opacity:.3;cursor:default}
 .lbar .lbt{min-width:0;padding:0 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sbtn:focus-visible,.lbar button:focus-visible,.langsw button:focus-visible,.tab:focus-visible,.ib:focus-visible,.btn:focus-visible,.back:focus-visible,.lcard:focus-visible,.tile:focus-visible,.lnk:focus-visible,.opt:focus-visible,.dots button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbf3c;outline-offset:2px}
+.cyc{position:absolute;left:50%;bottom:calc(var(--vtop,62px) + 10px);transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;width:min(640px,calc(100% - 24px));padding:4px 16px 2px 4px;border-radius:27px;border:1px solid rgba(255,255,255,.35);background:rgba(6,16,30,.86);color:#fff}
+.cyc[hidden]{display:none}
+.cycp{flex:none;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:#0b2a52;cursor:pointer}
+.cycp:hover{background:#ffe08a}
+.cycp svg{width:22px;height:22px;fill:currentColor}
+.cycm{flex:1;min-width:0}
+.cycc{font:13px/1.3 var(--ar-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:3px}
+.cycc b{font-weight:700;color:#ffd23f}
+.cyct{position:relative;height:28px}
+.cyck{position:absolute;left:9px;right:9px;top:50%;height:0;pointer-events:none}
+.cyck i{position:absolute;top:-8px;width:2px;height:16px;margin-left:-1px;border-radius:1px;background:rgba(255,255,255,.5)}
+#cyc-r{position:relative;display:block;height:28px;accent-color:#ffd23f;cursor:pointer}
+/* the timeline of a special scene sits above the row of views, the lesson bar above the timeline */
+.stage.hascyc .lbar{bottom:calc(var(--vtop,62px) + 74px)}
+@media (max-width:820px){.cyc{bottom:calc(var(--vtop,52px) + 6px)}.stage.hascyc .lbar{bottom:calc(var(--vtop,52px) + 64px)}}
+.sbtn:focus-visible,.lbar button:focus-visible,.cycp:focus-visible,#cyc-r:focus-visible,.scn button:focus-visible,.stg button:focus-visible,.langsw button:focus-visible,.tab:focus-visible,.ib:focus-visible,.btn:focus-visible,.back:focus-visible,.lcard:focus-visible,.tile:focus-visible,.lnk:focus-visible,.opt:focus-visible,.dots button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffbf3c;outline-offset:2px}
 .hint{position:absolute;right:14px;top:12px;color:#fff;font-size:12px;line-height:1.4;text-shadow:0 1px 3px rgba(0,0,0,.6);text-align:right;pointer-events:none;max-width:40%}
 .stage.compact .hint{display:none}
 .bare .ar{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage"}.bare .ar-side{display:none}
@@ -115,6 +130,18 @@ code{display:block;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,mono
 .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tile{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;padding:9px 11px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;background:var(--bg);cursor:pointer}
 .tile:hover{background:var(--soft)}
+.gtop{margin-top:0}
+.scn{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.scn button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--soft);font-size:14px;font-weight:600;cursor:pointer}
+.scn button:hover{border-color:var(--acc)}
+.scn button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.stgi{color:var(--mut);font-size:14px;margin:0 0 8px}
+.stg{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.stg button{display:block;width:100%;text-align:left;padding:8px 12px;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-size:14px;line-height:1.35}
+.stg button:hover{border-color:var(--acc)}
+.stg button.on{border-left-color:var(--acc);background:var(--soft)}
+.stg b{display:block;font:700 14px/1.3 var(--ar-font);margin-bottom:1px}
+.stg span{display:block;color:var(--mut)}
 .res{font-weight:700}.res.ok{color:var(--ok)}.res.no{color:var(--no)}
 .tile b{display:block;font-size:15px;line-height:1.2}
 .tile small{display:block;color:var(--mut);font-size:13px;line-height:1.3;margin-top:3px}
@@ -172,6 +199,7 @@ td:first-child{white-space:nowrap;font-weight:600}
   <div class="tip" id="tip" hidden></div>
   <div class="ar-views" id="views" role="group" aria-label="Views"></div>
   <div class="lbar" id="lbar" hidden><button class="lbn" id="lb-prev" type="button" aria-label="Previous step">‹</button><button class="lbt" id="lb-t" type="button" title="Show menu"></button><button class="lbn" id="lb-next" type="button" aria-label="Next step">›</button></div>
+  <div class="cyc" id="cyc" hidden><button class="cycp" id="cyc-play" type="button" aria-label="Play the life cycle"></button><div class="cycm"><div class="cycc" id="cyc-cap" aria-hidden="true"></div><div class="cyct"><div class="cyck" id="cyc-tk" aria-hidden="true"></div><input type="range" id="cyc-r" min="0" max="1000" step="1" value="0" aria-label="Time in the life cycle"></div></div></div>
   <div class="load" id="load">Loading model …</div>
 </main>
 <aside class="ar-side" id="side" aria-label="Menu">
@@ -190,6 +218,8 @@ td:first-child{white-space:nowrap;font-weight:600}
   </section>
   <section class="panel ar-panel" id="p-view" role="tabpanel" aria-labelledby="t-view" hidden>
     <p class="intro">Camera views, vertical exaggeration, cross-sections and how the clouds are drawn.</p>
+    <h3 class="grp">Szene</h3>
+    <div class="scn" id="scn" role="group" aria-label="Szene"></div>
     <h3 class="grp">Views</h3>
     <div class="vgrid" id="vlist"></div>
     <h3 class="grp">Display</h3>
