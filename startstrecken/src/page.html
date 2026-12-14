@@ -204,13 +204,13 @@
     <canvas class="scr chart" id="bfCv" width="640" height="380" aria-label="Take-off distance and accelerate-stop distance as V1 changes"></canvas>
     <div class="legend"><span><i style="--c:#16a34a"></i>Continue: TOD needed</span><span><i style="--c:#e0364b"></i>Stop: ASD needed</span><span><i class="th" style="--c:var(--ar-muted)"></i>TODA, ASDA</span></div>
     <h3 class="ar-h3">Conditions</h3>
-    <div class="slrow"><span>Take-off mass</span><output id="mOut"></output></div><input type="range" id="mSl" min="44000" max="61500" step="500" aria-label="Take-off mass">
+    <div class="slrow"><span>Take-off mass</span><output id="mOut"></output></div><input type="range" id="mSl" min="62000" max="89000" step="500" aria-label="Take-off mass">
     <div class="slrow"><span>Outside air temperature</span><output id="oatOut"></output></div><input type="range" id="oatSl" min="-15" max="45" step="1" aria-label="Temperature">
     <div class="slrow"><span>Aerodrome elevation</span><output id="elOut"></output></div><input type="range" id="elSl" min="0" max="6000" step="100" aria-label="Aerodrome elevation">
     <div class="slrow"><span>Wind</span><output id="wOut"></output></div><input type="range" id="wSl" min="-10" max="30" step="1" aria-label="Wind component">
     <div class="slrow"><span>Runway slope</span><output id="slOut"></output></div><input type="range" id="slSl" min="-2" max="2" step="0.1" aria-label="Runway slope">
     <h3 class="ar-h3">Flap and runway</h3>
-    <div class="ar-seg" id="flapSeg" role="group" aria-label="Take-off flap"><button type="button" data-f="1">Flap 1</button><button type="button" data-f="2">Flap 2</button><button type="button" data-f="4">Flap 4</button></div>
+    <div class="ar-seg" id="flapSeg" role="group" aria-label="Take-off flap"><button type="button" data-f="1">CONF 1+F</button><button type="button" data-f="2">CONF 2</button><button type="button" data-f="4">CONF 3</button></div>
     <div class="ar-seg" id="wetSeg" role="group" aria-label="Runway" style="margin-top:8px"><button type="button" data-w="0">Dry</button><button type="button" data-w="1">Wet</button></div>
     <button type="button" class="btn wide" id="resetBtn">Back to the standard day</button>
     <h3 class="ar-h3">What happens</h3>
@@ -243,7 +243,7 @@
     <canvas class="scr chart" id="ldCv" width="640" height="300" aria-label="Demonstrated landing distance, the required distance dry and wet, and the LDA"></canvas>
     <table class="tbl" id="ldTab"></table>
     <h3 class="ar-h3">Conditions</h3>
-    <div class="slrow"><span>Landing mass</span><output id="lmOut"></output></div><input type="range" id="lmSl" min="40000" max="54000" step="500" aria-label="Landing mass">
+    <div class="slrow"><span>Landing mass</span><output id="lmOut"></output></div><input type="range" id="lmSl" min="60000" max="79200" step="100" aria-label="Landing mass">
     <div class="slrow"><span>Wind</span><output id="lwOut"></output></div><input type="range" id="lwSl" min="-10" max="30" step="1" aria-label="Wind component">
     <div class="ar-seg" id="lwetSeg" role="group" aria-label="Runway" style="margin-top:12px"><button type="button" data-w="0">Dry</button><button type="button" data-w="1">Wet</button></div>
     <p class="scrcap">Temperature and elevation are the same as on the Take-off tab.</p>
@@ -261,7 +261,7 @@
     <label class="opt"><span><b>Labels</b><small>Speeds, distances and names in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn2" checked></label>
     <label class="opt"><span><b>Declared distances</b><small>TORA, ASDA, TODA and LDA beside the runway</small></span><input type="checkbox" class="ar-sw" id="declBtn2" checked></label>
     <h3 class="ar-h3">About the model</h3>
-    <p class="ar-intro">The aeroplane is Dejan's Airbus A321neo in ATPLReady colours. Its performance is worked out step by step from thrust, drag, lift, rolling friction and braking, with typical, rounded values for a twin jet of this size (two engines of about 100 kN, wing 103 m²): not the manufacturer's data. V<sub>MCG</sub>, V<sub>MCA</sub> and V<sub>MBE</sub> are typical values. The airport, its runway and the mast are invented; markings and lights follow ICAO Annex 14.</p>
+    <p class="ar-intro">The aeroplane is Dejan's Airbus A321neo in ATPLReady colours. Its performance is worked out step by step from thrust, drag, lift, rolling friction and braking, with typical, rounded values for this type (MTOM 89 t, two engines of 143 kN, wing 122.6 m²): not the manufacturer's data. V<sub>MCG</sub>, V<sub>MCA</sub> and V<sub>MBE</sub> are typical values. The airport, its runway and the mast are invented; markings and lights follow ICAO Annex 14.</p>
     <p class="ar-intro">The rules are those of CS-25 (certification) and Part-CAT (operation) for performance class A: take-off distance, accelerate-stop distance with 2 seconds at V1, the take-off flight path with gross and net gradients, obstacle clearance and the landing distance. The heights of the climb are stretched five times in the 3D view. Teaching model, <b>not for operating an aircraft</b>.</p>
   </div>
 </aside>

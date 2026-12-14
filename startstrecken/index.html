@@ -520,13 +520,13 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <canvas class="scr chart" id="bfCv" width="640" height="380" aria-label="Take-off distance and accelerate-stop distance as V1 changes"></canvas>
     <div class="legend"><span><i style="--c:#16a34a"></i>Continue: TOD needed</span><span><i style="--c:#e0364b"></i>Stop: ASD needed</span><span><i class="th" style="--c:var(--ar-muted)"></i>TODA, ASDA</span></div>
     <h3 class="ar-h3">Conditions</h3>
-    <div class="slrow"><span>Take-off mass</span><output id="mOut"></output></div><input type="range" id="mSl" min="44000" max="61500" step="500" aria-label="Take-off mass">
+    <div class="slrow"><span>Take-off mass</span><output id="mOut"></output></div><input type="range" id="mSl" min="62000" max="89000" step="500" aria-label="Take-off mass">
     <div class="slrow"><span>Outside air temperature</span><output id="oatOut"></output></div><input type="range" id="oatSl" min="-15" max="45" step="1" aria-label="Temperature">
     <div class="slrow"><span>Aerodrome elevation</span><output id="elOut"></output></div><input type="range" id="elSl" min="0" max="6000" step="100" aria-label="Aerodrome elevation">
     <div class="slrow"><span>Wind</span><output id="wOut"></output></div><input type="range" id="wSl" min="-10" max="30" step="1" aria-label="Wind component">
     <div class="slrow"><span>Runway slope</span><output id="slOut"></output></div><input type="range" id="slSl" min="-2" max="2" step="0.1" aria-label="Runway slope">
     <h3 class="ar-h3">Flap and runway</h3>
-    <div class="ar-seg" id="flapSeg" role="group" aria-label="Take-off flap"><button type="button" data-f="1">Flap 1</button><button type="button" data-f="2">Flap 2</button><button type="button" data-f="4">Flap 4</button></div>
+    <div class="ar-seg" id="flapSeg" role="group" aria-label="Take-off flap"><button type="button" data-f="1">CONF 1+F</button><button type="button" data-f="2">CONF 2</button><button type="button" data-f="4">CONF 3</button></div>
     <div class="ar-seg" id="wetSeg" role="group" aria-label="Runway" style="margin-top:8px"><button type="button" data-w="0">Dry</button><button type="button" data-w="1">Wet</button></div>
     <button type="button" class="btn wide" id="resetBtn">Back to the standard day</button>
     <h3 class="ar-h3">What happens</h3>
@@ -559,7 +559,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <canvas class="scr chart" id="ldCv" width="640" height="300" aria-label="Demonstrated landing distance, the required distance dry and wet, and the LDA"></canvas>
     <table class="tbl" id="ldTab"></table>
     <h3 class="ar-h3">Conditions</h3>
-    <div class="slrow"><span>Landing mass</span><output id="lmOut"></output></div><input type="range" id="lmSl" min="40000" max="54000" step="500" aria-label="Landing mass">
+    <div class="slrow"><span>Landing mass</span><output id="lmOut"></output></div><input type="range" id="lmSl" min="60000" max="79200" step="100" aria-label="Landing mass">
     <div class="slrow"><span>Wind</span><output id="lwOut"></output></div><input type="range" id="lwSl" min="-10" max="30" step="1" aria-label="Wind component">
     <div class="ar-seg" id="lwetSeg" role="group" aria-label="Runway" style="margin-top:12px"><button type="button" data-w="0">Dry</button><button type="button" data-w="1">Wet</button></div>
     <p class="scrcap">Temperature and elevation are the same as on the Take-off tab.</p>
@@ -577,7 +577,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <label class="opt"><span><b>Labels</b><small>Speeds, distances and names in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn2" checked></label>
     <label class="opt"><span><b>Declared distances</b><small>TORA, ASDA, TODA and LDA beside the runway</small></span><input type="checkbox" class="ar-sw" id="declBtn2" checked></label>
     <h3 class="ar-h3">About the model</h3>
-    <p class="ar-intro">The aeroplane is Dejan's Airbus A321neo in ATPLReady colours. Its performance is worked out step by step from thrust, drag, lift, rolling friction and braking, with typical, rounded values for a twin jet of this size (two engines of about 100 kN, wing 103 m²): not the manufacturer's data. V<sub>MCG</sub>, V<sub>MCA</sub> and V<sub>MBE</sub> are typical values. The airport, its runway and the mast are invented; markings and lights follow ICAO Annex 14.</p>
+    <p class="ar-intro">The aeroplane is Dejan's Airbus A321neo in ATPLReady colours. Its performance is worked out step by step from thrust, drag, lift, rolling friction and braking, with typical, rounded values for this type (MTOM 89 t, two engines of 143 kN, wing 122.6 m²): not the manufacturer's data. V<sub>MCG</sub>, V<sub>MCA</sub> and V<sub>MBE</sub> are typical values. The airport, its runway and the mast are invented; markings and lights follow ICAO Annex 14.</p>
     <p class="ar-intro">The rules are those of CS-25 (certification) and Part-CAT (operation) for performance class A: take-off distance, accelerate-stop distance with 2 seconds at V1, the take-off flight path with gross and net gradients, obstacle clearance and the landing distance. The heights of the climb are stretched five times in the 3D view. Teaching model, <b>not for operating an aircraft</b>.</p>
   </div>
 </aside>
@@ -3246,6 +3246,10 @@ const ROOT = new T.Group(); root.rotation.y = PI; root.position.set(OX, CY, 0); 
 ENG.forEach(E => E.comps.forEach(ec => { if (ec.inner && ec.g.parent) ec.g.parent.remove(ec.g); }));
 if (opts.shadow !== false) root.traverse(o => { if (o.isMesh && !(o.material && o.material.transparent)) { o.castShadow = true; } });
 livMats(LIVS[LIVI]);
+/* ausgeblendete Baugruppen (Struktur) bleiben aus; Kennung pid an den Flügel- und Leitwerksteilen wie bei der E195-Seite */
+comps.forEach(c => { if (c.vis === false) c.g.visible = false; });
+{ const PID = { fluegel: 'fluegel', sharklet: 'fluegel', vorfluegel: 'slat', klappen: 'flap', querruder: 'ail', spoiler: 'gs', hoehenleitwerk: 'htp', hoehenruder: 'elev', seitenleitwerk: 'vtp', seitenruder: 'rud' };
+  Object.keys(PID).forEach(id => { if (byId[id]) byId[id].g.userData.pid = PID[id]; }); }
 const CONF = [[0, 0, '0'], [18, 0, '1'], [18, 10, '1+F'], [22, 14, '2'], [22, 21, '3'], [27, 25, 'FULL']];
 const A = { gear: 1, slat: 0, flap: 0, sb: 0, gs: 0, roll: 0, pitch: 0, yaw: 0, ths: 0, ang1: 0, door: 0 };
 function applyAnim() {
@@ -3295,11 +3299,16 @@ const allMats = []; root.traverse(o => { if (o.isMesh) (Array.isArray(o.material
 const G = { skin: root, glow: new T.Group() }; ROOT.add(G.glow);
 /* Fans: Drehkörper je Triebwerk (Drehung um die x-Achse des Triebwerks) */
 const fans = ENG.map(E => ({ left: E.side > 0, set: a => { E.comps.forEach(ec => { if (ec.spool === 1) ec.rot.rotation.x = -a; }); E.SPIN.forEach(o => { if (o.spool === 1) o.g.rotation.x = -a; }); } }));
+/* Flügel für die Seiten, die auf dem Flügel zeichnen: Wg[sd] (sd +1 rechts, −1 links) mit pl(s) = { xle: Station der Vorderkante, c: Sehne }
+   bei der Spannweitenstation s (m ab Rumpfmitte) und pt(s, f, up) = Punkt der Ober- oder Unterseite beim Sehnenanteil f, im Rahmen von ROOT */
+const Wg = {}; [1, -1].forEach(sd => { Wg[sd] = { pl: s => ({ xle: W.le(s), c: W.ch(s) }), pt: (s, f, up) => { const q = foilPt(W, s, f, up ? 1 : -1); return new T.Vector3(OX - q[0], CY + q[1], sd * s); } }; });
+const Hg = {}; [1, -1].forEach(sd => { Hg[sd] = { pl: s => ({ xle: HT.le(s), c: HT.ch(s) }), pt: (s, f, up) => { const q = foilPt(HT, s, f, up ? 1 : -1); return new T.Vector3(OX - q[0], CY + q[1], sd * s); } }; });
 /* Punkt des Modells (Station x ab der Radomspitze, Höhe über der Rumpfmitte, z nach links) im Rahmen von ROOT */
 const P = (x, y, z) => new T.Vector3(OX - x, CY + y, -z);
 return {
   ROOT, root, OX, CY, LEN, P, pose, state: A, CONF, comps, byId, ANIM, ENG, fans,
   surfs, gearN, gearM, braces: [], ngDoors: [], FLAPS, G, allMats, M: {}, st: {},
+  W: Wg, H: Hg, WY0: CY - 1.30, WDH: 0.0893, XL: XE - 0.85, YE: CY + YE, ZE,
   /* Masse für die Seiten: Spannweite, Höhe, Triebwerksachse (Station der Fan-Ebene, Höhe über Boden, Abstand von der Mitte), Hauptfahrwerk, Flügel */
   DIM: { len: LEN, span: 35.80, height: 11.76, fus: 4.14, noseY: CY + NTIP, eng: { x: XE, y: CY + YE, z: ZE, r: 1.30 }, mlg: { x: 21.97, z: 3.37 }, nlg: { x: 5.07 }, wing: W, mac: { c: 4.30, xle: 19.53 } }
 };
@@ -3314,27 +3323,27 @@ return {
 // Rechnungen ohne Bild: Atmosphäre, Schub, Startlauf mit und ohne Triebwerksausfall, Startabbruch, V1 und Bahnlängen,
 // Steigsegmente und Landung. Alles in SI (m, s, N, kg); Fahrt in kt nur für die Anzeige. Auch mit node prüfbar:
 //   node -e "const P=require('./startstrecken/src/js/05-rechnen.js'); console.log(P.takeoff(P.defaults()))"
-// Flugzeug: ein Strahlflugzeug der Klasse A mit zwei Triebwerken von rund 60 t (typische, gerundete Lehrwerte; noch die Rechenwerte
-// der früheren E195-E2, das Bild zeigt seit dem 14.12.2026 den A321neo,
-// keine Herstellerdaten). Regeln nach CS-25.105–.125 und Teil-CAT (CAT.POL.A.205–.235), wie im ATPLReady-Stoff 032.
+// Flugzeug: Airbus A321neo in der Gewichtsvariante mit 89 t MTOM, zwei LEAP-1A mit je 143 kN (typische, gerundete Lehrwerte,
+// keine Herstellerdaten; Widerstand und Schubabfall so gewählt, dass die Lektionen auf der 2200-m-Piste aufgehen).
+// Startklappen: Schlüssel 1, 2, 4 = CONF 1+F, CONF 2, CONF 3 (idx = Stufe im Aussenmodell). Regeln nach CS-25.105–.125 und Teil-CAT (CAT.POL.A.205–.235), wie im ATPLReady-Stoff 032.
 const PERF = (function () {
   const G = 9.80665, KT = 0.514444, FT = 0.3048, RHO0 = 1.225;
   const AC = {
-    S: 103, b: 35.1, mtom: 61500, mlm: 54000, oew: 36000,
-    T0: 102000,            // Startschub je Triebwerk, Stand, Meereshöhe, bis ISA+15 °C (flat rated)
-    lapse: [0.0026, 0.0000045], // Schub fällt mit der Fahrt: 1 − a·V + b·V² (V in kt)
+    S: 122.6, b: 35.8, mtom: 89000, mlm: 79200, oew: 50100,
+    T0: 143000,            // Startschub je Triebwerk, Stand, Meereshöhe, bis ISA+15 °C (flat rated)
+    lapse: [0.0017, 0.0000045], // Schub fällt mit der Fahrt: 1 − a·V + b·V² (V in kt)
     mct: 0.9,              // maximaler Dauerschub (MCT) im Verhältnis zum Startschub
-    k: 0.038,              // induzierter Widerstand CDi = k·CL² (Streckung 12, Oswald 0,7)
+    k: 0.046,              // induzierter Widerstand CDi = k·CL² (Streckung 10,5, Oswald 0,8)
     clG: 0.62,             // Auftrieb im Rollen (Klappen gesetzt, Rumpf waagrecht)
     mu: 0.02,              // Rollreibung
-    vmcg: 105, vmca: 110, vmcl: 108, // Mindestgeschwindigkeiten (kt CAS)
-    vmbe: 172,             // grösste Geschwindigkeit, aus der die Bremsen noch anhalten (kt), bei MTOM
+    vmcg: 109, vmca: 112, vmcl: 113, // Mindestgeschwindigkeiten (kt CAS)
+    vmbe: 180,             // grösste Geschwindigkeit, aus der die Bremsen noch anhalten (kt), bei MTOM
     tyre: 195,             // Reifengeschwindigkeit (kt Grund)
     gearDrag: 0.016, oeiDrag: 0.009, // Fahrwerk draussen; Ausfall: Seitenruder, Schieben, stehender Fan
   };
   // Startklappen: CLmax (bezogen auf VSR), CD0 mit eingefahrenem Fahrwerk
-  const FLAP = { 1: { cl: 2.05, cd0: 0.034, idx: 1 }, 2: { cl: 2.16, cd0: 0.038, idx: 2 }, 4: { cl: 2.32, cd0: 0.046, idx: 4 } };
-  const CLEAN = { cl: 1.42, cd0: 0.019 }, LAND = { cl: 2.72, cd0: 0.088, idx: 6 };
+  const FLAP = { 1: { cl: 2.22, cd0: 0.036, idx: 2 }, 2: { cl: 2.4, cd0: 0.041, idx: 3 }, 4: { cl: 2.58, cd0: 0.05, idx: 4 } };
+  const CLEAN = { cl: 1.45, cd0: 0.020 }, LAND = { cl: 3.15, cd0: 0.090, idx: 6 };
   // Pistenmasse: Startrichtung 27 (in der Rechnung x = 0 am Anfang der Piste)
   const RWY = { len: 2200, w: 45, dt: 250, stop: 200, clear: 300, resa: 240, elev: 1400 };
   const DECL = { tora: 2200, toda: 2500, asda: 2400, lda: 1950 };
@@ -3351,13 +3360,13 @@ const PERF = (function () {
   }
   const vsr = (m, cl, sigma) => Math.sqrt(2 * m * G / (RHO0 * AC.S * cl)); // EAS in m/s (≈ CAS am Boden)
 
-  function defaults() { return { m: 58000, oat: 15, elev: RWY.elev, wind: 0, slope: 0, wet: false, flap: 1, v1: null, accFt: 1000 }; }
+  function defaults() { return { m: 83000, oat: 15, elev: RWY.elev, wind: 0, slope: 0, wet: false, flap: 1, v1: null, accFt: 1000 }; }
 
   // Geschwindigkeiten (kt CAS)
   function speeds(c) {
     const F = FLAP[c.flap], vs = vsr(c.m, F.cl) / KT;
     const v2min = Math.max(1.13 * vs, 1.10 * AC.vmca);
-    return { vsr: vs, v2: v2min, vmcg: AC.vmcg, vmca: AC.vmca, vmu: vs * 1.04, vmbe: AC.vmbe - (c.m - AC.mtom) / 1000 * -1.5 - Math.max(0, c.oat - 15) * 0.25 - c.elev / 1000 * 1.2 };
+    return { vsr: vs, v2: v2min, vmcg: AC.vmcg, vmca: AC.vmca, vmu: vs * 1.04, vmbe: AC.vmbe - (c.m - AC.mtom) / 1000 * -0.8 - Math.max(0, c.oat - 15) * 0.25 - c.elev / 1000 * 1.2 };
   }
 
   /* ---------- Startlauf: ein Ablauf in Schritten von 0,05 s ----------
@@ -3593,9 +3602,9 @@ const S = {
   mode: 'to', play: true, t: 0, view: 'all', speed: 1,
   sc: 'go', v1: 'bal', cl: 'oei', net: true, dom: true, ld: 'demo',
   labels: true, decl: true,
-  c: P.defaults(), lm: 50000, lwind: 0, lwet: false,
+  c: P.defaults(), lm: 73500, lwind: 0, lwet: false,
 };
-S.c.m = 58000;
+S.c.m = 83000;
 // Farben im Bild und in den Grafiken
 const C = { tora: '#1d6fe0', asda: '#e8a10c', toda: '#16a34a', lda: '#7c3aed', aeo: '#1d6fe0', oei: '#e8590c', stop: '#e0364b', air: '#16a34a', ok: '#16a34a', bad: '#e0364b',
   s1: '#7c3aed', s2: '#1d6fe0', s3: '#0e9f9a', s4: '#16a34a', net: '#e0364b', own: '#d6246e' };
@@ -4829,7 +4838,7 @@ function toTables() {
     ['V1', S.v1 === 'bal' ? 'Balanced' : S.v1 === 'lo' ? 'Lowest of the range' : 'Highest of the range', r.v1],
     ['V<sub>R</sub>', 'Rotate: not below V1 and 1.05 V<sub>MCA</sub>', r.vr],
     ['V2', 'Take-off safety speed ≥ 1.13 V<sub>SR</sub> and 1.10 V<sub>MCA</sub>', t.v2],
-    ['V<sub>SR</sub>', `Reference stall speed, flap ${S.c.flap}`, sp.vsr],
+    ['V<sub>SR</sub>', `Reference stall speed, CONF ${({ 1: '1+F', 2: '2', 4: '3' })[S.c.flap]}`, sp.vsr],
     ['V<sub>MCA</sub>', 'Lowest control speed in the air, one engine', P.AC.vmca],
     ['V<sub>MBE</sub>', 'Highest speed the brakes can stop from', sp.vmbe],
   ];
@@ -4978,8 +4987,8 @@ const LESSONS = [
   { t: 'More flap: shorter run, poorer climb', s: 'The flap setting is a choice',
     set: { mode: 'to', sc: 'go', view: 'over', t: 0, play: 0, c: { flap: 4 }, tab: 'to' },
     b: `<p>More flap gives more lift: lower V-speeds and a shorter take-off run. But it also gives more drag, so the aircraft climbs worse once airborne.</p>
-<ul><li>Short runway, no obstacle: more flap helps.</li><li>Long runway, high obstacle or hot and high: less flap gives the better climb gradient.</li><li>Try Flap 1 and Flap 4 here and on the Climb tab.</li></ul>`,
-    acts: [['c:flap1', 'Flap 1'], ['c:flap4', 'Flap 4'], ['tab:climb', 'See the climb']],
+<ul><li>Short runway, no obstacle: more flap helps.</li><li>Long runway, high obstacle or hot and high: less flap gives the better climb gradient.</li><li>Try CONF 1+F and CONF 3 here and on the Climb tab.</li></ul>`,
+    acts: [['c:flap1', 'CONF 1+F'], ['c:flap4', 'CONF 3'], ['tab:climb', 'See the climb']],
     x: 'Larger take-off flap: shorter field length, lower speeds, but lower climb gradient (climb and obstacle limits worse).',
     q: { q: 'A larger take-off flap setting gives …', a: ['A shorter take-off distance and a lower climb gradient', 'A longer take-off distance and a better climb gradient', 'Higher V-speeds', 'No change of the climb gradient'], c: 0, why: 'More flap lowers the speeds and the distance but adds drag, so the climb gradient falls.' } },
 
@@ -5006,10 +5015,10 @@ const LESSONS = [
     x: 'Obstacle domain: half-width 60 m + ½ wingspan (or 90 m) + 0.125 D, up to 300 m or 600 m. Obstacles inside it must be cleared by 35 ft by the net flight path.',
     q: { q: 'By how much does the obstacle domain widen with the distance D from the end of the TODA?', a: ['0.125 × D on each side', '0.25 × D on each side', '15° on each side', 'It does not widen'], c: 0, why: 'The half-width grows by 0.125 D (12.5 %) up to the maximum of 300 m or 600 m.' } },
   { t: 'Climb and obstacle limits', s: 'When the climb limits the mass',
-    set: { mode: 'climb', cl: 'oei', view: 'mast', t: 90, play: 1, c: { m: 61500, oat: 30 } },
+    set: { mode: 'climb', cl: 'oei', view: 'mast', t: 90, play: 1, c: { m: 89000, oat: 30 } },
     b: `<p>At maximum mass and 30 °C the second-segment gradient falls and the net path no longer clears the mast by 35 ft.</p>
 <ul><li>The <b>climb limit</b> (2.4 %) does not depend on wind or runway, only on mass, temperature, pressure altitude, flap and bleeds.</li><li>The <b>obstacle limit</b> depends on the obstacles and also on the wind.</li><li>The allowed take-off mass is the <b>lowest</b> of the field length, climb, obstacle, tyre speed, brake energy and structural limits.</li></ul>`,
-    acts: [['c:std', 'Standard day'], ['c:hot', '35 °C'], ['c:flap1', 'Flap 1'], ['tab:climb', 'Gradients']],
+    acts: [['c:std', 'Standard day'], ['c:hot', '35 °C'], ['c:flap1', 'CONF 1+F'], ['tab:climb', 'Gradients']],
     x: 'Performance-limited take-off mass = lowest of field-length, climb, obstacle, tyre-speed, brake-energy limit and the structural MTOM. Higher temperature lowers the climb-limited mass.',
     q: { q: 'Which of these has no effect on the climb-limited take-off mass?', a: ['Wind', 'Temperature', 'Pressure altitude', 'Flap setting'], c: 0, why: 'The climb gradient is measured in the air mass, so wind does not change it. It does change the obstacle limit.' } },
 
@@ -5058,7 +5067,7 @@ function setupLesson(k) {
 }
 // Lektion von aussen öffnen (Links, Prüfroboter); k < 0 zeigt die Liste
 function openLesson(k) { if (k < 0) LES.list(); else LES.open(k, 0); }
-function stdDay() { const m = S.c.accFt; S.c = P.defaults(); S.c.m = 58000; S.c.accFt = m || 1000; S.lm = 50000; S.lwind = 0; S.lwet = false; S.v1 = 'bal'; S.net = true; S.dom = true; }
+function stdDay() { const m = S.c.accFt; S.c = P.defaults(); S.c.m = 83000; S.c.accFt = m || 1000; S.lm = 73500; S.lwind = 0; S.lwet = false; S.v1 = 'bal'; S.net = true; S.dom = true; }
 // Knöpfe in den Lektionen
 function act(g) {
   const [k, v] = g.split(':');
@@ -5073,9 +5082,9 @@ function act(g) {
   else if (k === 'net') { S.net = v === '1'; recompute(); }
   else if (k === 'dom') { S.dom = v === '1'; recompute(); }
   else if (k === 'c') {
-    const C0 = { std: () => stdDay(), hot: () => { S.c.oat = 35; }, heavy: () => { S.c.m = 61500; }, tail: () => { S.c.wind = -10; }, head: () => { S.c.wind = 20; }, up: () => { S.c.slope = 1; }, down: () => { S.c.slope = -1; },
+    const C0 = { std: () => stdDay(), hot: () => { S.c.oat = 35; }, heavy: () => { S.c.m = 89000; }, tail: () => { S.c.wind = -10; }, head: () => { S.c.wind = 20; }, up: () => { S.c.slope = 1; }, down: () => { S.c.slope = -1; },
       wet: () => { S.c.wet = true; }, dry: () => { S.c.wet = false; }, flap1: () => { S.c.flap = 1; }, flap4: () => { S.c.flap = 4; },
-      lwet: () => { S.lwet = true; }, ldry: () => { S.lwet = false; }, lheavy: () => { S.lm = 54000; }, ltail: () => { S.lwind = -10; }, lstd: () => { S.lm = 50000; S.lwind = 0; S.lwet = false; } };
+      lwet: () => { S.lwet = true; }, ldry: () => { S.lwet = false; }, lheavy: () => { S.lm = 79200; }, ltail: () => { S.lwind = -10; }, lstd: () => { S.lm = 73500; S.lwind = 0; S.lwet = false; } };
     (C0[v] || (() => {}))();
     setMode(md, 0, S.view);
   }
