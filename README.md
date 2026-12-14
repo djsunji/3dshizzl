@@ -539,6 +539,38 @@ schneidet die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprof
 
 Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindigkeit 38,95 √T kt, Stossgleichungen exakt (normaler Stoss). Die örtliche Machzahl am Profil kommt aus einem einfachen Modell (Prandtl-Glauert/Kármán-Tsien mit vorgegebener Druckverteilung), Mcrit und MDD sind typische Werte, keine Messungen. Pfeilung: einfache Theorie M · cos Λ und eine grobe Kurve für echte Flügel. Buffet-Grenzen der E195-E2 geschätzt aus Flügelfläche 103 m², Masse bis 62,5 t (EASA TCDS IM.A.071) und einer typischen CL-Buffet-Kurve; MMO 0.82, höchste Flughöhe FL 410. Für echte Werte gilt das Flughandbuch. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
+## Beladung: Masse und Schwerpunkt (Mass & Balance)
+
+`beladung/` (Seitentitel «Mass & Balance: Loading, CG & Trim», auf Englisch) zeigt das Fach 031 Mass & Balance an Dejans E195-E2 am Stand: Haut durchsichtig, 128 Sitze in vier Zonen, vorderer und hinterer Frachtraum, Flügeltanks. Reiter Lessons · Load · CG · Trim.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/beladung](https://djsunji.github.io/3dshizzl/beladung/)
+
+- Reiter Load: Fluggäste je Zone (Standardmasse 84 kg oder 76 kg im Ferienflug), Gepäck und Fracht je Frachtraum, Treibstoff beim Start und Reisetreibstoff. Sechs Beispiele (typisch, voll, leer, bugschwer, hecklastig, zu schwer). Im Bild sitzen die Fluggäste in den Farben ihrer Zone, Koffer stapeln sich in den Frachträumen, die Tanks füllen sich von der Wurzel nach aussen. Tabelle der Massen (DOM, Traffic load, ZFM, TOM, LM) mit ihren Grenzen
+- Reiter CG: Schwerpunkt als Kugel im Flugzeug mit Lot auf ein Lineal ab der Bezugslinie (Datum an der Nase), MAC-Lineal auf dem linken Flügel mit dem erlaubten Bereich, Wippe neben dem Flugzeug (Blöcke so hoch wie die Massen, der Keil steht im Schwerpunkt). Hüllkurve mit DOM, ZFM, TOM und LM und dem Weg beim Verbrennen, Momententabelle mit Rechnung, Umladen mit Δ CG = m · d ÷ M
+- Reiter Trim: Trimmblatt mit Massen, zulässiger Startmasse (MZFM + TOF, MTOM, MLM + Trip, Underload), Index je Zone und Frachtraum, Hüllkurve in Indexeinheiten mit schrägen % MAC-Linien, Trimmung der Höhenflosse für den Start (im Bild drehbar) und Last-minute changes gegen das gedruckte Blatt
+- Zeitleiste: Das Flugzeug fliegt, der Treibstoff nimmt ab, der Schwerpunkt wandert von TOM zu LM. Waagen unter den drei Fahrwerken für die Wägung der Leermasse
+- 18 Lektionen in fünf Gruppen (Masses, Centre of gravity, Changing the load, Limits, Load & trim sheet), je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `beladung/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Massen, Momente, % MAC, Hüllkurve, zulässige Startmasse, Treibstoff im Flügel, Index, Trimmung, Wägung; `10-basis.js` mit den Beispielen; `20-szene.js` Bild und Vorfeld; `30-flugzeug.js` Fluggäste, Koffer, Tanks, Höhenflosse, Schwerpunkt, Lineale, Wippe, Waagen; `60-lektionen.js`; `70-start.js` Ansichten, Anzeigen, Diagramme, Trimmblatt, Bedienung).
+
+```sh
+node beladung/src/build.js
+```
+
+schneidet die E195-E2 mit Kabine, Frachträumen und Tanks aus `e195-e2/index.html` aus (mit `druckkabine/src/e195-kabine-auszug.js`) und prüft, dass die Flügeltabelle im Rechenkern noch die der E195-E2 ist.
+
+```sh
+node beladung/src/pruefen.js
+```
+
+prüft den Rechenkern und die Zahlen in den Fragen der Lektionen ohne Browser.
+
+### Hinweis
+
+Lernmodell, nicht für die Beladung eines Flugzeugs. Höchstmassen (MTOM 62'500 kg, MLM 54'000 kg), Treibstoffmenge (13'690 kg) und Höchstlasten der Frachträume nach den Angaben von Embraer; MZFM 51'850 kg aus Leermasse und grösster Zuladung. Leermasse (35'100 kg) und ihr Schwerpunkt, DOM, Schwerpunktgrenzen, Indexformel und Trimmwerte sind typische Lehrwerte, nicht aus dem Wägebericht oder Flughandbuch. MAC 3,665 m (EASA TCDS IM.A.071), die Lage der MAC kommt aus dem Flügel des Modells. Treibstoff im Tank vereinfacht: Inhalt je Flügelstreifen ∝ Tiefe² · Dicke, gefüllt von innen nach aussen. Standardmassen nach Air OPS CAT.POL.MAB.100. Die Höhenflosse dreht im Bild doppelt so weit wie die Trimmeinheiten. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
 ## Atmosphäre: Stabilität, Temperaturgradienten und Wolken
 
 `atmosphaere/` (Seitentitel «Stability, Lapse Rates & Clouds», auf Englisch) zeigt die Thermodynamik der Atmosphäre für das Fach 050 Meteorology (14.12.2026): Ein Luftpaket zieht vom Tessin über einen Alpenpass nach Zürich, steigt als Thermik über dem Mittelland auf oder wird in freier Luft angehoben und losgelassen. Neben dem Gelände steht ein Temperatur-Höhen-Diagramm, dessen Höhenachse genau auf den Höhen im Bild liegt. Reiter Lessons · Parcel · Stability · Clouds. Ergänzt das Wettersystem, das Fronten und Gefahren zeigt, aber nicht die Gradienten.
