@@ -538,3 +538,31 @@ schneidet die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprof
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindigkeit 38,95 √T kt, Stossgleichungen exakt (normaler Stoss). Die örtliche Machzahl am Profil kommt aus einem einfachen Modell (Prandtl-Glauert/Kármán-Tsien mit vorgegebener Druckverteilung), Mcrit und MDD sind typische Werte, keine Messungen. Pfeilung: einfache Theorie M · cos Λ und eine grobe Kurve für echte Flügel. Buffet-Grenzen der E195-E2 geschätzt aus Flügelfläche 103 m², Masse bis 62,5 t (EASA TCDS IM.A.071) und einer typischen CL-Buffet-Kurve; MMO 0.82, höchste Flughöhe FL 410. Für echte Werte gilt das Flughandbuch. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## EDTO, Critical Point und Point of No Return
+
+`edto/` (Seitentitel «EDTO, Critical Point & Point of No Return», am Handy «Critical Point & Point of No Return») zeigt einen Flug Zürich–New York mit einem zweistrahligen Langstreckenflugzeug auf dem Globus, für die Fächer 033 Flight Planning und 061 General Navigation (Dejan, 14.12.2026). Reiter Lessons · EDTO · CP · PNR · Fuel.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/edto](https://djsunji.github.io/3dshizzl/edto/)
+
+- Reiter EDTO: Strecke auf dem Grosskreis über den Nordatlantik, Ausweichflughäfen (Paris, London, Shannon, Keflavík, Lajes, Gander, Halifax, Boston) mit Kreisen für 60 Minuten und für die genehmigte Zeit (120, 138, 180 min) mit einem Triebwerk bei Windstille. Flughäfen lassen sich schliessen; dann zeigt das Modell die Lücke, die nötige Zeit, Eintritts- und Austrittspunkt des EDTO-Abschnitts und die Grenze durch das Frachtraum-Feuerlöschsystem. Diagramm Entfernung zum nächsten Flughafen entlang der Strecke
+- Reiter CP: gleichzeitiger Punkt (ETP) zwischen zwei Ausweichflughäfen, mit Wind; ein zweites, durchsichtiges Flugzeug fliegt zurück, beide kommen gleichzeitig an. Fälle normal, Triebwerksausfall, Druckverlust, beides. Formel D·H/(O+H) mit Zahlen
+- Reiter PNR: Punkt ohne Rückkehr aus Treibstoff an Bord und Reserve, mit Wind; Formel E·O·H/(O+H)
+- Reiter Fuel: kritischer Treibstoff nach AMC 20-6 (Druckverlust auf 10 000 ft, Triebwerksausfall, beides) von jedem ETP, mit 5 %, Vereisung, APU, 15 min Warteschleife, Anflug; Vergleich mit dem normalen Plan und Zusatztreibstoff. Seitenansicht mit dem Notabstieg
+- 17 Lektionen in vier Gruppen (EDTO, ETP, PNR, Critical fuel), je mit Watch · Try it · Exam tip · Question
+- Neues Flugzeug: generischer Langstrecken-Zweistrahler der Klasse A350-900 / 787-9 (kein bestimmter Typ) in ATPLReady-Bemalung, prozedural gebaut; das ausgefallene Triebwerk dreht im Fahrtwind
+
+### Bauen
+
+Die Quellen liegen in `edto/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Strecke, EDTO-Abdeckung, ETP, PNR, kritischer Treibstoff, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Erde, Wolken, Linien, Beschriftungen; `30-flugzeug.js` Flugzeug; `40-karte.js` Flughäfen, Kreise, Strecke, Wind; `50-flug.js` Zeitleiste und Flug; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Diagramme, Bedienung).
+
+```sh
+node edto/src/build.js
+node edto/src/test.js
+```
+
+Wie die neueren Modelle lädt die Seite three.js r147. Sie braucht einen Webserver, weil sie die Erdbilder aus den Nachbarordnern lädt (`../navigationsglobus/earth.webp`, `../gnss/earth-water.webp`).
+
+### Hinweis
+
+Lernmodell, nicht für die Flugplanung. Geschwindigkeiten, Verbrauch und Flughäfen sind Lehrwerte, nicht aus einem Flughandbuch oder einer Genehmigung. Regeln nach CAT.OP.MPA.140, SPA.ETOPS.110 bis .115 und AMC 20-6 (EASA). Höhen 12-fach gestreckt.
