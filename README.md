@@ -539,6 +539,36 @@ schneidet die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprof
 
 Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindigkeit 38,95 √T kt, Stossgleichungen exakt (normaler Stoss). Die örtliche Machzahl am Profil kommt aus einem einfachen Modell (Prandtl-Glauert/Kármán-Tsien mit vorgegebener Druckverteilung), Mcrit und MDD sind typische Werte, keine Messungen. Pfeilung: einfache Theorie M · cos Λ und eine grobe Kurve für echte Flügel. Buffet-Grenzen der E195-E2 geschätzt aus Flügelfläche 103 m², Masse bis 62,5 t (EASA TCDS IM.A.071) und einer typischen CL-Buffet-Kurve; MMO 0.82, höchste Flughöhe FL 410. Für echte Werte gilt das Flughandbuch. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
+## Kartenprojektionen: Mercator, Lambert, polarstereografisch
+
+`karten/` (Seitentitel «Chart Projections: Mercator, Lambert & Polar Stereographic», am Handy «Chart Projections», auf Englisch) zeigt für das Fach 061 General Navigation, wie aus der Erdkugel eine Karte wird (Dejan, 14.12.2026). Reiter Lessons · Chart · Route · Scale.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/karten](https://djsunji.github.io/3dshizzl/karten/)
+
+- Um die Erdkugel (Küstenlinien aus dem Navigationsglobus) liegt ein Zylinder (Mercator, berührt den Äquator), ein Kegel (Lambert, schneidet die Kugel an zwei Standardparallelen) oder eine Ebene (polarstereografisch, berührt den Nordpol). Auf der Zeitleiste: Licht an, das Kartenbild entsteht zuerst dort, wo die Fläche die Kugel berührt; Projektionslinien von der Erdachse durch die Kugel zur Fläche (bei der polarstereografischen Karte alle vom Südpol, eine echte Perspektive; bei Mercator und Lambert für jede Breite von einem anderen Punkt, weil diese Karten gerechnet sind); dann rollt die Fläche zur flachen Karte ab und legt sich neben die Kugel
+- Reiter Chart: Projektion wählen, beim Lambert beide Standardparallelen einstellen (Bezugsbreite und Kegelkonstante n = sin φ0 laufen mit), Projektionslinien und Massstabskreise (Tissot) ein- und ausschalten, die flache Karte im Menü und eine Tabelle der Eigenschaften
+- Reiter Route: von Zürich nach New York, Tokio, Anchorage oder Lissabon, Grosskreis (magenta) und Loxodrome (blau) auf Kugel und Karte, Meridiane an beiden Enden. Die E195-E2 (stark vergrössert, als Sinnbild) fliegt den Grosskreis oder die Loxodrome auf der Kugel, ein Punkt zeigt sie auf der Karte; oben rechts der Kurs. Ausschnitt der Karte mit der Kartenkonvergenz, Tabelle mit Entfernungen, Kursen, Erdkonvergenz, Konversionswinkel und Kartenkonvergenz
+- Reiter Scale: violetter Massstabskreis auf einer wählbaren Breite, Diagramm Massstabsfaktor über der Breite für alle drei Karten, Flächenfaktor, 1:1 000 000 und 10 NM umgerechnet
+- Ansichten Overview, From the side, Over the pole und The flat chart; Tasten 1, 2, 3 wechseln die Projektion, die Leertaste hält an
+- Optik: Meer mit Farbverlauf zum Äquator, Eis in hohen Breiten, Glanzlicht und Atmosphärensaum an der Kugel, Sterne im dunklen Modus, Lichtpunkte, die entlang der Projektionslinien wandern, Kondensstreifen hinter der E195-E2, Rand um die abgerollte Karte
+- Karten im Menü mit weichen Küsten, Gradzahlen am Rand und Anzeige von Breite, Länge und Massstabsfaktor unter dem Finger oder der Maus; liegt die Kegelspitze oder der Pol im Ausschnitt, zeigt ein grüner Bogen die Kartenkonvergenz
+- 12 Lektionen in fünf Gruppen (vom Globus zur Karte, Mercator, Lambert, polarstereografisch, Karte wählen), je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `karten/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Grosskreis, Loxodrome, Konvergenz, die drei Projektionen mit Massstabsfaktor, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild, Linien, Beschriftungen; `30-erde.js` Landmaske, Kartenbild im Shader, Kugel, Flächen, Abrollen, Projektionslinien; `40-flugzeug.js` E195-E2 auf der Strecke; `50-karte2d.js` Karten und Diagramm im Menü; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
+
+```sh
+node karten/src/build.js
+node karten/src/test.js
+```
+
+Der Bau setzt die Küstenlinien aus `navigationsglobus/land.js` ein und schneidet die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprofil/src/e195-auszug.js`). `test.js` prüft die Rechnungen (Grosskreis und Loxodrome Zürich–New York, Konvergenz, Massstab der drei Projektionen, Perspektive vom Südpol, Sechstel-Regel).
+
+### Hinweis
+
+Lernmodell, nicht für die Navigation. Die Erde ist eine Kugel mit 3440 NM (6371 km) Radius; Projektionen, Grosskreis, Loxodrome und Massstabsfaktoren sind dafür exakt gerechnet (Mercator × sec φ, Lambert n = sin φ0 mit zwei Standardparallelen, polarstereografisch × 2 ÷ (1 + sin φ)). Der Lambert-Kegel ist als Schnittkegel durch die beiden Standardparallelen gezeichnet, die Projektionslinien bei Mercator und Lambert zeigen nur, wohin ein Punkt kommt. Die E195-E2 ist viel zu gross gezeichnet und könnte die langen Strecken nicht ohne Zwischenlandung fliegen. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
 ## Beladung: Masse und Schwerpunkt (Mass & Balance)
 
 `beladung/` (Seitentitel «Mass & Balance: Loading, CG & Trim», auf Englisch) zeigt das Fach 031 Mass & Balance an Dejans E195-E2 am Stand: Haut durchsichtig, 128 Sitze in vier Zonen, vorderer und hinterer Frachtraum, Flügeltanks. Reiter Lessons · Load · CG · Trim.
@@ -570,6 +600,61 @@ prüft den Rechenkern und die Zahlen in den Fragen der Lektionen ohne Browser.
 ### Hinweis
 
 Lernmodell, nicht für die Beladung eines Flugzeugs. Höchstmassen (MTOM 62'500 kg, MLM 54'000 kg), Treibstoffmenge (13'690 kg) und Höchstlasten der Frachträume nach den Angaben von Embraer; MZFM 51'850 kg aus Leermasse und grösster Zuladung. Leermasse (35'100 kg) und ihr Schwerpunkt, DOM, Schwerpunktgrenzen, Indexformel und Trimmwerte sind typische Lehrwerte, nicht aus dem Wägebericht oder Flughandbuch. MAC 3,665 m (EASA TCDS IM.A.071), die Lage der MAC kommt aus dem Flügel des Modells. Treibstoff im Tank vereinfacht: Inhalt je Flügelstreifen ∝ Tiefe² · Dicke, gefüllt von innen nach aussen. Standardmassen nach Air OPS CAT.POL.MAB.100. Die Höhenflosse dreht im Bild doppelt so weit wie die Trimmeinheiten. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Atmosphäre: Stabilität, Temperaturgradienten und Wolken
+
+`atmosphaere/` (Seitentitel «Stability, Lapse Rates & Clouds», auf Englisch) zeigt die Thermodynamik der Atmosphäre für das Fach 050 Meteorology (14.12.2026): Ein Luftpaket zieht vom Tessin über einen Alpenpass nach Zürich, steigt als Thermik über dem Mittelland auf oder wird in freier Luft angehoben und losgelassen. Neben dem Gelände steht ein Temperatur-Höhen-Diagramm, dessen Höhenachse genau auf den Höhen im Bild liegt. Reiter Lessons · Parcel · Stability · Clouds. Ergänzt das Wettersystem, das Fronten und Gefahren zeigt, aber nicht die Gradienten.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/atmosphaere](https://djsunji.github.io/3dshizzl/atmosphaere/)
+
+- Reiter Parcel: «Over the Alps» (Stau, Wolkenbasis, orografische Wolke mit Regen oder Schnee, Föhnmauer, Linsenwolken, Föhn in Zürich; in labiler Luft ein Cumulonimbus über dem Kamm) oder «Thermal» (Thermik über dem Mittelland: Cumulus mit flacher Basis, unter einer Inversion breit, Cumulonimbus mit Amboss an der Tropopause, Blauthermik). Temperatur, Taupunkt und Sonneneinstrahlung einstellbar, sieben Wetterlagen per Knopf. Diagramm mit Umgebung, Paket (trocken orange, gesättigt grün), Taupunkt und roten oder blauen Flächen, wo das Paket wärmer oder kälter ist; Ergebnisse wie Wolkenbasis, Nullgradgrenze und Föhnwirkung
+- Reiter Stability: Gradient der Umgebung (ELR), isotherme Schicht oder Inversion mit Dunst darunter. Ein trockenes oder gesättigtes Paket 1,000 ft anheben oder hinunterdrücken und loslassen: es schwingt zurück, bleibt oder läuft davon (etwa 40-fach beschleunigt). Fächer DALR, SALR, ELR mit den Bereichen absolut stabil, bedingt labil, absolut labil
+- Reiter Clouds: die zehn Wolkengattungen in ihren Höhen über den Alpen, je mit Aussehen, Entstehung, Niederschlag, Vereisung und Turbulenz, dazu die drei Stockwerke
+- Oben rechts Höhe, Temperatur des Pakets und der Umgebung, Taupunkt und relative Feuchte, Abkühlung gerade jetzt; oben links eine Ansage (Kondensation, freie Konvektion, Föhn)
+- 18 Lektionen in vier Gruppen (Temperatur und Höhe, Wasserdampf und Wolke, Stabilität, Konvektion und Wolken), je mit «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `atmosphaere/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Umgebung, Paket trocken- und feuchtadiabatisch, Wolkenbasis, Föhn, Thermik, Stabilität, Auslenkung, auch mit `node` prüfbar; `10-basis.js` Massstab und Zustand; `20-szene.js` Bild, Himmel, Linien und Beschriftungen wie im Hochgeschwindigkeits-Modell; `25-gelaende.js` Alpen, Seen, Orte; `30-wolken.js` Wolkenballen, Niederschlag, die zehn Gattungen; `35-diagramm.js` Diagramme; `40-paket.js` Luftpaket, Wolken nach Rechnung, Tafel; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
+
+```sh
+node atmosphaere/src/build.js
+node atmosphaere/src/pruefen.js
+```
+
+baut `atmosphaere/index.html` und prüft den Rechenkern (Föhn, Wolkenbasis, Wetterlagen, Stabilität, Auslenkung). Mit `DEBUG=1` entsteht `debug.html` mit Zugängen für Tests; diese Datei gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, nicht für die Flugvorbereitung. Gerechnet wird mit den Werten der EASA-Prüfung: trockenadiabatisch 3 °C/1000 ft, Taupunkt im aufsteigenden Paket −0,5 °C/1000 ft (Wolkenbasis Spread × 400 ft), ISA 1,98 °C/1000 ft, Tropopause 36,000 ft. Der feuchtadiabatische Gradient wird aus Temperatur und ISA-Druck gerechnet (etwa 1,2 bis 2,8 °C/1000 ft). Im Lee sinkt die Luft trocken wie im Lehrbuch-Föhn; das Paket mischt sich nie mit der Umgebung. Gelände frei gestaltet (Tessin 1,000 ft, Pass 10,000 ft, Zürich 1,500 ft, Gipfel und Täler erfunden), Höhen doppelt gezeichnet, Wolkenformen schematisch. Höhen der Wolkengattungen nach den üblichen Stockwerken der mittleren Breiten. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## EFIS, Autopilot und FMS
+
+`cockpit-systeme/` (Seitentitel «EFIS, Autopilot & FMS», auf Englisch) zeigt die Avionik eines Verkehrsflugzeugs für das Fach 022 Instrumentation: Bildschirme, Luftdaten, Trägheitsnavigation, Autopilot mit Flugmodusanzeige und FMS. Gebaut im Cockpit der E195-E2 aus `e195-e2/`, im Anflug auf Zürich Piste 27 (Dejan, 14.12.2026). Reiter Lessons · Displays · Air data · Autopilot · FMS.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/cockpit-systeme](https://djsunji.github.io/3dshizzl/cockpit-systeme/)
+
+- Cockpit mit vier Bildschirmen im Querformat (PFD, MFD mit ND, MFD mit EICAS, PFD), Guidance panel auf dem Blendschutz, EFIS-Bedienteilen, Master warning/caution, zwei MCDUs mit Tastatur, Schub-, Klappen- und Fahrwerkshebel, Overhead-Panel; alle Anzeigen und Hebel sind live und folgen dem Flug. Oben rechts immer das PFD des Kapitäns. Im Cockpit führt ein Tipp auf einen Bildschirm, das Guidance panel oder eine MCDU dorthin; aus der Nähe lassen sich die Tasten des Guidance panel und die Seitentasten und linken Zeilentasten der MCDU drücken, ein Tipp aufs ND wechselt ARC/ROSE/PLAN
+- Reiter Displays: Teile des PFD zum Antippen (FMA, Fluglage, Flight director, Fahrt- und Höhenband, Variometer, Kurs, ILS, Radiohöhe), ND als ARC, ROSE und PLAN mit 5 bis 80 NM, Tabelle der Farben
+- Reiter Air data: vier Air data smart probes und die TAT-Sonde an der Nase, Weg der Daten zu den Avionikmodulen; was der Luftdatenrechner aus pt, ps und TAT rechnet; verstopftes Pitotrohr, verstopfte statische Öffnung, Ausfall ADS 1 mit Flaggen und Vergleich links/rechts. IRS: Ausrichtung am Gate mit Erddrehung (waagrechter und senkrechter Teil, über 78,25° keine Ausrichtung), Drift mit und ohne GNSS. Laserkreisel mit zwei Strahlen, Interferenzstreifen, Lock-in und Dither
+- Reiter Autopilot: Steigflug mit LNAV, FLCH und ASEL, die VS-Falle (Fahrt fällt, LIM), ILS-Anflug mit LOC und GS bis zum Aufsetzen, freier Flug. Guidance panel mit SPD, HDG, ALT, VS und den Modustasten; wer drückt, übernimmt, der Rest des Ablaufs fällt weg. FMA mit aktiven (grün) und vorgewählten (weiss) Modi und Rahmen bei jedem Wechsel
+- Reiter FMS: Sinkflug mit VNAV aus FL150, MCDU mit LEGS, VNAV, PERF, PROG und POS REF, Direct-to über die Zeilentasten, Top of descent, Cost index
+- 21 Lektionen in vier Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `cockpit-systeme/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Normatmosphäre, Luftdatenrechner, Flugzeug als Massenpunkt, Autopilot- und Autothrust-Modi, Route und VNAV-Pfad, IRS und Laserkreisel; auch mit `node` prüfbar; `10-basis.js`; `20-szene.js`; `30-flugzeug.js` neues Cockpit, Sonden, Avionikmodule; `35-welt.js` Gelände, Flughafen, ILS, Route; `40-anzeigen.js` PFD, ND, EICAS, Guidance panel, MCDU; `45-irs.js` Laserkreisel und Erddrehung; `60-lektionen.js`; `70-start.js` Kameras, Bedienung). Die E195-E2 wird beim Bauen mit `druckkabine/src/e195-kabine-auszug.js` aus `e195-e2/index.html` ausgeschnitten.
+
+```sh
+node cockpit-systeme/src/build.js
+node cockpit-systeme/src/pruefen.js
+```
+
+`DEBUG=1 node cockpit-systeme/src/build.js` schreibt stattdessen `debug.html`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Die Bildschirme folgen dem Aufbau der E-Jets (Primus Epic), sind aber vereinfacht gezeichnet und keine Kopie der echten Anzeigen. Die Flugphysik ist ein Massenpunkt (52 t, 103 m², einfache Polare), die Modi und ihre Namen (SPDt/SPDe, FLCH, ASEL, VPTH, VALT, LIM, RETARD) folgen den E-Jets, ihre Regeln sind vereinfacht. Wegpunkte, Höhen und Geschwindigkeiten der Route sind erfunden. Ausrichtzeiten des IRS (10, 12, 17 Minuten, keine Ausrichtung über 78,25°) und Drift sind typische Werte. Für echte Werte gelten das Flughandbuch und die Unterlagen der Flugschule. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Flugzeugsysteme: Hydraulik, Fahrwerk, Elektrik, Treibstoff, Feuer
 
