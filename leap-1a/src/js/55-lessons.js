@@ -164,7 +164,9 @@ const PARCEL = (function () {
     drawMark();
   }
   function drawMark() { const m = document.getElementById('pMark'); if (m && J) { const xx = xs(clamp(s, J.K[0][0], J.K[J.K.length - 1][0])).toFixed(1); m.setAttribute('x1', xx); m.setAttribute('x2', xx); } }
-  return { start, stop, jump, toggle, setFollow, step, place, drawChart, prev: () => jump(stIdx - 1, true), next: () => jump(stIdx + 1, true), get on() { return !!J; }, get follow() { return follow; } };
+  /* nach dem Neuzeichnen eines Lektionsschritts: Diagramm, Stufen und Knöpfe wieder füllen */
+  function sync() { if (!J) return; stIdx = -1; markStage(); syncCtl(); drawChart(); const f = $('pFollow'); if (f) f.checked = follow; }
+  return { start, stop, jump, toggle, setFollow, step, place, drawChart, sync, prev: () => jump(stIdx - 1, true), next: () => jump(stIdx + 1, true), get on() { return !!J; }, get follow() { return follow; } };
 })();
 
 /* ---------- Triebwerkszustand für die Lektionen sofort setzen ---------- */
@@ -191,7 +193,7 @@ const TIP = t => '<div class="ar-exam"><b>Exam tip:</b> ' + t + '</div>';
 const JOURNEY_BODY = m => '<p>' + (m === 'core'
   ? 'Follow one parcel of air through the core at take-off thrust. Its <b>colour</b> shows the temperature, its <b>size</b> the volume: it shrinks while it is compressed and swells when it is heated and expands.'
   : 'Now follow a parcel that takes the outer path, through the fan and the bypass duct. It never meets the fuel, but it produces most of the thrust.') + '</p>' +
-  '<div class="pctl"><button type="button" class="btn" data-a="pPrev" aria-label="Previous stage">◀ Back</button><button type="button" class="btn prim" id="pPlay" data-a="pPlay">Pause</button><button type="button" class="btn" data-a="pNext" aria-label="Next stage">Next ▶</button></div>' +
+  '<div class="pctl"><button type="button" class="btn" data-a="pPrev" aria-label="Previous stage">◀ Stage</button><button type="button" class="btn prim" id="pPlay" data-a="pPlay">Pause</button><button type="button" class="btn" data-a="pNext" aria-label="Next stage">Stage ▶</button></div>' +
   '<label class="opt"><span><b>Follow the parcel</b><small>The camera moves along; switch off to see the whole engine</small></span><input type="checkbox" class="ar-sw" id="pFollow" checked></label>' +
   '<div class="chart" id="pChart"></div><div class="legend"><span><i style="--c:' + PCOL.p + '"></i>Pressure</span><span><i style="--c:' + PCOL.T + '"></i>Temperature</span><span><i style="--c:' + PCOL.v + '"></i>Speed</span><span><i style="--c:' + PCOL.V + '"></i>Volume (dashed)</span></div>' +
   '<div class="stages" id="pStages">' + JOURNEY[m].st.map((q, i) => {
@@ -246,12 +248,13 @@ const LESSONS = [
       TIP('Two spools let each part turn at its best speed: the large fan slowly, the small high-pressure compressor fast. This allows a high pressure ratio without surge and makes starting easier, because the starter only has to turn the N2 spool.'),
     acts: [['N1 spool', () => { runPreset(PRESETS.filter(p => p.id === 'n1')[0]); }], ['N2 spool', () => { runPreset(PRESETS.filter(p => p.id === 'n2')[0]); }], ['Whole engine', () => { runPreset(PRESETS.filter(p => p.id === 'cut')[0]); }]] },
   { t: 'Engine start', sub: 'The automatic start sequence', preset: 'cut', dir: 'home', eng: 'off',
-    body: '<p>Press «Start the engine» and watch the values below.</p><p class="ar-exam" id="live" style="font-variant-numeric:tabular-nums">–</p><ul>' +
+    w: '<p>The FADEC runs the start automatically:</p><ul>' +
       '<li>The <b>starter air valve</b> opens. Air from the APU drives the air turbine starter, which turns the N2 spool through the accessory gearbox.</li>' +
       '<li>At about 15 % N2 the igniters switch on; at about 20 % N2 fuel is added.</li>' +
       '<li><b>Light-up</b>: the EGT rises quickly. An EGT that rises too high is a <i>hot start</i>; no EGT rise is a <i>no light-up</i>.</li>' +
       '<li>The engine accelerates with the help of the starter. At about 55 % N2 the igniters switch off, at about 60 % N2 the starter valve closes.</li>' +
-      '<li>The engine settles at idle: N2 about 61 %, N1 about 19 %.</li></ul>' +
+      '<li>The engine settles at idle: N2 about 61 %, N1 about 19 %.</li></ul>',
+    body: '<p>Press «Start the engine» and watch the values.</p><p class="ar-exam" id="live" style="font-variant-numeric:tabular-nums">–</p>' +
       TIP('On the ground the FADEC watches the automatic start and aborts it for a hot start, a hung start or no light-up. The starter turns only N2; N1 starts to turn once air flows through the engine.'),
     acts: [['Start the engine', startEngine], ['Shut down', () => { E.master = false; E.lever = 0; $('lever').value = 0; }]] },
   { t: 'Thrust reverser', sub: 'Cascade type, cold stream only', preset: 'full', dir: 'home', eng: 'idle',
@@ -269,12 +272,21 @@ const LESSONS = [
       TIP('Typical exam questions ask where pressure, temperature or velocity are highest, what drives the fan and why bypass engines are efficient. The two «Journey of an air parcel» lessons show all of this in motion.') }
 ];
 let curL = -1;
-function renderLessons() {
-  $('lessons').innerHTML = LESSONS.map((l, i) => '<div class="lc' + (i === curL ? ' on' : '') + '"><button type="button" data-l="' + i + '" aria-expanded="' + (i === curL) + '"><span class="n">' + (i + 1) + '</span><span><b>' + esc(l.t) + '</b><small>' + esc(l.sub) + '</small></span></button>' +
-    '<div class="lb">' + (i === curL ? l.body + (l.acts ? '<div class="acts">' + l.acts.map((a, k) => '<button type="button" class="btn" data-act-l="' + k + '">' + esc(a[0]) + '</button>').join('') + '</div>' : '') : '') + '</div></div>').join('');
+/* Lektionen «Schritt für Schritt» aus dem gemeinsamen Rahmen: Watch · Try it · Exam tip */
+const LES_ITEMS = LESSONS.map(l => {
+  const m = l.body.match(/<div class="ar-exam"><b>Exam tip:<\/b> ([\s\S]*)<\/div>$/);
+  return { t: l.t, s: l.sub, w: l.w, b: m ? l.body.slice(0, m.index) : l.body, x: m ? m[1] : '', acts: (l.acts || []).map((a, k) => ['fn:' + k, a[0]]) };
+});
+let LES = null;
+function buildLessons() {
+  LES = Rahmen.lessons({
+    el: '#lessons', items: LES_ITEMS, key: 'leap-1a', open: lesson,
+    act: c => { const k = +c.slice(3); if (curL >= 0 && LESSONS[curL].acts && LESSONS[curL].acts[k]) { LESSONS[curL].acts[k][1](); syncUI(); dirty = true; } },
+    after: () => PARCEL.sync()
+  });
 }
 function lesson(i) {
-  const l = LESSONS[i]; curL = i; renderLessons();
+  const l = LESSONS[i]; curL = i;
   PARCEL.stop(); select(null);
   runPreset(PRESETS.filter(p => p.id === l.preset)[0], l.parcel ? 0 : undefined);
   if (l.wedge != null) setWedge(l.wedge);
@@ -284,15 +296,10 @@ function lesson(i) {
   else if (l.focus) focusComp(byId[l.focus]);
   else if (l.dir) goView(l.dir);
   syncUI(); dirty = true;
-  const card = $('lessons').children[i]; if (card && card.scrollIntoView && !PHONE.matches) card.scrollIntoView({ block: 'nearest' });
 }
 $('lessons').addEventListener('click', e => {
-  const h = e.target.closest('[data-l]');
-  if (h) { const i = +h.dataset.l; if (i !== curL) lesson(i); return; }
-  const a = e.target.closest('[data-act-l]'); if (a && curL >= 0) { LESSONS[curL].acts[+a.dataset.actL][1](); syncUI(); dirty = true; return; }
   const b = e.target.closest('[data-a]');
   if (b) { const k = b.dataset.a; if (k === 'pPlay') PARCEL.toggle(); else if (k === 'pPrev') PARCEL.prev(); else if (k === 'pNext') PARCEL.next(); return; }
   const st = e.target.closest('.stg'); if (st) PARCEL.jump(+st.dataset.st, true);
 });
 $('lessons').addEventListener('change', e => { if (e.target.id === 'pFollow') PARCEL.setFollow(e.target.checked); });
-renderLessons();

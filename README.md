@@ -10,6 +10,7 @@ Alle zwölf Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dej
 - Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (beim Triebwerk und bei der Cessna 172 zusätzlich Run; beim Luftraum Airspace und Fly, beim Flugprofil Flight und Fuel, bei GNSS Sky und Systems, beim Radar Ground und Weather, bei TCAS und Geländewarnung TCAS und Terrain statt Parts, bei den Fluginstrumenten Pitot-static, Gyros und Compass, bei der Druckkabine Pressure, Decompression, Oxygen und Hypoxia)
 - Am Handy: 3D-Bild oben, Inhalt darunter, Reiter unten fest
 - Farben und Schrift (Inter) wie die App, hell oder dunkel nach Einstellung des Geräts
+- Lektionen «Schritt für Schritt» (gewählt von Dejan am 14.12.2026): Liste mit Fortschritt, Häkchen und «Continue»; jede Lektion in Schritten Watch · Try it · Exam tip · Question, «‹ Back» und «Next» fest unten (am Handy während der Lektion anstelle der Reiter), Marken auf der Zeitleiste für die Zeitsprünge der Lektion, die gewählte Einstellung in «Try it» mit Haken. Baustein `Rahmen.lessons()` in `gemeinsam/rahmen.js` (Beschreibung dort). Das Wettersystem behält seine Schritte und das Quiz, im selben Aussehen. Der Fortschritt bleibt im Browser (localStorage `ar-lessons:<modell>`).
 
 Der Rahmen liegt in `gemeinsam/` (`rahmen.css`, `rahmen.js`, Vorlage der Kopfzeile in `kopf.html`) und wird beim Bauen in jede Seite eingesetzt.
 
@@ -201,6 +202,8 @@ python3 e195-e2/src/assemble.py e195-e2/index.html
 ```
 
 fügt alles zu `e195-e2/index.html` zusammen.
+
+Achtung: Die Quellen in `src/` sind nicht mehr auf dem Stand von `index.html`; massgebend ist `index.html`. Änderungen am gemeinsamen Rahmen dort von Hand übernehmen (den eingesetzten Inhalt von `rahmen.css` und `rahmen.js` gegen den neuen austauschen).
 
 ### Hinweis
 

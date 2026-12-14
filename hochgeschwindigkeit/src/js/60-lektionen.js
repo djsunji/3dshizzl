@@ -165,23 +165,16 @@ const LESSONS = [
 ];
 const lessonItems = LESSONS.filter(l => !l.g);
 let curLes = -1;
+let LES = null;
 function buildLessons() {
-  let i = 0;
-  $('#lessons').innerHTML = LESSONS.map(l => l.g ? `<p class="lgrp">${l.g}</p>` : (() => { const k = i++; return `<div class="lc" data-l="${k}"><button type="button" aria-expanded="false"><span class="n">${k + 1}</span><span><b>${l.t}</b><small>${l.s}</small></span></button><div class="lb">${l.b}${l.acts ? `<div class="acts">${l.acts.map(([v, n]) => `<button type="button" class="btn" data-go="${v}">${n}</button>`).join('')}</div>` : ''}${l.x ? `<div class="ar-exam"><b>Exam tip</b> ${l.x}</div>` : ''}${l.q ? `<div class="quiz"><p class="q">${l.q.q}</p>${l.q.a.map((a, j) => `<button type="button" data-j="${j}">${a}</button>`).join('')}<p class="why"></p></div>` : ''}</div></div>`; })()).join('');
-  $$('.lc>button').forEach(b => b.addEventListener('click', () => { const k = +b.parentNode.dataset.l; openLesson(curLes === k ? -1 : k); }));
-  $$('.lc [data-go]').forEach(b => b.addEventListener('click', () => act(b.dataset.go)));
-  // Antworten gemischt anzeigen (die richtige ist im Text immer die erste)
-  $$('.quiz').forEach((q, qi) => { const Q = lessonItems[+q.closest('.lc').dataset.l].q, bs = [...q.querySelectorAll('button')], why = q.querySelector('.why'), rot = (qi * 3 + 1) % bs.length;
-    bs.slice(rot).concat(bs.slice(0, rot)).forEach(b => q.insertBefore(b, why));
-    bs.forEach(b => b.addEventListener('click', () => { const j = +b.dataset.j;
-      bs.forEach(x => { x.disabled = true; const jj = +x.dataset.j; if (jj === Q.c) x.classList.add('ok'); else if (jj === j) x.classList.add('bad'); });
-      q.querySelector('.why').innerHTML = (j === Q.c ? '<b>Right.</b> ' : '<b>Not quite.</b> ') + Q.why; })); });
+  // Lektionen «Schritt für Schritt» im gemeinsamen Rahmen (Dejan, 13.12.2026): Liste mit Fortschritt, Schritte, Back/Next
+  LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'hochgeschwindigkeit', open: setupLesson, act });
 }
 // Werte, die eine Lektion setzen kann (der Rest bleibt)
 const LES_KEYS = ['M', 'ft', 'dT', 'run', 'sM', 'aoa', 'foil', 'press', 'trim', 'vg', 'wM', 'lam', 'lowspd', 'bM', 'bft', 'mass', 'bank', 'cg'];
-function openLesson(k) {
+// stellt das Modell für Lektion k ein (die Anzeige macht Rahmen.lessons)
+function setupLesson(k) {
   curLes = k;
-  $$('.lc').forEach(c => { const on = +c.dataset.l === k; c.classList.toggle('on', on); c.querySelector('button').setAttribute('aria-expanded', on); });
   if (k < 0) return;
   const s = lessonItems[k].set || {};
   if (s.mode === 'shock') { S.press = true; S.vg = false; S.trim = true; }
@@ -191,9 +184,9 @@ function openLesson(k) {
   setMode(s.mode, s.view || 'all');
   if (s.tab) Rahmen.show(s.tab);
   S.play = true; syncUi();
-  const card = document.querySelector(`.lc[data-l="${k}"]`);
-  if (card) requestAnimationFrame(() => card.scrollIntoView({ block: matchMedia('(max-width:820px)').matches ? 'start' : 'nearest', behavior: 'smooth' }));
 }
+// Lektion von aussen öffnen (Links, Prüfroboter); k < 0 zeigt die Liste
+function openLesson(k) { if (k < 0) LES.list(); else LES.open(k, 0); }
 // Knöpfe in den Lektionen: «tab:…», «view:…», «run:…», «gust:1» oder «Wert:Zahl» (stellt den Teil des Werts ein)
 const KEY_MODE = { M: 'mach', ft: 'mach', dT: 'mach', sM: 'shock', aoa: 'shock', foil: 'shock', press: 'shock', trim: 'shock', vg: 'shock', wM: 'sweep', lam: 'sweep', lowspd: 'sweep', bM: 'buffet', bft: 'buffet', mass: 'buffet', bank: 'buffet', cg: 'buffet' };
 function act(g) {

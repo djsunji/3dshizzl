@@ -861,37 +861,35 @@ const LESSONS = [
     set: { view: 'side', hi: ['LSZH', 'E', 'G'], cut: 'ns' },
     q: { q: 'For whom does the 250 kt limit apply in class C below FL100?', a: ['VFR flights only', 'IFR flights only', 'All flights'], c: 0, why: 'In class C, IFR flights are separated from all other traffic, so the limit applies only to VFR flights.' } },
   { t: 'A VFR flight under the TMA', s: 'Fricktal-Schupfart to Schaffhausen',
-    b: '<p>The VFR flight climbs out of class G into class E, cruises at 5000 ft below TMA 4B and then steps down with the TMA floors: below 3500 ft before TMA 2B, below 3000 ft under TMA 1. It never needs a clearance, because it never enters the TMA or a control zone.</p><p>Use <b>Play</b> or drag the slider in <b>Fly</b>; the panel at the top right shows what applies at every point.</p>',
+    w: '<p>The VFR flight climbs out of class G into class E, cruises at 5000 ft below TMA 4B and then steps down with the TMA floors: below 3500 ft before TMA 2B, below 3000 ft under TMA 1. It never needs a clearance, because it never enters the TMA or a control zone.</p>',
+    b: '<p>Use <b>Play</b> or drag the slider in <b>Fly</b>; the panel at the top right shows what applies at every point.</p>', acts: [['play', '▶ Play the flight'], ['tab:fly', 'Open Fly']],
     x: 'Plan the vertical profile with the chart: every TMA floor along the route is a ceiling for a VFR flight without clearance.',
     set: { view: 'route', flight: 'vfr', t: 'w4', tab: 'fly' },
     q: { q: 'A VFR flight without clearance approaches a TMA sector with a lower limit of 3500 ft. What must it do?', a: ['Be below 3500 ft before the boundary', 'Call the tower when crossing 3500 ft', 'Nothing, VFR flights may enter class C freely'], c: 0, why: 'Class C needs a clearance for VFR flights too. Without one, the TMA floor is your ceiling.' } },
   { t: 'An IFR departure', s: 'Runway 32: Tower, Departure, Swiss Radar',
     b: '<p>The IFR flight departs runway 32 with a clearance from <b>Zurich Tower</b>, is handed over to <b>Zurich Departure</b> and climbs through the TMA sectors to FL100, where <b>Swiss Radar</b> takes over. From take-off to cruise it stays in controlled airspace and is always separated from other IFR flights, in class C also from VFR.</p>',
     x: 'IFR in class E: clearance and radio. IFR in class G: no clearance, but radio.',
-    set: { view: 'route', flight: 'dep', t: 'w3', tab: 'fly' },
+    set: { view: 'route', flight: 'dep', t: 'w3', tab: 'fly' }, acts: [['play', '▶ Play the flight'], ['tab:fly', 'Open Fly']],
     q: { q: 'An IFR flight in class E needs …', a: ['a clearance and continuous radio', 'only a flight plan', 'nothing beyond the VMC minima'], c: 0, why: 'Class E is controlled airspace: IFR flights need an ATC clearance, continuous two-way radio and are separated from other IFR flights.' } },
   { t: 'An ILS approach', s: 'Runway 14 from the north-west',
     b: '<p>The arrival descends with <b>Swiss Radar</b>, enters the TMA below FL100 with <b>Zurich Arrival</b>, intercepts the localizer of runway 14 in TMA 1 and follows the 3° glide path into the control zone, where <b>Zurich Tower</b> clears it to land. The TMA sectors and the CTR are shaped so that the whole approach stays in controlled airspace.</p>',
     x: 'On a 3° glide path an aircraft descends about 300 ft per nautical mile (318 ft/NM).',
-    set: { view: 'route', flight: 'arr', t: 'w4', tab: 'fly' },
+    set: { view: 'route', flight: 'arr', t: 'w4', tab: 'fly' }, acts: [['play', '▶ Play the flight'], ['tab:fly', 'Open Fly']],
     q: { q: 'At 5 NM from the threshold on a 3° glide path, how high above the threshold is the aircraft?', a: ['About 1600 ft', 'About 1000 ft', 'About 3000 ft'], c: 0, why: '318 ft per NM × 5 NM ≈ 1600 ft above the threshold.' } },
 ];
 const lessonItems = LESSONS.filter(l => !l.g);
-let curLes = -1, lesHi = null;
-function buildLessons() {
-  let i = 0;
-  $('#lessons').innerHTML = LESSONS.map(l => l.g ? `<p class="lgrp">${l.g}</p>` : (() => { const k = i++; return `<div class="lc" data-l="${k}"><button type="button" aria-expanded="false"><span class="n">${k + 1}</span><span><b>${l.t}</b><small>${l.s}</small></span></button><div class="lb">${l.b}${l.x ? `<div class="ar-exam"><b>Exam tip</b> ${l.x}</div>` : ''}${l.q ? `<div class="quiz"><p class="q">${l.q.q}</p>${l.q.a.map((a, j) => `<button type="button" data-j="${j}">${a}</button>`).join('')}<p class="why"></p></div>` : ''}</div></div>`; })()).join('');
-  $$('.lc>button').forEach(b => b.addEventListener('click', () => { const k = +b.parentNode.dataset.l; openLesson(curLes === k ? -1 : k); }));
-  $$('.quiz').forEach(q => { const k = +q.closest('.lc').dataset.l, Q = lessonItems[k].q;
-    q.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const j = +b.dataset.j;
-      q.querySelectorAll('button').forEach(x => { x.disabled = true; const jj = +x.dataset.j; if (jj === Q.c) x.classList.add('ok'); else if (jj === j) x.classList.add('bad'); });
-      q.querySelector('.why').innerHTML = (j === Q.c ? '<b>Right.</b> ' : '<b>Not quite.</b> ') + Q.why; })); });
-  const slot = $('#clsInLesson'); if (slot) slot.innerHTML = classTable();
+let curLes = -1, lesHi = null, LES = null;
+/* Lektionen «Schritt für Schritt» aus dem gemeinsamen Rahmen: Watch · Try it · Exam tip · Question */
+function lesAct(g) {
+  if (g.startsWith('tab:')) Rahmen.show(g.slice(4), true);
+  else if (g === 'play') { if (!fl.play) $('#playBtn').click(); }
 }
-function openLesson(k) {
+function buildLessons() {
+  LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'luftraum', open: setupLesson, act: lesAct,
+    after: () => { const slot = $('#clsInLesson'); if (slot) slot.innerHTML = classTable(); } });
+}
+function setupLesson(k) {
   curLes = k;
-  $$('.lc').forEach(c => { const on = +c.dataset.l === k; c.classList.toggle('on', on); c.querySelector('button').setAttribute('aria-expanded', on); });
-  if (k < 0) return;
   const s = lessonItems[k].set || {};
   select(null);
   VIRT.UP.on = !!s.upper; $('#upperBtn').checked = !!s.upper;
@@ -901,9 +899,8 @@ function openLesson(k) {
   if (s.flight && s.hi) lesHi = s.hi;
   hiOnly(s.hi);
   if (s.view) go(s.view, s.cam);
-  if (s.tab) Rahmen.show(s.tab, true);
-  const card = document.querySelector(`.lc[data-l="${k}"]`); if (card && !matchMedia('(max-width:820px)').matches) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
+function openLesson(k) { if (k < 0) LES.list(); else LES.open(k, 0); }
 
 /* ---------- Info ---------- */
 function buildInfo() {

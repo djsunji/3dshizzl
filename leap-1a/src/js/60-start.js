@@ -2,6 +2,7 @@
 if (TOUCH) $('hint').textContent = 'One finger rotates, two fingers zoom and pan. Tap a part for details.';
 setTimeout(() => { if (hintBox) { hintBox = null; dirty = true; } $('hint').classList.add('gone'); }, 14000);
 Rahmen.init({ onLayout: resize });
+buildLessons();
 resize();
 renderInfo();
 runPreset(PRESETS[0], 0);

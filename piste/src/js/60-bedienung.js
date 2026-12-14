@@ -184,23 +184,25 @@ const LESSONS=[
  {t:'Taxiway lights and stop bar',p:'Taxiway lights guide you between runway and apron. At the holding position they protect the runway in low visibility.',
   pts:['Centreline: green; green/yellow on an exit taxiway up to the holding position.','Edge: blue, visible all round.','Stop bar: red lights across the taxiway. Never cross a lit stop bar.','Runway guard lights: yellow, flashing alternately.'],
   look:'Tap a red stop bar light and a yellow runway guard light.',cat:'cat3',ver:'icao23',mode:'night',only:BASE.concat(RWYL,['t_surf','t_cl','t_edge','t_stop','t_rgl','t_sign']),cam:[[TX-170,55,300],[TX,0,60],45]}];
-let curL=-1;
-function renderLessons(){$('#lessons').innerHTML=LESSONS.map((l,i)=>`<button type="button" class="lc${i===curL?' on':''}" data-l="${i}" aria-expanded="${i===curL}"><span class="n">${i+1}</span><b>${l.t}</b><p>${l.p}</p><ul>${l.pts.map(x=>`<li>${x}</li>`).join('')}</ul><span class="look">Try it: ${l.look}</span></button>`).join('')}
-function lesson(i){const l=LESSONS[i];curL=i;renderLessons();
+let curL=-1,LES=null;
+/* Lektionen «Schritt für Schritt» aus dem gemeinsamen Rahmen: Watch (Erklärung) · Try it (selbst ausprobieren) */
+function buildLessons(){LES=Rahmen.lessons({el:'#lessons',key:'piste',open:lesson,act:()=>{},
+ items:LESSONS.map(l=>({t:l.t,w:`<p>${l.p}</p><ul>${l.pts.map(x=>`<li>${x}</li>`).join('')}</ul>`,b:`<p>${l.look}</p>`}))})}
+function lesson(i){const l=LESSONS[i];curL=i;
  let ch=false;if(l.cat&&st.cat!==l.cat){st.cat=l.cat;ch=true}if(l.ver&&st.ver[st.cat]!==l.ver){st.ver[st.cat]=l.ver;ch=true}if(st.rlls){st.rlls=false;ch=true}if(ch)sysChanged();
  if(l.mode&&st.mode!==l.mode){setMode(l.mode);try{localStorage.setItem('rwy3d-t',l.mode)}catch(e){}}
  ALL.forEach(([id])=>setVis(id,l.only.includes(id)));save();
  if(l.fly)flyTo(l.fly);else if(l.cam){curV=-1;markV();const [p,g,f]=l.cam;tw={p0:cam.position.clone(),g0:ctl.target.clone(),p1:new T.Vector3(...p),g1:new T.Vector3(...g),f0:cam.fov,f1:f,k:RM?1:0}}else go(l.view)}
-$('#lessons').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b&&+b.dataset.l!==curL)lesson(+b.dataset.l)});
 
 /* Start */
 try{const w=+localStorage.getItem('rwy3d-w');if(w===60)st.W=60;const m=localStorage.getItem('rwy3d-t');if(MODES[m])st.mode=m;
  const y=JSON.parse(localStorage.getItem('rwy3d-sys')||'null');if(y){if(CATS[y.cat])st.cat=y.cat;if(y.ver)for(const c in CATS)if(CATS[c].v.includes(y.ver[c]))st.ver[c]=y.ver[c];st.rlls=!!y.rlls}
  if(localStorage.getItem('rwy3d-real')==='0')st.real=false}catch(e){}
 document.querySelectorAll('#wsel .btn').forEach(x=>x.classList.toggle('on',+x.dataset.w===st.W));
-renderPanel();renderLessons();renderSys();setReal(st.real);updTitle();setMode(st.mode);
+renderPanel();renderSys();setReal(st.real);updTitle();setMode(st.mode);
 try{setExpl(localStorage.getItem('rwy3d-expl')==='1')}catch(e){}
 Rahmen.init({onLayout:size});
+buildLessons();
 size();
 {const [p,g,f]=VIEWS[0][1]();cam.position.set(...p);ctl.target.set(...g);cam.fov=f;ctl.update();markV()}
 /*TEST*/
