@@ -419,7 +419,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   #hud td{padding:2px 0 2px 4px}
   #hud canvas{margin-top:2px}
   #hud .cap{display:none}
-  #hud tr.mi,#hud canvas{display:none}
+  #hud tr.mi{display:none}
   #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px 8px 3px 3px;border-radius:13px;gap:4px}
   #timebar button{min-height:30px;min-width:30px}
   #timebar .sec{display:none}
@@ -3067,7 +3067,7 @@ function camPose(id) {
   if (id === 'nd') return facing(CK.disp.ndL, 0.5);
   if (id === 'eicas') return facing(CK.disp.mfdR, 0.5);
   if (id === 'gp') return facing(CK.gpm, 0.62);
-  if (id === 'mcdu') { const c = wpos(CK.mcdu[0]).add(wpos(CK.mcdu[1])).multiplyScalar(0.5), n = wdir(CK.mcdu[0]); return { t: c, p: c.clone().addScaledVector(n, ph ? 0.85 : 0.62).add(V(0.12, 0, 0)) }; }
+  if (id === 'mcdu') { const c = ph ? wpos(CK.mcdu[0]) : wpos(CK.mcdu[0]).add(wpos(CK.mcdu[1])).multiplyScalar(0.5), n = wdir(CK.mcdu[0]); return { t: c, p: c.clone().addScaledVector(n, ph ? 0.42 : 0.62).add(V(0.12, 0, 0)) }; }
   if (id === 'sensors') return { t: PW(3.4, 2.9, 0), p: PW(-0.6, 4.1, ph ? -6.8 : -5.4) };
   if (id === 'ebay') return { t: PW(3.6, 2.8, 0), p: PW(6.5, 4.6, -6.5) };
   if (id === 'gate') return { t: V(0, 7, 0), p: ph ? V(-76, 20, 8) : V(-58, 16, 6) };   // von Westen: Norden zeigt nach links
