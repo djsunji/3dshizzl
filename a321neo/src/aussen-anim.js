@@ -1,0 +1,66 @@
+/* ====================== AUSSENMODELL: Lage, Bewegung und Schnittstelle für die anderen Seiten ======================
+   Rahmen wie bei der E195-Seite, damit die Seiten gleich rechnen können: Nase nach +x, y nach oben mit 0 = Radunterkante,
+   rechter Flügel +z; Weltpunkt x = OX − Station (m ab der Radomspitze). Rumpfmitte 3,82 m über dem Boden. */
+const OX = 21.0, CY = -GY;
+const ROOT = new T.Group(); root.rotation.y = PI; root.position.set(OX, CY, 0); ROOT.add(root);
+/* Triebwerke: innere Baugruppen (Verdichter, Brennkammer, Turbinen, Anbaugeräte) bleiben weg, von aussen sieht man nur Gondel, Fan und Düse */
+ENG.forEach(E => E.comps.forEach(ec => { if (ec.inner && ec.g.parent) ec.g.parent.remove(ec.g); }));
+if (opts.shadow !== false) root.traverse(o => { if (o.isMesh && !(o.material && o.material.transparent)) { o.castShadow = true; } });
+livMats(LIVS[LIVI]);
+const CONF = [[0, 0, '0'], [18, 0, '1'], [18, 10, '1+F'], [22, 14, '2'], [22, 21, '3'], [27, 25, 'FULL']];
+const A = { gear: 1, slat: 0, flap: 0, sb: 0, gs: 0, roll: 0, pitch: 0, yaw: 0, ths: 0, ang1: 0, door: 0 };
+function applyAnim() {
+  ANIM.slats.forEach(p => { const k = A.slat / 27, ch = W.ch(Math.abs(p.A.z)); setPivot(p, A.slat * D2R * p.side, V(-0.05 * ch * k, -0.028 * ch * k, 0)); });
+  ANIM.flaps.forEach(p => { const k = A.flap / 25; setPivot(p, -A.flap * D2R * p.side, V(0.8 * p.cf * k, -0.1 * p.cf * k, 0)); });
+  ANIM.tabs.forEach(p => { const e = Math.max(0, A.flap - 10) / 15 * 10; setPivot(p, -e * D2R * p.side); });
+  const droop = 5 * Math.min(1, A.flap / 10);
+  ANIM.ail.forEach(p => { const down = (p.side > 0 ? A.roll : -A.roll) * 25 + droop; setPivot(p, -down * D2R * p.side); });
+  ANIM.spoil.forEach(p => {
+    const up = p.side < 0 ? Math.max(0, A.roll) : Math.max(0, -A.roll); let a = 0;
+    if (p.n >= 2) a = Math.max(a, up * 35); if (p.n >= 2 && p.n <= 4) a = Math.max(a, A.sb * 40); a = Math.max(a, A.gs * 50);
+    setPivot(p, a * D2R * p.side);
+  });
+  ANIM.ths.forEach(p => setPivot(p, A.ths * D2R));
+  ANIM.elev.forEach(p => { const up = A.pitch > 0 ? A.pitch * 30 : A.pitch * 17; setPivot(p, up * D2R * p.side); });
+  ANIM.rud.forEach(p => setPivot(p, A.yaw * 25 * D2R));
+  poseGear(A.gear);
+  ENG.forEach(E => { E.comps.forEach(ec => { if (ec.spool === 1) ec.rot.rotation.x = -A.ang1; }); E.SPIN.forEach(o => { if (o.spool === 1) o.g.rotation.x = -A.ang1; }); });
+}
+applyAnim();
+/* pose({ gear: 0 … 1 (1 = ausgefahren), conf: 0 … 5 (auch gebrochen, wird zwischen den Stufen gemischt) oder flap/slat in Grad,
+          spoiler: 0 … 1 (Bodenspoiler), speedbrake: 0 … 1, roll/pitch/yaw: −1 … 1, ths: Grad, fan: Winkel des Fans in rad }) */
+function pose(o) {
+  if (o.gear != null) A.gear = clamp(o.gear, 0, 1);
+  if (o.conf != null) { const c = clamp(o.conf, 0, CONF.length - 1), i0 = Math.floor(c), i1 = Math.min(CONF.length - 1, i0 + 1), u = c - i0; A.slat = lerp(CONF[i0][0], CONF[i1][0], u); A.flap = lerp(CONF[i0][1], CONF[i1][1], u); }
+  if (o.flap != null) A.flap = o.flap; if (o.slat != null) A.slat = o.slat;
+  if (o.spoiler != null) A.gs = clamp(o.spoiler, 0, 1); if (o.speedbrake != null) A.sb = clamp(o.speedbrake, 0, 1);
+  if (o.roll != null) A.roll = clamp(o.roll, -1, 1); if (o.pitch != null) A.pitch = clamp(o.pitch, -1, 1); if (o.yaw != null) A.yaw = clamp(o.yaw, -1, 1);
+  if (o.ths != null) A.ths = o.ths; if (o.fan != null) A.ang1 = o.fan;
+  applyAnim();
+}
+/* ---- Schnittstelle wie beim früheren Aussenmodell der E195-E2, damit die Seiten ihre Stellbefehle behalten können:
+   surfs[i].piv.quaternion.setFromAxisAngle(surfs[i].axis, Winkel) mit den Vorzeichen der E195-Seite (Klappe sd·Grad, Vorflügel −sd·Grad,
+   Spoiler −sd·Grad, Höhenruder −sd·Grad für Hinterkante hoch, Seitenruder Grad), gearN.grp.rotation.z und gearM[i].grp.rotation.x
+   für das Fahrwerk (0 = ausgefahren, 92° bzw. 88° = eingefahren), FLAPS[Stufe] = [Name, Klappen in Grad, Vorflügel in Grad] ---- */
+const FLAPS = [['0', 0, 0], ['1', 0, 18], ['1+F', 10, 18], ['2', 14, 22], ['3', 21, 22], ['3', 21, 22], ['FULL', 25, 27]];
+const surfs = [], _ax = new T.Vector3(0, 0, 1);
+const surfDef = { flap: (d, sd) => { A.flap = Math.max(0, d * sd); }, slat: (d, sd) => { A.slat = Math.max(0, -d * sd); }, gs: (d, sd) => { A.gs = clamp(-d * sd / 55, 0, 1); }, mfs: (d, sd) => { A.sb = clamp(-d * sd / 40, 0, 1); },
+  elev: (d, sd) => { A.pitch = clamp(-d * sd / 25, -1, 1); }, rud: d => { A.yaw = clamp(d / 25, -1, 1); }, ail: (d, sd) => { if (sd > 0) A.roll = clamp(d / 25, -1, 1); } };
+Object.keys(surfDef).forEach(type => [1, -1].forEach(sd => { if (type === 'rud' && sd < 0) return;
+  const set = a => { surfDef[type](a / D2R, sd); applyAnim(); };
+  surfs.push({ type, sd, axis: _ax, piv: { quaternion: { setFromAxisAngle: (ax, a) => set(a), identity: () => set(0) } } }); }));
+const gearSet = g => { g = clamp(g, 0, 1); if (Math.abs(g - A.gear) > 1e-5) { A.gear = g; applyAnim(); } };
+const gearN = { grp: { rotation: { get z() { return (1 - A.gear) * 92 * D2R; }, set z(v) { gearSet(1 - Math.abs(v) / (92 * D2R)); } } } };
+const gearM = [1, -1].map(sd => ({ sd, pv: { x: 0, y: 0, z: 0 }, grp: { position: { set() {} }, rotation: { get x() { return sd * (1 - A.gear) * 88 * D2R; }, set x(v) { gearSet(1 - Math.abs(v) / (88 * D2R)); } } } }));
+const allMats = []; root.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (allMats.indexOf(m) < 0) allMats.push(m); }); });
+const G = { skin: root, glow: new T.Group() }; ROOT.add(G.glow);
+/* Fans: Drehkörper je Triebwerk (Drehung um die x-Achse des Triebwerks) */
+const fans = ENG.map(E => ({ left: E.side > 0, set: a => { E.comps.forEach(ec => { if (ec.spool === 1) ec.rot.rotation.x = -a; }); E.SPIN.forEach(o => { if (o.spool === 1) o.g.rotation.x = -a; }); } }));
+/* Punkt des Modells (Station x ab der Radomspitze, Höhe über der Rumpfmitte, z nach links) im Rahmen von ROOT */
+const P = (x, y, z) => new T.Vector3(OX - x, CY + y, -z);
+return {
+  ROOT, root, OX, CY, LEN, P, pose, state: A, CONF, comps, byId, ANIM, ENG, fans,
+  surfs, gearN, gearM, braces: [], ngDoors: [], FLAPS, G, allMats, M: {}, st: {},
+  /* Masse für die Seiten: Spannweite, Höhe, Triebwerksachse (Station der Fan-Ebene, Höhe über Boden, Abstand von der Mitte), Hauptfahrwerk, Flügel */
+  DIM: { len: LEN, span: 35.80, height: 11.76, fus: 4.14, noseY: CY + NTIP, eng: { x: XE, y: CY + YE, z: ZE, r: 1.30 }, mlg: { x: 21.97, z: 3.37 }, nlg: { x: 5.07 }, wing: W, mac: { c: 4.30, xle: 19.53 } }
+};

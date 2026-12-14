@@ -99,7 +99,7 @@ const TRAFFIC = [
   { id: 'c172', cs: 'HB-CQA', type: 'Cessna 172', kind: 'cessna', ms: false, code: '7000', at: orbit(9.5, -19, 2.4, ft(4500), 100, 0.6) },
   { id: 'gld', cs: 'Glider', type: 'Glider', kind: 'glider', ms: false, code: null, at: orbit(-24, 26, 0.45, ft(5500), 50, 0) },
   { id: 'heli', cs: 'HBZKA', type: 'Helicopter', kind: 'heli', ms: true, code: '7000', heli: true, at: null },
-  { id: 'own', cs: 'RDY195', type: 'Embraer E195-E2', kind: 'e195', ms: true, code: '4721', own: true, at: null },
+  { id: 'own', cs: 'RDY321', type: 'Airbus A321neo', kind: 'e195', ms: true, code: '4721', own: true, at: null },
 ];
 const TG = Object.fromEntries(TRAFFIC.map(a => [a.id, a]));
 // Helikopter: im Linthtal bei Mollis hin und her, in fester Höhe über dem Boden

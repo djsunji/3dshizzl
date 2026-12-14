@@ -46,7 +46,7 @@ function updLabelText() {
   let t;
   if (S.sc === 'tcas') {
     const I = RUN.I, it = cur.it, ra = st.ra ? 'RA ' + raShort(st.ra).toLowerCase() : st.ta ? 'TA' : st.coc ? 'clear of conflict' : 'TCAS: TA/RA';
-    t = `Our E195-E2<small>${lvl(o.h)} · ${ra}</small>`;
+    t = `Our A321neo<small>${lvl(o.h)} · ${ra}</small>`;
     const what = I.tcas ? 'TCAS, ' + I.xp : I.xp ? (I.alt ? 'no TCAS, ' + I.xp : 'Mode A only') : 'no transponder';
     const sub = I.tcas && st.ira ? 'RA ' + raShort(st.ira).toLowerCase() : I.alt ? relTxt(it.h - o.h) : I.xp ? 'TCAS cannot see its altitude' : 'invisible to TCAS';
     const it2 = `${I.short} · ${what}<small>${sub}</small>`;
@@ -59,10 +59,10 @@ function updLabelText() {
     if (c) { const bad = c.dh < ft(300); const h = `Closest point<small>${fmt(Math.round(ftOf(c.dh) / 10) * 10)} ft and ${f1(c.dr / NM)} NM apart${bad ? ' · near collision' : ''}</small>`; if (cpaLb.d.innerHTML !== h) cpaLb.d.innerHTML = h; cpaLb.d.style.setProperty('--c', bad ? '#e0364b' : '#16a34a'); }
   } else if (S.sc === 'mtn') {
     const a = st.a === 2 ? 'TERRAIN, PULL UP' : st.a === 1 ? 'CAUTION TERRAIN' : 'no alert';
-    t = `Our E195-E2<small>${lvl(o.h)} · ${fmt(st.ra)} ft above the ground · ${a}</small>`;
+    t = `Our A321neo<small>${lvl(o.h)} · ${fmt(st.ra)} ft above the ground · ${a}</small>`;
   } else {
     const g = o.g > 0.5 ? 'gear down' : 'gear up';
-    t = `Our E195-E2<small>${fmt(st.ra)} ft above the ground · ${g}${st.a ? ' · ' + st.a : ''}</small>`;
+    t = `Our A321neo<small>${fmt(st.ra)} ft above the ground · ${g}${st.a ? ' · ' + st.a : ''}</small>`;
     const r = `Zurich runway ${RUN.rw && S.gv === 'dontsink' ? '28' : '14'}`; if (rwyL.d.innerHTML !== r) rwyL.d.innerHTML = r;
   }
   if (ownL.d.innerHTML !== t) ownL.d.innerHTML = t;

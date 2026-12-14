@@ -13,7 +13,7 @@ const LESSONS = [
     set: { view: 'all', hud: 'gnd', ppiR: 60, wxDim: 1 },
     b: `<p>The radar sends the next pulse only when the echoes of the last one can be back. The number of pulses per second is the <b>pulse repetition frequency (PRF)</b>.</p>
 <ul><li>Maximum unambiguous range = c ÷ (2 × PRF). At 1000 pulses per second: 150 km or 81 NM.</li><li>An echo from further away arrives after the next pulse has left. The radar shows it far too close: a <b>second-trace echo</b>.</li><li>A long range needs a low PRF. A high PRF gives more hits on each aircraft and suits short ranges.</li><li>The pulse length sets the shortest range and how close two aircraft one behind the other may be: half the pulse length (1 µs gives 150 m).</li></ul>
-<p>Raise the PRF to 3000: the orange ring shows the new maximum range, and our E195 far in the west appears as an orange cross much too close.</p>`,
+<p>Raise the PRF to 3000: the orange ring shows the new maximum range, and our A321 far in the west appears as an orange cross much too close.</p>`,
     acts: [['prf:3000', 'PRF 3000 (max. 27 NM)'], ['prf:1000', 'PRF 1000 (max. 81 NM)'], ['tab:ground', 'Open the radar screen']],
     x: 'Maximum range in NM ≈ 81,000 ÷ PRF. Half the PRF doubles the range.',
     q: { q: 'A radar has a PRF of 500 pulses per second. What is its maximum unambiguous range?', a: ['About 81 NM', 'About 162 NM', 'About 300 NM', 'About 40 NM'], c: 1, why: 'c ÷ (2 × PRF) = 300,000 km/s ÷ 1000 per second = 300 km, about 162 NM.' } },
@@ -43,7 +43,7 @@ const LESSONS = [
   { t: 'Mode S', s: 'Selective calls with a 24-bit address',
     set: { view: 'all', hud: 'gnd', ppiR: 40, wxDim: 1 },
     b: `<p>With Mode S every aircraft has its own <b>24-bit address</b>, about 16 million in all. The radar calls one aircraft at a time, so the replies of aircraft close together no longer overlap (garbling).</p>
-<ul><li>The aircraft identification appears on the screen: SWR28K, EZS91T, RDY195.</li><li><b>Elementary surveillance (ELS)</b>: address, aircraft identification, pressure altitude and flight status.</li><li><b>Enhanced surveillance (EHS)</b> adds data such as selected altitude, heading, speeds and vertical rate.</li><li>The Cessna has only Mode A and C: the screen shows its code 7000.</li><li>ACAS (TCAS) also uses the replies of Mode S and Mode C transponders.</li></ul>`,
+<ul><li>The aircraft identification appears on the screen: SWR28K, EZS91T, RDY321.</li><li><b>Elementary surveillance (ELS)</b>: address, aircraft identification, pressure altitude and flight status.</li><li><b>Enhanced surveillance (EHS)</b> adds data such as selected altitude, heading, speeds and vertical rate.</li><li>The Cessna has only Mode A and C: the screen shows its code 7000.</li><li>ACAS (TCAS) also uses the replies of Mode S and Mode C transponders.</li></ul>`,
     acts: [['tab:ground', 'Open the radar screen']],
     x: 'Mode S = selective interrogation with a unique 24-bit address plus a data link. It reduces garbling and the load on the frequencies.',
     q: { q: 'What does Mode S add to Mode A and C?', a: ['A unique 24-bit address and selective interrogation', 'The height above the ground', 'A second frequency for the reply', 'Weather on the radar screen'], c: 0, why: 'Each Mode S transponder has its own address, so the ground station can interrogate one aircraft at a time and read data from it.' } },
@@ -57,7 +57,7 @@ const LESSONS = [
   { g: 'Weather radar in the aircraft' },
   { t: 'The weather radar in the nose', s: 'X band, colours and what reflects',
     set: { view: 'ac', hud: 'wx' },
-    b: `<p>In the nose of the E195-E2 sits a flat antenna that swings from side to side and sends pulses on about <b>9.3 GHz</b> (X band, wavelength 3.2 cm). Water drops reflect these waves; the bigger the drops, the stronger the echo.</p>
+    b: `<p>In the nose of the A321neo sits a flat antenna that swings from side to side and sends pulses on about <b>9.3 GHz</b> (X band, wavelength 3.2 cm). Water drops reflect these waves; the bigger the drops, the stronger the echo.</p>
 <ul><li>Colours: <b>green</b> light rain, <b>yellow</b> moderate, <b>red</b> heavy, <b>magenta</b> extreme rain or hail.</li><li><b>Wet hail</b> reflects best, then rain. Dry snow and ice crystals reflect very little. Cloud droplets and turbulence in clear air give no echo.</li><li>The beam of this radar is about 3.5° wide; a bigger antenna gives a narrower beam.</li></ul>
 <p>In 3D the beam fans out ahead of the aircraft; its middle shows the colours the radar paints.</p>`,
     acts: [['cores', 'Show the rain cores'], ['tab:wx', 'Open the weather radar']],
