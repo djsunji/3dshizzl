@@ -308,11 +308,8 @@ function syncUi() {
   $('#ktSl').value = S.kt; setOut('#ktOut', S.kt + ' kt'); $('#thrSl').value = Math.round(S.thr * 100); setOut('#thrOut', S.thr < 0.02 ? 'closed' : Math.round(S.thr * 100) + ' %');
   setOut('#hubCap', GOV_INTRO[S.hub]);
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
-  // Knöpfe in den Lektionen: was gerade zu sehen ist, ist markiert (Zeit-Sprünge und Reiter-Wechsel nicht)
-  $$('.lc [data-go]').forEach(b => { const [k, v] = b.dataset.go.split(':'), m = S.mode;
-    const on = k === 'view' ? S.view === v : k === 'sit' ? m === 'blade' && S.sit === v : k === 'pt' ? m === 'blade' && S.ptype === v : k === 'flat' ? m === 'blade' && S.flat === (v === '1') : k === 'sta' ? m === 'blade' && S.sta === v
-      : k === 'gov' ? m === 'gov' && S.gov === v : k === 'hub' ? m === 'gov' && S.hub === v : k === 'tp' ? m === 'tp' && S.tp === v : k === 'dir' ? m === 'fx' && S.dir === v : null;
-    if (on === null) b.removeAttribute('aria-pressed'); else b.setAttribute('aria-pressed', on); });
+  // Knöpfe in den Lektionen: was gerade zu sehen ist, ist markiert (lesActive in 60-lektionen.js)
+  if (LES) LES.refresh();
   $('#timebar').hidden = S.mode === 'blade'; tSl.max = runT() || 1; tSl.value = S.t; setOut('#tOut', Math.floor(S.t + 1e-6) + ' s');
   const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play');
   setOut('#hudT', S.mode === 'blade' ? (S.ptype === 'cs' ? 'Constant speed' : 'Fixed pitch') + ' · ' + { root: 'root', mid: 'middle', tip: 'tip' }[S.sta] : S.mode === 'gov' ? (S.hub === 'twin' ? 'Feathering hub' : 'Single-engine hub') : S.mode === 'tp' ? 'Turboprop · ' + TP_RUNS[S.tp].n : 'Take-off · ' + (S.dir === 'cw' ? 'clockwise' : 'anticlockwise'));

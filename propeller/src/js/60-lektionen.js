@@ -164,23 +164,20 @@ const LESSONS = [
     q: { q: 'A single-engine aircraft with an anticlockwise propeller (seen from behind) takes off. Which rudder will the pilot mostly need?', a: ['Left rudder', 'Right rudder', 'No rudder', 'Right rudder only at rotation'], c: 0, why: 'All effects are reversed with an anticlockwise propeller: the aircraft yaws right, so left rudder is needed.' } },
 ];
 const lessonItems = LESSONS.filter(l => !l.g);
-let curLes = -1;
+let curLes = -1, LES = null;
+/* Lektionen «Schritt für Schritt» aus dem gemeinsamen Rahmen: Watch · Try it · Exam tip · Question.
+   Knöpfe zeigen, was gerade zu sehen ist (lesActive, Dejan: Knöpfe sollen nicht «nichts tun»). */
 function buildLessons() {
-  let i = 0;
-  $('#lessons').innerHTML = LESSONS.map(l => l.g ? `<p class="lgrp">${l.g}</p>` : (() => { const k = i++; return `<div class="lc" data-l="${k}"><button type="button" aria-expanded="false"><span class="n">${k + 1}</span><span><b>${l.t}</b><small>${l.s}</small></span></button><div class="lb">${l.b}${l.acts ? `<div class="acts">${l.acts.map(([v, n]) => `<button type="button" class="btn" data-go="${v}">${n}</button>`).join('')}</div>` : ''}${l.x ? `<div class="ar-exam"><b>Exam tip</b> ${l.x}</div>` : ''}${l.q ? `<div class="quiz"><p class="q">${l.q.q}</p>${l.q.a.map((a, j) => `<button type="button" data-j="${j}">${a}</button>`).join('')}<p class="why"></p></div>` : ''}</div></div>`; })()).join('');
-  $$('.lc>button').forEach(b => b.addEventListener('click', () => { const k = +b.parentNode.dataset.l; openLesson(curLes === k ? -1 : k); }));
-  $$('.lc [data-go]').forEach(b => b.addEventListener('click', () => act(b.dataset.go)));
-  // Antworten gemischt anzeigen (die richtige ist im Text immer die erste)
-  $$('.quiz').forEach((q, qi) => { const Q = lessonItems[+q.closest('.lc').dataset.l].q, bs = [...q.querySelectorAll('button')], why = q.querySelector('.why'), rot = (qi * 3 + 1) % bs.length;
-    bs.slice(rot).concat(bs.slice(0, rot)).forEach(b => q.insertBefore(b, why));
-    bs.forEach(b => b.addEventListener('click', () => { const j = +b.dataset.j;
-      bs.forEach(x => { x.disabled = true; const jj = +x.dataset.j; if (jj === Q.c) x.classList.add('ok'); else if (jj === j) x.classList.add('bad'); });
-      q.querySelector('.why').innerHTML = (j === Q.c ? '<b>Right.</b> ' : '<b>Not quite.</b> ') + Q.why; })); });
+  LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'propeller', open: setupLesson, act, isActive: g => !!lesActive(g) });
 }
-function openLesson(k) {
+// Ist die Wahl eines Lektionsknopfs gerade zu sehen? null bei Zeit-Sprüngen und Reiter-Wechseln
+function lesActive(g) {
+  const [k, v] = g.split(':'), m = S.mode;
+  return k === 'view' ? S.view === v : k === 'sit' ? m === 'blade' && S.sit === v : k === 'pt' ? m === 'blade' && S.ptype === v : k === 'flat' ? m === 'blade' && S.flat === (v === '1') : k === 'sta' ? m === 'blade' && S.sta === v
+    : k === 'gov' ? m === 'gov' && S.gov === v : k === 'hub' ? m === 'gov' && S.hub === v : k === 'tp' ? m === 'tp' && S.tp === v : k === 'dir' ? m === 'fx' && S.dir === v : null;
+}
+function setupLesson(k) {
   curLes = k;
-  $$('.lc').forEach(c => { const on = +c.dataset.l === k; c.classList.toggle('on', on); c.querySelector('button').setAttribute('aria-expanded', on); });
-  if (k < 0) return;
   const s = lessonItems[k].set || {};
   for (const n of ['sit', 'ptype', 'flat', 'sta', 'gov', 'hub', 'tp', 'fx', 'dir']) if (s[n] !== undefined) S[n] = s[n];
   if (s.sit) { S.kt = SITS[s.sit].kt; S.thr = SITS[s.sit].thr; }
@@ -188,9 +185,8 @@ function openLesson(k) {
   S.spin = false;
   setMode(s.mode, s.t || 0, s.view || 'all');
   S.play = s.play !== 0; syncUi();
-  const card = document.querySelector(`.lc[data-l="${k}"]`);
-  if (card) requestAnimationFrame(() => card.scrollIntoView({ block: matchMedia('(max-width:820px)').matches ? 'start' : 'nearest', behavior: 'smooth' }));
 }
+function openLesson(k) { if (k < 0) LES.list(); else LES.open(k, 0); }
 // Knöpfe in den Lektionen und im Menü
 function act(g) {
   const [k, v] = g.split(':');
