@@ -95,6 +95,8 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
   .ar-views button{min-height:32px;padding:0 10px}
   .ar-only-m{display:initial}
   .ar-bare .ar-stage{position:relative;top:0;height:calc(100svh - var(--ar-head))}
+  .rl-quiz:not(.ar-bare):not(.bare) .ar-stage{height:24svh;min-height:150px}
+  .rl-quiz .ar-views{display:none}
   .ar-bare .ar-tabs{display:none}
   .ar-bare .ar{padding-bottom:0}
 }
@@ -152,6 +154,10 @@ html,body{overscroll-behavior:none}
 .rl-steps button.done i{background:var(--ar-good)}
 .rl-steps button[aria-current=step]{color:var(--ar-primary)}
 .rl-steps button[aria-current=step] i{background:var(--ar-primary)}
+.rl-steps:has(button:nth-child(8)){gap:4px}
+.rl-steps:has(button:nth-child(8)) button{font-size:11px;letter-spacing:-.2px}
+.rl-steps:has(button:nth-child(10)){gap:3px}
+.rl-steps:has(button:nth-child(10)) button{font-size:10px;letter-spacing:-.3px}
 .rl-body{font-size:14.5px;line-height:1.55;color:var(--ar-text)}
 .rl-body p{margin:10px 0 0}
 .rl-body ul{margin:10px 0 0;padding-left:20px;list-style:disc}
@@ -326,6 +332,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 :root[data-theme=dark] #stage{background:#0b1426}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
 /* Beschriftungen im Bild */
+@media(min-width:821px){.ar-tabs{gap:15px;padding:0 16px}}
 .lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
 .lbl.ac.own{background:#d6246e}
@@ -472,7 +479,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   <div id="labels"></div>
   <div id="load">Loading the aircraft …</div>
   <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
-  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan.</p>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. Keys: space play, ← → time, 1–5 views.</p>
   <div id="call" role="status" aria-live="polite"></div>
   <div id="hud"><div class="hh"><b id="hudT">Hydraulics</b></div><table id="hudTab"></table><p class="cap" id="hudCap"></p></div>
   <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="100" step="0.05" value="0" aria-label="Time in the situation"><output id="tOut">0:00</output></div>
@@ -714,7 +721,7 @@ window.Rahmen = (function () {
     }
     function cnt(ks) { return ks.filter(isDone).length; }
     function list() {
-      cur = -1; panel.classList.remove('rl-on'); body.classList.remove('rl-open'); clearMarks();
+      cur = -1; panel.classList.remove('rl-on'); body.classList.remove('rl-open'); quizMode(false); clearMarks();
       var n = items.length, d = cnt(items.map(function (_, k) { return k; }));
       var h = '<div class="rl"><div class="rl-sum">' + d + ' of ' + n + ' lessons done<span>' + Math.round(d / n * 100) + ' %</span></div><div class="rl-bar"><i style="width:' + (d / n * 100) + '%"></i></div>';
       var c = st.cur && items.findIndex(function (l, k) { return id(k) === st.cur.id; });
@@ -749,10 +756,14 @@ window.Rahmen = (function () {
       render(true);
       setTimeout(function () { marks(k); }, 120);
     }
+    // Question step: on the phone the 3D picture gets smaller, so the question and all answers fit (Dejan 14.12.2026:
+    // «das Quiz so, dass man schön alles anschauen kann»).
+    function quizMode(on) { if (body.classList.contains('rl-quiz') === on) return; body.classList.toggle('rl-quiz', on); layout(); }
     function grpName(k) { for (var i = 0; i < groups.length; i++) if (groups[i].ks.indexOf(k) >= 0) return groups[i].g; return ''; }
     function render(first) {
       var l = items[cur], S = steps[step];
       st.cur = { id: id(cur), step: step }; save();
+      quizMode(!!S.q);
       var h = '<div class="rl-scroll"><div class="rl-top"><button type="button" class="rl-back" data-x="list">‹ All lessons</button><span>Lesson ' + (cur + 1) + ' of ' + items.length + '</span></div>' +
         (grpName(cur) ? '<p class="rl-grp">' + grpName(cur) + '</p>' : '') + '<h2 class="rl-t">' + l.t + '</h2>' +
         '<nav class="rl-steps" aria-label="Steps">' + steps.map(function (x, i) { return '<button type="button" data-st="' + i + '" class="' + (i < step ? 'done' : '') + '"' + (i === step ? ' aria-current="step"' : '') + '><i></i>' + (i < step ? '✓ ' : '') + x.n + '</button>'; }).join('') + '</nav><div class="rl-body">';
@@ -2126,6 +2137,18 @@ const HBG = new T.Group(); ACF.add(HBG);
   pipe([P(21.75, 2.18, 0.3).toArray(), P(21.95, 2.22, 0.45).toArray(), P(22.15, 2.28, 0.55).toArray()], 0.022, E.S_.h2, HBG);
   for (const p of [HB.acmp1, HB.acmp2]) { const z = p === HB.acmp1 ? -0.62 : 0.62; pipe([P(23.45, 2.08, z).toArray(), P(23.3, 2.2, z).toArray(), P(23.2, 2.3, z).toArray()], 0.02, p === HB.acmp1 ? E.S_.h1 : E.S_.h2, HBG); }
 }
+// Schaugläser auf den drei Behältern: Füllstand je System (fällt beim Leck)
+HB.gauges = [];
+{
+  const glass = new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0, depthWrite: false });
+  [[-0.6, E.S_.h1], [0.6, E.S_.h2], [0, E.S_.h3]].forEach(([z, m]) => {
+    const g = new T.Group(); g.position.copy(P(22.6, 2.46, z)); HBG.add(g);
+    mesh(new T.CylinderGeometry(0.045, 0.045, 0.34, 16, 1, true), glass, g, [0, 0.17, 0]);
+    mesh(new T.CylinderGeometry(0.05, 0.05, 0.02, 16), M.chrome, g, [0, 0.35, 0]);
+    const f = new T.Group(); g.add(f); mesh(new T.CylinderGeometry(0.036, 0.036, 0.32, 14), m, f, [0, 0.16, 0]);
+    HB.gauges.push(f);
+  });
+}
 function setLamp(l, on, col) { l.material.color.set(on ? col || '#3ee07a' : '#334455'); }
 let hbSpin = 0;
 function placeHydBay(dt, s) {
@@ -2133,6 +2156,7 @@ function placeHydBay(dt, s) {
   hbSpin += dt;
   [HB.acmp1, HB.acmp2, HB.acmp3a, HB.acmp3b].forEach((p, i) => { const on = s ? s.acmp[i] : false; if (on) p.fan.rotation.x += dt * 25; setLamp(p.lamp, on); });
   if (s && s.ptu) HB.shaft.rotation.z += dt * 30;
+  HB.gauges.forEach((f, i) => { const q = s ? clamp(s.Q[i], 0.001, 1) : 1; f.scale.y = q; });
 }
 
 /* ---------- Triebwerke: Fans drehen ---------- */
@@ -2198,20 +2222,28 @@ function placeSurf(ail, ele, rud, spd) {
 const TANKS = {};
 E.G.fuel.traverse(o => {
   if (!o.isMesh || (o.userData.pid !== 'tankL' && o.userData.pid !== 'tankR')) return;
-  const side = o.userData.pid === 'tankL' ? -1 : 1, plane = new T.Plane(V(0, -1, 0), 0);
-  const m = o.material.clone(); m.clippingPlanes = [plane]; m.opacity = 0.62; m.side = T.DoubleSide; o.material = m;
-  const ghost = new T.Mesh(o.geometry, new T.MeshBasicMaterial({ color: lin('#f4c20d'), transparent: true, opacity: 0.07, depthWrite: false, side: T.DoubleSide }));
+  // Schnitt quer zur Spannweite: wegen der V-Stellung liegt der Rest innen, aussen wird der Tank zuerst leer
+  const side = o.userData.pid === 'tankL' ? -1 : 1, plane = new T.Plane(V(0, 0, -side), 0);
+  const m = o.material.clone(); m.clippingPlanes = [plane]; m.opacity = 0.78; m.side = T.DoubleSide;
+  m.color.set('#ffa600'); m.opacity = 0.88; if (m.emissive) { m.emissive.set('#e08600'); m.emissiveIntensity = 0.75; } o.material = m;
+  const ghost = new T.Mesh(o.geometry, new T.MeshBasicMaterial({ color: lin('#f4c20d'), transparent: true, opacity: 0.035, depthWrite: false, side: T.DoubleSide }));
   o.parent.add(ghost); ghost.position.copy(o.position); ghost.quaternion.copy(o.quaternion);
+  // Umriss des ganzen Tanks: so sieht man, wie viel leer ist
+  const edge = new T.LineSegments(new T.EdgesGeometry(o.geometry, 28), new T.LineBasicMaterial({ color: lin('#8f6200'), transparent: true, opacity: 0.8 }));
+  ghost.add(edge);
   const bb = new T.Box3().setFromObject(o);
   // Füllhöhe zu Anteil: Punkte im Tank zählen (einmal beim Start)
-  const pos = o.geometry.attributes.position, ys = []; for (let i = 0; i < pos.count; i++) ys.push(_v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).y); ys.sort((a, b) => a - b);
-  TANKS[side] = { mesh: o, plane, ghost, y0: bb.min.y, y1: bb.max.y, ys };
+  // Füllstand zu Spannweite: Querschnitt nimmt nach aussen ab, darum nach Fläche gewichtet (Sehne ~ linear kleiner)
+  const z0 = Math.min(Math.abs(bb.min.z), Math.abs(bb.max.z)), z1 = Math.max(Math.abs(bb.min.z), Math.abs(bb.max.z));
+  TANKS[side] = { mesh: o, plane, ghost, z0, z1 };
 });
 function placeTank(side, frac) {
   const t = TANKS[side]; if (!t) return;
-  // Anteil der Punkte unter der Höhe ≈ Anteil des Volumens (grob, die Tankhaut ist gleichmässig fein)
-  const i = clamp(Math.round(frac * (t.ys.length - 1)), 0, t.ys.length - 1), y = frac <= 0.001 ? t.y0 - 0.1 : frac >= 0.999 ? t.y1 + 0.1 : t.ys[i];
-  t.plane.constant = y;
+  // Volumen bis zur Stelle u (0 innen .. 1 aussen) bei Querschnitt ~ (1 - 0.7 u)²: numerisch umkehren
+  const vol = u => u - 0.7 * u * u + 0.1633 * u * u * u, tot = vol(1); let lo = 0, hi = 1;
+  for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (vol(m) / tot < frac) lo = m; else hi = m; }
+  const z = frac <= 0.001 ? t.z0 - 0.5 : frac >= 0.999 ? t.z1 + 0.5 : t.z0 + (t.z1 - t.z0) * lo;
+  t.plane.constant = z;
 }
 // Pumpen in den Sammelbehältern (zwei je Seite) und Crossfeed-Ventil in der Mitte
 const FP = { L: [], R: [] };
@@ -2304,6 +2336,46 @@ function placeSmoke(dt, amount) {
     const s = amount > 0.02 && p.r * 0.9 < amount ? 0.6 + p.u * 1.2 : 0; _sc.set(s, s, s); _m4.compose(_v, _q, _sc); SMOKE.im.setMatrixAt(i, _m4);
   });
   SMOKE.im.instanceMatrix.needsUpdate = true;
+}
+
+// Landung: Sprühwasser hinter den Rädern (nasse Piste) und Reifenrauch (Aufsetzen, blockiertes Rad)
+const SPRAY = puffs(420, '#f4f8fc', 0.15), TSMOKE = puffs(140, '#d9dce1', 0.15);
+SPRAY.im.material.opacity = 0.5; TSMOKE.im.material.opacity = 0.38;
+const _em = WHEELS.map(() => new T.Vector3());
+function placeSpray(dt, v, wet, smoke) {
+  WHEELS.forEach((w, i) => w.sp.getWorldPosition(_em[i]));
+  const vv = clamp(v / 130, 0, 1);
+  SPRAY.items.forEach((p, i) => {
+    const k = i % WHEELS.length, e = _em[k], nose = !WHEELS[k].main;
+    p.u += dt * (1.1 + vv * 2.2) * p.sp; if (p.u > 1) { p.u -= 1; p.r = Math.random(); p.a = Math.random() * TAU; }
+    const u = p.u, L = 3 + vv * 12, side = Math.sign(e.z - (nose ? 0 : 0)) || 1, up = (0.5 + wet * 1.6) * Math.sin(Math.min(u * 1.8, 1) * Math.PI / 2) * (1 - u * 0.45);
+    _v.set(e.x - u * L, 0.18 + up * (0.6 + 0.6 * vv), e.z + side * u * (0.7 + p.r * 1.8) + Math.sin(p.a) * 0.15);
+    const on = wet > 0.05 && v > 4 && p.r < (nose ? 0.6 : 1) * (0.5 + 0.5 * wet);
+    const sc = on ? (0.5 + u * 2.4) * (0.55 + vv * 0.8) * (0.7 + 0.5 * wet) : 0; _sc.set(sc, sc * 0.8, sc); _m4.compose(_v, _q, _sc); SPRAY.im.setMatrixAt(i, _m4);
+  });
+  SPRAY.im.instanceMatrix.needsUpdate = true;
+  TSMOKE.items.forEach((p, i) => {
+    const mains = WHEELS.map((w, j) => j).filter(j => WHEELS[j].main), e = _em[mains[i % mains.length]];
+    p.u += dt * 0.9 * p.sp; if (p.u > 1) { p.u -= 1; p.r = Math.random(); }
+    const u = p.u;
+    _v.set(e.x - u * (2 + vv * 6), 0.25 + u * 1.1, e.z + Math.sin(p.a + u * 3) * (0.2 + u * 0.6));
+    const sc = smoke > 0.02 && p.r < smoke ? 0.5 + u * 2.2 : 0; _sc.set(sc, sc, sc); _m4.compose(_v, _q, _sc); TSMOKE.im.setMatrixAt(i, _m4);
+  });
+  TSMOKE.im.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- Elektronikschacht: Schränke für die Busse, leuchten mit Strom ---------- */
+const RACKS = [], BATS = [];
+E.G.elec.traverse(o => {
+  if (!o.isMesh) return;
+  if (o.userData.pid === 'ebay') { const b = new T.Box3().setFromObject(o), sz = b.getSize(new T.Vector3()); if (sz.x < 0.6) { o.material = mStd('#4a3a66', { roughness: 0.55, emissive: '#b67cff', emissiveIntensity: 0 }); RACKS.push({ o, x: b.getCenter(new T.Vector3()).x, c: b.getCenter(new T.Vector3()) }); } else { o.material = o.material.clone(); o.material.opacity = 0.1; } }
+  if (o.userData.pid === 'bat') { o.material = mStd('#3d2a5c', { roughness: 0.5, emissive: '#ffb020', emissiveIntensity: 0 }); BATS.push(o); }
+});
+RACKS.sort((a, b) => b.x - a.x); // von vorne nach hinten
+const RACK_N = ['AC BUS 1', 'AC ESS', 'DC ESS', 'AC BUS 2'], RACK_K = ['ac1', 'acEss', 'dcEss', 'ac2'];
+function placeRacks(b, simT) {
+  RACKS.forEach((r, i) => { const on = !!(b && b[RACK_K[i]]); r.o.material.emissiveIntensity = on ? 0.95 + 0.12 * Math.sin(simT * 3 + i) : 0; r.o.material.color.set(on ? '#a37cf2' : '#2a2630'); });
+  const dis = !!(b && b.dcEss === 'bat'); BATS.forEach(o => { o.material.emissiveIntensity = dis ? 0.5 + 0.25 * Math.sin(simT * 4) : 0; });
 }
 
 /* ---------- Bodenstromgerät (GPU) mit Kabel zur Steckdose vorne rechts ---------- */
@@ -2880,9 +2952,9 @@ function camPose(id) {
   }
   if (m === 'fuel') {
     if (id === 'wing') return far(P(19.5, 2.5, -7), P(12.5, 7.5, -14.5));
-    if (id === 'xfeed') { const x = XV.g.position; return far(x.clone(), x.clone().add(V(5.2, -2.4, -2.2))); }
+    if (id === 'xfeed') { const x = XV.g.position; return far(x.clone(), x.clone().add(V(4.2, 3.4, -2.6))); }
     if (id === 'leak') return far(LEAK.p.clone().add(V(-2.5, -0.4, 0)), LEAK.p.clone().add(V(3.5, 0.8, -7)));
-    return far(P(18, 2.6, 0), P(9, 27, -5));
+    return far(P(19, 2.4, 0), P(31, 21, -0.5));
   }
   if (id === 'bottles') return far(P(35.7, 3.6, 0), P(32.2, 4.9, -3.6));
   if (id === 'apu') return far(P(38.6, 4.3, 0), P(34.8, 5.3, -4.8));
@@ -2906,6 +2978,7 @@ const and = (a, b) => () => a() && b();
 const ratPos = () => (E.ratProp ? E.ratProp.getWorldPosition(new T.Vector3()) : P(11.8, 1.6, 1.3));
 label('Hydraulic bay', 'reservoirs · accumulators', '#22b573', () => P(22.7, 2.75, 0), inMode('hyd'), 2);
 label('Electric pumps', 'ACMP 1 · 3A · 3B · 2', '#2f7bf6', () => P(23.62, 1.9, 0), and(inMode('hyd'), vw('bay')), 1);
+label('Reservoir sight glasses', 'quantity 1 · 3 · 2', '#22b573', () => P(22.6, 2.9, 0), and(inMode('hyd'), vw('bay')), 2);
 label('PTU', 'motor in 1, pump in 2', '#f2a516', () => P(21.75, 2.0, 0), and(inMode('hyd'), vw('bay', 'all')), 3);
 label('EDP 1', 'engine-driven pump', '#22b573', () => P(15.6, 0.85, -ZE), inMode('hyd'), 3);
 label('EDP 2', 'engine-driven pump', '#2f7bf6', () => P(15.6, 0.85, ZE), inMode('hyd'), 3);
@@ -2923,8 +2996,9 @@ label('Tyre', '180 psi', '#5a6b80', () => P(20.26, 0.4, -3.85), () => S.mode ===
 label('IDG 1', 'CSD + generator', '#b67cff', () => P(16.15, 0.8, -ZE), inMode('elec'), 1);
 label('IDG 2', 'CSD + generator', '#b67cff', () => P(16.15, 0.8, ZE), inMode('elec'), 2);
 label('APU generator', '', '#ef476f', () => P(38.7, 4.75, 0), inMode('elec'), 3);
-label('Electronics bay', 'buses, TRUs, inverter', '#b67cff', () => P(5.8, 3.0, 0), inMode('elec'), 2);
-label('Batteries', '2 × 24 V', '#7c4dbd', () => P(5.26, 2.15, 0.45), and(inMode('elec'), vw('ebay')), 1);
+label('Electronics bay', 'buses, TRUs, inverter', '#b67cff', () => P(5.8, 3.0, 0), and(inMode('elec'), vw('all', 'idg', 'apu', 'rat')), 2);
+RACKS.forEach((r, i) => label(RACK_N[i], '', '#b67cff', () => r.c.clone().add(V(0, 0.42, -0.1)), and(inMode('elec'), vw('ebay')), 2));
+label('Batteries', '2 × 24 V', '#ffb020', () => P(5.26, 2.3, 0.44), and(inMode('elec'), vw('ebay')), 1);
 label('Ground power', 'GPU, 115 V 400 Hz', '#e2b714', () => GPU.position.clone().add(V(0, 0.7, 0)), () => S.mode === 'elec' && GPU.visible, 2);
 label('Left wing tank', '', '#d39b00', () => E.wm(E.W[-1], 8, 0.42), inMode('fuel'), 2);
 label('Right wing tank', '', '#d39b00', () => E.wm(E.W[1], 8, 0.42), and(inMode('fuel'), vw('top')), 2);
@@ -3022,7 +3096,13 @@ $('#playBtn').addEventListener('click', togglePlay);
 $('#restartBtn').addEventListener('click', () => { setTime(0); S.play = true; syncUi(); });
 const tSl = $('#tSl');
 tSl.addEventListener('input', () => { S.play = false; setTime(+tSl.value); syncUi(); });
-document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|BUTTON|TEXTAREA|SELECT/.test(e.target.tagName)) { togglePlay(); e.preventDefault(); } });
+document.addEventListener('keydown', e => {
+  if (/INPUT|BUTTON|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === ' ') { togglePlay(); e.preventDefault(); return; }
+  // Pfeile: Zeit vor und zurück (ein Zwanzigstel des Ablaufs), Ziffern: Kameras
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { setTime(S.t + (e.key === 'ArrowRight' ? 1 : -1) * runT() / 20); syncUi(); e.preventDefault(); return; }
+  const n = +e.key; if (n >= 1 && n <= VIEWS[S.mode].length) go(VIEWS[S.mode][n - 1][0]);
+});
 function setOut(id, v) { const e = $(id); if (e.textContent !== v) e.textContent = v; }
 const press = (sel, on) => $$(sel).forEach(b => b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'));
 function syncUi() {
@@ -3076,7 +3156,7 @@ function placeAll(dt) {
   placeLocks(false, false);
   for (const k of ['h1', 'h2', 'h3', 'el', 'fuelL', 'fi']) live(k, 1);
   placeHydBay(dt, null); placeFuelParts(null); placeLeak(dt, false); placeLoops(false, false); placeBottles(false, false, false); placeSmoke(dt, 0);
-  placeBrakes(60, 0);
+  placeBrakes(60, 0); placeSpray(dt, 0, 0, 0); placeRacks(null, simT);
   if (m === 'hyd') {
     const onG = S.hyd === 'start'; ground = onG ? 'apron' : null; alt = S.hyd === 'eng2' ? 1500 : 35000;
     gearN = gearM = S.hyd === 'eng2' ? s.gear : onG ? 0 : 1; door = S.hyd === 'eng2' ? Math.sin(Math.PI * s.gear) : 0;
@@ -3092,6 +3172,9 @@ function placeAll(dt) {
       ground = 'rwy'; wet = S.rwy === 'dry' ? 0 : S.rwy === 'wet' ? 0.5 : 1; gearN = gearM = 0; alt = 0; n1 = n2 = 0.3;
       rollX = s.x; wM = s.W * KT; wN = s.V * KT; surf = [0, 0, 0, R.sm(S.t, 0.6, 1.2)];
       placeBrakes(s.Tb, s.p / 3000);
+      // Rauch: Räder drehen beim Aufsetzen erst hoch, oder ein Rad blockiert (nicht auf Wasser)
+      const smoke = s.V > 5 && !s.aqua && (s.burst || s.locked || s.V - s.W > 20) ? (s.burst ? 1 : 0.7) : 0;
+      placeSpray(dt, s.V, wet, smoke);
     } else {
       alt = 2500; gearN = s.n; gearM = s.m; door = s.door; wM = (s.spin || 0) * 75 * KT; wN = wM;
       live('h2', s.p2 / 3000); flowSet('h2', s.p2 > 300 && ((S.gear === 'up' && S.t > 1 && S.t < 9.5) || (S.gear === 'down' && S.t > 1 && S.t < 10)) ? 1 : 0, 1.3);
@@ -3107,6 +3190,7 @@ function placeAll(dt) {
     flowSet('bus', b.ac1 || b.ac2 ? 1 : 0, 1, fromApu); flowSet('ess', b.dcEss ? 1 : 0, 0.8);
     ratA = s.ratD || 0; apuOpen = s.apuN > 0.02 || S.elec === 'engines' ? 1 : 0;
     gpu = S.elec === 'ground'; GPU.cable.visible = !!s.src.gpu;
+    placeRacks(b, simT);
   } else if (m === 'fuel') {
     n1 = s.eng1 ? 0.88 : 0.12; n2 = s.eng2 ? 0.88 : 0.12;
     placeTank(-1, s.L / R.FUEL.cap); placeTank(1, s.R / R.FUEL.cap);

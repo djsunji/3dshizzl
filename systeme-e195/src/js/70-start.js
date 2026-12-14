@@ -67,9 +67,9 @@ function camPose(id) {
   }
   if (m === 'fuel') {
     if (id === 'wing') return far(P(19.5, 2.5, -7), P(12.5, 7.5, -14.5));
-    if (id === 'xfeed') { const x = XV.g.position; return far(x.clone(), x.clone().add(V(5.2, -2.4, -2.2))); }
+    if (id === 'xfeed') { const x = XV.g.position; return far(x.clone(), x.clone().add(V(4.2, 3.4, -2.6))); }
     if (id === 'leak') return far(LEAK.p.clone().add(V(-2.5, -0.4, 0)), LEAK.p.clone().add(V(3.5, 0.8, -7)));
-    return far(P(18, 2.6, 0), P(9, 27, -5));
+    return far(P(19, 2.4, 0), P(31, 21, -0.5));
   }
   if (id === 'bottles') return far(P(35.7, 3.6, 0), P(32.2, 4.9, -3.6));
   if (id === 'apu') return far(P(38.6, 4.3, 0), P(34.8, 5.3, -4.8));
@@ -93,6 +93,7 @@ const and = (a, b) => () => a() && b();
 const ratPos = () => (E.ratProp ? E.ratProp.getWorldPosition(new T.Vector3()) : P(11.8, 1.6, 1.3));
 label('Hydraulic bay', 'reservoirs · accumulators', '#22b573', () => P(22.7, 2.75, 0), inMode('hyd'), 2);
 label('Electric pumps', 'ACMP 1 · 3A · 3B · 2', '#2f7bf6', () => P(23.62, 1.9, 0), and(inMode('hyd'), vw('bay')), 1);
+label('Reservoir sight glasses', 'quantity 1 · 3 · 2', '#22b573', () => P(22.6, 2.9, 0), and(inMode('hyd'), vw('bay')), 2);
 label('PTU', 'motor in 1, pump in 2', '#f2a516', () => P(21.75, 2.0, 0), and(inMode('hyd'), vw('bay', 'all')), 3);
 label('EDP 1', 'engine-driven pump', '#22b573', () => P(15.6, 0.85, -ZE), inMode('hyd'), 3);
 label('EDP 2', 'engine-driven pump', '#2f7bf6', () => P(15.6, 0.85, ZE), inMode('hyd'), 3);
@@ -110,8 +111,9 @@ label('Tyre', '180 psi', '#5a6b80', () => P(20.26, 0.4, -3.85), () => S.mode ===
 label('IDG 1', 'CSD + generator', '#b67cff', () => P(16.15, 0.8, -ZE), inMode('elec'), 1);
 label('IDG 2', 'CSD + generator', '#b67cff', () => P(16.15, 0.8, ZE), inMode('elec'), 2);
 label('APU generator', '', '#ef476f', () => P(38.7, 4.75, 0), inMode('elec'), 3);
-label('Electronics bay', 'buses, TRUs, inverter', '#b67cff', () => P(5.8, 3.0, 0), inMode('elec'), 2);
-label('Batteries', '2 × 24 V', '#7c4dbd', () => P(5.26, 2.15, 0.45), and(inMode('elec'), vw('ebay')), 1);
+label('Electronics bay', 'buses, TRUs, inverter', '#b67cff', () => P(5.8, 3.0, 0), and(inMode('elec'), vw('all', 'idg', 'apu', 'rat')), 2);
+RACKS.forEach((r, i) => label(RACK_N[i], '', '#b67cff', () => r.c.clone().add(V(0, 0.42, -0.1)), and(inMode('elec'), vw('ebay')), 2));
+label('Batteries', '2 × 24 V', '#ffb020', () => P(5.26, 2.3, 0.44), and(inMode('elec'), vw('ebay')), 1);
 label('Ground power', 'GPU, 115 V 400 Hz', '#e2b714', () => GPU.position.clone().add(V(0, 0.7, 0)), () => S.mode === 'elec' && GPU.visible, 2);
 label('Left wing tank', '', '#d39b00', () => E.wm(E.W[-1], 8, 0.42), inMode('fuel'), 2);
 label('Right wing tank', '', '#d39b00', () => E.wm(E.W[1], 8, 0.42), and(inMode('fuel'), vw('top')), 2);
@@ -209,7 +211,13 @@ $('#playBtn').addEventListener('click', togglePlay);
 $('#restartBtn').addEventListener('click', () => { setTime(0); S.play = true; syncUi(); });
 const tSl = $('#tSl');
 tSl.addEventListener('input', () => { S.play = false; setTime(+tSl.value); syncUi(); });
-document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|BUTTON|TEXTAREA|SELECT/.test(e.target.tagName)) { togglePlay(); e.preventDefault(); } });
+document.addEventListener('keydown', e => {
+  if (/INPUT|BUTTON|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === ' ') { togglePlay(); e.preventDefault(); return; }
+  // Pfeile: Zeit vor und zurück (ein Zwanzigstel des Ablaufs), Ziffern: Kameras
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { setTime(S.t + (e.key === 'ArrowRight' ? 1 : -1) * runT() / 20); syncUi(); e.preventDefault(); return; }
+  const n = +e.key; if (n >= 1 && n <= VIEWS[S.mode].length) go(VIEWS[S.mode][n - 1][0]);
+});
 function setOut(id, v) { const e = $(id); if (e.textContent !== v) e.textContent = v; }
 const press = (sel, on) => $$(sel).forEach(b => b.setAttribute('aria-pressed', on(b) ? 'true' : 'false'));
 function syncUi() {
@@ -263,7 +271,7 @@ function placeAll(dt) {
   placeLocks(false, false);
   for (const k of ['h1', 'h2', 'h3', 'el', 'fuelL', 'fi']) live(k, 1);
   placeHydBay(dt, null); placeFuelParts(null); placeLeak(dt, false); placeLoops(false, false); placeBottles(false, false, false); placeSmoke(dt, 0);
-  placeBrakes(60, 0);
+  placeBrakes(60, 0); placeSpray(dt, 0, 0, 0); placeRacks(null, simT);
   if (m === 'hyd') {
     const onG = S.hyd === 'start'; ground = onG ? 'apron' : null; alt = S.hyd === 'eng2' ? 1500 : 35000;
     gearN = gearM = S.hyd === 'eng2' ? s.gear : onG ? 0 : 1; door = S.hyd === 'eng2' ? Math.sin(Math.PI * s.gear) : 0;
@@ -279,6 +287,9 @@ function placeAll(dt) {
       ground = 'rwy'; wet = S.rwy === 'dry' ? 0 : S.rwy === 'wet' ? 0.5 : 1; gearN = gearM = 0; alt = 0; n1 = n2 = 0.3;
       rollX = s.x; wM = s.W * KT; wN = s.V * KT; surf = [0, 0, 0, R.sm(S.t, 0.6, 1.2)];
       placeBrakes(s.Tb, s.p / 3000);
+      // Rauch: Räder drehen beim Aufsetzen erst hoch, oder ein Rad blockiert (nicht auf Wasser)
+      const smoke = s.V > 5 && !s.aqua && (s.burst || s.locked || s.V - s.W > 20) ? (s.burst ? 1 : 0.7) : 0;
+      placeSpray(dt, s.V, wet, smoke);
     } else {
       alt = 2500; gearN = s.n; gearM = s.m; door = s.door; wM = (s.spin || 0) * 75 * KT; wN = wM;
       live('h2', s.p2 / 3000); flowSet('h2', s.p2 > 300 && ((S.gear === 'up' && S.t > 1 && S.t < 9.5) || (S.gear === 'down' && S.t > 1 && S.t < 10)) ? 1 : 0, 1.3);
@@ -294,6 +305,7 @@ function placeAll(dt) {
     flowSet('bus', b.ac1 || b.ac2 ? 1 : 0, 1, fromApu); flowSet('ess', b.dcEss ? 1 : 0, 0.8);
     ratA = s.ratD || 0; apuOpen = s.apuN > 0.02 || S.elec === 'engines' ? 1 : 0;
     gpu = S.elec === 'ground'; GPU.cable.visible = !!s.src.gpu;
+    placeRacks(b, simT);
   } else if (m === 'fuel') {
     n1 = s.eng1 ? 0.88 : 0.12; n2 = s.eng2 ? 0.88 : 0.12;
     placeTank(-1, s.L / R.FUEL.cap); placeTank(1, s.R / R.FUEL.cap);

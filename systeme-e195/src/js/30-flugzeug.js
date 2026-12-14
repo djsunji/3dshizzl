@@ -134,6 +134,18 @@ const HBG = new T.Group(); ACF.add(HBG);
   pipe([P(21.75, 2.18, 0.3).toArray(), P(21.95, 2.22, 0.45).toArray(), P(22.15, 2.28, 0.55).toArray()], 0.022, E.S_.h2, HBG);
   for (const p of [HB.acmp1, HB.acmp2]) { const z = p === HB.acmp1 ? -0.62 : 0.62; pipe([P(23.45, 2.08, z).toArray(), P(23.3, 2.2, z).toArray(), P(23.2, 2.3, z).toArray()], 0.02, p === HB.acmp1 ? E.S_.h1 : E.S_.h2, HBG); }
 }
+// Schaugläser auf den drei Behältern: Füllstand je System (fällt beim Leck)
+HB.gauges = [];
+{
+  const glass = new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, roughness: 0.05, metalness: 0, depthWrite: false });
+  [[-0.6, E.S_.h1], [0.6, E.S_.h2], [0, E.S_.h3]].forEach(([z, m]) => {
+    const g = new T.Group(); g.position.copy(P(22.6, 2.46, z)); HBG.add(g);
+    mesh(new T.CylinderGeometry(0.045, 0.045, 0.34, 16, 1, true), glass, g, [0, 0.17, 0]);
+    mesh(new T.CylinderGeometry(0.05, 0.05, 0.02, 16), M.chrome, g, [0, 0.35, 0]);
+    const f = new T.Group(); g.add(f); mesh(new T.CylinderGeometry(0.036, 0.036, 0.32, 14), m, f, [0, 0.16, 0]);
+    HB.gauges.push(f);
+  });
+}
 function setLamp(l, on, col) { l.material.color.set(on ? col || '#3ee07a' : '#334455'); }
 let hbSpin = 0;
 function placeHydBay(dt, s) {
@@ -141,6 +153,7 @@ function placeHydBay(dt, s) {
   hbSpin += dt;
   [HB.acmp1, HB.acmp2, HB.acmp3a, HB.acmp3b].forEach((p, i) => { const on = s ? s.acmp[i] : false; if (on) p.fan.rotation.x += dt * 25; setLamp(p.lamp, on); });
   if (s && s.ptu) HB.shaft.rotation.z += dt * 30;
+  HB.gauges.forEach((f, i) => { const q = s ? clamp(s.Q[i], 0.001, 1) : 1; f.scale.y = q; });
 }
 
 /* ---------- Triebwerke: Fans drehen ---------- */
@@ -206,20 +219,28 @@ function placeSurf(ail, ele, rud, spd) {
 const TANKS = {};
 E.G.fuel.traverse(o => {
   if (!o.isMesh || (o.userData.pid !== 'tankL' && o.userData.pid !== 'tankR')) return;
-  const side = o.userData.pid === 'tankL' ? -1 : 1, plane = new T.Plane(V(0, -1, 0), 0);
-  const m = o.material.clone(); m.clippingPlanes = [plane]; m.opacity = 0.62; m.side = T.DoubleSide; o.material = m;
-  const ghost = new T.Mesh(o.geometry, new T.MeshBasicMaterial({ color: lin('#f4c20d'), transparent: true, opacity: 0.07, depthWrite: false, side: T.DoubleSide }));
+  // Schnitt quer zur Spannweite: wegen der V-Stellung liegt der Rest innen, aussen wird der Tank zuerst leer
+  const side = o.userData.pid === 'tankL' ? -1 : 1, plane = new T.Plane(V(0, 0, -side), 0);
+  const m = o.material.clone(); m.clippingPlanes = [plane]; m.opacity = 0.78; m.side = T.DoubleSide;
+  m.color.set('#ffa600'); m.opacity = 0.88; if (m.emissive) { m.emissive.set('#e08600'); m.emissiveIntensity = 0.75; } o.material = m;
+  const ghost = new T.Mesh(o.geometry, new T.MeshBasicMaterial({ color: lin('#f4c20d'), transparent: true, opacity: 0.035, depthWrite: false, side: T.DoubleSide }));
   o.parent.add(ghost); ghost.position.copy(o.position); ghost.quaternion.copy(o.quaternion);
+  // Umriss des ganzen Tanks: so sieht man, wie viel leer ist
+  const edge = new T.LineSegments(new T.EdgesGeometry(o.geometry, 28), new T.LineBasicMaterial({ color: lin('#8f6200'), transparent: true, opacity: 0.8 }));
+  ghost.add(edge);
   const bb = new T.Box3().setFromObject(o);
   // Füllhöhe zu Anteil: Punkte im Tank zählen (einmal beim Start)
-  const pos = o.geometry.attributes.position, ys = []; for (let i = 0; i < pos.count; i++) ys.push(_v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).y); ys.sort((a, b) => a - b);
-  TANKS[side] = { mesh: o, plane, ghost, y0: bb.min.y, y1: bb.max.y, ys };
+  // Füllstand zu Spannweite: Querschnitt nimmt nach aussen ab, darum nach Fläche gewichtet (Sehne ~ linear kleiner)
+  const z0 = Math.min(Math.abs(bb.min.z), Math.abs(bb.max.z)), z1 = Math.max(Math.abs(bb.min.z), Math.abs(bb.max.z));
+  TANKS[side] = { mesh: o, plane, ghost, z0, z1 };
 });
 function placeTank(side, frac) {
   const t = TANKS[side]; if (!t) return;
-  // Anteil der Punkte unter der Höhe ≈ Anteil des Volumens (grob, die Tankhaut ist gleichmässig fein)
-  const i = clamp(Math.round(frac * (t.ys.length - 1)), 0, t.ys.length - 1), y = frac <= 0.001 ? t.y0 - 0.1 : frac >= 0.999 ? t.y1 + 0.1 : t.ys[i];
-  t.plane.constant = y;
+  // Volumen bis zur Stelle u (0 innen .. 1 aussen) bei Querschnitt ~ (1 - 0.7 u)²: numerisch umkehren
+  const vol = u => u - 0.7 * u * u + 0.1633 * u * u * u, tot = vol(1); let lo = 0, hi = 1;
+  for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (vol(m) / tot < frac) lo = m; else hi = m; }
+  const z = frac <= 0.001 ? t.z0 - 0.5 : frac >= 0.999 ? t.z1 + 0.5 : t.z0 + (t.z1 - t.z0) * lo;
+  t.plane.constant = z;
 }
 // Pumpen in den Sammelbehältern (zwei je Seite) und Crossfeed-Ventil in der Mitte
 const FP = { L: [], R: [] };
@@ -312,6 +333,46 @@ function placeSmoke(dt, amount) {
     const s = amount > 0.02 && p.r * 0.9 < amount ? 0.6 + p.u * 1.2 : 0; _sc.set(s, s, s); _m4.compose(_v, _q, _sc); SMOKE.im.setMatrixAt(i, _m4);
   });
   SMOKE.im.instanceMatrix.needsUpdate = true;
+}
+
+// Landung: Sprühwasser hinter den Rädern (nasse Piste) und Reifenrauch (Aufsetzen, blockiertes Rad)
+const SPRAY = puffs(420, '#f4f8fc', 0.15), TSMOKE = puffs(140, '#d9dce1', 0.15);
+SPRAY.im.material.opacity = 0.5; TSMOKE.im.material.opacity = 0.38;
+const _em = WHEELS.map(() => new T.Vector3());
+function placeSpray(dt, v, wet, smoke) {
+  WHEELS.forEach((w, i) => w.sp.getWorldPosition(_em[i]));
+  const vv = clamp(v / 130, 0, 1);
+  SPRAY.items.forEach((p, i) => {
+    const k = i % WHEELS.length, e = _em[k], nose = !WHEELS[k].main;
+    p.u += dt * (1.1 + vv * 2.2) * p.sp; if (p.u > 1) { p.u -= 1; p.r = Math.random(); p.a = Math.random() * TAU; }
+    const u = p.u, L = 3 + vv * 12, side = Math.sign(e.z - (nose ? 0 : 0)) || 1, up = (0.5 + wet * 1.6) * Math.sin(Math.min(u * 1.8, 1) * Math.PI / 2) * (1 - u * 0.45);
+    _v.set(e.x - u * L, 0.18 + up * (0.6 + 0.6 * vv), e.z + side * u * (0.7 + p.r * 1.8) + Math.sin(p.a) * 0.15);
+    const on = wet > 0.05 && v > 4 && p.r < (nose ? 0.6 : 1) * (0.5 + 0.5 * wet);
+    const sc = on ? (0.5 + u * 2.4) * (0.55 + vv * 0.8) * (0.7 + 0.5 * wet) : 0; _sc.set(sc, sc * 0.8, sc); _m4.compose(_v, _q, _sc); SPRAY.im.setMatrixAt(i, _m4);
+  });
+  SPRAY.im.instanceMatrix.needsUpdate = true;
+  TSMOKE.items.forEach((p, i) => {
+    const mains = WHEELS.map((w, j) => j).filter(j => WHEELS[j].main), e = _em[mains[i % mains.length]];
+    p.u += dt * 0.9 * p.sp; if (p.u > 1) { p.u -= 1; p.r = Math.random(); }
+    const u = p.u;
+    _v.set(e.x - u * (2 + vv * 6), 0.25 + u * 1.1, e.z + Math.sin(p.a + u * 3) * (0.2 + u * 0.6));
+    const sc = smoke > 0.02 && p.r < smoke ? 0.5 + u * 2.2 : 0; _sc.set(sc, sc, sc); _m4.compose(_v, _q, _sc); TSMOKE.im.setMatrixAt(i, _m4);
+  });
+  TSMOKE.im.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- Elektronikschacht: Schränke für die Busse, leuchten mit Strom ---------- */
+const RACKS = [], BATS = [];
+E.G.elec.traverse(o => {
+  if (!o.isMesh) return;
+  if (o.userData.pid === 'ebay') { const b = new T.Box3().setFromObject(o), sz = b.getSize(new T.Vector3()); if (sz.x < 0.6) { o.material = mStd('#4a3a66', { roughness: 0.55, emissive: '#b67cff', emissiveIntensity: 0 }); RACKS.push({ o, x: b.getCenter(new T.Vector3()).x, c: b.getCenter(new T.Vector3()) }); } else { o.material = o.material.clone(); o.material.opacity = 0.1; } }
+  if (o.userData.pid === 'bat') { o.material = mStd('#3d2a5c', { roughness: 0.5, emissive: '#ffb020', emissiveIntensity: 0 }); BATS.push(o); }
+});
+RACKS.sort((a, b) => b.x - a.x); // von vorne nach hinten
+const RACK_N = ['AC BUS 1', 'AC ESS', 'DC ESS', 'AC BUS 2'], RACK_K = ['ac1', 'acEss', 'dcEss', 'ac2'];
+function placeRacks(b, simT) {
+  RACKS.forEach((r, i) => { const on = !!(b && b[RACK_K[i]]); r.o.material.emissiveIntensity = on ? 0.95 + 0.12 * Math.sin(simT * 3 + i) : 0; r.o.material.color.set(on ? '#a37cf2' : '#2a2630'); });
+  const dis = !!(b && b.dcEss === 'bat'); BATS.forEach(o => { o.material.emissiveIntensity = dis ? 0.5 + 0.25 * Math.sin(simT * 4) : 0; });
 }
 
 /* ---------- Bodenstromgerät (GPU) mit Kabel zur Steckdose vorne rechts ---------- */

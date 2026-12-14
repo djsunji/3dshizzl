@@ -16,6 +16,7 @@
 :root[data-theme=dark] #stage{background:#0b1426}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
 /* Beschriftungen im Bild */
+@media(min-width:821px){.ar-tabs{gap:15px;padding:0 16px}}
 .lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
 .lbl.ac.own{background:#d6246e}
@@ -162,7 +163,7 @@
   <div id="labels"></div>
   <div id="load">Loading the aircraft …</div>
   <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
-  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan.</p>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. Keys: space play, ← → time, 1–5 views.</p>
   <div id="call" role="status" aria-live="polite"></div>
   <div id="hud"><div class="hh"><b id="hudT">Hydraulics</b></div><table id="hudTab"></table><p class="cap" id="hudCap"></p></div>
   <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="100" step="0.05" value="0" aria-label="Time in the situation"><output id="tOut">0:00</output></div>
