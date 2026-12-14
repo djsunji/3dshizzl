@@ -77,7 +77,7 @@ const LESSONS = [
     q: { q: 'How can a pilot reduce the risk of the Coriolis illusion?', a: ['Avoid quick head movements, especially in turns', 'Fly with the head tilted into the turn', 'Close the eyes during the turn', 'Use a higher turn rate'], c: 0, why: 'The illusion needs a head movement out of the plane of rotation. Slow, minimal head movements avoid it.' } },
   { t: 'Somatogravic illusion', s: 'Going around at night',
     set: { mode: 'fly', fly: 'somato', feel: 0, t: 0, view: 'side' },
-    b: `<p>The E195-E2 goes around at night over dark terrain. TOGA power, pitch 15°, strong acceleration.</p>
+    b: `<p>The A321neo goes around at night over dark terrain. TOGA power, pitch 15°, strong acceleration.</p>
 <ul><li>The otoliths add the acceleration to gravity. The felt vertical tilts back by more than 10°: 15° pitch feels like <b>25 to 30°</b>.</li><li>The same happens on a night take-off over the sea or a dark area.</li><li>This pilot trusts the attitude indicator and holds 15°. The aircraft climbs away normally; the feeling fades when the acceleration ends.</li></ul>`,
     acts: [['t:6', 'TOGA'], ['t:20', 'Feels too steep'], ['view:chase', 'Behind'], ['view:side', 'From the side']],
     x: 'Somatogravic illusion: a strong forward acceleration produces a false sensation of nose-up pitch, deceleration a false sensation of nose-down pitch. Most dangerous on take-off and go-around at night or in IMC.',

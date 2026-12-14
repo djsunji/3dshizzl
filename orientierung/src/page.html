@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
 <title>Spatial Disorientation: Balance &amp; Vision · ATPLReady</title>
-<meta name="claude:search" content="Interactive 3D teaching model of spatial disorientation and vision for pilot theory (040 Human Performance and Limitations). A person on a rotating chair with the inner ear magnified: semicircular canals with endolymph and cupula, otolith organs with otoconia; steady rotation not felt, stopping felt as turning back, Coriolis illusion, tilt and linear acceleration indistinguishable. Illusions in flight in a Cessna 172 and an Embraer E195-E2 with the felt attitude as a ghost: the leans, graveyard spiral, Coriolis in a turn, somatogravic illusion on a night go-around. The eye in section: cones, rods, fovea, blind spot, night vision with off-centre viewing and dark adaptation, collision course, empty field myopia. Approach illusions on runway 27: upsloping, downsloping, narrow and wide runway, black hole approach, PAPI.">
+<meta name="claude:search" content="Interactive 3D teaching model of spatial disorientation and vision for pilot theory (040 Human Performance and Limitations). A person on a rotating chair with the inner ear magnified: semicircular canals with endolymph and cupula, otolith organs with otoconia; steady rotation not felt, stopping felt as turning back, Coriolis illusion, tilt and linear acceleration indistinguishable. Illusions in flight in a Cessna 172 and an Airbus A321neo with the felt attitude as a ghost: the leans, graveyard spiral, Coriolis in a turn, somatogravic illusion on a night go-around. The eye in section: cones, rods, fovea, blind spot, night vision with off-centre viewing and dark adaptation, collision course, empty field myopia. Approach illusions on runway 27: upsloping, downsloping, narrow and wide runway, black hole approach, PAPI.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -163,7 +163,7 @@
     <ul class="specs" id="specs"></ul>
     <h3 class="ar-h3">About the model</h3>
     <p class="ar-intro">The balance organ is a simple model: each semicircular canal reacts like a high-pass filter with a time constant of 8 s and a threshold of about 2°/s, the otoliths report the direction of gravity plus acceleration, and the brain pulls its felt vertical towards the otoliths within about 10 s. Real people differ a lot; the numbers show the pattern, not a measurement. The vertical canals are drawn in the pitch and roll planes; in the head they lie at about 45° to them.</p>
-    <p class="ar-intro">The aircraft are Dejan's Cessna 172 and E195-E2. Approach paths follow the rule «keep the picture of the runway you know» and, for the black hole, «keep the runway lights at the same angle» (Kraft, 1978). Rod and cone densities after Østerberg. Content after the EASA learning objectives for 040 Human Performance and Limitations. Teaching model, <b>not for operating an aircraft</b>.</p>
+    <p class="ar-intro">The aircraft are Dejan's Cessna 172 and A321neo. Approach paths follow the rule «keep the picture of the runway you know» and, for the black hole, «keep the runway lights at the same angle» (Kraft, 1978). Rod and cone densities after Østerberg. Content after the EASA learning objectives for 040 Human Performance and Limitations. Teaching model, <b>not for operating an aircraft</b>.</p>
   </div>
 
   <div class="ar-panel" data-panel="ear" hidden>
@@ -187,7 +187,7 @@
       <button type="button" data-f="leans">The leans<small>Cessna 172 in cloud</small></button>
       <button type="button" data-f="spiral">Graveyard spiral<small>Cessna 172 in cloud</small></button>
       <button type="button" data-f="corfly">Coriolis<small>Head down in a turn</small></button>
-      <button type="button" data-f="somato">Somatogravic<small>E195-E2 go-around at night</small></button>
+      <button type="button" data-f="somato">Somatogravic<small>A321neo go-around at night</small></button>
     </div>
     <label class="opt" id="imcRow"><span><b>In cloud</b><small>Off: horizon and ground visible</small></span><input type="checkbox" class="ar-sw" id="imcBtn" checked></label>
     <label class="opt" id="feelRow" hidden><span><b>Pilot flies by feel</b><small>Off: pilot holds 15° on the attitude indicator</small></span><input type="checkbox" class="ar-sw" id="feelBtn"></label>
@@ -247,7 +247,7 @@
 /*RAHMENJS*/
 </script>
 <script>
-/*E195*/
+/*A321*/
 </script>
 <script>
 /*JS*/

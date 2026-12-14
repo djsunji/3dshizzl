@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
 <title>Chart Projections: Mercator, Lambert &amp; Polar Stereographic · ATPLReady</title>
-<meta name="claude:search" content="Interactive 3D teaching model of chart projections for pilot theory (061 General Navigation). A cylinder, a cone or a plane is laid around the globe and the chart forms as light, then unrolls into a flat chart. Direct Mercator (cylinder tangent at the equator, scale sec latitude, rhumb line straight, great circle convex to the pole), Lambert conformal conic with two standard parallels (cone constant n = sin parallel of origin, chart convergence, scale between and outside the standard parallels, one-sixth rule), polar stereographic (perspective from the opposite pole, scale 2 / (1 + sin latitude)). Great circle and rhumb line from Zürich to New York, Tokyo, Anchorage and Lisbon flown by the Embraer E195-E2, earth convergency, conversion angle, chart convergence, Tissot scale circles. Lessons with exam tips and quiz questions.">
+<meta name="claude:search" content="Interactive 3D teaching model of chart projections for pilot theory (061 General Navigation). A cylinder, a cone or a plane is laid around the globe and the chart forms as light, then unrolls into a flat chart. Direct Mercator (cylinder tangent at the equator, scale sec latitude, rhumb line straight, great circle convex to the pole), Lambert conformal conic with two standard parallels (cone constant n = sin parallel of origin, chart convergence, scale between and outside the standard parallels, one-sixth rule), polar stereographic (perspective from the opposite pole, scale 2 / (1 + sin latitude)). Great circle and rhumb line from Zürich to New York, Tokyo, Anchorage and Lisbon flown by the Airbus A321neo, earth convergency, conversion angle, chart convergence, Tissot scale circles. Lessons with exam tips and quiz questions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -133,7 +133,7 @@
     <ul class="specs" id="specs"></ul>
     <h3 class="ar-h3">About the model</h3>
     <p class="ar-intro">The Earth is a sphere with a radius of 3,440 NM (6,371 km). The coastlines are the same as in the navigation globe of this series (Natural Earth, simplified). The three projections, the great circle, the rhumb line and the scale factors are calculated exactly for the sphere.</p>
-    <p class="ar-intro">Only the polar stereographic chart is a true perspective from a single point of light. Mercator and Lambert are calculated: the model draws their projection lines from the Earth's axis to show where each point goes. The Lambert cone is shown as the secant cone through the two standard parallels. The E195-E2 is drawn far too big and only stands for an aircraft; it could not fly the long routes non-stop. Teaching model, <b>not for navigation</b>.</p>
+    <p class="ar-intro">Only the polar stereographic chart is a true perspective from a single point of light. Mercator and Lambert are calculated: the model draws their projection lines from the Earth's axis to show where each point goes. The Lambert cone is shown as the secant cone through the two standard parallels. The A321neo is drawn far too big and only stands for an aircraft; it could not fly the long routes non-stop. Teaching model, <b>not for navigation</b>.</p>
   </div>
 
   <div class="ar-panel" data-panel="chart" hidden>
@@ -158,7 +158,7 @@
   </div>
 
   <div class="ar-panel" data-panel="route" hidden>
-    <p class="ar-intro">From Zürich along the great circle (shortest way) and along the rhumb line (constant track). The E195-E2 flies the route on the globe; the dot shows it on the chart.</p>
+    <p class="ar-intro">From Zürich along the great circle (shortest way) and along the rhumb line (constant track). The A321neo flies the route on the globe; the dot shows it on the chart.</p>
     <div class="pick" id="routeSeg">
       <button type="button" data-r="jfk">New York<small>KJFK · west</small></button>
       <button type="button" data-r="nrt">Tokyo<small>RJAA · east</small></button>
@@ -168,7 +168,7 @@
     <label class="opt"><span><b>Great circle</b><small>Magenta</small></span><input type="checkbox" class="ar-sw" id="gcBtn" checked></label>
     <label class="opt"><span><b>Rhumb line</b><small>Blue, dashed</small></span><input type="checkbox" class="ar-sw" id="rlBtn" checked></label>
     <label class="opt"><span><b>Meridians at both ends</b><small>Green: their angle is the convergence</small></span><input type="checkbox" class="ar-sw" id="merBtn"></label>
-    <h3 class="ar-h3">The E195-E2 flies</h3>
+    <h3 class="ar-h3">The A321neo flies</h3>
     <div class="ar-seg" id="flySeg" role="group" aria-label="Aircraft"><button type="button" data-f="gc">Great circle</button><button type="button" data-f="rl">Rhumb line</button><button type="button" data-f="off">Off</button></div>
     <h3 class="ar-h3">On the chart</h3>
     <canvas class="scr chart" id="rtCv" width="640" height="420" aria-label="The route on the chart with the meridians at both ends"></canvas>
@@ -196,7 +196,7 @@
 /*LAND*/
 </script>
 <script>
-/*E195*/
+/*A321*/
 </script>
 <script>
 /*JS*/

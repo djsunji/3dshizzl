@@ -27,7 +27,7 @@ function setMode(m, t, view) {
   const big = S.mode === 'fly' || S.mode === 'appr';
   camera.near = big ? 0.5 : 0.02; camera.far = big ? 60000 : 300; camera.updateProjectionMatrix();
   controls.maxDistance = S.mode === 'fly' ? 2500 : S.mode === 'appr' ? 20000 : S.mode === 'eye' ? 20 : 12; controls.minDistance = S.mode === 'eye' ? 0.5 : S.mode === 'ear' ? 0.25 : 3;
-  // die E195-E2 wandert zwischen Durchstarten und Anflug
+  // die A321neo wandert zwischen Durchstarten und Anflug
   if (E195H) {
     if (S.mode === 'appr') { APPR_AC.add(E195H); e195Gear(true); E195H.visible = true; }
     else { AC_ATT.add(E195H); e195Gear(false); }
@@ -39,11 +39,11 @@ function setMode(m, t, view) {
 }
 function defView() { return { ear: 'all', fly: 'chase', eye: 'all', appr: 'side' }[S.mode]; }
 function e195Gear(down) {
-  if (!E195) return;
+  if (!A321) return;
   const e = down ? 1 : 0;
-  if (E195.gearN) E195.gearN.grp.rotation.z = (1 - e) * 92 * DEG;
-  for (const m of E195.gearM) { m.grp.rotation.x = m.sd * (1 - e) * 88 * DEG; m.grp.position.set(m.pv.x, m.pv.y - (1 - e) * 0.3, m.pv.z - m.sd * (1 - e) * 0.6); }
-  for (const b of E195.braces) b.visible = down;
+  if (A321.gearN) A321.gearN.grp.rotation.z = (1 - e) * 92 * DEG;
+  for (const m of A321.gearM) { m.grp.rotation.x = m.sd * (1 - e) * 88 * DEG; m.grp.position.set(m.pv.x, m.pv.y - (1 - e) * 0.3, m.pv.z - m.sd * (1 - e) * 0.6); }
+  for (const b of A321.braces) b.visible = down;
 }
 function setTime(t) { S.t = clamp(t, 0, runT()); changed(); }
 function changed() { uiDirty = true; dirty = true; lastPanel = 0; }
@@ -167,7 +167,7 @@ const TLB = label('Aircraft', '', '#e8590c', () => TGT.position.clone().add(V(0,
 label('Runway 27', '', '#7f8ea3', () => V(1500, 30 + 1500 * S.slope / 100, 0), () => S.mode === 'appr' && S.view === 'side', 3);
 label('PAPI', '', '#ff2a2a', () => PAPI_G.getWorldPosition(V()).add(V(0, 8, 0)), () => S.mode === 'appr' && S.view === 'behind', 2);
 label('3° glide path', '', '#16a34a', () => V(-6000, (6000 + A0.aim) * Math.tan(3 * DEG), 0), () => S.mode === 'appr' && S.view === 'side', 2);
-const ACLB = label('E195-E2', '', '#1d6fe0', () => APPR_AC.position.clone().add(V(0, 12, 0)), () => S.mode === 'appr' && S.view === 'side', 1);
+const ACLB = label('A321neo', '', '#1d6fe0', () => APPR_AC.position.clone().add(V(0, 12, 0)), () => S.mode === 'appr' && S.view === 'side', 1);
 const ALB = label('Flown', 'to keep the familiar picture', '#e8590c', () => { const d = 7000; return V(-d, R.apprH(d, apprOpts()) * 0.3048, 0); }, () => S.mode === 'appr' && S.view === 'side' && S.appr !== 'normal', 2);
 
 /* ---------- Werte oben rechts ---------- */
@@ -452,7 +452,7 @@ function placeAll(dt) {
   else placeAppr(st.a);
   if (st.k === 'eye') { const d = Math.max(60, 3000 - 100 * S.t); setLabel(TLB, 'Aircraft', S.eye === 'blind' ? fmt(Math.round(d / 10) * 10) + ' m, collision course' : S.eye === 'night' ? 'a faint light at night' : 'far away'); }
   if (st.k === 'fly') { setLabel(FLB, 'Felt', bank(st.p.fph) + (S.fly === 'somato' ? ', ' + pitch(st.p.fth) : '')); setLabel(RLB, 'Real', S.fly === 'somato' ? pitch(st.p.th) : bank(st.p.ph)); }
-  if (st.k === 'appr') setLabel(ACLB, 'E195-E2', ft(st.a.h) + ', ' + (Math.abs(st.a.dev) < 60 ? 'on the path' : ft(Math.abs(st.a.dev)) + (st.a.dev < 0 ? ' low' : ' high')));
+  if (st.k === 'appr') setLabel(ACLB, 'A321neo', ft(st.a.h) + ', ' + (Math.abs(st.a.dev) < 60 ? 'on the path' : ft(Math.abs(st.a.dev)) + (st.a.dev < 0 ? ' low' : ' high')));
   if (st.k === 'appr') setLabel(ALB, 'Flown path', S.appr === 'black' ? 'keeps the runway lights at the same angle' : 'keeps the familiar picture');
 }
 let last = performance.now(), lastUi = 0;

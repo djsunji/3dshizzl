@@ -71,7 +71,7 @@ const R = (function () {
     // Coriolis im Flug: Kopf in einer langen Kurve senken
     corfly: { T: 60, ac: 'c172', h0: 1500, V0: 52, ev: [[0, 'Level in cloud', ''], [3, 'Roll into a steep left turn', '45° bank, 11°/s turn.'], [8, 'Steady turn', 'After 20–30 s the canals no longer report the turn.'], [35, 'Head down to the map', 'Quick head movement in the turn.'], [36, 'Coriolis illusion', 'Violent tumbling sensation: one of the most dangerous illusions in IMC.'], [42, 'Head up again', 'The tumbling sensation reverses and fades.']],
       at: t => ({ ph: t < 3 ? 0 : t < 6 ? -(t - 3) * 15 : -45, th: 3, gam: 0, head: ramp(t, 35, 35.6, 0, 60) - ramp(t, 42, 42.6, 0, 60) }) },
-    // Durchstarten bei Nacht in der E195-E2: Pilot fliegt nach Gefühl oder nach Instrumenten
+    // Durchstarten bei Nacht in der A321neo: Pilot fliegt nach Gefühl oder nach Instrumenten
     somato: { T: 62, ac: 'e195', h0: 480, V0: 72, ctl: true, ev: [[0, 'Night approach', 'Dark terrain, no visible horizon.'], [6, 'Go-around: TOGA', 'Pitch up to 15°, strong acceleration.'], [12, 'Feels steeper than it is', 'The acceleration tilts the felt vertical back: the somatogravic illusion.'], [999, 'Pilot pushes', ''], [999, 'DON\'T SINK · PULL UP', ''], [999, 'Climbing on instruments', '']],
       at: (t, w, o) => {
         const A = t < 6 ? 0 : t < 34 ? 2.8 : t < 44 ? 1.2 : 0.3;

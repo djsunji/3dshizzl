@@ -1,4 +1,4 @@
-// Täuschungen im Flug: Dejans Cessna 172 in Wolken (Leans, Friedhofsspirale, Coriolis) und die E195-E2 beim Durchstarten
+// Täuschungen im Flug: Dejans Cessna 172 in Wolken (Leans, Friedhofsspirale, Coriolis) und die A321neo beim Durchstarten
 // bei Nacht (Somatogravic illusion). Das Flugzeug bleibt in der Mitte, die Welt läuft vorbei. Rosa: wie es sich anfühlt.
 const FLY = group(scene);
 FLY.visible = false;
@@ -38,24 +38,24 @@ try {
   C172G = group(AC_FELT); C172G.add(ghostOf(r));
 } catch (e) { console.error('C172', e); }
 
-/* ---------- E195-E2 ---------- */
-let E195 = null, E195G = null, E195H = null;
+/* ---------- A321neo ---------- */
+let A321 = null, E195G = null, E195H = null;
 try {
-  E195 = window.makeE195(T, renderer);
-  E195.ROOT.traverse(c => {
+  A321 = window.makeA321(T, renderer);
+  A321.ROOT.traverse(c => {
     if (c.isSprite && c.userData && /^(nav|strobe|beaconT|beaconB)$/.test(c.userData.kind)) { c.material.toneMapped = false; c.material.depthWrite = false; }
     else if (c.isSprite) c.visible = false;
     else if (c.userData && c.userData.kind === 'beam') c.visible = false;
   });
-  if (E195.G && E195.G.glow) E195.G.glow.visible = true;
-  for (const s of E195.surfs) s.piv.quaternion.identity();
-  if (E195.gearN) E195.gearN.grp.rotation.z = 92 * DEG;
-  for (const m of E195.gearM) { m.grp.rotation.x = m.sd * 88 * DEG; m.grp.position.set(m.pv.x, m.pv.y - 0.3, m.pv.z - m.sd * 0.6); }
-  for (const b of E195.braces) b.visible = false;
-  E195H = group(AC_ATT); E195H.add(E195.ROOT);
-  centre(E195.ROOT, 0.02);
-  E195G = group(AC_FELT); E195G.add(ghostOf(E195.ROOT));
-} catch (e) { console.error('E195', e); fail('The aircraft model could not be built. Please reload the page.'); }
+  if (A321.G && A321.G.glow) A321.G.glow.visible = true;
+  for (const s of A321.surfs) s.piv.quaternion.identity();
+  if (A321.gearN) A321.gearN.grp.rotation.z = 92 * DEG;
+  for (const m of A321.gearM) { m.grp.rotation.x = m.sd * 88 * DEG; m.grp.position.set(m.pv.x, m.pv.y - 0.3, m.pv.z - m.sd * 0.6); }
+  for (const b of A321.braces) b.visible = false;
+  E195H = group(AC_ATT); E195H.add(A321.ROOT);
+  centre(A321.ROOT, 0.02);
+  E195G = group(AC_FELT); E195G.add(ghostOf(A321.ROOT));
+} catch (e) { console.error('A321', e); fail('The aircraft model could not be built. Please reload the page.'); }
 
 /* ---------- Boden, Lichter, Wolken ---------- */
 const GROUND_T = (function () {

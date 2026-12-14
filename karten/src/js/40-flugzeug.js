@@ -1,22 +1,22 @@
-// Die E195-E2 (Dejans Modell aus e195-e2/index.html) fliegt die Strecke auf der Kugel: auf dem Grosskreis ändert sich der
+// Die A321neo (Dejans Modell aus a321neo/src) fliegt die Strecke auf der Kugel: auf dem Grosskreis ändert sich der
 // Kurs dauernd, auf der Loxodrome bleibt er gleich. Sie ist stark vergrössert (Sinnbild) und fliegt etwas über der Kugel.
 // Auf der Karte zeigt ein Punkt dieselbe Stelle.
 const AC = group(scene), ACI = group(AC);
-let E195 = null;
+let A321 = null;
 try {
-  E195 = window.makeE195(T, renderer);
-  E195.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
-  for (const s of E195.surfs) s.piv.quaternion.identity();
-  if (E195.gearN) E195.gearN.grp.rotation.z = 92 * DEG;
-  for (const m of E195.gearM) { m.grp.rotation.x = m.sd * 88 * DEG; m.grp.position.set(m.pv.x, m.pv.y - 0.3, m.pv.z - m.sd * 0.6); }
-  for (const b of E195.braces) b.visible = false;
-  const bb = new T.Box3().setFromObject(E195.ROOT), c = bb.getCenter(V(0, 0, 0));
-  E195.ROOT.position.sub(c);
-  ACI.add(E195.ROOT);
+  A321 = window.makeA321(T, renderer, { srgb: false });
+  A321.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
+  for (const s of A321.surfs) s.piv.quaternion.identity();
+  if (A321.gearN) A321.gearN.grp.rotation.z = 92 * DEG;
+  for (const m of A321.gearM) { m.grp.rotation.x = m.sd * 88 * DEG; m.grp.position.set(m.pv.x, m.pv.y - 0.3, m.pv.z - m.sd * 0.6); }
+  for (const b of A321.braces) b.visible = false;
+  const bb = new T.Box3().setFromObject(A321.ROOT), c = bb.getCenter(V(0, 0, 0));
+  A321.ROOT.position.sub(c);
+  ACI.add(A321.ROOT);
   ACI.scale.setScalar(0.034);
-} catch (e) { console.error('E195', e); }
+} catch (e) { console.error('A321', e); }
 // Ersatz, falls das Modell fehlt: ein Pfeil
-if (!E195) mesh(new T.ConeGeometry(0.25, 1, 12), new T.MeshStandardMaterial({ color: new T.Color(C.mag) }), ACI, [0, 0, 0], [0, 0, -Math.PI / 2]);
+if (!A321) mesh(new T.ConeGeometry(0.25, 1, 12), new T.MeshStandardMaterial({ color: new T.Color(C.mag) }), ACI, [0, 0, 0], [0, 0, -Math.PI / 2]);
 const dotGeo = new T.SphereGeometry(1, 20, 14);
 const acDot = mesh(dotGeo, new T.MeshBasicMaterial({ color: new T.Color(C.mag), depthTest: false, transparent: true }), scene); acDot.renderOrder = 9;
 const endDots = [0, 1].map(() => { const m = mesh(dotGeo, new T.MeshBasicMaterial({ color: new T.Color(C.ink) }), scene); m.renderOrder = 8; return m; });

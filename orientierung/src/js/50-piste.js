@@ -1,10 +1,10 @@
-// Anflug auf die Piste 27: Die E195-E2 fliegt den Weg, den der Pilot nach dem gewohnten Bild der Piste wählt.
+// Anflug auf die Piste 27: Die A321neo fliegt den Weg, den der Pilot nach dem gewohnten Bild der Piste wählt.
 // Ansteigende, abfallende, schmale und breite Piste, Black hole bei Nacht. Grün: 3°-Gleitweg; orange: geflogener Weg.
 // Masse in Metern. Die Schwelle 27 liegt bei x = 0, die Piste läuft nach +x (Landerichtung), y nach oben, z nach rechts.
 const APPR = group(scene);
 APPR.visible = false;
 const RWY = group(APPR);               // Piste samt Gelände: kippt mit der Neigung
-const APPR_AC = group(APPR);           // Halter für die E195-E2 im Anflug
+const APPR_AC = group(APPR);           // Halter für die A321neo im Anflug
 
 /* ---------- Gelände ---------- */
 const TERR = (function () {

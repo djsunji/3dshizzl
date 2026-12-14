@@ -66,7 +66,7 @@ const lblZ = label('Zürich', '', C.ink, () => gpos(...ZRH.ll, 1.012), () => !!R
 const lblD = label('', '', C.ink, () => ROUTE ? gpos(...ROUTE.d.ll, 1.012) : null, () => !!ROUTE, 2);
 const lblGC = label('Great circle', 'shortest way', C.mag, () => ROUTE ? gpos(...ROUTE.gc.pts[Math.round(ROUTE.gc.pts.length * 0.62)], 1.01) : null, () => S.gc && !!ROUTE, 6);
 const lblRL = label('Rhumb line', '', C.blue, () => ROUTE ? gpos(...ROUTE.rl.pts[Math.round(ROUTE.rl.pts.length * 0.38)], 1.01) : null, () => S.rl && !!ROUTE, 6);
-const lblAC = label('E195-E2', '', C.mag, () => AC.position, () => AC.visible, 1, 'ac');
+const lblAC = label('A321neo', '', C.mag, () => AC.position, () => AC.visible, 1, 'ac');
 const lblChart = label('', '', C.blue, () => { const b = SF.bb; return surfPosUp(b.xm, b.y1, V(0, 0, 0), 0.1); }, () => SF.s > 0.9 && S.surf, 4);
 const lblProbe = label('Scale circle', '', C.violet, () => gpos(S.probe + 5.5, ZRH.ll[1]), () => S.probeOn, 3);
 function labelTexts() {
@@ -75,7 +75,7 @@ function labelTexts() {
   setLabel(lblS1, 'Standard parallel', S.s1 + '°N'); setLabel(lblS2, 'Standard parallel', S.s2 + '°N');
   setLabel(lblSrc, S.proj === 'polar' ? 'Light source' : 'Lines start on the axis', S.proj === 'polar' ? 'the South Pole' : 'a different point for each latitude');
   if (ROUTE) { setLabel(lblD, ROUTE.d.n); setLabel(lblRL, 'Rhumb line', 'track ' + deg3(ROUTE.rl.t) + ' all the way'); }
-  setLabel(lblAC, 'E195-E2', 'track ' + deg3(FLY.trk));
+  setLabel(lblAC, 'A321neo', 'track ' + deg3(FLY.trk));
   setLabel(lblChart, PROJ[S.proj].n + ' chart', S.proj === 'merc' ? 'meridians parallel' : S.proj === 'lamb' ? 'meridians meet at the apex, n = ' + f3(n) : 'meridians meet at the pole');
   setLabel(lblProbe, 'Scale circle', latS(S.probe) + ' · × ' + f2(SF.P.k(S.probe)) + ' on the chart');
 }
@@ -88,7 +88,7 @@ function hudHtml() {
   const touch = S.proj === 'lamb' ? `${S.s1}°N and ${S.s2}°N` : pr.touch;
   let h = row('Surface', pr.surf) + row(S.proj === 'lamb' ? 'Cuts the globe' : 'Touches the globe', touch) + row('Scale at Zürich (' + Math.round(z) + '°N)', '× ' + f3(P.k(z)));
   if (ROUTE) h += row('Chart convergence', (Math.abs(P.n * ROUTE.cv.dl)).toFixed(1) + '°', 1) + row('Earth convergency', ROUTE.cv.earth.toFixed(1) + '°', 1);
-  if (AC.visible) h += row('E195-E2 track', deg3(FLY.trk) + (S.fly === 'rl' ? ' (constant)' : ''));
+  if (AC.visible) h += row('A321neo track', deg3(FLY.trk) + (S.fly === 'rl' ? ' (constant)' : ''));
   return h;
 }
 

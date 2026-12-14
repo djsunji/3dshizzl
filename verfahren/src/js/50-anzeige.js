@@ -37,7 +37,7 @@ function updLabelText() {
   } else if (RUN.sc === 'dep') sub = `${altTxt(o.h)} · ${fmt(ftOf(o.h - R28.e1))} ft above the runway end`;
   else if (RUN.sc === 'star') sub = `${altTxt(o.h)} · ${Math.round(o.ias)} kt`;
   else sub = `${altTxt(o.h)} · ${Math.round(o.ias)} kt${o.g > 0.5 ? ' · gear down' : ''}`;
-  const t = `Our E195-E2<small>${sub}</small>`;
+  const t = `Our A321neo<small>${sub}</small>`;
   if (ownL.d.innerHTML !== t) ownL.d.innerHTML = t;
 }
 // Schilder nicht unter die Anzeigen im Bild: ein Stück daneben schieben, sonst ausblenden
@@ -366,7 +366,7 @@ function updFacts() {
       ['Initial · MOC 984 ft', 'lowest ' + altTxt(APP.ini.A)], ['Intermediate · MOC 492 ft', 'lowest ' + altTxt(APP.int.A)],
       RUN.ils ? ['Final', 'glide path 3° from the FAP (8.0 NM, 4,000 ft)'] : ['Final · MOC 246 ft', 'OCA ' + ftTxt(APP.fin.oca) + ' · SDF not below ' + ftTxt(APP.sdf.A)],
       [RUN.ils ? 'Decision altitude' : 'Minimum descent altitude', ftTxt(RUN.hMin) + ' (' + (RUN.ils ? 'DH 200 ft' : 'MDH ' + fmt(Math.round(ftOf(RUN.hMin - R14.e) / 10) * 10) + ' ft') + ')'],
-      ['Threshold 14', ftTxt(R14.e)], ['Category', 'C (E195-E2, about 135 kt at the threshold)'],
+      ['Threshold 14', ftTxt(R14.e)], ['Category', 'C (A321neo, about 138 kt at the threshold)'],
     ]);
   }
 }
@@ -380,7 +380,7 @@ function buildInfo() {
     ['2.5 %', 'missed approach climb gradient'], ['200 ft', 'lowest DH for CAT I'], ['25 NM · 1,000 ft', 'MSA radius · clearance'], ['5 NM', 'buffer of the MSA and the holding area'],
   ].map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('');
   $('#catTab').innerHTML = '<thead><tr><th>Category</th><th>Speed at the threshold</th><th>Example</th></tr></thead><tbody>' + [
-    ['A', 'below 91 kt', 'Cessna 172'], ['B', '91–120 kt', 'King Air'], ['C', '121–140 kt', 'E195-E2, A320'], ['D', '141–165 kt', 'B747, A350'], ['E', '166–210 kt', 'military'],
+    ['A', 'below 91 kt', 'Cessna 172'], ['B', '91–120 kt', 'King Air'], ['C', '121–140 kt', 'A321neo, B737'], ['D', '141–165 kt', 'B747, A350'], ['E', '166–210 kt', 'military'],
   ].map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('') + '</tbody>';
   $('#msaTab').innerHTML = '<thead><tr><th>Sector</th><th>Highest terrain</th><th>MSA</th></tr></thead><tbody>' + MSA.secs.map(s => `<tr><td>${String(Math.round(s.a / DEG)).padStart(3, '0')}°–${String(Math.round(s.b / DEG)).padStart(3, '0')}°</td><td>${ftTxt(s.max)}</td><td>${altTxt(s.A)}</td></tr>`).join('') + '</tbody>';
 }

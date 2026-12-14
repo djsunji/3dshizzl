@@ -8,7 +8,7 @@ const LESSONS = [
   { g: 'Holding' },
   { t: 'The holding pattern', s: 'A racetrack over a fix, right turns as standard',
     set: { sc: 'hold', arr: 222, t: 0, view: 'all' },
-    b: `<p>When ATC cannot take you yet, you wait in a holding pattern. Our E195-E2 holds over the RDY VOR/DME at 7,000 ft, inbound track 222°.</p>
+    b: `<p>When ATC cannot take you yet, you wait in a holding pattern. Our A321neo holds over the RDY VOR/DME at 7,000 ft, inbound track 222°.</p>
 <ul><li>The <b>holding fix</b> is at the end of the inbound leg. The pattern is a racetrack: turn, outbound leg, turn, inbound leg.</li><li><b>Right turns</b> are standard. Left turns are flown only when the chart or ATC says so.</li><li>The <b>inbound leg</b> lasts <b>1 minute</b> up to 14,000 ft and <b>1.5 minutes</b> above 14,000 ft.</li><li>The outbound timing starts <b>abeam the fix</b> or when the outbound turn is completed, whichever comes later.</li></ul>`,
     acts: [['t:0', 'Fly the hold'], ['view:above', 'View from above'], ['lvl:high', 'FL150: 1.5 min legs'], ['lvl:low', '7,000 ft: 1 min legs']],
     x: 'Standard holding pattern: right turns, inbound leg 1 min up to and including 14,000 ft, 1.5 min above. Outbound timing starts abeam the fix or on completion of the outbound turn, whichever is later.',
@@ -31,7 +31,7 @@ const LESSONS = [
     set: { sc: 'hold', arr: 100, t: 0, view: 'above' },
     b: `<p>Now we come in on 100°, from the west of the fix. That is <b>sector 1</b>, 110° wide.</p>
 <ul><li>Over the fix turn <b>left</b> onto the outbound heading: you fly <b>parallel to the inbound track on the non-holding side</b>.</li><li>After 1 minute (1.5 above 14,000 ft) turn left, more than 180°, into the holding side to intercept the inbound track or return to the fix.</li><li>On the second arrival over the fix turn right into the pattern.</li></ul>`,
-    acts: [['arr:100', 'Arriving on 100°'], ['arr:60', 'Arriving on 060°'], ['view:above', 'View from above'], ['view:own', 'Behind the E195']],
+    acts: [['arr:100', 'Arriving on 100°'], ['arr:60', 'Arriving on 060°'], ['view:above', 'View from above'], ['view:own', 'Behind the A321']],
     x: 'Parallel entry (sector 1): at the fix turn onto the outbound heading on the non-holding side for 1 min, then turn into the holding side to intercept the inbound track or return to the fix.',
     q: { q: 'Right-hand hold, inbound track 270°. You reach the fix on heading 150°. Which entry?', a: ['Parallel', 'Offset (teardrop)', 'Direct', 'None: ask ATC'], c: 0, why: 'The outbound track is 090°. Headings from 090° to 200° (110° to the right of it) are in sector 1: parallel entry.' } },
   { t: 'Offset entry', s: 'Sector 2, 70°: the teardrop',
@@ -73,7 +73,7 @@ const LESSONS = [
   { t: 'Turning departures', s: 'Not below 394 ft above the runway end',
     set: { sc: 'dep', dep: 'sid', climb: 'min', t: 0, view: 'above' },
     b: `<p>A departure may turn only when the aircraft is high enough above the runway.</p>
-<ul><li>No turn before <b>394 ft (120 m) above the DER</b>. The runway end is at 1,391 ft, so 1,785 ft is the lowest turn altitude. Here the SID turns left at <b>1,800 ft</b>.</li><li>In the turn the obstacle clearance is at least <b>295 ft (90 m)</b>.</li><li>With a normal climb the E195 reaches 1,800 ft much earlier and turns closer to the runway.</li><li>The SID ends at TOLVA, at or above 4,000 ft: from there the aircraft is on its en-route clearance.</li></ul>`,
+<ul><li>No turn before <b>394 ft (120 m) above the DER</b>. The runway end is at 1,391 ft, so 1,785 ft is the lowest turn altitude. Here the SID turns left at <b>1,800 ft</b>.</li><li>In the turn the obstacle clearance is at least <b>295 ft (90 m)</b>.</li><li>With a normal climb the A321 reaches 1,800 ft much earlier and turns closer to the runway.</li><li>The SID ends at TOLVA, at or above 4,000 ft: from there the aircraft is on its en-route clearance.</li></ul>`,
     acts: [['climb:min', 'Minimum climb'], ['climb:norm', 'Normal climb'], ['view:above', 'View from above'], ['t:0', 'Watch again']],
     x: 'Turning departures: no turn before 120 m (394 ft) above the DER elevation. Minimum obstacle clearance in the turn: 90 m (295 ft).',
     q: { q: 'The DER elevation is 1,391 ft. What is the lowest altitude at which a departure may turn?', a: ['1,785 ft', '1,407 ft', '1,891 ft', '2,391 ft'], c: 0, why: '1,391 ft + 394 ft (120 m) = 1,785 ft.' } },
@@ -110,7 +110,7 @@ const LESSONS = [
     set: { sc: 'app', app: 'ils', vis: 'land', t: 285, view: 'side', tab: 'app' },
     b: `<p>On the ILS the aircraft follows the <b>glide path</b> from the <b>final approach point (FAP)</b>, here 4,000 ft and 8.0 NM before the threshold.</p>
 <ul><li>A precision approach has no fixed MOC in the final segment. Obstacles are checked against sloping surfaces below the glide path; from them comes the obstacle clearance height (OCH).</li><li>The pilot decides at the <b>decision altitude (DA)</b>: runway in sight, continue, otherwise go around.</li><li>DA is above mean sea level, DH above the threshold. For CAT I the DH is <b>not below 200 ft</b>: here DA ${ftTxt(APP.da)}.</li></ul>`,
-    acts: [['vis:land', 'Runway in sight'], ['vis:ga', 'No visual reference'], ['t:455', 'Jump to the minimum'], ['view:own', 'Behind the E195']],
+    acts: [['vis:land', 'Runway in sight'], ['vis:ga', 'No visual reference'], ['t:455', 'Jump to the minimum'], ['view:own', 'Behind the A321']],
     x: 'Precision approach: the final segment starts at the FAP, where the glide path is intercepted. CAT I: DH not below 200 ft. DA refers to mean sea level, DH to the threshold elevation.',
     q: { q: `Threshold elevation ${ftTxt(R14.e)}, DH 200 ft. Where do you go around if you see nothing?`, a: [`At a DA of about ${ftTxt(APP.da)}`, 'At 200 ft on the altimeter', 'Over the threshold', 'At 1,000 ft above the runway'], c: 0, why: 'The altimeter shows altitude: DA = threshold elevation + DH.' } },
   { t: 'Non-precision approach with CDFA', s: 'MDA, step-down fix, continuous descent',

@@ -103,7 +103,7 @@ function camPose(id) {
   const f = matchMedia('(max-width:820px)').matches ? 1.3 : 1, V = (x, y, z) => new T.Vector3(x, y, z);
   // az: Richtung von der Mitte zur Kamera (Kurs, 0 = Norden)
   const from = (c, az, el, D) => V(c.x + Math.sin(az) * Math.cos(el) * D, c.y + Math.sin(el) * D, c.z - Math.cos(az) * Math.cos(el) * D);
-  if (id === 'own') { // hinter unserer E195, leicht von rechts oben; die Kamera fliegt mit
+  if (id === 'own') { // hinter unserer A321, leicht von rechts oben; die Kamera fliegt mit
     const o = cur.own, D = 1.6 * f, t = P3(o.x + Math.sin(o.hd) * 1.6, o.n + Math.cos(o.hd) * 1.6, o.h);
     return { t, p: from(P3(o.x, o.n, o.h), o.hd + Math.PI - 0.35, 16 * DEG, D) };
   }
@@ -121,7 +121,7 @@ function go(id, instant) {
   if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); tw = null; dirty = true; return; }
   tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: c.p, t1: c.t, s: performance.now(), d: 1100 };
 }
-// in der Ansicht hinter der E195 fliegt die Kamera mit (auch beim Springen in der Zeit)
+// in der Ansicht hinter der A321 fliegt die Kamera mit (auch beim Springen in der Zeit)
 function follow() {
   const p = ownM.position;
   if (S.view === 'own') {
@@ -258,4 +258,4 @@ Rahmen.init({
 resize(); applyTheme(); syncUi(); go('all', true);
 setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
-window.VERF = { S, go, boxOf, camPose, act, openLesson, recompute, setTime, syncUi, switchSc, camera, controls, get RUN() { return RUN; }, get cur() { return cur; }, get E195() { return E195; } };
+window.VERF = { S, go, boxOf, camPose, act, openLesson, recompute, setTime, syncUi, switchSc, camera, controls, get RUN() { return RUN; }, get cur() { return cur; }, get A321() { return A321; } };
