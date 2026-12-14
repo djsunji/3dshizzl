@@ -180,11 +180,13 @@ Schematisches Lernmodell, nicht für operative Zwecke. Grundlage sind ICAO Annex
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/e195-e2](https://djsunji.github.io/3dshizzl/e195-e2/)
 
 - Systeme: 19 Systeme nach ATA-Kapitel einzeln ein- und ausblenden, von Primärstruktur, Kabine und Frachträumen über Flugsteuerung, Kraftstoff, Hydraulik, Elektrik, Zapfluft, Klima und Kabinendruck, Sauerstoff, Wasser und Feuerschutz bis zu Fahrwerk, Lichtern, Sensoren und Antennen, APU und Türen
-- Zu jedem System eine Erklärung mit Aufgabe, Aufbau, Funktion und dem Wichtigsten für die Prüfung (EASA-Lernziele 021 und 022). «Systeme erklären» führt der Reihe nach durch alle, «Im Modell zeigen» blendet das System ein und fährt hin
+- Zu jedem System eine Karte in drei Teilen: Overview (Aufgabe und Daten), Function und ATPL exam (das Wichtigste für die Prüfung, EASA-Lernziele 021 und 022). Die offene Karte ist eine Vorführung: Das System steht allein, nur mit seinen Beschriftungen, und zeigt, was dazugehört (Ruder und Klappen ausgeschlagen, Fahrwerk ausgefahren, Türen offen, RAT draussen, APU läuft, Lichter bei Nacht). Schliessen stellt das Modell wieder her wie vorher, ausser es wurde inzwischen von Hand etwas geändert. «Explain systems» führt vom ersten System an der Reihe nach durch alle
 - Aussenhaut stufenlos durchsichtig, Längs- und Querschnitt, Beschriftungen und Abmessungen, zehn Ansichten bis ins Cockpit und in die Kabine
 - Bewegliche Teile: Fahrwerk, Türen, RAT, APU, Klappen und Vorflügel, Spoiler und Ruder.
 - Principles of Flight: Das Flugzeug fliegt. Pfeile zeigen Auftrieb, Gewicht, Schub, Widerstand und Höhenleitwerkslast, Bögen zeigen Anstellwinkel, Längsneigung und Bahnwinkel, Marken zeigen Schwerpunkt, Druckpunkt, aerodynamischen Neutralpunkt und Neutralpunkt auf der MAC; Teilchen zeigen die Strömung um das Flügelprofil
-- 13 Lektionen: Kräfte und Gleichgewicht, Anstellwinkel, Längsneigung und Bahnwinkel, Auftrieb, Druckpunkt, Widerstand, Überziehen, Hochauftrieb, Kurvenflug, Längsstabilität, Machzahl und Verdichtungsstoss, Mach Tuck, Buffet-Grenzen und Coffin Corner, Steuerung um die drei Achsen. Jede mit Reglern, Flugwerten mit Warnungen (Stall, Buffet, Stick Shaker, MMO), Profilschnitt mit Druckverteilung und Stoss, Diagramm und «Merke für die Prüfung»
+- 13 Lektionen in fünf Kapiteln: Grundlagen (Kräfte und Gleichgewicht; Anstellwinkel, Längsneigung und Bahnwinkel), Auftrieb und Widerstand (Auftrieb, Druckpunkt, Widerstand), Langsamflug und Kurven (Überziehen, Hochauftrieb, Kurvenflug), Stabilität und Steuerung (Längsstabilität, Steuerung um die drei Achsen) und Hochgeschwindigkeit (Machzahl und Verdichtungsstoss, Mach Tuck, Buffet-Grenzen und Coffin Corner)
+- Jede Lektion in Schritten (Dejan, 9.12.2026: «Infos nur anzeigen, wenn sie für die Übung oder Demonstration relevant sind»): Watch mit Erklärung und Formeln, Try it mit einer Vorführung in drei oder vier Knöpfen (jeder stellt einen Fall ein und sagt, was er zeigt), darunter die eigenen Regler und das Diagramm, zuletzt der Exam tip. Im Bild und in den Flugwerten steht nur, was die Lektion braucht: ihre Pfeile, Winkel, Punkte auf der MAC, Strömung, Teile des Profilschnitts und Werte. Warnungen für Stall, Buffet, Stick Shaker und MMO erscheinen immer, wenn sie eintreten; Hinweise zu Mach Tuck, Leerlauf und instabilem Schwerpunkt in ihrer Lektion
+- Beschriftungen im Bild klappen am rechten Rand auf die andere Seite und weichen einander aus
 - Oberfläche hell oder dunkel nach Einstellung des Systems, Bedienung mit Maus oder Touch, eigenes Layout fürs Handy
 
 Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick auf ein Bauteil zeigt, wozu es gehört; von dort lässt sich heranzoomen, das System allein zeigen oder erklären.
@@ -201,9 +203,7 @@ Die Quellen liegen in `e195-e2/src/`: `base_v2.html` ist das Grundmodell (Rumpf,
 python3 e195-e2/src/assemble.py e195-e2/index.html
 ```
 
-fügt alles zu `e195-e2/index.html` zusammen.
-
-Achtung: Die Quellen in `src/` sind nicht mehr auf dem Stand von `index.html`; massgebend ist `index.html`. Änderungen am gemeinsamen Rahmen dort von Hand übernehmen (den eingesetzten Inhalt von `rahmen.css` und `rahmen.js` gegen den neuen austauschen).
+fügt alles zu `e195-e2/index.html` zusammen. Die Quellen sind wieder auf dem Stand der Seite (14.12.2026): Änderungen in `src/` machen und neu bauen, nicht in `index.html`; neue deutsche Texte brauchen ein Paar in `english.json` (der Bau meldet Paare, die er nicht findet). Ändert sich das Flugzeug selbst, auch die Modelle neu bauen, die es aus `e195-e2/index.html` ausschneiden (Flugprofil, Druckkabine, TCAS, Radar, Startstrecken, Hochgeschwindigkeit).
 
 ### Hinweis
 
