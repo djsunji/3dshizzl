@@ -2266,8 +2266,8 @@
 ],
 [
 "js",
-"Im unbeschleunigten Flug heben sich die vier Kräfte auf. Der Auftrieb L steht senkrecht zur Anströmung, der Widerstand D parallel dazu, das Gewicht W zeigt immer zum Erdmittelpunkt und der Schub T wirkt entlang der Triebwerksachse. Stelle den Bahnwinkel γ ein: Im Steigflug muss der Schub einen Teil des Gewichts tragen.",
-"In unaccelerated flight the four forces cancel out. Lift L acts perpendicular to the relative airflow, drag D parallel to it, weight W always points towards the centre of the earth and thrust T acts along the engine axis. Set the flight path angle γ: in a climb the thrust has to carry part of the weight."
+"Im unbeschleunigten Flug heben sich die vier Kräfte auf. Der Auftrieb L steht senkrecht zur Anströmung, der Widerstand D parallel dazu, das Gewicht W zeigt immer zum Erdmittelpunkt und der Schub T wirkt entlang der Triebwerksachse.",
+"In unaccelerated flight the four forces cancel out. Lift L acts perpendicular to the relative airflow, drag D parallel to it, weight W always points towards the centre of the earth and thrust T acts along the engine axis."
 ],
 [
 "js",
@@ -2331,8 +2331,8 @@
 ],
 [
 "js",
-"Über der gewölbten Oberseite strömt die Luft schneller, der statische Druck sinkt (Bernoulli). Gleichzeitig lenkt der Flügel die Luft nach unten ab (Newton). Der Auftriebsbeiwert C<sub>L</sub> steigt fast linear mit dem Anstellwinkel bis zum Maximum C<sub>L,max</sub> beim kritischen Anstellwinkel. Achte im Profilschnitt auf den Sog über der Oberseite und den Abwind hinter dem Flügel.",
-"Over the cambered upper surface the air flows faster and the static pressure drops (Bernoulli). At the same time the wing deflects the air downwards (Newton). The lift coefficient C<sub>L</sub> rises almost linearly with the angle of attack up to the maximum C<sub>L,max</sub> at the critical angle of attack. In the aerofoil section, watch the suction over the upper surface and the downwash behind the wing."
+"Über der gewölbten Oberseite strömt die Luft schneller, der statische Druck sinkt (Bernoulli). Gleichzeitig lenkt der Flügel die Luft nach unten ab (Newton). Der Auftriebsbeiwert C<sub>L</sub> steigt fast linear mit dem Anstellwinkel bis zum Maximum C<sub>L,max</sub> beim kritischen Anstellwinkel. Der Profilschnitt zeigt den Sog über der Oberseite und den Überdruck an der Unterseite.",
+"Over the cambered upper surface the air flows faster and the static pressure drops (Bernoulli). At the same time the wing deflects the air downwards (Newton). The lift coefficient C<sub>L</sub> rises almost linearly with the angle of attack up to the maximum C<sub>L,max</sub> at the critical angle of attack. The aerofoil section shows the suction over the upper surface and the overpressure on the lower surface."
 ],
 [
 "js",
@@ -2356,8 +2356,8 @@
 ],
 [
 "js",
-"In der Höhe bleibt für gleiches α die IAS gleich, die TAS steigt.",
-"At altitude the IAS for the same α stays the same, the TAS increases."
+"In der Höhe bleibt für gleiches α die IAS fast gleich, die TAS steigt.",
+"At altitude the IAS for the same α stays almost the same, the TAS increases."
 ],
 [
 "js",
@@ -2411,8 +2411,8 @@
 ],
 [
 "js",
-"Der Gesamtwiderstand setzt sich aus parasitärem Widerstand (Form-, Reibungs- und Interferenzwiderstand), der mit V² wächst, und induziertem Widerstand zusammen, der mit 1/V² sinkt. Wo beide gleich gross sind, ist der Gesamtwiderstand minimal: bei V<sub>MD</sub>, dem besten Verhältnis L/D. Fahre Klappen und Fahrwerk aus und beobachte die Kurve.",
-"Total drag is made up of parasite drag (form, friction and interference drag), which grows with V², and induced drag, which falls with 1/V². Where both are equal, total drag is at its minimum: at V<sub>MD</sub>, the best lift-to-drag ratio L/D. Extend flaps and landing gear and watch the curve."
+"Der Gesamtwiderstand setzt sich aus parasitärem Widerstand (Form-, Reibungs- und Interferenzwiderstand), der mit V² wächst, und induziertem Widerstand zusammen, der mit 1/V² sinkt. Wo beide gleich gross sind, ist der Gesamtwiderstand minimal: bei V<sub>MD</sub>, dem besten Verhältnis L/D.",
+"Total drag is made up of parasite drag (form, friction and interference drag), which grows with V², and induced drag, which falls with 1/V². Where both are equal, total drag is at its minimum: at V<sub>MD</sub>, the best lift-to-drag ratio L/D."
 ],
 [
 "js",
@@ -2451,8 +2451,8 @@
 ],
 [
 "js",
-"Überschreitet der Anstellwinkel den kritischen Wert, löst die Strömung auf der Oberseite ab. Der Auftrieb bricht ein, der Widerstand steigt stark und der Druckpunkt wandert nach hinten. Vorher warnen Stick Shaker und Buffeting; die E2 begrenzt den Anstellwinkel zusätzlich im Fly-by-Wire. Ziehe α über den kritischen Wert.",
-"When the angle of attack exceeds the critical value, the flow separates on the upper surface. Lift collapses, drag rises sharply and the centre of pressure moves aft. Before that, the stick shaker and buffeting warn; the E2 also limits the angle of attack in the fly-by-wire. Pull α beyond the critical value."
+"Überschreitet der Anstellwinkel den kritischen Wert, löst die Strömung auf der Oberseite ab. Der Auftrieb bricht ein, der Widerstand steigt stark und der Druckpunkt wandert nach hinten. Vorher warnen Stick Shaker und Buffeting; die E2 begrenzt den Anstellwinkel zusätzlich im Fly-by-Wire.",
+"When the angle of attack exceeds the critical value, the flow separates on the upper surface. Lift collapses, drag rises sharply and the centre of pressure moves aft. Before that, the stick shaker and buffeting warn; the E2 also limits the angle of attack in the fly-by-wire."
 ],
 [
 "js",
@@ -2586,8 +2586,8 @@
 ],
 [
 "js",
-"Hochgeschwindigkeit: Machzahl und Verdichtungsstoss",
-"High speed: Mach number and shock wave"
+"Machzahl und Verdichtungsstoss",
+"Mach number and shock wave"
 ],
 [
 "js",
@@ -2626,8 +2626,8 @@
 ],
 [
 "js",
-"Über M<sub>crit</sub> wandert der Stoss auf der Oberseite mit steigender Machzahl nach hinten, der Druckpunkt folgt ihm. Am gepfeilten Flügel verliert zudem der innere Teil zuerst Auftrieb und der Abwind am Höhenleitwerk ändert sich. Es entsteht ein kopflastiges Moment: Die Nase senkt sich, das Flugzeug wird schneller und der Effekt verstärkt sich (Tuck Under). Schalte die Mach-Trimmung aus.",
-"Above M<sub>crit</sub> the shock on the upper surface moves aft as the Mach number rises, and the centre of pressure follows it. On a swept wing the inner part also loses lift first and the downwash at the tailplane changes. A nose-down moment results: the nose drops, the aircraft speeds up and the effect grows (tuck under). Switch the Mach trim off."
+"Über M<sub>crit</sub> wandert der Stoss auf der Oberseite mit steigender Machzahl nach hinten, der Druckpunkt folgt ihm. Am gepfeilten Flügel verliert zudem der innere Teil zuerst Auftrieb und der Abwind am Höhenleitwerk ändert sich. Es entsteht ein kopflastiges Moment: Die Nase senkt sich, das Flugzeug wird schneller und der Effekt verstärkt sich (Tuck Under).",
+"Above M<sub>crit</sub> the shock on the upper surface moves aft as the Mach number rises, and the centre of pressure follows it. On a swept wing the inner part also loses lift first and the downwash at the tailplane changes. A nose-down moment results: the nose drops, the aircraft speeds up and the effect grows (tuck under)."
 ],
 [
 "js",
@@ -2653,11 +2653,6 @@
 "js",
 "Stösse an Steuerflächen verringern deren Wirkung; Querruder können durch Flügeltorsion sogar umkehren (Aileron Reversal).",
 "Shocks on control surfaces reduce their effectiveness; ailerons can even reverse through wing torsion (aileron reversal)."
-],
-[
-"js",
-"Ausprobieren: Mach-Trimmung aus, Machzahl über 0,80 erhöhen.",
-"Try it: switch Mach trim off and increase the Mach number above 0.80."
 ],
 [
 "js",
@@ -2706,8 +2701,8 @@
 ],
 [
 "js",
-"Das Flugzeug dreht um drei Achsen durch den Schwerpunkt: um die Längsachse (Rollen, mit Querrudern und Mehrfunktions-Spoilern), die Querachse (Nicken, mit Höhenruder und trimmbarer Höhenflosse) und die Hochachse (Gieren, mit dem Seitenruder). Bewege die Steuer und beobachte die Flächen.",
-"The aircraft rotates about three axes through the centre of gravity: the longitudinal axis (roll, with ailerons and multifunction spoilers), the lateral axis (pitch, with elevator and trimmable horizontal stabiliser) and the vertical axis (yaw, with the rudder). Move the controls and watch the surfaces."
+"Das Flugzeug dreht um drei Achsen durch den Schwerpunkt: um die Längsachse (Rollen, mit Querrudern und Mehrfunktions-Spoilern), die Querachse (Nicken, mit Höhenruder und trimmbarer Höhenflosse) und die Hochachse (Gieren, mit dem Seitenruder).",
+"The aircraft rotates about three axes through the centre of gravity: the longitudinal axis (roll, with ailerons and multifunction spoilers), the lateral axis (pitch, with elevator and trimmable horizontal stabiliser) and the vertical axis (yaw, with the rudder)."
 ],
 [
 "js",
@@ -2768,11 +2763,6 @@
 "js",
 "L · sin φ (Zentripetalkraft)",
 "L · sin φ (centripetal force)"
-],
-[
-"js",
-"T, D und L_H fünffach vergrössert",
-"T, D and L_H enlarged five times"
 ],
 [
 "js",
@@ -2843,11 +2833,6 @@
 "js",
 "Leerlauf reicht nicht: Luftbremse nötig",
 "Idle is not enough: speed brake needed"
-],
-[
-"js",
-"Stab.",
-"Margin"
 ],
 [
 "js",
@@ -2928,11 +2913,6 @@
 "js",
 "Kräfte",
 "Forces"
-],
-[
-"js",
-"CG und CP",
-"CG and CP"
 ],
 [
 "js",
@@ -3648,5 +3628,460 @@
 "js",
 "≈34,3 m",
 "≈34.3 m"
+],
+[
+"js",
+"Grundlagen",
+"Fundamentals"
+],
+[
+"js",
+"Auftrieb und Widerstand",
+"Lift and drag"
+],
+[
+"js",
+"Langsamflug und Kurven",
+"Slow flight and turns"
+],
+[
+"js",
+"Stabilität und Steuerung",
+"Stability and control"
+],
+[
+"js",
+"Hochgeschwindigkeit",
+"High-speed flight"
+],
+[
+"js",
+"Horizontalflug",
+"Level flight"
+],
+[
+"js",
+"Horizontalflug: L = W und T = D.",
+"Level flight: L = W and T = D."
+],
+[
+"js",
+"Steigflug 6°",
+"Climb 6°"
+],
+[
+"js",
+"Steigflug mit γ = 6°: Der Schub muss zusätzlich W · sin γ tragen und steigt auf das Dreifache. L wird etwas kleiner als W.",
+"Climb with γ = 6°: thrust must also carry W · sin γ and rises to three times its value. L becomes slightly smaller than W."
+],
+[
+"js",
+"Sinkflug −3°",
+"Descent −3°"
+],
+[
+"js",
+"Sinkflug mit γ = −3°: Das Gewicht zieht mit, es braucht fast keinen Schub.",
+"Descent with γ = −3°: weight pulls the aircraft along, hardly any thrust is needed."
+],
+[
+"js",
+"Sinkflug −5°",
+"Descent −5°"
+],
+[
+"js",
+"Sinkflug mit γ = −5°: Selbst Leerlauf ist zu viel, es braucht die Luftbremse.",
+"Descent with γ = −5°: even idle thrust is too much, the speed brake is needed."
+],
+[
+"js",
+"Horizontalflug: γ = 0, also ist θ gleich α.",
+"Level flight: γ = 0, so θ equals α."
+],
+[
+"js",
+"Steigflug 5°",
+"Climb 5°"
+],
+[
+"js",
+"Steigflug mit γ = 5°: θ = α + γ, die Nase steht 10° über dem Horizont.",
+"Climb with γ = 5°: θ = α + γ, the nose is 10° above the horizon."
+],
+[
+"js",
+"Sinkflug mit γ = −5°: Die Nase liegt unter dem Horizont, obwohl α positiv ist.",
+"Descent with γ = −5°: the nose is below the horizon although α is positive."
+],
+[
+"js",
+"α 2°: kleines C<sub>L</sub>, das Flugzeug fliegt schnell.",
+"α 2°: small C<sub>L</sub>, the aircraft flies fast."
+],
+[
+"js",
+"α 8°: C<sub>L</sub> mehr als doppelt so gross, die IAS sinkt um rund ein Drittel.",
+"α 8°: C<sub>L</sub> more than twice as large, the IAS drops by about a third."
+],
+[
+"js",
+"Masse 60 t",
+"Mass 60 t"
+],
+[
+"js",
+"Masse 60 t statt 52 t bei α 5°: Für den gleichen Anstellwinkel braucht es mehr IAS (V ~ √W).",
+"Mass 60 t instead of 52 t at α 5°: the same angle of attack needs more IAS (V ~ √W)."
+],
+[
+"js",
+"FL 300 statt FL 50 bei α 5°: fast die gleiche IAS, aber eine viel höhere TAS.",
+"FL 300 instead of FL 50 at α 5°: almost the same IAS, but a much higher TAS."
+],
+[
+"js",
+"α 2°: Der Druckpunkt liegt weit hinten, bei rund 42 % MAC.",
+"α 2°: the centre of pressure lies far aft, at about 42 % MAC."
+],
+[
+"js",
+"α 10°: Der Druckpunkt wandert nach vorn, der Neutralpunkt AC bleibt bei 25 %.",
+"α 10°: the centre of pressure moves forward, the aerodynamic centre AC stays at 25 %."
+],
+[
+"js",
+"α 17°, Stall",
+"α 17°, stall"
+],
+[
+"js",
+"α 17°, Stall: Der Druckpunkt wandert wieder nach hinten.",
+"α 17°, stall: the centre of pressure moves aft again."
+],
+[
+"js",
+"205 kt, das ist V<sub>MD</sub>: Induzierter und parasitärer Widerstand sind gleich gross, L/D ist maximal.",
+"205 kt, that is V<sub>MD</sub>: induced and parasite drag are equal, L/D is at its maximum."
+],
+[
+"js",
+"160 kt: Unter V<sub>MD</sub> wächst der induzierte Widerstand, der Gesamtwiderstand steigt (Back Side).",
+"160 kt: below V<sub>MD</sub> induced drag grows and total drag rises (back side of the drag curve)."
+],
+[
+"js",
+"300 kt: Über V<sub>MD</sub> überwiegt der parasitäre Widerstand.",
+"300 kt: above V<sub>MD</sub> parasite drag dominates."
+],
+[
+"js",
+"Klappen 3 und Fahrwerk",
+"Flaps 3 and gear"
+],
+[
+"js",
+"Klappen 3 und Fahrwerk bei 180 kt: Der Widerstand verdoppelt sich fast, V<sub>MD</sub> sinkt.",
+"Flaps 3 and gear down at 180 kt: drag almost doubles, V<sub>MD</sub> drops."
+],
+[
+"js",
+"α 10°: Die Strömung liegt an.",
+"α 10°: the flow is attached."
+],
+[
+"js",
+"α 12°, Stick Shaker",
+"α 12°, stick shaker"
+],
+[
+"js",
+"α 12°: Der Stick Shaker warnt, der kritische Anstellwinkel ist nah.",
+"α 12°: the stick shaker warns, the critical angle of attack is close."
+],
+[
+"js",
+"α 14°, Buffet",
+"α 14°, buffet"
+],
+[
+"js",
+"α 14°: Buffet, die Strömung beginnt abzulösen.",
+"α 14°: buffet, the flow starts to separate."
+],
+[
+"js",
+"α 17°: Über dem kritischen Anstellwinkel bricht der Auftrieb ein, die Nase senkt sich.",
+"α 17°: beyond the critical angle of attack lift collapses and the nose drops."
+],
+[
+"js",
+"Klappen 0",
+"Flaps 0"
+],
+[
+"js",
+"Klappen 1",
+"Flaps 1"
+],
+[
+"js",
+"Klappen 3",
+"Flaps 3"
+],
+[
+"js",
+"Klappen FULL",
+"Flaps FULL"
+],
+[
+"js",
+"Klappen 0: V<sub>S</sub> rund 144 kt bei 50 t.",
+"Flaps 0: V<sub>S</sub> about 144 kt at 50 t."
+],
+[
+"js",
+"Stellung 1 mit Vorflügeln: Der kritische Anstellwinkel steigt um gut 2°.",
+"Position 1 with slats: the critical angle of attack rises by a good 2°."
+],
+[
+"js",
+"Stellung 3, Klappen 20°: V<sub>S</sub> sinkt auf rund 118 kt.",
+"Position 3, flaps 20°: V<sub>S</sub> drops to about 118 kt."
+],
+[
+"js",
+"FULL: das grösste C<sub>L,max</sub>, V<sub>S</sub> rund 107 kt, aber mehr als doppelt so viel Widerstand.",
+"FULL: the highest C<sub>L,max</sub>, V<sub>S</sub> about 107 kt, but more than twice the drag."
+],
+[
+"js",
+"Querneigung 30°",
+"Bank 30°"
+],
+[
+"js",
+"Querneigung 45°",
+"Bank 45°"
+],
+[
+"js",
+"Querneigung 60°",
+"Bank 60°"
+],
+[
+"js",
+"30° Querneigung: n = 1,15, V<sub>S</sub> steigt um 7 %.",
+"30° of bank: n = 1.15, V<sub>S</sub> rises by 7 %."
+],
+[
+"js",
+"45°: n = 1,41, V<sub>S</sub> steigt um 19 %.",
+"45°: n = 1.41, V<sub>S</sub> rises by 19 %."
+],
+[
+"js",
+"60°: n = 2, V<sub>S</sub> steigt um 41 %. Bei 220 kt warnt schon der Stick Shaker.",
+"60°: n = 2, V<sub>S</sub> rises by 41 %. At 220 kt the stick shaker already warns."
+],
+[
+"js",
+"CG 15 %, weit vorn: grosses Stabilitätsmass und viel Abtrieb am Höhenleitwerk.",
+"CG 15 %, far forward: large static margin and a lot of downforce on the tailplane."
+],
+[
+"js",
+"CG 35 %, weit hinten: weniger stabil, das Höhenleitwerk trägt kaum noch Abtrieb.",
+"CG 35 %, far aft: less stable, the tailplane carries hardly any downforce."
+],
+[
+"js",
+"CG 52 %, hinter dem Neutralpunkt: Das Flugzeug ist instabil.",
+"CG 52 %, behind the neutral point: the aircraft is unstable."
+],
+[
+"js",
+"Rollen nach rechts: Die Querruder schlagen gegensinnig aus, dazu die Spoiler auf dem rechten Flügel.",
+"Roll to the right: the ailerons deflect in opposite directions, helped by the spoilers on the right wing."
+],
+[
+"js",
+"Nicken: Das Höhenruder schlägt nach oben aus und drückt das Heck nach unten, die Nase hebt sich.",
+"Pitch: the elevator deflects upwards and pushes the tail down, the nose rises."
+],
+[
+"js",
+"Gieren nach rechts: Das Seitenruder schlägt nach rechts aus.",
+"Yaw to the right: the rudder deflects to the right."
+],
+[
+"js",
+"Luftbremse",
+"Speed brake"
+],
+[
+"js",
+"Luftbremse: Die Spoiler fahren auf beiden Seiten aus.",
+"Speed brake: the spoilers extend on both sides."
+],
+[
+"js",
+"M 0,70",
+"M 0.70"
+],
+[
+"js",
+"M 0,78",
+"M 0.78"
+],
+[
+"js",
+"M 0,84",
+"M 0.84"
+],
+[
+"js",
+"M 0,70: unter M<sub>crit</sub>, nirgends Überschall.",
+"M 0.70: below M<sub>crit</sub>, no supersonic flow anywhere."
+],
+[
+"js",
+"M 0,78: über M<sub>crit</sub>. Auf der Oberseite entsteht ein Überschallgebiet, das mit einem Stoss endet.",
+"M 0.78: above M<sub>crit</sub>. A supersonic region forms on the upper surface and ends in a shock wave."
+],
+[
+"js",
+"M 0,84: Der Stoss wird stärker und wandert nach hinten, der Wellenwiderstand steigt steil.",
+"M 0.84: the shock grows stronger and moves aft, wave drag rises steeply."
+],
+[
+"js",
+"M 0,76 mit Trimmung",
+"M 0.76, trim on"
+],
+[
+"js",
+"M 0,80 ohne Trimmung",
+"M 0.80, trim off"
+],
+[
+"js",
+"M 0,84 ohne Trimmung",
+"M 0.84, trim off"
+],
+[
+"js",
+"M 0,84 mit Trimmung",
+"M 0.84, trim on"
+],
+[
+"js",
+"M 0,76 mit Mach-Trimmung: knapp über M<sub>crit</sub>, noch kaum ein Effekt.",
+"M 0.76 with Mach trim: just above M<sub>crit</sub>, hardly any effect yet."
+],
+[
+"js",
+"M 0,80 ohne Trimmung: Der Druckpunkt wandert nach hinten, die Nase senkt sich.",
+"M 0.80 without trim: the centre of pressure moves aft and the nose drops."
+],
+[
+"js",
+"M 0,84 ohne Trimmung: Das Flugzeug wird schneller und der Effekt verstärkt sich (Tuck Under).",
+"M 0.84 without trim: the aircraft speeds up and the effect grows (tuck under)."
+],
+[
+"js",
+"M 0,84 mit Mach-Trimmung: Das Höhenruder gleicht aus, die Nase bleibt oben.",
+"M 0.84 with Mach trim: the elevator compensates and the nose stays up."
+],
+[
+"js",
+"FL 350, M 0,78: Bis zu beiden Buffet-Grenzen bleibt viel Abstand.",
+"FL 350, M 0.78: plenty of margin to both buffet limits."
+],
+[
+"js",
+"FL 390: Das Fenster wird schmal, die 1,3-g-Marge ist aufgebraucht.",
+"FL 390: the window narrows, the 1.3 g margin is used up."
+],
+[
+"js",
+"FL 390, 40° Querneigung",
+"FL 390, bank 40°"
+],
+[
+"js",
+"FL 390 mit 40° Querneigung: n = 1,31 genügt, um die Buffet-Grenze zu überschreiten. Hinter dem Stoss reisst die Strömung ab.",
+"FL 390 with 40° of bank: n = 1.31 is enough to cross the buffet limit. The flow separates behind the shock."
+],
+[
+"js",
+"60 t auf FL 410",
+"60 t at FL 410"
+],
+[
+"js",
+"60 t auf FL 410, Coffin Corner: Schon M 0,66 oder M 0,80 führen zu Buffet.",
+"60 t at FL 410, coffin corner: M 0.66 or M 0.80 already lead to buffet."
+],
+[
+"js",
+" und ",
+" and "
+],
+[
+"js",
+" fünffach vergrössert",
+" enlarged five times"
+],
+[
+"js",
+"Steigrate",
+"Rate of climb"
+],
+[
+"js",
+"Stabilitätsmass",
+"Static margin"
+],
+[
+"js",
+"Schallgeschw.",
+"Speed of sound"
+],
+[
+"js",
+"Strömungsabriss durch Stoss: Last verringern",
+"Shock-induced separation: reduce the load factor"
+],
+[
+"js",
+"Schwerpunkt hinter dem Neutralpunkt: instabil",
+"CG behind the neutral point: unstable"
+],
+[
+"js",
+" (hinter der Hinterkante)",
+" (behind the trailing edge)"
+],
+[
+"js",
+"Wähle einen Schritt: Das Modell zeigt ihn. Oder stelle die Werte unten selbst ein.",
+"Choose a step and the model shows it. Or set the values yourself below."
+],
+[
+"text",
+"Im Bild",
+"Show"
+],
+[
+"text",
+"Mach-Trimmung aktiv",
+"Mach trim on"
+],
+[
+"js",
+"Flughöhe",
+"Altitude"
 ]
 ]
