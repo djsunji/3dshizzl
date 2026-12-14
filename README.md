@@ -538,3 +538,28 @@ schneidet die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprof
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindigkeit 38,95 √T kt, Stossgleichungen exakt (normaler Stoss). Die örtliche Machzahl am Profil kommt aus einem einfachen Modell (Prandtl-Glauert/Kármán-Tsien mit vorgegebener Druckverteilung), Mcrit und MDD sind typische Werte, keine Messungen. Pfeilung: einfache Theorie M · cos Λ und eine grobe Kurve für echte Flügel. Buffet-Grenzen der E195-E2 geschätzt aus Flügelfläche 103 m², Masse bis 62,5 t (EASA TCDS IM.A.071) und einer typischen CL-Buffet-Kurve; MMO 0.82, höchste Flughöhe FL 410. Für echte Werte gilt das Flughandbuch. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Wirbelschleppen und Windscherung (Wake Turbulence & Windshear)
+
+`wirbelschleppen/` (Seitentitel «Wake Turbulence & Windshear», auf Englisch) zeigt Wirbelschleppen, die Staffelung nach Kategorien und den Microburst für die Fächer 070 Operational Procedures, 050 Meteorology und 081 Principles of Flight (Dejan, 14.12.2026). Reiter Lessons · Vortices · Spacing · Windshear · Info. Piste 27 und Flughafen wie in `startstrecken/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/wirbelschleppen](https://djsunji.github.io/3dshizzl/wirbelschleppen/)
+
+- Reiter Vortices: ein schwerer Zweistrahler (220 t, neu aus einfachen Formen gebaut), Dejans E195-E2 oder Dejans Cessna 172 im Anflug, beim Start oder waagrecht auf 3'000 ft. Die beiden Wirbel als Kerne (Farbe nach Stärke) und als Rauch, der um die Kerne kreist; Querschnitt mit Pfeilen (Abwind zwischen den Wirbeln, Aufwind aussen). Seitenwind, Gegen- oder Rückenwind, ruhige oder unruhige Luft. Grafiken: Weg der Kerne von hinten gesehen (Sinken, Bodeneffekt, Seitenwind) und Stärke über die Zeit
+- Reiter Spacing: zwei Flugzeuge hintereinander, Anflug (NM) oder Start (s, von Abheben zu Abheben), ICAO Doc 4444 oder RECAT-EU mit Matrix der Mindestabstände. Das folgende Flugzeug fliegt auf dem Gleitweg, darunter oder darüber mit Aufsetzen hinter dem Aufsetzpunkt; beim Start rotiert es früh oder spät. Rollmoment der Wirbel gegen die volle Querruderwirkung, Querneigung, Fluglageanzeige, Ansicht aus der Nase
+- Reiter Windshear: Microburst (1,7 km breit) im Anflug oder im Steigflug, mässig, stark oder schwer; die Besatzung fliegt weiter, fliegt das Escape-Manöver bei der Warnung oder weicht nach der vorausschauenden Warnung aus. Gewitterwolke, Regenschacht, Strömung bis zum Boden, Windpfeile entlang der Bahn, kleines PFD mit WINDSHEAR und Stick shaker, Grafiken Wind entlang der Bahn, Fahrt und F-Faktor
+- 21 Lektionen in drei Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `wirbelschleppen/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Wirbelpaar mit Spiegelwirbeln am Boden, Zerfall, Begegnung mit Streifenmethode, Staffelungstabellen, Microburst nach Oseguera-Bowles und Flug der E195-E2 hindurch, auch mit `node` prüfbar; `10-basis.js`; `30-objekte.js` Flugzeuge; `40-wirbel.js` Kerne, Rauch, Querschnitt, Microburst; `45-ablauf.js`; `50-anzeige.js` Anzeigen und Grafiken; `60-lektionen.js`; `70-start.js`).
+
+```sh
+node wirbelschleppen/src/build.js
+```
+
+übernimmt beim Bauen `startstrecken/src/js/20-szene.js` (Gelände für den Anflug bis 30 km nach Westen verlängert und in der Anflugachse flach) und `startstrecken/src/js/35-flughafen.js`, schneidet die E195-E2 aus `e195-e2/index.html` aus (`flugprofil/src/e195-auszug.js`, Option `srgb`) und die Cessna 172 aus `cessna-172/src/js` (`propeller/src/c172-auszug.js`).
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Wirbel nach dem Lehrbuch: elliptische Auftriebsverteilung (Abstand π/4 · Spannweite, Zirkulation m · g ÷ (ρ · V · b₀)), jedes Stück der Spur bewegt sich für sich (zwei Wirbel mit Spiegelwirbeln, Wind, Zerfall nach einer Lebensdauer von 5, 3 oder 2 Bezugszeiten je nach Luft). Rollmoment aus der Streifenmethode, Steuerung und Trägheit typische Werte. Microburst nach Oseguera und Bowles (NASA TM-100632), Flug als Massenpunkt mit typischen, gerundeten Werten der E195-E2, keine Herstellerdaten. Mindestabstände nach ICAO Doc 4444 und RECAT-EU (EUROCONTROL, Abflug in Sekunden). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
