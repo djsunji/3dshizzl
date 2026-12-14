@@ -1,0 +1,23 @@
+{
+ "id": "hurrikan",
+ "title": "Tropical Revolving Storms: Hurricanes, Typhoons & Cyclones",
+ "h1": "<span class=\"lg\">Tropical Revolving Storms: </span>Hurricanes, Typhoons &amp; Cyclones",
+ "sub": "Life of a hurricane from the tropical wave to landfall · heights exaggerated 12× · not to scale",
+ "chip": "050 Meteorology",
+ "canvas": "Model of a hurricane",
+ "search": "Interaktives 3D-Modell eines Hurrikans für die Fliegerei: zehn Tage von der tropischen Welle über tropisches Tief und tropischen Sturm bis Kategorie 5 mit Auge, Augenwand, Spiralbändern, Hot Towers, Augenwand-Ersatz, Landfall mit Sturmflut und Auflösung. Zeitleiste, Schnitt durchs Auge, Windradien und gefährlicher Halbkreis, Meerestemperatur mit kalter Spur, Lektionen mit Quiz für die ATPL-Theorie. Auch: Taifun, Zyklon, tropischer Wirbelsturm, Saffir-Simpson.",
+ "name": [
+  "Hurrikan",
+  "Hurricane"
+ ],
+ "line": [
+  "Tropischer Wirbelsturm von der Welle bis zum Landfall",
+  "Tropical revolving storm from the wave to landfall"
+ ],
+ "color": "#b0263f",
+ "anim": [
+  "Ein- und Ausströmung, Blitze in den Spiralbändern",
+  "Inflow and outflow, lightning in the rainbands"
+ ],
+ "src": "Lernmodell eines idealisierten Hurrikans. Ersetzt keine Warnung und kein Flugwetter-Briefing.<br>Quellen: <a href=\"https://www.nhc.noaa.gov/aboutsshws.php\">NHC: Saffir-Simpson Hurricane Wind Scale</a>, <a href=\"https://www.nhc.noaa.gov/climo/\">NHC: Tropical Cyclone Climatology</a>, WMO Tropical Cyclone Programme."
+}

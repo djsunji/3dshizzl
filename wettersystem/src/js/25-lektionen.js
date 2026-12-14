@@ -4,7 +4,7 @@
      look (labels to highlight: German label text or the keys T, HA, HE, fzW, fzC), p paragraphs, li list, m key fact,
    also: more topics that link to this lesson; q (quiz): q question, o options (the first one is correct, they are shuffled on screen), e explanation.
    Texts can be functions of N (numbers of the model), like in TOP. English: 26-lektionen-en.js, same order. */
-const LES=[
+LES.push(
 {id:'modell',k:'uebersicht',a:'Einstieg',min:5,t:'Das Modell lesen',
  d:'Ausschnitt, Überhöhung, Farben und Frontsymbole: So findest du dich im Modell zurecht.',
  z:['Den Ausschnitt und die Wetterlage beschreiben','Höhenüberhöhung und Querschnitt verstehen','Frontsymbole und Farben der Bodenwetterkarte lesen'],
@@ -437,4 +437,4 @@ const LES=[
    e:'ISOL unter 50 %, OCNL 50 bis 75 %, FRQ über 75 %. EMBD heisst in anderen Wolken eingebettet.'},
   {q:'In einem METAR steht VCTS. Was heisst das?',o:['Gewitter in der Umgebung, 8 bis 16 km vom Flugplatz','Gewitter direkt über dem Flugplatz','Starkes Gewitter mit Hagel','Ein Gewitter, das vorbei ist'],
    e:'VC (vicinity) heisst 8 bis 16 km vom Flugplatzbezugspunkt. Ein vergangenes Gewitter steht als RETS.'}]}
-];
+);

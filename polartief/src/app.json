@@ -1,0 +1,23 @@
+{
+ "id": "polartief",
+ "title": "Polar Lows & Arctic Cold-Air Outbreaks",
+ "h1": "Polar Lows &amp; Arctic Outbreaks",
+ "sub": "A polar low over the Barents Sea in 36 hours · heights exaggerated 22× · not to scale",
+ "chip": "050 Meteorology",
+ "canvas": "Model of a polar low over the Barents Sea",
+ "search": "Interaktives 3D-Modell eines Polartiefs für die Fliegerei: 36 Stunden über der Barentssee, vom Kaltluftausbruch mit Seerauch, Wolkenstrassen und offenen Zellen über Komma-Wolke und Auge bis zum Landfall in Troms. Echte Küsten, Meereis, Schnitte, Lektionen mit Quiz für die ATPL-Theorie. Auch: Polar Low, arktischer Hurrikan, Kaltluftausbruch.",
+ "name": [
+  "Polartief",
+  "Polar low"
+ ],
+ "line": [
+  "Kaltluftausbruch, Komma-Wolke und Auge über der Barentssee",
+  "Cold-air outbreak, comma cloud and eye over the Barents Sea"
+ ],
+ "color": "#1e6a96",
+ "anim": [
+  "Wind, Schneeschauer, Blitze",
+  "Wind, snow showers, lightning"
+ ],
+ "src": "Lernmodell eines idealisierten Polartiefs. Ersetzt keine Warnung und kein Flugwetter-Briefing.<br>Quellen: European Polar Low Working Group, Rasmussen und Turner (2003): Polar Lows, <a href=\"https://www.eumetrain.org/\">EUMETrain</a>, MET Norway."
+}
