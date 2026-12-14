@@ -40,13 +40,13 @@ BODY = '''<body class="ar-body">
    <button class="x" id="sysClose" aria-label="Close explanation">×</button>
    <p class="ata" id="sysAta"><i></i><span></span></p>
    <h2 id="sysName"></h2>
-   <p id="sysDesc"></p>
-   <h4>How it works</h4><ul id="sysHow"></ul>
-   <dl id="sysData"></dl>
-   <h4>ATPL exam knowledge</h4><ul id="sysAtpl"></ul>
-   <div class="row"><button class="btn" id="sysShow">Show in the model</button><button class="btn" id="sysPrev" aria-label="Previous system">‹</button><button class="btn" id="sysNext" aria-label="Next system">›</button><span class="pos" id="sysPos"></span></div>
+   <div class="tabs" id="sysCardTabs" role="tablist" aria-label="Part of the explanation"><button type="button" role="tab" data-t="o" aria-selected="true">Overview</button><button type="button" role="tab" data-t="f" aria-selected="false">Function</button><button type="button" role="tab" data-t="p" aria-selected="false">ATPL exam</button></div>
+   <section class="tp" data-p="o"><p id="sysDesc"></p><dl id="sysData"></dl></section>
+   <section class="tp" data-p="f" hidden><ul id="sysHow"></ul></section>
+   <section class="tp" data-p="p" hidden><ul id="sysAtpl"></ul></section>
+   <div class="row nav"><button class="btn" id="sysPrev" aria-label="Previous system">‹</button><span class="pos" id="sysPos"></span><button class="btn" id="sysNext" aria-label="Next system">›</button></div>
   </article>
-  <figure id="foilCard" class="foil" hidden><figcaption><b>Aerofoil section</b><span><i style="--c:var(--suc)"></i>Suction</span><span><i style="--c:var(--prs)"></i>Overpressure</span><span><i style="--c:var(--fl)"></i>Streamlines</span></figcaption><svg id="foilSvg" viewBox="0 0 340 176" role="img" aria-label="Aerofoil section with airflow, pressure distribution, centre of pressure and lift"></svg></figure>
+  <figure id="foilCard" class="foil" hidden><figcaption><b>Aerofoil section</b><span class="lp"><i style="--c:var(--suc)"></i>Suction</span><span class="lp"><i style="--c:var(--prs)"></i>Overpressure</span><span><i style="--c:var(--fl)"></i>Streamlines</span></figcaption><svg id="foilSvg" viewBox="0 0 340 176" role="img" aria-label="Aerofoil section with airflow, pressure distribution, centre of pressure and lift"></svg></figure>
   <p class="hint">Drag to rotate, right mouse button or two fingers to pan, wheel or pinch to zoom. Click a part for details.</p>
 </section>
 <aside id="side" class="ar-side">
@@ -55,6 +55,9 @@ BODY = '''<body class="ar-body">
    <p class="ar-intro">EASA ATPL 081: the aircraft is flying; arrows and angles show the aerodynamics. Choose a lesson and change the values.</p>
    <div class="les" id="lessons"></div>
    <div id="lesPark" hidden>
+   <h3 class="ar-h3" id="lesDemoH">Demonstration</h3>
+   <p class="stepNote" id="stepNote"></p>
+   <h3 class="ar-h3" id="lesOwnH">Set it yourself</h3>
    <div id="pofCtl"></div>
    <div id="pofShow"></div>
    <figure id="chartBox" hidden><figcaption id="chartT"></figcaption><div class="lg" id="chartLg"></div><div class="cv"><canvas id="chartC" role="img" aria-label="Chart for the lesson"></canvas><div class="ctip" id="chartTip" hidden></div></div></figure>
@@ -140,6 +143,11 @@ h2{font-size:20px;font-weight:700}
 .btn{border-radius:10px}
 .figs{margin-top:8px}
 .note p{font-size:13px;color:var(--ar-muted)}
+/* Lektion «Try it»: Schritte der Vorführung, was der gewählte Schritt zeigt, dann selbst einstellen */
+.lesTry>.ar-h3:first-child{margin-top:14px}
+.lesTry .rl-acts{margin-top:0}
+.rl-body p.stepNote{margin:10px 0 0;padding:9px 12px;border:1px solid var(--ar-border);border-left:3px solid var(--ar-primary);border-radius:10px;font-size:14.5px;line-height:1.5}
+.rl-body p.stepNote.none{border:0;padding:0 2px;color:var(--ar-muted);font-size:13.5px}
 /* Hinweis über den Ansichtsknöpfen, nicht auf ihnen (Bug-Check 13.12.2026) */
 .toast{bottom:68px}
 @media (max-width:820px){
