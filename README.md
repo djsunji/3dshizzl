@@ -656,6 +656,31 @@ node cockpit-systeme/src/pruefen.js
 
 Lernmodell, nicht für den Flugbetrieb. Die Bildschirme folgen dem Aufbau der E-Jets (Primus Epic), sind aber vereinfacht gezeichnet und keine Kopie der echten Anzeigen. Die Flugphysik ist ein Massenpunkt (52 t, 103 m², einfache Polare), die Modi und ihre Namen (SPDt/SPDe, FLCH, ASEL, VPTH, VALT, LIM, RETARD) folgen den E-Jets, ihre Regeln sind vereinfacht. Wegpunkte, Höhen und Geschwindigkeiten der Route sind erfunden. Ausrichtzeiten des IRS (10, 12, 17 Minuten, keine Ausrichtung über 78,25°) und Drift sind typische Werte. Für echte Werte gelten das Flughandbuch und die Unterlagen der Flugschule. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
+## Flugzeugsysteme: Hydraulik, Fahrwerk, Elektrik, Treibstoff, Feuer
+
+`systeme-e195/` (Seitentitel «Airliner Systems: Hydraulics, Gear, Electrics & Fuel», auf Englisch) zeigt die Systeme eines Verkehrsflugzeugs für das Fach 021 Airframe, Systems & Power Plant. Gebaut in der E195-E2 aus `e195-e2/` mit durchsichtiger Haut (Regler im Reiter Lessons); Flüssigkeit, Strom und Löschmittel laufen als Punkte durch die Leitungen (Dejan, 14.12.2026).
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/systeme-e195](https://djsunji.github.io/3dshizzl/systeme-e195/)
+
+- Reiter Hydraulics: drei Systeme mit 3000 psi, triebwerksgetriebene Pumpen (EDP), elektrische Pumpen (ACMP), PTU und RAT; Fälle Triebwerksstart, Ausfall Triebwerk 2 (PTU hilft), Leck in System 1 (zuerst LO QTY, dann LO PRESS) und beide Triebwerke aus (RAT, nur System 3). Hydraulikseite, Verbraucherliste und Druckverlauf
+- Reiter Gear: Einfahren und Ausfahren mit Klappen, Uplocks und Downlocks (drei grün, rot, keine Lampe), Freifall bei Ausfall von System 2; Landung auf der Piste mit Autobrake LO/MED/HI oder Handbremsung, Anti-Skid ein/aus, Piste trocken/nass/überflutet mit Schlupf, Aquaplaning, Bremstemperatur und geplatztem Reifen
+- Reiter Electrics: IDG mit konstanter Frequenz (400 Hz) gegen Generator direkt am Triebwerk (Regler N2), Busse AC 1/2, AC ESS, DC ESS, TRU, Batterien, Bodenstrom (GPU), APU-Generator und RAT; Fälle Bodenstrom, Triebwerksstart, IDG-Ausfall und Notstrom
+- Reiter Fuel: Flügeltanks mit Sammeltank und Boost-Pumpen, Crossfeed, Ungleichgewicht (FUEL IMBALANCE) und Treibstoffleck (Kontrolle «Fuel on board + used», kein Crossfeed bei Leck)
+- Reiter Fire: Triebwerksfeuer mit zwei Feuermeldeschleifen und zwei Löschflaschen, APU-Feuer am Boden, Rauch im hinteren Frachtraum (Klasse C) mit Hoch- und Niederrateflasche
+- 21 Lektionen in fünf Gruppen, je mit «Watch», «Try it», «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `systeme-e195/src/`: `page.html`, `base.css`, `e195-systeme-auszug.js` (schneidet die E195-E2 aus `e195-e2/index.html` aus) und `js/` (`05-rechnen.js` Rechnungen: Hydraulikdruck und Füllstand, Fahrwerk, Landung mit Anti-Skid, Stromverteilung, Treibstoff, Feuer; auch mit node prüfbar; `10-basis.js`; `20-szene.js`; `30-flugzeug.js` Leitungen mit Punkten, Pumpen, PTU, Räder, Bremsen, Tanks, Feuer, Bodenstrom, Piste; `40-anzeigen.js` Systemseiten und Verläufe; `60-lektionen.js`; `70-start.js`).
+
+```sh
+node systeme-e195/src/build.js
+```
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Aufbau angelehnt an die E-Jets (drei Hydrauliksysteme mit 3000 psi, zwei IDG, APU-Generator, RAT, zwei Flügeltanks), aber vereinfacht; Zeiten, Mengen und Drücke sind typische Werte. Landung mit 52 t und 130 kt, Reifendruck 180 psi, Aquaplaning nach 9 √p (Beginn) und 7,7 √p (drehender Reifen), Reibung auf nasser und überfluteter Piste geschätzt. Grundlagen: EASA CS 25.729 (Fahrwerk), 25.735 (Bremsen), 25.857 (Frachträume), 25.1351 (Elektrik) und 25.1195 bis 25.1203 (Feuerschutz), dazu die EASA-Lernziele 021. Für echte Werte gilt das Flughandbuch. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
 ## Instrumentenverfahren: Warteschleife, SID, STAR und Anflug
 
 `verfahren/` (Seitentitel «Instrument Procedures: Holding, SID, STAR & Approach», auf Englisch) zeigt Instrumentenverfahren für die Fächer 010 Air Law, 033 Flight Planning und 062 Radio Navigation im echten Gelände um Zürich (Dejan, 14.12.2026). Die E195-E2 fliegt die Verfahren. Reiter Lessons · Hold · SID/STAR · Approach · View · Info.
