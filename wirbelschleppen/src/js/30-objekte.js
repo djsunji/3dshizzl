@@ -1,4 +1,4 @@
-// Flugzeuge: Dejans E195-E2 (Fans drehen, Klappen, Fahrwerk, Spoiler), Dejans Cessna 172 und ein schwerer Zweistrahler
+// Flugzeuge: Dejans A321neo (Fans drehen, Klappen, Fahrwerk, Spoiler), Dejans Cessna 172 und ein schwerer Zweistrahler
 // (Grossraumflugzeug, hier aus einfachen Formen gebaut). Zwei Plätze: A erzeugt die Wirbel (oder fliegt durch den
 // Microburst), B folgt. Jeder Platz baut sein Modell erst, wenn es gebraucht wird.
 // Drehpunkt jedes Modells: am Boden unter dem Hauptfahrwerk, Nase nach +x.
@@ -10,7 +10,7 @@
 function makeHeavy() {
   const B = makeB777(), o = new T.Group(), Y = 6.45;
   B.root.position.set(3, Y, 0); o.add(B.root);
-  // Farben wie gemeint: die Bühne gibt sRGB aus, also Farben nach linear und Bilder als sRGB (wie die E195-E2 mit srgb)
+  // Farben wie gemeint: die Bühne gibt sRGB aus, also Farben nach linear und Bilder als sRGB (wie die A321neo mit srgb)
   const done = new Set();
   B.root.traverse(c => { if (c.isSprite) { c.visible = false; return; } if (!c.isMesh) return; c.castShadow = true;
     const m = c.material; if (done.has(m)) return; done.add(m); m.color.convertSRGBToLinear();
@@ -33,8 +33,8 @@ function makeHeavy() {
   return o;
 }
 
-/* ---------- Dejans E195-E2 ---------- */
-let E195 = null;
+/* ---------- Dejans A321neo ---------- */
+let A321 = null;
 const PITCH0 = -0.56 * DEG;
 function prepE195(E) {
   E.ROOT.traverse(c => {
@@ -42,11 +42,9 @@ function prepE195(E) {
     else if (c.userData && c.userData.kind === 'beam') c.visible = false;
     if (c.isMesh) c.castShadow = true; });
   if (E.G && E.G.glow) E.G.glow.visible = true;
-  E.ROOT.position.set(-(20.75 - 20.26), -0.15, 0);           // Hauptfahrwerk in den Ursprung
+  E.ROOT.position.set(-(E.OX - 21.97), 0, 0);           // Hauptfahrwerk in den Ursprung
   // Fans: Schaufeln jedes Triebwerks in einen eigenen Drehkörper
-  const byParent = new Map(); E.fans = [];
-  E.ROOT.traverse(m => { if (m.isMesh && m.material === E.M.fan && m.geometry.type === 'BoxGeometry') { const p = m.parent; if (!byParent.has(p)) byParent.set(p, []); byParent.get(p).push(m); } });
-  for (const [p, bl] of byParent) { const piv = new T.Group(); piv.position.set(-0.74, 0, 0); p.add(piv); for (const b of bl) { b.position.x += 0.74; piv.add(b); } E.fans.push(piv); }
+  E.fanA = 0;                                                // Fans dreht das Aussenmodell selbst: E.fans[i].set(Winkel)
   E.cfgNow = '';
   return E;
 }
@@ -64,8 +62,8 @@ function setCfgE(E, g, f, spd) {
   for (const b of E.braces) b.visible = g > 0.55;
   const nd = Math.sin(Math.PI * clamp(g, 0, 1)); for (const d of E.ngDoors || []) d.piv.quaternion.setFromAxisAngle(d.axis, -d.sd * nd * 85 * DEG);
 }
-try { E195 = prepE195(window.makeE195(T, renderer)); }
-catch (e) { console.error('E195', e); E195 = null; }
+try { A321 = prepE195(window.makeA321(T, renderer)); }
+catch (e) { console.error('A321', e); A321 = null; }
 
 /* ---------- Plätze A und B ---------- */
 const shTex = cnvT(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,0.42)'); g.addColorStop(0.6, 'rgba(0,0,0,0.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }, false);
@@ -88,9 +86,9 @@ function buildModel(type, sl) {
     r.traverse(m => { if (m.isMesh) m.castShadow = true; });
     return { root: g, kind: 'c172', c };
   }
-  // E195-E2: Platz A nimmt das Modell, das auch die Flugzeuge am Gate liefert; B baut ein zweites
-  let E = sl === SA ? E195 : e195B;
-  if (!E && sl !== SA) { try { E = e195B = prepE195(window.makeE195(T, renderer)); } catch (e) { console.error('E195 B', e); } }
+  // A321neo: Platz A nimmt das Modell, das auch die Flugzeuge am Gate liefert; B baut ein zweites
+  let E = sl === SA ? A321 : e195B;
+  if (!E && sl !== SA) { try { E = e195B = prepE195(window.makeA321(T, renderer)); } catch (e) { console.error('A321 B', e); } }
   if (!E) return { root: makeJet(41.5, sl.col), kind: 'jet' };
   const g = new T.Group(); g.add(E.ROOT); return { root: g, kind: 'e195', E };
 }
@@ -141,7 +139,7 @@ function spinSlots(dt) {
   const ms = performance.now() % 1200;
   for (const sl of [SA, SB]) { if (!sl.on) continue; const m = sl.models[sl.type];
     if (m.lights) { m.lights.strobe.visible = ms < 60 || (ms > 150 && ms < 200); m.lights.beacon.visible = (ms + (sl === SB ? 500 : 0)) % 1200 > 950; }
-    if (m.kind === 'e195') for (const f of m.E.fans) f.rotation.x += dt * 38;
+    if (m.kind === 'e195') { m.E.fanA += dt * 38; for (const f of m.E.fans) f.set(m.E.fanA); }
     if (m.kind === 'heavy') m.root.userData.B.spin(dt);
     if (m.kind === 'c172' && m.c.propSpin) m.c.propSpin.rotation.x += dt * 2400 / 60 * TAU * 0.37; }
 }

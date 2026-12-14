@@ -60,7 +60,7 @@ function drawHud() {
     setOut('#hudCap', '');
   } else {
     const p = cur.a; if (!p) return; const R = RUN.R;
-    setOut('#hudT', 'E195-E2 · ' + (R.kind === 'app' ? 'approach' : 'take-off'));
+    setOut('#hudT', 'A321neo · ' + (R.kind === 'app' ? 'approach' : 'take-off'));
     pfd(g, Wd, Hd, p, R);
     const head = -p.wx / KT, dd = -p.wy / FT * 60;
     setHtml('#hudTab', hudRows([['Wind', Math.abs(head) < 0.5 ? 'calm' : head >= 0 ? Math.round(head) + ' kt head' : Math.round(-head) + ' kt tail', head < -8 ? 'bad' : ''], ['Vertical', Math.abs(dd) < 50 ? '–' : dd > 0 ? fmt(dd) + ' ft/min ↓' : fmt(-dd) + ' ft/min ↑', dd > 800 ? 'bad' : ''],

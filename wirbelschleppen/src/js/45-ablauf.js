@@ -94,7 +94,7 @@ function buildStatic() {
   if (RUN.kind === 'wake') { setType(SA, RUN.gen); }
   else if (RUN.kind === 'sep') { setType(SA, RUN.p.lead); setType(SB, RUN.p.foll); }
   else setType(SA, 'e195');
-  setLabel(SA.lab, RUN.kind === 'shear' ? 'E195-E2' : AC[SA.type].short + (RUN.kind === 'sep' ? ' <small>leader</small>' : ''), undefined);
+  setLabel(SA.lab, RUN.kind === 'shear' ? 'A321neo' : AC[SA.type].short + (RUN.kind === 'sep' ? ' <small>leader</small>' : ''), undefined);
   if (RUN.kind === 'sep') setLabel(SB.lab, AC[SB.type].short + ' <small>follower</small>');
   buildBurst(RUN.kind === 'shear' ? RUN.R.B : null);
   if (RUN.kind === 'shear') buildWindArrows(RUN.R); else tubeGeo([], windT.geometry);

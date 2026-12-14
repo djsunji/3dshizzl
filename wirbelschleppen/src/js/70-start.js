@@ -26,7 +26,7 @@ function buildViews() {
 }
 const phone = () => matchMedia('(max-width:820px)').matches;
 const camSlot = () => S.mode === 'sep' ? SB : SA;
-const EYE = { e195: [21.6, 3.3], heavy: [33.4, 7.7], c172: [0.9, 1.35], jet: [18, 4] };
+const EYE = { e195: [23.3, 4.6], heavy: [33.4, 7.7], c172: [0.9, 1.35], jet: [18, 4] };
 function camPose(id) {
   const f = phone() ? 1.35 : 1, sl = camSlot(), c = sl.craft.position.clone(), s = Math.max(AC[sl.type || 'e195'].len, 22);
   const far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
@@ -127,7 +127,7 @@ function syncUi() {
 }
 function buildInfo() {
   const row = (n, m, i, r) => `<tr><td><b>${n}</b></td><td>${m}</td><td>${i}</td><td>${r}</td></tr>`;
-  setHtml('#catTab', '<tr><th>Aircraft</th><th>MTOM</th><th>ICAO</th><th>RECAT-EU</th></tr>' + row('A380<small>table only</small>', '575 t', 'J Super', 'A') + row('Wide-body twin<small>this model\'s heavy</small>', '300 t', 'H Heavy', 'B') + row('E195-E2', '61.5 t', 'M Medium', 'D') + row('Cessna 172', '1.2 t', 'L Light', 'F'));
+  setHtml('#catTab', '<tr><th>Aircraft</th><th>MTOM</th><th>ICAO</th><th>RECAT-EU</th></tr>' + row('A380<small>table only</small>', '575 t', 'J Super', 'A') + row('Wide-body twin<small>this model\'s heavy</small>', '300 t', 'H Heavy', 'B') + row('A321neo', '93.5 t', 'M Medium', 'D') + row('Cessna 172', '1.2 t', 'L Light', 'F'));
   const sp = [['Light', 'MTOM ≤ 7,000 kg'], ['Heavy', 'MTOM ≥ 136,000 kg'], ['Arrival H → M', '5 NM (H → L 6, M → L 5)'], ['Arrival H → H', '4 NM'], ['Behind a Super', 'H 5, M 7, L 8 NM'], ['Departure H → M or L', '2 min'], ['Intermediate take-off', '3 min'], ['Vortices sink', '300–500 ft/min'],
     ['Level off', '500–900 ft below'], ['Near the ground', 'outwards 2–3 kt'], ['Microburst', '< 4 km, 5–15 min'], ['Downdraft', 'up to 6,000 ft/min'], ['Escape', 'TOGA, pitch 15°, no config change'], ['Reactive warning', 'about 50–1,500 ft']];
   $('#specs').innerHTML = sp.map(([a, b]) => `<li><b>${b}</b><span>${a}</span></li>`).join('');
@@ -199,4 +199,4 @@ resize(); setMode('wake', 0, 'over'); syncUi(); go('over', true);
 $('#load').classList.add('done');
 setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
-window.WBS = { S, WK, go, act, openLesson, setMode, setTime, syncUi, recompute, camera, controls, SA, SB, get RUN() { return RUN; }, get cur() { return cur; }, get cutInfo() { return cutInfo; }, cutArr, CUT, E195: () => E195 };
+window.WBS = { S, WK, go, act, openLesson, setMode, setTime, syncUi, recompute, camera, controls, SA, SB, get RUN() { return RUN; }, get cur() { return cur; }, get cutInfo() { return cutInfo; }, cutArr, CUT, A321: () => A321 };

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
 <title>Wake Turbulence &amp; Windshear · ATPLReady</title>
-<meta name="claude:search" content="Interactive 3D teaching model of wake turbulence and windshear for ATPL theory 070 Operational Procedures, 050 Meteorology and 081 Principles of Flight: wing-tip vortices behind a Boeing 777-300ER, an Embraer E195-E2 and a Cessna 172 drawn as smoke trails; vortex strength from weight, speed, span and configuration (heavy, clean, slow); sinking and levelling off below the flight path, ground effect and outward movement, crosswind and tailwind, decay in calm and turbulent air; downwash and upwash in a cross-section; separation by wake turbulence category under ICAO Doc 4444 (Super, Heavy, Medium, Light) and RECAT-EU (six categories), arrival distances in NM and departure times in seconds; flying above the glide path and landing beyond the leader, rotating before the leader on departure; a microburst on the approach or the climb-out of runway 27 with headwind, downdraft and tailwind, the F-factor, reactive and predictive windshear warnings, the escape manoeuvre with TOGA and pitch towards 15 degrees, and avoidance.">
+<meta name="claude:search" content="Interactive 3D teaching model of wake turbulence and windshear for ATPL theory 070 Operational Procedures, 050 Meteorology and 081 Principles of Flight: wing-tip vortices behind a Boeing 777-300ER, an Airbus A321neo and a Cessna 172 drawn as smoke trails; vortex strength from weight, speed, span and configuration (heavy, clean, slow); sinking and levelling off below the flight path, ground effect and outward movement, crosswind and tailwind, decay in calm and turbulent air; downwash and upwash in a cross-section; separation by wake turbulence category under ICAO Doc 4444 (Super, Heavy, Medium, Light) and RECAT-EU (six categories), arrival distances in NM and departure times in seconds; flying above the glide path and landing beyond the leader, rotating before the leader on departure; a microburst on the approach or the climb-out of runway 27 with headwind, downdraft and tailwind, the F-factor, reactive and predictive windshear warnings, the escape manoeuvre with TOGA and pitch towards 15 degrees, and avoidance.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
@@ -205,7 +205,7 @@
     <h3 class="ar-h3">Aircraft</h3>
     <div class="pick three" id="genSeg">
       <button type="button" data-g="heavy">B777<small>Heavy · 777-300ER, 220 t</small></button>
-      <button type="button" data-g="e195">E195-E2<small>Medium, 52 t</small></button>
+      <button type="button" data-g="e195">A321neo<small>Medium, 73 t</small></button>
       <button type="button" data-g="c172">Cessna 172<small>Light, 1 t</small></button>
     </div>
     <h3 class="ar-h3">Situation</h3>
@@ -295,8 +295,8 @@
     <h3 class="ar-h3">View</h3>
     <label class="opt"><span><b>Labels</b><small>Names and values in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn2" checked></label>
     <h3 class="ar-h3">About the model</h3>
-    <p class="ar-intro">The medium jet is Dejan's Embraer E195-E2 and the light aircraft Dejan's Cessna 172, both in ATPLReady colours. The heavy is the Boeing 777-300ER from the EDTO model, here at a landing mass of 220 t, with landing gear added. Runway 27 and the airport are the same as in the take-off performance model; they are invented.</p>
-    <p class="ar-intro">The vortices follow the textbook picture: an elliptically loaded wing gives two vortices π/4 of the span apart, with a strength of weight ÷ (air density × speed × that distance). Each slice of the wake then moves on its own: the pair sinks, the ground pushes the vortices apart, the wind carries them, and turbulence breaks them up after a time that depends on the air. The roll of the follower comes from strip theory along its wing. The microburst uses the Oseguera-Bowles model (NASA) and the E195-E2 flies through it as a point mass with typical, rounded values. Separation minima are from ICAO Doc 4444 and RECAT-EU (EUROCONTROL). Teaching model, <b>not for operating an aircraft</b>.</p>
+    <p class="ar-intro">The medium jet is Dejan's Airbus A321neo and the light aircraft Dejan's Cessna 172, both in ATPLReady colours. The heavy is the Boeing 777-300ER from the EDTO model, here at a landing mass of 220 t, with landing gear added. Runway 27 and the airport are the same as in the take-off performance model; they are invented.</p>
+    <p class="ar-intro">The vortices follow the textbook picture: an elliptically loaded wing gives two vortices π/4 of the span apart, with a strength of weight ÷ (air density × speed × that distance). Each slice of the wake then moves on its own: the pair sinks, the ground pushes the vortices apart, the wind carries them, and turbulence breaks them up after a time that depends on the air. The roll of the follower comes from strip theory along its wing. The microburst uses the Oseguera-Bowles model (NASA) and the A321neo flies through it as a point mass with typical, rounded values. Separation minima are from ICAO Doc 4444 and RECAT-EU (EUROCONTROL). Teaching model, <b>not for operating an aircraft</b>.</p>
   </div>
 </aside>
 </div>
@@ -306,7 +306,7 @@
 /*RAHMENJS*/
 </script>
 <script>
-/*E195*/
+/*A321*/
 </script>
 <script>
 /*JS*/

@@ -1,6 +1,6 @@
 // Rechnungen ohne Bild: Wirbelschleppen (Stärke, Sinken, Bodeneffekt, Seitenwind, Zerfall), die Begegnung eines
 // folgenden Flugzeugs mit den Wirbeln (Rollmoment, Querneigung), Staffelung nach ICAO und RECAT-EU, Microburst
-// (Oseguera-Bowles) und der Flug der E195-E2 hindurch (Massenpunkt in der senkrechten Ebene, mit Wind).
+// (Oseguera-Bowles) und der Flug der A321neo hindurch (Massenpunkt in der senkrechten Ebene, mit Wind).
 // Alles in SI (m, s, kg, N); kt und ft nur für die Anzeige. Auch mit node prüfbar:
 //   node -e "const W=require('./wirbelschleppen/src/js/05-rechnen.js'); console.log(W.wakeOf('heavy'))"
 // Werte sind gerundete Lehrwerte, keine Herstellerdaten.
@@ -17,7 +17,7 @@ const WK = (function () {
   const AC = {
     super: { name: 'Super (A380)', short: 'A380', mtom: 575000, b: 79.8, icao: 'J', recat: 'A', table: true },
     heavy: { name: 'Boeing 777-300ER', short: 'B777', mtom: 351500, m: 220000, b: 64.8, S: 440, len: 73.9, vapp: 145, vr: 155, acc: 1.75, gam: 4.2, Rx: 0.18, clc: 0.045, icao: 'H', recat: 'B', ex: 'B777, A350, B787' },
-    e195: { name: 'Embraer E195-E2', short: 'E195-E2', mtom: 61500, m: 52000, b: 35.12, S: 103, len: 41.5, vapp: 135, vr: 130, acc: 2.3, gam: 6.5, Rx: 0.18, clc: 0.05, icao: 'M', recat: 'D', ex: 'A320, B737, E195-E2' },
+    e195: { name: 'Airbus A321neo', short: 'A321neo', mtom: 93500, m: 73000, b: 35.8, S: 122.6, len: 44.5, vapp: 138, vr: 145, acc: 2.3, gam: 6.5, Rx: 0.18, clc: 0.05, icao: 'M', recat: 'D', ex: 'A321neo, A320, B737' },
     c172: { name: 'Cessna 172', short: 'C172', mtom: 1157, m: 1050, b: 11.0, S: 16.2, len: 8.3, vapp: 65, vr: 55, acc: 1.5, gam: 4.5, Rx: 0.13, clc: 0.07, icao: 'L', recat: 'F', ex: 'C172, PA-28, DA42' },
   };
   const TYPES = ['heavy', 'e195', 'c172'];
@@ -292,7 +292,7 @@ const WK = (function () {
     return [ur * dx / r, w, ur * dz / r];
   }
 
-  /* ---------- Flug der E195-E2 durch den Microburst ---------- */
+  /* ---------- Flug der A321neo durch den Microburst ---------- */
   // Massenpunkt mit Wind (Frost und Bowles): dV/dt = (T cos α − D)/m − g sin γ − Ẇx cos γ − Ẇh sin γ,
   // V dγ/dt = (T sin α + L cos φ)/m − g cos γ + Ẇx sin γ − Ẇh cos γ (γ gegen die Luft). Steuerung: Längsneigung mit
   // höchstens 3°/s, Schub mit Ansprechzeit. kind: 'app' | 'to'; crew: 'cont' (weiterfliegen), 'esc' (Escape bei der

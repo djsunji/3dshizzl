@@ -15,8 +15,8 @@ const LESSONS = [
     set: { mode: 'wake', wk: { gen: 'heavy', sit: 'app' }, view: 'over', t: 30, play: 1 },
     b: `<p>The strength of a vortex (its circulation Γ) is the weight it carries, divided by air density, speed and the distance between the vortices: <b>Γ = m·g ÷ (ρ · V · b₀)</b>.</p>
 <ul><li><b>Heavy</b>: more weight, more lift, stronger vortices.</li><li><b>Slow</b>: at lower speed the wing needs a higher angle of attack for the same lift; the vortices get stronger.</li><li><b>Clean</b>: with flaps out the lift spreads over more, smaller vortices that disturb each other. With the wing clean, the two tip vortices are the strongest.</li></ul>
-<p>Compare the three aircraft: the heavy makes about seven times the circulation of the E195-E2 and fifty times that of the Cessna.</p>`,
-    acts: [['gen:heavy', 'B777 (Heavy)'], ['gen:e195', 'E195-E2'], ['gen:c172', 'Cessna 172'], ['tab:wake', 'See the numbers']],
+<p>Compare the three aircraft: the heavy makes about one and a half times the circulation of the A321neo and sixteen times that of the Cessna.</p>`,
+    acts: [['gen:heavy', 'B777 (Heavy)'], ['gen:e195', 'A321neo'], ['gen:c172', 'Cessna 172'], ['tab:wake', 'See the numbers']],
     x: 'Worst case: HEAVY, CLEAN, SLOW. In the exam this is the classic triple; the typical situation is a heavy aircraft just after take-off or on a clean, slow approach.',
     q: { q: 'Which aircraft produces the strongest wake vortices?', a: ['Heavy, clean configuration, slow', 'Light, flaps down, fast', 'Heavy, flaps down, fast', 'Light, clean, slow'], c: 0, why: 'Strength rises with weight and falls with speed. Flaps spread the lift and weaken the tip vortices, so clean is worse.' } },
   { t: 'Down between, up outside', s: 'Which way the vortices turn',
@@ -66,7 +66,7 @@ const LESSONS = [
   { t: 'Wake turbulence categories', s: 'By maximum take-off mass',
     set: { mode: 'sep', sp: { scheme: 'icao', kind: 'arr', lead: 'heavy', foll: 'e195', sep: 5, tech: 'gs' }, view: 'over', t: 0, play: 1, tab: 'info' },
     b: `<p>ICAO puts every aircraft type into a <b>wake turbulence category</b> by its certified maximum take-off mass (MTOM):</p>
-<ul><li><b>L</b> (Light): 7,000 kg or less, e.g. the Cessna 172.</li><li><b>M</b> (Medium): more than 7,000 kg, less than 136,000 kg, e.g. the E195-E2.</li><li><b>H</b> (Heavy): 136,000 kg or more, e.g. the Boeing 777-300ER here.</li><li><b>J</b> (Super): the A380.</li></ul>
+<ul><li><b>L</b> (Light): 7,000 kg or less, e.g. the Cessna 172.</li><li><b>M</b> (Medium): more than 7,000 kg, less than 136,000 kg, e.g. the A321neo.</li><li><b>H</b> (Heavy): 136,000 kg or more, e.g. the Boeing 777-300ER here.</li><li><b>J</b> (Super): the A380.</li></ul>
 <p>In the flight plan the category goes after the type; on first contact with ATC a heavy adds “Heavy” to its call sign.</p>`,
     acts: [['tab:info', 'Category table'], ['tab:sep', 'Spacing tab']],
     x: 'ICAO categories: L ≤ 7,000 kg; M between 7,000 and 136,000 kg; H ≥ 136,000 kg; J = A380. Based on MTOM, not on the actual mass.',
@@ -75,13 +75,13 @@ const LESSONS = [
     set: { mode: 'sep', sp: { scheme: 'icao', kind: 'arr', lead: 'heavy', foll: 'e195', sep: 5, tech: 'gs' }, view: 'chase', t: 0, play: 1, speed: 2 },
     b: `<p>On the final approach the radar controller keeps a <b>distance</b> between the aircraft. When the follower is lighter than the leader, a larger wake minimum applies (ICAO Doc 4444):</p>
 <ul><li>Heavy behind heavy: <b>4 NM</b>. Medium behind heavy: <b>5 NM</b>. Light behind heavy: <b>6 NM</b>.</li><li>Light behind medium: <b>5 NM</b>.</li><li>Behind a Super (A380): heavy 5, medium 7, light 8 NM.</li><li>Other pairs: the normal radar minimum (3 NM, or 2.5 NM in some conditions).</li></ul>
-<p>Here the E195-E2 follows the heavy at 5 NM: the vortices have sunk below its glide path and are breaking up.</p>`,
+<p>Here the A321neo follows the heavy at 5 NM: the vortices have sunk below its glide path and are breaking up.</p>`,
     acts: [['view:chase', 'Behind the follower'], ['view:side', 'From the side'], ['tab:sep', 'Matrix']],
     x: 'ICAO arrival minima: H–H 4, H–M 5, H–L 6, M–L 5 NM; behind J: H 5, M 7, L 8 NM. The radar minimum (3 NM) applies otherwise.',
     q: { q: 'What is the ICAO wake turbulence radar separation for a Medium following a Heavy on final approach?', a: ['5 NM', '4 NM', '6 NM', '3 NM'], c: 0, why: 'Heavy followed by Medium: 5 NM. Heavy followed by Heavy 4 NM, by Light 6 NM.' } },
   { t: 'Too close and too low', s: 'What the minimum protects against',
     set: { mode: 'sep', sp: { scheme: 'icao', kind: 'arr', lead: 'heavy', foll: 'e195', sep: 3, tech: 'low', air: 'light' }, view: 'chase', t: 30, play: 1, speed: 2 },
-    b: `<p>Now the E195-E2 is only <b>3 NM</b> behind and flies <b>below the glide path</b>, where the heavy's vortices have sunk to.</p>
+    b: `<p>Now the A321neo is only <b>3 NM</b> behind and flies <b>below the glide path</b>, where the heavy's vortices have sunk to.</p>
 <ul><li>As its wing enters one vortex, the vortex <b>rolls it</b> faster than the ailerons can stop: an upset.</li><li>The chart “Roll of the follower” shows the rolling moment of the vortex as a share of full aileron. Over 100 % the crew cannot hold the wings level.</li><li>Close to the ground there is no height to recover: this is why the minima exist.</li></ul>`,
     acts: [['sep:3', '3 NM'], ['sep:5', '5 NM'], ['tech:low', 'Below the path'], ['tech:gs', 'On the path']],
     x: 'An induced roll greater than the roll authority of the follower is the main hazard. Small spans in large vortices are worst; close to the ground there is no room to recover.',
@@ -96,21 +96,21 @@ const LESSONS = [
   { t: 'Departures: time in minutes', s: 'Heavy followed by a medium: 2 minutes',
     set: { mode: 'sep', sp: { scheme: 'icao', kind: 'dep', lead: 'heavy', foll: 'e195', sep: 120, tech: 'early', air: 'light' }, view: 'over', t: 0, play: 1, speed: 4 },
     b: `<p>For departures the minimum is a <b>time</b> between the two take-offs (ICAO Doc 4444):</p>
-<ul><li><b>2 minutes</b> for a light or medium behind a heavy, and for a light behind a medium, from the same runway (or parallel runways less than 760 m apart).</li><li><b>3 minutes</b> if the follower starts from an <b>intermediate part</b> of the runway, or for a light or medium behind a Super (A380).</li><li>Here the E195-E2 lifts off 2 minutes after the heavy.</li></ul>`,
+<ul><li><b>2 minutes</b> for a light or medium behind a heavy, and for a light behind a medium, from the same runway (or parallel runways less than 760 m apart).</li><li><b>3 minutes</b> if the follower starts from an <b>intermediate part</b> of the runway, or for a light or medium behind a Super (A380).</li><li>Here the A321neo lifts off 2 minutes after the heavy.</li></ul>`,
     acts: [['sep:120', '2 min'], ['sep:60', '1 min'], ['view:over', 'Overview'], ['view:chase', 'Behind the follower']],
     x: 'Departure minima: 2 min (H→M, H→L, M→L), 3 min from an intermediate take-off position or behind a Super (medium and light).',
     q: { q: 'What is the ICAO wake separation for a Medium departing behind a Heavy from the same runway (full length)?', a: ['2 minutes', '3 minutes', '1 minute', '4 minutes'], c: 0, why: 'Heavy followed by Medium or Light: 2 minutes. From an intermediate position it is 3 minutes.' } },
   { t: 'Rotate before the leader', s: 'And climb above its path',
     set: { mode: 'sep', sp: { scheme: 'icao', kind: 'dep', lead: 'heavy', foll: 'e195', sep: 90, tech: 'late', air: 'light' }, view: 'side', t: 60, play: 1, speed: 3 },
     b: `<p>The heavy's vortices begin at its <b>rotation point</b>. A follower that is still on the runway there, or climbs more flatly, flies <b>into</b> them.</p>
-<ul><li>Here the E195-E2 is heavy, rotates late and climbs below the leader: it meets the sinking vortices.</li><li>Switch to “Rotate early”: airborne before the heavy's rotation point and climbing above its path, it does not meet them at all.</li><li>Ask for a delay (or a different runway) if you cannot do this.</li></ul>`,
+<ul><li>Here the A321neo is heavy, rotates late and climbs below the leader: it meets the sinking vortices.</li><li>Switch to “Rotate early”: airborne before the heavy's rotation point and climbing above its path, it does not meet them at all.</li><li>Ask for a delay (or a different runway) if you cannot do this.</li></ul>`,
     acts: [['tech:late', 'Rotate late'], ['tech:early', 'Rotate early'], ['sep:120', '2 min'], ['view:side', 'From the side']],
     x: 'Departing behind a larger aircraft: rotate before its rotation point and climb above its flight path, or wait. Avoid its flight path also when turning.',
     q: { q: 'Departing behind a heavy from the same runway, what should the following pilot plan?', a: ['To lift off before the heavy\'s rotation point and climb above its flight path', 'To lift off after the heavy\'s lift-off point and stay below its path', 'To start the take-off as soon as the heavy has lifted off', 'To use reduced thrust for a flatter climb'], c: 0, why: 'The vortices begin at the heavy\'s rotation and sink. Lifting off earlier and climbing above keeps the follower out of them.' } },
   { t: 'RECAT-EU', s: 'Six categories, shorter spacing',
     set: { mode: 'sep', sp: { scheme: 'recat', kind: 'arr', lead: 'heavy', foll: 'e195', sep: 4, tech: 'gs' }, view: 'chase', t: 0, play: 1, speed: 2, tab: 'sep' },
     b: `<p>Many European airports use <b>RECAT-EU</b>: six categories (A Super Heavy to F Light) from the MTOM <b>and the wing span</b>.</p>
-<ul><li>The heavy here is <b>B</b> (Upper Heavy), the E195-E2 <b>D</b> (Upper Medium), the Cessna <b>F</b> (Light).</li><li>B followed by D: <b>4 NM</b> instead of 5 NM under ICAO. Departures in seconds: B followed by D 100 s instead of 2 minutes.</li><li>Pairs that are close in size need less spacing; more aircraft land per hour without less safety.</li></ul>`,
+<ul><li>The heavy here is <b>B</b> (Upper Heavy), the A321neo <b>D</b> (Upper Medium), the Cessna <b>F</b> (Light).</li><li>B followed by D: <b>4 NM</b> instead of 5 NM under ICAO. Departures in seconds: B followed by D 100 s instead of 2 minutes.</li><li>Pairs that are close in size need less spacing; more aircraft land per hour without less safety.</li></ul>`,
     acts: [['scheme:recat', 'RECAT-EU'], ['scheme:icao', 'ICAO'], ['kind:dep', 'Departures'], ['kind:arr', 'Arrivals']],
     x: 'RECAT-EU: six categories A–F by MTOM and wing span. Aim: shorter wake separation for many pairs and more runway capacity at the same level of safety.',
     q: { q: 'What is the main purpose of RECAT-EU?', a: ['To reduce wake separation for many pairs and increase runway capacity', 'To increase all wake separation minima', 'To replace wake separation with radar separation', 'To apply only to departures'], c: 0, why: 'Finer categories mean the spacing matches the real wake better, so many pairs can fly closer.' } },
