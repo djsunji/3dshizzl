@@ -623,11 +623,11 @@ const LESSONS = [
   { t: 'The fuel plan', s: `${t1(FU.block)} in the tanks at the gate`, set: { view: 'plan', d: 0 }, acts: [['tab:fuel', 'Open the fuel plan']],
     b: `<p>Taxi ${fmt(FU.taxi)} kg, trip fuel ${t1(FU.trip)}, contingency ${fmt(FU.cont)} kg, destination alternate fuel to Porto ${t1(FU.altn)} and the final reserve for 30 minutes (${t1(FU.fres)}): together ${t1(FU.block)} block fuel.</p>`,
     x: 'Basic fuel scheme (Regulation (EU) 2021/1296, CAT.OP.MPA.181): contingency fuel is the higher of 5 % of the trip fuel and 5 minutes of holding at 1500 ft above the destination. Final reserve for turbine aeroplanes: 30 minutes of holding at 1500 ft above the aerodrome.',
-    q: { q: 'Trip fuel 4000 kg. Five minutes of holding need 130 kg. How much contingency fuel?', a: ['130 kg', '200 kg', '400 kg'], c: 1, why: 'The higher of 5 % of the trip fuel (200 kg) and 5 minutes of holding (130 kg): 200 kg.' } },
+    q: { q: 'Trip fuel 5600 kg. Five minutes of holding need 190 kg. How much contingency fuel?', a: ['190 kg', '280 kg', '560 kg'], c: 1, why: 'The higher of 5 % of the trip fuel (280 kg) and 5 minutes of holding (190 kg): 280 kg.' } },
   { t: 'Fuel and mass en route', s: `From ${t1(FP.TOM)} to ${t1(FP.LM)}`, set: { view: 'arr', d: LNM - 0.2 }, acts: [['tab:fuel', 'Fuel and masses']],
     b: `<p>Take-off mass = zero fuel mass ${t1(FP.ZFM)} + take-off fuel ${t1(FU.tof)} = ${t1(FP.TOM)}. Every kilogram burnt makes the aircraft lighter: landing mass ${t1(FP.LM)}. The reserves of ${t1(FU.cont + FU.altn + FU.fres)} are still in the tanks.</p>`,
     x: 'The highest allowed take-off mass is the lowest of three: the maximum take-off mass, the maximum landing mass + trip fuel, and the maximum zero fuel mass + take-off fuel.',
-    q: { q: 'Zero fuel mass 48.0 t, take-off fuel 6.0 t, trip fuel 4.0 t. What is the landing mass?', a: ['44.0 t', '50.0 t', '54.0 t'], c: 1, why: 'Take-off mass 48.0 + 6.0 = 54.0 t, landing mass 54.0 − 4.0 = 50.0 t.' } },
+    q: { q: 'Zero fuel mass 68.0 t, take-off fuel 8.5 t, trip fuel 5.6 t. What is the landing mass?', a: ['62.4 t', '70.9 t', '76.5 t'], c: 1, why: 'Take-off mass 68.0 + 8.5 = 76.5 t, landing mass 76.5 − 5.6 = 70.9 t.' } },
 ];
 const lessonItems = LESSONS.filter(l => !l.g);
 let curLes = -1, LES = null;

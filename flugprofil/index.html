@@ -3176,6 +3176,10 @@ const ROOT = new T.Group(); root.rotation.y = PI; root.position.set(OX, CY, 0); 
 ENG.forEach(E => E.comps.forEach(ec => { if (ec.inner && ec.g.parent) ec.g.parent.remove(ec.g); }));
 if (opts.shadow !== false) root.traverse(o => { if (o.isMesh && !(o.material && o.material.transparent)) { o.castShadow = true; } });
 livMats(LIVS[LIVI]);
+/* ausgeblendete Baugruppen (Struktur) bleiben aus; Kennung pid an den Flügel- und Leitwerksteilen wie bei der E195-Seite */
+comps.forEach(c => { if (c.vis === false) c.g.visible = false; });
+{ const PID = { fluegel: 'fluegel', sharklet: 'fluegel', vorfluegel: 'slat', klappen: 'flap', querruder: 'ail', spoiler: 'gs', hoehenleitwerk: 'htp', hoehenruder: 'elev', seitenleitwerk: 'vtp', seitenruder: 'rud' };
+  Object.keys(PID).forEach(id => { if (byId[id]) byId[id].g.userData.pid = PID[id]; }); }
 const CONF = [[0, 0, '0'], [18, 0, '1'], [18, 10, '1+F'], [22, 14, '2'], [22, 21, '3'], [27, 25, 'FULL']];
 const A = { gear: 1, slat: 0, flap: 0, sb: 0, gs: 0, roll: 0, pitch: 0, yaw: 0, ths: 0, ang1: 0, door: 0 };
 function applyAnim() {
@@ -3225,11 +3229,16 @@ const allMats = []; root.traverse(o => { if (o.isMesh) (Array.isArray(o.material
 const G = { skin: root, glow: new T.Group() }; ROOT.add(G.glow);
 /* Fans: Drehkörper je Triebwerk (Drehung um die x-Achse des Triebwerks) */
 const fans = ENG.map(E => ({ left: E.side > 0, set: a => { E.comps.forEach(ec => { if (ec.spool === 1) ec.rot.rotation.x = -a; }); E.SPIN.forEach(o => { if (o.spool === 1) o.g.rotation.x = -a; }); } }));
+/* Flügel für die Seiten, die auf dem Flügel zeichnen: Wg[sd] (sd +1 rechts, −1 links) mit pl(s) = { xle: Station der Vorderkante, c: Sehne }
+   bei der Spannweitenstation s (m ab Rumpfmitte) und pt(s, f, up) = Punkt der Ober- oder Unterseite beim Sehnenanteil f, im Rahmen von ROOT */
+const Wg = {}; [1, -1].forEach(sd => { Wg[sd] = { pl: s => ({ xle: W.le(s), c: W.ch(s) }), pt: (s, f, up) => { const q = foilPt(W, s, f, up ? 1 : -1); return new T.Vector3(OX - q[0], CY + q[1], sd * s); } }; });
+const Hg = {}; [1, -1].forEach(sd => { Hg[sd] = { pl: s => ({ xle: HT.le(s), c: HT.ch(s) }), pt: (s, f, up) => { const q = foilPt(HT, s, f, up ? 1 : -1); return new T.Vector3(OX - q[0], CY + q[1], sd * s); } }; });
 /* Punkt des Modells (Station x ab der Radomspitze, Höhe über der Rumpfmitte, z nach links) im Rahmen von ROOT */
 const P = (x, y, z) => new T.Vector3(OX - x, CY + y, -z);
 return {
   ROOT, root, OX, CY, LEN, P, pose, state: A, CONF, comps, byId, ANIM, ENG, fans,
   surfs, gearN, gearM, braces: [], ngDoors: [], FLAPS, G, allMats, M: {}, st: {},
+  W: Wg, H: Hg, WY0: CY - 1.30, WDH: 0.0893, XL: XE - 0.85, YE: CY + YE, ZE,
   /* Masse für die Seiten: Spannweite, Höhe, Triebwerksachse (Station der Fan-Ebene, Höhe über Boden, Abstand von der Mitte), Hauptfahrwerk, Flügel */
   DIM: { len: LEN, span: 35.80, height: 11.76, fus: 4.14, noseY: CY + NTIP, eng: { x: XE, y: CY + YE, z: ZE, r: 1.30 }, mlg: { x: 21.97, z: 3.37 }, nlg: { x: 5.07 }, wing: W, mac: { c: 4.30, xle: 19.53 } }
 };
@@ -3865,11 +3874,11 @@ const LESSONS = [
   { t: 'The fuel plan', s: `${t1(FU.block)} in the tanks at the gate`, set: { view: 'plan', d: 0 }, acts: [['tab:fuel', 'Open the fuel plan']],
     b: `<p>Taxi ${fmt(FU.taxi)} kg, trip fuel ${t1(FU.trip)}, contingency ${fmt(FU.cont)} kg, destination alternate fuel to Porto ${t1(FU.altn)} and the final reserve for 30 minutes (${t1(FU.fres)}): together ${t1(FU.block)} block fuel.</p>`,
     x: 'Basic fuel scheme (Regulation (EU) 2021/1296, CAT.OP.MPA.181): contingency fuel is the higher of 5 % of the trip fuel and 5 minutes of holding at 1500 ft above the destination. Final reserve for turbine aeroplanes: 30 minutes of holding at 1500 ft above the aerodrome.',
-    q: { q: 'Trip fuel 4000 kg. Five minutes of holding need 130 kg. How much contingency fuel?', a: ['130 kg', '200 kg', '400 kg'], c: 1, why: 'The higher of 5 % of the trip fuel (200 kg) and 5 minutes of holding (130 kg): 200 kg.' } },
+    q: { q: 'Trip fuel 5600 kg. Five minutes of holding need 190 kg. How much contingency fuel?', a: ['190 kg', '280 kg', '560 kg'], c: 1, why: 'The higher of 5 % of the trip fuel (280 kg) and 5 minutes of holding (190 kg): 280 kg.' } },
   { t: 'Fuel and mass en route', s: `From ${t1(FP.TOM)} to ${t1(FP.LM)}`, set: { view: 'arr', d: LNM - 0.2 }, acts: [['tab:fuel', 'Fuel and masses']],
     b: `<p>Take-off mass = zero fuel mass ${t1(FP.ZFM)} + take-off fuel ${t1(FU.tof)} = ${t1(FP.TOM)}. Every kilogram burnt makes the aircraft lighter: landing mass ${t1(FP.LM)}. The reserves of ${t1(FU.cont + FU.altn + FU.fres)} are still in the tanks.</p>`,
     x: 'The highest allowed take-off mass is the lowest of three: the maximum take-off mass, the maximum landing mass + trip fuel, and the maximum zero fuel mass + take-off fuel.',
-    q: { q: 'Zero fuel mass 48.0 t, take-off fuel 6.0 t, trip fuel 4.0 t. What is the landing mass?', a: ['44.0 t', '50.0 t', '54.0 t'], c: 1, why: 'Take-off mass 48.0 + 6.0 = 54.0 t, landing mass 54.0 − 4.0 = 50.0 t.' } },
+    q: { q: 'Zero fuel mass 68.0 t, take-off fuel 8.5 t, trip fuel 5.6 t. What is the landing mass?', a: ['62.4 t', '70.9 t', '76.5 t'], c: 1, why: 'Take-off mass 68.0 + 8.5 = 76.5 t, landing mass 76.5 − 5.6 = 70.9 t.' } },
 ];
 const lessonItems = LESSONS.filter(l => !l.g);
 let curLes = -1, LES = null;
