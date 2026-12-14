@@ -32,7 +32,7 @@ const MSA = (() => {
 /* ---------- Beschriftungen der Lage (Wegpunkte, Bereiche, Hindernisse) ---------- */
 let SLB = []; // { html, cls, c, p: Vector3, pr }
 let SDOTS = []; // { p: Vector3, c }
-function fixLabel(id, h, sub, c, pr) { const f = FIX[id]; SLB.push({ html: `${id === 'THR' ? 'THR 14' : id}<small>${sub}</small>`, cls: 'fx', c: c || C_PROC, p: P3(f.x, f.n, h), pr: pr || 3 }); }
+function fixLabel(id, h, sub, c, pr) { const f = FIX[id]; addSym(id === 'RDY' ? 'vor' : 'wpt', f.x, f.n, h, c || C_PROC); SLB.push({ html: `${id === 'THR' ? 'THR 14' : id}<small>${sub}</small>`, cls: 'fx', c: c || C_PROC, p: P3(f.x, f.n, h), pr: pr || 3 }); }
 // Lot von einem Punkt in der Luft zum Boden (gestrichelt)
 const pinOf = (x, n, h, c) => ({ p: seg(P3(x, n, h), P3(x, n, terrKm(x, n)), 16), c: c || C_PROC, a: 0.55, dash: 12 });
 // Ort für die Beschriftung eines Bereichs: am Rand, auf der Mindesthöhe
@@ -47,7 +47,7 @@ function hiTerr(at, c, txt) { if (!at) return; SDOTS.push({ p: P3(at.x, at.n, at
 /* ---------- Lage aufbauen ---------- */
 let PROF = null; // Höhenprofil entlang des Wegs: [{ s, g (höchstes Gelände im Bereich), lo (Boden der Wanne), hi (Mindesthöhe) }]
 function buildScene() {
-  clearAreas(); SLB = []; SDOTS = [];
+  clearAreas(); clearSyms(); SLB = []; SDOTS = [];
   const proc = [], edges = [], pins = [], moc = [];
   const ed = (E, c) => { for (const e of E) if (e.length > 1) edges.push({ p: e, c, a: 0.75 }); };
   // senkrechter Pfeil für die Hindernisfreiheit: von der Mindesthöhe A hinunter um MOC
@@ -63,8 +63,8 @@ function buildScene() {
     mocArrow((A.a[0] + A.b[0]) / 2, (A.a[1] + A.b[1]) / 2, A.mha, MOC.hold, AC.hold);
     // Sektoren (Peilung vom Funkfeuer zum ankommenden Flugzeug)
     secG.visible = true;
-    const Rw = 9, rng = { offset: [-70, 0], parallel: [0, 110], direct: [110, 290] };
-    for (const k in rng) { fanGeo(secMesh[k].geometry, F.x, F.n, c + r * rng[k][0] * DEG, c + r * rng[k][1] * DEG, Rw, h); secMesh[k].material.opacity = k === RUN.H.entry ? 0.3 : 0.1; }
+    const Rw = 8, rng = { offset: [-70, 0], parallel: [0, 110], direct: [110, 290] };
+    for (const k in rng) { fanGeo(secMesh[k].geometry, F.x, F.n, c + r * rng[k][0] * DEG, c + r * rng[k][1] * DEG, Rw, h); secMesh[k].material.opacity = k === RUN.H.entry ? 0.42 : 0.14; }
     const ray = (b, L) => seg(P3(F.x, F.n, h), P3(F.x + Math.sin(b) * L, F.n + Math.cos(b) * L, h), 20);
     tubeGeo([{ p: ray(c - r * 70 * DEG, Rw + 1), c: '#334155', a: 0.9 }, { p: ray(c + r * 110 * DEG, Rw + 1), c: '#334155', a: 0.9 }, { p: ray(c, Rw + 1), c: '#334155', a: 0.9 }], secLines.geometry);
     const names = { parallel: 'Sector 1 · parallel', offset: 'Sector 2 · offset', direct: 'Sector 3 · direct' };
@@ -77,6 +77,8 @@ function buildScene() {
     pts.push(P3(F.x, F.n, h));
     proc.push({ p: pts, c: C_PROC, a: 0.55, dash: 40 });
     pins.push(pinOf(F.x, F.n, h));
+    addSym('vor', F.x, F.n, h, C_PROC);
+    if (S.wkt > 0) { const b = S.wdir * DEG; SLB.push({ html: `Wind ${d3(b)} / ${S.wkt} kt<small>${S.corr ? 'corrected: 3 × drift outbound' : 'not corrected'}</small>`, cls: 'fx', c: '#2563eb', p: P3(F.x + Math.sin(b) * 7.5, F.n + Math.cos(b) * 7.5, h), pr: 2 }); }
     SLB.push({ html: `RDY VOR/DME<small>hold ${altTxt(h)} · inbound ${d3(c)} · ${S.turn === 'R' ? 'right' : 'left'} turns</small>`, cls: 'fx', c: C_PROC, p: P3(F.x, F.n, h), pr: 1 });
     PROF = null;
   } else if (RUN.sc === 'dep') {
@@ -154,6 +156,7 @@ function buildScene() {
       hiTerr(APP.fin.at, AC.fin, `Controlling obstacle ${ftTxt(APP.fin.at.h)}<small>+ 246 ft = OCA ${ftTxt(APP.fin.oca)}</small>`);
       hiTerr(APP.sdf.at, AC.fin, `Highest terrain before the SDF ${ftTxt(APP.sdf.at.h)}`);
       const [sx, sn] = at14(D_SDF); pins.push(pinOf(sx, sn, gpH(D_SDF), AC.fin));
+      addSym('faf', sx, sn, gpH(D_SDF), AC.fin);
       SLB.push({ html: `SDF 4.5 NM<small>step-down fix · not below ${ftTxt(APP.sdf.A)}</small>`, cls: 'fx', c: AC.fin, p: P3(sx, sn, gpH(D_SDF)), pr: 3 });
     }
     if (!RUN.land) {
@@ -174,6 +177,7 @@ function buildScene() {
     proc.push({ p: [...seg(A, B, 40), ...seg(B, Cc, 30), ...seg(Cc, D, 60)], c: ils ? C_OK : C_PROC, a: 0.7, dash: 70 });
     for (const [f, h] of [[R, HOLD.alt], [I, H_FAP], [Fp, H_FAP]]) pins.push(pinOf(f.x, f.n, h));
     fixLabel('RDY', HOLD.alt, 'IAF · 7,000 ft', C_PROC, 2); fixLabel('ROSEL', H_FAP, 'IF · 4,000 ft', C_PROC, 2);
+    addSym('faf', Fp.x, Fp.n, H_FAP, C_PROC);
     SLB.push({ html: `${ils ? 'FAP' : 'FAF'} 8.0 NM<small>4,000 ft · ${ils ? 'glide path 3°' : 'final approach fix'}</small>`, cls: 'fx', c: C_PROC, p: P3(Fp.x, Fp.n, H_FAP), pr: 2 });
     SLB.push({ html: `THR 14${ils ? '' : ' · MAPt'}<small>${ftTxt(R14.e)}</small>`, cls: 'fx', c: C_PROC, p: P3(R14.x, R14.n, R14.e), pr: 2, below: true });
     // Profil entlang des Endanflugkurses (Entfernung zur Schwelle)
@@ -184,7 +188,7 @@ function buildScene() {
     else { segP([at14(D_FAP), at14(D_SDF)], u => wF(lerp(D_FAP, D_SDF, u)) / 2, () => APP.sdf.A - MOC.fafNpa, () => APP.sdf.A); segP([at14(D_SDF), at14(0)], u => wF(lerp(D_SDF, 0, u)) / 2, () => APP.mda - MOC.fafNpa, () => APP.mda); }
   }
   tubeGeo(edges, areaLines.geometry); tubeGeo(proc, procL.geometry); tubeGeo(pins, pinL.geometry); tubeGeo(moc, mocLines.geometry);
-  areaVis();
+  areaVis(); placeWind();
   rebuildLabels();
 }
-function areaVis() { areaG.visible = areaLines.visible = mocLines.visible = S.areas; secG.visible = secLines.visible = RUN.sc === 'hold' && S.sectors; msaG.visible = S.msa; }
+function areaVis() { areaG.visible = areaLines.visible = mocLines.visible = S.areas; secG.visible = secLines.visible = RUN.sc === 'hold' && S.sectors; msaG.visible = S.msa; ilsG.visible = S.areas && RUN.sc === 'app' && RUN.ils; }

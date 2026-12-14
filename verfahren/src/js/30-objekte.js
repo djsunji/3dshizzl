@@ -115,12 +115,13 @@ const SECC = { parallel: '#2f6fe4', offset: '#e08a00', direct: '#16a34a' };
 const secG = new T.Group(); scene.add(secG);
 const secLines = tubes(1.8); secLines.renderOrder = 11; scene.add(secLines);
 const secMesh = {};
-for (const k of ['parallel', 'offset', 'direct']) { const m = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: SECC[k], transparent: true, opacity: 0.16, depthWrite: false, side: T.DoubleSide })); m.renderOrder = 7; m.frustumCulled = false; secG.add(m); secMesh[k] = m; }
+for (const k of ['parallel', 'offset', 'direct']) { const m = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: SECC[k], transparent: true, opacity: 0.16, depthWrite: false, side: T.DoubleSide, vertexColors: true })); m.renderOrder = 7; m.frustumCulled = false; secG.add(m); secMesh[k] = m; }
 // Fächer um das Funkfeuer (Peilung vom Funkfeuer zum Flugzeug) von b0 bis b1 (rad), Radius R, Höhe h
 function fanGeo(geo, fx, fn, b0, b1, R, h) {
-  const pos = [fx, Y(h), -fn], idx = [], N = Math.max(4, Math.round(Math.abs(b1 - b0) / (4 * DEG)));
-  for (let i = 0; i <= N; i++) { const b = b0 + (b1 - b0) * i / N; pos.push(fx + Math.sin(b) * R, Y(h), -(fn + Math.cos(b) * R)); if (i) idx.push(0, i, i + 1); }
-  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeBoundingSphere();
+  // Farbe weiss mit Alpha: am Funkfeuer kräftig, zum Rand hin blasser (nur wo das Material vertexColors nutzt)
+  const pos = [fx, Y(h), -fn], col = [1, 1, 1, 1], idx = [], N = Math.max(4, Math.round(Math.abs(b1 - b0) / (4 * DEG)));
+  for (let i = 0; i <= N; i++) { const b = b0 + (b1 - b0) * i / N; pos.push(fx + Math.sin(b) * R, Y(h), -(fn + Math.cos(b) * R)); col.push(1, 1, 1, 0.25); if (i) idx.push(0, i, i + 1); }
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 4)); geo.setIndex(idx); geo.computeBoundingSphere();
 }
 
 /* ---------- Mindestsektorhöhen (MSA) um den Flugplatz ---------- */

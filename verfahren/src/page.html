@@ -60,6 +60,7 @@
 #timebar #spdBtn{background:var(--ar-accent-bg);color:var(--ar-primary);font:700 12px/1 var(--ar-font);min-width:40px;font-variant-numeric:tabular-nums}
 #timebar svg{width:16px;height:16px;fill:currentColor}
 #tSl{width:clamp(80px,22cqw,240px);height:26px;margin:0;touch-action:pan-x}
+#timebar .evk{position:absolute;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--c);pointer-events:none;opacity:.9}
 #tOut{flex:none;min-width:38px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
 #camSeg .s{display:none}
 @media (min-width:821px){#camSeg{max-width:calc(78% - 230px)}}
@@ -83,6 +84,11 @@
 .pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
 .pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
 .pick button[aria-pressed=true] small{color:var(--ar-text)}
+#arrSl::-webkit-slider-runnable-track{background:var(--trk,var(--ar-border));height:8px;margin-top:0}
+#arrSl::-moz-range-track{background:var(--trk,var(--ar-border));height:8px}
+#arrSl::-webkit-slider-thumb{margin-top:-6px}
+.seck{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px;font-size:12px;color:var(--ar-muted)}
+.seck i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
 #climbBox .ar-h3:first-child{margin-top:20px}
 .slide small{font-weight:500;color:var(--ar-muted);font-size:12px;margin-left:6px}
 .evs{display:grid;gap:6px;margin-top:8px}
@@ -115,7 +121,7 @@
   #hint{display:none}
   .ar-has-time .ar-views{max-width:calc(100% - 244px)}
 }
-@media (max-width:600px){#timebar #spdBtn{display:none}.ar-has-time .ar-views{max-width:calc(100% - 196px)}}
+@media (max-width:600px){#call em{display:none}#timebar #spdBtn{display:none}.ar-has-time .ar-views{max-width:calc(100% - 196px)}}
 </style>
 </head>
 <body class="ar-body">
@@ -152,6 +158,7 @@
     <div class="entry" id="hEntry"></div>
     <div class="slide"><span>Heading at the fix <small id="arrHint"></small></span><output id="arrOut">280°</output></div>
     <input type="range" id="arrSl" min="0" max="355" step="5" value="280" aria-label="Heading on reaching the fix">
+    <div class="seck"><span><i style="--c:#16a34a"></i>Direct</span><span><i style="--c:#2f6fe4"></i>Parallel</span><span><i style="--c:#e08a00"></i>Offset</span></div>
     <h3 class="ar-h3">Turns and level</h3>
     <div class="pick" id="turnSeg"><button type="button" data-v="R">Right turns<small>standard</small></button><button type="button" data-v="L">Left turns<small>only if published</small></button></div>
     <div class="pick" id="lvlSeg"><button type="button" data-v="low">7,000 ft<small>legs 1 min · up to 230 kt</small></button><button type="button" data-v="high">FL150<small>legs 1.5 min · up to 240 kt</small></button></div>

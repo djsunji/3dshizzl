@@ -131,18 +131,21 @@ function fitCv(c, ratio) {
 }
 function planFrame(c, small) {
   const uu = small ? c.width / 600 : fitCv(c, 1), g = c.getContext('2d'), W = c.width, H = c.height, u = uu, [a, b, p, q] = RUN.box;
-  const k = Math.min(W / (b - a), H / (q - p)), cx = (a + b) / 2, cn = (p + q) / 2;
+  const k = Math.min(W / (b - a), H / (q - p));
+  // Mitte so schieben, dass die Karte nicht über das Geländeraster hinausragt (dort gäbe es kein Relief)
+  const fit = (c, h, lo, hi) => hi - lo < 2 * h ? (lo + hi) / 2 : clamp(c, lo + h, hi - h);
+  const cx = fit((a + b) / 2, W / 2 / k, X0, X1), cn = fit((p + q) / 2, H / 2 / k, N0, N1);
   const X = x => W / 2 + (x - cx) * k, Yp = n => H / 2 - (n - cn) * k;
-  return { g, W, H, u, k, X, Yp };
+  return { g, W, H, u, k, X, Yp, cx, cn };
 }
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#5a6b80';
 function drawPlan(c, small) {
-  const { g, W, H, u, k, X, Yp } = planFrame(c, small), dark = isDark(), ink = dark ? '#e8eef7' : '#0e1b2c', mut = dark ? '#9fb0c6' : '#5a6b80';
+  const { g, W, H, u, k, X, Yp, cx, cn } = planFrame(c, small), dark = isDark(), ink = dark ? '#e8eef7' : '#0e1b2c', mut = dark ? '#9fb0c6' : '#5a6b80';
   g.clearRect(0, 0, W, H);
   // Relief
   const img = reliefImg(dark), ix = x => (x - X0) / ST, jy = n => (N1 - n) / ST;
-  const xa = (0 - W / 2) / k + (RUN.box[0] + RUN.box[1]) / 2, xb = (W - W / 2) / k + (RUN.box[0] + RUN.box[1]) / 2;
-  const nb = (H / 2 - 0) / k + (RUN.box[2] + RUN.box[3]) / 2, na = (H / 2 - H) / k + (RUN.box[2] + RUN.box[3]) / 2;
+  const xa = (0 - W / 2) / k + cx, xb = (W - W / 2) / k + cx;
+  const nb = (H / 2 - 0) / k + cn, na = (H / 2 - H) / k + cn;
   g.fillStyle = dark ? '#1b2330' : '#eef0ea'; g.fillRect(0, 0, W, H);
   g.imageSmoothingEnabled = true;
   g.drawImage(img, ix(xa), jy(nb), ix(xb) - ix(xa), jy(na) - jy(nb), 0, 0, W, H);
@@ -161,7 +164,7 @@ function drawPlan(c, small) {
     else { g.moveTo(px, py - z); g.lineTo(px + z * 0.9, py + z * 0.6); g.lineTo(px - z * 0.9, py + z * 0.6); g.closePath(); g.stroke(); }
   };
   if (RUN.sc === 'hold') {
-    const F = HOLD.fix, r = S.turn === 'R' ? 1 : -1, c = HOLD.inb, A = RUN.area, Rw = 9;
+    const F = HOLD.fix, r = S.turn === 'R' ? 1 : -1, c = HOLD.inb, A = RUN.area, Rw = 8;
     if (S.areas) { poly(capsule(A.a, A.b, A.r2, 18), AC.hold, 1, [5, 4], true); fill(capsule(A.a, A.b, A.r1, 18), AC.hold + '30'); poly(capsule(A.a, A.b, A.r1, 18), AC.hold, 1.2, null, true); }
     if (S.sectors) {
       const rng = { offset: [-70, 0], parallel: [0, 110], direct: [110, 290] };
@@ -228,12 +231,17 @@ function hudCaption() {
   }
   if (RUN.sc === 'dep') return `${(RUN.pdg * 100).toFixed(1)} % up to ${altTxt(RUN.until)} · ${fmt(ftOf(o.h))} ft`;
   if (RUN.sc === 'star') return `${altTxt(o.h)} · ${Math.round(o.ias)} kt · track ${d3(o.hd)}`;
-  const d = ((R14.x - o.x) * R14.ux + (R14.n - o.n) * R14.un) / NM;
-  return `${fmt(ftOf(o.h))} ft · ${d > 0 && d < 15 ? f1(d) + ' NM to the threshold' : Math.round(o.ias) + ' kt'}`;
+  const d = ((R14.x - o.x) * R14.ux + (R14.n - o.n) * R14.un) / NM, xt = Math.abs((o.x - R14.x) * R14.un - (o.n - R14.n) * R14.ux);
+  return `${fmt(ftOf(o.h))} ft · ${d > 0 && d < 15 && xt < 1.5 ? f1(d) + ' NM to the threshold' : Math.round(o.ias) + ' kt'}`;
 }
 
 /* ---------- Höhenprofile ---------- */
-function chartFrame(c) { const u = fitCv(c, 0.5), g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H); return { g, W, H, u }; }
+// Schrift in den Profilen mit einem Rand in der Hintergrundfarbe, damit sie über Linien lesbar bleibt
+function haloText(g) {
+  if (g._halo) return; g._halo = true; const f = g.fillText;
+  g.fillText = function (t, x, y) { this.save(); this.lineJoin = 'round'; this.lineWidth = 3.5 * (this._u || 1); this.strokeStyle = css('--ar-bg'); this.setLineDash([]); this.strokeText(t, x, y); this.restore(); f.call(this, t, x, y); };
+}
+function chartFrame(c) { const u = fitCv(c, 0.5), g = c.getContext('2d'), W = c.width, H = c.height; haloText(g); g._u = u; g.clearRect(0, 0, W, H); return { g, W, H, u }; }
 function profAxes(g, u, L, Rr, Tp, B, x0, x1, y0, y1, xStep, yStep, xLab, X, Yv) {
   const mut = css('--ar-muted'), bor = css('--ar-border');
   g.font = `500 ${11 * u}px Inter, system-ui, sans-serif`; g.lineWidth = 1 * u;

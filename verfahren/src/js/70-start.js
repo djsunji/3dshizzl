@@ -9,7 +9,15 @@ function recompute() {
   RUN.box = planBox();
   buildScene(); staticPaths();
   S.t = clamp(S.t, 0, RUN.T); updCur(); callShown = '#';
-  changed();
+  changed(); requestAnimationFrame(evMarks);
+}
+// Ereignisse als kleine Punkte unter dem Zeitregler (Farbe wie in der Liste)
+const EVK = { good: '#16a34a', info: '#2f7de1', warn: '#d18a00', bad: '#e0364b' };
+function evMarks() {
+  const tb = $('#timebar'), sl = $('#tSl'); tb.querySelectorAll('.evk').forEach(e => e.remove());
+  if (!tb.offsetWidth || !sl.offsetWidth) return;
+  const rs = sl.getBoundingClientRect(), rb = tb.getBoundingClientRect(), th = 8;
+  for (const e of RUN.ev) { const i = document.createElement('i'); i.className = 'evk'; i.style.left = (rs.left - rb.left + th + (rs.width - 2 * th) * e.t / RUN.T).toFixed(1) + 'px'; i.style.setProperty('--c', EVK[e.c] || EVK.info); tb.appendChild(i); }
 }
 function switchSc(sc) {
   if (S.sc === sc) return;
@@ -22,12 +30,26 @@ function changed() { pathKey = ''; uiDirty = true; dirty = true; lastPanel = 0; 
 /* ---------- Weg ---------- */
 const ptsOf = (arr, step, k1) => { const P = [], n = clamp(k1 === undefined ? arr.length - 1 : k1, 0, arr.length - 1) || 0; for (let i = 0; i < n; i += step) P.push(P3(arr[i].x, arr[i].n, arr[i].h)); P.push(P3(arr[n].x, arr[n].n, arr[n].h)); return P; };
 function staticPaths() { tubeGeo([{ p: ptsOf(RUN.own, 4), c: C_OWN, a: 0.45, dash: 70 }], pathAll.geometry); pathKey = ''; }
+// schon geflogen: in der Farbe des Abschnitts (Einflug, Warteschleife, Anflugsegmente, Fehlanflug)
+const PH_COL = { pTurn: SECC.parallel, pOut: SECC.parallel, pBack: SECC.parallel, oTurn: SECC.offset, oOut: SECC.offset };
+function segCol(p) {
+  if (RUN.sc === 'hold') return p.ph === 'arr' ? C_OWN : PH_COL[p.ph] || AC.hold;
+  if (RUN.sc === 'app') return p.s < RUN.sIF ? AC.ini : p.s < RUN.sFAP ? AC.int : RUN.land || p.s < RUN.sMin ? AC.fin : AC.ma;
+  if (RUN.sc === 'dep') return p.s < R28.L ? C_OWN : RUN.kind === 'sid' && p.s >= RUN.sTurn ? C_PROC : AC.dep;
+  return p.s < RUN.sK ? AC.arr : C_PROC;
+}
 function updPathDone() {
   const key = Math.round(S.t * 4) + '/' + S.sc;
   if (key === pathKey) return; pathKey = key;
-  const k = Math.min(RUN.own.length - 1, Math.floor(S.t / DT)), P = ptsOf(RUN.own, 3, k);
-  if (cur.own) P.push(P3(cur.own.x, cur.own.n, cur.own.h));
-  tubeGeo(P.length > 1 ? [{ p: P, c: C_OWN, a: 1 }] : [], pathDone.geometry);
+  const own = RUN.own, k = Math.min(own.length - 1, Math.floor(S.t / DT)), L = [];
+  let cur0 = null;
+  for (let i = 0; i <= k; i += 3) {
+    const j = Math.min(i, k), q = own[j], c = segCol(q), p = P3(q.x, q.n, q.h);
+    if (!cur0 || cur0.c !== c) { const prev = cur0 && cur0.p[cur0.p.length - 1]; cur0 = { p: prev ? [prev] : [], c, a: 1 }; L.push(cur0); }
+    cur0.p.push(p);
+  }
+  if (cur0 && cur.own) cur0.p.push(P3(cur.own.x, cur.own.n, cur.own.h));
+  tubeGeo(L.filter(l => l.p.length > 1), pathDone.geometry);
 }
 
 /* ---------- Bewegtes im Bild ---------- */
@@ -40,7 +62,10 @@ function place() {
   ownM.rotation.x = o.bk || 0; // Querneigung in der Kurve
   setCfg(o.g || 0, Math.round(o.f || 0));
 }
-function scaleIcons() { for (const c of SC) { const d = camera.position.distanceTo(c.o.position); c.o.scale.setScalar(Math.max(1, d * PX.k * c.px / c.L)); } }
+function scaleIcons() {
+  for (const c of SC) { const d = camera.position.distanceTo(c.o.position); c.o.scale.setScalar(Math.max(1, d * PX.k * c.px / c.L)); }
+  for (const c of SYMS) { const d = camera.position.distanceTo(c.o.position); c.o.scale.setScalar(d * PX.k * c.px / c.L); c.o.visible = S.labels; }
+}
 function updDynamic() {
   const o = cur.own;
   const g = terrKm(o.x, o.n);
@@ -139,7 +164,10 @@ function setOut(id, v) { const e = $(id); if (e && e.textContent !== v) e.textCo
 const pressed = (sel, v) => $$(sel + ' [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
 function syncUi() {
   [['#lblBtn', 'labels'], ['#pathBtn', 'paths'], ['#areaBtn', 'areas'], ['#secBtn', 'sectors'], ['#msaBtn', 'msa'], ['#corrBtn', 'corr']].forEach(([i, k]) => { $(i).checked = !!S[k]; });
-  arrSl.value = S.arr; setOut('#arrOut', d3(S.arr * DEG)); setOut('#arrHint', ENTRY[holdEntry(S.arr * DEG, HOLD.inb, S.turn === 'R')].name);
+  arrSl.value = S.arr; setOut('#arrOut', d3(S.arr * DEG));
+  // Spur des Reglers in den Farben der Sektoren: welcher Kurs gibt welchen Einflug
+  const st = []; for (let a = 0; a <= 355; a += 5) st.push(SECC[holdEntry(a * DEG, HOLD.inb, S.turn === 'R')] + ' ' + (a / 355 * 100).toFixed(1) + '%');
+  arrSl.style.setProperty('--trk', 'linear-gradient(90deg,' + st.join(',') + ')'); setOut('#arrHint', ENTRY[holdEntry(S.arr * DEG, HOLD.inb, S.turn === 'R')].name);
   wdSl.value = S.wdir; setOut('#wdOut', d3(S.wdir * DEG)); wkSl.value = S.wkt; setOut('#wkOut', S.wkt + ' kt');
   pressed('#turnSeg', S.turn); pressed('#lvlSeg', S.lvl);
   pressed('#depSeg', S.sc === 'star' ? 'star' : S.sc === 'dep' ? S.dep : ''); pressed('#climbSeg', S.sc === 'dep' ? S.climb : '');
@@ -173,7 +201,7 @@ function resize() {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   PX.k = 2 * Math.tan(camera.fov / 2 * DEG) / h; lineMats.forEach(m => { m.uniforms.uPx.value = PX.k; });
-  dirty = true; uiDirty = true; hudT = -1;
+  dirty = true; uiDirty = true; hudT = -1; requestAnimationFrame(evMarks);
 }
 window.addEventListener('resize', resize);
 
