@@ -95,6 +95,8 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
   .ar-views button{min-height:32px;padding:0 10px}
   .ar-only-m{display:initial}
   .ar-bare .ar-stage{position:relative;top:0;height:calc(100svh - var(--ar-head))}
+  .rl-quiz:not(.ar-bare):not(.bare) .ar-stage{height:24svh;min-height:150px}
+  .rl-quiz .ar-views{display:none}
   .ar-bare .ar-tabs{display:none}
   .ar-bare .ar{padding-bottom:0}
 }
@@ -152,6 +154,10 @@ html,body{overscroll-behavior:none}
 .rl-steps button.done i{background:var(--ar-good)}
 .rl-steps button[aria-current=step]{color:var(--ar-primary)}
 .rl-steps button[aria-current=step] i{background:var(--ar-primary)}
+.rl-steps:has(button:nth-child(8)){gap:4px}
+.rl-steps:has(button:nth-child(8)) button{font-size:11px;letter-spacing:-.2px}
+.rl-steps:has(button:nth-child(10)){gap:3px}
+.rl-steps:has(button:nth-child(10)) button{font-size:10px;letter-spacing:-.3px}
 .rl-body{font-size:14.5px;line-height:1.55;color:var(--ar-text)}
 .rl-body p{margin:10px 0 0}
 .rl-body ul{margin:10px 0 0;padding-left:20px;list-style:disc}
@@ -326,6 +332,9 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 /* Beschriftungen im Bild */
 .lbl.ap{background:rgba(9,16,30,.86);color:#fff;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 7px 4px;font:800 11.5px/1.2 var(--ar-font);letter-spacing:.01em;transform:translate(10px,-50%);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .lbl.ap small{display:block;color:#b8c6da;font:500 10px/1.2 var(--ar-font)}
+.lbl.ap.lf{transform:translate(calc(-100% - 10px),-50%);border-left:0;border-right:4px solid var(--c);text-align:right}
+.lbl.ap.click{pointer-events:auto;cursor:pointer;transition:box-shadow .15s}
+.lbl.ap.click:hover{box-shadow:0 0 0 2px var(--c),0 2px 10px rgba(0,0,0,.45)}
 .lbl.ap.off{color:#ffb3ba}
 .lbl.ap.off small{color:#ff8a96}
 .lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.25)}
@@ -368,6 +377,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 /* Zeit: abspielen, anhalten, springen */
 #timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
 #timebar[hidden]{display:none}
+#timebar .evmk{position:absolute;top:50%;width:4px;height:16px;margin:-8px 0 0 -2px;border-radius:2px;background:var(--c);box-shadow:0 0 0 1.5px rgba(255,255,255,.85);pointer-events:none;z-index:1}
 #timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
 #timebar button.sec{background:transparent;color:var(--ar-text)}
 #timebar button.sec:hover{background:var(--ar-accent-bg)}
@@ -496,11 +506,11 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <div class="legend"><span><i style="--c:#1d9e6a"></i>Within 60 min</span><span><i style="--c:#1d6fe0"></i>EDTO segment</span><span><i style="--c:#e0364b"></i>Beyond the approved time</span></div>
     <p class="scrcap" id="covCap"></p>
     <h3 class="ar-h3">Aerodromes</h3>
-    <p class="ar-intro">Switch an aerodrome off when its forecast is below the planning minima or it is not available. It is then no longer suitable.</p>
+    <p class="ar-intro">Switch an aerodrome off when its forecast is below the planning minima or it is not available. It is then no longer suitable. You can also click its label on the globe.</p>
     <div class="aps" id="apList"></div>
     <h3 class="ar-h3">Circles</h3>
-    <label class="opt"><span><b>60-minute threshold</b><small>Dashed green: 60 min with one engine (410 NM)</small></span><input type="checkbox" class="ar-sw" id="c60Btn" checked></label>
-    <label class="opt"><span><b>Approved diversion time</b><small>Blue: the area of operation</small></span><input type="checkbox" class="ar-sw" id="cRuleBtn" checked></label>
+    <label class="opt"><span><b>60-minute threshold</b><small>Green: within 60 min with one engine (410 NM)</small></span><input type="checkbox" class="ar-sw" id="c60Btn" checked></label>
+    <label class="opt"><span><b>Approved diversion time</b><small>Blue: within the approved time. Red: the part of the route beyond it</small></span><input type="checkbox" class="ar-sw" id="cRuleBtn" checked></label>
   </div>
 
   <div class="ar-panel" data-panel="etp" hidden>
@@ -672,7 +682,7 @@ window.Rahmen = (function () {
     }
     function cnt(ks) { return ks.filter(isDone).length; }
     function list() {
-      cur = -1; panel.classList.remove('rl-on'); body.classList.remove('rl-open'); clearMarks();
+      cur = -1; panel.classList.remove('rl-on'); body.classList.remove('rl-open'); quizMode(false); clearMarks();
       var n = items.length, d = cnt(items.map(function (_, k) { return k; }));
       var h = '<div class="rl"><div class="rl-sum">' + d + ' of ' + n + ' lessons done<span>' + Math.round(d / n * 100) + ' %</span></div><div class="rl-bar"><i style="width:' + (d / n * 100) + '%"></i></div>';
       var c = st.cur && items.findIndex(function (l, k) { return id(k) === st.cur.id; });
@@ -707,10 +717,14 @@ window.Rahmen = (function () {
       render(true);
       setTimeout(function () { marks(k); }, 120);
     }
+    // Question step: on the phone the 3D picture gets smaller, so the question and all answers fit (Dejan 14.12.2026:
+    // «das Quiz so, dass man schön alles anschauen kann»).
+    function quizMode(on) { if (body.classList.contains('rl-quiz') === on) return; body.classList.toggle('rl-quiz', on); layout(); }
     function grpName(k) { for (var i = 0; i < groups.length; i++) if (groups[i].ks.indexOf(k) >= 0) return groups[i].g; return ''; }
     function render(first) {
       var l = items[cur], S = steps[step];
       st.cur = { id: id(cur), step: step }; save();
+      quizMode(!!S.q);
       var h = '<div class="rl-scroll"><div class="rl-top"><button type="button" class="rl-back" data-x="list">‹ All lessons</button><span>Lesson ' + (cur + 1) + ' of ' + items.length + '</span></div>' +
         (grpName(cur) ? '<p class="rl-grp">' + grpName(cur) + '</p>' : '') + '<h2 class="rl-t">' + l.t + '</h2>' +
         '<nav class="rl-steps" aria-label="Steps">' + steps.map(function (x, i) { return '<button type="button" data-st="' + i + '" class="' + (i < step ? 'done' : '') + '"' + (i === step ? ' aria-current="step"' : '') + '><i></i>' + (i < step ? '✓ ' : '') + x.n + '</button>'; }).join('') + '</nav><div class="rl-body">';
@@ -1210,18 +1224,6 @@ function ringPts(ll, d, ft, n) {
   }
   return out;
 }
-// Kugelkappe (gefüllter Kreis) als Netz, knapp über dem Boden
-function capGeo(ll, d, lift) {
-  const f = frameOf(ll), a = d / NM_R, r = RE * (1 + (lift || 0.0009)), nr = 24, nq = 120, pos = [], idx = [];
-  pos.push(...f.up.clone().multiplyScalar(r).toArray());
-  for (let i = 1; i <= nr; i++) for (let k = 0; k < nq; k++) {
-    const b = a * i / nr, q = k / nq * TAU, dir = f.north.clone().multiplyScalar(Math.cos(q)).addScaledVector(f.east, Math.sin(q));
-    pos.push(...f.up.clone().multiplyScalar(Math.cos(b)).addScaledVector(dir, Math.sin(b)).multiplyScalar(r).toArray());
-  }
-  for (let k = 0; k < nq; k++) idx.push(0, 1 + k, 1 + (k + 1) % nq);
-  for (let i = 1; i < nr; i++) for (let k = 0; k < nq; k++) { const a0 = 1 + (i - 1) * nq + k, a1 = 1 + (i - 1) * nq + (k + 1) % nq, b0 = a0 + nq, b1 = a1 + nq; idx.push(a0, b0, a1, a1, b0, b1); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
-}
 // Linie auf dem Grosskreis von a nach b (Breite/Länge), Höhe ft(u) als Zahl oder Funktion
 function gcPts(a, b, ft, n) { const out = []; n = n || 64; for (let i = 0; i <= n; i++) { const u = i / n; out.push(posOf(slerpLL(a, b, u), typeof ft === 'function' ? ft(u) : ft || 0)); } return out; }
 
@@ -1260,12 +1262,24 @@ function updLabels() {
   }
   const shown = LB.filter(o => o.d.style.visibility === 'visible').sort((a, b) => a.pr - b.pr), kept = [], sr = stage.getBoundingClientRect();
   const obs = PANELS.filter(e => getComputedStyle(e).display !== 'none' && !e.hidden).map(e => e.getBoundingClientRect()).filter(b => b.width > 0 && b.height > 0);
-  for (const o of shown) {
-    let r = o.d.getBoundingClientRect();
+  const bad = r => obs.some(b => hits(r, b)) || kept.some(k => hits(r, k));
+  // in den Bildrand schieben; Rechteck zurück
+  const fit = (o, x, y) => {
+    o.d.style.left = x.toFixed(1) + 'px'; o.d.style.top = y.toFixed(1) + 'px';
+    const r = o.d.getBoundingClientRect();
     const dx = r.left < sr.left + 4 ? sr.left + 4 - r.left : r.right > sr.right - 4 ? sr.right - 4 - r.right : 0;
     const dy = r.top < sr.top + 2 ? sr.top + 2 - r.top : 0;
-    if (dx || dy) { o.d.style.left = (parseFloat(o.d.style.left) + dx).toFixed(1) + 'px'; o.d.style.top = (parseFloat(o.d.style.top) + dy).toFixed(1) + 'px'; r = { left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy }; }
-    if (obs.some(b => hits(r, b)) || kept.some(k => hits(r, k))) o.d.style.visibility = 'hidden'; else kept.push(r);
+    if (!dx && !dy) return r;
+    o.d.style.left = (x + dx).toFixed(1) + 'px'; o.d.style.top = (y + dy).toFixed(1) + 'px';
+    return { left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy };
+  };
+  for (const o of shown) {
+    const x = parseFloat(o.d.style.left), y = parseFloat(o.d.style.top);
+    if (o.flip) o.d.classList.remove('lf');
+    let r = fit(o, x, y);
+    // Flughäfen: steht das Schild im Weg, auf die andere Seite des Punkts
+    if (bad(r) && o.flip) { o.d.classList.add('lf'); r = fit(o, x, y); }
+    if (bad(r)) o.d.style.visibility = 'hidden'; else kept.push(r);
   }
 }
 
@@ -1463,7 +1477,9 @@ const apDots = (() => {
   const m = new T.Points(g, dotMat(13)); m.renderOrder = 8; m.frustumCulled = false; scene.add(m); return m;
 })();
 APS.forEach(a => {
-  a.lbl = mkLabel('', 'ap', () => a.p, { pr: a.role === 'dep' || a.role === 'dest' ? 1 : a.role === 'ocean' ? 2 : 4, show: () => apShown(a) });
+  a.lbl = mkLabel('', 'ap', () => a.p, { pr: a.role === 'dep' || a.role === 'dest' ? 1 : a.role === 'ocean' ? 2 : 4, show: () => apShown(a), flip: true });
+  // im Reiter EDTO: Schild anklicken schliesst den Flughafen oder öffnet ihn wieder
+  a.lbl.d.addEventListener('click', e => { if (!a.lbl.d.classList.contains('click')) return; e.stopPropagation(); act((isOk(a.id) ? 'close:' : 'open:') + a.id); });
 });
 const isOk = id => S.ok.has(id);
 function apShown(a) {
@@ -1487,24 +1503,56 @@ function updAirports() {
     const st = !isOk(a.id) ? 'Closed: weather below minima' : a.app + ' · ' + fmt(a.rwy) + ' m';
     setLabel(a.lbl, `<b>${a.id}</b> ${a.n}<small>${st}</small>`, apColor(a));
     a.lbl.d.classList.toggle('off', !isOk(a.id));
+    const cl = S.mode === 'edto' && a.role !== 'dep' && a.role !== 'dest'; a.lbl.d.classList.toggle('click', cl);
+    a.lbl.d.title = cl ? (isOk(a.id) ? 'Click to close ' : 'Click to reopen ') + a.n : '';
   });
   col.needsUpdate = true; pos.needsUpdate = true;
 }
 
 /* ---------- Kreise um die Flughäfen ---------- */
-const ringT = tubes(2), ruleT = tubes(2.6), capG = new T.Group(); scene.add(capG);
-const capMat = new T.MeshBasicMaterial({ color: '#6fb1ff', transparent: true, opacity: 0.13, depthWrite: false, side: T.DoubleSide });
-const capMatGap = new T.MeshBasicMaterial({ color: '#3ddc97', transparent: true, opacity: 0.12, depthWrite: false, side: T.DoubleSide });
-capG.renderOrder = 3;
+// Einzelne Kreise je Flughafen (dünn), dazu die Fläche aller Kreise zusammen als Schale über der Erde (Shader):
+// grün innerhalb 60 min, blau innerhalb der genehmigten Zeit, rot ausserhalb (nur im Band um die Strecke), mit scharfen Umrissen.
+const ringT = tubes(1.4), ruleT = tubes(1.6);
+const COV = (() => {
+  const N = APS.length, A = posOf(ROUTE.a, 0).normalize(), B = posOf(ROUTE.b, 0).normalize();
+  const U = { uAp: { value: APS.map(a => posOf(a.ll, 0).normalize()) }, uOn: { value: new Array(N).fill(1) }, uThr: { value: 410 }, uRule: { value: 820 }, uLim: { value: 820 },
+    uShow: { value: V(1, 1, 1) }, uPole: { value: V(0, 0, 0).crossVectors(A, B).normalize() }, uA: { value: A }, uB: { value: B }, uOp: { value: 1 } };
+  const m = new T.Mesh(new T.SphereGeometry(RE * 1.0027, 192, 128), new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, extensions: { derivatives: true },
+    vertexShader: 'varying vec3 vN; void main(){ vN = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `#define N ${N}
+      uniform vec3 uAp[N]; uniform float uOn[N]; uniform float uThr, uRule, uLim, uOp; uniform vec3 uShow, uPole, uA, uB; varying vec3 vN;
+      const float RNM = 3440.065;
+      void main(){
+        vec3 n = normalize(vN); float d = 1e5;
+        for (int i = 0; i < N; i++) { if (uOn[i] > 0.5) d = min(d, acos(clamp(dot(n, uAp[i]), -1.0, 1.0)) * RNM); }
+        float xt = abs(asin(clamp(dot(n, uPole), -1.0, 1.0))) * RNM;
+        float along = step(0.0, dot(cross(uA, n), uPole)) * step(0.0, dot(cross(n, uB), uPole));
+        float band = along * (1.0 - smoothstep(180.0, 420.0, xt));
+        float w = max(fwidth(d), 0.01);
+        vec4 c = vec4(0.0);
+        if (d < uThr && uShow.x > 0.5) c = vec4(0.27, 0.89, 0.60, 0.16);
+        else if (d < uRule && uShow.y > 0.5) c = vec4(0.36, 0.62, 1.0, 0.17);
+        if (d > uLim) c = vec4(1.0, 0.27, 0.33, 0.34 * band * uShow.z);
+        float l60 = (1.0 - smoothstep(0.6 * w, 1.9 * w, abs(d - uThr))) * uShow.x;
+        float lR = (1.0 - smoothstep(0.7 * w, 2.2 * w, abs(d - uRule))) * uShow.y;
+        c = mix(c, vec4(0.30, 0.92, 0.62, 0.95), l60);
+        c = mix(c, vec4(0.50, 0.74, 1.0, 1.0), lR);
+        gl_FragColor = vec4(c.rgb, c.a * uOp);
+      }` }));
+  m.renderOrder = 3; scene.add(m);
+  return { m, U };
+})();
 function buildRings() {
-  capG.children.forEach(m => m.geometry.dispose()); capG.clear();
-  const L = [], LR = [];
-  if (S.mode === 'edto') {
+  const L = [], LR = [], on = S.mode === 'edto', rule = S.cRule && S.appr > 60;
+  COV.m.visible = on;
+  if (on && C.cov) {
+    const U = COV.U; APS.forEach((a, i) => { U.uOn.value[i] = isOk(a.id) ? 1 : 0; });
+    U.uThr.value = C.cov.thr; U.uRule.value = C.cov.rule; U.uLim.value = S.appr > 60 ? C.cov.rule : C.cov.thr;
+    U.uShow.value.set(S.c60 ? 1 : 0, rule ? 1 : 0, 1);
     for (const a of APS) {
       if (!isOk(a.id)) continue;
-      if (S.c60) L.push({ p: ringPts(a.ll, C.cov.thr, 0), c: '#46e39a', a: 0.95, dash: 0.08, closed: true });
-      if (S.cRule && S.appr > 60) { LR.push({ p: ringPts(a.ll, C.cov.rule, 0), c: '#6fb1ff', a: 1, closed: true }); const m = new T.Mesh(capGeo(a.ll, C.cov.rule), capMat); m.renderOrder = 3; capG.add(m); }
-      else if (S.c60 && S.appr === 60) { const m = new T.Mesh(capGeo(a.ll, C.cov.thr), capMatGap); m.renderOrder = 3; capG.add(m); }
+      if (S.c60) L.push({ p: ringPts(a.ll, C.cov.thr, 0), c: '#46e39a', a: 0.45, dash: 0.06, closed: true });
+      if (rule) LR.push({ p: ringPts(a.ll, C.cov.rule, 0), c: '#8fbfff', a: 0.4, dash: 0.1, closed: true });
     }
   }
   setTubes(ringT, L); setTubes(ruleT, LR);
@@ -1592,7 +1640,7 @@ const WIND = (() => {
   const m = new T.LineSegments(g, new T.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 6; scene.add(m);
   const a = V(0, 0, 0), b = V(0, 0, 0);
   function step(dt) {
-    m.visible = S.flow && S.ws > 0; if (!m.visible) return;
+    m.visible = S.flow && S.ws > 0 && S.mode !== 'edto'; if (!m.visible) return; // EDTO-Kreise gelten bei Windstille
     const dir = (S.wd + 180) * DEG, sp = S.ws / 60 * 0.9; // Grad pro Sekunde (Bild), nicht massstäblich
     for (let i = 0; i < n; i++) {
       const q = P[i]; q.age += dt;
@@ -1616,6 +1664,25 @@ const ACS = 0.0021; // Massstab des Flugzeugs auf dem Globus (rund 2000-fach, so
 const plane = TWIN.root; plane.scale.setScalar(ACS); scene.add(plane);
 const ghost = TWIN.root.clone(); ghost.scale.setScalar(ACS); ghost.visible = false; scene.add(ghost);
 const ghostFans = []; ghost.traverse(o => { if (o.children && o.children.length === 23) ghostFans.push(o); });
+
+/* ---------- Ring um das Flugzeug: in den fernen Ansichten sonst kaum zu finden ---------- */
+const haloTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,255,255,0.5)'); r.addColorStop(0.2, 'rgba(175,212,255,0.28)'); r.addColorStop(0.55, 'rgba(110,170,255,0.08)'); r.addColorStop(1, 'rgba(110,170,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 3.5; g.beginPath(); g.arc(64, 64, 38, 0, Math.PI * 2); g.stroke();
+  return new T.CanvasTexture(c);
+})();
+function mkHalo(col) { const h = new T.Sprite(new T.SpriteMaterial({ map: haloTex, color: col, transparent: true, depthWrite: false, depthTest: false, sizeAttenuation: false })); h.renderOrder = 9; scene.add(h); return h; }
+const acHalo = mkHalo('#ffffff'), ghostHalo = mkHalo('#b9c8de');
+function updHalo(t) {
+  for (const [h, o] of [[acHalo, plane], [ghostHalo, ghost]]) {
+    const k = smooth(camera.position.distanceTo(o.position), 0.8, 2.0);
+    h.visible = o.visible && k > 0.01 && !behindEarth(o.position); if (!h.visible) continue;
+    h.position.copy(o.position); h.material.opacity = k; const sc = 0.042 * (1 + 0.07 * Math.sin(t * 3)); h.scale.set(sc, sc, 1);
+  }
+}
 
 /* ---------- Abschnitte ---------- */
 // route: { k:'route', s0, s1, back } · div: { k:'div', ll, id, sc, ft0, D } · hold: { k:'hold', id, sc } · Dauer h in Stunden
@@ -1947,10 +2014,28 @@ function refresh() {
     C.fsel = { k, A: pr.A, B: pr.B, sc, e: cs.e, f: cs.f, have: cs.have, alt: pr.B };
   }
   buildRings(); buildRoute(); updAirports(); buildTimeline();
-  S.t = clamp(S.t, 0, TL.T);
+  S.t = clamp(S.t, 0, TL.T); requestAnimationFrame(evMarks);
   changed();
 }
 function setTime(t) { S.t = clamp(t, 0, TL.T); changed(); }
+
+/* ---------- Marken auf der Zeitleiste: Einstieg und Ausstieg, ETP, PNR, Umleitung, Warteschleife ---------- */
+let evEls = [];
+function evMarks() {
+  evEls.forEach(e => e.remove()); evEls = [];
+  const tb = $('#timebar'); if (!tb || tb.hidden || !TL.T || !tb.offsetWidth) return;
+  const E = [], g = TL.segs;
+  if (S.mode === 'edto' && C.cov.edto) E.push([atS(C.RT.tOut, C.cov.sEntry) * SPH, 'EDTO entry point', COL.entry], [atS(C.RT.tOut, C.cov.sExit) * SPH, 'EDTO exit point', COL.entry]);
+  if (S.mode === 'etp' && g[0]) E.push([g[0].t1 * SPH, 'ETP', COL.etp]);
+  if (S.mode === 'pnr' && g[0]) E.push([g[0].t1 * SPH, 'PNR', COL.pnr]);
+  if (S.mode === 'fuel' && g[2]) E.push([g[1].t0 * SPH, 'Diversion', SC_COL[C.fsel.sc]], [g[2].t0 * SPH, 'Holding', '#9fb4cc']);
+  const rs = tSl.getBoundingClientRect(), rb = tb.getBoundingClientRect(), th = 8;
+  for (const [t, n, c] of E) {
+    const e = document.createElement('i'); e.className = 'evmk'; e.title = n;
+    e.style.left = (rs.left - rb.left + th + (rs.width - 2 * th) * t / TL.T).toFixed(1) + 'px'; e.style.setProperty('--c', c);
+    tb.appendChild(e); evEls.push(e);
+  }
+}
 function changed() { uiDirty = true; dirty = true; lastPanel = 0; }
 
 /* ---------- Kameras ---------- */
@@ -1971,7 +2056,12 @@ function camPose(id) {
   }
   if (id === 'above') return far(look([51, -32], [51, -32], 8.6));
   if (id === 'gap') { const s = C.cov && C.cov.max ? C.cov.max.s : 1650, ll = routeAt(s); return far(look(ll, [ll[0] - 16, ll[1] + 2], 3.6)); }
-  if (id === 'etp' && C.etp) { const ll = C.etp.ll; return far(look(ll, [ll[0] - 15, ll[1] + 3], 3.9)); }
+  if (id === 'etp' && C.etp) {
+    // Mitte zwischen ETP und den beiden Flughäfen, Abstand nach der Ausdehnung
+    const e = C.etp, P = [e.ll, AP[e.A].ll, AP[e.B].ll], c = P.reduce((v, q) => v.add(posOf(q, 0)), V(0, 0, 0)).normalize();
+    const ll = [Math.asin(c.y) / DEG, Math.atan2(-c.z, c.x) / DEG], D = Math.max(...P.map(q => distNM(q, e.ll)));
+    return far(look(ll, [ll[0] - 15, ll[1] + 3], 2.4 + D / 520));
+  }
   if (id === 'pnr' && C.pnr) { const ll = C.pnr.ll; return far(look(ll, [ll[0] - 14, ll[1] + 3], 3.4)); }
   if ((id === 'div' || id === 'side') && C.fsel) {
     const a = C.fsel.e.ll, b = AP[C.fsel.alt].ll, m = slerpLL(a, b, 0.5), D = distNM(a, b);
@@ -1980,7 +2070,7 @@ function camPose(id) {
     const up = posOf(m, 0).normalize(), fw = dirOf(m, courseOf(a, b)), side = V(0, 0, 0).crossVectors(fw, up), t = posOf(m, 12000);
     return { t, p: t.clone().addScaledVector(side, -(0.9 + D / 520) * f).addScaledVector(up, 0.32) };
   }
-  return far(look([48, -33], [29, -31], 6.3));
+  return far(look([47, -36], [28, -35], 7.3));
 }
 let tw = null;
 function go(id, instant) {
@@ -2264,7 +2354,7 @@ function resize() {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   PX.k = 2 * Math.tan(camera.fov * DEG / 2) / h; lineMats.forEach(m => { m.uniforms.uPx.value = PX.k; });
-  dirty = true; uiDirty = true;
+  dirty = true; uiDirty = true; requestAnimationFrame(evMarks);
 }
 window.addEventListener('resize', resize);
 new MutationObserver(() => { applyTheme(); changed(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -2284,7 +2374,7 @@ function tick(now) {
   requestAnimationFrame(tick);
   const dt = clamp((now - last) / 1000, 0, 0.1); last = now;
   if (S.play && TL.T > 0) { S.t = Math.min(TL.T, S.t + dt); if (S.t >= TL.T) { S.play = false; syncUi(); } uiDirty = true; }
-  placeFlight(); plane.updateMatrixWorld(); updTrails();
+  placeFlight(); plane.updateMatrixWorld(); updTrails(); updHalo(now / 1000);
   TWIN.spin(dt); TWIN.lights(now / 1000); ghostFans.forEach(f => { f.rotation.x += dt * 38; });
   WIND.step(dt); clT += dt; cloudU.uT.value = clT * 0.002; const wv = dirOf([45, -30], S.wd + 180).multiplyScalar(S.ws / 100); cloudU.uWind.value.copy(wv);
   // Kamera folgt dem Flugzeug in der Ansicht «Behind the aircraft»

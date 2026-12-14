@@ -150,18 +150,6 @@ function ringPts(ll, d, ft, n) {
   }
   return out;
 }
-// Kugelkappe (gefüllter Kreis) als Netz, knapp über dem Boden
-function capGeo(ll, d, lift) {
-  const f = frameOf(ll), a = d / NM_R, r = RE * (1 + (lift || 0.0009)), nr = 24, nq = 120, pos = [], idx = [];
-  pos.push(...f.up.clone().multiplyScalar(r).toArray());
-  for (let i = 1; i <= nr; i++) for (let k = 0; k < nq; k++) {
-    const b = a * i / nr, q = k / nq * TAU, dir = f.north.clone().multiplyScalar(Math.cos(q)).addScaledVector(f.east, Math.sin(q));
-    pos.push(...f.up.clone().multiplyScalar(Math.cos(b)).addScaledVector(dir, Math.sin(b)).multiplyScalar(r).toArray());
-  }
-  for (let k = 0; k < nq; k++) idx.push(0, 1 + k, 1 + (k + 1) % nq);
-  for (let i = 1; i < nr; i++) for (let k = 0; k < nq; k++) { const a0 = 1 + (i - 1) * nq + k, a1 = 1 + (i - 1) * nq + (k + 1) % nq, b0 = a0 + nq, b1 = a1 + nq; idx.push(a0, b0, a1, a1, b0, b1); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
-}
 // Linie auf dem Grosskreis von a nach b (Breite/Länge), Höhe ft(u) als Zahl oder Funktion
 function gcPts(a, b, ft, n) { const out = []; n = n || 64; for (let i = 0; i <= n; i++) { const u = i / n; out.push(posOf(slerpLL(a, b, u), typeof ft === 'function' ? ft(u) : ft || 0)); } return out; }
 
@@ -200,12 +188,24 @@ function updLabels() {
   }
   const shown = LB.filter(o => o.d.style.visibility === 'visible').sort((a, b) => a.pr - b.pr), kept = [], sr = stage.getBoundingClientRect();
   const obs = PANELS.filter(e => getComputedStyle(e).display !== 'none' && !e.hidden).map(e => e.getBoundingClientRect()).filter(b => b.width > 0 && b.height > 0);
-  for (const o of shown) {
-    let r = o.d.getBoundingClientRect();
+  const bad = r => obs.some(b => hits(r, b)) || kept.some(k => hits(r, k));
+  // in den Bildrand schieben; Rechteck zurück
+  const fit = (o, x, y) => {
+    o.d.style.left = x.toFixed(1) + 'px'; o.d.style.top = y.toFixed(1) + 'px';
+    const r = o.d.getBoundingClientRect();
     const dx = r.left < sr.left + 4 ? sr.left + 4 - r.left : r.right > sr.right - 4 ? sr.right - 4 - r.right : 0;
     const dy = r.top < sr.top + 2 ? sr.top + 2 - r.top : 0;
-    if (dx || dy) { o.d.style.left = (parseFloat(o.d.style.left) + dx).toFixed(1) + 'px'; o.d.style.top = (parseFloat(o.d.style.top) + dy).toFixed(1) + 'px'; r = { left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy }; }
-    if (obs.some(b => hits(r, b)) || kept.some(k => hits(r, k))) o.d.style.visibility = 'hidden'; else kept.push(r);
+    if (!dx && !dy) return r;
+    o.d.style.left = (x + dx).toFixed(1) + 'px'; o.d.style.top = (y + dy).toFixed(1) + 'px';
+    return { left: r.left + dx, right: r.right + dx, top: r.top + dy, bottom: r.bottom + dy };
+  };
+  for (const o of shown) {
+    const x = parseFloat(o.d.style.left), y = parseFloat(o.d.style.top);
+    if (o.flip) o.d.classList.remove('lf');
+    let r = fit(o, x, y);
+    // Flughäfen: steht das Schild im Weg, auf die andere Seite des Punkts
+    if (bad(r) && o.flip) { o.d.classList.add('lf'); r = fit(o, x, y); }
+    if (bad(r)) o.d.style.visibility = 'hidden'; else kept.push(r);
   }
 }
 

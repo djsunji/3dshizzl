@@ -545,12 +545,12 @@ Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindig
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/edto](https://djsunji.github.io/3dshizzl/edto/)
 
-- Reiter EDTO: Strecke auf dem Grosskreis über den Nordatlantik, Ausweichflughäfen (Paris, London, Shannon, Keflavík, Lajes, Gander, Halifax, Boston) mit Kreisen für 60 Minuten und für die genehmigte Zeit (120, 138, 180 min) mit einem Triebwerk bei Windstille. Flughäfen lassen sich schliessen; dann zeigt das Modell die Lücke, die nötige Zeit, Eintritts- und Austrittspunkt des EDTO-Abschnitts und die Grenze durch das Frachtraum-Feuerlöschsystem. Diagramm Entfernung zum nächsten Flughafen entlang der Strecke
+- Reiter EDTO: Strecke auf dem Grosskreis über den Nordatlantik, Ausweichflughäfen (Paris, London, Shannon, Keflavík, Lajes, Gander, Halifax, Boston) mit Kreisen für 60 Minuten und für die genehmigte Zeit (120, 138, 180 min) mit einem Triebwerk bei Windstille. Die Fläche aller Kreise zusammen ist eingefärbt (grün 60 min, blau genehmigte Zeit) mit klarem Umriss; was ausserhalb liegt, wird entlang der Strecke rot. Flughäfen lassen sich in der Liste oder per Klick auf ihr Schild auf dem Globus schliessen; dann zeigt das Modell die Lücke, die nötige Zeit, Eintritts- und Austrittspunkt des EDTO-Abschnitts und die Grenze durch das Frachtraum-Feuerlöschsystem. Diagramm Entfernung zum nächsten Flughafen entlang der Strecke. Wind ist hier ausgeblendet, weil die Regel bei Windstille gilt
 - Reiter CP: gleichzeitiger Punkt (ETP) zwischen zwei Ausweichflughäfen, mit Wind; ein zweites, durchsichtiges Flugzeug fliegt zurück, beide kommen gleichzeitig an. Fälle normal, Triebwerksausfall, Druckverlust, beides. Formel D·H/(O+H) mit Zahlen
 - Reiter PNR: Punkt ohne Rückkehr aus Treibstoff an Bord und Reserve, mit Wind; Formel E·O·H/(O+H)
 - Reiter Fuel: kritischer Treibstoff nach AMC 20-6 (Druckverlust auf 10 000 ft, Triebwerksausfall, beides) von jedem ETP, mit 5 %, Vereisung, APU, 15 min Warteschleife, Anflug; Vergleich mit dem normalen Plan und Zusatztreibstoff. Seitenansicht mit dem Notabstieg
 - 17 Lektionen in vier Gruppen (EDTO, ETP, PNR, Critical fuel), je mit Watch · Try it · Exam tip · Question
-- Neues Flugzeug: generischer Langstrecken-Zweistrahler der Klasse A350-900 / 787-9 (kein bestimmter Typ) in ATPLReady-Bemalung, prozedural gebaut; das ausgefallene Triebwerk dreht im Fahrtwind
+- Neues Flugzeug: generischer Langstrecken-Zweistrahler der Klasse A350-900 / 787-9 (kein bestimmter Typ) in ATPLReady-Bemalung, prozedural gebaut; das ausgefallene Triebwerk dreht im Fahrtwind. In den fernen Ansichten markiert ein Ring das Flugzeug, auf der Zeitleiste zeigen Marken Eintritt, Austritt, ETP, PNR und Umleitung
 
 ### Bauen
 

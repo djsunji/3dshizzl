@@ -16,6 +16,9 @@
 /* Beschriftungen im Bild */
 .lbl.ap{background:rgba(9,16,30,.86);color:#fff;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 7px 4px;font:800 11.5px/1.2 var(--ar-font);letter-spacing:.01em;transform:translate(10px,-50%);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .lbl.ap small{display:block;color:#b8c6da;font:500 10px/1.2 var(--ar-font)}
+.lbl.ap.lf{transform:translate(calc(-100% - 10px),-50%);border-left:0;border-right:4px solid var(--c);text-align:right}
+.lbl.ap.click{pointer-events:auto;cursor:pointer;transition:box-shadow .15s}
+.lbl.ap.click:hover{box-shadow:0 0 0 2px var(--c),0 2px 10px rgba(0,0,0,.45)}
 .lbl.ap.off{color:#ffb3ba}
 .lbl.ap.off small{color:#ff8a96}
 .lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.25)}
@@ -58,6 +61,7 @@
 /* Zeit: abspielen, anhalten, springen */
 #timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
 #timebar[hidden]{display:none}
+#timebar .evmk{position:absolute;top:50%;width:4px;height:16px;margin:-8px 0 0 -2px;border-radius:2px;background:var(--c);box-shadow:0 0 0 1.5px rgba(255,255,255,.85);pointer-events:none;z-index:1}
 #timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
 #timebar button.sec{background:transparent;color:var(--ar-text)}
 #timebar button.sec:hover{background:var(--ar-accent-bg)}
@@ -186,11 +190,11 @@
     <div class="legend"><span><i style="--c:#1d9e6a"></i>Within 60 min</span><span><i style="--c:#1d6fe0"></i>EDTO segment</span><span><i style="--c:#e0364b"></i>Beyond the approved time</span></div>
     <p class="scrcap" id="covCap"></p>
     <h3 class="ar-h3">Aerodromes</h3>
-    <p class="ar-intro">Switch an aerodrome off when its forecast is below the planning minima or it is not available. It is then no longer suitable.</p>
+    <p class="ar-intro">Switch an aerodrome off when its forecast is below the planning minima or it is not available. It is then no longer suitable. You can also click its label on the globe.</p>
     <div class="aps" id="apList"></div>
     <h3 class="ar-h3">Circles</h3>
-    <label class="opt"><span><b>60-minute threshold</b><small>Dashed green: 60 min with one engine (410 NM)</small></span><input type="checkbox" class="ar-sw" id="c60Btn" checked></label>
-    <label class="opt"><span><b>Approved diversion time</b><small>Blue: the area of operation</small></span><input type="checkbox" class="ar-sw" id="cRuleBtn" checked></label>
+    <label class="opt"><span><b>60-minute threshold</b><small>Green: within 60 min with one engine (410 NM)</small></span><input type="checkbox" class="ar-sw" id="c60Btn" checked></label>
+    <label class="opt"><span><b>Approved diversion time</b><small>Blue: within the approved time. Red: the part of the route beyond it</small></span><input type="checkbox" class="ar-sw" id="cRuleBtn" checked></label>
   </div>
 
   <div class="ar-panel" data-panel="etp" hidden>

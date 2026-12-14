@@ -27,7 +27,9 @@ const apDots = (() => {
   const m = new T.Points(g, dotMat(13)); m.renderOrder = 8; m.frustumCulled = false; scene.add(m); return m;
 })();
 APS.forEach(a => {
-  a.lbl = mkLabel('', 'ap', () => a.p, { pr: a.role === 'dep' || a.role === 'dest' ? 1 : a.role === 'ocean' ? 2 : 4, show: () => apShown(a) });
+  a.lbl = mkLabel('', 'ap', () => a.p, { pr: a.role === 'dep' || a.role === 'dest' ? 1 : a.role === 'ocean' ? 2 : 4, show: () => apShown(a), flip: true });
+  // im Reiter EDTO: Schild anklicken schliesst den Flughafen oder öffnet ihn wieder
+  a.lbl.d.addEventListener('click', e => { if (!a.lbl.d.classList.contains('click')) return; e.stopPropagation(); act((isOk(a.id) ? 'close:' : 'open:') + a.id); });
 });
 const isOk = id => S.ok.has(id);
 function apShown(a) {
@@ -51,24 +53,56 @@ function updAirports() {
     const st = !isOk(a.id) ? 'Closed: weather below minima' : a.app + ' · ' + fmt(a.rwy) + ' m';
     setLabel(a.lbl, `<b>${a.id}</b> ${a.n}<small>${st}</small>`, apColor(a));
     a.lbl.d.classList.toggle('off', !isOk(a.id));
+    const cl = S.mode === 'edto' && a.role !== 'dep' && a.role !== 'dest'; a.lbl.d.classList.toggle('click', cl);
+    a.lbl.d.title = cl ? (isOk(a.id) ? 'Click to close ' : 'Click to reopen ') + a.n : '';
   });
   col.needsUpdate = true; pos.needsUpdate = true;
 }
 
 /* ---------- Kreise um die Flughäfen ---------- */
-const ringT = tubes(2), ruleT = tubes(2.6), capG = new T.Group(); scene.add(capG);
-const capMat = new T.MeshBasicMaterial({ color: '#6fb1ff', transparent: true, opacity: 0.13, depthWrite: false, side: T.DoubleSide });
-const capMatGap = new T.MeshBasicMaterial({ color: '#3ddc97', transparent: true, opacity: 0.12, depthWrite: false, side: T.DoubleSide });
-capG.renderOrder = 3;
+// Einzelne Kreise je Flughafen (dünn), dazu die Fläche aller Kreise zusammen als Schale über der Erde (Shader):
+// grün innerhalb 60 min, blau innerhalb der genehmigten Zeit, rot ausserhalb (nur im Band um die Strecke), mit scharfen Umrissen.
+const ringT = tubes(1.4), ruleT = tubes(1.6);
+const COV = (() => {
+  const N = APS.length, A = posOf(ROUTE.a, 0).normalize(), B = posOf(ROUTE.b, 0).normalize();
+  const U = { uAp: { value: APS.map(a => posOf(a.ll, 0).normalize()) }, uOn: { value: new Array(N).fill(1) }, uThr: { value: 410 }, uRule: { value: 820 }, uLim: { value: 820 },
+    uShow: { value: V(1, 1, 1) }, uPole: { value: V(0, 0, 0).crossVectors(A, B).normalize() }, uA: { value: A }, uB: { value: B }, uOp: { value: 1 } };
+  const m = new T.Mesh(new T.SphereGeometry(RE * 1.0027, 192, 128), new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, extensions: { derivatives: true },
+    vertexShader: 'varying vec3 vN; void main(){ vN = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `#define N ${N}
+      uniform vec3 uAp[N]; uniform float uOn[N]; uniform float uThr, uRule, uLim, uOp; uniform vec3 uShow, uPole, uA, uB; varying vec3 vN;
+      const float RNM = 3440.065;
+      void main(){
+        vec3 n = normalize(vN); float d = 1e5;
+        for (int i = 0; i < N; i++) { if (uOn[i] > 0.5) d = min(d, acos(clamp(dot(n, uAp[i]), -1.0, 1.0)) * RNM); }
+        float xt = abs(asin(clamp(dot(n, uPole), -1.0, 1.0))) * RNM;
+        float along = step(0.0, dot(cross(uA, n), uPole)) * step(0.0, dot(cross(n, uB), uPole));
+        float band = along * (1.0 - smoothstep(180.0, 420.0, xt));
+        float w = max(fwidth(d), 0.01);
+        vec4 c = vec4(0.0);
+        if (d < uThr && uShow.x > 0.5) c = vec4(0.27, 0.89, 0.60, 0.16);
+        else if (d < uRule && uShow.y > 0.5) c = vec4(0.36, 0.62, 1.0, 0.17);
+        if (d > uLim) c = vec4(1.0, 0.27, 0.33, 0.34 * band * uShow.z);
+        float l60 = (1.0 - smoothstep(0.6 * w, 1.9 * w, abs(d - uThr))) * uShow.x;
+        float lR = (1.0 - smoothstep(0.7 * w, 2.2 * w, abs(d - uRule))) * uShow.y;
+        c = mix(c, vec4(0.30, 0.92, 0.62, 0.95), l60);
+        c = mix(c, vec4(0.50, 0.74, 1.0, 1.0), lR);
+        gl_FragColor = vec4(c.rgb, c.a * uOp);
+      }` }));
+  m.renderOrder = 3; scene.add(m);
+  return { m, U };
+})();
 function buildRings() {
-  capG.children.forEach(m => m.geometry.dispose()); capG.clear();
-  const L = [], LR = [];
-  if (S.mode === 'edto') {
+  const L = [], LR = [], on = S.mode === 'edto', rule = S.cRule && S.appr > 60;
+  COV.m.visible = on;
+  if (on && C.cov) {
+    const U = COV.U; APS.forEach((a, i) => { U.uOn.value[i] = isOk(a.id) ? 1 : 0; });
+    U.uThr.value = C.cov.thr; U.uRule.value = C.cov.rule; U.uLim.value = S.appr > 60 ? C.cov.rule : C.cov.thr;
+    U.uShow.value.set(S.c60 ? 1 : 0, rule ? 1 : 0, 1);
     for (const a of APS) {
       if (!isOk(a.id)) continue;
-      if (S.c60) L.push({ p: ringPts(a.ll, C.cov.thr, 0), c: '#46e39a', a: 0.95, dash: 0.08, closed: true });
-      if (S.cRule && S.appr > 60) { LR.push({ p: ringPts(a.ll, C.cov.rule, 0), c: '#6fb1ff', a: 1, closed: true }); const m = new T.Mesh(capGeo(a.ll, C.cov.rule), capMat); m.renderOrder = 3; capG.add(m); }
-      else if (S.c60 && S.appr === 60) { const m = new T.Mesh(capGeo(a.ll, C.cov.thr), capMatGap); m.renderOrder = 3; capG.add(m); }
+      if (S.c60) L.push({ p: ringPts(a.ll, C.cov.thr, 0), c: '#46e39a', a: 0.45, dash: 0.06, closed: true });
+      if (rule) LR.push({ p: ringPts(a.ll, C.cov.rule, 0), c: '#8fbfff', a: 0.4, dash: 0.1, closed: true });
     }
   }
   setTubes(ringT, L); setTubes(ruleT, LR);
@@ -156,7 +190,7 @@ const WIND = (() => {
   const m = new T.LineSegments(g, new T.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 6; scene.add(m);
   const a = V(0, 0, 0), b = V(0, 0, 0);
   function step(dt) {
-    m.visible = S.flow && S.ws > 0; if (!m.visible) return;
+    m.visible = S.flow && S.ws > 0 && S.mode !== 'edto'; if (!m.visible) return; // EDTO-Kreise gelten bei Windstille
     const dir = (S.wd + 180) * DEG, sp = S.ws / 60 * 0.9; // Grad pro Sekunde (Bild), nicht massstäblich
     for (let i = 0; i < n; i++) {
       const q = P[i]; q.age += dt;

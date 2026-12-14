@@ -34,10 +34,28 @@ function refresh() {
     C.fsel = { k, A: pr.A, B: pr.B, sc, e: cs.e, f: cs.f, have: cs.have, alt: pr.B };
   }
   buildRings(); buildRoute(); updAirports(); buildTimeline();
-  S.t = clamp(S.t, 0, TL.T);
+  S.t = clamp(S.t, 0, TL.T); requestAnimationFrame(evMarks);
   changed();
 }
 function setTime(t) { S.t = clamp(t, 0, TL.T); changed(); }
+
+/* ---------- Marken auf der Zeitleiste: Einstieg und Ausstieg, ETP, PNR, Umleitung, Warteschleife ---------- */
+let evEls = [];
+function evMarks() {
+  evEls.forEach(e => e.remove()); evEls = [];
+  const tb = $('#timebar'); if (!tb || tb.hidden || !TL.T || !tb.offsetWidth) return;
+  const E = [], g = TL.segs;
+  if (S.mode === 'edto' && C.cov.edto) E.push([atS(C.RT.tOut, C.cov.sEntry) * SPH, 'EDTO entry point', COL.entry], [atS(C.RT.tOut, C.cov.sExit) * SPH, 'EDTO exit point', COL.entry]);
+  if (S.mode === 'etp' && g[0]) E.push([g[0].t1 * SPH, 'ETP', COL.etp]);
+  if (S.mode === 'pnr' && g[0]) E.push([g[0].t1 * SPH, 'PNR', COL.pnr]);
+  if (S.mode === 'fuel' && g[2]) E.push([g[1].t0 * SPH, 'Diversion', SC_COL[C.fsel.sc]], [g[2].t0 * SPH, 'Holding', '#9fb4cc']);
+  const rs = tSl.getBoundingClientRect(), rb = tb.getBoundingClientRect(), th = 8;
+  for (const [t, n, c] of E) {
+    const e = document.createElement('i'); e.className = 'evmk'; e.title = n;
+    e.style.left = (rs.left - rb.left + th + (rs.width - 2 * th) * t / TL.T).toFixed(1) + 'px'; e.style.setProperty('--c', c);
+    tb.appendChild(e); evEls.push(e);
+  }
+}
 function changed() { uiDirty = true; dirty = true; lastPanel = 0; }
 
 /* ---------- Kameras ---------- */
@@ -58,7 +76,12 @@ function camPose(id) {
   }
   if (id === 'above') return far(look([51, -32], [51, -32], 8.6));
   if (id === 'gap') { const s = C.cov && C.cov.max ? C.cov.max.s : 1650, ll = routeAt(s); return far(look(ll, [ll[0] - 16, ll[1] + 2], 3.6)); }
-  if (id === 'etp' && C.etp) { const ll = C.etp.ll; return far(look(ll, [ll[0] - 15, ll[1] + 3], 3.9)); }
+  if (id === 'etp' && C.etp) {
+    // Mitte zwischen ETP und den beiden Flughäfen, Abstand nach der Ausdehnung
+    const e = C.etp, P = [e.ll, AP[e.A].ll, AP[e.B].ll], c = P.reduce((v, q) => v.add(posOf(q, 0)), V(0, 0, 0)).normalize();
+    const ll = [Math.asin(c.y) / DEG, Math.atan2(-c.z, c.x) / DEG], D = Math.max(...P.map(q => distNM(q, e.ll)));
+    return far(look(ll, [ll[0] - 15, ll[1] + 3], 2.4 + D / 520));
+  }
   if (id === 'pnr' && C.pnr) { const ll = C.pnr.ll; return far(look(ll, [ll[0] - 14, ll[1] + 3], 3.4)); }
   if ((id === 'div' || id === 'side') && C.fsel) {
     const a = C.fsel.e.ll, b = AP[C.fsel.alt].ll, m = slerpLL(a, b, 0.5), D = distNM(a, b);
@@ -67,7 +90,7 @@ function camPose(id) {
     const up = posOf(m, 0).normalize(), fw = dirOf(m, courseOf(a, b)), side = V(0, 0, 0).crossVectors(fw, up), t = posOf(m, 12000);
     return { t, p: t.clone().addScaledVector(side, -(0.9 + D / 520) * f).addScaledVector(up, 0.32) };
   }
-  return far(look([48, -33], [29, -31], 6.3));
+  return far(look([47, -36], [28, -35], 7.3));
 }
 let tw = null;
 function go(id, instant) {
@@ -351,7 +374,7 @@ function resize() {
   const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   PX.k = 2 * Math.tan(camera.fov * DEG / 2) / h; lineMats.forEach(m => { m.uniforms.uPx.value = PX.k; });
-  dirty = true; uiDirty = true;
+  dirty = true; uiDirty = true; requestAnimationFrame(evMarks);
 }
 window.addEventListener('resize', resize);
 new MutationObserver(() => { applyTheme(); changed(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -371,7 +394,7 @@ function tick(now) {
   requestAnimationFrame(tick);
   const dt = clamp((now - last) / 1000, 0, 0.1); last = now;
   if (S.play && TL.T > 0) { S.t = Math.min(TL.T, S.t + dt); if (S.t >= TL.T) { S.play = false; syncUi(); } uiDirty = true; }
-  placeFlight(); plane.updateMatrixWorld(); updTrails();
+  placeFlight(); plane.updateMatrixWorld(); updTrails(); updHalo(now / 1000);
   TWIN.spin(dt); TWIN.lights(now / 1000); ghostFans.forEach(f => { f.rotation.x += dt * 38; });
   WIND.step(dt); clT += dt; cloudU.uT.value = clT * 0.002; const wv = dirOf([45, -30], S.wd + 180).multiplyScalar(S.ws / 100); cloudU.uWind.value.copy(wv);
   // Kamera folgt dem Flugzeug in der Ansicht «Behind the aircraft»

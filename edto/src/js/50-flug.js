@@ -6,6 +6,25 @@ const plane = TWIN.root; plane.scale.setScalar(ACS); scene.add(plane);
 const ghost = TWIN.root.clone(); ghost.scale.setScalar(ACS); ghost.visible = false; scene.add(ghost);
 const ghostFans = []; ghost.traverse(o => { if (o.children && o.children.length === 23) ghostFans.push(o); });
 
+/* ---------- Ring um das Flugzeug: in den fernen Ansichten sonst kaum zu finden ---------- */
+const haloTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,255,255,0.5)'); r.addColorStop(0.2, 'rgba(175,212,255,0.28)'); r.addColorStop(0.55, 'rgba(110,170,255,0.08)'); r.addColorStop(1, 'rgba(110,170,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 3.5; g.beginPath(); g.arc(64, 64, 38, 0, Math.PI * 2); g.stroke();
+  return new T.CanvasTexture(c);
+})();
+function mkHalo(col) { const h = new T.Sprite(new T.SpriteMaterial({ map: haloTex, color: col, transparent: true, depthWrite: false, depthTest: false, sizeAttenuation: false })); h.renderOrder = 9; scene.add(h); return h; }
+const acHalo = mkHalo('#ffffff'), ghostHalo = mkHalo('#b9c8de');
+function updHalo(t) {
+  for (const [h, o] of [[acHalo, plane], [ghostHalo, ghost]]) {
+    const k = smooth(camera.position.distanceTo(o.position), 0.8, 2.0);
+    h.visible = o.visible && k > 0.01 && !behindEarth(o.position); if (!h.visible) continue;
+    h.position.copy(o.position); h.material.opacity = k; const sc = 0.042 * (1 + 0.07 * Math.sin(t * 3)); h.scale.set(sc, sc, 1);
+  }
+}
+
 /* ---------- Abschnitte ---------- */
 // route: { k:'route', s0, s1, back } · div: { k:'div', ll, id, sc, ft0, D } · hold: { k:'hold', id, sc } · Dauer h in Stunden
 let TL = { segs: [], T: 0, ghost: null, ev: [] };
