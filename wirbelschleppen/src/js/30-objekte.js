@@ -3,64 +3,33 @@
 // Microburst), B folgt. Jeder Platz baut sein Modell erst, wenn es gebraucht wird.
 // Drehpunkt jedes Modells: am Boden unter dem Hauptfahrwerk, Nase nach +x.
 
-/* ---------- Schwerer Zweistrahler (Kategorie Heavy, RECAT B) ---------- */
+/* ---------- Boeing 777-300ER (Kategorie Heavy, RECAT B) ---------- */
+// Das Flugzeug kommt aus dem EDTO-Modell (makeB777, beim Bauen übernommen, Ursprung dort etwa im Schwerpunkt, Nase bei
+// x = 34). Hier kommt es auf den Drehpunkt unter dem Hauptfahrwerk und bekommt ein Fahrwerk: zwei Hauptfahrwerke mit je
+// sechs Rädern (Spur 11 m), Bugfahrwerk 31 m weiter vorn. Rumpfmitte 6,45 m über dem Boden (GE90 knapp 0,8 m frei).
 function makeHeavy() {
-  const o = new T.Group(), wht = mS(0xf4f6f9, { roughness: 0.38, metalness: 0.1 }), gry = mS(0xb9c2cc, { roughness: 0.45, metalness: 0.25 }),
-    blu = mS(0x1d4fbf, { roughness: 0.4 }), drk = mS(0x232a33, { roughness: 0.5 }), eng = mS(0xd5dae0, { roughness: 0.35, metalness: 0.35 }), glass = mS(0x0d1622, { roughness: 0.15, metalness: 0.5 });
-  const Y0 = 5.2, R = 3.1;
-  // Rumpf als Drehkörper entlang x
-  const prof = [[0.05, -38], [0.9, -37], [1.9, -33], [2.7, -27], [3.1, -21], [3.1, 22], [3.0, 25], [2.6, 28], [1.8, 30.6], [0.8, 31.8], [0.05, 32.2]];
-  const fg = new T.LatheGeometry(prof.map(([r, x]) => new T.Vector2(r, x)), 40); fg.rotateZ(-Math.PI / 2);
-  const fus = new T.Mesh(fg, wht); fus.position.y = Y0; fus.castShadow = true; o.add(fus);
-  // Bauch grau, Cockpitfenster
-  const belly = new T.Mesh(new T.CylinderGeometry(R * 0.985, R * 0.985, 40, 32, 1, true, Math.PI * 0.62, Math.PI * 0.76), gry); belly.rotation.z = -Math.PI / 2; belly.position.set(0, Y0, 0); o.add(belly);
-  const cw = new T.Mesh(new T.BoxGeometry(2.4, 0.7, 3.6), glass); cw.position.set(29.3, Y0 + 1.25, 0); cw.rotation.z = -0.42; o.add(cw);
-  // Fensterreihen als feine dunkle Bänder
-  for (const sd of [-1, 1]) { const wb = new T.Mesh(new T.BoxGeometry(46, 0.32, 0.05), drk); wb.position.set(-1, Y0 + 0.9, sd * (R - 0.02)); o.add(wb); }
-  // Flügel: Pfeilung 31°, Spannweite 64,8 m, V-Form 6°
-  function wing(sd, span, cr, ct, sweep, x0, y0, dih, th, mat) {
-    const s = span, xl = x0 - s * Math.tan(sweep * DEG), sh = new T.Shape();
-    sh.moveTo(x0, 0); sh.lineTo(xl, s); sh.lineTo(xl - ct, s); sh.lineTo(x0 - cr, 0); sh.closePath();
-    const g = new T.ExtrudeGeometry(sh, { depth: th, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.translate(0, th / 2, 0);
-    if (sd < 0) g.scale(1, 1, -1);
-    const m = new T.Mesh(g, mat); m.material.side = T.DoubleSide; m.position.y = y0; m.rotation.x = -sd * dih * DEG; m.castShadow = true; o.add(m); return m;
-  }
-  for (const sd of [-1, 1]) {
-    wing(sd, 32.4, 12.5, 2.6, 31, 7.5, Y0 - 1.9, 6, 0.55, gry);
-    wing(sd, 10.6, 6.2, 2.4, 36, -28.6, Y0 + 0.9, 7, 0.32, gry);
-    // Triebwerk mit Pylon unter dem Flügel
-    const z = sd * 10.2, xe = 7.5 - 10.2 * Math.tan(31 * DEG) + 4.2;
-    const nac = new T.Mesh(new T.CylinderGeometry(1.75, 1.55, 7.2, 28), eng); nac.rotation.z = Math.PI / 2; nac.position.set(xe, Y0 - 3.35, z); nac.castShadow = true; o.add(nac);
-    const inl = new T.Mesh(new T.CylinderGeometry(1.45, 1.45, 0.2, 28), drk); inl.rotation.z = Math.PI / 2; inl.position.set(xe + 3.6, Y0 - 3.35, z); o.add(inl);
-    const py = new T.Mesh(new T.BoxGeometry(5.5, 1.6, 0.5), gry); py.position.set(xe - 0.8, Y0 - 2.1, z); o.add(py);
-    // Einlauflippe, Spinner, Schubdüse mit Konus, blaues Band am Triebwerk
-    const lip = new T.Mesh(new T.TorusGeometry(1.6, 0.16, 10, 36), mS(0xe9edf2, { roughness: 0.25, metalness: 0.6 })); lip.rotation.y = Math.PI / 2; lip.position.set(xe + 3.6, Y0 - 3.35, z); o.add(lip);
-    const sp = new T.Mesh(new T.ConeGeometry(0.5, 1.1, 20), drk); sp.rotation.z = -Math.PI / 2; sp.position.set(xe + 3.55, Y0 - 3.35, z); o.add(sp);
-    const noz = new T.Mesh(new T.CylinderGeometry(1.2, 1.4, 1.6, 24, 1, true), mS(0x8b939d, { roughness: 0.4, metalness: 0.7, side: T.DoubleSide })); noz.rotation.z = Math.PI / 2; noz.position.set(xe - 4.3, Y0 - 3.35, z); o.add(noz);
-    const plug = new T.Mesh(new T.ConeGeometry(0.75, 2.2, 20), mS(0x5b626b, { roughness: 0.5, metalness: 0.6 })); plug.rotation.z = Math.PI / 2; plug.position.set(xe - 5.4, Y0 - 3.35, z); o.add(plug);
-    const band = new T.Mesh(new T.CylinderGeometry(1.72, 1.69, 1.0, 28, 1, true), blu); band.rotation.z = Math.PI / 2; band.position.set(xe + 1.4, Y0 - 3.35, z); o.add(band);
-    // Klappenschienen-Verkleidungen unter der Hinterkante
-    for (const s of [5.5, 13, 19.5, 25.5]) { const xt = -5 - s * 9.57 / 32.4, y = Y0 - 1.9 + s * 0.1045 - 0.45;
-      const ft = new T.Mesh(new T.CapsuleGeometry(0.3, 3.6, 4, 10), gry); ft.rotation.z = Math.PI / 2 - 0.06; ft.scale.set(1, 1, 0.7); ft.position.set(xt + 0.9, y, sd * s); o.add(ft); }
-    // Cockpit-Seitenfenster
-    const sw = new T.Mesh(new T.BoxGeometry(2.2, 0.55, 0.06), glass); sw.position.set(28.6, Y0 + 1.25, sd * 2.35); sw.rotation.y = -sd * 0.5; o.add(sw);
-  }
-  // Türen (dunkle Umrisse) und blaue Bauchlinie in den ATPLReady-Farben
-  for (const sd of [-1, 1]) for (const x of [24.5, 10.5, -15, -27]) { const d = new T.Mesh(new T.BoxGeometry(1.1, 1.9, 0.05), mS(0xd5dbe2, { roughness: 0.4 })); d.position.set(x, Y0 + 0.35, sd * (x > 26 || x < -25 ? 2.95 : 3.08)); o.add(d); }
-  { const st = new T.Mesh(new T.CylinderGeometry(R * 1.002, R * 1.002, 48, 32, 1, true, Math.PI * 0.555, Math.PI * 0.07), blu); st.rotation.z = -Math.PI / 2; st.position.set(-2, Y0, 0); o.add(st);
-    const st2 = st.clone(); st2.geometry = new T.CylinderGeometry(R * 1.002, R * 1.002, 48, 32, 1, true, Math.PI * 1.375, Math.PI * 0.07); o.add(st2); }
-  // Seitenleitwerk
-  { const sh = new T.Shape(); sh.moveTo(-27.5, 0); sh.lineTo(-34.5, 11.2); sh.lineTo(-38.3, 11.2); sh.lineTo(-37.6, 0); sh.closePath();
-    const g = new T.ExtrudeGeometry(sh, { depth: 0.5, bevelEnabled: false }); g.translate(0, 0, -0.25); const f = new T.Mesh(g, blu); f.position.y = Y0 + 1.6; f.castShadow = true; o.add(f); }
-  // Fahrwerk (eingefahren unsichtbar)
+  const B = makeB777(), o = new T.Group(), Y = 6.45;
+  B.root.position.set(3, Y, 0); o.add(B.root);
+  // Farben wie gemeint: die Bühne gibt sRGB aus, also Farben nach linear und Bilder als sRGB (wie die E195-E2 mit srgb)
+  const done = new Set();
+  B.root.traverse(c => { if (c.isSprite) { c.visible = false; return; } if (!c.isMesh) return; c.castShadow = true;
+    const m = c.material; if (done.has(m)) return; done.add(m); m.color.convertSRGBToLinear();
+    if (m.map) { m.map.encoding = T.sRGBEncoding; m.map.needsUpdate = true; } if (m.isMeshStandardMaterial) m.envMapIntensity = 0.5; });
+  const gry = mS(0xb9c2cc, { roughness: 0.45, metalness: 0.4 }), tyre = mS(0x1f242b, { roughness: 0.8 });
   const gear = new T.Group(); o.add(gear);
+  const leg = (x, z, y0, y1, r) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, y1 - y0, 12), gry); m.position.set(x, (y0 + y1) / 2, z); gear.add(m); };
+  const wheel = (x, z, r, w) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, w, 20), tyre); m.rotation.x = Math.PI / 2; m.position.set(x, r, z); gear.add(m);
+    const hub = new T.Mesh(new T.CylinderGeometry(r * 0.5, r * 0.5, w + 0.04, 14), gry); hub.rotation.x = Math.PI / 2; hub.position.copy(m.position); gear.add(hub); };
   for (const sd of [-1, 1]) {
-    const leg = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 3.4, 8), gry); leg.position.set(0, 2.1, sd * 5.4); gear.add(leg);
-    for (const dx of [-1.6, 0, 1.6]) for (const dz of [-0.7, 0.7]) { const w = new T.Mesh(new T.CylinderGeometry(0.62, 0.62, 0.5, 14), drk); w.rotation.x = Math.PI / 2; w.position.set(dx, 0.62, sd * 5.4 + dz); gear.add(w); }
+    const z = sd * 5.5;
+    leg(0, z, 1.0, 5.3, 0.26);
+    const bog = new T.Mesh(new T.BoxGeometry(3.6, 0.3, 0.3), gry); bog.position.set(0, 0.72, z); gear.add(bog);
+    for (const dx of [-1.47, 0, 1.47]) for (const dz of [-0.72, 0.72]) wheel(dx, z + dz, 0.66, 0.5);
+    const br = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 3.4, 8), gry); br.position.set(0, 3.6, z - sd * 1.4); br.rotation.x = sd * 0.5; gear.add(br);
   }
-  { const leg = new T.Mesh(new T.CylinderGeometry(0.16, 0.16, 2.6, 8), gry); leg.position.set(25.5, 1.9, 0); gear.add(leg);
-    for (const dz of [-0.4, 0.4]) { const w = new T.Mesh(new T.CylinderGeometry(0.5, 0.5, 0.35, 12), drk); w.rotation.x = Math.PI / 2; w.position.set(25.5, 0.5, dz); gear.add(w); } }
-  o.userData.gear = gear;
+  leg(31.2, 0, 0.6, 3.6, 0.17);
+  for (const dz of [-0.38, 0.38]) wheel(31.2, dz, 0.6, 0.36);
+  o.userData.gear = gear; o.userData.B = B;
   return o;
 }
 
@@ -173,5 +142,6 @@ function spinSlots(dt) {
   for (const sl of [SA, SB]) { if (!sl.on) continue; const m = sl.models[sl.type];
     if (m.lights) { m.lights.strobe.visible = ms < 60 || (ms > 150 && ms < 200); m.lights.beacon.visible = (ms + (sl === SB ? 500 : 0)) % 1200 > 950; }
     if (m.kind === 'e195') for (const f of m.E.fans) f.rotation.x += dt * 38;
+    if (m.kind === 'heavy') m.root.userData.B.spin(dt);
     if (m.kind === 'c172' && m.c.propSpin) m.c.propSpin.rotation.x += dt * 2400 / 60 * TAU * 0.37; }
 }

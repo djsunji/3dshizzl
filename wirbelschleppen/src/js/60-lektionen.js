@@ -16,7 +16,7 @@ const LESSONS = [
     b: `<p>The strength of a vortex (its circulation Γ) is the weight it carries, divided by air density, speed and the distance between the vortices: <b>Γ = m·g ÷ (ρ · V · b₀)</b>.</p>
 <ul><li><b>Heavy</b>: more weight, more lift, stronger vortices.</li><li><b>Slow</b>: at lower speed the wing needs a higher angle of attack for the same lift; the vortices get stronger.</li><li><b>Clean</b>: with flaps out the lift spreads over more, smaller vortices that disturb each other. With the wing clean, the two tip vortices are the strongest.</li></ul>
 <p>Compare the three aircraft: the heavy makes about seven times the circulation of the E195-E2 and fifty times that of the Cessna.</p>`,
-    acts: [['gen:heavy', 'Heavy'], ['gen:e195', 'E195-E2'], ['gen:c172', 'Cessna 172'], ['tab:wake', 'See the numbers']],
+    acts: [['gen:heavy', 'B777 (Heavy)'], ['gen:e195', 'E195-E2'], ['gen:c172', 'Cessna 172'], ['tab:wake', 'See the numbers']],
     x: 'Worst case: HEAVY, CLEAN, SLOW. In the exam this is the classic triple; the typical situation is a heavy aircraft just after take-off or on a clean, slow approach.',
     q: { q: 'Which aircraft produces the strongest wake vortices?', a: ['Heavy, clean configuration, slow', 'Light, flaps down, fast', 'Heavy, flaps down, fast', 'Light, clean, slow'], c: 0, why: 'Strength rises with weight and falls with speed. Flaps spread the lift and weaken the tip vortices, so clean is worse.' } },
   { t: 'Down between, up outside', s: 'Which way the vortices turn',
@@ -66,7 +66,7 @@ const LESSONS = [
   { t: 'Wake turbulence categories', s: 'By maximum take-off mass',
     set: { mode: 'sep', sp: { scheme: 'icao', kind: 'arr', lead: 'heavy', foll: 'e195', sep: 5, tech: 'gs' }, view: 'over', t: 0, play: 1, tab: 'info' },
     b: `<p>ICAO puts every aircraft type into a <b>wake turbulence category</b> by its certified maximum take-off mass (MTOM):</p>
-<ul><li><b>L</b> (Light): 7,000 kg or less, e.g. the Cessna 172.</li><li><b>M</b> (Medium): more than 7,000 kg, less than 136,000 kg, e.g. the E195-E2.</li><li><b>H</b> (Heavy): 136,000 kg or more, e.g. the wide-body twin here.</li><li><b>J</b> (Super): the A380.</li></ul>
+<ul><li><b>L</b> (Light): 7,000 kg or less, e.g. the Cessna 172.</li><li><b>M</b> (Medium): more than 7,000 kg, less than 136,000 kg, e.g. the E195-E2.</li><li><b>H</b> (Heavy): 136,000 kg or more, e.g. the Boeing 777-300ER here.</li><li><b>J</b> (Super): the A380.</li></ul>
 <p>In the flight plan the category goes after the type; on first contact with ATC a heavy adds “Heavy” to its call sign.</p>`,
     acts: [['tab:info', 'Category table'], ['tab:sep', 'Spacing tab']],
     x: 'ICAO categories: L ≤ 7,000 kg; M between 7,000 and 136,000 kg; H ≥ 136,000 kg; J = A380. Based on MTOM, not on the actual mass.',
