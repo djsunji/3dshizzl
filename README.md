@@ -219,7 +219,7 @@ Lehrmodell, kein offizielles Material von Embraer und nicht für operative Zweck
 - Nase, Cockpitfenster, Türen, Fenster und Triebwerkslage sind an einem Airbus-Bild und den Airbus-Unterlagen (Aircraft Characteristics) vermessen
 - Standplatz frei nach dem Flughafen Zürich
 
-Seit dem 14.12.2026 ist der A321neo das Flugzeug in den Seiten TCAS, Radar, Flugprofil, Startstrecken, Hochgeschwindigkeit und Vereisung (vorher die E195-E2). `a321neo/src/a321-auszug.js` schneidet dafür das Aussenmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Gondeln) aus den Quellen und verpackt es als `makeA321(THREE, renderer, opts)`; `a321neo/src/aussen-anim.js` beschreibt die Schnittstelle (Lage, `pose()`, Klappen, Fahrwerk, Flügelpunkte). Die Schnittstelle ist dieselbe wie beim früheren E195-Auszug, darum laufen die Seiten mit ihren alten Stellbefehlen weiter.
+Seit dem 14.12.2026 ist der A321neo das Flugzeug in den Seiten TCAS, Radar, Flugprofil, Startstrecken, Hochgeschwindigkeit, Vereisung, Karten, Verfahren, Orientierung, Wirbelschleppen und Stabilität (vorher die E195-E2). `a321neo/src/a321-auszug.js` schneidet dafür das Aussenmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Gondeln) aus den Quellen und verpackt es als `makeA321(THREE, renderer, opts)`; `a321neo/src/aussen-anim.js` beschreibt die Schnittstelle (Lage, `pose()`, Klappen, Fahrwerk, Flügelpunkte). Die Schnittstelle ist dieselbe wie beim früheren E195-Auszug, darum laufen die Seiten mit ihren alten Stellbefehlen weiter.
 
 ### Bauen
 
@@ -231,7 +231,7 @@ fügt `a321neo/src/js/*.js` zu `a321neo/a321.js` zusammen und kopiert `shell.htm
 
 ### Hinweis
 
-Lehrmodell, kein offizielles Material von Airbus oder CFM und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die Rechenwerte von Flugprofil (`flugprofil/werkzeug/a321-werte.js`: ZFM 68 t, Trip 5,6 t), Startstrecken (MTOM 89 t, 2 × 143 kN, CONF 1+F/2/3) und Hochgeschwindigkeit (S 122,6 m², MMO 0,82, FL 391) sind auf den A321neo umgestellt; die Vereisung nutzt zusätzlich `wm`, `slatMeshes` und `probes` der Schnittstelle. Offen: die Druckkabine zeigt noch die E195-E2 (sie braucht deren Kabine, Struktur und Sauerstoffanlage).
+Lehrmodell, kein offizielles Material von Airbus oder CFM und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die Rechenwerte von Flugprofil (`flugprofil/werkzeug/a321-werte.js`: ZFM 68 t, Trip 5,6 t), Startstrecken (MTOM 89 t, 2 × 143 kN, CONF 1+F/2/3) und Hochgeschwindigkeit (S 122,6 m², MMO 0,82, FL 391) sind auf den A321neo umgestellt; die Vereisung nutzt zusätzlich `wm`, `slatMeshes` und `probes` der Schnittstelle. Die Stabilität verstellt Leitwerke und V-Stellung über `shape({ fin, tail, dih })` und rechnet mit 75 t, S 122,6 m², MAC 4,19 m; die Wirbelschleppen mit 73 t im Anflug. Offen: Druckkabine, Beladung, EFIS/Autopilot/FMS und Flugzeugsysteme zeigen weiter die E195-E2 in «Horizont», weil sie deren Kabine, Cockpit und Systeme brauchen.
 
 ## Wettersystem, Flugwetter in Lektionen
 
@@ -593,28 +593,28 @@ Lernmodell, nicht für die Flugplanung. Geschwindigkeiten und Verbrauch sind ger
 
 ## Stabilität und Steuerbarkeit: statisch und dynamisch
 
-`stabilitaet/` (Seitentitel «Stability & Control: Static & Dynamic Modes», am Handy «Static & Dynamic Modes», auf Englisch) zeigt die Stabilität der E195-E2 für das Fach 081 Principles of Flight (Dejan, 14.12.2026). Reiter Lessons · Static · Modes.
+`stabilitaet/` (Seitentitel «Stability & Control: Static & Dynamic Modes», am Handy «Static & Dynamic Modes», auf Englisch) zeigt die Stabilität des A321neo für das Fach 081 Principles of Flight (Dejan, 14.12.2026). Reiter Lessons · Static · Modes.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/stabilitaet](https://djsunji.github.io/3dshizzl/stabilitaet/)
 
-- Reiter Static: Die E195-E2 ist im Schwerpunkt gelagert wie ein Modell im Windkanal und um eine Achse drehbar (Nicken, Gieren oder Rollen). «Disturb» lenkt sie aus; Pfeile zeigen die zusätzliche Kraft und das Moment (grün zurück, rot weiter weg), Stromlinien den Wind. Nicken: Schwerpunkt und Neutralpunkt als Marken über dem Rumpf, Schwerpunkt und Grösse des Höhenleitwerks einstellbar, Diagramm Cm über α mit den Schwerpunktgrenzen. Gieren: Grösse des Seitenleitwerks (das Modell wächst mit), Pfeilung, Beiträge zu Cnβ. Rollen: V-Stellung (die Flügel drehen sich mit), Pfeilung, Hoch-, Mittel- oder Tiefdecker, Skizze von vorn und Beiträge zum dihedral effect. Dazu der Ausschlag über der Zeit
-- Reiter Modes: Die E195-E2 fliegt frei, ohne Steuereingaben, mit Spur des Schwerpunkts, Spuren der Flügelspitzen (rechts grün, links rot), der getrimmten Bahn als gestrichelter Linie und Zeitmarken. Fünf Eigenformen mit der passenden Störung: Phygoide (15 kt zu langsam), Anstellwinkelschwingung (Nase 3° hoch), Rollbewegung (Querruder 3° für 3 s), Spiralbewegung (10° Querlage), Taumelschwingung (Seitenruder-Doublet). Einstellbar: FL 350 mit M 0.78 oder FL 100 mit 250 kt, Yaw damper, Schwerpunkt, Seitenleitwerk, V-Stellung. Verlauf der Grössen über der Zeit und eine Tabelle mit Periode, Dämpfungsgrad und Halbwertszeit aller fünf Eigenformen
+- Reiter Static: Der A321neo ist im Schwerpunkt gelagert wie ein Modell im Windkanal und um eine Achse drehbar (Nicken, Gieren oder Rollen). «Disturb» lenkt ihn aus; Pfeile zeigen die zusätzliche Kraft und das Moment (grün zurück, rot weiter weg), Stromlinien den Wind. Nicken: Schwerpunkt und Neutralpunkt als Marken über dem Rumpf, Schwerpunkt und Grösse des Höhenleitwerks einstellbar, Diagramm Cm über α mit den Schwerpunktgrenzen. Gieren: Grösse des Seitenleitwerks (das Modell wächst mit), Pfeilung, Beiträge zu Cnβ. Rollen: V-Stellung (die Flügel drehen sich mit), Pfeilung, Hoch-, Mittel- oder Tiefdecker, Skizze von vorn und Beiträge zum dihedral effect. Dazu der Ausschlag über der Zeit
+- Reiter Modes: Der A321neo fliegt frei, ohne Steuereingaben, mit Spur des Schwerpunkts, Spuren der Flügelspitzen (rechts grün, links rot), der getrimmten Bahn als gestrichelter Linie und Zeitmarken. Fünf Eigenformen mit der passenden Störung: Phygoide (15 kt zu langsam), Anstellwinkelschwingung (Nase 3° hoch), Rollbewegung (Querruder 3° für 3 s), Spiralbewegung (10° Querlage), Taumelschwingung (Seitenruder-Doublet). Einstellbar: FL 350 mit M 0.78 oder FL 100 mit 250 kt, Yaw damper, Schwerpunkt, Seitenleitwerk, V-Stellung. Verlauf der Grössen über der Zeit und eine Tabelle mit Periode, Dämpfungsgrad und Halbwertszeit aller fünf Eigenformen
 - 17 Lektionen in drei Gruppen (statische Stabilität, Längsbewegung, Seitenbewegung), je mit Watch · Try it · Exam tip · Question
 
 ### Bauen
 
-Die Quellen liegen in `stabilitaet/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Flugzustand, Beiwerte aus der Auslegung, Bewegungsgleichungen mit Runge-Kutta, Eigenwerte, statische Vorführung, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild, Himmel, Wolken, Linien wie beim Hochgeschwindigkeitsflug; `30-flugzeug.js` E195-E2 im Schwerpunkt, Leitwerke und V-Stellung verstellbar, Marken; `40-statisch.js`; `50-modi.js` Spuren; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Diagramme, Bedienung).
+Die Quellen liegen in `stabilitaet/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Flugzustand, Beiwerte aus der Auslegung, Bewegungsgleichungen mit Runge-Kutta, Eigenwerte, statische Vorführung, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild, Himmel, Wolken, Linien wie beim Hochgeschwindigkeitsflug; `30-flugzeug.js` A321neo im Schwerpunkt, Leitwerke und V-Stellung verstellbar, Marken; `40-statisch.js`; `50-modi.js` Spuren; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Diagramme, Bedienung).
 
 ```sh
 node stabilitaet/src/build.js
 node stabilitaet/src/test.js
 ```
 
-Der Bau schneidet die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprofil/src/e195-auszug.js`). `test.js` prüft, dass der Rechenkern tut, was die Lektionen sagen (Vorzeichen, Grössenordnungen, Yaw damper, Spirale gegen Taumelschwingung, Simulation gegen Eigenwerte).
+Der Bau schneidet die Aussenhaut des A321neo aus `a321neo/src/js/` aus (mit `a321neo/src/a321-auszug.js`). `test.js` prüft, dass der Rechenkern tut, was die Lektionen sagen (Vorzeichen, Grössenordnungen, Yaw damper, Spirale gegen Taumelschwingung, Simulation gegen Eigenwerte).
 
 ### Hinweis
 
-Lernmodell, nicht für den Flugbetrieb. Flügelfläche, Spannweite und mittlere Flügeltiefe nach EASA-Kennblatt IM.A.071 und Dejans Modell; Masse (52 t), Trägheitsmomente, Neutralpunkt (46 % MAC), Schwerpunktgrenzen (10 bis 37 % MAC) und alle Stabilitätsbeiwerte sind plausible Lehrwerte für ein Flugzeug dieser Grösse, keine Daten von Embraer. Die Eigenformen kommen aus den linearen Gleichungen für kleine Störungen (Schwerkraft und Lagewinkel nichtlinear); die statische Vorführung hält das Flugzeug im Schwerpunkt fest, beim Rollen mit einem Schiebewinkel wie im Schiebeflug. Die Spuren sind entlang der Bahn verkürzt und Abweichungen teils vergrössert; die Legende im Bild nennt den Massstab. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+Lernmodell, nicht für den Flugbetrieb. Flügelfläche, Spannweite und mittlere Flügeltiefe nach den öffentlichen Angaben von Airbus und Dejans Modell; Masse (75 t), Trägheitsmomente, Neutralpunkt (46 % MAC), Schwerpunktgrenzen (10 bis 37 % MAC) und alle Stabilitätsbeiwerte sind plausible Lehrwerte für ein Flugzeug dieser Grösse, keine Daten von Embraer. Die Eigenformen kommen aus den linearen Gleichungen für kleine Störungen (Schwerkraft und Lagewinkel nichtlinear); die statische Vorführung hält das Flugzeug im Schwerpunkt fest, beim Rollen mit einem Schiebewinkel wie im Schiebeflug. Die Spuren sind entlang der Bahn verkürzt und Abweichungen teils vergrössert; die Legende im Bild nennt den Massstab. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Kartenprojektionen: Mercator, Lambert, polarstereografisch
 
@@ -624,27 +624,27 @@ Lernmodell, nicht für den Flugbetrieb. Flügelfläche, Spannweite und mittlere 
 
 - Um die Erdkugel (Küstenlinien aus dem Navigationsglobus) liegt ein Zylinder (Mercator, berührt den Äquator), ein Kegel (Lambert, schneidet die Kugel an zwei Standardparallelen) oder eine Ebene (polarstereografisch, berührt den Nordpol). Auf der Zeitleiste: Licht an, das Kartenbild entsteht zuerst dort, wo die Fläche die Kugel berührt; Projektionslinien von der Erdachse durch die Kugel zur Fläche (bei der polarstereografischen Karte alle vom Südpol, eine echte Perspektive; bei Mercator und Lambert für jede Breite von einem anderen Punkt, weil diese Karten gerechnet sind); dann rollt die Fläche zur flachen Karte ab und legt sich neben die Kugel
 - Reiter Chart: Projektion wählen, beim Lambert beide Standardparallelen einstellen (Bezugsbreite und Kegelkonstante n = sin φ0 laufen mit), Projektionslinien und Massstabskreise (Tissot) ein- und ausschalten, die flache Karte im Menü und eine Tabelle der Eigenschaften
-- Reiter Route: von Zürich nach New York, Tokio, Anchorage oder Lissabon, Grosskreis (magenta) und Loxodrome (blau) auf Kugel und Karte, Meridiane an beiden Enden. Die E195-E2 (stark vergrössert, als Sinnbild) fliegt den Grosskreis oder die Loxodrome auf der Kugel, ein Punkt zeigt sie auf der Karte; oben rechts der Kurs. Ausschnitt der Karte mit der Kartenkonvergenz, Tabelle mit Entfernungen, Kursen, Erdkonvergenz, Konversionswinkel und Kartenkonvergenz
+- Reiter Route: von Zürich nach New York, Tokio, Anchorage oder Lissabon, Grosskreis (magenta) und Loxodrome (blau) auf Kugel und Karte, Meridiane an beiden Enden. Der A321neo (stark vergrössert, als Sinnbild) fliegt den Grosskreis oder die Loxodrome auf der Kugel, ein Punkt zeigt sie auf der Karte; oben rechts der Kurs. Ausschnitt der Karte mit der Kartenkonvergenz, Tabelle mit Entfernungen, Kursen, Erdkonvergenz, Konversionswinkel und Kartenkonvergenz
 - Reiter Scale: violetter Massstabskreis auf einer wählbaren Breite, Diagramm Massstabsfaktor über der Breite für alle drei Karten, Flächenfaktor, 1:1 000 000 und 10 NM umgerechnet
 - Ansichten Overview, From the side, Over the pole und The flat chart; Tasten 1, 2, 3 wechseln die Projektion, die Leertaste hält an
-- Optik: Meer mit Farbverlauf zum Äquator, Eis in hohen Breiten, Glanzlicht und Atmosphärensaum an der Kugel, Sterne im dunklen Modus, Lichtpunkte, die entlang der Projektionslinien wandern, Kondensstreifen hinter der E195-E2, Rand um die abgerollte Karte
+- Optik: Meer mit Farbverlauf zum Äquator, Eis in hohen Breiten, Glanzlicht und Atmosphärensaum an der Kugel, Sterne im dunklen Modus, Lichtpunkte, die entlang der Projektionslinien wandern, Kondensstreifen hinter des A321neo, Rand um die abgerollte Karte
 - Karten im Menü mit weichen Küsten, Gradzahlen am Rand und Anzeige von Breite, Länge und Massstabsfaktor unter dem Finger oder der Maus; liegt die Kegelspitze oder der Pol im Ausschnitt, zeigt ein grüner Bogen die Kartenkonvergenz
 - 12 Lektionen in fünf Gruppen (vom Globus zur Karte, Mercator, Lambert, polarstereografisch, Karte wählen), je mit Erklärung, «Exam tip» und Frage
 
 ### Bauen
 
-Die Quellen liegen in `karten/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Grosskreis, Loxodrome, Konvergenz, die drei Projektionen mit Massstabsfaktor, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild, Linien, Beschriftungen; `30-erde.js` Landmaske, Kartenbild im Shader, Kugel, Flächen, Abrollen, Projektionslinien; `40-flugzeug.js` E195-E2 auf der Strecke; `50-karte2d.js` Karten und Diagramm im Menü; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
+Die Quellen liegen in `karten/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Grosskreis, Loxodrome, Konvergenz, die drei Projektionen mit Massstabsfaktor, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild, Linien, Beschriftungen; `30-erde.js` Landmaske, Kartenbild im Shader, Kugel, Flächen, Abrollen, Projektionslinien; `40-flugzeug.js` A321neo auf der Strecke; `50-karte2d.js` Karten und Diagramm im Menü; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
 
 ```sh
 node karten/src/build.js
 node karten/src/test.js
 ```
 
-Der Bau setzt die Küstenlinien aus `navigationsglobus/land.js` ein und schneidet die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprofil/src/e195-auszug.js`). `test.js` prüft die Rechnungen (Grosskreis und Loxodrome Zürich–New York, Konvergenz, Massstab der drei Projektionen, Perspektive vom Südpol, Sechstel-Regel).
+Der Bau setzt die Küstenlinien aus `navigationsglobus/land.js` ein und schneidet die Aussenhaut des A321neo aus `a321neo/src/js/` aus (mit `a321neo/src/a321-auszug.js`). `test.js` prüft die Rechnungen (Grosskreis und Loxodrome Zürich–New York, Konvergenz, Massstab der drei Projektionen, Perspektive vom Südpol, Sechstel-Regel).
 
 ### Hinweis
 
-Lernmodell, nicht für die Navigation. Die Erde ist eine Kugel mit 3440 NM (6371 km) Radius; Projektionen, Grosskreis, Loxodrome und Massstabsfaktoren sind dafür exakt gerechnet (Mercator × sec φ, Lambert n = sin φ0 mit zwei Standardparallelen, polarstereografisch × 2 ÷ (1 + sin φ)). Der Lambert-Kegel ist als Schnittkegel durch die beiden Standardparallelen gezeichnet, die Projektionslinien bei Mercator und Lambert zeigen nur, wohin ein Punkt kommt. Die E195-E2 ist viel zu gross gezeichnet und könnte die langen Strecken nicht ohne Zwischenlandung fliegen. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+Lernmodell, nicht für die Navigation. Die Erde ist eine Kugel mit 3440 NM (6371 km) Radius; Projektionen, Grosskreis, Loxodrome und Massstabsfaktoren sind dafür exakt gerechnet (Mercator × sec φ, Lambert n = sin φ0 mit zwei Standardparallelen, polarstereografisch × 2 ÷ (1 + sin φ)). Der Lambert-Kegel ist als Schnittkegel durch die beiden Standardparallelen gezeichnet, die Projektionslinien bei Mercator und Lambert zeigen nur, wohin ein Punkt kommt. Der A321neo ist viel zu gross gezeichnet und könnte die langen Strecken nicht ohne Zwischenlandung fliegen. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Beladung: Masse und Schwerpunkt (Mass & Balance)
 
@@ -755,19 +755,19 @@ node systeme-e195/src/build.js
 
 ## Räumliche Desorientierung: Gleichgewicht und Sehen
 
-`orientierung/` (Seitentitel «Spatial Disorientation: Balance & Vision», auf Englisch) zeigt das Gleichgewichtsorgan und das Auge für das Fach 040 Human Performance & Limitations. Gebaut mit der Cessna 172 aus `cessna-172/`, der E195-E2 aus `e195-e2/` und der Piste 27 (Dejan, 14.12.2026).
+`orientierung/` (Seitentitel «Spatial Disorientation: Balance & Vision», auf Englisch) zeigt das Gleichgewichtsorgan und das Auge für das Fach 040 Human Performance & Limitations. Gebaut mit der Cessna 172 aus `cessna-172/`, des A321neo aus `a321neo/` und der Piste 27 (Dejan, 14.12.2026).
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/orientierung](https://djsunji.github.io/3dshizzl/orientierung/)
 
 - Reiter Balance: Person auf dem Drehstuhl, daneben das vergrösserte Innenohr mit den drei Bogengängen (Endolymphe, Cupula) und dem Otolithenorgan (Kristalle auf der Gallertschicht). Drehen und Anhalten, Kopf senken in der Drehung (Coriolis), Zurückkippen, Beschleunigen und Bremsen auf dem Schlitten; rosa ist, was die Person spürt
-- Reiter Flight: Cessna 172 in der Wolke mit rosa «gefühltem» Flugzeug und Künstlichem Horizont: the leans, graveyard spiral, Coriolis in der Kurve; E195-E2 beim Durchstarten in der Nacht (somatogravische Täuschung), nach Gefühl oder nach Instrumenten geflogen, mit GPWS-Warnung
+- Reiter Flight: Cessna 172 in der Wolke mit rosa «gefühltem» Flugzeug und Künstlichem Horizont: the leans, graveyard spiral, Coriolis in der Kurve; A321neo beim Durchstarten in der Nacht (somatogravische Täuschung), nach Gefühl oder nach Instrumenten geflogen, mit GPWS-Warnung
 - Reiter Vision: aufgeschnittenes rechtes Auge mit Hornhaut, Linse, Netzhaut (Zapfen und Stäbchen), Fovea und blindem Fleck; Tag, Nachtsehen mit Dunkelanpassung, Flugzeug auf Kollisionskurs im blinden Fleck, Leerfeld-Kurzsichtigkeit
-- Reiter Approach: Anflug der E195-E2 auf die Piste 27, ansteigend, abfallend, schmal, breit und Black hole bei Nacht; 3°-Gleitweg gegen den geflogenen Weg, PAPI, Bild der Piste aus dem Cockpit im Vergleich
+- Reiter Approach: Anflug des A321neo auf die Piste 27, ansteigend, abfallend, schmal, breit und Black hole bei Nacht; 3°-Gleitweg gegen den geflogenen Weg, PAPI, Bild der Piste aus dem Cockpit im Vergleich
 - 20 Lektionen in vier Gruppen, je mit Watch, Try it, «Exam tip» und Frage
 
 ### Bauen
 
-Die Quellen liegen in `orientierung/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechnungen: Bogengänge, Otolithen, gefühlte Lage, Flugfälle, Dichte der Zapfen und Stäbchen, Dunkelanpassung, Anflugwege, PAPI; auch mit node prüfbar; `10-basis.js`; `20-szene.js`; `30-kopf.js` Person, Stuhl, Innenohr; `40-flug.js` Cessna, E195-E2, Gelände, Wolken; `45-auge.js`; `50-piste.js`; `60-lektionen.js`; `70-start.js`). Die Cessna wird aus `instrumente/src/c172-auszug.js`, die E195-E2 aus `flugprofil/src/e195-auszug.js` (Option `srgb`) übernommen.
+Die Quellen liegen in `orientierung/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechnungen: Bogengänge, Otolithen, gefühlte Lage, Flugfälle, Dichte der Zapfen und Stäbchen, Dunkelanpassung, Anflugwege, PAPI; auch mit node prüfbar; `10-basis.js`; `20-szene.js`; `30-kopf.js` Person, Stuhl, Innenohr; `40-flug.js` Cessna, A321neo, Gelände, Wolken; `45-auge.js`; `50-piste.js`; `60-lektionen.js`; `70-start.js`). Die Cessna wird aus `instrumente/src/c172-auszug.js`, der A321neo aus `a321neo/src/a321-auszug.js` (Option `srgb`) übernommen.
 
 ```sh
 node orientierung/src/build.js
@@ -780,25 +780,25 @@ Lernmodell, nicht für den Flugbetrieb. Aufbau angelehnt an die E-Jets (drei Hyd
 
 ## Instrumentenverfahren: Warteschleife, SID, STAR und Anflug
 
-`verfahren/` (Seitentitel «Instrument Procedures: Holding, SID, STAR & Approach», auf Englisch) zeigt Instrumentenverfahren für die Fächer 010 Air Law, 033 Flight Planning und 062 Radio Navigation im echten Gelände um Zürich (Dejan, 14.12.2026). Die E195-E2 fliegt die Verfahren. Reiter Lessons · Hold · SID/STAR · Approach · View · Info.
+`verfahren/` (Seitentitel «Instrument Procedures: Holding, SID, STAR & Approach», auf Englisch) zeigt Instrumentenverfahren für die Fächer 010 Air Law, 033 Flight Planning und 062 Radio Navigation im echten Gelände um Zürich (Dejan, 14.12.2026). Der A321neo fliegt die Verfahren. Reiter Lessons · Hold · SID/STAR · Approach · View · Info.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/verfahren](https://djsunji.github.io/3dshizzl/verfahren/)
 
-- Reiter Hold: Warteschleife über dem VOR/DME RDY (Anflugkurs 222°, 7000 ft). Kurs beim Ankommen wählbar, die drei Sektoren leuchten auf und die E195-E2 fliegt das passende Einflugverfahren (direkt, parallel, versetzt). Rechts- oder Linkskurven, 7000 ft (1 min) oder FL150 (1,5 min), Wind mit dreifachem Vorhaltewinkel und angepasster Abflugzeit. Schutzraum mit 984 ft und 5-NM-Puffer, tiefste Wartehöhe aus dem Gelände
+- Reiter Hold: Warteschleife über dem VOR/DME RDY (Anflugkurs 222°, 7000 ft). Kurs beim Ankommen wählbar, die drei Sektoren leuchten auf und der A321neo fliegt das passende Einflugverfahren (direkt, parallel, versetzt). Rechts- oder Linkskurven, 7000 ft (1 min) oder FL150 (1,5 min), Wind mit dreifachem Vorhaltewinkel und angepasster Abflugzeit. Schutzraum mit 984 ft und 5-NM-Puffer, tiefste Wartehöhe aus dem Gelände
 - Reiter SID/STAR: Abflug von Piste 28 mit Hindernisfläche 2,5 % ab 16 ft über dem Pistenende, 3,3 % und dem höheren Gradienten bis zu einer Höhe (SID mit Linkskurve oder gerade über die Lägern), Kurve nicht unter 394 ft über dem Pistenende. STAR von FL150 nach RDY mit Höhen- und Geschwindigkeitsbeschränkungen. Höhenprofil und Karte
 - Reiter Approach: ILS oder LOC auf Piste 14 mit Anfangs-, Zwischen- und Endanflug als Wannen (Haupt- und Nebenzone, MOC 984/492/246 ft), Stufenfix, DA und MDA, CDFA, Landung oder Fehlanflug mit 2,5 %. Mindestsektorhöhen 25 NM
 - 17 Lektionen in drei Gruppen, je mit Erklärung, «Exam tip» und Frage
 
 ### Bauen
 
-Die Quellen liegen in `verfahren/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Kurven, Wartesektoren und der Flug in der Warteschleife mit Wind, auch mit `node` prüfbar; `10-basis.js` Gelände, Piste, Wegpunkte, Zustand; `20-szene.js` Bild, Himmel, Gelände; `30-objekte.js` E195-E2, Schutzräume, Sektoren, MSA; `40-flug.js` alle Flüge und Mindesthöhen aus dem Gelände; `45-lage.js` Bild der Lage; `50-anzeige.js` Beschriftungen, Karte, Profile; `60-lektionen.js`; `70-start.js` Zeit, Kameras, Bedienung).
+Die Quellen liegen in `verfahren/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Kurven, Wartesektoren und der Flug in der Warteschleife mit Wind, auch mit `node` prüfbar; `10-basis.js` Gelände, Piste, Wegpunkte, Zustand; `20-szene.js` Bild, Himmel, Gelände; `30-objekte.js` A321neo, Schutzräume, Sektoren, MSA; `40-flug.js` alle Flüge und Mindesthöhen aus dem Gelände; `45-lage.js` Bild der Lage; `50-anzeige.js` Beschriftungen, Karte, Profile; `60-lektionen.js`; `70-start.js` Zeit, Kameras, Bedienung).
 
 ```sh
 node verfahren/src/build.js
 node verfahren/src/pruefen.js
 ```
 
-`build.js` fügt alles zu `verfahren/index.html` zusammen und schneidet die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprofil/src/e195-auszug.js`). Gelände und Luftbild kommen zur Laufzeit aus `luftraum/` (`zh-data.js`, `zh-aerial.webp`, `zh-airport.webp`). `pruefen.js` prüft die Sektorgrenzen und fliegt die Warteschleife für alle Kurse und mehrere Winde.
+`build.js` fügt alles zu `verfahren/index.html` zusammen und schneidet die Aussenhaut des A321neo aus `a321neo/src/js/` aus (mit `a321neo/src/a321-auszug.js`). Gelände und Luftbild kommen zur Laufzeit aus `luftraum/` (`zh-data.js`, `zh-aerial.webp`, `zh-airport.webp`). `pruefen.js` prüft die Sektorgrenzen und fliegt die Warteschleife für alle Kurse und mehrere Winde.
 
 ### Hinweis
 
@@ -812,21 +812,21 @@ Lernmodell, nicht für den Flugbetrieb. Bogengänge als Hochpass erster Ordnung 
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/wirbelschleppen](https://djsunji.github.io/3dshizzl/wirbelschleppen/)
 
-- Reiter Vortices: eine Boeing 777-300ER (220 t, aus `edto/` übernommen, mit Fahrwerk), Dejans E195-E2 oder Dejans Cessna 172 im Anflug, beim Start oder waagrecht auf 3'000 ft. Die beiden Wirbel als Kerne (Farbe nach Stärke) und als Rauch, der um die Kerne kreist; Querschnitt mit Pfeilen (Abwind zwischen den Wirbeln, Aufwind aussen). Seitenwind, Gegen- oder Rückenwind, ruhige oder unruhige Luft. Grafiken: Weg der Kerne von hinten gesehen (Sinken, Bodeneffekt, Seitenwind) und Stärke über die Zeit
+- Reiter Vortices: eine Boeing 777-300ER (220 t, aus `edto/` übernommen, mit Fahrwerk), Dejans A321neo oder Dejans Cessna 172 im Anflug, beim Start oder waagrecht auf 3'000 ft. Die beiden Wirbel als Kerne (Farbe nach Stärke) und als Rauch, der um die Kerne kreist; Querschnitt mit Pfeilen (Abwind zwischen den Wirbeln, Aufwind aussen). Seitenwind, Gegen- oder Rückenwind, ruhige oder unruhige Luft. Grafiken: Weg der Kerne von hinten gesehen (Sinken, Bodeneffekt, Seitenwind) und Stärke über die Zeit
 - Reiter Spacing: zwei Flugzeuge hintereinander, Anflug (NM) oder Start (s, von Abheben zu Abheben), ICAO Doc 4444 oder RECAT-EU mit Matrix der Mindestabstände. Das folgende Flugzeug fliegt auf dem Gleitweg, darunter oder darüber mit Aufsetzen hinter dem Aufsetzpunkt; beim Start rotiert es früh oder spät. Rollmoment der Wirbel gegen die volle Querruderwirkung, Querneigung, Fluglageanzeige, Ansicht aus der Nase
 - Reiter Windshear: Microburst (1,7 km breit) im Anflug oder im Steigflug, mässig, stark oder schwer; die Besatzung fliegt weiter, fliegt das Escape-Manöver bei der Warnung oder weicht nach der vorausschauenden Warnung aus. Gewitterwolke, Regenschacht, Strömung bis zum Boden, Windpfeile entlang der Bahn, kleines PFD mit WINDSHEAR und Stick shaker, Grafiken Wind entlang der Bahn, Fahrt und F-Faktor
 - 21 Lektionen in drei Gruppen, je mit Erklärung, «Exam tip» und Frage
 
 ### Bauen
 
-Die Quellen liegen in `wirbelschleppen/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Wirbelpaar mit Spiegelwirbeln am Boden, Zerfall, Begegnung mit Streifenmethode, Staffelungstabellen, Microburst nach Oseguera-Bowles und Flug der E195-E2 hindurch, auch mit `node` prüfbar; `10-basis.js`; `30-objekte.js` Flugzeuge, Fahrwerk der 777 und Lichter; `40-wirbel.js` Kerne, Rauch, Querschnitt, Microburst; `45-ablauf.js`; `50-anzeige.js` Anzeigen und Grafiken; `60-lektionen.js`; `70-start.js`).
+Die Quellen liegen in `wirbelschleppen/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Wirbelpaar mit Spiegelwirbeln am Boden, Zerfall, Begegnung mit Streifenmethode, Staffelungstabellen, Microburst nach Oseguera-Bowles und Flug des A321neo hindurch, auch mit `node` prüfbar; `10-basis.js`; `30-objekte.js` Flugzeuge, Fahrwerk der 777 und Lichter; `40-wirbel.js` Kerne, Rauch, Querschnitt, Microburst; `45-ablauf.js`; `50-anzeige.js` Anzeigen und Grafiken; `60-lektionen.js`; `70-start.js`).
 
 ```sh
 node wirbelschleppen/src/build.js
 ```
 
-Das Skript übernimmt beim Bauen `startstrecken/src/js/20-szene.js` (Gelände für den Anflug bis 30 km nach Westen verlängert und in der Anflugachse flach) und `startstrecken/src/js/35-flughafen.js`, schneidet die E195-E2 aus `e195-e2/index.html` aus (`flugprofil/src/e195-auszug.js`, Option `srgb`) und die Cessna 172 aus `cessna-172/src/js` (`propeller/src/c172-auszug.js`) und die 777-300ER aus `edto/src/js/30-flugzeug.js`.
+Das Skript übernimmt beim Bauen `startstrecken/src/js/20-szene.js` (Gelände für den Anflug bis 30 km nach Westen verlängert und in der Anflugachse flach) und `startstrecken/src/js/35-flughafen.js`, schneidet der A321neo aus `a321neo/src/js/` aus (`a321neo/src/a321-auszug.js`, Option `srgb`) und die Cessna 172 aus `cessna-172/src/js` (`propeller/src/c172-auszug.js`) und die 777-300ER aus `edto/src/js/30-flugzeug.js`.
 
 ### Hinweis
 
-Lernmodell, nicht für den Flugbetrieb. Wirbel nach dem Lehrbuch: elliptische Auftriebsverteilung (Abstand π/4 · Spannweite, Zirkulation m · g ÷ (ρ · V · b₀)), jedes Stück der Spur bewegt sich für sich (zwei Wirbel mit Spiegelwirbeln, Wind, Zerfall nach einer Lebensdauer von 5, 3 oder 2 Bezugszeiten je nach Luft). Rollmoment aus der Streifenmethode, Steuerung und Trägheit typische Werte. Microburst nach Oseguera und Bowles (NASA TM-100632), Flug als Massenpunkt mit typischen, gerundeten Werten der E195-E2, keine Herstellerdaten. Mindestabstände nach ICAO Doc 4444 und RECAT-EU (EUROCONTROL, Abflug in Sekunden). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+Lernmodell, nicht für den Flugbetrieb. Wirbel nach dem Lehrbuch: elliptische Auftriebsverteilung (Abstand π/4 · Spannweite, Zirkulation m · g ÷ (ρ · V · b₀)), jedes Stück der Spur bewegt sich für sich (zwei Wirbel mit Spiegelwirbeln, Wind, Zerfall nach einer Lebensdauer von 5, 3 oder 2 Bezugszeiten je nach Luft). Rollmoment aus der Streifenmethode, Steuerung und Trägheit typische Werte. Microburst nach Oseguera und Bowles (NASA TM-100632), Flug als Massenpunkt mit typischen, gerundeten Werten des A321neo, keine Herstellerdaten. Mindestabstände nach ICAO Doc 4444 und RECAT-EU (EUROCONTROL, Abflug in Sekunden). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.

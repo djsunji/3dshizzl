@@ -3302,14 +3302,29 @@ const probes = {};
   [[2.78, -1.20, 1], [2.78, -1.20, -1]].forEach(q => put('iced', 'ice', q, 0.07, p => rod(p.b, p.e, 0.016, 10)));
   { const p = prbA([3.15, -1.13, 1], 0); probes.aoa = PP(p.b.x, p.b.y, p.b.z); }
   const w0 = CWIN[0].map(q => cwPt(q, 1)), c0 = w0.reduce((a, q) => a.add(q), V(0, 0, 0)).multiplyScalar(1 / w0.length); probes.ws = PP(c0.x, c0.y, c0.z); }
+/* Für die Stabilitäts-Seite: shape({ fin, tail, dih }) skaliert Seiten- und Höhenleitwerk um ihre Wurzel (1 = wie gebaut, 0 = weg)
+   und ändert die V-Stellung um dih Grad gegenüber dem Bau (Flügel mit Triebwerken drehen um die Flügelwurzel). Beim ersten Aufruf
+   wandern die Flügelteile je Seite in einen eigenen Halter; die Klappen- und Rudergelenke bleiben dabei erhalten. */
+const SHP = { ready: false, side: { 1: new T.Group(), '-1': new T.Group() }, fin: V(38.6, 1.55, 0), htp: V(39.6, 0.98, 0), rz: 1.9 };
+function shape(o) {
+  if (!SHP.ready) { SHP.ready = true; root.add(SHP.side[1], SHP.side[-1]); root.updateMatrixWorld(true);
+    const bx = new T.Box3(), inv = new T.Matrix4().copy(root.matrixWorld).invert();
+    ['fluegel', 'sharklet', 'vorfluegel', 'klappen', 'querruder', 'spoiler', 'gondel', 'triebwerk', 'anbau', 'pylone'].forEach(id => { const c = byId[id]; if (!c) return;
+      c.g.children.slice().forEach(ch => { bx.setFromObject(ch); if (bx.isEmpty()) return; bx.applyMatrix4(inv); const sd = bx.min.z > 0.4 ? 1 : bx.max.z < -0.4 ? -1 : 0; if (sd) SHP.side[sd].add(ch); }); }); }
+  const sc = (ids, P0, k) => ids.forEach(id => { const g = byId[id] && byId[id].g; if (!g) return; const kk = Math.max(k, 0.02); g.visible = k > 0.02; g.scale.setScalar(kk); g.position.copy(P0).multiplyScalar(1 - kk); });
+  if (o.fin != null) sc(['seitenleitwerk', 'seitenruder'], SHP.fin, o.fin);
+  if (o.tail != null) sc(['hoehenleitwerk', 'hoehenruder'], SHP.htp, o.tail);
+  if (o.dih != null) [1, -1].forEach(sd => { const g = SHP.side[sd], piv = V(0, -1.30 + SHP.rz * 0.0893, sd * SHP.rz), q = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), sd * o.dih * D2R);
+    g.quaternion.copy(q); g.position.copy(piv).sub(piv.clone().applyQuaternion(q)); });
+}
 /* Punkt des Modells (Station x ab der Radomspitze, Höhe über der Rumpfmitte, z nach links) im Rahmen von ROOT */
 const P = (x, y, z) => new T.Vector3(OX - x, CY + y, -z);
 return {
   ROOT, root, OX, CY, LEN, P, pose, state: A, CONF, comps, byId, ANIM, ENG, fans,
-  surfs, gearN, gearM, braces: [], ngDoors: [], FLAPS, G, allMats, M: Mx, st: {}, wm, slatMeshes, probes,
+  surfs, gearN, gearM, braces: [], ngDoors: [], FLAPS, G, allMats, M: Mx, st: {}, wm, slatMeshes, probes, shape,
   W: Wg, H: Hg, WY0: CY - 1.30, WDH: 0.0893, XL: XE - 0.85, YE: CY + YE, ZE,
   /* Masse für die Seiten: Spannweite, Höhe, Triebwerksachse (Station der Fan-Ebene, Höhe über Boden, Abstand von der Mitte), Hauptfahrwerk, Flügel */
-  DIM: { len: LEN, span: 35.80, height: 11.76, fus: 4.14, noseY: CY + NTIP, eng: { x: XE, y: CY + YE, z: ZE, r: 1.30 }, mlg: { x: 21.97, z: 3.37 }, nlg: { x: 5.07 }, wing: W, mac: { c: 4.30, xle: 19.53 } }
+  DIM: { len: LEN, span: 35.80, height: 11.76, fus: 4.14, noseY: CY + NTIP, eng: { x: XE, y: CY + YE, z: ZE, r: 1.30 }, mlg: { x: 21.97, z: 3.37 }, nlg: { x: 5.07 }, wing: W, mac: { c: 4.30, xle: 19.53 }, fin: { x: SHP.fin.x, y: CY + SHP.fin.y }, htp: { x: SHP.htp.x, y: CY + SHP.htp.y }, rootZ: SHP.rz }
 };
 
 };
