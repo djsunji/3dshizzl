@@ -175,7 +175,7 @@ Schematisches Lernmodell, nicht für operative Zwecke. Grundlage sind ICAO Annex
 
 ## Embraer E195-E2, Systeme und Principles of Flight
 
-`e195-e2/` ist ein interaktives 3D-Modell der Embraer E195-E2 (ICAO-Typcode E295) in der Bemalung von ATPLReady. Die Seite ist auf Englisch. Das Flugzeug wird nur in der Luft gezeigt (Dejan, 11.12.2026: am Boden bringt es nichts): Systeme (021, 022) und Principles of Flight (081) am fliegenden Flugzeug. Die Lektionen der Principles of Flight stehen unter Lessons, die Systeme unter Parts.
+`e195-e2/` ist ein interaktives 3D-Modell der Embraer E195-E2 (ICAO-Typcode E295) in der Lackierung «Horizont» von ATPLReady (seit dem 14.12.2026). Die Seite ist auf Englisch. Das Flugzeug wird nur in der Luft gezeigt (Dejan, 11.12.2026: am Boden bringt es nichts): Systeme (021, 022) und Principles of Flight (081) am fliegenden Flugzeug. Die Lektionen der Principles of Flight stehen unter Lessons, die Systeme unter Parts.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/e195-e2](https://djsunji.github.io/3dshizzl/e195-e2/)
 
@@ -208,6 +208,30 @@ Achtung: Die Quellen in `src/` sind nicht mehr auf dem Stand von `index.html`; m
 ### Hinweis
 
 Lehrmodell, kein offizielles Material von Embraer und nicht für operative Zwecke. Rumpfkontur, Leitwerk, Fahrwerk, Türlagen und die Standlage am Boden (60 t) folgen den Zeichnungen und Tabellen im Airport Planning Manual der E-Jets E2 von Embraer; Leitungsführung, Sensor-, Antennen- und Geräteorte sowie Klappenwinkel sind schematisch, das Triebwerk ist ein Platzhalter. Die Systemerklärungen sind vereinfacht. Der Flugmodus rechnet mit der ISA-Atmosphäre und vereinfachter Aerodynamik mit plausiblen Werten, nicht mit Daten aus dem Flughandbuch; der Profilschnitt ist eine Joukowski-Näherung, Pfeile für Schub, Widerstand und Höhenleitwerkslast sind vergrössert. Standplatz, Terminal, Tower, Alpen und Bodengeräte sind frei gestaltet und zeigen keine echte Standplatzgeometrie des Flughafens Zürich.
+
+## Airbus A321neo, Systemmodell und Aussenmodell für die anderen Seiten
+
+`a321neo/` ist ein interaktives 3D-Modell des Airbus A321neo mit zwei CFM LEAP-1A in der Lackierung «Horizont» von ATPLReady (gewählt von Dejan am 14.12.2026: weisser Rumpf über nachtblauem Bauch, das blaue Band dazwischen steigt ins Leitwerk). Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/a321neo](https://djsunji.github.io/3dshizzl/a321neo/)
+
+- Drei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Schnitte, Cockpit, Kabine, Flugphasen, Fahrwerk, Klappen, Türen), Systeme (21 ATA-Kapitel mit Erklärung, Ablauf, Cockpit und Prüfungswissen) und Flugphysik (12 Lektionen am fliegenden Flugzeug mit Kräften, Winkeln, Druckpunkt, Diagrammen)
+- Nase, Cockpitfenster, Türen, Fenster und Triebwerkslage sind an einem Airbus-Bild und den Airbus-Unterlagen (Aircraft Characteristics) vermessen
+- Standplatz frei nach dem Flughafen Zürich
+
+Seit dem 14.12.2026 ist der A321neo das Flugzeug in den Seiten TCAS, Radar, Flugprofil, Startstrecken und Hochgeschwindigkeit (vorher die E195-E2). `a321neo/src/a321-auszug.js` schneidet dafür das Aussenmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Gondeln) aus den Quellen und verpackt es als `makeA321(THREE, renderer, opts)`; `a321neo/src/aussen-anim.js` beschreibt die Schnittstelle (Lage, `pose()`, Klappen, Fahrwerk, Flügelpunkte). Die Schnittstelle ist dieselbe wie beim früheren E195-Auszug, darum laufen die Seiten mit ihren alten Stellbefehlen weiter.
+
+### Bauen
+
+```sh
+a321neo/src/build.sh
+```
+
+fügt `a321neo/src/js/*.js` zu `a321neo/a321.js` zusammen und kopiert `shell.html` nach `index.html`. `leap1a-geo.js` ist die Geometrie aus dem LEAP-1A-Schnittmodell. Die Seite lädt three.js r128; der Auszug läuft in den anderen Seiten unter r147. Nach einer Änderung am Modell die Seiten neu bauen, die es einsetzen (`node <seite>/src/build.js`).
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Airbus oder CFM und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Offen: Startstrecken und Flugprofil rechnen noch mit den Werten der E195-E2 (rund 60 t), Vereisung und Druckkabine zeigen noch die E195-E2.
 
 ## Wettersystem, Flugwetter in Lektionen
 
