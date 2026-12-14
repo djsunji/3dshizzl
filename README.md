@@ -627,3 +627,31 @@ baut `atmosphaere/index.html` und prüft den Rechenkern (Föhn, Wolkenbasis, Wet
 ### Hinweis
 
 Lernmodell, nicht für die Flugvorbereitung. Gerechnet wird mit den Werten der EASA-Prüfung: trockenadiabatisch 3 °C/1000 ft, Taupunkt im aufsteigenden Paket −0,5 °C/1000 ft (Wolkenbasis Spread × 400 ft), ISA 1,98 °C/1000 ft, Tropopause 36,000 ft. Der feuchtadiabatische Gradient wird aus Temperatur und ISA-Druck gerechnet (etwa 1,2 bis 2,8 °C/1000 ft). Im Lee sinkt die Luft trocken wie im Lehrbuch-Föhn; das Paket mischt sich nie mit der Umgebung. Gelände frei gestaltet (Tessin 1,000 ft, Pass 10,000 ft, Zürich 1,500 ft, Gipfel und Täler erfunden), Höhen doppelt gezeichnet, Wolkenformen schematisch. Höhen der Wolkengattungen nach den üblichen Stockwerken der mittleren Breiten. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## EFIS, Autopilot und FMS
+
+`cockpit-systeme/` (Seitentitel «EFIS, Autopilot & FMS», auf Englisch) zeigt die Avionik eines Verkehrsflugzeugs für das Fach 022 Instrumentation: Bildschirme, Luftdaten, Trägheitsnavigation, Autopilot mit Flugmodusanzeige und FMS. Gebaut im Cockpit der E195-E2 aus `e195-e2/`, im Anflug auf Zürich Piste 27 (Dejan, 14.12.2026). Reiter Lessons · Displays · Air data · Autopilot · FMS.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/cockpit-systeme](https://djsunji.github.io/3dshizzl/cockpit-systeme/)
+
+- Cockpit mit vier Bildschirmen im Querformat (PFD, MFD mit ND, MFD mit EICAS, PFD), Guidance panel auf dem Blendschutz, EFIS-Bedienteilen, Master warning/caution, zwei MCDUs mit Tastatur, Schub-, Klappen- und Fahrwerkshebel, Overhead-Panel; alle Anzeigen und Hebel sind live und folgen dem Flug. Oben rechts immer das PFD des Kapitäns. Im Cockpit führt ein Tipp auf einen Bildschirm, das Guidance panel oder eine MCDU dorthin; aus der Nähe lassen sich die Tasten des Guidance panel und die Seitentasten und linken Zeilentasten der MCDU drücken, ein Tipp aufs ND wechselt ARC/ROSE/PLAN
+- Reiter Displays: Teile des PFD zum Antippen (FMA, Fluglage, Flight director, Fahrt- und Höhenband, Variometer, Kurs, ILS, Radiohöhe), ND als ARC, ROSE und PLAN mit 5 bis 80 NM, Tabelle der Farben
+- Reiter Air data: vier Air data smart probes und die TAT-Sonde an der Nase, Weg der Daten zu den Avionikmodulen; was der Luftdatenrechner aus pt, ps und TAT rechnet; verstopftes Pitotrohr, verstopfte statische Öffnung, Ausfall ADS 1 mit Flaggen und Vergleich links/rechts. IRS: Ausrichtung am Gate mit Erddrehung (waagrechter und senkrechter Teil, über 78,25° keine Ausrichtung), Drift mit und ohne GNSS. Laserkreisel mit zwei Strahlen, Interferenzstreifen, Lock-in und Dither
+- Reiter Autopilot: Steigflug mit LNAV, FLCH und ASEL, die VS-Falle (Fahrt fällt, LIM), ILS-Anflug mit LOC und GS bis zum Aufsetzen, freier Flug. Guidance panel mit SPD, HDG, ALT, VS und den Modustasten; wer drückt, übernimmt, der Rest des Ablaufs fällt weg. FMA mit aktiven (grün) und vorgewählten (weiss) Modi und Rahmen bei jedem Wechsel
+- Reiter FMS: Sinkflug mit VNAV aus FL150, MCDU mit LEGS, VNAV, PERF, PROG und POS REF, Direct-to über die Zeilentasten, Top of descent, Cost index
+- 21 Lektionen in vier Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `cockpit-systeme/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Normatmosphäre, Luftdatenrechner, Flugzeug als Massenpunkt, Autopilot- und Autothrust-Modi, Route und VNAV-Pfad, IRS und Laserkreisel; auch mit `node` prüfbar; `10-basis.js`; `20-szene.js`; `30-flugzeug.js` neues Cockpit, Sonden, Avionikmodule; `35-welt.js` Gelände, Flughafen, ILS, Route; `40-anzeigen.js` PFD, ND, EICAS, Guidance panel, MCDU; `45-irs.js` Laserkreisel und Erddrehung; `60-lektionen.js`; `70-start.js` Kameras, Bedienung). Die E195-E2 wird beim Bauen mit `druckkabine/src/e195-kabine-auszug.js` aus `e195-e2/index.html` ausgeschnitten.
+
+```sh
+node cockpit-systeme/src/build.js
+node cockpit-systeme/src/pruefen.js
+```
+
+`DEBUG=1 node cockpit-systeme/src/build.js` schreibt stattdessen `debug.html`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Die Bildschirme folgen dem Aufbau der E-Jets (Primus Epic), sind aber vereinfacht gezeichnet und keine Kopie der echten Anzeigen. Die Flugphysik ist ein Massenpunkt (52 t, 103 m², einfache Polare), die Modi und ihre Namen (SPDt/SPDe, FLCH, ASEL, VPTH, VALT, LIM, RETARD) folgen den E-Jets, ihre Regeln sind vereinfacht. Wegpunkte, Höhen und Geschwindigkeiten der Route sind erfunden. Ausrichtzeiten des IRS (10, 12, 17 Minuten, keine Ausrichtung über 78,25°) und Drift sind typische Werte. Für echte Werte gelten das Flughandbuch und die Unterlagen der Flugschule. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
