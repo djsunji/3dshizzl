@@ -7,6 +7,9 @@ let uiDirty = true, lastPanel = 0;
 function setMode(m, t, view) {
   S.mode = m || S.mode;
   if (S.mode === 'blade') bladeCompute(); else if (S.mode === 'gov') govRecompute(); else if (S.mode === 'tp') tpRecompute();
+  // Kamera: nahe Teile brauchen eine kleine Nahgrenze, die Piste eine grosse Weite; so bleibt die Tiefe genau (kein Flimmern)
+  camera.near = S.mode === 'fx' ? 0.2 : 0.02; camera.far = S.mode === 'fx' ? 4000 : 90; camera.updateProjectionMatrix();
+  scene.fog = S.mode === 'fx' ? FOG : null;
   GB.visible = S.mode === 'blade'; GG.visible = S.mode === 'gov'; GT.visible = S.mode === 'tp'; GE.visible = S.mode === 'fx';
   // Die Cessna wird zwischen Blatt, Regler und Effekten weitergereicht
   const host = S.mode === 'fx' ? ACF : S.mode === 'gov' ? GG : GB;
@@ -64,7 +67,7 @@ function camPose(id) {
   }
   if (id === 'behind') return far(V(-0.6, 0.6, 0), V(-11, 1.9, 0));
   if (id === 'above') return far(V(-1.4, 0.4, 0), V(-3.2, 21, 0));
-  return far(V(-1.2, 0.5, 0), V(4.5, 2.8, -7.5));
+  return far(V(-1.2, 0.6, 0), V(6.4, 5.6, -11.2));
 }
 let tw = null;
 function go(id, instant) {
@@ -113,6 +116,12 @@ function govState(r) {
 
 /* ---------- Hebel im Cockpit (oben rechts unter den Werten) ---------- */
 const hudCv = $('#hudCv');
+// Hebel in der Anzeige: ein Klick spielt den Ablauf, in dem sich dieser Hebel bewegt
+const LEVER_RUN = { gov: [[40, 'gov:throttle'], [140, 'gov:lever']], tp: [[40, 'tp:landing'], [150, 'tp:start']] };
+const leverAt = e => { const r = hudCv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * hudCv.width, L = LEVER_RUN[S.mode] || []; const h = L.find(([lx]) => Math.abs(x - lx) < 45); return h && h[1]; };
+hudCv.addEventListener('click', e => { const g = leverAt(e); if (g) act(g); });
+hudCv.addEventListener('pointermove', e => { hudCv.style.cursor = leverAt(e) ? 'pointer' : ''; });
+hudCv.title = 'Click a lever to see it move';
 function drawLevers() {
   const g = hudCv.getContext('2d'), W = hudCv.width, H = hudCv.height, dark = TH === THEME.dark;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
@@ -269,7 +278,11 @@ $$('#govSeg [data-g]').forEach(b => b.addEventListener('click', () => act('gov:'
 $$('#hubSeg [data-h]').forEach(b => b.addEventListener('click', () => act('hub:' + b.dataset.h)));
 $$('#tpSeg [data-t]').forEach(b => b.addEventListener('click', () => act('tp:' + b.dataset.t)));
 $$('#dirSeg [data-d]').forEach(b => b.addEventListener('click', () => act('dir:' + b.dataset.d)));
-$$('#fxBox [data-x]').forEach(b => b.addEventListener('change', () => { FXON[b.dataset.x] = b.checked; if (S.mode !== 'fx') setMode('fx', 2, 'all'); changed(); syncUi(); }));
+// Effekt einschalten: wirkt er gerade nicht, springt die Zeit dorthin, wo er am stärksten ist (sonst sieht man keine Änderung)
+const FXPEAK = { torque: 3, slip: 3, pf: 20, gyro: 16.6 };
+$$('#fxBox [data-x]').forEach(b => b.addEventListener('change', () => { const x = b.dataset.x; FXON[x] = b.checked; if (S.mode !== 'fx') setMode('fx', 2, 'all');
+  if (b.checked && Math.abs(fxParts(S.t, S.dir)[x]) < 0.1) { setTime(FXPEAK[x]); S.play = x !== 'gyro'; }
+  changed(); syncUi(); }));
 $('#ktSl').addEventListener('input', e => { S.kt = +e.target.value; S.sit = ''; bladeCompute(); if (S.mode !== 'blade') setMode('blade', 0, 'section'); changed(); syncUi(); });
 $('#thrSl').addEventListener('input', e => { S.thr = +e.target.value / 100; S.sit = ''; bladeCompute(); if (S.mode !== 'blade') setMode('blade', 0, 'section'); changed(); syncUi(); });
 const PLAY_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
@@ -295,6 +308,11 @@ function syncUi() {
   $('#ktSl').value = S.kt; setOut('#ktOut', S.kt + ' kt'); $('#thrSl').value = Math.round(S.thr * 100); setOut('#thrOut', S.thr < 0.02 ? 'closed' : Math.round(S.thr * 100) + ' %');
   setOut('#hubCap', GOV_INTRO[S.hub]);
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
+  // Knöpfe in den Lektionen: was gerade zu sehen ist, ist markiert (Zeit-Sprünge und Reiter-Wechsel nicht)
+  $$('.lc [data-go]').forEach(b => { const [k, v] = b.dataset.go.split(':'), m = S.mode;
+    const on = k === 'view' ? S.view === v : k === 'sit' ? m === 'blade' && S.sit === v : k === 'pt' ? m === 'blade' && S.ptype === v : k === 'flat' ? m === 'blade' && S.flat === (v === '1') : k === 'sta' ? m === 'blade' && S.sta === v
+      : k === 'gov' ? m === 'gov' && S.gov === v : k === 'hub' ? m === 'gov' && S.hub === v : k === 'tp' ? m === 'tp' && S.tp === v : k === 'dir' ? m === 'fx' && S.dir === v : null;
+    if (on === null) b.removeAttribute('aria-pressed'); else b.setAttribute('aria-pressed', on); });
   $('#timebar').hidden = S.mode === 'blade'; tSl.max = runT() || 1; tSl.value = S.t; setOut('#tOut', Math.floor(S.t + 1e-6) + ' s');
   const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play');
   setOut('#hudT', S.mode === 'blade' ? (S.ptype === 'cs' ? 'Constant speed' : 'Fixed pitch') + ' · ' + { root: 'root', mid: 'middle', tip: 'tip' }[S.sta] : S.mode === 'gov' ? (S.hub === 'twin' ? 'Feathering hub' : 'Single-engine hub') : S.mode === 'tp' ? 'Turboprop · ' + TP_RUNS[S.tp].n : 'Take-off · ' + (S.dir === 'cw' ? 'clockwise' : 'anticlockwise'));
@@ -352,6 +370,7 @@ function tick(now) {
     if (document.activeElement !== tSl) tSl.value = S.t;
     dirty = true;
   }
+  if (lblWait) dirty = true;
   if (dirty) { renderer.render(scene, camera); updLabels(); dirty = false; }
   updCall();
   if (callEl.classList.contains('on')) $('#hint').classList.add('gone');

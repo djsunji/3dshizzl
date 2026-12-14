@@ -67,6 +67,8 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 .lc .lb li{margin:3px 0}
 .lc .lb .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .lc .lb .acts .btn{flex:1 1 46%}
+.lc .lb .acts .btn[aria-pressed=true]{cursor:default}
+.lc .lb .acts .btn[aria-pressed=true]::before{content:'\2713';font-weight:800}
 .lc.on{border-color:var(--ar-primary);box-shadow:0 0 0 1px var(--ar-primary)}
 .lc.on .n{background:var(--ar-primary);color:var(--ar-ptext)}
 .lc.on .lb{display:block}
