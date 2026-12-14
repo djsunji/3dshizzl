@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>Instrument Procedures: Holding, SID, STAR &amp; Approach · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D model of instrument flight procedures for ATPL theory 010 Air Law, 033 Flight Planning and 062 Radio Navigation, on the real terrain around Zurich: the holding pattern over a VOR/DME with the three entry procedures (direct, parallel, offset or teardrop) and their sectors, holding speeds, 1 and 1.5 minute legs, bank and rate of turn, wind correction with three times the drift and outbound timing, the protected holding area with 984 ft obstacle clearance; departures with the 2.5 % obstacle identification surface, the 3.3 % procedure design gradient and a higher gradient up to an altitude, turning departures not below 394 ft above the runway end; a STAR with altitude and speed restrictions; minimum sector altitude 25 NM; and an ILS and LOC approach to runway 14 with initial, intermediate and final segments, minimum obstacle clearance, primary and secondary areas, step-down fix, decision altitude and minimum descent altitude, CDFA and the missed approach with 2.5 %, flown by an Embraer E195-E2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#cfdcea;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0a1022}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0a1022}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{display:block;color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe6ef}
+.lbl.fx,.lbl.area,.lbl.obs,.lbl.sec{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18);transform:translate(-50%,calc(-100% - 8px))}
+.lbl.fx{border-left:4px solid var(--c)}
+.lbl.area{border-left:4px solid var(--c);background:rgba(255,255,255,.9)}
+.lbl.obs{border-left:4px solid var(--c);transform:translate(-50%,calc(-100% - 7px))}
+.lbl.below{transform:translate(-50%,8px)}
+.lbl.sec{color:var(--c);background:rgba(255,255,255,.82);font-weight:800;transform:translate(-50%,-50%)}
+.lbl.sec.on{background:var(--c);color:#fff}
+.lbl small{display:block;color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+:root[data-theme=dark] #labels .lbl.fx,:root[data-theme=dark] #labels .lbl.area,:root[data-theme=dark] #labels .lbl.obs,:root[data-theme=dark] #labels .lbl.sec:not(.on){background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.sec:not(.on){color:var(--c)}
+:root[data-theme=dark] #labels .lbl:not(.ac) small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.fx,:root:not([data-theme=light]) #labels .lbl.area,:root:not([data-theme=light]) #labels .lbl.obs,:root:not([data-theme=light]) #labels .lbl.sec:not(.on){background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.sec:not(.on){color:var(--c)}
+  :root:not([data-theme=light]) #labels .lbl:not(.ac) small{color:#a8b6ca}
+}
+/* Ansage: was die Besatzung gerade tut, oben links */
+#call{position:absolute;left:16px;top:14px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 300px);padding:8px 14px 9px 11px;border-radius:13px;background:rgba(6,10,17,.88);border-left:5px solid var(--c,#fff);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}
+#call small{flex:none;font:700 10px/1.2 var(--ar-font);letter-spacing:.04em;color:#b6c3d4;font-variant-numeric:tabular-nums}
+#call b{display:block;font:800 16px/1.15 var(--ar-font);letter-spacing:.01em;color:var(--c)}
+#call em{display:block;margin-top:2px;font:500 12px/1.3 var(--ar-font);font-style:normal;color:#dbe4f0}
+#call.good{--c:#42e283}#call.info{--c:#a9cbff}#call.warn{--c:#ffc233}#call.bad{--c:#ff5a69}
+:root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
+/* Karte oben rechts */
+#hud{width:252px;padding:8px;pointer-events:auto}
+#hud .hh{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+#hud .hh b{font:700 12.5px/1.2 var(--ar-font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud canvas{display:block;width:100%;height:auto;border-radius:10px;cursor:pointer}
+#hud .cap{margin-top:5px;font-size:11px;line-height:1.35;color:var(--ar-muted)}
+#hint{max-width:calc(100% - 300px)}
+/* Zeit: abspielen, anhalten, springen, Zeitraffer */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover{background:var(--ar-accent-bg)}
+#timebar #spdBtn{background:var(--ar-accent-bg);color:var(--ar-primary);font:700 12px/1 var(--ar-font);min-width:40px;font-variant-numeric:tabular-nums}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tSl{width:clamp(80px,22cqw,240px);height:26px;margin:0;touch-action:pan-x}
+#timebar .evk{position:absolute;bottom:4px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--c);pointer-events:none;opacity:.9}
+#tOut{flex:none;min-width:38px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(78% - 230px)}}
+@container stage (max-width:800px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@container stage (max-width:540px){#tSl{width:70px}}
+/* Handy: kurzer Titel, Fächer klein in drei Zeilen, damit beides in die Kopfzeile passt */
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+/* Bilder im Menü */
+.scr{display:block;width:100%;height:auto;margin:4px 0 0;border-radius:14px;touch-action:manipulation}
+.scr.chart{background:var(--ar-bg);border:1px solid var(--ar-border)}
+.scr.plan{border:1px solid var(--ar-border);max-width:420px;margin-left:auto;margin-right:auto}
+.scrcap{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.entry{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 11px;border-radius:14px;border:1px solid var(--ar-border);background:var(--ar-surface)}
+.entry .chipc{min-width:28px;height:28px;font-size:14px;border-radius:8px}
+.entry b{display:block;font:700 15px/1.2 var(--ar-font)}
+.entry small{display:block;font-size:12px;line-height:1.35;color:var(--ar-muted)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+#arrSl::-webkit-slider-runnable-track{background:var(--trk,var(--ar-border));height:8px;margin-top:0}
+#arrSl::-moz-range-track{background:var(--trk,var(--ar-border));height:8px}
+#arrSl::-webkit-slider-thumb{margin-top:-6px}
+.seck{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:2px;font-size:12px;color:var(--ar-muted)}
+.seck i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
+#climbBox .ar-h3:first-child{margin-top:20px}
+.slide small{font-weight:500;color:var(--ar-muted);font-size:12px;margin-left:6px}
+.evs{display:grid;gap:6px;margin-top:8px}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:1px 10px;width:100%;padding:7px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--bg,var(--ar-surface));color:var(--ar-text);text-align:left;cursor:pointer}
+.ev:hover{border-color:var(--ar-primary)}
+.ev span{grid-row:span 2;font:700 12px/1 var(--ar-font);color:var(--ar-muted);font-variant-numeric:tabular-nums}
+.ev b{font:700 13px/1.3 var(--ar-font);color:var(--fg,var(--ar-text))}
+.ev small{font-size:11.5px;line-height:1.3;color:var(--ar-muted)}
+.ev small:empty{display:none}
+.legend{margin-top:8px}
+.legend i{height:4px}
+.slt{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px;line-height:1.3}
+.slt th{padding:6px 4px;border-bottom:1px solid var(--ar-border);font:600 11px/1.3 var(--ar-font);color:var(--ar-muted);text-align:left;vertical-align:bottom}
+.slt td{padding:6px 4px;border-bottom:1px solid var(--ar-border);font-variant-numeric:tabular-nums}
+@media (max-width:820px){
+  .lbl.ac{font-size:10px;padding:2px 6px 3px}.lbl.ac small{font-size:9px}
+  .lbl.fx,.lbl.area,.lbl.obs,.lbl.sec{font-size:10px}.lbl small{font-size:9.5px}
+  #hud{width:150px;padding:5px}
+  #hud .hh{display:none}
+  #hud .cap{display:none}
+  #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px 8px 3px 3px;border-radius:13px;gap:4px}
+  #timebar button{min-height:30px;min-width:30px}
+  #timebar .sec{display:none}
+  #tSl{width:clamp(60px,calc(100cqw - 310px),130px)}
+  #tOut{min-width:32px;font-size:11.5px}
+  #call{left:8px;top:50px;max-width:calc(100% - 174px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}
+  #call b{font-size:13px}
+  #call em{font-size:10.5px}
+  #call small{font-size:9px}
+  #hint{display:none}
+  .ar-has-time .ar-views{max-width:calc(100% - 244px)}
+}
+@media (max-width:600px){#call em{display:none}#timebar #spdBtn{display:none}.ar-has-time .ar-views{max-width:calc(100% - 196px)}}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1><span class="lg">Instrument Procedures: </span>Holding, SID, STAR &amp; Approach</h1><p>Hold entries, departure gradients, arrival restrictions and approach segments with obstacle clearance in Zurich</p></div><span class="ar-chip" title="010 Air Law · 033 Flight Planning · 062 Radio Navigation">010 Air Law · 033 Flight Planning · 062 Radio Navigation</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of instrument procedures around Zurich: holding pattern, departure, arrival and approach with their protected areas">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Loading the terrain around Zurich …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. Use the time bar to go back and forth.</p>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="hud"><div class="hh"><b id="hudT">Hold at RDY</b></div><canvas id="hudCv" width="224" height="224" title="Open the chart in the menu"></canvas><p class="cap" id="hudCap"></p></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="900" step="0.1" value="0" aria-label="Time in the flight"><output id="tOut">0:00</output><button type="button" id="spdBtn" title="Time lapse: how much faster than real time">8×</button></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"><button type="button" data-v="all">Overview</button><button type="button" data-v="own"><span class="w">Behind the E195</span><span class="s">E195</span></button><button type="button" data-v="side"><span class="w">From the side</span><span class="s">Side</span></button><button type="button" data-v="above"><span class="w">From above</span><span class="s">Above</span></button></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="hold" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6z"/><circle cx="17" cy="6" r="1.6"/></svg>Hold</button><button type="button" class="ar-tab" role="tab" data-tab="dep" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5 16l14-8M15 6l4 2-2 4"/></svg>SID/STAR</button><button type="button" class="ar-tab" role="tab" data-tab="app" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M3 6l14 10M13 16h6"/></svg>Approach</button><button type="button" class="ar-tab" role="tab" data-tab="view" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>View</button><button type="button" class="ar-tab" role="tab" data-tab="info" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets up the procedure, the time and the view.</p>
+    <div class="les" id="lessons"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="hold" hidden>
+    <p class="ar-intro">Our E195-E2 holds over the RDY VOR/DME, inbound track 222°. Choose the heading on which it reaches the fix: the sector gives the entry.</p>
+    <div class="entry" id="hEntry"></div>
+    <div class="slide"><span>Heading at the fix <small id="arrHint"></small></span><output id="arrOut">280°</output></div>
+    <input type="range" id="arrSl" min="0" max="355" step="5" value="280" aria-label="Heading on reaching the fix">
+    <div class="seck"><span><i style="--c:#16a34a"></i>Direct</span><span><i style="--c:#2f6fe4"></i>Parallel</span><span><i style="--c:#e08a00"></i>Offset</span></div>
+    <h3 class="ar-h3">Turns and level</h3>
+    <div class="pick" id="turnSeg"><button type="button" data-v="R">Right turns<small>standard</small></button><button type="button" data-v="L">Left turns<small>only if published</small></button></div>
+    <div class="pick" id="lvlSeg"><button type="button" data-v="low">7,000 ft<small>legs 1 min · up to 230 kt</small></button><button type="button" data-v="high">FL150<small>legs 1.5 min · up to 240 kt</small></button></div>
+    <h3 class="ar-h3">Wind</h3>
+    <div class="slide"><span>Wind from</span><output id="wdOut">300°</output></div>
+    <input type="range" id="wdSl" min="0" max="350" step="10" value="300" aria-label="Wind direction">
+    <div class="slide"><span>Wind speed</span><output id="wkOut">0 kt</output></div>
+    <input type="range" id="wkSl" min="0" max="60" step="5" value="0" aria-label="Wind speed">
+    <label class="opt"><span><b>Correct for the wind</b><small>Three times the drift on the outbound leg, outbound time adjusted</small></span><input type="checkbox" class="ar-sw" id="corrBtn" checked></label>
+    <h3 class="ar-h3">Chart</h3>
+    <canvas class="scr plan" id="hChart" width="600" height="600" aria-label="Plan view of the hold with the entry sectors"></canvas>
+    <p class="scrcap">Sectors are measured from the fix to the arriving aircraft; ±5° at the boundaries is flexible. Shaded: the protected area; dashed: the 5 NM buffer.</p>
+    <dl class="facts" id="hFacts"></dl>
+    <h3 class="ar-h3">What happens</h3>
+    <div class="evs" id="hEv"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="dep" hidden>
+    <p class="ar-intro" id="depIntro"></p>
+    <div class="pick three" id="depSeg"><button type="button" data-v="sid">SID<small>left turn</small></button><button type="button" data-v="straight">Straight out<small>over the Lägern</small></button><button type="button" data-v="star">STAR<small>arrival to RDY</small></button></div>
+    <div id="climbBox"><h3 class="ar-h3">Our climb</h3>
+    <div class="pick" id="climbSeg"><button type="button" data-v="min">Minimum<small>exactly the gradient needed</small></button><button type="button" data-v="norm">Normal<small>about 7 %</small></button></div></div>
+    <h3 class="ar-h3">Profile along the route</h3>
+    <canvas class="scr chart" id="dProf" width="640" height="300" aria-label="Height profile along the route with terrain and the protected surfaces"></canvas>
+    <p class="scrcap">Brown: highest terrain across the protected area. The coloured line is the surface the terrain must stay below.</p>
+    <h3 class="ar-h3">Chart</h3>
+    <canvas class="scr plan" id="dChart" width="600" height="600" aria-label="Plan view of the route"></canvas>
+    <dl class="facts" id="dFacts"></dl>
+    <h3 class="ar-h3">What happens</h3>
+    <div class="evs" id="dEv"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="app" hidden>
+    <p class="ar-intro">From the hold at RDY the E195-E2 flies the approach to runway 14: initial segment to ROSEL, intermediate to the final approach point, then final.</p>
+    <div class="pick" id="appSeg"><button type="button" data-v="ils">ILS<small>precision approach, DA</small></button><button type="button" data-v="loc">LOC<small>non-precision, MDA, CDFA</small></button></div>
+    <div class="pick" id="visSeg"><button type="button" data-v="land">Runway in sight<small>land</small></button><button type="button" data-v="ga">No visual reference<small>missed approach</small></button></div>
+    <h3 class="ar-h3">Profile of the final approach</h3>
+    <canvas class="scr chart" id="aProf" width="640" height="300" aria-label="Profile of the approach with terrain, segment minimum altitudes and the minimum"></canvas>
+    <p class="scrcap">Solid: the floor of the protected area (lowest altitude minus MOC); dashed: the lowest altitude of the segment. Distances in NM to the threshold.</p>
+    <h3 class="ar-h3">Chart</h3>
+    <canvas class="scr plan" id="aChart" width="600" height="600" aria-label="Plan view of the approach"></canvas>
+    <dl class="facts" id="aFacts"></dl>
+    <h3 class="ar-h3">What happens</h3>
+    <div class="evs" id="aEv"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="view" hidden>
+    <h3 class="ar-h3">Show</h3>
+    <label class="opt"><span><b>Labels</b><small>Fixes, areas, terrain and our aircraft</small></span><input type="checkbox" class="ar-sw" id="lblBtn" checked></label>
+    <label class="opt"><span><b>Flight path</b><small>The whole path dashed, the part already flown solid</small></span><input type="checkbox" class="ar-sw" id="pathBtn" checked></label>
+    <label class="opt"><span><b>Protected areas</b><small>Primary and secondary areas with their obstacle clearance</small></span><input type="checkbox" class="ar-sw" id="areaBtn" checked></label>
+    <label class="opt"><span><b>Entry sectors</b><small>The three sectors around the holding fix</small></span><input type="checkbox" class="ar-sw" id="secBtn" checked></label>
+    <label class="opt"><span><b>Minimum sector altitudes</b><small>MSA within 25 NM of Zurich</small></span><input type="checkbox" class="ar-sw" id="msaBtn"></label>
+    <div class="legend" style="margin-top:14px"><span><i style="--c:#2f7de1"></i>Arrival, initial</span><span><i style="--c:#16a34a"></i>Intermediate</span><span><i style="--c:#e08a00"></i>Final</span><span><i style="--c:#7c3aed"></i>Missed approach</span><span><i style="--c:#0e9aa7"></i>Hold</span><span><i style="--c:#e0364b"></i>Departure</span><span><i style="--c:#d6246e"></i>Our E195-E2</span></div>
+  </div>
+
+  <div class="ar-panel" data-panel="info" hidden>
+    <h3 class="ar-h3">Procedures in numbers</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">Aircraft categories</h3>
+    <table class="slt" id="catTab"></table>
+    <p class="scrcap">The category comes from the speed at the threshold (1.3 × stall speed in landing configuration). It sets the speeds of the approach and the size of the circling area.</p>
+    <h3 class="ar-h3">Minimum sector altitudes in the model</h3>
+    <table class="slt" id="msaTab"></table>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">Terrain and aerial images of the area around Zurich come from swisstopo (swissALTI3D, DHM25, SWISSIMAGE). The procedures are invented for teaching: the hold at RDY, STAR LUNOR 1R, SID TOLVA 1W and the approaches to runway 14 do not exist in this form. The real charts for Zurich are in the Swiss AIP.</p>
+    <p class="ar-intro">Lowest altitudes and climb gradients are worked out from the terrain model with the PANS-OPS clearances (ICAO Doc 8168), but the areas are simplified: the holding area is a rounded shape, the ILS surfaces are a single sloping plane, buildings and masts are missing. Our aircraft is the Embraer E195-E2 in ATPLReady colours. Heights are stretched three times in the 3D view. Teaching model, <b>not for navigation</b>.</p>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="../luftraum/zh-data.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*E195*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
