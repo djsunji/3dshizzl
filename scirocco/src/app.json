@@ -1,0 +1,15 @@
+{
+ "id": "scirocco",
+ "teile": ["55-lokal"],
+ "title": "Scirocco: Hot Wind from the Sahara",
+ "h1": "Scirocco",
+ "sub": "Saharan low, Ghibli, dust and foehn over 72 hours · real terrain · heights exaggerated 15× · not to scale",
+ "chip": "050 Meteorology",
+ "canvas": "Model of the Scirocco over the central Mediterranean",
+ "search": "Interaktives 3D-Modell des Scirocco für die Fliegerei: Saharatief im Lee des Atlas, Ghibli in Libyen, Chili in Tunesien, Khamsin in Ägypten, Saharastaub über dem Mittelmeer, feuchte Meeresschicht mit Hochnebel, Föhn in Palermo, Kaltfront mit Staubwand und Blutregen, METAR mit DU, HZ, BLDU und DS, Sicht, Dichtehöhe, Lektionen mit Quiz für die ATPL-Theorie. Auch: Sirocco, Xlokk, Jugo, Leveche, Sharav, Saharan air layer, dust storm.",
+ "name": ["Scirocco", "Scirocco"],
+ "line": ["Heisser Wind aus der Sahara: Ghibli, Saharastaub und Föhn in Palermo", "Hot wind from the Sahara: Ghibli, Saharan dust and foehn at Palermo"],
+ "color": "#c9872b",
+ "anim": ["Wind, Strömung, Staub, Niederschlag", "Wind, flow, dust, precipitation"],
+ "src": "Lernmodell einer Scirocco-Lage mit echtem Gelände. Ersetzt kein Flugwetter-Briefing und keine Warnung.<br>Quellen: <a href=\"https://skybrary.aero/\">SKYbrary</a> (Sirocco, Ghibli, Khamsin), Alpert und Ziv 1989 (Sharav-Tiefs), INAF Palermo und ilMeteo (Föhn in Palermo), Met Office (Winde der Welt), WMO (Staub- und Sandstürme), Lernziele EASA 050 08 04 und 050 09 09. Gelände: AWS Terrain Tiles (SRTM)."
+}

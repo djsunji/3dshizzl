@@ -12,7 +12,8 @@ const CUTS = {
   bise: { c: [7.6, 46.85], km: 9, nx: 288, nz: 192, zoom: 9, step: 20 },
   mistral: { c: [4.6, 43.6], km: 25, nx: 256, nz: 171, zoom: 7, step: 20 },
   bora: { c: [14.8, 44.75], km: 13, nx: 256, nz: 171, zoom: 8, step: 10 },
-  scirocco: { c: [14, 36.8], km: 60, nx: 256, nz: 171, zoom: 6, step: 15 },
+  /* dry: Kästen [W, S, E, N], in denen tiefe Stellen Land bleiben: die Schotts in Algerien und Tunesien liegen unter dem Meeresspiegel, sind aber Salzpfannen */
+  scirocco: { c: [14, 36.8], km: 60, nx: 256, nz: 171, zoom: 6, step: 15, dry: [[5, 33.5, 9.5, 35]] },
 };
 const XW = 16.8, ZW = 11.2;
 /* Herunterladen mit curl (nutzt den Proxy der Umgebung), mit Zwischenspeicher */
@@ -76,7 +77,8 @@ async function cut(app) {
     let sum = 0, max = -1e9, nl = 0, nk = 0, k = 0;
     for (let b = 0; b < SS; b++) for (let a = 0; a < SS; a++) {
       const x = -XW + (i + (a + 0.5) / SS) * 2 * XW / C.nx, z = -ZW + (j + (b + 0.5) / SS) * 2 * ZW / C.nz, lo = lonOf(x), la = latOf(z), h = hAt(lo, la);
-      k++; if (h > 0.5) { nl++; sum += h; max = Math.max(max, h); }
+      const dry = (C.dry || []).some(([w, s, e, n]) => lo >= w && lo <= e && la >= s && la <= n);
+      k++; if (h > 0.5 || dry) { nl++; sum += Math.max(h, 0); max = Math.max(max, h); }
       if (LR.some(r => inRing(r, lo, la))) nk++;
     }
     let v = 0;

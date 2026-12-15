@@ -25,7 +25,7 @@ function demOf(D){
   /* distance from the coast (chamfer), then the sea floor falls away from the coast */
   const CD=new Float32Array(N),BIG=1e6;
   for(let i=0;i<N;i++)CD[i]=T[i]===0?-BIG:BIG;
-  const pass=(sgn)=>{const f=(o,p,w)=>{if(sgn>0){if(T[o]!==0&&CD[o]>CD[p]+w)CD[o]=CD[p]+w;}else if(T[o]===0&&CD[o]<CD[p]-w)CD[o]=CD[p]-w;};
+  const pass=(sgn)=>{const f=(o,p,w)=>{if(sgn>0){if(T[o]!==0&&T[p]!==0&&CD[o]>CD[p]+w)CD[o]=CD[p]+w;}else if(T[o]===0&&T[p]===0&&CD[o]<CD[p]-w)CD[o]=CD[p]-w;};
     for(let k=0;k<nz;k++)for(let i=0;i<nx;i++){const o=k*nx+i;if(i)f(o,o-1,1);if(k){f(o,o-nx,1);if(i)f(o,o-nx-1,1.414);if(i<nx-1)f(o,o-nx+1,1.414);}}
     for(let k=nz-1;k>=0;k--)for(let i=nx-1;i>=0;i--){const o=k*nx+i;if(i<nx-1)f(o,o+1,1);if(k<nz-1){f(o,o+nx,1);if(i<nx-1)f(o,o+nx+1,1.414);if(i)f(o,o+nx-1,1.414);}}};
   for(let i=0;i<N;i++){if(T[i]===0){let c=false;for(const [di,dk] of nb){const ii=i%nx+di,kk=((i-i%nx)/nx)+dk;if(ii>=0&&kk>=0&&ii<nx&&kk<nz&&T[kk*nx+ii]!==0)c=true;}if(c)CD[i]=-0.5;}
@@ -165,7 +165,10 @@ function lkPrecip(layer,n,parent,SRC,gAt,fz,drift,s){
 
 /* ---------- haze of dust or smoke: translucent puffs that stay out of the cloud volume ---------- */
 function lkHaze(n,parent,color,op,topic){
-  const m=new THREE.InstancedMesh(puffGeo,new THREE.MeshLambertMaterial({color,transparent:true,opacity:op,depthWrite:false,clippingPlanes:DOMAIN,emissive:new THREE.Color(color).multiplyScalar(0.35)}),n);
+  /* soft edges: the haze thins out towards the rim of each puff, so that the puffs blend into one another instead of showing as discs */
+  const mat=new THREE.MeshLambertMaterial({color,transparent:true,opacity:op,depthWrite:false,clippingPlanes:DOMAIN,emissive:new THREE.Color(color).multiplyScalar(0.35)});
+  mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','#include <dithering_fragment>\n\t{float nv=clamp(abs(dot(normalize(vNormal),normalize(vViewPosition))),0.0,1.0);gl_FragColor.a*=nv*nv;}');};
+  const m=new THREE.InstancedMesh(puffGeo,mat,n);
   m.frustumCulled=false;m.instanceMatrix.array.fill(0);parent.add(m);if(topic)tag(m,topic,true);
   const A=m.instanceMatrix.array;let i=0;
   return {m,begin(){i=0;},add(x,y,z,a,b,c,rot){if(i>=n)return;const o=i*16,cs=Math.cos(rot||0),sn=Math.sin(rot||0);i++;
@@ -240,7 +243,7 @@ function lkMetar(o){
   const cl=(o.cl||[]).filter(c=>c&&c[0]).map(c=>c[0]+String(Math.max(1,Math.round(c[1]/100))).padStart(3,'0')+(c[2]||''));
   const tC=v=>{const r=Math.round(v);return (r<0?'M':'')+p2(Math.abs(r));};
   const cavok=o.vis>=9999&&!o.wx&&!(o.cl||[]).some(c=>c&&c[0]&&(c[1]<5000||c[2]));
-  return `${o.id} ${p2(dd)}${p2(hh)}${p2(mm)}Z ${w} `+(cavok?'CAVOK':`${vis}${o.wx?' '+o.wx:''} ${cl.length?cl.join(' '):'NSC'}`)+` ${tC(o.T)}/${tC(Math.min(o.T,o.Td))} Q${Math.round(o.Q)}${o.rmk?' '+o.rmk:''}`;
+  return `${o.id} ${p2(dd)}${p2(hh)}${p2(mm)}Z ${w} `+(cavok?'CAVOK':`${vis}${o.wx?' '+o.wx:''} ${cl.length?cl.join(' '):'NSC'}`)+` ${tC(o.T)}/${tC(Math.min(o.T,o.Td))} Q${String(Math.round(o.Q)).padStart(4,'0')}${o.rmk?' '+o.rmk:''}`;
 }
 /* a box on the stage with the METAR of the moment; it shows while the layer lay of the scene is on */
 const lkMBox=(()=>{let el=null,ls=null,on=window.innerWidth>700;
