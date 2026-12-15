@@ -1,5 +1,5 @@
 // Objekte: Himmel (auch als Spiegelbild auf den Flugzeugen), Sonne, Wolkendecke mit Quellwolken, Flugflächen als Platten mit Raster,
-// eigenes Flugzeug (A321neo), Verkehr (Boeing 777-9 und A321neo) mit Kondensstreifen, blinkenden Lichtern und Symbolen aus der Ferne,
+// eigenes Flugzeug (A321neo), Verkehr (die ganze Flotte der Seiten: 777-9, 747-8, 787-9, A350, A380, 737-200, Dash 8) mit Kondensstreifen, blinkenden Lichtern und Symbolen aus der Ferne,
 // Fehlerbalken, 2000-ft-Schutzraum, Spuren für den Offset und die Wirbelschleppe.
 const WORLD = group(scene);
 scene.fog = new T.Fog(0xbcd3ec, 40000, 170000);
@@ -221,19 +221,55 @@ try {
   for (const b of A321.braces) b.visible = false;
   centre(A321.ROOT);
 } catch (e) { console.error('A321', e); fail('The aircraft model could not be built. Please reload the page.'); }
-// Boeing 777-9 aus dem EDTO-Modell (beim Bauen übernommen und umgebaut, siehe edto/src/b777-auszug.js).
-// Die Bühne gibt sRGB aus: Farben nach linear, Bilder als sRGB (wie in wirbelschleppen). Lichter nach Grösse erkennen.
-let B777 = null;
-try {
-  B777 = makeB777(); centre(B777.root);
-  const done = new Set();
-  B777.root.traverse(c => {
-    if (c.isSprite) { const k = c.scale.x; c.userData.kind = k > 2.9 ? 'beacon' : k > 2.5 ? 'strobe' : 'nav'; c.material.toneMapped = false; return; }
-    if (!c.isMesh) return;
-    const m = c.material; if (done.has(m)) return; done.add(m); if (m.color) m.color.convertSRGBToLinear();
-    if (m.map) { m.map.encoding = T.sRGBEncoding; m.map.needsUpdate = true; } if (m.isMeshStandardMaterial) m.envMapIntensity = 0.7;
+// Die Flotte: alle Flugzeuge der Seite. fn = Baufunktion aus dem Ordner des Flugzeugs (siehe build.js und
+// gemeinsam/flugzeug-auszug.js), span = Spannweite (m), eng = Lage der Triebwerke als Anteil der Spannweite (für die
+// Kondensstreifen), ceil = höchste Flugfläche (Dienstgipfelhöhe). Jedes Modell wird erst gebaut, wenn es im Bild gross genug ist.
+const TYPES = {
+  a321: { name: 'A321neo', span: 35.8, eng: [0.16], ceil: 398 },
+  b779: { name: '777-9', fn: 'makeB7779', span: 71.8, eng: [0.135], ceil: 431 },
+  b748: { name: '747-8', fn: 'makeB7478', span: 68.4, eng: [0.18, 0.31], ceil: 431 },
+  b789: { name: '787-9', fn: 'makeB7879', span: 60.1, eng: [0.165], ceil: 431 },
+  a359: { name: 'A350-900', fn: 'makeA359', span: 64.8, eng: [0.15], ceil: 431 },
+  a388: { name: 'A380', fn: 'makeA380', span: 79.8, eng: [0.19, 0.32], ceil: 431 },
+  b732: { name: '737-200', fn: 'makeB732', span: 28.4, eng: [0.17], ceil: 370 },
+  dh8d: { name: 'Dash 8-400', fn: 'makeDH8D', span: 28.4, eng: [0.145], ceil: 270 },
+};
+// Positions- und Blinklichter für die Modelle, die keine eigenen haben: rot links, grün rechts, weiss am Heck,
+// Blitzlichter an den Flügelspitzen, Drehlichter oben und unten am Rumpf
+const litMats = {};
+function lamp(root, col, size, kind, pos) {
+  const m = litMats[col] || (litMats[col] = new T.SpriteMaterial({ map: glowTex, color: col, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }));
+  const sp = new T.Sprite(m); sp.scale.setScalar(size); sp.position.copy(pos); sp.userData.kind = kind; root.add(sp); return sp;
+}
+function addLamps(root) {
+  root.updateMatrixWorld(true);
+  const inv = new T.Matrix4().copy(root.matrixWorld).invert(), v = V(), box = new T.Box3().setFromObject(root), cx = (box.min.x + box.max.x) / 2;
+  let L = null, Rt = null, tail = null, top = -1e9, bot = 1e9;
+  root.traverse(o => {
+    if (!o.isMesh || !o.visible || o.isSprite) return; const p = o.geometry.attributes.position; if (!p) return;
+    for (let i = 0; i < p.count; i += 2) {
+      v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+      if (!L || v.z < L.z) L = v.clone(); if (!Rt || v.z > Rt.z) Rt = v.clone(); if (!tail || v.x < tail.x) tail = v.clone();
+      if (Math.abs(v.z) < 0.4 && Math.abs(v.x - cx) < 3) { top = Math.max(top, v.y); bot = Math.min(bot, v.y); }
+    }
   });
-} catch (e) { console.error('B777', e); }
+  if (!L) return;
+  [L, Rt, tail].forEach(q => q.applyMatrix4(inv));
+  lamp(root, '#ff3030', 1.6, 'nav', L.clone().add(V(-0.2, 0, -0.15))); lamp(root, '#30ff60', 1.6, 'nav', Rt.clone().add(V(-0.2, 0, 0.15)));
+  lamp(root, '#ffffff', 1.8, 'nav', tail.clone().add(V(-0.3, 0, 0)));
+  lamp(root, '#ffffff', 3.2, 'strobe', L.clone().add(V(-0.6, 0, -0.1))); lamp(root, '#ffffff', 3.2, 'strobe', Rt.clone().add(V(-0.6, 0, 0.1)));
+  if (top > -1e8) { const a = V(cx, top + 0.25, 0).applyMatrix4(inv), b = V(cx + 4, bot - 0.2, 0).applyMatrix4(inv); lamp(root, '#ff2020', 3, 'beacon', a); lamp(root, '#ff2020', 3, 'beacon', b); }
+}
+// Vorlage eines Typs bauen (einmal); die Flugzeuge im Verkehr sind Kopien davon und teilen Formen und Werkstoffe
+let builtNow = 0;
+function tpl(type) {
+  const t = TYPES[type]; if (t.M !== undefined) return t.M;
+  if (type === 'a321') return (t.M = A321 ? { ROOT: A321.ROOT } : null);
+  t.M = null;
+  try { const M = window[t.fn](T, renderer, {}); centre(M.ROOT); addLamps(M.ROOT); t.M = M; builtNow++; }
+  catch (e) { console.error(type, e); }
+  return t.M;
+}
 // Statikdruck-Abnahmen links und rechts am Bug des eigenen Flugzeugs, mit dem «RVSM critical area» darum
 const STATIC = group(null);
 function addStaticPorts(root) {
@@ -281,9 +317,9 @@ const trailGeo = (() => {
 })();
 const trailMat = new T.MeshBasicMaterial({ color: 0xffffff, map: trailTex, transparent: true, opacity: 0.85, depthWrite: false, side: T.DoubleSide });
 themeHooks.push(d => { trailMat.color.set(d ? 0x7d8aa3 : 0xffffff); trailMat.opacity = d ? 0.5 : 0.85; });
-function makeTrail(span) {
+function makeTrail(t) {
   const g = new T.Group();
-  for (const z of [-span * 0.18, span * 0.18]) for (const r of [0, Math.PI / 2]) { const m = new T.Mesh(trailGeo, trailMat); m.rotation.x = r; m.position.set(0, -1, z); g.add(m); }
+  for (const f of t.eng) for (const sd of [-1, 1]) for (const r of [0, Math.PI / 2]) { const m = new T.Mesh(trailGeo, trailMat); m.rotation.x = r; m.position.set(0, -1, sd * f * t.span); g.add(m); }
   return g;
 }
 // Symbol für die Ansicht aus der Ferne: Flugzeug von oben, Nase oben; im Bild in die Flugrichtung gedreht
@@ -292,41 +328,66 @@ const planeTex = (() => {
   g.translate(48, 48); g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); for (let i = P.length - 1; i >= 0; i--) g.lineTo(-P[i][0], P[i][1]); g.closePath();
   g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(10,20,40,.55)'; g.stroke(); g.fillStyle = '#fff'; g.fill(); c.t.needsUpdate = true; return c.t;
 })();
-// Ein Flugzeug: Halter (Ort) → Kurs → Querlage → Modell; dazu Kondensstreifen und eine Marke, die aus der Ferne sichtbar bleibt
+// Ein Flugzeug: Halter (Ort) → Kurs → Querlage → Modell; dazu Kondensstreifen und eine Marke, die aus der Ferne sichtbar bleibt.
+// Das Modell kommt erst dazu, wenn das Flugzeug im Bild gross genug wird (ensureModel).
 function makeSlot(type, own) {
-  const g = group(WORLD), hd = group(g), bk = group(hd);
-  let model = null, span = 36;
-  if (type === 'b777' && B777) { model = B777.root.clone(); span = 64.8; }
-  else if (A321) { model = own ? A321.ROOT : A321.ROOT.clone(); span = 35.8; }
-  if (model) bk.add(model);
-  const trail = makeTrail(span); hd.add(trail);
+  const t = TYPES[type], g = group(WORLD), hd = group(g), bk = group(hd);
+  const trail = makeTrail(t); hd.add(trail);
   const mk = new T.Sprite(new T.SpriteMaterial({ map: planeTex, color: own ? COL.own : COL.E, sizeAttenuation: false, depthWrite: false, depthTest: false, transparent: true, toneMapped: false }));
   mk.scale.setScalar(0.034); mk.renderOrder = 5; g.add(mk);
-  // Lichter: Blitzlichter (weiss) und Drehlichter (rot) blinken, jedes Flugzeug mit eigenem Takt
-  const lt = { strobe: [], beacon: [] };
-  if (model) model.traverse(c => { if (!c.isSprite) return; const k = c.userData.kind; if (k === 'strobe') lt.strobe.push(c); else if (k === 'beacon' || k === 'beaconT' || k === 'beaconB') lt.beacon.push(c); });
-  return { g, hd, bk, model, trail, mk, lt, ph: Math.random() * 3, type, own: !!own, span, used: false, rot: 0 };
+  const s = { g, hd, bk, model: null, trail, mk, lt: { strobe: [], beacon: [] }, ph: Math.random() * 3, type, own: !!own, span: t.span, used: false, rot: 0 };
+  if (own && A321) attachModel(s, A321.ROOT);
+  return s;
+}
+// Lichter: Blitzlichter (weiss) und Drehlichter (rot) blinken, jedes Flugzeug mit eigenem Takt
+function attachModel(s, model) {
+  if (s.model) s.bk.remove(s.model);
+  s.model = model; s.lt = { strobe: [], beacon: [] };
+  if (!model) return;
+  s.bk.add(model);
+  model.traverse(c => { if (!c.isSprite) return; const k = c.userData.kind; if (k === 'strobe') s.lt.strobe.push(c); else if (k === 'beacon' || k === 'beaconT' || k === 'beaconB') s.lt.beacon.push(c); });
+}
+function ensureModel(s) {
+  if (s.model || s.noModel) return;
+  const t = TYPES[s.type];
+  if (t.M === undefined && builtNow > 0) return;          // höchstens ein neues Modell je Bild, sonst stockt das Bild
+  const M = tpl(s.type);
+  if (M) attachModel(s, M.ROOT.clone()); else s.noModel = true;
+}
+// Eigenes Flugzeug: A321neo; über seiner Gipfelhöhe (Flächen-Teil) eine 787-9
+function setOwnType(type) {
+  if (OWN.type === type) return;
+  const M = tpl(type); if (!M) return;
+  OWN.type = type; OWN.span = TYPES[type].span;
+  OWN.hd.remove(OWN.trail); OWN.trail = makeTrail(TYPES[type]); OWN.hd.add(OWN.trail);
+  attachModel(OWN, M.ROOT);
+}
+function spinOwn(a) {
+  if (!OWN.model || !OWN.model.visible) return;
+  if (OWN.type === 'a321') { if (A321 && A321.fans) for (const f of A321.fans) f.set(a); }
+  else { const M = TYPES[OWN.type].M; if (M && M.spin) M.spin(a); }
 }
 const OWN = makeSlot('a321', true);
 if (A321) { try { addStaticPorts(A321.ROOT); } catch (e) { console.warn('static', e); } }
-const POOL = { a321: [], b777: [] };
-function slot(type) { const L = POOL[type]; let s = L.find(q => !q.used); if (!s) { s = makeSlot(type, false); L.push(s); } s.used = true; s.g.visible = true; return s; }
+const POOL = {};
+function slot(type) { const L = POOL[type] || (POOL[type] = []); let s = L.find(q => !q.used); if (!s) { s = makeSlot(type, false); L.push(s); } s.used = true; s.g.visible = true; return s; }
 function freeSlots() { for (const k in POOL) for (const s of POOL[k]) { s.used = false; s.g.visible = false; } }
 // Flugzeug setzen: Ort (Bild), Kurs (° missweisend, 090 = +x), Querlage (°, + rechts)
 function poseSlot(s, x, y, z, psi, ph, col) {
   s.g.position.set(x, y, z); s.hd.rotation.y = (90 - psi) * DEG; s.bk.rotation.x = (ph || 0) * DEG;
   if (col) s.mk.material.color.set(col);
 }
-// Modelle nur in der Nähe zeigen (aus der Ferne sind sie kleiner als ein Bildpunkt; dort zeigt die Marke den Ort)
-const _cp = V();
+// Modelle nur in der Nähe zeigen (aus der Ferne sind sie nur wenige Bildpunkte gross; dort zeigt das Symbol den Ort)
+const _cp = V(), LOD_PX = matchMedia('(pointer: coarse)').matches ? 6 : 3;
 function lodSlots() {
-  _cp.copy(camera.position);
-  const all = [OWN].concat(POOL.a321, POOL.b777);
+  _cp.copy(camera.position); builtNow = 0;
+  const all = [OWN]; for (const k in POOL) all.push(...POOL[k]);
   for (const s of all) {
     if (!s.g.visible) continue;
-    const d = s.g.position.distanceTo(_cp), px = s.span / d / (2 * Math.tan(camera.fov * DEG / 2)) * stage.clientHeight;
-    if (s.model) s.model.visible = px > 1.2;
-    s.mk.visible = px < 26;
+    const d = s.g.position.distanceTo(_cp), px = s.span / d / (2 * Math.tan(camera.fov * DEG / 2)) * stage.clientHeight, want = px > LOD_PX;
+    if (want && !s.model) ensureModel(s);
+    if (s.model) s.model.visible = want;
+    s.mk.visible = px < 16 || !s.model;
     s.trail.visible = S.trails !== false;
     if (s.mk.visible) markRot(s);
     if (s.model && s.model.visible) blink(s);

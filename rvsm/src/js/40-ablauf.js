@@ -17,6 +17,8 @@ function speed() {
     if (S.cont === 'wake') { const r = contRun(), h = r.hit; if (h !== null && S.t > h - 4 && S.t < h + 10) return 0.5; return Math.abs(S.t - R.WAKE.tx) < 1.5 ? 0.25 : 2; }
     return 1.2;
   }
+  // «Traffic around you»: Gegenverkehr kreuzt mit 800 kt Annäherung, beim Kreuzen (alle 12,5 s) darum langsamer
+  if (S.view === 'own') { const u = wrap(S.t, -6.25, 6.25); return Math.abs(u) < 2 ? 0.3 : 1.6; }
   return 1;
 }
 
@@ -31,6 +33,12 @@ function ownLevelPos(t) {
   const s = wrap(R.V * (t - LEV_T / 2) * 0.6, -L, L);
   return u.multiplyScalar(s);
 }
+// Verkehr auf einer Fläche: unter FL290 vor allem Turboprop und Kurzstrecke, darüber die Jets; jeder Typ nur bis zu seiner Gipfelhöhe
+const TURBO_MIX = ['dh8d', 'dh8d', 'b732'], LOW_MIX = ['b732', 'a321'], HIGH_MIX = ['a321', 'b779', 'b748', 'b789', 'a359', 'a388', 'b732', 'a321', 'b789'];
+function levelType(f, k) {
+  const L = (f <= 270 ? TURBO_MIX : f < 290 ? LOW_MIX : HIGH_MIX).filter(t => TYPES[t].ceil >= f);
+  return L.length ? L[Math.floor(hash(f * 13 + k * 5 + 1) * L.length) % L.length] : null;
+}
 function placeLevels() {
   PL.cx = 0; PL.D = 6000; PL_SCALE(); cloudShift(0);
   const set = levelSet(), own = S.fl;
@@ -39,17 +47,23 @@ function placeLevels() {
   if (!S.app) for (const f of [own - 10, own + 10]) if (f >= LEV_SHOW[0] && f <= LEV_SHOW[1]) setPlate(f, 'blocked');
   RULER.visible = S.sep === 'rvsm'; RULER.position.set(PL.cx + PL.W / 2 + 300, 0, PL.D / 2);
   freeSlots();
+  const p = ownLevelPos(S.t), ownDir = R.isEast(S.trk) ? 'E' : 'W', ux = Math.sin(S.trk * DEG);
+  // In der Ansicht «Traffic around you» kreuzt der nächste Gegenverkehr darüber und darunter alle 25 s nahe beim eigenen Flugzeug
+  const free = f => S.app || Math.abs(f - own) > 10, opp = set.filter(([f, d]) => d !== ownDir && free(f)).map(q => q[0]);
+  const near = S.view === 'own' ? [Math.min(...opp.filter(f => f > own)), Math.max(...opp.filter(f => f < own))] : [];
   for (const [f, d] of set) {
-    if (f === own || (!S.app && Math.abs(f - own) <= 10)) continue;
+    if (f === own || !free(f)) continue;
     const dir = d === 'E' ? 1 : -1, n = f >= 290 && f <= 410 ? 2 : 1;
     for (let k = 0; k < n; k++) {
-      const type = hash(f + k * 7) < 0.4 ? 'b777' : 'a321', s = slot(type);
-      const x = wrap(hash(f * 3 + k) * PL.W + k * PL.W / 2 + dir * R.V * S.t, -PL.W / 2, PL.W / 2);
+      const type = levelType(f, k); if (!type) continue;
+      const s = slot(type);
+      let x = wrap(hash(f * 3 + k) * PL.W + k * PL.W / 2 + dir * R.V * S.t, -PL.W / 2, PL.W / 2);
+      if (k === 0 && near.includes(f)) { const u = wrap(S.t + (f > own ? 0 : 12.5), -12.5, 12.5); x = p.x + (dir - 0.6 * ux) * R.V * u; }
       poseSlot(s, x, Y(f * 100), (hash(f + 2) - 0.5) * 300, d === 'E' ? 90 : 270, 0, COL[d]);
       s.fl = f; s.d = d;
     }
   }
-  const p = ownLevelPos(S.t);
+  setOwnType(own > TYPES.a321.ceil ? 'b789' : 'a321');
   poseSlot(OWN, p.x, Y(own * 100) + R.fte(S.t, true, false, 0.4) * FT, p.z, S.trk, 0, COL.own);
   BUFFER.visible = !S.app && S.plates; BUFFER.position.set(PL.cx, Y(own * 100), 0); BUFFER.scale.set(PL.W, 3900 * FT, PL.D);
   TVE_OWN.visible = TVE_777.visible = GAP.visible = GAP_END[0].visible = GAP_END[1].visible = false;
@@ -71,7 +85,8 @@ function placeAlt() {
   for (let f = 330; f <= 380; f += 10) setPlate(f, f === 350 ? 'own' : R.dirOf(f, 'rvsm'), f === 350 || f === 360);
   RULER.visible = false; BUFFER.visible = false;
   freeSlots();
-  const s = slot('b777'); poseSlot(s, a.x7, Y(a.h7), 0, 270, 0, COL.W); s.fl = 360;
+  setOwnType('a321');
+  const s = slot('b779'); poseSlot(s, a.x7, Y(a.h7), 0, 270, 0, COL.W); s.fl = 360;
   poseSlot(OWN, 0, Y(a.h), 0, 90, S.turb ? 4 * Math.sin(S.t * 2.3) : 0, COL.own);
   cloudShift(S.t * R.V);
   // Fehlerbalken: Abstand der wahren Höhe von der Fläche
@@ -99,7 +114,7 @@ function placeCont() {
     const q = R.trPos(tr, S.t); if (p.buffer && Math.abs(tr.fl * 100 - 35000) <= 1000 && S.t > 40) continue;
     const s = slot(tr.type); poseSlot(s, q.x, Y(q.h), q.z, tr.dir > 0 ? 90 : 270, 0, tr.dir > 0 ? COL.E : COL.W); s.fl = tr.fl;
   }
-  poseSlot(OWN, p.x, Y(p.h), p.z, p.psi, p.ph, COL.own);
+  setOwnType('a321'); poseSlot(OWN, p.x, Y(p.h), p.z, p.psi, p.ph, COL.own);
   BUFFER.visible = !!p.buffer && S.plates; BUFFER.position.set(PL.cx, Y(p.h), 0); BUFFER.scale.set(PL.W, 3900 * FT, PL.D);
   TVE_OWN.visible = TVE_777.visible = GAP.visible = GAP_END[0].visible = GAP_END[1].visible = false;
   // Offset: Mittellinie und versetzte Spur auf der Höhe von FL350, dazu der geflogene Weg

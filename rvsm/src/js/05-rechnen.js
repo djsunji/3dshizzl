@@ -52,7 +52,7 @@ const R = (function () {
   /* ---------- Abläufe ---------- */
   // Jeder Ablauf: { T, run: [Punkte alle dt], ev: [[t, Titel, Text]], tr: [Verkehr] }
   // Punkt: t, x, z (m), h (wahre Höhe, ft), hc, hf (Anzeige links/rechts, ft), sel (gewählte Höhe), vs (ft/min), psi (Kurs °), ph (Querlage °), lights, …
-  // Verkehr: { type: 'b777' | 'a321', fl, dir (+1 Ost, −1 West), x0 (x bei t = 0), z }
+  // Verkehr: { type (Schlüssel in TYPES, 30-objekte.js: a321, b779, b748, b789, a359, a388, b732, dh8d), fl, dir (+1 Ost, −1 West), x0 (x bei t = 0), z }
   const DT = 0.1;
   function run(name, o) {
     o = o || {};
@@ -83,11 +83,11 @@ const R = (function () {
     ev.push([55, 'ATC: «Descend FL280»', 'Out of RVSM airspace']);
     ev.push([tLev || 265, 'Level at FL280', 'Below FL290: no RVSM approval needed']);
     const tr = [
-      { type: 'b777', fl: 360, dir: -1, x0: V * 20 * 2 - 6000 + 0 },
-      { type: 'a321', fl: 340, dir: -1, x0: V * 35 * 2 - 6000 },
-      { type: 'b777', fl: 370, dir: 1, x0: 9000 },
-      { type: 'a321', fl: 330, dir: 1, x0: -14000 },
-      { type: 'a321', fl: 280, dir: -1, x0: V * 230 * 2 - 6000 },
+      { type: 'b748', fl: 360, dir: -1, x0: V * 20 * 2 - 6000 + 0 },
+      { type: 'a359', fl: 340, dir: -1, x0: V * 35 * 2 - 6000 },
+      { type: 'a388', fl: 370, dir: 1, x0: 9000 },
+      { type: 'b789', fl: 330, dir: 1, x0: -14000 },
+      { type: 'b732', fl: 280, dir: -1, x0: V * 230 * 2 - 6000 },
     ];
     return { T, run, ev, tr, sel0: 35000 };
   }
@@ -121,10 +121,10 @@ const R = (function () {
     ev.push([tEst, 'Established 5 NM right of the track', 'Now leave the level by 500 ft']);
     ev.push([tLev || 140, 'Level at 34,500 ft', 'Between the normal levels: FL340 and FL350 traffic stays clear']);
     const tr = [
-      { type: 'a321', fl: 350, dir: 1, x0: 12000 },
-      { type: 'b777', fl: 360, dir: -1, x0: 40000 },
-      { type: 'b777', fl: 340, dir: -1, x0: 52000 },
-      { type: 'a321', fl: 330, dir: 1, x0: -2000 },
+      { type: 'a359', fl: 350, dir: 1, x0: 12000 },
+      { type: 'b779', fl: 360, dir: -1, x0: 40000 },
+      { type: 'b748', fl: 340, dir: -1, x0: 52000 },
+      { type: 'b789', fl: 330, dir: 1, x0: -2000 },
     ];
     return { T, run, ev, tr, sel0: 35000, off: OFF };
   }
@@ -155,7 +155,7 @@ const R = (function () {
     ev.push([WAKE.tx + 20, 'Its wake sinks about 2.4 m/s', 'In 2 minutes it reaches 1000 ft below']);
     if (hit !== null) ev.push([hit, 'Wake turbulence encounter', 'Sudden roll and buffeting, 1 minute after the crossing']);
     else ev.push([WAKE.tx + 2 * 127 / 2, 'Wake passes 1.5 NM to the left', 'The offset keeps the aircraft out of it']);
-    return { T, run, ev, tr: [{ type: 'b777', fl: 360, dir: -1, x0: V * WAKE.tx, z: 0 }], sel0: 35000, hit, maxW, zOwn };
+    return { T, run, ev, tr: [{ type: 'a388', fl: 360, dir: -1, x0: V * WAKE.tx, z: 0 }], sel0: 35000, hit, maxW, zOwn };
   }
 
   // Steigen gegen Verkehr: frei für FL330, Verkehr auf FL340 kommt entgegen (geringster Abstand bei t = 70).
@@ -193,7 +193,7 @@ const R = (function () {
     if (ra !== null) ev.push([ra, '«LEVEL OFF, LEVEL OFF»', 'Resolution advisory, although the clearance was safe']);
     if (coc !== null) ev.push([coc, '«CLEAR OF CONFLICT»', 'Back to the cleared level']);
     if (lev !== null) ev.push([lev, 'Level at FL330', ra === null ? 'No resolution advisory' : 'Late, after a needless RA']);
-    return { T, run, ev, tr: [{ type: 'b777', fl: 340, dir: -1, x0: V * TC.cpa }], sel0: 31000, ta, ra, coc, lev };
+    return { T, run, ev, tr: [{ type: 'b789', fl: 340, dir: -1, x0: V * TC.cpa }], sel0: 31000, ta, ra, coc, lev };
   }
 
   // Punkt zur Zeit t (linear zwischen den Stützstellen)

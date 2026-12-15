@@ -12,7 +12,7 @@ function changed() { uiDirty = true; dirty = true; lastPanel = 0; }
 
 /* ---------- Kameras ---------- */
 const VIEWS = {
-  levels: [['side', 'All levels from the side', 'Side'], ['along', 'Along the airway', 'Along'], ['own', 'Behind your aircraft', 'Behind']],
+  levels: [['side', 'All levels from the side', 'Side'], ['along', 'Along the airway', 'Along'], ['own', 'Traffic around you', 'Traffic']],
   alt: [['pair', 'Both aircraft', 'Both'], ['behind', 'Behind your aircraft', 'Behind'], ['ports', 'Static ports', 'Ports']],
   cont: [['chase', 'Behind your aircraft', 'Behind'], ['side', 'From the side', 'Side'], ['top', 'From above', 'Top']],
 };
@@ -31,7 +31,7 @@ function camPose(id) {
   const rel = (tt, pp) => ({ t: o.clone().add(tt), p: o.clone().add(tt).add(pp.multiplyScalar(f)), follow: true });
   if (S.mode === 'levels') {
     if (id === 'along') return { t: V(5000, Y(35200), 0), p: V(-17000, Y(36300), 3200 * f) };
-    if (id === 'own') { const a = (90 - S.trk) * DEG, rot = v => v.applyAxisAngle(V(0, 1, 0), a); return rel(rot(V(120, 30, 0)), rot(V(-420, 120, 260))); }
+    if (id === 'own') { const a = (90 - S.trk) * DEG, rot = v => v.applyAxisAngle(V(0, 1, 0), a); return rel(rot(V(250, 0, 0)), rot(V(-450, 40, 1250))); }
     return { t: V(0, Y(35600), 0), p: V(-2000, Y(37200), 30000 * Math.min(f, 1.1)) };
   }
   if (S.mode === 'alt') {
@@ -79,11 +79,11 @@ function updAcLabels() {
   const o = cur.own;
   if (S.mode === 'alt') setLabel(OLB, 'A321neo · FL350', 'real ' + ft(o.h));
   else if (S.mode === 'cont') setLabel(OLB, 'A321neo', 'shows ' + ft(cur.p.hc) + (S.cont === 'equip' && S.t > 15 ? ' / ' + ft(cur.p.hf) : ''));
-  else setLabel(OLB, 'A321neo · ' + flTxt(S.fl), 'track ' + trkTxt(S.trk));
+  else setLabel(OLB, (S.fl > 431 ? 'You' : TYPES[OWN.type].name) + ' · ' + flTxt(S.fl), 'track ' + trkTxt(S.trk));
   for (const k in POOL) for (const s of POOL[k]) if (s.used) {
     const lb = trLabel(s), d = s.d || (s.hd.rotation.y === 0 ? 'E' : 'W');
-    if (S.mode === 'alt') setLabel(lb, '777-9 · FL360', 'real ' + ft(cur.a.h7));
-    else setLabel(lb, (s.type === 'b777' ? '777-9' : 'A321neo') + ' · ' + flTxt(s.fl), Math.abs(s.hd.rotation.y) < 0.1 ? 'eastbound' : 'westbound');
+    if (S.mode === 'alt') setLabel(lb, TYPES[s.type].name + ' · FL360', 'real ' + ft(cur.a.h7));
+    else setLabel(lb, TYPES[s.type].name + ' · ' + flTxt(s.fl), Math.abs(s.hd.rotation.y) < 0.1 ? 'eastbound' : 'westbound');
     lb.d.style.setProperty('--c', Math.abs(s.hd.rotation.y) < 0.1 ? COL.E : COL.W);
   }
 }
@@ -234,7 +234,7 @@ function drawCont(st) {
   for (const [fn, c, w] of lines) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); r.run.forEach((q, i) => { if (i % 3) return; i ? g.lineTo(X(q.t), Yh(fn(q))) : g.moveTo(X(q.t), Yh(fn(q))); }); g.stroke(); }
   g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(S.t), top - 4); g.lineTo(X(S.t), bot); g.stroke();
   const leg = S.cont === 'equip' ? `<span><i style="--c:#1d6fe0"></i>Captain altimeter</span><span><i style="--c:${COL.amber}"></i>F/O altimeter</span><span><i style="--c:${COL.own}"></i>Real altitude</span>`
-    : S.cont === 'wake' ? `<span><i style="--c:${COL.own}"></i>Your altitude</span><span><i style="--c:${COL.wake}"></i>Wake where you meet it</span><span><i class="th" style="--c:${COL.W}"></i>777 on FL360</span>`
+    : S.cont === 'wake' ? `<span><i style="--c:${COL.own}"></i>Your altitude</span><span><i style="--c:${COL.wake}"></i>Wake where you meet it</span><span><i class="th" style="--c:${COL.W}"></i>A380 on FL360</span>`
     : `<span><i style="--c:${COL.own}"></i>Your altitude</span><span><i class="th" style="--c:${COL.W}"></i>Traffic FL340</span><span><i style="--c:${COL.amber}"></i>TA</span><span><i style="--c:${COL.bad}"></i>RA</span>`;
   setHtml($('#contLeg'), leg);
 }
@@ -352,7 +352,7 @@ function tick(now) {
   placeAll();
   // Sonne und Himmel mit der Kamera
   SKY.position.copy(camera.position); SUN.position.copy(camera.position).addScaledVector(SUN_DIR, 150000);
-  if (A321 && A321.fans && OWN.model && OWN.model.visible) { fanA += dt * 31; for (const f of A321.fans) f.set(fanA); }
+  fanA += dt * 31; spinOwn(fanA);
   followCam();
   if (tw) {
     const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;

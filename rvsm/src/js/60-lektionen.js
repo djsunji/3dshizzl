@@ -37,7 +37,7 @@ const LESSONS = [
     set: { mode: 'levels', sep: 'rvsm', trk: 90, fl: 350, app: false, t: 20, view: 'side' },
     b: `<p>To fly in RVSM airspace, <b>both</b> are needed: the aircraft meets the RVSM airworthiness standard, and the <b>operator</b> holds an RVSM approval from its authority (EASA Part-SPA.RVSM), with crew training and procedures.</p>
 <ul><li>In the ICAO flight plan the operator shows the approval with the letter <b>«W»</b> in item 10 (equipment).</li><li>A non-approved aircraft says <b>«NEGATIVE RVSM»</b> on first contact, an approved one <b>«AFFIRM RVSM»</b> when asked.</li><li>ATC keeps <b>2000 ft</b> between a non-RVSM aircraft and all others. Here: the red zone. The levels 1000 ft above and below are lost for everybody.</li></ul>`,
-    acts: [['app:0', 'Not approved'], ['app:1', 'Approved'], ['view:own', 'From your aircraft']],
+    acts: [['app:0', 'Not approved'], ['app:1', 'Approved'], ['view:own', 'Traffic around you']],
     x: 'RVSM approval is needed for the aircraft and the operator. Flight plan item 10: «W». Non-RVSM aircraft («NEGATIVE RVSM») are separated by 2000 ft.',
     q: { q: 'Which letter in item 10 of the ICAO flight plan shows RVSM approval?', a: ['W', 'R', 'S', 'Y'], c: 0, why: '«W» = RVSM approved. «R» is PBN approval, «S» standard equipment, «Y» 8.33 kHz radio.' } },
   { t: 'Equipment on board', s: 'What must work',
@@ -108,7 +108,7 @@ const LESSONS = [
   { t: 'Wake turbulence and SLOP', s: 'Offset up to 2 NM right',
     set: { mode: 'cont', cont: 'wake', slop: false, t: 30, view: 'chase', tab: 'cont' },
     b: `<p>Wake vortices sink about 2–2.5 m/s (400–500 ft/min). At cruise level they can reach <b>1000 ft below</b> the aircraft that made them, exactly at the next RVSM level, a minute or two later.</p>
-<ul><li>Here a Boeing 777-9 passes 1000 ft above, opposite direction. About one minute later your A321neo flies into its wake.</li><li>In oceanic and remote airspace pilots may fly a <b>strategic lateral offset (SLOP)</b>: 0.1 to <b>2 NM right</b> of the centre line, in 0.1 NM steps, without asking ATC. It reduces the collision risk if a height error happens and keeps aircraft out of each other's wake.</li></ul>`,
+<ul><li>Here an Airbus A380 passes 1000 ft above, opposite direction. About one minute later your A321neo flies into its wake.</li><li>This really happens: in January 2017, over the Arabian Sea, a Challenger 604 business jet passed 1000 ft below an A380 going the other way. In its wake the jet rolled over several times and lost thousands of feet before the crew recovered.</li><li>In oceanic and remote airspace pilots may fly a <b>strategic lateral offset (SLOP)</b>: 0.1 to <b>2 NM right</b> of the centre line, in 0.1 NM steps, without asking ATC. It reduces the collision risk if a height error happens and keeps aircraft out of each other's wake.</li></ul>`,
     acts: [['slop:0', 'On the centre line'], ['slop:1', 'Offset 1.5 NM right'], ['view:side', 'From the side']],
     x: 'SLOP: up to 2 NM right of the centre line (0.1 NM steps), in oceanic/remote airspace, also used to avoid wake turbulence. Wake vortices can descend 1000 ft and hit traffic at the next RVSM level.',
     q: { q: 'A strategic lateral offset (SLOP) may be flown…', a: ['up to 2 NM to the right of the centre line', 'up to 2 NM to the left of the centre line', 'exactly 5 NM to the right', 'up to 15 NM to either side'], c: 0, why: 'SLOP offsets are only to the right, from 0.1 to 2 NM, in 0.1 NM steps.' } },
