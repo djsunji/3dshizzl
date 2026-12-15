@@ -539,7 +539,7 @@ document.querySelectorAll('[aria-label],[title]').forEach(e=>{for(const a of ['a
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
-const APP={"id":"foehn","store":"wetter3d-foehn","apps":[{"id":"wettersystem","n":["Wettersystem","Weather system"],"d":["Tief, Hoch, Fronten, Gewitter, Jet und Vereisung","Lows, highs, fronts, thunderstorms, jet and icing"],"c":"#0b5fd0"},{"id":"foehn","n":["Föhn","Foehn"],"d":["Südföhn, Nordföhn, Leewellen und Rotoren über den Alpen","South foehn, north foehn, lee waves and rotors over the Alps"],"c":"#d9622b"},{"id":"bise","n":["Bise","Bise"],"d":["Kalter Nordostwind zwischen Jura und Alpen, Hochnebel unter der Inversion","Cold north-easterly between the Jura and the Alps, low stratus under the inversion"],"c":"#4f9bd9"},{"id":"mistral","n":["Mistral","Mistral"],"d":["Kalter Nordwind durchs Rhonetal, Tramontane und Genuatief","Cold north wind down the Rhône valley, Tramontane and the Genoa low"],"c":"#3a86ff"},{"id":"bora","n":["Bora","Bora"],"d":["Kalter Fallwind an der Adria: Jugo, Bora scura und Bora chiara","Cold downslope wind on the Adriatic: Jugo, Bora scura and Bora chiara"],"c":"#0e9aa7"},{"id":"scirocco","n":["Scirocco","Scirocco"],"d":["Heisser Wind aus der Sahara: Ghibli, Saharastaub und Föhn in Palermo","Hot wind from the Sahara: Ghibli, Saharan dust and foehn at Palermo"],"c":"#c9872b"},{"id":"hurrikan","n":["Hurrikan","Hurricane"],"d":["Tropischer Wirbelsturm von der Welle bis zum Landfall","Tropical revolving storm from the wave to landfall"],"c":"#b0263f"},{"id":"monsun","n":["Monsun","Monsoon"],"d":["ITCZ, Südwestmonsun, Onset, Pausen und Rückzug","ITCZ, south-west monsoon, onset, breaks and withdrawal"],"c":"#2e7d32"},{"id":"superzelle","n":["Superzelle","Supercell"],"d":["Rotierendes Gewitter mit Mesozyklone, Hagel und Tornado","Rotating thunderstorm with mesocyclone, hail and tornado"],"c":"#5e35b1"},{"id":"polartief","n":["Polartief","Polar low"],"d":["Kaltluftausbruch, Komma-Wolke und Auge über der Barentssee","Cold-air outbreak, comma cloud and eye over the Barents Sea"],"c":"#1e6a96"}],"moved":{}};
+const APP={"id":"foehn","store":"wetter3d-foehn","apps":[{"id":"wettersystem","n":["Wettersystem","Weather system"],"d":["Tief, Hoch, Fronten, Gewitter, Jet und Vereisung","Lows, highs, fronts, thunderstorms, jet and icing"],"c":"#0b5fd0"},{"id":"foehn","n":["Föhn","Foehn"],"d":["Südföhn, Nordföhn, Leewellen und Rotoren über den Alpen","South foehn, north foehn, lee waves and rotors over the Alps"],"c":"#d9622b"},{"id":"bise","n":["Bise","Bise"],"d":["Kalter Nordostwind zwischen Jura und Alpen, Hochnebel unter der Inversion","Cold north-easterly between the Jura and the Alps, low stratus under the inversion"],"c":"#4f9bd9"},{"id":"mistral","n":["Mistral","Mistral"],"d":["Kalter Nordwind durchs Rhonetal, Tramontane und Genuatief","Cold north wind down the Rhône valley, Tramontane and the Genoa low"],"c":"#3a86ff"},{"id":"bora","n":["Bora","Bora"],"d":["Kalter Fallwind an der Adria: Jugo, Bora scura und Bora chiara","Cold downslope wind on the Adriatic: Jugo, Bora scura and Bora chiara"],"c":"#0e9aa7"},{"id":"scirocco","n":["Scirocco","Scirocco"],"d":["Heisser Wind aus der Sahara: Ghibli, Saharastaub und Föhn in Palermo","Hot wind from the Sahara: Ghibli, Saharan dust and foehn at Palermo"],"c":"#c9872b"},{"id":"hurrikan","n":["Hurrikan","Hurricane"],"d":["Tropische Wirbelstürme: Lebenslauf, Weltkarte, Fliegerei","Tropical revolving storms: life cycle, world map, aviation"],"c":"#b0263f"},{"id":"monsun","n":["Monsun","Monsoon"],"d":["ITCZ, Südwestmonsun, Onset, Pausen und Rückzug","ITCZ, south-west monsoon, onset, breaks and withdrawal"],"c":"#2e7d32"},{"id":"superzelle","n":["Superzelle","Supercell"],"d":["Rotierendes Gewitter mit Mesozyklone, Hagel und Tornado","Rotating thunderstorm with mesocyclone, hail and tornado"],"c":"#5e35b1"},{"id":"polartief","n":["Polartief","Polar low"],"d":["Kaltluftausbruch, Komma-Wolke und Auge über der Barentssee","Cold-air outbreak, comma cloud and eye over the Barents Sea"],"c":"#1e6a96"}],"moved":{}};
 const $=s=>document.querySelector(s);
 const LANG=window.WX_LANG==='en'?'en':'de',EN=LANG==='en';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -1115,9 +1115,11 @@ function fly(p,t,instant){if(instant){camera.position.copy(p);controls.target.co
 function stepFly(now){const k=clamp((now-fl.s)/fl.d,0,1),e=k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;camera.position.lerpVectors(fl.p0,fl.p1,e);controls.target.lerpVectors(fl.t0,fl.t1,e);if(k>=1)fl=null;}
 let curView='over',userMoved=false,viewOv={};
 const FC=new THREE.PerspectiveCamera(),fv=V3(0,0,0);
-function fitDist(t,dir,top){
+/* box [x0,z0,x1,z1]: the part of the ground to fit (a view's box, else the scene's fitB [half width, half depth], else the whole slab) */
+function fitDist(t,dir,top,box){
   FC.fov=camera.fov;FC.aspect=camera.aspect;FC.near=0.1;FC.far=2000;FC.updateProjectionMatrix();
-  const P=[];for(const x of [-XW,XW])for(const z of [-ZW,ZW])for(const y of [-0.3,top*EX])P.push(V3(x,y,z));
+  const fb=SCE[SCN]&&SCE[SCN].fitB,B=box||(fb?[-fb[0],-fb[1],fb[0],fb[1]]:[-XW,-ZW,XW,ZW]);
+  const P=[];for(const x of [B[0],B[2]])for(const z of [B[1],B[3]])for(const y of [-0.3,top*EX])P.push(V3(x,y,z));
   const W=Math.max(1,stage.clientWidth),H=Math.max(1,stage.clientHeight),mx=1-2*14/W,yt=1-2*Math.min(84,H*0.16)/H,yb=-1+2*Math.min(70,H*0.14)/H;
   let lo=2,hi=400;
   for(let i=0;i<26;i++){const d=(lo+hi)/2;FC.position.copy(t).addScaledVector(dir,d);FC.lookAt(t);FC.updateMatrixWorld();
@@ -1140,7 +1142,7 @@ function viewCam(V){
     const bi=H?clamp(botInset()/H,0,0.45):0,ty=Math.min(ph*0.47+(f-bi)*d*tn,(1-2*bi)*d*tn-0.03*ph);
     t=V3(S.ox+sm*S.r[0],ty,S.oz+sm*S.r[1]);p=t.clone().add(V3(S.e[0]*d,d*0.16,S.e[1]*d));}
   else{const k=camera.aspect<0.8?1.6:camera.aspect<1.25?1.25:1;t=V3(V.c[0],V.c[1]*EX,V.c[2]);
-    if(V.fit){const dir=V3(V.o[0],V.o[1],V.o[2]).normalize();p=t.clone().addScaledVector(dir,fitDist(t,dir,V.fit));}
+    if(V.fit){const dir=V3(V.o[0],V.o[1],V.o[2]).normalize();p=t.clone().addScaledVector(dir,fitDist(t,dir,V.fit,V.box));}
     else p=t.clone().add(V3(V.o[0]*k,V.o[1]*k,V.o[2]*k));}
   return [p,t];
 }
@@ -1380,8 +1382,9 @@ function renderVol(now){
   renderer.setRenderTarget(null);renderer.render(sComp,qCam);renderer.render(sDep,qCam);
   camera.layers.mask=10;renderer.render(scene,camera);camera.layers.set(0);
 }
+/* a scene with noVol (the world map) has no cloud volume: render it like the simple clouds */
 function renderAll(now){
-  if(VOL.on){if(VOL.live||VJ.on){if(VJ.on||VOL.dirty)vJobStep(VOL.slice);}else if(VOL.dirty)vUpdate(true);else if(VOL.ldirty&&now>VOL.lt)vUpdate(false);renderVol(now);}
+  if(VOL.on&&!SCE[SCN].noVol){if(VOL.live||VJ.on){if(VJ.on||VOL.dirty)vJobStep(VOL.slice);}else if(VOL.dirty)vUpdate(true);else if(VOL.ldirty&&now>VOL.lt)vUpdate(false);renderVol(now);}
   else{renderer.autoClear=true;camera.layers.mask=11;renderer.render(scene,camera);}
 }
 function vPerf(ms){
@@ -1437,7 +1440,7 @@ const ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l1
 function cycUI(){
   const S=SCE[SCN],Z=S.tl,on=!!Z;if(cyc.hidden===on){cyc.hidden=!on;stage.classList.toggle('hascyc',on);if(booted)calcUIR();}
   if(!on)return;
-  if(cycK.dataset.s!==SCN){cycK.dataset.s=SCN;cycK.innerHTML=Z.stages.map(q=>`<i style="left:${((q.t-Z.t0)/(Z.t1-Z.t0)*100).toFixed(2)}%"></i>`).join('');cycR.setAttribute('aria-label',EN?`Time in the life cycle: ${S.t}`:`Zeitpunkt im Lebenslauf: ${S.t}`);}
+  if(cycK.dataset.s!==SCN){cycK.dataset.s=SCN;cycK.innerHTML=Z.stages.map(q=>`<i style="left:${((q.t-Z.t0)/(Z.t1-Z.t0)*100).toFixed(2)}%"></i>`).join('');cycR.setAttribute('aria-label',Z.lbl?`${Z.lbl}: ${S.t}`:EN?`Time in the life cycle: ${S.t}`:`Zeitpunkt im Lebenslauf: ${S.t}`);}
   const v=Math.round((TL.t-Z.t0)/(Z.t1-Z.t0)*1000);if(+cycR.value!==v)cycR.value=v;
   const i=tlStage(),c=Z.cap(TL.t,i);if(cycC.innerHTML!==c)cycC.innerHTML=c;
   cycR.setAttribute('aria-valuetext',cycC.textContent);
@@ -2145,7 +2148,7 @@ function showTopic(k,fly,instant){
   let h=`<button class="back" id="t-back">‹ ${EN?'All topics':'Alle Themen'}</button><br><span class="tag" style="--c:${T.c}">${T.s}</span><h2>${T.t}</h2><p class="lead">${tx(T.lead,N)}</p><div class="btns"><button class="btn pri" id="show">${EN?'Show in the model':'Im Modell zeigen'}</button></div>`;
   if(T.calc)h+=calcHTML();
   if(T.scene&&SCE[T.scene]&&SCE[T.scene].tl){const Z=SCE[T.scene].tl;
-    h+=`<h3>${EN?'Life cycle':'Lebenslauf'}</h3><p class="stgi">${EN?'Choose a stage, or play the timeline at the bottom of the model.':'Wähle ein Stadium oder spiele die Zeitleiste unten im Modell ab.'}</p><ol class="stg">${Z.stages.map((q,i)=>`<li><button data-tl="${q.t}" data-i="${i}"><b>${Z.when(q.t)} · ${q.h}</b><span>${q.d}</span></button></li>`).join('')}</ol>`;}
+    h+=`<h3>${Z.lbl||(EN?'Life cycle':'Lebenslauf')}</h3><p class="stgi">${Z.lbli||(EN?'Choose a stage, or play the timeline at the bottom of the model.':'Wähle ein Stadium oder spiele die Zeitleiste unten im Modell ab.')}</p><ol class="stg">${Z.stages.map((q,i)=>`<li><button data-tl="${q.t}" data-i="${i}"><b>${Z.when(q.t)} · ${q.h}</b><span>${q.d}</span></button></li>`).join('')}</ol>`;}
   for(const [hd,items] of T.sec)h+=`<h3>${hd}</h3><ul>${items.map(i=>`<li>${tx(i,N)}</li>`).join('')}</ul>`;
   if(rel.length)h+=`<div class="rel"><h3>${rel.length>1?(EN?'Lessons on this':'Lektionen dazu'):(EN?'Lesson on this':'Lektion dazu')}</h3>${rel.map(l=>`<button class="lnk" data-les="${l.id}"><span>${EN?'Lesson':'Lektion'} ${LES.indexOf(l)+1} · ${l.t}</span><span aria-hidden="true">›</span></button>`).join('')}</div>`;
   art.innerHTML=h;$('#top-list').hidden=true;art.hidden=false;

@@ -45,7 +45,7 @@ const ICO_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l1
 function cycUI(){
   const S=SCE[SCN],Z=S.tl,on=!!Z;if(cyc.hidden===on){cyc.hidden=!on;stage.classList.toggle('hascyc',on);if(booted)calcUIR();}
   if(!on)return;
-  if(cycK.dataset.s!==SCN){cycK.dataset.s=SCN;cycK.innerHTML=Z.stages.map(q=>`<i style="left:${((q.t-Z.t0)/(Z.t1-Z.t0)*100).toFixed(2)}%"></i>`).join('');cycR.setAttribute('aria-label',EN?`Time in the life cycle: ${S.t}`:`Zeitpunkt im Lebenslauf: ${S.t}`);}
+  if(cycK.dataset.s!==SCN){cycK.dataset.s=SCN;cycK.innerHTML=Z.stages.map(q=>`<i style="left:${((q.t-Z.t0)/(Z.t1-Z.t0)*100).toFixed(2)}%"></i>`).join('');cycR.setAttribute('aria-label',Z.lbl?`${Z.lbl}: ${S.t}`:EN?`Time in the life cycle: ${S.t}`:`Zeitpunkt im Lebenslauf: ${S.t}`);}
   const v=Math.round((TL.t-Z.t0)/(Z.t1-Z.t0)*1000);if(+cycR.value!==v)cycR.value=v;
   const i=tlStage(),c=Z.cap(TL.t,i);if(cycC.innerHTML!==c)cycC.innerHTML=c;
   cycR.setAttribute('aria-valuetext',cycC.textContent);

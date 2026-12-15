@@ -56,7 +56,7 @@ function showTopic(k,fly,instant){
   let h=`<button class="back" id="t-back">‹ ${EN?'All topics':'Alle Themen'}</button><br><span class="tag" style="--c:${T.c}">${T.s}</span><h2>${T.t}</h2><p class="lead">${tx(T.lead,N)}</p><div class="btns"><button class="btn pri" id="show">${EN?'Show in the model':'Im Modell zeigen'}</button></div>`;
   if(T.calc)h+=calcHTML();
   if(T.scene&&SCE[T.scene]&&SCE[T.scene].tl){const Z=SCE[T.scene].tl;
-    h+=`<h3>${EN?'Life cycle':'Lebenslauf'}</h3><p class="stgi">${EN?'Choose a stage, or play the timeline at the bottom of the model.':'Wähle ein Stadium oder spiele die Zeitleiste unten im Modell ab.'}</p><ol class="stg">${Z.stages.map((q,i)=>`<li><button data-tl="${q.t}" data-i="${i}"><b>${Z.when(q.t)} · ${q.h}</b><span>${q.d}</span></button></li>`).join('')}</ol>`;}
+    h+=`<h3>${Z.lbl||(EN?'Life cycle':'Lebenslauf')}</h3><p class="stgi">${Z.lbli||(EN?'Choose a stage, or play the timeline at the bottom of the model.':'Wähle ein Stadium oder spiele die Zeitleiste unten im Modell ab.')}</p><ol class="stg">${Z.stages.map((q,i)=>`<li><button data-tl="${q.t}" data-i="${i}"><b>${Z.when(q.t)} · ${q.h}</b><span>${q.d}</span></button></li>`).join('')}</ol>`;}
   for(const [hd,items] of T.sec)h+=`<h3>${hd}</h3><ul>${items.map(i=>`<li>${tx(i,N)}</li>`).join('')}</ul>`;
   if(rel.length)h+=`<div class="rel"><h3>${rel.length>1?(EN?'Lessons on this':'Lektionen dazu'):(EN?'Lesson on this':'Lektion dazu')}</h3>${rel.map(l=>`<button class="lnk" data-les="${l.id}"><span>${EN?'Lesson':'Lektion'} ${LES.indexOf(l)+1} · ${l.t}</span><span aria-hidden="true">›</span></button>`).join('')}</div>`;
   art.innerHTML=h;$('#top-list').hidden=true;art.hidden=false;

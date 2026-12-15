@@ -188,9 +188,11 @@ function fly(p,t,instant){if(instant){camera.position.copy(p);controls.target.co
 function stepFly(now){const k=clamp((now-fl.s)/fl.d,0,1),e=k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;camera.position.lerpVectors(fl.p0,fl.p1,e);controls.target.lerpVectors(fl.t0,fl.t1,e);if(k>=1)fl=null;}
 let curView='over',userMoved=false,viewOv={};
 const FC=new THREE.PerspectiveCamera(),fv=V3(0,0,0);
-function fitDist(t,dir,top){
+/* box [x0,z0,x1,z1]: the part of the ground to fit (a view's box, else the scene's fitB [half width, half depth], else the whole slab) */
+function fitDist(t,dir,top,box){
   FC.fov=camera.fov;FC.aspect=camera.aspect;FC.near=0.1;FC.far=2000;FC.updateProjectionMatrix();
-  const P=[];for(const x of [-XW,XW])for(const z of [-ZW,ZW])for(const y of [-0.3,top*EX])P.push(V3(x,y,z));
+  const fb=SCE[SCN]&&SCE[SCN].fitB,B=box||(fb?[-fb[0],-fb[1],fb[0],fb[1]]:[-XW,-ZW,XW,ZW]);
+  const P=[];for(const x of [B[0],B[2]])for(const z of [B[1],B[3]])for(const y of [-0.3,top*EX])P.push(V3(x,y,z));
   const W=Math.max(1,stage.clientWidth),H=Math.max(1,stage.clientHeight),mx=1-2*14/W,yt=1-2*Math.min(84,H*0.16)/H,yb=-1+2*Math.min(70,H*0.14)/H;
   let lo=2,hi=400;
   for(let i=0;i<26;i++){const d=(lo+hi)/2;FC.position.copy(t).addScaledVector(dir,d);FC.lookAt(t);FC.updateMatrixWorld();
@@ -213,7 +215,7 @@ function viewCam(V){
     const bi=H?clamp(botInset()/H,0,0.45):0,ty=Math.min(ph*0.47+(f-bi)*d*tn,(1-2*bi)*d*tn-0.03*ph);
     t=V3(S.ox+sm*S.r[0],ty,S.oz+sm*S.r[1]);p=t.clone().add(V3(S.e[0]*d,d*0.16,S.e[1]*d));}
   else{const k=camera.aspect<0.8?1.6:camera.aspect<1.25?1.25:1;t=V3(V.c[0],V.c[1]*EX,V.c[2]);
-    if(V.fit){const dir=V3(V.o[0],V.o[1],V.o[2]).normalize();p=t.clone().addScaledVector(dir,fitDist(t,dir,V.fit));}
+    if(V.fit){const dir=V3(V.o[0],V.o[1],V.o[2]).normalize();p=t.clone().addScaledVector(dir,fitDist(t,dir,V.fit,V.box));}
     else p=t.clone().add(V3(V.o[0]*k,V.o[1]*k,V.o[2]*k));}
   return [p,t];
 }

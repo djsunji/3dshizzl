@@ -202,8 +202,9 @@ function renderVol(now){
   renderer.setRenderTarget(null);renderer.render(sComp,qCam);renderer.render(sDep,qCam);
   camera.layers.mask=10;renderer.render(scene,camera);camera.layers.set(0);
 }
+/* a scene with noVol (the world map) has no cloud volume: render it like the simple clouds */
 function renderAll(now){
-  if(VOL.on){if(VOL.live||VJ.on){if(VJ.on||VOL.dirty)vJobStep(VOL.slice);}else if(VOL.dirty)vUpdate(true);else if(VOL.ldirty&&now>VOL.lt)vUpdate(false);renderVol(now);}
+  if(VOL.on&&!SCE[SCN].noVol){if(VOL.live||VJ.on){if(VJ.on||VOL.dirty)vJobStep(VOL.slice);}else if(VOL.dirty)vUpdate(true);else if(VOL.ldirty&&now>VOL.lt)vUpdate(false);renderVol(now);}
   else{renderer.autoClear=true;camera.layers.mask=11;renderer.render(scene,camera);}
 }
 function vPerf(ms){

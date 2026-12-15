@@ -8,7 +8,9 @@ Object.assign(LBL_EN,{'Auge':'Eye','Augenwand':'Eyewall','Äussere Augenwand':'O
  'Gewitterhaufen in der Welle':'Thunderstorm clusters in the wave','Passat-Cumulus':'Trade wind cumulus','Einströmen am Boden':'Inflow near the surface',
  'Aufsteigen in der Augenwand':'Rising in the eyewall','Ausfluss in der Höhe':'Outflow aloft','Absinken im Auge, warmer Kern':'Sinking in the eye, warm core',
  'Absinken weit draussen':'Sinking far out','Gefährlicher Halbkreis':'Dangerous semicircle','Sturmflut':'Storm surge','Kalte Spur':'Cold wake','Meer':'Sea',
- 'Kerndruck':'Central pressure','Küste':'Coast','Landfall':'Landfall'});
+ 'Kerndruck':'Central pressure','Küste':'Coast','Landfall':'Landfall','Schwere Turbulenz in der Augenwand':'Severe turbulence in the eyewall',
+ 'Turbulenz in den Spiralbändern':'Turbulence in the rainbands','Vereisung zwischen 0 °C und −20 °C':'Icing between 0 °C and −20 °C',
+ 'Nullgradgrenze ≈ FL160':'Freezing level ≈ FL160','Böen und Windscherung':'Gusts and wind shear'});
 const KM=40,ku=k=>k/KM,TAU=6.2832;
 /* intensity over the days: maximum wind (kt), central pressure (hPa), radius of maximum wind (km), shape of the wind profile */
 const VK=[[0,25],[1.5,30],[2.6,42],[3.5,60],[4,70],[5,115],[6,145],[6.4,140],[6.9,112],[7.5,125],[8,120],[8.3,85],[8.8,50],[9.4,30],[10,20]],
@@ -53,7 +55,7 @@ const isLand=(x,z)=>hCoast(S0.pz+z)>S0.px+x;
 const reAt=(R,y)=>ku(R)*(1+0.8*Math.pow(clamp(y/12,0,1.4),1.6));
 const shY=(y,top)=>0.62+0.38*clamp(y/top,0,1);
 
-let G=null,PEW=null,PEF,PBD,PST,PCD,PCI,PPR,PCU,EJ,EF,BJ,HT,PR,PRP,CDOG,CIG,CUG,sstM=null,isoL,windM=[],windL=[],trkP,trkF,trkM,eyeArr;
+let HZ=null,HZM={},G=null,PEW=null,PEF,PBD,PST,PCD,PCI,PPR,PCU,EJ,EF,BJ,HT,PR,PRP,CDOG,CIG,CUG,sstM=null,isoL,windM=[],windL=[],trkP,trkF,trkM,eyeArr;
 const LB={},FP=[];let lastG=-9,lastGT=0,lastS=-9,lastST=0,nF=0,fEnd=0;
 const NA=64,NL=19,NB=4,NE=64,BETA=0.31,NW=96;
 
@@ -95,7 +97,7 @@ const bands=(PB,PS,s,rot)=>{
       /* stratiform rain beside the cells */
       if(tb>6)for(let m=0;m<2;m++){const o=(m?1:-1)*(0.35+0.3*BJ[q+3]);PS.add(x+cx*o,5.4+1.6*BJ[q+4],z+cz*o,0.5*ff+0.1,0.7,0.42*ff+0.08,0.9,ph+1.5708);}
       if(tb>9&&FP.length<48&&(e&3)===0)FP.push([x,tb*0.55,z]);
-      if(b===1&&!bandAt&&sv>0.45)bandAt=[x,4.5,z];}}
+      if(b===0&&!bandAt&&sv>0.7)bandAt=[x,4.5,z];}}
 };
 const cdo=(P,s,rot)=>{
   const Rc=ku(s.rcdo),top=s.top,on=smooth(0.2,0.55,s.org);if(Rc<0.2||on<0.02)return;
@@ -216,9 +218,9 @@ const labels=s=>{
   LB.hot.p.set(Math.cos(HT[0]*TAU+s.t*2.2)*reAt(s.r1,s.top),s.top+1.2,-Math.sin(HT[0]*TAU+s.t*2.2)*reAt(s.r1,s.top));
   if(preAt)LB.pre.p.set(preAt[0],preAt[1],preAt[2]);
   {const r=Math.max(ku(s.rcan)*1.25,6);LB.cu.p.set(-r*0.55,1.8,r*0.5);}
-  {const a=0.08,r=5.5;LB.in.p.set(Math.cos(a)*r,0.7,-Math.sin(a)*r);}
+  {const a=0.08,r=3.8;LB.in.p.set(Math.cos(a)*r,0.7,-Math.sin(a)*r);}
   {const a=Math.PI-0.25,r=reAt(s.w1>0.15?s.r1:s.re,6)+0.3;LB.up.p.set(Math.cos(a)*r,6,-Math.sin(a)*r);}
-  {const a=0.5,r=Math.max(4,ku(s.rcan)*0.6);LB.out.p.set(Math.cos(a)*r,s.top-0.6,-Math.sin(a)*r);}
+  {const a=0.3,r=clamp(ku(s.rcan)*0.6,3,3.8);LB.out.p.set(Math.cos(a)*r,s.top-0.6,-Math.sin(a)*r);}
   LB.sink.p.set(0,7,0);{const r=Math.min(Math.max(ku(s.rcan)*1.02,5),10.5),a=2.6;LB.sinkO.p.set(Math.cos(a)*r,7,-Math.sin(a)*r);}
   {const Z=-1.1,X=hCoast(Z);LB.surge.p.set(X-s.px,0.2,Z-s.pz);const m=Math.round(s.surge*5);const t=EN?`Storm surge up to ${Math.max(1,m)} m`:`Sturmflut bis ${Math.max(1,m)} m`;if(LB.surge.el.textContent!==t){LB.surge.el.textContent=t;LB.surge.w=0;}}
   {const x=-s.ux*5+s.rx*0.9,z=-s.uz*5+s.rz*0.9;LB.wake.p.set(x,0.12,z);const d=Math.round((29.2-sstAt(x,z))*2)/2;const t=EN?`Cold wake · ${fmt(-d,1)} °C`:`Kalte Spur · ${fmt(-d,1)} °C`;if(LB.wake.el.textContent!==t){LB.wake.el.textContent=t;LB.wake.w=0;}}
@@ -226,12 +228,33 @@ const labels=s=>{
   {const p=trk(8);LB.fall.p.set(p[0]-s.px,0.25,p[1]-s.pz);}
 };
 
+/* ---------- hazards for flying, drawn on the cross-section through the eye ---------- */
+/* severe turbulence in the eyewall, lighter turbulence in the rainbands, icing between 0 °C (about 5 km, FL160) and −20 °C (about 8.5 km),
+   gusts and wind shear near the sea under the eyewall; the freezing level lies higher in the warm core of the eye */
+const hzSet=(m,polys)=>{const shapes=[];for(const P of polys)for(const sg of [1,-1]){const sh=new THREE.Shape();P.forEach(([x,y],i)=>i?sh.lineTo(sg*x,y):sh.moveTo(sg*x,y));shapes.push(sh);}
+  m.geometry.dispose();m.geometry=new THREE.ShapeGeometry(shapes);};
+const hazards=s=>{if(!HZ)return;const R=s.w1>0.15?s.r1:s.re,top=s.top-0.8,on=s.org>0.45;HZ.userData.on=on;if(!on)return;
+  const wl=[],wr=[];for(let y=0.3;y<=top+1e-6;y+=0.5){wl.push([reAt(R,y)-0.12,y]);wr.push([reAt(R,y)+0.85,y]);}
+  hzSet(HZM.turb,[wl.concat(wr.reverse())]);
+  const Rin=ku(Math.max(s.re,25))*2.3+0.4,Rout=Math.max(Rin+0.5,ku(s.rbnd));hzSet(HZM.band,[[[Rin,0.5],[Rout,0.5],[Rout,7.5],[Rin,8.5]]]);
+  const i0=reAt(R,5)-0.1,i1=Math.max(reAt(R,8.5)+1,ku(s.rcdo));hzSet(HZM.ice,[[[i0,5],[i1,5],[i1,8.5],[reAt(R,8.5)-0.1,8.5]]]);
+  const g0=ku(s.rm)*0.55,g1=ku(s.rm)*3.2;hzSet(HZM.gust,[[[g0,0.02],[g1,0.02],[g1,1.3],[g0,1.3]]]);
+  {const Rc=Math.max(ku(s.rcan),3),re=reAt(R,5),P=[];for(let k=0;k<=60;k++){const x=k/60*Rc;P.push([x,5+0.9*(1-smooth(re*0.6,re*1.1,x))]);}
+   const Q=P.map(([x,y])=>[x,y-0.08]).concat(P.slice().reverse().map(([x,y])=>[x,y+0.08]));const sh=new THREE.Shape();Q.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));
+   const sh2=new THREE.Shape();Q.forEach(([x,y],i)=>i?sh2.lineTo(-x,y):sh2.moveTo(-x,y));HZM.frz.geometry.dispose();HZM.frz.geometry=new THREE.ShapeGeometry([sh,sh2]);}
+  LB.hzT.lp=[-(reAt(R,9)+0.55),9];LB.hzB.lp=[Math.min((Rin+Rout)/2,Rin+1.1),3.2];LB.hzI.lp=[(i0+i1)/2+0.6,6.8];LB.hzG.lp=[-(g0+g1)/2,0.65];LB.hzF.lp=[reAt(R,5)+2.6,5.55];};
+/* the zones stand in the plane of the section through the centre, just on the kept side of the cut (like the section lines) */
+const hzPlace=()=>{if(!HZ)return;const m=sec.mode,ok=(m==='ns'||m==='we')&&Math.abs(sec.c)<0.35&&HZ.userData.on;HZ.visible=ok;HZ.userData.vis=ok;if(!ok)return;
+  const we=m==='we',c=sec.c-0.012;HZ.rotation.y=we?Math.PI/2:0;HZ.position.set(we?c:0,0,we?0:c);
+  for(const k of ['hzT','hzB','hzI','hzG','hzF']){const o=LB[k],[x,y]=o.lp||[0,0];if(we)o.p.set(c,y,-x);else o.p.set(x,y,c);}};
+
 const st=(t,de,en,dde,den)=>({t,h:EN?en:de,d:EN?den:dde});
 const HUR={id:'hur',t:tt('Hurrikan','Hurricane'),km:KM,top:18,fib:[11,14.5],exr:[0.1,0.6],ex:0.3,v0:'hur',keep:['hgr'],flash:[0,0,0,0],
  layers:[[tt('Wirbelsturm','Tropical cyclone'),[['hcl',tt('Wolken','Clouds'),tt('Augenwand, Spiralbänder, CDO, Cirrusschirm','Eyewall, rainbands, CDO, cirrus canopy'),'hurrikan','#e4e9ee',true,true],
    ['hsec',tt('Ein- und Ausströmung','Inflow and outflow'),tt('Einströmen am Boden, Aufsteigen, Ausfluss oben','Inflow at the surface, rising, outflow aloft'),'hurrikan','#ff6b35'],
    ['hwind',tt('Windradien 34, 50, 64 kt','Wind radii 34, 50, 64 kt'),tt('Rechts der Zugbahn stärker','Stronger to the right of the track'),'hurrikan','#ffd23f',false],
-   ['hiso',tt('Isobaren und Kerndruck','Isobars and central pressure'),tt('Bodendruck alle 4 hPa','Surface pressure every 4 hPa'),'hurrikan','#f4f8ff',false]]],
+   ['hiso',tt('Isobaren und Kerndruck','Isobars and central pressure'),tt('Bodendruck alle 4 hPa','Surface pressure every 4 hPa'),'hurrikan','#f4f8ff',false],
+   ['hgef',tt('Gefahren fürs Fliegen','Hazards for flying'),tt('Im Schnitt: Turbulenz, Vereisung, Böen','In the section: turbulence, icing, gusts'),'hurfliegen','#e4342f',false]]],
   [tt('Meer und Zugbahn','Sea and track'),[['hsst',tt('Meerestemperatur','Sea surface temperature'),tt('Schwelle 26,5 °C, kalte Spur','Threshold 26.5 °C, cold wake'),'hurrikan','#ff8c42',false],
    ['htrk',tt('Zugbahn','Track'),tt('Tage und Stärke nach Saffir-Simpson','Days and Saffir-Simpson strength'),'hurrikan','#ffffff']]],
   [tt('Grundlage','Basics'),[['hgr',tt('Meer und Küste','Sea and coast'),tt('Gischt im Sturm, Sturmflut','Spray in the storm, storm surge'),'hurrikan','#2f93b8'],
@@ -243,7 +266,8 @@ const HUR={id:'hur',t:tt('Hurrikan','Hurricane'),km:KM,top:18,fib:[11,14.5],exr:
   'hur-sat':{t:tt('Satellitenbild','Satellite view'),c:[0,0,0],o:[0,29*K,0.01],fit:0.3,topic:'hurrikan',show:['hcl','hgr','htrk','labels']},
   'hur-wind':{t:tt('Windfeld','Wind field'),c:[0,0,0.8],o:[0,24*K,10*K],fit:1,topic:'hurrikan',show:['hwind','hiso','htrk','hgr','labels']},
   'hur-sst':{t:tt('Meerestemperatur','Sea temperature'),c:[0,0,0.8],o:[0,24*K,10*K],fit:1,topic:'hurrikan',show:['hsst','htrk','hgr','labels']},
-  'hur-land':{t:tt('Landfall und Sturmflut','Landfall and storm surge'),c:[0,0,0],o:[3*K,13*K,10*K],topic:'hurrikan',show:['hwind','hiso','htrk','hgr','labels']}},
+  'hur-land':{t:tt('Landfall und Sturmflut','Landfall and storm surge'),c:[0,0,0],o:[3*K,13*K,10*K],topic:'hurrikan',show:['hwind','hiso','htrk','hgr','labels']},
+  'hur-gef':{t:tt('Gefahren im Schnitt','Hazards in the section'),ex:0.3,zoom:0.9,c:[0,8,0],o:[0,1.4,13],sec:['ns',0],topic:'hurfliegen',show:['hcl','hgef','hgr','hsc','labels']}},
  secs:[['ns',tt('West–Ost-Schnitt, Blick nach Norden','West–east section, looking north')],['we',tt('Nord–Süd-Schnitt, Blick nach Westen','North–south section, looking west')]],
  secC:()=>0,
  shadow:()=>G?[[G.land,G.lb],[G.sea,G.sb]]:[],
@@ -259,9 +283,10 @@ const HUR={id:'hur',t:tt('Hurrikan','Hurricane'),km:KM,top:18,fib:[11,14.5],exr:
    st(8,'Landfall','Landfall','Kategorie 4 an der Küste. Rechts der Zugbahn die stärksten Winde und die höchste Sturmflut.','Category 4 at the coast. The strongest winds and the highest storm surge are to the right of the track.'),
    st(8.8,'Über Land','Over land','Ohne warmes Meer fehlt die Energie, und die Reibung bremst. Der Kerndruck steigt, der Regen bleibt.','Without the warm sea the energy is missing and friction slows the wind. The central pressure rises, the rain remains.'),
    st(10,'Auflösung','Dissipation','Ein Resttief mit Regen, die Wolken zerfallen.','A remnant low with rain, the clouds fall apart.')],
-  apply(t){if(!PEW)return;const s=hstate(t);clouds(s);isobars(s);windRadii(s);track(s);labels(s);eyeArr.visible=s.eye>0.55;},
+  apply(t){if(!PEW)return;const s=hstate(t);clouds(s);isobars(s);windRadii(s);track(s);labels(s);hazards(s);hzPlace();eyeArr.visible=s.eye>0.55;},
   cap(t,i){const s=S0;return `<b>${EN?'Day':'Tag'} ${fmt(t,1)} · ${HUR.tl.stages[i].h}</b> ${catT(s.cat)} · ${Math.round(s.v)} kt · ${Math.round(s.pc)} hPa`;},
   when:t=>(EN?'Day ':'Tag ')+(Math.abs(t-Math.round(t))<0.05?String(Math.round(t)):fmt(t,1))},
+ dbg:{hurS:S0,hurRad:()=>{const s=S0,out={};for(const [nm,cs] of [['r',1],['l',-1]])out[nm]=[34,50,64].map(T=>{const V=r=>vSym(r)+s.c*cs*Math.min(1,r/s.rm);if(V(s.rm)<=T)return 0;let lo=s.rm,hi=1600;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(V(m)>T)lo=m;else hi=m;}return Math.round(lo);});return out;}},
  build(){
   seed=4242;const R=n=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=rnd();return a;};
   EJ=R(2*NA*NL*4);EF=R(300*5);BJ=R(NB*NE*6);HT=R(16);PR=R(64);
@@ -281,7 +306,7 @@ const HUR={id:'hur',t:tt('Hurrikan','Hurricane'),km:KM,top:18,fib:[11,14.5],exr:
    sstM=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,clippingPlanes:DOMAIN}));sstM.position.y=0.02;L.hsst.g.add(sstM);tag(sstM,'hurrikan',true);}
   /* isobars and central pressure */
   isoL=new THREE.LineSegments(geoFrom(new Float32Array(34*240*3)),mLine('#f4f8ff',0.8));isoL.frustumCulled=false;L.hiso.g.add(isoL);
-  LB.iso=[1004,1000,990,980,970,960,950,940,930].map(P=>{const o=addLabel(`${P} hPa`,[0,0,0],'hiso','hurrikan',2,'v');o.P=P;o.r=0;o.vf=()=>o.r>0.15&&o.r<ZW;return o;});
+  LB.iso=[1004,1000,992,980,968,960,948,940,928].map(P=>{const o=addLabel(`${P} hPa`,[0,0,0],'hiso','hurrikan',2,'v');o.P=P;o.r=0;o.vf=()=>o.r>0.15&&o.r<ZW;return o;});
   LB.core=addLabel('Kerndruck',[0,0.4,0],'hiso','hurrikan',1,'v');
   /* wind radii: filled areas with an outline */
   ['#ffd23f','#ff8c42','#e4342f'].forEach((c,k)=>{const n=NW+2,pos=new Float32Array(n*3),idx=[];for(let j=0;j<NW;j++)idx.push(0,j+1,j+2);
@@ -322,10 +347,16 @@ const HUR={id:'hur',t:tt('Hurrikan','Hurricane'),km:KM,top:18,fib:[11,14.5],exr:
       const vx=dr*c-p.rd*df*sn,vz=-dr*sn-p.rd*df*c;p.tx=p.x-vx*0.6;p.tz=p.z-vz*0.6;p.ty=p.y-dy*0.5;
       const C=COL[p.ph];p.r=C[0];p.g=C[1];p.b=C[2];p.a=0.9*smooth(0.12,0.45,s.org);});
   eyeArr=new THREE.Group();L.hsec.g.add(eyeArr);vArrow(0,0,13,3,'#3a86ff',eyeArr,'hurrikan',0.06);
+  /* hazards on the section */
+  HZ=new THREE.Group();L.hgef.g.add(HZ);
+  const zm=(k,c,o,ro)=>{const m=new THREE.Mesh(new THREE.BufferGeometry(),mBasic(c,o,{depthWrite:false,depthTest:false}));m.renderOrder=ro;m.frustumCulled=false;HZ.add(m);tag(m,'hurfliegen',true);HZM[k]=m;};
+  zm('band','#e4342f',0.22,5);zm('ice','#5fc8ff',0.32,6);zm('turb','#e4342f',0.36,7);zm('gust','#ff8c42',0.4,8);zm('frz','#ffffff',0.85,9);
+  const hl=(k,t)=>{const o=addLabel(t,[0,0,0],'hgef','hurfliegen',1);o.vf=()=>!!HZ.userData.vis;LB[k]=o;};
+  hl('hzT','Schwere Turbulenz in der Augenwand');hl('hzB','Turbulenz in den Spiralbändern');hl('hzI','Vereisung zwischen 0 °C und −20 °C');hl('hzG','Böen und Windscherung');hl('hzF','Nullgradgrenze ≈ FL160');
   this.scaleObj=sceneScale('hsc',[50,100,180,240,300,390,450,530],18,-XW+0.6,-ZW+0.6);
  },
  frame(dt,now){
-  if(!G||S0.t<0)return;
+  if(!G||S0.t<0)return;hzPlace();
   if(S0.t!==lastG&&(!TL.play||now-lastGT>90)){paint();lastG=S0.t;lastGT=now;}
   if(L.hsst.on&&S0.t!==lastS&&(!TL.play||now-lastST>160)){paintSST();lastS=S0.t;lastST=now;}
   /* lightning in the rain bands, and in the eyewall while the storm deepens rapidly */
