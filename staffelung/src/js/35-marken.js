@@ -4,10 +4,22 @@
 
 /* ---------- Bänder ---------- */
 const dashTex = (() => { const c = canvasTex(64, 8), g = c.g; g.clearRect(0, 0, 64, 8); g.fillStyle = '#fff'; g.fillRect(0, 0, 40, 8); c.t.wrapS = T.RepeatWrapping; c.t.needsUpdate = true; return c.t; })();
-// Band in der Waagrechten: Mitte, Richtung und Länge setzt setBand; dash = gestrichelt
+// Band mit weichen Rändern, hellem Saum und Pfeilen, die in Flugrichtung wandern (offset in der Bildschleife)
+const flowTex = (() => {
+  const W = 128, H = 64, c = canvasTex(W, H), g = c.g, img = g.createImageData(W, H), d = img.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = Math.abs((y + 0.5) / H - 0.5) * 2, u = x / W;
+    const body = 0.42 * (1 - smooth(v, 0.78, 1)), rim = 0.55 * Math.exp(-Math.pow((v - 0.8) / 0.09, 2));
+    const chev = (u + v * 0.22) % 1, arr = v < 0.62 ? 0.5 * smooth(chev, 0.5, 0.56) * (1 - smooth(chev, 0.64, 0.7)) : 0;
+    const a = clamp(body + rim + arr, 0, 1), i = (y * W + x) * 4; d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = Math.round(a * 255);
+  }
+  g.putImageData(img, 0, 0); c.t.wrapS = T.RepeatWrapping; c.t.needsUpdate = true; return c.t;
+})();
+const FLOW = [];
+// Band in der Waagrechten: Mitte, Richtung und Länge setzt setBand; dash = gestrichelt, sonst mit Pfeilen
 function band(col, op, dash) {
-  const g = group(WORLD), m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: lin(col), transparent: true, opacity: op, depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false }));
-  if (dash) { m.material.map = dashTex.clone(); m.material.map.needsUpdate = true; }
+  const g = group(WORLD), m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: lin(col), transparent: true, opacity: dash ? op : Math.min(1, op * 1.6), depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false }));
+  m.material.map = (dash ? dashTex : flowTex).clone(); m.material.map.needsUpdate = true; if (!dash) FLOW.push(m.material.map);
   m.rotation.x = -Math.PI / 2; g.add(m); g.visible = false; g.userData = { m, dash }; return g;
 }
 // Breite eines Bandes, das aus dem aktuellen Blick etwa px Bildpunkte breit sein soll
@@ -20,7 +32,7 @@ function setBand(b, a, c, px, col) {
   // Breite nach dem Punkt des Bandes, der der Kamera am nächsten ist
   const cp = camera.position, u = clamp(((cp.x - _ba.x) * dx + (cp.z - _ba.z) * dz) / (L * L), 0, 1);
   const w = pxW(V(_ba.x + dx * u, b.position.y, _ba.z + dz * u), px || 6); b.scale.set(L, 1, w); b.visible = true;
-  if (b.userData.dash) b.userData.m.material.map.repeat.set(L / Math.max(w * 6, 400), 1);
+  b.userData.m.material.map.repeat.set(L / Math.max(w * (b.userData.dash ? 6 : 4), b.userData.dash ? 400 : 20), 1);
   if (col) b.userData.m.material.color.copy(lin(col));
 }
 
@@ -85,8 +97,8 @@ const CELL = (() => {
   const B = [], R0 = 8 * NM, top = Y(45000);
   for (let i = 0; i < 520; i++) {
     const u = rnd(), h = YD + (top - YD) * Math.pow(u, 0.8), anv = smooth(h, top - 2500, top);
-    const rad = R0 * (0.7 + 0.2 * Math.sin(u * 7)) * (1 + anv * 0.8), a = rnd() * TAU, q = Math.sqrt(rnd()) * rad;
-    B.push({ x: Math.cos(a) * q, y: h - anv * 600, z: Math.sin(a) * q * 0.9, r: 2200 + rnd() * 2600 + anv * 1600 });
+    const rad = R0 * (0.7 + 0.2 * Math.sin(u * 7)) * (1 + anv * 0.3), a = rnd() * TAU, q = Math.sqrt(rnd()) * rad;
+    B.push({ x: Math.cos(a) * q, y: h - anv * 600, z: Math.sin(a) * q * 0.9, r: 2200 + rnd() * 2600 + anv * 800 });
   }
   const mat = new T.MeshLambertMaterial({ color: 0xffffff, emissive: lin('#6a7b94'), emissiveIntensity: 0.4 });
   const im = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), mat, B.length), m4 = new T.Matrix4(), q = new T.Quaternion();

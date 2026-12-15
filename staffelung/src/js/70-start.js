@@ -355,9 +355,10 @@ function tick(now) {
   placeAll();
   // Sonne, Himmel und Dunst mit der Kamera
   SKY.position.copy(camera.position); SUN.position.copy(camera.position).addScaledVector(SUN_DIR, 150000);
-  const cd = camera.position.distanceTo(controls.target); scene.fog.near = Math.max(40000, cd * 1.2); scene.fog.far = Math.max(170000, cd * 3.5);
+  const cd = camera.position.distanceTo(controls.target); scene.fog.near = Math.max(40000, cd * 1.2); scene.fog.far = Math.max(170000, cd * 3.5); CLOUD_U.fogC.value.copy(scene.fog.color); CLOUD_U.fogN.value = scene.fog.near; CLOUD_U.fogF.value = scene.fog.far;
   if (A321 && A321.fans && OWN.model && OWN.model.visible) { fanA += dt * 31; for (const f of A321.fans) f.set(fanA); }
   lodSlots();
+  for (const t of FLOW) t.offset.x = (t.offset.x - dt * 0.6) % 1;   // Pfeile wandern
   if (now - lastUi > 200 || uiDirty) {
     lastUi = now; uiDirty = false;
     const hh = hudHtml(cur); if (hudTab._h !== hh) { hudTab._h = hh; hudTab.innerHTML = hh; } hudTab.hidden = !hh;

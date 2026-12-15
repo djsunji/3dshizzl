@@ -70,7 +70,7 @@ themeHooks.push(d => { SUN.material.color.set(d ? 0x8fa3c8 : 0xfff4d8); SUN.mate
 const YD = Y(21000), CLOUD_W = 1200000, CLOUD_N = 128;   // Decke 1200 km breit (für den Nordatlantik), Muster alle 9,4 km wiederholt
 // Wolkendecke: Höhenfeld aus «Billow»-Rauschen (runde Kuppen, scharfe Falten), mit Licht und Schatten aus der Sonnenrichtung gemalt
 const CLOUD_T = (() => {
-  const N = 512, c = canvasTex(N, N), g = c.g, H = new Float32Array(N * N);
+  const N = 512, H = new Float32Array(N * N);
   let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
   for (const [k, a, bil] of [[3, 0.42, 0], [6, 0.3, 1], [12, 0.17, 1], [24, 0.085, 1], [48, 0.03, 1], [96, 0.01, 0]]) {
     const L = new Float32Array(k * k); for (let i = 0; i < k * k; i++) L[i] = rnd();
@@ -89,7 +89,7 @@ const CLOUD_T = (() => {
   for (let i = 0; i < H.length; i++) H[i] = (H[i] - lo) / (hi - lo);
   // Sonnenrichtung im Bild: Spalte = +x, Zeile = +z
   const lx = SUN_DIR.x, lz = SUN_DIR.z, ll = Math.hypot(lx, lz), dx = Math.round(lx / ll * 3), dz = Math.round(lz / ll * 3);
-  const img = g.createImageData(N, N), d = img.data, at = (x, y) => H[((y + N) % N) * N + (x + N) % N];
+  const d = new Uint8Array(N * N * 4), at = (x, y) => H[((y + N) % N) * N + (x + N) % N];
   const top = [255, 255, 255], sh = [150, 170, 196], deep = [112, 132, 160];
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const h = at(x, y), sl = (at(x + dx, y + dz) - at(x - dx, y - dz)) * 5.5;         // zur Sonne hin ansteigend = beleuchtet
@@ -97,17 +97,16 @@ const CLOUD_T = (() => {
     const low = smooth(h, 0.05, 0.4);
     const i = (y * N + x) * 4;
     for (let j = 0; j < 3; j++) { const v0 = deep[j] + (sh[j] - deep[j]) * low; d[i + j] = Math.min(255, v0 + (top[j] - v0) * Math.min(1, b)); }
-    d[i + 3] = 255;
+    d[i + 3] = Math.round(h * 255);                                                      // Höhe im Alphakanal: daraus die Lücken
   }
-  g.putImageData(img, 0, 0);
-  c.t.wrapS = c.t.wrapT = T.RepeatWrapping; c.t.repeat.set(CLOUD_N, CLOUD_N); c.t.needsUpdate = true; return c.t;
+  const t = new T.DataTexture(d, N, N, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
 })();
-const CLOUDS = mesh(new T.PlaneGeometry(CLOUD_W, CLOUD_W), new T.MeshBasicMaterial({ map: CLOUD_T, color: 0xffffff }), WORLD, [0, YD, 0], [-Math.PI / 2, 0, 0]);
-// Zweite Lage mit grossen, weichen Flecken: bricht das Wiederholen des Musters, wenn man von weit oben schaut
-const CLOUD_V = (() => {
-  const N = 256, c = canvasTex(N, N), g = c.g, img = g.createImageData(N, N), d = img.data, H = new Float32Array(N * N);
+// Bedeckung im Grossen (wiederholt sich erst nach 200 km): wo sie hoch ist, schliesst sich die Decke, sonst reisst sie auf
+const COVER_T = (() => {
+  const N = 256, H = new Float32Array(N * N), d = new Uint8Array(N * N * 4);
   let sd = 29; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-  for (const [k, a] of [[4, 0.55], [8, 0.3], [16, 0.15]]) {
+  for (const [k, a] of [[4, 0.5], [8, 0.28], [16, 0.14], [32, 0.08]]) {
     const L = new Float32Array(k * k); for (let i = 0; i < k * k; i++) L[i] = rnd(); const s = N / k;
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const fx = x / s, fy = y / s, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, ux = tx * tx * (3 - 2 * tx), uy = ty * ty * (3 - 2 * ty);
@@ -115,12 +114,61 @@ const CLOUD_V = (() => {
       H[y * N + x] += ((q(x0, y0) * (1 - ux) + q(x0 + 1, y0) * ux) * (1 - uy) + (q(x0, y0 + 1) * (1 - ux) + q(x0 + 1, y0 + 1) * ux) * uy) * a;
     }
   }
-  for (let i = 0; i < N * N; i++) { const v = smooth(H[i], 0.35, 0.75); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v > 0.5 ? 255 : 170; d[i * 4 + 3] = Math.round(255 * Math.abs(v - 0.5) * 0.55); }
-  g.putImageData(img, 0, 0); c.t.wrapS = c.t.wrapT = T.RepeatWrapping; c.t.repeat.set(6, 6); c.t.needsUpdate = true;
-  return mesh(new T.PlaneGeometry(CLOUD_W, CLOUD_W), new T.MeshBasicMaterial({ map: c.t, transparent: true, depthWrite: false, color: 0xffffff }), WORLD, [0, YD + 25, 0], [-Math.PI / 2, 0, 0]);
+  let lo = 9, hi = -9; for (const v of H) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  for (let i = 0; i < N * N; i++) { const v = Math.round((H[i] - lo) / (hi - lo) * 255); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; }
+  const t = new T.DataTexture(d, N, N, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return t;
 })();
-themeHooks.push(d => { CLOUD_V.material.color.set(d ? 0x56627a : 0xffffff); CLOUD_V.material.opacity = d ? 0.5 : 1; });
-themeHooks.push(d => { CLOUDS.material.color.set(d ? 0x2a3447 : 0xf4f7fb); });
+// Wolkendecke als eigener Shader: Farbe und Höhe aus CLOUD_T (alle 9,4 km), Lücken nach Höhe und Bedeckung, Dunst nach Abstand
+const CLOUD_U = { map: { value: CLOUD_T }, cov: { value: COVER_T }, rep: { value: CLOUD_N }, crep: { value: CLOUD_W / 210000 }, off: { value: new T.Vector2() },
+  tint: { value: new T.Color(1, 1, 1) }, fogC: { value: new T.Color() }, fogN: { value: 40000 }, fogF: { value: 170000 } };
+const CLOUDS = mesh(new T.PlaneGeometry(CLOUD_W, CLOUD_W), new T.ShaderMaterial({
+  uniforms: CLOUD_U, transparent: true, depthWrite: false, fog: false, extensions: { derivatives: true },
+  vertexShader: `#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec2 vUv; varying vec3 vW;
+void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;
+#include <logdepthbuf_vertex>
+}`,
+  fragmentShader: `uniform sampler2D map, cov; uniform float rep, crep, fogN, fogF; uniform vec2 off; uniform vec3 tint, fogC;
+#include <common>
+#include <logdepthbuf_pars_fragment>
+varying vec2 vUv; varying vec3 vW;
+void main() {
+#include <logdepthbuf_fragment>
+  vec4 c = texture2D(map, vUv * rep + off);
+  // zweite, gedrehte Lage in anderem Massstab: so wiederholt sich das Muster nicht mehr sichtbar
+  vec4 c2 = texture2D(map, mat2(0.8, -0.6, 0.6, 0.8) * (vUv * rep + off) * 0.31 + 0.37);
+  float h = mix(c.a, c2.a, 0.45);
+  float cv = mix(texture2D(cov, vUv * crep + off / rep * crep).r, texture2D(cov, mat2(0.6, 0.8, -0.8, 0.6) * vUv * crep * 6.3 + 0.21).r, 0.4);
+  float thr = mix(0.6, 0.1, smoothstep(0.28, 0.72, cv));
+  float a = smoothstep(thr - 0.06, thr + 0.08, h);
+  vec3 col = pow(mix(c.rgb, c2.rgb, 0.35), vec3(2.2)) * tint * mix(0.76, 1.0, smoothstep(thr, thr + 0.28, h));
+  // aus der Ferne ist das Muster kleiner als ein Bildpunkt: dort nur noch die Bedeckung, weich
+  float k = smoothstep(0.03, 0.2, length(fwidth(vUv * rep)));
+  a = mix(a, smoothstep(0.3, 0.62, cv), k); col = mix(col, 0.86 * tint, k);
+  float f = smoothstep(fogN, fogF, distance(vW, cameraPosition));
+  col = mix(col, fogC, f); a = mix(a, 1.0, f * f);
+  gl_FragColor = linearToOutputTexel(vec4(col, a));
+}`,
+}), WORLD, [0, YD, 0], [-Math.PI / 2, 0, 0]);
+CLOUDS.renderOrder = -5;
+themeHooks.push(d => { CLOUD_U.tint.value.set(d ? 0x2a3447 : 0xf4f7fb).convertSRGBToLinear(); });
+// Meer: tief unten unter der aufgerissenen Decke, mit dem Himmel als Spiegelbild und leichten Wellen
+const OCEAN = (() => {
+  const N = 256, d = new Uint8Array(N * N * 4);
+  let sd = 41; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const W = []; for (let i = 0; i < 24; i++) W.push([rnd() * TAU, 2 + Math.floor(rnd() * 14), rnd() * TAU, 0.3 + rnd()]);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let nx = 0, ny = 0;
+    for (const [a, k, ph, s] of W) { const kx = Math.round(Math.cos(a) * k), ky = Math.round(Math.sin(a) * k), q = TAU * (kx * x + ky * y) / N + ph, c = Math.cos(q) * s / Math.max(1, Math.hypot(kx, ky)) * 6; nx += kx * c / N * 4; ny += ky * c / N * 4; }
+    const i = (y * N + x) * 4; d[i] = clamp(128 + nx * 60, 0, 255); d[i + 1] = clamp(128 + ny * 60, 0, 255); d[i + 2] = 255; d[i + 3] = 255;
+  }
+  const t = new T.DataTexture(d, N, N, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(600, 600); t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+  const m = mesh(new T.PlaneGeometry(CLOUD_W * 2, CLOUD_W * 2), new T.MeshStandardMaterial({ color: lin('#0b3554'), roughness: 0.22, metalness: 0.05, normalMap: t, normalScale: new T.Vector2(0.35, 0.35), envMapIntensity: 0.9 }), WORLD, [0, Y(0), 0], [-Math.PI / 2, 0, 0]);
+  m.renderOrder = -6;
+  themeHooks.push(dk => { m.material.color.copy(lin(dk ? '#04121f' : '#0b3554')); });
+  return m;
+})();
 // Quellwolken: Haufen aus Kugeln (eine Instanz je Kugel); im Höhenmesser-Teil ziehen sie mit der Decke unter den Flugzeugen durch
 const TOWERS = (() => {
   let sd = 5; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
@@ -148,7 +196,7 @@ const TOWERS = (() => {
   themeHooks.push(d => { mat.color.set(d ? 0x4a5873 : 0xffffff); mat.emissive.copy(lin(d ? '#141c2c' : '#7088a8')); });
   return { im, place, n: B.length };
 })();
-function cloudShift(s) { CLOUD_T.offset.x = (s / (CLOUD_W / CLOUD_N)) % 1; TOWERS.place(Math.round(s)); PLATE_U.goff.value = s; }
+function cloudShift(s) { CLOUD_U.off.value.x = (s / (CLOUD_W / CLOUD_N)) % 1; TOWERS.place(Math.round(s)); PLATE_U.goff.value = s; }
 
 /* ---------- Flugflächen ---------- */
 const FLS = []; for (let f = 320; f <= 380; f += 10) FLS.push(f);

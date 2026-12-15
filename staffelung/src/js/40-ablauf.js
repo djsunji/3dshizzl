@@ -52,16 +52,16 @@ function placeLong() {
     setPlate(360, 'W', true); setPlate(350, 'E', true); setPlate(340, 'W');
     // Fenster ±10 min um das Kreuzen: die Strecke, die das eigene Flugzeug darin fliegt
     const xa = R.at(r.ac[0].path, Math.max(0, r.P - 600)).x, xb = R.at(r.ac[0].path, Math.min(r.T, r.P + 600)).x;
-    setBand(WINB, V(xa, Y(35500), 0), V(xb, Y(35500), 0), 10, COL.bad);
+    setBand(WINB, V(xa, Y(35500), 0), V(xb, Y(35500), 0), 16, COL.bad);
     setLabel(WLB, 'No level change through FL350', '10 min before and after passing');
-    if (S.pass && t >= r.P) { setBand(GAPB, P3(tr, -10), P3(own, -10), 5, t >= r.allow ? COL.ok : COL.amber); setLabel(GLB, nm(I.d) + ' apart', 'passed: DME confirms'); }
+    if (S.pass && t >= r.P) { setBand(GAPB, P3(tr, -10), P3(own, -10), 14, t >= r.allow ? COL.ok : COL.amber); setLabel(GLB, nm(I.d) + ' apart', 'passed: DME confirms'); }
     return { k: 'long', r, I, ac };
   }
   const L = I.lead, F = I.fol, vF = r.vF * R.KT;
   platesAt((L.x + F.x) / 2, 0, Math.abs(L.x - F.x) + 50000, 14000);
   setPlate(350, 'E', true); setPlate(360, 'W'); setPlate(340, 'W');
   const col = I.ok ? COL.ok : COL.bad;
-  setBand(GAPB, P3(F, -8), P3(L, -8), 9, col);
+  setBand(GAPB, P3(F, -8), P3(L, -8), 17, col);
   setLabel(GLB, I.req.u === 'NM' ? nm(I.dNm) : mn(I.dMin) + ' · ' + nm(I.dNm), I.ok ? 'separated' : 'less than ' + I.req.v + ' ' + I.req.u);
   GLB.d.style.setProperty('--c', col);
   // Tor beim Minimum vor dem hinteren Flugzeug
@@ -88,7 +88,7 @@ function placeLat() {
     setBand(RAD[i], V(0, Y(35000), 0), e, 3, I.est ? COL.ok : r.okAt === null ? COL.bad : '#ffffff');
   }
   // Abstand der beiden quer gemessen
-  if (I.gap > 0.3) { setBand(GAPB, P3(I.a, 0), V(I.b.x, Y(35000), I.b.z), 5, I.est ? COL.ok : COL.amber); setLabel(GLB, nm(I.gap) + ' apart', I.vert >= 999 ? '1000 ft vertical' : 'same level'); GLB.d.style.setProperty('--c', I.est ? COL.ok : COL.amber); }
+  if (I.gap > 0.3) { setBand(GAPB, P3(I.a, 0), V(I.b.x, Y(35000), I.b.z), 14, I.est ? COL.ok : COL.amber); setLabel(GLB, nm(I.gap) + ' apart', I.vert >= 999 ? '1000 ft vertical' : 'same level'); GLB.d.style.setProperty('--c', I.est ? COL.ok : COL.amber); }
   return { k: 'lat', r, I, ac };
 }
 
@@ -101,7 +101,7 @@ function placeRadar() {
     const col = I.d < I.rmin ? COL.bad : I.d < I.rmin + 2 ? COL.amber : COL.ok;
     PUCK.set(P3(own), I.rmin, col);
     setLabel(PLB, I.rmin + ' NM · ±1000 ft', 'radar separation');
-    setBand(GAPB, P3(own, -20), P3(tr, -20), 4, col); setLabel(GLB, nm(I.d), I.d < I.rmin ? 'less than ' + I.rmin + ' NM' : 'separated'); GLB.d.style.setProperty('--c', col);
+    setBand(GAPB, P3(own, -20), P3(tr, -20), 14, col); setLabel(GLB, nm(I.d), I.d < I.rmin ? 'less than ' + I.rmin + ' NM' : 'separated'); GLB.d.style.setProperty('--c', col);
     const pts = []; for (let k = 0; k <= t; k += 6) { const p = R.at(r.ac[0].path, k); pts.push({ x: p.x, y: Y(35000) - 25, z: p.z }); } setTrail(PATHS[0], pts, 3);
     return { k: 'radar', r, I, ac };
   }
@@ -114,7 +114,7 @@ function placeRadar() {
     setBand(REQB, P3(own, 12), V(gp.x, Y(35000) + 12, 0), 3); setGate(REQG, gp, 90, pxW(gp, 46), pxW(gp, 60), I.vert ? COL.ok : COL.bad);
     setLabel(QLB, 'Procedural: 10 min', '= ' + nm(dq / NM) + ' ahead'); QLB.d.style.setProperty('--c', I.vert ? COL.ok : COL.bad);
   }
-  setBand(GAPB, P3(own, -20), P3(tr, -20), 5, col); setLabel(GLB, nm(I.d), I.vert ? '1000 ft vertical' : I.ok ? 'separated' : 'not separated'); GLB.d.style.setProperty('--c', col);
+  setBand(GAPB, P3(own, -20), P3(tr, -20), 14, col); setLabel(GLB, nm(I.d), I.vert ? '1000 ft vertical' : I.ok ? 'separated' : 'not separated'); GLB.d.style.setProperty('--c', col);
   return { k: 'radar', r, I, ac };
 }
 
@@ -132,7 +132,7 @@ function placeNat() {
     // eigener Track: Abstand zum nächsten Flugzeug davor auf FL350
     if (I.ahead !== null) {
       const d = I.ahead * 60 * R.tas(0.8) * R.KT, L = V(own.x - d, Y(35000), 0);
-      setBand(GAPB, P3(own, -10), V(L.x, Y(35000) - 10, 0), 8, COL.ok); setLabel(GLB, mn(I.ahead) + ' · ' + nm(d / NM), 'Mach number technique'); GLB.d.style.setProperty('--c', COL.ok);
+      setBand(GAPB, P3(own, -10), V(L.x, Y(35000) - 10, 0), 16, COL.ok); setLabel(GLB, mn(I.ahead) + ' · ' + nm(d / NM), 'Mach number technique'); GLB.d.style.setProperty('--c', COL.ok);
     }
     return { k: 'nat', r, I, ac };
   }
@@ -143,7 +143,7 @@ function placeNat() {
     if (S.off > 0.05) { setBand(TRK[1], V(own.x + 20 * NM, Y(35000) - 10, own.z), V(own.x - 60 * NM, Y(35000) - 10, own.z), 3, COL.own); TRK[1].userData.lt = true; TRK[1].userData.lp = V(own.x - 3 * NM, Y(35000), own.z); setLabel(TLB[1], 'SLOP ' + S.off.toFixed(1) + ' NM right', 'your offset'); }
     if (S.slop2) { const z2 = I.tr.z; setBand(TRK[2], V(own.x + 20 * NM, Y(35000) - 10, z2), V(own.x - 60 * NM, Y(35000) - 10, z2), 3, COL.E); TRK[2].userData.lt = false; }
     const col = r.pass > 0.05 ? COL.ok : COL.bad;
-    if (I.d < 25) { setBand(GAPB, P3(own, -5), P3(I.tr, -5), 5, col); setLabel(GLB, nm(I.d), 'apart, ' + nm(I.lat) + ' sideways'); GLB.d.style.setProperty('--c', col); }
+    if (I.d < 25) { setBand(GAPB, P3(own, -5), P3(I.tr, -5), 14, col); setLabel(GLB, nm(I.d), 'apart, ' + nm(I.lat) + ' sideways'); GLB.d.style.setProperty('--c', col); }
     return { k: 'nat', r, I, ac };
   }
   // Gewitter
