@@ -521,6 +521,11 @@ body.ar-body{display:block;overflow:hidden}
 .ar-stage #hint{max-width:calc(100% - 40px);color:#3d4a5c;background:rgba(255,255,255,.72);padding:3px 8px;border-radius:6px}
 .ar-stage #legend{bottom:auto;top:12px;left:auto;right:12px;align-items:flex-end}
 body[data-mode="pof"] .ar-stage #bar{display:none}
+.ar-stage #arOpt{position:absolute;left:12px;bottom:12px;z-index:6;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--ar-border);border-radius:999px;background:var(--ar-glass);color:var(--ar-text);font:600 13px/1 var(--ar-font);cursor:pointer;backdrop-filter:blur(8px)}
+.ar-stage #arOpt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body:not(.ar-opt) .ar-stage #bar{display:none}
+body.ar-opt .ar-stage #bar{bottom:56px}
+body[data-mode="pof"] .ar-stage #arOpt{display:none}
 body:not([data-mode="pof"]) .ar-stage #pofBar{display:none}
 body[data-mode="pof"] .ar-stage #pofBar{display:flex}
 .ar-stage .lbl,.ar-stage .plbl{font-family:var(--ar-font);letter-spacing:.02em}
@@ -535,6 +540,8 @@ body[data-mode="sys"] .ar-side .rpback{display:block}
   .ar-stage #bar,.ar-stage #pofBar{left:6px;right:6px;bottom:6px;gap:4px;flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x}
   .ar-stage #bar .tool,.ar-stage #pofBar .tool{flex:none;padding:4px 6px 5px}
   .ar-stage #legend,.ar-stage #hint{display:none}
+  .ar-stage #arOpt{left:6px;bottom:6px}
+  body.ar-opt .ar-stage #bar{bottom:46px}
 }
 </style>
 </head>
@@ -557,6 +564,7 @@ body[data-mode="sys"] .ar-side .rpback{display:block}
   <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. Click a part for its details, double-click to fly to it.</p>
   <div id="legend" aria-hidden="true"></div>
 
+<button type="button" id="arOpt" aria-expanded="false" aria-controls="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>View options</span></button>
 <div id="bar" role="toolbar" aria-label="Set the view">
   <div class="tool"><span>Fuselage cut</span><div>
     <div class="seg" id="cutSeg"><button type="button" data-c="aus">Off</button><button type="button" data-c="laengs">Lengthwise</button><button type="button" data-c="oben">Top open</button><button type="button" data-c="quer">Cross</button></div>
@@ -926,6 +934,13 @@ window.Rahmen = (function () {
   // System in der Liste gewählt: Erklärung oben zeigen
   var sl = document.getElementById('sysList'), pn = document.querySelector('[data-panel=systems]');
   if (sl && pn) sl.addEventListener('click', function () { setTimeout(function () { pn.scrollTop = 0; }, 0); });
+  // Ansichts-Kästchen im Bild: zuerst versteckt (Dejan 15.12.), Knopf blendet sie ein
+  var opt = document.getElementById('arOpt');
+  if (opt) opt.addEventListener('click', function () {
+    var on = document.body.classList.toggle('ar-opt');
+    opt.setAttribute('aria-expanded', on ? 'true' : 'false');
+    opt.querySelector('span').textContent = on ? 'Hide view options' : 'View options';
+  });
 })();
 </script>
 </body>

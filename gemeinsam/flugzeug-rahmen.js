@@ -97,6 +97,11 @@ body.ar-body{display:block;overflow:hidden}
 .ar-stage #hint{max-width:calc(100% - 40px);color:#3d4a5c;background:rgba(255,255,255,.72);padding:3px 8px;border-radius:6px}
 .ar-stage #legend{bottom:auto;top:12px;left:auto;right:12px;align-items:flex-end}
 body[data-mode="pof"] .ar-stage #bar{display:none}
+.ar-stage #arOpt{position:absolute;left:12px;bottom:12px;z-index:6;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--ar-border);border-radius:999px;background:var(--ar-glass);color:var(--ar-text);font:600 13px/1 var(--ar-font);cursor:pointer;backdrop-filter:blur(8px)}
+.ar-stage #arOpt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body:not(.ar-opt) .ar-stage #bar{display:none}
+body.ar-opt .ar-stage #bar{bottom:56px}
+body[data-mode="pof"] .ar-stage #arOpt{display:none}
 body:not([data-mode="pof"]) .ar-stage #pofBar{display:none}
 body[data-mode="pof"] .ar-stage #pofBar{display:flex}
 .ar-stage .lbl,.ar-stage .plbl{font-family:var(--ar-font);letter-spacing:.02em}
@@ -111,6 +116,8 @@ body[data-mode="sys"] .ar-side .rpback{display:block}
   .ar-stage #bar,.ar-stage #pofBar{left:6px;right:6px;bottom:6px;gap:4px;flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x}
   .ar-stage #bar .tool,.ar-stage #pofBar .tool{flex:none;padding:4px 6px 5px}
   .ar-stage #legend,.ar-stage #hint{display:none}
+  .ar-stage #arOpt{left:6px;bottom:6px}
+  body.ar-opt .ar-stage #bar{bottom:46px}
 }`;
 
 function build(shell, meta) {
@@ -146,7 +153,7 @@ function build(shell, meta) {
     hasPof ? panel('physics', pofPane + '\n' + pofChart + '\n' + pofSliders, true) : '',
     panel('info', '<h3 class="ar-h3">In numbers</h3>\n' + specs + '\n<h3 class="ar-h3">Keys</h3>\n<ul class="ar-intro" style="padding-left:18px"><li>Drag to rotate, scroll or pinch to zoom, right-click to pan</li><li>Click a part for its details, double-click to fly to it</li><li><b>M</b> menu · <b>F</b> full screen</li></ul>\n<h3 class="ar-h3">About the model</h3>\n' + about, true)
   ].join('\n');
-  const stageNew = stage.replace(/^<section id="stage"/, '<main class="ar-stage" id="stage"').replace(/<\/section>$/, '') + '\n' + bar + '\n' + pofBar + '\n</main>';
+  const stageNew = stage.replace(/^<section id="stage"/, '<main class="ar-stage" id="stage"').replace(/<\/section>$/, '') + '\n' + '<button type="button" id="arOpt" aria-expanded="false" aria-controls="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>View options</span></button>' + '\n' + bar + '\n' + pofBar + '\n</main>';
   const headNew = `<header class="ar-head">
   <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
   <div class="ar-title"><h1>${meta.long ? '<span class="lg">' + meta.long + '</span>' : ''}${meta.title}</h1><p>${meta.sub}</p></div><span class="ar-chip" title="${meta.chipTitle || meta.chip}">${meta.chip}</span>
@@ -185,6 +192,13 @@ function build(shell, meta) {
   // System in der Liste gewählt: Erklärung oben zeigen
   var sl = document.getElementById('sysList'), pn = document.querySelector('[data-panel=systems]');
   if (sl && pn) sl.addEventListener('click', function () { setTimeout(function () { pn.scrollTop = 0; }, 0); });
+  // Ansichts-Kästchen im Bild: zuerst versteckt (Dejan 15.12.), Knopf blendet sie ein
+  var opt = document.getElementById('arOpt');
+  if (opt) opt.addEventListener('click', function () {
+    var on = document.body.classList.toggle('ar-opt');
+    opt.setAttribute('aria-expanded', on ? 'true' : 'false');
+    opt.querySelector('span').textContent = on ? 'Hide view options' : 'View options';
+  });
 })();
 </script>
 `;
