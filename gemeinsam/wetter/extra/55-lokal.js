@@ -108,11 +108,11 @@ function demGround(parent,M,opt){
   const base=sceneBase(parent,'#1d1712');base.scale.y=0.05;base.position.y=-0.505;
   if(opt.topic){tag(land,opt.topic);tag(sea,opt.topic);}
   const G={land,sea,lb,sb,lb0:lb.slice(),sb0:sb.slice()};
-  /* foam on the sea: f(x,z) 0..1, streaks along the wind direction a (radians, 0 = east, clockwise towards the south) */
+  /* foam on the sea: f(x,z) 0..1, broad streaks along the wind direction a (radians, 0 = east, clockwise towards the south); the sea mesh is coarse, so no fine detail */
   const FN=new Float32Array(q.count);for(let i=0;i<q.count;i++)FN[i]=hsh(q.getX(i)*3.1,q.getZ(i)*2.7);
   G.foam=(f,a)=>{const B=G.sb,ca=Math.cos(a||0),sa=Math.sin(a||0),W=hexA('#e6eef5');
     for(let i=0;i<q.count;i++){const o=i*3;B[o]=G.sb0[o];B[o+1]=G.sb0[o+1];B[o+2]=G.sb0[o+2];const x=q.getX(i),z=q.getZ(i);if(M.cdAt(x,z)>-0.5)continue;
-      const k=f(x,z);if(k<0.02)continue;const s=vn((x*ca+z*sa)*1.2+7,(-x*sa+z*ca)*7.5),w=k*(0.25+0.75*smooth(0.35,0.85,s))*0.85;
+      const k=f(x,z);if(k<0.02)continue;const s=vn((x*ca+z*sa)*0.35+7,(-x*sa+z*ca)*1.1),w=k*(0.35+0.65*smooth(0.3,0.8,s))*0.55;
       B[o]+=(W[0]-B[o])*w;B[o+1]+=(W[1]-B[o+1])*w;B[o+2]+=(W[2]-B[o+2])*w;}
     reshade(G.sea,G.sb);};
   /* the land colours again, e.g. with more or less snow */

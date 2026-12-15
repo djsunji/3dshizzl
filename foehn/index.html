@@ -539,7 +539,7 @@ document.querySelectorAll('[aria-label],[title]').forEach(e=>{for(const a of ['a
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
-const APP={"id":"foehn","store":"wetter3d-foehn","apps":[{"id":"wettersystem","n":["Wettersystem","Weather system"],"d":["Tief, Hoch, Fronten, Gewitter, Jet und Vereisung","Lows, highs, fronts, thunderstorms, jet and icing"],"c":"#0b5fd0"},{"id":"foehn","n":["Föhn","Foehn"],"d":["Südföhn, Nordföhn, Leewellen und Rotoren über den Alpen","South foehn, north foehn, lee waves and rotors over the Alps"],"c":"#d9622b"},{"id":"hurrikan","n":["Hurrikan","Hurricane"],"d":["Tropischer Wirbelsturm von der Welle bis zum Landfall","Tropical revolving storm from the wave to landfall"],"c":"#b0263f"},{"id":"monsun","n":["Monsun","Monsoon"],"d":["ITCZ, Südwestmonsun, Onset, Pausen und Rückzug","ITCZ, south-west monsoon, onset, breaks and withdrawal"],"c":"#2e7d32"},{"id":"superzelle","n":["Superzelle","Supercell"],"d":["Rotierendes Gewitter mit Mesozyklone, Hagel und Tornado","Rotating thunderstorm with mesocyclone, hail and tornado"],"c":"#5e35b1"},{"id":"polartief","n":["Polartief","Polar low"],"d":["Kaltluftausbruch, Komma-Wolke und Auge über der Barentssee","Cold-air outbreak, comma cloud and eye over the Barents Sea"],"c":"#1e6a96"}],"moved":{}};
+const APP={"id":"foehn","store":"wetter3d-foehn","apps":[{"id":"wettersystem","n":["Wettersystem","Weather system"],"d":["Tief, Hoch, Fronten, Gewitter, Jet und Vereisung","Lows, highs, fronts, thunderstorms, jet and icing"],"c":"#0b5fd0"},{"id":"foehn","n":["Föhn","Foehn"],"d":["Südföhn, Nordföhn, Leewellen und Rotoren über den Alpen","South foehn, north foehn, lee waves and rotors over the Alps"],"c":"#d9622b"},{"id":"mistral","n":["Mistral","Mistral"],"d":["Kalter Nordwind durchs Rhonetal, Tramontane und Genuatief","Cold north wind down the Rhône valley, Tramontane and the Genoa low"],"c":"#3a86ff"},{"id":"hurrikan","n":["Hurrikan","Hurricane"],"d":["Tropischer Wirbelsturm von der Welle bis zum Landfall","Tropical revolving storm from the wave to landfall"],"c":"#b0263f"},{"id":"monsun","n":["Monsun","Monsoon"],"d":["ITCZ, Südwestmonsun, Onset, Pausen und Rückzug","ITCZ, south-west monsoon, onset, breaks and withdrawal"],"c":"#2e7d32"},{"id":"superzelle","n":["Superzelle","Supercell"],"d":["Rotierendes Gewitter mit Mesozyklone, Hagel und Tornado","Rotating thunderstorm with mesocyclone, hail and tornado"],"c":"#5e35b1"},{"id":"polartief","n":["Polartief","Polar low"],"d":["Kaltluftausbruch, Komma-Wolke und Auge über der Barentssee","Cold-air outbreak, comma cloud and eye over the Barents Sea"],"c":"#1e6a96"}],"moved":{}};
 const $=s=>document.querySelector(s);
 const LANG=window.WX_LANG==='en'?'en':'de',EN=LANG==='en';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -1619,11 +1619,11 @@ function demGround(parent,M,opt){
   const base=sceneBase(parent,'#1d1712');base.scale.y=0.05;base.position.y=-0.505;
   if(opt.topic){tag(land,opt.topic);tag(sea,opt.topic);}
   const G={land,sea,lb,sb,lb0:lb.slice(),sb0:sb.slice()};
-  /* foam on the sea: f(x,z) 0..1, streaks along the wind direction a (radians, 0 = east, clockwise towards the south) */
+  /* foam on the sea: f(x,z) 0..1, broad streaks along the wind direction a (radians, 0 = east, clockwise towards the south); the sea mesh is coarse, so no fine detail */
   const FN=new Float32Array(q.count);for(let i=0;i<q.count;i++)FN[i]=hsh(q.getX(i)*3.1,q.getZ(i)*2.7);
   G.foam=(f,a)=>{const B=G.sb,ca=Math.cos(a||0),sa=Math.sin(a||0),W=hexA('#e6eef5');
     for(let i=0;i<q.count;i++){const o=i*3;B[o]=G.sb0[o];B[o+1]=G.sb0[o+1];B[o+2]=G.sb0[o+2];const x=q.getX(i),z=q.getZ(i);if(M.cdAt(x,z)>-0.5)continue;
-      const k=f(x,z);if(k<0.02)continue;const s=vn((x*ca+z*sa)*1.2+7,(-x*sa+z*ca)*7.5),w=k*(0.25+0.75*smooth(0.35,0.85,s))*0.85;
+      const k=f(x,z);if(k<0.02)continue;const s=vn((x*ca+z*sa)*0.35+7,(-x*sa+z*ca)*1.1),w=k*(0.35+0.65*smooth(0.3,0.8,s))*0.55;
       B[o]+=(W[0]-B[o])*w;B[o+1]+=(W[1]-B[o+1])*w;B[o+2]+=(W[2]-B[o+2])*w;}
     reshade(G.sea,G.sb);};
   /* the land colours again, e.g. with more or less snow */
