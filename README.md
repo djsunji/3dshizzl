@@ -831,3 +831,29 @@ Das Skript übernimmt beim Bauen `startstrecken/src/js/20-szene.js` (Gelände f�
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Wirbel nach dem Lehrbuch: elliptische Auftriebsverteilung (Abstand π/4 · Spannweite, Zirkulation m · g ÷ (ρ · V · b₀)), jedes Stück der Spur bewegt sich für sich (zwei Wirbel mit Spiegelwirbeln, Wind, Zerfall nach einer Lebensdauer von 5, 3 oder 2 Bezugszeiten je nach Luft). Rollmoment aus der Streifenmethode, Steuerung und Trägheit typische Werte. Microburst nach Oseguera und Bowles (NASA TM-100632), Flug als Massenpunkt mit typischen, gerundeten Werten des A321neo, keine Herstellerdaten. Mindestabstände nach ICAO Doc 4444 und RECAT-EU (EUROCONTROL, Abflug in Sekunden). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## RVSM: Reduzierte vertikale Staffelung (Reduced Vertical Separation Minimum)
+
+`rvsm/` (Seitentitel «RVSM: Reduced Vertical Separation», am Handy kurz «RVSM», auf Englisch) zeigt RVSM für die Fächer 070 Operational Procedures, 010 Air Law, 022 Instrumentation und 033 Flight Planning (Dejan, 15.12.2026). Reiter Lessons · Levels · Altimetry · Contingency. Alle Höhen im Massstab 1 : 1: 1000 ft sind 305 m, der A321neo ist 44,5 m lang.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/rvsm](https://djsunji.github.io/3dshizzl/rvsm/)
+
+- Reiter Levels: ein Stapel Flugflächen von FL260 bis FL450 auf einer Luftstrasse über einer Wolkendecke, Ostflächen blau, Westflächen orange, Dejans A321neo rosa. Verkehr (A321neo und Boeing 777-300ER aus `edto/`) mit Kondensstreifen auf jeder Reisefläche, in der Ferne als Punkt. Umschalten zwischen «Before RVSM» (2000 ft über FL290, 7 Flächen) und RVSM (1000 ft bis FL410, 13 Flächen), missweisender Kurs als Regler (Halbkreisregel), Tabelle der Reiseflughöhen FL250–FL510 zum Antippen, Schalter «RVSM approved» (aus: 2000 ft Schutzraum, die Flächen darüber und darunter bleiben frei), Massstab des RVSM-Luftraums FL290–FL410
+- Reiter Altimetry: eigenes Flugzeug auf FL350, eine 777 auf FL360 kreuzt darüber (beim Kreuzen in Zeitlupe). Regler für die Höhenmesserfehler beider Flugzeuge (ASE), Autopilot und starke Turbulenz (FTE); Balken zeigen die wahre Höhe gegenüber der Fläche (TVE), ein Pfeil den wirklichen Abstand. Grafiken: Fehlerbudget ASE, FTE, TVE mit den Grenzen ±65, ±200 und ±300 ft und «Fuss je Hektopascal» über der Höhe (27 ft am Boden, 88 ft auf FL350). Ansicht «Static ports»: die Statikdruck-Abnahmen am Bug mit dem «RVSM critical area»
+- Reiter Contingency, vier Abläufe mit Zeitleiste, Ereignissen und Grafik: Ausfall eines Luftdatenrechners (Höhenmesser über 200 ft auseinander, «UNABLE RVSM DUE EQUIPMENT», 2000 ft, Sinken auf FL280), Ausweichen ohne Freigabe über dem Ozean (30°, 5 NM, 500 ft, Draufsicht), Wirbelschleppe einer 777 von 1000 ft darüber (Wirbel sinken 2,4 m/s, mit oder ohne SLOP 1,5 NM rechts) und Steigen auf FL330 gegen Verkehr auf FL340 (mit 3000 ft/min bis zuletzt TA und RA «LEVEL OFF», mit 1500 ft/min in den letzten 1000 ft kein RA), mit Höhenmessern oder Variometer samt RA-Band oben rechts
+- 16 Lektionen in drei Gruppen (Why RVSM, Approval and equipment, Flying in RVSM airspace), je in Schritten Watch · Try it · Exam tip · Question
+
+### Bauen
+
+Die Quellen liegen in `rvsm/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Reiseflughöhen nach ICAO Annex 2, Normatmosphäre, Höhenfehler und die vier Abläufe, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bühne aus `orientierung/`; `30-objekte.js` Himmel, Wolken, Platten, Flugzeuge, Wirbel; `40-ablauf.js`; `60-lektionen.js`; `70-start.js`).
+
+```sh
+node rvsm/src/build.js
+node rvsm/src/pruefen.js
+```
+
+Das Skript schneidet den A321neo aus `a321neo/src/js/` aus (`a321neo/src/a321-auszug.js`) und übernimmt die 777-300ER aus `edto/src/js/30-flugzeug.js` als Funktion `makeB777`, damit mehrere 777 im Verkehr fliegen können. Zum Prüfen im Browser: `window.RVSM` (Zustand, Lektionen, Ansichten).
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Grundlagen: ICAO Annex 2 (Tabelle der Reiseflughöhen), Doc 7030 und Doc 4444 (15.2 Ausweichen ohne Freigabe in ozeanischem Luftraum, 16.5 SLOP), EASA Part-SPA.RVSM und CS-ACNS, FAA AC 91-85B (Grenzen der Höhenhaltung und meldepflichtige Fehler: TVE 300 ft, ASE 245 ft, AAD 300 ft), ICAO-Unterlagen zur RVSM-Ausbildung (75 ft am Boden, 200 ft zwischen den Höhenmessern, 150 ft Überschwingen, 1500 ft/min in den letzten 1000 ft). Alle Flugzeuge fliegen mit 485 kt über Grund. Die TCAS-Logik ist vereinfacht (TA bei 48 s, RA bei 35 s wie über FL200), die Wirbel sinken gleichmässig. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
