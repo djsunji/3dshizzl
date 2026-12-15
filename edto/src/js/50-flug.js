@@ -4,7 +4,7 @@ const SPH = 5; // Bildsekunden pro Flugstunde
 const ACS = 0.0021; // Massstab des Flugzeugs auf dem Globus (rund 2000-fach, sonst unsichtbar)
 const plane = TWIN.root; plane.scale.setScalar(ACS); scene.add(plane);
 const ghost = TWIN.root.clone(); ghost.scale.setScalar(ACS); ghost.visible = false; scene.add(ghost);
-const ghostFans = []; ghost.traverse(o => { if (o.children && o.children.length === 23) ghostFans.push(o); });
+const ghostFans = []; ghost.traverse(o => { if (o.userData.fan) ghostFans.push(o); });
 
 /* ---------- Ring um das Flugzeug: in den fernen Ansichten sonst kaum zu finden ---------- */
 const haloTex = (() => {
