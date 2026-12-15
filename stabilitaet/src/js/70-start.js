@@ -57,7 +57,8 @@ function camPose(id) {
   if (id === 'side') { const t = ac.clone().add(V(-L / 2 + 22, 0, 0)); return far(t, t.clone().add(V(0, fit * 0.08, fit))); }
   if (id === 'above') { const t = ac.clone().add(V(-L / 2 + 22, 0, 0)); return far(t, t.clone().add(V(0, fit, 0.01))); }
   if (id === 'behind') return far(ac.clone().add(V(-L * 0.15, 0, 0)), ac.clone().add(V(-L * 0.15 - 75, 13, 0)));
-  const t = ac.clone().add(V(-L * 0.25, 0, 0)), d = L * 0.38 + 55;
+  // Verfolger: Flugzeug links unter der Mitte, frei von der Tafel oben rechts; der Pfad läuft nach links hinten
+  const d = (L * 0.38 + 55) * Math.max(1, 1.2 / Math.max(0.5, camera.aspect)), t = ac.clone().add(V(-L * 0.08, d * 0.06, -d * 0.12));
   return far(t, t.clone().add(V(-0.62, 0.42, 0.66).normalize().multiplyScalar(d)));
 }
 let tw = null;

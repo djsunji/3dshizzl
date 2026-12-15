@@ -81,10 +81,13 @@ function camPose(id) {
   }
   if (S.mode === 'fly') {
     const e195 = R.CASES[flyCase()].ac === 'e195', s = e195 ? 3.2 : 1, psi = cur && cur.p ? cur.p.psi : 0;
-    const rot = v => v.applyAxisAngle(V(0, 1, 0), -psi * DEG);
-    if (id === 'side') return e195 ? { t: rot(V(-35, -18, 0)), p: rot(V(-45, 12, 250).multiplyScalar(f)) } : { t: V(0, 0, 0), p: rot(V(-3, 3, 30 * s).multiplyScalar(f)) };
-    if (id === 'front') return { t: V(0, 0, 0), p: rot(V(22 * s, 4 * s, 6 * s).multiplyScalar(f)) };
-    return { t: V(0, 0, 0), p: rot(V(-20 * s, 6 * s, 7 * s).multiplyScalar(f)) };
+    const rot = v => v.applyAxisAngle(V(0, 1, 0), -psi * DEG), fa = Math.max(f, 1.25 / Math.max(0.5, camera.aspect));
+    if (id === 'side') return e195 ? { t: rot(V(16, 9, 0)), p: rot(V(16, 9, 0).add(V(-6, 18, 165).multiplyScalar(fa))) } // Flugzeug unten links, frei von der Tafel oben rechts
+       : { t: rot(V(2.5, 1.2, 0)), p: rot(V(2.5, 1.2, 0).add(V(-3, 3, 30).multiplyScalar(fa))) };
+    // Ziel neben und über das Flugzeug: es steht links unten im Bild, die Tafel oben rechts verdeckt es nicht
+    const off = (t, p) => ({ t: rot(t.multiplyScalar(s)), p: rot(t.clone().add(p.multiplyScalar(fa))) });
+    if (id === 'front') return off(V(0, 1.2, -2.5), V(22 * s, 4 * s, 6 * s));
+    return off(V(0, 1.2, 2.5), V(-20 * s, 6 * s, 7 * s));
   }
   if (S.mode === 'eye') {
     if (id === 'lens') return far(V(0.8, -0.1, 0.1), V(2.6, 3.7, 2.2));
@@ -94,7 +97,7 @@ function camPose(id) {
   const a = cur && cur.a ? cur.a : apprAt(S.t), ac = V(-a.d, a.h * 0.3048, 0);
   if (id === 'behind') return { t: ac.clone().add(V(60, -8, 0)), p: ac.clone().add(V(-110, 26, 34)) };
   if (id === 'pilot') return pilotPose(a);
-  const m = sideMid(a), D = sideD(a) * f;
+  const m = sideMid(a), D = sideD(a) * Math.max(f, 1.45 / Math.max(0.5, camera.aspect)); // schmale Bühne: weiter weg, damit Flugzeug und Piste im Bild sind
   return { t: m, p: m.clone().add(V(0.05, 0.27, 0.96).multiplyScalar(D)) };
 }
 // Mitte zwischen Flugzeug und Zielpunkt: von der Seite sind beide im Bild
@@ -107,6 +110,8 @@ function go(id, instant) {
   // Pilotensicht vergrössert (wie durch ein Fernglas mit 12° Bildwinkel), damit die Form der Piste zu erkennen ist
   camera.fov = S.mode === 'appr' && id === 'pilot' ? 12 : 34;
   if (S.mode === 'appr') camera.near = id === 'side' ? 20 : id === 'pilot' ? 3 : 1;
+  // aus dem Cockpit: das eigene Flugzeug ausblenden, sonst füllen Rahmen und Blendschutz das vergrösserte Bild
+  if (S.mode === 'appr' && E195H) E195H.visible = id !== 'pilot';
   camera.updateProjectionMatrix();
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === id));
   controls.enabled = !(S.mode === 'appr' && id === 'pilot');
@@ -118,7 +123,7 @@ function go(id, instant) {
 function followCam() {
   if (S.mode === 'fly' && follow && cur && cur.p) {
     const d = (cur.p.psi - follow.psi) * DEG; follow.psi = cur.p.psi;
-    if (Math.abs(d) > 1e-6) { const off = camera.position.clone().sub(controls.target).applyAxisAngle(V(0, 1, 0), -d); camera.position.copy(controls.target).add(off); if (tw) { tw.p1.sub(tw.t1).applyAxisAngle(V(0, 1, 0), -d).add(tw.t1); } }
+    if (Math.abs(d) > 1e-6) { const Y = V(0, 1, 0); camera.position.applyAxisAngle(Y, -d); controls.target.applyAxisAngle(Y, -d); if (tw) { tw.p1.applyAxisAngle(Y, -d); tw.t1.applyAxisAngle(Y, -d); } } // um das Flugzeug (Ursprung) drehen, das Ziel liegt daneben
   }
   if (S.mode === 'appr' && cur && cur.a) {
     if (S.view === 'pilot') { const c = pilotPose(cur.a); if (tw) { tw.p1 = c.p; tw.t1 = c.t; } else { camera.position.copy(c.p); controls.target.copy(c.t); camera.lookAt(c.t); } }
