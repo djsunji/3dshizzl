@@ -1531,7 +1531,7 @@ c = comp({
 })();
 /* ====================== BEDIENUNG, SIMULATION UND DARSTELLUNG ====================== */
 let dirty = true;
-const S = { sel: null, hit: '', cut: 'aus', labels: true, preset: 'aussen', view: 'home', inside: false, mode: 'model', doc: null, flow: true };
+const S = { sel: null, hit: '', cut: 'aus', labels: false, preset: 'aussen', view: 'home', inside: false, mode: 'model', doc: null, flow: true };
 /* Zustand: Fahrwerk 0 = aus, 1 = eingefahren; Klappen in Grad; Hebel: pl -1 (Reverse) .. 0 (DISC) .. 0,25 (Flight Idle) .. 1 (Max) */
 const A = { gear: 0, gearT: 0, flap: 0, flapT: 0, door: 0, doorT: 0, roll: 0, pitch: 0, yaw: 0, gs: 0, gsT: 0, pl: 0, cl: 0, tas: 0, alt: 0, air: false,
   ext: false, stby: false, ptuSw: false, deice: false, fuel: 55, light: false, phase: 'park', hdg: 280, fail: false, t: 0 };
@@ -1627,7 +1627,7 @@ function syncPresets() { PRESETS.forEach(p => p.btn.setAttribute('aria-pressed',
 function runPreset(p, dur) {
   comps.forEach(c => { c.vis = p.vis.indexOf(c.id) >= 0; const g = p.ghost.indexOf(c.id) >= 0; if (g !== c.ghost) { c.ghost = g; applyGhost(c); } });
   S.preset = p.id; S.cut = p.cut; applyCut(); applyVis(); goView(p.view, dur);
-  if (!S.lblUser) { S.labels = p.id !== 'aussen' && p.id !== 'kabine'; syncBar(); }      // Aussenansicht ohne Schilder, bis der Nutzer selbst wählt
+  if (!S.lblUser) { S.labels = false; syncBar(); }      // Schilder aus, bis man sie selbst einschaltet (Dejan 15.12.2026)
   if (S.sel) renderInfo();
 }
 presetEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) runPreset(PRESETS.filter(p => p.id === b.dataset.p)[0]); });
@@ -2139,7 +2139,7 @@ function showSysDoc(d) {
     const ghost = d.ghost || (inner ? SKINS : []);
     comps.forEach(c => { c.vis = vis.indexOf(c.id) >= 0; const g = ghost.indexOf(c.id) >= 0; if (g !== c.ghost) { c.ghost = g; applyGhost(c); } });
     S.preset = null; S.cut = 'aus'; applyCut(); applyVis(); goView(d.view);
-    if (!S.lblUser) { S.labels = true; syncBar(); }
+    // Schilder bleiben aus, bis man sie selbst einschaltet (Dejan 15.12.2026).
   }
   docEl.innerHTML = '<div class="dh"><div><span class="ata"><i style="--c:' + hex(d.col) + '"></i>ATA ' + esc(d.ata) + '</span><h2>' + esc(d.name) + '</h2></div></div>' +
     '<p class="kurz">' + esc(d.kurz) + '</p><p class="live" id="docLive"></p>' +

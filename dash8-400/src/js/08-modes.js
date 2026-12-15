@@ -120,7 +120,7 @@ function showSysDoc(d) {
     const ghost = d.ghost || (inner ? SKINS : []);
     comps.forEach(c => { c.vis = vis.indexOf(c.id) >= 0; const g = ghost.indexOf(c.id) >= 0; if (g !== c.ghost) { c.ghost = g; applyGhost(c); } });
     S.preset = null; S.cut = 'aus'; applyCut(); applyVis(); goView(d.view);
-    if (!S.lblUser) { S.labels = true; syncBar(); }
+    // Schilder bleiben aus, bis man sie selbst einschaltet (Dejan 15.12.2026).
   }
   docEl.innerHTML = '<div class="dh"><div><span class="ata"><i style="--c:' + hex(d.col) + '"></i>ATA ' + esc(d.ata) + '</span><h2>' + esc(d.name) + '</h2></div></div>' +
     '<p class="kurz">' + esc(d.kurz) + '</p><p class="live" id="docLive"></p>' +
