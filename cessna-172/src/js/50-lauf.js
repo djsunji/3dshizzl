@@ -48,7 +48,7 @@ function setSys(sys) { if (E.sys === sys) return; E.sys = sys; E.ice = 0; E.heat
 
 /* ---------- Befehle für Knöpfe in Lektionen ---------- */
 const ACT = {
-  preset(a) { runPreset(a); }, explode(a) { setExplode(+a, true); }, motion(a) { S.motion = a; if (a === 'hand') S.pause = false; },
+  preset(a) { runPreset(a); }, explode(a) { explodeCam(+a); setExplode(+a, true); }, motion(a) { S.motion = a; if (a === 'hand') S.pause = false; },
   key(a) { E.seq = null; E.key = a; }, seq(a) { runSeq(E, a); }, pump(a) { E.pump = a === '1'; },
   ice(a) { E.icing = a === '1'; say(E, a === '1' ? 'ice1' : 'ice0'); }, heat(a) { E.heat = a === '1'; say(E, a === '1' ? 'heat1' : 'heat0'); },
   thr(a) { E.seq = null; E.thr = +a; if (+a === 0.8) { E.mix = 1; say(E, 'cruise'); } }, mix(a) { E.seq = null; E.mix = +a; say(E, +a >= 0.99 ? 'rich' : +a > 0.7 ? 'bestp' : +a > 0.5 ? 'peak' : 'sd2'); },

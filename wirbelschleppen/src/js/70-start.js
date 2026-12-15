@@ -28,14 +28,14 @@ const phone = () => matchMedia('(max-width:820px)').matches;
 const camSlot = () => S.mode === 'sep' ? SB : SA;
 const EYE = { e195: [23.3, 4.6], heavy: [34.8, 7.7], c172: [0.9, 1.35], jet: [18, 4] };
 function camPose(id) {
-  const f = phone() ? 1.35 : 1, sl = camSlot(), c = sl.craft.position.clone(), s = Math.max(AC[sl.type || 'e195'].len, 22);
+  const f = Math.max(phone() ? 1.35 : 1, 1.15 / Math.max(0.5, camera.aspect)), sl = camSlot(), c = sl.craft.position.clone(), s = Math.max(AC[sl.type || 'e195'].len, 22);
   const far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
   if (id === 'cockpit') return { cockpit: true };
   if (id === 'chase') return far(c.clone().add(V(0, s * 0.12, 0)), c.clone().add(V(-1.9 * s, 0.55 * s, -0.5 * s)));
   const R = RUN;
   if (id === 'side') {
     if (S.mode === 'sep') { const a = SA.craft.position, m = a.clone().add(c).multiplyScalar(0.5), d = Math.max(800, a.distanceTo(c)); return far(m, m.clone().add(V(0, d * 0.12, -d * 1.25))); }
-    if (S.mode === 'shear') return far(c.clone().add(V(250, 0, 0)), c.clone().add(V(250, 80, -1900)));
+    if (S.mode === 'shear') return far(c.clone().add(V(-120, 70, 0)), c.clone().add(V(-120, 150, -950))); // näher: A321 und Bahn unter der Tafel gut sichtbar
     if (R.sit === 'alt') return far(c.clone().add(V(-4500, -90, 0)), c.clone().add(V(-4500, 60, -7500)));
     return far(c.clone().add(V(-700, -10, 0)), c.clone().add(V(-700, 60, -2300)));
   }
@@ -48,7 +48,7 @@ function camPose(id) {
     if (id === 'back') { if (R.sit === 'app') return far(V(RW.thr + 500, 12, 0), V(RW.thr - 380, 24, -45)); if (R.sit === 'to') { const x = cutX(); return far(V(x + 500, 30, 0), V(x - 450, 40, -50)); } return far(V(-8200, 820, 0), V(-9800, 960, -160)); }
     if (R.sit === 'app') return far(V(RW.thr - 900, 20, 0), V(RW.thr - 4200, 650, -1900));
     if (R.sit === 'to') return far(V(1900, 60, 0), V(700, 650, -3200));
-    return far(V(-5000, 650, 0), V(-14000, 1700, -9500));
+    return far(V(-9000, 860, 0), V(-12600, 1450, -3600)); // näher: die 777 mit Wirbeln sichtbar, nicht nur als Punkt
   }
   if (S.mode === 'sep') {
     if (id === 'back') return far(V(RW.thr + 350, 15, 0), V(RW.thr - 650, 70, -170));

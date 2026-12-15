@@ -2,19 +2,21 @@
 
 Interaktive 3D-Modelle, die direkt im Browser laufen. Sie sind Schulungsunterlagen für Flugschülerinnen und Flugschüler der ATPL-Theorie und sollen später in die App ATPLReady.
 
+**Startseite:** [djsunji.github.io/3dshizzl](https://djsunji.github.io/3dshizzl/) zeigt alle Modelle als Kacheln mit Vorschaubild, Fächern der EASA-Prüfung und Anzahl Lektionen. Auswahl nach Fach (Knöpfe oben, auch als Adresse, z. B. `#050`), Suche nach Stichwort (Taste /), angefangene Lektionen unter «Continue where you left off» mit Fortschritt aus dem Browser. Quelle `index.html` im Hauptordner (Liste `M` im Skript), Vorschaubilder `start/<ordner>.webp` (720 × 450, aus dem 3D-Bild der Seite ohne Menü). Neue Seite: Eintrag in `M` ergänzen und ein Bild ablegen.
+
 ## Gemeinsamer Aufbau
 
-Alle zwölf Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 11.12.2026) und sind auf Englisch:
+Alle Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 11.12.2026) und sind auf Englisch:
 
 - Kopfzeile wie die App ATPLReady: Marke, Titel des Modells (ohne «3D»), Fach der EASA-Prüfung, Knöpfe «Hide menu» (Taste M) und «Full screen» (Taste F)
 - Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (beim Triebwerk und bei der Cessna 172 zusätzlich Run; beim Luftraum Airspace und Fly, beim Flugprofil Flight und Fuel, bei GNSS Sky und Systems, beim Radar Ground und Weather, bei TCAS und Geländewarnung TCAS und Terrain statt Parts, bei den Fluginstrumenten Pitot-static, Gyros und Compass, bei der Druckkabine Pressure, Decompression, Oxygen und Hypoxia)
 - Am Handy: 3D-Bild oben, Inhalt darunter, Reiter unten fest
 - Farben und Schrift (Inter) wie die App, hell oder dunkel nach Einstellung des Geräts
-- Lektionen «Schritt für Schritt» (gewählt von Dejan am 14.12.2026): Liste mit Fortschritt, Häkchen und «Continue»; jede Lektion in Schritten Watch · Try it · Exam tip · Question, «‹ Back» und «Next» fest unten (am Handy während der Lektion anstelle der Reiter), Marken auf der Zeitleiste für die Zeitsprünge der Lektion, die gewählte Einstellung in «Try it» mit Haken. Baustein `Rahmen.lessons()` in `gemeinsam/rahmen.js` (Beschreibung dort). Das Wettersystem behält seine Schritte und das Quiz, im selben Aussehen. Der Fortschritt bleibt im Browser (localStorage `ar-lessons:<modell>`).
+- Lektionen «Schritt für Schritt» (gewählt von Dejan am 14.12.2026): Liste mit Fortschritt, Häkchen und «Continue»; jede Lektion in Schritten Watch · Try it · Exam tip · Question, «‹ Back» und «Next» fest unten (am Handy während der Lektion anstelle der Reiter), Marken auf der Zeitleiste für die Zeitsprünge der Lektion, die gewählte Einstellung in «Try it» mit Haken. Baustein `Rahmen.lessons()` in `gemeinsam/rahmen.js` (Beschreibung dort). Die Wetter-Apps behalten ihre Schritte und das Quiz, im selben Aussehen. Der Fortschritt bleibt im Browser (localStorage `ar-lessons:<modell>`).
 
 Der Rahmen liegt in `gemeinsam/` (`rahmen.css`, `rahmen.js`, Vorlage der Kopfzeile in `kopf.html`) und wird beim Bauen in jede Seite eingesetzt.
 
-Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes», das Flugprofil (12.12.2026) «Flight Profile: Climb, Cruise & Descent», die Satellitennavigation (13.12.2026) «Satellite Navigation: GNSS, DOP & RAIM», das Radar (13.12.2026) «Primary, Secondary & Weather Radar», TCAS und Geländewarnung (13.12.2026) «Collision Avoidance: TCAS & Terrain Warning» (am Handy kurz «TCAS & Terrain Warning», damit die beiden Fächer daneben Platz haben), die Fluginstrumente (13.12.2026) «Flight Instruments: Pitot-Static, Gyros & Compass» (am Handy «Pitot-Static, Gyros & Compass»), die Druckkabine (13.12.2026) «Pressurisation, Oxygen & Hypoxia», der Hochgeschwindigkeitsflug (13.12.2026) «High-Speed Flight: Mach, Shock Waves & Swept Wings» (am Handy «Mach, Shock Waves & Swept Wings»). Am Handy dürfen Titel zwei Zeilen haben.
+Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes», das Flugprofil (12.12.2026) «Flight Profile: Climb, Cruise & Descent», die Satellitennavigation (13.12.2026) «Satellite Navigation: GNSS, DOP & RAIM», das Radar (13.12.2026) «Primary, Secondary & Weather Radar», TCAS und Geländewarnung (13.12.2026) «Collision Avoidance: TCAS & Terrain Warning» (am Handy kurz «TCAS & Terrain Warning», damit die beiden Fächer daneben Platz haben), die Fluginstrumente (13.12.2026) «Flight Instruments: Pitot-Static, Gyros & Compass» (am Handy «Pitot-Static, Gyros & Compass»), die Druckkabine (13.12.2026) «Pressurisation, Oxygen & Hypoxia», der Hochgeschwindigkeitsflug (13.12.2026) «High-Speed Flight: Mach, Shock Waves & Swept Wings» (am Handy «Mach, Shock Waves & Swept Wings»). Die Wetter-Apps (15.12.2026) heissen «Foehn over the Alps», «Bise», «Mistral & Tramontane», «Bora», «Scirocco», «Hurricanes, Typhoons & Cyclones» (auf breiten Bildschirmen mit «Tropical Revolving Storms:» davor), «Monsoon, ITCZ & Trade Winds», «Supercells & Tornadoes» (breit mit «Severe Thunderstorms:» davor) und «Polar Lows & Arctic Outbreaks»; die Grundlagen behalten «Pressure Systems, Fronts & Weather Hazards». Am Handy dürfen Titel zwei Zeilen haben.
 
 ## CFM LEAP-1A, Triebwerk im Schnitt
 
@@ -255,44 +257,226 @@ fügt `b747-8/src/js/*.js` zu `b747-8/b747.js` zusammen und kopiert `shell.html`
 
 Lehrmodell, kein offizielles Material von Boeing oder GE und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, das Cockpit innen ist vereinfacht. Ob die 747-8 an allen vier Triebwerken Schubumkehr hat, ist nicht belegt; das Modell zeigt sie an allen vier.
 
-## Wettersystem, Flugwetter in Lektionen
+## Airbus A380, Lehrmodell mit zwei Decks
 
-`wettersystem/` ist ein interaktives 3D-Modell einer Wetterlage über Westeuropa und den Alpen: Tief mit Warm-, Kalt- und Okklusionsfront, zwei Hochdruckgebiete, eine Gewitterzelle, Südföhn, Jetstream mit CAT, Tropopause und Nullgradgrenze. Vier weitere Szenen zeigen spezielle Wettersysteme, wie sie entstehen, leben und sich auflösen: Hurrikan, Monsun mit ITCZ, Superzelle mit Tornado und Polartief. Dazu kommen Lektionen für die ATPL-Theorie im Fach 050 Meteorologie, die Schritt für Schritt durchs Modell führen und mit Prüfungsfragen enden. Die Seite ist auf Englisch; die deutsche Fassung öffnet sich mit `#de` in der Adresse.
+`a380/` ist ein interaktives 3D-Modell der Airbus A380-800 mit vier Rolls-Royce Trent 900 in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
 
-**Im Browser öffnen:** [djsunji.github.io/3dshizzl/wettersystem](https://djsunji.github.io/3dshizzl/wettersystem/)
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/a380](https://djsunji.github.io/3dshizzl/a380/)
 
-- 17 Lektionen mit 91 Schritten und 105 Prüfungsfragen: Das Modell lesen, Atmosphäre und Höhenmesser, Druck und Wind, Tief und Polarfront, Warmfront, Kaltfront, Okklusion, Hoch und Nebel, Gewitter, Föhn und Leewellen, Jetstream und CAT, Vereisung, Flugwetter-Briefing mit METAR und TAF, dazu Hurrikan, Monsun und ITCZ, Superzelle und Tornado sowie Polartief. Jeder Schritt stellt das Modell passend ein, wählt in den Szenen den Zeitpunkt und hebt die besprochenen Stellen hervor. Ein Quiz ist ab 75 % bestanden, der Fortschritt bleibt im Browser gespeichert
-- Spezielle Wettersysteme, jedes als eigene Szene mit Zeitleiste von der Entstehung bis zur Auflösung (abspielen, Schieber oder Stadium wählen; Leertaste spielt ab, die Pfeiltasten springen von Stadium zu Stadium):
-  - Hurrikan: zehn Tage von der tropischen Welle über Kategorie 5 mit Auge, Hot Towers und Augenwand-Ersatz bis zum Landfall mit Sturmflut; Schnitt durchs Auge, Windradien und gefährlicher Halbkreis, Meerestemperatur mit kalter Spur
-  - Monsun mit ITCZ: Südasien vom 1. April bis 31. Dezember nach den Normaldaten des indischen Wetterdienstes, mit Hitzetief, Somali-Jet, Tropischem Ostjet, Onset in Kerala, Vorstoss, Monsuntief, Pause, Rückzug, Nordostmonsun und Winternebel; Schnitte über die Westghats und quer durch Indien
-  - Superzelle mit Tornado: zweieinhalb Stunden von Cumulus und Zellteilung über Mesozyklone, Wandwolke und Hakenecho bis zum Tornado mit Seilstadium, zweiter Mesozyklone und verwaistem Amboss; Radarbild und Schnitt durch den Aufwind
-  - Polartief: 36 Stunden über der Barentssee, vom Kaltluftausbruch mit Seerauch, Wolkenstrassen und offenen Zellen über Komma-Wolke und Auge bis zum Landfall in Troms
-- «Info»: 18 Themen zum Nachschlagen, geordnet nach Grundlagen, Druckgebilden, Fronten, Gefahren und Höhenwetter sowie speziellen Wettersystemen, mit Föhn-Rechner, Lebenslauf der Szenen und Link zur passenden Lektion. Darunter die Legende: Frontsymbole, Farben im Modell, Wolken, METAR- und TAF-Codes, SIGMET und Significant Weather Chart, GAFOR und ISA-Tabelle
-- «Parts»: alle Teile des Modells einzeln ein- und ausblenden
-- «View»: Szene wählen, Ansichten, Höhe überhöhen, Querschnitte, realistische Wolken mit Licht und Schatten oder einfache Wolken für schwächere Geräte
-- «Hide menu» (Taste M): Das Modell füllt das ganze Bild, in einer Lektion bleibt unten eine Leiste zum Blättern (Pfeiltasten). Vollbild mit Taste F, wo der Browser es erlaubt
-- Englisch, mit `#de` in der Adresse Deutsch; hell oder dunkel nach der Einstellung des Geräts, eigenes Layout fürs Handy
-- Die Adresse merkt sich Sprache und Stelle, Links führen also direkt zu einem Schritt, zum Beispiel `#de,l-foehn.2` zu Schritt 2 der Föhn-Lektion, `#en,t-jet` zum Thema Jetstream auf Englisch oder `#de,hur-auge` zum Schnitt durchs Auge des Hurrikans
-
-Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick auf eine Wolke, eine Front oder eine Beschriftung öffnet die Erklärung dazu.
-
-### Öffnen
-
-Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `wettersystem/index.html` im Browser zu öffnen. Die Seite lädt three.js (r147) und die Schriften aus dem Netz, braucht also eine Internetverbindung, aber keinen eigenen Server.
+- Zwei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte Hauptdeck und Oberdeck, Cockpit, Kabinen, Flugphasen, Fahrwerk, Droop Noses, Vorflügel und Landeklappen CONF 0 bis FULL, Hydraulik grün und gelb mit 5000 psi, Kraftstoff, Luft und Strom, Schubumkehr an den Triebwerken 2 und 3) und Rundgang (9 Stationen: Masse, zwei Decks, Flügel mit Wingtip Fence, Trent 900, Hochauftrieb, 22 Räder auf fünf Fahrwerken, Cockpit zwischen den Decks, Decks und Fracht, Systeme)
+- Rumpf, Nase, Türen, Fenster, Flügelgrundriss, Triebwerkslage, Fahrwerk und Leitwerke sind über die Dreiseitenansicht im Airbus-Dokument «A380 Aircraft Characteristics, Airport and Maintenance Planning» gelegt (Masse, Türpositionen und Bodenfreiheiten aus demselben Dokument)
+- Nase und Cockpitscheiben sind zusätzlich an drei Fotos von Wikimedia Commons eingemessen (Emirates A6-EEA von vorn, Emirates A6-EDU von der Seite, Frontnahaufnahme «Airbus.A380.Headshot»): Kameraposen und Scheibenumrisse gemeinsam ausgeglichen, Restfehler 1 bis 3 Pixel
+- Standplatz frei nach dem Flughafen Zürich
 
 ### Bauen
 
-Die Quellen liegen in `wettersystem/src/`: `page.html` (Seite, Layout und Stil), `boot.js` (Sprachwahl und englische Texte der Seite) und `js/` mit dem Code in Teilen (Grundlagen, Themen, Lektionen, Ansichten, Szene, Wolken, Szenen mit Zeitleiste, je eine Datei pro Wettersystem, Bedienung). Die englischen Texte der Themen und Lektionen stehen in eigenen Dateien neben den deutschen. Die Küstenlinien der Monsun- und der Polartief-Szene schneidet `node wettersystem/src/daten/kueste.js` aus den Landflächen des Navigationsglobus (Natural Earth) zu.
-
 ```sh
-node wettersystem/src/build.js
+a380/src/build.sh
 ```
 
-fügt alles zu `wettersystem/index.html` zusammen. Mit `DEBUG=1` entsteht stattdessen `debug.html` mit Zugängen für Tests; diese Datei gehört nicht ins Repository.
+fügt `a380/src/js/*.js` zu `a380/a380.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
 
 ### Hinweis
 
-Schematisches Lernmodell, nicht für Flugvorbereitung oder Flugwetterberatung. Die Wetterlage ist erfunden, Abstände und Höhen sind vereinfacht und die Höhe ist stark überhöht dargestellt. Werte und Faustregeln folgen der ICAO-Standardatmosphäre (Doc 7488), den Lernzielen der EASA für das Fach 050 und den Angaben der FAA (AC 00-30C zur CAT, Aeronautical Information Manual zu Microbursts). Die speziellen Wettersysteme sind idealisierte Fälle nach typischen Werten: Hurrikan nach der Saffir-Simpson-Skala des NHC, Monsun nach den Normaldaten des India Meteorological Department, Superzelle nach dem Modell von Lemon und Doswell, Polartief nach der European Polar Low Working Group und EUMETrain. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+Lehrmodell, kein offizielles Material von Airbus oder Rolls-Royce und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, das Cockpit innen ist vereinfacht.
+
+## Dash 8-400, Turboprop-Systemmodell
+
+`dash8-400/` ist ein interaktives 3D-Modell der De Havilland Canada Dash 8-400 (Q400) mit zwei Pratt & Whitney Canada PW150A und sechsblättrigen Dowty-R408-Propellern in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/dash8-400](https://djsunji.github.io/3dshizzl/dash8-400/)
+
+- Drei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte, Cockpit, Kabine, Flugphasen, Fahrwerk, Klappen 0 bis 35°, Türen, Power und Condition Lever, drei Hydrauliksysteme mit PTU), Systeme (15 ATA-Kapitel mit Erklärung, Ablauf, Cockpit und Prüfungswissen) und Flugphysik (6 Lektionen am fliegenden Flugzeug: Blattwinkel, Constant Speed mit Beta, Reverse und Segelstellung, Schub und Leistung, Triebwerksausfall mit Vmca, Propellerstrahl, Vereisung)
+- Die ganze Aussenform ist an drei Fotos von Wikimedia Commons eingemessen (rechte Seite beim Ausrollen, von vorn beim Rollen, Grundriss von unten): Kameraposen ausgeglichen, dann Nase, Cockpitscheiben, Rumpfrücken und Kiel, Fenster, Türen, Flügel, Gondeln, Leitwerk und Fahrwerk über die Fotos gelegt, Restfehler 1 bis 2 Pixel (3 bis 5 cm)
+- Das Flugzeug steht wie im Original 0,85° nach vorn geneigt auf einem Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+dash8-400/src/build.sh
+```
+
+fügt `dash8-400/src/js/*.js` zu `dash8-400/dash8.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von De Havilland Canada, Bombardier oder Pratt & Whitney Canada und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die linke Seite (Tür L1, vordere Fenster, Tür L3) ist nur nach Symmetrie und Herstellerangaben gebaut, die breitere Fensterlücke unter dem Flügel ist geschätzt. Das Modell ist im Stand 8,05 m hoch, die Herstellerangabe lautet 8,34 m; im Rollfoto von vorn liegt die Leitwerksspitze rund 0,1 m über dem Modell, der Rest dürfte von den im Stand eingefederten Federbeinen kommen.
+
+## Boeing 787-9 Dreamliner, Lehrmodell ohne Zapfluft
+
+`b787-9/` ist ein interaktives 3D-Modell der Boeing 787-9 Dreamliner mit zwei GE GEnx-1B in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/b787-9](https://djsunji.github.io/3dshizzl/b787-9/)
+
+- Zwei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte längs, oben offen und quer, Cockpit, Kabine, Flugphasen, Fahrwerk und Türen, Klappenhebel UP bis 30, Speedbrake, Steuerhorn und Pedale, Hydraulik L, C und R mit 5000 psi, Kraftstoff, Luft und Strom ohne Zapfluft, Schubumkehr, Grössenvergleich mit dem A321neo) und Rundgang (9 Stationen: Masse, Rumpf aus CFK-Tonnen, biegsamer Flügel mit Raked Tips, GEnx-1B mit Chevrons, das elektrische Flugzeug ohne Zapfluft, Hochauftrieb mit Drooped Spoilers, Fahrwerk mit elektrischen Bremsen, Cockpit mit HUD, Kabine und Fracht)
+- Rumpf, Flügelgrundriss, Triebwerkslage, Fahrwerk und Leitwerke sind über die Seiten-, Drauf- und Vorderansicht im Boeing-Dokument «787 Airplane Characteristics for Airport Planning» (D6-58333 Rev Q) gelegt und decken sich auf Strichbreite
+- Nase, Radomnaht und Cockpitfenster sind zusätzlich an sechs Fotos von Wikimedia Commons eingemessen (EVA Air, Jetstar, Thai und Scoot schräg von vorn und von der Seite, Thomson G-TUIC und KLM PH-BHA genau von vorn): Kameraposen und Form gemeinsam ausgeglichen, mit den Linien der Boeing-Seiten- und Draufsicht als weiteren Beobachtungen, Restfehler 1 bis 2 Pixel; die Radomspitze ist rund
+- Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+b787-9/src/build.sh
+```
+
+fügt `b787-9/src/js/*.js` zu `b787-9/b787.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Boeing oder GE Aerospace und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, das Cockpit innen ist vereinfacht. Die Triebwerksgondel ist vorn rund 0,1 m grösser als in der Boeing-Zeichnung.
+
+## Boeing 737-200, Systemmodell der klassischen 737
+
+`b737-200/` ist ein interaktives 3D-Modell der Boeing 737-200 mit zwei Pratt & Whitney JT8D in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/b737-200](https://djsunji.github.io/3dshizzl/b737-200/)
+
+- Drei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte, Cockpit, Pilotensicht, Kabine, Flugphasen, Fahrwerk, Klappen UP bis 40, Krügerklappen, Speedbrake, Steuerhorn und Pedale, Hydraulik A, B und Standby, Kraftstoff, Luft, Schubumkehr mit Bucket-Klappen), Systeme (21 ATA-Kapitel mit Erklärung, Ablauf, Cockpit und Prüfungswissen) und Flugphysik (12 Lektionen am fliegenden Flugzeug, von den Kräften im Flug bis Mach Tuck und Coffin Corner)
+- Rumpf, Flügelgrundriss, Fahrwerk und Leitwerke sind über die Dreiseitenansicht im Boeing-Dokument «737 Airplane Characteristics for Airport Planning» (D6-58325-6 Rev E) gelegt; Türlagen und die Radomspitze auf Höhe der Türschwelle nach den Türzeichnungen desselben Dokuments
+- Nase und Cockpitscheiben sind zusätzlich an Fotos von Wikimedia Commons eingemessen (NASA 515 am Boden, Aviogenex YU-ANP und Delta N245WA im Anflug, eine 737 genau von vorn); Radom bis zum vorderen Druckschott mit Fuge, Blitzschutzstreifen nach dem Frontfoto; die oberen «Augenbrauenfenster» sind wie bei vielen Betreibern verschlossen
+- Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+b737-200/src/build.sh
+```
+
+fügt `b737-200/src/js/*.js` zu `b737-200/b737.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Boeing oder Pratt & Whitney und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die Lage der JT8D in Längsrichtung ist nicht eigens nachgemessen.
+
+## Boeing 777-9, Lehrmodell des längsten Verkehrsflugzeugs
+
+`b777-9/` ist ein interaktives 3D-Modell der Boeing 777-9 (777X) mit zwei GE9X in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/b777-9](https://djsunji.github.io/3dshizzl/b777-9/)
+
+- Zwei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte längs, oben offen und quer, Cockpit, Pilotensicht, Kabine, Flugphasen, Fahrwerk und Türen, Klappenhebel, Hydraulik L, C und R, RAT, APU, Grössenvergleich mit dem A321neo) und Rundgang (9 Stationen: Masse, Winglets, CFK-Flügel, GE9X, Hochauftrieb mit Drooped Spoilers, Sechsrad-Hauptfahrwerk, Cockpit, Kabine und Fracht, Systeme im Überblick)
+- Rumpf, Flügelgrundriss, Triebwerkslage, Fahrwerk und Leitwerke sind über die Zeichnungen im Boeing-Dokument «777-9 Airplane Characteristics for Airport Planning» (D6-86073 Rev G) gelegt und decken sich in allen drei Ansichten auf Strichbreite; wo Zeichnung und Masszahl sich widersprechen, gilt die Masszahl
+- Cockpitscheiben an einem Boeing-Foto der N779XW eingemessen (Kamerapose aus Türen und Bugrad, Restfehler 1,6 Pixel); jede Scheibe ist eine ebene Platte mit geraden Kanten, die Haut läuft darum herum in die runde Nase über
+- Auf Wunsch von Dejan (15.12.2026) feste Winglets statt der klappbaren Flügelspitzen der Serie: Spannweite rund 68,2 m statt 71,75 m (geklappt 64,85 m); die Texte weisen darauf hin
+- Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+b777-9/src/build.sh
+```
+
+fügt `b777-9/src/js/*.js` zu `b777-9/b777.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Boeing oder GE Aerospace und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, das Cockpit innen ist vereinfacht. Die Gondelmitte liegt nach Mass bei 10,64 m seitlich, die Zeichnung zeigt rund 10,8 m.
+
+## Airbus A350-900, Lehrmodell des CFK-Langstreckenflugzeugs
+
+`a350-900/` ist ein interaktives 3D-Modell der Airbus A350-900 (A350 XWB) mit zwei Rolls-Royce Trent XWB in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/a350-900](https://djsunji.github.io/3dshizzl/a350-900/)
+
+- Zwei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte längs, oben offen und quer, Cockpit, Pilotensicht, Kabine 3-3-3, Flugphasen, Fahrwerk und Türen, Klappenhebel 0 bis FULL mit Droop Nose, Vorflügeln und Klappen, Speedbrake und Bodenspoiler, Sidestick und Pedale, Schubumkehr, Hydraulik Grün und Gelb mit 5000 psi, Kraftstoff, Elektrik, Zapfluft und Klima, Enteisung, RAT, APU, Grössenvergleich mit dem A321neo) und Rundgang (10 Stationen: Masse, Bug mit der schwarzen Maske, CFK-Flügel, hochgebogene Flügelspitze, Trent XWB, Hochauftrieb, Vierrad-Hauptfahrwerk, Cockpit mit Sidesticks und Steuergesetzen, Kabine und Fracht, Systeme 2H/2E)
+- Rumpf, Türen, Fenster, Flügelgrundriss, Triebwerkslage, Fahrwerk und Leitwerke sind über die Seiten-, Drauf- und Vorderansicht im Airbus-Dokument «A350 Aircraft Characteristics, Airport and Maintenance Planning» gelegt (Masse, Türpositionen und Bodenfreiheiten aus demselben Dokument)
+- Cockpitscheiben und schwarze Maske sind an einem Airbus-Foto von vorn eingemessen und an einem Airbus-Rendering von der Seite nachgeprüft (Restabweichung 1 bis 2 cm); die Nase folgt der Airbus-Zeichnung mit runder Spitze und ist leicht an die Renderings angeglichen, die Lage der Spitze kommt aus der Masstabelle des Dokuments
+- Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+a350-900/src/build.sh
+```
+
+fügt `a350-900/src/js/*.js` zu `a350-900/a350.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Airbus oder Rolls-Royce und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, das Cockpit innen ist vereinfacht, die Klappenstellungen sind vereinfachte Werte. Die Airbus-Renderings zeigen die Radomspitze rund 0,2 m weiter hinten und 0,15 m höher als die Masstabelle; das Modell folgt der Tabelle.
+
+## Wetter-Apps, Flugwetter in Lektionen
+
+Zehn Apps für das Fach 050 Meteorologie zeigen Wetter in 3D. Die Grundlagen stehen in einer App, fünf europäische Lokalwinde auf echtem Gelände und vier grosse Wettersysteme haben je eine eigene, ausführlichere App. Lektionen führen Schritt für Schritt durchs Modell und enden mit Prüfungsfragen, zusammen 51 Lektionen mit 340 Schritten und 340 Fragen. Alle Apps teilen sich einen Wetterkern (`gemeinsam/wetter/`) und verlinken sich gegenseitig im Reiter «Info» unter «More weather models». Sie sind auf Englisch; die deutsche Fassung öffnet sich mit `#de` in der Adresse.
+
+| App | Inhalt | Lektionen, Schritte, Fragen |
+|---|---|---|
+| [Grundlagen](https://djsunji.github.io/3dshizzl/wettersystem/) (`wettersystem/`) | Tief, Hoch, Fronten, Gewitter, Föhn, Jetstream, Vereisung, Briefing | 13, 58, 74 |
+| [Föhn](https://djsunji.github.io/3dshizzl/foehn/) (`foehn/`) | Südföhn, Nordföhn, Leewellen und Rotoren über den Alpen | 4, 25, 21 |
+| [Bise](https://djsunji.github.io/3dshizzl/bise/) (`bise/`) | Kalter Nordostwind zwischen Jura und Alpen, Hochnebel unter der Inversion | 4, 31, 32 |
+| [Mistral & Tramontane](https://djsunji.github.io/3dshizzl/mistral/) (`mistral/`) | Kalter Nordwind durchs Rhonetal, Tramontane und Genuatief | 4, 26, 21 |
+| [Bora](https://djsunji.github.io/3dshizzl/bora/) (`bora/`) | Kalter Fallwind an der Adria: Jugo, Bora scura und Bora chiara | 4, 28, 24 |
+| [Scirocco](https://djsunji.github.io/3dshizzl/scirocco/) (`scirocco/`) | Heisser Wind aus der Sahara: Ghibli, Saharastaub und Föhn in Palermo | 4, 28, 25 |
+| [Hurrikan](https://djsunji.github.io/3dshizzl/hurrikan/) (`hurrikan/`) | Tropische Wirbelstürme: Lebenslauf, Weltkarte, Fliegerei | 5, 40, 40 |
+| [Monsun & ITCZ](https://djsunji.github.io/3dshizzl/monsun/) (`monsun/`) | ITCZ, Passate, Monsune der Welt und der Monsun in Südasien | 4, 34, 32 |
+| [Superzelle](https://djsunji.github.io/3dshizzl/superzelle/) (`superzelle/`) | Superzelle, Hagel, Tornado, Microburst und Windscherung | 5, 39, 40 |
+| [Polartief](https://djsunji.github.io/3dshizzl/polartief/) (`polartief/`) | Kaltluftausbruch, Polartief und Landfall in Nordnorwegen, Arktiskarte mit Meereis, Fliegen bei Polartiefen | 4, 31, 31 |
+
+### Was alle Wetter-Apps können
+
+- Lektionen: Jeder Schritt stellt das Modell passend ein, wählt den Zeitpunkt und hebt die besprochenen Stellen hervor. Ein Quiz ist ab 75 % bestanden, der Fortschritt bleibt im Browser gespeichert; die bestandenen Lektionen zeigt auch die Startseite (`ar-lessons:<app>`)
+- Zeitleiste (ausser in den Grundlagen): abspielen, Schieber oder Stadium wählen; Leertaste spielt ab, die Pfeiltasten springen von Stadium zu Stadium
+- «Info»: Themen zum Nachschlagen mit Gefahren, Faustregeln und Codes, ein Klick fliegt zur passenden Ansicht; darunter die Legende und die Links zu den anderen Wetter-Apps
+- «Parts»: alle Teile des Modells einzeln ein- und ausblenden
+- «View»: Ansichten, Höhe überhöhen, Querschnitte, realistische Wolken mit Licht und Schatten oder einfache Wolken für schwächere Geräte
+- «Hide menu» (Taste M): Das Modell füllt das ganze Bild, in einer Lektion bleibt unten eine Leiste zum Blättern (Pfeiltasten). Vollbild mit Taste F, wo der Browser es erlaubt
+- Englisch, mit `#de` in der Adresse Deutsch; hell oder dunkel nach der Einstellung des Geräts, eigenes Layout fürs Handy
+- Die Adresse merkt sich Sprache und Stelle, Links führen also direkt zu einem Schritt, zum Beispiel `#de,l-foehn.2` zu Schritt 2 der Föhn-Lektion in den Grundlagen, `#en,t-jet` zum Thema Jetstream auf Englisch oder `#de,hur-auge` (in `hurrikan/`) zum Schnitt durchs Auge. Alte Links auf die Szenen, die früher in den Grundlagen lagen, führen in die neue App weiter
+
+Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick auf eine Wolke, eine Front oder eine Beschriftung öffnet die Erklärung dazu.
+
+### Grundlagen
+
+`wettersystem/` zeigt eine Wetterlage über Westeuropa und den Alpen: Tief mit Warm-, Kalt- und Okklusionsfront, zwei Hochdruckgebiete, eine Gewitterzelle, Südföhn, Jetstream mit CAT, Tropopause und Nullgradgrenze.
+
+- 13 Lektionen: Das Modell lesen, Atmosphäre und Höhenmesser, Druck und Wind, Tief und Polarfront, Warmfront, Kaltfront, Okklusion, Hoch und Nebel, Gewitter, Föhn und Leewellen, Jetstream und CAT, Vereisung, Flugwetter-Briefing mit METAR und TAF
+- Querschnitte durch die Kaltfront (West–Ost), senkrecht zur Warmfront und durch den Föhn (Nord–Süd)
+- «Info»: 14 Themen, geordnet nach Grundlagen, Druckgebilden, Fronten, Gefahren und Höhenwetter, mit Föhn-Rechner. Die Legende zeigt Frontsymbole, Farben im Modell, Wolken, METAR- und TAF-Codes, SIGMET und Significant Weather Chart, GAFOR und ISA-Tabelle
+
+### Europäische Lokalwinde
+
+Föhn, Bise, Mistral & Tramontane, Bora und Scirocco spielen auf echtem Gelände aus Höhendaten. Eine Zeitleiste zeigt die Lage über 60 bis 72 Stunden. Wolken, Niederschlag, Strömung, Isobaren und Böen ändern sich mit der Zeit, ebenso die METAR der Flugplätze im Bild. Jede App hat Schnitte durchs Gelände, eine Bodenkarte, ein Satellitenbild und vier Lektionen, die letzte davon übers Fliegen in dieser Lage.
+
+- Föhn (60 Stunden): Südföhn mit Stau im Tessin, Föhnmauer am Alpenkamm und Föhnsturm im Reusstal, Leewellen, Lenticularis und Rotoren, danach Nordföhn. Schnitt Reusstal–Gotthard–Tessin, METAR von Zürich, Emmen, Buochs, Meiringen, St. Gallen-Altenrhein, Lugano, Locarno und Samedan
+- Bise (72 Stunden): Kaltfront, Bise noire mit Hochnebel, Bisensturm am Genfersee, Düse zwischen Jura und Alpen, Hochnebel unter der Inversion und Nebel am Schluss. Der Druckunterschied Güttingen–Genf in der Zeitleiste zeigt die Stärke der Bise. Schnitte Jura–Mittelland–Alpen und La Dôle–Genf–Salève
+- Mistral & Tramontane (72 Stunden): Kaltluft aus Norden schiesst durchs Rhonetal, die Tramontane durch die Lücke bei Carcassonne, im Lee der Alpen entsteht das Genuatief. Schnitte Lyon–Rhonetal–Meer und quer bei Montélimar, dazu Korsika und Bonifacio
+- Bora (60 Stunden): Jugo mit Bora scura, dann Bora chiara. Die kalte Luft stürzt über den Velebit, bei Senj mit Böen-Pulsationen. Kvarner mit Rijeka und Krk, Triest und Karst, Schnitte bei Senj und von der Lika nach Maslenica
+- Scirocco (72 Stunden): Ein Tief im Lee des Atlas zieht über Tunesien zum Balkan. Ghibli in Libyen, Saharastaub mit schlechter Sicht, Föhn in Palermo, dazu Sizilien, Malta und die Salzseen der Wüste. Schnitte Tripolis–Palermo und an der Küste Libyens
+
+### Grosse Wettersysteme
+
+Hurrikan, Monsun, Superzelle und Polartief zeigen, wie ein Wettersystem entsteht, lebt und sich auflöst. Hurrikan und Monsun haben zusätzlich eine Weltkarte, das Polartief eine Arktiskarte; beide laufen durchs Jahr.
+
+- Hurrikan: Weltkarte der Wirbelsturmgebiete mit Meerestemperatur, typischen Zugbahnen, Namen und Jahreszeiten. Ein Hurrikan über zehn Tage, von der tropischen Welle über Kategorie 5 mit Auge, Hot Towers und Augenwand-Ersatz bis zum Landfall mit Sturmflut. Schnitt durchs Auge, Windradien und gefährlicher Halbkreis, Meerestemperatur mit kalter Spur und die Gefahren fürs Fliegen im Schnitt
+- Monsun & ITCZ: Weltkarte mit ITCZ, Passaten und den Monsunen der Welt durch das Jahr, mit Harmattan, Meiyu und Baiu, dem Monsun in Nordaustralien und in Nordamerika, dazu AF447 an der ITCZ. Der Monsun in Südasien vom 1. April bis 31. Dezember nach den Normaldaten des indischen Wetterdienstes, mit Hitzetief, Somali-Jet, Tropischem Ostjet, Onset in Kerala, Vorstoss, Monsuntief, Pause, Rückzug, Nordostmonsun und Winternebel. Schnitte über die Westghats und quer durch Indien
+- Superzelle: zweieinhalb Stunden von Cumulus und Zellteilung über Mesozyklone, Wandwolke und Hakenecho bis zum Tornado mit Seilstadium, zweiter Mesozyklone und verwaistem Amboss. Radarbild, Schnitt durch den Aufwind und der Weg eines Hagelkorns. Dazu ein Microburst im Anflug: drei gleiche Flugzeuge fliegen hinein, eines ohne Reaktion, eines mit Durchstart bei der Windscherwarnung und eines mit frühem Durchstart bei der Vorwarnung des Wetterradars. Die Zeitleiste zeigt Fahrt, Höhe, Sinkrate, Gegen- oder Rückenwind und Abwind des Flugzeugs, das bei der Warnung durchstartet
+- Polartief: 36 Stunden über der Barentssee, vom Kaltluftausbruch mit Seerauch, Wolkenstrassen und offenen Zellen über Komma-Wolke und Auge bis zum Landfall in Troms. METAR von sieben Flugplätzen in Nordnorwegen, aus dem Modell berechnet. Arktiskarte in polarstereografischer Projektion mit Meereis und mittlerer Eiskante (NOAA/NSIDC, 1991–2020), Meerestemperatur, Kaltluftausbrüchen, Meeresströmungen und den Gebieten der Polartiefe im Nordatlantik und Nordpazifik mit ihrer Saison nach der Klimatologie von Stoll et al. (2022); dazu typische Zugbahnen und Flugplätze rund um die Arktis
+
+### Öffnen
+
+Am einfachsten über GitHub Pages (Links oben). Lokal genügt es, `<app>/index.html` im Browser zu öffnen. Die Seiten laden three.js (r147) und die Schriften aus dem Netz, brauchen also eine Internetverbindung, aber keinen eigenen Server.
+
+### Bauen
+
+Der Wetterkern liegt in `gemeinsam/wetter/`: `page.html` (Seite, Layout und Stil), `boot.js` (Sprachwahl und englische Texte der Seite), `js/` mit dem Code in Teilen (Grundlagen, Renderer und Kamera, Volumenwolken, Szenen mit Zeitleiste, Bedienung) und `extra/` mit Bausteinen, die nur einige Apps brauchen (Lokalwinde, Weltkarte). Jede App hat in `<app>/src/` ihre `app.json` (Titel, Untertitel, Quellen, Link-Kachel), die Legende und in `js/` ihre Themen, Lektionen und Szenen. Die englischen Texte der Themen und Lektionen stehen in eigenen Dateien neben den deutschen.
+
+```sh
+node gemeinsam/wetter/build.js            # alle Wetter-Apps
+node gemeinsam/wetter/build.js foehn bise # nur diese
+```
+
+fügt alles zu `<app>/index.html` zusammen. Mit `DEBUG=1` entsteht stattdessen `debug.html` mit Zugängen für Tests; diese Datei gehört nicht ins Repository. Mit `OUT=<Ordner>` landen die Seiten in einem anderen Ordner. Eine neue App braucht ausser ihrem Ordner einen Eintrag in der Reihenfolge oben in `build.js`; danach alle Apps neu bauen, damit die Links stimmen.
+
+Die Daten erzeugen vier Skripte in `gemeinsam/wetter/daten/`:
+
+- `node gemeinsam/wetter/daten/gelaende.js [app …]`: Gelände der Lokalwinde aus den AWS Terrain Tiles (aus SRTM, GMTED und ETOPO) und Seen aus Natural Earth, nach `<app>/src/js/54-gelaende.js`
+- `node gemeinsam/wetter/daten/kueste.js [app …]`: Küsten der Monsun- und der Polartief-Szene aus den Landflächen des Navigationsglobus (Natural Earth), nach `<app>/src/js/54-kueste.js`
+- `python3 gemeinsam/wetter/daten/welt.py`: Weltkarte mit Meerestemperatur (NOAA OISST v2.1, 1991–2018), Niederschlag (GPCP v2.3, 1991–2020), Relief und Küsten, nach `gemeinsam/wetter/extra/57-weltdaten.js`; braucht numpy und h5py
+- `python3 gemeinsam/wetter/daten/arktis.py`: Arktiskarte mit Meereis (NOAA/NSIDC Climate Data Record G02202 v4, 1991–2020), Meerestemperatur, Relief und Küsten in polarstereografischer Projektion, nach `polartief/src/js/57-arktisdaten.js`; nutzt die Hilfen und die Meerestemperatur von `welt.py` und braucht numpy und h5py
+
+### Hinweis
+
+Schematische Lernmodelle, nicht für Flugvorbereitung oder Flugwetterberatung. Die Wetterlagen sind erfunden oder idealisiert, Abstände und Höhen vereinfacht und die Höhe ist stark überhöht dargestellt. Werte und Faustregeln folgen der ICAO-Standardatmosphäre (Doc 7488), den Lernzielen der EASA für das Fach 050 und den Angaben der FAA (AC 00-24C zu Gewittern, AC 00-30C zur CAT, AC 00-54 zur Windscherung). Die Lokalwinde stützen sich auf MeteoSchweiz, Météo-France, EUMETrain und SKYbrary, der Hurrikan auf die Saffir-Simpson-Skala und die Klimatologie des NHC und der NOAA, der Monsun auf die Normaldaten des India Meteorological Department, die Superzelle auf das Modell von Lemon und Doswell, der Microburst auf Oseguera und Bowles (NASA TM-100632), das Polartief auf die European Polar Low Working Group, EUMETrain und die Klimatologie von Stoll et al. (2022), die Arktiskarte auf den Meereis-Datensatz von NOAA und NSIDC. Die Quellen jeder App stehen in ihrem Reiter «Info». Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Luftraum Zürich, Luftraumstruktur und Klassen
 
