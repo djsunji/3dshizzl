@@ -29,7 +29,7 @@ makeEnv();
 cv.addEventListener('webglcontextrestored', () => { makeEnv(); dirty = true; });
 const hemiL = new T.HemisphereLight(0xdcebf8, 0x39424e, 0.7); scene.add(hemiL);
 const keyL = new T.DirectionalLight(0xfff4e6, 0.95); scene.add(keyL); scene.add(keyL.target);
-keyL.castShadow = true; keyL.shadow.mapSize.set(2048, 2048); keyL.shadow.bias = -0.0004; keyL.shadow.normalBias = 0.03;
+keyL.castShadow = true; keyL.shadow.mapSize.set(Math.min(screen.width, screen.height) < 600 ? 2048 : 4096, Math.min(screen.width, screen.height) < 600 ? 2048 : 4096); keyL.shadow.bias = -0.0004; keyL.shadow.normalBias = 0.03;
 const rimL = new T.DirectionalLight(0xa8ccff, 0.3); scene.add(rimL); scene.add(rimL.target);
 // Licht folgt dem Ort (Karte oder Vorfeld)
 function placeLight(c, k) {
@@ -69,8 +69,8 @@ function updLabels() {
 /* ---------- Hell und dunkel ---------- */
 function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 const THEME = {
-  light: { hemi: 0.75, key: 0.95, sea: '#a9c8e4', sea2: '#8fb3d6', land: '#f7f3e9', land2: '#e6dfcc', coast: '#6f8fb0', halo: 0.18, grid: 'rgba(60,90,130,.10)', fog: '#dfe8f1', ink: '#0e1b2c', muted: '#5a6b80', bg: '#f3f7fc', line: '#dce5f0', grass: '#9fb08f', apron: '#b9bec4', term: '#d7dde5', glass: '#5f7f9f' },
-  dark: { hemi: 0.5, key: 0.7, sea: '#081428', sea2: '#050d1d', land: '#26364f', land2: '#1f2d45', coast: '#5a7fae', halo: 0.08, grid: 'rgba(140,170,220,.08)', fog: '#0a1226', ink: '#eaf1fb', muted: '#8fa0bc', bg: '#091327', line: '#22355a', grass: '#1d2a2a', apron: '#3a414c', term: '#28324a', glass: '#f6c56a' },
+  light: { hemi: 0.75, key: 0.95, sea: '#93bde4', sea2: '#6f9bcb', land: '#f7f3e9', land2: '#e6dfcc', coast: '#6f8fb0', halo: 0.18, shallow: 'rgba(205,229,247,.75)', reliefDark: 'rgba(95,70,40,.24)', reliefLight: 'rgba(255,255,255,.95)', belts: [[63, '#e8eef0'], [56, '#edf1e4'], [48, '#f3f3e5'], [41, '#f7f1e0'], [35, '#f4e6c8'], [29, '#efd8b0']], grid: 'rgba(60,90,130,.10)', fog: '#dfe8f1', ink: '#0e1b2c', muted: '#5a6b80', bg: '#f3f7fc', line: '#dce5f0', grass: '#9fb08f', apron: '#b9bec4', term: '#d7dde5', glass: '#5f7f9f' },
+  dark: { hemi: 0.5, key: 0.7, sea: '#081428', sea2: '#050d1d', land: '#26364f', land2: '#1f2d45', coast: '#5a7fae', halo: 0.08, shallow: 'rgba(25,62,110,.8)', reliefDark: 'rgba(0,0,0,.32)', reliefLight: 'rgba(150,180,235,.10)', belts: [[63, '#2b3b54'], [50, '#26364f'], [40, '#29364f'], [30, '#333649']], grid: 'rgba(140,170,220,.08)', fog: '#0a1226', ink: '#eaf1fb', muted: '#8fa0bc', bg: '#091327', line: '#22355a', grass: '#1d2a2a', apron: '#3a414c', term: '#28324a', glass: '#f6c56a' },
 };
 let TH = THEME.light;
 const themeHooks = [];

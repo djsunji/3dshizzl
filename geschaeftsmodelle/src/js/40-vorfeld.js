@@ -6,28 +6,45 @@ const APR = new T.Group(); APR.position.set(VX, 0, 0); scene.add(APR);
 const APC = V(VX, 0, 0);
 
 /* ---------- Boden: Beton mit Standplatz, Gras dahinter ---------- */
-const aprTex = canvasTex(2048, 2048);
-const AW = 200;                     // Kantenlänge des Vorfelds (m), Mitte = Flugzeugmitte
-const ax = x => (x + AW / 2) / AW * 2048, az = z => (z + AW / 2) / AW * 2048;
+const APX = Math.min(screen.width, screen.height) < 600 ? 2048 : 4096, aprTex = canvasTex(APX, APX);
+const AW = 200, NBZ = 64;                     // Kantenlänge des Vorfelds (m), Mitte = Flugzeugmitte
+const ax = x => (x + AW / 2) / AW * APX, az = z => (z + AW / 2) / AW * APX;
 function paintApron() {
-  const g = aprTex.g, k = 2048 / AW;
-  g.fillStyle = TH.apron; g.fillRect(0, 0, 2048, 2048);
-  // Platten 5 m mit leichten Tonunterschieden
+  const g = aprTex.g, k = APX / AW, N = APX;
+  g.fillStyle = TH.apron; g.fillRect(0, 0, N, N);
+  // Platten 5 m mit leichten Tonunterschieden und Körnung
   let sd = 3; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < AW / 5; i++) for (let j = 0; j < AW / 5; j++) { g.fillStyle = `rgba(${r() > 0.5 ? '255,255,255' : '0,0,0'},${0.015 + r() * 0.035})`; g.fillRect(i * 5 * k, j * 5 * k, 5 * k, 5 * k); }
-  g.strokeStyle = 'rgba(0,0,0,.10)'; g.lineWidth = 1; for (let i = 0; i <= AW / 5; i++) { g.beginPath(); g.moveTo(i * 5 * k, 0); g.lineTo(i * 5 * k, 2048); g.stroke(); g.beginPath(); g.moveTo(0, i * 5 * k); g.lineTo(2048, i * 5 * k); g.stroke(); }
-  // Rollweg hinter dem Stand (x ≈ −62 m) mit gelber Mittellinie
-  g.fillStyle = 'rgba(30,34,40,.18)'; g.fillRect(ax(-75), 0, 26 * k, 2048);
-  g.strokeStyle = '#e3b021'; g.lineWidth = 0.3 * k; g.beginPath(); g.moveTo(ax(-62), 0); g.lineTo(ax(-62), 2048); g.stroke();
-  // Einfahrtslinie mit Bogen vom Rollweg, Haltebalken an der Nase
-  g.beginPath(); g.moveTo(ax(-62), az(60)); g.quadraticCurveTo(ax(-62), az(0), ax(-40), az(0)); g.lineTo(ax(22), az(0)); g.stroke();
-  g.lineWidth = 0.5 * k; g.beginPath(); g.moveTo(ax(21.6), az(-2)); g.lineTo(ax(21.6), az(2)); g.stroke();
-  // Sicherheitslinie des Standplatzes (rot) und Abstellflächen für Geräte (weiss gestrichelt)
-  g.strokeStyle = '#c8282c'; g.lineWidth = 0.25 * k; g.strokeRect(ax(-28), az(-21), 54 * k, 42 * k);
-  g.setLineDash([1.2 * k, 1.2 * k]); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 0.18 * k;
+  for (let i = 0; i < AW / 5; i++) for (let j = 0; j < AW / 5; j++) { g.fillStyle = `rgba(${r() > 0.5 ? '255,255,255' : '0,0,0'},${0.015 + r() * 0.04})`; g.fillRect(i * 5 * k, j * 5 * k, 5 * k, 5 * k); }
+  for (let i = 0; i < 26000; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '255,255,255' : '0,0,0'},${0.03 + r() * 0.05})`; const s = 0.6 + r() * 1.6; g.fillRect(r() * N, r() * N, s, s); }
+  g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = Math.max(1, k * 0.08); for (let i = 0; i <= AW / 5; i++) { g.beginPath(); g.moveTo(i * 5 * k, 0); g.lineTo(i * 5 * k, N); g.stroke(); g.beginPath(); g.moveTo(0, i * 5 * k); g.lineTo(N, i * 5 * k); g.stroke(); }
+  // Flecken: Öl unter Triebwerken und Fahrwerk, Abrieb in der Einfahrt
+  const stain = (x, z, rad, a) => { const gr = g.createRadialGradient(ax(x), az(z), 0, ax(x), az(z), rad * k); gr.addColorStop(0, `rgba(20,22,26,${a})`); gr.addColorStop(1, 'rgba(20,22,26,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(ax(x), az(z), rad * k, rad * k * (0.6 + r() * 0.5), r() * 3, 0, TAU); g.fill(); };
+  [0, NBZ].forEach(z0 => { [[ST(13), 5.8], [ST(13), -5.8], [ST(17.5), 3.8], [ST(17.5), -3.8], [ST(5.07), 0]].forEach(([x, z]) => { stain(x, z0 + z, 2.2 + r() * 1.5, 0.22); stain(x + 1.5, z0 + z + 0.6, 1.2, 0.15); }); });
+  for (let i = 0; i < 40; i++) stain(-60 + r() * 100, -95 + r() * 190, 0.6 + r() * 1.8, 0.08 + r() * 0.08);
+  g.strokeStyle = 'rgba(20,20,24,.10)'; g.lineWidth = 0.45 * k; [0, NBZ].forEach(z0 => { for (const dz of [-3.8, 3.8]) { g.beginPath(); g.moveTo(ax(-40), az(z0 + dz)); g.lineTo(ax(14), az(z0 + dz)); g.stroke(); } });
+  // Rollweg hinter den Ständen (x ≈ −62 m): Asphalt dunkler, gelbe Mittellinie mit schwarzem Rand
+  g.fillStyle = 'rgba(40,44,50,.32)'; g.fillRect(ax(-75), 0, 26 * k, N);
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(ax(-75), 0, 0.3 * k, N); g.fillRect(ax(-49.3), 0, 0.3 * k, N);
+  const yl = (draw, w) => { g.lineCap = 'butt'; g.strokeStyle = 'rgba(15,15,18,.85)'; g.lineWidth = (w + 0.3) * k; draw(); g.stroke(); g.strokeStyle = '#e8b31c'; g.lineWidth = w * k; draw(); g.stroke(); };
+  yl(() => { g.beginPath(); g.moveTo(ax(-62), 0); g.lineTo(ax(-62), N); }, 0.3);
+  // Einfahrtslinien mit Bogen vom Rollweg, Haltebalken an der Nase: Stand 12 (unser) und Stand 14 (Nachbar)
+  [[0, 60], [NBZ, 100]].forEach(([z0, zs]) => {
+    yl(() => { g.beginPath(); g.moveTo(ax(-62), az(zs)); g.quadraticCurveTo(ax(-62), az(z0), ax(-40), az(z0)); g.lineTo(ax(22), az(z0)); }, 0.3);
+    yl(() => { g.beginPath(); g.moveTo(ax(21.6), az(z0 - 2.4)); g.lineTo(ax(21.6), az(z0 + 2.4)); }, 0.6);
+    // Sicherheitslinie des Standplatzes (rot)
+    g.strokeStyle = '#c8282c'; g.lineWidth = 0.25 * k; g.strokeRect(ax(-28), az(z0 - 21), 54 * k, 42 * k);
+  });
+  // Standnummern, wie auf den Boden gemalt
+  g.save(); g.font = `800 ${5 * k}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  [['12', 0], ['14', NBZ]].forEach(([t, z0]) => { g.save(); g.translate(ax(-46), az(z0 + 6)); g.rotate(Math.PI / 2); g.lineWidth = 0.5 * k; g.strokeStyle = 'rgba(15,15,18,.85)'; g.strokeText(t, 0, 0); g.fillStyle = '#e8b31c'; g.fillText(t, 0, 0); g.restore(); });
+  g.restore();
+  // Abstellflächen für Geräte (weiss gestrichelt), Schraffur vor dem Terminal
+  g.setLineDash([1.2 * k, 1.2 * k]); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 0.18 * k;
   g.strokeRect(ax(-26), az(-34), 40 * k, 10 * k); g.strokeRect(ax(-26), az(24), 40 * k, 10 * k); g.setLineDash([]);
+  g.save(); g.beginPath(); g.rect(ax(26), az(-95), 5 * k, 190 * k); g.clip(); g.strokeStyle = 'rgba(200,40,44,.55)'; g.lineWidth = 0.25 * k;
+  for (let z = -100; z < 100; z += 2) { g.beginPath(); g.moveTo(ax(26), az(z)); g.lineTo(ax(31), az(z + 5)); g.stroke(); } g.restore();
   // Fussweg für die Fluggäste (nur genutzt ohne Brücke): weisse Streifen vom Terminal zur Treppe
-  g.fillStyle = 'rgba(255,255,255,.55)';
+  g.fillStyle = 'rgba(255,255,255,.6)';
   const walk = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.floor(L / 1.2); for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; g.save(); g.translate(ax(lerp(x0, x1, u)), az(lerp(z0, z1, u))); g.rotate(Math.atan2(z1 - z0, x1 - x0)); g.fillRect(-0.3 * k, -1.2 * k, 0.6 * k, 2.4 * k); g.restore(); } };
   WALK.forEach(p => { for (let i = 0; i < p.length - 1; i++) walk(p[i][0], p[i][1], p[i + 1][0], p[i + 1][1]); });
   aprTex.t.needsUpdate = true;

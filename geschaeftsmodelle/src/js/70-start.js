@@ -6,10 +6,10 @@ const SPEED = { map: 6, apron: 0.75 };    // Minuten pro Sekunde bei 1×
 function setScene(sc, mode) {
   const ch = S.scene !== sc || (mode && S.mode !== mode);
   S.scene = sc; if (mode) S.mode = mode;
-  MAPG.visible = sc === 'map'; APR.visible = sc === 'apron';
-  NETG.visible = sc === 'map' && S.mode === 'net'; FRG.visible = sc === 'map' && S.mode === 'rights';
+  MAPG.visible = sc === 'map'; APR.visible = sc === 'apron'; scene.fog = sc === 'apron' ? apronFog : null;
+  NETG.visible = sc === 'map' && S.mode === 'net'; FRG.visible = sc === 'map' && S.mode === 'rights'; SUN.uOn.value = S.mode === 'net' ? 1 : 0;
   if (sc === 'map') { placeLight(V(MCX, 0, MCZ), 26); controls.minDistance = 1.5; controls.maxDistance = 95; }
-  else { placeLight(V(VX - 4, 0, 0), 46); controls.minDistance = 4; controls.maxDistance = 220; }
+  else { placeLight(V(VX - 4, 0, 18), 64); controls.minDistance = 4; controls.maxDistance = 220; }
   $('#timebar').style.display = sc === 'map' && S.mode === 'rights' ? 'none' : '';
   buildViews(); if (ch) go(VIEWS[viewKey()][0][0], false);
   syncTime(); changed();
@@ -41,7 +41,7 @@ function camPose(id) {
     if (id === 'doors') return P(c.clone().add(V(DOOR.L1.x - 3, 2.2, -6)), V(-9, 5, -17));
     if (id === 'fuel') return P(c.clone().add(V(-3, 2, 8)), V(16, 6, 18));
     if (id === 'above') return P(c.clone().add(V(-2, 0, -3)), V(0.01, 82, 8));
-    return P(c.clone().add(V(4, 2, -7)), V(-36, 24, -42));
+    return P(c.clone().add(V(6, 3, -2)), V(-38, 15, -46));
   }
   if (S.mode === 'rights') {
     const F = FREEDOMS[S.fr - 1], ids = new Set(); F.legs.forEach(l => { ids.add(l[0]); ids.add(l[1]); });
@@ -210,6 +210,7 @@ function tick(now) {
     else if (S.mode === 'net') S.t = (S.t + dt * SPEED.map * S.k) % 1440;
   }
   if (S.scene === 'map' && S.mode === 'rights') S.frT += dt * S.k;
+  FLOW.uTime.value = now / 1000;
   if (S.scene === 'map') { if (S.mode === 'net') placeFleet(S.t); else placeFreedom(S.frT); }
   else placeApron(S.turn, S.ft);
   if (tw) {
