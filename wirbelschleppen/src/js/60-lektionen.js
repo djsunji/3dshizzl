@@ -16,7 +16,7 @@ const LESSONS = [
     b: `<p>The strength of a vortex (its circulation Γ) is the weight it carries, divided by air density, speed and the distance between the vortices: <b>Γ = m·g ÷ (ρ · V · b₀)</b>.</p>
 <ul><li><b>Heavy</b>: more weight, more lift, stronger vortices.</li><li><b>Slow</b>: at lower speed the wing needs a higher angle of attack for the same lift; the vortices get stronger.</li><li><b>Clean</b>: with flaps out the lift spreads over more, smaller vortices that disturb each other. With the wing clean, the two tip vortices are the strongest.</li></ul>
 <p>Compare the three aircraft: the heavy makes about one and a half times the circulation of the A321neo and sixteen times that of the Cessna.</p>`,
-    acts: [['gen:heavy', 'B777 (Heavy)'], ['gen:e195', 'A321neo'], ['gen:c172', 'Cessna 172'], ['tab:wake', 'See the numbers']],
+    acts: [['gen:heavy', 'B777-9 (Heavy)'], ['gen:e195', 'A321neo'], ['gen:c172', 'Cessna 172'], ['tab:wake', 'See the numbers']],
     x: 'Worst case: HEAVY, CLEAN, SLOW. In the exam this is the classic triple; the typical situation is a heavy aircraft just after take-off or on a clean, slow approach.',
     q: { q: 'Which aircraft produces the strongest wake vortices?', a: ['Heavy, clean configuration, slow', 'Light, flaps down, fast', 'Heavy, flaps down, fast', 'Light, clean, slow'], c: 0, why: 'Strength rises with weight and falls with speed. Flaps spread the lift and weaken the tip vortices, so clean is worse.' } },
   { t: 'Down between, up outside', s: 'Which way the vortices turn',
@@ -66,7 +66,7 @@ const LESSONS = [
   { t: 'Wake turbulence categories', s: 'By maximum take-off mass',
     set: { mode: 'sep', sp: { scheme: 'icao', kind: 'arr', lead: 'heavy', foll: 'e195', sep: 5, tech: 'gs' }, view: 'over', t: 0, play: 1, tab: 'info' },
     b: `<p>ICAO puts every aircraft type into a <b>wake turbulence category</b> by its certified maximum take-off mass (MTOM):</p>
-<ul><li><b>L</b> (Light): 7,000 kg or less, e.g. the Cessna 172.</li><li><b>M</b> (Medium): more than 7,000 kg, less than 136,000 kg, e.g. the A321neo.</li><li><b>H</b> (Heavy): 136,000 kg or more, e.g. the Boeing 777-300ER here.</li><li><b>J</b> (Super): the A380.</li></ul>
+<ul><li><b>L</b> (Light): 7,000 kg or less, e.g. the Cessna 172.</li><li><b>M</b> (Medium): more than 7,000 kg, less than 136,000 kg, e.g. the A321neo.</li><li><b>H</b> (Heavy): 136,000 kg or more, e.g. the Boeing 777-9 here.</li><li><b>J</b> (Super): the A380.</li></ul>
 <p>In the flight plan the category goes after the type; on first contact with ATC a heavy adds “Heavy” to its call sign.</p>`,
     acts: [['tab:info', 'Category table'], ['tab:sep', 'Spacing tab']],
     x: 'ICAO categories: L ≤ 7,000 kg; M between 7,000 and 136,000 kg; H ≥ 136,000 kg; J = A380. Based on MTOM, not on the actual mass.',
@@ -101,10 +101,10 @@ const LESSONS = [
     x: 'Departure minima: 2 min (H→M, H→L, M→L), 3 min from an intermediate take-off position or behind a Super (medium and light).',
     q: { q: 'What is the ICAO wake separation for a Medium departing behind a Heavy from the same runway (full length)?', a: ['2 minutes', '3 minutes', '1 minute', '4 minutes'], c: 0, why: 'Heavy followed by Medium or Light: 2 minutes. From an intermediate position it is 3 minutes.' } },
   { t: 'Rotate before the leader', s: 'And climb above its path',
-    set: { mode: 'sep', sp: { scheme: 'icao', kind: 'dep', lead: 'heavy', foll: 'e195', sep: 90, tech: 'late', air: 'light' }, view: 'side', t: 60, play: 1, speed: 3 },
+    set: { mode: 'sep', sp: { scheme: 'icao', kind: 'dep', lead: 'heavy', foll: 'e195', sep: 120, tech: 'late', air: 'light' }, view: 'side', t: 130, play: 1, speed: 3 },
     b: `<p>The heavy's vortices begin at its <b>rotation point</b>. A follower that is still on the runway there, or climbs more flatly, flies <b>into</b> them.</p>
 <ul><li>Here the A321neo is heavy, rotates late and climbs below the leader: it meets the sinking vortices.</li><li>Switch to “Rotate early”: airborne before the heavy's rotation point and climbing above its path, it does not meet them at all.</li><li>Ask for a delay (or a different runway) if you cannot do this.</li></ul>`,
-    acts: [['tech:late', 'Rotate late'], ['tech:early', 'Rotate early'], ['sep:120', '2 min'], ['view:side', 'From the side']],
+    acts: [['tech:late', 'Rotate late'], ['tech:early', 'Rotate early'], ['view:side', 'From the side'], ['view:chase', 'Behind the follower']],
     x: 'Departing behind a larger aircraft: rotate before its rotation point and climb above its flight path, or wait. Avoid its flight path also when turning.',
     q: { q: 'Departing behind a heavy from the same runway, what should the following pilot plan?', a: ['To lift off before the heavy\'s rotation point and climb above its flight path', 'To lift off after the heavy\'s lift-off point and stay below its path', 'To start the take-off as soon as the heavy has lifted off', 'To use reduced thrust for a flatter climb'], c: 0, why: 'The vortices begin at the heavy\'s rotation and sink. Lifting off earlier and climbing above keeps the follower out of them.' } },
   { t: 'RECAT-EU', s: 'Six categories, shorter spacing',

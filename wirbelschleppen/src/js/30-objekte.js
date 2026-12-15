@@ -3,10 +3,10 @@
 // Microburst), B folgt. Jeder Platz baut sein Modell erst, wenn es gebraucht wird.
 // Drehpunkt jedes Modells: am Boden unter dem Hauptfahrwerk, Nase nach +x.
 
-/* ---------- Boeing 777-300ER (Kategorie Heavy, RECAT B) ---------- */
-// Das Flugzeug kommt aus dem EDTO-Modell (makeB777, beim Bauen übernommen, Ursprung dort etwa im Schwerpunkt, Nase bei
-// x = 34). Hier kommt es auf den Drehpunkt unter dem Hauptfahrwerk und bekommt ein Fahrwerk: zwei Hauptfahrwerke mit je
-// sechs Rädern (Spur 11 m), Bugfahrwerk 31 m weiter vorn. Rumpfmitte 6,45 m über dem Boden (GE90 knapp 0,8 m frei).
+/* ---------- Boeing 777-9 (Kategorie Heavy, RECAT B) ---------- */
+// Das Flugzeug kommt aus dem EDTO-Modell (makeB777, beim Bauen übernommen und zur 777-9 umgebaut, Ursprung dort etwa im
+// Schwerpunkt, Nase bei x = 35,4). Hier kommt es auf den Drehpunkt unter dem Hauptfahrwerk und bekommt ein Fahrwerk: zwei Hauptfahrwerke mit je
+// sechs Rädern (Spur 11 m), Bugfahrwerk 32,3 m weiter vorn. Rumpfmitte 6,45 m über dem Boden (GE90 knapp 0,8 m frei).
 function makeHeavy() {
   const B = makeB777(), o = new T.Group(), Y = 6.45;
   B.root.position.set(3, Y, 0); o.add(B.root);
@@ -27,8 +27,8 @@ function makeHeavy() {
     for (const dx of [-1.47, 0, 1.47]) for (const dz of [-0.72, 0.72]) wheel(dx, z + dz, 0.66, 0.5);
     const br = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 3.4, 8), gry); br.position.set(0, 3.6, z - sd * 1.4); br.rotation.x = sd * 0.5; gear.add(br);
   }
-  leg(31.2, 0, 0.6, 3.6, 0.17);
-  for (const dz of [-0.38, 0.38]) wheel(31.2, dz, 0.6, 0.36);
+  leg(32.3, 0, 0.6, 3.6, 0.17);
+  for (const dz of [-0.38, 0.38]) wheel(32.3, dz, 0.6, 0.36);
   o.userData.gear = gear; o.userData.B = B;
   return o;
 }

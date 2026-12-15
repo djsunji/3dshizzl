@@ -26,7 +26,7 @@ function buildViews() {
 }
 const phone = () => matchMedia('(max-width:820px)').matches;
 const camSlot = () => S.mode === 'sep' ? SB : SA;
-const EYE = { e195: [23.3, 4.6], heavy: [33.4, 7.7], c172: [0.9, 1.35], jet: [18, 4] };
+const EYE = { e195: [23.3, 4.6], heavy: [34.8, 7.7], c172: [0.9, 1.35], jet: [18, 4] };
 function camPose(id) {
   const f = phone() ? 1.35 : 1, sl = camSlot(), c = sl.craft.position.clone(), s = Math.max(AC[sl.type || 'e195'].len, 22);
   const far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
