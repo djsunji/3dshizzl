@@ -2702,12 +2702,12 @@ const LESSONS = [
     b: '<p>Earlier Cessna 172s have a float-type carburettor under the engine. Its job is to add the right mass of fuel to the air the engine draws in.</p><ul><li><b>Float chamber:</b> float and needle valve keep the fuel level constant.</li><li><b>Venturi:</b> the air speeds up in the narrow throat and its static pressure drops. The pressure difference pushes fuel from the float chamber through the main jet into the airstream: more air, more fuel.</li><li><b>Throttle valve:</b> the butterfly after the venturi controls the airflow and with it the power.</li><li><b>Idle jet:</b> at idle the suction in the venturi is too weak. Fuel is drawn in at the edge of the nearly closed throttle valve.</li><li><b>Accelerator pump:</b> adds a shot of fuel when the throttle is opened quickly.</li><li><b>Mixture control:</b> reduces the fuel flow to suit the thinner air at altitude; fully out, it cuts the fuel off.</li></ul><p>The carburettor in the model is transparent. Use the buttons or the throttle in the Run tab and watch the butterfly.</p>',
     x: 'The carburettor meters fuel with the pressure drop in the venturi. It responds to the volume of air, not to its mass: as the density falls with altitude the mixture becomes richer, unless the pilot leans it.',
     acts: [['Idle', 'thr:0'], ['Half throttle', 'thr:0.5'], ['Full throttle', 'thr:1']],
-    set: { cam: [1.75, -0.5, -1.05, 0.68, -0.24, 0], sys: 'carb', cowl: 'off', run: 'idle', ghost: ['air-box', 'muffler', 'heat-shroud', 'exhaust-stacks'], hide: ['engine-mount', 'wiring', 'starter', 'cabin-heat', 'propeller'], quiet: ['exhaust-stacks', 'muffler'], hud: true, labels: ['carburettor', 'throttle-valve', 'air-box', 'air-filter', 'intake-pipes', 'carb-heat', 'fuel-strainer'] } },
+    set: { cam: [1.38, -0.42, -0.68, 0.68, -0.26, 0], sys: 'carb', cowl: 'off', run: 'idle', ghost: ['air-box', 'muffler', 'heat-shroud', 'exhaust-stacks'], hide: ['engine-mount', 'wiring', 'starter', 'cabin-heat', 'propeller'], quiet: ['exhaust-stacks', 'muffler'], hud: true, labels: ['carburettor', 'throttle-valve', 'air-box', 'air-filter', 'intake-pipes', 'carb-heat', 'fuel-strainer'] } },
   { t: 'Carburettor icing', s: 'Why ice forms and what carburettor heat does',
     b: '<p>The air in a carburettor cools down for two reasons: it expands in the venturi, and the evaporating fuel takes heat from it. The drop can reach 20 to 30 °C, so ice can form at outside temperatures far above freezing if the air is humid.</p><ul><li><b>Most likely:</b> between about −10 °C and +30 °C in moist air, and at low power, when the throttle valve is nearly closed: descent and approach.</li><li><b>Signs with a fixed-pitch propeller:</b> the RPM falls slowly, then the engine runs rough.</li><li><b>Carburettor heat:</b> hot air from the exhaust shroud, always selected fully. At first the RPM falls further, because hot air is less dense and the mixture richer, and the melting ice makes the engine run rough. When the ice has gone, the RPM rises above the value before.</li></ul><p>Try it: set icing conditions, wait until the RPM has fallen, then apply carburettor heat.</p><p class="note" data-note></p>',
     x: 'Three kinds of induction icing: fuel evaporation ice and throttle ice in the carburettor, impact ice on the air filter and in the intake. An injected engine can only get impact ice.',
     acts: [['Icing conditions', 'ice:1'], ['Carburettor heat on', 'heat:1'], ['Carburettor heat off', 'heat:0'], ['Dry air', 'ice:0']],
-    set: { cam: [1.75, -0.5, -1.05, 0.68, -0.24, 0], sys: 'carb', cowl: 'off', run: 0.5, ghost: ['air-box', 'muffler', 'exhaust-stacks'], hide: ['engine-mount', 'wiring', 'starter', 'cabin-heat', 'propeller'], quiet: ['exhaust-stacks', 'muffler'], hud: true, labels: ['carburettor', 'carb-heat', 'heat-shroud', 'air-box', 'air-filter'] } },
+    set: { cam: [1.38, -0.42, -0.68, 0.68, -0.26, 0], sys: 'carb', cowl: 'off', run: 0.5, ghost: ['air-box', 'muffler', 'exhaust-stacks'], hide: ['engine-mount', 'wiring', 'starter', 'cabin-heat', 'propeller'], quiet: ['exhaust-stacks', 'muffler'], hud: true, labels: ['carburettor', 'carb-heat', 'heat-shroud', 'air-box', 'air-filter'] } },
   { t: 'Fuel injection', s: 'Continuous flow into the inlet ports',
     b: '<p>The 172S has a fuel-injected engine. An engine-driven pump delivers fuel under pressure to the <b>fuel/air control unit</b>, which meters it according to the airflow and the mixture setting. The <b>flow divider</b> on top of the engine shares it out to four nozzles, one in each inlet port.</p><ul><li>The injection is <b>continuous</b> and into the inlet port: not timed and not into the cylinder.</li><li>The fuel is added at the inlet ports, where the engine is warm, and not in a venturi: <b>no carburettor ice</b>. Only impact ice on the filter remains; then the alternate air door opens.</li><li>Every cylinder gets the same amount of fuel: smoother running and lower consumption.</li><li>Drawbacks: a hot engine is harder to start, because fuel in the hot lines turns to vapour, and the fine nozzles are sensitive to dirt.</li><li>An electric <b>auxiliary pump</b> primes the system before the start and backs up the engine-driven pump.</li></ul>',
     x: 'Where is the fuel injected? Into the inlet port just before the inlet valve, continuously. Timed injection directly into the cylinder is the principle of the diesel engine.',
@@ -2819,7 +2819,7 @@ function setSys(sys) { if (E.sys === sys) return; E.sys = sys; E.ice = 0; E.heat
 
 /* ---------- Befehle für Knöpfe in Lektionen ---------- */
 const ACT = {
-  preset(a) { runPreset(a); }, explode(a) { setExplode(+a, true); }, motion(a) { S.motion = a; if (a === 'hand') S.pause = false; },
+  preset(a) { runPreset(a); }, explode(a) { explodeCam(+a); setExplode(+a, true); }, motion(a) { S.motion = a; if (a === 'hand') S.pause = false; },
   key(a) { E.seq = null; E.key = a; }, seq(a) { runSeq(E, a); }, pump(a) { E.pump = a === '1'; },
   ice(a) { E.icing = a === '1'; say(E, a === '1' ? 'ice1' : 'ice0'); }, heat(a) { E.heat = a === '1'; say(E, a === '1' ? 'heat1' : 'heat0'); },
   thr(a) { E.seq = null; E.thr = +a; if (+a === 0.8) { E.mix = 1; say(E, 'cruise'); } }, mix(a) { E.seq = null; E.mix = +a; say(E, +a >= 0.99 ? 'rich' : +a > 0.7 ? 'bestp' : +a > 0.5 ? 'peak' : 'sd2'); },
@@ -3056,6 +3056,14 @@ function applyVis() {
 }
 let exAnim = null;
 function applyExplode() { EXP.forEach(n => n.o.position.copy(n.ex).multiplyScalar(S.explode)); }
+// Lesson buttons «Pull it apart»: the parts fly far out, so the camera backs off and comes back when it is put together.
+let exCam = null;
+function explodeCam(e) {
+  if (e > 0.3 && S.explode < 0.3) {
+    exCam = { p: camera.position.clone(), t: controls.target.clone() };
+    flyTo(controls.target.clone().add(camera.position.clone().sub(controls.target).multiplyScalar(1 + 0.7 * e)), controls.target.clone(), 0.9);
+  } else if (e < 0.3 && exCam) { flyTo(exCam.p, exCam.t, 0.9); exCam = null; }
+}
 function setExplode(e, smooth) {
   if (e > 0 && S.cowl === 'on') S.cowl = 'off';
   if (smooth && !TESTMODE && !REDUCED) exAnim = { from: S.explode, to: e, k: 0 }; else { exAnim = null; S.explode = e; applyExplode(); }
@@ -3080,7 +3088,7 @@ function applySet(s) {
   if (s.cyl != null) S.cyl = s.cyl;
   if (s.sys && s.sys !== E.sys) { E.sys = s.sys; E.ice = 0; E.heat = false; E.pump = false; syncInfo(); }
   setRun(s.run);
-  exAnim = null; S.explode = 0; applyExplode();
+  exAnim = null; exCam = null; S.explode = 0; applyExplode();
   if (S.hud) $('hint').classList.add('gone');
   applyVis(); syncView(); syncRun(true);
   if (s.cam) goCam(s.cam, s.wide);
@@ -3267,7 +3275,7 @@ function flyTo(p, t, dur, fov) {
   if (TESTMODE || REDUCED || dur === 0) { camera.position.copy(p); controls.target.copy(t); camera.fov = fov; camera.updateProjectionMatrix(); controls.update(); dirty = true; return; }
   camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), f0: camera.fov, p1: p, t1: t, f1: fov, k: 0, dur: dur || 1.0 };
 }
-function goCam(c, wide) { const t = toWorld(V(c[3], c[4], c[5])), p = toWorld(V(c[0], c[1], c[2])), k = c[6] ? 1 : wide ? clamp(1.9 / camera.aspect, 1, 3) : clamp(1.25 / camera.aspect, 1, 2); p.sub(t).multiplyScalar(k).add(t); flyTo(p, t, undefined, c[6]); }
+function goCam(c, wide) { exCam = null; const t = toWorld(V(c[3], c[4], c[5])), p = toWorld(V(c[0], c[1], c[2])), k = c[6] ? 1 : wide ? clamp(1.9 / camera.aspect, 1, 3) : clamp(1.25 / camera.aspect, 1, 2); p.sub(t).multiplyScalar(k).add(t); flyTo(p, t, undefined, c[6]); }
 function goView(n) { if (CAMS[n]) goCam(CAMS[n], n !== 'engine' && n !== 'cockpit'); }
 const _box = new T.Box3();
 function focusPart(p) {

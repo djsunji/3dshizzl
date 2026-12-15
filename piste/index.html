@@ -1740,7 +1740,7 @@ const RWYL=['l_edge','l_cl','l_tdz','l_thr','l_wing'],APPL=['a_cl','a_bar','a_si
 const LESSONS=[
  {t:'Runway markings',p:'Markings tell you where you are on the runway by day. On a precision runway they are white and laid out by ICAO Annex 14.',
   pts:['Threshold stripes: their number shows the runway width (12 stripes for 45 m, 16 for 60 m).','Designator 09 or 27: the magnetic direction divided by ten, rounded.','Aiming point: two large blocks at 400 m, where the glide path meets the runway.','Touchdown zone: pairs of stripes every 150 m up to 900 m.','Centreline: 30 m stripe, 20 m gap.'],
-  look:'Switch the width to 60 m in View and count the threshold stripes again.',cat:'cat3',mode:'day',only:BASE.concat(['t_surf']),view:2},
+  look:'Switch the width to 60 m in View and count the threshold stripes again.',cat:'cat3',mode:'day',only:BASE.concat(['t_surf']),cam:[[-190,150,170],[210,0,10],40]},
  {t:'Runway lights at night',p:'At night the colours of the runway lights tell you how much runway is left.',
   pts:['Edge lights: white, yellow on the last 600 m (caution zone).','Centreline lights: white, red/white alternating from 900 m before the end, red on the last 300 m.','Threshold: green towards the approach. Runway end: red towards the runway.','Touchdown zone lights: white barrettes on the first 900 m (CAT II/III).'],
   look:'Tap single lights: the label tells you colour, type and position.',cat:'cat3',ver:'icao23',mode:'night',only:BASE.concat(RWYL),view:0},

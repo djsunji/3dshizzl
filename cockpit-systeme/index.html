@@ -6715,7 +6715,7 @@ function camPose(id) {
   const ph = phone();
   const facing = (o, d) => { const c = wpos(o), n = wdir(o); return { t: c, p: c.clone().addScaledVector(n, d * (ph ? 1.35 : 1)).add(V(0, d * 0.05, 0)) }; };
   if (S.mode === 'gyro') {
-    if (id === 'det') return { t: V(0, 0.62, 0), p: V(0.15, 0.85, 1.0) };
+    if (id === 'det') { const d = wpos(RLG.det); return { t: d.clone().add(V(0, -0.1, 0)), p: d.clone().add(V(0.2, 0.2, ph ? 1.7 : 1.3)) }; }
     if (id === 'iru') return { t: IRU.position.clone(), p: IRU.position.clone().add(V(1.1, 1.0, 2.0)) };
     return { t: V(0.55, 0, 0), p: V(0.9, 0.5, ph ? 4.6 : 3.4) };
   }
@@ -6733,13 +6733,16 @@ function camPose(id) {
   const p = cur || state(), a = (90 - p.hdg) * DEG, back = V(-Math.cos(a), 0, Math.sin(a));
   return { t: V(0, 0, 0), p: back.multiplyScalar(ph ? 120 : 95).add(V(0, 22, 0)).add(V(Math.sin(a), 0, Math.cos(a)).multiplyScalar(30)) };
 }
-let tw = null, chaseHdg = null;
+let tw = null, chaseHdg = null, detLast = null;
 function go(id, instant) {
   S.view = id;
   const ck = isCk(id);
   ACP.quaternion.identity(); ACP.updateMatrixWorld(true);
   if (!isFix(id) && S.mode === 'fly') { const p = state(); placeWorld(p, false); ACP.updateMatrixWorld(true); }
+  // In der Karte ist das Flugzeug 70-fach vergrössert: Ziel mit Massstab 1 rechnen, sonst landet die Kamera weit draussen
+  const s0 = ACP.scale.x; if (id !== 'map') { ACP.scale.setScalar(1); ACP.updateMatrixWorld(true); }
   const c = camPose(id);
+  if (!ck) { ACP.scale.setScalar(s0); ACP.updateMatrixWorld(true); }
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === id));
   controls.minDistance = ck ? 0.02 : id === 'sensors' ? 0.5 : S.mode === 'gyro' ? 0.3 : 3; controls.maxDistance = id === 'map' ? 120000 : S.mode === 'gyro' ? 12 : ck ? 3 : id === 'sensors' ? 30 : 900;
   chaseHdg = id === 'chase' ? (cur || state()).hdg : null;
@@ -7079,6 +7082,12 @@ function tick(now) {
     camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e);
     if (u >= 1) tw = null; camera.lookAt(controls.target);
   } else controls.update();
+  // Detektor-Ansicht: der Block dreht sich, die Kamera fährt mit dem Detektor mit (auch während der Überblendung)
+  if (S.mode === 'gyro' && S.view === 'det') {
+    const d = wpos(RLG.det);
+    if (detLast) { const k = d.clone().sub(detLast); camera.position.add(k); controls.target.add(k); if (tw) { tw.p1.add(k); tw.t1.add(k); } }
+    detLast = d;
+  } else detLast = null;
   const ck = isCk();
   camera.near = ck ? 0.02 : S.mode === 'gyro' || S.view === 'sensors' ? 0.05 : S.view === 'map' ? 20 : 0.5; camera.updateProjectionMatrix();
   drawScreens(now, p, S.mode !== 'gyro' && (ck || S.view === 'gate' || S.view === 'ebay' || S.view === 'sensors'));
