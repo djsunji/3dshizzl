@@ -968,7 +968,11 @@ if(typeof saved.ex==='number')EX=clamp(saved.ex,0.05,3);
 if(typeof saved.an==='boolean')anim=saved.an;
 let volWant=saved.vo!==false,bare=saved.bg===true,booted=false,lgSave=LANG,tabSave=typeof saved.tb==='string'?saved.tb:'les',PROG=saved.lp&&typeof saved.lp==='object'?saved.lp:{};
 world.scale.y=EX;
-function save(){try{const l={};for(const k in L)if(L[k].s&&k!=='secp')l[k]=L[k].on;localStorage.setItem(APP.store,JSON.stringify({l,ex:EX,an:anim,vo:volWant,bg:bare,lg:lgSave,tb:tabSave,lp:PROG}));}catch(e){}}
+/* the start page (index.html in the main folder) reads the progress of every model from 'ar-lessons:<folder>': lessons passed here
+   (best quiz at least 75 %, as passed() in the menu) go there too */
+const lesSync=()=>{try{const d={};for(const l of LES){const r=PROG[l.id];if(r&&r.n&&r.b/r.n>=0.75)d[l.id]=true;}localStorage.setItem('ar-lessons:'+APP.id,JSON.stringify({done:d,cur:null}));}catch(e){}};
+function save(){try{const l={};for(const k in L)if(L[k].s&&k!=='secp')l[k]=L[k].on;localStorage.setItem(APP.store,JSON.stringify({l,ex:EX,an:anim,vo:volWant,bg:bare,lg:lgSave,tb:tabSave,lp:PROG}));}catch(e){}lesSync();}
+lesSync();
 
 /* ---------- polylines and fields ---------- */
 function dens(P,step){const c=new THREE.CatmullRomCurve3(P.map(p=>V3(p[0],0,p[1])),false,'centripetal');const n=Math.max(2,Math.ceil(c.getLength()/step));return c.getSpacedPoints(n).map(v=>[v.x,v.z]);}
