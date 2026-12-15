@@ -1275,38 +1275,33 @@ function cwRing(W, side, d, n, outer) {
     return c0.clone().addScaledVector(u, q[0] + m[0] / lm * k).addScaledVector(v, q[1] + m[1] / lm * k).addScaledVector(nr, q[2]);
   });
 }
-/* Maskenrand: je Scheibe der um d versetzte Umriss (n Punkte je Kante). An den Pfosten laufen die Ränder der beiden Nachbarscheiben
-   in einem gemeinsamen Punkt zusammen, am Mittelpfosten enden beide auf der Mittellinie; sonst hätte der Umriss Stufen und Spitzen.
-   quads = Felder, die Pfosten und Mittelpfosten zwischen den Scheiben füllen (Viereck zwischen den Scheibenecken, Dreiecke bis zum Rand) */
-const cwMaskMemo = new Map();
-function cwMask(d, n) {
-  const key = d + '/' + n; if (cwMaskMemo.has(key)) return cwMaskMemo.get(key);
-  const M = { ring: {}, quads: [] }, mid = {}, LJ = 0.16;
-  /* Nachbarpunkt der Ecke auf der freien Kante (nicht auf der Pfostenkante): +1 oder -1 im Umriss */
-  const nb = (w, cb, ct, top) => { const fwd = ct === (cb + 1) % CWIN[w].length; return top ? (fwd ? 1 : -1) : (fwd ? -1 : 1); };
-  SIDES.forEach(side => {
-    const R = CWIN.map(W => cwRing(W, side, d, n, true)), cor = (w, c) => cwPt(CWIN[w][c], side);
-    CWPOST.forEach(p => {
-      /* Übergang von der freien Kante der einen Scheibe zur freien Kante der anderen als Bézier-Bogen (tangential an beide Kanten),
-         der gemeinsame Punkt J liegt in der Bogenmitte; die Gehrungsspitzen fallen weg */
-      const J = [0, 1].map(top => {
-        const end = (w, c, sg) => { const r = R[w], N = r.length, E = r[(c * n + sg + N) % N].clone(), I = []; let S = E; for (let k = 1; k < n; k++) { const q = r[(c * n + sg * k + N) % N], dd = q.distanceTo(E); if (dd > LJ) break; I.push([q, dd]); S = q.clone(); } return { r, c, E, S, I, L: S.distanceTo(E) || 1e-6 }; };
-        const A = end(p[0], p[1 + top], nb(p[0], p[1], p[2], top)), B = end(p[3], p[4 + top], nb(p[3], p[4], p[5], top));
-        const bz = u => { const v = 1 - u; return A.S.clone().multiplyScalar(v * v * v).addScaledVector(A.E, 3 * v * v * u).addScaledVector(B.E, 3 * v * u * u).addScaledVector(B.S, u * u * u); };
-        A.I.forEach(q => q[0].copy(bz(0.5 * (1 - q[1] / A.L)))); B.I.forEach(q => q[0].copy(bz(1 - 0.5 * (1 - q[1] / B.L))));
-        const j = bz(0.5); A.r[A.c * n].copy(j); B.r[B.c * n].copy(j); return j;
-      });
-      const a0 = cor(p[0], p[1]), a1 = cor(p[0], p[2]), b0 = cor(p[3], p[4]), b1 = cor(p[3], p[5]);
-      M.quads.push([a0, a1, b1, b0], [a0, J[0], J[0], b0], [a1, J[1], J[1], b1]);
+/* Schwarze Maske um die Cockpitscheiben wie am Airbus-Hausanstrich: Umriss der linken Seite als (x, t), t = PI / 2 ist die Mittellinie.
+   Er stammt aus dem Abgleich mit dem Airbus-Bild (fit/maskxt.py); die Scheiben selbst sind am Foto eines echten A321neo vermessen und liegen darin. */
+const MASK_XT = [[1.333, 1.4853], [1.311, 1.5017], [1.306, 1.5128], [1.306, 1.5708], [1.945, 1.5708], [1.946, 1.514], [1.949, 1.5026], [1.955, 1.4932], [2.366, 1.0768], [2.379, 1.0543], [2.393, 1.0408], [2.405, 1.0333], [2.461, 1.0089], [2.582, 0.9511], [2.649, 0.9221], [2.688, 0.9079], [2.753, 0.8883], [2.773, 0.8804], [2.809, 0.873], [2.938, 0.8275], [3.06, 0.7821], [3.151, 0.7447], [3.277, 0.6846], [3.355, 0.6335], [3.415, 0.5873], [3.458, 0.537], [3.5, 0.4932], [3.526, 0.4501], [3.545, 0.4079], [3.553, 0.3678], [3.546, 0.3321], [3.541, 0.3216], [3.513, 0.2906], [3.487, 0.2744], [3.475, 0.2693], [3.417, 0.2576], [3.31, 0.2525], [3.167, 0.267], [3.023, 0.2947], [2.904, 0.3211], [2.878, 0.3324], [2.847, 0.3394], [2.816, 0.3511], [2.672, 0.4094], [2.62, 0.435], [2.455, 0.5262], [2.395, 0.5545], [2.218, 0.6258], [2.116, 0.6713], [2.075, 0.6878], [1.995, 0.7111], [1.971, 0.7206], [1.95, 0.731], [1.937, 0.7405], [1.921, 0.763], [1.899, 0.7816], [1.841, 0.8583], [1.754, 0.9692], [1.455, 1.3321], [1.343, 1.4757]];
+const maskXT = side => MASK_XT.map(p => [p[0], side > 0 ? p[1] : PI - p[1]]);
+/* Maskenfelder: je Scheibe das Feld zwischen Dichtung (r1) und Zellengrenze (r2). Die Zelle endet am Maskenrand, in der Pfostenmitte
+   oder an der Mittellinie; r2 entsteht aus Strahlen vom Scheibenmittelpunkt durch die Punkte von r1. Gerechnet links, rechts gespiegelt. */
+let cwCellMemo = null;
+function cwCells(n) {
+  if (cwCellMemo && cwCellMemo.n === n) return cwCellMemo.C;
+  const xt = q => [q.x, tOfP(q.x, q.y, q.z)], cor = (w, c) => xt(cwPt(CWIN[w][c], 1));
+  const R1 = CWIN.map(W => cwRing(W, 1, CWF, n).map(xt)), cen = R1.map(r => [r.reduce((a, p) => a + p[0], 0) / r.length, r.reduce((a, p) => a + p[1], 0) / r.length]);
+  const sep = CWIN.map(() => []);
+  CWPOST.forEach(p => { const a0 = cor(p[0], p[1]), a1 = cor(p[0], p[2]), b0 = cor(p[3], p[4]), b1 = cor(p[3], p[5]), L = [[(a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2], [(a1[0] + b1[0]) / 2, (a1[1] + b1[1]) / 2]]; sep[p[0]].push(L); sep[p[3]].push(L); });
+  const C = R1.map((r1, w) => {
+    const c = cen[w];
+    const r2 = r1.map(q => {
+      const dx = q[0] - c[0], dy = q[1] - c[1]; let s = 1e9;
+      for (let i = 0; i < MASK_XT.length; i++) {
+        const a = MASK_XT[i], b = MASK_XT[(i + 1) % MASK_XT.length], ex = b[0] - a[0], ey = b[1] - a[1], den = dx * ey - dy * ex; if (Math.abs(den) < 1e-12) continue;
+        const u = ((a[0] - c[0]) * ey - (a[1] - c[1]) * ex) / den, v = ((a[0] - c[0]) * dy - (a[1] - c[1]) * dx) / den; if (u > 1e-6 && v >= -1e-9 && v <= 1 + 1e-9 && u < s) s = u;
+      }
+      sep[w].forEach(L => { const ex = L[1][0] - L[0][0], ey = L[1][1] - L[0][1], den = dx * ey - dy * ex; if (Math.abs(den) < 1e-12) return; const u = ((L[0][0] - c[0]) * ey - (L[0][1] - c[1]) * ex) / den; if (u > 1e-6 && u < s) s = u; });
+      s = Math.max(1, s > 1e8 ? 1 : s); return [c[0] + dx * s, c[1] + dy * s];
     });
-    /* Frontscheibe: was über die Mittellinie ragt, auf die Mittellinie legen (zwischen den Schnittpunkten von Unter- und Oberkante) */
-    const r = R[0], N = r.length; let xb = null, xt = null;
-    for (let i = 0; i < N; i++) { const a = r[i], b = r[(i + 1) % N], za = a.z * side, zb = b.z * side; if ((za < 0) !== (zb < 0)) { const x = a.x + (b.x - a.x) * za / (za - zb); if (zb < 0) xt = x; else xb = x; } }
-    if (xb != null && xt != null) { r.forEach(q => { if (q.z * side < 0) { q.x = clamp(q.x, xb, xt); q.z = 0; q.y = yOfZ(q.x, 0, true); } }); mid[side] = [V(xb, yOfZ(xb, 0, true), 0), V(xt, yOfZ(xt, 0, true), 0), cor(0, 0), cor(0, 3)]; }
-    M.ring[side] = R;
+    return { r1, r2 };
   });
-  if (mid[1] && mid[-1]) { const L = mid[1], Rr = mid[-1]; M.quads.push([L[2], L[3], Rr[3], Rr[2]], [L[2], L[0], L[0], Rr[2]], [L[3], L[1], L[1], Rr[3]]); }
-  cwMaskMemo.set(key, M); return M;
+  cwCellMemo = { n, C }; return C;
 }
 /* Radomfuge nach dem Foto: fast senkrechte Ebene x = RS.a + RS.b * y rund 1 m hinter der Spitze; xSeam(t) = Station der Fuge beim Umfangswinkel t */
 const RS = { a: 0.965, b: -0.05 }, xSeamMemo = new Map();
@@ -1369,11 +1364,9 @@ const SKIN = (function () {
       const h = rr(xx - WIN.w / 2, xx + WIN.w / 2, WIN.y0, WIN.y1, 0.075, side); fill(A, h, '#000'); fill(G, h, '#fff');
     });
     /* Cockpitfenster: schwarze Maske um die Scheiben, darin die Ausschnitte */
-    cwMask(CWF + CWM - 0.004, 12).ring[side].forEach(R => fill(C, R.map(q => [PX(q.x), PY(tOfP(q.x, q.y, q.z))]), '#141619'));
+    fill(C, maskXT(side).map(q => [PX(q[0]), PY(q[1])]), '#08090a');
     CWIN.forEach(W => { fill(A, cwPoly(W, side, 0.008), '#000'); fill(G, cwPoly(W, side, 0.016), '#fff'); });
   });
-  /* Pfosten und Mittelpfosten: Teil der Maske */
-  cwMask(CWF + CWM - 0.004, 12).quads.forEach(g => { const P = []; range(0, 1, 8).forEach(k => P.push(g[0].clone().lerp(g[1], k))); range(0, 1, 8).forEach(k => P.push(g[2].clone().lerp(g[3], k))); fill(C, P.map(q => [PX(q.x), PY(tOfP(q.x, q.y, q.z))]), '#141619'); });
   CARGO.forEach(d => { stroke(C, rr(d.x0 - 0.012, d.x1 + 0.012, d.y0 - 0.012, d.y1 + 0.012, 0.07, -1), '#7b8591', 3); fill(A, rr(d.x0, d.x1, d.y0, d.y1, 0.06, -1), '#000'); fill(C, rr(d.x1 + 0.12, d.x1 + 0.34, d.y0 + 0.2, d.y0 + 0.42, 0.02, -1), '#c2c8ce'); stroke(C, rr(d.x1 + 0.12, d.x1 + 0.34, d.y0 + 0.2, d.y0 + 0.42, 0.02, -1), '#7b8591', 2); });
   /* Bugfahrwerksschacht (offen), Hauptfahrwerksschacht (unter der Verkleidung), Wartungsklappen */
   const nb = NLG_BAY;
@@ -1493,16 +1486,14 @@ c = comp({
      mit den Pfosten und dem Mittelpfosten */
   (function () {
     const S = [], F = [];
-    const MK = cwMask(CWF + CWM, 24);
+    const CL = cwCells(36), row = range(0, 1, 12);
     SIDES.forEach(side => CWIN.forEach((W, wi) => {
-      const uv = R => { const r = R.map(q => [q.x, tOfP(q.x, q.y, q.z)]); r.push(r[0]); return r; }, xt = d => uv(cwRing(W, side, d, 24)), r0 = xt(-0.004), r1 = xt(CWF), r2 = uv(MK.ring[side][wi]);
-      const ring = (a, b, off) => gridGeo(range(0, a.length - 1, a.length - 1), [0, 0.2, 0.4, 0.6, 0.8, 1], (i, f) => { const k = Math.round(i); return fpt(lerp(a[k][0], b[k][0], f), lerp(a[k][1], b[k][1], f), off); });
-      S.push(ring(r0, r1, 0.006)); F.push(ring(r1, r2, 0.004));
+      const uv = R => { const r = R.map(q => [q.x, tOfP(q.x, q.y, q.z)]); r.push(r[0]); return r; }, xt = d => uv(cwRing(W, side, d, 36)), r0 = xt(-0.004), r1 = xt(CWF);
+      const mir = R => { const r = R.map(q => [q[0], side > 0 ? q[1] : PI - q[1]]); r.push(r[0]); return r; }, m1 = mir(CL[wi].r1), m2 = mir(CL[wi].r2);
+      const ring = (a, b, off, rows) => gridGeo(range(0, a.length - 1, a.length - 1), rows, (i, f) => { const k = Math.round(i); return fpt(lerp(a[k][0], b[k][0], f), lerp(a[k][1], b[k][1], f), off); });
+      S.push(ring(r0, r1, 0.006, [0, 0.25, 0.5, 0.75, 1])); F.push(ring(m1, m2, 0.004, row));
     }));
-    /* Pfosten und Mittelpfosten: Felder bis zum Maskenrand, auf der Haut abgetastet (sie laufen über den Knick zwischen Scheibenebene und Seitenwand) */
-    const patch = (g, n) => gridGeo(range(0, 1, 28), range(0, 1, n), (f, k) => { const q = g[0].clone().lerp(g[1], f).lerp(g[3].clone().lerp(g[2], f), k); return fpt(q.x, tOfP(q.x, q.y, q.z), 0.0035); });
-    MK.quads.forEach(g => F.push(patch(g, 10)));
-    const mM = c.m(0x0d0e10, { metal: 0, rough: 0.7, env: 0.25 }), mS = c.m(0x30363d, { metal: 0.2, rough: 0.55, env: 0.4 });
+    const mM = c.m(0x050607, { metal: 0, rough: 1, env: 0.05 }), mS = c.m(0x1a1d21, { metal: 0, rough: 0.9, env: 0.1 });
     c.add(merge(F), mM, null, 'Cockpitscheiben', { cast: false }); c.add(merge(S), mS, null, 'Cockpitscheiben', { cast: false });
   })();
   /* Scheibenwischer: je Frontscheibe ein Arm mit Wischblatt. Ruhelage wie beim Original aufrecht neben dem Mittelpfosten, Drehpunkt unter der Scheibe. */
