@@ -94,7 +94,7 @@ body.ar-body{display:block;overflow:hidden}
 .ar-stage{background:radial-gradient(120% 90% at 50% 35%,var(--ar-surface) 0%,var(--ar-bg) 75%)}
 .ar-stage #bar,.ar-stage #pofBar{position:absolute;left:12px;right:12px;bottom:12px;margin:0;justify-content:flex-start;max-width:none}
 .ar-stage #bar .tool,.ar-stage #pofBar .tool{background:var(--ar-glass);border-color:var(--ar-border);border-radius:14px}
-.ar-stage #hint{max-width:calc(100% - 40px)}
+.ar-stage #hint{max-width:calc(100% - 40px);color:#3d4a5c;background:rgba(255,255,255,.72);padding:3px 8px;border-radius:6px}
 .ar-stage #legend{bottom:auto;top:12px;left:auto;right:12px;align-items:flex-end}
 body[data-mode="pof"] .ar-stage #bar{display:none}
 body:not([data-mode="pof"]) .ar-stage #pofBar{display:none}

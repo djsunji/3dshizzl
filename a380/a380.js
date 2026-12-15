@@ -2133,7 +2133,7 @@ function syncCtl() {
 }
 let lastLive = '';
 function syncLive(force) {
-  const g = A.gear >= 0.999 ? 'ausgefahren' : A.gear <= 0.001 ? 'eingefahren' : A.gearCmd ? 'extending …' : 'retracting …';
+  const g = A.gear >= 0.999 ? 'down' : A.gear <= 0.001 ? 'up' : A.gearCmd ? 'extending …' : 'retracting …';
   const f = 'CONF ' + CONF[A.conf][2] + ' | ' + Math.round(A.kru * 23) + '°/' + Math.round(A.flap) + '°';
   const n = 'N1 ' + A.n1.map(v => Math.round(v * 100)).join(' | ') + ' %';
   const src = [anyRun() ? 'Engines' : '', A.apuN > 0.95 ? 'APU' : A.apu ? 'APU starting' : '', A.ext ? 'External power' : ''].filter(Boolean);
