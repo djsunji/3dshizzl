@@ -29,6 +29,8 @@ module.exports = function a321Auszug(repo, o) {
   const fix = t => { need(t.includes('.convertSRGBToLinear()'), 'convertSRGBToLinear'); return t.split('.convertSRGBToLinear()').join('[SRGB_FN]()').split('T.sRGBEncoding').join('TEXENC'); };
   helpers = fix(helpers);
 
+  // Mit Kabine und Systemen: jedes Rohr merkt sich Bauteil und Stützpunkte, damit Seiten Punkte darauf fliessen lassen können (API.tubes)
+  const TUBES = "const TUBELOG = []; { const tube0 = tube; tube = function (pts, r, o) { let id = null; try { id = c ? c.id : null; } catch (e) {} TUBELOG.push({ id, r, pts: pts.map(p => p.isVector3 ? p.clone() : V(p[0], p[1], p[2])) }); return tube0(pts, r, o); }; }";
   return `/* A321neo aus a321neo/src/js (beim Bauen ausgeschnitten, siehe a321neo/src/a321-auszug.js) */
 window.${o.kabine ? 'makeA321Kabine' : 'makeA321'} = function (THREE, renderer, opts) {
 const KABINE = ${o.kabine ? 'true' : 'false'};
@@ -40,6 +42,7 @@ let shadowDirty = false, dirty = false;
 const SRGB_FN = opts.srgb === false ? 'clone' : 'convertSRGBToLinear', TEXENC = opts.srgb === false ? T.LinearEncoding : T.sRGBEncoding;
 const root = new T.Group(), scene = root;
 ${helpers}
+${o.kabine ? TUBES : ''}
 ${rd('01c-livery.js')}
 ${rd('02-fuselage.js').split('T.sRGBEncoding').join('TEXENC')}
 ${rd('03-wing-tail.js').split('T.sRGBEncoding').join('TEXENC')}

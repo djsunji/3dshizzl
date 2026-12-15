@@ -69,3 +69,30 @@ API.ck = (function () {
   return { g: cg, meshes, DU, du: { pfdL: scr(DU.pfd[0])[0], ndL: scr(DU.nd[0])[0], ewd: scr(DU.ewd)[0], sd: scr(DU.sd)[0], ndR: scr(DU.nd[1])[0], pfdR: scr(DU.pfd[1])[0], isis: scr(DU.isis)[0], mcdu: scr(DU.mcdu) },
     drawFCU, drawISIS, lit: CK.lit, mov: CK.mov, setLit, COCKPIT, panelHit, gsfMatrix };
 })();
+
+/* Für die Seite der Flugzeugsysteme: Rohre der Systeme mit Stützpunkten im Rahmen von ROOT (id = Bauteil, in Baureihenfolge),
+   Fahrwerk mit getrenntem Bug- und Hauptfahrwerk und Klappen (0 = ausgefahren, 1 = eingefahren; Klappen 0 … 1; null = wieder wie pose),
+   Räder (Gelenkknoten, Radmitte und Bremse in Modellkoordinaten), Stauluftturbine und Einlassklappe der APU. */
+{ const SYS = { kraftstoff: 1, hyd_g: 1, hyd_b: 1, hyd_y: 1, elektrik: 1, brandschutz: 1, zapfluft: 1 };
+  API.tubes = TUBELOG.filter(t => SYS[t.id]).map(t => ({ id: t.id, r: t.r, pts: t.pts.map(p => PP(p.x, p.y, p.z)) })); }
+API.gearSep = (n, m, door) => {
+  if (n == null) { GEARSEP = null; applyAnim(); return; }
+  GEARSEP = () => {
+    ANIM.gearM.forEach(p => setPivot(p, GEAR.MR * m * p.side));
+    if (ANIM.gearN) setPivot(ANIM.gearN, GEAR.NR * n);
+    ANIM.mDoors.forEach(p => setPivot(p, 88 * D2R * door * p.side));
+    ANIM.nDoorsF.forEach(p => setPivot(p, -88 * D2R * door * p.side));
+    (ANIM.nDoorsA || []).forEach(p => setPivot(p, -84 * D2R * sstep(0.1, 0.45, 1 - n) * p.side));
+    GEAR.act.forEach(a => { const S2 = a.w(GEAR.MR * m), dir = S2.clone().sub(a.S1).normalize(); aim(a.tubeM, a.S1, a.S1.clone().addScaledVector(dir, a.Lt)); aim(a.rodM, S2, S2.clone().addScaledVector(dir, -a.Lr)); });
+    const B = GEAR.brace;
+    if (B) { const S2 = B.loc.clone().sub(GEAR.NP).applyAxisAngle(_zA, GEAR.NR * n).add(GEAR.NP), K = knee(B.S1, S2, B.a, B.b, V(-0.3, -1, 0)); aim(B.m1, B.S1, K); aim(B.m2, K, S2); }
+  };
+  GEARSEP();
+};
+API.wheels = [];
+ANIM.gearM.forEach(p => [-0.4635, 0.4635].forEach(dz => { const o = dz > 0 ? 1 : -1, z = (GEAR.MA.z + dz) * p.side;
+  API.wheels.push({ parent: p.inner, pos: V(GEAR.MA.x, GEAR.MA.y, z), brake: V(GEAR.MA.x, GEAR.MA.y, z - o * 0.08 * p.side), r: 0.635, w: 0.455, main: true, sd: -p.side }); }));
+if (ANIM.gearN) [-0.25, 0.25].forEach(dz => API.wheels.push({ parent: ANIM.gearN.inner, pos: V(GEAR.NA.x, GEAR.NA.y, dz), r: 0.381, w: 0.224, main: false, sd: 0 }));
+if (RAT.g) { root.add(RAT.g.g);
+  API.rat = { g: RAT.g.g, blades: RAT.blades, set: (u, ang) => { setPivot(RAT.g, (1 - sstep(0, 1, u)) * PI / 2); if (ang != null) RAT.blades.rotation.x = ang; } }; API.rat.set(0, 0); }
+API.apuFlap = u => { if (APU.flap) setPivot(APU.flap, -0.62 * clamp(u, 0, 1)); };

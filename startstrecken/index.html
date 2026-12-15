@@ -1128,6 +1128,7 @@ const FLOOR = -0.43;                      // Oberkante Kabinenboden
 const CFLOOR = -1.80;                     // Frachtraumboden
 const skinUV = (xx, t) => [xx / LEN, (t + PI / 2) / TAU];
 
+
 /* ====================== LACKIERUNGEN ====================== */
 /* Marke ATPLReady: Wortmarke „ATPL“ (dunkelblau, fett) + „Ready“ (hellblau), dazu der Ring mit dem AR-Monogramm.
    LIVS[0] ist die bisherige Lackierung nach der A350 des Nutzers, 1 bis 3 sind Vorschläge. setLivery(i) malt Rumpfhaut, Schriftzug,
@@ -3254,6 +3255,7 @@ comps.forEach(c => { if (c.vis === false) c.g.visible = false; });
   Object.keys(PID).forEach(id => { if (byId[id]) byId[id].g.userData.pid = PID[id]; }); }
 const CONF = [[0, 0, '0'], [18, 0, '1'], [18, 10, '1+F'], [22, 14, '2'], [22, 21, '3'], [27, 25, 'FULL']];
 const A = { gear: 1, slat: 0, flap: 0, sb: 0, gs: 0, roll: 0, pitch: 0, yaw: 0, ths: 0, ang1: 0, door: 0 };
+let GEARSEP = null;                                                    // Seiten mit getrenntem Bug- und Hauptfahrwerk setzen hier ihre eigene Stellung (kabine-anim.js)
 function applyAnim() {
   ANIM.slats.forEach(p => { const k = A.slat / 27, ch = W.ch(Math.abs(p.A.z)); setPivot(p, A.slat * D2R * p.side, V(-0.05 * ch * k, -0.028 * ch * k, 0)); });
   ANIM.flaps.forEach(p => { const k = A.flap / 25; setPivot(p, -A.flap * D2R * p.side, V(0.8 * p.cf * k, -0.1 * p.cf * k, 0)); });
@@ -3268,7 +3270,7 @@ function applyAnim() {
   ANIM.ths.forEach(p => setPivot(p, A.ths * D2R));
   ANIM.elev.forEach(p => { const up = A.pitch > 0 ? A.pitch * 30 : A.pitch * 17; setPivot(p, up * D2R * p.side); });
   ANIM.rud.forEach(p => setPivot(p, A.yaw * 25 * D2R));
-  poseGear(A.gear);
+  if (GEARSEP) GEARSEP(); else poseGear(A.gear);
   ENG.forEach(E => { E.comps.forEach(ec => { if (ec.spool === 1) ec.rot.rotation.x = -A.ang1; }); E.SPIN.forEach(o => { if (o.spool === 1) o.g.rotation.x = -A.ang1; }); });
 }
 applyAnim();
