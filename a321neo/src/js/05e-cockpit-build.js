@@ -44,7 +44,8 @@ const COCKPIT = { thr: [], sb: null, flap: null, trim: [], stick: [], ped: [] };
      Kantenwülste, Unterseite und Stirnseiten */
   const H0 = offPoly(GSP, 0, MIP_YT);
   const topPt = X => GSF.pt(X, GSF.H);
-  const GS_YF = 0.48, gsFront = z => xOfYZ(GS_YF, Math.max(0.03, Math.abs(z))) + RW + 0.06;
+  /* vorderste Station, an der die Schürze noch 5 cm unter der Haut und 3 cm innerhalb der Seitenwand liegt */
+  const GS_YF = 0.48, gsFront = z => { const az = Math.max(0.03, Math.abs(z)); let a = 1.0, b = 2.8; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (halfW(m, GS_YF) >= az + 0.03 && yOfZ(m, az, true) >= GS_YF + 0.05) b = m; else a = m; } return b + RW; };
   /* Schürze unter der Vorderkante bis zur Haut, damit man von aussen durch den unteren Scheibenrand nicht ins Leere sieht */
   G.push(gridGeo(uniq(GSF.s.concat(range(0, GSF.W, 48))), [0, 1], (X, f) => { const p = topPt(X), xf = Math.min(p.x - 0.05, gsFront(p.z)), xb = xf; return [lerp(xf, xb, f), lerp(GS_YF, 0.30, f), p.z]; }));
   G.push(gridGeo(uniq(GSF.s.concat(range(0, GSF.W, 48))), range(0, 1, 8), (X, f) => { const p = topPt(X), xf = Math.min(p.x - 0.05, gsFront(p.z)), g = f < 0.06 ? f * f / 0.12 : f - 0.03; return [lerp(p.x, xf, f), 0.605 - (0.605 - GS_YF) * g / 0.97, p.z]; }));

@@ -68,7 +68,7 @@ const phone = () => matchMedia('(max-width:820px)').matches;
 // Blick auf einen Punkt ll aus der Richtung «von» (Breite/Länge) und der Höhe h über dem Boden
 function look(ll, from, h, lift) { const t = posOf(ll, lift || 0), dir = posOf(from, 0).normalize(); const p = dir.multiplyScalar(RE + h); return { t, p }; }
 function camPose(id) {
-  const f = phone() ? 1.3 : 1;
+  const f = Math.max(phone() ? 1.3 : 1, 1.3 / Math.max(0.5, camera.aspect));
   const far = c => ({ t: c.t, p: c.t.clone().add(c.p.clone().sub(c.t).multiplyScalar(f)) });
   if (id === 'chase' && curSt) {
     const p = plane.position.clone(), up = p.clone().normalize(), fw = dirOf(curSt.ll, curSt.tr), rt = V(0, 0, 0).crossVectors(fw, up);

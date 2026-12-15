@@ -107,10 +107,12 @@ function camPose(id) {
     const o = cur.own, D = 1.6 * f, t = P3(o.x + Math.sin(o.hd) * 1.6, o.n + Math.cos(o.hd) * 1.6, o.h);
     return { t, p: from(P3(o.x, o.n, o.h), o.hd + Math.PI - 0.35, 16 * DEG, D) };
   }
-  const B = boxOf(id), c = P3(B.x, B.n, B.h);
-  if (id === 'above') { const D = (B.L * 1.45 + 5) * f; return { t: c, p: V(c.x, c.y + D, c.z + D * 0.02) }; }
+  const B = boxOf(id), c = P3(B.x, B.n, B.h), fa = Math.max(f, 1.15 / Math.max(0.5, camera.aspect));
+  // Am Desktop steht die Karte oben rechts: Bild nach rechts oben schieben, damit das Verfahren links unten frei liegt
+  const pan = r => { if (f > 1) return r; const d = r.t.clone().sub(r.p), L = d.length(), up = Math.abs(d.y) / L > 0.9 ? V(0, 0, -1) : V(0, 1, 0), rt = d.clone().cross(up).normalize(), u = rt.clone().cross(d).normalize(), m = rt.multiplyScalar(L * 0.09).add(u.multiplyScalar(L * 0.06)); r.t.add(m); r.p.add(m); return r; };
+  if (id === 'above') { const D = (B.L * 1.45 + 5) * fa; return pan({ t: c, p: V(c.x, c.y + D, c.z + D * 0.02) }); }
   const [k, add, el, az] = VIEWS[S.sc][id === 'side' ? 'side' : 'all'];
-  return { t: c, p: from(c, az * DEG, el * DEG, (B.L * k + add) * f) };
+  return pan({ t: c, p: from(c, az * DEG, el * DEG, (B.L * k + add) * fa) });
 }
 let tw = null;
 const followPrev = new T.Vector3();

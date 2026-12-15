@@ -225,6 +225,8 @@ function placeParcel(dt, now) {
   const cu = sample(), on = !!cu && S.mode !== 'clouds';
   PARCEL.visible = PARCEL_RING.visible = on; BUOY.visible = false;
   if (cldMat) cldMat.uniforms.uProg.value = runS();
+  // Following the parcel through its own cloud: thin the cloud out, otherwise the camera sees only white.
+  if (cldMat) { const want = on && cu.sat && following() ? 0.35 : 0.93, o = cldMat.uniforms.uOp; o.value += (want - o.value) * Math.min(1, dt * 3); }
   if (cldPr) { cldPr.visible = S.mode === 'oro' ? runS() > 0.4 : runS() > 0.74; cldPr.material.uniforms.uT.value = now / 1000; }
   BUB.visible = S.mode === 'conv';
   if (!on) { conn.visible = trail.visible = false; return; }

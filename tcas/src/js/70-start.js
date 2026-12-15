@@ -132,7 +132,7 @@ function camPose(id) {
   const f = matchMedia('(max-width:820px)').matches ? 1.3 : 1, V = (x, y, z) => new T.Vector3(x, y, z), hd = RUN.own[0].hd;
   const from = (c, az, el, D) => V(c.x + Math.sin(az) * Math.cos(el) * D, c.y + Math.sin(el) * D, c.z - Math.cos(az) * Math.cos(el) * D);
   if (id === 'own') { // hinter unserer A321, leicht von rechts oben; die Kamera fliegt mit. Bei TCAS über den Schutzräumen.
-    const o = cur.own, tc = S.sc === 'tcas', D = (tc ? 2.8 : S.sc === 'mtn' ? 1.4 : 0.7) * f, ahead = S.sc === 'gpws' ? 0.8 : tc ? 2.4 : 1.8;
+    const o = cur.own, tc = S.sc === 'tcas', fa = Math.max(f, 1.2 / Math.max(0.5, camera.aspect)), D = (tc ? 3.6 : S.sc === 'mtn' ? 1.4 : 0.7) * fa, ahead = S.sc === 'gpws' ? 0.8 : tc ? 1.5 : 1.8; // TCAS: unsere A321 im unteren Drittel, über den Knöpfen
     const t = P3(o.x + Math.sin(o.hd) * ahead, o.n + Math.cos(o.hd) * ahead, o.h);
     return { t, p: from(P3(o.x, o.n, o.h), o.hd + Math.PI - 0.3, (tc ? 27 : S.sc === 'gpws' ? 10 : 13) * DEG, D) };
   }
@@ -140,7 +140,7 @@ function camPose(id) {
   if (id === 'above') { const D = (B.L * 1.3 + 2) * f; return { t: c, p: V(c.x, c.y + D, c.z + D * 0.02) }; }
   // von rechts (das Flugzeug fliegt von links nach rechts), in der Übersicht etwas von hinten und von oben
   const [k, add, el, back] = VIEWS[S.sc][id === 'side' ? 'side' : 'all'];
-  return { t: c, p: from(c, hd + Math.PI / 2 + back, el * DEG, (B.L * k + add) * f) };
+  return { t: c, p: from(c, hd + Math.PI / 2 + back, el * DEG, (B.L * k + add) * Math.max(f, 1.25 / Math.max(0.5, camera.aspect))) }; // schmale Bühne: weiter weg
 }
 let tw = null;
 const followPrev = new T.Vector3();
