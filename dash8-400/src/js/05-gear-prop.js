@@ -142,30 +142,37 @@ c = comp({
 /* ====================== TRIEBWERK PW150A (Kerntriebwerk in der Gondel) ====================== */
 c = comp({
   id: 'triebwerk', name: 'Triebwerk PW150A', short: 'PW150A', cat: 'Triebwerke', ata: '72', color: 0xd08a3c, cast: false, recv: true, inner: true, anchor: [XP + 2.9, YP - 0.3, ZN + 0.6],
-  text: 'Das Pratt & Whitney Canada PW150A ist eine Wellenturbine mit freier Arbeitsturbine. Der Gasgenerator hat zwei Wellen: einen dreistufigen Axialverdichter (Niederdruck) und einen Radialverdichter (Hochdruck), dazu eine Ringbrennkammer und je eine Hochdruck- und Niederdruckturbine. Dahinter treibt eine zweistufige Arbeitsturbine über eine lange Welle das Untersetzungsgetriebe vorne an. Weil Arbeitsturbine und Gasgenerator mechanisch getrennt sind, lässt sich der Propeller mit eigener Drehzahl regeln. Das Abgas strömt durch ein langes Strahlrohr über dem Fahrwerksschacht zum Gondelende. Die Leistung regelt ein FADEC, die Propellerdrehzahl der PEC.',
+  text: 'Das Pratt & Whitney Canada PW150A ist eine Wellenturbine mit freier Arbeitsturbine. Der Gasgenerator hat zwei Wellen: einen dreistufigen Axialverdichter (Niederdruck) und einen Radialverdichter (Hochdruck), dazu eine Ringbrennkammer und je eine Hochdruck- und Niederdruckturbine. Dahinter treibt eine zweistufige Arbeitsturbine über eine lange Welle das Untersetzungsgetriebe vorne an. Weil Arbeitsturbine und Gasgenerator mechanisch getrennt sind, lässt sich der Propeller mit eigener Drehzahl regeln. Das Abgas strömt durch ein langes Strahlrohr über dem Fahrwerksschacht zum Gondelende. Die Leistung regelt ein FADEC, die Propellerdrehzahl der PEC. Getriebe, Einlauf und Kerntriebwerk stammen aus dem PW150A-Schnittmodell dieser Sammlung (Seite «The Turboprop»); dort lassen sich alle Baugruppen einzeln aufschneiden.',
   facts: [['Bauart', 'Wellenturbine, freie Arbeitsturbine, 3 Wellen'], ['Leistung', '5071 shp (3781 kW) max. Start, 4580 shp normal'], ['Verdichter', '3 Axial + 1 Radial'], ['Turbinen', '1 HP, 1 LP, 2 Arbeitsturbine'], ['Getriebe', 'Untersetzung ca. 17:1, Abtrieb höher als Kernachse'], ['Regelung', 'FADEC (Leistung), PEC (Propeller)']],
   parts: ['Lufteinlauf (S-Kanal)', 'Niederdruckverdichter', 'Hochdruck-Radialverdichter', 'Brennkammer', 'HP- und LP-Turbine', 'Arbeitsturbine', 'Strahlrohr', 'Untersetzungsgetriebe', 'Zubehörgetriebe']
 });
-const YC = YP - 0.32, XC = XP + 1.75;                // Kernachse liegt unter der Propellerachse; XC = Verdichtereintritt
+/* Kerntriebwerk, Getriebe, Einlauf und Anbaugeräte aus dem PW150A-Schnittmodell (pw150a-geo.js, window.buildPW150A; Seite pw150a/).
+   Im Bausatz liegt s = 0 in der Propellerebene und die Triebwerksachse HP = 0,38 m unter der Propellerachse. Propeller und Gondel
+   bleiben die des Flugzeugmodells; der Bausatz bringt Untersetzungsgetriebe, Drehmomentwelle, Einlaufkanal mit Bypass, Gasgenerator
+   (3 Axialstufen und Radialrad, Umkehrbrennkammer, HP- und LP-Turbine), 2-stufige Arbeitsturbine, drei Wellen, Lager, Träger und Systeme. */
+const YC = YP - 0.32, XC = XP + 1.75;                // Bezugspunkt der Systemleitungen (06-systems.js), wie vor dem Bausatz
+const PWE = [];
+const PW_DROP = ['spinner', 'blades', 'hub', 'cowl'];
 (function () {
-  const M = (col, o) => c.m(col, Object.assign({ metal: 0.6, rough: 0.38 }, o || {}));
-  const mGB = M(0x8a9097), mIn = M(0x6c7c8c), mLP = M(0x8fb2cf), mHP = M(0x6f98c0), mCb = M(0xd08a3c), mTu = M(0xb05a3a), mPT = M(0x9a4a34), mEx = M(0x50555b), mSh = M(0xd8dde2, { metal: 0.9, rough: 0.2 }), mAcc = M(0x7d8a6a);
   SIDES.forEach(side => {
-    const z0 = ZN * side, add = (g, m, sub) => c.add(g, m, null, sub);
-    add(rbox(0.78, 0.88, 0.76, 0.16, XP + 0.68, YP - 0.05, z0), mGB, 'Untersetzungsgetriebe');
-    add(cyl(0.10, 0.10, 0.5, 'x', XP + 0.25, YP, z0, 16), mSh, 'Propellerwelle');
-    add(tube([[XP + 0.10, YP - 0.70, z0], [XP + 0.70, YP - 0.73, z0], [XP + 1.30, YP - 0.58, z0], [XC, YC, z0]], 0.15, { rs: 16, dens: 10 }), mIn, 'Lufteinlauf (S-Kanal)');
-    /* Kerntriebwerk als Drehkörper: [Radius, Abstand hinter dem Verdichtereintritt] */
-    const prof = [[0.27, 0], [0.31, 0.12], [0.31, 0.55], [0.40, 0.70], [0.43, 0.92], [0.42, 1.05], [0.40, 1.45], [0.35, 1.55], [0.36, 1.95], [0.38, 2.05], [0.36, 2.35]];
-    const seg = (a, b, m, sub) => { const pts = prof.filter(p => p[1] >= a - 1e-6 && p[1] <= b + 1e-6).map(p => [p[0], p[1]]); const g = lathe(pts, 32, 'x'); g.translate(XC, YC, z0); add(g, m, sub); };
-    seg(0, 0.55, mLP, 'Niederdruckverdichter (3 Axialstufen)'); seg(0.55, 1.05, mHP, 'Hochdruck-Radialverdichter'); seg(1.05, 1.45, mCb, 'Ringbrennkammer');
-    seg(1.45, 1.95, mTu, 'HP- und LP-Turbine'); seg(1.95, 2.35, mPT, 'Arbeitsturbine (2 Stufen)');
-    /* Strahlrohr: über dem Fahrwerksschacht nach hinten zur Düse am Gondelende */
-    add(tube([[XC + 2.35, YC, z0], [XP + 4.9, YP + 0.30, z0], [XP + 5.7, YP + 0.42, z0], [XP + 6.5, YP + 0.40, z0], [XP + 7.15, YP + 0.14, z0], [XP + NACL - 0.5, YP - 0.08, z0]], 0.19, { rs: 18, dens: 10 }), mEx, 'Strahlrohr');
-    /* Arbeitswelle von der Arbeitsturbine nach vorn zum Getriebe */
-    add(tube([[XC + 2.1, YC, z0], [XC - 0.05, YC, z0], [XP + 1.05, YP - 0.17, z0]], 0.035, { rs: 8 }), mSh, 'Arbeitswelle');
-    add(rbox(0.6, 0.26, 0.42, 0.06, XC + 0.8, YC - 0.37, z0), mAcc, 'Zubehörgetriebe');
-    /* Triebwerksaufhängung zum Flügelholm */
-    [[XC + 0.7, 0.42], [XC + 1.7, 0.47]].forEach(q => SIDES.forEach(k => add(rod(V(q[0], YC + 0.3, z0 + k * 0.2), V(q[0] + 0.3, YC + q[1] + 0.25, z0 + k * 0.40), 0.025, 8), mGB, 'Triebwerksaufhängung')));
+    const E = window.buildPW150A(DPR); E.side = side; PWE.push(E);
+    const h = new T.Group(); h.position.set(XP, YP - E.HP, ZN * side); c.g.add(h);
+    E.comps.forEach(ec => {
+      if (PW_DROP.indexOf(ec.id) >= 0) return;
+      h.add(ec.g);
+      ec.g.traverse(o => { if (o.isMesh) { o.userData.sub = ec.name; o.castShadow = false; o.receiveShadow = true; } });
+    });
+  });
+  /* Strahlrohr: vom Abgasstutzen des Bausatzes über dem Fahrwerksschacht nach hinten zur Düse am Gondelende */
+  const mEx = c.m(0x50555b, { metal: 0.6, rough: 0.38 }), yc = YP - PWE[0].HP;
+  SIDES.forEach(side => {
+    const z0 = ZN * side;
+    c.add(tube([[XP + 3.20, yc, z0], [XP + 3.55, yc, z0], [XP + 4.9, YP + 0.30, z0], [XP + 5.7, YP + 0.42, z0], [XP + 6.5, YP + 0.40, z0], [XP + 7.15, YP + 0.14, z0], [XP + NACL - 0.5, YP - 0.08, z0]], 0.24, { rs: 18, dens: 10 }), mEx, null, 'Strahlrohr');
   });
 })();
+/* Drehung der Wellen im Bausatz: Propellerwinkel pa (Bogenmass) -> Arbeitsturbine pa / iP, Vorgelegewellen, Gasgenerator */
+function pwSpin(E, pa, nh) {
+  const G = E.GEAR, a = pa / G.iP, gg = a * 1.1 * clamp(nh / 100, 0, 1.2), R = [0, gg * 0.9, -gg * 1.3, -a, -pa, a * G.iL];
+  E.comps.forEach(ec => { if (ec.spool && ec.rot) ec.rot.rotation.x = R[ec.spool]; });
+  E.SPIN.forEach(o => { o.g.rotation.x = R[o.spool]; });
+}

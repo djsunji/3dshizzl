@@ -342,6 +342,7 @@ function applyAnim() {
   ANIM.props.forEach((p, i) => {
     const e = ENG[p.side > 0 ? 0 : 1];
     p.hub.rotation.x = -e.ang;
+    const pw = PWE[p.side > 0 ? 0 : 1]; if (pw && pw.lastAng !== e.ang) { pw.lastAng = e.ang; pwSpin(pw, e.ang, e.nh); }
     p.blades.forEach(b => { b.rotation.y = e.beta * D2R; });
     const k = S.mode === 'pof' && S.les && (S.les.id === 'prop' || S.les.id === 'cs') ? 0 : sstep(280, 900, e.np); p.disc.material.opacity = 0.16 * k; p.tipRing.material.opacity = 0.35 * k; p.disc.visible = p.tipRing.visible = k > 0.01;
   });

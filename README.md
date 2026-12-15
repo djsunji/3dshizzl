@@ -289,6 +289,7 @@ Lehrmodell, kein offizielles Material von Airbus oder Rolls-Royce und nicht für
 - Drei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte, Cockpit, Kabine, Flugphasen, Fahrwerk, Klappen 0 bis 35°, Türen, Power und Condition Lever, drei Hydrauliksysteme mit PTU), Systeme (15 ATA-Kapitel mit Erklärung, Ablauf, Cockpit und Prüfungswissen) und Flugphysik (6 Lektionen am fliegenden Flugzeug: Blattwinkel, Constant Speed mit Beta, Reverse und Segelstellung, Schub und Leistung, Triebwerksausfall mit Vmca, Propellerstrahl, Vereisung)
 - Die ganze Aussenform ist an drei Fotos von Wikimedia Commons eingemessen (rechte Seite beim Ausrollen, von vorn beim Rollen, Grundriss von unten): Kameraposen ausgeglichen, dann Nase, Cockpitscheiben, Rumpfrücken und Kiel, Fenster, Türen, Flügel, Gondeln, Leitwerk und Fahrwerk über die Fotos gelegt, Restfehler 1 bis 2 Pixel (3 bis 5 cm)
 - Das Flugzeug steht wie im Original 0,85° nach vorn geneigt auf einem Standplatz frei nach dem Flughafen Zürich
+- Triebwerk aus dem PW150A-Schnittmodell dieser Sammlung (`dash8-400/pw150a-geo.js`, Funktion `buildPW150A`, Quelle: Seite `pw150a/`): Untersetzungsgetriebe mit Zahnrädern, Drehmomentwelle, Einlaufkanal mit Bypass, 3 Axialstufen und Radialrad, Umkehrbrennkammer, HP- und LP-Turbine, 2-stufige Arbeitsturbine, drei Wellen, Lager, Träger und Anbaugeräte. Propeller und Gondel bleiben die des Flugzeugs; die Wellen drehen passend zum Propeller (Getriebe 17,2 : 1). Sichtbar mit «Triebwerk frei», «Röntgen» oder dem Längsschnitt
 
 ### Bauen
 
@@ -296,7 +297,7 @@ Lehrmodell, kein offizielles Material von Airbus oder Rolls-Royce und nicht für
 dash8-400/src/build.sh
 ```
 
-fügt `dash8-400/src/js/*.js` zu `dash8-400/dash8.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+fügt `dash8-400/src/js/*.js` zu `dash8-400/dash8.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128. `pw150a-geo.js` liegt neben `index.html` und wird nicht gebaut.
 
 ### Hinweis
 
@@ -334,6 +335,7 @@ Lehrmodell, kein offizielles Material von Boeing oder GE Aerospace und nicht fü
 - Drei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte, Cockpit, Pilotensicht, Kabine, Flugphasen, Fahrwerk, Klappen UP bis 40, Krügerklappen, Speedbrake, Steuerhorn und Pedale, Hydraulik A, B und Standby, Kraftstoff, Luft, Schubumkehr mit Bucket-Klappen), Systeme (21 ATA-Kapitel mit Erklärung, Ablauf, Cockpit und Prüfungswissen) und Flugphysik (12 Lektionen am fliegenden Flugzeug, von den Kräften im Flug bis Mach Tuck und Coffin Corner)
 - Rumpf, Flügelgrundriss, Fahrwerk und Leitwerke sind über die Dreiseitenansicht im Boeing-Dokument «737 Airplane Characteristics for Airport Planning» (D6-58325-6 Rev E) gelegt; Türlagen und die Radomspitze auf Höhe der Türschwelle nach den Türzeichnungen desselben Dokuments
 - Nase und Cockpitscheiben sind zusätzlich an Fotos von Wikimedia Commons eingemessen (NASA 515 am Boden, Aviogenex YU-ANP und Delta N245WA im Anflug, eine 737 genau von vorn); Radom bis zum vorderen Druckschott mit Fuge, Blitzschutzstreifen nach dem Frontfoto; die oberen «Augenbrauenfenster» sind wie bei vielen Betreibern verschlossen
+- Triebwerke aus dem JT8D-Schnittmodell dieser Sammlung (`b737-200/jt8d-geo.js`, Funktion `buildJT8D`, Quelle: Seite `jt8d/`): Gondel der 737-200 mit Einlauf, Verkleidung, Schubrohr und Schalen-Schubumkehrer, innen 2-stufiger Fan, 4 + 7 Verdichterstufen, 9 Brennkammerrohre, 1 + 3 Turbinenstufen, Wellen, Lager und Anbaugeräte. Der tiefste Punkt der Gondel liegt 0,54 m über dem Boden (Boeing D6-58325-6, Tabelle 2.3.1: 0,51 bis 0,58 m). Fan und Wellen drehen im Lauf, der Umkehrer schwenkt aus
 - Standplatz frei nach dem Flughafen Zürich
 
 ### Bauen
@@ -342,7 +344,7 @@ Lehrmodell, kein offizielles Material von Boeing oder GE Aerospace und nicht fü
 b737-200/src/build.sh
 ```
 
-fügt `b737-200/src/js/*.js` zu `b737-200/b737.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+fügt `b737-200/src/js/*.js` zu `b737-200/b737.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128. `jt8d-geo.js` liegt neben `index.html` und wird nicht gebaut.
 
 ### Hinweis
 
