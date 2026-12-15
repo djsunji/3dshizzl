@@ -1,4 +1,5 @@
-// Die Bildschirme: PFD, ND, EICAS, Guidance panel und MCDU, gezeichnet auf Leinwände (1040 × 800 wie ein Querformat-Display).
+// Die Bildschirme: PFD, ND, obere und untere ECAM-Anzeige und MCDU, gezeichnet auf Leinwände (1040 × 800; im A321 mittig auf den
+// quadratischen Bildschirmen). Die Rechnung führt eigene Kürzel für die Betriebsarten; ab* übersetzt sie in die Airbus-Namen der FMA.
 // Dieselben Bilder liegen als Texturen im Cockpit und (das PFD) oben rechts im Bild.
 // D = { p (Zustand aus R.at), side 'L'|'R', ad (Luftdaten der Seite oder null), att, hdg (gültig), cmp {ias, alt}, trend, hl, t }
 const EF = { grn: '#3ee07a', wht: '#eef2f8', cy: '#5fd3ff', mag: '#ff4fd8', amb: '#ffc233', red: '#ff4d55', sky: '#2c74cc', gnd: '#7d4f27', blk: '#05080c', gry: '#6b7686', dk: '#1a2029' };
@@ -41,10 +42,10 @@ function drawPFD(g, D) {
     g.fillRect(-15, -176, 30, 6);   // Schiebeanzeige (immer mittig: koordiniert)
   } else { g.fillStyle = '#0c1118'; g.fillRect(300, 104, 440, 456); }
   g.restore();
-  /* Flight Director (magenta) */
+  /* Flight Director (grün wie bei Airbus) */
   if (D.att && p.fd && !p.onGnd) {
     const dy = clamp((p.fdP - p.pitch) * PX, -120, 120), dx = clamp((p.fdR - p.bank) * 5, -120, 120);
-    g.strokeStyle = EF.mag; g.lineWidth = 5; g.beginPath(); g.moveTo(cx - 110, cy - dy); g.lineTo(cx + 110, cy - dy); g.moveTo(cx + dx, cy - 110); g.lineTo(cx + dx, cy + 110); g.stroke();
+    g.strokeStyle = EF.grn; g.lineWidth = 5; g.beginPath(); g.moveTo(cx - 110, cy - dy); g.lineTo(cx + 110, cy - dy); g.moveTo(cx + dx, cy - 110); g.lineTo(cx + dx, cy + 110); g.stroke();
   }
   /* Flugzeugsymbol */
   g.fillStyle = '#000'; g.strokeStyle = '#ffd23f'; g.lineWidth = 3;
@@ -78,7 +79,7 @@ function drawPFD(g, D) {
     g.strokeStyle = EF.wht; g.lineWidth = 3; g.fillStyle = EF.wht; g.font = fnt(30); g.textAlign = 'right';
     for (let k = Math.floor((v - 60) / 10) * 10; k < v + 60; k += 10) { if (k < 30) continue; const y = Y(k); g.beginPath(); g.moveTo(sx + sw - 18, y); g.lineTo(sx + sw - 2, y); g.stroke(); if (k % 20 === 0) g.fillText(k, sx + sw - 26, y + 10); }
     // Trendpfeil (10 s)
-    if (Math.abs(D.trend) > 2) { const y2 = Y(v + clamp(D.trend, -55, 55)); g.strokeStyle = EF.grn; g.lineWidth = 3; g.beginPath(); g.moveTo(sx + sw - 6, scy); g.lineTo(sx + sw - 6, y2); g.stroke(); const s = Math.sign(D.trend); g.beginPath(); g.moveTo(sx + sw - 14, y2 + s * 10); g.lineTo(sx + sw - 6, y2); g.lineTo(sx + sw + 2, y2 + s * 10); g.stroke(); }
+    if (Math.abs(D.trend) > 2) { const y2 = Y(v + clamp(D.trend, -55, 55)); g.strokeStyle = '#ffe14d'; g.lineWidth = 3; g.beginPath(); g.moveTo(sx + sw - 6, scy); g.lineTo(sx + sw - 6, y2); g.stroke(); const s = Math.sign(D.trend); g.beginPath(); g.moveTo(sx + sw - 14, y2 + s * 10); g.lineTo(sx + sw - 6, y2); g.lineTo(sx + sw + 2, y2 + s * 10); g.stroke(); }
     // Zielgeschwindigkeit
     const bug = clamp(Y(p.spdTgt), top + 4, bot - 4), bc = p.fmsSpd ? EF.mag : EF.cy;
     g.strokeStyle = bc; g.lineWidth = 4; g.beginPath(); g.moveTo(sx + sw, bug - 12); g.lineTo(sx + sw - 14, bug - 12); g.lineTo(sx + sw - 14, bug + 12); g.lineTo(sx + sw, bug + 12); g.stroke();
@@ -118,7 +119,7 @@ function drawPFD(g, D) {
     if (p.vert === 'VS') { const y = VY(p.sel.vs); g.strokeStyle = EF.cy; g.lineWidth = 4; g.beginPath(); g.moveTo(vx + 2, y - 9); g.lineTo(vx + 16, y - 9); g.lineTo(vx + 16, y + 9); g.lineTo(vx + 2, y + 9); g.stroke(); }
     const vs = D.ad.vs; g.strokeStyle = EF.wht; g.lineWidth = 4; g.beginPath(); g.moveTo(vx + 78, scy); g.lineTo(vx + 4, VY(vs)); g.stroke();
     if (Math.abs(vs) > 400) txt(g, String(Math.round(Math.abs(vs) / 50) * 50), vx + 40, vs > 0 ? vt - 8 : vb + 30, EF.wht, 26, 'center');
-  } else if (!D.ad) flag(g, 'VS', vx + 40, scy);
+  } else if (!D.ad) flag(g, 'V/S', vx + 40, scy);
   /* Kurs unten: Bogen der Kompassrose */
   const hx = cx, hy = 930, HR = 300;
   if (D.hdg) {
@@ -141,19 +142,34 @@ function drawPFD(g, D) {
   /* FMA */
   drawFMA(g, p, t, D);
   /* Vergleicher: beide Seiten zeigen Verschiedenes */
-  if (D.cmp && D.cmp.ias) flag(g, 'IAS', sx + sw / 2, bot + 80, EF.amb);
-  if (D.cmp && D.cmp.alt) flag(g, 'ALT', ax + aw / 2, bot + 80, EF.amb);
+  if (D.cmp && D.cmp.ias) flag(g, 'CHECK SPD', sx + sw / 2 + 30, bot + 80, EF.amb);
+  if (D.cmp && D.cmp.alt) flag(g, 'CHECK ALT', ax + aw / 2 - 30, bot + 80, EF.amb);
   if (p.shaker && blink(t)) txt(g, 'STALL', cx, 200, EF.red, 46, 'center');
   /* Hervorheben */
   if (D.hl && PFD_AREA[D.hl]) { const a = PFD_AREA[D.hl]; g.save(); g.strokeStyle = '#ffd23f'; g.lineWidth = 6; g.setLineDash([16, 10]); g.lineDashOffset = -t * 30; rr(g, a[0], a[1], a[2], a[3], 14); g.stroke(); g.restore(); }
 }
-// FMA: A/T · lateral · vertikal · Status; aktiv grün, scharf (armed) weiss, neu: Rahmen für 10 s
+// Airbus-Namen: Schub SPEED / THR CLB / THR IDLE, vertikal OP CLB / OP DES / V/S / ALT* / ALT / DES / G/S, seitlich HDG / NAV / LOC
+function abAt(p) { const a = p.at; if (!a) return ''; if (a === 'SPDt' || a === 'LIM') return 'SPEED'; if (a === 'SPDe') return p.thr > 0.3 ? 'THR CLB' : 'THR IDLE'; if (a === 'RETD') return 'THR IDLE'; return a; }
+function abVert(p) {
+  const v = p.vert, sel = p.sel ? p.sel.alt : 0;
+  if (v === 'FLCH') return sel >= p.h ? 'OP CLB' : 'OP DES';
+  if (v === 'VS') return 'V/S' + (p.sel ? ' ' + (p.sel.vs >= 0 ? '+' : '') + p.sel.vs : '');
+  if (v === 'ASEL' || v === 'VASEL') return 'ALT*';
+  if (v === 'VALT') return p.h > sel + 300 ? 'ALT CRZ' : 'ALT';
+  if (v === 'VPTH') return 'DES'; if (v === 'GS') return 'G/S';
+  return v || '';
+}
+const abLat = p => ({ LNAV: 'NAV', ROLL: 'HDG' })[p.lat] || p.lat || '';
+const abArm = s => String(s || '').replace('ASEL', 'ALT').replace('LNAV', 'NAV').replace('GS', 'G/S');
+// für Ereignisliste und Ansage: Name einer Betriebsart im Zustand p
+const abName = (k, p) => k === 'at' ? abAt(p) : k === 'vert' ? abVert(p) : abLat(p);
+// FMA wie bei Airbus: Schub · vertikal · seitlich · eingeschaltet; aktiv grün, scharf (armed) blau, neu: Rahmen für 10 s
 function fmaCells(p) {
   return [
-    { a: p.at || '', b: '', chg: p.chg.at, red: !p.atOn && p.t - p.chg.at < 6 && p.chg.at > 0 ? 'AT' : '' },
-    { a: p.lat, b: p.latArm, chg: p.chg.lat },
-    { a: p.vert, b: p.vertArm, chg: p.chg.vert },
-    { a: (p.ap ? 'AP' : '') + (p.ap && p.atOn ? ' · ' : '') + (p.atOn ? 'AT' : ''), b: p.fd ? 'FD' : '', chg: p.chg.ap, red: !p.ap && p.apOff > 0 && p.t - p.apOff < 8 ? 'AP' : '' },
+    { k: 'at', a: abAt(p), b: '', chg: p.chg.at, red: !p.atOn && p.t - p.chg.at < 6 && p.chg.at > 0 ? 'A/THR' : '' },
+    { k: 'vert', a: abVert(p), b: abArm(p.vertArm), chg: p.chg.vert },
+    { k: 'lat', a: abLat(p), b: abArm(p.latArm), chg: p.chg.lat },
+    { k: 'ap', a: p.ap ? 'AP1' : '', b: [p.fd ? '1FD2' : '', p.atOn ? 'A/THR' : ''].filter(Boolean).join(' · '), wht: true, chg: p.chg.ap, red: !p.ap && p.apOff > 0 && p.t - p.apOff < 8 ? 'AP OFF' : '' },
   ];
 }
 function drawFMA(g, p, t, D) {
@@ -163,8 +179,8 @@ function drawFMA(g, p, t, D) {
   fmaCells(p).forEach((c, i) => {
     const x = i * 260 + 130;
     if (c.red) { if (blink(t)) txt(g, c.red, x, 40, EF.red, 36, 'center'); }
-    else if (c.a) txt(g, c.a, x, 40, i === 0 && c.a === 'LIM' ? EF.amb : EF.grn, 36, 'center');
-    if (c.b) txt(g, c.b, x, 74, EF.wht, 28, 'center', 600);
+    else if (c.a) txt(g, c.a, x, 40, c.wht ? EF.wht : EF.grn, 36, 'center');
+    if (c.b) txt(g, c.b, x, 74, c.wht ? EF.wht : EF.cy, 28, 'center', 600);
     if (c.a && p.t - c.chg < 10 && c.chg > 0 && !c.red) { g.font = fnt(36); const w = g.measureText(c.a).width + 18; g.strokeStyle = EF.wht; g.lineWidth = 2.5; g.strokeRect(x - w / 2, 8, w, 42); }
   });
 }
@@ -214,12 +230,12 @@ function drawND(g, D) {
   if (rt) {
     for (let i = 1; i < rt.w.length; i++) {
       const a = rt.w[i - 1], b = rt.w[i], act = i === p.leg;
-      g.strokeStyle = act ? EF.mag : EF.wht; g.lineWidth = act ? 4 : 3; g.beginPath(); g.moveTo(...XY(a.E, a.N)); g.lineTo(...XY(b.E, b.N)); g.stroke();
+      g.strokeStyle = EF.grn; g.lineWidth = act ? 4 : 3; g.beginPath(); g.moveTo(...XY(a.E, a.N)); g.lineTo(...XY(b.E, b.N)); g.stroke();
     }
     rt.w.forEach((w, i) => {
       if (w.n === 'RW27') return; const [x, y] = XY(w.E, w.N), act = i === p.leg;
-      g.strokeStyle = act ? EF.mag : EF.wht; g.lineWidth = 3; g.beginPath(); for (let k = 0; k < 4; k++) { const an = k * Math.PI / 2; g.moveTo(x, y); g.lineTo(x + Math.cos(an) * 14, y + Math.sin(an) * 14); } g.stroke();
-      txt(g, w.n, x + 16, y - 6, act ? EF.mag : EF.wht, 26, 'left', 600);
+      g.strokeStyle = act ? EF.wht : EF.grn; g.lineWidth = 3; g.beginPath(); for (let k = 0; k < 4; k++) { const an = k * Math.PI / 2; g.moveTo(x, y); g.lineTo(x + Math.cos(an) * 14, y + Math.sin(an) * 14); } g.stroke();
+      txt(g, w.n, x + 16, y - 6, act ? EF.wht : EF.grn, 26, 'left', 600);
       if (w.alt) txt(g, (w.spd ? w.spd + '/' : '') + (w.alt >= 10000 ? 'FL' + Math.round(w.alt / 100) : String(Math.round(w.alt))), x + 16, y + 20, EF.cy, 22, 'left', 600);
     });
     // Top of descent
@@ -246,7 +262,7 @@ function drawND(g, D) {
   }
   if (rt && p.leg < rt.w.length) {
     const w = rt.w[p.leg], d = Math.hypot(w.E - pos.E, w.N - pos.N) / 1852;
-    txt(g, w.n, W - 18, 36, EF.mag, 32, 'right'); txt(g, d.toFixed(1) + ' NM', W - 18, 72, EF.wht, 30, 'right');
+    txt(g, w.n, W - 18, 36, EF.wht, 32, 'right'); txt(g, d.toFixed(1) + ' NM', W - 18, 72, EF.wht, 30, 'right');
     const eta = p.t + d * 1852 / Math.max(30, p.gs * 0.5144); txt(g, '+' + mmss(eta - p.t), W - 18, 106, EF.wht, 26, 'right', 600);
   }
   txt(g, (mode === 'arc' ? 'ARC' : mode === 'rose' ? 'ROSE' : 'PLAN') + '  ' + rng + ' NM', 18, H - 20, EF.cy, 26, 'left', 600);
@@ -254,60 +270,62 @@ function drawND(g, D) {
   if (D.hl === 'nd') { g.save(); g.strokeStyle = '#ffd23f'; g.lineWidth = 6; g.setLineDash([16, 10]); rr(g, 6, 6, W - 12, H - 12, 16); g.stroke(); g.restore(); }
 }
 
-/* ---------- EICAS (rechtes MFD oben) und Position (unten) ---------- */
+/* ---------- ECAM: obere Anzeige (E/WD: Triebwerke, Klappen, Meldungen) und untere Anzeige (SD, Reiseflugseite) ---------- */
 function drawEICAS(g, D) {
   const p = D.p, W = 1040, H = 800;
   g.fillStyle = EF.blk; g.fillRect(0, 0, W, H);
-  for (const [i, cx] of [[0, 150], [1, 400]]) {
-    const n1 = p.n1, a0 = Math.PI * 0.75, a1 = Math.PI * 2.0, a = a0 + (a1 - a0) * clamp(n1 / 105, 0, 1), cy = 160, r = 95;
+  for (const [i, cx] of [[0, 190], [1, 470]]) {
+    const n1 = p.n1, a0 = Math.PI * 0.75, a1 = Math.PI * 2.0, a = a0 + (a1 - a0) * clamp(n1 / 105, 0, 1), cy = 190, r = 110;
     g.strokeStyle = EF.wht; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, r, a0, a1); g.stroke();
     g.strokeStyle = EF.red; g.beginPath(); g.arc(cx, cy, r, a0 + (a1 - a0) * 100 / 105, a1); g.stroke();
-    g.fillStyle = 'rgba(62,224,122,.18)'; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r - 3, a0, a); g.closePath(); g.fill();
     g.strokeStyle = EF.grn; g.lineWidth = 5; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6)); g.stroke();
-    g.fillStyle = '#000'; g.fillRect(cx + 4, cy + 8, 100, 44); g.strokeStyle = EF.wht; g.lineWidth = 2; g.strokeRect(cx + 4, cy + 8, 100, 44);
-    txt(g, n1.toFixed(1), cx + 96, cy + 42, EF.grn, 36, 'right');
-    txt(g, 'ENG ' + (i + 1), cx, 46, EF.wht, 26, 'center', 600);
+    g.fillStyle = '#000'; g.fillRect(cx + 4, cy + 8, 104, 46); g.strokeStyle = '#6b7686'; g.lineWidth = 2; g.strokeRect(cx + 4, cy + 8, 104, 46);
+    txt(g, n1.toFixed(1), cx + 100, cy + 44, EF.grn, 38, 'right');
   }
-  txt(g, 'N1 %', 275, 168, EF.cy, 26, 'center', 600);
-  const ff = Math.round((180 + 1500 * p.thr) / 10) * 10;
-  txt(g, 'FF  ' + ff + '   ' + ff + '  KG/H', 275, 300, EF.wht, 28, 'center', 600);
-  txt(g, 'TAT ' + Math.round(p.tat) + '°   SAT ' + Math.round(p.sat) + '°', 275, 340, EF.wht, 26, 'center', 600);
-  // rechts: Klappen, Fahrwerk, Schub-Modus
-  txt(g, 'FLAP  ' + R.AC.flaps[p.flaps].n, 600, 80, EF.wht, 32, 'left'); txt(g, 'GEAR  ' + (p.gear ? 'DN' : 'UP'), 600, 124, p.gear ? EF.grn : EF.wht, 32, 'left');
-  txt(g, 'A/T  ' + (p.atOn ? (p.at || '—') : 'OFF'), 600, 168, p.atOn ? EF.grn : EF.amb, 32, 'left');
-  // Meldungen (CAS)
+  txt(g, 'N1', 330, 170, EF.wht, 30, 'center', 600); txt(g, '%', 330, 202, EF.cy, 24, 'center', 600);
+  const ff = Math.round((300 + 2400 * p.thr) / 10) * 10;
+  txt(g, String(ff), 250, 340, EF.grn, 32, 'right'); txt(g, 'FF', 330, 326, EF.wht, 26, 'center', 600); txt(g, 'KG/H', 330, 352, EF.cy, 22, 'center', 600); txt(g, String(ff), 410, 340, EF.grn, 32, 'left');
+  // rechts: Schubgrenze, Klappen, A/THR
+  txt(g, p.onGnd ? 'TOGA' : 'CLB', 700, 70, EF.cy, 30, 'left', 600); txt(g, (p.onGnd ? 92.5 : 88.6).toFixed(1) + ' %', 800, 70, EF.grn, 32, 'left');
+  txt(g, 'FOB   ' + (8200 - Math.round(p.t * 0.9 / 10) * 10) + ' KG', 700, 130, EF.wht, 30, 'left', 600);
+  txt(g, 'FLAP', 700, 240, EF.wht, 28, 'left', 600); txt(g, R.AC.flaps[p.flaps].n, 800, 240, EF.grn, 34, 'left');
+  txt(g, 'A/THR', 700, 290, EF.wht, 28, 'left', 600); txt(g, p.atOn ? abAt(p) || '—' : 'OFF', 800, 290, p.atOn ? EF.grn : EF.amb, 32, 'left');
+  // unten: links Warnungen und Hinweise, rechts Memo
+  g.strokeStyle = '#3a4250'; g.lineWidth = 2; g.beginPath(); g.moveTo(20, 430); g.lineTo(W - 20, 430); g.moveTo(640, 446); g.lineTo(640, 780); g.stroke();
   const msg = [];
-  if (D.cmpL && D.cmpL.ias) msg.push([EF.amb, 'IAS DISAGREE']); if (D.cmpL && D.cmpL.alt) msg.push([EF.amb, 'ALT DISAGREE']);
-  if (D.adsFail) msg.push([EF.amb, 'ADS 1 FAIL']);
-  if (!p.ap && p.apOff > 0 && p.t - p.apOff < 8) msg.push([EF.red, 'AP DISCONNECT']);
+  if (D.cmpL && D.cmpL.ias) msg.push([EF.amb, 'NAV IAS DISCREPANCY']); if (D.cmpL && D.cmpL.alt) msg.push([EF.amb, 'NAV ALTI DISCREPANCY']);
+  if (D.adsFail) msg.push([EF.amb, 'NAV ADR 1 FAULT']);
+  if (!p.ap && p.apOff > 0 && p.t - p.apOff < 8) msg.push([EF.red, 'AUTO FLT AP OFF']);
   if (p.shaker) msg.push([EF.red, 'STALL']);
-  if (p.lim && p.at === 'LIM') msg.push([EF.wht, 'THRUST LIMITED']);
-  g.strokeStyle = '#3a4250'; g.lineWidth = 2; g.strokeRect(600, 200, 420, 170);
-  msg.slice(0, 4).forEach(([c, m], i) => txt(g, m, 616, 240 + i * 38, c, 32, 'left'));
-  // unten: Position und Navigation
-  g.strokeStyle = '#3a4250'; g.beginPath(); g.moveTo(20, 410); g.lineTo(W - 20, 410); g.stroke();
-  txt(g, 'NAV · POSITION', 30, 456, EF.cy, 28, 'left', 600);
-  const rows = D.posRows || [];
-  rows.forEach((r, i) => { txt(g, r[0], 30, 506 + i * 44, EF.wht, 30, 'left', 600); txt(g, r[1], 520, 506 + i * 44, r[2] || EF.grn, 30, 'left'); });
+  msg.slice(0, 6).forEach(([c, m], i) => txt(g, m, 34, 486 + i * 46, c, 34, 'left'));
+  const memo = []; if (p.gear || p.onGnd) memo.push('LDG GEAR DN'); if (p.flaps >= 4) memo.push('FLAPS ' + R.AC.flaps[p.flaps].n); if (p.ap && p.vert === 'GS') memo.push('APPR'); if (!memo.length) memo.push('SEAT BELTS');
+  memo.slice(0, 5).forEach((m, i) => txt(g, m, 664, 486 + i * 46, EF.grn, 32, 'left'));
+}
+function drawSD(g, D) {
+  const p = D.p, W = 1040, H = 800;
+  g.fillStyle = EF.blk; g.fillRect(0, 0, W, H);
+  txt(g, 'CRUISE', 40, 60, EF.wht, 34, 'left'); g.fillStyle = EF.wht; g.fillRect(40, 70, 118, 3);
+  txt(g, 'ENG', 520, 60, EF.wht, 28, 'center', 600);
+  const fu = Math.round(p.t * 0.45 / 10) * 10;
+  txt(g, String(1240 + fu), 360, 150, EF.grn, 34, 'right'); txt(g, 'F.USED', 520, 136, EF.wht, 26, 'center', 600); txt(g, 'KG', 520, 164, EF.cy, 22, 'center', 600); txt(g, String(1240 + fu), 680, 150, EF.grn, 34, 'left');
+  txt(g, '14.5', 360, 230, EF.grn, 34, 'right'); txt(g, 'OIL', 520, 216, EF.wht, 26, 'center', 600); txt(g, 'QT', 520, 244, EF.cy, 22, 'center', 600); txt(g, '14.2', 680, 230, EF.grn, 34, 'left');
+  txt(g, '0.3', 360, 310, EF.grn, 34, 'right'); txt(g, 'VIB N1', 520, 310, EF.wht, 26, 'center', 600); txt(g, '0.4', 680, 310, EF.grn, 34, 'left');
+  g.strokeStyle = '#3a4250'; g.lineWidth = 2; g.beginPath(); g.moveTo(20, 380); g.lineTo(W - 20, 380); g.stroke();
+  txt(g, 'AIR', 40, 440, EF.wht, 28, 'left', 600);
+  const cab = Math.round(clamp((p.h - 8000) * 0.26, 0, 8000) / 50) * 50;
+  txt(g, 'CAB ALT', 300, 500, EF.wht, 26, 'left', 600); txt(g, String(cab), 560, 500, EF.grn, 34, 'right'); txt(g, 'FT', 574, 500, EF.cy, 22, 'left', 600);
+  txt(g, 'CAB V/S', 300, 550, EF.wht, 26, 'left', 600); txt(g, String(Math.round(clamp(p.vs * 0.26, -500, 700) / 50) * 50), 560, 550, EF.grn, 34, 'right'); txt(g, 'FT/MIN', 574, 550, EF.cy, 22, 'left', 600);
+  // unterste Zeile wie auf jeder Systemseite: Temperaturen und Masse
+  g.beginPath(); g.moveTo(20, 690); g.lineTo(W - 20, 690); g.stroke();
+  txt(g, 'TAT', 40, 740, EF.wht, 26, 'left', 600); txt(g, (p.tat >= 0 ? '+' : '') + Math.round(p.tat), 190, 740, EF.grn, 32, 'right'); txt(g, '°C', 198, 740, EF.cy, 22, 'left', 600);
+  txt(g, 'SAT', 40, 780, EF.wht, 26, 'left', 600); txt(g, (p.sat >= 0 ? '+' : '') + Math.round(p.sat), 190, 780, EF.grn, 32, 'right'); txt(g, '°C', 198, 780, EF.cy, 22, 'left', 600);
+  txt(g, 'GW', 760, 740, EF.wht, 26, 'left', 600); txt(g, String(Math.round(R.AC.m / 100) * 100), 960, 740, EF.grn, 32, 'right'); txt(g, 'KG', 968, 740, EF.cy, 22, 'left', 600);
 }
 
-/* ---------- Guidance panel (Textur auf dem Blendschutz) ---------- */
-const GP_KEYS = ['FD', 'HDG', 'NAV', 'APP', 'AP', 'AT', 'FLCH', 'VS', 'VNAV', 'ALT'];
+/* ---------- FCU: welche Tasten im Menü leuchten ---------- */
 function gpLit(p) {
   return { FD: p.fd ? 2 : 0, HDG: p.lat === 'HDG' ? 2 : 0, NAV: p.lat === 'LNAV' ? 2 : p.latArm === 'LNAV' ? 1 : 0, APP: p.lat === 'LOC' || /GS/.test(p.vertArm) || p.latArm === 'LOC' || p.vert === 'GS' ? 2 : 0,
     AP: p.ap ? 2 : 0, AT: p.atOn ? 2 : 0, FLCH: p.vert === 'FLCH' ? 2 : 0, VS: p.vert === 'VS' ? 2 : 0, VNAV: /^V/.test(p.vert) && p.vert !== 'VS' ? 2 : 0, ALT: p.vert === 'ALT' ? 2 : 0 };
-}
-function drawGP(g, p) {
-  const W = 1024, H = 160; g.fillStyle = '#20252d'; g.fillRect(0, 0, W, H);
-  const win = (x, lab, val) => { txt(g, lab, x + 55, 34, '#c8d1dc', 20, 'center', 600); g.fillStyle = '#05080c'; g.fillRect(x, 44, 110, 46); txt(g, val, x + 55, 80, EF.amb, 36, 'center'); g.fillStyle = '#3a414c'; g.beginPath(); g.arc(x + 55, 128, 22, 0, TAU); g.fill(); g.strokeStyle = '#596270'; g.lineWidth = 3; g.stroke(); };
-  win(12, 'SPD', String(Math.round(p.fmsSpd ? p.spdTgt : p.sel.spd))); win(140, 'HDG', pad3(p.sel.hdg)); win(770, 'ALT', String(p.sel.alt)); win(898, 'VS', p.vert === 'VS' ? (p.sel.vs > 0 ? '+' : '') + p.sel.vs : '----');
-  const lit = gpLit(p), keys = ['FD', 'HDG', 'NAV', 'APP', 'AP', 'AT', 'FLCH', 'VS', 'VNAV', 'ALT'];
-  keys.forEach((k, i) => {
-    const col = i % 5, row = Math.floor(i / 5), x = 272 + col * 98, y = 16 + row * 70;
-    g.fillStyle = '#2f3641'; rr(g, x, y, 86, 58, 8); g.fill(); g.strokeStyle = '#4a5260'; g.lineWidth = 2; g.stroke();
-    g.fillStyle = lit[k] === 2 ? EF.grn : '#454e5b'; g.fillRect(x + 26, y + 8, 34, 6);
-    txt(g, k === 'AT' ? 'A/T' : k, x + 43, y + 46, '#e9eef5', 26, 'center', 600);
-  });
 }
 
 /* ---------- MCDU ---------- */
@@ -316,34 +334,33 @@ function mcduLines(page, p, rt, info) {
   const L = Array.from({ length: 14 }, () => ({ l: '', r: '', c: EF.wht, rc: EF.wht, sm: false }));
   const put = (i, l, r, c, rc) => { L[i] = { l: l || '', r: r || '', c: c || EF.wht, rc: rc || c || EF.wht, sm: i % 2 === 1 }; };
   if (page === 'legs') {
-    put(0, 'ACT RTE 1 LEGS', '1/1', EF.wht);
-    if (rt) { let k = 0; for (let i = Math.max(1, p.leg); i < rt.w.length && k < 6; i++, k++) { const w = rt.w[i], d = i === p.leg ? p.toGo : w.dist; put(1 + k * 2, pad3(w.crs) + '°  ' + (d / 1852).toFixed(0) + ' NM', ''); put(2 + k * 2, w.n, (w.spd ? w.spd : '---') + '/' + (w.alt ? (w.alt >= 10000 ? 'FL' + Math.round(w.alt / 100) : Math.round(w.alt)) : '-----'), i === p.leg ? EF.mag : EF.wht, EF.cy); } }
+    put(0, 'F-PLN', '', EF.wht);
+    if (rt) { let k = 0; for (let i = Math.max(1, p.leg); i < rt.w.length && k < 6; i++, k++) { const w = rt.w[i], d = i === p.leg ? p.toGo : w.dist; put(1 + k * 2, pad3(w.crs) + '°  ' + (d / 1852).toFixed(0) + ' NM', ''); put(2 + k * 2, w.n, (w.spd ? w.spd : '---') + '/' + (w.alt ? (w.alt >= 10000 ? 'FL' + Math.round(w.alt / 100) : Math.round(w.alt)) : '-----'), i === p.leg ? EF.wht : EF.grn, EF.grn); } }
     put(13, info.scratch || '', '', EF.wht);
   } else if (page === 'vnav') {
-    put(0, 'ACT ECON DES', '', EF.wht);
-    put(1, 'E/D AT', 'TGT SPD'); put(2, 'RW27', info.desSpd + '/.' + Math.round(info.desMach * 1000 % 1000), EF.grn, EF.grn);
+    put(0, 'DES', '', EF.grn);
+    put(1, 'DEST', 'MANAGED SPD'); put(2, 'RW27', info.desSpd + '/.' + Math.round(info.desMach * 1000 % 1000), EF.grn, EF.grn);
     put(3, 'PATH ANGLE', 'TO T/D'); put(4, '3.0°', info.todNm, EF.grn, EF.grn);
-    put(5, 'SPD RESTR', 'VS'); put(6, '250/10000', String(Math.round(p.vs)), EF.cy, EF.wht);
-    put(7, 'VNAV MODE', 'ALT SEL'); put(8, p.vert, String(p.sel.alt), EF.grn, EF.cy);
-    put(13, '', 'DES NOW>', EF.wht);
+    put(5, 'SPD LIM', 'V/S'); put(6, '250/FL100', String(Math.round(p.vs)), EF.cy, EF.wht);
+    put(7, 'VERT MODE', 'FCU ALT'); put(8, abVert(p), String(p.sel.alt), EF.grn, EF.cy);
   } else if (page === 'perf') {
-    put(0, 'PERF INIT', '1/1');
-    put(1, 'GROSS WT', 'CRZ ALT'); put(2, '52.0 T', 'FL150', EF.wht, EF.cy);
-    put(3, 'FUEL', 'COST INDEX'); put(4, '5.4 T', String(info.ci), EF.wht, EF.cy);
-    put(5, 'ZFW', 'ECON CRZ'); put(6, '46.6 T', 'M.' + Math.round(info.econ.mach * 1000), EF.wht, EF.grn);
-    put(7, 'RESERVES', 'ECON CLB / DES'); put(8, '1.4 T', info.econ.clb + ' / ' + info.econ.des, EF.wht, EF.grn);
+    put(0, 'INIT', '');
+    put(1, 'GROSS WT', 'CRZ ALT'); put(2, '75.0 T', 'FL150', EF.wht, EF.cy);
+    put(3, 'FUEL', 'COST INDEX'); put(4, '8.2 T', String(info.ci), EF.wht, EF.cy);
+    put(5, 'ZFW', 'ECON CRZ'); put(6, '66.8 T', 'M.' + Math.round(info.econ.mach * 1000), EF.wht, EF.grn);
+    put(7, 'RESERVES', 'ECON CLB / DES'); put(8, '2.1 T', info.econ.clb + ' / ' + info.econ.des, EF.wht, EF.grn);
     put(9, 'TRANS ALT', 'TRANS LVL'); put(10, '5000', 'FL70', EF.wht, EF.wht);
   } else if (page === 'prog') {
-    put(0, 'PROGRESS', '1/2');
-    if (rt && p.leg < rt.w.length) { const w = rt.w[p.leg]; put(1, 'TO', 'DTG   ETE'); put(2, w.n, (p.toGo / 1852).toFixed(1) + '  ' + mmss(p.toGo / Math.max(30, p.gs * 0.5144)), EF.mag, EF.wht); }
+    put(0, 'PROG', '');
+    if (rt && p.leg < rt.w.length) { const w = rt.w[p.leg]; put(1, 'TO', 'DTG   ETE'); put(2, w.n, (p.toGo / 1852).toFixed(1) + '  ' + mmss(p.toGo / Math.max(30, p.gs * 0.5144)), EF.wht, EF.grn); }
     put(3, 'NEXT', ''); put(4, rt && rt.w[p.leg + 1] ? rt.w[p.leg + 1].n : '-----', '', EF.wht);
     put(5, 'WIND', 'XTK'); put(6, pad3(p.wind[0]) + '°/' + p.wind[1], (Math.abs(p.xtk) / 1852).toFixed(2) + (p.xtk > 0 ? 'R' : 'L'), EF.wht, EF.wht);
-    put(7, 'GS / TAS', 'FUEL'); put(8, Math.round(p.gs) + ' / ' + Math.round(p.tas), '5.1 T', EF.wht, EF.wht);
+    put(7, 'GS / TAS', 'FUEL'); put(8, Math.round(p.gs) + ' / ' + Math.round(p.tas), '7.9 T', EF.wht, EF.wht);
     put(9, 'SAT / TAT', ''); put(10, Math.round(p.sat) + '° / ' + Math.round(p.tat) + '°', '', EF.wht);
   } else {
-    put(0, 'POS REF', '1/1');
+    put(0, 'POSITION MONITOR', '');
     info.pos.forEach((r, i) => { put(1 + i * 2, r[0], r[2] || ''); put(2 + i * 2, r[1], r[3] || '', r[4] || EF.grn, EF.wht); });
-    put(11, 'ACTUAL (ANP)', 'REQUIRED (RNP)'); put(12, info.anp, info.rnp, info.anpBad ? EF.amb : EF.grn, EF.wht);
+    put(11, 'ESTIMATED (EPU)', 'REQUIRED (RNP)'); put(12, info.anp, info.rnp, info.anpBad ? EF.amb : EF.grn, EF.wht);
   }
   return L;
 }

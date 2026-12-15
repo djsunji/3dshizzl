@@ -1,0 +1,15 @@
+{
+ "id": "bora",
+ "teile": ["55-lokal"],
+ "title": "Bora: The Cold Downslope Wind of the Adriatic",
+ "h1": "Bora",
+ "sub": "Jugo, Bora scura and Bora chiara over 60 hours · real terrain · heights exaggerated 5× · not to scale",
+ "chip": "050 Meteorology",
+ "canvas": "Model of the Bora on the eastern Adriatic coast",
+ "search": "Interaktives 3D-Modell der Bora für die Fliegerei: kalter, böiger Fallwind von den Dinarischen Bergen an die Adria, Jugo, Bora scura und Bora chiara, Bora-Kappe auf dem Velebit, Jets bei Triest, Senj und Maslenica, hydraulischer Sprung im Schnitt, Gischt, Rotoren, Turbulenz und Windscherung in Rijeka, METAR, Lektionen mit Quiz für die ATPL-Theorie. Auch: Bura, Burja, Jugo, Scirocco, Kvarner, Velebit, downslope wind.",
+ "name": ["Bora", "Bora"],
+ "line": ["Kalter Fallwind an der Adria: Jugo, Bora scura und Bora chiara", "Cold downslope wind on the Adriatic: Jugo, Bora scura and Bora chiara"],
+ "color": "#0e9aa7",
+ "anim": ["Wind, Strömung, Niederschlag", "Wind, flow, precipitation"],
+ "src": "Lernmodell einer Bora-Lage mit echtem Gelände. Ersetzt kein Flugwetter-Briefing und keine Warnung.<br>Quellen: <a href=\"https://www.eumetrain.org/\">EUMETrain</a> (Bora, Bora chiara und Bora scura), Belušić u. a. 2004 (Böen-Pulsationen bei Senj), <a href=\"https://skybrary.aero/\">SKYbrary</a>, Luftfahrthandbuch AIP Kroatien (Rijeka), Lernziele EASA 050 08 04, 050 09 02 und 050 09 03. Gelände: AWS Terrain Tiles (SRTM)."
+}

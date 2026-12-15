@@ -16,7 +16,7 @@ const WK = (function () {
   // die Längsachse in Spannweiten, clc: grösstes Rollmoment der Steuerung (Querruder und Spoiler), Kategorien ICAO und RECAT-EU
   const AC = {
     super: { name: 'Super (A380)', short: 'A380', mtom: 575000, b: 79.8, icao: 'J', recat: 'A', table: true },
-    heavy: { name: 'Boeing 777-300ER', short: 'B777', mtom: 351500, m: 220000, b: 64.8, S: 440, len: 73.9, vapp: 145, vr: 155, acc: 1.75, gam: 4.2, Rx: 0.18, clc: 0.045, icao: 'H', recat: 'B', ex: 'B777, A350, B787' },
+    heavy: { name: 'Boeing 777-9', short: 'B777-9', mtom: 351500, m: 220000, b: 71.8, S: 517, len: 76.7, vapp: 145, vr: 155, acc: 1.75, gam: 4.2, Rx: 0.18, clc: 0.045, icao: 'H', recat: 'B', ex: 'B777-9, A350, B787' },
     e195: { name: 'Airbus A321neo', short: 'A321neo', mtom: 93500, m: 73000, b: 35.8, S: 122.6, len: 44.5, vapp: 138, vr: 145, acc: 2.3, gam: 6.5, Rx: 0.18, clc: 0.05, icao: 'M', recat: 'D', ex: 'A321neo, A320, B737' },
     c172: { name: 'Cessna 172', short: 'C172', mtom: 1157, m: 1050, b: 11.0, S: 16.2, len: 8.3, vapp: 65, vr: 55, acc: 1.5, gam: 4.5, Rx: 0.13, clc: 0.07, icao: 'L', recat: 'F', ex: 'C172, PA-28, DA42' },
   };

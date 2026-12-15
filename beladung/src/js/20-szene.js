@@ -142,7 +142,7 @@ const GROUND = (function () {
     c.fillStyle = TH.mark; c.fillRect(0, 883, 1024, 5); c.fillRect(0, 832, 1024, 3); c.fillRect(0, 936, 1024, 3);
     // Einfahrtslinie, Haltebalken, Bezeichnung, Sicherheitslinie des Standplatzes
     c.fillRect(0, 509, 1024, 6); c.fillRect(612, 478, 7, 68);
-    c.font = '700 26px ' + FONT; c.save(); c.translate(650, 512); c.rotate(Math.PI / 2); c.textAlign = 'center'; c.fillText('E195-E2', 0, 0); c.restore();
+    c.font = '700 26px ' + FONT; c.save(); c.translate(650, 512); c.rotate(Math.PI / 2); c.textAlign = 'center'; c.fillText('A321neo', 0, 0); c.restore();
     c.font = '800 54px ' + FONT; c.save(); c.translate(704, 600); c.rotate(Math.PI / 2); c.fillText('B 27', 0, 0); c.restore();
     c.strokeStyle = '#d23b3b'; c.lineWidth = 4; c.setLineDash([18, 12]); c.beginPath(); c.moveTo(250, 380); c.lineTo(760, 380); c.moveTo(250, 650); c.lineTo(760, 650); c.stroke(); c.setLineDash([]);
     tx.t.needsUpdate = true;

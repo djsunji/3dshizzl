@@ -49,7 +49,7 @@ const phone = () => matchMedia('(max-width:820px)').matches;
 function decoHole() { return holeInfo(DECO_KIND[S.deco]); }
 const DECO_KIND = { slow: 'seal', rapid: 'window', explosive: 'door' };
 function camPose(id) {
-  const f = !phone() ? 1 : S.mode === 'hyp' && id === 'all' ? 1.6 : (id === 'all' && S.mode !== 'oxy') ? 0.95 : 1.35, far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
+  const f = !phone() ? Math.max(1, 1.2 / Math.max(0.5, camera.aspect)) : S.mode === 'hyp' && id === 'all' ? 1.6 : (id === 'all' && S.mode !== 'oxy') ? 0.95 : 1.35, far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
   if (S.mode === 'hyp') { const c = HYP.position; if (id === 'bag') return far(c.clone().add(V(3.45, -0.35, 0)), c.clone().add(V(5.6, 0.45, 2.7))); return far(c.clone().add(V(phone() ? 1.2 : 1.15, -0.25, 0)), c.clone().add(V(phone() ? 1.4 : 1.25, 1.9, 8.8))); }
   if (S.mode === 'oxy') {
     const r = MASKS.rows[GEN.row];
@@ -69,7 +69,9 @@ function camPose(id) {
   if (id === 'aft') return far(P(38.9, 4.5, 0), P(34.9, 5.15, -1.0));
   if (id === 'neg') return far(NEG.p.clone(), NEG.p.clone().addScaledVector(NEG.n, 2.4).add(V(1.2, -0.9, 0)));
   if (id === 'cabin') return far(P(26, 4.3, 0), P(10.6, 4.98, 0.12));
-  return far(P(20.5, 3.4, 0), P(1, 20, -56));
+  // narrow picture (small laptop): aircraft a little lower, so that the table at the top right covers less of it
+  const up = V(0, Math.max(0, f - 1) * 26, 0);
+  return far(P(20.5, 3.4, 0).add(up), P(1, 20, -56).add(up));
 }
 let tw = null;
 function go(id, instant) {

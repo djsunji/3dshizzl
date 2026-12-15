@@ -16,18 +16,18 @@ function buildViews() {
 }
 const phone = () => matchMedia('(max-width:820px)').matches;
 function camPose(id) {
-  const f = phone() ? 1.3 : 1, far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
+  const f = Math.max(phone() ? 1.3 : 1, 1.2 / Math.max(0.5, camera.aspect)), far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
   const up = V(0, ACF.position.y, 0);
   const W = (X, y, z) => P(X, y, z).add(up);
-  if (id === 'side') return far(W(20, 3.0, 0), W(20, 4.6, -41));
-  if (id === 'cabin') return far(W(20.5, 3.3, 0), W(22, 24, -12));
-  if (id === 'holds') return far(W(19, 2.7, 0), W(19, 3.9, -37));
-  if (id === 'fuel') return far(W(18.5, 2.8, -7), W(31, 17, -19));
-  if (id === 'mac') { const c = W(R.LEMAC + R.MAC / 2, MACR.top, -R.MACS); return far(c, c.clone().add(V(-3.5, 5.5, -5.5))); }
-  if (id === 'tail') return far(W(38.8, 4.6, 0), W(37.5, 5.6, -12));
-  if (id === 'saw') return far(V(wx(19), 3.2, 16), V(wx(19), 5.2, 62));
-  if (id === 'scales') return far(P(12.5, 0.6, 0), P(-6, 7, 17));
-  return far(W(19, 2.6, 0), W(3, 21, -47));
+  if (id === 'side') return far(W(22, 3.2, 0), W(22, 4.8, -45));
+  if (id === 'cabin') return far(W(22, 3.6, 0), W(23.5, 26, -13));
+  if (id === 'holds') return far(W(20.5, 2.8, 0), W(20.5, 4.0, -40));
+  if (id === 'fuel') return far(W(20.5, 2.4, -4.5), W(33, 21, -13)); // von hinten oben, damit das Triebwerk den Tank an der Flügelwurzel nicht verdeckt // von oben auf den linken Flügeltank
+  if (id === 'mac') { const c = W(R.LEMAC + R.MAC / 2, MACR.top, -R.MACS); return far(c, c.clone().add(V(-2.6, 7.2, -4.6))); }
+  if (id === 'tail') return far(W(41, 5.0, 0), W(39.5, 6.2, -13));
+  if (id === 'saw') return far(V(wx(22), 6.5, 16), V(wx(22), 9.5, 66)); // Wippe in der unteren Bildhälfte, unter der Tabelle
+  if (id === 'scales') return far(P(13.5, 0.6, 0), P(-6, 7.5, 19));
+  return far(W(21, 2.8, 0), W(3, 23, -51));
 }
 let tw = null;
 function go(id, instant) {
@@ -40,13 +40,13 @@ function go(id, instant) {
 
 /* ---------- Beschriftungen im Bild ---------- */
 const notWeigh = () => !S.weigh;
-const ZLB = R.ZONES.map((z, i) => label(z.n, '', ZC[i], () => ACF.localToWorld(P(z.x, 4.95, 0)), () => notWeigh() && S.view !== 'saw', 3));
-const HLB = R.HOLDS.map((h, i) => label(h.n, '', C.hold, () => ACF.localToWorld(P(h.x, 2.55, i ? -1.1 : 1.1)), () => notWeigh() && S.view !== 'saw' && S.view !== 'mac', 4));
-const FLB = label('Fuel', '', C.fuel, () => ACF.localToWorld(P(17.2, 3.0, -4.5)), () => notWeigh() && cur && cur.now.fuel > 50 && S.view !== 'saw', 4);
+const ZLB = R.ZONES.map((z, i) => label(z.n, '', ZC[i], () => ACF.localToWorld(P(z.x, 6.0, 0)), () => notWeigh() && S.view !== 'saw', 3));
+const HLB = R.HOLDS.map((h, i) => label(h.n, '', C.hold, () => ACF.localToWorld(P(h.x, 2.6, i ? -1.4 : 1.4)), () => notWeigh() && S.view !== 'saw' && S.view !== 'mac', 4));
+const FLB = label('Fuel', '', C.fuel, () => ACF.localToWorld(P(20.3, 3.1, -5)), () => notWeigh() && cur && cur.now.fuel > 50 && S.view !== 'saw', 4);
 const CGLB = label('CG', '', C.cg, () => CGB.getWorldPosition(V(0, 0, 0)).add(V(0, 0.4, 0)), () => S.view !== 'saw', 1);
 const PIVLB = label('Balances here', '', C.cg, () => SAW.pivot.getWorldPosition(V(0, 0, 0)).add(V(1.2, 1.4, 0.8)), () => S.saw && S.view === 'saw', 1);
 label('Datum', 'arm 0 m', '#0e1b2c', () => V(wx(0), 5.75, -3.1), () => S.rulers && S.view !== 'saw', 2);
-const MACLB = label('MAC 3.665 m', '', C.lim, () => ACF.localToWorld(P(R.LEMAC + R.MAC / 2, MACR.top + 0.3, -R.MACS - 0.6)), () => S.rulers && (S.view === 'mac' || S.view === 'fuel'), 2);
+const MACLB = label('MAC ' + R.MAC + ' m', '', C.lim, () => ACF.localToWorld(P(R.LEMAC + R.MAC / 2, MACR.top + 0.3, -R.MACS - 0.6)), () => S.rulers && (S.view === 'mac' || S.view === 'fuel'), 2);
 const TRLB = label('Stabiliser trim', '', '#1d6fe0', () => ACF.localToWorld(P(38.2, 4.5, 4.6)), () => S.view === 'tail', 1);
 const SCLB = SCALES.list.map((p, i) => label(i ? (i === 1 ? 'Right main gear' : 'Left main gear') : 'Nose gear', '', '#0e1b2c', () => p.position.clone().add(V(0.8, 0.75, 0)), () => S.weigh, 1));
 const SAWLB = ['dom', 'zA', 'zB', 'zC', 'zD', 'h1', 'h2', 'fuel'].map((id, i) => label('', '', [C.dom, ...ZC, C.hold, C.hold, C.fuel][i], () => { const b = SAW.blocks[id]; return b.getWorldPosition(V(0, 0, 0)).add(V(0, b.scale.y / 2 + 0.05, 0)); }, () => S.saw && SAW.blocks[id].visible && (S.view === 'saw' || S.view === 'side'), 2 + (i % 3)));
@@ -85,13 +85,13 @@ const PT = { dom: C.dom, zfm: C.zfm, tom: C.tom, lm: C.lm };
 function envChart(cvs, o, opt) {
   opt = opt || {};
   const { g, ink, muted, grid } = chartBase(cvs), W = cvs.width, H = cvs.height, mini = opt.mini, L = mini ? 50 : 62, Rr = mini ? 10 : 16, top = mini ? 10 : 16, bot = H - (mini ? 26 : 38);
-  const I = opt.idx, x0 = I ? 0 : -5, x1 = I ? 120 : 55, m0 = 30000, m1 = 65000;
+  const I = opt.idx, x0 = I ? 0 : -5, x1 = I ? 120 : 55, m0 = 45000, m1 = 100000;
   const X = v => L + (clamp(v, x0 - 3, x1 + 3) - x0) / (x1 - x0) * (W - L - Rr), Y = m => bot - (m - m0) / (m1 - m0) * (bot - top);
   const tx = (m, p) => X(I ? R.pctToIdx(p, m) : p);
   const fs = mini ? 18 : 12;
   g.font = `500 ${fs}px ${FONT}`; g.lineWidth = 1; g.strokeStyle = grid; g.fillStyle = muted;
   g.textAlign = 'right';
-  for (let m = 30000; m <= 65000; m += 5000) { g.beginPath(); g.moveTo(L, Y(m)); g.lineTo(W - Rr, Y(m)); g.stroke(); if (!mini || m % 10000 === 0) g.fillText(fmt(m / 1000) + ' t', L - 6, Y(m) + fs / 3); }
+  for (let m = m0; m <= m1; m += 5000) { g.beginPath(); g.moveTo(L, Y(m)); g.lineTo(W - Rr, Y(m)); g.stroke(); if (!mini || m % 10000 === 0) g.fillText(fmt(m / 1000) + ' t', L - 6, Y(m) + fs / 3); }
   g.textAlign = 'center';
   if (I) {
     for (let v = 0; v <= 120; v += 20) { g.beginPath(); g.moveTo(X(v), top); g.lineTo(X(v), bot); g.stroke(); g.fillText(v, X(v), H - 20); }
@@ -145,7 +145,7 @@ function trimChart(cvs, u, u0) {
 
 /* ---------- Reiter Load ---------- */
 function buildLoad() {
-  $('#zones').innerHTML = R.ZONES.map((z, i) => `<div class="zrow"><b><i style="--c:${ZC[i]}"></i>${z.n}<small>rows ${z.rows}</small></b><input type="range" min="0" max="32" step="1" data-z="${i}" aria-label="${z.n} passengers"><output id="zo${i}"></output></div>`).join('');
+  $('#zones').innerHTML = R.ZONES.map((z, i) => `<div class="zrow"><b><i style="--c:${ZC[i]}"></i>${z.n}<small>rows ${z.rows}</small></b><input type="range" min="0" max="${z.seats}" step="1" data-z="${i}" aria-label="${z.n} passengers"><output id="zo${i}"></output></div>`).join('');
   $('#holds').innerHTML = R.HOLDS.map(h => `<div class="zrow"><b><i style="--c:${C.hold}"></i>${h.id === 'h1' ? 'Fwd' : 'Aft'} hold<small>max ${fmt(h.max)} kg</small></b><input type="range" min="0" max="${h.max}" step="25" data-h="${h.id}" aria-label="${h.n} in kg"><output id="ho${h.id}"></output></div>`).join('');
   $$('#zones [data-z]').forEach(e => e.addEventListener('input', () => { S.L.pax[+e.dataset.z] = +e.value; edited(); }));
   $$('#holds [data-h]').forEach(e => e.addEventListener('input', () => { S.L[e.dataset.h] = +e.value; edited(); }));
@@ -165,13 +165,13 @@ function massRows(o, sheet) {
 
 /* Gestapelter Massenbalken: DOM, Passagiere, Fracht, Treibstoff gegen MZFM, MLM, MTOM und die erlaubte TOM */
 function massBar(o) {
-  const A = 30000, B = 66000, X = v => clamp((v - A) / (B - A) * 100, 0, 100).toFixed(2) + '%';
+  const A = 42000, B = 98000, X = v => clamp((v - A) / (B - A) * 100, 0, 100).toFixed(2) + '%';
   const pax = o.pax * S.L.pm, cargo = S.L.h1 + S.L.h2, lm = o.tom.m - o.trip;
   const segs = [[A, o.dom.m, C.dom, ''], [o.dom.m, o.dom.m + pax, C.zfm, ''], [o.dom.m + pax, o.zfm.m, C.hold, ''], [o.zfm.m, lm, C.fuel, ''], [lm, o.tom.m, C.fuel, ' trip']];
   let h = '<div class="tr">' + segs.map(([a, b, c, k]) => b > a ? `<div class="sg${k}" style="left:${X(a)};width:calc(${X(b)} - ${X(a)});background-color:${c}"></div>` : '').join('') + '</div>';
   const mk = (v, t, k) => `<div class="mk ${k}" style="left:${X(v)}"><span>${t}</span></div>`;
   h += mk(R.LIM.MZFM, 'MZFM', 't') + mk(R.LIM.MTOM, 'MTOM', 't') + mk(R.LIM.MLM, 'MLM', 'b') + (o.allowed < R.LIM.MTOM - 1 ? mk(o.allowed, '', 'al') : '');
-  for (let v = 30000; v <= 45000; v += 5000) h += `<div class="ax" style="left:calc(${X(v)} - ${v === 30000 ? 0 : 8}px)">${v / 1000} t</div>`;
+  for (let v = 45000; v <= 60000; v += 5000) h += `<div class="ax" style="left:calc(${X(v)} - 8px)">${v / 1000} t</div>`;
   return h;
 }
 const massLeg = o => [['DOM', C.dom], ['Passengers', C.zfm], ['Baggage and cargo', C.hold], ['Fuel (striped: trip)', C.fuel]].map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('') + `<span style="color:var(--ar-bad)"><i style="background:none;border-left:2px dashed var(--ar-bad);border-radius:0;width:2px"></i>allowed TOM ${kg(o.allowed)}</span>`;
@@ -237,9 +237,9 @@ function syncUi() {
   uiDirty = true; lastPanel = 0;
 }
 function buildInfo() {
-  const sp = [['Maximum take-off mass', '62,500 kg'], ['Maximum landing mass', '54,000 kg'], ['Maximum zero fuel mass', '51,850 kg'], ['Usable fuel', '13,690 kg'],
-    ['Dry operating mass (model)', kg(R.DOM.m) + ' · ' + f1(R.pct(R.DOM.x)) + ' % MAC'], ['Seats (model)', '128 in 32 rows'], ['Holds, max. load', '2,375 kg fwd · 2,555 kg aft'], ['MAC', '3.665 m, LEMAC ' + f2(R.LEMAC) + ' m'],
-    ['Datum', 'at the nose'], ['CG limits (model)', '8–15 % fwd · 36–30 % aft'], ['Standard masses', '84 kg adult · 35 kg child · 13 kg bag'], ['Index', '(arm − 17.5 m) × mass ÷ 1,000 + 50']];
+  const sp = [['Maximum take-off mass', kg(R.LIM.MTOM)], ['Maximum landing mass', kg(R.LIM.MLM)], ['Maximum zero fuel mass', kg(R.LIM.MZFM)], ['Usable fuel', kg(R.LIM.FUEL)],
+    ['Dry operating mass (model)', kg(R.DOM.m) + ' · ' + f1(R.pct(R.DOM.x)) + ' % MAC'], ['Seats (model)', R.NSEATS + ' in ' + R.SEAT.rows + ' rows (16 business, 182 economy)'], ['Holds, max. load', fmt(R.HOLDS[0].max) + ' kg fwd · ' + fmt(R.HOLDS[1].max) + ' kg aft and bulk'], ['MAC', R.MAC + ' m, LEMAC ' + f2(R.LEMAC) + ' m'],
+    ['Datum', 'at the nose'], ['CG limits (model)', '15–20 % fwd · 38–33 % aft'], ['Standard masses', '84 kg adult · 35 kg child · 13 kg bag'], ['Index', '(arm − ' + R.IDX.ref + ' m) × mass ÷ 1,000 + 50']];
   $('#specs').innerHTML = sp.map(([a, b]) => `<li><b>${b}</b><span>${a}</span></li>`).join('');
 }
 
@@ -289,7 +289,7 @@ function placeAll(dt) {
   setLabel(CGLB, w ? 'Empty CG' : S.t > 0.05 ? 'CG now' : 'CG at take-off', f1(p) + ' % MAC · arm ' + f2(x) + ' m');
   CGLB.d.style.setProperty('--c', !w && (S.t > 0.05 ? o.now.st : o.tom.st) !== 'ok' ? '#e0364b' : C.cg);
   if (S.saw) setLabel(PIVLB, 'Balances here: CG', 'arm ' + f2(x) + ' m · ' + f1(p) + ' % MAC');
-  setLabel(MACLB, 'MAC 3.665 m', 'LEMAC at ' + f2(R.LEMAC) + ' m');
+  setLabel(MACLB, 'MAC ' + R.MAC + ' m', 'LEMAC at ' + f2(R.LEMAC) + ' m');
   setLabel(TRLB, 'Stabiliser trim', f1(o.trim) + ' units nose up');
   if (w) { const r = R.weigh(R.BEM.m, R.BEM.x); SCLB.forEach((lb, i) => setLabel(lb, i ? (i === 1 ? 'Right main' : 'Left main') : 'Nose gear', kg(i ? r.main : r.nose) + ' · arm ' + f2(i ? R.ARM.main : R.ARM.nose) + ' m')); }
 }
@@ -358,4 +358,4 @@ placeAll(-1); resize(); syncUi(); go('all', true);
 $('#load').classList.add('done');
 setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
-window.MB = { S, R, E, go, act, openLesson, syncUi, camera, controls, solveNow, SAW, THS, FUEL, CGB, MACR, PAXM, HOLD3, LESSONS };
+window.MB = { S, R, E, go, act, openLesson, syncUi, camera, controls, solveNow, SAW, FUEL, CGB, MACR, PAXM, HOLD3, LESSONS };

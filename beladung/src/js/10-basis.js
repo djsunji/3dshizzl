@@ -18,12 +18,12 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 /* ---------- Zustand ---------- */
 // Beladung L wie in R.solve: Fluggäste je Zone, Masse je Fluggast, Frachträume (kg), Treibstoff beim Start, Reisetreibstoff
 const PRESETS = {
-  typ: { pax: [26, 30, 30, 26], pm: 84, h1: 700, h2: 900, tof: 6500, trip: 4200 },
-  full: { pax: [32, 32, 32, 32], pm: 84, h1: 1800, h2: 2000, tof: 9600, trip: 7200 },
-  empty: { pax: [0, 0, 0, 0], pm: 84, h1: 0, h2: 0, tof: 6000, trip: 3500 },
-  nose: { pax: [32, 30, 20, 10], pm: 84, h1: 1400, h2: 300, tof: 6000, trip: 3500 },
-  tail: { pax: [12, 26, 32, 30], pm: 84, h1: 500, h2: 1500, tof: 6000, trip: 3500 },
-  heavy: { pax: [32, 32, 32, 32], pm: 84, h1: 2375, h2: 2555, tof: 10000, trip: 7500 },
+  typ: { pax: [38, 66, 36, 26], pm: 84, h1: 1500, h2: 1900, tof: 9500, trip: 6200 },
+  full: { pax: [46, 78, 42, 32], pm: 84, h1: 3000, h2: 3400, tof: 14000, trip: 10500 },
+  empty: { pax: [0, 0, 0, 0], pm: 84, h1: 0, h2: 0, tof: 9000, trip: 5000 },
+  nose: { pax: [46, 70, 28, 14], pm: 84, h1: 2800, h2: 600, tof: 9000, trip: 5000 },
+  tail: { pax: [18, 54, 42, 32], pm: 84, h1: 500, h2: 2800, tof: 9000, trip: 5000 },
+  heavy: { pax: [46, 78, 42, 32], pm: 84, h1: 4000, h2: 4700, tof: 15000, trip: 11000 },
 };
 const S = {
   L: JSON.parse(JSON.stringify(PRESETS.typ)), pre: 'typ',
