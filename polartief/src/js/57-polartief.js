@@ -160,7 +160,7 @@ const foam=()=>{const p=G.sea.geometry.attributes.position,B=G.sb,w=[0,0];
 
 const st=(t,de,en,dde,den)=>({t,h:EN?en:de,d:EN?den:dde});
 const Z18=mz(trkAt(18)[1]),X20=mx(20,LAT0);
-const POL={id:'pol',t:tt('Polartief','Polar low'),km:KM,top:7,fib:[4.2,6.2],exr:[0.4,2.2],ex:0.7,v0:'pol',keep:['pgr'],
+const POL={id:'pol',t:tt('Polartief','Polar low'),km:KM,top:7,fib:[4.2,6.2],exr:[0.4,2.2],ex:0.7,v0:'pol',keep:['pgr'],dbg:{polS:S,polMET:()=>MET.slice()},
  layers:[[tt('Polartief','Polar low'),[['pcl',tt('Wolken','Clouds'),tt('Seerauch, Wolkenstrassen, offene Zellen, Spiralbänder, Auge','Sea smoke, cloud streets, open cells, spiral bands, eye'),'polartief','#e4e9ee',true,true],
    ['pschnee',tt('Schneefall','Snowfall'),tt('Schnee unter den Schauern','Snow under the showers'),'polartief','#ffffff'],
    ['pwind',tt('Wind in 500 m','Wind at 500 m'),tt('Farbe nach Stärke, Wärmefluss aus dem Meer','Colour by strength, heat flux from the sea'),'polartief','#8fd3ff'],
@@ -169,15 +169,16 @@ const POL={id:'pol',t:tt('Polartief','Polar low'),km:KM,top:7,fib:[4.2,6.2],exr:
   [tt('Grundlage','Basics'),[['ptrk',tt('Zugbahn','Track'),tt('Stunden seit Beginn des Kaltluftausbruchs','Hours since the start of the cold-air outbreak'),'polartief','#ffffff'],
    ['pgr',tt('Meer, Eis und Land','Sea, ice and land'),tt('Küsten nach Natural Earth, Meereis, Gischt im Sturm','Coasts after Natural Earth, sea ice, spray in the gale'),'polartief','#2f6f96'],
    ['pcity',tt('Flugplätze','Airports'),tt('Mit ICAO-Code','With ICAO code'),'polartief','#ffffff'],
+   ['pmetar',tt('METAR Nordnorwegen','METAR northern Norway'),tt('Wetter an den Flugplätzen, aus dem Modell','Weather at the airports, from the model'),'polarfliegen','#ffd23f',false],
    ['psc',tt('Höhenskala FL und hPa','Altitude scale FL and hPa'),tt('ISA-Flugflächen bis FL200','ISA flight levels up to FL200'),'isa','#e9eef5'],
    ['labels',tt('Beschriftungen','Labels'),tt('Namen und Werte im Modell','Names and values in the model'),null,'#ffffff']]]],
  views:{
-  pol:{t:tt('Übersicht','Overview'),c:[0,1.2,0.8],o:[-2.5*K,15*K,13*K],fit:5.5,topic:'polartief',show:['pcl','pschnee','pwind','ptrk','pgr','pcity','psc','labels']},
+  pol:{t:tt('Übersicht','Overview'),c:[0,1.2,0.8],o:[-2.5*K,15*K,13*K],fit:5.5,topic:'polartief',show:['pcl','pschnee','pwind','ptrk','pgr','pcity','psc','pmetar','labels']},
   'pol-sat':{t:tt('Satellitenbild','Satellite view'),c:[0,0,0],o:[0,29*K,0.01],fit:0.3,topic:'polartief',show:['pcl','ptrk','pgr','labels']},
   'pol-karte':{t:tt('Bodenkarte','Surface chart'),c:[0,0,0],o:[0,29*K,0.01],fit:0.3,topic:'polartief',show:['piso','pwind','ptrk','pgr','pcity','labels']},
   'pol-schnitt':{t:tt('Schnitt durchs Auge','Section through the eye'),ex:1.3,c:[mx(19.5,71.7),3,Z18],o:[0,1.4,13],sec:['ns',Z18],topic:'polartief',show:['pcl','pschnee','pkalt','pgr','psc','labels']},
   'pol-strassen':{t:tt('Kaltluftausbruch im Schnitt','Cold-air outbreak in section'),ex:1.3,c:[X20,2,0],o:[13,1.4,0],sec:['we',X20],topic:'polartief',show:['pcl','pschnee','pkalt','pgr','psc','labels']},
-  'pol-land':{t:tt('Landfall in Troms','Landfall in Troms'),ex:0.8,c:[mx(19.9,70.3),1,mz(70.3)],o:[-2.6,8.5,5.8],topic:'polartief',show:['pcl','pschnee','pwind','ptrk','pgr','pcity','labels']}},
+  'pol-land':{t:tt('Landfall in Troms','Landfall in Troms'),ex:0.8,c:[mx(19.9,70.3),1,mz(70.3)],o:[-2.6,8.5,5.8],topic:'polartief',show:['pcl','pschnee','pwind','ptrk','pgr','pcity','pmetar','labels']}},
  secs:[['ns',tt('West–Ost-Schnitt durch das Polartief, Blick nach Norden','West–east section through the polar low, looking north')],['we',tt('Nord–Süd-Schnitt vom Eis zur Küste bei 20° O, Blick nach Westen','North–south section from the ice to the coast at 20° E, looking west')]],
  secC:m=>m==='ns'?Z18:X20,secD:m=>m==='ns'?0.6:2.4,
  shadow:()=>G?[[G.land,G.lb],[G.sea,G.sb]]:[],
@@ -190,7 +191,7 @@ const POL={id:'pol',t:tt('Polartief','Polar low'),km:KM,top:7,fib:[4.2,6.2],exr:
    st(22,'Landfall','Landfall','Das Polartief erreicht die Küste von Troms. Heftige Schneeschauer, Sicht unter 500 m, starke Böen, Vereisung und Turbulenz: Flugplätze wie Tromsø schliessen oft für Stunden, Helikopterflüge zu den Ölfeldern fallen aus.','The polar low reaches the coast of Troms. Heavy snow showers, visibility below 500 m, strong gusts, icing and turbulence: airports such as Tromsø often close for hours and helicopter flights to the oil fields are cancelled.'),
    st(26,'Auflösung über Land','Decay over land','Über Land fehlt die Wärme aus dem Meer, Gebirge und Reibung bremsen den Wind. Der Kern füllt sich innert Stunden auf, an den Küstenbergen schneit es weiter.','Over land the heat from the sea is missing, and mountains and friction slow the wind. The core fills within hours, while snow keeps falling on the coastal mountains.'),
    st(32,'Ende','End','Übrig bleiben Schneeschauer an der Küste und die Wolkenstrassen des Kaltluftausbruchs. Ein Polartief lebt selten länger als einen bis zwei Tage.','Snow showers on the coast and the cloud streets of the cold-air outbreak remain. A polar low rarely lives longer than one to two days.')],
-  apply(t){if(!PS)return;const s=pstate(t);clouds(s);lines(s);labs(s);},
+  apply(t){if(!PS)return;const s=pstate(t);clouds(s);lines(s);labs(s);metar(s);},
   cap(t,i){const s=S;return `<b>${EN?'Hour':'Stunde'} ${Math.round(t)} · ${POL.tl.stages[i].h}</b> `+(s.str>0.1?`${EN?'Wind':'Wind'} ${Math.round(s.wmax*1.944)} kt · ${Math.round(s.pc)} hPa`:`${EN?'Sea':'Meer'} +4 °C · 500 hPa ${negT(s.t500)} °C`);},
   when:t=>`${Math.round(t)} h`},
  build(){
@@ -264,7 +265,7 @@ const POL={id:'pol',t:tt('Polartief','Polar low'),km:KM,top:7,fib:[4.2,6.2],exr:
   this.scaleObj=sceneScale('psc',[30,50,80,100,150,200],7,-XW+0.6,-ZW+0.6);
   /* phenomena */
   const lab=(k,t,l,pri,vf,cls,col)=>{const o=addLabel(t,[0,0,0],l,'polartief',pri,cls||'',col||null);o.vf=vf;LB[k]=o;return o;};
-  lab('pl','Polartief','pcl',1,()=>S.str>0.25);lab('eye','Auge','pcl',1,()=>S.eye>0.5);lab('ew','Augenwand','pcl',2,()=>S.eye>0.5);lab('band','Spiralband','pcl',2,()=>!!bandAt&&S.org>0.45);
+  lab('pl','Polartief','pcl',1,()=>S.str>0.25);lab('eye','Auge','pcl',1,()=>S.eye>0.5);lab('ew','Augenwand','pcl',2,()=>S.eye>0.5);lab('band','Spiralband','pcl',2,()=>!!bandAt&&S.org>0.45).an='l';
   lab('com','Komma-Wolke','pcl',1,()=>S.com>0.5);lab('str','Wolkenstrassen','pcl',1,()=>S.cao>0.3);lab('cell','Offene Zellen','pcl',1,()=>S.cao>0.3&&Math.hypot(LB.cell.p.x-S.lx,LB.cell.p.z-S.lz)>S.rs*1.1);
   lab('smoke','Arktischer Seerauch','pcl',2,()=>S.cao>0.3);lab('coast','Schneeschauer an der Küste','pcl',1,()=>S.cst>0.4);
   lab('cao','Kaltluftausbruch','pwind',1,()=>S.cao>0.3);lab('flux','Wärmefluss aus dem Meer','pwind',2,()=>S.cao>0.3);lab('gale','Sturm','pwind',1,()=>S.str>0.35);
@@ -279,6 +280,7 @@ const POL={id:'pol',t:tt('Polartief','Polar low'),km:KM,top:7,fib:[4.2,6.2],exr:
  frame(dt,now){
   if(!G||S.t<0)return;
   if(S.t!==lastF&&(!TL.play||now-lastFT>120)){foam();lastF=S.t;lastFT=now;}
+  lkMBox.set(MET,L.pmetar.on&&SCN==='pol');
  }};
 /* lines and labels that follow the low */
 const M4=new THREE.Matrix4(),C4=new THREE.Color();
@@ -311,5 +313,25 @@ const labs=s=>{
   LB.core.p.set(s.lx,0.35,s.lz);{const e=LB.core.el.querySelector('small'),t=String(Math.round(s.pc));if(e&&e.textContent!==t){e.textContent=t;LB.core.w=0;}}
   set(LB.snow,EN?'Heavy snow · visibility below 500 m':'Starker Schneefall · Sicht unter 500 m');
 };
+/* ---------- METAR of the airports in northern Norway, from the model ---------- */
+/* wind: the wind in 500 m over the open water in front of the airport (the mouth of its fjord), reduced for friction and shelter,
+   backed 15°, gusts in showers; weather: the nearest snow shower (in it: SHSN, heavy under tall towers or in the coastal snow of the
+   landfall; within 12 km of its edge: VCSH); QNH from the surface pressure; temperature from the cold air, milder near the core of
+   the low. Day 14, hour 0 of the model = 00 UTC.
+   [ICAO, lon, lat, lon and lat of the water in front, wind factor, temperature in the cold air (°C), on the outer coast] */
+const MST=[['ENAN',16.144,69.293,16.0,69.5,0.75,-5,1],['ENTC',18.918,69.683,18.75,69.95,0.65,-7,1],['ENHF',23.668,70.68,23.5,70.85,0.75,-6,1],
+  ['ENHV',25.984,71.01,25.9,71.2,0.75,-6,1],['ENAT',23.372,69.976,23.2,70.2,0.5,-11,0],['ENNA',24.973,70.069,24.9,70.35,0.5,-13,0],['ENKR',29.891,69.726,30.4,69.95,0.55,-14,0]];
+const MET=[];
+const metar=s=>{MET.length=0;const w=[0,0];
+  for(const [id,lo,la,wlo,wla,fr,t0,coast] of MST){const x=mx(lo,la),z=mz(la);wnd(mx(wlo,wla),mz(wla),w);
+    const kt=Math.hypot(w[0],w[1])*1.944*fr,dir=(Math.atan2(w[0],-w[1])/DEG+180-15+720)%360;
+    let dk=99,top=0;for(const q of SRC){const d=(Math.hypot(x-q[0],z-q[1])-q[2])*KM;if(d<dk){dk=d;top=q[3];}}
+    const near=s.str*Math.exp(-(((x-s.lx)**2+(z-s.lz)**2)/((s.rs*1.3)**2)));
+    const heavy=dk<0&&(top>4.2||s.cst>0.6&&coast),sh=dk<0,vc=!sh&&dk<12;
+    const T=t0+(coast?6:3)*near+(coast?2:1)*s.cst,wx=heavy?'+SHSN':sh?'SHSN':vc?'VCSH':'';
+    const vis=heavy?(kt>=25?300:500):sh?(top>3.5?1200:2500):vc?9000:9999;
+    const cl=heavy?[['VV',200,'']]:sh?[['BKN',top>3.5?900:1400,'CB'],['OVC',3500,'']]:vc?[['FEW',1500,'CB'],['BKN',3000,'']]:coast&&s.cao>0.4?[['FEW',2000,'TCU'],['SCT',3500,'']]:[['FEW',3500,'']];
+    const g=kt>=12&&(sh||kt>=20)?kt*(sh?1.65:1.4):0;
+    MET.push(lkMetar({id,day:14,h:s.t,dir,kt,g,vis,wx,cl,T,Td:T-(sh?1:3),Q:pres(x,z)}));}};
 regScene(POL);
 }
