@@ -2,7 +2,7 @@
 let dirty = true;
 const S = { sel: null, hit: '', cut: 'aus', labels: true, preset: 'aussen', view: 'home', inside: false, mode: 'model', doc: null, flow: true };
 /* Zustand: Fahrwerk 0 = aus, 1 = eingefahren; Klappen in Grad; Hebel: pl -1 (Reverse) .. 0 (DISC) .. 0,25 (Flight Idle) .. 1 (Max) */
-const A = { gear: 0, gearT: 0, flap: 0, flapT: 0, door: 1, doorT: 1, roll: 0, pitch: 0, yaw: 0, gs: 0, gsT: 0, pl: 0, cl: 0, tas: 0, alt: 0, air: false,
+const A = { gear: 0, gearT: 0, flap: 0, flapT: 0, door: 0, doorT: 0, roll: 0, pitch: 0, yaw: 0, gs: 0, gsT: 0, pl: 0, cl: 0, tas: 0, alt: 0, air: false,
   ext: false, stby: false, ptuSw: false, deice: false, fuel: 55, light: false, phase: 'park', hdg: 280, fail: false, t: 0 };
 const ENG = [0, 1].map(i => ({ i, on: false, nh: 0, np: 0, beta: 80, tq: 0, itt: 15, ang: 0 }));
 const HY = { h1: false, h2: false, h3: true, ptu: false };
@@ -207,7 +207,7 @@ $('tabs').addEventListener('click', e => { const b = e.target.closest('button');
 
 /* ---------- Bedienfeld ---------- */
 const PHASES = {
-  park: { gear: 0, flap: 0, door: 1, eng: [0, 0], pl: 0, cl: 0, tas: 0, alt: 0, air: false, gs: 0, deice: false, light: false },
+  park: { gear: 0, flap: 0, door: 0, eng: [0, 0], pl: 0, cl: 0, tas: 0, alt: 0, air: false, gs: 0, deice: false, light: false },
   taxi: { gear: 0, flap: 10, door: 0, eng: [1, 1], pl: 0.08, cl: 3, tas: 14, alt: 0, air: false, gs: 0, deice: false, light: true },
   to: { gear: 0, flap: 5, door: 0, eng: [1, 1], pl: 1, cl: 3, tas: 125, alt: 300, air: true, gs: 0, deice: false, light: true },
   cruise: { gear: 1, flap: 0, door: 0, eng: [1, 1], pl: 0.82, cl: 2, tas: 345, alt: 25000, air: true, gs: 0, deice: true, light: true },

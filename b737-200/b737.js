@@ -3412,7 +3412,7 @@ function drawDU(now) {
 
 /* ---------- Bedienfeld ---------- */
 const PH = {
-  park: { gearCmd: 1, conf: 0, sbCmd: 0, gsCmd: 0, eng: [false, false], thr: 0, revCmd: 0, doorCmd: 1, lights: false, radar: false, apu: true, yelec: false, ratCmd: false, air: false, iasCmd: 0, altCmd: 0, thsCmd: 2 },
+  park: { gearCmd: 1, conf: 0, sbCmd: 0, gsCmd: 0, eng: [false, false], thr: 0, revCmd: 0, doorCmd: 0, lights: false, radar: false, apu: true, yelec: false, ratCmd: false, air: false, iasCmd: 0, altCmd: 0, thsCmd: 2 },
   to: { gearCmd: 1, conf: 2, sbCmd: 0, gsCmd: 0, eng: [true, true], thr: 1, revCmd: 0, doorCmd: 0, lights: true, radar: true, apu: false, yelec: true, ratCmd: false, air: false, iasCmd: 145, altCmd: 0, thsCmd: 4 },
   cruise: { gearCmd: 0, conf: 0, sbCmd: 0, gsCmd: 0, eng: [true, true], thr: 0.75, revCmd: 0, doorCmd: 0, lights: false, radar: true, apu: false, yelec: true, ratCmd: false, air: true, iasCmd: 280, altCmd: 33000, thsCmd: 1 },
   ldg: { gearCmd: 1, conf: 4, sbCmd: 0, gsCmd: 0, eng: [true, true], thr: 0.3, revCmd: 0, doorCmd: 0, lights: true, radar: true, apu: false, yelec: true, ratCmd: false, air: true, iasCmd: 138, altCmd: 1500, thsCmd: 3 },
@@ -4131,8 +4131,8 @@ FUEL.plane.constant = lerp(-1.80, 0.05, A.fuel / 100);
 runPreset(PRESETS[0], 0);
 setPhase('park');
 syncBar(); syncLive(true); renderInfo(); applyAnim(); drawMCDU(DU.mcdu); drawDU(1e9);
-/* Startzustand: Parkposition, Türen offen und APU läuft schon */
-A.door = 1; A.apuFlap = 1; A.apuN = 1; systems(0); applyAnim(); drawDU(2e9);
+/* Startzustand: Parkposition, Türen zu (Dejan 15.12.2026), APU läuft schon */
+A.door = 0; A.apuFlap = 1; A.apuN = 1; systems(0); applyAnim(); drawDU(2e9);
 $('load').classList.add('done');
 window.A321 = {
   camera, controls, scene, renderer, comps, byId, T, A, S, ANIM, goView, runPreset, setPhase, select, focusComp, PRESETS, poseGear,
