@@ -18,6 +18,11 @@ const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const DOMAIN=[new THREE.Plane(V3(1,0,0),XW+0.01),new THREE.Plane(V3(-1,0,0),XW+0.01),new THREE.Plane(V3(0,0,1),ZW+0.01),new THREE.Plane(V3(0,0,-1),ZW+0.01)];
 const mBasic=(c,o=1,x={})=>new THREE.MeshBasicMaterial(Object.assign({color:c,transparent:o<1,opacity:o,depthWrite:o>=1,side:THREE.DoubleSide,clippingPlanes:DOMAIN},x));
 const mLam=(c,o=1,x={})=>new THREE.MeshLambertMaterial(Object.assign({color:c,transparent:o<1,opacity:o,depthWrite:o>=1,clippingPlanes:DOMAIN},x));
+/* rain curtain: the map gives the streaks (alpha), RGBA vertex colours fade the curtain, and the surface thins out where it turns away
+   from the view (|n·v|^k), so a cylinder or lathe of rain shows no hard rim. The colour is the emissive one: rain does not need light. */
+const mRain=(map,c,o,k=1)=>{const m=new THREE.MeshLambertMaterial({map,color:'#000',emissive:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide,vertexColors:true,clippingPlanes:DOMAIN});
+  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\n\t{float nv=clamp(abs(dot(normalize(vNormal),normalize(vViewPosition))),0.0,1.0);gl_FragColor.a*=pow(nv,${k.toFixed(2)});}`);};
+  m.customProgramCacheKey=()=>'rain'+k.toFixed(2);return m;};
 const mLine=(c,o=1)=>new THREE.LineBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1,clippingPlanes:DOMAIN});
 function geoFrom(pos,idx,col,cs){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(col)g.setAttribute('color',new THREE.Float32BufferAttribute(col,cs||3));if(idx)g.setIndex(idx);return g;}
 const pick=[];
@@ -208,7 +213,7 @@ function viewCam(V){
   let t,p;
   if(V.sec){/* on small stages the title block covers a good part of the top: keep the section below it */
     const H=stage.clientHeight,fi=H?clamp(topInset()/H,0,0.3):0,f=fi<0.12?0:fi;
-    const S=secSeg(),len=S.s1-S.s0,tn=Math.tan(camera.fov*Math.PI/360),ph=SCE[SCN].top*EX,dH=ph*(f?1.12:camera.aspect<1?1.6:1.3)/(2*tn*(1-f)),dW=(len/2+1.2)/(tn*camera.aspect);
+    const S=secSeg(),len=S.s1-S.s0,tn=Math.tan(camera.fov*Math.PI/360),ph=(V.secTop||SCE[SCN].top)*EX,dH=ph*(f?1.12:camera.aspect<1?1.6:1.3)/(2*tn*(1-f)),dW=(len/2+1.2)/(tn*camera.aspect);
     let d=Math.max(dH,dW),sm=(S.s0+S.s1)/2;
     sec.sl=null;if(dW>dH*(f?1.2:1.7)){d=dH*(f?1:1.15)*(V.zoom||1);const hw=tn*camera.aspect*d;sm=clamp((V.c[0]-S.ox)*S.r[0]+(V.c[2]-S.oz)*S.r[1]+(V.sh||0),S.s0+hw-0.6,S.s1-hw+0.6);sec.sl=Math.max(S.s0,sm-hw*0.86);}placeScale();
     /* the timeline, the lesson bar and the views row cover the bottom of the stage: centre the section in the band above them, the ground always visible */
@@ -244,8 +249,9 @@ function updLabels(){
   for(const o of list){
     if(!o.vis){o.el.style.display='';o.vis=true;}
     if(!o.w){o.w=o.el.offsetWidth;o.h=o.el.offsetHeight;}
-    const x=clamp(o.an==='l'?o.sx+4:o.sx-o.w/2,4,W-o.w-4),y=o.an==='l'?o.sy-o.h/2:o.sy-o.h-4;
-    let hit=false;for(const q of placed)if(x<q[2]+3&&x+o.w>q[0]-3&&y<q[3]+2&&y+o.h>q[1]-2){hit=true;break;}
+    const x=clamp(o.an==='l'?o.sx+4:o.sx-o.w/2,4,W-o.w-4),y=o.an==='l'?o.sy-o.h/2:o.an==='b'?o.sy+4:o.sy-o.h-4;
+    /* a label that would stick out above or below the stage is hidden rather than cut */
+    let hit=y<2||y+o.h>Hh-2;if(!hit)for(const q of placed)if(x<q[2]+3&&x+o.w>q[0]-3&&y<q[3]+2&&y+o.h>q[1]-2){hit=true;break;}
     if(hit){o.el.style.display='none';o.vis=false;continue;}
     placed.push([x,y,x+o.w,y+o.h]);o.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
   }

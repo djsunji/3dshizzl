@@ -4,14 +4,15 @@
    rotating updraft (mesocyclone), forward- and rear-flank downdraft (FFD, RFD) with their gust fronts, tornado near the
    tip of the hook echo; cyclic renewal of the mesocyclone along the RFD gust front. */
 {
-Object.assign(LBL_EN,{'Cumulus congestus':'Cumulus congestus','Cumulonimbus':'Cumulonimbus','Rotierender Aufwind (Mesozyklone)':'Rotating updraft (mesocyclone)',
+Object.assign(LBL_EN,{'Cumulus congestus':'Cumulus congestus','Cumulonimbus':'Cumulonimbus','Rotierender Aufwind (Mesozyklone)':'Rotating updraught (mesocyclone)',
  'Overshooting Top':'Overshooting top','Amboss':'Anvil','Mammatus':'Mammatus','Flankenlinie':'Flanking line','Wandwolke':'Wall cloud','Schwanzwolke':'Tail cloud',
  'Regenfreie Basis':'Rain-free base','Biberschwanz':'Beaver tail','Starkregen':'Heavy rain','Hagel':'Hail','Hagel auch unter dem Amboss':'Hail also under the anvil',
  'Klarer Streifen (RFD)':'Clear slot (RFD)','Linksziehende Zelle':'Left-moving storm','Einströmung: warm und feucht':'Inflow: warm and moist',
- 'Rückseitiger Abwind (RFD)':'Rear-flank downdraft (RFD)','Vorderseitiger Abwind (FFD)':'Forward-flank downdraft (FFD)','Ausfluss in den Amboss':'Outflow into the anvil',
+ 'Rückseitiger Abwind (RFD)':'Rear-flank downdraught (RFD)','Vorderseitiger Abwind (FFD)':'Forward-flank downdraught (FFD)','Ausfluss in den Amboss':'Outflow into the anvil',
  'Böenfront (RFD)':'Gust front (RFD)','Böenfront (FFD)':'Gust front (FFD)','Mesozyklone':'Mesocyclone','Hakenecho':'Hook echo','Einströmkerbe':'Inflow notch',
  'Kern über 60 dBZ':'Core above 60 dBZ','Tornadospur':'Tornado track','Hagelstrich':'Hail swath','Neue Mesozyklone':'New mesocyclone','Trümmerwolke':'Debris cloud',
- 'Zugrichtung':'Direction of motion'});
+ 'Zugrichtung':'Direction of motion','Hagelkeim':'Hail embryo','Unterkühltes Wasser: Der Hagel wächst':'Supercooled water: the hail grows',
+ 'Hagel fällt aus':'Hail falls out','0 °C':'0 °C','−40 °C: alles Wasser gefroren':'−40 °C: all water frozen'});
 const KM=2.5,TAU=6.2832,V=0.33;/* storm motion: units per minute towards the east (about 50 km/h) */
 const dirv=b=>[Math.sin(b*Math.PI/180),-Math.cos(b*Math.PI/180)];
 const U=[-4.5,1.2],M0=[-5.1,1.8],M2=[-3.7,3.1],AD=dirv(75),FD=dirv(55),FL=dirv(215);
@@ -45,6 +46,23 @@ const efOf=v=>v<138?0:v<179?1:v<219?2:v<267?3:v<323?4:5;
 const h3=(a,b)=>hsh(a*12.9898+0.31,b*78.233+0.17);
 const lean=(y,s)=>[1.1*y/12*s.upd,-0.45*y/12*s.upd];
 
+/* path of one hailstone in the west–east section (x from the updraft in units, height in km): it forms at the western edge,
+   is carried over the strong core, sinks on the forward side, enters the updraft again and grows there in the supercooled water
+   until it is too heavy and falls out close to the updraft. HD: diameter in cm at the control points. */
+const HP=[[-1.6,3.6],[-1.45,5.2],[-0.95,7],[-0.1,8.5],[0.9,9],[1.9,8.3],[2.3,6.8],[2.1,5.3],[1.6,4.5],[1.05,5.4],[0.95,6.8],[1.2,7.8],[1.6,7],[1.75,5],[1.6,2.6],[1.45,0.06]],
+  HD=[[0,0.5],[4,0.7],[8,1],[11,5.5],[12,7],[15,6.5]],H0=4.2,H40=9.8;
+let HGG=null,HGD=null,HGc=null,HGt=null,HGs=null,HGa=[],HGst=null,hgEX=0,hgW=[];
+const hgDia=t=>{const f=t*(HP.length-1);for(let i=0;i<HD.length-1;i++)if(f<=HD[i+1][0])return lerp(HD[i][1],HD[i+1][1],smooth(HD[i][0],HD[i+1][0],f));return HD[HD.length-1][1];};
+/* everything lies flat in the gap between the cut of the cloud volume (sec.c − 0.02) and the section plane (sec.c), in display space:
+   a ribbon for the path, flat stones and flat arrows, so that neither the cut nor the cloud hides them */
+const hgSet=ex=>{const z=U[1]-0.009,w=0.03,N=320,pos=new Float32Array((N+1)*6),idx=[];HGD.scale.y=1/ex;
+  HGc=new THREE.CatmullRomCurve3(HP.map(([x,y])=>V3(U[0]+x,y*ex,z)),false,'centripetal');
+  for(let i=0;i<=N;i++){const u=i/N,p=HGc.getPointAt(u),t=HGc.getTangentAt(u);pos.set([p.x-t.y*w,p.y+t.x*w,z,p.x+t.y*w,p.y-t.x*w,z],i*6);if(i<N)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);}
+  HGt.geometry.dispose();HGt.geometry=geoFrom(pos,idx);
+  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=V3(1,1,1),P=V3(0,0,0);
+  for(let i=0;i<HGs.count;i++){const u=(i+0.5)/HGs.count,r=0.036+0.019*hgDia(HGc.getUtoTmapping(u));P.copy(HGc.getPointAt(u));P.z=U[1]-0.006;M.compose(P,Q,S.set(r,r,0.003));HGs.setMatrixAt(i,M);}
+  HGs.instanceMatrix.needsUpdate=true;
+  HGa.forEach((a,i)=>{const u=[0.1,0.26,0.42,0.56,0.7,0.9][i],t=HGc.getTangentAt(u);a.position.copy(HGc.getPointAt(u));a.position.z=U[1]-0.007;a.rotation.set(0,0,Math.atan2(-t.x,t.y));});};
 let G=null,GB=null,PU,PO,PA,PM,PB,PF,PC,CUG=[],LB={},tGeo,tMesh,tTex,tSkirt,RC=[],rTex,trkG,RB=[],radC,radI,radT,gfL,gfT,mesoR,lastR=-99,lastRT=0;
 /* ---------- clouds ---------- */
 const updraft=s=>{
@@ -95,7 +113,7 @@ const flank=s=>{if(s.flk<0.03)return;
 };
 /* rain and hail as curtains of falling streaks under the storm */
 const RCN=16;
-const precip=s=>{let n=0;const put=(x,z,r,h,o,col)=>{if(n>=RCN)return;const m=RC[n++];m.visible=o>0.02&&Math.abs(x)<XW-r&&Math.abs(z)<ZW-r;m.position.set(x,h/2,z);m.scale.set(r,h,r);m.material.opacity=o;m.material.color.set(col);};
+const precip=s=>{let n=0;const put=(x,z,r,h,o,col)=>{if(n>=RCN)return;const m=RC[n++];m.visible=o>0.02&&Math.abs(x)<XW-r&&Math.abs(z)<ZW-r;m.position.set(x,h/2,z);m.scale.set(r,h,r);m.material.opacity=o;m.material.emissive.set(col);};
   if(s.prc>0.03){const p=s.prc,g=s.t<30?smooth(12,30,s.t):1;
     for(let d=0.4;d<10;d+=1.25){const f=1-d/11;put(U[0]+1.2+FD[0]*d,U[1]-1.1+FD[1]*d,0.75+0.35*f+0.05*d,d<4?3.4:2.8,(0.25+0.4*f)*p*g,'#b4bcc8');}
     if(s.hail>0.1)put(U[0]+1.3,U[1]-1.2,0.8,3.6,0.55*s.hail,'#e6ecf3');}
@@ -172,12 +190,13 @@ const tracks=s=>{trkG.position.x=-V*s.t;for(const r of RB){let k=0;while(k<r.T.l
 
 const st=(t,de,en,dde,den)=>({t,h:EN?en:de,d:EN?den:dde});
 const SUP={id:'sup',t:tt('Superzelle','Supercell'),km:KM,top:16,fib:[9,12.5],exr:[0.25,1.2],ex:0.5,v0:'sup',keep:['sgr'],flash:[0,0,0,0],
- layers:[[tt('Superzelle','Supercell'),[['scl',tt('Wolken und Niederschlag','Clouds and precipitation'),tt('Aufwind, Amboss, Wandwolke, Flankenlinie, Regen und Hagel','Updraft, anvil, wall cloud, flanking line, rain and hail'),'superzelle','#e4e9ee',true,true],
+ layers:[[tt('Superzelle','Supercell'),[['scl',tt('Wolken und Niederschlag','Clouds and precipitation'),tt('Aufwind, Amboss, Wandwolke, Flankenlinie, Regen und Hagel','Updraught, anvil, wall cloud, flanking line, rain and hail'),'superzelle','#e4e9ee',true,true],
    ['stor',tt('Tornado','Tornado'),tt('Trichter und Trümmerwolke','Funnel and debris cloud'),'superzelle','#9aa1aa'],
-   ['sflow',tt('Luftströmungen','Air flows'),tt('Einströmung, rotierender Aufwind, RFD und FFD','Inflow, rotating updraft, RFD and FFD'),'superzelle','#ff6b35'],
+   ['sflow',tt('Luftströmungen','Air flows'),tt('Einströmung, rotierender Aufwind, RFD und FFD','Inflow, rotating updraught, RFD and FFD'),'superzelle','#ff6b35'],
    ['sradar',tt('Radarbild','Radar image'),tt('Reflektivität in dBZ mit Hakenecho','Reflectivity in dBZ with hook echo'),'superzelle','#4cd964',false],
-   ['sfront',tt('Böenfronten','Gust fronts'),tt('Abwinde am Boden und Mesozyklone','Downdrafts at the ground and mesocyclone'),'superzelle','#3a86ff',false],
-   ['strk',tt('Spuren am Boden','Tracks on the ground'),tt('Tornadospur und Hagelstrich','Tornado track and hail swath'),'superzelle','#a0522d']]],
+   ['sfront',tt('Böenfronten','Gust fronts'),tt('Abwinde am Boden und Mesozyklone','Downdraughts at the ground and mesocyclone'),'superzelle','#3a86ff',false],
+   ['strk',tt('Spuren am Boden','Tracks on the ground'),tt('Tornadospur und Hagelstrich','Tornado track and hail swath'),'superzelle','#a0522d'],
+   ['shag',tt('Hagelwachstum','Hail growth'),tt('Weg eines Hagelkorns im West–Ost-Schnitt','Path of a hailstone in the west–east section'),'hagel','#78909c',false]]],
   [tt('Grundlage','Basics'),[['sgr',tt('Gelände','Terrain'),tt('Farmland der Great Plains','Farmland of the Great Plains'),'superzelle','#9bbb59'],
    ['ssc',tt('Höhenskala FL und hPa','Altitude scale FL and hPa'),tt('ISA-Flugflächen bis FL450','ISA flight levels up to FL450'),'isa','#e9eef5'],
    ['labels',tt('Beschriftungen','Labels'),tt('Namen und Werte im Modell','Names and values in the model'),null,'#ffffff']]]],
@@ -185,29 +204,29 @@ const SUP={id:'sup',t:tt('Superzelle','Supercell'),km:KM,top:16,fib:[9,12.5],exr
   sup:{t:tt('Übersicht','Overview'),c:[U[0]+2.5,4.6,U[1]-0.5],o:[9.5,2,17],topic:'superzelle',show:['scl','stor','sflow','sgr','ssc','labels']},
   'sup-tornado':{t:tt('Wandwolke und Tornado','Wall cloud and tornado'),ex:0.8,c:[M0[0]-0.1,0.5,M0[1]+0.6],o:[1.6,0.2,2.8],topic:'superzelle',show:['scl','stor','strk','sgr','labels']},
   'sup-radar':{t:tt('Radarbild','Radar image'),c:[0,0,0],o:[0,29*K,0.01],fit:0.3,topic:'superzelle',show:['sradar','sfront','stor','strk','sgr','labels']},
-  'sup-schnitt':{t:tt('Schnitt durch den Aufwind','Section through the updraft'),ex:0.5,c:[U[0]+4,7,U[1]],o:[0,1.4,13],sec:['ns',U[1]],topic:'superzelle',show:['scl','sflow','sgr','ssc','labels']},
+  'sup-schnitt':{t:tt('Schnitt durch den Aufwind','Section through the updraught'),ex:0.5,c:[U[0]+4,7,U[1]],o:[0,1.4,13],sec:['ns',U[1]],topic:'superzelle',show:['scl','sflow','shag','sgr','ssc','labels']},
   'sup-sat':{t:tt('Satellitenbild','Satellite view'),c:[0,0,0],o:[0,29*K,0.01],fit:0.3,topic:'superzelle',show:['scl','sgr','labels']}},
- secs:[['ns',tt('West–Ost-Schnitt durch den Aufwind, Blick nach Norden','West–east section through the updraft, looking north')],['we',tt('Nord–Süd-Schnitt durch den Aufwind, Blick nach Westen','North–south section through the updraft, looking west')]],
+ secs:[['ns',tt('West–Ost-Schnitt durch den Aufwind, Blick nach Norden','West–east section through the updraught, looking north')],['we',tt('Nord–Süd-Schnitt durch den Aufwind, Blick nach Westen','North–south section through the updraught, looking west')]],
  secC:m=>m==='ns'?U[1]:U[0],
  shadow:()=>G?[[G,GB]]:[],
  tl:{t0:0,t1:150,def:76,rate:6,
   stages:[
    st(0,'Cumulus','Cumulus','Feuchtwarme Luft am Boden, darüber trockene Luft und starke Windscherung. Ein Cumulus durchbricht die Inversion.','Warm, moist air near the ground, dry air and strong wind shear above. A cumulus breaks through the inversion.'),
-   st(15,'Cumulonimbus','Cumulonimbus','Erster Niederschlag. Der Aufwind kippt die waagrechten Wirbel der Windscherung in die Senkrechte und beginnt zu rotieren.','First precipitation. The updraft tilts the horizontal vortices of the wind shear upright and begins to rotate.'),
+   st(15,'Cumulonimbus','Cumulonimbus','Erster Niederschlag. Der Aufwind kippt die waagrechten Wirbel der Windscherung in die Senkrechte und beginnt zu rotieren.','First precipitation. The updraught tilts the horizontal vortices of the wind shear upright and begins to rotate.'),
    st(25,'Zellteilung','Storm split','Die Zelle teilt sich. Bei nach rechts drehendem Wind wird die rechtsziehende Zelle mit zyklonaler Rotation stärker, die linksziehende stirbt.','The storm splits. With a veering wind the right-moving storm with cyclonic rotation grows stronger and the left mover dies.'),
-   st(40,'Superzelle','Supercell','Rotierender Aufwind (Mesozyklone) bis 50 m/s, Overshooting Top, Amboss und Flankenlinie. Grosser Hagel und Starkregen im vorderseitigen Abwind (FFD).','Rotating updraft (mesocyclone) up to 50 m/s, overshooting top, anvil and flanking line. Large hail and heavy rain in the forward-flank downdraft (FFD).'),
-   st(55,'Wandwolke','Wall cloud','Unter dem Aufwind senkt sich die Basis zur rotierenden Wandwolke: Der Aufwind saugt feuchte, regengekühlte Luft an, die tiefer kondensiert.','Under the updraft the base lowers into a rotating wall cloud: the updraft draws in moist, rain-cooled air that condenses lower down.'),
-   st(63,'Rückseitiger Abwind','Rear-flank downdraft','Der RFD sinkt hinter der Mesozyklone ab und schlingt sich um sie: klarer Streifen und Hakenecho. Die Rotation am Boden verstärkt sich.','The RFD descends behind the mesocyclone and wraps around it: clear slot and hook echo. The rotation near the ground strengthens.'),
+   st(40,'Superzelle','Supercell','Rotierender Aufwind (Mesozyklone) bis 50 m/s, Overshooting Top, Amboss und Flankenlinie. Grosser Hagel und Starkregen im vorderseitigen Abwind (FFD).','Rotating updraught (mesocyclone) up to 50 m/s, overshooting top, anvil and flanking line. Large hail and heavy rain in the forward-flank downdraught (FFD).'),
+   st(55,'Wandwolke','Wall cloud','Unter dem Aufwind senkt sich die Basis zur rotierenden Wandwolke: Der Aufwind saugt feuchte, regengekühlte Luft an, die tiefer kondensiert.','Under the updraught the base lowers into a rotating wall cloud: the updraught draws in moist, rain-cooled air that condenses lower down.'),
+   st(63,'Rückseitiger Abwind','Rear-flank downdraught','Der RFD sinkt hinter der Mesozyklone ab und schlingt sich um sie: klarer Streifen und Hakenecho. Die Rotation am Boden verstärkt sich.','The RFD descends behind the mesocyclone and wraps around it: clear slot and hook echo. The rotation near the ground strengthens.'),
    st(69,'Tornadogenese','Tornadogenesis','Ein Staubwirbel am Boden, ein Trichter senkt sich aus der Wandwolke.','A dust whirl on the ground, a funnel lowers from the wall cloud.'),
    st(75,'Tornado','Tornado','Reifer Tornado am Ende des Hakenechos, etwa 200 m breit, EF3 mit bis 265 km/h. Trümmerwolke am Boden.','Mature tornado at the tip of the hook echo, about 200 m wide, EF3 with up to 265 km/h. Debris cloud at the ground.'),
    st(84,'Seilstadium','Rope stage','Der RFD umschliesst die Mesozyklone (Okklusion). Der Tornado wird dünn und schräg und löst sich auf.','The RFD wraps around the mesocyclone (occlusion). The tornado becomes thin and tilted and dissipates.'),
    st(96,'Zyklische Neubildung','Cyclic renewal','Weiter südöstlich entsteht an der RFD-Böenfront eine neue Mesozyklone, ein zweiter, schwächerer Tornado folgt.','A new mesocyclone forms further south-east on the RFD gust front, followed by a second, weaker tornado.'),
-   st(120,'Abschwächung','Weakening','Kalte Abwinde unterlaufen den Aufwind, die Zufuhr warmer, feuchter Luft bricht ab.','Cold outflow undercuts the updraft and the supply of warm, moist air stops.'),
-   st(150,'Auflösung','Dissipation','Der Aufwind ist zusammengebrochen. Übrig bleiben ein verwaister Amboss und leichter Regen.','The updraft has collapsed. An orphan anvil and light rain remain.')],
+   st(120,'Abschwächung','Weakening','Kalte Abwinde unterlaufen den Aufwind, die Zufuhr warmer, feuchter Luft bricht ab.','Cold outflow undercuts the updraught and the supply of warm, moist air stops.'),
+   st(150,'Auflösung','Dissipation','Der Aufwind ist zusammengebrochen. Übrig bleiben ein verwaister Amboss und leichter Regen.','The updraught has collapsed. An orphan anvil and light rain remain.')],
   apply(t){if(!PU)return;const s=sstate(t);clouds(s);tornado(s);fronts(s);tracks(s);labs(s);
     G.material.map.offset.x=(-XW+V*t-GX0)/GW;if(L.sradar.on)radar(s);else lastR=-99;},
   cap(t,i){const s=S0;let tor='';if(s.ts>0.2)tor=` · ${s.ts<0.35?(EN?'dust whirl':'Staubwirbel'):'Tornado EF'+efOf(s.kmh)}`;
-    return `<b>${Math.round(t)} min · ${SUP.tl.stages[i].h}</b> ${EN?'Updraft':'Aufwind'} ${Math.round(50*s.upd)} m/s${s.hail>0.2?` · ${EN?'hail':'Hagel'} ${fmt(7*s.hail,0)} cm`:''}${tor}`;},
+    return `<b>${Math.round(t)} min · ${SUP.tl.stages[i].h}</b> ${EN?'Updraught':'Aufwind'} ${Math.round(50*s.upd)} m/s${s.hail>0.2?` · ${EN?'hail':'Hagel'} ${fmt(7*s.hail,0)} cm`:''}${tor}`;},
   when:t=>Math.round(t)+' min'},
  build(){
   seed=5151;
@@ -242,11 +261,16 @@ const SUP={id:'sup',t:tt('Superzelle','Supercell'),km:KM,top:16,fib:[9,12.5],exr
   /* rain curtains: streaks that fade towards the cloud base */
   {const cv2=document.createElement('canvas');cv2.width=128;cv2.height=128;const x=cv2.getContext('2d');
    for(let i=0;i<160;i++){const px=hsh(i,0.7)*128,a=0.25+0.5*hsh(i,1.9);x.strokeStyle=`rgba(255,255,255,${a})`;x.lineWidth=1+hsh(i,2.3)*1.5;x.beginPath();x.moveTo(px,0);x.lineTo(px-3,128);x.stroke();}
-   x.globalCompositeOperation='destination-in';for(let i=0;i<128;i++){x.fillStyle=`rgba(0,0,0,${0.35+0.65*(0.5+0.5*Math.sin(i/128*TAU*3+1.3*Math.sin(i/128*TAU*7)))})`;x.fillRect(i,0,1,128);}
-   const gr=x.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(0.25,'rgba(0,0,0,0.85)');gr.addColorStop(0.85,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0.6)');x.fillStyle=gr;x.fillRect(0,0,128,128);
+   /* the column mask goes on its own canvas: destination-in with a small rectangle would clear the rest of the canvas */
+   const mk=document.createElement('canvas');mk.width=128;mk.height=1;const mx=mk.getContext('2d');for(let i=0;i<128;i++){mx.fillStyle=`rgba(0,0,0,${0.35+0.65*(0.5+0.5*Math.sin(i/128*TAU*3+1.3*Math.sin(i/128*TAU*7)))})`;mx.fillRect(i,0,1,1);}
+   x.globalCompositeOperation='destination-in';x.drawImage(mk,0,0,128,128);
+   x.globalCompositeOperation='source-over';
    rTex=new THREE.CanvasTexture(cv2);rTex.wrapS=rTex.wrapT=THREE.RepeatWrapping;rTex.repeat.set(4,2);
-   const geo=new THREE.CylinderGeometry(1,1,1,28,1,true);
-   for(let i=0;i<RCN;i++){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:rTex,color:'#b4bcc8',transparent:true,opacity:0.5,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:DOMAIN}));m.visible=false;m.renderOrder=2;L.scl.g.add(m);tag(m,'superzelle');RC.push(m);}}
+   /* the curtain fades out towards its top (vertex alpha), so the rain comes out of the cloud and not out of a lid */
+   const geo=new THREE.CylinderGeometry(1,1,1,28,10,true),P=geo.attributes.position,C=new Float32Array(P.count*4);
+   for(let i=0;i<P.count;i++){const y=P.getY(i)+0.5;C.set([1,1,1,(1-smooth(0.45,1,y))*(0.55+0.45*smooth(0,0.08,y))],i*4);}
+   geo.setAttribute('color',new THREE.BufferAttribute(C,4));
+   for(let i=0;i<RCN;i++){const m=new THREE.Mesh(geo,mRain(rTex,'#b4bcc8',0.5));m.visible=false;m.renderOrder=2;L.scl.g.add(m);tag(m,'superzelle');RC.push(m);}}
   tSkirt=new THREE.Mesh(new THREE.CylinderGeometry(0.75,1,1,24,1,true),new THREE.MeshBasicMaterial({color:'#8a7563',transparent:true,opacity:0.5,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:DOMAIN}));tSkirt.visible=false;L.stor.g.add(tSkirt);
   /* debris cloud and dust whirl */
   psys('stor',360,L.stor.g,p=>{p.a0=rnd()*TAU;p.rd=rr(0.04,0.5);p.h=rr(0,0.5);p.sp=rr(2,5);},(p,dt)=>{const s=S0;if(s.t<0)return;
@@ -289,6 +313,19 @@ const SUP={id:'sup',t:tt('Superzelle','Supercell'),km:KM,top:16,fib:[9,12.5],exr
   trkG=new THREE.Group();L.strk.g.add(trkG);RB=[];
   {const hp=[];for(let t=35;t<=116;t+=1){const s=sstate(t);hp.push([U[0]+1.2+V*t,U[1]-1.1,2.4*s.hail+0.05,t]);}RB.push(ribbon(hp,0.03,'#f4f6f8',0.45));
    for(const [a,b,k] of [[69,91,1],[103,117,2]]){const p=[];for(let t=a;t<=b;t+=0.25){const s=sstate(t);if((k===1?s.tor:s.tor2)<0.2)continue;const x=k===1?s.t1x:s.t2x,z=k===1?s.t1z:s.t2z;p.push([x+V*t,z,0.06+0.12*(k===1?s.tor:s.tor2),t]);}if(p.length>1)RB.push(ribbon(p,0.05,'#6b4226',0.9));}}
+  /* hail growth in the west–east section: zone of supercooled water between 0 °C and −40 °C, the path of one hailstone
+     with growing stones, arrows and one stone that travels along it */
+  {HGG=new THREE.Group();L.shag.g.add(HGG);const z=U[1]-0.012;
+   for(const y of [H0,H40]){const lx=1.1*y/12,l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(U[0]+lx-2.4,y,z),V3(U[0]+lx+2.6,y,z)]),new THREE.LineDashedMaterial({color:'#bfe9ff',dashSize:0.18,gapSize:0.12,clippingPlanes:DOMAIN}));l.computeLineDistances();HGG.add(l);}
+   HGD=new THREE.Group();HGG.add(HGD);
+   HGt=new THREE.Mesh(new THREE.BufferGeometry(),mBasic('#9fdcff'));HGt.frustumCulled=false;HGD.add(HGt);tag(HGt,'hagel');
+   HGs=new THREE.InstancedMesh(new THREE.SphereGeometry(1,16,10),mLam('#f4fbff',1,{emissive:'#6d879b'}),22);HGs.frustumCulled=false;HGD.add(HGs);tag(HGs,'hagel');
+   const ag=geoFrom(new Float32Array([-0.1,-0.11,0,0.1,-0.11,0,0,0.15,0]),[0,1,2]);HGa=[0,1,2,3,4,5].map(()=>{const a=new THREE.Mesh(ag,mBasic('#9fdcff'));HGD.add(a);tag(a,'hagel');return a;});
+   HGst=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),mLam('#ffffff',1,{emissive:'#9cc0d8'}));HGst.frustumCulled=false;HGD.add(HGst);tag(HGst,'hagel');
+   hgEX=EX;hgSet(EX);
+   const hl=(t,x,y,pri,an)=>{const o=addLabel(t,[U[0]+x,y,U[1]-0.012],'shag','hagel',pri,'');o.vf=()=>sec.mode==='ns'&&S0.hail>0.3;if(an)o.an=an;return o;};
+   hl('Hagelkeim',-1.6,3.45,1,'l');hl('Unterkühltes Wasser: Der Hagel wächst',1.68,6.6,1,'l');hl('Hagel fällt aus',1.62,2.2,1,'l');
+   hl('0 °C',2.6+1.1*H0/12,H0,2,'l');hl('−40 °C: alles Wasser gefroren',2.6+1.1*H40/12,H40,2,'l');}
   S0.t=-1;
   /* labels */
   const lab=(k,t,l,pri,vf,cls)=>{const o=addLabel(t,[0,0,0],l,'superzelle',pri,cls||'');o.vf=vf;LB[k]=o;};
@@ -296,7 +333,7 @@ const SUP={id:'sup',t:tt('Superzelle','Supercell'),km:KM,top:16,fib:[9,12.5],exr
   lab('ot','Overshooting Top','scl',1,()=>S0.ot>0.4);lab('anv','Amboss','scl',1,()=>S0.ano>0.5);lab('mam','Mammatus','scl',2,()=>S0.ano>0.6&&S0.t>45);
   lab('flk','Flankenlinie','scl',1,()=>S0.flk>0.45);lab('wall','Wandwolke','scl',1,()=>S0.wall>0.45&&S0.ts<0.5);lab('tail','Schwanzwolke','scl',2,()=>S0.wall>0.6);
   lab('base','Regenfreie Basis','scl',2,()=>S0.upd>0.5&&S0.t>30&&S0.wall<0.45);lab('beav','Biberschwanz','scl',2,()=>S0.meso>0.6&&S0.prc>0.5);
-  lab('rain','Starkregen','scl',1,()=>S0.prc>0.4);lab('hail','Hagel','scl',1,()=>S0.hail>0.4);lab('hfar','Hagel auch unter dem Amboss','scl',2,()=>S0.hail>0.5&&S0.ano>0.8);
+  lab('rain','Starkregen','scl',1,()=>S0.prc>0.4);lab('hail','Hagel','scl',1,()=>S0.hail>0.4&&!(sec.mode==='ns'&&L.shag.on));lab('hfar','Hagel auch unter dem Amboss','scl',2,()=>S0.hail>0.5&&S0.ano>0.8);
   lab('slot','Klarer Streifen (RFD)','scl',2,()=>S0.rfd>0.6&&S0.wall>0.5);lab('lm','Linksziehende Zelle','scl',1,()=>S0.lm>0.4);
   lab('tor','Tornado','stor',1,()=>S0.ts>0.2);lab('deb','Trümmerwolke','stor',2,()=>S0.ts>0.55&&S0.tr<0.5);
   lab('in','Einströmung: warm und feucht','sflow',1,()=>S0.upd>0.3);lab('rfd','Rückseitiger Abwind (RFD)','sflow',1,()=>S0.rfd>0.4);
@@ -308,6 +345,8 @@ const SUP={id:'sup',t:tt('Superzelle','Supercell'),km:KM,top:16,fib:[9,12.5],exr
  },
  frame(dt,now){
   if(!G||S0.t<0)return;
+  if(HGG){HGG.visible=sec.mode==='ns'&&S0.hail>0.3;if(HGG.visible&&L.shag.on){if(EX!==hgEX){hgEX=EX;hgSet(EX);}
+    const u=anim?(now/1000%14)/14:0.8,r=0.05+0.019*hgDia(HGc.getUtoTmapping(u));HGst.position.copy(HGc.getPointAt(u));HGst.position.z=U[1]-0.004;HGst.scale.set(r,r,0.003);}}
   if(L.sradar.on&&S0.t!==lastR&&(!TL.play||now-lastRT>150)){radar(S0);lastR=S0.t;lastRT=now;}
   if(tMesh.visible&&anim)tTex.offset.x-=dt*1.6;
   if(anim&&rTex)rTex.offset.y+=dt*1.4;
@@ -322,7 +361,7 @@ const labs=s=>{const P=(k,x,y,z)=>LB[k].p.set(x,y,z),[lx,lz]=lean(8,s);
   P('cu',U[0],s.top+0.4,U[1]);P('cb',U[0]+lx,s.top+0.4,U[1]+lz);P('ud',U[0]+lx*0.6-1.6,6.5,U[1]+lz*0.6+1.2);P('ot',U[0]+lean(12,s)[0],13.6+0.8*s.ot,U[1]+lean(12,s)[1]);
   P('anv',U[0]+AD[0]*Math.min(12,s.anl*0.6+s.ans),11.9,U[1]+AD[1]*Math.min(12,s.anl*0.6+s.ans));P('mam',U[0]+AD[0]*9,8.8,U[1]+AD[1]*9);
   P('flk',U[0]+FL[0]*6,6.2,U[1]+FL[1]*6);P('wall',s.mx-0.4,0.5,s.mz+0.9);P('tail',s.mx+0.7,0.95,s.mz-2.3);P('base',U[0]-1,1.0,U[1]+1.9);P('beav',U[0]+6,1.7,U[1]-1.1);
-  P('rain',U[0]+1.2+FD[0]*5,2.2,U[1]-1.1+FD[1]*5);P('hail',U[0]+1.4,3.2,U[1]-1.3);P('hfar',U[0]+AD[0]*14,8.4,U[1]+AD[1]*14);P('slot',s.mx-1.7,1.4,s.mz+0.6);P('lm',s.lx,s.lm*9+3,s.lz);
+  P('rain',U[0]+1.2+FD[0]*5,2.2,U[1]-1.1+FD[1]*5);P('hail',U[0]+1.4,3.2,U[1]-1.3);{const hd=Math.min(11,0.85*(s.anl*0.6+s.ans));P('hfar',U[0]+AD[0]*hd,6.2,U[1]+AD[1]*hd);}P('slot',s.mx-1.7,1.4,s.mz+0.6);P('lm',s.lx,s.lm*9+3,s.lz);
   P('tor',s.tx+0.25,0.42,s.tz+0.2);P('deb',s.tx-0.3,0.12,s.tz+0.5);
   P('in',U[0]+7,0.7,U[1]+4.5);P('rfd',U[0]-2.6,4.2,U[1]-0.3);P('ffd',U[0]+3.5,3.6,U[1]-3);P('out',U[0]+AD[0]*7,11.4,U[1]+AD[1]*7);
   P('gfr',s.mx-2.6,0.2,s.mz+4.3);P('gff',s.mx+5.5,0.2,s.mz+0.2);P('meso',s.mx,0.3,s.mz-1.25);

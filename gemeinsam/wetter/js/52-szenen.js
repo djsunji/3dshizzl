@@ -28,10 +28,11 @@ function setScene(id){
 }
 
 /* ---------- timeline ---------- */
-/* tl = {t0, t1, def, rate (units per second), stages:[{t,h,d}], apply(t), cap(t,i) caption, when(t) short time} */
+/* tl = {t0, t1, def, rate (units per second), stages:[{t,h,d}], apply(t), cap(t,i) caption, when(t) short time,
+   still: the clouds do not change with the time, so the cloud volume is not recomputed} */
 const TL={t:0,play:false};
 function tlStage(){const Z=SCE[SCN].tl;if(!Z)return 0;let i=0;Z.stages.forEach((q,k)=>{if(q.t<=TL.t+1e-6)i=k;});return i;}
-function tlSet(t){const S=SCE[SCN],Z=S.tl;if(!Z)return;TL.t=clamp(t,Z.t0,Z.t1);S.tlT=TL.t;Z.apply(TL.t);VOL.dirty=true;cycUI();}
+function tlSet(t){const S=SCE[SCN],Z=S.tl;if(!Z)return;TL.t=clamp(t,Z.t0,Z.t1);S.tlT=TL.t;Z.apply(TL.t);if(!Z.still)VOL.dirty=true;cycUI();}
 function tlPlay(on){const Z=SCE[SCN].tl;if(!Z)on=false;if(on&&TL.t>=Z.t1-1e-6)tlSet(Z.t0);TL.play=!!on;VOL.live=!!on;if(Z)cycUI();}
 function tlFrame(dt){if(!TL.play)return;const Z=SCE[SCN].tl;if(!Z){TL.play=false;return;}const n=TL.t+dt*Z.rate;if(n>=Z.t1){tlSet(Z.t1);tlPlay(false);}else tlSet(n);}
 /* value of a keyframe list [[t,v],...] at t, eased between the keys */
@@ -47,7 +48,8 @@ function cycUI(){
   if(!on)return;
   if(cycK.dataset.s!==SCN){cycK.dataset.s=SCN;cycK.innerHTML=Z.stages.map(q=>`<i style="left:${((q.t-Z.t0)/(Z.t1-Z.t0)*100).toFixed(2)}%"></i>`).join('');cycR.setAttribute('aria-label',Z.lbl?`${Z.lbl}: ${S.t}`:EN?`Time in the life cycle: ${S.t}`:`Zeitpunkt im Lebenslauf: ${S.t}`);}
   const v=Math.round((TL.t-Z.t0)/(Z.t1-Z.t0)*1000);if(+cycR.value!==v)cycR.value=v;
-  const i=tlStage(),c=Z.cap(TL.t,i);if(cycC.innerHTML!==c)cycC.innerHTML=c;
+  /* a long caption first gets a smaller font (13, 12, 11 px) before the end is cut off */
+  const i=tlStage(),c=Z.cap(TL.t,i);if(cycC.innerHTML!==c){cycC.innerHTML=c;cycC.style.fontSize='';for(const f of [12,11])if(cycC.scrollWidth>cycC.clientWidth+1)cycC.style.fontSize=f+'px';}
   cycR.setAttribute('aria-valuetext',cycC.textContent);
   const pl=TL.play?'1':'0';if(cycP.dataset.p!==pl){cycP.dataset.p=pl;cycP.innerHTML=TL.play?ICO_PAUSE:ICO_PLAY;cycP.setAttribute('aria-label',TL.play?(EN?'Pause':'Anhalten'):(EN?'Play the life cycle':'Lebenslauf abspielen'));}
   if(!art.hidden)art.querySelectorAll('.stg button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));

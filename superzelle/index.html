@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
 <title>Supercells, Tornadoes &amp; Severe Thunderstorms · ATPLReady</title>
-<meta name="claude:search" content="Interaktives 3D-Modell einer Superzelle für die Fliegerei: zweieinhalb Stunden von Cumulus und Zellteilung über Mesozyklone, Wandwolke und Hakenecho bis zum Tornado mit Seilstadium, zweiter Mesozyklone und verwaistem Amboss. Radarbild, Schnitt durch den Aufwind, Lektionen mit Quiz für die ATPL-Theorie. Auch: Gewitter, Tornado, Hagel, Microburst, Windscherung.">
+<meta name="claude:search" content="Interaktives 3D-Modell schwerer Gewitter für die Fliegerei: zweieinhalb Stunden einer Superzelle von Cumulus und Zellteilung über Mesozyklone, Wandwolke und Hakenecho bis zum Tornado mit Seilstadium, zweiter Mesozyklone und verwaistem Amboss. Radarbild, Schnitt durch den Aufwind mit dem Weg eines Hagelkorns zwischen Nullgradgrenze und −40 °C. Microburst im Anflug: Abwind, Ausfluss, Böenfront und Regenfuss, drei Flugzeuge auf dem ILS-Gleitweg ohne Reaktion, mit Durchstart bei der Windscherwarnung und mit frühem Durchstart bei der Vorhersage-Windscherwarnung, LLWAS am Flughafen. Lektionen mit Quiz für die ATPL-Theorie (050 09 03, 050 09 04, 050 09 05). Auch: Gewitter, Tornado, Hagel, Downburst, Microburst, Windscherung, Delta 191, Gewitter umfliegen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -386,7 +386,7 @@ td:first-child{white-space:nowrap;font-weight:600}
 <div class="ar">
 <header class="ar-head">
   <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
-  <div class="ar-title"><h1><span class="lg">Severe Thunderstorms: </span>Supercells &amp; Tornadoes</h1><p id="sub">A supercell over two and a half hours · heights exaggerated 2× · not to scale</p></div><span class="ar-chip" title="050 Meteorology">050 Meteorology</span>
+  <div class="ar-title"><h1><span class="lg">Severe Thunderstorms: </span>Supercells &amp; Tornadoes</h1><p id="sub">A supercell over two and a half hours and a microburst on approach · heights exaggerated · not to scale</p></div><span class="ar-chip" title="050 Meteorology">050 Meteorology</span>
   <div class="ar-act">
     <button class="ar-btn" id="menubtn" type="button" aria-expanded="true" aria-controls="side" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
     <button class="ar-btn" id="fsbtn" type="button" aria-pressed="false" aria-label="Full screen" title="Full screen (F)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg><span class="ar-lbl">Full screen</span></button>
@@ -427,7 +427,7 @@ td:first-child{white-space:nowrap;font-weight:600}
     <div class="ctl"><label for="sec">Querschnitt</label><select id="sec"><option value="off">Kein Schnitt</option></select></div>
     <div class="ctl" id="secpos-w" hidden><label for="secpos">Lage des Schnitts <output id="secpos-o"></output></label><input type="range" id="secpos" min="-7.8" max="7.8" step="0.1" value="-1.2"></div>
     <div class="row" style="border:0"><input type="checkbox" class="sw" id="vol" checked><label for="vol"><b>Realistische Wolken</b><small id="vol-n">Volumenwolken mit Sonnenlicht, Eigenschatten und Wolkenschatten am Boden</small></label><span></span></div>
-    <div class="row" style="border:0"><input type="checkbox" class="sw" id="anim" checked><label for="anim"><b>Animation</b><small>Aufwind, Abwinde, Rotation, Blitze</small></label><span></span></div>
+    <div class="row" style="border:0"><input type="checkbox" class="sw" id="anim" checked><label for="anim"><b>Animation</b><small>Aufwind, Abwinde, Rotation, Blitze, Hagelkorn, Ausfluss des Microbursts</small></label><span></span></div>
     <div class="btns"><button class="btn" id="reset">Ansicht zurücksetzen</button></div>
   </section>
   <section class="panel ar-panel" id="p-info" role="tabpanel" aria-labelledby="t-info" hidden>
@@ -442,7 +442,7 @@ td:first-child{white-space:nowrap;font-weight:600}
     <h3>ISA-Standardatmosphäre</h3>
     <div class="scroll"><table id="isa"><thead><tr><th>Fläche</th><th class="n">Höhe</th><th class="n">Druck</th><th class="n">Temperatur</th></tr></thead><tbody></tbody></table></div>
     </div>
-    <p class="src">Lernmodell einer idealisierten Superzelle nach Lemon und Doswell. Ersetzt kein Flugwetter-Briefing.<br>Quellen: <a href="https://www.spc.noaa.gov/faq/tornado/ef-scale.html">NOAA SPC: Enhanced Fujita Scale</a>, FAA Advisory Circular 00-24C (Gewitter), Lernziele EASA 050 09 04 und 050 09 05.</p>
+    <p class="src">Lernmodell einer idealisierten Superzelle nach Lemon und Doswell und eines Microbursts nach Oseguera und Bowles. Ersetzt kein Flugwetter-Briefing.<br>Quellen: <a href="https://www.spc.noaa.gov/faq/tornado/ef-scale.html">NOAA SPC: Enhanced Fujita Scale</a>, <a href="https://www.nssl.noaa.gov/education/svrwx101/hail/">NOAA NSSL: Hail</a>, <a href="https://www.nssl.noaa.gov/education/svrwx101/wind/">NOAA NSSL: Damaging Winds</a>, FAA Advisory Circular 00-24C (Gewitter) und 00-54 (Windscherung), Oseguera und Bowles (1988): NASA TM-100632, SKYbrary (Windscherung), Lernziele EASA 050 09 03, 050 09 04 und 050 09 05.</p>
   </section>
 </aside>
 </div>
@@ -472,7 +472,7 @@ const T={'Lektionen':'Lessons',
 'Lage':'Category',
 'Höhe':'Altitude'};
 /* texts of the app (legend, sources, animation): filled in by build.js */
-Object.assign(T,{"ISA-Standardatmosphäre":"ISA standard atmosphere","Fläche":"Level","Höhe":"Altitude","Druck":"Pressure","Temperatur":"Temperature","Lernmodell eines idealisierten Hurrikans. Ersetzt keine Warnung und kein Flugwetter-Briefing.":"Learning model of an idealised hurricane. It does not replace a warning or an aviation weather briefing.","Lernmodell nach den Normaldaten des India Meteorological Department. Ersetzt kein Flugwetter-Briefing.":"Learning model based on the normals of the India Meteorological Department. It does not replace an aviation weather briefing.","Lernmodell einer idealisierten Superzelle nach Lemon und Doswell. Ersetzt kein Flugwetter-Briefing.":"Learning model of an idealised supercell after Lemon and Doswell. It does not replace an aviation weather briefing.","Lernmodell eines idealisierten Polartiefs. Ersetzt keine Warnung und kein Flugwetter-Briefing.":"Learning model of an idealised polar low. It does not replace a warning or an aviation weather briefing.","Quellen:":"Sources:",", WMO Tropical Cyclone Programme.":", WMO Tropical Cyclone Programme.",", WMO, Lernziele EASA 050 08 02.":", WMO, EASA learning objectives 050 08 02.",", FAA Advisory Circular 00-24C (Gewitter), Lernziele EASA 050 09 04 und 050 09 05.":", FAA Advisory Circular 00-24C (thunderstorms), EASA learning objectives 050 09 04 and 050 09 05.","European Polar Low Working Group, Rasmussen und Turner (2003): Polar Lows,":"European Polar Low Working Group, Rasmussen and Turner (2003): Polar Lows,",", MET Norway.":", MET Norway.","Aufwind, Abwinde, Rotation, Blitze":"Updraft, downdrafts, rotation, lightning"});
+Object.assign(T,{"ISA-Standardatmosphäre":"ISA standard atmosphere","Fläche":"Level","Höhe":"Altitude","Druck":"Pressure","Temperatur":"Temperature","Lernmodell eines idealisierten Hurrikans. Ersetzt keine Warnung und kein Flugwetter-Briefing.":"Learning model of an idealised hurricane. It does not replace a warning or an aviation weather briefing.","Lernmodell nach den Normaldaten des India Meteorological Department. Ersetzt kein Flugwetter-Briefing.":"Learning model based on the normals of the India Meteorological Department. It does not replace an aviation weather briefing.","Lernmodell einer idealisierten Superzelle nach Lemon und Doswell. Ersetzt kein Flugwetter-Briefing.":"Learning model of an idealised supercell after Lemon and Doswell. It does not replace an aviation weather briefing.","Lernmodell eines idealisierten Polartiefs. Ersetzt keine Warnung und kein Flugwetter-Briefing.":"Learning model of an idealised polar low. It does not replace a warning or an aviation weather briefing.","Quellen:":"Sources:",", WMO Tropical Cyclone Programme.":", WMO Tropical Cyclone Programme.",", WMO, Lernziele EASA 050 08 02.":", WMO, EASA learning objectives 050 08 02.",", FAA Advisory Circular 00-24C (Gewitter), Lernziele EASA 050 09 04 und 050 09 05.":", FAA Advisory Circular 00-24C (thunderstorms), EASA learning objectives 050 09 04 and 050 09 05.","European Polar Low Working Group, Rasmussen und Turner (2003): Polar Lows,":"European Polar Low Working Group, Rasmussen and Turner (2003): Polar Lows,",", MET Norway.":", MET Norway.","Lernmodell einer idealisierten Superzelle nach Lemon und Doswell und eines Microbursts nach Oseguera und Bowles. Ersetzt kein Flugwetter-Briefing.":"Learning model of an idealised supercell after Lemon and Doswell and of a microburst after Oseguera and Bowles. It does not replace an aviation weather briefing.",", FAA Advisory Circular 00-24C (Gewitter) und 00-54 (Windscherung), Oseguera und Bowles (1988): NASA TM-100632, SKYbrary (Windscherung), Lernziele EASA 050 09 03, 050 09 04 und 050 09 05.":", FAA Advisory Circulars 00-24C (thunderstorms) and 00-54 (wind shear), Oseguera and Bowles (1988): NASA TM-100632, SKYbrary (wind shear), EASA learning objectives 050 09 03, 050 09 04 and 050 09 05.","Aufwind, Abwinde, Rotation, Blitze, Hagelkorn, Ausfluss des Microbursts":"Updraught, downdraughts, rotation, lightning, hailstone, microburst outflow"});
 const A={'3D-Modell des Wettersystems':'3D model of the weather system','Menü':'Menu','Menü ausblenden, das Modell füllt dann die ganze Breite (Taste M)':'Hide the menu, the model then fills the whole width (key M)',
 'Vollbild':'Full screen','Vollbild (Taste F)':'Full screen (key F)','Menü einblenden':'Show menu','Vorheriger Schritt':'Previous step','Nächster Schritt':'Next step','Szene':'Scene','Lebenslauf abspielen':'Play the life cycle','Zeitpunkt im Lebenslauf':'Time in the life cycle'};
 const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
@@ -484,7 +484,7 @@ document.querySelectorAll('[aria-label],[title]').forEach(e=>{for(const a of ['a
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 {
-const APP={"id":"superzelle","store":"wetter3d-superzelle","apps":[{"id":"wettersystem","n":["Wettersystem","Weather system"],"d":["Tief, Hoch, Fronten, Gewitter, Jet und Vereisung","Lows, highs, fronts, thunderstorms, jet and icing"],"c":"#0b5fd0"},{"id":"foehn","n":["Föhn","Foehn"],"d":["Südföhn, Nordföhn, Leewellen und Rotoren über den Alpen","South foehn, north foehn, lee waves and rotors over the Alps"],"c":"#d9622b"},{"id":"bise","n":["Bise","Bise"],"d":["Kalter Nordostwind zwischen Jura und Alpen, Hochnebel unter der Inversion","Cold north-easterly between the Jura and the Alps, low stratus under the inversion"],"c":"#4f9bd9"},{"id":"mistral","n":["Mistral","Mistral"],"d":["Kalter Nordwind durchs Rhonetal, Tramontane und Genuatief","Cold north wind down the Rhône valley, Tramontane and the Genoa low"],"c":"#3a86ff"},{"id":"bora","n":["Bora","Bora"],"d":["Kalter Fallwind an der Adria: Jugo, Bora scura und Bora chiara","Cold downslope wind on the Adriatic: Jugo, Bora scura and Bora chiara"],"c":"#0e9aa7"},{"id":"scirocco","n":["Scirocco","Scirocco"],"d":["Heisser Wind aus der Sahara: Ghibli, Saharastaub und Föhn in Palermo","Hot wind from the Sahara: Ghibli, Saharan dust and foehn at Palermo"],"c":"#c9872b"},{"id":"hurrikan","n":["Hurrikan","Hurricane"],"d":["Tropische Wirbelstürme: Lebenslauf, Weltkarte, Fliegerei","Tropical revolving storms: life cycle, world map, aviation"],"c":"#b0263f"},{"id":"monsun","n":["Monsun","Monsoon"],"d":["ITCZ, Passate, Monsune der Welt und der Monsun in Südasien","ITCZ, trade winds, monsoons of the world and the South Asian monsoon"],"c":"#2e7d32"},{"id":"superzelle","n":["Superzelle","Supercell"],"d":["Rotierendes Gewitter mit Mesozyklone, Hagel und Tornado","Rotating thunderstorm with mesocyclone, hail and tornado"],"c":"#5e35b1"},{"id":"polartief","n":["Polartief","Polar low"],"d":["Kaltluftausbruch, Komma-Wolke und Auge über der Barentssee","Cold-air outbreak, comma cloud and eye over the Barents Sea"],"c":"#1e6a96"}],"moved":{}};
+const APP={"id":"superzelle","store":"wetter3d-superzelle","apps":[{"id":"wettersystem","n":["Wettersystem","Weather system"],"d":["Tief, Hoch, Fronten, Gewitter, Jet und Vereisung","Lows, highs, fronts, thunderstorms, jet and icing"],"c":"#0b5fd0"},{"id":"foehn","n":["Föhn","Foehn"],"d":["Südföhn, Nordföhn, Leewellen und Rotoren über den Alpen","South foehn, north foehn, lee waves and rotors over the Alps"],"c":"#d9622b"},{"id":"bise","n":["Bise","Bise"],"d":["Kalter Nordostwind zwischen Jura und Alpen, Hochnebel unter der Inversion","Cold north-easterly between the Jura and the Alps, low stratus under the inversion"],"c":"#4f9bd9"},{"id":"mistral","n":["Mistral","Mistral"],"d":["Kalter Nordwind durchs Rhonetal, Tramontane und Genuatief","Cold north wind down the Rhône valley, Tramontane and the Genoa low"],"c":"#3a86ff"},{"id":"bora","n":["Bora","Bora"],"d":["Kalter Fallwind an der Adria: Jugo, Bora scura und Bora chiara","Cold downslope wind on the Adriatic: Jugo, Bora scura and Bora chiara"],"c":"#0e9aa7"},{"id":"scirocco","n":["Scirocco","Scirocco"],"d":["Heisser Wind aus der Sahara: Ghibli, Saharastaub und Föhn in Palermo","Hot wind from the Sahara: Ghibli, Saharan dust and foehn at Palermo"],"c":"#c9872b"},{"id":"hurrikan","n":["Hurrikan","Hurricane"],"d":["Tropische Wirbelstürme: Lebenslauf, Weltkarte, Fliegerei","Tropical revolving storms: life cycle, world map, aviation"],"c":"#b0263f"},{"id":"monsun","n":["Monsun","Monsoon"],"d":["ITCZ, Passate, Monsune der Welt und der Monsun in Südasien","ITCZ, trade winds, monsoons of the world and the South Asian monsoon"],"c":"#2e7d32"},{"id":"superzelle","n":["Superzelle","Supercell"],"d":["Superzelle, Hagel, Tornado, Microburst und Windscherung","Supercell, hail, tornado, microburst and wind shear"],"c":"#5e35b1"},{"id":"polartief","n":["Polartief","Polar low"],"d":["Kaltluftausbruch, Komma-Wolke und Auge über der Barentssee","Cold-air outbreak, comma cloud and eye over the Barents Sea"],"c":"#1e6a96"}],"moved":{}};
 const $=s=>document.querySelector(s);
 const LANG=window.WX_LANG==='en'?'en':'de',EN=LANG==='en';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -526,8 +526,40 @@ superzelle:{s:'Superzelle',t:'Superzelle und Tornado',d:'Rotierender Aufwind, Ha
   ['Aufbau',['Mesozyklone: rotierender Aufwind von 2 bis 10 km Durchmesser und bis 50 m/s; darüber das Overshooting Top','Vorderseitiger Abwind (FFD) mit Starkregen und Hagel, rückseitiger Abwind (RFD), der sich um die Mesozyklone schlingt','Unter der regenfreien Basis die Wandwolke, dazu Schwanzwolke und Biberschwanz an der Einströmung','Flankenlinie aus Cumulus, die in den Aufwind hineinwächst; Mammatus unter dem Amboss','Radar: Hakenecho, Einströmkerbe und ein Gewölbe schwacher Echos (BWER), wo der Aufwind so stark ist, dass sich darin kein Niederschlag bilden kann']],
   ['Tornado',['Ein heftig rotierender Luftwirbel, der von einer Cumulonimbus-Wolke bis zum Boden reicht; meist 50 bis 500 m breit','Bis über 400 km/h, Stärke nach der erweiterten Fujita-Skala EF0 bis EF5, bestimmt aus den Schäden (EF3 218 bis 266 km/h, EF5 über 322 km/h)','Lebensdauer meist wenige Minuten, selten über eine Stunde, Schadensspur meist wenige Kilometer lang','Lebenslauf: Staubwirbel und Trichter, reifer Tornado, Seilstadium und Auflösung, wenn der RFD die Mesozyklone abschnürt','Am häufigsten in den USA (über 1000 pro Jahr, Hauptsaison April bis Juni), aber auch in Europa jedes Jahr einige hundert, die meisten schwach','Wasserhosen über Seen und Meer entstehen oft auch ohne Superzelle unter kräftigen Schauern']],
   ['Gefahren für die Fliegerei',['Extreme Turbulenz und Windscherung in und um die Zelle, Hagel bis über 10 cm, auch unter dem Amboss und in klarer Luft daneben','Fallböen (Downbursts) und Böenfronten von FFD und RFD','Mit mindestens 20 NM Abstand umfliegen, nie unter dem Amboss durch; im Wetterradar ist das Hakenecho das Warnzeichen','Am Boden beschädigen Tornados und Hagel Flugzeuge auf dem Vorfeld, Flughäfen schliessen']],
-  ['So erkennst du es',['METAR und TAF: FC für eine Trichterwolke, +FC für einen Tornado oder eine Wasserhose; TSGR, +TSGR','SIGMET: FRQ TS oder SQL TS, mit Hagel FRQ TSGR; in den USA Convective SIGMET und Tornado Watch','Satellitenbild: Overshooting Tops und ein kaltes U oder V am Amboss','Wolkenbild: rotierende, abgesenkte Wandwolke, Flankenlinie, Mammatus']]]}
+  ['So erkennst du es',['METAR und TAF: FC für eine Trichterwolke, +FC für einen Tornado oder eine Wasserhose; TSGR, +TSGR','SIGMET: FRQ TS oder SQL TS, mit Hagel FRQ TSGR; in den USA Convective SIGMET und Tornado Watch','Satellitenbild: Overshooting Tops und ein kaltes U oder V am Amboss','Wolkenbild: rotierende, abgesenkte Wandwolke, Flankenlinie, Mammatus']]]},
+hagel:{s:'Hagel',t:'Hagel',d:'Wie Hagelkörner im Aufwind wachsen, wo sie fallen und was sie anrichten',c:'#78909c',view:'sup-schnitt',scene:'sup',
+ lead:'Hagel entsteht im starken Aufwind eines Gewitters. Ein Keim aus Eis wird über die Nullgradgrenze gehoben, unterkühlte Wassertröpfchen frieren an ihm fest, und das Korn wächst, bis der Aufwind es nicht mehr tragen kann. Superzellen mit ihrem starken, lang anhaltenden Aufwind bringen den grössten Hagel. Der Schnitt durch den Aufwind zeigt den Weg eines Hagelkorns.',
+ sec:[['Entstehung',['Drei Zutaten: ein starker Aufwind, viel unterkühltes Wasser und ein Keim aus Eis, Schnee oder Staub, an dem das Korn wachsen kann','Unterkühlte Tröpfchen frieren beim Aufprall am Korn fest. Friert das Wasser schnell, bleibt Luft eingeschlossen und das Eis wird trüb; friert es langsam, wird es klar. So entstehen die Schalen eines Hagelkorns','Ganz oben im Gewitter wächst Hagel nicht mehr: Unter −40 °C ist alles Wasser gefroren','Je stärker der Aufwind, desto grösser kann das Korn werden. Es fällt, sobald der Aufwind sein Gewicht nicht mehr tragen kann, oft nach mehreren Umläufen am Rand des Aufwinds','Hagel von 5 cm und mehr kommt vor allem aus Superzellen']],
+  ['Grösse und Fallgeschwindigkeit',['In den USA gilt Hagel ab 2,5 cm (1 Zoll) als Unwetter','Körner unter 2,5 cm fallen mit etwa 15 bis 40 km/h, Körner von 5 bis 10 cm mit etwa 70 bis 115 km/h, noch grössere wohl mit über 160 km/h','Das grösste in den USA gemessene Hagelkorn fiel 2010 in Vivian, South Dakota: 20 cm Durchmesser und 0,88 kg schwer']],
+  ['Wo Hagel fällt',['Grosse Körner fallen nahe am Aufwind, kleine werden vom Wind weiter weggetragen','In der Superzelle meist im vorderseitigen Abwind (FFD) neben dem Aufwind; im Radar ein Kern über rund 60 dBZ','Hagel kann auch unter dem Amboss und in klarer Luft weit neben dem Gewitter fallen','Hagelstriche reichen von wenigen Hektaren bis zu Flächen von 16 km Breite und 160 km Länge']],
+  ['Gefahren für die Fliegerei',['Hagel gilt neben der Turbulenz als grösste Gefahr im Gewitter (FAA)','Hagel ab rund 1,3 cm (½ Zoll) kann ein Flugzeug in Sekunden erheblich beschädigen: Radom, Frontscheiben, Vorderkanten und Triebwerke','Beispiel: Am 9. Juni 2024 geriet Austrian-Flug OS434 von Palma im Sinkflug auf Wien in Hagel. Radom und beide vorderen Cockpitscheiben wurden beschädigt, die Besatzung erklärte eine Luftnotlage und landete sicher. Nach Angaben der Airline war die Zelle auf dem Wetterradar nicht zu sehen','Am Boden beschädigt Hagel abgestellte Flugzeuge; bei Hagelwarnung werden Flugzeuge, wenn möglich, in Hangars gebracht']],
+  ['So erkennst du es',['METAR und TAF: GR für Hagel (ab 5 mm), GS für Graupel und kleinen Hagel; TSGR, +TSGR','SIGMET: zum Beispiel FRQ TSGR, EMBD TSGR oder SQL TSGR','Radar: Kern über rund 60 dBZ, im Schnitt ein hoher Kern über der Nullgradgrenze; Radare mit Doppelpolarisation erkennen Hagel direkt']]]},
+microburst:{s:'Microburst',t:'Downburst und Microburst',d:'Ein Fallwind, der am Boden nach allen Seiten ausströmt',c:'#ef6c00',view:'mb',scene:'mb',
+ lead:'Ein Downburst ist ein starker Abwind unter einem Schauer oder Gewitter, der am Boden nach allen Seiten ausströmt. Ist sein Ausfluss höchstens 4 km gross, heisst er Microburst. Für ein Flugzeug im Anflug oder Start ist er besonders gefährlich: Erst kommt Gegenwind, dann Abwind, dann Rückenwind, alles innerhalb von Sekunden und dicht über dem Boden. Das Modell zeigt einen nassen Microburst unter einem Gewitter, 2,4 km vor der Schwelle der Piste 09, und drei Flugzeuge im Anflug. Der Ausschnitt ist 17 × 11 km gross, die Höhe 3,5-fach überhöht.',
+ sec:[['Entstehung',['Regen und Hagel ziehen die Luft mit nach unten, und verdunstender oder schmelzender Niederschlag kühlt sie ab. Die kalte, schwere Luft stürzt zu Boden','Trockene Luft unter der Wolke verstärkt die Verdunstung und damit den Abwind','Am Boden wird der Abwind umgelenkt und strömt nach allen Seiten aus; an der Front des Ausflusses rollt sich die Luft zu einem Ringwirbel ein','Er kann bei jedem kräftigen Schauer oder Gewitter entstehen, nicht nur bei Superzellen']],
+  ['Grösse und Lebensdauer',['Downburst ist der Oberbegriff. Microburst: Ausfluss höchstens 4 km gross, meist 5 bis 10 Minuten lang; Macroburst: grösser und länger','Der Abwind ist einige hundert bis rund 900 m breit, der Ausfluss am Boden 2 bis 4 km (FAA)','Der Wind nimmt nach dem Auftreffen am Boden noch etwa 5 Minuten zu, nach 10 bis 20 Minuten ist der Microburst meist vorbei','Im Zentrum eines starken Microbursts sinkt die Luft mit über 3000 ft/min; am Boden sind Böen über 160 km/h möglich','Der Unterschied zwischen Gegen- und Rückenwind beträgt im Mittel rund 45 kt, gemessen wurden fast 100 kt (FAA)']],
+  ['Nass und trocken',['Nasser Microburst: mit Starkregen unter einem Gewitter; am Boden breitet sich der Regen nach aussen aus und bildet einen Regenfuss','Trockener Microburst: aus hoher Wolkenbasis, der Regen verdunstet unterwegs (Virga); am Boden verrät ihn oft nur ein Staubring','Einen trockenen Microburst sieht das Wetterradar kaum, weil kaum Niederschlag den Boden erreicht']],
+  ['Im Modell',['Ausfluss nach dem Modell von Oseguera und Bowles (NASA, 1988), Abwind bis 15 m/s','Entlang des Anflugs: Gegenwind bis 27 kt, Abwind bis rund 1700 ft/min, dahinter Rückenwind bis rund 40 kt','Drei gleiche Flugzeuge (zweistrahliger Jet, 64 t, Landeklappen und Fahrwerk ausgefahren, 140 kt): ohne Reaktion, Durchstart bei der Windscherwarnung, früher Durchstart bei der Vorwarnung','Die Flugbahnen sind mit einem einfachen Flugmodell gerechnet; echte Flugzeuge und Microbursts unterscheiden sich']],
+  ['Gefahren für die Fliegerei',['Gefährlich ist der schnelle Wechsel: Der Gegenwind lässt die Fahrt steigen, der Rückenwind lässt sie fallen, und der Abwind drückt das Flugzeug nach unten','Ein starker Microburst kann die Leistung eines Verkehrsflugzeugs übersteigen: Ein schwerer Jet verkraftet bei einer ungünstigen Begegnung etwa 40 bis 50 kt Windänderung (FAA)','Am gefährlichsten unter 1000 ft über Grund, im Endanflug und kurz nach dem Start, wo kaum Höhe zum Erholen bleibt']],
+  ['So erkennst du es',['Starkregen oder Virga unter einer Gewitter- oder Schauerwolke, ein Regenfuss oder ein Staubring am Boden','Windsprünge und Böen, die der Tower meldet; an grossen Flughäfen messen LLWAS und Doppler-Wetterradar (TDWR) den Wind','METAR: TS, +TSRA, Böen (G), als Zusatz WS mit der Piste oder WS ALL RWY für gemeldete Windscherung in den untersten 1600 ft','Im Flugzeug: Vorhersage-Windscherwarnung im Wetterradar und reaktive Windscherwarnung']]]},
+windscherung:{s:'Windscherung',t:'Windscherung im Anflug',d:'Erkennen, warnen, durchstarten: was im Cockpit zu tun ist',c:'#2e9d5a',view:'mb-seite',scene:'mb',
+ lead:'Windscherung ist eine plötzliche Änderung von Windrichtung oder Windgeschwindigkeit auf kurzer Strecke, waagrecht oder senkrecht. Am gefährlichsten ist sie dicht über dem Boden, wo kaum Höhe zum Erholen bleibt. Das Modell fliegt dreimal denselben Anflug durch denselben Microburst: einmal ohne Reaktion, einmal mit Durchstart bei der Windscherwarnung und einmal mit frühem Durchstart bei der Vorwarnung.',
+ sec:[['Was im Microburst passiert',['Gegenwind: Die Fahrt steigt, das Flugzeug steigt über den Gleitweg. Jetzt nicht den Schub reduzieren','Abwind: Die Sinkrate steigt stark an','Rückenwind: Die Fahrt fällt, der Auftrieb nimmt ab, und mit der Sinkrate aus dem Abwind droht der Aufschlag vor der Piste','Im Modell: ohne Reaktion Aufschlag 2 km vor der Piste; mit Durchstart nach der Warnung tiefster Punkt 218 ft über Grund; mit frühem Durchstart nie tiefer als 1070 ft']],
+  ['Erkennen',['Unter 1000 ft über Grund gelten als Warnzeichen: Fahrtänderung um 15 kt, Vertikalgeschwindigkeit um 500 ft/min, Längsneigung um 5°, ein Punkt Abweichung vom Gleitweg, ein ungewöhnlich lange ungewöhnlich gestellter Schubhebel (FAA), Kursänderung um 10° (Airbus)','Das sind Richtwerte: Wer eine Windscherung erkennt, startet sofort durch, auch ohne Warnung']],
+  ['Warnungen',['Reaktive Windscherwarnung: Der Bordrechner erkennt die Scherung aus Fahrt, Beschleunigung und Lage, wenn das Flugzeug schon drin ist; dreimal «WINDSHEAR» und rote Anzeige auf dem PFD','Vorhersage-Windscherwarnung (PWS) im Wetterradar: blickt bis 5 NM voraus, warnt im Anflug unterhalb 1500 ft bis 1,5 NM voraus mit «GO AROUND, WINDSHEAR AHEAD», vorsichtshalber mit «MONITOR RADAR DISPLAY»','Das Radar braucht Niederschlag: Einen trockenen Microburst sieht es kaum, die reaktive Warnung schon','Am Boden: LLWAS mit 6 bis 32 Windmessern rund um die Pisten und Doppler-Wetterradar (TDWR). Der Tower meldet eine Windscherung (15 bis 29 kt Verlust) oder einen Microburst (ab 30 kt Verlust) bis 3 NM vor der Piste, etwa «microburst alert, expect a thirty-five knot loss at three miles final»']],
+  ['Durchstart in der Windscherung',['Sofort Startschub (TOGA)','Längsneigung zügig auf 15° oder der Windscherführung des Flight Directors folgen; obere Grenze ist das zeitweise Rütteln des Stick Shakers','Flügel waagrecht, Klappen und Fahrwerk nicht verändern, bis die Hindernisfreiheit gesichert ist','Nicht versuchen zu landen; Autopilot und Autothrust nicht einschalten, wenn sie nicht schon laufen; die Verfahren des Herstellers gehen vor']],
+  ['Vermeiden',['Die beste Abwehr ist, der Windscherung ganz auszuweichen (FAA): bei Gewitter oder starkem Schauer über dem Anflug warten oder ausweichen','Für den Start bei möglicher Windscherung: voller Startschub und die längste geeignete Piste','Im Anflug: spätestens ab 1000 ft stabilisiert; die Anfluggeschwindigkeit darf um höchstens 20 kt erhöht werden, das verlängert aber die Landestrecke um bis zu 25 % (FAA)']],
+  ['Delta 191',['Am 2. August 1985 flog eine Lockheed L-1011 der Delta Air Lines im Endanflug auf Dallas/Fort Worth in einen Microburst unter einem Gewitter','Bei etwa 800 ft geriet sie in den Regen: Der Gegenwind brach zusammen, der Abwind überstieg 30 ft/s, die Fahrt fiel in 10 Sekunden um 44 kt','Sie schlug rund 1,8 km vor der Piste auf. Von 163 Menschen an Bord starben 136, dazu ein Autofahrer','Danach: Doppler-Wetterradare an 45 Flughäfen, Windscherwarnung an Bord und Pflichttraining für Besatzungen']]]},
+gewitterfliegen:{s:'Gewitter meiden',t:'Fliegen in der Nähe von Gewittern',d:'Abstand, Radar, Blitz, Hagel und Turbulenz: die Regeln',c:'#3949ab',view:'sup-sat',scene:'sup',
+ lead:'Kein Flugzeug ist dafür gebaut, durch ein starkes Gewitter zu fliegen. Turbulenz, Hagel, Blitz, Vereisung und Windscherung können gleichzeitig auftreten, und das Gewitter wirkt weit über die sichtbare Wolke hinaus. Die Regeln der FAA (Advisory Circular 00-24C) sind dafür eine gute Grundlage.',
+ sec:[['Abstand',['Starke Gewitter und Zellen mit intensiven Radarechos mit mindestens 20 NM Abstand umfliegen','Nie unter dem Amboss durchfliegen: Hagel und Turbulenz','Ein Gebiet, das zu sechs Zehnteln oder mehr mit Gewittern bedeckt ist, ganz umfliegen','Gewitter mit Tops ab 35 000 ft sind äusserst gefährlich','Nicht starten oder landen, wenn ein Gewitter auf den Flughafen zukommt']],
+  ['Radar',['Das Wetterradar sieht Niederschlag, nicht die Turbulenz','Abschwächung (Attenuation): Starker Regen schluckt das Signal, dahinter kann eine weitere Zelle verborgen sein (Radarschatten)','Stärke in dBZ (US-Wetterradar): leicht unter 30, mässig 30 bis 40, stark 40 bis 50, extrem über 50','Dem Aussehen eines Gewitters nicht trauen: Es kann stärker sein, als es aussieht']],
+  ['Turbulenz und Hagel',['Schwere Turbulenz in Aufwind und Abwind, an der Böenfront auch unter und vor der Wolke','Hagel kann in klarer Luft weit neben dem Gewitter fallen und gilt neben der Turbulenz als grösste Gefahr','Lebhafte, häufige Blitze deuten auf ein starkes Gewitter hin']],
+  ['Blitz',['Ein Blitzschlag kann die Besatzung kurz blenden, den Magnetkompass dauerhaft verfälschen und den Funk auf LF und MF stören','In der Nähe von Gewittern die Cockpitbeleuchtung ganz hell stellen, damit die Blendung kürzer dauert']],
+  ['Wenn man doch hineingerät',['Nicht umdrehen, wenn man schon drin ist: Geradeaus ist meist der kürzeste Weg hinaus','Die Lage halten, nicht die Höhe; Schub auf die Turbulenzgeschwindigkeit setzen und nicht ständig ändern','Höhenhaltung und Geschwindigkeitshaltung des Autopiloten ausschalten','Pitotheizung und Triebwerksenteisung ein, alle angeschnallt']],
+  ['Am Boden',['Bei Blitzgefahr werden Betankung und Abfertigung eingestellt','Hagel und Böenfronten beschädigen abgestellte Flugzeuge; Böenfronten bringen Windsprünge und Staub oft schon vor dem Regen']]]}
 });
+const TOPG=[[tt('Superzelle','Supercell'),['superzelle','hagel']],[tt('Gefahren für die Fliegerei','Hazards for aviation'),['microburst','windscherung','gewitterfliegen']]];
 /* ---------- English texts of the topics (same keys) ---------- */
 enTop({
 superzelle:{s:'Supercell',t:'Supercell and tornado',d:'Rotating updraught, hook echo, wall cloud, tornado',
@@ -536,7 +568,38 @@ superzelle:{s:'Supercell',t:'Supercell and tornado',d:'Rotating updraught, hook 
   ['Structure',['Mesocyclone: a rotating updraught 2 to 10 km across and up to 50 m/s; above it the overshooting top','Forward-flank downdraught (FFD) with heavy rain and hail, rear-flank downdraught (RFD) that wraps around the mesocyclone','Under the rain-free base the wall cloud, plus tail cloud and beaver tail at the inflow','Flanking line of cumulus growing into the updraught; mammatus under the anvil','Radar: hook echo, inflow notch and a bounded weak echo region (BWER), where the updraught is so strong that no precipitation can form in it']],
   ['Tornado',['A violently rotating column of air reaching from a cumulonimbus cloud to the ground; mostly 50 to 500 m wide','Up to more than 400 km/h, rated on the Enhanced Fujita scale EF0 to EF5 from the damage (EF3 218 to 266 km/h, EF5 above 322 km/h)','Usually lives a few minutes, rarely more than an hour, damage path mostly a few kilometres long','Life cycle: dust whirl and funnel, mature tornado, rope stage and decay once the RFD cuts off the mesocyclone','Most frequent in the USA (more than 1,000 a year, main season April to June), but Europe also has a few hundred every year, most of them weak','Waterspouts over lakes and the sea often form without a supercell, under strong showers']],
   ['Hazards for aviation',['Extreme turbulence and wind shear in and around the cell, hail of more than 10 cm, also under the anvil and in clear air beside it','Downbursts and the gust fronts of the FFD and RFD','Avoid by at least 20 NM, never under the anvil; on weather radar the hook echo is the warning sign','On the ground tornadoes and hail damage aircraft on the apron, and airports close']],
-  ['How to recognise it',['METAR and TAF: FC for a funnel cloud, +FC for a tornado or waterspout; TSGR, +TSGR','SIGMET: FRQ TS or SQL TS, with hail FRQ TSGR; in the USA convective SIGMETs and tornado watches','Satellite images: overshooting tops and a cold U or V on the anvil','Cloud features: a rotating, lowered wall cloud, flanking line, mammatus']]]}
+  ['How to recognise it',['METAR and TAF: FC for a funnel cloud, +FC for a tornado or waterspout; TSGR, +TSGR','SIGMET: FRQ TS or SQL TS, with hail FRQ TSGR; in the USA convective SIGMETs and tornado watches','Satellite images: overshooting tops and a cold U or V on the anvil','Cloud features: a rotating, lowered wall cloud, flanking line, mammatus']]]},
+hagel:{s:'Hail',t:'Hail',d:'How hailstones grow in the updraught, where they fall and the damage they do',
+ lead:'Hail forms in the strong updraught of a thunderstorm. An embryo of ice is lifted above the freezing level, supercooled droplets freeze onto it, and the stone grows until the updraught can no longer carry it. Supercells with their strong, long-lived updraught bring the largest hail. The section through the updraught shows the path of one hailstone.',
+ sec:[['Formation',['Three ingredients: a strong updraught, plenty of supercooled water and an embryo of ice, snow or dust on which the stone can grow','Supercooled droplets freeze onto the stone when they hit it. If the water freezes quickly, air is trapped and the ice turns cloudy; if it freezes slowly, it stays clear. This gives a hailstone its layers','At the very top of the storm hail no longer grows: below −40 °C all water is frozen','The stronger the updraught, the larger the stone can grow. It falls as soon as the updraught can no longer carry its weight, often after several circuits at the edge of the updraught','Hail of 5 cm and more comes mainly from supercells']],
+  ['Size and fall speed',['In the USA hail of 2.5 cm (1 inch) or more counts as severe','Stones under 2.5 cm fall at about 15 to 40 km/h, stones of 5 to 10 cm at about 70 to 115 km/h, and even larger ones probably at more than 160 km/h','The largest hailstone measured in the USA fell in 2010 in Vivian, South Dakota: 20 cm across and 0.88 kg in weight']],
+  ['Where hail falls',['Large stones fall close to the updraught, small ones are carried further away by the wind','In a supercell mostly in the forward-flank downdraught (FFD) next to the updraught; on radar a core above about 60 dBZ','Hail can also fall under the anvil and in clear air far beside the storm','Hail swaths range from a few hectares to areas 16 km wide and 160 km long']],
+  ['Hazards for aviation',['Hail competes with turbulence as the greatest hazard in a thunderstorm (FAA)','Hail from about 1.3 cm (½ inch) can damage an aircraft significantly within seconds: radome, windscreens, leading edges and engines','Example: on 9 June 2024 Austrian flight OS434 from Palma ran into hail while descending towards Vienna. The radome and both front cockpit windows were damaged, the crew declared an emergency and landed safely. According to the airline the cell was not visible on the weather radar','On the ground hail damages parked aircraft; when hail is forecast, aircraft are moved into hangars where possible']],
+  ['How to recognise it',['METAR and TAF: GR for hail (5 mm and more), GS for graupel and small hail; TSGR, +TSGR','SIGMET: for example FRQ TSGR, EMBD TSGR or SQL TSGR','Radar: a core above about 60 dBZ, in a vertical section a high core above the freezing level; dual-polarisation radars detect hail directly']]]},
+microburst:{s:'Microburst',t:'Downburst and microburst',d:'A downdraught that spreads out in all directions at the ground',
+ lead:'A downburst is a strong downdraught under a shower or thunderstorm that spreads out in all directions at the ground. If its outflow is no more than 4 km across, it is called a microburst. For an aircraft on approach or take-off it is particularly dangerous: first comes a headwind, then a downdraught, then a tailwind, all within seconds and close to the ground. The model shows a wet microburst under a thunderstorm, 2.4 km before the threshold of runway 09, and three aircraft on approach. The area is 17 × 11 km, heights exaggerated 3.5×.',
+ sec:[['Formation',['Rain and hail drag the air down with them, and evaporating or melting precipitation cools it. The cold, heavy air plunges to the ground','Dry air under the cloud increases the evaporation and so the downdraught','At the ground the downdraught is deflected and spreads out in all directions; at the front of the outflow the air rolls up into a ring vortex','It can form under any strong shower or thunderstorm, not only under supercells']],
+  ['Size and lifetime',['Downburst is the general term. Microburst: outflow no more than 4 km across, mostly lasting 5 to 10 minutes; macroburst: larger and longer-lived','The downdraught is a few hundred to about 900 m wide, the outflow at the ground 2 to 4 km (FAA)','The wind keeps increasing for about 5 minutes after the downdraught hits the ground; after 10 to 20 minutes the microburst is usually over','In the centre of a strong microburst the air sinks at more than 3,000 ft/min; at the ground gusts above 160 km/h are possible','The difference between headwind and tailwind averages about 45 kt, almost 100 kt have been measured (FAA)']],
+  ['Wet and dry',['Wet microburst: with heavy rain under a thunderstorm; at the ground the rain spreads outwards and forms a rain foot','Dry microburst: from a high cloud base, the rain evaporates on the way down (virga); at the ground often only a ring of dust gives it away','The weather radar hardly sees a dry microburst, because hardly any precipitation reaches the ground']],
+  ['In the model',['Outflow after the model of Oseguera and Bowles (NASA, 1988), downdraught up to 15 m/s','Along the approach: headwind up to 27 kt, downdraught up to about 1,700 ft/min, then a tailwind of up to about 40 kt','Three identical aircraft (twin jet, 64 t, flaps and gear down, 140 kt): no reaction, escape at the windshear warning, early go-around at the predictive warning','The flight paths come from a simple flight model; real aircraft and microbursts differ']],
+  ['Hazards for aviation',['The danger is the rapid change: the headwind makes the airspeed rise, the tailwind makes it fall, and the downdraught pushes the aircraft down','A strong microburst can exceed the performance of an airliner: a heavy jet can cope with about 40 to 50 kt of wind change in an unfavourable encounter (FAA)','Most dangerous below 1,000 ft above the ground, on final approach and just after take-off, where there is hardly any height left to recover']],
+  ['How to recognise it',['Heavy rain or virga under a thunderstorm or shower cloud, a rain foot or a ring of dust on the ground','Wind changes and gusts reported by the tower; at large airports LLWAS and Doppler weather radar (TDWR) measure the wind','METAR: TS, +TSRA, gusts (G), and as a supplement WS with the runway or WS ALL RWY for reported wind shear in the lowest 1,600 ft','In the aircraft: predictive windshear warning in the weather radar and reactive windshear warning']]]},
+windscherung:{s:'Wind shear',t:'Wind shear on approach',d:'Recognise, warn, escape: what to do in the cockpit',
+ lead:'Wind shear is a sudden change in wind direction or speed over a short distance, horizontally or vertically. It is most dangerous close to the ground, where there is hardly any height left to recover. The model flies the same approach through the same microburst three times: once without a reaction, once with an escape at the windshear warning and once with an early go-around at the predictive warning.',
+ sec:[['What happens in a microburst',['Headwind: the airspeed rises and the aircraft climbs above the glide path. Do not reduce thrust now','Downdraught: the rate of descent increases sharply','Tailwind: the airspeed falls, lift decreases, and with the rate of descent from the downdraught the aircraft may hit the ground short of the runway','In the model: without a reaction impact 2 km short of the runway; with an escape after the warning lowest point 218 ft above the ground; with the early go-around never below 1,070 ft']],
+  ['Recognising it',['Below 1,000 ft above the ground these count as warning signs: airspeed change of 15 kt, vertical speed change of 500 ft/min, pitch change of 5°, one dot off the glide slope, thrust levers in an unusual position for an unusually long time (FAA), heading change of 10° (Airbus)','These are guide values: if you recognise wind shear, escape at once, even without a warning']],
+  ['Warnings',['Reactive windshear warning: the onboard computer detects the shear from airspeed, acceleration and attitude once the aircraft is already in it; “WINDSHEAR” three times and a red indication on the PFD','Predictive windshear warning (PWS) in the weather radar: looks up to 5 NM ahead, warns on approach below 1,500 ft up to 1.5 NM ahead with “GO AROUND, WINDSHEAR AHEAD”, as a caution with “MONITOR RADAR DISPLAY”','The radar needs precipitation: it hardly sees a dry microburst, but the reactive warning still works','On the ground: LLWAS with 6 to 32 anemometers around the runways and Doppler weather radar (TDWR). The tower reports wind shear (15 to 29 kt loss) or a microburst (30 kt loss or more) up to 3 NM from the runway, for example “microburst alert, expect a thirty-five knot loss at three miles final”']],
+  ['Escape manoeuvre in wind shear',['Take-off thrust (TOGA) at once','Pitch up promptly to 15° or follow the flight director’s windshear guidance; the upper limit is intermittent stick shaker','Wings level, do not change flaps or gear until terrain clearance is assured','Do not try to land; do not engage the autopilot or autothrust if they are not already engaged; the manufacturer’s procedures take precedence']],
+  ['Avoiding it',['The best defence is to avoid wind shear altogether (FAA): with a thunderstorm or heavy shower over the approach, wait or divert','For take-off with possible wind shear: full take-off thrust and the longest suitable runway','On approach: stabilised by 1,000 ft at the latest; the approach speed may be increased by no more than 20 kt, but this lengthens the landing distance by up to 25 % (FAA)']],
+  ['Delta 191',['On 2 August 1985 a Delta Air Lines Lockheed L-1011 on final approach to Dallas/Fort Worth flew into a microburst under a thunderstorm','At about 800 ft it entered the rain: the headwind collapsed, the downdraught exceeded 30 ft/s and the airspeed fell by 44 kt in 10 seconds','It struck the ground about 1.8 km short of the runway. Of the 163 people on board 136 died, plus the driver of a car','Afterwards: Doppler weather radars at 45 airports, windshear warning systems on board and mandatory crew training']]]},
+gewitterfliegen:{s:'Avoiding storms',t:'Flying near thunderstorms',d:'Distance, radar, lightning, hail and turbulence: the rules',
+ lead:'No aircraft is built to fly through a severe thunderstorm. Turbulence, hail, lightning, icing and wind shear can occur at the same time, and a storm reaches far beyond the visible cloud. The FAA rules (Advisory Circular 00-24C) are a good basis.',
+ sec:[['Distance',['Avoid severe thunderstorms and cells with intense radar echoes by at least 20 NM','Never fly under the anvil: hail and turbulence','Avoid an area covered six tenths or more with thunderstorms altogether','Thunderstorms with tops of 35,000 ft or more are extremely hazardous','Do not take off or land when a thunderstorm is approaching the airport']],
+  ['Radar',['Weather radar sees precipitation, not turbulence','Attenuation: heavy rain absorbs the signal, so another cell can hide behind it (radar shadow)','Strength in dBZ (US weather radar): light below 30, moderate 30 to 40, heavy 40 to 50, extreme above 50','Do not trust the look of a thunderstorm: it can be stronger than it looks']],
+  ['Turbulence and hail',['Severe turbulence in the updraught and downdraught, and at the gust front also under and ahead of the cloud','Hail can fall in clear air far beside the storm and competes with turbulence as the greatest hazard','Vivid, frequent lightning points to a severe thunderstorm']],
+  ['Lightning',['A lightning strike can blind the crew for a moment, permanently upset the magnetic compass and disturb radio on LF and MF','Near thunderstorms turn the cockpit lights fully up so that the blinding lasts less long']],
+  ['If you get into one anyway',['Do not turn back once inside: straight ahead is usually the quickest way out','Hold the attitude, not the altitude; set thrust for the turbulence penetration speed and do not keep changing it','Disengage the autopilot’s altitude hold and speed hold','Pitot heat and engine anti-ice on, everybody strapped in']],
+  ['On the ground',['When lightning threatens, refuelling and ground handling stop','Hail and gust fronts damage parked aircraft; gust fronts often bring wind shifts and dust before the rain']]]}
 });
 /* ---------- lessons (EASA ATPL, subject 050 Meteorology): steps can set tl, the time on the scene's timeline ---------- */
 LES.push(
@@ -591,7 +654,215 @@ LES.push(
   {q:'Was meldet +FC in einem METAR?',o:['Einen Tornado oder eine Wasserhose','Dichten Nebel','Gefrierenden Nieselregen','Starken Hagel'],
    e:'FC steht für Funnel Cloud, eine Trichterwolke. +FC meldet einen gut ausgebildeten Tornado oder eine Wasserhose.'},
   {q:'Mit welchem Abstand umfliegst du eine Superzelle mindestens?',o:['20 NM, auch zum Amboss','5 NM auf der Seite des Hakenechos','2 NM vor der Böenfront','Kein Abstand nötig, solange kein Tornado zu sehen ist'],
-   e:'Hagel, extreme Turbulenz und Fallböen reichen weit über den sichtbaren Kern hinaus.'}]}
+   e:'Hagel, extreme Turbulenz und Fallböen reichen weit über den sichtbaren Kern hinaus.'}]},
+{id:'hagel',k:'hagel',also:['superzelle'],a:'050 09 04',min:12,t:'Hagel',
+ d:'Wie ein Hagelkorn im Aufwind wächst, wann es ausfällt, wo es fällt und was es an einem Flugzeug anrichtet.',
+ z:['Die Bedingungen für Hagel nennen','Den Weg eines Hagelkorns im Gewitter beschreiben','Hagel in Radar, METAR und SIGMET erkennen und ihm ausweichen'],
+ st:[
+  {h:'Was Hagel braucht',v:'sup-schnitt',tl:60,look:['Hagelkeim','0 °C'],
+   p:['Hagel braucht drei Dinge: einen starken Aufwind, viel unterkühltes Wasser und einen Keim, an dem das Korn wachsen kann. Unterkühlt heisst: Die Tröpfchen sind kälter als 0 °C und trotzdem noch flüssig. Treffen sie auf etwas Festes, frieren sie sofort fest.'],
+   li:['Der Keim ist ein kleines Stück Eis, etwa ein Graupelkorn oder ein gefrorener Tropfen, manchmal auch Schnee oder Staub','Im Modell liegt die Nullgradgrenze bei 4,2 km, die −40 °C-Grenze bei 9,8 km','Dazwischen ist die Wolke voller unterkühlter Tröpfchen'],
+   m:'Ohne starken Aufwind kein grosser Hagel: Das Korn muss lange genug in der Wolke bleiben, um zu wachsen.'},
+  {h:'Der Weg eines Hagelkorns',v:'sup-schnitt',tl:60,look:['Hagelkeim','Unterkühltes Wasser: Der Hagel wächst'],
+   p:['Der Keim entsteht am Westrand des Aufwinds und wird hoch über den starken Kern getragen. Im Kern selbst ist der Aufwind so stark, dass Niederschlag keine Zeit zum Wachsen hat (Gewölbe schwacher Echos, BWER). Auf der Vorderseite sinkt das Korn ab, gerät am Rand erneut in den Aufwind und wächst dort am schnellsten: Der Aufwind ist gerade so stark, dass er das Korn lange in der Schicht mit unterkühltem Wasser hält.'],
+   li:['Die Pfeile zeigen die Richtung, die Kugeln die Grösse des Korns','Hagelkörner machen oft mehrere Umläufe am Rand des Aufwinds','Je stärker und breiter der Aufwind, desto länger bleibt das Korn in der Wolke'],
+   m:'Hagel wächst am Rand des Aufwinds, wo dessen Geschwindigkeit etwa der Fallgeschwindigkeit des Korns entspricht.'},
+  {h:'Schalen aus klarem und trübem Eis',v:'sup-schnitt',tl:60,look:['Unterkühltes Wasser: Der Hagel wächst','−40 °C: alles Wasser gefroren'],
+   p:['Schneidet man ein grosses Hagelkorn auf, sieht man Schalen wie bei einer Zwiebel. Trifft das Korn auf viel unterkühltes Wasser, gefriert es langsam und wird klar. Trifft es auf wenig Wasser, gefriert jedes Tröpfchen sofort, Luft bleibt eingeschlossen und das Eis wird trüb.'],
+   li:['Jede Schale erzählt, wo das Korn gerade war','Oberhalb von −40 °C wächst Hagel nicht mehr, weil dort alles Wasser gefroren ist','Unter der Nullgradgrenze beginnt das Korn zu schmelzen, kleine Körner kommen als Regen an'],
+   m:'Unterkühltes Wasser zwischen 0 °C und −40 °C ist der Rohstoff des Hagels.'},
+  {h:'Der Hagel fällt aus',v:'sup-schnitt',tl:60,look:['Hagel fällt aus'],
+   p:['Sobald der Aufwind das Gewicht nicht mehr tragen kann, fällt das Korn. Grosse Körner fallen dicht neben dem Aufwind, kleine trägt der Wind weiter weg. Im Modell erreicht der Hagel am Boden bis 7 cm.'],
+   li:['Körner unter 2,5 cm fallen mit etwa 15 bis 40 km/h','Körner von 5 bis 10 cm fallen mit etwa 70 bis 115 km/h, noch grössere wohl mit über 160 km/h','In den USA gilt Hagel ab 2,5 cm als Unwetter; Hagel ab 5 cm kommt vor allem aus Superzellen','Das grösste in den USA gemessene Korn fiel 2010 in Vivian, South Dakota: 20 cm und 0,88 kg'],
+   m:'Je stärker der Aufwind, desto grösser der Hagel. Superzellen bringen den grössten.'},
+  {h:'Wo Hagel fällt',v:'sup',tl:75,look:['Hagel','Hagel auch unter dem Amboss'],
+   p:['In der Superzelle fällt der Hagel meist im vorderseitigen Abwind (FFD), gleich neben dem Aufwind. Aber der Wind in der Höhe trägt Hagel auch in den Amboss hinaus: Er kann weit vom Kern und sogar in klarer Luft neben dem Gewitter fallen.'],
+   li:['Nie unter dem Amboss durchfliegen','Hagel in klarer Luft ist für das Auge und oft auch für das Radar unsichtbar','Die Superzelle zieht weiter und hinterlässt am Boden einen Hagelstrich'],
+   m:'Hagel fällt nicht nur aus dem Kern: Auch der Amboss und die klare Luft daneben sind gefährlich.'},
+  {h:'Hagel im Radar',v:'sup-radar',tl:75,on:['strk'],look:['Kern über 60 dBZ','Hagelstrich'],
+   p:['Hagel gibt starke Radarechos. Ein Kern über rund 60 dBZ deutet auf grossen Hagel hin. Im senkrechten Schnitt reicht der starke Kern weit über die Nullgradgrenze hinauf. Wetterradare mit Doppelpolarisation erkennen Hagel direkt an der Form der Echos.'],
+   li:['Hagelstriche reichen von wenigen Hektaren bis zu Flächen von 16 km Breite und 160 km Länge','Das Bordradar sieht nasse Körner besser als trockene: Trockener Hagel kann schwächer erscheinen, als er ist','Hinter starkem Niederschlag wird das Signal abgeschwächt (Attenuation)'],
+   m:'Ein Kern über 60 dBZ im Radar heisst: grosser Hagel wahrscheinlich, weiträumig umfliegen.'},
+  {h:'Hagel und Flugzeuge',v:'sup-sat',tl:60,look:['Amboss','Overshooting Top'],
+   p:['Hagel gilt neben der Turbulenz als grösste Gefahr im Gewitter. Körner ab rund 1,3 cm können ein Flugzeug in Sekunden erheblich beschädigen: Radom, Frontscheiben, Vorderkanten und Triebwerke. Am 9. Juni 2024 geriet Austrian-Flug OS434 im Sinkflug auf Wien in Hagel; Radom und beide vorderen Cockpitscheiben wurden beschädigt, die Besatzung landete nach einer Luftnotlage sicher. Laut der Airline war die Zelle auf dem Wetterradar nicht zu sehen.'],
+   li:['METAR und TAF: GR für Hagel (ab 5 mm), GS für Graupel und kleinen Hagel; TSGR, +TSGR','SIGMET: zum Beispiel FRQ TSGR oder EMBD TSGR','Am Boden werden Flugzeuge bei Hagelwarnung wenn möglich in Hangars gebracht'],
+   m:'Hagel lässt sich nur durch Abstand vermeiden: mindestens 20 NM, auch zum Amboss.'}],
+ q:[
+  {q:'Welche drei Zutaten braucht Hagel?',o:['Einen starken Aufwind, unterkühltes Wasser und einen Keim','Einen starken Abwind, Schnee und eine Inversion','Nebel, Kaltluft und Windstille','Warme Luft über 0 °C bis zur Wolkenobergrenze'],
+   e:'Der Aufwind hält das Korn in der Wolke, das unterkühlte Wasser friert an ihm fest, und der Keim ist der Anfang.'},
+  {q:'Warum wächst Hagel oberhalb der −40 °C-Grenze nicht mehr?',o:['Dort ist alles Wasser gefroren','Dort gibt es keinen Aufwind mehr','Dort schmilzt das Korn','Dort ist die Luft zu feucht'],
+   e:'Unter −40 °C gibt es keine unterkühlten Tröpfchen mehr, die am Korn festfrieren könnten.'},
+  {q:'Wie entsteht eine Schale aus trübem Eis?',o:['Wenig unterkühltes Wasser friert sofort fest und schliesst Luft ein','Das Korn schmilzt unter der Nullgradgrenze','Staub aus der Grundschicht färbt das Eis','Viel Wasser friert langsam an'],
+   e:'Langsames Gefrieren bei viel Wasser gibt klares Eis, schnelles Gefrieren bei wenig Wasser gibt trübes Eis mit Luftbläschen.'},
+  {q:'Wann fällt ein Hagelkorn aus der Wolke?',o:['Wenn der Aufwind sein Gewicht nicht mehr tragen kann','Sobald es die Nullgradgrenze erreicht','Immer nach genau einem Umlauf','Wenn der Wind am Boden dreht'],
+   e:'Das Korn wächst, bis seine Fallgeschwindigkeit grösser ist als der Aufwind.'},
+  {q:'Wo fällt in einer Superzelle der grösste Hagel?',o:['Dicht neben dem Aufwind, meist im vorderseitigen Abwind (FFD)','Weit hinten an der Flankenlinie','Nur am Ende des Ambosses','In der Einströmkerbe'],
+   e:'Grosse Körner fallen nahe am Aufwind, kleine werden vom Wind weiter weggetragen.'},
+  {q:'Was meldet GR in einem METAR?',o:['Hagel','Graupel','Ein Gewitter mit Regen','Starken Regen'],
+   e:'GR steht für Hagel ab 5 mm, GS für Graupel und kleinen Hagel.'},
+  {q:'Welche Radarreflektivität deutet auf grossen Hagel hin?',o:['Über rund 60 dBZ','Unter 20 dBZ','Genau 30 dBZ','Die Reflektivität sagt nichts über Hagel'],
+   e:'Hagel gibt sehr starke Echos. Ein Kern über rund 60 dBZ ist ein Warnzeichen für grossen Hagel.'},
+  {q:'Warum soll man nicht unter dem Amboss eines Gewitters durchfliegen?',o:['Aus dem Amboss kann Hagel fallen, auch weit vom Kern und in klarer Luft','Unter dem Amboss fällt nie Niederschlag','Der Amboss erzeugt Föhn','Unter dem Amboss ist die Luft immer ruhig'],
+   e:'Der Wind in der Höhe trägt Hagel in den Amboss hinaus. Er kann weit vom Kern fallen.'}]},
+{id:'microburst',k:'microburst',also:['windscherung'],a:'050 09 04 · 050 09 03',min:12,t:'Downburst und Microburst',
+ d:'Ein Fallwind unter einem Gewitter: Entstehung, Grösse, Lebensdauer, nasse und trockene Microbursts, Delta 191.',
+ z:['Entstehung, Grösse und Lebensdauer eines Microbursts beschreiben','Nasse und trockene Microbursts erkennen','Den Wind entlang eines Anflugs durch einen Microburst beschreiben'],
+ st:[
+  {h:'Ein Fallwind unter dem Gewitter',v:'mb',tl:72,look:['Gewitterwolke (Cb)','Abwindsäule'],
+   p:['Ein Downburst ist ein starker Abwind unter einem Schauer oder Gewitter. Regen und Hagel ziehen die Luft mit nach unten, und verdunstender oder schmelzender Niederschlag kühlt sie ab. Die kalte, schwere Luft stürzt zu Boden. Im Modell sinkt die Luft in der Abwindsäule mit bis zu 15 m/s, also rund 3000 ft/min.'],
+   li:['Trockene Luft unter der Wolke verstärkt die Verdunstung und damit den Abwind','Ein Microburst kann unter jedem kräftigen Schauer oder Gewitter entstehen, nicht nur unter einer Superzelle','Die Punkte zeigen die Luftströmung: blau nach unten, orange nach aussen'],
+   m:'Der Abwind entsteht durch Niederschlag: Er reisst die Luft mit und kühlt sie ab.'},
+  {h:'Der Abwind trifft auf den Boden',v:'mb',tl:72,look:['Ausfluss nach allen Seiten','Böenfront'],
+   p:['Am Boden wird der Abwind umgelenkt und strömt nach allen Seiten aus. An der Front des Ausflusses rollt sich die Luft zu einem Ringwirbel ein und bildet eine Böenfront. Wer im Anflug durch einen Microburst fliegt, hat deshalb zuerst Gegenwind, dann Abwind und dann Rückenwind.'],
+   li:['Der Ausfluss ist im Modell rund 4 km gross, die stärksten Winde liegen innerhalb von rund 1 km um das Zentrum','Die Böenfront kann sich weiter ausbreiten als der Regen','Ein Gewitter kann nacheinander mehrere Microbursts bringen'],
+   m:'Ein Microburst ist wie ein Wasserstrahl, der auf den Boden trifft und nach allen Seiten spritzt.'},
+  {h:'Grösse und Lebensdauer',v:'mb-schnitt',tl:72,look:['Abwind','Zunehmender Gegenwind'],
+   p:['Downburst ist der Oberbegriff. Ist der Ausfluss höchstens 4 km gross, heisst er Microburst, sonst Macroburst. Der Abwind selbst ist nur einige hundert bis rund 900 m breit. Ein Microburst lebt meist nur 5 bis 10 Minuten: Nach dem Auftreffen am Boden nimmt der Wind noch etwa 5 Minuten zu, nach 10 bis 20 Minuten ist er meist vorbei.'],
+   li:['Im Zentrum starker Microbursts sinkt die Luft mit über 3000 ft/min','Am Boden sind Böen über 160 km/h möglich','Der Unterschied zwischen Gegen- und Rückenwind beträgt im Mittel rund 45 kt, gemessen wurden fast 100 kt (FAA)'],
+   m:'Klein, kurz und heftig: Ein Microburst kann einen Anflug in wenigen Minuten unmöglich machen und ist kurz danach verschwunden.'},
+  {h:'Nasser Microburst: der Regenfuss',v:'mb-anflug',tl:60,look:['Starkregen','Regenfuss'],
+   p:['Ein nasser Microburst kommt mit Starkregen. Am Boden breitet sich der Regen mit dem Ausfluss nach aussen aus und bildet einen Regenfuss, der sich nach aussen krümmt. So sieht das Gewitter aus der Sicht des Piloten im Anflug aus: Die Regensäule steht mitten auf dem Gleitweg.'],
+   li:['Ein Regenfuss ist ein deutliches Warnzeichen','Nasse Microbursts sind im Wetterradar gut zu sehen','Starkregen allein verschlechtert schon Sicht und Bremswirkung'],
+   m:'Eine Regensäule mit Regenfuss über dem Anflug: nicht hineinfliegen, warten oder ausweichen.'},
+  {h:'Trockener Microburst',v:'mb',tl:72,look:['Gewitterwolke (Cb)','Ausfluss nach allen Seiten'],
+   p:['Ein trockener Microburst fällt aus einer hohen Wolkenbasis über trockener Luft. Der Regen verdunstet unterwegs (Virga) und kühlt die Luft dabei so stark ab, dass sie heftig absinkt. Am Boden kommt kaum Regen an; oft verrät ihn nur ein Staubring.'],
+   li:['Häufig über trockenem Gelände und an heissen Nachmittagen','Das Wetterradar sieht ihn kaum, weil kaum Niederschlag den Boden erreicht','Die reaktive Windscherwarnung im Flugzeug spricht trotzdem an'],
+   m:'Virga unter einer hohen Wolkenbasis und ein Staubring am Boden: Achtung, trockener Microburst.'},
+  {h:'Gegenwind, Abwind, Rückenwind',v:'mb-seite',tl:86,on:['mwv'],look:['Zunehmender Gegenwind','Abwind','Rückenwind'],
+   p:['Die Pfeile zeigen den Wind am Gleitweg: blau Gegenwind, orange Rückenwind. Im Modell nimmt der Gegenwind bis 27 kt zu, im Zentrum sinkt die Luft mit bis zu rund 1700 ft/min, dahinter weht ein Rückenwind von rund 40 kt. Das Flugzeug verliert also fast 70 kt Gegenwind innerhalb von etwa 30 Sekunden.'],
+   li:['Gegenwind: Die Fahrt steigt, das Flugzeug steigt über den Gleitweg','Abwind: Die Sinkrate steigt','Rückenwind: Die Fahrt fällt, der Auftrieb nimmt ab'],
+   m:'Am gefährlichsten ist der Übergang von Gegenwind zu Rückenwind, zusammen mit dem Abwind.'},
+  {h:'Delta 191',v:'mb-seite',tl:93,look:['Ohne Reaktion'],
+   p:['Am 2. August 1985 flog eine Lockheed L-1011 der Delta Air Lines im Endanflug auf Dallas/Fort Worth in einen Microburst unter einem Gewitter. Bei etwa 800 ft geriet sie in den Regen: Der Gegenwind brach zusammen, der Abwind überstieg 30 ft/s, die Fahrt fiel in 10 Sekunden um 44 kt. Sie schlug rund 1,8 km vor der Piste auf. Von 163 Menschen an Bord starben 136, dazu ein Autofahrer.'],
+   li:['Flugzeug A im Modell fliegt ohne Reaktion weiter und schlägt 2 km vor der Piste auf','Danach: Doppler-Wetterradare an 45 Flughäfen, Windscherwarnung an Bord und Pflichttraining für Besatzungen'],
+   m:'Delta 191 hat gezeigt, dass ein Microburst die Leistung eines Verkehrsflugzeugs übersteigen kann.'},
+  {h:'Microburst am Flughafen',v:'mb-flughafen',tl:100,look:['LLWAS-Windmesser','Piste 09'],
+   p:['An grossen Flughäfen messen Windmesser rund um die Pisten (LLWAS, 6 bis 32 Stationen) und Doppler-Wetterradare (TDWR) den Wind. Der Tower meldet eine Windscherung bei 15 bis 29 kt Verlust oder einen Microburst ab 30 kt Verlust, bis 3 NM vor der Piste, zum Beispiel «microburst alert, expect a thirty-five knot loss at three miles final».'],
+   li:['METAR: TS, +TSRA, Böen (G), als Zusatz WS mit der Piste oder WS ALL RWY für Windscherung in den untersten 1600 ft','Meldungen anderer Piloten über Windscherung ernst nehmen','Erkennbar an Starkregen oder Virga, Regenfuss oder Staubring'],
+   m:'Meldet der Tower einen Microburst über dem Anflug, wird nicht angeflogen: warten oder ausweichen.'}],
+ q:[
+  {q:'Wie gross ist der Ausfluss eines Microbursts höchstens?',o:['4 km','400 m','40 km','So gross wie das ganze Gewitter'],
+   e:'Bis 4 km heisst der Downburst Microburst, darüber Macroburst.'},
+  {q:'Was treibt den Abwind eines Microbursts an?',o:['Niederschlag, der die Luft mitreisst und sie durch Verdunsten und Schmelzen abkühlt','Die Erwärmung der Luft unter der Wolke','Die Corioliskraft','Ein Föhn über dem Flughafen'],
+   e:'Die abgekühlte Luft ist schwerer als ihre Umgebung und stürzt zu Boden.'},
+  {q:'Wie lange dauert ein Microburst meistens?',o:['5 bis 10 Minuten','Wenige Sekunden','Mehrere Stunden','Einen ganzen Tag'],
+   e:'Nach dem Auftreffen am Boden nimmt der Wind noch etwa 5 Minuten zu; nach 10 bis 20 Minuten ist er meist vorbei.'},
+  {q:'Woran erkennt man einen trockenen Microburst?',o:['An Virga unter einer hohen Wolkenbasis und einem Staubring am Boden','An Starkregen bis zum Boden','Am Hakenecho im Radar','An dichtem Nebel'],
+   e:'Der Regen verdunstet unterwegs und kühlt die Luft; am Boden kommt kaum Regen an.'},
+  {q:'In welcher Reihenfolge erlebt ein Flugzeug im Anflug durch einen Microburst den Wind?',o:['Gegenwind, Abwind, Rückenwind','Rückenwind, Aufwind, Gegenwind','Nur Abwind','Seitenwind von links, dann von rechts'],
+   e:'Der Ausfluss strömt dem Flugzeug zuerst entgegen, dann kommt der Abwind und auf der anderen Seite der Rückenwind.'},
+  {q:'Wie gross ist der Unterschied zwischen Gegen- und Rückenwind in einem Microburst im Mittel (FAA)?',o:['Rund 45 kt','Rund 5 kt','Über 300 kt','Es gibt keinen Unterschied'],
+   e:'Im Mittel rund 45 kt, gemessen wurden fast 100 kt.'},
+  {q:'Warum sieht das Wetterradar einen trockenen Microburst kaum?',o:['Kaum Niederschlag erreicht den Boden','Er ist zu schnell für das Radar','Er liegt immer über FL300','Das Radar ist im Anflug ausgeschaltet'],
+   e:'Das Radar sieht Niederschlag. Ohne Niederschlag gibt es kaum ein Echo, die reaktive Warnung spricht aber an.'},
+  {q:'Was wurde nach dem Unfall von Delta 191 im Jahr 1985 eingeführt?',o:['Doppler-Wetterradare an Flughäfen, Windscherwarnung an Bord und Pflichttraining','Ein Verbot von Anflügen im Sommer','Längere Pisten an allen Flughäfen','Nichts, Microbursts lassen sich nicht erkennen'],
+   e:'Seitdem sind Microbursts in Anflug und Start viel seltener zur Unfallursache geworden.'}]},
+{id:'windscherung',k:'windscherung',also:['microburst'],a:'050 09 03',min:14,t:'Windscherung im Anflug',
+ d:'Drei Anflüge durch denselben Microburst: erkennen, warnen, durchstarten, vermeiden.',
+ z:['Windscherung definieren und ihre Wirkung auf ein Flugzeug beschreiben','Windscherung erkennen und die Warnungen kennen','Das Durchstartverfahren in der Windscherung und die Vorsichtsmassnahmen nennen'],
+ st:[
+  {h:'Was ist Windscherung?',v:'mb-seite',tl:50,on:['mwv'],look:['Zunehmender Gegenwind'],
+   p:['Windscherung ist eine plötzliche Änderung von Windrichtung oder Windgeschwindigkeit auf kurzer Strecke, waagrecht oder senkrecht. Am gefährlichsten ist sie dicht über dem Boden, wo kaum Höhe zum Erholen bleibt. Ursachen sind Gewitter und Microbursts, Fronten, Inversionen mit starkem Wind darüber, Gelände und Gebäude.'],
+   li:['Drei gleiche Flugzeuge fliegen denselben Anflug durch denselben Microburst: A ohne Reaktion, B mit Durchstart bei der Windscherwarnung, C mit frühem Durchstart bei der Vorwarnung','Zweistrahliger Jet, 64 t, Landeklappen und Fahrwerk ausgefahren, 140 kt auf dem 3°-Gleitweg'],
+   m:'Windscherung ist im Anflug und kurz nach dem Start am gefährlichsten.'},
+  {h:'Gegenwind: mehr Fahrt',v:'mb-seite',tl:72,on:['mwv'],look:['Zunehmender Gegenwind','Durchstart bei Windscherwarnung'],
+   p:['Zuerst nimmt der Gegenwind zu. Die Fahrt steigt, im Modell von 140 auf 149 kt, und das Flugzeug steigt über den Gleitweg. Die Versuchung ist gross, jetzt den Schub zu reduzieren. Doch gleich danach fehlen genau dieser Schub und diese Fahrt.'],
+   li:['Eine Zunahme von Gegenwind oder Aufwind erhöht die Leistung kurzzeitig','Eine Zunahme von Rückenwind oder Abwind verringert sie','Im Gewitter folgt auf die Zunahme meist die Abnahme'],
+   m:'Steigt die Fahrt im Anflug unter einem Gewitter plötzlich an: an einen Microburst denken, nicht den Schub ganz wegnehmen.'},
+  {h:'Abwind und Rückenwind',v:'mb-seite',tl:86,on:['mwv'],look:['Abwind','Rückenwind'],
+   p:['Dann kommt der Abwind, und der Gegenwind schlägt in Rückenwind um. Die Fahrt fällt, der Auftrieb nimmt ab, und die Sinkrate steigt. Bei Flugzeug B steigt sie im Modell auf über 2000 ft/min, die Fahrt fällt bis 108 kt.'],
+   li:['Fahrtverlust und Abwind addieren sich','Ein schwerer Jet verkraftet bei einer ungünstigen Begegnung etwa 40 bis 50 kt Windänderung (FAA)','Hier verliert das Flugzeug fast 70 kt Gegenwind'],
+   m:'Ein starker Microburst kann die Leistung eines Verkehrsflugzeugs übersteigen.'},
+  {h:'Windscherung erkennen',v:'mb-anflug',tl:80,look:['Durchstart bei Windscherwarnung'],
+   p:['Unter 1000 ft über Grund gelten nach der FAA diese Abweichungen als Warnzeichen: Fahrt um 15 kt, Vertikalgeschwindigkeit um 500 ft/min, Längsneigung um 5°, ein Punkt Abweichung vom Gleitweg und ein ungewöhnlich lange ungewöhnlich gestellter Schubhebel. Airbus nennt zusätzlich eine Kursänderung um 10°.'],
+   li:['Das sind Richtwerte: Wer eine Windscherung erkennt, startet sofort durch, auch ohne Warnung','Flugzeug B sinkt hier schon mit über 1800 ft/min'],
+   m:'Nicht auf die Warnung warten: Die Werte im Cockpit verraten die Windscherung oft früher.'},
+  {h:'Reaktive Warnung und Durchstart',v:'mb-seite',tl:82,look:['Durchstart bei Windscherwarnung','WINDSHEAR WINDSHEAR WINDSHEAR'],
+   p:['Bei Flugzeug B erkennt der Bordrechner die Windscherung aus Fahrt, Beschleunigung und Lage: dreimal «WINDSHEAR», rot auf dem PFD. Im Modell kommt die Warnung bei 640 ft. 3 Sekunden später fliegt die Besatzung das Durchstartmanöver.'],
+   li:['Sofort Startschub (TOGA)','Längsneigung zügig auf 15° oder der Windscherführung des Flight Directors folgen; obere Grenze ist das zeitweise Rütteln des Stick Shakers','Flügel waagrecht, Klappen und Fahrwerk nicht verändern','Nicht versuchen zu landen; Autopilot und Autothrust nicht einschalten, wenn sie nicht schon laufen'],
+   m:'Bei «WINDSHEAR» gilt: Schub voll, Nase hoch, Konfiguration lassen, nicht landen.'},
+  {h:'Knapp über dem Boden',v:'mb-seite',tl:100,look:['Durchstart bei Windscherwarnung','Ohne Reaktion'],
+   p:['Flugzeug B geht trotz Durchstart noch bis 218 ft über Grund hinunter, bevor es zu steigen beginnt. Flugzeug A, ohne Reaktion, schlägt 2 km vor der Piste auf. Die reaktive Warnung kam spät, weil das Flugzeug schon in der Windscherung steckte.'],
+   li:['Jede Sekunde zählt: Mit einer Reaktionszeit von 3 Sekunden bleibt wenig Reserve','Erst wenn das Flugzeug sicher steigt, wird die Längsneigung langsam zurückgenommen'],
+   m:'Die reaktive Warnung rettet, aber knapp. Besser ist es, gar nicht hineinzufliegen.'},
+  {h:'Vorhersage-Warnung: früh durchstarten',v:'mb',tl:32,look:['Früher Durchstart bei Vorwarnung','GO AROUND, WINDSHEAR AHEAD'],
+   p:['Flugzeug C hat eine Vorhersage-Windscherwarnung (PWS) im Wetterradar. Sie blickt bis 5 NM voraus und warnt im Anflug unterhalb von 1500 ft, wenn die Windscherung bis 1,5 NM voraus liegt: «GO AROUND, WINDSHEAR AHEAD». Im Modell kommt die Warnung bei 1120 ft, C startet durch und kommt nie tiefer als 1070 ft.'],
+   li:['Vorsichtshalber warnt PWS mit «MONITOR RADAR DISPLAY»','PWS braucht Niederschlag: Einen trockenen Microburst sieht sie kaum, die reaktive Warnung schon','Airbus: Die Vorwarnung kommt etwa eine Minute im Voraus'],
+   m:'Ein früher Durchstart ist ein normaler Durchstart, kein Notmanöver.'},
+  {h:'Vermeiden ist am besten',v:'mb-flughafen',tl:100,look:['LLWAS-Windmesser','Piste 09'],
+   p:['Die beste Abwehr ist, der Windscherung ganz auszuweichen (FAA). Steht ein Gewitter oder ein starker Schauer über dem Anflug, wird gewartet oder ausgewichen. Der Tower meldet Warnungen von LLWAS und Doppler-Wetterradar.'],
+   li:['Für den Start bei möglicher Windscherung: voller Startschub und die längste geeignete Piste','Im Anflug spätestens ab 1000 ft stabilisiert','Die Anfluggeschwindigkeit darf um höchstens 20 kt erhöht werden; das verlängert aber die Landestrecke um bis zu 25 % (FAA)','Die Verfahren des Herstellers und des Betreibers gehen vor'],
+   m:'Windscherung über dem Flughafen: nicht starten, nicht landen, warten.'}],
+ q:[
+  {q:'Was ist Windscherung?',o:['Eine Änderung von Windrichtung oder Windgeschwindigkeit auf kurzer Strecke','Ein besonders starker, gleichmässiger Wind','Turbulenz nur in klarer Luft','Der Wind oberhalb von 10 000 ft'],
+   e:'Waagrecht oder senkrecht; am gefährlichsten dicht über dem Boden.'},
+  {q:'Was passiert im Anflug, wenn der Gegenwind plötzlich zunimmt?',o:['Die Fahrt steigt und das Flugzeug kommt über den Gleitweg','Die Fahrt fällt und das Flugzeug sinkt unter den Gleitweg','Nichts, das Flugzeug merkt es nicht','Das Flugzeug giert stark nach links'],
+   e:'Mehr Gegenwind heisst mehr Fahrt und mehr Auftrieb, das Flugzeug steigt über den Gleitweg.'},
+  {q:'Welche Windänderung ist im Endanflug besonders gefährlich?',o:['Gegenwind, der in Rückenwind übergeht, zusammen mit Abwind','Rückenwind, der in Gegenwind übergeht','Ein gleichmässiger Gegenwind','Ein schwacher Seitenwind'],
+   e:'Fahrt und Auftrieb fallen, und der Abwind drückt das Flugzeug zusätzlich nach unten.'},
+  {q:'Welche Abweichung gilt nach der FAA unter 1000 ft als Warnzeichen für Windscherung?',o:['Eine Fahrtänderung um 15 kt','Eine Fahrtänderung um 2 kt','Eine Kursänderung um 1°','Eine Sinkrate von genau 700 ft/min'],
+   e:'Dazu Vertikalgeschwindigkeit um 500 ft/min, Längsneigung um 5° und ein Punkt Abweichung vom Gleitweg.'},
+  {q:'Was ist bei einer Windscherwarnung im Endanflug zu tun?',o:['Sofort Startschub, Längsneigung auf 15° und die Konfiguration nicht verändern','Schub reduzieren und die Fahrt abbauen','Sofort Klappen und Fahrwerk einfahren','Weiter anfliegen und landen'],
+   e:'Schub voll, Nase hoch bis höchstens zum zeitweisen Rütteln des Stick Shakers, Klappen und Fahrwerk lassen.'},
+  {q:'Was ist beim Durchstart in der Windscherung die obere Grenze der Längsneigung?',o:['Das zeitweise Rütteln des Stick Shakers','Immer genau 5°','Die höchstzulässige Geschwindigkeit','Es gibt keine Grenze'],
+   e:'Der Stick Shaker zeigt, dass der Flügel nahe am Strömungsabriss ist.'},
+  {q:'Was zeigt die Vorhersage-Windscherwarnung (PWS) an?',o:['Windscherung bis 5 NM voraus, erkannt vom Wetterradar im Niederschlag','Windscherung, in der das Flugzeug schon steckt','Den Wind am Boden','Nur trockene Microbursts'],
+   e:'PWS blickt voraus und warnt vor dem Hineinfliegen; dafür braucht das Radar Niederschlag.'},
+  {q:'Was hilft beim Start bei möglicher Windscherung?',o:['Voller Startschub und die längste geeignete Piste','Reduzierter Startschub, um die Triebwerke zu schonen','Die kürzeste Piste','Ein Start mit Rückenwind'],
+   e:'Mehr Schub und mehr Piste geben Reserve für den Fall, dass das Flugzeug in eine Windscherung gerät.'}]},
+{id:'gewitterfliegen',k:'gewitterfliegen',also:['superzelle','hagel'],a:'050 09 04',min:12,t:'Fliegen in der Nähe von Gewittern',
+ d:'Abstand, Amboss, Radar, Böenfronten, Blitz und was zu tun ist, wenn man doch hineingerät.',
+ z:['Die Gefahren eines Gewitters für die Fliegerei nennen','Die Regeln zum Umfliegen von Gewittern anwenden','Das Verhalten in einem Gewitter und am Boden beschreiben'],
+ st:[
+  {h:'Was ein Gewitter so gefährlich macht',v:'sup',tl:60,look:['Rotierender Aufwind (Mesozyklone)','Amboss'],
+   p:['Kein Flugzeug ist dafür gebaut, durch ein starkes Gewitter zu fliegen. Turbulenz, Hagel, Blitz, Vereisung und Windscherung können gleichzeitig auftreten, und das Gewitter wirkt weit über die sichtbare Wolke hinaus. Die Regeln der FAA (Advisory Circular 00-24C) sind dafür eine gute Grundlage.'],
+   li:['In einer Superzelle Aufwinde bis 50 m/s und kräftige Abwinde','Hagel im Kern, unter dem Amboss und in klarer Luft daneben','Fallböen und Böenfronten bis weit vor die Zelle'],
+   m:'Bei Gewittern gibt es nur eine sichere Strategie: Abstand.'},
+  {h:'Abstand: 20 NM',v:'sup-sat',tl:60,look:['Overshooting Top','Amboss'],
+   p:['Starke Gewitter und Zellen mit intensiven Radarechos werden mit mindestens 20 NM Abstand umflogen. Ein Gebiet, das zu sechs Zehnteln oder mehr mit Gewittern bedeckt ist, wird ganz umflogen. Gewitter mit Tops ab 35 000 ft sind äusserst gefährlich, ob man das Top sieht oder es im Radar erkennt.'],
+   li:['Overshooting Tops zeigen einen besonders starken Aufwind','Wer 20 NM Abstand hält, braucht zwischen zwei starken Zellen mindestens 40 NM Platz','Nicht starten oder landen, wenn ein Gewitter auf den Flughafen zukommt'],
+   m:'20 NM Abstand zu starken Zellen, das ganze Gebiet umfliegen, wenn es zu sechs Zehnteln bedeckt ist.'},
+  {h:'Nicht unter den Amboss',v:'sup',tl:75,look:['Hagel auch unter dem Amboss','Mammatus'],
+   p:['Unter dem Amboss sieht die Luft oft ruhig und klar aus. Doch aus dem Amboss kann Hagel fallen, weit weg vom Kern, und Mammatus zeigen absinkende, turbulente Luft. Auch unter einem Gewitter hindurchzufliegen, selbst wenn man auf der anderen Seite Licht sieht, ist gefährlich.'],
+   li:['Mammatus: beutelförmige Wolken an der Unterseite des Ambosses','Hagel in klarer Luft sieht man nicht kommen','Unter der Wolke drohen Fallböen und Windscherung'],
+   m:'Nie unter dem Amboss und nie unter einem Gewitter durchfliegen.'},
+  {h:'Das Wetterradar',v:'sup-radar',tl:75,look:['Kern über 60 dBZ','Hakenecho'],
+   p:['Das Wetterradar sieht Niederschlag, nicht die Turbulenz. Die Stärke wird in dBZ angegeben: leicht unter 30, mässig 30 bis 40, stark 40 bis 50, extrem über 50. Starker Regen schluckt das Signal (Abschwächung, Attenuation): Dahinter kann eine weitere Zelle verborgen sein, der Radarschatten.'],
+   li:['Steile Übergänge der Echostärke auf kurzer Strecke deuten auf starke Turbulenz hin','Ein Hakenecho zeigt eine Superzelle mit Tornadogefahr','Dem Aussehen eines Gewitters nicht trauen: Es kann stärker sein, als es aussieht'],
+   m:'Radarschatten hinter starkem Regen ist kein freier Weg.'},
+  {h:'Böenfronten und Fallböen',v:'sup',tl:100,on:['sfront'],look:['Böenfront (RFD)','Böenfront (FFD)'],
+   p:['Die kalten Abwinde breiten sich am Boden als Böenfronten aus, oft viele Kilometer vor dem Regen. An der Böenfront springt der Wind, es gibt Windscherung und Turbulenz, oft Staub. Für Start und Landung ist das gefährlich, auch wenn das Gewitter noch weit weg scheint.'],
+   li:['Schwere Turbulenz in Auf- und Abwind, an der Böenfront auch unter und vor der Wolke','Windsprünge an der Böenfront kommen oft vor dem Regen','Fallböen (Downbursts) können überall unter der Zelle auftreten'],
+   m:'Eine Böenfront über dem Flughafen bringt Windscherung, auch wenn es noch nicht regnet.'},
+  {h:'Blitz',v:'sup',tl:60,look:['Overshooting Top'],
+   p:['Ein Blitzschlag kann die Haut des Flugzeugs durchschlagen und Funk und Navigation stören. Ein Blitz in der Nähe kann die Besatzung kurz blenden, den Magnetkompass dauerhaft verfälschen und den Funk auf LF und MF stören. Schwere Unfälle durch Blitzschlag sind aber sehr selten.'],
+   li:['In der Nähe von Gewittern die Cockpitbeleuchtung ganz hell stellen, damit die Blendung kürzer dauert','Lebhafte, häufige Blitze deuten auf ein starkes Gewitter hin','Nach einem Blitzschlag Instrumente und Kompass prüfen'],
+   m:'Häufige, helle Blitze heissen: starkes Gewitter, Abstand vergrössern.'},
+  {h:'Wenn man doch hineingerät',v:'sup-schnitt',tl:60,look:['Rückseitiger Abwind (RFD)'],
+   p:['Wer doch in ein Gewitter gerät, dreht nicht um: Geradeaus ist meist der kürzeste Weg hinaus. Die Lage wird gehalten, nicht die Höhe: Das Flugzeug darf mit den Auf- und Abwinden steigen und sinken. Der Schub wird auf die Turbulenzgeschwindigkeit gesetzt und nicht ständig verändert.'],
+   li:['Höhenhaltung und Geschwindigkeitshaltung des Autopiloten ausschalten','Pitotheizung und Triebwerksenteisung ein','Alle angeschnallt, lose Gegenstände sichern','Den Blick auf den Instrumenten lassen'],
+   m:'Lage halten, nicht die Höhe; geradeaus durch, nicht umdrehen.'},
+  {h:'Am Boden',v:'sup-tornado',tl:75,look:['Tornado','Trümmerwolke'],
+   p:['Auch am Boden ist ein Gewitter eine Gefahr. Bei Blitzgefahr werden Betankung und Abfertigung eingestellt. Hagel und Böenfronten beschädigen abgestellte Flugzeuge, Tornados zerstören sie. Böenfronten bringen Windsprünge und Staub oft schon vor dem Regen.'],
+   li:['Bei Hagel- oder Tornadowarnung Flugzeuge wenn möglich in Hangars bringen','Flugzeuge, die draussen bleiben, gegen den Wind ausrichten und sichern','Start und Landung warten, bis das Gewitter vorbei ist'],
+   m:'Oft ist ein Gewitter über dem Flughafen nach einer halben bis einer Stunde vorbei: Warten ist die sicherste Entscheidung.'}],
+ q:[
+  {q:'Mit welchem Abstand umfliegt man ein starkes Gewitter mindestens (FAA)?',o:['20 NM','2 NM','200 m','Es reicht, nicht in die Wolke zu fliegen'],
+   e:'Hagel, Turbulenz und Fallböen reichen weit über die sichtbare Wolke hinaus.'},
+  {q:'Warum soll man nicht unter dem Amboss eines Gewitters durchfliegen?',o:['Wegen Hagel und Turbulenz','Wegen des Föhns','Weil dort immer Nebel liegt','Weil das Funkgerät ausfällt'],
+   e:'Aus dem Amboss kann Hagel fallen, und Mammatus zeigen turbulente, absinkende Luft.'},
+  {q:'Ab welcher Bedeckung mit Gewittern soll man ein Gebiet ganz umfliegen (FAA)?',o:['Ab sechs Zehnteln','Ab einem Zehntel','Erst ab zehn Zehnteln','Nie, man fliegt zwischen den Zellen durch'],
+   e:'Bei sechs Zehnteln oder mehr bleibt zwischen den Zellen kein sicherer Weg.'},
+  {q:'Was sieht das Wetterradar an Bord?',o:['Niederschlag, nicht die Turbulenz','Die Turbulenz direkt','Die Temperatur der Wolke','Den Wind in der Wolke'],
+   e:'Turbulenz kann es nur indirekt anzeigen, etwa durch starke Echos und starke Änderungen auf kurzer Strecke.'},
+  {q:'Was bedeutet Abschwächung (Attenuation) beim Wetterradar?',o:['Starker Regen schluckt das Signal; dahinter kann eine Zelle verborgen sein','Das Radar wird im Sinkflug schwächer','Hagel verstärkt die Echos','Das Radar sieht nur Zellen über FL300'],
+   e:'Hinter einer starken Zelle erscheint das Radarbild leer, obwohl dort ein Gewitter liegen kann.'},
+  {q:'Was tut man, wenn man trotzdem in ein Gewitter gerät?',o:['Geradeaus weiterfliegen, die Lage halten und nicht umdrehen','Sofort umkehren','Mit dem Autopiloten die Höhe halten','Den Schub ständig nachregeln, um die Höhe zu halten'],
+   e:'Geradeaus ist meist der kürzeste Weg hinaus. Die Höhe darf sich ändern, die Lage nicht.'},
+  {q:'Was kann ein Blitz in der Nähe des Flugzeugs bewirken?',o:['Er kann die Besatzung kurz blenden und den Magnetkompass dauerhaft verfälschen','Nichts, ein Flugzeug merkt Blitze nicht','Er verbessert den Funkempfang auf LF und MF','Er enteist die Tragflächen'],
+   e:'Deshalb in Gewitternähe die Cockpitbeleuchtung ganz hell stellen.'},
+  {q:'Ab welcher Topshöhe gilt ein Gewitter als äusserst gefährlich (FAA)?',o:['Ab 35 000 ft','Ab 5000 ft','Ab 60 000 ft','Die Höhe spielt keine Rolle'],
+   e:'Ob das Top gesehen oder im Radar erkannt wird: Ab 35 000 ft ist das Gewitter äusserst gefährlich.'}]}
 );
 /* ---------- English texts of the lessons (same ids and the same order of steps, questions and options) ---------- */
 enLes({
@@ -646,7 +917,215 @@ superzelle:{t:'Supercell and tornado',
   {q:'What does +FC report in a METAR?',o:['A tornado or waterspout','Dense fog','Freezing drizzle','Heavy hail'],
    e:'FC stands for funnel cloud. +FC reports a well-developed tornado or waterspout.'},
   {q:'By how much should you at least avoid a supercell?',o:['20 NM, from the anvil too','5 NM on the hook echo side','2 NM ahead of the gust front','No distance is needed as long as no tornado is visible'],
-   e:'Hail, extreme turbulence and downbursts reach far beyond the visible core.'}]}
+   e:'Hail, extreme turbulence and downbursts reach far beyond the visible core.'}]},
+hagel:{t:'Hail',
+ d:'How a hailstone grows in the updraught, when it falls out, where it falls and what it does to an aircraft.',
+ z:['State the conditions for hail','Describe the path of a hailstone in a thunderstorm','Recognise hail on radar, in METARs and SIGMETs, and avoid it'],
+ st:[
+  {h:'What hail needs',
+   p:['Hail needs three things: a strong updraught, plenty of supercooled water and an embryo on which the stone can grow. Supercooled means the droplets are colder than 0 °C and still liquid. When they hit something solid, they freeze onto it at once.'],
+   li:['The embryo is a small piece of ice, such as a graupel pellet or a frozen drop, sometimes also snow or dust','In the model the freezing level is at 4.2 km and the −40 °C level at 9.8 km','In between, the cloud is full of supercooled droplets'],
+   m:'No large hail without a strong updraught: the stone must stay in the cloud long enough to grow.'},
+  {h:'The path of a hailstone',
+   p:['The embryo forms at the western edge of the updraught and is carried high over the strong core. In the core itself the updraught is so strong that precipitation has no time to grow (bounded weak echo region, BWER). On the forward side the stone sinks again, re-enters the updraught at its edge and grows fastest there: the updraught is just strong enough to hold the stone for a long time in the layer of supercooled water.'],
+   li:['The arrows show the direction, the balls the size of the stone','Hailstones often make several circuits at the edge of the updraught','The stronger and wider the updraught, the longer the stone stays in the cloud'],
+   m:'Hail grows at the edge of the updraught, where its speed roughly matches the fall speed of the stone.'},
+  {h:'Layers of clear and cloudy ice',
+   p:['Cut a large hailstone in half and you see layers like an onion. Where the stone meets plenty of supercooled water, the water freezes slowly and the ice is clear. Where it meets little water, each droplet freezes at once, air is trapped and the ice turns cloudy.'],
+   li:['Each layer tells where the stone has just been','Above the −40 °C level hail no longer grows, because all water is frozen there','Below the freezing level the stone starts to melt, and small stones arrive as rain'],
+   m:'Supercooled water between 0 °C and −40 °C is the raw material of hail.'},
+  {h:'The hail falls out',
+   p:['As soon as the updraught can no longer carry its weight, the stone falls. Large stones fall close beside the updraught, small ones are carried further away by the wind. In the model the hail reaches 7 cm at the ground.'],
+   li:['Stones under 2.5 cm fall at about 15 to 40 km/h','Stones of 5 to 10 cm fall at about 70 to 115 km/h, and even larger ones probably at more than 160 km/h','In the USA hail of 2.5 cm or more counts as severe; hail of 5 cm and more comes mainly from supercells','The largest stone measured in the USA fell in 2010 in Vivian, South Dakota: 20 cm and 0.88 kg'],
+   m:'The stronger the updraught, the larger the hail. Supercells bring the largest.'},
+  {h:'Where hail falls',
+   p:['In a supercell the hail mostly falls in the forward-flank downdraught (FFD), right next to the updraught. But the wind aloft also carries hail out into the anvil: it can fall far from the core and even in clear air beside the storm.'],
+   li:['Never fly under the anvil','Hail in clear air is invisible to the eye and often to the radar too','The supercell moves on and leaves a hail swath on the ground'],
+   m:'Hail does not only fall from the core: the anvil and the clear air beside it are dangerous too.'},
+  {h:'Hail on radar',
+   p:['Hail gives strong radar echoes. A core above about 60 dBZ points to large hail. In a vertical section the strong core reaches high above the freezing level. Dual-polarisation weather radars detect hail directly from the shape of the echoes.'],
+   li:['Hail swaths range from a few hectares to areas 16 km wide and 160 km long','Airborne radar sees wet stones better than dry ones: dry hail can look weaker than it is','Behind heavy precipitation the signal is attenuated'],
+   m:'A core above 60 dBZ on radar means large hail is likely: avoid it by a wide margin.'},
+  {h:'Hail and aircraft',
+   p:['Hail competes with turbulence as the greatest hazard in a thunderstorm. Stones from about 1.3 cm can damage an aircraft significantly within seconds: radome, windscreens, leading edges and engines. On 9 June 2024 Austrian flight OS434 ran into hail while descending towards Vienna; the radome and both front cockpit windows were damaged, and the crew declared an emergency and landed safely. According to the airline the cell was not visible on the weather radar.'],
+   li:['METAR and TAF: GR for hail (5 mm and more), GS for graupel and small hail; TSGR, +TSGR','SIGMET: for example FRQ TSGR or EMBD TSGR','On the ground aircraft are moved into hangars when hail is forecast, where possible'],
+   m:'Hail can only be avoided by distance: at least 20 NM, from the anvil too.'}],
+ q:[
+  {q:'Which three ingredients does hail need?',o:['A strong updraught, supercooled water and an embryo','A strong downdraught, snow and an inversion','Fog, cold air and calm wind','Warm air above 0 °C up to the cloud top'],
+   e:'The updraught keeps the stone in the cloud, the supercooled water freezes onto it, and the embryo is the start.'},
+  {q:'Why does hail no longer grow above the −40 °C level?',o:['All water is frozen there','There is no updraught there','The stone melts there','The air is too moist there'],
+   e:'Below −40 °C there are no supercooled droplets left to freeze onto the stone.'},
+  {q:'How does a layer of cloudy ice form?',o:['Little supercooled water freezes at once and traps air','The stone melts below the freezing level','Dust from the boundary layer colours the ice','A lot of water freezes slowly'],
+   e:'Slow freezing with plenty of water gives clear ice, fast freezing with little water gives cloudy ice with air bubbles.'},
+  {q:'When does a hailstone fall out of the cloud?',o:['When the updraught can no longer carry its weight','As soon as it reaches the freezing level','Always after exactly one circuit','When the surface wind changes direction'],
+   e:'The stone grows until its fall speed is greater than the updraught.'},
+  {q:'Where does the largest hail fall in a supercell?',o:['Close beside the updraught, mostly in the forward-flank downdraught (FFD)','Far back on the flanking line','Only at the end of the anvil','In the inflow notch'],
+   e:'Large stones fall close to the updraught, small ones are carried further away by the wind.'},
+  {q:'What does GR report in a METAR?',o:['Hail','Graupel','A thunderstorm with rain','Heavy rain'],
+   e:'GR stands for hail of 5 mm and more, GS for graupel and small hail.'},
+  {q:'Which radar reflectivity points to large hail?',o:['Above about 60 dBZ','Below 20 dBZ','Exactly 30 dBZ','Reflectivity says nothing about hail'],
+   e:'Hail gives very strong echoes. A core above about 60 dBZ is a warning sign of large hail.'},
+  {q:'Why should you not fly under the anvil of a thunderstorm?',o:['Hail can fall from the anvil, also far from the core and in clear air','No precipitation ever falls under the anvil','The anvil creates foehn','The air under the anvil is always smooth'],
+   e:'The wind aloft carries hail out into the anvil. It can fall far from the core.'}]},
+microburst:{t:'Downburst and microburst',
+ d:'A downdraught under a thunderstorm: formation, size, lifetime, wet and dry microbursts, Delta 191.',
+ z:['Describe the formation, size and lifetime of a microburst','Recognise wet and dry microbursts','Describe the wind along an approach through a microburst'],
+ st:[
+  {h:'A downdraught under the thunderstorm',
+   p:['A downburst is a strong downdraught under a shower or thunderstorm. Rain and hail drag the air down with them, and evaporating or melting precipitation cools it. The cold, heavy air plunges to the ground. In the model the air in the downdraught column sinks at up to 15 m/s, about 3,000 ft/min.'],
+   li:['Dry air under the cloud increases the evaporation and so the downdraught','A microburst can form under any strong shower or thunderstorm, not only under a supercell','The dots show the air flow: blue downwards, orange outwards'],
+   m:'The downdraught is driven by precipitation: it drags the air down and cools it.'},
+  {h:'The downdraught hits the ground',
+   p:['At the ground the downdraught is deflected and spreads out in all directions. At the front of the outflow the air rolls up into a ring vortex and forms a gust front. An aircraft flying through a microburst on approach therefore meets first a headwind, then a downdraught and then a tailwind.'],
+   li:['In the model the outflow is about 4 km across, and the strongest winds lie within about 1 km of the centre','The gust front can spread further than the rain','A thunderstorm can bring several microbursts one after another'],
+   m:'A microburst is like a jet of water that hits the ground and splashes out in all directions.'},
+  {h:'Size and lifetime',
+   p:['Downburst is the general term. If the outflow is no more than 4 km across, it is called a microburst, otherwise a macroburst. The downdraught itself is only a few hundred to about 900 m wide. A microburst usually lives only 5 to 10 minutes: after hitting the ground the wind keeps increasing for about 5 minutes, and after 10 to 20 minutes it is usually over.'],
+   li:['In the centre of strong microbursts the air sinks at more than 3,000 ft/min','At the ground gusts above 160 km/h are possible','The difference between headwind and tailwind averages about 45 kt, almost 100 kt have been measured (FAA)'],
+   m:'Small, short and violent: a microburst can make an approach impossible within minutes and be gone soon afterwards.'},
+  {h:'Wet microburst: the rain foot',
+   p:['A wet microburst comes with heavy rain. At the ground the rain spreads outwards with the outflow and forms a rain foot that curls outwards. This is how the storm looks from the pilot’s seat on approach: the rain shaft stands right on the glide path.'],
+   li:['A rain foot is a clear warning sign','Wet microbursts show up well on weather radar','Heavy rain on its own already reduces visibility and braking action'],
+   m:'A rain shaft with a rain foot over the approach: do not fly into it, wait or divert.'},
+  {h:'Dry microburst',
+   p:['A dry microburst falls from a high cloud base over dry air. The rain evaporates on the way down (virga) and cools the air so strongly that it sinks violently. Hardly any rain reaches the ground; often only a ring of dust gives it away.'],
+   li:['Frequent over dry terrain and on hot afternoons','Weather radar hardly sees it, because hardly any precipitation reaches the ground','The reactive windshear warning in the aircraft still responds'],
+   m:'Virga under a high cloud base and a ring of dust on the ground: watch out for a dry microburst.'},
+  {h:'Headwind, downdraught, tailwind',
+   p:['The arrows show the wind on the glide path: blue headwind, orange tailwind. In the model the headwind increases to 27 kt, in the centre the air sinks at up to about 1,700 ft/min, and beyond it a tailwind of about 40 kt blows. The aircraft thus loses almost 70 kt of headwind within about 30 seconds.'],
+   li:['Headwind: the airspeed rises and the aircraft climbs above the glide path','Downdraught: the rate of descent increases','Tailwind: the airspeed falls and lift decreases'],
+   m:'The most dangerous part is the change from headwind to tailwind, together with the downdraught.'},
+  {h:'Delta 191',
+   p:['On 2 August 1985 a Delta Air Lines Lockheed L-1011 on final approach to Dallas/Fort Worth flew into a microburst under a thunderstorm. At about 800 ft it entered the rain: the headwind collapsed, the downdraught exceeded 30 ft/s and the airspeed fell by 44 kt in 10 seconds. It struck the ground about 1.8 km short of the runway. Of the 163 people on board 136 died, plus the driver of a car.'],
+   li:['Aircraft A in the model carries on without a reaction and strikes the ground 2 km short of the runway','Afterwards: Doppler weather radars at 45 airports, windshear warning systems on board and mandatory crew training'],
+   m:'Delta 191 showed that a microburst can exceed the performance of an airliner.'},
+  {h:'Microbursts at the airport',
+   p:['At large airports anemometers around the runways (LLWAS, 6 to 32 stations) and Doppler weather radars (TDWR) measure the wind. The tower reports wind shear for a loss of 15 to 29 kt or a microburst for a loss of 30 kt or more, up to 3 NM from the runway, for example “microburst alert, expect a thirty-five knot loss at three miles final”.'],
+   li:['METAR: TS, +TSRA, gusts (G), and as a supplement WS with the runway or WS ALL RWY for wind shear in the lowest 1,600 ft','Take reports of wind shear from other pilots seriously','Visible as heavy rain or virga, a rain foot or a ring of dust'],
+   m:'If the tower reports a microburst over the approach, do not continue: wait or divert.'}],
+ q:[
+  {q:'What is the largest size of the outflow of a microburst?',o:['4 km','400 m','40 km','As large as the whole thunderstorm'],
+   e:'Up to 4 km the downburst is called a microburst, beyond that a macroburst.'},
+  {q:'What drives the downdraught of a microburst?',o:['Precipitation that drags the air down and cools it by evaporation and melting','The warming of the air under the cloud','The Coriolis force','A foehn over the airport'],
+   e:'The cooled air is heavier than its surroundings and plunges to the ground.'},
+  {q:'How long does a microburst usually last?',o:['5 to 10 minutes','A few seconds','Several hours','A whole day'],
+   e:'After hitting the ground the wind keeps increasing for about 5 minutes; after 10 to 20 minutes it is usually over.'},
+  {q:'How do you recognise a dry microburst?',o:['By virga under a high cloud base and a ring of dust on the ground','By heavy rain reaching the ground','By a hook echo on radar','By thick fog'],
+   e:'The rain evaporates on the way down and cools the air; hardly any rain reaches the ground.'},
+  {q:'In which order does an aircraft on approach through a microburst meet the wind?',o:['Headwind, downdraught, tailwind','Tailwind, updraught, headwind','Only a downdraught','Crosswind from the left, then from the right'],
+   e:'The outflow first blows towards the aircraft, then comes the downdraught and on the other side the tailwind.'},
+  {q:'What is the average difference between headwind and tailwind in a microburst (FAA)?',o:['About 45 kt','About 5 kt','More than 300 kt','There is no difference'],
+   e:'On average about 45 kt; almost 100 kt have been measured.'},
+  {q:'Why does weather radar hardly see a dry microburst?',o:['Hardly any precipitation reaches the ground','It is too fast for the radar','It always lies above FL300','The radar is switched off on approach'],
+   e:'Radar sees precipitation. Without precipitation there is hardly an echo, but the reactive warning still responds.'},
+  {q:'What was introduced after the Delta 191 accident in 1985?',o:['Doppler weather radars at airports, windshear warning on board and mandatory training','A ban on approaches in summer','Longer runways at all airports','Nothing, microbursts cannot be detected'],
+   e:'Since then microbursts have become a much rarer cause of accidents on approach and take-off.'}]},
+windscherung:{t:'Wind shear on approach',
+ d:'Three approaches through the same microburst: recognise, warn, escape, avoid.',
+ z:['Define wind shear and describe its effect on an aircraft','Recognise wind shear and know the warnings','State the escape manoeuvre in wind shear and the precautions'],
+ st:[
+  {h:'What is wind shear?',
+   p:['Wind shear is a sudden change in wind direction or speed over a short distance, horizontally or vertically. It is most dangerous close to the ground, where there is hardly any height left to recover. Causes are thunderstorms and microbursts, fronts, inversions with a strong wind above, terrain and buildings.'],
+   li:['Three identical aircraft fly the same approach through the same microburst: A without a reaction, B with an escape at the windshear warning, C with an early go-around at the predictive warning','Twin jet, 64 t, flaps and gear down, 140 kt on the 3° glide path'],
+   m:'Wind shear is most dangerous on approach and just after take-off.'},
+  {h:'Headwind: more airspeed',
+   p:['First the headwind increases. The airspeed rises, in the model from 140 to 149 kt, and the aircraft climbs above the glide path. It is tempting to reduce thrust now. But straight afterwards exactly this thrust and airspeed will be missing.'],
+   li:['An increase in headwind or updraught increases performance for a short time','An increase in tailwind or downdraught decreases it','In a thunderstorm the increase is usually followed by the decrease'],
+   m:'If the airspeed suddenly rises on approach under a thunderstorm: think of a microburst and do not take off all the thrust.'},
+  {h:'Downdraught and tailwind',
+   p:['Then comes the downdraught, and the headwind turns into a tailwind. The airspeed falls, lift decreases and the rate of descent increases. For aircraft B it rises to more than 2,000 ft/min in the model, and the airspeed falls to 108 kt.'],
+   li:['Loss of airspeed and the downdraught add up','A heavy jet can cope with about 40 to 50 kt of wind change in an unfavourable encounter (FAA)','Here the aircraft loses almost 70 kt of headwind'],
+   m:'A strong microburst can exceed the performance of an airliner.'},
+  {h:'Recognising wind shear',
+   p:['Below 1,000 ft above the ground the FAA counts these deviations as warning signs: airspeed by 15 kt, vertical speed by 500 ft/min, pitch by 5°, one dot off the glide slope and thrust levers in an unusual position for an unusually long time. Airbus adds a heading change of 10°.'],
+   li:['These are guide values: if you recognise wind shear, escape at once, even without a warning','Aircraft B is already descending at more than 1,800 ft/min here'],
+   m:'Do not wait for the warning: the values in the cockpit often give the wind shear away earlier.'},
+  {h:'Reactive warning and escape',
+   p:['In aircraft B the onboard computer detects the wind shear from airspeed, acceleration and attitude: “WINDSHEAR” three times, red on the PFD. In the model the warning comes at 640 ft. 3 seconds later the crew flies the escape manoeuvre.'],
+   li:['Take-off thrust (TOGA) at once','Pitch up promptly to 15° or follow the flight director’s windshear guidance; the upper limit is intermittent stick shaker','Wings level, do not change flaps or gear','Do not try to land; do not engage the autopilot or autothrust if they are not already engaged'],
+   m:'At “WINDSHEAR”: full thrust, nose up, keep the configuration, do not land.'},
+  {h:'Just above the ground',
+   p:['Despite the escape, aircraft B still sinks to 218 ft above the ground before it starts to climb. Aircraft A, without a reaction, strikes the ground 2 km short of the runway. The reactive warning came late because the aircraft was already in the wind shear.'],
+   li:['Every second counts: with a reaction time of 3 seconds little margin is left','Only once the aircraft is climbing safely is the pitch slowly reduced'],
+   m:'The reactive warning saves the day, but only just. It is better not to fly into it at all.'},
+  {h:'Predictive warning: go around early',
+   p:['Aircraft C has a predictive windshear system (PWS) in its weather radar. It looks up to 5 NM ahead and on approach below 1,500 ft warns when the wind shear lies up to 1.5 NM ahead: “GO AROUND, WINDSHEAR AHEAD”. In the model the warning comes at 1,120 ft, C goes around and never gets lower than 1,070 ft.'],
+   li:['As a caution PWS announces “MONITOR RADAR DISPLAY”','PWS needs precipitation: it hardly sees a dry microburst, but the reactive warning does','Airbus: the predictive warning comes about one minute in advance'],
+   m:'An early go-around is a normal go-around, not an emergency manoeuvre.'},
+  {h:'Avoiding it is best',
+   p:['The best defence is to avoid wind shear altogether (FAA). With a thunderstorm or heavy shower over the approach, wait or divert. The tower passes on warnings from LLWAS and Doppler weather radar.'],
+   li:['For take-off with possible wind shear: full take-off thrust and the longest suitable runway','On approach stabilised by 1,000 ft at the latest','The approach speed may be increased by no more than 20 kt, but this lengthens the landing distance by up to 25 % (FAA)','The manufacturer’s and operator’s procedures take precedence'],
+   m:'Wind shear over the airport: do not take off, do not land, wait.'}],
+ q:[
+  {q:'What is wind shear?',o:['A change in wind direction or speed over a short distance','A particularly strong, steady wind','Turbulence in clear air only','The wind above 10,000 ft'],
+   e:'Horizontal or vertical; most dangerous close to the ground.'},
+  {q:'What happens on approach when the headwind suddenly increases?',o:['The airspeed rises and the aircraft goes above the glide path','The airspeed falls and the aircraft sinks below the glide path','Nothing, the aircraft does not notice it','The aircraft yaws strongly to the left'],
+   e:'More headwind means more airspeed and more lift, so the aircraft climbs above the glide path.'},
+  {q:'Which wind change is particularly dangerous on final approach?',o:['A headwind that turns into a tailwind, together with a downdraught','A tailwind that turns into a headwind','A steady headwind','A light crosswind'],
+   e:'Airspeed and lift fall, and the downdraught pushes the aircraft down as well.'},
+  {q:'According to the FAA, which deviation below 1,000 ft is a warning sign of wind shear?',o:['An airspeed change of 15 kt','An airspeed change of 2 kt','A heading change of 1°','A descent rate of exactly 700 ft/min'],
+   e:'Also a vertical speed change of 500 ft/min, a pitch change of 5° and one dot off the glide slope.'},
+  {q:'What do you do at a windshear warning on final approach?',o:['Take-off thrust at once, pitch to 15° and do not change the configuration','Reduce thrust and let the speed decay','Retract flaps and gear at once','Continue the approach and land'],
+   e:'Full thrust, nose up to at most intermittent stick shaker, keep flaps and gear.'},
+  {q:'What is the upper limit of pitch during an escape manoeuvre in wind shear?',o:['Intermittent stick shaker','Always exactly 5°','The maximum operating speed','There is no limit'],
+   e:'The stick shaker shows that the wing is close to the stall.'},
+  {q:'What does the predictive windshear warning (PWS) show?',o:['Wind shear up to 5 NM ahead, detected by the weather radar in precipitation','Wind shear the aircraft is already in','The surface wind','Dry microbursts only'],
+   e:'PWS looks ahead and warns before the aircraft flies into it; for this the radar needs precipitation.'},
+  {q:'What helps for take-off with possible wind shear?',o:['Full take-off thrust and the longest suitable runway','Reduced take-off thrust to spare the engines','The shortest runway','A take-off with a tailwind'],
+   e:'More thrust and more runway give a margin in case the aircraft meets wind shear.'}]},
+gewitterfliegen:{t:'Flying near thunderstorms',
+ d:'Distance, anvil, radar, gust fronts, lightning and what to do if you get into a storm anyway.',
+ z:['State the hazards of a thunderstorm for aviation','Apply the rules for avoiding thunderstorms','Describe what to do inside a thunderstorm and on the ground'],
+ st:[
+  {h:'What makes a thunderstorm so dangerous',
+   p:['No aircraft is built to fly through a severe thunderstorm. Turbulence, hail, lightning, icing and wind shear can occur at the same time, and a storm reaches far beyond the visible cloud. The FAA rules (Advisory Circular 00-24C) are a good basis.'],
+   li:['In a supercell updraughts of up to 50 m/s and strong downdraughts','Hail in the core, under the anvil and in clear air beside it','Downbursts and gust fronts far ahead of the cell'],
+   m:'With thunderstorms there is only one safe strategy: distance.'},
+  {h:'Distance: 20 NM',
+   p:['Severe thunderstorms and cells with intense radar echoes are avoided by at least 20 NM. An area covered six tenths or more with thunderstorms is avoided altogether. Thunderstorms with tops of 35,000 ft or more are extremely hazardous, whether the top is seen or detected by radar.'],
+   li:['Overshooting tops show a particularly strong updraught','Keeping 20 NM from each cell means at least 40 NM of space between two severe cells','Do not take off or land when a thunderstorm is approaching the airport'],
+   m:'20 NM from severe cells, and avoid the whole area if it is six tenths covered.'},
+  {h:'Not under the anvil',
+   p:['Under the anvil the air often looks calm and clear. But hail can fall from the anvil, far from the core, and mammatus show sinking, turbulent air. Flying under a thunderstorm, even if you can see light on the other side, is dangerous too.'],
+   li:['Mammatus: pouch-shaped clouds on the underside of the anvil','You cannot see hail in clear air coming','Under the cloud downbursts and wind shear threaten'],
+   m:'Never fly under the anvil and never under a thunderstorm.'},
+  {h:'Weather radar',
+   p:['Weather radar sees precipitation, not turbulence. Its strength is given in dBZ: light below 30, moderate 30 to 40, heavy 40 to 50, extreme above 50. Heavy rain absorbs the signal (attenuation): another cell can hide behind it, in the radar shadow.'],
+   li:['Steep changes in echo strength over a short distance point to severe turbulence','A hook echo shows a supercell with a risk of tornadoes','Do not trust the look of a thunderstorm: it can be stronger than it looks'],
+   m:'A radar shadow behind heavy rain is not a clear path.'},
+  {h:'Gust fronts and downbursts',
+   p:['The cold downdraughts spread out at the ground as gust fronts, often many kilometres ahead of the rain. At the gust front the wind jumps, with wind shear and turbulence, often with dust. This is dangerous for take-off and landing, even if the storm still seems far away.'],
+   li:['Severe turbulence in the updraught and downdraught, and at the gust front also under and ahead of the cloud','Wind shifts at the gust front often come before the rain','Downbursts can occur anywhere under the cell'],
+   m:'A gust front over the airport brings wind shear, even if it is not raining yet.'},
+  {h:'Lightning',
+   p:['A lightning strike can puncture the skin of an aircraft and disturb radio and navigation. Nearby lightning can blind the crew for a moment, permanently upset the magnetic compass and disturb radio on LF and MF. Serious accidents due to lightning strikes are very rare, though.'],
+   li:['Near thunderstorms turn the cockpit lights fully up so that the blinding lasts less long','Vivid, frequent lightning points to a severe thunderstorm','After a lightning strike check the instruments and the compass'],
+   m:'Frequent, bright lightning means a severe thunderstorm: increase the distance.'},
+  {h:'If you get into one anyway',
+   p:['If you do get into a thunderstorm, do not turn back: straight ahead is usually the quickest way out. Hold the attitude, not the altitude: let the aircraft rise and sink with the updraughts and downdraughts. Set thrust for the turbulence penetration speed and do not keep changing it.'],
+   li:['Disengage the autopilot’s altitude hold and speed hold','Pitot heat and engine anti-ice on','Everybody strapped in, loose items secured','Keep your eyes on the instruments'],
+   m:'Hold the attitude, not the altitude; straight through, do not turn back.'},
+  {h:'On the ground',
+   p:['A thunderstorm is a hazard on the ground too. When lightning threatens, refuelling and ground handling stop. Hail and gust fronts damage parked aircraft, and tornadoes destroy them. Gust fronts often bring wind shifts and dust before the rain.'],
+   li:['With a hail or tornado warning move aircraft into hangars where possible','Point aircraft that stay outside into the wind and secure them','Wait with take-off and landing until the storm has passed'],
+   m:'A thunderstorm over the airport is often over within half an hour to an hour: waiting is the safest decision.'}],
+ q:[
+  {q:'By how much should you at least avoid a severe thunderstorm (FAA)?',o:['20 NM','2 NM','200 m','It is enough not to fly into the cloud'],
+   e:'Hail, turbulence and downbursts reach far beyond the visible cloud.'},
+  {q:'Why should you not fly under the anvil of a thunderstorm?',o:['Because of hail and turbulence','Because of foehn','Because there is always fog there','Because the radio fails'],
+   e:'Hail can fall from the anvil, and mammatus show turbulent, sinking air.'},
+  {q:'From what thunderstorm coverage should you avoid an area altogether (FAA)?',o:['From six tenths','From one tenth','Only from ten tenths','Never, you fly between the cells'],
+   e:'At six tenths or more there is no safe way between the cells.'},
+  {q:'What does airborne weather radar see?',o:['Precipitation, not turbulence','Turbulence directly','The temperature of the cloud','The wind in the cloud'],
+   e:'It can show turbulence only indirectly, for example through strong echoes and sharp changes over a short distance.'},
+  {q:'What does attenuation mean for weather radar?',o:['Heavy rain absorbs the signal; a cell can hide behind it','The radar becomes weaker in the descent','Hail strengthens the echoes','The radar only sees cells above FL300'],
+   e:'Behind a strong cell the radar picture looks empty, although there can be a thunderstorm there.'},
+  {q:'What do you do if you get into a thunderstorm anyway?',o:['Continue straight ahead, hold the attitude and do not turn back','Turn back at once','Hold the altitude with the autopilot','Keep adjusting thrust to hold the altitude'],
+   e:'Straight ahead is usually the quickest way out. The altitude may change, the attitude may not.'},
+  {q:'What can lightning near the aircraft cause?',o:['It can blind the crew for a moment and permanently upset the magnetic compass','Nothing, an aircraft does not notice lightning','It improves radio reception on LF and MF','It de-ices the wings'],
+   e:'That is why the cockpit lights are turned fully up near thunderstorms.'},
+  {q:'From what top height is a thunderstorm regarded as extremely hazardous (FAA)?',o:['From 35,000 ft','From 5,000 ft','From 60,000 ft','The height does not matter'],
+   e:'Whether the top is seen or detected by radar: from 35,000 ft the thunderstorm is extremely hazardous.'}]}
 });
 function init(){
 const stage=$('#stage'),cv=$('#gl'),labelsEl=$('#labels'),tip=$('#tip'),art=$('#art');
@@ -668,6 +1147,11 @@ const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const DOMAIN=[new THREE.Plane(V3(1,0,0),XW+0.01),new THREE.Plane(V3(-1,0,0),XW+0.01),new THREE.Plane(V3(0,0,1),ZW+0.01),new THREE.Plane(V3(0,0,-1),ZW+0.01)];
 const mBasic=(c,o=1,x={})=>new THREE.MeshBasicMaterial(Object.assign({color:c,transparent:o<1,opacity:o,depthWrite:o>=1,side:THREE.DoubleSide,clippingPlanes:DOMAIN},x));
 const mLam=(c,o=1,x={})=>new THREE.MeshLambertMaterial(Object.assign({color:c,transparent:o<1,opacity:o,depthWrite:o>=1,clippingPlanes:DOMAIN},x));
+/* rain curtain: the map gives the streaks (alpha), RGBA vertex colours fade the curtain, and the surface thins out where it turns away
+   from the view (|n·v|^k), so a cylinder or lathe of rain shows no hard rim. The colour is the emissive one: rain does not need light. */
+const mRain=(map,c,o,k=1)=>{const m=new THREE.MeshLambertMaterial({map,color:'#000',emissive:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide,vertexColors:true,clippingPlanes:DOMAIN});
+  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>\n\t{float nv=clamp(abs(dot(normalize(vNormal),normalize(vViewPosition))),0.0,1.0);gl_FragColor.a*=pow(nv,${k.toFixed(2)});}`);};
+  m.customProgramCacheKey=()=>'rain'+k.toFixed(2);return m;};
 const mLine=(c,o=1)=>new THREE.LineBasicMaterial({color:c,transparent:o<1,opacity:o,depthWrite:o>=1,clippingPlanes:DOMAIN});
 function geoFrom(pos,idx,col,cs){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(col)g.setAttribute('color',new THREE.Float32BufferAttribute(col,cs||3));if(idx)g.setIndex(idx);return g;}
 const pick=[];
@@ -858,7 +1342,7 @@ function viewCam(V){
   let t,p;
   if(V.sec){/* on small stages the title block covers a good part of the top: keep the section below it */
     const H=stage.clientHeight,fi=H?clamp(topInset()/H,0,0.3):0,f=fi<0.12?0:fi;
-    const S=secSeg(),len=S.s1-S.s0,tn=Math.tan(camera.fov*Math.PI/360),ph=SCE[SCN].top*EX,dH=ph*(f?1.12:camera.aspect<1?1.6:1.3)/(2*tn*(1-f)),dW=(len/2+1.2)/(tn*camera.aspect);
+    const S=secSeg(),len=S.s1-S.s0,tn=Math.tan(camera.fov*Math.PI/360),ph=(V.secTop||SCE[SCN].top)*EX,dH=ph*(f?1.12:camera.aspect<1?1.6:1.3)/(2*tn*(1-f)),dW=(len/2+1.2)/(tn*camera.aspect);
     let d=Math.max(dH,dW),sm=(S.s0+S.s1)/2;
     sec.sl=null;if(dW>dH*(f?1.2:1.7)){d=dH*(f?1:1.15)*(V.zoom||1);const hw=tn*camera.aspect*d;sm=clamp((V.c[0]-S.ox)*S.r[0]+(V.c[2]-S.oz)*S.r[1]+(V.sh||0),S.s0+hw-0.6,S.s1-hw+0.6);sec.sl=Math.max(S.s0,sm-hw*0.86);}placeScale();
     /* the timeline, the lesson bar and the views row cover the bottom of the stage: centre the section in the band above them, the ground always visible */
@@ -894,8 +1378,9 @@ function updLabels(){
   for(const o of list){
     if(!o.vis){o.el.style.display='';o.vis=true;}
     if(!o.w){o.w=o.el.offsetWidth;o.h=o.el.offsetHeight;}
-    const x=clamp(o.an==='l'?o.sx+4:o.sx-o.w/2,4,W-o.w-4),y=o.an==='l'?o.sy-o.h/2:o.sy-o.h-4;
-    let hit=false;for(const q of placed)if(x<q[2]+3&&x+o.w>q[0]-3&&y<q[3]+2&&y+o.h>q[1]-2){hit=true;break;}
+    const x=clamp(o.an==='l'?o.sx+4:o.sx-o.w/2,4,W-o.w-4),y=o.an==='l'?o.sy-o.h/2:o.an==='b'?o.sy+4:o.sy-o.h-4;
+    /* a label that would stick out above or below the stage is hidden rather than cut */
+    let hit=y<2||y+o.h>Hh-2;if(!hit)for(const q of placed)if(x<q[2]+3&&x+o.w>q[0]-3&&y<q[3]+2&&y+o.h>q[1]-2){hit=true;break;}
     if(hit){o.el.style.display='none';o.vis=false;continue;}
     placed.push([x,y,x+o.w,y+o.h]);o.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
   }
@@ -1146,10 +1631,11 @@ function setScene(id){
 }
 
 /* ---------- timeline ---------- */
-/* tl = {t0, t1, def, rate (units per second), stages:[{t,h,d}], apply(t), cap(t,i) caption, when(t) short time} */
+/* tl = {t0, t1, def, rate (units per second), stages:[{t,h,d}], apply(t), cap(t,i) caption, when(t) short time,
+   still: the clouds do not change with the time, so the cloud volume is not recomputed} */
 const TL={t:0,play:false};
 function tlStage(){const Z=SCE[SCN].tl;if(!Z)return 0;let i=0;Z.stages.forEach((q,k)=>{if(q.t<=TL.t+1e-6)i=k;});return i;}
-function tlSet(t){const S=SCE[SCN],Z=S.tl;if(!Z)return;TL.t=clamp(t,Z.t0,Z.t1);S.tlT=TL.t;Z.apply(TL.t);VOL.dirty=true;cycUI();}
+function tlSet(t){const S=SCE[SCN],Z=S.tl;if(!Z)return;TL.t=clamp(t,Z.t0,Z.t1);S.tlT=TL.t;Z.apply(TL.t);if(!Z.still)VOL.dirty=true;cycUI();}
 function tlPlay(on){const Z=SCE[SCN].tl;if(!Z)on=false;if(on&&TL.t>=Z.t1-1e-6)tlSet(Z.t0);TL.play=!!on;VOL.live=!!on;if(Z)cycUI();}
 function tlFrame(dt){if(!TL.play)return;const Z=SCE[SCN].tl;if(!Z){TL.play=false;return;}const n=TL.t+dt*Z.rate;if(n>=Z.t1){tlSet(Z.t1);tlPlay(false);}else tlSet(n);}
 /* value of a keyframe list [[t,v],...] at t, eased between the keys */
@@ -1165,7 +1651,8 @@ function cycUI(){
   if(!on)return;
   if(cycK.dataset.s!==SCN){cycK.dataset.s=SCN;cycK.innerHTML=Z.stages.map(q=>`<i style="left:${((q.t-Z.t0)/(Z.t1-Z.t0)*100).toFixed(2)}%"></i>`).join('');cycR.setAttribute('aria-label',Z.lbl?`${Z.lbl}: ${S.t}`:EN?`Time in the life cycle: ${S.t}`:`Zeitpunkt im Lebenslauf: ${S.t}`);}
   const v=Math.round((TL.t-Z.t0)/(Z.t1-Z.t0)*1000);if(+cycR.value!==v)cycR.value=v;
-  const i=tlStage(),c=Z.cap(TL.t,i);if(cycC.innerHTML!==c)cycC.innerHTML=c;
+  /* a long caption first gets a smaller font (13, 12, 11 px) before the end is cut off */
+  const i=tlStage(),c=Z.cap(TL.t,i);if(cycC.innerHTML!==c){cycC.innerHTML=c;cycC.style.fontSize='';for(const f of [12,11])if(cycC.scrollWidth>cycC.clientWidth+1)cycC.style.fontSize=f+'px';}
   cycR.setAttribute('aria-valuetext',cycC.textContent);
   const pl=TL.play?'1':'0';if(cycP.dataset.p!==pl){cycP.dataset.p=pl;cycP.innerHTML=TL.play?ICO_PAUSE:ICO_PLAY;cycP.setAttribute('aria-label',TL.play?(EN?'Pause':'Anhalten'):(EN?'Play the life cycle':'Lebenslauf abspielen'));}
   if(!art.hidden)art.querySelectorAll('.stg button').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
@@ -1244,14 +1731,15 @@ function mixC(c,a,b,t){c[0]=a[0]+(b[0]-a[0])*t;c[1]=a[1]+(b[1]-a[1])*t;c[2]=a[2]
    rotating updraft (mesocyclone), forward- and rear-flank downdraft (FFD, RFD) with their gust fronts, tornado near the
    tip of the hook echo; cyclic renewal of the mesocyclone along the RFD gust front. */
 {
-Object.assign(LBL_EN,{'Cumulus congestus':'Cumulus congestus','Cumulonimbus':'Cumulonimbus','Rotierender Aufwind (Mesozyklone)':'Rotating updraft (mesocyclone)',
+Object.assign(LBL_EN,{'Cumulus congestus':'Cumulus congestus','Cumulonimbus':'Cumulonimbus','Rotierender Aufwind (Mesozyklone)':'Rotating updraught (mesocyclone)',
  'Overshooting Top':'Overshooting top','Amboss':'Anvil','Mammatus':'Mammatus','Flankenlinie':'Flanking line','Wandwolke':'Wall cloud','Schwanzwolke':'Tail cloud',
  'Regenfreie Basis':'Rain-free base','Biberschwanz':'Beaver tail','Starkregen':'Heavy rain','Hagel':'Hail','Hagel auch unter dem Amboss':'Hail also under the anvil',
  'Klarer Streifen (RFD)':'Clear slot (RFD)','Linksziehende Zelle':'Left-moving storm','Einströmung: warm und feucht':'Inflow: warm and moist',
- 'Rückseitiger Abwind (RFD)':'Rear-flank downdraft (RFD)','Vorderseitiger Abwind (FFD)':'Forward-flank downdraft (FFD)','Ausfluss in den Amboss':'Outflow into the anvil',
+ 'Rückseitiger Abwind (RFD)':'Rear-flank downdraught (RFD)','Vorderseitiger Abwind (FFD)':'Forward-flank downdraught (FFD)','Ausfluss in den Amboss':'Outflow into the anvil',
  'Böenfront (RFD)':'Gust front (RFD)','Böenfront (FFD)':'Gust front (FFD)','Mesozyklone':'Mesocyclone','Hakenecho':'Hook echo','Einströmkerbe':'Inflow notch',
  'Kern über 60 dBZ':'Core above 60 dBZ','Tornadospur':'Tornado track','Hagelstrich':'Hail swath','Neue Mesozyklone':'New mesocyclone','Trümmerwolke':'Debris cloud',
- 'Zugrichtung':'Direction of motion'});
+ 'Zugrichtung':'Direction of motion','Hagelkeim':'Hail embryo','Unterkühltes Wasser: Der Hagel wächst':'Supercooled water: the hail grows',
+ 'Hagel fällt aus':'Hail falls out','0 °C':'0 °C','−40 °C: alles Wasser gefroren':'−40 °C: all water frozen'});
 const KM=2.5,TAU=6.2832,V=0.33;/* storm motion: units per minute towards the east (about 50 km/h) */
 const dirv=b=>[Math.sin(b*Math.PI/180),-Math.cos(b*Math.PI/180)];
 const U=[-4.5,1.2],M0=[-5.1,1.8],M2=[-3.7,3.1],AD=dirv(75),FD=dirv(55),FL=dirv(215);
@@ -1285,6 +1773,23 @@ const efOf=v=>v<138?0:v<179?1:v<219?2:v<267?3:v<323?4:5;
 const h3=(a,b)=>hsh(a*12.9898+0.31,b*78.233+0.17);
 const lean=(y,s)=>[1.1*y/12*s.upd,-0.45*y/12*s.upd];
 
+/* path of one hailstone in the west–east section (x from the updraft in units, height in km): it forms at the western edge,
+   is carried over the strong core, sinks on the forward side, enters the updraft again and grows there in the supercooled water
+   until it is too heavy and falls out close to the updraft. HD: diameter in cm at the control points. */
+const HP=[[-1.6,3.6],[-1.45,5.2],[-0.95,7],[-0.1,8.5],[0.9,9],[1.9,8.3],[2.3,6.8],[2.1,5.3],[1.6,4.5],[1.05,5.4],[0.95,6.8],[1.2,7.8],[1.6,7],[1.75,5],[1.6,2.6],[1.45,0.06]],
+  HD=[[0,0.5],[4,0.7],[8,1],[11,5.5],[12,7],[15,6.5]],H0=4.2,H40=9.8;
+let HGG=null,HGD=null,HGc=null,HGt=null,HGs=null,HGa=[],HGst=null,hgEX=0,hgW=[];
+const hgDia=t=>{const f=t*(HP.length-1);for(let i=0;i<HD.length-1;i++)if(f<=HD[i+1][0])return lerp(HD[i][1],HD[i+1][1],smooth(HD[i][0],HD[i+1][0],f));return HD[HD.length-1][1];};
+/* everything lies flat in the gap between the cut of the cloud volume (sec.c − 0.02) and the section plane (sec.c), in display space:
+   a ribbon for the path, flat stones and flat arrows, so that neither the cut nor the cloud hides them */
+const hgSet=ex=>{const z=U[1]-0.009,w=0.03,N=320,pos=new Float32Array((N+1)*6),idx=[];HGD.scale.y=1/ex;
+  HGc=new THREE.CatmullRomCurve3(HP.map(([x,y])=>V3(U[0]+x,y*ex,z)),false,'centripetal');
+  for(let i=0;i<=N;i++){const u=i/N,p=HGc.getPointAt(u),t=HGc.getTangentAt(u);pos.set([p.x-t.y*w,p.y+t.x*w,z,p.x+t.y*w,p.y-t.x*w,z],i*6);if(i<N)idx.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);}
+  HGt.geometry.dispose();HGt.geometry=geoFrom(pos,idx);
+  const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=V3(1,1,1),P=V3(0,0,0);
+  for(let i=0;i<HGs.count;i++){const u=(i+0.5)/HGs.count,r=0.036+0.019*hgDia(HGc.getUtoTmapping(u));P.copy(HGc.getPointAt(u));P.z=U[1]-0.006;M.compose(P,Q,S.set(r,r,0.003));HGs.setMatrixAt(i,M);}
+  HGs.instanceMatrix.needsUpdate=true;
+  HGa.forEach((a,i)=>{const u=[0.1,0.26,0.42,0.56,0.7,0.9][i],t=HGc.getTangentAt(u);a.position.copy(HGc.getPointAt(u));a.position.z=U[1]-0.007;a.rotation.set(0,0,Math.atan2(-t.x,t.y));});};
 let G=null,GB=null,PU,PO,PA,PM,PB,PF,PC,CUG=[],LB={},tGeo,tMesh,tTex,tSkirt,RC=[],rTex,trkG,RB=[],radC,radI,radT,gfL,gfT,mesoR,lastR=-99,lastRT=0;
 /* ---------- clouds ---------- */
 const updraft=s=>{
@@ -1335,7 +1840,7 @@ const flank=s=>{if(s.flk<0.03)return;
 };
 /* rain and hail as curtains of falling streaks under the storm */
 const RCN=16;
-const precip=s=>{let n=0;const put=(x,z,r,h,o,col)=>{if(n>=RCN)return;const m=RC[n++];m.visible=o>0.02&&Math.abs(x)<XW-r&&Math.abs(z)<ZW-r;m.position.set(x,h/2,z);m.scale.set(r,h,r);m.material.opacity=o;m.material.color.set(col);};
+const precip=s=>{let n=0;const put=(x,z,r,h,o,col)=>{if(n>=RCN)return;const m=RC[n++];m.visible=o>0.02&&Math.abs(x)<XW-r&&Math.abs(z)<ZW-r;m.position.set(x,h/2,z);m.scale.set(r,h,r);m.material.opacity=o;m.material.emissive.set(col);};
   if(s.prc>0.03){const p=s.prc,g=s.t<30?smooth(12,30,s.t):1;
     for(let d=0.4;d<10;d+=1.25){const f=1-d/11;put(U[0]+1.2+FD[0]*d,U[1]-1.1+FD[1]*d,0.75+0.35*f+0.05*d,d<4?3.4:2.8,(0.25+0.4*f)*p*g,'#b4bcc8');}
     if(s.hail>0.1)put(U[0]+1.3,U[1]-1.2,0.8,3.6,0.55*s.hail,'#e6ecf3');}
@@ -1412,12 +1917,13 @@ const tracks=s=>{trkG.position.x=-V*s.t;for(const r of RB){let k=0;while(k<r.T.l
 
 const st=(t,de,en,dde,den)=>({t,h:EN?en:de,d:EN?den:dde});
 const SUP={id:'sup',t:tt('Superzelle','Supercell'),km:KM,top:16,fib:[9,12.5],exr:[0.25,1.2],ex:0.5,v0:'sup',keep:['sgr'],flash:[0,0,0,0],
- layers:[[tt('Superzelle','Supercell'),[['scl',tt('Wolken und Niederschlag','Clouds and precipitation'),tt('Aufwind, Amboss, Wandwolke, Flankenlinie, Regen und Hagel','Updraft, anvil, wall cloud, flanking line, rain and hail'),'superzelle','#e4e9ee',true,true],
+ layers:[[tt('Superzelle','Supercell'),[['scl',tt('Wolken und Niederschlag','Clouds and precipitation'),tt('Aufwind, Amboss, Wandwolke, Flankenlinie, Regen und Hagel','Updraught, anvil, wall cloud, flanking line, rain and hail'),'superzelle','#e4e9ee',true,true],
    ['stor',tt('Tornado','Tornado'),tt('Trichter und Trümmerwolke','Funnel and debris cloud'),'superzelle','#9aa1aa'],
-   ['sflow',tt('Luftströmungen','Air flows'),tt('Einströmung, rotierender Aufwind, RFD und FFD','Inflow, rotating updraft, RFD and FFD'),'superzelle','#ff6b35'],
+   ['sflow',tt('Luftströmungen','Air flows'),tt('Einströmung, rotierender Aufwind, RFD und FFD','Inflow, rotating updraught, RFD and FFD'),'superzelle','#ff6b35'],
    ['sradar',tt('Radarbild','Radar image'),tt('Reflektivität in dBZ mit Hakenecho','Reflectivity in dBZ with hook echo'),'superzelle','#4cd964',false],
-   ['sfront',tt('Böenfronten','Gust fronts'),tt('Abwinde am Boden und Mesozyklone','Downdrafts at the ground and mesocyclone'),'superzelle','#3a86ff',false],
-   ['strk',tt('Spuren am Boden','Tracks on the ground'),tt('Tornadospur und Hagelstrich','Tornado track and hail swath'),'superzelle','#a0522d']]],
+   ['sfront',tt('Böenfronten','Gust fronts'),tt('Abwinde am Boden und Mesozyklone','Downdraughts at the ground and mesocyclone'),'superzelle','#3a86ff',false],
+   ['strk',tt('Spuren am Boden','Tracks on the ground'),tt('Tornadospur und Hagelstrich','Tornado track and hail swath'),'superzelle','#a0522d'],
+   ['shag',tt('Hagelwachstum','Hail growth'),tt('Weg eines Hagelkorns im West–Ost-Schnitt','Path of a hailstone in the west–east section'),'hagel','#78909c',false]]],
   [tt('Grundlage','Basics'),[['sgr',tt('Gelände','Terrain'),tt('Farmland der Great Plains','Farmland of the Great Plains'),'superzelle','#9bbb59'],
    ['ssc',tt('Höhenskala FL und hPa','Altitude scale FL and hPa'),tt('ISA-Flugflächen bis FL450','ISA flight levels up to FL450'),'isa','#e9eef5'],
    ['labels',tt('Beschriftungen','Labels'),tt('Namen und Werte im Modell','Names and values in the model'),null,'#ffffff']]]],
@@ -1425,29 +1931,29 @@ const SUP={id:'sup',t:tt('Superzelle','Supercell'),km:KM,top:16,fib:[9,12.5],exr
   sup:{t:tt('Übersicht','Overview'),c:[U[0]+2.5,4.6,U[1]-0.5],o:[9.5,2,17],topic:'superzelle',show:['scl','stor','sflow','sgr','ssc','labels']},
   'sup-tornado':{t:tt('Wandwolke und Tornado','Wall cloud and tornado'),ex:0.8,c:[M0[0]-0.1,0.5,M0[1]+0.6],o:[1.6,0.2,2.8],topic:'superzelle',show:['scl','stor','strk','sgr','labels']},
   'sup-radar':{t:tt('Radarbild','Radar image'),c:[0,0,0],o:[0,29*K,0.01],fit:0.3,topic:'superzelle',show:['sradar','sfront','stor','strk','sgr','labels']},
-  'sup-schnitt':{t:tt('Schnitt durch den Aufwind','Section through the updraft'),ex:0.5,c:[U[0]+4,7,U[1]],o:[0,1.4,13],sec:['ns',U[1]],topic:'superzelle',show:['scl','sflow','sgr','ssc','labels']},
+  'sup-schnitt':{t:tt('Schnitt durch den Aufwind','Section through the updraught'),ex:0.5,c:[U[0]+4,7,U[1]],o:[0,1.4,13],sec:['ns',U[1]],topic:'superzelle',show:['scl','sflow','shag','sgr','ssc','labels']},
   'sup-sat':{t:tt('Satellitenbild','Satellite view'),c:[0,0,0],o:[0,29*K,0.01],fit:0.3,topic:'superzelle',show:['scl','sgr','labels']}},
- secs:[['ns',tt('West–Ost-Schnitt durch den Aufwind, Blick nach Norden','West–east section through the updraft, looking north')],['we',tt('Nord–Süd-Schnitt durch den Aufwind, Blick nach Westen','North–south section through the updraft, looking west')]],
+ secs:[['ns',tt('West–Ost-Schnitt durch den Aufwind, Blick nach Norden','West–east section through the updraught, looking north')],['we',tt('Nord–Süd-Schnitt durch den Aufwind, Blick nach Westen','North–south section through the updraught, looking west')]],
  secC:m=>m==='ns'?U[1]:U[0],
  shadow:()=>G?[[G,GB]]:[],
  tl:{t0:0,t1:150,def:76,rate:6,
   stages:[
    st(0,'Cumulus','Cumulus','Feuchtwarme Luft am Boden, darüber trockene Luft und starke Windscherung. Ein Cumulus durchbricht die Inversion.','Warm, moist air near the ground, dry air and strong wind shear above. A cumulus breaks through the inversion.'),
-   st(15,'Cumulonimbus','Cumulonimbus','Erster Niederschlag. Der Aufwind kippt die waagrechten Wirbel der Windscherung in die Senkrechte und beginnt zu rotieren.','First precipitation. The updraft tilts the horizontal vortices of the wind shear upright and begins to rotate.'),
+   st(15,'Cumulonimbus','Cumulonimbus','Erster Niederschlag. Der Aufwind kippt die waagrechten Wirbel der Windscherung in die Senkrechte und beginnt zu rotieren.','First precipitation. The updraught tilts the horizontal vortices of the wind shear upright and begins to rotate.'),
    st(25,'Zellteilung','Storm split','Die Zelle teilt sich. Bei nach rechts drehendem Wind wird die rechtsziehende Zelle mit zyklonaler Rotation stärker, die linksziehende stirbt.','The storm splits. With a veering wind the right-moving storm with cyclonic rotation grows stronger and the left mover dies.'),
-   st(40,'Superzelle','Supercell','Rotierender Aufwind (Mesozyklone) bis 50 m/s, Overshooting Top, Amboss und Flankenlinie. Grosser Hagel und Starkregen im vorderseitigen Abwind (FFD).','Rotating updraft (mesocyclone) up to 50 m/s, overshooting top, anvil and flanking line. Large hail and heavy rain in the forward-flank downdraft (FFD).'),
-   st(55,'Wandwolke','Wall cloud','Unter dem Aufwind senkt sich die Basis zur rotierenden Wandwolke: Der Aufwind saugt feuchte, regengekühlte Luft an, die tiefer kondensiert.','Under the updraft the base lowers into a rotating wall cloud: the updraft draws in moist, rain-cooled air that condenses lower down.'),
-   st(63,'Rückseitiger Abwind','Rear-flank downdraft','Der RFD sinkt hinter der Mesozyklone ab und schlingt sich um sie: klarer Streifen und Hakenecho. Die Rotation am Boden verstärkt sich.','The RFD descends behind the mesocyclone and wraps around it: clear slot and hook echo. The rotation near the ground strengthens.'),
+   st(40,'Superzelle','Supercell','Rotierender Aufwind (Mesozyklone) bis 50 m/s, Overshooting Top, Amboss und Flankenlinie. Grosser Hagel und Starkregen im vorderseitigen Abwind (FFD).','Rotating updraught (mesocyclone) up to 50 m/s, overshooting top, anvil and flanking line. Large hail and heavy rain in the forward-flank downdraught (FFD).'),
+   st(55,'Wandwolke','Wall cloud','Unter dem Aufwind senkt sich die Basis zur rotierenden Wandwolke: Der Aufwind saugt feuchte, regengekühlte Luft an, die tiefer kondensiert.','Under the updraught the base lowers into a rotating wall cloud: the updraught draws in moist, rain-cooled air that condenses lower down.'),
+   st(63,'Rückseitiger Abwind','Rear-flank downdraught','Der RFD sinkt hinter der Mesozyklone ab und schlingt sich um sie: klarer Streifen und Hakenecho. Die Rotation am Boden verstärkt sich.','The RFD descends behind the mesocyclone and wraps around it: clear slot and hook echo. The rotation near the ground strengthens.'),
    st(69,'Tornadogenese','Tornadogenesis','Ein Staubwirbel am Boden, ein Trichter senkt sich aus der Wandwolke.','A dust whirl on the ground, a funnel lowers from the wall cloud.'),
    st(75,'Tornado','Tornado','Reifer Tornado am Ende des Hakenechos, etwa 200 m breit, EF3 mit bis 265 km/h. Trümmerwolke am Boden.','Mature tornado at the tip of the hook echo, about 200 m wide, EF3 with up to 265 km/h. Debris cloud at the ground.'),
    st(84,'Seilstadium','Rope stage','Der RFD umschliesst die Mesozyklone (Okklusion). Der Tornado wird dünn und schräg und löst sich auf.','The RFD wraps around the mesocyclone (occlusion). The tornado becomes thin and tilted and dissipates.'),
    st(96,'Zyklische Neubildung','Cyclic renewal','Weiter südöstlich entsteht an der RFD-Böenfront eine neue Mesozyklone, ein zweiter, schwächerer Tornado folgt.','A new mesocyclone forms further south-east on the RFD gust front, followed by a second, weaker tornado.'),
-   st(120,'Abschwächung','Weakening','Kalte Abwinde unterlaufen den Aufwind, die Zufuhr warmer, feuchter Luft bricht ab.','Cold outflow undercuts the updraft and the supply of warm, moist air stops.'),
-   st(150,'Auflösung','Dissipation','Der Aufwind ist zusammengebrochen. Übrig bleiben ein verwaister Amboss und leichter Regen.','The updraft has collapsed. An orphan anvil and light rain remain.')],
+   st(120,'Abschwächung','Weakening','Kalte Abwinde unterlaufen den Aufwind, die Zufuhr warmer, feuchter Luft bricht ab.','Cold outflow undercuts the updraught and the supply of warm, moist air stops.'),
+   st(150,'Auflösung','Dissipation','Der Aufwind ist zusammengebrochen. Übrig bleiben ein verwaister Amboss und leichter Regen.','The updraught has collapsed. An orphan anvil and light rain remain.')],
   apply(t){if(!PU)return;const s=sstate(t);clouds(s);tornado(s);fronts(s);tracks(s);labs(s);
     G.material.map.offset.x=(-XW+V*t-GX0)/GW;if(L.sradar.on)radar(s);else lastR=-99;},
   cap(t,i){const s=S0;let tor='';if(s.ts>0.2)tor=` · ${s.ts<0.35?(EN?'dust whirl':'Staubwirbel'):'Tornado EF'+efOf(s.kmh)}`;
-    return `<b>${Math.round(t)} min · ${SUP.tl.stages[i].h}</b> ${EN?'Updraft':'Aufwind'} ${Math.round(50*s.upd)} m/s${s.hail>0.2?` · ${EN?'hail':'Hagel'} ${fmt(7*s.hail,0)} cm`:''}${tor}`;},
+    return `<b>${Math.round(t)} min · ${SUP.tl.stages[i].h}</b> ${EN?'Updraught':'Aufwind'} ${Math.round(50*s.upd)} m/s${s.hail>0.2?` · ${EN?'hail':'Hagel'} ${fmt(7*s.hail,0)} cm`:''}${tor}`;},
   when:t=>Math.round(t)+' min'},
  build(){
   seed=5151;
@@ -1482,11 +1988,16 @@ const SUP={id:'sup',t:tt('Superzelle','Supercell'),km:KM,top:16,fib:[9,12.5],exr
   /* rain curtains: streaks that fade towards the cloud base */
   {const cv2=document.createElement('canvas');cv2.width=128;cv2.height=128;const x=cv2.getContext('2d');
    for(let i=0;i<160;i++){const px=hsh(i,0.7)*128,a=0.25+0.5*hsh(i,1.9);x.strokeStyle=`rgba(255,255,255,${a})`;x.lineWidth=1+hsh(i,2.3)*1.5;x.beginPath();x.moveTo(px,0);x.lineTo(px-3,128);x.stroke();}
-   x.globalCompositeOperation='destination-in';for(let i=0;i<128;i++){x.fillStyle=`rgba(0,0,0,${0.35+0.65*(0.5+0.5*Math.sin(i/128*TAU*3+1.3*Math.sin(i/128*TAU*7)))})`;x.fillRect(i,0,1,128);}
-   const gr=x.createLinearGradient(0,0,0,128);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(0.25,'rgba(0,0,0,0.85)');gr.addColorStop(0.85,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0.6)');x.fillStyle=gr;x.fillRect(0,0,128,128);
+   /* the column mask goes on its own canvas: destination-in with a small rectangle would clear the rest of the canvas */
+   const mk=document.createElement('canvas');mk.width=128;mk.height=1;const mx=mk.getContext('2d');for(let i=0;i<128;i++){mx.fillStyle=`rgba(0,0,0,${0.35+0.65*(0.5+0.5*Math.sin(i/128*TAU*3+1.3*Math.sin(i/128*TAU*7)))})`;mx.fillRect(i,0,1,1);}
+   x.globalCompositeOperation='destination-in';x.drawImage(mk,0,0,128,128);
+   x.globalCompositeOperation='source-over';
    rTex=new THREE.CanvasTexture(cv2);rTex.wrapS=rTex.wrapT=THREE.RepeatWrapping;rTex.repeat.set(4,2);
-   const geo=new THREE.CylinderGeometry(1,1,1,28,1,true);
-   for(let i=0;i<RCN;i++){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:rTex,color:'#b4bcc8',transparent:true,opacity:0.5,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:DOMAIN}));m.visible=false;m.renderOrder=2;L.scl.g.add(m);tag(m,'superzelle');RC.push(m);}}
+   /* the curtain fades out towards its top (vertex alpha), so the rain comes out of the cloud and not out of a lid */
+   const geo=new THREE.CylinderGeometry(1,1,1,28,10,true),P=geo.attributes.position,C=new Float32Array(P.count*4);
+   for(let i=0;i<P.count;i++){const y=P.getY(i)+0.5;C.set([1,1,1,(1-smooth(0.45,1,y))*(0.55+0.45*smooth(0,0.08,y))],i*4);}
+   geo.setAttribute('color',new THREE.BufferAttribute(C,4));
+   for(let i=0;i<RCN;i++){const m=new THREE.Mesh(geo,mRain(rTex,'#b4bcc8',0.5));m.visible=false;m.renderOrder=2;L.scl.g.add(m);tag(m,'superzelle');RC.push(m);}}
   tSkirt=new THREE.Mesh(new THREE.CylinderGeometry(0.75,1,1,24,1,true),new THREE.MeshBasicMaterial({color:'#8a7563',transparent:true,opacity:0.5,depthWrite:false,side:THREE.DoubleSide,clippingPlanes:DOMAIN}));tSkirt.visible=false;L.stor.g.add(tSkirt);
   /* debris cloud and dust whirl */
   psys('stor',360,L.stor.g,p=>{p.a0=rnd()*TAU;p.rd=rr(0.04,0.5);p.h=rr(0,0.5);p.sp=rr(2,5);},(p,dt)=>{const s=S0;if(s.t<0)return;
@@ -1529,6 +2040,19 @@ const SUP={id:'sup',t:tt('Superzelle','Supercell'),km:KM,top:16,fib:[9,12.5],exr
   trkG=new THREE.Group();L.strk.g.add(trkG);RB=[];
   {const hp=[];for(let t=35;t<=116;t+=1){const s=sstate(t);hp.push([U[0]+1.2+V*t,U[1]-1.1,2.4*s.hail+0.05,t]);}RB.push(ribbon(hp,0.03,'#f4f6f8',0.45));
    for(const [a,b,k] of [[69,91,1],[103,117,2]]){const p=[];for(let t=a;t<=b;t+=0.25){const s=sstate(t);if((k===1?s.tor:s.tor2)<0.2)continue;const x=k===1?s.t1x:s.t2x,z=k===1?s.t1z:s.t2z;p.push([x+V*t,z,0.06+0.12*(k===1?s.tor:s.tor2),t]);}if(p.length>1)RB.push(ribbon(p,0.05,'#6b4226',0.9));}}
+  /* hail growth in the west–east section: zone of supercooled water between 0 °C and −40 °C, the path of one hailstone
+     with growing stones, arrows and one stone that travels along it */
+  {HGG=new THREE.Group();L.shag.g.add(HGG);const z=U[1]-0.012;
+   for(const y of [H0,H40]){const lx=1.1*y/12,l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(U[0]+lx-2.4,y,z),V3(U[0]+lx+2.6,y,z)]),new THREE.LineDashedMaterial({color:'#bfe9ff',dashSize:0.18,gapSize:0.12,clippingPlanes:DOMAIN}));l.computeLineDistances();HGG.add(l);}
+   HGD=new THREE.Group();HGG.add(HGD);
+   HGt=new THREE.Mesh(new THREE.BufferGeometry(),mBasic('#9fdcff'));HGt.frustumCulled=false;HGD.add(HGt);tag(HGt,'hagel');
+   HGs=new THREE.InstancedMesh(new THREE.SphereGeometry(1,16,10),mLam('#f4fbff',1,{emissive:'#6d879b'}),22);HGs.frustumCulled=false;HGD.add(HGs);tag(HGs,'hagel');
+   const ag=geoFrom(new Float32Array([-0.1,-0.11,0,0.1,-0.11,0,0,0.15,0]),[0,1,2]);HGa=[0,1,2,3,4,5].map(()=>{const a=new THREE.Mesh(ag,mBasic('#9fdcff'));HGD.add(a);tag(a,'hagel');return a;});
+   HGst=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),mLam('#ffffff',1,{emissive:'#9cc0d8'}));HGst.frustumCulled=false;HGD.add(HGst);tag(HGst,'hagel');
+   hgEX=EX;hgSet(EX);
+   const hl=(t,x,y,pri,an)=>{const o=addLabel(t,[U[0]+x,y,U[1]-0.012],'shag','hagel',pri,'');o.vf=()=>sec.mode==='ns'&&S0.hail>0.3;if(an)o.an=an;return o;};
+   hl('Hagelkeim',-1.6,3.45,1,'l');hl('Unterkühltes Wasser: Der Hagel wächst',1.68,6.6,1,'l');hl('Hagel fällt aus',1.62,2.2,1,'l');
+   hl('0 °C',2.6+1.1*H0/12,H0,2,'l');hl('−40 °C: alles Wasser gefroren',2.6+1.1*H40/12,H40,2,'l');}
   S0.t=-1;
   /* labels */
   const lab=(k,t,l,pri,vf,cls)=>{const o=addLabel(t,[0,0,0],l,'superzelle',pri,cls||'');o.vf=vf;LB[k]=o;};
@@ -1536,7 +2060,7 @@ const SUP={id:'sup',t:tt('Superzelle','Supercell'),km:KM,top:16,fib:[9,12.5],exr
   lab('ot','Overshooting Top','scl',1,()=>S0.ot>0.4);lab('anv','Amboss','scl',1,()=>S0.ano>0.5);lab('mam','Mammatus','scl',2,()=>S0.ano>0.6&&S0.t>45);
   lab('flk','Flankenlinie','scl',1,()=>S0.flk>0.45);lab('wall','Wandwolke','scl',1,()=>S0.wall>0.45&&S0.ts<0.5);lab('tail','Schwanzwolke','scl',2,()=>S0.wall>0.6);
   lab('base','Regenfreie Basis','scl',2,()=>S0.upd>0.5&&S0.t>30&&S0.wall<0.45);lab('beav','Biberschwanz','scl',2,()=>S0.meso>0.6&&S0.prc>0.5);
-  lab('rain','Starkregen','scl',1,()=>S0.prc>0.4);lab('hail','Hagel','scl',1,()=>S0.hail>0.4);lab('hfar','Hagel auch unter dem Amboss','scl',2,()=>S0.hail>0.5&&S0.ano>0.8);
+  lab('rain','Starkregen','scl',1,()=>S0.prc>0.4);lab('hail','Hagel','scl',1,()=>S0.hail>0.4&&!(sec.mode==='ns'&&L.shag.on));lab('hfar','Hagel auch unter dem Amboss','scl',2,()=>S0.hail>0.5&&S0.ano>0.8);
   lab('slot','Klarer Streifen (RFD)','scl',2,()=>S0.rfd>0.6&&S0.wall>0.5);lab('lm','Linksziehende Zelle','scl',1,()=>S0.lm>0.4);
   lab('tor','Tornado','stor',1,()=>S0.ts>0.2);lab('deb','Trümmerwolke','stor',2,()=>S0.ts>0.55&&S0.tr<0.5);
   lab('in','Einströmung: warm und feucht','sflow',1,()=>S0.upd>0.3);lab('rfd','Rückseitiger Abwind (RFD)','sflow',1,()=>S0.rfd>0.4);
@@ -1548,6 +2072,8 @@ const SUP={id:'sup',t:tt('Superzelle','Supercell'),km:KM,top:16,fib:[9,12.5],exr
  },
  frame(dt,now){
   if(!G||S0.t<0)return;
+  if(HGG){HGG.visible=sec.mode==='ns'&&S0.hail>0.3;if(HGG.visible&&L.shag.on){if(EX!==hgEX){hgEX=EX;hgSet(EX);}
+    const u=anim?(now/1000%14)/14:0.8,r=0.05+0.019*hgDia(HGc.getUtoTmapping(u));HGst.position.copy(HGc.getPointAt(u));HGst.position.z=U[1]-0.004;HGst.scale.set(r,r,0.003);}}
   if(L.sradar.on&&S0.t!==lastR&&(!TL.play||now-lastRT>150)){radar(S0);lastR=S0.t;lastRT=now;}
   if(tMesh.visible&&anim)tTex.offset.x-=dt*1.6;
   if(anim&&rTex)rTex.offset.y+=dt*1.4;
@@ -1562,7 +2088,7 @@ const labs=s=>{const P=(k,x,y,z)=>LB[k].p.set(x,y,z),[lx,lz]=lean(8,s);
   P('cu',U[0],s.top+0.4,U[1]);P('cb',U[0]+lx,s.top+0.4,U[1]+lz);P('ud',U[0]+lx*0.6-1.6,6.5,U[1]+lz*0.6+1.2);P('ot',U[0]+lean(12,s)[0],13.6+0.8*s.ot,U[1]+lean(12,s)[1]);
   P('anv',U[0]+AD[0]*Math.min(12,s.anl*0.6+s.ans),11.9,U[1]+AD[1]*Math.min(12,s.anl*0.6+s.ans));P('mam',U[0]+AD[0]*9,8.8,U[1]+AD[1]*9);
   P('flk',U[0]+FL[0]*6,6.2,U[1]+FL[1]*6);P('wall',s.mx-0.4,0.5,s.mz+0.9);P('tail',s.mx+0.7,0.95,s.mz-2.3);P('base',U[0]-1,1.0,U[1]+1.9);P('beav',U[0]+6,1.7,U[1]-1.1);
-  P('rain',U[0]+1.2+FD[0]*5,2.2,U[1]-1.1+FD[1]*5);P('hail',U[0]+1.4,3.2,U[1]-1.3);P('hfar',U[0]+AD[0]*14,8.4,U[1]+AD[1]*14);P('slot',s.mx-1.7,1.4,s.mz+0.6);P('lm',s.lx,s.lm*9+3,s.lz);
+  P('rain',U[0]+1.2+FD[0]*5,2.2,U[1]-1.1+FD[1]*5);P('hail',U[0]+1.4,3.2,U[1]-1.3);{const hd=Math.min(11,0.85*(s.anl*0.6+s.ans));P('hfar',U[0]+AD[0]*hd,6.2,U[1]+AD[1]*hd);}P('slot',s.mx-1.7,1.4,s.mz+0.6);P('lm',s.lx,s.lm*9+3,s.lz);
   P('tor',s.tx+0.25,0.42,s.tz+0.2);P('deb',s.tx-0.3,0.12,s.tz+0.5);
   P('in',U[0]+7,0.7,U[1]+4.5);P('rfd',U[0]-2.6,4.2,U[1]-0.3);P('ffd',U[0]+3.5,3.6,U[1]-3);P('out',U[0]+AD[0]*7,11.4,U[1]+AD[1]*7);
   P('gfr',s.mx-2.6,0.2,s.mz+4.3);P('gff',s.mx+5.5,0.2,s.mz+0.2);P('meso',s.mx,0.3,s.mz-1.25);
@@ -1572,6 +2098,292 @@ const labs=s=>{const P=(k,x,y,z)=>LB[k].p.set(x,y,z),[lx,lz]=lean(8,s);
   {const o=LB.dir,t=EN?'Direction of motion: east, 50 km/h →':'Zugrichtung: Ost, 50 km/h →';if(o.el.textContent!==t){o.el.textContent=t;o.w=0;}}
 };
 regScene(SUP);
+}
+/* ---------- special scene: a wet microburst on the final approach ---------- */
+/* Frame: x east along the extended centre line of runway 09, z south, 1 unit = 500 m, heights in km. The microburst
+   stands 2.4 km before the threshold. Outflow after Oseguera and Bowles (NASA TM-100632, 1988), downdraught limited to
+   15 m/s aloft. Three aircraft of the same type (twin jet, 64 t, flaps full, gear down, 140 kt) are integrated once with a
+   point-mass model: A keeps thrust and pitch, B flies the escape manoeuvre 3 s after the reactive warning (take-off thrust,
+   pitch 15° up to the stick shaker), C goes around at the predictive warning, 1.5 NM before the shear. B and C level off
+   at 3000 ft. The cloud does not change with time (tl.still), so the cloud volume is computed once. */
+{
+Object.assign(LBL_EN,{'Gewitterwolke (Cb)':'Thunderstorm cloud (Cb)','Regenfuss':'Rain foot','Abwindsäule':'Downdraught column',
+ 'Ausfluss nach allen Seiten':'Outflow in all directions','Böenfront':'Gust front','Zunehmender Gegenwind':'Increasing headwind','Abwind':'Downdraught',
+ 'Rückenwind':'Tailwind','Piste 09':'Runway 09','ILS-Gleitweg 3°':'ILS glide path 3°','LLWAS-Windmesser':'LLWAS anemometer',
+ 'Ohne Reaktion':'No reaction','Durchstart bei Windscherwarnung':'Escape at the windshear warning','Früher Durchstart bei Vorwarnung':'Early go-around at the predictive warning',
+ 'WINDSHEAR WINDSHEAR WINDSHEAR':'WINDSHEAR WINDSHEAR WINDSHEAR','GO AROUND, WINDSHEAR AHEAD':'GO AROUND, WINDSHEAR AHEAD',
+ 'Wolkenbasis 4600 ft':'Cloud base 4,600 ft','1000 ft':'1,000 ft','2000 ft':'2,000 ft','3000 ft':'3,000 ft','4000 ft':'4,000 ft'});
+const MK=0.5,FTM=0.3048,KTM=0.51444,DEG=Math.PI/180,TW=6.2832;
+const MP={lam:0.12,R:750,zs:300,eps:25,W0:15,Rw:650,zw:150,xc:200},RWY={thr:2600,aim:2900,end:5600};
+const ux=m=>m/(1000*MK);
+/* wind of the microburst at x, z (m) and height h (m): o = [east, south, up] in m/s */
+const mbW=(x,z,h,o)=>{const dx=x-MP.xc,r=Math.hypot(dx,z)+1e-3,hh=Math.max(h,0);
+  const u=MP.lam*MP.R*MP.R/(2*r)*(1-Math.exp(-(r*r)/(MP.R*MP.R)))*(Math.exp(-hh/MP.zs)-Math.exp(-hh/MP.eps));
+  o[0]=u*dx/r;o[1]=u*z/r;o[2]=-MP.W0*Math.exp(-(r*r)/(MP.Rw*MP.Rw))*(1-Math.exp(-hh/MP.zw));return o;};
+/* one approach, mode 0: no reaction, 1: escape at the reactive warning, 2: go-around at the predictive warning.
+   Samples every 0.25 s: x (m), height (m), airspeed (kt), vertical speed (ft/min), pitch (°), wind along x (kt, + tailwind),
+   vertical wind (ft/min), flags (1 warning, 2 on the ground) */
+const DT=0.25,NS=601,NV=8;
+const mbFly=mode=>{
+  const m=64000,S=125,rho=1.2,a=5.5,cd0=0.075,k=0.045,amax=15.5*DEG,ass=13*DEG,Tmax=190000,V0=72,x0=-5600,hCap=3000*FTM,tR=3,g=9.81,dt=0.025;
+  const q0=0.5*rho*V0*V0,CL0=m*g/(q0*S)-a*5*DEG,gam0=-3*DEG;
+  let al=5*DEG,T=0;
+  for(let i=0;i<40;i++){const CL=CL0+a*al,D=q0*S*(cd0+k*CL*CL);T=(D+m*g*Math.sin(gam0))/Math.cos(al);al=((m*g*Math.cos(gam0)-T*Math.sin(al))/(q0*S)-CL0)/a;}
+  let x=x0,h=(RWY.aim-x0)*Math.tan(3*DEG),V=V0,gam=gam0,th=al+gam0,Tc=T,Ff=0,tw=-1,te=-1,cap=false,n=0,minH=1e9,tMin=0;
+  const W=[0,0,0],W2=[0,0,0],W3=[0,0,0],O=new Float32Array(NS*NV);
+  for(let st=0;n<NS;st++){const t=st*dt;
+    mbW(x,0,h,W);const wx=W[0],wh=W[2],xd=V*Math.cos(gam)+wx,hd=V*Math.sin(gam)+wh;
+    if(st%10===0){const o=n*NV;O[o]=x;O[o+1]=Math.max(h,0);O[o+2]=V/KTM;O[o+3]=te<0?hd/FTM*60:0;O[o+4]=th/DEG;O[o+5]=te<0?wx/KTM:0;O[o+6]=te<0?wh/FTM*60:0;O[o+7]=(tw>=0&&t>=tw?1:0)+(te>=0?2:0);n++;}
+    if(te>=0)continue;
+    mbW(x+1,0,h,W2);mbW(x,0,h+1,W3);
+    const wxd=(W2[0]-wx)*xd+(W3[0]-wx)*hd,whd=(W2[2]-wh)*xd+(W3[2]-wh)*hd,F=wxd/g-wh/V;Ff+=(F-Ff)*dt;
+    if(tw<0){if(mode===1&&Ff>0.13&&h<1000*FTM)tw=t;if(mode===2&&MP.xc-1000-x<1.5*1852&&h<1500*FTM)tw=t;}
+    const q=0.5*rho*V*V;
+    if(tw>=0&&t>=tw+tR){
+      if(!cap&&h>hCap-60)cap=true;
+      let tg;
+      if(!cap){Tc=Tmax;tg=Math.min(15*DEG,gam+ass);}
+      else{const vs=Math.max(-3,Math.min(8,(hCap-h)/12)),gc=Math.asin(vs/V),CLr=m*g*Math.cos(gc)/(q*S);tg=(CLr-CL0)/a+gc;
+        Tc=Math.max(0.12*Tmax,Math.min(Tmax,q*S*(cd0+k*CLr*CLr)+m*g*Math.sin(gc)+m*(80-V)/6));}
+      th+=Math.max(-2.5*DEG*dt,Math.min(2.5*DEG*dt,tg-th));}
+    const alf=th-gam;let CL=CL0+a*Math.min(alf,amax);if(alf>amax)CL-=2*(alf-amax);
+    const L=q*S*CL,D=q*S*(cd0+k*CL*CL);T+=(Tc-T)*dt/2;
+    const Vd=(T*Math.cos(alf)-D)/m-g*Math.sin(gam)-(wxd*Math.cos(gam)+whd*Math.sin(gam));
+    const gd=(T*Math.sin(alf)+L-m*g*Math.cos(gam))/(m*V)+(wxd*Math.sin(gam)-whd*Math.cos(gam))/V;
+    x+=xd*dt;h+=hd*dt;V+=Vd*dt;gam+=gd*dt;
+    if(h<minH){minH=h;tMin=t;}
+    if(h<=0){h=0;te=t+dt;}}
+  return {tw,te,O,xe:x,minH,tMin};};
+/* a sample of a path at time t (linear between the samples) */
+const smp=(P,t,o)=>{const f=clamp(t/DT,0,NS-1.001),i=Math.floor(f),u=f-i,a=i*NV,b=a+NV;for(let k=0;k<7;k++)o[k]=P.O[a+k]+(P.O[b+k]-P.O[a+k])*u;o[7]=P.O[(u<0.5?a:b)+7];return o;};
+let PA=null;const PS=[[],[],[]];
+const S1={t:-1,twB:999,twC:999,teA:999};
+
+let G=null,GB=null,PC,RL=[],rTex,PL=[],TB=[],AR=null,AW=[],LBm={},exB=0,MS=null;
+const COLS=['#ff5a52','#3fd17f','#4fa3ff'],RS=6,PS0=6.5,Vq=new THREE.Vector3();
+/* ---------- aircraft: a twin jet in metres, true pitch, shown 6.5 times larger ---------- */
+const mkPlane=col=>{
+  const root=new THREE.Group(),g=new THREE.Group();root.add(g);
+  const Wm=mLam('#eef1f5',1,{side:THREE.DoubleSide}),Cm=mLam(col,1,{side:THREE.DoubleSide}),Dm=mLam('#59626d');
+  const add=(geo,mat,x,y,z)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x||0,y||0,z||0);g.add(o);return o;};
+  add(new THREE.CylinderGeometry(2,2,32,14).rotateZ(Math.PI/2),Wm,1,0,0);
+  add(new THREE.SphereGeometry(2,14,10).scale(2.4,1,1),Wm,17,0,0);
+  add(new THREE.ConeGeometry(2,10,14).rotateZ(Math.PI/2),Wm,-20,0.3,0);
+  for(const s of [1,-1]){
+    add(geoFrom([3,-0.9,1.6*s,-4.5,-0.9,1.6*s,-10,-0.2,17.5*s,-7.2,-0.2,17.5*s],[0,1,2,0,2,3]),Wm);
+    add(geoFrom([-17.5,0.8,1*s,-22,0.8,1*s,-25,1.1,6.8*s,-23,1.1,6.8*s],[0,1,2,0,2,3]),Wm);
+    add(new THREE.CylinderGeometry(1.2,1.05,4.8,12).rotateZ(Math.PI/2),Cm,1.2,-2.2,5.8*s);}
+  add(geoFrom([-15.5,1.8,0,-23.5,1.8,0,-26,11,0,-22.3,11,0],[0,1,2,0,2,3]),Cm);
+  g.traverse(o=>{if(o.isMesh)o.geometry.computeVertexNormals();});
+  return {root,g};};
+/* ---------- trails: tubes in display space (y times EX), rebuilt when the height factor changes ---------- */
+const tubeGeo=()=>{const pos=new Float32Array(NS*RS*3),idx=[];
+  for(let i=0;i<NS-1;i++)for(let j=0;j<RS;j++){const a=i*RS+j,b=i*RS+(j+1)%RS;idx.push(a,a+RS,b,b,a+RS,b+RS);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setIndex(idx);return g;};
+const tubeSet=(geo,P,ex,r)=>{const pos=geo.attributes.position.array;
+  for(let i=0;i<NS;i++){const a=Math.max(0,i-1)*NV,b=Math.min(NS-1,i+1)*NV,o=i*NV;
+    let tx=ux(P.O[b])-ux(P.O[a]),ty=(P.O[b+1]-P.O[a+1])/1000*ex;const l=Math.hypot(tx,ty);if(l<1e-6){tx=1;ty=0;}else{tx/=l;ty/=l;}
+    const px=ux(P.O[o]),py=P.O[o+1]/1000*ex+r*0.6;
+    for(let j=0;j<RS;j++){const an=j/RS*TW,c=Math.cos(an)*r,s=Math.sin(an)*r,q=(i*RS+j)*3;pos[q]=px-ty*s;pos[q+1]=py+tx*s;pos[q+2]=c;}}
+  geo.attributes.position.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();};
+/* ---------- wind arrows along the glide path ---------- */
+const ARX=[];for(let x=-5000;x<=2400;x+=400)ARX.push(x);
+const arrowsSet=ex=>{const W=[0,0,0];
+  ARX.forEach((x,i)=>{const h=(RWY.aim-x)*Math.tan(3*DEG),A=AW[i];mbW(x,0,h,W);
+    const dx=W[0]*0.09,dy=W[2]*0.09,l=Math.hypot(dx,dy),px=ux(x),py=h/1000*ex;
+    A.g.position.set(px,py,0);A.g.visible=l>0.12;if(!A.g.visible)return;
+    A.g.quaternion.setFromUnitVectors(V3(0,1,0),V3(dx/l,dy/l,0));A.s.scale.set(1,Math.max(0.01,l-0.24),1);A.s.position.y=(l-0.24)/2;A.h.position.y=l-0.12;
+    const c=W[0]<-1?'#64b5f6':W[0]>1?'#ff8a50':'#e8edf3';A.s.material.color.set(c);A.h.material.color.set(c);});};
+/* ---------- the height scale in feet ---------- */
+const ftScale=(x,z)=>{const g=new THREE.Group(),lab=[],mat=mLam('#f3f6fa');L.msc.g.add(g);
+  const top=1.45,pole=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,top,8),mat);pole.position.set(x,top/2,z);g.add(pole);
+  const tk=[];for(let f=500;f<=4500;f+=500){const km=f*FTM/1000;tk.push(x,km,z,x+(f%1000?0.2:0.42),km,z);}
+  tk.push(x,1.4,z,x+0.42,1.4,z,x,1.4,z,x,1.4,z+0.4);
+  g.add(new THREE.LineSegments(geoFrom(tk),mLine('#ffffff',0.9)));
+  for(const f of [1000,2000,3000,4000]){const o=addLabel(`${f} ft`,[x+0.48,f*FTM/1000,z],'msc','windscherung',f===4000?2:1,'',null,99);o.an='l';o.p0=o.p.clone();lab.push(o);}
+  {const o=addLabel('Wolkenbasis 4600 ft',[x+0.48,1.4,z],'msc','microburst',2,'',null,99);o.an='l';o.p0=o.p.clone();lab.push(o);}
+  return {place(px,pz,Gs){const dx=px==null?0:px-x,dz=pz==null?0:pz-z;g.position.set(dx,0,dz);
+    for(const o of lab){if(Gs)o.p.set(px+Gs.r[0]*0.5,o.p0.y,pz+Gs.r[1]*0.5);else o.p.set(o.p0.x+dx,o.p0.y,o.p0.z+dz);}}};};
+/* ---------- ground: farmland with the airport, drawn once ---------- */
+const paintGround=()=>{
+  const PX=61,CW=2048,CH=1366,cv=document.createElement('canvas');cv.width=CW;cv.height=CH;const c=cv.getContext('2d');
+  const X=m=>(ux(m)+XW)*PX,Z=m=>(ux(m)+ZW)*PX,S=m=>ux(m)*PX;
+  c.fillStyle='#98a273';c.fillRect(0,0,CW,CH);
+  const FC=['#a9a26f','#9aa86a','#8a9c5f','#b5ab7f','#7f9458','#a89a73','#c1b78c','#90a568'],q=S(800);
+  const ox=X(0)%q,oz=Z(0)%q;
+  for(let i=-1;i*q<CW;i++)for(let k=-1;k*q<CH;k++){const r=hsh(i*1.7+3.1,k*2.3+0.7);c.fillStyle=FC[Math.floor(r*FC.length)];const x0=ox+i*q,z0=oz+k*q;c.fillRect(x0,z0,q,q);
+    if(hsh(i*5.1,k*3.7)<0.3){c.fillStyle=hsh(i,k*7)<0.5?'rgba(96,132,70,0.95)':'rgba(124,146,84,0.95)';c.beginPath();c.arc(x0+q/2,z0+q/2,q*0.47,0,TW);c.fill();}
+    else if(hsh(i*2.9,k*6.1)<0.4){c.strokeStyle='rgba(0,0,0,0.07)';c.lineWidth=1;for(let s=3;s<q;s+=5){c.beginPath();c.moveTo(x0+s,z0);c.lineTo(x0+s,z0+q);c.stroke();}}
+    if(hsh(i*7.3,k*1.9)<0.08){c.fillStyle='#46613a';c.fillRect(x0+4,z0+4,9,9);c.fillStyle='#e9e6df';c.fillRect(x0+6,z0+6,4,3);}}
+  c.strokeStyle='rgba(196,190,170,0.75)';c.lineWidth=1.5;c.beginPath();
+  for(let x=ox-q;x<CW;x+=2*q){c.moveTo(x,0);c.lineTo(x,CH);}for(let z=oz-q;z<CH;z+=2*q){c.moveTo(0,z);c.lineTo(CW,z);}c.stroke();
+  /* a creek with trees, a highway and a small town */
+  c.strokeStyle='#4d6b3a';c.lineWidth=12;c.beginPath();for(let z=0;z<=CH;z+=8){const x=X(-5300)+40*Math.sin(z/90)+18*Math.sin(z/31);z?c.lineTo(x,z):c.moveTo(x,z);}c.stroke();
+  c.strokeStyle='#5b7f9e';c.lineWidth=3;c.stroke();
+  c.strokeStyle='#6d6f72';c.lineWidth=6;c.beginPath();c.moveTo(X(-3500),0);c.lineTo(X(-3500),CH);c.stroke();c.strokeStyle='#e8d89a';c.lineWidth=1;c.stroke();
+  {const tx=X(-6600),tz=Z(-3200);for(let i=0;i<70;i++){const x=tx+(hsh(i,1.3)-0.5)*150,z=tz+(hsh(i,2.9)-0.5)*110;c.fillStyle=hsh(i,4.4)<0.5?'#b9b3a7':'#a7a197';c.fillRect(x,z,6+hsh(i,5)*5,5+hsh(i,6)*4);}
+   c.fillStyle='rgba(70,100,60,0.8)';for(let i=0;i<40;i++)c.fillRect(tx+(hsh(i,7)-0.5)*170,tz+(hsh(i,8)-0.5)*130,4,4);}
+  /* wet ground under the rain shaft */
+  {const gr=c.createRadialGradient(X(MP.xc),Z(0),0,X(MP.xc),Z(0),S(1900));gr.addColorStop(0,'rgba(34,44,34,0.42)');gr.addColorStop(0.6,'rgba(34,44,34,0.25)');gr.addColorStop(1,'rgba(34,44,34,0)');c.fillStyle=gr;c.fillRect(0,0,CW,CH);}
+  /* the airport: grass, runway 09/27 (3000 × 45 m), taxiway, apron, terminal, approach lights */
+  c.fillStyle='#a5b884';c.fillRect(X(1900),Z(-1000),X(6400)-X(1900),Z(450)-Z(-1000));
+  c.fillStyle='#3b3f44';c.fillRect(X(RWY.thr),Z(-30),X(RWY.end)-X(RWY.thr),Z(30)-Z(-30));
+  c.fillStyle='#585d62';c.fillRect(X(RWY.thr),Z(-215),X(RWY.end)-X(RWY.thr),S(26));
+  for(const xm of [RWY.thr+150,3600,4600,RWY.end-150])c.fillRect(X(xm)-2,Z(-215),5,Z(0)-Z(-215));
+  c.fillStyle='#8d9196';c.fillRect(X(3500),Z(-620),X(4700)-X(3500),Z(-260)-Z(-620));
+  c.fillStyle='#6a6f76';c.fillRect(X(3600),Z(-760),X(4600)-X(3600),Z(-640)-Z(-760));
+  c.fillStyle='#f4f4f0';for(let xm=RWY.thr+80;xm<RWY.end-40;xm+=110)c.fillRect(X(xm),Z(0)-0.5,4,1.2);
+  c.fillRect(X(RWY.thr)+1,Z(-26),3,Z(26)-Z(-26));c.fillRect(X(RWY.end)-4,Z(-26),3,Z(26)-Z(-26));
+  c.fillStyle='#ffffff';for(let xm=RWY.thr-900;xm<RWY.thr;xm+=30)c.fillRect(X(xm)-1,Z(0)-1,2.4,2.4);
+  for(const xm of [RWY.thr-300,RWY.thr-600])c.fillRect(X(xm)-1,Z(-15),2.4,Z(15)-Z(-15));
+  const tex=new THREE.CanvasTexture(cv);tex.anisotropy=4;return tex;};
+
+const sg=(t,de,en,dde,den)=>({t,h:EN?en:de,d:EN?den:dde});
+const TMP=[[],[],[]],TQ=[],nf=v=>{const s=String(Math.abs(v)),t=EN&&s.length>3?s.slice(0,-3)+','+s.slice(-3):s;return (v<0?'−':'')+t;};
+const MBS={id:'mb',t:tt('Microburst im Anflug','Microburst on approach'),km:MK,top:3.2,fib:[30,31],exr:[2,10],ex:7,v0:'mb',keep:['mgr'],flash:[0,0,0,0],
+ layers:[[tt('Microburst','Microburst'),[['mcl',tt('Gewitterwolke und Regen','Thunderstorm cloud and rain'),tt('Wolkenbasis, Regensäule und Regenfuss','Cloud base, rain shaft and rain foot'),'microburst','#cfd6de',true,true],
+   ['mfl',tt('Luftströmung','Air flow'),tt('Abwind und Ausfluss nach allen Seiten','Downdraught and outflow in all directions'),'microburst','#ff9e40'],
+   ['mwv',tt('Wind am Gleitweg','Wind along the glide path'),tt('Pfeile: blau Gegenwind, orange Rückenwind, nach unten Abwind','Arrows: blue headwind, orange tailwind, pointing down for the downdraught'),'windscherung','#64b5f6',false]]],
+  [tt('Drei Anflüge','Three approaches'),[['mfa',tt('A: ohne Reaktion','A: no reaction'),tt('Schub und Längsneigung bleiben wie im Anflug','Thrust and pitch stay as on the approach'),'windscherung',COLS[0]],
+   ['mfb',tt('B: Durchstart bei Windscherwarnung','B: escape at the windshear warning'),tt('Startschub und 15° Längsneigung 3 s nach der Warnung','Take-off thrust and 15° pitch 3 s after the warning'),'windscherung',COLS[1]],
+   ['mfc',tt('C: früher Durchstart bei Vorwarnung','C: early go-around at the predictive warning'),tt('Durchstart 1,5 NM vor der Scherung','Go-around 1.5 NM before the shear'),'windscherung',COLS[2]]]],
+  [tt('Grundlage','Basics'),[['mgr',tt('Gelände und Flughafen','Terrain and airport'),tt('Piste 09, ILS-Gleitweg, LLWAS-Windmesser','Runway 09, ILS glide path, LLWAS anemometers'),'windscherung','#9bbb59'],
+   ['msc',tt('Höhenskala in Fuss','Height scale in feet'),tt('Höhe über Grund','Height above the ground'),'windscherung','#e9eef5'],
+   ['labels',tt('Beschriftungen','Labels'),tt('Namen und Werte im Modell','Names and values in the model'),null,'#ffffff']]]],
+ views:{
+  mb:{t:tt('Übersicht','Overview'),c:[-1.2,0.42,0.6],o:[-4.5,5.6,19],topic:'microburst',show:['mcl','mfl','mfa','mfb','mfc','mgr','msc','labels']},
+  'mb-seite':{t:tt('Anflug von der Seite','Approach from the side'),c:[-2.2,0.36,0],o:[0,1.1,20],topic:'windscherung',show:['mcl','mfa','mfb','mfc','mwv','mgr','msc','labels']},
+  'mb-anflug':{t:tt('Blick aus dem Anflug','View along the approach'),c:[0.4,0.49,0],o:[-14.5,0.94,3],ex:5,topic:'windscherung',show:['mcl','mfl','mfa','mfb','mfc','mgr','labels']},
+  'mb-schnitt':{t:tt('Schnitt durch den Microburst','Section through the microburst'),c:[-1,0.4,0],o:[0,1,14],sec:['ns',0.3],secTop:1.55,topic:'microburst',show:['mcl','mfl','mfa','mfb','mfc','mwv','mgr','msc','labels']},
+  'mb-flughafen':{t:tt('Flughafen und LLWAS','Airport and LLWAS'),c:[5.8,0,-0.4],o:[-5.5,7.5,9.5],topic:'windscherung',show:['mcl','mfl','mfa','mfb','mfc','mgr','labels']}},
+ secs:[['ns',tt('West–Ost-Schnitt entlang des Anflugs, Blick nach Norden','West–east section along the approach, looking north')]],
+ secC:()=>0.3,secD:6,
+ shadow:()=>G?[[G,GB]]:[],
+ tl:{t0:0,t1:150,def:72,rate:5,still:true,lbl:tt('Zeit im Anflug','Time on the approach'),
+  stages:[
+   sg(0,'Anflug','Approach','Stabilisierter Anflug auf dem ILS-Gleitweg von 3°: 140 kt, 1460 ft über Grund, Landeklappen und Fahrwerk ausgefahren. Vor der Piste steht ein Gewitter mit einer Regensäule über dem Anflug.','Stabilised approach on the 3° ILS glide path: 140 kt, 1,460 ft above the ground, flaps and gear down. Ahead of the runway a thunderstorm stands with a rain shaft over the approach.'),
+   sg(29,'Vorwarnung','Predictive warning','Flugzeug C: Das Wetterradar erkennt die Scherung 1,5 NM voraus und warnt «GO AROUND, WINDSHEAR AHEAD». Die Besatzung startet bei 1120 ft durch. A und B fliegen ohne Vorwarnung weiter.','Aircraft C: the weather radar detects the shear 1.5 NM ahead and warns “GO AROUND, WINDSHEAR AHEAD”. The crew goes around at 1,120 ft. A and B continue without a predictive warning.'),
+   sg(50,'Gegenwind','Headwind','Der Ausfluss weht dem Flugzeug entgegen: Der Gegenwind steigt auf 27 kt, die Fahrt auf 149 kt, und das Flugzeug kommt über den Gleitweg. Jetzt nicht den Schub reduzieren.','The outflow blows against the aircraft: the headwind rises to 27 kt, the airspeed to 149 kt, and the aircraft goes above the glide path. Do not reduce thrust now.'),
+   sg(72,'Abwind','Downdraught','Im Zentrum sinkt die Luft. Der Gegenwind lässt nach, die Sinkrate steigt auf über 1400 ft/min.','In the centre the air sinks. The headwind fades and the rate of descent rises above 1,400 ft/min.'),
+   sg(78,'Windscherwarnung','Windshear warning','Flugzeug B: reaktive Warnung «WINDSHEAR» bei 640 ft. 3 s später Startschub und Längsneigung 15°. Flugzeug A fliegt ohne Reaktion weiter.','Aircraft B: reactive warning “WINDSHEAR” at 640 ft. 3 s later take-off thrust and 15° pitch. Aircraft A continues without a reaction.'),
+   sg(86,'Rückenwind','Tailwind','Hinter dem Zentrum kommt der Rückenwind, die Fahrt fällt auf 108 kt. B hebt die Nase nur so weit, wie der Stick Shaker erlaubt. A sinkt mit über 3000 ft/min.','Behind the centre the tailwind arrives and the airspeed falls to 108 kt. B raises the nose only as far as the stick shaker allows. A sinks at more than 3,000 ft/min.'),
+   sg(93,'Aufschlag','Impact','Flugzeug A, mit unverändertem Schub und unveränderter Längsneigung, schlägt 2 km vor der Piste auf.','Aircraft A, with unchanged thrust and pitch, hits the ground 2 km short of the runway.'),
+   sg(100,'Tiefster Punkt','Lowest point','Flugzeug B geht 218 ft über Grund durch seinen tiefsten Punkt und beginnt zu steigen. Der Rückenwind beträgt hier rund 40 kt.','Aircraft B passes its lowest point at 218 ft above the ground and starts to climb. The tailwind here is about 40 kt.'),
+   sg(112,'Steigflug','Climb-out','B ist aus der Scherung heraus und steigt mit über 3000 ft/min. C hat den Microburst in 2800 ft überflogen und dort trotzdem kurz Höhe verloren.','B is out of the shear and climbs at more than 3,000 ft/min. C crossed the microburst at 2,800 ft and still lost some height there.'),
+   sg(150,'Fehlanflug','Missed approach','Beide Flugzeuge fliegen den Fehlanflug auf 3000 ft. Ein neuer Anflug folgt erst, wenn das Gewitter abgezogen ist.','Both aircraft fly the missed approach to 3,000 ft. A new approach follows only once the storm has moved away.')],
+  apply(t){if(!PA)return;S1.t=t;
+    for(let k=0;k<3;k++){const P=PA[k],s=smp(P,t,TMP[k]),A=PL[k],crash=s[7]>=2;
+      A.root.position.set(ux(s[0]),s[1]/1000+(crash?0.003:0),0);A.g.rotation.set(crash?0.16:0,0,crash?-3*DEG:s[4]*DEG);
+      A.root.visible=k===1||(k===0?t>=S1.twB:t>=S1.twC);
+      const i1=Math.min(NS-1,Math.floor(t/DT)),i0=k===1?0:Math.floor((k===0?S1.twB:S1.twC)/DT),n=Math.max(0,i1-i0);
+      TB[k].geometry.setDrawRange(i0*RS*6,n*RS*6);TB[k].visible=n>0;}
+    labsMb(t);},
+  cap(t,i){const b=smp(PA[1],t,TQ),ft=Math.round(b[1]/FTM/10)*10,vs=Math.round(b[3]/50)*50,w=b[5],wd=b[6];
+    let s=`<b>${Math.round(t)} s · ${MBS.tl.stages[i].h}</b> B: ${Math.round(b[2])} kt · ${nf(ft)} ft · ${vs>0?'+':''}${nf(vs)} ft/min`;
+    const wk=Math.round(Math.abs(w));if(wk>=3)s+=` · ${w<0?tt('Gegenwind','headwind'):tt('Rückenwind','tailwind')} ${wk} kt`;
+    if(wd<-200)s+=` · ${tt('Abwind','downdraught')} ${nf(Math.round(-wd/50)*50)} ft/min`;
+    return s;},
+  when:t=>Math.round(t)+' s'},
+ build(){
+  PA=[mbFly(0),mbFly(1),mbFly(2)];S1.twB=PA[1].tw;S1.twC=PA[2].tw;S1.teA=PA[0].te;
+  seed=7373;
+  /* the thunderstorm cloud: a flat base at 1.4 km, towers up to the top of the model, a few cumulus around */
+  PC=pool(3200,L.mcl.g,'microburst',[1,0],1);PC.begin();
+  for(let i=0;i<560;i++){const a=rnd()*TW,r=Math.sqrt(rnd()),px=-1+Math.cos(a)*r*9.5,pz=Math.sin(a)*r*7.2,e=r;
+    const top=1.72+1.3*(1-e*e)*(0.72+0.28*vn(px*0.35+3,pz*0.35+1))+0.22*vn(px*0.9,pz*0.9),rad=0.85+0.6*rnd();
+    for(let y=1.56;y<top;y+=0.27)PC.add(px,y,pz,rad,0.2,rad*(0.85+0.3*rnd()),0.42+0.58*clamp((y-1.4)/1.7,0,1),rnd()*3);
+    PC.add(px,Math.max(1.6,top),pz,rad*0.8,0.22,rad*0.8,1,0);}
+  for(let i=0;i<40;i++){const a=rnd()*TW,r=rr(2.2,4.2),px=ux(MP.xc)+Math.cos(a)*r,pz=Math.sin(a)*r*0.8;PC.add(px,rr(1.18,1.32),pz,rr(0.35,0.6),0.09,rr(0.3,0.5),0.4,rnd()*3);}
+  for(let i=0;i<16;i++){const px=rr(-XW+1,XW-1),pz=rnd()<0.5?rr(-ZW+1,-7.5):rr(7.5,ZW-1);for(let y=1.6;y<rr(1.9,2.3);y+=0.18)PC.add(px+rr(-0.2,0.2),y,pz,rr(0.4,0.65),0.16,rr(0.4,0.6),0.7,rnd()*3);}
+  PC.end();
+  /* rain shaft with the rain foot: lathes whose streaks bend outwards near the ground */
+  {const cv=document.createElement('canvas');cv.width=128;cv.height=512;const x=cv.getContext('2d');
+   for(let i=0;i<190;i++){const px=hsh(i,0.7)*128,a=0.25+0.5*hsh(i,1.9);x.strokeStyle=`rgba(255,255,255,${a})`;x.lineWidth=1+hsh(i,2.3)*1.5;x.beginPath();x.moveTo(px,0);x.lineTo(px-2,512);x.stroke();}
+   /* the mask goes on its own canvas: destination-in with a small rectangle would clear the rest of the canvas */
+   const mk=document.createElement('canvas');mk.width=128;mk.height=1;const mx=mk.getContext('2d');for(let i=0;i<128;i++){mx.fillStyle=`rgba(0,0,0,${0.4+0.6*(0.5+0.5*Math.sin(i/128*TW*3+1.3*Math.sin(i/128*TW*7)))})`;mx.fillRect(i,0,1,1);}
+   x.globalCompositeOperation='destination-in';x.drawImage(mk,0,0,128,512);x.globalCompositeOperation='source-over';
+   rTex=new THREE.CanvasTexture(cv);rTex.wrapS=rTex.wrapT=THREE.RepeatWrapping;rTex.repeat.set(9,3);
+   for(const [rc,op] of [[0.6,0.75],[0.9,0.55],[1.2,0.4]]){const pts=[];for(let i=0;i<=44;i++){const h=1.42*Math.pow(i/44,1.6);pts.push(new THREE.Vector2(rc*(1+2.3*Math.exp(-h/0.085)),h));}
+     const geo=new THREE.LatheGeometry(pts,40),P=geo.attributes.position,C=new Float32Array(P.count*4);
+     for(let i=0;i<P.count;i++){const h=P.getY(i),r=Math.hypot(P.getX(i),P.getZ(i));C.set([1,1,1,(1-smooth(1.22,1.42,h))*(0.25+0.75*(1-smooth(0.2,1,(r/rc-1)/2.3)))],i*4);}
+     geo.setAttribute('color',new THREE.BufferAttribute(C,4));
+     const m=new THREE.Mesh(geo,mRain(rTex,'#8e99a6',op,0.6));
+     m.position.set(ux(MP.xc),0,0);m.renderOrder=2;L.mcl.g.add(m);tag(m,'microburst',true);RL.push(m);}}
+  /* ground with the airport */
+  {const geo=new THREE.PlaneGeometry(2*XW,2*ZW,140,94).rotateX(-Math.PI/2),n=geo.attributes.position.count;GB=new Float32Array(n*3).fill(1);geo.setAttribute('color',new THREE.BufferAttribute(GB.slice(),3));
+   G=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:paintGround(),vertexColors:true,clippingPlanes:DOMAIN}));L.mgr.g.add(G);tag(G,'windscherung');}
+  sceneBase(L.mgr.g,'#3d3528');
+  {const add=(geo,col,x,y,z)=>{const o=new THREE.Mesh(geo,mLam(col));o.position.set(x,y,z);L.mgr.g.add(o);tag(o,'windscherung');return o;};
+   add(new THREE.BoxGeometry(ux(1000),0.016,ux(110)),'#c9ccd1',ux(4100),0.008,ux(-700));
+   add(new THREE.BoxGeometry(ux(220),0.012,ux(140)),'#b5bac0',ux(4800),0.006,ux(-700));
+   add(new THREE.CylinderGeometry(ux(9),ux(9),0.045,10),'#d9dcdf',ux(3350),0.0225,ux(-620));add(new THREE.CylinderGeometry(ux(16),ux(12),0.012,10),'#41505e',ux(3350),0.051,ux(-620));
+   /* LLWAS anemometers around the runway and on the approach */
+   for(const [x,z] of [[1300,-420],[1300,420],[2500,-520],[2500,520],[4100,-1050],[5700,-520],[5700,520],[6700,0]]){add(new THREE.CylinderGeometry(ux(4),ux(5),0.035,6),'#f1f3f5',ux(x),0.0175,ux(z));add(new THREE.BoxGeometry(ux(30),0.002,ux(3)),'#ff7043',ux(x),0.035,ux(z));}
+   /* the ILS glide path, 3° to the aiming point */
+   const gp=new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(ux(RWY.aim),0.002,0),V3(-XW,(RWY.aim+XW*1000*MK)*Math.tan(3*DEG)/1000,0)]),new THREE.LineDashedMaterial({color:'#ffffff',dashSize:0.3,gapSize:0.2,transparent:true,opacity:0.8,clippingPlanes:DOMAIN}));
+   gp.computeLineDistances();L.mgr.g.add(gp);}
+  /* aircraft and their trails, in display space */
+  PL=COLS.map((c,k)=>{const P=mkPlane(c);[L.mfa,L.mfb,L.mfc][k].g.add(P.root);P.root.traverse(o=>{if(o.isMesh)tag(o,'windscherung');});return P;});
+  TB=COLS.map((c,k)=>{const m=new THREE.Mesh(tubeGeo(),mLam(c));m.frustumCulled=false;const D=new THREE.Group();D.add(m);[L.mfa,L.mfb,L.mfc][k].g.add(D);m.userData.D=D;tag(m,'windscherung');return m;});
+  /* wind arrows along the glide path */
+  {const D=new THREE.Group();L.mwv.g.add(D);AR=D;const sG=new THREE.CylinderGeometry(0.035,0.035,1,8),hG=new THREE.ConeGeometry(0.1,0.24,10);
+   AW=ARX.map(()=>{const g=new THREE.Group(),s=new THREE.Mesh(sG,mLam('#64b5f6')),h=new THREE.Mesh(hG,mLam('#64b5f6'));g.add(s,h);D.add(g);tag(s,'windscherung');tag(h,'windscherung');return {g,s,h};});}
+  /* the outflow boundary on the ground */
+  {const p=[];for(let i=0;i<=96;i++){const a=i/96*TW;p.push(V3(ux(MP.xc)+Math.cos(a)*4,0.004,Math.sin(a)*4));}
+   const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineDashedMaterial({color:'#ff9e40',dashSize:0.35,gapSize:0.25,clippingPlanes:DOMAIN}));l.computeLineDistances();L.mfl.g.add(l);}
+  /* the air flow: down in the column, out along the ground, slightly up at the gust front */
+  const Wp=[0,0,0],SF=26;
+  const spawn=(p,init)=>{const r=MP.Rw*1.15*Math.sqrt(rnd()),a=rnd()*TW;p.mx=MP.xc+Math.cos(a)*r;p.mz=Math.sin(a)*r;p.mh=init?rr(30,1400):rr(1250,1420);p.l=init?rr(0,6):0;};
+  psys('mfl',1100,L.mfl.g,(p,init)=>spawn(p,init),(p,dt)=>{p.l+=dt;mbW(p.mx,p.mz,p.mh,Wp);const r=Math.hypot(p.mx-MP.xc,p.mz);
+    const up=r>1450&&p.mh<500?3.2*smooth(1450,2000,r)*(1-p.mh/500):0;
+    p.mx+=Wp[0]*dt*SF;p.mz+=Wp[1]*dt*SF;p.mh=Math.max(14,p.mh+(Wp[2]+up)*dt*SF);
+    if(r>2250||p.l>14)spawn(p,false);
+    p.x=ux(p.mx);p.z=ux(p.mz);p.y=p.mh/1000;const k=0.32*SF;p.tx=ux(p.mx-Wp[0]*k);p.tz=ux(p.mz-Wp[1]*k);p.ty=(p.mh-(Wp[2]+up)*k)/1000;
+    const hz=Math.hypot(Wp[0],Wp[1]),f=hz/(hz+Math.abs(Wp[2])+0.2);p.r=lerp(0.4,1,f);p.g=lerp(0.68,0.62,f);p.b=lerp(1,0.28,f);
+    p.a=0.85*smooth(0,0.6,p.l)*(1-smooth(1850,2250,r));});
+  MS=ftScale(-12.6,1.3);this.scaleObj=MS;
+  /* labels */
+  const lab=(k,t,l,top,pri,vf,p,col)=>{const o=addLabel(t,p||[0,0,0],l,top,pri,'',col);o.vf=vf;LBm[k]=o;return o;};
+  lab('cb','Gewitterwolke (Cb)','mcl','microburst',1,null,[-9,1.35,-2]);
+  lab('rain','Starkregen','mcl','microburst',1,null,[ux(MP.xc)-1.2,0.95,1.1]);
+  lab('foot','Regenfuss','mcl','microburst',2,null,[ux(MP.xc)+2.6,0.05,2.4]);
+  lab('col','Abwindsäule','mfl','microburst',1,null,[ux(MP.xc)+0.3,1.12,0.4]);
+  lab('out','Ausfluss nach allen Seiten','mfl','microburst',1,null,[ux(MP.xc)-0.5,0.06,3.1]);
+  lab('gust','Böenfront','mfl','microburst',2,null,[ux(MP.xc)+4*Math.cos(0.6),0.03,4*Math.sin(0.6)]);
+  lab('hw','Zunehmender Gegenwind','mwv','windscherung',1,null,[ux(-1500),0.2,0]).an='b';
+  lab('dd','Abwind','mwv','windscherung',1,null,[ux(MP.xc),0.29,0]);
+  lab('tw','Rückenwind','mwv','windscherung',1,null,[ux(1500),0.13,0]);
+  lab('rwy','Piste 09','mgr','windscherung',1,null,[ux(RWY.thr+600),0.01,ux(300)]);
+  lab('ils','ILS-Gleitweg 3°','mgr','windscherung',2,null,[ux(-6800),(RWY.aim+6800)*Math.tan(3*DEG)/1000+0.04,0]);
+  lab('llw','LLWAS-Windmesser','mgr','windscherung',2,null,[ux(4100),0.05,ux(-1050)]);
+  lab('pA','Ohne Reaktion','mfa','windscherung',0.8,()=>S1.t>=S1.twB,null,COLS[0]).an='b';
+  lab('pB','Durchstart bei Windscherwarnung','mfb','windscherung',0.8,null,null,COLS[1]);
+  lab('pC','Früher Durchstart bei Vorwarnung','mfc','windscherung',0.8,()=>S1.t>=S1.twC,null,COLS[2]);
+  lab('wB','WINDSHEAR WINDSHEAR WINDSHEAR','mfb','windscherung',0.5,()=>S1.t>=S1.twB&&S1.t<S1.twB+7,null,'#ff4040').an='l';
+  lab('wC','GO AROUND, WINDSHEAR AHEAD','mfc','windscherung',0.5,()=>S1.t>=S1.twC&&S1.t<S1.twC+7,null,'#ff4040').an='l';
+  S1.t=-1;exB=0;
+ },
+ frame(dt,now){
+  if(!PA)return;
+  for(const P of PL){const d=camera.position.distanceTo(Vq.set(P.root.position.x,P.root.position.y*EX,P.root.position.z)),e=clamp(0.5*d,PS0,18)/500;P.root.scale.set(e,e/EX,e);}
+  if(EX!==exB){exB=EX;PA.forEach((P,k)=>{tubeSet(TB[k].geometry,P,EX,0.055);TB[k].userData.D.scale.y=1/EX;});AR.scale.y=1/EX;arrowsSet(EX);}
+  if(anim&&rTex)rTex.offset.y-=dt*0.5;
+  const f=this.flash;
+  if(anim&&L.mcl.on){if(now>(this.nF||0)){f[0]=rr(-6,4);f[1]=rr(1.8,2.8);f[2]=rr(-4,3);this.fE=now+180;this.nF=now+1800+rnd()*3500;}
+    const left=(this.fE||0)-now;f[3]=left>0&&(left>110||left<60)?0.8:0;}else f[3]=0;
+ }};
+/* labels of the aircraft: name, airspeed and height, or where A hit the ground */
+const labsMb=t=>{const set=(o,s)=>{if(o.el.textContent!==s){o.el.textContent=s;o.w=0;}};
+  for(let k=0;k<3;k++){const s=TMP[k],o=LBm['p'+'ABC'[k]],crash=s[7]>=2,ft=Math.round(s[1]/FTM/10)*10;
+    o.p.set(ux(s[0]),s[1]/1000+(k===0?-0.03:0.075),0);
+    let name;
+    if(k===0)name=crash?tt(`A: Aufschlag ${fmt((RWY.thr-PA[0].xe)/1000,1)} km vor der Piste`,`A: impact ${fmt((RWY.thr-PA[0].xe)/1000,1)} km short of the runway`):tt('A: ohne Reaktion','A: no reaction');
+    else if(k===1)name=t<S1.twC?tt('Anflug','Approach'):t<S1.twB?tt('A und B: weiter im Anflug','A and B: continuing the approach'):t<S1.twB+3?tt('B: Windscherwarnung','B: windshear warning'):tt('B: Durchstart','B: escape');
+    else name=tt('C: Vorwarnung, Durchstart','C: predictive warning, go-around');
+    set(o,crash?name:`${name} · ${Math.round(s[2])} kt · ${nf(ft)} ft`);}
+  LBm.wB.p.set(ux(TMP[1][0])+0.7,TMP[1][1]/1000,0);LBm.wC.p.set(ux(TMP[2][0])+0.7,TMP[2][1]/1000,0);};
+MBS.dbg={mbFly,mbW,S1,MP,RWY,smp,PAref:()=>PA};
+regScene(MBS);
 }
 /* ---------- UI ---------- */
 function setLayer(k,on){if(!L[k])return;const ch=L[k].on!==on;L[k].on=on;L[k].g.visible=on;const cb=$('#ly-'+k);if(cb)cb.checked=on;save();if(ch&&sec.mode!=='off'&&(SCE[SCN].secLayers||[]).includes(k))drawSection();if(ch&&L[k].vol)VOL.dirty=true;}
