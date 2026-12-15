@@ -335,6 +335,20 @@ select{font:inherit;font-size:16px;min-height:40px;border-radius:10px;border:1px
 .ctip i{display:inline-block;width:10px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:5px}
 ul.merke{margin:0;padding-left:18px}
 ul.merke li{margin:0 0 6px;font-size:14.5px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:14px 0 12px}
+.tabs button{flex:1 1 0;min-height:40px;padding:8px 4px 7px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--mute);font-weight:600;font-size:14.5px;line-height:1.15;border-radius:6px 6px 0 0}
+.tabs button:hover{color:var(--ink);background:var(--chip)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.info .tabs{margin:10px 0}
+.info .tabs button{min-height:36px;font-size:14px}
+.info .row.nav{align-items:center;justify-content:space-between;margin-top:12px}
+.info .row.nav .pos{margin:0}
+.info .row.nav .btn{min-width:44px;font-size:18px;padding:0 12px}
+#pofShow .lbl{width:100%;color:var(--mute);font-size:13px;margin-top:8px}
+.hud .hw:first-child{margin-top:0}
+.lb sub{font-size:.75em;line-height:0;vertical-align:-.2em}
+.lb.fl{border-left:0;border-right:3px solid var(--c);padding:4px 6px 4px 7px}
+.lb.fl::before{left:auto;right:-7px;transform:translateX(50%)}
 @media(max-width:760px){
  .hud{top:54px;left:8px;padding:6px 8px;font-size:12px}
  .hud b{font-size:13.5px}
@@ -366,6 +380,11 @@ h2{font-size:20px;font-weight:700}
 .btn{border-radius:10px}
 .figs{margin-top:8px}
 .note p{font-size:13px;color:var(--ar-muted)}
+/* Lektion «Try it»: Schritte der Vorführung, was der gewählte Schritt zeigt, dann selbst einstellen */
+.lesTry>.ar-h3:first-child{margin-top:14px}
+.lesTry .rl-acts{margin-top:0}
+.rl-body p.stepNote{margin:10px 0 0;padding:9px 12px;border:1px solid var(--ar-border);border-left:3px solid var(--ar-primary);border-radius:10px;font-size:14.5px;line-height:1.5}
+.rl-body p.stepNote.none{border:0;padding:0 2px;color:var(--ar-muted);font-size:13.5px}
 /* Hinweis über den Ansichtsknöpfen, nicht auf ihnen (Bug-Check 13.12.2026) */
 .toast{bottom:68px}
 @media (max-width:820px){
@@ -411,13 +430,13 @@ h2{font-size:20px;font-weight:700}
    <button class="x" id="sysClose" aria-label="Close explanation">×</button>
    <p class="ata" id="sysAta"><i></i><span></span></p>
    <h2 id="sysName"></h2>
-   <p id="sysDesc"></p>
-   <h4>How it works</h4><ul id="sysHow"></ul>
-   <dl id="sysData"></dl>
-   <h4>ATPL exam knowledge</h4><ul id="sysAtpl"></ul>
-   <div class="row"><button class="btn" id="sysShow">Show in the model</button><button class="btn" id="sysPrev" aria-label="Previous system">‹</button><button class="btn" id="sysNext" aria-label="Next system">›</button><span class="pos" id="sysPos"></span></div>
+   <div class="tabs" id="sysCardTabs" role="tablist" aria-label="Part of the explanation"><button type="button" role="tab" data-t="o" aria-selected="true">Overview</button><button type="button" role="tab" data-t="f" aria-selected="false">Function</button><button type="button" role="tab" data-t="p" aria-selected="false">ATPL exam</button></div>
+   <section class="tp" data-p="o"><p id="sysDesc"></p><dl id="sysData"></dl></section>
+   <section class="tp" data-p="f" hidden><ul id="sysHow"></ul></section>
+   <section class="tp" data-p="p" hidden><ul id="sysAtpl"></ul></section>
+   <div class="row nav"><button class="btn" id="sysPrev" aria-label="Previous system">‹</button><span class="pos" id="sysPos"></span><button class="btn" id="sysNext" aria-label="Next system">›</button></div>
   </article>
-  <figure id="foilCard" class="foil" hidden><figcaption><b>Aerofoil section</b><span><i style="--c:var(--suc)"></i>Suction</span><span><i style="--c:var(--prs)"></i>Overpressure</span><span><i style="--c:var(--fl)"></i>Streamlines</span></figcaption><svg id="foilSvg" viewBox="0 0 340 176" role="img" aria-label="Aerofoil section with airflow, pressure distribution, centre of pressure and lift"></svg></figure>
+  <figure id="foilCard" class="foil" hidden><figcaption><b>Aerofoil section</b><span class="lp"><i style="--c:var(--suc)"></i>Suction</span><span class="lp"><i style="--c:var(--prs)"></i>Overpressure</span><span><i style="--c:var(--fl)"></i>Streamlines</span></figcaption><svg id="foilSvg" viewBox="0 0 340 176" role="img" aria-label="Aerofoil section with airflow, pressure distribution, centre of pressure and lift"></svg></figure>
   <p class="hint">Drag to rotate, right mouse button or two fingers to pan, wheel or pinch to zoom. Click a part for details.</p>
 </section>
 <aside id="side" class="ar-side">
@@ -426,6 +445,9 @@ h2{font-size:20px;font-weight:700}
    <p class="ar-intro">EASA ATPL 081: the aircraft is flying; arrows and angles show the aerodynamics. Choose a lesson and change the values.</p>
    <div class="les" id="lessons"></div>
    <div id="lesPark" hidden>
+   <h3 class="ar-h3" id="lesDemoH">Demonstration</h3>
+   <p class="stepNote" id="stepNote"></p>
+   <h3 class="ar-h3" id="lesOwnH">Set it yourself</h3>
    <div id="pofCtl"></div>
    <div id="pofShow"></div>
    <figure id="chartBox" hidden><figcaption id="chartT"></figcaption><div class="lg" id="chartLg"></div><div class="cv"><canvas id="chartC" role="img" aria-label="Chart for the lesson"></canvas><div class="ctip" id="chartTip" hidden></div></div></figure>
@@ -1147,6 +1169,23 @@ drawTitle();drawLogo();
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('600 120px Montserrat'),document.fonts.load('500 120px Montserrat')]).then(()=>{drawTitle();drawLogo();}).catch(()=>{});
 const decalMat=tex=>{const m=new T.MeshStandardMaterial({map:tex,transparent:true,depthWrite:false,roughness:0.32,metalness:0.02,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});allMats.push(m);decalMats.push(m);return m;};
 const LIV={title:decalMat(titleTex),logo:decalMat(logoTex)};
+/* ---- livery «Horizont» (chosen by Dejan, 14.12.2026): white above a navy belly; the blue line between them is the horizon of the attitude
+   indicator: thin at the nose, wider towards the tail, where it climbs into the navy fin. Painted in the shader of M.paint from the rest
+   position of every vertex (station X, height y; attribute hz, baked by hzBake after the build), so doors keep their paint when they move. ---- */
+const HZ={navy:'#0b1a47',sky:'#0868e2',N:96,x0:1.7};
+{const k=[[1.9,0.03],[3.8,0.11],[6.7,0.17],[10.5,0.205],[16.2,0.22],[22.9,0.23],[27.2,0.27],[30.0,0.39],[32.0,0.56],[33.4,0.75],[34.5,1.02],[35.3,1.25],[41.62,1.3]],f=mono(k.map(q=>q[0]),k.map(q=>q[1]));
+ HZ.line=X=>fBot(X)+f(clamp(X,1.9,FLEN))*(fTop(X)-fBot(X));HZ.arr=new Float32Array(HZ.N);for(let i=0;i<HZ.N;i++)HZ.arr[i]=HZ.line(i/(HZ.N-1)*FLEN);}
+function hzPaint(m){m.onBeforeCompile=sh=>{sh.uniforms.uHz={value:HZ.arr};sh.uniforms.uHzNavy={value:col(HZ.navy)};sh.uniforms.uHzSky={value:col(HZ.sky)};
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 hz;varying vec2 vHz;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHz=hz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vHz;uniform float uHz['+HZ.N+'];uniform vec3 uHzNavy;uniform vec3 uHzSky;')
+   .replace('#include <color_fragment>','#include <color_fragment>\n{float fx=clamp(vHz.x/'+FLEN.toFixed(2)+',0.0,1.0)*'+(HZ.N-1)+'.0;int i0=int(floor(fx));int i1=i0+1;if(i1>'+(HZ.N-1)+')i1='+(HZ.N-1)+';float yl=mix(uHz[i0],uHz[i1],fract(fx));'
+    +'float w=0.07+0.37*smoothstep(17.8,33.2,vHz.x);float aa=fwidth(vHz.y)*0.75+0.0005;float on=step('+HZ.x0.toFixed(2)+',vHz.x);'
+    +'diffuseColor.rgb=mix(diffuseColor.rgb,uHzSky,on*smoothstep(-aa,aa,yl+w-vHz.y));diffuseColor.rgb=mix(diffuseColor.rgb,uHzNavy,on*smoothstep(-aa,aa,yl-0.05-vHz.y));}');};
+ m.customProgramCacheKey=()=>'hz';m.needsUpdate=true;}
+function hzBake(){ROOT.updateMatrixWorld(true);const inv=ROOT.matrixWorld.clone().invert(),v=new T.Vector3();
+ ROOT.traverse(o=>{if(!o.isMesh||o.material!==M.paint||o.geometry.getAttribute('hz'))return;const p=o.geometry.getAttribute('position'),a=new Float32Array(p.count*2);
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).applyMatrix4(inv);a[2*i]=OX-v.x;a[2*i+1]=v.y;}o.geometry.setAttribute('hz',new T.BufferAttribute(a,2));});}
+hzPaint(M.paint);M.fair.color.copy(col(HZ.navy));M.tail.color.copy(col(HZ.navy));
 // fuselage decal: box in station X and height y mapped onto side sd. u runs nose to tail on the left and tail to nose on the right, so the titles read on both sides
 function fusDecal(X0,X1,y0,y1,sd,off,nu,nv){const pos=[],nor=[],uv=[],idx=[];
  for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const a=i/nu,b=j/nv,X=lerp(X0,X1,a),y=lerp(y0,y1,b),t=tAtY(X,y,sd),n=fnorm(X,t),p=fpt(X,t).addScaledVector(n,off);pos.push(p.x,p.y,p.z);nor.push(n.x,n.y,n.z);uv.push(sd<0?a:1-a,b);}
@@ -1384,6 +1423,10 @@ for(const sd of [1,-1])for(const q of [[1.37,3.01],[1.63,3.28]]){const f=surfFra
 {const f=surfFrame(2.9,tAtY(2.9,2.32,-1),0);const a=f.p.clone().addScaledVector(f.n,0.08);G.nav.add(tag(cyl(f.p,a.clone().add(V(-0.03,0,0)),0.025,M.metal,8),'tat'));}
 for(const sd of [1,-1]){const f=surfFrame(2.2,tAtY(2.2,2.75,sd),0);G.nav.add(tag(cyl(f.p,f.p.clone().addScaledVector(f.n,0.07),0.018,M.metal,8),'iced'));}
 {const g=new T.CylinderGeometry(0.27,0.27,0.03,40);const m=new T.Mesh(g,mat('#d6d9dc',{metalness:0.6,roughness:0.3}));m.rotation.z=Math.PI/2;m.position.copy(P(0.40,2.74,0));G.nav.add(m);tag(m,'wxr');G.nav.add(tag(cyl(P(0.44,2.74,0),P(0.72,2.74,0),0.045,M.dark),'wxr'));}
+
+/* livery «Horizont»: navy nacelles (the pylons stay white), paint coordinates for the fuselage shader */
+{const pyl=M.nac.clone();allMats.push(pyl);skinMats.push(pyl);ROOT.traverse(o=>{if(o.isMesh&&o.material===M.nac&&o.userData.pid==='pylon')o.material=pyl;});M.nac.color.copy(col(HZ.navy));}
+hzBake();
 
 /* ---- control-surface pivots helper defined below ---- */
 
@@ -1801,9 +1844,9 @@ const labEl=$('#labels');let labNodes=[];
 function layerColor(id){return id==='dims'?'#0f5d7a':LS[id].c;}
 function buildLabels(){labEl.innerHTML='';labNodes=labels.map(l=>{const d=document.createElement('div');d.className='lb';d.textContent=l.t;d.style.setProperty('--c',layerColor(l.l));labEl.appendChild(d);return d;});}
 const pv=V(0,0,0);
-function updLabels(){const w=stage.clientWidth,h=stage.clientHeight;for(let i=0;i<labels.length;i++){const l=labels[i],d=labNodes[i];const vis=l.l==='dims'?st.dims:(st.labels&&LS[l.l].on);if(!vis){if(d.style.display!=='none')d.style.display='none';continue;}
+function updLabels(){const w=stage.clientWidth,h=stage.clientHeight,vl=[];for(let i=0;i<labels.length;i++){const l=labels[i],d=labNodes[i];const vis=l.l==='dims'?st.dims:((st.demo?l.l===st.demo:st.labels)&&LS[l.l].on);if(!vis){if(d.style.display!=='none')d.style.display='none';continue;}
  pv.copy(l.p);if(l.l!=='dims')pv.applyMatrix4(ROOT.matrixWorld);if(l.l==='gear'&&st.gA<0.5){d.style.display='none';continue;}pv.project(camera);if(pv.z>1||pv.z<-1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){d.style.display='none';continue;}
- d.style.display='';d.style.transform=`translate(${((pv.x+1)/2*w+9).toFixed(1)}px,${((1-pv.y)/2*h-11).toFixed(1)}px)`;}}
+ vl.push(labIt(d,w,(pv.x+1)/2*w,(1-pv.y)/2*h,l.w||(l.w=l.t.length*6.7+17)));}placeLabs(vl);}
 
 /* ---------------- picking ---------------- */
 const ray=new T.Raycaster();ray.params.Line.threshold=0.05;const mouse=new T.Vector2();
@@ -1812,7 +1855,7 @@ const shown=o=>{while(o){if(!o.visible)return false;o=o.parent;}return true;};
 function pick(ev){if(mode==='pof')return null;const r=renderer.domElement.getBoundingClientRect();mouse.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);
  const list=pickables.filter(o=>shown(o)&&!(o.userData.skin&&st.skinOp<0.6&&!(o.material&&o.material.emissiveIntensity>0.2)));
  const hits=ray.intersectObjects(list,false);for(const h of hits){if(st.cut!=='off'&&h.object.userData.skin&&cutPlane.distanceToPoint(h.point)<0)continue;if(h.object.userData.pid)return h;}return null;}
-function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;$('#sysCard').hidden=true;}
+function clearSel(){if(sel){sel.material=selOrig;sel=null;}$('#info').hidden=true;if(st.demo)$('#sysCard').hidden=false;}
 function select(h){if(sel)sel.material=selOrig;const o=h.object;sel=o;selOrig=o.material;selHit=h.point.clone();const m=o.material.clone();if(m.emissive){m.emissive=new T.Color(0x2f9cf0);m.emissiveIntensity=0.65;}else m.color=new T.Color(0x2f9cf0);m.transparent=false;m.opacity=1;m.depthWrite=true;o.material=m;showInfo(o.userData.pid);}
 function showInfo(pid){const p=PART[pid];if(!p)return;const L=LS[p.l]||LS.skin;const a=$('#infoAta');a.style.setProperty('--c',L.c);a.querySelector('span').textContent='ATA '+p.a+' · '+L.n;$('#infoName').textContent=p.n;$('#infoDesc').textContent=p.d;
  const dl=$('#infoData');dl.innerHTML='';for(const k of (p.k||[])){const dt=document.createElement('dt');dt.textContent=k[0];const dd=document.createElement('dd');dd.textContent=k[1];dl.appendChild(dt);dl.appendChild(dd);}dl.hidden=!(p.k&&p.k.length);
@@ -1823,7 +1866,7 @@ renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const d=Mat
 renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const now=performance.now();if(now-lastMove<60)return;lastMove=now;const h=pick(e);if(h&&PART[h.object.userData.pid]){tip.textContent=PART[h.object.userData.pid].n;const r=stage.getBoundingClientRect();tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+12)+'px';tip.hidden=false;renderer.domElement.style.cursor='pointer';}else{tip.hidden=true;renderer.domElement.style.cursor='';}});
 renderer.domElement.addEventListener('pointerleave',()=>{tip.hidden=true;});
 $('#infoClose').addEventListener('click',clearSel);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')clearSel();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#info').hidden)clearSel();else if(!$('#sysCard').hidden)closeSys();});
 $('#infoFocus').addEventListener('click',()=>{if(!selHit)return;const dir=camera.position.clone().sub(controls.target).normalize();tw={p0:camera.position.clone(),t0:controls.target.clone(),t1:selHit.clone(),p1:selHit.clone().add(dir.multiplyScalar(5)),s:performance.now(),d:900};controls.minDistance=0.3;});
 $('#infoSolo').addEventListener('click',e=>{solo(e.currentTarget.dataset.l);});
 
@@ -1893,60 +1936,122 @@ const themeObs=new MutationObserver(()=>{setTimeout(()=>{applyNight();if(mode===
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{applyNight();if(mode==='pof')drawChart();});
 
 /* ---------------- Principles of Flight: lessons (EASA ATPL 081), German ----------------
-   c: controls shown, drive: what the slider drives, p: preset, ch: chart, cam: camera, sh: overlays (F forces, A angles, P points, S streamlines), mk: points shown */
+   k: chapter, c: controls, drive: what the slider drives, p: preset, ch: chart, cam: camera,
+   what the lesson shows, and nothing else: hud (values), ar (arrows L W T D Lt Lc), ang (angles a th g), mk (points on the MAC), fl (airflow), fo (profile section, null = hidden), w (extra notes),
+   u: steps for the demonstration, each sets the preset plus its own values (b: button label, t: what the step shows) */
 const LES=[
- {t:'Forces and equilibrium',d:'In unaccelerated flight the four forces cancel out. Lift L acts perpendicular to the relative airflow, drag D parallel to it, weight W always points towards the centre of the earth and thrust T acts along the engine axis. Set the flight path angle γ: in a climb the thrust has to carry part of the weight.',
+ {k:'Fundamentals',t:'Forces and equilibrium',d:'In unaccelerated flight the four forces cancel out. Lift L acts perpendicular to the relative airflow, drag D parallel to it, weight W always points towards the centre of the earth and thrust T acts along the engine axis.',
   f:['Level flight: L = W, T = D','Climb: L = W · cos γ, T = D + W · sin γ','Climb angle: sin γ = (T − D) / W','Rate of climb: ROC = (T − D) · V / W'],
   m:['In a steady climb lift is smaller than weight; thrust carries the rest.','The climb angle depends on excess thrust, the rate of climb on excess power.','In a glide without thrust tan γ = D / L: the best glide angle is at maximum L/D.','Higher mass reduces climb angle and rate of climb.'],
-  c:['ias','gamma','mass','alt'],drive:'speed',p:{ias:250,gamma:0,alt:10000,mass:52},ch:null,cam:'pside',sh:{F:1,A:0,P:1,S:0},mk:['cg','cp']},
- {t:'Angle of attack, pitch attitude and flight path angle',d:'The angle of attack α lies between the chord line and the relative airflow. The pitch attitude θ measures the longitudinal axis against the horizon, the flight path angle γ the flight path against the horizon. The model uses the fuselage longitudinal axis as reference; the wing angle of incidence is neglected.',
+  u:[{b:'Level flight',t:'Level flight: L = W and T = D.',p:{gamma:0}},
+     {b:'Climb 6°',t:'Climb with γ = 6°: thrust must also carry W · sin γ and rises to three times its value. L becomes slightly smaller than W.',p:{gamma:6}},
+     {b:'Descent −3°',t:'Descent with γ = −3°: weight pulls the aircraft along, hardly any thrust is needed.',p:{gamma:-3}},
+     {b:'Descent −5°',t:'Descent with γ = −5°: even idle thrust is too much, the speed brake is needed.',p:{gamma:-5}}],
+  c:['ias','gamma','mass','alt'],drive:'speed',p:{ias:250,gamma:0,alt:10000,mass:52},ch:null,cam:'pside',
+  hud:['roc','ld'],ar:['L','W','T','D'],ang:['g'],mk:[],fl:0,fo:null,w:['idle']},
+ {k:'Fundamentals',t:'Angle of attack, pitch attitude and flight path angle',d:'The angle of attack α lies between the chord line and the relative airflow. The pitch attitude θ measures the longitudinal axis against the horizon, the flight path angle γ the flight path against the horizon. The model uses the fuselage longitudinal axis as reference; the wing angle of incidence is neglected.',
   f:['θ = α + γ','Angle of incidence: fixed angle between wing chord and fuselage longitudinal axis'],
   m:['Lift depends on the angle of attack, not on the pitch attitude.','With the same α, θ is larger in a climb; in a descent the nose can be below the horizon despite a positive α.','An aircraft can stall at any pitch attitude and any speed as soon as α exceeds the critical value.','The relative airflow (relative wind) is parallel and opposite to the flight path.'],
-  c:['alpha','gamma','mass'],drive:'alpha',p:{alpha:5,gamma:3,alt:8000,mass:52},ch:null,cam:'pside',sh:{F:0,A:1,P:0,S:1},mk:['cg']},
- {t:'Lift and the lift curve',d:'Over the cambered upper surface the air flows faster and the static pressure drops (Bernoulli). At the same time the wing deflects the air downwards (Newton). The lift coefficient C<sub>L</sub> rises almost linearly with the angle of attack up to the maximum C<sub>L,max</sub> at the critical angle of attack. In the aerofoil section, watch the suction over the upper surface and the downwash behind the wing.',
+  u:[{b:'Level flight',t:'Level flight: γ = 0, so θ equals α.',p:{alpha:5,gamma:0}},
+     {b:'Climb 5°',t:'Climb with γ = 5°: θ = α + γ, the nose is 10° above the horizon.',p:{alpha:5,gamma:5}},
+     {b:'Descent −5°',t:'Descent with γ = −5°: the nose is below the horizon although α is positive.',p:{alpha:3,gamma:-5}}],
+  c:['alpha','gamma','mass'],drive:'alpha',p:{alpha:5,gamma:3,alt:8000,mass:52},ch:null,cam:'pside',
+  hud:[],ar:[],ang:['a','th','g'],mk:[],fl:0,fo:[]},
+ {k:'Lift and drag',t:'Lift and the lift curve',d:'Over the cambered upper surface the air flows faster and the static pressure drops (Bernoulli). At the same time the wing deflects the air downwards (Newton). The lift coefficient C<sub>L</sub> rises almost linearly with the angle of attack up to the maximum C<sub>L,max</sub> at the critical angle of attack. The aerofoil section shows the suction over the upper surface and the overpressure on the lower surface.',
   f:['L = ½ · ρ · V² · S · C<sub>L</sub>','q = ½ · ρ · V² (dynamic pressure, corresponds to IAS)','C<sub>L</sub> = a · (α − α<sub>0</sub>) up to just below C<sub>L,max</sub>'],
-  m:['Twice the speed gives four times the lift at the same α.','More mass needs more α or more IAS: the speed for the same α rises with √W.','At altitude the IAS for the same α stays the same, the TAS increases.','A cambered aerofoil produces lift even at α = 0; the zero-lift angle α<sub>0</sub> is negative.'],
-  c:['alpha','alt','mass'],drive:'alpha',p:{alpha:5,alt:5000,mass:52},ch:'cl',cam:'pwing',sh:{F:1,A:1,P:0,S:1},mk:['cg','cp']},
- {t:'Centre of pressure (CP) and aerodynamic centre (AC)',d:'The centre of pressure is the point where the resultant aerodynamic force acts. On a cambered aerofoil it moves forward as the angle of attack increases and aft as it decreases. The aerodynamic centre of the wing at about 25 % of the mean aerodynamic chord (MAC) stays fixed in subsonic flow: about it the moment does not change with α.',
+  m:['Twice the speed gives four times the lift at the same α.','More mass needs more α or more IAS: the speed for the same α rises with √W.','At altitude the IAS for the same α stays almost the same, the TAS increases.','A cambered aerofoil produces lift even at α = 0; the zero-lift angle α<sub>0</sub> is negative.'],
+  u:[{b:'α 2°',t:'α 2°: small C<sub>L</sub>, the aircraft flies fast.',p:{alpha:2}},
+     {b:'α 8°',t:'α 8°: C<sub>L</sub> more than twice as large, the IAS drops by about a third.',p:{alpha:8}},
+     {b:'Mass 60 t',t:'Mass 60 t instead of 52 t at α 5°: the same angle of attack needs more IAS (V ~ √W).',p:{alpha:5,mass:60}},
+     {b:'FL 300',t:'FL 300 instead of FL 50 at α 5°: almost the same IAS, but a much higher TAS.',p:{alpha:5,alt:30000}}],
+  c:['alpha','alt','mass'],drive:'alpha',p:{alpha:5,alt:5000,mass:52},ch:'cl',cam:'pwing',
+  hud:['cl','ias','tas'],ar:['L','W'],ang:['a'],mk:[],fl:1,fo:['p','ld']},
+ {k:'Lift and drag',t:'Centre of pressure (CP) and aerodynamic centre (AC)',d:'The centre of pressure is the point where the resultant aerodynamic force acts. On a cambered aerofoil it moves forward as the angle of attack increases and aft as it decreases. The aerodynamic centre of the wing at about 25 % of the mean aerodynamic chord (MAC) stays fixed in subsonic flow: about it the moment does not change with α.',
   f:['x<sub>CP</sub> = x<sub>AC</sub> − C<sub>M,AC</sub> / C<sub>L</sub>','C<sub>M,AC</sub> < 0 with positive camber (nose-down)','MAC (model): 3.67 m'],
   m:['Increasing α up to the stall: CP moves forward. Decreasing α: CP moves aft.','At the stall the CP moves aft and the aircraft pitches nose-down.','Because the moment about the AC is constant, stability is calculated with the aerodynamic centre, not with the CP.','On a symmetrical aerofoil CP and AC coincide at about 25 %.'],
-  c:['alpha','flap'],drive:'alpha',p:{alpha:4,alt:5000,mass:52},ch:'cp',cam:'pside',sh:{F:1,A:0,P:1,S:0},mk:['cg','cp','ac']},
- {t:'Drag and speed',d:'Total drag is made up of parasite drag (form, friction and interference drag), which grows with V², and induced drag, which falls with 1/V². Where both are equal, total drag is at its minimum: at V<sub>MD</sub>, the best lift-to-drag ratio L/D. Extend flaps and landing gear and watch the curve.',
+  u:[{b:'α 2°',t:'α 2°: the centre of pressure lies far aft, at about 42 % MAC.',p:{alpha:2}},
+     {b:'α 10°',t:'α 10°: the centre of pressure moves forward, the aerodynamic centre AC stays at 25 %.',p:{alpha:10}},
+     {b:'α 17°, stall',t:'α 17°, stall: the centre of pressure moves aft again.',p:{alpha:17}}],
+  c:['alpha','flap'],drive:'alpha',p:{alpha:4,alt:5000,mass:52},ch:'cp',cam:'pside',
+  hud:['cl'],ar:['L'],ang:[],mk:['cp','ac'],fl:0,fo:['p','ld','cp','ac']},
+ {k:'Lift and drag',t:'Drag and speed',d:'Total drag is made up of parasite drag (form, friction and interference drag), which grows with V², and induced drag, which falls with 1/V². Where both are equal, total drag is at its minimum: at V<sub>MD</sub>, the best lift-to-drag ratio L/D.',
   f:['D = ½ · ρ · V² · S · C<sub>D</sub>','C<sub>D</sub> = C<sub>D0</sub> + C<sub>L</sub>² / (π · A · e)','Induced ~ 1/V², parasite ~ V²'],
   m:['At V<sub>MD</sub> induced and parasite drag are equal and L/D is at its maximum.','Higher mass increases induced drag and moves V<sub>MD</sub> to a higher IAS.','Flaps and landing gear increase parasite drag and lower V<sub>MD</sub>.','Below V<sub>MD</sub> the flight is speed-unstable (back side of the drag curve).','Induced drag comes from wingtip vortices and downwash; a high aspect ratio reduces it (E195-E2 about 12).'],
-  c:['ias','mass','alt','flap','gear'],drive:'speed',p:{ias:220,alt:10000,mass:52},ch:'drag',cam:'pq',sh:{F:1,A:0,P:0,S:0},mk:['cg']},
- {t:'Stall',d:'When the angle of attack exceeds the critical value, the flow separates on the upper surface. Lift collapses, drag rises sharply and the centre of pressure moves aft. Before that, the stick shaker and buffeting warn; the E2 also limits the angle of attack in the fly-by-wire. Pull α beyond the critical value.',
+  u:[{b:'V<sub>MD</sub> 205 kt',t:'205 kt, that is V<sub>MD</sub>: induced and parasite drag are equal, L/D is at its maximum.',p:{ias:205}},
+     {b:'160 kt',t:'160 kt: below V<sub>MD</sub> induced drag grows and total drag rises (back side of the drag curve).',p:{ias:160}},
+     {b:'300 kt',t:'300 kt: above V<sub>MD</sub> parasite drag dominates.',p:{ias:300}},
+     {b:'Flaps 3 and gear',t:'Flaps 3 and gear down at 180 kt: drag almost doubles, V<sub>MD</sub> drops.',p:{ias:180,flap:3,gear:1}}],
+  c:['ias','mass','alt','flap','gear'],drive:'speed',p:{ias:220,alt:10000,mass:52},ch:'drag',cam:'pq',
+  hud:['ias','ld'],ar:['T','D'],ang:[],mk:[],fl:0,fo:null},
+ {k:'Slow flight and turns',t:'Stall',d:'When the angle of attack exceeds the critical value, the flow separates on the upper surface. Lift collapses, drag rises sharply and the centre of pressure moves aft. Before that, the stick shaker and buffeting warn; the E2 also limits the angle of attack in the fly-by-wire.',
   f:['V<sub>S</sub> = √( 2 · W / (ρ · S · C<sub>L,max</sub>) )','V<sub>S</sub> in a turn = V<sub>S</sub> · √n','V<sub>S</sub> ~ √W'],
   m:['The stall depends only on the angle of attack, not on speed or attitude.','More mass and a higher load factor increase V<sub>S</sub>; the critical angle of attack stays the same.','A forward centre of gravity increases V<sub>S</sub> (more downforce on the tailplane).','Recovery: reduce the angle of attack, level the wings, then adjust thrust.','Swept wings tend to tip-stall with pitch-up; washout and slats counteract this.'],
-  c:['alpha','flap','mass'],drive:'alpha',p:{alpha:12,alt:5000,mass:52},ch:'cl',cam:'pwing',sh:{F:1,A:1,P:1,S:1},mk:['cg','cp']},
- {t:'High lift: flaps and slats',d:'Flaps increase camber and area and thus C<sub>L,max</sub>; the stall speed falls. Slats lead energetic air over the upper surface and delay separation, so a larger critical angle of attack becomes possible. In the aerofoil section the camber grows with the flaps.',
+  u:[{b:'α 10°',t:'α 10°: the flow is attached.',p:{alpha:10}},
+     {b:'α 12°, stick shaker',t:'α 12°: the stick shaker warns, the critical angle of attack is close.',p:{alpha:12}},
+     {b:'α 14°, buffet',t:'α 14°: buffet, the flow starts to separate.',p:{alpha:14}},
+     {b:'α 17°, stall',t:'α 17°: beyond the critical angle of attack lift collapses and the nose drops.',p:{alpha:17}}],
+  c:['alpha','flap','mass'],drive:'alpha',p:{alpha:10,alt:5000,mass:52},ch:'cl',cam:'pwing',
+  hud:['cl','acr','ias','vs'],ar:['L','W'],ang:['a'],mk:[],fl:1,fo:['p','ld']},
+ {k:'Slow flight and turns',t:'High lift: flaps and slats',d:'Flaps increase camber and area and thus C<sub>L,max</sub>; the stall speed falls. Slats lead energetic air over the upper surface and delay separation, so a larger critical angle of attack becomes possible. In the aerofoil section the camber grows with the flaps.',
   f:['Flaps: C<sub>L,max</sub> ↑, α<sub>0</sub> more negative, critical α slightly ↓','Slats: critical α ↑, C<sub>L,max</sub> ↑','Same C<sub>L</sub> with flaps: smaller α, lower nose'],
   m:['Flaps lower V<sub>S</sub> and thus take-off and approach speeds.','Landing flaps increase drag strongly; take-off settings are a compromise between lift and drag.','Extending flaps usually creates a nose-down moment (CP moves aft).','The E2 has seven lever positions 0 to FULL; the values in the model are simplified.'],
-  c:['alpha','flap'],drive:'alpha',p:{alpha:7,alt:3000,mass:50,flap:3},ch:'flaps',cam:'pwing',sh:{F:1,A:1,P:0,S:1},mk:['cg','cp']},
- {t:'Turning flight and load factor',d:'In a turn the lift tilts with the bank angle φ. Its vertical component carries the weight, the horizontal one pulls the aircraft into the turn (centripetal force). Therefore lift must be greater than weight: the load factor n rises, and with it the stall speed.',
+  u:[{b:'Flaps 0',t:'Flaps 0: V<sub>S</sub> about 144 kt at 50 t.',p:{flap:0}},
+     {b:'Flaps 1',t:'Position 1 with slats: the critical angle of attack rises by a good 2°.',p:{flap:1}},
+     {b:'Flaps 3',t:'Position 3, flaps 20°: V<sub>S</sub> drops to about 118 kt.',p:{flap:3}},
+     {b:'Flaps FULL',t:'FULL: the highest C<sub>L,max</sub>, V<sub>S</sub> about 107 kt, but more than twice the drag.',p:{flap:6}}],
+  c:['alpha','flap'],drive:'alpha',p:{alpha:7,alt:3000,mass:50,flap:0},ch:'flaps',cam:'pwing',
+  hud:['acr','vs','ld'],ar:['L'],ang:['a'],mk:[],fl:1,fo:['p','ld']},
+ {k:'Slow flight and turns',t:'Turning flight and load factor',d:'In a turn the lift tilts with the bank angle φ. Its vertical component carries the weight, the horizontal one pulls the aircraft into the turn (centripetal force). Therefore lift must be greater than weight: the load factor n rises, and with it the stall speed.',
   f:['n = L / W = 1 / cos φ','V<sub>S,turn</sub> = V<sub>S</sub> · √n','r = V² / (g · tan φ)','ω = g · tan φ / V'],
   m:['30°: n = 1.15, V<sub>S</sub> + 7 %. 45°: n = 1.41, V<sub>S</sub> + 19 %. 60°: n = 2.0, V<sub>S</sub> + 41 %.','The turn radius grows with the square of the TAS; the rate of turn falls as TAS increases.','Holding altitude in a turn needs more α and more thrust.','Limit load factors per CS-25: +2.5 g and −1 g (flaps retracted).'],
-  c:['bank','ias','mass'],drive:'speed',p:{ias:220,bank:30,alt:10000,mass:52},ch:'turn',cam:'pfront',sh:{F:1,A:0,P:0,S:0},mk:['cg']},
- {t:'Longitudinal stability: centre of gravity and neutral point',d:'An aircraft is statically stable in pitch if it returns by itself to the original angle of attack after a disturbance. For this, the centre of gravity (CG) must lie ahead of the neutral point (NP) of the whole aircraft. The distance is called the static margin. The tailplane carries the load that balances the moment about the centre of gravity.',
+  u:[{b:'Bank 30°',t:'30° of bank: n = 1.15, V<sub>S</sub> rises by 7 %.',p:{bank:30}},
+     {b:'Bank 45°',t:'45°: n = 1.41, V<sub>S</sub> rises by 19 %.',p:{bank:45}},
+     {b:'Bank 60°',t:'60°: n = 2, V<sub>S</sub> rises by 41 %. At 220 kt the stick shaker already warns.',p:{bank:60}}],
+  c:['bank','ias','mass'],drive:'speed',p:{ias:220,bank:30,alt:10000,mass:52},ch:'turn',cam:'pfront',
+  hud:['n','vs','r','w'],ar:['L','W','Lc'],ang:[],mk:[],fl:0,fo:null},
+ {k:'Stability and control',t:'Longitudinal stability: centre of gravity and neutral point',d:'An aircraft is statically stable in pitch if it returns by itself to the original angle of attack after a disturbance. For this, the centre of gravity (CG) must lie ahead of the neutral point (NP) of the whole aircraft. The distance is called the static margin. The tailplane carries the load that balances the moment about the centre of gravity.',
   f:['Static margin = x<sub>NP</sub> − x<sub>CG</sub> (in % MAC)','Equilibrium: L · (x<sub>CG</sub> − x<sub>CP</sub>) + L<sub>H</sub> · (x<sub>H</sub> − x<sub>CG</sub>) = 0','Stable if dC<sub>M</sub>/dα < 0'],
   m:['Forward CG: more stable, higher control forces, more downforce on the tailplane, more drag and fuel burn, higher V<sub>S</sub>.','Aft CG: less stable, lighter controls, less trim drag. Behind the NP the aircraft is unstable.','The aft CG limit ensures minimum stability, the forward one controllability at rotation and flare.','In the model the neutral point of the aircraft is at 48 % MAC.'],
-  c:['cg','ias'],drive:'speed',p:{ias:250,alt:10000,mass:52,cg:20},ch:'stab',cam:'pside',sh:{F:1,A:0,P:1,S:0},mk:['cg','cp','np']},
- {t:'High speed: Mach number and shock wave',d:'The air is accelerated over the upper surface. From the critical Mach number M<sub>crit</sub> it reaches the speed of sound locally. A supersonic region forms that ends in a shock wave. The shock creates wave drag and can separate the boundary layer: high-speed buffet.',
-  f:['M = TAS / a, a ≈ 38.94 · √T kt (T in kelvin)','M<sub>crit</sub> falls as C<sub>L</sub> increases','Drag divergence: C<sub>D</sub> rises steeply just above M<sub>crit</sub>'],
-  m:['The speed of sound depends only on temperature: 661 kt at sea level, 573 kt from FL 361 (ISA).','Sweep raises M<sub>crit</sub> because only the component perpendicular to the leading edge counts (M · cos Λ).','Supercritical aerofoils with a flat upper surface weaken the shock.','At constant IAS the Mach number rises in a climb; above the crossover altitude M<sub>MO</sub> limits instead of V<sub>MO</sub>.'],
-  c:['mach','alt','mass'],drive:'mach',p:{mach:0.78,alt:37000,mass:52},ch:'mach',cam:'pwing',sh:{F:0,A:0,P:1,S:1},mk:['cg','cp','ac']},
- {t:'Mach Tuck',d:'Above M<sub>crit</sub> the shock on the upper surface moves aft as the Mach number rises, and the centre of pressure follows it. On a swept wing the inner part also loses lift first and the downwash at the tailplane changes. A nose-down moment results: the nose drops, the aircraft speeds up and the effect grows (tuck under). Switch the Mach trim off.',
-  f:['M > M<sub>crit</sub> → CP moves aft → nose-down moment','Mach trim: trims nose-up automatically as the Mach number rises'],
-  m:['Other names: high-speed tuck, tuck under.','The remedy is the Mach trimmer; with fly-by-wire like on the E2 the flight controls do this.','Shocks on control surfaces reduce their effectiveness; ailerons can even reverse through wing torsion (aileron reversal).','Try it: switch Mach trim off and increase the Mach number above 0.80.'],
-  c:['mach','trim'],drive:'mach',p:{mach:0.80,alt:37000,mass:52,trim:false},ch:'tuck',cam:'pside',sh:{F:1,A:1,P:1,S:0},mk:['cg','cp','ac']},
- {t:'Buffet limits and coffin corner',d:'At low Mach number the stall is the limit (low-speed buffet), at high Mach number the shock wave (high-speed buffet). With increasing altitude a larger C<sub>L</sub> is needed for the same lift, so the two limits move closer together. Where they meet lies the aerodynamic ceiling: the coffin corner.',
-  f:['C<sub>L</sub> = n · W / (0.7 · p · M² · S)','1.3 g buffet margin: reserve for gusts and about 40° of bank','More mass or more bank make the window smaller'],
-  m:['The optimum cruise altitude is usually below the 1.3 g limit.','In the coffin corner slowing down leads to the stall, speeding up to shock buffet.','Bank increases n and thus both buffet limits; that is why bank limits apply at high altitude.','Buffet onset charts in the flight manual combine mass, CG, altitude and load factor.'],
-  c:['mach','alt','mass','bank'],drive:'mach',p:{mach:0.78,alt:39000,mass:56},ch:'buffet',cam:'pq',sh:{F:1,A:0,P:0,S:0},mk:['cg']},
- {t:'Control about the three axes',d:'The aircraft rotates about three axes through the centre of gravity: the longitudinal axis (roll, with ailerons and multifunction spoilers), the lateral axis (pitch, with elevator and trimmable horizontal stabiliser) and the vertical axis (yaw, with the rudder). Move the controls and watch the surfaces.',
+  u:[{b:'CG 15 %',t:'CG 15 %, far forward: large static margin and a lot of downforce on the tailplane.',p:{cg:15}},
+     {b:'CG 35 %',t:'CG 35 %, far aft: less stable, the tailplane carries hardly any downforce.',p:{cg:35}},
+     {b:'CG 52 %',t:'CG 52 %, behind the neutral point: the aircraft is unstable.',p:{cg:52}}],
+  c:['cg','ias'],drive:'speed',p:{ias:250,alt:10000,mass:52,cg:20},ch:'stab',cam:'pside',
+  hud:['sm'],ar:['L','W','Lt'],ang:[],mk:['cg','cp','np'],fl:0,fo:null,w:['sm']},
+ {k:'Stability and control',t:'Control about the three axes',d:'The aircraft rotates about three axes through the centre of gravity: the longitudinal axis (roll, with ailerons and multifunction spoilers), the lateral axis (pitch, with elevator and trimmable horizontal stabiliser) and the vertical axis (yaw, with the rudder).',
   f:['Roll: ailerons and spoilers','Pitch: elevator, trim with the horizontal stabiliser (THS)','Yaw: rudder, yaw damper'],
   m:['Adverse yaw: the down-going aileron creates more induced drag, the nose yaws out of the turn. Remedies: differential ailerons, spoilers, rudder.','Spoilers on the inside of the turn help in roll and create a favourable yawing moment.','Trim relieves the control forces but does not change stability.','Secondary effects: yaw causes roll, roll causes yaw.'],
-  c:['ail','ele','rud','spd'],drive:'speed',p:{ias:250,alt:10000,mass:52},ch:null,cam:'pq',sh:{F:0,A:0,P:0,S:0},mk:['cg'],axes:1}
+  u:[{b:'Roll',t:'Roll to the right: the ailerons deflect in opposite directions, helped by the spoilers on the right wing.',p:{ail:60}},
+     {b:'Pitch',t:'Pitch: the elevator deflects upwards and pushes the tail down, the nose rises.',p:{ele:60}},
+     {b:'Yaw',t:'Yaw to the right: the rudder deflects to the right.',p:{rud:60}},
+     {b:'Speed brake',t:'Speed brake: the spoilers extend on both sides.',p:{spd:60}}],
+  c:['ail','ele','rud','spd'],drive:'speed',p:{ias:250,alt:10000,mass:52},ch:null,cam:'pq',
+  hud:[],ar:[],ang:[],mk:[],fl:0,fo:null,axes:1},
+ {k:'High-speed flight',t:'Mach number and shock wave',d:'The air is accelerated over the upper surface. From the critical Mach number M<sub>crit</sub> it reaches the speed of sound locally. A supersonic region forms that ends in a shock wave. The shock creates wave drag and can separate the boundary layer: high-speed buffet.',
+  f:['M = TAS / a, a ≈ 38.94 · √T kt (T in kelvin)','M<sub>crit</sub> falls as C<sub>L</sub> increases','Drag divergence: C<sub>D</sub> rises steeply just above M<sub>crit</sub>'],
+  m:['The speed of sound depends only on temperature: 661 kt at sea level, 573 kt from FL 361 (ISA).','Sweep raises M<sub>crit</sub> because only the component perpendicular to the leading edge counts (M · cos Λ).','Supercritical aerofoils with a flat upper surface weaken the shock.','At constant IAS the Mach number rises in a climb; above the crossover altitude M<sub>MO</sub> limits instead of V<sub>MO</sub>.'],
+  u:[{b:'M 0.70',t:'M 0.70: below M<sub>crit</sub>, no supersonic flow anywhere.',p:{mach:0.70}},
+     {b:'M 0.78',t:'M 0.78: above M<sub>crit</sub>. A supersonic region forms on the upper surface and ends in a shock wave.',p:{mach:0.78}},
+     {b:'M 0.84',t:'M 0.84: the shock grows stronger and moves aft, wave drag rises steeply.',p:{mach:0.84}}],
+  c:['mach','alt','mass'],drive:'mach',p:{mach:0.78,alt:37000,mass:52},ch:'mach',cam:'pwing',
+  hud:['m','mc','sos','tas'],ar:[],ang:[],mk:[],fl:0,fo:['p','ld']},
+ {k:'High-speed flight',t:'Mach Tuck',d:'Above M<sub>crit</sub> the shock on the upper surface moves aft as the Mach number rises, and the centre of pressure follows it. On a swept wing the inner part also loses lift first and the downwash at the tailplane changes. A nose-down moment results: the nose drops, the aircraft speeds up and the effect grows (tuck under).',
+  f:['M > M<sub>crit</sub> → CP moves aft → nose-down moment','Mach trim: trims nose-up automatically as the Mach number rises'],
+  m:['Other names: high-speed tuck, tuck under.','The remedy is the Mach trimmer; with fly-by-wire like on the E2 the flight controls do this.','Shocks on control surfaces reduce their effectiveness; ailerons can even reverse through wing torsion (aileron reversal).'],
+  u:[{b:'M 0.76, trim on',t:'M 0.76 with Mach trim: just above M<sub>crit</sub>, hardly any effect yet.',p:{mach:0.76,trim:true}},
+     {b:'M 0.80, trim off',t:'M 0.80 without trim: the centre of pressure moves aft and the nose drops.',p:{mach:0.80,trim:false}},
+     {b:'M 0.84, trim off',t:'M 0.84 without trim: the aircraft speeds up and the effect grows (tuck under).',p:{mach:0.84,trim:false}},
+     {b:'M 0.84, trim on',t:'M 0.84 with Mach trim: the elevator compensates and the nose stays up.',p:{mach:0.84,trim:true}}],
+  c:['mach','trim'],drive:'mach',p:{mach:0.80,alt:37000,mass:52,trim:false},ch:'tuck',cam:'pside',
+  hud:['m','mc'],ar:['L','Lt'],ang:['th'],mk:['cg','cp'],fl:0,fo:['p','ld','cp','ac'],w:['tuck']},
+ {k:'High-speed flight',t:'Buffet limits and coffin corner',d:'At low Mach number the stall is the limit (low-speed buffet), at high Mach number the shock wave (high-speed buffet). With increasing altitude a larger C<sub>L</sub> is needed for the same lift, so the two limits move closer together. Where they meet lies the aerodynamic ceiling: the coffin corner.',
+  f:['C<sub>L</sub> = n · W / (0.7 · p · M² · S)','1.3 g buffet margin: reserve for gusts and about 40° of bank','More mass or more bank make the window smaller'],
+  m:['The optimum cruise altitude is usually below the 1.3 g limit.','In the coffin corner slowing down leads to the stall, speeding up to shock buffet.','Bank increases n and thus both buffet limits; that is why bank limits apply at high altitude.','Buffet onset charts in the flight manual combine mass, CG, altitude and load factor.'],
+  u:[{b:'FL 350',t:'FL 350, M 0.78: plenty of margin to both buffet limits.',p:{alt:35000}},
+     {b:'FL 390',t:'FL 390: the window narrows, the 1.3 g margin is used up.',p:{alt:39000}},
+     {b:'FL 390, bank 40°',t:'FL 390 with 40° of bank: n = 1.31 is enough to cross the buffet limit. The flow separates behind the shock.',p:{alt:39000,bank:40}},
+     {b:'60 t at FL 410',t:'60 t at FL 410, coffin corner: M 0.66 or M 0.80 already lead to buffet.',p:{alt:41000,mass:60,mach:0.74}}],
+  c:['mach','alt','mass','bank'],drive:'mach',p:{mach:0.78,alt:39000,mass:56},ch:'buffet',cam:'pq',
+  hud:['m','ias','n'],ar:[],ang:[],mk:[],fl:0,fo:['p']}
 ];
 const PDEF={alpha:4,gamma:0,ias:250,mach:0.78,alt:10000,mass:52,bank:0,cg:25,flap:0,trim:true,gear:0,ail:0,ele:0,rud:0,spd:0};
 const fmt=(v,d=1)=>(v<-1e-9&&Math.abs(v)>=0.5*Math.pow(10,-d)?'−':'')+Math.abs(v).toFixed(d);
@@ -1954,11 +2059,11 @@ const PCTL={
  alpha:{l:'Angle of attack α',min:1,max:22,step:0.1,f:v=>fmt(v)+'°'},
  ias:{l:'IAS',min:110,max:340,step:1,f:v=>Math.round(v)+' kt'},
  mach:{l:'Mach number',min:0.4,max:0.9,step:0.005,f:v=>'M '+fmt(v,3)},
- alt:{l:'Height',min:0,max:43000,step:500,f:v=>'FL '+Math.round(v/100)},
+ alt:{l:'Altitude',min:0,max:43000,step:500,f:v=>'FL '+Math.round(v/100)},
  mass:{l:'Mass',min:40,max:62,step:0.5,f:v=>fmt(v)+' t'},
  gamma:{l:'Flight path angle γ',min:-6,max:10,step:0.1,f:v=>fmt(v)+'°'},
  bank:{l:'Bank angle φ',min:0,max:70,step:1,f:v=>Math.round(v)+'°'},
- cg:{l:'Centre of gravity',min:10,max:45,step:0.5,f:v=>fmt(v)+' % MAC'},
+ cg:{l:'Centre of gravity',min:10,max:55,step:0.5,f:v=>fmt(v)+' % MAC'},
  ail:{l:'Roll',min:-100,max:100,step:1,f:v=>v>0?v+' re':v<0?(-v)+' li':'0'},
  ele:{l:'Pitch',min:-100,max:100,step:1,f:v=>v>0?v+' hoch':v<0?(-v)+' tief':'0'},
  rud:{l:'Yaw',min:-100,max:100,step:1,f:v=>v>0?v+' re':v<0?(-v)+' li':'0'},
@@ -1990,7 +2095,7 @@ const setGeo=(m,g)=>{m.geometry.dispose();m.geometry=g;};
 const FC={L:'#40c057',W:'#ff6b35',T:'#4dabf7',D:'#fab005',Lt:'#f06595',a:'#ffd43b',th:'#ff8cc6',g:'#74c0fc',wind:'#e7f5ff'};
 const AR={L:mkArrow(FC.L),W:mkArrow(FC.W),T:mkArrow(FC.T),D:mkArrow(FC.D),Lt:mkArrow(FC.Lt),Lv:mkArrow('#b2f2bb'),Lh:mkArrow('#b2f2bb'),w0:mkArrow(FC.wind),w1:mkArrow(FC.wind),w2:mkArrow(FC.wind),
  xR:mkArrow('#ff8787'),xP:mkArrow('#69db7c'),xY:mkArrow('#74c0fc')};
-const OV={hor:ovLine('#ffffff',0.75),body:ovLine('#f1f3f5',0.95),path:ovLine(FC.g,0.95),arcA:ovLine(FC.a,1),arcT:ovLine(FC.th,1),arcG:ovLine(FC.g,1),mac:ovLine('#ffffff',0.95),comp:ovLine('#b2f2bb',0.9)};
+const OV={hor:ovLine('#ffffff',0.75),body:ovLine('#f1f3f5',0.95),path:ovLine(FC.g,0.95),arcA:ovLine(FC.a,1),arcT:ovLine(FC.th,1),arcG:ovLine(FC.g,1),mac:ovLine('#ffffff',0.95)};
 function markTex(k){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),R=54;g.translate(64,64);g.fillStyle='#0b0f14';g.beginPath();g.arc(0,0,R+7,0,TAU);g.fill();
  if(k==='cg'){g.fillStyle='#ffffff';g.beginPath();g.arc(0,0,R,0,TAU);g.fill();g.fillStyle='#111518';for(const a of [0,Math.PI]){g.beginPath();g.moveTo(0,0);g.arc(0,0,R,a,a+Math.PI/2);g.closePath();g.fill();}}
  else{g.fillStyle=k==='cp'?'#e8443a':k==='np'?'#1c7ed6':'#0ca678';g.beginPath();g.arc(0,0,R,0,TAU);g.fill();g.fillStyle='#ffffff';g.font='700 44px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(k.toUpperCase(),0,3);}
@@ -2000,10 +2105,21 @@ const MK={};for(const k of ['cg','cp','ac','np']){const s=new T.Sprite(new T.Spr
 /* labels of the overlay, in the same layer as the part labels */
 const PL={};
 function plab(k,c){const d=document.createElement('div');d.className='lb';d.style.setProperty('--c',c);d.style.display='none';labEl.appendChild(d);PL[k]={d,p:V(0,0,0),on:false,t:''};}
-function setLab(k,txt,p){const l=PL[k];l.on=true;l.p.copy(p);if(l.t!==txt){l.t=txt;l.d.textContent=txt;}}
-function updPofLabels(){const w=stage.clientWidth,h=stage.clientHeight;for(const k in PL){const l=PL[k],d=l.d;if(!l.on||mode!=='pof'){if(d.style.display!=='none')d.style.display='none';continue;}
- pv.copy(l.p).project(camera);if(pv.z>1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){d.style.display='none';continue;}
- d.style.display='';d.style.transform=`translate(${((pv.x+1)/2*w+9).toFixed(1)}px,${((1-pv.y)/2*h-11).toFixed(1)}px)`;}}
+function setLab(k,txt,p){const l=PL[k];l.on=true;l.p.copy(p);if(l.t!==txt){l.t=txt;l.d.innerHTML=txt;l.w=txt.replace(/<[^>]+>/g,'').length*6.7+17;}}
+// overlay labels (flight and ground): near the right edge a label flips to the left of its point; overlapping labels are pushed
+// apart downwards, by at most three label heights so that none drifts far from its point
+const LBH=23;
+const labIt=(d,w,ax,ay,lw)=>{const fl=ax+9+lw>w-6;return{d,x:fl?ax-9-lw:ax+9,y:ay-11,y0:ay-11,w:lw,fl};};
+function placeLabs(vis){vis.sort((a,b)=>a.y-b.y);
+ for(let i=1;i<vis.length;i++){const a=vis[i];for(let n=0,mv=true;mv&&n<6;n++){mv=false;for(let j=0;j<i;j++){const b=vis[j];
+  if(a.x<b.x+b.w+4&&b.x<a.x+a.w+4&&a.y<b.y+LBH&&a.y>b.y-LBH&&b.y+LBH-a.y0<=LBH*3){a.y=b.y+LBH;mv=true;}}}}
+ for(const v of vis){const d=v.d;if(d.style.display==='none')d.style.display='';if(d._fl!==v.fl){d._fl=v.fl;d.classList.toggle('fl',v.fl);}
+  d.style.transform=`translate(${v.x.toFixed(1)}px,${v.y.toFixed(1)}px)`;}}
+function updPofLabels(){const w=stage.clientWidth,h=stage.clientHeight,vis=[];
+ for(const k in PL){const l=PL[k],d=l.d;if(!l.on||mode!=='pof'){if(d.style.display!=='none')d.style.display='none';continue;}
+  pv.copy(l.p).project(camera);if(pv.z>1||Math.abs(pv.x)>1.05||Math.abs(pv.y)>1.05){if(d.style.display!=='none')d.style.display='none';continue;}
+  vis.push(labIt(d,w,(pv.x+1)/2*w,(1-pv.y)/2*h,l.w||60));}
+ placeLabs(vis);}
 
 /* airflow around the wing section 8.5 m outboard on the left wing: Joukowski profile whose camber matches the zero-lift angle of the
    flap setting, circulation from the Kutta condition. Particles live in that section plane (ROOT-local) and are drawn as short streaks. */
@@ -2052,28 +2168,29 @@ function pofFrame(dt,time){const o=pf.o;if(!o||!o.at)return;const Ls=curL();
  const sh=pf.show,vh=V(Math.cos(ga),Math.sin(ga),0),bx_=V(Math.cos(th),Math.sin(th),0),up=V(-Math.sin(th)*Math.cos(ph),Math.cos(th)*Math.cos(ph),Math.sin(ph));
  const ld=up.clone().sub(vh.clone().multiplyScalar(up.dot(vh))).normalize(),C0=V(0,0,0),SC=11,EX=5;
  const yM=3.0,cgW=wpt(o.Xcg,yM,0),cpW=wpt(o.Xcp,yM,0);
- const showF=!!sh.F,showA=!!sh.A,showP=!!sh.P;
+ const ar=Ls.ar||[],ang=Ls.ang||[],has=k=>ar.includes(k),hasA=k=>ang.includes(k),showF=!!sh.F&&ar.length>0,showA=!!sh.A&&ang.length>0,showP=!!sh.P&&(Ls.mk||[]).length>0;
  for(const k in AR)if(k[0]!=='x')AR[k].visible=false;
  if(showF){const Wn=o.Wt;
-  setArrow(AR.W,cgW,V(0,-1,0),SC);setLab('W','W '+fmt(Wn/1000,0)+' kN',cgW.clone().add(V(0,-SC-0.6,0)));
-  setArrow(AR.L,cpW,ld,SC*o.L/Wn);setLab('L','L '+fmt(o.L/1000,0)+' kN',cpW.clone().addScaledVector(ld,SC*o.L/Wn+0.6));
-  const Tn=Math.max(0,o.T),te=wpt(13.2,YE,-ZE);setArrow(AR.T,te,bx_,SC*EX*Tn/Wn,0.11);setLab('T',(o.T<0?'T idle':'T '+fmt(Tn/1000,0)+' kN'),te.clone().addScaledVector(bx_,SC*EX*Tn/Wn+0.8));
-  setArrow(AR.D,cgW,vh.clone().negate(),SC*EX*o.D/Wn,0.11);setLab('D','D '+fmt(o.D/1000,0)+' kN',cgW.clone().addScaledVector(vh,-SC*EX*o.D/Wn-1.2).add(V(0,-0.8,0)));
-  const tp=wpt(XHT,HY0+0.6,0),tl=SC*EX*Math.abs(o.Lt)/Wn;setArrow(AR.Lt,tp,o.Lt<0?ld.clone().negate():ld,tl,0.11);setLab('Lt','L_H '+fmt(o.Lt/1000,0)+' kN',tp.clone().addScaledVector(o.Lt<0?ld.clone().negate():ld,tl+0.8));
-  if(pf.bank>1){const lv=SC*o.L/Wn;setArrow(AR.Lv,cpW,V(0,1,0),lv*Math.cos(ph),0.08);setArrow(AR.Lh,cpW,V(0,0,Math.sign(ph)||1),lv*Math.abs(Math.sin(ph)),0.08);
+  if(has('W')){setArrow(AR.W,cgW,V(0,-1,0),SC);setLab('W','W '+fmt(Wn/1000,0)+' kN',cgW.clone().add(V(0,-SC-0.6,0)));}
+  if(has('L')){setArrow(AR.L,cpW,ld,SC*o.L/Wn);setLab('L','L '+fmt(o.L/1000,0)+' kN',cpW.clone().addScaledVector(ld,SC*o.L/Wn+0.6));}
+  if(has('T')){const Tn=Math.max(0,o.T),te=wpt(13.2,YE,-ZE);setArrow(AR.T,te,bx_,SC*EX*Tn/Wn,0.11);setLab('T',(o.T<0?'T idle':'T '+fmt(Tn/1000,0)+' kN'),te.clone().addScaledVector(bx_,SC*EX*Tn/Wn+0.8));}
+  if(has('D')){setArrow(AR.D,cgW,vh.clone().negate(),SC*EX*o.D/Wn,0.11);setLab('D','D '+fmt(o.D/1000,0)+' kN',cgW.clone().addScaledVector(vh,-SC*EX*o.D/Wn-1.2).add(V(0,-0.8,0)));}
+  if(has('Lt')){const tp=wpt(XHT,HY0+0.6,0),tl=SC*EX*Math.abs(o.Lt)/Wn;setArrow(AR.Lt,tp,o.Lt<0?ld.clone().negate():ld,tl,0.11);setLab('Lt','L<sub>H</sub> '+fmt(o.Lt/1000,0)+' kN',tp.clone().addScaledVector(o.Lt<0?ld.clone().negate():ld,tl+0.8));}
+  if(has('Lc')&&pf.bank>1){const lv=SC*o.L/Wn;setArrow(AR.Lv,cpW,V(0,1,0),lv*Math.cos(ph),0.08);setArrow(AR.Lh,cpW,V(0,0,Math.sign(ph)||1),lv*Math.abs(Math.sin(ph)),0.08);
    setLab('Lv','L · cos φ',cpW.clone().add(V(0,lv*Math.cos(ph)+0.5,0)));setLab('Lh','L · sin φ (centripetal force)',cpW.clone().add(V(0,0,lv*Math.sin(ph)+0.5)));}
-  if(PL.ex)setLab('ex','T, D and L_H enlarged five times',cgW.clone().add(V(0,-SC-2.2,0)));}
+  {const xs=['T','D','Lt'].filter(has).map(k=>k==='Lt'?'L<sub>H</sub>':k);if(PL.ex&&xs.length)setLab('ex',(xs.length>1?xs.slice(0,-1).join(', ')+' and '+xs[xs.length-1]:xs[0])+' enlarged five times',cgW.clone().add(V(0,-SC-2.2,0)));}}
  // reference lines and angles in the vertical plane through the CG
- OV.hor.visible=OV.body.visible=OV.path.visible=OV.arcA.visible=OV.arcT.visible=OV.arcG.visible=showA;
+ OV.hor.visible=showA&&(hasA('th')||hasA('g'));OV.body.visible=showA&&(hasA('a')||hasA('th'));OV.path.visible=showA&&(hasA('a')||hasA('g'));
+ OV.arcA.visible=showA&&hasA('a');OV.arcT.visible=showA&&hasA('th');OV.arcG.visible=showA&&hasA('g');
  if(showA){const key=[th,ga].map(v=>v.toFixed(4)).join();if(OV.hor.userData.k!==key){OV.hor.userData.k=key;
    setGeo(OV.hor,lineGeo(V(-30,0,0),V(34,0,0),0.045,0.9));setGeo(OV.body,lineGeo(bx_.clone().multiplyScalar(-26),bx_.clone().multiplyScalar(31),0.06));
    setGeo(OV.path,lineGeo(vh.clone().multiplyScalar(-30),vh.clone().multiplyScalar(33),0.06,1.4));
    setGeo(OV.arcA,arcGeo(C0,22,ga,th,0.09));setGeo(OV.arcT,arcGeo(C0,25.5,0,th,0.09));setGeo(OV.arcG,arcGeo(C0,29,0,ga,0.09));}
   const am=(r,a0,a1)=>V(r*Math.cos((a0+a1)/2),r*Math.sin((a0+a1)/2),0);
-  setLab('a','α '+fmt(o.a)+'°',am(22,ga,th).add(V(0.6,0.5,0)));setLab('th','θ '+fmt(pa.th)+'°',am(25.5,0,th).add(V(0.6,0.5,0)));setLab('g','γ '+fmt(pa.g)+'°',am(29,0,ga).add(V(0.6,-0.9,0)));
-  setLab('hz','Horizon',V(-28,0.5,0));setLab('ax','Longitudinal axis',bx_.clone().multiplyScalar(-24).add(V(0,0.6,0)));setLab('fp','Flight path',vh.clone().multiplyScalar(-28).add(V(0,-1.0,0)));
-  for(let i=0;i<3;i++){const a=AR['w'+i],nrm=V(-Math.sin(ga),Math.cos(ga),0),b=vh.clone().multiplyScalar(40).addScaledVector(nrm,(i-1)*3.2);setArrow(a,b,vh.clone().negate(),5,0.1);}
-  setLab('wind','Relative airflow',vh.clone().multiplyScalar(41).add(V(0,4.4,0)));}
+  if(hasA('a'))setLab('a','α '+fmt(o.a)+'°',am(22,ga,th).add(V(0.6,0.5,0)));if(hasA('th'))setLab('th','θ '+fmt(pa.th)+'°',am(25.5,0,th).add(V(0.6,0.5,0)));if(hasA('g'))setLab('g','γ '+fmt(pa.g)+'°',am(29,0,ga).add(V(0.6,-0.9,0)));
+  if(OV.hor.visible)setLab('hz','Horizon',V(-28,0.5,0));if(OV.body.visible)setLab('ax','Longitudinal axis',bx_.clone().multiplyScalar(-24).add(V(0,0.6,0)));if(OV.path.visible)setLab('fp','Flight path',vh.clone().multiplyScalar(-28).add(V(0,-1.0,0)));
+  if(hasA('a')){for(let i=0;i<3;i++){const a=AR['w'+i],nrm=V(-Math.sin(ga),Math.cos(ga),0),b=vh.clone().multiplyScalar(38).addScaledVector(nrm,(i-1)*3.2);setArrow(a,b,vh.clone().negate(),5,0.1);}
+  setLab('wind','Relative airflow',vh.clone().multiplyScalar(38.5).add(V(0,4.4,0)));}}
  // MAC with CG, CP, AC, NP
  OV.mac.visible=showP;for(const k in MK)MK[k].visible=false;
  if(showP){const a=wpt(XLEMAC,yM,0),b=wpt(XLEMAC+AC_.MAC,yM,0);setGeo(OV.mac,lineGeo(a,b,0.07));
@@ -2090,24 +2207,29 @@ function pofFrame(dt,time){const o=pf.o;if(!o||!o.at)return;const Ls=curL();
 }
 
 /* ---------------- HUD ---------------- */
-function hudHtml(o){const L=curL(),w=[];
- if(o.stall)w.push(['bad','Stall: reduce the angle of attack']);
- else if(o.buffet)w.push(['bad',o.M>=0.6?'High-speed buffet':'Buffet: just before the stall']);
- else if(o.warn)w.push(['warn',o.M>=0.6?'Close to the buffet limit':'Stick shaker: close to the critical angle of attack']);
+const HUDK={
+ m:['M',o=>fmt(o.M,2)],ias:['IAS',o=>Math.round(o.cas/AC_.KT)+' kt'],tas:['TAS',o=>Math.round(o.tas/AC_.KT)+' kt'],th:['θ',o=>fmt(o.th)+'°'],
+ cl:['C<sub>L</sub>',o=>fmt(o.CL,2)],ld:['L/D',o=>fmt(o.LD)],acr:['α crit.',o=>fmt(o.acr)+'°'],vs:['V<sub>S</sub>',o=>Math.round(o.vs)+' kt'],
+ roc:['Rate of climb',o=>{const v=o.tas*Math.sin(o.gam*D2R)*196.85;return(Math.abs(v)<50?'0':fmt(Math.round(v/10)*10,0))+' ft/min';}],
+ n:['n',o=>fmt(o.nz,2)],r:['Radius',o=>isFinite(o.r)?fmt(o.r/1000,2)+' km':'–'],w:['Rate of turn',o=>fmt(o.rate)+' °/s'],
+ sm:['Static margin',o=>fmt(o.sm,0)+' % MAC'],mc:['M<sub>crit</sub>',o=>fmt(o.mc,3)],sos:['Speed of sound',o=>Math.round(o.at.a/AC_.KT)+' kt']};
+// warnings appear when they happen; notes that belong to one topic only in that lesson
+function hudWarn(o,L){const w=[],hs=o.M>=0.74,x=L.w||[];
+ if(o.stall)w.push(['bad',hs?'Shock-induced separation: reduce the load factor':'Stall: reduce the angle of attack']);
+ else if(o.buffet)w.push(['bad',hs?'High-speed buffet':'Buffet: just before the stall']);
+ else if(o.warn)w.push(['warn',hs?'Close to the buffet limit':'Stick shaker: close to the critical angle of attack']);
  if(o.M>0.82)w.push(['bad','Above M<sub>MO</sub> 0.82']);
- if(o.tuck<-0.2)w.push(['bad','Mach tuck: the nose drops']);else if(pf.trim&&o.dM>0.005)w.push(['ok','Mach trim compensates (elevator up)']);
- if(o.T<0&&!o.stall)w.push(['warn','Idle is not enough: speed brake needed']);
- const r=(k,v)=>`<span>${k}</span><b>${v}</b>`;
- return '<div class="hg">'+r('IAS',Math.round(o.cas/AC_.KT)+' kt')+r('TAS',Math.round(o.tas/AC_.KT)+' kt')+r('Mach',fmt(o.M,3))+r('Height','FL '+Math.round(pf.alt/100))+
-  r('α',fmt(o.a)+'°')+r('θ',fmt(o.th)+'°')+r('γ',fmt(o.gam)+'°')+r('n',fmt(o.nz,2))+r('C<sub>L</sub>',fmt(o.CL,2))+r('L/D',fmt(o.LD))+
-  r('CP',fmt(o.xcp*100,0)+' %')+r('CG',fmt(pf.cg,0)+' %')+(L.ch==='turn'||pf.bank>1?r('Radius',isFinite(o.r)?fmt(o.r/1000,2)+' km':'–')+r('Rate of turn',fmt(o.rate)+' °/s'):'')+
-  (L.ch==='mach'||L.ch==='tuck'||L.ch==='buffet'?r('M<sub>crit</sub>',fmt(o.mc,3))+r('V<sub>S</sub>',Math.round(o.vs)+' kt'):r('V<sub>S</sub>',Math.round(o.vs)+' kt')+r('Margin',fmt(o.sm,0)+' %'))+'</div>'+
-  w.map(x=>`<p class="hw ${x[0]}">${x[1]}</p>`).join('');}
+ if(x.includes('tuck')){if(o.tuck<-0.2)w.push(['bad','Mach tuck: the nose drops']);else if(pf.trim&&o.dM>0.005)w.push(['ok','Mach trim compensates (elevator up)']);}
+ if(x.includes('idle')&&o.T<0&&!o.stall)w.push(['warn','Idle is not enough: speed brake needed']);
+ if(x.includes('sm')&&o.sm<0)w.push(['bad','CG behind the neutral point: unstable']);
+ return w;}
+function hudHtml(o){const L=curL(),ks=(L.hud||[]).filter(k=>HUDK[k]),w=hudWarn(o,L);if(!ks.length&&!w.length)return '';
+ return(ks.length?'<div class="hg">'+ks.map(k=>`<span>${HUDK[k][0]}</span><b>${HUDK[k][1](o)}</b>`).join('')+'</div>':'')+w.map(x=>`<p class="hw ${x[0]}">${x[1]}</p>`).join('');}
 
 /* ---------------- profile section (SVG) ---------------- */
 const SVGNS='http://www.w3.org/2000/svg';
 function drawFoil(o){const svg=$('#foilSvg');if(!svg||!svg.setAttribute)return;const Wd=340,Hd=176,cx=188,cy=92,ch=176,b=ch/4.2;
- jkSet(pf.flap,o.a,o);const al=-o.a*D2R,ca=Math.cos(al),sa=Math.sin(al);
+ jkSet(pf.flap,o.a,o);const fo=curL().fo||[];const al=-o.a*D2R,ca=Math.cos(al),sa=Math.sin(al);
  const tr=(x,y)=>[cx+(x*ca-y*sa)*b,cy-(x*sa+y*ca)*b];const P2=a=>a.map(v=>v.toFixed(1)).join(',');
  let h='<defs>'+[['mS','--suc'],['mP','--prs'],['mL','--lift'],['mD','--drag'],['mF','--fl']].map(m=>`<marker id="${m[0]}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1L9 5L0 9z" fill="var(${m[1]})"/></marker>`).join('')+'</defs>';
  // streamlines: integrate from upstream (in the profile frame the free stream comes at angle α from the left)
@@ -2125,7 +2247,7 @@ function drawFoil(o){const svg=$('#foilSvg');if(!svg||!svg.setAttribute)return;c
   const L=clamp(Math.abs(cp)*14,0,34),ps=cp<0;const a=tr(p[0],p[1]),e=tr(p[0]+nx*L/b,p[1]+ny*L/b);
   arr+=ps?`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${e[0].toFixed(1)}" y2="${e[1].toFixed(1)}" stroke="var(--suc)" stroke-width="1.6" marker-end="url(#mS)"/>`
    :`<line x1="${e[0].toFixed(1)}" y1="${e[1].toFixed(1)}" x2="${a[0].toFixed(1)}" y2="${a[1].toFixed(1)}" stroke="var(--prs)" stroke-width="1.6" marker-end="url(#mP)"/>`;}
- h+=arr;
+ if(fo.includes('p'))h+=arr;
  // shock wave and supersonic region on the upper surface
  const cX=u=>-2*JK.b+4*JK.b*u;
  if(xs>0){const top=u=>{let best=null;for(let i=0;i<=N/2;i++){const p=jkPt(i/N*TAU);if(best===null||Math.abs((p[0]+2*JK.b)/(4*JK.b)-u)<Math.abs((best[0]+2*JK.b)/(4*JK.b)-u))best=p;}return best;};
@@ -2137,16 +2259,16 @@ function drawFoil(o){const svg=$('#foilSvg');if(!svg||!svg.setAttribute)return;c
  const ext=tr(cX(0)-1.45,0);h+=`<line x1="${le[0].toFixed(1)}" y1="${le[1].toFixed(1)}" x2="${ext[0].toFixed(1)}" y2="${ext[1].toFixed(1)}" stroke="var(--acol)" stroke-width="1.4"/><line x1="${le[0].toFixed(1)}" y1="${le[1].toFixed(1)}" x2="${(le[0]-1.45*b).toFixed(1)}" y2="${le[1].toFixed(1)}" stroke="var(--acol)" stroke-width="1.4"/>`;
  const ra=1.3*b,a2=Math.PI+al;h+=`<path d="M${(le[0]-ra).toFixed(1)} ${le[1].toFixed(1)} A${ra.toFixed(1)} ${ra.toFixed(1)} 0 0 ${o.a>=0?1:0} ${(le[0]+ra*Math.cos(a2)).toFixed(1)} ${(le[1]-ra*Math.sin(a2)).toFixed(1)}" fill="none" stroke="var(--acol)" stroke-width="2"/>`;
  h+=`<text x="${(le[0]-ra-5).toFixed(1)}" y="${(le[1]+4).toFixed(1)}" class="ft" text-anchor="end">α ${fmt(o.a)}°</text>`;
- const xcp=clamp(o.xcp,0,1.15),cpP=tr(cX(xcp),0),acP=tr(cX(o.xac),0),Ll=clamp(o.CL,0,2.8)*24+8;
- h+=`<line x1="${cpP[0].toFixed(1)}" y1="${cpP[1].toFixed(1)}" x2="${cpP[0].toFixed(1)}" y2="${(cpP[1]-Ll).toFixed(1)}" stroke="var(--lift)" stroke-width="3" marker-end="url(#mL)"/>`;
- const Dl=clamp(o.CD*120,3,40);h+=`<line x1="${cpP[0].toFixed(1)}" y1="${cpP[1].toFixed(1)}" x2="${(cpP[0]+Dl).toFixed(1)}" y2="${cpP[1].toFixed(1)}" stroke="var(--drag)" stroke-width="3" marker-end="url(#mD)"/>`;
- h+=`<circle cx="${cpP[0].toFixed(1)}" cy="${cpP[1].toFixed(1)}" r="5" fill="#e8443a" stroke="var(--panel)" stroke-width="2"/><rect x="${(acP[0]-4).toFixed(1)}" y="${(acP[1]-4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${acP[0].toFixed(1)} ${acP[1].toFixed(1)})" fill="#0ca678" stroke="var(--panel)" stroke-width="1.5"/>`;
- h+=`<text x="${(cpP[0]+6).toFixed(1)}" y="${(cpP[1]-Ll+10).toFixed(1)}" class="ft">L</text><text x="${(cpP[0]+Dl+3).toFixed(1)}" y="${(cpP[1]+12).toFixed(1)}" class="ft">D</text>`;
- h+=`<text x="${(cpP[0]).toFixed(1)}" y="${(cpP[1]+24).toFixed(1)}" class="ft" text-anchor="middle">CP ${fmt(o.xcp*100,0)} %${o.xcp>1.15?' (hinter der Hinterkante)':''}</text><text x="${(acP[0]).toFixed(1)}" y="${(acP[1]+38).toFixed(1)}" class="ft" text-anchor="middle">AC ${fmt(o.xac*100,0)} %</text>`;
+ const xcp=clamp(o.xcp,0,1.15),cpP=tr(cX(xcp),0),acP=tr(cX(o.xac),0),Ll=clamp(o.CL,0,2.8)*24+8,Dl=clamp(o.CD*120,3,40);
+ if(fo.includes('ld')){h+=`<line x1="${cpP[0].toFixed(1)}" y1="${cpP[1].toFixed(1)}" x2="${cpP[0].toFixed(1)}" y2="${(cpP[1]-Ll).toFixed(1)}" stroke="var(--lift)" stroke-width="3" marker-end="url(#mL)"/>`;
+  h+=`<line x1="${cpP[0].toFixed(1)}" y1="${cpP[1].toFixed(1)}" x2="${(cpP[0]+Dl).toFixed(1)}" y2="${cpP[1].toFixed(1)}" stroke="var(--drag)" stroke-width="3" marker-end="url(#mD)"/>`;
+  h+=`<text x="${(cpP[0]+6).toFixed(1)}" y="${(cpP[1]-Ll+10).toFixed(1)}" class="ft">L</text><text x="${(cpP[0]+Dl+3).toFixed(1)}" y="${(cpP[1]+12).toFixed(1)}" class="ft">D</text>`;}
+ if(fo.includes('cp'))h+=`<circle cx="${cpP[0].toFixed(1)}" cy="${cpP[1].toFixed(1)}" r="5" fill="#e8443a" stroke="var(--panel)" stroke-width="2"/><text x="${(cpP[0]).toFixed(1)}" y="${(cpP[1]+24).toFixed(1)}" class="ft" text-anchor="middle">CP ${fmt(o.xcp*100,0)} %${o.xcp>1.15?' (behind the trailing edge)':''}</text>`;
+ if(fo.includes('ac'))h+=`<rect x="${(acP[0]-4).toFixed(1)}" y="${(acP[1]-4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${acP[0].toFixed(1)} ${acP[1].toFixed(1)})" fill="#0ca678" stroke="var(--panel)" stroke-width="1.5"/><text x="${(acP[0]).toFixed(1)}" y="${(acP[1]+38).toFixed(1)}" class="ft" text-anchor="middle">AC ${fmt(o.xac*100,0)} %</text>`;
  for(const y of [cy-46,cy+44])h+=`<line x1="6" y1="${y}" x2="34" y2="${y}" stroke="var(--fl)" stroke-width="2" marker-end="url(#mF)"/>`;
  h+=`<text x="6" y="${cy+62}" class="ft">Relative airflow</text>`;
  if(o.stall)h+=`<text x="${Wd-8}" y="18" class="ft bad" text-anchor="end">Flow separated</text>`;
- svg.innerHTML=h;}
+ svg.innerHTML=h;const fc=svg.closest?svg.closest('.foil'):null;if(fc)for(const e of fc.querySelectorAll('.lp'))e.hidden=!fo.includes('p');}
 
 /* ---------------- charts (canvas, one axis, legend + direct labels, hover crosshair) ---------------- */
 const isDark=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;};
@@ -2167,9 +2289,9 @@ function chartCfg(id,o){const c=pf.flap,M=o.M,Wt=o.Wt,at=o.at,lv=FLAPS[c][0];con
   const ym=niceMax(Math.max(...s[2].p.map(p=>p[1]),10)*1.05);return{t:'Drag in kN against IAS in kt (level flight)',x:{min:110,max:340,step:40,f:v=>F2(v,0),u:' kt',d:0},y:{min:0,max:ym,step:ym/5,f:v=>F2(v,0),u:' kN',d:1},s,m:{x:o.cas/AC_.KT,y:o.D/1000,si:2},v:vmd?[{x:vmd,l:'V_MD'}]:[],tipx:'IAS'};}
  if(id==='turn'){const s=[{n:'Load factor n',p:[]},{n:'Factor for V_S (√n)',p:[]}];for(let b=0;b<=70.001;b+=1){const n=1/Math.cos(b*D2R);s[0].p.push([b,n]);s[1].p.push([b,Math.sqrt(n)]);}
   return{t:'Load factor and stall factor against bank angle',x:{min:0,max:70,step:10,f:v=>F2(v,0)+'°',u:'°',d:0},y:{min:1,max:3,step:0.5,f:v=>F2(v,1),d:2},s,m:{x:pf.bank,y:1/Math.cos(pf.bank*D2R),si:0},v:[],tipx:'φ'};}
- if(id==='stab'){const p=[],CL=o.CL,xcp=o.xcp;for(let g=10;g<=50.001;g+=0.5){const Xg=XLEMAC+g/100*AC_.MAC,Xp=XLEMAC+xcp*AC_.MAC;p.push([g,-o.L*(Xp-Xg)/(XHT-Xp)/1000]);}
+ if(id==='stab'){const p=[],CL=o.CL,xcp=o.xcp;for(let g=10;g<=55.001;g+=0.5){const Xg=XLEMAC+g/100*AC_.MAC,Xp=XLEMAC+xcp*AC_.MAC;p.push([g,-o.L*(Xp-Xg)/(XHT-Xp)/1000]);}
   const lo=Math.min(...p.map(q=>q[1])),hi=Math.max(...p.map(q=>q[1])),ym=niceMax(Math.max(Math.abs(lo),Math.abs(hi))*1.1);
-  return{t:'Tailplane load L<sub>H</sub> in kN against centre of gravity (% MAC)',x:{min:10,max:50,step:10,f:v=>F2(v,0)+' %',u:' % MAC',d:1},y:{min:-ym,max:ym,step:ym/2,f:v=>F2(v,0),u:' kN',d:1},s:[{n:'L_H (− = downforce)',p}],m:{x:pf.cg,y:o.Lt/1000,si:0},v:[{x:XNP*100,l:'NP'},{x:o.xcp*100,l:'CP'}],tipx:'CG',zero:1};}
+  return{t:'Tailplane load L<sub>H</sub> in kN against centre of gravity (% MAC)',x:{min:10,max:55,step:10,f:v=>F2(v,0)+' %',u:' % MAC',d:1},y:{min:-ym,max:ym,step:ym/2,f:v=>F2(v,0),u:' kN',d:1},s:[{n:'L_H (− = downforce)',p}],m:{x:pf.cg,y:o.Lt/1000,si:0},v:[{x:XNP*100,l:'NP'},{x:o.xcp*100,l:'CP'}],tipx:'CG',zero:1};}
  if(id==='mach'||id==='tuck'){const p=[];let mcrit=null;const CL=Math.max(o.CL,0.05);for(let Mx=0.5;Mx<=0.92;Mx+=0.002){
    if(id==='mach')p.push([Mx,cdOf(CL,-90,c,Mx,pf.gear)*10000]);else{const dM=Math.max(0,Mx-mcritOf(Math.max(CL,0.05)));p.push([Mx,(0.25+Math.min(0.12,0.9*dM)-(CFGS[c][3]-1.6*dM)/Math.max(CL,0.08))*100]);}
    if(mcrit===null&&Mx>=mcritOf(Math.max(CL,0.05)))mcrit=Mx;}
@@ -2210,25 +2332,40 @@ function drawChart(){const cfg=CH.cfg,box=$('#chartBox');if(!box)return;if(!cfg)
  $('#chartT').innerHTML=cfg.t;$('#chartLg').innerHTML=(cfg.s.length>1?cfg.s.map((s,i)=>`<span><i class="${s.dash?'d':''}" style="--c:${pal.s[i]}"></i>${s.n.replace('_','')}</span>`).join(''):'')+(cfg.m?'<span><b class="dot"></b>current state</span>':'');}
 
 /* ---------------- lesson panel ---------------- */
-function renderLesson(){const L=curL();
- let h='';for(const k of L.c){
+// numbers stay with their unit (and FL or M with their number) when a line wraps
+const nb=s=>String(s).replace(/(\d) (?=(%|°|kt|kN|km|ft|t\b|g\b|m\b))/g,'$1&nbsp;').replace(/\b(FL|M) (?=\d)/g,'$1&nbsp;');
+const andJoin=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:(a[0]||'');
+// what the step on show demonstrates; without a step, how to start
+function renderStepNote(){const e=$('#stepNote');if(!e)return;const u=curL().u||[],s=u[pf.step];
+ e.innerHTML=s?nb(s.t):'Choose a step and the model shows it. Or set the values yourself below.';e.classList.toggle('none',!s);
+ for(const id of ['#stepNote','#lesDemoH'])if($(id))$(id).hidden=!u.length;}
+function renderCtl(){const L=curL();let h='';for(const k of L.c){
   if(k==='flap')h+=`<div class="ctl one"><label>Flaps and slats</label><div class="seg" id="pfFlap" role="group" aria-label="Flap setting">${FLAPS.map((f,j)=>`<button data-fl="${j}" aria-pressed="${pf.flap===j}">${f[0]}</button>`).join('')}</div></div>`;
   else if(k==='gear')h+=`<label class="sw"><input type="checkbox" data-sw="gear" ${pf.gear?'checked':''}> Gear extended</label>`;
-  else if(k==='trim')h+=`<label class="sw"><input type="checkbox" data-sw="trim" ${pf.trim?'checked':''}> Mach-Trimmung aktiv</label>`;
+  else if(k==='trim')h+=`<label class="sw"><input type="checkbox" data-sw="trim" ${pf.trim?'checked':''}> Mach trim on</label>`;
   else{const c=PCTL[k];h+=`<div class="ctl pc"><label for="pc_${k}">${c.l}</label><input type="range" id="pc_${k}" data-k="${k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${pf[k]}"><output id="pv_${k}">${c.f(pf[k])}</output></div>`;}}
- $('#pofCtl').innerHTML=h;
- $('#pofShow').innerHTML=[['F','Forces'],['A','Angles'],['P','CG and CP'],['S','Flow']].map(s=>`<label class="sw"><input type="checkbox" data-show="${s[0]}" ${pf.show[s[0]]?'checked':''}> ${s[1]}</label>`).join('');}
-function setLesson(i,keepCam){pf.les=clamp(i,0,LES.length-1);const L=curL();Object.assign(pf,PDEF,L.p);pf.drive=L.drive;pf.show={F:!!L.sh.F,A:!!L.sh.A,P:!!L.sh.P,S:!!L.sh.S};
+ $('#pofCtl').innerHTML=h;}
+// title, explanation, formulas and exam tips come from the lesson player (buildLessons); here the parts of «Try it»
+function renderLesson(){const L=curL();renderStepNote();renderCtl();
+ const mkN={cg:'CG',cp:'CP',ac:'AC',np:'NP'},pts=(L.mk||[]).map(k=>mkN[k]);
+ const grp=[['F','Forces',(L.ar||[]).length],['A','Angles',(L.ang||[]).length],['P',andJoin(pts),pts.length],['S','Flow',L.fl]].filter(g=>g[2]);
+ $('#pofShow').innerHTML=grp.length?'<span class="lbl">Show</span>'+grp.map(s=>`<label class="sw"><input type="checkbox" data-show="${s[0]}" ${pf.show[s[0]]?'checked':''}> ${s[1]}</label>`).join(''):'';}
+function setLesson(i,keepCam){pf.les=clamp(i,0,LES.length-1);const L=curL();Object.assign(pf,PDEF,L.p);pf.drive=L.drive;pf.step=-1;pf.show={F:(L.ar||[]).length>0,A:(L.ang||[]).length>0,P:(L.mk||[]).length>0,S:!!L.fl};
  for(const k in PL)PL[k].on=false;renderLesson();pofChanged();if(!keepCam)goP(L.cam);}
-function pofChanged(){const o=pfSolve();$('#hud').innerHTML=hudHtml(o);drawFoil(o);CH.cfg=chartCfg(curL().ch,o);drawChart();}
-function onPofInput(e){const t=e.target;if(t.dataset.k){const k=t.dataset.k;pf[k]=+t.value;const out=$('#pv_'+k);if(out)out.textContent=PCTL[k].f(pf[k]);pofChanged();}
- else if(t.dataset.sw){pf[t.dataset.sw]=t.checked?(t.dataset.sw==='gear'?1:true):(t.dataset.sw==='gear'?0:false);pofChanged();}
+// a step of the demonstration: lesson preset plus the values of the step
+function applyStep(j){const L=curL(),s=(L.u||[])[j];if(!s)return;Object.assign(pf,PDEF,L.p,s.p);pf.drive=L.drive;pf.step=j;renderStepNote();renderCtl();pofChanged();if(LESP)LESP.refresh();}
+// an own setting ends the step: its button is no longer marked
+function clearStep(){if(pf.step<0)return;pf.step=-1;renderStepNote();if(LESP)LESP.refresh();}
+function pofChanged(){const o=pfSolve(),L=curL(),h=hudHtml(o),hd=$('#hud');hd.innerHTML=h;hd.hidden=mode!=='pof'||!h;
+ const fc=$('#foilCard');if(fc)fc.hidden=mode!=='pof'||!L.fo;if(L.fo)drawFoil(o);CH.cfg=chartCfg(L.ch,o);drawChart();}
+function onPofInput(e){const t=e.target;if(t.dataset.k){const k=t.dataset.k;pf[k]=+t.value;const out=$('#pv_'+k);if(out)out.textContent=PCTL[k].f(pf[k]);clearStep();pofChanged();}
+ else if(t.dataset.sw){pf[t.dataset.sw]=t.checked?(t.dataset.sw==='gear'?1:true):(t.dataset.sw==='gear'?0:false);clearStep();pofChanged();}
  else if(t.dataset.show){pf.show[t.dataset.show]=t.checked;}}
 
 /* ---------------- camera views in flight ---------------- */
 const PVIEWS=[['pside','Side',()=>[V(5,1.5,-74),V(5,0,0)]],['pq','Oblique',()=>[V(36,14,-54),V(2,0,0)]],['pfront','Front',()=>[V(70,3,0.01),V(0,1,0)]],
  ['pwing','Aerofoil',()=>{const q=V(fSec.xm,fSec.ym,fSec.z).applyMatrix4(ROOT.matrixWorld);return[V(q.x+1,q.y+0.8,q.z-21),q];}],['ptail','Aft',()=>[V(-62,10,-10),V(0,1,0)]]];
-function goP(id){const v=PVIEWS.find(x=>x[0]===id);if(!v)return;let [p,t]=v[2]();const k=Math.max(1,1.35/camera.aspect);if(id!=='pwing')p=t.clone().add(p.clone().sub(t).multiplyScalar(k));
+function goP(id){const v=PVIEWS.find(x=>x[0]===id);if(!v)return;let [p,t]=v[2]();const k=Math.max(1,1.5/camera.aspect);if(id!=='pwing')p=t.clone().add(p.clone().sub(t).multiplyScalar(k));
  controls.minDistance=1.2;curView=id;camera.fov=35;camera.updateProjectionMatrix();for(const b of document.querySelectorAll('#views button'))b.setAttribute('aria-pressed',b.dataset.v===id);
  if(reduce){camera.position.copy(p);controls.target.copy(t);controls.update();return;}tw={p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t,s:performance.now(),d:1100};}
 function renderViews(){const list=mode==='pof'?PVIEWS.map(v=>[v[0],v[1]]):VIEWS.map(v=>[v[0],v[1]]);$('#views').innerHTML=list.map(v=>`<button data-v="${v[0]}" aria-pressed="${v[0]===curView}">${v[1]}</button>`).join('');}
@@ -2249,55 +2386,86 @@ function applyEnv(){const n=st.night&&mode!=='pof',zrh=false;
 /* ---------------- switching between ground (systems) and flight (principles of flight) ---------------- */
 function parkRoot(){ROOT.rotation.set(0,0,PITCH,'XYZ');const p0=P(PIVX,0,0),q=p0.clone().applyAxisAngle(V(0,0,1),PITCH);ROOT.position.set(p0.x-q.x,p0.y-q.y-SINK,0);ROOT.updateMatrixWorld(true);}
 function setMode(m){if(m===mode)return;
- if(m==='pof'){pofSave={lay:LAY.map(L=>L.on),skinOp:st.skinOp,cut:st.cut,flap:st.flap,gear:st.gear,doors:st.doors,spd:st.spd,ail:st.ail,ele:st.ele,rud:st.rud,labels:st.labels,dims:st.dims,view:curView};
-  clearSel();$('#sysCard').hidden=true;st.cut='off';$('#cutMode').value='off';applyCut();st.dims=false;G.dims.visible=false;st.labels=false;
+ if(m==='pof'){closeSys(true);pofSave={lay:LAY.map(L=>L.on),skinOp:st.skinOp,cut:st.cut,flap:st.flap,gear:st.gear,doors:st.doors,spd:st.spd,ail:st.ail,ele:st.ele,rud:st.rud,labels:st.labels,dims:st.dims,view:curView};
+  clearSel();st.cut='off';$('#cutMode').value='off';applyCut();st.dims=false;G.dims.visible=false;st.labels=false;
   for(const L of LAY)L.on=['skin','gear','eng','lights','nav'].includes(L.id);setSkinOp(1);applyVis();st.doors=0;st.dA=0;st.dk=0;
   mode='pof';pa.init=false;pofG.visible=true;flow.visible=false;applyEnv();renderViews();setLesson(pf.les);}
  else{mode='sys';pofG.visible=false;flow.visible=false;for(const k in PL)PL[k].on=false;G_cloud.rotation.y=0;
   const s=pofSave;if(s){LAY.forEach((L,i)=>L.on=s.lay[i]);st.cut=s.cut;$('#cutMode').value=s.cut;st.flap=s.flap;st.gear=s.gear;st.doors=s.doors;st.spd=s.spd;st.ail=s.ail;st.ele=s.ele;st.rud=s.rud;st.labels=s.labels;st.dims=s.dims;}
-  st.gA=st.gear;const fl=FLAPS[st.flap];st.flA=fl[1];st.slA=fl[2];parkRoot();setSkinOp(s?s.skinOp:1);applyVis();applyCut();G.dims.visible=st.dims;applyEnv();renderViews();go(s?s.view:'ov');}
+  st.gA=st.gear;const fl=FLAPS[st.flap];st.flA=fl[1];st.slA=fl[2];parkRoot();setSkinOp(s?s.skinOp:1);applyVis();applyCut();G.dims.visible=st.dims;applyEnv();renderViews();syncUI();go(s?s.view:'ov');}
  for(const b of document.querySelectorAll('#modeTabs button'))b.setAttribute('aria-selected',b.dataset.m===mode);
- $('#paneSys').hidden=mode!=='sys';$('#panePof').hidden=mode!=='pof';$('#hud').hidden=mode!=='pof';$('#foilCard').hidden=mode!=='pof';stage.classList.toggle('pofm',mode==='pof');
+ $('#paneSys').hidden=mode!=='sys';$('#panePof').hidden=mode!=='pof';stage.classList.toggle('pofm',mode==='pof');
+ if(mode==='pof')pofChanged();else{$('#hud').hidden=true;$('#foilCard').hidden=true;}
  placeFoil();if(mode==='pof')drawChart();}
 // on wide screens the profile card floats over the stage, on narrow screens it sits in the lesson panel
 const wideMQ=matchMedia('(min-width: 1100px)');
 function placeFoil(){const f=$('#foilCard');if(!f||!f.classList)return;if(wideMQ.matches){if(f.parentElement!==stage){stage.appendChild(f);f.classList.remove('inpanel');}}else{const box=$('#chartBox');if(box&&box.parentElement&&f.parentElement!==box.parentElement){box.parentElement.insertBefore(f,box);f.classList.add('inpanel');}}}
 
 /* ---------------- system explanations ---------------- */
-let sysCur=null;
-function showSys(id){const S=SYS[id],L=LS[id];if(!S||!L)return;sysCur=id;clearSel();const a=$('#sysAta');a.style.setProperty('--c',L.c);a.querySelector('span').textContent='ATA '+L.ata+' · '+L.n;
- $('#sysName').textContent=S.t;$('#sysDesc').textContent=S.d;
- const li=arr=>arr.map(x=>{const e=document.createElement('li');e.textContent=x;return e;});
- const fill=(sel,arr)=>{const u=$(sel);u.innerHTML='';for(const e of li(arr||[]))u.appendChild(e);u.hidden=!(arr&&arr.length);u.previousElementSibling&&(u.previousElementSibling.hidden=!(arr&&arr.length));};
+let sysCur=null,sysTab='o',demoSave=null;
+// what the model does to show a system, on top of showing it alone
+const SYSDEMO={fc:{ail:0.6,ele:0.5,rud:0.5,flap:3},gear:{gear:1},doors:{doors:1},cargo:{doors:1},elec:{rat:1},apu:{apu:1},lights:{night:true}};
+const DEMOK=['gear','doors','rat','apu','ail','ele','rud','spd','flap'];
+function syncUI(){const prs=(id,on,a,b)=>{const e=$(id);if(!e)return;e.setAttribute('aria-pressed',!!on);if(a)e.textContent=on?a:b;};
+ prs('#bGear',st.gear,'Gear extended','Gear retracted');prs('#bDoors',st.doors,'Close doors','Open doors');prs('#bRat',st.rat,'Retract RAT','Extend RAT');prs('#bApu',st.apu,'Stop APU','Start APU');
+ const fs=$('#flapSeg');if(fs&&fs.children)for(const x of fs.children)x.setAttribute('aria-pressed',+x.dataset.i===st.flap);
+ for(const [id,k] of [['#cSpd','spd'],['#cAil','ail'],['#cEle','ele'],['#cRud','rud']]){const e=$(id),v=Math.round(st[k]*100);if(e)e.value=v;const o=$(id+'V');if(o)o.textContent=PCTL[k].f(v);}
+ for(const [id,k] of [['#optNight','night'],['#optLabels','labels'],['#optDims','dims']]){const e=$(id);if(e)e.checked=!!st[k];}const cm=$('#cutMode');if(cm)cm.value=st.cut;}
+function setSysTab(t){sysTab=t;for(const b of document.querySelectorAll('#sysCardTabs button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const p of document.querySelectorAll('#sysCard .tp'))p.hidden=p.dataset.p!==t;}
+function showSys(id){const S=SYS[id],L=LS[id];if(!S||!L)return;const fresh=$('#sysCard').hidden;sysCur=id;clearSel();const a=$('#sysAta');a.style.setProperty('--c',L.c);a.querySelector('span').textContent='ATA '+L.ata;
+ $('#sysName').textContent=S.t.replace(/\s*\(ATA[^)]*\)\s*$/,'');$('#sysDesc').textContent=S.d;
+ const fill=(sel,arr)=>{const u=$(sel);u.innerHTML='';for(const x of (arr||[])){const e=document.createElement('li');e.textContent=x;u.appendChild(e);}};
  fill('#sysHow',S.how);fill('#sysAtpl',S.atpl);
  const dl=$('#sysData');dl.innerHTML='';for(const k of (S.k||[])){const dt=document.createElement('dt');dt.textContent=k[0];const dd=document.createElement('dd');dd.textContent=k[1];dl.appendChild(dt);dl.appendChild(dd);}dl.hidden=!(S.k&&S.k.length);
- const i=LAY.findIndex(x=>x.id===id);$('#sysPos').textContent=(i+1)+' of '+LAY.length;$('#sysCard').hidden=false;$('#sysCard').scrollTop=0;}
-function showSysInModel(id){const S=SYS[id];if(!S)return;if(id==='skin'){for(const L of LAY)L.on=['skin','gear','eng','lights','nav'].includes(L.id);setSkinOp(1);applyVis();}else solo(id);
- if(id==='doors')st.doors=1;go(S.v||'ov');}
+ const i=LAY.findIndex(x=>x.id===id);$('#sysPos').textContent=(i+1)+' of '+LAY.length;setSysTab(fresh?'o':sysTab);$('#sysCard').hidden=false;$('#sysCard').scrollTop=0;showSysInModel(id);}
+function showSysInModel(id){const S=SYS[id];if(!S)return;
+ if(!demoSave)demoSave={lay:LAY.map(L=>L.on),skinOp:st.skinOp,night:st.night,cut:st.cut,view:curView,...Object.fromEntries(DEMOK.map(k=>[k,st[k]]))};
+ else{for(const k of DEMOK)st[k]=demoSave[k];if(st.night!==demoSave.night){st.night=demoSave.night;applyNight();}}
+ st.demo=id;if(st.cut!=='off'){st.cut='off';applyCut();}
+ if(id==='skin'){for(const L of LAY)L.on=['skin','gear','eng','lights','nav'].includes(L.id);setSkinOp(1);applyVis();}else solo(id);
+ const d=SYSDEMO[id]||{};for(const k in d){if(k==='night'){if(!st.night){st.night=true;applyNight();}}else st[k]=d[k];}
+ syncUI();go(S.v||'ov');}
+// closing the card ends the demonstration and brings back what was shown before (unless the user changed the model meanwhile)
+function closeSys(stay){$('#sysCard').hidden=true;const s=demoSave;demoSave=null;st.demo=null;if(!s)return;
+ LAY.forEach((L,i)=>L.on=s.lay[i]);for(const k of DEMOK)st[k]=s[k];if(st.night!==s.night){st.night=s.night;applyNight();}st.cut=s.cut;applyCut();setSkinOp(s.skinOp);applyVis();syncUI();if(!stay)go(s.view);}
 
 /* ---------------- wiring of the explanation cards and the flight mode ---------------- */
 function pofLabels(){for(const [k,c] of [['L',FC.L],['W',FC.W],['T',FC.T],['D',FC.D],['Lt',FC.Lt],['Lv','#b2f2bb'],['Lh','#b2f2bb'],['ex','#adb5bd'],['a',FC.a],['th',FC.th],['g',FC.g],['hz','#ffffff'],['ax','#f1f3f5'],['fp',FC.g],['wind',FC.wind],
  ['m_cg','#ffffff'],['m_cp','#e8443a'],['m_ac','#0ca678'],['m_np','#1c7ed6'],['mac','#ffffff'],['xR','#ff8787'],['xP','#69db7c'],['xY','#74c0fc']])plab(k,c);}
 $('#modeTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);});
 $('#envSel').addEventListener('change',e=>{st.env=e.target.value;applyEnv();});
-$('#sysTour').addEventListener('click',()=>showSys(sysCur||LAY[0].id));
-$('#sysClose').addEventListener('click',()=>{$('#sysCard').hidden=true;});
+$('#sysTour').addEventListener('click',()=>showSys(LAY[0].id));
+$('#sysClose').addEventListener('click',()=>closeSys());
 $('#sysPrev').addEventListener('click',()=>{const i=LAY.findIndex(x=>x.id===sysCur);showSys(LAY[(i+LAY.length-1)%LAY.length].id);});
 $('#sysNext').addEventListener('click',()=>{const i=LAY.findIndex(x=>x.id===sysCur);showSys(LAY[(i+1)%LAY.length].id);});
-$('#sysShow').addEventListener('click',()=>{if(sysCur){const id=sysCur;showSysInModel(id);showSys(id);}});
 $('#infoSys').addEventListener('click',e=>{const l=e.currentTarget.dataset.l;if(l)showSys(l);});
-/* Lektionen «Schritt für Schritt» aus dem gemeinsamen Rahmen: Watch (Erklärung, Formeln) · Try it (Regler, Diagramm) · Exam tip.
-   Regler, Anzeigen und Diagramm bleiben dieselben Elemente: sie wandern in den Schritt «Try it» und sonst in den versteckten #lesPark. */
+/* Lektionen «Schritt für Schritt» aus dem gemeinsamen Rahmen, nach Kapiteln (L.k): Watch (Erklärung, Formeln) · Try it (die Schritte
+   der Vorführung als Knöpfe, darunter was der gewählte Schritt zeigt, dann die eigenen Regler, «Im Bild» und das Diagramm) · Exam tip.
+   Regler, Anzeigen und Diagramm bleiben dieselben Elemente: sie wandern in den Schritt «Try it» und sonst in den versteckten #lesPark.
+   Ein Schritt setzt die Vorgabe der Lektion und seine eigenen Werte (applyStep); jede eigene Einstellung beendet ihn (clearStep). */
 let LESP=null;
-const LESN=['pofCtl','pofShow','chartBox','foilCard','lesPark'].reduce((o,id)=>(o[id]=$('#'+id),o),{});/* feste Verweise: beim Neuzeichnen eines Schritts sind die Elemente kurz ausgehängt */
+const LESN=['lesDemoH','stepNote','lesOwnH','pofCtl','pofShow','chartBox','foilCard','lesPark'].reduce((o,id)=>(o[id]=$('#'+id),o),{});/* feste Verweise: beim Neuzeichnen eines Schritts sind die Elemente kurz ausgehängt */
 function lesPlace(k,step){const slot=step==='Try it'?document.querySelector('#lessons .lesTry'):null,to=slot||LESN.lesPark,f=LESN.foilCard;
- for(const id of ['pofCtl','pofShow','chartBox'])to.appendChild(LESN[id]);
+ const acts=slot&&document.querySelector('#lessons .rl-acts');
+ to.appendChild(LESN.lesDemoH);if(acts)to.appendChild(acts);
+ for(const id of ['stepNote','lesOwnH','pofCtl','pofShow','chartBox'])to.appendChild(LESN[id]);
  if(f&&(!wideMQ.matches||!f.isConnected)){to.insertBefore(f,LESN.chartBox);f.classList.add('inpanel');if(wideMQ.matches)placeFoil();}
- if(slot)drawChart();}
-function buildLessons(){LESP=Rahmen.lessons({el:'#lessons',key:'e195-e2',open:k=>setLesson(k),act:()=>{},after:lesPlace,
- items:LES.map(L=>({t:L.t,w:`<p>${L.d}</p><div class="fx">${L.f.map(x=>`<div>${x}</div>`).join('')}</div>`,b:'<div class="lesTry"></div>',x:`<ul class="merke">${L.m.map(x=>`<li>${x}</li>`).join('')}</ul>`}))});}
+ if(slot){renderStepNote();drawChart();}}
+function buildLessons(){const items=[];let k=null;
+ LES.forEach(L=>{if(L.k!==k){k=L.k;items.push({g:k});}
+  items.push({t:L.t,w:`<p>${nb(L.d)}</p><div class="fx">${L.f.map(x=>`<div>${nb(x)}</div>`).join('')}</div>`,b:'<div class="lesTry"></div>',
+   acts:(L.u||[]).map((u,j)=>['st:'+j,nb(u.b)]),x:`<ul class="merke">${L.m.map(x=>`<li>${nb(x)}</li>`).join('')}</ul>`});});
+ LESP=Rahmen.lessons({el:'#lessons',key:'e195-e2',items,open:k=>setLesson(k),act:c=>{if(c.slice(0,3)==='st:')applyStep(+c.slice(3));},
+  isActive:c=>c==='st:'+pf.step,after:lesPlace});}
+/* Systemkarte in Teilen: Überblick, Funktion, ATPL-Prüfung */
+$('#sysCardTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(b)setSysTab(b.dataset.t);});
+/* Eine Änderung von Hand während einer Vorführung behält das Modell so, wie es beim Schliessen der Karte ist */
+{const take=()=>{demoSave=null;};
+ for(const P of document.querySelectorAll('[data-panel=parts],[data-panel=view]')){
+  P.addEventListener('click',e=>{if(demoSave&&e.target.closest('.tg,[data-solo],#allSys,#noSys,#bGear,#bDoors,#bRat,#bApu,#flapSeg button,#bNeutral'))take();},true);
+  P.addEventListener('input',()=>{if(demoSave)take();},true);P.addEventListener('change',()=>{if(demoSave)take();},true);}}
 $('#pofCtl').addEventListener('input',onPofInput);$('#pofCtl').addEventListener('change',onPofInput);
-$('#pofCtl').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;pf.flap=+b.dataset.fl;for(const x of document.querySelectorAll('#pfFlap button'))x.setAttribute('aria-pressed',x===b);pofChanged();});
+$('#pofCtl').addEventListener('click',e=>{const b=e.target.closest('[data-fl]');if(!b)return;pf.flap=+b.dataset.fl;clearStep();for(const x of document.querySelectorAll('#pfFlap button'))x.setAttribute('aria-pressed',x===b);pofChanged();});
 $('#pofShow').addEventListener('change',onPofInput);
 {const cv=$('#chartC');cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();CH.hx=e.clientX-r.left;drawChart();});cv.addEventListener('pointerleave',()=>{CH.hx=null;drawChart();});}
 if(wideMQ.addEventListener)wideMQ.addEventListener('change',placeFoil);

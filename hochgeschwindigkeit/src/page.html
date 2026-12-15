@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
 <title>High-Speed Flight: Mach, Shock Waves &amp; Swept Wings · ATPLReady</title>
-<meta name="claude:search" content="Interactive 3D teaching model of high-speed aerodynamics for pilot theory (081 Principles of Flight) with the Embraer E195-E2. Speed of sound and Mach number, pressure waves and the Mach cone, climb at constant IAS then Mach and the crossover altitude. Transonic wing section with local Mach number, supersonic region, normal shock with the shock equations, lower shock and bow wave, critical Mach number, drag divergence, shock stall, high-speed buffet, vortex generators, Mach tuck and Mach trim, conventional and supercritical aerofoils. Straight and swept wing side by side (M cos sweep, spanwise flow, tip stall, pitch-up). Low-speed and high-speed buffet boundaries, coffin corner, aerodynamic ceiling, 1.3 g buffet margin and MMO. Lessons with exam tips and quiz questions.">
+<meta name="claude:search" content="Interactive 3D teaching model of high-speed aerodynamics for pilot theory (081 Principles of Flight) with the Airbus A321neo. Speed of sound and Mach number, pressure waves and the Mach cone, climb at constant IAS then Mach and the crossover altitude. Transonic wing section with local Mach number, supersonic region, normal shock with the shock equations, lower shock and bow wave, critical Mach number, drag divergence, shock stall, high-speed buffet, vortex generators, Mach tuck and Mach trim, conventional and supercritical aerofoils. Straight and swept wing side by side (M cos sweep, spanwise flow, tip stall, pitch-up). Low-speed and high-speed buffet boundaries, coffin corner, aerodynamic ceiling, 1.3 g buffet margin and MMO. Lessons with exam tips and quiz questions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
@@ -142,7 +142,7 @@
 <div class="ar">
 <header class="ar-head">
   <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
-  <div class="ar-title"><h1><span class="lg">High-Speed Flight: </span>Mach, Shock Waves &amp; Swept Wings</h1><p>Speed of sound and Mach number · shock waves on the wing · drag rise, buffet and Mach tuck · sweepback and supercritical aerofoils · the coffin corner of the E195-E2</p></div><span class="ar-chip" title="081 Principles of Flight">081 Principles of Flight</span>
+  <div class="ar-title"><h1><span class="lg">High-Speed Flight: </span>Mach, Shock Waves &amp; Swept Wings</h1><p>Speed of sound and Mach number · shock waves on the wing · drag rise, buffet and Mach tuck · sweepback and supercritical aerofoils · the coffin corner of the A321neo</p></div><span class="ar-chip" title="081 Principles of Flight">081 Principles of Flight</span>
   <div class="ar-act">
     <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
     <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
@@ -172,12 +172,12 @@
     <h3 class="ar-h3">In numbers</h3>
     <ul class="specs" id="specs"></ul>
     <h3 class="ar-h3">About the model</h3>
-    <p class="ar-intro">The aircraft is Dejan's E195-E2 in ATPLReady livery. Its wing area (103 m²), mean aerodynamic chord (3.665 m) and maximum operating altitude (FL 410) are from the EASA type certificate; MMO 0.82 is the published limit. The buffet boundaries come from the same lift model as in the E195-E2 model of this series: plausible values, <b>not data from the flight manual</b>.</p>
+    <p class="ar-intro">The aircraft is Dejan's A321neo in ATPLReady livery. Its wing area (122.6 m²), mean aerodynamic chord (4.19 m) and maximum operating altitude (FL 391) are published values for the type; MMO 0.82 is the published limit. The buffet boundaries come from a simple lift model: plausible values, <b>not data from the flight manual</b>.</p>
     <p class="ar-intro">Speed of sound, Mach number, CAS and the shock equations are exact (ISA, γ = 1.4). The pressure distributions on the wing sections are shaped teaching values with a compressibility correction (Kármán-Tsien); where the shock stands and how strong it is follows typical behaviour, not a flow calculation. The pressure waves are slowed down. Teaching model, <b>not for operating an aircraft</b>.</p>
   </div>
 
   <div class="ar-panel" data-panel="mach" hidden>
-    <p class="ar-intro">The E195-E2 in the cruise. The blue bubbles are the pressure waves from the nose; they travel at the speed of sound. In cold air above about FL 300 the engines leave contrails.</p>
+    <p class="ar-intro">The A321neo in the cruise. The blue bubbles are the pressure waves from the nose; they travel at the speed of sound. In cold air above about FL 300 the engines leave contrails.</p>
     <div class="pick three" id="runSeg">
       <button type="button" data-r="free">Free<small>Set it yourself</small></button>
       <button type="button" data-r="climb">Climb<small>290 kt, M 0.78</small></button>
@@ -221,7 +221,7 @@
     <div class="slrow"><span>Mach number</span><output id="wmOut"></output></div><input type="range" id="wmSl" min="0.5" max="0.9" step="0.005" aria-label="Mach number">
     <div class="slrow"><span>Sweep of the right wing</span><output id="lamOut"></output></div><input type="range" id="lamSl" min="0" max="45" step="1" aria-label="Sweep angle">
     <label class="opt"><span><b>Slow flight, high angle of attack</b><small>Wool tufts show where the wing stalls first</small></span><input type="checkbox" class="ar-sw" id="lowBtn"></label>
-    <button type="button" class="btn wide" id="e2Btn">Sweep like the E195-E2 wing</button>
+    <button type="button" class="btn wide" id="e2Btn">Sweep like the A321neo wing</button>
     <h3 class="ar-h3">Critical Mach number and sweep</h3>
     <canvas class="scr chart" id="swCv" width="640" height="320" aria-label="Critical Mach number against sweep angle"></canvas>
     <div class="legend"><span><i style="--c:#d6246e"></i>Simple theory: M<sub>crit</sub> ÷ cos Λ</span><span><i class="th" style="--c:#5a6b80"></i>Real wings, roughly</span></div>
@@ -229,10 +229,10 @@
   </div>
 
   <div class="ar-panel" data-panel="buffet" hidden>
-    <p class="ar-intro">The buffet-free range of the E195-E2 at high altitude. Change the level, the mass, the bank and the CG and watch the limits move.</p>
+    <p class="ar-intro">The buffet-free range of the A321neo at high altitude. Change the level, the mass, the bank and the CG and watch the limits move.</p>
     <div class="slrow"><span>Mach number</span><output id="bmOut"></output></div><input type="range" id="bmSl" min="0.5" max="0.9" step="0.005" aria-label="Mach number">
     <div class="slrow"><span>Flight level</span><output id="bftOut"></output></div><input type="range" id="bftSl" min="25000" max="47000" step="500" aria-label="Flight level">
-    <div class="slrow"><span>Mass</span><output id="massOut"></output></div><input type="range" id="massSl" min="40" max="62.5" step="0.5" aria-label="Mass">
+    <div class="slrow"><span>Mass</span><output id="massOut"></output></div><input type="range" id="massSl" min="55" max="97" step="0.5" aria-label="Mass">
     <div class="slrow"><span>Bank angle</span><output id="bankOut"></output></div><input type="range" id="bankSl" min="0" max="60" step="1" aria-label="Bank angle">
     <div class="slrow"><span>Centre of gravity</span><output id="cgOut"></output></div><input type="range" id="cgSl" min="10" max="40" step="1" aria-label="Centre of gravity">
     <button type="button" class="btn wide prim" id="gustBtn">Moderate gust (+0.4 g)</button>
@@ -250,7 +250,7 @@
 /*RAHMENJS*/
 </script>
 <script>
-/*E195*/
+/*A321*/
 </script>
 <script>
 /*JS*/

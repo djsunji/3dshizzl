@@ -1,6 +1,6 @@
 // Rechnungen (auch mit node prüfbar): Normatmosphäre, Schallgeschwindigkeit, Fahrt (CAS, TAS, Mach), Steig- und Sinkflug mit
 // Umschalthöhe, ein Profil im transsonischen Bereich (Druckverteilung, Überschallgebiet, senkrechter Verdichtungsstoss nach den
-// Stossgleichungen, Ablösung), Widerstands- und Auftriebsverlauf über der Machzahl, Pfeilung und die Buffet-Grenzen der E195-E2.
+// Stossgleichungen, Ablösung), Widerstands- und Auftriebsverlauf über der Machzahl, Pfeilung und die Buffet-Grenzen der A321neo.
 // Lehrmodell: Druckverteilungen sind geformte Lehrwerte (Kármán-Tsien für die Kompressibilität), die Stossgleichungen sind exakt.
 const GAM = 1.4, RAIR = 287.053, KTMS = 0.514444, FTM = 0.3048, G0 = 9.80665, P0 = 101325, A0 = 340.294;
 
@@ -134,9 +134,9 @@ const sweepEff = (M, lamDeg) => M * Math.cos(lamDeg * Math.PI / 180);
 const mcritSwept = (mc0, lamDeg) => mc0 / Math.cos(lamDeg * Math.PI / 180);
 const tcStream = (tc, lamDeg) => tc * Math.cos(lamDeg * Math.PI / 180);
 
-/* ---------- E195-E2: Buffet-Grenzen (aus dem Modell der E195-E2, Principles of Flight) ---------- */
+/* ---------- A321neo: Buffet-Grenzen (aus dem Modell der A321neo, Principles of Flight) ---------- */
 // Flügelfläche 103 m², MAC 3.665 m (EASA TCDS IM.A.071), MMO 0.82, höchste Flughöhe FL 410. Buffet-CL bei 1 g, glatt, fällt mit Mach.
-const AC = { S: 103, MAC: 3.665, MMO: 0.82, FLMAX: 410, MTOW: 62.5 };
+const AC = { S: 122.6, MAC: 4.19, MMO: 0.82, FLMAX: 391, MTOW: 97 };
 const BUF = [[0.2, 1.45], [0.3, 1.42], [0.4, 1.33], [0.5, 1.25], [0.6, 1.13], [0.7, 1.0], [0.74, 0.91], [0.78, 0.80], [0.8, 0.72], [0.82, 0.62], [0.84, 0.51], [0.86, 0.40], [0.88, 0.29], [0.92, 0.13]];
 const tab = (t, x) => { if (x <= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++) if (x <= t[i][0]) { const a = t[i - 1], b = t[i]; return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); } return t[t.length - 1][1]; };
 // Schwerpunkt: vorne braucht mehr Abtrieb am Höhenleitwerk, also mehr Auftrieb am Flügel (Lehrwert 4 % je 10 % MAC)

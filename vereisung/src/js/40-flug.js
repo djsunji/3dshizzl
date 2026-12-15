@@ -1,31 +1,32 @@
-// Dejans E195-E2 für «Effects», «Protection» und «Ground»: Eis auf den Vorderkanten, Strömung auf Flügel und
+// Dejans A321neo (seit 14.12.2026, vorher E195-E2) für «Effects», «Protection» und «Ground»: Eis auf den Vorderkanten, Strömung auf Flügel und
 // Höhenleitwerk, Wolkenfetzen im Flug. Das Flugzeug wird zwischen den Teilen weitergereicht (GA: Neigung um den Schwerpunkt).
 const GF = new T.Group(); scene.add(GF);               // Flug (Effects und Protection am Flugzeug)
 const GA = new T.Group(); GF.add(GA);                   // Flugzeug, dreht um den Schwerpunkt
-const CGX = 3.75, ROOTY = -2.4;                         // Schwerpunkt bei Station 17 m; Flügel etwa auf Höhe 0
-let E195 = null;
+const CGX = 0.4, ROOTY = -2.6;                          // Schwerpunkt bei Station 20,6 m; Flügel etwa auf Höhe 0
+let A321 = null;
 try {
-  E195 = window.makeE195(T, renderer);
-  E195.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
-  ['hyd', 'elec', 'pneu', 'fire'].forEach(k => { if (E195.G[k]) E195.G[k].visible = false; }); // Systemteile im Triebwerk: nur im Systemmodell der E195 nötig
-  E195.ROOT.position.set(-CGX, ROOTY, 0); GA.add(E195.ROOT);
-} catch (e) { console.error('E195', e); fail('The aircraft model could not be built.'); }
-const EW = E195.W, EH = E195.H, wm = E195.wm;
-// Fahrwerk (0 eingefahren … 1 ausgefahren) und Klappenstufe (Index in E195.FLAPS), wie im TCAS-Modell
+  A321 = window.makeA321(T, renderer);
+  A321.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
+  ['hyd', 'elec', 'pneu', 'fire'].forEach(k => { if (A321.G[k]) A321.G[k].visible = false; }); // Systemteile im Triebwerk: nur im Systemmodell der E195 nötig
+  A321.ROOT.position.set(-CGX, ROOTY, 0); GA.add(A321.ROOT);
+} catch (e) { console.error('A321', e); fail('The aircraft model could not be built.'); }
+const EW = A321.W, EH = A321.H, wm = A321.wm;
+const WS0 = 2.15, WS1 = 16.6, HS0 = 0.95, HS1 = 5.9;      // Spannweiten-Stationen: Flügel ab Rumpf bis vor das Sharklet, Höhenleitwerk
+// Fahrwerk (0 eingefahren … 1 ausgefahren) und Klappenstufe (Index in A321.FLAPS), wie im TCAS-Modell
 let cfgNow = '';
 function cfg(g, f) {
-  const key = g.toFixed(2) + '/' + f.toFixed(2); if (!E195 || key === cfgNow) return; cfgNow = key;
-  const R = DEG, i0 = Math.floor(f), u = f - i0, A = E195.FLAPS[i0] || E195.FLAPS[0], B = E195.FLAPS[Math.min(i0 + 1, E195.FLAPS.length - 1)];
+  const key = g.toFixed(2) + '/' + f.toFixed(2); if (!A321 || key === cfgNow) return; cfgNow = key;
+  const R = DEG, i0 = Math.floor(f), u = f - i0, A = A321.FLAPS[i0] || A321.FLAPS[0], B = A321.FLAPS[Math.min(i0 + 1, A321.FLAPS.length - 1)];
   const fl = [0, lerp(A[1], B[1], u), lerp(A[2], B[2], u)], e = g < 0.5 ? 4 * g ** 3 : 1 - Math.pow(-2 * g + 2, 3) / 2;
-  for (const s of E195.surfs) { let a = 0; if (s.type === 'flap') a = s.sd * fl[1] * R; else if (s.type === 'slat') a = -s.sd * fl[2] * R; s.piv.quaternion.setFromAxisAngle(s.axis, a); }
-  if (E195.gearN) E195.gearN.grp.rotation.z = (1 - e) * 92 * R;
-  for (const m of E195.gearM) { m.grp.rotation.x = m.sd * (1 - e) * 88 * R; m.grp.position.set(m.pv.x, m.pv.y - (1 - e) * 0.3, m.pv.z - m.sd * (1 - e) * 0.6); }
-  for (const b of E195.braces) b.visible = g > 0.55;
-  const nd = Math.sin(Math.PI * clamp(g, 0, 1)); for (const d of E195.ngDoors || []) d.piv.quaternion.setFromAxisAngle(d.axis, -d.sd * nd * 85 * R);
+  for (const s of A321.surfs) { let a = 0; if (s.type === 'flap') a = s.sd * fl[1] * R; else if (s.type === 'slat') a = -s.sd * fl[2] * R; s.piv.quaternion.setFromAxisAngle(s.axis, a); }
+  if (A321.gearN) A321.gearN.grp.rotation.z = (1 - e) * 92 * R;
+  for (const m of A321.gearM) { m.grp.rotation.x = m.sd * (1 - e) * 88 * R; m.grp.position.set(m.pv.x, m.pv.y - (1 - e) * 0.3, m.pv.z - m.sd * (1 - e) * 0.6); }
+  for (const b of A321.braces) b.visible = g > 0.55;
+  const nd = Math.sin(Math.PI * clamp(g, 0, 1)); for (const d of A321.ngDoors || []) d.piv.quaternion.setFromAxisAngle(d.axis, -d.sd * nd * 85 * R);
   dirty = true;
 }
 // Punkt im Flugzeug (ROOT-Koordinaten) → Welt
-const acW = (p, out) => (out || new T.Vector3()).copy(p).applyMatrix4(E195.ROOT.matrixWorld);
+const acW = (p, out) => (out || new T.Vector3()).copy(p).applyMatrix4(A321.ROOT.matrixWorld);
 
 /* ---------- Eis auf den Vorderkanten ---------- */
 // Ring um die Vorderkante bei Spannweite s: unten f 0.10 … Nase … oben f 0.10, aussen mit Eis, innen auf der Haut
@@ -57,7 +58,7 @@ function lsIceGeo(SS, s0, s1, kind, H, ds) {
   for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, b = a + 1, c = a + n, d = c + 1; idx.push(a, b, c, b, d, c); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
-const ACICE = group(E195.ROOT); ACICE.visible = false;
+const ACICE = group(A321.ROOT); ACICE.visible = false;
 const acIceMeshes = [];
 const lipIce = [];
 let acIceKey = '';
@@ -69,9 +70,9 @@ function acIce(k, kind, parts) {
   acIceMeshes.forEach(m => { m.geometry.dispose(); ACICE.remove(m); }); acIceMeshes.length = 0;
   const mat = kind === 'rime' ? M.rime : M.mixed;
   for (const sd of [1, -1]) {
-    if (parts.wing) acIceMeshes.push(mesh(lsIceGeo(EW[sd], 1.7, 17.3, kind, 0.11 * k, 0.22), mat, ACICE));
-    if (parts.tail) acIceMeshes.push(mesh(lsIceGeo(EH[sd], 0.3, 4.85, kind, 0.13 * k, 0.15), mat, ACICE));
-    if (parts.lip) { const m = mesh(new T.TorusGeometry(1.0, 0.035 * k + 0.004, 10, 64), mat, ACICE); m.rotation.y = Math.PI / 2; m.position.set(E195.OX - E195.XL + 0.03, E195.YE, sd * E195.ZE); acIceMeshes.push(m); }
+    if (parts.wing) acIceMeshes.push(mesh(lsIceGeo(EW[sd], WS0, WS1, kind, 0.11 * k, 0.22), mat, ACICE));
+    if (parts.tail) acIceMeshes.push(mesh(lsIceGeo(EH[sd], HS0, HS1, kind, 0.13 * k, 0.15), mat, ACICE));
+    if (parts.lip) { const m = mesh(new T.TorusGeometry(1.0, 0.035 * k + 0.004, 10, 64), mat, ACICE); m.rotation.y = Math.PI / 2; m.position.set(A321.OX - A321.XL + 0.03, A321.YE, sd * A321.ZE); acIceMeshes.push(m); }
   }
   dirty = true;
 }
@@ -80,13 +81,13 @@ function acIce(k, kind, parts) {
 // Anliegende Strömung: der Faden liegt ruhig nach hinten. Abgelöst: er flattert, steht auf und zeigt sogar nach vorn.
 const TUFT_W = [], TUFT_T = [];
 for (let s = 2.6; s <= 16.6; s += 1.4) for (const f of [0.22, 0.36, 0.5, 0.64, 0.78, 0.9]) TUFT_W.push([s, f]);
-for (const sd of [-1, 1]) for (let s = 0.7; s <= 4.5; s += 0.6) for (const f of [0.3, 0.5, 0.7]) TUFT_T.push([s, f, sd]);
+for (const sd of [-1, 1]) for (let s = 1.3; s <= 5.6; s += 0.7) for (const f of [0.3, 0.5, 0.7]) TUFT_T.push([s, f, sd]);
 const tuftGeo = new T.BoxGeometry(1, 1, 1); tuftGeo.translate(0.5, 0, 0);
 const tuftMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0 });
 const flowIM = new T.InstancedMesh(tuftGeo, tuftMat, TUFT_W.length + TUFT_T.length);
-flowIM.instanceColor = new T.InstancedBufferAttribute(new Float32Array(flowIM.count * 3).fill(1), 3); flowIM.frustumCulled = false; E195.ROOT.add(flowIM);
+flowIM.instanceColor = new T.InstancedBufferAttribute(new Float32Array(flowIM.count * 3).fill(1), 3); flowIM.frustumCulled = false; A321.ROOT.add(flowIM);
 // Fadenknoten (kleine Klebepunkte) bleiben sichtbar
-const knotIM = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 10), mStd('#f4f6f8', { roughness: 0.6 }), flowIM.count); knotIM.frustumCulled = false; E195.ROOT.add(knotIM);
+const knotIM = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 10), mStd('#f4f6f8', { roughness: 0.6 }), flowIM.count); knotIM.frustumCulled = false; A321.ROOT.add(knotIM);
 let flowPh = 0; const fr = rng(31), FJ = []; for (let i = 0; i < flowIM.count; i++) FJ.push([fr() - 0.5, fr() - 0.5, fr()]);
 const cAtt = new T.Color('#c3182f'), cSep = new T.Color('#ff3046'), cWarm = new T.Color('#f2a516');
 const _bx = new T.Vector3(), _by = new T.Vector3(), _bz = new T.Vector3(), _bm = new T.Matrix4(), _tq = new T.Quaternion();
@@ -126,14 +127,14 @@ function surfPatch(SS, s0, s1, f0, f1, up, off, ns, nf) {
   for (let j = 0; j < ns; j++) for (let i = 0; i < nf; i++) { const a = j * (nf + 1) + i, b = a + 1, c = a + nf + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
-const sepMeshes = [mesh(new T.BufferGeometry(), sepMat, E195.ROOT), mesh(new T.BufferGeometry(), sepMat, E195.ROOT)];
-const sepTail = [mesh(new T.BufferGeometry(), sepMat, E195.ROOT), mesh(new T.BufferGeometry(), sepMat, E195.ROOT)];
+const sepMeshes = [mesh(new T.BufferGeometry(), sepMat, A321.ROOT), mesh(new T.BufferGeometry(), sepMat, A321.ROOT)];
+const sepTail = [mesh(new T.BufferGeometry(), sepMat, A321.ROOT), mesh(new T.BufferGeometry(), sepMat, A321.ROOT)];
 let sepKey = '';
 function sepPlace(sepW, sepT, show) {
   const key = show ? Math.round(sepW * 30) + '/' + Math.round(sepT * 30) : 'x'; if (key === sepKey) return; sepKey = key;
   [-1, 1].forEach((sd, i) => {
-    sepMeshes[i].visible = show && sepW > 0.02; if (sepMeshes[i].visible) { sepMeshes[i].geometry.dispose(); sepMeshes[i].geometry = surfPatch(EW[sd], 2.2, 16.4, 1 - sepW * 0.92, 0.99, 1, 0.05, 14, 8); }
-    sepTail[i].visible = show && sepT > 0.02; if (sepTail[i].visible) { sepTail[i].geometry.dispose(); sepTail[i].geometry = surfPatch(EH[sd], 0.4, 4.7, 1 - sepT * 0.95, 0.99, 0, 0.04, 8, 6); }
+    sepMeshes[i].visible = show && sepW > 0.02; if (sepMeshes[i].visible) { sepMeshes[i].geometry.dispose(); sepMeshes[i].geometry = surfPatch(EW[sd], WS0 + 0.3, WS1 - 0.4, 1 - sepW * 0.92, 0.99, 1, 0.05, 14, 8); }
+    sepTail[i].visible = show && sepT > 0.02; if (sepTail[i].visible) { sepTail[i].geometry.dispose(); sepTail[i].geometry = surfPatch(EH[sd], HS0 + 0.1, HS1 - 0.2, 1 - sepT * 0.95, 0.99, 0, 0.04, 8, 6); }
   });
   dirty = true;
 }

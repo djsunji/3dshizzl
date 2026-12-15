@@ -101,8 +101,8 @@ const LESSONS = [
   { t: 'More flap: shorter run, poorer climb', s: 'The flap setting is a choice',
     set: { mode: 'to', sc: 'go', view: 'over', t: 0, play: 0, c: { flap: 4 }, tab: 'to' },
     b: `<p>More flap gives more lift: lower V-speeds and a shorter take-off run. But it also gives more drag, so the aircraft climbs worse once airborne.</p>
-<ul><li>Short runway, no obstacle: more flap helps.</li><li>Long runway, high obstacle or hot and high: less flap gives the better climb gradient.</li><li>Try Flap 1 and Flap 4 here and on the Climb tab.</li></ul>`,
-    acts: [['c:flap1', 'Flap 1'], ['c:flap4', 'Flap 4'], ['tab:climb', 'See the climb']],
+<ul><li>Short runway, no obstacle: more flap helps.</li><li>Long runway, high obstacle or hot and high: less flap gives the better climb gradient.</li><li>Try CONF 1+F and CONF 3 here and on the Climb tab.</li></ul>`,
+    acts: [['c:flap1', 'CONF 1+F'], ['c:flap4', 'CONF 3'], ['tab:climb', 'See the climb']],
     x: 'Larger take-off flap: shorter field length, lower speeds, but lower climb gradient (climb and obstacle limits worse).',
     q: { q: 'A larger take-off flap setting gives …', a: ['A shorter take-off distance and a lower climb gradient', 'A longer take-off distance and a better climb gradient', 'Higher V-speeds', 'No change of the climb gradient'], c: 0, why: 'More flap lowers the speeds and the distance but adds drag, so the climb gradient falls.' } },
 
@@ -129,10 +129,10 @@ const LESSONS = [
     x: 'Obstacle domain: half-width 60 m + ½ wingspan (or 90 m) + 0.125 D, up to 300 m or 600 m. Obstacles inside it must be cleared by 35 ft by the net flight path.',
     q: { q: 'By how much does the obstacle domain widen with the distance D from the end of the TODA?', a: ['0.125 × D on each side', '0.25 × D on each side', '15° on each side', 'It does not widen'], c: 0, why: 'The half-width grows by 0.125 D (12.5 %) up to the maximum of 300 m or 600 m.' } },
   { t: 'Climb and obstacle limits', s: 'When the climb limits the mass',
-    set: { mode: 'climb', cl: 'oei', view: 'mast', t: 90, play: 1, c: { m: 61500, oat: 30 } },
+    set: { mode: 'climb', cl: 'oei', view: 'mast', t: 90, play: 1, c: { m: 89000, oat: 30 } },
     b: `<p>At maximum mass and 30 °C the second-segment gradient falls and the net path no longer clears the mast by 35 ft.</p>
 <ul><li>The <b>climb limit</b> (2.4 %) does not depend on wind or runway, only on mass, temperature, pressure altitude, flap and bleeds.</li><li>The <b>obstacle limit</b> depends on the obstacles and also on the wind.</li><li>The allowed take-off mass is the <b>lowest</b> of the field length, climb, obstacle, tyre speed, brake energy and structural limits.</li></ul>`,
-    acts: [['c:std', 'Standard day'], ['c:hot', '35 °C'], ['c:flap1', 'Flap 1'], ['tab:climb', 'Gradients']],
+    acts: [['c:std', 'Standard day'], ['c:hot', '35 °C'], ['c:flap1', 'CONF 1+F'], ['tab:climb', 'Gradients']],
     x: 'Performance-limited take-off mass = lowest of field-length, climb, obstacle, tyre-speed, brake-energy limit and the structural MTOM. Higher temperature lowers the climb-limited mass.',
     q: { q: 'Which of these has no effect on the climb-limited take-off mass?', a: ['Wind', 'Temperature', 'Pressure altitude', 'Flap setting'], c: 0, why: 'The climb gradient is measured in the air mass, so wind does not change it. It does change the obstacle limit.' } },
 
@@ -181,7 +181,7 @@ function setupLesson(k) {
 }
 // Lektion von aussen öffnen (Links, Prüfroboter); k < 0 zeigt die Liste
 function openLesson(k) { if (k < 0) LES.list(); else LES.open(k, 0); }
-function stdDay() { const m = S.c.accFt; S.c = P.defaults(); S.c.m = 58000; S.c.accFt = m || 1000; S.lm = 50000; S.lwind = 0; S.lwet = false; S.v1 = 'bal'; S.net = true; S.dom = true; }
+function stdDay() { const m = S.c.accFt; S.c = P.defaults(); S.c.m = 83000; S.c.accFt = m || 1000; S.lm = 73500; S.lwind = 0; S.lwet = false; S.v1 = 'bal'; S.net = true; S.dom = true; }
 // Knöpfe in den Lektionen
 function act(g) {
   const [k, v] = g.split(':');
@@ -196,9 +196,9 @@ function act(g) {
   else if (k === 'net') { S.net = v === '1'; recompute(); }
   else if (k === 'dom') { S.dom = v === '1'; recompute(); }
   else if (k === 'c') {
-    const C0 = { std: () => stdDay(), hot: () => { S.c.oat = 35; }, heavy: () => { S.c.m = 61500; }, tail: () => { S.c.wind = -10; }, head: () => { S.c.wind = 20; }, up: () => { S.c.slope = 1; }, down: () => { S.c.slope = -1; },
+    const C0 = { std: () => stdDay(), hot: () => { S.c.oat = 35; }, heavy: () => { S.c.m = 89000; }, tail: () => { S.c.wind = -10; }, head: () => { S.c.wind = 20; }, up: () => { S.c.slope = 1; }, down: () => { S.c.slope = -1; },
       wet: () => { S.c.wet = true; }, dry: () => { S.c.wet = false; }, flap1: () => { S.c.flap = 1; }, flap4: () => { S.c.flap = 4; },
-      lwet: () => { S.lwet = true; }, ldry: () => { S.lwet = false; }, lheavy: () => { S.lm = 54000; }, ltail: () => { S.lwind = -10; }, lstd: () => { S.lm = 50000; S.lwind = 0; S.lwet = false; } };
+      lwet: () => { S.lwet = true; }, ldry: () => { S.lwet = false; }, lheavy: () => { S.lm = 79200; }, ltail: () => { S.lwind = -10; }, lstd: () => { S.lm = 73500; S.lwind = 0; S.lwet = false; } };
     (C0[v] || (() => {}))();
     setMode(md, 0, S.view);
   }

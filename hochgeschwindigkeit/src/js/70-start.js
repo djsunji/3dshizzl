@@ -197,7 +197,7 @@ const callEl = $('#call');
 function updCall() {
   let c = null;
   if (S.mode === 'mach') {
-    if (S.M > 1) c = { k: 'blue', s: 'Supersonic', b: 'Mach cone ' + Math.round(machAngle(S.M)) + '°: concept only, the E195-E2 is limited to M 0.82' };
+    if (S.M > 1) c = { k: 'blue', s: 'Supersonic', b: 'Mach cone ' + Math.round(machAngle(S.M)) + '°: concept only, the A321neo is limited to M 0.82' };
     else if (S.M > AC.MMO) c = { k: 'red', s: 'Overspeed', b: 'Above MMO 0.82' };
     else if (RUNS[S.run] && MS) { const cx = MS.cross; if (Math.abs(S.ft - cx) < 1200) c = { k: 'amber', s: 'Crossover', b: S.run === 'climb' ? 'Now hold M 0.78' : 'Now hold 290 kt' }; }
   }
@@ -239,8 +239,8 @@ const tSl = $('#tSl');
 tSl.addEventListener('input', () => { S.play = false; setTime(+tSl.value); syncUi(); });
 document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|BUTTON|TEXTAREA|SELECT/.test(e.target.tagName)) { togglePlay(); e.preventDefault(); } });
 function setOut(id, v) { const e = $(id); if (e.innerHTML !== v) e.innerHTML = v; }
-// Pfeilung der E195-E2 an der 25-%-Linie, aus Dejans Modell (zwischen Knick und Spitze)
-const E2_SWEEP = (() => { if (!E195) return 23; const a = E195.W[1].pl(5.5), b = E195.W[1].pl(16.3); return Math.round(Math.atan(((b.xle + 0.25 * b.c) - (a.xle + 0.25 * a.c)) / (16.3 - 5.5)) / DEG); })();
+// Pfeilung der A321neo an der 25-%-Linie, aus Dejans Modell (zwischen Knick und Spitze)
+const E2_SWEEP = (() => { if (!A321) return 23; const a = A321.W[1].pl(5.5), b = A321.W[1].pl(16.3); return Math.round(Math.atan(((b.xle + 0.25 * b.c) - (a.xle + 0.25 * a.c)) / (16.3 - 5.5)) / DEG); })();
 function syncUi() {
   $('#lblBtn').checked = S.labels; $('#flowBtn').checked = S.flow; $('#pressBtn').checked = S.press; $('#vgBtn').checked = S.vg; $('#trimBtn').checked = S.trim; $('#lowBtn').checked = S.lowspd;
   $$('#runSeg [data-r]').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === S.run));
@@ -251,17 +251,17 @@ function syncUi() {
   $('#wmSl').value = S.wM; setOut('#wmOut', 'M ' + f2(S.wM)); $('#lamSl').value = S.lam; setOut('#lamOut', S.lam + '°');
   $('#bmSl').value = S.bM; setOut('#bmOut', 'M ' + f2(S.bM)); $('#bftSl').value = S.bft; setOut('#bftOut', fl(S.bft)); $('#massSl').value = S.mass; setOut('#massOut', S.mass.toFixed(1) + ' t');
   $('#bankSl').value = S.bank; setOut('#bankOut', S.bank + '° · ' + (1 / Math.cos(S.bank * DEG)).toFixed(2) + ' g'); $('#cgSl').value = S.cg; setOut('#cgOut', S.cg + ' % MAC');
-  $('#e2Btn').textContent = 'Sweep like the E195-E2 wing (' + E2_SWEEP + '°)';
+  $('#e2Btn').textContent = 'Sweep like the A321neo wing (' + E2_SWEEP + '°)';
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
   $('#timebar').hidden = !runT(); tSl.max = runT() || 1; tSl.value = S.t;
   const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play');
-  setOut('#hudT', S.mode === 'mach' ? (RUNS[S.run] ? RUNS[S.run].n + ' · ' + RUNS[S.run].s : 'E195-E2 in the cruise') : S.mode === 'shock' ? (S.view === 'aircraft' ? 'Mach tuck' : (S.foil === 'super' ? 'Supercritical' : 'Conventional') + ' section') : S.mode === 'sweep' ? 'Straight and swept wing' : 'Buffet limits · ' + S.mass.toFixed(1) + ' t');
+  setOut('#hudT', S.mode === 'mach' ? (RUNS[S.run] ? RUNS[S.run].n + ' · ' + RUNS[S.run].s : 'A321neo in the cruise') : S.mode === 'shock' ? (S.view === 'aircraft' ? 'Mach tuck' : (S.foil === 'super' ? 'Supercritical' : 'Conventional') + ' section') : S.mode === 'sweep' ? 'Straight and swept wing' : 'Buffet limits · ' + S.mass.toFixed(1) + ' t');
   visibility(); uiDirty = true; lastPanel = 0;
 }
 function buildInfo() {
   const sp = [['Speed of sound', 'a = 38.95 √T kt (T in K)'], ['ISA sea level · tropopause', '661 kt · 573 kt'], ['Mach number', 'M = TAS ÷ a'], ['Mach angle', 'sin μ = 1 ÷ M'],
     ['Normal shock', 'flow behind always subsonic'], ['Across the shock', 'p, ρ, T up · total pressure down'], ['Drag divergence', 'M<sub>DD</sub> > M<sub>crit</sub>'], ['Swept wing', 'effective M = M · cos Λ'],
-    ['Required lift coefficient', 'C<sub>L</sub> = n·W ÷ (0.7·p·M²·S)'], ['E195-E2', 'S = 103 m² · MMO 0.82 · FL 410'], ['1.3 g buffet margin', 'level turn at 40° bank']];
+    ['Required lift coefficient', 'C<sub>L</sub> = n·W ÷ (0.7·p·M²·S)'], ['A321neo', 'S = 122.6 m² · MMO 0.82 · FL 391'], ['1.3 g buffet margin', 'level turn at 40° bank']];
   $('#specs').innerHTML = sp.map(([a, b]) => `<li><b>${b}</b><span>${a}</span></li>`).join('');
 }
 

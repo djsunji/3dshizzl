@@ -31,9 +31,9 @@ const S = {
   mode: 'to', play: true, t: 0, view: 'all', speed: 1,
   sc: 'go', v1: 'bal', cl: 'oei', net: true, dom: true, ld: 'demo',
   labels: true, decl: true,
-  c: P.defaults(), lm: 50000, lwind: 0, lwet: false,
+  c: P.defaults(), lm: 73500, lwind: 0, lwet: false,
 };
-S.c.m = 58000;
+S.c.m = 83000;
 // Farben im Bild und in den Grafiken
 const C = { tora: '#1d6fe0', asda: '#e8a10c', toda: '#16a34a', lda: '#7c3aed', aeo: '#1d6fe0', oei: '#e8590c', stop: '#e0364b', air: '#16a34a', ok: '#16a34a', bad: '#e0364b',
   s1: '#7c3aed', s2: '#1d6fe0', s3: '#0e9f9a', s4: '#16a34a', net: '#e0364b', own: '#d6246e' };

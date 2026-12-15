@@ -1,5 +1,5 @@
 /* Flugprofil eines Linienflugs: Zürich–Lissabon (Dejan 12.12.2026: «flugprofil eines linienflugs», Strecke Zürich–Lissabon).
-   Flugzeug: Dejans E195-E2 aus e195-e2 in ATPLReady-Bemalung (Dejan 12.12.2026: «nimm aber das 3d model vom embaer»), Werte E195-E2.
+   Flugzeug: Dejans A321neo aus a321neo in ATPLReady-Bemalung (Dejan 12.12.2026: «nimm aber das 3d model vom embaer»), Werte A321neo.
    Daten aus fp-data.js (werkzeug/profil.py): Gelände entlang des Grosskreises (Terrain Tiles, 2-km-Raster, ±260 km quer,
    150 km vor Zürich bis 150 km nach Lissabon), Profilpunkte alle 2 NM mit Höhe, Phase, CAS, Mach, TAS, GS, Zeit, Treibstoff und Masse.
    Bilder fp-relief.webp (Streifen, 0,5 km) und fp-map.webp (Europakarte rundum, 2 km) aus werkzeug/relief.py.
@@ -89,7 +89,7 @@ RWY.forEach(r => { r.a = toAC(r.p[0]); r.b = toAC(r.p[1]); const dx = r.b[0] - r
 const DEP = RWY.find(r => r.use === 'dep'), ARR = RWY.find(r => r.use === 'arr');
 const add2 = (p, u, k) => [p[0] + u[0] * k, p[1] + u[1] * k];
 const uD = [-DEP.u[0], -DEP.u[1]], uA = [-ARR.u[0], -ARR.u[1]], hD = Math.atan2(uD[1], uD[0]), hA = Math.atan2(uA[1], uA[0]);
-const ROLL = 1.3, ROLLOUT = 1.1;                       // km: Startlauf bis zum Abheben (E195-E2, 54 t), Ausrollen nach dem Aufsetzen
+const ROLL = 1.3, ROLLOUT = 1.1;                       // km: Startlauf bis zum Abheben (A321neo, 54 t), Ausrollen nach dem Aufsetzen
 const S0 = DEP.b, L0 = add2(S0, uD, ROLL);              // Beginn des Startlaufs (Schwelle 28), Abheben
 const THR = add2(ARR.b, uA, ARR.dt[1] / 1000), TD = add2(THR, uA, 0.45); // Schwelle 20 (versetzt), Aufsetzpunkt 450 m danach
 const D0 = -ROLL / NM, DEND = LNM + ROLLOUT / NM, DM = 16, DB = FP.GS_INT - 36;
@@ -316,20 +316,20 @@ function buildGrid() {
   gridG.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(ax), gridMat));
 }
 
-/* ---------- Flugzeug: Dejans E195-E2 aus e195-e2 (ATPLReady-Bemalung), Fahrwerk und Klappen je nach Flugphase ---------- */
-// makeE195 kommt beim Bauen aus e195-e2/index.html (src/e195-auszug.js). Massstab: 41,5 m lang = 1,5 Einheiten bei planeS 1
-const K195 = 1.5 / 41.5, WHEEL = 3.75; // Rumpfmitte 3,9 m über der Radunterkante (0,15 m)
-let E195 = null;
+/* ---------- Flugzeug: Dejans A321neo aus a321neo (ATPLReady-Bemalung), Fahrwerk und Klappen je nach Flugphase ---------- */
+// makeA321 kommt beim Bauen aus a321neo/src (a321neo/src/a321-auszug.js). Massstab: 44,5 m lang = 1,5 Einheiten bei planeS 1
+const K321 = 1.5 / 44.51, WHEEL = 3.75; // Rumpfmitte 3,9 m über der Radunterkante (0,15 m)
+let A321 = null;
 function makePlane() {
   const o = new T.Group();
   try {
-    E195 = window.makeE195(T, renderer);
-    // Glühpunkte und Lichtkegel gehören zur Nacht der E195-Seite: hier aus
-    E195.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
-    E195.ROOT.scale.setScalar(K195);
-    E195.ROOT.position.set(-(E195.OX - 20.5) * K195, -3.9 * K195, 0); // Rumpfmitte (Station 20,5 m, 3,9 m hoch) im Ursprung
-    o.add(E195.ROOT);
-  } catch (e) { console.error('E195', e); }
+    A321 = window.makeA321(T, renderer, { srgb: false });
+    // Glühpunkte und Lichtkegel gehören zur Nacht der A321-Seite: hier aus
+    A321.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
+    A321.ROOT.scale.setScalar(K321);
+    A321.ROOT.position.set(-(A321.OX - 22.0) * K321, -A321.CY * K321, 0); // Rumpfmitte (Station 22,0 m, 3,8 m hoch) im Ursprung
+    o.add(A321.ROOT);
+  } catch (e) { console.error('A321', e); }
   return o;
 }
 const plane = makePlane(); scene.add(plane);
@@ -343,15 +343,15 @@ function configAt(s) {
   const h = s.ft - FP.elev[1]; return { g: 1 - smooth(h, 1900, 2300), f: h < 1800 ? 6 : h < 2500 ? 3 : h < 4000 ? 2 : h < 6000 ? 1 : 0, h };
 }
 let cfgKey = '';
-function poseE195(c) { // wie update() der E195-Seite, aber sofort
-  if (!E195) return;
+function poseE195(c) { // wie update() der A321-Seite, aber sofort
+  if (!A321) return;
   const key = c.g.toFixed(3) + '/' + c.f; if (key === cfgKey) return; cfgKey = key;
-  const R = Math.PI / 180, fl = E195.FLAPS[c.f], g = c.g < 0.5 ? 4 * c.g ** 3 : 1 - Math.pow(-2 * c.g + 2, 3) / 2;
-  for (const f of E195.surfs) { let a = 0; if (f.type === 'flap') a = f.sd * fl[1] * R; else if (f.type === 'slat') a = -f.sd * fl[2] * R; f.piv.quaternion.setFromAxisAngle(f.axis, a); }
-  if (E195.gearN) E195.gearN.grp.rotation.z = (1 - g) * 92 * R;
-  for (const m of E195.gearM) { m.grp.rotation.x = m.sd * (1 - g) * 88 * R; m.grp.position.set(m.pv.x, m.pv.y - (1 - g) * 0.3, m.pv.z - m.sd * (1 - g) * 0.6); }
-  for (const b of E195.braces) b.visible = c.g > 0.55;
-  const nd = Math.sin(Math.PI * clamp(c.g, 0, 1)); for (const d of E195.ngDoors) d.piv.quaternion.setFromAxisAngle(d.axis, -d.sd * nd * 85 * R);
+  const R = Math.PI / 180, fl = A321.FLAPS[c.f], g = c.g < 0.5 ? 4 * c.g ** 3 : 1 - Math.pow(-2 * c.g + 2, 3) / 2;
+  for (const f of A321.surfs) { let a = 0; if (f.type === 'flap') a = f.sd * fl[1] * R; else if (f.type === 'slat') a = -f.sd * fl[2] * R; f.piv.quaternion.setFromAxisAngle(f.axis, a); }
+  if (A321.gearN) A321.gearN.grp.rotation.z = (1 - g) * 92 * R;
+  for (const m of A321.gearM) { m.grp.rotation.x = m.sd * (1 - g) * 88 * R; m.grp.position.set(m.pv.x, m.pv.y - (1 - g) * 0.3, m.pv.z - m.sd * (1 - g) * 0.6); }
+  for (const b of A321.braces) b.visible = c.g > 0.55;
+  const nd = Math.sin(Math.PI * clamp(c.g, 0, 1)); for (const d of A321.ngDoors) d.piv.quaternion.setFromAxisAngle(d.axis, -d.sd * nd * 85 * R);
 }
 let planeS = 2, pilot = null; // pilot: Versatz der Kamera zum Flugzeug in der Ansicht «Aircraft»
 const fl = { d: 512, play: false };
@@ -468,7 +468,7 @@ function updRunways() {
 /* Ansicht «Aircraft»: am Boden und bis 1000 ft über dem Platz alles in echter Grösse (Flugzeug, Piste, Höhe ohne Überhöhung);
    bis 15 000 ft wächst die Darstellung stetig in die Reiseflug-Ansicht (Flugzeug gross, Höhe 6-fach). Die Kamera bleibt gleich weit
    hinter dem Flugzeug, gemessen in Flugzeuglängen. Z.s: 0 = echt … 1 = Reiseflug; Z.f: Grösse von Flugzeug und Kameraabstand; Z.r: Anteil der Überhöhung */
-const PS_REAL = PM / K195, ZH0 = 1000, ZH1 = 15000;
+const PS_REAL = PM / K321, ZH0 = 1000, ZH1 = 15000;
 const Z = { s: 1, f: 1, r: 1 };
 function zoomS(s, d) { const h = d <= 0 || d >= LNM ? 0 : s.ft - FP.elev[d < LNM / 2 ? 0 : 1], u = clamp(Math.log(Math.max(h, ZH0) / ZH0) / Math.log(ZH1 / ZH0), 0, 1); return u * u * (3 - 2 * u); }
 function setZoom(S) { Z.s = S; Z.f = Math.pow(PS_REAL / PILOT_S, 1 - S); Z.r = (1 + (EX - 1) * S) / EX; world.scale.y = Z.r; }
@@ -481,7 +481,7 @@ function placePlane() {
   const pitch = air * (Math.atan2((yFt(b.ft) - yFt(a.ft)) * Z.r, (b.d - a.d) * NM * SC) + (1 - Z.s) * 5 * RAD);
   const v = s.tas * 0.5144, kap = (posAt(fl.d + 0.2)[2] - posAt(fl.d - 0.2)[2]) / (0.4 * NM * 1000), bank = air * clamp(Math.atan(v * v * kap / 9.81), -0.45, 0.45);
   // am Boden stehen die Räder auf der Piste; in der Luft liegt die Bahn in der Rumpfmitte
-  plane.position.set(xOf(ak), yFt(s.ft) * Z.r + (1 - air) * WHEEL * K195 * planeS, zOf(ck));
+  plane.position.set(xOf(ak), yFt(s.ft) * Z.r + (1 - air) * WHEEL * K321 * planeS, zOf(ck));
   plane.rotation.set(bank, -hd, pitch);
   plane.scale.setScalar(planeS);
   // Schatten unter dem Flugzeug, solange es nahe am Boden und in echter Grösse ist
@@ -623,11 +623,11 @@ const LESSONS = [
   { t: 'The fuel plan', s: `${t1(FU.block)} in the tanks at the gate`, set: { view: 'plan', d: 0 }, acts: [['tab:fuel', 'Open the fuel plan']],
     b: `<p>Taxi ${fmt(FU.taxi)} kg, trip fuel ${t1(FU.trip)}, contingency ${fmt(FU.cont)} kg, destination alternate fuel to Porto ${t1(FU.altn)} and the final reserve for 30 minutes (${t1(FU.fres)}): together ${t1(FU.block)} block fuel.</p>`,
     x: 'Basic fuel scheme (Regulation (EU) 2021/1296, CAT.OP.MPA.181): contingency fuel is the higher of 5 % of the trip fuel and 5 minutes of holding at 1500 ft above the destination. Final reserve for turbine aeroplanes: 30 minutes of holding at 1500 ft above the aerodrome.',
-    q: { q: 'Trip fuel 4000 kg. Five minutes of holding need 130 kg. How much contingency fuel?', a: ['130 kg', '200 kg', '400 kg'], c: 1, why: 'The higher of 5 % of the trip fuel (200 kg) and 5 minutes of holding (130 kg): 200 kg.' } },
+    q: { q: 'Trip fuel 5600 kg. Five minutes of holding need 190 kg. How much contingency fuel?', a: ['190 kg', '280 kg', '560 kg'], c: 1, why: 'The higher of 5 % of the trip fuel (280 kg) and 5 minutes of holding (190 kg): 280 kg.' } },
   { t: 'Fuel and mass en route', s: `From ${t1(FP.TOM)} to ${t1(FP.LM)}`, set: { view: 'arr', d: LNM - 0.2 }, acts: [['tab:fuel', 'Fuel and masses']],
     b: `<p>Take-off mass = zero fuel mass ${t1(FP.ZFM)} + take-off fuel ${t1(FU.tof)} = ${t1(FP.TOM)}. Every kilogram burnt makes the aircraft lighter: landing mass ${t1(FP.LM)}. The reserves of ${t1(FU.cont + FU.altn + FU.fres)} are still in the tanks.</p>`,
     x: 'The highest allowed take-off mass is the lowest of three: the maximum take-off mass, the maximum landing mass + trip fuel, and the maximum zero fuel mass + take-off fuel.',
-    q: { q: 'Zero fuel mass 48.0 t, take-off fuel 6.0 t, trip fuel 4.0 t. What is the landing mass?', a: ['44.0 t', '50.0 t', '54.0 t'], c: 1, why: 'Take-off mass 48.0 + 6.0 = 54.0 t, landing mass 54.0 − 4.0 = 50.0 t.' } },
+    q: { q: 'Zero fuel mass 68.0 t, take-off fuel 8.5 t, trip fuel 5.6 t. What is the landing mass?', a: ['62.4 t', '70.9 t', '76.5 t'], c: 1, why: 'Take-off mass 68.0 + 8.5 = 76.5 t, landing mass 76.5 − 5.6 = 70.9 t.' } },
 ];
 const lessonItems = LESSONS.filter(l => !l.g);
 let curLes = -1, LES = null;
@@ -756,7 +756,7 @@ function lblVisible(o) {
   if (!$('#placeBtn').checked || cutOn) return false;
   return true;
 }
-// Umriss des Flugzeugs (E195-E2: 41,5 m lang, 35,1 m Spannweite, 10,9 m hoch) in Einheiten des Modells
+// Umriss des Flugzeugs (A321neo: 44,5 m lang, 35,1 m Spannweite, 10,9 m hoch) in Einheiten des Modells
 const PBOX = new T.Box3(new T.Vector3(-0.78, -0.16, -0.66), new T.Vector3(0.78, 0.28, 0.66)), PC = [...Array(8)].map(() => new T.Vector3());
 function planeRect(w, h) { // Fläche des Flugzeugs auf dem Bildschirm (aus seinen 8 Eckpunkten)
   const r = stage.getBoundingClientRect(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;

@@ -25,7 +25,7 @@ function updLabelText() {
     const s = cur[a.id]; if (!s) continue;
     const sq = sqOf(a), emg = a.id === 'c172' && SQ_TXT[sq];
     let t;
-    if (a.own) t = `Our E195-E2<small>${lvl(s.h)} · weather radar</small>`;
+    if (a.own) t = `Our A321neo<small>${lvl(s.h)} · weather radar</small>`;
     else if (a.kind === 'jet') t = `${a.cs}<small>${lvl(s.h)} · Mode S</small>`;
     else if (a.kind === 'cessna') t = `Cessna ${a.cs}<small>${lvl(s.h)} · squawk ${sq}${emg ? ' · ' + emg.toLowerCase() : ''}</small>`;
     else if (a.kind === 'glider') t = `Glider<small>${lvl(s.h)} · no transponder</small>`;
@@ -102,7 +102,7 @@ function tgtList() {
     else if (p && p.psr) { st = 'PSR only'; k = 'warn'; }
     else { st = 'Not shown'; k = 'warn'; }
     const sub = a.own ? `${lvl(s.h)} · Mode S ${a.cs}` : a.kind === 'glider' ? `${lvl(s.h)} · no transponder` : a.kind === 'cessna' ? `${lvl(s.h)} · Mode A/C, squawk ${sqOf(a)}` : a.heli ? `${fmt(S.heliAgl)} ft above the ground · Mode S` : `${lvl(s.h)} · Mode S`;
-    return `<div class="row" data-id="${a.id}" style="--c:${a.own ? '#d6246e' : a.tail || '#5a6b80'}"><i></i><div><b>${a.own ? 'Our E195-E2' : a.kind === 'glider' ? 'Glider' : a.heli ? 'Helicopter' : a.cs + ' · ' + a.type}</b><small>${sub} · ${f1(s.d / NM)} NM</small></div><em style="--bg:var(--ar-${k}-bg);--fg:var(--ar-${k})">${st}</em></div>`;
+    return `<div class="row" data-id="${a.id}" style="--c:${a.own ? '#d6246e' : a.tail || '#5a6b80'}"><i></i><div><b>${a.own ? 'Our A321neo' : a.kind === 'glider' ? 'Glider' : a.heli ? 'Helicopter' : a.cs + ' · ' + a.type}</b><small>${sub} · ${f1(s.d / NM)} NM</small></div><em style="--bg:var(--ar-${k}-bg);--fg:var(--ar-${k})">${st}</em></div>`;
   }).join('');
   const el = $('#tgtList'); if (el.innerHTML !== rows) el.innerHTML = rows;
 }

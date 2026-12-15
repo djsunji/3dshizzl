@@ -1,24 +1,24 @@
-// Pfeilung: zwei gleiche Flugzeuge (Dejans E195-E2, verkleinert) mit demselben Profil nebeneinander, links mit geradem Flügel, rechts mit
+// Pfeilung: zwei gleiche Flugzeuge (Dejans A321neo, verkleinert) mit demselben Profil nebeneinander, links mit geradem Flügel, rechts mit
 // Pfeilflügel. Der Flügel wird dafür geschert: jeder Schnitt bleibt gleich, nur die Lage entlang der Spannweite ändert sich, die Triebwerke wandern mit.
 // Bei derselben Flugmachzahl zählt am Pfeilflügel nur der Anteil senkrecht zur 25-%-Linie (M · cos Λ): auf dem Flügel die Farben der örtlichen
 // Machzahl, Pfeile für die Zerlegung, Stromlinien mit Querströmung. Langsam und steil angestellt: Wollfäden zeigen, wo der Flügel zuerst abreisst.
 const SWP = group(scene);
-const WS = { gap: 13, k: 0.52, zr: 2.1, s1: 17.3, ox: -0.45, oy: -3.0 };
+const WS = { gap: 13, k: 0.52, zr: 2.0, s1: 16.6, ox: -0.45, oy: -3.0 };
 // Pfeilung der 25-%-Linie am Aussenflügel des Originals
-const E2_L0 = (() => { if (!E195) return 23 * DEG; const a = E195.W[1].pl(5.5), b = E195.W[1].pl(16.3); return Math.atan(((b.xle + 0.25 * b.c) - (a.xle + 0.25 * a.c)) / (16.3 - 5.5)); })();
+const E2_L0 = (() => { if (!A321) return 23 * DEG; const a = A321.W[1].pl(5.5), b = A321.W[1].pl(16.3); return Math.atan(((b.xle + 0.25 * b.c) - (a.xle + 0.25 * a.c)) / (16.3 - 5.5)); })();
 const shearK = lam => Math.tan(E2_L0) - Math.tan(lam * DEG);   // so viel rückt der Flügel je Meter Spannweite nach vorne
 const WSHEAR = new Set(['fluegel', 'flap', 'ail', 'slat', 'gs', 'mfs']);
 const wingVC = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.18 });
-function pidOf(o) { for (let q = o; q && q !== E195.ROOT; q = q.parent) if (q.userData && q.userData.pid) return q.userData.pid; return null; }
-function shownIn(o) { for (let q = o; q && q !== E195.ROOT; q = q.parent) if (!q.visible) return false; return true; }
-// Kopie der E195 aus denselben Teilen (Geometrie und Farben geteilt), nur die Flügelteile werden eigene, scherbare Geometrie
+function pidOf(o) { for (let q = o; q && q !== A321.ROOT; q = q.parent) if (q.userData && q.userData.pid) return q.userData.pid; return null; }
+function shownIn(o) { for (let q = o; q && q !== A321.ROOT; q = q.parent) if (!q.visible) return false; return true; }
+// Kopie der A321 aus denselben Teilen (Geometrie und Farben geteilt), nur die Flügelteile werden eigene, scherbare Geometrie
 function makePlane(zc) {
   const g = group(SWP, [0, 0, zc]), h = group(g, [WS.ox * WS.k, WS.oy * WS.k, 0]); h.scale.setScalar(WS.k);
   const P = { g, h, lam: null, sh: [], rg: [] };
-  if (!E195) return P;
-  E195.ROOT.updateMatrixWorld(true);
-  const Mi = E195.ROOT.matrixWorld.clone().invert(), bb = new T.Box3(), c = V(0, 0, 0);
-  for (const grp of Object.values(E195.G)) grp.traverse(o => {
+  if (!A321) return P;
+  A321.ROOT.updateMatrixWorld(true);
+  const Mi = A321.ROOT.matrixWorld.clone().invert(), bb = new T.Box3(), c = V(0, 0, 0);
+  for (const grp of Object.values(A321.G)) grp.traverse(o => {
     if (!(o.isMesh || o.isLine) || !shownIn(o)) return;
     if ((o.material && o.material.blending === T.AdditiveBlending) || (o.userData && o.userData.kind === 'beam')) return;
     const M = new T.Matrix4().multiplyMatrices(Mi, o.matrixWorld), pid = pidOf(o);
@@ -26,7 +26,7 @@ function makePlane(zc) {
       const geo = o.geometry.clone(); geo.applyMatrix4(M);
       const pos = geo.attributes.position, nrm = geo.attributes.normal, n = pos.count;
       const w = { geo, p0: Float32Array.from(pos.array), n0: nrm ? Float32Array.from(nrm.array) : null, f: new Float32Array(n), up: new Uint8Array(n), orig: o.material };
-      for (let i = 0; i < n; i++) { const q = E195.W[1].pl(Math.min(Math.abs(w.p0[i * 3 + 2]), 17.56)); w.f[i] = clamp((OX - w.p0[i * 3] - q.xle) / q.c, 0, 1); w.up[i] = !w.n0 || w.n0[i * 3 + 1] >= 0 ? 1 : 0; }
+      for (let i = 0; i < n; i++) { const q = A321.W[1].pl(Math.min(Math.abs(w.p0[i * 3 + 2]), 17.9)); w.f[i] = clamp((OX - w.p0[i * 3] - q.xle) / q.c, 0, 1); w.up[i] = !w.n0 || w.n0[i * 3 + 1] >= 0 ? 1 : 0; }
       geo.setAttribute('color', new T.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
       w.m = new T.Mesh(geo, wingVC); w.m.renderOrder = o.renderOrder; h.add(w.m); P.sh.push(w);
     } else {
@@ -58,18 +58,18 @@ function shapePlane(P, lam) {
 // Punkt auf dem Flügel im Halter des Flugzeugs: Seite sd (+1 rechts), Anteil Spannweite u, Anteil Sehne f, oben/unten
 function wingPt(lam, sd, u, f, up) {
   const s = WS.zr + u * (WS.s1 - WS.zr);
-  if (!E195) return [0, 0, sd * s * WS.k];
-  const p = E195.W[sd].pt(s, f, up); p.x += shearK(lam) * (s - WS.zr);
+  if (!A321) return [0, 0, sd * s * WS.k];
+  const p = A321.W[sd].pt(s, f, up); p.x += shearK(lam) * (s - WS.zr);
   return [(p.x + WS.ox) * WS.k, (p.y + WS.oy) * WS.k, p.z * WS.k];
 }
-const chordAt = u => (E195 ? E195.W[1].pl(WS.zr + u * (WS.s1 - WS.zr)).c : 3) * WS.k;
+const chordAt = u => (A321 ? A321.W[1].pl(WS.zr + u * (WS.s1 - WS.zr)).c : 3) * WS.k;
 // Farben der örtlichen Machzahl auf Ober- und Unterseite; langsam: Originalfarben
 function paintPlane(P, sec) {
   for (const w of P.sh) {
     w.m.material = S.lowspd ? w.orig : wingVC; if (S.lowspd) continue;
     const col = w.geo.attributes.color.array;
     for (let i = 0, n = w.f.length; i < n; i++) {
-      const k = 1 - 0.3 * smooth(Math.abs(w.p0[i * 3 + 2]) / 17.56, 0.7, 1);
+      const k = 1 - 0.3 * smooth(Math.abs(w.p0[i * 3 + 2]) / 17.9, 0.7, 1);
       machRGB(sec.M + (mlAt(w.up[i] ? sec.U : sec.Lo, w.f[i]) - sec.M) * k, _rgb);
       col[i * 3] = 0.2 + 0.8 * _rgb[0]; col[i * 3 + 1] = 0.2 + 0.8 * _rgb[1]; col[i * 3 + 2] = 0.2 + 0.8 * _rgb[2];
     }

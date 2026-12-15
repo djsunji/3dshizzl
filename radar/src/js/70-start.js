@@ -225,4 +225,4 @@ Rahmen.init({ onTab: n => { if (n === 'ground') S.hud = 'gnd'; else if (n === 'w
 resize(); applyTheme(); changed(); updTraffic(); syncUi(); go('all', true);
 setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
-window.RADAR = { puffCount: () => puffs.length, S, go, act, openLesson, changed, syncUi, cur, paints, CELLS, TRAFFIC, ownState, MODELS, camera, controls, setTime: t => { tSim = t; }, get E195() { return E195; } };
+window.RADAR = { puffCount: () => puffs.length, S, go, act, openLesson, changed, syncUi, cur, paints, CELLS, TRAFFIC, ownState, MODELS, camera, controls, setTime: t => { tSim = t; }, get A321() { return A321; } };

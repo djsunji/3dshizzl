@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
 <title>Collision Avoidance: TCAS &amp; Terrain Warning · ATPLReady</title>
-<meta name="claude:search" content="Interactive 3D model of collision avoidance for ATPL theory 022 Instrumentation and 070 Operational Procedures: TCAS II (ACAS II, version 7.1) over the Zurich Oberland with the protected areas around the aircraft based on tau and DMOD, sensitivity levels, traffic advisory (TA) and resolution advisory (RA) for two aircraft on a collision course, coordination between two TCAS over Mode S, increase climb and reversal RAs, clear of conflict, following the RA against an ATC instruction (Ueberlingen), Mode A, Mode C and gliders without transponder, the traffic display in the vertical speed indicator; and terrain awareness and warning (EGPWS, TAWS class A) with an Embraer E195-E2 descending in cloud towards the Saentis: look-ahead caution about 60 s and warning about 30 s, the coloured terrain display, the escape manoeuvre, and the basic GPWS modes 1 to 5 on approach and after take-off in Zurich.">
+<meta name="claude:search" content="Interactive 3D model of collision avoidance for ATPL theory 022 Instrumentation and 070 Operational Procedures: TCAS II (ACAS II, version 7.1) over the Zurich Oberland with the protected areas around the aircraft based on tau and DMOD, sensitivity levels, traffic advisory (TA) and resolution advisory (RA) for two aircraft on a collision course, coordination between two TCAS over Mode S, increase climb and reversal RAs, clear of conflict, following the RA against an ATC instruction (Ueberlingen), Mode A, Mode C and gliders without transponder, the traffic display in the vertical speed indicator; and terrain awareness and warning (EGPWS, TAWS class A) with an Airbus A321neo descending in cloud towards the Saentis: look-ahead caution about 60 s and warning about 30 s, the coloured terrain display, the escape manoeuvre, and the basic GPWS modes 1 to 5 on approach and after take-off in Zurich.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
@@ -137,7 +137,7 @@
   <div id="call" role="status" aria-live="polite"></div>
   <div id="hud"><div class="hh"><b id="hudT">TCAS display</b></div><canvas id="hudCv" width="224" height="224" title="Open the display in the menu"></canvas><p class="cap" id="hudCap"></p></div>
   <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="92" step="0.1" value="0" aria-label="Time in the situation"><output id="tOut">0 s</output></div>
-  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"><button type="button" data-v="all">Overview</button><button type="button" data-v="own"><span class="w">Behind the E195</span><span class="s">E195</span></button><button type="button" data-v="side"><span class="w">From the side</span><span class="s">Side</span></button><button type="button" data-v="above"><span class="w">From above</span><span class="s">Above</span></button></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"><button type="button" data-v="all">Overview</button><button type="button" data-v="own"><span class="w">Behind the A321</span><span class="s">A321</span></button><button type="button" data-v="side"><span class="w">From the side</span><span class="s">Side</span></button><button type="button" data-v="above"><span class="w">From above</span><span class="s">Above</span></button></div>
 </main>
 <aside class="ar-side" aria-label="Menu">
   <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="tcas" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5l3 2"/><path d="M5 12h2M17 12h2"/></svg>TCAS</button><button type="button" class="ar-tab" role="tab" data-tab="terrain" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19l6-9 4 5 3-4 7 8z"/></svg>Terrain</button><button type="button" class="ar-tab" role="tab" data-tab="view" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>View</button><button type="button" class="ar-tab" role="tab" data-tab="info" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info</button></nav>
@@ -148,7 +148,7 @@
   </div>
 
   <div class="ar-panel" data-panel="tcas" hidden>
-    <p class="ar-intro">Our E195-E2 flies east at 7,000 ft over the hills east of Zurich. Another aircraft comes the other way at the same altitude.</p>
+    <p class="ar-intro">Our A321neo flies east at 7,000 ft over the hills east of Zurich. Another aircraft comes the other way at the same altitude.</p>
     <canvas class="scr sq" id="vsi" width="600" height="600" aria-label="TCAS display in the vertical speed indicator"></canvas>
     <p class="scrcap" id="vsiCap"></p>
     <div class="keys"><span><i class="ra"></i>RA</span><span><i class="ta"></i>TA</span><span><i class="px"></i>Proximate</span><span><i class="ot"></i>Other traffic</span></div>
@@ -158,7 +158,7 @@
     <div class="pick three" id="respSeg"><button type="button" data-r="follow">Follows<small>the RA</small></button><button type="button" data-r="ignore">Ignores<small>the RA</small></button><button type="button" data-r="atc">Follows ATC<small>against the RA</small></button></div>
     <h3 class="ar-h3">Altitudes over time</h3>
     <canvas class="scr chart" id="tl" width="640" height="300" aria-label="Altitude of both aircraft over time"></canvas>
-    <div class="legend"><span><i style="--c:#d6246e"></i>Our E195-E2</span><span><i id="tlIt" style="--c:#2f6fe4"></i><b id="tlItN" style="font-weight:500">Airbus A320</b></span></div>
+    <div class="legend"><span><i style="--c:#d6246e"></i>Our A321neo</span><span><i id="tlIt" style="--c:#2f6fe4"></i><b id="tlItN" style="font-weight:500">Airbus A320</b></span></div>
     <h3 class="ar-h3">What happens</h3>
     <div class="evs" id="tcEv"></div>
   </div>
@@ -196,7 +196,7 @@
     <p class="scrcap">Tau: seconds to the closest point. ZTHR: height range of the RA area when neither aircraft climbs or descends. ALIM: the vertical distance an RA aims for. Source: FAA, Introduction to TCAS II Version 7.1.</p>
     <h3 class="ar-h3">About the model</h3>
     <p class="ar-intro">Terrain and aerial images of the area around Zurich come from swisstopo (swissALTI3D, DHM25, SWISSIMAGE). The encounters, the flight paths and the crews are examples, not real flights. TCAS is worked out in the model with tau, DMOD and the height thresholds of version 7.1; the coordination, the stronger RA, the reversal and "clear of conflict" are simplified.</p>
-    <p class="ar-intro">The terrain warning looks ahead along the straight flight path with the current climb or descent, which is simpler than a real EGPWS. The exact limits of the basic GPWS modes 1 to 3 depend on the equipment; the model uses simple limits only to show the idea. Our aircraft is the Embraer E195-E2 in ATPLReady colours. Heights are stretched two times in the 3D view. Teaching model, <b>not for navigation</b>.</p>
+    <p class="ar-intro">The terrain warning looks ahead along the straight flight path with the current climb or descent, which is simpler than a real EGPWS. The exact limits of the basic GPWS modes 1 to 3 depend on the equipment; the model uses simple limits only to show the idea. Our aircraft is the Airbus A321neo in ATPLReady colours. Heights are stretched two times in the 3D view. Teaching model, <b>not for navigation</b>.</p>
   </div>
 </aside>
 </div>
@@ -207,7 +207,7 @@
 /*RAHMENJS*/
 </script>
 <script>
-/*E195*/
+/*A321*/
 </script>
 <script>
 /*JS*/

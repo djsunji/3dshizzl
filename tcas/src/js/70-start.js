@@ -131,7 +131,7 @@ const VIEWS = {
 function camPose(id) {
   const f = matchMedia('(max-width:820px)').matches ? 1.3 : 1, V = (x, y, z) => new T.Vector3(x, y, z), hd = RUN.own[0].hd;
   const from = (c, az, el, D) => V(c.x + Math.sin(az) * Math.cos(el) * D, c.y + Math.sin(el) * D, c.z - Math.cos(az) * Math.cos(el) * D);
-  if (id === 'own') { // hinter unserer E195, leicht von rechts oben; die Kamera fliegt mit. Bei TCAS über den Schutzräumen.
+  if (id === 'own') { // hinter unserer A321, leicht von rechts oben; die Kamera fliegt mit. Bei TCAS über den Schutzräumen.
     const o = cur.own, tc = S.sc === 'tcas', D = (tc ? 2.8 : S.sc === 'mtn' ? 1.4 : 0.7) * f, ahead = S.sc === 'gpws' ? 0.8 : tc ? 2.4 : 1.8;
     const t = P3(o.x + Math.sin(o.hd) * ahead, o.n + Math.cos(o.hd) * ahead, o.h);
     return { t, p: from(P3(o.x, o.n, o.h), o.hd + Math.PI - 0.3, (tc ? 27 : S.sc === 'gpws' ? 10 : 13) * DEG, D) };
@@ -151,7 +151,7 @@ function go(id, instant) {
   if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); tw = null; dirty = true; return; }
   tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: c.p, t1: c.t, s: performance.now(), d: 1100 };
 }
-// in der Ansicht hinter der E195 fliegt die Kamera mit (auch beim Springen in der Zeit)
+// in der Ansicht hinter der A321 fliegt die Kamera mit (auch beim Springen in der Zeit)
 function follow() {
   const p = ownM.position;
   if (S.view === 'own' && !gone()) {
@@ -163,7 +163,7 @@ function follow() {
 
 /* ---------- Bedienung ---------- */
 const TR_INTRO = {
-  mtn: 'Our E195-E2 descends in cloud from 8,000 ft to 6,000 ft towards the Säntis (2,502 m, 8,209 ft). The crew believes the mountain is already behind them.',
+  mtn: 'Our A321neo descends in cloud from 8,000 ft to 6,000 ft towards the Säntis (2,502 m, 8,209 ft). The crew believes the mountain is already behind them.',
   sink: 'Approach to runway 14 in Zurich, far too steep: more than 4,000 ft/min down, close to the ground.',
   dontsink: 'Take-off from runway 28 in Zurich: the thrust is taken back too early and the aircraft starts to sink.',
   gear: 'Approach to runway 14 in Zurich on the glide path, but the gear is still up.',
@@ -215,7 +215,7 @@ function vsiText() {
 const hudCap = () => S.sc === 'mtn' && gone() ? 'Collision with the terrain' : hudCaption();
 
 /* ---------- Hell und dunkel ---------- */
-// Schutzräume: in der Ansicht hinter der E195 schaut man durch sie hindurch, dort schwächer
+// Schutzräume: in der Ansicht hinter der A321 schaut man durch sie hindurch, dort schwächer
 function volAlpha() { const d = isDark(), k = S.view === 'own' ? 0.55 : 1; volU.TA.uA.value = (d ? 0.15 : 0.12) * k; volU.RA.uA.value = (d ? 0.2 : 0.16) * k; }
 function applyTheme() {
   const d = isDark(); TH = THEME[d ? 'dark' : 'light'];
@@ -284,4 +284,4 @@ Rahmen.init({ onTab: n => { if (n === 'tcas' && S.sc !== 'tcas') switchSc('tcas'
 resize(); applyTheme(); syncUi(); go('all', true);
 setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
-window.TCAS = { S, go, act, openLesson, recompute, setTime, syncUi, switchSc, camera, controls, get RUN() { return RUN; }, get cur() { return cur; }, get E195() { return E195; } };
+window.TCAS = { S, go, act, openLesson, recompute, setTime, syncUi, switchSc, camera, controls, get RUN() { return RUN; }, get cur() { return cur; }, get A321() { return A321; } };

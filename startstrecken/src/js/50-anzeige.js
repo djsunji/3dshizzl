@@ -173,7 +173,7 @@ function toTables() {
     ['V1', S.v1 === 'bal' ? 'Balanced' : S.v1 === 'lo' ? 'Lowest of the range' : 'Highest of the range', r.v1],
     ['V<sub>R</sub>', 'Rotate: not below V1 and 1.05 V<sub>MCA</sub>', r.vr],
     ['V2', 'Take-off safety speed ≥ 1.13 V<sub>SR</sub> and 1.10 V<sub>MCA</sub>', t.v2],
-    ['V<sub>SR</sub>', `Reference stall speed, flap ${S.c.flap}`, sp.vsr],
+    ['V<sub>SR</sub>', `Reference stall speed, CONF ${({ 1: '1+F', 2: '2', 4: '3' })[S.c.flap]}`, sp.vsr],
     ['V<sub>MCA</sub>', 'Lowest control speed in the air, one engine', P.AC.vmca],
     ['V<sub>MBE</sub>', 'Highest speed the brakes can stop from', sp.vmbe],
   ];
