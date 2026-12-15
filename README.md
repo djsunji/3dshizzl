@@ -233,6 +233,28 @@ fügt `a321neo/src/js/*.js` zu `a321neo/a321.js` zusammen und kopiert `shell.htm
 
 Lehrmodell, kein offizielles Material von Airbus oder CFM und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die Rechenwerte von Flugprofil (`flugprofil/werkzeug/a321-werte.js`: ZFM 68 t, Trip 5,6 t), Startstrecken (MTOM 89 t, 2 × 143 kN, CONF 1+F/2/3) und Hochgeschwindigkeit (S 122,6 m², MMO 0,82, FL 391) sind auf den A321neo umgestellt; die Vereisung nutzt zusätzlich `wm`, `slatMeshes` und `probes` der Schnittstelle. Die Stabilität verstellt Leitwerke und V-Stellung über `shape({ fin, tail, dih })` und rechnet mit 75 t, S 122,6 m², MAC 4,19 m; die Wirbelschleppen mit 73 t im Anflug. Druckkabine und Beladung nutzen den Auszug mit Kabine, Cockpit und Systemen (`a321Auszug(repo, { kabine: true })`, `window.makeA321Kabine`, Zusatz `src/kabine-anim.js`: Baugruppen `G`, Teile mit `pid`, Hautpunkte `fpt`, `tAtY`, `surfFrame`, Sitzreihen `rows`, Frachttore `doorsArr`). Die Beladung nutzt denselben Auszug (dazu `zAt`, `matsOf`, Tanks mit `pid` `tankL`). Offen: EFIS/Autopilot/FMS und Flugzeugsysteme zeigen weiter die E195-E2 in «Horizont», weil sie deren Kabine, Cockpit und Systeme brauchen.
 
+## Boeing 747-8, Lehrmodell mit Oberdeck
+
+`b747-8/` ist ein interaktives 3D-Modell der Boeing 747-8 Intercontinental mit vier GEnx-2B in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/b747-8](https://djsunji.github.io/3dshizzl/b747-8/)
+
+- Zwei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Schnitte Hauptdeck und Oberdeck, Cockpit, Kabinen, Flugphasen, Fahrwerk, Krüger- und Landeklappen, vier Hydrauliksysteme, Schubumkehr) und Rundgang (9 Stationen: Masse, Oberdeck und Buckel, Raked Wingtip, GEnx-2B, Hochauftrieb, 18 Räder, Cockpit, zwei Decks, Systeme)
+- Rumpf, Buckel, Cockpitfenster, Türen, Fenster, Flügelgrundriss, Triebwerkslage und Leitwerke sind über die Seiten- und Draufsicht im Boeing-Dokument «747-8 Airplane Characteristics for Airport Planning» (D6-58326-3 Rev E) gelegt und mit Fotos einer Lufthansa 747-8 von Wikimedia Commons verglichen
+- Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+b747-8/src/build.sh
+```
+
+fügt `b747-8/src/js/*.js` zu `b747-8/b747.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Boeing oder GE und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, das Cockpit innen ist vereinfacht. Ob die 747-8 an allen vier Triebwerken Schubumkehr hat, ist nicht belegt; das Modell zeigt sie an allen vier.
+
 ## Wettersystem, Flugwetter in Lektionen
 
 `wettersystem/` ist ein interaktives 3D-Modell einer Wetterlage über Westeuropa und den Alpen: Tief mit Warm-, Kalt- und Okklusionsfront, zwei Hochdruckgebiete, eine Gewitterzelle, Südföhn, Jetstream mit CAT, Tropopause und Nullgradgrenze. Vier weitere Szenen zeigen spezielle Wettersysteme, wie sie entstehen, leben und sich auflösen: Hurrikan, Monsun mit ITCZ, Superzelle mit Tornado und Polartief. Dazu kommen Lektionen für die ATPL-Theorie im Fach 050 Meteorologie, die Schritt für Schritt durchs Modell führen und mit Prüfungsfragen enden. Die Seite ist auf Englisch; die deutsche Fassung öffnet sich mit `#de` in der Adresse.
