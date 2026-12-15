@@ -90,7 +90,7 @@ function cwRing(W, side, d, n, outer) {
    Er stammt aus dem Abgleich mit dem Airbus-Bild (fit/maskxt.py); die Scheiben selbst sind am Foto eines echten A321neo vermessen und liegen darin. */
 const MASK_XT = [[1.333, 1.4853], [1.311, 1.5017], [1.306, 1.5128], [1.306, 1.5708], [1.945, 1.5708], [1.946, 1.514], [1.949, 1.5026], [1.955, 1.4932], [2.366, 1.0768], [2.379, 1.0543], [2.393, 1.0408], [2.405, 1.0333], [2.461, 1.0089], [2.582, 0.9511], [2.649, 0.9221], [2.688, 0.9079], [2.753, 0.8883], [2.773, 0.8804], [2.809, 0.873], [2.938, 0.8275], [3.06, 0.7821], [3.151, 0.7447], [3.277, 0.6846], [3.355, 0.6335], [3.415, 0.5873], [3.458, 0.537], [3.5, 0.4932], [3.526, 0.4501], [3.545, 0.4079], [3.553, 0.3678], [3.546, 0.3321], [3.541, 0.3216], [3.513, 0.2906], [3.487, 0.2744], [3.475, 0.2693], [3.417, 0.2576], [3.31, 0.2525], [3.167, 0.267], [3.023, 0.2947], [2.904, 0.3211], [2.878, 0.3324], [2.847, 0.3394], [2.816, 0.3511], [2.672, 0.4094], [2.62, 0.435], [2.455, 0.5262], [2.395, 0.5545], [2.218, 0.6258], [2.116, 0.6713], [2.075, 0.6878], [1.995, 0.7111], [1.971, 0.7206], [1.95, 0.731], [1.937, 0.7405], [1.921, 0.763], [1.899, 0.7816], [1.841, 0.8583], [1.754, 0.9692], [1.455, 1.3321], [1.343, 1.4757]];
 /* CW_MASK: schwarze Maske wie im Airbus-Rendering (true) oder wie am echten A321neo ohne Maske, weisse Pfosten, schmale dunkle Dichtung (false) */
-const CW_MASK = false;
+const CW_MASK = true;
 const maskXT = side => MASK_XT.map(p => [p[0], side > 0 ? p[1] : PI - p[1]]);
 /* Maskenfelder: je Scheibe das Feld zwischen Dichtung (r1) und Zellengrenze (r2). Die Zelle endet am Maskenrand, in der Pfostenmitte
    oder an der Mittellinie; r2 entsteht aus Strahlen vom Scheibenmittelpunkt durch die Punkte von r1. Gerechnet links, rechts gespiegelt. */
@@ -301,12 +301,12 @@ c = comp({
     const S = [], F = [];
     const CL = cwCells(36), row = range(0, 1, 12);
     SIDES.forEach(side => CWIN.forEach((W, wi) => {
-      const uv = R => { const r = R.map(q => [q.x, tOfP(q.x, q.y, q.z)]); r.push(r[0]); return r; }, xt = d => uv(cwRing(W, side, d, 36)), r0 = xt(-0.004), r1 = xt(CW_MASK ? CWF : 0.014);
+      const uv = R => { const r = R.map(q => [q.x, tOfP(q.x, q.y, q.z)]); r.push(r[0]); return r; }, xt = d => uv(cwRing(W, side, d, 36)), r0 = xt(-0.004), r1 = xt(0.014);
       const mir = R => { const r = R.map(q => [q[0], side > 0 ? q[1] : PI - q[1]]); r.push(r[0]); return r; }, m1 = mir(CL[wi].r1), m2 = mir(CL[wi].r2);
       const ring = (a, b, off, rows) => gridGeo(range(0, a.length - 1, a.length - 1), rows, (i, f) => { const k = Math.round(i); return fpt(lerp(a[k][0], b[k][0], f), lerp(a[k][1], b[k][1], f), off); });
       S.push(ring(r0, r1, 0.006, [0, 0.25, 0.5, 0.75, 1])); if (CW_MASK) F.push(ring(m1, m2, 0.004, row));
     }));
-    const mM = c.m(0x050607, { metal: 0, rough: 1, env: 0.05 }), mS = c.m(0x1a1d21, { metal: 0, rough: 0.9, env: 0.1 });
+    const mM = c.m(0x050607, { metal: 0, rough: 1, env: 0.05 }), mS = c.m(0x2a2f35, { metal: 0.2, rough: 0.6, env: 0.3 });
     if (F.length) c.add(merge(F), mM, null, 'Cockpitscheiben', { cast: false }); c.add(merge(S), mS, null, 'Cockpitscheiben', { cast: false });
   })();
   /* Scheibenwischer: je Frontscheibe ein Arm mit Wischblatt. Ruhelage wie beim Original aufrecht neben dem Mittelpfosten, Drehpunkt unter der Scheibe. */
