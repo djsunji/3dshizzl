@@ -2,6 +2,8 @@
 
 Interaktive 3D-Modelle, die direkt im Browser laufen. Sie sind Schulungsunterlagen für Flugschülerinnen und Flugschüler der ATPL-Theorie und sollen später in die App ATPLReady.
 
+**Startseite:** [djsunji.github.io/3dshizzl](https://djsunji.github.io/3dshizzl/) zeigt alle Modelle als Kacheln mit Vorschaubild, Fächern der EASA-Prüfung und Anzahl Lektionen. Auswahl nach Fach (Knöpfe oben, auch als Adresse, z. B. `#050`), Suche nach Stichwort (Taste /), angefangene Lektionen unter «Continue where you left off» mit Fortschritt aus dem Browser. Quelle `index.html` im Hauptordner (Liste `M` im Skript), Vorschaubilder `start/<ordner>.webp` (720 × 450, aus dem 3D-Bild der Seite ohne Menü). Neue Seite: Eintrag in `M` ergänzen und ein Bild ablegen.
+
 ## Gemeinsamer Aufbau
 
 Alle zwölf Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 11.12.2026) und sind auf Englisch:
