@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
 <title>EDTO, Critical Point &amp; Point of No Return · ATPLReady</title>
-<meta name="claude:search" content="Interactive 3D teaching model of extended diversion time operations (EDTO, ETOPS) for ATPL theory 033 Flight Planning and 061 General Navigation: a Boeing 777-300ER twin flies the great circle from Zurich to New York across the North Atlantic. Adequate and suitable en-route alternates (Shannon, Keflavik, Lajes, Gander), the 60-minute threshold at one-engine-inoperative cruise speed in still air, approved maximum diversion times of 120, 138, 180 and 240 minutes, area of operation, EDTO entry and exit points, time-limited systems. Equal time point (ETP, critical point) between two aerodromes with the wind, for engine failure and depressurisation, formula D x H / (O + H). Point of no return (PNR) with safe endurance, formula E x O x H / (O + H), wind always brings the PNR closer. EDTO critical fuel: depressurisation, engine failure, both, 5 % contingency, icing, APU, 15 minutes holding at 1500 ft, approach and landing, compared with the planned fuel. Lessons with exam tips and quiz questions.">
+<meta name="claude:search" content="Interactive 3D teaching model of extended diversion time operations (EDTO, ETOPS) for ATPL theory 033 Flight Planning and 061 General Navigation: a Boeing 777-9 twin flies the great circle from Zurich to New York across the North Atlantic. Adequate and suitable en-route alternates (Shannon, Keflavik, Lajes, Gander), the 60-minute threshold at one-engine-inoperative cruise speed in still air, approved maximum diversion times of 120, 138, 180 and 240 minutes, area of operation, EDTO entry and exit points, time-limited systems. Equal time point (ETP, critical point) between two aerodromes with the wind, for engine failure and depressurisation, formula D x H / (O + H). Point of no return (PNR) with safe endurance, formula E x O x H / (O + H), wind always brings the PNR closer. EDTO critical fuel: depressurisation, engine failure, both, 5 % contingency, icing, APU, 15 minutes holding at 1500 ft, approach and landing, compared with the planned fuel. Lessons with exam tips and quiz questions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
@@ -462,7 +462,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 <div class="ar">
 <header class="ar-head">
   <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
-  <div class="ar-title"><h1><span class="lg">EDTO, </span>Critical Point &amp; Point of No Return</h1><p>Zürich to New York in a 777-300ER · en-route alternates and the 60-minute rule · equal time point with wind · point of no return · critical fuel</p></div><span class="ar-chip" title="033 Flight Planning &amp; Monitoring · 061 General Navigation">033 Flight Planning · 061</span>
+  <div class="ar-title"><h1><span class="lg">EDTO, </span>Critical Point &amp; Point of No Return</h1><p>Zürich to New York in a 777-9 · en-route alternates and the 60-minute rule · equal time point with wind · point of no return · critical fuel</p></div><span class="ar-chip" title="033 Flight Planning &amp; Monitoring · 061 General Navigation">033 Flight Planning · 061</span>
   <div class="ar-act">
     <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
     <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
@@ -491,7 +491,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <h3 class="ar-h3">In numbers</h3>
     <ul class="specs" id="specs"></ul>
     <h3 class="ar-h3">About the model</h3>
-    <p class="ar-intro">The aircraft is a <b>Boeing 777-300ER</b> in ATPLReady livery: 73.9 m long, 64.8 m span with raked wingtips, two GE90-115B engines. Its speeds and fuel flows are rounded teaching values: cruise M 0.84 at FL 370 (482 kt TAS) with 7.5 t/h, one-engine-inoperative cruise speed 410 kt TAS for the EDTO distances, and one speed and fuel flow for each diversion case. They are plausible for this type, <b>not data from the flight manual</b>.</p>
+    <p class="ar-intro">The aircraft is the <b>Boeing 777-9</b> of the ATPLReady fleet in the «Horizont» livery: 76.7 m long, two GE9X engines, here with fixed winglets (68.2 m span). Its speeds and fuel flows are rounded teaching values: cruise M 0.84 at FL 370 (482 kt TAS) with 7.5 t/h, one-engine-inoperative cruise speed 410 kt TAS for the EDTO distances, and one speed and fuel flow for each diversion case. They are plausible for this type, <b>not data from the flight manual</b>.</p>
     <p class="ar-intro">Rules after ICAO Annex 6 Part I (EDTO), EU Air OPS (Regulation (EU) No 965/2012: CAT.OP.MPA.140 for the threshold, SPA.ETOPS for approvals and en-route alternates) and the critical fuel scenarios of AMC 20-6. Great circles and distances on a sphere (1 NM = 1 arc minute); the wind is the same everywhere and at every level. Airport positions are real, runway lengths rounded. Heights in the 3D view are exaggerated twelve times, the aircraft about two thousand times. Teaching model, <b>not for flight planning</b>.</p>
   </div>
 
@@ -1929,10 +1929,10 @@ const APS = [
 ];
 const AP = Object.fromEntries(APS.map(a => [a.id, a]));
 
-/* ---------- Flugzeug: Boeing 777-300ER, gerundete Lehrwerte (nicht aus dem Flughandbuch) ---------- */
+/* ---------- Flugzeug: Boeing 777-9, gerundete Lehrwerte (nicht aus dem Flughandbuch) ---------- */
 // Szenarien für die Umleitung: TAS (kt), Flugfläche, Treibstofffluss (t/h), Warteschleife 15 min (t), Anflug und Landung (t)
 const AC = {
-  n: 'Boeing 777-300ER', len: 73.9, span: 64.8, mtow: 351.5, fuelMax: 145,
+  n: 'Boeing 777-9', len: 76.7, span: 68.2, mtow: 351.5, fuelMax: 159,
   tasCr: 482, flCr: 370, ffCr: 7.5, // Reiseflug M 0.84 auf FL 370 (ISA), 7,5 t/h
   oeiTAS: 410, // EDTO-Geschwindigkeit: Reisefahrt mit einem Triebwerk, ISA, Windstille (vom Betreiber festgelegt)
   cargoFire: 195, // längste Löschzeit im Frachtraum (min): Umleitung höchstens 195 − 15 = 180 min
@@ -2392,7 +2392,7 @@ function applyTheme() { TH = THEME[isDark() ? 'dark' : 'light']; dirty = true; }
 /* ---- 31-b777.js ---- */
 // Das Flugzeug: Dejans Boeing 777-9 aus b777-9/ (beim Bauen ausgeschnitten, siehe b777-9/src/b777-auszug.js), Lackierung «Horizont».
 // Hier nur angepasst: Achsen wie im übrigen Modell (x nach vorn, y nach oben, z nach rechts), Ursprung etwa im Schwerpunkt,
-// Fahrwerk eingefahren, eine sanfte Umgebung für die Spiegelungen im Lack, Fans drehen (ein ausgefallenes Triebwerk dreht
+// Fahrwerk unter 3000 ft ausgefahren, eine sanfte Umgebung für die Spiegelungen im Lack, Fans drehen (ein ausgefallenes Triebwerk dreht
 // langsam im Fahrtwind mit), Positions-, Blitz- und Drehlichter.
 // edto/src/js/30-flugzeug.js (die frühere 777-300ER) wird hier nicht mehr gebaut; wirbelschleppen/ übernimmt es beim Bauen.
 const TWIN = (() => {
@@ -2438,7 +2438,9 @@ const TWIN = (() => {
   function lights(t) { const b = (t % 1.2) < 0.12, s = (t % 1.0) < 0.06; LT.bcnT.visible = LT.bcnB.visible = b; LT.strL.visible = LT.strR.visible = s; }
   // Fans drehen: Niederdruckwelle (Fan) und Hochdruckwelle; ausgefallen nur der Fan langsam im Fahrtwind
   function spin(dt) { for (const e of ENG) { e.spin += dt * (e.on ? 38 : 3.2); e.fan.rotation.x = -e.spin; if (e.hp) e.hp.rotation.x = e.on ? -e.spin * 1.9 : 0; } }
-  return { root, ENG, spin, lights, L, span, name: 'Boeing 777-9' };
+  // Fahrwerk: 1 ausgefahren, 0 eingefahren (nur beim Flugzeug selbst; der Schatten am ETP bleibt eingefahren)
+  let gk = 0; function gear(k) { if (Math.abs(k - gk) < 2e-3) return; gk = k; B.poseGear(k); }
+  return { root, ENG, spin, lights, gear, L, span, name: 'Boeing 777-9' };
 })();
 
 /* ---- 40-karte.js ---- */
@@ -2769,6 +2771,7 @@ function engineState(st) {
 }
 function placeFlight() {
   const h = S.t / SPH; curSt = stateAt(h);
+  if (curSt) TWIN.gear(1 - smooth(curSt.ft, 1500, 3000)); // Fahrwerk unter 1500 ft draussen, bis 3000 ft eingefahren
   const prev = curSt && stateAt(Math.max(0, h - 0.01));
   const pitch = curSt && prev ? clamp((altU(curSt.ft) - altU(prev.ft)) * 60, -0.18, 0.18) : 0;
   placePlane(plane, curSt, pitch); engineState(curSt);
@@ -2796,7 +2799,7 @@ const LESSONS = [
   { g: 'EDTO: twins far from land' },
   { t: 'Zürich to New York with two engines', s: 'Why twins have a distance rule',
     set: { mode: 'edto', appr: 120, closed: [], wd: 270, ws: 60, view: 'all', t: 0 },
-    b: `<p>A Boeing 777-300ER flies the great circle from Zürich to New York JFK: <b>3,407 NM</b>, initial course 296° true, about 8 hours with a 60 kt westerly headwind.</p>
+    b: `<p>A Boeing 777-9 flies the great circle from Zürich to New York JFK: <b>3,407 NM</b>, initial course 296° true, about 8 hours with a 60 kt westerly headwind.</p>
 <p>Over the ocean the nearest runway can be hours away. If one of the two engines fails, the other one alone must bring the aircraft to an aerodrome. That is why twins may fly far from land only with a special approval.</p>
 <ul><li><b>EDTO</b> (extended diversion time operations) is the ICAO term. EU Air OPS and the FAA call it <b>ETOPS</b>.</li><li>The route is coloured: <b>green</b> within 60 min of an aerodrome, <b>blue</b> the EDTO segment, red where the approved time is exceeded.</li><li>Press play: the panel on the right shows the nearest aerodrome and how many minutes away it is with one engine.</li></ul>`,
     acts: [['view:all', 'North Atlantic'], ['view:chase', 'Behind the aircraft'], ['at:0', 'Fly from the start']],

@@ -116,6 +116,7 @@ function engineState(st) {
 }
 function placeFlight() {
   const h = S.t / SPH; curSt = stateAt(h);
+  if (curSt) TWIN.gear(1 - smooth(curSt.ft, 1500, 3000)); // Fahrwerk unter 1500 ft draussen, bis 3000 ft eingefahren
   const prev = curSt && stateAt(Math.max(0, h - 0.01));
   const pitch = curSt && prev ? clamp((altU(curSt.ft) - altU(prev.ft)) * 60, -0.18, 0.18) : 0;
   placePlane(plane, curSt, pitch); engineState(curSt);

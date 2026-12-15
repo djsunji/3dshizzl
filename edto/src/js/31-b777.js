@@ -1,6 +1,6 @@
 // Das Flugzeug: Dejans Boeing 777-9 aus b777-9/ (beim Bauen ausgeschnitten, siehe b777-9/src/b777-auszug.js), Lackierung «Horizont».
 // Hier nur angepasst: Achsen wie im übrigen Modell (x nach vorn, y nach oben, z nach rechts), Ursprung etwa im Schwerpunkt,
-// Fahrwerk eingefahren, eine sanfte Umgebung für die Spiegelungen im Lack, Fans drehen (ein ausgefallenes Triebwerk dreht
+// Fahrwerk unter 3000 ft ausgefahren, eine sanfte Umgebung für die Spiegelungen im Lack, Fans drehen (ein ausgefallenes Triebwerk dreht
 // langsam im Fahrtwind mit), Positions-, Blitz- und Drehlichter.
 // edto/src/js/30-flugzeug.js (die frühere 777-300ER) wird hier nicht mehr gebaut; wirbelschleppen/ übernimmt es beim Bauen.
 const TWIN = (() => {
@@ -46,5 +46,7 @@ const TWIN = (() => {
   function lights(t) { const b = (t % 1.2) < 0.12, s = (t % 1.0) < 0.06; LT.bcnT.visible = LT.bcnB.visible = b; LT.strL.visible = LT.strR.visible = s; }
   // Fans drehen: Niederdruckwelle (Fan) und Hochdruckwelle; ausgefallen nur der Fan langsam im Fahrtwind
   function spin(dt) { for (const e of ENG) { e.spin += dt * (e.on ? 38 : 3.2); e.fan.rotation.x = -e.spin; if (e.hp) e.hp.rotation.x = e.on ? -e.spin * 1.9 : 0; } }
-  return { root, ENG, spin, lights, L, span, name: 'Boeing 777-9' };
+  // Fahrwerk: 1 ausgefahren, 0 eingefahren (nur beim Flugzeug selbst; der Schatten am ETP bleibt eingefahren)
+  let gk = 0; function gear(k) { if (Math.abs(k - gk) < 2e-3) return; gk = k; B.poseGear(k); }
+  return { root, ENG, spin, lights, gear, L, span, name: 'Boeing 777-9' };
 })();
