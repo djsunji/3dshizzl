@@ -4874,7 +4874,7 @@ const API = {
 };
 
 /* ====================== KABINE: Zusatz zur Schnittstelle für Seiten, die ins Flugzeug hineinsehen ======================
-   Gleiche Namen wie beim Kabinen-Auszug der E195-E2 (druckkabine/src/e195-kabine-auszug.js), damit die Seiten gleich rechnen:
+   Gleiche Namen wie beim früheren Kabinen-Auszug der E195-E2, damit die Seiten gleich rechnen:
    Station X ab der Nase (m), y ab Boden (Radunterkante), z nach rechts, sd = +1 rechts. Winkel t am Rumpfumfang: 0 oben, wächst
    nach rechts (im A321-Modell t_m = π/2 + t). Alle Punkte und Richtungen im Rahmen von ROOT. */
 API.comps = comps; API.byId = byId;
@@ -4916,6 +4916,34 @@ API.zAt = (X, y, ins) => halfW(X, y - CY, ins || 0);                     // halb
 API.matsOf = ids => { const L = []; ids.forEach(id => byId[id] && byId[id].g.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (L.indexOf(m) < 0) L.push(m); }); })); return L; };
 root.traverse(o => { if (o.isMesh && /, Kraftstoff$/.test(o.userData.sub || '')) o.userData.pid = 'tankL'; });   // Mitteltank und Flügeltanks (beide Seiten in einem Netz)
 API.sub = nm => { const L = []; root.traverse(o => { if (o.isMesh && o.userData.sub === nm) L.push(o); }); return L; };
+/* Cockpit für Seiten, die Anzeigen und Bedienteile selbst führen (cockpit-systeme): Bildschirme als Netze mit ihrer Textur,
+   FCU-Fenster, Leuchtbalken der Tasten, Hebel; panelHit rechnet einen Treffer in mm auf dem Blendschutz (GSF) oder der MCDU um
+   (x nach rechts, y nach unten, wie in 05d-cockpit-panels.js gezeichnet; XF = Mitte der FCU). */
+API.ck = (function () {
+  const cg = byId.cockpit.g, meshes = [];
+  cg.traverse(o => { if (o.isMesh) meshes.push(o); });
+  const scr = d => meshes.filter(o => o.material && o.material.map === d.t);
+  const inv = new T.Matrix4();
+  function onStrip(P, pl) {
+    let best = null;
+    for (let i = 0; i < P.s.length - 1; i++) {
+      inv.copy(P.frameAt((P.s[i] + P.s[i + 1]) / 2, P.H / 2)).invert(); const q = pl.clone().applyMatrix4(inv);
+      if (q.x >= P.s[i] - 0.004 && q.x <= P.s[i + 1] + 0.004 && q.y > -0.01 && q.y < P.H + 0.01 && Math.abs(q.z) < 0.04 && (!best || Math.abs(q.z) < Math.abs(best.z))) best = q;
+    }
+    return best;
+  }
+  function panelHit(h) {
+    const m = h.object.material, map = m && (m.map || m.emissiveMap);
+    if (map && map === MCD.tex && h.uv) return { panel: 'MCD', x: h.uv.x * MCD.WM, y: (1 - h.uv.y) * MCD.HM };
+    const q = onStrip(GSF, cg.worldToLocal(h.point.clone()));
+    return q ? { panel: 'GSF', x: q.x * 1000 - XF, y: (GSF.H - q.y) * 1000 } : null;
+  }
+  /* Lage auf dem Blendschutz (mm wie oben, h = Abstand vor der Fläche in m) als Matrix im Rahmen von ROOT: x rechts, y oben, z zum Piloten */
+  const gsfMatrix = (x, y, h) => { const X = (x + XF) / 1000, Y = GSF.H - y / 1000; ROOT.updateMatrixWorld(true);
+    return new T.Matrix4().copy(ROOT.matrixWorld).invert().multiply(cg.matrixWorld).multiply(GSF.frameAt(X, Y)).multiply(new T.Matrix4().makeTranslation(X, Y, h || 0)); };
+  return { g: cg, meshes, DU, du: { pfdL: scr(DU.pfd[0])[0], ndL: scr(DU.nd[0])[0], ewd: scr(DU.ewd)[0], sd: scr(DU.sd)[0], ndR: scr(DU.nd[1])[0], pfdR: scr(DU.pfd[1])[0], isis: scr(DU.isis)[0], mcdu: scr(DU.mcdu) },
+    drawFCU, drawISIS, lit: CK.lit, mov: CK.mov, setLit, COCKPIT, panelHit, gsfMatrix };
+})();
 
 return API;
 };

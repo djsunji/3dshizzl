@@ -1,6 +1,6 @@
 // Schneidet Dejans E195-E2 aus e195-e2/index.html MIT allen Systemen (Hydraulik, Fahrwerk, Elektrik, Treibstoff, Feuer, APU,
 // dazu Kabine und Struktur) und verpackt sie als Funktion makeE195Systeme(THREE, renderer).
-// Gleiches Vorgehen wie druckkabine/src/e195-kabine-auszug.js; gibt zusätzlich Flügel, Leitwerk, Triebwerkslage, RAT und Hilfen zurück.
+// Gleiches Vorgehen wie der frühere Kabinen-Auszug der Druckkabine; gibt zusätzlich Flügel, Leitwerk, Triebwerkslage, RAT und Hilfen zurück.
 // Fehlt eine Marke in der E195-Seite, bricht der Bau ab: dann hier die Marken nachführen.
 const fs = require('fs');
 

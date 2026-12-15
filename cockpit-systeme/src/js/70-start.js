@@ -28,17 +28,12 @@ function setMode(m, opt) {
   evBuilt = null; changed();
 }
 
-/* ---------- Fahrwerk: Anfangslage merken, dann ein- und ausfahren ---------- */
-const GEAR0 = { n: E.gearN ? E.gearN.grp.rotation.z : 0, m: E.gearM.map(m => ({ rx: m.grp.rotation.x, p: m.grp.position.clone() })) };
-// (beim Bau oben schon eingefahren; ausgefahren = Grundstellung des Grundmodells)
-let gearIs = -1;
-function setGear(down) {
-  const k = down ? 1 : 0; if (k === gearIs) return; gearIs = k;
-  if (E.gearN) E.gearN.grp.rotation.z = down ? 0 : 92 * DEG;
-  E.gearM.forEach(m => { if (down) { m.grp.rotation.x = 0; m.grp.position.copy(m.pv); } else { m.grp.rotation.x = m.sd * 88 * DEG; m.grp.position.set(m.pv.x, m.pv.y - 0.3, m.pv.z - m.sd * 0.6); } });
-  for (const b of E.braces) b.visible = !!down;
+/* ---------- Fahrwerk und Klappen: Pose des A321 ---------- */
+let gearIs = -1, confIs = -1;
+function setGear(down, conf) {
+  const k = down ? 1 : 0, c = conf || 0; if (k === gearIs && c === confIs) return; gearIs = k; confIs = c;
+  E.pose({ gear: k, conf: c });
 }
-void GEAR0;
 
 /* ---------- Zustand zur Zeit ---------- */
 // Am Boden (Ausrichten): stehendes Flugzeug am Vorfeld, Kurs 135°
@@ -96,15 +91,14 @@ function drawScreens(now, p, inCk) {
   if (!$('#hud').classList.contains('incock')) { miniG.setTransform(0.5, 0, 0, 0.5, 0, 0); drawPFD(miniG, DL); }
   if (!inCk) return;
   const rt = S.mode === 'fly' ? RUN.rt : null;
-  SCR.pfdL.g.setTransform(1, 0, 0, 1, 0, 0); drawPFD(SCR.pfdL.g, DL); SCR.pfdL.t.needsUpdate = true;
-  drawND(SCR.ndL.g, Object.assign({ rt, nd: S.nd, ndR: S.ndR, tod, ils: DL.ils, hl: S.view === 'nd' && S.pfdPart === 'nd' ? 'nd' : '' }, DL)); SCR.ndL.t.needsUpdate = true;
+  drawPFD(SCR.pfdL.begin(), DL); SCR.pfdL.end();
+  drawND(SCR.ndL.begin(), Object.assign({ rt, nd: S.nd, ndR: S.ndR, tod, ils: DL.ils, hl: S.view === 'nd' && S.pfdPart === 'nd' ? 'nd' : '' }, DL)); SCR.ndL.end();
   if (now - lastSlow > 250) {
     lastSlow = now;
-    const DR = dispData(p, 'R'); drawPFD(SCR.pfdR.g, Object.assign(DR, { hl: '' })); SCR.pfdR.t.needsUpdate = true;
-    drawEICAS(SCR.mfdR.g, Object.assign({ cmpL: DL.cmp, adsFail: S.fail === 'ads' && S.t >= S.failT && S.mode === 'fly', posRows: posRows(p) }, DL)); SCR.mfdR.t.needsUpdate = true;
-    drawGP(SCR.gp.g, p); SCR.gp.t.needsUpdate = true;
-    drawMCDU(SCR.mcduL.g, mcduLines(S.page, p, rt, mcduInfo(p))); SCR.mcduL.t.needsUpdate = true;
-    drawMCDU(SCR.mcduR.g, mcduLines('prog', p, rt, mcduInfo(p))); SCR.mcduR.t.needsUpdate = true;
+    const DR = dispData(p, 'R'); drawPFD(SCR.pfdR.begin(), Object.assign(DR, { hl: '' })); SCR.pfdR.end();
+    drawEICAS(SCR.mfdR.begin(), Object.assign({ cmpL: DL.cmp, adsFail: S.fail === 'ads' && S.t >= S.failT && S.mode === 'fly' }, DL)); SCR.mfdR.end();
+    drawSD(SCR.sd.begin(), DL); SCR.sd.end();
+    drawMCDU(SCR.mcduL.begin(), mcduLines(S.page, p, rt, mcduInfo(p))); SCR.mcduL.end();
   }
 }
 function mcduInfo(p) {
@@ -118,8 +112,8 @@ function mcduInfo(p) {
 
 /* ---------- Kameras ---------- */
 const VIEWS = {
-  fly: [['seat', "Captain's seat", 'Seat'], ['pfd', 'PFD', 'PFD'], ['nd', 'ND', 'ND'], ['gp', 'Guidance panel', 'GP'], ['mcdu', 'MCDU', 'MCDU'], ['sensors', 'Probes and avionics', 'Probes'], ['chase', 'Outside', 'Out'], ['map', 'From above', 'Map']],
-  align: [['gate', 'At the gate', 'Gate'], ['ebay', 'IRUs in the e-bay', 'IRU'], ['pfd', 'PFD', 'PFD'], ['seat', "Captain's seat", 'Seat']],
+  fly: [['seat', "Captain's seat", 'Seat'], ['pfd', 'PFD', 'PFD'], ['nd', 'ND', 'ND'], ['gp', 'FCU', 'FCU'], ['mcdu', 'MCDU', 'MCDU'], ['sensors', 'Probes and computers', 'Probes'], ['chase', 'Outside', 'Out'], ['map', 'From above', 'Map']],
+  align: [['gate', 'At the gate', 'Gate'], ['ebay', 'ADIRUs in the avionics bay', 'ADIRU'], ['pfd', 'PFD', 'PFD'], ['seat', "Captain's seat", 'Seat']],
   gyro: [['rlg', 'Ring laser gyro', 'Gyro'], ['det', 'Detector', 'Det.'], ['iru', 'Three gyros in the IRU', 'IRU']],
 };
 function buildViews() {
@@ -141,14 +135,14 @@ function camPose(id) {
     if (id === 'iru') return { t: IRU.position.clone(), p: IRU.position.clone().add(V(1.1, 1.0, 2.0)) };
     return { t: V(0.55, 0, 0), p: V(0.9, 0.5, ph ? 4.6 : 3.4) };
   }
-  if (id === 'seat') { ACP.updateMatrixWorld(true); return { t: PW(2.3, 3.8, -0.3), p: PW(3.4, 4.2, -0.5) }; }
-  if (id === 'pfd') return facing(CK.disp.pfdL, 0.5);
-  if (id === 'nd') return facing(CK.disp.ndL, 0.5);
-  if (id === 'eicas') return facing(CK.disp.mfdR, 0.5);
-  if (id === 'gp') return facing(CK.gpm, 0.62);
-  if (id === 'mcdu') { const c = ph ? wpos(CK.mcduG[0]) : wpos(CK.mcduG[0]).add(wpos(CK.mcduG[1])).multiplyScalar(0.5), n = wdir(CK.mcdu[0]); return { t: c, p: c.clone().addScaledVector(n, ph ? 0.55 : 0.68).add(V(0.1, 0.02, 0)) }; }
-  if (id === 'sensors') return { t: PW(3.4, 2.9, 0), p: PW(-0.6, 4.1, ph ? -6.8 : -5.4) };
-  if (id === 'ebay') return { t: PW(3.6, 2.8, 0), p: PW(6.5, 4.6, -6.5) };
+  if (id === 'seat') { ACP.updateMatrixWorld(true); const a = wpos(CK.disp.ndL), b = wpos(CK.gpm); return { t: a.lerp(b, 0.3).add(V(0, 0, 0.2)), p: PW(ph ? 3.6 : 3.3, 4.86, -0.12) }; }
+  if (id === 'pfd') return facing(CK.disp.pfdL, 0.36);
+  if (id === 'nd') return facing(CK.disp.ndL, 0.36);
+  if (id === 'eicas') { const c = wpos(CK.disp.mfdR).lerp(wpos(CK.disp.sd), 0.5), n = wdir(CK.disp.mfdR); return { t: c, p: c.clone().addScaledVector(n, ph ? 0.75 : 0.56).add(V(0, 0.03, 0)) }; }
+  if (id === 'gp') return facing(CK.gpm, 0.6);
+  if (id === 'mcdu') { const c = ph ? wpos(CK.mcduG[0]) : wpos(CK.mcduG[0]).add(wpos(CK.mcduG[1])).multiplyScalar(0.5), n = wdir(CK.mcdu[0]); return { t: c, p: c.clone().addScaledVector(n, ph ? 0.5 : 0.6).add(V(0.1, 0.02, 0)) }; }
+  if (id === 'sensors') return { t: PW(4.2, 2.75, 0), p: PW(1.6, 3.5, ph ? -9.5 : -7.2) };
+  if (id === 'ebay') return { t: PW(6.3, 2.7, 0), p: PW(8.0, 3.05, ph ? -6.6 : -5.0) };
   if (id === 'gate') return { t: V(0, 7, 0), p: ph ? V(-76, 20, 8) : V(-58, 16, 6) };   // von Westen: Norden zeigt nach links
   if (id === 'map') return { t: V(0, 0, 0), p: V(-9000, 14000, 16000) };
   // Aussen: hinter und über dem Flugzeug, in Flugrichtung
@@ -175,15 +169,16 @@ function go(id, instant) {
 const inV = (...v) => () => v.includes(S.view);
 const flyOut = () => S.mode === 'fly' && !isCk();
 const dispL = (o, dy) => () => wpos(o).add(V(0, dy, 0));
-label('PFD', 'captain', '#3ee07a', dispL(CK.disp.pfdL, 0.16), () => S.view === 'seat', 2);
-label('MFD · ND', '', '#ff4fd8', dispL(CK.disp.ndL, 0.16), () => S.view === 'seat', 2);
-label('MFD · EICAS', '', '#ffc233', dispL(CK.disp.mfdR, 0.16), () => S.view === 'seat', 3);
-label('PFD', 'first officer', '#3ee07a', dispL(CK.disp.pfdR, 0.16), () => S.view === 'seat', 4);
-label('Guidance panel', 'autopilot modes', '#5fd3ff', dispL(CK.gpm, 0.07), () => S.view === 'seat', 1);
+label('PFD', 'captain', '#3ee07a', dispL(CK.disp.pfdL, 0.115), () => S.view === 'seat', 2);
+label('ND', 'captain', '#ff4fd8', dispL(CK.disp.ndL, 0.115), () => S.view === 'seat', 2);
+label('ECAM', 'engines and warnings', '#ffc233', dispL(CK.disp.mfdR, 0.115), () => S.view === 'seat', 3);
+label('ND', 'first officer', '#ff4fd8', dispL(CK.disp.ndR, 0.115), () => S.view === 'seat' && !phone(), 6);
+label('PFD', 'first officer', '#3ee07a', dispL(CK.disp.pfdR, 0.115), () => S.view === 'seat', 4);
+label('FCU', 'autopilot modes', '#5fd3ff', dispL(CK.gpm, 0.075), () => S.view === 'seat', 1);
 label('MCDU', 'FMS', '#c8d1dc', () => wpos(CK.mcdu[0]).add(V(0, 0.08, 0)), () => S.view === 'seat', 5);
-PROBES.forEach((q, i) => label('Smart probe ' + q.ads, i % 2 ? '' : 'pitot · static · AoA', '#ff8a1d', () => toW(q.p), () => (S.view === 'sensors' && (q.sd < 0 || q.k === 0)), 2 + i));
+PROBES.forEach((q, i) => label(q.lab, q.sub, '#ff8a1d', () => toW(q.p), () => S.view === 'sensors' && q.sd < 0, 2 + i));
 label('TAT probe', 'total air temperature', '#ff5a3c', () => toW(TATP.p), inV('sensors'), 3);
-for (const k of ['mau1', 'mau2', 'iru1', 'iru2']) label(BOX[k].lab, k.startsWith('iru') ? 'laser gyros' : 'air data, displays', k.startsWith('iru') ? '#9b6bff' : '#2f5d9a', () => toW(BOX[k].p).add(V(0, 0.15, 0)), () => S.view === 'sensors' || S.view === 'ebay', k.endsWith('1') ? 3 : 6);
+for (const k of ['iru1', 'iru2', 'iru3', 'mau1', 'mau2']) label(BOX[k].lab, BOX[k].sub, BOX[k].c, () => toW(BOX[k].p).add(V(0, 0.1, 0)), () => (S.view === 'sensors' || S.view === 'ebay') && (S.view === 'ebay' || !/2$/.test(k)), /1$/.test(k) ? 3 : 6);
 const WPL = {};
 for (const n of Object.keys(R.WPT)) WPL[n] = label(n, '', '#ff4fd8', () => { const w = R.WPT[n], rw = RTL.rt && RTL.rt.w.find(x => x.n === n); return worldToScene(WP(w.E, w.N, rw && rw.alt ? rw.alt : R.ELEV + 1500)); }, () => S.mode === 'fly' && S.view === 'map' && RTL.rt && RTL.rt.w.some(x => x.n === n) && n !== 'RW27', 6);
 label('RWY 27', '', '#ffffff', () => worldToScene(WP(-1500, 0, R.ELEV)), () => S.mode === 'fly' && (S.view === 'map' || S.view === 'chase'), 4);
@@ -203,16 +198,16 @@ label('Three accelerometers', '', '#1d6fe0', () => IRU.position.clone().add(V(-0
 
 /* ---------- Ansage oben links: was sich gerade geändert hat ---------- */
 const callEl = $('#call');
-const MODE_TXT = { LNAV: 'LNAV: following the FMS route', HDG: 'HDG: flying the selected heading', LOC: 'LOC captured', GS: 'Glideslope captured', ALT: 'ALT: holding the altitude', ASEL: 'ASEL: capturing the selected altitude', FLCH: 'FLCH: speed on elevator', VS: 'VS: holding the vertical speed', VPTH: 'VNAV path: descending on the path', VALT: 'VNAV: level at the constraint' };
+const MODE_TXT = { LNAV: 'NAV: following the FMS route', HDG: 'HDG: flying the selected heading', LOC: 'LOC captured', GS: 'G/S: glideslope captured', ALT: 'ALT: holding the altitude', ASEL: 'ALT*: capturing the selected altitude', VASEL: 'ALT*: capturing the altitude', FLCH: 'Open climb or descent: speed on elevator', VS: 'V/S: holding the vertical speed', VPTH: 'DES: managed descent on the computed path', VALT: 'ALT: level, managed' };
 function updCall(p) {
   let c = null;
   if (S.mode === 'fly') {
     if (p.shaker) c = { k: 'red', s: 'Warning', b: 'Stick shaker · speed too low' };
     else if (!p.ap && p.apOff > 0 && S.t - p.apOff < 6) c = { k: 'red', s: 'Autopilot', b: 'Disconnected · hand flying' };
-    else if (p.at === 'LIM') c = { k: 'amber', s: 'Autothrust', b: 'LIM: thrust at the limit, speed decays' };
-    else if (p.at === 'RETD') c = { k: 'green', s: 'Autothrust', b: 'RETARD: thrust to idle for touch-down' };
+    else if (p.at === 'LIM') c = { k: 'amber', s: 'Autothrust', b: 'SPEED, but thrust is at the climb limit: speed decays' };
+    else if (p.at === 'RETD') c = { k: 'green', s: 'Autothrust', b: 'THR IDLE: «RETARD», thrust to idle for touch-down' };
     else { const ch = [['lat', p.chg.lat], ['vert', p.chg.vert]].filter(x => x[1] > 0 && S.t - x[1] < 4 && S.t >= x[1]).sort((a, b) => b[1] - a[1])[0]; if (ch) { const m = p[ch[0]]; c = { k: 'green', s: 'New mode', b: MODE_TXT[m] || m }; } }
-    if (!c && S.fail !== 'none' && S.t >= S.failT) c = { k: 'amber', s: 'Air data', b: S.fail === 'ads' ? 'ADS 1 failed: left PFD shows flags' : S.fail === 'pitot' ? 'Pitot 1 blocked' : 'Static 1 blocked' };
+    if (!c && S.fail !== 'none' && S.t >= S.failT) c = { k: 'amber', s: 'Air data', b: S.fail === 'ads' ? 'ADR 1 failed: left PFD shows flags' : S.fail === 'pitot' ? 'Pitot 1 blocked' : 'Static 1 blocked' };
   } else if (S.mode === 'align') { const ir = irsState(); c = { k: ir.n === 'NAV' ? 'green' : ir.n === 'ALIGN FAULT' ? 'red' : 'amber', s: 'IRS', b: ir.n === 'ALIGN' ? 'ALIGN · ' + ir.phase + (isFinite(ir.left) ? ' · ' + mmss(ir.left) + ' left' : '') : ir.n === 'OFF' ? 'Switched to NAV: alignment starts' : ir.n + (ir.phase ? ' · ' + ir.phase : '') }; }
   const key = c ? c.k + c.b : '';
   if (callEl._k === key) return; callEl._k = key;
@@ -231,17 +226,17 @@ function hudHtml() {
 
 /* ---------- Reiter: Anzeigen im Menü ---------- */
 const PFD_PARTS = [
-  ['fma', 'Mode annunciator', 'Flight mode annunciator (FMA)', 'Top line: autothrust · lateral · vertical · engaged systems. Green = active, white = armed (waits for its condition). A new mode is boxed for 10 seconds. Read it aloud at every change.'],
+  ['fma', 'Mode annunciator', 'Flight mode annunciator (FMA)', 'Top line as on Airbus: thrust · vertical · lateral · engaged systems (AP, FD, A/THR). Green = active, blue = armed (waits for its condition). A new mode is boxed for 10 seconds. Read it aloud at every change.'],
   ['att', 'Attitude', 'Attitude', 'Artificial horizon from the IRS: pitch ladder every 2.5°, bank scale 10/20/30/45/60° on top. The yellow symbol is the aircraft.'],
-  ['fd', 'Flight director', 'Flight director bars', 'Magenta crossbars: the pitch and bank the AFCS wants. Fly the aircraft symbol onto the cross. With the autopilot engaged they show what the autopilot is doing.'],
-  ['spd', 'Speed tape', 'Speed tape', 'IAS from the ADC, 10 kt ticks. Green arrow: speed in 10 seconds (trend vector). Cyan bug: selected speed, magenta: FMS speed. Amber band: low speed awareness, red: stall warning (shaker), red-black: VMO/MMO. Mach below.'],
+  ['fd', 'Flight director', 'Flight director bars', 'Green crossbars: the pitch and bank the flight guidance wants. Fly the aircraft symbol onto the cross. With the autopilot engaged they show what the autopilot is doing.'],
+  ['spd', 'Speed tape', 'Speed tape', 'IAS from the ADC, 10 kt ticks. Yellow arrow: speed in 10 seconds (trend vector). Blue bug: speed selected on the FCU, magenta: managed speed from the FMGS. Amber band: low speed awareness, red: stall warning (shaker), red-black: VMO/MMO. Mach below.'],
   ['alt', 'Altitude tape', 'Altitude tape', 'Pressure altitude from the ADC with the barometric setting below (STD = 1013.25 hPa). Cyan bug and number on top: selected altitude; the number flashes amber when you approach or leave it.'],
   ['vs', 'Vertical speed', 'Vertical speed', 'From the ADC (rate of change of pressure altitude, often smoothed with IRS acceleration). The cyan bug shows the selected VS in VS mode.'],
   ['hdg', 'Heading', 'Heading', 'Compass arc with heading from the IRS. Cyan bug: selected heading. Green diamond: track over the ground; the difference is the drift from the wind.'],
   ['ils', 'ILS deviation', 'Localizer and glideslope', 'Magenta diamonds: localizer below the attitude, glideslope on the right. The diamond shows where the beam is: «fly to the diamond».'],
   ['ra', 'Radio altitude', 'Radio altitude', 'Height above the ground from the radio altimeter, shown below 2,500 ft. Here with the decision altitude (BARO minimum) for the ILS.'],
 ];
-const COLS = [['#3ee07a', 'Green', 'Active modes, engaged systems, normal values'], ['#eef2f8', 'White', 'Armed modes, scales, actual values'], ['#5fd3ff', 'Cyan', 'Selected values (bugs, selected altitude and heading)'], ['#ff4fd8', 'Magenta', 'FMS and commands: active leg, FMS speed, flight director, ILS diamonds'], ['#ffc233', 'Amber', 'Cautions: abnormal, needs attention soon'], ['#ff4d55', 'Red', 'Warnings and failure flags: act now']];
+const COLS = [['#3ee07a', 'Green', 'Active modes, engaged systems, normal values'], ['#eef2f8', 'White', 'Scales, actual values, AP / FD / A/THR engaged, the TO waypoint'], ['#5fd3ff', 'Blue (cyan)', 'Armed modes and selected values (bugs, FCU altitude and heading)'], ['#ff4fd8', 'Magenta', 'Managed targets from the FMGS (speed, constraints) and the ILS diamonds'], ['#ffc233', 'Amber', 'Cautions: abnormal, needs attention soon'], ['#ff4d55', 'Red', 'Warnings and failure flags: act now']];
 function buildDisp() {
   $('#pfdParts').innerHTML = PFD_PARTS.map(([k, n]) => `<button type="button" data-p="${k}">${n}</button>`).join('');
   $$('#pfdParts [data-p]').forEach(b => b.addEventListener('click', () => act('part:' + b.dataset.p)));
@@ -258,7 +253,7 @@ function drawAdc() {
   const t2 = (s, x, y, c, sz, al, w) => { g.fillStyle = c; g.font = `${w || 600} ${sz}px Inter, sans-serif`; g.textAlign = al || 'left'; g.fillText(s, x, y); };
   const ins = [['Total pressure pt', fmt(ptL) + ' hPa', '#ff8a1d', failing === 'pitot'], ['Static pressure ps', fmt(psL) + ' hPa', '#1d6fe0', failing === 'static'], ['Total air temp. TAT', f1(pr.tat - 273.15) + ' °C', '#ff5a3c', false]];
   ins.forEach(([n, v, c, bad], i) => { const y = 30 + i * 112; box(10, y, 190, 84, bad ? '#e0364b' : c); t2(n, 22, y + 30, mu, 14); t2(v, 22, y + 62, bad ? '#e0364b' : ink, 24, 'left', 800); g.strokeStyle = bd; g.lineWidth = 2; g.beginPath(); g.moveTo(200, y + 42); g.lineTo(240, 190); g.stroke(); });
-  box(240, 120, 130, 140, failing === 'ads' ? '#e0364b' : '#2f5d9a'); t2('ADC', 305, 175, ink, 26, 'center', 800); t2('side 1', 305, 200, mu, 14, 'center'); if (failing === 'ads') t2('FAILED', 305, 232, '#e0364b', 18, 'center', 800);
+  box(240, 120, 130, 140, failing === 'ads' ? '#e0364b' : '#2f5d9a'); t2('ADR', 305, 175, ink, 26, 'center', 800); t2('side 1', 305, 200, mu, 14, 'center'); if (failing === 'ads') t2('FAILED', 305, 232, '#e0364b', 18, 'center', 800);
   const outs = aL ? [['IAS / CAS', Math.round(aL.cas) + ' kt', 'from pt − ps', aR && Math.abs(aL.cas - aR.cas) > 10], ['Mach', aL.M.toFixed(3), 'from (pt − ps) / ps'], ['TAS', Math.round(aL.tas) + ' kt', 'Mach × speed of sound'], ['Altitude', fmt(Math.round(aL.alt / 10) * 10) + ' ft', 'from ps (ISA, STD)', aR && Math.abs(aL.alt - aR.alt) > 200], ['Vertical speed', fmt(Math.round(aL.vs / 10) * 10) + ' ft/min', 'change of altitude'], ['SAT', f1(aL.sat - 273.15) + ' °C', 'TAT ÷ (1 + 0.2 M²)']] : [];
   outs.forEach(([n, v, h, bad], i) => { const y = 16 + i * 60; g.strokeStyle = bd; g.lineWidth = 2; g.beginPath(); g.moveTo(370, 190); g.lineTo(400, y + 26); g.stroke(); t2(n, 410, y + 18, mu, 13); t2(v, 410, y + 44, bad ? '#e0364b' : ink, 22, 'left', 800); t2(h, W - 8, y + 18, mu, 12, 'right', 500); });
   if (!aL) { t2('No output:', 400, 180, '#e0364b', 18, 'left', 700); t2('flags on the left PFD', 400, 204, '#e0364b', 16, 'left', 600); }
@@ -290,16 +285,16 @@ function drawDrift() {
 function fmaHtml(p) {
   return fmaCells(p).map((c, i) => {
     const box = c.a && p.t - c.chg < 10 && c.chg > 0 && !c.red;
-    const a = c.red ? `<span class="r">${c.red}</span>` : c.a ? (c.a === 'LIM' ? `<em>${c.a}</em>` : `<b>${c.a}</b>`) : '<b>&nbsp;</b>';
-    return `<div class="${box ? 'box' : ''}"><small>${['A/T', 'LATERAL', 'VERTICAL', 'ENGAGED'][i]}</small>${a}<i>${c.b || '&nbsp;'}</i></div>`;
+    const a = c.red ? `<span class="r">${c.red}</span>` : c.a ? (c.wht ? `<b class="w">${c.a}</b>` : `<b>${c.a}</b>`) : '<b>&nbsp;</b>';
+    return `<div class="${box ? 'box' : ''}"><small>${['THRUST', 'VERTICAL', 'LATERAL', 'ENGAGED'][i]}</small>${a}<i class="${c.wht ? 'w' : ''}">${c.b || '&nbsp;'}</i></div>`;
   }).join('');
 }
 const FMA_NOTE = {
-  SPDt: '<b>SPDt</b>: speed on thrust. The autothrust moves the levers to hold the speed; pitch does the path.', SPDe: '<b>SPDe</b>: speed on elevator. Thrust is fixed (climb or idle), pitch holds the speed.', LIM: '<b>LIM</b>: the autothrust wants more than climb thrust. It cannot hold the speed any more.', RETD: '<b>RETARD</b>: thrust to idle for the flare.',
-  HDG: '<b>HDG</b>: turns to and holds the heading set on the guidance panel.', LNAV: '<b>LNAV</b>: follows the lateral route of the FMS (magenta line).', LOC: '<b>LOC</b>: tracks the localizer.',
-  ALT: '<b>ALT</b>: holds the altitude.', VS: '<b>VS</b>: holds the selected vertical speed, whatever happens to the speed.', FLCH: '<b>FLCH</b>: climbs or descends to the selected altitude at the selected speed.', ASEL: '<b>ASEL</b>: rounds off onto the selected altitude.', GS: '<b>GS</b>: follows the glideslope.', VPTH: '<b>VPTH</b>: VNAV follows the computed descent path.', VALT: '<b>VALT</b>: VNAV holds a constraint or the selected altitude.',
+  SPDt: '<b>SPEED</b>: the autothrust varies the thrust to hold the speed; pitch does the path.', SPDe: '<b>THR CLB / THR IDLE</b>: thrust is fixed (climb or idle), pitch holds the speed.', LIM: '<b>SPEED</b>, but the thrust is already at the climb limit: the autothrust cannot hold the speed any more.', RETD: '<b>THR IDLE</b>: thrust to idle for the flare («RETARD»).',
+  HDG: '<b>HDG</b>: turns to and holds the heading set on the FCU (knob pulled).', LNAV: '<b>NAV</b>: follows the lateral flight plan of the FMGS (knob pushed: managed).', LOC: '<b>LOC</b>: tracks the localizer.',
+  ALT: '<b>ALT</b>: holds the altitude.', VS: '<b>V/S</b>: holds the selected vertical speed, whatever happens to the speed.', FLCH: '<b>OP CLB / OP DES</b> (open climb or descent, ALT knob pulled): climbs or descends to the FCU altitude at the target speed.', ASEL: '<b>ALT*</b>: capturing the FCU altitude.', VASEL: '<b>ALT*</b>: capturing the altitude.', GS: '<b>G/S</b>: follows the glideslope.', VPTH: '<b>DES</b>: managed descent on the path the FMGS has computed.', VALT: '<b>ALT CRZ / ALT</b>: level; the managed descent starts at the top of descent.',
 };
-function fmaNote(p) { const a = [p.at, p.lat, p.vert].filter(m => FMA_NOTE[m]).map(m => FMA_NOTE[m]); if (p.latArm || p.vertArm) a.push('<b>White</b> below: armed, engages when its condition is met (' + [p.latArm, p.vertArm].filter(Boolean).join(', ') + ').'); return a.join(' '); }
+function fmaNote(p) { const a = [p.at, p.lat, p.vert].filter(m => FMA_NOTE[m]).map(m => FMA_NOTE[m]); if (p.latArm || p.vertArm) a.push('<b>Blue</b> below: armed, engages when its condition is met (' + [abArm(p.latArm), abArm(p.vertArm)].filter(Boolean).join(', ') + ').'); return a.join(' '); }
 
 /* ---------- Ereignisse (Autopilot) ---------- */
 let evBuilt = null;
@@ -308,14 +303,14 @@ function apEvents() {
   const L = []; let pv = null;
   for (const s of RUN.run) {
     if (pv) {
-      if (s.lat !== pv.lat) L.push([s.t, s.lat + ' active', MODE_TXT[s.lat] || '']);
-      if (s.vert !== pv.vert) L.push([s.t, s.vert + ' active', MODE_TXT[s.vert] || '']);
-      if (s.at !== pv.at && s.at) L.push([s.t, 'A/T ' + s.at, (FMA_NOTE[s.at] || '').replace(/<[^>]+>/g, '')]);
-      if (s.latArm && s.latArm !== pv.latArm) L.push([s.t, s.latArm + ' armed', 'White in the FMA: waits for capture.']);
-      if (s.vertArm && s.vertArm !== pv.vertArm && /GS/.test(s.vertArm) && !/GS/.test(pv.vertArm)) L.push([s.t, 'GS armed', 'APP pressed: glideslope waits for the localizer.']);
+      if (s.lat !== pv.lat) L.push([s.t, abLat(s) + ' active', MODE_TXT[s.lat] || '']);
+      if (s.vert !== pv.vert) L.push([s.t, abVert(s) + ' active', MODE_TXT[s.vert] || '']);
+      if (s.at !== pv.at && s.at) L.push([s.t, s.at === 'LIM' ? 'Thrust at the limit' : 'A/THR ' + abAt(s), (FMA_NOTE[s.at] || '').replace(/<[^>]+>/g, '')]);
+      if (s.latArm && s.latArm !== pv.latArm) L.push([s.t, abArm(s.latArm) + ' armed', 'Blue in the FMA: waits for capture.']);
+      if (s.vertArm && s.vertArm !== pv.vertArm && /GS/.test(s.vertArm) && !/GS/.test(pv.vertArm)) L.push([s.t, 'G/S armed', 'APPR pressed: glideslope waits for the localizer.']);
       if (!s.ap && pv.ap) L.push([s.t, 'Autopilot off', 'The pilot flies by hand, following the flight director.']);
       if (s.onGnd && !pv.onGnd) L.push([s.t, 'Touch-down', '']);
-      if (s.sel.alt !== pv.sel.alt) L.push([s.t, 'Altitude set ' + fmt(s.sel.alt), 'New clearance on the ALT knob.']);
+      if (s.sel.alt !== pv.sel.alt) L.push([s.t, 'Altitude set ' + fmt(s.sel.alt), 'New clearance on the ALT knob of the FCU.']);
     } else L.push([0, 'Start', RUN.sc.n]);
     pv = s;
   }
@@ -327,7 +322,7 @@ function evList(el, Ev) {
 }
 function markEv(el) { let last = null; el.querySelectorAll('.ev').forEach(b => { b.classList.remove('now'); if (+b.dataset.t <= S.t + 1e-6) last = b; }); if (last) last.classList.add('now'); }
 
-/* ---------- Eingriffe: Guidance panel, MCDU ---------- */
+/* ---------- Eingriffe: FCU, MCDU ---------- */
 function userPress(a, v) {
   if (S.mode !== 'fly') return;
   const base = S.ev || R.events(S.scn);
@@ -338,7 +333,7 @@ function userPress(a, v) {
 }
 function knob(k, d) {
   const p = cur || state();
-  if (k === 'spd') userPress('spd', clamp(Math.round((p.fmsSpd ? p.spdTgt : p.sel.spd) + d), 120, 320));
+  if (k === 'spd') userPress('spd', clamp(Math.round((p.fmsSpd ? p.spdTgt : p.sel.spd) + d), 120, 350));
   else if (k === 'hdg') userPress('hdg', R.wrap(Math.round(p.sel.hdg / 10) * 10 + d));
   else if (k === 'alt') userPress('alt', clamp(p.sel.alt + d, 2000, 41000));
   else if (k === 'vs') { if (p.vert !== 'VS') userPress('VS'); userPress('vs', clamp((p.vert === 'VS' ? p.sel.vs : 0) + d, -6000, 6000)); }
@@ -383,7 +378,7 @@ $('#lskL').innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<button type="button" data-l
 $('#lskR').innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<button type="button" data-r="${i}" aria-label="Right key ${i}"></button>`).join('');
 $$('#lskL [data-l]').forEach(b => b.addEventListener('click', () => {
   if (S.page !== 'legs' || S.mode !== 'fly' || !RUN.rt) return; const p = cur, i = Math.max(1, p.leg) + (+b.dataset.l - 1), w = RUN.rt.w[i];
-  if (w && +b.dataset.l > 1) { userPress('dct', w.n); $('#mcduCap').textContent = 'DIRECT TO ' + w.n + ': LNAV now flies straight to it.'; }
+  if (w && +b.dataset.l > 1) { userPress('dct', w.n); $('#mcduCap').textContent = 'DIR TO ' + w.n + ': NAV now flies straight to it.'; }
 }));
 $('#latSl').addEventListener('input', e => act('lat:' + e.target.value));
 $('#rateSl').addEventListener('input', e => { S.rate = +e.target.value; changed(); syncUi(); });
@@ -410,7 +405,7 @@ function syncUi() {
   const pp = PFD_PARTS.find(x => x[0] === S.pfdPart); const ex = pp ? `<b>${pp[2]}</b>${pp[3]}` : ''; const ee = $('#pfdExpl'); if (ee._h !== ex) { ee._h = ex; ee.innerHTML = ex; }
   setOut('#ndCap', { arc: 'ARC: a 100° sector ahead, aircraft at the bottom. The usual map for flying the route.', rose: 'ROSE: full compass, aircraft in the middle. Shows what is behind as well.', plan: 'PLAN: north up, centred on the active waypoint. For checking the route, not for flying it.' }[S.nd]);
   $$('#mcduPg [data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === S.page));
-  setOut('#mcduCap', { legs: 'LEGS: the route, one waypoint per line, with speed and altitude constraints. Tap a left key next to a waypoint to fly DIRECT TO it.', vnav: 'Descent page: the FMS has computed the top of descent from the constraints, the path angle and the speed.', perf: 'PERF INIT: weight, fuel, cruise level and cost index. The FMS needs them for speeds, fuel predictions and the descent.', prog: 'PROGRESS: distance and time to go, wind, cross-track error.', pos: 'POS REF: where the FMS position comes from and how good it is (ANP against RNP).' }[S.page]);
+  setOut('#mcduCap', { legs: 'F-PLN: the flight plan, one waypoint per line, with speed and altitude constraints. Tap a left key next to a waypoint to fly DIR TO it.', vnav: 'PERF, descent page: the FMGS has computed the top of descent from the constraints, the path angle and the speed.', perf: 'INIT: weight, fuel, cruise level and cost index. The FMGS needs them for speeds, fuel predictions and the descent.', prog: 'PROG: distance and time to go, wind, cross-track error.', pos: 'POSITION MONITOR: where the FM position comes from and how good it is (estimated error against RNP).' }[S.page]);
   $('#latSl').value = S.lat; setOut('#latOut', S.lat + '° ' + (S.lat ? 'N' : ''));
   $('#rateSl').value = S.rate; setOut('#rateOut', f1(S.rate) + ' °/s');
   $$('#ratePick [data-r]').forEach(b => b.setAttribute('aria-pressed', Math.abs(+b.dataset.r - S.rate) < 1e-6));
@@ -423,9 +418,9 @@ function syncUi() {
   uiDirty = true; lastPanel = 0;
 }
 function buildInfo() {
-  const sp = [['Displays', '4 × 13 × 10 in, landscape'], ['FMA colours', 'green active · white armed'], ['ISA sea level', '1013.25 hPa · 15 °C'], ['Speed trend vector', 'speed in 10 s'],
+  const sp = [['Displays', '6 identical units: 2 PFD, 2 ND, 2 ECAM'], ['FMA colours', 'green active · blue armed'], ['ISA sea level', '1013.25 hPa · 15 °C'], ['Speed trend vector', 'speed in 10 s'],
     ['IRS alignment', 'about 10 min, longer at high latitude'], ['IRS drift', 'about 1–2 NM per hour'], ['Earth rate', '15.04° per hour'], ['Schuler period', '84.4 min'],
-    ['Glideslope', '3° · about 318 ft per NM'], ['AIRAC cycle', '28 days'], ['Mass in this model', '52 t · wing 103 m²'], ['VMO / MMO here', '320 kt / M 0.82']];
+    ['Glideslope', '3° · about 318 ft per NM'], ['AIRAC cycle', '28 days'], ['Mass in this model', '75 t · wing 122.6 m²'], ['VMO / MMO', '350 kt / M 0.82']];
   $('#specs').innerHTML = sp.map(([a, b]) => `<li><b>${b}</b><span>${a}</span></li>`).join('');
   $('#posTab').innerHTML = '<tr><th>Source</th><th>Accuracy (typical)</th></tr>' + [['GNSS', 'a few metres; with RAIM integrity'], ['DME/DME', 'about 0.1–0.3 NM, needs two stations at a good angle'], ['VOR/DME', 'worse with distance (angle error)'], ['IRS alone', 'drifts about 1–2 NM per hour']].map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
 }
@@ -446,17 +441,17 @@ function placeAll(dt) {
   if (S.mode === 'fly') {
     placeWorld(p, isFix());
     const sc = S.view === 'map' ? 70 : 1; ACP.scale.setScalar(lerp(ACP.scale.x, sc, 0.15));
-    setGear(p.gear || p.onGnd); placeTrail(S.t);
+    setGear(p.gear || p.onGnd, p.flaps); placeTrail(S.t);
     ILS.visible = S.scn === 'ils' && !isCk(); ROUTE.visible = !!RUN.rt && !isCk(); CLOUDS.visible = S.view !== 'map'; TRAIL.line.visible = TRAIL.fut.visible = !isFix();
-    setSkin(S.view === 'sensors' ? 0.14 : 1); setAvionics(S.view === 'sensors'); cockpitOpen(false);
-    if (S.view === 'sensors') { placeFlow(dt, S.flow, S.t >= S.failT && S.fail !== 'none' ? 1 : 0); probeColors(S.t >= S.failT ? S.fail : 'none'); }
+    setSkin(S.view === 'sensors' ? 0.14 : 1); setAvionics(S.view === 'sensors'); cockpitOpen(false); xray(S.view === 'sensors');
+    if (S.view === 'sensors') { placeFlow(dt, S.flow, S.t >= S.failT ? S.fail : 'none'); probeColors(S.t >= S.failT ? S.fail : 'none'); }
     ckLive(p, simT);
     if (chaseHdg !== null && S.view === 'chase' && !tw) { const d = R.dAng(chaseHdg, p.hdg) * DEG; if (Math.abs(d) > 1e-5) { const off = camera.position.clone().sub(controls.target); off.applyAxisAngle(V(0, 1, 0), -d); camera.position.copy(controls.target).add(off); chaseHdg = p.hdg; } }
   } else if (S.mode === 'align') {
     ACP.scale.setScalar(1); setGear(true);
     placeWorld(Object.assign({}, p, { pitch: 0 }), true, R.ELEV + 3.6 / R.FT);
     ILS.visible = false; ROUTE.visible = false; TRAIL.line.visible = TRAIL.fut.visible = false;
-    const eb = S.view === 'ebay'; setSkin(eb ? 0.14 : 1); setAvionics(eb); if (eb) placeFlow(dt, S.flow, 0);
+    const eb = S.view === 'ebay'; setSkin(eb ? 0.14 : 1); setAvionics(eb); xray(eb); if (eb) placeFlow(dt, S.flow, 'none');
     const v = placeEarthVec(S.lat, p.hdg); EV.tip = toW(V()).set(0, 0, 0).add(v.tip); EV.horP = v.hor; EV.verP = v.ver; EV.nP = v.north;
     EV.ver.visible = S.lat > 0.5; EV.hor.visible = S.lat < 89.5;
   } else {
@@ -474,7 +469,7 @@ function drawPanels(now) {
   if (now - lastPanel < (S.play ? 250 : 600)) return; lastPanel = now;
   const vis = n => !$('[data-panel=' + n + ']').hidden, p = cur;
   if (vis('air')) { if (S.mode === 'fly') { drawAdc(); const aL = airSide(p, 'L'), aR = airSide(p, 'R'); const h = `<div class="${aL && aR && Math.abs(aL.cas - aR.cas) > 10 ? 'bad' : ''}"><b>${aL ? Math.round(aL.cas) : '—'} / ${aR ? Math.round(aR.cas) : '—'}</b><small>IAS left / right, kt</small></div><div class="${aL && aR && Math.abs(aL.alt - aR.alt) > 200 ? 'bad' : ''}"><b>${aL ? fmt(Math.round(aL.alt / 10) * 10) : '—'}</b><small>altitude left, ft (right ${aR ? fmt(Math.round(aR.alt / 10) * 10) : '—'})</small></div><div><b>${aR ? Math.round(aR.tas) : '—'}</b><small>TAS, kt</small></div>`; const b = $('#adcBig'); if (b._h !== h) { b._h = h; b.innerHTML = h; }
-      setOut('#failCap', { none: 'Both sides agree. The comparators watch the difference between left and right.', pitot: 'Pitot and drain blocked (icing): the trapped total pressure stays. In the climb the static pressure falls, so the left IAS reads too high: the airspeed indicator behaves like an altimeter.', static: 'Static ports blocked: altitude freezes, VS shows zero, and in the climb the left IAS reads too low.', ads: 'ADS 1 gives no data: the left PFD shows red flags. The crew selects another air data source (reversion).' }[S.fail]); }
+      setOut('#failCap', { none: 'Both sides agree. The comparators watch the difference between left and right.', pitot: 'Pitot and drain blocked (icing): the trapped total pressure stays. In the climb the static pressure falls, so the left IAS reads too high: the airspeed indicator behaves like an altimeter.', static: 'Static ports blocked: altitude freezes, VS shows zero, and in the climb the left IAS reads too low.', ads: 'ADR 1 gives no data: the left PFD shows red flags. The crew switches the captain\'s side to ADIRU 3 (AIR DATA switching: CAPT 3).' }[S.fail]); }
     else if (S.mode === 'align') { drawAlign(); drawDrift(); const ir = irsState(), h = `<div class="${ir.n === 'ALIGN FAULT' ? 'bad' : ''}"><b>${ir.n}</b><small>IRS mode</small></div><div><b>${isFinite(R.alignTime(S.lat)) ? R.alignTime(S.lat) + ' min' : 'not possible'}</b><small>alignment time here</small></div><div><b>${f1(R.earthRate(S.lat).hor)}°/h</b><small>earth rate towards north</small></div>`; const b = $('#alBig'); if (b._h !== h) { b._h = h; b.innerHTML = h; } }
     else { const g = gyroVals(), h = `<div><b>${fmt(Math.abs(g.sg.df))}</b><small>Hz frequency difference</small></div><div class="${g.sg.locked ? 'bad' : ''}"><b>${f1(g.meas)}°/s</b><small>${g.sg.locked ? 'lock-in: gyro reads zero' : 'what the gyro measures'}</small></div><div><b>${fmt(g.sg.perDeg)}</b><small>fringes per degree of turn</small></div>`; const b = $('#gyBig'); if (b._h !== h) { b._h = h; b.innerHTML = h; } }
   }
@@ -516,35 +511,58 @@ function tick(now) {
 }
 
 /* ---------- Start ---------- */
-/* ---------- Im Cockpit anklicken: Bildschirm → Ansicht, Guidance panel und MCDU bedienen ---------- */
+/* ---------- Im Cockpit anklicken: Bildschirm → Ansicht; FCU und MCDU bedienen ---------- */
 const ray = new T.Raycaster(), _ndc = new T.Vector2();
-const GPK = ['FD', 'HDG', 'NAV', 'APP', 'AP', 'AT', 'FLCH', 'VS', 'VNAV', 'ALT'], GP_WIN = [['spd', 12], ['hdg', 140], ['alt', 770], ['vs', 898]];
-const DISP_VIEW = { pfdL: 'pfd', ndL: 'nd', mfdR: 'eicas', pfdR: 'pfd' };
+const DISP_VIEW = { pfdL: 'pfd', ndL: 'nd', ndR: 'nd', mfdR: 'eicas', sd: 'eicas', pfdR: 'pfd' };
+// FCU in mm um ihre Mitte (wie in a321neo/src/js/05d-cockpit-panels.js): Fenster, Drehknöpfe, Tasten
+const FCU_WIN = [['spd', -205, 42], ['hdg', -100, 42], ['alt', 92, 66], ['vs', 215, 56]];
+const FCU_PB = [['AP', -24, 60, 20, 13], ['AP', 24, 60, 20, 13], ['AT', 0, 104, 22, 13], ['APP', 258, 104, 15, 11], ['APP', -152, 104, 15, 11], ['FD', -449, 34, 14, 11], ['FD', 461, 34, 14, 11]];
+function fcuHit(x, y, p) {
+  for (const [a, cx, cy, w, h] of FCU_PB) if (Math.abs(x - cx) <= w / 2 + 3 && Math.abs(y - cy) <= h / 2 + 3) return { a: 'gp:' + a };
+  // Drehknopf: linke Hälfte dreht zurück, rechte vor
+  for (const [k, cx] of FCU_WIN) if (Math.hypot(x - cx, y - 96) <= 17) return { a: 'knob:' + k + ':' + (x < cx ? -1 : 1) };
+  // Fenster: ziehen oder drücken (gewählt ↔ verwaltet)
+  for (const [k, cx, w] of FCU_WIN) if (Math.abs(x - cx) <= w / 2 + 4 && Math.abs(y - 36) <= 17) {
+    if (k === 'hdg') return { a: 'gp:' + (p.lat === 'HDG' ? 'NAV' : 'HDG') };
+    if (k === 'alt') return { a: 'gp:' + (p.vert === 'FLCH' ? 'VNAV' : 'FLCH') };
+    if (k === 'vs') return { a: 'gp:' + (p.vert === 'VS' ? 'ALT' : 'VS') };
+    return null;
+  }
+  // EFIS-Bedienfeld: Drehschalter für Darstellung und Bereich des ND
+  for (const xe of [-455, 455]) { if (Math.hypot(x - (xe + 16), y - 106) <= 13) return { a: 'ndmode' }; if (Math.hypot(x - (xe + 70), y - 106) <= 13) return { a: 'ndrange' }; }
+  return null;
+}
+// MCDU in mm (146 × 228): Zeilentasten links und rechts, Seitentasten
+const MCDU_PG = { DIR: 'legs', PROG: 'prog', PERF: 'vnav', INIT: 'perf', DATA: 'pos', 'F-PLN': 'legs' };
+function mcduHit(x, y) {
+  for (let i = 0; i < 6; i++) if (Math.abs(y - (22 + i * 13.4)) <= 4.5) { if (Math.abs(x - 8.5) <= 6) return { a: 'lskL' + (i + 1) }; if (Math.abs(x - 137.5) <= 6) return { a: 'lskR' + (i + 1) }; }
+  const rows = [['DIR', 'PROG', 'PERF', 'INIT', 'DATA', ''], ['F-PLN', 'RAD NAV', 'FUEL PRED', 'SEC F-PLN', 'ATC COMM', 'MCDU MENU']];
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) if (Math.abs(x - (14 + i * 23.4)) <= 10 && Math.abs(y - (111 + r * 13)) <= 5.5) { const pg = MCDU_PG[rows[r][i]]; return pg ? { a: 'page:' + pg } : null; }
+  return null;
+}
 function pickHit(ev) {
   if (S.mode !== 'fly' || !isCk()) return null;
   const r = cv.getBoundingClientRect(); _ndc.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
   ray.setFromCamera(_ndc, camera);
-  const objs = [CK.disp.pfdL, CK.disp.ndL, CK.disp.mfdR, CK.disp.pfdR, CK.gpm, ...CK.mcdu, ...CK.mcduFace];
-  const h = ray.intersectObjects(objs, false)[0]; if (!h || !h.uv) return null;
-  const pk = h.object.userData.pick; if (!pk) return null;
-  if (pk.kind === 'disp') return S.view === DISP_VIEW[pk.id] && pk.id !== 'ndL' ? null : { a: S.view === 'nd' && pk.id === 'ndL' ? 'ndmode' : 'go:' + DISP_VIEW[pk.id] };
-  if (pk.kind === 'gp') {
-    if (S.view !== 'gp') return { a: 'go:gp' };
-    const x = h.uv.x * 1024, y = (1 - h.uv.y) * 160;
-    for (let i = 0; i < GPK.length; i++) { const kx = 272 + (i % 5) * 98, ky = 16 + Math.floor(i / 5) * 70; if (x >= kx && x <= kx + 86 && y >= ky && y <= ky + 58) return { a: 'gp:' + GPK[i] }; }
-    for (const [k, wx] of GP_WIN) if (x >= wx && x <= wx + 110 && y > 40) return { a: 'knob:' + k + ':' + (x < wx + 55 ? -1 : 1) };
-    return null;
-  }
-  if (S.view !== 'mcdu') return { a: 'go:mcdu' };
-  if (pk.kind === 'mcduKeys') {
-    const tx = h.object.userData.tex.c, x = h.uv.x * tx.width, y = (1 - h.uv.y) * tx.height;
-    const k = CK.keys.find(k => x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h); return k ? { a: k.a } : null;
+  const hits = ray.intersectObjects(AK.meshes, false); if (!hits.length) return null;
+  const p = cur || state();
+  for (const h of hits) {
+    if (h.distance > hits[0].distance + 0.03) break;
+    const id = DUOBJ.get(h.object);
+    if (id === 'mcdu') return S.view !== 'mcdu' ? { a: 'go:mcdu' } : null;
+    if (id) { const v = DISP_VIEW[id]; return S.view === v ? (v === 'nd' ? { a: 'ndmode' } : null) : { a: 'go:' + v }; }
+    const q = AK.panelHit(h); if (!q) continue;
+    if (q.panel === 'MCD') return S.view !== 'mcdu' ? { a: 'go:mcdu' } : mcduHit(q.x, q.y);
+    if (Math.abs(q.x) > 700 || q.y < 0 || q.y > 145) continue;
+    if (S.view !== 'gp') return Math.abs(q.x) < 300 ? { a: 'go:gp' } : null;
+    return fcuHit(q.x, q.y, p);
   }
   return null;
 }
 function doPick(a) {
   if (a.startsWith('go:')) { go(a.slice(3)); return; }
   if (a === 'ndmode') { const m = ['arc', 'rose', 'plan']; act('nd:' + m[(m.indexOf(S.nd) + 1) % 3]); return; }
+  if (a === 'ndrange') { const m = [10, 20, 40, 80]; act('ndr:' + m[(m.indexOf(S.ndR) + 1) % m.length]); return; }
   if (a.startsWith('gp:')) { const b = $(`#gp [data-m="${a.slice(3)}"]`); if (b) b.click(); return; }
   if (a.startsWith('knob:')) { const [, k, sg] = a.split(':'); const b = $$(`#gp [data-k="${k}"]`).find(x => Math.sign(+x.dataset.d) === +sg); if (b) b.click(); return; }
   if (a.startsWith('page:')) { act(a); return; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
 <title>EFIS, Autopilot &amp; FMS · ATPLReady</title>
-<meta name="claude:search" content="Interactive 3D teaching model of electronic flight instruments, automatic flight control and the flight management system for pilot theory (022 Instrumentation). Cockpit of the E195-E2 with live primary flight display (PFD), navigation display (ND) and EICAS, guidance panel and MCDU; air data smart probes and air data computer (CAS, Mach, TAS, pressure altitude, SAT from pitot, static and total temperature), blocked pitot and static ports and comparator alerts; inertial reference system with ring laser gyros (Sagnac effect, lock-in, dither), alignment by gyrocompassing and drift; autopilot, flight director and autothrust with flight mode annunciator: HDG, LNAV, LOC, ALT, VS, FLCH, ASEL, GS, VNAV, SPDt and SPDe; ILS approach to runway 27, VNAV descent with top of descent, cost index.">
+<meta name="claude:search" content="Interactive 3D teaching model of electronic flight instruments, automatic flight control and the flight management system for pilot theory (022 Instrumentation). Cockpit of the Airbus A321neo with live primary flight display (PFD), navigation display (ND) and ECAM, FCU and MCDU; pitot probes, static ports, ADIRUs and air data computer (CAS, Mach, TAS, pressure altitude, SAT from pitot, static and total temperature), blocked pitot and static ports and comparator alerts; inertial reference system with ring laser gyros (Sagnac effect, lock-in, dither), alignment by gyrocompassing and drift; autopilot, flight director and autothrust with flight mode annunciator: HDG, LNAV, LOC, ALT, VS, FLCH, ASEL, GS, VNAV, SPDt and SPDe; ILS approach to runway 27, VNAV descent with top of descent, cost index.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
@@ -120,7 +120,7 @@
   #call small{font-size:9px}
   #hint{display:none}
 }
-/* Cockpit: PFD oben rechts, Guidance panel, MCDU, Tabellen */
+/* Cockpit: PFD oben rechts, FCU, MCDU, Tabellen */
 #pfdMini{display:block;width:100%;height:auto;border-radius:9px;background:#05080c}
 #hud.incock #pfdMini{display:none}
 #hud .hh .sw{display:flex;gap:3px}
@@ -131,7 +131,7 @@
 .gp .win{grid-template-columns:repeat(4,minmax(0,1fr))}
 .gp .knob{display:grid;grid-template-columns:22px minmax(0,1fr) 22px;align-items:center;gap:2px;background:#0b0e13;border-radius:9px;padding:4px 3px 3px}
 .gp .knob span{grid-column:1/-1;text-align:center;font:700 9.5px/1 var(--ar-font);letter-spacing:.08em;color:#9aa7b8}
-.gp .knob output{text-align:center;font:700 15px/1.25 "Barlow Condensed",var(--ar-font);color:#5fd3ff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gp .knob output{text-align:center;font:700 14px/1.25 "Barlow Condensed",var(--ar-font);color:#5fd3ff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gp .knob button{border:0;background:#2b323d;color:#e9eef5;border-radius:6px;height:26px;font:700 15px/1 var(--ar-font);cursor:pointer;padding:0}
 .gp .knob button:active{background:#3b4452}
 .gp .keys{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -141,11 +141,12 @@
 .gp .k.arm::before{background:#e9eef5}
 .gp .k.on::before{background:#3ee07a;box-shadow:0 0 6px #3ee07a}
 .gp .k:active{background:#3b4452}
+.gp .k small{display:block;margin-top:2px;font:600 9px/1.15 var(--ar-font);color:#9aa7b8;letter-spacing:0}
 .gp .lab{font:700 9.5px/1 var(--ar-font);letter-spacing:.08em;color:#8792a3;text-transform:uppercase;margin:2px 0 -3px 2px}
 .fma{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px;padding:6px;border-radius:12px;background:#05080c;font:700 13px/1.25 "Barlow Condensed",var(--ar-font);text-align:center;letter-spacing:.03em}
 .fma div{display:grid;gap:1px;padding:3px 2px;border:1px solid transparent;border-radius:5px;min-height:38px}
 .fma div.box{border-color:#e9eef5}
-.fma b{color:#3ee07a;font-weight:700}.fma i{font-style:normal;color:#e9eef5}.fma em{font-style:normal;color:#ffc233}.fma .r{color:#ff5a5f}
+.fma b{color:#3ee07a;font-weight:700}.fma b.w{color:#e9eef5}.fma i{font-style:normal;color:#5fd3ff}.fma i.w{color:#e9eef5}.fma em{font-style:normal;color:#ffc233}.fma .r{color:#ff5a5f}
 .fma small{font:600 9px/1 var(--ar-font);color:#7f8ea3;letter-spacing:.06em}
 .fmanote{margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
 .fmanote b{color:var(--ar-text)}
@@ -194,7 +195,7 @@
   <div id="labels"></div>
   <div id="load">Loading the aircraft …</div>
   <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
-  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. In the cockpit, tap a display, the guidance panel or the MCDU.</p>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. In the cockpit, tap a display, the FCU or the MCDU.</p>
   <div id="call" role="status" aria-live="polite"></div>
   <div id="hud"><div class="hh"><b id="hudT">Captain's PFD</b></div><canvas id="pfdMini" width="520" height="400" aria-label="Primary flight display"></canvas><table id="hudTab" hidden></table><p class="cap" id="hudCap"></p></div>
   <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="100" step="0.1" value="0" aria-label="Time in the flight"><output id="tOut">0:00</output></div>
@@ -212,16 +213,16 @@
     <h3 class="ar-h3">In numbers</h3>
     <ul class="specs" id="specs"></ul>
     <h3 class="ar-h3">About the model</h3>
-    <p class="ar-intro">The aircraft is Dejan's E195-E2 with a new cockpit: four large landscape displays as on the E2 (two PFDs, two MFDs), a guidance panel on the glareshield and two MCDUs on the pedestal. The displays, the mode names and the flight mode annunciator follow the E-Jets in spirit but are simplified; layout, symbols and numbers are not those of the manufacturer.</p>
-    <p class="ar-intro">The flight is computed: ISA atmosphere, a point-mass aircraft with typical values for this size (52 t, 103 m² wing), autopilot laws for each mode, wind. The airfield with runway 27, the waypoints and the procedures are invented. Air data formulas as in the EASA learning objectives for 022; IRS values (alignment time, drift about 1 to 2 NM/h) are typical, not those of a particular unit. Teaching model, <b>not for operating an aircraft</b>.</p>
+    <p class="ar-intro">The aircraft is the Airbus A321neo with its own cockpit: six identical displays (two PFDs, two NDs and the two ECAM displays in the middle), the FCU on the glareshield, two MCDUs on the pedestal and sidesticks. The mode names, the flight mode annunciator and the FCU logic (pull = selected, push = managed) follow Airbus but are simplified; the pictures on the displays are drawn for teaching, and layout, symbols and numbers are not those of the manufacturer.</p>
+    <p class="ar-intro">The flight is computed: ISA atmosphere, a point-mass aircraft with typical values for this size (75 t, 122.6 m² wing), autopilot laws for each mode, wind. The airfield with runway 27, the waypoints and the procedures are invented. Air data formulas as in the EASA learning objectives for 022; IRS values (alignment time, drift about 1 to 2 NM/h) are typical, not those of a particular unit. Teaching model, <b>not for operating an aircraft</b>.</p>
   </div>
 
   <div class="ar-panel" data-panel="disp" hidden>
-    <p class="ar-intro">Four landscape displays: a PFD in front of each pilot and two multifunction displays (MFD) in the middle. Pick a flight, then tap a part of the PFD.</p>
+    <p class="ar-intro">Six displays: a PFD and an ND in front of each pilot and the two ECAM displays in the middle. Pick a flight, then tap a part of the PFD.</p>
     <div class="pick three" id="dsScn">
       <button type="button" data-s="ils">ILS<small>Approach RWY 27</small></button>
       <button type="button" data-s="climb">Climb<small>After take-off</small></button>
-      <button type="button" data-s="vnav">Descent<small>VNAV</small></button>
+      <button type="button" data-s="vnav">Descent<small>Managed</small></button>
     </div>
     <h3 class="ar-h3">Primary flight display</h3>
     <div class="parts" id="pfdParts"></div>
@@ -235,21 +236,21 @@
   </div>
 
   <div class="ar-panel" data-panel="air" hidden>
-    <p class="ar-intro">Four air data smart probes measure total and static pressure, a probe the total air temperature. The air data computers turn them into speeds and altitude. The inertial reference units add attitude, heading and position.</p>
+    <p class="ar-intro">Three pitot probes measure the total pressure, static ports the static pressure, two probes the total air temperature. In the three ADIRUs the air data part (ADR) turns them into speeds and altitude, the inertial part (IR) adds attitude, heading and position.</p>
     <div class="pick three" id="airPart">
-      <button type="button" data-a="adc">Air data<small>Probes and ADC</small></button>
+      <button type="button" data-a="adc">Air data<small>Probes and ADR</small></button>
       <button type="button" data-a="align">IRS align<small>At the gate</small></button>
-      <button type="button" data-a="gyro">Laser gyro<small>Inside the IRU</small></button>
+      <button type="button" data-a="gyro">Laser gyro<small>Inside the ADIRU</small></button>
     </div>
     <div class="box" id="adcBox">
-      <h3 class="ar-h3">What the ADC computes</h3>
+      <h3 class="ar-h3">What the air data computer computes</h3>
       <canvas class="scr chart" id="adcCv" width="640" height="380" aria-label="Air data computer: inputs and outputs"></canvas>
       <h3 class="ar-h3">Make a probe fail</h3>
       <div class="pick" id="failSeg">
         <button type="button" data-f="none">All normal<small>Both sides agree</small></button>
         <button type="button" data-f="pitot">Pitot blocked<small>Ice, drain blocked too</small></button>
         <button type="button" data-f="static">Static blocked<small>Ports covered</small></button>
-        <button type="button" data-f="ads">ADS 1 failed<small>No data on the left</small></button>
+        <button type="button" data-f="ads">ADR 1 failed<small>No data on the left</small></button>
       </div>
       <div class="big" id="adcBig"></div>
       <p class="scrcap" id="failCap"></p>
@@ -278,29 +279,29 @@
   </div>
 
   <div class="ar-panel" data-panel="ap" hidden>
-    <p class="ar-intro">Pick a flight and watch the flight mode annunciator. You can take over at any time on the guidance panel: from that moment the rest of the script is dropped.</p>
+    <p class="ar-intro">Pick a flight and watch the flight mode annunciator. You can take over at any time on the FCU: from that moment the rest of the script is dropped.</p>
     <div class="pick" id="apScn">
-      <button type="button" data-s="climb">Climb<small>LNAV, FLCH, ASEL</small></button>
-      <button type="button" data-s="vs">VS trap<small>Speed decays</small></button>
-      <button type="button" data-s="ils">ILS approach<small>LOC and GS</small></button>
+      <button type="button" data-s="climb">Climb<small>NAV, OP CLB, ALT*</small></button>
+      <button type="button" data-s="vs">V/S trap<small>Speed decays</small></button>
+      <button type="button" data-s="ils">ILS approach<small>LOC and G/S</small></button>
       <button type="button" data-s="free">Free flight<small>You fly it</small></button>
     </div>
     <h3 class="ar-h3">Flight mode annunciator</h3>
     <div class="fma" id="fma"></div>
     <p class="fmanote" id="fmaNote"></p>
-    <h3 class="ar-h3">Guidance panel</h3>
+    <h3 class="ar-h3">FCU (flight control unit)</h3>
     <div class="gp" id="gp">
       <div class="row win">
         <div class="knob"><span>SPD</span><button type="button" data-k="spd" data-d="-10" aria-label="Speed minus">−</button><output id="gpSpd"></output><button type="button" data-k="spd" data-d="10" aria-label="Speed plus">+</button></div>
         <div class="knob"><span>HDG</span><button type="button" data-k="hdg" data-d="-10" aria-label="Heading minus">−</button><output id="gpHdg"></output><button type="button" data-k="hdg" data-d="10" aria-label="Heading plus">+</button></div>
         <div class="knob"><span>ALT</span><button type="button" data-k="alt" data-d="-1000" aria-label="Altitude minus">−</button><output id="gpAlt"></output><button type="button" data-k="alt" data-d="1000" aria-label="Altitude plus">+</button></div>
-        <div class="knob"><span>VS</span><button type="button" data-k="vs" data-d="-500" aria-label="Vertical speed minus">−</button><output id="gpVs"></output><button type="button" data-k="vs" data-d="500" aria-label="Vertical speed plus">+</button></div>
+        <div class="knob"><span>V/S</span><button type="button" data-k="vs" data-d="-500" aria-label="Vertical speed minus">−</button><output id="gpVs"></output><button type="button" data-k="vs" data-d="500" aria-label="Vertical speed plus">+</button></div>
       </div>
-      <p class="lab">Lateral · Vertical</p>
-      <div class="row keys"><button type="button" class="k" data-m="HDG">HDG</button><button type="button" class="k" data-m="NAV">NAV</button><button type="button" class="k" data-m="APP">APP</button><button type="button" class="k" data-m="FLCH">FLCH</button></div>
-      <div class="row keys"><button type="button" class="k" data-m="VS">VS</button><button type="button" class="k" data-m="VNAV">VNAV</button><button type="button" class="k" data-m="ALT">ALT</button><button type="button" class="k" data-m="FD">FD</button></div>
+      <p class="lab">Knobs: pull = selected, push = managed</p>
+      <div class="row keys"><button type="button" class="k" data-m="HDG">HDG<small>pull</small></button><button type="button" class="k" data-m="NAV">HDG<small>push: NAV</small></button><button type="button" class="k" data-m="FLCH">ALT<small>pull: open</small></button><button type="button" class="k" data-m="VNAV">ALT<small>push: managed</small></button></div>
+      <div class="row keys"><button type="button" class="k" data-m="VS">V/S<small>pull</small></button><button type="button" class="k" data-m="ALT">V/S<small>push: level off</small></button><button type="button" class="k" data-m="APP">APPR</button><button type="button" class="k" data-m="FD">FD</button></div>
       <p class="lab">Engage</p>
-      <div class="row keys three"><button type="button" class="k" data-m="AP">AP</button><button type="button" class="k" data-m="AT">A/T</button><button type="button" class="k" data-m="RESET">Restart</button></div>
+      <div class="row keys three"><button type="button" class="k" data-m="AP">AP1</button><button type="button" class="k" data-m="AT">A/THR</button><button type="button" class="k" data-m="RESET">Restart</button></div>
     </div>
     <p class="took" id="took" hidden>You took over. The flight from here on is yours.</p>
     <h3 class="ar-h3">What happens</h3>
@@ -308,8 +309,8 @@
   </div>
 
   <div class="ar-panel" data-panel="fms" hidden>
-    <p class="ar-intro">Descent from FL150 into runway 27 with VNAV. The FMS knows the route, the constraints and the aircraft, and computes where to start down.</p>
-    <div class="mcdu" id="mcdu"><div class="lsk" id="lskL"></div><canvas id="mcduCv" width="480" height="400" aria-label="MCDU screen"></canvas><div class="lsk" id="lskR"></div><div class="pages" id="mcduPg"><button type="button" data-p="legs">LEGS</button><button type="button" data-p="vnav">VNAV</button><button type="button" data-p="perf">PERF</button><button type="button" data-p="prog">PROG</button><button type="button" data-p="pos">POS</button></div></div>
+    <p class="ar-intro">Managed descent from FL150 into runway 27. The FMGS knows the flight plan, the constraints and the aircraft, and computes where to start down.</p>
+    <div class="mcdu" id="mcdu"><div class="lsk" id="lskL"></div><canvas id="mcduCv" width="480" height="400" aria-label="MCDU screen"></canvas><div class="lsk" id="lskR"></div><div class="pages" id="mcduPg"><button type="button" data-p="legs">F-PLN</button><button type="button" data-p="vnav">PERF</button><button type="button" data-p="perf">INIT</button><button type="button" data-p="prog">PROG</button><button type="button" data-p="pos">DATA</button></div></div>
     <p class="scrcap" id="mcduCap"></p>
     <h3 class="ar-h3">Cost index</h3>
     <div class="slrow"><span>Cost index</span><output id="ciOut"></output></div><input type="range" id="ciSl" min="0" max="200" step="5" value="30" aria-label="Cost index">
@@ -325,7 +326,7 @@
 /*RAHMENJS*/
 </script>
 <script>
-/*E195*/
+/*A321*/
 </script>
 <script>
 /*JS*/

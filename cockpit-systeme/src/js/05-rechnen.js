@@ -1,5 +1,5 @@
 // Rechnungen ohne Bild: Normatmosphäre und Luftdaten (wie ein Air Data Computer), Flugbahn mit Autopilot,
-// Autothrust und Flight Director (Modi wie bei den E-Jets, vereinfacht), Route und VNAV-Pfad des FMS,
+// Autothrust und Flight Director (eigene Kürzel für die Betriebsarten; die Anzeige übersetzt sie in Airbus-Namen), Route und VNAV-Pfad des FMS,
 // Laserkreisel und Trägheitsnavigation (Ausrichten, Drift), Fehler der Sonden.
 // Auch mit node prüfbar: node cockpit-systeme/src/pruefen.js
 const R = (function () {
@@ -38,12 +38,13 @@ const R = (function () {
   const tasFromCas = (cas, hft) => probes(hft, cas).tas;
   function casFromTas(tas, hft) { const s = isa(hft), M = tas / s.a; return casFromQc(s.p * (Math.pow(1 + 0.2 * M * M, 3.5) - 1)); }
 
-  /* ---------- Flugzeug (typische Werte für eine E195-E2, keine Herstellerdaten) ---------- */
+  /* ---------- Flugzeug (typische Werte für einen A321neo, keine Herstellerdaten) ---------- */
+  // Klappenstufen wie am Hebel: 0, 1, 1+F, 2, 3, FULL
   const AC = {
-    m: 52000, S: 103, cd0: 0.021, k: 0.042, cla: 5.5, a0: -1.5,
-    tMax: 90000, clb: 0.8, idle: 0.045,        // Schub je Triebwerk am Boden (N), Steigschub, Leerlauf (Anteile)
-    vmo: 320, mmo: 0.82, bankMax: 25,
-    flaps: [{ n: 'UP', clmax: 1.42, cd: 0, da: 0 }, { n: '1', clmax: 1.72, cd: 0.008, da: 1.5 }, { n: '2', clmax: 1.9, cd: 0.014, da: 2.5 }, { n: '3', clmax: 2.05, cd: 0.022, da: 3.5 }, { n: '5', clmax: 2.25, cd: 0.034, da: 4.5 }, { n: 'FULL', clmax: 2.45, cd: 0.05, da: 6 }],
+    m: 75000, S: 122.6, cd0: 0.0254, k: 0.0347, cla: 6.3, a0: -1.5,
+    tMax: 130000, clb: 0.8, idle: 0.045,        // Schub je Triebwerk am Boden (N), Steigschub, Leerlauf (Anteile)
+    vmo: 350, mmo: 0.82, bankMax: 25,
+    flaps: [{ n: '0', clmax: 1.72, cd: 0, da: 0 }, { n: '1', clmax: 2.08, cd: 0.0097, da: 1.5 }, { n: '1+F', clmax: 2.3, cd: 0.017, da: 2.5 }, { n: '2', clmax: 2.48, cd: 0.0267, da: 3.5 }, { n: '3', clmax: 2.73, cd: 0.0412, da: 4.5 }, { n: 'FULL', clmax: 2.97, cd: 0.0606, da: 6 }],
   };
   const W = () => AC.m * G0;
   // Überziehgeschwindigkeit (CAS, kt) für Klappen und Lastvielfaches: CAS-Rechnung mit Dichte auf Meereshöhe
@@ -87,11 +88,11 @@ const R = (function () {
   // Zustand: E, N (m), h (ft MSL), tas (m/s), hdg, bank, gam (rad), thr (0…1); Modi; Wahl am Guidance panel.
   // Ereignisse {t, a, v}: Knöpfe am Guidance panel und Eingriffe des Piloten (siehe act()).
   const SCN = {
-    climb: { n: 'Climb with FLCH', T: 430, rt: 'dep',
+    climb: { n: 'Open climb', T: 430, rt: 'dep',
       s0: { E: -6500, N: 0, h: 2600, cas: 180, hdg: 270, flaps: 1, gear: 0 },
       gp: { hdg: 270, alt: 6000, spd: 210, vs: 0 }, modes: { lat: 'LNAV', vert: 'FLCH', at: 'SPDe', ap: 1, atOn: 1, fd: 1 },
       ev: [[18, 'flaps', 0], [20, 'spd', 250], [168, 'alt', 12000], [172, 'FLCH']] },
-    vs: { n: 'Climb with VS: speed decays', T: 330, rt: null,
+    vs: { n: 'Climb with V/S: speed decays', T: 330, rt: null,
       s0: { E: -30000, N: 30000, h: 20000, cas: 280, hdg: 360, flaps: 0, gear: 0 },
       gp: { hdg: 360, alt: 20000, spd: 280, vs: 0 }, modes: { lat: 'HDG', vert: 'ALT', at: 'SPDt', ap: 1, atOn: 1, fd: 1 },
       ev: [[10, 'alt', 30000], [12, 'VS'], [13, 'vs', 3500], [172, 'FLCH']] },
@@ -99,7 +100,7 @@ const R = (function () {
       s0: { E: 38000, N: 8000, h: 5000, cas: 200, hdg: 240, flaps: 2, gear: 0 },
       gp: { hdg: 240, alt: 4000, spd: 200, vs: 0 }, modes: { lat: 'HDG', vert: 'ALT', at: 'SPDt', ap: 1, atOn: 1, fd: 1 },
       ev: [[12, 'APP'], [30, 'VS'], [31, 'vs', -800], [95, 'spd', 180], [100, 'flaps', 3], [175, 'spd', 160], [176, 'gear', 1], [180, 'flaps', 5], [230, 'spd', 140], [238, 'alt', 6000]], minimums: ELEV + 200 },
-    vnav: { n: 'Descent with VNAV', T: 760, rt: 'arr',
+    vnav: { n: 'Managed descent', T: 760, rt: 'arr',
       s0: { E: 110000, N: 59000, h: 15000, cas: 280, hdg: 241, flaps: 0, gear: 0 },
       gp: { hdg: 240, alt: 5000, spd: 280, vs: 0 }, modes: { lat: 'LNAV', vert: 'VALT', at: 'SPDt', ap: 1, atOn: 1, fd: 1, fmsSpd: 1 },
       ev: [] },
