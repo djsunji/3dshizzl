@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
 <title>Wake Turbulence &amp; Windshear · ATPLReady</title>
-<meta name="claude:search" content="Interactive 3D teaching model of wake turbulence and windshear for ATPL theory 070 Operational Procedures, 050 Meteorology and 081 Principles of Flight: wing-tip vortices behind a Boeing 777-300ER, an Airbus A321neo and a Cessna 172 drawn as smoke trails; vortex strength from weight, speed, span and configuration (heavy, clean, slow); sinking and levelling off below the flight path, ground effect and outward movement, crosswind and tailwind, decay in calm and turbulent air; downwash and upwash in a cross-section; separation by wake turbulence category under ICAO Doc 4444 (Super, Heavy, Medium, Light) and RECAT-EU (six categories), arrival distances in NM and departure times in seconds; flying above the glide path and landing beyond the leader, rotating before the leader on departure; a microburst on the approach or the climb-out of runway 27 with headwind, downdraft and tailwind, the F-factor, reactive and predictive windshear warnings, the escape manoeuvre with TOGA and pitch towards 15 degrees, and avoidance.">
+<meta name="claude:search" content="Interactive 3D teaching model of wake turbulence and windshear for ATPL theory 070 Operational Procedures, 050 Meteorology and 081 Principles of Flight: wing-tip vortices behind a Boeing 777-9, an Airbus A321neo and a Cessna 172 drawn as smoke trails; vortex strength from weight, speed, span and configuration (heavy, clean, slow); sinking and levelling off below the flight path, ground effect and outward movement, crosswind and tailwind, decay in calm and turbulent air; downwash and upwash in a cross-section; separation by wake turbulence category under ICAO Doc 4444 (Super, Heavy, Medium, Light) and RECAT-EU (six categories), arrival distances in NM and departure times in seconds; flying above the glide path and landing beyond the leader, rotating before the leader on departure; a microburst on the approach or the climb-out of runway 27 with headwind, downdraft and tailwind, the F-factor, reactive and predictive windshear warnings, the escape manoeuvre with TOGA and pitch towards 15 degrees, and avoidance.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
@@ -520,7 +520,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <p class="ar-intro">One aircraft and the two vortices behind its wing tips. The colour of a vortex core shows its strength: red strong, orange, yellow weak.</p>
     <h3 class="ar-h3">Aircraft</h3>
     <div class="pick three" id="genSeg">
-      <button type="button" data-g="heavy">B777<small>Heavy · 777-300ER, 220 t</small></button>
+      <button type="button" data-g="heavy">B777-9<small>Heavy · 71.8 m span, 220 t</small></button>
       <button type="button" data-g="e195">A321neo<small>Medium, 73 t</small></button>
       <button type="button" data-g="c172">Cessna 172<small>Light, 1 t</small></button>
     </div>
@@ -611,7 +611,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <h3 class="ar-h3">View</h3>
     <label class="opt"><span><b>Labels</b><small>Names and values in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn2" checked></label>
     <h3 class="ar-h3">About the model</h3>
-    <p class="ar-intro">The medium jet is Dejan's Airbus A321neo and the light aircraft Dejan's Cessna 172, both in ATPLReady colours. The heavy is the Boeing 777-300ER from the EDTO model, here at a landing mass of 220 t, with landing gear added. Runway 27 and the airport are the same as in the take-off performance model; they are invented.</p>
+    <p class="ar-intro">The medium jet is Dejan's Airbus A321neo and the light aircraft Dejan's Cessna 172, both in ATPLReady colours. The heavy is a Boeing 777-9, built from the 777-300ER of the EDTO model with the longer fuselage, the 71.8 m wing with folding tips and the larger GE9X, here at a landing mass of 220 t, with landing gear added. Runway 27 and the airport are the same as in the take-off performance model; they are invented.</p>
     <p class="ar-intro">The vortices follow the textbook picture: an elliptically loaded wing gives two vortices π/4 of the span apart, with a strength of weight ÷ (air density × speed × that distance). Each slice of the wake then moves on its own: the pair sinks, the ground pushes the vortices apart, the wind carries them, and turbulence breaks them up after a time that depends on the air. The roll of the follower comes from strip theory along its wing. The microburst uses the Oseguera-Bowles model (NASA) and the A321neo flies through it as a point mass with typical, rounded values. Separation minima are from ICAO Doc 4444 and RECAT-EU (EUROCONTROL). Teaching model, <b>not for operating an aircraft</b>.</p>
   </div>
 </aside>
@@ -4086,7 +4086,7 @@ const WK = (function () {
   // die Längsachse in Spannweiten, clc: grösstes Rollmoment der Steuerung (Querruder und Spoiler), Kategorien ICAO und RECAT-EU
   const AC = {
     super: { name: 'Super (A380)', short: 'A380', mtom: 575000, b: 79.8, icao: 'J', recat: 'A', table: true },
-    heavy: { name: 'Boeing 777-300ER', short: 'B777', mtom: 351500, m: 220000, b: 64.8, S: 440, len: 73.9, vapp: 145, vr: 155, acc: 1.75, gam: 4.2, Rx: 0.18, clc: 0.045, icao: 'H', recat: 'B', ex: 'B777, A350, B787' },
+    heavy: { name: 'Boeing 777-9', short: 'B777-9', mtom: 351500, m: 220000, b: 71.8, S: 517, len: 76.7, vapp: 145, vr: 155, acc: 1.75, gam: 4.2, Rx: 0.18, clc: 0.045, icao: 'H', recat: 'B', ex: 'B777-9, A350, B787' },
     e195: { name: 'Airbus A321neo', short: 'A321neo', mtom: 93500, m: 73000, b: 35.8, S: 122.6, len: 44.5, vapp: 138, vr: 145, acc: 2.3, gam: 6.5, Rx: 0.18, clc: 0.05, icao: 'M', recat: 'D', ex: 'A321neo, A320, B737' },
     c172: { name: 'Cessna 172', short: 'C172', mtom: 1157, m: 1050, b: 11.0, S: 16.2, len: 8.3, vapp: 65, vr: 55, acc: 1.5, gam: 4.5, Rx: 0.13, clc: 0.07, icao: 'L', recat: 'F', ex: 'C172, PA-28, DA42' },
   };
@@ -5065,7 +5065,7 @@ function applyTheme() {
 // Rahmen des Modells in Metern: x nach vorn, y nach oben, z nach rechts (Steuerbord). Ursprung etwa im Schwerpunkt.
 // Eigenständig (braucht nur T, TAU, DEG und V), damit andere Modelle die 777 übernehmen können.
 function makeB777() {
-  const L = 73.9, R = 3.1, X0 = 34; // Rumpflänge, Radius, Abstand Nase–Ursprung
+  const L = 76.7, R = 3.1, X0 = 35.4; // Rumpflänge, Radius, Abstand Nase–Ursprung
   const root = new T.Group();
   const mat = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.42, metalness: 0.08 }, o || {}));
   const M = { white: mat('#f4f6f9'), grey: mat('#c9d0da', { roughness: 0.5 }), dark: mat('#2b3442', { roughness: 0.6 }), navy: mat('#0b1f5e', { roughness: 0.38 }), metal: mat('#9aa3ad', { metalness: 0.6, roughness: 0.32 }), inlet: mat('#1a2230', { roughness: 0.7 }), wing: mat('#dfe4ea', { roughness: 0.48 }) };
@@ -5074,7 +5074,7 @@ function makeB777() {
   // Querschnitt: Kreis mit Radius r(s) um die Mittellinie in der Höhe zc(s); s = Abstand von der Nase
   // Querschnitt: Ellipse mit den Halbachsen ry (oben–unten) und rz (seitlich) um die Mittellinie in der Höhe zc(s);
   // s = Abstand von der Nase. Hinten wird der Konus seitlich schmaler als hoch: die «Klinge» der 777.
-  const NOSE = 8, TAIL0 = 51.5;
+  const NOSE = 8, TAIL0 = 54.3;
   const ryOf = s => s < NOSE ? R * Math.pow(1 - Math.pow(1 - s / NOSE, 2.2), 0.5) : s < TAIL0 ? R : (() => { const u = (s - TAIL0) / (L - TAIL0); return R * Math.pow(1 - u, 0.92) + 0.62 * u; })();
   const rzOf = s => s < TAIL0 ? ryOf(s) : (() => { const u = (s - TAIL0) / (L - TAIL0); return R * Math.pow(1 - u, 1.12) + 0.2 * u; })();
   const zcOf = s => s < NOSE ? -0.6 * Math.pow(1 - s / NOSE, 2) : s < TAIL0 ? 0 : (R - ryOf(s)) * 0.84;
@@ -5088,9 +5088,9 @@ function makeB777() {
     for (const side of [1, -1]) {
       const thW = side > 0 ? Math.PI / 2 - 0.34 : Math.PI * 1.5 + 0.34, yW = Y(thW);
       g.fillStyle = '#26324a';
-      for (let s = 9.4; s < 63.6; s += 0.98) { if ([[18.0, 20.1], [39.5, 41.6], [52.0, 54.1]].some(([a, b]) => s > a && s < b)) continue; g.beginPath(); g.ellipse(X(s), yW, 6, 12, 0, 0, TAU); g.fill(); }
+      for (let s = 9.4; s < 66.4; s += 0.98) { if ([[18.0, 20.1], [40.9, 43.0], [54.8, 56.9]].some(([a, b]) => s > a && s < b)) continue; g.beginPath(); g.ellipse(X(s), yW, 6, 12, 0, 0, TAU); g.fill(); }
       g.strokeStyle = '#9aa6b6'; g.lineWidth = 3;
-      for (const s of [7.9, 19.05, 40.55, 53.05, 64.4]) { const y0 = Y(side > 0 ? Math.PI / 2 - 0.78 : Math.PI * 1.5 + 0.78), y1 = Y(side > 0 ? Math.PI / 2 + 0.22 : Math.PI * 1.5 - 0.22); g.beginPath(); g.roundRect ? g.roundRect(X(s - 0.55), Math.min(y0, y1), X(1.1), Math.abs(y1 - y0), 8) : g.rect(X(s - 0.55), Math.min(y0, y1), X(1.1), Math.abs(y1 - y0)); g.stroke(); }
+      for (const s of [7.9, 19.05, 41.95, 55.85, 67.2]) { const y0 = Y(side > 0 ? Math.PI / 2 - 0.78 : Math.PI * 1.5 + 0.78), y1 = Y(side > 0 ? Math.PI / 2 + 0.22 : Math.PI * 1.5 - 0.22); g.beginPath(); g.roundRect ? g.roundRect(X(s - 0.55), Math.min(y0, y1), X(1.1), Math.abs(y1 - y0), 8) : g.rect(X(s - 0.55), Math.min(y0, y1), X(1.1), Math.abs(y1 - y0)); g.stroke(); }
     }
     // Cockpitfenster
     g.fillStyle = '#1b2433';
@@ -5109,8 +5109,8 @@ function makeB777() {
     };
     title(1); title(-1);
     // dunkelblauer Schwanz hinten oben (geht ins Seitenleitwerk über)
-    g.fillStyle = '#0b1f5e'; g.beginPath(); g.moveTo(X(55.5), Y(TAU)); g.lineTo(X(L), Y(TAU)); g.lineTo(X(L), Y(TAU - 1.3)); g.quadraticCurveTo(X(61), Y(TAU - 0.4), X(55.5), Y(TAU)); g.fill();
-    g.beginPath(); g.moveTo(X(55.5), Y(0)); g.lineTo(X(L), Y(0)); g.lineTo(X(L), Y(1.3)); g.quadraticCurveTo(X(61), Y(0.4), X(55.5), Y(0)); g.fill();
+    g.fillStyle = '#0b1f5e'; g.beginPath(); g.moveTo(X(58.3), Y(TAU)); g.lineTo(X(L), Y(TAU)); g.lineTo(X(L), Y(TAU - 1.3)); g.quadraticCurveTo(X(63.8), Y(TAU - 0.4), X(58.3), Y(TAU)); g.fill();
+    g.beginPath(); g.moveTo(X(58.3), Y(0)); g.lineTo(X(L), Y(0)); g.lineTo(X(L), Y(1.3)); g.quadraticCurveTo(X(63.8), Y(0.4), X(58.3), Y(0)); g.fill();
     const t = new T.CanvasTexture(c); t.anisotropy = 8; return t;
   })();
   const fus = (() => {
@@ -5147,17 +5147,18 @@ function makeB777() {
   }
   const yW = -R * 0.5, dih = Math.tan(6 * DEG);
   // Stationen: Abstand von der Mitte, Vorderkante ab Nase, Tiefe, Dicke; aussen die schräge Spitze (raked wingtip), kein Winglet
-  const wingSt = [[0.4, 25.8, 14.6, 0.15], [3.1, 26.4, 13.8, 0.14], [11.2, 31.8, 8.6, 0.12], [22.0, 38.8, 5.3, 0.105], [29.4, 43.6, 3.7, 0.1], [32.4, 47.6, 1.4, 0.09]]
+  const wingSt = [[0.4, 27.2, 15.8, 0.15], [3.1, 27.8, 15.0, 0.14], [12.0, 33.6, 9.2, 0.12], [24.0, 41.4, 5.6, 0.105], [32.3, 46.8, 3.6, 0.1], [32.4, 46.85, 3.55, 0.1], [35.9, 50.2, 1.3, 0.09]]
     .map(([z, s, c, t]) => ({ z, x: X0 - s, y: yW + Math.max(0, z - 3.1) * dih, c, t }));
   for (const m of [false, true]) root.add(loft(wingSt, 'y', M.wing, m));
+  for (const sd of [-1, 1]) { const s = wingSt[4], f = new T.Mesh(new T.BoxGeometry(s.c * 1.02, s.c * 0.11, 0.06), M.dark); f.position.set(s.x - s.c / 2, s.y, sd * 32.35); root.add(f); }
   // Flügelwurzelverkleidung (Belly fairing)
-  const fair = new T.Mesh(new T.SphereGeometry(1, 32, 16), M.grey); fair.scale.set(12.5, 1.6, 3.2); fair.position.set(X0 - 33, -R * 0.6, 0); root.add(fair);
+  const fair = new T.Mesh(new T.SphereGeometry(1, 32, 16), M.grey); fair.scale.set(12.5, 1.6, 3.2); fair.position.set(X0 - 34.4, -R * 0.6, 0); root.add(fair);
   // Höhenleitwerk
-  const htpSt = [[0.6, -59.6, 7.4, 0.11], [1.8, -60.4, 6.8, 0.11], [10.75, -67.4, 2.4, 0.1]].map(([z, x, c, t]) => ({ z, x: X0 + x, y: 0.75 + z * Math.tan(7 * DEG), c, t }));
+  const htpSt = [[0.6, -62.4, 7.4, 0.11], [1.8, -63.2, 6.8, 0.11], [10.75, -70.2, 2.4, 0.1]].map(([z, x, c, t]) => ({ z, x: X0 + x, y: 0.75 + z * Math.tan(7 * DEG), c, t }));
   for (const m of [false, true]) root.add(loft(htpSt, 'y', M.white, m));
   // Seitenleitwerk (Spannweite nach oben: z der Stationen = Höhe, mit th 'z' bleibt die Dicke seitlich)
   const fin = (() => {
-    const st = [[2.2, -56.0, 11.0, 0.11], [3.2, -57.0, 10.2, 0.11], [12.3, -65.8, 4.2, 0.1]];
+    const st = [[2.2, -58.8, 11.0, 0.11], [3.2, -59.8, 10.2, 0.11], [12.3, -68.6, 4.2, 0.1]];
     const NC = 18, pts = []; for (let k = 0; k <= NC; k++) { const b = k / NC * Math.PI; pts.push((1 - Math.cos(b)) / 2); }
     const ring = []; pts.forEach(x => ring.push([x, 1])); for (let k = pts.length - 2; k > 0; k--) ring.push([pts[k], -1]);
     const pos = [], idx = [], nr = ring.length;
@@ -5176,13 +5177,13 @@ function makeB777() {
     const t = new T.CanvasTexture(c); t.anisotropy = 8; return t;
   })();
   const logoMat = new T.MeshBasicMaterial({ map: logoTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-  for (const sd of [1, -1]) { const p = new T.Mesh(new T.PlaneGeometry(2.8, 2.8), logoMat); p.position.set(X0 - 62.6, 7.4, sd * 0.4); p.rotation.y = sd > 0 ? 0 : Math.PI; root.add(p); }
+  for (const sd of [1, -1]) { const p = new T.Mesh(new T.PlaneGeometry(2.8, 2.8), logoMat); p.position.set(X0 - 65.4, 7.4, sd * 0.4); p.rotation.y = sd > 0 ? 0 : Math.PI; root.add(p); }
 
   /* ---------- Triebwerke ---------- */
   const ENG = [];
   // GE90-115B: Fan 3,25 m, Gondel rund 4 m dick und 7,3 m lang, weit vor der Flügelvorderkante
   function engine(sd) {
-    const g = new T.Group(), zc = 9.6 * sd, xf = X0 - 26.4, yc = yW + (9.6 - 3.1) * dih - 2.75;
+    const g = new T.Group(), zc = 9.6 * sd, xf = X0 - 27.8, yc = yW + (9.6 - 3.1) * dih - 2.75;
     const prof = [[0, 1.82], [0.15, 1.95], [0.6, 2.02], [2.8, 2.03], [5.2, 1.86], [6.9, 1.52], [7.3, 1.46]].map(([x, r]) => new T.Vector2(r, -x));
     const nac = new T.Mesh(new T.LatheGeometry(prof, 56), M.white); nac.rotation.z = -Math.PI / 2; g.add(nac);
     // Lippe innen dunkel, Fan mit 22 breiten Schaufeln und Spinner
@@ -5197,7 +5198,7 @@ function makeB777() {
     const plug = new T.Mesh(new T.ConeGeometry(0.72, 2.2, 32), M.dark); plug.rotation.z = Math.PI / 2; plug.position.x = -9.9; g.add(plug);
     // Pylon zum Flügel
     const py = new T.Mesh(new T.BoxGeometry(7.6, 2.4, 0.6), M.white); py.position.set(-4.6, 1.95, 0); g.add(py);
-    g.position.set(xf, yc, zc); root.add(g);
+    g.position.set(xf, yc, zc); g.scale.setScalar(1.045); root.add(g);
     const e = { g, fan, sd, spin: 0, on: true, pos: () => V(xf - 9, yc, zc) }; ENG.push(e); return e;
   }
   engine(-1); engine(1);
@@ -5217,7 +5218,7 @@ function makeB777() {
   // Triebwerke drehen (ein ausgefallenes dreht im Fahrtwind langsam mit: windmilling)
   function spin(dt) { for (const e of ENG) { e.spin += dt * (e.on ? 38 : 3.2); e.fan.rotation.x = e.spin; } }
   root.traverse(o => { if (o.isMesh) { o.castShadow = false; } });
-  return { root, ENG, spin, lights, L, span: 64.8, name: 'Boeing 777-300ER' };
+  return { root, ENG, spin, lights, L, span: 71.8, name: 'Boeing 777-9' };
 }
 
 /* ---- 30-objekte.js ---- */
@@ -5226,10 +5227,10 @@ function makeB777() {
 // Microburst), B folgt. Jeder Platz baut sein Modell erst, wenn es gebraucht wird.
 // Drehpunkt jedes Modells: am Boden unter dem Hauptfahrwerk, Nase nach +x.
 
-/* ---------- Boeing 777-300ER (Kategorie Heavy, RECAT B) ---------- */
-// Das Flugzeug kommt aus dem EDTO-Modell (makeB777, beim Bauen übernommen, Ursprung dort etwa im Schwerpunkt, Nase bei
-// x = 34). Hier kommt es auf den Drehpunkt unter dem Hauptfahrwerk und bekommt ein Fahrwerk: zwei Hauptfahrwerke mit je
-// sechs Rädern (Spur 11 m), Bugfahrwerk 31 m weiter vorn. Rumpfmitte 6,45 m über dem Boden (GE90 knapp 0,8 m frei).
+/* ---------- Boeing 777-9 (Kategorie Heavy, RECAT B) ---------- */
+// Das Flugzeug kommt aus dem EDTO-Modell (makeB777, beim Bauen übernommen und zur 777-9 umgebaut, Ursprung dort etwa im
+// Schwerpunkt, Nase bei x = 35,4). Hier kommt es auf den Drehpunkt unter dem Hauptfahrwerk und bekommt ein Fahrwerk: zwei Hauptfahrwerke mit je
+// sechs Rädern (Spur 11 m), Bugfahrwerk 32,3 m weiter vorn. Rumpfmitte 6,45 m über dem Boden (GE90 knapp 0,8 m frei).
 function makeHeavy() {
   const B = makeB777(), o = new T.Group(), Y = 6.45;
   B.root.position.set(3, Y, 0); o.add(B.root);
@@ -5250,8 +5251,8 @@ function makeHeavy() {
     for (const dx of [-1.47, 0, 1.47]) for (const dz of [-0.72, 0.72]) wheel(dx, z + dz, 0.66, 0.5);
     const br = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 3.4, 8), gry); br.position.set(0, 3.6, z - sd * 1.4); br.rotation.x = sd * 0.5; gear.add(br);
   }
-  leg(31.2, 0, 0.6, 3.6, 0.17);
-  for (const dz of [-0.38, 0.38]) wheel(31.2, dz, 0.6, 0.36);
+  leg(32.3, 0, 0.6, 3.6, 0.17);
+  for (const dz of [-0.38, 0.38]) wheel(32.3, dz, 0.6, 0.36);
   o.userData.gear = gear; o.userData.B = B;
   return o;
 }
@@ -6204,7 +6205,7 @@ const LESSONS = [
     b: `<p>The strength of a vortex (its circulation Γ) is the weight it carries, divided by air density, speed and the distance between the vortices: <b>Γ = m·g ÷ (ρ · V · b₀)</b>.</p>
 <ul><li><b>Heavy</b>: more weight, more lift, stronger vortices.</li><li><b>Slow</b>: at lower speed the wing needs a higher angle of attack for the same lift; the vortices get stronger.</li><li><b>Clean</b>: with flaps out the lift spreads over more, smaller vortices that disturb each other. With the wing clean, the two tip vortices are the strongest.</li></ul>
 <p>Compare the three aircraft: the heavy makes about one and a half times the circulation of the A321neo and sixteen times that of the Cessna.</p>`,
-    acts: [['gen:heavy', 'B777 (Heavy)'], ['gen:e195', 'A321neo'], ['gen:c172', 'Cessna 172'], ['tab:wake', 'See the numbers']],
+    acts: [['gen:heavy', 'B777-9 (Heavy)'], ['gen:e195', 'A321neo'], ['gen:c172', 'Cessna 172'], ['tab:wake', 'See the numbers']],
     x: 'Worst case: HEAVY, CLEAN, SLOW. In the exam this is the classic triple; the typical situation is a heavy aircraft just after take-off or on a clean, slow approach.',
     q: { q: 'Which aircraft produces the strongest wake vortices?', a: ['Heavy, clean configuration, slow', 'Light, flaps down, fast', 'Heavy, flaps down, fast', 'Light, clean, slow'], c: 0, why: 'Strength rises with weight and falls with speed. Flaps spread the lift and weaken the tip vortices, so clean is worse.' } },
   { t: 'Down between, up outside', s: 'Which way the vortices turn',
@@ -6254,7 +6255,7 @@ const LESSONS = [
   { t: 'Wake turbulence categories', s: 'By maximum take-off mass',
     set: { mode: 'sep', sp: { scheme: 'icao', kind: 'arr', lead: 'heavy', foll: 'e195', sep: 5, tech: 'gs' }, view: 'over', t: 0, play: 1, tab: 'info' },
     b: `<p>ICAO puts every aircraft type into a <b>wake turbulence category</b> by its certified maximum take-off mass (MTOM):</p>
-<ul><li><b>L</b> (Light): 7,000 kg or less, e.g. the Cessna 172.</li><li><b>M</b> (Medium): more than 7,000 kg, less than 136,000 kg, e.g. the A321neo.</li><li><b>H</b> (Heavy): 136,000 kg or more, e.g. the Boeing 777-300ER here.</li><li><b>J</b> (Super): the A380.</li></ul>
+<ul><li><b>L</b> (Light): 7,000 kg or less, e.g. the Cessna 172.</li><li><b>M</b> (Medium): more than 7,000 kg, less than 136,000 kg, e.g. the A321neo.</li><li><b>H</b> (Heavy): 136,000 kg or more, e.g. the Boeing 777-9 here.</li><li><b>J</b> (Super): the A380.</li></ul>
 <p>In the flight plan the category goes after the type; on first contact with ATC a heavy adds “Heavy” to its call sign.</p>`,
     acts: [['tab:info', 'Category table'], ['tab:sep', 'Spacing tab']],
     x: 'ICAO categories: L ≤ 7,000 kg; M between 7,000 and 136,000 kg; H ≥ 136,000 kg; J = A380. Based on MTOM, not on the actual mass.',
@@ -6289,10 +6290,10 @@ const LESSONS = [
     x: 'Departure minima: 2 min (H→M, H→L, M→L), 3 min from an intermediate take-off position or behind a Super (medium and light).',
     q: { q: 'What is the ICAO wake separation for a Medium departing behind a Heavy from the same runway (full length)?', a: ['2 minutes', '3 minutes', '1 minute', '4 minutes'], c: 0, why: 'Heavy followed by Medium or Light: 2 minutes. From an intermediate position it is 3 minutes.' } },
   { t: 'Rotate before the leader', s: 'And climb above its path',
-    set: { mode: 'sep', sp: { scheme: 'icao', kind: 'dep', lead: 'heavy', foll: 'e195', sep: 90, tech: 'late', air: 'light' }, view: 'side', t: 60, play: 1, speed: 3 },
+    set: { mode: 'sep', sp: { scheme: 'icao', kind: 'dep', lead: 'heavy', foll: 'e195', sep: 120, tech: 'late', air: 'light' }, view: 'side', t: 130, play: 1, speed: 3 },
     b: `<p>The heavy's vortices begin at its <b>rotation point</b>. A follower that is still on the runway there, or climbs more flatly, flies <b>into</b> them.</p>
 <ul><li>Here the A321neo is heavy, rotates late and climbs below the leader: it meets the sinking vortices.</li><li>Switch to “Rotate early”: airborne before the heavy's rotation point and climbing above its path, it does not meet them at all.</li><li>Ask for a delay (or a different runway) if you cannot do this.</li></ul>`,
-    acts: [['tech:late', 'Rotate late'], ['tech:early', 'Rotate early'], ['sep:120', '2 min'], ['view:side', 'From the side']],
+    acts: [['tech:late', 'Rotate late'], ['tech:early', 'Rotate early'], ['view:side', 'From the side'], ['view:chase', 'Behind the follower']],
     x: 'Departing behind a larger aircraft: rotate before its rotation point and climb above its flight path, or wait. Avoid its flight path also when turning.',
     q: { q: 'Departing behind a heavy from the same runway, what should the following pilot plan?', a: ['To lift off before the heavy\'s rotation point and climb above its flight path', 'To lift off after the heavy\'s lift-off point and stay below its path', 'To start the take-off as soon as the heavy has lifted off', 'To use reduced thrust for a flatter climb'], c: 0, why: 'The vortices begin at the heavy\'s rotation and sink. Lifting off earlier and climbing above keeps the follower out of them.' } },
   { t: 'RECAT-EU', s: 'Six categories, shorter spacing',
@@ -6421,7 +6422,7 @@ function buildViews() {
 }
 const phone = () => matchMedia('(max-width:820px)').matches;
 const camSlot = () => S.mode === 'sep' ? SB : SA;
-const EYE = { e195: [23.3, 4.6], heavy: [33.4, 7.7], c172: [0.9, 1.35], jet: [18, 4] };
+const EYE = { e195: [23.3, 4.6], heavy: [34.8, 7.7], c172: [0.9, 1.35], jet: [18, 4] };
 function camPose(id) {
   const f = phone() ? 1.35 : 1, sl = camSlot(), c = sl.craft.position.clone(), s = Math.max(AC[sl.type || 'e195'].len, 22);
   const far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
