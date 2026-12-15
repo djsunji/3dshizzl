@@ -20,14 +20,14 @@ const LESSONS = [
     x: 'Worst case: HEAVY, CLEAN, SLOW. In the exam this is the classic triple; the typical situation is a heavy aircraft just after take-off or on a clean, slow approach.',
     q: { q: 'Which aircraft produces the strongest wake vortices?', a: ['Heavy, clean configuration, slow', 'Light, flaps down, fast', 'Heavy, flaps down, fast', 'Light, clean, slow'], c: 0, why: 'Strength rises with weight and falls with speed. Flaps spread the lift and weaken the tip vortices, so clean is worse.' } },
   { t: 'Down between, up outside', s: 'Which way the vortices turn',
-    set: { mode: 'wake', wk: { gen: 'heavy', sit: 'alt', air: 'calm' }, cut: 1, smoke: 1, view: 'cut', t: 45, play: 0 },
+    set: { mode: 'wake', wk: { gen: 'heavy', sit: 'alt', air: 'calm' }, cut: 1, smoke: 1, view: 'cut', t: 90, play: 0 }, // die 777 ist bei 65 s am Schnitt (x −9000 m): bei 90 s ist der Wirbel 25 s alt
     b: `<p>Seen from behind, the <b>left vortex turns clockwise</b> and the <b>right one anticlockwise</b>. The air between them goes <b>down</b> (red arrows, the downwash), outside them it goes <b>up</b> (green arrows, the upwash).</p>
 <ul><li>An aircraft flying straight into the middle is pushed down: a <b>loss of height</b>, at the heavy here over a thousand feet per minute.</li><li>An aircraft with one wing in a core is <b>rolled</b> in the direction the vortex turns. A short wing (small aircraft) can be rolled beyond what its ailerons can hold.</li><li>Crossing the wake at an angle gives short, hard jolts in pitch.</li></ul>`,
     acts: [['view:cut', 'Look at the cross-section'], ['cut:1', 'Arrows on'], ['cut:0', 'Arrows off']],
     x: 'From behind: left vortex clockwise, right vortex anticlockwise. Downwash between the vortices, upwash outside. Most dangerous: an induced roll of a smaller aircraft whose span is shorter than the vortex.',
     q: { q: 'Seen from behind the generating aircraft, how does the left wing-tip vortex turn?', a: ['Clockwise', 'Anticlockwise', 'It does not turn: it only sinks', 'It depends on the speed'], c: 0, why: 'Air flows from below the wing, around the tip, to the top. At the left tip that is clockwise seen from behind.' } },
   { t: 'Sinking and levelling off', s: 'Below and behind is the danger zone',
-    set: { mode: 'wake', wk: { gen: 'heavy', sit: 'alt', air: 'light' }, view: 'back', t: 0, play: 1, speed: 4 },
+    set: { mode: 'wake', wk: { gen: 'heavy', sit: 'alt', air: 'light' }, view: 'back', t: 40, play: 1, speed: 4 },
     b: `<p>The two vortices push each other <b>downwards</b>: each one sits in the downwash of the other. Behind a large aircraft they sink at a few hundred feet per minute.</p>
 <ul><li>After some time they <b>level off</b>, typically <b>500 to 900 ft below</b> the flight path (in this model up to about 1,000 ft in calm air).</li><li>Behind and below a heavy aircraft is therefore the dangerous space: stay <b>at or above</b> its flight path.</li><li>The tags on the trail show the age and how far below the path the vortices are. The chart “From behind” on the Vortices tab marks every 30 s.</li></ul>`,
     acts: [['view:back', 'Low, behind'], ['view:side', 'From the side'], ['air:calm', 'Calm air'], ['air:mod', 'Moderate turbulence'], ['tab:wake', 'Chart']],
@@ -55,7 +55,7 @@ const LESSONS = [
     x: 'A tailwind can move the vortices of the preceding aircraft forward into the touch-down zone. Be alert after a heavy has landed with a tailwind or a light quartering tailwind.',
     q: { q: 'A heavy aircraft has just landed with a light tailwind. What is the risk for the next aircraft?', a: ['Its vortices may drift into the touch-down zone', 'There is no risk: vortices end at touch-down', 'The vortices drift back onto the approach', 'The tailwind destroys the vortices at once'], c: 0, why: 'The vortices from the last part of the approach move with the air, so a tailwind carries them forward along the runway.' } },
   { t: 'How long they last', s: 'Calm air is the worst',
-    set: { mode: 'wake', wk: { gen: 'heavy', sit: 'alt', air: 'calm' }, view: 'over', t: 0, play: 1, speed: 4, tab: 'wake' },
+    set: { mode: 'wake', wk: { gen: 'heavy', sit: 'alt', air: 'calm' }, view: 'over', t: 50, play: 1, speed: 4, tab: 'wake' },
     b: `<p>A vortex keeps almost all its strength for a while. Then the turbulence of the air <b>breaks it up</b> quite suddenly.</p>
 <ul><li>In <b>calm air</b> this takes longest: two to three minutes behind a heavy.</li><li>In <b>turbulent air</b> (strong wind, thermals) the vortices break up much sooner.</li><li>The chart “Strength over time” on the Vortices tab shows all three cases.</li></ul>`,
     acts: [['air:calm', 'Calm'], ['air:light', 'Light turbulence'], ['air:mod', 'Moderate'], ['tab:wake', 'Chart']],
