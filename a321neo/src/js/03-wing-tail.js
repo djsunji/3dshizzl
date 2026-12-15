@@ -109,10 +109,10 @@ const wingUV = (s, f, side) => [f, (side > 0 ? 0.5 : 0) + 0.5 * s / 18];
 
 /* ====================== FLÜGEL ====================== */
 c = comp({
-  id: 'fluegel', name: 'Tragflügel', short: 'Flügel', cat: 'Struktur', ata: '57', color: 0xc3c8cd, cast: true, recv: true, anchor: [21.2, -0.1, 10.5],
-  text: 'Der Flügel ist ein zweiholmiger Kastenträger aus Aluminium mit 25° Pfeilung und superkritischem Profil. Der Flügelkasten ist zugleich Kraftstofftank. Vorn trägt er fünf Vorflügel, hinten zwei Landeklappen und ein Querruder, oben fünf Störklappen. Unter der Hinterkante sitzen die Verkleidungen der Klappenschienen. Die A321 hat als einziges Mitglied der Familie doppelt spaltige Landeklappen, weil sie mit dem gleichen Flügel deutlich schwerer ist.',
-  facts: [['Spannweite', '35,80 m mit Sharklets'], ['Flügelfläche', '122,4 m²'], ['Pfeilung', '25° (bei 25 % Flügeltiefe)'], ['V-Stellung', 'ca. 5°'], ['Streckung', 'ca. 10,5']],
-  parts: ['Flügelkasten', 'Feste Vorderkante', 'Hinterkante', 'Schienenverkleidungen']
+  id: 'fluegel', name: 'Wing', short: 'Wing', cat: 'Structure', ata: '57', color: 0xc3c8cd, cast: true, recv: true, anchor: [21.2, -0.1, 10.5],
+  text: 'The wing is a two-spar aluminium box with 25° sweep and a supercritical aerofoil. The wing box is also the fuel tank. It carries five slats at the front, two flaps and one aileron at the rear and five spoilers on top. The flap track fairings sit under the trailing edge. The A321 is the only family member with double-slotted flaps, because it is much heavier with the same wing.',
+  facts: [['Wingspan', '35.80 m with sharklets'], ['Wing area', '122.4 m²'], ['Sweep', '25° (at 25 % chord)'], ['Dihedral', 'approx. 5°'], ['Aspect ratio', 'approx. 10.5']],
+  parts: ['Wing box', 'Fixed leading edge', 'Trailing edge', 'Flap track fairings']
 });
 /* Verkleidung einer Klappenschiene: vorderer Teil fest am Flügel, hinterer Teil fährt mit der Klappe */
 function canoe(s, part) {
@@ -133,23 +133,23 @@ const CANOE_S = [6.3, 8.9, 11.6];
     const f1 = i === 0 ? 0.64 : inFlap(m) ? (s => fFlap(s) + 0.05) : (m > AIL_S[0] && m < AIL_S[1]) ? fAil + 0.012 : 1;
     L.push(foilGeo(W, stepsBy(a, b, 0.8), inSlat(m) ? 0.12 : 0, f1, { nF: 16, nose: inSlat(m) ? 0.035 : 0, uv: wingUV }));
   }
-  c.add(both(merge(L)), c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), null, 'Flügelkasten und feste Kanten');
-  c.add(both(merge(CANOE_S.map(s => canoe(s, 0)))), c.m(0xb3b9bf, paint({ rough: 0.46 })), null, 'Schienenverkleidung, fester Teil');
+  c.add(both(merge(L)), c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), null, 'Wing box and fixed edges');
+  c.add(both(merge(CANOE_S.map(s => canoe(s, 0)))), c.m(0xb3b9bf, paint({ rough: 0.46 })), null, 'Flap track fairing, fixed part');
 })();
 
 c = comp({
-  id: 'sharklet', name: 'Sharklets', cat: 'Struktur', ata: '57-30', color: 0xdfe4ea, cast: true, recv: true, anchor: [26.6, 2.2, 17.6],
-  text: 'Die 2,43 m hohen, nach oben gebogenen Flügelspitzen schwächen den Randwirbel ab und senken so den induzierten Widerstand. Airbus nennt bis zu 4 % weniger Kraftstoffverbrauch auf langen Strecken. Sie bestehen aus CFK. Bei der A320neo-Familie gehören sie zur Serienausstattung.',
-  facts: [['Höhe', '2,43 m'], ['Einsparung', 'bis ca. 4 % Kraftstoff'], ['Werkstoff', 'CFK'], ['Spannweite damit', '35,80 m statt 34,10 m']], parts: ['Winglet-Kasten', 'Vorderkante', 'Übergang zum Flügel']
+  id: 'sharklet', name: 'Sharklets', cat: 'Structure', ata: '57-30', color: 0xdfe4ea, cast: true, recv: true, anchor: [26.6, 2.2, 17.6],
+  text: 'The 2.43 m tall, upturned wing tips weaken the tip vortex and so reduce induced drag. Airbus quotes up to 4 % less fuel burn on long sectors. They are made of CFRP. They are standard on the A320neo family.',
+  facts: [['Height', '2.43 m'], ['Saving', 'up to approx. 4 % fuel'], ['Material', 'CFRP'], ['Span with them', '35.80 m instead of 34.10 m']], parts: ['Winglet box', 'Leading edge', 'Junction with the wing']
 });
 LIVM.shark = c.m(0xf4f5f6, paint({ rough: 0.4 }));
 c.add(both(foilGeo(SD, range(0, 1, 26), 0, 1, { nF: 14 })), LIVM.shark);
 
 c = comp({
-  id: 'fluegelstruktur', name: 'Flügelstruktur', cat: 'Struktur', ata: '57-10', color: 0x8fa3b5, vis: false, anchor: [20.6, -0.6, 8.2],
-  text: 'Vorder- und Hinterholm bilden mit der gefrästen Ober- und Unterschale den tragenden Flügelkasten. Rippen im Abstand von rund 0,6 m halten die Form und unterteilen den Tank. In der Rumpfmitte verbindet der Mittelflügelkasten beide Hälften; auch er ist Tank. Am Hinterholm und einem Hilfsträger hängt das Hauptfahrwerk.',
-  facts: [['Holme', '2 (bei ca. 15 % und 62 % der Flügeltiefe)'], ['Rippen', '27 je Seite'], ['Mittelkasten', 'unter dem Kabinenboden, zugleich Mitteltank'], ['Rippe 1', 'Rumpfanschluss']],
-  parts: ['Vorderholm', 'Hinterholm', 'Rippen', 'Mittelflügelkasten', 'Fahrwerksträger']
+  id: 'fluegelstruktur', name: 'Wing structure', cat: 'Structure', ata: '57-10', color: 0x8fa3b5, vis: false, anchor: [20.6, -0.6, 8.2],
+  text: 'The front and rear spars form the load-carrying wing box together with the machined upper and lower skins. Ribs about 0.6 m apart hold the shape and divide the tank. In the middle of the fuselage the centre wing box joins both halves; it is a tank as well. The main landing gear hangs on the rear spar and an auxiliary spar.',
+  facts: [['Spars', '2 (at approx. 15 % and 62 % chord)'], ['Ribs', '27 per side'], ['Centre box', 'below the cabin floor, also the centre tank'], ['Rib 1', 'Fuselage attachment']],
+  parts: ['Front spar', 'Rear spar', 'Ribs', 'Centre wing box', 'Gear support beam']
 });
 (function () {
   const P = [], ss = uniq([0].concat(stepsBy(SB, 16.4, 0.61)));
@@ -161,10 +161,10 @@ c = comp({
 
 /* ====================== FLUGSTEUERUNG ====================== */
 c = comp({
-  id: 'vorfluegel', name: 'Vorflügel (Slats)', short: 'Vorflügel', cat: 'Flugsteuerung', ata: '27-80', color: 0xb9c6d2, cast: true, recv: true, anchor: [18.9, -0.4, 4.0],
-  text: 'Fünf Vorflügel je Seite fahren auf gebogenen Schienen nach vorn unten aus. Durch den Spalt strömt energiereiche Luft auf die Oberseite, sodass die Strömung bei hohem Anstellwinkel länger anliegt. Der innerste Vorflügel sitzt zwischen Rumpf und Triebwerk, die vier äusseren ausserhalb des Pylons. Alle hängen an einer Wellenkette, die eine Antriebseinheit im Rumpf mit einem grünen und einem blauen Hydraulikmotor dreht.',
-  facts: [['Anzahl', '5 je Seite'], ['Winkel', '0° / 18° / 22° / 27°'], ['Antrieb', 'Antriebseinheit (PCU), Hydraulik grün und blau'], ['Enteisung', 'Vorflügel 3 bis 5 mit Zapfluft'], ['Schutz', 'Flügelspitzenbremsen bei Asymmetrie']],
-  parts: ['Vorflügel 1 bis 5', 'Führungsschienen', 'Drehwelle']
+  id: 'vorfluegel', name: 'Slats', short: 'Slats', cat: 'Flight controls', ata: '27-80', color: 0xb9c6d2, cast: true, recv: true, anchor: [18.9, -0.4, 4.0],
+  text: 'Five slats per side extend forward and down on curved tracks. High-energy air flows through the gap onto the upper surface, so the flow stays attached longer at high angles of attack. The innermost slat sits between fuselage and engine, the four outer ones outboard of the pylon. All hang on a shaft train that a power control unit in the fuselage drives with one green and one blue hydraulic motor.',
+  facts: [['Number', '5 per side'], ['Angle', '0° / 18° / 22° / 27°'], ['Drive', 'Power control unit (PCU), hydraulics green and blue'], ['Anti-ice', 'Slats 3 to 5 with bleed air'], ['Protection', 'Wing tip brakes for asymmetry']],
+  parts: ['Slats 1 to 5', 'Guide tracks', 'Torque shaft']
 });
 (function () {
   const m = c.m(0xd3d8dc, { metal: 0.9, rough: 0.3, side: T.FrontSide });
@@ -172,52 +172,52 @@ c = comp({
     const g = foilGeo(W, stepsBy(r[0] + 0.012, r[1] - 0.012, 0.7), 0, 0.125, { sc: 1.02, nF: 10 });
     SIDES.forEach(side => {
       const p = pivot(c.g, sideV(fv(W, r[0], 0.12, 0), side), sideV(fv(W, r[1], 0.12, 0), side), side);
-      c.add(sideGeo(g, side), m, p.inner, 'Vorflügel ' + (i + 1)); ANIM.slats.push(p);
+      c.add(sideGeo(g, side), m, p.inner, 'Slats ' + (i + 1)); ANIM.slats.push(p);
     });
   });
 })();
 
 c = comp({
-  id: 'klappen', name: 'Landeklappen', short: 'Klappen', cat: 'Flugsteuerung', ata: '27-50', color: 0xb9c6d2, cast: true, recv: true, anchor: [24.2, -1.0, 9.5],
-  text: 'Je Seite eine innere und eine äussere Fowler-Klappe fahren auf Schienen nach hinten und unten. Das vergrössert Fläche und Wölbung für Start und Landung. Bei der A321 trägt jede Klappe an der Hinterkante eine zweite, kleinere Klappe: Es entstehen zwei Spalte, die den Auftrieb weiter steigern. Angetrieben wird über Drehwellen aus einer Antriebseinheit im Rumpf mit einem grünen und einem gelben Hydraulikmotor.',
-  facts: [['Anzahl', '2 je Seite, doppelt spaltig'], ['Winkel A321', '0° / 10° / 14° / 21° / 25°'], ['Antrieb', 'Antriebseinheit (PCU), Hydraulik grün und gelb'], ['Schienen', '4 je Seite, 3 mit sichtbarer Verkleidung'], ['Schutz', 'Flügelspitzenbremsen bei Asymmetrie']],
-  parts: ['Innere Klappe', 'Äussere Klappe', 'Hinterkantenklappen', 'Schienenverkleidungen', 'Drehwelle']
+  id: 'klappen', name: 'Flaps', short: 'Flaps', cat: 'Flight controls', ata: '27-50', color: 0xb9c6d2, cast: true, recv: true, anchor: [24.2, -1.0, 9.5],
+  text: 'One inner and one outer Fowler flap per side extend rearwards and down on tracks. This increases area and camber for take-off and landing. On the A321 each flap carries a second, smaller flap at its trailing edge: two slots form, which raise lift further. They are driven by torque shafts from a power control unit in the fuselage with one green and one yellow hydraulic motor.',
+  facts: [['Number', '2 per side, double-slotted'], ['Angle A321', '0° / 10° / 14° / 21° / 25°'], ['Drive', 'Power control unit (PCU), hydraulics green and yellow'], ['Tracks', '4 per side, 3 with visible fairing'], ['Protection', 'Wing tip brakes for asymmetry']],
+  parts: ['Inner flap', 'Outer flap', 'Trailing edge flaps', 'Flap track fairings', 'Torque shaft']
 });
 (function () {
   const m = c.m(0xb3b9bf, paint({ rough: 0.46 })), mf = c.m(0xb3b9bf, paint({ rough: 0.46 }));
   FLAP_S.forEach((r, i) => {
-    const ss = stepsBy(r[0], r[1], 0.7), nm = i ? 'Äussere Landeklappe' : 'Innere Landeklappe';
+    const ss = stepsBy(r[0], r[1], 0.7), nm = i ? 'Outer flap' : 'Inner flap';
     const g = foilGeo(W, ss, fFlap, s => fTab(s) + 0.01, { sc: 0.96, nF: 9, nose: 0.02 }), gt = foilGeo(W, ss, fTab, 1, { sc: 0.96, nF: 6, nose: 0.008 });
     const fair = i ? merge(CANOE_S.map(s => canoe(s, 1))) : null;
     SIDES.forEach(side => {
       const hl = f => [sideV(fv(W, r[0], f(r[0]) + 0.02, 0), side), sideV(fv(W, r[1], f(r[1]) + 0.02, 0), side)];
       const a = hl(fFlap), p = pivot(c.g, a[0], a[1], side);
-      c.add(sideGeo(g, side), m, p.inner, nm); if (fair) c.add(sideGeo(fair, side), mf, p.inner, 'Schienenverkleidung, beweglicher Teil');
+      c.add(sideGeo(g, side), m, p.inner, nm); if (fair) c.add(sideGeo(fair, side), mf, p.inner, 'Flap track fairing, moving part');
       const b = hl(fTab), pt = pivot(p.inner, b[0], b[1], side);
-      c.add(sideGeo(gt, side), m, pt.inner, nm + ', Hinterkantenklappe');
+      c.add(sideGeo(gt, side), m, pt.inner, nm + ', trailing edge flap');
       p.cf = CF((r[0] + r[1]) / 2); ANIM.flaps.push(p); ANIM.tabs.push(pt);
     });
   });
 })();
 
 c = comp({
-  id: 'querruder', name: 'Querruder', cat: 'Flugsteuerung', ata: '27-10', color: 0x9ccf6a, cast: true, recv: true, anchor: [25.6, 0.25, 14.4],
-  text: 'Ein Querruder je Seite steuert das Rollen, unterstützt von den Störklappen 2 bis 5. Jedes Querruder hat zwei elektrisch angesteuerte Hydraulik-Stellzylinder, einen am grünen und einen am blauen System; einer arbeitet, der andere läuft gedämpft mit. Mit ausgefahrenen Klappen hängen beide Querruder 5° nach unten und wirken als Klappenverlängerung.',
-  facts: [['Ausschlag', '±25°'], ['Stellzylinder', '2 je Querruder (grün, blau)'], ['Steuerrechner', 'ELAC 1 und 2'], ['Absenkung', '5° bei ausgefahrenen Klappen'], ['Zusatz', 'Lastabminderung bei Böen und Manövern']],
-  parts: ['Querruder links', 'Querruder rechts', 'Stellzylinder']
+  id: 'querruder', name: 'Aileron', cat: 'Flight controls', ata: '27-10', color: 0x9ccf6a, cast: true, recv: true, anchor: [25.6, 0.25, 14.4],
+  text: 'One aileron per side controls roll, helped by spoilers 2 to 5. Each aileron has two electrically signalled hydraulic actuators, one on the green and one on the blue system; one works while the other follows in damped mode. With the flaps extended, both ailerons droop 5° and act as a flap extension.',
+  facts: [['Deflection', '±25°'], ['Actuators', '2 per aileron (green, blue)'], ['Control computers', 'ELAC 1 and 2'], ['Droop', '5° with flaps extended'], ['Extra', 'Load alleviation in gusts and manoeuvres']],
+  parts: ['Left aileron', 'Right aileron', 'Actuators']
 });
 (function () {
   const g = foilGeo(W, stepsBy(AIL_S[0], AIL_S[1], 0.7), fAil, 1.0, { sc: 0.97, nF: 9, nose: 0.012 }), m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
   SIDES.forEach(side => {
     const p = pivot(c.g, sideV(fv(W, AIL_S[0], fAil + 0.01, 0), side), sideV(fv(W, AIL_S[1], fAil + 0.01, 0), side), side);
-    c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Querruder links' : 'Querruder rechts'); ANIM.ail.push(p);
+    c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Left aileron' : 'Right aileron'); ANIM.ail.push(p);
   });
 })();
 
 c = comp({
-  id: 'spoiler', name: 'Störklappen (Spoiler)', short: 'Spoiler', cat: 'Flugsteuerung', ata: '27-60', color: 0xe08bd0, cast: true, recv: true, anchor: [23.0, 0.15, 9.3],
-  text: 'Fünf Störklappen je Flügeloberseite stören die Strömung und vernichten Auftrieb. Die Klappen 2 bis 5 helfen beim Rollen, 2 bis 4 dienen im Flug als Luftbremse, nach dem Aufsetzen fahren alle fünf als Bodenspoiler aus und drücken das Flugzeug auf die Räder. Jede Klappe hat einen eigenen Stellzylinder: 1 und 5 grün, 2 und 4 gelb, 3 blau. So bleibt bei jedem Hydraulikausfall ein Teil erhalten.',
-  facts: [['Anzahl', '5 je Seite'], ['Rollen', 'Spoiler 2 bis 5, bis 35°'], ['Luftbremse', 'Spoiler 2 bis 4'], ['Bodenspoiler', 'alle fünf, bis 50°'], ['Hydraulik', '1 und 5 grün, 2 und 4 gelb, 3 blau'], ['Steuerrechner', 'SEC 1 bis 3']],
+  id: 'spoiler', name: 'Spoilers', short: 'Spoiler', cat: 'Flight controls', ata: '27-60', color: 0xe08bd0, cast: true, recv: true, anchor: [23.0, 0.15, 9.3],
+  text: 'Five spoilers on each wing upper surface spoil the airflow and dump lift. Spoilers 2 to 5 help with roll, 2 to 4 act as speed brakes in flight, after touchdown all five extend as ground spoilers and press the aircraft onto its wheels. Each spoiler has its own actuator: 1 and 5 green, 2 and 4 yellow, 3 blue. So part of them always survives a hydraulic failure.',
+  facts: [['Number', '5 per side'], ['Roll', 'Spoilers 2 to 5, up to 35°'], ['Speed brake', 'Spoilers 2 to 4'], ['Ground spoilers', 'all five, up to 50°'], ['Hydraulics', '1 and 5 green, 2 and 4 yellow, 3 blue'], ['Control computers', 'SEC 1 to 3']],
   parts: ['Spoiler 1', 'Spoiler 2', 'Spoiler 3', 'Spoiler 4', 'Spoiler 5']
 });
 const spF1 = s => fFlap(s) + 0.056, spF0 = s => spF1(s) - (s < KINK ? 0.62 / W.ch(s) : 0.165);
@@ -235,36 +235,36 @@ const spF1 = s => fFlap(s) + 0.056, spF0 = s => spF1(s) - (s < KINK ? 0.62 / W.c
 
 /* ====================== LEITWERK ====================== */
 c = comp({
-  id: 'hoehenleitwerk', name: 'Höhenleitwerk (Trimmflosse)', short: 'Höhenleitwerk', cat: 'Struktur', ata: '55-10', color: 0xc3c8cd, cast: true, recv: true, anchor: [40.4, 1.35, 4.4],
-  text: 'Die ganze Höhenflosse ist trimmbar (Trimmable Horizontal Stabilizer, THS). Sie dreht um eine Achse am Hinterholm; vorn verstellt sie eine Spindel, die zwei Hydraulikmotoren (grün und gelb) antreiben. Im Normalbetrieb trimmt die Flugsteuerung selbsttätig, als Rückfallebene gibt es ein Seilzug-Trimmrad im Cockpit. Die Flosse besteht aus CFK. Einen Trimmtank wie grössere Airbus-Muster hat die A320-Familie nicht.',
-  facts: [['Spannweite', '12,45 m'], ['Trimmbereich', '13,5° schwanzlastig, 4° kopflastig'], ['Antrieb', 'Spindel mit 2 Hydraulikmotoren (grün, gelb)'], ['Rückfallebene', 'mechanisches Trimmrad'], ['Werkstoff', 'CFK']],
-  parts: ['Höhenflosse', 'Trimmspindel', 'Drehlager am Hinterholm']
+  id: 'hoehenleitwerk', name: 'Horizontal stabilizer (THS)', short: 'Horizontal stabilizer', cat: 'Structure', ata: '55-10', color: 0xc3c8cd, cast: true, recv: true, anchor: [40.4, 1.35, 4.4],
+  text: 'The whole horizontal stabilizer is trimmable (Trimmable Horizontal Stabilizer, THS). It pivots about an axis at the rear spar; at the front a screwjack driven by two hydraulic motors (green and yellow) moves it. In normal operation the flight controls trim automatically; as a backup there is a cable-driven trim wheel in the cockpit. The stabilizer is made of CFRP. The A320 family has no trim tank like the larger Airbus types.',
+  facts: [['Wingspan', '12.45 m'], ['Trim range', '13.5° nose up, 4° nose down'], ['Drive', 'Screwjack with 2 hydraulic motors (green, yellow)'], ['Backup', 'mechanical trim wheel'], ['Material', 'CFRP']],
+  parts: ['Stabilizer', 'Trim screwjack', 'Pivot at the rear spar']
 });
 const THS = pivot(c.g, V(40.95, 0.98, -1), V(40.95, 0.98, 1), 1); ANIM.ths.push(THS);
 (function () {
   const L = [[0, 0.95, 1], [0.95, 6.1, 0.70], [6.1, 6.225, 1]].map(r => foilGeo(HT, stepsBy(r[0], r[1], 0.7), 0, r[2], { nF: 12 }));
-  c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Höhenflosse');
+  c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Stabilizer');
 })();
 c = comp({
-  id: 'hoehenruder', name: 'Höhenruder', cat: 'Flugsteuerung', ata: '27-30', color: 0x9ccf6a, cast: true, recv: true, anchor: [42.6, 1.3, 3.6],
-  text: 'Zwei Höhenruder steuern das Nicken. Jedes hat zwei Stellzylinder: links blau und grün, rechts gelb und blau. Die Flugsteuerung rechnet die Sidestick-Eingabe in ein Lastvielfaches um und stellt die Ruder passend; die Trimmflosse führt nach, sodass die Ruder im Mittel neutral stehen.',
-  facts: [['Ausschlag', '30° nach oben, 17° nach unten'], ['Stellzylinder', 'links blau und grün, rechts gelb und blau'], ['Steuerrechner', 'ELAC 1 und 2, ersatzweise SEC 1 und 2']], parts: ['Höhenruder links', 'Höhenruder rechts', 'Stellzylinder']
+  id: 'hoehenruder', name: 'Elevators', cat: 'Flight controls', ata: '27-30', color: 0x9ccf6a, cast: true, recv: true, anchor: [42.6, 1.3, 3.6],
+  text: 'Two elevators control pitch. Each has two actuators: left blue and green, right yellow and blue. The flight control computers turn the sidestick input into a load factor demand and set the elevators to match; the trimmable stabilizer follows, so the elevators stay neutral on average.',
+  facts: [['Deflection', '30° up, 17° down'], ['Actuators', 'left blue and green, right yellow and blue'], ['Control computers', 'ELAC 1 and 2, backup SEC 1 and 2']], parts: ['Left elevator', 'Right elevator', 'Actuators']
 });
 (function () {
   const g = foilGeo(HT, stepsBy(0.97, 6.08, 0.7), 0.69, 1, { sc: 0.96, nF: 8, nose: 0.012 }), m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
   const T2 = pivot(c.g, V(40.95, 0.98, -1), V(40.95, 0.98, 1), 1); ANIM.ths.push(T2);
-  SIDES.forEach(side => { const p = pivot(T2.inner, sideV(fv(HT, 0.97, 0.70, 0), side), sideV(fv(HT, 6.08, 0.70, 0), side), side); c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Höhenruder links' : 'Höhenruder rechts'); ANIM.elev.push(p); });
+  SIDES.forEach(side => { const p = pivot(T2.inner, sideV(fv(HT, 0.97, 0.70, 0), side), sideV(fv(HT, 6.08, 0.70, 0), side), side); c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Left elevator' : 'Right elevator'); ANIM.elev.push(p); });
 })();
 c = comp({
-  id: 'seitenleitwerk', name: 'Seitenleitwerk', short: 'Seitenflosse', cat: 'Struktur', ata: '55-30', color: NAVYH, cast: true, recv: true, anchor: [39.6, 5.6, 0.3],
-  text: 'Die Seitenflosse sorgt für Richtungsstabilität. Sie war schon bei der ersten A320 ein CFK-Bauteil und ist mit sechs Beschlägen am Heckrumpf angeschlossen. In der Spitze sitzen die VOR-Antennen, an der Vorderkante die HF-Antenne (wenn eingebaut).',
-  facts: [['Höhe über Boden', '11,76 m'], ['Höhe über Rumpf', 'ca. 5,9 m'], ['Werkstoff', 'CFK'], ['Anschluss', '6 Beschläge (3 Paare)']], parts: ['Seitenflosse', 'Vorderkante', 'Spitze mit VOR-Antenne', 'Rückenflosse']
+  id: 'seitenleitwerk', name: 'Vertical tail', short: 'Fin', cat: 'Structure', ata: '55-30', color: NAVYH, cast: true, recv: true, anchor: [39.6, 5.6, 0.3],
+  text: 'The fin provides directional stability. It was a CFRP part already on the first A320 and is attached to the rear fuselage with six fittings. The VOR antennas sit in its tip, the HF antenna on its leading edge (if installed).',
+  facts: [['Height above ground', '11.76 m'], ['Height above fuselage', 'approx. 5.9 m'], ['Material', 'CFRP'], ['Attachment', '6 fittings (3 pairs)']], parts: ['Fin', 'Leading edge', 'Tip with VOR antenna', 'Dorsal fin']
 });
 c.add(merge([[-0.4, 0, 1], [0, 6.15, 0.70], [6.15, VT.H, 1]].map(r => foilGeo(VT, stepsBy(r[0], r[1], 0.3), 0, r[2], { nF: 16, inv: true, uv: vtUV }))), c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 })));
 c = comp({
-  id: 'seitenruder', name: 'Seitenruder', cat: 'Flugsteuerung', ata: '27-20', color: 0x9ccf6a, cast: true, recv: true, anchor: [43.2, 4.4, 0.3],
-  text: 'Das Seitenruder steuert das Gieren und gleicht bei einem Triebwerksausfall das Drehmoment aus. Drei Stellzylinder (grün, blau, gelb) arbeiten parallel. Angesteuert wird es mechanisch über Seile von den Pedalen; Gierdämpfer und Trimmung greifen elektrisch ein. Ein Begrenzer verkleinert den Ausschlag mit steigender Geschwindigkeit, damit das Leitwerk nicht überlastet wird.',
-  facts: [['Ausschlag', '±25° (bei niedriger Geschwindigkeit)'], ['Stellzylinder', '3 parallel (grün, blau, gelb)'], ['Ansteuerung', 'Seilzüge, dazu Gierdämpfer und Trimmung'], ['Begrenzer', 'von den FAC gesteuert']], parts: ['Ruderblatt', 'Stellzylinder', 'Wegbegrenzer', 'Gierdämpfer']
+  id: 'seitenruder', name: 'Rudder', cat: 'Flight controls', ata: '27-20', color: 0x9ccf6a, cast: true, recv: true, anchor: [43.2, 4.4, 0.3],
+  text: 'The rudder controls yaw and counters the turning moment after an engine failure. Three actuators (green, blue, yellow) work in parallel. It is controlled mechanically by cables from the pedals; yaw damper and trim act electrically. A limiter reduces the deflection as speed increases, so the tail is not overloaded.',
+  facts: [['Deflection', '±25° (at low speed)'], ['Actuators', '3 in parallel (green, blue, yellow)'], ['Control', 'Cables, plus yaw damper and trim'], ['Limiter', 'controlled by the FACs']], parts: ['Rudder surface', 'Actuators', 'Travel limiter', 'Yaw damper']
 });
 (function () {
   const g = foilGeo(VT, stepsBy(0.02, 6.13, 0.3), 0.69, 1, { sc: 0.96, nF: 9, nose: 0.012, inv: true, uv: vtUV });

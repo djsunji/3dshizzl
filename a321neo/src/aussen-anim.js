@@ -72,7 +72,7 @@ const PP = (x, y, z) => new T.Vector3(OX - x, CY + y, -z);
 const wm = (SS, s, f) => SS.pt(s, f, 1).lerp(SS.pt(s, f, 0), 0.5);
 const slatMeshes = { 1: [], '-1': [] };
 ANIM.slats.forEach(p => p.inner.traverse(o => { if (o.isMesh) slatMeshes[p.side > 0 ? -1 : 1].push(o); }));
-root.traverse(o => { if (o.isMesh && o.userData.sub === 'Cockpitscheiben' && o.material.side === T.FrontSide && o.material.transparent) o.userData.pid = 'cockpitfenster'; });
+root.traverse(o => { if (o.isMesh && o.userData.sub === 'Cockpit windows' && o.material.side === T.FrontSide && o.material.transparent) o.userData.pid = 'cockpitfenster'; });
 const Mx = { chrome: new T.MeshStandardMaterial({ color: 0xc9ced4, metalness: 0.9, roughness: 0.3 }) };
 const probes = {};
 { const prbA = (q, h) => { const t = tOf(q[0], q[1], q[2]), b = fv3(q[0], t, 0), n = fnorm(q[0], t); return { b, n, e: b.clone().addScaledVector(n, h) }; };
