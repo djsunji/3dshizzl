@@ -1,0 +1,15 @@
+{
+ "id": "bise",
+ "teile": ["55-lokal"],
+ "title": "Bise: Cold North-East Wind over the Swiss Plateau",
+ "h1": "Bise",
+ "sub": "Cold front, Bise noire, Bise gale and low stratus over 72 hours · real terrain · heights exaggerated 5× · not to scale",
+ "chip": "050 Meteorology",
+ "canvas": "Model of the Bise over the Swiss Plateau",
+ "search": "Interaktives 3D-Modell der Bise für die Fliegerei: kalter Nordostwind im Schweizer Mittelland auf echtem Gelände, 72 Stunden von der Kaltfront über Bise noire und Bisensturm bis zum Hochnebel. Kanalisierung zwischen Jura und Alpen, Düse am Genfersee, Burgundische Pforte, Tagesgang, Inversion, Hochnebel und Nebelmeer, Druckdifferenz Güttingen–Genf, METAR mit FZFG und SG, Turbulenz, Windscherung und Vereisung, Lektionen mit Quiz für die ATPL-Theorie. Auch: Bise, bise noire, bise claire, Biswind, Swiss Plateau, low stratus, sea of fog.",
+ "name": ["Bise", "Bise"],
+ "line": ["Kalter Nordostwind zwischen Jura und Alpen, Hochnebel unter der Inversion", "Cold north-easterly between the Jura and the Alps, low stratus under the inversion"],
+ "color": "#4f9bd9",
+ "anim": ["Wind, Strömung zwischen Jura und Alpen, Niederschlag", "Wind, flow between the Jura and the Alps, precipitation"],
+ "src": "Lernmodell einer Bisenlage mit echtem Gelände. Ersetzt kein Flugwetter-Briefing und keine Warnung.<br>Quellen: <a href=\"https://www.srf.ch/meteo\">SRF Meteo</a> (Tagesgang und Böen der Bise), <a href=\"https://www.meteoswiss.admin.ch/\">MeteoSchweiz</a> und J+S (Typische Wetterlagen im Alpenraum), DHV (Wetterlagen), MeteoNews (Bise vom 17. Januar 2017), Lernziele EASA 050 08 04, 050 09 01, 050 09 02 und 050 09 03. Gelände: AWS Terrain Tiles (SRTM), Seen: Natural Earth."
+}

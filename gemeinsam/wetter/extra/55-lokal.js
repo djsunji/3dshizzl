@@ -256,8 +256,8 @@ const lkMBox=(()=>{let el=null,ls=null,on=window.innerWidth>700;
 .metar .mtl{margin-top:6px;background:rgba(6,16,30,.78);border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:6px 9px;max-height:40vh;overflow:auto}
 .metar .mtl div{white-space:nowrap}.metar .mtl b{color:#ffd23f;font-weight:700}.metar .mtl i{font-style:normal;color:#9fd0ff}
 @media (max-width:700px){.metar{font-size:10.5px;left:8px;top:8px}.metar .mtl div{white-space:normal}}
-.metar.bl{top:auto;bottom:calc(var(--vtop,62px) + 74px)}.stage:not(.hascyc) .metar.bl{bottom:calc(var(--vtop,62px) + 10px)}body.bare .stage.hascyc .metar.bl{bottom:calc(var(--vtop,62px) + 128px)}
+.metar.bl{top:auto;bottom:calc(var(--vtop,62px) + 74px)}.metar.br{left:auto;right:12px}.stage:not(.hascyc) .metar.bl{bottom:calc(var(--vtop,62px) + 10px)}body.bare .stage.hascyc .metar.bl{bottom:calc(var(--vtop,62px) + 128px)}
 @media (max-width:820px){.metar.bl{bottom:calc(var(--vtop,52px) + 64px)}body.bare .stage.hascyc .metar.bl{bottom:calc(var(--vtop,52px) + 116px)}}`;document.head.appendChild(st);};
-  /* a view can move the box with mb:'bl' (bottom left, above the timeline), e.g. a map whose north edge it would cover */
-  return {set(lines,show){if(!el)mk();el.hidden=!show;if(!show)return;const V=VIEWS[curView],bl=!!(V&&V.mb==='bl');if(el.classList.contains('bl')!==bl){el.classList.toggle('bl',bl);calcUIR();}const h=lines.map(t=>`<div><b>${t.slice(0,4)}</b>${t.slice(4).replace(/ (CAVOK|NOSIG|BECMG|TEMPO)/g,' <i>$1</i>')}</div>`).join('');if(ls.innerHTML!==h)ls.innerHTML=h;},
+  /* a view can move the box with mb:'bl' (bottom left, above the timeline), e.g. a map whose north edge it would cover, or mb:'br' (bottom right) */
+  return {set(lines,show){if(!el)mk();el.hidden=!show;if(!show)return;const V=VIEWS[curView],mb=V&&V.mb,bl=mb==='bl'||mb==='br',br=mb==='br';if(el.classList.contains('bl')!==bl||el.classList.contains('br')!==br){el.classList.toggle('bl',bl);el.classList.toggle('br',br);calcUIR();}const h=lines.map(t=>`<div><b>${t.slice(0,4)}</b>${t.slice(4).replace(/ (CAVOK|NOSIG|BECMG|TEMPO)/g,' <i>$1</i>')}</div>`).join('');if(ls.innerHTML!==h)ls.innerHTML=h;},
     hide(){if(el)el.hidden=true;},get el(){return el;}};})();
