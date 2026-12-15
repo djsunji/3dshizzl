@@ -32,7 +32,7 @@ function ownLevelPos(t) {
   return u.multiplyScalar(s);
 }
 function placeLevels() {
-  PL.cx = 0; PL.D = 6000; PL_SCALE();
+  PL.cx = 0; PL.D = 6000; PL_SCALE(); cloudShift(0);
   const set = levelSet(), own = S.fl;
   for (const f of FLS) setPlate(f, null);
   for (const [f, d] of set) setPlate(f, f === own ? 'own' : !S.app && Math.abs(f - own) <= 10 ? 'blocked' : d, f === own);
@@ -73,10 +73,10 @@ function placeAlt() {
   freeSlots();
   const s = slot('b777'); poseSlot(s, a.x7, Y(a.h7), 0, 270, 0, COL.W); s.fl = 360;
   poseSlot(OWN, 0, Y(a.h), 0, 90, S.turb ? 4 * Math.sin(S.t * 2.3) : 0, COL.own);
-  CLOUD_T.offset.x = -(S.t * R.V / 5667) % 1;
+  cloudShift(S.t * R.V);
   // Fehlerbalken: Abstand der wahren Höhe von der Fläche
   const c = v => Math.abs(v) >= 300 ? COL.bad : Math.abs(v) >= 200 ? COL.amber : COL.ok;
-  setBar(TVE_OWN, -26, Y(35000), Y(a.h), 0); TVE_OWN.material.color.copy(lin(c(a.tve))); TVE_OWN.material.emissive.copy(lin(c(a.tve)));
+  setBar(TVE_OWN, -26, Y(35000), Y(a.h), -22); TVE_OWN.material.color.copy(lin(c(a.tve))); TVE_OWN.material.emissive.copy(lin(c(a.tve)));
   setBar(TVE_777, a.x7 + 40, Y(36000), Y(a.h7), 0); TVE_777.material.color.copy(lin(c(a.tve7))); TVE_777.material.emissive.copy(lin(c(a.tve7)));
   const y0 = Y(a.h) + 6, y1 = Y(a.h7) - 9; setBar(GAP, 0, y0 + 4.5, y1 - 4.5, -30);
   GAP_END[0].position.set(0, y1 - 4.5, -30); GAP_END[1].position.set(0, y0 + 4.5, -30); GAP_END.forEach(m => m.visible = true);
@@ -110,6 +110,6 @@ function placeCont() {
     const tr = r.tr[0], q = R.trPos(tr, S.t), am = R.WAKE.life;
     setWake({ x: q.x + 30, y: Y(36000) - 4, z: 0 }, { x: q.x + R.V * am, y: Y(R.wakeH(360, am)), z: 0 }, S.t * 0.8);
   } else WAKES.forEach(w => w.visible = false);
-  CLOUD_T.offset.x = 0;
+  cloudShift(0);
   return { k: 'cont', r, p, own: { x: p.x, h: p.h, z: p.z } };
 }

@@ -1,61 +1,181 @@
-// Objekte: Himmel, Sonne, Wolkendecke, Flugflächen als Platten, eigenes Flugzeug (A321neo), Verkehr (777 und A321neo)
-// mit Kondensstreifen und Punkt-Marken, Fehlerbalken, 2000-ft-Schutzraum, Spuren für den Offset und die Wirbelschleppe.
+// Objekte: Himmel (auch als Spiegelbild auf den Flugzeugen), Sonne, Wolkendecke mit Quellwolken, Flugflächen als Platten mit Raster,
+// eigenes Flugzeug (A321neo), Verkehr (Boeing 777-9 und A321neo) mit Kondensstreifen, blinkenden Lichtern und Symbolen aus der Ferne,
+// Fehlerbalken, 2000-ft-Schutzraum, Spuren für den Offset und die Wirbelschleppe.
 const WORLD = group(scene);
 scene.fog = new T.Fog(0xbcd3ec, 40000, 170000);
+// Sonne links hinten oben (von den üblichen Kameras aus gesehen): so fällt das Licht auf die Seite der Flugzeuge, die man sieht
+const SUN_DIR = V(-0.55, 0.62, 0.56).normalize();
+keyL.position.copy(SUN_DIR).multiplyScalar(100);
+themeHooks.push(d => {
+  hemiL.intensity = d ? 0.32 : 0.5; keyL.intensity = d ? 0.42 : 1.75; rimL.intensity = d ? 0.12 : 0.28;
+  keyL.color.set(d ? 0xa8bde6 : 0xfff1de); hemiL.color.set(d ? 0x50607e : 0xdcebf8); hemiL.groundColor.set(d ? 0x10151f : 0x8d9aa8);
+});
 
 /* ---------- Himmel ---------- */
+// Farbe des Himmels in Richtung (x, h, z), Einheitsvektor: Horizont hell, Zenit tiefblau (auf FL350 ist die Luft dünn), Schein um die Sonne
+function skyCol(x, h, z, dark, c, P) {
+  if (h >= 0) { const u = Math.pow(h, 0.45); c.copy(P.hor).lerp(P.mid, smooth(u, 0, 0.35)).lerp(P.zen, smooth(u, 0.35, 1)); } else c.copy(P.hor).lerp(P.low, smooth(-h, 0, 0.2));
+  const s = Math.max(0, x * SUN_DIR.x + h * SUN_DIR.y + z * SUN_DIR.z);
+  c.lerp(P.sun, (dark ? 0.12 : 0.6) * Math.pow(s, 14) + (dark ? 0.04 : 0.14) * Math.pow(s, 3));
+  return c;
+}
+function skyPal(dark) {
+  return { zen: lin(dark ? '#03081a' : '#174a96'), mid: lin(dark ? '#0b2450' : '#4a8ad4'), hor: lin(dark ? '#2b3f66' : '#d3e4f5'), low: lin(dark ? '#0d1a33' : '#a9c0da'), sun: lin(dark ? '#43577f' : '#fff6e2') };
+}
 const SKY = (() => {
-  const g = new T.SphereGeometry(180000, 48, 24), n = g.attributes.position.count, col = new Float32Array(n * 3);
+  const g = new T.SphereGeometry(180000, 64, 32), n = g.attributes.position.count, col = new Float32Array(n * 3);
   g.setAttribute('color', new T.BufferAttribute(col, 3));
   const m = new T.Mesh(g, new T.MeshBasicMaterial({ side: T.BackSide, vertexColors: true, fog: false, depthWrite: false }));
   m.renderOrder = -10; scene.add(m);
   function paint(dark) {
-    const zen = lin(dark ? '#03081a' : '#1b4f9c'), mid = lin(dark ? '#0b2450' : '#4f8fd6'), hor = lin(dark ? '#2b3f66' : '#cfe2f5'), low = lin(dark ? '#0d1a33' : '#9bb6d3');
-    const p = g.attributes.position, c = new T.Color();
+    const P = skyPal(dark), p = g.attributes.position, c = new T.Color();
     for (let i = 0; i < n; i++) {
-      const h = p.getY(i) / 180000;
-      if (h >= 0) { const u = Math.pow(h, 0.45); c.copy(hor).lerp(mid, smooth(u, 0, 0.35)).lerp(zen, smooth(u, 0.35, 1)); } else c.copy(hor).lerp(low, smooth(-h, 0, 0.2));
+      skyCol(p.getX(i) / 180000, p.getY(i) / 180000, p.getZ(i) / 180000, dark, c, P);
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
     g.attributes.color.needsUpdate = true;
-    scene.fog.color.copy(hor);
+    scene.fog.color.copy(P.hor);
+    skyEnv(dark, P);
   }
-  themeHooks.push(paint); paint(false);
+  themeHooks.push(paint);
   return m;
 })();
-const glowTex = (() => { const c = canvasTex(128, 128), g = c.g, gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.2, 'rgba(255,250,235,.85)'); gr.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); c.t.needsUpdate = true; return c.t; })();
-const SUN = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xfff4d8, transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending }));
-SUN.scale.setScalar(26000); scene.add(SUN);
-keyL.position.set(-40, 60, 30); keyL.intensity = 1.1;
-themeHooks.push(d => { SUN.material.opacity = d ? 0.35 : 1; });
-
-/* ---------- Wolkendecke unter FL250 (zieht im Bild mit, damit Bewegung sichtbar bleibt) ---------- */
-const CLOUD_T = (() => {
-  const c = canvasTex(512, 512), g = c.g; let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-  g.fillStyle = '#d9e3ee'; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 900; i++) {
-    const x = rnd() * 512, y = rnd() * 512, r = 6 + rnd() * 34, a = 0.06 + rnd() * 0.12;
-    for (const [dx, dy] of [[0, 0], [512, 0], [-512, 0], [0, 512], [0, -512]]) { const gr = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); gr.addColorStop(0, `rgba(255,255,255,${a + 0.2})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x + dx, y + dy, r, 0, TAU); g.fill(); }
-    if (rnd() < 0.3) { g.fillStyle = `rgba(150,170,195,${a * 0.6})`; g.beginPath(); g.arc(x + 4, y + 5, r * 0.6, 0, TAU); g.fill(); }
+// Spiegelbild: der Himmel, unten die helle Wolkendecke und die Sonne, vorgefiltert für glatte und raue Flächen (PMREM)
+let envRT = null;
+function skyEnv(dark, P) {
+  const es = new T.Scene(), g = new T.SphereGeometry(10, 48, 24), n = g.attributes.position.count, col = new Float32Array(n * 3), p = g.attributes.position, c = new T.Color();
+  const deck = lin(dark ? '#18202e' : '#e9eef5');
+  for (let i = 0; i < n; i++) {
+    const x = p.getX(i) / 10, h = p.getY(i) / 10, z = p.getZ(i) / 10;
+    if (h >= 0) skyCol(x, h, z, dark, c, P); else c.copy(P.hor).lerp(deck, smooth(-h, 0, 0.1));
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
-  c.t.wrapS = c.t.wrapT = T.RepeatWrapping; c.t.repeat.set(60, 60); c.t.needsUpdate = true; return c.t;
+  g.setAttribute('color', new T.BufferAttribute(col, 3));
+  es.add(new T.Mesh(g, new T.MeshBasicMaterial({ side: T.BackSide, vertexColors: true })));
+  const sun = new T.Mesh(new T.SphereGeometry(0.5, 16, 8), new T.MeshBasicMaterial({ color: dark ? new T.Color(0.5, 0.55, 0.7) : new T.Color(14, 13, 11) }));
+  sun.position.copy(SUN_DIR).multiplyScalar(8); es.add(sun);
+  try {
+    const pm = new T.PMREMGenerator(renderer), rt = pm.fromScene(es, 0.02); pm.dispose();
+    if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture;
+  } catch (e) { console.warn('env', e); }
+  g.dispose();
+}
+const glowTex = (() => { const c = canvasTex(128, 128), g = c.g, gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.12, 'rgba(255,252,240,.95)'); gr.addColorStop(0.3, 'rgba(255,245,220,.35)'); gr.addColorStop(1, 'rgba(255,240,210,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); c.t.needsUpdate = true; return c.t; })();
+const SUN = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xfff4d8, transparent: true, depthWrite: false, fog: false, blending: T.AdditiveBlending, toneMapped: false }));
+SUN.scale.setScalar(30000); scene.add(SUN);
+themeHooks.push(d => { SUN.material.color.set(d ? 0x8fa3c8 : 0xfff4d8); SUN.material.opacity = d ? 0.5 : 1; SUN.scale.setScalar(d ? 9000 : 30000); });
+
+/* ---------- Wolken unter den Flugflächen: Decke auf FL210 mit Quellwolken bis gegen FL250 ---------- */
+const YD = Y(21000), CLOUD_N = 36;              // Decke 340 km breit, Muster alle 9,4 km wiederholt
+// Wolkendecke: Höhenfeld aus «Billow»-Rauschen (runde Kuppen, scharfe Falten), mit Licht und Schatten aus der Sonnenrichtung gemalt
+const CLOUD_T = (() => {
+  const N = 512, c = canvasTex(N, N), g = c.g, H = new Float32Array(N * N);
+  let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  for (const [k, a, bil] of [[3, 0.42, 0], [6, 0.3, 1], [12, 0.17, 1], [24, 0.085, 1], [48, 0.03, 1], [96, 0.01, 0]]) {
+    const L = new Float32Array(k * k); for (let i = 0; i < k * k; i++) L[i] = rnd();
+    const s = N / k;
+    for (let y = 0; y < N; y++) {
+      const fy = y / s, y0 = Math.floor(fy), ty = fy - y0, uy = ty * ty * (3 - 2 * ty), r0 = (y0 % k) * k, r1 = ((y0 + 1) % k) * k;
+      for (let x = 0; x < N; x++) {
+        const fx = x / s, x0 = Math.floor(fx), tx = fx - x0, ux = tx * tx * (3 - 2 * tx), c0 = x0 % k, c1 = (x0 + 1) % k;
+        let v = (L[r0 + c0] * (1 - ux) + L[r0 + c1] * ux) * (1 - uy) + (L[r1 + c0] * (1 - ux) + L[r1 + c1] * ux) * uy;
+        if (bil) v = 1 - Math.abs(2 * v - 1);
+        H[y * N + x] += v * a;
+      }
+    }
+  }
+  let lo = 9, hi = -9; for (const v of H) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  for (let i = 0; i < H.length; i++) H[i] = (H[i] - lo) / (hi - lo);
+  // Sonnenrichtung im Bild: Spalte = +x, Zeile = +z
+  const lx = SUN_DIR.x, lz = SUN_DIR.z, ll = Math.hypot(lx, lz), dx = Math.round(lx / ll * 3), dz = Math.round(lz / ll * 3);
+  const img = g.createImageData(N, N), d = img.data, at = (x, y) => H[((y + N) % N) * N + (x + N) % N];
+  const top = [255, 255, 255], sh = [150, 170, 196], deep = [112, 132, 160];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const h = at(x, y), sl = (at(x + dx, y + dz) - at(x - dx, y - dz)) * 5.5;         // zur Sonne hin ansteigend = beleuchtet
+    let b = clamp(0.62 + sl + (h - 0.5) * 0.9, 0, 1.15);
+    const low = smooth(h, 0.05, 0.4);
+    const i = (y * N + x) * 4;
+    for (let j = 0; j < 3; j++) { const v0 = deep[j] + (sh[j] - deep[j]) * low; d[i + j] = Math.min(255, v0 + (top[j] - v0) * Math.min(1, b)); }
+    d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  c.t.wrapS = c.t.wrapT = T.RepeatWrapping; c.t.repeat.set(CLOUD_N, CLOUD_N); c.t.needsUpdate = true; return c.t;
 })();
-const CLOUDS = mesh(new T.PlaneGeometry(340000, 340000), new T.MeshLambertMaterial({ map: CLOUD_T, color: 0xffffff, emissive: lin('#7d93ad'), emissiveIntensity: 0.35 }), WORLD, [0, Y(24000), 0], [-Math.PI / 2, 0, 0]);
-themeHooks.push(d => { CLOUDS.material.color.set(d ? 0x56657e : 0xffffff); CLOUDS.material.emissiveIntensity = d ? 0.08 : 0.35; });
+const CLOUDS = mesh(new T.PlaneGeometry(340000, 340000), new T.MeshBasicMaterial({ map: CLOUD_T, color: 0xffffff }), WORLD, [0, YD, 0], [-Math.PI / 2, 0, 0]);
+themeHooks.push(d => { CLOUDS.material.color.set(d ? 0x2a3447 : 0xf4f7fb); });
+// Quellwolken: Haufen aus Kugeln (eine Instanz je Kugel); im Höhenmesser-Teil ziehen sie mit der Decke unter den Flugzeugen durch
+const TOWERS = (() => {
+  let sd = 5; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const B = [];
+  for (let i = 0; i < 90; i++) {
+    const cx = (rnd() - 0.5) * 300000, cz = -130000 + rnd() * 148000;
+    if (Math.abs(cz) < 12000 && cx > -25000 && cx < 95000) continue;                  // nicht direkt unter der Strecke: dort bleibt der Blick frei
+    const big = rnd() < 0.2, R0 = (big ? 1800 : 700) + rnd() * 1100, H0 = (big ? 2600 : 900) + rnd() * 1300, nb = 8 + Math.floor(rnd() * (big ? 12 : 7));
+    for (let k = 0; k < nb; k++) {
+      const a = rnd() * TAU, q = Math.sqrt(rnd()), rr = q * R0, up = 1 - q * 0.75;
+      const r = R0 * (0.28 + 0.3 * rnd()) * (0.55 + 0.45 * up);
+      B.push({ x: cx + Math.cos(a) * rr, y: YD - r * 0.3 + H0 * up * (0.45 + 0.55 * rnd()), z: cz + Math.sin(a) * rr * 0.85, r });
+    }
+  }
+  const mat = new T.MeshLambertMaterial({ color: 0xffffff, emissive: lin('#7088a8'), emissiveIntensity: 0.42 });
+  const coarse = matchMedia('(pointer: coarse)').matches, im = new T.InstancedMesh(new T.IcosahedronGeometry(1, coarse ? 1 : 2), mat, B.length); im.frustumCulled = false;
+  const m4 = new T.Matrix4(), q = new T.Quaternion(), sc = V(), ps = V(), PER = 300000;
+  let last = null;
+  function place(s) {
+    if (last === s) return; last = s;
+    B.forEach((b, i) => { const x = ((b.x - s) % PER + PER * 1.5) % PER - PER / 2; ps.set(x, b.y, b.z); sc.set(b.r, b.r * 0.82, b.r); m4.compose(ps, q, sc); im.setMatrixAt(i, m4); });
+    im.instanceMatrix.needsUpdate = true;
+  }
+  place(0); WORLD.add(im);
+  themeHooks.push(d => { mat.color.set(d ? 0x4a5873 : 0xffffff); mat.emissive.copy(lin(d ? '#141c2c' : '#7088a8')); });
+  return { im, place, n: B.length };
+})();
+function cloudShift(s) { CLOUD_T.offset.x = (s / (340000 / CLOUD_N)) % 1; TOWERS.place(Math.round(s)); PLATE_U.goff.value = s; }
 
 /* ---------- Flugflächen ---------- */
 const FLS = []; for (let f = 250; f <= 510; f += 10) FLS.push(f);
 const PL = { W: 20000, D: 6000, cx: 0 };          // Platten: Länge entlang der Luftstrasse (x), Breite (z), Mitte in x
 const PLATES = {};
 const PLATE_G = group(WORLD);
+// Füllung als eigener Shader: in der Nähe der Kamera blasst sie aus (sonst liegt in Nahansichten ein Farbschleier über dem Bild),
+// dafür zeigt ein Raster aus 1-km-Linien die Fläche. goff schiebt das Raster im Höhenmesser-Teil mit, damit man die Fahrt sieht.
+const PLATE_U = { goff: { value: 0 } };
+function plateMat() {
+  return new T.ShaderMaterial({
+    uniforms: { col: { value: new T.Color() }, op: { value: 0.08 }, lop: { value: 0.3 }, goff: PLATE_U.goff },
+    vertexShader: `#include <common>
+#include <logdepthbuf_pars_vertex>
+varying vec3 vW;
+void main() {
+  vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+#include <logdepthbuf_vertex>
+}`,
+    fragmentShader: `uniform vec3 col; uniform float op, lop, goff;
+#include <common>
+#include <logdepthbuf_pars_fragment>
+varying vec3 vW;
+void main() {
+#include <logdepthbuf_fragment>
+  float d = distance(vW, cameraPosition);
+  vec2 q = vec2(vW.x + goff, vW.z) / 1000.0;
+  vec2 g = abs(fract(q - 0.5) - 0.5) / fwidth(q);
+  float ln = (1.0 - min(min(g.x, g.y), 1.0)) * smoothstep(0.03, 0.2, abs(cameraPosition.y - vW.y) / max(d, 1.0));
+  float a = op * smoothstep(200.0, 3500.0, d) + lop * ln * (1.0 - smoothstep(2500.0, 16000.0, d));
+  a *= 1.0 - smoothstep(60000.0, 160000.0, d);
+  gl_FragColor = linearToOutputTexel(vec4(col, a));
+}`,
+    transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false, extensions: { derivatives: true },
+  });
+}
 for (const f of FLS) {
   const g = group(PLATE_G, [0, Y(f * 100), 0]);
-  const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, depthWrite: false, side: T.DoubleSide }));
+  const m = new T.Mesh(new T.PlaneGeometry(1, 1), plateMat());
   m.rotation.x = -Math.PI / 2; g.add(m);
   const lg = new T.BufferGeometry().setFromPoints([V(-0.5, 0, -0.5), V(0.5, 0, -0.5), V(0.5, 0, 0.5), V(-0.5, 0, 0.5)]);
-  const ln = new T.LineLoop(lg, new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6 })); g.add(ln);
+  const ln = new T.LineLoop(lg, new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, toneMapped: false })); g.add(ln);
   // Mittellinie der Luftstrasse
-  const cl = new T.Line(new T.BufferGeometry().setFromPoints([V(-0.5, 0, 0), V(0.5, 0, 0)]), new T.LineDashedMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, dashSize: 0.01, gapSize: 0.008 }));
+  const cl = new T.Line(new T.BufferGeometry().setFromPoints([V(-0.5, 0, 0), V(0.5, 0, 0)]), new T.LineDashedMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, dashSize: 0.01, gapSize: 0.008, toneMapped: false }));
   cl.computeLineDistances(); g.add(cl);
   g.scale.set(PL.W, 1, PL.D);
   // Ost-Flächen links, West-Flächen etwas weiter rechts: so überdecken sich die Schilder bei 1000 ft Abstand nicht
@@ -68,9 +188,10 @@ function setPlate(f, k, strong) {
   const p = PLATES[f]; if (!p) return;
   const show = !!k && S.plates; p.g.visible = show; p.lab = !!k; p.k = k;
   if (!k) return;
-  const c = k === 'blocked' ? COL.bad : k === 'own' ? COL.own : COL[k] || COL.grey;
-  p.m.material.color.set(c); p.ln.material.color.set(c);
-  p.m.material.opacity = k === 'blocked' ? 0.16 : strong ? 0.14 : 0.07; p.ln.material.opacity = strong || k === 'blocked' ? 0.9 : 0.55;
+  const c = k === 'blocked' ? COL.bad : k === 'own' ? COL.own : COL[k] || COL.grey, u = p.m.material.uniforms;
+  u.col.value.copy(lin(c)); p.ln.material.color.copy(lin(c)); p.cl.material.color.copy(lin(c)).lerp(new T.Color(1, 1, 1), 0.5);
+  u.op.value = k === 'blocked' ? 0.2 : k === 'own' ? 0.12 : strong ? 0.14 : 0.08; u.lop.value = k === 'blocked' ? 0.3 : k === 'own' ? 0.34 : strong ? 0.1 : 0;
+  p.ln.material.opacity = strong || k === 'blocked' ? 0.95 : 0.6;
   p.lb.d.style.setProperty('--c', c);
 }
 // Senkrechter Massstab am Westende: RVSM-Luftraum FL290–FL410
@@ -100,8 +221,19 @@ try {
   for (const b of A321.braces) b.visible = false;
   centre(A321.ROOT);
 } catch (e) { console.error('A321', e); fail('The aircraft model could not be built. Please reload the page.'); }
+// Boeing 777-9 aus dem EDTO-Modell (beim Bauen übernommen und umgebaut, siehe edto/src/b777-auszug.js).
+// Die Bühne gibt sRGB aus: Farben nach linear, Bilder als sRGB (wie in wirbelschleppen). Lichter nach Grösse erkennen.
 let B777 = null;
-try { B777 = makeB777(); centre(B777.root); } catch (e) { console.error('B777', e); }
+try {
+  B777 = makeB777(); centre(B777.root);
+  const done = new Set();
+  B777.root.traverse(c => {
+    if (c.isSprite) { const k = c.scale.x; c.userData.kind = k > 2.9 ? 'beacon' : k > 2.5 ? 'strobe' : 'nav'; c.material.toneMapped = false; return; }
+    if (!c.isMesh) return;
+    const m = c.material; if (done.has(m)) return; done.add(m); if (m.color) m.color.convertSRGBToLinear();
+    if (m.map) { m.map.encoding = T.sRGBEncoding; m.map.needsUpdate = true; } if (m.isMeshStandardMaterial) m.envMapIntensity = 0.7;
+  });
+} catch (e) { console.error('B777', e); }
 // Statikdruck-Abnahmen links und rechts am Bug des eigenen Flugzeugs, mit dem «RVSM critical area» darum
 const STATIC = group(null);
 function addStaticPorts(root) {
@@ -126,17 +258,40 @@ function addStaticPorts(root) {
   // die Teile lagen in Weltkoordinaten; in den Rahmen von root umrechnen
   const inv = new T.Matrix4().copy(root.matrixWorld).invert(); STATIC.children.forEach(c => { c.applyMatrix4(inv); });
 }
-const markTex = (() => { const c = canvasTex(64, 64), g = c.g; g.fillStyle = '#fff'; g.beginPath(); g.arc(32, 32, 26, 0, TAU); g.fill(); g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.35)'; g.stroke(); c.t.needsUpdate = true; return c.t; })();
-const trailTex = (() => { const c = canvasTex(8, 256), g = c.g, gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#000'); gr.addColorStop(0.55, '#777'); gr.addColorStop(0.97, '#fff'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, 8, 256); c.t.needsUpdate = true; return c.t; })();
+// Kondensstreifen: zwei gekreuzte, weiche Bänder je Triebwerk; sie setzen etwa 60 m hinter dem Flugzeug ein und werden nach hinten breiter
+const trailTex = (() => {
+  const W = 256, Hh = 32, c = canvasTex(W, Hh), g = c.g, img = g.createImageData(W, Hh), d = img.data;
+  let sd = 3; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const lump = []; for (let i = 0; i < W; i++) lump.push(rnd());
+  for (let x = 0; x < W; x++) {
+    const u = x / (W - 1), along = smooth(u, 0.012, 0.06) * Math.pow(1 - u, 1.1) * (0.82 + 0.18 * (lump[x] + lump[(x + 1) % W] + lump[(x + 2) % W]) / 3);
+    for (let y = 0; y < Hh; y++) { const v = (y + 0.5) / Hh - 0.5, a = Math.exp(-v * v / 0.045) * along, i = (y * W + x) * 4; d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = Math.round(255 * clamp(a, 0, 1)); }
+  }
+  g.putImageData(img, 0, 0); c.t.needsUpdate = true; return c.t;
+})();
 const TRAIL_L = 3200;
+const trailGeo = (() => {
+  const n = 24, pos = [], uv = [], idx = [];
+  for (let i = 0; i <= n; i++) {
+    const u = i / n, x = -20 - u * TRAIL_L, w = 1.2 + 30 * Math.pow(u, 0.75);
+    pos.push(x, -w, 0, x, w, 0); uv.push(u, 0, u, 1);
+    if (i < n) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
+})();
+const trailMat = new T.MeshBasicMaterial({ color: 0xffffff, map: trailTex, transparent: true, opacity: 0.85, depthWrite: false, side: T.DoubleSide });
+themeHooks.push(d => { trailMat.color.set(d ? 0x7d8aa3 : 0xffffff); trailMat.opacity = d ? 0.5 : 0.85; });
 function makeTrail(span) {
   const g = new T.Group();
-  for (const z of [-span * 0.18, span * 0.18]) {
-    const m = new T.Mesh(new T.CylinderGeometry(16, 1.6, 1, 10, 1, true), new T.MeshBasicMaterial({ color: 0xffffff, alphaMap: trailTex, transparent: true, opacity: 0.8, depthWrite: false, side: T.DoubleSide }));
-    m.rotation.z = Math.PI / 2; m.scale.y = TRAIL_L; m.position.set(-TRAIL_L / 2 - 20, -1, z); g.add(m);
-  }
+  for (const z of [-span * 0.18, span * 0.18]) for (const r of [0, Math.PI / 2]) { const m = new T.Mesh(trailGeo, trailMat); m.rotation.x = r; m.position.set(0, -1, z); g.add(m); }
   return g;
 }
+// Symbol für die Ansicht aus der Ferne: Flugzeug von oben, Nase oben; im Bild in die Flugrichtung gedreht
+const planeTex = (() => {
+  const c = canvasTex(96, 96), g = c.g, P = [[0, -40], [3.4, -35], [4.6, -26], [4.6, -8], [38, 10], [38, 15], [4.6, 6], [4, 26], [14, 34], [14, 38], [2, 36], [0, 41]];
+  g.translate(48, 48); g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); for (let i = P.length - 1; i >= 0; i--) g.lineTo(-P[i][0], P[i][1]); g.closePath();
+  g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = 'rgba(10,20,40,.55)'; g.stroke(); g.fillStyle = '#fff'; g.fill(); c.t.needsUpdate = true; return c.t;
+})();
 // Ein Flugzeug: Halter (Ort) → Kurs → Querlage → Modell; dazu Kondensstreifen und eine Marke, die aus der Ferne sichtbar bleibt
 function makeSlot(type, own) {
   const g = group(WORLD), hd = group(g), bk = group(hd);
@@ -145,9 +300,12 @@ function makeSlot(type, own) {
   else if (A321) { model = own ? A321.ROOT : A321.ROOT.clone(); span = 35.8; }
   if (model) bk.add(model);
   const trail = makeTrail(span); hd.add(trail);
-  const mk = new T.Sprite(new T.SpriteMaterial({ map: markTex, color: own ? COL.own : COL.E, sizeAttenuation: false, depthWrite: false, depthTest: false, transparent: true }));
-  mk.scale.setScalar(0.016); mk.renderOrder = 5; g.add(mk);
-  return { g, hd, bk, model, trail, mk, type, own: !!own, span, used: false };
+  const mk = new T.Sprite(new T.SpriteMaterial({ map: planeTex, color: own ? COL.own : COL.E, sizeAttenuation: false, depthWrite: false, depthTest: false, transparent: true, toneMapped: false }));
+  mk.scale.setScalar(0.034); mk.renderOrder = 5; g.add(mk);
+  // Lichter: Blitzlichter (weiss) und Drehlichter (rot) blinken, jedes Flugzeug mit eigenem Takt
+  const lt = { strobe: [], beacon: [] };
+  if (model) model.traverse(c => { if (!c.isSprite) return; const k = c.userData.kind; if (k === 'strobe') lt.strobe.push(c); else if (k === 'beacon' || k === 'beaconT' || k === 'beaconB') lt.beacon.push(c); });
+  return { g, hd, bk, model, trail, mk, lt, ph: Math.random() * 3, type, own: !!own, span, used: false, rot: 0 };
 }
 const OWN = makeSlot('a321', true);
 if (A321) { try { addStaticPorts(A321.ROOT); } catch (e) { console.warn('static', e); } }
@@ -170,7 +328,23 @@ function lodSlots() {
     if (s.model) s.model.visible = px > 1.2;
     s.mk.visible = px < 26;
     s.trail.visible = S.trails !== false;
+    if (s.mk.visible) markRot(s);
+    if (s.model && s.model.visible) blink(s);
   }
+}
+// Symbol in die Flugrichtung im Bild drehen
+const _a = V(), _b = V();
+function markRot(s) {
+  const r = s.hd.rotation.y; _a.copy(s.g.position).project(camera); _b.set(Math.cos(r), 0, -Math.sin(r)).multiplyScalar(400).add(s.g.position).project(camera);
+  const dx = (_b.x - _a.x) * stage.clientWidth, dy = (_b.y - _a.y) * stage.clientHeight;
+  if (Math.hypot(dx, dy) > 0.5) s.rot = Math.atan2(dy, dx) - Math.PI / 2;
+  s.mk.material.rotation = s.rot;
+}
+// Blitzlicht: zwei kurze Blitze je 1,2 s; Drehlicht: einmal je Sekunde
+function blink(s) {
+  const t = performance.now() / 1000 + s.ph, a = t % 1.2, st = a < 0.05 || (a > 0.14 && a < 0.19), bc = (t * 1.05) % 1 < 0.14;
+  for (const o of s.lt.strobe) o.visible = st;
+  for (const o of s.lt.beacon) o.visible = bc;
 }
 
 /* ---------- Fehlerbalken, Abstand, Schutzraum ---------- */

@@ -826,7 +826,7 @@ Die Quellen liegen in `wirbelschleppen/src/`: `page.html`, `base.css` und `js/` 
 node wirbelschleppen/src/build.js
 ```
 
-Das Skript übernimmt beim Bauen `startstrecken/src/js/20-szene.js` (Gelände für den Anflug bis 30 km nach Westen verlängert und in der Anflugachse flach) und `startstrecken/src/js/35-flughafen.js`, schneidet der A321neo aus `a321neo/src/js/` aus (`a321neo/src/a321-auszug.js`, Option `srgb`) und die Cessna 172 aus `cessna-172/src/js` (`propeller/src/c172-auszug.js`) und die 777-300ER aus `edto/src/js/30-flugzeug.js`, die dabei zur 777-9 wird.
+Das Skript übernimmt beim Bauen `startstrecken/src/js/20-szene.js` (Gelände für den Anflug bis 30 km nach Westen verlängert und in der Anflugachse flach) und `startstrecken/src/js/35-flughafen.js`, schneidet der A321neo aus `a321neo/src/js/` aus (`a321neo/src/a321-auszug.js`, Option `srgb`) und die Cessna 172 aus `cessna-172/src/js` (`propeller/src/c172-auszug.js`) und die 777-300ER aus `edto/src/js/30-flugzeug.js`, die dabei zur 777-9 wird (`edto/src/b777-auszug.js`, gemeinsam mit `rvsm/`).
 
 ### Hinweis
 
@@ -838,9 +838,9 @@ Lernmodell, nicht für den Flugbetrieb. Wirbel nach dem Lehrbuch: elliptische Au
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/rvsm](https://djsunji.github.io/3dshizzl/rvsm/)
 
-- Reiter Levels: ein Stapel Flugflächen von FL260 bis FL450 auf einer Luftstrasse über einer Wolkendecke, Ostflächen blau, Westflächen orange, Dejans A321neo rosa. Verkehr (A321neo und Boeing 777-300ER aus `edto/`) mit Kondensstreifen auf jeder Reisefläche, in der Ferne als Punkt. Umschalten zwischen «Before RVSM» (2000 ft über FL290, 7 Flächen) und RVSM (1000 ft bis FL410, 13 Flächen), missweisender Kurs als Regler (Halbkreisregel), Tabelle der Reiseflughöhen FL250–FL510 zum Antippen, Schalter «RVSM approved» (aus: 2000 ft Schutzraum, die Flächen darüber und darunter bleiben frei), Massstab des RVSM-Luftraums FL290–FL410
-- Reiter Altimetry: eigenes Flugzeug auf FL350, eine 777 auf FL360 kreuzt darüber (beim Kreuzen in Zeitlupe). Regler für die Höhenmesserfehler beider Flugzeuge (ASE), Autopilot und starke Turbulenz (FTE); Balken zeigen die wahre Höhe gegenüber der Fläche (TVE), ein Pfeil den wirklichen Abstand. Grafiken: Fehlerbudget ASE, FTE, TVE mit den Grenzen ±65, ±200 und ±300 ft und «Fuss je Hektopascal» über der Höhe (27 ft am Boden, 88 ft auf FL350). Ansicht «Static ports»: die Statikdruck-Abnahmen am Bug mit dem «RVSM critical area»
-- Reiter Contingency, vier Abläufe mit Zeitleiste, Ereignissen und Grafik: Ausfall eines Luftdatenrechners (Höhenmesser über 200 ft auseinander, «UNABLE RVSM DUE EQUIPMENT», 2000 ft, Sinken auf FL280), Ausweichen ohne Freigabe über dem Ozean (30°, 5 NM, 500 ft, Draufsicht), Wirbelschleppe einer 777 von 1000 ft darüber (Wirbel sinken 2,4 m/s, mit oder ohne SLOP 1,5 NM rechts) und Steigen auf FL330 gegen Verkehr auf FL340 (mit 3000 ft/min bis zuletzt TA und RA «LEVEL OFF», mit 1500 ft/min in den letzten 1000 ft kein RA), mit Höhenmessern oder Variometer samt RA-Band oben rechts
+- Reiter Levels: ein Stapel Flugflächen von FL260 bis FL450 auf einer Luftstrasse über einer Wolkendecke, Ostflächen blau, Westflächen orange, Dejans A321neo rosa. Verkehr (A321neo und Boeing 777-9) mit Kondensstreifen, blinkenden Blitz- und Drehlichtern auf jeder Reisefläche, in der Ferne als Flugzeugsymbol in Flugrichtung. Darunter eine Wolkendecke auf FL210 mit Quellwolken, der Himmel spiegelt sich auf den Flugzeugen; die Flächen blassen nahe der Kamera aus und zeigen dort ein 1-km-Raster. Umschalten zwischen «Before RVSM» (2000 ft über FL290, 7 Flächen) und RVSM (1000 ft bis FL410, 13 Flächen), missweisender Kurs als Regler (Halbkreisregel), Tabelle der Reiseflughöhen FL250–FL510 zum Antippen, Schalter «RVSM approved» (aus: 2000 ft Schutzraum, die Flächen darüber und darunter bleiben frei), Massstab des RVSM-Luftraums FL290–FL410
+- Reiter Altimetry: eigenes Flugzeug auf FL350, eine 777-9 auf FL360 kreuzt darüber (beim Kreuzen in Zeitlupe). Regler für die Höhenmesserfehler beider Flugzeuge (ASE), Autopilot und starke Turbulenz (FTE); Balken zeigen die wahre Höhe gegenüber der Fläche (TVE), ein Pfeil den wirklichen Abstand. Grafiken: Fehlerbudget ASE, FTE, TVE mit den Grenzen ±65, ±200 und ±300 ft und «Fuss je Hektopascal» über der Höhe (27 ft am Boden, 88 ft auf FL350). Ansicht «Static ports»: die Statikdruck-Abnahmen am Bug mit dem «RVSM critical area»
+- Reiter Contingency, vier Abläufe mit Zeitleiste, Ereignissen und Grafik: Ausfall eines Luftdatenrechners (Höhenmesser über 200 ft auseinander, «UNABLE RVSM DUE EQUIPMENT», 2000 ft, Sinken auf FL280), Ausweichen ohne Freigabe über dem Ozean (30°, 5 NM, 500 ft, Draufsicht), Wirbelschleppe einer 777-9 von 1000 ft darüber (Wirbel sinken 2,4 m/s, mit oder ohne SLOP 1,5 NM rechts) und Steigen auf FL330 gegen Verkehr auf FL340 (mit 3000 ft/min bis zuletzt TA und RA «LEVEL OFF», mit 1500 ft/min in den letzten 1000 ft kein RA), mit Höhenmessern oder Variometer samt RA-Band oben rechts
 - 16 Lektionen in drei Gruppen (Why RVSM, Approval and equipment, Flying in RVSM airspace), je in Schritten Watch · Try it · Exam tip · Question
 
 ### Bauen
@@ -852,7 +852,7 @@ node rvsm/src/build.js
 node rvsm/src/pruefen.js
 ```
 
-Das Skript schneidet den A321neo aus `a321neo/src/js/` aus (`a321neo/src/a321-auszug.js`) und übernimmt die 777-300ER aus `edto/src/js/30-flugzeug.js` als Funktion `makeB777`, damit mehrere 777 im Verkehr fliegen können. Zum Prüfen im Browser: `window.RVSM` (Zustand, Lektionen, Ansichten).
+Das Skript schneidet den A321neo aus `a321neo/src/js/` aus (`a321neo/src/a321-auszug.js`) und übernimmt die Boeing 777-9 über `edto/src/b777-auszug.js` als Funktion `makeB777`, damit mehrere 777-9 im Verkehr fliegen können. Dieses Modul baut die 777-300ER aus `edto/src/js/30-flugzeug.js` zur 777-9 um (76,7 m, 71,8 m Spannweite mit Klappspitzen, GE9X); `wirbelschleppen/` nutzt es ebenfalls. Zum Prüfen im Browser: `window.RVSM` (Zustand, Lektionen, Ansichten).
 
 ### Hinweis
 

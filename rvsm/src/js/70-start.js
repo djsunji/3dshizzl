@@ -24,7 +24,7 @@ function buildViews() {
 }
 const phone = () => matchMedia('(max-width:820px)').matches;
 const ownPos = () => cur && cur.own ? V(cur.own.x, Y(cur.own.h), cur.own.z) : V(0, 0, 0);
-function portPos() { const pts = STATIC.userData.pts; if (!A321 || !pts || !pts.length) return null; A321.ROOT.updateMatrixWorld(true); const p = pts.map(q => A321.ROOT.localToWorld(q.clone())); return p.reduce((a, b) => b.z > a.z ? b : a); }
+function portPos() { const pts = STATIC.userData.pts; if (!A321 || !pts || !pts.length) return null; A321.ROOT.updateWorldMatrix(true, false); const p = pts.map(q => A321.ROOT.localToWorld(q.clone())); return p.reduce((a, b) => b.z > a.z ? b : a); }
 // Kamera: Ziel t und Ort p (Welt); follow = mit dem eigenen Flugzeug mitführen
 function camPose(id) {
   const f = phone() ? 1.35 : 1, o = ownPos();
@@ -35,9 +35,9 @@ function camPose(id) {
     return { t: V(0, Y(35600), 0), p: V(-2000, Y(37200), 30000 * Math.min(f, 1.1)) };
   }
   if (S.mode === 'alt') {
-    if (id === 'behind') return { t: V(80, 140, 0), p: V(-170, 50, 60 * f) };
+    if (id === 'behind') return { t: V(150, 30, 0), p: V(-95, 16, 22 * f) };
     if (id === 'ports') { const q = portPos(); if (q) return { t: q.clone(), p: q.clone().add(V(1.6, 0.7, 5.5 * f)), follow: false }; }
-    return { t: V(0, 160, 0), p: V(-260, 300, 1250 * f) };
+    return { t: V(0, 155, 0), p: V(-220, 270, 950 * f) };
   }
   if (id === 'top') { const zt = S.cont === 'offset' ? 4600 : 0; return rel(V(S.cont === 'offset' ? 9000 : 5000, 0, zt - o.z), V(0, 30000, 600)); }
   if (id === 'side') {
@@ -67,7 +67,7 @@ function followCam() {
 }
 
 /* ---------- Beschriftungen der Flugzeuge ---------- */
-const OLB = label('A321neo', 'you', COL.own, () => OWN.g.position.clone().add(V(0, 14, 0)), () => OWN.g.visible, 1);
+const OLB = label('A321neo', 'you', COL.own, () => OWN.g.position.clone().add(V(0, 14, 0)), () => OWN.g.visible && !(S.mode === 'alt' && S.view !== 'pair'), 1);
 OLB.d.className = 'lbl ac own';
 function trLabel(s) {
   if (!s.lb) { s.lb = label('', '', COL.E, () => s.g.position.clone().add(V(0, s.span * 0.3, 0)), () => s.g.visible && s.used && trLabelsOn(s), 6); s.lb.d.className = 'lbl ac'; }
@@ -82,8 +82,8 @@ function updAcLabels() {
   else setLabel(OLB, 'A321neo · ' + flTxt(S.fl), 'track ' + trkTxt(S.trk));
   for (const k in POOL) for (const s of POOL[k]) if (s.used) {
     const lb = trLabel(s), d = s.d || (s.hd.rotation.y === 0 ? 'E' : 'W');
-    if (S.mode === 'alt') setLabel(lb, 'B777 · FL360', 'real ' + ft(cur.a.h7));
-    else setLabel(lb, (s.type === 'b777' ? 'B777' : 'A321neo') + ' · ' + flTxt(s.fl), Math.abs(s.hd.rotation.y) < 0.1 ? 'eastbound' : 'westbound');
+    if (S.mode === 'alt') setLabel(lb, '777-9 · FL360', 'real ' + ft(cur.a.h7));
+    else setLabel(lb, (s.type === 'b777' ? '777-9' : 'A321neo') + ' · ' + flTxt(s.fl), Math.abs(s.hd.rotation.y) < 0.1 ? 'eastbound' : 'westbound');
     lb.d.style.setProperty('--c', Math.abs(s.hd.rotation.y) < 0.1 ? COL.E : COL.W);
   }
 }
@@ -344,13 +344,15 @@ function drawPanels(now) {
   if (vis('alt')) { drawTve(S.mode === 'alt' ? cur.a : altState(S.t)); drawHpa(); }
   if (vis('cont') && S.mode === 'cont') { drawCont(cur); const e = $('#contEv'), k = S.cont + S.slop + S.slow; if (evBuilt !== k) { evBuilt = k; evList(e, cur.r.ev); } markEv(e); }
 }
+let fanA = 0;
 function tick(now) {
   requestAnimationFrame(tick);
   const dt = clamp((now - last) / 1000, 0, 0.1); last = now;
   if (S.play) { S.t += dt * speed(); if (S.t >= runT()) { if (loops()) S.t = S.t % runT(); else { S.t = runT(); S.play = false; syncUi(); } } }
   placeAll();
   // Sonne und Himmel mit der Kamera
-  SKY.position.copy(camera.position); SUN.position.copy(camera.position).add(V(-60000, 52000, -90000));
+  SKY.position.copy(camera.position); SUN.position.copy(camera.position).addScaledVector(SUN_DIR, 150000);
+  if (A321 && A321.fans && OWN.model && OWN.model.visible) { fanA += dt * 31; for (const f of A321.fans) f.set(fanA); }
   followCam();
   if (tw) {
     const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
