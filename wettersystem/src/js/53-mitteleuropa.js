@@ -19,7 +19,7 @@ const EU={id:'eu',t:tt('Mitteleuropa','Central Europe'),nm:tt('Flugwetter-Modell
  secDraw:()=>secDrawEU(),scalePlace:()=>scalePlaceEU()};
 regScene(EU);
 const euRoot=EU.root;
-const LENSM=[];let TER=null,TBASE=null,SEA=null,SBASE=null;
+const LENSM=[];let TER=null,TBASE=null,SEA=null,SBASE=null,CBL=null;
 let nextFlash=0,flashEnd=0,flashBolt=0;
 
 
@@ -211,7 +211,7 @@ function buildFrontClouds(){
   [NS,AS,CS,CI,OC,ST].forEach(S=>S.build(g));[CB,CU].forEach(S=>S.build(g2));rainMesh(R,g,'warmfront');rainMesh(R2,g2,'kaltfront');
   const m=along(WFd,lw*0.78),nx=m.tz,nz=-m.tx;
   [['Ns, Landregen',1.1,3.4],['As',3.4,5.6],['Cs',5.4,8.1],['Ci',7.4,9.9]].forEach(([t,d,y])=>addLabel(t,[m.x+nx*d,y,m.z+nz*d],'wfc','warmfront',2));
-  const c=along(CFd,lc*0.62);addLabel('Cb-Linie',[c.x,9.6,c.z],'cfc','kaltfront',2);
+  const c=along(CFd,lc*0.62);CBL=addLabel('Cb-Linie',[c.x,9.6,c.z],'cfc','kaltfront',2);CBL.p0=CBL.p.clone();
   addLabel('Rückseite: Cu, Schauer',[-8.6*K,3.8,-1.2*K],'cfc','kaltfront',2);
   addLabel('Kommawolke',[LOW.x-0.8,6.8,LOW.z-0.9],'wfc','okklusion',2);
   addLabel('St und Niesel',[-2.2*K,1.3,-2.8*K],'wfc','warmsektor',2);
@@ -221,7 +221,7 @@ function buildPressure(){
   for(let k=0;k<6;k++){const a0=k/6*6.2832,pts=[];for(let t=0;t<=1.0001;t+=0.1){const al=a0+t*0.9,r=lerp(3.0,2.1,t);pts.push([LOW.x+r*Math.cos(al),LOW.z-r*Math.sin(al)]);}flatArrow(pts,0.09,yel,gl,'tief',0.3,null,Hy);}
   [[0,0],[0.7,0.2],[-0.6,0.4],[0.2,-0.7],[-0.3,-0.5]].forEach(([dx,dz],i)=>vArrow(LOW.x+dx,LOW.z+dz,1.2+i*0.2,8.0-i*0.3,up,gl,'tief',0.055));
   for(let k=0;k<6;k++){const a0=k/6*6.2832+0.4,pts=[];for(let t=0;t<=1.0001;t+=0.1){const al=a0-t*0.35,r=lerp(1.0,2.7,t);pts.push([LOW.x+r*Math.cos(al),LOW.z-r*Math.sin(al)]);}flatArrow(pts,0.08,up,gl,'tief',0,9.0);}
-  addLabel('Aufsteigende Luft',[LOW.x,8.9,LOW.z],'low','tief',1);
+  addLabel('Aufsteigende Luft',[LOW.x+0.9,4.6,LOW.z],'low','tief',1).an='l';
   addLabel('Konvergenz am Boden',[LOW.x+2.6,0.6,LOW.z+0.6],'low','tief',2);
   addLabel('Divergenz in der Höhe',[LOW.x-2.2,9.4,LOW.z],'low','tief',2);
   const high=(C,inv,rad,deck)=>{
@@ -352,7 +352,7 @@ function buildTropo(){
   sheet(tropo,96,64,'#6d4fd0','#d4c6ff',7.6,12.8,0.24,'tropo','tropo',1,'#efe8ff');
   const lab=(x,z,txt,pri)=>addLabel(txt,[x,tropo(x,z)+0.35,z],'tropo','tropo',pri);
   lab(-9*K,-5*K,'Tropopause '+NUM.trC+(EN?' (polar air)':' (Polarluft)'),1);lab(2*K,-1*K,'Tropopause '+NUM.trW,1);lab(6*K,7.8*K,'Tropopause '+NUM.trS+(EN?' (subtropical)':' (subtropisch)'),2);
-  const s=JS[60];addLabel('Tropopausenbruch',[s.x,tropo(s.x,s.z)+1.6,s.z],'tropo','tropo',2);
+  const s=JS[60];addLabel('Tropopausenbruch',[s.x,tropo(s.x,s.z)+1.6,s.z],'tropo','tropo',2).an='l';
   addLabel('Stratosphäre',[7*K,13.4,-5.5*K],'tropo','tropo',2).nosec=1;
   addLabel('Troposphäre',[7*K,6.2,-5.5*K],'tropo','tropo',2).nosec=1;
 }
@@ -414,7 +414,10 @@ const WFA=(()=>{const l=plen(WFd),a=along(WFd,l*0.78),b=along(WFd,l*0.78-0.6),c=
 const WFC=WFA.x*WFA.e[0]+WFA.z*WFA.e[1];
 SECM.wf=WFA.e;const secDef=m=>m==='ns'?0:m==='we'?FX:m==='wf'?WFC:0;
 function secDrawEU(){
-  const on=sec.mode!=='off';pan.visible=on;L.secp.on=on;placeScale();if(!on)return;
+  const on=sec.mode!=='off';pan.visible=on;L.secp.on=on;placeScale();
+  /* in a section the Cb line label sits where the cut crosses the cold front, just behind the cut */
+  if(CBL){CBL.p.copy(CBL.p0);if(on){const c0=sec.c-0.6;let q=null,dq=null;for(let s=0.5;s<lcF-0.4;s+=0.05){const a=along(CFd,s),d=a.x*sec.e[0]+a.z*sec.e[1]-c0;if(dq!=null&&d*dq<=0){q=a;break;}dq=d;}if(q)CBL.p.set(q.x,9.6,q.z);}}
+  if(!on)return;
   const S=secSeg(),{e,r}=S,len=S.s1-S.s0,W=SPW,Hc=SPH,dy=14/Hc,img=sctx.createImageData(W,Hc),px=img.data,cols=[],showJ=L.jet.on,showT=L.tropo.on,showF=L.fzl.on;let iz=-1,bz=0;
   pan.scale.x=len;pan.rotation.y=Math.atan2(-r[1],r[0]);{const sm=(S.s0+S.s1)/2;pan.position.set(S.ox+sm*r[0]-e[0]*0.003,7,S.oz+sm*r[1]-e[1]*0.003);}
   for(let i=0;i<W;i++){const u=(i+0.5)/W,sv=S.s0+len*u,x=S.ox+sv*r[0],z=S.oz+sv*r[1],h=Math.max(0,H(x,z)),w=pinfo(x,z,WFd),c=pinfo(x,z,CFd);

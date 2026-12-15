@@ -1372,8 +1372,9 @@ function updLabels(){
   for(const o of list){
     if(!o.vis){o.el.style.display='';o.vis=true;}
     if(!o.w){o.w=o.el.offsetWidth;o.h=o.el.offsetHeight;}
-    const x=clamp(o.an==='l'?o.sx+4:o.sx-o.w/2,4,W-o.w-4),y=o.an==='l'?o.sy-o.h/2:o.an==='b'?o.sy+4:o.sy-o.h-4;
-    /* a label that would stick out above or below the stage is hidden rather than cut */
+    const x=clamp(o.an==='l'?o.sx+4:o.sx-o.w/2,4,W-o.w-4);let y=o.an==='l'?o.sy-o.h/2:o.an==='b'?o.sy+4:o.sy-o.h-4;
+    /* a label that would stick out above or below the stage moves to the other side of its point; if it still does not fit, it is hidden rather than cut */
+    if(y<2)y=o.an==='l'?2:o.sy+4;else if(y+o.h>Hh-2)y=o.an==='l'?Hh-2-o.h:o.sy-o.h-4;
     let hit=y<2||y+o.h>Hh-2;if(!hit)for(const q of placed)if(x<q[2]+3&&x+o.w>q[0]-3&&y<q[3]+2&&y+o.h>q[1]-2){hit=true;break;}
     if(hit){o.el.style.display='none';o.vis=false;continue;}
     placed.push([x,y,x+o.w,y+o.h]);o.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
