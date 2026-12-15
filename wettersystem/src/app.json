@@ -1,0 +1,34 @@
+{
+ "id": "wettersystem",
+ "store": "wetter3d-v1",
+ "title": "Pressure Systems, Fronts & Weather Hazards",
+ "h1": "Pressure Systems, Fronts &amp; Weather Hazards",
+ "sub": "Aviation weather over Western Europe and the Alps · heights exaggerated 50× · not to scale",
+ "chip": "050 Meteorology",
+ "canvas": "Model of the weather system",
+ "search": "Interaktives 3D-Modell eines Wettersystems für die Fliegerei: Tief, Hoch, Warm-, Kalt- und Okklusionsfront, Gewitter, Föhn, Jetstream mit CAT, Tropopause und Nullgradgrenze über Westeuropa und den Alpen. Man dreht, zoomt und schneidet die Szene auf, folgt Lektionen mit Quiz und liest Gefahren, Faustregeln und Codes aus METAR, TAF und SIGMET. Sieht aus wie ein Relief-Diorama mit Volumenwolken und Beschriftungen. Verlinkt die eigenen Apps zu Föhn, Bise, Mistral, Bora, Scirocco, Hurrikan, Monsun, Superzelle und Polartief. Auch: Flugwetter-Lernmodell, ATPL-Meteorologie.",
+ "name": [
+  "Wettersystem",
+  "Weather system"
+ ],
+ "line": [
+  "Tief, Hoch, Fronten, Gewitter, Jet und Vereisung",
+  "Lows, highs, fronts, thunderstorms, jet and icing"
+ ],
+ "color": "#0b5fd0",
+ "anim": [
+  "Wind, Jetstream, Föhnströmung, Auf- und Abwinde, Blitze",
+  "Wind, jet stream, foehn flow, updraughts and downdraughts, lightning"
+ ],
+ "src": "Lernmodell mit einer erfundenen, typischen Wetterlage. Ersetzt kein offizielles Flugwetter-Briefing.<br>Quellen: <a href=\"https://acct.metoffice.gov.uk/binaries/content/assets/metofficegovuk/pdf/services/transport/aviation/sigwx-interpretation-guide.pdf\">WAFC SIGWX Interpretation Guide (Met Office)</a>, <a href=\"https://www.meteoschweiz.admin.ch/dam/jcr:b72541fe-015d-4da5-bb4f-3f0dae842034/MCH_Flugwetterinfo_D_Web-2023.pdf\">MeteoSchweiz Flugwetter-Info</a>, <a href=\"https://www.meteoblue.com/en/blog/article/show/40350_Weather\">meteoblue: Föhn</a>, FAA Advisory Circular 00-24C (Gewitter).",
+ "moved": {
+  "hur": "hurrikan",
+  "hurrikan": "hurrikan",
+  "mon": "monsun",
+  "monsun": "monsun",
+  "sup": "superzelle",
+  "superzelle": "superzelle",
+  "pol": "polartief",
+  "polartief": "polartief"
+ }
+}

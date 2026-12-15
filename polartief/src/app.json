@@ -1,0 +1,26 @@
+{
+ "id": "polartief",
+ "title": "Polar Lows & Arctic Cold-Air Outbreaks",
+ "h1": "Polar Lows &amp; Arctic Outbreaks",
+ "sub": "A polar low over the Barents Sea in 36 hours, Arctic map with sea ice and polar low regions through the year · heights exaggerated · not to scale",
+ "chip": "050 Meteorology",
+ "canvas": "Model of a polar low over the Barents Sea",
+ "search": "Interaktives 3D-Modell eines Polartiefs für die Fliegerei: 36 Stunden über der Barentssee, vom Kaltluftausbruch mit Seerauch, Wolkenstrassen und offenen Zellen über Komma-Wolke und Auge bis zum Landfall in Troms, mit METAR von sieben Flugplätzen in Nordnorwegen. Arktiskarte durchs Jahr: Meereis 1991–2020 mit mittlerer Eiskante, Meerestemperatur, Nordatlantikstrom und Norwegenstrom, Gebiete und Saison der Polartiefe (Europäisches Nordmeer, Barentssee, Irmingersee, Labradorsee, Beringmeer, Golf von Alaska, Ochotskisches Meer, Japanisches Meer), Kaltluftausbrüche und Wintermonsun, typische Zugbahnen. Echte Küsten, Schnitte, Lektionen mit Quiz für die ATPL-Theorie (050 07 03, 050 09): Kaltluftausbruch, Polartiefe in der Arktis, Fliegen bei Polartiefen. Auch: Polar Low, arktischer Hurrikan, Cold-Air Outbreak, Sea Ice.",
+ "name": [
+  "Polartief",
+  "Polar low"
+ ],
+ "line": [
+  "Kaltluftausbruch, Polartief und Landfall, Arktiskarte mit Meereis",
+  "Cold-air outbreak, polar low and landfall, Arctic map with sea ice"
+ ],
+ "color": "#1e6a96",
+ "anim": [
+  "Wind, Schneeschauer, Blitze",
+  "Wind, snow showers, lightning"
+ ],
+ "src": "Lernmodell eines idealisierten Polartiefs. Ersetzt keine Warnung und kein Flugwetter-Briefing.<br>Quellen: European Polar Low Working Group, Rasmussen und Turner (2003): Polar Lows, <a href=\"https://www.eumetrain.org/\">EUMETrain</a>, MET Norway, <a href=\"https://wcd.copernicus.org/articles/3/483/2022/\">Stoll et al. (2022): globale Klimatologie der Polartiefe 1979–2020</a>, Noer et al. (2011): Polartiefe im Europäischen Nordmeer. Arktiskarte: Meereis NOAA/NSIDC Climate Data Record G02202 v4 (1991–2020), Meerestemperatur NOAA OISST v2.1 (1991–2018), Relief AWS Terrain Tiles, Küsten Natural Earth; Gebiete, Kaltluftausbrüche, Zugbahnen und Strömungen schematisch. Die METAR sind aus dem Modell berechnet.",
+ "teile": [
+  "55-lokal"
+ ]
+}

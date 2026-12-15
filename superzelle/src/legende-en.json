@@ -1,0 +1,19 @@
+{
+ "ISA-Standardatmosphäre": "ISA standard atmosphere",
+ "Fläche": "Level",
+ "Höhe": "Altitude",
+ "Druck": "Pressure",
+ "Temperatur": "Temperature",
+ "Lernmodell eines idealisierten Hurrikans. Ersetzt keine Warnung und kein Flugwetter-Briefing.": "Learning model of an idealised hurricane. It does not replace a warning or an aviation weather briefing.",
+ "Lernmodell nach den Normaldaten des India Meteorological Department. Ersetzt kein Flugwetter-Briefing.": "Learning model based on the normals of the India Meteorological Department. It does not replace an aviation weather briefing.",
+ "Lernmodell einer idealisierten Superzelle nach Lemon und Doswell. Ersetzt kein Flugwetter-Briefing.": "Learning model of an idealised supercell after Lemon and Doswell. It does not replace an aviation weather briefing.",
+ "Lernmodell eines idealisierten Polartiefs. Ersetzt keine Warnung und kein Flugwetter-Briefing.": "Learning model of an idealised polar low. It does not replace a warning or an aviation weather briefing.",
+ "Quellen:": "Sources:",
+ ", WMO Tropical Cyclone Programme.": ", WMO Tropical Cyclone Programme.",
+ ", WMO, Lernziele EASA 050 08 02.": ", WMO, EASA learning objectives 050 08 02.",
+ ", FAA Advisory Circular 00-24C (Gewitter), Lernziele EASA 050 09 04 und 050 09 05.": ", FAA Advisory Circular 00-24C (thunderstorms), EASA learning objectives 050 09 04 and 050 09 05.",
+ "European Polar Low Working Group, Rasmussen und Turner (2003): Polar Lows,": "European Polar Low Working Group, Rasmussen and Turner (2003): Polar Lows,",
+ ", MET Norway.": ", MET Norway.",
+ "Lernmodell einer idealisierten Superzelle nach Lemon und Doswell und eines Microbursts nach Oseguera und Bowles. Ersetzt kein Flugwetter-Briefing.": "Learning model of an idealised supercell after Lemon and Doswell and of a microburst after Oseguera and Bowles. It does not replace an aviation weather briefing.",
+ ", FAA Advisory Circular 00-24C (Gewitter) und 00-54 (Windscherung), Oseguera und Bowles (1988): NASA TM-100632, SKYbrary (Windscherung), Lernziele EASA 050 09 03, 050 09 04 und 050 09 05.": ", FAA Advisory Circulars 00-24C (thunderstorms) and 00-54 (wind shear), Oseguera and Bowles (1988): NASA TM-100632, SKYbrary (wind shear), EASA learning objectives 050 09 03, 050 09 04 and 050 09 05."
+}
