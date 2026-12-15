@@ -50,16 +50,16 @@ function applyCut() {
 }
 
 /* ---------- Systemliste ---------- */
-const CAT_ORDER = ['Struktur', 'Flugsteuerung', 'Fahrwerk', 'Triebwerke', 'Systeme', 'Kabine und Fracht', 'Avionik und Licht'];
+const CAT_ORDER = ['Structure', 'Flight controls', 'Landing gear', 'Engines', 'Systems', 'Cabin and cargo', 'Avionics and lights'];
 const listEl = $('list'), infoEl = $('info');
 const ICON_GHOST = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>';
 CAT_ORDER.forEach(cat => {
   const ids = comps.filter(c => c.cat === cat); if (!ids.length) return;
-  const h = document.createElement('div'); h.className = 'grp-h'; h.innerHTML = '<h3>' + esc(cat) + '</h3><button type="button" data-cat="' + esc(cat) + '">alle ein/aus</button>'; listEl.appendChild(h);
+  const h = document.createElement('div'); h.className = 'grp-h'; h.innerHTML = '<h3>' + esc(cat) + '</h3><button type="button" data-cat="' + esc(cat) + '">all on/off</button>'; listEl.appendChild(h);
   const ul = document.createElement('ul');
   ids.forEach(c => {
     const li = document.createElement('li'); li.className = 'row'; li.dataset.id = c.id;
-    li.innerHTML = '<input type="checkbox" aria-label="' + esc(c.name) + ' anzeigen"><button type="button" class="nm"><i class="sw" style="background:' + hex(c.color) + '"></i><span>' + esc(c.name) + '</span><small>' + esc(c.ata) + '</small></button><button type="button" class="gh" aria-pressed="false" aria-label="' + esc(c.name) + ' durchsichtig" title="Durchsichtig">' + ICON_GHOST + '</button>';
+    li.innerHTML = '<input type="checkbox" aria-label="' + esc(c.name) + ' show"><button type="button" class="nm"><i class="sw" style="background:' + hex(c.color) + '"></i><span>' + esc(c.name) + '</span><small>' + esc(c.ata) + '</small></button><button type="button" class="gh" aria-pressed="false" aria-label="' + esc(c.name) + ' transparent" title="Transparent">' + ICON_GHOST + '</button>';
     ul.appendChild(li); c.row = li; c.chk = li.firstChild; c.ghBtn = li.lastChild;
   });
   listEl.appendChild(ul);
@@ -80,15 +80,15 @@ const CTRL = ['vorfluegel', 'klappen', 'querruder', 'spoiler', 'hoehenruder', 's
 const SYS = ['kraftstoff', 'hyd_g', 'hyd_b', 'hyd_y', 'elektrik', 'zapfluft', 'klima', 'apu', 'wasser', 'sauerstoff', 'brandschutz', 'eisschutz', 'rechner'];
 const GEARS = ['hauptfahrwerk', 'bugfahrwerk'], ENGS = ['triebwerk', 'anbau', 'pylone'];
 const PRESETS = [
-  { id: 'aussen', name: 'Aussen', vis: without(ALL, ['struktur', 'fluegelstruktur'].concat(SYS)).concat(['apu']), ghost: [], cut: 'aus', view: 'home' },
-  { id: 'roentgen', name: 'Röntgen', vis: without(ALL, ['struktur', 'fluegelstruktur', 'kabine']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'struktur', name: 'Struktur', vis: ['rumpf', 'struktur', 'fluegelstruktur', 'fluegel', 'sharklet', 'hoehenleitwerk', 'seitenleitwerk', 'verkleidung', 'gondel'].concat(CTRL, GEARS, ENGS), ghost: ['rumpf', 'fluegel', 'sharklet', 'hoehenleitwerk', 'seitenleitwerk', 'verkleidung'], cut: 'aus', view: 'home' },
-  { id: 'systeme', name: 'Alle Systeme', vis: SKINS.concat(CTRL, GEARS, ENGS, SYS, ['sensoren', 'licht']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'hydraulik', name: 'Hydraulik', vis: SKINS.concat(CTRL, GEARS, ['triebwerk', 'pylone', 'hyd_g', 'hyd_b', 'hyd_y']), ghost: SKINS, cut: 'aus', view: 'top' },
-  { id: 'kraftstoff', name: 'Kraftstoff', vis: SKINS.concat(['triebwerk', 'pylone', 'kraftstoff', 'apu']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'luft', name: 'Luft und Klima', vis: SKINS.concat(['triebwerk', 'pylone', 'zapfluft', 'klima', 'apu']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'kabine', name: 'Kabine', vis: without(ALL, ['struktur', 'fluegelstruktur'].concat(SYS)).concat(['apu']), ghost: [], cut: 'oben', view: 'top' },
-  { id: 'triebwerk', name: 'Triebwerke frei', vis: without(ALL, ['struktur', 'fluegelstruktur', 'gondel'].concat(SYS)).concat(['apu']), ghost: [], cut: 'aus', view: 'eng' }
+  { id: 'aussen', name: 'Exterior', vis: without(ALL, ['struktur', 'fluegelstruktur'].concat(SYS)).concat(['apu']), ghost: [], cut: 'aus', view: 'home' },
+  { id: 'roentgen', name: 'X-ray', vis: without(ALL, ['struktur', 'fluegelstruktur', 'kabine']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'struktur', name: 'Structure', vis: ['rumpf', 'struktur', 'fluegelstruktur', 'fluegel', 'sharklet', 'hoehenleitwerk', 'seitenleitwerk', 'verkleidung', 'gondel'].concat(CTRL, GEARS, ENGS), ghost: ['rumpf', 'fluegel', 'sharklet', 'hoehenleitwerk', 'seitenleitwerk', 'verkleidung'], cut: 'aus', view: 'home' },
+  { id: 'systeme', name: 'All systems', vis: SKINS.concat(CTRL, GEARS, ENGS, SYS, ['sensoren', 'licht']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'hydraulik', name: 'Hydraulics', vis: SKINS.concat(CTRL, GEARS, ['triebwerk', 'pylone', 'hyd_g', 'hyd_b', 'hyd_y']), ghost: SKINS, cut: 'aus', view: 'top' },
+  { id: 'kraftstoff', name: 'Fuel', vis: SKINS.concat(['triebwerk', 'pylone', 'kraftstoff', 'apu']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'luft', name: 'Air and air conditioning', vis: SKINS.concat(['triebwerk', 'pylone', 'zapfluft', 'klima', 'apu']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'kabine', name: 'Cabin', vis: without(ALL, ['struktur', 'fluegelstruktur'].concat(SYS)).concat(['apu']), ghost: [], cut: 'oben', view: 'top' },
+  { id: 'triebwerk', name: 'Engines exposed', vis: without(ALL, ['struktur', 'fluegelstruktur', 'gondel'].concat(SYS)).concat(['apu']), ghost: [], cut: 'aus', view: 'eng' }
 ];
 const presetEl = $('presets');
 PRESETS.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.dataset.p = p.id; presetEl.appendChild(b); p.btn = b; });
@@ -158,21 +158,21 @@ function focusComp(c) {
 }
 
 /* ---------- Infokarte ---------- */
-const INTRO = '<div class="ih"><h2>Bauteil wählen</h2></div><p class="txt" style="margin-top:8px">' + (TOUCH ? 'Ein Tipp' : 'Ein Klick') + ' auf ein Bauteil im Modell oder in der Liste zeigt Aufgabe, Kenndaten und Bestandteile. Mit dem Häkchen blendet man ein System ein oder aus, der Halbkreis macht es durchsichtig.</p>';
+const INTRO = '<div class="ih"><h2>Choose a part</h2></div><p class="txt" style="margin-top:8px">' + (TOUCH ? 'A tap' : 'A click') + ' on a part in the model or in the list shows its function, data and components. The tick box shows or hides a system, the half circle makes it transparent.</p>';
 const FLOWHINT = { kraftstoff: 'fuel', hyd_g: 'hyd_g', hyd_b: 'hyd_b', hyd_y: 'hyd_y', elektrik: 'elec', zapfluft: 'bleed', klima: 'pack', wasser: 'water', sauerstoff: 'oxy', brandschutz: 'fire', eisschutz: 'wai' };
 function renderInfo() {
   const c = S.sel;
   infoEl.hidden = !c && !PHONE.matches;
   if (!c) { infoEl.innerHTML = INTRO; return; }
-  infoEl.innerHTML = '<div class="ih"><h2>' + esc(c.name) + '</h2><button type="button" data-act="close" aria-label="Schliessen" title="Schliessen">✕</button></div>' +
+  infoEl.innerHTML = '<div class="ih"><h2>' + esc(c.name) + '</h2><button type="button" data-act="close" aria-label="Close" title="Close">✕</button></div>' +
     '<p class="meta"><span>ATA ' + esc(c.ata) + '</span><span>' + esc(c.cat) + '</span></p>' +
-    (S.hit ? '<p class="hit">Angeklickt: ' + esc(S.hit) + '</p>' : '') +
+    (S.hit ? '<p class="hit">Clicked: ' + esc(S.hit) + '</p>' : '') +
     (FLOWHINT[c.id] ? '<p class="live" id="liveStat"></p>' : '') + '<p class="txt">' + esc(c.text) + '</p>' +
     (c.facts.length ? '<dl class="facts">' + c.facts.map(f => '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>').join('') + '</dl>' : '') +
-    (c.parts.length ? '<h3>Bestandteile</h3><ul class="parts">' + c.parts.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') +
-    '<div class="acts"><button type="button" class="btn" data-act="focus">Heranfahren</button><button type="button" class="btn" data-act="iso">Nur dies zeigen</button>' +
-    '<button type="button" class="btn" data-act="ghost" aria-pressed="' + c.ghost + '">' + (c.ghost ? 'Deckend zeigen' : 'Durchsichtig') + '</button><button type="button" class="btn" data-act="hide">' + (c.vis ? 'Ausblenden' : 'Einblenden') + '</button></div>' +
-    (c.engine && ENG_URL ? '<p class="src">Das Triebwerk stammt aus dem Schnittmodell <a href="' + ENG_URL + '" target="_blank" rel="noopener">LEAP-1A Triebwerk 3D</a>; dort lassen sich alle Baugruppen einzeln aufschneiden.</p>' : '');
+    (c.parts.length ? '<h3>Components</h3><ul class="parts">' + c.parts.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') +
+    '<div class="acts"><button type="button" class="btn" data-act="focus">Fly to</button><button type="button" class="btn" data-act="iso">Show only this</button>' +
+    '<button type="button" class="btn" data-act="ghost" aria-pressed="' + c.ghost + '">' + (c.ghost ? 'Show opaque' : 'Transparent') + '</button><button type="button" class="btn" data-act="hide">' + (c.vis ? 'Hide' : 'Show') + '</button></div>' +
+    (c.engine && ENG_URL ? '<p class="src">The engine comes from the cutaway model <a href="' + ENG_URL + '" target="_blank" rel="noopener">LEAP-1A engine 3D</a>; there every module can be cut open on its own.</p>' : '');
   infoEl.scrollTop = 0; lastLive = ''; syncLive(true);
 }
 infoEl.addEventListener('click', e => {
@@ -375,17 +375,17 @@ $('thsS').addEventListener('input', e => { A.thsCmd = e.target.value / 10; anyCm
 $('fuelS').addEventListener('input', e => { A.fuel = +e.target.value; FUEL.plane.constant = lerp(-1.80, 0.05, A.fuel / 100); shadowDirty = true; anyCmd(); });
 [['rollS', 'rollCmd'], ['pitchS', 'pitchCmd'], ['yawS', 'yawCmd']].forEach(q => $(q[0]).addEventListener('input', e => { A[q[1]] = e.target.value / 100; anyCmd(); }));
 $('ctrNeutral').addEventListener('click', () => { A.rollCmd = A.pitchCmd = A.yawCmd = 0; anyCmd(); });
-const thrName = t => t < 0.02 ? 'IDLE' : t < 0.6 ? 'Teil' : t < 0.8 ? 'Steigflug' : t < 0.97 ? 'MCT' : 'Startschub';
+const thrName = t => t < 0.02 ? 'IDLE' : t < 0.6 ? 'Part' : t < 0.8 ? 'Climb' : t < 0.97 ? 'MCT' : 'Take-off thrust';
 function syncCtl() {
   document.querySelectorAll('#phases button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === phase));
   document.querySelectorAll('#flapSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === A.conf));
   document.querySelectorAll('#engBtns [data-e]').forEach(b => b.setAttribute('aria-pressed', !!A.eng[+b.dataset.e]));
   const sv = { apu: A.apu, ext: A.ext, yelec: A.yelec, rat: A.ratCmd };
   document.querySelectorAll('#sysBtns [data-s]').forEach(b => b.setAttribute('aria-pressed', !!sv[b.dataset.s]));
-  ctl.gear.textContent = A.gearCmd ? 'Fahrwerk einfahren' : 'Fahrwerk ausfahren';
-  ctl.door.textContent = A.doorCmd ? 'Türen schliessen' : 'Türen öffnen'; ctl.door.setAttribute('aria-pressed', !!A.doorCmd);
-  ctl.gs.setAttribute('aria-pressed', !!A.gsCmd); ctl.gs.textContent = A.gsCmd ? 'Bodenspoiler einfahren' : 'Bodenspoiler ausfahren';
-  ctl.rev.setAttribute('aria-pressed', !!A.revCmd); ctl.light.setAttribute('aria-pressed', A.lights); ctl.light.textContent = A.lights ? 'Licht aus' : 'Licht ein';
+  ctl.gear.textContent = A.gearCmd ? 'Retract gear' : 'Extend gear';
+  ctl.door.textContent = A.doorCmd ? 'Close doors' : 'Open doors'; ctl.door.setAttribute('aria-pressed', !!A.doorCmd);
+  ctl.gs.setAttribute('aria-pressed', !!A.gsCmd); ctl.gs.textContent = A.gsCmd ? 'Retract ground spoilers' : 'Extend ground spoilers';
+  ctl.rev.setAttribute('aria-pressed', !!A.revCmd); ctl.light.setAttribute('aria-pressed', A.lights); ctl.light.textContent = A.lights ? 'Lights off' : 'Lights on';
   ctl.radar.setAttribute('aria-pressed', A.radar);
   $('sbS').value = Math.round(A.sbCmd * 100); $('sbOut').textContent = Math.round(A.sbCmd * 100) + ' %';
   $('thrS').value = Math.round(A.thr * 100); $('thrOut').textContent = A.revCmd ? 'REV' : thrName(A.thr);
@@ -396,13 +396,13 @@ function syncCtl() {
 }
 let lastLive = '';
 function syncLive(force) {
-  const g = A.gear >= 0.999 ? 'ausgefahren' : A.gear <= 0.001 ? 'eingefahren' : A.gearCmd ? 'fährt aus …' : 'fährt ein …';
-  const f = CONF[A.conf][2] + (A.conf ? ' | ' + Math.round(A.flap) + '°' : '') + (A.slat > 24.9 ? ' | VK aus' : A.slat > 0.1 ? ' | VK fährt' : '');
+  const g = A.gear >= 0.999 ? 'down' : A.gear <= 0.001 ? 'up' : A.gearCmd ? 'extending …' : 'retracting …';
+  const f = CONF[A.conf][2] + (A.conf ? ' | ' + Math.round(A.flap) + '°' : '') + (A.slat > 24.9 ? ' | LE retracted' : A.slat > 0.1 ? ' | LE moving' : '');
   const n = 'N1 ' + Math.round(A.n1[0] * 100) + ' | ' + Math.round(A.n1[1] * 100) + ' %';
-  const src = [run(0) || run(1) ? 'Triebwerke' : '', A.apuN > 0.95 ? 'APU' : A.apu ? 'APU startet' : '', A.ext ? 'Bodenstrom' : ''].filter(Boolean);
-  const sys = src.length ? src.join(', ') : 'nur Batterie';
+  const src = [run(0) || run(1) ? 'Engines' : '', A.apuN > 0.95 ? 'APU' : A.apu ? 'APU starting' : '', A.ext ? 'External power' : ''].filter(Boolean);
+  const sys = src.length ? src.join(', ') : 'battery only';
   const hp = A.hp.map(p => Math.round(p / 50) * 50);
-  const chips = [['Positionslichter', A.lights], ['Strobe', A.lights], ['Beacon', A.lights || A.eng[0] || A.eng[1]], ['Landelicht', A.lights], ['Schubumkehr', A.rev > 0.5], ['Bodenspoiler', A.gs > 0.5]];
+  const chips = [['Navigation lights', A.lights], ['Strobe', A.lights], ['Beacon', A.lights || A.eng[0] || A.eng[1]], ['Landing light', A.lights], ['Thrust reverser', A.rev > 0.5], ['Ground spoilers', A.gs > 0.5]];
   const live = S.sel && FLOWHINT[S.sel.id] ? liveText(S.sel.id, hp) : '';
   const dl = S.mode === 'sys' && S.doc ? sysLive(S.doc) : '';
   const key = g + f + n + sys + hp.join() + A.ptu + chips.map(x => x[1] ? 1 : 0).join('') + live + dl;
@@ -416,21 +416,21 @@ function syncLive(force) {
 }
 function liveText(id, hp) {
   const on = FS[FLOWHINT[id]];
-  if (id.indexOf('hyd_') === 0) { const i = ['hyd_g', 'hyd_b', 'hyd_y'].indexOf(id), src = i === 0 ? [run(0) ? 'Triebwerkspumpe 1' : '', run(1) ? 'Triebwerkspumpe 2' : ''].filter(Boolean).join(' und ') : i === 1 ? (hp[1] > 1500 ? 'zwei Elektropumpen' : '') : (hp[2] > 1500 ? 'Standby-Elektropumpe' : '');
-    return 'Jetzt: ' + hp[i] + ' psi' + (src ? ', Quelle ' + src : i === 0 ? ', drucklos. System A hat nur Triebwerkspumpen: ein Triebwerk starten.' : i === 1 ? ', drucklos. B-Pumpen unter Bedienung › Systeme einschalten (braucht Strom).' : ', drucklos. Standby-Pumpe unter Bedienung › Systeme einschalten.'); }
-  if (id === 'kraftstoff') return 'Jetzt: ' + Math.round(A.fuel) + ' % Füllung, ' + (on ? 'Pumpen fördern zu ' + [run(0) || A.eng[0] ? 'Triebwerk 1' : '', run(1) || A.eng[1] ? 'Triebwerk 2' : '', A.apuN > 0.1 ? 'APU' : ''].filter(Boolean).join(', ') : 'kein Verbraucher in Betrieb') + '.';
-  if (id === 'elektrik') return on ? 'Jetzt: Netz versorgt über ' + [run(0) ? 'Generator 1 (CSD)' : '', run(1) ? 'Generator 2 (CSD)' : '', A.apuN > 0.95 ? 'APU-Generator' : '', A.ext ? 'Bodenstrom' : ''].filter(Boolean).join(', ') + '.' : 'Jetzt: nur Batterie. APU oder Bodenstrom unter Bedienung › Systeme einschalten.';
-  if (id === 'zapfluft' || id === 'klima') return on ? 'Jetzt: Zapfluft von ' + [run(0) ? 'Triebwerk 1' : '', run(1) ? 'Triebwerk 2' : '', A.apuN > 0.95 && !(run(0) || run(1)) ? 'der APU' : ''].filter(Boolean).join(', ') + (id === 'klima' ? '; beide Klimaaggregate laufen.' : '.') : 'Jetzt: keine Zapfluft. APU oder ein Triebwerk starten.';
-  return 'Die Streifen zeigen den Weg des Mediums, solange das System ausgewählt ist.';
+  if (id.indexOf('hyd_') === 0) { const i = ['hyd_g', 'hyd_b', 'hyd_y'].indexOf(id), src = i === 0 ? [run(0) ? 'Engine-driven pump 1' : '', run(1) ? 'Engine-driven pump 2' : ''].filter(Boolean).join(' und ') : i === 1 ? (hp[1] > 1500 ? 'two electric pumps' : '') : (hp[2] > 1500 ? 'Standby electric pump' : '');
+    return 'Now: ' + hp[i] + ' psi' + (src ? ', source ' + src : i === 0 ? ', unpressurised. System A only has engine pumps: start an engine.' : i === 1 ? ', unpressurised. Switch on the B pumps under Controls › Systems (needs electricity).' : ', unpressurised. Switch on the standby pump under Controls › Systems.'); }
+  if (id === 'kraftstoff') return 'Now: ' + Math.round(A.fuel) + ' % full, ' + (on ? 'pumps feed ' + [run(0) || A.eng[0] ? 'engine 1' : '', run(1) || A.eng[1] ? 'engine 2' : '', A.apuN > 0.1 ? 'APU' : ''].filter(Boolean).join(', ') : 'no user in operation') + '.';
+  if (id === 'elektrik') return on ? 'Now: network supplied by ' + [run(0) ? 'Generator 1 (CSD)' : '', run(1) ? 'Generator 2 (CSD)' : '', A.apuN > 0.95 ? 'APU generator' : '', A.ext ? 'External power' : ''].filter(Boolean).join(', ') + '.' : 'Now: battery only. Switch on the APU or external power under Controls › Systems.';
+  if (id === 'zapfluft' || id === 'klima') return on ? 'Now: bleed air from ' + [run(0) ? 'engine 1' : '', run(1) ? 'engine 2' : '', A.apuN > 0.95 && !(run(0) || run(1)) ? 'the APU' : ''].filter(Boolean).join(', ') + (id === 'klima' ? '; both packs running.' : '.') : 'Now: no bleed air. Start the APU or an engine.';
+  return 'The stripes show the path of the medium while the system is selected.';
 }
 /* Legende der sichtbaren Systeme mit Strömungszustand */
-const LEG = [['kraftstoff', 'fuel', 'Kraftstoff'], ['hyd_g', 'hyd_g', 'Hydraulik A'], ['hyd_b', 'hyd_b', 'Hydraulik B'], ['hyd_y', 'hyd_y', 'Standby-Hydraulik'], ['elektrik', 'elec', 'Elektrik'], ['zapfluft', 'bleed', 'Zapfluft'], ['klima', 'pack', 'Klimaluft'], ['eisschutz', 'wai', 'Flügel-Enteisung']];
+const LEG = [['kraftstoff', 'fuel', 'Fuel'], ['hyd_g', 'hyd_g', 'Hydraulics A'], ['hyd_b', 'hyd_b', 'Hydraulics B'], ['hyd_y', 'hyd_y', 'Standby hydraulics'], ['elektrik', 'elec', 'Electrics'], ['zapfluft', 'bleed', 'Bleed air'], ['klima', 'pack', 'Conditioned air'], ['eisschutz', 'wai', 'Wing anti-ice']];
 let legKey = '';
 function syncLegend() {
   const rows = LEG.filter(l => byId[l[0]].vis && !byId[l[0]].ghost);
   const key = rows.map(l => l[0] + (FS[l[1]] ? 1 : 0)).join();
   if (key === legKey) return; legKey = key;
-  $('legend').innerHTML = rows.length >= 2 || (rows.length && S.preset !== 'aussen') ? rows.map(l => '<span class="' + (FS[l[1]] ? '' : 'off') + '" style="--c:' + hex(byId[l[0]].color) + '"><i></i>' + l[2] + ' <em>' + (FS[l[1]] ? 'fliesst' : 'steht') + '</em></span>').join('') : '';
+  $('legend').innerHTML = rows.length >= 2 || (rows.length && S.preset !== 'aussen') ? rows.map(l => '<span class="' + (FS[l[1]] ? '' : 'off') + '" style="--c:' + hex(byId[l[0]].color) + '"><i></i>' + l[2] + ' <em>' + (FS[l[1]] ? 'flowing' : 'stopped') + '</em></span>').join('') : '';
 }
 
 /* ---------- Beschriftung ---------- */
