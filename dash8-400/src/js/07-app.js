@@ -49,16 +49,16 @@ function applyCut() {
 }
 
 /* ---------- Systemliste ---------- */
-const CAT_ORDER = ['Struktur', 'Flugsteuerung', 'Fahrwerk', 'Triebwerke', 'Systeme', 'Kabine und Cockpit', 'Avionik und Licht'];
+const CAT_ORDER = ['Structure', 'Flight controls', 'Landing gear', 'Engines', 'Systems', 'Cabin and cockpit', 'Avionics and lights'];
 const listEl = $('list'), infoEl = $('info');
 const ICON_GHOST = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>';
 CAT_ORDER.forEach(cat => {
   const ids = comps.filter(c => c.cat === cat); if (!ids.length) return;
-  const h = document.createElement('div'); h.className = 'grp-h'; h.innerHTML = '<h3>' + esc(cat) + '</h3><button type="button" data-cat="' + esc(cat) + '">alle ein/aus</button>'; listEl.appendChild(h);
+  const h = document.createElement('div'); h.className = 'grp-h'; h.innerHTML = '<h3>' + esc(cat) + '</h3><button type="button" data-cat="' + esc(cat) + '">all on/off</button>'; listEl.appendChild(h);
   const ul = document.createElement('ul');
   ids.forEach(c => {
     const li = document.createElement('li'); li.className = 'row'; li.dataset.id = c.id;
-    li.innerHTML = '<input type="checkbox" aria-label="' + esc(c.name) + ' anzeigen"><button type="button" class="nm"><i class="sw" style="background:' + hex(c.color) + '"></i><span>' + esc(c.name) + '</span><small>' + esc(c.ata) + '</small></button><button type="button" class="gh" aria-pressed="false" aria-label="' + esc(c.name) + ' durchsichtig" title="Durchsichtig">' + ICON_GHOST + '</button>';
+    li.innerHTML = '<input type="checkbox" aria-label="' + esc(c.name) + ' show"><button type="button" class="nm"><i class="sw" style="background:' + hex(c.color) + '"></i><span>' + esc(c.name) + '</span><small>' + esc(c.ata) + '</small></button><button type="button" class="gh" aria-pressed="false" aria-label="' + esc(c.name) + ' transparent" title="Transparent">' + ICON_GHOST + '</button>';
     ul.appendChild(li); c.row = li; c.chk = li.firstChild; c.ghBtn = li.lastChild;
   });
   listEl.appendChild(ul);
@@ -80,15 +80,15 @@ const SYS = ['kraftstoff', 'hyd1', 'hyd2', 'hyd3', 'elektrik', 'zapfluft', 'klim
 const GEARS = ['hauptfahrwerk', 'bugfahrwerk'];
 const EXT = without(ALL, ['struktur', 'triebwerk'].concat(SYS));
 const PRESETS = [
-  { id: 'aussen', name: 'Aussen', vis: EXT, ghost: [], cut: 'aus', view: 'home' },
-  { id: 'roentgen', name: 'Röntgen', vis: without(ALL, ['struktur', 'kabine']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'struktur', name: 'Struktur', vis: SKINS.concat(CTRL, GEARS, ['struktur', 'propeller']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'systeme', name: 'Alle Systeme', vis: SKINS.concat(CTRL, GEARS, SYS, ['propeller', 'triebwerk', 'eisschutz', 'avionik', 'licht']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'hydraulik', name: 'Hydraulik', vis: SKINS.concat(CTRL, GEARS, ['propeller', 'triebwerk', 'hyd1', 'hyd2', 'hyd3']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'kraftstoff', name: 'Kraftstoff', vis: SKINS.concat(['propeller', 'triebwerk', 'kraftstoff']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'luft', name: 'Luft und Enteisung', vis: SKINS.concat(['propeller', 'triebwerk', 'zapfluft', 'klima', 'eisschutz', 'apu']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'kabine', name: 'Kabine', vis: EXT, ghost: [], cut: 'oben', view: 'top' },
-  { id: 'triebwerk', name: 'Triebwerk frei', vis: without(EXT, ['gondel']).concat(['triebwerk']), ghost: [], cut: 'aus', view: 'eng' }
+  { id: 'aussen', name: 'Exterior', vis: EXT, ghost: [], cut: 'aus', view: 'home' },
+  { id: 'roentgen', name: 'X-ray', vis: without(ALL, ['struktur', 'kabine']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'struktur', name: 'Structure', vis: SKINS.concat(CTRL, GEARS, ['struktur', 'propeller']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'systeme', name: 'All systems', vis: SKINS.concat(CTRL, GEARS, SYS, ['propeller', 'triebwerk', 'eisschutz', 'avionik', 'licht']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'hydraulik', name: 'Hydraulics', vis: SKINS.concat(CTRL, GEARS, ['propeller', 'triebwerk', 'hyd1', 'hyd2', 'hyd3']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'kraftstoff', name: 'Fuel', vis: SKINS.concat(['propeller', 'triebwerk', 'kraftstoff']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'luft', name: 'Air and de-icing', vis: SKINS.concat(['propeller', 'triebwerk', 'zapfluft', 'klima', 'eisschutz', 'apu']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'kabine', name: 'Cabin', vis: EXT, ghost: [], cut: 'oben', view: 'top' },
+  { id: 'triebwerk', name: 'Engine exposed', vis: without(EXT, ['gondel']).concat(['triebwerk']), ghost: [], cut: 'aus', view: 'eng' }
 ];
 const presetEl = $('presets');
 PRESETS.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.dataset.p = p.id; presetEl.appendChild(b); p.btn = b; });
@@ -158,20 +158,20 @@ function focusComp(c) {
 }
 
 /* ---------- Infokarte ---------- */
-const INTRO = '<div class="ih"><h2>Bauteil wählen</h2></div><p class="txt" style="margin-top:8px">' + (TOUCH ? 'Ein Tipp' : 'Ein Klick') + ' auf ein Bauteil im Modell oder in der Liste zeigt Aufgabe, Kenndaten und Bestandteile. Oben rechts wechselt der Modus zu den Systemerklärungen nach ATA und zur Turboprop-Flugphysik.</p>';
+const INTRO = '<div class="ih"><h2>Choose a part</h2></div><p class="txt" style="margin-top:8px">' + (TOUCH ? 'A tap' : 'A click') + ' on a part in the model or in the list shows its function, data and components. The tabs Systems and Flight physics lead to the system explanations by ATA and to turboprop flight physics.</p>';
 const FLOWKEY = { kraftstoff: 'fuel', hyd1: 'hyd1', hyd2: 'hyd2', hyd3: 'hyd3', elektrik: 'elec', zapfluft: 'bleed', klima: 'pack', propeller: 'prop', triebwerk: 'prop', eisschutz: 'boots' };
 function renderInfo() {
   const c = S.sel;
   infoEl.hidden = !c && !PHONE.matches;
   if (!c) { infoEl.innerHTML = INTRO; return; }
-  infoEl.innerHTML = '<div class="ih"><h2>' + esc(c.name) + '</h2><button type="button" data-act="close" aria-label="Schliessen" title="Schliessen">✕</button></div>' +
+  infoEl.innerHTML = '<div class="ih"><h2>' + esc(c.name) + '</h2><button type="button" data-act="close" aria-label="Close" title="Close">✕</button></div>' +
     '<p class="meta"><span>ATA ' + esc(c.ata) + '</span><span>' + esc(c.cat) + '</span></p>' +
-    (S.hit ? '<p class="hit">Angeklickt: ' + esc(S.hit) + '</p>' : '') +
+    (S.hit ? '<p class="hit">Clicked: ' + esc(S.hit) + '</p>' : '') +
     (FLOWKEY[c.id] ? '<p class="live" id="liveStat"></p>' : '') + '<p class="txt">' + esc(c.text) + '</p>' +
     (c.facts.length ? '<dl class="facts">' + c.facts.map(f => '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>').join('') + '</dl>' : '') +
-    (c.parts.length ? '<h3>Bestandteile</h3><ul class="parts">' + c.parts.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') +
-    '<div class="acts"><button type="button" class="btn" data-act="focus">Heranfahren</button><button type="button" class="btn" data-act="iso">Nur dies zeigen</button>' +
-    '<button type="button" class="btn" data-act="ghost" aria-pressed="' + c.ghost + '">' + (c.ghost ? 'Deckend zeigen' : 'Durchsichtig') + '</button><button type="button" class="btn" data-act="hide">' + (c.vis ? 'Ausblenden' : 'Einblenden') + '</button></div>';
+    (c.parts.length ? '<h3>Components</h3><ul class="parts">' + c.parts.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') +
+    '<div class="acts"><button type="button" class="btn" data-act="focus">Fly to</button><button type="button" class="btn" data-act="iso">Show only this</button>' +
+    '<button type="button" class="btn" data-act="ghost" aria-pressed="' + c.ghost + '">' + (c.ghost ? 'Show opaque' : 'Transparent') + '</button><button type="button" class="btn" data-act="hide">' + (c.vis ? 'Hide' : 'Show') + '</button></div>';
   infoEl.scrollTop = 0; lastLive = ''; syncLive(true);
 }
 infoEl.addEventListener('click', e => {
@@ -245,18 +245,18 @@ const plTxt = p => p < -0.05 ? 'REV ' + Math.round(-p * 100) + ' %' : p < 0.06 ?
 const CLN = ['FUEL OFF', 'START & FEATHER', 'MIN 850', 'MAX 1020'];
 function syncCtl() {
   document.querySelectorAll('#phases button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === A.phase));
-  document.querySelectorAll('#engBtns [data-e]').forEach(b => { const en = ENG[+b.dataset.e]; b.setAttribute('aria-pressed', en.on); b.textContent = 'ENG ' + (en.i + 1) + (en.on ? ' Stopp' : ' Start'); });
+  document.querySelectorAll('#engBtns [data-e]').forEach(b => { const en = ENG[+b.dataset.e]; b.setAttribute('aria-pressed', en.on); b.textContent = 'ENG ' + (en.i + 1) + (en.on ? ' Stop' : ' Take-off'); });
   $('failBtn').setAttribute('aria-pressed', A.fail);
   $('plS').value = Math.round(A.pl * 100); $('plOut').textContent = plTxt(A.pl);
   document.querySelectorAll('#clSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c === A.cl));
-  $('gearBtn').textContent = A.gearT ? 'Fahrwerk ausfahren' : 'Fahrwerk einfahren';
-  $('doorBtn').setAttribute('aria-pressed', !!A.doorT); $('doorBtn').textContent = A.doorT ? 'Türen schliessen' : 'Türen öffnen';
+  $('gearBtn').textContent = A.gearT ? 'Extend gear' : 'Retract gear';
+  $('doorBtn').setAttribute('aria-pressed', !!A.doorT); $('doorBtn').textContent = A.doorT ? 'Close doors' : 'Open doors';
   document.querySelectorAll('#flapSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === A.flapT));
   [['rollS', 'roll', 'rollOut'], ['pitchS', 'pitch', 'pitchOut'], ['yawS', 'yaw', 'yawOut']].forEach(q => { $(q[0]).value = Math.round(A[q[1]] * 100); $(q[2]).textContent = Math.round(A[q[1]] * 100); });
-  $('gsBtn').setAttribute('aria-pressed', !!A.gsT); $('gsBtn').textContent = A.gsT ? 'Boden-Störklappen einfahren' : 'Boden-Störklappen ausfahren';
+  $('gsBtn').setAttribute('aria-pressed', !!A.gsT); $('gsBtn').textContent = A.gsT ? 'Retract ground spoilers' : 'Extend ground spoilers';
   document.querySelectorAll('#sysBtns button').forEach(b => { const k = b.dataset.s; b.setAttribute('aria-pressed', !!(k === 'ext' ? A.ext : k === 'stby' ? A.stby : k === 'ptu' ? A.ptuSw : A.deice)); });
   $('fuelS').value = A.fuel; $('fuelOut').textContent = Math.round(A.fuel) + ' %';
-  $('lightBtn').setAttribute('aria-pressed', A.light); $('lightBtn').textContent = A.light ? 'Licht aus' : 'Licht ein';
+  $('lightBtn').setAttribute('aria-pressed', A.light); $('lightBtn').textContent = A.light ? 'Lights off' : 'Lights on';
   $('flowBtn').setAttribute('aria-pressed', S.flow);
   LIGHTS.forEach(l => { l.m.emissiveIntensity = A.light ? (l.nm.indexOf('Beacon') === 0 || l.nm.indexOf('Strobe') === 0 ? 0 : 2.2) : 0; });
   syncLive(true); dirty = true;
@@ -370,38 +370,38 @@ function animBoots(dt) {
 let lastLive = '';
 function hydTxt() { return [['1', HY.h1, HYDC.h1], ['2', HY.h2, HYDC.h2], ['3', HY.h3, HYDC.h3]].map(h => '<span class="' + (h[1] ? 'on' : '') + '" style="--c:' + hex(h[2]) + '"><b>Hyd ' + h[0] + '</b>' + (h[1] ? '3000 psi' : '0 psi') + '</span>').join('') + '<span class="ptu' + (HY.ptu ? ' on' : '') + '">PTU</span>'; }
 function engHtml() {
-  return ENG.map(e => '<div class="' + (e.nh > 50 ? 'on' : '') + '"><b>ENG ' + (e.i + 1) + (e.i === 0 && A.fail ? ' · Ausfall' : '') + '</b>TRQ <span>' + Math.round(e.tq) + ' %</span><br>NP <span>' + Math.round(e.np) + '</span> NH <span>' + Math.round(e.nh) + ' %</span><br>β <span>' + nf(e.beta, 0) + '°</span> ITT <span>' + Math.round(e.itt) + '°C</span></div>').join('');
+  return ENG.map(e => '<div class="' + (e.nh > 50 ? 'on' : '') + '"><b>ENG ' + (e.i + 1) + (e.i === 0 && A.fail ? ' · failure' : '') + '</b>TRQ <span>' + Math.round(e.tq) + ' %</span><br>NP <span>' + Math.round(e.np) + '</span> NH <span>' + Math.round(e.nh) + ' %</span><br>β <span>' + nf(e.beta, 0) + '°</span> ITT <span>' + Math.round(e.itt) + '°C</span></div>').join('');
 }
 function liveText(id) {
   const e1 = ENG[0], e2 = ENG[1], run = ENG.filter(e => e.nh > 50).length;
   switch (id) {
-    case 'propeller': return 'NP ' + Math.round(e1.np) + ' | ' + Math.round(e2.np) + ' U/min, Blattwinkel ' + nf(e1.beta, 0) + '° | ' + nf(e2.beta, 0) + '°' + (e1.beta > 70 ? ' (Segelstellung)' : e1.beta < 0 ? ' (Reverse)' : '');
-    case 'triebwerk': return 'NH ' + Math.round(e1.nh) + ' | ' + Math.round(e2.nh) + ' %, Drehmoment ' + Math.round(e1.tq) + ' | ' + Math.round(e2.tq) + ' %, ITT ' + Math.round(e1.itt) + ' | ' + Math.round(e2.itt) + ' °C';
-    case 'kraftstoff': return 'Inhalt ' + Math.round(A.fuel / 100 * 5318) + ' kg' + (run ? ', Förderung zu ' + run + ' Triebwerk' + (run > 1 ? 'en' : '') : ', keine Förderung');
-    case 'hyd1': return 'System 1: ' + (HY.h1 ? '3000 psi' + (ENG[0].nh > 50 ? ' (Triebwerkspumpe)' : A.stby ? ' (Standby-Pumpe)' : '') : 'drucklos');
-    case 'hyd2': return 'System 2: ' + (HY.h2 ? '3000 psi' + (HY.ptu && ENG[1].nh <= 50 ? ' (über PTU)' : '') : 'drucklos') + ', Fahrwerk ' + (A.gear < 0.02 ? 'ausgefahren' : A.gear > 0.98 ? 'eingefahren' : 'fährt');
-    case 'hyd3': return 'System 3: Speicher geladen, DC-Pumpe bereit';
-    case 'elektrik': return 'DC: ' + (run ? run + ' Starter-Generator' + (run > 1 ? 'en' : '') : A.ext ? 'Bodenstrom' : 'Batterie') + ', AC wild: ' + (ENG.filter(e => e.np > 300).length ? 'Generatoren am Netz' : 'aus');
-    case 'zapfluft': case 'klima': return run ? 'Zapfluft von ' + run + ' Triebwerk' + (run > 1 ? 'en' : '') + ', Klimapakete laufen' : 'keine Zapfluft (Triebwerke aus)';
-    case 'eisschutz': return A.deice ? 'Boots im Zyklus: Flügel innen, aussen, Höhen-, Seitenleitwerk' : 'Boots aus, Matten angesaugt';
+    case 'propeller': return 'NP ' + Math.round(e1.np) + ' | ' + Math.round(e2.np) + ' rpm, blade angle ' + nf(e1.beta, 0) + '° | ' + nf(e2.beta, 0) + '°' + (e1.beta > 70 ? ' (feathered)' : e1.beta < 0 ? ' (Reverse)' : '');
+    case 'triebwerk': return 'NH ' + Math.round(e1.nh) + ' | ' + Math.round(e2.nh) + ' %, torque ' + Math.round(e1.tq) + ' | ' + Math.round(e2.tq) + ' %, ITT ' + Math.round(e1.itt) + ' | ' + Math.round(e2.itt) + ' °C';
+    case 'kraftstoff': return 'Contents ' + Math.round(A.fuel / 100 * 5318) + ' kg' + (run ? ', delivery on ' + run + ' Engine' + (run > 1 ? 'en' : '') : ', no delivery');
+    case 'hyd1': return 'System 1: ' + (HY.h1 ? '3000 psi' + (ENG[0].nh > 50 ? ' (engine pump)' : A.stby ? ' (standby pump)' : '') : 'unpressurised');
+    case 'hyd2': return 'System 2: ' + (HY.h2 ? '3000 psi' + (HY.ptu && ENG[1].nh <= 50 ? ' (via PTU)' : '') : 'unpressurised') + ', landing gear ' + (A.gear < 0.02 ? 'down' : A.gear > 0.98 ? 'up' : 'moving');
+    case 'hyd3': return 'System 3: accumulator charged, DC pump ready';
+    case 'elektrik': return 'DC: ' + (run ? run + ' Starter-Generator' + (run > 1 ? 'en' : '') : A.ext ? 'External power' : 'Batterie') + ', AC wild: ' + (ENG.filter(e => e.np > 300).length ? 'Generators on line' : 'aus');
+    case 'zapfluft': case 'klima': return run ? 'Bleed air from ' + run + ' Engine' + (run > 1 ? 'en' : '') + ', air conditioning packs running' : 'no bleed air (engines off)';
+    case 'eisschutz': return A.deice ? 'Boots cycling: inboard wing, outboard wing, horizontal tail, vertical tail' : 'Boots off, boots held by suction';
   }
   return '';
 }
 function syncLive(force) {
   $('engOut').innerHTML = engHtml(); $('hydOut').innerHTML = hydTxt();
   const run = ENG.filter(e => e.nh > 50).length;
-  $('sysOut').textContent = run ? run + ' Generator' + (run > 1 ? 'en' : '') : A.ext ? 'Bodenstrom' : 'Batterie';
-  $('gearOut').textContent = A.gear < 0.02 ? 'ausgefahren' : A.gear > 0.98 ? 'eingefahren' : 'fährt';
+  $('sysOut').textContent = run ? run + ' Generator' + (run > 1 ? 'en' : '') : A.ext ? 'External power' : 'Batterie';
+  $('gearOut').textContent = A.gear < 0.02 ? 'down' : A.gear > 0.98 ? 'up' : 'moving';
   $('flapOut').textContent = Math.round(A.flap) + '°';
-  $('stat').innerHTML = [['Boden', !A.air], ['Flug', A.air], ['TAS ' + Math.round(A.tas) + ' kt', A.tas > 0], ['Enteisung', A.deice], ['PTU', HY.ptu]].map(s => '<span class="' + (s[1] ? 'on' : '') + '">' + esc(s[0]) + '</span>').join('');
+  $('stat').innerHTML = [['Floor', !A.air], ['Flight', A.air], ['TAS ' + Math.round(A.tas) + ' kt', A.tas > 0], ['Anti-ice', A.deice], ['PTU', HY.ptu]].map(s => '<span class="' + (s[1] ? 'on' : '') + '">' + esc(s[0]) + '</span>').join('');
   const el = $('liveStat'); if (el && S.sel) { const t = liveText(S.sel.id); if (t !== lastLive || force) { el.textContent = t; lastLive = t; } }
 }
 
 /* ---------- Legende der Leitungen ---------- */
-const LEG = [['kraftstoff', 'Kraftstoff', 'fuel'], ['hyd1', 'Hydraulik 1', 'hyd1'], ['hyd2', 'Hydraulik 2', 'hyd2'], ['hyd3', 'Hydraulik 3', 'hyd3'], ['elektrik', 'Strom', 'elec'], ['zapfluft', 'Zapfluft', 'bleed'], ['klima', 'Klimaluft', 'pack']];
+const LEG = [['kraftstoff', 'Fuel', 'fuel'], ['hyd1', 'Hydraulics 1', 'hyd1'], ['hyd2', 'Hydraulics 2', 'hyd2'], ['hyd3', 'Hydraulics 3', 'hyd3'], ['elektrik', 'Strom', 'elec'], ['zapfluft', 'Bleed air', 'bleed'], ['klima', 'Conditioned air', 'pack']];
 function syncLegend() {
   const items = LEG.filter(l => byId[l[0]].vis);
-  $('legend').innerHTML = items.map(l => '<span class="' + (FLOWS[l[2]] && FLOWS[l[2]].on ? '' : 'off') + '" style="--c:' + hex(byId[l[0]].color) + '"><i></i>' + esc(l[1]) + (FLOWS[l[2]] && FLOWS[l[2]].on ? '' : ' <em>steht</em>') + '</span>').join('');
+  $('legend').innerHTML = items.map(l => '<span class="' + (FLOWS[l[2]] && FLOWS[l[2]].on ? '' : 'off') + '" style="--c:' + hex(byId[l[0]].color) + '"><i></i>' + esc(l[1]) + (FLOWS[l[2]] && FLOWS[l[2]].on ? '' : ' <em>stopped</em>') + '</span>').join('');
 }
 
 /* ---------- Beschriftungen ---------- */
