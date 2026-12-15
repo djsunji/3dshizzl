@@ -359,6 +359,7 @@ function tick(now) {
   if (A321 && A321.fans && OWN.model && OWN.model.visible) { fanA += dt * 31; for (const f of A321.fans) f.set(fanA); }
   lodSlots();
   for (const t of FLOW) t.offset.x = (t.offset.x - dt * 0.6) % 1;   // Pfeile wandern
+  CELL.tick(now);
   if (now - lastUi > 200 || uiDirty) {
     lastUi = now; uiDirty = false;
     const hh = hudHtml(cur); if (hudTab._h !== hh) { hudTab._h = hh; hudTab.innerHTML = hh; } hudTab.hidden = !hh;
