@@ -13,10 +13,10 @@ const NAC_R = pchip(NAC_OUT.concat(NAC_SLV).map(p => [p[1], p[0]]));
 const CORE_R = pchip([[1.75, 0.80], [2.2, 0.92], [3.0, 0.98], [4.4, 1.02], [5.6, 0.98], [6.4, 0.86], [7.05, 0.70]]);
 const CORE_END = 7.05;
 c = comp({
-  id: 'gondel', name: 'Triebwerksgondel', short: 'Gondel', cat: 'Triebwerke', ata: '54', color: 0xd7dce1, cast: true, recv: true, anchor: [XE + 2.0, YE + 1.0, ZE + 1.7],
-  text: 'Das auffälligste Merkmal der 787-Gondel sind die gezackten Hinterkanten (Chevrons) an Fan- und Kerndüse. Die Zacken mischen den schnellen Abgasstrahl sanfter mit der Umgebungsluft und machen das Triebwerk spürbar leiser. Vorn der Einlauf mit Lippe, die als einziger Teil der 787 noch mit Zapfluft enteist wird, dann die Fanhauben, die sich zur Wartung nach oben klappen lassen, hinten die Schubumkehr: Eine Schiebehülse fährt nach hinten und legt Gitter frei, Klappen sperren den Nebenstromkanal.',
-  facts: [['Aussendurchmesser', 'ca. 3,9 m'], ['Länge', 'ca. 5,9 m (mit Konus 8 m)'], ['Fandurchmesser', '2,82 m (111 in)'], ['Chevrons', 'an Fan- und Kerndüse, gegen Lärm'], ['Schubumkehr', 'Schiebehülse mit Gittern, nur im Nebenstrom'], ['Bodenfreiheit', '0,69 bis 0,76 m']],
-  parts: ['Einlauf', 'Fanhauben', 'Schubumkehr-Schiebehülse', 'Chevrons', 'Umlenkgitter', 'Kernverkleidung', 'Kerndüse']
+  id: 'gondel', name: 'Engine nacelle', short: 'Nacelle', cat: 'Engines', ata: '54', color: 0xd7dce1, cast: true, recv: true, anchor: [XE + 2.0, YE + 1.0, ZE + 1.7],
+  text: 'The most striking feature of the 787 nacelle is the serrated trailing edges (chevrons) on the fan and core nozzles. The serrations mix the fast exhaust jet more gently with the ambient air and make the engine noticeably quieter. At the front the inlet with its lip, the only part of the 787 still de-iced with bleed air, then the fan cowls, which hinge up for maintenance, at the rear the thrust reverser: a translating sleeve moves aft and uncovers cascades, blocker doors close the bypass duct.',
+  facts: [['Outer diameter', 'approx. 3.9 m'], ['Length', 'approx. 5.9 m (8 m with cone)'], ['Fan diameter', '2.82 m (111 in)'], ['Chevrons', 'on fan and core nozzle, against noise'], ['Thrust reverser', 'Translating sleeve with cascades, bypass flow only'], ['Ground clearance', '0.69 to 0.76 m']],
+  parts: ['Intake', 'Fan cowls', 'Thrust reverser translating sleeve', 'Chevrons', 'Cascades', 'Core cowl', 'Core nozzle']
 });
 (function () {
   const mN = c.m(NIGHT, paint({ rough: 0.36 })), mIn = c.m(0x9aa2aa, { metal: 0.6, rough: 0.45 }), mLip = c.m(0xc8ccd0, { metal: 0.9, rough: 0.22 }), mC = c.m(0x9299a1, { metal: 0.85, rough: 0.36 }), mCas = c.m(0x2b3036, { metal: 0.5, rough: 0.6 });
@@ -31,34 +31,34 @@ c = comp({
     const E = { no: side > 0 ? 1 : 2, side, SPIN: [], sleeve: new T.Group() };
     [false, true].forEach(far => c.add(eTr(logoGeo(far), side), mLogo, null, 'Logo ATPLReady', { cast: false }));
     const inner = [[1.52, 5.62], [1.58, 4.6], [1.47, 2.2], [1.42, 1.2], [1.45, 0.6], [1.55, 0.22], [1.64, 0.06], [1.70, 0.0]];
-    c.add(eTr(latheX(NAC_OUT), side), mN, null, 'Fanhaube'); c.add(eTr(latheX([[1.64, 0.06], [1.70, 0.0], [1.78, 0.07], [1.84, 0.24]]), side), mLip, null, 'Einlauflippe (mit Zapfluft enteist)');
-    c.add(eTr(latheX(inner.slice(2).reverse()), side), mIn, null, 'Einlaufkanal');
-    c.add(eTr(latheX([[1.47, 2.2], [1.58, 4.4]]), side), mIn, null, 'Nebenstromkanal');
+    c.add(eTr(latheX(NAC_OUT), side), mN, null, 'Fan cowl'); c.add(eTr(latheX([[1.64, 0.06], [1.70, 0.0], [1.78, 0.07], [1.84, 0.24]]), side), mLip, null, 'Inlet lip (de-iced with bleed air)');
+    c.add(eTr(latheX(inner.slice(2).reverse()), side), mIn, null, 'Intake duct');
+    c.add(eTr(latheX([[1.47, 2.2], [1.58, 4.4]]), side), mIn, null, 'Bypass duct');
     c.g.add(E.sleeve);
-    c.add(eTr(latheX(NAC_SLV), side), mN, E.sleeve, 'Schubumkehr-Schiebehülse'); c.add(eTr(latheX([[1.52, 5.62], [1.58, 4.8], [1.62, 4.45], [1.81, 4.25]]), side), mIn, E.sleeve, 'Schubumkehr, Innenseite');
+    c.add(eTr(latheX(NAC_SLV), side), mN, E.sleeve, 'Thrust reverser translating sleeve'); c.add(eTr(latheX([[1.52, 5.62], [1.58, 4.8], [1.62, 4.45], [1.81, 4.25]]), side), mIn, E.sleeve, 'Thrust reverser, inside');
     /* Chevrons: 14 Zacken an der Fandüse, aussen nachtblau wie die Hülse */
     { const nZ = 14, us = range(0, nZ * 2, nZ * 8), R0 = 1.61, R1 = 1.54;
       const zz = dr => (u, v) => { const ph = u / 2 - Math.floor(u / 2), tip = 1 - Math.abs(ph * 2 - 1), a = u / (nZ * 2) * TAU, L = CHEV * tip * v, r = lerp(R0, R1, L / CHEV) - dr; return [NAC_END + L, r * Math.sin(a), r * Math.cos(a)]; };
-      c.add(eTr(gridGeo(us, [0, 1], zz(0), {}), side), mN, E.sleeve, 'Chevrons der Fandüse'); c.add(eTr(gridGeo(us, [0, 1], zz(0.012), {}), side), mIn, E.sleeve, 'Chevrons der Fandüse'); }
-    c.add(eTr(cyl(1.72, 1.72, 0.62, 'x', 4.55, 0, 0, 48, true), side), mCas, null, 'Umlenkgitter');
+      c.add(eTr(gridGeo(us, [0, 1], zz(0), {}), side), mN, E.sleeve, 'Fan nozzle chevrons'); c.add(eTr(gridGeo(us, [0, 1], zz(0.012), {}), side), mIn, E.sleeve, 'Fan nozzle chevrons'); }
+    c.add(eTr(cyl(1.72, 1.72, 0.62, 'x', 4.55, 0, 0, 48, true), side), mCas, null, 'Cascades');
     const core = [];
     stepsBy(1.75, CORE_END, 0.25).forEach(x => core.push([CORE_R(x), x]));
-    c.add(eTr(latheX(core), side), mC, null, 'Kernverkleidung'); c.add(eTr(latheX([[0.70, CORE_END], [0.66, 6.9], [0.62, 6.4]]), side), mC, null, 'Kerndüse');
+    c.add(eTr(latheX(core), side), mC, null, 'Core cowl'); c.add(eTr(latheX([[0.70, CORE_END], [0.66, 6.9], [0.62, 6.4]]), side), mC, null, 'Core nozzle');
     /* Chevrons der Kerndüse */
     { const nZ = 12, us = range(0, nZ * 2, nZ * 8); const zz = (u, v) => { const ph = u / 2 - Math.floor(u / 2), tip = 1 - Math.abs(ph * 2 - 1), a = u / (nZ * 2) * TAU, L = 0.2 * tip * v, r = 0.70 - 0.08 * L / 0.2; return [CORE_END + L, r * Math.sin(a), r * Math.cos(a)]; };
-      c.add(eTr(gridGeo(us, [0, 1], zz, {}), side), mC, null, 'Chevrons der Kerndüse'); }
+      c.add(eTr(gridGeo(us, [0, 1], zz, {}), side), mC, null, 'Core nozzle chevrons'); }
     /* Wirbelblech (Chine) innen oben an der Fanhaube: hält bei grossem Anstellwinkel die Strömung über dem Flügel an */
-    [PI - 0.7].forEach(a => { const g = gridGeo([0, 0.5, 1], [0, 1], (u, v) => { const x = lerp(1.5, 3.0, u), r = NAC_R(x) - 0.012 + v * 0.26 * Math.sin(PI * Math.pow(u, 0.6)); return [x, r * Math.sin(a), r * Math.cos(a) * side]; }); c.add(eTr(g, side), mLip, null, 'Wirbelblech (Chine)'); });
+    [PI - 0.7].forEach(a => { const g = gridGeo([0, 0.5, 1], [0, 1], (u, v) => { const x = lerp(1.5, 3.0, u), r = NAC_R(x) - 0.012 + v * 0.26 * Math.sin(PI * Math.pow(u, 0.6)); return [x, r * Math.sin(a), r * Math.cos(a) * side]; }); c.add(eTr(g, side), mLip, null, 'Vortex strake (chine)'); });
     E.setReverser = v => { E.sleeve.position.x = 0.80 * v; };
     ENG.push(E);
   });
 })();
 
 c = comp({
-  id: 'triebwerk', name: 'GEnx-1B Triebwerk', short: 'GEnx', cat: 'Triebwerke', ata: '72', color: 0xe8a33d, cast: true, recv: true, anchor: [XE + 1.3, YE - 0.7, ZE - 1.1],
-  text: 'Die 787 fliegt wahlweise mit dem GEnx-1B von GE Aerospace oder dem Trent 1000 von Rolls-Royce; im Modell ist das GEnx-1B eingebaut. Der Fan hat 18 breite, gepfeilte Schaufeln aus CFK, das Fangehäuse ist ebenfalls aus Verbundwerkstoff. Dahinter folgen 4 Booster-Stufen, ein 10-stufiger Hochdruckverdichter, eine magere Ringbrennkammer (TAPS) mit wenig Stickoxid, 2 Hochdruck- und 7 Niederdruckturbinenstufen. Weil die 787 keine Zapfluft braucht, treibt jedes Triebwerk über das Getriebe zwei grosse Starter-Generatoren an: Mit Strom vom Boden oder von der APU starten sie das Triebwerk, danach liefern sie Strom.',
-  facts: [['Schub', 'ca. 74 000 lbf (330 kN) an der 787-9'], ['Fan', '2,82 m, 18 CFK-Schaufeln'], ['Verdichter', '4 Booster + 10 HD-Stufen'], ['Turbine', '2 HD + 7 ND'], ['Nebenstromverhältnis', 'ca. 9:1'], ['Alternative', 'Rolls-Royce Trent 1000'], ['Besonderes', 'keine Zapfluft für die Kabine, 2 Starter-Generatoren je 250 kVA']],
-  parts: ['Fan und Spinner', 'Leitschaufeln', 'Booster', 'Hochdruckverdichter', 'Brennkammer', 'Hochdruckturbine', 'Niederdruckturbine', 'Schubdüsenkonus']
+  id: 'triebwerk', name: 'GEnx-1B engine', short: 'GEnx', cat: 'Engines', ata: '72', color: 0xe8a33d, cast: true, recv: true, anchor: [XE + 1.3, YE - 0.7, ZE - 1.1],
+  text: 'The 787 flies with either the GEnx-1B from GE Aerospace or the Rolls-Royce Trent 1000; the model has the GEnx-1B. The fan has 18 wide, swept CFRP blades, and the fan case is also composite. Behind it follow 4 booster stages, a 10-stage high-pressure compressor, a lean annular combustor (TAPS) with low nitrogen oxide, 2 high-pressure and 7 low-pressure turbine stages. Because the 787 needs no bleed air, each engine drives two large starter-generators via the gearbox: with power from the ground or from the APU they start the engine, and afterwards they supply electricity.',
+  facts: [['Thrust', 'approx. 74,000 lbf (330 kN) on the 787-9'], ['Fan', '2.82 m, 18 CFRP blades'], ['Compressor', '4 booster + 10 HP stages'], ['Turbine', '2 HD + 7 ND'], ['Bypass ratio', 'approx. 9:1'], ['Alternative', 'Rolls-Royce Trent 1000'], ['Special feature', 'no bleed air for the cabin, 2 starter-generators of 250 kVA each']],
+  parts: ['Fan and spinner', 'Guide vanes', 'Booster', 'High-pressure compressor', 'Combustor', 'High-pressure turbine', 'Low-pressure turbine', 'Exhaust cone']
 });
 (function () {
   const mFan = c.m(0x2c3138, { metal: 0.55, rough: 0.35 }), mEdge = c.m(0xc7ccd1, { metal: 0.95, rough: 0.2 }), mSp = c.m(0xe9ebed, { metal: 0.3, rough: 0.3 });
@@ -78,9 +78,9 @@ c = comp({
     const hp = new T.Group(); hp.position.copy(at); c.g.add(hp); E.SPIN.push({ g: hp, spool: 2 });
     const B = [], ED = [];
     for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; B.push(blade(a)); }
-    const fb = merge(B); c.add(fb, mFan, fan, 'Fanschaufeln (18, CFK)');
+    const fb = merge(B); c.add(fb, mFan, fan, 'Fan blades (18, CFRP)');
     for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; ED.push(gridGeo(range(0, 1, 14), [0, 1], (u, v) => { const r = lerp(0.46, EG.Rf - 0.01, u), ch = lerp(0.50, 0.64, Math.sin(u * PI * 0.8)), tw = lerp(0.95, 0.42, u), sw = 0.16 * u * u, s = -ch / 2 + v * 0.04; return [EG.fan + sw + s * Math.cos(tw), r * Math.cos(a + s * Math.sin(tw) / r), r * Math.sin(a + s * Math.sin(tw) / r)]; })); }
-    c.add(merge(ED), mEdge, fan, 'Titan-Vorderkanten der Fanschaufeln');
+    c.add(merge(ED), mEdge, fan, 'Titanium leading edges of the fan blades');
     const sp = latheX([[0.001, 0.30], [0.17, 0.44], [0.31, 0.62], [0.42, 0.86], [0.47, 1.12], [0.48, 1.40]]);
     c.add(sp, mSp, fan, 'Spinner');
     /* Spirale auf dem Spinner (Drehanzeige für das Bodenpersonal) */
@@ -90,21 +90,21 @@ c = comp({
     [1.85, 2.0, 2.15, 2.3].forEach((x, i) => LP.push(cyl(0.74 - i * 0.03, 0.74 - i * 0.03, 0.06, 'x', x, 0, 0, 40), cyl(0.5, 0.5, 0.10, 'x', x, 0, 0, 24)));
     for (let i = 0; i < 7; i++) { const x = 5.05 + i * 0.17, r = 0.5 + i * 0.025; LP.push(cyl(r, r, 0.07, 'x', x, 0, 0, 40)); }
     LP.push(cyl(0.10, 0.10, 5.2, 'x', 3.65, 0, 0, 16));
-    c.add(merge(LP.slice(0, 8)), mDisk, fan, 'Booster, 4 Stufen'); c.add(merge(LP.slice(8, 15)), mHot, fan, 'Niederdruckturbine, 7 Stufen'); c.add(LP[15], mShaft, fan, 'Niederdruckwelle');
+    c.add(merge(LP.slice(0, 8)), mDisk, fan, 'Booster, 4 stages'); c.add(merge(LP.slice(8, 15)), mHot, fan, 'Low-pressure turbine, 7 stages'); c.add(LP[15], mShaft, fan, 'Low-pressure shaft');
     for (let i = 0; i < 10; i++) { const x = 2.6 + i * 0.12, r = lerp(0.55, 0.35, i / 9); HP.push(cyl(r, r, 0.05, 'x', x, 0, 0, 36)); }
     HP.push(cyl(0.35, 0.55, 1.2, 'x', 3.15, 0, 0, 28, true));
-    c.add(merge(HP), mDisk, hp, 'Hochdruckverdichter, 10 Stufen');
-    c.add(merge([cyl(0.5, 0.5, 0.07, 'x', 4.55, 0, 0, 36), cyl(0.52, 0.52, 0.07, 'x', 4.72, 0, 0, 36), cyl(0.21, 0.21, 1.7, 'x', 3.85, 0, 0, 16)]), mHot, hp, 'Hochdruckturbine, 2 Stufen');
-    c.add(eTr(lathe([[0.40, 3.95], [0.52, 4.03], [0.55, 4.25], [0.48, 4.42], [0.42, 4.42], [0.38, 4.25], [0.40, 3.95]].map(p => [p[0], p[1]]), 36, 'x'), side), mCmc, null, 'Brennkammer (TAPS, mager)');
-    c.add(eTr(latheX([[0.55, 6.5], [0.47, 7.1], [0.32, 7.55], [0.12, 7.88], [0.001, 7.95]]), side), mPlug, null, 'Schubdüsenkonus');
-    c.add(eTr(merge(range(0, 39, 39).map(i => { const a = i / 40 * TAU; return box(0.18, 0.56, 0.022, 1.75, 1.13 * Math.cos(a), 1.13 * Math.sin(a), { rx: a }); })), side), mDisk, null, 'Leitschaufeln (OGV)');
+    c.add(merge(HP), mDisk, hp, 'High-pressure compressor, 10 stages');
+    c.add(merge([cyl(0.5, 0.5, 0.07, 'x', 4.55, 0, 0, 36), cyl(0.52, 0.52, 0.07, 'x', 4.72, 0, 0, 36), cyl(0.21, 0.21, 1.7, 'x', 3.85, 0, 0, 16)]), mHot, hp, 'High-pressure turbine, 2 stages');
+    c.add(eTr(lathe([[0.40, 3.95], [0.52, 4.03], [0.55, 4.25], [0.48, 4.42], [0.42, 4.42], [0.38, 4.25], [0.40, 3.95]].map(p => [p[0], p[1]]), 36, 'x'), side), mCmc, null, 'Combustor (TAPS, lean)');
+    c.add(eTr(latheX([[0.55, 6.5], [0.47, 7.1], [0.32, 7.55], [0.12, 7.88], [0.001, 7.95]]), side), mPlug, null, 'Exhaust cone');
+    c.add(eTr(merge(range(0, 39, 39).map(i => { const a = i / 40 * TAU; return box(0.18, 0.56, 0.022, 1.75, 1.13 * Math.cos(a), 1.13 * Math.sin(a), { rx: a }); })), side), mDisk, null, 'Outlet guide vanes (OGV)');
   });
 })();
 
 c = comp({
-  id: 'pylone', name: 'Triebwerksaufhängung (Pylon)', short: 'Pylon', cat: 'Triebwerke', ata: '54-50', color: 0xc9ced3, cast: true, recv: true, anchor: [XE + 4.6, YE + 2.3, ZE + 0.4],
-  text: 'Der Pylon trägt das rund 6 t schwere Triebwerk vor und unter dem Flügel und leitet Schub, Gewicht und Kreiselkräfte in den Flügelkasten. In ihm laufen Kraftstoff- und Hydraulikleitungen sowie die dicken Stromkabel der Starter-Generatoren; Zapfluftleitungen zur Kabine gibt es bei der 787 nicht. Damit der Fan genug Bodenfreiheit hat, sitzt das Triebwerk weit vorn und hoch, der Gondelscheitel liegt fast auf Höhe der Flügelvorderkante.',
-  facts: [['Anschluss', 'vorderer und hinterer Beschlag am Flügelkasten'], ['Leitungen', 'Kraftstoff, Hydraulik, Strom'], ['Brandschott', 'trennt Triebwerk und Flügel']], parts: ['Pylon-Kasten', 'Aerodynamische Verkleidung', 'Brandschott']
+  id: 'pylone', name: 'Engine mount (pylon)', short: 'Pylon', cat: 'Engines', ata: '54-50', color: 0xc9ced3, cast: true, recv: true, anchor: [XE + 4.6, YE + 2.3, ZE + 0.4],
+  text: 'The pylon carries the engine of about 6 t ahead of and under the wing and transfers thrust, weight and gyroscopic forces into the wing box. Fuel and hydraulic lines as well as the thick power cables of the starter-generators run inside it; the 787 has no bleed air ducts to the cabin. So that the fan has enough ground clearance, the engine sits far forward and high; the top of the nacelle is almost level with the wing leading edge.',
+  facts: [['Attachment', 'forward and aft fitting on the wing box'], ['Lines', 'Fuel, hydraulics, electricity'], ['Firewall', 'separates engine and wing']], parts: ['Pylon box', 'Aerodynamic fairing', 'Firewall']
 });
 (function () {
   /* Der Pylon läuft von der Gondeloberseite in die Flügelnase: das Triebwerk sitzt so weit vorn und oben, dass der Gondelscheitel

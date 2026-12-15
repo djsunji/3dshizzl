@@ -26,15 +26,15 @@ function duTex(kind) {
   const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; return t;
 }
 c = comp({
-  id: 'cockpit', name: 'Cockpit', short: 'Cockpit', cat: 'Kabine und Fracht', ata: '31', color: 0x8dc8ff, clip: true, anchor: [4.4, 0.8, 1.4],
-  text: 'Das Cockpit der 777X übernimmt viel aus der 787: grosse Bildschirme, Head-up-Displays und erstmals bei Boeing Touchscreens für einige Anzeigen. Geflogen wird aber mit klassischen Steuerhörnern; sie sind wie die Schubhebel motorisch mit denen des anderen Piloten gekoppelt und bewegen sich mit dem Autopiloten mit. So bleibt das Cockpit der 777 vertraut, die Musterberechtigung lässt sich mit kurzem Differenzkurs erweitern.',
-  facts: [['Besatzung', '2 Piloten, dazu Plätze für Beobachter'], ['Anzeigen', 'grosse LCD, teilweise Touchscreen'], ['Steuerung', 'Steuerhorn, Fly-by-Wire'], ['Head-up-Display', 'für beide Piloten'], ['Ruheraum', 'Crew-Rest über der Kabine']],
-  parts: ['Hauptinstrumententafel', 'Blendschutz mit MCP', 'Mittelkonsole mit Schubhebeln', 'Überkopfpaneel', 'Pilotensitze', 'Steuerhörner']
+  id: 'cockpit', name: 'Cockpit', short: 'Cockpit', cat: 'Cabin and cargo', ata: '31', color: 0x8dc8ff, clip: true, anchor: [4.4, 0.8, 1.4],
+  text: 'The 777X cockpit takes a lot from the 787: large displays, head-up displays and, for the first time at Boeing, touchscreens for some displays. It is flown with classic control columns, however; like the thrust levers they are motor-coupled to those of the other pilot and move with the autopilot. This keeps the 777 cockpit familiar, and the type rating can be extended with a short differences course.',
+  facts: [['Crew', '2 pilots, plus seats for observers'], ['Displays', 'large LCDs, partly touchscreen'], ['Controls', 'Control column, fly-by-wire'], ['Head-up-Display', 'for both pilots'], ['Rest area', 'Crew rest above the cabin']],
+  parts: ['Main instrument panel', 'Glareshield with MCP', 'Centre pedestal with thrust levers', 'Overhead panel', 'Pilot seats', 'Control columns']
 });
 (function () {
   const mDark = c.m(0x30353b, { metal: 0.2, rough: 0.7 }), mPanel = c.m(0x4a5057, { metal: 0.2, rough: 0.65 }), mGrey = c.m(0x7b838b, { metal: 0.3, rough: 0.5 }), mSeat = c.m(0x3a4048, { metal: 0, rough: 0.85 }), mFleece = c.m(0x9a9488, { metal: 0, rough: 0.95 }), mFloor = c.m(0x3b3f44, { rough: 0.9 }), mWall = c.m(0xb9b4a8, { rough: 0.85 });
   const y0 = CK.fl, X = CK.panelX, E = CK.eyeX;
-  c.add(gridGeo(stepsBy(1.15, CK.bulk, 0.15), [-1, 1], (x, u) => [x, y0, u * halfWF(x, y0, 0.05)], { flip: true }), mFloor, null, 'Cockpitboden');
+  c.add(gridGeo(stepsBy(1.15, CK.bulk, 0.15), [-1, 1], (x, u) => [x, y0, u * halfWF(x, y0, 0.05)], { flip: true }), mFloor, null, 'Cockpit floor');
   /* Blendschutz: Haube von der Scheibenunterkante bis über die Instrumente, folgt der Rumpfwand */
   const GX0 = 1.24, gy = x => lerp(0.42, 0.45, (x - GX0) / (X + 0.24 - GX0)), mHood = c.m(0x1b1e22, { metal: 0, rough: 0.95 });
   const P = [gridGeo(stepsBy(GX0, X + 0.24, 0.06), range(-1, 1, 16), (x, u) => [x, gy(x), u * Math.min(1.5, halfWF(x, gy(x), 0.05))], { flip: true })];
@@ -45,10 +45,10 @@ c = comp({
   SIDES.forEach(e => P.push(gridGeo(stepsBy(1.12, 2.62, 0.05), range(0, 1, 6), (x, v) => {
     const ya = gy(Math.max(GX0, x)) - 0.06, yb = Math.max(ya, Math.min(coamY(x), FT(x) - 0.003)), q = fpt(x, tOf(x, lerp(ya, yb, v), e), -0.03); return q;
   }, { flip: e > 0 })));
-  c.add(merge(P), mHood, null, 'Blendschutz');
+  c.add(merge(P), mHood, null, 'Glareshield');
   /* Hauptinstrumententafel, leicht nach vorn geneigt */
   const PY0 = y0 + 0.28, PY1 = 0.41, px = y => X + 0.20 - (y - 0.12) * 0.10;
-  c.add(gridGeo(range(-1, 1, 2), range(PY0, PY1, 8), (u, y) => [px(y), y, u * halfWF(px(y), y, 0.04)]), mPanel, null, 'Hauptinstrumententafel');
+  c.add(gridGeo(range(-1, 1, 2), range(PY0, PY1, 8), (u, y) => [px(y), y, u * halfWF(px(y), y, 0.04)]), mPanel, null, 'Main instrument panel');
   c.add(box(0.07, 0.085, 0.86, X + 0.235, 0.385, 0), mDark, null, 'Mode Control Panel (MCP)');
   { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 104; const q = cv.getContext('2d');
     q.fillStyle = '#3b4047'; q.fillRect(0, 0, 1024, 104); q.strokeStyle = '#20242a'; q.lineWidth = 3; q.strokeRect(2, 2, 1020, 100);
@@ -63,28 +63,28 @@ c = comp({
   kinds.forEach((k, i) => {
     const m = c.m(0xffffff, { map: duTex(k[0]), glow: 0xffffff, gi: 0.95, rough: 0.3, side: T.FrontSide }); m.emissiveMap = m.map; m.userData.noHi = true;
     const g = new T.PlaneGeometry(0.37, 0.27); g.rotateY(PI / 2); g.rotateZ(0.10); g.translate(px(DY) + 0.006, DY, k[1]);
-    c.add(g, m, null, 'Anzeige ' + ['PFD links', 'ND links', 'EICAS', 'ND rechts', 'PFD rechts'][i]);
+    c.add(g, m, null, 'Display ' + ['PFD left', 'ND left', 'EICAS', 'ND right', 'PFD right'][i]);
   });
   /* Mittelkonsole mit unterer Anzeige, CDU, Schubhebeln, Klappen- und Bremsklappenhebel */
   const cs = [box(1.05, 0.50, 0.50, X + 0.74, y0 + 0.25, 0), box(0.30, 0.34, 0.50, X + 0.36, y0 + 0.36, 0, { rz: 0.5 })];
-  c.add(merge(cs), mPanel, null, 'Mittelkonsole');
+  c.add(merge(cs), mPanel, null, 'Centre pedestal');
   { const m = c.m(0xffffff, { map: duTex('mfd'), glow: 0xffffff, gi: 0.85, side: T.FrontSide }); m.emissiveMap = m.map; m.userData.noHi = true;
-    const g = new T.PlaneGeometry(0.34, 0.25); g.rotateY(PI / 2); g.rotateZ(1.07); g.translate(X + 0.40, y0 + 0.495, 0); c.add(g, m, null, 'Multifunktionsanzeige unten');
+    const g = new T.PlaneGeometry(0.34, 0.25); g.rotateY(PI / 2); g.rotateZ(1.07); g.translate(X + 0.40, y0 + 0.495, 0); c.add(g, m, null, 'Lower multifunction display');
     SIDES.forEach(s => { const g2 = new T.PlaneGeometry(0.13, 0.17); g2.rotateX(-PI / 2); g2.rotateY(PI / 2); g2.translate(X + 0.66, y0 + 0.503, 0.14 * s); c.add(g2, m, null, 'CDU'); }); }
   const lev = [];
   SIDES.forEach(s => lev.push(rod(V(X + 0.92, y0 + 0.5, 0.05 * s), V(X + 0.86, y0 + 0.68, 0.05 * s), 0.016, 6), rbox(0.05, 0.05, 0.075, 0.02, X + 0.855, y0 + 0.70, 0.05 * s)));
   lev.push(rod(V(X + 1.02, y0 + 0.5, 0.19), V(X + 1.0, y0 + 0.62, 0.19), 0.012, 6), rbox(0.04, 0.03, 0.07, 0.012, X + 1.0, y0 + 0.63, 0.19), rod(V(X + 0.9, y0 + 0.5, -0.19), V(X + 0.87, y0 + 0.62, -0.19), 0.012, 6), rbox(0.04, 0.03, 0.05, 0.012, X + 0.87, y0 + 0.63, -0.19));
-  c.add(merge(lev), mGrey, null, 'Schubhebel, Klappenhebel, Bremsklappenhebel');
+  c.add(merge(lev), mGrey, null, 'Thrust levers, flap lever, speed brake lever');
   /* Überkopfpaneel unter der Decke */
   const oy = x => FT(x) - 0.20;
-  c.add(gridGeo(stepsBy(E - 0.02, E + 0.82, 0.14), [-1, 1], (x, u) => [x, oy(x), u * 0.36]), mPanel, null, 'Überkopfpaneel');
+  c.add(gridGeo(stepsBy(E - 0.02, E + 0.82, 0.14), [-1, 1], (x, u) => [x, oy(x), u * 0.36]), mPanel, null, 'Overhead panel');
   /* Seitenkonsolen mit Tiller */
   const YS = y0 + 0.58, sc = [], cxs = stepsBy(X + 0.26, CK.bulk - 0.05, 0.12), cz = (x, k) => Math.max(0.3, halfWF(x, YS, 0.03) - 0.30 * k);
   SIDES.forEach(s => {
     sc.push(gridGeo(cxs, [0, 1], (x, k) => [x, YS, cz(x, k) * s], { flip: s > 0 }), gridGeo(cxs, [0, 1], (x, k) => [x, lerp(YS, y0, k), cz(x, 1) * s], { flip: s > 0 }));
     sc.push(cyl(0.05, 0.05, 0.06, 'y', E - 0.42, YS + 0.04, (halfWF(E - 0.42, YS, 0.04) - 0.16) * s, 14));
   });
-  c.add(merge(sc), mPanel, null, 'Seitenkonsolen mit Bugradsteuerung (Tiller)');
+  c.add(merge(sc), mPanel, null, 'Side consoles with nose wheel steering (tiller)');
   /* Sitze: Piloten vorn, zwei Beobachter dahinter */
   const S2 = [], S3 = [], Y = [];
   const seat = (x, z, sc2) => { S2.push(rbox(0.50, 0.12, 0.50, 0.05, x, y0 + 0.48, z), rbox(0.13, 0.66, 0.48, 0.05, x + 0.27, y0 + 0.86, z, { rz: -0.14 }), rbox(0.11, 0.20, 0.28, 0.05, x + 0.335, y0 + 1.30, z, { rz: -0.14 }), cyl(0.10, 0.16, 0.40, 'y', x + 0.02, y0 + 0.21, z, 12));
@@ -101,17 +101,17 @@ c = comp({
     /* Seitenruderpedale */
     [-0.16, 0.16].forEach(d => Y.push(box(0.03, 0.14, 0.10, X + 0.02, y0 + 0.17, z + d, { rz: 0.5 })));
   });
-  c.add(merge(S2), mSeat, null, 'Pilotensitze'); c.add(merge(S3), mFleece, null, 'Sitzbezug'); c.add(merge(Y), mDark, null, 'Steuerhörner und Pedale');
+  c.add(merge(S2), mSeat, null, 'Pilot seats'); c.add(merge(S3), mFleece, null, 'Seat cover'); c.add(merge(Y), mDark, null, 'Control columns and pedals');
   /* Trennwand mit Cockpittür */
-  c.add(gridGeo(range(-1, 1, 30), range(0, 1, 16), (u, v) => { const y = lerp(y0, FT(CK.bulk) - 0.06, v); return [CK.bulk, y, u * halfWF(CK.bulk, y, 0.06)]; }), mWall, null, 'Trennwand');
-  c.add(box(0.03, 1.9, 0.62, CK.bulk - 0.02, y0 + 0.96, 0), c.m(0x8d8a82, { rough: 0.8 }), null, 'Cockpittür');
+  c.add(gridGeo(range(-1, 1, 30), range(0, 1, 16), (u, v) => { const y = lerp(y0, FT(CK.bulk) - 0.06, v); return [CK.bulk, y, u * halfWF(CK.bulk, y, 0.06)]; }), mWall, null, 'Partition');
+  c.add(box(0.03, 1.9, 0.62, CK.bulk - 0.02, y0 + 0.96, 0), c.m(0x8d8a82, { rough: 0.8 }), null, 'Cockpit door');
 })();
 
 c = comp({
-  id: 'kabine', name: 'Kabine', short: 'Kabine', cat: 'Kabine und Fracht', ata: '25', color: 0x4f8fd8, clip: true, anchor: [34, 0.3, 1.8],
-  text: 'Typisch sind 426 Sitze in zwei Klassen, nach Zulassung bis 450 und mehr. Die Economy hat 10 Sitze nebeneinander (3-4-3); weil die Wände dünner sind, ist jeder Sitz etwas breiter als in der 777. Die Business Class sitzt hier in Suiten 1-2-1 mit direktem Gangzugang. Die Kabine hat grössere, höher liegende Fenster, LED-Licht, einen niedrigeren Kabinendruck (Kabinenhöhe 6 000 ft statt 8 000 ft) und höhere Luftfeuchtigkeit. Über der Kabine liegen die Ruheräume für Piloten und Flugbegleiter.',
-  facts: [['Sitze', '426 typisch (2 Klassen), bis ca. 450'], ['Economy', '10 nebeneinander, 3-4-3'], ['Kabinenbreite', 'ca. 5,94 m'], ['Kabinenhöhe (Druck)', '6 000 ft'], ['Im Modell', '42 Business-Suiten, 380 Economy-Sitze']],
-  parts: ['Business-Suiten', 'Economy-Sitze', 'Gepäckfächer', 'Bordküchen und Toiletten', 'Kabinenboden']
+  id: 'kabine', name: 'Cabin', short: 'Cabin', cat: 'Cabin and cargo', ata: '25', color: 0x4f8fd8, clip: true, anchor: [34, 0.3, 1.8],
+  text: 'Typical are 426 seats in two classes, up to 450 and more by certification. Economy has 10 seats abreast (3-4-3); because the walls are thinner, each seat is a little wider than in the 777. Business class here sits in 1-2-1 suites with direct aisle access. The cabin has larger, higher windows, LED lighting, a lower cabin altitude (6,000 ft instead of 8,000 ft) and higher humidity. The rest areas for pilots and cabin crew lie above the cabin.',
+  facts: [['Seats', '426 typical (2 classes), up to approx. 450'], ['Economy', '10 abreast, 3-4-3'], ['Cabin width', 'approx. 5.94 m'], ['Cabin altitude (pressure)', '6 000 ft'], ['In the model', '42 business suites, 380 economy seats']],
+  parts: ['Business suites', 'Economy seats', 'Overhead bins', 'Galleys and toilets', 'Cabin floor']
 });
 (function () {
   const y0 = FLOOR, F = [], ECO = [], BUS = [], BIN = [], GAL = [];
@@ -137,22 +137,22 @@ c = comp({
   [XB0, XB1].forEach(x => { BIN.push(box(0.04, 0.44, 1.5, x, y0 + 1.90, 0)); const zo = Math.min(2.72, halfW(x, y0 + 2.22, 0.07)); SIDES.forEach(sg => BIN.push(box(0.04, 0.6, zo - 1.88, x, y0 + 1.92, (zo + 1.88) / 2 * sg))); });
   /* Bordküchen und Toiletten an den Türen */
   [[5.35, 1.1], [7.9, 0.8], [22.3, 0.9], [24.5, 0.7], [41.55, 0.9], [43.8, 0.7], [62.95, 1.2]].forEach(q => GAL.push(box(q[1], 1.95, 2.2, q[0], y0 + 0.98, 0)));
-  c.add(merge(F), c.m(0x39414f, { rough: 0.95 }), null, 'Kabinenboden');
-  c.add(merge(BUS), c.m(0x6b7a8c, { rough: 0.7 }), null, 'Business-Suiten');
-  c.add(merge(ECO), c.m(0x1f3c78, { rough: 0.8 }), null, 'Economy-Sitze'); c.add(merge(HEAD), c.m(0x9fb0c8, { rough: 0.8 }), null, 'Kopfstützen'); c.add(merge(LEGS), c.m(0x55595e, { metal: 0.6, rough: 0.4 }), null, 'Sitzgestelle');
+  c.add(merge(F), c.m(0x39414f, { rough: 0.95 }), null, 'Cabin floor');
+  c.add(merge(BUS), c.m(0x6b7a8c, { rough: 0.7 }), null, 'Business suites');
+  c.add(merge(ECO), c.m(0x1f3c78, { rough: 0.8 }), null, 'Economy seats'); c.add(merge(HEAD), c.m(0x9fb0c8, { rough: 0.8 }), null, 'Headrests'); c.add(merge(LEGS), c.m(0x55595e, { metal: 0.6, rough: 0.4 }), null, 'Seat frames');
   const lit = (col, gi) => { const m = c.m(col, { rough: 0.7, side: T.DoubleSide, glow: col, gi }); m.userData.noHi = true; return m; };
-  c.add(merge(CEIL), lit(0xf4f2ee, 0.42), null, 'Kabinendecke');
-  c.add(merge(BIN), lit(0xe9e7e2, 0.30), null, 'Gepäckfächer');
-  c.add(merge(LED), lit(0xfff6e6, 1.4), null, 'LED-Lichtbänder');
-  c.add(merge(GAL), c.m(0xcfd3d6, { metal: 0.3, rough: 0.5 }), null, 'Bordküchen und Toiletten');
-  c.nb = nb; c.ne = ne; c.facts[4][1] = nb + ' Business-Suiten, ' + ne + ' Economy-Sitze';
+  c.add(merge(CEIL), lit(0xf4f2ee, 0.42), null, 'Cabin ceiling');
+  c.add(merge(BIN), lit(0xe9e7e2, 0.30), null, 'Overhead bins');
+  c.add(merge(LED), lit(0xfff6e6, 1.4), null, 'LED light strips');
+  c.add(merge(GAL), c.m(0xcfd3d6, { metal: 0.3, rough: 0.5 }), null, 'Galleys and toilets');
+  c.nb = nb; c.ne = ne; c.facts[4][1] = nb + ' business suites, ' + ne + ' Economy seats';
 })();
 
 c = comp({
-  id: 'fracht', name: 'Frachträume', short: 'Fracht', cat: 'Kabine und Fracht', ata: '25-50', color: 0xc08a4e, clip: true, anchor: [18, -2.0, 1.0],
-  text: 'Unter dem Kabinenboden liegen ein vorderer und ein hinterer Frachtraum für Container und Paletten sowie ein Bulk-Raum für loses Gepäck. Die Standard-Container LD3 stehen zu zweit nebeneinander; Rollenbahnen und Antriebsrollen im Boden bewegen sie. Zwischen den Räumen liegen der Mittelflügelkasten und die Fahrwerksschächte.',
-  facts: [['Vorderer Frachtraum', 'bis ca. 24 LD3 (im Modell 22)'], ['Hinterer Frachtraum', 'bis ca. 20 LD3 (im Modell 14)'], ['Bulk', 'hinten, für loses Gepäck und Tiere'], ['Frachttüren', 'rechts: 2,69 m vorn, 1,78 m hinten']],
-  parts: ['Vorderer Frachtraum', 'Hinterer Frachtraum', 'Bulk-Frachtraum', 'LD3-Container', 'Frachtboden']
+  id: 'fracht', name: 'Cargo holds', short: 'Cargo', cat: 'Cabin and cargo', ata: '25-50', color: 0xc08a4e, clip: true, anchor: [18, -2.0, 1.0],
+  text: 'Below the cabin floor are a forward and an aft cargo hold for containers and pallets and a bulk hold for loose baggage. The standard LD3 containers sit two abreast; roller tracks and drive rollers in the floor move them. The centre wing box and the gear bays lie between the holds.',
+  facts: [['Forward cargo hold', 'up to approx. 24 LD3 (22 in the model)'], ['Aft cargo hold', 'up to approx. 20 LD3 (14 in the model)'], ['Bulk', 'aft, for loose baggage and animals'], ['Cargo doors', 'right: 2.69 m forward, 1.78 m aft']],
+  parts: ['Forward cargo hold', 'Aft cargo hold', 'Bulk cargo hold', 'LD3-Container', 'Cargo floor']
 });
 (function () {
   const L = [], Fl = [];
@@ -161,5 +161,5 @@ c = comp({
   for (let x = 45.4; x < 56.5; x += 1.6) [-0.82, 0.82].forEach(z => L.push(ld3(x, z)));
   Fl.push(box(18.0, 0.05, 2 * halfW(18, CFLOOR), 18.0, CFLOOR - 0.03, 0), box(13.6, 0.05, 2 * halfW(51, CFLOOR), 51.6, CFLOOR - 0.03, 0));
   c.add(merge(L), c.m(0xb9bec4, { metal: 0.6, rough: 0.45 }), null, 'LD3-Container');
-  c.add(merge(Fl), c.m(0x55595e, { rough: 0.9 }), null, 'Frachtboden');
+  c.add(merge(Fl), c.m(0x55595e, { rough: 0.9 }), null, 'Cargo floor');
 })();

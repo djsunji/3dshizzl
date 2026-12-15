@@ -16,10 +16,10 @@ const pfont = (sz, w) => (w || 600) + ' ' + sz + 'px ' + FONT_P;
 const CKDX = -0.74, RW = -CKDX;
 const ckW = (x, y, ins) => halfW(x + CKDX, y, ins), ckY = (x, z) => yOfZ(x + CKDX, z, true);
 c = comp({
-  id: 'cockpit', name: 'Cockpit', cat: 'Kabine und Fracht', ata: '31', color: 0x5b6b7c, clip: true, cast: true, recv: true, anchor: [2.4, 1.0, 0.85],
-  text: 'Zwei Piloten fliegen mit Sidesticks statt Steuerhörnern; die Eingaben gehen an die Flugsteuerrechner (Fly-by-Wire). Sechs gleiche Bildschirme zeigen Fluglage (PFD), Navigation (ND) und in der Mitte die Systemüberwachung ECAM mit Triebwerksanzeige und Systemseiten. Auf der Blendschutzleiste liegen die Autopilot-Bedieneinheit (FCU) und die EFIS-Bedienfelder, auf dem Mittelsockel Schubhebel, Klappen- und Störklappenhebel, Trimmräder und die Eingabegeräte des Flugmanagementsystems (MCDU), über den Köpfen das Überkopfpaneel mit den Systemschaltern. Nach dem Prinzip des dunklen Cockpits leuchtet dort nur, was vom Normalzustand abweicht. Anzeigen, Hebel und Leuchttasten im Modell folgen dem Zustand des Flugzeugs.',
-  facts: [['Besatzung', '2 Piloten, 2 Beobachtersitze'], ['Anzeigen', '6 Bildschirme (2 PFD, 2 ND, 2 ECAM) und ein Bereitschaftsinstrument'], ['Steuerung', 'Sidesticks, Fly-by-Wire'], ['Schubhebel', 'ohne Motor, feste Rasten (CL, FLX/MCT, TOGA)'], ['Tür', 'gepanzert, mit Zugangskontrolle']],
-  parts: ['Instrumentenbrett', 'Bildschirme', 'Blendschutz mit FCU', 'Mittelsockel', 'Schubhebel', 'MCDU', 'Überkopfpaneel', 'Sidesticks', 'Pilotensitze', 'Cockpittür']
+  id: 'cockpit', name: 'Cockpit', cat: 'Cabin and cargo', ata: '31', color: 0x5b6b7c, clip: true, cast: true, recv: true, anchor: [2.4, 1.0, 0.85],
+  text: 'Two pilots fly with sidesticks instead of control columns; their inputs go to the flight control computers (fly-by-wire). Six identical screens show attitude (PFD), navigation (ND) and in the middle the ECAM system monitoring with engine display and system pages. The glareshield holds the autopilot control unit (FCU) and the EFIS control panels, the centre pedestal the thrust levers, flap and speed brake levers, trim wheels and the flight management input units (MCDU), and overhead is the overhead panel with the system switches. Following the dark cockpit principle, only what differs from normal is lit there. Displays, levers and push-buttons in the model follow the state of the aircraft.',
+  facts: [['Crew', '2 pilots, 2 observer seats'], ['Displays', '6 screens (2 PFD, 2 ND, 2 ECAM) and a standby instrument'], ['Controls', 'Sidesticks, Fly-by-Wire'], ['Thrust levers', 'not motorised, fixed detents (CL, FLX/MCT, TOGA)'], ['Door', 'armoured, with access control']],
+  parts: ['Instrument panel', 'Screens', 'Glareshield with FCU', 'Centre pedestal', 'Thrust levers', 'MCDU', 'Overhead panel', 'Sidesticks', 'Pilot seats', 'Cockpit door']
 });
 c.g.position.x = CKDX;
 const CKM = {

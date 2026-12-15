@@ -26,7 +26,7 @@ const DOORS = [6.32, 16.50, 32.68, 44.74, 53.63].map((x, i) => ({ n: 'M' + (i + 
 [20.94, 40.30, 49.19].forEach((x, i) => DOORS.push({ n: 'U' + (i + 1), x, w: 1.07, h: 1.92, y0: UFLOOR + 0.02, up: true }));
 DOORS.forEach(d => { d.y1 = d.y0 + d.h; });
 /* Frachttüren auf der rechten Seite (Bild 2-7-0): vorn Mitte 11,73 m, hinten 48,07 m, je 2,70 × 1,70 m; Bulk 51,09 m, 0,95 × 0,95 m */
-const CARGO = [{ x0: 10.38, x1: 13.08, y0: CFLOOR + 0.02, y1: CFLOOR + 1.72, nm: 'Vordere Frachttür' }, { x0: 46.72, x1: 49.42, y0: CFLOOR + 0.02, y1: CFLOOR + 1.72, nm: 'Hintere Frachttür' }, { x0: 50.62, x1: 51.56, y0: CFLOOR + 0.21, y1: CFLOOR + 1.16, nm: 'Bulk-Frachttür' }];
+const CARGO = [{ x0: 10.38, x1: 13.08, y0: CFLOOR + 0.02, y1: CFLOOR + 1.72, nm: 'Forward cargo door' }, { x0: 46.72, x1: 49.42, y0: CFLOOR + 0.02, y1: CFLOOR + 1.72, nm: 'Aft cargo door' }, { x0: 50.62, x1: 51.56, y0: CFLOOR + 0.21, y1: CFLOOR + 1.16, nm: 'Bulk cargo door' }];
 /* Kabinenfenster: in der Seitenansicht (Bild 2-2-0) einzeln ausgemessen (fit/wins.py), Teilung rund 0,635 m (25 Zoll), 0,30 × 0,44 m.
    Jeweils [x des ersten Fensters, Anzahl, Teilung]. WINU: Fenster des Oberdecks. */
 const WIN = { y0: FLOOR + 0.83, y1: FLOOR + 1.27, w: 0.30 }, WINX = [];
@@ -38,9 +38,9 @@ const WINU = { y0: UFLOOR + 0.86, y1: UFLOOR + 1.26, w: 0.30 }, WINUX = [];
    ein gerundetes Vieleck auf der Haut: gerade Glaskanten, Ecken als Schnittpunkte, Radius je Ecke; Restfehler 1 px (vorn) bis 3 px (Seite).
    Ecken (x, y, z): Frontscheibe (1.75 0.48 0.08) (1.93 0.44 0.50) (2.52 0.58 1.00) (2.76 0.98 0.81) (2.30 0.94 0.07); Schiebefenster (2.60 0.44 1.23) (3.11 0.23 1.76) (3.22 1.01 1.21) (2.87 1.03 0.86); Festes Seitenfenster (3.24 0.26 1.82) (3.91 0.32 2.10) (3.62 0.99 1.50) (3.33 1.02 1.28) */
 const CW_PTS = {
-  'Frontscheibe': [[1.888, 0.594, 0.074], [1.849, 0.559, 0.079], [1.822, 0.532, 0.093], [1.805, 0.511, 0.117], [1.800, 0.496, 0.150], [1.805, 0.487, 0.192], [1.822, 0.481, 0.242], [1.826, 0.480, 0.251], [1.830, 0.480, 0.260], [1.833, 0.479, 0.269], [1.837, 0.478, 0.278], [1.841, 0.478, 0.287], [1.845, 0.477, 0.296], [1.848, 0.476, 0.305], [1.852, 0.475, 0.314], [1.856, 0.474, 0.323], [1.859, 0.473, 0.332], [1.863, 0.472, 0.340], [1.867, 0.471, 0.349], [1.871, 0.470, 0.358], [1.874, 0.468, 0.367], [1.895, 0.463, 0.411], [1.920, 0.461, 0.454], [1.947, 0.461, 0.494], [1.977, 0.464, 0.532], [2.011, 0.469, 0.569], [2.047, 0.477, 0.602], [2.076, 0.484, 0.627], [2.105, 0.490, 0.651], [2.133, 0.497, 0.675], [2.162, 0.503, 0.700], [2.191, 0.509, 0.724], [2.219, 0.515, 0.748], [2.248, 0.522, 0.772], [2.276, 0.529, 0.796], [2.305, 0.536, 0.821], [2.334, 0.543, 0.846], [2.362, 0.550, 0.870], [2.391, 0.557, 0.895], [2.419, 0.564, 0.920], [2.448, 0.570, 0.944], [2.470, 0.577, 0.961], [2.491, 0.587, 0.972], [2.510, 0.600, 0.978], [2.528, 0.616, 0.979], [2.545, 0.635, 0.976], [2.560, 0.657, 0.967], [2.572, 0.677, 0.957], [2.584, 0.697, 0.948], [2.596, 0.717, 0.938], [2.609, 0.737, 0.929], [2.621, 0.757, 0.919], [2.633, 0.777, 0.910], [2.645, 0.796, 0.900], [2.658, 0.816, 0.890], [2.670, 0.836, 0.880], [2.682, 0.855, 0.871], [2.694, 0.875, 0.861], [2.706, 0.894, 0.851], [2.719, 0.914, 0.841], [2.731, 0.933, 0.831], [2.739, 0.948, 0.822], [2.744, 0.960, 0.812], [2.745, 0.970, 0.801], [2.743, 0.977, 0.789], [2.737, 0.982, 0.775], [2.728, 0.985, 0.761], [2.700, 0.990, 0.719], [2.671, 0.993, 0.676], [2.643, 0.996, 0.633], [2.614, 0.998, 0.589], [2.585, 0.999, 0.544], [2.557, 1.000, 0.498], [2.528, 0.999, 0.452], [2.499, 0.998, 0.405], [2.471, 0.995, 0.357], [2.442, 0.991, 0.309], [2.414, 0.985, 0.260], [2.385, 0.978, 0.210], [2.356, 0.968, 0.160], [2.328, 0.956, 0.110], [2.320, 0.952, 0.098], [2.311, 0.947, 0.087], [2.302, 0.940, 0.080], [2.292, 0.932, 0.074], [2.282, 0.923, 0.070], [2.271, 0.914, 0.069], [2.243, 0.890, 0.070], [2.216, 0.866, 0.070], [2.189, 0.843, 0.070], [2.162, 0.821, 0.070], [2.134, 0.798, 0.071], [2.107, 0.776, 0.071], [2.080, 0.754, 0.072], [2.052, 0.732, 0.072], [2.025, 0.710, 0.073], [1.998, 0.688, 0.073], [1.970, 0.664, 0.074], [1.943, 0.641, 0.074], [1.916, 0.618, 0.074]],
-  'Schiebefenster': [[2.671, 0.602, 1.139], [2.653, 0.551, 1.173], [2.647, 0.507, 1.210], [2.651, 0.469, 1.250], [2.668, 0.439, 1.293], [2.695, 0.414, 1.338], [2.734, 0.395, 1.387], [2.750, 0.390, 1.403], [2.765, 0.384, 1.420], [2.780, 0.378, 1.437], [2.795, 0.372, 1.453], [2.811, 0.367, 1.469], [2.826, 0.361, 1.486], [2.841, 0.355, 1.502], [2.856, 0.348, 1.518], [2.872, 0.342, 1.533], [2.887, 0.336, 1.549], [2.902, 0.329, 1.565], [2.917, 0.323, 1.580], [2.933, 0.316, 1.595], [2.948, 0.309, 1.611], [2.997, 0.293, 1.655], [3.040, 0.291, 1.682], [3.075, 0.305, 1.694], [3.103, 0.334, 1.691], [3.123, 0.378, 1.672], [3.136, 0.438, 1.637], [3.141, 0.470, 1.616], [3.146, 0.503, 1.594], [3.151, 0.536, 1.572], [3.155, 0.569, 1.550], [3.160, 0.601, 1.528], [3.165, 0.633, 1.505], [3.170, 0.665, 1.482], [3.174, 0.697, 1.459], [3.179, 0.729, 1.436], [3.184, 0.760, 1.412], [3.189, 0.791, 1.388], [3.193, 0.822, 1.364], [3.198, 0.853, 1.340], [3.203, 0.883, 1.316], [3.206, 0.923, 1.281], [3.201, 0.956, 1.246], [3.188, 0.983, 1.210], [3.168, 1.003, 1.174], [3.140, 1.017, 1.137], [3.104, 1.024, 1.100], [3.099, 1.024, 1.094], [3.093, 1.025, 1.089], [3.087, 1.026, 1.084], [3.082, 1.026, 1.078], [3.076, 1.027, 1.073], [3.071, 1.027, 1.068], [3.065, 1.028, 1.062], [3.060, 1.028, 1.057], [3.054, 1.028, 1.052], [3.048, 1.029, 1.046], [3.043, 1.029, 1.041], [3.037, 1.030, 1.035], [3.032, 1.030, 1.030], [3.026, 1.030, 1.024], [2.974, 1.028, 0.979], [2.927, 1.013, 0.948], [2.884, 0.987, 0.934], [2.845, 0.951, 0.935], [2.810, 0.904, 0.953], [2.779, 0.846, 0.987], [2.771, 0.829, 0.998], [2.763, 0.812, 1.009], [2.756, 0.794, 1.020], [2.748, 0.777, 1.032], [2.740, 0.760, 1.043], [2.733, 0.743, 1.054], [2.725, 0.725, 1.065], [2.717, 0.708, 1.075], [2.709, 0.690, 1.086], [2.702, 0.673, 1.097], [2.694, 0.655, 1.108], [2.686, 0.638, 1.118], [2.679, 0.620, 1.129]],
-  'Festes Seitenfenster': [[3.251, 0.330, 1.780], [3.251, 0.310, 1.793], [3.255, 0.294, 1.805], [3.263, 0.282, 1.817], [3.276, 0.275, 1.829], [3.293, 0.271, 1.841], [3.314, 0.272, 1.852], [3.347, 0.275, 1.867], [3.379, 0.278, 1.882], [3.412, 0.281, 1.897], [3.444, 0.284, 1.912], [3.477, 0.287, 1.926], [3.509, 0.290, 1.940], [3.542, 0.292, 1.954], [3.574, 0.295, 1.968], [3.607, 0.297, 1.981], [3.639, 0.299, 1.994], [3.672, 0.301, 2.007], [3.704, 0.303, 2.020], [3.737, 0.305, 2.034], [3.769, 0.307, 2.047], [3.810, 0.314, 2.062], [3.841, 0.326, 2.069], [3.862, 0.343, 2.068], [3.872, 0.367, 2.060], [3.872, 0.396, 2.043], [3.862, 0.431, 2.019], [3.846, 0.470, 1.988], [3.830, 0.509, 1.957], [3.814, 0.547, 1.926], [3.798, 0.585, 1.894], [3.783, 0.623, 1.861], [3.767, 0.661, 1.828], [3.751, 0.698, 1.795], [3.735, 0.735, 1.761], [3.719, 0.771, 1.726], [3.703, 0.807, 1.692], [3.687, 0.843, 1.656], [3.671, 0.879, 1.621], [3.655, 0.913, 1.584], [3.639, 0.948, 1.548], [3.632, 0.961, 1.532], [3.623, 0.972, 1.518], [3.612, 0.982, 1.504], [3.599, 0.989, 1.490], [3.584, 0.995, 1.477], [3.568, 0.998, 1.464], [3.559, 0.999, 1.457], [3.549, 1.001, 1.450], [3.540, 1.002, 1.443], [3.530, 1.003, 1.436], [3.521, 1.005, 1.428], [3.511, 1.006, 1.421], [3.501, 1.007, 1.414], [3.492, 1.008, 1.407], [3.482, 1.009, 1.399], [3.473, 1.010, 1.392], [3.463, 1.012, 1.385], [3.454, 1.013, 1.377], [3.444, 1.014, 1.370], [3.435, 1.015, 1.362], [3.402, 1.015, 1.339], [3.375, 1.009, 1.325], [3.353, 0.997, 1.321], [3.336, 0.978, 1.325], [3.324, 0.954, 1.339], [3.317, 0.923, 1.363], [3.313, 0.883, 1.395], [3.308, 0.842, 1.427], [3.303, 0.801, 1.459], [3.299, 0.760, 1.490], [3.294, 0.718, 1.521], [3.289, 0.676, 1.551], [3.284, 0.634, 1.581], [3.280, 0.591, 1.611], [3.275, 0.548, 1.640], [3.270, 0.505, 1.669], [3.265, 0.462, 1.698], [3.260, 0.418, 1.725], [3.256, 0.374, 1.753]],
+  'Windshield': [[1.888, 0.594, 0.074], [1.849, 0.559, 0.079], [1.822, 0.532, 0.093], [1.805, 0.511, 0.117], [1.800, 0.496, 0.150], [1.805, 0.487, 0.192], [1.822, 0.481, 0.242], [1.826, 0.480, 0.251], [1.830, 0.480, 0.260], [1.833, 0.479, 0.269], [1.837, 0.478, 0.278], [1.841, 0.478, 0.287], [1.845, 0.477, 0.296], [1.848, 0.476, 0.305], [1.852, 0.475, 0.314], [1.856, 0.474, 0.323], [1.859, 0.473, 0.332], [1.863, 0.472, 0.340], [1.867, 0.471, 0.349], [1.871, 0.470, 0.358], [1.874, 0.468, 0.367], [1.895, 0.463, 0.411], [1.920, 0.461, 0.454], [1.947, 0.461, 0.494], [1.977, 0.464, 0.532], [2.011, 0.469, 0.569], [2.047, 0.477, 0.602], [2.076, 0.484, 0.627], [2.105, 0.490, 0.651], [2.133, 0.497, 0.675], [2.162, 0.503, 0.700], [2.191, 0.509, 0.724], [2.219, 0.515, 0.748], [2.248, 0.522, 0.772], [2.276, 0.529, 0.796], [2.305, 0.536, 0.821], [2.334, 0.543, 0.846], [2.362, 0.550, 0.870], [2.391, 0.557, 0.895], [2.419, 0.564, 0.920], [2.448, 0.570, 0.944], [2.470, 0.577, 0.961], [2.491, 0.587, 0.972], [2.510, 0.600, 0.978], [2.528, 0.616, 0.979], [2.545, 0.635, 0.976], [2.560, 0.657, 0.967], [2.572, 0.677, 0.957], [2.584, 0.697, 0.948], [2.596, 0.717, 0.938], [2.609, 0.737, 0.929], [2.621, 0.757, 0.919], [2.633, 0.777, 0.910], [2.645, 0.796, 0.900], [2.658, 0.816, 0.890], [2.670, 0.836, 0.880], [2.682, 0.855, 0.871], [2.694, 0.875, 0.861], [2.706, 0.894, 0.851], [2.719, 0.914, 0.841], [2.731, 0.933, 0.831], [2.739, 0.948, 0.822], [2.744, 0.960, 0.812], [2.745, 0.970, 0.801], [2.743, 0.977, 0.789], [2.737, 0.982, 0.775], [2.728, 0.985, 0.761], [2.700, 0.990, 0.719], [2.671, 0.993, 0.676], [2.643, 0.996, 0.633], [2.614, 0.998, 0.589], [2.585, 0.999, 0.544], [2.557, 1.000, 0.498], [2.528, 0.999, 0.452], [2.499, 0.998, 0.405], [2.471, 0.995, 0.357], [2.442, 0.991, 0.309], [2.414, 0.985, 0.260], [2.385, 0.978, 0.210], [2.356, 0.968, 0.160], [2.328, 0.956, 0.110], [2.320, 0.952, 0.098], [2.311, 0.947, 0.087], [2.302, 0.940, 0.080], [2.292, 0.932, 0.074], [2.282, 0.923, 0.070], [2.271, 0.914, 0.069], [2.243, 0.890, 0.070], [2.216, 0.866, 0.070], [2.189, 0.843, 0.070], [2.162, 0.821, 0.070], [2.134, 0.798, 0.071], [2.107, 0.776, 0.071], [2.080, 0.754, 0.072], [2.052, 0.732, 0.072], [2.025, 0.710, 0.073], [1.998, 0.688, 0.073], [1.970, 0.664, 0.074], [1.943, 0.641, 0.074], [1.916, 0.618, 0.074]],
+  'Sliding window': [[2.671, 0.602, 1.139], [2.653, 0.551, 1.173], [2.647, 0.507, 1.210], [2.651, 0.469, 1.250], [2.668, 0.439, 1.293], [2.695, 0.414, 1.338], [2.734, 0.395, 1.387], [2.750, 0.390, 1.403], [2.765, 0.384, 1.420], [2.780, 0.378, 1.437], [2.795, 0.372, 1.453], [2.811, 0.367, 1.469], [2.826, 0.361, 1.486], [2.841, 0.355, 1.502], [2.856, 0.348, 1.518], [2.872, 0.342, 1.533], [2.887, 0.336, 1.549], [2.902, 0.329, 1.565], [2.917, 0.323, 1.580], [2.933, 0.316, 1.595], [2.948, 0.309, 1.611], [2.997, 0.293, 1.655], [3.040, 0.291, 1.682], [3.075, 0.305, 1.694], [3.103, 0.334, 1.691], [3.123, 0.378, 1.672], [3.136, 0.438, 1.637], [3.141, 0.470, 1.616], [3.146, 0.503, 1.594], [3.151, 0.536, 1.572], [3.155, 0.569, 1.550], [3.160, 0.601, 1.528], [3.165, 0.633, 1.505], [3.170, 0.665, 1.482], [3.174, 0.697, 1.459], [3.179, 0.729, 1.436], [3.184, 0.760, 1.412], [3.189, 0.791, 1.388], [3.193, 0.822, 1.364], [3.198, 0.853, 1.340], [3.203, 0.883, 1.316], [3.206, 0.923, 1.281], [3.201, 0.956, 1.246], [3.188, 0.983, 1.210], [3.168, 1.003, 1.174], [3.140, 1.017, 1.137], [3.104, 1.024, 1.100], [3.099, 1.024, 1.094], [3.093, 1.025, 1.089], [3.087, 1.026, 1.084], [3.082, 1.026, 1.078], [3.076, 1.027, 1.073], [3.071, 1.027, 1.068], [3.065, 1.028, 1.062], [3.060, 1.028, 1.057], [3.054, 1.028, 1.052], [3.048, 1.029, 1.046], [3.043, 1.029, 1.041], [3.037, 1.030, 1.035], [3.032, 1.030, 1.030], [3.026, 1.030, 1.024], [2.974, 1.028, 0.979], [2.927, 1.013, 0.948], [2.884, 0.987, 0.934], [2.845, 0.951, 0.935], [2.810, 0.904, 0.953], [2.779, 0.846, 0.987], [2.771, 0.829, 0.998], [2.763, 0.812, 1.009], [2.756, 0.794, 1.020], [2.748, 0.777, 1.032], [2.740, 0.760, 1.043], [2.733, 0.743, 1.054], [2.725, 0.725, 1.065], [2.717, 0.708, 1.075], [2.709, 0.690, 1.086], [2.702, 0.673, 1.097], [2.694, 0.655, 1.108], [2.686, 0.638, 1.118], [2.679, 0.620, 1.129]],
+  'Fixed side window': [[3.251, 0.330, 1.780], [3.251, 0.310, 1.793], [3.255, 0.294, 1.805], [3.263, 0.282, 1.817], [3.276, 0.275, 1.829], [3.293, 0.271, 1.841], [3.314, 0.272, 1.852], [3.347, 0.275, 1.867], [3.379, 0.278, 1.882], [3.412, 0.281, 1.897], [3.444, 0.284, 1.912], [3.477, 0.287, 1.926], [3.509, 0.290, 1.940], [3.542, 0.292, 1.954], [3.574, 0.295, 1.968], [3.607, 0.297, 1.981], [3.639, 0.299, 1.994], [3.672, 0.301, 2.007], [3.704, 0.303, 2.020], [3.737, 0.305, 2.034], [3.769, 0.307, 2.047], [3.810, 0.314, 2.062], [3.841, 0.326, 2.069], [3.862, 0.343, 2.068], [3.872, 0.367, 2.060], [3.872, 0.396, 2.043], [3.862, 0.431, 2.019], [3.846, 0.470, 1.988], [3.830, 0.509, 1.957], [3.814, 0.547, 1.926], [3.798, 0.585, 1.894], [3.783, 0.623, 1.861], [3.767, 0.661, 1.828], [3.751, 0.698, 1.795], [3.735, 0.735, 1.761], [3.719, 0.771, 1.726], [3.703, 0.807, 1.692], [3.687, 0.843, 1.656], [3.671, 0.879, 1.621], [3.655, 0.913, 1.584], [3.639, 0.948, 1.548], [3.632, 0.961, 1.532], [3.623, 0.972, 1.518], [3.612, 0.982, 1.504], [3.599, 0.989, 1.490], [3.584, 0.995, 1.477], [3.568, 0.998, 1.464], [3.559, 0.999, 1.457], [3.549, 1.001, 1.450], [3.540, 1.002, 1.443], [3.530, 1.003, 1.436], [3.521, 1.005, 1.428], [3.511, 1.006, 1.421], [3.501, 1.007, 1.414], [3.492, 1.008, 1.407], [3.482, 1.009, 1.399], [3.473, 1.010, 1.392], [3.463, 1.012, 1.385], [3.454, 1.013, 1.377], [3.444, 1.014, 1.370], [3.435, 1.015, 1.362], [3.402, 1.015, 1.339], [3.375, 1.009, 1.325], [3.353, 0.997, 1.321], [3.336, 0.978, 1.325], [3.324, 0.954, 1.339], [3.317, 0.923, 1.363], [3.313, 0.883, 1.395], [3.308, 0.842, 1.427], [3.303, 0.801, 1.459], [3.299, 0.760, 1.490], [3.294, 0.718, 1.521], [3.289, 0.676, 1.551], [3.284, 0.634, 1.581], [3.280, 0.591, 1.611], [3.275, 0.548, 1.640], [3.270, 0.505, 1.669], [3.265, 0.462, 1.698], [3.260, 0.418, 1.725], [3.256, 0.374, 1.753]],
 };
 const s3 = (x, t, off) => { const p = fpt(x, t, off); return V(p[0], p[1], p[2]); };
 /* Umfangswinkel t des Hautpunkts, der (x, y, z) am nächsten liegt (am Scheitel ist z genauer als y) */
@@ -132,10 +132,10 @@ const TYPE = decal([['A380', LIV.navy, '700']], 41.4, 0.70, 0.62);
 
 let c;
 c = comp({
-  id: 'rumpf', name: 'Rumpfhaut', short: 'Rumpf', cat: 'Struktur', ata: '53', color: 0xf0f2f4, clip: true, cast: true, recv: true, anchor: [20, 4.3, 1.0],
-  text: 'Der Rumpf der A380 ist auf ganzer Länge zweistöckig: Hauptdeck unten, Oberdeck oben, darunter der Frachtraum. Der Querschnitt ist kein Kreis, sondern ein hohes Oval (7,14 m breit, 8,41 m hoch), damit beide Decks Stehhöhe und volle Breite haben. Das Cockpit liegt zwischen den Decks, etwa auf halber Höhe, und wird vom Hauptdeck über eine kurze Treppe erreicht. Die Haut ist überwiegend Aluminium; die obere Rumpfschale vorn besteht aus GLARE, einem Schichtwerkstoff aus Aluminium und Glasfaser, der Risse bremst.',
-  facts: [['Gesamtlänge', '72,73 m (Rumpf allein 70,40 m)'], ['Rumpfbreite', '7,14 m'], ['Rumpfhöhe', '8,41 m'], ['Kabinenbreite', 'Hauptdeck 6,54 m, Oberdeck 5,80 m'], ['Werkstoff', 'Aluminium, GLARE in der oberen Rumpfschale, CFK am Heck und Druckschott']],
-  parts: ['Aussenhaut', 'Kabinenfenster Hauptdeck', 'Fenster Oberdeck', 'Cockpitscheiben', 'Heckkonus', 'Innenseite']
+  id: 'rumpf', name: 'Fuselage skin', short: 'Fuselage', cat: 'Structure', ata: '53', color: 0xf0f2f4, clip: true, cast: true, recv: true, anchor: [20, 4.3, 1.0],
+  text: 'The A380 fuselage has two storeys along its whole length: main deck below, upper deck above, and the cargo hold underneath. The cross-section is not a circle but a tall oval (7.14 m wide, 8.41 m high), so both decks have standing height and full width. The cockpit sits between the decks, at about half height, and is reached from the main deck by a short staircase. The skin is mostly aluminium; the forward upper fuselage shell is made of GLARE, a laminate of aluminium and glass fibre that slows cracks.',
+  facts: [['Overall length', '72.73 m (fuselage alone 70.40 m)'], ['Fuselage width', '7.14 m'], ['Fuselage height', '8.41 m'], ['Cabin width', 'Main deck 6.54 m, upper deck 5.80 m'], ['Material', 'Aluminium, GLARE in the upper fuselage shell, CFRP at the tail and pressure bulkhead']],
+  parts: ['Outer skin', 'Main deck cabin windows', 'Upper deck windows', 'Cockpit windows', 'Tail cone', 'Inside']
 });
 (function () {
   const mI = c.m(0xdcd8cf, { metal: 0, rough: 0.85, side: T.BackSide, glow: 0xdcd8cf, gi: 0.22 }); mI.userData.noHi = true;
@@ -144,16 +144,16 @@ c = comp({
   mIN.alphaMap = SKIN_N.aTex; mIM.alphaMap = SKIN.aTex; mIN.alphaTest = mIM.alphaTest = 0.5;
   const gN = gridGeo(uniq(stepsBy(0.60, 5.0, 0.04).concat(stepsBy(5.0, XN, 0.2))), TS, (xx, t) => fpt(xx, t), { uv: noseUV, nrm: fnrm });
   const gM = gridGeo(uniq(stepsBy(XN, 50.0, 0.5).concat(stepsBy(50.0, 68.5, 0.3), stepsBy(68.5, LEN, 0.1))), TS, (xx, t) => fpt(xx, t), { uv: skinUV, nrm: fnrm });
-  c.add(gN, mN, null, 'Aussenhaut Bugsektion'); c.add(gN, mIN, null, 'Innenseite der Haut', { cast: false, recv: false });
-  c.add(gM, mM, null, 'Aussenhaut'); c.add(gM, mIM, null, 'Innenseite der Haut', { cast: false, recv: false });
+  c.add(gN, mN, null, 'Outer skin, nose section'); c.add(gN, mIN, null, 'Inside of the skin', { cast: false, recv: false });
+  c.add(gM, mM, null, 'Outer skin'); c.add(gM, mIM, null, 'Inside of the skin', { cast: false, recv: false });
   /* Heckschneide: der Konus endet in einer senkrechten Kante */
-  c.add(gridGeo([0, 1], TS, (k, t) => { const p = fpt(LEN, t); return k ? [LEN + 0.05, p[1], 0] : p; }), c.m(NIGHT, paint({ side: T.DoubleSide })), null, 'Heckkonus');
+  c.add(gridGeo([0, 1], TS, (k, t) => { const p = fpt(LEN, t); return k ? [LEN + 0.05, p[1], 0] : p; }), c.m(NIGHT, paint({ side: T.DoubleSide })), null, 'Tail cone');
   [TITLE, TYPE].forEach((D, k) => {
     const xs = stepsBy(D.x0, D.x1, 0.1), xm = (D.x0 + D.x1) / 2, m = c.m(0xffffff, { map: D.tex, metal: 0, rough: 0.6, side: T.FrontSide, env: 0.3 });
     m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -4; m.polygonOffsetUnits = -4;
     SIDES.forEach(side => {
       const ts = range(tOf(xm, D.yL, side), tOf(xm, D.yT, side), 24);
-      c.add(gridGeo(xs, ts, (xx, t) => fpt(xx, t, 0.006), { flip: side < 0, uv: (xx, t) => { const u = (xx - D.x0) / (D.x1 - D.x0); return [side > 0 ? u : 1 - u, (fpt(xx, t)[1] - D.yL) / (D.yT - D.yL)]; } }), m, null, k ? 'Typenbezeichnung A380' : 'Schriftzug ATPLReady', { cast: false });
+      c.add(gridGeo(xs, ts, (xx, t) => fpt(xx, t, 0.006), { flip: side < 0, uv: (xx, t) => { const u = (xx - D.x0) / (D.x1 - D.x0); return [side > 0 ? u : 1 - u, (fpt(xx, t)[1] - D.yL) / (D.yT - D.yL)]; } }), m, null, k ? 'Type designation A380' : 'ATPLReady lettering', { cast: false });
     });
   });
   /* Scheiben: aussen dunkel spiegelnd, innen fast klar. Kabinenfenster als kleine Felder hinter den Ausschnitten */
@@ -174,9 +174,9 @@ c = comp({
     GC.push(gridGeo(idx, [0, 0.3, 0.6, 0.85, 1.02], (i, k) => at(i, Math.max(k, 0.001), -0.02), { flip: side > 0 }));
   }));
   const gCab = merge(G), gCk = merge(GC);
-  c.add(gCab, mG1, null, 'Kabinenfenster', { cast: false, recv: false }); c.add(gCab, mG2, null, 'Kabinenfenster', { cast: false, recv: false });
-  c.add(gCk, mG1, null, 'Cockpitscheiben', { cast: false, recv: false }); c.add(gCk, mG2, null, 'Cockpitscheiben', { cast: false, recv: false });
-  c.add(merge(FR), c.m(0xf2f3f4, paint({ side: T.DoubleSide })), null, 'Fensterrahmen Cockpit', { cast: false });   // Pfosten in Rumpffarbe, nur die Dichtung dunkel (Foto 9V-SKA)
+  c.add(gCab, mG1, null, 'Cabin windows', { cast: false, recv: false }); c.add(gCab, mG2, null, 'Cabin windows', { cast: false, recv: false });
+  c.add(gCk, mG1, null, 'Cockpit windows', { cast: false, recv: false }); c.add(gCk, mG2, null, 'Cockpit windows', { cast: false, recv: false });
+  c.add(merge(FR), c.m(0xf2f3f4, paint({ side: T.DoubleSide })), null, 'Cockpit window frames', { cast: false });   // Pfosten in Rumpffarbe, nur die Dichtung dunkel (Foto 9V-SKA)
   /* Mittelpfosten und Scheibenwischer */
   const wip = [];
   /* Wischer liegen in Ruhe waagrecht unter der Frontscheibe, Drehpunkt innen beim Mittelpfosten (Fotos 9V-SKA, A6-EEA) */
@@ -187,29 +187,29 @@ c = comp({
     wip.push(sph(0.026, ...S(0.15, 0.012).toArray()), rod(S(0.15, 0.03), S(0.46, 0.03), 0.011, 6));
     for (let i = 0; i < 6; i++) wip.push(rod(S(0.22 + i * 0.1, 0.022), S(0.32 + i * 0.1, 0.022), 0.008, 5), rod(S(0.22 + i * 0.1, 0.034), S(0.32 + i * 0.1, 0.034), 0.006, 5));
   });
-  c.add(merge(wip), c.m(0x1b1f24, { metal: 0.4, rough: 0.5 }), null, 'Scheibenwischer', { cast: false });
+  c.add(merge(wip), c.m(0x1b1f24, { metal: 0.4, rough: 0.5 }), null, 'Windshield wipers', { cast: false });
   /* Heck: Auslass der APU in der Spitze des Heckkonus */
-  c.add(merge([cyl(0.30, 0.30, 0.10, 'x', LEN + 0.02, YC(LEN), 0, 24), cyl(0.24, 0.24, 0.12, 'x', LEN + 0.03, YC(LEN), 0, 24)]), c.m(0x8d949b, { metal: 0.7, rough: 0.4 }), null, 'APU-Auslass');
+  c.add(merge([cyl(0.30, 0.30, 0.10, 'x', LEN + 0.02, YC(LEN), 0, 24), cyl(0.24, 0.24, 0.12, 'x', LEN + 0.03, YC(LEN), 0, 24)]), c.m(0x8d949b, { metal: 0.7, rough: 0.4 }), null, 'APU exhaust');
 })();
 
 c = comp({
-  id: 'radom', name: 'Radom', short: 'Radom', cat: 'Avionik und Licht', ata: '53', color: 0xd9dde2, cast: true, anchor: [0.5, 0.1, 0.7],
-  text: 'Die Nasenkappe aus Verbundwerkstoff ist für Radarwellen durchlässig. Dahinter dreht sich die Antenne des Wetterradars; darunter sitzt der Gleitwegempfänger. Das Radom klappt zur Wartung nach oben auf.',
-  facts: [['Werkstoff', 'Glasfaser-Sandwich'], ['Dahinter', 'Wetterradar mit Windscherungswarnung, Gleitweg-Antennen']],
-  parts: ['Radom', 'Wetterradar-Antenne']
+  id: 'radom', name: 'Radome', short: 'Radome', cat: 'Avionics and lights', ata: '53', color: 0xd9dde2, cast: true, anchor: [0.5, 0.1, 0.7],
+  text: 'The composite nose cap is transparent to radar waves. Behind it the weather radar antenna turns; below it sits the glide slope receiver. The radome swings up for maintenance.',
+  facts: [['Material', 'Glass-fibre sandwich'], ['Behind it', 'Weather radar with windshear warning, glide slope antennas']],
+  parts: ['Radome', 'Weather radar antenna']
 });
 (function () {
   const xs = uniq([1e-6, 0.0003, 0.001, 0.003, 0.006, 0.01, 0.02, 0.035, 0.06, 0.08].concat(stepsBy(0.1, 0.60, 0.025)));   // endet genau am ersten Ring der Bugsektion
-  c.add(gridGeo(xs, TS, (xx, t) => fpt(xx, t), { nrm: fnrm }), c.m(0xf6f7f8, paint()), null, 'Radom');
+  c.add(gridGeo(xs, TS, (xx, t) => fpt(xx, t), { nrm: fnrm }), c.m(0xf6f7f8, paint()), null, 'Radome');
 })();
 const RADAR = new T.Group(); RADAR.position.set(0.75, -1.40, 0); byId.radom.g.add(RADAR);
 RADAR.add(new T.Mesh(merge([cyl(0.42, 0.42, 0.05, 'x', 0, 0, 0, 30), cyl(0.05, 0.05, 0.30, 'x', 0.18, 0, 0, 10)]), byId.radom.m(0x7f8a95, { metal: 0.6, rough: 0.4 })));
 
 c = comp({
-  id: 'tueren', name: 'Türen', short: 'Türen', cat: 'Kabine und Fracht', ata: '52', color: 0xe2e6ea, cast: true, anchor: [22.9, 0.6, 3.3],
-  text: 'Die A380 hat je Seite fünf Türen auf dem Hauptdeck (M1 bis M5) und drei auf dem Oberdeck (U1 bis U3), zusammen 16 Passagiertüren. Alle sind Stopfentüren: Der Kabinendruck presst sie in den Rahmen. Sie öffnen elektrisch: zuerst heben sie sich, dann schwenken sie nach aussen und vorn an den Rumpf. Tür M3 über dem Flügel ist ein Notausstieg. Unten rechts liegen die Frachttüren für den vorderen und hinteren Frachtraum und den Bulk-Raum.',
-  facts: [['Türen Haupt- und Oberdeck', '1,07 × 1,90 m, je Seite 5 + 3'], ['Türschwelle', 'Hauptdeck rund 5,1 m, Oberdeck rund 7,9 m über Grund'], ['Notrutschen', 'in jeder Tür, doppelspurig; auf dem Oberdeck bis 8 m hoch'], ['Frachttür vorn und hinten', 'je 2,70 × 1,70 m'], ['Bulk-Frachttür', '0,95 × 0,95 m']],
-  parts: ['Kabinentüren M1–M5', 'Oberdecktüren U1–U3', 'Frachttüren', 'Notrutschenpakete'],
+  id: 'tueren', name: 'Doors', short: 'Doors', cat: 'Cabin and cargo', ata: '52', color: 0xe2e6ea, cast: true, anchor: [22.9, 0.6, 3.3],
+  text: 'The A380 has five doors on the main deck (M1 to M5) and three on the upper deck (U1 to U3) on each side, 16 passenger doors in all. All are plug doors: cabin pressure presses them into the frame. They open electrically: first they lift, then they swing outwards and forwards against the fuselage. Door M3 over the wing is an emergency exit. Low on the right are the cargo doors for the forward and aft holds and the bulk hold.',
+  facts: [['Main and upper deck doors', '1.07 × 1.90 m, 5 + 3 per side'], ['Door sill', 'Main deck about 5.1 m, upper deck about 7.9 m above ground'], ['Escape slides', 'in every door, dual lane; on the upper deck up to 8 m high'], ['Forward and aft cargo door', '2.70 × 1.70 m each'], ['Bulk cargo door', '0.95 × 0.95 m']],
+  parts: ['Cabin doors M1–M5', 'Upper deck doors U1–U3', 'Cargo doors', 'Escape slide packs'],
 });
 const ANIM = { doors: [], cargo: [], slats: [], kru: [], flaps: [], flaperon: [], ail: [], spoil: [], elev: [], ths: [], rud: [], fold: [] };
 (function () {
@@ -219,7 +219,7 @@ const ANIM = { doors: [], cargo: [], slats: [], kru: [], flaps: [], flaperon: []
     /* Der Ausschnitt in der Haut liegt zwischen zwei Höhen; im verjüngten Heck gehört dazu an jeder Stelle ein anderer Umfangswinkel */
     const xs = range(d.x - d.w / 2, d.x + d.w / 2, 6), tt = (xx, v) => lerp(tOf(xx, d.y0, side), tOf(xx, d.y1, side), v), UV = d.x < XN ? noseUV : skinUV;
     const geo = gridGeo(xs, range(0, 1, 14), (xx, v) => fpt(xx, tt(xx, v), 0.004), { flip: side < 0, uv: (xx, v) => UV(xx, tt(xx, v)) });
-    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Tür ' + d.n + (side > 0 ? ' links' : ' rechts')); c.add(geo, mIn, g, 'Tür ' + d.n);
+    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Door ' + d.n + (side > 0 ? ' links' : ' rechts')); c.add(geo, mIn, g, 'Door ' + d.n);
     ANIM.doors.push({ g, w: d.w, side });
   }));
   const mC = FUS.doorMat[1];   // Frachttüren tragen die Hauttextur: Band und dunkler Bauch laufen über sie hinweg
@@ -233,10 +233,10 @@ const ANIM = { doors: [], cargo: [], slats: [], kru: [], flaps: [], flaperon: []
 })();
 
 c = comp({
-  id: 'verkleidung', name: 'Flügel-Rumpf-Verkleidung', short: 'Verkleidung', cat: 'Struktur', ata: '53', color: 0xdfe3e7, cast: true, recv: true, clip: true, anchor: [33, -3.4, 2.8],
-  text: 'Die grosse Bauchverkleidung glättet den Übergang zwischen Flügel und Rumpf. Darunter liegen der Mittelflügelkasten, die Schächte der Flügel- und Rumpffahrwerke, drei Klimaaggregate (Packs) und viele Leitungen. Sie besteht aus leichten Verbund-Paneelen und trägt keine Lasten.',
-  facts: [['Länge', 'ca. 22 m'], ['Werkstoff', 'Verbund-Sandwich'], ['Darunter', 'Mittelflügelkasten, Fahrwerksschächte, 3 Packs']],
-  parts: ['Bauchverkleidung', 'Wartungsklappen']
+  id: 'verkleidung', name: 'Wing-to-body fairing', short: 'Fairing', cat: 'Structure', ata: '53', color: 0xdfe3e7, cast: true, recv: true, clip: true, anchor: [33, -3.4, 2.8],
+  text: 'The large belly fairing smooths the junction between wing and fuselage. Below it lie the centre wing box, the bays of the wing and body gears, three air conditioning packs and many lines. It is made of light composite panels and carries no loads.',
+  facts: [['Length', 'approx. 22 m'], ['Material', 'Composite sandwich'], ['Below it', 'Centre wing box, gear bays, 3 packs']],
+  parts: ['Belly fairing', 'Access panels']
 });
 (function () {
   /* Umriss aus der Airbus-Seiten- und Vorderansicht: Bauch bis 0,7 m unter dem Kiel, rund 8,3 m breit */
@@ -246,5 +246,5 @@ c = comp({
   const wd = pchip([[17.0, 2.0], [18.5, 2.7], [20, 3.1], [22, 3.5], [26, 3.95], [30, 4.12], [37, 4.12], [40, 3.85], [42, 3.55], [44.5, 2.95], [47, 2.1]]);
   const secs = stepsBy(17.0, 47.0, 0.35).map(x => ({ x, y0: yb(x), y1: yt(x), w: wd(x) }));
   const g = loft(secs, 2.4, 48);
-  c.add(g, c.m(NIGHT, paint()), null, 'Bauchverkleidung');
+  c.add(g, c.m(NIGHT, paint()), null, 'Belly fairing');
 })();

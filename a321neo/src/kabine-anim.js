@@ -25,14 +25,14 @@ API.rows = []; [[9.75, 5], [14.86, 13], [25.25, 13]].forEach(zn => { for (let r 
   ['eisschutz', 'fluegelstruktur'].forEach(id => { if (byId[id]) byId[id].g.visible = false; });
   API.G = KG; }
 /* Teile mit Kennung pid wie bei der E195: Trennwand zum Cockpit, Gepäckfächer, Küchen, Waschräume, Sitze, Pilotensitze */
-{ const SUB = { 'Rückwand': 'bulk', 'Cockpittür': 'bulk', 'Gepäckfächer': 'bins', 'Passagier-Service-Einheiten': 'psu', 'Bordküchen': 'galley', 'Waschräume': 'lav', 'Klassentrennung': 'lav',
-    'Business-Sitze (2-2)': 'seats', 'Economy-Sitze (3-3)': 'seats', 'Pilotensitze': 'pilotseat', 'Gurte': 'pilotseat', 'Chemische Sauerstoffgeneratoren in den Serviceeinheiten': 'o2pax' };
+{ const SUB = { 'Rear wall': 'bulk', 'Cockpit door': 'bulk', 'Overhead bins': 'bins', 'Passenger service units': 'psu', 'Galleys': 'galley', 'Lavatories': 'lav', 'Class divider': 'lav',
+    'Business seats (2-2)': 'seats', 'Economy seats (3-3)': 'seats', 'Pilot seats': 'pilotseat', 'Harnesses': 'pilotseat', 'Chemical oxygen generators in the service units': 'o2pax' };
   API.pickables = []; root.traverse(o => { if (o.isMesh) { const pid = SUB[o.userData.sub]; if (pid) o.userData.pid = pid; API.pickables.push(o); } });
   const mats = ids => { const L = []; ids.forEach(id => byId[id] && byId[id].g.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (L.indexOf(m) < 0) L.push(m); }); })); return L; };
   const dec = m => !!(m.transparent && m.map);                              // Schriftzug und Monogramm liegen als durchsichtige Folien auf der Haut
   const all = mats(['rumpf', 'radom', 'verkleidung', 'tueren', 'fluegel', 'sharklet', 'hoehenleitwerk', 'seitenleitwerk', 'vorfluegel', 'klappen', 'querruder', 'spoiler', 'hoehenruder', 'seitenruder', 'gondel', 'pylone']);
   API.decalMats = all.filter(dec); API.skinMats = all.filter(m => !dec(m) && !m.transparent); API.lineMat = { opacity: 1, userData: {} };
-  const one = pid => API.pickables.find(o => o.userData.pid === pid), wall = API.pickables.find(o => o.userData.sub === 'Kabinenverkleidung');
+  const one = pid => API.pickables.find(o => o.userData.pid === pid), wall = API.pickables.find(o => o.userData.sub === 'Cabin lining');
   API.M.bin = one('bins') && one('bins').material; API.M.cabinWall = wall && wall.material; API.M.seat2 = null; }
 /* Frachttore mit Gelenk (vorn, hinten, Bulk; alle rechts): piv.quaternion.setFromAxisAngle(Achse, Winkel) öffnet nach oben */
 API.doorsArr = ANIM.cargo.map(p => ({ kind: 'cargo', sd: 1, H0: { x: OX - p.A.x }, meshes: p.inner.children.slice(), piv: { quaternion: { setFromAxisAngle: (ax, a) => setPivot(p, Math.abs(a)), identity: () => setPivot(p, 0) } } }));

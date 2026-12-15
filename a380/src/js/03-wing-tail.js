@@ -119,10 +119,10 @@ const vtUV = (s, f, side) => { const x = VT.le(s) + f * VT.ch(s), y = VT.base + 
 
 /* ====================== FLÜGEL ====================== */
 c = comp({
-  id: 'fluegel', name: 'Tragflügel', short: 'Flügel', cat: 'Struktur', ata: '57', color: 0xc3c8cd, cast: true, recv: true, anchor: [40, 0.0, 22],
-  text: 'Der Flügel der A380 ist der grösste eines Verkehrsflugzeugs: 845 m² Fläche, an der Wurzel 17,7 m tief und über 2 m dick. So gross wurde er, damit die A380 mit voller Last hoch genug steigt und eine spätere, schwerere Version tragen könnte. Die Spannweite blieb knapp unter 80 m, damit das Flugzeug in die 80-m-Box der Flughäfen passt. Die Schalen sind aus Aluminium, die Rippen teils aus CFK. Der Flügelkasten ist zugleich Tank; je Seite hängen zwei Triebwerke darunter.',
-  facts: [['Spannweite', '79,75 m'], ['Flügelfläche', '845 m²'], ['Pfeilung', 'rund 33,5° auf 25 % Tiefe'], ['Tiefe an der Wurzel', '17,7 m'], ['Werkstoff', 'Aluminium, Rippen und Teile der Hinterkante aus CFK']],
-  parts: ['Flügelkasten', 'Feste Vorderkante', 'Hinterkante', 'Schienenverkleidungen']
+  id: 'fluegel', name: 'Wing', short: 'Wing', cat: 'Structure', ata: '57', color: 0xc3c8cd, cast: true, recv: true, anchor: [40, 0.0, 22],
+  text: 'The A380 wing is the largest of any airliner: 845 m² of area, 17.7 m chord at the root and over 2 m thick. It was made this big so the A380 can climb high enough with a full load and could carry a later, heavier version. The span stayed just under 80 m so the aircraft fits the airports\' 80 m box. The skins are aluminium, the ribs partly CFRP. The wing box is also the tank; two engines hang below each side.',
+  facts: [['Wingspan', '79.75 m'], ['Wing area', '845 m²'], ['Sweep', 'about 33.5° at 25 % chord'], ['Root chord', '17.7 m'], ['Material', 'Aluminium, ribs and parts of the trailing edge of CFRP']],
+  parts: ['Wing box', 'Fixed leading edge', 'Trailing edge', 'Flap track fairings']
 });
 /* Verkleidung einer Klappenschiene: vorderer Teil fest am Flügel, hinterer Teil fährt mit der Klappe */
 function canoe(s, part) {
@@ -143,15 +143,15 @@ const CANOE_S = [9.36, 13.49, 17.65, 21.87];
     const f1 = m < SB ? 1 : inTE(m) ? (s => fFlap(s) + 0.035) : 1;
     L.push(foilGeo(W, stepsBy(a, b, b > 39 ? 0.12 : 0.9), 0, f1, { nF: 16, uv: wingUV }));
   }
-  c.add(both(merge(L)), c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), null, 'Flügelkasten und feste Kanten');
-  c.add(both(merge(CANOE_S.map(s => canoe(s, 0)))), c.m(0xb3b9bf, paint({ rough: 0.46 })), null, 'Schienenverkleidung, fester Teil');
+  c.add(both(merge(L)), c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), null, 'Wing box and fixed edges');
+  c.add(both(merge(CANOE_S.map(s => canoe(s, 0)))), c.m(0xb3b9bf, paint({ rough: 0.46 })), null, 'Flap track fairing, fixed part');
 })();
 
 c = comp({
-  id: 'fluegelspitze', name: 'Wingtip Fence', short: 'Wingtip Fence', cat: 'Struktur', ata: '57-30', color: 0x6ad1ff, cast: true, recv: true, anchor: [50.5, 2.2, 39.9],
-  text: 'Am Flügelende sitzt ein Wingtip Fence: eine Platte, die gleich weit nach oben wie nach unten ragt, ähnlich wie bei der A310 und den älteren A320. Er schwächt den Randwirbel ab und senkt so den induzierten Widerstand. Ein grosses Winglet hätte mehr gebracht, hätte aber die Spannweite über die 80-m-Grenze der Flughäfen getrieben. Im Fence sitzen die Positions- und Blitzlichter.',
-  facts: [['Form', 'Platte nach oben und unten, rund 2,3 m hoch'], ['Spannweite', '79,75 m gesamt'], ['Wirkung', 'schwächerer Randwirbel, weniger induzierter Widerstand'], ['Lichter', 'Positions- und Blitzlicht']],
-  parts: ['Wingtip Fence links', 'Wingtip Fence rechts']
+  id: 'fluegelspitze', name: 'Wingtip Fence', short: 'Wingtip Fence', cat: 'Structure', ata: '57-30', color: 0x6ad1ff, cast: true, recv: true, anchor: [50.5, 2.2, 39.9],
+  text: 'At the end of the wing sits a wingtip fence: a plate that extends as far up as down, similar to the A310 and the older A320s. It weakens the tip vortex and so reduces induced drag. A large winglet would have done more but would have pushed the span beyond the airports\' 80 m limit. The navigation and strobe lights sit in the fence.',
+  facts: [['Form', 'Plate up and down, about 2.3 m high'], ['Wingspan', '79.75 m overall'], ['Effect', 'weaker tip vortex, less induced drag'], ['Lights', 'Navigation and strobe light']],
+  parts: ['Left wingtip fence', 'Right wingtip fence']
 });
 (function () {
   /* Umriss aus der Draufsicht (47,0 bis 52,1 m) und der Vorderansicht (6,6 bis 8,9 m über Grund): oben und unten gepfeilte Platten */
@@ -167,14 +167,14 @@ c = comp({
   P.push(plate([[47.4, y0], [51.4, y0], [51.75, y0 - 0.25], [51.25, y0 - 1.05], [50.65, y0 - 1.10], [48.9, y0 - 0.45]]));
   const g = merge(P); g.computeVertexNormals();
   const m = c.m(NIGHT, paint({ rough: 0.42, ccr: 0.12 }));   // Lackierung «Horizont»: Fences nachtblau
-  SIDES.forEach(side => c.add(sideGeo(g, side), m, null, side > 0 ? 'Wingtip Fence links' : 'Wingtip Fence rechts'));
+  SIDES.forEach(side => c.add(sideGeo(g, side), m, null, side > 0 ? 'Left wingtip fence' : 'Right wingtip fence'));
 })();
 
 c = comp({
-  id: 'fluegelstruktur', name: 'Flügelstruktur', cat: 'Struktur', ata: '57-10', color: 0x8fa3b5, vis: false, anchor: [38, -1.0, 16],
-  text: 'Drei Holme (vorn, Mitte innen, hinten) bilden mit den Ober- und Unterschalen den tragenden Flügelkasten, der zugleich Tank ist. Rund 50 Rippen je Seite teilen ihn in Abschnitte; viele davon sind aus CFK. Der Mittelflügelkasten unter dem Kabinenboden war das erste grosse CFK-Teil dieser Art bei Airbus. Hinter dem Hinterholm hängen die beiden Flügelfahrwerke, unter dem Flügel die Pylone der vier Triebwerke.',
-  facts: [['Holme', 'Vorder- und Hinterholm, innen ein Mittelholm'], ['Mittelkasten', 'CFK, unter dem Kabinenboden, zugleich Tank'], ['Rippen', 'rund 50 je Seite, teils CFK'], ['Fahrwerksträger', 'hinter dem Hinterholm']],
-  parts: ['Vorderholm', 'Hinterholm', 'Rippen', 'Mittelflügelkasten', 'Fahrwerksträger']
+  id: 'fluegelstruktur', name: 'Wing structure', cat: 'Structure', ata: '57-10', color: 0x8fa3b5, vis: false, anchor: [38, -1.0, 16],
+  text: 'Three spars (front, a mid spar inboard, rear) form the load-carrying wing box with the upper and lower skins; it is also the tank. About 50 ribs per side divide it into sections; many of them are CFRP. The centre wing box below the cabin floor was the first large CFRP part of its kind at Airbus. The two wing gears hang behind the rear spar, the pylons of the four engines below the wing.',
+  facts: [['Spars', 'Front and rear spar, plus a mid spar inboard'], ['Centre box', 'CFRP, below the cabin floor, also a tank'], ['Ribs', 'about 50 per side, partly CFRP'], ['Gear support beam', 'behind the rear spar']],
+  parts: ['Front spar', 'Rear spar', 'Ribs', 'Centre wing box', 'Gear support beam']
 });
 (function () {
   const P = [], ss = uniq([0].concat(stepsBy(SB, TIP - 1.0, 0.66)));
@@ -185,10 +185,10 @@ c = comp({
 
 /* ====================== FLUGSTEUERUNG ====================== */
 c = comp({
-  id: 'vorfluegel', name: 'Vorflügel und Droop Noses', short: 'Vorflügel', cat: 'Flugsteuerung', ata: '27-80', color: 0xb9c6d2, cast: true, recv: true, anchor: [33, -0.2, 20],
-  text: 'Die Vorderkante hat zwei Bauarten. Innen, zwischen Rumpf und innerem Triebwerk, sitzen je zwei Droop Noses: Die ganze Profilnase klappt nach unten, ohne Spalt. Aussen fahren sechs Vorflügel (Slats) auf gebogenen Schienen nach vorn unten und öffnen einen Spalt, durch den energiereiche Luft auf die Flügeloberseite strömt. Der Antrieb läuft über Drehwellen von zentralen Motoren; die Droop Noses werden elektrisch, die Slats hydraulisch oder elektrisch angetrieben.',
-  facts: [['Droop Noses', '2 je Seite, innen'], ['Vorflügel', '6 je Seite, aussen'], ['Ausschlag', 'rund 20° (CONF 1 bis 2), 23° (CONF 3 und FULL)'], ['Antrieb', 'Drehwellen, Motoren im Rumpf']],
-  parts: ['Droop Noses', 'Vorflügel 1 bis 6', 'Schienen', 'Drehwelle']
+  id: 'vorfluegel', name: 'Slats and droop noses', short: 'Slats', cat: 'Flight controls', ata: '27-80', color: 0xb9c6d2, cast: true, recv: true, anchor: [33, -0.2, 20],
+  text: 'The leading edge has two kinds of device. Inboard, between the fuselage and the inner engine, there are two droop noses per side: the whole nose of the aerofoil hinges down without a gap. Outboard six slats extend forward and down on curved tracks and open a gap through which high-energy air flows onto the wing upper surface. They are driven through torque shafts from central motors; the droop noses electrically, the slats hydraulically or electrically.',
+  facts: [['Droop Noses', '2 per side, inboard'], ['Slats', '6 per side, outboard'], ['Deflection', 'about 20° (CONF 1 to 2), 23° (CONF 3 and FULL)'], ['Drive', 'Torque shafts, motors in the fuselage']],
+  parts: ['Droop Noses', 'Slats 1 to 6', 'Tracks', 'Torque shaft']
 });
 const SLF = 0.11;      // Tiefe der Vorflügel als Anteil der Profiltiefe
 (function () {
@@ -208,39 +208,39 @@ const SLF = 0.11;      // Tiefe der Vorflügel als Anteil der Profiltiefe
       /* Drehpunkt hinter und unter der Nase: Der Vorflügel läuft auf einem Kreisbogen nach vorn unten */
       const ctr = s => { const p = foilPt(W, s, 0.30, -1); p[1] -= 0.10 * W.ch(s); return V(p[0], p[1], p[2]); };
       const p = pivot(c.g, sideV(ctr(r[0]), side), sideV(ctr(r[1]), side), side);
-      c.add(sideGeo(g, side), m, p.inner, 'Vorflügel ' + (i + 1)); p.kind = 'slat'; ANIM.kru.push(p);
+      c.add(sideGeo(g, side), m, p.inner, 'Slats ' + (i + 1)); p.kind = 'slat'; ANIM.kru.push(p);
     });
   });
 })();
 
 c = comp({
-  id: 'klappen', name: 'Landeklappen', short: 'Klappen', cat: 'Flugsteuerung', ata: '27-50', color: 0xb9c6d2, cast: true, recv: true, anchor: [42, -1.4, 15],
-  text: 'Je Seite drei einfach spaltige Fowler-Klappen fahren auf Schienen nach hinten unten: Erst wächst die Flügelfläche, dann die Wölbung. Die Klappen sind aus CFK. Über den Klappenhebel wählen die Piloten eine Konfiguration (CONF) aus Vorflügel- und Klappenstellung: 1 (nur Vorflügel), 1+F, 2, 3 und FULL. Bei 1+F fährt die Klappe nach dem Start ab 212 kt selbsttätig ein.',
-  facts: [['Anzahl', '3 je Seite, einfach spaltig'], ['Stellungen', 'CONF 0, 1, 1+F, 2, 3, FULL'], ['Start', 'CONF 1+F, 2 oder 3'], ['Landung', 'CONF 3 oder FULL'], ['VFE', '1: 263 kt, 1+F: 222, 2: 220, 3: 196, FULL: 182']],
-  parts: ['Innere Klappe', 'Mittlere Klappe', 'Äussere Klappe', 'Schienenverkleidungen', 'Drehwelle']
+  id: 'klappen', name: 'Flaps', short: 'Flaps', cat: 'Flight controls', ata: '27-50', color: 0xb9c6d2, cast: true, recv: true, anchor: [42, -1.4, 15],
+  text: 'Three single-slotted Fowler flaps per side extend rearwards and down on tracks: first the wing area grows, then the camber. The flaps are CFRP. With the flap lever the pilots select a configuration (CONF) of slat and flap position: 1 (slats only), 1+F, 2, 3 and FULL. In 1+F the flap retracts automatically above 212 kt after take-off.',
+  facts: [['Number', '3 per side, single-slotted'], ['Settings', 'CONF 0, 1, 1+F, 2, 3, FULL'], ['Take-off', 'CONF 1+F, 2 or 3'], ['Landing', 'CONF 3 or FULL'], ['VFE', '1: 263 kt, 1+F: 222, 2: 220, 3: 196, FULL: 182']],
+  parts: ['Inner flap', 'Middle flap', 'Outer flap', 'Flap track fairings', 'Torque shaft']
 });
 (function () {
   const m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
   FLAP_S.forEach((r, i) => {
-    const ss = stepsBy(r[0], r[1], 0.8), nm = ['Innere Klappe', 'Mittlere Klappe', 'Äussere Klappe'][i];
+    const ss = stepsBy(r[0], r[1], 0.8), nm = ['Inner flap', 'Middle flap', 'Outer flap'][i];
     const g1 = foilGeo(W, ss, fFlap, 1, { sc: 0.95, nF: 10, nose: 0.02 });
     const fair = merge(CANOE_S.filter(s => s > r[0] && s < r[1]).map(s => canoe(s, 1)));
     SIDES.forEach(side => {
       const p = pivot(c.g, sideV(fv(W, r[0], fFlap(r[0]) + 0.02, 0), side), sideV(fv(W, r[1], fFlap(r[1]) + 0.02, 0), side), side);
-      c.add(sideGeo(g1, side), m, p.inner, nm + (side > 0 ? ' links' : ' rechts')); if (fair.attributes) c.add(sideGeo(fair, side), m, p.inner, 'Schienenverkleidung, beweglicher Teil');
+      c.add(sideGeo(g1, side), m, p.inner, nm + (side > 0 ? ' links' : ' rechts')); if (fair.attributes) c.add(sideGeo(fair, side), m, p.inner, 'Flap track fairing, moving part');
       p.cf = Math.max(2.6, CFK((r[0] + r[1]) / 2) * W.ch((r[0] + r[1]) / 2)); ANIM.flaps.push(p);
     });
   });
 })();
 
 c = comp({
-  id: 'querruder', name: 'Querruder', short: 'Querruder', cat: 'Flugsteuerung', ata: '27-10', color: 0x9ccf6a, cast: true, recv: true, anchor: [46, 0.6, 30.5],
-  text: 'Drei Querruder je Seite sitzen am Aussenflügel hinter dem äusseren Triebwerk. Sie werden von den Flugsteuerrechnern über Fly-by-Wire angesteuert; jedes Ruder hat zwei Stellantriebe an verschiedenen Energiequellen: hydraulisch (Grün oder Gelb) und als Reserve elektrohydrostatisch (EHA), das heisst mit eigenem Elektromotor und eigener kleiner Hydraulik. Beim Rollen helfen die Spoiler mit. Zusätzlich schlagen die Querruder bei Böen symmetrisch aus und entlasten den Flügel.',
-  facts: [['Anzahl', '3 je Seite'], ['Ansteuerung', 'Fly-by-Wire, Sidestick'], ['Stellantriebe', 'je 2: hydraulisch und EHA'], ['Lastabminderung', 'symmetrischer Ausschlag bei Böen und Manövern']],
-  parts: ['Inneres Querruder', 'Mittleres Querruder', 'Äusseres Querruder', 'Stellantriebe']
+  id: 'querruder', name: 'Aileron', short: 'Aileron', cat: 'Flight controls', ata: '27-10', color: 0x9ccf6a, cast: true, recv: true, anchor: [46, 0.6, 30.5],
+  text: 'Three ailerons per side sit on the outer wing behind the outer engine. The flight control computers command them by fly-by-wire; each surface has two actuators on different power sources: hydraulic (green or yellow) and, as a backup, electro-hydrostatic (EHA), that is with its own electric motor and its own small hydraulic system. The spoilers help with roll. In addition the ailerons deflect symmetrically in gusts and relieve the wing.',
+  facts: [['Number', '3 per side'], ['Control', 'Fly-by-Wire, Sidestick'], ['Actuators', '2 each: hydraulic and EHA'], ['Load alleviation', 'symmetric deflection in gusts and manoeuvres']],
+  parts: ['Inner aileron', 'Middle aileron', 'Outer aileron', 'Actuators']
 });
 (function () {
-  const m = c.m(0xb3b9bf, paint({ rough: 0.46 })), nm = ['Inneres Querruder', 'Mittleres Querruder', 'Äusseres Querruder'];
+  const m = c.m(0xb3b9bf, paint({ rough: 0.46 })), nm = ['Inner aileron', 'Middle aileron', 'Outer aileron'];
   AIL_S.forEach((r, i) => {
     const g = foilGeo(W, stepsBy(r[0], r[1], 0.6), fFlap, 1.0, { sc: 0.97, nF: 9, nose: 0.012 });
     SIDES.forEach(side => {
@@ -251,10 +251,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'spoiler', name: 'Störklappen (Spoiler)', short: 'Spoiler', cat: 'Flugsteuerung', ata: '27-60', color: 0xe08bd0, cast: true, recv: true, anchor: [40, 0.2, 16],
-  text: 'Acht Störklappen je Flügeloberseite vernichten Auftrieb. Im Flug helfen sie beim Rollen und wirken als Luftbremse (Speedbrake); nach dem Aufsetzen fahren alle 16 voll aus, drücken das Flugzeug auf die Räder und lassen die Bremsen greifen (Ground Spoilers). Die Spoiler werden hydraulisch bewegt, einige haben einen elektrischen Reserveantrieb (EBHA).',
-  facts: [['Anzahl', '8 je Seite'], ['Im Flug', 'Rollen und Luftbremse'], ['Am Boden', 'alle als Ground Spoilers'], ['Antrieb', 'hydraulisch, teils mit EBHA']],
-  parts: ['Spoiler 1 bis 8']
+  id: 'spoiler', name: 'Spoilers', short: 'Spoiler', cat: 'Flight controls', ata: '27-60', color: 0xe08bd0, cast: true, recv: true, anchor: [40, 0.2, 16],
+  text: 'Eight spoilers on each wing upper surface dump lift. In flight they help with roll and act as speed brakes; after touchdown all 16 extend fully, press the aircraft onto its wheels and let the brakes bite (ground spoilers). The spoilers are moved hydraulically, some have an electric backup actuator (EBHA).',
+  facts: [['Number', '8 per side'], ['In flight', 'Roll and speed brake'], ['Am Boden', 'alle als Ground Spoilers'], ['Drive', 'hydraulic, some with EBHA']],
+  parts: ['Spoilers 1 to 8']
 });
 const spF0 = s => fOf(s, T1(s) - 0.05), spF1 = s => fOf(s, T2(s));
 (function () {
@@ -271,45 +271,45 @@ const spF0 = s => fOf(s, T1(s) - 0.05), spF1 = s => fOf(s, T2(s));
 
 /* ====================== LEITWERK ====================== */
 c = comp({
-  id: 'hoehenleitwerk', name: 'Höhenleitwerk (THS)', short: 'Höhenleitwerk', cat: 'Struktur', ata: '55-10', color: 0xc3c8cd, cast: true, recv: true, anchor: [66, 2.2, 9],
-  text: 'Die Höhenflosse (Trimmable Horizontal Stabilizer, THS) ist mit 30,4 m Spannweite fast so breit wie der Flügel einer A320. Sie ist ganz verstellbar: vorn bewegt eine Kugelspindel mit zwei Hydraulikmotoren und einem Elektromotor sie um ein Lager im Heck. Die Flosse besteht weitgehend aus CFK und enthält einen Trimmtank, der den Schwerpunkt im Reiseflug nach hinten verschiebt und so Treibstoff spart.',
-  facts: [['Spannweite', '30,37 m'], ['V-Stellung', 'rund 6°'], ['Antrieb', 'Kugelspindel: 2 Hydraulikmotoren, 1 Elektromotor'], ['Trimmtank', 'ja, Schwerpunktverschiebung im Reiseflug'], ['Ruder', '4 Höhenruder, je 2 pro Seite']],
-  parts: ['Höhenflosse', 'Trimmtank', 'Trimmspindel', 'Drehlager']
+  id: 'hoehenleitwerk', name: 'Horizontal stabilizer (THS)', short: 'Horizontal stabilizer', cat: 'Structure', ata: '55-10', color: 0xc3c8cd, cast: true, recv: true, anchor: [66, 2.2, 9],
+  text: 'With a span of 30.4 m the horizontal stabilizer (Trimmable Horizontal Stabilizer, THS) is almost as wide as the wing of an A320. It is fully movable: at the front a ballscrew with two hydraulic motors and one electric motor moves it about a bearing in the tail. The stabilizer is largely CFRP and contains a trim tank, which moves the centre of gravity aft in cruise and so saves fuel.',
+  facts: [['Wingspan', '30.37 m'], ['Dihedral', 'about 6°'], ['Drive', 'Ballscrew: 2 hydraulic motors, 1 electric motor'], ['Trim tank', 'yes, CG shift in cruise'], ['Ruder', '4 elevators, 2 per side']],
+  parts: ['Stabilizer', 'Trim tank', 'Trim screwjack', 'Pivot']
 });
 const THS = pivot(c.g, V(HT_PIV, HT_Y, -1), V(HT_PIV, HT_Y, 1), 1); ANIM.ths.push(THS);
 (function () {
   const L = [[0, 1.5, 1, 0.5], [1.5, 14.6, s => fEl(s) - 0.004, 0.6], [14.6, HT_TIP, 1, 0.1]].map(r => foilGeo(HT, stepsBy(r[0], r[1], r[3]), 0, r[2], { nF: 12 }));
-  c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Höhenflosse');
+  c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Stabilizer');
 })();
 c = comp({
-  id: 'hoehenruder', name: 'Höhenruder', cat: 'Flugsteuerung', ata: '27-30', color: 0x9ccf6a, cast: true, recv: true, anchor: [69.5, 2.2, 8.4],
-  text: 'Vier Höhenruder steuern das Nicken, ein inneres und ein äusseres pro Seite. Jedes hat zwei Stellantriebe: einen hydraulischen (Grün oder Gelb) und einen elektrohydrostatischen (EHA) als Reserve. Die Piloten geben mit dem Sidestick einen Lastvielfachen- bzw. Nickratenwunsch vor; die Flugsteuerrechner bewegen Ruder und Trimmflosse so, dass das Flugzeug ihn erfüllt.',
-  facts: [['Anzahl', '4 (2 je Seite)'], ['Ansteuerung', 'Fly-by-Wire, Sidestick'], ['Stellantriebe', 'je 1 hydraulisch, 1 EHA']], parts: ['Inneres Höhenruder', 'Äusseres Höhenruder', 'Stellantriebe']
+  id: 'hoehenruder', name: 'Elevators', cat: 'Flight controls', ata: '27-30', color: 0x9ccf6a, cast: true, recv: true, anchor: [69.5, 2.2, 8.4],
+  text: 'Four elevators control pitch, one inner and one outer per side. Each has two actuators: one hydraulic (green or yellow) and one electro-hydrostatic (EHA) as backup. With the sidestick the pilots command a load factor or pitch rate; the flight control computers move the elevators and the stabilizer so the aircraft follows it.',
+  facts: [['Number', '4 (2 per side)'], ['Control', 'Fly-by-Wire, Sidestick'], ['Actuators', '1 hydraulic, 1 EHA each']], parts: ['Inner elevator', 'Outer elevator', 'Actuators']
 });
 (function () {
   const m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
   const T2p = pivot(c.g, V(HT_PIV, HT_Y, -1), V(HT_PIV, HT_Y, 1), 1); ANIM.ths.push(T2p);
-  [[1.55, 5.40, 'Inneres Höhenruder'], [5.48, 14.55, 'Äusseres Höhenruder']].forEach(r => {
+  [[1.55, 5.40, 'Inner elevator'], [5.48, 14.55, 'Outer elevator']].forEach(r => {
     const g = foilGeo(HT, stepsBy(r[0], r[1], 0.6), fEl, 1, { sc: 0.96, nF: 8, nose: 0.012 });
     SIDES.forEach(side => { const p = pivot(T2p.inner, sideV(fv(HT, r[0], fEl(r[0]) + 0.005, 0), side), sideV(fv(HT, r[1], fEl(r[1]) + 0.005, 0), side), side); c.add(sideGeo(g, side), m, p.inner, r[2] + (side > 0 ? ' links' : ' rechts')); ANIM.elev.push(p); });
   });
 })();
 c = comp({
-  id: 'seitenleitwerk', name: 'Seitenleitwerk', short: 'Seitenflosse', cat: 'Struktur', ata: '55-30', color: 0x34508f, cast: true, recv: true, anchor: [64, 11.5, 0.5],
-  text: 'Die Seitenflosse sorgt für Richtungsstabilität und muss beim Ausfall eines äusseren Triebwerks das Giermoment auffangen. Ihre Spitze liegt 24,1 m über dem Boden, so hoch wie ein achtstöckiges Haus. Die Flosse ist aus CFK und wird mit Bolzen am Heck befestigt.',
-  facts: [['Höhe über Boden', '24,1 m'], ['Höhe über Rumpf', 'rund 14 m'], ['Pfeilung', 'Vorderkante rund 44°'], ['Werkstoff', 'CFK'], ['Ruder', 'oberes und unteres Seitenruder']], parts: ['Seitenflosse', 'Spitze']
+  id: 'seitenleitwerk', name: 'Vertical tail', short: 'Fin', cat: 'Structure', ata: '55-30', color: 0x34508f, cast: true, recv: true, anchor: [64, 11.5, 0.5],
+  text: 'The fin provides directional stability and must counter the yawing moment if an outer engine fails. Its tip is 24.1 m above the ground, as high as an eight-storey building. The fin is made of CFRP and is bolted to the tail.',
+  facts: [['Height above ground', '24.1 m'], ['Height above fuselage', 'about 14 m'], ['Sweep', 'Leading edge about 44°'], ['Material', 'CFRP'], ['Ruder', 'upper and lower rudder']], parts: ['Fin', 'Tip']
 });
 c.add(merge([[-0.8, 0.5, 1, 0.22], [0.5, 2.6, h => fRud(h) + 0.012, 0.2], [2.6, VT.H - 0.35, h => fRud(h) + 0.012, 0.5], [VT.H - 0.35, VT.H, 1, 0.12]].map(r => foilGeo(VT, stepsBy(r[0], r[1], r[3]), 0, r[2], { nF: 16, inv: true, uv: vtUV }))), c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 })));
 c = comp({
-  id: 'seitenruder', name: 'Seitenruder', cat: 'Flugsteuerung', ata: '27-20', color: 0x9ccf6a, cast: true, recv: true, anchor: [71, 9, 0.4],
-  text: 'Zwei Seitenruder übereinander steuern das Gieren. Jedes hat zwei elektrische Reserveantriebe der Bauart EBHA: normalerweise arbeiten sie hydraulisch, fällt der Druck weg, treibt ein Elektromotor ihre eigene kleine Pumpe. Die Flugsteuerrechner dämpfen das Taumeln (Dutch Roll), koordinieren Kurven und begrenzen den Ausschlag mit steigender Fahrt.',
-  facts: [['Anzahl', '2 (oben und unten)'], ['Ansteuerung', 'Pedale, Fly-by-Wire'], ['Stellantriebe', 'EBHA (hydraulisch mit elektrischer Reserve)'], ['Begrenzer', 'abhängig von der Fahrt']], parts: ['Oberes Seitenruder', 'Unteres Seitenruder', 'Stellantriebe']
+  id: 'seitenruder', name: 'Rudder', cat: 'Flight controls', ata: '27-20', color: 0x9ccf6a, cast: true, recv: true, anchor: [71, 9, 0.4],
+  text: 'Two rudders, one above the other, control yaw. Each has two electrical backup actuators of the EBHA type: normally they work hydraulically, if the pressure is lost an electric motor drives their own small pump. The flight control computers damp Dutch roll, coordinate turns and limit the deflection as speed increases.',
+  facts: [['Number', '2 (top and bottom)'], ['Control', 'Pedals, fly-by-wire'], ['Actuators', 'EBHA (hydraulic with electric backup)'], ['Limiter', 'depends on speed']], parts: ['Upper rudder', 'Lower rudder', 'Actuators']
 });
 (function () {
   const mR = c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 }));
   RUD_H.forEach((r, i) => {
     const g = foilGeo(VT, stepsBy(r[0], r[1], 0.4), fRud, 1, { sc: 0.96, nF: 9, nose: 0.012, inv: true, uv: vtUV });
     const p = pivot(c.g, fv(VT, r[0], fRud(r[0]) + 0.005, 0), fv(VT, r[1], fRud(r[1]) + 0.005, 0), 1);
-    c.add(g, mR, p.inner, i ? 'Oberes Seitenruder' : 'Unteres Seitenruder'); ANIM.rud.push(p);
+    c.add(g, mR, p.inner, i ? 'Upper rudder' : 'Lower rudder'); ANIM.rud.push(p);
   });
 })();

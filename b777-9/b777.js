@@ -7,7 +7,7 @@ const T = window.THREE, PI = Math.PI, TAU = PI * 2, D2R = PI / 180;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const hex = n => '#' + ('00000' + n.toString(16)).slice(-6);
-const nf = (v, d) => v.toFixed(d || 0).replace('.', ',');
+const nf = (v, d) => v.toFixed(d || 0);
 const stage = $('stage'), cv = $('cv');
 const mq = q => window.matchMedia ? window.matchMedia(q) : { matches: false };
 const PHONE = mq('(max-width: 900px)'), REDUCED = mq('(prefers-reduced-motion: reduce)').matches, TOUCH = mq('(pointer: coarse)').matches;
@@ -586,7 +586,7 @@ const FONT_LIV = '"Montserrat", "Helvetica Neue", Helvetica, Arial, sans-serif';
 const DOORS = [{ n: 1, x: 6.76, w: 1.07, h: 1.88 }, { n: 2, x: 23.47, w: 1.07, h: 1.88 }, { n: 3, x: 42.72, w: 1.07, h: 1.88 }, { n: 4, x: 61.80, w: 1.07, h: 1.88 }];
 DOORS.forEach(d => { d.y0 = FLOOR + 0.02; d.y1 = d.y0 + d.h; });
 /* Frachttüren auf der rechten Seite: vorn 2,69 m, hinten 1,78 m, Bulk 0,91 m breit */
-const CARGO = [{ x0: 10.465, x1: 13.155, y0: CFLOOR + 0.02, y1: CFLOOR + 1.72, nm: 'Vordere Frachttür' }, { x0: 52.63, x1: 54.41, y0: CFLOOR + 0.02, y1: CFLOOR + 1.72, nm: 'Hintere Frachttür' }, { x0: 58.145, x1: 59.055, y0: CFLOOR + 0.02, y1: CFLOOR + 1.16, nm: 'Bulk-Frachttür' }];
+const CARGO = [{ x0: 10.465, x1: 13.155, y0: CFLOOR + 0.02, y1: CFLOOR + 1.72, nm: 'Forward cargo door' }, { x0: 52.63, x1: 54.41, y0: CFLOOR + 0.02, y1: CFLOOR + 1.72, nm: 'Aft cargo door' }, { x0: 58.145, x1: 59.055, y0: CFLOOR + 0.02, y1: CFLOOR + 1.16, nm: 'Bulk cargo door' }];
 /* Kabinenfenster: Teilung 0,533 m (Spantabstand 21 Zoll), 0,28 × 0,43 m; Gruppen in der Boeing-Seitenansicht (Bild 2-2) ausgemessen.
    Jeweils [x des ersten Fensters, Anzahl]. Hinter dem Flügel sitzt in der Zeichnung die Options-Tür; ohne sie laufen die Fenster durch. */
 const WIN = { y0: FLOOR + 0.89, y1: FLOOR + 1.32, w: 0.28 }, WINX = [];
@@ -597,9 +597,9 @@ const WIN = { y0: FLOOR + 0.89, y1: FLOOR + 1.32, w: 0.28 }, WINX = [];
    Seitenfenster Nr. 2 und Nr. 3: Oberkante bei 0,95 m, Unterkanten fallen zum Pfosten zwischen Nr. 2 und Nr. 3 ab (tiefster Punkt 0,32 m).
    Ecken als x mit Höhe y oder Abstand z von der Mitte; daraus wird ein Umriss mit gerundeten Ecken auf der Haut (x, Umfangswinkel t). */
 const CW_DEF = [
-  { n: 'Frontscheibe', p: [{ x: 1.112, z: 0.07 }, { x: 1.77, y: 0.50 }, { x: 2.10, y: 0.955 }, { x: 1.575, z: 0.07 }] },
-  { n: 'Seitenfenster 2', p: [{ x: 1.875, y: 0.49 }, { x: 2.40, y: 0.365 }, { x: 2.635, y: 0.95 }, { x: 2.20, y: 0.96 }] },
-  { n: 'Seitenfenster 3', p: [{ x: 2.50, y: 0.32 }, { x: 3.02, y: 0.39 }, { x: 3.06, y: 0.94 }, { x: 2.72, y: 0.95 }] }
+  { n: 'Windshield', p: [{ x: 1.112, z: 0.07 }, { x: 1.77, y: 0.50 }, { x: 2.10, y: 0.955 }, { x: 1.575, z: 0.07 }] },
+  { n: 'Side window 2', p: [{ x: 1.875, y: 0.49 }, { x: 2.40, y: 0.365 }, { x: 2.635, y: 0.95 }, { x: 2.20, y: 0.96 }] },
+  { n: 'Side window 3', p: [{ x: 2.50, y: 0.32 }, { x: 3.02, y: 0.39 }, { x: 3.06, y: 0.94 }, { x: 2.72, y: 0.95 }] }
 ];
 const s3 = (x, t, off) => { const p = fpt(x, t, off); return V(p[0], p[1], p[2]); };
 /* Jede Scheibe ist eine ebene Platte: Ebene durch die Ecken (Newell-Normale), so weit nach innen gesetzt, dass alle Ecken auf oder unter
@@ -764,10 +764,10 @@ const TYPE = decal([['777-9', LIV.navy, '700']], 52.3, FLOOR + 1.62, 0.46);
 
 let c;
 c = comp({
-  id: 'rumpf', name: 'Rumpfhaut', short: 'Rumpf', cat: 'Struktur', ata: '53', color: 0xf0f2f4, clip: true, cast: true, recv: true, anchor: [20, 3.2, 1.0],
-  text: 'Der Rumpf der 777-9 ist eine klassische Halbschale aus Aluminium-Lithium- und Aluminiumlegierungen: Haut, Spanten und Stringer. Gegenüber der 777-300ER ist er um rund 2,9 m gestreckt; mit 76,73 m Gesamtlänge ist die 777-9 das längste Verkehrsflugzeug. Die Kabinenwand ist dünner gebaut, so dass innen rund 10 cm mehr Breite bleiben als in der 777, und die Fenster sind grösser und sitzen höher.',
-  facts: [['Gesamtlänge', '76,73 m (Rumpf allein 75,21 m)'], ['Rumpfdurchmesser', '6,20 m (kreisrund)'], ['Kabinenbreite', 'ca. 5,94 m (777: 5,84 m)'], ['Kabinenhöhe', 'Fenster rund 15 % grösser'], ['Werkstoff', 'Aluminium und Al-Li; Leitwerk und Flügel aus CFK']],
-  parts: ['Aussenhaut', 'Kabinenfenster', 'Cockpitscheiben', 'Heckkonus', 'Innenseite']
+  id: 'rumpf', name: 'Fuselage skin', short: 'Fuselage', cat: 'Structure', ata: '53', color: 0xf0f2f4, clip: true, cast: true, recv: true, anchor: [20, 3.2, 1.0],
+  text: 'The 777-9 fuselage is a classic semi-monocoque of aluminium-lithium and aluminium alloys: skin, frames and stringers. Compared with the 777-300ER it is stretched by about 2.9 m; with an overall length of 76.73 m the 777-9 is the longest airliner. The cabin wall is built thinner, leaving about 10 cm more width inside than in the 777, and the windows are larger and sit higher.',
+  facts: [['Overall length', '76.73 m (fuselage alone 75.21 m)'], ['Fuselage diameter', '6.20 m (circular)'], ['Cabin width', 'approx. 5.94 m (777: 5.84 m)'], ['Cabin altitude', 'Windows about 15% larger'], ['Material', 'Aluminium and Al-Li; tail and wing CFRP']],
+  parts: ['Outer skin', 'Cabin windows', 'Cockpit windows', 'Tail cone', 'Inside']
 });
 (function () {
   const mI = c.m(0xdcd8cf, { metal: 0, rough: 0.85, side: T.BackSide, glow: 0xdcd8cf, gi: 0.22 }); mI.userData.noHi = true;
@@ -776,16 +776,16 @@ c = comp({
   mIN.alphaMap = SKIN_N.aTex; mIM.alphaMap = SKIN.aTex; mIN.alphaTest = mIM.alphaTest = 0.5;
   const gN = gridGeo(uniq(stepsBy(1.10, 3.8, 0.025).concat(stepsBy(3.8, 4.2, 0.05), stepsBy(4.2, XN, 0.2))), TS2, (xx, t) => fpt(xx, t), { uv: noseUV, nrm: fnrm });
   const gM = gridGeo(uniq(stepsBy(XN, 56.8, 0.8).concat(stepsBy(56.8, LEN, 0.3))), TS, (xx, t) => fpt(xx, t), { uv: skinUV, nrm: fnrm });
-  c.add(gN, mN, null, 'Aussenhaut Bugsektion'); c.add(gN, mIN, null, 'Innenseite der Haut', { cast: false, recv: false });
-  c.add(gM, mM, null, 'Aussenhaut'); c.add(gM, mIM, null, 'Innenseite der Haut', { cast: false, recv: false });
+  c.add(gN, mN, null, 'Outer skin, nose section'); c.add(gN, mIN, null, 'Inside of the skin', { cast: false, recv: false });
+  c.add(gM, mM, null, 'Outer skin'); c.add(gM, mIM, null, 'Inside of the skin', { cast: false, recv: false });
   /* Heckschneide: der Konus endet in einer senkrechten Kante */
-  c.add(gridGeo([0, 1], TS, (k, t) => { const p = fpt(LEN, t); return k ? [LEN + 0.05, p[1], 0] : p; }), c.m(NIGHT, paint({ side: T.DoubleSide })), null, 'Heckkonus');
+  c.add(gridGeo([0, 1], TS, (k, t) => { const p = fpt(LEN, t); return k ? [LEN + 0.05, p[1], 0] : p; }), c.m(NIGHT, paint({ side: T.DoubleSide })), null, 'Tail cone');
   [TITLE, TYPE].forEach((D, k) => {
     const xs = stepsBy(D.x0, D.x1, 0.1), xm = (D.x0 + D.x1) / 2, m = c.m(0xffffff, { map: D.tex, metal: 0, rough: 0.6, side: T.FrontSide, env: 0.3 });
     m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -4; m.polygonOffsetUnits = -4;
     SIDES.forEach(side => {
       const ts = range(tOf(xm, D.yL, side), tOf(xm, D.yT, side), 24);
-      c.add(gridGeo(xs, ts, (xx, t) => fpt(xx, t, 0.006), { flip: side < 0, uv: (xx, t) => { const u = (xx - D.x0) / (D.x1 - D.x0); return [side > 0 ? u : 1 - u, (fpt(xx, t)[1] - D.yL) / (D.yT - D.yL)]; } }), m, null, k ? 'Typenbezeichnung 777-9' : 'Schriftzug ATPLReady', { cast: false });
+      c.add(gridGeo(xs, ts, (xx, t) => fpt(xx, t, 0.006), { flip: side < 0, uv: (xx, t) => { const u = (xx - D.x0) / (D.x1 - D.x0); return [side > 0 ? u : 1 - u, (fpt(xx, t)[1] - D.yL) / (D.yT - D.yL)]; } }), m, null, k ? 'Type designation 777-9' : 'ATPLReady lettering', { cast: false });
     });
   });
   /* Scheiben: aussen dunkel spiegelnd, innen fast klar. Kabinenfenster als kleine Felder hinter den Ausschnitten */
@@ -806,34 +806,34 @@ c = comp({
     GC.push(gridGeo(idx, [0, 0.3, 0.6, 0.85, 1.02], (i, k) => at(i, Math.max(k, 0.001), -0.02), { flip: side > 0 }));
   }));
   const gCab = merge(G), gCk = merge(GC);
-  c.add(gCab, mG1, null, 'Kabinenfenster', { cast: false, recv: false }); c.add(gCab, mG2, null, 'Kabinenfenster', { cast: false, recv: false });
-  c.add(gCk, mG1, null, 'Cockpitscheiben', { cast: false, recv: false }); c.add(gCk, mG2, null, 'Cockpitscheiben', { cast: false, recv: false });
-  c.add(merge(FR), c.m(0x23282e, { metal: 0.3, rough: 0.5, side: T.DoubleSide }), null, 'Fensterrahmen Cockpit', { cast: false });
+  c.add(gCab, mG1, null, 'Cabin windows', { cast: false, recv: false }); c.add(gCab, mG2, null, 'Cabin windows', { cast: false, recv: false });
+  c.add(gCk, mG1, null, 'Cockpit windows', { cast: false, recv: false }); c.add(gCk, mG2, null, 'Cockpit windows', { cast: false, recv: false });
+  c.add(merge(FR), c.m(0x23282e, { metal: 0.3, rough: 0.5, side: T.DoubleSide }), null, 'Cockpit window frames', { cast: false });
   /* Mittelpfosten und Scheibenwischer */
   const wip = [];
   SIDES.forEach(side => { const P = [1.15, 1.29, 1.42, 1.54].map(x => s3(x, tOfZ(x, 0.17 * side, true), 0.028)); wip.push(rod(P[0], P[1], 0.011, 6), rod(P[1], P[3], 0.007, 5), rod(P[1].clone().add(V(0, 0, 0.012 * side)), P[3].clone().add(V(0, 0, 0.012 * side)), 0.009, 5), sph(0.025, P[0].x, P[0].y, P[0].z)); });
-  c.add(merge(wip), c.m(0x1b1f24, { metal: 0.4, rough: 0.5 }), null, 'Scheibenwischer', { cast: false });
+  c.add(merge(wip), c.m(0x1b1f24, { metal: 0.4, rough: 0.5 }), null, 'Windshield wipers', { cast: false });
   /* Heck: Auslass der APU */
 })();
 
 c = comp({
-  id: 'radom', name: 'Radom', short: 'Radom', cat: 'Avionik und Licht', ata: '53', color: 0xd9dde2, cast: true, anchor: [0.5, 0.1, 0.7],
-  text: 'Die Nasenkappe aus Verbundwerkstoff ist für Radarwellen durchlässig. Dahinter dreht sich die Antenne des Wetterradars; darunter sitzt der Gleitwegempfänger. Das Radom klappt zur Wartung nach oben auf.',
-  facts: [['Werkstoff', 'Glasfaser-Sandwich'], ['Dahinter', 'Wetterradar mit Windscherungswarnung, Gleitweg-Antennen']],
-  parts: ['Radom', 'Wetterradar-Antenne']
+  id: 'radom', name: 'Radome', short: 'Radome', cat: 'Avionics and lights', ata: '53', color: 0xd9dde2, cast: true, anchor: [0.5, 0.1, 0.7],
+  text: 'The composite nose cap is transparent to radar waves. Behind it the weather radar antenna turns; below it sits the glide slope receiver. The radome swings up for maintenance.',
+  facts: [['Material', 'Glass-fibre sandwich'], ['Behind it', 'Weather radar with windshear warning, glide slope antennas']],
+  parts: ['Radome', 'Weather radar antenna']
 });
 (function () {
   const xs = uniq([1e-6, 0.0003, 0.001, 0.003, 0.006, 0.01, 0.02, 0.035, 0.06, 0.08].concat(stepsBy(0.1, 1.10, 0.04), stepsBy(0.78, 1.10, 0.02)));   // endet genau am ersten Ring der Bugsektion
-  c.add(gridGeo(xs, TS2, (xx, t) => fpt(xx, t), { nrm: fnrm }), c.m(0xf6f7f8, paint()), null, 'Radom');
+  c.add(gridGeo(xs, TS2, (xx, t) => fpt(xx, t), { nrm: fnrm }), c.m(0xf6f7f8, paint()), null, 'Radome');
 })();
 const RADAR = new T.Group(); RADAR.position.set(0.74, -0.57, 0); byId.radom.g.add(RADAR);
 RADAR.add(new T.Mesh(merge([cyl(0.36, 0.36, 0.05, 'x', 0, 0, 0, 30), cyl(0.05, 0.05, 0.30, 'x', 0.18, 0, 0, 10)]), byId.radom.m(0x7f8a95, { metal: 0.6, rough: 0.4 })));
 
 c = comp({
-  id: 'tueren', name: 'Türen', short: 'Türen', cat: 'Kabine und Fracht', ata: '52', color: 0xe2e6ea, cast: true, anchor: [23.47, 0.6, 3.25],
-  text: 'Die 777-9 hat je Seite vier grosse Türen (1,07 × 1,88 m), eine weniger als die 777-300ER; ein fünftes, kleineres Paar hinter dem Flügel gibt es nur als Option für sehr dichte Bestuhlung. Die Türen sind Stopfentüren: Der Kabinendruck presst sie in den Rahmen. Zum Öffnen heben sie sich, schwenken nach aussen und gleiten nach vorn an den Rumpf. Unten rechts liegen die Frachttüren für vorderen, hinteren und Bulk-Frachtraum.',
-  facts: [['Türen', '1,07 × 1,88 m, je Seite 4'], ['Türschwelle', '4,8 bis 5,5 m über Grund'], ['Option', '5. Türpaar 0,86 × 1,83 m'], ['Frachttür vorn', '2,69 × 1,70 m'], ['Frachttür hinten', '1,78 × 1,70 m (gross: 2,69 m)'], ['Notrutschen', 'in jeder Tür, doppelspurig']],
-  parts: ['Kabinentüren 1–4', 'Frachttüren', 'Notrutschenpakete']
+  id: 'tueren', name: 'Doors', short: 'Doors', cat: 'Cabin and cargo', ata: '52', color: 0xe2e6ea, cast: true, anchor: [23.47, 0.6, 3.25],
+  text: 'The 777-9 has four large doors per side (1.07 × 1.88 m), one fewer than the 777-300ER; a fifth, smaller pair behind the wing is only an option for very dense seating. The doors are plug doors: cabin pressure presses them into the frame. To open, they lift, swing outwards and slide forward along the fuselage. Low on the right are the cargo doors for the forward, aft and bulk cargo holds.',
+  facts: [['Doors', '1.07 × 1.88 m, 4 per side'], ['Door sill', '4.8 to 5.5 m above ground'], ['Option', '5th door pair 0.86 × 1.83 m'], ['Forward cargo door', '2.69 × 1.70 m'], ['Aft cargo door', '1.78 × 1.70 m (large: 2.69 m)'], ['Escape slides', 'in every door, dual lane']],
+  parts: ['Cabin doors 1–4', 'Cargo doors', 'Escape slide packs']
 });
 const ANIM = { doors: [], cargo: [], slats: [], kru: [], flaps: [], flaperon: [], ail: [], spoil: [], elev: [], ths: [], rud: [] };
 (function () {
@@ -843,7 +843,7 @@ const ANIM = { doors: [], cargo: [], slats: [], kru: [], flaps: [], flaperon: []
     /* Der Ausschnitt in der Haut liegt zwischen zwei Höhen; im verjüngten Heck gehört dazu an jeder Stelle ein anderer Umfangswinkel */
     const xs = range(d.x - d.w / 2, d.x + d.w / 2, 6), tt = (xx, v) => lerp(tOf(xx, d.y0, side), tOf(xx, d.y1, side), v), UV = d.x < XN ? noseUV : skinUV;
     const geo = gridGeo(xs, range(0, 1, 14), (xx, v) => fpt(xx, tt(xx, v), 0.004), { flip: side < 0, uv: (xx, v) => UV(xx, tt(xx, v)) });
-    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Tür ' + d.n + (side > 0 ? ' links' : ' rechts')); c.add(geo, mIn, g, 'Tür ' + d.n);
+    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Door ' + d.n + (side > 0 ? ' links' : ' rechts')); c.add(geo, mIn, g, 'Door ' + d.n);
     ANIM.doors.push({ g, w: d.w, side });
   }));
   const mC = FUS.doorMat[1];   // Frachttüren tragen die Hauttextur: Band und dunkler Bauch laufen über sie hinweg
@@ -857,10 +857,10 @@ const ANIM = { doors: [], cargo: [], slats: [], kru: [], flaps: [], flaperon: []
 })();
 
 c = comp({
-  id: 'verkleidung', name: 'Flügel-Rumpf-Verkleidung', short: 'Verkleidung', cat: 'Struktur', ata: '53', color: 0xdfe3e7, cast: true, recv: true, clip: true, anchor: [34, -3.2, 2.6],
-  text: 'Die grosse Bauchverkleidung glättet den Übergang zwischen Flügel und Rumpf. Darunter liegen der Mittelflügelkasten, die Fahrwerksschächte, die Klimaaggregate (Packs) und viele Leitungen. Sie besteht aus leichten Verbund-Paneelen und trägt keine Lasten.',
-  facts: [['Länge', 'ca. 22 m'], ['Werkstoff', 'Verbund-Sandwich'], ['Darunter', 'Mittelflügelkasten, Hauptfahrwerksschacht, Packs']],
-  parts: ['Bauchverkleidung', 'Wartungsklappen']
+  id: 'verkleidung', name: 'Wing-to-body fairing', short: 'Fairing', cat: 'Structure', ata: '53', color: 0xdfe3e7, cast: true, recv: true, clip: true, anchor: [34, -3.2, 2.6],
+  text: 'The large belly fairing smooths the junction between wing and fuselage. Below it lie the centre wing box, the gear bays, the air conditioning packs and many lines. It is made of light composite panels and carries no loads.',
+  facts: [['Length', 'approx. 22 m'], ['Material', 'Composite sandwich'], ['Below it', 'Centre wing box, main gear bay, packs']],
+  parts: ['Belly fairing', 'Access panels']
 });
 (function () {
   /* Umriss aus der Boeing-Seitenansicht: Bauch bis 0,25 m unter dem Rumpf, hinten läuft die Verkleidung in eine Spitze aus */
@@ -869,7 +869,7 @@ c = comp({
   const wd = pchip([[23.9, 2.3], [26.1, 2.8], [28.9, 3.26], [32.2, 3.42], [41.8, 3.42], [44.3, 3.2], [45.8, 2.75], [46.8, 2.12]]);
   const secs = stepsBy(23.9, 46.8, 0.35).map(x => ({ x, y0: yb(x), y1: yt(x), w: wd(x) }));
   const g = loft(secs, 2.4, 48);
-  c.add(g, c.m(NIGHT, paint()), null, 'Bauchverkleidung');
+  c.add(g, c.m(NIGHT, paint()), null, 'Belly fairing');
 })();
 /* ====================== TRAGFLÄCHEN-PROFILE ====================== */
 const NACA = f => 5 * (0.2969 * Math.sqrt(f) - 0.1260 * f - 0.3516 * f * f + 0.2843 * f * f * f - 0.1036 * f * f * f * f);
@@ -979,10 +979,10 @@ const vtUV = (s, f, side) => { const x = VT.le(s) + f * VT.ch(s), y = VT.base + 
 
 /* ====================== FLÜGEL ====================== */
 c = comp({
-  id: 'fluegel', name: 'Tragflügel aus CFK', short: 'Flügel', cat: 'Struktur', ata: '57', color: 0xc3c8cd, cast: true, recv: true, anchor: [40, 1.0, 20],
-  text: 'Der Flügel der 777X ist der grösste, den Boeing je gebaut hat, und der erste Boeing-Flügel dieser Grösse aus kohlenstofffaserverstärktem Kunststoff (CFK). Holme und Schalen werden in Everett in Autoklaven gebacken. Gegenüber der 777 ist er rund 7 m länger, dünner und schlanker: Die grössere Streckung senkt den induzierten Widerstand. Damit die 777-9 trotzdem an jedes 777-Gate passt, klappen die Spitzen am Boden hoch.',
-  facts: [['Spannweite', 'ca. 68,2 m mit Winglets (Serie 71,75 m)'], ['Flügelfläche', 'ca. 517 m²'], ['Pfeilung', 'Vorderkante ca. 33°'], ['Streckung', 'ca. 10 (777-300ER: 9)'], ['Werkstoff', 'CFK-Holme und -Schalen']],
-  parts: ['Flügelkasten', 'Feste Vorderkante', 'Hinterkante', 'Schienenverkleidungen', 'Faltgelenk']
+  id: 'fluegel', name: 'CFRP wing', short: 'Wing', cat: 'Structure', ata: '57', color: 0xc3c8cd, cast: true, recv: true, anchor: [40, 1.0, 20],
+  text: 'The 777X wing is the largest Boeing has ever built, and the first Boeing wing of this size made of carbon-fibre-reinforced plastic (CFRP). Spars and skins are baked in autoclaves in Everett. Compared with the 777 it is about 7 m longer, thinner and more slender: the higher aspect ratio lowers induced drag. So that the 777-9 still fits every 777 gate, the tips fold up on the ground.',
+  facts: [['Wingspan', 'approx. 68.2 m with winglets (production 71.75 m)'], ['Wing area', 'approx. 517 m²'], ['Sweep', 'Leading edge approx. 33°'], ['Aspect ratio', 'approx. 10 (777-300ER: 9)'], ['Material', 'CFRP spars and skins']],
+  parts: ['Wing box', 'Fixed leading edge', 'Trailing edge', 'Flap track fairings', 'Folding hinge']
 });
 /* Verkleidung einer Klappenschiene: vorderer Teil fest am Flügel, hinterer Teil fährt mit der Klappe */
 function canoe(s, part) {
@@ -1003,8 +1003,8 @@ const CANOE_S = [7.4, 16.6, 20.2, 23.8];
     const f1 = m < SB ? 1 : inTE(m) ? (s => fFlap(s) + 0.035) : 1;
     L.push(foilGeo(W, stepsBy(a, b, 0.9), inSlat(m) ? 0.11 : 0, f1, { nF: 16, nose: inSlat(m) ? 0.03 : 0, uv: wingUV }));
   }
-  c.add(both(merge(L)), c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), null, 'Flügelkasten und feste Kanten');
-  c.add(both(merge(CANOE_S.map(s => canoe(s, 0)))), c.m(0xb3b9bf, paint({ rough: 0.46 })), null, 'Schienenverkleidung, fester Teil');
+  c.add(both(merge(L)), c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), null, 'Wing box and fixed edges');
+  c.add(both(merge(CANOE_S.map(s => canoe(s, 0)))), c.m(0xb3b9bf, paint({ rough: 0.46 })), null, 'Flap track fairing, fixed part');
 })();
 
 /* Festes Winglet ab der Station FOLD (Wunsch des Nutzers; die Serien-777-9 hat stattdessen klappbare Spitzen).
@@ -1026,22 +1026,22 @@ const WGL = (function () {
 const WGL_SPAN = 2 * WGL.top()[2];
 
 c = comp({
-  id: 'winglet', name: 'Winglets', short: 'Winglet', cat: 'Struktur', ata: '57', color: 0x6ad1ff, cast: true, recv: true, anchor: [48.2, 4.4, 33.5],
-  text: 'Die Winglets biegen die Flügelspitze in einem weiten Bogen nach oben. Sie schwächen den Randwirbel, mit dem die Luft an der Spitze von der Unterseite (Überdruck) auf die Oberseite (Unterdruck) strömt. Das senkt den induzierten Widerstand und damit den Verbrauch, vor allem im Steigflug und auf langen Strecken, ohne die Spannweite stark zu vergrössern. Hinweis: Die Serien-777-9 hat statt Winglets klappbare, schräg nach hinten gezogene Flügelspitzen (71,75 m Spannweite, am Boden 64,85 m); dieses Modell zeigt feste Winglets.',
-  facts: [['Bauart', 'Blended Winglet, fest'], ['Höhe', 'ca. 3,5 m über der Flügelspitze'], ['Spannweite mit Winglets', 'ca. ' + WGL_SPAN.toFixed(1).replace('.', ',') + ' m'], ['Wirkung', 'schwächerer Randwirbel, weniger induzierter Widerstand'], ['Serien-777-9', 'klappbare Spitzen, 71,75 m / 64,85 m']],
-  parts: ['Winglet links', 'Winglet rechts']
+  id: 'winglet', name: 'Winglets', short: 'Winglet', cat: 'Structure', ata: '57', color: 0x6ad1ff, cast: true, recv: true, anchor: [48.2, 4.4, 33.5],
+  text: 'The winglets bend the wingtip upwards in a wide curve. They weaken the tip vortex, in which air flows around the tip from the lower surface (overpressure) to the upper surface (underpressure). This lowers induced drag and so fuel burn, especially in the climb and on long sectors, without greatly increasing the span. Note: the production 777-9 has folding, raked wingtips instead of winglets (71.75 m span, 64.85 m on the ground); this model shows fixed winglets.',
+  facts: [['Design', 'Blended Winglet, fest'], ['Height', 'approx. 3.5 m above the wingtip'], ['Wingspan with winglets', 'approx. ' + WGL_SPAN.toFixed(1).replace('.', ',') + ' m'], ['Effect', 'weaker tip vortex, less induced drag'], ['Production 777-9', 'folding tips, 71.75 m / 64.85 m']],
+  parts: ['Winglet left', 'Winglet right']
 });
 (function () {
   const ss = uniq(stepsBy(0, WGL.SA, 0.07).concat(stepsBy(WGL.SA, WGL.S, 0.25)));
   const g = foilGeo(WGL, ss, 0, 1, { nF: 16 }), m = c.m(NIGHT, paint({ rough: 0.42, ccr: 0.12 }));   // Lackierung «Horizont»: Winglets nachtblau
-  SIDES.forEach(side => c.add(sideGeo(side > 0 ? g : g.clone(), side), m, null, side > 0 ? 'Winglet links' : 'Winglet rechts'));
+  SIDES.forEach(side => c.add(sideGeo(side > 0 ? g : g.clone(), side), m, null, side > 0 ? 'Winglet left' : 'Winglet right'));
 })();
 
 c = comp({
-  id: 'fluegelstruktur', name: 'Flügelstruktur', cat: 'Struktur', ata: '57-10', color: 0x8fa3b5, vis: false, anchor: [37, 0.0, 14],
-  text: 'Vorder- und Hinterholm aus CFK bilden mit den Ober- und Unterschalen den tragenden Flügelkasten, der zugleich Tank ist. Rippen teilen ihn in Abschnitte. In der Rumpfmitte verbindet der Mittelflügelkasten beide Hälften. Am Hinterholm und einem Hilfsträger hängt das Hauptfahrwerk.',
-  facts: [['Holme', '2 aus CFK (ca. 13 % und 66 % der Tiefe)'], ['Länge Holm', 'rund 32 m je Seite'], ['Mittelkasten', 'unter dem Kabinenboden, zugleich Mitteltank'], ['Fertigung', 'Composite Wing Center, Everett']],
-  parts: ['Vorderholm', 'Hinterholm', 'Rippen', 'Mittelflügelkasten', 'Fahrwerksträger']
+  id: 'fluegelstruktur', name: 'Wing structure', cat: 'Structure', ata: '57-10', color: 0x8fa3b5, vis: false, anchor: [37, 0.0, 14],
+  text: 'The CFRP front and rear spars form the load-carrying wing box with the upper and lower skins; it is also the tank. Ribs divide it into sections. In the middle of the fuselage the centre wing box joins both halves. The main landing gear hangs on the rear spar and an auxiliary spar.',
+  facts: [['Spars', '2 of CFRP (approx. 13 % and 66 % chord)'], ['Spar length', 'about 32 m per side'], ['Centre box', 'below the cabin floor, also the centre tank'], ['Manufacture', 'Composite Wing Center, Everett']],
+  parts: ['Front spar', 'Rear spar', 'Ribs', 'Centre wing box', 'Gear support beam']
 });
 (function () {
   const P = [], ss = uniq([0].concat(stepsBy(SB, FOLD, 0.66)));
@@ -1052,10 +1052,10 @@ c = comp({
 
 /* ====================== FLUGSTEUERUNG ====================== */
 c = comp({
-  id: 'vorfluegel', name: 'Vorflügel (Slats) und Krüger-Klappe', short: 'Vorflügel', cat: 'Flugsteuerung', ata: '27-80', color: 0xb9c6d2, cast: true, recv: true, anchor: [38, 1.0, 18],
-  text: 'Sieben Vorflügel je Seite fahren auf gebogenen Schienen nach vorn unten. In der Startstellung liegen sie dicht an der Flügelnase (abgedichtet), für die Landung öffnen sie einen Spalt, durch den energiereiche Luft auf die Oberseite strömt. Zwischen Triebwerk und Rumpf schliesst eine kleine Krüger-Klappe die Lücke. Angetrieben werden sie über eine Wellenkette von einer hydraulischen Antriebseinheit (Liebherr) im Rumpf.',
-  facts: [['Anzahl', '7 Vorflügel je Seite, dazu eine Krüger-Klappe'], ['Stellungen', 'eingefahren, abgedichtet (Start), mit Spalt (Landung)'], ['Antrieb', 'Antriebseinheit mit Hydraulikmotor, Wellenkette'], ['Rückfall', 'elektrischer Hilfsantrieb']],
-  parts: ['Vorflügel 1 bis 7', 'Krüger-Klappe', 'Führungsschienen', 'Drehwelle']
+  id: 'vorfluegel', name: 'Slats and Krueger flap', short: 'Slats', cat: 'Flight controls', ata: '27-80', color: 0xb9c6d2, cast: true, recv: true, anchor: [38, 1.0, 18],
+  text: 'Seven slats per side run forward and down on curved tracks. In the take-off position they lie close to the wing nose (sealed); for landing they open a slot through which high-energy air flows onto the upper surface. Between engine and fuselage a small Krueger flap closes the gap. They are driven via a torque shaft by a hydraulic drive unit (Liebherr) in the fuselage.',
+  facts: [['Number', '7 slats per side, plus one Krueger flap'], ['Settings', 'retracted, sealed (take-off), with gap (landing)'], ['Drive', 'Drive unit with hydraulic motor, torque shaft'], ['Backup', 'electric backup drive']],
+  parts: ['Slats 1 to 7', 'Krueger flap', 'Guide tracks', 'Torque shaft']
 });
 (function () {
   const m = c.m(0xd3d8dc, { metal: 0.9, rough: 0.3, side: T.FrontSide });
@@ -1063,64 +1063,64 @@ c = comp({
     const g = foilGeo(W, stepsBy(r[0] + 0.015, r[1] - 0.015, 0.8), 0, 0.115, { sc: 1.02, nF: 10 });
     SIDES.forEach(side => {
       const p = pivot(c.g, sideV(fv(W, r[0], 0.11, 0), side), sideV(fv(W, r[1], 0.11, 0), side), side);
-      c.add(sideGeo(g, side), m, p.inner, 'Vorflügel ' + (i + 1)); ANIM.slats.push(p);
+      c.add(sideGeo(g, side), m, p.inner, 'Slats ' + (i + 1)); ANIM.slats.push(p);
     });
   });
 })();
 
 c = comp({
-  id: 'klappen', name: 'Landeklappen', short: 'Klappen', cat: 'Flugsteuerung', ata: '27-50', color: 0xb9c6d2, cast: true, recv: true, anchor: [45, 0.6, 19],
-  text: 'Je Seite eine innere und eine äussere Klappe fahren auf Schienen nach hinten unten. Die 777X nutzt einfach spaltige Klappen; zusammen mit den nach unten schwenkenden Störklappen (Drooped Spoilers) bildet sich trotzdem ein sauber geformter Spalt. Die Klappenstellungen am Hebel sind 1, 5, 15, 20, 25 und 30.',
-  facts: [['Anzahl', '2 je Seite, einfach spaltig'], ['Stellungen', 'UP, 1, 5, 15, 20, 25, 30'], ['Start', 'meist 5, 15 oder 20'], ['Landung', '25 oder 30'], ['Antrieb', 'hydraulische Antriebseinheit, Drehwellen']],
-  parts: ['Innere Klappe', 'Äussere Klappe', 'Schienenverkleidungen', 'Drehwelle']
+  id: 'klappen', name: 'Flaps', short: 'Flaps', cat: 'Flight controls', ata: '27-50', color: 0xb9c6d2, cast: true, recv: true, anchor: [45, 0.6, 19],
+  text: 'Per side, an inboard and an outboard flap run aft and down on tracks. The 777X uses single-slotted flaps; together with the spoilers that droop downwards (drooped spoilers) a cleanly shaped slot still forms. The flap positions on the lever are 1, 5, 15, 20, 25 and 30.',
+  facts: [['Number', '2 per side, single-slotted'], ['Settings', 'UP, 1, 5, 15, 20, 25, 30'], ['Take-off', 'usually 5, 15 or 20'], ['Landing', '25 or 30'], ['Drive', 'hydraulic drive unit, torque tubes']],
+  parts: ['Inner flap', 'Outer flap', 'Flap track fairings', 'Torque shaft']
 });
 (function () {
   const m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
   FLAP_S.forEach((r, i) => {
-    const ss = stepsBy(r[0], r[1], 0.8), nm = i ? 'Äussere Landeklappe' : 'Innere Landeklappe';
+    const ss = stepsBy(r[0], r[1], 0.8), nm = i ? 'Outer flap' : 'Inner flap';
     const g = foilGeo(W, ss, fFlap, 1, { sc: 0.96, nF: 10, nose: 0.02 });
     const fair = merge(CANOE_S.filter(s => s > r[0] && s < r[1]).map(s => canoe(s, 1)));
     SIDES.forEach(side => {
       const p = pivot(c.g, sideV(fv(W, r[0], fFlap(r[0]) + 0.02, 0), side), sideV(fv(W, r[1], fFlap(r[1]) + 0.02, 0), side), side);
-      c.add(sideGeo(g, side), m, p.inner, nm); c.add(sideGeo(fair, side), m, p.inner, 'Schienenverkleidung, beweglicher Teil');
+      c.add(sideGeo(g, side), m, p.inner, nm); c.add(sideGeo(fair, side), m, p.inner, 'Flap track fairing, moving part');
       p.cf = CFK((r[0] + r[1]) / 2) * W.ch((r[0] + r[1]) / 2); ANIM.flaps.push(p);
     });
   });
 })();
 
 c = comp({
-  id: 'flaperon', name: 'Flaperons', short: 'Flaperon', cat: 'Flugsteuerung', ata: '27-10', color: 0xf2c94c, cast: true, recv: true, anchor: [42.6, 0.0, 13.7],
-  text: 'Zwischen innerer und äusserer Klappe, direkt hinter dem Triebwerk, sitzt je Seite ein Flaperon. Es arbeitet in jeder Geschwindigkeit als Querruder und hängt zusätzlich mit den Klappen nach unten. Weil es weiter innen liegt als das Querruder, verwindet es den Flügel bei hoher Fahrt weniger; die äusseren Querruder werden im Reiseflug darum blockiert.',
-  facts: [['Lage', 'hinter dem Triebwerk'], ['Aufgaben', 'Rollen in jeder Geschwindigkeit, Klappenfunktion'], ['Absenkung', 'mit den Klappen'], ['Ansteuerung', 'Fly-by-Wire, 2 Stellzylinder']],
-  parts: ['Flaperon links', 'Flaperon rechts']
+  id: 'flaperon', name: 'Flaperons', short: 'Flaperon', cat: 'Flight controls', ata: '27-10', color: 0xf2c94c, cast: true, recv: true, anchor: [42.6, 0.0, 13.7],
+  text: 'Between the inboard and outboard flap, directly behind the engine, sits a flaperon on each side. It works as an aileron at all speeds and also droops with the flaps. Because it is further inboard than the aileron, it twists the wing less at high speed; the outboard ailerons are therefore locked in cruise.',
+  facts: [['Position', 'behind the engine'], ['Functions', 'Roll at all speeds, flap function'], ['Droop', 'with the flaps'], ['Control', 'Fly-by-wire, 2 actuators']],
+  parts: ['Left flaperon', 'Right flaperon']
 });
 (function () {
   const g = foilGeo(W, stepsBy(FLPR_S[0], FLPR_S[1], 0.6), fFlap, 1, { sc: 0.96, nF: 9, nose: 0.015 }), m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
   SIDES.forEach(side => {
     const p = pivot(c.g, sideV(fv(W, FLPR_S[0], fFlap(FLPR_S[0]) + 0.015, 0), side), sideV(fv(W, FLPR_S[1], fFlap(FLPR_S[1]) + 0.015, 0), side), side);
-    c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Flaperon links' : 'Flaperon rechts'); ANIM.flaperon.push(p);
+    c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Left flaperon' : 'Right flaperon'); ANIM.flaperon.push(p);
   });
 })();
 
 c = comp({
-  id: 'querruder', name: 'Querruder', cat: 'Flugsteuerung', ata: '27-10', color: 0x9ccf6a, cast: true, recv: true, anchor: [47.6, 2.1, 28.8],
-  text: 'Die äusseren Querruder unterstützen das Rollen nur bei niedriger Geschwindigkeit. Im Reiseflug blockiert die Flugsteuerung sie in Neutralstellung, denn weit aussen am langen, elastischen Flügel würden sie ihn verdrehen und die Wirkung umkehren (Querruderumkehr). Mit ausgefahrenen Klappen hängen sie etwas nach unten.',
-  facts: [['Lage', 'aussen, vor dem Winglet'], ['Betrieb', 'nur bei niedriger Fahrt aktiv'], ['Grund', 'Querruderumkehr am elastischen Flügel vermeiden'], ['Ansteuerung', 'Fly-by-Wire (BAE-Flugsteuerrechner)']],
-  parts: ['Querruder links', 'Querruder rechts', 'Stellzylinder']
+  id: 'querruder', name: 'Aileron', cat: 'Flight controls', ata: '27-10', color: 0x9ccf6a, cast: true, recv: true, anchor: [47.6, 2.1, 28.8],
+  text: 'The outboard ailerons support roll only at low speed. In cruise the flight controls lock them in neutral, because far out on the long, flexible wing they would twist it and reverse their effect (aileron reversal). With the flaps extended they droop slightly.',
+  facts: [['Position', 'outboard, ahead of the winglet'], ['Operation', 'active only at low speed'], ['Reason', 'avoid aileron reversal on the flexible wing'], ['Control', 'Fly-by-wire (BAE flight control computers)']],
+  parts: ['Left aileron', 'Right aileron', 'Actuators']
 });
 (function () {
   const g = foilGeo(W, stepsBy(AIL_S[0], AIL_S[1], 0.6), fFlap, 1.0, { sc: 0.97, nF: 9, nose: 0.012 }), m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
   SIDES.forEach(side => {
     const p = pivot(c.g, sideV(fv(W, AIL_S[0], fFlap(AIL_S[0]) + 0.012, 0), side), sideV(fv(W, AIL_S[1], fFlap(AIL_S[1]) + 0.012, 0), side), side);
-    c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Querruder links' : 'Querruder rechts'); ANIM.ail.push(p);
+    c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Left aileron' : 'Right aileron'); ANIM.ail.push(p);
   });
 })();
 
 c = comp({
-  id: 'spoiler', name: 'Störklappen (Spoiler)', short: 'Spoiler', cat: 'Flugsteuerung', ata: '27-60', color: 0xe08bd0, cast: true, recv: true, anchor: [43.5, 1.3, 20],
-  text: 'Sieben Störklappen je Flügeloberseite vernichten Auftrieb. Die äusseren helfen beim Rollen, im Flug wirken sie als Luftbremse, nach dem Aufsetzen fahren alle als Bodenspoiler voll aus. Neu bei der 777X: Die Spoiler über den Klappen schwenken mit ausgefahrenen Klappen leicht nach unten (Drooped Spoilers) und formen so den Spalt zur Klappe.',
-  facts: [['Anzahl', '7 je Seite'], ['Rollen', 'äussere Spoiler'], ['Luftbremse', 'im Flug bis ca. 45 %'], ['Bodenspoiler', 'alle, bis ca. 60°'], ['Neu', 'Absenkung mit den Klappen (Drooped Spoilers)']],
-  parts: ['Spoiler 1 bis 7']
+  id: 'spoiler', name: 'Spoilers', short: 'Spoiler', cat: 'Flight controls', ata: '27-60', color: 0xe08bd0, cast: true, recv: true, anchor: [43.5, 1.3, 20],
+  text: 'Seven spoilers on each upper wing surface destroy lift. The outer ones help with roll and act as a speed brake in flight; after touchdown all of them extend fully as ground spoilers. New on the 777X: with the flaps extended, the spoilers above the flaps tilt slightly downwards (drooped spoilers) and so shape the slot to the flap.',
+  facts: [['Number', '7 per side'], ['Roll', 'outer spoilers'], ['Speed brake', 'in flight up to approx. 45 %'], ['Ground spoilers', 'all, up to approx. 60°'], ['New', 'Drooping with the flaps (drooped spoilers)']],
+  parts: ['Spoilers 1 to 7']
 });
 const spF1 = s => fFlap(s) + 0.04, spF0 = s => spF1(s) - 1.15 / W.ch(s);
 (function () {
@@ -1137,36 +1137,36 @@ const spF1 = s => fFlap(s) + 0.04, spF0 = s => spF1(s) - 1.15 / W.ch(s);
 
 /* ====================== LEITWERK ====================== */
 c = comp({
-  id: 'hoehenleitwerk', name: 'Höhenleitwerk (Trimmflosse)', short: 'Höhenleitwerk', cat: 'Struktur', ata: '55-10', color: 0xc3c8cd, cast: true, recv: true, anchor: [72, 1.9, 8],
-  text: 'Die ganze Höhenflosse ist trimmbar (Stabilizer Trim). Sie dreht um ein Lager am Hinterholm, vorn verstellt sie eine Spindel mit Hydraulikmotoren. Wie bei der 777 ist sie aus CFK. Im Normalbetrieb trimmt die Fly-by-Wire-Steuerung selbsttätig auf die gewählte Geschwindigkeit; die Piloten fühlen am Steuerhorn trotzdem eine geschwindigkeitsabhängige Kraft.',
-  facts: [['Spannweite', '24,56 m'], ['Pfeilung', 'Vorderkante ca. 38°'], ['Werkstoff', 'CFK'], ['Antrieb', 'Spindel mit 2 Hydraulikmotoren'], ['Trimmung', 'selbsttätig in Normal Mode']],
-  parts: ['Höhenflosse', 'Trimmspindel', 'Drehlager am Hinterholm']
+  id: 'hoehenleitwerk', name: 'Horizontal stabilizer (THS)', short: 'Horizontal stabilizer', cat: 'Structure', ata: '55-10', color: 0xc3c8cd, cast: true, recv: true, anchor: [72, 1.9, 8],
+  text: 'The whole horizontal stabiliser is trimmable (stabiliser trim). It pivots on a bearing at the rear spar; at the front a screwjack with hydraulic motors moves it. As on the 777 it is made of CFRP. In normal operation the fly-by-wire system trims automatically to the selected speed; the pilots still feel a speed-dependent force on the control column.',
+  facts: [['Wingspan', '24.56 m'], ['Sweep', 'Leading edge approx. 38°'], ['Material', 'CFRP'], ['Drive', 'Screwjack with 2 hydraulic motors'], ['Trim', 'automatic in normal mode']],
+  parts: ['Stabilizer', 'Trim screwjack', 'Pivot at the rear spar']
 });
 const THS = pivot(c.g, V(HT_PIV, HT_Y, -1), V(HT_PIV, HT_Y, 1), 1); ANIM.ths.push(THS);
 (function () {
   const L = [[0, 2.0, 1, 0.8], [2.0, 11.4, 0.71, 0.8], [11.4, HT_TIP, 1, 0.11]].map(r => foilGeo(HT, stepsBy(r[0], r[1], r[3]), 0, r[2], { nF: 12 }));
-  c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Höhenflosse');
+  c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Stabilizer');
 })();
 c = comp({
-  id: 'hoehenruder', name: 'Höhenruder', cat: 'Flugsteuerung', ata: '27-30', color: 0x9ccf6a, cast: true, recv: true, anchor: [75.0, 1.9, 6.4],
-  text: 'Zwei Höhenruder steuern das Nicken. Die Piloten der 777X fliegen mit Steuerhörnern, nicht mit Sidesticks; die Eingabe geht aber elektrisch an die Flugsteuerrechner, die daraus eine Nickrate beziehungsweise ein Lastvielfaches befehlen (C*U-Gesetz) und die Ruder über Stellzylinder bewegen.',
-  facts: [['Ansteuerung', 'Fly-by-Wire, Steuerhorn'], ['Steuergesetz', 'C*U (Nickrate und Geschwindigkeit)'], ['Stellzylinder', '2 je Ruder, verschiedene Hydrauliksysteme']], parts: ['Höhenruder links', 'Höhenruder rechts', 'Stellzylinder']
+  id: 'hoehenruder', name: 'Elevators', cat: 'Flight controls', ata: '27-30', color: 0x9ccf6a, cast: true, recv: true, anchor: [75.0, 1.9, 6.4],
+  text: 'Two elevators control pitch. 777X pilots fly with control columns, not sidesticks; but the input goes electrically to the flight control computers, which command a pitch rate or load factor from it (C*U law) and move the elevators via actuators.',
+  facts: [['Control', 'Fly-by-wire, control column'], ['Control law', 'C*U (pitch rate and speed)'], ['Actuators', '2 per surface, different hydraulic systems']], parts: ['Left elevator', 'Right elevator', 'Actuators']
 });
 (function () {
   const g = foilGeo(HT, stepsBy(2.05, 11.35, 0.8), 0.70, 1, { sc: 0.96, nF: 8, nose: 0.012 }), m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
   const T2 = pivot(c.g, V(HT_PIV, HT_Y, -1), V(HT_PIV, HT_Y, 1), 1); ANIM.ths.push(T2);
-  SIDES.forEach(side => { const p = pivot(T2.inner, sideV(fv(HT, 2.05, 0.71, 0), side), sideV(fv(HT, 11.35, 0.71, 0), side), side); c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Höhenruder links' : 'Höhenruder rechts'); ANIM.elev.push(p); });
+  SIDES.forEach(side => { const p = pivot(T2.inner, sideV(fv(HT, 2.05, 0.71, 0), side), sideV(fv(HT, 11.35, 0.71, 0), side), side); c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Left elevator' : 'Right elevator'); ANIM.elev.push(p); });
 })();
 c = comp({
-  id: 'seitenleitwerk', name: 'Seitenleitwerk', short: 'Seitenflosse', cat: 'Struktur', ata: '55-30', color: 0x34508f, cast: true, recv: true, anchor: [71, 10.5, 0.4],
-  text: 'Die Seitenflosse aus CFK sorgt für Richtungsstabilität und muss beim Ausfall eines der grossen GE9X das Giermoment auffangen. Mit rund 19,5 m Höhe ist die 777-9 so hoch wie ein sechsstöckiges Haus.',
-  facts: [['Höhe über Boden', '19,53 m (je nach Beladung 19,3 bis 19,7 m)'], ['Höhe über Rumpf', 'ca. 10,5 m'], ['Pfeilung', 'Vorderkante ca. 44°'], ['Werkstoff', 'CFK'], ['In der Spitze', 'VOR- und Funkantennen']], parts: ['Seitenflosse', 'Rückenflosse', 'Spitze']
+  id: 'seitenleitwerk', name: 'Vertical tail', short: 'Fin', cat: 'Structure', ata: '55-30', color: 0x34508f, cast: true, recv: true, anchor: [71, 10.5, 0.4],
+  text: 'The CFRP fin provides directional stability and must absorb the yawing moment if one of the large GE9X engines fails. At about 19.5 m tall, the 777-9 is as high as a six-storey building.',
+  facts: [['Height above ground', '19.53 m (19.3 to 19.7 m depending on loading)'], ['Height above fuselage', 'approx. 10.5 m'], ['Sweep', 'Leading edge approx. 44°'], ['Material', 'CFRP'], ['In the tip', 'VOR and radio antennas']], parts: ['Fin', 'Dorsal fin', 'Tip']
 });
 c.add(merge([[-0.6, 0.5, 1, 0.22], [0.5, 2.5, h => fRud(h) + 0.012, 0.2], [2.5, 10.4, h => fRud(h) + 0.012, 0.5], [10.4, VT.H - 0.6, h => fRud(h) + 0.012, 0.12], [VT.H - 0.6, VT.H, 1, 0.1]].map(r => foilGeo(VT, stepsBy(r[0], r[1], r[3]), 0, r[2], { nF: 16, inv: true, uv: vtUV }))), c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 })));
 c = comp({
-  id: 'seitenruder', name: 'Seitenruder', cat: 'Flugsteuerung', ata: '27-20', color: 0x9ccf6a, cast: true, recv: true, anchor: [74.6, 7, 0.4],
-  text: 'Das Seitenruder steuert das Gieren. Die 777 hat als erste Boeing eine Schubasymmetrie-Kompensation (TAC): Fällt ein Triebwerk aus, schlägt die Flugsteuerung das Ruder selbst so weit aus, dass das Flugzeug fast geradeaus fliegt. Ein Gierdämpfer unterdrückt das Taumeln (Dutch Roll), ein Begrenzer verkleinert den Ausschlag bei hoher Fahrt.',
-  facts: [['Ansteuerung', 'Fly-by-Wire, Pedale'], ['Besonderheit', 'Schubasymmetrie-Kompensation (TAC)'], ['Stellzylinder', '3 parallel'], ['Begrenzer', 'abhängig von der Fahrt']], parts: ['Ruderblatt', 'Stellzylinder']
+  id: 'seitenruder', name: 'Rudder', cat: 'Flight controls', ata: '27-20', color: 0x9ccf6a, cast: true, recv: true, anchor: [74.6, 7, 0.4],
+  text: 'The rudder controls yaw. The 777 was the first Boeing with thrust asymmetry compensation (TAC): if an engine fails, the flight controls deflect the rudder themselves far enough that the aircraft flies almost straight. A yaw damper suppresses Dutch roll, and a limiter reduces the deflection at high speed.',
+  facts: [['Control', 'Fly-by-wire, pedals'], ['Special feature', 'Thrust asymmetry compensation (TAC)'], ['Actuators', '3 parallel'], ['Limiter', 'depends on speed']], parts: ['Rudder surface', 'Actuators']
 });
 (function () {
   const g = foilGeo(VT, stepsBy(0.505, VT.H - 0.61, 0.4), fRud, 1, { sc: 0.96, nF: 9, nose: 0.012, inv: true, uv: vtUV });
@@ -1186,10 +1186,10 @@ function wheelGeo(R, W, x, y, z) {
   return { tire, hub: merge([face(1), face(-1)]) };
 }
 c = comp({
-  id: 'hauptfahrwerk', name: 'Hauptfahrwerk', short: 'Hauptfahrwerk', cat: 'Fahrwerk', ata: '32-10', color: 0xa1a8b0, cast: true, recv: true, anchor: [GEARX.main, -4.2, 6.4],
-  text: 'Zwei Hauptfahrwerke mit je einem Drehgestell aus drei Achsen und sechs Rädern tragen über 90 % der Masse. Die 777 war das erste Verkehrsflugzeug mit Sechsrad-Drehgestellen; so bleibt die Belastung der Pisten trotz 351 t Abflugmasse im Rahmen. Die hinterste Achse lenkt bei engen Kurven mit, damit die Reifen nicht radieren. Die Beine schwenken zum Einfahren nach innen in den Schacht unter der Bauchverkleidung. Jedes Rad hat eine Carbon-Bremse.',
-  facts: [['Räder', '12 (2 × 6)'], ['Reifen', '52 × 21.0R22, 15,4 bar'], ['Spurweite', '10,82 m (Aussenkante Reifen 12,75 m)'], ['Radstand', '32,33 m'], ['Lenkung', 'hinterste Achse lenkt mit'], ['Bremsen', 'Carbon, elektrisch gesteuert, mit Antiblockiersystem']],
-  parts: ['Federbein', 'Drehgestell', 'Räder und Bremsen', 'Seitenstreben', 'Fahrwerksschacht']
+  id: 'hauptfahrwerk', name: 'Main landing gear', short: 'Main landing gear', cat: 'Landing gear', ata: '32-10', color: 0xa1a8b0, cast: true, recv: true, anchor: [GEARX.main, -4.2, 6.4],
+  text: 'Two main gears, each with a three-axle, six-wheel bogie, carry over 90% of the mass. The 777 was the first airliner with six-wheel bogies; this keeps the runway loading within limits despite a take-off mass of 351 t. The rearmost axle steers in tight turns so that the tyres do not scrub. The legs retract inwards into the well under the belly fairing. Every wheel has a carbon brake.',
+  facts: [['Wheels', '12 (2 × 6)'], ['Tyres', '52 × 21.0R22, 15.4 bar'], ['Track', '10.82 m (outer tyre edge 12.75 m)'], ['Wheelbase', '32.33 m'], ['Steering', 'rearmost axle steers'], ['Brakes', 'Carbon, electrically controlled, with anti-skid']],
+  parts: ['Shock strut', 'Bogie', 'Wheels and brakes', 'Side braces', 'Gear bay']
 });
 (function () {
   const mL = c.m(0xd3d7db, { metal: 0.75, rough: 0.32 }), mC = c.m(0xe9ecef, { metal: 0.95, rough: 0.12 }), mT = c.m(0x17191b, { metal: 0, rough: 0.9 }), mH = c.m(0xc2c7cc, { metal: 0.6, rough: 0.4 }), mB = c.m(0x4c535a, { metal: 0.6, rough: 0.5 }), mD = c.m(NIGHT, paint());
@@ -1214,16 +1214,16 @@ c = comp({
     });
     /* Federbeinklappe aussen am Bein (trägt oft die Flottennummer) */
     const dz = z0 + 0.32 * side, dg = gridGeo([0, 1], [0, 1], (u, v) => [MG.x - 0.75 + 1.5 * u + 0.12 * v * (u < 0.5 ? 1 : -1), lerp(MG.top - 0.85, M.y - 0.35, v), dz + 0.10 * side * (1 - v)], { flip: side < 0 });
-    c.add(merge(L), mL, p.inner, 'Federbein, Streben und Drehgestell'); c.add(merge(CH), mC, p.inner, 'Kolbenstange'); c.add(merge(tires), mT, p.inner, 'Reifen'); c.add(merge(hubs), mH, p.inner, 'Felgen'); c.add(merge(dk), mB, p.inner, 'Carbon-Bremsen');
-    c.add(dg, mD, p.inner, 'Federbeinklappe'); c.add(dg, c.m(0xd9dcdf, { rough: 0.6, side: T.BackSide }), p.inner, 'Federbeinklappe');
+    c.add(merge(L), mL, p.inner, 'Shock strut, braces and bogie'); c.add(merge(CH), mC, p.inner, 'Piston rod'); c.add(merge(tires), mT, p.inner, 'Tyres'); c.add(merge(hubs), mH, p.inner, 'Rims'); c.add(merge(dk), mB, p.inner, 'Carbon brakes');
+    c.add(dg, mD, p.inner, 'Shock strut door'); c.add(dg, c.m(0xd9dcdf, { rough: 0.6, side: T.BackSide }), p.inner, 'Shock strut door');
     GEAR.main.push(p);
   });
 })();
 c = comp({
-  id: 'bugfahrwerk', name: 'Bugfahrwerk', short: 'Bugfahrwerk', cat: 'Fahrwerk', ata: '32-20', color: 0xa1a8b0, cast: true, recv: true, anchor: [GEARX.nose, -4.4, 0.8],
-  text: 'Das Bugfahrwerk mit zwei Rädern lenkt das Flugzeug am Boden: über das Handrad (Tiller) bis ±70°, über die Pedale wenige Grad. Es fährt nach vorn in den Schacht unter dem Cockpit ein, so dass der Fahrtwind es im Notfall in die Verriegelung drückt. Beim Schleppen wird die Lenkung abgekoppelt.',
-  facts: [['Räder', '2'], ['Reifen', '43 × 17.5R17, 15 bar'], ['Lenkung', 'Tiller ±70°, Pedale ±7°'], ['Einfahren', 'nach vorn']],
-  parts: ['Federbein', 'Lenkzylinder', 'Räder', 'Klappen']
+  id: 'bugfahrwerk', name: 'Nose landing gear', short: 'Nose landing gear', cat: 'Landing gear', ata: '32-20', color: 0xa1a8b0, cast: true, recv: true, anchor: [GEARX.nose, -4.4, 0.8],
+  text: 'The two-wheel nose gear steers the aircraft on the ground: up to ±70° with the tiller, a few degrees with the pedals. It retracts forwards into the bay below the cockpit, so in an emergency the airflow pushes it into the lock. For towing, the steering is disconnected.',
+  facts: [['Wheels', '2'], ['Tyres', '43 × 17.5R17, 15 bar'], ['Steering', 'Tiller ±70°, pedals ±7°'], ['Retraction', 'forwards']],
+  parts: ['Shock strut', 'Steering actuator', 'Wheels', 'Flaps']
 });
 (function () {
   const mL = c.m(0xd3d7db, { metal: 0.75, rough: 0.32 }), mC = c.m(0xe9ecef, { metal: 0.95, rough: 0.12 }), mT = c.m(0x17191b, { metal: 0, rough: 0.9 }), mH = c.m(0xc2c7cc, { metal: 0.6, rough: 0.4 });
@@ -1238,11 +1238,11 @@ c = comp({
   L.push(rod(V(M.x - 0.14, M.y - 0.02, 0), V(M.x - 0.40, lerp(M.y, ya, 0.5), 0), 0.035, 6), rod(V(M.x - 0.40, lerp(M.y, ya, 0.5), 0), V(B.x - 0.12, ya + 0.14, 0), 0.035, 6));   // Drehmomentschere vorn
   const tires = [], hubs = [];
   SIDES.forEach(e => { const w = wheelGeo(NG.R, NG.W, NG.x, ya, e * NG.dz); tires.push(w.tire); hubs.push(w.hub); });
-  c.add(merge(L), mL, p.inner, 'Federbein mit Lenkung'); c.add(merge(CH), mC, p.inner, 'Kolbenstange'); c.add(merge(tires), mT, p.inner, 'Reifen'); c.add(merge(hubs), mH, p.inner, 'Felgen');
+  c.add(merge(L), mL, p.inner, 'Shock strut with steering'); c.add(merge(CH), mC, p.inner, 'Piston rod'); c.add(merge(tires), mT, p.inner, 'Tyres'); c.add(merge(hubs), mH, p.inner, 'Rims');
   GEAR.nose = p;
   /* Knickstreben nach hinten: oben fest am Schacht, unten am Federbein; sie folgen dem Bein beim Einfahren */
   GEAR.nbrace = SIDES.map(e => {
-    const me = c.add(new T.CylinderGeometry(0.05, 0.05, 1, 8).translate(0, 0.5, 0), mL, null, 'Knickstrebe');
+    const me = c.add(new T.CylinderGeometry(0.05, 0.05, 1, 8).translate(0, 0.5, 0), mL, null, 'Drag strut');
     return { me, H: V(NG.xt + 2.0, NG.top + 0.12, 0.34 * e), Q: V(M.x + 0.02, M.y + 0.45, 0.12 * e) };
   });
   /* Schachtklappen unter dem Bug: die vorderen schliessen nach dem Ausfahren wieder, die hinteren bleiben am Boden offen */
@@ -1250,7 +1250,7 @@ c = comp({
   const mk = (xa, xb) => SIDES.map(side => {
     const yh = yOfZ((xa + xb) / 2, NLG_BAY.hz, false), q = pivot(c.g, V(xa, yh, NLG_BAY.hz * side), V(xb, yh, NLG_BAY.hz * side), side);
     const dg = gridGeo(stepsBy(xa, xb, 0.2), range(0, 1, 4), (x, f) => fpt(x, tOfZ(x, NLG_BAY.hz * (1 - f) * side, false), 0.004), { flip: side > 0, uv: (x, f) => noseUV(x, tOfZ(x, NLG_BAY.hz * (1 - f) * side, false)), nrm: (x, f) => fnrm(x, tOfZ(x, NLG_BAY.hz * (1 - f) * side, false)) });
-    c.add(dg, dm, q.inner, 'Schachtklappe'); c.add(dg, dmI, q.inner, 'Schachtklappe innen', { cast: false });
+    c.add(dg, dm, q.inner, 'Gear bay door'); c.add(dg, dmI, q.inner, 'Gear bay door, inside', { cast: false });
     return q;
   });
   GEAR.ndoors = mk(NLG_BAY.x0, XS); GEAR.ndoorsAft = mk(XS, NLG_BAY.x1);
@@ -1279,10 +1279,10 @@ const NAC_SLV = [[2.225, 5.06], [2.14, 5.6], [1.99, 6.05], [1.78, 6.55]];
 const NAC_R = pchip(NAC_OUT.concat(NAC_SLV).map(p => [p[1], p[0]]));
 const CORE_R = pchip([[2.45, 0.98], [2.9, 1.08], [3.6, 1.14], [5.0, 1.16], [6.2, 1.08], [7.0, 0.94], [7.7, 0.80]]);
 c = comp({
-  id: 'gondel', name: 'Triebwerksgondel', short: 'Gondel', cat: 'Triebwerke', ata: '54', color: 0xd7dce1, cast: true, recv: true, anchor: [XE + 2.4, YE + 1.2, ZE + 2.0],
-  text: 'Die Gondel des GE9X ist mit rund 4,7 m Aussendurchmesser dicker als der Rumpf einer Boeing 737 (3,76 m). Vorn der Einlauf mit beheizter Lippe, dann die Fanhauben, die sich zur Wartung nach oben klappen lassen, hinten die Schubumkehr: Eine Schiebehülse fährt nach hinten und legt Gitter frei, Klappen sperren den Nebenstromkanal und lenken die Luft schräg nach vorn. Innen läuft die Kernverkleidung bis zur Kerndüse.',
-  facts: [['Aussendurchmesser', 'ca. 4,7 m'], ['Länge', 'ca. 6,5 m'], ['Fandurchmesser', '3,40 m (134 in)'], ['Schubumkehr', 'Schiebehülse mit Gittern, nur im Nebenstrom'], ['Bodenfreiheit', 'ca. 0,85 m']],
-  parts: ['Einlauf', 'Fanhauben', 'Schubumkehr-Schiebehülse', 'Umlenkgitter', 'Kernverkleidung', 'Kerndüse']
+  id: 'gondel', name: 'Engine nacelle', short: 'Nacelle', cat: 'Engines', ata: '54', color: 0xd7dce1, cast: true, recv: true, anchor: [XE + 2.4, YE + 1.2, ZE + 2.0],
+  text: 'With an outer diameter of about 4.7 m, the GE9X nacelle is wider than the fuselage of a Boeing 737 (3.76 m). At the front the inlet with heated lip, then the fan cowls, which hinge up for maintenance, at the rear the thrust reverser: a translating sleeve moves aft and uncovers cascades, blocker doors close the bypass duct and turn the air forward at an angle. Inside, the core cowl runs to the core nozzle.',
+  facts: [['Outer diameter', 'approx. 4.7 m'], ['Length', 'approx. 6.5 m'], ['Fan diameter', '3.40 m (134 in)'], ['Thrust reverser', 'Translating sleeve with cascades, bypass flow only'], ['Ground clearance', 'approx. 0.85 m']],
+  parts: ['Intake', 'Fan cowls', 'Thrust reverser translating sleeve', 'Cascades', 'Core cowl', 'Core nozzle']
 });
 (function () {
   const mN = c.m(NIGHT, paint({ rough: 0.36 })), mIn = c.m(0x9aa2aa, { metal: 0.6, rough: 0.45 }), mLip = c.m(0xc8ccd0, { metal: 0.9, rough: 0.22 }), mC = c.m(0x9299a1, { metal: 0.85, rough: 0.36 }), mCas = c.m(0x2b3036, { metal: 0.5, rough: 0.6 });
@@ -1297,27 +1297,27 @@ c = comp({
     const E = { no: side > 0 ? 1 : 2, side, SPIN: [], sleeve: new T.Group() };
     [false, true].forEach(far => c.add(eTr(logoGeo(far), side), mLogo, null, 'Logo ATPLReady', { cast: false }));
     const inner = [[1.74, 6.55], [1.80, 5.4], [1.76, 2.6], [1.72, 1.4], [1.73, 0.7], [1.76, 0.28], [1.80, 0.07], [1.86, 0.0]];
-    c.add(eTr(latheX(NAC_OUT), side), mN, null, 'Fanhaube'); c.add(eTr(latheX([[1.80, 0.07], [1.86, 0.0], [1.94, 0.07], [2.0, 0.24]]), side), mLip, null, 'Einlauflippe (beheizt)');
-    c.add(eTr(latheX(inner.slice(2).reverse()), side), mIn, null, 'Einlaufkanal');
-    c.add(eTr(latheX([[1.76, 2.6], [1.80, 5.1]]), side), mIn, null, 'Nebenstromkanal');
+    c.add(eTr(latheX(NAC_OUT), side), mN, null, 'Fan cowl'); c.add(eTr(latheX([[1.80, 0.07], [1.86, 0.0], [1.94, 0.07], [2.0, 0.24]]), side), mLip, null, 'Intake lip (heated)');
+    c.add(eTr(latheX(inner.slice(2).reverse()), side), mIn, null, 'Intake duct');
+    c.add(eTr(latheX([[1.76, 2.6], [1.80, 5.1]]), side), mIn, null, 'Bypass duct');
     c.g.add(E.sleeve);
-    c.add(eTr(latheX(NAC_SLV), side), mN, E.sleeve, 'Schubumkehr-Schiebehülse'); c.add(eTr(latheX([[1.74, 6.55], [1.80, 5.5], [1.84, 5.1], [2.19, 5.06]]), side), mIn, E.sleeve, 'Schubumkehr, Innenseite');
-    c.add(eTr(cyl(2.0, 2.0, 0.72, 'x', 5.46, 0, 0, 48, true), side), mCas, null, 'Umlenkgitter');
+    c.add(eTr(latheX(NAC_SLV), side), mN, E.sleeve, 'Thrust reverser translating sleeve'); c.add(eTr(latheX([[1.74, 6.55], [1.80, 5.5], [1.84, 5.1], [2.19, 5.06]]), side), mIn, E.sleeve, 'Thrust reverser, inside');
+    c.add(eTr(cyl(2.0, 2.0, 0.72, 'x', 5.46, 0, 0, 48, true), side), mCas, null, 'Cascades');
     const core = [];
     stepsBy(2.45, 7.7, 0.25).forEach(x => core.push([CORE_R(x), x]));
-    c.add(eTr(latheX(core), side), mC, null, 'Kernverkleidung'); c.add(eTr(latheX([[0.80, 7.7], [0.76, 7.56], [0.72, 7.0]]), side), mC, null, 'Kerndüse');
+    c.add(eTr(latheX(core), side), mC, null, 'Core cowl'); c.add(eTr(latheX([[0.80, 7.7], [0.76, 7.56], [0.72, 7.0]]), side), mC, null, 'Core nozzle');
     /* Wirbelbleche (Chines) beidseits oben an der Fanhaube: halten bei grossem Anstellwinkel die Strömung über dem Flügel an */
-    [0.62, PI - 0.62].forEach(a => { const g = gridGeo([0, 0.5, 1], [0, 1], (u, v) => { const x = lerp(1.9, 3.6, u), r = NAC_R(x) - 0.012 + v * 0.32 * Math.sin(PI * Math.pow(u, 0.6)); return [x, r * Math.sin(a), r * Math.cos(a)]; }); c.add(eTr(g, side), mLip, null, 'Wirbelblech (Chine)'); });
+    [0.62, PI - 0.62].forEach(a => { const g = gridGeo([0, 0.5, 1], [0, 1], (u, v) => { const x = lerp(1.9, 3.6, u), r = NAC_R(x) - 0.012 + v * 0.32 * Math.sin(PI * Math.pow(u, 0.6)); return [x, r * Math.sin(a), r * Math.cos(a)]; }); c.add(eTr(g, side), mLip, null, 'Vortex strake (chine)'); });
     E.setReverser = v => { E.sleeve.position.x = 0.95 * v; };
     ENG.push(E);
   });
 })();
 
 c = comp({
-  id: 'triebwerk', name: 'GE9X Triebwerk', short: 'GE9X', cat: 'Triebwerke', ata: '72', color: 0xe8a33d, cast: true, recv: true, anchor: [XE + 1.6, YE - 0.8, ZE - 1.3],
-  text: 'Das GE9X von GE Aerospace ist das grösste Verkehrsflugzeugtriebwerk der Welt; im Test erreichte es über 134 000 lbf (597 kN) Schub. Für die 777-9 ist es mit rund 105 000 lbf eingestuft. Der Fan hat nur 16 breite Schaufeln aus CFK mit Stahlvorderkante, dahinter folgen 3 Booster-Stufen, ein 11-stufiger Hochdruckverdichter mit Druckverhältnis 27:1, eine Brennkammer mit Teilen aus keramischem Verbundwerkstoff (CMC), 2 Hochdruck- und 6 Niederdruckturbinenstufen. Gesamtdruckverhältnis über 60:1 – mehr als bei jedem anderen Verkehrstriebwerk. GE nennt bis zu 10 % weniger Verbrauch als das GE90-115B.',
-  facts: [['Schub', 'ca. 105 000 lbf (467 kN) eingestuft; Zulassung bis 134 300 lbf'], ['Fan', '3,40 m, 16 CFK-Schaufeln, 4. Generation'], ['Verdichter', '3 Booster + 11 HD-Stufen'], ['Turbine', '2 HD + 6 ND'], ['Gesamtdruckverhältnis', 'über 60:1'], ['Nebenstromverhältnis', 'ca. 10:1'], ['Besonderes', 'über 100 CMC-Bauteile, 3D-gedruckte Teile']],
-  parts: ['Fan und Spinner', 'Leitschaufeln', 'Booster', 'Hochdruckverdichter', 'Brennkammer', 'Hochdruckturbine', 'Niederdruckturbine', 'Schubdüsenkonus']
+  id: 'triebwerk', name: 'GE9X engine', short: 'GE9X', cat: 'Engines', ata: '72', color: 0xe8a33d, cast: true, recv: true, anchor: [XE + 1.6, YE - 0.8, ZE - 1.3],
+  text: 'The GE9X from GE Aerospace is the largest airliner engine in the world; in testing it reached over 134,000 lbf (597 kN) of thrust. For the 777-9 it is rated at about 105,000 lbf. The fan has only 16 wide CFRP blades with steel leading edges, followed by 3 booster stages, an 11-stage high-pressure compressor with a pressure ratio of 27:1, a combustor with ceramic matrix composite (CMC) parts, 2 high-pressure and 6 low-pressure turbine stages. Overall pressure ratio above 60:1, more than any other airliner engine. GE quotes up to 10% lower fuel burn than the GE90-115B.',
+  facts: [['Thrust', 'approx. 105,000 lbf (467 kN) rated; certified up to 134,300 lbf'], ['Fan', '3.40 m, 16 CFRP blades, 4th generation'], ['Compressor', '3 booster + 11 HP stages'], ['Turbine', '2 HD + 6 ND'], ['Overall pressure ratio', 'above 60:1'], ['Bypass ratio', 'approx. 10:1'], ['Special feature', 'over 100 CMC parts, 3D-printed parts']],
+  parts: ['Fan and spinner', 'Guide vanes', 'Booster', 'High-pressure compressor', 'Combustor', 'High-pressure turbine', 'Low-pressure turbine', 'Exhaust cone']
 });
 (function () {
   const mFan = c.m(0x2c3138, { metal: 0.55, rough: 0.35 }), mEdge = c.m(0xc7ccd1, { metal: 0.95, rough: 0.2 }), mSp = c.m(0xe9ebed, { metal: 0.3, rough: 0.3 });
@@ -1337,9 +1337,9 @@ c = comp({
     const hp = new T.Group(); hp.position.copy(at); c.g.add(hp); E.SPIN.push({ g: hp, spool: 2 });
     const B = [], ED = [];
     for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; B.push(blade(a)); }
-    const fb = merge(B); c.add(fb, mFan, fan, 'Fanschaufeln (16, CFK)');
+    const fb = merge(B); c.add(fb, mFan, fan, 'Fan blades (16, CFRP)');
     for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; ED.push(gridGeo(range(0, 1, 14), [0, 1], (u, v) => { const r = lerp(0.56, EG.Rf - 0.01, u), ch = lerp(0.62, 0.78, Math.sin(u * PI * 0.8)), tw = lerp(0.95, 0.42, u), sw = 0.18 * u * u, s = -ch / 2 + v * 0.04; return [EG.fan + sw + s * Math.cos(tw), r * Math.cos(a + s * Math.sin(tw) / r), r * Math.sin(a + s * Math.sin(tw) / r)]; })); }
-    c.add(merge(ED), mEdge, fan, 'Stahl-Vorderkanten der Fanschaufeln');
+    c.add(merge(ED), mEdge, fan, 'Steel leading edges of the fan blades');
     const sp = latheX([[0.001, 0.62], [0.2, 0.78], [0.38, 1.0], [0.52, 1.3], [0.58, 1.62], [0.6, 1.95]]);
     c.add(sp, mSp, fan, 'Spinner');
     /* Spirale auf dem Spinner (Drehanzeige für das Bodenpersonal) */
@@ -1350,21 +1350,21 @@ c = comp({
     for (let i = 0; i < 6; i++) { const x = 5.95 + i * 0.22, r = 0.6 + i * 0.03; LP.push(cyl(r, r, 0.08, 'x', x, 0, 0, 40)); }
     LP.push(cyl(0.12, 0.12, 5.9, 'x', 4.35, 0, 0, 16));
     LP.forEach(g => g.translate(0, 0, 0));
-    c.add(merge(LP.slice(0, 6)), mDisk, fan, 'Booster, 3 Stufen'); c.add(merge(LP.slice(6, 12)), mHot, fan, 'Niederdruckturbine, 6 Stufen'); c.add(LP[12], mShaft, fan, 'Niederdruckwelle');
+    c.add(merge(LP.slice(0, 6)), mDisk, fan, 'Booster, 3 stages'); c.add(merge(LP.slice(6, 12)), mHot, fan, 'Low-pressure turbine, 6 stages'); c.add(LP[12], mShaft, fan, 'Low-pressure shaft');
     for (let i = 0; i < 11; i++) { const x = 3.2 + i * 0.13, r = lerp(0.66, 0.42, i / 10); HP.push(cyl(r, r, 0.06, 'x', x, 0, 0, 36)); }
     HP.push(cyl(0.42, 0.66, 1.5, 'x', 3.85, 0, 0, 28, true));
-    c.add(merge(HP), mDisk, hp, 'Hochdruckverdichter, 11 Stufen');
-    c.add(merge([cyl(0.6, 0.6, 0.08, 'x', 5.45, 0, 0, 36), cyl(0.62, 0.62, 0.08, 'x', 5.65, 0, 0, 36), cyl(0.25, 0.25, 2.0, 'x', 4.6, 0, 0, 16)]), mHot, hp, 'Hochdruckturbine, 2 Stufen');
-    c.add(eTr(lathe([[0.48, 4.75], [0.62, 4.85], [0.66, 5.1], [0.58, 5.3], [0.5, 5.3], [0.46, 5.1], [0.48, 4.75]].map(p => [p[0], p[1]]), 36, 'x'), side), mCmc, null, 'Brennkammer mit CMC-Auskleidung');
-    c.add(eTr(latheX([[0.62, 7.25], [0.54, 7.75], [0.36, 8.12], [0.13, 8.36], [0.001, 8.42]]), side), mPlug, null, 'Schubdüsenkonus');
-    c.add(eTr(merge(range(0, 39, 39).map(i => { const a = i / 40 * TAU; return box(0.22, 0.68, 0.025, 2.45, 1.36 * Math.cos(a), 1.36 * Math.sin(a), { rx: a }); })), side), mDisk, null, 'Leitschaufeln (OGV)');
+    c.add(merge(HP), mDisk, hp, 'High-pressure compressor, 11 stages');
+    c.add(merge([cyl(0.6, 0.6, 0.08, 'x', 5.45, 0, 0, 36), cyl(0.62, 0.62, 0.08, 'x', 5.65, 0, 0, 36), cyl(0.25, 0.25, 2.0, 'x', 4.6, 0, 0, 16)]), mHot, hp, 'High-pressure turbine, 2 stages');
+    c.add(eTr(lathe([[0.48, 4.75], [0.62, 4.85], [0.66, 5.1], [0.58, 5.3], [0.5, 5.3], [0.46, 5.1], [0.48, 4.75]].map(p => [p[0], p[1]]), 36, 'x'), side), mCmc, null, 'Combustor with CMC liner');
+    c.add(eTr(latheX([[0.62, 7.25], [0.54, 7.75], [0.36, 8.12], [0.13, 8.36], [0.001, 8.42]]), side), mPlug, null, 'Exhaust cone');
+    c.add(eTr(merge(range(0, 39, 39).map(i => { const a = i / 40 * TAU; return box(0.22, 0.68, 0.025, 2.45, 1.36 * Math.cos(a), 1.36 * Math.sin(a), { rx: a }); })), side), mDisk, null, 'Outlet guide vanes (OGV)');
   });
 })();
 
 c = comp({
-  id: 'pylone', name: 'Triebwerksaufhängung (Pylon)', short: 'Pylon', cat: 'Triebwerke', ata: '54-50', color: 0xc9ced3, cast: true, recv: true, anchor: [XE + 5.4, YE + 2.7, ZE + 0.4],
-  text: 'Der Pylon trägt das rund 9 t schwere Triebwerk unter dem Flügel und leitet Schub, Gewicht und Kreiselkräfte in den Flügelkasten. In ihm laufen Kraftstoff-, Hydraulik- und Zapfluftleitungen sowie Kabel. Damit der grosse Fan genug Bodenfreiheit hat, sitzt das GE9X weit vorn und hoch, eng an den Flügel gekoppelt.',
-  facts: [['Anschluss', 'vorderer und hinterer Beschlag am Flügelkasten'], ['Leitungen', 'Kraftstoff, Hydraulik, Zapfluft, Strom'], ['Brandschott', 'trennt Triebwerk und Flügel']], parts: ['Pylon-Kasten', 'Aerodynamische Verkleidung', 'Brandschott']
+  id: 'pylone', name: 'Engine mount (pylon)', short: 'Pylon', cat: 'Engines', ata: '54-50', color: 0xc9ced3, cast: true, recv: true, anchor: [XE + 5.4, YE + 2.7, ZE + 0.4],
+  text: 'The pylon carries the engine of about 9 t under the wing and transfers thrust, weight and gyroscopic forces into the wing box. Fuel, hydraulic and bleed air lines as well as cables run inside it. So that the large fan has enough ground clearance, the GE9X sits far forward and high, closely coupled to the wing.',
+  facts: [['Attachment', 'forward and aft fitting on the wing box'], ['Lines', 'Fuel, hydraulics, bleed air, electricity'], ['Firewall', 'separates engine and wing']], parts: ['Pylon box', 'Aerodynamic fairing', 'Firewall']
 });
 (function () {
   /* Der Pylon läuft von der Gondeloberseite in die Flügelnase: das GE9X sitzt so weit vorn und oben, dass der Gondelscheitel
@@ -1404,15 +1404,15 @@ function duTex(kind) {
   const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; return t;
 }
 c = comp({
-  id: 'cockpit', name: 'Cockpit', short: 'Cockpit', cat: 'Kabine und Fracht', ata: '31', color: 0x8dc8ff, clip: true, anchor: [4.4, 0.8, 1.4],
-  text: 'Das Cockpit der 777X übernimmt viel aus der 787: grosse Bildschirme, Head-up-Displays und erstmals bei Boeing Touchscreens für einige Anzeigen. Geflogen wird aber mit klassischen Steuerhörnern; sie sind wie die Schubhebel motorisch mit denen des anderen Piloten gekoppelt und bewegen sich mit dem Autopiloten mit. So bleibt das Cockpit der 777 vertraut, die Musterberechtigung lässt sich mit kurzem Differenzkurs erweitern.',
-  facts: [['Besatzung', '2 Piloten, dazu Plätze für Beobachter'], ['Anzeigen', 'grosse LCD, teilweise Touchscreen'], ['Steuerung', 'Steuerhorn, Fly-by-Wire'], ['Head-up-Display', 'für beide Piloten'], ['Ruheraum', 'Crew-Rest über der Kabine']],
-  parts: ['Hauptinstrumententafel', 'Blendschutz mit MCP', 'Mittelkonsole mit Schubhebeln', 'Überkopfpaneel', 'Pilotensitze', 'Steuerhörner']
+  id: 'cockpit', name: 'Cockpit', short: 'Cockpit', cat: 'Cabin and cargo', ata: '31', color: 0x8dc8ff, clip: true, anchor: [4.4, 0.8, 1.4],
+  text: 'The 777X cockpit takes a lot from the 787: large displays, head-up displays and, for the first time at Boeing, touchscreens for some displays. It is flown with classic control columns, however; like the thrust levers they are motor-coupled to those of the other pilot and move with the autopilot. This keeps the 777 cockpit familiar, and the type rating can be extended with a short differences course.',
+  facts: [['Crew', '2 pilots, plus seats for observers'], ['Displays', 'large LCDs, partly touchscreen'], ['Controls', 'Control column, fly-by-wire'], ['Head-up-Display', 'for both pilots'], ['Rest area', 'Crew rest above the cabin']],
+  parts: ['Main instrument panel', 'Glareshield with MCP', 'Centre pedestal with thrust levers', 'Overhead panel', 'Pilot seats', 'Control columns']
 });
 (function () {
   const mDark = c.m(0x30353b, { metal: 0.2, rough: 0.7 }), mPanel = c.m(0x4a5057, { metal: 0.2, rough: 0.65 }), mGrey = c.m(0x7b838b, { metal: 0.3, rough: 0.5 }), mSeat = c.m(0x3a4048, { metal: 0, rough: 0.85 }), mFleece = c.m(0x9a9488, { metal: 0, rough: 0.95 }), mFloor = c.m(0x3b3f44, { rough: 0.9 }), mWall = c.m(0xb9b4a8, { rough: 0.85 });
   const y0 = CK.fl, X = CK.panelX, E = CK.eyeX;
-  c.add(gridGeo(stepsBy(1.15, CK.bulk, 0.15), [-1, 1], (x, u) => [x, y0, u * halfWF(x, y0, 0.05)], { flip: true }), mFloor, null, 'Cockpitboden');
+  c.add(gridGeo(stepsBy(1.15, CK.bulk, 0.15), [-1, 1], (x, u) => [x, y0, u * halfWF(x, y0, 0.05)], { flip: true }), mFloor, null, 'Cockpit floor');
   /* Blendschutz: Haube von der Scheibenunterkante bis über die Instrumente, folgt der Rumpfwand */
   const GX0 = 1.24, gy = x => lerp(0.42, 0.45, (x - GX0) / (X + 0.24 - GX0)), mHood = c.m(0x1b1e22, { metal: 0, rough: 0.95 });
   const P = [gridGeo(stepsBy(GX0, X + 0.24, 0.06), range(-1, 1, 16), (x, u) => [x, gy(x), u * Math.min(1.5, halfWF(x, gy(x), 0.05))], { flip: true })];
@@ -1423,10 +1423,10 @@ c = comp({
   SIDES.forEach(e => P.push(gridGeo(stepsBy(1.12, 2.62, 0.05), range(0, 1, 6), (x, v) => {
     const ya = gy(Math.max(GX0, x)) - 0.06, yb = Math.max(ya, Math.min(coamY(x), FT(x) - 0.003)), q = fpt(x, tOf(x, lerp(ya, yb, v), e), -0.03); return q;
   }, { flip: e > 0 })));
-  c.add(merge(P), mHood, null, 'Blendschutz');
+  c.add(merge(P), mHood, null, 'Glareshield');
   /* Hauptinstrumententafel, leicht nach vorn geneigt */
   const PY0 = y0 + 0.28, PY1 = 0.41, px = y => X + 0.20 - (y - 0.12) * 0.10;
-  c.add(gridGeo(range(-1, 1, 2), range(PY0, PY1, 8), (u, y) => [px(y), y, u * halfWF(px(y), y, 0.04)]), mPanel, null, 'Hauptinstrumententafel');
+  c.add(gridGeo(range(-1, 1, 2), range(PY0, PY1, 8), (u, y) => [px(y), y, u * halfWF(px(y), y, 0.04)]), mPanel, null, 'Main instrument panel');
   c.add(box(0.07, 0.085, 0.86, X + 0.235, 0.385, 0), mDark, null, 'Mode Control Panel (MCP)');
   { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 104; const q = cv.getContext('2d');
     q.fillStyle = '#3b4047'; q.fillRect(0, 0, 1024, 104); q.strokeStyle = '#20242a'; q.lineWidth = 3; q.strokeRect(2, 2, 1020, 100);
@@ -1441,28 +1441,28 @@ c = comp({
   kinds.forEach((k, i) => {
     const m = c.m(0xffffff, { map: duTex(k[0]), glow: 0xffffff, gi: 0.95, rough: 0.3, side: T.FrontSide }); m.emissiveMap = m.map; m.userData.noHi = true;
     const g = new T.PlaneGeometry(0.37, 0.27); g.rotateY(PI / 2); g.rotateZ(0.10); g.translate(px(DY) + 0.006, DY, k[1]);
-    c.add(g, m, null, 'Anzeige ' + ['PFD links', 'ND links', 'EICAS', 'ND rechts', 'PFD rechts'][i]);
+    c.add(g, m, null, 'Display ' + ['PFD left', 'ND left', 'EICAS', 'ND right', 'PFD right'][i]);
   });
   /* Mittelkonsole mit unterer Anzeige, CDU, Schubhebeln, Klappen- und Bremsklappenhebel */
   const cs = [box(1.05, 0.50, 0.50, X + 0.74, y0 + 0.25, 0), box(0.30, 0.34, 0.50, X + 0.36, y0 + 0.36, 0, { rz: 0.5 })];
-  c.add(merge(cs), mPanel, null, 'Mittelkonsole');
+  c.add(merge(cs), mPanel, null, 'Centre pedestal');
   { const m = c.m(0xffffff, { map: duTex('mfd'), glow: 0xffffff, gi: 0.85, side: T.FrontSide }); m.emissiveMap = m.map; m.userData.noHi = true;
-    const g = new T.PlaneGeometry(0.34, 0.25); g.rotateY(PI / 2); g.rotateZ(1.07); g.translate(X + 0.40, y0 + 0.495, 0); c.add(g, m, null, 'Multifunktionsanzeige unten');
+    const g = new T.PlaneGeometry(0.34, 0.25); g.rotateY(PI / 2); g.rotateZ(1.07); g.translate(X + 0.40, y0 + 0.495, 0); c.add(g, m, null, 'Lower multifunction display');
     SIDES.forEach(s => { const g2 = new T.PlaneGeometry(0.13, 0.17); g2.rotateX(-PI / 2); g2.rotateY(PI / 2); g2.translate(X + 0.66, y0 + 0.503, 0.14 * s); c.add(g2, m, null, 'CDU'); }); }
   const lev = [];
   SIDES.forEach(s => lev.push(rod(V(X + 0.92, y0 + 0.5, 0.05 * s), V(X + 0.86, y0 + 0.68, 0.05 * s), 0.016, 6), rbox(0.05, 0.05, 0.075, 0.02, X + 0.855, y0 + 0.70, 0.05 * s)));
   lev.push(rod(V(X + 1.02, y0 + 0.5, 0.19), V(X + 1.0, y0 + 0.62, 0.19), 0.012, 6), rbox(0.04, 0.03, 0.07, 0.012, X + 1.0, y0 + 0.63, 0.19), rod(V(X + 0.9, y0 + 0.5, -0.19), V(X + 0.87, y0 + 0.62, -0.19), 0.012, 6), rbox(0.04, 0.03, 0.05, 0.012, X + 0.87, y0 + 0.63, -0.19));
-  c.add(merge(lev), mGrey, null, 'Schubhebel, Klappenhebel, Bremsklappenhebel');
+  c.add(merge(lev), mGrey, null, 'Thrust levers, flap lever, speed brake lever');
   /* Überkopfpaneel unter der Decke */
   const oy = x => FT(x) - 0.20;
-  c.add(gridGeo(stepsBy(E - 0.02, E + 0.82, 0.14), [-1, 1], (x, u) => [x, oy(x), u * 0.36]), mPanel, null, 'Überkopfpaneel');
+  c.add(gridGeo(stepsBy(E - 0.02, E + 0.82, 0.14), [-1, 1], (x, u) => [x, oy(x), u * 0.36]), mPanel, null, 'Overhead panel');
   /* Seitenkonsolen mit Tiller */
   const YS = y0 + 0.58, sc = [], cxs = stepsBy(X + 0.26, CK.bulk - 0.05, 0.12), cz = (x, k) => Math.max(0.3, halfWF(x, YS, 0.03) - 0.30 * k);
   SIDES.forEach(s => {
     sc.push(gridGeo(cxs, [0, 1], (x, k) => [x, YS, cz(x, k) * s], { flip: s > 0 }), gridGeo(cxs, [0, 1], (x, k) => [x, lerp(YS, y0, k), cz(x, 1) * s], { flip: s > 0 }));
     sc.push(cyl(0.05, 0.05, 0.06, 'y', E - 0.42, YS + 0.04, (halfWF(E - 0.42, YS, 0.04) - 0.16) * s, 14));
   });
-  c.add(merge(sc), mPanel, null, 'Seitenkonsolen mit Bugradsteuerung (Tiller)');
+  c.add(merge(sc), mPanel, null, 'Side consoles with nose wheel steering (tiller)');
   /* Sitze: Piloten vorn, zwei Beobachter dahinter */
   const S2 = [], S3 = [], Y = [];
   const seat = (x, z, sc2) => { S2.push(rbox(0.50, 0.12, 0.50, 0.05, x, y0 + 0.48, z), rbox(0.13, 0.66, 0.48, 0.05, x + 0.27, y0 + 0.86, z, { rz: -0.14 }), rbox(0.11, 0.20, 0.28, 0.05, x + 0.335, y0 + 1.30, z, { rz: -0.14 }), cyl(0.10, 0.16, 0.40, 'y', x + 0.02, y0 + 0.21, z, 12));
@@ -1479,17 +1479,17 @@ c = comp({
     /* Seitenruderpedale */
     [-0.16, 0.16].forEach(d => Y.push(box(0.03, 0.14, 0.10, X + 0.02, y0 + 0.17, z + d, { rz: 0.5 })));
   });
-  c.add(merge(S2), mSeat, null, 'Pilotensitze'); c.add(merge(S3), mFleece, null, 'Sitzbezug'); c.add(merge(Y), mDark, null, 'Steuerhörner und Pedale');
+  c.add(merge(S2), mSeat, null, 'Pilot seats'); c.add(merge(S3), mFleece, null, 'Seat cover'); c.add(merge(Y), mDark, null, 'Control columns and pedals');
   /* Trennwand mit Cockpittür */
-  c.add(gridGeo(range(-1, 1, 30), range(0, 1, 16), (u, v) => { const y = lerp(y0, FT(CK.bulk) - 0.06, v); return [CK.bulk, y, u * halfWF(CK.bulk, y, 0.06)]; }), mWall, null, 'Trennwand');
-  c.add(box(0.03, 1.9, 0.62, CK.bulk - 0.02, y0 + 0.96, 0), c.m(0x8d8a82, { rough: 0.8 }), null, 'Cockpittür');
+  c.add(gridGeo(range(-1, 1, 30), range(0, 1, 16), (u, v) => { const y = lerp(y0, FT(CK.bulk) - 0.06, v); return [CK.bulk, y, u * halfWF(CK.bulk, y, 0.06)]; }), mWall, null, 'Partition');
+  c.add(box(0.03, 1.9, 0.62, CK.bulk - 0.02, y0 + 0.96, 0), c.m(0x8d8a82, { rough: 0.8 }), null, 'Cockpit door');
 })();
 
 c = comp({
-  id: 'kabine', name: 'Kabine', short: 'Kabine', cat: 'Kabine und Fracht', ata: '25', color: 0x4f8fd8, clip: true, anchor: [34, 0.3, 1.8],
-  text: 'Typisch sind 426 Sitze in zwei Klassen, nach Zulassung bis 450 und mehr. Die Economy hat 10 Sitze nebeneinander (3-4-3); weil die Wände dünner sind, ist jeder Sitz etwas breiter als in der 777. Die Business Class sitzt hier in Suiten 1-2-1 mit direktem Gangzugang. Die Kabine hat grössere, höher liegende Fenster, LED-Licht, einen niedrigeren Kabinendruck (Kabinenhöhe 6 000 ft statt 8 000 ft) und höhere Luftfeuchtigkeit. Über der Kabine liegen die Ruheräume für Piloten und Flugbegleiter.',
-  facts: [['Sitze', '426 typisch (2 Klassen), bis ca. 450'], ['Economy', '10 nebeneinander, 3-4-3'], ['Kabinenbreite', 'ca. 5,94 m'], ['Kabinenhöhe (Druck)', '6 000 ft'], ['Im Modell', '42 Business-Suiten, 380 Economy-Sitze']],
-  parts: ['Business-Suiten', 'Economy-Sitze', 'Gepäckfächer', 'Bordküchen und Toiletten', 'Kabinenboden']
+  id: 'kabine', name: 'Cabin', short: 'Cabin', cat: 'Cabin and cargo', ata: '25', color: 0x4f8fd8, clip: true, anchor: [34, 0.3, 1.8],
+  text: 'Typical are 426 seats in two classes, up to 450 and more by certification. Economy has 10 seats abreast (3-4-3); because the walls are thinner, each seat is a little wider than in the 777. Business class here sits in 1-2-1 suites with direct aisle access. The cabin has larger, higher windows, LED lighting, a lower cabin altitude (6,000 ft instead of 8,000 ft) and higher humidity. The rest areas for pilots and cabin crew lie above the cabin.',
+  facts: [['Seats', '426 typical (2 classes), up to approx. 450'], ['Economy', '10 abreast, 3-4-3'], ['Cabin width', 'approx. 5.94 m'], ['Cabin altitude (pressure)', '6 000 ft'], ['In the model', '42 business suites, 380 economy seats']],
+  parts: ['Business suites', 'Economy seats', 'Overhead bins', 'Galleys and toilets', 'Cabin floor']
 });
 (function () {
   const y0 = FLOOR, F = [], ECO = [], BUS = [], BIN = [], GAL = [];
@@ -1515,22 +1515,22 @@ c = comp({
   [XB0, XB1].forEach(x => { BIN.push(box(0.04, 0.44, 1.5, x, y0 + 1.90, 0)); const zo = Math.min(2.72, halfW(x, y0 + 2.22, 0.07)); SIDES.forEach(sg => BIN.push(box(0.04, 0.6, zo - 1.88, x, y0 + 1.92, (zo + 1.88) / 2 * sg))); });
   /* Bordküchen und Toiletten an den Türen */
   [[5.35, 1.1], [7.9, 0.8], [22.3, 0.9], [24.5, 0.7], [41.55, 0.9], [43.8, 0.7], [62.95, 1.2]].forEach(q => GAL.push(box(q[1], 1.95, 2.2, q[0], y0 + 0.98, 0)));
-  c.add(merge(F), c.m(0x39414f, { rough: 0.95 }), null, 'Kabinenboden');
-  c.add(merge(BUS), c.m(0x6b7a8c, { rough: 0.7 }), null, 'Business-Suiten');
-  c.add(merge(ECO), c.m(0x1f3c78, { rough: 0.8 }), null, 'Economy-Sitze'); c.add(merge(HEAD), c.m(0x9fb0c8, { rough: 0.8 }), null, 'Kopfstützen'); c.add(merge(LEGS), c.m(0x55595e, { metal: 0.6, rough: 0.4 }), null, 'Sitzgestelle');
+  c.add(merge(F), c.m(0x39414f, { rough: 0.95 }), null, 'Cabin floor');
+  c.add(merge(BUS), c.m(0x6b7a8c, { rough: 0.7 }), null, 'Business suites');
+  c.add(merge(ECO), c.m(0x1f3c78, { rough: 0.8 }), null, 'Economy seats'); c.add(merge(HEAD), c.m(0x9fb0c8, { rough: 0.8 }), null, 'Headrests'); c.add(merge(LEGS), c.m(0x55595e, { metal: 0.6, rough: 0.4 }), null, 'Seat frames');
   const lit = (col, gi) => { const m = c.m(col, { rough: 0.7, side: T.DoubleSide, glow: col, gi }); m.userData.noHi = true; return m; };
-  c.add(merge(CEIL), lit(0xf4f2ee, 0.42), null, 'Kabinendecke');
-  c.add(merge(BIN), lit(0xe9e7e2, 0.30), null, 'Gepäckfächer');
-  c.add(merge(LED), lit(0xfff6e6, 1.4), null, 'LED-Lichtbänder');
-  c.add(merge(GAL), c.m(0xcfd3d6, { metal: 0.3, rough: 0.5 }), null, 'Bordküchen und Toiletten');
-  c.nb = nb; c.ne = ne; c.facts[4][1] = nb + ' Business-Suiten, ' + ne + ' Economy-Sitze';
+  c.add(merge(CEIL), lit(0xf4f2ee, 0.42), null, 'Cabin ceiling');
+  c.add(merge(BIN), lit(0xe9e7e2, 0.30), null, 'Overhead bins');
+  c.add(merge(LED), lit(0xfff6e6, 1.4), null, 'LED light strips');
+  c.add(merge(GAL), c.m(0xcfd3d6, { metal: 0.3, rough: 0.5 }), null, 'Galleys and toilets');
+  c.nb = nb; c.ne = ne; c.facts[4][1] = nb + ' business suites, ' + ne + ' Economy seats';
 })();
 
 c = comp({
-  id: 'fracht', name: 'Frachträume', short: 'Fracht', cat: 'Kabine und Fracht', ata: '25-50', color: 0xc08a4e, clip: true, anchor: [18, -2.0, 1.0],
-  text: 'Unter dem Kabinenboden liegen ein vorderer und ein hinterer Frachtraum für Container und Paletten sowie ein Bulk-Raum für loses Gepäck. Die Standard-Container LD3 stehen zu zweit nebeneinander; Rollenbahnen und Antriebsrollen im Boden bewegen sie. Zwischen den Räumen liegen der Mittelflügelkasten und die Fahrwerksschächte.',
-  facts: [['Vorderer Frachtraum', 'bis ca. 24 LD3 (im Modell 22)'], ['Hinterer Frachtraum', 'bis ca. 20 LD3 (im Modell 14)'], ['Bulk', 'hinten, für loses Gepäck und Tiere'], ['Frachttüren', 'rechts: 2,69 m vorn, 1,78 m hinten']],
-  parts: ['Vorderer Frachtraum', 'Hinterer Frachtraum', 'Bulk-Frachtraum', 'LD3-Container', 'Frachtboden']
+  id: 'fracht', name: 'Cargo holds', short: 'Cargo', cat: 'Cabin and cargo', ata: '25-50', color: 0xc08a4e, clip: true, anchor: [18, -2.0, 1.0],
+  text: 'Below the cabin floor are a forward and an aft cargo hold for containers and pallets and a bulk hold for loose baggage. The standard LD3 containers sit two abreast; roller tracks and drive rollers in the floor move them. The centre wing box and the gear bays lie between the holds.',
+  facts: [['Forward cargo hold', 'up to approx. 24 LD3 (22 in the model)'], ['Aft cargo hold', 'up to approx. 20 LD3 (14 in the model)'], ['Bulk', 'aft, for loose baggage and animals'], ['Cargo doors', 'right: 2.69 m forward, 1.78 m aft']],
+  parts: ['Forward cargo hold', 'Aft cargo hold', 'Bulk cargo hold', 'LD3-Container', 'Cargo floor']
 });
 (function () {
   const L = [], Fl = [];
@@ -1539,7 +1539,7 @@ c = comp({
   for (let x = 45.4; x < 56.5; x += 1.6) [-0.82, 0.82].forEach(z => L.push(ld3(x, z)));
   Fl.push(box(18.0, 0.05, 2 * halfW(18, CFLOOR), 18.0, CFLOOR - 0.03, 0), box(13.6, 0.05, 2 * halfW(51, CFLOOR), 51.6, CFLOOR - 0.03, 0));
   c.add(merge(L), c.m(0xb9bec4, { metal: 0.6, rough: 0.45 }), null, 'LD3-Container');
-  c.add(merge(Fl), c.m(0x55595e, { rough: 0.9 }), null, 'Frachtboden');
+  c.add(merge(Fl), c.m(0x55595e, { rough: 0.9 }), null, 'Cargo floor');
 })();
 /* ====================== SYSTEME ====================== */
 const FLOW = (function () {
@@ -1555,18 +1555,18 @@ const RT = 0.06;                                 // Rohrdicke im Modell (übertr
 
 /* ====================== KRAFTSTOFF ====================== */
 c = comp({
-  id: 'kraftstoff', name: 'Kraftstoffanlage', short: 'Kraftstoff', cat: 'Systeme', ata: '28', color: 0xff9c33, clip: true, vis: false, anchor: [36, -1.4, 15],
-  text: 'Die 777-9 tankt rund 197 000 Liter in drei Tanks: je einen Haupttank im Flügel und den Mitteltank im Mittelflügelkasten, der in die Flügelwurzeln hineinreicht. Aussen liegen Entlüftungstanks (Surge Tanks). Jeder Haupttank hat zwei Förderpumpen, der Mitteltank zwei stärkere Override-Pumpen, die zuerst fördern. Über Querspeiseventile kann jeder Tank jedes Triebwerk versorgen. Eine Schnellablassanlage (Fuel Jettison) bläst im Notfall Kraftstoff an den Flügelspitzen ab, um auf Landemasse zu kommen.',
-  facts: [['Nutzbarer Kraftstoff', '197 356 L (157 t)'], ['Tanks', '2 Haupttanks, Mitteltank, 2 Entlüftungstanks'], ['Pumpen', '2 je Haupttank, 2 Override im Mitteltank'], ['Schnellablass', 'Düsen nahe den Flügelspitzen'], ['Betankung', 'Druckbetankung unter dem linken Flügel']],
-  parts: ['Haupttanks', 'Mitteltank', 'Entlüftungstanks', 'Förderpumpen', 'Querspeiseventile', 'Schnellablassdüsen', 'APU-Leitung', 'Betankungsstation']
+  id: 'kraftstoff', name: 'Fuel system', short: 'Fuel', cat: 'Systems', ata: '28', color: 0xff9c33, clip: true, vis: false, anchor: [36, -1.4, 15],
+  text: 'The 777-9 holds about 197,000 litres of fuel in three tanks: one main tank in each wing and the centre tank in the centre wing box, which extends into the wing roots. Outboard are the surge tanks. Each main tank has two boost pumps, the centre tank two stronger override pumps that feed first. Via crossfeed valves any tank can supply any engine. A fuel jettison system dumps fuel at the wingtips in an emergency to get down to landing mass.',
+  facts: [['Usable fuel', '197 356 L (157 t)'], ['Tanks', '2 main tanks, centre tank, 2 surge tanks'], ['Pumps', '2 per main tank, 2 override pumps in the centre tank'], ['Fuel jettison', 'Nozzles near the wing tips'], ['Refuelling', 'Pressure refuelling under the left wing']],
+  parts: ['Main tanks', 'Centre tank', 'Vent tanks', 'Feed pumps', 'Crossfeed valves', 'Fuel jettison nozzles', 'APU line', 'Refuelling station']
 });
 const FUEL = { plane: new T.Plane(V(0, -1, 0), 0) };
 (function () {
   const shell = c.m(0xffc070, { metal: 0.1, rough: 0.4, op: 0.12 }), mFuel = c.m(0xff9022, { metal: 0.1, rough: 0.35, op: 0.55, glow: 0x6a3000, gi: 0.35 });
   mFuel.clippingPlanes = [FUEL.plane]; mFuel.userData.fuel = true;
-  [[0, 7.5, 'Mitteltank'], [7.55, 27.4, 'Haupttank'], [27.45, 30.6, 'Entlüftungstank']].forEach((t, i) => {
+  [[0, 7.5, 'Centre tank'], [7.55, 27.4, 'Main tank'], [27.45, 30.6, 'Vent tank']].forEach((t, i) => {
     const gb = both(foilGeo(W, stepsBy(t[0], t[1], 0.9), 0.14, 0.64, { sc: 0.86, nF: 8 }));
-    c.add(gb, shell, null, t[2] + (i ? ' (links und rechts)' : '')); if (i < 2) c.add(gb, mFuel, null, t[2] + ', Kraftstoff');
+    c.add(gb, shell, null, t[2] + (i ? ' (left and right)' : '')); if (i < 2) c.add(gb, mFuel, null, t[2] + ', fuel');
   });
   const mL = flowMat(c, 0xff9c33, 'fuel'), L = [], P = [];
   SIDES.forEach(side => {
@@ -1580,26 +1580,26 @@ const FUEL = { plane: new T.Plane(V(0, -1, 0), 0) };
   L.push(tube([V(33.5, -2.6, 1.2), V(36, -2.7, 1.5), V(46, -2.5, 1.5), V(60, -1.6, 1.2), V(67, -0.3, 0.8), V(69.9, 0.75, 0.3)], RT * 0.7));   // APU-Leitung
   const rc = onW(16.0, 0.3, -1, 1);
   L.push(tube([rc, onW(14.0, 0.35, -0.6, 1), onW(4.0, 0.35, -0.6, 1), onW(4.0, 0.35, -0.6, -1), onW(16, 0.35, -0.6, -1)], RT * 0.8));
-  c.add(merge(L), mL, null, 'Kraftstoffleitungen');
+  c.add(merge(L), mL, null, 'Fuel lines');
   P.push(box(0.7, 0.12, 0.5, rc.x, rc.y - 0.05, rc.z), cyl(0.2, 0.2, 0.3, 'z', 33.5, -2.6, 0, 14));
-  c.add(merge(P), c.m(0x5d6670, { metal: 0.6, rough: 0.4 }), null, 'Pumpen, Ventile, Betankungsstation');
+  c.add(merge(P), c.m(0x5d6670, { metal: 0.6, rough: 0.4 }), null, 'Pumps, valves, refuelling station');
 })();
 
 /* ====================== HYDRAULIK: LINKS, MITTE, RECHTS ====================== */
 const HYD = [
-  { id: 'hyd_l', name: 'Hydraulik links', short: 'Hyd L', col: 0x3fbf5f, k: 0,
-    text: 'Das linke System hat eine triebwerksgetriebene Pumpe (EDP) am linken GE9X und eine elektrische Wechselstrompumpe (ACMP) als Bedarfspumpe. Es versorgt Flugsteuerungs-Stellzylinder und die linke Schubumkehr.',
-    facts: [['Druck', '3 000 psi (207 bar)'], ['Pumpen', 'EDP links, ACMP'], ['Verbraucher', 'Flugsteuerung, Schubumkehr links']], parts: ['Triebwerkspumpe', 'Elektropumpe', 'Behälter', 'Leitungen'] },
-  { id: 'hyd_c', name: 'Hydraulik Mitte', short: 'Hyd C', col: 0x4d7dff, k: 1,
-    text: 'Das Mittelsystem ist das grösste: zwei elektrische Pumpen (ACMP) und zwei luftgetriebene Pumpen (ADP), die mit Zapfluft laufen, dazu die Stauluftturbine (RAT) im rechten Flügel-Rumpf-Übergang als Notversorgung. Es betätigt Fahrwerk, Bugradlenkung, Vorflügel und Klappen, die Ersatzbremsen und Flugsteuerungs-Stellzylinder.',
-    facts: [['Druck', '3 000 psi (207 bar)'], ['Pumpen', '2 ACMP, 2 ADP (Zapfluft), RAT'], ['Verbraucher', 'Fahrwerk, Lenkung, Vorflügel, Klappen, Ersatzbremsen, Ruder']], parts: ['Elektropumpen', 'Luftgetriebene Pumpen', 'Stauluftturbine (RAT)', 'Behälter', 'Leitungen'] },
-  { id: 'hyd_r', name: 'Hydraulik rechts', short: 'Hyd R', col: 0xffd23f, k: 2,
-    text: 'Das rechte System hat eine triebwerksgetriebene Pumpe am rechten GE9X und eine elektrische Bedarfspumpe. Es versorgt die Normalbremsen, Flugsteuerungs-Stellzylinder und die rechte Schubumkehr. Jedes Ruder hängt an mindestens zwei der drei Systeme.',
-    facts: [['Druck', '3 000 psi (207 bar)'], ['Pumpen', 'EDP rechts, ACMP'], ['Verbraucher', 'Normalbremsen, Flugsteuerung, Schubumkehr rechts']], parts: ['Triebwerkspumpe', 'Elektropumpe', 'Behälter', 'Leitungen'] }
+  { id: 'hyd_l', name: 'Left hydraulics', short: 'Hyd L', col: 0x3fbf5f, k: 0,
+    text: 'The left system has an engine-driven pump (EDP) on the left GE9X and an electric AC motor pump (ACMP) as demand pump. It supplies flight control actuators and the left thrust reverser.',
+    facts: [['Pressure', '3 000 psi (207 bar)'], ['Pumps', 'EDP left, ACMP'], ['Users', 'Flight controls, left thrust reverser']], parts: ['Engine-driven pump', 'Electric pump', 'Reservoir', 'Lines'] },
+  { id: 'hyd_c', name: 'Centre hydraulics', short: 'Hyd C', col: 0x4d7dff, k: 1,
+    text: 'The centre system is the largest: two electric pumps (ACMP) and two air-driven pumps (ADP) running on bleed air, plus the ram air turbine (RAT) in the right wing-to-body fairing as emergency supply. It operates the landing gear, nose wheel steering, slats and flaps, the alternate brakes and flight control actuators.',
+    facts: [['Pressure', '3 000 psi (207 bar)'], ['Pumps', '2 ACMPs, 2 ADPs (bleed air), RAT'], ['Users', 'Landing gear, steering, slats, flaps, alternate brakes, control surfaces']], parts: ['Electric pumps', 'Air-driven pumps', 'Ram air turbine (RAT)', 'Reservoir', 'Lines'] },
+  { id: 'hyd_r', name: 'Right hydraulics', short: 'Hyd R', col: 0xffd23f, k: 2,
+    text: 'The right system has an engine-driven pump on the right GE9X and an electric demand pump. It supplies the normal brakes, flight control actuators and the right thrust reverser. Every control surface hangs on at least two of the three systems.',
+    facts: [['Pressure', '3 000 psi (207 bar)'], ['Pumps', 'EDP right, ACMP'], ['Users', 'Normal brakes, flight controls, right thrust reverser']], parts: ['Engine-driven pump', 'Electric pump', 'Reservoir', 'Lines'] }
 ];
 const RAT = {};
 HYD.forEach(h => {
-  c = comp({ id: h.id, name: h.name, short: h.short, cat: 'Systeme', ata: '29', color: h.col, clip: true, vis: false, anchor: h.k === 0 ? [44, -1.0, 12] : h.k === 1 ? [42, -2.9, 1.6] : [44, -1.0, -12], text: h.text, facts: h.facts, parts: h.parts });
+  c = comp({ id: h.id, name: h.name, short: h.short, cat: 'Systems', ata: '29', color: h.col, clip: true, vis: false, anchor: h.k === 0 ? [44, -1.0, 12] : h.k === 1 ? [42, -2.9, 1.6] : [44, -1.0, -12], text: h.text, facts: h.facts, parts: h.parts });
   const mL = flowMat(c, h.col, h.id), L = [], P = [], f = 0.70 + h.k * 0.025, dy = (h.k - 1) * 0.12;
   const wingRun = side => [onW(SB + 0.3, f, -0.3, side), onW(12, f, -0.3, side), onW(20, f + 0.01, -0.3, side), onW(29, f + 0.02, -0.3, side)];
   const trunk = [V(37.5, -2.4 + dy, 0.4 * (1 - h.k)), V(46, -2.55 + dy, 0.4 * (1 - h.k)), V(58, -1.8 + dy, 0.3 * (1 - h.k)), V(66, 0.2 + dy, 0.2 * (1 - h.k)), V(69.0, 0.9 + dy, 0)];
@@ -1621,21 +1621,21 @@ HYD.forEach(h => {
     /* Stauluftturbine im rechten Flügel-Rumpf-Übergang: liegt eingefahren nach vorn in der Verkleidung, klappt nach unten aus */
     const A0 = V(42.6, -2.75, -2.2), p = pivot(c.g, V(42.6, -2.75, -2.6), V(42.6, -2.75, -1.8), 1);
     const g = merge([rod(A0, V(42.6, -4.2, -2.2), 0.08, 10), cyl(0.18, 0.18, 0.4, 'x', 42.5, -4.3, -2.2, 14), sph(0.16, 42.25, -4.3, -2.2, 1.2, 1, 1)]);
-    c.add(g, c.m(0x6b737b, { metal: 0.7, rough: 0.4 }), p.inner, 'Stauluftturbine (RAT)');
+    c.add(g, c.m(0x6b737b, { metal: 0.7, rough: 0.4 }), p.inner, 'Ram air turbine (RAT)');
     const bl = new T.Group(); bl.position.set(42.25, -4.3, -2.2); p.inner.add(bl);
-    c.add(merge([box(0.04, 1.2, 0.16, 0, 0, 0), box(0.04, 0.16, 1.2, 0, 0, 0)]), c.m(0x30353a, { rough: 0.5 }), bl, 'RAT-Propeller');
+    c.add(merge([box(0.04, 1.2, 0.16, 0, 0, 0), box(0.04, 0.16, 1.2, 0, 0, 0)]), c.m(0x30353a, { rough: 0.5 }), bl, 'RAT propeller');
     RAT.g = p; RAT.blades = bl;
   }
-  c.add(merge(L), mL, null, 'Hydraulikleitungen');
-  c.add(merge(P), c.m(0x5d6670, { metal: 0.6, rough: 0.4 }), null, 'Pumpen und Behälter');
+  c.add(merge(L), mL, null, 'Hydraulic lines');
+  c.add(merge(P), c.m(0x5d6670, { metal: 0.6, rough: 0.4 }), null, 'Pumps and reservoirs');
 });
 
 /* ====================== ELEKTRIK ====================== */
 c = comp({
-  id: 'elektrik', name: 'Elektrische Anlage', short: 'Elektrik', cat: 'Systeme', ata: '24', color: 0x9b8cff, clip: true, vis: false, anchor: [9, -1.6, 1.6],
-  text: 'Jedes GE9X treibt einen Hauptgenerator (IDG) mit 115 V Wechselstrom an, dazu kommt der Generator der APU. Ein elektronisches Lastmanagement (ELMS von GE) verteilt den Strom und schaltet bei Engpässen unwichtige Verbraucher ab; laut GE verarbeitet es rund 30 % mehr Leistung als bei der 777. Zwei Backup-Generatoren an den Triebwerken (doppelt so stark wie bei der 777) und die Stauluftturbine sichern die Flugsteuerung. Die Geräte stehen im Elektronikraum vorn unter dem Cockpit.',
-  facts: [['Hauptgeneratoren', '2 IDG, dazu APU-Generator'], ['Backup', '2 Backup-Generatoren, RAT, Batterien'], ['Verteilung', 'ELMS (GE), 115 V AC, 28 V DC'], ['Bodenstrom', '2 Anschlüsse unter dem Bug'], ['Elektronikraum', 'unter dem Cockpit']],
-  parts: ['Generatoren', 'Backup-Generatoren', 'APU-Generator', 'Elektronikraum', 'Hauptleitungen', 'Batterie']
+  id: 'elektrik', name: 'Electrical system', short: 'Electrics', cat: 'Systems', ata: '24', color: 0x9b8cff, clip: true, vis: false, anchor: [9, -1.6, 1.6],
+  text: 'Each GE9X drives a main generator (IDG) with 115 V AC, plus the APU generator. An electrical load management system (ELMS from GE) distributes the power and sheds non-essential loads when power is short; according to GE it handles about 30% more power than on the 777. Two backup generators on the engines (twice as strong as on the 777) and the ram air turbine safeguard the flight controls. The equipment is in the electronics bay at the front under the cockpit.',
+  facts: [['Main generators', '2 IDGs, plus APU generator'], ['Backup', '2 backup generators, RAT, batteries'], ['Distribution', 'ELMS (GE), 115 V AC, 28 V DC'], ['External power', '2 receptacles under the nose'], ['Electronics bay', 'below the cockpit']],
+  parts: ['Generators', 'Backup generators', 'APU generator', 'Electronics bay', 'Main lines', 'Batterie']
 });
 (function () {
   const mL = flowMat(c, 0x9b8cff, 'elec'), L = [], P = [];
@@ -1647,15 +1647,15 @@ c = comp({
   L.push(tube([V(9.5, -1.2, 0), V(9, -0.7, 0.5), V(4.2, -0.7, 0.8), V(2.2, -0.2, 0.7)], RT * 0.7));
   for (let i = 0; i < 6; i++) P.push(box(0.55, 1.3, 0.5, 8.2 + (i % 3) * 0.65, -1.4, i < 3 ? 0.65 : -0.65));
   P.push(box(0.5, 0.3, 0.4, 7.6, -1.95, 0), cyl(0.18, 0.18, 0.35, 'x', 70.1, 0.9, 0.45, 14));
-  c.add(merge(L), mL, null, 'Hauptleitungen'); c.add(merge(P), c.m(0x4a4f5a, { metal: 0.5, rough: 0.5 }), null, 'Generatoren und Elektronikraum');
+  c.add(merge(L), mL, null, 'Main lines'); c.add(merge(P), c.m(0x4a4f5a, { metal: 0.5, rough: 0.5 }), null, 'Generators and electronics bay');
 })();
 
 /* ====================== ZAPFLUFT, KLIMA, APU ====================== */
 c = comp({
-  id: 'zapfluft', name: 'Zapfluft und Enteisung', short: 'Zapfluft', cat: 'Systeme', ata: '36', color: 0xf0663c, clip: true, vis: false, anchor: [33, -0.6, 8.8],
-  text: 'Anders als die 787 nutzt die 777X weiterhin Zapfluft: Heisse, verdichtete Luft wird am Hochdruckverdichter der GE9X entnommen, im Vorkühler am Pylon abgekühlt und über Leitungen in der Flügelvorderkante zur Rumpfmitte geführt. Dort speist sie die Klimaaggregate, die luftgetriebenen Hydraulikpumpen und die Druckbeaufschlagung der Tanks. Ein Abzweig heizt die Vorflügel (Flügelenteisung), die Einlauflippen werden separat beheizt. Am Boden liefert die APU die Zapfluft.',
-  facts: [['Quelle', 'HD-Verdichter GE9X, am Boden APU'], ['Vorkühler', 'im Pylon'], ['Verbraucher', 'Packs, ADP, Flügel- und Triebwerksenteisung'], ['Anders als die 787', 'die 787 ist zapfluftfrei']],
-  parts: ['Zapfluftventile', 'Vorkühler', 'Leitungen in der Vorderkante', 'Querverbindung', 'Enteisungsleitung der Vorflügel']
+  id: 'zapfluft', name: 'Bleed air and anti-ice', short: 'Bleed air', cat: 'Systems', ata: '36', color: 0xf0663c, clip: true, vis: false, anchor: [33, -0.6, 8.8],
+  text: 'Unlike the 787, the 777X still uses bleed air: hot compressed air is taken from the high-pressure compressor of the GE9X, cooled in the precooler on the pylon and led through ducts in the wing leading edge to the centre of the fuselage. There it feeds the air conditioning packs, the air-driven hydraulic pumps and tank pressurisation. A branch heats the slats (wing anti-ice); the inlet lips are heated separately. On the ground the APU supplies the bleed air.',
+  facts: [['Source', 'GE9X HP compressor, APU on the ground'], ['Precooler', 'in the pylon'], ['Users', 'Packs, ADPs, wing and engine anti-ice'], ['Unlike the 787', 'the 787 is bleedless']],
+  parts: ['Bleed valves', 'Precooler', 'Lines in the leading edge', 'Crossfeed', 'Slat anti-ice duct']
 });
 (function () {
   const mL = flowMat(c, 0xf0663c, 'bleed'), mW = flowMat(c, 0xff8d6a, 'wai'), L = [], A = [], P = [];
@@ -1666,13 +1666,13 @@ c = comp({
   });
   L.push(tube([V(31.5, -2.2, 1.2), V(31.5, -2.2, -1.2)], RT * 1.2));
   L.push(tube([V(31.5, -2.2, 0), V(40, -2.5, 0.6), V(55, -2.2, 0.6), V(64, -0.6, 0.5), V(69.8, 0.7, 0.4)], RT));
-  c.add(merge(L), mL, null, 'Zapfluftleitungen'); c.add(merge(A), mW, null, 'Flügelenteisung der Vorflügel'); c.add(merge(P), c.m(0x707880, { metal: 0.7, rough: 0.4 }), null, 'Vorkühler');
+  c.add(merge(L), mL, null, 'Bleed ducts'); c.add(merge(A), mW, null, 'Slat anti-ice'); c.add(merge(P), c.m(0x707880, { metal: 0.7, rough: 0.4 }), null, 'Precooler');
 })();
 c = comp({
-  id: 'klima', name: 'Klimaanlage und Druck', short: 'Klima', cat: 'Systeme', ata: '21', color: 0x56c2f0, clip: true, vis: false, anchor: [31.5, -2.9, -2.4],
-  text: 'Zwei Klimaaggregate (Packs) unter der Bauchverkleidung kühlen die Zapfluft in Luftkreisläufen mit Turbine und Wärmetauschern. In der Mischkammer wird sie mit gefilterter Kabinenluft gemischt und über Steigleitungen in die Deckenkanäle verteilt. Die 777X hält den Kabinendruck auf 6 000 ft und befeuchtet die Luft stärker als die 777. Ausflussventile hinten regeln den Druck.',
-  facts: [['Packs', '2 unter dem Mittelflügel'], ['Kabinendruckhöhe', '6 000 ft (777: 8 000 ft)'], ['Luftmischung', 'rund 50 % Frischluft, HEPA-Filter'], ['Zonen', 'mehrere Temperaturzonen']],
-  parts: ['Klimaaggregate', 'Mischkammer', 'Steigleitungen', 'Deckenkanäle', 'Ausflussventile']
+  id: 'klima', name: 'Air conditioning and pressurisation', short: 'Air conditioning', cat: 'Systems', ata: '21', color: 0x56c2f0, clip: true, vis: false, anchor: [31.5, -2.9, -2.4],
+  text: 'Two air conditioning packs under the belly fairing cool the bleed air in air cycle machines with turbine and heat exchangers. In the mix manifold it is mixed with filtered cabin air and distributed via risers into the ceiling ducts. The 777X keeps the cabin altitude at 6,000 ft and humidifies the air more than the 777. Outflow valves at the rear control the pressure.',
+  facts: [['Packs', '2 under the centre wing'], ['Cabin pressure altitude', '6 000 ft (777: 8 000 ft)'], ['Air mixing', 'about 50 % fresh air, HEPA filters'], ['Zones', 'several temperature zones']],
+  parts: ['Air conditioning packs', 'Mixer unit', 'Risers', 'Ceiling ducts', 'Outflow valves']
 });
 (function () {
   const mL = flowMat(c, 0x56c2f0, 'pack'), L = [], P = [];
@@ -1683,37 +1683,37 @@ c = comp({
     L.push(tube([V(29.4, 2.45, 1.2 * side), V(63.5, 2.45, 1.2 * side)], RT * 1.1));
   });
   P.push(box(1.0, 0.8, 1.2, 29.6, -1.2, 0));
-  c.add(merge(L), mL, null, 'Luftverteilung'); c.add(merge(P), c.m(0x8aa1b0, { metal: 0.5, rough: 0.5 }), null, 'Packs und Mischkammer');
+  c.add(merge(L), mL, null, 'Air distribution'); c.add(merge(P), c.m(0x8aa1b0, { metal: 0.5, rough: 0.5 }), null, 'Packs and mixer unit');
 })();
 c = comp({
-  id: 'apu', name: 'Hilfstriebwerk (APU)', short: 'APU', cat: 'Systeme', ata: '49', color: 0xc77dff, clip: true, anchor: [70.6, 1.3, 1.1],
-  text: 'Im Heckkonus sitzt eine kleine Gasturbine (Auxiliary Power Unit). Am Boden liefert sie Strom und Zapfluft für Klima und Triebwerksstart, im Flug dient sie als Reserve, auch für ETOPS-Langstrecken über Wasser. Vor dem Start öffnet sich die Einlassklappe; die Abgase verlassen das Flugzeug durch die Öffnung links an der Heckschneide. Ein Brandschott trennt sie vom Rumpf.',
-  facts: [['Lage', 'Heckkonus, hinter dem Druckschott'], ['Leistung', 'Strom und Zapfluft am Boden'], ['Abgas', 'Auslass links am Heckkonus'], ['ETOPS', 'Start im Flug möglich']],
-  parts: ['Gasturbine', 'Generator', 'Einlassklappe', 'Abgasrohr', 'Brandschott']
+  id: 'apu', name: 'Auxiliary power unit (APU)', short: 'APU', cat: 'Systems', ata: '49', color: 0xc77dff, clip: true, anchor: [70.6, 1.3, 1.1],
+  text: 'A small gas turbine (auxiliary power unit) sits in the tail cone. On the ground it supplies electricity and bleed air for air conditioning and engine starting; in flight it serves as a backup, also for ETOPS long-haul flights over water. Before starting, the inlet door opens; the exhaust leaves the aircraft through the opening on the left at the tail edge. A firewall separates it from the fuselage.',
+  facts: [['Position', 'Tail cone, behind the pressure bulkhead'], ['Power', 'Electricity and bleed air on the ground'], ['Exhaust', 'Exhaust on the left of the tail cone'], ['ETOPS', 'Can be started in flight']],
+  parts: ['Gas turbine', 'Generator', 'Inlet flap', 'Exhaust pipe', 'Firewall']
 });
 const APU = {};
 (function () {
   const m = c.m(0x8d949b, { metal: 0.8, rough: 0.35 });
-  c.add(merge([cyl(0.42, 0.42, 1.4, 'x', 70.7, 0.95, 0, 20), cyl(0.26, 0.42, 0.5, 'x', 71.65, 0.95, 0, 18), tube([V(71.85, 0.95, 0), V(72.6, 1.0, 0.05), V(73.3, 1.08, 0.2), V(73.75, 1.12, 0.36)], 0.17, { rs: 12 })]), m, null, 'Gasturbine und Abgasrohr');
-  c.add(box(0.05, 1.8, 2.0, 69.6, 1.0, 0), c.m(0x9a7b60, { rough: 0.6 }), null, 'Brandschott');
+  c.add(merge([cyl(0.42, 0.42, 1.4, 'x', 70.7, 0.95, 0, 20), cyl(0.26, 0.42, 0.5, 'x', 71.65, 0.95, 0, 18), tube([V(71.85, 0.95, 0), V(72.6, 1.0, 0.05), V(73.3, 1.08, 0.2), V(73.75, 1.12, 0.36)], 0.17, { rs: 12 })]), m, null, 'Gas turbine and exhaust pipe');
+  c.add(box(0.05, 1.8, 2.0, 69.6, 1.0, 0), c.m(0x9a7b60, { rough: 0.6 }), null, 'Firewall');
   const xa = 69.9, xb = 71.0, tA = 0.62, p = pivot(c.g, fv3(xb, tA, 0.01), fv3(xb, tA + 0.32, 0.01), 1);
-  c.add(gridGeo(range(xa, xb, 6), range(tA, tA + 0.32, 6), (x, t) => fpt(x, t, 0.012)), c.m(0xf6f7f8, paint()), p.inner, 'Einlassklappe');
+  c.add(gridGeo(range(xa, xb, 6), range(tA, tA + 0.32, 6), (x, t) => fpt(x, t, 0.012)), c.m(0xf6f7f8, paint()), p.inner, 'Inlet flap');
   APU.flap = p;
 })();
 
 /* ====================== LICHT UND SENSOREN ====================== */
 c = comp({
-  id: 'licht', name: 'Aussenbeleuchtung', short: 'Licht', cat: 'Avionik und Licht', ata: '33', color: 0xffe066, anchor: [50.6, 2.6, 36],
-  text: 'Positionslichter an den Flügelspitzen (links rot, rechts grün, hinten weiss) sitzen an den Flügelspitzen vor den Winglets. Dazu blitzen weisse Strobes, oben und unten am Rumpf rote Beacons, die anzeigen, dass Triebwerke laufen oder gleich starten. Lande- und Rollscheinwerfer sitzen in der Flügelwurzel und am Bugfahrwerk.',
-  facts: [['Positionslichter', 'rot links, grün rechts, weiss hinten'], ['Beacons', 'oben und unten, rot'], ['Strobes', 'Flügelspitzen und Heck, weiss'], ['Scheinwerfer', 'Flügelwurzel, Bugfahrwerk']],
-  parts: ['Positionslichter', 'Strobes', 'Beacons', 'Landescheinwerfer']
+  id: 'licht', name: 'Exterior lighting', short: 'Lights', cat: 'Avionics and lights', ata: '33', color: 0xffe066, anchor: [50.6, 2.6, 36],
+  text: 'Navigation lights (red left, green right, white aft) sit at the wingtips ahead of the winglets. In addition white strobes flash, and red beacons on the top and bottom of the fuselage show that engines are running or about to start. Landing and taxi lights sit in the wing root and on the nose gear.',
+  facts: [['Navigation lights', 'red left, green right, white aft'], ['Beacons', 'top and bottom, red'], ['Strobes', 'Wing tips and tail, white'], ['Lights', 'Wing root, nose gear']],
+  parts: ['Navigation lights', 'Strobes', 'Beacons', 'Landing lights']
 });
 const LIGHTS = [];
 const GLOW = (function () { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const q = cv.getContext('2d'), g = q.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = g; q.fillRect(0, 0, 64, 64); return new T.CanvasTexture(cv); })();
 (function () {
   const lamp = (pos, col, kind, parent) => {
     const m = c.m(col, { glow: col, gi: 0.15, rough: 0.3 }); m.userData.noHi = true;
-    const me = c.add(sph(0.06, pos.x, pos.y, pos.z, 1, 1, 1, 12, 8), m, parent, kind === 'nav' ? 'Positionslicht' : kind === 'strobe' ? 'Strobe' : kind === 'beacon' ? 'Beacon' : 'Scheinwerfer', { cast: false });
+    const me = c.add(sph(0.06, pos.x, pos.y, pos.z, 1, 1, 1, 12, 8), m, parent, kind === 'nav' ? 'Navigation light' : kind === 'strobe' ? 'Strobe' : kind === 'beacon' ? 'Beacon' : 'Lights', { cast: false });
     const sm = new T.SpriteMaterial({ map: GLOW, color: col, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
     const sp = new T.Sprite(sm); sp.position.copy(pos); sp.scale.set(1.0, 1.0, 1); sp.visible = false; (parent || c.g).add(sp);
     LIGHTS.push({ m, sp, kind });
@@ -1727,23 +1727,23 @@ const GLOW = (function () { const cv = document.createElement('canvas'); cv.widt
   lamp(V(NG.x + 0.3, -3.4, 0), 0xfff3d0, 'land');
 })();
 c = comp({
-  id: 'sensoren', name: 'Luftdaten-Sensoren', short: 'Sensoren', cat: 'Avionik und Licht', ata: '34', color: 0x7ee0c2, anchor: [3.0, -0.5, 2.3],
-  text: 'Am Bug messen Staurohre (Pitot) den Gesamtdruck, statische Druckabnehmer den Umgebungsdruck, Anstellwinkelgeber und Temperaturfühler den Luftzustand. Die Luftdatenrechner berechnen daraus Fahrt, Höhe, Mach und Anstellwinkel für Anzeigen und Fly-by-Wire.',
-  facts: [['Staurohre', '3, beheizt'], ['Anstellwinkelgeber', '2'], ['Temperaturfühler', 'TAT-Sonde'], ['Rechner', 'Luftdaten- und Trägheitsreferenzsystem']],
-  parts: ['Staurohre', 'Anstellwinkelgeber', 'Statische Druckabnehmer', 'TAT-Sonde']
+  id: 'sensoren', name: 'Air data sensors', short: 'Sensors', cat: 'Avionics and lights', ata: '34', color: 0x7ee0c2, anchor: [3.0, -0.5, 2.3],
+  text: 'At the nose, pitot probes measure total pressure, static ports the ambient pressure, and angle-of-attack sensors and temperature probes the state of the air. From these the air data computers calculate airspeed, altitude, Mach number and angle of attack for the displays and the fly-by-wire.',
+  facts: [['Pitot probes', '3, heated'], ['Angle-of-attack sensors', '2'], ['Temperature probes', 'TAT-Sonde'], ['Computers', 'Air data and inertial reference system']],
+  parts: ['Pitot probes', 'Angle-of-attack sensors', 'Static ports', 'TAT-Sonde']
 });
 (function () {
   const P = [], mS = c.m(0x9aa3ab, { metal: 0.9, rough: 0.25 });
   [[2.85, -0.30, 1], [2.85, -0.72, 1], [2.85, -0.30, -1], [2.85, -0.72, -1]].forEach(q => { const t = tOf(q[0], q[1], q[2]), a = fv3(q[0], t, 0), b = fv3(q[0], t, 0.22); P.push(rod(a, b, 0.025, 6), rod(b, b.clone().add(V(-0.25, 0, 0)), 0.018, 6)); });
   SIDES.forEach(side => { const t = tOf(3.85, -0.85, side), a = fv3(3.85, t, 0), b = fv3(3.85, t, 0.12); P.push(rod(a, b, 0.02, 6), box(0.16, 0.02, 0.06, b.x - 0.05, b.y, b.z)); });
-  c.add(merge(P), mS, null, 'Staurohre und Anstellwinkelgeber');
+  c.add(merge(P), mS, null, 'Pitot probes and angle-of-attack sensors');
 })();
 
 /* ====================== STRUKTUR (Spanten) ====================== */
 c = comp({
-  id: 'struktur', name: 'Rumpfstruktur', short: 'Spanten', cat: 'Struktur', ata: '53-10', color: 0x8fa3b5, vis: false, clip: true, anchor: [52, 2.4, 2.6],
-  text: 'Spanten im Abstand von rund 0,6 m geben dem Rumpf die Form, Stringer in Längsrichtung versteifen die Haut. Der Kabinenboden liegt auf Querträgern, darunter der Frachtboden. Vorn schliesst das Druckschott hinter dem Radom, hinten ein gewölbtes Druckschott vor dem Heckkonus den druckbelüfteten Bereich ab.',
-  facts: [['Spantabstand', 'ca. 0,6 m'], ['Druckschotte', 'vorn eben, hinten gewölbt'], ['Druckdifferenz', 'ca. 0,6 bar']], parts: ['Spanten', 'Stringer', 'Bodenträger', 'Druckschotte']
+  id: 'struktur', name: 'Fuselage structure', short: 'Frames', cat: 'Structure', ata: '53-10', color: 0x8fa3b5, vis: false, clip: true, anchor: [52, 2.4, 2.6],
+  text: 'Frames about 0.6 m apart give the fuselage its shape, and longitudinal stringers stiffen the skin. The cabin floor rests on floor beams, with the cargo floor below. At the front the pressure bulkhead behind the radome, and at the rear a domed pressure bulkhead ahead of the tail cone, close off the pressurised area.',
+  facts: [['Frame spacing', 'approx. 0.6 m'], ['Pressure bulkheads', 'flat at the front, domed at the rear'], ['Differential pressure', 'approx. 0.6 bar']], parts: ['Frames', 'Stringers', 'Floor beams', 'Pressure bulkheads']
 });
 (function () {
   const F = [];
@@ -1796,16 +1796,16 @@ function applyCut() {
 }
 
 /* ---------- Bauteilliste ---------- */
-const CAT_ORDER = ['Struktur', 'Flugsteuerung', 'Fahrwerk', 'Triebwerke', 'Systeme', 'Kabine und Fracht', 'Avionik und Licht'];
+const CAT_ORDER = ['Structure', 'Flight controls', 'Landing gear', 'Engines', 'Systems', 'Cabin and cargo', 'Avionics and lights'];
 const listEl = $('list'), infoEl = $('info');
 const ICON_GHOST = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>';
 CAT_ORDER.forEach(cat => {
   const ids = comps.filter(c => c.cat === cat); if (!ids.length) return;
-  const h = document.createElement('div'); h.className = 'grp-h'; h.innerHTML = '<h3>' + esc(cat) + '</h3><button type="button" data-cat="' + esc(cat) + '">alle ein/aus</button>'; listEl.appendChild(h);
+  const h = document.createElement('div'); h.className = 'grp-h'; h.innerHTML = '<h3>' + esc(cat) + '</h3><button type="button" data-cat="' + esc(cat) + '">all on/off</button>'; listEl.appendChild(h);
   const ul = document.createElement('ul');
   ids.forEach(c => {
     const li = document.createElement('li'); li.className = 'row'; li.dataset.id = c.id;
-    li.innerHTML = '<input type="checkbox" aria-label="' + esc(c.name) + ' anzeigen"><button type="button" class="nm"><i class="sw" style="background:' + hex(c.color) + '"></i><span>' + esc(c.name) + '</span><small>' + esc(c.ata) + '</small></button><button type="button" class="gh" aria-pressed="false" aria-label="' + esc(c.name) + ' durchsichtig" title="Durchsichtig">' + ICON_GHOST + '</button>';
+    li.innerHTML = '<input type="checkbox" aria-label="' + esc(c.name) + ' show"><button type="button" class="nm"><i class="sw" style="background:' + hex(c.color) + '"></i><span>' + esc(c.name) + '</span><small>' + esc(c.ata) + '</small></button><button type="button" class="gh" aria-pressed="false" aria-label="' + esc(c.name) + ' transparent" title="Transparent">' + ICON_GHOST + '</button>';
     ul.appendChild(li); c.row = li; c.chk = li.firstChild; c.ghBtn = li.lastChild;
   });
   listEl.appendChild(ul);
@@ -1826,14 +1826,14 @@ const CTRL = ['vorfluegel', 'klappen', 'flaperon', 'querruder', 'spoiler', 'hoeh
 const SYS = ['kraftstoff', 'hyd_l', 'hyd_c', 'hyd_r', 'elektrik', 'zapfluft', 'klima', 'apu', 'struktur', 'fluegelstruktur'];
 const GEARS = ['hauptfahrwerk', 'bugfahrwerk'], ENGS = ['triebwerk', 'pylone'];
 const PRESETS = [
-  { id: 'aussen', name: 'Aussen', vis: without(ALL, SYS).concat(['apu']), ghost: [], cut: 'aus', view: 'home' },
-  { id: 'roentgen', name: 'Röntgen', vis: without(ALL, ['struktur', 'fluegelstruktur', 'kabine']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'struktur', name: 'Struktur', vis: ['rumpf', 'struktur', 'fluegelstruktur', 'fluegel', 'winglet', 'hoehenleitwerk', 'seitenleitwerk', 'verkleidung', 'gondel'].concat(CTRL, GEARS, ENGS), ghost: ['rumpf', 'fluegel', 'winglet', 'hoehenleitwerk', 'seitenleitwerk', 'verkleidung'], cut: 'aus', view: 'home' },
-  { id: 'hydraulik', name: 'Hydraulik', vis: SKINS.concat(CTRL, GEARS, ['triebwerk', 'pylone', 'hyd_l', 'hyd_c', 'hyd_r']), ghost: SKINS, cut: 'aus', view: 'top' },
-  { id: 'kraftstoff', name: 'Kraftstoff', vis: SKINS.concat(['triebwerk', 'pylone', 'kraftstoff', 'apu']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'luft', name: 'Luft und Strom', vis: SKINS.concat(['triebwerk', 'pylone', 'zapfluft', 'klima', 'elektrik', 'apu']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'kabine', name: 'Kabine', vis: without(ALL, SYS).concat(['apu']), ghost: [], cut: 'oben', view: 'top' },
-  { id: 'triebwerk', name: 'GE9X offen', vis: without(ALL, SYS).concat(['apu']), ghost: ['gondel'], cut: 'aus', view: 'eng' },
+  { id: 'aussen', name: 'Exterior', vis: without(ALL, SYS).concat(['apu']), ghost: [], cut: 'aus', view: 'home' },
+  { id: 'roentgen', name: 'X-ray', vis: without(ALL, ['struktur', 'fluegelstruktur', 'kabine']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'struktur', name: 'Structure', vis: ['rumpf', 'struktur', 'fluegelstruktur', 'fluegel', 'winglet', 'hoehenleitwerk', 'seitenleitwerk', 'verkleidung', 'gondel'].concat(CTRL, GEARS, ENGS), ghost: ['rumpf', 'fluegel', 'winglet', 'hoehenleitwerk', 'seitenleitwerk', 'verkleidung'], cut: 'aus', view: 'home' },
+  { id: 'hydraulik', name: 'Hydraulics', vis: SKINS.concat(CTRL, GEARS, ['triebwerk', 'pylone', 'hyd_l', 'hyd_c', 'hyd_r']), ghost: SKINS, cut: 'aus', view: 'top' },
+  { id: 'kraftstoff', name: 'Fuel', vis: SKINS.concat(['triebwerk', 'pylone', 'kraftstoff', 'apu']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'luft', name: 'Air and electricity', vis: SKINS.concat(['triebwerk', 'pylone', 'zapfluft', 'klima', 'elektrik', 'apu']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'kabine', name: 'Cabin', vis: without(ALL, SYS).concat(['apu']), ghost: [], cut: 'oben', view: 'top' },
+  { id: 'triebwerk', name: 'GE9X open', vis: without(ALL, SYS).concat(['apu']), ghost: ['gondel'], cut: 'aus', view: 'eng' },
   { id: 'winglet', name: 'Winglet', vis: without(ALL, SYS).concat(['apu']), ghost: [], cut: 'aus', view: 'winglet' }
 ];
 const presetEl = $('presets');
@@ -1911,20 +1911,20 @@ function focusComp(c) {
 }
 
 /* ---------- Infokarte ---------- */
-const INTRO = '<div class="ih"><h2>Bauteil wählen</h2></div><p class="txt" style="margin-top:8px">' + (TOUCH ? 'Ein Tipp' : 'Ein Klick') + ' auf ein Bauteil im Modell oder in der Liste zeigt Aufgabe, Kenndaten und Bestandteile. Mit dem Häkchen blendet man ein System ein oder aus, der Halbkreis macht es durchsichtig. Der Rundgang oben führt durch die Besonderheiten der 777X.</p>';
+const INTRO = '<div class="ih"><h2>Choose a part</h2></div><p class="txt" style="margin-top:8px">' + (TOUCH ? 'A tap' : 'A click') + ' on a part in the model or in the list shows its function, data and components. The tick box shows or hides a system, the half circle makes it transparent. The tour at the top leads through the special features of the 777X.</p>';
 const FLOWHINT = { kraftstoff: 'fuel', hyd_l: 'hyd_l', hyd_c: 'hyd_c', hyd_r: 'hyd_r', elektrik: 'elec', zapfluft: 'bleed', klima: 'pack' };
 function renderInfo() {
   const c = S.sel;
   infoEl.hidden = !c && !PHONE.matches;
   if (!c) { infoEl.innerHTML = INTRO; return; }
-  infoEl.innerHTML = '<div class="ih"><h2>' + esc(c.name) + '</h2><button type="button" data-act="close" aria-label="Schliessen" title="Schliessen">✕</button></div>' +
+  infoEl.innerHTML = '<div class="ih"><h2>' + esc(c.name) + '</h2><button type="button" data-act="close" aria-label="Close" title="Close">✕</button></div>' +
     '<p class="meta"><span>ATA ' + esc(c.ata) + '</span><span>' + esc(c.cat) + '</span></p>' +
-    (S.hit ? '<p class="hit">Angeklickt: ' + esc(S.hit) + '</p>' : '') +
+    (S.hit ? '<p class="hit">Clicked: ' + esc(S.hit) + '</p>' : '') +
     (FLOWHINT[c.id] ? '<p class="live" id="liveStat"></p>' : '') + '<p class="txt">' + esc(c.text) + '</p>' +
     (c.facts.length ? '<dl class="facts">' + c.facts.map(f => '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>').join('') + '</dl>' : '') +
-    (c.parts.length ? '<h3>Bestandteile</h3><ul class="parts">' + c.parts.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') +
-    '<div class="acts"><button type="button" class="btn" data-act="focus">Heranfahren</button><button type="button" class="btn" data-act="iso">Nur dies zeigen</button>' +
-    '<button type="button" class="btn" data-act="ghost" aria-pressed="' + c.ghost + '">' + (c.ghost ? 'Deckend zeigen' : 'Durchsichtig') + '</button><button type="button" class="btn" data-act="hide">' + (c.vis ? 'Ausblenden' : 'Einblenden') + '</button></div>';
+    (c.parts.length ? '<h3>Components</h3><ul class="parts">' + c.parts.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') +
+    '<div class="acts"><button type="button" class="btn" data-act="focus">Fly to</button><button type="button" class="btn" data-act="iso">Show only this</button>' +
+    '<button type="button" class="btn" data-act="ghost" aria-pressed="' + c.ghost + '">' + (c.ghost ? 'Show opaque' : 'Transparent') + '</button><button type="button" class="btn" data-act="hide">' + (c.vis ? 'Hide' : 'Show') + '</button></div>';
   infoEl.scrollTop = 0; lastLive = ''; syncLive(true);
 }
 infoEl.addEventListener('click', e => {
@@ -2114,33 +2114,33 @@ $('fuelS').addEventListener('input', e => { A.fuel = +e.target.value; setFuel();
 $('ctrNeutral').addEventListener('click', () => { A.rollCmd = A.pitchCmd = A.yawCmd = 0; anyCmd(); });
 /* Füllstand: Ebene so legen, dass der sichtbare Anteil ungefähr dem Füllgrad entspricht (Flügel mit V-Stellung) */
 function setFuel() { FUEL.plane.constant = lerp(-3.05, 0.6, Math.pow(A.fuel / 100, 0.8)); shadowDirty = true; dirty = true; }
-const thrName = t => t < 0.02 ? 'IDLE' : t < 0.6 ? 'Teil' : t < 0.8 ? 'CLB' : t < 0.97 ? 'CON' : 'TO';
+const thrName = t => t < 0.02 ? 'IDLE' : t < 0.6 ? 'Part' : t < 0.8 ? 'CLB' : t < 0.97 ? 'CON' : 'TO';
 function syncCtl() {
   document.querySelectorAll('#phases button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === phase));
   document.querySelectorAll('#flapSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === A.conf));
   document.querySelectorAll('#engBtns [data-e]').forEach(b => b.setAttribute('aria-pressed', !!A.eng[+b.dataset.e]));
   const sv = { apu: A.apu, ext: A.ext, dem: A.dem, rat: A.ratCmd, ai: A.ai };
   document.querySelectorAll('#sysBtns [data-s]').forEach(b => b.setAttribute('aria-pressed', !!sv[b.dataset.s]));
-  ctl.gear.textContent = A.gearCmd ? 'Fahrwerk einfahren' : 'Fahrwerk ausfahren';
-  ctl.door.textContent = A.doorCmd ? 'Türen schliessen' : 'Türen öffnen'; ctl.door.setAttribute('aria-pressed', !!A.doorCmd);
-  ctl.gs.setAttribute('aria-pressed', !!A.gsCmd); ctl.gs.textContent = A.gsCmd ? 'Bodenspoiler einfahren' : 'Bodenspoiler ausfahren';
-  ctl.rev.setAttribute('aria-pressed', !!A.revCmd); ctl.light.setAttribute('aria-pressed', A.lights); ctl.light.textContent = A.lights ? 'Licht aus' : 'Licht ein';
+  ctl.gear.textContent = A.gearCmd ? 'Retract gear' : 'Extend gear';
+  ctl.door.textContent = A.doorCmd ? 'Close doors' : 'Open doors'; ctl.door.setAttribute('aria-pressed', !!A.doorCmd);
+  ctl.gs.setAttribute('aria-pressed', !!A.gsCmd); ctl.gs.textContent = A.gsCmd ? 'Retract ground spoilers' : 'Extend ground spoilers';
+  ctl.rev.setAttribute('aria-pressed', !!A.revCmd); ctl.light.setAttribute('aria-pressed', A.lights); ctl.light.textContent = A.lights ? 'Lights off' : 'Lights on';
   $('sbS').value = Math.round(A.sbCmd * 100); $('sbOut').textContent = Math.round(A.sbCmd * 100) + ' %';
   $('thrS').value = Math.round(A.thr * 100); $('thrOut').textContent = A.revCmd ? 'REV' : thrName(A.thr);
-  $('thsS').value = Math.round(A.thsCmd * 10); $('thsOut').textContent = nf(A.thsCmd, 1) + ' Einh.';
+  $('thsS').value = Math.round(A.thsCmd * 10); $('thsOut').textContent = nf(A.thsCmd, 1) + ' Unit';
   $('fuelS').value = Math.round(A.fuel); $('fuelOut').textContent = Math.round(A.fuel) + ' %';
   [['rollS', 'rollCmd', 'rollOut'], ['pitchS', 'pitchCmd', 'pitchOut'], ['yawS', 'yawCmd', 'yawOut']].forEach(q => { $(q[0]).value = Math.round(A[q[1]] * 100); $(q[2]).textContent = Math.round(A[q[1]] * 100); });
   lastLive = ''; dirty = true;
 }
 let lastLive = '';
 function syncLive(force) {
-  const g = A.gear >= 0.999 ? 'ausgefahren' : A.gear <= 0.001 ? 'eingefahren' : A.gearCmd ? 'fährt aus …' : 'fährt ein …';
-  const f = 'Flaps ' + CONF[A.conf][2] + ' | Slats ' + (A.slat < 1 ? 'ein' : A.slat < 21 ? 'Start' : 'Landung');
+  const g = A.gear >= 0.999 ? 'down' : A.gear <= 0.001 ? 'up' : A.gearCmd ? 'extending …' : 'retracting …';
+  const f = 'Flaps ' + CONF[A.conf][2] + ' | Slats ' + (A.slat < 1 ? 'retracted' : A.slat < 21 ? 'Take-off' : 'Landing');
   const n = 'N1 ' + Math.round(A.n1[0] * 100) + ' | ' + Math.round(A.n1[1] * 100) + ' %';
-  const src = [run(0) || run(1) ? 'Triebwerke' : '', A.apuN > 0.95 ? 'APU' : A.apu ? 'APU startet' : '', A.ext ? 'Bodenstrom' : '', A.rat > 0.95 && A.air ? 'RAT' : ''].filter(Boolean);
-  const sys = src.length ? src.join(', ') : 'nur Batterie';
+  const src = [run(0) || run(1) ? 'Engines' : '', A.apuN > 0.95 ? 'APU' : A.apu ? 'APU starting' : '', A.ext ? 'External power' : '', A.rat > 0.95 && A.air ? 'RAT' : ''].filter(Boolean);
+  const sys = src.length ? src.join(', ') : 'battery only';
   const hp = A.hp.map(p => Math.round(p / 50) * 50);
-  const chips = [['Positionslichter', A.lights], ['Strobe', A.lights], ['Beacon', A.lights || A.eng[0] || A.eng[1]], ['Schubumkehr', A.rev > 0.5], ['Bodenspoiler', A.gs > 0.5], ['Querruder blockiert', A.air && A.ias > 240 && A.flap < 1]];
+  const chips = [['Navigation lights', A.lights], ['Strobe', A.lights], ['Beacon', A.lights || A.eng[0] || A.eng[1]], ['Thrust reverser', A.rev > 0.5], ['Ground spoilers', A.gs > 0.5], ['Ailerons locked', A.air && A.ias > 240 && A.flap < 1]];
   const live = S.sel && FLOWHINT[S.sel.id] ? liveText(S.sel.id, hp) : '';
   const key = g + f + n + sys + hp.join() + chips.map(x => x[1] ? 1 : 0).join('') + live;
   if (key === lastLive && !force) return; lastLive = key;
@@ -2152,18 +2152,18 @@ function syncLive(force) {
 }
 function liveText(id, hp) {
   const on = FS[FLOWHINT[id]];
-  if (id.indexOf('hyd_') === 0) { const i = ['hyd_l', 'hyd_c', 'hyd_r'].indexOf(id); return 'Jetzt: ' + hp[i] + ' psi' + (hp[i] > 1500 ? '.' : ', drucklos. Druck gibt es mit laufendem Triebwerk oder den Bedarfspumpen (Bedienung › Systeme).'); }
-  if (id === 'kraftstoff') return 'Jetzt: ' + Math.round(A.fuel) + ' % Füllung, ' + (on ? 'Pumpen fördern.' : 'kein Verbraucher in Betrieb.');
-  if (id === 'elektrik') return on ? 'Jetzt: Netz versorgt über ' + [run(0) ? 'IDG links' : '', run(1) ? 'IDG rechts' : '', A.apuN > 0.95 ? 'APU-Generator' : '', A.ext ? 'Bodenstrom' : ''].filter(Boolean).join(', ') + '.' : 'Jetzt: nur Batterie. APU oder Bodenstrom unter Bedienung › Systeme einschalten.';
-  return on ? 'Jetzt: Zapfluft von ' + [run(0) ? 'Triebwerk links' : '', run(1) ? 'Triebwerk rechts' : '', A.apuN > 0.95 && !(run(0) || run(1)) ? 'der APU' : ''].filter(Boolean).join(', ') + '.' : 'Jetzt: keine Zapfluft. APU oder ein Triebwerk starten.';
+  if (id.indexOf('hyd_') === 0) { const i = ['hyd_l', 'hyd_c', 'hyd_r'].indexOf(id); return 'Now: ' + hp[i] + ' psi' + (hp[i] > 1500 ? '.' : ', no pressure. Pressure comes with an engine running or the demand pumps (Controls › Systems).'); }
+  if (id === 'kraftstoff') return 'Now: ' + Math.round(A.fuel) + ' % full, ' + (on ? 'pumps feed.' : 'no user in operation.');
+  if (id === 'elektrik') return on ? 'Now: network supplied by ' + [run(0) ? 'IDG left' : '', run(1) ? 'IDG right' : '', A.apuN > 0.95 ? 'APU generator' : '', A.ext ? 'External power' : ''].filter(Boolean).join(', ') + '.' : 'Now: battery only. Switch on the APU or external power under Controls › Systems.';
+  return on ? 'Now: bleed air from ' + [run(0) ? 'Left engine' : '', run(1) ? 'Right engine' : '', A.apuN > 0.95 && !(run(0) || run(1)) ? 'the APU' : ''].filter(Boolean).join(', ') + '.' : 'Now: no bleed air. Start the APU or an engine.';
 }
-const LEG = [['kraftstoff', 'fuel', 'Kraftstoff'], ['hyd_l', 'hyd_l', 'Hydraulik L'], ['hyd_c', 'hyd_c', 'Hydraulik C'], ['hyd_r', 'hyd_r', 'Hydraulik R'], ['elektrik', 'elec', 'Elektrik'], ['zapfluft', 'bleed', 'Zapfluft'], ['klima', 'pack', 'Klimaluft']];
+const LEG = [['kraftstoff', 'fuel', 'Fuel'], ['hyd_l', 'hyd_l', 'Hydraulics L'], ['hyd_c', 'hyd_c', 'Hydraulics C'], ['hyd_r', 'hyd_r', 'Hydraulics R'], ['elektrik', 'elec', 'Electrics'], ['zapfluft', 'bleed', 'Bleed air'], ['klima', 'pack', 'Conditioned air']];
 let legKey = '';
 function syncLegend() {
   const rows = LEG.filter(l => byId[l[0]].vis && !byId[l[0]].ghost);
   const key = rows.map(l => l[0] + (FS[l[1]] ? 1 : 0)).join() + S.preset;
   if (key === legKey) return; legKey = key;
-  $('legend').innerHTML = rows.length >= 2 || (rows.length && S.preset !== 'aussen') ? rows.map(l => '<span class="' + (FS[l[1]] ? '' : 'off') + '" style="--c:' + hex(byId[l[0]].color) + '"><i></i>' + l[2] + ' <em>' + (FS[l[1]] ? 'fliesst' : 'steht') + '</em></span>').join('') : '';
+  $('legend').innerHTML = rows.length >= 2 || (rows.length && S.preset !== 'aussen') ? rows.map(l => '<span class="' + (FS[l[1]] ? '' : 'off') + '" style="--c:' + hex(byId[l[0]].color) + '"><i></i>' + l[2] + ' <em>' + (FS[l[1]] ? 'flowing' : 'stopped') + '</em></span>').join('') : '';
 }
 
 /* ---------- Beschriftung ---------- */
@@ -2203,7 +2203,7 @@ function pick(ev) {
     if (c.clip && pl.some(p => p.distanceToPoint(h.point) < 0)) continue;
     const m = Array.isArray(h.object.material) ? h.object.material[0] : h.object.material;
     if (m.userData && m.userData.fuel && FUEL.plane.distanceToPoint(h.point) < 0) continue;
-    if (m.alphaTest && h.uv && h.object.userData.sub === 'Aussenhaut') { /* Fenster sind Löcher: trotzdem Rumpf */ }
+    if (m.alphaTest && h.uv && h.object.userData.sub === 'Outer skin') { /* Fenster sind Löcher: trotzdem Rumpf */ }
     return { c, sub: h.object.userData.sub || '' };
   }
   return null;
@@ -2221,35 +2221,35 @@ controls.addEventListener('start', () => { camAnim = null; if (S.view) { S.view 
 /* ====================== RUNDGANG: DIE BESONDERHEITEN DER 777-9 ====================== */
 /* Jede Station: sichtbare Teile, Schnitt, Kamera, Flugzeugzustand und ein Erklärtext. Zielgruppe: ATPL-Schüler. */
 const TOUR = [
-  { name: 'Das längste Verkehrsflugzeug', tag: 'Masse', view: 'side', preset: 'aussen', cmp: true, set: { phase: 'park' },
-    kurz: 'Mit 76,73 m Länge löst die 777-9 die 747-8 als längstes Verkehrsflugzeug ab. Der orange Umriss zeigt zum Vergleich eine A321neo am selben Haltepunkt.',
-    html: '<p>Die 777X ist die dritte Generation der 777: ein gestreckter Rumpf der 777-300ER mit neuem Flügel, neuen Triebwerken und einer Kabine im Stil der 787. Boeing entwickelt zwei Versionen, die 777-9 für Passagiere und die 777-8F als Frachter.</p><dl class="facts"><div><dt>Länge</dt><dd>76,73 m</dd></div><div><dt>Spannweite</dt><dd>' + WGL_SPAN.toFixed(1).replace('.', ',') + ' m mit Winglets</dd></div><div><dt>Höhe</dt><dd>19,53 m</dd></div><div><dt>Höchstabflugmasse</dt><dd>351,5 t</dd></div><div><dt>Höchstlandemasse</dt><dd>266,3 t</dd></div><div><dt>Kraftstoff</dt><dd>197 356 L</dd></div><div><dt>Reichweite</dt><dd>ca. 13 500 km</dd></div><div><dt>Sitze</dt><dd>426 typisch in 2 Klassen</dd></div></dl><p class="fine">Stand Dezember 2026: Die Zulassung läuft, die erste Auslieferung erwartet Boeing für 2027.</p>' },
+  { name: 'The longest airliner', tag: 'Dimensions', view: 'side', preset: 'aussen', cmp: true, set: { phase: 'park' },
+    kurz: 'At 76.73 m long, the 777-9 replaces the 747-8 as the longest airliner. The orange outline shows an A321neo at the same stop position for comparison.',
+    html: '<p>The 777X is the third generation of the 777: a stretched 777-300ER fuselage with a new wing, new engines and a 787-style cabin. Boeing is developing two versions, the 777-9 for passengers and the 777-8F as a freighter.</p><dl class="facts"><div><dt>Length</dt><dd>76.73 m</dd></div><div><dt>Wingspan</dt><dd>' + WGL_SPAN.toFixed(1).replace('.', ',') + ' m with winglets</dd></div><div><dt>Height</dt><dd>19.53 m</dd></div><div><dt>Maximum take-off mass</dt><dd>351.5 t</dd></div><div><dt>Maximum landing mass</dt><dd>266.3 t</dd></div><div><dt>Fuel</dt><dd>197,356 L</dd></div><div><dt>Range</dt><dd>approx. 13,500 km</dd></div><div><dt>Seats</dt><dd>426 typical in 2 classes</dd></div></dl><p class="fine">As of December 2026: certification is under way; Boeing expects the first delivery in 2027.</p>' },
   { name: 'Winglets', tag: '57', view: 'winglet', preset: 'aussen', set: { phase: 'park' },
-    kurz: 'An den Flügelspitzen biegen feste Winglets nach oben. Sie schwächen den Randwirbel und senken so den induzierten Widerstand.',
-    html: '<p>An der Flügelspitze strömt Luft von der Unterseite (Überdruck) um die Spitze auf die Oberseite (Unterdruck). So entsteht der Randwirbel; er neigt die Anströmung nach unten und kostet induzierten Widerstand.</p><ol class="steps"><li>Das Winglet hält die Strömung an der Spitze zurück und verkleinert den Wirbel.</li><li>Am grössten ist der Gewinn bei hohem Auftriebsbeiwert, also im Steigflug und bei schwerem Flugzeug.</li><li>Ein Winglet wirkt ähnlich wie mehr Spannweite, braucht aber weniger Platz am Gate.</li></ol><p class="fine">Die Serien-777-9 löst das anders: Sie hat klappbare, schräg nach hinten gezogene Spitzen (71,75 m im Flug, 64,85 m am Boden). Dieses Modell zeigt feste Winglets.</p>' },
-  { name: 'Der CFK-Flügel', tag: '57', view: 'top', preset: 'struktur', set: { phase: 'park' },
-    kurz: 'Der Flügel ist aus kohlenstofffaserverstärktem Kunststoff gebaut, länger und dünner als bei der 777 und mit grösserer Streckung.',
-    html: '<p>CFK erlaubt eine schlankere Form bei gleicher Festigkeit; Holme und Schalen werden in Everett in einer eigens gebauten Halle in Autoklaven ausgehärtet. Die Vorderkante ist rund 33° gepfeilt, die Hinterkante innen fast gerade (Yehudi), damit das Fahrwerk Platz hat und die Klappen innen gross sind.</p><ul class="exam"><li>Grössere Streckung ⇒ kleinerer induzierter Widerstand ⇒ weniger Verbrauch im Steigflug und Reiseflug.</li><li>Dünneres Profil ⇒ höhere kritische Machzahl möglich, aber weniger Tankvolumen je Meter.</li><li>Ein langer Flügel verwindet sich stärker: darum sitzt das wichtigste Querruder (Flaperon) innen.</li></ul>' },
-  { name: 'GE9X: das grösste Triebwerk', tag: '72', view: 'eng', preset: 'triebwerk', set: { phase: 'park', eng: [true, true], thr: 0.05, doorCmd: 0, apu: true },
-    kurz: 'Der Fan misst 3,40 m. Nur 16 CFK-Schaufeln mit Stahlkante, ein Gesamtdruckverhältnis von über 60:1 und Bauteile aus keramischem Verbundwerkstoff machen das GE9X rund 10 % sparsamer als das GE90-115B.',
-    html: '<p>Die Gondel ist hier durchsichtig: Man sieht Spinner, Fan, Leitschaufeln, die Booster-Stufen, den 11-stufigen Hochdruckverdichter, die Brennkammer mit CMC-Auskleidung und die Turbinen. Der Fan dreht mit der Niederdruckwelle (N1), der Verdichter mit der Hochdruckwelle (N2).</p><dl class="facts"><div><dt>Schub 777-9</dt><dd>ca. 105 000 lbf</dd></div><div><dt>Zulassung</dt><dd>bis 134 300 lbf</dd></div><div><dt>Nebenstromverhältnis</dt><dd>ca. 10:1</dd></div><div><dt>Verdichter</dt><dd>1 Fan, 3 Booster, 11 HD</dd></div><div><dt>Turbine</dt><dd>2 HD, 6 ND</dd></div></dl><p>Wenige, breite Schaufeln bedeuten weniger Gewicht und einen langsameren, leiseren Fan. Die grosse Gondel braucht Bodenfreiheit: Darum sitzt das Triebwerk weit vorn und hoch am Flügel.</p>' },
-  { name: 'Hochauftrieb: Klappen, Slats, Drooped Spoilers', tag: '27', view: 'hl', preset: 'aussen', set: { phase: 'ldg', gearCmd: 1, air: true }, ghost: [],
-    kurz: 'Für die Landung (Flaps 30) fahren sieben Vorflügel mit Spalt aus, die Klappen gehen nach hinten unten, Flaperons und Querruder hängen mit, und die Spoiler senken sich auf die Klappen.',
-    html: '<p>Die 777X nutzt einfach spaltige Klappen. Den sauberen Spalt zwischen Flügel und Klappe formen die Spoiler: Sie schwenken mit den Klappen leicht nach unten (Drooped Spoilers). Das spart Gewicht und Mechanik gegenüber doppelt spaltigen Klappen.</p><ul class="exam"><li>Vorflügel: abgedichtet für den Start (wenig Widerstand), mit Spalt für die Landung (hoher maximaler Auftriebsbeiwert).</li><li>Flaperon: Querruder und Klappe zugleich, hinter dem Triebwerk.</li><li>Äussere Querruder: im Reiseflug blockiert, sonst Querruderumkehr am elastischen Flügel.</li></ul>' },
-  { name: 'Sechsrad-Hauptfahrwerk', tag: '32', view: 'gear', preset: 'aussen', set: { phase: 'park' },
-    kurz: 'Zwei Drehgestelle mit je sechs Rädern verteilen 351 t auf 12 Hauptfahrwerksräder. Die hinterste Achse lenkt mit, damit die Reifen in engen Kurven nicht radieren.',
-    html: '<p>Mehr Räder bedeuten weniger Last je Rad und damit eine kleinere Pistenbelastung (ACR/PCR). So darf die 777-9 auf den gleichen Pisten landen wie die 777. Die Beine schwenken zum Einfahren nach innen; das Bugfahrwerk fährt nach vorn ein.</p><dl class="facts"><div><dt>Spurweite</dt><dd>10,82 m</dd></div><div><dt>Radstand</dt><dd>32,33 m</dd></div><div><dt>Hauptreifen</dt><dd>52 × 21.0R22, 15,4 bar</dd></div><div><dt>Bugreifen</dt><dd>43 × 17.5R17</dd></div></dl>', act: 'gear' },
-  { name: 'Cockpit: Fly-by-Wire mit Steuerhorn', tag: '22 / 27', view: 'cockpit', preset: 'aussen', set: { phase: 'park' },
-    kurz: 'Boeing bleibt beim Steuerhorn, obwohl die 777 seit 1995 Fly-by-Wire fliegt. Die Hörner beider Piloten sind gekoppelt und bewegen sich mit dem Autopiloten.',
-    html: '<p>Die Flugsteuerrechner (bei der 777X von BAE Systems) arbeiten in drei Stufen: Normal, Secondary und Direct. Im Normal Mode schützen Hüllkurvenfunktionen vor Strömungsabriss, Überdrehzahl und zu grosser Querlage. Anders als bei Airbus kann der Pilot diese Grenzen mit grosser Kraft am Horn übersteuern (weiche Grenzen).</p><ul class="exam"><li>Nicksteuerung C*U: Das Horn befiehlt Nickrate und Lastvielfaches, die Trimmung hält die Geschwindigkeit.</li><li>TAC: automatischer Seitenruderausschlag bei Triebwerksausfall.</li><li>Neu: Touchscreens und grössere Anzeigen nach dem Vorbild der 787.</li></ul>' },
-  { name: 'Kabine und Fracht', tag: '25', view: 'top', preset: 'kabine', set: { phase: 'park' },
-    kurz: 'Oben aufgeschnitten: Business-Suiten 1-2-1 vorn, dahinter Economy 3-4-3 mit zehn Sitzen pro Reihe. Unter dem Boden stehen LD3-Container im vorderen und hinteren Frachtraum.',
-    html: '<p>Die dünneren Kabinenwände bringen rund 10 cm mehr Breite: Bei 10 Sitzen pro Reihe zählt jeder Zentimeter. Dazu kommen grössere, höhere Fenster, ein Kabinendruck entsprechend 6 000 ft und mehr Luftfeuchtigkeit, was Müdigkeit auf Langstrecken mindert.</p><p>Mit dem Querschnitt (Rumpfschnitt › Quer) sieht man, wie Kabine, Frachtraum und Flügelkasten übereinander liegen.</p>' },
-  { name: 'Systeme im Überblick', tag: '21–36', view: 'home', preset: 'roentgen', set: { phase: 'to' },
-    kurz: 'Drei Hydrauliksysteme (L, C, R) mit 3 000 psi, Zapfluft von den GE9X für Klima und Enteisung, zwei Generatoren und die APU. Die Streifen zeigen, wo gerade etwas fliesst.',
-    html: '<p>Anders als die 787 ist die 777X kein „More Electric Aircraft“: Sie nutzt Zapfluft wie die 777. Neu sind ein leistungsfähigeres Stromnetz (ELMS von GE, rund 30 % mehr Leistung) und stärkere Backup-Generatoren.</p><ul class="exam"><li>Hydraulik L und R: Triebwerkspumpe plus Elektropumpe.</li><li>Hydraulik C: zwei Elektropumpen, zwei luftgetriebene Pumpen, Notversorgung durch die RAT.</li><li>Kraftstoff: zwei Haupttanks, Mitteltank, Querspeisung, Schnellablass.</li></ul><p>Im Modus „Modell“ lässt sich jedes System einzeln einblenden und anklicken.</p>' }
+    kurz: 'Fixed winglets bend upwards at the wingtips. They weaken the tip vortex and so lower induced drag.',
+    html: '<p>At the wingtip, air flows from the lower surface (overpressure) around the tip to the upper surface (underpressure). This creates the tip vortex; it tilts the oncoming flow downwards and costs induced drag.</p><ol class="steps"><li>The winglet holds back the flow at the tip and makes the vortex smaller.</li><li>The gain is greatest at a high lift coefficient, that is in the climb and when the aircraft is heavy.</li><li>A winglet works much like more span, but needs less space at the gate.</li></ol><p class="fine">The production 777-9 solves this differently: it has folding, raked tips (71.75 m in flight, 64.85 m on the ground). This model shows fixed winglets.</p>' },
+  { name: 'The CFRP wing', tag: '57', view: 'top', preset: 'struktur', set: { phase: 'park' },
+    kurz: 'The wing is built of carbon-fibre-reinforced plastic, longer and thinner than on the 777 and with a higher aspect ratio.',
+    html: '<p>CFRP allows a more slender shape with the same strength; spars and skins are cured in autoclaves in a purpose-built hall in Everett. The leading edge is swept about 33°, the trailing edge almost straight inboard (Yehudi) so that the landing gear has room and the inboard flaps are large.</p><ul class="exam"><li>Higher aspect ratio ⇒ lower induced drag ⇒ less fuel burn in climb and cruise.</li><li>Thinner aerofoil ⇒ higher critical Mach number possible, but less tank volume per metre.</li><li>A long wing twists more: that is why the most important aileron (flaperon) is inboard.</li></ul>' },
+  { name: 'GE9X: the largest engine', tag: '72', view: 'eng', preset: 'triebwerk', set: { phase: 'park', eng: [true, true], thr: 0.05, doorCmd: 0, apu: true },
+    kurz: 'The fan measures 3.40 m. Only 16 CFRP blades with steel edges, an overall pressure ratio above 60:1 and ceramic matrix composite parts make the GE9X about 10% more efficient than the GE90-115B.',
+    html: '<p>The nacelle is transparent here: you can see the spinner, fan, outlet guide vanes, the booster stages, the 11-stage high-pressure compressor, the combustor with CMC liner and the turbines. The fan turns with the low-pressure shaft (N1), the compressor with the high-pressure shaft (N2).</p><dl class="facts"><div><dt>Thrust 777-9</dt><dd>approx. 105,000 lbf</dd></div><div><dt>Certification</dt><dd>up to 134,300 lbf</dd></div><div><dt>Bypass ratio</dt><dd>approx. 10:1</dd></div><div><dt>Compressor</dt><dd>1 fan, 3 booster, 11 HP</dd></div><div><dt>Turbine</dt><dd>2 HP, 6 LP</dd></div></dl><p>Few, wide blades mean less weight and a slower, quieter fan. The large nacelle needs ground clearance: that is why the engine sits far forward and high on the wing.</p>' },
+  { name: 'High lift: flaps, slats, drooped spoilers', tag: '27', view: 'hl', preset: 'aussen', set: { phase: 'ldg', gearCmd: 1, air: true }, ghost: [],
+    kurz: 'For landing (flaps 30) seven slats extend with a slot, the flaps move aft and down, flaperons and ailerons droop with them, and the spoilers lower onto the flaps.',
+    html: '<p>The 777X uses single-slotted flaps. The spoilers shape the clean slot between wing and flap: they tilt slightly downwards with the flaps (drooped spoilers). This saves weight and mechanisms compared with double-slotted flaps.</p><ul class="exam"><li>Slats: sealed for take-off (little drag), slotted for landing (high maximum lift coefficient).</li><li>Flaperon: aileron and flap at the same time, behind the engine.</li><li>Outboard ailerons: locked in cruise, otherwise aileron reversal on the flexible wing.</li></ul>' },
+  { name: 'Six-wheel main gear', tag: '32', view: 'gear', preset: 'aussen', set: { phase: 'park' },
+    kurz: 'Two bogies with six wheels each spread 351 t over 12 main gear wheels. The rearmost axle steers so that the tyres do not scrub in tight turns.',
+    html: '<p>More wheels mean less load per wheel and so a lower runway loading (ACR/PCR). This allows the 777-9 to land on the same runways as the 777. The legs retract inwards; the nose gear retracts forward.</p><dl class="facts"><div><dt>Track</dt><dd>10.82 m</dd></div><div><dt>Wheelbase</dt><dd>32.33 m</dd></div><div><dt>Main tyres</dt><dd>52 × 21.0R22, 15.4 bar</dd></div><div><dt>Nose tyres</dt><dd>43 × 17.5R17</dd></div></dl>', act: 'gear' },
+  { name: 'Cockpit: fly-by-wire with control column', tag: '22 / 27', view: 'cockpit', preset: 'aussen', set: { phase: 'park' },
+    kurz: 'Boeing sticks with the control column, even though the 777 has flown fly-by-wire since 1995. Both pilots\' columns are coupled and move with the autopilot.',
+    html: '<p>The flight control computers (on the 777X from BAE Systems) work in three levels: Normal, Secondary and Direct. In normal mode, envelope functions protect against stall, overspeed and excessive bank. Unlike Airbus, the pilot can override these limits with a large force on the column (soft limits).</p><ul class="exam"><li>Pitch control C*U: the column commands pitch rate and load factor, the trim holds the speed.</li><li>TAC: automatic rudder deflection on engine failure.</li><li>New: touchscreens and larger displays modelled on the 787.</li></ul>' },
+  { name: 'Cabin and cargo', tag: '25', view: 'top', preset: 'kabine', set: { phase: 'park' },
+    kurz: 'Cut open at the top: business suites 1-2-1 at the front, behind them economy 3-4-3 with ten seats per row. Under the floor, LD3 containers stand in the forward and aft cargo holds.',
+    html: '<p>The thinner cabin walls give about 10 cm more width: with 10 seats per row every centimetre counts. Add larger, higher windows, a cabin pressure equivalent to 6,000 ft and more humidity, which reduces fatigue on long-haul flights.</p><p>With the cross-section (Fuselage cut › Cross) you can see how cabin, cargo hold and wing box lie on top of each other.</p>' },
+  { name: 'Systems overview', tag: '21–36', view: 'home', preset: 'roentgen', set: { phase: 'to' },
+    kurz: 'Three hydraulic systems (L, C, R) at 3,000 psi, bleed air from the GE9X for air conditioning and anti-icing, two generators and the APU. The stripes show where something is flowing.',
+    html: '<p>Unlike the 787, the 777X is not a "more electric aircraft": it uses bleed air like the 777. New are a more powerful electrical network (ELMS from GE, about 30% more power) and stronger backup generators.</p><ul class="exam"><li>Hydraulics L and R: engine pump plus electric pump.</li><li>Hydraulics C: two electric pumps, two air-driven pumps, emergency supply by the RAT.</li><li>Fuel: two main tanks, centre tank, crossfeed, jettison.</li></ul><p>In "Model" mode every system can be shown individually and clicked.</p>' }
 ];
-const MODE_TABS = { model: ['Teile', 'Info', 'Bedienung', 'Ansicht'], sys: ['Stationen', 'Erklärung', 'Bedienung', 'Ansicht'] };
+const MODE_TABS = { model: ['Parts', 'Info', 'Controls', 'View'], sys: ['Stations', 'Explanation', 'Controls', 'View'] };
 const sysListEl = $('sysList'), docEl = $('doc');
 TOUR.forEach((d, i) => {
   const li = document.createElement('li');
@@ -2269,7 +2269,7 @@ function setMode(m) {
 $('modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); });
 document.querySelectorAll('#tabs button').forEach((b, i) => { b.textContent = MODE_TABS.model[i]; });
 const STOP_ACTS = {
-  gear: () => '<button type="button" class="btn prim" data-a="gear">' + (A.gearCmd ? 'Fahrwerk einfahren' : 'Fahrwerk ausfahren') + '</button>'
+  gear: () => '<button type="button" class="btn prim" data-a="gear">' + (A.gearCmd ? 'Retract gear' : 'Extend gear') + '</button>'
 };
 function showStop(d) {
   S.stop = d;
@@ -2285,10 +2285,10 @@ function showStop(d) {
 }
 function renderStop() {
   const d = S.stop, i = TOUR.indexOf(d);
-  docEl.innerHTML = '<div class="dh"><div><p class="ata" style="--c:#ffb224"><i></i>Station ' + (i + 1) + ' von ' + TOUR.length + ' · ' + esc(d.tag) + '</p><h2>' + esc(d.name) + '</h2></div></div>' +
+  docEl.innerHTML = '<div class="dh"><div><p class="ata" style="--c:#ffb224"><i></i>Station ' + (i + 1) + ' of ' + TOUR.length + ' · ' + esc(d.tag) + '</p><h2>' + esc(d.name) + '</h2></div></div>' +
     '<p class="kurz">' + esc(d.kurz) + '</p>' + (d.act ? '<div class="demo">' + STOP_ACTS[d.act]() + '</div>' : '') + d.html +
-    '<div class="demo"><button type="button" class="btn" data-a="prev"' + (i ? '' : ' disabled') + '>‹ Zurück</button><button type="button" class="btn prim" data-a="next"' + (i < TOUR.length - 1 ? '' : ' disabled') + '>Weiter ›</button></div>' +
-    '<button type="button" class="btn" data-a="ctl" style="width:100%">Bedienung öffnen</button>';
+    '<div class="demo"><button type="button" class="btn" data-a="prev"' + (i ? '' : ' disabled') + '>‹ Back</button><button type="button" class="btn prim" data-a="next"' + (i < TOUR.length - 1 ? '' : ' disabled') + '>Next ›</button></div>' +
+    '<button type="button" class="btn" data-a="ctl" style="width:100%">Open controls</button>';
   docEl.scrollTop = 0;
 }
 docEl.addEventListener('click', e => {

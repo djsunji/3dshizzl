@@ -7,7 +7,7 @@ const T = window.THREE, PI = Math.PI, TAU = PI * 2, D2R = PI / 180;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const hex = n => '#' + ('00000' + n.toString(16)).slice(-6);
-const nf = (v, d) => v.toFixed(d || 0).replace('.', ',');
+const nf = (v, d) => v.toFixed(d || 0);
 const stage = $('stage'), cv = $('cv');
 const mq = q => window.matchMedia ? window.matchMedia(q) : { matches: false };
 const PHONE = mq('(max-width: 900px)'), REDUCED = mq('(prefers-reduced-motion: reduce)').matches, TOUCH = mq('(pointer: coarse)').matches;
@@ -402,12 +402,12 @@ const FONT_LIV = '"Montserrat", "Helvetica Neue", Helvetica, Arial, sans-serif';
 /* Türen: Mitte x, Breite, Unter- und Oberkante, Seite (+1 links, -1 rechts). Lage aus der Seitenansicht zurückgerechnet.
    Rechts vorn liegen zwei Türen: die glatte Gepäcktür gleich hinter dem Cockpit und dahinter der Notausstieg mit Fenster. */
 const DOORS = [
-  { id: 'L1', nm: 'Vordere Passagiertür mit Treppe', x: 5.01, w: 0.84, y0: FLOOR, y1: 0.98, side: 1, stair: true },
-  { id: 'R1', nm: 'Vordere Gepäcktür', x: 5.01, w: 0.76, y0: -0.665, y1: 0.745, side: -1 },
-  { id: 'R1N', nm: 'Vorderer Notausstieg', x: 6.615, w: 0.63, y0: FLOOR, y1: 0.68, side: -1, win: true, exit: true },
-  { id: 'L2', nm: 'Hintere Passagiertür', x: 21.77, w: 0.72, y0: FLOOR, y1: FLOOR + 1.60, side: 1, win: true },
-  { id: 'R2', nm: 'Hintere Servicetür', x: 21.77, w: 0.74, y0: FLOOR, y1: FLOOR + 1.51, side: -1, win: true },
-  { id: 'L3', nm: 'Hintere Gepäcktür', x: 23.65, w: 1.37, y0: -0.50, y1: 0.80, side: 1 }
+  { id: 'L1', nm: 'Forward passenger door with stairs', x: 5.01, w: 0.84, y0: FLOOR, y1: 0.98, side: 1, stair: true },
+  { id: 'R1', nm: 'Forward baggage door', x: 5.01, w: 0.76, y0: -0.665, y1: 0.745, side: -1 },
+  { id: 'R1N', nm: 'Forward emergency exit', x: 6.615, w: 0.63, y0: FLOOR, y1: 0.68, side: -1, win: true, exit: true },
+  { id: 'L2', nm: 'Aft passenger door', x: 21.77, w: 0.72, y0: FLOOR, y1: FLOOR + 1.60, side: 1, win: true },
+  { id: 'R2', nm: 'Aft service door', x: 21.77, w: 0.74, y0: FLOOR, y1: FLOOR + 1.51, side: -1, win: true },
+  { id: 'L3', nm: 'Aft baggage door', x: 23.65, w: 1.37, y0: -0.50, y1: 0.80, side: 1 }
 ];
 /* Kabinenfenster: klein und hochkant (0,22 x 0,32 m), Mitte 1,07 m über dem Kabinenboden, Teilung 0,508 m (20 Zoll).
    Am Seitenfoto ausgezählt: vordere Gruppe ab x 7,70 und hintere Gruppe bis x 21,07; zwischen beiden (unter dem Flügel) ist
@@ -509,17 +509,17 @@ const TITLE = (function () {
 
 let c;
 c = comp({
-  id: 'rumpf', name: 'Rumpfhaut', short: 'Rumpf', cat: 'Struktur', ata: '53', color: 0xf0f2f4, clip: true, cast: true, recv: true, anchor: [8.2, 1.5, 0.6],
-  text: 'Der Rumpf der Dash 8-400 ist eine Halbschalenbauweise aus Aluminium. Der Querschnitt ist oben ein Halbkreis, der Bauch ist abgeflacht. Vorn sitzt das tief heruntergezogene Radom mit dem Wetterradar, dahinter das Zwei-Mann-Cockpit, dann die Druckkabine mit vier Sitzen pro Reihe (2 + 2). Hinter der Kabine liegt das hintere Gepäckabteil, das Heck steigt lang zum Leitwerk an. Der Flügel liegt oben auf dem Rumpf (Schulterdecker), deshalb liegt der Rumpf tief über dem Vorfeld und die Treppe in der vorderen Tür reicht zum Einsteigen.',
-  facts: [['Länge', '32,83 m'], ['Rumpfbreite', '2,69 m'], ['Rumpfhöhe', '2,53 m (Bauch abgeflacht)'], ['Kabinenbreite', '2,51 m'], ['Kabinenhöhe', '1,95 m'], ['Druckdifferenz', 'höchstens ca. 5,5 psi (0,38 bar)'], ['Werkstoff', 'Aluminiumlegierungen, Verkleidungen aus Verbundwerkstoff']],
-  parts: ['Aussenhaut', 'Radom', 'Kabinenfenster', 'Cockpitscheiben', 'Heckkonus', 'Flügel-Rumpf-Verkleidung', 'Seitliche Bauchverkleidung']
+  id: 'rumpf', name: 'Fuselage skin', short: 'Fuselage', cat: 'Structure', ata: '53', color: 0xf0f2f4, clip: true, cast: true, recv: true, anchor: [8.2, 1.5, 0.6],
+  text: 'The fuselage of the Dash 8-400 is an aluminium semi-monocoque. The cross-section is a semicircle at the top, and the belly is flattened. At the front sits the low, drawn-down radome with the weather radar, behind it the two-crew cockpit, then the pressure cabin with four seats per row (2 + 2). Behind the cabin lies the aft baggage compartment, and the tail rises in a long sweep to the empennage. The wing sits on top of the fuselage (high wing), so the fuselage sits low over the apron and the stairs in the forward door are enough for boarding.',
+  facts: [['Length', '32.83 m'], ['Fuselage width', '2.69 m'], ['Fuselage height', '2.53 m (flattened belly)'], ['Cabin width', '2.51 m'], ['Cabin altitude', '1.95 m'], ['Differential pressure', 'at most approx. 5.5 psi (0.38 bar)'], ['Material', 'Aluminium alloys, composite fairings']],
+  parts: ['Outer skin', 'Radome', 'Cabin windows', 'Cockpit windows', 'Tail cone', 'Wing-to-body fairing', 'Side belly fairing']
 });
 (function () {
   const xs = uniq([].concat(stepsBy(0, 0.12, 0.02), stepsBy(0.12, 1.2, 0.05), stepsBy(1.2, 1.7, 0.07), stepsBy(1.7, 2.9, 0.04), stepsBy(2.9, 4.8, 0.07), stepsBy(4.8, 20.0, 0.45), stepsBy(20.0, FLEN, 0.20)));
   const g = gridGeo(xs, TS, (xx, t) => fpt(xx, t), { uv: skinUV, seam: true });
   const mO = c.m(0xffffff, paint({ map: SKIN.tex })), mI = c.m(0xb9bfc4, { metal: 0.1, rough: 0.8, side: T.BackSide });
   [mO, mI].forEach(m => { m.alphaMap = SKIN.aTex; m.alphaTest = 0.5; });
-  const skin = c.add(g, mO, null, 'Aussenhaut'); c.add(g, mI, null, 'Aussenhaut, Innenseite', { cast: false, recv: false });
+  const skin = c.add(g, mO, null, 'Outer skin'); c.add(g, mI, null, 'Outer skin, inside', { cast: false, recv: false });
   skin.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, alphaMap: SKIN.aTex, alphaTest: 0.5 });
   /* Schriftzug: links von vorn nach hinten lesbar, rechts ebenso von aussen */
   const xsT = stepsBy(TITLE.x0, TITLE.x1, 0.08), xm = (TITLE.x0 + TITLE.x1) / 2, mT = c.m(0xffffff, { map: TITLE.tex, metal: 0, rough: 0.8, side: T.FrontSide, env: 0.3 });
@@ -527,32 +527,32 @@ c = comp({
   SIDES.forEach(side => {
     const ts = range(tOf(xm, TITLE.yL, side), tOf(xm, TITLE.yT, side), 24);
     const gT = gridGeo(xsT, ts, (xx, t) => fpt(xx, t, 0.002), { flip: side < 0, uv: (xx, t) => { const u = (xx - TITLE.x0) / (TITLE.x1 - TITLE.x0); return [side > 0 ? u : 1 - u, (fpt(xx, t)[1] - TITLE.yL) / (TITLE.yT - TITLE.yL)]; } });
-    c.add(gT, mT, null, 'Schriftzug ATPLReady', { cast: false });
+    c.add(gT, mT, null, 'ATPLReady lettering', { cast: false });
   });
   /* Scheiben: von aussen dunkel spiegelnd, von innen fast klar */
   const gg = gridGeo(uniq(stepsBy(1.8, 3.56, 0.04).concat(stepsBy(5.9, 22.4, 0.25))), TS, (xx, t) => fpt(xx, t, -0.012), { uv: skinUV, skip: (x0, x1) => x0 >= 3.56 - 1e-6 && x1 <= 5.9 + 1e-6 });
   const mG1 = c.m(0x0b1620, { metal: 0.9, rough: 0.06, op: 0.88, side: T.FrontSide }), mG2 = c.m(0xa9c6da, { metal: 0, rough: 0.1, op: 0.12, side: T.BackSide });
   [mG1, mG2].forEach(m => { m.alphaMap = SKIN.gTex; m.alphaTest = 0.5; m.envMapIntensity = 1.1; });
-  c.add(gg, mG1, null, 'Fensterscheibe', { cast: false }); c.add(gg, mG2, null, 'Fensterscheibe', { cast: false });
+  c.add(gg, mG1, null, 'Window pane', { cast: false }); c.add(gg, mG2, null, 'Window pane', { cast: false });
   /* Flügel-Rumpf-Verkleidung auf dem Rücken (der Flügel liegt oben auf): vorn steil, höchster Punkt 0,47 m über dem Rumpfrücken,
      hinter dem Flügel läuft sie bis x 19 in den Rücken aus; dahinter sitzt nur noch der schmale Rückengrat. */
   const secs = []; range(12.20, 19.0, 40).forEach(x => {
     const u = clamp((x - 12.20) / 6.6, 0, 1), sh = Math.pow(Math.sin(PI * Math.pow(u, 0.55)), 0.6), e = sstep(17.4, 19.0, x);
     secs.push({ x, y0: 0.70, y1: 1.345 + 0.47 * sh, w: (0.62 + 0.52 * sh) * lerp(1, 0.72, e) });
   });
-  c.add(loftOut(secs, 2.7, 44), c.m(0xf4f5f6, paint()), null, 'Flügel-Rumpf-Verkleidung');
+  c.add(loftOut(secs, 2.7, 44), c.m(0xf4f5f6, paint()), null, 'Wing-to-body fairing');
   /* Seitliche Bauchverkleidungen hinter dem Flügel: flache Kästen an der unteren Rumpfseite, vorn spitz, hinten stumpf */
   SIDES.forEach(side => {
     const vs = [[16.20, 0.02], [16.50, 0.08], [16.85, 0.14], [17.2, 0.145], [20.2, 0.145], [20.50, 0.13], [20.62, 0.04]].map(q => { const zi = 0.96; return { x: q[0], y0: -1.09, y1: -0.80, w: q[1], z: side * (zi + q[1]) }; });
-    c.add(loft(vs, 4.5, 20), c.m(NIGHT, paint()), null, 'Seitliche Bauchverkleidung');
+    c.add(loft(vs, 4.5, 20), c.m(NIGHT, paint()), null, 'Side belly fairing');
   });
   /* Heckkonus: stumpfes, rundes Ende mit APU-Auslass */
-  { const e = sec(FLEN); c.add(sph(1, FLEN - 0.005, e.yc, 0, 0.115, e.hu, e.w, 18, 14), c.m(NIGHT, paint()), null, 'Heckkonus');
-    c.add(cyl(0.05, 0.05, 0.05, 'x', FLEN + 0.105, e.yc, 0, 16), c.m(0x33383e, { metal: 0.6, rough: 0.5 }), null, 'APU-Auslass'); }
+  { const e = sec(FLEN); c.add(sph(1, FLEN - 0.005, e.yc, 0, 0.115, e.hu, e.w, 18, 14), c.m(NIGHT, paint()), null, 'Tail cone');
+    c.add(cyl(0.05, 0.05, 0.05, 'x', FLEN + 0.105, e.yc, 0, 16), c.m(0x33383e, { metal: 0.6, rough: 0.5 }), null, 'APU exhaust'); }
   /* Scheibenwischer: in Parkstellung waagrecht unter der Frontscheibe, Arm zur Mitte zeigend */
   const mw = c.m(0x1b1f24, { metal: 0.4, rough: 0.5 });
   SIDES.forEach(side => { const tz = (x, z) => side > 0 ? tOfZ(x, z, true) : PI - tOfZ(x, z, true), a = fv3(2.31, tOf(2.31, 0.43, side), 0.014), b = fv3(1.89, tz(1.89, 0.13), 0.014);
-    c.add(rod(a, b, 0.007, 6), mw, null, 'Scheibenwischer'); c.add(sph(0.022, a.x, a.y, a.z, 1, 1, 1, 8, 6), mw, null, 'Scheibenwischer'); });
+    c.add(rod(a, b, 0.007, 6), mw, null, 'Windshield wipers'); c.add(sph(0.022, a.x, a.y, a.z, 1, 1, 1, 8, 6), mw, null, 'Windshield wipers'); });
 })();
 /* ====================== FLÜGEL, LEITWERK, GONDELN ====================== */
 /* Profil: NACA-Vierziffer-Dicke mit leichter Wölbung; f = Anteil der Flügeltiefe, up = Ober- (true) oder Unterseite */
@@ -605,38 +605,38 @@ function surfGeo(F, s0, s1, f0, side, ds) {
 }
 const WINGC = 0xe3e6e9;
 c = comp({
-  id: 'fluegel', name: 'Tragflügel', short: 'Flügel', cat: 'Struktur', ata: '57', color: WINGC, cast: true, recv: true, anchor: [14.6, 2.0, 9.5],
-  text: 'Der Flügel der Dash 8-400 ist ein schlanker, gerader Schulterdecker-Flügel mit grosser Streckung. Er besteht aus einem durchgehenden Mittelkasten über dem Rumpf und zwei Aussenflügeln, die an der Gondel ansetzen. Der Holmkasten ist zugleich Integraltank. Vorn tragen Innen- und Aussenflügel pneumatische Enteisungsmatten (die schwarzen Streifen), hinten sitzen doppelt spaltige Landeklappen, aussen die Querruder und oben die Störklappen.',
-  facts: [['Spannweite', '28,42 m'], ['Flügelfläche', '63,1 m²'], ['Streckung', 'ca. 12,8'], ['Pfeilung', 'Vorderkante 4°, Viertellinie praktisch gerade'], ['Zuspitzung', '3,30 m in der Mitte, 1,18 m an der Spitze'], ['V-Form', 'aussen ca. 2,5°'], ['Bauart', 'Zweiholmkasten, Integraltanks']],
-  parts: ['Mittelkasten', 'Innenflügel', 'Aussenflügel', 'Hinterholm', 'Flügelspitze', 'Positionslichter']
+  id: 'fluegel', name: 'Wing', short: 'Wing', cat: 'Structure', ata: '57', color: WINGC, cast: true, recv: true, anchor: [14.6, 2.0, 9.5],
+  text: 'The Dash 8-400 wing is a slender, straight high wing with a high aspect ratio. It consists of a continuous centre box above the fuselage and two outer wings that join at the nacelle. The spar box is also an integral tank. At the front the inner and outer wings carry pneumatic de-icing boots (the black strips), at the rear sit double-slotted flaps, outboard the ailerons and on top the spoilers.',
+  facts: [['Wingspan', '28.42 m'], ['Wing area', '63.1 m²'], ['Aspect ratio', 'approx. 12.8'], ['Sweep', 'Leading edge 4°, quarter-chord line practically straight'], ['Taper', '3.30 m at the centre, 1.18 m at the tip'], ['V-Form', 'outboard approx. 2.5°'], ['Design', 'Two-spar box, integral tanks']],
+  parts: ['Centre box', 'Inner wing', 'Outer wing', 'Rear spar', 'Wing tip', 'Navigation lights']
 });
 const ZONES = [[0.95, 1.45, 1], [1.45, 3.85, 0.71, 'fi'], [3.85, 4.95, 1], [4.95, 10.85, 0.71, 'fo'], [10.85, 11.00, 1], [11.00, 13.50, 0.73, 'ail'], [13.50, ST, 1]];
 (function () {
   const m = c.m(WINGC, paint({ rough: 0.45, side: T.DoubleSide })), mw = c.m(0x8d949b, { metal: 0.3, rough: 0.6 });
   SIDES.forEach(side => {
     ZONES.forEach(zn => {
-      c.add(wingSurf(W, zn[0], zn[1], zn[2], 0.25, side, 0), m, null, zn[3] ? 'Flügelkasten' : 'Flügel');
+      c.add(wingSurf(W, zn[0], zn[1], zn[2], 0.25, side, 0), m, null, zn[3] ? 'Wing box' : 'Wing');
       if (zn[2] < 1) {
-        c.add(wingWall(W, zn[0], zn[1], zn[2], side), mw, null, 'Hinterholm');
-        c.add(wingRib(W, zn[0], zn[2], 1, side), mw, null, 'Endrippe'); c.add(wingRib(W, zn[1], zn[2], 1, side), mw, null, 'Endrippe');
+        c.add(wingWall(W, zn[0], zn[1], zn[2], side), mw, null, 'Rear spar');
+        c.add(wingRib(W, zn[0], zn[2], 1, side), mw, null, 'Tip rib'); c.add(wingRib(W, zn[1], zn[2], 1, side), mw, null, 'Tip rib');
       }
     });
     /* Positionslichter an der Spitze: links rot, rechts grün */
-    c.add(sph(0.05, W.le(SR + 0.06) + 0.03, W.y(SR) + 0.035, (SR + 0.06) * side, 1.5, 0.6, 0.9), c.m(side > 0 ? 0xff2020 : 0x20ff50, { glow: side > 0 ? 0xff2020 : 0x20ff50, gi: 0.6, rough: 0.2 }), null, 'Positionslicht');
+    c.add(sph(0.05, W.le(SR + 0.06) + 0.03, W.y(SR) + 0.035, (SR + 0.06) * side, 1.5, 0.6, 0.9), c.m(side > 0 ? 0xff2020 : 0x20ff50, { glow: side > 0 ? 0xff2020 : 0x20ff50, gi: 0.6, rough: 0.2 }), null, 'Navigation light');
   });
 })();
 
 /* ---------- Landeklappen, Querruder, Störklappen ---------- */
 c = comp({
-  id: 'klappen', name: 'Landeklappen', short: 'Klappen', cat: 'Flugsteuerung', ata: '27', color: 0x8ab4d8, cast: true, recv: true, anchor: [16.6, 1.4, 7.5],
-  text: 'Vier doppelt spaltige Fowler-Klappen (je zwei pro Seite, innen und aussen der Gondel) fahren nach hinten aus und klappen ab. Sie vergrössern Fläche und Wölbung, damit die Dash 8-400 trotz ihres schnellen Reiseflügels mit rund 120 kt landen kann. Angetrieben werden sie hydraulisch aus System Nr. 1, mechanisch über Wellen synchronisiert; der Hebel hat die Stufen 0, 5, 10, 15 und 35.',
-  facts: [['Stellungen', '0, 5, 10, 15, 35°'], ['Bauart', 'doppelt spaltig, Fowler'], ['Antrieb', 'Hydraulik Nr. 1, Antriebseinheit im Rumpf, Wellen und Spindeln'], ['Schutz', 'Asymmetrie-Abschaltung']],
-  parts: ['Innenklappe', 'Aussenklappe', 'Klappenschienen', 'Antriebswelle']
+  id: 'klappen', name: 'Flaps', short: 'Flaps', cat: 'Flight controls', ata: '27', color: 0x8ab4d8, cast: true, recv: true, anchor: [16.6, 1.4, 7.5],
+  text: 'Four double-slotted Fowler flaps (two per side, inboard and outboard of the nacelle) extend aft and deflect down. They increase area and camber so that the Dash 8-400 can land at about 120 kt despite its fast cruise wing. They are driven hydraulically from system no. 1 and synchronised mechanically via shafts; the lever has the positions 0, 5, 10, 15 and 35.',
+  facts: [['Settings', '0, 5, 10, 15, 35°'], ['Design', 'double-slotted, Fowler'], ['Drive', 'Hydraulics no. 1, drive unit in the fuselage, shafts and screwjacks'], ['Protection', 'Asymmetry shutoff']],
+  parts: ['Inboard flap', 'Outboard flap', 'Flap tracks', 'Drive shaft']
 });
 (function () {
   const m = c.m(0xdfe2e5, paint({ rough: 0.45, side: T.DoubleSide })), mt = c.m(0xd9dcdf, paint({ rough: 0.5, side: T.DoubleSide }));
   SIDES.forEach(side => {
-    [[1.47, 3.83, 'Innenklappe', []], [4.97, 10.83, 'Aussenklappe', [7.20, 9.90]]].forEach(q => {
+    [[1.47, 3.83, 'Inboard flap', []], [4.97, 10.83, 'Outboard flap', [7.20, 9.90]]].forEach(q => {
       const f0 = 0.71, sa = q[0], sb = q[1];
       const pA = foilPt(W, side > 0 ? sa : sb, f0 + 0.03, false, side), pB = foilPt(W, side > 0 ? sb : sa, f0 + 0.03, false, side);
       const pv = pivot(c.g, V(pA[0], pA[1], pA[2]), V(pB[0], pB[1], pB[2]));
@@ -647,16 +647,16 @@ c = comp({
       /* Schienenverkleidungen: zwei grosse, kanuförmige Verkleidungen unter jeder Aussenklappe (innen laufen die Schienen in Rumpf und Gondel) */
       q[3].forEach(s => {
         const a = foilPt(W, s, 0.40, false, side), L = W.ch(s) * 0.60 + 0.32;
-        c.add(loft(range(0, 1, 12).map(u => { const sh = Math.pow(Math.sin(PI * Math.pow(u, 0.72)), 0.8); return { x: a[0] + u * L, y0: a[1] - 0.03 - 0.25 * sh, y1: a[1] + 0.03, w: 0.025 + 0.085 * sh, z: s * side }; }), 2.2, 14), mt, null, 'Klappenschiene');
+        c.add(loft(range(0, 1, 12).map(u => { const sh = Math.pow(Math.sin(PI * Math.pow(u, 0.72)), 0.8); return { x: a[0] + u * L, y0: a[1] - 0.03 - 0.25 * sh, y1: a[1] + 0.03, w: 0.025 + 0.085 * sh, z: s * side }; }), 2.2, 14), mt, null, 'Flap track');
       });
     });
   });
 })();
 c = comp({
-  id: 'querruder', name: 'Querruder', short: 'Querruder', cat: 'Flugsteuerung', ata: '27', color: 0x6fd0c0, cast: true, recv: true, anchor: [15.3, 2.2, 12.4],
-  text: 'Die Querruder sitzen aussen an der Flügelhinterkante und werden mechanisch über Seilzüge vom Steuerhorn bewegt, ohne Hydraulik. Trimmklappen an den Querrudern erleichtern die Steuerkräfte. Zusammen mit den Roll-Störklappen ergeben sie die Rollsteuerung.',
-  facts: [['Antrieb', 'mechanisch, Seilzüge (keine Hydraulik)'], ['Hilfen', 'Trimm- und Ausgleichsklappen'], ['Zusammenspiel', 'Roll-Störklappen ab kleinem Ausschlag']],
-  parts: ['Querruder', 'Trimmklappe', 'Ruderscharniere']
+  id: 'querruder', name: 'Aileron', short: 'Aileron', cat: 'Flight controls', ata: '27', color: 0x6fd0c0, cast: true, recv: true, anchor: [15.3, 2.2, 12.4],
+  text: 'The ailerons sit outboard on the wing trailing edge and are moved mechanically via cables from the control wheel, without hydraulics. Trim tabs on the ailerons ease the control forces. Together with the roll spoilers they provide roll control.',
+  facts: [['Drive', 'mechanical, cables (no hydraulics)'], ['Aids', 'Trim and balance tabs'], ['Interaction', 'Roll spoilers from small deflection']],
+  parts: ['Aileron', 'Trim tab', 'Control surface hinges']
 });
 (function () {
   const m = c.m(0xdfe2e5, paint({ rough: 0.45, side: T.DoubleSide }));
@@ -664,28 +664,28 @@ c = comp({
     const sa = 11.02, sb = 13.48, f0 = 0.73;
     const pA = foilPt(W, side > 0 ? sa : sb, f0 + 0.04, true, side), pB = foilPt(W, side > 0 ? sb : sa, f0 + 0.04, true, side), qA = foilPt(W, side > 0 ? sa : sb, f0 + 0.04, false, side), qB = foilPt(W, side > 0 ? sb : sa, f0 + 0.04, false, side);
     const pv = pivot(c.g, V(pA[0], (pA[1] + qA[1]) / 2, pA[2]), V(pB[0], (pB[1] + qB[1]) / 2, pB[2]));
-    c.add(surfGeo(W, sa, sb, f0, side), m, pv.inner, 'Querruder');
-    [sa, sb].forEach(s => c.add(wingRib(W, s, f0 + 0.015, 0.99, side), m, pv.inner, 'Querruder'));
+    c.add(surfGeo(W, sa, sb, f0, side), m, pv.inner, 'Aileron');
+    [sa, sb].forEach(s => c.add(wingRib(W, s, f0 + 0.015, 0.99, side), m, pv.inner, 'Aileron'));
     ANIM.ail.push({ p: pv, side });
   });
 })();
 c = comp({
-  id: 'spoiler', name: 'Störklappen', short: 'Spoiler', cat: 'Flugsteuerung', ata: '27', color: 0xe0a060, cast: true, recv: true, anchor: [15.2, 2.1, 7.0],
-  text: 'Auf der Flügeloberseite liegen pro Seite zwei Roll-Störklappen (innen und aussen) und eine Boden-Störklappe. Die Roll-Störklappen fahren nur auf der Seite des abwärts gehenden Flügels aus und unterstützen die Querruder. Nach dem Aufsetzen fahren alle Störklappen als Lift Dumper aus, damit das Gewicht auf die Räder kommt und die Bremsen wirken.',
-  facts: [['Roll-Störklappen', '2 pro Seite, hydraulisch (System 1 innen, System 2 aussen)'], ['Boden-Störklappen', '1 pro Seite, nur am Boden'], ['Steuerung', 'Spoiler Control Unit (SCU)']],
-  parts: ['Roll-Störklappe innen', 'Roll-Störklappe aussen', 'Boden-Störklappe']
+  id: 'spoiler', name: 'Spoilers', short: 'Spoiler', cat: 'Flight controls', ata: '27', color: 0xe0a060, cast: true, recv: true, anchor: [15.2, 2.1, 7.0],
+  text: 'On the upper wing surface there are two roll spoilers (inboard and outboard) and one ground spoiler per side. The roll spoilers only extend on the side of the down-going wing and assist the ailerons. After touchdown all spoilers extend as lift dumpers so that the weight comes onto the wheels and the brakes work.',
+  facts: [['Roll spoilers', '2 per side, hydraulic (system 1 inboard, system 2 outboard)'], ['Ground spoilers', '1 per side, ground only'], ['Controls', 'Spoiler Control Unit (SCU)']],
+  parts: ['Inboard roll spoiler', 'Outboard roll spoiler', 'Ground spoiler']
 });
 (function () {
   const m = c.m(0xe4e7ea, paint({ rough: 0.45, side: T.DoubleSide }));
   SIDES.forEach(side => {
-    [[5.30, 7.95, 'roll', 'Roll-Störklappe innen'], [8.00, 10.65, 'roll', 'Roll-Störklappe aussen'], [1.60, 3.70, 'gnd', 'Boden-Störklappe']].forEach(q => {
+    [[5.30, 7.95, 'roll', 'Inboard roll spoiler'], [8.00, 10.65, 'roll', 'Outboard roll spoiler'], [1.60, 3.70, 'gnd', 'Ground spoiler']].forEach(q => {
       const f0 = 0.55, f1 = 0.71, sa = q[0], sb = q[1];
       const pA = foilPt(W, side > 0 ? sa : sb, f0, true, side), pB = foilPt(W, side > 0 ? sb : sa, f0, true, side);
       const pv = pivot(c.g, V(pA[0], pA[1], pA[2]), V(pB[0], pB[1], pB[2]));
       const g = gridGeo(stepsBy(sa, sb, 0.3), range(0, 1, 8), (s, u) => { const p = foilPt(W, s, lerp(f0, f1 + 0.03, u), true, side); return [p[0], p[1] + 0.004, p[2]]; }, { flip: side < 0 });
       c.add(g, m, pv.inner, q[3]);
       c.add(gridGeo(stepsBy(sa, sb, 0.3), [0, 1], (s, v) => { const p = foilPt(W, s, f1 + 0.03, true, side); return [p[0], p[1] + 0.004 - v * 0.03, p[2]]; }, { flip: side > 0 }), m, pv.inner, q[3]);
-      ANIM.spoil.push({ p: pv, side, kind: q[2], inner: q[3].indexOf('innen') > 0 });
+      ANIM.spoil.push({ p: pv, side, kind: q[2], inner: q[3].indexOf('Inboard') >= 0 });
     });
   });
 })();
@@ -736,37 +736,37 @@ function finSurf(h0, h1, f0, f1, side, mapUV) {
   return gridGeo(hs, us, (h, u) => finPt(h, fOf(u), side), { flip: side > 0, uv: (h, u) => { const p = finPt(h, fOf(u), side); return vtUV(p[0], p[1], side); } });
 }
 c = comp({
-  id: 'seitenleitwerk', name: 'Seitenleitwerk', short: 'Seitenleitwerk', cat: 'Struktur', ata: '55', color: 0x1b2a4a, cast: true, recv: true, anchor: [29.4, 4.7, 0.3],
-  text: 'Die Seitenflosse trägt oben das Höhenleitwerk (T-Leitwerk). Dadurch liegt das Höhenleitwerk ausserhalb des Propellerstrahls und des Flügelabwinds, was die Längsstabilität ruhig macht. Vorn ist eine Rückenflosse angesetzt, die bei grossem Schiebewinkel die Richtungsstabilität verbessert. Die Vorderkante trägt eine Enteisungsmatte.',
-  facts: [['Bauart', 'T-Leitwerk, Zweiholmkasten'], ['Pfeilung', '29° an der Vorderkante'], ['Flugzeughöhe', '8,34 m über dem Boden']],
-  parts: ['Seitenflosse', 'Rückenflosse', 'Übergangsverkleidung zum Höhenleitwerk']
+  id: 'seitenleitwerk', name: 'Vertical tail', short: 'Vertical tail', cat: 'Structure', ata: '55', color: 0x1b2a4a, cast: true, recv: true, anchor: [29.4, 4.7, 0.3],
+  text: 'The fin carries the horizontal tail on top (T-tail). This puts the horizontal tail outside the propeller slipstream and the wing downwash, which keeps longitudinal stability calm. At the front a dorsal fin is attached, which improves directional stability at large sideslip angles. The leading edge carries a de-icing boot.',
+  facts: [['Design', 'T-tail, two-spar box'], ['Sweep', '29° at the leading edge'], ['Aircraft height', '8.34 m above the ground']],
+  parts: ['Fin', 'Dorsal fin', 'Fairing to the horizontal tail']
 });
 (function () {
   const m = c.m(0xffffff, paint({ map: VTEX })), mw = c.m(0x2a3448, { metal: 0.3, rough: 0.6 });
-  SIDES.forEach(side => c.add(finSurf(0, VT.h, 0, 0.62, side), m, null, 'Seitenflosse'));
-  c.add(gridGeo(stepsBy(0, VT.h, 0.3), [0, 1], (h, v) => { const p = finPt(h, 0.62, 1); return [p[0], p[1], lerp(p[2], -p[2], v)]; }), mw, null, 'Hinterholm');
+  SIDES.forEach(side => c.add(finSurf(0, VT.h, 0, 0.62, side), m, null, 'Fin'));
+  c.add(gridGeo(stepsBy(0, VT.h, 0.3), [0, 1], (h, v) => { const p = finPt(h, 0.62, 1); return [p[0], p[1], lerp(p[2], -p[2], v)]; }), mw, null, 'Rear spar');
   /* Rückengrat und Rückenflosse: schmaler Grat auf dem Rumpfrücken, läuft ansteigend in die Flossenvorderkante */
   const secs = range(16.2, 27.76, 44).map(x => ({ x, y0: FT(x) - 0.30, y1: DORS(x), w: lerp(0.17, 0.05, sstep(18.5, 23.5, x)) }));
-  c.add(loftOut(secs, 2.2, 16, p => [(p[0] - 16) / 12, (p[1] - 1.0) / 1.7]), c.m(0xffffff, paint({ map: DTEX, side: T.DoubleSide })), null, 'Rückenflosse');
+  c.add(loftOut(secs, 2.2, 16, p => [(p[0] - 16) / 12, (p[1] - 1.0) / 1.7]), c.m(0xffffff, paint({ map: DTEX, side: T.DoubleSide })), null, 'Dorsal fin');
   /* Übergang Seiten- zu Höhenleitwerk: spindelförmige Verkleidung von x 29,0 bis zum Flugzeugende bei 32,83 m */
   const bs = range(29.04, LEN, 26).map(x => { const u = (x - 29.04) / (LEN - 29.04), sh = Math.pow(Math.sin(PI * Math.pow(u, 0.62)), 0.75); return { x, y0: HT.y(0) - 0.03 - 0.25 * sh, y1: HT.y(0) + 0.03 + 0.28 * sh, w: 0.015 + 0.27 * sh }; });
-  c.add(loft(bs, 2.1, 24), c.m(LIV.tail, paint({ side: T.DoubleSide })), null, 'Übergangsverkleidung');
+  c.add(loft(bs, 2.1, 24), c.m(LIV.tail, paint({ side: T.DoubleSide })), null, 'Fairing');
 })();
 c = comp({
-  id: 'hoehenleitwerk', name: 'Höhenleitwerk', short: 'Höhenleitwerk', cat: 'Struktur', ata: '55', color: 0xb9c0c7, cast: true, recv: true, anchor: [31.4, 6.2, 3.4],
-  text: 'Das Höhenleitwerk sitzt oben auf der Seitenflosse. Die feste Flosse hat keine verstellbare Trimmflosse wie bei grossen Jets; getrimmt wird mit Trimmklappen an den Höhenrudern. Das T-Leitwerk liegt im Reiseflug sauber in ungestörter Luft. Im überzogenen Flug mit sehr hohem Anstellwinkel kann es aber in den Nachlauf des Flügels geraten (Deep Stall), deshalb warnt und schützt der Stick Pusher.',
-  facts: [['Bauart', 'feste Flosse, T-Anordnung'], ['Trimmung', 'Trimmklappen am Höhenruder'], ['Enteisung', 'pneumatische Matten an der Vorderkante']],
-  parts: ['Höhenflosse links', 'Höhenflosse rechts', 'Hinterholm']
+  id: 'hoehenleitwerk', name: 'Horizontal stabilizer', short: 'Horizontal stabilizer', cat: 'Structure', ata: '55', color: 0xb9c0c7, cast: true, recv: true, anchor: [31.4, 6.2, 3.4],
+  text: 'The horizontal tail sits on top of the fin. The fixed stabiliser has no adjustable trimmable stabiliser as on large jets; trimming is done with trim tabs on the elevators. In cruise the T-tail sits cleanly in undisturbed air. In a stall at a very high angle of attack, however, it can get into the wing wake (deep stall), which is why the stick pusher warns and protects.',
+  facts: [['Design', 'fixed stabiliser, T arrangement'], ['Trim', 'Trim tabs on the elevator'], ['Anti-ice', 'pneumatic boots on the leading edge']],
+  parts: ['Horizontal stabiliser left', 'Horizontal stabiliser right', 'Rear spar']
 });
 (function () {
   const m = c.m(0xe4e7ea, paint({ rough: 0.45, side: T.DoubleSide })), mw = c.m(0x8d949b, { metal: 0.3, rough: 0.6 });
-  SIDES.forEach(side => { c.add(wingSurf(HT, 0.0, HT.tip, 0.62, 0.25, side), m, null, 'Höhenflosse'); c.add(wingWall(HT, 0.0, HT.tip - 0.16, 0.62, side), mw, null, 'Hinterholm'); });
+  SIDES.forEach(side => { c.add(wingSurf(HT, 0.0, HT.tip, 0.62, 0.25, side), m, null, 'Stabilizer'); c.add(wingWall(HT, 0.0, HT.tip - 0.16, 0.62, side), mw, null, 'Rear spar'); });
 })();
 c = comp({
-  id: 'hoehenruder', name: 'Höhenruder', short: 'Höhenruder', cat: 'Flugsteuerung', ata: '27', color: 0x9ad06f, cast: true, recv: true, anchor: [32.4, 6.1, 2.4],
-  text: 'Zwei Höhenruder, jedes mit drei hydraulischen Stellzylindern (PCU) aus den Systemen 1, 2 und 3. Die Steuersäule bewegt sie über Seilzüge, die Stellzylinder liefern die Kraft. Klemmt eine Seite, lassen sich die Seiten mechanisch trennen (Pitch Disconnect). Trimmklappen am Ruder halten die Längstrimmung.',
-  facts: [['Antrieb', 'hydraulisch, 3 PCU je Seite'], ['Steuerung', 'Seilzüge von den Steuersäulen'], ['Trimmung', 'Trimmklappen, elektrisch'], ['Pitch Disconnect', 'trennt linke und rechte Seite']],
-  parts: ['Höhenruder links', 'Höhenruder rechts', 'Trimmklappen', 'Stellzylinder']
+  id: 'hoehenruder', name: 'Elevators', short: 'Elevators', cat: 'Flight controls', ata: '27', color: 0x9ad06f, cast: true, recv: true, anchor: [32.4, 6.1, 2.4],
+  text: 'Two elevators, each with three hydraulic actuators (PCU) from systems 1, 2 and 3. The control column moves them via cables, and the actuators supply the force. If one side jams, the sides can be separated mechanically (pitch disconnect). Trim tabs on the elevator hold the pitch trim.',
+  facts: [['Drive', 'hydraulic, 3 PCUs per side'], ['Controls', 'Cables from the control columns'], ['Trim', 'Trim tabs, electric'], ['Pitch Disconnect', 'separates left and right side']],
+  parts: ['Left elevator', 'Right elevator', 'Trim tabs', 'Actuators']
 });
 (function () {
   const m = c.m(0xdfe2e5, paint({ rough: 0.45, side: T.DoubleSide }));
@@ -774,16 +774,16 @@ c = comp({
     const sa = 0.24, sb = HT.tip - 0.12, f0 = 0.62;
     const a = foilPt(HT, side > 0 ? sa : sb, f0 + 0.04, true, side), b = foilPt(HT, side > 0 ? sb : sa, f0 + 0.04, true, side);
     const pv = pivot(c.g, V(a[0], HT.y(0) + 0.0, a[2]), V(b[0], HT.y(HT.tip) + 0.0, b[2]));
-    c.add(surfGeo(HT, sa, sb, f0, side, 0.25), m, pv.inner, 'Höhenruder');
-    [sa, sb].forEach(s => c.add(wingRib(HT, s, f0 + 0.015, 0.99, side), m, pv.inner, 'Höhenruder'));
+    c.add(surfGeo(HT, sa, sb, f0, side, 0.25), m, pv.inner, 'Elevators');
+    [sa, sb].forEach(s => c.add(wingRib(HT, s, f0 + 0.015, 0.99, side), m, pv.inner, 'Elevators'));
     ANIM.elev.push({ p: pv, side });
   });
 })();
 c = comp({
-  id: 'seitenruder', name: 'Seitenruder', short: 'Seitenruder', cat: 'Flugsteuerung', ata: '27', color: 0xd06f9a, cast: true, recv: true, anchor: [31.3, 3.6, 0.3],
-  text: 'Das Seitenruder ist zweiteilig: Ein vorderes Ruder hängt an der Flosse, ein hinteres Ruder ist daran angelenkt und schlägt doppelt so weit aus. So entsteht viel Seitenkraft auf kleiner Fläche, wichtig bei Triebwerksausfall (Vmca). Zwei hydraulische Stellzylinder aus den Systemen 1 und 2 treiben es an, die Pedale wirken über Seilzüge. Der Ausschlag wird mit zunehmender Fahrt begrenzt.',
-  facts: [['Bauart', 'Tandem-Ruder (vorderes und hinteres Segment)'], ['Antrieb', '2 Stellzylinder, Systeme 1 und 2'], ['Begrenzung', 'fahrtabhängig'], ['Gierdämpfer', 'über Autopilot-Rechner']],
-  parts: ['Vorderes Ruder', 'Hinteres Ruder', 'Stellzylinder']
+  id: 'seitenruder', name: 'Rudder', short: 'Rudder', cat: 'Flight controls', ata: '27', color: 0xd06f9a, cast: true, recv: true, anchor: [31.3, 3.6, 0.3],
+  text: 'The rudder is in two parts: a forward rudder hangs on the fin, and an aft rudder is hinged to it and deflects twice as far. This produces a lot of side force from a small area, important on engine failure (Vmca). Two hydraulic actuators from systems 1 and 2 drive it, and the pedals act via cables. The deflection is limited as speed increases.',
+  facts: [['Design', 'Tandem rudder (forward and aft segment)'], ['Drive', '2 actuators, systems 1 and 2'], ['Limiting', 'speed-dependent'], ['Yaw damper', 'via the autopilot computer']],
+  parts: ['Forward rudder', 'Aft rudder', 'Actuators']
 });
 (function () {
   const m = c.m(0xffffff, paint({ map: VTEX }));
@@ -793,10 +793,10 @@ c = comp({
   };
   const A = V(VT.le(0) + 0.63 * VT.ch(0), VT.base, 0), B = V(VT.le(VT.h) + 0.63 * VT.ch(VT.h), VT.base + VT.h, 0);
   const p1 = pivot(c.g, A, B);
-  SIDES.forEach(side => c.add(segGeo(0.62, 0.83, side), m, p1.inner, 'Vorderes Ruder'));
+  SIDES.forEach(side => c.add(segGeo(0.62, 0.83, side), m, p1.inner, 'Forward rudder'));
   const A2 = V(VT.le(0) + 0.835 * VT.ch(0), VT.base, 0), B2 = V(VT.le(VT.h) + 0.835 * VT.ch(VT.h), VT.base + VT.h, 0);
   const p2 = pivot(p1.inner, A2, B2);
-  SIDES.forEach(side => c.add(segGeo(0.83, 1.0, side), m, p2.inner, 'Hinteres Ruder'));
+  SIDES.forEach(side => c.add(segGeo(0.83, 1.0, side), m, p2.inner, 'Aft rudder'));
   ANIM.rud.push({ p: p1, k: 1 }, { p: p2, k: 1 });
 })();
 
@@ -818,10 +818,10 @@ function nacPt(x, a, z0, off) {
   return [x, (y0 + y1) / 2 + hh * spow(Math.sin(a), e), z0 + w * spow(Math.cos(a), e)];
 }
 c = comp({
-  id: 'gondel', name: 'Triebwerksgondeln', short: 'Gondel', cat: 'Triebwerke', ata: '54', color: 0xdfe3e6, cast: true, recv: true, clip: true, anchor: [XP + 2.2, YP - 1.0, ZN + 0.7],
-  text: 'Die lange Gondel hängt unter dem Flügel und reicht weit hinter die Flügelhinterkante. Vorn sitzt das Propellergetriebe mit dem Spinner, darunter der Kinn-Lufteinlauf, der die Luft über einen S-Kanal zum Kerntriebwerk führt. Das Abgas läuft durch ein langes Strahlrohr und tritt am hinteren Ende der Gondel aus. Unter dem Strahlrohr liegt der Schacht für das Hauptfahrwerk, das nach hinten einfährt. Die Verkleidungen lassen sich für die Wartung aufklappen; durchsichtig geschaltet zeigt das Modell Triebwerk und Fahrwerksschacht.',
-  facts: [['Lage', '4,40 m neben der Rumpfmitte'], ['Länge', 'ca. 7,5 m ab Propellerebene'], ['Inhalt', 'PW150A, Getriebe, Ölkühler, Strahlrohr, Hauptfahrwerk'], ['Brandschutz', 'Brandschott, 2 Löschflaschen']],
-  parts: ['Einlauflippe', 'Obere Verkleidung', 'Seitenklappen', 'Abgasdüse', 'Fahrwerkstüren']
+  id: 'gondel', name: 'Engine nacelles', short: 'Nacelle', cat: 'Engines', ata: '54', color: 0xdfe3e6, cast: true, recv: true, clip: true, anchor: [XP + 2.2, YP - 1.0, ZN + 0.7],
+  text: 'The long nacelle hangs under the wing and reaches far behind the wing trailing edge. At the front sits the propeller gearbox with the spinner, below it the chin air inlet, which leads the air via an S-duct to the core engine. The exhaust runs through a long jet pipe and exits at the rear end of the nacelle. Under the jet pipe is the well for the main landing gear, which retracts aft. The cowlings can be opened for maintenance; switched to transparent, the model shows the engine and gear well.',
+  facts: [['Position', '4.40 m from the fuselage centre line'], ['Length', 'approx. 7.5 m from the propeller plane'], ['Contents', 'PW150A, gearbox, oil cooler, jet pipe, main landing gear'], ['Fire protection', 'Firewall, 2 extinguisher bottles']],
+  parts: ['Inlet lip', 'Upper cowling', 'Side panels', 'Exhaust nozzle', 'Gear doors']
 });
 (function () {
   const m2 = c.m(NIGHT, paint({ side: T.DoubleSide })), m = c.m(NIGHT, paint()), mIn = c.m(0x3b4047, { metal: 0.2, rough: 0.75, side: T.BackSide }), mi = c.m(0x1f2328, { metal: 0.4, rough: 0.6 }), mx = c.m(0x6a6f75, { metal: 0.85, rough: 0.35 }), mlip = c.m(0x15171a, { metal: 0.1, rough: 0.55 });
@@ -836,44 +836,44 @@ c = comp({
   SIDES.forEach(side => {
     const z0 = ZN * side;
     const g = gridGeo(xs.filter(x => x <= xn + 1e-6), as, (x, a) => nacPt(x, a, z0), { seam: true, skip: (x0, x1, a0, a1) => x0 >= NDOOR.x0 - 1e-6 && x1 <= NDOOR.x1 + 1e-6 && a0 >= 1.5 * PI - NDOOR.a - 1e-6 && a1 <= 1.5 * PI + NDOOR.a + 1e-6 });
-    c.add(g, m, null, 'Gondelverkleidung'); c.add(g, mIn, null, 'Gondelverkleidung, Innenseite', { cast: false });
-    c.add(gridGeo(xs.filter(x => x >= xn - 1e-6), as, (x, a) => nacPt(x, a, z0), { seam: true }), mN, null, 'Abgasdüse');
+    c.add(g, m, null, 'Nacelle cowling'); c.add(g, mIn, null, 'Nacelle cowling, inside', { cast: false });
+    c.add(gridGeo(xs.filter(x => x >= xn - 1e-6), as, (x, a) => nacPt(x, a, z0), { seam: true }), mN, null, 'Exhaust nozzle');
     /* Blechstösse der Verkleidung: Ringe an den Haubenteilungen, Längsfugen der seitlichen Wartungsklappen */
     const seams = [];
     [0.95, 2.55, 3.98].forEach(dx => seams.push(gridGeo([XP + dx - 0.006, XP + dx + 0.006], as, (x, a) => nacPt(x, a, z0, 0.0025))));
     [0.42, -0.55, PI - 0.42, PI + 0.55].forEach(a0 => seams.push(gridGeo(stepsBy(XP + 0.95, XP + 3.98, 0.15), [a0 - 0.008, a0 + 0.008], (x, a) => nacPt(x, a, z0, 0.0025))));
-    c.add(merge(seams), mSeam, null, 'Gondelverkleidung', { cast: false });
+    c.add(merge(seams), mSeam, null, 'Nacelle cowling', { cast: false });
     [1, -1].forEach(face => {
       const xc = XP + NLG.dx, yM = x => (nacFn.y0(x) + nacFn.y1(x)) / 2, hh = x => (nacFn.y1(x) - nacFn.y0(x)) / 2, yc = yM(xc) + NLG.dy;
       const aOf = (x, y) => { const a = Math.asin(spow(clamp((y - yM(x)) / hh(x), -1, 1), 1.35)); return face > 0 ? a : PI - a; };
       c.add(gridGeo(range(xc - NLG.r, xc + NLG.r, 14), range(yc - NLG.r, yc + NLG.r, 14), (x, y) => nacPt(x, aOf(x, y), z0, 0.004),
-        { uv: (x, y) => { const u = (x - xc) / (2 * NLG.r) + 0.5; return [face > 0 ? u : 1 - u, (y - yc) / (2 * NLG.r) + 0.5]; } }), mLogo, null, 'Gondelverkleidung', { cast: false });
+        { uv: (x, y) => { const u = (x - xc) / (2 * NLG.r) + 0.5; return [face > 0 ? u : 1 - u, (y - yc) / (2 * NLG.r) + 0.5]; } }), mLogo, null, 'Nacelle cowling', { cast: false });
     });
     /* Stirnwand hinter dem Spinner */
     const yc0 = (nacFn.y0(xa) + nacFn.y1(xa)) / 2;
-    c.add(gridGeo(range(0, 1, 3), as, (r, a) => { const p = nacPt(xa, a, z0); return [xa - 0.035 * (1 - r * r), lerp(yc0, p[1], r), lerp(z0, p[2], r)]; }, { flip: true }), m2, null, 'Gondelverkleidung');
-    c.add(place(new T.CircleGeometry(0.44, 36).rotateY(-PI / 2), xa - 0.05, YP, z0), mi, null, 'Getriebegehäuse');
+    c.add(gridGeo(range(0, 1, 3), as, (r, a) => { const p = nacPt(xa, a, z0); return [xa - 0.035 * (1 - r * r), lerp(yc0, p[1], r), lerp(z0, p[2], r)]; }, { flip: true }), m2, null, 'Nacelle cowling');
+    c.add(place(new T.CircleGeometry(0.44, 36).rotateY(-PI / 2), xa - 0.05, YP, z0), mi, null, 'Gearbox housing');
     /* Kinn-Lufteinlauf: breites Oval unter dem Spinner mit schwarzer, enteister Lippe */
     const yi = YP - 0.655, ih = 0.22, iw = 0.38;
     const chin = [0.20, 0.27, 0.36, 0.52].map((dx, i) => ({ x: XP + dx, y0: yi - ih - 0.03 - i * 0.012, y1: yi + ih + 0.02 + i * 0.01, w: iw + 0.03 + i * 0.02, z: z0 }));
-    c.add(loft(chin, 2.5, 28), m2, null, 'Einlaufverkleidung');
+    c.add(loft(chin, 2.5, 28), m2, null, 'Inlet fairing');
     const lip = new T.TorusGeometry(1, 0.11, 10, 36); lip.scale(iw + 0.005, ih + 0.01, 0.36); lip.rotateY(PI / 2); lip.translate(XP + 0.21, yi - 0.005, z0);
-    c.add(lip, mlip, null, 'Einlauflippe (enteist)');
+    c.add(lip, mlip, null, 'Inlet lip (de-iced)');
     const hole = new T.CircleGeometry(1, 28); hole.scale(iw - 0.02, ih - 0.015, 1); hole.rotateY(-PI / 2); hole.translate(XP + 0.245, yi - 0.005, z0);
-    c.add(hole, c.m(0x07080a, { metal: 0, rough: 0.9 }), null, 'Einlaufkanal');
+    c.add(hole, c.m(0x07080a, { metal: 0, rough: 0.9 }), null, 'Intake duct');
     /* Abgasdüse: schräg nach hinten oben angeschnittene Öffnung am Gondelende, innen dunkel */
-    c.add(gridGeo(stepsBy(XP + 7.30, XP + 7.72, 0.06), range(PI / 2 - 0.80, PI / 2 + 0.80, 14), (x, a) => nacPt(x, a, z0, 0.004)), c.m(0x0b0c0e, { metal: 0.2, rough: 0.9 }), null, 'Abgasdüse', { cast: false });
-    c.add(gridGeo(stepsBy(XP + 7.26, XP + 7.75, 0.06), [PI / 2 - 0.86, PI / 2 - 0.80, PI / 2 + 0.80, PI / 2 + 0.86], (x, a) => nacPt(x, a, z0, 0.006), { skip: (x0, x1, a0, a1) => a0 > PI / 2 - 0.81 && a1 < PI / 2 + 0.81 }), mx, null, 'Abgasdüse', { cast: false });
+    c.add(gridGeo(stepsBy(XP + 7.30, XP + 7.72, 0.06), range(PI / 2 - 0.80, PI / 2 + 0.80, 14), (x, a) => nacPt(x, a, z0, 0.004)), c.m(0x0b0c0e, { metal: 0.2, rough: 0.9 }), null, 'Exhaust nozzle', { cast: false });
+    c.add(gridGeo(stepsBy(XP + 7.26, XP + 7.75, 0.06), [PI / 2 - 0.86, PI / 2 - 0.80, PI / 2 + 0.80, PI / 2 + 0.86], (x, a) => nacPt(x, a, z0, 0.006), { skip: (x0, x1, a0, a1) => a0 > PI / 2 - 0.81 && a1 < PI / 2 + 0.81 }), mx, null, 'Exhaust nozzle', { cast: false });
     /* Gondelrücken über dem Flügel: flache Verkleidung von der Vorderkante bis hinter den Hinterholm */
     { const le = W.le(ZN), ch = W.ch(ZN), up = x => foilPt(W, ZN, clamp((x - le) / ch, 0, 1), true, 1)[1];
-      c.add(loft(range(le - 0.25, le + ch * 0.80, 18).map(x => { const u = (x - le + 0.25) / (ch * 0.80 + 0.25), sh = Math.pow(Math.sin(PI * Math.pow(u, 0.55)), 0.7); return { x, y0: up(x) - 0.22, y1: up(x) + 0.012 + 0.065 * sh, w: 0.05 + 0.41 * sh, z: z0 }; }), 2.4, 20), m2, null, 'Gondelrücken'); }
+      c.add(loft(range(le - 0.25, le + ch * 0.80, 18).map(x => { const u = (x - le + 0.25) / (ch * 0.80 + 0.25), sh = Math.pow(Math.sin(PI * Math.pow(u, 0.55)), 0.7); return { x, y0: up(x) - 0.22, y1: up(x) + 0.012 + 0.065 * sh, w: 0.05 + 0.41 * sh, z: z0 }; }), 2.4, 20), m2, null, 'Nacelle top'); }
     /* Fahrwerkstüren unter der Gondel: das vordere Paar am Bein bleibt bei ausgefahrenem Fahrwerk offen,
        das lange hintere Paar öffnet nur während des Fahrens (seq) */
     [[NDOOR.x0, NDOOR.xm, false], [NDOOR.xm, NDOOR.x1, true]].forEach(seg => [1, -1].forEach(ds => {
       const ah = 1.5 * PI + ds * NDOOR.a, h0 = nacPt(seg[0], ah, z0), h1 = nacPt(seg[1], ah, z0);
       const pv = pivot(c.g, V(h0[0], h0[1], h0[2]), V(h1[0], h1[1], h1[2]));
       const g = gridGeo(stepsBy(seg[0] + 0.004, seg[1] - 0.004, 0.12), range(1.5 * PI, ah, 6), (x, a) => nacPt(x, a, z0, -0.004), { flip: ds < 0 });
-      c.add(g, m, pv.inner, 'Fahrwerkstür'); c.add(g, mIn, pv.inner, 'Fahrwerkstür, Innenseite', { cast: false });
+      c.add(g, m, pv.inner, 'Gear door'); c.add(g, mIn, pv.inner, 'Gear door, inside', { cast: false });
       ANIM.mDoors.push({ p: pv, ds, seq: seg[2] });
     }));
   });
@@ -891,63 +891,63 @@ function wheel(r, w, x, y, z) {
   return [tyre, rim];
 }
 c = comp({
-  id: 'hauptfahrwerk', name: 'Hauptfahrwerk', short: 'Hauptfahrwerk', cat: 'Fahrwerk', ata: '32', color: 0x8f98a2, cast: true, recv: true, anchor: [MG.ax, -1.0, ZN + 0.7],
-  text: 'Zwei Hauptfahrwerksbeine mit je zwei Rädern. Sie hängen in den Triebwerksgondeln und fahren nach hinten ein, angetrieben aus Hydrauliksystem Nr. 2. Jedes Bein hat ein Öl-Gas-Federbein, Mehrscheibenbremsen mit Anti-Skid (System Nr. 1) und eine Knickstrebe, die es ausgefahren verriegelt. Fällt die Hydraulik aus, entriegelt ein Zug am Notablass-Griff die Beine; sie fallen durch Schwerkraft und Luftkraft, eine Handpumpe (System Nr. 4) drückt sie in die Verriegelung.',
-  facts: [['Einfahren', 'nach hinten in die Gondel'], ['Spurweite', '8,80 m'], ['Radstand', '13,94 m'], ['Bremsen', 'Mehrscheibenbremsen, Anti-Skid'], ['Notausfahren', 'Schwerkraft + Handpumpe (System 4)']],
-  parts: ['Federbein', 'Knickstrebe', 'Federbeinschere', 'Räder und Reifen', 'Bremsen', 'Achse']
+  id: 'hauptfahrwerk', name: 'Main landing gear', short: 'Main landing gear', cat: 'Landing gear', ata: '32', color: 0x8f98a2, cast: true, recv: true, anchor: [MG.ax, -1.0, ZN + 0.7],
+  text: 'Two main gear legs with two wheels each. They hang in the engine nacelles and retract aft, powered by hydraulic system no. 2. Each leg has an oleo-pneumatic strut, multi-disc brakes with anti-skid (system no. 1) and a drag brace that locks it when extended. If the hydraulics fail, pulling the alternate release handle unlocks the legs; they fall by gravity and air loads, and a hand pump (system no. 4) pushes them into the lock.',
+  facts: [['Retraction', 'aft into the nacelle'], ['Track', '8.80 m'], ['Wheelbase', '13.94 m'], ['Brakes', 'Multi-disc brakes, anti-skid'], ['Alternate extension', 'Gravity + hand pump (system 4)']],
+  parts: ['Shock strut', 'Drag strut', 'Torque link', 'Wheels and tyres', 'Brakes', 'Axis']
 });
 (function () {
   const mS = c.m(0xc3c9cf, { metal: 0.75, rough: 0.32 }), mC = c.m(0xeef1f3, { metal: 0.95, rough: 0.10 }), mT = c.m(0x17181a, { metal: 0, rough: 0.88 }), mR = c.m(0xb4bac0, { metal: 0.75, rough: 0.32 }), mD = c.m(0x3c4045, { metal: 0.6, rough: 0.5 });
   SIDES.forEach(side => {
     const z0 = ZN * side, pv = pivot(c.g, V(MG.x, MG.y, z0), V(MG.x, MG.y, z0 + 1));
     const top = V(MG.x, MG.y, z0), ax = V(MG.ax, MG.ay, z0), dir = ax.clone().sub(top).normalize(), at = f => top.clone().lerp(ax, f);
-    c.add(rod(top, at(0.60), 0.085, 16), mS, pv.inner, 'Federbein (Zylinder)');
-    c.add(rod(at(0.585), at(0.63), 0.095, 16), mS, pv.inner, 'Federbein (Zylinder)');
-    c.add(rod(at(0.60), at(0.97), 0.056, 14), mC, pv.inner, 'Federbein (Kolben)');
-    c.add(rod(at(0.93), at(1.04), 0.085, 14), mS, pv.inner, 'Achsträger');
-    c.add(cyl(0.055, 0.055, MG.wz * 2 + 0.16, 'z', ax.x, ax.y, z0, 12), mS, pv.inner, 'Achse');
-    c.add(rbox(0.36, 0.22, 0.34, 0.05, MG.x, MG.y + 0.02, z0), mS, pv.inner, 'Drehlager');
+    c.add(rod(top, at(0.60), 0.085, 16), mS, pv.inner, 'Shock strut (cylinder)');
+    c.add(rod(at(0.585), at(0.63), 0.095, 16), mS, pv.inner, 'Shock strut (cylinder)');
+    c.add(rod(at(0.60), at(0.97), 0.056, 14), mC, pv.inner, 'Shock strut (piston)');
+    c.add(rod(at(0.93), at(1.04), 0.085, 14), mS, pv.inner, 'Axle beam');
+    c.add(cyl(0.055, 0.055, MG.wz * 2 + 0.16, 'z', ax.x, ax.y, z0, 12), mS, pv.inner, 'Axis');
+    c.add(rbox(0.36, 0.22, 0.34, 0.05, MG.x, MG.y + 0.02, z0), mS, pv.inner, 'Pivot');
     /* Federbeinschere hinter dem Kolben */
     const s1 = at(0.61).add(V(0.10, 0, 0)), s2 = at(0.80).add(V(0.30, 0, 0)), s3 = at(0.97).add(V(0.09, 0, 0));
-    [-0.05, 0.05].forEach(dz => { c.add(rod(s1.clone().setZ(z0 + dz), s2.clone().setZ(z0 + dz), 0.02, 6), mS, pv.inner, 'Federbeinschere'); c.add(rod(s2.clone().setZ(z0 + dz), s3.clone().setZ(z0 + dz), 0.02, 6), mS, pv.inner, 'Federbeinschere'); });
+    [-0.05, 0.05].forEach(dz => { c.add(rod(s1.clone().setZ(z0 + dz), s2.clone().setZ(z0 + dz), 0.02, 6), mS, pv.inner, 'Torque link'); c.add(rod(s2.clone().setZ(z0 + dz), s3.clone().setZ(z0 + dz), 0.02, 6), mS, pv.inner, 'Torque link'); });
     [-1, 1].forEach(k => {
       const w = wheel(MG.r, 0.24, ax.x, ax.y, z0 + k * MG.wz);
-      c.add(w[0], mT, pv.inner, 'Reifen'); c.add(w[1], mR, pv.inner, 'Felge mit Bremse');
-      c.add(cyl(0.20, 0.20, 0.07, 'z', ax.x, ax.y, z0 + k * (MG.wz - 0.15), 20), mD, pv.inner, 'Mehrscheibenbremse');
+      c.add(w[0], mT, pv.inner, 'Tyres'); c.add(w[1], mR, pv.inner, 'Rim with brake');
+      c.add(cyl(0.20, 0.20, 0.07, 'z', ax.x, ax.y, z0 + k * (MG.wz - 0.15), 20), mD, pv.inner, 'Multi-disc brake');
     });
     /* Knickstrebe: oben fest an der Gondel, unten am Bein; sie folgt dem Bein beim Einfahren (ANIM.links) */
     const b0 = V(MG.x - 1.05, MG.y - 0.34, z0), b1 = at(0.86), lg = new T.Group(); lg.position.copy(b0); c.g.add(lg);
-    [-0.07, 0.07].forEach(dz => c.add(rod(V(0, 0, dz * 2.2), V(0, 1, dz), 0.03, 8), mS, lg, 'Knickstrebe'));
-    c.add(rod(b0.clone().setZ(z0 - 0.17), b0.clone().setZ(z0 + 0.17), 0.028, 8), mS, null, 'Knickstrebe');
+    [-0.07, 0.07].forEach(dz => c.add(rod(V(0, 0, dz * 2.2), V(0, 1, dz), 0.03, 8), mS, lg, 'Drag strut'));
+    c.add(rod(b0.clone().setZ(z0 - 0.17), b0.clone().setZ(z0 + 0.17), 0.028, 8), mS, null, 'Drag strut');
     ANIM.links.push({ g: lg, a: b0, o: top, rel: b1.clone().sub(top), ang: () => A.gear * MG.up });
     /* Bremsleitung am Bein */
-    c.add(tube([at(0.10).add(V(-0.09, 0, 0.05 * side)), at(0.55).add(V(-0.09, 0, 0.05 * side)), at(0.85).add(V(-0.07, 0, 0.09 * side)), at(0.98).add(V(-0.03, 0, 0.14 * side))], 0.009, { rs: 5 }), mD, pv.inner, 'Bremsleitung');
+    c.add(tube([at(0.10).add(V(-0.09, 0, 0.05 * side)), at(0.55).add(V(-0.09, 0, 0.05 * side)), at(0.85).add(V(-0.07, 0, 0.09 * side)), at(0.98).add(V(-0.03, 0, 0.14 * side))], 0.009, { rs: 5 }), mD, pv.inner, 'Brake line');
     ANIM.gearM.push({ p: pv, side });
   });
 })();
 c = comp({
-  id: 'bugfahrwerk', name: 'Bugfahrwerk', short: 'Bugfahrwerk', cat: 'Fahrwerk', ata: '32', color: 0xa7b0b9, cast: true, recv: true, clip: false, anchor: [NG.ax, -1.75, 0.45],
-  text: 'Das Bugfahrwerk mit Doppelrad fährt nach vorn in den Bug ein. Es wird hydraulisch (System Nr. 2) gelenkt: mit dem Handrad bis 70° zu jeder Seite zum Rollen auf dem Vorfeld, mit den Pedalen bis 8° beim Start und bei der Landung. Bei Hydraulikausfall fällt es nach dem Entriegeln durch Schwerkraft heraus, der Fahrtwind drückt es in die Verriegelung.',
-  facts: [['Einfahren', 'nach vorn'], ['Lenkung', 'Handrad ±70°, Pedale ±8°, frei schwenkend ±120°'], ['Räder', '2'], ['Antrieb', 'Hydraulik Nr. 2']],
-  parts: ['Federbein', 'Lenkzylinder', 'Doppelrad', 'Fahrwerkstüren']
+  id: 'bugfahrwerk', name: 'Nose landing gear', short: 'Nose landing gear', cat: 'Landing gear', ata: '32', color: 0xa7b0b9, cast: true, recv: true, clip: false, anchor: [NG.ax, -1.75, 0.45],
+  text: 'The nose gear with twin wheels retracts forward into the nose. It is steered hydraulically (system no. 2): with the tiller up to 70° to each side for taxiing on the apron, with the pedals up to 8° during take-off and landing. On hydraulic failure it falls out by gravity after unlocking, and the airflow pushes it into the lock.',
+  facts: [['Retraction', 'forwards'], ['Steering', 'Tiller ±70°, pedals ±8°, free castoring ±120°'], ['Wheels', '2'], ['Drive', 'Hydraulics no. 2']],
+  parts: ['Shock strut', 'Steering actuator', 'Twin wheels', 'Gear doors']
 });
 (function () {
   const mS = c.m(0xc3c9cf, { metal: 0.75, rough: 0.32 }), mC = c.m(0xeef1f3, { metal: 0.95, rough: 0.10 }), mT = c.m(0x17181a, { metal: 0, rough: 0.88 }), mR = c.m(0xb4bac0, { metal: 0.75, rough: 0.32 });
   const pv = pivot(c.g, V(NG.x, NG.y, 0), V(NG.x, NG.y, 1));
   const top = V(NG.x, NG.y, 0), ax = V(NG.ax, NG.ay, 0), at = f => top.clone().lerp(ax, f);
-  c.add(rod(top, at(0.52), 0.065, 14), mS, pv.inner, 'Federbein');
-  c.add(rbox(0.22, 0.14, 0.24, 0.03, NG.x, NG.y + 0.02, 0), mS, pv.inner, 'Lenkzylinder');
+  c.add(rod(top, at(0.52), 0.065, 14), mS, pv.inner, 'Shock strut');
+  c.add(rbox(0.22, 0.14, 0.24, 0.03, NG.x, NG.y + 0.02, 0), mS, pv.inner, 'Steering actuator');
   { const b0 = V(NG.x + 0.55, NG.y + 0.05, 0), lg = new T.Group(); lg.position.copy(b0); c.g.add(lg);
-    c.add(rod(V(0, 0, 0), V(0, 1, 0), 0.025, 8), mS, lg, 'Knickstrebe');
+    c.add(rod(V(0, 0, 0), V(0, 1, 0), 0.025, 8), mS, lg, 'Drag strut');
     ANIM.links.push({ g: lg, a: b0, o: top, rel: at(0.25).sub(top), ang: () => A.gear * NG.up }); }
   /* Lenkteil: dreht um die Beinachse */
   const sp = pivot(pv.inner, at(0.5), ax);
-  c.add(rod(at(0.50), at(0.94), 0.045, 12), mC, sp.inner, 'Kolben');
-  c.add(rod(at(0.88), at(1.05), 0.06, 12), mS, sp.inner, 'Achsträger');
-  c.add(cyl(0.04, 0.04, NG.wz * 2 + 0.10, 'z', ax.x, ax.y, 0, 10), mS, sp.inner, 'Achse');
-  [-0.04, 0.04].forEach(dz => { const s1 = at(0.52).add(V(0.07, 0, dz)), s2 = at(0.72).add(V(0.20, 0, dz)), s3 = at(0.92).add(V(0.06, 0, dz)); c.add(rod(s1, s2, 0.014, 6), mS, sp.inner, 'Federbeinschere'); c.add(rod(s2, s3, 0.014, 6), mS, sp.inner, 'Federbeinschere'); });
-  [-1, 1].forEach(k => { const w = wheel(NG.r, 0.15, ax.x, ax.y, k * NG.wz); c.add(w[0], mT, sp.inner, 'Bugrad'); c.add(w[1], mR, sp.inner, 'Felge'); });
-  c.add(box(0.04, 0.035, 0.14, at(0.35).x - 0.09, at(0.35).y, 0), c.m(0xd4dadf, { glow: 0xffffff, gi: 0 }), pv.inner, 'Rollscheinwerfer');
+  c.add(rod(at(0.50), at(0.94), 0.045, 12), mC, sp.inner, 'Piston');
+  c.add(rod(at(0.88), at(1.05), 0.06, 12), mS, sp.inner, 'Axle beam');
+  c.add(cyl(0.04, 0.04, NG.wz * 2 + 0.10, 'z', ax.x, ax.y, 0, 10), mS, sp.inner, 'Axis');
+  [-0.04, 0.04].forEach(dz => { const s1 = at(0.52).add(V(0.07, 0, dz)), s2 = at(0.72).add(V(0.20, 0, dz)), s3 = at(0.92).add(V(0.06, 0, dz)); c.add(rod(s1, s2, 0.014, 6), mS, sp.inner, 'Torque link'); c.add(rod(s2, s3, 0.014, 6), mS, sp.inner, 'Torque link'); });
+  [-1, 1].forEach(k => { const w = wheel(NG.r, 0.15, ax.x, ax.y, k * NG.wz); c.add(w[0], mT, sp.inner, 'Nose wheel'); c.add(w[1], mR, sp.inner, 'Rim'); });
+  c.add(box(0.04, 0.035, 0.14, at(0.35).x - 0.09, at(0.35).y, 0), c.m(0xd4dadf, { glow: 0xffffff, gi: 0 }), pv.inner, 'Taxi lights');
   ANIM.gearN = pv; ANIM.steer = sp;
   /* Bugfahrwerkstüren: das vordere Paar schliesst nach dem Ausfahren wieder (seq), das kurze hintere Paar am Bein bleibt offen.
      Der Schacht ist in der Rumpfhaut ausgeschnitten (Alpha-Maske NGBAY), innen dunkel ausgekleidet. */
@@ -956,13 +956,13 @@ c = comp({
     const t0 = -PI / 2 + ds * NGBAY.a, h0 = fpt(seg[0], t0), h1 = fpt(seg[1], t0);
     const p = pivot(c.g, V(h0[0], h0[1], h0[2]), V(h1[0], h1[1], h1[2]));
     const g = gridGeo(stepsBy(seg[0] + 0.004, seg[1] - 0.004, 0.1), range(-PI / 2, t0, 5), (x, t) => fpt(x, t, 0.003), { flip: ds > 0, uv: skinUV });
-    c.add(g, mO, p.inner, 'Bugfahrwerkstür'); c.add(g, mDi, p.inner, 'Bugfahrwerkstür innen', { cast: false });
+    c.add(g, mO, p.inner, 'Nose gear door'); c.add(g, mDi, p.inner, 'Nose gear door inside', { cast: false });
     ANIM.nDoors.push({ p, ds, seq: seg[2] });
   }));
   { const xs = stepsBy(NGBAY.x0, NGBAY.x1, 0.14), yr = -0.66, zb = x => fpt(x, -PI / 2 + NGBAY.a)[2] + 0.012, yb = x => fpt(x, -PI / 2 + NGBAY.a)[1] - 0.01;
-    c.add(gridGeo(xs, [-1, 1], (x, v) => [x, yr, v * zb(x)]), mBay, null, 'Fahrwerksschacht', { cast: false });
-    [1, -1].forEach(k => c.add(gridGeo(xs, [0, 1], (x, v) => [x, lerp(yb(x), yr, v), k * zb(x)]), mBay, null, 'Fahrwerksschacht', { cast: false }));
-    [NGBAY.x0, NGBAY.x1].forEach(x => c.add(gridGeo(range(-1, 1, 6), [0, 1], (u, v) => { const q = fpt(x, -PI / 2 + u * NGBAY.a, -0.006); return [x, lerp(q[1], yr, v), q[2]]; }), mBay, null, 'Fahrwerksschacht', { cast: false })); }
+    c.add(gridGeo(xs, [-1, 1], (x, v) => [x, yr, v * zb(x)]), mBay, null, 'Gear bay', { cast: false });
+    [1, -1].forEach(k => c.add(gridGeo(xs, [0, 1], (x, v) => [x, lerp(yb(x), yr, v), k * zb(x)]), mBay, null, 'Gear bay', { cast: false }));
+    [NGBAY.x0, NGBAY.x1].forEach(x => c.add(gridGeo(range(-1, 1, 6), [0, 1], (u, v) => { const q = fpt(x, -PI / 2 + u * NGBAY.a, -0.006); return [x, lerp(q[1], yr, v), q[2]]; }), mBay, null, 'Gear bay', { cast: false })); }
 })();
 
 /* ====================== PROPELLER DOWTY R408 ======================
@@ -984,10 +984,10 @@ function bladeGeo() {
   }, { flip: true });
 }
 c = comp({
-  id: 'propeller', name: 'Propeller', short: 'Propeller', cat: 'Triebwerke', ata: '61', color: 0x2a2d31, cast: true, recv: true, anchor: [XP - 0.3, YP + 1.9, ZN],
-  text: 'Jeder Dowty-R408-Propeller hat sechs Blätter aus Verbundwerkstoff mit gepfeilten Spitzen und 4,11 m Durchmesser. Der Blattwinkel wird hydraulisch mit Triebwerksöl verstellt und vom Propellerregler (PEC) so geführt, dass die Drehzahl konstant bleibt (Constant Speed): 1020 U/min beim Start, 850 U/min im Reiseflug. Fällt ein Triebwerk aus, stellt die Segelstellung die Blätter fast in den Wind, damit der Propeller stehen bleibt und wenig Widerstand erzeugt. Am Boden gibt der Bereich Beta und Reverse Bremsschub. Beide Propeller drehen von hinten gesehen im Uhrzeigersinn.',
-  facts: [['Blätter', '6, Verbundwerkstoff, gepfeilte Spitzen'], ['Durchmesser', '4,11 m'], ['Drehzahl', '1020 U/min Start, 850 U/min Reise'], ['Regelung', 'PEC + Propeller Valve Module, Öldruck'], ['Segelstellung', 'Autofeather, Alternate Feather'], ['Enteisung', 'elektrische Heizmatten an den Blattwurzeln']],
-  parts: ['Spinner', 'Nabe', '6 Blätter', 'Blattverstellung', 'Heizmatten']
+  id: 'propeller', name: 'Propeller', short: 'Propeller', cat: 'Engines', ata: '61', color: 0x2a2d31, cast: true, recv: true, anchor: [XP - 0.3, YP + 1.9, ZN],
+  text: 'Each Dowty R408 propeller has six composite blades with swept tips and a diameter of 4.11 m. The blade angle is adjusted hydraulically with engine oil and controlled by the propeller electronic control (PEC) so that the speed stays constant (constant speed): 1020 rpm for take-off, 850 rpm in cruise. If an engine fails, feathering turns the blades almost into the wind so that the propeller stops and produces little drag. On the ground the beta and reverse range gives braking thrust. Seen from behind, both propellers turn clockwise.',
+  facts: [['Blades', '6, composite, swept tips'], ['Diameter', '4.11 m'], ['Speed', '1020 rpm take-off, 850 rpm cruise'], ['Control', 'PEC + propeller valve module, oil pressure'], ['Feather', 'Autofeather, alternate feather'], ['Anti-ice', 'electric heater mats at the blade roots']],
+  parts: ['Spinner', 'Hub', '6 blades', 'Pitch change', 'Heater mats']
 });
 (function () {
   const bg = bladeGeo(), mB = c.m(0x1b1d20, { metal: 0.05, rough: 0.50, cc: 0.25, ccr: 0.3 }), mTip = c.m(0xe6c417, { metal: 0.05, rough: 0.55 }), mS = c.m(0x1a1c1f, { metal: 0.1, rough: 0.30, cc: 0.6, ccr: 0.12, env: 0.9 }), mH = c.m(0x3d4146, { metal: 0.7, rough: 0.4 });
@@ -1002,13 +1002,13 @@ c = comp({
     const z0 = ZN * side, g = new T.Group(); g.position.set(XP, YP, z0); c.g.add(g);
     const hub = new T.Group(); g.add(hub);
     const sg = spin.clone(); sg.translate(-0.77, 0, 0); c.add(sg, mS, hub, 'Spinner');
-    c.add(cyl(0.28, 0.28, 0.30, 'x', 0.02, 0, 0, 24), mH, hub, 'Nabe');
+    c.add(cyl(0.28, 0.28, 0.30, 'x', 0.02, 0, 0, 24), mH, hub, 'Hub');
     const blades = [];
     for (let k = 0; k < NBL; k++) {
       const a = new T.Group(); a.rotation.x = k * TAU / NBL; hub.add(a);
       const pb = new T.Group(); a.add(pb);
-      c.add(bodyG, mB, pb, 'Propellerblatt'); c.add(tipG, mTip, pb, 'Blattspitze');
-      c.add(cyl(0.070, 0.082, 0.16, 'y', 0, 0.40, 0, 14), mB, pb, 'Blattwurzel mit Heizmatte');
+      c.add(bodyG, mB, pb, 'Propeller blade'); c.add(tipG, mTip, pb, 'Blade tip');
+      c.add(cyl(0.070, 0.082, 0.16, 'y', 0, 0.40, 0, 14), mB, pb, 'Blade root with heater mat');
       blades.push(pb);
     }
     /* Propellerkreis: halbdurchsichtige Scheibe, wenn er schnell dreht */
@@ -1021,10 +1021,10 @@ c = comp({
 
 /* ====================== TRIEBWERK PW150A (Kerntriebwerk in der Gondel) ====================== */
 c = comp({
-  id: 'triebwerk', name: 'Triebwerk PW150A', short: 'PW150A', cat: 'Triebwerke', ata: '72', color: 0xd08a3c, cast: false, recv: true, inner: true, anchor: [XP + 2.9, YP - 0.3, ZN + 0.6],
-  text: 'Das Pratt & Whitney Canada PW150A ist eine Wellenturbine mit freier Arbeitsturbine. Der Gasgenerator hat zwei Wellen: einen dreistufigen Axialverdichter (Niederdruck) und einen Radialverdichter (Hochdruck), dazu eine Ringbrennkammer und je eine Hochdruck- und Niederdruckturbine. Dahinter treibt eine zweistufige Arbeitsturbine über eine lange Welle das Untersetzungsgetriebe vorne an. Weil Arbeitsturbine und Gasgenerator mechanisch getrennt sind, lässt sich der Propeller mit eigener Drehzahl regeln. Das Abgas strömt durch ein langes Strahlrohr über dem Fahrwerksschacht zum Gondelende. Die Leistung regelt ein FADEC, die Propellerdrehzahl der PEC.',
-  facts: [['Bauart', 'Wellenturbine, freie Arbeitsturbine, 3 Wellen'], ['Leistung', '5071 shp (3781 kW) max. Start, 4580 shp normal'], ['Verdichter', '3 Axial + 1 Radial'], ['Turbinen', '1 HP, 1 LP, 2 Arbeitsturbine'], ['Getriebe', 'Untersetzung ca. 17:1, Abtrieb höher als Kernachse'], ['Regelung', 'FADEC (Leistung), PEC (Propeller)']],
-  parts: ['Lufteinlauf (S-Kanal)', 'Niederdruckverdichter', 'Hochdruck-Radialverdichter', 'Brennkammer', 'HP- und LP-Turbine', 'Arbeitsturbine', 'Strahlrohr', 'Untersetzungsgetriebe', 'Zubehörgetriebe']
+  id: 'triebwerk', name: 'PW150A engine', short: 'PW150A', cat: 'Engines', ata: '72', color: 0xd08a3c, cast: false, recv: true, inner: true, anchor: [XP + 2.9, YP - 0.3, ZN + 0.6],
+  text: 'The Pratt & Whitney Canada PW150A is a turboshaft engine with a free power turbine. The gas generator has two shafts: a three-stage axial compressor (low pressure) and a centrifugal compressor (high pressure), plus an annular combustor and one high-pressure and one low-pressure turbine. Behind them, a two-stage power turbine drives the reduction gearbox at the front via a long shaft. Because the power turbine and the gas generator are mechanically separate, the propeller speed can be controlled independently. The exhaust flows through a long jet pipe above the gear well to the end of the nacelle. A FADEC controls power, the PEC the propeller speed.',
+  facts: [['Design', 'Turboshaft, free power turbine, 3 shafts'], ['Power', '5071 shp (3781 kW) max. Start, 4580 shp normal'], ['Compressor', '3 Axial + 1 Radial'], ['Turbines', '1 HP, 1 LP, 2 power turbine'], ['Gearbox', 'Reduction approx. 17:1, output higher than the core axis'], ['Control', 'FADEC (power), PEC (propeller)']],
+  parts: ['Air inlet (S-duct)', 'Low-pressure compressor', 'High-pressure centrifugal compressor', 'Combustor', 'HP and LP turbine', 'Power turbine', 'Jet pipe', 'Reduction gearbox', 'Accessory gearbox']
 });
 const YC = YP - 0.32, XC = XP + 1.75;                // Kernachse liegt unter der Propellerachse; XC = Verdichtereintritt
 (function () {
@@ -1032,21 +1032,21 @@ const YC = YP - 0.32, XC = XP + 1.75;                // Kernachse liegt unter de
   const mGB = M(0x8a9097), mIn = M(0x6c7c8c), mLP = M(0x8fb2cf), mHP = M(0x6f98c0), mCb = M(0xd08a3c), mTu = M(0xb05a3a), mPT = M(0x9a4a34), mEx = M(0x50555b), mSh = M(0xd8dde2, { metal: 0.9, rough: 0.2 }), mAcc = M(0x7d8a6a);
   SIDES.forEach(side => {
     const z0 = ZN * side, add = (g, m, sub) => c.add(g, m, null, sub);
-    add(rbox(0.78, 0.88, 0.76, 0.16, XP + 0.68, YP - 0.05, z0), mGB, 'Untersetzungsgetriebe');
-    add(cyl(0.10, 0.10, 0.5, 'x', XP + 0.25, YP, z0, 16), mSh, 'Propellerwelle');
-    add(tube([[XP + 0.10, YP - 0.70, z0], [XP + 0.70, YP - 0.73, z0], [XP + 1.30, YP - 0.58, z0], [XC, YC, z0]], 0.15, { rs: 16, dens: 10 }), mIn, 'Lufteinlauf (S-Kanal)');
+    add(rbox(0.78, 0.88, 0.76, 0.16, XP + 0.68, YP - 0.05, z0), mGB, 'Reduction gearbox');
+    add(cyl(0.10, 0.10, 0.5, 'x', XP + 0.25, YP, z0, 16), mSh, 'Propeller shaft');
+    add(tube([[XP + 0.10, YP - 0.70, z0], [XP + 0.70, YP - 0.73, z0], [XP + 1.30, YP - 0.58, z0], [XC, YC, z0]], 0.15, { rs: 16, dens: 10 }), mIn, 'Air inlet (S-duct)');
     /* Kerntriebwerk als Drehkörper: [Radius, Abstand hinter dem Verdichtereintritt] */
     const prof = [[0.27, 0], [0.31, 0.12], [0.31, 0.55], [0.40, 0.70], [0.43, 0.92], [0.42, 1.05], [0.40, 1.45], [0.35, 1.55], [0.36, 1.95], [0.38, 2.05], [0.36, 2.35]];
     const seg = (a, b, m, sub) => { const pts = prof.filter(p => p[1] >= a - 1e-6 && p[1] <= b + 1e-6).map(p => [p[0], p[1]]); const g = lathe(pts, 32, 'x'); g.translate(XC, YC, z0); add(g, m, sub); };
-    seg(0, 0.55, mLP, 'Niederdruckverdichter (3 Axialstufen)'); seg(0.55, 1.05, mHP, 'Hochdruck-Radialverdichter'); seg(1.05, 1.45, mCb, 'Ringbrennkammer');
-    seg(1.45, 1.95, mTu, 'HP- und LP-Turbine'); seg(1.95, 2.35, mPT, 'Arbeitsturbine (2 Stufen)');
+    seg(0, 0.55, mLP, 'Low-pressure compressor (3 axial stages)'); seg(0.55, 1.05, mHP, 'High-pressure centrifugal compressor'); seg(1.05, 1.45, mCb, 'Annular combustor');
+    seg(1.45, 1.95, mTu, 'HP and LP turbine'); seg(1.95, 2.35, mPT, 'Power turbine (2 stages)');
     /* Strahlrohr: über dem Fahrwerksschacht nach hinten zur Düse am Gondelende */
-    add(tube([[XC + 2.35, YC, z0], [XP + 4.9, YP + 0.30, z0], [XP + 5.7, YP + 0.42, z0], [XP + 6.5, YP + 0.40, z0], [XP + 7.15, YP + 0.14, z0], [XP + NACL - 0.5, YP - 0.08, z0]], 0.19, { rs: 18, dens: 10 }), mEx, 'Strahlrohr');
+    add(tube([[XC + 2.35, YC, z0], [XP + 4.9, YP + 0.30, z0], [XP + 5.7, YP + 0.42, z0], [XP + 6.5, YP + 0.40, z0], [XP + 7.15, YP + 0.14, z0], [XP + NACL - 0.5, YP - 0.08, z0]], 0.19, { rs: 18, dens: 10 }), mEx, 'Jet pipe');
     /* Arbeitswelle von der Arbeitsturbine nach vorn zum Getriebe */
-    add(tube([[XC + 2.1, YC, z0], [XC - 0.05, YC, z0], [XP + 1.05, YP - 0.17, z0]], 0.035, { rs: 8 }), mSh, 'Arbeitswelle');
-    add(rbox(0.6, 0.26, 0.42, 0.06, XC + 0.8, YC - 0.37, z0), mAcc, 'Zubehörgetriebe');
+    add(tube([[XC + 2.1, YC, z0], [XC - 0.05, YC, z0], [XP + 1.05, YP - 0.17, z0]], 0.035, { rs: 8 }), mSh, 'Power shaft');
+    add(rbox(0.6, 0.26, 0.42, 0.06, XC + 0.8, YC - 0.37, z0), mAcc, 'Accessory gearbox');
     /* Triebwerksaufhängung zum Flügelholm */
-    [[XC + 0.7, 0.42], [XC + 1.7, 0.47]].forEach(q => SIDES.forEach(k => add(rod(V(q[0], YC + 0.3, z0 + k * 0.2), V(q[0] + 0.3, YC + q[1] + 0.25, z0 + k * 0.40), 0.025, 8), mGB, 'Triebwerksaufhängung')));
+    [[XC + 0.7, 0.42], [XC + 1.7, 0.47]].forEach(q => SIDES.forEach(k => add(rod(V(q[0], YC + 0.3, z0 + k * 0.2), V(q[0] + 0.3, YC + q[1] + 0.25, z0 + k * 0.40), 0.025, 8), mGB, 'Engine mount')));
   });
 })();
 /* ====================== SYSTEME: LEITUNGEN, BEHÄLTER, GERÄTE ======================
@@ -1069,33 +1069,33 @@ const wpt = (s, f, side, dy) => { const p = foilPt(W, s, f, true, side); const q
 
 /* ---------- Struktur (nur im Röntgen- und Strukturbild) ---------- */
 c = comp({
-  id: 'struktur', label: false, name: 'Spante, Holme, Rippen', short: 'Struktur', cat: 'Struktur', ata: '53', color: 0x9fb0bf, recv: true, anchor: [8, 1.2, -1.2],
-  text: 'Unter der Haut tragen Ringspante (etwa alle 50 cm) und Längsstringer den Rumpf. Der Druck in der Kabine wird von der vorderen und hinteren Druckwand abgeschlossen. Im Flügel bilden Vorder- und Hinterholm mit den Rippen und den Beplankungen einen Kasten, der Biegung und Torsion aufnimmt und zugleich als Tank dient.',
-  facts: [['Spantabstand', 'ca. 0,5 m'], ['Druckwände', 'vorn hinter dem Radom, hinten hinter dem Gepäckraum'], ['Flügelkasten', 'Vorderholm ca. 15 %, Hinterholm ca. 62 % der Tiefe']],
-  parts: ['Ringspante', 'Druckwände', 'Vorderholm', 'Hinterholm', 'Rippen', 'Kabinenbodenträger']
+  id: 'struktur', label: false, name: 'Frames, spars, ribs', short: 'Structure', cat: 'Structure', ata: '53', color: 0x9fb0bf, recv: true, anchor: [8, 1.2, -1.2],
+  text: 'Under the skin, ring frames (about every 50 cm) and longitudinal stringers carry the fuselage. The pressure in the cabin is closed off by the forward and aft pressure bulkheads. In the wing, the front and rear spars with the ribs and the skins form a box that takes bending and torsion and also serves as a tank.',
+  facts: [['Frame spacing', 'approx. 0.5 m'], ['Pressure bulkheads', 'forward behind the radome, aft behind the baggage compartment'], ['Wing box', 'Front spar approx. 15%, rear spar approx. 62% of chord']],
+  parts: ['Ring frames', 'Pressure bulkheads', 'Front spar', 'Rear spar', 'Ribs', 'Cabin floor beams']
 });
 (function () {
   const m = c.m(0x9fb0bf, { metal: 0.5, rough: 0.5 }), mb = c.m(0x7f8f9e, { metal: 0.4, rough: 0.55, op: 0.55 });
   const frames = [];
   for (let x = 1.592; x < FLEN - 0.4; x += 0.512) frames.push(tube(range(-PI / 2, 3 * PI / 2, 48).map(t => fpt(x, t, -0.03)), 0.022, { rs: 4, tension: 0 }));
-  c.add(merge(frames), m, null, 'Ringspant');
+  c.add(merge(frames), m, null, 'Ring frame');
   /* Druckwände */
   const bulk = x => { const g = gridGeo(range(0, 1, 6), range(0, TAU, 40), (r, t) => { const p = fpt(x, t - PI / 2, -0.04); return [x, lerp(sec(x).yc, p[1], r), p[2] * r]; }); return g; };
-  c.add(bulk(RADX + 0.04), mb, null, 'Vordere Druckwand'); c.add(bulk(24.9), mb, null, 'Hintere Druckwand');
+  c.add(bulk(RADX + 0.04), mb, null, 'Forward pressure bulkhead'); c.add(bulk(24.9), mb, null, 'Aft pressure bulkhead');
   SIDES.forEach(side => {
-    [0.15, 0.62].forEach(f => c.add(gridGeo(stepsBy(0.2, SR - 0.1, 0.4), [0, 1], (s, v) => { const a = foilPt(W, s, f, false, side), b = foilPt(W, s, f, true, side); return [a[0], lerp(a[1], b[1], v), a[2]]; }), m, null, f < 0.3 ? 'Vorderholm' : 'Hinterholm'));
+    [0.15, 0.62].forEach(f => c.add(gridGeo(stepsBy(0.2, SR - 0.1, 0.4), [0, 1], (s, v) => { const a = foilPt(W, s, f, false, side), b = foilPt(W, s, f, true, side); return [a[0], lerp(a[1], b[1], v), a[2]]; }), m, null, f < 0.3 ? 'Front spar' : 'Rear spar'));
     const ribs = []; for (let s = 1.4; s < SR - 0.1; s += 0.55) ribs.push(wingRib(W, s, 0.15, 0.62, side));
-    c.add(merge(ribs), m, null, 'Rippe');
+    c.add(merge(ribs), m, null, 'Rib');
   });
 })();
 
 /* ---------- Kraftstoff ---------- */
 const FUEL = { plane: new T.Plane(V(0, -1, 0), 1.75) };
 c = comp({
-  id: 'kraftstoff', name: 'Kraftstoffanlage', short: 'Kraftstoff', cat: 'Systeme', ata: '28', color: 0xff9f1c, recv: true, anchor: [15.0, 1.75, 8.0],
-  text: 'Der Kraftstoff liegt in zwei Flügeltanks, die als Integraltanks zwischen Vorder- und Hinterholm gebaut sind. Jeder Tank hat innen an der Gondel einen Sammeltank (Collector Bay), den Strahlpumpen (Ejector Pumps) stets gefüllt halten. Von dort fördert eine elektrische Zusatzpumpe zum Triebwerk, wo die triebwerksgetriebene Pumpe und die FMU die Menge zumessen. Über die Querleitung (Crossfeed) kann ein Tank beide Triebwerke versorgen, eine Umpumpleitung gleicht ungleiche Tankinhalte aus. Betankt wird per Druckbetankung an der rechten Gondel.',
-  facts: [['Inhalt', '5318 kg (ca. 6526 l)'], ['Tanks', '2 Flügeltanks mit Sammeltank'], ['Pumpen', 'Strahlpumpen, elektrische Zusatzpumpen, Triebwerkspumpe'], ['Querspeisung', 'Crossfeed-Ventil'], ['Betankung', 'Druckbetankung rechte Gondel']],
-  parts: ['Flügeltank links', 'Flügeltank rechts', 'Sammeltanks', 'Zusatzpumpen', 'Querleitung', 'Leitungen zum Triebwerk']
+  id: 'kraftstoff', name: 'Fuel system', short: 'Fuel', cat: 'Systems', ata: '28', color: 0xff9f1c, recv: true, anchor: [15.0, 1.75, 8.0],
+  text: 'The fuel is in two wing tanks built as integral tanks between the front and rear spars. Each tank has a collector bay inboard at the nacelle, which ejector pumps keep full at all times. From there an electric auxiliary pump feeds the engine, where the engine-driven pump and the FMU meter the quantity. Via the crossfeed line one tank can supply both engines, and a transfer line balances uneven tank contents. Refuelling is by pressure refuelling at the right nacelle.',
+  facts: [['Contents', '5318 kg (approx. 6526 l)'], ['Tanks', '2 wing tanks with collector bay'], ['Pumps', 'Ejector pumps, electric auxiliary pumps, engine pump'], ['Crossfeed', 'Crossfeed valve'], ['Refuelling', 'Pressure refuelling right nacelle']],
+  parts: ['Wing tank left', 'Wing tank right', 'Collector bays', 'Auxiliary pumps', 'Crossfeed line', 'Lines to the engine']
 });
 (function () {
   const mF = c.m(0xff9f1c, { metal: 0.1, rough: 0.5, op: 0.55 }); mF.userData.fuel = true; mF.clippingPlanes = [FUEL.plane];
@@ -1103,129 +1103,129 @@ c = comp({
   const mL = flowMat(c, 'fuel', 0xff9f1c);
   const tank = (s0, s1, side, k) => { const g = wingSurf({ le: W.le, ch: W.ch, y: W.y, th: s => W.th(s) * k, cam: W.cam, tip: 99 }, s0, s1, 0.60, 0.35, side, 0.17); return merge([g, wingRib(W, s0, 0.17, 0.6, side).scale(1, 1, 1), wingRib(W, s1, 0.17, 0.6, side)]); };
   SIDES.forEach(side => {
-    c.add(tank(1.3, 12.6, side, 0.86), mF, null, side > 0 ? 'Flügeltank links' : 'Flügeltank rechts');
-    c.add(tank(3.85, 5.0, side, 0.9), mC, null, 'Sammeltank (Collector Bay)');
+    c.add(tank(1.3, 12.6, side, 0.86), mF, null, side > 0 ? 'Wing tank left' : 'Wing tank right');
+    c.add(tank(3.85, 5.0, side, 0.9), mC, null, 'Collector bay');
     const pump = wpt(4.4, 0.45, side, -0.12);
-    c.add(cyl(0.07, 0.07, 0.18, 'y', pump[0], pump[1], pump[2], 12), c.m(0x6d757d, { metal: 0.7, rough: 0.35 }), null, 'Elektrische Zusatzpumpe');
-    c.add(tube([pump, [pump[0] - 0.5, YP + 0.38, ZN * side], [XC + 1.0, YC + 0.46, ZN * side + 0.15 * side], [XC + 0.9, YC - 0.22, ZN * side + 0.12 * side]], 0.03, { rs: 6 }), mL, null, 'Leitung zum Triebwerk');
-    c.add(tube([wpt(9.5, 0.3, side, -0.05), wpt(6.5, 0.32, side, -0.05), wpt(4.6, 0.35, side, -0.08)], 0.02, { rs: 6 }), mL, null, 'Strahlpumpen-Leitung');
+    c.add(cyl(0.07, 0.07, 0.18, 'y', pump[0], pump[1], pump[2], 12), c.m(0x6d757d, { metal: 0.7, rough: 0.35 }), null, 'Electric auxiliary pump');
+    c.add(tube([pump, [pump[0] - 0.5, YP + 0.38, ZN * side], [XC + 1.0, YC + 0.46, ZN * side + 0.15 * side], [XC + 0.9, YC - 0.22, ZN * side + 0.12 * side]], 0.03, { rs: 6 }), mL, null, 'Line to the engine');
+    c.add(tube([wpt(9.5, 0.3, side, -0.05), wpt(6.5, 0.32, side, -0.05), wpt(4.6, 0.35, side, -0.08)], 0.02, { rs: 6 }), mL, null, 'Ejector pump line');
   });
-  c.add(tube([wpt(4.3, 0.5, 1, -0.1), wpt(1.2, 0.52, 1, -0.12), wpt(1.2, 0.52, -1, -0.12), wpt(4.3, 0.5, -1, -0.1)], 0.028, { rs: 6 }), mL, null, 'Querleitung (Crossfeed)');
-  const cf = wpt(0.1, 0.52, 1, -0.12); c.add(sph(0.07, cf[0], cf[1], 0), c.m(0xe0e4e8, { metal: 0.7, rough: 0.3 }), null, 'Crossfeed-Ventil');
+  c.add(tube([wpt(4.3, 0.5, 1, -0.1), wpt(1.2, 0.52, 1, -0.12), wpt(1.2, 0.52, -1, -0.12), wpt(4.3, 0.5, -1, -0.1)], 0.028, { rs: 6 }), mL, null, 'Crossfeed line');
+  const cf = wpt(0.1, 0.52, 1, -0.12); c.add(sph(0.07, cf[0], cf[1], 0), c.m(0xe0e4e8, { metal: 0.7, rough: 0.3 }), null, 'Crossfeed valve');
 })();
 
 /* ---------- Hydraulik: Systeme 1, 2 und 3 ---------- */
 const HYDC = { h1: 0x3d8bff, h2: 0x2fbf71, h3: 0xb070ff };
 function hydComp(id, nm, col, txt, facts, parts, anchor, build) {
-  c = comp({ id, name: nm, short: nm.replace('Hydraulik ', 'Hyd '), cat: 'Systeme', ata: '29', color: col, recv: true, anchor, text: txt, facts, parts });
+  c = comp({ id, name: nm, short: nm.replace('Hydraulics ', 'Hyd '), cat: 'Systems', ata: '29', color: col, recv: true, anchor, text: txt, facts, parts });
   const mL = flowMat(c, id, col), mD = c.m(col, { metal: 0.5, rough: 0.35 }), mG = c.m(0x8c949c, { metal: 0.7, rough: 0.3 });
   build(mL, mD, mG);
 }
-hydComp('hyd1', 'Hydraulik Nr. 1', HYDC.h1,
-  'System Nr. 1 wird von der Pumpe am linken Triebwerk (EDP, 3000 psi, verstellbare Fördermenge) gespeist. Es versorgt die Landeklappen, die Radbremsen mit Anti-Skid, die inneren Roll-Störklappen, den unteren Stellzylinder des Seitenruders, die äusseren Höhenruder-Stellzylinder und die Power Transfer Unit (PTU). Fällt der Druck unter 2100 psi, sperrt ein Vorrangventil Klappen und PTU, damit die Ruder genug Druck behalten. Als Ersatz dient eine elektrische Standby-Pumpe.',
-  [['Druck', '3000 psi'], ['Pumpe', 'EDP linkes Triebwerk + AC-Standby-Pumpe'], ['Verbraucher', 'Klappen, Bremsen, Spoiler innen, Seitenruder unten, Höhenruder aussen, PTU'], ['Inhalt', 'ca. 8 US qt']],
-  ['Triebwerkspumpe links', 'Behälter', 'Standby-Pumpe', 'Vorrangventil', 'Klappenantrieb'], [XC + 0.8, YC - 0.75, ZN + 0.9],
+hydComp('hyd1', 'Hydraulics no. 1', HYDC.h1,
+  'System no. 1 is supplied by the pump on the left engine (EDP, 3000 psi, variable delivery). It supplies the flaps, the wheel brakes with anti-skid, the inboard roll spoilers, the lower rudder actuator, the outboard elevator actuators and the power transfer unit (PTU). If the pressure drops below 2100 psi, a priority valve shuts off flaps and PTU so that the control surfaces keep enough pressure. An electric standby pump serves as a backup.',
+  [['Pressure', '3000 psi'], ['Pump', 'EDP left engine + AC standby pump'], ['Users', 'Flaps, brakes, inboard spoilers, lower rudder, outboard elevator, PTU'], ['Contents', 'approx. 8 US qt']],
+  ['Engine pump left', 'Reservoir', 'Standby pump', 'Priority valve', 'Flap drive'], [XC + 0.8, YC - 0.75, ZN + 0.9],
   (mL, mD, mG) => {
     const z0 = ZN, pump = [XC + 0.78, YC - 0.40, z0 - 0.25], res = [XP + 4.40, YP + 0.42, z0 - 0.22], pdu = [WR(0.78), 1.40, 0];
-    c.add(cyl(0.08, 0.08, 0.22, 'x', pump[0], pump[1], pump[2], 14), mD, null, 'Triebwerkspumpe (EDP) links');
-    c.add(rbox(0.36, 0.30, 0.24, 0.06, res[0], res[1], res[2]), mD, null, 'Behälter System 1');
-    c.add(cyl(0.07, 0.07, 0.2, 'x', XP + 4.95, YP - 0.32, z0 - 0.28, 12), mG, null, 'Standby-Pumpe');
-    c.add(rbox(0.4, 0.22, 0.4, 0.05, pdu[0], pdu[1], 0), mG, null, 'Klappenantrieb (PDU)');
-    c.add(tube([pump, [XC + 1.5, YC + 0.46, z0 - 0.30], [XP + 3.6, YP + 0.55, z0 - 0.27], res], 0.025), mL, null, 'Druckleitung');
-    c.add(tube([res, [res[0] - 0.25, 1.50, z0 - 0.35], [WR(0.74), 1.52, 2.0], [pdu[0], pdu[1], 0.4]], 0.025), mL, null, 'Leitung zum Klappenantrieb');
-    SIDES.forEach(side => c.add(tube([[pdu[0], pdu[1], 0.3 * side], wpt(2.5, 0.66, side, 0.0), wpt(8.5, 0.66, side, 0.0)], 0.012, { rs: 5 }), mG, null, 'Klappenwelle'));
-    c.add(tube([[pdu[0], pdu[1], 0.4], [pdu[0] + 1.6, 1.12, 0.5], [22.0, 1.12, 0.5], [26.2, 1.12, 0.3], [finX(0.6, 0.58), VT.base + 0.6, 0.08], [finX(2.4, 0.58), VT.base + 2.4, 0.06], [finX(4.45, 0.58), VT.base + 4.45, 0.06], [HT.le(1.4) + 0.58 * HT.ch(1.4), HT.y(0), 1.4]], 0.02), mL, null, 'Leitung zum Leitwerk');
-    c.add(tube([res, [MG.x + 0.06, MG.y + 0.06, z0 + 0.10], [MG.ax - 0.07, MG.ay + 0.40, z0 + 0.12]], 0.016), mL, null, 'Bremsleitung links');
-    c.add(tube([[pdu[0], pdu[1], -0.2], [WR(0.80), 1.48, -2.5], [XP + 4.40, YP + 0.42, -ZN + 0.22], [MG.x + 0.06, MG.y + 0.06, -ZN - 0.10], [MG.ax - 0.07, MG.ay + 0.40, -ZN - 0.12]], 0.016), mL, null, 'Bremsleitung rechts');
-    c.add(tube([wpt(2.6, 0.62, 1, 0.08), wpt(5.6, 0.60, 1, 0.12), wpt(7.2, 0.60, 1, 0.12)], 0.014), mL, null, 'Leitung zur Störklappe innen');
+    c.add(cyl(0.08, 0.08, 0.22, 'x', pump[0], pump[1], pump[2], 14), mD, null, 'Engine-driven pump (EDP) left');
+    c.add(rbox(0.36, 0.30, 0.24, 0.06, res[0], res[1], res[2]), mD, null, 'Reservoir system 1');
+    c.add(cyl(0.07, 0.07, 0.2, 'x', XP + 4.95, YP - 0.32, z0 - 0.28, 12), mG, null, 'Standby pump');
+    c.add(rbox(0.4, 0.22, 0.4, 0.05, pdu[0], pdu[1], 0), mG, null, 'Flap drive (PDU)');
+    c.add(tube([pump, [XC + 1.5, YC + 0.46, z0 - 0.30], [XP + 3.6, YP + 0.55, z0 - 0.27], res], 0.025), mL, null, 'Pressure line');
+    c.add(tube([res, [res[0] - 0.25, 1.50, z0 - 0.35], [WR(0.74), 1.52, 2.0], [pdu[0], pdu[1], 0.4]], 0.025), mL, null, 'Line to the flap drive');
+    SIDES.forEach(side => c.add(tube([[pdu[0], pdu[1], 0.3 * side], wpt(2.5, 0.66, side, 0.0), wpt(8.5, 0.66, side, 0.0)], 0.012, { rs: 5 }), mG, null, 'Flap shaft'));
+    c.add(tube([[pdu[0], pdu[1], 0.4], [pdu[0] + 1.6, 1.12, 0.5], [22.0, 1.12, 0.5], [26.2, 1.12, 0.3], [finX(0.6, 0.58), VT.base + 0.6, 0.08], [finX(2.4, 0.58), VT.base + 2.4, 0.06], [finX(4.45, 0.58), VT.base + 4.45, 0.06], [HT.le(1.4) + 0.58 * HT.ch(1.4), HT.y(0), 1.4]], 0.02), mL, null, 'Line to the tail');
+    c.add(tube([res, [MG.x + 0.06, MG.y + 0.06, z0 + 0.10], [MG.ax - 0.07, MG.ay + 0.40, z0 + 0.12]], 0.016), mL, null, 'Brake line left');
+    c.add(tube([[pdu[0], pdu[1], -0.2], [WR(0.80), 1.48, -2.5], [XP + 4.40, YP + 0.42, -ZN + 0.22], [MG.x + 0.06, MG.y + 0.06, -ZN - 0.10], [MG.ax - 0.07, MG.ay + 0.40, -ZN - 0.12]], 0.016), mL, null, 'Brake line right');
+    c.add(tube([wpt(2.6, 0.62, 1, 0.08), wpt(5.6, 0.60, 1, 0.12), wpt(7.2, 0.60, 1, 0.12)], 0.014), mL, null, 'Line to the inboard spoiler');
   });
-hydComp('hyd2', 'Hydraulik Nr. 2', HYDC.h2,
-  'System Nr. 2 wird von der Pumpe am rechten Triebwerk gespeist. Es fährt das Fahrwerk ein und aus, lenkt das Bugrad, versorgt die Not- und Parkbremse, die äusseren Roll-Störklappen, den oberen Stellzylinder des Seitenruders und die mittleren Höhenruder-Stellzylinder. Fällt System 2 aus, treibt die PTU mit Druck aus System 1 eine Pumpe in System 2 an, damit das Fahrwerk noch einfährt.',
-  [['Druck', '3000 psi'], ['Pumpe', 'EDP rechtes Triebwerk + PTU'], ['Verbraucher', 'Fahrwerk, Bugradlenkung, Not-/Parkbremse, Spoiler aussen, Seitenruder oben, Höhenruder Mitte'], ['Inhalt', 'ca. 12 US qt']],
-  ['Triebwerkspumpe rechts', 'Behälter', 'PTU', 'Fahrwerksventile', 'Bugradlenkung'], [XC + 0.8, YC - 0.75, -ZN - 0.9],
+hydComp('hyd2', 'Hydraulics no. 2', HYDC.h2,
+  'System no. 2 is supplied by the pump on the right engine. It extends and retracts the landing gear, steers the nose wheel, supplies the emergency and parking brake, the outboard roll spoilers, the upper rudder actuator and the middle elevator actuators. If system 2 fails, the PTU uses pressure from system 1 to drive a pump in system 2 so that the landing gear still retracts.',
+  [['Pressure', '3000 psi'], ['Pump', 'EDP right engine + PTU'], ['Users', 'Landing gear, nose wheel steering, emergency/parking brake, outboard spoilers, upper rudder, middle elevator'], ['Contents', 'approx. 12 US qt']],
+  ['Engine pump right', 'Reservoir', 'PTU', 'Gear valves', 'Nose wheel steering'], [XC + 0.8, YC - 0.75, -ZN - 0.9],
   (mL, mD, mG) => {
     const z0 = -ZN, pump = [XC + 0.78, YC - 0.40, z0 + 0.25], res = [XP + 4.40, YP + 0.42, z0 + 0.22], hub = [WR(0.76), 1.42, -0.5];
-    c.add(cyl(0.08, 0.08, 0.22, 'x', pump[0], pump[1], pump[2], 14), mD, null, 'Triebwerkspumpe (EDP) rechts');
-    c.add(rbox(0.40, 0.32, 0.26, 0.06, res[0], res[1], res[2]), mD, null, 'Behälter System 2');
+    c.add(cyl(0.08, 0.08, 0.22, 'x', pump[0], pump[1], pump[2], 14), mD, null, 'Engine-driven pump (EDP) right');
+    c.add(rbox(0.40, 0.32, 0.26, 0.06, res[0], res[1], res[2]), mD, null, 'Reservoir system 2');
     c.add(rbox(0.3, 0.2, 0.2, 0.05, XP + 4.95, YP - 0.30, z0 + 0.28), c.m(0xffb224, { metal: 0.5, rough: 0.4 }), null, 'Power Transfer Unit (PTU)');
-    c.add(tube([pump, [XC + 1.5, YC + 0.46, z0 + 0.30], [XP + 3.6, YP + 0.55, z0 + 0.27], res], 0.025), mL, null, 'Druckleitung');
-    SIDES.forEach(side => c.add(tube([res, [res[0] - 0.25, 1.50, z0 * 0.9], [WR(0.72), 1.52, ZN * side * 0.6], [XP + 3.9, YP + 0.35, ZN * side - 0.25 * side], [MG.x + 0.1, MG.y + 0.12, ZN * side - 0.15 * side]], 0.02), mL, null, 'Leitung zum Fahrwerk'));
-    c.add(tube([hub, [WR(0.25), 0.95, -0.85], [9, -0.92, -0.80], [3.3, -0.98, -0.4], [NG.x + 0.1, NG.y + 0.05, -0.1]], 0.018), mL, null, 'Leitung zum Bugfahrwerk');
-    c.add(tube([[hub[0], hub[1], -0.6], [hub[0] + 1.6, 1.12, -0.5], [22.0, 1.12, -0.5], [26.2, 1.12, -0.3], [finX(0.6, 0.58), VT.base + 0.6, -0.08], [finX(2.4, 0.58), VT.base + 2.4, -0.06], [finX(4.45, 0.58), VT.base + 4.45, -0.06], [HT.le(1.4) + 0.58 * HT.ch(1.4), HT.y(0), -1.4]], 0.02), mL, null, 'Leitung zum Leitwerk');
-    c.add(tube([wpt(5.4, 0.62, -1, 0.08), wpt(8.5, 0.60, -1, 0.12), wpt(10.0, 0.60, -1, 0.12)], 0.014), mL, null, 'Leitung zur Störklappe aussen');
+    c.add(tube([pump, [XC + 1.5, YC + 0.46, z0 + 0.30], [XP + 3.6, YP + 0.55, z0 + 0.27], res], 0.025), mL, null, 'Pressure line');
+    SIDES.forEach(side => c.add(tube([res, [res[0] - 0.25, 1.50, z0 * 0.9], [WR(0.72), 1.52, ZN * side * 0.6], [XP + 3.9, YP + 0.35, ZN * side - 0.25 * side], [MG.x + 0.1, MG.y + 0.12, ZN * side - 0.15 * side]], 0.02), mL, null, 'Line to the landing gear'));
+    c.add(tube([hub, [WR(0.25), 0.95, -0.85], [9, -0.92, -0.80], [3.3, -0.98, -0.4], [NG.x + 0.1, NG.y + 0.05, -0.1]], 0.018), mL, null, 'Line to the nose gear');
+    c.add(tube([[hub[0], hub[1], -0.6], [hub[0] + 1.6, 1.12, -0.5], [22.0, 1.12, -0.5], [26.2, 1.12, -0.3], [finX(0.6, 0.58), VT.base + 0.6, -0.08], [finX(2.4, 0.58), VT.base + 2.4, -0.06], [finX(4.45, 0.58), VT.base + 4.45, -0.06], [HT.le(1.4) + 0.58 * HT.ch(1.4), HT.y(0), -1.4]], 0.02), mL, null, 'Line to the tail');
+    c.add(tube([wpt(5.4, 0.62, -1, 0.08), wpt(8.5, 0.60, -1, 0.12), wpt(10.0, 0.60, -1, 0.12)], 0.014), mL, null, 'Line to the outboard spoiler');
   });
-hydComp('hyd3', 'Hydraulik Nr. 3', HYDC.h3,
-  'System Nr. 3 ist ein kleines Reservesystem im Heck. Eine elektrische Gleichstrompumpe (DCMP) hält einen Druckspeicher zwischen 2600 und 3250 psi. Es versorgt nur die inneren Höhenruder-Stellzylinder, damit die Längssteuerung auch dann bleibt, wenn System 1 oder 2 oder beide Triebwerke ausfallen. Dazu kommt System Nr. 4: eine Handpumpe hinter dem Copiloten, die beim Notausfahren das Hauptfahrwerk in die Verriegelung drückt.',
-  [['Druck', '2600 bis 3250 psi (Speicher)'], ['Pumpe', 'elektrische DC-Pumpe (DCMP)'], ['Verbraucher', 'innere Höhenruder-Stellzylinder'], ['System 4', 'Handpumpe für das Notausfahren']],
-  ['DC-Motorpumpe', 'Druckspeicher', 'Isolationsventil'], [26.2, 0.9, 0.8],
+hydComp('hyd3', 'Hydraulics no. 3', HYDC.h3,
+  'System no. 3 is a small backup system in the tail. An electric DC motor pump (DCMP) keeps an accumulator between 2600 and 3250 psi. It supplies only the inboard elevator actuators, so that pitch control remains even if system 1 or 2 or both engines fail. In addition there is system no. 4: a hand pump behind the first officer that pushes the main gear into the lock during alternate extension.',
+  [['Pressure', '2600 to 3250 psi (accumulator)'], ['Pump', 'electric DC pump (DCMP)'], ['Users', 'inboard elevator actuators'], ['System 4', 'Hand pump for alternate extension']],
+  ['DC motor pump', 'Accumulator', 'Isolation valve'], [26.2, 0.9, 0.8],
   (mL, mD, mG) => {
-    c.add(cyl(0.08, 0.08, 0.24, 'x', 26.0, 0.72, 0.38, 12), mD, null, 'DC-Motorpumpe (DCMP)');
-    c.add(sph(0.13, 26.5, 0.78, -0.28, 1.6, 1, 1), mD, null, 'Druckspeicher');
-    c.add(tube([[26.0, 0.72, 0.38], [26.9, 1.05, 0.12], [finX(0.6, 0.60), VT.base + 0.6, 0.0], [finX(2.4, 0.60), VT.base + 2.4, 0.0], [finX(4.45, 0.60), VT.base + 4.45, 0.0], [HT.le(0.6) + 0.58 * HT.ch(0.6), HT.y(0), 0.6]], 0.018), mL, null, 'Leitung zum Höhenruder');
+    c.add(cyl(0.08, 0.08, 0.24, 'x', 26.0, 0.72, 0.38, 12), mD, null, 'DC motor pump (DCMP)');
+    c.add(sph(0.13, 26.5, 0.78, -0.28, 1.6, 1, 1), mD, null, 'Accumulator');
+    c.add(tube([[26.0, 0.72, 0.38], [26.9, 1.05, 0.12], [finX(0.6, 0.60), VT.base + 0.6, 0.0], [finX(2.4, 0.60), VT.base + 2.4, 0.0], [finX(4.45, 0.60), VT.base + 4.45, 0.0], [HT.le(0.6) + 0.58 * HT.ch(0.6), HT.y(0), 0.6]], 0.018), mL, null, 'Line to the elevator');
   });
 
 /* ---------- Elektrik ---------- */
 c = comp({
-  id: 'elektrik', name: 'Elektrische Anlage', short: 'Elektrik', cat: 'Systeme', ata: '24', color: 0xf5e04a, recv: true, anchor: [3.4, -0.9, -1.1],
-  text: 'Die Dash 8-400 hat zwei getrennte Netze. Gleichstrom (28 V DC) liefern zwei Starter-Generatoren am Zubehörgetriebe der Triebwerke; sie lassen beim Anlassen auch die Triebwerke an. Dazu kommen Haupt-, Hilfs- und Notbatterie und zwei Transformator-Gleichrichter. Wechselstrom mit veränderlicher Frequenz (115 V, ca. 360 bis 500 Hz) kommt von zwei Generatoren am Propellergetriebe und speist vor allem Heizungen und Enteisung. Wechselstrom mit fester Frequenz (400 Hz) für Instrumente erzeugen statische Wechselrichter aus dem Gleichstromnetz.',
-  facts: [['DC', '2 Starter-Generatoren 28 V, je 400 A'], ['Batterien', 'Haupt-, Hilfs- und Notbatterie (NiCd)'], ['AC wild', '2 Generatoren 115 V, frequenzvariabel, am Propellergetriebe'], ['AC fest', 'statische Wechselrichter 115/26 V, 400 Hz'], ['Bodenstrom', 'DC- und AC-Anschluss']],
-  parts: ['DC-Starter-Generatoren', 'AC-Generatoren', 'Batterien', 'Transformator-Gleichrichter', 'Wechselrichter', 'Verteiler']
+  id: 'elektrik', name: 'Electrical system', short: 'Electrics', cat: 'Systems', ata: '24', color: 0xf5e04a, recv: true, anchor: [3.4, -0.9, -1.1],
+  text: 'The Dash 8-400 has two separate networks. Direct current (28 V DC) comes from two starter-generators on the engines\' accessory gearbox; they also start the engines. In addition there are main, auxiliary and standby batteries and two transformer rectifiers. Variable frequency alternating current (115 V, approx. 360 to 500 Hz) comes from two generators on the propeller gearbox and mainly feeds heaters and de-icing. Fixed frequency AC (400 Hz) for instruments is produced by static inverters from the DC network.',
+  facts: [['DC', '2 starter-generators 28 V, 400 A each'], ['Batteries', 'Main, auxiliary and standby battery (NiCd)'], ['AC wild', '2 generators 115 V, variable frequency, on the propeller gearbox'], ['AC fest', 'static inverters 115/26 V, 400 Hz'], ['External power', 'DC and AC receptacle']],
+  parts: ['DC starter-generators', 'AC generators', 'Batteries', 'Transformer rectifiers', 'Inverters', 'Distribution']
 });
 (function () {
   const mL = flowMat(c, 'elec', 0xf5e04a), mD = c.m(0xd8c23a, { metal: 0.5, rough: 0.4 }), mB = c.m(0x3a4048, { metal: 0.3, rough: 0.6 });
   SIDES.forEach(side => {
     const z0 = ZN * side, dc = [XC + 0.55, YC - 0.40, z0 + 0.28 * side], ac = [XP + 0.75, YP + 0.42, z0 - 0.18 * side];
     c.add(cyl(0.10, 0.10, 0.26, 'x', dc[0], dc[1], dc[2], 14), mD, null, 'DC-Starter-Generator');
-    c.add(cyl(0.11, 0.11, 0.22, 'x', ac[0], ac[1], ac[2], 14), c.m(0xe8a33a, { metal: 0.5, rough: 0.4 }), null, 'AC-Generator (frequenzvariabel)');
-    c.add(tube([dc, [XC + 1.5, YC + 0.50, z0 + 0.3 * side], [XP + 2.9, YP + 0.62, z0], wpt(2.0, 0.18, side, -0.02), [WR(0.15), 1.38, 0.5 * side], [12.4, 1.0, 0.78 * side], [6.0, 1.0, 0.78 * side], [3.6, -0.72, 0.6 * side]], 0.02), mL, null, 'Hauptleitung');
-    c.add(tube([ac, [XP + 1.6, YP + 0.64, z0], [XP + 2.4, YP + 0.74, z0 - 0.2 * side], wpt(1.5, 0.12, side, 0.0)], 0.018), mL, null, 'AC-Leitung');
+    c.add(cyl(0.11, 0.11, 0.22, 'x', ac[0], ac[1], ac[2], 14), c.m(0xe8a33a, { metal: 0.5, rough: 0.4 }), null, 'AC generator (variable frequency)');
+    c.add(tube([dc, [XC + 1.5, YC + 0.50, z0 + 0.3 * side], [XP + 2.9, YP + 0.62, z0], wpt(2.0, 0.18, side, -0.02), [WR(0.15), 1.38, 0.5 * side], [12.4, 1.0, 0.78 * side], [6.0, 1.0, 0.78 * side], [3.6, -0.72, 0.6 * side]], 0.02), mL, null, 'Main feeder');
+    c.add(tube([ac, [XP + 1.6, YP + 0.64, z0], [XP + 2.4, YP + 0.74, z0 - 0.2 * side], wpt(1.5, 0.12, side, 0.0)], 0.018), mL, null, 'AC feeder');
   });
   /* Elektronikraum unter dem Cockpitboden */
-  c.add(rbox(1.2, 0.20, 0.80, 0.04, 3.35, -0.97, 0), mB, null, 'Verteiler (DC/AC Power)');
-  c.add(rbox(0.32, 0.22, 0.26, 0.03, 2.85, -0.74, 0.36), mD, null, 'Hauptbatterie');
-  c.add(rbox(0.26, 0.22, 0.22, 0.03, 2.85, -0.74, -0.05), mD, null, 'Hilfsbatterie');
-  c.add(rbox(0.26, 0.22, 0.22, 0.03, 2.85, -0.74, -0.40), mD, null, 'Notbatterie');
-  [0.45, -0.45].forEach(z => c.add(rbox(0.3, 0.2, 0.25, 0.03, 3.8, -0.74, z), mB, null, 'Transformator-Gleichrichter (TRU)'));
-  c.add(rbox(0.25, 0.16, 0.2, 0.03, 4.4, -0.92, 0), mB, null, 'Statischer Wechselrichter');
+  c.add(rbox(1.2, 0.20, 0.80, 0.04, 3.35, -0.97, 0), mB, null, 'Distribution (DC/AC power)');
+  c.add(rbox(0.32, 0.22, 0.26, 0.03, 2.85, -0.74, 0.36), mD, null, 'Main battery');
+  c.add(rbox(0.26, 0.22, 0.22, 0.03, 2.85, -0.74, -0.05), mD, null, 'Auxiliary battery');
+  c.add(rbox(0.26, 0.22, 0.22, 0.03, 2.85, -0.74, -0.40), mD, null, 'Standby battery');
+  [0.45, -0.45].forEach(z => c.add(rbox(0.3, 0.2, 0.25, 0.03, 3.8, -0.74, z), mB, null, 'Transformer rectifier (TRU)'));
+  c.add(rbox(0.25, 0.16, 0.2, 0.03, 4.4, -0.92, 0), mB, null, 'Static inverter');
 })();
 
 /* ---------- Zapfluft und Klimaanlage ---------- */
 c = comp({
-  id: 'zapfluft', name: 'Zapfluft (Pneumatik)', short: 'Zapfluft', cat: 'Systeme', ata: '36', color: 0xf0663c, recv: true, anchor: [15.0, 1.2, 2.6],
-  text: 'Jedes Triebwerk gibt verdichtete heisse Luft aus dem Niederdruck- oder Hochdruckverdichter ab. Sie dient der Klimaanlage und Kabinendruck, den pneumatischen Enteisungsmatten und der Rücklauf-Kühlung. Ventile wählen je nach Leistung die Niederdruck- oder Hochdruckstufe, damit Druck und Temperatur passen. Die Leitungen laufen durch den Flügel und hinten im Rumpf zu den beiden Klimapaketen.',
-  facts: [['Quellen', 'LP- und HP-Verdichter je Triebwerk, APU (Option)'], ['Nutzer', 'Klimaanlage, Druckkabine, Enteisungsmatten'], ['Ventile', 'HP-Ventil, Zapfluft-Absperrventil'], ['Überwachung', 'Leckage- und Überhitzungswarnung']],
-  parts: ['HP-Ventil', 'Zapfluft-Absperrventil', 'Leitungen im Flügel', 'Querleitung im Rumpf']
+  id: 'zapfluft', name: 'Bleed air (pneumatics)', short: 'Bleed air', cat: 'Systems', ata: '36', color: 0xf0663c, recv: true, anchor: [15.0, 1.2, 2.6],
+  text: 'Each engine delivers compressed hot air from the low-pressure or high-pressure compressor. It is used for air conditioning and cabin pressurisation, the pneumatic de-icing boots and return cooling. Depending on power, valves select the low-pressure or high-pressure stage so that pressure and temperature are right. The ducts run through the wing and at the rear of the fuselage to the two air conditioning packs.',
+  facts: [['Sources', 'LP and HP compressor per engine, APU (option)'], ['Users', 'Air conditioning, pressurisation, de-icing boots'], ['Valves', 'HP valve, bleed shutoff valve'], ['Monitoring', 'Leak and overheat warning']],
+  parts: ['HP-Ventil', 'Bleed shutoff valve', 'Ducts in the wing', 'Crossover duct in the fuselage']
 });
 (function () {
   const mL = flowMat(c, 'bleed', 0xf0663c), mV = c.m(0xd04a24, { metal: 0.6, rough: 0.35 });
   SIDES.forEach(side => {
     const z0 = ZN * side;
-    c.add(sph(0.08, XC + 0.75, YC + 0.50, z0 - 0.25 * side), mV, null, 'Zapfluft-Absperrventil');
-    c.add(tube([[XC + 0.8, YC + 0.30, z0 - 0.15 * side], [XC + 0.75, YC + 0.50, z0 - 0.25 * side], [XP + 2.6, YP + 0.64, z0 - 0.4 * side], wpt(2.2, 0.10, side, 0.0), [WR(0.10), 1.38, 0.8 * side], [WR(1.0) + 0.5, 1.0, 0.80 * side], [23.0, 0.30, 0.95 * side], [25.2, 0.12, 0.55 * side]], 0.045, { rs: 8 }), mL, null, 'Zapfluftleitung');
+    c.add(sph(0.08, XC + 0.75, YC + 0.50, z0 - 0.25 * side), mV, null, 'Bleed shutoff valve');
+    c.add(tube([[XC + 0.8, YC + 0.30, z0 - 0.15 * side], [XC + 0.75, YC + 0.50, z0 - 0.25 * side], [XP + 2.6, YP + 0.64, z0 - 0.4 * side], wpt(2.2, 0.10, side, 0.0), [WR(0.10), 1.38, 0.8 * side], [WR(1.0) + 0.5, 1.0, 0.80 * side], [23.0, 0.30, 0.95 * side], [25.2, 0.12, 0.55 * side]], 0.045, { rs: 8 }), mL, null, 'Bleed duct');
   });
-  c.add(tube([[24.6, 0.1, 0.7], [24.9, 0.0, 0], [24.6, 0.1, -0.7]], 0.04, { rs: 8 }), mL, null, 'Querleitung');
+  c.add(tube([[24.6, 0.1, 0.7], [24.9, 0.0, 0], [24.6, 0.1, -0.7]], 0.04, { rs: 8 }), mL, null, 'Crossfeed line');
 })();
 c = comp({
-  id: 'klima', name: 'Klimaanlage und Druck', short: 'Klima', cat: 'Systeme', ata: '21', color: 0x56c2f0, recv: true, anchor: [25.8, 0.1, -1.1],
-  text: 'Zwei Klimapakete im Heck kühlen die Zapfluft mit je einer Air Cycle Machine (Verdichter und Turbine auf einer Welle) und einem gemeinsamen Doppel-Wärmetauscher. Die aufbereitete Luft strömt über Kanäle an der Kabinendecke nach vorn, etwa ein Viertel ins Cockpit, drei Viertel in die Kabine. Ein Auslassventil an der hinteren Druckwand regelt den Kabinendruck. Ohne Zapfluft im Flug belüftet Stauluft über einen Einlass in der Rückenflosse.',
-  facts: [['Pakete', '2 Air Cycle Machines im Heck'], ['Aufteilung', 'ca. 25 % Cockpit, 75 % Kabine'], ['Druckdifferenz', 'max. ca. 5,5 psi'], ['Kabinenhöhe', 'ca. 8000 ft bei 25 000 ft Flughöhe'], ['Notbelüftung', 'Stauluft über die Rückenflosse']],
-  parts: ['Klimapaket 1', 'Klimapaket 2', 'Wärmetauscher', 'Verteilkanäle', 'Auslassventil', 'Stauluft-Einlass']
+  id: 'klima', name: 'Air conditioning and pressurisation', short: 'Air conditioning', cat: 'Systems', ata: '21', color: 0x56c2f0, recv: true, anchor: [25.8, 0.1, -1.1],
+  text: 'Two air conditioning packs in the tail cool the bleed air, each with an air cycle machine (compressor and turbine on one shaft) and a shared dual heat exchanger. The conditioned air flows forward via ducts at the cabin ceiling, about a quarter into the cockpit and three quarters into the cabin. An outflow valve on the aft pressure bulkhead controls the cabin pressure. Without bleed air in flight, ram air ventilates via an inlet in the dorsal fin.',
+  facts: [['Packs', '2 air cycle machines in the tail'], ['Split', 'approx. 25% cockpit, 75% cabin'], ['Differential pressure', 'max. approx. 5.5 psi'], ['Cabin altitude', 'approx. 8000 ft at 25,000 ft flight altitude'], ['Emergency ventilation', 'Ram air via the dorsal fin']],
+  parts: ['Air conditioning pack 1', 'Air conditioning pack 2', 'Heat exchanger', 'Distribution ducts', 'Outflow valve', 'Ram air inlet']
 });
 (function () {
   const mL = flowMat(c, 'pack', 0x56c2f0), mP = c.m(0x3b8fb5, { metal: 0.5, rough: 0.4 }), mH = c.m(0x8fa7b5, { metal: 0.6, rough: 0.35 });
-  [0.42, -0.42].forEach((z, i) => c.add(rbox(0.9, 0.40, 0.38, 0.08, 25.65, 0.10, z * 0.93), mP, null, 'Klimapaket ' + (i + 1) + ' (Air Cycle Machine)'));
-  c.add(rbox(0.35, 0.44, 0.90, 0.05, 26.6, 0.34, 0), mH, null, 'Doppel-Wärmetauscher');
-  SIDES.forEach(side => c.add(tube([[25.3, 0.15, 0.42 * side], [24.6, 0.75, 0.85 * side], [22.8, 1.08, 0.62 * side], [6.0, 1.08, 0.62 * side], [4.0, 1.0, 0.42 * side], [3.2, 0.86, 0.32 * side]], 0.06, { rs: 8 }), mL, null, 'Verteilkanal Decke'));
-  c.add(cyl(0.13, 0.13, 0.06, 'x', 24.95, -0.35, 0.4, 16), c.m(0xe0e4e8, { metal: 0.7, rough: 0.3 }), null, 'Auslassventil (Outflow Valve)');
-  c.add(rbox(0.55, 0.13, 0.17, 0.03, 23.5, FT(23.5) + 0.20, 0), mH, null, 'Stauluft-Einlass in der Rückenflosse');
+  [0.42, -0.42].forEach((z, i) => c.add(rbox(0.9, 0.40, 0.38, 0.08, 25.65, 0.10, z * 0.93), mP, null, 'Air conditioning pack ' + (i + 1) + ' (Air Cycle Machine)'));
+  c.add(rbox(0.35, 0.44, 0.90, 0.05, 26.6, 0.34, 0), mH, null, 'Dual heat exchanger');
+  SIDES.forEach(side => c.add(tube([[25.3, 0.15, 0.42 * side], [24.6, 0.75, 0.85 * side], [22.8, 1.08, 0.62 * side], [6.0, 1.08, 0.62 * side], [4.0, 1.0, 0.42 * side], [3.2, 0.86, 0.32 * side]], 0.06, { rs: 8 }), mL, null, 'Ceiling distribution duct'));
+  c.add(cyl(0.13, 0.13, 0.06, 'x', 24.95, -0.35, 0.4, 16), c.m(0xe0e4e8, { metal: 0.7, rough: 0.3 }), null, 'Outflow valve');
+  c.add(rbox(0.55, 0.13, 0.17, 0.03, 23.5, FT(23.5) + 0.20, 0), mH, null, 'Ram air inlet in the dorsal fin');
 })();
 
 /* ---------- Eis- und Regenschutz ---------- */
 c = comp({
-  id: 'eisschutz', name: 'Enteisung und Eisschutz', short: 'Enteisung', cat: 'Systeme', ata: '30', color: 0x3a3f46, recv: true, anchor: [13.9, 1.9, 11.0],
-  text: 'Die Dash 8-400 enteist Flügel, Leitwerk und Triebwerkseinläufe mit pneumatischen Gummimatten (Boots), den schwarzen Streifen an den Vorderkanten. Zapfluft bläst ihre Kammern zyklisch auf, angesetztes Eis bricht ab und wird vom Fahrtwind weggetragen; dazwischen saugt Unterdruck die Matten flach an. Die Propellerblätter werden an den Wurzeln elektrisch beheizt, Frontscheiben, Staudrucksonden und Sonden ebenfalls. Ein Eisdetektor warnt, sobald sich Eis bildet.',
-  facts: [['Flügel und Leitwerk', 'pneumatische Boots, zyklisch (Fast/Slow)'], ['Triebwerk', 'Einlauflippen mit Boots, Einlaufklappe gegen Eispartikel'], ['Propeller', 'elektrische Heizmatten'], ['Scheiben und Sonden', 'elektrisch beheizt'], ['Erkennung', 'Eisdetektor'], ['Ref Speeds INCR', 'höhere Mindestgeschwindigkeiten und frühere Stallwarnung bei Vereisung']],
-  parts: ['Flügel-Boots innen', 'Flügel-Boots aussen', 'Höhenleitwerk-Boots', 'Seitenleitwerk-Boot', 'Verteilerventile', 'Eisdetektor']
+  id: 'eisschutz', name: 'De-icing and ice protection', short: 'Anti-ice', cat: 'Systems', ata: '30', color: 0x3a3f46, recv: true, anchor: [13.9, 1.9, 11.0],
+  text: 'The Dash 8-400 de-ices the wing, tail and engine inlets with pneumatic rubber boots, the black strips on the leading edges. Bleed air inflates their chambers in cycles, accreted ice breaks off and is carried away by the airflow; in between, suction holds the boots flat. The propeller blades are heated electrically at the roots, as are the windscreens, pitot probes and other probes. An ice detector warns as soon as ice forms.',
+  facts: [['Wing and tail', 'pneumatic boots, cyclic (fast/slow)'], ['Engine', 'Inlet lips with boots, inlet door against ice particles'], ['Propeller', 'electric heater mats'], ['Windows and probes', 'electrically heated'], ['Detection', 'Ice detector'], ['Ref Speeds INCR', 'higher minimum speeds and earlier stall warning in icing']],
+  parts: ['Inboard wing boots', 'Outboard wing boots', 'Horizontal tail boots', 'Vertical tail boot', 'Distribution valves', 'Ice detector']
 });
 (function () {
   const mk = () => c.m(0x15171a, { metal: 0, rough: 0.6, cc: 0.15 });
@@ -1236,68 +1236,68 @@ c = comp({
     const m = mk(); m.emissive = lin(0x000000); const me = c.add(g, m, null, nm); ANIM.boots.push({ m, ord }); return me;
   };
   SIDES.forEach(side => {
-    bootW(W, 1.45, 3.86, side, 'Flügel-Boot innen', 0); bootW(W, 4.94, 9.6, side, 'Flügel-Boot aussen', 1); bootW(W, 9.6, SR - 0.03, side, 'Flügel-Boot aussen', 1);
-    bootW(HT, 0.30, HT.tip - 0.2, side, 'Höhenleitwerk-Boot', 2);
+    bootW(W, 1.45, 3.86, side, 'Inboard wing boot', 0); bootW(W, 4.94, 9.6, side, 'Outboard wing boot', 1); bootW(W, 9.6, SR - 0.03, side, 'Outboard wing boot', 1);
+    bootW(HT, 0.30, HT.tip - 0.2, side, 'Horizontal tail boot', 2);
   });
   /* Seitenleitwerk: Boot an der Vorderkante */
   const g = gridGeo(stepsBy(1.45, VT.h - 0.3, 0.25), range(0, 1, 14), (h, u) => { const w = 2 * u - 1, f = 0.07 * w * w, ch = VT.ch(h); return [VT.le(h) + f * ch - (f < 0.003 ? 0.006 : 0), VT.base + h, (VT.th * nacaT(f) * ch + 0.006) * Math.sign(w || 1)]; });
-  const m = mk(); c.add(g, m, null, 'Seitenleitwerk-Boot'); ANIM.boots.push({ m, ord: 3 });
-  { const p = fpt(3.3, tOf(3.3, -0.35, 1), 0.03); c.add(rbox(0.10, 0.05, 0.05, 0.02, p[0], p[1], p[2]), c.m(0x707880, { metal: 0.6, rough: 0.4 }), null, 'Eisdetektor'); }
+  const m = mk(); c.add(g, m, null, 'Vertical tail boot'); ANIM.boots.push({ m, ord: 3 });
+  { const p = fpt(3.3, tOf(3.3, -0.35, 1), 0.03); c.add(rbox(0.10, 0.05, 0.05, 0.02, p[0], p[1], p[2]), c.m(0x707880, { metal: 0.6, rough: 0.4 }), null, 'Ice detector'); }
 })();
 
 /* ---------- APU ---------- */
 c = comp({
-  id: 'apu', name: 'Hilfstriebwerk (APU)', short: 'APU', cat: 'Systeme', ata: '49', color: 0x9a7bd8, recv: true, anchor: [30.2, 1.20, 0.5],
-  text: 'Die Dash 8-400 kann im Heckkonus eine kleine Hilfsturbine tragen (Option). Sie liefert am Boden Gleichstrom und Zapfluft für die Klimaanlage, ohne dass ein Triebwerk laufen muss. Ohne APU nutzen viele Betreiber den Hotel-Modus: Das rechte Triebwerk läuft, die Propellerbremse hält den Propeller fest. Die Triebwerke selbst lassen die DC-Starter-Generatoren an, Batterie oder Bodenstrom genügt.',
-  facts: [['Einbau', 'Option, im Heckkonus'], ['Liefert', 'DC-Strom und Zapfluft am Boden'], ['Alternative', 'Hotel-Modus mit Propellerbremse (rechtes Triebwerk)']],
-  parts: ['Gasturbine', 'Generator', 'Lufteinlass', 'Abgasrohr']
+  id: 'apu', name: 'Auxiliary power unit (APU)', short: 'APU', cat: 'Systems', ata: '49', color: 0x9a7bd8, recv: true, anchor: [30.2, 1.20, 0.5],
+  text: 'The Dash 8-400 can carry a small auxiliary turbine in the tail cone (option). On the ground it supplies DC power and bleed air for the air conditioning without an engine having to run. Without an APU many operators use hotel mode: the right engine runs while the propeller brake holds the propeller. The engines themselves are started by the DC starter-generators; battery or ground power is enough.',
+  facts: [['Installation', 'Option, in the tail cone'], ['Supplies', 'DC power and bleed air on the ground'], ['Alternative', 'Hotel mode with propeller brake (right engine)']],
+  parts: ['Gas turbine', 'Generator', 'Air inlet', 'Exhaust pipe']
 });
 (function () {
   const m = c.m(0x9a7bd8, { metal: 0.5, rough: 0.4 }), mx = c.m(0x50555b, { metal: 0.7, rough: 0.4 });
-  c.add(cyl(0.16, 0.19, 0.7, 'x', 29.75, 0.80, 0, 20), m, null, 'Gasturbine');
+  c.add(cyl(0.16, 0.19, 0.7, 'x', 29.75, 0.80, 0, 20), m, null, 'Gas turbine');
   c.add(cyl(0.11, 0.11, 0.36, 'x', 29.2, 0.77, 0, 14), c.m(0xf5e04a, { metal: 0.5, rough: 0.4 }), null, 'Generator');
-  c.add(tube([[30.1, 0.82, 0], [30.7, 0.84, 0], [FLEN + 0.09, sec(FLEN).yc, 0]], 0.05, { rs: 10 }), mx, null, 'Abgasrohr');
-  c.add(tube([[29.6, 0.87, 0.05], [29.7, 0.97, 0.20]], 0.06, { rs: 10 }), mx, null, 'Lufteinlass');
+  c.add(tube([[30.1, 0.82, 0], [30.7, 0.84, 0], [FLEN + 0.09, sec(FLEN).yc, 0]], 0.05, { rs: 10 }), mx, null, 'Exhaust pipe');
+  c.add(tube([[29.6, 0.87, 0.05], [29.7, 0.97, 0.20]], 0.06, { rs: 10 }), mx, null, 'Air inlet');
 })();
 
 /* ---------- Avionik, Sonden, Licht ---------- */
 c = comp({
-  id: 'avionik', name: 'Radar, Sonden, Antennen', short: 'Avionik', cat: 'Avionik und Licht', ata: '34', color: 0x7fd3a8, recv: true, anchor: [0.5, -0.45, 0.6],
-  text: 'Im Radom sitzt die Antenne des Wetterradars. Seitlich an der Nase messen Staudrucksonden (Pitot) und statische Anschlüsse den Luftdruck für die Air Data Computer, Anstellwinkelgeber liefern den Winkel für Stallwarnung und Stick Pusher. Auf und unter dem Rumpf sitzen Antennen für Funk (VHF), Transponder, DME, GPS und TCAS. Die Avionik Thales/Collins-Glascockpit zeigt alles auf fünf grossen Bildschirmen.',
-  facts: [['Radar', 'Wetterradar im Radom'], ['Luftdaten', '2 ADC + Standby, beheizte Pitotrohre'], ['Stallschutz', 'Stick Shaker und Stick Pusher'], ['Bildschirme', '5 LCD (2 PFD, 2 MFD, ED)']],
-  parts: ['Radarantenne', 'Pitotrohre', 'Anstellwinkelgeber', 'VHF-Antennen', 'Transponder/TCAS-Antennen', 'GPS-Antenne']
+  id: 'avionik', name: 'Radar, probes, antennas', short: 'Avionics', cat: 'Avionics and lights', ata: '34', color: 0x7fd3a8, recv: true, anchor: [0.5, -0.45, 0.6],
+  text: 'The weather radar antenna sits in the radome. On the side of the nose, pitot probes and static ports measure the air pressure for the air data computers, and angle-of-attack vanes provide the angle for the stall warning and stick pusher. On top of and under the fuselage there are antennas for radio (VHF), transponder, DME, GPS and TCAS. The Thales/Collins glass cockpit avionics show everything on five large displays.',
+  facts: [['Radar', 'Weather radar in the radome'], ['Air data', '2 ADCs + standby, heated pitot probes'], ['Stall protection', 'Stick shaker and stick pusher'], ['Screens', '5 LCD (2 PFD, 2 MFD, ED)']],
+  parts: ['Radar antenna', 'Pitot probes', 'Angle-of-attack sensors', 'VHF antennas', 'Transponder/TCAS antennas', 'GPS antenna']
 });
 (function () {
   const m = c.m(0x7fd3a8, { metal: 0.5, rough: 0.4 }), mm = c.m(0xc8ced4, { metal: 0.9, rough: 0.2 }), ma = c.m(0xe9ecef, paint());
   const dish = new T.CircleGeometry(0.27, 32); dish.rotateY(-PI / 2 + 0.0); dish.translate(0.66, -0.70, 0);
-  c.add(dish, m, null, 'Radarantenne'); c.add(rbox(0.22, 0.26, 0.26, 0.05, 0.84, -0.70, 0), c.m(0x5a6068, { metal: 0.6, rough: 0.4 }), null, 'Radarantrieb');
+  c.add(dish, m, null, 'Radar antenna'); c.add(rbox(0.22, 0.26, 0.26, 0.05, 0.84, -0.70, 0), c.m(0x5a6068, { metal: 0.6, rough: 0.4 }), null, 'Radar drive');
   SIDES.forEach(side => {
     const p = fpt(1.55, tOf(1.55, -0.62, side)), q = fpt(2.3, tOf(2.3, -0.25, side));
-    c.add(rod(V(p[0], p[1], p[2]), V(p[0] - 0.12, p[1], p[2] + 0.18 * side), 0.012, 6), mm, null, 'Pitotrohr');
-    c.add(cyl(0.032, 0.032, 0.012, 'z', q[0], q[1], q[2] + 0.004 * side, 14), mm, null, 'Anstellwinkelgeber'); c.add(box(0.075, 0.012, 0.035, q[0] + 0.03, q[1], q[2] + 0.024 * side), mm, null, 'Anstellwinkelgeber');
+    c.add(rod(V(p[0], p[1], p[2]), V(p[0] - 0.12, p[1], p[2] + 0.18 * side), 0.012, 6), mm, null, 'Pitot probe');
+    c.add(cyl(0.032, 0.032, 0.012, 'z', q[0], q[1], q[2] + 0.004 * side, 14), mm, null, 'Angle-of-attack sensors'); c.add(box(0.075, 0.012, 0.035, q[0] + 0.03, q[1], q[2] + 0.024 * side), mm, null, 'Angle-of-attack sensors');
   });
   /* Blattantennen: flache, nach hinten geneigte Finnen oben und unten am Rumpf */
   [[6.6, 1], [9.2, 1], [11.4, 1], [5.6, -1], [10.2, -1], [19.4, -1]].forEach(a => {
     const y = a[1] > 0 ? FT(a[0]) : FB(a[0]), g = new T.CylinderGeometry(0.035, 0.085, 0.22, 10); g.scale(1, a[1], 0.14); g.rotateZ(-0.42 * a[1]);
-    c.add(place(g, a[0] + 0.03, y + a[1] * 0.10, 0), ma, null, 'Antenne');
+    c.add(place(g, a[0] + 0.03, y + a[1] * 0.10, 0), ma, null, 'Antenna');
   });
-  c.add(rbox(0.25, 0.03, 0.15, 0.015, 8.0, FT(8.0) + 0.01, 0), ma, null, 'GPS-Antenne');
+  c.add(rbox(0.25, 0.03, 0.15, 0.015, 8.0, FT(8.0) + 0.01, 0), ma, null, 'GPS antenna');
 })();
 c = comp({
-  id: 'licht', label: false, name: 'Aussenbeleuchtung', short: 'Licht', cat: 'Avionik und Licht', ata: '33', color: 0xff4040, recv: true, anchor: [14.9, 2.1, 0.3],
-  text: 'Rote Anti-Collision-Blitzer (Beacon) oben und unten am Rumpf, weisse Blitzlichter an den Flügelspitzen und am Heck, Positionslichter links rot, rechts grün, hinten weiss. Landescheinwerfer sitzen in der Flügelvorderkante ausserhalb der Gondeln, Taxi- und Abrollscheinwerfer am Bugfahrwerk, Eisscheinwerfer beleuchten die Flügelvorderkante.',
-  facts: [['Beacon', 'oben und unten, rot'], ['Strobe', 'Flügelspitzen und Heck, weiss'], ['Landelicht', 'Flügelvorderkante ausserhalb der Gondeln'], ['Eisscheinwerfer', 'beleuchten die Boots']],
-  parts: ['Beacon oben', 'Beacon unten', 'Strobes', 'Landescheinwerfer', 'Eisscheinwerfer']
+  id: 'licht', label: false, name: 'Exterior lighting', short: 'Lights', cat: 'Avionics and lights', ata: '33', color: 0xff4040, recv: true, anchor: [14.9, 2.1, 0.3],
+  text: 'Red anti-collision lights (beacon) on the top and bottom of the fuselage, white strobe lights at the wingtips and tail, navigation lights red left, green right, white aft. Landing lights sit in the wing leading edge outboard of the nacelles, taxi and runway turnoff lights on the nose gear, and ice lights illuminate the wing leading edge.',
+  facts: [['Beacon', 'top and bottom, red'], ['Strobe', 'Wing tips and tail, white'], ['Landing light', 'Wing leading edge outboard of the nacelles'], ['Ice lights', 'illuminate the boots']],
+  parts: ['Beacon top', 'Beacon bottom', 'Strobes', 'Landing lights', 'Ice lights']
 });
 const LIGHTS = [];
 (function () {
   const lm = (col, nm, g) => { const m = c.m(col, { glow: col, gi: 0, rough: 0.3 }); c.add(g, m, null, nm); LIGHTS.push({ m, col, nm }); return m; };
-  lm(0xff2a20, 'Beacon oben', sph(0.055, 14.9, 1.825, 0, 1.6, 0.8, 1));
-  lm(0xff2a20, 'Beacon unten', sph(0.055, 15.0, FB(15.0) - 0.02, 0, 1.6, 0.8, 1));
+  lm(0xff2a20, 'Beacon top', sph(0.055, 14.9, 1.825, 0, 1.6, 0.8, 1));
+  lm(0xff2a20, 'Beacon bottom', sph(0.055, 15.0, FB(15.0) - 0.02, 0, 1.6, 0.8, 1));
   SIDES.forEach(side => lm(0xffffff, 'Strobe', sph(0.04, W.le(SR) + W.ch(SR) - 0.10, W.y(ST) + 0.02, (ST - 0.06) * side, 1.2, 0.8, 0.8)));
-  lm(0xffffff, 'Strobe Heck', sph(0.04, LEN - 0.03, HT.y(0), 0, 1, 1, 1));
-  SIDES.forEach(side => lm(0xfff4d8, 'Landescheinwerfer', sph(0.07, W.le(5.35) + 0.012, W.y(5.35) - 0.035, 5.35 * side, 0.4, 0.8, 1.6)));
-  SIDES.forEach(side => lm(0xe8f4ff, 'Eisscheinwerfer', sph(0.035, XP + 0.95, YP + 0.45, (ZN - 0.485) * side, 0.6, 1, 0.5)));
+  lm(0xffffff, 'Strobe tail', sph(0.04, LEN - 0.03, HT.y(0), 0, 1, 1, 1));
+  SIDES.forEach(side => lm(0xfff4d8, 'Landing lights', sph(0.07, W.le(5.35) + 0.012, W.y(5.35) - 0.035, 5.35 * side, 0.4, 0.8, 1.6)));
+  SIDES.forEach(side => lm(0xe8f4ff, 'Ice lights', sph(0.035, XP + 0.95, YP + 0.45, (ZN - 0.485) * side, 0.6, 1, 0.5)));
 })();
 /* ====================== COCKPIT UND KABINE ====================== */
 /* ---------- Bildschirme als Canvas: PFD, MFD, ED ---------- */
@@ -1370,20 +1370,20 @@ function drawMFD(d, kind, st) {
   d.t.needsUpdate = true;
 }
 c = comp({
-  id: 'cockpit', label: false, name: 'Cockpit', short: 'Cockpit', cat: 'Kabine und Cockpit', ata: '31', color: 0x7f8a96, recv: false, anchor: [2.6, 0.7, 0.7],
-  text: 'Zwei-Mann-Cockpit mit fünf grossen Flüssigkristall-Bildschirmen: links und rechts je ein PFD (Fluglage, Fahrt, Höhe) und ein MFD (Navigation oder Systemseiten), in der Mitte das Engine Display mit Drehmoment, Propellerdrehzahl NP, Gasgenerator-Drehzahl NH und Turbinentemperatur ITT. Auf dem Mittelsockel stehen je zwei Leistungshebel (Power Lever) und Zustandshebel (Condition Lever), dazu der Klappenhebel. Gesteuert wird mit klassischen Steuerhörnern und Pedalen.',
-  facts: [['Bildschirme', '5 LCD: PFD, MFD, ED, MFD, PFD'], ['Power Lever', 'Reverse, Disc, Flight Idle bis Max'], ['Condition Lever', 'Fuel Off, Start & Feather, Min 850, Max 1020'], ['Steuerung', 'Steuerhorn und Pedale, Seilzüge'], ['HUD', 'optional (HGS)']],
-  parts: ['Instrumentenbrett', 'Blendschutz', 'Mittelsockel mit Hebeln', 'Steuerhörner', 'Pilotensitze', 'Overhead Panel']
+  id: 'cockpit', label: false, name: 'Cockpit', short: 'Cockpit', cat: 'Cabin and cockpit', ata: '31', color: 0x7f8a96, recv: false, anchor: [2.6, 0.7, 0.7],
+  text: 'Two-crew cockpit with five large liquid crystal displays: left and right a PFD (attitude, speed, altitude) and an MFD (navigation or system pages) each, and in the middle the engine display with torque, propeller speed NP, gas generator speed NH and turbine temperature ITT. On the centre pedestal are two power levers and two condition levers, plus the flap lever. It is controlled with classic control wheels and pedals.',
+  facts: [['Screens', '5 LCD: PFD, MFD, ED, MFD, PFD'], ['Power Lever', 'Reverse, disc, flight idle to max'], ['Condition Lever', 'Fuel Off, Start & Feather, Min 850, Max 1020'], ['Controls', 'Control wheel and pedals, cables'], ['HUD', 'optional (HGS)']],
+  parts: ['Instrument panel', 'Glareshield', 'Centre pedestal with levers', 'Control columns', 'Pilot seats', 'Overhead Panel']
 });
 const COCK = {};
 const CKX = 0.30, CKY = 0.045;                                    // das ganze Cockpit sitzt 0,30 m weiter hinten als in der ersten Fassung (Scheiben nach Foto)
 const FLC = -0.58;                                   // Cockpitboden (Augenhöhe der Piloten ca. 0,62)
 (function () {
   const mP = c.m(0x3a4048, { metal: 0.2, rough: 0.7 }), mD = c.m(0x22262b, { metal: 0.2, rough: 0.6 }), mF = c.m(0x2b3036, { metal: 0.1, rough: 0.9 }), mS = c.m(0x2c3a4e, { metal: 0.1, rough: 0.8 });
-  c.add(gridGeo(stepsBy(1.70, 3.75, 0.41), [-1, 1], (x, v) => [x, FLC, v * (halfW(x + CKX, FLC + CKY) - 0.02)]), mF, null, 'Cockpitboden');
+  c.add(gridGeo(stepsBy(1.70, 3.75, 0.41), [-1, 1], (x, v) => [x, FLC, v * (halfW(x + CKX, FLC + CKY) - 0.02)]), mF, null, 'Cockpit floor');
   /* Instrumentenbrett mit fünf Bildschirmen, darüber der Blendschutz knapp unter der Scheibenunterkante */
-  c.add(rbox(0.06, 0.60, 1.52, 0.02, 2.13, 0.03, 0), mP, null, 'Instrumentenbrett');
-  c.add(gridGeo(stepsBy(1.74, 2.22, 0.048), [-1, 1], (x, v) => [x, 0.345 - (2.22 - x) * 0.10, v * Math.min(0.80, Math.max(0.05, halfW(x + CKX, CKY + 0.345 - (2.22 - x) * 0.10) - 0.05))]), mD, null, 'Blendschutz');
+  c.add(rbox(0.06, 0.60, 1.52, 0.02, 2.13, 0.03, 0), mP, null, 'Instrument panel');
+  c.add(gridGeo(stepsBy(1.74, 2.22, 0.048), [-1, 1], (x, v) => [x, 0.345 - (2.22 - x) * 0.10, v * Math.min(0.80, Math.max(0.05, halfW(x + CKX, CKY + 0.345 - (2.22 - x) * 0.10) - 0.05))]), mD, null, 'Glareshield');
   [['pfd1', 0.58], ['mfd1', 0.30], ['ed', 0], ['mfd2', -0.30], ['pfd2', -0.58]].forEach(a => {
     const m = new T.MeshBasicMaterial({ map: DU[a[0]].t, toneMapped: false }); c.mats.push(m);
     const g = new T.PlaneGeometry(0.21, 0.26); g.rotateY(PI / 2); g.translate(2.165, 0.06, a[1]);
@@ -1414,7 +1414,7 @@ const FLC = -0.58;                                   // Cockpitboden (Augenhöhe
     rr2(pq, PX(0) + 50, 372, 22, 78, 6, '#0b0d0f', '#6f7780', 1.5); pq.fillStyle = '#f2f4f5'; pq.beginPath(); pq.arc(PX(0) + 61, 430, 11, 0, TAU); pq.fill();
     [0, 1, 2].forEach(i => { pq.fillStyle = '#2fe36b'; pq.beginPath(); pq.arc(PX(0) + 84, 384 + i * 24, 5, 0, TAU); pq.fill(); });
     pnl.t.needsUpdate = true; }
-  { const g = new T.PlaneGeometry(1.52, 0.60); g.rotateY(PI / 2); g.translate(2.1625, 0.03, 0); c.add(g, c.m(0xffffff, { map: pnl.t, metal: 0.1, rough: 0.8 }), null, 'Instrumentenbrett'); }
+  { const g = new T.PlaneGeometry(1.52, 0.60); g.rotateY(PI / 2); g.translate(2.1625, 0.03, 0); c.add(g, c.m(0xffffff, { map: pnl.t, metal: 0.1, rough: 0.8 }), null, 'Instrument panel'); }
   const ped = duCanvas(640, 272), dq = ped.q, QX = x => (x - 2.18) * K, QZ = z => (0.17 - z) * K;
   { dq.fillStyle = '#2b3036'; dq.fillRect(0, 0, 640, 272); rr2(dq, 4, 4, 632, 264, 8, null, '#5a626b', 2);
     [0.07, -0.07].forEach(z => rr2(dq, QX(2.40), QZ(z) - 7, 0.22 * K, 14, 6, '#08090a', '#70777f', 1.5));
@@ -1424,8 +1424,8 @@ const FLC = -0.58;                                   // Cockpitboden (Augenhöhe
     [[2.82, 0.085], [2.82, -0.085], [2.91, 0.085], [2.91, -0.085]].forEach(p => { rr2(dq, QX(p[0]) - 30, QZ(p[1]) - 50, 60, 100, 4, '#1b1e22', '#666e77', 1.5); rr2(dq, QX(p[0]) - 22, QZ(p[1]) - 40, 44, 22, 2, '#06110a'); dq.fillStyle = '#39e07a'; dq.fillRect(QX(p[0]) - 16, QZ(p[1]) - 33, 32, 3); dq.fillRect(QX(p[0]) - 16, QZ(p[1]) - 26, 22, 3); knob(dq, QX(p[0]), QZ(p[1]) + 18, 10); });
     ped.t.needsUpdate = true; }
   /* Mittelsockel mit Power und Condition Levers */
-  c.add(rbox(0.80, 0.36, 0.34, 0.03, 2.58, FLC + 0.20, 0), mP, null, 'Mittelsockel');
-  { const g = new T.PlaneGeometry(0.80, 0.34); g.rotateX(-PI / 2); g.translate(2.58, FLC + 0.3815, 0); c.add(g, c.m(0xffffff, { map: ped.t, metal: 0.1, rough: 0.8 }), null, 'Mittelsockel'); }
+  c.add(rbox(0.80, 0.36, 0.34, 0.03, 2.58, FLC + 0.20, 0), mP, null, 'Centre pedestal');
+  { const g = new T.PlaneGeometry(0.80, 0.34); g.rotateX(-PI / 2); g.translate(2.58, FLC + 0.3815, 0); c.add(g, c.m(0xffffff, { map: ped.t, metal: 0.1, rough: 0.8 }), null, 'Centre pedestal'); }
   COCK.pl = []; COCK.cl = [];
   [0.07, -0.07].forEach((z, i) => {
     const g = new T.Group(); g.position.set(2.50, FLC + 0.38, z); c.g.add(g);
@@ -1435,18 +1435,18 @@ const FLC = -0.58;                                   // Cockpitboden (Augenhöhe
     c.add(rod(V(0, 0, 0), V(0, 0.16, 0), 0.007, 6), c.m(0xcfd4d8, { metal: 0.8, rough: 0.3 }), h, 'Condition Lever ' + (i + 1));
     c.add(rbox(0.035, 0.035, 0.05, 0.01, 0, 0.17, 0), c.m(0x8a8f94, { rough: 0.5 }), h, 'Condition Lever ' + (i + 1)); COCK.cl.push(h);
   });
-  c.add(rbox(0.04, 0.03, 0.04, 0.01, 2.62, FLC + 0.56, -0.15), c.m(0xe8e8e8, { rough: 0.5 }), null, 'Klappenhebel');
+  c.add(rbox(0.04, 0.03, 0.04, 0.01, 2.62, FLC + 0.56, -0.15), c.m(0xe8e8e8, { rough: 0.5 }), null, 'Flap lever');
   /* Steuerhörner und Sitze */
   COCK.yoke = [];
   SIDES.forEach(side => {
     const z = 0.46 * side, g = new T.Group(); g.position.set(2.50, FLC, z); c.g.add(g);
-    c.add(rod(V(0, 0, 0), V(-0.05, 0.56, 0), 0.025, 8), mD, g, 'Steuersäule');
+    c.add(rod(V(0, 0, 0), V(-0.05, 0.56, 0), 0.025, 8), mD, g, 'Control column');
     const y = new T.Group(); y.position.set(-0.07, 0.62, 0); g.add(y);
-    c.add(rbox(0.04, 0.05, 0.30, 0.02, 0, 0, 0), mD, y, 'Steuerhorn'); SIDES.forEach(k => c.add(rbox(0.04, 0.12, 0.04, 0.02, 0, 0.04, 0.15 * k), mD, y, 'Steuerhorn'));
+    c.add(rbox(0.04, 0.05, 0.30, 0.02, 0, 0, 0), mD, y, 'Control wheel'); SIDES.forEach(k => c.add(rbox(0.04, 0.12, 0.04, 0.02, 0, 0.04, 0.15 * k), mD, y, 'Control wheel'));
     COCK.yoke.push({ g, y });
-    c.add(rbox(0.48, 0.12, 0.48, 0.05, 2.98, FLC + 0.40, z), mS, null, 'Pilotensitz');
-    c.add(rbox(0.12, 0.72, 0.46, 0.05, 3.24, FLC + 0.80, z), mS, null, 'Pilotensitz');
-    c.add(rbox(0.28, 0.06, 0.18, 0.02, 2.26, FLC + 0.16, z), mD, null, 'Pedale');
+    c.add(rbox(0.48, 0.12, 0.48, 0.05, 2.98, FLC + 0.40, z), mS, null, 'Pilot seat');
+    c.add(rbox(0.12, 0.72, 0.46, 0.05, 3.24, FLC + 0.80, z), mS, null, 'Pilot seat');
+    c.add(rbox(0.28, 0.06, 0.18, 0.02, 2.26, FLC + 0.16, z), mD, null, 'Pedals');
   });
   const ovh = duCanvas(512, 512), oq = ovh.q;
   { oq.fillStyle = '#2c3137'; oq.fillRect(0, 0, 512, 512);
@@ -1454,44 +1454,44 @@ const FLC = -0.58;                                   // Cockpitboden (Augenhöhe
       for (let i = 0; i < 4; i++) { const sx = x + 16 + i * 27, lit = (r * 7 + k * 3 + i) % 5 === 0; rr2(oq, sx - 8, y + 14, 16, 14, 2, lit ? '#2fbf62' : '#11151a', '#6f7780', 1); rr2(oq, sx - 4, y + 44, 8, 26, 3, '#d7dbdf'); oq.fillStyle = '#0d0f11'; oq.beginPath(); oq.arc(sx, y + 70, 7, 0, TAU); oq.fill(); } }
     ovh.t.needsUpdate = true; }
   c.add(gridGeo(range(2.62, 3.45, 4), range(-1, 1, 6), (x, v) => { const y = FT(x + CKX) - 0.12 - CKY; return [x, y, v * Math.min(0.40, halfW(x + CKX, y + CKY) - 0.1)]; }, { uv: (x, v) => [(1 - v) / 2, (x - 2.62) / 0.83] }), c.m(0xffffff, { map: ovh.t, metal: 0.1, rough: 0.8 }), null, 'Overhead Panel');
-  c.add(gridGeo(range(FLC, FT(3.76 + CKX) - 0.05 - CKY, 12), [-1, 1], (y, v) => [3.76, y, v * Math.max(0.02, halfW(3.76 + CKX, y + CKY) - 0.04)]), c.m(0x6b737b, { metal: 0.1, rough: 0.8 }), null, 'Cockpitrückwand mit Tür');
+  c.add(gridGeo(range(FLC, FT(3.76 + CKX) - 0.05 - CKY, 12), [-1, 1], (y, v) => [3.76, y, v * Math.max(0.02, halfW(3.76 + CKX, y + CKY) - 0.04)]), c.m(0x6b737b, { metal: 0.1, rough: 0.8 }), null, 'Cockpit rear wall with door');
   c.g.position.x = CKX; c.g.position.y = CKY;
 })();
 
 c = comp({
-  id: 'kabine', label: false, name: 'Kabine', short: 'Kabine', cat: 'Kabine und Cockpit', ata: '25', color: 0x3c5a8a, recv: false, anchor: [12.0, 0.2, 0.6],
-  text: 'Die Kabine bietet in der Standardausstattung 78 bis 82 Sitze, vier pro Reihe (2 + 2) mit einem Mittelgang, bis 90 Sitze in enger Bestuhlung. Über den Sitzen liegen Gepäckfächer, vorn und hinten Bordküche und Toilette. Die Passagiere steigen über die Treppen in der vorderen und hinteren linken Tür ein. Weil der Flügel oben liegt, haben alle Fenstersitze freie Sicht nach unten, ausser hinter den Propellern.',
-  facts: [['Sitze', '78 bis 82 (max. 90), 2 + 2'], ['Sitzabstand', 'ca. 30 Zoll (76 cm)'], ['Gepäckfächer', 'ca. 4,05 m³'], ['Notausgänge', 'Türen vorn und hinten, Notausstiege']],
-  parts: ['Sitze', 'Gepäckfächer', 'Kabinenboden', 'Bordküche', 'Toilette']
+  id: 'kabine', label: false, name: 'Cabin', short: 'Cabin', cat: 'Cabin and cockpit', ata: '25', color: 0x3c5a8a, recv: false, anchor: [12.0, 0.2, 0.6],
+  text: 'In the standard layout the cabin offers 78 to 82 seats, four per row (2 + 2) with a centre aisle, up to 90 seats in high-density seating. Above the seats are overhead bins, at the front and rear galley and lavatory. Passengers board via the stairs in the forward and aft left doors. Because the wing is on top, all window seats have a clear view downwards, except behind the propellers.',
+  facts: [['Seats', '78 to 82 (max. 90), 2 + 2'], ['Seat pitch', 'approx. 30 inches (76 cm)'], ['Overhead bins', 'approx. 4.05 m³'], ['Emergency exits', 'Doors forward and aft, emergency exits']],
+  parts: ['Seats', 'Overhead bins', 'Cabin floor', 'Galley', 'Toilette']
 });
 (function () {
   const seats = [], mS = c.m(0xffffff, { metal: 0.05, rough: 0.8, vc: true }), mF = c.m(0x4a5560, { metal: 0.05, rough: 0.95 }), mB = c.m(0xe9e7e2, { metal: 0.05, rough: 0.7 });
-  c.add(gridGeo(stepsBy(4.08, 23.0, 0.5), [-1, 1], (x, v) => [x, FLOOR, v * (halfW(x, FLOOR) - 0.02)]), mF, null, 'Kabinenboden');
+  c.add(gridGeo(stepsBy(4.08, 23.0, 0.5), [-1, 1], (x, v) => [x, FLOOR, v * (halfW(x, FLOOR) - 0.02)]), mF, null, 'Cabin floor');
   const seat = (x, z) => [tint(rbox(0.46, 0.10, 0.44, 0.04, x, FLOOR + 0.42, z), '#1e3a6e'), tint(rbox(0.10, 0.62, 0.44, 0.04, x + 0.23, FLOOR + 0.78, z), '#1e3a6e'), tint(rbox(0.06, 0.10, 0.40, 0.02, x + 0.24, FLOOR + 1.06, z), '#0868e2'), tint(box(0.36, 0.36, 0.05, x + 0.02, FLOOR + 0.2, z), '#3a3f45')];
   for (let i = 0; i < 20; i++) { const x = 6.02 + i * 0.775; [0.80, 0.33, -0.33, -0.80].forEach(z => seats.push(...seat(x, z))); }
-  c.add(merge(seats), mS, null, 'Passagiersitze');
+  c.add(merge(seats), mS, null, 'Passenger seats');
   SIDES.forEach(side => {
     const g = gridGeo(stepsBy(5.8, 21.3, 0.5), range(0, 1, 5), (x, v) => { const y = lerp(0.72, 1.04, v), w = halfW(x, y) - 0.04; return [x, y, side * lerp(w - 0.05, w - 0.46 + v * 0.2, Math.sin(v * PI / 2) * 0.6 + 0.4)]; }, { flip: side < 0 });
-    c.add(g, mB, null, 'Gepäckfächer');
+    c.add(g, mB, null, 'Overhead bins');
   });
-  c.add(rbox(0.6, 1.58, 0.50, 0.04, 22.58, FLOOR + 0.80, -0.52), mB, null, 'Bordküche');
+  c.add(rbox(0.6, 1.58, 0.50, 0.04, 22.58, FLOOR + 0.80, -0.52), mB, null, 'Galley');
   c.add(rbox(0.6, 1.58, 0.50, 0.04, 22.58, FLOOR + 0.80, 0.52), mB, null, 'Toilette');
 })();
 c = comp({
-  id: 'fracht', label: false, name: 'Gepäckräume', short: 'Gepäck', cat: 'Kabine und Cockpit', ata: '25', color: 0xb98a4a, recv: false, anchor: [23.9, 0.0, 1.0],
-  text: 'Die Dash 8-400 hat keinen Unterflur-Frachtraum wie ein Jet, weil der Kabinenboden niedrig liegt. Gepäck und Fracht kommen in ein vorderes Abteil hinter dem Cockpit (Tür rechts) und in ein grosses hinteres Abteil hinter der Kabine (Tür links), beide in der Druckkabine.',
-  facts: [['Volumen', 'bis ca. 11,6 m³'], ['Zuladung', 'bis ca. 1724 kg'], ['Lage', 'vorn rechts und hinten links, im Druckrumpf']],
-  parts: ['Vorderes Gepäckabteil', 'Hinteres Gepäckabteil', 'Frachtnetze']
+  id: 'fracht', label: false, name: 'Baggage compartments', short: 'Baggage', cat: 'Cabin and cockpit', ata: '25', color: 0xb98a4a, recv: false, anchor: [23.9, 0.0, 1.0],
+  text: 'The Dash 8-400 has no underfloor cargo hold like a jet, because the cabin floor is low. Baggage and cargo go into a forward compartment behind the cockpit (door on the right) and a large aft compartment behind the cabin (door on the left), both in the pressure cabin.',
+  facts: [['Volumen', 'up to approx. 11.6 m³'], ['Payload', 'up to approx. 1724 kg'], ['Position', 'forward right and aft left, in the pressurised fuselage']],
+  parts: ['Forward baggage compartment', 'Aft baggage compartment', 'Cargo nets']
 });
 (function () {
   const m = c.m(0xb98a4a, { metal: 0, rough: 0.9, op: 0.45 });
-  c.add(rbox(1.10, 1.40, 0.74, 0.05, 4.99, FLOOR + 0.74, -0.62), m, null, 'Vorderes Gepäckabteil');
-  c.add(rbox(1.50, 1.20, 1.26, 0.08, 23.95, 0.32, 0), m, null, 'Hinteres Gepäckabteil');
+  c.add(rbox(1.10, 1.40, 0.74, 0.05, 4.99, FLOOR + 0.74, -0.62), m, null, 'Forward baggage compartment');
+  c.add(rbox(1.50, 1.20, 1.26, 0.08, 23.95, 0.32, 0), m, null, 'Aft baggage compartment');
 })();
 c = comp({
-  id: 'tueren', name: 'Türen und Treppe', short: 'Türen', cat: 'Kabine und Cockpit', ata: '52', color: 0xc9d1d9, recv: true, cast: true, anchor: [4.4, 0.3, 1.5],
-  text: 'Die vordere linke Tür ist die Passagiertür mit eingebauter Treppe: Sie klappt um ihre Unterkante nach unten auf, die Stufen und Handläufe sitzen auf der Innenseite. Weil der Rumpf so tief liegt, reicht sie bis fast auf das Vorfeld. Hinten links liegt eine zweite Passagiertür, rechts gegenüber die Servicetür; beide schwenken nach aussen vorn. Rechts vorn liegen die Gepäcktür gleich hinter dem Cockpit und dahinter der Notausstieg mit Fenster, hinten links die Tür des grossen Gepäckabteils. Alle Türen sind Teil der Druckkabine und werden vor dem Start auf Verriegelung überwacht.',
-  facts: [['Passagiertüren', 'vorn links mit Treppe, hinten links'], ['Gepäcktüren', 'vorn rechts, hinten links'], ['Notausstieg', 'vorn rechts'], ['Servicetür', 'hinten rechts'], ['Schwellenhöhe', 'ca. 1,2 m über dem Vorfeld']],
+  id: 'tueren', name: 'Doors and stairs', short: 'Doors', cat: 'Cabin and cockpit', ata: '52', color: 0xc9d1d9, recv: true, cast: true, anchor: [4.4, 0.3, 1.5],
+  text: 'The forward left door is the passenger door with built-in stairs: it hinges down about its lower edge, with the steps and handrails on the inside. Because the fuselage sits so low, it reaches almost to the apron. At the rear left is a second passenger door, opposite on the right the service door; both swing outwards and forwards. At the front right are the baggage door just behind the cockpit and behind it the emergency exit with a window, at the rear left the door of the large baggage compartment. All doors are part of the pressure cabin and are monitored for locking before take-off.',
+  facts: [['Passenger doors', 'forward left with stairs, aft left'], ['Baggage doors', 'forward right, aft left'], ['Emergency exit', 'forward right'], ['Service door', 'aft right'], ['Sill height', 'approx. 1.2 m above the apron']],
   parts: DOORS.map(d => d.nm)
 });
 (function () {
@@ -1518,7 +1518,7 @@ c = comp({
         [0.12, 0.50, 0.90].forEach(f => { const b = open(f); b.x = xr; const t = b.clone().add(V(0, 0.85, 0)); rails.push(rod(b, t, 0.013, 6)); });
       });
       const axv = V(1, 0, 0);
-      [[merge(parts), mSt, 'Treppenstufen'], [merge(edges), mEdge, 'Stufenkante'], [merge(rails), mRail, 'Handlauf']].forEach(q => c.add(unrot(q[0], A, axv, ang), q[1], p.inner, q[2]));
+      [[merge(parts), mSt, 'Stair steps'], [merge(edges), mEdge, 'Step edge'], [merge(rails), mRail, 'Handrail']].forEach(q => c.add(unrot(q[0], A, axv, ang), q[1], p.inner, q[2]));
       ANIM.doors.push({ p, kind: 'stair', side, ang });
     } else {
       /* Schwenktür: um die vordere Kante nach aussen */
@@ -1533,7 +1533,7 @@ c = comp({
 let dirty = true;
 const S = { sel: null, hit: '', cut: 'aus', labels: true, preset: 'aussen', view: 'home', inside: false, mode: 'model', doc: null, flow: true };
 /* Zustand: Fahrwerk 0 = aus, 1 = eingefahren; Klappen in Grad; Hebel: pl -1 (Reverse) .. 0 (DISC) .. 0,25 (Flight Idle) .. 1 (Max) */
-const A = { gear: 0, gearT: 0, flap: 0, flapT: 0, door: 1, doorT: 1, roll: 0, pitch: 0, yaw: 0, gs: 0, gsT: 0, pl: 0, cl: 0, tas: 0, alt: 0, air: false,
+const A = { gear: 0, gearT: 0, flap: 0, flapT: 0, door: 0, doorT: 0, roll: 0, pitch: 0, yaw: 0, gs: 0, gsT: 0, pl: 0, cl: 0, tas: 0, alt: 0, air: false,
   ext: false, stby: false, ptuSw: false, deice: false, fuel: 55, light: false, phase: 'park', hdg: 280, fail: false, t: 0 };
 const ENG = [0, 1].map(i => ({ i, on: false, nh: 0, np: 0, beta: 80, tq: 0, itt: 15, ang: 0 }));
 const HY = { h1: false, h2: false, h3: true, ptu: false };
@@ -1580,16 +1580,16 @@ function applyCut() {
 }
 
 /* ---------- Systemliste ---------- */
-const CAT_ORDER = ['Struktur', 'Flugsteuerung', 'Fahrwerk', 'Triebwerke', 'Systeme', 'Kabine und Cockpit', 'Avionik und Licht'];
+const CAT_ORDER = ['Structure', 'Flight controls', 'Landing gear', 'Engines', 'Systems', 'Cabin and cockpit', 'Avionics and lights'];
 const listEl = $('list'), infoEl = $('info');
 const ICON_GHOST = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>';
 CAT_ORDER.forEach(cat => {
   const ids = comps.filter(c => c.cat === cat); if (!ids.length) return;
-  const h = document.createElement('div'); h.className = 'grp-h'; h.innerHTML = '<h3>' + esc(cat) + '</h3><button type="button" data-cat="' + esc(cat) + '">alle ein/aus</button>'; listEl.appendChild(h);
+  const h = document.createElement('div'); h.className = 'grp-h'; h.innerHTML = '<h3>' + esc(cat) + '</h3><button type="button" data-cat="' + esc(cat) + '">all on/off</button>'; listEl.appendChild(h);
   const ul = document.createElement('ul');
   ids.forEach(c => {
     const li = document.createElement('li'); li.className = 'row'; li.dataset.id = c.id;
-    li.innerHTML = '<input type="checkbox" aria-label="' + esc(c.name) + ' anzeigen"><button type="button" class="nm"><i class="sw" style="background:' + hex(c.color) + '"></i><span>' + esc(c.name) + '</span><small>' + esc(c.ata) + '</small></button><button type="button" class="gh" aria-pressed="false" aria-label="' + esc(c.name) + ' durchsichtig" title="Durchsichtig">' + ICON_GHOST + '</button>';
+    li.innerHTML = '<input type="checkbox" aria-label="' + esc(c.name) + ' show"><button type="button" class="nm"><i class="sw" style="background:' + hex(c.color) + '"></i><span>' + esc(c.name) + '</span><small>' + esc(c.ata) + '</small></button><button type="button" class="gh" aria-pressed="false" aria-label="' + esc(c.name) + ' transparent" title="Transparent">' + ICON_GHOST + '</button>';
     ul.appendChild(li); c.row = li; c.chk = li.firstChild; c.ghBtn = li.lastChild;
   });
   listEl.appendChild(ul);
@@ -1611,15 +1611,15 @@ const SYS = ['kraftstoff', 'hyd1', 'hyd2', 'hyd3', 'elektrik', 'zapfluft', 'klim
 const GEARS = ['hauptfahrwerk', 'bugfahrwerk'];
 const EXT = without(ALL, ['struktur', 'triebwerk'].concat(SYS));
 const PRESETS = [
-  { id: 'aussen', name: 'Aussen', vis: EXT, ghost: [], cut: 'aus', view: 'home' },
-  { id: 'roentgen', name: 'Röntgen', vis: without(ALL, ['struktur', 'kabine']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'struktur', name: 'Struktur', vis: SKINS.concat(CTRL, GEARS, ['struktur', 'propeller']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'systeme', name: 'Alle Systeme', vis: SKINS.concat(CTRL, GEARS, SYS, ['propeller', 'triebwerk', 'eisschutz', 'avionik', 'licht']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'hydraulik', name: 'Hydraulik', vis: SKINS.concat(CTRL, GEARS, ['propeller', 'triebwerk', 'hyd1', 'hyd2', 'hyd3']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'kraftstoff', name: 'Kraftstoff', vis: SKINS.concat(['propeller', 'triebwerk', 'kraftstoff']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'luft', name: 'Luft und Enteisung', vis: SKINS.concat(['propeller', 'triebwerk', 'zapfluft', 'klima', 'eisschutz', 'apu']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'kabine', name: 'Kabine', vis: EXT, ghost: [], cut: 'oben', view: 'top' },
-  { id: 'triebwerk', name: 'Triebwerk frei', vis: without(EXT, ['gondel']).concat(['triebwerk']), ghost: [], cut: 'aus', view: 'eng' }
+  { id: 'aussen', name: 'Exterior', vis: EXT, ghost: [], cut: 'aus', view: 'home' },
+  { id: 'roentgen', name: 'X-ray', vis: without(ALL, ['struktur', 'kabine']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'struktur', name: 'Structure', vis: SKINS.concat(CTRL, GEARS, ['struktur', 'propeller']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'systeme', name: 'All systems', vis: SKINS.concat(CTRL, GEARS, SYS, ['propeller', 'triebwerk', 'eisschutz', 'avionik', 'licht']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'hydraulik', name: 'Hydraulics', vis: SKINS.concat(CTRL, GEARS, ['propeller', 'triebwerk', 'hyd1', 'hyd2', 'hyd3']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'kraftstoff', name: 'Fuel', vis: SKINS.concat(['propeller', 'triebwerk', 'kraftstoff']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'luft', name: 'Air and de-icing', vis: SKINS.concat(['propeller', 'triebwerk', 'zapfluft', 'klima', 'eisschutz', 'apu']), ghost: SKINS, cut: 'aus', view: 'home' },
+  { id: 'kabine', name: 'Cabin', vis: EXT, ghost: [], cut: 'oben', view: 'top' },
+  { id: 'triebwerk', name: 'Engine exposed', vis: without(EXT, ['gondel']).concat(['triebwerk']), ghost: [], cut: 'aus', view: 'eng' }
 ];
 const presetEl = $('presets');
 PRESETS.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.dataset.p = p.id; presetEl.appendChild(b); p.btn = b; });
@@ -1689,20 +1689,20 @@ function focusComp(c) {
 }
 
 /* ---------- Infokarte ---------- */
-const INTRO = '<div class="ih"><h2>Bauteil wählen</h2></div><p class="txt" style="margin-top:8px">' + (TOUCH ? 'Ein Tipp' : 'Ein Klick') + ' auf ein Bauteil im Modell oder in der Liste zeigt Aufgabe, Kenndaten und Bestandteile. Oben rechts wechselt der Modus zu den Systemerklärungen nach ATA und zur Turboprop-Flugphysik.</p>';
+const INTRO = '<div class="ih"><h2>Choose a part</h2></div><p class="txt" style="margin-top:8px">' + (TOUCH ? 'A tap' : 'A click') + ' on a part in the model or in the list shows its function, data and components. The tabs Systems and Flight physics lead to the system explanations by ATA and to turboprop flight physics.</p>';
 const FLOWKEY = { kraftstoff: 'fuel', hyd1: 'hyd1', hyd2: 'hyd2', hyd3: 'hyd3', elektrik: 'elec', zapfluft: 'bleed', klima: 'pack', propeller: 'prop', triebwerk: 'prop', eisschutz: 'boots' };
 function renderInfo() {
   const c = S.sel;
   infoEl.hidden = !c && !PHONE.matches;
   if (!c) { infoEl.innerHTML = INTRO; return; }
-  infoEl.innerHTML = '<div class="ih"><h2>' + esc(c.name) + '</h2><button type="button" data-act="close" aria-label="Schliessen" title="Schliessen">✕</button></div>' +
+  infoEl.innerHTML = '<div class="ih"><h2>' + esc(c.name) + '</h2><button type="button" data-act="close" aria-label="Close" title="Close">✕</button></div>' +
     '<p class="meta"><span>ATA ' + esc(c.ata) + '</span><span>' + esc(c.cat) + '</span></p>' +
-    (S.hit ? '<p class="hit">Angeklickt: ' + esc(S.hit) + '</p>' : '') +
+    (S.hit ? '<p class="hit">Clicked: ' + esc(S.hit) + '</p>' : '') +
     (FLOWKEY[c.id] ? '<p class="live" id="liveStat"></p>' : '') + '<p class="txt">' + esc(c.text) + '</p>' +
     (c.facts.length ? '<dl class="facts">' + c.facts.map(f => '<div><dt>' + esc(f[0]) + '</dt><dd>' + esc(f[1]) + '</dd></div>').join('') + '</dl>' : '') +
-    (c.parts.length ? '<h3>Bestandteile</h3><ul class="parts">' + c.parts.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') +
-    '<div class="acts"><button type="button" class="btn" data-act="focus">Heranfahren</button><button type="button" class="btn" data-act="iso">Nur dies zeigen</button>' +
-    '<button type="button" class="btn" data-act="ghost" aria-pressed="' + c.ghost + '">' + (c.ghost ? 'Deckend zeigen' : 'Durchsichtig') + '</button><button type="button" class="btn" data-act="hide">' + (c.vis ? 'Ausblenden' : 'Einblenden') + '</button></div>';
+    (c.parts.length ? '<h3>Components</h3><ul class="parts">' + c.parts.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : '') +
+    '<div class="acts"><button type="button" class="btn" data-act="focus">Fly to</button><button type="button" class="btn" data-act="iso">Show only this</button>' +
+    '<button type="button" class="btn" data-act="ghost" aria-pressed="' + c.ghost + '">' + (c.ghost ? 'Show opaque' : 'Transparent') + '</button><button type="button" class="btn" data-act="hide">' + (c.vis ? 'Hide' : 'Show') + '</button></div>';
   infoEl.scrollTop = 0; lastLive = ''; syncLive(true);
 }
 infoEl.addEventListener('click', e => {
@@ -1738,7 +1738,7 @@ $('tabs').addEventListener('click', e => { const b = e.target.closest('button');
 
 /* ---------- Bedienfeld ---------- */
 const PHASES = {
-  park: { gear: 0, flap: 0, door: 1, eng: [0, 0], pl: 0, cl: 0, tas: 0, alt: 0, air: false, gs: 0, deice: false, light: false },
+  park: { gear: 0, flap: 0, door: 0, eng: [0, 0], pl: 0, cl: 0, tas: 0, alt: 0, air: false, gs: 0, deice: false, light: false },
   taxi: { gear: 0, flap: 10, door: 0, eng: [1, 1], pl: 0.08, cl: 3, tas: 14, alt: 0, air: false, gs: 0, deice: false, light: true },
   to: { gear: 0, flap: 5, door: 0, eng: [1, 1], pl: 1, cl: 3, tas: 125, alt: 300, air: true, gs: 0, deice: false, light: true },
   cruise: { gear: 1, flap: 0, door: 0, eng: [1, 1], pl: 0.82, cl: 2, tas: 345, alt: 25000, air: true, gs: 0, deice: true, light: true },
@@ -1776,18 +1776,18 @@ const plTxt = p => p < -0.05 ? 'REV ' + Math.round(-p * 100) + ' %' : p < 0.06 ?
 const CLN = ['FUEL OFF', 'START & FEATHER', 'MIN 850', 'MAX 1020'];
 function syncCtl() {
   document.querySelectorAll('#phases button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === A.phase));
-  document.querySelectorAll('#engBtns [data-e]').forEach(b => { const en = ENG[+b.dataset.e]; b.setAttribute('aria-pressed', en.on); b.textContent = 'ENG ' + (en.i + 1) + (en.on ? ' Stopp' : ' Start'); });
+  document.querySelectorAll('#engBtns [data-e]').forEach(b => { const en = ENG[+b.dataset.e]; b.setAttribute('aria-pressed', en.on); b.textContent = 'ENG ' + (en.i + 1) + (en.on ? ' Stop' : ' Take-off'); });
   $('failBtn').setAttribute('aria-pressed', A.fail);
   $('plS').value = Math.round(A.pl * 100); $('plOut').textContent = plTxt(A.pl);
   document.querySelectorAll('#clSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.c === A.cl));
-  $('gearBtn').textContent = A.gearT ? 'Fahrwerk ausfahren' : 'Fahrwerk einfahren';
-  $('doorBtn').setAttribute('aria-pressed', !!A.doorT); $('doorBtn').textContent = A.doorT ? 'Türen schliessen' : 'Türen öffnen';
+  $('gearBtn').textContent = A.gearT ? 'Extend gear' : 'Retract gear';
+  $('doorBtn').setAttribute('aria-pressed', !!A.doorT); $('doorBtn').textContent = A.doorT ? 'Close doors' : 'Open doors';
   document.querySelectorAll('#flapSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.f === A.flapT));
   [['rollS', 'roll', 'rollOut'], ['pitchS', 'pitch', 'pitchOut'], ['yawS', 'yaw', 'yawOut']].forEach(q => { $(q[0]).value = Math.round(A[q[1]] * 100); $(q[2]).textContent = Math.round(A[q[1]] * 100); });
-  $('gsBtn').setAttribute('aria-pressed', !!A.gsT); $('gsBtn').textContent = A.gsT ? 'Boden-Störklappen einfahren' : 'Boden-Störklappen ausfahren';
+  $('gsBtn').setAttribute('aria-pressed', !!A.gsT); $('gsBtn').textContent = A.gsT ? 'Retract ground spoilers' : 'Extend ground spoilers';
   document.querySelectorAll('#sysBtns button').forEach(b => { const k = b.dataset.s; b.setAttribute('aria-pressed', !!(k === 'ext' ? A.ext : k === 'stby' ? A.stby : k === 'ptu' ? A.ptuSw : A.deice)); });
   $('fuelS').value = A.fuel; $('fuelOut').textContent = Math.round(A.fuel) + ' %';
-  $('lightBtn').setAttribute('aria-pressed', A.light); $('lightBtn').textContent = A.light ? 'Licht aus' : 'Licht ein';
+  $('lightBtn').setAttribute('aria-pressed', A.light); $('lightBtn').textContent = A.light ? 'Lights off' : 'Lights on';
   $('flowBtn').setAttribute('aria-pressed', S.flow);
   LIGHTS.forEach(l => { l.m.emissiveIntensity = A.light ? (l.nm.indexOf('Beacon') === 0 || l.nm.indexOf('Strobe') === 0 ? 0 : 2.2) : 0; });
   syncLive(true); dirty = true;
@@ -1901,38 +1901,38 @@ function animBoots(dt) {
 let lastLive = '';
 function hydTxt() { return [['1', HY.h1, HYDC.h1], ['2', HY.h2, HYDC.h2], ['3', HY.h3, HYDC.h3]].map(h => '<span class="' + (h[1] ? 'on' : '') + '" style="--c:' + hex(h[2]) + '"><b>Hyd ' + h[0] + '</b>' + (h[1] ? '3000 psi' : '0 psi') + '</span>').join('') + '<span class="ptu' + (HY.ptu ? ' on' : '') + '">PTU</span>'; }
 function engHtml() {
-  return ENG.map(e => '<div class="' + (e.nh > 50 ? 'on' : '') + '"><b>ENG ' + (e.i + 1) + (e.i === 0 && A.fail ? ' · Ausfall' : '') + '</b>TRQ <span>' + Math.round(e.tq) + ' %</span><br>NP <span>' + Math.round(e.np) + '</span> NH <span>' + Math.round(e.nh) + ' %</span><br>β <span>' + nf(e.beta, 0) + '°</span> ITT <span>' + Math.round(e.itt) + '°C</span></div>').join('');
+  return ENG.map(e => '<div class="' + (e.nh > 50 ? 'on' : '') + '"><b>ENG ' + (e.i + 1) + (e.i === 0 && A.fail ? ' · failure' : '') + '</b>TRQ <span>' + Math.round(e.tq) + ' %</span><br>NP <span>' + Math.round(e.np) + '</span> NH <span>' + Math.round(e.nh) + ' %</span><br>β <span>' + nf(e.beta, 0) + '°</span> ITT <span>' + Math.round(e.itt) + '°C</span></div>').join('');
 }
 function liveText(id) {
   const e1 = ENG[0], e2 = ENG[1], run = ENG.filter(e => e.nh > 50).length;
   switch (id) {
-    case 'propeller': return 'NP ' + Math.round(e1.np) + ' | ' + Math.round(e2.np) + ' U/min, Blattwinkel ' + nf(e1.beta, 0) + '° | ' + nf(e2.beta, 0) + '°' + (e1.beta > 70 ? ' (Segelstellung)' : e1.beta < 0 ? ' (Reverse)' : '');
-    case 'triebwerk': return 'NH ' + Math.round(e1.nh) + ' | ' + Math.round(e2.nh) + ' %, Drehmoment ' + Math.round(e1.tq) + ' | ' + Math.round(e2.tq) + ' %, ITT ' + Math.round(e1.itt) + ' | ' + Math.round(e2.itt) + ' °C';
-    case 'kraftstoff': return 'Inhalt ' + Math.round(A.fuel / 100 * 5318) + ' kg' + (run ? ', Förderung zu ' + run + ' Triebwerk' + (run > 1 ? 'en' : '') : ', keine Förderung');
-    case 'hyd1': return 'System 1: ' + (HY.h1 ? '3000 psi' + (ENG[0].nh > 50 ? ' (Triebwerkspumpe)' : A.stby ? ' (Standby-Pumpe)' : '') : 'drucklos');
-    case 'hyd2': return 'System 2: ' + (HY.h2 ? '3000 psi' + (HY.ptu && ENG[1].nh <= 50 ? ' (über PTU)' : '') : 'drucklos') + ', Fahrwerk ' + (A.gear < 0.02 ? 'ausgefahren' : A.gear > 0.98 ? 'eingefahren' : 'fährt');
-    case 'hyd3': return 'System 3: Speicher geladen, DC-Pumpe bereit';
-    case 'elektrik': return 'DC: ' + (run ? run + ' Starter-Generator' + (run > 1 ? 'en' : '') : A.ext ? 'Bodenstrom' : 'Batterie') + ', AC wild: ' + (ENG.filter(e => e.np > 300).length ? 'Generatoren am Netz' : 'aus');
-    case 'zapfluft': case 'klima': return run ? 'Zapfluft von ' + run + ' Triebwerk' + (run > 1 ? 'en' : '') + ', Klimapakete laufen' : 'keine Zapfluft (Triebwerke aus)';
-    case 'eisschutz': return A.deice ? 'Boots im Zyklus: Flügel innen, aussen, Höhen-, Seitenleitwerk' : 'Boots aus, Matten angesaugt';
+    case 'propeller': return 'NP ' + Math.round(e1.np) + ' | ' + Math.round(e2.np) + ' rpm, blade angle ' + nf(e1.beta, 0) + '° | ' + nf(e2.beta, 0) + '°' + (e1.beta > 70 ? ' (feathered)' : e1.beta < 0 ? ' (Reverse)' : '');
+    case 'triebwerk': return 'NH ' + Math.round(e1.nh) + ' | ' + Math.round(e2.nh) + ' %, torque ' + Math.round(e1.tq) + ' | ' + Math.round(e2.tq) + ' %, ITT ' + Math.round(e1.itt) + ' | ' + Math.round(e2.itt) + ' °C';
+    case 'kraftstoff': return 'Contents ' + Math.round(A.fuel / 100 * 5318) + ' kg' + (run ? ', delivery on ' + run + ' Engine' + (run > 1 ? 'en' : '') : ', no delivery');
+    case 'hyd1': return 'System 1: ' + (HY.h1 ? '3000 psi' + (ENG[0].nh > 50 ? ' (engine pump)' : A.stby ? ' (standby pump)' : '') : 'unpressurised');
+    case 'hyd2': return 'System 2: ' + (HY.h2 ? '3000 psi' + (HY.ptu && ENG[1].nh <= 50 ? ' (via PTU)' : '') : 'unpressurised') + ', landing gear ' + (A.gear < 0.02 ? 'down' : A.gear > 0.98 ? 'up' : 'moving');
+    case 'hyd3': return 'System 3: accumulator charged, DC pump ready';
+    case 'elektrik': return 'DC: ' + (run ? run + ' Starter-Generator' + (run > 1 ? 'en' : '') : A.ext ? 'External power' : 'Batterie') + ', AC wild: ' + (ENG.filter(e => e.np > 300).length ? 'Generators on line' : 'aus');
+    case 'zapfluft': case 'klima': return run ? 'Bleed air from ' + run + ' Engine' + (run > 1 ? 'en' : '') + ', air conditioning packs running' : 'no bleed air (engines off)';
+    case 'eisschutz': return A.deice ? 'Boots cycling: inboard wing, outboard wing, horizontal tail, vertical tail' : 'Boots off, boots held by suction';
   }
   return '';
 }
 function syncLive(force) {
   $('engOut').innerHTML = engHtml(); $('hydOut').innerHTML = hydTxt();
   const run = ENG.filter(e => e.nh > 50).length;
-  $('sysOut').textContent = run ? run + ' Generator' + (run > 1 ? 'en' : '') : A.ext ? 'Bodenstrom' : 'Batterie';
-  $('gearOut').textContent = A.gear < 0.02 ? 'ausgefahren' : A.gear > 0.98 ? 'eingefahren' : 'fährt';
+  $('sysOut').textContent = run ? run + ' Generator' + (run > 1 ? 'en' : '') : A.ext ? 'External power' : 'Batterie';
+  $('gearOut').textContent = A.gear < 0.02 ? 'down' : A.gear > 0.98 ? 'up' : 'moving';
   $('flapOut').textContent = Math.round(A.flap) + '°';
-  $('stat').innerHTML = [['Boden', !A.air], ['Flug', A.air], ['TAS ' + Math.round(A.tas) + ' kt', A.tas > 0], ['Enteisung', A.deice], ['PTU', HY.ptu]].map(s => '<span class="' + (s[1] ? 'on' : '') + '">' + esc(s[0]) + '</span>').join('');
+  $('stat').innerHTML = [['Floor', !A.air], ['Flight', A.air], ['TAS ' + Math.round(A.tas) + ' kt', A.tas > 0], ['Anti-ice', A.deice], ['PTU', HY.ptu]].map(s => '<span class="' + (s[1] ? 'on' : '') + '">' + esc(s[0]) + '</span>').join('');
   const el = $('liveStat'); if (el && S.sel) { const t = liveText(S.sel.id); if (t !== lastLive || force) { el.textContent = t; lastLive = t; } }
 }
 
 /* ---------- Legende der Leitungen ---------- */
-const LEG = [['kraftstoff', 'Kraftstoff', 'fuel'], ['hyd1', 'Hydraulik 1', 'hyd1'], ['hyd2', 'Hydraulik 2', 'hyd2'], ['hyd3', 'Hydraulik 3', 'hyd3'], ['elektrik', 'Strom', 'elec'], ['zapfluft', 'Zapfluft', 'bleed'], ['klima', 'Klimaluft', 'pack']];
+const LEG = [['kraftstoff', 'Fuel', 'fuel'], ['hyd1', 'Hydraulics 1', 'hyd1'], ['hyd2', 'Hydraulics 2', 'hyd2'], ['hyd3', 'Hydraulics 3', 'hyd3'], ['elektrik', 'Strom', 'elec'], ['zapfluft', 'Bleed air', 'bleed'], ['klima', 'Conditioned air', 'pack']];
 function syncLegend() {
   const items = LEG.filter(l => byId[l[0]].vis);
-  $('legend').innerHTML = items.map(l => '<span class="' + (FLOWS[l[2]] && FLOWS[l[2]].on ? '' : 'off') + '" style="--c:' + hex(byId[l[0]].color) + '"><i></i>' + esc(l[1]) + (FLOWS[l[2]] && FLOWS[l[2]].on ? '' : ' <em>steht</em>') + '</span>').join('');
+  $('legend').innerHTML = items.map(l => '<span class="' + (FLOWS[l[2]] && FLOWS[l[2]].on ? '' : 'off') + '" style="--c:' + hex(byId[l[0]].color) + '"><i></i>' + esc(l[1]) + (FLOWS[l[2]] && FLOWS[l[2]].on ? '' : ' <em>stopped</em>') + '</span>').join('');
 }
 
 /* ---------- Beschriftungen ---------- */
@@ -2020,107 +2020,107 @@ function frame(now) {
 /* ====================== MODI: SYSTEME (ATA) UND FLUGPHYSIK ====================== */
 /* ---------- Vorführ-Aktionen ---------- */
 const ACTS = {
-  park: ['Parken', () => setPhase('park')],
-  taxi: ['Triebwerke laufen', () => setPhase('taxi')],
-  cruise: ['Reiseflug', () => setPhase('cruise')],
-  to: ['Start', () => setPhase('to')],
-  ldg: ['Landeanflug', () => setPhase('ldg')],
-  eng1: ['Nur ENG 1 starten', () => { setPhase('park'); A.doorT = 0; ENG[0].on = true; A.cl = 3; A.pl = 0.08; A.phase = null; syncCtl(); }],
-  ext: ['Bodenstrom ein/aus', () => { A.ext = !A.ext; syncCtl(); }],
-  stby: ['Standby-Pumpe', () => { A.stby = !A.stby; syncCtl(); }],
-  ptu: ['PTU ein/aus', () => { A.ptuSw = !A.ptuSw; syncCtl(); }],
-  gear: ['Fahrwerk ein/aus', () => { A.gearT = A.gearT ? 0 : 1; if (A.gearT) { A.air = true; A.tas = Math.max(A.tas, 140); A.doorT = 0; ENG.forEach(e => { e.on = true; }); if (A.cl < 2) A.cl = 3; } syncCtl(); }],
-  steer: ['Bugrad lenken', () => { A.air = false; A.yaw = A.yaw ? 0 : 1; syncCtl(); }],
-  roll: ['Rollen rechts', () => { A.roll = A.roll ? 0 : 1; syncCtl(); }],
-  pitch: ['Ziehen', () => { A.pitch = A.pitch ? 0 : 1; syncCtl(); }],
-  yaw: ['Seitenruder rechts', () => { A.yaw = A.yaw ? 0 : 1; syncCtl(); }],
-  flap35: ['Klappen 0 ↔ 35', () => { if (!ENG[0].on) setPhase('taxi'); A.flapT = A.flapT ? 0 : 35; syncCtl(); }],
-  gs: ['Boden-Störklappen', () => { A.gsT = A.gsT ? 0 : 1; syncCtl(); }],
-  deice: ['Boots ein/aus', () => { A.deice = !A.deice; syncCtl(); }],
+  park: ['Parked', () => setPhase('park')],
+  taxi: ['Engines running', () => setPhase('taxi')],
+  cruise: ['Cruise', () => setPhase('cruise')],
+  to: ['Take-off', () => setPhase('to')],
+  ldg: ['Approach', () => setPhase('ldg')],
+  eng1: ['Start ENG 1 only', () => { setPhase('park'); A.doorT = 0; ENG[0].on = true; A.cl = 3; A.pl = 0.08; A.phase = null; syncCtl(); }],
+  ext: ['Ground power on/off', () => { A.ext = !A.ext; syncCtl(); }],
+  stby: ['Standby pump', () => { A.stby = !A.stby; syncCtl(); }],
+  ptu: ['PTU on/off', () => { A.ptuSw = !A.ptuSw; syncCtl(); }],
+  gear: ['Landing gear up/down', () => { A.gearT = A.gearT ? 0 : 1; if (A.gearT) { A.air = true; A.tas = Math.max(A.tas, 140); A.doorT = 0; ENG.forEach(e => { e.on = true; }); if (A.cl < 2) A.cl = 3; } syncCtl(); }],
+  steer: ['Steer nose wheel', () => { A.air = false; A.yaw = A.yaw ? 0 : 1; syncCtl(); }],
+  roll: ['Roll right', () => { A.roll = A.roll ? 0 : 1; syncCtl(); }],
+  pitch: ['Pull', () => { A.pitch = A.pitch ? 0 : 1; syncCtl(); }],
+  yaw: ['Rudder right', () => { A.yaw = A.yaw ? 0 : 1; syncCtl(); }],
+  flap35: ['Flaps 0 ↔ 35', () => { if (!ENG[0].on) setPhase('taxi'); A.flapT = A.flapT ? 0 : 35; syncCtl(); }],
+  gs: ['Ground spoilers', () => { A.gsT = A.gsT ? 0 : 1; syncCtl(); }],
+  deice: ['Boots on/off', () => { A.deice = !A.deice; syncCtl(); }],
   np1020: ['Condition MAX 1020', () => { if (!ENG[0].on) setPhase('taxi'); A.cl = 3; A.phase = null; syncCtl(); }],
   np850: ['Condition MIN 850', () => { if (!ENG[0].on) setPhase('cruise'); A.cl = 2; A.phase = null; syncCtl(); }],
   feather: ['Start & Feather', () => { if (!ENG[0].on) setPhase('taxi'); A.cl = 1; A.phase = null; syncCtl(); }],
   rev: ['Reverse', () => setPhase('roll')],
-  door: ['Türen auf/zu', () => { A.doorT = A.doorT ? 0 : 1; syncCtl(); }],
-  fuel: ['Tank fast leer / voll', () => { A.fuel = A.fuel > 30 ? 15 : 85; FUEL.plane.constant = lerp(1.38, 2.06, A.fuel / 100); syncCtl(); }],
-  light: ['Licht ein/aus', () => { A.light = !A.light; syncCtl(); }]
+  door: ['Doors open/close', () => { A.doorT = A.doorT ? 0 : 1; syncCtl(); }],
+  fuel: ['Tank almost empty / full', () => { A.fuel = A.fuel > 30 ? 15 : 85; FUEL.plane.constant = lerp(1.38, 2.06, A.fuel / 100); syncCtl(); }],
+  light: ['Lights on/off', () => { A.light = !A.light; syncCtl(); }]
 };
 const SYSDOC = [
-  { id: 'ata21', ata: '21', name: 'Klimaanlage und Druckkabine', comps: ['klima', 'zapfluft', 'triebwerk'], view: 'home', act: ['taxi', 'cruise', 'park'],
-    kurz: 'Zwei Klimapakete im Heck machen aus heisser Zapfluft kühle, trockene Kabinenluft und halten den Kabinendruck.',
-    ablauf: ['Zapfluft der Triebwerke strömt durch den Flügel und den hinteren Rumpf zu den beiden Paketen.', 'Im Paket kühlt der Wärmetauscher mit Stauluft vor; die Air Cycle Machine verdichtet, kühlt erneut und entspannt die Luft über die Turbine, dabei wird sie sehr kalt.', 'Ein Wasserabscheider trocknet die Luft, Heissluft wird für die gewünschte Temperatur beigemischt.', 'Kanäle an der Kabinendecke verteilen die Luft, etwa ein Viertel geht ins Cockpit.', 'Das Auslassventil an der hinteren Druckwand lässt so viel Luft hinaus, dass die geplante Kabinenhöhe eingehalten wird.'],
-    cockpit: 'Overhead: Bleed-Schalter 1 und 2, Pack-Schalter, Temperaturwähler Cockpit und Kabine; Druckregelung automatisch mit Landeplatzhöhe, Anzeige Kabinenhöhe, Steigrate und Druckdifferenz.',
-    pruef: ['Air Cycle Machine: Kühlung durch Expansion in der Turbine (Bootstrap-Prinzip).', 'Der Kabinendruck wird über die ausströmende Luft (Outflow Valve) geregelt, nicht über die zuströmende.', 'Maximale Druckdifferenz Dash 8-400 rund 5,5 psi, Kabinenhöhe rund 8000 ft auf 25 000 ft.', 'Sicherheitsventile begrenzen Überdruck und verhindern negativen Differenzdruck.'] },
-  { id: 'ata24', ata: '24', name: 'Elektrische Energieversorgung', comps: ['elektrik', 'triebwerk'], view: 'home', act: ['ext', 'eng1', 'taxi'],
-    kurz: 'Gleichstrom aus Starter-Generatoren und Batterien, Wechselstrom mit wilder Frequenz aus Generatoren am Propellergetriebe.',
-    ablauf: ['Ohne Triebwerk liefern Batterien oder der Bodenstromanschluss 28 V DC.', 'Beim Anlassen arbeitet der DC-Starter-Generator als Motor und dreht den Gasgenerator hoch (NH).', 'Läuft das Triebwerk selbständig, schaltet er auf Generatorbetrieb und speist das DC-Netz.', 'Dreht der Propeller, liefern die AC-Generatoren 115 V wilde Frequenz für Heizungen, Enteisung und grosse Verbraucher.', 'Statische Wechselrichter erzeugen aus Gleichstrom 115/26 V AC mit 400 Hz für Instrumente.'],
-    cockpit: 'Overhead: Batterie-Schalter (Main, Aux, Standby), DC- und AC-Generator-Schalter, Bus-Tie, Bodenstrom; MFD-Seite ELECTRICAL.',
-    pruef: ['Frequenzvariabler (wilder) Wechselstrom: Frequenz folgt der Propellerdrehzahl, gut für ohmsche Verbraucher wie Heizungen.', 'Starter-Generator: eine Maschine für Anlassen und Stromerzeugung.', 'Transformator-Gleichrichter (TRU) wandelt AC in DC, Wechselrichter (Inverter) DC in AC.', 'Bei Generatorausfall versorgt das andere Netz über Bus-Tie, mit Lastabwurf (Load Shedding).'] },
-  { id: 'ata26', ata: '26', name: 'Brandschutz', comps: ['gondel', 'triebwerk', 'apu'], ghost: ['gondel'], view: 'eng', act: ['taxi'],
-    kurz: 'Brandmelder in Gondeln und Gepäckräumen, Löschflaschen für die Triebwerke, Rauchmelder in den Toiletten.',
-    ablauf: ['Melderschleifen in jeder Gondel erkennen Feuer oder Überhitzung.', 'Im Cockpit leuchtet der Feuergriff (PULL FUEL/HYD OFF) des betroffenen Triebwerks.', 'Ziehen des Griffs schliesst Kraftstoff- und Hydraulik-Absperrventile und trennt Zapfluft und Generator.', 'Dann wird eine Löschflasche in die Gondel entladen; die zweite steht bereit und kann ebenfalls in jede Gondel geschossen werden.'],
-    cockpit: 'Glareshield: Feuergriffe ENG 1 und ENG 2, Schalter für vordere und hintere Löschflasche, Test der Melderschleifen.',
-    pruef: ['Zwei Löschflaschen, jede kann in jedes Triebwerk geleitet werden (Two-Shot-System).', 'Feuergriff ziehen: Kraftstoff, Hydraulik und Zapfluft zu, Generator getrennt.', 'Gepäckräume mit Rauchmeldern; der hintere Gepäckraum wird mit Halon gelöscht.'] },
-  { id: 'ata27', ata: '27', name: 'Flugsteuerung', comps: ['querruder', 'spoiler', 'hoehenruder', 'seitenruder', 'klappen'], view: 'rear', act: ['roll', 'pitch', 'yaw', 'flap35', 'gs'],
-    kurz: 'Steuerhorn und Pedale: Querruder mechanisch, Höhen- und Seitenruder hydraulisch unterstützt, Roll-Störklappen und Fowler-Klappen.',
-    ablauf: ['Das Steuerhorn bewegt über Seilzüge die Querruder direkt; ab kleinem Ausschlag fahren die Roll-Störklappen auf der abwärts gehenden Seite.', 'Die Steuersäule bewegt die Höhenruder, deren Kraft je drei Stellzylinder aus den Systemen 1, 2 und 3 liefern.', 'Die Pedale steuern das zweiteilige Seitenruder; das hintere Segment schlägt weiter aus.', 'Der Klappenhebel fährt die doppelt spaltigen Fowler-Klappen über Wellen auf 0, 5, 10, 15 oder 35°.', 'Nach dem Aufsetzen fahren alle Störklappen als Lift Dumper aus.'],
-    cockpit: 'Steuerhörner, Pedale, Klappenhebel, Trimmschalter am Horn, Roll- und Pitch-Disconnect-Griffe, Gierdämpfer im Autopilot.',
-    pruef: ['Roll-Störklappen verringern das negative Wendemoment (adverse yaw) der Querruder.', 'Fowler-Klappe: vergrössert Fläche und Wölbung, die Spalte energetisieren die Grenzschicht.', 'T-Leitwerk: Gefahr des Deep Stall, deshalb Stick Pusher.', 'Tandem-Seitenruder: hohe Seitenkraft für Vmca auf kleiner Fläche.'] },
-  { id: 'ata28', ata: '28', name: 'Kraftstoff', comps: ['kraftstoff', 'triebwerk'], ghost: ['fluegel', 'gondel', 'rumpf'], view: 'top', act: ['taxi', 'fuel', 'park'],
-    kurz: 'Zwei Integraltanks im Flügel mit Sammeltanks an den Gondeln, Strahlpumpen und elektrischen Zusatzpumpen.',
-    ablauf: ['Strahlpumpen, angetrieben von Kraftstoff unter Druck, fördern aus dem Haupttank in den Sammeltank.', 'Die elektrische Zusatzpumpe drückt aus dem Sammeltank zum Triebwerk.', 'Die triebwerksgetriebene Hochdruckpumpe und die Zumesseinheit (FMU) liefern die Menge, die das FADEC verlangt.', 'Über Crossfeed versorgt ein Tank beide Seiten, Transfer gleicht Unterschiede aus.'],
-    cockpit: 'Fuel-Panel: Tank-Zusatzpumpen 1 und 2, Transfer, Crossfeed; Tankinhalte und Kraftstofftemperatur auf dem Engine Display.',
-    pruef: ['Integraltank: Der Flügelkasten selbst ist der Tank (abgedichtet).', 'Strahlpumpe (Ejector) ohne bewegliche Teile, nutzt einen Treibstrahl.', 'Kraftstoffmenge wird kapazitiv gemessen.', 'Dash 8-400: rund 5318 kg Normalkapazität.'] },
-  { id: 'ata29', ata: '29', name: 'Hydraulik', comps: ['hyd1', 'hyd2', 'hyd3', 'hauptfahrwerk', 'bugfahrwerk', 'klappen', 'spoiler', 'hoehenruder', 'seitenruder', 'triebwerk'], view: 'top', act: ['eng1', 'ptu', 'stby', 'gear'],
-    kurz: 'Drei getrennte 3000-psi-Systeme: Nr. 1 vom linken, Nr. 2 vom rechten Triebwerk, Nr. 3 elektrisch als Reserve für das Höhenruder.',
-    ablauf: ['Jede Triebwerkspumpe (EDP) mit verstellbarer Fördermenge hält 3000 psi.', 'System 1 bedient Klappen, Bremsen, innere Spoiler, Seitenruder unten, Höhenruder aussen.', 'System 2 bedient Fahrwerk, Bugradlenkung, Parkbremse, äussere Spoiler, Seitenruder oben, Höhenruder Mitte.', 'Fehlt System 2 (z. B. Triebwerk 2 aus), treibt die PTU mit Druck aus System 1 eine Pumpe in System 2.', 'System 3 versorgt über einen Speicher die inneren Höhenruderzylinder.'],
-    cockpit: 'Hydraulik-Panel: Standby-Pumpe, PTU-Schalter, Isolationsventile; Druck und Inhalt auf der MFD-Seite HYD.',
-    pruef: ['Die PTU überträgt Leistung, nicht Flüssigkeit, zwischen zwei Systemen.', 'Ein Vorrangventil (Priority Valve) schützt die Flugsteuerung bei Druckabfall.', 'Druckspeicher puffern Spitzen und liefern Notbremsleistung (Parkbremse rund 6 Betätigungen).', 'Isolationsventile schliessen bei Leck, damit die Ruder Druck behalten.'] },
-  { id: 'ata30', ata: '30', name: 'Eis- und Regenschutz', comps: ['eisschutz', 'propeller'], view: 'front', act: ['deice', 'cruise'],
-    kurz: 'Pneumatische Boots an Flügel, Leitwerk und Einläufen, elektrische Heizung für Propeller, Scheiben und Sonden.',
-    ablauf: ['Der Eisdetektor oder die Besatzung erkennt Vereisung, die Enteisung wird eingeschaltet.', 'Verteilventile blasen die Boots nacheinander mit Zapfluft auf (Fast- oder Slow-Zyklus).', 'Das aufgeblähte Gummi knackt die Eisschicht, der Fahrtwind reisst sie ab.', 'Zwischen den Zyklen saugt Unterdruck die Boots flach an die Kontur.', 'Die Propellerblätter werden elektrisch an den Wurzeln beheizt, die Frontscheiben ebenfalls.'],
-    cockpit: 'Ice-Protection-Panel: Airframe Mode (Fast, Slow, Manual), Prop, Windshield, Pitot, Ref Speeds INCR.',
-    pruef: ['Boots sind ein Enteisungssystem (de-icing), keine Vorbeugung (anti-icing).', 'Zu frühes Aufblasen kann bei alten Boots Eisbrücken bilden (klassische Prüfungsfrage).', 'Ref Speeds INCR: höhere Anfluggeschwindigkeiten und frühere Stallwarnung bei Vereisung.', 'Eis am Leitwerk kann zum Tailplane Stall führen, besonders beim Ausfahren der Klappen.'] },
-  { id: 'ata32', ata: '32', name: 'Fahrwerk', comps: ['hauptfahrwerk', 'bugfahrwerk', 'hyd2'], ghost: ['gondel'], view: 'home', act: ['gear', 'steer', 'park'],
-    kurz: 'Einziehfahrwerk: Hauptfahrwerk nach hinten in die Gondeln, Bugfahrwerk nach vorn, alles aus Hydraulik Nr. 2.',
-    ablauf: ['Der Fahrwerkshebel steuert die Ventile von System 2.', 'Die Türen öffnen, Verriegelungen lösen sich, die Beine schwenken ein.', 'Uplocks halten die Beine oben, die Türen schliessen.', 'Beim Ausfahren verriegeln die Knickstreben (Downlocks), drei grüne Lampen.', 'Notausfahren: Griffe entriegeln, Schwerkraft und Luft fahren aus, die Handpumpe drückt nach.'],
-    cockpit: 'Fahrwerkshebel mit Anzeige (3 grün), Notausfahr-Griffe, Lenkrad (Tiller) links.',
-    pruef: ['Weight-on-Wheels-Schalter (WOW) sperren das Einfahren am Boden.', 'Anti-Skid verhindert blockierende Räder.', 'Notausfahren über Schwerkraft (free fall).', 'Bugradlenkung: Pedale kleiner Winkel, Tiller grosser Winkel.'] },
-  { id: 'ata34', ata: '34', name: 'Navigation und Luftdaten', comps: ['avionik', 'cockpit'], ghost: ['rumpf'], view: 'front', act: ['light'],
-    kurz: 'Staudruck- und statische Sonden für Fahrt und Höhe, Anstellwinkelgeber für den Stallschutz, Wetterradar, Funk- und Satellitennavigation.',
-    ablauf: ['Pitotrohre messen den Gesamtdruck, statische Anschlüsse den Umgebungsdruck.', 'Air Data Computer rechnen daraus IAS, Höhe, Vertikalgeschwindigkeit, TAS und Mach.', 'Anstellwinkelgeber und Rechner lösen Stick Shaker und kurz vor dem Stall den Stick Pusher aus.', 'Das Wetterradar im Radom zeigt Niederschlag auf dem MFD.'],
-    cockpit: 'PFD mit Fahrt, Höhe, Fluglage; MFD mit Navigation, Radar und TCAS; Standby-Instrument.',
-    pruef: ['Pitotrohr verstopft, Drain offen: IAS fällt auf null; Pitot und Drain zu: IAS wirkt wie ein Höhenmesser.', 'Stick Pusher beim T-Leitwerk verhindert den Deep Stall.', 'Statische Anschlüsse beidseitig gleichen Schiebewinkel-Fehler aus.'] },
-  { id: 'ata36', ata: '36', name: 'Zapfluft (Pneumatik)', comps: ['zapfluft', 'triebwerk', 'eisschutz'], view: 'home', act: ['taxi', 'deice'],
-    kurz: 'Verdichterluft aus den Triebwerken versorgt Klima, Druck und Enteisungs-Boots.',
-    ablauf: ['Bei hoher Leistung wird aus der Niederdruckstufe gezapft.', 'Bei niedriger Leistung öffnet das HP-Ventil und nimmt Luft aus der Hochdruckstufe.', 'Absperrventile trennen jede Seite, Leck- und Überhitzungsmelder überwachen die Leitungen.'],
-    cockpit: 'Bleed 1 und 2, Bleed-Menge (Min, Norm, Max), Leak-Warnungen.',
-    pruef: ['Zapfluftentnahme kostet Leistung: höhere ITT, kleineres verfügbares Drehmoment.', 'Für Starts mit knapper Leistung wird Bleed reduziert oder abgeschaltet.'] },
-  { id: 'ata49', ata: '49', name: 'Hilfstriebwerk und Hotel-Modus', comps: ['apu', 'triebwerk'], ghost: ['rumpf'], view: 'rear', act: ['taxi'],
-    kurz: 'Die APU im Heck ist bei der Dash 8-400 eine Option; ohne APU läuft am Boden oft das rechte Triebwerk mit Propellerbremse.',
-    ablauf: ['Die APU wird elektrisch angelassen und liefert DC-Strom und Zapfluft.', 'Im Hotel-Modus hält die Propellerbremse den rechten Propeller fest, der Gasgenerator läuft und liefert Strom und Luft.'],
-    cockpit: 'APU-Panel (falls eingebaut), Propellerbremse am Mittelsockel.',
-    pruef: ['Die freie Arbeitsturbine erlaubt die Propellerbremse bei laufendem Gasgenerator.'] },
-  { id: 'ata52', ata: '52', name: 'Türen', comps: ['tueren', 'kabine'], view: 'home', act: ['door'],
-    kurz: 'Zwei Passagiertüren mit eingebauter Treppe links, dazu Gepäck- und Servicetüren.',
-    ablauf: ['Die Treppentür klappt um die Unterkante nach aussen und bildet die Stufen.', 'Die Gepäcktüren schwenken nach oben.', 'Sensoren melden jede Tür an das Warnsystem; mit offener Tür gibt es eine Startwarnung.'],
-    cockpit: 'Türanzeige auf dem MFD (DOORS), Warnlicht.',
-    pruef: ['Plug-Türen werden vom Kabinendruck in den Rahmen gepresst.', 'Notausgänge müssen innerhalb der Evakuierungszeit nutzbar sein.'] },
+  { id: 'ata21', ata: '21', name: 'Air conditioning and pressurisation', comps: ['klima', 'zapfluft', 'triebwerk'], view: 'home', act: ['taxi', 'cruise', 'park'],
+    kurz: 'Two air conditioning packs in the tail turn hot bleed air into cool, dry cabin air and maintain the cabin pressure.',
+    ablauf: ['Bleed air from the engines flows through the wing and the rear fuselage to the two packs.', 'In the pack the heat exchanger precools with ram air; the air cycle machine compresses, cools again and expands the air through the turbine, making it very cold.', 'A water separator dries the air, and hot air is mixed in for the desired temperature.', 'Ducts on the cabin ceiling distribute the air; about a quarter goes into the cockpit.', 'The outflow valve on the aft pressure bulkhead lets out just enough air to maintain the planned cabin altitude.'],
+    cockpit: 'Overhead: bleed switches 1 and 2, pack switches, temperature selectors for cockpit and cabin; automatic pressure control with landing field elevation, indication of cabin altitude, rate of climb and pressure differential.',
+    pruef: ['Air cycle machine: cooling by expansion in the turbine (bootstrap principle).', 'Cabin pressure is controlled via the outgoing air (outflow valve), not via the incoming air.', 'Maximum pressure differential of the Dash 8-400 about 5.5 psi, cabin altitude about 8000 ft at 25,000 ft.', 'Safety valves limit overpressure and prevent negative differential pressure.'] },
+  { id: 'ata24', ata: '24', name: 'Electrical power supply', comps: ['elektrik', 'triebwerk'], view: 'home', act: ['ext', 'eng1', 'taxi'],
+    kurz: 'Direct current from starter-generators and batteries, wild frequency alternating current from generators on the propeller gearbox.',
+    ablauf: ['Without an engine, batteries or the ground power receptacle supply 28 V DC.', 'During start the DC starter-generator works as a motor and spins up the gas generator (NH).', 'Once the engine runs by itself, it switches to generator mode and feeds the DC network.', 'When the propeller turns, the AC generators supply 115 V wild frequency for heaters, de-icing and large consumers.', 'Static inverters produce 115/26 V AC at 400 Hz from direct current for the instruments.'],
+    cockpit: 'Overhead: battery switches (main, aux, standby), DC and AC generator switches, bus tie, ground power; MFD page ELECTRICAL.',
+    pruef: ['Variable (wild) frequency AC: the frequency follows the propeller speed, good for resistive loads such as heaters.', 'Starter-generator: one machine for starting and power generation.', 'Transformer rectifier (TRU) converts AC to DC, inverter DC to AC.', 'On generator failure the other network supplies via the bus tie, with load shedding.'] },
+  { id: 'ata26', ata: '26', name: 'Fire protection', comps: ['gondel', 'triebwerk', 'apu'], ghost: ['gondel'], view: 'eng', act: ['taxi'],
+    kurz: 'Fire detectors in nacelles and baggage compartments, extinguisher bottles for the engines, smoke detectors in the lavatories.',
+    ablauf: ['Detection loops in each nacelle detect fire or overheat.', 'In the cockpit the fire handle (PULL FUEL/HYD OFF) of the affected engine lights up.', 'Pulling the handle closes the fuel and hydraulic shutoff valves and disconnects bleed air and generator.', 'Then an extinguisher bottle is discharged into the nacelle; the second is ready and can also be fired into either nacelle.'],
+    cockpit: 'Glareshield: fire handles ENG 1 and ENG 2, switches for forward and aft extinguisher bottle, test of the detection loops.',
+    pruef: ['Two extinguisher bottles, each can be directed into either engine (two-shot system).', 'Pull the fire handle: fuel, hydraulics and bleed air shut off, generator disconnected.', 'Baggage compartments with smoke detectors; the aft baggage compartment is extinguished with halon.'] },
+  { id: 'ata27', ata: '27', name: 'Flight controls', comps: ['querruder', 'spoiler', 'hoehenruder', 'seitenruder', 'klappen'], view: 'rear', act: ['roll', 'pitch', 'yaw', 'flap35', 'gs'],
+    kurz: 'Control wheel and pedals: ailerons mechanical, elevator and rudder hydraulically powered, roll spoilers and Fowler flaps.',
+    ablauf: ['The control wheel moves the ailerons directly via cables; from small deflections the roll spoilers extend on the down-going side.', 'The control column moves the elevators, whose force is supplied by three actuators each from systems 1, 2 and 3.', 'The pedals control the two-part rudder; the aft segment deflects further.', 'The flap lever moves the double-slotted Fowler flaps via shafts to 0, 5, 10, 15 or 35°.', 'After touchdown all spoilers extend as lift dumpers.'],
+    cockpit: 'Control wheels, pedals, flap lever, trim switches on the wheel, roll and pitch disconnect handles, yaw damper in the autopilot.',
+    pruef: ['Roll spoilers reduce the adverse yaw of the ailerons.', 'Fowler flap: increases area and camber; the slots energise the boundary layer.', 'T-tail: risk of deep stall, hence the stick pusher.', 'Tandem rudder: high side force for Vmca from a small area.'] },
+  { id: 'ata28', ata: '28', name: 'Fuel', comps: ['kraftstoff', 'triebwerk'], ghost: ['fluegel', 'gondel', 'rumpf'], view: 'top', act: ['taxi', 'fuel', 'park'],
+    kurz: 'Two integral tanks in the wing with collector bays at the nacelles, ejector pumps and electric auxiliary pumps.',
+    ablauf: ['Ejector pumps, driven by fuel under pressure, transfer fuel from the main tank into the collector bay.', 'The electric auxiliary pump pushes fuel from the collector bay to the engine.', 'The engine-driven high-pressure pump and the fuel metering unit (FMU) deliver the quantity the FADEC demands.', 'Via crossfeed one tank supplies both sides; transfer balances differences.'],
+    cockpit: 'Fuel panel: tank auxiliary pumps 1 and 2, transfer, crossfeed; tank contents and fuel temperature on the engine display.',
+    pruef: ['Integral tank: the wing box itself is the tank (sealed).', 'Ejector pump without moving parts, uses a motive jet.', 'Fuel quantity is measured capacitively.', 'Dash 8-400: about 5318 kg normal capacity.'] },
+  { id: 'ata29', ata: '29', name: 'Hydraulics', comps: ['hyd1', 'hyd2', 'hyd3', 'hauptfahrwerk', 'bugfahrwerk', 'klappen', 'spoiler', 'hoehenruder', 'seitenruder', 'triebwerk'], view: 'top', act: ['eng1', 'ptu', 'stby', 'gear'],
+    kurz: 'Three separate 3000 psi systems: no. 1 from the left engine, no. 2 from the right engine, no. 3 electric as a backup for the elevator.',
+    ablauf: ['Each engine-driven pump (EDP) with variable delivery holds 3000 psi.', 'System 1 operates flaps, brakes, inboard spoilers, lower rudder, outboard elevator.', 'System 2 operates landing gear, nose wheel steering, parking brake, outboard spoilers, upper rudder, middle elevator.', 'If system 2 is lost (e.g. engine 2 off), the PTU uses pressure from system 1 to drive a pump in system 2.', 'System 3 supplies the inboard elevator actuators via an accumulator.'],
+    cockpit: 'Hydraulic panel: standby pump, PTU switch, isolation valves; pressure and quantity on the MFD page HYD.',
+    pruef: ['The PTU transfers power, not fluid, between two systems.', 'A priority valve protects the flight controls when pressure drops.', 'Accumulators buffer peaks and provide emergency braking (parking brake about 6 applications).', 'Isolation valves close in case of a leak so that the control surfaces keep their pressure.'] },
+  { id: 'ata30', ata: '30', name: 'Ice and rain protection', comps: ['eisschutz', 'propeller'], view: 'front', act: ['deice', 'cruise'],
+    kurz: 'Pneumatic boots on wing, tail and inlets, electric heating for propellers, windows and probes.',
+    ablauf: ['The ice detector or the crew recognises icing, and de-icing is switched on.', 'Distribution valves inflate the boots one after the other with bleed air (fast or slow cycle).', 'The inflated rubber cracks the ice layer, and the airflow tears it off.', 'Between cycles, suction holds the boots flat against the contour.', 'The propeller blades are heated electrically at the roots, as are the windscreens.'],
+    cockpit: 'Ice protection panel: airframe mode (fast, slow, manual), prop, windshield, pitot, ref speeds INCR.',
+    pruef: ['Boots are a de-icing system, not prevention (anti-icing).', 'Inflating too early can form ice bridges on old boots (classic exam question).', 'Ref speeds INCR: higher approach speeds and earlier stall warning in icing.', 'Ice on the tail can lead to a tailplane stall, especially when extending the flaps.'] },
+  { id: 'ata32', ata: '32', name: 'Landing gear', comps: ['hauptfahrwerk', 'bugfahrwerk', 'hyd2'], ghost: ['gondel'], view: 'home', act: ['gear', 'steer', 'park'],
+    kurz: 'Retractable landing gear: main gear aft into the nacelles, nose gear forward, all from hydraulics no. 2.',
+    ablauf: ['The gear lever controls the valves of system 2.', 'The doors open, the locks release, and the legs swing in.', 'Uplocks hold the legs up, and the doors close.', 'On extension the drag braces lock (downlocks): three green lights.', 'Alternate extension: handles unlock, gravity and air extend the gear, and the hand pump pushes it home.'],
+    cockpit: 'Gear lever with indication (3 green), alternate extension handles, steering tiller on the left.',
+    pruef: ['Weight-on-wheels switches (WOW) inhibit retraction on the ground.', 'Anti-skid prevents locked wheels.', 'Alternate extension by gravity (free fall).', 'Nose wheel steering: pedals small angle, tiller large angle.'] },
+  { id: 'ata34', ata: '34', name: 'Navigation and air data', comps: ['avionik', 'cockpit'], ghost: ['rumpf'], view: 'front', act: ['light'],
+    kurz: 'Pitot and static probes for speed and altitude, angle-of-attack vanes for stall protection, weather radar, radio and satellite navigation.',
+    ablauf: ['Pitot probes measure total pressure, static ports the ambient pressure.', 'Air data computers calculate IAS, altitude, vertical speed, TAS and Mach from them.', 'Angle-of-attack vanes and computers trigger the stick shaker and, shortly before the stall, the stick pusher.', 'The weather radar in the radome shows precipitation on the MFD.'],
+    cockpit: 'PFD with speed, altitude, attitude; MFD with navigation, radar and TCAS; standby instrument.',
+    pruef: ['Pitot probe blocked, drain open: IAS drops to zero; pitot and drain blocked: the IAS acts like an altimeter.', 'The stick pusher on the T-tail prevents the deep stall.', 'Static ports on both sides compensate for sideslip errors.'] },
+  { id: 'ata36', ata: '36', name: 'Bleed air (pneumatics)', comps: ['zapfluft', 'triebwerk', 'eisschutz'], view: 'home', act: ['taxi', 'deice'],
+    kurz: 'Compressor air from the engines supplies air conditioning, pressurisation and de-icing boots.',
+    ablauf: ['At high power, air is bled from the low-pressure stage.', 'At low power the HP valve opens and takes air from the high-pressure stage.', 'Shutoff valves separate each side; leak and overheat detectors monitor the ducts.'],
+    cockpit: 'Bleed 1 and 2, bleed flow (min, norm, max), leak warnings.',
+    pruef: ['Bleed air extraction costs power: higher ITT, less available torque.', 'For take-offs with marginal performance, bleed is reduced or switched off.'] },
+  { id: 'ata49', ata: '49', name: 'Auxiliary power and hotel mode', comps: ['apu', 'triebwerk'], ghost: ['rumpf'], view: 'rear', act: ['taxi'],
+    kurz: 'On the Dash 8-400 the APU in the tail is an option; without an APU the right engine often runs on the ground with the propeller brake.',
+    ablauf: ['The APU is started electrically and supplies DC power and bleed air.', 'In hotel mode the propeller brake holds the right propeller, while the gas generator runs and supplies electricity and air.'],
+    cockpit: 'APU panel (if installed), propeller brake on the centre pedestal.',
+    pruef: ['The free power turbine allows the propeller brake with the gas generator running.'] },
+  { id: 'ata52', ata: '52', name: 'Doors', comps: ['tueren', 'kabine'], view: 'home', act: ['door'],
+    kurz: 'Two passenger doors with built-in stairs on the left, plus baggage and service doors.',
+    ablauf: ['The stair door hinges outwards about its lower edge and forms the steps.', 'The baggage doors swing up.', 'Sensors report every door to the warning system; with a door open there is a take-off warning.'],
+    cockpit: 'Door indication on the MFD (DOORS), warning light.',
+    pruef: ['Plug doors are pressed into the frame by cabin pressure.', 'Emergency exits must be usable within the evacuation time.'] },
   { id: 'ata61', ata: '61', name: 'Propeller', comps: ['propeller', 'triebwerk'], view: 'eng', act: ['np1020', 'np850', 'feather', 'rev'],
-    kurz: 'Sechsblättrige Verstellpropeller mit konstanter Drehzahl, Segelstellung und Reverse.',
-    ablauf: ['Der Condition Lever wählt die Propellerdrehzahl: 850 oder 1020 U/min, oder Start & Feather.', 'Im Flug hält der PEC die Drehzahl konstant: mehr Leistung oder mehr Fahrt bedeutet grösseren Blattwinkel.', 'Unterhalb Flight Idle (nur am Boden) stellt der Power Lever den Blattwinkel direkt ein (Beta-Bereich), bis Reverse.', 'Bei Triebwerksausfall stellt Autofeather den Propeller in Segelstellung, der Widerstand sinkt stark.', 'Overspeed-Regler und mechanische Anschläge schützen vor Überdrehzahl und zu kleinem Blattwinkel im Flug.'],
-    cockpit: 'Condition Lever 1 und 2, Power Lever mit Flight-Idle-Sperre, Alternate Feather, Autofeather, NP-Anzeige auf dem ED.',
-    pruef: ['Constant-Speed-Propeller: Drehzahl konstant, Blattwinkel variabel, guter Wirkungsgrad über weiten Fahrtbereich.', 'Segelstellung: Blattwinkel um 80°, Propeller steht, Widerstand minimal.', 'Ein windmühlender Propeller erzeugt grossen Widerstand und ein starkes Giermoment.', 'Beta-Bereich und Reverse nur am Boden; im Flug droht Kontrollverlust.'] },
-  { id: 'ata72', ata: '72', name: 'Triebwerk PW150A', comps: ['triebwerk', 'propeller'], view: 'eng', preset: 'triebwerk', act: ['eng1', 'to', 'park'],
-    kurz: 'Wellenturbine mit Zwei-Wellen-Gasgenerator und freier Arbeitsturbine, die über ein Getriebe den Propeller dreht.',
-    ablauf: ['Luft kommt über den Einlauf unter dem Spinner und den S-Kanal zum Verdichter.', 'Drei Axialstufen (Niederdruck) und ein Radialverdichter (Hochdruck) verdichten die Luft.', 'In der Ringbrennkammer verbrennt Kerosin; HP- und LP-Turbine treiben die Verdichter (NH, NL).', 'Die zweistufige Arbeitsturbine treibt über eine Welle das Untersetzungsgetriebe und damit den Propeller (NP).', 'Das Abgas tritt seitlich aussen aus und liefert noch etwas Restschub.'],
-    cockpit: 'Engine Display: Drehmoment (TRQ), NP, NH, ITT, Öldruck und Öltemperatur; Start über den Engine-Start-Wahlschalter.',
-    pruef: ['Freie Turbine: Propeller und Gasgenerator mechanisch getrennt, leichter Start, Propellerbremse möglich.', 'Leistung = Drehmoment × Drehzahl; im Cockpit wird das Drehmoment angezeigt.', 'Die ITT ist beim Start die wichtigste Temperaturgrenze.', 'Flachratiert: volle Startleistung bis rund 37 °C auf Meereshöhe.'] },
-  { id: 'ata76', ata: '76', name: 'Triebwerkssteuerung: Power und Condition Lever', comps: ['cockpit', 'propeller', 'triebwerk'], view: 'pilot', act: ['taxi', 'to', 'cruise', 'rev'],
-    kurz: 'Zwei Hebel pro Triebwerk: Power Lever für die Leistung, Condition Lever für Propellerdrehzahl und Kraftstoff.',
-    ablauf: ['Power Lever: von Max Reverse über Disc und Flight Idle bis Max; das FADEC setzt die Hebelstellung in Leistung (Drehmoment) um.', 'Condition Lever: Fuel Off, Start & Feather, Min 850, Max 1020; er bestimmt die Solldrehzahl des Propellers.', 'Zum Start: Condition auf 1020, Power Lever in die Rating-Raste; das FADEC liefert das Startdrehmoment.', 'Im Reiseflug: Condition 850 senkt Lärm und Verbrauch.', 'Nach der Landung: Power Lever über das Flight-Idle-Gate in Disc und Reverse.'],
-    cockpit: 'Mittelsockel: Power Levers mit Gate, Condition Levers; Rating-Wahl (NTOP, MTOP, MCL, MCR).',
-    pruef: ['Beim Turboprop regelt der Power Lever das Drehmoment, der Condition Lever die Drehzahl.', 'Die Flight-Idle-Sperre verhindert Beta im Flug.', 'Uptrim: Fällt ein Triebwerk aus, erhöht das FADEC die Leistung des anderen.'] }
+    kurz: 'Six-bladed variable-pitch propellers with constant speed, feathering and reverse.',
+    ablauf: ['The condition lever selects the propeller speed: 850 or 1020 rpm, or start & feather.', 'In flight the PEC keeps the speed constant: more power or more speed means a larger blade angle.', 'Below flight idle (ground only) the power lever sets the blade angle directly (beta range), down to reverse.', 'On engine failure autofeather feathers the propeller, and the drag drops sharply.', 'Overspeed governor and mechanical stops protect against overspeed and too small a blade angle in flight.'],
+    cockpit: 'Condition levers 1 and 2, power levers with flight idle gate, alternate feather, autofeather, NP indication on the ED.',
+    pruef: ['Constant-speed propeller: speed constant, blade angle variable, good efficiency over a wide speed range.', 'Feathered: blade angle about 80°, propeller stopped, minimum drag.', 'A windmilling propeller produces high drag and a strong yawing moment.', 'Beta range and reverse only on the ground; in flight there is a risk of loss of control.'] },
+  { id: 'ata72', ata: '72', name: 'PW150A engine', comps: ['triebwerk', 'propeller'], view: 'eng', preset: 'triebwerk', act: ['eng1', 'to', 'park'],
+    kurz: 'Turboshaft with a two-shaft gas generator and a free power turbine that turns the propeller via a gearbox.',
+    ablauf: ['Air comes via the inlet below the spinner and the S-duct to the compressor.', 'Three axial stages (low pressure) and a centrifugal compressor (high pressure) compress the air.', 'Kerosene burns in the annular combustor; HP and LP turbines drive the compressors (NH, NL).', 'The two-stage power turbine drives the reduction gearbox via a shaft, and with it the propeller (NP).', 'The exhaust exits on the outer side and still provides some residual thrust.'],
+    cockpit: 'Engine display: torque (TRQ), NP, NH, ITT, oil pressure and oil temperature; start via the engine start selector.',
+    pruef: ['Free turbine: propeller and gas generator mechanically separate, easy starting, propeller brake possible.', 'Power = torque × speed; the cockpit shows torque.', 'ITT is the most important temperature limit during take-off.', 'Flat rated: full take-off power up to about 37 °C at sea level.'] },
+  { id: 'ata76', ata: '76', name: 'Engine controls: power and condition levers', comps: ['cockpit', 'propeller', 'triebwerk'], view: 'pilot', act: ['taxi', 'to', 'cruise', 'rev'],
+    kurz: 'Two levers per engine: power lever for power, condition lever for propeller speed and fuel.',
+    ablauf: ['Power lever: from max reverse via disc and flight idle to max; the FADEC converts the lever position into power (torque).', 'Condition lever: fuel off, start & feather, min 850, max 1020; it sets the target propeller speed.', 'For take-off: condition to 1020, power lever into the rating detent; the FADEC delivers take-off torque.', 'In cruise: condition 850 lowers noise and fuel burn.', 'After landing: power levers over the flight idle gate into disc and reverse.'],
+    cockpit: 'Centre pedestal: power levers with gate, condition levers; rating selection (NTOP, MTOP, MCL, MCR).',
+    pruef: ['On a turboprop the power lever controls torque, the condition lever the speed.', 'The flight idle gate prevents beta in flight.', 'Uptrim: if one engine fails, the FADEC increases the power of the other.'] }
 ];
 const sysListEl = $('sysList'), docEl = $('doc');
 SYSDOC.forEach((d, i) => {
@@ -2143,11 +2143,11 @@ function showSysDoc(d) {
   }
   docEl.innerHTML = '<div class="dh"><div><span class="ata"><i style="--c:' + hex(d.col) + '"></i>ATA ' + esc(d.ata) + '</span><h2>' + esc(d.name) + '</h2></div></div>' +
     '<p class="kurz">' + esc(d.kurz) + '</p><p class="live" id="docLive"></p>' +
-    '<div class="demo">' + d.act.map(k => '<button type="button" class="btn" data-a="' + k + '">' + esc(ACTS[k][0]) + '</button>').join('') + '<button type="button" class="btn rpopen" data-a="__ctl">Alle Bedienelemente</button></div>' +
-    '<h3>So funktioniert es</h3><ol class="steps">' + d.ablauf.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' +
+    '<div class="demo">' + d.act.map(k => '<button type="button" class="btn" data-a="' + k + '">' + esc(ACTS[k][0]) + '</button>').join('') + '<button type="button" class="btn rpopen" data-a="__ctl">All controls</button></div>' +
+    '<h3>How it works</h3><ol class="steps">' + d.ablauf.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' +
     '<h3>Im Cockpit</h3><p class="cock">' + esc(d.cockpit) + '</p>' +
-    '<h3>Prüfungswissen ATPL</h3><ul class="exam">' + d.pruef.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' +
-    '<h3>Bauteile im Modell</h3><div class="chips">' + d.comps.filter(id => byId[id]).map(id => '<button type="button" data-c="' + id + '"><i style="--c:' + hex(byId[id].color) + '"></i>' + esc(byId[id].name) + '</button>').join('') + '</div>' +
+    '<h3>ATPL exam knowledge</h3><ul class="exam">' + d.pruef.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' +
+    '<h3>Parts in the model</h3><div class="chips">' + d.comps.filter(id => byId[id]).map(id => '<button type="button" data-c="' + id + '"><i style="--c:' + hex(byId[id].color) + '"></i>' + esc(byId[id].name) + '</button>').join('') + '</div>' +
     '<div class="pn">' + (function () { const i = SYSDOC.indexOf(d), p = SYSDOC[i - 1], n = SYSDOC[i + 1];
       return '<button type="button" data-n="' + (i - 1) + '"' + (p ? '' : ' disabled') + '><small>‹ ATA ' + (p ? esc(p.ata) : '') + '</small>' + (p ? esc(p.name) : '') + '</button><button type="button" data-n="' + (i + 1) + '"' + (n ? '' : ' disabled') + '><small>ATA ' + (n ? esc(n.ata) : '') + ' ›</small>' + (n ? esc(n.name) : '') + '</button>'; })() + '</div>';
   docEl.scrollTop = 0; syncDocLive();
@@ -2188,18 +2188,18 @@ function vmca(st, phi) { for (let t = 40; t < 260; t += 0.5) if (yawAvail(t, phi
 function iceCL(a, ice) { const amax = lerp(15.5, 9.5, ice), clmax = lerp(1.62, 1.12, ice), sl = (clmax - 0.25) / (amax - 1.2); const l0 = 0.25 + sl * a; if (a <= amax - 2) return l0; if (a <= amax) return lerp(l0, clmax, sstep(amax - 2, amax, a)); return clmax - (a - amax) * 0.09; }
 
 const LESSONS = [
-  { id: 'prop', no: 1, name: 'Blattwinkel und Anstellwinkel des Propellerblatts', chart: 'blatt', view: 'pprop', set: { tas: 150, pwr: 70, np: 1020, e1: 'run', ice: 0 }, show: { forces: true, angles: true, flow: false },
-    html: '<p>Jedes Propellerblatt ist ein drehender Flügel. Sein Profil sieht eine Anströmung aus zwei Teilen: der Umfangsgeschwindigkeit <b>ω·r</b> aus der Drehung und der Fluggeschwindigkeit <b>TAS</b> von vorn. Zusammen ergeben sie die Bahn des Blatts entlang einer Schraubenlinie.</p><div class="fx">tan φ = TAS / (ω·r)<br>α = β − φ</div><p>φ ist der Helix- oder Steigungswinkel der Bahn, β der Blattwinkel (Profilsehne gegen die Drehebene), α der Anstellwinkel des Blattprofils. Weil ω·r nach aussen zunimmt, ist das Blatt verwunden: innen grosser, aussen kleiner Blattwinkel, damit α überall ähnlich bleibt.</p><p class="key"><span style="--c:#ffb224">ω·r Umfangsgeschwindigkeit</span> <span style="--c:#56c2f0">TAS</span> <span style="--c:#e8e8e8">Bahn des Blatts</span> <span style="--c:#ff6ad5">Profilsehne</span></p><p class="try">Ziehe die Fahrt TAS hoch: Bei festem Blattwinkel würde α kleiner, bis der Propeller keinen Schub mehr liefert. Der Constant-Speed-Regler vergrössert β, α bleibt im guten Bereich. Senke dann NP: φ wird grösser.</p>' },
-  { id: 'cs', no: 2, name: 'Constant Speed, Beta, Reverse und Segelstellung', chart: 'bereich', view: 'pprop', set: { tas: 0, pwr: 10, np: 1020, pl: 10, e1: 'run' }, show: { forces: false, angles: true, flow: false },
-    html: '<p>Der Propellerregler (PEC) hält im Flug die Drehzahl, die der Condition Lever vorgibt (850 oder 1020 U/min). Gibt man Leistung, würde der Propeller schneller drehen; der Regler vergrössert den Blattwinkel, bis die Drehzahl wieder stimmt. Der Pilot steuert mit dem Power Lever das Drehmoment, mit dem Condition Lever die Drehzahl.</p><p>Unter <b>Flight Idle</b> (nur am Boden, über eine Sperre) stellt der Power Lever den Blattwinkel direkt ein: den <b>Beta-Bereich</b> zum Rollen mit kleinem Schub, dahinter <b>Reverse</b> mit negativem Blattwinkel als Bremse. In der <b>Segelstellung</b> steht das Blatt fast parallel zur Anströmung (um 80°), der Propeller dreht nicht mehr und erzeugt kaum Widerstand.</p><div class="fx">Leistung P = Drehmoment Q × ω</div><p class="try">Bewege den Power Lever von +100 über Flight Idle (+25) und Disc (0) bis −100 und schau auf das Blattprofil; mit der Kamera «Vorn» siehst du die ganzen Blätter. Mit «Segelstellung» bei Triebwerk 1 drehen die Blätter in den Wind.</p>' },
-  { id: 'schub', no: 3, name: 'Schub und Leistung: Turboprop gegen Jet', chart: 'schub', view: 'p34', set: { tas: 160, pwr: 100, np: 1020, e1: 'run' }, show: { forces: true, angles: false, flow: false },
-    html: '<p>Eine Wellenturbine liefert annähernd konstante <b>Leistung</b>, ein Strahltriebwerk annähernd konstanten <b>Schub</b>. Beim Propeller gilt</p><div class="fx">T = η · P / TAS</div><p>Der Schub ist bei niedriger Fahrt sehr hoch (kurze Startstrecke, gute Beschleunigung) und fällt mit zunehmender Fahrt ab. Wo die Schubkurve die Widerstandskurve schneidet, liegt die höchste Horizontalgeschwindigkeit.</p><p>Für Propellerflugzeuge liegt die <b>beste Reichweite</b> bei der Geschwindigkeit des geringsten Widerstands (V<sub>md</sub>, bestes L/D), die <b>längste Flugdauer</b> bei der geringsten erforderlichen Leistung (V<sub>mp</sub> ≈ 0,76 V<sub>md</sub>). Beim Jet liegen beide höher (beste Reichweite ≈ 1,32 V<sub>md</sub>, längste Flugdauer bei V<sub>md</sub>).</p><p class="key"><span style="--c:#0aac23">Schub</span> <span style="--c:#dc3c3d">Widerstand</span></p><p class="try">Reduziere die Leistung: Die grüne Kurve sinkt, der Schnittpunkt mit dem Widerstand wandert nach links.</p>' },
-  { id: 'asym', no: 4, name: 'Triebwerksausfall, kritisches Triebwerk und Vmca', chart: 'vmca', view: 'ptop', set: { tas: 130, pwr: 100, np: 1020, e1: 'wind', phi: 0 }, show: { forces: true, angles: false, flow: false },
-    html: '<p>Fällt ein Triebwerk aus, erzeugt der Schub des anderen ein Giermoment um den Schwerpunkt. Ein <b>windmühlender</b> Propeller verstärkt es durch grossen Widerstand; in <b>Segelstellung</b> sinkt dieser Widerstand stark. Das Seitenruder muss das Moment ausgleichen; seine Kraft wächst mit dem Staudruck, also mit V².</p><div class="fx">V<sub>mca</sub>: Rudermoment(V) = Giermoment(V)</div><p>Beide Propeller der Dash 8-400 drehen von hinten gesehen im Uhrzeigersinn. Bei hohem Anstellwinkel liefert das abwärts gehende Blatt (rechts) mehr Schub (P-Faktor), die Schubachse wandert nach rechts. Das rechte Triebwerk hat dadurch den längeren Hebelarm: Fällt das <b>linke</b> aus, ist das Giermoment am grössten. Das linke Triebwerk ist das <b>kritische</b>.</p><p>Bis zu 5° Querlage zum laufenden Triebwerk verringern V<sub>mca</sub>, weil eine Komponente des Gewichts beim Ausgleich hilft und der Schiebewinkel kleiner wird.</p><p class="key"><span style="--c:#0aac23">Schub rechts</span> <span style="--c:#dc3c3d">Widerstand links</span> <span style="--c:#fbb315">Giermoment</span> <span style="--c:#b070ff">Ruderkraft</span></p><p class="try">Stelle Triebwerk 1 auf Segelstellung und sieh, wie V<sub>mca</sub> sinkt. Dann Querlage +5° (Richtung laufendes Triebwerk) und −5°.</p>' },
-  { id: 'strahl', no: 5, name: 'Propellerstrahl, Drall und angeblasener Flügel', chart: 'strahl', view: 'prear', set: { tas: 110, pwr: 90, np: 1020, e1: 'run' }, show: { forces: true, angles: false, flow: true },
-    html: '<p>Der Propeller beschleunigt die Luft nach hinten. Im Strahl ist der Staudruck höher als in der freien Strömung:</p><div class="fx">q<sub>Strahl</sub> / q<sub>∞</sub> = 1 + T / (q<sub>∞</sub> · A)</div><p>Bei niedriger Fahrt und hoher Leistung ist der Effekt gross. Der Flügel hinter dem Propeller trägt dann mehr (<b>angeblasener Flügel</b>): Leistung erhöhen verringert die Sinkrate, Leistung wegnehmen kostet Auftrieb.</p><p>Der Strahl dreht sich mit dem Propeller (<b>Drall</b>). Bei Rechtsdrehung von hinten gesehen trifft der obere Teil das Seitenleitwerk von links und drückt das Heck nach rechts: Die Nase giert nach links. Beim T-Leitwerk liegt das Höhenleitwerk über dem Strahl und bleibt weitgehend ungestört.</p><p class="try">Erhöhe die Leistung bei kleiner Fahrt und beobachte die Strahllinien und das Diagramm.</p>' },
-  { id: 'eis', no: 6, name: 'Vereisung und pneumatische Enteisung', chart: 'eis', view: 'pwing', set: { tas: 180, pwr: 70, np: 850, e1: 'run', ice: 0.6 }, show: { forces: false, angles: false, flow: false },
-    html: '<p>Schon wenige Millimeter raues Eis an der Vorderkante stören die Umströmung stark. Der maximale Auftriebsbeiwert sinkt, der Flügel überzieht bei <b>kleinerem Anstellwinkel</b> und oft ohne gewohnte Vorwarnung, der Widerstand steigt.</p><p>Die Dash 8-400 sprengt Eis mit <b>pneumatischen Boots</b> ab: Kammern aus Gummi werden zyklisch mit Zapfluft aufgeblasen. Weil der Stallschutz auf den sauberen Flügel abgestimmt ist, schaltet die Besatzung bei Vereisung <b>Ref Speeds INCR</b>: höhere Anfluggeschwindigkeiten und eine früher einsetzende Stallwarnung.</p><p class="key"><span style="--c:#56c2f0">sauberer Flügel</span> <span style="--c:#dc3c3d">vereister Flügel</span></p><p class="try">Erhöhe den Eisansatz, dann «Boots aufblasen». Das Eis bricht ab, die rote Kurve springt zurück.</p>' }
+  { id: 'prop', no: 1, name: 'Blade angle and angle of attack of the propeller blade', chart: 'blatt', view: 'pprop', set: { tas: 150, pwr: 70, np: 1020, e1: 'run', ice: 0 }, show: { forces: true, angles: true, flow: false },
+    html: '<p>Each propeller blade is a rotating wing. Its aerofoil sees an oncoming flow made of two parts: the rotational speed <b>ω·r</b> from the rotation and the flight speed <b>TAS</b> from the front. Together they give the path of the blade along a helix.</p><div class="fx">tan φ = TAS / (ω·r)<br>α = β − φ</div><p>φ is the helix angle of the path, β the blade angle (chord line against the plane of rotation), α the angle of attack of the blade aerofoil. Because ω·r increases outwards, the blade is twisted: a large blade angle inboard, a small one outboard, so that α stays similar everywhere.</p><p class="key"><span style="--c:#ffb224">ω·r rotational speed</span> <span style="--c:#56c2f0">TAS</span> <span style="--c:#e8e8e8">blade path</span> <span style="--c:#ff6ad5">chord line</span></p><p class="try">Raise the TAS: with a fixed blade angle α would become smaller until the propeller produces no more thrust. The constant speed governor increases β, and α stays in the good range. Then lower NP: φ becomes larger.</p>' },
+  { id: 'cs', no: 2, name: 'Constant speed, beta, reverse and feathering', chart: 'bereich', view: 'pprop', set: { tas: 0, pwr: 10, np: 1020, pl: 10, e1: 'run' }, show: { forces: false, angles: true, flow: false },
+    html: '<p>In flight the propeller control (PEC) holds the speed set by the condition lever (850 or 1020 rpm). If you add power, the propeller would turn faster; the governor increases the blade angle until the speed is right again. The pilot controls torque with the power lever and speed with the condition lever.</p><p>Below <b>flight idle</b> (only on the ground, via a gate) the power lever sets the blade angle directly: the <b>beta range</b> for taxiing with little thrust, beyond it <b>reverse</b> with a negative blade angle as a brake. In the <b>feathered</b> position the blade is almost parallel to the oncoming flow (about 80°); the propeller no longer turns and produces hardly any drag.</p><div class="fx">Power P = torque Q × ω</div><p class="try">Move the power lever from +100 via flight idle (+25) and disc (0) to −100 and watch the blade aerofoil; with the camera "Front" you see the whole blades. With "Feather" on engine 1 the blades turn into the wind.</p>' },
+  { id: 'schub', no: 3, name: 'Thrust and power: turboprop versus jet', chart: 'schub', view: 'p34', set: { tas: 160, pwr: 100, np: 1020, e1: 'run' }, show: { forces: true, angles: false, flow: false },
+    html: '<p>A turboshaft delivers roughly constant <b>power</b>, a jet engine roughly constant <b>thrust</b>. For the propeller</p><div class="fx">T = η · P / TAS</div><p>Thrust is very high at low speed (short take-off distance, good acceleration) and falls as speed increases. Where the thrust curve crosses the drag curve lies the maximum level speed.</p><p>For propeller aircraft the <b>best range</b> is at the minimum drag speed (V<sub>md</sub>, best L/D), the <b>longest endurance</b> at minimum power required (V<sub>mp</sub> ≈ 0.76 V<sub>md</sub>). For the jet both are higher (best range ≈ 1.32 V<sub>md</sub>, longest endurance at V<sub>md</sub>).</p><p class="key"><span style="--c:#0aac23">Thrust</span> <span style="--c:#dc3c3d">Drag</span></p><p class="try">Reduce the power: the green curve drops, and the intersection with the drag moves to the left.</p>' },
+  { id: 'asym', no: 4, name: 'Engine failure, critical engine and Vmca', chart: 'vmca', view: 'ptop', set: { tas: 130, pwr: 100, np: 1020, e1: 'wind', phi: 0 }, show: { forces: true, angles: false, flow: false },
+    html: '<p>If an engine fails, the thrust of the other creates a yawing moment about the centre of gravity. A <b>windmilling</b> propeller adds to it with high drag; when <b>feathered</b> this drag drops sharply. The rudder must balance the moment; its force grows with dynamic pressure, i.e. with V².</p><div class="fx">V<sub>mca</sub>: rudder moment(V) = yawing moment(V)</div><p>Seen from behind, both propellers of the Dash 8-400 turn clockwise. At high angle of attack the down-going blade (right) produces more thrust (P-factor), and the thrust line moves to the right. The right engine therefore has the longer lever arm: if the <b>left</b> one fails, the yawing moment is largest. The left engine is the <b>critical</b> one.</p><p>Up to 5° of bank towards the live engine reduces V<sub>mca</sub>, because a component of the weight helps with the balance and the sideslip angle becomes smaller.</p><p class="key"><span style="--c:#0aac23">Thrust right</span> <span style="--c:#dc3c3d">Drag left</span> <span style="--c:#fbb315">Yawing moment</span> <span style="--c:#b070ff">Rudder force</span></p><p class="try">Feather engine 1 and see how V<sub>mca</sub> drops. Then bank +5° (towards the live engine) and −5°.</p>' },
+  { id: 'strahl', no: 5, name: 'Propeller slipstream, swirl and blown wing', chart: 'strahl', view: 'prear', set: { tas: 110, pwr: 90, np: 1020, e1: 'run' }, show: { forces: true, angles: false, flow: true },
+    html: '<p>The propeller accelerates the air backwards. In the slipstream the dynamic pressure is higher than in the free flow:</p><div class="fx">q<sub>slipstream</sub> / q<sub>∞</sub> = 1 + T / (q<sub>∞</sub> · A)</div><p>At low speed and high power the effect is large. The wing behind the propeller then carries more (<b>blown wing</b>): increasing power reduces the sink rate, removing power costs lift.</p><p>The slipstream rotates with the propeller (<b>swirl</b>). With clockwise rotation seen from behind, the upper part hits the fin from the left and pushes the tail to the right: the nose yaws to the left. With the T-tail, the horizontal tail lies above the slipstream and stays largely undisturbed.</p><p class="try">Increase the power at low speed and watch the slipstream lines and the diagram.</p>' },
+  { id: 'eis', no: 6, name: 'Icing and pneumatic de-icing', chart: 'eis', view: 'pwing', set: { tas: 180, pwr: 70, np: 850, e1: 'run', ice: 0.6 }, show: { forces: false, angles: false, flow: false },
+    html: '<p>Even a few millimetres of rough ice on the leading edge strongly disturb the flow. The maximum lift coefficient drops, the wing stalls at a <b>lower angle of attack</b> and often without the usual warning, and the drag increases.</p><p>The Dash 8-400 breaks off ice with <b>pneumatic boots</b>: rubber chambers are inflated cyclically with bleed air. Because the stall protection is tuned to the clean wing, the crew selects <b>Ref speeds INCR</b> in icing: higher approach speeds and an earlier stall warning.</p><p class="key"><span style="--c:#56c2f0">clean wing</span> <span style="--c:#dc3c3d">iced wing</span></p><p class="try">Increase the ice accretion, then "Inflate boots". The ice breaks off and the red curve jumps back.</p>' }
 ];
 /* ---------- Szene: Pfeile, Bögen, Linien ---------- */
 const POF = new T.Group(); scene.add(POF); POF.visible = false;
@@ -2270,7 +2270,7 @@ lesListEl.addEventListener('click', e => { const b = e.target.closest('button');
 function loadLesson(l, dur) {
   S.les = l; LESSONS.forEach(x => x.btn.setAttribute('aria-current', x === l));
   Object.assign(PF, { tas: 150, pwr: 80, np: 1020, pl: 50, phi: 0, ice: 0, e1: 'run', boots: false }, l.set); PF.show = Object.assign({}, l.show);
-  lesTextEl.innerHTML = '<h2>' + esc(l.name) + '</h2><p class="sub">Lektion ' + l.no + ' von ' + LESSONS.length + '</p>' + l.html;
+  lesTextEl.innerHTML = '<h2>' + esc(l.name) + '</h2><p class="sub">Lesson ' + l.no + ' of ' + LESSONS.length + '</p>' + l.html;
   S.chart = l.chart; syncPof(); pofView('lesson', dur);
 }
 const SLD = [['pTas', 'tas', v => Math.round(v) + ' kt'], ['pPwr', 'pwr', v => Math.round(v) + ' %'], ['pNp', 'np', v => Math.round(v)], ['pPl', 'pl', v => plTxt(v / 100)], ['pPhi', 'phi', v => (v > 0 ? '+' : '') + nf(v, 1) + '°'], ['pIce', 'ice', v => Math.round(v * 100) + ' %']];
@@ -2326,13 +2326,13 @@ function pofScene() {
     if (L === 'prop') {
       setArrow(PA.rot, P0, ez, ur, 0.025); setLbl('rot', P0.clone().addScaledVector(ez, ur + 0.1), 'ω·r ' + Math.round(pp.u) + ' m/s', PCOL.rot);
       setArrow(PA.tas, P0.clone().addScaledVector(ez, ur), ex, vt, 0.025); setLbl('tas', P0.clone().addScaledVector(ez, ur).addScaledVector(ex, vt * 0.6), 'TAS ' + Math.round(PF.tas) + ' kt', PCOL.tas);
-      const rd = ez.clone().multiplyScalar(ur).addScaledVector(ex, vt); setArrow(PA.res, P0, rd, rd.length(), 0.02); setLbl('res', P0.clone().addScaledVector(rd, 0.45).add(V(0.3, 0, 0)), 'Bahn des Blatts', PCOL.res);
+      const rd = ez.clone().multiplyScalar(ur).addScaledVector(ex, vt); setArrow(PA.res, P0, rd, rd.length(), 0.02); setLbl('res', P0.clone().addScaledVector(rd, 0.45).add(V(0.3, 0, 0)), 'Blade path', PCOL.res);
       const ph = Math.atan2(vt, ur);
       setLine(PL.phi, arcPts(P0, ez, ex, 0.7, 0, ph, 32)); setLbl('phi', P0.clone().addScaledVector(ez, 0.75 * Math.cos(ph / 2)).addScaledVector(ex, 0.75 * Math.sin(ph / 2)), 'φ ' + nf(pp.phi, 1) + '°', PCOL.res);
       setLine(PL.alpha, arcPts(P0, ez, ex, 1.15, ph, b, 32)); setLbl('alpha', P0.clone().addScaledVector(ez, 1.2 * Math.cos((ph + b) / 2)).addScaledVector(ex, 1.2 * Math.sin((ph + b) / 2)), 'α ' + nf(pp.alpha, 1) + '°', PCOL.chord);
     }
     const cd = ez.clone().multiplyScalar(Math.cos(b)).addScaledVector(ex, Math.sin(b)), nrm = V(-Math.cos(b), 0, Math.sin(b)).multiplyScalar(-1);
-    setLine(PL.chord, [P0.clone().addScaledVector(cd, -0.6), P0.clone().addScaledVector(cd, 1.9)]); setLbl('chord', P0.clone().addScaledVector(cd, 1.95), 'Sehne β ' + nf(bd, 1) + '°', PCOL.chord);
+    setLine(PL.chord, [P0.clone().addScaledVector(cd, -0.6), P0.clone().addScaledVector(cd, 1.9)]); setLbl('chord', P0.clone().addScaledVector(cd, 1.95), 'Chord β ' + nf(bd, 1) + '°', PCOL.chord);
     setLine(PL.plane, [P0.clone().addScaledVector(ez, -0.6), P0.clone().addScaledVector(ez, 2.6)]);
     /* Profilschnitt des Blatts (vergrössert) */
     const ch = 0.8, pts = []; for (let i = 0; i <= 60; i++) { const u = i / 60, w = Math.abs(2 * u - 1), f = 1 - Math.cos(w * PI / 2), t = 0.10 * nacaT(f) * (u > 0.5 ? 1 : -1) + camb(f, 0.04); pts.push(P0.clone().addScaledVector(cd, (0.5 - f) * ch + 0.2).addScaledVector(nrm, t * ch)); }
@@ -2344,27 +2344,27 @@ function pofScene() {
     setLine(PL.scale, arcPts(c0, ez, ex, r, -15 * D2R, 85 * D2R, 60));
     const d = ez.clone().multiplyScalar(Math.cos(b * D2R)).addScaledVector(ex, Math.sin(b * D2R));
     setLine(PL.bmark, [c0, c0.clone().addScaledVector(d, r + 0.3)]);
-    setLbl('beta', c0.clone().addScaledVector(d, r + 0.45), 'β ' + nf(b, 0) + '° · ' + (b > 70 ? 'Segelstellung' : b < -1 ? 'Reverse' : PF.pl / 100 < FL_IDLE ? 'Beta (Boden)' : 'Constant Speed'), PCOL.rot);
+    setLbl('beta', c0.clone().addScaledVector(d, r + 0.45), 'β ' + nf(b, 0) + '° · ' + (b > 70 ? 'Feather' : b < -1 ? 'Reverse' : PF.pl / 100 < FL_IDLE ? 'Beta (Boden)' : 'Constant Speed'), PCOL.rot);
   }
   /* Schub- und Widerstandspfeile */
   if ((L === 'schub' || L === 'asym' || L === 'strahl') && PF.show.forces) {
     const sc = 1 / 9000, tR = pp.T, tL = PF.e1 === 'run' ? pp.T : 0, pf = L === 'asym' ? 0.45 : 0;
     const pR = V(XP - 0.9, YP, -ZN - pf), pLp = V(XP - 0.9, YP, ZN - pf);
-    setArrow(PA.thrR, pR, V(-1, 0, 0), tR * sc, 0.08); setLbl('thrR', pR.clone().add(V(-tR * sc, 0.4, 0)), 'Schub ' + nf(tR / 1000, 0) + ' kN', PCOL.thr);
-    if (tL > 0) { setArrow(PA.thrL, pLp, V(-1, 0, 0), tL * sc, 0.08); setLbl('thrL', pLp.clone().add(V(-tL * sc, 0.4, 0)), 'Schub ' + nf(tL / 1000, 0) + ' kN', PCOL.thr); }
-    else { const dd = deadDrag(PF.tas, PF.e1); setArrow(PA.dragL, V(XP + 0.3, YP, ZN), V(1, 0, 0), Math.max(0.25, dd * sc * 2), 0.08); setLbl('dragL', V(XP + 1.4, YP + 0.5, ZN + 0.6), (PF.e1 === 'wind' ? 'Windmühle ' : 'Segelstellung ') + nf(dd / 1000, 1) + ' kN', PCOL.drag); }
-    if (L === 'schub') { const D = dragA(PF.tas, 0); setArrow(PA.drag, V(17.0, 0.6, 0), V(1, 0, 0), D * sc * 2, 0.08); setLbl('drag', V(17.0 + D * sc * 2, 0.9, 0), 'Widerstand ' + nf(D / 1000, 0) + ' kN', PCOL.drag); }
+    setArrow(PA.thrR, pR, V(-1, 0, 0), tR * sc, 0.08); setLbl('thrR', pR.clone().add(V(-tR * sc, 0.4, 0)), 'Thrust ' + nf(tR / 1000, 0) + ' kN', PCOL.thr);
+    if (tL > 0) { setArrow(PA.thrL, pLp, V(-1, 0, 0), tL * sc, 0.08); setLbl('thrL', pLp.clone().add(V(-tL * sc, 0.4, 0)), 'Thrust ' + nf(tL / 1000, 0) + ' kN', PCOL.thr); }
+    else { const dd = deadDrag(PF.tas, PF.e1); setArrow(PA.dragL, V(XP + 0.3, YP, ZN), V(1, 0, 0), Math.max(0.25, dd * sc * 2), 0.08); setLbl('dragL', V(XP + 1.4, YP + 0.5, ZN + 0.6), (PF.e1 === 'wind' ? 'Windmilling ' : 'Feather ') + nf(dd / 1000, 1) + ' kN', PCOL.drag); }
+    if (L === 'schub') { const D = dragA(PF.tas, 0); setArrow(PA.drag, V(17.0, 0.6, 0), V(1, 0, 0), D * sc * 2, 0.08); setLbl('drag', V(17.0 + D * sc * 2, 0.9, 0), 'Drag ' + nf(D / 1000, 0) + ' kN', PCOL.drag); }
     if (L === 'asym' && PF.e1 !== 'run') {
       const cg = V(14.5, 1.3, 0), nr = yawReq(PF.tas, PF.e1), na = yawAvail(PF.tas, PF.phi);
       const arc = arcPts(cg, V(-1, 0, 0), V(0, 0, 1), 4.0, -0.35, 0.9, 40); setLine(PL.yaw, arc);
       const e0 = arc[arc.length - 1], e1 = arc[arc.length - 3]; setLine(PL.yawHead, [e0.clone().add(V(0.35, 0, -0.25)), e0, e1.clone().add(V(-0.1, 0, -0.45))]);
-      setLbl('yaw', e0.clone().add(V(0, 0.4, 0.3)), 'Giermoment ' + nf(nr / 1000, 0) + ' kNm', PCOL.yaw);
-      const fr = Math.min(nr, na) / 17; setArrow(PA.rud, V(30.7, VT.base + 2.4, 0), V(0, 0, 1), fr * sc * 2.5, 0.07); setLbl('rud', V(30.7, VT.base + 2.9, fr * sc * 2.5 + 0.3), nr > na ? 'Ruder reicht nicht' : 'Ruderkraft', nr > na ? '#dc3c3d' : PCOL.rud);
+      setLbl('yaw', e0.clone().add(V(0, 0.4, 0.3)), 'Yawing moment ' + nf(nr / 1000, 0) + ' kNm', PCOL.yaw);
+      const fr = Math.min(nr, na) / 17; setArrow(PA.rud, V(30.7, VT.base + 2.4, 0), V(0, 0, 1), fr * sc * 2.5, 0.07); setLbl('rud', V(30.7, VT.base + 2.9, fr * sc * 2.5 + 0.3), nr > na ? 'Rudder insufficient' : 'Rudder force', nr > na ? '#dc3c3d' : PCOL.rud);
       PLB.rud.d.classList.toggle('warn', nr > na);
-      setLbl('pf', V(XP, YP - 1.2, -ZN - 0.5), 'Schubachse nach rechts versetzt (P-Faktor)', PCOL.thr);
+      setLbl('pf', V(XP, YP - 1.2, -ZN - 0.5), 'Thrust line offset to the right (P-factor)', PCOL.thr);
     }
   }
-  if (L === 'strahl' && PF.show.flow) setLbl('swirl', V(28.2, VT.base + 1.7, 0.8), 'Drall trifft das Seitenleitwerk von links', '#9fdcff');
+  if (L === 'strahl' && PF.show.flow) setLbl('swirl', V(28.2, VT.base + 1.7, 0.8), 'Swirl hits the fin from the left', '#9fdcff');
   POF.visible = S.mode === 'pof';
 }
 function pofSlip(dt) {
@@ -2381,18 +2381,18 @@ function pofSlip(dt) {
 /* ---------- Werte oben links ---------- */
 function drawHud() {
   const L = S.les ? S.les.id : '', pp = propPt(PF.tas, PF.pwr, PF.np), it = [];
-  it.push(['TAS', Math.round(PF.tas) + ' kt']); it.push(['NP', Math.round(ENG[1].np) + ' U/min']);
-  if (L === 'prop' || L === 'cs') { it.push(['Helix φ', nf(pp.phi, 1) + '°']); it.push(['Blatt β', nf(ENG[1].beta, 1) + '°']); if (L === 'prop') it.push(['Blatt-α', nf(pp.alpha, 1) + '°']); it.push(['ω·r (75 %)', Math.round(pp.u) + ' m/s']); }
-  if (L === 'schub' || L === 'strahl') { it.push(['Schub je Tw.', nf(pp.T / 1000, 1) + ' kN']); it.push(['Leistung je Tw.', Math.round(pp.P / 1000) + ' kW']); it.push(['Widerstand', nf(dragA(PF.tas) / 1000, 1) + ' kN']); }
+  it.push(['TAS', Math.round(PF.tas) + ' kt']); it.push(['NP', Math.round(ENG[1].np) + ' rpm']);
+  if (L === 'prop' || L === 'cs') { it.push(['Helix φ', nf(pp.phi, 1) + '°']); it.push(['Blade β', nf(ENG[1].beta, 1) + '°']); if (L === 'prop') it.push(['Blade α', nf(pp.alpha, 1) + '°']); it.push(['ω·r (75 %)', Math.round(pp.u) + ' m/s']); }
+  if (L === 'schub' || L === 'strahl') { it.push(['Thrust per eng.', nf(pp.T / 1000, 1) + ' kN']); it.push(['Power per eng.', Math.round(pp.P / 1000) + ' kW']); it.push(['Drag', nf(dragA(PF.tas) / 1000, 1) + ' kN']); }
   if (L === 'schub') it.push(['V_md', Math.round(VMD) + ' kt']);
-  if (L === 'strahl') it.push(['q Strahl / q', nf(1 + pp.T / (0.5 * RHO0 * Math.max(1, pp.V * pp.V) * ADISC), 2)]);
-  if (L === 'asym') { it.push(['Giermoment', nf(yawReq(PF.tas, PF.e1) / 1000, 0) + ' kNm']); it.push(['Ruder max.', nf(yawAvail(PF.tas, PF.phi) / 1000, 0) + ' kNm']); it.push(['V_mca', Math.round(vmca(PF.e1, PF.phi)) + ' kt']); }
-  if (L === 'eis') { it.push(['Eisansatz', Math.round(PF.ice * 100) + ' %']); it.push(['C_L max', nf(lerp(1.62, 1.12, PF.ice), 2)]); it.push(['α Stall', nf(lerp(15.5, 9.5, PF.ice), 1) + '°']); }
+  if (L === 'strahl') it.push(['q slipstream / q', nf(1 + pp.T / (0.5 * RHO0 * Math.max(1, pp.V * pp.V) * ADISC), 2)]);
+  if (L === 'asym') { it.push(['Yawing moment', nf(yawReq(PF.tas, PF.e1) / 1000, 0) + ' kNm']); it.push(['Ruder max.', nf(yawAvail(PF.tas, PF.phi) / 1000, 0) + ' kNm']); it.push(['V_mca', Math.round(vmca(PF.e1, PF.phi)) + ' kt']); }
+  if (L === 'eis') { it.push(['Ice accretion', Math.round(PF.ice * 100) + ' %']); it.push(['C_L max', nf(lerp(1.62, 1.12, PF.ice), 2)]); it.push(['α Stall', nf(lerp(15.5, 9.5, PF.ice), 1) + '°']); }
   const st = [];
-  if (L === 'asym') { if (PF.e1 === 'run') st.push(['info', 'i', 'Beide Triebwerke laufen: kein Giermoment']); else { const v = vmca(PF.e1, PF.phi); st.push(PF.tas < v ? ['crit', '!', 'Unter V_mca: Richtung nicht zu halten'] : ['good', '✓', 'Richtung mit Seitenruder haltbar']); st.push(['info', 'i', PF.e1 === 'wind' ? 'Propeller windmühlt' : 'Segelstellung']); } }
-  if (L === 'cs') { const b = ENG[1].beta; st.push(ENG[0].beta > 70 ? ['warn', '!', 'Triebwerk 1 in Segelstellung'] : b < -1 ? ['ser', '!', 'Reverse, nur am Boden'] : PF.pl / 100 < FL_IDLE ? ['warn', '!', 'Beta-Bereich, nur am Boden'] : ['good', '✓', 'Constant Speed im Flug']); }
-  if (L === 'prop') st.push(pp.alpha > 7.5 ? ['warn', '!', 'hohe Blattbelastung'] : ['good', '✓', 'Blatt im guten α-Bereich']);
-  if (L === 'eis' && PF.ice > 0.3) st.push(['ser', '!', 'Ref Speeds INCR wählen']);
+  if (L === 'asym') { if (PF.e1 === 'run') st.push(['info', 'i', 'Both engines running: no yawing moment']); else { const v = vmca(PF.e1, PF.phi); st.push(PF.tas < v ? ['crit', '!', 'Below V_mca: direction cannot be held'] : ['good', '✓', 'Direction can be held with rudder']); st.push(['info', 'i', PF.e1 === 'wind' ? 'Propeller windmilling' : 'Feather']); } }
+  if (L === 'cs') { const b = ENG[1].beta; st.push(ENG[0].beta > 70 ? ['warn', '!', 'Engine 1 feathered'] : b < -1 ? ['ser', '!', 'Reverse, ground only'] : PF.pl / 100 < FL_IDLE ? ['warn', '!', 'Beta range, ground only'] : ['good', '✓', 'Constant speed in flight']); }
+  if (L === 'prop') st.push(pp.alpha > 7.5 ? ['warn', '!', 'high blade loading'] : ['good', '✓', 'Blade in the good α range']);
+  if (L === 'eis' && PF.ice > 0.3) st.push(['ser', '!', 'Select ref speeds INCR']);
   const sub = s => esc(s).replace(/_(\w+)/, '<sub>$1</sub>');
   $('pofHud').innerHTML = '<dl>' + it.map(x => '<div><dt>' + sub(x[0]) + '</dt><dd>' + esc(x[1]) + '</dd></div>').join('') + '</dl>' + (st.length ? '<div class="st">' + st.map(s => '<span class="' + s[0] + '"><b>' + s[1] + '</b>' + sub(s[2]) + '</span>').join('') + '</div>' : '');
 }
@@ -2428,46 +2428,46 @@ const CHARTS = {
   blatt: () => {
     const fix = 32, pp = propPt(PF.tas, PF.pwr, PF.np);
     return { x: [0, 360], y: [-20, 70], xt: [0, 60, 120, 180, 240, 300, 360], yt: [-20, 0, 20, 40, 60], xl: 'TAS in kt', yl: 'Winkel in °', sub: '75 % Radius, NP ' + Math.round(PF.np),
-      lines: [{ n: 'Helixwinkel φ', c: PCOL.res, pts: fnPts(0, 360, t => propPt(t, PF.pwr, PF.np).phi) }, { n: 'Blattwinkel β (Constant Speed)', c: PCOL.chord, pts: fnPts(0, 360, t => propPt(t, PF.pwr, PF.np).beta) },
-        { n: 'α bei festem β = 32°', c: PCOL.rot, dash: true, pts: fnPts(0, 360, t => fix - propPt(t, PF.pwr, PF.np).phi) }],
+      lines: [{ n: 'Helix angle φ', c: PCOL.res, pts: fnPts(0, 360, t => propPt(t, PF.pwr, PF.np).phi) }, { n: 'Blade angle β (constant speed)', c: PCOL.chord, pts: fnPts(0, 360, t => propPt(t, PF.pwr, PF.np).beta) },
+        { n: 'α at fixed β = 32°', c: PCOL.rot, dash: true, pts: fnPts(0, 360, t => fix - propPt(t, PF.pwr, PF.np).phi) }],
       dots: [{ x: PF.tas, y: pp.phi, c: PCOL.res }, { x: PF.tas, y: pp.beta, c: PCOL.chord }],
-      cap: 'Mit fester Steigung fällt der Anstellwinkel des Blatts bei steigender Fahrt (gestrichelt), bei kleiner Fahrt wird er zu gross. Der Constant-Speed-Propeller führt β mit φ mit, α bleibt klein und günstig.' };
+      cap: 'With a fixed pitch the blade angle of attack falls as speed rises (dashed), and at low speed it becomes too large. The constant-speed propeller moves β along with φ, and α stays small and favourable.' };
   },
   bereich: () => {
     const b = ENG[0].beta;
-    return { x: [-20, 90], y: [0, 1], xt: [-20, 0, 20, 40, 60, 80], yt: [], xl: 'Blattwinkel β in ° (Lehrwerte)', yl: '', sub: 'Bereiche des Blattwinkels',
-      bands: [{ x0: -15, x1: -1, c: 'rgba(220,60,61,.22)', t: 'Reverse', dy: 36 }, { x0: -1, x1: 10, c: 'rgba(251,179,21,.18)', t: 'Beta (Boden)', dy: 18 }, { x0: 10, x1: 60, c: 'rgba(10,172,35,.16)', t: 'Flugbereich, Constant Speed' }, { x0: 76, x1: 86, c: 'rgba(140,156,171,.25)', t: 'Feather', dy: 18 }],
+    return { x: [-20, 90], y: [0, 1], xt: [-20, 0, 20, 40, 60, 80], yt: [], xl: 'Blade angle β in ° (teaching values)', yl: '', sub: 'Blade angle ranges',
+      bands: [{ x0: -15, x1: -1, c: 'rgba(220,60,61,.22)', t: 'Reverse', dy: 36 }, { x0: -1, x1: 10, c: 'rgba(251,179,21,.18)', t: 'Beta (Boden)', dy: 18 }, { x0: 10, x1: 60, c: 'rgba(10,172,35,.16)', t: 'Flight range, constant speed' }, { x0: 76, x1: 86, c: 'rgba(140,156,171,.25)', t: 'Feather', dy: 18 }],
       lines: [], vlines: [{ x: b, c: '#ffb224', t: 'β ' + nf(b, 0) + '°' }],
-      cap: 'Flight Idle trennt den Flugbereich vom Beta-Bereich. Darunter steuert der Power Lever den Blattwinkel direkt, nur am Boden erlaubt. Die Winkel sind gerundete Lehrwerte, keine Herstellerdaten.' };
+      cap: 'Flight idle separates the flight range from the beta range. Below it the power lever controls the blade angle directly, permitted only on the ground. The angles are rounded teaching values, not manufacturer data.' };
   },
   schub: () => {
     const v = PF.tas, D = t => dragA(t) / 1000, Tt = t => 2 * thrTP(t, PF.pwr) / 1000, Tj = t => 2 * 0.62 * thrTP(60, 100) / 1000 * (1 - 0.0011 * t);
     let vmax = 0; for (let t = 100; t <= 400; t += 1) if (Tt(t) >= D(t)) vmax = t;
-    return { x: [0, 360], y: [0, 140], xt: [0, 60, 120, 180, 240, 300, 360], yt: [0, 40, 80, 120], xl: 'TAS in kt (Meereshöhe)', yl: 'Kraft in kN', sub: 'Leistung ' + Math.round(PF.pwr) + ' %',
-      lines: [{ n: 'Schub Turboprop (2 Tw.)', c: PCOL.thr, pts: fnPts(5, 360, Tt) }, { n: 'Schub Jet (Vergleich)', c: '#8c9cab', dash: true, pts: fnPts(0, 360, Tj) }, { n: 'Widerstand', c: PCOL.drag, pts: fnPts(70, 360, D) }],
+    return { x: [0, 360], y: [0, 140], xt: [0, 60, 120, 180, 240, 300, 360], yt: [0, 40, 80, 120], xl: 'TAS in kt (sea level)', yl: 'Kraft in kN', sub: 'Power ' + Math.round(PF.pwr) + ' %',
+      lines: [{ n: 'Thrust turboprop (2 eng.)', c: PCOL.thr, pts: fnPts(5, 360, Tt) }, { n: 'Thrust jet (comparison)', c: '#8c9cab', dash: true, pts: fnPts(0, 360, Tj) }, { n: 'Drag', c: PCOL.drag, pts: fnPts(70, 360, D) }],
       vlines: [{ x: VMD * 0.76, c: '#56c2f0', t: 'V_mp', dy: 22 }, { x: VMD, c: '#ffb224', t: 'V_md' }].concat(vmax && vmax < 360 ? [{ x: vmax, c: PCOL.thr, t: 'V_max', dy: 28 }] : []),
       dots: [{ x: v, y: Tt(v), c: PCOL.thr }, { x: Math.max(70, v), y: D(Math.max(70, v)), c: PCOL.drag }],
-      cap: 'Der Schub der Wellenturbine T = η·P/V fällt mit der Fahrt, der Jet-Schub bleibt fast gleich. Beste Reichweite des Propellerflugzeugs bei V<sub>md</sub> (' + Math.round(VMD) + ' kt EAS), längste Flugdauer bei V<sub>mp</sub>. Vereinfachtes Modell, 27 t.' };
+      cap: 'The turboshaft thrust T = η·P/V falls with speed, while jet thrust stays almost the same. Best range of the propeller aircraft at V<sub>md</sub> (' + Math.round(VMD) + ' kt EAS), longest endurance at V<sub>mp</sub>. Simplified model, 27 t.' };
   },
   vmca: () => {
     const st = PF.e1 === 'run' ? 'wind' : PF.e1, v = vmca(st, PF.phi);
-    return { x: [60, 220], y: [0, 400], xt: [60, 100, 140, 180, 220], yt: [0, 100, 200, 300, 400], xl: 'Fahrt in kt', yl: 'Giermoment in kNm', sub: 'Ausfall links, rechts Startleistung',
-      lines: [{ n: 'Giermoment, windmühlend', c: PCOL.drag, w: st === 'wind' ? 2.5 : 1.2, dash: st !== 'wind', pts: fnPts(60, 220, t => yawReq(t, 'wind') / 1000) }, { n: 'Giermoment, Segelstellung', c: PCOL.yaw, w: st === 'feather' ? 2.5 : 1.2, dash: st !== 'feather', pts: fnPts(60, 220, t => yawReq(t, 'feather') / 1000) },
-        { n: 'Rudermoment max. (φ ' + nf(PF.phi, 1) + '°)', c: PCOL.rud, pts: fnPts(60, 220, t => yawAvail(t, PF.phi) / 1000) }],
+    return { x: [60, 220], y: [0, 400], xt: [60, 100, 140, 180, 220], yt: [0, 100, 200, 300, 400], xl: 'Speed in kt', yl: 'Yawing moment in kNm', sub: 'Failure left, right at take-off power',
+      lines: [{ n: 'Yawing moment, windmilling', c: PCOL.drag, w: st === 'wind' ? 2.5 : 1.2, dash: st !== 'wind', pts: fnPts(60, 220, t => yawReq(t, 'wind') / 1000) }, { n: 'Yawing moment, feathered', c: PCOL.yaw, w: st === 'feather' ? 2.5 : 1.2, dash: st !== 'feather', pts: fnPts(60, 220, t => yawReq(t, 'feather') / 1000) },
+        { n: 'Max. rudder moment (φ ' + nf(PF.phi, 1) + '°)', c: PCOL.rud, pts: fnPts(60, 220, t => yawAvail(t, PF.phi) / 1000) }],
       vlines: [{ x: v, c: '#ffb224', t: 'Vmca ' + Math.round(v) + ' kt' }], dots: [{ x: PF.tas, y: yawReq(PF.tas, st) / 1000, c: '#e8e8e8' }],
-      cap: 'Links vom Schnittpunkt reicht das Seitenruder nicht mehr. Segelstellung senkt das Giermoment und damit V<sub>mca</sub>, ebenso bis 5° Querlage zum laufenden Triebwerk. Lehrmodell, keine zugelassenen Werte.' };
+      cap: 'Left of the intersection the rudder is no longer sufficient. Feathering lowers the yawing moment and thus V<sub>mca</sub>, as does up to 5° of bank towards the live engine. Teaching model, not certified values.' };
   },
   strahl: () => {
     const r = (t, p) => { const pp = propPt(t, p, PF.np); return 1 + pp.T / (0.5 * RHO0 * Math.max(1, pp.V * pp.V) * ADISC); };
-    return { x: [60, 300], y: [1, 3], xt: [60, 120, 180, 240, 300], yt: [1, 1.5, 2, 2.5, 3], xl: 'TAS in kt', yl: 'q im Strahl / q frei', sub: 'Staudruck im Propellerstrahl',
-      lines: [{ n: 'Leistung ' + Math.round(PF.pwr) + ' %', c: PCOL.thr, pts: fnPts(60, 300, t => r(t, PF.pwr)) }, { n: '100 %', c: '#8c9cab', dash: true, pts: fnPts(60, 300, t => r(t, 100)) }, { n: '30 %', c: '#56c2f0', dash: true, pts: fnPts(60, 300, t => r(t, 30)) }],
+    return { x: [60, 300], y: [1, 3], xt: [60, 120, 180, 240, 300], yt: [1, 1.5, 2, 2.5, 3], xl: 'TAS in kt', yl: 'q in slipstream / q free', sub: 'Dynamic pressure in the propeller slipstream',
+      lines: [{ n: 'Power ' + Math.round(PF.pwr) + ' %', c: PCOL.thr, pts: fnPts(60, 300, t => r(t, PF.pwr)) }, { n: '100 %', c: '#8c9cab', dash: true, pts: fnPts(60, 300, t => r(t, 100)) }, { n: '30 %', c: '#56c2f0', dash: true, pts: fnPts(60, 300, t => r(t, 30)) }],
       dots: [{ x: clamp(PF.tas, 60, 300), y: r(clamp(PF.tas, 60, 300), PF.pwr), c: PCOL.thr }],
-      cap: 'Bei kleiner Fahrt und hoher Leistung ist der Staudruck hinter dem Propeller ein Mehrfaches der freien Strömung: Der Flügel im Strahl trägt mehr, Leitwerksteile im Strahl wirken stärker.' };
+      cap: 'At low speed and high power the dynamic pressure behind the propeller is a multiple of the free flow: the wing in the slipstream carries more, and tail parts in the slipstream are more effective.' };
   },
-  eis: () => ({ x: [0, 20], y: [0, 1.8], xt: [0, 4, 8, 12, 16, 20], yt: [0, 0.5, 1, 1.5], xl: 'Anstellwinkel α in °', yl: 'C_L', sub: 'Flügel ohne Klappen',
-    lines: [{ n: 'sauber', c: '#56c2f0', pts: fnPts(0, 20, a => iceCL(a, 0), 120) }, { n: 'Eisansatz ' + Math.round(PF.ice * 100) + ' %', c: PCOL.drag, pts: fnPts(0, 20, a => iceCL(a, PF.ice), 120) }],
-    vlines: [{ x: lerp(15.5, 9.5, PF.ice), c: PCOL.drag, t: 'Stall vereist', dy: 14 }, { x: 15.5, c: '#56c2f0', t: 'Stall sauber' }],
-    cap: 'Eis senkt C<sub>L max</sub> und den Anstellwinkel des Strömungsabrisses. Die Stallwarnung ist auf den sauberen Flügel abgestimmt, deshalb Ref Speeds INCR. Qualitatives Modell.' })
+  eis: () => ({ x: [0, 20], y: [0, 1.8], xt: [0, 4, 8, 12, 16, 20], yt: [0, 0.5, 1, 1.5], xl: 'Angle of attack α in °', yl: 'C_L', sub: 'Wing without flaps',
+    lines: [{ n: 'clean', c: '#56c2f0', pts: fnPts(0, 20, a => iceCL(a, 0), 120) }, { n: 'Ice accretion ' + Math.round(PF.ice * 100) + ' %', c: PCOL.drag, pts: fnPts(0, 20, a => iceCL(a, PF.ice), 120) }],
+    vlines: [{ x: lerp(15.5, 9.5, PF.ice), c: PCOL.drag, t: 'Stall iced', dy: 14 }, { x: 15.5, c: '#56c2f0', t: 'Stall clean' }],
+    cap: 'Ice lowers C<sub>L max</sub> and the stall angle of attack. The stall warning is tuned to the clean wing, hence ref speeds INCR. Qualitative model.' })
 };
 pcEl.addEventListener('pointermove', e => {
   if (!CHM) return; const r = pcEl.getBoundingClientRect(), x = e.clientX - r.left, d = CHM.d; if (!d.lines.length) { pcTip.hidden = true; return; }
