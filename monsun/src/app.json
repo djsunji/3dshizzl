@@ -2,22 +2,26 @@
  "id": "monsun",
  "title": "Monsoon, ITCZ & Trade Winds",
  "h1": "Monsoon, ITCZ &amp; Trade Winds",
- "sub": "South Asian monsoon from April to December · heights exaggerated 15× · not to scale",
+ "sub": "South Asian monsoon from April to December, world map of the ITCZ, trade winds and monsoons through the year · heights exaggerated · not to scale",
  "chip": "050 Meteorology",
  "canvas": "Model of the monsoon over South Asia",
- "search": "Interaktives 3D-Modell des Monsuns über Südasien für die Fliegerei: ITCZ, Hitzetief, Somali-Jet, Tropischer Ostjet, Onset in Kerala, Vorstoss nach Norden, Monsuntiefs, Pausen, Rückzug, Nordostmonsun und Winternebel, vom 1. April bis 31. Dezember auf einer Zeitleiste. Schnitte über die Westghats und quer durch Indien, Lektionen mit Quiz für die ATPL-Theorie. Auch: Monsoon, ITCZ, Passat.",
+ "search": "Interaktives 3D-Modell des Monsuns und der ITCZ für die Fliegerei: Südasien vom 1. April bis 31. Dezember mit Hitzetief, Somali-Jet, Tropischem Ostjet, Onset in Kerala, Vorstoss nach Norden, Monsuntiefs, Pausen, Rückzug, Nordostmonsun und Winternebel, Schnitte über die Westghats und quer durch Indien. Weltkarte durchs Jahr: ITCZ mit Lage im Januar und Juli, Passate, Passatinversion, Kalmen, Westafrika mit ITD und Harmattan, Monsune in Südasien, Ostasien (Meiyu, Baiu, Wintermonsun), Westafrika, Nordaustralien, Nord- und Südamerika, Niederschlag und Meerestemperatur jedes Monats. Fliegen im Monsun und durch die ITCZ: eingebettete Cb, Eiskristallvereisung, AF447, Starkregen, Windscherung, Staub, Dichtehöhe, Nebel und CAT III, Jets. Lektionen mit Quiz für die ATPL-Theorie (050 08 02). Auch: Monsoon, ITCZ, Passat, Trade Winds, Doldrums.",
  "name": [
   "Monsun",
   "Monsoon"
  ],
  "line": [
-  "ITCZ, Südwestmonsun, Onset, Pausen und Rückzug",
-  "ITCZ, south-west monsoon, onset, breaks and withdrawal"
+  "ITCZ, Passate, Monsune der Welt und der Monsun in Südasien",
+  "ITCZ, trade winds, monsoons of the world and the South Asian monsoon"
  ],
  "color": "#2e7d32",
  "anim": [
-  "Monsunströmung, Jets, Blitze",
-  "Monsoon flow, jets, lightning"
+  "Monsunströmung, Passate, Jets, Blitze",
+  "Monsoon flow, trade winds, jets, lightning"
  ],
- "src": "Lernmodell nach den Normaldaten des India Meteorological Department. Ersetzt kein Flugwetter-Briefing.<br>Quellen: <a href=\"https://mausam.imd.gov.in/\">India Meteorological Department</a>, WMO, Lernziele EASA 050 08 02."
+ "src": "Lernmodell nach den Normaldaten des India Meteorological Department. Ersetzt kein Flugwetter-Briefing.<br>Quellen: <a href=\"https://mausam.imd.gov.in/\">India Meteorological Department</a>, WMO, <a href=\"https://www.bom.gov.au/climate/rainfall-onset/\">Bureau of Meteorology: Northern rainfall onset</a>, <a href=\"https://www.weather.gov/twc/monsooninfo\">NWS Tucson: North American Monsoon</a>, <a href=\"https://glossary.ametsoc.org/wiki/Trade_inversion\">AMS Glossary: Trade inversion</a>, <a href=\"https://bea.aero/en/investigation-reports/notified-events/detail/accident-to-the-airbus-a330-203-registered-f-gzcp-and-operated-by-air-france-occured-on-06-01-2009-in-the-atlantic-ocean/\">BEA: AF447</a>, Lernziele EASA 050 08 02. Weltkarte: Niederschlag GPCP v2.3 (1991–2020), Meerestemperatur NOAA OISST v2.1 (1991–2018), Relief AWS Terrain Tiles, Küsten Natural Earth; ITCZ, Winde und Monsungebiete schematisch.",
+ "teile": [
+  "57-weltdaten",
+  "58-welt"
+ ]
 }

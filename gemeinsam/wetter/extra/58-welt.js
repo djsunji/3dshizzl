@@ -5,7 +5,8 @@
    The ITCZ line, the winds, the pressure centres, the tropical cyclone basins and their typical tracks are schematic, after
    climatology (seasons and numbers per basin: NOAA Hurricane Research Division, 1981–2016).
    Time t: months since 1 January (0.5 = mid-January). An app can set WELTCFG in a part before this one:
-   {t: start, on: {layer: true…}, tc: cyclone basins and tracks, mon: monsoon regions, topic, views: [ids], stages, cap(t)}. */
+   {t: start, on: {layer: true…}, tc: cyclone basins and tracks, mon: monsoon regions, topic, views: [ids], row: [ids in the views row,
+   default all views], stages, cap(t, act, basins, monsoons), marks: [[key, label, lon, lat, layer]]}. */
 {
 const CF=typeof WELTCFG!=='undefined'?WELTCFG:{};
 Object.assign(LBL_EN,{'ITCZ':'ITCZ','ITCZ im Januar':'ITCZ in January','ITCZ im Juli':'ITCZ in July','26,5 °C':'26.5 °C',
@@ -22,7 +23,8 @@ Object.assign(LBL_EN,{'ITCZ':'ITCZ','ITCZ im Januar':'ITCZ in January','ITCZ im 
  'Monsun Südasien':'South Asian monsoon','Monsun Ostasien':'East Asian monsoon','Monsun Westafrika':'West African monsoon',
  'Monsun Australien':'Australian monsoon','Monsun Nordamerika':'North American monsoon','Monsun Südamerika':'South American monsoon',
  'Afrika':'Africa','Asien':'Asia','Europa':'Europe','Nordamerika':'North America','Südamerika':'South America','Australien':'Australia',
- 'Atlantik':'Atlantic','Pazifik':'Pacific','Indischer Ozean':'Indian Ocean','Kalter Auftrieb':'Cold upwelling'});
+ 'Atlantik':'Atlantic','Pazifik':'Pacific','Indischer Ozean':'Indian Ocean','Kalter Auftrieb':'Cold upwelling',
+ 'Harmattan':'Harmattan','Sommermonsun':'Summer monsoon','Wintermonsun':'Winter monsoon'});
 const SX=XW/180,LATN=75,LATS=-60,LATC=(LATN+LATS)/2,ZM=(LATN-LATC)*SX,TAU=6.2832,KMU=111.32/SX;
 const wx=lo=>lo*SX,wz=la=>-(la-LATC)*SX,lonOf=x=>x/SX,latOf=z=>LATC-z/SX;
 const box=(w,s,e,n)=>[wx(w),wz(n),wx(e),wz(s)];
@@ -72,7 +74,7 @@ function izLat(lo,Z){let i=0;while(i<IZL.length-2&&lo>IZL[i+1])i++;const f=clamp
   return cr(Z[Math.max(0,i-1)],Z[i],Z[i+1],Z[Math.min(IZL.length-1,i+2)],f);}
 
 /* ---------- winds: schematic trade winds, monsoons and westerlies, steered by the ITCZ and the subtropical ridges ---------- */
-const S0={t:-1,sN:0.5,Z:IZ[0]};
+const S0={t:-1,sN:0.5,Z:IZ[0],pk:1};
 /* o = [east, north (m/s), kind]: 0 trade wind, 1 monsoon (a trade wind that crossed the equator), 2 westerlies, 3 north-east monsoon */
 function windAt(lo,la,o){const zi=izLat(lo,S0.Z),sN=S0.sN,rN=27+8*sN,rS=-(27+8*(1-sN));let u=0,v=0,k=0;
   if(la>rN){const f=smooth(rN,rN+6,la)*(1-smooth(56,66,la));u=1+9*f;v=2.5*f;k=2;}
@@ -83,6 +85,14 @@ function windAt(lo,la,o){const zi=izLat(lo,S0.Z),sN=S0.sN,rN=27+8*sN,rS=-(27+8*(
     else{const f=smooth(0,3,zi-la);u=(-3+10*smooth(0,7,la))*f;v=4.5*f;k=1;}}
   if(k===1&&lo>35&&lo<100&&la>-8&&la<26){const b=1+0.9*smooth(0.3,0.8,sN)*(1-0.4*smooth(70,100,lo));u*=b;v*=b;}
   if(k===0&&la>0&&la<28&&lo>55&&lo<125&&sN<0.35)k=3;
+  /* East Asia: in summer south to south-west wind from the sea up to the Meiyu-Baiu front (about 35° N), in winter the north-west to
+     north wind of the winter monsoon out of the Siberian high; Mexico and the south-west of the USA: summer monsoon from the south */
+  {const fx=smooth(98,108,lo)*(1-smooth(138,148,lo)),fs=fx*smooth(0.5,0.75,sN)*smooth(zi-1,zi+2,la)*(1-smooth(33,39,la));
+   if(fs>0){u+=(2.5-u)*fs;v+=(5.5-v)*fs;if(fs>0.5)k=1;}
+   const fw=fx*(1-smooth(0.15,0.4,sN))*smooth(17,23,la)*(1-smooth(44,50,la));
+   if(fw>0){u+=(-1+4.5*smooth(26,42,la)-u)*fw;v+=(-7.5-v)*fw;if(fw>0.5)k=3;}
+   const fa=smooth(0.6,0.85,sN)*smooth(-117,-112,lo)*(1-smooth(-102,-97,lo))*smooth(15,20,la)*(1-smooth(32,37,la));
+   if(fa>0){u+=(-1.5-u)*fa;v+=(5-v)*fa;if(fa>0.5)k=1;}}
   o[0]=u;o[1]=v;o[2]=k;return o;}
 
 /* ---------- tropical cyclone basins: outline, relative activity per month (1 = peak), place of the name ---------- */
@@ -111,14 +121,17 @@ const TRK=[[[-24,12],[-38,14],[-52,16.5],[-64,20.5],[-71,26],[-72,31],[-67,36],[
   [[152,13],[141,16.5],[133,22],[131,28],[135,33],[143,38],[154,42]],[[89,11],[87.5,15],[87.5,19],[89.5,22]],[[69,11],[66,14.5],[62.5,18],[59,21]],
   [[78,-10],[68,-13],[59,-16],[52,-20],[51,-25],[56,-30],[64,-34]],[[121,-12],[116,-15],[112.5,-19],[114,-24],[120,-29]],[[155,-12],[152,-16],[154,-21],[160,-26]],
   [[-176,-11],[-174,-15.5],[-170,-20],[-164,-26],[-156,-32]]];
-/* monsoon regions: outline, months with monsoon rain (northern summer N, southern summer S) */
+/* monsoon regions: outline, place of the name, monsoon rain in the middle of each month (1 = most), after the normal onset and
+   withdrawal dates: South Asia June–September (IMD), East Asia May–August (Meiyu-Baiu from mid-June to mid-July), West Africa
+   June–September (Sahel July–September), Mexico and the south-west of the USA July–September, northern Australia December–March,
+   central South America October–April with the most rain December–February */
 const MONS=[
- {n:'Monsun Südasien',lab:[78,22],nh:true,poly:[[66,6],[66,25],[70,31],[78,33],[92,29],[98,27],[102,19],[100,8],[80,4]]},
- {n:'Monsun Ostasien',lab:[118,31],nh:true,poly:[[102,22],[106,32],[118,40],[132,44],[142,40],[136,30],[122,22],[110,18]]},
- {n:'Monsun Westafrika',lab:[-2,12],nh:true,poly:[[-17,8],[-17,16],[-5,19],[10,19],[25,17],[30,12],[20,5],[5,4],[-8,4]]},
- {n:'Monsun Nordamerika',lab:[-106,25],nh:true,poly:[[-112,18],[-114,31],[-108,35],[-102,32],[-98,22],[-104,16]]},
- {n:'Monsun Australien',lab:[133,-14],nh:false,poly:[[110,-2],[112,-12],[122,-20],[136,-20],[150,-18],[152,-8],[135,-3]]},
- {n:'Monsun Südamerika',lab:[-55,-14],nh:false,poly:[[-75,-2],[-72,-15],[-62,-25],[-47,-26],[-38,-14],[-45,-3],[-62,2]]}];
+ {n:'Monsun Südasien',lab:[78,22],poly:[[66,6],[66,25],[70,31],[78,33],[92,29],[98,27],[102,19],[100,8],[80,4]],act:[0,0,0,0.03,0.12,0.7,1,0.95,0.6,0.2,0.1,0.03]},
+ {n:'Monsun Ostasien',lab:[118,35],poly:[[102,22],[106,32],[118,40],[132,44],[142,40],[136,30],[122,22],[110,18]],act:[0,0,0.03,0.12,0.4,0.85,1,0.8,0.35,0.08,0,0]},
+ {n:'Monsun Westafrika',lab:[-2,12],poly:[[-17,8],[-17,16],[-5,19],[10,19],[25,17],[30,12],[20,5],[5,4],[-8,4]],act:[0,0,0.08,0.2,0.4,0.65,0.9,1,0.8,0.35,0.05,0]},
+ {n:'Monsun Nordamerika',lab:[-106,25],poly:[[-112,18],[-114,31],[-108,35],[-102,32],[-98,22],[-104,16]],act:[0,0,0,0,0.05,0.5,1,1,0.6,0.12,0,0]},
+ {n:'Monsun Australien',lab:[133,-14],poly:[[110,-2],[112,-12],[122,-20],[136,-20],[150,-18],[152,-8],[135,-3]],act:[1,1,0.7,0.2,0.02,0,0,0,0,0.02,0.15,0.4]},
+ {n:'Monsun Südamerika',lab:[-55,-14],poly:[[-75,-2],[-72,-15],[-62,-25],[-47,-26],[-38,-14],[-45,-3],[-62,2]],act:[1,0.95,0.75,0.35,0.08,0,0,0,0.08,0.35,0.65,0.9]}];
 
 /* ---------- pressure centres: [label, lon/lat in January, lon/lat in July, season shown (0 January … 1 July), colour] ---------- */
 const PC=[['H Azorenhoch',[-28,33],[-38,36],[0,1]],['H Pazifikhoch',[-138,30],[-150,37],[0,1]],['H Südatlantikhoch',[-8,-31],[-12,-27],[0,1]],
@@ -129,7 +142,7 @@ const PC=[['H Azorenhoch',[-28,33],[-38,36],[0,1]],['H Pazifikhoch',[-138,30],[-
 /* ---------- textures ---------- */
 const TW=2048,TH=768,px=lo=>(lo+180)/360*TW,py=la=>(LATN-la)/(LATN-LATS)*TH;
 let base=null,bctx,baseTex,land,grid,ocs,octx,ocImg,cl,clx,clImg,clTex,NZ=null,G=null,lastP=-9,lastPT=0,lastC=-9,lastCT=0,lastSt='',izR,jjR,PW;
-const LB={};
+const LB={},MK=[];
 function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function ringPath(c,sx,sy,dx){c.beginPath();for(const r of RINGS){r.forEach((q,i)=>{const x=(q[0]+180+(dx||0))/360*sx,y=(LATN-q[1])/(LATN-LATS)*sy;if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.closePath();}}
 const hex3=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
@@ -196,7 +209,7 @@ function paintBase(){
       c.fillStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${(0.05+0.42*a).toFixed(3)})`;c.fill();c.setLineDash([9,6]);c.lineWidth=2;c.strokeStyle=`rgba(${rgb[0]},${rgb[1]},${rgb[2]},${(0.45+0.5*a).toFixed(3)})`;c.stroke();c.setLineDash([]);}}
   if(iso){c.strokeStyle='rgba(255,255,255,0.95)';c.lineWidth=2.4;c.stroke(iso);}
   c.drawImage(land,0,0);
-  if(CF.mon&&L.wmon.on)for(const M of MONS){const a=M.nh?smooth(0.45,0.8,S0.sN):smooth(0.55,0.2,S0.sN);
+  if(CF.mon&&L.wmon.on)for(const M of MONS){const a=actAt(M,S0.t);
     c.beginPath();M.poly.forEach((q,i)=>{const x=px(q[0]),y=py(q[1]);if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.closePath();
     c.fillStyle=`rgba(40,120,255,${(0.06+0.34*a).toFixed(3)})`;c.fill();c.setLineDash([8,5]);c.lineWidth=2;c.strokeStyle=`rgba(120,190,255,${(0.4+0.55*a).toFixed(3)})`;c.stroke();c.setLineDash([]);}
   c.drawImage(grid,0,0);
@@ -235,10 +248,11 @@ const ALLV={
  'welt-aus':{t:tt('Australien','Australia'),c:[wx(135),0,wz(-18)],o:[0,24,9],fit:6,box:box(88,-40,180,0)},
  'welt-asien':{t:tt('Asien','Asia'),c:[wx(95),0,wz(20)],o:[0,22,10],fit:6,box:box(40,-12,150,45)},
  'welt-afrika':{t:tt('Afrika und Atlantik','Africa and Atlantic'),c:[wx(-5),0,wz(5)],o:[0,22,10],fit:6,box:box(-60,-35,55,38)},
+ 'welt-amerika':{t:tt('Amerika','Americas'),c:[wx(-80),0,wz(3)],o:[0,22,10],fit:6,box:box(-125,-35,-32,40)},
  'welt-3d':{t:tt('Himalaya und Tibet','Himalayas and Tibet'),c:[wx(85),2,wz(28)],o:[-0.5,5,7.5]}};
 const VW={};for(const k of (CF.views||Object.keys(ALLV))){const V=Object.assign({},ALLV[k]);V.topic=TOPIC;V.show=showOf((CF.show||{})[k]);if(CF.hide&&CF.hide[k])V.show=V.show.filter(l=>!CF.hide[k].includes(l));VW[k]=V;}
 
-const WELT={id:'welt',t:tt('Weltkarte','World map'),km:KMU,top:6,fib:[5,8],exr:[0.02,0.12],ex:0.05,exStep:1,v0:CF.v0||'welt',noVol:true,fitB:[XW,ZM],vq:CF.views,
+const WELT={id:'welt',t:tt('Weltkarte','World map'),km:KMU,top:6,fib:[5,8],exr:[0.02,0.12],ex:0.05,exStep:1,v0:CF.v0||'welt',noVol:true,fitB:[XW,ZM],dbg:{wS0:S0},vq:CF.row||CF.views,
  layers:[[tt('Klima','Climate'),[['wsst',tt('Meerestemperatur','Sea surface temperature'),tt('Monatsmittel, weiss die 26,5 °C','Monthly mean, white line 26.5 °C'),TOPIC,'#ff8c42',ON.wsst],
    ['wcl',tt('Wolken und Regen','Cloud and rain'),tt('Aus dem mittleren Niederschlag des Monats','From the mean rainfall of the month'),TOPIC,'#e4e9ee',ON.wcl],
    ['witcz',tt('ITCZ','ITCZ'),tt('Innertropische Konvergenzzone des Monats','Intertropical convergence zone of the month'),TOPIC,'#ff5a36',ON.witcz],
@@ -254,7 +268,7 @@ const WELT={id:'welt',t:tt('Weltkarte','World map'),km:KMU,top:6,fib:[5,8],exr:[
  views:VW,secs:[],secC:()=>0,shadow:()=>[],
  tl:{t0:0,t1:12,def:CF.t!=null?CF.t:6.5,rate:0.9,lbl:tt('Jahreslauf','Through the year'),lbli:tt('Wähle einen Monat oder spiele die Zeitleiste unten im Modell ab.','Choose a month, or play the timeline at the bottom of the model.'),stages:STAGES,
   apply(t){S0.t=t;S0.sN=0.5+0.5*Math.cos((t-6.7)/12*TAU);S0.Z=izAt(t);if(!G)return;monthFields(t);ribbonSet(izR,izPts(S0.Z),0.1,1.6);labels();},
-  cap(t,i){return `<b>${dateT(t)} · ${STAGES[i].h}</b> ${CF.cap?CF.cap(t,actAt,BAS):''}`;},
+  cap(t,i){return `<b>${dateT(t)} · ${STAGES[i].h}</b> ${CF.cap?CF.cap(t,actAt,BAS,MONS):''}`;},
   when:t=>{const [d,m]=dayOf(t);return EN?`${d} ${MON[m].slice(0,3)}`:`${d}. ${MON[m].slice(0,3)}`;}},
  build(){
   buildTextures();const gw=L.wland.g;
@@ -287,11 +301,18 @@ const WELT={id:'welt',t:tt('Weltkarte','World map'),km:KMU,top:6,fib:[5,8],exr:[
       if(p.age>p.life||sp<0.6){p.lo=rr(-180,180);p.la=rr(-52,58);p.age=0;p.life=rr(2,3.6);windAt(p.lo,p.la,wv);}
       p.lo+=wv[0]*0.8*dt;p.la+=wv[1]*0.8*dt;if(p.lo>180){p.lo-=360;p.age=0;}if(p.lo<-180){p.lo+=360;p.age=0;}
       const x=wx(p.lo),z=wz(p.la),y=hgt(p.lo,p.la)+2.4;p.x=x;p.y=y;p.z=z;p.tx=x-wv[0]*0.42*SX;p.ty=y;p.tz=z+wv[1]*0.42*SX;
-      const C=WCOL[wv[2]];p.r=C[0];p.g=C[1];p.b=C[2];p.a=0.95*smooth(0,0.4,p.age)*smooth(0,0.5,p.life-p.age)*smooth(0.6,3,sp);});
-  lab('wtn','Nordostpassat',[wx(-40),2.5,wz(17)],'wwind',2);lab('wts','Südostpassat',[wx(-20),2.5,wz(-14)],'wwind',2);
+      const C=WCOL[wv[2]];p.r=C[0];p.g=C[1];p.b=C[2];p.a=0.95*smooth(0,0.4,p.age)*smooth(0,0.5,p.life-p.age)*smooth(0.6,3,sp)*S0.pk;});
+  lab('wtn','Nordostpassat',[wx(-48),2.5,wz(22)],'wwind',2);lab('wts','Südostpassat',[wx(-20),2.5,wz(-14)],'wwind',2);
   lab('wwn','Westwinde',[wx(-40),2.5,wz(46)],'wwind',2);lab('wws','Westwinde',[wx(60),2.5,wz(-44)],'wwind',2);
   lab('wsw','Südwestmonsun',[wx(66),2.5,wz(12)],'wwind',1,()=>S0.sN>0.55);lab('wne','Nordostmonsun',[wx(86),2.5,wz(14)],'wwind',1,()=>S0.sN<0.35);
   lab('wnw','Nordwestmonsun',[wx(128),2.5,wz(-8)],'wwind',1,()=>S0.sN<0.3);
+  lab('wsw2','Südwestmonsun',[wx(-4),2.5,wz(2)],'wwind',2,()=>S0.sN>0.6);lab('wha','Harmattan',[wx(3),2.5,wz(17)],'wwind',1,()=>S0.sN<0.3);
+  lab('wwm','Wintermonsun',[wx(124),2.5,wz(28)],'wwind',1,()=>S0.sN<0.3);lab('wsm','Sommermonsun',[wx(113),2.5,wz(24)],'wwind',1,()=>S0.sN>0.6);
+  /* places the app marks on the map (an event, not climate): a flat ring above the clouds and a label, shown only while a lesson step points to them */
+  for(const [k,t,lo,la,l] of (CF.marks||[])){const y=hgt(lo,la)+1.1,r=new THREE.Mesh(new THREE.RingGeometry(0.07,0.12,32).rotateX(-Math.PI/2),
+      mBasic('#ffe08a',1,{side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));
+    r.position.set(wx(lo),y,wz(la));r.renderOrder=3;r.visible=false;L[l||'wland'].g.add(r);
+    const o=lab('m'+k,t,[wx(lo),y+0.6,wz(la)],l||'wland',1,()=>o.hl,null,'#ffe08a');MK.push([r,o]);}
   /* cyclone basins and tracks */
   if(CF.tc){LB.bas=BAS.map(B=>{const o=addLabel(B.n,[wx(B.lab[0]>180?B.lab[0]-360:B.lab[0]),1,wz(B.lab[1])],'wtc',TOPIC,1,null,B.c,999);o.B=B;return o;});
     for(const T of TRK){const C=new THREE.CatmullRomCurve3(T.map(q=>V3(wx(q[0]),0,wz(q[1])))),pts=C.getPoints(T.length*6).map(v=>[v.x,v.z]);
@@ -304,6 +325,9 @@ const WELT={id:'welt',t:tt('Weltkarte','World map'),km:KMU,top:6,fib:[5,8],exr:[
  },
  frame(dt,now){
   if(!G||S0.t<0)return;
+  for(const [r,o] of MK)r.visible=o.hl;
+  /* wind particles fade when the map is small on the screen (whole world on a phone), where they would only be dots */
+  {const d=camera.position.distanceTo(controls.target),h=renderer.domElement.clientHeight||1;S0.ppu=h/(2*d*Math.tan(camera.fov*Math.PI/360));S0.pk=0.35+0.65*smooth(9,24,S0.ppu);}
   const sig=[S0.t,L.wsst.on,L.wtc&&L.wtc.on,L.wcor&&L.wcor.on,L.wmon&&L.wmon.on].join();
   if(sig!==lastSt&&(!TL.play||now-lastPT>220)){paintBase();lastSt=sig;lastPT=now;}
   if(L.wcl.on&&S0.t!==lastC&&(!TL.play||now-lastCT>260)){paintClouds();lastC=S0.t;lastCT=now;}
