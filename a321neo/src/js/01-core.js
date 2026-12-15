@@ -233,29 +233,34 @@ const LEN = 44.51;
    eigene Flächen: im Nasenbereich gilt für die Oberseite y = max(H, min(C, Scheibenebene)); die Ebene zählt nur hinter der Scheibenunterkante. */
 const NTIP = -0.7596, NCAP = 0.12;
 const capFn = f => { const fc = f(NCAP); return x => x < NCAP ? NTIP + (fc - NTIP) * Math.sqrt(Math.max(0, x) / NCAP) : f(x); };
-/* Haubenrücken; hinter dem Pfostenfuss (x 1,20) läuft er verdeckt unter den Frontscheiben weiter */
-const FTH = capFn(pchip([[0.12, -0.2808], [0.3, -0.1133], [0.55, 0.1174], [0.85, 0.2744], [1.12, 0.412], [1.2, 0.4644], [1.35, 0.4976], [1.5, 0.5458], [1.65, 0.6104], [1.8, 0.7064], [1.912, 0.8247], [2.4, 0.97], [3.2, 1.15], [45, 1.15]]));
+/* Haubenrücken; hinter dem Fuss des Mittelpfostens (x 1,43) läuft er verdeckt unter den Frontscheiben weiter, so hoch, dass die Haube
+   knapp unter der Unterkante der Scheiben an die Scheibenebene stösst */
+const FTH = capFn(pchip([[0.12, -0.2808], [0.3, -0.1133], [0.55, 0.1324], [0.85, 0.2944], [1.12, 0.430], [1.2, 0.4624], [1.35, 0.5016], [1.43, 0.5226], [1.55, 0.515], [1.73, 0.577], [1.91, 0.72], [1.95, 0.772], [2.4, 0.97], [3.2, 1.15], [45, 1.15]]));
 /* Dachlinie der Kabine; vor dem Scheibenfirst (x 1,95) nur gedacht */
-const FTC = pchip([[1.0, 0.73], [1.2, 0.81], [1.5, 0.93], [1.8, 1.045], [1.95, 1.0981], [2.2, 1.2571], [2.5, 1.4334], [2.9, 1.5925], [3.3, 1.7312], [3.8, 1.8504], [4.4, 1.9572], [5.0, 2.037], [5.8, 2.0866], [6.5, 2.07], [33, 2.07], [36, 2.03], [38, 1.93], [40, 1.75], [42, 1.42], [43.5, 1.08], [44.51, 0.86]]);
+const FTC = pchip([[1.0, 0.70], [1.2, 0.78], [1.5, 0.90], [1.8, 1.02], [1.95, 1.085], [2.2, 1.24], [2.5, 1.405], [2.9, 1.565], [3.3, 1.70], [3.8, 1.815], [4.4, 1.92], [5.0, 2.0], [5.8, 2.065], [6.5, 2.07], [33, 2.07], [36, 2.03], [38, 1.93], [40, 1.75], [42, 1.42], [43.5, 1.08], [44.51, 0.86]]);
 const FB = capFn(pchip([[0.12, -0.937], [0.3, -1.0979], [0.6, -1.3066], [1.0, -1.4677], [1.5, -1.6137], [2.0, -1.7266], [2.5, -1.8084], [3.0, -1.8709], [4.0, -1.9644], [5.0, -2.0192], [6.0, -2.0569], [7.0, -2.07], [30.5, -2.07], [32, -1.98], [34, -1.72], [36, -1.33], [38, -0.86], [40, -0.38], [42, 0.10], [43.5, 0.42], [44.51, 0.56]]));
 const FW = (f => { const fc = f(NCAP); return x => x < NCAP ? fc * Math.sqrt(Math.max(0, x) / NCAP) : f(x); })(pchip([[0.12, 0.31], [0.3, 0.50], [0.6, 0.70], [1.0, 0.90], [1.5, 1.10], [1.9, 1.23], [2.5, 1.40], [3.0, 1.54], [3.6, 1.68], [4.5, 1.84], [5.5, 1.94], [6.5, 1.975], [30.5, 1.975], [33, 1.90], [36, 1.66], [38, 1.42], [40, 1.10], [42, 0.72], [43.5, 0.40], [44.51, 0.17]]));
 /* Höhe der grössten Breite: in der Nase tiefer als die Mitte, weil der Kabinenaufbau oben aufsitzt */
 const YCN = capFn(pchip([[0.12, -0.607], [0.3, -0.606], [0.6, -0.58], [1.0, -0.557], [1.5, -0.50], [2.0, -0.43], [2.5, -0.375], [3.0, -0.28], [4.0, -0.12], [5.0, -0.025], [6.5, 0], [7, 0]]));
 const YCF = x => x >= 7 ? (FTC(x) + FB(x)) / 2 : YCN(x);
 const NUH = pchip([[0, 2], [1.2, 2], [1.912, 2.4], [2.4, 1.85], [2.7, 1.99], [3.2, 2.15], [45, 2.15]]);
-const NUC = pchip([[0, 1.8206], [1.912, 1.8206], [2.15, 1.8007], [2.379, 1.8053], [2.7, 1.99], [3.2, 2.15], [4.2, 2.3], [5.2, 2.15], [6.5, 2], [45, 2]]);
+const NUC = pchip([[0, 1.95], [1.912, 1.95], [2.15, 1.98], [2.379, 2.0], [2.7, 2.05], [3.2, 2.15], [4.2, 2.3], [5.2, 2.15], [6.5, 2], [45, 2]]);
 const NL = pchip([[0, 2], [1.2, 2], [3.0, 2.25], [5.0, 2.1], [6.5, 2], [45, 2]]);
-/* Frontscheibe als Ebene y = y0 + sx (x - x0) - k |z|: First (Mittelpfosten) von (x0, y0) bis x1, 40° geneigt, Scheiben 35° gepfeilt.
-   Pfostenfuss D = (xd, zd), Pfostenkopf A = (xa, za); XZ1 = Ende des Nasenbereichs */
-const WS = { x0: 1.2, y0: 0.4644, sx: 0.84493, k: 0.6, x1: 1.95, xd: 1.912, zd: 0.9, xa: 2.379, za: 0.693 }, XZ1 = 3.2;
+/* Frontscheibe als Ebene y = y0 + sx (x - x0) - k |z|, am Foto eines A321neo über die Spiegelsymmetrie der beiden Scheiben vermessen
+   (fit/wz): First (Mittelpfosten) ab (x0, y0) mit 43° Neigung, bis er bei x1 das Dach trifft. Die Ebene gilt erst hinter der Linie
+   von (xb, 0) nach (xd, zd), der Unterkante des Scheibenrahmens. A = (xa, za) = obere Aussenecke; XZ1 = Ende des Nasenbereichs */
+const WS = { x0: 1.43, y0: 0.5226, sx: 0.94, k: 0.53, x1: 2.18, xb: 1.37, xd: 1.922, zd: 0.9, xa: 2.31, za: 0.74 }, XZ1 = 3.2;
 const wsY = (x, az) => WS.y0 + WS.sx * (x - WS.x0) - WS.k * az;
 const NUP = x => x <= WS.x0 ? NUH(x) : x >= XZ1 ? NUC(x) : lerp(NUH(WS.x0), NUC(XZ1), sstep(WS.x0, XZ1, x));   // Exponent der Umfangsteilung
 /* Höhe der Oberseite im Nasenbereich bei seitlichem Abstand az */
 function upS(s, az) {
   const q = Math.min(1, az / s.w), sh = s.yc + s.hH * Math.pow(1 - Math.pow(q, s.nh), 1 / s.nh), sc = s.yc + s.hC * Math.pow(1 - Math.pow(q, s.nc), 1 / s.nc);
-  const xb = WS.x0 + (WS.xd - WS.x0) * Math.min(1, az / WS.zd);
-  const can = Math.min(sc, s.p0 - WS.k * az) - 10 * Math.max(0, xb - s.x), h = Math.max(0, 0.02 - Math.abs(sh - can));
-  return Math.max(sh, can) + h * h * 12.5;          // weiches Maximum: Kehle von 2 cm zwischen Haube und Aufbau
+  const xb = WS.xb + (WS.xd - WS.xb) * Math.min(1, az / WS.zd);
+  /* weiches Minimum zwischen Dach und Scheibenebene (runde Stirn über den Scheiben); vor der Rahmenunterkante läuft der Aufbau auf
+     14 cm in die Haube aus (f), dahinter weiches Maximum zwischen Haube und Aufbau */
+  const f = sstep(xb - 0.12, xb + 0.02, s.x); if (f <= 0) return sh;
+  const pl = s.p0 - WS.k * az, g = Math.max(0, 0.06 - Math.abs(sc - pl)), can = sh + (Math.min(sc, pl) - g * g / 0.24 - sh) * f, h = Math.max(0, 0.04 - Math.abs(sh - can));
+  return Math.max(sh, can) + f * h * h * 6.25;
 }
 /* Querschnitt bei x: w halbe Breite auf Höhe yc, hu/hl Höhe darüber/darunter, nu/nl Exponenten; zone = Nasenbereich mit Verbundfläche */
 function sec(x) {

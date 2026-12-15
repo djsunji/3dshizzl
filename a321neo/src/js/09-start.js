@@ -10,7 +10,7 @@ window.A321 = {
   camera, controls, scene, renderer, comps, byId, T, A, S, ANIM, goView, runPreset, setPhase, select, focusComp, PRESETS, poseGear,
   setMode, showSysDoc, loadLesson, SYSDOC, LESSONS, PF, setLivery, LIVS, livery: () => LIVI, pr: () => PR, drawChart, setPF: o => { Object.assign(PF, o); PR = pfSolve(PF); pofSync(); },
   touch: () => { shadowDirty = true; dirty = true; }, shadow: () => { shadowDirty = true; dirty = true; },
-  G: { FT, FB, FW, YCF, halfW, yOfZ, sec, secPt, fpt, tOfP, xOfYZ, cwRing, CWIN, WS, wsY, COCKPIT }
+  G: { FT, FB, FW, YCF, halfW, yOfZ, sec, secPt, fpt, tOfP, xOfYZ, cwRing, cwMask, CWIN, WS, wsY, COCKPIT }
 };
 requestAnimationFrame(frame);
 window.READY = true;
