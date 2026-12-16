@@ -35,6 +35,9 @@ function puffMat(tint, op) {
 themeHooks.push(d => puffMats.forEach(m => { m.uniforms.uDark.value = d ? 1 : 0; }));
 // Ballen: [x, y, z, rx, ry, rz, shade 0…1, rev 0…1] → InstancedMesh
 function puffs(list, mat) {
+  // mit WebGL2 als Volumenwolke (Raymarching, 29-volumenwolken.js), sonst als Ballen
+  const VW = list.length ? makeVolumenWolke(T, list, { uniforms: mat.uniforms, renderer }) : null;
+  if (VW) { VW.mesh.userData.vol = VW; return VW.mesh; }
   const n = Math.max(1, list.length), im = new T.InstancedMesh(PUFF_GEO, mat, n), o = new T.Object3D();
   const sh = new Float32Array(n), rv = new Float32Array(n);
   list.forEach((p, i) => { o.position.set(p[0], p[1], p[2]); o.scale.set(p[3], p[4], p[5]); o.rotation.set(0, p[0] * 1.7 + p[2], 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); sh[i] = p[6]; rv[i] = p[7] || 0; });

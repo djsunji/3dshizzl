@@ -13,6 +13,7 @@ window.Rahmen = (function () {
       var side = document.querySelector('.ar-side'); if (side) window.scrollTo({ top: Math.max(0, side.offsetTop - document.querySelector('.ar-head').offsetHeight - document.querySelector('.ar-stage').offsetHeight), behavior: 'smooth' });
     }
     lesTab(name);
+    if (LS && LS.away) LS.away(name);
     if (opts.onTab) opts.onTab(name);
   }
   function setMenu(on) {
@@ -55,10 +56,94 @@ window.Rahmen = (function () {
       if (tag === 'INPUT' && !/^(checkbox|radio|range|button)$/.test(t.type) || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
       if (e.key === 'm' || e.key === 'M') { setMenu(body.classList.contains('ar-bare')); e.preventDefault(); }
       else if ((e.key === 'f' || e.key === 'F') && fsOk) { setFull(!isFs()); e.preventDefault(); }
+      else if ((e.key === 'l' || e.key === 'L') && FK.el && FK.el.querySelector('[data-fk=labels]')) { fkCycle(); e.preventDefault(); }
     });
     if (document.getElementById('timebar')) { var stg = document.querySelector('.ar-stage'); if (stg) stg.classList.add('ar-has-time'); }
+    fkInit();
     var first = document.querySelector('.ar-tab[aria-selected=true]') || document.querySelector('.ar-tab:not([hidden])');
     if (first) show(first.dataset.tab);
+  }
+
+
+  // ---- Weniger Beschriftung im Bild (Dejan, Vorschlag B, 15.12.2026): «Nur was die Übung braucht» ----
+  // Schalter «Labels: Few · All · Off» (Taste L, gespeichert) und «Values» oben rechts im Bild.
+  // Few: im Lektionsschritt bleiben die Schilder (#labels .lbl) ganz, deren Name im Text des Schritts vorkommt (höchstens 3);
+  // die anderen werden Punkte, die man antippen kann, Schilder ohne Wort (Gradnetz «60°W») verschwinden. Nennt der Text kein
+  // Schild, und ausserhalb der Lektionen, zeigen die Schilder nur den Namen (ohne zweite Zeile). data-ar-keep am Schild: nie anfassen.
+  // Eine Lektion kann die Schilder selbst nennen: labels:['Air parcel', …] (Anfang des Namens genügt).
+  // <body data-ar-fk="off"> schaltet das Ganze ab (Seiten mit eigenem Schalter für die Schilder).
+  // Wertekarte (#hud) und Legende (#legend) bei Few und Off: im Schritt «Try it» und ausserhalb der Lektionen da, sonst hinter «Values».
+  var FK = { mode: 'few', ctx: null, les: null, away: false, vals: null, peek: [], el: null };
+  var FK_STOP = ' the and for with from into our your this that are was has have not new all one two out off its also than then ';
+  function fkWords(t) { return String(t || '').toLowerCase().replace(/<[^>]*>/g, ' ').split(/[^0-9a-zà-ž]+/).filter(function (w) { return w.length > 2 && !/^\d+$/.test(w) && FK_STOP.indexOf(' ' + w + ' ') < 0; }); }
+  function fkName(l) { var t = l.textContent || ''; l.querySelectorAll('small').forEach(function (x) { t = t.replace(x.textContent, ' '); }); return t.replace(/\s+/g, ' ').trim(); }
+  function fkKeys(ls) {
+    var c = FK.ctx; if (!c) return null;
+    var keep = [];
+    if (c.labels && c.labels.length) {
+      ls.forEach(function (l) { var nm = fkName(l).toLowerCase(); if (c.labels.some(function (x) { return nm.indexOf(String(x).toLowerCase()) === 0; })) keep.push(l); });
+      return keep;
+    }
+    var sc = ls.map(function (l) {
+      var ws = fkWords(fkName(l)), s = 0, at = 1e9;
+      ws.forEach(function (w) { if (c.bold[w]) s += 2; if (c.words[w] !== undefined) { s += 1; at = Math.min(at, c.words[w]); } });
+      return { l: l, s: s, at: at };
+    }).filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s || a.at - b.at; });
+    return sc.length ? sc.slice(0, 3).map(function (x) { return x.l; }) : null;
+  }
+  function fkSet(l, v) { if (v) { if (l.getAttribute('data-ar-f') !== v) l.setAttribute('data-ar-f', v); } else if (l.hasAttribute('data-ar-f')) l.removeAttribute('data-ar-f'); }
+  function fkApply() {
+    var box = document.getElementById('labels'), now = Date.now();
+    FK.peek = FK.peek.filter(function (p) { return p[1] > now; });
+    if (box) {
+      var ls = Array.prototype.slice.call(box.querySelectorAll('.lbl'));
+      var keys = FK.mode === 'few' ? fkKeys(ls) : null;
+      ls.forEach(function (l) {
+        if (l.hasAttribute('data-ar-keep')) return fkSet(l, null);
+        var pk = FK.peek.some(function (p) { return p[0] === l; });
+        if (FK.mode === 'all' || pk) return fkSet(l, null);
+        if (FK.mode === 'off') return fkSet(l, 'hide');
+        if (!keys) return fkSet(l, 'name');
+        if (keys.indexOf(l) >= 0) return fkSet(l, null);
+        fkSet(l, fkWords(fkName(l)).length ? 'dot' : 'hide');
+      });
+    }
+    var showV = FK.vals !== null ? FK.vals : FK.mode === 'all' || !FK.ctx || FK.ctx.step === 'Try it';
+    body.classList.toggle('ar-fk-nov', !showV);
+    body.classList.toggle('ar-fk-few', FK.mode === 'few'); body.classList.toggle('ar-fk-off', FK.mode === 'off');
+    if (FK.el) {
+      var lb = FK.el.querySelector('[data-fk=labels] b'); if (lb) lb.textContent = { few: 'Few', all: 'All', off: 'Off' }[FK.mode];
+      var vb = FK.el.querySelector('[data-fk=vals]'); if (vb) vb.setAttribute('aria-pressed', showV ? 'true' : 'false');
+    }
+  }
+  function fkMode(m) { FK.mode = m; FK.vals = null; try { localStorage.setItem('ar-labels', m); } catch (e) {} fkApply(); }
+  function fkCycle() { fkMode({ few: 'all', all: 'off', off: 'few' }[FK.mode]); }
+  // Lektionen melden hier den Text des aktuellen Schritts (null = keine Lektion offen).
+  function fkCtx(c) {
+    if (c) {
+      var words = {}, bold = {}, i = 0;
+      fkWords(c.text).forEach(function (w) { if (words[w] === undefined) words[w] = i++; });
+      (String(c.text).match(/<(b|strong)>[\s\S]*?<\/\1>/g) || []).forEach(function (b) { fkWords(b).forEach(function (w) { bold[w] = 1; }); });
+      c = { step: c.step, labels: c.labels, words: words, bold: bold };
+    }
+    FK.les = c; FK.ctx = FK.away ? null : c; FK.vals = null; FK.peek = []; fkApply();
+  }
+  function fkInit() {
+    var stg = document.querySelector('.ar-stage'), box = document.getElementById('labels');
+    if (!stg || (!box && !document.getElementById('hud')) || body.getAttribute('data-ar-fk') === 'off') return;
+    try { var m = localStorage.getItem('ar-labels'); if (/^(few|all|off)$/.test(m)) FK.mode = m; } catch (e) {}
+    var hasV = !!(document.getElementById('hud') || document.getElementById('legend'));
+    var d = document.createElement('div'); d.className = 'ar-fk';
+    d.innerHTML = (box ? '<button type="button" data-fk="labels" title="Labels: few, all or off (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>Labels: <b>Few</b></button>' : '') +
+      (hasV ? '<button type="button" data-fk="vals" aria-pressed="false" title="Show or hide the values"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Values</button>' : '');
+    stg.appendChild(d); FK.el = d; body.classList.add('ar-fk-on');
+    var lb = d.querySelector('[data-fk=labels]'); if (lb) lb.addEventListener('click', fkCycle);
+    var vb = d.querySelector('[data-fk=vals]'); if (vb) vb.addEventListener('click', function () { FK.vals = !body.classList.contains('ar-fk-nov') ? false : true; fkApply(); });
+    if (box) box.addEventListener('click', function (e) {
+      var l = e.target.closest && e.target.closest('.lbl[data-ar-f=dot]'); if (!l) return;
+      FK.peek.push([l, Date.now() + 4000]); fkApply(); e.stopPropagation(); e.preventDefault();
+    }, true);
+    fkApply(); setInterval(fkApply, 250);
   }
 
   // ---- Lektionen «Schritt für Schritt» (Dejan, Vorschlag A, 13.12.2026) ----
@@ -69,7 +154,7 @@ window.Rahmen = (function () {
   // o.after(k, Schrittname) läuft nach jedem Zeichnen eines Schritts (z. B. um eigene Anzeigen im Text zu füllen), nach der Liste mit (-1, null).
   // Knöpfe «t:Sekunden» werden Marken auf der Zeitleiste (#timebar mit dem Regler #tSl).
   var LS = null;
-  function lesTab(name) { if (!LS) return; var on = name === LS.tab; body.classList.toggle('rl-tab', on); if (!on) LS.clearMarks(); }
+  function lesTab(name) { if (!LS) return; var on = name === LS.tab; body.classList.toggle('rl-tab', on); if (!on) LS.clearMarks(); FK.away = !on; FK.ctx = on ? FK.les : null; FK.vals = null; fkApply(); }
   // Fuss zu schmal (schmales Panel): «Step 2 of 4» weglassen, damit «Back» und «Next» ganz bleiben
   function fitFoot(el) { var f = el.querySelector('.rl-foot'); if (!f) return; f.classList.remove('tight'); var m = f.querySelector('.mid'); if (m && m.scrollWidth > m.clientWidth + 1) f.classList.add('tight'); }
   var ICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -106,6 +191,8 @@ window.Rahmen = (function () {
       var kids = Array.prototype.slice.call(d.children), lead = [];
       if (l.w) lead = [l.w];
       else while (kids.length && kids[0].tagName === 'P') lead.push(kids.shift().outerHTML);
+      // endet der letzte Absatz mit «:», gehört die Liste danach auch zu Watch (sonst steht dort ein Satz ohne Ende)
+      if (!l.w && lead.length && kids.length && /^(UL|OL)$/.test(kids[0].tagName) && /:\s*<\/p>$/.test(lead[lead.length - 1])) lead.push(kids.shift().outerHTML);
       var rest = kids.map(function (e) { return e.outerHTML; }).join('');
       if (!lead.length) { lead = [rest]; rest = ''; }
       var out = [], acts = (l.acts || []);
@@ -117,7 +204,7 @@ window.Rahmen = (function () {
     }
     function cnt(ks) { return ks.filter(isDone).length; }
     function list() {
-      cur = -1; panel.classList.remove('rl-on'); body.classList.remove('rl-open'); quizMode(false); clearMarks();
+      cur = -1; panel.classList.remove('rl-on'); body.classList.remove('rl-open'); quizMode(false); clearMarks(); fkCtx(null);
       var n = items.length, d = cnt(items.map(function (_, k) { return k; }));
       var h = '<div class="rl"><div class="rl-sum">' + d + ' of ' + n + ' lessons done<span>' + Math.round(d / n * 100) + ' %</span></div><div class="rl-bar"><i style="width:' + (d / n * 100) + '%"></i></div>';
       var c = st.cur && items.findIndex(function (l, k) { return id(k) === st.cur.id; });
@@ -141,6 +228,40 @@ window.Rahmen = (function () {
       host.querySelectorAll('[data-k]').forEach(function (b) { b.addEventListener('click', function () { go(+b.dataset.k, +(b.dataset.s || 0)); }); });
       host.querySelectorAll('[data-g]').forEach(function (b) { b.addEventListener('click', function () { open[+b.dataset.g] = true; list(); }); });
       if (o.after) o.after(-1, null);
+    }
+    function nextLbl() { return step < steps.length - 1 ? 'Next: ' + steps[step + 1].n + ' ›' : cur + 1 < items.length ? 'Next lesson ›' : 'Finish ✓'; }
+    function doNext() {
+      if (step < steps.length - 1) { step++; render(); return; }
+      st.done[id(cur)] = 1; st.cur = null; save();
+      if (cur + 1 < items.length) go(cur + 1, 0); else list();
+    }
+    // Der Weiter-Knopf ist immer da (Dejan 16.12.2026): in den anderen Reitern liegt unten im Panel eine Leiste mit der laufenden
+    // Lektion und «Next» (springt zurück in die Lektion und geht einen Schritt weiter), ohne offene Lektion «Continue» zur nächsten
+    // offenen Lektion. Am Handy liegt sie über der Reiterleiste. Nur «Hide menu» blendet sie aus, wie das ganze Menü.
+    var away = document.createElement('div');
+    away.className = 'rl-away'; away.hidden = true; (host.closest('.ar-side') || document.body).appendChild(away);
+    function resumeAt() {
+      var c = st.cur ? items.findIndex(function (l, k) { return id(k) === st.cur.id; }) : -1;
+      if (c >= 0 && !isDone(c)) return [c, Math.min(st.cur.step || 0, stepsOf(items[c]).length - 1), 'Continue'];
+      var nx = items.findIndex(function (_, k) { return !isDone(k); });
+      return nx >= 0 ? [nx, 0, cnt(items.map(function (_, k) { return k; })) ? 'Next lesson' : 'Start here'] : null;
+    }
+    function awayBar(name) {
+      var on = name !== LS.tab;
+      body.classList.toggle('rl-away-on', on); away.hidden = !on;
+      if (!on) return;
+      var r = cur < 0 ? resumeAt() : null, h;
+      if (cur >= 0) h = '<button type="button" class="rl-aw-l" data-aw="back"><small>‹ Lesson ' + (cur + 1) + ' · Step ' + (step + 1) + ' of ' + steps.length + '</small><b>' + items[cur].t + '</b></button><button type="button" class="rl-btn p" data-aw="next">' + nextLbl() + '</button>';
+      else if (r) h = '<button type="button" class="rl-aw-l" data-aw="go"><small>' + r[2] + '</small><b>' + (r[0] + 1) + ' · ' + items[r[0]].t + '</b></button><button type="button" class="rl-btn p" data-aw="go">' + (r[2] === 'Continue' ? 'Continue ›' : 'Start ›') + '</button>';
+      else h = '<span class="rl-aw-l"><small>Lessons</small><b>All ' + items.length + ' done</b></span><button type="button" class="rl-btn p" data-aw="back">Lessons ›</button>';
+      away.innerHTML = h;
+      away.querySelectorAll('[data-aw]').forEach(function (b) { b.addEventListener('click', function () {
+        var a = b.dataset.aw;
+        show(LS.tab, false);
+        if (a === 'next' && cur >= 0) doNext();
+        else if (a === 'go' && r) go(r[0], r[1]);
+        else if (cur >= 0) render(true);
+      }); });
     }
     function go(k, s) {
       cur = k; steps = stepsOf(items[k]); step = Math.max(0, Math.min(s || 0, steps.length - 1));
@@ -173,17 +294,12 @@ window.Rahmen = (function () {
         h += '<div class="rl-q"><p>' + S.q.q + '</p>' + ord.map(function (j, i) { return '<button type="button" data-j="' + j + '"><span class="oc">' + 'ABCDEF'[i] + '</span><span>' + S.q.a[j] + '</span></button>'; }).join('') + '<div class="rl-why" hidden></div></div>';
       }
       h += '</div></div>';
-      var last = step === steps.length - 1, nextL = cur + 1 < items.length;
       h += '<div class="rl-foot"><button type="button" class="rl-btn" data-x="back"' + (step === 0 ? ' disabled' : '') + '>‹ Back</button><span class="mid">Step ' + (step + 1) + ' of ' + steps.length + '</span>' +
-        '<button type="button" class="rl-btn p" data-x="next">' + (last ? (nextL ? 'Next lesson ›' : 'Finish ✓') : 'Next: ' + steps[step + 1].n + ' ›') + '</button></div>';
+        '<button type="button" class="rl-btn p" data-x="next">' + nextLbl() + '</button></div>';
       host.innerHTML = h;
       host.querySelector('[data-x=list]').addEventListener('click', list);
       host.querySelector('[data-x=back]').addEventListener('click', function () { if (step > 0) { step--; render(); } });
-      host.querySelector('[data-x=next]').addEventListener('click', function () {
-        if (!last) { step++; render(); return; }
-        st.done[id(cur)] = 1; st.cur = null; save();
-        if (nextL) go(cur + 1, 0); else list();
-      });
+      host.querySelector('[data-x=next]').addEventListener('click', doNext);
       host.querySelectorAll('.rl-steps [data-st]').forEach(function (b) { b.addEventListener('click', function () { step = +b.dataset.st; render(); }); });
       host.querySelectorAll('.rl-acts [data-go]').forEach(function (b) { b.addEventListener('click', function () {
         var c = b.dataset.go; o.act(c);
@@ -200,6 +316,7 @@ window.Rahmen = (function () {
         if (narrow()) why.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }); });
       fitFoot(host);
+      fkCtx({ step: S.n, labels: l.labels, text: (S.html || '') + ' ' + (S.exam || '') + (S.q ? ' ' + S.q.q : '') + ' ' + (S.acts || []).map(function (a) { return a[1]; }).join(' ') + ' ' + l.t });
       if (o.after) o.after(cur, S.n);
       var sc = host.querySelector('.rl-scroll');
       if (narrow()) {
@@ -230,10 +347,12 @@ window.Rahmen = (function () {
       });
     }
     LS = { tab: panel ? panel.dataset.panel : 'lessons', clearMarks: clearMarks };
+    LS.away = awayBar;
     var act = document.querySelector('.ar-tab[aria-selected=true]');
     body.classList.toggle('rl-tab', !act || act.dataset.tab === LS.tab);
     window.addEventListener('resize', function () { if (cur >= 0) fitFoot(host); if (cur >= 0 && mk.length) marks(cur); });
     list();
+    awayBar(act ? act.dataset.tab : LS.tab);
     return { open: go, list: list, refresh: syncActs, get current() { return cur; } };
   }
   return { init: init, show: show, setMenu: setMenu, setFull: setFull, lessons: lessons, fitFoot: fitFoot };

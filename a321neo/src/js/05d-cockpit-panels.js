@@ -124,7 +124,7 @@ const MFCU = new T.MeshBasicMaterial({ map: DU.fcu.t, toneMapped: false });
   /* EFIS-Bedienfelder beider Piloten */
   [XF - 455, XF + 455].forEach((xe, k) => {
     shade(P, q => { q.fillStyle = PANC; prr(q, xe - 96, 3, 192, 138, 4); q.fill(); }, 3, 0.7);
-    shade(P, q => { q.fillStyle = '#0d0f10'; q.fillRect(xe - 77, 26, 44, 20); }); lcd(P, xe - 55, 36, 40, 16, 'Std', '#ffab2e', { fs: 11 });
+    shade(P, q => { q.fillStyle = '#0d0f10'; q.fillRect(xe - 77, 26, 44, 20); }); lcd(P, xe - 55, 36, 40, 16, 'h', '#ffab2e', { fs: 11 });
     knob(P, xe - 55, 96, 13, { h: 12, marks: [[-40, 'inHg'], [40, 'hPa']], ms: 2.5, mo: 3.2 });
     pb(P, xe + 6, 34, { w: 14, h: 11, b: '|', bc: LG, bk: 'fd', lab: 'FD', ls: 3 }); pb(P, xe + 34, 34, { w: 14, h: 11, b: '|', bc: LG, lab: 'LS', ls: 3 });
     ['CSTR', 'WPT', 'VOR.D', 'NDB', 'ARPT'].forEach((t, i) => pb(P, xe - 14 + i * 22, 64, { w: 12, h: 9, b: '|', bc: LG, bl: t === 'ARPT', lab: t, ls: 2.4, ld: 2.4 }));

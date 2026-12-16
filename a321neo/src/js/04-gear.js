@@ -22,10 +22,10 @@ function knee(A, B, a, b, fd) {
 const GEAR = { MP: V(21.97, -1.17, 3.37), MA: V(21.97, GY + 0.635, 3.795), MR: 95 * D2R, NP: V(5.45, -1.45, 0), NA: V(5.07, GY + 0.381, 0), NR: -79.2 * D2R, act: [], brace: null };
 
 c = comp({
-  id: 'hauptfahrwerk', name: 'Hauptfahrwerk', cat: 'Fahrwerk', ata: '32-10', color: 0x9aa7b3, cast: true, recv: true, anchor: [22.2, -2.9, 4.6],
-  text: 'Zwei Hauptfahrwerksbeine mit je zwei Rädern sind hinter dem Hinterholm im Flügel gelagert. Sie schwenken nach innen und legen die Räder flach in den Fahrwerksschacht im Rumpf. Hydraulisch betätigte Klappen öffnen nur, solange das Fahrwerk fährt; danach schliessen sie wieder, auch bei ausgefahrenem Fahrwerk. Eine Beinklappe am Federbein deckt den Schlitz im Flügel ab. Ein Öl-Gas-Federbein dämpft die Landung, Carbonbremsen mit Antiblockiersystem bremsen jedes Rad.',
-  facts: [['Spurweite', '7,59 m'], ['Radstand', '16,90 m'], ['Reifen', '1270 × 455 R22 (A321)'], ['Bremsen', 'Carbon, mit Anti-Skid'], ['Betätigung', 'Hydraulik grün; Notausfahren durch Schwerkraft']],
-  parts: ['Federbein', 'Kolbenrohr', 'Drehmomentschere', 'Strebe', 'Stellzylinder', 'Räder und Bremsen', 'Beinklappe', 'Fahrwerksklappen', 'Fahrwerksschacht']
+  id: 'hauptfahrwerk', name: 'Main landing gear', cat: 'Landing gear', ata: '32-10', color: 0x9aa7b3, cast: true, recv: true, anchor: [22.2, -2.9, 4.6],
+  text: 'Two main gear legs with two wheels each are mounted behind the rear spar in the wing. They swing inwards and lay the wheels flat in the gear bay in the fuselage. Hydraulically operated doors open only while the gear is moving; afterwards they close again, also with the gear down. A leg door on the shock strut covers the slot in the wing. An oil-gas shock strut damps the landing, carbon brakes with anti-skid brake each wheel.',
+  facts: [['Track', '7.59 m'], ['Wheelbase', '16.90 m'], ['Tyres', '1270 × 455 R22 (A321)'], ['Brakes', 'Carbon, with anti-skid'], ['Actuation', 'Green hydraulics; free fall extension by gravity']],
+  parts: ['Shock strut', 'Piston tube', 'Torque link', 'Brace', 'Actuators', 'Wheels and brakes', 'Leg door', 'Gear doors', 'Gear bay']
 });
 (function () {
   const mS = c.m(0xd2d6da, { metal: 0.45, rough: 0.38 }), mC = c.m(0xeef2f5, { metal: 1, rough: 0.1 }), mT = c.m(0x1b1d20, { metal: 0, rough: 0.88 }), mW = c.m(0xb9bec4, { metal: 0.75, rough: 0.32 }), mB = c.m(0x34373b, { metal: 0.6, rough: 0.55 }), mH = c.m(0x2a2d31, { metal: 0.3, rough: 0.5 });
@@ -53,14 +53,14 @@ c = comp({
   const nrm = V(0, d.z, -d.y), LD = gridGeo([-0.21, 0.21], range(0.04, 1.32, 6), (w, k) => { const q = P.clone().addScaledVector(d, k).addScaledVector(nrm, 0.15); return [q.x + w * (1 - 0.1 * k), q.y, q.z]; });
   const mD = c.m(0xe3e6e9, paint({ side: T.DoubleSide, rough: 0.45 })); LIVM.mlg = mD;
   SIDES.forEach(side => {
-    const pv = pivot(c.g, sideV(P, side), sideV(P, side).add(V(1, 0, 0)), side), nm = side > 0 ? ' links' : ' rechts';
+    const pv = pivot(c.g, sideV(P, side), sideV(P, side).add(V(1, 0, 0)), side), nm = side > 0 ? ' left' : ' right';
     const add = (list, m, sub) => c.add(sideGeo(merge(list), side), m, pv.inner, sub + nm);
-    add(S, mS, 'Federbein und Streben'); add(C, mC, 'Kolbenrohr'); add(H, mH, 'Bremsleitungen'); add(T1, mT, 'Reifen 1270 × 455 R22'); add(W1, mW, 'Felgen'); add(B1, mB, 'Carbonbremsen');
-    c.add(sideGeo(LD, side), mD, pv.inner, 'Beinklappe' + nm);
+    add(S, mS, 'Shock strut and braces'); add(C, mC, 'Piston tube'); add(H, mH, 'Brake lines'); add(T1, mT, 'Tyres 1270 × 455 R22'); add(W1, mW, 'Rims'); add(B1, mB, 'Carbon brakes');
+    c.add(sideGeo(LD, side), mD, pv.inner, 'Leg door' + nm);
     pv.side = side; ANIM.gearM.push(pv);
     /* Einfahrzylinder: Gehäuse fest im Flügel, Kolbenstange am Bein */
     const S1 = sideV(V(22.3, -1.02, 2.5), side), arm = V(0.3, 0, 0);
-    const tubeM = stick(mS, 0.07, 12, c.g, 'Einfahrzylinder' + nm), rodM = stick(mC, 0.04, 10, c.g, 'Einfahrzylinder' + nm);
+    const tubeM = stick(mS, 0.07, 12, c.g, 'Retraction actuator' + nm), rodM = stick(mC, 0.04, 10, c.g, 'Retraction actuator' + nm);
     GEAR.act.push({ pv, side, S1, loc: at(0.38).add(arm), tubeM, rodM });
   });
   /* Längen des Einfahrzylinders aus den Endlagen */
@@ -74,16 +74,16 @@ c = comp({
     const ts = side > 0 ? range(tA, tB, 10) : range(PI - tB, PI - tA, 10);
     const g = gridGeo(stepsBy(MLG_BAY.x0 + 0.01, MLG_BAY.x1 - 0.01, 0.2), ts, (xx, t) => bfPt(xx, t, 0.006));
     const h0 = bfPt(MLG_BAY.x0, side > 0 ? tA : PI - tA, 0.006), pv = pivot(c.g, V(MLG_BAY.x0, h0[1], h0[2]), V(MLG_BAY.x1, h0[1], h0[2]), side);
-    c.add(g, mD, pv.inner, 'Fahrwerksklappe' + (side > 0 ? ' links' : ' rechts')); c.add(g, mI, pv.inner, 'Fahrwerksklappe, Innenseite', { cast: false });
+    c.add(g, mD, pv.inner, 'Gear door' + (side > 0 ? ' left' : ' right')); c.add(g, mI, pv.inner, 'Gear door, inside', { cast: false });
     ANIM.mDoors.push(pv);
   });
 })();
 
 c = comp({
-  id: 'bugfahrwerk', name: 'Bugfahrwerk', cat: 'Fahrwerk', ata: '32-20', color: 0x9aa7b3, cast: true, recv: true, anchor: [5.0, -2.9, 0.6],
-  text: 'Das Bugfahrwerk mit zwei Rädern fährt nach vorn in den Schacht unter dem Cockpit; der Luftstrom hilft beim Notausfahren. Gelenkt wird hydraulisch, mit den Handrädern bis 75°, mit den Pedalen bis 6°. Die vorderen Klappen schliessen nach dem Ausfahren wieder, die hinteren sind mit dem Bein verbunden und bleiben offen. Am Bein sitzen Roll- und Startscheinwerfer sowie die Abbiegescheinwerfer.',
-  facts: [['Reifen', '30 × 8,8 R15'], ['Lenkung', '±75° Handrad, ±6° Pedale'], ['Einfahren', 'nach vorn, Hydraulik grün'], ['Lenkhydraulik', 'gelb'], ['Scheinwerfer', 'Roll-, Start- und Abbiegelicht']],
-  parts: ['Federbein', 'Lenkung', 'Knickstrebe', 'Räder', 'Scheinwerfer', 'Vordere Klappen', 'Hintere Klappen', 'Fahrwerksschacht']
+  id: 'bugfahrwerk', name: 'Nose landing gear', cat: 'Landing gear', ata: '32-20', color: 0x9aa7b3, cast: true, recv: true, anchor: [5.0, -2.9, 0.6],
+  text: 'The two-wheel nose gear retracts forwards into the bay below the cockpit; the airflow helps during free fall extension. Steering is hydraulic, up to 75° with the tillers, up to 6° with the pedals. The forward doors close again after extension, the aft doors are linked to the leg and stay open. The taxi and take-off lights and the turn-off lights are mounted on the leg.',
+  facts: [['Tyres', '30 × 8.8 R15'], ['Steering', '±75° tiller, ±6° pedals'], ['Retraction', 'forward, green hydraulics'], ['Steering hydraulics', 'gelb'], ['Lights', 'Taxi, take-off and turn-off lights']],
+  parts: ['Shock strut', 'Steering', 'Drag strut', 'Wheels', 'Lights', 'Forward doors', 'Aft doors', 'Gear bay']
 });
 (function () {
   const mS = c.m(0xd2d6da, { metal: 0.45, rough: 0.38 }), mC = c.m(0xeef2f5, { metal: 1, rough: 0.1 }), mT = c.m(0x1b1d20, { metal: 0, rough: 0.88 }), mW = c.m(0xb9bec4, { metal: 0.75, rough: 0.32 });
@@ -97,15 +97,15 @@ c = comp({
   const t1 = at(1.0).add(V(-0.13, 0, 0)), t2 = at(L - 0.13).add(V(-0.13, 0, 0)), tk = t1.clone().lerp(t2, 0.5).add(V(-0.16, 0, 0));
   S.push(rod(at(1.0), t1, 0.022, 6), rod(t1, tk, 0.025, 6), rod(tk, t2, 0.025, 6), rod(t2, at(L - 0.13), 0.022, 6));
   const lp = at(0.95).add(V(-0.2, 0, 0)); S.push(box(0.06, 0.06, 0.42, lp.x + 0.03, lp.y, 0));
-  c.add(merge(S), mS, pv.inner, 'Federbein, Lenkung und Achse');
-  c.add(rod(at(0.98), at(L - 0.06), 0.068, 14), mC, pv.inner, 'Kolbenrohr');
+  c.add(merge(S), mS, pv.inner, 'Shock strut, steering and axle');
+  c.add(rod(at(0.98), at(L - 0.06), 0.068, 14), mC, pv.inner, 'Piston tube');
   const T1 = [], W1 = [];
   [-0.25, 0.25].forEach(dz => { const t = tyreGeo(0.381, 0.224, 0.19); t.translate(A.x, A.y, dz); T1.push(t); const w = wheelGeo(0.381, 0.224, 0.19); if (dz < 0) w.scale(1, 1, -1); w.translate(A.x, A.y, dz); W1.push(w); });
-  c.add(merge(T1), mT, pv.inner, 'Reifen 30 × 8,8 R15'); c.add(merge(W1), mW, pv.inner, 'Felgen');
+  c.add(merge(T1), mT, pv.inner, 'Tyres 30 × 8.8 R15'); c.add(merge(W1), mW, pv.inner, 'Rims');
   const LT = []; [-0.13, 0.13].forEach(z => LT.push(cyl(0.055, 0.045, 0.1, 'x', lp.x - 0.04, lp.y, z, 14)));
-  c.add(merge(LT), c.m(0xf3f0e2, { metal: 0.3, rough: 0.2, glow: 0x6a6658, gi: 0.4 }), pv.inner, 'Roll- und Startscheinwerfer');
+  c.add(merge(LT), c.m(0xf3f0e2, { metal: 0.3, rough: 0.2, glow: 0x6a6658, gi: 0.4 }), pv.inner, 'Taxi and take-off lights');
   /* Knickstrebe: oben vorn im Schacht, unten am Bein */
-  GEAR.brace = { S1: V(3.55, -1.12, 0), loc: at(0.45), a: 0, b: 0, m1: stick(mS, 0.045, 10, c.g, 'Knickstrebe'), m2: stick(mS, 0.045, 10, c.g, 'Knickstrebe') };
+  GEAR.brace = { S1: V(3.55, -1.12, 0), loc: at(0.45), a: 0, b: 0, m1: stick(mS, 0.045, 10, c.g, 'Drag strut'), m2: stick(mS, 0.045, 10, c.g, 'Drag strut') };
   const B = GEAR.brace, L0 = B.loc.distanceTo(B.S1); B.a = L0 * 0.5; B.b = L0 * 0.5 + 1e-4;
   /* Schacht */
   const nb = NLG_BAY, mBay = c.m(0x3b4249, { metal: 0.3, rough: 0.7 }), Y1 = -0.98, BW = [];
@@ -113,14 +113,14 @@ c = comp({
   BW.push(gridGeo(stepsBy(nb.x0, nb.x1, 0.25), [-nb.hz, nb.hz], (x, z) => [x, Y1, z]));
   SIDES.forEach(s => BW.push(gridGeo(stepsBy(nb.x0, nb.x1, 0.25), [0, 1], (x, k) => [x, lerp(yb(x), Y1, k), nb.hz * s])));
   [nb.x0, nb.x1].forEach(x => BW.push(gridGeo([-nb.hz, nb.hz], [0, 1], (z, k) => [x, lerp(yb(x), Y1, k), z])));
-  c.add(merge(BW), mBay, null, 'Fahrwerksschacht', { cast: false });
+  c.add(merge(BW), mBay, null, 'Gear bay', { cast: false });
   /* Klappen: vorn schliessen nach dem Fahren, hinten bleiben bei ausgefahrenem Fahrwerk offen */
   const mD = c.m(0xffffff, paint({ map: SKIN.tex, side: T.FrontSide })), mI = c.m(0x8f9a8a, { metal: 0.2, rough: 0.7, side: T.BackSide });
-  [[nb.x0 + 0.01, nb.xm - 0.01, ANIM.nDoorsF, 'Vordere Bugfahrwerksklappe'], [nb.xm + 0.01, nb.x1 - 0.01, ANIM.nDoorsA = [], 'Hintere Bugfahrwerksklappe']].forEach(q => SIDES.forEach(side => {
+  [[nb.x0 + 0.01, nb.xm - 0.01, ANIM.nDoorsF, 'Forward nose gear door'], [nb.xm + 0.01, nb.x1 - 0.01, ANIM.nDoorsA = [], 'Aft nose gear door']].forEach(q => SIDES.forEach(side => {
     const tz = x => tOfZ(x, nb.hz - 0.01, false), tt = (x, k) => side > 0 ? lerp(-PI / 2, tz(x), k) : lerp(-PI / 2, -PI - tz(x), k);
     const g = gridGeo(stepsBy(q[0], q[1], 0.15), range(0, 1, 6), (x, k) => fpt(x, tt(x, k), 0.005), { uv: (x, k) => { const t = tt(x, k); return skinUV(x, t < -PI / 2 ? t + TAU : t); }, flip: side < 0 });
     const a = fpt(q[0], tt(q[0], 1), 0.005), b = fpt(q[1], tt(q[1], 1), 0.005), p = pivot(c.g, V(a[0], a[1], a[2]), V(b[0], b[1], b[2]), side);
-    c.add(g, mD, p.inner, q[3] + (side > 0 ? ' links' : ' rechts')); c.add(g, mI, p.inner, q[3] + ', Innenseite', { cast: false });
+    c.add(g, mD, p.inner, q[3] + (side > 0 ? ' left' : ' right')); c.add(g, mI, p.inner, q[3] + ', inside', { cast: false });
     q[2].push(p);
   }));
 })();

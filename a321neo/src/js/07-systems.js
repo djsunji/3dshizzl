@@ -14,20 +14,20 @@ const PIPE = { feed: [], hyd: {} };
 
 /* ====================== KRAFTSTOFF ====================== */
 c = comp({
-  id: 'kraftstoff', name: 'Kraftstoffanlage', short: 'Kraftstoff', cat: 'Systeme', ata: '28', color: 0xff9c33, clip: true, vis: false, anchor: [20.6, -0.7, 9.4],
-  text: 'Die A321 hat je Flügel einen Tank, dazu den Mitteltank im Mittelflügelkasten; aussen an den Flügelspitzen liegen Entlüftungstanks. Die Triebwerke werden nur aus den Flügeltanks versorgt: Je zwei elektrische Pumpen fördern über die Pylone. Den Mitteltank leeren Strahlpumpen in die Flügeltanks, sobald dort Platz ist. Ein Querspeiseventil verbindet beide Seiten, die APU bezieht Kraftstoff über eine eigene Leitung im Heck. Betankt wird unter Druck über einen Anschluss unter dem rechten Flügel. A321LR und XLR haben zusätzliche Tanks im hinteren Frachtraum.',
-  facts: [['Inhalt Standard', 'ca. 23 500 L (Flügeltanks je ca. 7 700 L, Mitteltank ca. 8 200 L)'], ['A321LR', 'bis ca. 32 900 L mit 3 Zusatztanks'], ['A321XLR', 'fester Hecktank, bis ca. 39 700 L'], ['Pumpen', '2 je Flügeltank, Strahlpumpen im Mitteltank'], ['Betankung', 'Druckbetankung unter dem rechten Flügel']],
-  parts: ['Flügeltanks', 'Mitteltank', 'Entlüftungstanks', 'Förderpumpen', 'Strahlpumpen', 'Triebwerksleitungen', 'Querspeiseventil', 'APU-Leitung', 'Betankungsanschluss']
+  id: 'kraftstoff', name: 'Fuel system', short: 'Fuel', cat: 'Systems', ata: '28', color: 0xff9c33, clip: true, vis: false, anchor: [20.6, -0.7, 9.4],
+  text: 'The A321 has one tank in each wing plus the centre tank in the centre wing box; vent surge tanks sit outboard at the wing tips. The engines are fed from the wing tanks only: two electric pumps per side feed through the pylons. Jet pumps empty the centre tank into the wing tanks as soon as there is room. A crossfeed valve connects both sides, and the APU draws fuel through its own line in the tail. Pressure refuelling is through a coupling under the right wing. The A321LR and XLR have additional tanks in the aft cargo hold.',
+  facts: [['Standard capacity', 'approx. 23,500 L (wing tanks approx. 7,700 L each, centre tank approx. 8,200 L)'], ['A321LR', 'up to approx. 32,900 L with 3 additional tanks'], ['A321XLR', 'fixed tail tank, up to approx. 39,700 L'], ['Pumps', '2 per wing tank, jet pumps in the centre tank'], ['Refuelling', 'Pressure refuelling under the right wing']],
+  parts: ['Wing tanks', 'Centre tank', 'Vent tanks', 'Feed pumps', 'Jet pumps', 'Engine feed lines', 'Crossfeed valve', 'APU line', 'Refuelling coupling']
 });
 const FUEL = { mats: [], plane: new T.Plane(V(0, -1, 0), 2) };
 (function () {
   const shell = c.m(0xffc070, { metal: 0.1, rough: 0.4, op: 0.12 }), mFuel = c.m(0xff9022, { metal: 0.1, rough: 0.35, op: 0.55, glow: 0x6a3000, gi: 0.35 });
   mFuel.clippingPlanes = [FUEL.plane]; FUEL.mats.push(mFuel); mFuel.userData.fuel = true;
-  const T1 = [[0, SB, 'Mitteltank'], [SB + 0.03, 15.85, 'Flügeltank'], [15.9, 16.45, 'Entlüftungstank']];
+  const T1 = [[0, SB, 'Centre tank'], [SB + 0.03, 15.85, 'Wing tank'], [15.9, 16.45, 'Vent tank']];
   T1.forEach((t, i) => {
     const g = foilGeo(W, stepsBy(t[0], t[1], 0.7), 0.16, 0.6, { sc: 0.86, nF: 8 }), gb = both(g);
-    c.add(gb, shell, null, t[2] + (i ? ' (links und rechts)' : ''));
-    if (i < 2) c.add(gb, mFuel, null, t[2] + ', Kraftstoff');
+    c.add(gb, shell, null, t[2] + (i ? ' (left and right)' : ''));
+    if (i < 2) c.add(gb, mFuel, null, t[2] + ', fuel');
   });
   const mL = flowMat(c, 0xff9c33, 'fuel'), L = [], P = [];
   SIDES.forEach(side => {
@@ -41,9 +41,9 @@ const FUEL = { mats: [], plane: new T.Plane(V(0, -1, 0), 2) };
   const rc = onW(7.8, 0.22, -1, -1);
   L.push(tube([rc, onW(6.4, 0.35, -0.6, -1), onW(2.0, 0.35, -0.6, -1), onW(2.0, 0.35, -0.6, 1), onW(9.0, 0.35, -0.6, 1)], 0.03));                      // Betankungsleitung
   PIPE.feed.forEach(g => L.push(g));
-  c.add(merge(L), mL, null, 'Kraftstoffleitungen');
+  c.add(merge(L), mL, null, 'Fuel lines');
   P.push(box(0.4, 0.08, 0.3, rc.x, rc.y - 0.03, rc.z), cyl(0.12, 0.12, 0.22, 'z', 17.95, -1.55, 0, 14));
-  c.add(merge(P), c.m(0x5d6670, { metal: 0.6, rough: 0.4 }), null, 'Pumpen, Querspeiseventil, Betankungsanschluss');
+  c.add(merge(P), c.m(0x5d6670, { metal: 0.6, rough: 0.4 }), null, 'Pumps, crossfeed valve, refuelling coupling');
 })();
 
 /* ====================== HYDRAULIK ====================== */
@@ -59,22 +59,22 @@ const ACT = { 0: [], 1: [], 2: [] };
   [0, 1, 2].forEach(k => add(k, fv(VT, 0.7 + k * 0.9, 0.66, 0), 'y'));                                              // Seitenruder G, B, Y
 })();
 const HYD = [
-  { id: 'hyd_g', name: 'Hydraulik grün', short: 'Grün', col: 0x3fbf5f, k: 0, eng: 1,
-    text: 'Das grüne System wird von der Triebwerkspumpe an Triebwerk 1 versorgt. Es betätigt das Fahrwerk mit seinen Klappen, die Normalbremsen, die Schubumkehr von Triebwerk 1, Vorflügel und Klappen (mit blau beziehungsweise gelb), die Trimmflosse, die Querruder, das linke Höhenruder, das Seitenruder und die Spoiler 1 und 5. Die Kraftübertragungseinheit (PTU) koppelt es mit dem gelben System, ohne Flüssigkeit auszutauschen.',
-    facts: [['Druck', '3 000 psi (207 bar)'], ['Pumpe', 'Triebwerkspumpe an Triebwerk 1'], ['Verbraucher', 'Fahrwerk, Normalbremsen, Klappen, Vorflügel, Ruder, Spoiler 1 und 5'], ['Kopplung', 'PTU zum gelben System']],
-    parts: ['Triebwerkspumpe', 'Behälter', 'PTU', 'Leitungen', 'Stellzylinder'] },
-  { id: 'hyd_b', name: 'Hydraulik blau', short: 'Blau', col: 0x4d7dff, k: 1, eng: 0,
-    text: 'Das blaue System hat eine elektrische Pumpe und als Notversorgung die Stauluftturbine (RAT), die bei Ausfall beider Triebwerke oder der Stromversorgung aus der Rumpfunterseite klappt. Es versorgt Vorflügel, Querruder, beide Höhenruder, das Seitenruder und Spoiler 3 und treibt bei Bedarf den Notgenerator an.',
-    facts: [['Druck', '3 000 psi (207 bar)'], ['Pumpe', 'elektrisch; im Notfall Stauluftturbine'], ['Verbraucher', 'Vorflügel, Querruder, Höhenruder, Seitenruder, Spoiler 3, Notgenerator']],
-    parts: ['Elektropumpe', 'Stauluftturbine (RAT)', 'Behälter', 'Leitungen', 'Stellzylinder'] },
-  { id: 'hyd_y', name: 'Hydraulik gelb', short: 'Gelb', col: 0xffd23f, k: 2, eng: 2,
-    text: 'Das gelbe System wird von der Triebwerkspumpe an Triebwerk 2 und einer Elektropumpe versorgt; mit einer Handpumpe lassen sich am Boden die Frachttüren öffnen. Es betätigt die Klappen (mit grün), die Trimmflosse, das rechte Höhenruder, das Seitenruder, die Spoiler 2 und 4, die Bugradlenkung, die Ersatz- und Parkbremse und die Schubumkehr von Triebwerk 2.',
-    facts: [['Druck', '3 000 psi (207 bar)'], ['Pumpen', 'Triebwerkspumpe an Triebwerk 2, Elektropumpe, Handpumpe'], ['Verbraucher', 'Klappen, Ruder, Spoiler 2 und 4, Bugradlenkung, Parkbremse, Frachttüren']],
-    parts: ['Triebwerkspumpe', 'Elektropumpe', 'Handpumpe', 'Behälter', 'Leitungen', 'Stellzylinder'] }
+  { id: 'hyd_g', name: 'Green hydraulics', short: 'Green', col: 0x3fbf5f, k: 0, eng: 1,
+    text: 'The green system is supplied by the engine-driven pump on engine 1. It operates the landing gear and its doors, the normal brakes, the thrust reverser of engine 1, slats and flaps (with blue and yellow respectively), the trimmable stabilizer, the ailerons, the left elevator, the rudder and spoilers 1 and 5. The power transfer unit (PTU) couples it with the yellow system without exchanging fluid.',
+    facts: [['Pressure', '3 000 psi (207 bar)'], ['Pump', 'Engine-driven pump on engine 1'], ['Users', 'Landing gear, normal brakes, flaps, slats, control surfaces, spoilers 1 and 5'], ['Coupling', 'PTU to the yellow system']],
+    parts: ['Engine-driven pump', 'Reservoir', 'PTU', 'Lines', 'Actuators'] },
+  { id: 'hyd_b', name: 'Blue hydraulics', short: 'Blue', col: 0x4d7dff, k: 1, eng: 0,
+    text: 'The blue system has an electric pump and, as emergency supply, the ram air turbine (RAT), which drops out of the lower fuselage if both engines or the electrical supply fail. It supplies the slats, ailerons, both elevators, the rudder and spoiler 3 and drives the emergency generator when needed.',
+    facts: [['Pressure', '3 000 psi (207 bar)'], ['Pump', 'electric; in an emergency the ram air turbine'], ['Users', 'Slats, ailerons, elevators, rudder, spoiler 3, emergency generator']],
+    parts: ['Electric pump', 'Ram air turbine (RAT)', 'Reservoir', 'Lines', 'Actuators'] },
+  { id: 'hyd_y', name: 'Yellow hydraulics', short: 'Yellow', col: 0xffd23f, k: 2, eng: 2,
+    text: 'The yellow system is supplied by the engine-driven pump on engine 2 and an electric pump; a hand pump opens the cargo doors on the ground. It operates the flaps (with green), the trimmable stabilizer, the right elevator, the rudder, spoilers 2 and 4, nose wheel steering, the alternate and parking brake and the thrust reverser of engine 2.',
+    facts: [['Pressure', '3 000 psi (207 bar)'], ['Pumps', 'Engine-driven pump on engine 2, electric pump, hand pump'], ['Users', 'Flaps, control surfaces, spoilers 2 and 4, nose wheel steering, parking brake, cargo doors']],
+    parts: ['Engine-driven pump', 'Electric pump', 'Hand pump', 'Reservoir', 'Lines', 'Actuators'] }
 ];
 const RAT = { g: null, blades: null };
 HYD.forEach(h => {
-  c = comp({ id: h.id, name: h.name, short: 'Hydraulik ' + h.short.toLowerCase(), cat: 'Systeme', ata: '29', color: h.col, vis: false, clip: true, text: h.text, facts: h.facts, parts: h.parts, anchor: [23.6, -0.75 - h.k * 0.25, -1.6 + h.k * 1.6] });
+  c = comp({ id: h.id, name: h.name, short: 'Hydraulics ' + h.short.toLowerCase(), cat: 'Systems', ata: '29', color: h.col, vis: false, clip: true, text: h.text, facts: h.facts, parts: h.parts, anchor: [23.6, -0.75 - h.k * 0.25, -1.6 + h.k * 1.6] });
   const k = h.k, zr = [0.75, 0.25, -0.75][k], res = V(23.55, -1.05, zr), L = [], P = [];
   const mL = flowMat(c, h.col, h.id), mC = c.m(h.col, { metal: 0.5, rough: 0.35 });
   const yk = -1.18 + 0.05 * k, zk = -0.12 + 0.12 * k;                       // Hauptstrang im Rumpf unter dem Boden
@@ -107,46 +107,46 @@ HYD.forEach(h => {
     P.push(cyl(0.1, 0.1, 0.3, 'x', 23.9, -1.4, 0.85, 12));
     const piv = V(24.35, -1.55, 1.25), rg = pivot(c.g, piv, piv.clone().add(V(0, 0, 1)), 1); RAT.g = rg;
     const tip = V(24.35, -2.85, 1.25);
-    c.add(merge([rod(piv, tip, 0.05, 10), cyl(0.1, 0.06, 0.4, 'x', tip.x - 0.05, tip.y, tip.z, 14), sph(0.08, tip.x - 0.27, tip.y, tip.z, 1.4, 1, 1)]), mC, rg.inner, 'Stauluftturbine (RAT)');
+    c.add(merge([rod(piv, tip, 0.05, 10), cyl(0.1, 0.06, 0.4, 'x', tip.x - 0.05, tip.y, tip.z, 14), sph(0.08, tip.x - 0.27, tip.y, tip.z, 1.4, 1, 1)]), mC, rg.inner, 'Ram air turbine (RAT)');
     const bl = new T.Group(); bl.position.copy(tip).add(V(-0.22, 0, 0)); rg.inner.add(bl); RAT.blades = bl;
-    c.add(merge([box(0.03, 0.82, 0.1, 0, 0.41, 0, { ry: 0.3 }), box(0.03, 0.82, 0.1, 0, -0.41, 0, { ry: -0.3 })]), c.m(0x2c3036, { metal: 0.4, rough: 0.5 }), bl, 'RAT-Propeller');
+    c.add(merge([box(0.03, 0.82, 0.1, 0, 0.41, 0, { ry: 0.3 }), box(0.03, 0.82, 0.1, 0, -0.41, 0, { ry: -0.3 })]), c.m(0x2c3036, { metal: 0.4, rough: 0.5 }), bl, 'RAT propeller');
     L.push(tube([res, V(24.0, -1.4, 1.1), piv], 0.02));
   }
   P.push(cyl(0.2, 0.2, 0.5, 'y', res.x, res.y, res.z, 18));
   if (k === 0) P.push(box(0.36, 0.22, 0.3, 23.0, -1.3, 0.1));             // PTU zwischen grün und gelb
-  c.add(merge(L), mL, null, 'Leitungen');
-  c.add(merge(P), mC, null, 'Behälter, Pumpen, Stellzylinder');
+  c.add(merge(L), mL, null, 'Lines');
+  c.add(merge(P), mC, null, 'Reservoirs, pumps, actuators');
 });
 
 /* ====================== ELEKTRIK ====================== */
 c = comp({
-  id: 'elektrik', name: 'Elektrik und Avionikraum', short: 'Elektrik', cat: 'Systeme', ata: '24', color: 0xb48cff, vis: false, clip: true, anchor: [6.3, -0.95, 1.3],
-  text: 'Je ein Generator mit konstanter Drehzahl (IDG) an den Triebwerken und einer an der APU liefern 115 V Wechselstrom mit 400 Hz. Transformator-Gleichrichter erzeugen daraus 28 V Gleichstrom. Zwei Batterien und ein Notgenerator, den das blaue Hydrauliksystem antreibt, sichern den Notbetrieb. Die Geräteschränke stehen im Avionikraum unter dem Cockpit, am Boden speist ein Aussenbordanschluss unter dem Bug vor dem Bugfahrwerk ein.',
-  facts: [['Generatoren', '2 × IDG 90 kVA, APU 90 kVA'], ['Wechselstrom', '115 V, 400 Hz'], ['Gleichstrom', '28 V über 3 Transformator-Gleichrichter'], ['Batterien', '2 × 23 Ah'], ['Notversorgung', 'Notgenerator (blau), statischer Wechselrichter']],
-  parts: ['Avionikraum', 'Batterien', 'Generatorleitungen', 'Kabelbündel', 'Aussenbordanschluss']
+  id: 'elektrik', name: 'Electrics and avionics bay', short: 'Electrics', cat: 'Systems', ata: '24', color: 0xb48cff, vis: false, clip: true, anchor: [6.3, -0.95, 1.3],
+  text: 'One constant-speed generator (IDG) on each engine and one on the APU supply 115 V AC at 400 Hz. Transformer rectifiers turn it into 28 V DC. Two batteries and an emergency generator driven by the blue hydraulic system secure emergency operation. The equipment racks stand in the avionics bay below the cockpit; on the ground, external power is fed in through a receptacle under the nose ahead of the nose gear.',
+  facts: [['Generators', '2 × IDG 90 kVA, APU 90 kVA'], ['Alternating current', '115 V, 400 Hz'], ['Direct current', '28 V through 3 transformer rectifiers'], ['Batteries', '2 × 23 Ah'], ['Emergency supply', 'Emergency generator (blue), static inverter']],
+  parts: ['Avionics bay', 'Batteries', 'Generator cables', 'Wiring bundles', 'External power receptacle']
 });
 (function () {
   const mR = c.m(0x3a4450, { metal: 0.5, rough: 0.5 }), mW = flowMat(c, 0xb48cff, 'elec'), mB = c.m(0x6b4fb8, { metal: 0.3, rough: 0.5 }), R = [];
   [5.95, 6.6, 7.25].forEach(xx => SIDES.forEach(side => R.push(rbox(0.55, 0.95, 0.5, 0.02, xx, -1.3, 0.75 * side))));
   SIDES.forEach(side => R.push(rbox(1.6, 0.75, 0.32, 0.02, 4.4, -1.35, 0.68 * side)));
-  c.add(merge(R), mR, null, 'Geräteschränke im Avionikraum');
-  c.add(merge([rbox(0.3, 0.24, 0.24, 0.02, 6.0, -1.82, 0.16), rbox(0.3, 0.24, 0.24, 0.02, 6.0, -1.82, -0.16)]), mB, null, 'Batterien');
+  c.add(merge(R), mR, null, 'Equipment racks in the avionics bay');
+  c.add(merge([rbox(0.3, 0.24, 0.24, 0.02, 6.0, -1.82, 0.16), rbox(0.3, 0.24, 0.24, 0.02, 6.0, -1.82, -0.16)]), mB, null, 'Batteries');
   const L = [];
   SIDES.forEach(side => {
     L.push(tube([engP(0.7, -0.55, 0.9, side), engP(1.2, 0.5, 0.6, side), engP(2.5, 1.265, -0.07, side), pylP(2.75, 1.265, -0.07, side), onW(ZE, 0.2, 0.25, side), onW(2.2, 0.22, 0.3, side), V(17.6, -0.75, 1.5 * side), V(8.0, -0.78, 1.5 * side), V(6.9, -0.9, 0.95 * side)], 0.03));
   });
   L.push(tube([V(41.6, 0.6, -0.2), V(39.5, 0.2, -0.7), V(36.0, -0.75, -1.55), V(18.0, -0.78, -1.6), V(8.0, -0.82, -1.55), V(7.25, -0.95, -1.0)], 0.03));
   L.push(tube([V(2.65, FB(2.65) + 0.06, -0.12), V(3.3, -1.45, -0.55), V(5.7, -1.4, -0.7)], 0.03));
-  c.add(merge(L), mW, null, 'Generator- und Speiseleitungen');
-  c.add(box(0.3, 0.05, 0.2, 2.65, FB(2.65) + 0.02, -0.12), mB, null, 'Aussenbordanschluss');
+  c.add(merge(L), mW, null, 'Generator and feeder cables');
+  c.add(box(0.3, 0.05, 0.2, 2.65, FB(2.65) + 0.02, -0.12), mB, null, 'External power receptacle');
 })();
 
 /* ====================== ZAPFLUFT UND KLIMA ====================== */
 c = comp({
-  id: 'zapfluft', name: 'Zapfluft (Pneumatik)', short: 'Zapfluft', cat: 'Systeme', ata: '36', color: 0xff6a3d, vis: false, clip: true, anchor: [18.4, -0.6, 3.4],
-  text: 'Heisse Druckluft wird aus dem Hochdruckverdichter entnommen, im Normalfall aus der Zwischenstufe, bei wenig Schub aus der Endstufe. Ein Vorkühler im Pylon kühlt sie mit Fan-Luft auf rund 200 °C, dann führen Leitungen am Vorderholm zum Rumpf. Ein Querverbindungsventil koppelt beide Seiten, die APU und ein Bodenanschluss können einspeisen. Die Luft versorgt die Klimaanlage, die Flügelenteisung an den Vorflügeln 3 bis 5, die Anlasser der Triebwerke und den Druck in den Hydraulikbehältern.',
-  facts: [['Entnahme', 'HP-Verdichter, Zwischen- und Endstufe'], ['Temperatur', 'ca. 200 °C nach dem Vorkühler'], ['Druck', 'ca. 40 psi geregelt'], ['Flügelenteisung', 'Vorflügel 3 bis 5'], ['Anlassen', 'über APU, Bodenwagen oder Gegentriebwerk']],
-  parts: ['Vorkühler', 'Leitungen am Vorderholm', 'Querverbindungsventil', 'APU-Leitung', 'Enteisungsrohre', 'Bodenanschluss']
+  id: 'zapfluft', name: 'Bleed air (pneumatics)', short: 'Bleed air', cat: 'Systems', ata: '36', color: 0xff6a3d, vis: false, clip: true, anchor: [18.4, -0.6, 3.4],
+  text: 'Hot compressed air is taken from the high-pressure compressor, normally from the intermediate stage, at low thrust from the high-pressure stage. A precooler in the pylon cools it with fan air to about 200 °C, then ducts along the front spar lead to the fuselage. A crossbleed valve connects both sides, and the APU and a ground connection can feed in. The air supplies the air conditioning, wing anti-ice on slats 3 to 5, the engine starters and the pressure in the hydraulic reservoirs.',
+  facts: [['Extraction', 'HP compressor, intermediate and high-pressure stage'], ['Temperature', 'approx. 200 °C after the precooler'], ['Pressure', 'regulated approx. 40 psi'], ['Wing anti-ice', 'Slats 3 to 5'], ['Starting', 'from the APU, ground cart or the other engine']],
+  parts: ['Precooler', 'Ducts along the front spar', 'Crossbleed valve', 'APU line', 'Anti-ice ducts', 'Ground connection']
 });
 (function () {
   const mD = flowMat(c, 0xff6a3d, 'bleed', { metal: 0.6, rough: 0.35 }), L = [], P = [];
@@ -161,15 +161,15 @@ c = comp({
   });
   L.push(tube([V(17.4, -1.55, 0.55), V(17.4, -1.55, -0.55)], 0.06));
   L.push(tube([V(41.3, 0.5, 0.0), V(39.4, -0.1, 0.75), V(35.5, -1.1, 0.95), V(24.6, -1.25, 0.95), V(18.4, -1.45, 0.62), V(17.4, -1.55, 0.55)], 0.05));
-  c.add(merge(L), mD, null, 'Zapfluftleitungen');
+  c.add(merge(L), mD, null, 'Bleed ducts');
   P.push(cyl(0.11, 0.11, 0.3, 'z', 17.4, -1.55, 0, 14), box(0.25, 0.16, 0.25, 18.1, -2.2, 0.4));
-  c.add(merge(P), c.m(0x8a5a40, { metal: 0.6, rough: 0.4 }), null, 'Vorkühler, Querverbindungsventil, Bodenanschluss');
+  c.add(merge(P), c.m(0x8a5a40, { metal: 0.6, rough: 0.4 }), null, 'Precooler, crossbleed valve, ground connection');
 })();
 c = comp({
-  id: 'klima', name: 'Klimaanlage und Druckregelung', short: 'Klima', cat: 'Systeme', ata: '21', color: 0x57e3c4, clip: true, vis: false, anchor: [16.2, -2.25, 1.5],
-  text: 'Zwei Klimaaggregate (Packs) vorn in der Rumpf-Flügel-Verkleidung kühlen die Zapfluft mit Stauluft und einer Kühlturbine. In der Mischkammer unter dem Kabinenboden kommt gefilterte Umluft dazu; Steigleitungen in den Seitenwänden führen die Luft an die Kabinendecke, das Cockpit erhält eine eigene Leitung. Das Auslassventil hinten rechts regelt den Kabinendruck.',
-  facts: [['Packs', '2 Luftkreislauf-Kühlaggregate'], ['Umluft', 'ca. 40 %, HEPA-Filter'], ['Kabinenhöhe', 'höchstens ca. 2 400 m (8 000 ft)'], ['Druckregler', '2 automatische, 1 manuell']],
-  parts: ['Pack 1 und 2', 'Stauluft-Einlässe', 'Mischkammer', 'Umluftgebläse', 'Steigleitungen', 'Deckenkanäle', 'Auslassventil']
+  id: 'klima', name: 'Air conditioning and pressurisation', short: 'Air conditioning', cat: 'Systems', ata: '21', color: 0x57e3c4, clip: true, vis: false, anchor: [16.2, -2.25, 1.5],
+  text: 'Two air conditioning packs at the front of the wing-to-body fairing cool the bleed air with ram air and a cooling turbine. Filtered recirculated air is added in the mixer unit below the cabin floor; risers in the side walls lead the air to the cabin ceiling, and the cockpit has its own duct. The outflow valve at the rear right controls cabin pressure.',
+  facts: [['Packs', '2 air cycle machines'], ['Recirculation', 'approx. 40 %, HEPA filters'], ['Cabin altitude', 'max. approx. 2,400 m (8,000 ft)'], ['Pressure controllers', '2 automatic, 1 manual']],
+  parts: ['Pack 1 and 2', 'Ram air inlets', 'Mixer unit', 'Recirculation fans', 'Risers', 'Ceiling ducts', 'Outflow valve']
 });
 (function () {
   const mU = c.m(0x4e8f84, { metal: 0.5, rough: 0.4 }), mD = flowMat(c, 0x57e3c4, 'pack', { metal: 0.2, rough: 0.5 }), U = [], L = [];
@@ -183,59 +183,59 @@ c = comp({
   U.push(cyl(0.34, 0.34, 0.6, 'y', 15.0, -1.0, 0, 20));
   L.push(tube([V(15.0, -1.0, 0), V(9.0, -0.72, -0.15), V(4.2, -0.72, -0.15), V(3.9, 0.1, -0.15)], 0.07));
   const ov = fpt(34.0, tOf(34.0, -1.05, -1), 0.012); U.push(rbox(0.5, 0.3, 0.06, 0.02, ov[0], ov[1], ov[2]));
-  c.add(merge(U), mU, null, 'Packs, Mischkammer, Umluftgebläse, Auslassventil');
-  c.add(merge(L), mD, null, 'Luftkanäle');
+  c.add(merge(U), mU, null, 'Packs, mixer unit, recirculation fans, outflow valve');
+  c.add(merge(L), mD, null, 'Air ducts');
 })();
 
 /* ====================== APU ====================== */
 c = comp({
-  id: 'apu', name: 'Hilfstriebwerk (APU)', short: 'APU', cat: 'Systeme', ata: '49', color: 0xc9b58a, clip: true, anchor: [42.2, 0.95, 0.75],
-  text: 'Im Heckkonus, hinter einem Brandschott, sitzt eine kleine Gasturbine (Honeywell 131-9A oder Pratt & Whitney Canada APS 3200). Sie liefert am Boden und im Notfall Strom über einen eigenen Generator und Zapfluft für Klimaanlage und Triebwerksanlass. Die Luft kommt durch eine Einlassklappe an der Unterseite des Heckkonus, das Abgas tritt an der Heckspitze aus.',
-  facts: [['Typ', 'Honeywell 131-9A oder P&WC APS 3200'], ['Generator', '90 kVA'], ['Startgrenze', 'bis ca. 12 000 m (39 000 ft)'], ['Brandschutz', 'Brandschott, eigene Löschflasche']],
-  parts: ['Gasturbine', 'Getriebe', 'Generator', 'Lufteinlauf mit Klappe', 'Abgasrohr', 'Brandschott']
+  id: 'apu', name: 'Auxiliary power unit (APU)', short: 'APU', cat: 'Systems', ata: '49', color: 0xc9b58a, clip: true, anchor: [42.2, 0.95, 0.75],
+  text: 'In the tail cone, behind a firewall, sits a small gas turbine (Honeywell 131-9A or Pratt & Whitney Canada APS 3200). On the ground and in an emergency it supplies electricity through its own generator and bleed air for the air conditioning and engine start. Air enters through an inlet flap on the underside of the tail cone, the exhaust leaves at the tip of the tail.',
+  facts: [['Type', 'Honeywell 131-9A or P&WC APS 3200'], ['Generator', '90 kVA'], ['Start limit', 'up to approx. 12,000 m (39,000 ft)'], ['Fire protection', 'Firewall, own fire bottle']],
+  parts: ['Gas turbine', 'Gearbox', 'Generator', 'Air intake with flap', 'Exhaust pipe', 'Firewall']
 });
 const APU = { flap: null };
 (function () {
   const mA = c.m(0xc9b58a, { metal: 0.7, rough: 0.35 }), mE = c.m(0x5b5f64, { metal: 0.8, rough: 0.4 });
   const sF = sec(40.6);
-  c.add(gridGeo(range(0, 1, 4), TS, (r, t) => { const p = fpt(40.6, t, -0.03); return [40.6, lerp(sF.yc, p[1], r), p[2] * r]; }), c.m(0x9aa3ab, { metal: 0.6, rough: 0.4, op: 0.55 }), null, 'Brandschott');
-  c.add(merge([cyl(0.3, 0.33, 1.2, 'x', 41.9, 0.72, 0, 24), rbox(0.5, 0.36, 0.48, 0.05, 41.35, 0.45, 0), cyl(0.16, 0.16, 0.36, 'x', 41.15, 0.5, 0.3, 14)]), mA, null, 'Gasturbine, Getriebe, Generator');
+  c.add(gridGeo(range(0, 1, 4), TS, (r, t) => { const p = fpt(40.6, t, -0.03); return [40.6, lerp(sF.yc, p[1], r), p[2] * r]; }), c.m(0x9aa3ab, { metal: 0.6, rough: 0.4, op: 0.55 }), null, 'Firewall');
+  c.add(merge([cyl(0.3, 0.33, 1.2, 'x', 41.9, 0.72, 0, 24), rbox(0.5, 0.36, 0.48, 0.05, 41.35, 0.45, 0), cyl(0.16, 0.16, 0.36, 'x', 41.15, 0.5, 0.3, 14)]), mA, null, 'Gas turbine, gearbox, generator');
   const end = sec(LEN);
-  c.add(merge([tube([V(42.45, 0.74, 0), V(43.5, 0.74, 0), V(LEN - 0.01, end.yc, 0)], 0.15, { rs: 14 }), tube([V(41.25, FB(41.25) + 0.1, -0.05), V(41.4, 0.1, -0.05), V(41.7, 0.42, 0)], 0.13, { rs: 12 })]), mE, null, 'Abgasrohr und Lufteinlauf');
+  c.add(merge([tube([V(42.45, 0.74, 0), V(43.5, 0.74, 0), V(LEN - 0.01, end.yc, 0)], 0.15, { rs: 14 }), tube([V(41.25, FB(41.25) + 0.1, -0.05), V(41.4, 0.1, -0.05), V(41.7, 0.42, 0)], 0.13, { rs: 12 })]), mE, null, 'Exhaust pipe and air intake');
   const h0 = V(41.05, FB(41.05) - 0.005, 0), p = pivot(c.g, h0.clone().add(V(0, 0, -0.2)), h0.clone().add(V(0, 0, 0.2)), 1); APU.flap = p;
-  c.add(gridGeo(stepsBy(41.05, 41.6, 0.1), [-0.17, 0.17], (x, z) => [x, FB(x) - 0.008, z], { flip: true }), LIVM.apu = c.m(0xe6e8ea, paint({ side: T.DoubleSide })), p.inner, 'Einlassklappe');
+  c.add(gridGeo(stepsBy(41.05, 41.6, 0.1), [-0.17, 0.17], (x, z) => [x, FB(x) - 0.008, z], { flip: true }), LIVM.apu = c.m(0xe6e8ea, paint({ side: T.DoubleSide })), p.inner, 'Inlet flap');
 })();
 
 /* ====================== WASSER, SAUERSTOFF, BRANDSCHUTZ ====================== */
 c = comp({
-  id: 'wasser', name: 'Wasser und Abwasser', short: 'Wasser', cat: 'Systeme', ata: '38', color: 0x6fb6ff, vis: false, clip: true, anchor: [34.9, -0.9, 1.2],
-  text: 'Ein Trinkwassertank im hinteren Unterflurbereich versorgt Bordküchen und Waschbecken; Druckluft drückt das Wasser durch die Leitungen. Die Vakuumtoiletten fördern mit Unterdruck in einen Abwassertank daneben, der am Boden über eine Wartungsklappe entleert wird.',
-  facts: [['Trinkwasser', 'ca. 200 L'], ['Abwasser', 'ca. 170 L'], ['Toiletten', 'Vakuumsystem'], ['Frostschutz', 'beheizte Leitungen und Abläufe']],
-  parts: ['Trinkwassertank', 'Abwassertank', 'Leitungen', 'Wartungsanschlüsse']
+  id: 'wasser', name: 'Water and waste', short: 'Water', cat: 'Systems', ata: '38', color: 0x6fb6ff, vis: false, clip: true, anchor: [34.9, -0.9, 1.2],
+  text: 'A potable water tank in the aft lower fuselage supplies the galleys and wash basins; compressed air pushes the water through the lines. The vacuum toilets pull waste into a waste tank next to it, which is emptied on the ground through a service panel.',
+  facts: [['Potable water', 'approx. 200 L'], ['Waste water', 'approx. 170 L'], ['Toilets', 'Vacuum system'], ['Freeze protection', 'heated lines and drains']],
+  parts: ['Potable water tank', 'Waste tank', 'Lines', 'Service connections']
 });
 (function () {
-  c.add(merge([cyl(0.27, 0.27, 1.1, 'x', 34.95, -1.3, 0.42, 18), cyl(0.25, 0.25, 0.95, 'x', 35.2, -1.0, -0.45, 18)]), c.m(0x4f86c6, { metal: 0.5, rough: 0.4 }), null, 'Trinkwasser- und Abwassertank');
+  c.add(merge([cyl(0.27, 0.27, 1.1, 'x', 34.95, -1.3, 0.42, 18), cyl(0.25, 0.25, 0.95, 'x', 35.2, -1.0, -0.45, 18)]), c.m(0x4f86c6, { metal: 0.5, rough: 0.4 }), null, 'Potable water and waste tank');
   const mL = flowMat(c, 0x6fb6ff, 'water', { metal: 0.3, rough: 0.4 });
-  c.add(merge([tube([V(34.4, -1.2, 0.42), V(20, -0.66, 0.45), V(6.0, -0.66, 0.45), V(4.4, -0.45, 1.05)], 0.02), tube([V(34.4, -1.2, 0.42), V(36.0, -0.6, 0.8), V(37.3, -0.45, 0.6)], 0.02), tube([V(35.8, -0.5, -1.0), V(35.7, -0.8, -0.5)], 0.025), tube([V(4.4, -0.5, 1.0), V(6.8, -0.7, -0.45), V(34.6, -0.95, -0.45)], 0.025)]), mL, null, 'Wasser- und Abwasserleitungen');
+  c.add(merge([tube([V(34.4, -1.2, 0.42), V(20, -0.66, 0.45), V(6.0, -0.66, 0.45), V(4.4, -0.45, 1.05)], 0.02), tube([V(34.4, -1.2, 0.42), V(36.0, -0.6, 0.8), V(37.3, -0.45, 0.6)], 0.02), tube([V(35.8, -0.5, -1.0), V(35.7, -0.8, -0.5)], 0.025), tube([V(4.4, -0.5, 1.0), V(6.8, -0.7, -0.45), V(34.6, -0.95, -0.45)], 0.025)]), mL, null, 'Water and waste lines');
 })();
 c = comp({
-  id: 'sauerstoff', name: 'Sauerstoff', cat: 'Systeme', ata: '35', color: 0x9be86f, vis: false, clip: true, anchor: [7.0, 1.4, -1.2],
-  text: 'Die Piloten atmen im Notfall aus Schnellmasken, die eine Hochdruckflasche im Avionikraum versorgt. Für die Kabine sitzen über jeder Sitzreihe chemische Sauerstoffgeneratoren in den Passagier-Serviceeinheiten; fällt der Kabinendruck, fallen die Masken heraus, und ein Zug an der Maske startet den Generator für rund 15 Minuten. Dazu kommen tragbare Flaschen für die Besatzung.',
-  facts: [['Cockpit', 'Hochdruckflasche, Schnellmasken'], ['Kabine', 'chemische Generatoren, ca. 15 min'], ['Auslösung', 'automatisch ab ca. 4 300 m Kabinenhöhe']],
-  parts: ['Besatzungsflasche', 'Schnellmasken', 'Chemische Generatoren', 'Tragbare Flaschen']
+  id: 'sauerstoff', name: 'Oxygen', cat: 'Systems', ata: '35', color: 0x9be86f, vis: false, clip: true, anchor: [7.0, 1.4, -1.2],
+  text: 'In an emergency the pilots breathe from quick-donning masks supplied by a high-pressure bottle in the avionics bay. For the cabin, chemical oxygen generators sit above each seat row in the passenger service units; if cabin pressure is lost, the masks drop out, and pulling a mask starts the generator for about 15 minutes. Portable bottles for the crew complete the system.',
+  facts: [['Cockpit', 'High-pressure bottle, quick-donning masks'], ['Cabin', 'chemical generators, approx. 15 min'], ['Deployment', 'automatic above approx. 4,300 m cabin altitude']],
+  parts: ['Crew bottle', 'Quick-donning masks', 'Chemical generators', 'Portable bottles']
 });
 (function () {
   const mB = c.m(0x9be86f, { metal: 0.5, rough: 0.35 }), G = [];
-  c.add(merge([cyl(0.12, 0.12, 0.75, 'x', 6.6, -1.62, 1.15, 16), sph(0.12, 6.975, -1.62, 1.15), sph(0.12, 6.225, -1.62, 1.15)]), mB, null, 'Sauerstoffflasche für die Besatzung');
-  c.add(tube([V(6.6, -1.62, 1.15), V(5.4, -1.0, 1.25), V(3.6, -0.35, 1.30), V(2.98, 0.02, 1.28), V(3.62 + CKDX, 0.19, OXB_Z)], 0.015), flowMat(c, 0x9be86f, 'oxy'), null, 'Leitung zu den Schnellmasken');
+  c.add(merge([cyl(0.12, 0.12, 0.75, 'x', 6.6, -1.62, 1.15, 16), sph(0.12, 6.975, -1.62, 1.15), sph(0.12, 6.225, -1.62, 1.15)]), mB, null, 'Crew oxygen bottle');
+  c.add(tube([V(6.6, -1.62, 1.15), V(5.4, -1.0, 1.25), V(3.6, -0.35, 1.30), V(2.98, 0.02, 1.28), V(3.62 + CKDX, 0.19, OXB_Z)], 0.015), flowMat(c, 0x9be86f, 'oxy'), null, 'Line to the quick-donning masks');
   for (let r = 0; r < 36; r++) { const x = r < 4 ? 5.75 + r * 0.91 : r < 9 ? 9.6 + (r - 4) * 0.737 : r < 22 ? 14.45 + (r - 9) * 0.737 : 25.3 + (r - 22) * 0.737; SIDES.forEach(s => G.push(box(0.18, 0.05, 0.42, x, 1.09, 1.0 * s))); }
-  c.add(merge(G), c.m(0xd6e8c8, { metal: 0.2, rough: 0.6 }), null, 'Chemische Sauerstoffgeneratoren in den Serviceeinheiten');
+  c.add(merge(G), c.m(0xd6e8c8, { metal: 0.2, rough: 0.6 }), null, 'Chemical oxygen generators in the service units');
 })();
 c = comp({
-  id: 'brandschutz', name: 'Brandschutz', short: 'Brandschutz', cat: 'Systeme', ata: '26', color: 0xff4f4f, vis: false, clip: true, anchor: [XE + 2.2, YE + 1.9, ZE + 0.3],
-  text: 'Jedes Triebwerk hat zwei Brandmeldeschleifen und zwei Löschmittelflaschen im Pylon; mit dem Feuerschalter wird das Triebwerk von Kraftstoff, Hydraulik und Zapfluft getrennt und gelöscht. Die APU hat eine eigene Flasche im Heck. Rauchmelder überwachen Frachträume, Waschräume und den Avionikraum; eine Löschflasche kann in den vorderen oder hinteren Frachtraum entladen werden.',
-  facts: [['Triebwerke', '2 Flaschen je Triebwerk'], ['APU', '1 Flasche, löscht am Boden selbsttätig'], ['Frachträume', 'Rauchmelder, 1 Löschflasche'], ['Waschräume', 'Rauchmelder, Löscher im Abfallbehälter']],
-  parts: ['Triebwerks-Löschflaschen', 'APU-Löschflasche', 'Frachtraum-Löschflasche', 'Rauchmelder', 'Löschleitungen']
+  id: 'brandschutz', name: 'Fire protection', short: 'Fire protection', cat: 'Systems', ata: '26', color: 0xff4f4f, vis: false, clip: true, anchor: [XE + 2.2, YE + 1.9, ZE + 0.3],
+  text: 'Each engine has two fire detection loops and two fire bottles in the pylon; the fire push-button isolates the engine from fuel, hydraulics and bleed air, then the fire is extinguished. The APU has its own bottle in the tail. Smoke detectors monitor the cargo holds, lavatories and the avionics bay; one fire bottle can be discharged into the forward or aft cargo hold.',
+  facts: [['Engines', '2 bottles per engine'], ['APU', '1 bottle, extinguishes automatically on the ground'], ['Cargo holds', 'Smoke detectors, 1 fire bottle'], ['Lavatories', 'Smoke detectors, extinguisher in the waste bin']],
+  parts: ['Engine fire bottles', 'APU fire bottle', 'Cargo hold fire bottle', 'Smoke detectors', 'Extinguishing lines']
 });
 (function () {
   const mR = c.m(0xd73a3a, { metal: 0.4, rough: 0.35 }), B = [], L = [];
@@ -243,16 +243,16 @@ c = comp({
   B.push(sph(0.13, 40.3, 0.2, 0.55), sph(0.17, 22.7, -0.82, -0.9));
   L.push(tube([V(22.7, -0.82, -0.9), V(14.0, -0.68, -0.9), V(9.0, -0.68, -0.9)], 0.015), tube([V(22.7, -0.82, -0.9), V(25.0, -0.68, -0.9), V(31.0, -0.68, -0.9)], 0.015), tube([V(40.3, 0.2, 0.55), V(41.3, 0.55, 0.35)], 0.015));
   [8.5, 11.5, 13.8, 25.0, 28.0, 30.5, 33.0].forEach(x => B.push(box(0.12, 0.05, 0.12, x, FLOOR - 0.28, 0)));
-  c.add(merge(B), mR, null, 'Löschflaschen und Rauchmelder');
-  c.add(merge(L), flowMat(c, 0xff4f4f, 'fire'), null, 'Löschleitungen');
+  c.add(merge(B), mR, null, 'Fire bottles and smoke detectors');
+  c.add(merge(L), flowMat(c, 0xff4f4f, 'fire'), null, 'Extinguishing lines');
 })();
 
 /* ====================== SENSOREN UND ANTENNEN ====================== */
 c = comp({
-  id: 'sensoren', name: 'Sensoren und Antennen', short: 'Antennen', cat: 'Avionik und Licht', ata: '34', color: 0x6c7a88, clip: true, anchor: [9.4, 2.45, 0.3],
-  text: 'Im Radom schwenkt die Wetterradarantenne. Am Bug messen drei Staurohre (Pitot) den Gesamtdruck, statische Druckentnahmen den Umgebungsdruck; drei Anstellwinkelgeber und zwei Temperaturfühler ergänzen die Luftdaten für die drei ADIRUs. Auf Rücken und Bauch sitzen Antennen für Funk (VHF), Transponder (ATC), Kollisionswarnung (TCAS), Entfernungsmessung (DME), GPS und die Funkhöhenmesser, in der Spitze der Seitenflosse die VOR-Antennen.',
-  facts: [['Luftdaten', '3 Pitot, 6 statische Entnahmen, 3 AoA, 2 TAT'], ['Navigation', '3 ADIRU, GPS, VOR, DME, ILS'], ['Funk', '3 VHF, SATCOM wahlweise'], ['Radar', 'Wetterradar mit Windscherungswarnung']],
-  parts: ['Wetterradar', 'Staurohre', 'Anstellwinkelgeber', 'Statikanschlüsse', 'VHF', 'ATC', 'TCAS', 'DME', 'GPS', 'Funkhöhenmesser', 'VOR']
+  id: 'sensoren', name: 'Sensors and antennas', short: 'Antennas', cat: 'Avionics and lights', ata: '34', color: 0x6c7a88, clip: true, anchor: [9.4, 2.45, 0.3],
+  text: 'The weather radar antenna sweeps inside the radome. At the nose, three pitot probes measure total pressure and static ports the ambient pressure; three angle-of-attack sensors and two temperature probes complete the air data for the three ADIRUs. On the top and bottom of the fuselage sit antennas for radio (VHF), transponder (ATC), collision avoidance (TCAS), distance measuring (DME), GPS and the radio altimeters, and the VOR antennas are in the tip of the fin.',
+  facts: [['Air data', '3 pitot, 6 static ports, 3 AoA, 2 TAT'], ['Navigation', '3 ADIRU, GPS, VOR, DME, ILS'], ['Radio', '3 VHF, SATCOM optional'], ['Radar', 'Weather radar with windshear warning']],
+  parts: ['Weather radar', 'Pitot probes', 'Angle-of-attack sensors', 'Static ports', 'VHF', 'ATC', 'TCAS', 'DME', 'GPS', 'Radio altimeter', 'VOR']
 });
 /* Luftdatensonden am Bug, Lage nach dem Airbus-Bild: [x, y, Seite]. Staurohre und Temperaturfühler tief am Bug, Anstellwinkelgeber seitlich
    darüber, Statikplatten vorne unter den Frontscheiben und hinter Tür 1. prb liefert Fusspunkt b, Flächennormale n und Kopfpunkt e. */
@@ -268,8 +268,8 @@ const RADAR = new T.Group();
   const RY = (FT(0.70) + FB(0.70)) / 2;                                   // Antenne mittig im Radom, Sende-Empfänger vor dem Druckschott
   RADAR.position.set(0.90, RY, 0); c.g.add(RADAR);
   const ri = new T.Group(); ri.position.set(-0.90, -RY, 0); RADAR.add(ri);
-  c.add(merge([cyl(0.34, 0.34, 0.03, 'x', 0.68, RY, 0, 32), box(0.22, 0.08, 0.08, 0.80, RY, 0)]), mA, ri, 'Wetterradarantenne');
-  c.add(box(0.07, 0.34, 0.36, 0.945, RY, 0), mA, null, 'Radar-Sende-Empfänger');
+  c.add(merge([cyl(0.34, 0.34, 0.03, 'x', 0.68, RY, 0, 32), box(0.22, 0.08, 0.08, 0.80, RY, 0)]), mA, ri, 'Weather radar antenna');
+  c.add(box(0.07, 0.34, 0.36, 0.945, RY, 0), mA, null, 'Radar transceiver');
   const blade = (xx, t, h, len, thick) => {
     const s = new T.Shape(); s.moveTo(0, 0); s.lineTo(len, 0); s.lineTo(len * 0.82, h); s.lineTo(len * 0.5, h); s.closePath();
     const g = new T.ExtrudeGeometry(s, { depth: thick || 0.03, bevelEnabled: false }); g.translate(-len / 2, -0.02, -(thick || 0.03) / 2);
@@ -278,22 +278,22 @@ const RADAR = new T.Group();
   };
   const top = PI / 2, bot = -PI / 2, A = [];
   [[6.6, top, 0.07, 0.3], [9.4, top, 0.3, 0.5], [13.2, top, 0.08, 0.25], [30.6, top, 0.3, 0.5], [33.5, top, 0.12, 0.3], [8.3, bot, 0.08, 0.32], [12.2, bot, 0.3, 0.5], [9.1, bot, 0.12, 0.2], [27.2, bot, 0.14, 0.25], [13.9, bot, 0.08, 0.4]].forEach(a => A.push(blade(a[0], a[1], a[2], a[3])));
-  c.add(merge(A), mW, null, 'Antennen (VHF, ATC, TCAS, DME, ELT, Marker)');
-  c.add(merge([sph(0.13, 15.0, FT(15.0), 0, 1, 0.28, 1), sph(0.13, 15.7, FT(15.7), 0, 1, 0.28, 1), box(0.3, 0.03, 0.22, 26.0, FB(26.0) - 0.36, 0.32), box(0.3, 0.03, 0.22, 26.0, FB(26.0) - 0.36, -0.32), box(0.3, 0.03, 0.22, 26.7, FB(26.7) - 0.3, 0)]), mA, null, 'GPS-Antennen und Funkhöhenmesser');
+  c.add(merge(A), mW, null, 'Antennas (VHF, ATC, TCAS, DME, ELT, marker)');
+  c.add(merge([sph(0.13, 15.0, FT(15.0), 0, 1, 0.28, 1), sph(0.13, 15.7, FT(15.7), 0, 1, 0.28, 1), box(0.3, 0.03, 0.22, 26.0, FB(26.0) - 0.36, 0.32), box(0.3, 0.03, 0.22, 26.0, FB(26.0) - 0.36, -0.32), box(0.3, 0.03, 0.22, 26.7, FB(26.7) - 0.3, 0)]), mA, null, 'GPS antennas and radio altimeters');
   const P = [];
   PROBES.pitot.forEach(q => { const p = prb(q, 0.075); P.push(rod(p.b, p.e, 0.009, 6), cyl(0.008, 0.008, 0.15, 'x', p.e.x - 0.055, p.e.y, p.e.z, 8)); });
   PROBES.tat.forEach(q => { const p = prb(q, 0.05); P.push(rod(p.b, p.e, 0.011, 6), cyl(0.012, 0.012, 0.05, 'x', p.e.x - 0.012, p.e.y, p.e.z, 8)); });
   PROBES.aoa.forEach(q => { const p = prb(q, 0.022), o = p.b.clone().addScaledVector(p.n, -0.004); P.push(rod(o, p.b.clone().addScaledVector(p.n, 0.005), 0.05, 18), rod(p.b, p.e, 0.011, 8), rod(p.e, p.e.clone().add(V(0.075, 0, 0)), 0.006, 6, 0.002)); });
   PROBES.stat.forEach(q => P.push(prbPlate(q, 0.15, 0.12, 0.002)));
-  c.add(merge(P), mP, null, 'Staurohre, Anstellwinkelgeber, Statikanschlüsse');
+  c.add(merge(P), mP, null, 'Pitot probes, angle-of-attack sensors, static ports');
 })();
 
 /* ====================== AUSSENBELEUCHTUNG ====================== */
 c = comp({
-  id: 'licht', name: 'Aussenbeleuchtung', short: 'Licht', cat: 'Avionik und Licht', ata: '33', color: 0xff5a5a, label: false, anchor: [26.9, 0.7, 17.4],
-  text: 'Positionslichter zeigen die Flugrichtung: rot links, grün rechts, weiss am Heck. Weisse Blitzlichter (Strobes) an Flügelspitzen und Heck und rote Drehlichter (Beacon) auf Rücken und Bauch machen das Flugzeug sichtbar; das Beacon läuft, sobald ein Triebwerk läuft. Landescheinwerfer unter den Flügelwurzeln, Roll- und Startscheinwerfer am Bugfahrwerk, Logo-Scheinwerfer auf dem Höhenleitwerk und Flügel-Beobachtungslampen ergänzen die Ausstattung.',
-  facts: [['Positionslichter', 'rot links, grün rechts, weiss hinten'], ['Strobe', 'Doppelblitz ca. 1 Hz'], ['Beacon', 'rot, oben und unten'], ['Landelicht', 'unter den Flügelwurzeln']],
-  parts: ['Positionslichter', 'Strobes', 'Beacons', 'Landescheinwerfer', 'Logo-Scheinwerfer', 'Flügel-Beobachtungslampen']
+  id: 'licht', name: 'Exterior lighting', short: 'Lights', cat: 'Avionics and lights', ata: '33', color: 0xff5a5a, label: false, anchor: [26.9, 0.7, 17.4],
+  text: 'Navigation lights show the direction of flight: red left, green right, white at the tail. White strobe lights on the wing tips and tail and red beacons on top and bottom make the aircraft visible; the beacon runs as soon as an engine is running. Landing lights under the wing roots, taxi and take-off lights on the nose gear, logo lights on the horizontal stabilizer and wing inspection lights complete the set.',
+  facts: [['Navigation lights', 'red left, green right, white aft'], ['Strobe', 'Double flash approx. 1 Hz'], ['Beacon', 'red, top and bottom'], ['Landing light', 'under the wing roots']],
+  parts: ['Navigation lights', 'Strobes', 'Beacons', 'Landing lights', 'Logo lights', 'Wing inspection lights']
 });
 const LIGHTS = [];
 (function () {
@@ -311,14 +311,14 @@ const LIGHTS = [];
   };
   SIDES.forEach(side => {
     const tip = sideV(fv(W, TIP - 0.04, 0.04, 0), side); tip.x -= 0.04;
-    add(tip, side > 0 ? 0xff2a2a : 0x2aff6a, 'nav', 2.2, side > 0 ? 'Positionslicht rot' : 'Positionslicht grün');
+    add(tip, side > 0 ? 0xff2a2a : 0x2aff6a, 'nav', 2.2, side > 0 ? 'Red navigation light' : 'Green navigation light');
     add(tip.clone().add(V(0.3, 0.03, 0)), 0xffffff, 'strobe', 6, 'Strobe');
-    add(sideV(fv(W, 2.9, 0.16, -1.1), side), 0xfff3d6, 'land', 4.5, 'Landescheinwerfer');
-    add(sideV(fv(HT, 1.5, 0.2, 1.1), side), 0xfff3d6, 'logo', 2.0, 'Logo-Scheinwerfer');
-    add(V(15.6, 0.6, side * (halfW(15.6, 0.6) + 0.01)), 0xfff3d6, 'scan', 1.6, 'Flügel-Beobachtungslampe');
+    add(sideV(fv(W, 2.9, 0.16, -1.1), side), 0xfff3d6, 'land', 4.5, 'Landing lights');
+    add(sideV(fv(HT, 1.5, 0.2, 1.1), side), 0xfff3d6, 'logo', 2.0, 'Logo lights');
+    add(V(15.6, 0.6, side * (halfW(15.6, 0.6) + 0.01)), 0xfff3d6, 'scan', 1.6, 'Wing inspection light');
   });
-  add(V(LEN + 0.03, sec(LEN).yc + 0.12, 0), 0xffffff, 'nav', 1.8, 'Hecklicht weiss');
-  add(V(LEN + 0.03, sec(LEN).yc - 0.12, 0), 0xffffff, 'strobe', 4.5, 'Heck-Strobe');
-  add(V(21.0, FT(21.0) + 0.05, 0), 0xff2a1a, 'beacon', 3.0, 'Beacon oben');
-  add(V(27.6, FB(27.6) - 0.05, 0), 0xff2a1a, 'beacon', 3.0, 'Beacon unten');
+  add(V(LEN + 0.03, sec(LEN).yc + 0.12, 0), 0xffffff, 'nav', 1.8, 'White tail light');
+  add(V(LEN + 0.03, sec(LEN).yc - 0.12, 0), 0xffffff, 'strobe', 4.5, 'Tail strobe');
+  add(V(21.0, FT(21.0) + 0.05, 0), 0xff2a1a, 'beacon', 3.0, 'Upper beacon');
+  add(V(27.6, FB(27.6) - 0.05, 0), 0xff2a1a, 'beacon', 3.0, 'Lower beacon');
 })();

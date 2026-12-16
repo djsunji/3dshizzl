@@ -395,7 +395,7 @@ function tick(now) {
   const dt = clamp((now - last) / 1000, 0, 0.1); last = now;
   if (S.play && TL.T > 0) { S.t = Math.min(TL.T, S.t + dt); if (S.t >= TL.T) { S.play = false; syncUi(); } uiDirty = true; }
   placeFlight(); plane.updateMatrixWorld(); updTrails(); updHalo(now / 1000);
-  TWIN.spin(dt); TWIN.lights(now / 1000); ghostFans.forEach(f => { f.rotation.x += dt * 38; });
+  TWIN.spin(dt); TWIN.lights(now / 1000); ghostFans.forEach(f => { f.rotation.x -= dt * 38; });
   WIND.step(dt); clT += dt; cloudU.uT.value = clT * 0.002; const wv = dirOf([45, -30], S.wd + 180).multiplyScalar(S.ws / 100); cloudU.uWind.value.copy(wv);
   // Kamera folgt dem Flugzeug in der Ansicht «Behind the aircraft»
   if (S.view === 'chase' && curSt) {

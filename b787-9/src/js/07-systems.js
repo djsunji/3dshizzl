@@ -12,18 +12,18 @@ const RT = 0.06;                                 // Rohrdicke im Modell (übertr
 
 /* ====================== KRAFTSTOFF ====================== */
 c = comp({
-  id: 'kraftstoff', name: 'Kraftstoffanlage', short: 'Kraftstoff', cat: 'Systeme', ata: '28', color: 0xff9c33, clip: true, vis: false, anchor: [29, -1.0, 12],
-  text: 'Die 787-9 tankt rund 126 400 Liter in drei Tanks: je einen Haupttank im Flügel und den Mitteltank im Mittelflügelkasten. Aussen liegen Entlüftungstanks (Surge Tanks). Jeder Haupttank hat zwei Förderpumpen, der Mitteltank zwei stärkere Override-Pumpen, die zuerst fördern. Über Querspeiseventile kann jeder Tank jedes Triebwerk versorgen. Ein Stickstoff-Inertgassystem füllt die Leerräume der Tanks mit sauerstoffarmer Luft und senkt so die Brandgefahr. Eine Schnellablassanlage (Fuel Jettison) lässt im Notfall Kraftstoff ab, um auf Landemasse zu kommen.',
-  facts: [['Nutzbarer Kraftstoff', '126 429 L (101,5 t, Boeing)'], ['Tanks', '2 Haupttanks, Mitteltank, 2 Entlüftungstanks'], ['Pumpen', '2 je Haupttank, 2 Override im Mitteltank'], ['Inertgas', 'stickstoffangereicherte Luft in den Tanks'], ['Betankung', 'Druckbetankung unter dem linken Flügel']],
-  parts: ['Haupttanks', 'Mitteltank', 'Entlüftungstanks', 'Förderpumpen', 'Querspeiseventile', 'Schnellablassdüsen', 'APU-Leitung', 'Betankungsstation']
+  id: 'kraftstoff', name: 'Fuel system', short: 'Fuel', cat: 'Systems', ata: '28', color: 0xff9c33, clip: true, vis: false, anchor: [29, -1.0, 12],
+  text: 'The 787-9 holds about 126,400 litres of fuel in three tanks: one main tank in each wing and the centre tank in the centre wing box. Outboard are the surge tanks. Each main tank has two boost pumps, the centre tank two stronger override pumps that feed first. Via crossfeed valves any tank can supply any engine. A nitrogen inerting system fills the empty spaces in the tanks with oxygen-depleted air and so lowers the fire risk. A fuel jettison system dumps fuel in an emergency to get down to landing mass.',
+  facts: [['Usable fuel', '126,429 L (101.5 t, Boeing)'], ['Tanks', '2 main tanks, centre tank, 2 surge tanks'], ['Pumps', '2 per main tank, 2 override pumps in the centre tank'], ['Inerting', 'nitrogen-enriched air in the tanks'], ['Refuelling', 'Pressure refuelling under the left wing']],
+  parts: ['Main tanks', 'Centre tank', 'Vent tanks', 'Feed pumps', 'Crossfeed valves', 'Fuel jettison nozzles', 'APU line', 'Refuelling station']
 });
 const FUEL = { plane: new T.Plane(V(0, -1, 0), 0) };
 (function () {
   const shell = c.m(0xffc070, { metal: 0.1, rough: 0.4, op: 0.12 }), mFuel = c.m(0xff9022, { metal: 0.1, rough: 0.35, op: 0.55, glow: 0x6a3000, gi: 0.35 });
   mFuel.clippingPlanes = [FUEL.plane]; mFuel.userData.fuel = true;
-  [[0, 6.0, 'Mitteltank'], [6.05, 22.5, 'Haupttank'], [22.55, 24.6, 'Entlüftungstank']].forEach((t, i) => {
+  [[0, 6.0, 'Centre tank'], [6.05, 22.5, 'Main tank'], [22.55, 24.6, 'Vent tank']].forEach((t, i) => {
     const gb = both(foilGeo(W, stepsBy(t[0], t[1], 0.9), 0.14, 0.64, { sc: 0.86, nF: 8 }));
-    c.add(gb, shell, null, t[2] + (i ? ' (links und rechts)' : '')); if (i < 2) c.add(gb, mFuel, null, t[2] + ', Kraftstoff');
+    c.add(gb, shell, null, t[2] + (i ? ' (left and right)' : '')); if (i < 2) c.add(gb, mFuel, null, t[2] + ', fuel');
   });
   const mL = flowMat(c, 0xff9c33, 'fuel'), L = [], P = [];
   SIDES.forEach(side => {
@@ -37,26 +37,26 @@ const FUEL = { plane: new T.Plane(V(0, -1, 0), 0) };
   L.push(tube([V(27.5, -2.2, 1.2), V(30, -2.3, 1.5), V(40, -2.2, 1.4), V(50, -1.5, 1.0), V(55, -0.6, 0.6), V(58.4, 0.55, 0.25)], RT * 0.7));   // APU-Leitung
   const rc = onW(13.5, 0.3, -1, 1);
   L.push(tube([rc, onW(11.5, 0.35, -0.5, 1), onW(3.6, 0.35, -0.5, 1), onW(3.6, 0.35, -0.5, -1), onW(13.5, 0.35, -0.5, -1)], RT * 0.8));
-  c.add(merge(L), mL, null, 'Kraftstoffleitungen');
+  c.add(merge(L), mL, null, 'Fuel lines');
   P.push(box(0.7, 0.12, 0.5, rc.x, rc.y - 0.05, rc.z), cyl(0.2, 0.2, 0.3, 'z', 27.5, -2.2, 0, 14));
-  c.add(merge(P), c.m(0x5d6670, { metal: 0.6, rough: 0.4 }), null, 'Pumpen, Ventile, Betankungsstation');
+  c.add(merge(P), c.m(0x5d6670, { metal: 0.6, rough: 0.4 }), null, 'Pumps, valves, refuelling station');
 })();
 
 /* ====================== HYDRAULIK: LINKS, MITTE, RECHTS ====================== */
 const HYD = [
-  { id: 'hyd_l', name: 'Hydraulik links', short: 'Hyd L', col: 0x3fbf5f, k: 0,
-    text: 'Die 787 arbeitet mit 5 000 psi statt der üblichen 3 000 psi: Leitungen, Zylinder und Ölmenge werden kleiner und leichter. Das linke System hat eine triebwerksgetriebene Pumpe (EDP) am linken Triebwerk und eine elektrische Bedarfspumpe (EMP). Es versorgt Flugsteuerungs-Stellzylinder und die linke Schubumkehr.',
-    facts: [['Druck', '5 000 psi (345 bar)'], ['Pumpen', 'EDP links, EMP'], ['Verbraucher', 'Flugsteuerung, Schubumkehr links']], parts: ['Triebwerkspumpe', 'Elektropumpe', 'Behälter', 'Leitungen'] },
-  { id: 'hyd_c', name: 'Hydraulik Mitte', short: 'Hyd C', col: 0x4d7dff, k: 1,
-    text: 'Das Mittelsystem hat zwei elektrische Pumpen (EMP) und als Notversorgung die Stauluftturbine (RAT) im rechten Flügel-Rumpf-Übergang, die zugleich Strom erzeugt. Luftgetriebene Pumpen wie bei der 777 gibt es mangels Zapfluft nicht. Es betätigt Fahrwerk, Bugradlenkung, Vorflügel- und Klappenantrieb sowie Flugsteuerungs-Stellzylinder. Gebremst wird bei der 787 elektrisch, nicht hydraulisch.',
-    facts: [['Druck', '5 000 psi (345 bar)'], ['Pumpen', '2 EMP, RAT'], ['Verbraucher', 'Fahrwerk, Lenkung, Vorflügel, Klappen, Ruder'], ['Bremsen', 'elektrisch, nicht am Hydrauliknetz']], parts: ['Elektropumpen', 'Stauluftturbine (RAT)', 'Behälter', 'Leitungen'] },
-  { id: 'hyd_r', name: 'Hydraulik rechts', short: 'Hyd R', col: 0xffd23f, k: 2,
-    text: 'Das rechte System hat eine triebwerksgetriebene Pumpe am rechten Triebwerk und eine elektrische Bedarfspumpe. Es versorgt Flugsteuerungs-Stellzylinder und die rechte Schubumkehr. Jedes Ruder hängt an mindestens zwei Systemen; einige Spoiler und die Trimmung der Höhenflosse arbeiten elektrisch und bleiben so auch bei Hydraulikausfall verfügbar.',
-    facts: [['Druck', '5 000 psi (345 bar)'], ['Pumpen', 'EDP rechts, EMP'], ['Verbraucher', 'Flugsteuerung, Schubumkehr rechts']], parts: ['Triebwerkspumpe', 'Elektropumpe', 'Behälter', 'Leitungen'] }
+  { id: 'hyd_l', name: 'Left hydraulics', short: 'Hyd L', col: 0x3fbf5f, k: 0,
+    text: 'The 787 works at 5,000 psi instead of the usual 3,000 psi: lines, actuators and fluid quantity become smaller and lighter. The left system has an engine-driven pump (EDP) on the left engine and an electric demand pump (EMP). It supplies flight control actuators and the left thrust reverser.',
+    facts: [['Pressure', '5 000 psi (345 bar)'], ['Pumps', 'EDP left, EMP'], ['Users', 'Flight controls, left thrust reverser']], parts: ['Engine-driven pump', 'Electric pump', 'Reservoir', 'Lines'] },
+  { id: 'hyd_c', name: 'Centre hydraulics', short: 'Hyd C', col: 0x4d7dff, k: 1,
+    text: 'The centre system has two electric pumps (EMPs) and, as emergency supply, the ram air turbine (RAT) in the right wing-to-body fairing, which also generates electricity. There are no air-driven pumps as on the 777, because there is no bleed air. It operates the landing gear, nose wheel steering, slat and flap drive and flight control actuators. On the 787 braking is electric, not hydraulic.',
+    facts: [['Pressure', '5 000 psi (345 bar)'], ['Pumps', '2 EMP, RAT'], ['Users', 'Landing gear, steering, slats, flaps, control surfaces'], ['Brakes', 'electric, not on the hydraulic system']], parts: ['Electric pumps', 'Ram air turbine (RAT)', 'Reservoir', 'Lines'] },
+  { id: 'hyd_r', name: 'Right hydraulics', short: 'Hyd R', col: 0xffd23f, k: 2,
+    text: 'The right system has an engine-driven pump on the right engine and an electric demand pump. It supplies flight control actuators and the right thrust reverser. Every control surface hangs on at least two systems; some spoilers and the stabiliser trim work electrically and so remain available even after a hydraulic failure.',
+    facts: [['Pressure', '5 000 psi (345 bar)'], ['Pumps', 'EDP right, EMP'], ['Users', 'Flight controls, right thrust reverser']], parts: ['Engine-driven pump', 'Electric pump', 'Reservoir', 'Lines'] }
 ];
 const RAT = {};
 HYD.forEach(h => {
-  c = comp({ id: h.id, name: h.name, short: h.short, cat: 'Systeme', ata: '29', color: h.col, clip: true, vis: false, anchor: h.k === 0 ? [36, -0.6, 10] : h.k === 1 ? [33, -2.5, 1.6] : [36, -0.6, -10], text: h.text, facts: h.facts, parts: h.parts });
+  c = comp({ id: h.id, name: h.name, short: h.short, cat: 'Systems', ata: '29', color: h.col, clip: true, vis: false, anchor: h.k === 0 ? [36, -0.6, 10] : h.k === 1 ? [33, -2.5, 1.6] : [36, -0.6, -10], text: h.text, facts: h.facts, parts: h.parts });
   const mL = flowMat(c, h.col, h.id), L = [], P = [], f = 0.70 + h.k * 0.025, dy = (h.k - 1) * 0.12;
   const wingRun = side => [onW(SB + 0.3, f, -0.3, side), onW(10, f, -0.3, side), onW(17, f + 0.01, -0.3, side), onW(25, f + 0.02, -0.3, side)];
   const trunk = [V(31.0, -2.1 + dy, 0.4 * (1 - h.k)), V(38, -2.25 + dy, 0.4 * (1 - h.k)), V(48, -1.6 + dy, 0.3 * (1 - h.k)), V(54.5, 0.2 + dy, 0.2 * (1 - h.k)), V(56.6, 0.9 + dy, 0)];
@@ -78,21 +78,21 @@ HYD.forEach(h => {
     /* Stauluftturbine im rechten Flügel-Rumpf-Übergang: liegt eingefahren nach vorn in der Verkleidung, klappt nach unten aus */
     const A0 = V(35.4, -2.55, -2.2), p = pivot(c.g, V(35.4, -2.55, -2.6), V(35.4, -2.55, -1.8), 1);
     const g = merge([rod(A0, V(35.4, -3.9, -2.2), 0.07, 10), cyl(0.16, 0.16, 0.36, 'x', 35.3, -4.0, -2.2, 14), sph(0.14, 35.07, -4.0, -2.2, 1.2, 1, 1)]);
-    c.add(g, c.m(0x6b737b, { metal: 0.7, rough: 0.4 }), p.inner, 'Stauluftturbine (RAT)');
+    c.add(g, c.m(0x6b737b, { metal: 0.7, rough: 0.4 }), p.inner, 'Ram air turbine (RAT)');
     const bl = new T.Group(); bl.position.set(35.07, -4.0, -2.2); p.inner.add(bl);
-    c.add(merge([box(0.04, 1.05, 0.15, 0, 0, 0), box(0.04, 0.15, 1.05, 0, 0, 0)]), c.m(0x30353a, { rough: 0.5 }), bl, 'RAT-Propeller');
+    c.add(merge([box(0.04, 1.05, 0.15, 0, 0, 0), box(0.04, 0.15, 1.05, 0, 0, 0)]), c.m(0x30353a, { rough: 0.5 }), bl, 'RAT propeller');
     RAT.g = p; RAT.blades = bl;
   }
-  c.add(merge(L), mL, null, 'Hydraulikleitungen');
-  c.add(merge(P), c.m(0x5d6670, { metal: 0.6, rough: 0.4 }), null, 'Pumpen und Behälter');
+  c.add(merge(L), mL, null, 'Hydraulic lines');
+  c.add(merge(P), c.m(0x5d6670, { metal: 0.6, rough: 0.4 }), null, 'Pumps and reservoirs');
 });
 
 /* ====================== ELEKTRIK ====================== */
 c = comp({
-  id: 'elektrik', name: 'Elektrische Anlage', short: 'Elektrik', cat: 'Systeme', ata: '24', color: 0x9b8cff, clip: true, vis: false, anchor: [8, -1.4, 1.6],
-  text: 'Die 787 ist das «elektrischste» Verkehrsflugzeug: Kabinenluft, Flügelenteisung, Bremsen, Triebwerksstart und einige Stellantriebe laufen mit Strom statt mit Zapfluft oder Hydraulik. Jedes Triebwerk treibt zwei Starter-Generatoren mit variabler Frequenz an (VFSG, je 250 kVA, 235 V Wechselstrom), die APU zwei weitere (je 225 kVA). Zusammen rund 1,45 MVA, etwa fünfmal so viel wie bei einer 767. Grosse Verbraucher laufen über ±270 V Gleichstrom. Die Verteilung steckt in einem vorderen und einem hinteren Elektronikraum; Lithium-Ionen-Batterien und die Stauluftturbine sichern die Notversorgung.',
-  facts: [['Hauptgeneratoren', '4 VFSG je 250 kVA (2 je Triebwerk)'], ['APU', '2 Starter-Generatoren je 225 kVA'], ['Spannungen', '235 V AC, 115 V AC, ±270 V DC, 28 V DC'], ['Notstrom', 'RAT-Generator, Batterien'], ['Elektronikräume', 'vorn unter dem Cockpit und hinten im Frachtraum']],
-  parts: ['Starter-Generatoren', 'APU-Generatoren', 'Elektronikraum vorn', 'Elektronikraum hinten', 'Hauptleitungen', 'Batterie']
+  id: 'elektrik', name: 'Electrical system', short: 'Electrics', cat: 'Systems', ata: '24', color: 0x9b8cff, clip: true, vis: false, anchor: [8, -1.4, 1.6],
+  text: 'The 787 is the "most electric" airliner: cabin air, wing anti-ice, brakes, engine starting and some actuators run on electricity instead of bleed air or hydraulics. Each engine drives two variable frequency starter-generators (VFSG, 250 kVA each, 235 V AC), and the APU two more (225 kVA each). Together about 1.45 MVA, roughly five times as much as on a 767. Large consumers run on ±270 V DC. Distribution is housed in a forward and an aft electronics bay; lithium-ion batteries and the ram air turbine secure the emergency supply.',
+  facts: [['Main generators', '4 VFSGs of 250 kVA each (2 per engine)'], ['APU', '2 starter-generators of 225 kVA each'], ['Voltages', '235 V AC, 115 V AC, ±270 V DC, 28 V DC'], ['Emergency power', 'RAT generator, batteries'], ['Electronics bays', 'forward under the cockpit and aft in the cargo hold']],
+  parts: ['Starter-generators', 'APU generators', 'Forward electronics bay', 'Aft electronics bay', 'Main lines', 'Batterie']
 });
 (function () {
   const mL = flowMat(c, 0x9b8cff, 'elec'), L = [], P = [];
@@ -106,15 +106,15 @@ c = comp({
   for (let i = 0; i < 6; i++) P.push(box(0.55, 1.1, 0.5, 7.0 + (i % 3) * 0.65, -1.35, i < 3 ? 0.62 : -0.62));
   for (let i = 0; i < 4; i++) P.push(box(0.55, 0.9, 0.45, 32.9 + (i % 2) * 0.65, -1.45, i < 2 ? 0.75 : -0.75));
   P.push(box(0.5, 0.3, 0.4, 6.4, -1.85, 0), cyl(0.18, 0.18, 0.35, 'x', 58.8, 0.85, 0.42, 14), cyl(0.18, 0.18, 0.35, 'x', 58.8, 0.85, -0.42, 14));
-  c.add(merge(L), mL, null, 'Hauptleitungen'); c.add(merge(P), c.m(0x4a4f5a, { metal: 0.5, rough: 0.5 }), null, 'Generatoren und Elektronikräume');
+  c.add(merge(L), mL, null, 'Main lines'); c.add(merge(P), c.m(0x4a4f5a, { metal: 0.5, rough: 0.5 }), null, 'Generators and electronics bays');
 })();
 
 /* ====================== ZAPFLUFT, KLIMA, APU ====================== */
 c = comp({
-  id: 'zapfluft', name: 'Kabinenluft-Verdichter und Enteisung', short: 'Verdichter', cat: 'Systeme', ata: '21 / 30', color: 0xf0663c, clip: true, vis: false, anchor: [22.5, -2.4, 2.6],
-  text: 'Die 787 zapft für die Kabine keine Luft an den Triebwerken ab. Zwei Lufteinlässe vorn an der Bauchverkleidung führen Aussenluft zu vier elektrisch angetriebenen Verdichtern (Cabin Air Compressors, je zwei pro Seite), die sie auf Kabinendruck bringen und den Klimaaggregaten zuführen. So laufen die Triebwerke effizienter, und in die Kabine kommt keine Luft, die durch ein Triebwerk geströmt ist. Auch der Flügel wird elektrisch enteist: Heizmatten in den Vorflügeln. Nur die Einlauflippen der Triebwerke werden noch mit Zapfluft warm gehalten.',
-  facts: [['Quelle', 'Aussenluft über 2 Einlässe, 4 elektrische Verdichter'], ['Antrieb', 'Strom aus den Starter-Generatoren'], ['Flügelenteisung', 'elektrische Heizmatten in den Vorflügeln'], ['Triebwerkseinlauf', 'einzige Zapfluftanwendung'], ['Anders als die 777', 'kein Zapfluftnetz, keine Vorkühler']],
-  parts: ['Lufteinlässe', 'Kabinenluft-Verdichter', 'Leitungen zu den Packs', 'Heizmatten der Vorflügel', 'Einlaufenteisung']
+  id: 'zapfluft', name: 'Cabin air compressors and anti-icing', short: 'Compressor', cat: 'Systems', ata: '21 / 30', color: 0xf0663c, clip: true, vis: false, anchor: [22.5, -2.4, 2.6],
+  text: 'The 787 takes no air from the engines for the cabin. Two air inlets at the front of the belly fairing lead outside air to four electrically driven compressors (cabin air compressors, two per side), which bring it up to cabin pressure and feed it to the air conditioning packs. This makes the engines run more efficiently, and no air that has passed through an engine enters the cabin. The wing is also de-iced electrically: heater mats in the slats. Only the engine inlet lips are still kept warm with bleed air.',
+  facts: [['Source', 'Outside air via 2 inlets, 4 electric compressors'], ['Drive', 'Electricity from the starter-generators'], ['Wing anti-ice', 'electric heater mats in the slats'], ['Engine inlet', 'the only use of bleed air'], ['Unlike the 777', 'no bleed air system, no precoolers']],
+  parts: ['Air inlets', 'Cabin air compressors', 'Ducts to the packs', 'Slat heater mats', 'Inlet anti-ice']
 });
 (function () {
   const mL = flowMat(c, 0xf0663c, 'bleed'), mW = flowMat(c, 0xff8d6a, 'wai'), L = [], A = [], P = [];
@@ -125,13 +125,13 @@ c = comp({
     A.push(tube(stepsBy(11.4, 26.6, 1.9).map(z => onW(z, 0.02, 0.6, side)), RT * 0.8), tube([onW(3.9, 0.02, 0.6, side), onW(8.0, 0.02, 0.6, side)], RT * 0.8));
     L.push(tube([engP(3.4, 0.9, 0, side), engP(2.2, 1.45, 0, side), engP(0.5, 1.62, 0, side)], RT * 0.7));
   });
-  c.add(merge(L), mL, null, 'Luftleitungen'); c.add(merge(A), mW, null, 'Elektrische Heizmatten der Vorflügel'); c.add(merge(P), c.m(0x707880, { metal: 0.7, rough: 0.4 }), null, 'Kabinenluft-Verdichter und Einlässe');
+  c.add(merge(L), mL, null, 'Air ducts'); c.add(merge(A), mW, null, 'Electric slat heater mats'); c.add(merge(P), c.m(0x707880, { metal: 0.7, rough: 0.4 }), null, 'Cabin air compressors and inlets');
 })();
 c = comp({
-  id: 'klima', name: 'Klimaanlage und Druck', short: 'Klima', cat: 'Systeme', ata: '21', color: 0x56c2f0, clip: true, vis: false, anchor: [26, -2.6, -2.4],
-  text: 'Zwei Klimaaggregate (Packs) unter der Bauchverkleidung kühlen die verdichtete Aussenluft aus den elektrischen Verdichtern. In der Mischkammer wird sie mit gefilterter Kabinenluft gemischt und über Steigleitungen in die Deckenkanäle verteilt. Weil der CFK-Rumpf kaum ermüdet, hält die 787 die Kabine auf 6 000 ft Druckhöhe statt 8 000 ft und befeuchtet die Luft stärker. Ein Gasfilter nimmt Gerüche und Reizstoffe heraus. Ausflussventile regeln den Druck.',
-  facts: [['Packs', '2 unter dem Mittelflügel'], ['Luftquelle', 'elektrische Verdichter, keine Zapfluft'], ['Kabinendruckhöhe', '6 000 ft (sonst meist 8 000 ft)'], ['Filter', 'HEPA und Gasfilter'], ['Zonen', 'mehrere Temperaturzonen']],
-  parts: ['Klimaaggregate', 'Mischkammer', 'Steigleitungen', 'Deckenkanäle', 'Ausflussventile']
+  id: 'klima', name: 'Air conditioning and pressurisation', short: 'Air conditioning', cat: 'Systems', ata: '21', color: 0x56c2f0, clip: true, vis: false, anchor: [26, -2.6, -2.4],
+  text: 'Two air conditioning packs under the belly fairing cool the compressed outside air from the electric compressors. In the mix manifold it is mixed with filtered cabin air and distributed via risers into the ceiling ducts. Because the CFRP fuselage hardly fatigues, the 787 keeps the cabin at a cabin altitude of 6,000 ft instead of 8,000 ft and humidifies the air more. A gas filter removes odours and irritants. Outflow valves control the pressure.',
+  facts: [['Packs', '2 under the centre wing'], ['Air source', 'electric compressors, no bleed air'], ['Cabin pressure altitude', '6,000 ft (otherwise usually 8,000 ft)'], ['Filter', 'HEPA and gas filters'], ['Zones', 'several temperature zones']],
+  parts: ['Air conditioning packs', 'Mixer unit', 'Risers', 'Ceiling ducts', 'Outflow valves']
 });
 (function () {
   const mL = flowMat(c, 0x56c2f0, 'pack'), L = [], P = [];
@@ -143,41 +143,41 @@ c = comp({
     L.push(tube([V(24.6, 2.15, 1.1 * side), V(50.5, 2.15, 1.1 * side)], RT * 1.1));
   });
   P.push(box(1.0, 0.7, 1.1, 24.8, -1.1, 0));
-  c.add(merge(L), mL, null, 'Luftverteilung'); c.add(merge(P), c.m(0x8aa1b0, { metal: 0.5, rough: 0.5 }), null, 'Packs und Mischkammer');
+  c.add(merge(L), mL, null, 'Air distribution'); c.add(merge(P), c.m(0x8aa1b0, { metal: 0.5, rough: 0.5 }), null, 'Packs and mixer unit');
 })();
 c = comp({
-  id: 'apu', name: 'Hilfstriebwerk (APU)', short: 'APU', cat: 'Systeme', ata: '49', color: 0xc77dff, clip: true, anchor: [59.3, 1.0, 0.9],
-  text: 'Im Heckkonus sitzt eine kleine Gasturbine (Auxiliary Power Unit, APS 5000). Anders als bei anderen Verkehrsflugzeugen liefert sie keine Zapfluft, sondern nur Strom: Zwei Starter-Generatoren mit je 225 kVA versorgen am Boden das Netz, die elektrischen Verdichter der Klimaanlage und den elektrischen Triebwerksstart. Im Flug dient sie als Reserve, auch für ETOPS-Langstrecken über Wasser. Die Abgase verlassen das Flugzeug durch die runde Öffnung am Ende des Heckkonus.',
-  facts: [['Lage', 'Heckkonus, hinter dem Druckschott'], ['Leistung', '2 × 225 kVA, keine Zapfluft'], ['Abgas', 'am Ende des Heckkonus'], ['ETOPS', 'Start im Flug möglich']],
-  parts: ['Gasturbine', 'Starter-Generatoren', 'Einlassklappe', 'Abgasrohr', 'Brandschott']
+  id: 'apu', name: 'Auxiliary power unit (APU)', short: 'APU', cat: 'Systems', ata: '49', color: 0xc77dff, clip: true, anchor: [59.3, 1.0, 0.9],
+  text: 'A small gas turbine (auxiliary power unit, APS 5000) sits in the tail cone. Unlike on other airliners it supplies no bleed air, only electricity: two starter-generators of 225 kVA each supply the network on the ground, the electric compressors of the air conditioning and electric engine starting. In flight it serves as a backup, also for ETOPS long-haul flights over water. The exhaust leaves the aircraft through the round opening at the end of the tail cone.',
+  facts: [['Position', 'Tail cone, behind the pressure bulkhead'], ['Power', '2 × 225 kVA, no bleed air'], ['Exhaust', 'at the end of the tail cone'], ['ETOPS', 'Can be started in flight']],
+  parts: ['Gas turbine', 'Starter-generators', 'Inlet flap', 'Exhaust pipe', 'Firewall']
 });
 const APU = {};
 (function () {
   const m = c.m(0x8d949b, { metal: 0.8, rough: 0.35 });
-  c.add(merge([cyl(0.38, 0.38, 1.2, 'x', 58.9, 0.80, 0, 20), cyl(0.24, 0.38, 0.45, 'x', 59.72, 0.80, 0, 18), tube([V(59.9, 0.80, 0), V(60.8, 0.78, 0), V(61.6, 0.76, 0), V(62.0, 0.76, 0)], 0.17, { rs: 12 })]), m, null, 'Gasturbine und Abgasrohr');
+  c.add(merge([cyl(0.38, 0.38, 1.2, 'x', 58.9, 0.80, 0, 20), cyl(0.24, 0.38, 0.45, 'x', 59.72, 0.80, 0, 18), tube([V(59.9, 0.80, 0), V(60.8, 0.78, 0), V(61.6, 0.76, 0), V(62.0, 0.76, 0)], 0.17, { rs: 12 })]), m, null, 'Gas turbine and exhaust pipe');
   { const XF = 57.6, q = sec(XF), sh = new T.Shape(), N = 24, ys = range(q.yc - q.hh + 0.06, q.yc + q.hh - 0.06, N);   // Brandschott folgt dem Heckquerschnitt
     ys.forEach((y, i) => { const z = halfW(XF, y, 0.05); if (i) sh.lineTo(z, y); else sh.moveTo(z, y); });
     ys.slice().reverse().forEach(y => sh.lineTo(-halfW(XF, y, 0.05), y));
     const g = new T.ShapeGeometry(sh); g.rotateY(-PI / 2); g.translate(XF, 0, 0);
-    c.add(g, c.m(0x9a7b60, { rough: 0.6, side: T.DoubleSide }), null, 'Brandschott'); }
+    c.add(g, c.m(0x9a7b60, { rough: 0.6, side: T.DoubleSide }), null, 'Firewall'); }
   const xa = 58.0, xb = 58.9, tA = 0.62, p = pivot(c.g, fv3(xb, tA, 0.01), fv3(xb, tA + 0.32, 0.01), 1);
-  c.add(gridGeo(range(xa, xb, 6), range(tA, tA + 0.32, 6), (x, t) => fpt(x, t, 0.012)), c.m(0xf6f7f8, paint()), p.inner, 'Einlassklappe');
+  c.add(gridGeo(range(xa, xb, 6), range(tA, tA + 0.32, 6), (x, t) => fpt(x, t, 0.012)), c.m(0xf6f7f8, paint()), p.inner, 'Inlet flap');
   APU.flap = p;
 })();
 
 /* ====================== LICHT UND SENSOREN ====================== */
 c = comp({
-  id: 'licht', name: 'Aussenbeleuchtung', short: 'Licht', cat: 'Avionik und Licht', ata: '33', color: 0xffe066, anchor: [43.2, 2.4, 30],
-  text: 'Positionslichter an den Flügelspitzen (links rot, rechts grün, hinten weiss) sitzen bei der 787 ganz hinten in den Raked Wingtips; alle Aussenlichter sind LED. Dazu blitzen weisse Strobes, oben und unten am Rumpf rote Beacons, die anzeigen, dass Triebwerke laufen oder gleich starten. Lande- und Rollscheinwerfer sitzen in der Flügelwurzel und am Bugfahrwerk.',
-  facts: [['Positionslichter', 'rot links, grün rechts, weiss hinten'], ['Beacons', 'oben und unten, rot'], ['Strobes', 'Flügelspitzen und Heck, weiss'], ['Scheinwerfer', 'Flügelwurzel, Bugfahrwerk']],
-  parts: ['Positionslichter', 'Strobes', 'Beacons', 'Landescheinwerfer']
+  id: 'licht', name: 'Exterior lighting', short: 'Lights', cat: 'Avionics and lights', ata: '33', color: 0xffe066, anchor: [43.2, 2.4, 30],
+  text: 'On the 787 the navigation lights (red left, green right, white aft) sit right at the back of the raked wingtips; all exterior lights are LED. In addition white strobes flash, and red beacons on the top and bottom of the fuselage show that engines are running or about to start. Landing and taxi lights sit in the wing root and on the nose gear.',
+  facts: [['Navigation lights', 'red left, green right, white aft'], ['Beacons', 'top and bottom, red'], ['Strobes', 'Wing tips and tail, white'], ['Lights', 'Wing root, nose gear']],
+  parts: ['Navigation lights', 'Strobes', 'Beacons', 'Landing lights']
 });
 const LIGHTS = [];
 const GLOW = (function () { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const q = cv.getContext('2d'), g = q.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = g; q.fillRect(0, 0, 64, 64); return new T.CanvasTexture(cv); })();
 (function () {
   const lamp = (pos, col, kind, parent) => {
     const m = c.m(col, { glow: col, gi: 0.15, rough: 0.3 }); m.userData.noHi = true;
-    const me = c.add(sph(0.06, pos.x, pos.y, pos.z, 1, 1, 1, 12, 8), m, parent, kind === 'nav' ? 'Positionslicht' : kind === 'strobe' ? 'Strobe' : kind === 'beacon' ? 'Beacon' : 'Scheinwerfer', { cast: false });
+    const me = c.add(sph(0.06, pos.x, pos.y, pos.z, 1, 1, 1, 12, 8), m, parent, kind === 'nav' ? 'Navigation light' : kind === 'strobe' ? 'Strobe' : kind === 'beacon' ? 'Beacon' : 'Lights', { cast: false });
     const sm = new T.SpriteMaterial({ map: GLOW, color: col, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
     const sp = new T.Sprite(sm); sp.position.copy(pos); sp.scale.set(1.0, 1.0, 1); sp.visible = false; (parent || c.g).add(sp);
     LIGHTS.push({ m, sp, kind });
@@ -191,23 +191,23 @@ const GLOW = (function () { const cv = document.createElement('canvas'); cv.widt
   lamp(V(NG.x + 0.3, -3.0, 0), 0xfff3d0, 'land');
 })();
 c = comp({
-  id: 'sensoren', name: 'Luftdaten-Sensoren', short: 'Sensoren', cat: 'Avionik und Licht', ata: '34', color: 0x7ee0c2, anchor: [3.3, -0.6, 2.2],
-  text: 'Am Bug messen Staurohre (Pitot) den Gesamtdruck, statische Druckabnehmer den Umgebungsdruck, Anstellwinkelgeber und Temperaturfühler den Luftzustand. Die Luftdatenrechner berechnen daraus Fahrt, Höhe, Mach und Anstellwinkel für Anzeigen und Fly-by-Wire.',
-  facts: [['Staurohre', '3, beheizt'], ['Anstellwinkelgeber', '2'], ['Temperaturfühler', 'TAT-Sonde'], ['Rechner', 'Luftdaten- und Trägheitsreferenzsystem']],
-  parts: ['Staurohre', 'Anstellwinkelgeber', 'Statische Druckabnehmer', 'TAT-Sonde']
+  id: 'sensoren', name: 'Air data sensors', short: 'Sensors', cat: 'Avionics and lights', ata: '34', color: 0x7ee0c2, anchor: [3.3, -0.6, 2.2],
+  text: 'At the nose, pitot probes measure total pressure, static ports the ambient pressure, and angle-of-attack sensors and temperature probes the state of the air. From these the air data computers calculate airspeed, altitude, Mach number and angle of attack for the displays and the fly-by-wire.',
+  facts: [['Pitot probes', '3, heated'], ['Angle-of-attack sensors', '2'], ['Temperature probes', 'TAT-Sonde'], ['Computers', 'Air data and inertial reference system']],
+  parts: ['Pitot probes', 'Angle-of-attack sensors', 'Static ports', 'TAT-Sonde']
 });
 (function () {
   const P = [], mS = c.m(0x9aa3ab, { metal: 0.9, rough: 0.25 });
   [[3.3, -0.45, 1], [3.3, -0.95, 1], [3.3, -0.45, -1], [3.3, -0.95, -1]].forEach(q => { const t = tOf(q[0], q[1], q[2]), a = fv3(q[0], t, 0), b = fv3(q[0], t, 0.22); P.push(rod(a, b, 0.025, 6), rod(b, b.clone().add(V(-0.25, 0, 0)), 0.018, 6)); });
   SIDES.forEach(side => { const t = tOf(4.2, -1.3, side), a = fv3(4.2, t, 0), b = fv3(4.2, t, 0.12); P.push(rod(a, b, 0.02, 6), box(0.16, 0.02, 0.06, b.x - 0.05, b.y, b.z)); });
-  c.add(merge(P), mS, null, 'Staurohre und Anstellwinkelgeber');
+  c.add(merge(P), mS, null, 'Pitot probes and angle-of-attack sensors');
 })();
 
 /* ====================== STRUKTUR (Spanten) ====================== */
 c = comp({
-  id: 'struktur', name: 'Rumpfstruktur', short: 'Spanten', cat: 'Struktur', ata: '53-10', color: 0x8fa3b5, vis: false, clip: true, anchor: [42, 2.2, 2.4],
-  text: 'Bei der 787 sind die Stringer gleich mit der CFK-Haut der Tonnensektionen verbacken; die Spanten im Abstand von rund 0,6 m werden eingesetzt. Der Kabinenboden liegt auf Querträgern, darunter der Frachtboden. Vorn schliesst das Druckschott hinter dem Radom, hinten ein gewölbtes Druckschott vor dem Heckkonus den druckbelüfteten Bereich ab.',
-  facts: [['Spantabstand', 'ca. 0,6 m'], ['Bauweise', 'CFK-Tonnensektionen mit integrierten Stringern'], ['Druckschotte', 'vorn eben, hinten gewölbt'], ['Druckdifferenz', 'ca. 0,65 bar (Kabinenhöhe 6 000 ft)']], parts: ['Spanten', 'Stringer', 'Bodenträger', 'Druckschotte']
+  id: 'struktur', name: 'Fuselage structure', short: 'Frames', cat: 'Structure', ata: '53-10', color: 0x8fa3b5, vis: false, clip: true, anchor: [42, 2.2, 2.4],
+  text: 'On the 787 the stringers are co-cured with the CFRP skin of the barrel sections; the frames, about 0.6 m apart, are fitted afterwards. The cabin floor rests on floor beams, with the cargo floor below. At the front the pressure bulkhead behind the radome, and at the rear a domed pressure bulkhead ahead of the tail cone, close off the pressurised area.',
+  facts: [['Frame spacing', 'approx. 0.6 m'], ['Construction', 'CFRP barrel sections with integrated stringers'], ['Pressure bulkheads', 'flat at the front, domed at the rear'], ['Differential pressure', 'approx. 0.65 bar (cabin altitude 6,000 ft)']], parts: ['Frames', 'Stringers', 'Floor beams', 'Pressure bulkheads']
 });
 (function () {
   const F = [];

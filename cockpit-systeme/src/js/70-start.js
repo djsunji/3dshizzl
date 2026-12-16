@@ -162,7 +162,7 @@ function go(id, instant) {
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === id));
   controls.minDistance = ck ? 0.02 : id === 'sensors' ? 0.5 : S.mode === 'gyro' ? 0.3 : 3; controls.maxDistance = id === 'map' ? 120000 : S.mode === 'gyro' ? 12 : ck ? 3 : id === 'sensors' ? 30 : 900;
   chaseHdg = id === 'chase' ? (cur || state()).hdg : null;
-  $('#hud').classList.toggle('incock', id === 'pfd');
+  $('#hud').classList.toggle('incock', id === 'pfd' || id === 'nd'); // die Anzeige selbst ist im Bild: die kleine PFD würde das ND verdecken
   if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); tw = null; dirty = true; return; }
   tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: c.p, t1: c.t, s: performance.now(), d: 1000 };
   changed();
@@ -513,6 +513,7 @@ function tick(now) {
     setOut('#hudCap', S.mode === 'fly' ? RUN.sc.n + ' · time ×' + speed() : S.mode === 'align' ? 'Time ×12' : 'Turn shown slowed down');
     setOut('#tOut', mmss(S.t)); if (document.activeElement !== tSl) tSl.value = S.t;
   }
+  if (CLOUDS.visible) CLOUDS.userData.puffs.sort(camera);
   renderer.render(scene, camera); updLabels();
   updCall(p);
   if (callEl.classList.contains('on')) $('#hint').classList.add('gone');
