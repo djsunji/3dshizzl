@@ -238,6 +238,7 @@ function tick(now) {
     setOut('#hudCap', hudCaption()); setOut('#tOut', mmss(S.t));
     if (document.activeElement !== tSl) tSl.value = S.t;
   }
+  if (A321 && A321.fanSeen && A321.fanSeen()) dirty = true;   // Fans drehen: weiter zeichnen, solange sie im Bild zu sehen sind
   if (dirty) { scaleIcons(); updPathDone(); updDynamic(); renderer.render(scene, camera); updLabels(); dirty = false; }
   updCall();
   if (callEl.classList.contains('on')) $('#hint').classList.add('gone');

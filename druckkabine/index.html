@@ -4989,7 +4989,7 @@ function pose(o) {
   if (o.flap != null) A.flap = o.flap; if (o.slat != null) A.slat = o.slat;
   if (o.spoiler != null) A.gs = clamp(o.spoiler, 0, 1); if (o.speedbrake != null) A.sb = clamp(o.speedbrake, 0, 1);
   if (o.roll != null) A.roll = clamp(o.roll, -1, 1); if (o.pitch != null) A.pitch = clamp(o.pitch, -1, 1); if (o.yaw != null) A.yaw = clamp(o.yaw, -1, 1);
-  if (o.ths != null) A.ths = o.ths; if (o.fan != null) A.ang1 = o.fan;
+  if (o.ths != null) A.ths = o.ths; if (o.fan != null) { A.ang1 = o.fan; fanStop(); }
   applyAnim();
 }
 /* ---- Schnittstelle wie beim früheren Aussenmodell der E195-E2, damit die Seiten ihre Stellbefehle behalten können:
@@ -5009,7 +5009,32 @@ const gearM = [1, -1].map(sd => ({ sd, pv: { x: 0, y: 0, z: 0 }, grp: { position
 const allMats = []; root.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (allMats.indexOf(m) < 0) allMats.push(m); }); });
 const G = { skin: root, glow: new T.Group() }; ROOT.add(G.glow);
 /* Fans: Drehkörper je Triebwerk (Drehung um die x-Achse des Triebwerks) */
-const fans = ENG.map(E => ({ left: E.side > 0, set: a => { E.comps.forEach(ec => { if (ec.spool === 1) ec.rot.rotation.x = -a; }); E.SPIN.forEach(o => { if (o.spool === 1) o.g.rotation.x = -a; }); } }));
+const fanSet = (E, a) => { E.comps.forEach(ec => { if (ec.spool === 1) ec.rot.rotation.x = -a; }); E.SPIN.forEach(o => { if (o.spool === 1) o.g.rotation.x = -a; }); };
+/* Selbstdrehung: im Flug drehen die Fans von allein (Winkel aus der Uhr, bei jedem Bild neu). Aus mit opts.spin === false,
+   in der Kabinen-Fassung (geparkt, aufgeschnitten) und sobald eine Seite die Fans selbst stellt (fans[].set oder pose({ fan })). */
+ENG.forEach(E => { E.comps.forEach(ec => { if (ec.spool === 1) ec.rot.userData.fan = 1; }); E.SPIN.forEach(o => { if (o.spool === 1) o.g.userData.fan = 1; }); });   // Kopien (clone) finden ihre Fans daran
+let fanSeenT = -1e9, fanA = 0, fanT = 0;
+let fanAuto = !(typeof KABINE !== 'undefined' && KABINE) && opts.spin !== false;
+const fanStop = () => { fanAuto = false; };
+const fans = ENG.map(E => ({ left: E.side > 0, set: a => { fanStop(); fanSet(E, a); } }));
+(() => {
+  if (!fanAuto) return;
+  let hook = null;
+  ENG.forEach(E => { E.comps.forEach(ec => { if (!hook && ec.spool === 1) ec.rot.traverse(o => { if (!hook && o.isMesh) hook = o; }); }); E.SPIN.forEach(o => { if (!hook && o.spool === 1) o.g.traverse(m => { if (!hook && m.isMesh) hook = m; }); }); });
+  if (!hook) return;
+  const before = hook.onBeforeRender;
+  const wp = new T.Vector3(), ws = new T.Vector3();
+  hook.onBeforeRender = function (rr, sc, cam) {
+    if (fanAuto) {
+      // Schritt je Bild höchstens 0,16 rad (18 Schaufeln: Abstand 0,35 rad), sonst scheint der Fan stillzustehen oder rückwärts zu drehen
+      const now = performance.now(); if (now - fanT > 4) { fanA += Math.min(0.16, Math.max(0, now - fanT) / 1000 * 9); fanT = now; }
+      ENG.forEach(E => fanSet(E, E.side > 0 ? fanA : fanA * 0.97 + 1));
+      // Wie gross ist der Fan im Bild? Nur wenn er gross genug zu sehen ist, braucht die Seite weitere Bilder (fanSeen)
+      if (cam && cam.isPerspectiveCamera) { this.getWorldPosition(wp); this.getWorldScale(ws); const d = Math.max(1e-6, wp.distanceTo(cam.position)), px = 1.0 * ws.x / (d * Math.tan(cam.fov * Math.PI / 360)) * (rr.domElement.clientHeight || 600) / 2; fanSeenT = px > 4 ? now : fanSeenT; }
+    }
+    return before.apply(this, arguments);
+  };
+})();
 /* Flügel für die Seiten, die auf dem Flügel zeichnen: Wg[sd] (sd +1 rechts, −1 links) mit pl(s) = { xle: Station der Vorderkante, c: Sehne }
    bei der Spannweitenstation s (m ab Rumpfmitte) und pt(s, f, up) = Punkt der Ober- oder Unterseite beim Sehnenanteil f, im Rahmen von ROOT */
 const Wg = {}; [1, -1].forEach(sd => { Wg[sd] = { pl: s => ({ xle: W.le(s), c: W.ch(s) }), pt: (s, f, up) => { const q = foilPt(W, s, f, up ? 1 : -1); return new T.Vector3(OX - q[0], CY + q[1], sd * s); } }; });
@@ -5051,7 +5076,7 @@ function shape(o) {
 const P = (x, y, z) => new T.Vector3(OX - x, CY + y, -z);
 const API = {
   ROOT, root, OX, CY, LEN, P, pose, state: A, CONF, comps, byId, ANIM, ENG, fans,
-  surfs, gearN, gearM, braces: [], ngDoors: [], FLAPS, G, allMats, M: Mx, st: {}, wm, slatMeshes, probes, shape,
+  fanSeen: () => fanAuto && performance.now() - fanSeenT < 400, surfs, gearN, gearM, braces: [], ngDoors: [], FLAPS, G, allMats, M: Mx, st: {}, wm, slatMeshes, probes, shape,
   W: Wg, H: Hg, WY0: CY - 1.30, WDH: 0.0893, XL: XE - 0.85, YE: CY + YE, ZE,
   /* Masse für die Seiten: Spannweite, Höhe, Triebwerksachse (Station der Fan-Ebene, Höhe über Boden, Abstand von der Mitte), Hauptfahrwerk, Flügel */
   DIM: { len: LEN, span: 35.80, height: 11.76, fus: 4.14, noseY: CY + NTIP, eng: { x: XE, y: CY + YE, z: ZE, r: 1.30 }, mlg: { x: 21.97, z: 3.37 }, nlg: { x: 5.07 }, wing: W, mac: { c: 4.30, xle: 19.53 }, fin: { x: SHP.fin.x, y: CY + SHP.fin.y }, htp: { x: SHP.htp.x, y: CY + SHP.htp.y }, rootZ: SHP.rz }
