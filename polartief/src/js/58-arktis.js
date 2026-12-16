@@ -241,7 +241,7 @@ const box=(w,e,s,n)=>{let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(let i=0;i<=12;i++)fo
   x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1]);}return [Math.max(-XW,x0),Math.max(-ZW,z0),Math.min(XW,x1),Math.min(ZW,z1)];};
 const VSHOW=['akland','aksst','akeis','akpl','akwolk','akcao','akmod','labels'];
 const bN=box(-25,60,62,82),bA=box(-65,20,50,80),bP=box(130,212,41,64),mid=b=>[(b[0]+b[2])/2,0,(b[1]+b[3])/2];
-const ARKS={id:'ark',t:tt('Arktiskarte','Arctic map'),km:AK,top:6,fib:[5,8],exr:[0.03,0.25],ex:0.1,exStep:1,v0:'ark',noVol:true,fitB:[XW,ZW],dbg:{akS:S0,akPrj:prj,akUnprj:unprj,akIce:(lo,la)=>{const p=prj(lo,la);return iceAt(p[0],p[1]);},akSst:(lo,la)=>{const p=prj(lo,la);return sstAt(p[0],p[1]);}},
+const ARKS={id:'ark',sky:['#16345a','#5f84a8','#d9e3ec'],t:tt('Arktiskarte','Arctic map'),km:AK,top:6,fib:[5,8],exr:[0.03,0.25],ex:0.1,exStep:1,v0:'ark',noVol:true,fitB:[XW,ZW],dbg:{akS:S0,akPrj:prj,akUnprj:unprj,akIce:(lo,la)=>{const p=prj(lo,la);return iceAt(p[0],p[1]);},akSst:(lo,la)=>{const p=prj(lo,la);return sstAt(p[0],p[1]);}},
  vq:['ark','ark-nordmeer','ark-atlantik','ark-pazifik','ark-oben'],
  layers:[[tt('Polartiefe','Polar lows'),[['akpl',tt('Polartief-Gebiete','Polar low regions'),tt('Heller in der Hochsaison des Gebiets','Brighter in the peak season of the region'),TP,'#ff7fb0',true],
    ['akwolk',tt('Wolkenbild','Cloud pattern'),tt('Wolkenstrassen, offene Zellen, Polartiefe; schematisch','Cloud streets, open cells, polar lows; schematic'),TP,'#e4e9ee',true],

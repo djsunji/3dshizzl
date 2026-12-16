@@ -189,7 +189,7 @@ const ribbon=(pts,y,col,op)=>{const n=pts.length,pos=new Float32Array(n*6),idx=[
 const tracks=s=>{trkG.position.x=-V*s.t;for(const r of RB){let k=0;while(k<r.T.length&&r.T[k]<=s.t)k++;r.m.geometry.setDrawRange(0,Math.max(0,k-1)*6);}};
 
 const st=(t,de,en,dde,den)=>({t,h:EN?en:de,d:EN?den:dde});
-const SUP={id:'sup',t:tt('Superzelle','Supercell'),km:KM,top:16,fib:[9,12.5],exr:[0.25,1.2],ex:0.5,v0:'sup',keep:['sgr'],flash:[0,0,0,0],
+const SUP={id:'sup',sky:['#1f4f8c','#6f9cc6','#efdcb6'],t:tt('Superzelle','Supercell'),km:KM,top:16,fib:[9,12.5],exr:[0.25,1.2],ex:0.5,v0:'sup',keep:['sgr'],flash:[0,0,0,0],
  layers:[[tt('Superzelle','Supercell'),[['scl',tt('Wolken und Niederschlag','Clouds and precipitation'),tt('Aufwind, Amboss, Wandwolke, Flankenlinie, Regen und Hagel','Updraught, anvil, wall cloud, flanking line, rain and hail'),'superzelle','#e4e9ee',true,true],
    ['stor',tt('Tornado','Tornado'),tt('Trichter und Trümmerwolke','Funnel and debris cloud'),'superzelle','#9aa1aa'],
    ['sflow',tt('Luftströmungen','Air flows'),tt('Einströmung, rotierender Aufwind, RFD und FFD','Inflow, rotating updraught, RFD and FFD'),'superzelle','#ff6b35'],

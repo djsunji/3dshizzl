@@ -133,10 +133,11 @@ const cu=(P,s)=>{
   const Rc=ku(s.rcan),W=2*XW,Wz=2*ZW;
   for(let i=0;i<CUG.length;i++){const g=CUG[i],x=((g[0]-s.px)%W+W)%W-XW,z=((g[1]-s.pz)%Wz+Wz)%Wz-ZW,r=Math.hypot(x,z);
     /* fields of cumulus with gaps, thinner where the air sinks around the storm */
-    if(g[2]>smooth(Rc*0.85,Rc*1.3+1.5,r)*(0.2+0.8*smooth(0.32,0.68,vn(g[0]*0.33+5,g[1]*0.33))))continue;
-    const a=(0.09+0.2*g[3]*g[3])*(isLand(x,z)?1.25:1),y=1.1+0.3*g[4];
-    P.add(x,y,z,a,0.35+0.15*g[3],a,0.92,0);
-    if(g[5]<0.18){P.add(x+0.05,y+0.8,z,a*0.75,0.5,a*0.75,0.98,0);if(g[5]<0.07)P.add(x+0.1,y+1.6,z,a*0.55,0.5,a*0.55,1,0);}}
+    if(g[2]>smooth(Rc*0.85,Rc*1.3+1.5,r)*(0.1+0.75*smooth(0.36,0.7,vn(g[0]*0.33+5,g[1]*0.33))))continue;
+    /* a small cluster of soft, flat-based puffs (single puffs under about 0.22 units look blocky in the cloud volume) */
+    const a=(0.22+0.14*g[3]*g[3])*(isLand(x,z)?1.15:1),y=1.05+0.25*g[4],n=1+Math.floor(g[4]*2.99),an=g[5]*TAU;
+    for(let k=0;k<n;k++){const o=k?0.24+0.1*k:0,ak=a*(k?0.8:1);P.add(x+Math.cos(an+k*2.4)*o*a*2,y+(k?-0.05:0),z+Math.sin(an+k*2.4)*o*a*2,ak,0.3+0.12*g[3],ak*0.9,0.9+0.04*k,an);}
+    if(g[5]<0.18){P.add(x+0.05,y+0.65,z,a*0.8,0.45,a*0.8,0.98,0);if(g[5]<0.07)P.add(x+0.1,y+1.3,z,a*0.62,0.45,a*0.62,1,0);}}
 };
 const clouds=s=>{
   FP.length=0;const rE=s.t*2.2,rB=s.t*0.7,rC=-s.t*0.3;
@@ -249,7 +250,7 @@ const hzPlace=()=>{if(!HZ)return;const m=sec.mode,ok=(m==='ns'||m==='we')&&Math.
   for(const k of ['hzT','hzB','hzI','hzG','hzF']){const o=LB[k],[x,y]=o.lp||[0,0];if(we)o.p.set(c,y,-x);else o.p.set(x,y,c);}};
 
 const st=(t,de,en,dde,den)=>({t,h:EN?en:de,d:EN?den:dde});
-const HUR={id:'hur',t:tt('Hurrikan','Hurricane'),km:KM,top:18,fib:[11,14.5],exr:[0.1,0.6],ex:0.3,v0:'hur',keep:['hgr'],flash:[0,0,0,0],
+const HUR={id:'hur',sky:['#0b4f9e','#3f9ad8','#c4ecf0'],t:tt('Hurrikan','Hurricane'),km:KM,top:18,fib:[11,14.5],exr:[0.1,0.6],ex:0.3,v0:'hur',keep:['hgr'],flash:[0,0,0,0],
  layers:[[tt('Wirbelsturm','Tropical cyclone'),[['hcl',tt('Wolken','Clouds'),tt('Augenwand, Spiralbänder, CDO, Cirrusschirm','Eyewall, rainbands, CDO, cirrus canopy'),'hurrikan','#e4e9ee',true,true],
    ['hsec',tt('Ein- und Ausströmung','Inflow and outflow'),tt('Einströmen am Boden, Aufsteigen, Ausfluss oben','Inflow at the surface, rising, outflow aloft'),'hurrikan','#ff6b35'],
    ['hwind',tt('Windradien 34, 50, 64 kt','Wind radii 34, 50, 64 kt'),tt('Rechts der Zugbahn stärker','Stronger to the right of the track'),'hurrikan','#ffd23f',false],
@@ -298,7 +299,7 @@ const HUR={id:'hur',t:tt('Hurrikan','Hurricane'),km:KM,top:18,fib:[11,14.5],exr:
   CUG=[];{const nx=36,nz=24;for(let i=0;i<nx;i++)for(let k=0;k<nz;k++)CUG.push([(i+rr(0.1,0.9))*2*XW/nx,(k+rr(0.1,0.9))*2*ZW/nz,rnd(),rnd(),rnd(),rnd()]);}
   const g=L.hcl.g;
   PEW=pool(2500,g,'hurrikan',[1,0],1);PEF=pool(300,g,'hurrikan',[0.8,0],1);PBD=pool(3400,g,'hurrikan',[1,0],1);PST=pool(560,g,'hurrikan',[0.3,0],1);
-  PCD=pool(1300,g,'hurrikan',[0.45,0],1);PCI=pool(760,g,'hurrikan',[0,0,0,0.8],0.75);PPR=pool(600,g,'hurrikan',[1,0],1);PCU=pool(1300,g,'hurrikan',[1,0],1);
+  PCD=pool(1300,g,'hurrikan',[0.45,0],1);PCI=pool(760,g,'hurrikan',[0,0,0,0.8],0.75);PPR=pool(600,g,'hurrikan',[1,0],1);PCU=pool(2800,g,'hurrikan',[1,0],1);
   /* ground */
   G=sceneGround(L.hgr.g,168,112);sceneBase(L.hgr.g,'#0d2c4d');tag(G.sea,'hurrikan');tag(G.land,'hurrikan');
   /* sea surface temperature */

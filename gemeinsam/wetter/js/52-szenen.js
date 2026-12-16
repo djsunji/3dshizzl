@@ -13,6 +13,8 @@ function regScene(S){
     L[k]={g,n:it[1],t:it[3],c:it[4],on,s:k==='labels'?'*':S.id,vol:!!it[6]};}));
   for(const id in S.views)VIEWS[id]=Object.assign({s:S.id},S.views[id]);
 }
+/* sky of a scene: sky:[top, middle, horizon] (light theme only), the horizon colour is also what the sea mirrors; wave:[scale, strength] of the sea ripples */
+function skySet(k,w){WAT.w.value.set(w?w[0]:1,w?w[1]:1);const st=stage.style;['--k1','--k2','--k3'].forEach((v,i)=>k?st.setProperty(v,k[i]):st.removeProperty(v));WAT.sky.value.set(k?k[2]:'#9cc8ee').lerp(new THREE.Color(k?k[1]:'#64aef0'),0.35);}
 function setScene(id){
   if(!SCE[id])id=DEF;if(id===SCN)return;
   const S=SCE[id],O=SCN?SCE[SCN]:null;
@@ -23,7 +25,7 @@ function setScene(id){
   vdy=S.top/VY;if(mU){mU.uTop.value=S.top;mU.uFib.value.set(S.fib[0],S.fib[1]);}
   if(S.tl){TL.t=S.tlT;S.tl.apply(TL.t);}
   VOL.dirty=true;if(!VOL.on)vNoShadow();
-  document.body.dataset.scene=id;
+  document.body.dataset.scene=id;skySet(S.sky,S.wave);
   layerUI();secOptions();exRange();cycUI();scnUI();viewsUI();calcUIR();
 }
 
@@ -89,7 +91,7 @@ function pool(n,parent,topic,kind,op,color){
 /* ground of a special scene: a sea plane and a land mesh with vertex colours that take the cloud shadows */
 function sceneGround(parent,nx,nz){
   const mk=mat=>{const g=new THREE.PlaneGeometry(2*XW,2*ZW,nx,nz).rotateX(-Math.PI/2),c=new Float32Array(g.attributes.position.count*3);g.setAttribute('color',new THREE.BufferAttribute(c,3));const m=new THREE.Mesh(g,mat);parent.add(m);return m;};
-  const sea=mk(new THREE.MeshPhongMaterial({vertexColors:true,shininess:40,specular:0x335577})),land=mk(new THREE.MeshLambertMaterial({vertexColors:true}));
+  const sea=mk(waterMat()),land=mk(new THREE.MeshLambertMaterial({vertexColors:true}));
   const G={sea,land,sb:new Float32Array(sea.geometry.attributes.position.count*3),lb:new Float32Array(land.geometry.attributes.position.count*3)};
   const cc=[0,0,0];
   /* fl(x,z,c): height of the land in km, or null for sea, and its colour in c; fs(x,z,c): colour of the sea */
@@ -103,7 +105,28 @@ function sceneGround(parent,nx,nz){
   return G;
 }
 /* dark sides under the ground of a special scene */
-function sceneBase(parent,color){const m=new THREE.Mesh(new THREE.BoxGeometry(2*XW,1,2*ZW),mBasic(color));m.position.y=-0.52;parent.add(m);return m;}
+/* the sides fade to a darker shade towards the bottom, like a cut through the sea or the ground */
+function sceneBase(parent,color){const g=new THREE.BoxGeometry(2*XW,1,2*ZW),p=g.attributes.position,c0=new THREE.Color(color),c=new Float32Array(p.count*3);
+  for(let i=0;i<p.count;i++){const k=p.getY(i)>0?1.25:0.45;c[i*3]=Math.min(1,c0.r*k);c[i*3+1]=Math.min(1,c0.g*k);c[i*3+2]=Math.min(1,c0.b*k);}
+  g.setAttribute('color',new THREE.BufferAttribute(c,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true}));m.position.y=-0.52;parent.add(m);return m;}
+/* sea surface: wind waves that move, a glint of the sun and the sky mirrored at a flat angle (Fresnel); the colours (and baked cloud shadows) stay in the vertex colours */
+const WAT={t:{value:0},sky:{value:new THREE.Color('#9cc8ee')},w:{value:new THREE.Vector2(1,1)}};
+function waterMat(){
+  const m=new THREE.MeshPhongMaterial({vertexColors:true,shininess:110,specular:0x283a4c});
+  m.onBeforeCompile=sh=>{sh.uniforms.uWt=WAT.t;sh.uniforms.uSky=WAT.sky;sh.uniforms.uWv=WAT.w;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;')
+      .replace('#include <project_vertex>','#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vWp;uniform float uWt;uniform vec3 uSky;uniform vec2 uWv;
+float wh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(wh(i),wh(i+vec2(1.0,0.0)),f.x),mix(wh(i+vec2(0.0,1.0)),wh(i+vec2(1.0,1.0)),f.x),f.y);}
+float wht(vec2 p){return wn(p*2.3+vec2(uWt*0.21,uWt*0.13))+0.55*wn(mat2(0.8,-0.6,0.6,0.8)*p*5.1-vec2(uWt*0.37,-uWt*0.29))+0.3*wn(mat2(0.6,0.8,-0.8,0.6)*p*11.0+vec2(uWt*0.6,uWt*0.45));}
+vec2 waves(vec2 p){float e=0.04,h=wht(p);return vec2(wht(p+vec2(e,0.0))-h,wht(p+vec2(0.0,e))-h)/e*0.035;}`)
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{float wl=dot(vColor.rgb,vec3(0.3,0.59,0.11));vec2 g=waves(vWp.xz*uWv.x)*uWv.y*(1.0-smoothstep(0.45,0.7,wl));vec3 nw=normalize(vec3(-g.x,1.0,-g.y));normal=normalize((viewMatrix*vec4(nw,0.0)).xyz);}`)
+      .replace('#include <output_fragment>',`#include <output_fragment>
+{gl_FragColor.rgb*=0.94+0.12*wn(vWp.xz*0.35+vec2(uWt*0.02,0.0));vec3 V=normalize(cameraPosition-vWp);float fr=pow(1.0-clamp(V.y,0.0,1.0),4.0);gl_FragColor.rgb=mix(gl_FragColor.rgb,uSky,(0.1+0.4*fr)*(1.0-smoothstep(0.45,0.7,dot(vColor.rgb,vec3(0.3,0.59,0.11)))));}`);};
+  return m;}
 /* new base colours with the cloud shadows of the last volume update, until the next one is done */
 function reshade(M,B){const c=M.geometry.attributes.color,s=M.userData.sh;
   if(!VOL.on||!s||s.length!==B.length/3)c.array.set(B);else for(let i=0;i<s.length;i++){c.array[i*3]=B[i*3]*s[i];c.array[i*3+1]=B[i*3+1]*s[i];c.array[i*3+2]=B[i*3+2]*s[i];}

@@ -114,12 +114,15 @@ function tubeArrow(pts,r,col,parent,topic){
 }
 
 /* ---------- particle systems ---------- */
+/* round, soft heads of the particles (a square dot of 2–3 px looked like noise) */
+let DOTT=null;function dotTex(){if(DOTT)return DOTT;const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);
+  g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(0.45,'rgba(255,255,255,0.95)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return DOTT=new THREE.CanvasTexture(c);}
 const SYS=[];
 function psys(layer,n,parent,initF,stepF){
   const pos=new Float32Array(n*6),col=new Float32Array(n*8),g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,4));
   const ls=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,clippingPlanes:DOMAIN}));
-  const pt=new THREE.Points(g,new THREE.PointsMaterial({size:2.6,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,clippingPlanes:DOMAIN}));
+  const pt=new THREE.Points(g,new THREE.PointsMaterial({size:3.4,map:dotTex(),alphaTest:0.02,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,clippingPlanes:DOMAIN}));
   ls.frustumCulled=pt.frustumCulled=false;parent.add(ls,pt);
   const S=[];for(let i=0;i<n;i++){const s={x:0,y:0,z:0,tx:0,ty:0,tz:0,a:0,r:1,g:1,b:1};initF(s,true);S.push(s);}
   const o={layer,update(dt){for(let i=0;i<n;i++){const s=S[i];stepF(s,dt);const b=i*6,c=i*8;pos[b]=s.x;pos[b+1]=s.y;pos[b+2]=s.z;pos[b+3]=s.tx;pos[b+4]=s.ty;pos[b+5]=s.tz;col[c]=col[c+4]=s.r;col[c+1]=col[c+5]=s.g;col[c+2]=col[c+6]=s.b;col[c+3]=s.a;col[c+7]=0;}g.attributes.position.needsUpdate=true;g.attributes.color.needsUpdate=true;}};
