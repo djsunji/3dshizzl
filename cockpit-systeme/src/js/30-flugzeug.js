@@ -30,7 +30,7 @@ function setSkin(op) {
 
 // Blick durch die Haut auf Sonden und Rechner: Spanten und Stringer weg, damit die Datenwege frei liegen
 // und der Schacht des Bugfahrwerks, der sonst vor den Rechnern steht
-const WELL = E.sub('Fahrwerksschacht');
+const WELL = E.sub('Gear bay');
 let xrayOn = false;
 function xray(on) { if (on === xrayOn) return; xrayOn = on; E.G.struct.visible = !on; for (const o of WELL) o.visible = !on; if (E.byId.bugfahrwerk) E.byId.bugfahrwerk.g.visible = !on; }
 

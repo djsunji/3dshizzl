@@ -188,16 +188,16 @@ function pofOverlay() {
   setArrow(POV.T, eW, fwd, f && !turn ? R.Treq / R.Wn * Ls * 5 : 0); setArrow(POV.D, cpW, wind, f && !turn ? R.D / R.Wn * Ls * 5 : 0);
   setArrow(POV.Lt, tW, R.Lt < 0 ? up.clone().negate() : up, f && !turn ? Math.abs(R.Lt) / R.Wn * Ls * 5 : 0);
   const dn = V(0, -1, 0), ltd = R.Lt < 0 ? up.clone().negate() : up;
-  setL('L', f && lenL > 0.3, oL.clone().addScaledVector(up, lenL), (turn ? 'Auftrieb ' : 'Auftrieb Flügel ') + kN(turn ? R.L : R.Lw), up);
-  setL('W', f, oW.clone().add(V(0, -Ls, 0)), 'Gewicht ' + kN(R.Wn), dn);
-  setL('T', f && !turn, eW.clone().addScaledVector(fwd, R.Treq / R.Wn * Ls * 5), 'Schub ×5 · ' + kN(R.Treq), fwd);
-  setL('D', f && !turn, cpW.clone().addScaledVector(wind, R.D / R.Wn * Ls * 5), 'Widerstand ×5 · ' + kN(R.D), wind);
-  setL('Lt', f && !turn && Math.abs(R.Lt) > 500, tW.clone().addScaledVector(ltd, Math.abs(R.Lt) / R.Wn * Ls * 5), 'Leitwerk ×5 · ' + (R.Lt < 0 ? 'Abtrieb ' : 'Auftrieb ') + kN(Math.abs(R.Lt)), ltd);
+  setL('L', f && lenL > 0.3, oL.clone().addScaledVector(up, lenL), (turn ? 'Lift ' : 'Wing lift ') + kN(turn ? R.L : R.Lw), up);
+  setL('W', f, oW.clone().add(V(0, -Ls, 0)), 'Weight ' + kN(R.Wn), dn);
+  setL('T', f && !turn, eW.clone().addScaledVector(fwd, R.Treq / R.Wn * Ls * 5), 'Thrust ×5 · ' + kN(R.Treq), fwd);
+  setL('D', f && !turn, cpW.clone().addScaledVector(wind, R.D / R.Wn * Ls * 5), 'Drag ×5 · ' + kN(R.D), wind);
+  setL('Lt', f && !turn && Math.abs(R.Lt) > 500, tW.clone().addScaledVector(ltd, Math.abs(R.Lt) / R.Wn * Ls * 5), 'Tail ×5 · ' + (R.Lt < 0 ? 'Downforce ' : 'Lift ') + kN(Math.abs(R.Lt)), ltd);
   /* Kurve von vorn: senkrechter und waagrechter Anteil des Auftriebs, Querneigung */
   const tv = f && turn && R.phi > 0.5, Lv = R.L * Math.cos(R.phi * D2R) / R.Wn * Ls, Lh = R.L * Math.sin(R.phi * D2R) / R.Wn * Ls, hz = V(0, 0, -1);
   setArrow(POV.Lv, C, V(0, 1, 0), tv ? Lv : 0); setArrow(POV.Lh, C, hz, tv ? Lh : 0);
-  setL('Lv', tv, C.clone().add(V(0, Lv * 0.6, 0)), 'trägt das Gewicht', V(0, 0, 1));
-  setL('Lh', tv, C.clone().add(V(0, 0, -Lh)), 'Zentripetalkraft', hz);
+  setL('Lv', tv, C.clone().add(V(0, Lv * 0.6, 0)), 'carries the weight', V(0, 0, 1));
+  setL('Lh', tv, C.clone().add(V(0, 0, -Lh)), 'Centripetal force', hz);
   POV.vert.visible = POV.horZ.visible = !!(turn && f);
   setDir(POV.vert, C, V(0, 1, 0)); setDir(POV.horZ, C.clone().add(V(0, 0, 14)), hz);
   if (turn && f && R.phi > 0.5) { const hp = R.phi * D2R / 2, rd = V(0, Math.cos(hp), -Math.sin(hp)); setArc(POV.aP, C, 6.5, 0, R.phi * D2R, 'yz', 1.3); setL('aP', true, C.clone().addScaledVector(rd, 6.8), 'φ ' + deg(R.phi, 0), rd); }
@@ -216,9 +216,9 @@ function pofOverlay() {
     setL('aT', Math.abs(th) > 0.05, onL(fwd, rT), 'θ ' + deg(th), th >= 0 ? vU : vD);
     setL('aG', Math.abs(g) > 0.05, onL(pv, rG), 'γ ' + deg(g), g >= 0 ? vU : vD);
     /* Namen der drei Linien an ihren Enden */
-    setL('hor', true, C.clone().add(V(-eL, 0, 0)), 'Horizont', V(-1, 0, 0));
-    setL('path', true, onL(pv, eL), 'Flugbahn', pv);
-    setL('axis', true, onL(fwd, eL), 'Längsachse', fwd);
+    setL('hor', true, C.clone().add(V(-eL, 0, 0)), 'Horizon', V(-1, 0, 0));
+    setL('path', true, onL(pv, eL), 'Flight path', pv);
+    setL('axis', true, onL(fwd, eL), 'Longitudinal axis', fwd);
   } else { [POV.aA, POV.aT, POV.aG].forEach(o => { o.g.visible = false; }); ['aA', 'aT', 'aG', 'hor', 'path', 'axis'].forEach(k => setL(k, false)); }
   /* MAC-Lineal mit Marken */
   RUL.g.visible = !!sh.ruler;
@@ -231,18 +231,18 @@ function pofOverlay() {
   if (mo) {
     const cc = bw(R.xcg, -0.55, 0), r = 4.2, a0 = 0.45, a1 = 2.35; setArc(POV.mom, cc, r, a0, a1, 'xy', 2);
     POV.momH.position.set(cc.x + r * Math.cos(a1), cc.y + r * Math.sin(a1), cc.z); POV.momH.quaternion.setFromUnitVectors(UPV, V(-Math.sin(a1), Math.cos(a1), 0));
-    setL('mom', true, cc.clone().add(V(0, r + 1.3, 0)), 'Mach Tuck: Nase sinkt');
+    setL('mom', true, cc.clone().add(V(0, r + 1.3, 0)), 'Mach tuck: nose drops');
   } else setL('mom', false);
   /* Stoss */
   const sk = sh.shock ? R.shock : 0;
-  if (sk > 0.02) { buildShock(R.xs, sk); SHK.sheet.visible = SHK.zone.visible = true; SHK.m1.opacity = 0.4 + 0.45 * sk; SHK.m2.opacity = 0.18 + 0.27 * sk; setL('shock', true, bw(foilPt(W, 9.5, R.xs, 1)[0], W.yr(9.5) + 0.9, 9.5), 'Verdichtungsstoss', up); }
+  if (sk > 0.02) { buildShock(R.xs, sk); SHK.sheet.visible = SHK.zone.visible = true; SHK.m1.opacity = 0.4 + 0.45 * sk; SHK.m2.opacity = 0.18 + 0.27 * sk; setL('shock', true, bw(foilPt(W, 9.5, R.xs, 1)[0], W.yr(9.5) + 0.9, 9.5), 'Shock wave', up); }
   else { if (SHK.sheet) SHK.sheet.visible = SHK.zone.visible = false; setL('shock', false); }
   /* Strömung, Fäden, Wirbel: Sichtbarkeit */
   STRK.im.visible = !!sh.flow; TUFT.im.visible = !!sh.flow;
   VORT.g.forEach(v => { v.o.visible = !!sh.vortex; });
   const vt = bw(VORT.tip.x, VORT.tip.y, VORT.tip.z);
-  setL('vort', !!sh.vortex, vt.clone().addScaledVector(wind, 26).add(V(0, 3.2, 0)), 'Randwirbel');
-  setL('wind', !!sh.flow && !turn, C.clone().addScaledVector(wind, -40).add(V(0, 9, 0)), 'Anströmung');
+  setL('vort', !!sh.vortex, vt.clone().addScaledVector(wind, 26).add(V(0, 3.2, 0)), 'Tip vortex');
+  setL('wind', !!sh.flow && !turn, C.clone().addScaledVector(wind, -40).add(V(0, 9, 0)), 'Airflow');
 }
 /* Animation je Bild: Böe, Streifen, Fäden, Wirbel, Wolken */
 function pofFrame(dt) {

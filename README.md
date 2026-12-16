@@ -299,6 +299,8 @@ dash8-400/src/build.sh
 
 fügt `dash8-400/src/js/*.js` zu `dash8-400/dash8.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
 
+Für andere Seiten schneidet `dash8-400/src/dash8-auszug.js` beim Bauen das Aussenmodell (Rumpf, Flügel, Leitwerk, Gondeln, Fahrwerk, Propeller) aus `js/01-core.js` bis `js/05-gear-prop.js` aus und liefert `window.makeDash8(THREE, renderer)` mit `root`, `byId`, `ANIM`, `W` und `foilPt` (läuft auch mit three.js r147). Seit dem 15.12.2026 fliegt die Dash 8-400 so im Reiter Sweep von `hochgeschwindigkeit/` als Flugzeug mit geradem Flügel.
+
 ### Hinweis
 
 Lehrmodell, kein offizielles Material von De Havilland Canada, Bombardier oder Pratt & Whitney Canada und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die linke Seite (Tür L1, vordere Fenster, Tür L3) ist nur nach Symmetrie und Herstellerangaben gebaut, die breitere Fensterlücke unter dem Flügel ist geschätzt. Das Modell ist im Stand 8,05 m hoch, die Herstellerangabe lautet 8,34 m; im Rollfoto von vorn liegt die Leitwerksspitze rund 0,1 m über dem Modell, der Rest dürfte von den im Stand eingefederten Federbeinen kommen.
@@ -348,6 +350,53 @@ fügt `b737-200/src/js/*.js` zu `b737-200/b737.js` zusammen und kopiert `shell.h
 ### Hinweis
 
 Lehrmodell, kein offizielles Material von Boeing oder Pratt & Whitney und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die Lage der JT8D in Längsrichtung ist nicht eigens nachgemessen.
+
+## Boeing 777-9, Lehrmodell des längsten Verkehrsflugzeugs
+
+`b777-9/` ist ein interaktives 3D-Modell der Boeing 777-9 (777X) mit zwei GE9X in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/b777-9](https://djsunji.github.io/3dshizzl/b777-9/)
+
+- Zwei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte längs, oben offen und quer, Cockpit, Pilotensicht, Kabine, Flugphasen, Fahrwerk und Türen, Klappenhebel, Hydraulik L, C und R, RAT, APU, Grössenvergleich mit dem A321neo) und Rundgang (9 Stationen: Masse, Winglets, CFK-Flügel, GE9X, Hochauftrieb mit Drooped Spoilers, Sechsrad-Hauptfahrwerk, Cockpit, Kabine und Fracht, Systeme im Überblick)
+- Rumpf, Flügelgrundriss, Triebwerkslage, Fahrwerk und Leitwerke sind über die Zeichnungen im Boeing-Dokument «777-9 Airplane Characteristics for Airport Planning» (D6-86073 Rev G) gelegt und decken sich in allen drei Ansichten auf Strichbreite; wo Zeichnung und Masszahl sich widersprechen, gilt die Masszahl
+- Cockpitscheiben an einem Boeing-Foto der N779XW eingemessen (Kamerapose aus Türen und Bugrad, Restfehler 1,6 Pixel); jede Scheibe ist eine ebene Platte mit geraden Kanten, die Haut läuft darum herum in die runde Nase über
+- Auf Wunsch von Dejan (15.12.2026) feste Winglets statt der klappbaren Flügelspitzen der Serie: Spannweite rund 68,2 m statt 71,75 m (geklappt 64,85 m); die Texte weisen darauf hin
+- Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+b777-9/src/build.sh
+```
+
+fügt `b777-9/src/js/*.js` zu `b777-9/b777.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Boeing oder GE Aerospace und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, das Cockpit innen ist vereinfacht. Die Gondelmitte liegt nach Mass bei 10,64 m seitlich, die Zeichnung zeigt rund 10,8 m.
+
+## Airbus A350-900, Lehrmodell des CFK-Langstreckenflugzeugs
+
+`a350-900/` ist ein interaktives 3D-Modell der Airbus A350-900 (A350 XWB) mit zwei Rolls-Royce Trent XWB in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/a350-900](https://djsunji.github.io/3dshizzl/a350-900/)
+
+- Zwei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte längs, oben offen und quer, Cockpit, Pilotensicht, Kabine 3-3-3, Flugphasen, Fahrwerk und Türen, Klappenhebel 0 bis FULL mit Droop Nose, Vorflügeln und Klappen, Speedbrake und Bodenspoiler, Sidestick und Pedale, Schubumkehr, Hydraulik Grün und Gelb mit 5000 psi, Kraftstoff, Elektrik, Zapfluft und Klima, Enteisung, RAT, APU, Grössenvergleich mit dem A321neo) und Rundgang (10 Stationen: Masse, Bug mit der schwarzen Maske, CFK-Flügel, hochgebogene Flügelspitze, Trent XWB, Hochauftrieb, Vierrad-Hauptfahrwerk, Cockpit mit Sidesticks und Steuergesetzen, Kabine und Fracht, Systeme 2H/2E)
+- Rumpf, Türen, Fenster, Flügelgrundriss, Triebwerkslage, Fahrwerk und Leitwerke sind über die Seiten-, Drauf- und Vorderansicht im Airbus-Dokument «A350 Aircraft Characteristics, Airport and Maintenance Planning» gelegt (Masse, Türpositionen und Bodenfreiheiten aus demselben Dokument)
+- Cockpitscheiben und schwarze Maske sind an einem Airbus-Foto von vorn eingemessen und an einem Airbus-Rendering von der Seite nachgeprüft (Restabweichung 1 bis 2 cm); die Nase folgt der Airbus-Zeichnung mit runder Spitze und ist leicht an die Renderings angeglichen, die Lage der Spitze kommt aus der Masstabelle des Dokuments
+- Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+a350-900/src/build.sh
+```
+
+fügt `a350-900/src/js/*.js` zu `a350-900/a350.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Airbus oder Rolls-Royce und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, das Cockpit innen ist vereinfacht, die Klappenstellungen sind vereinfachte Werte. Die Airbus-Renderings zeigen die Radomspitze rund 0,2 m weiter hinten und 0,15 m höher als die Masstabelle; das Modell folgt der Tabelle.
 
 ## Wetter-Apps, Flugwetter in Lektionen
 
@@ -705,7 +754,7 @@ Lernmodell, nicht für den Flugbetrieb. Werte typisch für einen A321neo mit 89 
 
 - Reiter Mach: A321neo über einer Wolkendecke mit den Druckwellen, die sie aussendet (waagrecht und senkrecht), von M 0.2 bis M 1.6 (über M 1 der Machkegel, nur als Begriff). Höhe und Temperaturabweichung einstellbar; oben rechts TAS, IAS, Aussentemperatur, Schallgeschwindigkeit. Steigflug mit 290 kt und M 0.78 und Sinkflug zurück, mit der Übergangshöhe (crossover); Diagramme Schallgeschwindigkeit über der Höhe und IAS/Mach im Steigflug
 - Reiter Shock: Flügelstück im Schnitt mit der örtlichen Machzahl als Farbe, Schalllinie, Überschallgebiet, Verdichtungsstoss oben und unten, abgelöster Strömung, Druckpfeilen und Druckpunkt. Normales oder überkritisches Profil, Machzahl, Anstellwinkel, Wirbelgeneratoren. Ansicht «Aircraft: Mach tuck» mit wanderndem Druckpunkt und Mach-Trimmung. Diagramme örtliche Machzahl entlang der Sehne und Widerstandsanstieg (Mcrit, MDD)
-- Reiter Sweep: zwei A321neo mit demselben Profil, links mit geschertem geradem Flügel, rechts mit Pfeilflügel nach Regler; M · cos Λ, Querströmung, Wollfäden im Langsamflug (gepfeilt reisst aussen zuerst ab); Pfeilung des A321neo per Knopf
+- Reiter Sweep: links Dejans Dash 8-400 mit geradem Flügel (aus dash8-400/src über `dash8-400/src/dash8-auszug.js`, Fahrwerk eingefahren, Propeller drehen), rechts der A321neo mit Pfeilflügel nach Regler (geschert), gleicher Massstab und dasselbe Profil; M · cos Λ, Querströmung, Wollfäden im Langsamflug (gepfeilt reisst aussen zuerst ab); Pfeilung des A321neo per Knopf
 - Reiter Buffet: Buffet-Grenzen als grosse Tafel mit dem A321neo (Low- und High-speed buffet, Coffin corner, FL 391, MMO 0.82); Masse, Querneigung, Schwerpunkt und eine Böe verschieben die Grenzen. Diagramm CL nötig und CL bei Buffet-Beginn
 - 21 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage
 
@@ -725,7 +774,7 @@ Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindig
 
 ## EDTO, Critical Point und Point of No Return
 
-`edto/` (Seitentitel «EDTO, Critical Point & Point of No Return», am Handy «Critical Point & Point of No Return») zeigt einen Flug Zürich–New York mit einer Boeing 777-300ER auf dem Globus, für die Fächer 033 Flight Planning und 061 General Navigation (Dejan, 14.12.2026). Reiter Lessons · EDTO · CP · PNR · Fuel.
+`edto/` (Seitentitel «EDTO, Critical Point & Point of No Return», am Handy «Critical Point & Point of No Return») zeigt einen Flug Zürich–New York mit Dejans Boeing 777-9 auf dem Globus, für die Fächer 033 Flight Planning und 061 General Navigation (Dejan, 14.12.2026). Reiter Lessons · EDTO · CP · PNR · Fuel.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/edto](https://djsunji.github.io/3dshizzl/edto/)
 
@@ -734,11 +783,11 @@ Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindig
 - Reiter PNR: Punkt ohne Rückkehr aus Treibstoff an Bord und Reserve, mit Wind; Formel E·O·H/(O+H)
 - Reiter Fuel: kritischer Treibstoff nach AMC 20-6 (Druckverlust auf 10 000 ft, Triebwerksausfall, beides) von jedem ETP, mit 5 %, Vereisung, APU, 15 min Warteschleife, Anflug; Vergleich mit dem normalen Plan und Zusatztreibstoff. Seitenansicht mit dem Notabstieg
 - 17 Lektionen in vier Gruppen (EDTO, ETP, PNR, Critical fuel), je mit Watch · Try it · Exam tip · Question
-- Neues Flugzeug: Boeing 777-300ER in ATPLReady-Bemalung, prozedural gebaut nach den Massen von Boeing (73,9 m lang, 64,8 m Spannweite mit schrägen Flügelspitzen, GE90-115B, Heckkonus als Klinge). Die Funktion `TWIN` in `edto/src/js/30-flugzeug.js` braucht nur three.js und lässt sich in andere Modelle übernehmen; das ausgefallene Triebwerk dreht im Fahrtwind. In den fernen Ansichten markiert ein Ring das Flugzeug, auf der Zeitleiste zeigen Marken Eintritt, Austritt, ETP, PNR und Umleitung
+- Flugzeug: Dejans Boeing 777-9 aus `b777-9/` in der Lackierung «Horizont» (feste Winglets, GE9X), beim Bauen mit `b777-9/src/b777-auszug.js` ausgeschnitten und in `edto/src/js/31-b777.js` auf den Globus gesetzt (Fahrwerk eingefahren, Lichter); das ausgefallene Triebwerk dreht im Fahrtwind. Die frühere eigene 777-300ER (`edto/src/js/30-flugzeug.js`) baut EDTO nicht mehr ein, `wirbelschleppen/` übernimmt sie aber weiter beim Bauen. In den fernen Ansichten markiert ein Ring das Flugzeug, auf der Zeitleiste zeigen Marken Eintritt, Austritt, ETP, PNR und Umleitung
 
 ### Bauen
 
-Die Quellen liegen in `edto/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Strecke, EDTO-Abdeckung, ETP, PNR, kritischer Treibstoff, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Erde, Wolken, Linien, Beschriftungen; `30-flugzeug.js` Flugzeug; `40-karte.js` Flughäfen, Kreise, Strecke, Wind; `50-flug.js` Zeitleiste und Flug; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Diagramme, Bedienung).
+Die Quellen liegen in `edto/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Strecke, EDTO-Abdeckung, ETP, PNR, kritischer Treibstoff, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Erde, Wolken, Linien, Beschriftungen; `31-b777.js` die 777-9 aus `b777-9/` auf dem Globus; `40-karte.js` Flughäfen, Kreise, Strecke, Wind; `50-flug.js` Zeitleiste und Flug; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Diagramme, Bedienung).
 
 ```sh
 node edto/src/build.js
@@ -749,7 +798,7 @@ Wie die neueren Modelle lädt die Seite three.js r147. Sie braucht einen Webserv
 
 ### Hinweis
 
-Lernmodell, nicht für die Flugplanung. Geschwindigkeiten und Verbrauch sind gerundete Lehrwerte für die 777-300ER (Reiseflug 7,5 t/h), nicht aus dem Flughandbuch oder einer Genehmigung. Regeln nach CAT.OP.MPA.140, SPA.ETOPS.110 bis .115 und AMC 20-6 (EASA). Höhen 12-fach gestreckt.
+Lernmodell, nicht für die Flugplanung. Geschwindigkeiten und Verbrauch sind gerundete Lehrwerte für die 777-9 (Reiseflug 7,5 t/h), nicht aus dem Flughandbuch oder einer Genehmigung. Regeln nach CAT.OP.MPA.140, SPA.ETOPS.110 bis .115 und AMC 20-6 (EASA). Höhen 12-fach gestreckt.
 
 ## Stabilität und Steuerbarkeit: statisch und dynamisch
 
@@ -991,3 +1040,31 @@ Das Skript übernimmt beim Bauen `startstrecken/src/js/20-szene.js` (Gelände f�
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Wirbel nach dem Lehrbuch: elliptische Auftriebsverteilung (Abstand π/4 · Spannweite, Zirkulation m · g ÷ (ρ · V · b₀)), jedes Stück der Spur bewegt sich für sich (zwei Wirbel mit Spiegelwirbeln, Wind, Zerfall nach einer Lebensdauer von 5, 3 oder 2 Bezugszeiten je nach Luft). Rollmoment aus der Streifenmethode, Steuerung und Trägheit typische Werte. Microburst nach Oseguera und Bowles (NASA TM-100632), Flug als Massenpunkt mit typischen, gerundeten Werten des A321neo, keine Herstellerdaten. Mindestabstände nach ICAO Doc 4444 und RECAT-EU (EUROCONTROL, Abflug in Sekunden). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## METAR to Sky: Wetterberichte in 3D
+
+`metar/` (Seitentitel «METAR to Sky», auf Englisch) baut aus einem METAR oder TAF den Himmel über Zürich (Fach 050 Meteorology, 15.12.2026). Man tippt einen Bericht ein oder nimmt ein Beispiel, und die Szene zeigt Wind am Windsack, Sicht und RVR, Wetter, Wolkenschichten mit Ceiling und Niederschlag. Ein A321neo fliegt dazu den ILS 14 und landet oder startet durch. Reiter Lessons · METAR · TAF · Practice.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/metar](https://djsunji.github.io/3dshizzl/metar/)
+
+- Reiter METAR: Eingabe, Beispiele und Zufallswetter (Hochnebel, Nebel, Regen, Schauer, Gewitter, Schnee, Bise, Föhn …), jede Gruppe einzeln entschlüsselt, Trend (BECMG/TEMPO/NOSIG) zuschaltbar. Unten Wind auf den Pisten 14, 28 und 16, Ceiling, CAVOK-Bedingungen und VFR in der CTR (SERA.5005). Anflugkategorie CAT I, II oder IIIA mit RVR-Minimum und Anflugverbot, Tag, Nacht oder Zeit aus dem Bericht
+- Reiter TAF: Gültigkeit als Zeitleiste mit BECMG, TEMPO, PROB und FM; mit dem Schieber die Stunde wählen, TEMPO ein- oder ausblenden, der Himmel folgt
+- Reiter Practice: «Decode» fragt eine Gruppe ab (Wind, Sicht, RVR, Wetter, Wolken, Ceiling, Temperatur, QNH, Seitenwind, VFR), «Read the sky» zeigt Wetter in 3D und man wählt das passende METAR. Punkte bleiben im Browser
+- Ansichten Overview, Runway, Cockpit, Side, Above. Sicht nach Koschmieder (Extinktion 3 ÷ Sicht) in der Dunst- oder Nebelschicht, Pistenlichter (Anflugbefeuerung, Mittellinie, TDZ, PAPI) bis zur RVR sichtbar, im Cockpit Weiss in der Wolke
+- Wolken als Schichten aus Rauschen (FEW 1–2, SCT 3–4, BKN 5–7, OVC 8 Achtel), Stratus, Cumulus, Cirrus, CB mit Amboss und TCU, Regen- und Schneefall, Blitze, nasse oder verschneite Piste
+- 18 Lektionen in vier Gruppen (Reading a METAR, On the approach, TAF, Weather at Zürich), je mit «Exam tip» und Frage; Beschriftung sparsam nach Vorschlag B
+
+### Bauen
+
+Die Quellen liegen in `metar/src/`: `page.html`, `base.css` und `js/` (`05-metar.js` Lesen und Schreiben von METAR und TAF, Zufallswetter, Ceiling, CAVOK, Seitenwind, auch mit `node` prüfbar; `10-basis.js` Pisten, Anflug, Zustand; `20-szene.js` Bild, Himmel, Gelände, Sichtmodell; `30-wolken.js` Wolkenschichten, Türme, Niederschlag, Blitz; `35-flughafen.js` Lichter, Windsack, RVR-Messgeräte, A321neo; `40-wetter.js` Bericht in die Szene, Anflugentscheid; `50-berichte.js` Beispiele; `60-lektionen.js`; `65-uebung.js` Übung; `70-start.js` Kameras, Anzeigen, Bedienung).
+
+```sh
+node metar/src/build.js
+node metar/src/pruefen.js
+```
+
+baut `metar/index.html` und prüft den Rechenkern (Gruppen, Trend, TAF-Änderungen, Ceiling, CAVOK, Seitenwind, 600 Zufallsberichte hin und zurück). Mit `DEBUG=1` entsteht `debug.html` (`window.MS`); diese Datei gehört nicht ins Repository. Gelände und Luftbild kommen zur Laufzeit aus `luftraum/` (`zh-data.js`, `zh-aerial.webp`, `zh-airport.webp`), der A321neo aus `a321neo/src/a321-auszug.js`.
+
+### Hinweis
+
+Lernmodell, nicht für die Flugvorbereitung. Alle Berichte sind erfunden. Gelände (250-m-Raster, nicht überhöht) und Luftbild SWISSIMAGE aus dem Luftraum-Modell, © swisstopo. Regeln nach ICAO Annex 3, EASA-Lernzielen 050.10 und Air OPS (Anflugverbot, CMV); Minima CAT I DA 200 ft/RVR 550 m, CAT II DH 100 ft/300 m, CAT IIIA DH 50 ft/200 m als Lehrwerte, keine Zürcher Verfahrensdaten. Wolkenformen und Sicht vereinfacht. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.

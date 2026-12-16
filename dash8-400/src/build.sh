@@ -17,6 +17,6 @@ Promise.race([fl, new Promise(function (r) { setTimeout(r, 1800); })]).then(func
 })();
 JS
 } > "$OUT/dash8.js"
-cp shell.html "$OUT/index.html"
+node ../../gemeinsam/flugzeug-rahmen.js shell.html rahmen.json "$OUT/index.html"
 node --check "$OUT/dash8.js" && echo "Syntax ok"
 echo "gebaut: $OUT/index.html, $OUT/dash8.js"

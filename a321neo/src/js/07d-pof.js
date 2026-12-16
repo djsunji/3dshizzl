@@ -112,115 +112,115 @@ function pfEnvelope(m, n) {
 
 /* ---------- Lektionen ---------- */
 const LESSONS = [
-  { id: 'kraefte', name: 'Kräfte im Flug', sub: 'Auftrieb, Gewicht, Schub, Widerstand', view: 'pside', chart: 'drag',
+  { id: 'kraefte', name: 'Forces in flight', sub: 'Lift, weight, thrust, drag', view: 'pside', chart: 'drag',
     set: { prim: 'ias', ias: 270, alt: 35000, mass: 70, cg: 30, conf: 0, gear: false, gam: 0, phi: 0 }, show: { forces: 1, angles: 0, ruler: 0, flow: 1 },
-    html: '<p>Im unbeschleunigten Geradeausflug heben sich die vier Kräfte auf: Der Auftrieb L trägt das Gewicht W, der Schub T gleicht den Widerstand D aus. Auftrieb wirkt senkrecht zur Anströmung, Widerstand parallel dazu.</p><p>Schub, Widerstand und Leitwerkskraft sind fünffach vergrössert gezeichnet: Die A321neo trägt im Reiseflug rund 70 t mit nur etwa 4 t Schub, das Verhältnis L/D liegt bei etwa 17.</p>' +
-      '<div class="fx">L = ½ ρ v² S C<sub>L</sub> · D = ½ ρ v² S C<sub>D</sub></div><h3>Merke</h3><ul>' +
-      '<li>Steigflug: L = W · cos γ und T = D + W · sin γ. Im Steigflug ist der Auftrieb kleiner als das Gewicht, den Rest übernimmt der Schub.</li>' +
-      '<li>Der Steigwinkel hängt vom Schubüberschuss ab (sin γ = (T − D) / W), die Steigrate vom Leistungsüberschuss.</li>' +
-      '<li>Gleitflug ohne Schub: Gleitzahl = L/D. Mit L/D = 17 kommt man aus 35 000 ft (10,7 km) rund 180 km weit.</li>' +
-      '<li>Die Triebwerke hängen unter dem Schwerpunkt: Mehr Schub hebt die Nase, weniger Schub senkt sie.</li></ul>' +
-      '<p class="try">Ausprobieren: Bahnwinkel γ auf +3° stellen und auf den Schubpfeil achten.</p>' },
-  { id: 'winkel', name: 'Anstellwinkel, Lage, Bahn', sub: 'α, θ und γ', view: 'pnose', chart: 'cl',
+    html: '<p>In unaccelerated straight flight the four forces balance: lift L carries weight W, thrust T balances drag D. Lift acts perpendicular to the airflow, drag parallel to it.</p><p>Thrust, drag and tail force are drawn five times larger: in cruise the A321neo carries about 70 t with only about 4 t of thrust, the ratio L/D is about 17.</p>' +
+      '<div class="fx">L = ½ ρ v² S C<sub>L</sub> · D = ½ ρ v² S C<sub>D</sub></div><h3>Remember</h3><ul>' +
+      '<li>Climb: L = W · cos γ and T = D + W · sin γ. In the climb lift is smaller than weight, thrust takes the rest.</li>' +
+      '<li>The climb angle depends on excess thrust (sin γ = (T − D) / W), the rate of climb on excess power.</li>' +
+      '<li>Glide without thrust: glide ratio = L/D. With L/D = 17 you get about 180 km from 35,000 ft (10.7 km).</li>' +
+      '<li>The engines hang below the centre of gravity: more thrust raises the nose, less thrust lowers it.</li></ul>' +
+      '<p class="try">Try it: set flight path angle γ to +3° and watch the thrust arrow.</p>' },
+  { id: 'winkel', name: 'Angle of attack, attitude, flight path', sub: 'α, θ and γ', view: 'pnose', chart: 'cl',
     set: { prim: 'ias', ias: 140, alt: 2000, mass: 70, cg: 30, conf: 5, gear: true, gam: -3, phi: 0 }, show: { forces: 0, angles: 1, ruler: 0, flow: 1 },
-    html: '<p>Drei Winkel werden gern verwechselt. Die Längslage θ (Pitch) misst die Längsachse gegen den Horizont, der Bahnwinkel γ die Flugbahn gegen den Horizont und der Anstellwinkel α die Längsachse gegen die Anströmung. Ohne Querlage gilt θ = α + γ.</p><p>Im Anflug auf dem 3°-Gleitweg sinkt die A321, obwohl ihre Nase leicht nach oben zeigt: γ ist negativ, α deutlich positiv.</p><p class="key">Im Bild: <span style="--c:#f2f6fa">Horizont</span> weiss gestrichelt, <span style="--c:#ffe066">Flugbahn</span> gelb, <span style="--c:#9fe8ff">Längsachse</span> hellblau. Die Bögen zeigen <span style="--c:#ff8ad1">α</span>, <span style="--c:#9fe8ff">θ</span> und <span style="--c:#ffe066">γ</span>.</p>' +
-      '<div class="fx">θ = α + γ</div><h3>Merke</h3><ul>' +
-      '<li>Der Anstellwinkel bezieht sich immer auf die Anströmung, nicht auf den Horizont.</li>' +
-      '<li>Weniger Fahrt bei gleicher Masse braucht mehr Anstellwinkel, weil C<sub>L</sub> = 2W / (ρ v² S) steigen muss.</li>' +
-      '<li>Der Einstellwinkel (Incidence) zwischen Flügelsehne und Längsachse ist fest eingebaut; hier steckt er im Rumpf-Anstellwinkel.</li>' +
-      '<li>Beim Abfangen vor dem Aufsetzen (Flare) steigt α, die Bahn wird flacher.</li></ul>' +
-      '<p class="try">Ausprobieren: Bahnwinkel zwischen −3° und +8° ändern. Der Anstellwinkel bleibt fast gleich, die Längslage folgt der Bahn.</p>' },
-  { id: 'stall', name: 'Auftrieb und Strömungsabriss', sub: 'CL-α-Kurve, kritischer Anstellwinkel', view: 'pwing', chart: 'cl',
+    html: '<p>Three angles are often confused. Pitch attitude θ measures the longitudinal axis against the horizon, flight path angle γ the flight path against the horizon and angle of attack α the longitudinal axis against the airflow. Without bank, θ = α + γ.</p><p>On the approach on the 3° glide path the A321 descends although its nose points slightly up: γ is negative, α clearly positive.</p><p class="key">In the picture: <span style="--c:#f2f6fa">horizon</span> white dashed, <span style="--c:#ffe066">flight path</span> yellow, <span style="--c:#9fe8ff">longitudinal axis</span> light blue. The arcs show <span style="--c:#ff8ad1">α</span>, <span style="--c:#9fe8ff">θ</span> and <span style="--c:#ffe066">γ</span>.</p>' +
+      '<div class="fx">θ = α + γ</div><h3>Remember</h3><ul>' +
+      '<li>Angle of attack always refers to the airflow, not to the horizon.</li>' +
+      '<li>Less speed at the same mass needs more angle of attack, because C<sub>L</sub> = 2W / (ρ v² S) must rise.</li>' +
+      '<li>The angle of incidence between wing chord and longitudinal axis is built in; here it is included in the fuselage angle of attack.</li>' +
+      '<li>In the flare before touchdown α increases and the path becomes flatter.</li></ul>' +
+      '<p class="try">Try it: change the flight path angle between −3° and +8°. The angle of attack stays almost the same, the pitch attitude follows the path.</p>' },
+  { id: 'stall', name: 'Lift and stall', sub: 'CL-α curve, critical angle of attack', view: 'pwing', chart: 'cl',
     set: { prim: 'alpha', alpha: 8, alt: 5000, mass: 70, cg: 30, conf: 0, gear: false, gam: 0, phi: 0 }, show: { forces: 0, angles: 0, ruler: 0, flow: 1 },
-    html: '<p>Der Auftrieb wächst fast linear mit dem Anstellwinkel, bis die Strömung auf der Oberseite von hinten her abzulösen beginnt. Beim kritischen Anstellwinkel ist C<sub>L,max</sub> erreicht, darüber bricht der Auftrieb ein: Strömungsabriss (Stall).</p><p>Die Wollfäden auf dem linken Flügel zeigen es: Sie liegen glatt an, solange die Strömung anliegt, und flattern oder zeigen nach vorn, wo sie abgelöst ist.</p>' +
-      '<div class="fx">V<sub>S</sub> = √( 2 W / (ρ S C<sub>L,max</sub>) )</div><h3>Merke</h3><ul>' +
-      '<li>Ein Flugzeug überzieht immer beim gleichen kritischen Anstellwinkel, unabhängig von Fahrt, Masse, Querlage und Lage.</li>' +
-      '<li>V<sub>S</sub> wächst mit √Masse und mit √n: In 60° Querlage (n = 2) um 41 %.</li>' +
-      '<li>Pfeilflügel neigen zum Abriss an den Spitzen. Diese liegen hinter dem Schwerpunkt, also wandert der Druckpunkt nach vorn und die Nase steigt (Pitch-up). Abhilfe: Schränkung, Vorflügel, Grenzschichtzäune, Wirbelerzeuger.</li>' +
-      '<li>Anzeichen: Schütteln (Buffet), Überziehwarnung, weiche Ruder, Sinken trotz gezogenem Höhenruder.</li>' +
-      '<li>Ausleiten: zuerst den Anstellwinkel verringern (Nase runter), dann Schub, dann Flügel gerade.</li></ul>' +
-      '<p class="try">Ausprobieren: Anstellwinkel über den kritischen Wert ziehen und die Fäden beobachten.</p>' },
-  { id: 'cp', name: 'Druckpunkt und Neutralpunkt', sub: 'CP, AC, NP in % MAC', view: 'pmid', chart: 'profil',
+    html: '<p>Lift grows almost linearly with angle of attack until the flow on the upper surface starts to separate from the trailing edge. At the critical angle of attack C<sub>L,max</sub> is reached; beyond it lift collapses: the stall.</p><p>The wool tufts on the left wing show it: they lie flat while the flow is attached and flutter or point forwards where it has separated.</p>' +
+      '<div class="fx">V<sub>S</sub> = √( 2 W / (ρ S C<sub>L,max</sub>) )</div><h3>Remember</h3><ul>' +
+      '<li>An aircraft always stalls at the same critical angle of attack, whatever the speed, mass, bank or attitude.</li>' +
+      '<li>V<sub>S</sub> grows with √mass and with √n: by 41 % in a 60° bank (n = 2).</li>' +
+      '<li>Swept wings tend to stall at the tips. These lie behind the centre of gravity, so the centre of pressure moves forwards and the nose rises (pitch-up). Remedies: washout, slats, wing fences, vortex generators.</li>' +
+      '<li>Signs: buffet, stall warning, soft controls, sinking despite the elevator pulled back.</li>' +
+      '<li>Recovery: first reduce angle of attack (nose down), then thrust, then wings level.</li></ul>' +
+      '<p class="try">Try it: pull the angle of attack beyond the critical value and watch the tufts.</p>' },
+  { id: 'cp', name: 'Centre of pressure and neutral point', sub: 'CP, AC, NP in % MAC', view: 'pmid', chart: 'profil',
     set: { prim: 'ias', ias: 250, alt: 10000, mass: 70, cg: 30, conf: 0, gear: false, gam: 0, phi: 0 }, show: { forces: 1, angles: 0, ruler: 1, flow: 1 },
-    html: '<p>Der Druckpunkt (CP) ist der Punkt, an dem die resultierende Luftkraft angreift. Bei einem gewölbten Profil wandert er mit steigendem Anstellwinkel nach vorn und mit sinkendem nach hinten, weil sich die Druckverteilung verschiebt.</p><p>Für die Stabilität rechnet man lieber mit dem aerodynamischen Zentrum (AC): Dort ändert sich das Nickmoment nicht mit dem Anstellwinkel. Im Unterschall liegt es bei etwa 25 % der mittleren aerodynamischen Flügeltiefe (MAC).</p>' +
-      '<div class="fx">x<sub>CP</sub> = x<sub>AC</sub> − C<sub>m,AC</sub> / C<sub>L</sub> · MAC</div><h3>Merke</h3><ul>' +
-      '<li>Am AC wirkt neben dem Auftrieb ein festes, kopflastiges Moment aus der Wölbung (C<sub>m,AC</sub> &lt; 0).</li>' +
-      '<li>Der Neutralpunkt (NP) ist das AC des ganzen Flugzeugs mit Leitwerk; er liegt hinter dem AC des Flügels.</li>' +
-      '<li>Klappen verschieben den Druckpunkt nach hinten und erzeugen ein kopflastiges Moment.</li>' +
-      '<li>Im Transschall wandern AC und CP nach hinten (siehe Mach Tuck).</li>' +
-      '<li>Lagen werden in % MAC angegeben: 0 % ist die Vorderkante, 100 % die Hinterkante der MAC.</li></ul>' +
-      '<p class="try">Ausprobieren: Fahrt langsam verringern. Das MAC-Lineal am linken Flügel und das Diagramm „Profil“ zeigen, wie der Druckpunkt nach vorn wandert.</p>' },
-  { id: 'stab', name: 'Schwerpunkt und Stabilität', sub: 'Stabilitätsmass, Böe, Leitwerkslast', view: 'pmid', chart: 'stab',
+    html: '<p>The centre of pressure (CP) is the point where the resultant aerodynamic force acts. On a cambered aerofoil it moves forwards as the angle of attack increases and aft as it decreases, because the pressure distribution shifts.</p><p>For stability it is easier to work with the aerodynamic centre (AC): there the pitching moment does not change with angle of attack. In subsonic flow it lies at about 25 % of the mean aerodynamic chord (MAC).</p>' +
+      '<div class="fx">x<sub>CP</sub> = x<sub>AC</sub> − C<sub>m,AC</sub> / C<sub>L</sub> · MAC</div><h3>Remember</h3><ul>' +
+      '<li>Besides lift, a fixed nose-down moment from the camber acts at the AC (C<sub>m,AC</sub> &lt; 0).</li>' +
+      '<li>The neutral point (NP) is the AC of the whole aircraft including the tail; it lies behind the AC of the wing.</li>' +
+      '<li>Flaps move the centre of pressure aft and create a nose-down moment.</li>' +
+      '<li>In transonic flow AC and CP move aft (see Mach tuck).</li>' +
+      '<li>Positions are given in % MAC: 0 % is the leading edge, 100 % the trailing edge of the MAC.</li></ul>' +
+      '<p class="try">Try it: reduce speed slowly. The MAC ruler on the left wing and the «Aerofoil» diagram show how the centre of pressure moves forwards.</p>' },
+  { id: 'stab', name: 'Centre of gravity and stability', sub: 'Static margin, gust, tail load', view: 'pmid', chart: 'stab',
     set: { prim: 'ias', ias: 250, alt: 10000, mass: 70, cg: 30, conf: 0, gear: false, gam: 0, phi: 0 }, show: { forces: 1, angles: 0, ruler: 1, flow: 1 },
-    html: '<p>Ein Flugzeug ist längsstatisch stabil, wenn der Schwerpunkt (CG) vor dem Neutralpunkt (NP) liegt. Erhöht eine Böe den Anstellwinkel, greift der zusätzliche Auftrieb im Neutralpunkt hinter dem Schwerpunkt an und drückt die Nase zurück.</p><p>Der Abstand zwischen CG und NP in % MAC heisst Stabilitätsmass. Lösen Sie mit verschiedenen Schwerpunkten eine Böe aus.</p>' +
-      '<div class="fx">Stabilitätsmass = x<sub>NP</sub> − x<sub>CG</sub> (in % MAC)</div><h3>Merke</h3><ul>' +
-      '<li>Schwerpunkt vorn: sehr stabil, schwer zu rotieren, höhere Überziehgeschwindigkeit (mehr Abtrieb am Leitwerk), mehr Trimmwiderstand.</li>' +
-      '<li>Schwerpunkt hinten: weniger stabil, kleine Steuerkräfte, weniger Verbrauch; hinter dem NP instabil.</li>' +
-      '<li>Das Höhenleitwerk erzeugt meist Abtrieb, den der Flügel zusätzlich zum Gewicht tragen muss.</li>' +
-      '<li>Statisch stabil heisst, das Flugzeug will zurück; dynamisch stabil heisst, die Schwingung klingt ab.</li>' +
-      '<li>Die Schwerpunktgrenzen stehen im Beladeplan (Load & Trim Sheet); die Starttrimmung wird daraus eingestellt.</li></ul>' +
-      '<p class="try">Ausprobieren: Schwerpunkt auf 20 %, 50 % und 56 % MAC stellen und jedes Mal „Böe“ drücken.</p>' },
-  { id: 'drag', name: 'Widerstand und Leistung', sub: 'VMD, L/D, Rückseite der Kurve', view: 'p34', chart: 'drag',
+    html: '<p>An aircraft is longitudinally statically stable if the centre of gravity (CG) lies ahead of the neutral point (NP). If a gust raises the angle of attack, the extra lift acts at the neutral point behind the CG and pushes the nose back.</p><p>The distance between CG and NP in % MAC is called the static margin. Trigger a gust with different CG positions.</p>' +
+      '<div class="fx">Static margin = x<sub>NP</sub> − x<sub>CG</sub> (in % MAC)</div><h3>Remember</h3><ul>' +
+      '<li>CG forward: very stable, hard to rotate, higher stall speed (more downforce on the tail), more trim drag.</li>' +
+      '<li>CG aft: less stable, small control forces, lower fuel burn; unstable behind the NP.</li>' +
+      '<li>The horizontal tail usually produces downforce, which the wing has to carry in addition to the weight.</li>' +
+      '<li>Statically stable means the aircraft wants to return; dynamically stable means the oscillation dies out.</li>' +
+      '<li>The CG limits are in the load and trim sheet; the take-off trim is set from it.</li></ul>' +
+      '<p class="try">Try it: set the CG to 20 %, 50 % and 56 % MAC and press «Gust» each time.</p>' },
+  { id: 'drag', name: 'Drag and performance', sub: 'VMD, L/D, back side of the curve', view: 'p34', chart: 'drag',
     set: { prim: 'ias', ias: 250, alt: 10000, mass: 70, cg: 30, conf: 0, gear: false, gam: 0, phi: 0 }, show: { forces: 1, angles: 0, ruler: 0, flow: 1 },
-    html: '<p>Der Gesamtwiderstand besteht aus dem parasitären Widerstand (Form, Reibung, Interferenz), der mit v² wächst, und dem induzierten Widerstand als Folge des Auftriebs, der mit 1/v² fällt. Wo beide gleich gross sind, ist der Widerstand am kleinsten: bei V<sub>MD</sub>. Dort ist auch L/D am grössten.</p>' +
-      '<div class="fx">C<sub>D</sub> = C<sub>D0</sub> + k · C<sub>L</sub>² · k = 1 / (π · e · Λ)</div><h3>Merke</h3><ul>' +
-      '<li>Unter V<sub>MD</sub> (Rückseite der Widerstandskurve) braucht langsameres Fliegen mehr Schub: Die Fahrt ist instabil.</li>' +
-      '<li>Mehr Masse verschiebt V<sub>MD</sub> zu höherer Fahrt (V<sub>MD</sub> ~ √W); das beste L/D bleibt gleich.</li>' +
-      '<li>Strahlflugzeug: längste Flugzeit bei V<sub>MD</sub>, grösste Reichweite bei etwa 1,32 V<sub>MD</sub>.</li>' +
-      '<li>Klappen und Fahrwerk erhöhen C<sub>D0</sub> stark und senken V<sub>MD</sub>.</li>' +
-      '<li>Bodeneffekt in weniger als einer Spannweite Höhe senkt den induzierten Widerstand: Das Flugzeug schwebt beim Abfangen.</li></ul>' +
-      '<p class="try">Ausprobieren: Masse und Höhe ändern und im Diagramm verfolgen, wie sich V<sub>MD</sub> verschiebt.</p>' },
-  { id: 'turn', name: 'Kurvenflug', sub: 'Lastvielfaches, Radius, Drehrate', view: 'pfront', chart: 'turn',
+    html: '<p>Total drag consists of parasite drag (form, friction, interference), which grows with v², and induced drag as a result of lift, which falls with 1/v². Where both are equal, drag is smallest: at V<sub>MD</sub>. L/D is greatest there as well.</p>' +
+      '<div class="fx">C<sub>D</sub> = C<sub>D0</sub> + k · C<sub>L</sub>² · k = 1 / (π · e · Λ)</div><h3>Remember</h3><ul>' +
+      '<li>Below V<sub>MD</sub> (back side of the drag curve) flying slower needs more thrust: the speed is unstable.</li>' +
+      '<li>More mass moves V<sub>MD</sub> to a higher speed (V<sub>MD</sub> ~ √W); the best L/D stays the same.</li>' +
+      '<li>Jet aircraft: longest endurance at V<sub>MD</sub>, longest range at about 1.32 V<sub>MD</sub>.</li>' +
+      '<li>Flaps and gear raise C<sub>D0</sub> strongly and lower V<sub>MD</sub>.</li>' +
+      '<li>Ground effect within one wingspan of the ground reduces induced drag: the aircraft floats in the flare.</li></ul>' +
+      '<p class="try">Try it: change mass and altitude and follow in the diagram how V<sub>MD</sub> moves.</p>' },
+  { id: 'turn', name: 'Turning flight', sub: 'Load factor, radius, rate of turn', view: 'pfront', chart: 'turn',
     set: { prim: 'ias', ias: 250, alt: 10000, mass: 70, cg: 30, conf: 0, gear: false, gam: 0, phi: 30 }, show: { forces: 1, angles: 0, ruler: 0, flow: 1 },
-    html: '<p>In der Kurve neigt sich der Auftrieb mit dem Flugzeug. Nur sein senkrechter Anteil trägt das Gewicht, der waagrechte zieht das Flugzeug als Zentripetalkraft in die Kurve. Damit die Höhe bleibt, muss der Auftrieb wachsen: Lastvielfaches n = 1 / cos φ. In 60° Querlage trägt der Flügel das Doppelte des Gewichts.</p>' +
-      '<div class="fx">n = 1 / cos φ · V<sub>S,Kurve</sub> = V<sub>S</sub> · √n<br>r = v² / (g · tan φ) · ω = g · tan φ / v</div><h3>Merke</h3><ul>' +
-      '<li>Standardkurve (Rate One): 3°/s, 360° in 2 min; nötige Querlage ≈ TAS/10 + 7 (Grad, TAS in kt).</li>' +
-      '<li>Mehr Fahrt bei gleicher Querlage: grösserer Radius, kleinere Drehrate.</li>' +
-      '<li>Normal Law begrenzt die Querlage auf 67°, das entspricht 2,5 g.</li>' +
-      '<li>In der Kurve steigt der Anstellwinkel; die Überziehgeschwindigkeit wächst mit √n.</li></ul>' +
-      '<p class="try">Ausprobieren: Querneigung auf 60° stellen. Das Lastvielfache verdoppelt sich.</p>' },
-  { id: 'hl', name: 'Vorflügel und Klappen', sub: 'Hochauftrieb, CONF 0 bis FULL', view: 'pflap', chart: 'cl',
+    html: '<p>In a turn, lift tilts with the aircraft. Only its vertical part carries the weight, the horizontal part pulls the aircraft into the turn as centripetal force. To hold altitude, lift must grow: load factor n = 1 / cos φ. In a 60° bank the wing carries twice the weight.</p>' +
+      '<div class="fx">n = 1 / cos φ · V<sub>S,turn</sub> = V<sub>S</sub> · √n<br>r = v² / (g · tan φ) · ω = g · tan φ / v</div><h3>Remember</h3><ul>' +
+      '<li>Standard rate turn (rate one): 3°/s, 360° in 2 min; bank needed ≈ TAS/10 + 7 (degrees, TAS in kt).</li>' +
+      '<li>More speed at the same bank: larger radius, lower rate of turn.</li>' +
+      '<li>Normal law limits bank to 67°, which corresponds to 2.5 g.</li>' +
+      '<li>In a turn the angle of attack increases; the stall speed grows with √n.</li></ul>' +
+      '<p class="try">Try it: set bank to 60°. The load factor doubles.</p>' },
+  { id: 'hl', name: 'Slats and flaps', sub: 'High lift, CONF 0 to FULL', view: 'pflap', chart: 'cl',
     set: { prim: 'ias', ias: 165, alt: 2000, mass: 70, cg: 30, conf: 3, gear: false, gam: 0, phi: 0 }, show: { forces: 0, angles: 0, ruler: 0, flow: 1 },
-    html: '<p>Vorflügel (Slats) und Landeklappen erhöhen C<sub>L,max</sub>, damit die A321 mit rund 140 kt statt mit über 200 kt landen kann. Die Vorflügel schieben vor allem den kritischen Anstellwinkel hinaus: Durch den Spalt strömt energiereiche Luft auf die Oberseite und hält die Grenzschicht länger anliegend. Die Klappen vergrössern Wölbung und Fläche: Die ganze C<sub>L</sub>-Kurve rückt nach oben, der kritische Anstellwinkel wird etwas kleiner.</p><h3>Merke</h3><ul>' +
-      '<li>A321: CONF 1 = 18/0, 1+F = 18/10, 2 = 22/14, 3 = 22/21, FULL = 27/25 (Vorflügel/Klappen in Grad).</li>' +
-      '<li>Mit Klappen fliegt man die gleiche Fahrt mit kleinerem Anstellwinkel: Die Nase liegt tiefer, die Sicht im Anflug ist besser.</li>' +
-      '<li>Mehr Widerstand erlaubt einen steileren Anflug ohne Fahrtzunahme, braucht aber mehr Schub.</li>' +
-      '<li>Klappen erzeugen ein kopflastiges Moment, der Druckpunkt wandert nach hinten.</li>' +
-      '<li>Die Spaltklappen der A321 fahren nach hinten aus (Fowler-Bewegung) und vergrössern so auch die Fläche.</li></ul>' +
-      '<p class="try">Ausprobieren: Bei gleicher Fahrt die Konfiguration von 0 bis FULL durchschalten.</p>' },
-  { id: 'mach', name: 'Mach Tuck und Verdichtungsstoss', sub: 'Mcrit, Stoss, MMO', view: 'pmach', chart: 'profil',
+    html: '<p>Slats and flaps raise C<sub>L,max</sub>, so the A321 can land at about 140 kt instead of more than 200 kt. Slats mainly push the critical angle of attack further out: high-energy air flows through the gap onto the upper surface and keeps the boundary layer attached longer. Flaps increase camber and area: the whole C<sub>L</sub> curve moves up, and the critical angle of attack becomes a little smaller.</p><h3>Remember</h3><ul>' +
+      '<li>A321: CONF 1 = 18/0, 1+F = 18/10, 2 = 22/14, 3 = 22/21, FULL = 27/25 (slats/flaps in degrees).</li>' +
+      '<li>With flaps the same speed is flown at a lower angle of attack: the nose is lower and the view on the approach is better.</li>' +
+      '<li>More drag allows a steeper approach without gaining speed, but needs more thrust.</li>' +
+      '<li>Flaps create a nose-down moment; the centre of pressure moves aft.</li>' +
+      '<li>The slotted flaps of the A321 extend rearwards (Fowler motion) and so also increase the area.</li></ul>' +
+      '<p class="try">Try it: at the same speed, step the configuration from 0 to FULL.</p>' },
+  { id: 'mach', name: 'Mach tuck and shock wave', sub: 'Mcrit, shock, MMO', view: 'pmach', chart: 'profil',
     set: { prim: 'ias', ias: 270, alt: 35000, mass: 70, cg: 30, conf: 0, gear: false, gam: 0, phi: 0, mtrim: false }, show: { forces: 0, angles: 0, ruler: 1, flow: 1 },
-    html: '<p>Ab der kritischen Machzahl M<sub>crit</sub> erreicht die Strömung über dem Flügel örtlich Schallgeschwindigkeit, obwohl das Flugzeug langsamer fliegt. Es bildet sich ein Verdichtungsstoss. Mit steigender Machzahl wandert er nach hinten und mit ihm der Druckpunkt: Das Flugzeug wird kopflastig und will die Nase senken. Das ist der Mach Tuck.</p><p>Hinter dem Stoss kann die Strömung ablösen: Schütteln (High-Speed-Buffet) und stark steigender Wellenwiderstand.</p><h3>Merke</h3><ul>' +
-      '<li>A320-Familie: M<sub>MO</sub> = 0,82 und V<sub>MO</sub> = 350 kt; darüber Overspeed-Warnung, im Normal Law hebt der Schutz die Nase.</li>' +
-      '<li>Gegen den Mach Tuck arbeitet eine Mach-Trimmung; bei Airbus übernimmt das die Autotrimmung im Normal Law.</li>' +
-      '<li>Pfeilung erhöht M<sub>crit</sub>: Massgebend ist nur die Machzahl senkrecht zur Vorderkante (M · cos Pfeilwinkel).</li>' +
-      '<li>Superkritische Profile mit flacher Oberseite schwächen den Stoss und schieben den Widerstandsanstieg (M<sub>DD</sub>) hinaus.</li>' +
-      '<li>Wer mit gleicher IAS steigt, wird in Mach immer schneller; darum fliegt man oben nach Machzahl.</li></ul>' +
-      '<p class="try">Ausprobieren: Die Mach-Trimmung ist aus. Fahrt über M 0,82 erhöhen, dann die Trimmung einschalten.</p>' },
-  { id: 'coffin', name: 'Grosse Höhe und Coffin Corner', sub: 'Buffet-Grenzen, 1,3-g-Reserve', view: 'pside', chart: 'mach',
+    html: '<p>Above the critical Mach number M<sub>crit</sub> the flow over the wing locally reaches the speed of sound although the aircraft flies slower. A shock wave forms. As the Mach number rises it moves aft, and the centre of pressure with it: the aircraft becomes nose-heavy and wants to lower the nose. This is Mach tuck.</p><p>Behind the shock the flow can separate: shaking (high-speed buffet) and a steep rise in wave drag.</p><h3>Remember</h3><ul>' +
+      '<li>A320 family: M<sub>MO</sub> = 0.82 and V<sub>MO</sub> = 350 kt; above that overspeed warning, in normal law the protection raises the nose.</li>' +
+      '<li>A Mach trimmer works against Mach tuck; on Airbus aircraft the auto trim in normal law does this.</li>' +
+      '<li>Sweep raises M<sub>crit</sub>: only the Mach number perpendicular to the leading edge counts (M · cos sweep angle).</li>' +
+      '<li>Supercritical aerofoils with a flat upper surface weaken the shock and push back the drag rise (M<sub>DD</sub>).</li>' +
+      '<li>Climbing at constant IAS makes the Mach number rise steadily; that is why you fly by Mach number up high.</li></ul>' +
+      '<p class="try">Try it: the Mach trim is off. Increase speed above M 0.82, then switch the trim on.</p>' },
+  { id: 'coffin', name: 'High altitude and coffin corner', sub: 'Buffet limits, 1.3 g margin', view: 'pside', chart: 'mach',
     set: { prim: 'ias', ias: 245, alt: 39000, mass: 75, cg: 30, conf: 0, gear: false, gam: 0, phi: 0 }, show: { forces: 1, angles: 0, ruler: 0, flow: 1 },
-    html: '<p>In grosser Höhe ist die Luft dünn. Für den nötigen Auftrieb braucht es eine hohe wahre Geschwindigkeit oder einen grossen Anstellwinkel. Die Überziehgeschwindigkeit steigt als Machzahl an, gleichzeitig sinkt die Machzahl, bei der das High-Speed-Buffet beginnt. Wo sich beide Grenzen treffen, liegt die aerodynamische Gipfelhöhe: die Coffin Corner.</p><h3>Merke</h3><ul>' +
-      '<li>Im Linienbetrieb hält man 0,3 g Abstand zum Buffet (1,3-g-Grenze), damit Böen und Kurven Platz haben.</li>' +
-      '<li>Schwerer heisst tiefer: Optimale und höchste Reiseflughöhe sinken mit der Masse.</li>' +
-      '<li>Kurven in grosser Höhe brauchen mehr Auftrieb (n), der Abstand zum Buffet schrumpft: kleine Querlagen.</li>' +
-      '<li>Die Machzahl der Überziehgeschwindigkeit steigt mit der Höhe, weil bei gleicher IAS die Machzahl zunimmt.</li></ul>' +
-      '<p class="try">Ausprobieren: Masse auf 90 t erhöhen und die Höhe Richtung FL 410 schieben.</p>' },
-  { id: 'wirbel', name: 'Randwirbel und Wirbelschleppe', sub: 'Induzierter Widerstand, Sharklets', view: 'prear', chart: 'drag',
+    html: '<p>At high altitude the air is thin. The required lift needs a high true airspeed or a large angle of attack. The stall speed rises as a Mach number, while the Mach number at which high-speed buffet starts goes down. Where both limits meet is the aerodynamic ceiling: the coffin corner.</p><h3>Remember</h3><ul>' +
+      '<li>In airline operation a 0.3 g margin to buffet is kept (1.3 g limit) to leave room for gusts and turns.</li>' +
+      '<li>Heavier means lower: optimum and maximum cruise altitude go down with mass.</li>' +
+      '<li>Turns at high altitude need more lift (n), and the margin to buffet shrinks: small bank angles.</li>' +
+      '<li>The Mach number of the stall speed rises with altitude, because at the same IAS the Mach number increases.</li></ul>' +
+      '<p class="try">Try it: raise the mass to 90 t and push the altitude towards FL 410.</p>' },
+  { id: 'wirbel', name: 'Wing tip vortices and wake turbulence', sub: 'Induced drag, sharklets', view: 'prear', chart: 'drag',
     set: { prim: 'ias', ias: 185, alt: 3000, mass: 85, cg: 30, conf: 0, gear: false, gam: 0, phi: 0 }, show: { forces: 0, angles: 0, ruler: 0, flow: 1, vortex: 1 },
-    html: '<p>Unter dem Flügel ist der Druck höher als darüber. An den Flügelspitzen strömt die Luft deshalb von unten nach oben um die Kante: Es entstehen Randwirbel, die als Wirbelschleppe hinter dem Flugzeug absinken. Sie lenken die Luft am Flügel nach unten (Abwind), kippen den Auftrieb nach hinten und erzeugen so den induzierten Widerstand.</p><p>Die Sharklets der A321neo schwächen die Wirbel und sparen auf langen Strecken bis zu rund 4 % Kraftstoff.</p><h3>Merke</h3><ul>' +
-      '<li>Am stärksten sind Wirbel bei schwerem, langsamem Flugzeug mit eingefahrenen Klappen (heavy, slow, clean).</li>' +
-      '<li>Wirbel sinken mit etwa 300 bis 500 ft/min bis rund 900 ft unter die Flugbahn und treiben mit dem Wind; am Boden laufen sie seitlich auseinander.</li>' +
-      '<li>Gefährlich ist leichter Seitenwind von etwa 3 kt: Er kann einen Wirbel genau über der Piste halten.</li>' +
-      '<li>Staffelung nach Kategorien: A321 = MEDIUM (ICAO), Upper Medium (RECAT-EU).</li>' +
-      '<li>Grosse Streckung (Spannweite² / Fläche) senkt den induzierten Widerstand.</li></ul>' +
-      '<p class="try">Ausprobieren: Fahrt verringern oder Klappen ausfahren und die Wirbelstärke beobachten.</p>' },
-  { id: 'law', name: 'Schutz im Normal Law', sub: 'α prot, α floor, α max', view: 'pnose', chart: 'cl',
+    html: '<p>The pressure below the wing is higher than above it. At the wing tips the air therefore flows from below around the edge to the top: tip vortices form, which sink behind the aircraft as wake turbulence. They deflect the air at the wing downwards (downwash), tilt the lift backwards and so create induced drag.</p><p>The sharklets of the A321neo weaken the vortices and save up to about 4 % fuel on long sectors.</p><h3>Remember</h3><ul>' +
+      '<li>Vortices are strongest behind a heavy, slow aircraft with the flaps retracted (heavy, slow, clean).</li>' +
+      '<li>Vortices sink at about 300 to 500 ft/min to roughly 900 ft below the flight path and drift with the wind; on the ground they move apart sideways.</li>' +
+      '<li>A light crosswind of about 3 kt is dangerous: it can hold a vortex right over the runway.</li>' +
+      '<li>Wake turbulence separation by category: A321 = MEDIUM (ICAO), Upper Medium (RECAT-EU).</li>' +
+      '<li>A high aspect ratio (span² / area) reduces induced drag.</li></ul>' +
+      '<p class="try">Try it: reduce speed or extend the flaps and watch the vortex strength.</p>' },
+  { id: 'law', name: 'Protection in normal law', sub: 'α prot, α floor, α max', view: 'pnose', chart: 'cl',
     set: { prim: 'alpha', alpha: 9, alt: 5000, mass: 70, cg: 30, conf: 0, gear: false, gam: 0, phi: 0, law: true }, show: { forces: 0, angles: 1, ruler: 0, flow: 1 },
-    html: '<p>Die Flugsteuerrechner halten die A321 im Normal Law im sicheren Bereich. Zieht der Pilot den Sidestick ganz nach hinten, steigt der Anstellwinkel nur bis α<sub>max</sub>, knapp unter den kritischen Anstellwinkel. Ab α<sub>prot</sub> folgt das Flugzeug nicht mehr dem Lastvielfachen, sondern dem Anstellwinkel; kurz danach setzt Alpha Floor TOGA-Schub.</p><h3>Merke</h3><ul>' +
-      '<li>α<sub>prot</sub>: Schutz beginnt, die Autotrimmung stoppt. α<sub>floor</sub>: Autoschub setzt TOGA. α<sub>max</sub>: höchster Anstellwinkel bei vollem Sidestick.</li>' +
-      '<li>V<sub>LS</sub> (kleinste wählbare Fahrt) liegt in Landekonfiguration 23 % über V<sub>S1g</sub>, beim Start 13 %.</li>' +
-      '<li>Lastvielfaches +2,5/−1 g, mit Klappen +2/0 g; Querlage höchstens 67°; Längslage +30°/−15°.</li>' +
-      '<li>Überfahrtschutz: Über V<sub>MO</sub>/M<sub>MO</sub> hebt das System die Nase.</li>' +
-      '<li>In Alternate und Direct Law fallen diese Schutzfunktionen teilweise oder ganz weg; dann warnt die Überziehwarnung.</li></ul>' +
-      '<p class="try">Ausprobieren: Den Anstellwinkel bis zum Anschlag ziehen. Mit „Normal Law“ aus geht es bis in den Abriss.</p>' }
+    html: '<p>In normal law the flight control computers keep the A321 in the safe envelope. If the pilot pulls the sidestick fully back, the angle of attack only rises to α<sub>max</sub>, just below the critical angle of attack. From α<sub>prot</sub> the aircraft no longer follows the load factor but the angle of attack; shortly after, alpha floor sets TOGA thrust.</p><h3>Remember</h3><ul>' +
+      '<li>α<sub>prot</sub>: protection starts, auto trim stops. α<sub>floor</sub>: autothrust sets TOGA. α<sub>max</sub>: highest angle of attack with full sidestick.</li>' +
+      '<li>V<sub>LS</sub> (lowest selectable speed) is 23 % above V<sub>S1g</sub> in landing configuration, 13 % for take-off.</li>' +
+      '<li>Load factor +2.5/−1 g, with flaps +2/0 g; bank max. 67°; pitch attitude +30°/−15°.</li>' +
+      '<li>Overspeed protection: above V<sub>MO</sub>/M<sub>MO</sub> the system raises the nose.</li>' +
+      '<li>In alternate and direct law these protections are partly or completely lost; then the stall warning warns.</li></ul>' +
+      '<p class="try">Try it: pull the angle of attack to the stop. With «Normal law» off it goes into the stall.</p>' }
 ];

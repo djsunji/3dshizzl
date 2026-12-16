@@ -5,7 +5,7 @@ const LESSONS = [
   { g: 'EDTO: twins far from land' },
   { t: 'Zürich to New York with two engines', s: 'Why twins have a distance rule',
     set: { mode: 'edto', appr: 120, closed: [], wd: 270, ws: 60, view: 'all', t: 0 },
-    b: `<p>A Boeing 777-300ER flies the great circle from Zürich to New York JFK: <b>3,407 NM</b>, initial course 296° true, about 8 hours with a 60 kt westerly headwind.</p>
+    b: `<p>A Boeing 777-9 flies the great circle from Zürich to New York JFK: <b>3,407 NM</b>, initial course 296° true, about 8 hours with a 60 kt westerly headwind.</p>
 <p>Over the ocean the nearest runway can be hours away. If one of the two engines fails, the other one alone must bring the aircraft to an aerodrome. That is why twins may fly far from land only with a special approval.</p>
 <ul><li><b>EDTO</b> (extended diversion time operations) is the ICAO term. EU Air OPS and the FAA call it <b>ETOPS</b>.</li><li>The route is coloured: <b>green</b> within 60 min of an aerodrome, <b>blue</b> the EDTO segment, red where the approved time is exceeded.</li><li>Press play: the panel on the right shows the nearest aerodrome and how many minutes away it is with one engine.</li></ul>`,
     acts: [['view:all', 'North Atlantic'], ['view:chase', 'Behind the aircraft'], ['at:0', 'Fly from the start']],

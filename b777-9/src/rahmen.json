@@ -1,0 +1,10 @@
+{
+  "title": "Boeing 777-9",
+  "sub": "Aircraft model for the ATPL theory",
+  "chip": "021 Airframe & Systems",
+  "chipTitle": "ATPL subject 021 Aircraft General Knowledge",
+  "sysTab": "Tour",
+  "about": [
+    "Interactive model of the Boeing 777-9 with GE9X engines and folding wing tips. Explore the parts and systems and follow the tour through its special features."
+  ]
+}

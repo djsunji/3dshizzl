@@ -71,7 +71,7 @@ function camPose(id) {
   if (S.mode === 'sweep') {
     if (id === 'above') return far(V(-1, 0, 0), V(-1.6, 80, 0));
     if (id === 'front') return far(V(0, 0.3, 0), V(54, 7, 0));
-    return far(V(-1, -0.5, 1.5), V(-1, -0.5, 1.5).add(V(-40, 32, 26).multiplyScalar(phone() ? 1.08 : 1)));
+    return far(V(-2, -0.5, 0), V(-2, -0.5, 0).add(V(-37, 37, -2).multiplyScalar(phone() ? 1.08 : 1)));
   }
   // Buffet-Tafel
   const ac = V(DX(S.bM), DY(S.bft / 100), 14);
