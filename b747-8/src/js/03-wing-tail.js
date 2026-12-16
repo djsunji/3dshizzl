@@ -110,10 +110,10 @@ const vtUV = (s, f, side) => { const x = VT.le(s) + f * VT.ch(s), y = VT.base + 
 
 /* ====================== FLÜGEL ====================== */
 c = comp({
-  id: 'fluegel', name: 'Tragflügel', short: 'Flügel', cat: 'Struktur', ata: '57', color: 0xc3c8cd, cast: true, recv: true, anchor: [42, 0.2, 20],
-  text: 'Für die 747-8 hat Boeing den Flügel der 747-400 neu gerechnet: Er ist dicker, hat eine neue Profilform und eine nach hinten ausgezogene Spitze (Raked Wingtip) statt der Winglets. So stieg die Spannweite auf 68,40 m und die Fläche auf 554 m². Holme und Schalen sind weiterhin aus Aluminium; Klappen, Spoiler und Querruder teilweise aus Verbundwerkstoff. Unter jedem Flügel hängen zwei Triebwerke; der Flügelkasten ist zugleich Tank.',
-  facts: [['Spannweite', '68,40 m (747-400: 64,4 m)'], ['Flügelfläche', '554 m²'], ['Pfeilung', '37,5° auf 25 % Tiefe'], ['V-Stellung', 'rund 7°'], ['Werkstoff', 'Aluminium, Steuerflächen teils CFK']],
-  parts: ['Flügelkasten', 'Feste Vorderkante', 'Hinterkante', 'Schienenverkleidungen']
+  id: 'fluegel', name: 'Wing', short: 'Wing', cat: 'Structure', ata: '57', color: 0xc3c8cd, cast: true, recv: true, anchor: [42, 0.2, 20],
+  text: 'For the 747-8 Boeing redesigned the wing of the 747-400: it is thicker, has a new aerofoil and a raked wingtip instead of winglets. This raised the span to 68.40 m and the area to 554 m². Spars and skins are still aluminium; flaps, spoilers and ailerons are partly composite. Two engines hang under each wing; the wing box is also a tank.',
+  facts: [['Wingspan', '68.40 m (747-400: 64.4 m)'], ['Wing area', '554 m²'], ['Sweep', '37.5° at 25% chord'], ['Dihedral', 'about 7°'], ['Material', 'Aluminium, control surfaces partly CFRP']],
+  parts: ['Wing box', 'Fixed leading edge', 'Trailing edge', 'Flap track fairings']
 });
 /* Verkleidung einer Klappenschiene: vorderer Teil fest am Flügel, hinterer Teil fährt mit der Klappe */
 function canoe(s, part) {
@@ -135,26 +135,26 @@ const CANOE_S = [6.9, 10.4, 15.6, 19.0, 22.3];
     const f1 = m < SB ? 1 : inTE(m) ? (s => fFlap(s) + 0.035) : 1;
     L.push(foilGeo(W, stepsBy(a, b, 0.9), 0, f1, { nF: 16, uv: wingUV }));
   }
-  c.add(both(merge(L)), c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), null, 'Flügelkasten und feste Kanten');
-  c.add(both(merge(CANOE_S.map(s => canoe(s, 0)))), c.m(0xb3b9bf, paint({ rough: 0.46 })), null, 'Schienenverkleidung, fester Teil');
+  c.add(both(merge(L)), c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), null, 'Wing box and fixed edges');
+  c.add(both(merge(CANOE_S.map(s => canoe(s, 0)))), c.m(0xb3b9bf, paint({ rough: 0.46 })), null, 'Flap track fairing, fixed part');
 })();
 
 c = comp({
-  id: 'fluegelspitze', name: 'Raked Wingtip', short: 'Flügelspitze', cat: 'Struktur', ata: '57-30', color: 0x6ad1ff, cast: true, recv: true, anchor: [53.5, 1.6, 33.4],
-  text: 'Die 747-8 hat keine Winglets mehr wie die 747-400, sondern eine stärker gepfeilte, nach hinten ausgezogene Spitze (Raked Wingtip), wie sie Boeing von der 767-400 und der 777 kennt. Sie verlängert die Spannweite, senkt den induzierten Widerstand im Steigflug und ist leichter als ein Winglet. Am Ende sitzen die Positionslichter und Strobes.',
-  facts: [['Form', 'stärker gepfeilte, ausgezogene Spitze'], ['Spannweite', '68,40 m gesamt'], ['Wirkung', 'weniger induzierter Widerstand, vor allem im Steigflug'], ['Lichter', 'Positions- und Blitzlicht']],
-  parts: ['Flügelspitze links', 'Flügelspitze rechts']
+  id: 'fluegelspitze', name: 'Raked Wingtip', short: 'Wing tip', cat: 'Structure', ata: '57-30', color: 0x6ad1ff, cast: true, recv: true, anchor: [53.5, 1.6, 33.4],
+  text: 'The 747-8 no longer has winglets like the 747-400 but a more swept, rearward-extended tip (raked wingtip), as Boeing uses on the 767-400 and the 777. It extends the span, lowers induced drag in the climb and is lighter than a winglet. The navigation lights and strobes sit at its end.',
+  facts: [['Form', 'more swept, extended tip'], ['Wingspan', '68.40 m overall'], ['Effect', 'less induced drag, especially in the climb'], ['Lights', 'Navigation and strobe light']],
+  parts: ['Left wing tip', 'Right wing tip']
 });
 (function () {
   const g = foilGeo(W, stepsBy(RAKE, TIP, 0.2), 0, 1, { nF: 16, uv: wingUV, caps: true }), m = c.m(NIGHT, paint({ rough: 0.42, ccr: 0.12 }));   // Lackierung «Horizont»: Spitzen nachtblau
-  SIDES.forEach(side => c.add(sideGeo(g, side), m, null, side > 0 ? 'Flügelspitze links' : 'Flügelspitze rechts'));
+  SIDES.forEach(side => c.add(sideGeo(g, side), m, null, side > 0 ? 'Left wing tip' : 'Right wing tip'));
 })();
 
 c = comp({
-  id: 'fluegelstruktur', name: 'Flügelstruktur', cat: 'Struktur', ata: '57-10', color: 0x8fa3b5, vis: false, anchor: [40, -1.0, 14],
-  text: 'Vorder- und Hinterholm bilden mit den Ober- und Unterschalen den tragenden Flügelkasten, der zugleich Tank ist. Rippen teilen ihn in Abschnitte. In der Rumpfmitte verbindet der Mittelflügelkasten beide Hälften. Hinter dem Hinterholm hängen die beiden Flügelfahrwerke, unter dem Flügel die Pylone der vier Triebwerke.',
-  facts: [['Holme', '2 aus Aluminium (ca. 13 % und 62 % der Tiefe)'], ['Länge Holm', 'rund 31 m je Seite'], ['Mittelkasten', 'unter dem Kabinenboden, zugleich Mitteltank'], ['Rippen', 'rund 40 je Seite']],
-  parts: ['Vorderholm', 'Hinterholm', 'Rippen', 'Mittelflügelkasten', 'Fahrwerksträger']
+  id: 'fluegelstruktur', name: 'Wing structure', cat: 'Structure', ata: '57-10', color: 0x8fa3b5, vis: false, anchor: [40, -1.0, 14],
+  text: 'The front and rear spars together with the upper and lower skins form the load-carrying wing box, which is also a tank. Ribs divide it into sections. In the middle of the fuselage the centre wing box joins both halves. The two wing gears hang behind the rear spar, and the pylons of the four engines under the wing.',
+  facts: [['Spars', '2, aluminium (approx. 13% and 62% chord)'], ['Spar length', 'about 31 m per side'], ['Centre box', 'below the cabin floor, also the centre tank'], ['Ribs', 'about 40 per side']],
+  parts: ['Front spar', 'Rear spar', 'Ribs', 'Centre wing box', 'Gear support beam']
 });
 (function () {
   const P = [], ss = uniq([0].concat(stepsBy(SB, TIP - 1.0, 0.62)));
@@ -165,10 +165,10 @@ c = comp({
 
 /* ====================== FLUGSTEUERUNG ====================== */
 c = comp({
-  id: 'krueger', name: 'Krüger-Klappen (Vorderkante)', short: 'Krüger-Klappen', cat: 'Flugsteuerung', ata: '27-80', color: 0xb9c6d2, cast: true, recv: true, anchor: [37, -1.2, 18],
-  text: 'Die 747 hat keine Vorflügel, sondern Krüger-Klappen über die ganze Vorderkante. Eingefahren liegen sie flach in der Flügelunterseite. Zum Ausfahren schwenken sie um ein Scharnier an der Flügelnase nach vorn unten und verlängern so die Profilnase. Innen sitzen je drei einfache Klappen, zwischen und ausserhalb der Triebwerke zehn Klappen mit veränderlicher Wölbung (Variable Camber): Beim Ausfahren biegt sich das Blatt zu einem gewölbten Profil. Angetrieben werden sie von pneumatischen Motoren mit Zapfluft, im Notfall elektrisch.',
-  facts: [['Anzahl', '13 je Seite (3 innen, 10 mit veränderlicher Wölbung)'], ['Ausfahren', 'ab Klappenstellung 1'], ['Antrieb', 'pneumatische Antriebe, elektrischer Rückfall'], ['Besonderheit', 'kein Spalt, Wölbung passt sich an']],
-  parts: ['Innere Krüger-Klappen', 'Krüger-Klappen mit veränderlicher Wölbung', 'Drehantriebe']
+  id: 'krueger', name: 'Krueger flaps (leading edge)', short: 'Krueger flaps', cat: 'Flight controls', ata: '27-80', color: 0xb9c6d2, cast: true, recv: true, anchor: [37, -1.2, 18],
+  text: 'The 747 has no slats but Krueger flaps along the whole leading edge. Retracted, they lie flat in the lower wing surface. To extend, they swing forward and down about a hinge at the wing nose and so lengthen the leading edge. Inboard there are three simple flaps per side; between and outboard of the engines ten variable camber flaps: when extending, the panel bends into a cambered profile. They are driven by pneumatic motors using bleed air, electrically in an emergency.',
+  facts: [['Number', '13 per side (3 inboard, 10 variable camber)'], ['Extension', 'from flap position 1'], ['Drive', 'pneumatic drives, electric backup'], ['Special feature', 'no gap, camber adapts']],
+  parts: ['Inboard Krueger flaps', 'Variable camber Krueger flaps', 'Rotary actuators']
 });
 const KF0 = 0.012, KF1 = 0.13;      // Lage der eingefahrenen Klappe auf der Unterseite (Anteil der Tiefe)
 (function () {
@@ -179,67 +179,67 @@ const KF0 = 0.012, KF1 = 0.13;      // Lage der eingefahrenen Klappe auf der Unt
     const vc = i >= 3;
     SIDES.forEach(side => {
       const p = pivot(c.g, sideV(fv(W, r[0], KF0, -1), side), sideV(fv(W, r[1], KF0, -1), side), side);
-      c.add(sideGeo(g, side), vc ? m : mI, p.inner, vc ? 'Krüger-Klappe mit veränderlicher Wölbung' : 'Innere Krüger-Klappe'); p.vc = vc; ANIM.kru.push(p);
+      c.add(sideGeo(g, side), vc ? m : mI, p.inner, vc ? 'Variable camber Krueger flap' : 'Inboard Krueger flap'); p.vc = vc; ANIM.kru.push(p);
     });
   });
 })();
 
 c = comp({
-  id: 'klappen', name: 'Landeklappen', short: 'Klappen', cat: 'Flugsteuerung', ata: '27-50', color: 0xb9c6d2, cast: true, recv: true, anchor: [47, -0.6, 17],
-  text: 'Je Seite eine innere und eine äussere Klappe fahren auf Schienen nach hinten unten. Die 747-400 hatte dreifach spaltige Klappen; die 747-8 kommt mit einfacheren aus: innen doppelt spaltig (hinter dem Hauptelement öffnet sich ein zweiter Spalt zu einer kleineren Hinterklappe), aussen einfach spaltig. Das spart Gewicht und Teile, der neue Flügel liefert den Auftrieb trotzdem. Klappenstellungen am Hebel: 1, 5, 10, 20, 25 und 30.',
-  facts: [['Anzahl', '2 je Seite: innen doppelt, aussen einfach spaltig'], ['Stellungen', 'UP, 1, 5, 10, 20, 25, 30'], ['Start', 'meist 10 oder 20'], ['Landung', '25 oder 30'], ['Antrieb', 'hydraulische Antriebseinheiten, Drehwellen']],
-  parts: ['Innere Klappe, Haupt- und Hinterelement', 'Äussere Klappe', 'Schienenverkleidungen', 'Drehwelle']
+  id: 'klappen', name: 'Flaps', short: 'Flaps', cat: 'Flight controls', ata: '27-50', color: 0xb9c6d2, cast: true, recv: true, anchor: [47, -0.6, 17],
+  text: 'Per side, an inboard and an outboard flap run aft and down on tracks. The 747-400 had triple-slotted flaps; the 747-8 makes do with simpler ones: double-slotted inboard (behind the main panel a second slot opens to a smaller aft flap), single-slotted outboard. This saves weight and parts; the new wing still provides the lift. Flap positions on the lever: 1, 5, 10, 20, 25 and 30.',
+  facts: [['Number', '2 per side: double-slotted inboard, single-slotted outboard'], ['Settings', 'UP, 1, 5, 10, 20, 25, 30'], ['Take-off', 'usually 10 or 20'], ['Landing', '25 or 30'], ['Drive', 'hydraulic drive units, torque tubes']],
+  parts: ['Inboard flap, main and aft panel', 'Outer flap', 'Flap track fairings', 'Torque shaft']
 });
 const fSplit = s => fFlap(s) + 0.64 * CFK(s);
 (function () {
   const m = c.m(0xb3b9bf, paint({ rough: 0.46 })), m2 = c.m(0xa9afb6, paint({ rough: 0.48 }));
   FLAP_S.forEach((r, i) => {
-    const ss = stepsBy(r[0], r[1], 0.8), nm = i ? 'Äussere Landeklappe' : 'Innere Landeklappe';
+    const ss = stepsBy(r[0], r[1], 0.8), nm = i ? 'Outer flap' : 'Inner flap';
     const g1 = foilGeo(W, ss, fFlap, i ? 1 : fSplit, { sc: 0.96, nF: 10, nose: 0.02 }), g2 = foilGeo(W, ss, s => fSplit(s) + 0.006, 1, { sc: 0.92, nF: 8, nose: 0.012 });
     const fair = merge(CANOE_S.filter(s => s > r[0] && s < r[1]).map(s => canoe(s, 1)));
     SIDES.forEach(side => {
       const p = pivot(c.g, sideV(fv(W, r[0], fFlap(r[0]) + 0.02, 0), side), sideV(fv(W, r[1], fFlap(r[1]) + 0.02, 0), side), side);
-      c.add(sideGeo(g1, side), m, p.inner, i ? nm : nm + ', Hauptelement'); if (fair.attributes) c.add(sideGeo(fair, side), m, p.inner, 'Schienenverkleidung, beweglicher Teil');
+      c.add(sideGeo(g1, side), m, p.inner, i ? nm : nm + ', main panel'); if (fair.attributes) c.add(sideGeo(fair, side), m, p.inner, 'Flap track fairing, moving part');
       let q = null;
-      if (!i) { q = pivot(p.inner, sideV(fv(W, r[0], fSplit(r[0]) + 0.012, 0), side), sideV(fv(W, r[1], fSplit(r[1]) + 0.012, 0), side), side); c.add(sideGeo(g2, side), m2, q.inner, nm + ', Hinterelement'); }
+      if (!i) { q = pivot(p.inner, sideV(fv(W, r[0], fSplit(r[0]) + 0.012, 0), side), sideV(fv(W, r[1], fSplit(r[1]) + 0.012, 0), side), side); c.add(sideGeo(g2, side), m2, q.inner, nm + ', aft panel'); }
       p.cf = CFK((r[0] + r[1]) / 2) * W.ch((r[0] + r[1]) / 2); p.aft = q; ANIM.flaps.push(p);
     });
   });
 })();
 
 c = comp({
-  id: 'innenquerruder', name: 'Innere Querruder', short: 'Inneres Querruder', cat: 'Flugsteuerung', ata: '27-10', color: 0xf2c94c, cast: true, recv: true, anchor: [43.2, -1.0, 12.9],
-  text: 'Zwischen innerer und äusserer Klappe, direkt hinter dem inneren Triebwerk, sitzt je Seite das innere Querruder. Es arbeitet in jeder Geschwindigkeit. Weil es weiter innen liegt, verwindet es den Flügel bei hoher Fahrt kaum. Neu bei der 747-8: Querruder und Spoiler werden elektrisch angesteuert (Fly-by-Wire); Höhen- und Seitenruder hängen weiterhin an Seilzügen.',
-  facts: [['Lage', 'hinter dem inneren Triebwerk'], ['Betrieb', 'in jeder Geschwindigkeit'], ['Ansteuerung', 'Fly-by-Wire, hydraulische Stellzylinder'], ['Hydraulik', '2 Systeme je Ruder']],
-  parts: ['Inneres Querruder links', 'Inneres Querruder rechts']
+  id: 'innenquerruder', name: 'Inboard ailerons', short: 'Inner aileron', cat: 'Flight controls', ata: '27-10', color: 0xf2c94c, cast: true, recv: true, anchor: [43.2, -1.0, 12.9],
+  text: 'Between the inboard and outboard flap, directly behind the inboard engine, sits the inboard aileron on each side. It works at all speeds. Because it is further inboard, it hardly twists the wing at high speed. New on the 747-8: ailerons and spoilers are controlled electrically (fly-by-wire); elevators and rudders still hang on control cables.',
+  facts: [['Position', 'behind the inboard engine'], ['Operation', 'at all speeds'], ['Control', 'Fly-by-wire, hydraulic actuators'], ['Hydraulics', '2 systems per surface']],
+  parts: ['Inboard aileron left', 'Inboard aileron right']
 });
 (function () {
   const g = foilGeo(W, stepsBy(FLPR_S[0], FLPR_S[1], 0.6), fFlap, 1, { sc: 0.96, nF: 9, nose: 0.015 }), m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
   SIDES.forEach(side => {
     const p = pivot(c.g, sideV(fv(W, FLPR_S[0], fFlap(FLPR_S[0]) + 0.015, 0), side), sideV(fv(W, FLPR_S[1], fFlap(FLPR_S[1]) + 0.015, 0), side), side);
-    c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Inneres Querruder links' : 'Inneres Querruder rechts'); ANIM.flaperon.push(p);
+    c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Inboard aileron left' : 'Inboard aileron right'); ANIM.flaperon.push(p);
   });
 })();
 
 c = comp({
-  id: 'querruder', name: 'Äussere Querruder', short: 'Querruder', cat: 'Flugsteuerung', ata: '27-10', color: 0x9ccf6a, cast: true, recv: true, anchor: [50.5, 0.4, 26.4],
-  text: 'Die äusseren Querruder arbeiten nur bei ausgefahrenen Klappen, also im Langsamflug. Sind die Klappen eingefahren, blockiert ein Mechanismus sie in Neutralstellung: Weit aussen am langen, elastischen Flügel würden sie ihn bei hoher Fahrt verdrehen und die Wirkung umkehren (Querruderumkehr). Dann rollen die inneren Querruder und die Spoiler das Flugzeug.',
-  facts: [['Lage', 'aussen, vor der Flügelspitze'], ['Betrieb', 'nur mit ausgefahrenen Klappen'], ['Grund', 'Querruderumkehr am elastischen Flügel vermeiden'], ['Ansteuerung', 'Fly-by-Wire, hydraulische Stellzylinder']],
-  parts: ['Querruder links', 'Querruder rechts', 'Stellzylinder']
+  id: 'querruder', name: 'Outboard ailerons', short: 'Aileron', cat: 'Flight controls', ata: '27-10', color: 0x9ccf6a, cast: true, recv: true, anchor: [50.5, 0.4, 26.4],
+  text: 'The outboard ailerons work only with the flaps extended, that is in slow flight. With the flaps retracted, a mechanism locks them in neutral: far out on the long, flexible wing they would twist it at high speed and reverse their effect (aileron reversal). The inboard ailerons and the spoilers then roll the aircraft.',
+  facts: [['Position', 'outboard, ahead of the wing tip'], ['Operation', 'only with flaps extended'], ['Reason', 'avoid aileron reversal on the flexible wing'], ['Control', 'Fly-by-wire, hydraulic actuators']],
+  parts: ['Left aileron', 'Right aileron', 'Actuators']
 });
 (function () {
   const g = foilGeo(W, stepsBy(AIL_S[0], AIL_S[1], 0.6), fFlap, 1.0, { sc: 0.97, nF: 9, nose: 0.012 }), m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
   SIDES.forEach(side => {
     const p = pivot(c.g, sideV(fv(W, AIL_S[0], fFlap(AIL_S[0]) + 0.012, 0), side), sideV(fv(W, AIL_S[1], fFlap(AIL_S[1]) + 0.012, 0), side), side);
-    c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Querruder links' : 'Querruder rechts'); ANIM.ail.push(p);
+    c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Left aileron' : 'Right aileron'); ANIM.ail.push(p);
   });
 })();
 
 c = comp({
-  id: 'spoiler', name: 'Störklappen (Spoiler)', short: 'Spoiler', cat: 'Flugsteuerung', ata: '27-60', color: 0xe08bd0, cast: true, recv: true, anchor: [45, 0.0, 17],
-  text: 'Sechs Störklappen je Flügeloberseite vernichten Auftrieb. Die vier äusseren über der Aussenklappe sind Flugspoiler: Sie helfen beim Rollen und wirken im Flug als Luftbremse. Die zwei inneren über der Innenklappe sind reine Bodenspoiler. Nach dem Aufsetzen fahren alle zwölf voll aus und drücken das Flugzeug auf die Räder, damit die Bremsen greifen.',
-  facts: [['Anzahl', '6 je Seite'], ['Flugspoiler', '4 äussere: Rollen und Luftbremse'], ['Bodenspoiler', '2 innere, nur am Boden'], ['Am Boden', 'alle, bis ca. 60°']],
-  parts: ['Bodenspoiler 1 und 2', 'Flugspoiler 3 bis 6']
+  id: 'spoiler', name: 'Spoilers', short: 'Spoiler', cat: 'Flight controls', ata: '27-60', color: 0xe08bd0, cast: true, recv: true, anchor: [45, 0.0, 17],
+  text: 'Six spoilers on each upper wing surface destroy lift. The four outer ones above the outboard flap are flight spoilers: they help with roll and act as a speed brake in flight. The two inner ones above the inboard flap are ground spoilers only. After touchdown all twelve extend fully and press the aircraft onto its wheels so the brakes can grip.',
+  facts: [['Number', '6 per side'], ['Flight spoilers', '4 outer: roll and speed brake'], ['Ground spoilers', '2 inner, ground only'], ['Am Boden', 'all, up to approx. 60°']],
+  parts: ['Ground spoilers 1 and 2', 'Flight spoilers 3 to 6']
 });
 const spF1 = s => fFlap(s) + 0.04, spF0 = s => spF1(s) - 1.10 / W.ch(s);
 (function () {
@@ -249,52 +249,52 @@ const spF1 = s => fFlap(s) + 0.04, spF0 = s => spF1(s) - 1.10 / W.ch(s);
     const g = gridGeo(stepsBy(r[0], r[1], 0.5), loop.map((_, k) => k), (s, k) => { const p = foilPt(W, s, lerp(spF0(s), spF1(s), loop[k][0]), 1); p[1] += loop[k][1]; return p; }, { flip: true });
     SIDES.forEach(side => {
       const p = pivot(c.g, sideV(fv(W, r[0], spF0(r[0]), 1), side), sideV(fv(W, r[1], spF0(r[1]), 1), side), side);
-      c.add(sideGeo(g, side), m, p.inner, i < 2 ? 'Bodenspoiler ' + (i + 1) : 'Flugspoiler ' + (i + 1)); p.n = i + 1; ANIM.spoil.push(p);
+      c.add(sideGeo(g, side), m, p.inner, i < 2 ? 'Ground spoilers ' + (i + 1) : 'Flight spoilers ' + (i + 1)); p.n = i + 1; ANIM.spoil.push(p);
     });
   });
 })();
 
 /* ====================== LEITWERK ====================== */
 c = comp({
-  id: 'hoehenleitwerk', name: 'Höhenleitwerk (Trimmflosse)', short: 'Höhenleitwerk', cat: 'Struktur', ata: '55-10', color: 0xc3c8cd, cast: true, recv: true, anchor: [72, 2.6, 7],
-  text: 'Die ganze Höhenflosse ist trimmbar. Sie dreht um ein Lager hinten im Heck, vorn verstellt sie eine Kugelspindel mit zwei Hydraulikmotoren. Wie bei der 747-400 ist sie zugleich Tank und verlängert die Reichweite. Bei den ersten 747-8 blieb der Höhenleitwerkstank wegen einer Flatterneigung verschlossen und kostete 300 bis 500 nm Reichweite; seit 2014 ist er freigegeben und lässt sich nachrüsten.',
-  facts: [['Spannweite', '22,0 m'], ['V-Stellung', 'rund 7°'], ['Antrieb', 'Kugelspindel, 2 Hydraulikmotoren'], ['Tank', 'ja, seit 2014 wieder freigegeben'], ['Ruder', '4 Höhenruder, je 2 pro Seite']],
-  parts: ['Höhenflosse', 'Höhenleitwerkstank', 'Trimmspindel', 'Drehlager']
+  id: 'hoehenleitwerk', name: 'Horizontal stabilizer (THS)', short: 'Horizontal stabilizer', cat: 'Structure', ata: '55-10', color: 0xc3c8cd, cast: true, recv: true, anchor: [72, 2.6, 7],
+  text: 'The whole horizontal stabiliser is trimmable. It pivots on a bearing at the rear of the tail; at the front a ball screw with two hydraulic motors moves it. As on the 747-400 it is also a tank and extends the range. On the first 747-8s the horizontal stabiliser tank stayed closed because of a flutter tendency, costing 300 to 500 nm of range; since 2014 it has been approved and can be retrofitted.',
+  facts: [['Wingspan', '22.0 m'], ['Dihedral', 'about 7°'], ['Drive', 'Ball screw, 2 hydraulic motors'], ['Tank', 'yes, approved again since 2014'], ['Ruder', '4 elevators, 2 per side']],
+  parts: ['Stabilizer', 'Horizontal stabiliser tank', 'Trim screwjack', 'Pivot']
 });
 const THS = pivot(c.g, V(HT_PIV, HT_Y, -1), V(HT_PIV, HT_Y, 1), 1); ANIM.ths.push(THS);
 (function () {
   const L = [[0, 1.9, 1, 0.6], [1.9, 10.5, s => fEl(s) - 0.004, 0.6], [10.5, HT_TIP, 1, 0.1]].map(r => foilGeo(HT, stepsBy(r[0], r[1], r[3]), 0, r[2], { nF: 12 }));
-  c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Höhenflosse');
+  c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Stabilizer');
 })();
 c = comp({
-  id: 'hoehenruder', name: 'Höhenruder', cat: 'Flugsteuerung', ata: '27-30', color: 0x9ccf6a, cast: true, recv: true, anchor: [74.2, 2.4, 6.4],
-  text: 'Vier Höhenruder steuern das Nicken, je ein inneres und ein äusseres pro Seite. Jedes hat einen eigenen Stellzylinder an einem anderen der vier Hydrauliksysteme, so dass auch nach dem Ausfall von zwei Systemen genug Ruder bleibt. Die Piloten fliegen mit Steuerhörnern; die Eingabe geht über Seilzüge und Kraftsimulatoren an die Stellzylinder.',
-  facts: [['Anzahl', '4 (2 je Seite)'], ['Ansteuerung', 'Seilzüge, hydraulisch'], ['Hydraulik', 'je Ruder ein anderes der 4 Systeme']], parts: ['Inneres Höhenruder', 'Äusseres Höhenruder', 'Stellzylinder']
+  id: 'hoehenruder', name: 'Elevators', cat: 'Flight controls', ata: '27-30', color: 0x9ccf6a, cast: true, recv: true, anchor: [74.2, 2.4, 6.4],
+  text: 'Four elevators control pitch, an inboard and an outboard one per side. Each has its own actuator on a different one of the four hydraulic systems, so enough elevator remains even after two systems fail. The pilots fly with control columns; the input goes via control cables and feel units to the actuators.',
+  facts: [['Number', '4 (2 per side)'], ['Control', 'Control cables, hydraulic'], ['Hydraulics', 'each surface on a different one of the 4 systems']], parts: ['Inner elevator', 'Outer elevator', 'Actuators']
 });
 (function () {
   const m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
   const T2 = pivot(c.g, V(HT_PIV, HT_Y, -1), V(HT_PIV, HT_Y, 1), 1); ANIM.ths.push(T2);
-  [[1.95, 6.0, 'Inneres Höhenruder'], [6.04, 10.45, 'Äusseres Höhenruder']].forEach(r => {
+  [[1.95, 6.0, 'Inner elevator'], [6.04, 10.45, 'Outer elevator']].forEach(r => {
     const g = foilGeo(HT, stepsBy(r[0], r[1], 0.6), fEl, 1, { sc: 0.96, nF: 8, nose: 0.012 });
     SIDES.forEach(side => { const p = pivot(T2.inner, sideV(fv(HT, r[0], fEl(r[0]) + 0.005, 0), side), sideV(fv(HT, r[1], fEl(r[1]) + 0.005, 0), side), side); c.add(sideGeo(g, side), m, p.inner, r[2] + (side > 0 ? ' links' : ' rechts')); ANIM.elev.push(p); });
   });
 })();
 c = comp({
-  id: 'seitenleitwerk', name: 'Seitenleitwerk', short: 'Seitenflosse', cat: 'Struktur', ata: '55-30', color: 0x34508f, cast: true, recv: true, anchor: [71, 10.5, 0.4],
-  text: 'Die Seitenflosse sorgt für Richtungsstabilität und muss beim Ausfall eines äusseren Triebwerks das Giermoment auffangen. Mit 19,4 m Höhe über Grund ist die 747-8 so hoch wie ein sechsstöckiges Haus; gegenüber der 747-400 ist die Flosse nur wenig verändert.',
-  facts: [['Höhe über Boden', 'ca. 19,4 m'], ['Höhe über Rumpf', 'ca. 10 m'], ['Pfeilung', 'Vorderkante ca. 50°'], ['Ruder', 'oberes und unteres Seitenruder'], ['In der Spitze', 'VOR-Antennen']], parts: ['Seitenflosse', 'Rückenflosse', 'Spitze']
+  id: 'seitenleitwerk', name: 'Vertical tail', short: 'Fin', cat: 'Structure', ata: '55-30', color: 0x34508f, cast: true, recv: true, anchor: [71, 10.5, 0.4],
+  text: 'The fin provides directional stability and must absorb the yawing moment when an outboard engine fails. At 19.4 m above the ground the 747-8 is as tall as a six-storey building; compared with the 747-400 the fin is only slightly changed.',
+  facts: [['Height above ground', 'approx. 19.4 m'], ['Height above fuselage', 'approx. 10 m'], ['Sweep', 'Leading edge approx. 50°'], ['Ruder', 'upper and lower rudder'], ['In the tip', 'VOR antennas']], parts: ['Fin', 'Dorsal fin', 'Tip']
 });
 c.add(merge([[-0.8, 0.45, 1, 0.22], [0.45, 2.6, h => fRud(h) + 0.012, 0.2], [2.6, VT.H - 0.45, h => fRud(h) + 0.012, 0.5], [VT.H - 0.45, VT.H, 1, 0.15]].map(r => foilGeo(VT, stepsBy(r[0], r[1], r[3]), 0, r[2], { nF: 16, inv: true, uv: vtUV }))), c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 })));
 c = comp({
-  id: 'seitenruder', name: 'Seitenruder', cat: 'Flugsteuerung', ata: '27-20', color: 0x9ccf6a, cast: true, recv: true, anchor: [74.4, 7, 0.4],
-  text: 'Zwei Seitenruder übereinander steuern das Gieren, jedes mit eigenen Stellzylindern an verschiedenen Hydrauliksystemen. Zwei Gierdämpfer unterdrücken das Taumeln (Dutch Roll) und koordinieren Kurven, ein Verhältnisgeber verkleinert den Ausschlag mit steigender Fahrt.',
-  facts: [['Anzahl', '2 (oben und unten)'], ['Ansteuerung', 'Pedale, Seilzüge, hydraulisch'], ['Gierdämpfer', '2, je einer pro Ruder'], ['Begrenzer', 'abhängig von der Fahrt']], parts: ['Oberes Seitenruder', 'Unteres Seitenruder', 'Stellzylinder']
+  id: 'seitenruder', name: 'Rudder', cat: 'Flight controls', ata: '27-20', color: 0x9ccf6a, cast: true, recv: true, anchor: [74.4, 7, 0.4],
+  text: 'Two rudders, one above the other, control yaw, each with its own actuators on different hydraulic systems. Two yaw dampers suppress Dutch roll and coordinate turns; a ratio changer reduces the deflection as speed increases.',
+  facts: [['Number', '2 (top and bottom)'], ['Control', 'Pedals, control cables, hydraulic'], ['Yaw damper', '2, one per rudder'], ['Limiter', 'depends on speed']], parts: ['Upper rudder', 'Lower rudder', 'Actuators']
 });
 (function () {
   const mR = c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 }));
   RUD_H.forEach((r, i) => {
     const g = foilGeo(VT, stepsBy(r[0], r[1], 0.4), fRud, 1, { sc: 0.96, nF: 9, nose: 0.012, inv: true, uv: vtUV });
     const p = pivot(c.g, fv(VT, r[0], fRud(r[0]) + 0.005, 0), fv(VT, r[1], fRud(r[1]) + 0.005, 0), 1);
-    c.add(g, mR, p.inner, i ? 'Oberes Seitenruder' : 'Unteres Seitenruder'); ANIM.rud.push(p);
+    c.add(g, mR, p.inner, i ? 'Upper rudder' : 'Lower rudder'); ANIM.rud.push(p);
   });
 })();

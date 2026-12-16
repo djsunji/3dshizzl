@@ -298,6 +298,8 @@ dash8-400/src/build.sh
 
 fügt `dash8-400/src/js/*.js` zu `dash8-400/dash8.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
 
+Für andere Seiten schneidet `dash8-400/src/dash8-auszug.js` beim Bauen das Aussenmodell (Rumpf, Flügel, Leitwerk, Gondeln, Fahrwerk, Propeller) aus `js/01-core.js` bis `js/05-gear-prop.js` aus und liefert `window.makeDash8(THREE, renderer)` mit `root`, `byId`, `ANIM`, `W` und `foilPt` (läuft auch mit three.js r147). Seit dem 15.12.2026 fliegt die Dash 8-400 so im Reiter Sweep von `hochgeschwindigkeit/` als Flugzeug mit geradem Flügel.
+
 ### Hinweis
 
 Lehrmodell, kein offizielles Material von De Havilland Canada, Bombardier oder Pratt & Whitney Canada und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die linke Seite (Tür L1, vordere Fenster, Tür L3) ist nur nach Symmetrie und Herstellerangaben gebaut, die breitere Fensterlücke unter dem Flügel ist geschätzt. Das Modell ist im Stand 8,05 m hoch, die Herstellerangabe lautet 8,34 m; im Rollfoto von vorn liegt die Leitwerksspitze rund 0,1 m über dem Modell, der Rest dürfte von den im Stand eingefederten Federbeinen kommen.
@@ -751,7 +753,7 @@ Lernmodell, nicht für den Flugbetrieb. Werte typisch für einen A321neo mit 89 
 
 - Reiter Mach: A321neo über einer Wolkendecke mit den Druckwellen, die sie aussendet (waagrecht und senkrecht), von M 0.2 bis M 1.6 (über M 1 der Machkegel, nur als Begriff). Höhe und Temperaturabweichung einstellbar; oben rechts TAS, IAS, Aussentemperatur, Schallgeschwindigkeit. Steigflug mit 290 kt und M 0.78 und Sinkflug zurück, mit der Übergangshöhe (crossover); Diagramme Schallgeschwindigkeit über der Höhe und IAS/Mach im Steigflug
 - Reiter Shock: Flügelstück im Schnitt mit der örtlichen Machzahl als Farbe, Schalllinie, Überschallgebiet, Verdichtungsstoss oben und unten, abgelöster Strömung, Druckpfeilen und Druckpunkt. Normales oder überkritisches Profil, Machzahl, Anstellwinkel, Wirbelgeneratoren. Ansicht «Aircraft: Mach tuck» mit wanderndem Druckpunkt und Mach-Trimmung. Diagramme örtliche Machzahl entlang der Sehne und Widerstandsanstieg (Mcrit, MDD)
-- Reiter Sweep: zwei A321neo mit demselben Profil, links mit geschertem geradem Flügel, rechts mit Pfeilflügel nach Regler; M · cos Λ, Querströmung, Wollfäden im Langsamflug (gepfeilt reisst aussen zuerst ab); Pfeilung des A321neo per Knopf
+- Reiter Sweep: links Dejans Dash 8-400 mit geradem Flügel (aus dash8-400/src über `dash8-400/src/dash8-auszug.js`, Fahrwerk eingefahren, Propeller drehen), rechts der A321neo mit Pfeilflügel nach Regler (geschert), gleicher Massstab und dasselbe Profil; M · cos Λ, Querströmung, Wollfäden im Langsamflug (gepfeilt reisst aussen zuerst ab); Pfeilung des A321neo per Knopf
 - Reiter Buffet: Buffet-Grenzen als grosse Tafel mit dem A321neo (Low- und High-speed buffet, Coffin corner, FL 391, MMO 0.82); Masse, Querneigung, Schwerpunkt und eine Böe verschieben die Grenzen. Diagramm CL nötig und CL bei Buffet-Beginn
 - 21 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage
 

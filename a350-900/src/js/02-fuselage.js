@@ -26,7 +26,7 @@ const DOORS = [{ n: 1, x: 6.82, w: 1.16, h: 2.05 }, { n: 2, x: 18.86, w: 1.16, h
 DOORS.forEach(d => { d.y0 = FLOOR - 0.02; d.y1 = d.y0 + d.h; });
 /* Frachttüren: vorn und hinten rechts (Öffnung 2,40 × 1,76 m, Mitte 11,68 bzw. 47,30 m), Bulk-Tür links (0,95 × 0,76 m, Mitte 49,99 m).
    Schwellen nach den Bodenfreiheiten: 3,08 m (vorn) und 3,31 m (hinten) über Grund. */
-const CARGO = [{ x0: 10.405, x1: 12.955, y0: -2.40, y1: -0.64, side: -1, nm: 'Vordere Frachttür' }, { x0: 46.025, x1: 48.575, y0: -2.33, y1: -0.57, side: -1, nm: 'Hintere Frachttür' }, { x0: 49.515, x1: 50.465, y0: -2.30, y1: -1.50, side: 1, nm: 'Bulk-Frachttür' }];
+const CARGO = [{ x0: 10.405, x1: 12.955, y0: -2.40, y1: -0.64, side: -1, nm: 'Forward cargo door' }, { x0: 46.025, x1: 48.575, y0: -2.33, y1: -0.57, side: -1, nm: 'Aft cargo door' }, { x0: 49.515, x1: 50.465, y0: -2.30, y1: -1.50, side: 1, nm: 'Bulk cargo door' }];
 /* Kabinenfenster: Teilung 0,635 m (25 Zoll), rund 0,29 × 0,46 m; Gruppen in der Airbus-Seitenansicht ausgemessen. [x des ersten Fensters, Anzahl] */
 const WIN = { y0: FLOOR + 0.82, y1: FLOOR + 1.28, w: 0.29 }, WINX = [];
 [[8.34, 13], [20.41, 27], [39.51, 19]].forEach(g => { for (let i = 0; i < g[1]; i++) WINX.push(g[0] + i * 0.635); });
@@ -38,7 +38,7 @@ const WIN = { y0: FLOOR + 0.82, y1: FLOOR + 1.28, w: 0.29 }, WINX = [];
    schwarze Maske, die dafür nicht benutzt wird, liegt dann auf 1 bis 5 cm auf dem Rendering (fit3/rpose10.py, resid.py, darkcmp.py).
    Die Seitenansicht der Airbus-Zeichnung ist hier schematisch (Seitenfenster rund 10 cm zu weit hinten). Pfosten zwischen den
    Seitenfenstern 7 cm wie im Rendering. Punkte (x, Umfangswinkel t), t = PI/2 oben, 0 links. Werkzeuge fit3/ (sidewin.py, rpose10.py). */
-const CW_N = ["Frontscheibe", "Seitenfenster", "Hinteres Seitenfenster"];
+const CW_N = ["Windshield", "Side window", "Aft side window"];
 const CW_PTS = [
   [[2.669,1.0965],[2.661,1.1174],[2.644,1.1396],[2.625,1.1619],[2.603,1.1843],[2.581,1.2070],[2.558,1.2300],[2.536,1.2534],[2.515,1.2772],[2.495,1.3014],[2.476,1.3259],[2.458,1.3506],[2.441,1.3758],[2.424,1.4011],[2.407,1.4268],[2.388,1.4530],[2.363,1.4783],[2.334,1.4976],[2.301,1.5099],[2.269,1.5150],[2.238,1.5172],[2.209,1.5177],[2.180,1.5177],[2.152,1.5177],[2.123,1.5176],[2.094,1.5173],[2.066,1.5169],[2.037,1.5162],[2.009,1.5155],[1.981,1.5141],[1.954,1.5111],[1.928,1.5062],[1.907,1.4966],[1.891,1.4822],[1.884,1.4612],[1.883,1.4369],[1.887,1.4098],[1.894,1.3817],[1.905,1.3527],[1.919,1.3232],[1.936,1.2938],[1.955,1.2644],[1.975,1.2351],[1.997,1.2063],[2.020,1.1779],[2.044,1.1497],[2.069,1.1221],[2.094,1.0953],[2.121,1.0690],[2.148,1.0428],[2.176,1.0177],[2.204,0.9932],[2.232,0.9694],[2.261,0.9462],[2.291,0.9250],[2.325,0.9090],[2.356,0.9027],[2.386,0.9055],[2.411,0.9147],[2.435,0.9250],[2.458,0.9361],[2.480,0.9473],[2.502,0.9589],[2.523,0.9709],[2.544,0.9830],[2.565,0.9953],[2.585,1.0079],[2.604,1.0207],[2.623,1.0338],[2.641,1.0471],[2.657,1.0615],[2.669,1.0776]],
   [[2.748,1.0057],[2.716,0.9950],[2.687,0.9805],[2.662,0.9643],[2.637,0.9474],[2.614,0.9301],[2.590,0.9126],[2.567,0.8951],[2.544,0.8772],[2.523,0.8586],[2.506,0.8388],[2.495,0.8184],[2.490,0.7982],[2.490,0.7787],[2.496,0.7606],[2.507,0.7442],[2.521,0.7292],[2.538,0.7154],[2.556,0.7023],[2.574,0.6895],[2.592,0.6770],[2.610,0.6646],[2.629,0.6524],[2.648,0.6406],[2.667,0.6291],[2.687,0.6179],[2.707,0.6069],[2.727,0.5961],[2.747,0.5853],[2.767,0.5748],[2.788,0.5646],[2.810,0.5549],[2.832,0.5455],[2.853,0.5362],[2.875,0.5271],[2.899,0.5187],[2.924,0.5120],[2.954,0.5092],[2.988,0.5156],[3.007,0.5321],[3.013,0.5494],[3.015,0.5664],[3.016,0.5831],[3.014,0.5996],[3.011,0.6158],[3.008,0.6322],[3.007,0.6489],[3.007,0.6659],[3.008,0.6831],[3.009,0.7004],[3.011,0.7177],[3.013,0.7352],[3.018,0.7530],[3.025,0.7709],[3.032,0.7888],[3.038,0.8067],[3.042,0.8246],[3.045,0.8425],[3.045,0.8601],[3.041,0.8772],[3.032,0.8935],[3.020,0.9090],[3.006,0.9237],[2.989,0.9377],[2.970,0.9509],[2.949,0.9633],[2.926,0.9749],[2.902,0.9854],[2.875,0.9945],[2.846,1.0021],[2.815,1.0076],[2.782,1.0097]],
@@ -51,7 +51,7 @@ const s3 = (x, t, off) => { const p = fpt(x, t, off); return V(p[0], p[1], p[2])
 const smoothLoop = (P, k) => { const n = P.length, out = []; for (let i = 0; i < n; i++) { const a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n], d = P[(i + 2) % n];
   for (let j = 0; j < k; j++) { const u = j / k, u2 = u * u, u3 = u2 * u; out.push([0, 1].map(m => 0.5 * (2 * b[m] + (c[m] - a[m]) * u + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * u2 + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * u3))); } } return out; };
 const ptsOutline = (n, P0) => { const P = smoothLoop(P0, 3); return { n, P, c: P.reduce((m, p) => [m[0] + p[0] / P.length, m[1] + p[1] / P.length], [0, 0]) }; };
-const CWIN = CW_PTS.map((P, i) => ptsOutline(CW_N[i], P)), CMASK = ptsOutline('Maske', MASK_PTS);
+const CWIN = CW_PTS.map((P, i) => ptsOutline(CW_N[i], P)), CMASK = ptsOutline('Mask', MASK_PTS);
 const NLG_BAY = { x0: 3.30, x1: 6.25, hz: 0.55 }, MLG_BAY = { x0: GEARX.main - 2.4, x1: GEARX.main + 2.4 };
 
 /* Hauttextur für einen Rumpfabschnitt xa..xb: Farbe und Ausschnitte (Alpha). Der Bug bekommt eine eigene, feinere Textur. */
@@ -135,10 +135,10 @@ const TYPE = decal([['A350-900', LIV.navy, '700']], 43.6, FLOOR + 1.54, 0.42);
 
 let c;
 c = comp({
-  id: 'rumpf', name: 'Rumpfhaut', short: 'Rumpf', cat: 'Struktur', ata: '53', color: 0xf0f2f4, clip: true, cast: true, recv: true, anchor: [20, 3.1, 1.0],
-  text: 'Der Rumpf der A350 besteht zu einem grossen Teil aus kohlefaserverstärktem Kunststoff (CFK): Jede Rumpfsektion setzt sich aus vier grossen CFK-Schalen zusammen, die auf CFK-Spanten genietet sind. Der Werkstoff ermüdet kaum und korrodiert nicht; darum darf die Kabine auf 6000 ft Druckhöhe gehalten werden und die Luft feuchter sein. Insgesamt besteht das Flugzeug zu 53 % aus Verbundwerkstoffen.',
-  facts: [['Gesamtlänge', '66,80 m (Rumpf allein 65,26 m)'], ['Rumpfbreite', '5,96 m'], ['Rumpfhöhe', '6,09 m'], ['Kabinenbreite', '5,61 m'], ['Werkstoff', 'CFK-Schalen auf CFK-Spanten, Böden aus Aluminium-Lithium']],
-  parts: ['Aussenhaut', 'Kabinenfenster', 'Cockpitscheiben', 'Heckkonus', 'Innenseite']
+  id: 'rumpf', name: 'Fuselage skin', short: 'Fuselage', cat: 'Structure', ata: '53', color: 0xf0f2f4, clip: true, cast: true, recv: true, anchor: [20, 3.1, 1.0],
+  text: 'The A350 fuselage is largely made of carbon fibre reinforced plastic (CFRP): each fuselage section consists of four large CFRP panels riveted onto CFRP frames. The material hardly fatigues and does not corrode; that is why the cabin may be kept at a 6,000 ft pressure altitude and the air may be more humid. Overall the aircraft is 53 % composite.',
+  facts: [['Overall length', '66.80 m (fuselage alone 65.26 m)'], ['Fuselage width', '5.96 m'], ['Fuselage height', '6.09 m'], ['Cabin width', '5.61 m'], ['Material', 'CFRP panels on CFRP frames, floors of aluminium-lithium']],
+  parts: ['Outer skin', 'Cabin windows', 'Cockpit windows', 'Tail cone', 'Inside']
 });
 (function () {
   const mI = c.m(0xdcd8cf, { metal: 0, rough: 0.85, side: T.BackSide, glow: 0xdcd8cf, gi: 0.22 }); mI.userData.noHi = true;
@@ -147,16 +147,16 @@ c = comp({
   mIN.alphaMap = SKIN_N.aTex; mIM.alphaMap = SKIN.aTex; mIN.alphaTest = mIM.alphaTest = 0.5;
   const gN = gridGeo(uniq(stepsBy(1.10, 4.2, 0.05).concat(stepsBy(4.2, XN, 0.2))), TS, (xx, t) => fpt(xx, t), { uv: noseUV, nrm: fnrm });
   const gM = gridGeo(uniq(stepsBy(XN, 56.8, 0.8).concat(stepsBy(56.8, LEN, 0.3))), TS, (xx, t) => fpt(xx, t), { uv: skinUV, nrm: fnrm });
-  c.add(gN, mN, null, 'Aussenhaut Bugsektion'); c.add(gN, mIN, null, 'Innenseite der Haut', { cast: false, recv: false });
-  c.add(gM, mM, null, 'Aussenhaut'); c.add(gM, mIM, null, 'Innenseite der Haut', { cast: false, recv: false });
+  c.add(gN, mN, null, 'Outer skin, nose section'); c.add(gN, mIN, null, 'Inside of the skin', { cast: false, recv: false });
+  c.add(gM, mM, null, 'Outer skin'); c.add(gM, mIM, null, 'Inside of the skin', { cast: false, recv: false });
   /* Heckkonus: endet im runden Auslass der APU */
-  { const S = sec(LEN); c.add(gridGeo([0, 0.25, 0.6, 1], TS, (k, t) => { const p = fpt(LEN, t), f = 1 - [0, 0.06, 0.12, 1][[0, 0.25, 0.6, 1].indexOf(k)]; return [LEN + [0, 0.01, 0.0, -0.25][[0, 0.25, 0.6, 1].indexOf(k)], S.yc + (p[1] - S.yc) * f, p[2] * f]; }), c.m(0x3a3f45, { metal: 0.6, rough: 0.45, side: T.DoubleSide }), null, 'APU-Auslass'); }
+  { const S = sec(LEN); c.add(gridGeo([0, 0.25, 0.6, 1], TS, (k, t) => { const p = fpt(LEN, t), f = 1 - [0, 0.06, 0.12, 1][[0, 0.25, 0.6, 1].indexOf(k)]; return [LEN + [0, 0.01, 0.0, -0.25][[0, 0.25, 0.6, 1].indexOf(k)], S.yc + (p[1] - S.yc) * f, p[2] * f]; }), c.m(0x3a3f45, { metal: 0.6, rough: 0.45, side: T.DoubleSide }), null, 'APU exhaust'); }
   [TITLE, TYPE].forEach((D, k) => {
     const xs = stepsBy(D.x0, D.x1, 0.1), xm = (D.x0 + D.x1) / 2, m = c.m(0xffffff, { map: D.tex, metal: 0, rough: 0.6, side: T.FrontSide, env: 0.3 });
     m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -4; m.polygonOffsetUnits = -4;
     SIDES.forEach(side => {
       const ts = range(tOf(xm, D.yL, side), tOf(xm, D.yT, side), 24);
-      c.add(gridGeo(xs, ts, (xx, t) => fpt(xx, t, 0.006), { flip: side < 0, uv: (xx, t) => { const u = (xx - D.x0) / (D.x1 - D.x0); return [side > 0 ? u : 1 - u, (fpt(xx, t)[1] - D.yL) / (D.yT - D.yL)]; } }), m, null, k ? 'Typenbezeichnung A350-900' : 'Schriftzug ATPLReady', { cast: false });
+      c.add(gridGeo(xs, ts, (xx, t) => fpt(xx, t, 0.006), { flip: side < 0, uv: (xx, t) => { const u = (xx - D.x0) / (D.x1 - D.x0); return [side > 0 ? u : 1 - u, (fpt(xx, t)[1] - D.yL) / (D.yT - D.yL)]; } }), m, null, k ? 'Type designation A350-900' : 'ATPLReady lettering', { cast: false });
     });
   });
   /* Scheiben: aussen dunkel spiegelnd, innen fast klar. Kabinenfenster als kleine Felder hinter den Ausschnitten */
@@ -178,11 +178,11 @@ c = comp({
     GC.push(gridGeo(idx, [0, 0.3, 0.6, 0.85, 1.02], (i, k) => at(i, Math.max(k, 0.001), -0.008), { flip: side > 0 }));
   }));
   const gCab = merge(G), gCk = merge(GC);
-  c.add(gCab, mG1, null, 'Kabinenfenster', { cast: false, recv: false }); c.add(gCab, mG2, null, 'Kabinenfenster', { cast: false, recv: false });
+  c.add(gCab, mG1, null, 'Cabin windows', { cast: false, recv: false }); c.add(gCab, mG2, null, 'Cabin windows', { cast: false, recv: false });
   /* Cockpitglas dunkler und stärker spiegelnd als die Kabinenfenster (Airbus-Bilder: dunkles, blaugraues Glas) */
   const mGC = c.m(0x0c1520, { metal: 0.9, rough: 0.04, op: 0.92, side: T.FrontSide }); mGC.envMapIntensity = 1.9; FUS.glass.push(mGC);
-  c.add(gCk, mGC, null, 'Cockpitscheiben', { cast: false, recv: false }); c.add(gCk, mG2, null, 'Cockpitscheiben', { cast: false, recv: false });
-  c.add(merge(FR), c.m(0x59616b, { metal: 0.5, rough: 0.35, side: T.DoubleSide }), null, 'Fensterrahmen Cockpit', { cast: false });
+  c.add(gCk, mGC, null, 'Cockpit windows', { cast: false, recv: false }); c.add(gCk, mG2, null, 'Cockpit windows', { cast: false, recv: false });
+  c.add(merge(FR), c.m(0x59616b, { metal: 0.5, rough: 0.35, side: T.DoubleSide }), null, 'Cockpit window frames', { cast: false });
   /* Scheibenwischer: in Ruhe senkrecht am Mittelpfosten geparkt (Airbus-Rendering), Drehpunkt unten neben dem Pfosten */
   const wip = [], WS = CWIN[0].P.map(p => fpt(p[0], p[1], 0)).filter(q => q[2] < 0.18);
   const wLo = WS.reduce((a, b) => b[1] < a[1] ? b : a), wHi = WS.reduce((a, b) => b[1] > a[1] ? b : a);
@@ -190,27 +190,27 @@ c = comp({
     const P = [0.10, 0.30, 0.55, 0.84].map(u => { const x = lerp(wLo[0], wHi[0], u); return s3(x, tOfZ(x, 0.115 * side, true), 0.03); });
     wip.push(rod(P[0], P[1], 0.012, 6), rod(P[1], P[3], 0.007, 5), rod(P[1].clone().add(V(0, 0, 0.014 * side)), P[3].clone().add(V(0, 0, 0.014 * side)), 0.009, 5), sph(0.026, P[0].x, P[0].y, P[0].z));
   });
-  c.add(merge(wip), c.m(0x1b1f24, { metal: 0.4, rough: 0.5 }), null, 'Scheibenwischer', { cast: false });
+  c.add(merge(wip), c.m(0x1b1f24, { metal: 0.4, rough: 0.5 }), null, 'Windshield wipers', { cast: false });
 })();
 
 c = comp({
-  id: 'radom', name: 'Radom', short: 'Radom', cat: 'Avionik und Licht', ata: '53', color: 0xd9dde2, cast: true, anchor: [0.5, 0.1, 0.7],
-  text: 'Die Nasenkappe aus Verbundwerkstoff ist für Radarwellen durchlässig. Dahinter dreht sich die Antenne des Wetterradars; darunter sitzt der Gleitwegempfänger. Das Radom klappt zur Wartung nach oben auf.',
-  facts: [['Werkstoff', 'Glasfaser-Sandwich'], ['Dahinter', 'Wetterradar mit Windscherungswarnung, Gleitweg-Antennen']],
-  parts: ['Radom', 'Wetterradar-Antenne']
+  id: 'radom', name: 'Radome', short: 'Radome', cat: 'Avionics and lights', ata: '53', color: 0xd9dde2, cast: true, anchor: [0.5, 0.1, 0.7],
+  text: 'The composite nose cap is transparent to radar waves. Behind it the weather radar antenna turns; below it sits the glide slope receiver. The radome swings up for maintenance.',
+  facts: [['Material', 'Glass-fibre sandwich'], ['Behind it', 'Weather radar with windshear warning, glide slope antennas']],
+  parts: ['Radome', 'Weather radar antenna']
 });
 (function () {
   const xs = uniq([1e-6, 0.0003, 0.001, 0.003, 0.006, 0.01, 0.02, 0.035, 0.06, 0.08].concat(stepsBy(0.1, 1.10, 0.04)));   // endet genau am ersten Ring der Bugsektion
-  c.add(gridGeo(xs, TS, (xx, t) => fpt(xx, t), { nrm: fnrm }), c.m(0xf6f7f8, paint()), null, 'Radom');
+  c.add(gridGeo(xs, TS, (xx, t) => fpt(xx, t), { nrm: fnrm }), c.m(0xf6f7f8, paint()), null, 'Radome');
 })();
 const RADAR = new T.Group(); RADAR.position.set(1.12, -1.20, 0); byId.radom.g.add(RADAR);
 RADAR.add(new T.Mesh(merge([cyl(0.34, 0.34, 0.05, 'x', 0, 0, 0, 30), cyl(0.05, 0.05, 0.30, 'x', 0.18, 0, 0, 10)]), byId.radom.m(0x7f8a95, { metal: 0.6, rough: 0.4 })));
 
 c = comp({
-  id: 'tueren', name: 'Türen', short: 'Türen', cat: 'Kabine und Fracht', ata: '52', color: 0xe2e6ea, cast: true, anchor: [18.86, 0.6, 3.1],
-  text: 'Die A350-900 hat je Seite vier grosse Türen vom Typ A. Es sind Stopfentüren: Der Kabinendruck presst sie in den Rahmen. Zum Öffnen hebt sich die Tür, schwenkt an einem Arm nach aussen und legt sich nach vorn an den Rumpf; ein Hilfsantrieb öffnet sie im Notfall selbsttätig und die Notrutsche bläst sich auf. Rechts unten liegen die grossen Frachttüren für den vorderen und hinteren Frachtraum, links hinten die kleine Tür zum Bulk-Frachtraum.',
-  facts: [['Türen', 'Typ A, Rahmen 1,26 × 2,16 m, je Seite 4'], ['Türschwelle', '5,0 bis 5,3 m über Grund'], ['Frachttür vorn', 'Öffnung 2,40 × 1,76 m, rechts'], ['Frachttür hinten', 'Öffnung 2,40 × 1,75 m, rechts'], ['Bulk-Tür', '0,95 × 0,76 m, links'], ['Notrutschen', 'in jeder Tür, doppelspurig']],
-  parts: ['Kabinentüren 1–4', 'Frachttüren', 'Notrutschenpakete']
+  id: 'tueren', name: 'Doors', short: 'Doors', cat: 'Cabin and cargo', ata: '52', color: 0xe2e6ea, cast: true, anchor: [18.86, 0.6, 3.1],
+  text: 'The A350-900 has four large type A doors on each side. They are plug doors: cabin pressure presses them into the frame. To open, the door lifts, swings outwards on an arm and folds forward against the fuselage; in an emergency an assist actuator opens it automatically and the escape slide inflates. Low on the right are the large cargo doors for the forward and aft holds, at the rear left the small door to the bulk hold.',
+  facts: [['Doors', 'Type A, frame 1.26 × 2.16 m, 4 per side'], ['Door sill', '5.0 to 5.3 m above ground'], ['Forward cargo door', 'Opening 2.40 × 1.76 m, right'], ['Aft cargo door', 'Opening 2.40 × 1.75 m, right'], ['Bulk door', '0.95 × 0.76 m, left'], ['Escape slides', 'in every door, dual lane']],
+  parts: ['Cabin doors 1–4', 'Cargo doors', 'Escape slide packs']
 });
 const ANIM = { doors: [], cargo: [], slats: [], kru: [], flaps: [], flaperon: [], ail: [], spoil: [], elev: [], ths: [], rud: [], fold: [] };
 (function () {
@@ -220,7 +220,7 @@ const ANIM = { doors: [], cargo: [], slats: [], kru: [], flaps: [], flaperon: []
     /* Der Ausschnitt in der Haut liegt zwischen zwei Höhen; im verjüngten Heck gehört dazu an jeder Stelle ein anderer Umfangswinkel */
     const xs = range(d.x - d.w / 2, d.x + d.w / 2, 6), tt = (xx, v) => lerp(tOf(xx, d.y0, side), tOf(xx, d.y1, side), v), UV = d.x < XN ? noseUV : skinUV;
     const geo = gridGeo(xs, range(0, 1, 14), (xx, v) => fpt(xx, tt(xx, v), 0.004), { flip: side < 0, uv: (xx, v) => UV(xx, tt(xx, v)) });
-    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Tür ' + d.n + (side > 0 ? ' links' : ' rechts')); c.add(geo, mIn, g, 'Tür ' + d.n);
+    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Door ' + d.n + (side > 0 ? ' links' : ' rechts')); c.add(geo, mIn, g, 'Door ' + d.n);
     ANIM.doors.push({ g, w: d.w, side });
   }));
   const mC = FUS.doorMat[1];   // Frachttüren tragen die Hauttextur: Band und dunkler Bauch laufen über sie hinweg
@@ -234,10 +234,10 @@ const ANIM = { doors: [], cargo: [], slats: [], kru: [], flaps: [], flaperon: []
 })();
 
 c = comp({
-  id: 'verkleidung', name: 'Flügel-Rumpf-Verkleidung', short: 'Verkleidung', cat: 'Struktur', ata: '53', color: 0xdfe3e7, cast: true, recv: true, clip: true, anchor: [31, -3.3, 2.6],
-  text: 'Die grosse Bauchverkleidung (Belly Fairing) glättet den Übergang zwischen Flügel und Rumpf. Darunter liegen der Mittelflügelkasten, die Fahrwerksschächte, die Klimaaggregate (Packs) und viele Leitungen. Sie besteht aus leichten Verbund-Paneelen und trägt keine Lasten.',
-  facts: [['Länge', 'ca. 22 m (x 20,5 bis 42,5 m)'], ['Werkstoff', 'Verbund-Sandwich'], ['Darunter', 'Mittelflügelkasten, Hauptfahrwerksschacht, Packs']],
-  parts: ['Bauchverkleidung', 'Wartungsklappen']
+  id: 'verkleidung', name: 'Wing-to-body fairing', short: 'Fairing', cat: 'Structure', ata: '53', color: 0xdfe3e7, cast: true, recv: true, clip: true, anchor: [31, -3.3, 2.6],
+  text: 'The large belly fairing smooths the junction between wing and fuselage. Below it lie the centre wing box, the gear bays, the air conditioning packs and many lines. It is made of light composite panels and carries no loads.',
+  facts: [['Length', 'approx. 22 m (x 20.5 to 42.5 m)'], ['Material', 'Composite sandwich'], ['Below it', 'Centre wing box, main gear bay, packs']],
+  parts: ['Belly fairing', 'Access panels']
 });
 (function () {
   /* Umriss aus der Airbus-Seitenansicht und Draufsicht: Bauch bis 0,6 m unter dem Rumpf, hinten läuft die Verkleidung in den Rumpf aus */
@@ -246,5 +246,5 @@ c = comp({
   const wd = pchip([[20.5, 2.2], [22, 2.8], [24, 3.2], [27, 3.4], [36, 3.4], [39, 3.2], [41, 2.7], [42.5, 2.0]]);
   const secs = stepsBy(20.5, 42.5, 0.35).map(x => ({ x, y0: yb(x), y1: yt(x), w: wd(x) }));
   const g = loft(secs, 2.4, 48);
-  c.add(g, c.m(NIGHT, paint()), null, 'Bauchverkleidung');
+  c.add(g, c.m(NIGHT, paint()), null, 'Belly fairing');
 })();

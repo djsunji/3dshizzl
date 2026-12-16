@@ -10,10 +10,10 @@ const CFL = FLOOR;
 const CKX = -0.40, CKY = -0.22;
 const hW = (x, y, i) => halfW(x + CKX, y + CKY, i), yZ = (x, z) => yOfZ(x + CKX, z, true) - CKY;
 c = comp({
-  id: 'cockpit', name: 'Cockpit', cat: 'Kabine und Fracht', ata: '31', color: 0x5b6b7c, clip: true, cast: true, recv: true, anchor: [2.05, 0.7, 0.8],
-  text: 'Ein klassisches Cockpit der 1960er-Jahre: Rundinstrumente statt Bildschirmen, Steuerhörner mit Seilzügen statt Sidesticks. Vor jedem Piloten liegt das «T» aus Fahrtmesser, künstlichem Horizont (ADI), Höhenmesser und darunter dem Kurskreisel (HSI); dazu Variometer und Funkkompass (RMI). In der Mitte stehen die Triebwerksinstrumente: Druckverhältnis EPR (die Schubgrösse beim JT8D), N1, Abgastemperatur EGT, N2 und Kraftstofffluss, daneben Klappenanzeige und Fahrwerkshebel. Auf dem Sockel liegen Schub- und Umkehrhebel, Klappen- und Speed-Brake-Hebel und die grossen Trimmräder, die sich beim Trimmen sichtbar drehen. Viele frühe -200 hatten noch einen dritten Sitz für den Flugingenieur; im Zwei-Mann-Cockpit übernimmt das Überkopfpaneel seine Schalter.',
-  facts: [['Besatzung', '2 Piloten (frühe Betreiber: plus Flugingenieur)'], ['Anzeigen', 'Rundinstrumente, elektromechanisch'], ['Steuerung', 'Steuerhörner, Seilzüge, hydraulische Kraftsteuereinheiten'], ['Autopilot', 'Sperry SP-77 bzw. SP-177'], ['Navigation', '2 VOR/ILS, ADF, DME; später INS oder Doppler']],
-  parts: ['Instrumentenbrett', 'Rundinstrumente', 'Blendschutz mit Autopilot', 'Mittelsockel', 'Schubhebel', 'Trimmräder', 'Steuerhörner', 'Überkopfpaneel', 'Pilotensitze']
+  id: 'cockpit', name: 'Cockpit', cat: 'Cabin and cargo', ata: '31', color: 0x5b6b7c, clip: true, cast: true, recv: true, anchor: [2.05, 0.7, 0.8],
+  text: 'A classic 1960s cockpit: round dials instead of screens, control columns with cables instead of sidesticks. In front of each pilot is the "T" of airspeed indicator, attitude indicator (ADI), altimeter and below them the heading indicator (HSI); plus vertical speed indicator and radio magnetic indicator (RMI). In the middle are the engine instruments: engine pressure ratio EPR (the thrust parameter on the JT8D), N1, exhaust gas temperature EGT, N2 and fuel flow, next to them the flap indicator and gear lever. On the pedestal are the thrust and reverse levers, flap and speed brake levers and the large trim wheels, which visibly turn when trimming. Many early -200s still had a third seat for the flight engineer; in the two-crew cockpit the overhead panel takes over his switches.',
+  facts: [['Crew', '2 pilots (early operators: plus flight engineer)'], ['Displays', 'Round dials, electromechanical'], ['Controls', 'Control columns, cables, hydraulic power control units'], ['Autopilot', 'Sperry SP-77 or SP-177'], ['Navigation', '2 VOR/ILS, ADF, DME; later INS or Doppler']],
+  parts: ['Instrument panel', 'Round dials', 'Glareshield with autopilot', 'Centre pedestal', 'Thrust levers', 'Trim wheels', 'Control columns', 'Overhead panel', 'Pilot seats']
 });
 const CKM = {
   S: c.m(0x4d5a52, { metal: 0.1, rough: 0.7 }), SD: c.m(0x3a443f, { metal: 0.1, rough: 0.75 }), G: c.m(0x1e2124, { metal: 0.05, rough: 0.88 }),
@@ -139,10 +139,10 @@ const APC = ckCanvas(700, 90, LOW ? 1.4 : 2.0);
   const S = [], SD = [], G = [], BK = [], ME = [];
   const quad = (a, b, c3, d) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([a, b, c3, a, c3, d].flatMap(p => [p.x, p.y, p.z]), 3)); g.computeVertexNormals(); return g; };
   /* Teppichboden */
-  c.add(gridGeo(stepsBy(2.0, 3.3, 0.1), range(-1, 1, 10), (x, u) => [x, CFL + 0.003, u * hW(x, CFL, 0.07)], { flip: true }), c.m(0x2b323a, { metal: 0, rough: 0.96 }), null, 'Cockpitboden');
+  c.add(gridGeo(stepsBy(2.0, 3.3, 0.1), range(-1, 1, 10), (x, u) => [x, CFL + 0.003, u * hW(x, CFL, 0.07)], { flip: true }), c.m(0x2b323a, { metal: 0, rough: 0.96 }), null, 'Cockpit floor');
   /* Instrumentenbrett: leicht nach hinten geneigt, Textur in mm */
   const mipG = gridGeo([0, 1], range(0, 1, 8), (u, v) => { const x = lerp(MIP_X0, MIP_X1, v), y = lerp(MIP_Y0, MIP_Y1, v); return [x, y, lerp(1, -1, u) * Math.min(MIP_Z, hW(x, y, 0.05))]; }, { uv: (u, v) => [u, 1 - v], flip: true });
-  const mipM = c.add(mipG, c.m(0xffffff, { map: MIPC.t, metal: 0, rough: 0.55, glow: 0xffffff, gi: 0.08 }), null, 'Instrumentenbrett mit Rundinstrumenten');
+  const mipM = c.add(mipG, c.m(0xffffff, { map: MIPC.t, metal: 0, rough: 0.55, glow: 0xffffff, gi: 0.08 }), null, 'Instrument panel with round dials');
   mipM.material.emissiveMap = MIPC.t;
   /* Rahmen und Fussraum unter dem Brett */
   SD.push(gridGeo(range(CFL, MIP_Y1, 3), range(-1, 1, 10), (y, u) => [MIP_X1 + 0.02, y, u * Math.min(MIP_Z, hW(MIP_X1, y, 0.06))]));
@@ -150,14 +150,14 @@ const APC = ckCanvas(700, 90, LOW ? 1.4 : 2.0);
   { const B0 = cwPt(CWIN[0][0], 1), B1 = cwPt(CWIN[0][1], 1), zB = Math.min(1.0, hW(2.36, 0.72, 0.05));
     G.push(gridGeo(range(-1, 1, 16), range(0, 1, 6), (u, f) => { const a = Math.abs(u), fx = lerp(B0.x, B1.x, a) - CKX - 0.005, fy = lerp(B0.y, B1.y, a) - CKY + 0.004, fz = lerp(B0.z, B1.z, a) * 0.97, x = lerp(2.36, fx, f), y = lerp(0.72, fy, f), z = Math.sign(u) * Math.min(lerp(a * zB, fz, f), hW(x, y, 0.02)); return [x, y, z]; })); }
   G.push(gridGeo(range(-1, 1, 16), [0, 1], (u, f) => [lerp(2.36, 2.38, f), lerp(0.72, 0.68, f), u * Math.min(0.95, hW(2.36, 0.72, 0.05))]));
-  c.add(gridGeo([0, 1], [0, 1], (u, v) => [2.355 + 0.004 * v, lerp(0.735, 0.685, v), lerp(0.36, -0.36, u)], { uv: (u, v) => [u, 1 - v], flip: true }), c.m(0xffffff, { map: APC.t, metal: 0, rough: 0.6 }), null, 'Autopilot-Bedienfeld');
+  c.add(gridGeo([0, 1], [0, 1], (u, v) => [2.355 + 0.004 * v, lerp(0.735, 0.685, v), lerp(0.36, -0.36, u)], { uv: (u, v) => [u, 1 - v], flip: true }), c.m(0xffffff, { map: APC.t, metal: 0, rough: 0.6 }), null, 'Autopilot control panel');
   /* Mittelsockel */
   const PZ = 0.21, PX0 = 2.47, PX1 = 3.35, PY0 = 0.02, PY1 = 0.16;
   SIDES.forEach(sd => S.push(gridGeo([0, 1], [0, 1], (u, v) => [lerp(PX0, PX1, u), lerp(CFL, u < 0.5 ? PY1 : PY0, v), PZ * sd])));
-  c.add(gridGeo([0, 1], [0, 1], (u, v) => [lerp(PX1, PX0, v) , lerp(PY0, PY1, sstep(0, 0.35, v)) + 0.001, lerp(PZ, -PZ, u)], { uv: (u, v) => [u, v], flip: true }), c.m(0xffffff, { map: PEDC.t, metal: 0, rough: 0.6 }), null, 'Mittelsockel mit Funkgeräten');
+  c.add(gridGeo([0, 1], [0, 1], (u, v) => [lerp(PX1, PX0, v) , lerp(PY0, PY1, sstep(0, 0.35, v)) + 0.001, lerp(PZ, -PZ, u)], { uv: (u, v) => [u, v], flip: true }), c.m(0xffffff, { map: PEDC.t, metal: 0, rough: 0.6 }), null, 'Centre pedestal with radios');
   /* Überkopfpaneel */
   const OX0 = 2.88, OX1 = 3.62, OY0 = yZ(OX0, 0.42) - 0.10, OY1 = yZ(OX1, 0.42) - 0.10;
-  c.add(gridGeo([0, 1], [0, 1], (u, v) => [lerp(OX0, OX1, v), lerp(OY0, OY1, v), lerp(0.42, -0.42, u)], { uv: (u, v) => [u, 1 - v] }), c.m(0xffffff, { map: OVHC.t, metal: 0, rough: 0.6 }), null, 'Überkopfpaneel');
+  c.add(gridGeo([0, 1], [0, 1], (u, v) => [lerp(OX0, OX1, v), lerp(OY0, OY1, v), lerp(0.42, -0.42, u)], { uv: (u, v) => [u, 1 - v] }), c.m(0xffffff, { map: OVHC.t, metal: 0, rough: 0.6 }), null, 'Overhead panel');
   SIDES.forEach(sd => S.push(gridGeo([0, 1], [0, 1], (u, v) => [lerp(OX0, OX1, u), lerp(lerp(OY0, OY1, u) - 0.002, yZ(lerp(OX0, OX1, u), 0.42), v), 0.42 * sd])));
   /* Schubhebel mit Umkehrhebeln, Speed-Brake- und Klappenhebel */
   const thrPiv = V(2.95, PY1 - 0.02, 0);
@@ -191,14 +191,14 @@ const APC = ckCanvas(700, 90, LOW ? 1.4 : 2.0);
     /* Sitze */
     const st = [rbox(0.5, 0.12, 0.5, 0.05, 3.1, CFL + 0.48, z), rbox(0.12, 0.8, 0.5, 0.05, 3.35, CFL + 0.95, z, { rz: -0.18 }), rbox(0.1, 0.18, 0.3, 0.04, 3.42, CFL + 1.42, z, { rz: -0.18 }), box(0.3, 0.4, 0.3, 3.1, CFL + 0.22, z)];
     SIDES.forEach(q => st.push(rbox(0.34, 0.05, 0.06, 0.02, 3.12, CFL + 0.72, z + q * 0.26)));
-    S.push(merge(st.slice(3))); c.add(merge(st.slice(0, 3)), c.m(0x2a3440, { metal: 0, rough: 0.9 }), null, 'Pilotensitze');
+    S.push(merge(st.slice(3))); c.add(merge(st.slice(0, 3)), c.m(0x2a3440, { metal: 0, rough: 0.9 }), null, 'Pilot seats');
   });
   /* Handrad der Bugradlenkung links */
   BK.push(cyl(0.07, 0.07, 0.02, 'y', 2.72, 0.12, 0.92, 20), cyl(0.012, 0.012, 0.05, 'y', 2.72, 0.15, 0.97, 8));
   /* Rückwand hinter dem Cockpit mit Tür */
   SD.push(gridGeo(range(-1, 1, 12), [0, 1], (u, v) => { const y = lerp(CFL, yZ(3.32, Math.abs(u) * 1.6) - 0.05, v); return [3.32, y, u * Math.min(hW(3.32, y, 0.07), 1.6)]; }));
-  c.add(merge(S), CKM.S, null, 'Sockel, Säulen, Paneelkästen'); c.add(merge(SD), CKM.SD, null, 'Fussraum und Rückwand'); c.add(merge(G), CKM.G, null, 'Blendschutz');
-  c.add(merge(BK), CKM.BLK, null, 'Bugradlenkung (Tiller)');
+  c.add(merge(S), CKM.S, null, 'Pedestal, columns, panel boxes'); c.add(merge(SD), CKM.SD, null, 'Footwell and rear wall'); c.add(merge(G), CKM.G, null, 'Glareshield');
+  c.add(merge(BK), CKM.BLK, null, 'Nose wheel steering (tiller)');
   const L = new T.PointLight(0xfff0dc, 0.85, 3.0, 2); L.position.set(2.95 + CKX, 1.1 + CKY, 0); scene.add(L); COCKPIT.light = L;
 })();
 
@@ -230,7 +230,7 @@ function occCompile(sh) {
 function occPatch(m) { if (m && m.isMeshStandardMaterial && m.onBeforeCompile !== occCompile) { m.onBeforeCompile = occCompile; m.needsUpdate = true; } }
 byId.cockpit.g.position.set(CKX, CKY, 0);
 byId.cockpit.g.traverse(o => { if (o.isMesh && !o.material.map) [].concat(o.material).forEach(occPatch); });
-byId.rumpf.g.traverse(o => { if (o.isMesh && o.userData.sub === 'Cockpitverkleidung') occPatch(o.material); });
+byId.rumpf.g.traverse(o => { if (o.isMesh && o.userData.sub === 'Cockpit lining') occPatch(o.material); });
 
 /* ---------- Zustand auf Hebel und Steuer übertragen ---------- */
 const FLAP_DET = [0, 1, 5, 15, 30, 40];

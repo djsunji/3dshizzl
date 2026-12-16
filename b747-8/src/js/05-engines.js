@@ -15,10 +15,10 @@ const NAC_SLV = [[2.225, 5.06], [2.14, 5.6], [1.99, 6.05], [1.78, 6.55]];
 const NAC_R = pchip(NAC_OUT.concat(NAC_SLV).map(p => [p[1], p[0]]));
 const CORE_R = pchip([[2.45, 0.98], [2.9, 1.08], [3.6, 1.14], [5.0, 1.16], [6.2, 1.08], [7.0, 0.94], [7.7, 0.80]]);
 c = comp({
-  id: 'gondel', name: 'Triebwerksgondel', short: 'Gondel', cat: 'Triebwerke', ata: '54', color: 0xd7dce1, cast: true, recv: true, anchor: [ENGS[0].x + 2.2, ENGS[0].y + 1.0, ENGS[0].z + 1.6],
-  text: 'Die Gondel des GEnx-2B misst rund 3,5 m im Durchmesser. Vorn der Einlauf mit beheizter Lippe, dann die Fanhauben, die sich zur Wartung nach oben klappen lassen, hinten die Schubumkehr: Eine Schiebehülse fährt nach hinten und legt Gitter frei, Klappen sperren den Nebenstromkanal und lenken die Luft schräg nach vorn. Erkennungszeichen der 747-8 sind die gezackten Ränder (Chevrons) an Gondel und Kerndüse: Sie mischen den Strahl sanfter mit der Umgebungsluft und machen das Triebwerk leiser.',
-  facts: [['Aussendurchmesser', 'ca. 3,5 m'], ['Länge', 'ca. 5,5 m'], ['Fandurchmesser', '2,66 m (105 in)'], ['Schubumkehr', 'Schiebehülse mit Gittern, nur im Nebenstrom'], ['Chevrons', 'an Gondel und Kerndüse'], ['Bodenfreiheit', 'innen ca. 0,8 m, aussen ca. 2 m']],
-  parts: ['Einlauf', 'Fanhauben', 'Schubumkehr-Schiebehülse', 'Umlenkgitter', 'Kernverkleidung', 'Kerndüse mit Chevrons']
+  id: 'gondel', name: 'Engine nacelle', short: 'Nacelle', cat: 'Engines', ata: '54', color: 0xd7dce1, cast: true, recv: true, anchor: [ENGS[0].x + 2.2, ENGS[0].y + 1.0, ENGS[0].z + 1.6],
+  text: 'The GEnx-2B nacelle measures about 3.5 m in diameter. At the front the inlet with heated lip, then the fan cowls, which hinge up for maintenance, at the rear the thrust reverser: a translating sleeve moves aft and uncovers cascades, blocker doors close the bypass duct and turn the air forward at an angle. Hallmarks of the 747-8 are the serrated edges (chevrons) on the nacelle and core nozzle: they mix the jet more gently with the ambient air and make the engine quieter.',
+  facts: [['Outer diameter', 'approx. 3.5 m'], ['Length', 'approx. 5.5 m'], ['Fan diameter', '2.66 m (105 in)'], ['Thrust reverser', 'Translating sleeve with cascades, bypass flow only'], ['Chevrons', 'on nacelle and core nozzle'], ['Ground clearance', 'inboard approx. 0.8 m, outboard approx. 2 m']],
+  parts: ['Intake', 'Fan cowls', 'Thrust reverser translating sleeve', 'Cascades', 'Core cowl', 'Core nozzle with chevrons']
 });
 (function () {
   const mN = c.m(NIGHT, paint({ rough: 0.36 })), mNd = c.m(NIGHT, paint({ rough: 0.36, side: T.DoubleSide })), mIn = c.m(0x9aa2aa, { metal: 0.6, rough: 0.45 }), mLip = c.m(0xc8ccd0, { metal: 0.9, rough: 0.22 }), mC = c.m(0x9299a1, { metal: 0.85, rough: 0.36 }), mCd = c.m(0x9299a1, { metal: 0.85, rough: 0.36, side: T.DoubleSide }), mCas = c.m(0x2b3036, { metal: 0.5, rough: 0.6 });
@@ -33,29 +33,29 @@ c = comp({
     const side = D.z > 0 ? 1 : -1, E = { no: D.no, side, x: D.x, y: D.y, z: D.z, rev: true, SPIN: [], sleeve: new T.Group() };
     [false, true].forEach(far => c.add(eTr(logoGeo(far), E), mLogo, null, 'Logo ATPLReady', { cast: false }));
     const inner = [[1.74, 6.55], [1.80, 5.4], [1.76, 2.6], [1.72, 1.4], [1.73, 0.7], [1.76, 0.28], [1.80, 0.07], [1.86, 0.0]];
-    c.add(eTr(latheX(NAC_OUT), E), mN, null, 'Fanhaube'); c.add(eTr(latheX([[1.80, 0.07], [1.86, 0.0], [1.94, 0.07], [2.0, 0.24]]), E), mLip, null, 'Einlauflippe (beheizt)');
-    c.add(eTr(latheX(inner.slice(2).reverse()), E), mIn, null, 'Einlaufkanal');
-    c.add(eTr(latheX([[1.76, 2.6], [1.80, 5.1]]), E), mIn, null, 'Nebenstromkanal');
+    c.add(eTr(latheX(NAC_OUT), E), mN, null, 'Fan cowl'); c.add(eTr(latheX([[1.80, 0.07], [1.86, 0.0], [1.94, 0.07], [2.0, 0.24]]), E), mLip, null, 'Intake lip (heated)');
+    c.add(eTr(latheX(inner.slice(2).reverse()), E), mIn, null, 'Intake duct');
+    c.add(eTr(latheX([[1.76, 2.6], [1.80, 5.1]]), E), mIn, null, 'Bypass duct');
     c.g.add(E.sleeve);
-    c.add(eTr(latheX(NAC_SLV), E), mN, E.sleeve, 'Schubumkehr-Schiebehülse'); c.add(eTr(latheX([[1.74, 6.55], [1.80, 5.5], [1.84, 5.1], [2.19, 5.06]]), E), mIn, E.sleeve, 'Schubumkehr, Innenseite');
-    c.add(eTr(cyl(2.0, 2.0, 0.72, 'x', 5.46, 0, 0, 48, true), E), mCas, null, 'Umlenkgitter');
+    c.add(eTr(latheX(NAC_SLV), E), mN, E.sleeve, 'Thrust reverser translating sleeve'); c.add(eTr(latheX([[1.74, 6.55], [1.80, 5.5], [1.84, 5.1], [2.19, 5.06]]), E), mIn, E.sleeve, 'Thrust reverser, inside');
+    c.add(eTr(cyl(2.0, 2.0, 0.72, 'x', 5.46, 0, 0, 48, true), E), mCas, null, 'Cascades');
     const core = [];
     stepsBy(2.45, 7.7, 0.25).forEach(x => core.push([CORE_R(x), x]));
-    c.add(eTr(latheX(core), E), mC, null, 'Kernverkleidung'); c.add(eTr(latheX([[0.80, 7.7], [0.76, 7.56], [0.72, 7.0]]), E), mC, null, 'Kerndüse');
+    c.add(eTr(latheX(core), E), mC, null, 'Core cowl'); c.add(eTr(latheX([[0.80, 7.7], [0.76, 7.56], [0.72, 7.0]]), E), mC, null, 'Core nozzle');
     /* gezackte Kerndüse (Chevrons) */
-    c.add(eTr(gridGeo(range(0, 1, 96), [0, 1], (u, v) => { const a = u * TAU, tooth = Math.abs(((u * 14) % 1) - 0.5) * 2, x = 7.0 + v * (0.08 + 0.34 * (1 - tooth)), r = CORE_R(Math.min(x, 7.7)) + 0.01 - 0.05 * v * (1 - tooth); return [x, r * Math.sin(a), r * Math.cos(a)]; }, {}), E), mCd, null, 'Kerndüse mit Chevrons');
+    c.add(eTr(gridGeo(range(0, 1, 96), [0, 1], (u, v) => { const a = u * TAU, tooth = Math.abs(((u * 14) % 1) - 0.5) * 2, x = 7.0 + v * (0.08 + 0.34 * (1 - tooth)), r = CORE_R(Math.min(x, 7.7)) + 0.01 - 0.05 * v * (1 - tooth); return [x, r * Math.sin(a), r * Math.cos(a)]; }, {}), E), mCd, null, 'Core nozzle with chevrons');
     /* gezackte Hinterkante der Gondel (Chevrons) an der Schiebehülse */
-    c.add(eTr(gridGeo(range(0, 1, 192), [0, 1], (u, v) => { const a = u * TAU, tooth = Math.abs(((u * 16) % 1) - 0.5) * 2, x = 6.45 + v * (0.05 + 0.55 * (1 - tooth)), r = 1.80 - 0.24 * (x - 6.45) + 0.004; return [x, r * Math.sin(a), r * Math.cos(a)]; }, {}), E), mNd, E.sleeve, 'Gondel-Chevrons');
+    c.add(eTr(gridGeo(range(0, 1, 192), [0, 1], (u, v) => { const a = u * TAU, tooth = Math.abs(((u * 16) % 1) - 0.5) * 2, x = 6.45 + v * (0.05 + 0.55 * (1 - tooth)), r = 1.80 - 0.24 * (x - 6.45) + 0.004; return [x, r * Math.sin(a), r * Math.cos(a)]; }, {}), E), mNd, E.sleeve, 'Nacelle chevrons');
     E.setReverser = v => { E.sleeve.position.x = 0.95 * EKX * (E.rev ? v : 0); };
     ENG.push(E);
   });
 })();
 
 c = comp({
-  id: 'triebwerk', name: 'GEnx-2B Triebwerke', short: 'GEnx-2B', cat: 'Triebwerke', ata: '72', color: 0xe8a33d, cast: true, recv: true, anchor: [ENGS[1].x + 1.4, ENGS[1].y - 0.7, ENGS[1].z - 1.1],
-  text: 'Vier GEnx-2B von GE Aerospace treiben die 747-8 an, je rund 66 500 lbf (296 kN) Schub. Das GEnx-2B ist die kleinere Schwester des GEnx-1B der 787: Fan 2,66 m statt 2,82 m, damit es unter den 747-Flügel passt, und mit Zapfluft für die Klimaanlage (die 787 kommt ohne aus). Der Fan hat 18 breite Schaufeln aus CFK mit Titan-Vorderkante und ein Gehäuse aus CFK, dahinter folgen 3 Booster-Stufen, ein 10-stufiger Hochdruckverdichter, eine magere Brennkammer (TAPS) mit wenig Stickoxiden, 2 Hochdruck- und 6 Niederdruckturbinenstufen. Gegenüber dem CF6-80C2 der 747-400 braucht es rund 15 % weniger Kraftstoff.',
-  facts: [['Schub', 'ca. 66 500 lbf (296 kN) je Triebwerk'], ['Fan', '2,66 m (105 in), 18 CFK-Schaufeln'], ['Verdichter', '3 Booster + 10 HD-Stufen'], ['Turbine', '2 HD + 6 ND'], ['Nebenstromverhältnis', 'ca. 8:1'], ['Nummern', '1 und 2 links, 3 und 4 rechts (von aussen gezählt)'], ['Besonderes', 'Zapfluft für Klima und Enteisung']],
-  parts: ['Fan und Spinner', 'Leitschaufeln', 'Booster', 'Hochdruckverdichter', 'Brennkammer', 'Hochdruckturbine', 'Niederdruckturbine', 'Schubdüsenkonus']
+  id: 'triebwerk', name: 'GEnx-2B engines', short: 'GEnx-2B', cat: 'Engines', ata: '72', color: 0xe8a33d, cast: true, recv: true, anchor: [ENGS[1].x + 1.4, ENGS[1].y - 0.7, ENGS[1].z - 1.1],
+  text: 'Four GEnx-2B engines from GE Aerospace power the 747-8, each with about 66,500 lbf (296 kN) of thrust. The GEnx-2B is the smaller sister of the 787\'s GEnx-1B: fan 2.66 m instead of 2.82 m so that it fits under the 747 wing, and with bleed air for the air conditioning (the 787 does without). The fan has 18 wide CFRP blades with titanium leading edges and a CFRP case, followed by 3 booster stages, a 10-stage high-pressure compressor, a lean combustor (TAPS) with low nitrogen oxides, 2 high-pressure and 6 low-pressure turbine stages. Compared with the CF6-80C2 of the 747-400 it uses about 15% less fuel.',
+  facts: [['Thrust', 'approx. 66,500 lbf (296 kN) per engine'], ['Fan', '2.66 m (105 in), 18 CFRP blades'], ['Compressor', '3 booster + 10 HP stages'], ['Turbine', '2 HD + 6 ND'], ['Bypass ratio', 'approx. 8:1'], ['Numbers', '1 and 2 left, 3 and 4 right (counted from outboard)'], ['Special feature', 'Bleed air for air conditioning and anti-icing']],
+  parts: ['Fan and spinner', 'Guide vanes', 'Booster', 'High-pressure compressor', 'Combustor', 'High-pressure turbine', 'Low-pressure turbine', 'Exhaust cone']
 });
 (function () {
   const mFan = c.m(0x2c3138, { metal: 0.55, rough: 0.35 }), mEdge = c.m(0xc7ccd1, { metal: 0.95, rough: 0.2 }), mSp = c.m(0xe9ebed, { metal: 0.3, rough: 0.3 });
@@ -75,9 +75,9 @@ c = comp({
     const hp = new T.Group(); hp.position.copy(at); hp.scale.set(EKX, EKR, EKR); c.g.add(hp); E.SPIN.push({ g: hp, spool: 2 });
     const B = [], ED = [];
     for (let i = 0; i < EG.NB; i++) { const a = i / EG.NB * TAU; B.push(blade(a)); }
-    const fb = merge(B); c.add(fb, mFan, fan, 'Fanschaufeln (18, CFK)');
+    const fb = merge(B); c.add(fb, mFan, fan, 'Fan blades (18, CFRP)');
     for (let i = 0; i < EG.NB; i++) { const a = i / EG.NB * TAU; ED.push(gridGeo(range(0, 1, 14), [0, 1], (u, v) => { const r = lerp(0.56, EG.Rf - 0.01, u), ch = lerp(0.62, 0.78, Math.sin(u * PI * 0.8)), tw = lerp(0.95, 0.42, u), sw = 0.18 * u * u, s = -ch / 2 + v * 0.04; return [EG.fan + sw + s * Math.cos(tw), r * Math.cos(a + s * Math.sin(tw) / r), r * Math.sin(a + s * Math.sin(tw) / r)]; })); }
-    c.add(merge(ED), mEdge, fan, 'Stahl-Vorderkanten der Fanschaufeln');
+    c.add(merge(ED), mEdge, fan, 'Steel leading edges of the fan blades');
     const sp = latheX([[0.001, 0.62], [0.2, 0.78], [0.38, 1.0], [0.52, 1.3], [0.58, 1.62], [0.6, 1.95]]);
     c.add(sp, mSp, fan, 'Spinner');
     /* Spirale auf dem Spinner (Drehanzeige für das Bodenpersonal) */
@@ -88,21 +88,21 @@ c = comp({
     for (let i = 0; i < 6; i++) { const x = 5.95 + i * 0.22, r = 0.6 + i * 0.03; LP.push(cyl(r, r, 0.08, 'x', x, 0, 0, 40)); }
     LP.push(cyl(0.12, 0.12, 5.9, 'x', 4.35, 0, 0, 16));
     LP.forEach(g => g.translate(0, 0, 0));
-    c.add(merge(LP.slice(0, 6)), mDisk, fan, 'Booster, 3 Stufen'); c.add(merge(LP.slice(6, 12)), mHot, fan, 'Niederdruckturbine, 6 Stufen'); c.add(LP[12], mShaft, fan, 'Niederdruckwelle');
+    c.add(merge(LP.slice(0, 6)), mDisk, fan, 'Booster, 3 stages'); c.add(merge(LP.slice(6, 12)), mHot, fan, 'Low-pressure turbine, 6 stages'); c.add(LP[12], mShaft, fan, 'Low-pressure shaft');
     for (let i = 0; i < 11; i++) { const x = 3.2 + i * 0.13, r = lerp(0.66, 0.42, i / 10); HP.push(cyl(r, r, 0.06, 'x', x, 0, 0, 36)); }
     HP.push(cyl(0.42, 0.66, 1.5, 'x', 3.85, 0, 0, 28, true));
-    c.add(merge(HP), mDisk, hp, 'Hochdruckverdichter, 11 Stufen');
-    c.add(merge([cyl(0.6, 0.6, 0.08, 'x', 5.45, 0, 0, 36), cyl(0.62, 0.62, 0.08, 'x', 5.65, 0, 0, 36), cyl(0.25, 0.25, 2.0, 'x', 4.6, 0, 0, 16)]), mHot, hp, 'Hochdruckturbine, 2 Stufen');
-    c.add(eTr(lathe([[0.48, 4.75], [0.62, 4.85], [0.66, 5.1], [0.58, 5.3], [0.5, 5.3], [0.46, 5.1], [0.48, 4.75]].map(p => [p[0], p[1]]), 36, 'x'), E), mCmc, null, 'Brennkammer mit CMC-Auskleidung');
-    c.add(eTr(latheX([[0.62, 7.25], [0.54, 7.75], [0.36, 8.12], [0.13, 8.36], [0.001, 8.42]]), E), mPlug, null, 'Schubdüsenkonus');
-    c.add(eTr(merge(range(0, 39, 39).map(i => { const a = i / 40 * TAU; return box(0.22, 0.68, 0.025, 2.45, 1.36 * Math.cos(a), 1.36 * Math.sin(a), { rx: a }); })), E), mDisk, null, 'Leitschaufeln (OGV)');
+    c.add(merge(HP), mDisk, hp, 'High-pressure compressor, 11 stages');
+    c.add(merge([cyl(0.6, 0.6, 0.08, 'x', 5.45, 0, 0, 36), cyl(0.62, 0.62, 0.08, 'x', 5.65, 0, 0, 36), cyl(0.25, 0.25, 2.0, 'x', 4.6, 0, 0, 16)]), mHot, hp, 'High-pressure turbine, 2 stages');
+    c.add(eTr(lathe([[0.48, 4.75], [0.62, 4.85], [0.66, 5.1], [0.58, 5.3], [0.5, 5.3], [0.46, 5.1], [0.48, 4.75]].map(p => [p[0], p[1]]), 36, 'x'), E), mCmc, null, 'Combustor with CMC liner');
+    c.add(eTr(latheX([[0.62, 7.25], [0.54, 7.75], [0.36, 8.12], [0.13, 8.36], [0.001, 8.42]]), E), mPlug, null, 'Exhaust cone');
+    c.add(eTr(merge(range(0, 39, 39).map(i => { const a = i / 40 * TAU; return box(0.22, 0.68, 0.025, 2.45, 1.36 * Math.cos(a), 1.36 * Math.sin(a), { rx: a }); })), E), mDisk, null, 'Outlet guide vanes (OGV)');
   });
 })();
 
 c = comp({
-  id: 'pylone', name: 'Triebwerksaufhängung (Pylon)', short: 'Pylon', cat: 'Triebwerke', ata: '54-50', color: 0xc9ced3, cast: true, recv: true, anchor: [ENGS[1].x + 4.6, ENGS[1].y + 2.0, ENGS[1].z + 0.4],
-  text: 'Jeder der vier Pylone trägt ein rund 5,8 t schweres Triebwerk unter dem Flügel und leitet Schub, Gewicht und Kreiselkräfte in den Flügelkasten. In ihm laufen Kraftstoff-, Hydraulik- und Zapfluftleitungen sowie Kabel. Die inneren Triebwerke hängen tief und weit vorn, die äusseren höher, weil der Flügel dort durch die V-Stellung schon höher liegt.',
-  facts: [['Anzahl', '4'], ['Anschluss', 'vorderer und hinterer Beschlag am Flügelkasten'], ['Leitungen', 'Kraftstoff, Hydraulik, Zapfluft, Strom'], ['Brandschott', 'trennt Triebwerk und Flügel']], parts: ['Pylon-Kasten', 'Aerodynamische Verkleidung', 'Brandschott']
+  id: 'pylone', name: 'Engine mount (pylon)', short: 'Pylon', cat: 'Engines', ata: '54-50', color: 0xc9ced3, cast: true, recv: true, anchor: [ENGS[1].x + 4.6, ENGS[1].y + 2.0, ENGS[1].z + 0.4],
+  text: 'Each of the four pylons carries an engine of about 5.8 t under the wing and transfers thrust, weight and gyroscopic forces into the wing box. Fuel, hydraulic and bleed air lines as well as cables run inside it. The inboard engines hang low and far forward, the outboard ones higher because the wing is already higher there due to dihedral.',
+  facts: [['Number', '4'], ['Attachment', 'forward and aft fitting on the wing box'], ['Lines', 'Fuel, hydraulics, bleed air, electricity'], ['Firewall', 'separates engine and wing']], parts: ['Pylon box', 'Aerodynamic fairing', 'Firewall']
 });
 (function () {
   /* Der Pylon läuft von der Gondeloberseite in die Flügelnase und unter dem Flügel nach hinten; unten folgt er der Kernverkleidung. */

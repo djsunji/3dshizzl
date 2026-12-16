@@ -2,10 +2,10 @@
    Beheizte Vorflügelnasen 1 bis 3 mit Piccolo-Rohren (fahren mit den Vorflügeln aus), Einlauflippen der Triebwerke,
    beheizte Cockpitscheiben und Sonden. Die Flächen glühen, solange die Heizung arbeitet. */
 c = comp({
-  id: 'eisschutz', name: 'Eis- und Regenschutz', short: 'Eisschutz', cat: 'Systeme', ata: '30', color: 0xff70d0, vis: false, clip: true, anchor: [15.15, -0.5, 9.2],
-  text: 'Heisse Zapfluft hält die Nasen der drei Vorflügel je Seite und die Einlauflippen beider Triebwerke eisfrei; die Krügerklappen werden nicht beheizt. Elektrische Heizungen schützen Frontscheiben, Seitenfenster, Staurohre, statische Anschlüsse und Anstellwinkelgeber. Gegen Regen arbeiten zwei Scheibenwischer, dazu gab es ein Regenabweiser-Spray für die Frontscheiben.',
-  facts: [['Flügel', 'Zapfluft, Vorflügel 1 bis 3'], ['Triebwerke', 'Zapfluft an Einlauflippe und Einlaufleitschaufeln'], ['Scheiben', 'Frontscheiben gegen Eis und Beschlag, Seitenfenster gegen Beschlag'], ['Sonden', 'elektrisch'], ['Regen', '2 Wischer, Regenabweiser']],
-  parts: ['Piccolo-Rohre', 'Beheizte Vorflügelnasen', 'Einlauflippen', 'Scheibenheizung', 'Sondenheizung', 'Scheibenwischer']
+  id: 'eisschutz', name: 'Ice and rain protection', short: 'Ice protection', cat: 'Systems', ata: '30', color: 0xff70d0, vis: false, clip: true, anchor: [15.15, -0.5, 9.2],
+  text: 'Hot bleed air keeps the noses of the three slats per side and the inlet lips of both engines free of ice; the Krueger flaps are not heated. Electric heaters protect windscreens, side windows, pitot probes, static ports and angle-of-attack vanes. Against rain there are two windscreen wipers, plus a rain repellent spray for the windscreens.',
+  facts: [['Wing', 'Bleed air, slats 1 to 3'], ['Engines', 'Bleed air at inlet lip and inlet guide vanes'], ['Windows', 'Windshields against ice and fogging, side windows against fogging'], ['Probes', 'electric'], ['Rain', '2 wipers, rain repellent']],
+  parts: ['Piccolo tubes', 'Heated slat leading edges', 'Intake lips', 'Windshield heating', 'Probe heating', 'Windshield wipers']
 });
 const ICE = { wing: [], eng: [], heat: [] };
 (function () {
@@ -17,8 +17,8 @@ const ICE = { wing: [], eng: [], heat: [] };
     const r = SLAT_S[i], g = foilGeo(W, stepsBy(r[0] + 0.05, r[1] - 0.05, 0.6), 0, 0.055, { sc: 1.07, nF: 6, caps: false });
     SIDES.forEach(side => {
       const sp = ANIM.slats[i * 2 + (side > 0 ? 0 : 1)], p = pivot(c.g, sp.A, sp.A.clone().add(sp.ax), sp.side); ANIM.slats.push(p);
-      c.add(sideGeo(g, side), mN, p.inner, 'Beheizte Nase Vorflügel ' + (i + 1) + (side > 0 ? ' links' : ' rechts'));
-      c.add(tube(stepsBy(r[0] + 0.1, r[1] - 0.1, 0.45).map(s => onW(s, 0.05, 0, side)), 0.026), mP, p.inner, 'Piccolo-Rohr Vorflügel ' + (i + 1));
+      c.add(sideGeo(g, side), mN, p.inner, 'Heated slat leading edge ' + (i + 1) + (side > 0 ? ' links' : ' rechts'));
+      c.add(tube(stepsBy(r[0] + 0.1, r[1] - 0.1, 0.45).map(s => onW(s, 0.05, 0, side)), 0.026), mP, p.inner, 'Slat piccolo tube ' + (i + 1));
     });
   });
   /* Zuleitung vom Pylon zum ersten beheizten Vorflügel */
@@ -28,10 +28,10 @@ const ICE = { wing: [], eng: [], heat: [] };
   const mE = glow(0xff8fd8, 0.55); ICE.eng.push(mE);
   SIDES.forEach(side => {
     const g = new T.TorusGeometry(0.53, 0.035, 10, 60); g.rotateY(PI / 2); g.translate(XE + 0.035, YE, ZE * side);
-    c.add(g, mE, null, 'Einlauflippe Triebwerk ' + (side > 0 ? '1' : '2'));
+    c.add(g, mE, null, 'Engine intake lip ' + (side > 0 ? '1' : '2'));
     L.push(tube([engP(2.2, 0.36, 0, side), engP(1.6, 0.6, 0, side), engP(0.8, 0.6, 0, side), engP(0.2, 0.57, 0, side), engP(0.06, 0.54, 0, side)], 0.022));
   });
-  c.add(merge(L), mP, null, 'Zapfluftleitungen der Enteisung');
+  c.add(merge(L), mP, null, 'Anti-ice bleed ducts');
   /* 3 Cockpitscheiben: dünne Heizfolie knapp über dem Glas; Frontscheiben kräftiger (Eis und Beschlag), Seitenfenster schwach (Beschlag) */
   const fan = (Wn, side, off) => {
     const R = cwRing(Wn, side, 0.03, 14).map(q => [q.x, tOfP(q.x, q.y, q.z)]), n = R.length, pos = [], idx = [], F = 6;
@@ -41,8 +41,8 @@ const ICE = { wing: [], eng: [], heat: [] };
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
   };
   const mWs = glow(0xff9be0, 0.34), mWf = glow(0xffb5ea, 0.2); ICE.heat.push(mWs, mWf);
-  c.add(merge(SIDES.map(side => fan(CWIN[0], side, 0.006))), mWs, null, 'Frontscheibenheizung (Eis und Beschlag)', { cast: false });
-  c.add(merge([].concat(...SIDES.map(side => CWIN.slice(1).map(Wn => fan(Wn, side, 0.006))))), mWf, null, 'Seitenfensterheizung (Beschlag)', { cast: false });
+  c.add(merge(SIDES.map(side => fan(CWIN[0], side, 0.006))), mWs, null, 'Windshield heating (ice and fogging)', { cast: false });
+  c.add(merge([].concat(...SIDES.map(side => CWIN.slice(1).map(Wn => fan(Wn, side, 0.006))))), mWf, null, 'Side window heating (fogging)', { cast: false });
   /* 4 Sonden: Staurohre, Anstellwinkelgeber, statische Anschlüsse */
   const mS = glow(0xff70d0, 0.75), S = []; ICE.heat.push(mS);
   [[2.75, 0.20, 1], [2.75, 0.20, -1], [2.9, -0.15, 1]].forEach(q => {
@@ -50,16 +50,16 @@ const ICE = { wing: [], eng: [], heat: [] };
     S.push(cyl(0.024, 0.024, 0.26, 'x', e.x - 0.11, e.y, e.z, 10));
   });
   SIDES.forEach(side => { const b = fv3(3.35, tOf(3.35, -0.30, side), 0.04); S.push(box(0.15, 0.045, 0.03, b.x, b.y, b.z)); const s2 = fv3(5.25, tOf(5.25, -0.2, side), 0.005); S.push(cyl(0.06, 0.06, 0.012, 'z', s2.x, s2.y, s2.z, 14)); });
-  c.add(merge(S), mS, null, 'Sondenheizung (Staurohre, Anstellwinkelgeber, statische Anschlüsse)', { cast: false });
+  c.add(merge(S), mS, null, 'Probe heating (pitot probes, angle-of-attack sensors, static ports)', { cast: false });
 })();
 
 /* ====================== AVIONIK-RECHNER UND FLUGSCHREIBER ======================
    Einschübe an den Geräteschränken im Avionikraum (Gangseite), farbig nach Aufgabe. Jeder Einschub ist einzeln anklickbar. */
 c = comp({
-  id: 'rechner', name: 'Avionik-Geräte und Flugschreiber', short: 'Avionik', cat: 'Avionik und Licht', ata: '22 23 31 34', color: 0x7fdcff, vis: false, clip: true, anchor: [5.45, -0.8, 0.2],
-  text: 'Im Elektronikraum unter dem vorderen Kabinenboden stecken die Geräte als genormte Einschübe (ARINC-Racks). Bei der 737-200 sind es analoge Geräte: Autopilot- und Flugregler-Rechner, Kreisel für Lage und Kurs (Vertical und Directional Gyro, später Kreiselplattform), Funknavigationsempfänger, Transponder, Funkhöhenmesser, Überzieh-Warnrechner, Gierdämpfer und Machtrimm. Der Flugschreiber der ersten Generation ritzte wenige Werte in eine Metallfolie; Flugschreiber und Stimmenrekorder sitzen hinten im Rumpf.',
-  facts: [['Autopilot', 'Sperry SP-77, später SP-177'], ['Lage und Kurs', 'Vertical Gyro, Directional Gyro mit Kompasssystem'], ['Navigation', '2 VOR/ILS, ADF, DME, Marker, Funkhöhenmesser'], ['Option', 'Trägheitsnavigation (INS) oder Doppler'], ['Schreiber', 'Folienschreiber, später digitaler FDR; CVR im Heck']],
-  parts: ['Autopilot-Rechner', 'Flugregler', 'Kreisel', 'VOR/ILS', 'ADF', 'DME', 'Transponder', 'Funkhöhenmesser', 'Überziehwarnung', 'Gierdämpfer', 'FDR', 'CVR']
+  id: 'rechner', name: 'Avionics units and flight recorder', short: 'Avionics', cat: 'Avionics and lights', ata: '22 23 31 34', color: 0x7fdcff, vis: false, clip: true, anchor: [5.45, -0.8, 0.2],
+  text: 'In the electronics bay under the forward cabin floor the units sit as standardised plug-in boxes (ARINC racks). On the 737-200 they are analogue units: autopilot and flight director computers, gyros for attitude and heading (vertical and directional gyro, later an inertial platform), radio navigation receivers, transponder, radio altimeter, stall warning computer, yaw damper and Mach trim. The first-generation flight recorder scratched a few values into a metal foil; flight recorder and voice recorder sit at the rear of the fuselage.',
+  facts: [['Autopilot', 'Sperry SP-77, later SP-177'], ['Attitude and heading', 'Vertical gyro, directional gyro with compass system'], ['Navigation', '2 VOR/ILS, ADF, DME, marker, radio altimeter'], ['Option', 'Inertial navigation (INS) or Doppler'], ['Recorders', 'Foil recorder, later digital FDR; CVR in the tail']],
+  parts: ['Autopilot computer', 'Flight director', 'Gyros', 'VOR/ILS', 'ADF', 'DME', 'Transponder', 'Radio altimeter', 'Stall warning', 'Yaw damper', 'FDR', 'CVR']
 });
 (function () {
   const G = {
@@ -67,12 +67,12 @@ c = comp({
     ind: c.m(0xffb224, { metal: 0.4, rough: 0.45 }), sys: c.m(0xa79bd0, { metal: 0.4, rough: 0.45 }), com: c.m(0xc5e86c, { metal: 0.4, rough: 0.45 })
   };
   const R = {
-    1: [['fg', 'Autopilot-Rechner A (SP-77)'], ['fg', 'Flugregler (Flight Director) Kapitän'], ['ind', 'Vertical Gyro 1 · Fluglage'], ['ind', 'Directional Gyro 1 · Kurs'], ['nav', 'VOR/ILS 1 · Empfänger'], ['nav', 'Marker-Empfänger']],
-    2: [['nav', 'ADF 1 · Funkkompass'], ['nav', 'DME 1 · Entfernungsmessung'], ['nav', 'ATC 1 · Transponder'], ['nav', 'Funkhöhenmesser'], ['com', 'VHF 1 · Sprechfunk'], ['com', 'HF · Kurzwellenfunk']],
-    3: [['fc', 'Gierdämpfer-Rechner (Yaw Damper)'], ['fc', 'Machtrimm-Rechner'], ['sys', 'Überzieh-Warnrechner (Stick Shaker)'], ['sys', 'Fahrwerks- und Warnlogik'], ['ind', 'Luftdatenrechner (spätere -200)'], ['sys', 'Reserveplatz']],
-    '-1': [['fg', 'Autopilot-Rechner B (SP-77)'], ['fg', 'Flugregler (Flight Director) Copilot'], ['ind', 'Vertical Gyro 2 · Fluglage'], ['ind', 'Directional Gyro 2 · Kurs'], ['nav', 'VOR/ILS 2 · Empfänger'], ['nav', 'INS · Trägheitsnavigation (Option)']],
-    '-2': [['nav', 'ADF 2 · Funkkompass'], ['nav', 'DME 2 · Entfernungsmessung'], ['nav', 'ATC 2 · Transponder'], ['nav', 'WXR · Wetterradar-Steuergerät'], ['com', 'VHF 2 · Sprechfunk'], ['com', 'Bordsprechanlage und Kabinenruf']],
-    '-3': [['sys', 'Spannungsregler Generator 1'], ['sys', 'Spannungsregler Generator 2'], ['sys', 'Transformator-Gleichrichter 1'], ['sys', 'Transformator-Gleichrichter 2'], ['sys', 'Transformator-Gleichrichter 3'], ['sys', 'Statischer Wechselrichter']]
+    1: [['fg', 'Autopilot computer A (SP-77)'], ['fg', 'Flight director captain'], ['ind', 'Vertical gyro 1 · attitude'], ['ind', 'Directional gyro 1 · heading'], ['nav', 'VOR/ILS 1 · receiver'], ['nav', 'Marker receiver']],
+    2: [['nav', 'ADF 1 · radio compass'], ['nav', 'DME 1 · distance measuring'], ['nav', 'ATC 1 · Transponder'], ['nav', 'Radio altimeter'], ['com', 'VHF 1 · voice radio'], ['com', 'HF · high frequency radio']],
+    3: [['fc', 'Yaw damper computer'], ['fc', 'Mach trim computer'], ['sys', 'Stall warning computer (stick shaker)'], ['sys', 'Landing gear and warning logic'], ['ind', 'Air data computer (later -200s)'], ['sys', 'Spare slot']],
+    '-1': [['fg', 'Autopilot computer B (SP-77)'], ['fg', 'Flight director first officer'], ['ind', 'Vertical gyro 2 · attitude'], ['ind', 'Directional gyro 2 · heading'], ['nav', 'VOR/ILS 2 · receiver'], ['nav', 'INS · inertial navigation (option)']],
+    '-2': [['nav', 'ADF 2 · radio compass'], ['nav', 'DME 2 · distance measuring'], ['nav', 'ATC 2 · Transponder'], ['nav', 'WXR · weather radar control unit'], ['com', 'VHF 2 · voice radio'], ['com', 'Interphone and cabin call']],
+    '-3': [['sys', 'Voltage regulator generator 1'], ['sys', 'Voltage regulator generator 2'], ['sys', 'Transformer rectifier 1'], ['sys', 'Transformer rectifier 2'], ['sys', 'Transformer rectifier 3'], ['sys', 'Static inverter']]
   };
   const XR = [4.95, 5.45, 5.95];
   Object.keys(R).forEach(key => {
@@ -84,7 +84,7 @@ c = comp({
   });
   /* Flugschreiber unter dem Kabinenboden hinten, Notsender oben im Heck */
   const mO = c.m(0xff6a00, { metal: 0.2, rough: 0.5 });
-  c.add(rbox(0.32, 0.16, 0.42, 0.02, 22.8, FLOOR - 0.2, 0.42), mO, null, 'FDR · Flugdatenschreiber');
-  c.add(rbox(0.32, 0.16, 0.42, 0.02, 22.8, FLOOR - 0.2, -0.42), mO, null, 'CVR · Cockpit-Stimmenrekorder');
-  c.add(rbox(0.3, 0.12, 0.2, 0.02, 23.8, FT(23.8) - 0.42, 0), c.m(0xffd23f, { metal: 0.2, rough: 0.5 }), null, 'ELT · Notsender (spätere Nachrüstung)');
+  c.add(rbox(0.32, 0.16, 0.42, 0.02, 22.8, FLOOR - 0.2, 0.42), mO, null, 'FDR · flight data recorder');
+  c.add(rbox(0.32, 0.16, 0.42, 0.02, 22.8, FLOOR - 0.2, -0.42), mO, null, 'CVR · cockpit voice recorder');
+  c.add(rbox(0.3, 0.12, 0.2, 0.02, 23.8, FT(23.8) - 0.42, 0), c.m(0xffd23f, { metal: 0.2, rough: 0.5 }), null, 'ELT · emergency locator transmitter (later retrofit)');
 })();

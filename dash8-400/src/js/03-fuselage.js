@@ -72,12 +72,12 @@ const FONT_LIV = '"Montserrat", "Helvetica Neue", Helvetica, Arial, sans-serif';
 /* Türen: Mitte x, Breite, Unter- und Oberkante, Seite (+1 links, -1 rechts). Lage aus der Seitenansicht zurückgerechnet.
    Rechts vorn liegen zwei Türen: die glatte Gepäcktür gleich hinter dem Cockpit und dahinter der Notausstieg mit Fenster. */
 const DOORS = [
-  { id: 'L1', nm: 'Vordere Passagiertür mit Treppe', x: 5.01, w: 0.84, y0: FLOOR, y1: 0.98, side: 1, stair: true },
-  { id: 'R1', nm: 'Vordere Gepäcktür', x: 5.01, w: 0.76, y0: -0.665, y1: 0.745, side: -1 },
-  { id: 'R1N', nm: 'Vorderer Notausstieg', x: 6.615, w: 0.63, y0: FLOOR, y1: 0.68, side: -1, win: true, exit: true },
-  { id: 'L2', nm: 'Hintere Passagiertür', x: 21.77, w: 0.72, y0: FLOOR, y1: FLOOR + 1.60, side: 1, win: true },
-  { id: 'R2', nm: 'Hintere Servicetür', x: 21.77, w: 0.74, y0: FLOOR, y1: FLOOR + 1.51, side: -1, win: true },
-  { id: 'L3', nm: 'Hintere Gepäcktür', x: 23.65, w: 1.37, y0: -0.50, y1: 0.80, side: 1 }
+  { id: 'L1', nm: 'Forward passenger door with stairs', x: 5.01, w: 0.84, y0: FLOOR, y1: 0.98, side: 1, stair: true },
+  { id: 'R1', nm: 'Forward baggage door', x: 5.01, w: 0.76, y0: -0.665, y1: 0.745, side: -1 },
+  { id: 'R1N', nm: 'Forward emergency exit', x: 6.615, w: 0.63, y0: FLOOR, y1: 0.68, side: -1, win: true, exit: true },
+  { id: 'L2', nm: 'Aft passenger door', x: 21.77, w: 0.72, y0: FLOOR, y1: FLOOR + 1.60, side: 1, win: true },
+  { id: 'R2', nm: 'Aft service door', x: 21.77, w: 0.74, y0: FLOOR, y1: FLOOR + 1.51, side: -1, win: true },
+  { id: 'L3', nm: 'Aft baggage door', x: 23.65, w: 1.37, y0: -0.50, y1: 0.80, side: 1 }
 ];
 /* Kabinenfenster: klein und hochkant (0,22 x 0,32 m), Mitte 1,07 m über dem Kabinenboden, Teilung 0,508 m (20 Zoll).
    Am Seitenfoto ausgezählt: vordere Gruppe ab x 7,70 und hintere Gruppe bis x 21,07; zwischen beiden (unter dem Flügel) ist
@@ -179,17 +179,17 @@ const TITLE = (function () {
 
 let c;
 c = comp({
-  id: 'rumpf', name: 'Rumpfhaut', short: 'Rumpf', cat: 'Struktur', ata: '53', color: 0xf0f2f4, clip: true, cast: true, recv: true, anchor: [8.2, 1.5, 0.6],
-  text: 'Der Rumpf der Dash 8-400 ist eine Halbschalenbauweise aus Aluminium. Der Querschnitt ist oben ein Halbkreis, der Bauch ist abgeflacht. Vorn sitzt das tief heruntergezogene Radom mit dem Wetterradar, dahinter das Zwei-Mann-Cockpit, dann die Druckkabine mit vier Sitzen pro Reihe (2 + 2). Hinter der Kabine liegt das hintere Gepäckabteil, das Heck steigt lang zum Leitwerk an. Der Flügel liegt oben auf dem Rumpf (Schulterdecker), deshalb liegt der Rumpf tief über dem Vorfeld und die Treppe in der vorderen Tür reicht zum Einsteigen.',
-  facts: [['Länge', '32,83 m'], ['Rumpfbreite', '2,69 m'], ['Rumpfhöhe', '2,53 m (Bauch abgeflacht)'], ['Kabinenbreite', '2,51 m'], ['Kabinenhöhe', '1,95 m'], ['Druckdifferenz', 'höchstens ca. 5,5 psi (0,38 bar)'], ['Werkstoff', 'Aluminiumlegierungen, Verkleidungen aus Verbundwerkstoff']],
-  parts: ['Aussenhaut', 'Radom', 'Kabinenfenster', 'Cockpitscheiben', 'Heckkonus', 'Flügel-Rumpf-Verkleidung', 'Seitliche Bauchverkleidung']
+  id: 'rumpf', name: 'Fuselage skin', short: 'Fuselage', cat: 'Structure', ata: '53', color: 0xf0f2f4, clip: true, cast: true, recv: true, anchor: [8.2, 1.5, 0.6],
+  text: 'The fuselage of the Dash 8-400 is an aluminium semi-monocoque. The cross-section is a semicircle at the top, and the belly is flattened. At the front sits the low, drawn-down radome with the weather radar, behind it the two-crew cockpit, then the pressure cabin with four seats per row (2 + 2). Behind the cabin lies the aft baggage compartment, and the tail rises in a long sweep to the empennage. The wing sits on top of the fuselage (high wing), so the fuselage sits low over the apron and the stairs in the forward door are enough for boarding.',
+  facts: [['Length', '32.83 m'], ['Fuselage width', '2.69 m'], ['Fuselage height', '2.53 m (flattened belly)'], ['Cabin width', '2.51 m'], ['Cabin altitude', '1.95 m'], ['Differential pressure', 'at most approx. 5.5 psi (0.38 bar)'], ['Material', 'Aluminium alloys, composite fairings']],
+  parts: ['Outer skin', 'Radome', 'Cabin windows', 'Cockpit windows', 'Tail cone', 'Wing-to-body fairing', 'Side belly fairing']
 });
 (function () {
   const xs = uniq([].concat(stepsBy(0, 0.12, 0.02), stepsBy(0.12, 1.2, 0.05), stepsBy(1.2, 1.7, 0.07), stepsBy(1.7, 2.9, 0.04), stepsBy(2.9, 4.8, 0.07), stepsBy(4.8, 20.0, 0.45), stepsBy(20.0, FLEN, 0.20)));
   const g = gridGeo(xs, TS, (xx, t) => fpt(xx, t), { uv: skinUV, seam: true });
   const mO = c.m(0xffffff, paint({ map: SKIN.tex })), mI = c.m(0xb9bfc4, { metal: 0.1, rough: 0.8, side: T.BackSide });
   [mO, mI].forEach(m => { m.alphaMap = SKIN.aTex; m.alphaTest = 0.5; });
-  const skin = c.add(g, mO, null, 'Aussenhaut'); c.add(g, mI, null, 'Aussenhaut, Innenseite', { cast: false, recv: false });
+  const skin = c.add(g, mO, null, 'Outer skin'); c.add(g, mI, null, 'Outer skin, inside', { cast: false, recv: false });
   skin.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, alphaMap: SKIN.aTex, alphaTest: 0.5 });
   /* Schriftzug: links von vorn nach hinten lesbar, rechts ebenso von aussen */
   const xsT = stepsBy(TITLE.x0, TITLE.x1, 0.08), xm = (TITLE.x0 + TITLE.x1) / 2, mT = c.m(0xffffff, { map: TITLE.tex, metal: 0, rough: 0.8, side: T.FrontSide, env: 0.3 });
@@ -197,30 +197,30 @@ c = comp({
   SIDES.forEach(side => {
     const ts = range(tOf(xm, TITLE.yL, side), tOf(xm, TITLE.yT, side), 24);
     const gT = gridGeo(xsT, ts, (xx, t) => fpt(xx, t, 0.002), { flip: side < 0, uv: (xx, t) => { const u = (xx - TITLE.x0) / (TITLE.x1 - TITLE.x0); return [side > 0 ? u : 1 - u, (fpt(xx, t)[1] - TITLE.yL) / (TITLE.yT - TITLE.yL)]; } });
-    c.add(gT, mT, null, 'Schriftzug ATPLReady', { cast: false });
+    c.add(gT, mT, null, 'ATPLReady lettering', { cast: false });
   });
   /* Scheiben: von aussen dunkel spiegelnd, von innen fast klar */
   const gg = gridGeo(uniq(stepsBy(1.8, 3.56, 0.04).concat(stepsBy(5.9, 22.4, 0.25))), TS, (xx, t) => fpt(xx, t, -0.012), { uv: skinUV, skip: (x0, x1) => x0 >= 3.56 - 1e-6 && x1 <= 5.9 + 1e-6 });
   const mG1 = c.m(0x0b1620, { metal: 0.9, rough: 0.06, op: 0.88, side: T.FrontSide }), mG2 = c.m(0xa9c6da, { metal: 0, rough: 0.1, op: 0.12, side: T.BackSide });
   [mG1, mG2].forEach(m => { m.alphaMap = SKIN.gTex; m.alphaTest = 0.5; m.envMapIntensity = 1.1; });
-  c.add(gg, mG1, null, 'Fensterscheibe', { cast: false }); c.add(gg, mG2, null, 'Fensterscheibe', { cast: false });
+  c.add(gg, mG1, null, 'Window pane', { cast: false }); c.add(gg, mG2, null, 'Window pane', { cast: false });
   /* Flügel-Rumpf-Verkleidung auf dem Rücken (der Flügel liegt oben auf): vorn steil, höchster Punkt 0,47 m über dem Rumpfrücken,
      hinter dem Flügel läuft sie bis x 19 in den Rücken aus; dahinter sitzt nur noch der schmale Rückengrat. */
   const secs = []; range(12.20, 19.0, 40).forEach(x => {
     const u = clamp((x - 12.20) / 6.6, 0, 1), sh = Math.pow(Math.sin(PI * Math.pow(u, 0.55)), 0.6), e = sstep(17.4, 19.0, x);
     secs.push({ x, y0: 0.70, y1: 1.345 + 0.47 * sh, w: (0.62 + 0.52 * sh) * lerp(1, 0.72, e) });
   });
-  c.add(loftOut(secs, 2.7, 44), c.m(0xf4f5f6, paint()), null, 'Flügel-Rumpf-Verkleidung');
+  c.add(loftOut(secs, 2.7, 44), c.m(0xf4f5f6, paint()), null, 'Wing-to-body fairing');
   /* Seitliche Bauchverkleidungen hinter dem Flügel: flache Kästen an der unteren Rumpfseite, vorn spitz, hinten stumpf */
   SIDES.forEach(side => {
     const vs = [[16.20, 0.02], [16.50, 0.08], [16.85, 0.14], [17.2, 0.145], [20.2, 0.145], [20.50, 0.13], [20.62, 0.04]].map(q => { const zi = 0.96; return { x: q[0], y0: -1.09, y1: -0.80, w: q[1], z: side * (zi + q[1]) }; });
-    c.add(loft(vs, 4.5, 20), c.m(NIGHT, paint()), null, 'Seitliche Bauchverkleidung');
+    c.add(loft(vs, 4.5, 20), c.m(NIGHT, paint()), null, 'Side belly fairing');
   });
   /* Heckkonus: stumpfes, rundes Ende mit APU-Auslass */
-  { const e = sec(FLEN); c.add(sph(1, FLEN - 0.005, e.yc, 0, 0.115, e.hu, e.w, 18, 14), c.m(NIGHT, paint()), null, 'Heckkonus');
-    c.add(cyl(0.05, 0.05, 0.05, 'x', FLEN + 0.105, e.yc, 0, 16), c.m(0x33383e, { metal: 0.6, rough: 0.5 }), null, 'APU-Auslass'); }
+  { const e = sec(FLEN); c.add(sph(1, FLEN - 0.005, e.yc, 0, 0.115, e.hu, e.w, 18, 14), c.m(NIGHT, paint()), null, 'Tail cone');
+    c.add(cyl(0.05, 0.05, 0.05, 'x', FLEN + 0.105, e.yc, 0, 16), c.m(0x33383e, { metal: 0.6, rough: 0.5 }), null, 'APU exhaust'); }
   /* Scheibenwischer: in Parkstellung waagrecht unter der Frontscheibe, Arm zur Mitte zeigend */
   const mw = c.m(0x1b1f24, { metal: 0.4, rough: 0.5 });
   SIDES.forEach(side => { const tz = (x, z) => side > 0 ? tOfZ(x, z, true) : PI - tOfZ(x, z, true), a = fv3(2.31, tOf(2.31, 0.43, side), 0.014), b = fv3(1.89, tz(1.89, 0.13), 0.014);
-    c.add(rod(a, b, 0.007, 6), mw, null, 'Scheibenwischer'); c.add(sph(0.022, a.x, a.y, a.z, 1, 1, 1, 8, 6), mw, null, 'Scheibenwischer'); });
+    c.add(rod(a, b, 0.007, 6), mw, null, 'Windshield wipers'); c.add(sph(0.022, a.x, a.y, a.z, 1, 1, 1, 8, 6), mw, null, 'Windshield wipers'); });
 })();
