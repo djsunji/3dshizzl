@@ -10,6 +10,8 @@ const here = __dirname, repo = path.join(here, '..', '..');
 const page = fs.readFileSync(path.join(here, 'page.html'), 'utf8');
 const own = fs.readdirSync(path.join(here, 'js')).filter(f => /^\d\d-.*\.js$/.test(f)).map(f => ({ f, src: fs.readFileSync(path.join(here, 'js', f), 'utf8') }));
 const parts = own.sort((a, b) => a.f < b.f ? -1 : 1);
+// weiche Quellwolken aus dem gemeinsamen Ordner, vor den eigenen Skripten
+parts.unshift({ f: 'gemeinsam/puffwolken.js', src: fs.readFileSync(path.join(repo, 'gemeinsam', 'puffwolken.js'), 'utf8') });
 const js = '(function () {\n"use strict";\n' + parts.map(p => '/* ---- ' + p.f + ' ---- */\n' + p.src).join('\n') + '\n})();';
 new Function(js);
 // Verkehr: Ordner und Name der Baufunktion (in 30-objekte.js steht dazu die Tabelle TYPES)

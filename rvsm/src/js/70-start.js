@@ -371,7 +371,7 @@ function tick(now) {
     if (document.activeElement !== tSl) tSl.value = S.t;
     updAcLabels();
   }
-  renderer.render(scene, camera); updLabels();
+  TOWERS.sort(camera); renderer.render(scene, camera); updLabels();
   updCall(cur);
   if (callEl.classList.contains('on')) $('#hint').classList.add('gone');
   drawPanels(now);
@@ -385,4 +385,4 @@ setMode('levels', 0, 'side'); resize(); syncUi(); go('side', true);
 $('#load').classList.add('done');
 setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
-window.RVSM = { S, go, act, openLesson, setMode, setTime, syncUi, camera, controls, R, LESSONS, cur: () => cur, POOL, OWN };
+window.RVSM = { S, go, act, openLesson, setMode, setTime, syncUi, camera, controls, R, LESSONS, cur: () => cur, POOL, OWN, TOWERS, YD };
