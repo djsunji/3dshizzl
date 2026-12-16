@@ -1068,6 +1068,33 @@ Die Erdbilder kommen zur Laufzeit aus `navigationsglobus/earth.webp` und `gnss/e
 
 Lernmodell, nicht für den Flugbetrieb. Strahlen an der scheinbaren Höhe gespiegelt (Sekantengesetz), Lehrbuchwerte für einen Wintertag bei mittlerer Sonnenaktivität (E 2,6 MHz, F1 4 MHz, F2 9 MHz auf 300 km am Tag, F 5 MHz auf 350 km in der Nacht). Dämpfung in der D-Schicht und Reichweite der Bodenwelle sind einfache Lehrformeln, keine Vorhersage. Höhen von Schichten, Strahlen und Flugzeug 3-fach gestreckt (VHF 15-fach), Satelliten in wahrer Höhe. Erdbilder NASA Blue Marble und Black Marble. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
+## Staffelung im Reiseflug und Nordatlantik (En-route Separation)
+
+`staffelung/` (Seitentitel «En-route Separation and the North Atlantic», auf Englisch) zeigt die Staffelung nach ICAO Doc 4444 (PANS-ATM) und die Verfahren im Nordatlantik für die Fächer 010 Air Law und 070 Operational Procedures (Dejan, 15.12.2026). Reiter Lessons · Longit. · Lateral · Radar · NAT. Die senkrechte Staffelung steht im RVSM-Modell (`rvsm/`).
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/staffelung](https://djsunji.github.io/3dshizzl/staffelung/)
+
+- Reiter Longit.: Dejans A321neo hinter einer Boeing 777-9 auf FL350 ohne Radar. Zeit (15 min, 10 min mit Navigationshilfen, 5 und 3 min wenn der vordere 20 oder 40 kt schneller ist), DME (20 NM, 10 NM), Machzahl-Technik (10 bis 5 min) und Gegenkurs (senkrechte Staffelung 10 min vor und nach dem Kreuzen, früher mit DME). Grünes Band = Abstand, Tor = verlangtes Minimum, Grafik Abstand über die Zeit
+- Reiter Lateral: beide überfliegen ein VOR, NDB oder einen Fix und fliegen auf Kursen mit wählbarem Winkel weg (15°, 30°, 45°); Ring 15 NM, die 777 darf auf FL350, sobald die Seitenstaffelung besteht. Draufsicht als Grafik
+- Reiter Radar: 5 NM oder 3 NM als «Puck» (Radius = Minimum, ±1000 ft); kreuzende Kurse mit Radarvektor, Aufholen mit Geschwindigkeitskontrolle, Radarausfall (10 min nötig, der Lotse lässt sinken)
+- Reiter NAT: organisiertes Track-System westwärts (Tracks 1° = 60 NM, 10 min hintereinander) und mit PBCS-Tracks (½°, 23 NM, 5 min), Karte des Nordatlantiks mit den Küsten aus `navigationsglobus/land.js` und der Track-Meldung; SLOP (bis 2 NM rechts) gegen eine 777 mit Höhenfehler; Ausweichen vor einer Gewitterzelle ohne Freigabe (300 ft ab 5 NM neben dem Track, Ost links sinken / rechts steigen, West umgekehrt)
+- 18 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `staffelung/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Minima und alle Fälle als Flüge über der Zeit, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` und `30-objekte.js` Himmel, Wolkendecke und Flugzeuge wie in `rvsm/`; `35-marken.js` Bänder, Tore, Puck, Funkstation mit Ring, Gewitterzelle; `40-ablauf.js`; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Grafiken, Karte).
+
+```sh
+node staffelung/src/build.js
+node staffelung/src/pruefen.js
+```
+
+Das Skript nimmt den A321neo aus `a321neo/src/js/` (`a321neo/src/a321-auszug.js`), die 777-9 über `edto/src/b777-auszug.js` aus `edto/src/js/30-flugzeug.js` und die Küstenlinien aus `navigationsglobus/land.js`. Zum Debuggen: `window.SEP`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Minima nach ICAO Doc 4444 (Kapitel 5, 8 und 15.2.4) und NAT Doc 007; die AIP der Staaten können abweichen. Alles in wahrer Grösse, ohne Wind (Mach 0.80 auf FL350 ≈ 461 kt). Die Nordatlantik-Tracks sind Beispiele, keine echte Track-Meldung. Three.js r147 wie die neueren Modelle. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
 ## METAR to Sky: Wetterberichte in 3D
 
 `metar/` (Seitentitel «METAR to Sky», auf Englisch) baut aus einem METAR oder TAF den Himmel über Zürich (Fach 050 Meteorology, 15.12.2026). Man tippt einen Bericht ein oder nimmt ein Beispiel, und die Szene zeigt Wind am Windsack, Sicht und RVR, Wetter, Wolkenschichten mit Ceiling und Niederschlag. Ein A321neo fliegt dazu den ILS 14 und landet oder startet durch. Reiter Lessons · METAR · TAF · Practice.
@@ -1095,3 +1122,29 @@ baut `metar/index.html` und prüft den Rechenkern (Gruppen, Trend, TAF-Änderung
 ### Hinweis
 
 Lernmodell, nicht für die Flugvorbereitung. Alle Berichte sind erfunden. Gelände (250-m-Raster, nicht überhöht) und Luftbild SWISSIMAGE aus dem Luftraum-Modell, © swisstopo. Regeln nach ICAO Annex 3, EASA-Lernzielen 050.10 und Air OPS (Anflugverbot, CMV); Minima CAT I DA 200 ft/RVR 550 m, CAT II DH 100 ft/300 m, CAT IIIA DH 50 ft/200 m als Lehrwerte, keine Zürcher Verfahrensdaten. Wolkenformen und Sicht vereinfacht. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Driftdown und Reiseflugleistung (Driftdown & Cruise Performance)
+
+`driftdown/` (Seitentitel «Driftdown & Cruise Performance», auf Englisch) zeigt die Flugleistung im Reiseflug für das Fach 032 Performance (Dejan, 15.12.2026). Reiter Lessons · Driftdown · Routes · Cruise.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/driftdown](https://djsunji.github.io/3dshizzl/driftdown/)
+
+- Reiter Driftdown: Dejans A321neo fliegt von Zürich über die Alpen nach Turin (frei modellierter Streifen der Alpen, 314 × 104 km, Gipfel bis etwa 14'500 ft, Höhen dreifach). Triebwerk 1 fällt aus: MCT auf Triebwerk 2, green dot oder 300 kt, Driftdown bis zur Decke mit einem Triebwerk. Bruttobahn, Nettobahn (Gradient − 1,1 %), gelbes Band 2'000 ft über dem höchsten Gelände innerhalb 5 NM, rot, wo die Nettobahn zu tief kommt. Regler für Masse, Reiseflughöhe, Temperatur, Wind aus Norden, Enteisung und Ort des Ausfalls; vier Tage zur Auswahl; Profil im Menü
+- Reiter Routes: weiter nach Turin, Umkehren nach Zürich oder Ausweichroute ab ESKAP durch ein Tal; für jeden Ort des Ausfalls, welcher Weg reicht, mit Entscheidungspunkt
+- Reiter Cruise: beide Triebwerke, Widerstand (parasitär, induziert, Wellenwiderstand), Leistung und spezifische Reichweite über der IAS, VMD, VMP, Vx, Vy, MRC und LRC, Tangente aus dem Ursprung mit Wind, Vergleich mit einem Propellerflugzeug; Kräftepfeile am Flugzeug und die Kurve als Tafel im Bild
+- 14 Lektionen in drei Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `driftdown/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` ISA, Polare und Schub, Gelände, Korridor, Driftdown, Entscheidungen und Reiseflugkurven, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` aus `atmosphaere/`; `25-gelaende.js`; `30-objekte.js` A321neo und Kräftepfeile; `40-bahn.js` Bahnen und Band; `45-anzeige.js` Grafiken; `60-lektionen.js`; `70-start.js`). Das Skript schneidet den A321neo aus `a321neo/src/js/` aus (`a321neo/src/a321-auszug.js`).
+
+```sh
+node driftdown/src/build.js
+node driftdown/src/pruefen.js
+```
+
+Im Browser steht `window.DRIFT` für Tests bereit (Zustand, Knöpfe, Zeit, Lektionen).
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Gelände, Täler und der Punkt ESKAP sind erfunden. Der A321neo rechnet mit gerundeten Lehrwerten, keine Herstellerdaten: Polare CD = 0,021 + 0,040 · CL² ((L/D)max ≈ 17, mit stehendem Triebwerk + 0,0035), Wellenwiderstand über M 0,74, Schub ∝ σ^0,85, flach geregelt bis ISA +10 °C. Nettobahn und Abstände nach EASA CAT.POL.A.215 und CS 25.123 (2'000 ft im Sinkflug, 5 NM beidseits). Verbrauch während des Driftdowns nicht gerechnet. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
