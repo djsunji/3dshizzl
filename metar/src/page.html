@@ -42,13 +42,13 @@
 #call.red{--c:#ff7a85}#call.amber{--c:#ffc233}#call.green{--c:#42e283}#call.blue{--c:#a9cbff}
 :root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
 /* Werte oben rechts: wahr und angezeigt */
-#hud{width:252px;padding:9px 11px 10px;pointer-events:auto}
-#hud .hh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
-#hud .hh b{font:700 12.5px/1.2 var(--ar-font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#hud table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.25}
+#hud{width:204px;padding:6px 9px 7px;pointer-events:auto}
+#hud .hh{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+#hud .hh b{font:700 11.5px/1.2 var(--ar-font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud table{width:100%;border-collapse:collapse;font-size:11px;line-height:1.2}
 #hud th{font:600 10.5px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:2px 0 3px 6px}
 #hud th:first-child{text-align:left;padding-left:0}
-#hud td{padding:3px 0 3px 6px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--ar-border);white-space:nowrap}
+#hud td{padding:2px 0 2px 6px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--ar-border);white-space:nowrap}
 #hud td:first-child{text-align:left;padding-left:0;color:var(--ar-muted)}
 #hud td.bad{color:var(--ar-bad);font-weight:700}
 #hud td.ok{font-weight:700}
@@ -56,6 +56,14 @@
 #hud canvas[hidden],#hud table[hidden],#hud.empty{display:none}
 #hud .cap{margin-top:5px;font-size:11px;line-height:1.35;color:var(--ar-muted)}
 #hud .cap:empty{display:none}
+#hudMin{position:relative;flex:none;width:24px;height:22px;margin:-2px -5px -2px 0;border:0;border-radius:7px;background:transparent;color:var(--ar-muted);display:grid;place-items:center;cursor:pointer;padding:0}
+#hudMin::after{content:"";position:absolute;inset:-10px -8px}
+#hudMin:hover{background:var(--ar-accent-bg);color:var(--ar-text)}
+#hudMin:focus-visible{outline:2px solid var(--ar-primary);outline-offset:1px}
+#hudMin svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#hud.min{width:auto;padding:4px 9px}
+#hud.min .hh{margin:0;gap:10px}
+#hud.min table,#hud.min .cap{display:none}
 #hint{max-width:calc(100% - 300px)}
 /* Zeit: abspielen, anhalten, springen */
 #timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
@@ -102,9 +110,9 @@
 .btn.wide{width:100%;margin-top:10px}
 @media (max-width:820px){
   .lbl.st,.lbl.note,.lbl.tag{font-size:10px}.lbl.st small,.lbl.note small,.lbl.tag small{font-size:9.5px}
-  #hud{width:168px;padding:6px 8px}
-  #hud .hh{display:none}
-  #hud table{font-size:10.5px}
+  #hud{width:156px;padding:4px 7px 5px}
+  #hud .hh b{font-size:10.5px}
+  #hud table{font-size:10px}
   #hud th{font-size:9.5px}
   #hud td{padding:2px 0 2px 4px}
   #hud canvas{margin-top:2px}
@@ -185,7 +193,7 @@ textarea.code:focus{outline:2px solid var(--ar-primary);outline-offset:1px}
   <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
   <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan.</p>
   <div id="call" role="status" aria-live="polite"></div>
-  <div id="hud"><div class="hh"><b id="hudT">METAR</b></div><table id="hudTab"></table><p class="cap" id="hudCap"></p></div>
+  <div id="hud"><div class="hh"><b id="hudT">METAR</b><button type="button" id="hudMin" aria-expanded="true" aria-label="Minimise the report" title="Minimise"></button></div><table id="hudTab"></table><p class="cap" id="hudCap"></p></div>
   <div id="timebar" role="group" aria-label="Approach"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="70" step="0.05" value="0" aria-label="Time on the approach"><output id="tOut">0 s</output></div>
   <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
 </main>

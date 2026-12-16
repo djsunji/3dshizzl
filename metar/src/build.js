@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const here = __dirname, repo = path.join(here, '..', '..');
 const page = fs.readFileSync(path.join(here, 'page.html'), 'utf8');
 const parts = fs.readdirSync(path.join(here, 'js')).filter(f => /^\d\d-.*\.js$/.test(f)).sort();
-const dbg = process.env.DEBUG ? '\nwindow.MS = { S, U, VIS, LAYERS: () => LAYERS, TOWERS: () => TOWERS, showMetar, showTaf, go, setTime, decide, get DEC() { return DEC; }, flightAt, cloudDensity, camera, controls, renderer, scene, QZ, newQuestion, get LES() { return LES; } };' : '';
+const dbg = process.env.DEBUG ? '\nwindow.MS = { S, U, VIS, LAYERS: () => LAYERS, TOWERS: () => TOWERS, showMetar, showTaf, go, setTime, decide, get DEC() { return DEC; }, flightAt, cloudDensity, camera, controls, renderer, scene, QZ, newQuestion, get LES() { return LES; }, N3: () => N3TEX };' : '';
 const js = '(function () {\n"use strict";\n' + parts.map(f => '/* ---- ' + f + ' ---- */\n' + fs.readFileSync(path.join(here, 'js', f), 'utf8')).join('\n') + dbg + '\n})();';
 new Function(js);
 const a321 = require(path.join(repo, 'a321neo', 'src', 'a321-auszug.js'))(repo);

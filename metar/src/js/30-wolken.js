@@ -64,6 +64,7 @@ function cloudDensity(p) {
     const d = smooth(n, need, need + (L.kind === 1 ? 0.045 : 0.08)) * (L.kind === 2 ? 0.5 : 1);
     best = Math.max(best, d);
   }
+  for (const c of TOWERS) if (c.vol) best = Math.max(best, smooth(tvShapeJs(c, p.x - c.x, p.y - c.base, p.z - c.z), 0.45, 0.9));
   for (const c of TOWERS) for (const b of c.balls) { const dx = (p.x - b[0]) / b[3], dy = (p.y - b[1]) / b[4], dz = (p.z - b[2]) / b[5], r = dx * dx + dy * dy + dz * dz; if (r < 0.7) best = Math.max(best, smooth(1 - r, 0.3, 0.7)); }
   return best;
 }
@@ -73,7 +74,13 @@ function sortSlices() {
   for (const L of LAYERS) for (const m of L.slices) { m.position.x = Math.round(camera.position.x); m.position.z = Math.round(camera.position.z); all.push(m); }
   all.sort((a, b) => Math.abs(b.position.y - y) - Math.abs(a.position.y - y));
   all.forEach((m, i) => { m.renderOrder = 20 + i; });
-  let k = 20 + all.length; for (const c of TOWERS) { c.mesh.renderOrder = k++; }
+  let k = 20 + all.length; for (const c of TOWERS) {
+    c.mesh.renderOrder = k++;
+    // Volumenwolke: von aussen die Vorderseite der Hülle zeichnen (sonst verdeckt das Gelände die Rückseite), von innen die Rückseite
+    if (c.vol) { const u = c.mesh.material.uniforms, q = camera.position.clone().sub(u.uO.value), m = 0.05;
+      const inside = q.x > u.uBMin.value.x - m && q.x < u.uBMax.value.x + m && q.y > u.uBMin.value.y - m && q.y < u.uBMax.value.y + m && q.z > u.uBMin.value.z - m && q.z < u.uBMax.value.z + m;
+      const sd = inside ? T.BackSide : T.FrontSide; if (c.mesh.material.side !== sd) { c.mesh.material.side = sd; c.mesh.material.needsUpdate = true; } }
+  }
 }
 
 /* ---------- Türme: Cumulonimbus (mit Amboss an der Tropopause) und Towering Cumulus ---------- */
@@ -90,7 +97,7 @@ const PUFF_FS = `${ATMO_GL}
 varying vec3 vN; varying vec3 vW; varying float vSh;
 void main(){ vec3 n = normalize(vN), v = normalize(cameraPosition - vW); float ndl = dot(n, uSun), nv = abs(dot(n, v));
   float sunUp = smoothstep(-0.05, 0.25, uSun.y);
-  vec3 base = mix(vec3(0.38, 0.41, 0.47), vec3(1.0), smoothstep(0.0, 0.9, vSh));
+  vec3 base = mix(vec3(0.24, 0.27, 0.32), vec3(1.0), smoothstep(0.0, 0.95, vSh));
   vec3 c = base * (uAmb * 1.1 + uSunC * sunUp * (0.25 + 0.75 * max(ndl, 0.0)));
   c += uSunC * pow(1.0 - nv, 3.0) * 0.25 * sunUp;
   c += vec3(0.8, 0.85, 1.0) * uFlash * 1.2 * (1.2 - vSh);
@@ -98,48 +105,66 @@ void main(){ vec3 n = normalize(vN), v = normalize(cameraPosition - vW); float n
   gl_FragColor = vec4(c, smoothstep(0.05, 0.55, nv)); }`;
 const puffMat = new T.ShaderMaterial({ uniforms: share({}, ...ALL_U), vertexShader: PUFF_VS, fragmentShader: PUFF_FS, transparent: true, depthWrite: false });
 let TOWERS = [];   // { mesh, balls: [[x, y, z, rx, ry, rz, shade]], cb, x, z, base }
-function clearTowers() { for (const c of TOWERS) { SKY.remove(c.mesh); c.mesh.geometry.dispose(); if (c.shaft) { SKY.remove(c.shaft); c.shaft.geometry.dispose(); } } TOWERS = []; }
+function clearTowers() { for (const c of TOWERS) { SKY.remove(c.mesh); c.mesh.geometry.dispose(); if (c.vol) c.mesh.material.dispose(); if (c.shaft) { SKY.remove(c.shaft); c.shaft.geometry.dispose(); } } TOWERS = []; }
 function addTower(x, z, base, cb, seed, rain, windDir) {
-  const R = rngJ(seed), balls = [];
-  const top = cb ? 11.2 + R() * 1.0 : base + 2.4 + R() * 1.8, H = top - base;
-  // Säule: Ballen werden nach oben breiter (CB) oder schmaler (TCU)
-  for (let i = 0, n = cb ? 46 : 26; i < n; i++) {
-    const u = i / (n - 1), y = base + 0.25 + u * H * (cb ? 0.86 : 0.92), w = cb ? 1.5 + u * 1.4 : 1.3 - u * 0.5;
-    const a = R() * TAU, r = R() * w * 0.55, s = (cb ? 1.25 : 0.9) * (0.8 + R() * 0.5);
-    balls.push([x + Math.cos(a) * r, y, z + Math.sin(a) * r, s, s * 0.85, s, 0.25 + 0.75 * u]);
+  if (VOL_OK) return addVolTower(x, z, base, cb, seed, rain, windDir);
+  const R = rngJ(seed), balls = [], put = (px, py, pz, sx, sy, sz, sh) => balls.push([px, py, pz, sx, sy, sz, sh]);
+  const wd = ((windDir || 250) + 180) * DEG, ux = Math.sin(wd), uz = -Math.cos(wd);   // windabwärts
+  const top = cb ? 10.6 + R() * 1.2 : base + 2.6 + R() * 1.6, H = top - base;
+  // Umriss: Radius über der Höhe (CB unten breit, in der Mitte am breitesten, oben etwas schmaler; TCU spitzer)
+  const rad = u => cb ? 2.3 + 1.5 * Math.sin(Math.PI * Math.min(u / 1.2, 1)) - 0.5 * smooth(u, 0.7, 1) : 1.5 - 0.7 * u * u;
+  const lean = cb ? 0.09 : 0.05, ctr = u => [x + ux * lean * u * H, z + uz * lean * u * H];
+  // Schale aus Ballen, oben quellend (Blumenkohl), ein paar Ballen innen gegen Durchsicht
+  const dy = cb ? 0.5 : 0.42, nR = Math.ceil(H / dy);
+  for (let j = 0; j <= nR; j++) {
+    const u = j / nR, r = rad(u), [cx, cz] = ctr(u), y = base + 0.25 + u * (H - 0.5), n = Math.max(5, Math.round(TAU * r / (cb ? 0.95 : 0.8)));
+    for (let k = 0; k < n; k++) {
+      const a = (k + R() * 0.6) / n * TAU, rr = r * (0.78 + R() * 0.2), s = (cb ? 0.85 : 0.6) * (0.75 + R() * 0.5) * (0.8 + 0.4 * u);
+      put(cx + Math.cos(a) * rr, y + (R() - 0.5) * dy * 0.6, cz + Math.sin(a) * rr, s, s * 0.9, s, 0.2 + 0.8 * Math.pow(u, 0.8));
+    }
+    if (j % 2 === 0) put(cx, y, cz, r * 0.75, dy * 1.3, r * 0.75, 0.15 + 0.6 * u);
   }
-  // breite, flache Basis
-  for (let i = 0; i < (cb ? 16 : 9); i++) { const a = R() * TAU, r = R() * (cb ? 2.8 : 1.7), s = (cb ? 1.4 : 1.0) * (0.8 + R() * 0.4); balls.push([x + Math.cos(a) * r, base + s * 0.42, z + Math.sin(a) * r, s * 1.3, s * 0.45, s * 1.3, 0.05]); }
-  // Amboss: an der Tropopause flach und windabwärts ausgezogen
+  // Kuppe: CB mit überschiessender Kuppe, TCU mit runden Quellköpfen
+  { const [cx, cz] = ctr(1), r = cb ? 1.6 : rad(1) * 1.1;
+    for (let i = 0; i < (cb ? 18 : 14); i++) { const a = R() * TAU, q = Math.sqrt(R()), s = (cb ? 0.8 : 0.55) * (0.8 + R() * 0.5);
+      put(cx + Math.cos(a) * q * r, top + (cb ? 0.3 : -0.1) + (1 - q * q) * (cb ? 0.7 : 0.5), cz + Math.sin(a) * q * r, s, s * 0.85, s, 1); } }
+  // flache, dunkle Basis
+  { const r = rad(0) * 1.1;
+    for (let i = 0; i < (cb ? 26 : 12); i++) { const a = R() * TAU, q = Math.sqrt(R()) * r, s = (cb ? 1.2 : 0.8) * (0.8 + R() * 0.4);
+      put(x + Math.cos(a) * q, base + s * 0.25, z + Math.sin(a) * q, s * 1.2, s * 0.3, s * 1.2, 0.0); } }
   if (cb) {
-    const wd = ((windDir || 250) + 180) * DEG, ux = Math.sin(wd), uz = -Math.cos(wd);
-    for (let i = 0; i < 34; i++) { const u = R(), along = -2 + u * 12, side = (R() - 0.5) * (4 + u * 5), y = top - 0.35 - R() * 0.7 + u * 0.2, s = 1.6 + R() * 1.4;
-      balls.push([x + ux * along + uz * side, y, z + uz * along - ux * side, s * 1.5, s * 0.32, s * 1.5, 0.85 + R() * 0.15]); }
+    // Amboss an der Tropopause: flach, windabwärts 15–20 km ausgezogen
+    const [cx, cz] = ctr(0.9);
+    for (let i = 0; i < 150; i++) {
+      const u = Math.pow(R(), 0.8), along = -2.5 + u * 18, half = 2.6 + u * 5.5, side = (R() * 2 - 1) * half * (1 - 0.25 * R());
+      const th = 1.3 - 0.8 * u, y = top - 0.55 - R() * th * 0.6 + 0.15 * u, s = 1.3 + R() * 1.1;
+      put(cx + ux * along + uz * side, y, cz + uz * along - ux * side, s * 1.35, s * 0.28, s * 1.35, 0.8 + R() * 0.2);
+    }
   }
   const im = new T.InstancedMesh(PUFF_GEO, puffMat, balls.length), o = new T.Object3D(), sh = new Float32Array(balls.length);
   balls.forEach((b, i) => { o.position.set(b[0], b[1], b[2]); o.scale.set(b[3], b[4], b[5]); o.rotation.set(0, b[0] * 1.7 + b[2], 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); sh[i] = b[6]; });
   im.geometry = PUFF_GEO.clone(); im.geometry.setAttribute('aShade', new T.InstancedBufferAttribute(sh, 1));
   im.frustumCulled = false; SKY.add(im);
   const c = { mesh: im, balls, cb, x, z, base, top };
-  if (rain) { c.shaft = rainShaft(x, z, base, cb ? 2.2 : 1.3, rain); SKY.add(c.shaft); }
+  if (rain) { c.shaft = rainShaft(x + ux * (cb ? 0.6 : 0.2), z + uz * (cb ? 0.6 : 0.2), base, cb ? 2.6 : 1.2, rain, cb ? 2.2 : 1); SKY.add(c.shaft); }
   TOWERS.push(c); return c;
 }
 function rngJ(seed) { let s = (seed * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 
 /* ---------- Regen- und Schneeschleier unter Schauern (von weitem sichtbar) ---------- */
 const SHAFT_FS = `${ATMO_GL}
-uniform float uSnow; varying vec3 vW; varying vec2 vUv;
+uniform float uSnow; uniform float uDens; varying vec3 vW; varying vec2 vUv;
 void main(){
   float st = texture2D(tN, vec2(vUv.x * 6.0, vUv.y * 0.6 + uT * (uSnow > 0.5 ? 0.02 : 0.12))).g;
-  float a = (0.22 + 0.25 * st) * smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x) * smoothstep(1.0, 0.75, vUv.y) * (0.6 + 0.4 * vUv.y);
-  vec3 c = mix(vec3(0.5, 0.54, 0.6), vec3(0.85, 0.87, 0.9), uSnow) * (uAmb * 1.2 + uSunC * 0.3);
+  float a = min(0.85, (0.22 + 0.25 * st) * uDens) * smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x) * smoothstep(1.0, 0.5, vUv.y) * (0.6 + 0.4 * vUv.y);
+  vec3 c = mix(vec3(0.5, 0.54, 0.6) / uDens, vec3(0.85, 0.87, 0.9), uSnow) * (uAmb * 1.2 + uSunC * 0.3);
   c += vec3(0.8, 0.85, 1.0) * uFlash * 0.6;
-  gl_FragColor = vec4(fogged(c, vW), a);
+  gl_FragColor = vec4(mix(c, fogged(c, vW), 1.0 / uDens), a);
 }`;
 const shaftMats = [];
-function rainShaft(x, z, base, r, pr) {
+function rainShaft(x, z, base, r, pr, dens) {
   const g = new T.CylinderGeometry(r * 0.8, r * 1.25, 1, 24, 1, true); g.translate(0, 0.5, 0);
-  const m = new T.ShaderMaterial({ uniforms: share({ uSnow: { value: pr.k === 'snow' ? 1 : 0 } }, ...ALL_U), transparent: true, depthWrite: false, side: T.DoubleSide,
+  const m = new T.ShaderMaterial({ uniforms: share({ uSnow: { value: pr.k === 'snow' ? 1 : 0 }, uDens: { value: dens || 1 } }, ...ALL_U), transparent: true, depthWrite: false, side: T.DoubleSide,
     vertexShader: 'varying vec3 vW; varying vec2 vUv; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: SHAFT_FS });
   const msh = new T.Mesh(g, m); const g0 = terrKm(x, -z); msh.position.set(x, g0, z); msh.scale.set(1, Math.max(0.1, base - g0), 1); msh.renderOrder = 15; return msh;
 }
@@ -172,8 +197,13 @@ function boltTick(now, ts) {
   if (now > boltNext) {
     const cbs = TOWERS.filter(c => c.cb), c = cbs[Math.floor(Math.random() * cbs.length)], R = Math.random;
     const p = [], x0 = c.x + (R() - 0.5) * 2, z0 = c.z + (R() - 0.5) * 2, g = terrKm(x0, -z0); let x = x0, z = z0;
-    for (let y = c.base + 0.2; y > g; y -= 0.12) { p.push(V(x, y, z)); x += (R() - 0.5) * 0.25; z += (R() - 0.5) * 0.25; }
-    p.push(V(x, g, z)); BOLT.geometry = tubeGeo([{ p, c: '#f4f0ff' }], BOLT.geometry);
+    const segs = [];
+    for (let y = c.base + 0.2; y > g; y -= 0.08) {
+      p.push(V(x, y, z)); x += (R() - 0.5) * 0.18; z += (R() - 0.5) * 0.18;
+      if (R() < 0.09 && y - g > 0.4) { const q = [V(x, y, z)]; let bx = x, bz = z, by = y; const dx = (R() - 0.5) * 0.2, dz = (R() - 0.5) * 0.2;
+        for (let k = 0, m = 3 + Math.floor(R() * 5); k < m; k++) { by -= 0.07; bx += dx + (R() - 0.5) * 0.1; bz += dz + (R() - 0.5) * 0.1; q.push(V(bx, by, bz)); } segs.push({ p: q, c: '#d9d2ff' }); }
+    }
+    p.push(V(x, g, z)); BOLT.geometry = tubeGeo([{ p, c: '#f4f0ff' }, ...segs], BOLT.geometry);
     BOLT.visible = R() < 0.65; boltEnd = now + 160; flashV = 1; boltNext = now + 2500 + R() * 6000;
   }
   if (now > boltEnd) BOLT.visible = false;

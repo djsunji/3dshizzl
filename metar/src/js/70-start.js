@@ -40,10 +40,12 @@ function camPose(id) {
   const f = Math.max(phone() ? 1.3 : 1, 1.15 / Math.max(0.5, camera.aspect));
   const ceil = VIS.ceil ? VIS.ceil.ft * FT : null;
   if (id === 'over') {
-    const [tx, tn] = on14(-0.6, 0), t = P3(tx, tn, ELEV + 0.12);
-    let h = ceil !== null && ceil < 3.2 ? clamp(ceil * 0.62, 0.07, 2.4) : 2.4;
+    const [tx, tn] = on14(0.2, 0), t = P3(tx, tn, ELEV + 0.08);
+    let h = ceil !== null && ceil < 1.3 ? clamp(ceil * 0.62, 0.07, 0.75) : 0.75;
     if (S.W && S.W.vv !== undefined) h = VIS.top - ELEV + 0.9;
-    const dist = 7.5 * f, az = 215 * DEG, p = t.clone().add(V(Math.sin(az) * dist, 0, -Math.cos(az) * dist)); p.y = ELEV + h;
+    const dist = 2.9 * f, az = 222 * DEG, p = t.clone().add(V(Math.sin(az) * dist, 0, -Math.cos(az) * dist)); p.y = ELEV + h;
+    // Gewitter: Blick etwas anheben, damit der CB samt Amboss im Bild ist
+    if (TOWERS.some(c => c.cb)) return { t: P3(tx, tn, ELEV + h + 0.1 * dist), p };
     return { t: t.clone().add(V(0, (h - 0.12) * 0.25, 0)), p };
   }
   if (id === 'above') {
@@ -86,7 +88,15 @@ function cockpitCam(f) {
 }
 
 /* ---------- Werte oben rechts ---------- */
-const hudTab = $('#hudTab');
+const hudTab = $('#hudTab'), hudEl = $('#hud'), hudMin = $('#hudMin');
+const HUD_IC = { up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>', down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' };
+let hudSmall = false; try { hudSmall = localStorage.getItem('metar-hud-min') === '1'; } catch (e) {}
+function setHudMin(v) {
+  hudSmall = v; hudEl.classList.toggle('min', v); hudMin.innerHTML = v ? HUD_IC.down : HUD_IC.up;
+  hudMin.setAttribute('aria-expanded', String(!v)); hudMin.setAttribute('aria-label', v ? 'Show the report' : 'Minimise the report'); hudMin.title = v ? 'Show' : 'Minimise';
+  try { localStorage.setItem('metar-hud-min', v ? '1' : '0'); } catch (e) {}
+}
+hudMin.addEventListener('click', () => setHudMin(!hudSmall)); setHudMin(hudSmall);
 const row = (n, a, cls) => `<tr><td>${n}</td><td class="${cls || 'ok'}">${a}</td></tr>`;
 function windTxt(w) { if (!w) return '—'; if (w.calm) return 'calm'; return (w.vrb ? 'VRB' : pad(w.dir, 3) + '°') + ' ' + w.spd + ' kt' + (w.gust ? ', gusts ' + w.gust : '') + (w.from !== null && w.from !== undefined ? ' (' + pad(w.from, 3) + '–' + pad(w.to, 3) + '°)' : ''); }
 function visTxt(W) { if (W.cavok || W.vis === null || W.vis >= 10000) return '10 km or more'; return W.vis >= 5000 ? W.vis / 1000 + ' km' : fmt(W.vis) + ' m'; }
@@ -99,9 +109,9 @@ function hudHtml() {
   if (W.wx.length) h += row('Weather', W.wx.map(w => w.g || '').join(' '), 'mono');
   h += row('Clouds', W.cavok ? 'CAVOK' : W.vv !== undefined ? 'VV' + (W.vv === null ? '///' : pad(W.vv / 100, 3)) : W.clouds.length ? W.clouds.map(l => l.cov + (l.ft === null ? '///' : pad(l.ft / 100, 3)) + (l.type || '')).join(' ') : W.ncd ? 'NCD' : 'NSC', 'mono');
   h += row('Ceiling', c ? fmt(c.ft) + ' ft' : 'none', c && c.ft < 1500 ? 'bad' : 'ok');
-  if (W.t !== null && W.t !== undefined) h += row('Temp / dew point', W.t + ' / ' + W.td + ' °C');
+  if (W.t !== null && W.t !== undefined) h += row('Temp / dew pt', W.t + ' / ' + W.td + ' °C');
   if (W.qnh) h += row('QNH', W.qnh + ' hPa');
-  const f = FL; if (f && (S.view === 'cock' || S.view === 'side')) h += row('Height', fmt(Math.max(0, f.aal)) + ' ft above the threshold');
+  const f = FL; if (f && (S.view === 'cock' || S.view === 'side')) h += row('Height', fmt(Math.max(0, f.aal)) + ' ft AAL');
   return h;
 }
 
@@ -268,6 +278,7 @@ new MutationObserver(() => { if (TAFP) drawTafLine(); }).observe(document.docume
 /* ---------- Bildschleife ---------- */
 let last = performance.now(), lastUi = 0;
 function tick(now) {
+  { const fv = S.view === 'over' && TOWERS.some(c => c.cb) ? 54 : 40; if (camera.fov !== fv) { camera.fov = fv; resize(); } }
   requestAnimationFrame(tick);
   const dt = clamp((now - last) / 1000, 0, 0.1); last = now;
   if (S.play) { S.t = Math.min(RUN, S.t + dt); if (S.t >= RUN) { S.play = false; syncUi(); } }
@@ -289,7 +300,7 @@ function tick(now) {
   // noch sieht (Modellansicht). Vom Pistenrand und aus dem Cockpit gilt die gemeldete Sicht.
   let kV = 1;
   const fogSea = S.W && (S.W.vv !== undefined || VIS.kind === 'FG') && camera.position.y > VIS.top;
-  if ((S.view === 'over' || S.view === 'side') && !fogSea) kV = Math.min(1, 0.7 / (VIS.sigma * Math.max(0.3, camera.position.distanceTo(controls.target))));
+  if ((S.view === 'over' || S.view === 'side') && !fogSea) kV = Math.min(1, (VIS.conv ? 0.15 : 0.7) / (VIS.sigma * Math.max(0.3, camera.position.distanceTo(controls.target))));
   U.uObsS.value = VIS.sigma * kV; lightU.uLtTau.value = VIS.sigma * kV * VIS.rvr;
   // Windsack, Massstab und Flugzeug im Nebel ausblenden (sie haben keinen eigenen Dunst)
   const hideIn = o => tauJs(camera.position, o.position || o) > 2.2;

@@ -4,7 +4,7 @@ const EX_METAR = [
   { k: 'stratus', n: 'Low stratus', s: 'Winter inversion', c: 'METAR LSZH 151020Z 06008KT 7000 OVC014 M01/M03 Q1033 NOSIG' },
   { k: 'fog', n: 'Fog', s: 'RVR, VV001', c: 'METAR LSZH 150750Z 00000KT 0200 R14/0350N R16/0300D FG VV001 M01/M01 Q1029 BECMG 0800' },
   { k: 'rain', n: 'Warm front', s: 'Rain, low cloud', c: 'METAR LSZH 151320Z 22014KT 4000 RA BR FEW006 BKN012 OVC025 07/06 Q1004 TEMPO 2500 +RA' },
-  { k: 'ts', n: 'Thunderstorm', s: 'CB, gusts', c: 'METAR LSZH 151350Z 25016G32KT 210V290 3000 +TSRA FEW025CB BKN045 18/16 Q1012 WS R14 TEMPO 1500 +TSGR' },
+  { k: 'ts', n: 'Thunderstorm', s: 'CB, gusts', c: 'METAR LSZH 151350Z 25016G32KT 210V290 3000 +TSRA FEW025CB 18/16 Q1012 WS R14 TEMPO 1500 +TSGR' },
   { k: 'snow', n: 'Snow', s: 'Ceiling 600 ft', c: 'METAR LSZH 150920Z 03008KT 1200 R14/1400U SN BKN006 OVC015 M02/M03 Q1008' },
   { k: 'bise', n: 'Bise', s: 'North-east wind', c: 'METAR LSZH 151250Z 06018G30KT 9999 SCT035 BKN045 02/M05 Q1028 NOSIG' },
   { k: 'foehn', n: 'Föhn', s: 'Gusty, dry, warm', c: 'METAR LSZH 151450Z 19022G38KT 160V220 9999 FEW080 BKN180 19/M02 Q0998' },

@@ -39,6 +39,7 @@ function layerKind(l, W, pr) {
 }
 function applyWeather(W) {
   S.W = W; const pr = MET.precip(W), obs = MET.obscKind(W), ts = MET.hasTS(W);
+  VIS.conv = !!(ts || (pr && pr.sh)) && !obs;   // Sicht nur im Schauer vermindert: von weitem weniger Dunst
   /* Licht */
   let sun = sunAt(W.time); if (S.light === 'day') sun = { el: 32 * DEG, az: 200 * DEG }; else if (S.light === 'night') sun = { el: -25 * DEG, az: 20 * DEG };
   const dayK = smooth(sun.el / DEG, -6, 4), lowSun = 1 - smooth(sun.el / DEG, 3, 22);
@@ -58,14 +59,14 @@ function applyWeather(W) {
     if (!towerOnly) addLayer({ base, top: base + th, cov, kind, sc: kind === 2 ? 1 / 30 : kind === 1 ? (base - ELEV > 2 ? 1 / 7 : 1 / 11) : 1 / 22, ...pathSeed(R, base, th, cov, kind), dark: clamp((l.cov === 'OVC' ? 0.45 : l.cov === 'BKN' ? 0.25 : 0) + (pr ? 0.25 * pr.int : 0) + (ts ? 0.3 : 0), 0, 1), cov0: l.cov });
     if (l.type) {
       const n = l.cov === 'FEW' ? 1 : l.cov === 'SCT' ? 2 : 3;
-      for (let k = 0; k < n; k++) { const brg = (k === 0 ? 10 + R() * 14 : k === 1 ? 305 + R() * 25 : 120 + R() * 120) * DEG, dist = k === 0 ? 13 + R() * 3 : 7 + R() * 6; addTower(Math.sin(brg) * dist, -Math.cos(brg) * dist, base, l.type === 'CB', 11 + k * 7 + i, pr && (pr.sh || ts) ? pr : null, W.wind && W.wind.dir); }
+      for (let k = 0; k < n; k++) { const big = l.type === 'CB', brg = (k === 0 ? (big ? 32 + R() * 12 : 28 + R() * 18) : k === 1 ? 305 + R() * 25 : 120 + R() * 120) * DEG, dist = k === 0 ? (big ? 30 + R() * 3 : 12 + R() * 4) : 7 + R() * 6; addTower(Math.sin(brg) * dist, -Math.cos(brg) * dist, base, l.type === 'CB', 11 + k * 7 + i, pr && (pr.sh || ts) ? pr : null, W.wind && W.wind.dir); }
     }
     if ((l.cov === 'BKN' || l.cov === 'OVC') && lowBase === null) lowBase = base;
     cover = 1 - (1 - cover) * (1 - cov * (kind === 2 ? 0.3 : 0.92));
   });
   // Gewitter oder Schauer in der Nähe ohne passende Wolke im Bericht: einen Turm dazustellen
   const vc = W.wx.find(w => w.vc && (w.desc === 'TS' || w.desc === 'SH'));
-  if ((ts && !TOWERS.some(c => c.cb)) || (vc && !TOWERS.length)) { const brg = 290 * DEG, cb = ts || vc.desc === 'TS', b = ELEV + (layers[0] && layers[0].ft ? layers[0].ft : 3500) * FT; addTower(Math.sin(brg) * 11, -Math.cos(brg) * 11, b, cb, 5, { k: 'rain', int: 1 }, W.wind && W.wind.dir); }
+  if ((ts && !TOWERS.some(c => c.cb)) || (vc && !TOWERS.length)) { const cb = ts || vc.desc === 'TS', brg = (cb ? 38 : 290) * DEG, b = ELEV + (layers[0] && layers[0].ft ? layers[0].ft : 3500) * FT; addTower(Math.sin(brg) * (cb ? 31 : 11), -Math.cos(brg) * (cb ? 31 : 11), b, cb, 5, { k: 'rain', int: 1 }, W.wind && W.wind.dir); }
   /* Sicht und Schicht der Trübung */
   const vis = W.cavok ? 10000 : W.vis === null ? 10000 : W.vis;
   const vkm = vis >= 10000 ? (W.cavok || (!obs && !pr) ? 70 : 30) : vis / 1000;
@@ -90,20 +91,20 @@ function applyWeather(W) {
   /* Farben */
   const C = (h) => new T.Color(h);
   const clearTop = C('#2f6fc4').lerp(C('#6f8fb8'), lowSun * 0.5), clearHor = C('#c9ddf1').lerp(C('#f0c9a0'), lowSun * 0.7);
-  const grey = C('#a7afb8').lerp(C('#6b737d'), clamp((pr ? pr.int * 0.35 : 0) + (ts ? 0.35 : 0), 0, 0.7));
+  const grey = C('#a7afb8').lerp(ts ? C('#4c5560') : C('#6b737d'), clamp((pr ? pr.int * 0.35 : 0) + (ts ? 0.5 : 0), 0, 0.85));
   const ovc = clamp(cover, 0, 1), dayL = dayK * (1 - 0.35 * ovc);
   const top3 = clearTop.clone().lerp(grey, ovc * 0.85), hor3 = clearHor.clone().lerp(grey.clone().multiplyScalar(1.08), ovc * 0.8);
   const nightTop = C('#03060d'), nightHor = C('#0f1726').lerp(C('#2b2420'), ovc);
   U.uSkyTop.value.copy(nightTop.clone().lerp(top3, dayK)); U.uSkyHor.value.copy(nightHor.clone().lerp(hor3, dayK));
   VIS.sky = { t0: C('#03060d').lerp(clearTop, dayK), h0: C('#0f1726').lerp(clearHor, dayK), t1: U.uSkyTop.value.clone(), h1: U.uSkyHor.value.clone(), ovc };
-  const fogBase = { FG: '#c6cacf', BR: '#b8c1ca', HZ: '#c8bb9f', FU: '#a39a8c', DU: '#c4ab84' }[obs] || (pr ? (pr.k === 'snow' ? '#d0d5db' : '#8f98a2') : null);
+  const fogBase = { FG: '#c6cacf', BR: '#b8c1ca', HZ: '#c8bb9f', FU: '#a39a8c', DU: '#c4ab84' }[obs] || (pr ? (pr.k === 'snow' ? '#d0d5db' : ts ? '#717b86' : '#8f98a2') : null);
   const fogDay = fogBase ? C(fogBase).lerp(hor3, 0.25) : hor3.clone();
   if (fogBase) fogDay.multiplyScalar(lerp(1, 0.78, ovc * (obs === 'FG' ? 0.3 : 1)));
   const fogNight = C(obs || pr ? '#232528' : '#0d1422').lerp(C('#3a2e26'), (obs || pr ? 0.5 : 0.2) * (ovc * 0.6 + 0.4));
   U.uFogC.value.copy(fogNight.lerp(fogDay, dayK));
   const sunC = C('#fff4e2').lerp(C('#ffb56b'), lowSun * 0.8).multiplyScalar(dayK * 1.05);
   U.uSunC.value.copy(sunC);
-  const amb = C('#8ea2bb').lerp(C('#a5abb2'), ovc).multiplyScalar(lerp(0.55, 0.72, ovc) * (0.15 + 0.85 * dayK) * (ts ? 0.75 : 1));
+  const amb = C('#8ea2bb').lerp(C('#a5abb2'), ovc).multiplyScalar(lerp(0.55, 0.72, ovc) * (0.15 + 0.85 * dayK) * (ts ? 0.62 : 1));
   amb.add(C('#141820').multiplyScalar(1 - dayK));
   U.uAmb.value.copy(amb);
   hemiL.intensity = 0.35 + 0.75 * dayL; hemiL.color.copy(U.uSkyHor.value); sunL.intensity = dayK * (1 - 0.8 * ovc) * 0.9; sunL.position.copy(U.uSun.value).multiplyScalar(100);
