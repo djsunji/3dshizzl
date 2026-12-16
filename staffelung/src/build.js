@@ -11,6 +11,8 @@ const page = fs.readFileSync(path.join(here, 'page.html'), 'utf8');
 const own = fs.readdirSync(path.join(here, 'js')).filter(f => /^\d\d-.*\.js$/.test(f)).map(f => ({ f, src: fs.readFileSync(path.join(here, 'js', f), 'utf8') }));
 const b777 = require(path.join(repo, 'edto', 'src', 'b777-auszug.js'))(repo, { neun: true });
 const parts = own.concat([{ f: '29-b777.js', src: b777, from: 'edto' }]).sort((a, b) => a.f < b.f ? -1 : 1);
+// weiche Quellwolken aus dem gemeinsamen Ordner, vor den eigenen Skripten
+parts.unshift({ f: 'gemeinsam/puffwolken.js', src: fs.readFileSync(path.join(repo, 'gemeinsam', 'puffwolken.js'), 'utf8') });
 const js = '(function () {\n"use strict";\n' + parts.map(p => '/* ---- ' + (p.from ? p.from + '/' : '') + p.f + ' ---- */\n' + p.src).join('\n') + '\n})();';
 new Function(js);
 // 05-rechnen.js endet mit einem module.exports für node: im Browser ohne Wirkung (typeof module).

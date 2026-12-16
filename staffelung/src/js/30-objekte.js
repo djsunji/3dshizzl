@@ -169,34 +169,43 @@ const OCEAN = (() => {
   themeHooks.push(dk => { m.material.color.copy(lin(dk ? '#04121f' : '#0b3554')); });
   return m;
 })();
-// Quellwolken: Haufen aus Kugeln (eine Instanz je Kugel); im Höhenmesser-Teil ziehen sie mit der Decke unter den Flugzeugen durch
+// Quellwolken aus weichen Bäuschen (gemeinsam/puffwolken.js; Dejan 16.12.2026: nie mehr Wolken aus Kugeln). Jede Wolke: breiter Fuss
+// in der Decke, darüber Kuppen, oben kleine helle Bäusche. Das Netz wird mit der Decke verschoben, alle 20 km legt place() die Bäusche neu.
 const TOWERS = (() => {
   let sd = 5; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
   const B = [];
   for (let i = 0; i < 150; i++) {
     const cx = (rnd() - 0.5) * 800000, cz = (rnd() - 0.5) * 600000;
     if (Math.abs(cz) < 9000 && Math.abs(cx) < 60000) continue;                  // nicht direkt unter der Strecke: dort bleibt der Blick frei
-    const big = rnd() < 0.2, R0 = (big ? 1800 : 700) + rnd() * 1100, H0 = (big ? 2600 : 900) + rnd() * 1300, nb = 8 + Math.floor(rnd() * (big ? 12 : 7));
+    const big = rnd() < 0.2, R0 = (big ? 1900 : 800) + rnd() * 1000, H0 = (big ? 2300 : 700) + rnd() * 900;
+    const nb = Math.round((big ? 22 : 9) + rnd() * (big ? 12 : 6));
     for (let k = 0; k < nb; k++) {
-      const a = rnd() * TAU, q = Math.sqrt(rnd()), rr = q * R0, up = 1 - q * 0.75;
-      const r = R0 * (0.28 + 0.3 * rnd()) * (0.55 + 0.45 * up);
-      B.push({ x: cx + Math.cos(a) * rr, y: YD - r * 0.3 + H0 * up * (0.45 + 0.55 * rnd()), z: cz + Math.sin(a) * rr * 0.85, r });
+      const u = k / (nb - 1), a = rnd() * TAU, spread = R0 * (1 - 0.7 * u) * Math.sqrt(rnd());
+      const r = R0 * (0.5 - 0.3 * u) * (0.75 + 0.5 * rnd());
+      const out = spread / R0, li = clamp(0.12 + 0.85 * Math.pow(u, 0.7) - 0.18 * out + 0.16 * (rnd() - 0.5), 0.05, 1);
+      B.push([cx + Math.cos(a) * spread, YD + r * 0.4 + H0 * u * (0.8 + 0.3 * rnd()), cz + Math.sin(a) * spread * 0.85, r, li]);
     }
   }
-  const mat = new T.MeshLambertMaterial({ color: 0xffffff, emissive: lin('#7088a8'), emissiveIntensity: 0.42 });
-  const coarse = matchMedia('(pointer: coarse)').matches, im = new T.InstancedMesh(new T.IcosahedronGeometry(1, coarse ? 1 : 2), mat, B.length); im.frustumCulled = false;
-  const m4 = new T.Matrix4(), q = new T.Quaternion(), sc = V(), ps = V(), PER = 800000;
-  let last = null;
+  const W = makePuffWolken(T, { top: '#ffffff', bottom: '#7d8ca6', fogColor: '#d3e4f5', fogDensity: 1 / 160000, renderOrder: -1 });
+  W.mesh.raycast = () => {};
+  const PER = 800000, list = B.map(b => b.slice());
+  let base = null;
   function place(s) {
-    if (last === s) return; last = s;
-    B.forEach((b, i) => { const x = ((b.x - s) % PER + PER * 1.5) % PER - PER / 2; ps.set(x, b.y, b.z); sc.set(b.r, b.r * 0.82, b.r); m4.compose(ps, q, sc); im.setMatrixAt(i, m4); });
-    im.instanceMatrix.needsUpdate = true;
+    if (base === null || Math.abs(s - base) > 20000) {
+      base = Math.round(s);
+      B.forEach((b, i) => { list[i][0] = ((b[0] - base) % PER + PER * 1.5) % PER - PER / 2; });
+      W.set(list);
+    }
+    W.mesh.position.x = base - s;
   }
-  place(0); WORLD.add(im);
-  themeHooks.push(d => { mat.color.set(d ? 0x4a5873 : 0xffffff); mat.emissive.copy(lin(d ? '#141c2c' : '#7088a8')); });
-  return { im, place, n: B.length };
+  place(0); WORLD.add(W.mesh);
+  themeHooks.push(d => {
+    W.uniforms.uTop.value.copy(lin(d ? '#5a6884' : '#ffffff')); W.uniforms.uBot.value.copy(lin(d ? '#161e2e' : '#7d8ca6'));
+    W.uniforms.uFog.value.copy(scene.fog.color);
+  });
+  return { W, B, place, n: B.length, sort: cam => W.sort(cam) };
 })();
-function cloudShift(s) { CLOUD_U.off.value.x = (s / (CLOUD_W / CLOUD_N)) % 1; TOWERS.place(Math.round(s)); PLATE_U.goff.value = s; }
+function cloudShift(s) { CLOUD_U.off.value.x = (s / (CLOUD_W / CLOUD_N)) % 1; TOWERS.place(s); PLATE_U.goff.value = s; }
 
 /* ---------- Flugflächen ---------- */
 const FLS = []; for (let f = 320; f <= 380; f += 10) FLS.push(f);

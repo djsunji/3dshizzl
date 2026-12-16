@@ -139,6 +139,11 @@ const LESSONS = [
     q: { q: 'Oceanic weather deviation without clearance, westbound, deviating to the right (north). What level change is made at 5 NM from the track?', a: ['Descend 300 ft', 'Climb 300 ft', 'Descend 500 ft', 'Climb 500 ft'], c: 0, why: 'Westbound: left climb, right descend, 300 ft. Eastbound the other way round.' } },
 ];
 
+// Endet der erste Absatz mit einem Doppelpunkt, gehört die Liste danach noch zu «Watch» (sonst bricht der Text dort ab)
+for (const l of LESSONS) {
+  const m = l.b && /^\s*(<p>(?:(?!<\/p>)[\s\S])*:<\/p>\s*<ul>[\s\S]*?<\/ul>)([\s\S]*)$/.exec(l.b);
+  if (m && !l.w) { l.w = m[1]; l.b = m[2].trim(); }
+}
 const lessonItems = LESSONS.filter(l => !l.g);
 let curLes = -1, LES = null;
 function buildLessons() { LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'staffelung', open: setupLesson, act, isActive }); }

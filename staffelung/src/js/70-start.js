@@ -369,7 +369,7 @@ function tick(now) {
     if (document.activeElement !== tSl) tSl.value = S.t;
     updAcLabels();
   }
-  renderer.render(scene, camera); updLabels();
+  TOWERS.sort(camera); renderer.render(scene, camera); updLabels();
   updCall(cur);
   if (callEl.classList.contains('on')) $('#hint').classList.add('gone');
   drawPanels(now);

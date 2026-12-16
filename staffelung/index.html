@@ -3370,6 +3370,114 @@ window.LAND="XwyRvyBlBjBFLAJcUKCFNEHxBFJILATRLCRJJSJCIQKDMCQQoBKSMuBKGzIhDFBCIIE
 <script>
 (function () {
 "use strict";
+/* ---- gemeinsam/puffwolken.js ---- */
+/* ---------- Weiche Wolken aus Billboards (Dejan 16.12.2026: nie mehr Wolken aus Kugeln) ----------
+   Gemeinsame Vorlage: in ein Modell kopieren (js/NN-puffwolken.js), dann
+     const W = makePuffWolken(T, { top: '#ffffff', bottom: '#8f9aab', fogColor: '#c9d6e4', fogDensity: 0 });
+     W.set([[x, y, z, r, licht 0..1], …]); scene.add(W.mesh);
+   Jeder Eintrag ist ein Bausch mit Radius r: ein zur Kamera gedrehtes Rechteck mit weichem, ausgefranstem Rand
+   (Rauschen im Atlas), hell oben und auf der Sonnenseite, grau unten. Viele überlappende Bäusche ergeben die Wolke.
+   Läuft mit three r128 und r147 (nur ShaderMaterial und BufferGeometry). */
+function makePuffWolken(T, o) {
+  o = o || {};
+  // Atlas 2 × 2: vier verschiedene ausgefranste Bäusche (Alpha) mit leichter Schattierung (Rot = Helligkeit)
+  const C = 128, W = C * 2, D = new Uint8Array(W * W * 4);
+  let s = 9; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const G = 16, L = Array.from({ length: 4 }, () => Float32Array.from({ length: G * G }, rnd));
+  const nz = (k, x, y) => { // weiches, kachelbares Rauschen 0..1 aus drei Oktaven
+    let v = 0, a = 0.5, f = 4;
+    for (let o2 = 0; o2 < 3; o2++, a *= 0.5, f *= 2) {
+      const fx = (x * f) % G, fy = (y * f) % G, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, w = fy - y0, su = u * u * (3 - 2 * u), sw = w * w * (3 - 2 * w);
+      const g = L[k], i = (yy, xx) => g[((yy % G + G) % G) * G + ((xx % G + G) % G)];
+      v += a * ((i(y0, x0) * (1 - su) + i(y0, x0 + 1) * su) * (1 - sw) + (i(y0 + 1, x0) * (1 - su) + i(y0 + 1, x0 + 1) * su) * sw);
+    }
+    return v / 0.875;
+  };
+  for (let k = 0; k < 4; k++) {
+    const ox = (k % 2) * C, oy = (k >> 1) * C;
+    for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) {
+      const px = (i + 0.5) / C * 2 - 1, py = (j + 0.5) / C * 2 - 1, r = Math.sqrt(px * px + py * py);
+      const n = nz(k, i / C, j / C), m = r + (n - 0.5) * 0.55;                 // ausgefranster Rand
+      const a = Math.max(0, Math.min(1, (0.92 - m) / 0.42));
+      const sh = Math.max(0, Math.min(1, 0.55 + 0.45 * (-py) * 0.7 + (n - 0.5) * 0.6)); // oben heller, Rauschen gibt Buckel
+      const p = ((oy + j) * W + ox + i) * 4;
+      D[p] = Math.round(sh * 255); D[p + 1] = D[p]; D[p + 2] = D[p]; D[p + 3] = Math.round(a * a * (3 - 2 * a) * 255);
+    }
+  }
+  const tex = new T.DataTexture(D, W, W, T.RGBAFormat, T.UnsignedByteType);
+  tex.magFilter = T.LinearFilter; tex.minFilter = T.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.needsUpdate = true;
+  const lin = c => { const x = new T.Color(c); if (x.convertSRGBToLinear) x.convertSRGBToLinear(); return x; };
+  const U = {
+    tPuff: { value: tex }, uTop: { value: lin(o.top || '#ffffff') }, uBot: { value: lin(o.bottom || '#8f9aab') },
+    uFog: { value: lin(o.fogColor || '#c9d6e4') }, uFogD: { value: o.fogDensity || 0 }, uOp: { value: o.opacity == null ? 1 : o.opacity }
+  };
+  const mat = new T.ShaderMaterial({
+    uniforms: U, transparent: true, depthWrite: false, extensions: { fragDepth: true }, // fragDepth: für logarithmicDepthBuffer (sonst wirkungslos)
+    vertexShader: `#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute vec3 aC; attribute vec2 aQ; attribute vec3 aR;
+varying vec2 vUv; varying float vL; varying float vFog; varying vec2 vQ;
+uniform float uFogD;
+void main(){
+  vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+  vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+  float ang = aR.z * 6.2832; vec2 cs = vec2(cos(ang), sin(ang));
+  vec2 q = vec2(cs.x * aQ.x - cs.y * aQ.y, cs.y * aQ.x + cs.x * aQ.y);
+  vec3 c0 = (modelMatrix * vec4(aC, 1.0)).xyz;
+  vec3 w = c0 + (right * q.x + up * q.y) * aR.x;
+  float cell = floor(fract(aR.z * 7.0) * 4.0);
+  vUv = (vec2(mod(cell, 2.0), floor(cell / 2.0)) + aQ * 0.5 + 0.5) * 0.5;
+  vQ = aQ; vL = aR.y;
+  vFog = 1.0 - exp(-length(cameraPosition - c0) * uFogD);
+  gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+#include <logdepthbuf_vertex>
+}`,
+    fragmentShader: `#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform sampler2D tPuff; uniform vec3 uTop; uniform vec3 uBot; uniform vec3 uFog; uniform float uOp;
+varying vec2 vUv; varying float vL; varying float vFog; varying vec2 vQ;
+void main(){
+  #include <logdepthbuf_fragment>
+  vec4 t = texture2D(tPuff, vUv);
+  float a = t.a * uOp; if (a < 0.01) discard;
+  float l = clamp(vL * (0.65 + 0.55 * t.r) + 0.12 * vQ.y, 0.0, 1.0);
+  vec3 c = mix(uBot, uTop, l);
+  gl_FragColor = vec4(mix(c, uFog, vFog), a);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+}`
+  });
+  const geo = new T.BufferGeometry(), mesh = new T.Mesh(geo, mat);
+  mesh.frustumCulled = false; mesh.renderOrder = o.renderOrder || 5;
+  let P = [], idx = null, ord = null;
+  // hinten zuerst zeichnen (einmal pro Bild aufrufen, wenn sich die Kamera bewegt): sonst scheinen hintere Bäusche durch
+  function sort(cam) {
+    if (!idx || !P.length) return;
+    const cp = mesh.worldToLocal(cam.getWorldPosition(new T.Vector3())), x = cp.x, y = cp.y, z = cp.z;
+    const d = P.map(p => (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y) + (p[2] - z) * (p[2] - z));
+    ord.sort((a, b) => d[b] - d[a]);
+    for (let k = 0; k < ord.length; k++) { const b = ord[k] * 4, o2 = k * 6; idx[o2] = b; idx[o2 + 1] = b + 1; idx[o2 + 2] = b + 2; idx[o2 + 3] = b; idx[o2 + 4] = b + 2; idx[o2 + 5] = b + 3; }
+    geo.index.needsUpdate = true;
+  }
+  function set(list) {
+    P = list.slice(); ord = list.map((_, i) => i);
+    const n = list.length, C3 = new Float32Array(n * 12), Q = new Float32Array(n * 8), R = new Float32Array(n * 12), I = [];
+    const cq = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    list.forEach((p, i) => {
+      const r = p[3], l = p[4] == null ? 1 : p[4], h = ((i * 0.6180339) % 1);
+      for (let k = 0; k < 4; k++) {
+        C3.set([p[0], p[1], p[2]], (i * 4 + k) * 3); Q.set(cq[k], (i * 4 + k) * 2); R.set([r * 1.35, l, h], (i * 4 + k) * 3);
+      }
+      const b = i * 4; I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    });
+    geo.setAttribute('aC', new T.BufferAttribute(C3, 3)); geo.setAttribute('aQ', new T.BufferAttribute(Q, 2)); geo.setAttribute('aR', new T.BufferAttribute(R, 3));
+    geo.setAttribute('position', new T.BufferAttribute(C3, 3));
+    idx = new Uint32Array(I); geo.setIndex(new T.BufferAttribute(idx, 1)); geo.computeBoundingSphere();
+  }
+  return { mesh, set, sort, uniforms: U };
+}
+if (typeof module !== 'undefined') module.exports = makePuffWolken;
+
 /* ---- 05-rechnen.js ---- */
 // Rechenkern ohne Bild (auch mit node prüfbar: node staffelung/src/pruefen.js).
 // Staffelungsminima nach ICAO Doc 4444 (PANS-ATM) Kapitel 5 (Verfahren ohne Radar: Zeit, DME, Machzahl-Technik, Gegenkurs,
@@ -4124,34 +4232,43 @@ const OCEAN = (() => {
   themeHooks.push(dk => { m.material.color.copy(lin(dk ? '#04121f' : '#0b3554')); });
   return m;
 })();
-// Quellwolken: Haufen aus Kugeln (eine Instanz je Kugel); im Höhenmesser-Teil ziehen sie mit der Decke unter den Flugzeugen durch
+// Quellwolken aus weichen Bäuschen (gemeinsam/puffwolken.js; Dejan 16.12.2026: nie mehr Wolken aus Kugeln). Jede Wolke: breiter Fuss
+// in der Decke, darüber Kuppen, oben kleine helle Bäusche. Das Netz wird mit der Decke verschoben, alle 20 km legt place() die Bäusche neu.
 const TOWERS = (() => {
   let sd = 5; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
   const B = [];
   for (let i = 0; i < 150; i++) {
     const cx = (rnd() - 0.5) * 800000, cz = (rnd() - 0.5) * 600000;
     if (Math.abs(cz) < 9000 && Math.abs(cx) < 60000) continue;                  // nicht direkt unter der Strecke: dort bleibt der Blick frei
-    const big = rnd() < 0.2, R0 = (big ? 1800 : 700) + rnd() * 1100, H0 = (big ? 2600 : 900) + rnd() * 1300, nb = 8 + Math.floor(rnd() * (big ? 12 : 7));
+    const big = rnd() < 0.2, R0 = (big ? 1900 : 800) + rnd() * 1000, H0 = (big ? 2300 : 700) + rnd() * 900;
+    const nb = Math.round((big ? 22 : 9) + rnd() * (big ? 12 : 6));
     for (let k = 0; k < nb; k++) {
-      const a = rnd() * TAU, q = Math.sqrt(rnd()), rr = q * R0, up = 1 - q * 0.75;
-      const r = R0 * (0.28 + 0.3 * rnd()) * (0.55 + 0.45 * up);
-      B.push({ x: cx + Math.cos(a) * rr, y: YD - r * 0.3 + H0 * up * (0.45 + 0.55 * rnd()), z: cz + Math.sin(a) * rr * 0.85, r });
+      const u = k / (nb - 1), a = rnd() * TAU, spread = R0 * (1 - 0.7 * u) * Math.sqrt(rnd());
+      const r = R0 * (0.5 - 0.3 * u) * (0.75 + 0.5 * rnd());
+      const out = spread / R0, li = clamp(0.12 + 0.85 * Math.pow(u, 0.7) - 0.18 * out + 0.16 * (rnd() - 0.5), 0.05, 1);
+      B.push([cx + Math.cos(a) * spread, YD + r * 0.4 + H0 * u * (0.8 + 0.3 * rnd()), cz + Math.sin(a) * spread * 0.85, r, li]);
     }
   }
-  const mat = new T.MeshLambertMaterial({ color: 0xffffff, emissive: lin('#7088a8'), emissiveIntensity: 0.42 });
-  const coarse = matchMedia('(pointer: coarse)').matches, im = new T.InstancedMesh(new T.IcosahedronGeometry(1, coarse ? 1 : 2), mat, B.length); im.frustumCulled = false;
-  const m4 = new T.Matrix4(), q = new T.Quaternion(), sc = V(), ps = V(), PER = 800000;
-  let last = null;
+  const W = makePuffWolken(T, { top: '#ffffff', bottom: '#7d8ca6', fogColor: '#d3e4f5', fogDensity: 1 / 160000, renderOrder: -1 });
+  W.mesh.raycast = () => {};
+  const PER = 800000, list = B.map(b => b.slice());
+  let base = null;
   function place(s) {
-    if (last === s) return; last = s;
-    B.forEach((b, i) => { const x = ((b.x - s) % PER + PER * 1.5) % PER - PER / 2; ps.set(x, b.y, b.z); sc.set(b.r, b.r * 0.82, b.r); m4.compose(ps, q, sc); im.setMatrixAt(i, m4); });
-    im.instanceMatrix.needsUpdate = true;
+    if (base === null || Math.abs(s - base) > 20000) {
+      base = Math.round(s);
+      B.forEach((b, i) => { list[i][0] = ((b[0] - base) % PER + PER * 1.5) % PER - PER / 2; });
+      W.set(list);
+    }
+    W.mesh.position.x = base - s;
   }
-  place(0); WORLD.add(im);
-  themeHooks.push(d => { mat.color.set(d ? 0x4a5873 : 0xffffff); mat.emissive.copy(lin(d ? '#141c2c' : '#7088a8')); });
-  return { im, place, n: B.length };
+  place(0); WORLD.add(W.mesh);
+  themeHooks.push(d => {
+    W.uniforms.uTop.value.copy(lin(d ? '#5a6884' : '#ffffff')); W.uniforms.uBot.value.copy(lin(d ? '#161e2e' : '#7d8ca6'));
+    W.uniforms.uFog.value.copy(scene.fog.color);
+  });
+  return { W, B, place, n: B.length, sort: cam => W.sort(cam) };
 })();
-function cloudShift(s) { CLOUD_U.off.value.x = (s / (CLOUD_W / CLOUD_N)) % 1; TOWERS.place(Math.round(s)); PLATE_U.goff.value = s; }
+function cloudShift(s) { CLOUD_U.off.value.x = (s / (CLOUD_W / CLOUD_N)) % 1; TOWERS.place(s); PLATE_U.goff.value = s; }
 
 /* ---------- Flugflächen ---------- */
 const FLS = []; for (let f = 320; f <= 380; f += 10) FLS.push(f);
@@ -4913,6 +5030,11 @@ const LESSONS = [
     q: { q: 'Oceanic weather deviation without clearance, westbound, deviating to the right (north). What level change is made at 5 NM from the track?', a: ['Descend 300 ft', 'Climb 300 ft', 'Descend 500 ft', 'Climb 500 ft'], c: 0, why: 'Westbound: left climb, right descend, 300 ft. Eastbound the other way round.' } },
 ];
 
+// Endet der erste Absatz mit einem Doppelpunkt, gehört die Liste danach noch zu «Watch» (sonst bricht der Text dort ab)
+for (const l of LESSONS) {
+  const m = l.b && /^\s*(<p>(?:(?!<\/p>)[\s\S])*:<\/p>\s*<ul>[\s\S]*?<\/ul>)([\s\S]*)$/.exec(l.b);
+  if (m && !l.w) { l.w = m[1]; l.b = m[2].trim(); }
+}
 const lessonItems = LESSONS.filter(l => !l.g);
 let curLes = -1, LES = null;
 function buildLessons() { LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'staffelung', open: setupLesson, act, isActive }); }
@@ -5328,7 +5450,7 @@ function tick(now) {
     if (document.activeElement !== tSl) tSl.value = S.t;
     updAcLabels();
   }
-  renderer.render(scene, camera); updLabels();
+  TOWERS.sort(camera); renderer.render(scene, camera); updLabels();
   updCall(cur);
   if (callEl.classList.contains('on')) $('#hint').classList.add('gone');
   drawPanels(now);
