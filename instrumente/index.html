@@ -2694,7 +2694,7 @@ const LESSONS = [
     set: { mode: 'gyro', gy: 'turn', t: 1, view: 'all' },
     b: `<p>The turn indicator uses a <b>rate gyro</b>: the spin axis lies <b>across</b> the aircraft, in <b>one gimbal</b> that can tilt about the longitudinal axis. Springs hold the gimbal.</p>
 <ul><li>When the aircraft turns, the yaw makes the rotor precess: the gimbal tilts against the springs. The faster the turn, the larger the tilt.</li><li><b>Rate one</b> = 3° per second = 360° in 2 minutes. Rate two = 6° per second.</li><li>The <b>turn coordinator</b> has its gimbal tilted about 30°, so it also senses roll and reacts earlier.</li><li>The ball below it shows slip and skid.</li></ul>`,
-    acts: [['t:1', 'Straight, then rate one'], ['t:14', 'Rate two'], ['t:26', 'Rate one to the left'], ['tab:gyro', 'Show the instrument']],
+    acts: [['t:2', 'Straight, then rate one'], ['t:15', 'Rate two'], ['t:27', 'Rate one to the left'], ['tab:gyro', 'Show the instrument']],
     x: 'Turn indicator: rate gyro, one gimbal, spin axis horizontal across the aircraft, restrained by springs. Rate one turn = 3°/s (2 minutes for 360°).',
     q: { q: 'How long does a rate one turn through 360° take?', a: ['2 minutes', '1 minute', '3 minutes', '4 minutes'], c: 0, why: 'Rate one is 3° per second: 360° ÷ 3°/s = 120 s = 2 minutes.' } },
   { g: 'Magnetic compass' },
@@ -2859,7 +2859,7 @@ function gyCaption() {
   if (S.gy === 'ai') return `Bank ${Math.abs(Math.round(g.bank || 0))}° ${g.bank > 0.5 ? 'right' : g.bank < -0.5 ? 'left' : ''} · pitch ${Math.round(g.pitch || 0)}° ${g.pitch > 0.5 ? 'up' : ''}`.replace(/\s+·/, ' ·');
   if (S.gy === 'di') return `Heading ${hdg(g.h || 0)}: the card is held by the gyro, the aircraft turns round it.`;
   if (S.gy === 'turn') { const r = Math.abs(g.r || 0); return r < 0.3 ? 'Straight: the gimbal stands upright, the needle is in the middle.' : `Turning ${g.r > 0 ? 'right' : 'left'} at ${r.toFixed(1)}°/s${Math.abs(r - 3) < 0.3 ? ' = rate one' : Math.abs(r - 6) < 0.3 ? ' = rate two' : ''}.`; }
-  if (S.gy === 'earth') { const h = Math.floor(S.t), d = earthDrift(S.lat, S.t); return `After ${h} h at ${Math.abs(S.lat)}° ${S.lat >= 0 ? 'N' : 'S'}: drift ${Math.abs(d).toFixed(0)}° ${d >= 0 ? 'clockwise' : 'anticlockwise'} (${Math.abs(15 * Math.sin(S.lat * DEG)).toFixed(1)}°/h). The heading indicator reads ${hdg(-d)} instead of 360°.`; }
+  if (S.gy === 'earth') { const mi = Math.round(S.t * 60), h = Math.floor(mi / 60) + ' h' + (mi % 60 ? ' ' + String(mi % 60).padStart(2, '0') + ' min' : ''), d = earthDrift(S.lat, S.t); return `After ${h} at ${Math.abs(S.lat)}° ${S.lat >= 0 ? 'N' : 'S'}: drift ${Math.abs(d).toFixed(0)}° ${d >= 0 ? 'clockwise' : 'anticlockwise'} (${Math.abs(15 * Math.sin(S.lat * DEG)).toFixed(1)}°/h). The heading indicator reads ${hdg(-d)} instead of 360°.`; }
   return '';
 }
 
