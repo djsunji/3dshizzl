@@ -4560,7 +4560,7 @@ const LESSONS = [
     b: `<p>Our aircraft is in the middle, the ring of dots is at 2 NM. Each symbol shows another aircraft:</p>
 <ul><li><b>Hollow diamond</b>: other traffic.</li><li><b>Filled diamond</b>: proximate traffic, within 6 NM and 1,200 ft.</li><li><b>Amber circle</b>: traffic advisory (TA).</li><li><b>Red square</b>: resolution advisory (RA).</li><li>The number is the altitude difference in hundreds of feet: <b>+05</b> is 500 ft above us (written above the symbol), <b>−02</b> is 200 ft below (written below). An arrow means it climbs or descends at 500 ft/min or more.</li><li>Without altitude (Mode A only) there is no number.</li></ul>
 <p>This classic display shows TCAS inside the vertical speed indicator. Modern cockpits show the same symbols on the navigation display.</p>`,
-    acts: [['t:7', 'Watch from the start'], ['t:9', 'Jump to the TA'], ['t:24', 'Jump to the RA'], ['tab:tcas', 'Open the TCAS display']],
+    acts: [['t:7', 'Just before the TA'], ['t:9', 'Jump to the TA'], ['t:24', 'Jump to the RA'], ['tab:tcas', 'Open the TCAS display']],
     x: 'Red square = RA, amber circle = TA, filled diamond = proximate traffic (within 6 NM and 1,200 ft), hollow diamond = other traffic. "+05" with an up arrow: 500 ft above us and climbing.',
     q: { q: 'The display shows an amber circle with "−03" and a down arrow. What does it mean?', a: ['A TA: the traffic is 300 ft below us and descending', 'An RA: descend 300 ft', 'Proximate traffic 300 ft above us, climbing', 'A TA: the traffic is 3 NM away'], c: 0, why: 'The amber circle is a TA. The number is the altitude difference in hundreds of feet (minus = below us); the arrow shows at least 500 ft/min up or down.' } },
   { t: 'Traffic advisory: look out', s: '"TRAFFIC, TRAFFIC" about 40 s before',
@@ -4603,7 +4603,7 @@ const LESSONS = [
     set: { sc: 'mtn', mtn: 'none', t: 58, view: 'side', notes: { m2: 1 } },
     b: `<p>Controlled flight into terrain (<b>CFIT</b>): an aircraft that works perfectly is flown into the ground, mostly in cloud or at night. Here the crew believes the Säntis is already behind them and descends to 6,000 ft.</p>
 <ul><li>The first <b>GPWS</b> only used the radio altimeter. It looks straight down and warns when the ground comes up fast (Modes 1 to 5).</li><li>In steep mountains that is too late: here basic GPWS would warn only seconds before the impact (grey mark).</li><li><b>EGPWS</b>, a TAWS, compares the GPS position and the flight path with a terrain database and looks <b>ahead</b>.</li><li>TAWS Class A is required for turbine aeroplanes over 5700 kg or with more than 9 passenger seats.</li></ul>`,
-    acts: [['t:58', 'Watch the end'], ['t:26', 'Watch from the start'], ['tab:terrain', 'Open the side view']],
+    acts: [['t:26', 'The terrain colours'], ['t:58', 'Watch the end'], ['tab:terrain', 'Open the side view']],
     x: 'Basic GPWS uses the radio altimeter and looks only down. EGPWS (TAWS) adds a forward-looking terrain alert from a terrain database and the aircraft position.',
     q: { q: 'What does EGPWS add to the basic GPWS modes?', a: ['A look-ahead terrain alert from a terrain database and the aircraft position', 'A second radio altimeter', 'Ground mapping with the weather radar', 'An automatic pull-up by the autopilot'], c: 0, why: 'EGPWS compares the predicted flight path with a terrain database (position from GPS or the FMS) and warns of terrain ahead, not only below.' } },
   { t: 'Look ahead: caution and warning', s: 'About 60 s and 30 s before the terrain',
