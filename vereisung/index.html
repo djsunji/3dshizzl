@@ -5220,7 +5220,7 @@ function act(g) {
   else if (k === 'wx') { S.wx = v; setMode('gnd', 0, keepV('gnd', 'all')); }
   else if (k === 'band') { S.band = v; setMode('gnd', keepT('gnd'), keepV('gnd', 'all')); }
   else if (k === 'proc') { S.proc = v; setMode('gnd', 0, keepV('gnd', 'all')); }
-  else if (k === 'to') { S.toMin = +v; setMode('gnd', 0, keepV('gnd', 'all')); }
+  else if (k === 'to') { S.toMin = +v; S.mode = 'gnd'; gndRecompute(); const w = GP.seg.find(x => x[4] === 'wait'); setMode('gnd', w ? w[0] + 6 : 0, keepV('gnd', 'all')); }   // gleich ins Warten springen: nach ein paar Sekunden kommt die Kontrolle
   S.play = true; syncUi();
 }
 
