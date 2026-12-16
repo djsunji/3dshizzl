@@ -627,6 +627,7 @@ window.Rahmen = (function () {
   // die anderen werden Punkte, die man antippen kann, Schilder ohne Wort (Gradnetz «60°W») verschwinden. Nennt der Text kein
   // Schild, und ausserhalb der Lektionen, zeigen die Schilder nur den Namen (ohne zweite Zeile). data-ar-keep am Schild: nie anfassen.
   // Eine Lektion kann die Schilder selbst nennen: labels:['Air parcel', …] (Anfang des Namens genügt).
+  // <body data-ar-fk="off"> schaltet das Ganze ab (Seiten mit eigenem Schalter für die Schilder).
   // Wertekarte (#hud) und Legende (#legend) bei Few und Off: im Schritt «Try it» und ausserhalb der Lektionen da, sonst hinter «Values».
   var FK = { mode: 'few', ctx: null, les: null, away: false, vals: null, peek: [], el: null };
   var FK_STOP = ' the and for with from into our your this that are was has have not new all one two out off its also than then ';
@@ -685,7 +686,7 @@ window.Rahmen = (function () {
   }
   function fkInit() {
     var stg = document.querySelector('.ar-stage'), box = document.getElementById('labels');
-    if (!stg || (!box && !document.getElementById('hud'))) return;
+    if (!stg || (!box && !document.getElementById('hud')) || body.getAttribute('data-ar-fk') === 'off') return;
     try { var m = localStorage.getItem('ar-labels'); if (/^(few|all|off)$/.test(m)) FK.mode = m; } catch (e) {}
     var hasV = !!(document.getElementById('hud') || document.getElementById('legend'));
     var d = document.createElement('div'); d.className = 'ar-fk';
