@@ -139,7 +139,7 @@ const paintGround=()=>{
 
 const sg=(t,de,en,dde,den)=>({t,h:EN?en:de,d:EN?den:dde});
 const TMP=[[],[],[]],TQ=[],nf=v=>{const s=String(Math.abs(v)),t=EN&&s.length>3?s.slice(0,-3)+','+s.slice(-3):s;return (v<0?'−':'')+t;};
-const MBS={id:'mb',t:tt('Microburst im Anflug','Microburst on approach'),km:MK,top:3.2,fib:[30,31],exr:[2,10],ex:7,v0:'mb',keep:['mgr'],flash:[0,0,0,0],
+const MBS={id:'mb',sky:['#24507f','#7c9fbe','#e9d6b0'],t:tt('Microburst im Anflug','Microburst on approach'),km:MK,top:3.2,fib:[30,31],exr:[2,10],ex:7,v0:'mb',keep:['mgr'],flash:[0,0,0,0],
  layers:[[tt('Microburst','Microburst'),[['mcl',tt('Gewitterwolke und Regen','Thunderstorm cloud and rain'),tt('Wolkenbasis, Regensäule und Regenfuss','Cloud base, rain shaft and rain foot'),'microburst','#cfd6de',true,true],
    ['mfl',tt('Luftströmung','Air flow'),tt('Abwind und Ausfluss nach allen Seiten','Downdraught and outflow in all directions'),'microburst','#ff9e40'],
    ['mwv',tt('Wind am Gleitweg','Wind along the glide path'),tt('Pfeile: blau Gegenwind, orange Rückenwind, nach unten Abwind','Arrows: blue headwind, orange tailwind, pointing down for the downdraught'),'windscherung','#64b5f6',false]]],

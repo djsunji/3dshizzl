@@ -1,6 +1,6 @@
-/* Pratt & Whitney Canada PW150A Geometrie, übernommen aus dem Schnittmodell "PW150A Triebwerk 3D" (Quellen 00-core ab den Mathe-Helfern, 10-model bis 40-systems), als Bausatz für das Modell der Dash 8-400.
-   Achse s in m nach hinten: s = 0 in der Propellerebene, Triebwerksachse y = 0, Propellerachse HP = 0,38 m darüber.
-   spool: 1 = NL, 2 = NH, 3 = Arbeitsturbine (NPT), 4 = Propeller, 5 = Vorgelegewellen des Getriebes. */
+/* Pratt & Whitney Canada PW150A geometry, taken from the cutaway model of the page pw150a/ (pw150a/src/js: 00-core from the maths helpers on, 10-model to 40-systems), as a kit for the Dash 8-400 model.
+   Axis s in m aft: s = 0 in the propeller plane, engine axis y = 0, propeller axis HP = 0.38 m above it.
+   spool: 1 = NL, 2 = NH, 3 = power turbine (NPT), 4 = propeller, 5 = gearbox layshafts. */
 window.buildPW150A = function (DPR) {
 "use strict";
 const T = window.THREE;
@@ -549,8 +549,8 @@ const hrOf = (y, z) => [Math.hypot(y, z), Math.atan2(-z, y) / H2R];     // (y, z
 
 c = comp({
   id: 'spinner', name: 'Spinner', ata: '61-10', color: 0xd5dbe0, spool: 4, axis: [HP, 0], anchor: [-0.36, HP + 0.262, 0], lift: 30,
-  text: 'Die Nabenhaube verkleidet die Propellernabe mit der Blattverstellung. Sie leitet die Luft strömungsgünstig an den Blattwurzeln vorbei zum Lufteinlauf, der direkt unter ihr liegt. Der Spinner dreht mit dem Propeller, eine Rückwand schliesst ihn zur Gondel hin ab.',
-  facts: [['Werkstoff', 'Aluminium, je nach Ausführung auch Faserverbund'], ['Dreht mit', 'Propeller, 100 % = 1 020 min⁻¹'], ['Propeller mit Spinner', 'rund 252 kg']]
+  text: 'The spinner covers the propeller hub with the pitch change mechanism. It guides the air smoothly past the blade roots to the air intake, which lies directly below it. The spinner turns with the propeller; a bulkhead closes it off towards the nacelle.',
+  facts: [['Material', 'Aluminium, in some versions composite'], ['Turns with', 'Propeller, 100 % = 1,020 rpm'], ['Propeller with spinner', 'about 252 kg']]
 });
 (function () {
   const out = sample(fSpn, -0.66, 0.27, 40), inn = [];
@@ -596,10 +596,10 @@ function propBladeGeo() {
   return q;
 }
 c = comp({
-  id: 'blades', name: 'Propellerblätter', ata: '61-10', color: 0x2c333a, spool: 4, axis: [HP, 0], nofit: true, anchor: [-0.03, HP + 0.62, 0], lift: 44,
-  text: 'Sechs gepfeilte Blätter aus Faserverbund setzen die Wellenleistung in Schub um. Dowty baut seine Verbundblätter um einen Holm aus Kohlefaser, der mit Schaum gefüllt ist. Darüber liegt eine geflochtene Schale aus Kohle- und Glasfaser, die im Harzinjektionsverfahren getränkt wird. Aussen schützt ein Nickelstreifen die Vorderkante gegen Erosion, innen sitzt eine Gummimatte für die elektrische Enteisung. Die Blätter lassen sich um ihre Längsachse drehen: von der Segelstellung über den Flugbereich bis in den Rückschub. Im Flug hält die Regelung so die gewählte Drehzahl, am Boden bestimmt der Leistungshebel den Blattwinkel direkt.',
-  facts: [['Blätter', '6, Faserverbund'], ['Durchmesser', '4,115 m'], ['Drehsinn', 'von hinten gesehen im Uhrzeigersinn'], ['100 % Drehzahl', '1 020 min⁻¹, im Reiseflug 850 min⁻¹'], ['Segelstellung', '84,45° (bei 0,7 R)'], ['Anschlag Flugleerlauf', '16,0°'], ['Voller Rückschub', '−19,3°'], ['Profile', 'ARA-D-A, Blattspitze 18° gepfeilt'], ['Enteisung', 'elektrisch, zeitgesteuert']],
-  parts: ['Holm aus Kohlefaser', 'Geflochtene Schale', 'Nickel-Vorderkante', 'Enteisungsmatte', 'Blattwurzel mit Metallhülse', 'Blitzschutzstreifen']
+  id: 'blades', name: 'Propeller blades', ata: '61-10', color: 0x2c333a, spool: 4, axis: [HP, 0], nofit: true, anchor: [-0.03, HP + 0.62, 0], lift: 44,
+  text: 'Six swept composite blades turn the shaft power into thrust. Dowty builds its composite blades around a foam-filled carbon-fibre spar. Over it lies a braided shell of carbon and glass fibre, impregnated by resin transfer moulding. On the outside a nickel strip protects the leading edge against erosion, and inside sits a rubber mat for electrical de-icing. The blades can turn about their long axis: from feather through the flight range into reverse. In flight the control uses this to hold the selected speed; on the ground the power lever sets the blade angle directly.',
+  facts: [['Blades', '6, composite'], ['Diameter', '4.115 m'], ['Direction', 'clockwise, seen from behind'], ['100 % speed', '1,020 rpm, in cruise 850 rpm'], ['Feather', '84.45° (at 0.7 R)'], ['Flight idle stop', '16.0°'], ['Maximum reverse', '−19.3°'], ['Aerofoils', 'ARA-D-A, blade tip swept 18°'], ['Anti-ice', 'electric, timer-controlled']],
+  parts: ['Carbon-fibre spar', 'Braided shell', 'Nickel-Vorderkante', 'De-icing mat', 'Blade root with metal sleeve', 'Lightning strip']
 });
 (function () {
   const geo = propBladeGeo(), mB = c.mr(0xffffff, { vc: true, metal: 0.3, rough: 0.4, cut: 0x4a535c }), mS = c.mr(0xb4bcc4, { metal: 0.85, rough: 0.3 });
@@ -612,10 +612,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'hub', name: 'Propellernabe mit Blattverstellung', ata: '61-10 / 61-20', color: 0x8d99a5, spool: 4, axis: [HP, 0], anchor: [0.0, HP + 0.2, 0], lift: 30,
-  text: 'Die einteilige Nabe hält die sechs Blätter in Lagern, in denen sie sich um ihre Längsachse drehen können. Jedes Blatt lässt sich einzeln tauschen. Verstellt wird hydraulisch: Die Propellerregeleinheit (PCU) dosiert den Öldruck, ein Kolben in der Nabe dreht alle Blätter gleichzeitig. Das Beta-Rohr verbindet Nabe und Regeleinheit durch die hohle Propellerwelle. Gegengewichte an den Blattwurzeln drehen die Blätter in Richtung grosser Steigung, falls der Öldruck ausfällt. So kann der Propeller nicht überdrehen. Der Heizstrom für die Blattenteisung kommt über einen Bürstenblock auf die drehende Nabe. Verstellzylinder, Mitnehmer und Gegengewichte sind im Modell vereinfacht, ihre genaue Anordnung ist angenommen.',
-  facts: [['Nabe', 'einteilig, Blätter einzeln tauschbar'], ['Verstellung', 'hydraulisch, mit Gegengewichten'], ['Gegengewichte', 'an jeder Blattwurzel, drehen auf grosse Steigung'], ['Flansch zur Propellerwelle', '15 Stehbolzen, 3 Passstifte'], ['Rückmeldung', 'Beta-Rohr durch die Propellerwelle']],
-  parts: ['Nabenkörper', 'Blattlager', 'Verstellzylinder', 'Gegengewichte', 'Beta-Rohr', 'Schleifring und Bürstenblock']
+  id: 'hub', name: 'Propeller hub with pitch change', ata: '61-10 / 61-20', color: 0x8d99a5, spool: 4, axis: [HP, 0], anchor: [0.0, HP + 0.2, 0], lift: 30,
+  text: 'The one-piece hub holds the six blades in bearings in which they can turn about their long axis. Each blade can be changed on its own. Pitch is changed hydraulically: the propeller control unit (PCU) meters the oil pressure, and a piston in the hub turns all blades together. The beta tube connects hub and control unit through the hollow propeller shaft. Counterweights on the blade roots turn the blades towards coarse pitch if oil pressure fails, so the propeller cannot overspeed. The heating current for blade de-icing reaches the turning hub through a brush block. Actuator, links and counterweights are simplified in the model; their exact layout is assumed.',
+  facts: [['Hub', 'one piece, blades changeable one by one'], ['Pitch change', 'hydraulic, with counterweights'], ['Counterweights', 'on each blade root, turn towards coarse pitch'], ['Flange to the propeller shaft', '15 studs, 3 dowels'], ['Feedback', 'beta tube through the propeller shaft']],
+  parts: ['Hub body', 'Blade bearings', 'Pitch change actuator', 'Counterweights', 'Beta tube', 'Slip ring and brush block']
 });
 (function () {
   const mH = c.mr(c.color, { metal: 0.8, rough: 0.36 }), mC = c.mr(0xc9d0d6, { metal: 0.9, rough: 0.25 }), mW = c.mr(0x5f6a75, { metal: 0.8, rough: 0.4 });
@@ -654,10 +654,10 @@ function rgbLoop(s, f, rc, off) {
   return row;
 }
 c = comp({
-  id: 'rgb', name: 'Untersetzungsgetriebe (Gehäuse)', ata: '72-10', color: 0x77838f, anchor: [0.52, HP + 0.298, 0], lift: 40,
-  text: 'Das Untersetzungsgetriebe macht aus der schnellen Drehung der Arbeitsturbine die langsame, kräftige Drehung des Propellers: Aus rund 17 500 Umdrehungen pro Minute werden 1 020. Die Propellerwelle liegt über der Triebwerksachse, darunter bleibt Platz für den Lufteinlauf. Das Getriebe ist ein eigenes Modul und trägt an seiner Rückseite Anbaugeräte des Flugzeugs und der Propellerregelung. Ein Magnetstopfen sammelt Metallabrieb aus dem Öl. Die Wartung liest daran ab, ob Zahnräder oder Lager verschleissen.',
-  facts: [['Englisch', 'Reduction Gearbox (RGB)'], ['Übersetzung', '17,16 : 1'], ['Abtrieb', '1 020 min⁻¹ bei 100 %'], ['Drehmoment bei 100 %', '35 404 Nm'], ['Bauart', 'zweistufig, versetzte Achsen, durchgehend schrägverzahnt'], ['Anbaugeräte hinten', 'Drehstromgenerator, Hydraulikpumpe, PCU, Überdrehzahlregler']],
-  parts: ['Vorderes Gehäuse mit Propellerwellenlager', 'Hinteres Gehäuse', 'Geräteflansche', 'Magnetstopfen']
+  id: 'rgb', name: 'Reduction gearbox (housing)', ata: '72-10', color: 0x77838f, anchor: [0.52, HP + 0.298, 0], lift: 40,
+  text: 'The reduction gearbox turns the fast rotation of the power turbine into the slow, powerful rotation of the propeller: about 17,500 revolutions per minute become 1,020. The propeller shaft lies above the engine axis, leaving room for the air intake below. The gearbox is a module of its own and carries aircraft accessories and propeller control units on its rear face. A magnetic chip detector collects metal particles from the oil; maintenance reads from it whether gears or bearings are wearing.',
+  facts: [['Abbreviation', 'Reduction gearbox (RGB)'], ['Ratio', '17.16 : 1'], ['Output', '1,020 rpm at 100 %'], ['Torque at 100 %', '35,404 Nm'], ['Type', 'two-stage, offset axes, helical gears throughout'], ['Accessories at the rear', 'AC generator, hydraulic pump, PCU, overspeed governor']],
+  parts: ['Front housing with propeller shaft bearing', 'Rear housing', 'Accessory pads', 'Magnetic chip detector']
 });
 (function () {
   const mR = c.ms(c.color, { metal: 0.55, rough: 0.5 });
@@ -671,10 +671,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'gears', name: 'Zahnräder und Propellerwelle', ata: '72-10', color: 0xcda349, anchor: [GEAR.s2, HP + GEAR.r4, 0], lift: 56, turn: 'dreht mit Arbeitsturbine und Propeller',
-  text: 'Die Leistung der Arbeitsturbine kommt über das kleine Eingangsritzel auf der Triebwerksachse ins Getriebe. Es treibt zwei Vorgelegewellen an, die sich die Last teilen. Ihre Ritzel greifen gemeinsam in das grosse Abtriebsrad auf der Propellerwelle. Zwei Stufen hintereinander ergeben die Gesamtübersetzung von 17,16 : 1. Alle Räder sind schrägverzahnt, das läuft ruhiger und leiser als eine Geradverzahnung. Im Modell drehen alle Räder im richtigen Verhältnis zueinander. Anordnung der Wellen und Zähnezahlen sind angenähert.',
-  facts: [['Stufen', '2, mit zwei Vorgelegewellen (im Modell)'], ['Verzahnung', 'durchgehend schräg'], ['Übersetzung', '17,16 : 1 (Modell: 86/23 × 101/22 = 17,17)'], ['Propellerwelle', 'hohl, Flansch mit 15 Stehbolzen'], ['Drehsinn', 'Eingang und Propeller gleich, Vorgelege gegenläufig']],
-  parts: ['Eingangsritzel', '2 Vorgelegewellen', 'Abtriebsrad', 'Propellerwelle', 'Wälzlager']
+  id: 'gears', name: 'Gears and propeller shaft', ata: '72-10', color: 0xcda349, anchor: [GEAR.s2, HP + GEAR.r4, 0], lift: 56, turn: 'turns with power turbine and propeller',
+  text: 'The power of the power turbine enters the gearbox through the small input pinion on the engine axis. It drives two layshafts that share the load. Their pinions mesh together with the large output gear on the propeller shaft. Two stages in a row give the overall ratio of 17.16 : 1. All gears are helical, which runs smoother and quieter than spur gears. In the model all gears turn at the correct ratio to each other. Shaft layout and tooth counts are approximated.',
+  facts: [['Stages', '2, with two layshafts (in the model)'], ['Teeth', 'helical throughout'], ['Ratio', '17.16 : 1 (model: 86/23 × 101/22 = 17.17)'], ['Propeller shaft', 'hollow, flange with 15 studs'], ['Direction', 'input and propeller the same way, layshafts the other way']],
+  parts: ['Input pinion', '2 layshafts', 'Output gear', 'Propeller shaft', 'Rolling bearings']
 });
 (function () {
   const mG = c.mr(c.color, { metal: 0.9, rough: 0.3 }), mG2 = c.mr(0xb98f3c, { metal: 0.9, rough: 0.32 }), mSh = c.mr(0xaab4bd, { metal: 0.9, rough: 0.28 });
@@ -711,10 +711,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'tq', name: 'Antriebswelle mit Drehmomentmessung', ata: '72-10 / 77', color: 0x62c98f, spool: 3, anchor: [0.83, 0.024, 0], lift: 26,
-  text: 'Diese Welle verbindet die Welle der Arbeitsturbine mit dem Eingangsritzel des Getriebes. Durch sie fliesst die gesamte Leistung, die der Propeller aufnimmt. Das Drehmoment an dieser Stelle ist die wichtigste Leistungsanzeige eines Turboprops (TRQ in Prozent). Zusammen mit der Propellerdrehzahl ergibt es die Wellenleistung, nach der die Regelung das Triebwerk fährt. Im Modell ist die Messung als Hülse mit zwei Zahnscheiben dargestellt, die sich unter Last gegeneinander verdrehen. Diese Bauart ist angenommen.',
-  facts: [['Verbindet', 'Arbeitsturbine mit Getriebe'], ['Drehzahl bei 100 %', 'rund 17 500 min⁻¹ (aus der Übersetzung gerechnet)'], ['100 % Drehmoment am Propeller', '35 404 Nm'], ['Grenzwert Start', '37 529 Nm (106 %)'], ['Kurzzeitig (20 s)', '47 795 Nm'], ['Messung im Modell', 'Verdrehung der Welle, Bauart angenommen']],
-  parts: ['Antriebswelle', 'Messhülse', 'Zahnscheiben', 'Kupplung zur Turbinenwelle']
+  id: 'tq', name: 'Drive shaft with torque measurement', ata: '72-10 / 77', color: 0x62c98f, spool: 3, anchor: [0.83, 0.024, 0], lift: 26,
+  text: 'This shaft connects the power turbine shaft with the input pinion of the gearbox. All the power the propeller absorbs flows through it. The torque here is the most important power indication of a turboprop (TRQ in per cent). Together with propeller speed it gives the shaft power by which the control runs the engine. In the model the measurement is shown as a sleeve with two toothed wheels that twist against each other under load. This design is assumed.',
+  facts: [['Connects', 'Power turbine with gearbox'], ['Speed at 100 %', 'about 17,500 rpm (calculated from the ratio)'], ['100 % torque at the propeller', '35,404 Nm'], ['Take-off limit', '37,529 Nm (106 %)'], ['Short-term (20 s)', '47,795 Nm'], ['Measurement in the model', 'twist of the shaft, design assumed']],
+  parts: ['Drive shaft', 'Reference sleeve', 'Toothed wheels', 'Coupling to the turbine shaft']
 });
 (function () {
   const mT = c.mr(c.color, { metal: 0.85, rough: 0.3 }), mR = c.mr(0x3f9b6b, { metal: 0.85, rough: 0.32 });
@@ -726,10 +726,10 @@ c = comp({
 
 /* ====================== LUFTEINTRITT DES TRIEBWERKS ====================== */
 c = comp({
-  id: 'inletcase', name: 'Lufteintrittsgehäuse', ata: '72-20', color: 0x8fa0ad, anchor: [0.895, 0.304, 0], lift: 34,
-  text: 'Das vordere Gehäuse des Triebwerks nimmt die Luft aus dem Einlaufkanal der Gondel auf. Weil die Antriebswelle zum Getriebe mitten durch den Eintritt läuft, kommt die Luft nicht gerade von vorn, sondern von unten in einen Ringraum und strömt von dort rundum nach innen zum Verdichter. Am Gehäuse sitzt links der Regelrechner (FADEC), innen trägt es im Modell die vorderen Lager. Die Form des Ringraums ist angenähert.',
-  facts: [['Englisch', 'Air Inlet Case'], ['Zuströmung', 'von unten aus dem Einlaufkanal'], ['Luftdurchsatz', '14,44 kg/s'], ['Trägt', 'Regelrechner (links), im Modell die vorderen Lager']],
-  parts: ['Ringraum', 'Einlauflippe zum Verdichter', 'Streben', 'Nabe mit Lagerträger']
+  id: 'inletcase', name: 'Air inlet case', ata: '72-20', color: 0x8fa0ad, anchor: [0.895, 0.304, 0], lift: 34,
+  text: 'The front case of the engine takes the air from the intake duct of the nacelle. Because the drive shaft to the gearbox runs right through the inlet, the air does not come straight from the front but from below into an annular plenum, and flows inwards from all round to the compressor. The engine computer (FADEC) sits on the left of the case; inside, in the model, it carries the front bearings. The shape of the plenum is approximated.',
+  facts: [['Abbreviation', 'Air inlet case'], ['Air supply', 'from below, out of the intake duct'], ['Airflow', '14.44 kg/s'], ['Carries', 'engine computer (left), in the model the front bearings']],
+  parts: ['Plenum', 'Inlet lip to the compressor', 'Struts', 'Hub with bearing support']
 });
 (function () {
   const mC = c.ms(c.color, { metal: 0.6, rough: 0.45 });
@@ -741,10 +741,10 @@ c = comp({
 
 /* ====================== NIEDERDRUCKVERDICHTER ====================== */
 c = comp({
-  id: 'lpc', name: 'Niederdruckverdichter', ata: '72-30', color: 0x5aa6d8, spool: 1, anchor: [1.165, 0.186, 0], lift: 64,
-  text: 'Drei Axialstufen verdichten die Luft vor. Ihre Laufräder sind Blisks, also Scheibe und Schaufeln aus einem Stück. Der Niederdruckverdichter sitzt auf einer eigenen Welle und wird von der einstufigen Niederdruckturbine angetrieben. Bei niedriger Leistung und beim Beschleunigen lassen Abblaseventile einen Teil der Luft ab, damit die Strömung an den Schaufeln nicht abreisst. Schaufelzahlen und Konturen sind im Modell angenähert.',
-  facts: [['Stufen', '3, axial'], ['Laufräder', 'Blisks'], ['Welle', 'NL, 100 % = 27 000 min⁻¹'], ['Höchstdrehzahl kurzzeitig', '27 625 min⁻¹'], ['Abblaseventile (HBOV)', 'an den Stationen 2.2 und 2.7'], ['Antrieb', 'Niederdruckturbine, 1 Stufe']],
-  parts: ['3 Laufräder (Blisks)', '3 Leiträder', 'Gehäuse']
+  id: 'lpc', name: 'Low-pressure compressor', ata: '72-30', color: 0x5aa6d8, spool: 1, anchor: [1.165, 0.186, 0], lift: 64,
+  text: 'Three axial stages pre-compress the air. Their rotors are blisks, disc and blades in one piece. The low-pressure compressor sits on its own shaft and is driven by the single-stage low-pressure turbine. At low power and during acceleration bleed valves let part of the air escape so that the flow over the blades does not break away. Blade counts and contours are approximated in the model.',
+  facts: [['Stages', '3, axial'], ['Rotors', 'Blisks'], ['Shaft', 'NL, 100 % = 27,000 rpm'], ['Maximum speed, short-term', '27,625 rpm'], ['Bleed-off valves (HBOV)', 'at stations 2.2 and 2.7'], ['Drive', 'low-pressure turbine, 1 stage']],
+  parts: ['3 rotors (blisks)', '3 stator rows', 'Case']
 });
 (function () {
   const mB = c.mr(c.color, { metal: 0.82, rough: 0.3 }), mV = c.ms(0x86a3b8, { metal: 0.72, rough: 0.4 });
@@ -759,10 +759,10 @@ c = comp({
 
 /* ====================== ZWISCHENGEHÄUSE ====================== */
 c = comp({
-  id: 'icc', name: 'Verdichter-Zwischengehäuse', ata: '72-30', color: 0x9ca7b0, anchor: [1.40, 0.166, 0], lift: 96,
-  text: 'Das Zwischengehäuse führt die Luft in einem Schwanenhalskanal vom Niederdruckverdichter nach innen zum Radialrad des Hochdruckverdichters. Im Inneren liegen die beiden Kugellager, die den Axialschub der Niederdruck- und der Hochdruckwelle aufnehmen. Durch eine der Streben läuft die Königswelle nach oben: Sie überträgt die Drehung der Hochdruckwelle zum Hilfsgeräteträger auf dem Verdichtergehäuse. Am Austritt des Niederdruckverdichters wird hier auch die Niederdruck-Zapfluft entnommen.',
-  facts: [['Englisch', 'Intercompressor Case'], ['Lager im Inneren', 'Nr. 3 (NL) und Nr. 4 (NH), beides Kugellager'], ['Königswelle', 'durch eine Strebe zum Hilfsgeräteträger'], ['Zapfluft', 'Niederdruckanschluss (P2.7)']],
-  parts: ['Schwanenhalskanal', 'Streben', 'Lagerträger', 'Durchführung der Königswelle']
+  id: 'icc', name: 'Compressor intermediate case', ata: '72-30', color: 0x9ca7b0, anchor: [1.40, 0.166, 0], lift: 96,
+  text: 'The intercompressor case leads the air in a gooseneck duct inwards from the low-pressure compressor to the impeller of the high-pressure compressor. Inside are the two ball bearings that take the axial thrust of the low- and high-pressure shafts. The tower shaft runs upwards through one of the struts: it transmits the rotation of the high-pressure shaft to the accessory gearbox on top of the compressor case. Low-pressure bleed air is also taken here, at the exit of the low-pressure compressor.',
+  facts: [['Abbreviation', 'Intercompressor case'], ['Bearings inside', 'No. 3 (NL) and No. 4 (NH), both ball bearings'], ['Tower shaft', 'through a strut to the accessory gearbox'], ['Bleed air', 'Low-pressure port (P2.7)']],
+  parts: ['Gooseneck duct', 'Struts', 'Bearing support', 'Tower shaft passage']
 });
 m = c.ms(c.color, { metal: 0.7, rough: 0.45 });
 c.add(revolve(casePts(fTipC, 1.33, 1.52, 0.009, [[1.336, 0.016, 0.01]], 14), {}), m);
@@ -773,10 +773,10 @@ ringAt(c.stat, bladeGeo({ s: 1.428, nu: 8, nv: 4, chord: 0.095, stag: 0, camber:
 
 /* ====================== HOCHDRUCKVERDICHTER ====================== */
 c = comp({
-  id: 'hpc', name: 'Hochdruckverdichter (Radialrad)', ata: '72-30', color: 0x39bfb4, spool: 2, anchor: [1.585, 0.134, 0], lift: 120,
-  text: 'Ein einziges Radialrad erledigt die zweite Hälfte der Verdichtung. Die Luft tritt nahe der Achse ein, wird von den Schaufeln nach aussen geschleudert und verlässt das Rad am Umfang mit hoher Geschwindigkeit. Im Diffusor dahinter wird aus Geschwindigkeit Druck. Radialverdichter sind kurz und robust. Pratt & Whitney Canada verwendet sie in allen Triebwerken der PW100-Familie. Zusammen mit dem Niederdruckverdichter ergibt sich ein Gesamtdruckverhältnis von rund 18 : 1. Der Diffusor ist im Modell als Kranz von Rohren dargestellt, Schaufelzahlen sind angenähert.',
-  facts: [['Bauart', '1 Radialstufe'], ['Welle', 'NH, 100 % = 31 150 min⁻¹'], ['Höchstdrehzahl kurzzeitig', '31 525 min⁻¹'], ['Gesamtdruckverhältnis', '17,97 : 1'], ['Antrieb', 'Hochdruckturbine, 1 Stufe'], ['Zapfluft', 'Hochdruckanschluss (P3)']],
-  parts: ['Radialrad', 'Deckscheibe', 'Diffusor']
+  id: 'hpc', name: 'High-pressure compressor (impeller)', ata: '72-30', color: 0x39bfb4, spool: 2, anchor: [1.585, 0.134, 0], lift: 120,
+  text: 'A single centrifugal impeller does the second half of the compression. The air enters near the axis, is flung outwards by the vanes and leaves the impeller at its rim at high speed. In the diffuser behind it, speed becomes pressure. Centrifugal compressors are short and robust; Pratt & Whitney Canada uses them in all engines of the PW100 family. Together with the low-pressure compressor this gives an overall pressure ratio of about 18 : 1. The diffuser is shown in the model as a ring of pipes; blade counts are approximated.',
+  facts: [['Type', '1 centrifugal stage'], ['Shaft', 'NH, 100 % = 31,150 rpm'], ['Maximum speed, short-term', '31,525 rpm'], ['Overall pressure ratio', '17.97 : 1'], ['Drive', 'high-pressure turbine, 1 stage'], ['Bleed air', 'High-pressure port (P3)']],
+  parts: ['Impeller', 'Shroud', 'Diffuser']
 });
 (function () {
   const hub = sp(IMPH, 14), shr = sp(IMPS, 14), shr2 = shr.map((p, i) => [lerp(hub[i][0], p[0], 0.97), lerp(hub[i][1], p[1], 0.97)]);
@@ -793,10 +793,10 @@ c = comp({
 /* ====================== BRENNKAMMER ====================== */
 let flame, flameMat;
 c = comp({
-  id: 'comb', name: 'Brennkammer mit Gasgeneratorgehäuse', ata: '72-40', color: 0xe39a45, anchor: [1.86, 0.354, 0], lift: 130,
-  text: 'Die Ringbrennkammer arbeitet mit Umkehrströmung: Die verdichtete Luft strömt aussen am Flammrohr entlang nach hinten, tritt dort ein und brennt mit dem Kraftstoff nach vorn. Vor dem Radialrad wird das Gas um 180° nach innen umgelenkt und strömt durch die Turbinen wieder nach hinten. So liegen die Turbinen platzsparend im Inneren der Brennkammer und das Triebwerk bleibt kurz. Zwölf Kraftstoffdüsen ragen von hinten in den Dom, zwei Zündkerzen zünden beim Start. Die Wände des Flammrohrs sind mit vielen feinen Bohrungen gekühlt.',
-  facts: [['Bauart', 'Ringbrennkammer mit Umkehrströmung'], ['Kraftstoffdüsen', '12, je zwei Düsenkreise'], ['Zündkerzen', '2'], ['Wandkühlung', 'Effusionskühlung'], ['Gastemperatur vor der Hochdruckturbine', 'höchstens 1 477 °C']],
-  parts: ['Gasgeneratorgehäuse', 'Flammrohr', 'Dom mit 12 Düsen', 'Umlenkkanal zur Turbine']
+  id: 'comb', name: 'Combustor with gas generator case', ata: '72-40', color: 0xe39a45, anchor: [1.86, 0.354, 0], lift: 130,
+  text: 'The annular combustor works with reverse flow: the compressed air flows aft along the outside of the liner, enters at the rear and burns with the fuel while flowing forwards. In front of the impeller the gas is turned 180° inwards and flows aft again through the turbines. This puts the turbines inside the combustor, saving space and keeping the engine short. Twelve fuel nozzles reach into the dome from the rear, and two igniter plugs light the mixture during start. The liner walls are cooled through many fine holes.',
+  facts: [['Type', 'Reverse-flow annular combustor'], ['Fuel nozzles', '12, two circuits each'], ['Igniter plugs', '2'], ['Wall cooling', 'Effusion cooling'], ['Gas temperature before the HP turbine', 'at most 1,477 °C']],
+  parts: ['Gas generator case', 'Liner', 'Dome with 12 nozzles', 'Turning duct to the turbine']
 });
 (function () {
   const mC = c.ms(0xa8733d, { metal: 0.75, rough: 0.42 }), mL = c.ms(0xdfa052, { metal: 0.7, rough: 0.5 }), mN = c.ms(0xdde2e6, { metal: 0.85, rough: 0.3 });
@@ -812,10 +812,10 @@ c = comp({
 
 /* ====================== TURBINEN ====================== */
 c = comp({
-  id: 'hpt', name: 'Hochdruckturbine', ata: '72-50', color: 0xe8563f, spool: 2, anchor: [1.828, 0.181, 0], lift: 100,
-  text: 'Die einstufige Hochdruckturbine sitzt direkt hinter dem Umlenkkanal der Brennkammer und treibt über die Hochdruckwelle das Radialrad und den Hilfsgeräteträger an. Hier ist das Gas am heissesten. Die Schaufeln sind aus einem einzigen Kristall gegossen und von innen luftgekühlt. Die Kühlluft wird über Vordralldüsen (TOBI) in Drehrichtung auf die Scheibe geblasen.',
-  facts: [['Stufen', '1'], ['Welle', 'NH, 100 % = 31 150 min⁻¹'], ['Schaufeln', 'Einkristall, innen gekühlt'], ['Gastemperatur am Eintritt', 'höchstens 1 477 °C'], ['Kühlluft', 'über TOBI-Düsen auf Scheibe und Schaufeln'], ['Treibt', 'Radialrad und Hilfsgeräteträger']],
-  parts: ['Leitrad', 'Laufrad', 'Scheibe', 'Mantelring']
+  id: 'hpt', name: 'High-pressure turbine', ata: '72-50', color: 0xe8563f, spool: 2, anchor: [1.828, 0.181, 0], lift: 100,
+  text: 'The single-stage high-pressure turbine sits directly behind the turning duct of the combustor and drives the impeller and the accessory gearbox through the high-pressure shaft. The gas is hottest here. The blades are cast as a single crystal and air-cooled from inside. The cooling air is blown onto the disc in the direction of rotation through pre-swirl nozzles (TOBI).',
+  facts: [['Stages', '1'], ['Shaft', 'NH, 100 % = 31,150 rpm'], ['Blades', 'single crystal, internally cooled'], ['Gas temperature at the inlet', 'at most 1,477 °C'], ['Cooling air', 'through TOBI nozzles onto disc and blades'], ['Drives', 'impeller and accessory gearbox']],
+  parts: ['Nozzle guide vanes', 'Rotor', 'Disc', 'Shroud ring']
 });
 (function () {
   const mB = c.mr(c.color, { metal: 0.8, rough: 0.33 }), mV = c.ms(0xb24332, { metal: 0.75, rough: 0.42 });
@@ -827,10 +827,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'lpt', name: 'Niederdruckturbine', ata: '72-50', color: 0xea8a3a, spool: 1, anchor: [1.922, 0.196, 0], lift: 70,
-  text: 'Die zweite Turbinenstufe treibt über die Niederdruckwelle den dreistufigen Niederdruckverdichter an. Auch ihre Schaufeln sind Einkristalle. Hochdruck- und Niederdruckläufer sind mechanisch nicht verbunden, jeder dreht mit der Drehzahl, die zu seiner Last passt. Zusammen bilden sie den Gasgenerator, der das heisse Gas für die Arbeitsturbine liefert. Bürstendichtungen zwischen den Turbinenstufen drosseln und verteilen die Kühlluft.',
-  facts: [['Stufen', '1'], ['Welle', 'NL, 100 % = 27 000 min⁻¹'], ['Schaufeln', 'Einkristall'], ['Treibt', 'Niederdruckverdichter']],
-  parts: ['Leitrad', 'Laufrad', 'Scheibe']
+  id: 'lpt', name: 'Low-pressure turbine', ata: '72-50', color: 0xea8a3a, spool: 1, anchor: [1.922, 0.196, 0], lift: 70,
+  text: 'The second turbine stage drives the three-stage low-pressure compressor through the low-pressure shaft. Its blades are single crystals too. High- and low-pressure spools are not mechanically linked; each turns at the speed that suits its load. Together they form the gas generator, which delivers the hot gas for the power turbine. Brush seals between the turbine stages throttle and distribute the cooling air.',
+  facts: [['Stages', '1'], ['Shaft', 'NL, 100 % = 27,000 rpm'], ['Blades', 'Single crystal'], ['Drives', 'Low-pressure compressor']],
+  parts: ['Nozzle guide vanes', 'Rotor', 'Disc']
 });
 (function () {
   const mB = c.mr(c.color, { metal: 0.8, rough: 0.33 }), mV = c.ms(0xb2672c, { metal: 0.75, rough: 0.42 });
@@ -842,10 +842,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'tsc', name: 'Turbinenträgergehäuse', ata: '72-50', color: 0xa9917c, anchor: [2.035, 0.238, 0], lift: 150,
-  text: 'Das Turbinenträgergehäuse schliesst das Gasgeneratorgehäuse nach hinten ab und führt das Gas im Übergangskanal vom kleinen Durchmesser des Gasgenerators auf den grösseren der Arbeitsturbine. An seiner Vorderseite sitzen die zwölf Kraftstoffdüsen, die von hinten in die Brennkammer ragen. Streben tragen im Inneren die Lagerkammer mit den Rollenlagern Nr. 6 und Nr. 6.5. Hier, zwischen Gasgenerator und Arbeitsturbine, sitzen im Modell die Fühler für die Turbinenzwischentemperatur (ITT), die im Cockpit angezeigt wird.',
-  facts: [['Englisch', 'Turbine Support Case'], ['Trägt', 'Lager Nr. 6 und 6.5, 12 Kraftstoffdüsen'], ['ITT-Grenze', '880 °C'], ['ITT kurzzeitig und beim Start', '920 °C (20 s)']],
-  parts: ['Übergangskanal', 'Streben', 'Lagerträger', 'Düsenflansch']
+  id: 'tsc', name: 'Turbine support case', ata: '72-50', color: 0xa9917c, anchor: [2.035, 0.238, 0], lift: 150,
+  text: 'The turbine support case closes off the gas generator case at the rear and leads the gas in a transition duct from the small diameter of the gas generator to the larger one of the power turbine. The twelve fuel nozzles, which reach into the combustor from the rear, sit on its front face. Struts carry the bearing compartment with roller bearings No. 6 and No. 6.5 inside. Here, between gas generator and power turbine, the model places the probes for the inter-turbine temperature (ITT) shown in the cockpit.',
+  facts: [['Abbreviation', 'Turbine support case'], ['Carries', 'bearings No. 6 and 6.5, 12 fuel nozzles'], ['ITT-Grenze', '880 °C'], ['ITT short-term and during start', '920 °C (20 s)']],
+  parts: ['Transition duct', 'Struts', 'Bearing support', 'Nozzle flange']
 });
 m = c.ms(c.color, { metal: 0.75, rough: 0.45 });
 c.add(revolve(casePts(fTipT, 1.962, 2.10, 0.008, [[2.094, 0.016, 0.01]], 12), {}), m);
@@ -854,10 +854,10 @@ c.add(revolve([[2.028, fTipT(2.028) + 0.008], [2.028, 0.367], [2.04, 0.367], [2.
 ring(c.stat, bladeGeo({ s: 2.035, nu: 6, nv: 4, chord: 0.075, stag: 0, camber: 0, thick: 0.22, rh: fHubT, rt: fTipT, embed: 0.003, gap: -0.004 }), m, 8, 0.5);
 
 c = comp({
-  id: 'pt', name: 'Arbeitsturbine', ata: '72-50', color: 0xdc9c3a, spool: 3, anchor: [2.20, 0.288, 0], lift: 56,
-  text: 'Die zweistufige Arbeitsturbine ist eine freie Turbine: Sie ist mit dem Gasgenerator nur über den Gasstrom verbunden. Ihre Welle läuft innen durch beide Gasgeneratorwellen nach vorn zum Untersetzungsgetriebe und treibt den Propeller an. Weil sie frei dreht, kann die Propellerdrehzahl unabhängig von der Drehzahl des Gasgenerators gewählt werden, zum Beispiel 1 020 min⁻¹ für Start und Landung und 850 min⁻¹ im Reiseflug. Die Schaufeln tragen Deckbänder.',
-  facts: [['Stufen', '2'], ['Bauart', 'freie Turbine, Schaufeln mit Deckband'], ['Welle', 'NPT, rund 17 500 min⁻¹ bei 100 % (gerechnet)'], ['Wellenleistung', '3 781 kW (5 071 shp) beim Start'], ['Treibt', 'Getriebe und Propeller']],
-  parts: ['2 Leiträder', '2 Laufräder', 'Scheiben', 'Gehäuse']
+  id: 'pt', name: 'Power turbine', ata: '72-50', color: 0xdc9c3a, spool: 3, anchor: [2.20, 0.288, 0], lift: 56,
+  text: 'The two-stage power turbine is a free turbine: it is connected to the gas generator only through the gas flow. Its shaft runs forwards inside both gas generator shafts to the reduction gearbox and drives the propeller. Because it turns freely, propeller speed can be chosen independently of gas generator speed, for example 1,020 rpm for take-off and landing and 850 rpm in cruise. The blades have tip shrouds.',
+  facts: [['Stages', '2'], ['Type', 'free turbine, shrouded blades'], ['Shaft', 'NPT, about 17,500 rpm at 100 % (calculated)'], ['Shaft power', '3,781 kW (5,071 shp) at take-off'], ['Drives', 'gearbox and propeller']],
+  parts: ['2 nozzle rings', '2 rotors', 'Discs', 'Case']
 });
 (function () {
   const mB = c.mr(c.color, { metal: 0.82, rough: 0.33 }), mV = c.ms(0xa9772a, { metal: 0.75, rough: 0.42 }), mD = c.mr(0xbd8733, { metal: 0.85, rough: 0.36 });
@@ -875,10 +875,10 @@ c = comp({
 
 /* ====================== ABGAS ====================== */
 c = comp({
-  id: 'exh', name: 'Abgasgehäuse', ata: '72-50 / 78', color: 0x8f867a, anchor: [2.45, 0.303, 0], lift: 40,
-  text: 'Hinter der Arbeitsturbine weitet sich der Ringkanal, das Gas wird langsamer und sein Restdrall wird von den Streben gerade gerichtet. Die Streben tragen in der Nabe das hintere Rollenlager Nr. 7 der Turbinenwelle. Am hinteren Flansch endet das Triebwerk, dort schliesst das Abgasrohr des Flugzeugs an. Fast die ganze Leistung steckt beim Turboprop in der Welle, der Abgasstrahl liefert nur noch wenig Schub.',
-  facts: [['Trägt', 'Lager Nr. 7'], ['Restschub des Abgasstrahls', '3 750 N beim Start'], ['Hinterer Flansch', 'Ende der Triebwerkslänge von 2,42 m']],
-  parts: ['Aussengehäuse', 'Streben', 'Nabe mit Abgaskonus']
+  id: 'exh', name: 'Exhaust case', ata: '72-50 / 78', color: 0x8f867a, anchor: [2.45, 0.303, 0], lift: 40,
+  text: 'Behind the power turbine the annular duct widens, the gas slows down and the struts straighten its remaining swirl. In the hub the struts carry the rear roller bearing No. 7 of the turbine shaft. The engine ends at the rear flange, where the exhaust duct of the aircraft joins. On a turboprop almost all the power is in the shaft; the exhaust jet gives only a little thrust.',
+  facts: [['Carries', 'Bearing No. 7'], ['Residual thrust of the exhaust jet', '3,750 N at take-off'], ['Rear flange', 'end of the 2.42 m engine length']],
+  parts: ['Outer case', 'Struts', 'Hub with exhaust cone']
 });
 m = c.ms(c.color, { metal: 0.7, rough: 0.5 });
 c.add(revolve(casePts(fTipT, 2.28, 2.62, 0.007, [[2.286, 0.016, 0.01], [2.612, 0.018, 0.012]], 14), {}), m);
@@ -890,31 +890,31 @@ ring(c.stat, bladeGeo({ s: 2.43, nu: 6, nv: 4, chord: 0.12, stag: 0.1, camber: 0
 
 /* ====================== WELLEN UND LAGER ====================== */
 c = comp({
-  id: 'nl', name: 'Niederdruckwelle (NL)', ata: '72-00', color: 0x4c8fd9, spool: 1, anchor: [1.62, 0.033, 0], lift: 22,
-  text: 'Die Niederdruckwelle verbindet die Niederdruckturbine mit dem dreistufigen Niederdruckverdichter. Sie ist hohl: In ihrem Inneren läuft die Welle der Arbeitsturbine nach vorn, aussen um sie herum dreht die Hochdruckwelle. Die drei Wellen berühren sich nicht und drehen unabhängig voneinander. Im Modell läuft der Niederdruckläufer gegenläufig zu den beiden anderen. Das Kugellager Nr. 3 nimmt den Axialschub auf.',
-  facts: [['Verbindet', 'Niederdruckturbine mit Niederdruckverdichter'], ['100 % NL', '27 000 min⁻¹'], ['Höchstdrehzahl kurzzeitig', '27 625 min⁻¹'], ['Axiallager', 'Nr. 3 (Kugel)']]
+  id: 'nl', name: 'Low-pressure shaft (NL)', ata: '72-00', color: 0x4c8fd9, spool: 1, anchor: [1.62, 0.033, 0], lift: 22,
+  text: 'The low-pressure shaft connects the low-pressure turbine with the three-stage low-pressure compressor. It is hollow: the power turbine shaft runs forwards inside it, and the high-pressure shaft turns around the outside. The three shafts do not touch and turn independently of each other. In the model the low-pressure spool turns against the other two. Ball bearing No. 3 takes the axial thrust.',
+  facts: [['Connects', 'Low-pressure turbine with low-pressure compressor'], ['100 % NL', '27,000 rpm'], ['Maximum speed, short-term', '27,625 rpm'], ['Thrust bearing', 'No. 3 (ball)']]
 });
 c.add(revolve([[1.035, 0.040], [1.10, 0.040], [1.11, 0.033], [1.365, 0.033], [1.372, 0.040], [1.40, 0.040], [1.408, 0.033], [1.90, 0.033], [1.905, 0.040], [1.94, 0.040], [1.948, 0.033], [2.012, 0.033], [2.012, 0.026], [1.035, 0.026]], { seg: 40 }), c.mr(c.color, { metal: 0.85, rough: 0.3 }));
 
 c = comp({
-  id: 'nh', name: 'Hochdruckwelle (NH)', ata: '72-00', color: 0xe27b3b, spool: 2, anchor: [1.76, 0.046, 0], lift: 44,
-  text: 'Die kurze Hochdruckwelle verbindet die Hochdruckturbine mit dem Radialrad. Vorn trägt sie das Kegelrad, das über die Königswelle den Hilfsgeräteträger antreibt. Beim Anlassen läuft der Kraftfluss umgekehrt: Der Starter-Generator dreht über dieselben Zahnräder den Hochdruckläufer hoch. Das Kugellager Nr. 4 sitzt vor dem Radialrad, das Rollenlager Nr. 5 vor der Hochdruckturbine im Inneren der Brennkammer. Die Drehzahl NH ist die wichtigste Regelgrösse des Gasgenerators.',
-  facts: [['Verbindet', 'Hochdruckturbine mit Radialrad'], ['100 % NH', '31 150 min⁻¹'], ['Höchstdrehzahl kurzzeitig', '31 525 min⁻¹'], ['Leerlauf am Boden', '64,2 % NH'], ['Lager', 'Nr. 4 (Kugel), Nr. 5 (Rolle)'], ['Drehzahlgeber', '2']]
+  id: 'nh', name: 'High-pressure shaft (NH)', ata: '72-00', color: 0xe27b3b, spool: 2, anchor: [1.76, 0.046, 0], lift: 44,
+  text: 'The short high-pressure shaft connects the high-pressure turbine with the impeller. At the front it carries the bevel gear that drives the accessory gearbox through the tower shaft. During the start the power flows the other way: the starter-generator turns the high-pressure spool up through the same gears. Ball bearing No. 4 sits in front of the impeller, roller bearing No. 5 in front of the high-pressure turbine inside the combustor. The speed NH is the main control parameter of the gas generator.',
+  facts: [['Connects', 'High-pressure turbine with impeller'], ['100 % NH', '31,150 rpm'], ['Maximum speed, short-term', '31,525 rpm'], ['Ground idle', '64.2 % NH'], ['Bearings', 'No. 4 (ball), No. 5 (roller)'], ['Speed sensors', '2']]
 });
 c.add(revolve([[1.418, 0.038], [1.418, 0.046], [1.845, 0.046], [1.845, 0.038]], { seg: 40 }), c.mr(c.color, { metal: 0.85, rough: 0.3 }));
 
 c = comp({
-  id: 'npt', name: 'Welle der Arbeitsturbine (NPT)', ata: '72-00', color: 0x62c98f, spool: 3, anchor: [2.10, 0.021, 0], lift: 22,
-  text: 'Die innerste und längste der drei Wellen. Sie läuft von der Arbeitsturbine hinten durch die hohle Niederdruckwelle bis vor den Verdichter und übergibt die Leistung dort an die Antriebswelle des Getriebes. Das Kugellager Nr. 1 vorn hält sie in Längsrichtung, Rollenlager stützen sie hinten ab. Ihre Drehzahl steht in festem Verhältnis zur Propellerdrehzahl.',
-  facts: [['Verbindet', 'Arbeitsturbine mit Getriebe'], ['Drehzahl bei 100 %', 'rund 17 500 min⁻¹ (gerechnet)'], ['Übersetzung zum Propeller', '17,16 : 1'], ['Axiallager', 'Nr. 1 (Kugel)']]
+  id: 'npt', name: 'Power turbine shaft (NPT)', ata: '72-00', color: 0x62c98f, spool: 3, anchor: [2.10, 0.021, 0], lift: 22,
+  text: 'The innermost and longest of the three shafts. It runs from the power turbine at the rear through the hollow low-pressure shaft to in front of the compressor and hands the power over to the gearbox drive shaft there. Ball bearing No. 1 at the front locates it axially; roller bearings support it at the rear. Its speed is in a fixed ratio to propeller speed.',
+  facts: [['Connects', 'Power turbine with gearbox'], ['Speed at 100 %', 'about 17,500 rpm (calculated)'], ['Ratio to the propeller', '17.16 : 1'], ['Thrust bearing', 'No. 1 (ball)']]
 });
 c.add(revolve([[0.945, 0.012], [0.945, 0.021], [2.14, 0.021], [2.16, 0.030], [2.30, 0.030], [2.31, 0.021], [2.345, 0.021], [2.345, 0.012]], { seg: 32 }), c.mr(c.color, { metal: 0.85, rough: 0.3 }));
 
 c = comp({
-  id: 'brg', name: 'Hauptlager und Lagerkammern', ata: '72-00 / 79', color: 0xf3c44f, anchor: [1.385, 0.075, 0], lift: 30,
-  text: 'Neun Wälzlager tragen die drei Läufer. Die drei Kugellager nehmen den Axialschub auf, je eines pro Welle. Die sechs Rollenlager lassen die Wärmedehnung der Wellen zu. Die Lager liegen in abgedichteten Kammern, die mit Öl geschmiert und gekühlt werden. Kohleringdichtungen halten das Öl in den Kammern. Welche Welle die Lager Nr. 2, 2.5, 6 und 6.5 trägt, ist im Modell angenommen.',
-  facts: [['Kugellager', 'Nr. 1 (Arbeitsturbine), Nr. 3 (NL), Nr. 4 (NH)'], ['Rollenlager', 'Nr. 2, 2.5, 5, 6, 6.5 und 7'], ['Lagerkammern', '2 und 2.5 · 3 und 4 · 5 · 6 und 6.5 · 7'], ['Dichtungen', 'Kohleringe: Kammer 3 und 4 doppelt, Kammer 5 einfach'], ['Nr. 5', 'vor der Hochdruckturbine, in der Brennkammer']],
-  parts: ['3 Kugellager', '6 Rollenlager', 'Lagerträger']
+  id: 'brg', name: 'Main bearings and sumps', ata: '72-00 / 79', color: 0xf3c44f, anchor: [1.385, 0.075, 0], lift: 30,
+  text: 'Nine rolling bearings carry the three spools. The three ball bearings take the axial thrust, one per shaft. The six roller bearings allow for thermal growth of the shafts. The bearings sit in sealed compartments that are lubricated and cooled with oil. Carbon seals keep the oil in the compartments. Which shaft bearings No. 2, 2.5, 6 and 6.5 carry is assumed in the model.',
+  facts: [['Ball bearings', 'No. 1 (power turbine), No. 3 (NL), No. 4 (NH)'], ['Roller bearings', 'No. 2, 2.5, 5, 6, 6.5 and 7'], ['Sumps', '2 and 2.5 · 3 and 4 · 5 · 6 and 6.5 · 7'], ['Seals', 'carbon seals: compartments 3 and 4 double, compartment 5 single'], ['No. 5', 'in front of the high-pressure turbine, inside the combustor']],
+  parts: ['3 ball bearings', '6 roller bearings', 'Bearing support']
 });
 (function () {
   const mIn = c.mr(0xd9b040, { metal: 0.9, rough: 0.28 }), mOut = c.ms(0xd9b040, { metal: 0.9, rough: 0.28 }), mB = c.mr(0xf6e7b4, { metal: 0.95, rough: 0.2 });
@@ -949,10 +949,10 @@ function rrLoop(s, yc, hh, hw, n) {
   return row;
 }
 c = comp({
-  id: 'intake', name: 'Lufteinlauf mit Bypasskanal', ata: '71-60', color: 0xcdd4da, anchor: [0.30, 0.12, 6], lift: 30,
-  text: 'Der Lufteinlauf der Gondel liegt direkt hinter dem Propeller unter dem Spinner. Der Kanal führt die Luft unter dem Getriebe hindurch nach hinten zum Lufteintrittsgehäuse des Triebwerks, dort biegt sie nach oben ab. Schwere Teilchen wie Wasser, Eis oder Steinchen machen diese Kurve nicht mit. Sie fliegen geradeaus in den Bypasskanal und verlassen die Gondel an der Unterseite. Bypassklappen am Ende des Kanals geben diesen Weg frei, zum Beispiel bei Vereisung. Verlauf und Querschnitte des Kanals sind im Modell angenähert.',
-  facts: [['Lage', 'unter dem Spinner, hinter der Propellerebene'], ['Prinzip', 'Trägheitsabscheider mit Bypasskanal'], ['Bypassklappen', 'öffnen zum Beispiel bei Vereisung'], ['Temperaturfühler T1.8', 'im Einlauf, doppelt']],
-  parts: ['Einlauflippe', 'Einlaufkanal', 'Schacht zum Triebwerk', 'Bypasskanal']
+  id: 'intake', name: 'Air intake with bypass duct', ata: '71-60', color: 0xcdd4da, anchor: [0.30, 0.12, 6], lift: 30,
+  text: 'The air intake of the nacelle lies directly behind the propeller, below the spinner. The duct leads the air aft under the gearbox to the air inlet case of the engine, where it turns upwards. Heavy particles such as water, ice or small stones cannot follow this bend. They fly straight on into the bypass duct and leave the nacelle at the underside. Bypass doors at the end of the duct open this path, for example in icing conditions. Routing and cross-sections of the duct are approximated in the model.',
+  facts: [['Position', 'below the spinner, behind the propeller plane'], ['Principle', 'Inertial separator with bypass duct'], ['Bypass doors', 'open for example in icing conditions'], ['Temperature sensor T1.8', 'in the intake, dual']],
+  parts: ['Intake lip', 'Intake duct', 'Duct to the engine', 'Bypass duct']
 });
 (function () {
   const mD = c.ms(c.color, { metal: 0.25, rough: 0.45 }), N = 40, q = DUCT[0];
@@ -966,10 +966,10 @@ c = comp({
 const COWL = [[0.30, 0.30, 0.54, 0.86, 0.46, 0.80, 0.08], [0.60, 0.26, 0.58, 0.835, 0.49, 0.72, 0.07], [1.00, 0.18, 0.65, 0.78, 0.52, 0.66, 0.05], [1.50, 0.10, 0.72, 0.74, 0.54, 0.62, 0.03], [2.10, 0.06, 0.76, 0.76, 0.55, 0.60, 0], [2.75, 0.04, 0.78, 0.78, 0.55, 0.60, 0]];
 const cowlAt = (function () { const f = [1, 2, 3, 4, 5, 6].map(j => curveFn(COWL.map(q => [q[0], q[j]]))); return s => f.map(fn => fn(s)); })();
 c = comp({
-  id: 'cowl', name: 'Gondelverkleidung', ata: '71-10', color: 0xc8cfd6, anchor: [1.3, 0.83, 0], lift: 40,
-  text: 'Die Gondel unter dem Flügel umschliesst das Triebwerk. Ihre Verkleidungsklappen lassen sich für die Wartung öffnen. Vorn schliesst eine Stirnwand an den Spinner an, darunter sitzt der Lufteinlauf. Hinter dem Triebwerk geht die Gondel in den Schacht des Hauptfahrwerks über, das beim Dash 8-400 in die Gondel einfährt. Im Modell ist nur der vordere Teil um das Triebwerk dargestellt. Die Form ist angenähert, die Trennfugen der Klappen sind nur angedeutet.',
-  facts: [['Flugzeug', 'De Havilland Canada Dash 8-400 (Q400)'], ['Triebwerke', '2, je eines pro Flügel'], ['Dahinter', 'Schacht des Hauptfahrwerks'], ['Brandzonen', 'mit Fühlerschleifen überwacht']],
-  parts: ['Verkleidungsklappen', 'Stirnwand']
+  id: 'cowl', name: 'Nacelle cowling', ata: '71-10', color: 0xc8cfd6, anchor: [1.3, 0.83, 0], lift: 40,
+  text: 'The nacelle under the wing encloses the engine. Its cowl doors open for maintenance. At the front a bulkhead meets the spinner, with the air intake below it. Behind the engine the nacelle becomes the bay of the main landing gear, which on the Dash 8-400 retracts into the nacelle. The model shows only the front part around the engine. The shape is approximated and the door joints are only suggested.',
+  facts: [['Aircraft', 'De Havilland Canada Dash 8-400 (Q400)'], ['Engines', '2, one per wing'], ['Behind it', 'main landing gear bay'], ['Fire zones', 'watched by detector loops']],
+  parts: ['Cowl doors', 'Front bulkhead']
 });
 (function () {
   const mS = c.ms(c.color, { metal: 0.15, rough: 0.42 }), n = 72, L = [];
@@ -993,17 +993,17 @@ c = comp({
 })();
 
 c = comp({
-  id: 'jet', name: 'Abgasrohr', ata: '78-10', color: 0x7e7872, anchor: [3.0, 0.293, 0], lift: 30,
-  text: 'Am hinteren Flansch des Triebwerks beginnt das Abgasrohr der Gondel. Es führt den Abgasstrahl nach hinten ins Freie. Im Modell ist nur das vordere Stück als Stumpf dargestellt.',
-  facts: [['Gehört zu', 'Gondel des Flugzeugs'], ['Abgastemperatur', 'mehrere hundert Grad']]
+  id: 'jet', name: 'Exhaust duct', ata: '78-10', color: 0x7e7872, anchor: [3.0, 0.293, 0], lift: 30,
+  text: 'The exhaust duct of the nacelle begins at the rear flange of the engine. It leads the exhaust jet aft into the open. The model shows only the front piece as a stub.',
+  facts: [['Belongs to', 'the aircraft nacelle'], ['Exhaust temperature', 'several hundred degrees']]
 });
 c.add(revolve(casePts(curveFn([[2.62, 0.300], [2.9, 0.294], [3.3, 0.276]], true), 2.624, 3.30, 0.004, [[2.632, 0.016, 0.012]], 10), {}), c.ms(c.color, { metal: 0.7, rough: 0.5 }));
 
 c = comp({
-  id: 'mounts', name: 'Triebwerksträger', ata: '71-20', color: 0xc9a25a, anchor: [1.3, 0.72, 0.9], lift: 30, label: false,
-  text: 'Ein Rohrgerüst verbindet das Triebwerk mit der Gondelstruktur und leitet Propellerzug, Gewicht und Drehmoment in den Flügel. Gummi-Metall-Elemente an den Anschlusspunkten halten Schwingungen von Propeller und Triebwerk von der Zelle fern. Im Modell ist der Träger stark vereinfacht dargestellt: Die Lage der Anschlusspunkte und der Rohre ist angenommen.',
-  facts: [['Aufgabe', 'Propellerzug, Gewicht und Drehmoment abtragen'], ['Schwingungsdämpfung', 'elastische Lagerelemente'], ['Darstellung', 'vereinfacht, Anordnung angenommen']],
-  parts: ['Anschlusspunkte am Getriebe', 'Rohre', 'Hinterer Rahmen']
+  id: 'mounts', name: 'Engine mount', ata: '71-20', color: 0xc9a25a, anchor: [1.3, 0.72, 0.9], lift: 30, label: false,
+  text: 'A tubular frame connects the engine to the nacelle structure and carries propeller thrust, weight and torque into the wing. Rubber-metal elements at the attachment points keep propeller and engine vibration away from the airframe. The mount is strongly simplified in the model: the position of the attachment points and tubes is assumed.',
+  facts: [['Task', 'carry propeller thrust, weight and torque'], ['Vibration damping', 'elastic mounts'], ['Shown', 'simplified, layout assumed']],
+  parts: ['Attachment points on the gearbox', 'Tubes', 'Rear frame']
 });
 (function () {
   const L = [], tube = (a, b, r) => L.push(pipeGeo([a, b], r || 0.02, { seg: 2, rs: 10 }));
@@ -1036,10 +1036,10 @@ c = comp({
 
 /* ====================== ANBAUGERÄTE UND SYSTEME ====================== */
 c = comp({
-  id: 'agb', name: 'Hilfsgeräteträger mit Königswelle', ata: '72-60', color: 0x7f8b97, anchor: [1.145, 0.442, 0], lift: 30, label: false,
-  text: 'Der Hilfsgeräteträger sitzt oben auf dem Gehäuse des Niederdruckverdichters. Angetrieben wird er von der Hochdruckwelle: Ein Kegelradpaar vor dem Radialrad dreht die Königswelle, die durch eine Strebe des Zwischengehäuses nach oben führt, ein Winkelgetriebe lenkt die Drehung nach vorn um. Am Träger hängen die Kraftstoffregeleinheit mit der Kraftstoffpumpe, die Ölpumpen, der Starter-Generator und der Dauermagnetgenerator, der die Triebwerksregelung mit Strom versorgt.',
-  facts: [['Englisch', 'Accessory Gearbox (AGB)'], ['Lage', 'oben auf dem Niederdruckverdichtergehäuse'], ['Antrieb', 'Hochdruckwelle über Königswelle und Winkelgetriebe'], ['Verzahnung', 'spiralverzahnte Kegelräder'], ['Angetrieben', 'FMU mit Kraftstoffpumpe, Ölpumpen, Starter-Generator, PMA']],
-  parts: ['Kegelrad auf der Hochdruckwelle', 'Königswelle', 'Winkelgetriebe', 'Getriebegehäuse', 'Dauermagnetgenerator (PMA)']
+  id: 'agb', name: 'Accessory gearbox with tower shaft', ata: '72-60', color: 0x7f8b97, anchor: [1.145, 0.442, 0], lift: 30, label: false,
+  text: 'The accessory gearbox sits on top of the low-pressure compressor case. It is driven by the high-pressure shaft: a pair of bevel gears in front of the impeller turns the tower shaft, which runs upwards through a strut of the intercompressor case, and an angle gearbox turns the drive forwards. The fuel metering unit with the fuel pump, the oil pumps, the starter-generator and the permanent magnet alternator, which powers the engine control, are mounted on it.',
+  facts: [['Abbreviation', 'Accessory gearbox (AGB)'], ['Position', 'on top of the low-pressure compressor case'], ['Drive', 'high-pressure shaft through tower shaft and angle gearbox'], ['Teeth', 'spiral bevel gears'], ['Driven units', 'FMU with fuel pump, oil pumps, starter-generator, PMA']],
+  parts: ['Bevel gear on the high-pressure shaft', 'Tower shaft', 'Angle gearbox', 'Gearbox housing', 'Permanent magnet alternator (PMA)']
 });
 (function () {
   const mG = c.ms(c.color, { metal: 0.6, rough: 0.5 }), mSh = c.ms(0xd3dadf, { metal: 0.9, rough: 0.25 });
@@ -1052,9 +1052,9 @@ c = comp({
 
 c = comp({
   id: 'start', name: 'Starter-Generator', ata: '80 / 24', color: 0xf08a3c, anchor: [1.34, 0.435, 0.51], lift: 30, label: false,
-  text: 'Das Triebwerk wird elektrisch angelassen, ein Hilfstriebwerk braucht es dafür nicht. Der Gleichstrom-Starter-Generator am Hilfsgeräteträger dreht über die Königswelle den Hochdruckläufer hoch. Die Regelung schaltet die Zündung ein und gibt Kraftstoff frei. Zündet das Gemisch nicht innerhalb von 16 Sekunden, bricht sie den Start ab. Bei 50 % NH schalten Starter und Zündung ab, das Triebwerk läuft allein auf Leerlauf hoch. Danach arbeitet dasselbe Gerät als Generator für das Gleichstrom-Bordnetz.',
-  facts: [['Bauart', 'Gleichstrom-Starter-Generator'], ['Lage', 'am Hilfsgeräteträger'], ['Zündung und Kraftstoff', 'ab 8 % NH'], ['Starter und Zündung aus', 'bei 50 % NH'], ['Startabbruch', 'ohne Zündung nach 16 s'], ['Leerlauf am Boden', '64,2 % NH (rund 20 000 min⁻¹)']],
-  parts: ['Starter-Generator', 'Anschlusskasten', 'Kabel']
+  text: 'The engine is started electrically; it does not need an APU for this. The DC starter-generator on the accessory gearbox turns the high-pressure spool up through the tower shaft. The control switches the ignition on and releases fuel. If the mixture does not light within 16 seconds, it aborts the start. At 50 % NH starter and ignition switch off, and the engine accelerates to idle by itself. After that the same unit works as a generator for the DC electrical system.',
+  facts: [['Type', 'Gleichstrom-Starter-Generator'], ['Position', 'on the accessory gearbox'], ['Ignition and fuel', 'from 8 % NH'], ['Starter and ignition off', 'at 50 % NH'], ['Start abort', 'no light-up after 16 s'], ['Ground idle', '64.2 % NH (about 20,000 rpm)']],
+  parts: ['Starter-Generator', 'Junction box', 'Cables']
 });
 (function () {
   c.add(merge([latheS([[0, 0.05], [0.004, 0.064], [0.02, 0.064], [0.024, 0.075], [0.21, 0.075], [0.22, 0.066], [0.265, 0.066], [0.275, 0.04]], 1.22, 0.345, -0.115, 24), boxS(0.07, 0.03, 0.06, 1.33, 0.432, -0.115)]), c.ms(0xc9742e, { metal: 0.7, rough: 0.4 }));
@@ -1062,10 +1062,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fadec', name: 'Regelrechner (FADEC)', ata: '73-20', color: 0x45525f, anchor: [0.895, 0.377, 8.3], lift: 34, label: false,
-  text: 'Die volldigitale Triebwerksregelung hat zwei Kanäle, die sich gegenseitig überwachen. Sie setzt die Stellung des Leistungshebels in eine Wellenleistung um und dosiert dafür den Kraftstoff. Sie führt den Start, steuert die Abblaseventile des Verdichters und schützt das Triebwerk vor zu hoher Drehzahl, zu hohem Drehmoment und zu hoher Temperatur. Im Betrieb versorgt ein eigener Dauermagnetgenerator am Hilfsgeräteträger den Rechner. Mit der Propellerregelung tauscht er laufend Daten aus.',
-  facts: [['Lage', 'links am Lufteintrittsgehäuse'], ['Aufbau', '2 Kanäle'], ['Stromversorgung', 'PMA ab rund 20 % NH, darunter Bordnetz'], ['Überdrehzahlschutz', 'Abschaltung bei 108 % NH'], ['Leistungsstufen', 'MTOP, NTOP, MCL, MCR']],
-  parts: ['Rechner mit zwei Kanälen', 'Stecker', 'Kabelbaum']
+  id: 'fadec', name: 'Engine control (FADEC)', ata: '73-20', color: 0x45525f, anchor: [0.895, 0.377, 8.3], lift: 34, label: false,
+  text: 'The full authority digital engine control has two channels that monitor each other. It turns the power lever position into a shaft power and meters the fuel for it. It runs the start, controls the compressor bleed-off valves and protects the engine against too high speed, torque and temperature. In operation a dedicated permanent magnet alternator on the accessory gearbox powers the computer. It exchanges data with the propeller control all the time.',
+  facts: [['Position', 'on the left of the air inlet case'], ['Design', '2 channels'], ['Power supply', 'PMA from about 20 % NH, below that aircraft power'], ['Overspeed protection', 'shutdown at 108 % NH'], ['Power ratings', 'MTOP, NTOP, MCL, MCR']],
+  parts: ['Two-channel computer', 'Connectors', 'Wiring harness']
 });
 (function () {
   const mB = c.ms(c.color, { metal: 0.5, rough: 0.5 }), b = [boxAt(0.22, 0.06, 0.24, 0.895, 0.345, 8.3)], k = [];
@@ -1076,10 +1076,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'oil', name: 'Ölsystem', ata: '79', color: 0xe3b53a, anchor: [1.2, 0.352, 6.6], lift: 30, label: false,
-  text: 'Ein gemeinsames Ölsystem schmiert und kühlt die Lager des Triebwerks, das Untersetzungsgetriebe und den Hilfsgeräteträger. Dasselbe Öl ist auch die Stellflüssigkeit für die Blattverstellung des Propellers. Der Öltank ist unten in das Gehäuse des Niederdruckverdichters eingegossen. Die Pumpen am Hilfsgeräteträger drücken das Öl zu den Verbrauchern und saugen es aus den Lagerkammern wieder ab. Im Wärmetauscher links am Verdichtergehäuse gibt das Öl Wärme an den Kraftstoff ab. Magnetstopfen sammeln Metallabrieb aus dem Öl. Bei der Wartung zeigt der Abrieb früh, ob Lager oder Zahnräder Schaden nehmen.',
-  facts: [['Öltank', 'unten im Niederdruckverdichtergehäuse'], ['Ölmenge gesamt', '24,9 Liter'], ['Ölsorte', 'PWA 521 Typ II'], ['Wärmetauscher', 'Kraftstoff-Öl-Wärmetauscher, links am Verdichtergehäuse'], ['Magnetstopfen', 'Triebwerk, Getriebe, Drehstromgenerator']],
-  parts: ['Öltank', 'Ölpumpen', 'Kraftstoff-Öl-Wärmetauscher', 'Ölleitungen']
+  id: 'oil', name: 'Oil system', ata: '79', color: 0xe3b53a, anchor: [1.2, 0.352, 6.6], lift: 30, label: false,
+  text: 'A common oil system lubricates and cools the engine bearings, the reduction gearbox and the accessory gearbox. The same oil is also the hydraulic fluid for the propeller pitch change. The oil tank is cast into the bottom of the low-pressure compressor case. The pumps on the accessory gearbox push the oil to the consumers and suck it out of the bearing compartments again. In the heat exchanger on the left of the compressor case the oil gives heat to the fuel. Magnetic chip detectors collect metal particles from the oil; in maintenance they show early whether bearings or gears are being damaged.',
+  facts: [['Oil tank', 'at the bottom of the low-pressure compressor case'], ['Total oil quantity', '24.9 litres'], ['Oil type', 'PWA 521 type II'], ['Heat exchanger', 'fuel-oil heat exchanger, on the left of the compressor case'], ['Magnetic chip detector', 'engine, gearbox, AC generator']],
+  parts: ['Oil tank', 'Oil pumps', 'Fuel-oil heat exchanger', 'Oil pipes']
 });
 (function () {
   const mT = c.ms(c.color, { metal: 0.6, rough: 0.38 }), mP = c.mp(0xd9a92e, { metal: 0.6, rough: 0.4 });
@@ -1099,10 +1099,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fuel', name: 'Kraftstoffsystem', ata: '73', color: 0xd13a3a, anchor: [1.305, 0.432, 11.47], lift: 30, label: false,
-  text: 'Die Kraftstoffregeleinheit (FMU) am Hilfsgeräteträger enthält eine zweistufige Pumpe und das Dosierventil, das der Regelrechner ansteuert. Auf dem Weg wird der Kraftstoff im Wärmetauscher vom Öl vorgewärmt und gefiltert. Das Verteilventil unter dem Gasgeneratorgehäuse speist zwei Ringleitungen, an denen die zwölf Düsen der Brennkammer hängen. Jede Düse hat zwei Kreise: einen für den Start und einen zweiten für hohe Leistung. Beim Abstellen saugt ein kleiner Speicher den Rest aus den Ringleitungen ab, damit nichts nachtropft und verkokt.',
-  facts: [['Kraftstoffregeleinheit (FMU)', 'am Hilfsgeräteträger, mit zweistufiger Pumpe'], ['Filter', '10 µm'], ['Verteilventil', 'unter dem Gasgeneratorgehäuse'], ['Ringleitungen', '2'], ['Düsen', '12 mit je zwei Kreisen'], ['Restspeicher', '33 cm³']],
-  parts: ['Kraftstoffregeleinheit (FMU)', 'Kraftstoff-Öl-Wärmetauscher', 'Filter', 'Verteilventil', '2 Ringleitungen']
+  id: 'fuel', name: 'Fuel system', ata: '73', color: 0xd13a3a, anchor: [1.305, 0.432, 11.47], lift: 30, label: false,
+  text: 'The fuel metering unit (FMU) on the accessory gearbox contains a two-stage pump and the metering valve controlled by the engine computer. On the way the fuel is warmed by the oil in the heat exchanger and filtered. The flow divider under the gas generator case feeds two manifolds that carry the twelve combustor nozzles. Each nozzle has two circuits: one for the start and a second for high power. At shutdown a small reservoir draws the rest out of the manifolds, so that nothing drips and cokes.',
+  facts: [['Fuel metering unit (FMU)', 'on the accessory gearbox, with two-stage pump'], ['Filter', '10 µm'], ['Flow divider', 'under the gas generator case'], ['Manifolds', '2'], ['Nozzles', '12 with two circuits each'], ['Purge reservoir', '33 cm³']],
+  parts: ['Fuel metering unit (FMU)', 'Fuel-oil heat exchanger', 'Filter', 'Flow divider', '2 manifolds']
 });
 (function () {
   const mU = c.ms(0xb5332f, { metal: 0.6, rough: 0.42 }), mP = c.mp(c.color, { metal: 0.6, rough: 0.38 });
@@ -1121,10 +1121,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'ign', name: 'Zündanlage', ata: '74', color: 0xa173e0, anchor: [1.93, 0.40, 7.5], lift: 30, label: false,
-  text: 'Zwei Zündkerzen ragen in das Flammrohr der Brennkammer. Jede wird von einem Zündgerät über ein abgeschirmtes Kabel mit Hochspannung versorgt. Gezündet wird nur beim Start: Bei 50 % NH schaltet die Regelung die Zündung wieder ab, die Flamme brennt dann von selbst weiter. Die Lage der Zündgeräte und Kerzen ist im Modell angenommen.',
-  facts: [['Zündkerzen', '2'], ['Zündung aus', 'bei 50 % NH'], ['Steuerung', 'durch den Regelrechner']],
-  parts: ['Zündgeräte', 'Zündkabel', 'Zündkerzen']
+  id: 'ign', name: 'Ignition system', ata: '74', color: 0xa173e0, anchor: [1.93, 0.40, 7.5], lift: 30, label: false,
+  text: 'Two igniter plugs reach into the combustor liner. Each is supplied with high voltage by an exciter through a shielded lead. Ignition is used only during the start: at 50 % NH the control switches it off again, and the flame keeps burning by itself. The position of exciters and plugs is assumed in the model.',
+  facts: [['Igniter plugs', '2'], ['Ignition off', 'at 50 % NH'], ['Control', 'by the engine computer']],
+  parts: ['Exciters', 'Ignition leads', 'Igniter plugs']
 });
 (function () {
   const ig = [[-0.05, 0.005], [-0.045, 0.009], [0.012, 0.009], [0.014, 0.016], [0.04, 0.016], [0.042, 0.01], [0.055, 0.01]];
@@ -1133,10 +1133,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'bleed', name: 'Zapfluft und Abblaseventile', ata: '36 / 75', color: 0x9cc4e4, anchor: [2.0, 0.578, 1.2], lift: 40, label: false,
-  text: 'Das Flugzeug bekommt Druckluft für Klimaanlage, Druckkabine und Enteisung aus dem Triebwerk. Dafür gibt es zwei Anschlüsse: einen hinter dem Niederdruckverdichter (P2.7) und einen hinter dem Hochdruckverdichter (P3). Beide münden in dieselbe Leitung. Bei hoher Leistung reicht der Niederdruckanschluss, ein Rückschlagventil sichert ihn. Bei niedriger Leistung öffnet das Absperrventil des Hochdruckanschlusses. Zwei Abblaseventile (HBOV) am Niederdruckverdichter haben eine andere Aufgabe: Sie lassen bei niedriger Leistung und bei schnellen Lastwechseln Luft ab und halten so den Verdichter von der Pumpgrenze fern. Die Lage der Ventile ist im Modell angenommen.',
-  facts: [['Niederdruckanschluss', 'P2.7, mit Rückschlagventil'], ['Hochdruckanschluss', 'P3, mit Absperrventil'], ['Entnahme höchstens', '6 % (Niederdruck), 10 % (Hochdruck)'], ['Abblaseventile (HBOV)', 'an den Stationen 2.2 und 2.7'], ['Gesteuert von', 'Regelrechner (FADEC)']],
-  parts: ['Niederdruckleitung mit Rückschlagventil', 'Hochdruckleitung mit Absperrventil', 'Gemeinsame Leitung zum Flugzeug', '2 Abblaseventile']
+  id: 'bleed', name: 'Bleed air and bleed valves', ata: '36 / 75', color: 0x9cc4e4, anchor: [2.0, 0.578, 1.2], lift: 40, label: false,
+  text: 'The aircraft takes compressed air for air conditioning, pressurisation and de-icing from the engine. There are two ports for this: one behind the low-pressure compressor (P2.7) and one behind the high-pressure compressor (P3). Both lead into the same duct. At high power the low-pressure port is enough, protected by a check valve. At low power the shut-off valve of the high-pressure port opens. Two bleed-off valves (HBOV) on the low-pressure compressor have a different job: at low power and during rapid power changes they let air escape and so keep the compressor away from the surge line. The position of the valves is assumed in the model.',
+  facts: [['Low-pressure port', 'P2.7, with check valve'], ['High-pressure port', 'P3, with shut-off valve'], ['Maximum extraction', '6 % (low pressure), 10 % (high pressure)'], ['Bleed-off valves (HBOV)', 'at stations 2.2 and 2.7'], ['Controlled by', 'Engine control (FADEC)']],
+  parts: ['Low-pressure duct with check valve', 'High-pressure duct with shut-off valve', 'Common duct to the aircraft', '2 bleed-off valves']
 });
 (function () {
   const mP = c.mp(c.color, { metal: 0.8, rough: 0.3 }), mV = c.ms(0x6f9fc4, { metal: 0.7, rough: 0.4 });
@@ -1149,10 +1149,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'propctl', name: 'Propellerregelung', ata: '61-20', color: 0x58c4dc, anchor: [1.035, 0.661, 0.68], lift: 30, label: false,
-  text: 'Der Propellerregler (PEC) ist ein eigener Rechner. Er steuert die Propellerregeleinheit (PCU) am Getriebe, die den Öldruck zur Blattverstellung in der Nabe dosiert. Im Flug hält er die gewählte Drehzahl auf eine Umdrehung pro Minute genau und gleicht die Blattstellung beider Propeller ab, das senkt den Lärm in der Kabine. Eine mechanische Verbindung zum Cockpit gibt es nicht. Ein unabhängiger Überdrehzahlregler greift ein, falls der Propeller zu schnell wird. Fällt ein Triebwerk beim Start aus, bringt die Automatik den Propeller in Segelstellung, dafür steht auch eine elektrische Hilfspumpe bereit.',
-  facts: [['Propellerregler (PEC)', 'elektronisch, Lage im Modell angenommen'], ['Propellerregeleinheit (PCU)', 'hydromechanisch, vom Getriebe angetrieben'], ['Drehzahlregelung', 'auf ± 1 min⁻¹ genau'], ['Phasenabgleich', 'auf ± 1° genau'], ['Überdrehzahlregler', 'mit Fliehgewichten, spricht bei rund 105 % an'], ['Hilfspumpe für Segelstellung', 'elektrisch, 28 V Gleichstrom, hinter dem Getriebe'], ['Wählbare Drehzahlen', '1 020, 900 und 850 min⁻¹']],
-  parts: ['Propellerregler (PEC)', 'Propellerregeleinheit (PCU)', 'Überdrehzahlregler', 'Hilfspumpe']
+  id: 'propctl', name: 'Propeller control', ata: '61-20', color: 0x58c4dc, anchor: [1.035, 0.661, 0.68], lift: 30, label: false,
+  text: 'The propeller electronic control (PEC) is a computer of its own. It commands the propeller control unit (PCU) on the gearbox, which meters the oil pressure for pitch change in the hub. In flight it holds the selected speed to within one revolution per minute and synchronises the blade positions of both propellers, which lowers the noise in the cabin. There is no mechanical link to the cockpit. An independent overspeed governor steps in if the propeller turns too fast. If an engine fails during take-off, the automatic system feathers the propeller; an electric auxiliary pump is also available for this.',
+  facts: [['Propeller electronic control (PEC)', 'electronic, position assumed in the model'], ['Propeller control unit (PCU)', 'hydromechanical, driven by the gearbox'], ['Speed governing', 'to within ± 1 rpm'], ['Synchrophasing', 'to within ± 1°'], ['Overspeed governor', 'with flyweights, acts at about 105 %'], ['Auxiliary feathering pump', 'electric, 28 V DC, behind the gearbox'], ['Selectable speeds', '1,020, 900 and 850 rpm']],
+  parts: ['Propeller electronic control (PEC)', 'Propeller control unit (PCU)', 'Overspeed governor', 'Auxiliary pump']
 });
 (function () {
   const mU = c.ms(0x3d95aa, { metal: 0.6, rough: 0.42 });
@@ -1166,10 +1166,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'rgbacc', name: 'Drehstromgenerator und Hydraulikpumpe', ata: '24 / 29', color: 0x5d7fa8, anchor: [0.89, 0.616, 11.47], lift: 30, label: false,
-  text: 'Zwei Geräte des Flugzeugs werden nicht vom Gasgenerator, sondern vom Untersetzungsgetriebe angetrieben und drehen deshalb mit dem Propeller: der Drehstromgenerator und die Hydraulikpumpe. Der Generator liefert Wechselstrom, dessen Frequenz mit der Propellerdrehzahl schwankt. Die Pumpe versorgt eines der Hydrauliksysteme des Flugzeugs.',
-  facts: [['Lage', 'Rückseite des Untersetzungsgetriebes'], ['Antrieb', 'Getriebe, dreht mit dem Propeller'], ['Drehstromgenerator', 'eigener Magnetstopfen im Öl']],
-  parts: ['Drehstromgenerator', 'Hydraulikpumpe', 'Hydraulikleitungen']
+  id: 'rgbacc', name: 'AC generator and hydraulic pump', ata: '24 / 29', color: 0x5d7fa8, anchor: [0.89, 0.616, 11.47], lift: 30, label: false,
+  text: 'Two aircraft units are driven not by the gas generator but by the reduction gearbox, so they turn with the propeller: the AC generator and the hydraulic pump. The generator supplies alternating current whose frequency varies with propeller speed. The pump supplies one of the hydraulic systems of the aircraft.',
+  facts: [['Position', 'rear face of the reduction gearbox'], ['Drive', 'gearbox, turns with the propeller'], ['AC generator', 'own magnetic chip detector in the oil']],
+  parts: ['AC generator', 'Hydraulic pump', 'Hydraulic lines']
 });
 (function () {
   c.add(latheS([[0, 0.045], [0.004, 0.062], [0.02, 0.062], [0.024, 0.072], [0.20, 0.072], [0.21, 0.06], [0.245, 0.06], [0.255, 0.035]], 0.767, HP + 0.14, 0.17, 24), c.ms(c.color, { metal: 0.6, rough: 0.4 }));
@@ -1178,10 +1178,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'sens', name: 'Sensoren', ata: '77 / 73-21', color: 0xff4fa3, anchor: [2.09, 0.305, 0.75], lift: 34, label: false,
-  text: 'Im Cockpit erscheinen für jedes Triebwerk Drehmoment (TRQ), Propellerdrehzahl (NP), Turbinenzwischentemperatur (ITT), die Drehzahlen NH und NL sowie der Kraftstoffdurchfluss. Die wichtigsten Werte werden doppelt gemessen. Die Temperatur wird nicht am Austritt der Brennkammer gemessen, wo es zu heiss wäre, sondern weiter hinten zwischen den Turbinen. Im Modell sitzt der Kranz der Fühler im Übergangskanal vor der Arbeitsturbine. Der Fühler T1.8 im Einlauf liefert dem Regelrechner die Lufttemperatur, aus der er die zulässige Leistung berechnet. Die Lage der meisten Fühler ist im Modell angenommen.',
-  facts: [['T1.8', 'Einlauf, doppelter Widerstandsfühler'], ['NH-Geber', '2, magnetisch'], ['ITT-Grenze', '880 °C, kurzzeitig 920 °C'], ['Drehmomentgrenze Start', '106 %'], ['Weitere', 'NL, P3, Öltemperatur, Magnetstopfen']],
-  parts: ['T1.8', 'NH-Geber', 'NL-Geber', 'Drehmomentgeber', 'ITT-Fühler', 'P3-Geber']
+  id: 'sens', name: 'Sensors', ata: '77 / 73-21', color: 0xff4fa3, anchor: [2.09, 0.305, 0.75], lift: 34, label: false,
+  text: 'For each engine the cockpit shows torque (TRQ), propeller speed (NP), inter-turbine temperature (ITT), the speeds NH and NL and the fuel flow. The most important values are measured twice. The temperature is not measured at the combustor exit, where it would be too hot, but further aft between the turbines. In the model the ring of probes sits in the transition duct in front of the power turbine. The T1.8 sensor in the intake gives the engine computer the air temperature from which it calculates the allowed power. The position of most sensors is assumed in the model.',
+  facts: [['T1.8', 'intake, dual resistance sensor'], ['NH-Geber', '2, magnetic'], ['ITT-Grenze', '880 °C, short-term 920 °C'], ['Take-off torque limit', '106 %'], ['Others', 'NL, P3, oil temperature, chip detectors']],
+  parts: ['T1.8', 'NH-Geber', 'NL-Geber', 'Torque sensor', 'ITT probes', 'P3-Geber']
 });
 (function () {
   const mS = c.ms(c.color, { metal: 0.4, rough: 0.4, glow: 0x5a0f33, gi: 1 });
@@ -1201,10 +1201,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fire', name: 'Brandmeldung', ata: '26', color: 0xff8c5a, anchor: [1.98, 0.42, 9], lift: 30, label: false,
-  text: 'Dünne, mit Helium gefüllte Fühlerrohre überwachen die Brandzonen der Gondel. Wird es an einer Stelle zu heiss, steigt der Druck im Rohr und löst im Cockpit Feueralarm aus. Jedes Triebwerk hat drei Schleifen: eine für die Triebwerkszone, eine für die Zone an der Flügelvorderkante und eine für den Fahrwerkschacht. Zum Löschen stehen zwei Flaschen in der linken Flügelwurzel bereit, die sich in jedes der beiden Triebwerke entleeren lassen. Der Verlauf der Schleifen ist im Modell angenommen.',
-  facts: [['Fühlerschleifen', '3 je Triebwerk'], ['Zonen', 'Triebwerk, Flügelvorderkante, Fahrwerkschacht'], ['Prinzip', 'heliumgefülltes Fühlerrohr mit Druckschalter'], ['Löschflaschen', '2, in der linken Flügelwurzel']],
-  parts: ['Fühlerschleifen im Triebwerksraum', 'Anschlüsse']
+  id: 'fire', name: 'Fire detection', ata: '26', color: 0xff8c5a, anchor: [1.98, 0.42, 9], lift: 30, label: false,
+  text: 'Thin helium-filled detector tubes watch the fire zones of the nacelle. If one spot gets too hot, the pressure in the tube rises and triggers the fire warning in the cockpit. Each engine has three loops: one for the engine zone, one for the wing leading edge zone and one for the landing gear bay. Two bottles in the left wing root are ready for extinguishing and can be discharged into either engine. The routing of the loops is assumed in the model.',
+  facts: [['Detector loops', '3 per engine'], ['Zones', 'engine, wing leading edge, landing gear bay'], ['Principle', 'helium-filled detector tube with pressure switch'], ['Extinguisher bottles', '2, in the left wing root']],
+  parts: ['Detector loops in the engine bay', 'Connections']
 });
 (function () {
   const P = [pipeGeo(arc(1.98, 0.42, 7.2, 16.8, 34), 0.0035, { rs: 5 })];

@@ -105,7 +105,7 @@ function hudHtml() {
     return row('Level', G.et) + row('Typical heights', fmt(G.h[0]) + '–' + fmt(G.h[1]) + ' ft', 0, 1) + row('Precipitation', G.p) + row('Icing', G.i, /severe/i.test(G.i) ? 'bad' : 'ok') + row('Turbulence', G.tb, /severe/i.test(G.tb) ? 'bad' : 'ok', 1);
   }
   const cu = sample(); if (!cu) return '';
-  const d = cu.t - cu.te, verdict = cu.ph === 'down' ? sgnC(d) + ': föhn air' : cu.ph === 'top' && cu.ft <= TROPO ? 'about equal: top' : cu.ft > TROPO && d > 0 ? sgnC(d) + ': overshoot' : Math.abs(d) < 0.05 ? 'same: stays' : d > 0 ? sgnC(d) + ': rises' : S.mode === 'oro' && cu.ph === 'up' ? sgnC(d) + ': forced up' : sgnC(d) + ': sinks';
+  const d = cu.t - cu.te, verdict = cu.ph === 'down' ? sgnC(d) + (MD.R && MD.R.base != null && d > 0.05 ? ': föhn air' : ': sinking in the lee') : cu.ph === 'top' && cu.ft <= TROPO ? 'about equal: top' : cu.ft > TROPO && d > 0 ? sgnC(d) + ': overshoot' : Math.abs(d) < 0.05 ? 'same: stays' : d > 0 ? sgnC(d) + ': rises' : S.mode === 'oro' && cu.ph === 'up' ? sgnC(d) + ': forced up' : sgnC(d) + ': sinks';
   let h = row('Height', ftS(cu.ft)) + row('Parcel', tC1(cu.t)) + row('Surrounding air', tC1(cu.te)) + row('Parcel vs. around', verdict, d > 0.05 ? 'bad' : 'ok');
   if (S.mode === 'push') { const st = stability(lapseAt(MD.env.E, cu.ft), salr(cu.te, cu.ft)); return h + row('Parcel is', S.pSat ? 'saturated (SALR)' : 'dry (DALR 3.0)', 0, 1) + row('Layer here', st.n, /unstable/i.test(st.n) ? 'bad' : 'ok', 1); }
   h += row(cu.sat ? 'In cloud' : 'Dew point', cu.sat ? 'saturated' : tC1(cu.td) + ' · RH ' + Math.round(rhOf(cu.t, cu.td)) + ' %', 0, 1) + row('Cooling now', coolRate(cu), 0, 1);

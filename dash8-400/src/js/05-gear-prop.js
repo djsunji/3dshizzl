@@ -11,63 +11,63 @@ function wheel(r, w, x, y, z) {
   return [tyre, rim];
 }
 c = comp({
-  id: 'hauptfahrwerk', name: 'Hauptfahrwerk', short: 'Hauptfahrwerk', cat: 'Fahrwerk', ata: '32', color: 0x8f98a2, cast: true, recv: true, anchor: [MG.ax, -1.0, ZN + 0.7],
-  text: 'Zwei Hauptfahrwerksbeine mit je zwei Rädern. Sie hängen in den Triebwerksgondeln und fahren nach hinten ein, angetrieben aus Hydrauliksystem Nr. 2. Jedes Bein hat ein Öl-Gas-Federbein, Mehrscheibenbremsen mit Anti-Skid (System Nr. 1) und eine Knickstrebe, die es ausgefahren verriegelt. Fällt die Hydraulik aus, entriegelt ein Zug am Notablass-Griff die Beine; sie fallen durch Schwerkraft und Luftkraft, eine Handpumpe (System Nr. 4) drückt sie in die Verriegelung.',
-  facts: [['Einfahren', 'nach hinten in die Gondel'], ['Spurweite', '8,80 m'], ['Radstand', '13,94 m'], ['Bremsen', 'Mehrscheibenbremsen, Anti-Skid'], ['Notausfahren', 'Schwerkraft + Handpumpe (System 4)']],
-  parts: ['Federbein', 'Knickstrebe', 'Federbeinschere', 'Räder und Reifen', 'Bremsen', 'Achse']
+  id: 'hauptfahrwerk', name: 'Main landing gear', short: 'Main landing gear', cat: 'Landing gear', ata: '32', color: 0x8f98a2, cast: true, recv: true, anchor: [MG.ax, -1.0, ZN + 0.7],
+  text: 'Two main gear legs with two wheels each. They hang in the engine nacelles and retract aft, powered by hydraulic system no. 2. Each leg has an oleo-pneumatic strut, multi-disc brakes with anti-skid (system no. 1) and a drag brace that locks it when extended. If the hydraulics fail, pulling the alternate release handle unlocks the legs; they fall by gravity and air loads, and a hand pump (system no. 4) pushes them into the lock.',
+  facts: [['Retraction', 'aft into the nacelle'], ['Track', '8.80 m'], ['Wheelbase', '13.94 m'], ['Brakes', 'Multi-disc brakes, anti-skid'], ['Alternate extension', 'Gravity + hand pump (system 4)']],
+  parts: ['Shock strut', 'Drag strut', 'Torque link', 'Wheels and tyres', 'Brakes', 'Axis']
 });
 (function () {
   const mS = c.m(0xc3c9cf, { metal: 0.75, rough: 0.32 }), mC = c.m(0xeef1f3, { metal: 0.95, rough: 0.10 }), mT = c.m(0x17181a, { metal: 0, rough: 0.88 }), mR = c.m(0xb4bac0, { metal: 0.75, rough: 0.32 }), mD = c.m(0x3c4045, { metal: 0.6, rough: 0.5 });
   SIDES.forEach(side => {
     const z0 = ZN * side, pv = pivot(c.g, V(MG.x, MG.y, z0), V(MG.x, MG.y, z0 + 1));
     const top = V(MG.x, MG.y, z0), ax = V(MG.ax, MG.ay, z0), dir = ax.clone().sub(top).normalize(), at = f => top.clone().lerp(ax, f);
-    c.add(rod(top, at(0.60), 0.085, 16), mS, pv.inner, 'Federbein (Zylinder)');
-    c.add(rod(at(0.585), at(0.63), 0.095, 16), mS, pv.inner, 'Federbein (Zylinder)');
-    c.add(rod(at(0.60), at(0.97), 0.056, 14), mC, pv.inner, 'Federbein (Kolben)');
-    c.add(rod(at(0.93), at(1.04), 0.085, 14), mS, pv.inner, 'Achsträger');
-    c.add(cyl(0.055, 0.055, MG.wz * 2 + 0.16, 'z', ax.x, ax.y, z0, 12), mS, pv.inner, 'Achse');
-    c.add(rbox(0.36, 0.22, 0.34, 0.05, MG.x, MG.y + 0.02, z0), mS, pv.inner, 'Drehlager');
+    c.add(rod(top, at(0.60), 0.085, 16), mS, pv.inner, 'Shock strut (cylinder)');
+    c.add(rod(at(0.585), at(0.63), 0.095, 16), mS, pv.inner, 'Shock strut (cylinder)');
+    c.add(rod(at(0.60), at(0.97), 0.056, 14), mC, pv.inner, 'Shock strut (piston)');
+    c.add(rod(at(0.93), at(1.04), 0.085, 14), mS, pv.inner, 'Axle beam');
+    c.add(cyl(0.055, 0.055, MG.wz * 2 + 0.16, 'z', ax.x, ax.y, z0, 12), mS, pv.inner, 'Axis');
+    c.add(rbox(0.36, 0.22, 0.34, 0.05, MG.x, MG.y + 0.02, z0), mS, pv.inner, 'Pivot');
     /* Federbeinschere hinter dem Kolben */
     const s1 = at(0.61).add(V(0.10, 0, 0)), s2 = at(0.80).add(V(0.30, 0, 0)), s3 = at(0.97).add(V(0.09, 0, 0));
-    [-0.05, 0.05].forEach(dz => { c.add(rod(s1.clone().setZ(z0 + dz), s2.clone().setZ(z0 + dz), 0.02, 6), mS, pv.inner, 'Federbeinschere'); c.add(rod(s2.clone().setZ(z0 + dz), s3.clone().setZ(z0 + dz), 0.02, 6), mS, pv.inner, 'Federbeinschere'); });
+    [-0.05, 0.05].forEach(dz => { c.add(rod(s1.clone().setZ(z0 + dz), s2.clone().setZ(z0 + dz), 0.02, 6), mS, pv.inner, 'Torque link'); c.add(rod(s2.clone().setZ(z0 + dz), s3.clone().setZ(z0 + dz), 0.02, 6), mS, pv.inner, 'Torque link'); });
     [-1, 1].forEach(k => {
       const w = wheel(MG.r, 0.24, ax.x, ax.y, z0 + k * MG.wz);
-      c.add(w[0], mT, pv.inner, 'Reifen'); c.add(w[1], mR, pv.inner, 'Felge mit Bremse');
-      c.add(cyl(0.20, 0.20, 0.07, 'z', ax.x, ax.y, z0 + k * (MG.wz - 0.15), 20), mD, pv.inner, 'Mehrscheibenbremse');
+      c.add(w[0], mT, pv.inner, 'Tyres'); c.add(w[1], mR, pv.inner, 'Rim with brake');
+      c.add(cyl(0.20, 0.20, 0.07, 'z', ax.x, ax.y, z0 + k * (MG.wz - 0.15), 20), mD, pv.inner, 'Multi-disc brake');
     });
     /* Knickstrebe: oben fest an der Gondel, unten am Bein; sie folgt dem Bein beim Einfahren (ANIM.links) */
     const b0 = V(MG.x - 1.05, MG.y - 0.34, z0), b1 = at(0.86), lg = new T.Group(); lg.position.copy(b0); c.g.add(lg);
-    [-0.07, 0.07].forEach(dz => c.add(rod(V(0, 0, dz * 2.2), V(0, 1, dz), 0.03, 8), mS, lg, 'Knickstrebe'));
-    c.add(rod(b0.clone().setZ(z0 - 0.17), b0.clone().setZ(z0 + 0.17), 0.028, 8), mS, null, 'Knickstrebe');
+    [-0.07, 0.07].forEach(dz => c.add(rod(V(0, 0, dz * 2.2), V(0, 1, dz), 0.03, 8), mS, lg, 'Drag strut'));
+    c.add(rod(b0.clone().setZ(z0 - 0.17), b0.clone().setZ(z0 + 0.17), 0.028, 8), mS, null, 'Drag strut');
     ANIM.links.push({ g: lg, a: b0, o: top, rel: b1.clone().sub(top), ang: () => A.gear * MG.up });
     /* Bremsleitung am Bein */
-    c.add(tube([at(0.10).add(V(-0.09, 0, 0.05 * side)), at(0.55).add(V(-0.09, 0, 0.05 * side)), at(0.85).add(V(-0.07, 0, 0.09 * side)), at(0.98).add(V(-0.03, 0, 0.14 * side))], 0.009, { rs: 5 }), mD, pv.inner, 'Bremsleitung');
+    c.add(tube([at(0.10).add(V(-0.09, 0, 0.05 * side)), at(0.55).add(V(-0.09, 0, 0.05 * side)), at(0.85).add(V(-0.07, 0, 0.09 * side)), at(0.98).add(V(-0.03, 0, 0.14 * side))], 0.009, { rs: 5 }), mD, pv.inner, 'Brake line');
     ANIM.gearM.push({ p: pv, side });
   });
 })();
 c = comp({
-  id: 'bugfahrwerk', name: 'Bugfahrwerk', short: 'Bugfahrwerk', cat: 'Fahrwerk', ata: '32', color: 0xa7b0b9, cast: true, recv: true, clip: false, anchor: [NG.ax, -1.75, 0.45],
-  text: 'Das Bugfahrwerk mit Doppelrad fährt nach vorn in den Bug ein. Es wird hydraulisch (System Nr. 2) gelenkt: mit dem Handrad bis 70° zu jeder Seite zum Rollen auf dem Vorfeld, mit den Pedalen bis 8° beim Start und bei der Landung. Bei Hydraulikausfall fällt es nach dem Entriegeln durch Schwerkraft heraus, der Fahrtwind drückt es in die Verriegelung.',
-  facts: [['Einfahren', 'nach vorn'], ['Lenkung', 'Handrad ±70°, Pedale ±8°, frei schwenkend ±120°'], ['Räder', '2'], ['Antrieb', 'Hydraulik Nr. 2']],
-  parts: ['Federbein', 'Lenkzylinder', 'Doppelrad', 'Fahrwerkstüren']
+  id: 'bugfahrwerk', name: 'Nose landing gear', short: 'Nose landing gear', cat: 'Landing gear', ata: '32', color: 0xa7b0b9, cast: true, recv: true, clip: false, anchor: [NG.ax, -1.75, 0.45],
+  text: 'The nose gear with twin wheels retracts forward into the nose. It is steered hydraulically (system no. 2): with the tiller up to 70° to each side for taxiing on the apron, with the pedals up to 8° during take-off and landing. On hydraulic failure it falls out by gravity after unlocking, and the airflow pushes it into the lock.',
+  facts: [['Retraction', 'forwards'], ['Steering', 'Tiller ±70°, pedals ±8°, free castoring ±120°'], ['Wheels', '2'], ['Drive', 'Hydraulics no. 2']],
+  parts: ['Shock strut', 'Steering actuator', 'Twin wheels', 'Gear doors']
 });
 (function () {
   const mS = c.m(0xc3c9cf, { metal: 0.75, rough: 0.32 }), mC = c.m(0xeef1f3, { metal: 0.95, rough: 0.10 }), mT = c.m(0x17181a, { metal: 0, rough: 0.88 }), mR = c.m(0xb4bac0, { metal: 0.75, rough: 0.32 });
   const pv = pivot(c.g, V(NG.x, NG.y, 0), V(NG.x, NG.y, 1));
   const top = V(NG.x, NG.y, 0), ax = V(NG.ax, NG.ay, 0), at = f => top.clone().lerp(ax, f);
-  c.add(rod(top, at(0.52), 0.065, 14), mS, pv.inner, 'Federbein');
-  c.add(rbox(0.22, 0.14, 0.24, 0.03, NG.x, NG.y + 0.02, 0), mS, pv.inner, 'Lenkzylinder');
+  c.add(rod(top, at(0.52), 0.065, 14), mS, pv.inner, 'Shock strut');
+  c.add(rbox(0.22, 0.14, 0.24, 0.03, NG.x, NG.y + 0.02, 0), mS, pv.inner, 'Steering actuator');
   { const b0 = V(NG.x + 0.55, NG.y + 0.05, 0), lg = new T.Group(); lg.position.copy(b0); c.g.add(lg);
-    c.add(rod(V(0, 0, 0), V(0, 1, 0), 0.025, 8), mS, lg, 'Knickstrebe');
+    c.add(rod(V(0, 0, 0), V(0, 1, 0), 0.025, 8), mS, lg, 'Drag strut');
     ANIM.links.push({ g: lg, a: b0, o: top, rel: at(0.25).sub(top), ang: () => A.gear * NG.up }); }
   /* Lenkteil: dreht um die Beinachse */
   const sp = pivot(pv.inner, at(0.5), ax);
-  c.add(rod(at(0.50), at(0.94), 0.045, 12), mC, sp.inner, 'Kolben');
-  c.add(rod(at(0.88), at(1.05), 0.06, 12), mS, sp.inner, 'Achsträger');
-  c.add(cyl(0.04, 0.04, NG.wz * 2 + 0.10, 'z', ax.x, ax.y, 0, 10), mS, sp.inner, 'Achse');
-  [-0.04, 0.04].forEach(dz => { const s1 = at(0.52).add(V(0.07, 0, dz)), s2 = at(0.72).add(V(0.20, 0, dz)), s3 = at(0.92).add(V(0.06, 0, dz)); c.add(rod(s1, s2, 0.014, 6), mS, sp.inner, 'Federbeinschere'); c.add(rod(s2, s3, 0.014, 6), mS, sp.inner, 'Federbeinschere'); });
-  [-1, 1].forEach(k => { const w = wheel(NG.r, 0.15, ax.x, ax.y, k * NG.wz); c.add(w[0], mT, sp.inner, 'Bugrad'); c.add(w[1], mR, sp.inner, 'Felge'); });
-  c.add(box(0.04, 0.035, 0.14, at(0.35).x - 0.09, at(0.35).y, 0), c.m(0xd4dadf, { glow: 0xffffff, gi: 0 }), pv.inner, 'Rollscheinwerfer');
+  c.add(rod(at(0.50), at(0.94), 0.045, 12), mC, sp.inner, 'Piston');
+  c.add(rod(at(0.88), at(1.05), 0.06, 12), mS, sp.inner, 'Axle beam');
+  c.add(cyl(0.04, 0.04, NG.wz * 2 + 0.10, 'z', ax.x, ax.y, 0, 10), mS, sp.inner, 'Axis');
+  [-0.04, 0.04].forEach(dz => { const s1 = at(0.52).add(V(0.07, 0, dz)), s2 = at(0.72).add(V(0.20, 0, dz)), s3 = at(0.92).add(V(0.06, 0, dz)); c.add(rod(s1, s2, 0.014, 6), mS, sp.inner, 'Torque link'); c.add(rod(s2, s3, 0.014, 6), mS, sp.inner, 'Torque link'); });
+  [-1, 1].forEach(k => { const w = wheel(NG.r, 0.15, ax.x, ax.y, k * NG.wz); c.add(w[0], mT, sp.inner, 'Nose wheel'); c.add(w[1], mR, sp.inner, 'Rim'); });
+  c.add(box(0.04, 0.035, 0.14, at(0.35).x - 0.09, at(0.35).y, 0), c.m(0xd4dadf, { glow: 0xffffff, gi: 0 }), pv.inner, 'Taxi lights');
   ANIM.gearN = pv; ANIM.steer = sp;
   /* Bugfahrwerkstüren: das vordere Paar schliesst nach dem Ausfahren wieder (seq), das kurze hintere Paar am Bein bleibt offen.
      Der Schacht ist in der Rumpfhaut ausgeschnitten (Alpha-Maske NGBAY), innen dunkel ausgekleidet. */
@@ -76,13 +76,13 @@ c = comp({
     const t0 = -PI / 2 + ds * NGBAY.a, h0 = fpt(seg[0], t0), h1 = fpt(seg[1], t0);
     const p = pivot(c.g, V(h0[0], h0[1], h0[2]), V(h1[0], h1[1], h1[2]));
     const g = gridGeo(stepsBy(seg[0] + 0.004, seg[1] - 0.004, 0.1), range(-PI / 2, t0, 5), (x, t) => fpt(x, t, 0.003), { flip: ds > 0, uv: skinUV });
-    c.add(g, mO, p.inner, 'Bugfahrwerkstür'); c.add(g, mDi, p.inner, 'Bugfahrwerkstür innen', { cast: false });
+    c.add(g, mO, p.inner, 'Nose gear door'); c.add(g, mDi, p.inner, 'Nose gear door inside', { cast: false });
     ANIM.nDoors.push({ p, ds, seq: seg[2] });
   }));
   { const xs = stepsBy(NGBAY.x0, NGBAY.x1, 0.14), yr = -0.66, zb = x => fpt(x, -PI / 2 + NGBAY.a)[2] + 0.012, yb = x => fpt(x, -PI / 2 + NGBAY.a)[1] - 0.01;
-    c.add(gridGeo(xs, [-1, 1], (x, v) => [x, yr, v * zb(x)]), mBay, null, 'Fahrwerksschacht', { cast: false });
-    [1, -1].forEach(k => c.add(gridGeo(xs, [0, 1], (x, v) => [x, lerp(yb(x), yr, v), k * zb(x)]), mBay, null, 'Fahrwerksschacht', { cast: false }));
-    [NGBAY.x0, NGBAY.x1].forEach(x => c.add(gridGeo(range(-1, 1, 6), [0, 1], (u, v) => { const q = fpt(x, -PI / 2 + u * NGBAY.a, -0.006); return [x, lerp(q[1], yr, v), q[2]]; }), mBay, null, 'Fahrwerksschacht', { cast: false })); }
+    c.add(gridGeo(xs, [-1, 1], (x, v) => [x, yr, v * zb(x)]), mBay, null, 'Gear bay', { cast: false });
+    [1, -1].forEach(k => c.add(gridGeo(xs, [0, 1], (x, v) => [x, lerp(yb(x), yr, v), k * zb(x)]), mBay, null, 'Gear bay', { cast: false }));
+    [NGBAY.x0, NGBAY.x1].forEach(x => c.add(gridGeo(range(-1, 1, 6), [0, 1], (u, v) => { const q = fpt(x, -PI / 2 + u * NGBAY.a, -0.006); return [x, lerp(q[1], yr, v), q[2]]; }), mBay, null, 'Gear bay', { cast: false })); }
 })();
 
 /* ====================== PROPELLER DOWTY R408 ======================
@@ -104,10 +104,10 @@ function bladeGeo() {
   }, { flip: true });
 }
 c = comp({
-  id: 'propeller', name: 'Propeller', short: 'Propeller', cat: 'Triebwerke', ata: '61', color: 0x2a2d31, cast: true, recv: true, anchor: [XP - 0.3, YP + 1.9, ZN],
-  text: 'Jeder Dowty-R408-Propeller hat sechs Blätter aus Verbundwerkstoff mit gepfeilten Spitzen und 4,11 m Durchmesser. Der Blattwinkel wird hydraulisch mit Triebwerksöl verstellt und vom Propellerregler (PEC) so geführt, dass die Drehzahl konstant bleibt (Constant Speed): 1020 U/min beim Start, 850 U/min im Reiseflug. Fällt ein Triebwerk aus, stellt die Segelstellung die Blätter fast in den Wind, damit der Propeller stehen bleibt und wenig Widerstand erzeugt. Am Boden gibt der Bereich Beta und Reverse Bremsschub. Beide Propeller drehen von hinten gesehen im Uhrzeigersinn.',
-  facts: [['Blätter', '6, Verbundwerkstoff, gepfeilte Spitzen'], ['Durchmesser', '4,11 m'], ['Drehzahl', '1020 U/min Start, 850 U/min Reise'], ['Regelung', 'PEC + Propeller Valve Module, Öldruck'], ['Segelstellung', 'Autofeather, Alternate Feather'], ['Enteisung', 'elektrische Heizmatten an den Blattwurzeln']],
-  parts: ['Spinner', 'Nabe', '6 Blätter', 'Blattverstellung', 'Heizmatten']
+  id: 'propeller', name: 'Propeller', short: 'Propeller', cat: 'Engines', ata: '61', color: 0x2a2d31, cast: true, recv: true, anchor: [XP - 0.3, YP + 1.9, ZN],
+  text: 'Each Dowty R408 propeller has six composite blades with swept tips and a diameter of 4.11 m. The blade angle is adjusted hydraulically with engine oil and controlled by the propeller electronic control (PEC) so that the speed stays constant (constant speed): 1020 rpm for take-off, 850 rpm in cruise. If an engine fails, feathering turns the blades almost into the wind so that the propeller stops and produces little drag. On the ground the beta and reverse range gives braking thrust. Seen from behind, both propellers turn clockwise.',
+  facts: [['Blades', '6, composite, swept tips'], ['Diameter', '4.11 m'], ['Speed', '1020 rpm take-off, 850 rpm cruise'], ['Control', 'PEC + propeller valve module, oil pressure'], ['Feather', 'Autofeather, alternate feather'], ['Anti-ice', 'electric heater mats at the blade roots']],
+  parts: ['Spinner', 'Hub', '6 blades', 'Pitch change', 'Heater mats']
 });
 (function () {
   const bg = bladeGeo(), mB = c.m(0x1b1d20, { metal: 0.05, rough: 0.50, cc: 0.25, ccr: 0.3 }), mTip = c.m(0xe6c417, { metal: 0.05, rough: 0.55 }), mS = c.m(0x1a1c1f, { metal: 0.1, rough: 0.30, cc: 0.6, ccr: 0.12, env: 0.9 }), mH = c.m(0x3d4146, { metal: 0.7, rough: 0.4 });
@@ -122,13 +122,13 @@ c = comp({
     const z0 = ZN * side, g = new T.Group(); g.position.set(XP, YP, z0); c.g.add(g);
     const hub = new T.Group(); g.add(hub);
     const sg = spin.clone(); sg.translate(-0.77, 0, 0); c.add(sg, mS, hub, 'Spinner');
-    c.add(cyl(0.28, 0.28, 0.30, 'x', 0.02, 0, 0, 24), mH, hub, 'Nabe');
+    c.add(cyl(0.28, 0.28, 0.30, 'x', 0.02, 0, 0, 24), mH, hub, 'Hub');
     const blades = [];
     for (let k = 0; k < NBL; k++) {
       const a = new T.Group(); a.rotation.x = k * TAU / NBL; hub.add(a);
       const pb = new T.Group(); a.add(pb);
-      c.add(bodyG, mB, pb, 'Propellerblatt'); c.add(tipG, mTip, pb, 'Blattspitze');
-      c.add(cyl(0.070, 0.082, 0.16, 'y', 0, 0.40, 0, 14), mB, pb, 'Blattwurzel mit Heizmatte');
+      c.add(bodyG, mB, pb, 'Propeller blade'); c.add(tipG, mTip, pb, 'Blade tip');
+      c.add(cyl(0.070, 0.082, 0.16, 'y', 0, 0.40, 0, 14), mB, pb, 'Blade root with heater mat');
       blades.push(pb);
     }
     /* Propellerkreis: halbdurchsichtige Scheibe, wenn er schnell dreht */
@@ -141,10 +141,10 @@ c = comp({
 
 /* ====================== TRIEBWERK PW150A (Kerntriebwerk in der Gondel) ====================== */
 c = comp({
-  id: 'triebwerk', name: 'Triebwerk PW150A', short: 'PW150A', cat: 'Triebwerke', ata: '72', color: 0xd08a3c, cast: false, recv: true, inner: true, anchor: [XP + 2.9, YP - 0.3, ZN + 0.6],
-  text: 'Das Pratt & Whitney Canada PW150A ist eine Wellenturbine mit freier Arbeitsturbine. Der Gasgenerator hat zwei Wellen: einen dreistufigen Axialverdichter (Niederdruck) und einen Radialverdichter (Hochdruck), dazu eine Ringbrennkammer und je eine Hochdruck- und Niederdruckturbine. Dahinter treibt eine zweistufige Arbeitsturbine über eine lange Welle das Untersetzungsgetriebe vorne an. Weil Arbeitsturbine und Gasgenerator mechanisch getrennt sind, lässt sich der Propeller mit eigener Drehzahl regeln. Das Abgas strömt durch ein langes Strahlrohr über dem Fahrwerksschacht zum Gondelende. Die Leistung regelt ein FADEC, die Propellerdrehzahl der PEC. Getriebe, Einlauf und Kerntriebwerk stammen aus dem PW150A-Schnittmodell dieser Sammlung (Seite «The Turboprop»); dort lassen sich alle Baugruppen einzeln aufschneiden.',
-  facts: [['Bauart', 'Wellenturbine, freie Arbeitsturbine, 3 Wellen'], ['Leistung', '5071 shp (3781 kW) max. Start, 4580 shp normal'], ['Verdichter', '3 Axial + 1 Radial'], ['Turbinen', '1 HP, 1 LP, 2 Arbeitsturbine'], ['Getriebe', 'Untersetzung ca. 17:1, Abtrieb höher als Kernachse'], ['Regelung', 'FADEC (Leistung), PEC (Propeller)']],
-  parts: ['Lufteinlauf (S-Kanal)', 'Niederdruckverdichter', 'Hochdruck-Radialverdichter', 'Brennkammer', 'HP- und LP-Turbine', 'Arbeitsturbine', 'Strahlrohr', 'Untersetzungsgetriebe', 'Zubehörgetriebe']
+  id: 'triebwerk', name: 'PW150A engine', short: 'PW150A', cat: 'Engines', ata: '72', color: 0xd08a3c, cast: false, recv: true, inner: true, anchor: [XP + 2.9, YP - 0.3, ZN + 0.6],
+  text: 'The Pratt & Whitney Canada PW150A is a turboshaft engine with a free power turbine. The gas generator has two shafts: a three-stage axial compressor (low pressure) and a centrifugal compressor (high pressure), plus an annular combustor and one high-pressure and one low-pressure turbine. Behind them, a two-stage power turbine drives the reduction gearbox at the front via a long shaft. Because the power turbine and the gas generator are mechanically separate, the propeller speed can be controlled independently. The exhaust flows through a long jet pipe above the gear well to the end of the nacelle. A FADEC controls power, the PEC the propeller speed. Gearbox, intake and core come from the PW150A cutaway model of this collection (page «The Turboprop»); there every module can be cut open on its own.',
+  facts: [['Design', 'Turboshaft, free power turbine, 3 shafts'], ['Power', '5071 shp (3781 kW) max. Start, 4580 shp normal'], ['Compressor', '3 Axial + 1 Radial'], ['Turbines', '1 HP, 1 LP, 2 power turbine'], ['Gearbox', 'Reduction approx. 17:1, output higher than the core axis'], ['Control', 'FADEC (power), PEC (propeller)']],
+  parts: ['Air inlet (S-duct)', 'Low-pressure compressor', 'High-pressure centrifugal compressor', 'Combustor', 'HP and LP turbine', 'Power turbine', 'Jet pipe', 'Reduction gearbox', 'Accessory gearbox']
 });
 /* Kerntriebwerk, Getriebe, Einlauf und Anbaugeräte aus dem PW150A-Schnittmodell (pw150a-geo.js, window.buildPW150A; Seite pw150a/).
    Im Bausatz liegt s = 0 in der Propellerebene und die Triebwerksachse HP = 0,38 m unter der Propellerachse. Propeller und Gondel
@@ -154,6 +154,7 @@ const YC = YP - 0.32, XC = XP + 1.75;                // Bezugspunkt der Systemle
 const PWE = [];
 const PW_DROP = ['spinner', 'blades', 'hub', 'cowl'];
 (function () {
+  if (!window.buildPW150A) return;                   // Seiten ohne pw150a-geo.js (Auszug in hochgeschwindigkeit/): Gondel ohne Innenleben
   SIDES.forEach(side => {
     const E = window.buildPW150A(DPR); E.side = side; PWE.push(E);
     const h = new T.Group(); h.position.set(XP, YP - E.HP, ZN * side); c.g.add(h);
@@ -167,7 +168,7 @@ const PW_DROP = ['spinner', 'blades', 'hub', 'cowl'];
   const mEx = c.m(0x50555b, { metal: 0.6, rough: 0.38 }), yc = YP - PWE[0].HP;
   SIDES.forEach(side => {
     const z0 = ZN * side;
-    c.add(tube([[XP + 3.20, yc, z0], [XP + 3.55, yc, z0], [XP + 4.9, YP + 0.30, z0], [XP + 5.7, YP + 0.42, z0], [XP + 6.5, YP + 0.40, z0], [XP + 7.15, YP + 0.14, z0], [XP + NACL - 0.5, YP - 0.08, z0]], 0.24, { rs: 18, dens: 10 }), mEx, null, 'Strahlrohr');
+    c.add(tube([[XP + 3.20, yc, z0], [XP + 3.55, yc, z0], [XP + 4.9, YP + 0.30, z0], [XP + 5.7, YP + 0.42, z0], [XP + 6.5, YP + 0.40, z0], [XP + 7.15, YP + 0.14, z0], [XP + NACL - 0.5, YP - 0.08, z0]], 0.24, { rs: 18, dens: 10 }), mEx, null, 'Jet pipe');
   });
 })();
 /* Drehung der Wellen im Bausatz: Propellerwinkel pa (Bogenmass) -> Arbeitsturbine pa / iP, Vorgelegewellen, Gasgenerator */

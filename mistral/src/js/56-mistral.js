@@ -167,7 +167,7 @@ const clouds=s=>{
   PF.end();PN.end();PS.end();PL2.end();PH.end();
 };
 /* ---------- the scene ---------- */
-const MIS={id:'mis',t:tt('Mistral','Mistral'),km:KM,dbg:{misGx:gx,misGz:gz},top:10,fib:[6,9],exr:[0.12,0.8],ex:0.32,v0:'mis',keep:['mgel'],
+const MIS={id:'mis',sky:['#0b4fa6','#4a9be0','#d3e9f7'],wave:[1.2,1.3],t:tt('Mistral','Mistral'),km:KM,dbg:{misGx:gx,misGz:gz},top:10,fib:[6,9],exr:[0.12,0.8],ex:0.32,v0:'mis',keep:['mgel'],
  layers:[[tt('Mistral und Tramontane','Mistral and Tramontane'),[['mwolk',tt('Wolken','Clouds'),tt('Kaltfront, Genuatief, Schauer, Wolkenstrassen, Lenticularis','Cold front, Genoa low, showers, cloud streets, lenticulars'),'mistral','#e4e9ee',true,true],
    ['mnied',tt('Niederschlag','Precipitation'),tt('Regen und Schnee, Schneefallgrenze','Rain and snow, snow line'),'mistral','#9fc3f0'],
    ['mwind',tt('Wind am Boden','Surface wind'),tt('Farbe nach Stärke in Knoten','Colour by speed in knots'),'mistral','#ffd23f'],

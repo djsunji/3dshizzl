@@ -4,7 +4,7 @@ const SPH = 5; // Bildsekunden pro Flugstunde
 const ACS = 0.0021; // Massstab des Flugzeugs auf dem Globus (rund 2000-fach, sonst unsichtbar)
 const plane = TWIN.root; plane.scale.setScalar(ACS); scene.add(plane);
 const ghost = TWIN.root.clone(); ghost.scale.setScalar(ACS); ghost.visible = false; scene.add(ghost);
-const ghostFans = []; ghost.traverse(o => { if (o.children && o.children.length === 23) ghostFans.push(o); });
+const ghostFans = []; ghost.traverse(o => { if (o.userData.fan) ghostFans.push(o); });
 
 /* ---------- Ring um das Flugzeug: in den fernen Ansichten sonst kaum zu finden ---------- */
 const haloTex = (() => {
@@ -116,6 +116,7 @@ function engineState(st) {
 }
 function placeFlight() {
   const h = S.t / SPH; curSt = stateAt(h);
+  if (curSt) TWIN.gear(1 - smooth(curSt.ft, 1500, 3000)); // Fahrwerk unter 1500 ft draussen, bis 3000 ft eingefahren
   const prev = curSt && stateAt(Math.max(0, h - 0.01));
   const pitch = curSt && prev ? clamp((altU(curSt.ft) - altU(prev.ft)) * 60, -0.18, 0.18) : 0;
   placePlane(plane, curSt, pitch); engineState(curSt);

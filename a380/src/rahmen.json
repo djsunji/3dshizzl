@@ -1,0 +1,10 @@
+{
+  "title": "Airbus A380-800",
+  "sub": "Aircraft model for the ATPL theory",
+  "chip": "021 Airframe & Systems",
+  "chipTitle": "ATPL subject 021 Aircraft General Knowledge",
+  "sysTab": "Tour",
+  "about": [
+    "Interactive model of the Airbus A380-800 with four Rolls-Royce Trent 900 engines, built from the Airbus airport planning drawings. Explore both decks, the parts and systems, and follow the tour through its special features."
+  ]
+}

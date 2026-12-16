@@ -1,5 +1,5 @@
-/* Pratt & Whitney JT8D Geometrie, übernommen aus dem Schnittmodell "JT8D Triebwerk 3D" (Quellen 00-core ab den Mathe-Helfern, 10-model bis 40-systems), als Bausatz für das Modell der Boeing 737-200.
-   Achse s in m: s = 0 am vorderen Flansch des Eintrittsgehäuses, Einlauflippe bei s = -1,02, Düse bei 5,0. Uhrpositionen von hinten gesehen (linkes Triebwerk). */
+/* Pratt & Whitney JT8D geometry, taken from the cutaway model of the page jt8d/ (jt8d/src/js: 00-core from the maths helpers on, 10-model to 40-systems), as a kit for the Boeing 737-200 model.
+   Axis s in m: s = 0 at the front flange of the inlet case, inlet lip at s = -1.02, nozzle at 5.0. Clock positions seen from behind (left engine). Rebuild with the same cut when jt8d/src/js changes. */
 window.buildJT8D = function (DPR) {
 "use strict";
 const T = window.THREE;
@@ -438,10 +438,10 @@ const SPIN = [];                                   // {g, spool}
 const BLV = [];                                    // Teller der Abblaseventile
 
 c = comp({
-  id: 'dome', name: 'Nasenhaube', ata: '72-20', color: 0xd4d6cf, anchor: [-0.21, 0.113, 0], lift: 34,
-  text: 'Die Nasenhaube (Nose Dome) leitet die Luft um die Nabe des Eintrittsgehäuses. Anders als der Spinner eines heutigen Fans steht sie still, denn vor dem ersten Laufrad sitzt noch ein Kranz fester Leitschaufeln. In ihrer Spitze steckt die Pt2-Sonde. Sie misst den Gesamtdruck am Triebwerkseintritt, den Nenner der Schubanzeige EPR. Bei Vereisungsgefahr strömt warme Luft aus der 8. Verdichterstufe durch die Leitschaufeln in die Nabe und heizt die Haube von innen. Vereist die Sonde trotzdem, zeigt das EPR-Instrument zu viel Schub an.',
-  facts: [['Englisch', 'Nose Dome'], ['Dreht sich', 'nein, fest am Eintrittsgehäuse'], ['In der Spitze', 'Pt2-Sonde für die EPR-Anzeige'], ['Enteisung', 'Luft der 8. Stufe, über die Vorleitschaufeln']],
-  parts: ['Haube', 'Pt2-Sonde']
+  id: 'dome', name: 'Nose dome', ata: '72-20', color: 0xd4d6cf, anchor: [-0.21, 0.113, 0], lift: 34,
+  text: 'The nose dome leads the air around the hub of the inlet case. Unlike the spinner of a modern fan it does not turn, because a ring of fixed guide vanes still sits in front of the first rotor. The Pt2 probe sits in its tip. It measures the total pressure at the engine inlet, the denominator of the EPR thrust indication. In icing conditions warm air from the 8th compressor stage flows through the guide vanes into the hub and heats the dome from inside. If the probe ices up all the same, the EPR gauge shows too much thrust.',
+  facts: [['Abbreviation', 'Nose dome'], ['Rotates', 'no, fixed to the inlet case'], ['In the tip', 'Pt2 probe for the EPR indication'], ['Anti-ice', '8th-stage air, through the inlet guide vanes']],
+  parts: ['Dome', 'Pt2-Sonde']
 });
 (function () {
   const out = sample(fHubF, -0.36, 0.0, 24), inn = [];
@@ -451,10 +451,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'inletcase', name: 'Eintrittsgehäuse mit Vorleitschaufeln', ata: '72-20', color: 0x8f9aa3, anchor: [0.066, 0.36, 0], lift: 44,
-  text: 'Das Eintrittsgehäuse (Fan Inlet Case) richtet die Luft auf die erste Fan-Stufe aus und trägt in seiner Nabe das vordere Lager Nr. 1 und den vorderen Hilfsantrieb. 19 hohle Vorleitschaufeln verbinden die Nabe mit dem Aussenring. Bei Vereisungsgefahr werden sie von innen mit Luft der 8. Verdichterstufe beheizt, die Anschlüsse dafür liegen auf 10- und 2-Uhr-Position. Die Schaufel auf 6-Uhr-Position ist die Versorgungsschaufel: Durch sie laufen Drucköl, Rücköl und Entlüftung des Lagers, das Kabel des N1-Gebers und die Pt2-Leitung. Feste Vorleitschaufeln sind ein Kennzeichen dieser Triebwerksgeneration, heutige Fans kommen ohne sie aus.',
-  facts: [['Englisch', 'Fan Inlet Case, Inlet Guide Vanes'], ['Vorleitschaufeln', '19, hohl und beheizt'], ['Anschlüsse der Enteisung', '10 und 2 Uhr'], ['Versorgungsschaufel', '6 Uhr, fünf Leitungen'], ['Trägt', 'Lager Nr. 1, vorderer Hilfsantrieb'], ['Fühler am Aussenring', 'Pt2 auf 5 Uhr, Tt2 auf 7 Uhr']],
-  parts: ['Aussenring', '19 Vorleitschaufeln', 'Nabe', 'Vorderer Hilfsantrieb']
+  id: 'inletcase', name: 'Inlet case with inlet guide vanes', ata: '72-20', color: 0x8f9aa3, anchor: [0.066, 0.36, 0], lift: 44,
+  text: 'The fan inlet case lines the air up for the first fan stage and carries the front bearing No. 1 and the front accessory drive in its hub. 19 hollow inlet guide vanes connect the hub with the outer ring. In icing conditions they are heated from inside with air from the 8th compressor stage; the connections for this are at the 10 and 2 o\'clock positions. The vane at 6 o\'clock is the service vane: pressure oil, scavenge oil and the bearing vent, the cable of the N1 sensor and the Pt2 line run through it. Fixed inlet guide vanes are typical of this engine generation; modern fans do without them.',
+  facts: [['Abbreviation', 'Fan inlet case, inlet guide vanes'], ['Inlet guide vanes', '19, hollow and heated'], ['Anti-ice connections', '10 and 2 o\'clock'], ['Service vane', '6 o\'clock, five lines'], ['Carries', 'Bearing No. 1, front accessory drive'], ['Sensors on the outer ring', 'Pt2 at 5 o\'clock, Tt2 at 7 o\'clock']],
+  parts: ['Outer ring', '19 inlet guide vanes', 'Hub', 'Front accessory drive']
 });
 (function () {
   const mC = c.ms(c.color, { metal: 0.7, rough: 0.42 }), mV = c.ms(0x5f6b75, { metal: 0.55, rough: 0.5 });
@@ -471,10 +471,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fan', name: 'Fan (Stufen 1 und 2)', ata: '72-30', color: 0xb7c4cf, spool: 1, anchor: [0.211, 0.44, 0], lift: 62,
-  text: 'Die beiden ersten Verdichterstufen sind grösser als alle folgenden und bilden den Fan. Sie verdichten die gesamte angesaugte Luft auf etwa das Doppelte. Dahinter teilt sich der Strom: Gut die Hälfte fliesst als kalter Nebenstrom aussen um das Kerntriebwerk, der Rest strömt in den Niederdruckverdichter. Mit einem Nebenstromverhältnis von rund 1 : 1 gehört das JT8D zur ersten Generation der Mantelstromtriebwerke. Zwischen den beiden Laufrädern sitzt ein fester Leitschaufelring.',
-  facts: [['Stufen', '2 (Stufen 1 und 2 des vorderen Verdichters)'], ['Schaufeln Stufe 1', '27 (JT8D-7: 30)'], ['Schaufeln Stufe 2', '40 (JT8D-7: 42)'], ['Durchmesser', 'ca. 1,03 m (40,5 in)'], ['Druckverhältnis', 'ca. 2 : 1'], ['Luftdurchsatz', 'ca. 145 kg/s beim Start (JT8D-9)'], ['Welle', 'N1, 100 % ≈ 8 590 min⁻¹']],
-  parts: ['Laufrad 1', 'Leitrad 1', 'Laufrad 2', 'Scheiben']
+  id: 'fan', name: 'Fan (stages 1 and 2)', ata: '72-30', color: 0xb7c4cf, spool: 1, anchor: [0.211, 0.44, 0], lift: 62,
+  text: 'The first two compressor stages are larger than all the following ones and form the fan. They compress all the air drawn in to about twice its pressure. Behind them the flow splits: just over half flows as cold bypass air around the outside of the core, the rest flows into the low-pressure compressor. With a bypass ratio of about 1 : 1 the JT8D belongs to the first generation of turbofans. A fixed stator ring sits between the two rotors.',
+  facts: [['Stages', '2 (stages 1 and 2 of the front compressor)'], ['Blades stage 1', '27 (JT8D-7: 30)'], ['Blades stage 2', '40 (JT8D-7: 42)'], ['Diameter', 'about 1.03 m (40.5 in)'], ['Pressure ratio', 'about 2 : 1'], ['Airflow', 'about 145 kg/s at take-off (JT8D-9)'], ['Shaft', 'N1, 100 % ≈ 8,590 rpm']],
+  parts: ['Blade row 1', 'Vane 1', 'Blade row 2', 'Discs']
 });
 (function () {
   const mB = c.mr(c.color, { metal: 0.85, rough: 0.3 }), mS = c.ms(0x7f8e9a, { metal: 0.7, rough: 0.4 }), mD = c.mr(0x8796a3, { metal: 0.85, rough: 0.36 });
@@ -494,18 +494,18 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fancase', name: 'Fan-Gehäuse', ata: '72-30', color: 0xaab3bb, anchor: [0.24, 0.522, 0], lift: 26,
-  text: 'Das vordere und das hintere Fan-Gehäuse umschliessen die beiden Fan-Stufen. Sie sind so ausgelegt, dass sie eine abgerissene Fan-Schaufel zurückhalten (Containment). Innen tragen sie den Leitschaufelring zwischen den Laufrädern. Anders als bei heutigen Triebwerken formt nicht die Gondel den Nebenstromkanal: Dieses Gehäuse und die Kanalsegmente dahinter gehören zum Triebwerk und bilden seine Aussenhaut.',
-  facts: [['Englisch', 'Fan Front Case, Fan Rear Case'], ['Aufgabe', 'Schaufelrückhalt'], ['Vorn', 'Flansch zum Eintrittsgehäuse']],
-  parts: ['Vorderes Fan-Gehäuse', 'Hinteres Fan-Gehäuse']
+  id: 'fancase', name: 'Fan case', ata: '72-30', color: 0xaab3bb, anchor: [0.24, 0.522, 0], lift: 26,
+  text: 'The front and rear fan cases enclose the two fan stages. They are designed to hold a released fan blade (containment). Inside they carry the stator ring between the rotors. Unlike on modern engines, the nacelle does not form the bypass duct: this case and the duct segments behind it belong to the engine and form its outer skin.',
+  facts: [['Abbreviation', 'Fan front case, fan rear case'], ['Task', 'Blade containment'], ['Front', 'Flange to the inlet case']],
+  parts: ['Fan front case', 'Fan rear case']
 });
 c.add(revolve(casePts(fFanO, 0.135, 0.459, 0.009, [[0.141, 0.009, 0.012], [0.297, 0.009, 0.024], [0.453, 0.009, 0.012], [0.185, 0.006, 0.006], [0.232, 0.006, 0.006], [0.345, 0.006, 0.006], [0.398, 0.006, 0.006]], 14), {}), c.ms(c.color, { metal: 0.8, rough: 0.36 }));
 
 c = comp({
-  id: 'fanexit', name: 'Fan-Austrittsgehäuse mit Strömungsteiler', ata: '72-30', color: 0x9aa7b3, anchor: [0.497, 0.44, 0], lift: 84,
-  text: 'Hinter der zweiten Fan-Stufe teilt die Lippe des Strömungsteilers die Luft auf: innen in den Niederdruckverdichter, aussen in den Nebenstromkanal. Die Austrittsleitschaufeln im Nebenstrom nehmen den Drall aus der Fan-Luft und richten sie axial aus. Das Gehäuse ist längs geteilt und lässt sich in zwei Hälften abnehmen.',
-  facts: [['Englisch', 'Fan Exit Case'], ['Bauweise', 'zweiteilig, längs geteilt'], ['Nebenstromverhältnis', 'ca. 1,04 : 1 (JT8D-9)']],
-  parts: ['Aussengehäuse', 'Austrittsleitschaufeln', 'Strömungsteiler']
+  id: 'fanexit', name: 'Fan exit case with flow splitter', ata: '72-30', color: 0x9aa7b3, anchor: [0.497, 0.44, 0], lift: 84,
+  text: 'Behind the second fan stage the lip of the flow splitter divides the air: inside into the low-pressure compressor, outside into the bypass duct. The exit guide vanes in the bypass flow take the swirl out of the fan air and straighten it axially. The case is split lengthwise and can be removed in two halves.',
+  facts: [['Abbreviation', 'Fan exit case'], ['Construction', 'two halves, split lengthwise'], ['Bypass ratio', 'about 1.04 : 1 (JT8D-9)']],
+  parts: ['Outer case', 'Exit guide vanes', 'Flow splitter']
 });
 (function () {
   const mC = c.ms(c.color, { metal: 0.75, rough: 0.4 });
@@ -517,10 +517,10 @@ c = comp({
 
 /* ====================== NIEDERDRUCKVERDICHTER ====================== */
 c = comp({
-  id: 'lpc', name: 'Niederdruckverdichter (Stufen 3 bis 6)', ata: '72-30', color: 0x5aa6d8, spool: 1, anchor: [0.635, 0.30, 0], lift: 96,
-  text: 'Vier weitere Stufen auf der Welle des Fans verdichten den Kernstrom vor. Fan und Niederdruckverdichter bilden zusammen den sechsstufigen vorderen Verdichter (Front Compressor), den die drei Stufen der Niederdruckturbine antreiben. Zwölf lange Zuganker spannen die Scheiben und die Distanzringe dazwischen zusammen. Verstellbare Leitschaufeln hat das JT8D nicht. Damit der Verdichter beim Anlassen und bei niedriger Leistung nicht pumpt, lassen Abblaseventile am Hochdruckverdichter Luft in den Nebenstrom ab.',
-  facts: [['Stufen', '4 (Stufen 3 bis 6)'], ['Schaufeln', '64, 62, 64 und 62'], ['Welle', 'N1'], ['Zuganker', '12, durch Scheiben und Distanzringe'], ['Druck am Austritt', 'rund 3,4-facher Eintrittsdruck beim Start']],
-  parts: ['4 Laufräder', 'Leitschaufelringe', 'Scheiben mit Zugankern', 'Gehäuse']
+  id: 'lpc', name: 'Low-pressure compressor (stages 3 to 6)', ata: '72-30', color: 0x5aa6d8, spool: 1, anchor: [0.635, 0.30, 0], lift: 96,
+  text: 'Four more stages on the fan shaft pre-compress the core flow. Fan and low-pressure compressor together form the six-stage front compressor, driven by the three stages of the low-pressure turbine. Twelve long tie rods clamp the discs and the spacers between them together. The JT8D has no variable stator vanes. To keep the compressor from surging during start and at low power, bleed valves on the high-pressure compressor dump air into the bypass duct.',
+  facts: [['Stages', '4 (stages 3 to 6)'], ['Blades', '64, 62, 64 and 62'], ['Shaft', 'N1'], ['Tie rods', '12, through discs and spacers'], ['Exit pressure', 'about 3.4 times the inlet pressure at take-off']],
+  parts: ['4 rotors', 'Stator rings', 'Discs with tie rods', 'Case']
 });
 const LPCR = [0.521, 0.598, 0.671, 0.734];
 (function () {
@@ -536,10 +536,10 @@ const LPCR = [0.521, 0.598, 0.671, 0.734];
 
 /* ====================== ZWISCHENGEHÄUSE ====================== */
 c = comp({
-  id: 'intcase', name: 'Zwischengehäuse', ata: '72-30', color: 0x9ca7b0, anchor: [0.825, 0.41, 0], lift: 70,
-  text: 'Das Verdichter-Zwischengehäuse (Compressor Intermediate Case) ist das tragende Rückgrat der vorderen Triebwerkshälfte. Seine Streben reichen durch Nebenstrom und Kernstrom bis zur Nabe. Dort sitzen das Kugellager Nr. 2, das den Schub des Niederdruckläufers aufnimmt, und das Lager Nr. 3 des Hochdruckläufers. Aussen greift die vordere Triebwerksaufhängung an, unten hängt das Hilfsgerätegetriebe. Durch die untere Strebe läuft die Königswelle vom Hochdruckläufer zum Getriebe. Im Kernstrom trägt das Gehäuse das Leitrad der 6. Stufe.',
-  facts: [['Englisch', 'Compressor Intermediate Case'], ['Trägt', 'Lager Nr. 2 und Nr. 3'], ['Aussen', 'vordere Aufhängung, Hilfsgerätegetriebe'], ['Königswelle', 'vom Hochdruckläufer nach unten zum Getriebe'], ['Im Kernstrom', 'Leitrad der 6. Stufe'], ['Einblick', 'Boroskop-Öffnungen für die Stufen 6 und 7']],
-  parts: ['Aussenring', 'Streben im Nebenstrom', 'Streben im Kernstrom', 'Nabe mit Lagerträgern', 'Leitrad Stufe 6']
+  id: 'intcase', name: 'Intermediate case', ata: '72-30', color: 0x9ca7b0, anchor: [0.825, 0.41, 0], lift: 70,
+  text: 'The compressor intermediate case is the load-bearing backbone of the front half of the engine. Its struts reach through bypass and core flow to the hub. There sit ball bearing No. 2, which takes the thrust of the low-pressure spool, and bearing No. 3 of the high-pressure spool. The front engine mount attaches on the outside, and the accessory gearbox hangs underneath. The tower shaft from the high-pressure spool to the gearbox runs through the lower strut. In the core flow the case carries the stator of the 6th stage.',
+  facts: [['Abbreviation', 'Compressor intermediate case'], ['Carries', 'Bearings No. 2 and No. 3'], ['Outside', 'front mount, accessory gearbox'], ['Tower shaft', 'from the high-pressure spool down to the gearbox'], ['In the core flow', 'Stator of the 6th stage'], ['Inspection', 'Borescope ports for stages 6 and 7']],
+  parts: ['Outer ring', 'Struts in the bypass flow', 'Struts in the core flow', 'Hub with bearing supports', 'Stator stage 6']
 });
 (function () {
   const mC = c.ms(c.color, { metal: 0.75, rough: 0.42 }), mS = c.ms(0x7f9db3, { metal: 0.7, rough: 0.4 });
@@ -571,10 +571,10 @@ const HPC = (function () {
   return { p, R, S, n: [60, 58, 60, 64, 70, 80, 74] };
 })();
 c = comp({
-  id: 'hpc', name: 'Hochdruckverdichter (Stufen 7 bis 13)', ata: '72-30', color: 0x39bfb4, spool: 2, anchor: [1.10, 0.275, 0], lift: 132,
-  text: 'Sieben Stufen auf der Hochdruckwelle bringen die Luft auf den Enddruck, beim Start rund das 16-Fache des Eintrittsdrucks. Der hintere Verdichter (Rear Compressor) wird von der einstufigen Hochdruckturbine angetrieben und dreht mit bis zu 12 250 Umdrehungen pro Minute. Die Schaufeln der 7. Stufe sind mit Bolzen gelenkig in der Scheibe befestigt, alle anderen stecken in Schwalbenschwanznuten. Aus der 8. und der 13. Stufe wird Zapfluft entnommen. Das Leitrad der letzten Stufe gehört bereits zum Diffusorgehäuse.',
-  facts: [['Stufen', '7 (Stufen 7 bis 13)'], ['Schaufeln', '60, 58, 60, 64, 70, 80 und 74'], ['Gesamtdruckverhältnis', '15,9 : 1 (JT8D-9), 16,9 : 1 (JT8D-17)'], ['Luft am Austritt', 'ca. 440 °C beim Start (JT8D-17)'], ['Welle', 'N2, 100 % = 12 250 min⁻¹'], ['Verstellbare Leitschaufeln', 'keine'], ['Zapfluft', '8. und 13. Stufe']],
-  parts: ['7 Laufräder', '6 Leitschaufelringe', 'Scheiben', 'Gehäuse mit Zapfluftkammer']
+  id: 'hpc', name: 'High-pressure compressor (stages 7 to 13)', ata: '72-30', color: 0x39bfb4, spool: 2, anchor: [1.10, 0.275, 0], lift: 132,
+  text: 'Seven stages on the high-pressure shaft bring the air to its final pressure, at take-off about 16 times the inlet pressure. The rear compressor is driven by the single-stage high-pressure turbine and turns at up to 12,250 revolutions per minute. The 7th-stage blades are pinned to the disc so that they can pivot; all others sit in dovetail slots. Bleed air is taken from the 8th and the 13th stage. The stator of the last stage already belongs to the diffuser case.',
+  facts: [['Stages', '7 (stages 7 to 13)'], ['Blades', '60, 58, 60, 64, 70, 80 and 74'], ['Overall pressure ratio', '15.9 : 1 (JT8D-9), 16.9 : 1 (JT8D-17)'], ['Air at the exit', 'about 440 °C at take-off (JT8D-17)'], ['Shaft', 'N2, 100 % = 12,250 rpm'], ['Variable stator vanes', 'keine'], ['Bleed air', '8th and 13th stage']],
+  parts: ['7 rotors', '6 stator rings', 'Discs', 'Case with bleed manifold']
 });
 (function () {
   const mB = c.mr(c.color, { metal: 0.85, rough: 0.3 }), mS = c.ms(0x7d8e98, { metal: 0.75, rough: 0.4 });
@@ -593,10 +593,10 @@ c = comp({
 const fDiffO = curveFn([[1.325, 0.280], [1.35, 0.286], [1.38, 0.305], [1.41, 0.336], [1.44, 0.358], [1.48, 0.367], [1.54, 0.375], [1.578, 0.391]], true);
 const fDiffI = curveFn([[1.325, 0.255], [1.345, 0.252], [1.37, 0.238], [1.40, 0.214], [1.44, 0.186], [1.50, 0.171], [1.578, 0.166]], true);
 c = comp({
-  id: 'diffuser', name: 'Diffusorgehäuse', ata: '72-40', color: 0xb5a68a, anchor: [1.47, 0.37, 0], lift: 150,
-  text: 'Im Diffusorgehäuse weitet sich der Kanal hinter dem Verdichter. Die Luft wird langsamer, ihr Druck steigt noch einmal, und sie verteilt sich auf die neun Brennkammern. Zugleich ist das Gehäuse ein tragendes Bauteil: Neun hohle Streben verbinden Innen- und Aussenwand, in der Nabe sitzt das Lager Nr. 4 des Hochdruckläufers. Durch Öffnungen in den Streben gelangt Luft der 13. Stufe in eine Ringkammer aussen am Gehäuse, von dort geht sie als Zapfluft ab. In den Streben laufen auch die Ölleitungen des Lagers. An der Rückseite sind die neun Kraftstoffdüsen und die Brennkammern befestigt, vorn trägt das Gehäuse das Leitrad der 13. Stufe.',
-  facts: [['Englisch', 'Diffuser Case'], ['Streben', '9, hohl, zwischen den Kraftstoffdüsen'], ['Trägt', 'Lager Nr. 4, Kraftstoffdüsen, Brennkammern'], ['Zapfluft 13. Stufe', 'durch die Streben in eine Ringkammer'], ['Luftdruck', 'ca. 17,6 bar beim Start (JT8D-17)'], ['Im Gehäuse', 'Leitrad der 13. Stufe']],
-  parts: ['Aussenwand', 'Innenwand', '9 Streben', 'Ringkammer 13. Stufe', 'Träger Lager Nr. 4', 'Leitrad Stufe 13']
+  id: 'diffuser', name: 'Diffuser case', ata: '72-40', color: 0xb5a68a, anchor: [1.47, 0.37, 0], lift: 150,
+  text: 'In the diffuser case the duct behind the compressor widens. The air slows down, its pressure rises once more, and it spreads to the nine combustion chambers. The case is also a load-bearing part: nine hollow struts connect inner and outer wall, and bearing No. 4 of the high-pressure spool sits in the hub. Through openings in the struts 13th-stage air reaches a ring manifold on the outside of the case, from where it leaves as bleed air. The oil lines of the bearing also run in the struts. The nine fuel nozzles and the combustion chambers are fastened to the rear side; at the front the case carries the stator of the 13th stage.',
+  facts: [['Abbreviation', 'Diffuser case'], ['Struts', '9, hollow, between the fuel nozzles'], ['Carries', 'Bearing No. 4, fuel nozzles, combustion chambers'], ['13th-stage bleed air', 'through the struts into a ring manifold'], ['Air pressure', 'about 17.6 bar at take-off (JT8D-17)'], ['In the case', 'Stator of the 13th stage']],
+  parts: ['Outer wall', 'Inner wall', '9 struts', '13th-stage manifold', 'Bearing No. 4 support', 'Stator stage 13']
 });
 (function () {
   const mC = c.ms(c.color, { metal: 0.75, rough: 0.42 });
@@ -615,10 +615,10 @@ c = comp({
 let flame, flameMat;
 const CAN_R = 0.278, CAN_RAD = 0.0835;
 c = comp({
-  id: 'comb', name: 'Brennkammern', ata: '72-40', color: 0xe39a45, anchor: [1.87, 0.362, 0], lift: 112,
-  text: 'Neun einzelne Rohrbrennkammern stehen im Kreis um die Triebwerksachse. Diese Bauart heisst Can-annular und ist heute von der Ringbrennkammer abgelöst. Jede Kammer besteht aus einem gegossenen Dom mit Drallschaufeln und elf ineinandergesteckten Blechringen, zwischen denen Kühlluft als Film an der Wand entlangstreicht. In der Mitte des Doms sitzt die Kraftstoffdüse. Kurze Überströmrohre verbinden benachbarte Kammern: Gezündet wird nur in den Kammern 4 und 7, von dort springt die Flamme auf die übrigen über. Hinten führen Übergangsstücke das Gas vom runden Querschnitt auf den Ringkanal der Turbine. Das einteilige Aussengehäuse hält den vollen Verdichterdruck und ist zugleich die Innenwand des Nebenstromkanals.',
-  facts: [['Bauart', '9 Rohrbrennkammern im Kreis (Can-annular)'], ['Aufbau', 'Dom mit Drallschaufeln, 11 Blechringe'], ['Kraftstoffdüsen', '9 Zweikreisdüsen, je eine im Dom'], ['Zündkerzen', '2, in den Kammern 4 und 7'], ['Gastemperatur am Austritt', 'im Mittel ca. 1 075 °C beim Start (JT8D-17)'], ['Aussengehäuse', 'einteilig, als Druckbehälter ausgelegt']],
-  parts: ['Aussengehäuse', 'Innengehäuse', '9 Flammrohre', 'Überströmrohre', 'Übergangsstücke', 'Kraftstoffdüsen']
+  id: 'comb', name: 'Combustion chambers', ata: '72-40', color: 0xe39a45, anchor: [1.87, 0.362, 0], lift: 112,
+  text: 'Nine separate can combustors stand in a circle around the engine axis. This design is called can-annular; today the annular combustor has replaced it. Each chamber consists of a cast dome with swirl vanes and eleven sheet-metal rings fitted into each other, between which cooling air flows along the wall as a film. The fuel nozzle sits in the middle of the dome. Short crossover tubes connect neighbouring chambers: ignition takes place only in chambers 4 and 7, and from there the flame spreads to the others. At the rear, transition ducts lead the gas from the round cross-section into the annular duct of the turbine. The one-piece outer case holds the full compressor pressure and is also the inner wall of the bypass duct.',
+  facts: [['Type', '9 cans in a ring (can-annular)'], ['Design', 'Dome with swirl vanes, 11 sheet-metal rings'], ['Fuel nozzles', '9 duplex nozzles, one in each dome'], ['Igniter plugs', '2, in chambers 4 and 7'], ['Gas temperature at the exit', 'on average about 1,075 °C at take-off (JT8D-17)'], ['Outer case', 'one piece, designed as a pressure vessel']],
+  parts: ['Outer case', 'Inner case', '9 liners', 'Crossover tubes', 'Transition ducts', 'Fuel nozzles']
 });
 (function () {
   const mC = c.ms(0xa8733d, { metal: 0.75, rough: 0.42 }), mL = c.ms(0xdfa052, { metal: 0.7, rough: 0.5 }), mN = c.ms(0xdde2e6, { metal: 0.85, rough: 0.3 });
@@ -661,10 +661,10 @@ c = comp({
 
 /* ====================== HOCHDRUCKTURBINE ====================== */
 c = comp({
-  id: 'hpt', name: 'Hochdruckturbine (Stufe 1)', ata: '72-50', color: 0xe8563f, spool: 2, anchor: [2.276, 0.30, 0], lift: 96,
-  text: 'Die erste Turbinenstufe treibt über die Hochdruckwelle den hinteren Verdichter und das Hilfsgerätegetriebe an. Vor dem Laufrad sitzt der Leitschaufelkranz (Turbine Nozzle). Er beschleunigt das Gas, das mit über 1 000 °C aus den Übergangsstücken der Brennkammern kommt, und lenkt es in Drehrichtung auf die Laufschaufeln. Hier herrschen die höchsten Temperaturen und Fliehkräfte im ganzen Triebwerk. Die Abgastemperatur wird deshalb weiter hinten gemessen, wo die Fühler länger halten.',
-  facts: [['Stufen', '1 (Turbinenstufe 1)'], ['Englisch', 'Rear Compressor Drive Turbine'], ['Welle', 'N2, bis 12 250 min⁻¹'], ['Treibt an', 'Verdichterstufen 7 bis 13 und das Hilfsgerätegetriebe']],
-  parts: ['Leitschaufelkranz', 'Laufrad', 'Scheibe', 'Gehäuse']
+  id: 'hpt', name: 'High-pressure turbine (stage 1)', ata: '72-50', color: 0xe8563f, spool: 2, anchor: [2.276, 0.30, 0], lift: 96,
+  text: 'The first turbine stage drives the rear compressor and the accessory gearbox through the high-pressure shaft. The turbine nozzle sits in front of the rotor. It accelerates the gas, which comes from the transition ducts of the combustors at over 1,000 °C, and turns it in the direction of rotation onto the blades. The highest temperatures and centrifugal forces of the whole engine are found here. That is why the exhaust gas temperature is measured further aft, where the probes last longer.',
+  facts: [['Stages', '1 (turbine stage 1)'], ['Abbreviation', 'Rear compressor drive turbine'], ['Shaft', 'N2, up to 12,250 rpm'], ['Drives', 'compressor stages 7 to 13 and the accessory gearbox']],
+  parts: ['Turbine nozzle', 'Rotor', 'Disc', 'Case']
 });
 (function () {
   const mB = c.mr(c.color, { metal: 0.8, rough: 0.33 }), mV = c.ms(0xb24332, { metal: 0.75, rough: 0.42 });
@@ -678,10 +678,10 @@ c = comp({
 /* ====================== NIEDERDRUCKTURBINE ====================== */
 const LPT = { V: [2.314, 2.398, 2.489], B: [2.3555, 2.442, 2.5315], ax: [0.037, 0.042, 0.033] };
 c = comp({
-  id: 'lpt', name: 'Niederdruckturbine (Stufen 2 bis 4)', ata: '72-50', color: 0xdc9c3a, spool: 1, anchor: [2.442, 0.345, 0], lift: 70,
-  text: 'Die Turbinenstufen 2 bis 4 treiben über die lange Niederdruckwelle den vorderen Verdichter an, also den Fan und die vier Stufen des Niederdruckverdichters. Von Stufe zu Stufe entspannt sich das Gas und kühlt ab, die Schaufeln werden länger, der Kanal weitet sich. Weil der Fan klein ist und schnell drehen darf, genügen drei Stufen. Ein heutiges Triebwerk mit grossem, langsamem Fan braucht dafür sieben.',
-  facts: [['Stufen', '3 (Turbinenstufen 2 bis 4)'], ['Englisch', 'Front Compressor Drive Turbine'], ['Welle', 'N1, bis 8 600 min⁻¹ (JT8D-9A)'], ['Treibt an', 'Fan und Niederdruckverdichter (Stufen 1 bis 6)'], ['Abgas dahinter', 'max. 590 °C beim Start (JT8D-9A)']],
-  parts: ['3 Leitschaufelkränze', '3 Laufräder', 'Scheiben', 'Gehäuse']
+  id: 'lpt', name: 'Low-pressure turbine (stages 2 to 4)', ata: '72-50', color: 0xdc9c3a, spool: 1, anchor: [2.442, 0.345, 0], lift: 70,
+  text: 'Turbine stages 2 to 4 drive the front compressor through the long low-pressure shaft, that is the fan and the four stages of the low-pressure compressor. From stage to stage the gas expands and cools, the blades get longer and the duct widens. Because the fan is small and may turn fast, three stages are enough. A modern engine with a large, slow fan needs seven for this.',
+  facts: [['Stages', '3 (turbine stages 2 to 4)'], ['Abbreviation', 'Front compressor drive turbine'], ['Shaft', 'N1, up to 8,600 rpm (JT8D-9A)'], ['Drives', 'fan and low-pressure compressor (stages 1 to 6)'], ['Exhaust behind it', 'max. 590 °C at take-off (JT8D-9A)']],
+  parts: ['3 nozzle rings', '3 rotors', 'Discs', 'Case']
 });
 (function () {
   const mB = c.mr(c.color, { metal: 0.82, rough: 0.33 }), mV = c.ms(0xa9772a, { metal: 0.75, rough: 0.42 }), mD = c.mr(0xbd8733, { metal: 0.85, rough: 0.36 });
@@ -700,10 +700,10 @@ c = comp({
 
 /* ====================== TURBINENAUSTRITTSGEHÄUSE UND KONUS ====================== */
 c = comp({
-  id: 'exhcase', name: 'Turbinenaustrittsgehäuse', ata: '72-50', color: 0x8f867a, anchor: [2.69, 0.385, 0], lift: 54,
-  text: 'Das Turbinenaustrittsgehäuse (Turbine Exhaust Case) trägt in seiner Nabe das hintere Lager Nr. 6 der Niederdruckwelle mit seiner Rückförderpumpe. Streben verbinden die Nabe mit der Aussenwand und richten den Abgasstrom gerade. Hier wird gemessen, was die Besatzung zum Schubsetzen braucht: Sonden erfassen den Gesamtdruck Pt7 hinter der Turbine für die EPR-Anzeige, Thermoelemente die Abgastemperatur (EGT). Am hinteren Flansch endet das Triebwerk, dahinter beginnt das Schubrohr des Flugzeugs.',
-  facts: [['Englisch', 'Turbine Exhaust Case'], ['Trägt', 'Lager Nr. 6 mit Rückförderpumpe'], ['Messstellen', 'Pt7-Sonden, EGT-Thermoelemente'], ['EGT-Grenze beim Start', '590 °C (JT8D-9A), 650 °C (JT8D-17)']],
-  parts: ['Aussenwand', 'Streben', 'Nabe', 'Träger Lager Nr. 6']
+  id: 'exhcase', name: 'Turbine exhaust case', ata: '72-50', color: 0x8f867a, anchor: [2.69, 0.385, 0], lift: 54,
+  text: 'The turbine exhaust case carries the rear bearing No. 6 of the low-pressure shaft with its scavenge pump in its hub. Struts connect the hub with the outer wall and straighten the exhaust flow. This is where the crew\'s thrust-setting values are measured: probes pick up the total pressure Pt7 behind the turbine for the EPR indication, and thermocouples the exhaust gas temperature (EGT). The engine ends at the rear flange; behind it begins the tailpipe of the aircraft.',
+  facts: [['Abbreviation', 'Turbine exhaust case'], ['Carries', 'Bearing No. 6 with scavenge pump'], ['Measuring points', 'Pt7 probes, EGT thermocouples'], ['EGT limit at take-off', '590 °C (JT8D-9A), 650 °C (JT8D-17)']],
+  parts: ['Outer wall', 'Struts', 'Hub', 'Bearing No. 6 support']
 });
 (function () {
   const mC = c.ms(c.color, { metal: 0.75, rough: 0.45 });
@@ -717,10 +717,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'cone', name: 'Abgaskonus', ata: '78-10', color: 0x7e7872, anchor: [2.98, 0.10, 0], lift: 40,
-  text: 'Der Konus hinter der Turbinennabe lässt den ringförmigen Abgasstrom gleichmässig zu einem vollen Strahl zusammenlaufen. Im Modell endet an seiner Spitze die Triebwerkslänge von 3,14 m. Rund um den Konus trifft das heisse Abgas auf die kalte Fan-Luft aus dem Nebenstromkanal. Beide Ströme mischen sich im Schubrohr und verlassen es durch eine gemeinsame Düse.',
-  facts: [['Englisch', 'Exhaust Cone, Tail Cone'], ['Triebwerkslänge', '3,138 m (123,56 in) laut Kennblatt']],
-  parts: ['Konus']
+  id: 'cone', name: 'Exhaust cone', ata: '78-10', color: 0x7e7872, anchor: [2.98, 0.10, 0], lift: 40,
+  text: 'The cone behind the turbine hub lets the annular exhaust flow merge evenly into a full jet. In the model the engine length of 3.14 m ends at its tip. Around the cone the hot exhaust meets the cold fan air from the bypass duct. Both flows mix in the tailpipe and leave it through a common nozzle.',
+  facts: [['Abbreviation', 'Exhaust cone, tail cone'], ['Engine length', '3.138 m (123.56 in) per type certificate']],
+  parts: ['Cone']
 });
 (function () {
   const o = sample(fPlug, 2.822, 3.138, 18), i = o.filter(p => p[1] > 0.012).map(p => [p[0] - 0.002, p[1] - 0.005]).reverse();
@@ -729,10 +729,10 @@ c = comp({
 
 /* ====================== NEBENSTROMKANAL ====================== */
 c = comp({
-  id: 'ductout', name: 'Nebenstromkanal aussen', ata: '72-70', color: 0xb9c2ca, anchor: [1.80, 0.515, 0], lift: 40,
-  text: 'Beim JT8D läuft der Nebenstrom in einem Ringkanal um das ganze Kerntriebwerk bis zum hinteren Flansch. Die äusseren Kanalsegmente (Outer Fan Ducts) sind deshalb zugleich die sichtbare Aussenhaut des Triebwerks. An ihnen sind Leitungen, Kabel und Zapfluftrohre befestigt. Die kalte Fan-Luft umspült das Kerntriebwerk und dämpft den Lärm des heissen Kernstrahls. Der durchgehende Kanal hat einen Preis: Das JT8D lässt sich nicht wie spätere Triebwerke in Module zerlegen, und an das Kerntriebwerk kommt man nur durch Boroskop-Öffnungen oder nach dem Abnehmen der Kanalsegmente. Erst hinter der Turbine treffen kalter und heisser Strom zusammen.',
-  facts: [['Englisch', 'Outer Fan Ducts'], ['Verlauf', 'vom Fan-Austritt bis zum hinteren Flansch'], ['Grösster Durchmesser', '1,08 m (42,5 in)'], ['Folge', 'kein Modulaufbau wie bei späteren Triebwerken']],
-  parts: ['Kanal am Niederdruckverdichter', 'Kanal am Hochdruckverdichter', 'Kanal am Diffusor', 'Kanal an den Brennkammern', 'Kanal an der Turbine', 'Hinterer Flansch']
+  id: 'ductout', name: 'Outer bypass duct', ata: '72-70', color: 0xb9c2ca, anchor: [1.80, 0.515, 0], lift: 40,
+  text: 'On the JT8D the bypass flow runs in an annular duct around the whole core engine to the rear flange. The outer fan ducts are therefore also the visible outer skin of the engine. Pipes, cables and bleed ducts are attached to them. The cold fan air washes around the core engine and damps the noise of the hot core jet. The full-length duct has a price: the JT8D cannot be split into modules like later engines, and the core can only be reached through borescope ports or after removing the duct segments. Cold and hot flow meet only behind the turbine.',
+  facts: [['Abbreviation', 'Outer fan ducts'], ['Routing', 'from the fan exit to the rear flange'], ['Largest diameter', '1.08 m (42.5 in)'], ['Consequence', 'no modular design as on later engines']],
+  parts: ['Duct at the low-pressure compressor', 'Duct at the high-pressure compressor', 'Duct at the diffuser', 'Duct at the combustors', 'Duct at the turbine', 'Rear flange']
 });
 (function () {
   const mD = c.ms(c.color, { metal: 0.82, rough: 0.34 });
@@ -748,10 +748,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'ductin', name: 'Nebenstromkanal innen', ata: '72-70', color: 0x8fa0ad, anchor: [1.20, 0.365, 0], lift: 176,
-  text: 'Die inneren Kanalsegmente (Inner Fan Ducts) bilden die Innenwand des Nebenstromkanals und verkleiden die Gehäuse von Verdichter und Turbine. Im Bereich der Brennkammern übernimmt deren Aussengehäuse selbst diese Aufgabe. Am inneren Kanal über dem Hochdruckverdichter sitzen die Abblaseventile, dazu Anschlüsse für Luft der 6. und der 8. Stufe. Hinter der Turbine endet die Wand. Dort treffen Kernstrom und Nebenstrom aufeinander.',
-  facts: [['Englisch', 'Inner Fan Ducts'], ['Anschlüsse', '6. Stufe (Messdruck Ps3), 8. Stufe (Enteisung)'], ['Am Kanal', 'Abblaseventile'], ['Ende', 'hinterer Flansch, Beginn des Schubrohrs']],
-  parts: ['Kanal am Niederdruckverdichter', 'Kanal am Hochdruckverdichter', 'Kanal an der Turbine']
+  id: 'ductin', name: 'Inner bypass duct', ata: '72-70', color: 0x8fa0ad, anchor: [1.20, 0.365, 0], lift: 176,
+  text: 'The inner fan ducts form the inner wall of the bypass duct and cover the compressor and turbine cases. Around the combustors their outer case does this job itself. The bleed valves sit on the inner duct over the high-pressure compressor, together with connections for 6th- and 8th-stage air. The wall ends behind the turbine, where core flow and bypass flow meet.',
+  facts: [['Abbreviation', 'Inner fan ducts'], ['Connections', '6th stage (Ps3 sensing), 8th stage (anti-ice)'], ['On the duct', 'Bleed valves'], ['End', 'rear flange, start of the tailpipe']],
+  parts: ['Duct at the low-pressure compressor', 'Duct at the high-pressure compressor', 'Duct at the turbine']
 });
 (function () {
   const mD = c.ms(c.color, { metal: 0.7, rough: 0.42 });
@@ -765,10 +765,10 @@ c = comp({
 
 /* ====================== WELLEN UND LAGER ====================== */
 c = comp({
-  id: 'n1', name: 'Niederdruckwelle (N1)', ata: '72-30 / 72-50', color: 0x4c8fd9, spool: 1, ex: [0, 0, 0], anchor: [1.60, 0.0495, 0], lift: 20,
-  text: 'Die lange, dünne Welle läuft mitten durch das Triebwerk und verbindet die drei Stufen der Niederdruckturbine mit dem vorderen Verdichter, also mit Fan und Niederdruckverdichter. Sie dreht innerhalb der hohlen Hochdruckwelle. Beide Läufer drehen von hinten gesehen im Uhrzeigersinn, mechanisch gekoppelt sind sie nicht. Den Schub des Läufers nimmt das Kugellager Nr. 2 im Zwischengehäuse auf. Vorn läuft er im Lager Nr. 1, hinten im Lager Nr. 6, dazwischen stützt das Zwischenwellenlager Nr. 4½ die Welle gegen die Hochdruckwelle ab.',
-  facts: [['Verbindet', 'Niederdruckturbine mit Fan und Niederdruckverdichter'], ['Lager', 'Nr. 1, Nr. 2 (Kugel, Schub), Nr. 4½ (Rolle), Nr. 6'], ['100 % N1', 'ca. 8 590 min⁻¹'], ['Höchstdrehzahl', '8 600 min⁻¹ (JT8D-9A), 8 800 min⁻¹ (JT8D-15, -17)'], ['Drehsinn', 'im Uhrzeigersinn, von hinten gesehen']],
-  parts: ['Vordere Verdichternabe', 'Hintere Verdichternabe', 'Turbinenwelle']
+  id: 'n1', name: 'Low-pressure shaft (N1)', ata: '72-30 / 72-50', color: 0x4c8fd9, spool: 1, ex: [0, 0, 0], anchor: [1.60, 0.0495, 0], lift: 20,
+  text: 'The long, thin shaft runs through the middle of the engine and connects the three stages of the low-pressure turbine with the front compressor, that is with fan and low-pressure compressor. It turns inside the hollow high-pressure shaft. Seen from behind, both spools turn clockwise; they are not mechanically linked. Ball bearing No. 2 in the intermediate case takes the thrust of the spool. At the front it runs in bearing No. 1, at the rear in bearing No. 6, and in between the intershaft bearing No. 4½ supports the shaft against the high-pressure shaft.',
+  facts: [['Connects', 'Low-pressure turbine with fan and low-pressure compressor'], ['Bearings', 'No. 1, No. 2 (ball, thrust), No. 4½ (roller), No. 6'], ['100 % N1', 'about 8,590 rpm'], ['Maximum speed', '8,600 rpm (JT8D-9A), 8,800 rpm (JT8D-15, -17)'], ['Direction', 'clockwise, seen from behind']],
+  parts: ['Front compressor hub', 'Rear compressor hub', 'Turbine shaft']
 });
 m = c.mr(c.color, { metal: 0.85, rough: 0.3 });
 c.add(merge([
@@ -780,10 +780,10 @@ c.add(revolve([[0.80, 0.058], [0.865, 0.058], [0.90, 0.0495], [2.300, 0.0495], [
   [2.66, 0.036], [2.565, 0.036], [2.545, 0.076], [2.345, 0.076], [2.305, 0.040], [0.80, 0.040]], { seg: 40 }), c.mr(0x3f7fc6, { metal: 0.85, rough: 0.3 }));
 
 c = comp({
-  id: 'n2', name: 'Hochdruckwelle (N2)', ata: '72-30 / 72-50', color: 0xe27b3b, spool: 2, ex: [0.9, 0, 0], anchor: [1.75, 0.08, 0], lift: 46,
-  text: 'Die kurze, steife Hohlwelle verbindet die Hochdruckturbine mit dem hinteren Verdichter. Zusammen mit den Brennkammern bilden sie den Gasgenerator des Triebwerks. Vorn an der Verdichternabe sitzt das Kegelrad, das über die Königswelle das Hilfsgerätegetriebe antreibt. Beim Anlassen läuft der Kraftfluss umgekehrt: Der Starter dreht über Getriebe und Königswelle den Hochdruckläufer hoch. Gelagert ist der Läufer im Lager Nr. 3 im Zwischengehäuse, im Lager Nr. 4 im Diffusorgehäuse und im Lager Nr. 5 im Brennkammerbereich vor der Turbine.',
-  facts: [['Verbindet', 'Hochdruckturbine mit den Verdichterstufen 7 bis 13'], ['Lager', 'Nr. 3, Nr. 4, Nr. 5'], ['100 % N2', '12 250 min⁻¹'], ['Drehsinn', 'im Uhrzeigersinn, von hinten gesehen']],
-  parts: ['Vordere Verdichternabe', 'Hintere Verdichternabe', 'Turbinenwelle']
+  id: 'n2', name: 'High-pressure shaft (N2)', ata: '72-30 / 72-50', color: 0xe27b3b, spool: 2, ex: [0.9, 0, 0], anchor: [1.75, 0.08, 0], lift: 46,
+  text: 'The short, stiff hollow shaft connects the high-pressure turbine with the rear compressor. Together with the combustors they form the gas generator of the engine. The bevel gear that drives the accessory gearbox through the tower shaft sits at the front of the compressor hub. During the start the power flows the other way: the starter turns the high-pressure spool up through gearbox and tower shaft. The spool runs in bearing No. 3 in the intermediate case, bearing No. 4 in the diffuser case and bearing No. 5 in the combustor section in front of the turbine.',
+  facts: [['Connects', 'High-pressure turbine with compressor stages 7 to 13'], ['Bearings', 'No. 3, No. 4, No. 5'], ['100 % N2', '12,250 rpm'], ['Direction', 'clockwise, seen from behind']],
+  parts: ['Front compressor hub', 'Rear compressor hub', 'Turbine shaft']
 });
 m = c.mr(c.color, { metal: 0.85, rough: 0.3 });
 c.add(revolve([[0.820, 0.0848], [0.875, 0.0848], [0.912, 0.1195], [0.940, 0.1195], [0.940, 0.108], [0.916, 0.108], [0.880, 0.073], [0.820, 0.073]], { seg: 48 }), m);
@@ -791,9 +791,9 @@ c.add(revolve([[1.289, 0.1265], [1.311, 0.1265], [1.385, 0.0885], [1.425, 0.0885
   [2.301, 0.0705], [1.44, 0.0705], [1.38, 0.078], [1.305, 0.115], [1.289, 0.115]], { seg: 48 }), m);
 
 c = comp({
-  id: 'brg', name: 'Hauptlager', ata: '72 / 79', color: 0xf3c44f, ex: [0, 0, 0], anchor: [0.800, 0.09, 0], lift: 34,
-  text: 'Sieben Wälzlager tragen die beiden Läufer. Gezählt wird von vorn nach hinten: Nr. 1 bis Nr. 6, dazwischen das Lager Nr. 4½. Kugellager nehmen den Axialschub auf, Rollenlager lassen die Wärmedehnung der Wellen zu. Eine Besonderheit ist das Lager Nr. 4½. Es sitzt zwischen den beiden Wellen und stützt die Niederdruckwelle innerhalb der Hochdruckwelle ab, sein Innenring und sein Aussenring drehen also beide. Öl schmiert und kühlt die Lager, Dichtungen und Sperrluft halten es in den Lagerkammern.',
-  facts: [['Nr. 1', 'Eintrittsgehäuse, Niederdruckläufer vorn'], ['Nr. 2', 'Zwischengehäuse, Kugellager, Schub des Niederdruckläufers'], ['Nr. 3', 'Zwischengehäuse, Hochdruckläufer vorn'], ['Nr. 4', 'Diffusorgehäuse, Hochdruckläufer'], ['Nr. 4½', 'Rollenlager zwischen den beiden Wellen'], ['Nr. 5', 'Brennkammerbereich, Hochdruckläufer hinten'], ['Nr. 6', 'Turbinenaustrittsgehäuse, Niederdruckläufer hinten'], ['Hinweis', 'Bauart der Lager Nr. 1, 3, 4, 5 und 6 im Modell angenommen']]
+  id: 'brg', name: 'Main bearings', ata: '72 / 79', color: 0xf3c44f, ex: [0, 0, 0], anchor: [0.800, 0.09, 0], lift: 34,
+  text: 'Seven rolling bearings carry the two spools. They are numbered from front to rear: No. 1 to No. 6, with bearing No. 4½ in between. Ball bearings take the axial thrust, roller bearings allow for the thermal growth of the shafts. Bearing No. 4½ is special: it sits between the two shafts and supports the low-pressure shaft inside the high-pressure shaft, so both its inner and outer ring turn. Oil lubricates and cools the bearings; seals and seal air keep it in the bearing compartments.',
+  facts: [['No. 1', 'inlet case, low-pressure spool front'], ['No. 2', 'intermediate case, ball bearing, thrust of the low-pressure spool'], ['No. 3', 'intermediate case, high-pressure spool front'], ['No. 4', 'diffuser case, high-pressure spool'], ['No. 4½', 'roller bearing between the two shafts'], ['No. 5', 'combustor section, high-pressure spool rear'], ['No. 6', 'turbine exhaust case, low-pressure spool rear'], ['Note', 'type of bearings No. 1, 3, 4, 5 and 6 assumed in the model']]
 });
 (function () {
   const mIn = c.mr(0xd9b040, { metal: 0.9, rough: 0.28 }), mOut = c.ms(0xd9b040, { metal: 0.9, rough: 0.28 }), mB = c.mr(0xf6e7b4, { metal: 0.95, rough: 0.2 });
@@ -829,10 +829,10 @@ function nacShift(g, wfn) {
 }
 
 c = comp({
-  id: 'inlet', name: 'Lufteinlauf', ata: '71-60', color: 0xcfd5da, anchor: [-0.55, naR(-0.55, 0), 0], lift: 34,
-  text: 'Der Einlauf führt die Luft gleichmässig und verlustarm zum Eintrittsgehäuse. Seine dicke, gerundete Lippe sorgt dafür, dass die Strömung auch bei Seitenwind und am Boden nicht abreisst. Bei Vereisungsgefahr strömt heisse Luft aus der 13. Verdichterstufe über ein eigenes Ventil in den Hohlraum hinter der Lippe. Die Gondel der Boeing 737-200 sitzt ohne Pylon unmittelbar unter dem Flügel. Unten ist sie tiefer als oben, weil dort das Hilfsgerätegetriebe mit den Anbaugeräten liegt.',
-  facts: [['Englisch', 'Nose Cowl'], ['Enteisung der Lippe', 'Luft der 13. Stufe, eigenes Ventil'], ['Einbau', 'Boeing 737-200, direkt unter dem Flügel'], ['Form', 'unten tiefer als oben'], ['Im Modell', 'Kontur nach Fotos angenähert']],
-  parts: ['Einlauflippe', 'Hohlraum für die Enteisungsluft', 'Einlaufkanal', 'Aussenhaut']
+  id: 'inlet', name: 'Air intake', ata: '71-60', color: 0xcfd5da, anchor: [-0.55, naR(-0.55, 0), 0], lift: 34,
+  text: 'The intake leads the air evenly and with little loss to the inlet case. Its thick, rounded lip keeps the flow attached in crosswind and on the ground. In icing conditions hot air from the 13th compressor stage flows through its own valve into the cavity behind the lip. On the Boeing 737-200 the nacelle sits directly under the wing without a pylon. It is deeper at the bottom than at the top, because the accessory gearbox with its units is there.',
+  facts: [['Abbreviation', 'Nose cowl'], ['Lip anti-ice', '13th-stage air, own valve'], ['Installation', 'Boeing 737-200, directly under the wing'], ['Shape', 'deeper at the bottom than at the top'], ['In the model', 'contour approximated from photos']],
+  parts: ['Intake lip', 'Cavity for the anti-ice air', 'Intake duct', 'Outer skin']
 });
 (function () {
   const sL = -0.86, sq = (fn, a, b, n) => { const o = []; for (let i = 0; i <= n; i++) { const s = a + (b - a) * Math.pow(i / n, 2); o.push([s, fn(s)]); } return o; };
@@ -848,10 +848,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'cowl', name: 'Triebwerksverkleidung', ata: '71-10', color: 0xc9d0d6, anchor: [1.5, naR(1.5, 0), 0], lift: 50,
-  text: 'Die Verkleidung umschliesst das Triebwerk vom Eintrittsgehäuse bis hinter den hinteren Flansch. Sie besteht aus zwei festen oberen Teilen und zwei unteren Klappen, die sich für die Wartung aufklappen lassen. Darunter liegen aussen am Nebenstromkanal alle Leitungen, Ventile und Anbaugeräte. Weil der Nebenstromkanal beim JT8D zum Triebwerk selbst gehört, ist die Verkleidung eine reine Hülle: Sie formt die Aussenkontur und schliesst den Raum ab, den Brandmelder und Löschanlage überwachen.',
-  facts: [['Englisch', 'Engine Cowling'], ['Aufbau', '2 feste obere Teile, 2 untere Wartungsklappen'], ['Darunter', 'Getriebe, Anbaugeräte, Leitungen, Ventile'], ['Im Modell', 'Kontur und Fugen angenähert']],
-  parts: ['Feste obere Teile', 'Untere Wartungsklappen', 'Verschlüsse an der Unterseite']
+  id: 'cowl', name: 'Engine cowling', ata: '71-10', color: 0xc9d0d6, anchor: [1.5, naR(1.5, 0), 0], lift: 50,
+  text: 'The cowling encloses the engine from the inlet case to behind the rear flange. It consists of two fixed upper parts and two lower doors that open for maintenance. Underneath, on the outside of the bypass duct, are all pipes, valves and accessories. Because on the JT8D the bypass duct belongs to the engine itself, the cowling is just a shell: it forms the outer contour and closes off the space that fire detection and extinguishing watch over.',
+  facts: [['Abbreviation', 'Engine cowling'], ['Design', '2 fixed upper parts, 2 lower maintenance doors'], ['Underneath', 'gearbox, accessories, pipes, valves'], ['In the model', 'contour and joints approximated']],
+  parts: ['Fixed upper parts', 'Lower maintenance doors', 'Latches on the underside']
 });
 m = c.ms(c.color, { metal: 0.6, rough: 0.36 });
 c.add(nacShift(revolve(shellPts(fNaO, -0.002, 3.0, -0.018, 44), { seg: 120 })), m);
@@ -861,10 +861,10 @@ c.add(nacShift(revolve(shellPts(fNaO, -0.002, 3.0, -0.018, 44), { seg: 120 })), 
 })();
 
 c = comp({
-  id: 'tailpipe', name: 'Schubrohr mit Düse', ata: '78-10', color: 0xa39c92, anchor: [3.7, fTpI(3.7) + 0.005, 0], lift: 60,
-  text: 'Am hinteren Flansch des Triebwerks beginnt das Schubrohr. In ihm treffen der heisse Kernstrahl und der kalte Nebenstrom aufeinander und verlassen das Triebwerk durch eine gemeinsame, feste Düse. Als die Boeing 737-200 im Jahr 1969 den Zielschubumkehrer erhielt, wurde das Schubrohr um 48 Zoll (1,22 m) verlängert. Am Rohrende sitzen seither die beiden Umkehrklappen. Die hintere Gondelverkleidung umhüllt das Rohr bis zu den Klappen.',
-  facts: [['Englisch', 'Tailpipe, Exhaust Nozzle'], ['Düse', 'fest, gemeinsam für Kern- und Nebenstrom'], ['Verlängerung 1969', '48 in (1,22 m), mit dem Zielschubumkehrer'], ['Schubanzeige', 'Druckverhältnis Pt7 / Pt2 (EPR)'], ['Im Modell', 'Länge und Kontur angenähert']],
-  parts: ['Schubrohr', 'Düse', 'Hintere Gondelverkleidung', 'Spante']
+  id: 'tailpipe', name: 'Tailpipe with nozzle', ata: '78-10', color: 0xa39c92, anchor: [3.7, fTpI(3.7) + 0.005, 0], lift: 60,
+  text: 'The tailpipe begins at the rear flange of the engine. In it the hot core jet and the cold bypass flow meet and leave the engine through a common, fixed nozzle. When the Boeing 737-200 received the target thrust reverser in 1969, the tailpipe was lengthened by 48 inches (1.22 m). Since then the two reverser doors sit at the end of the pipe. The rear nacelle fairing covers the pipe up to the doors.',
+  facts: [['Abbreviation', 'Tailpipe, exhaust nozzle'], ['Nozzle', 'fixed, common for core and bypass flow'], ['Extension 1969', '48 in (1.22 m), with the target reverser'], ['Thrust indication', 'pressure ratio Pt7 / Pt2 (EPR)'], ['In the model', 'length and contour approximated']],
+  parts: ['Tailpipe', 'Nozzle', 'Rear nacelle fairing', 'Frames']
 });
 (function () {
   const mP = c.ms(c.color, { metal: 0.8, rough: 0.38 }), mF = c.ms(0xc9d0d6, { metal: 0.6, rough: 0.36 });
@@ -900,10 +900,10 @@ function trPose(k) {
   return { a, b1, b2, del: Math.atan2(b2[1] - b1[1], b2[0] - b1[0]) - Math.atan2(TR.B2[1] - TR.B1[1], TR.B2[0] - TR.B1[0]) };
 }
 c = comp({
-  id: 'reverser', name: 'Schubumkehrer', ata: '78-30', color: 0xaab3ba, anchor: [4.85, fNaO(4.85), 1.167], lift: 44,
-  text: 'Zwei Klappen bilden im Flug das Heck der Gondel. Nach dem Aufsetzen schwenken sie, von Lenkern geführt, nach hinten, treffen sich hinter der Düse und werfen den gesamten Abgasstrahl schräg nach vorn, den heissen Kernstrahl ebenso wie den Nebenstrom. Die Klappen sind um 35° aus der Senkrechten gedreht: Die obere lenkt den Strahl nach oben innen, die untere nach unten aussen. Bewegt werden sie hydraulisch. Diese Bauart (Target Type) ersetzte 1969 die ursprünglichen Umkehrer mit innen liegenden Klappen, die an der 737 wenig wirksam waren. Bei einem Druckverhältnis von 1,5 wirkt sie etwa doppelt so stark.',
-  facts: [['Bauart', 'Zielschubumkehrer (Target Type), 2 Klappen'], ['Eingeführt', '1969, mit dem verlängerten Schubrohr'], ['Klappenlage', 'um 35° aus der Senkrechten gedreht'], ['Führung', 'Viergelenk mit Lenkern an beiden Seitenträgern'], ['Betätigung', 'hydraulisch, mit Verriegelung'], ['Wirkt auf', 'Kernstrahl und Nebenstrom'], ['Im Modell', 'Lenker, Zylinder und Schwenkwinkel angenähert']],
-  parts: ['Obere Umkehrklappe', 'Untere Umkehrklappe', 'Seitenträger mit Verkleidung', 'Lenker', 'Hydraulikzylinder']
+  id: 'reverser', name: 'Thrust reverser', ata: '78-30', color: 0xaab3ba, anchor: [4.85, fNaO(4.85), 1.167], lift: 44,
+  text: 'In flight two doors form the tail of the nacelle. After touchdown they swing aft, guided by links, meet behind the nozzle and throw the whole exhaust jet forwards at an angle, the hot core jet as well as the bypass flow. The doors are turned 35° from the vertical: the upper one deflects the jet upwards and inboard, the lower one downwards and outboard. They are moved hydraulically. This target type replaced the original reversers with internal doors in 1969, which had worked poorly on the 737. At a pressure ratio of 1.5 it is about twice as effective.',
+  facts: [['Type', 'Target thrust reverser, 2 doors'], ['Introduced', '1969, with the lengthened tailpipe'], ['Door position', 'turned 35° from the vertical'], ['Guidance', 'four-bar linkage with links on both side beams'], ['Actuation', 'hydraulic, with locks'], ['Acts on', 'core jet and bypass flow'], ['In the model', 'links, actuators and swing angle approximated']],
+  parts: ['Upper reverser door', 'Lower reverser door', 'Side beams with fairing', 'Drag links', 'Hydraulic actuators']
 });
 (function () {
   const mD = c.ms(c.color, { metal: 0.75, rough: 0.4 }), mK = c.ms(0x7f8b95, { metal: 0.6, rough: 0.5 }), mL = c.ms(0xd7dde2, { metal: 0.9, rough: 0.25 });
@@ -993,10 +993,10 @@ setReverser(0);
    Gesichert sind die Bauteile und ihre Aufgaben (Kennblatt, Baugruppenbeschreibung, Unfallberichte).
    Die genaue Lage der Geräte am Getriebe und der Verlauf der Leitungen sind angenähert. */
 c = comp({
-  id: 'agb', name: 'Hilfsgerätegetriebe mit Antrieb', ata: '72-60', color: 0x7f8b97, anchor: [0.815, 0.705, 6], lift: 30, label: false,
-  text: 'Vorn an der Hochdruckwelle greift ein Kegelrad in die Königswelle (Tower Shaft). Sie führt durch die untere Strebe des Zwischengehäuses ins Hilfsgerätegetriebe, das unter dem Triebwerk hängt. Dort werden Generator, Hydraulikpumpe, Kraftstoffpumpe mit Regler, die Ölpumpen und der N2-Drehzahlgeber angetrieben. Beim Anlassen läuft der Kraftfluss umgekehrt: Der Luftstarter dreht über Getriebe und Königswelle die Hochdruckwelle hoch. Ein zweiter, kleiner Antrieb sitzt vorn in der Nabe des Eintrittsgehäuses an der Niederdruckwelle. Er treibt den N1-Drehzahlgeber und die Rückförderpumpe des Lagers Nr. 1.',
-  facts: [['Lage', 'unter dem Triebwerk, am Zwischengehäuse'], ['Antrieb', 'Hochdruckwelle (N2) über die Königswelle'], ['Starter', '0,597 : 1 zu N2'], ['Generatorantrieb', '0,700 : 1'], ['Hydraulikpumpe', '0,292 : 1'], ['N2-Drehzahlgeber', '0,343 : 1'], ['Vorderer Hilfsantrieb', 'N1-Drehzahlgeber (0,489 : 1), Rückförderpumpe Lager Nr. 1'], ['Im Modell', 'Anordnung der Geräte am Getriebe angenähert']],
-  parts: ['Kegelrad an der Hochdruckwelle', 'Königswelle (Tower Shaft)', 'Getriebegehäuse', 'Generator mit Konstantdrehzahlantrieb', 'Hydraulikpumpe']
+  id: 'agb', name: 'Accessory gearbox and drive', ata: '72-60', color: 0x7f8b97, anchor: [0.815, 0.705, 6], lift: 30, label: false,
+  text: 'At the front of the high-pressure shaft a bevel gear meshes with the tower shaft. It runs through the lower strut of the intermediate case into the accessory gearbox, which hangs under the engine. There it drives the generator, hydraulic pump, fuel pump with control, the oil pumps and the N2 speed sensor. During the start the power flows the other way: the air starter turns the high-pressure shaft up through gearbox and tower shaft. A second, small drive sits at the front in the hub of the inlet case, on the low-pressure shaft. It drives the N1 speed sensor and the scavenge pump of bearing No. 1.',
+  facts: [['Position', 'under the engine, on the intermediate case'], ['Drive', 'high-pressure shaft (N2) through the tower shaft'], ['Starter', '0.597 : 1 to N2'], ['Generator drive', '0.700 : 1'], ['Hydraulic pump', '0.292 : 1'], ['N2-Drehzahlgeber', '0.343 : 1'], ['Front accessory drive', 'N1 speed sensor (0.489 : 1), scavenge pump bearing No. 1'], ['In the model', 'arrangement of the units on the gearbox approximated']],
+  parts: ['Bevel gear on the high-pressure shaft', 'Tower shaft', 'Gearbox housing', 'Generator with constant speed drive', 'Hydraulic pump']
 });
 (function () {
   const mG = c.ms(c.color, { metal: 0.6, rough: 0.5 }), mSh = c.ms(0xd3dadf, { metal: 0.9, rough: 0.25 });
@@ -1012,10 +1012,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'start', name: 'Anlasssystem', ata: '80', color: 0xf08a3c, anchor: [1.05, 0.725, 5.45], lift: 30, label: false,
-  text: 'Druckluft aus dem Hilfstriebwerk, vom laufenden zweiten Triebwerk oder von einem Bodengerät strömt durch das Starterventil in den Luftstarter am Hilfsgerätegetriebe. Seine Turbine dreht über Getriebe und Königswelle die Hochdruckwelle hoch. Bei etwa 20 % N2 legt der Pilot den Starthebel in die Stellung Leerlauf: Kraftstoff und Zündung setzen gleichzeitig ein. Trägt sich das Triebwerk selbst, wird der Starter abgeschaltet und das Starterventil schliesst.',
-  facts: [['Luftstarter', 'am Hilfsgerätegetriebe, 0,597 : 1 zu N2'], ['Luftquelle', 'Hilfstriebwerk, anderes Triebwerk oder Bodengerät'], ['Kraftstoff und Zündung', 'Starthebel auf Leerlauf bei ca. 20 % N2'], ['Starter aus', 'im Modell bei 38 % N2 (Richtwert)']],
-  parts: ['Luftstarter', 'Starterventil', 'Starterluftleitung']
+  id: 'start', name: 'Start system', ata: '80', color: 0xf08a3c, anchor: [1.05, 0.725, 5.45], lift: 30, label: false,
+  text: 'Compressed air from the APU, the running second engine or a ground cart flows through the starter valve into the air starter on the accessory gearbox. Its turbine turns the high-pressure shaft up through gearbox and tower shaft. At about 20 % N2 the pilot moves the start lever to idle: fuel and ignition come on together. Once the engine sustains itself, the starter is switched off and the starter valve closes.',
+  facts: [['Air starter', 'on the accessory gearbox, 0.597 : 1 to N2'], ['Air source', 'APU, other engine or ground cart'], ['Fuel and ignition', 'start lever to idle at about 20 % N2'], ['Starter off', 'in the model at 38 % N2 (approximate)']],
+  parts: ['Air starter', 'Starter valve', 'Starter air duct']
 });
 (function () {
   const mD = c.mp(c.color, { metal: 0.7, rough: 0.35 });
@@ -1026,10 +1026,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fcu', name: 'Kraftstoffregler (JFC60)', ata: '73-20', color: 0x8a9a6a, anchor: [1.185, 0.692, 6.55], lift: 30, label: false,
-  text: 'Der JT8D hat keinen Regelrechner. Ein hydromechanischer Regler von Hamilton Standard dosiert den Kraftstoff rein mechanisch, mit Fliehgewichten, Druckdosen und Nocken. Er verarbeitet vier Grössen: die Stellung des Schubhebels, die Drehzahl N2, die Eintrittstemperatur Tt2 und den Brennkammerdruck. Daraus ergibt sich die grösste und die kleinste zulässige Kraftstoffmenge, damit der Verdichter beim Beschleunigen nicht pumpt und die Flamme beim Verzögern nicht erlischt. Den Schub stellt der Pilot selbst nach der EPR-Anzeige ein. Die Grenzen für Drehzahlen und Abgastemperatur überwacht er dabei von Hand.',
-  facts: [['Bauart', 'hydromechanisch, Hamilton Standard JFC60'], ['Eingangsgrössen', 'Schubhebel, N2, Tt2, Brennkammerdruck'], ['Tt2-Fühler', 'Eintrittsgehäuse, 7 Uhr'], ['Schubsetzen', 'von Hand nach EPR'], ['Im Modell', 'Lage am Getriebe und Leitungen angenähert']],
-  parts: ['Regler', 'Tt2-Leitung', 'Messleitung Brennkammerdruck', 'Bediengestänge zum Schubhebel']
+  id: 'fcu', name: 'Fuel control (JFC60)', ata: '73-20', color: 0x8a9a6a, anchor: [1.185, 0.692, 6.55], lift: 30, label: false,
+  text: 'The JT8D has no engine computer. A hydromechanical fuel control by Hamilton Standard meters the fuel purely mechanically, with flyweights, pressure bellows and cams. It works with four inputs: thrust lever position, N2 speed, inlet temperature Tt2 and burner pressure. From these it sets the largest and the smallest allowed fuel flow, so that the compressor does not surge during acceleration and the flame does not go out during deceleration. The pilots set the thrust by the EPR gauge and watch the speed and exhaust temperature limits by hand.',
+  facts: [['Type', 'hydromechanical, Hamilton Standard JFC60'], ['Inputs', 'thrust lever, N2, Tt2, burner pressure'], ['Tt2 sensor', 'inlet case, 7 o\'clock'], ['Thrust setting', 'by hand, using EPR'], ['In the model', 'position on the gearbox and pipes approximated']],
+  parts: ['Control', 'Tt2 line', 'Burner pressure sense line', 'Linkage to the thrust lever']
 });
 (function () {
   const mB = c.ms(c.color, { metal: 0.55, rough: 0.5 }), mP = c.mp(0xb8c79a, { metal: 0.5, rough: 0.45 });
@@ -1043,10 +1043,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'oil', name: 'Ölsystem', ata: '79', color: 0xe3b53a, anchor: [0.43, 0.79, 7.5], lift: 30, label: false,
-  text: 'Die Druckpumpe im Hilfsgerätegetriebe saugt Öl aus dem Tank und drückt es durch den Kraftstoff-Öl-Kühler zu den sieben Hauptlagern und den Getrieben. Rückförderpumpen saugen es aus den Lagerkammern wieder ab: Die vorderste sitzt im vorderen Hilfsantrieb beim Lager Nr. 1, die hinterste am Lager Nr. 6. Die Leitungen dorthin laufen durch hohle Streben, vorn durch die Vorleitschaufel auf 6 Uhr, in der Mitte durch das Diffusorgehäuse. Im Kühler gibt das heisse Öl seine Wärme an den Kraftstoff ab. Das hilft doppelt: Das Öl bleibt kühl und der Kraftstoff wird vorgewärmt.',
-  facts: [['Öldruck', '40 bis 55 psi (2,8 bis 3,8 bar)'], ['Mindestdruck', '35 psi (2,4 bar)'], ['Öltank', '4,5 US-Gallonen (17 Liter)'], ['Rückförderpumpen', 'u. a. am Lager Nr. 1 und am Lager Nr. 6'], ['Kühlung', 'Kraftstoff-Öl-Kühler'], ['Im Modell', 'Lage von Tank, Kühler und Leitungen angenähert']],
-  parts: ['Öltank', 'Kraftstoff-Öl-Kühler', 'Leitung zum Lager Nr. 1', 'Leitung zum Lager Nr. 4', 'Leitung zum Lager Nr. 6']
+  id: 'oil', name: 'Oil system', ata: '79', color: 0xe3b53a, anchor: [0.43, 0.79, 7.5], lift: 30, label: false,
+  text: 'The pressure pump in the accessory gearbox draws oil from the tank and pushes it through the fuel-oil cooler to the seven main bearings and the gearboxes. Scavenge pumps suck it out of the bearing compartments again: the front one sits in the front accessory drive at bearing No. 1, the rearmost at bearing No. 6. The lines to them run through hollow struts, at the front through the inlet guide vane at 6 o\'clock, in the middle through the diffuser case. In the cooler the hot oil gives its heat to the fuel. That helps twice: the oil stays cool and the fuel is warmed up.',
+  facts: [['Oil pressure', '40 to 55 psi (2.8 to 3.8 bar)'], ['Minimum pressure', '35 psi (2.4 bar)'], ['Oil tank', '4.5 US gallons (17 litres)'], ['Scavenge pumps', 'among others at bearings No. 1 and No. 6'], ['Cooling', 'Fuel-oil cooler'], ['In the model', 'position of tank, cooler and lines approximated']],
+  parts: ['Oil tank', 'Fuel-oil cooler', 'Line to bearing No. 1', 'Line to bearing No. 4', 'Line to bearing No. 6']
 });
 (function () {
   const mT = c.ms(c.color, { metal: 0.6, rough: 0.38 }), mP = c.mp(0xd9a92e, { metal: 0.6, rough: 0.4 }), mU = c.ms(0xb48a2a, { metal: 0.7, rough: 0.4 });
@@ -1067,10 +1067,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fuel', name: 'Kraftstoffsystem', ata: '73', color: 0xd13a3a, anchor: [1.60, 0.60, 6], lift: 30, label: false,
-  text: 'Der Kraftstoff kommt mit Vordruck aus dem Flügeltank. Ein Vorwärmer taut mit heisser Verdichterluft Eis aus dem Kraftstoff, bevor es den Filter verstopfen kann. Die Pumpe am Hilfsgerätegetriebe bringt ihn auf Druck, der Regler dosiert die Menge, und der Durchflussmesser erfasst sie für die Anzeige im Cockpit. Das Druckhalte- und Ablassventil teilt den Kraftstoff auf zwei Ringleitungen auf: Die Primärleitung speist die Düsen schon beim Anlassen, die Sekundärleitung kommt bei höherer Leistung dazu. Neun Zweikreisdüsen sitzen am Diffusorgehäuse, je eine im Dom jeder Brennkammer.',
-  facts: [['Düsen', '9 Zweikreisdüsen (Primär- und Sekundärstrom)'], ['Verbrauch im Leerlauf', 'ca. 500 kg/h (Messung der NASA, JT8D-17)'], ['Verbrauch beim Start', 'ca. 3 750 kg/h (JT8D-9)'], ['Je Brennkammer beim Start', 'ca. 0,14 kg/s (JT8D-17)'], ['Spez. Verbrauch beim Start', '0,57 lb/(lbf·h) (JT8D-9)'], ['Im Modell', 'Lage der Geräte und Ringleitungen angenähert']],
-  parts: ['Zuleitung vom Flügel', 'Vorwärmer', 'Kraftstoffpumpe', 'Filter', 'Durchflussmesser', 'Druckhalte- und Ablassventil', 'Ringleitungen']
+  id: 'fuel', name: 'Fuel system', ata: '73', color: 0xd13a3a, anchor: [1.60, 0.60, 6], lift: 30, label: false,
+  text: 'The fuel comes from the wing tank under boost pressure. A heater uses hot compressor air to melt ice out of the fuel before it can block the filter. The pump on the accessory gearbox pressurises it, the fuel control meters the flow, and the flowmeter measures it for the indication in the cockpit. The pressurising and dump valve splits the fuel into two manifolds: the primary manifold feeds the nozzles from the start, the secondary manifold joins in at higher power. Nine duplex nozzles sit on the diffuser case, one in the dome of each combustion chamber.',
+  facts: [['Nozzles', '9 duplex nozzles (primary and secondary flow)'], ['Fuel flow at idle', 'about 500 kg/h (NASA measurement, JT8D-17)'], ['Fuel flow at take-off', 'about 3,750 kg/h (JT8D-9)'], ['Per chamber at take-off', 'about 0.14 kg/s (JT8D-17)'], ['Specific fuel consumption at take-off', '0.57 lb/(lbf·h) (JT8D-9)'], ['In the model', 'position of units and manifolds approximated']],
+  parts: ['Supply from the wing', 'Fuel heater', 'Fuel pump', 'Filter', 'Flow meter', 'Pressurising and dump valve', 'Manifolds']
 });
 (function () {
   const mU = c.ms(0xb5332f, { metal: 0.6, rough: 0.42 }), mP = c.mp(c.color, { metal: 0.6, rough: 0.38 });
@@ -1093,10 +1093,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'ign', name: 'Zündanlage', ata: '74', color: 0xa173e0, anchor: [1.49, 0.595, 4.6], lift: 30, label: false,
-  text: 'Zwei Zündkerzen genügen für neun Brennkammern: Sie sitzen in den Kammern 4 und 7, von dort läuft die Flamme durch die Überströmrohre in alle anderen. Das Zündgerät lädt Kondensatoren auf und entlädt sie über die Kerzen. Beim Anlassen arbeitet es mit der hohen Energie von 20 Joule. Für Start, Landung und schlechtes Wetter gibt es eine Dauerzündung mit 4 Joule auf der Kerze der Kammer 7. Sie zündet sofort wieder, falls die Flamme abreisst.',
-  facts: [['Zündkerzen', '2, in den Brennkammern 4 und 7'], ['Hohe Energie', '20 Joule, zum Anlassen'], ['Niedrige Energie', '4 Joule, Dauerzündung, Kammer 7'], ['Flammenübertragung', 'Überströmrohre zwischen den Kammern'], ['Im Modell', 'Lage des Zündgeräts angenähert']],
-  parts: ['Zündgerät', 'Zündkabel', 'Zündkerzen']
+  id: 'ign', name: 'Ignition system', ata: '74', color: 0xa173e0, anchor: [1.49, 0.595, 4.6], lift: 30, label: false,
+  text: 'Two igniter plugs are enough for nine combustion chambers: they sit in chambers 4 and 7, and from there the flame runs through the crossover tubes into all the others. The exciter charges capacitors and discharges them through the plugs. For engine start it works with the high energy of 20 joules. For take-off, landing and bad weather there is continuous ignition with 4 joules on the plug of chamber 7. It relights at once if the flame goes out.',
+  facts: [['Igniter plugs', '2, in combustion chambers 4 and 7'], ['High energy', '20 joules, for engine start'], ['Low energy', '4 joules, continuous ignition, chamber 7'], ['Flame propagation', 'crossover tubes between the chambers'], ['In the model', 'position of the exciter approximated']],
+  parts: ['Ignition exciter', 'Ignition leads', 'Igniter plugs']
 });
 (function () {
   const mU = c.ms(0x7e55bd, { metal: 0.6, rough: 0.42 }), mP = c.mp(c.color, { metal: 0.5, rough: 0.4 });
@@ -1109,10 +1109,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'bleed', name: 'Zapfluft und Abblaseventile', ata: '36 / 75-30', color: 0x9cc4e4, anchor: [1.6, 0.586, 0.9], lift: 40, label: false,
-  text: 'Der Verdichter liefert Druckluft für das Flugzeug. Im Normalfall kommt sie aus der 8. Stufe. Reicht deren Druck bei niedriger Leistung nicht, kommt Luft der 13. Stufe dazu, die im Diffusorgehäuse durch die hohlen Streben in eine Ringkammer strömt. Die Rohre laufen oben am Triebwerk zum Flügel. Abblaseventile schützen ausserdem den Verdichter: Bei niedriger Drehzahl fördern die vorderen Stufen mehr Luft, als die hinteren schlucken können. Die Ventile lassen dann Luft in den Nebenstromkanal entweichen. Gesteuert werden sie von einem Druckverhältnis-Regler, der den Verdichterdruck Ps3 mit dem Eintrittsdruck Pt2 vergleicht. Bei hoher Leistung sind sie geschlossen.',
-  facts: [['Zapfluft für das Flugzeug', '8. Stufe, bei niedriger Leistung zusätzlich 13. Stufe'], ['13. Stufe', 'Ringkammer am Diffusorgehäuse'], ['Abblaseventile', 'am inneren Kanal über dem Hochdruckverdichter, je nach Ausführung 1 oder 3'], ['Regler (PRBC)', 'vergleicht Ps3 mit Pt2'], ['Pt2-Fühler des Reglers', 'Eintrittsgehäuse, 5 Uhr'], ['Im Modell', 'Ventile öffnen unter rund 60 % N1 (Richtwert)']],
-  parts: ['Zapfluftrohr 8. Stufe', 'Zapfluftrohr 13. Stufe', 'Abblaseventile', 'Druckverhältnis-Regler (PRBC)', 'Messleitungen Pt2 und Ps3']
+  id: 'bleed', name: 'Bleed air and bleed valves', ata: '36 / 75-30', color: 0x9cc4e4, anchor: [1.6, 0.586, 0.9], lift: 40, label: false,
+  text: 'The compressor supplies compressed air for the aircraft. Normally it comes from the 8th stage. If that pressure is not enough at low power, 13th-stage air is added, which flows through the hollow struts of the diffuser case into a ring manifold. The ducts run along the top of the engine to the wing. Bleed valves also protect the compressor: at low speed the front stages deliver more air than the rear stages can swallow. The valves then let air escape into the bypass duct. They are controlled by a pressure ratio bleed control that compares the compressor pressure Ps3 with the inlet pressure Pt2. At high power they are closed.',
+  facts: [['Bleed air for the aircraft', '8th stage, at low power also 13th stage'], ['13th stage', 'ring manifold on the diffuser case'], ['Bleed valves', 'on the inner duct over the high-pressure compressor, 1 or 3 depending on the version'], ['Control (PRBC)', 'compares Ps3 with Pt2'], ['Pt2 sensor of the control', 'inlet case, 5 o\'clock'], ['In the model', 'Valves open below about 60 % N1 (approximate)']],
+  parts: ['8th-stage bleed duct', '13th-stage bleed duct', 'Bleed valves', 'Pressure ratio bleed control (PRBC)', 'Pt2 and Ps3 sense lines']
 });
 (function () {
   const mP = c.mp(c.color, { metal: 0.8, rough: 0.3 }), mV = c.ms(0x6f9fc4, { metal: 0.7, rough: 0.4 });
@@ -1135,10 +1135,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'ai', name: 'Enteisung', ata: '30 / 75-10', color: 0x7ed0b8, anchor: [0.45, 0.591, 2.05], lift: 30, label: false,
-  text: 'Eis am Triebwerkseintritt stört die Strömung und kann in Brocken in den Verdichter fallen. Deshalb wird alles beheizt, was vor dem ersten Laufrad im Luftstrom steht. Zwei Ventile, eines links und eines rechts, geben heisse Luft der 8. Stufe frei. Sie strömt durch Rohre aussen am Triebwerk nach vorn zu den Anschlüssen auf 10 und 2 Uhr, weiter durch die hohlen Vorleitschaufeln und in die Nasenhaube. Ein drittes Ventil leitet Luft der 13. Stufe in die Lippe des Einlaufs. Vereist die Pt2-Sonde in der Nasenhaube, zeigt das Cockpit ein zu hohes Druckverhältnis an und die Besatzung setzt zu wenig Schub. Das trug 1982 in Washington zum Absturz einer Boeing 737-200 bei.',
-  facts: [['Vorleitschaufeln und Nasenhaube', 'Luft der 8. Stufe, 2 Ventile (links und rechts)'], ['Anschlüsse am Eintrittsgehäuse', '10 und 2 Uhr'], ['Einlauflippe', 'Luft der 13. Stufe, 1 Ventil'], ['Schützt auch', 'die Pt2-Sonde und damit die EPR-Anzeige'], ['Unfall', 'Air Florida, Flug 90, 13. Januar 1982']],
-  parts: ['Enteisungsrohr rechts', 'Enteisungsrohr links', 'Enteisungsventile', 'Leitung zur Einlauflippe']
+  id: 'ai', name: 'Anti-ice', ata: '30 / 75-10', color: 0x7ed0b8, anchor: [0.45, 0.591, 2.05], lift: 30, label: false,
+  text: 'Ice at the engine inlet disturbs the flow and can fall into the compressor in chunks. That is why everything in the airflow in front of the first rotor is heated. Two valves, one left and one right, release hot 8th-stage air. It flows forwards through ducts on the outside of the engine to the connections at 10 and 2 o\'clock, on through the hollow inlet guide vanes and into the nose dome. A third valve leads 13th-stage air into the intake lip. If the Pt2 probe in the nose dome ices up, the cockpit shows too high a pressure ratio and the crew sets too little thrust. In 1982 this contributed to the crash of a Boeing 737-200 in Washington.',
+  facts: [['Inlet guide vanes and nose dome', '8th-stage air, 2 valves (left and right)'], ['Connections on the inlet case', '10 and 2 o\'clock'], ['Intake lip', '13th-stage air, 1 valve'], ['Also protects', 'the Pt2 probe and so the EPR indication'], ['Accident', 'Air Florida flight 90, 13 January 1982']],
+  parts: ['Anti-ice duct right', 'Anti-ice duct left', 'Anti-ice valves', 'Duct to the intake lip']
 });
 (function () {
   const mP = c.mp(c.color, { metal: 0.75, rough: 0.32 }), mV = c.ms(0x4fa58c, { metal: 0.7, rough: 0.4 });
@@ -1152,10 +1152,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'sens', name: 'Sensoren und Anzeigen', ata: '77', color: 0xff4fa3, anchor: [2.79, 0.40, 1], lift: 34, label: false,
-  text: 'Fünf Anzeigen je Triebwerk führen den Piloten: EPR, N1, Abgastemperatur (EGT), N2 und Kraftstoffdurchfluss. Die wichtigste ist das Druckverhältnis EPR. Es vergleicht den Gesamtdruck hinter der Turbine (Pt7) mit dem am Eintritt (Pt2) und ist ein direktes Mass für den Schub. Pt2 misst die Sonde in der Spitze der Nasenhaube, Pt7 messen Sonden im Turbinenaustrittsgehäuse. Dort sitzen auch die Thermoelemente der Abgastemperatur. Die Drehzahlgeber sind kleine Generatoren: Der für N1 sitzt im vorderen Hilfsantrieb, der für N2 am Hilfsgerätegetriebe. Am Aussenring des Eintrittsgehäuses stecken zwei weitere Fühler für die Regelung, Pt2 für die Abblaseventile und Tt2 für den Kraftstoffregler.',
-  facts: [['EPR', 'Pt7 / Pt2, Leitgrösse für den Schub'], ['EPR beim Start', 'ca. 2,0 (JT8D-9, Meereshöhe)'], ['EGT-Grenze beim Start', '590 °C (JT8D-9A)'], ['N1', '100 % ≈ 8 590 min⁻¹'], ['N2', '100 % = 12 250 min⁻¹'], ['Drehzahlgeber', 'N1 mit 0,489 : 1, N2 mit 0,343 : 1'], ['Im Modell', 'Zahl und Lage der Pt7- und EGT-Fühler angenähert']],
-  parts: ['Pt2-Sonde in der Nasenhaube', 'Pt2- und Tt2-Fühler am Eintrittsgehäuse', 'N1-Drehzahlgeber', 'N2-Drehzahlgeber', 'Pt7-Sonden', 'EGT-Thermoelemente']
+  id: 'sens', name: 'Sensors and indications', ata: '77', color: 0xff4fa3, anchor: [2.79, 0.40, 1], lift: 34, label: false,
+  text: 'Five gauges per engine guide the pilots: EPR, N1, exhaust gas temperature (EGT), N2 and fuel flow. The most important is the engine pressure ratio EPR. It compares the total pressure behind the turbine (Pt7) with the one at the inlet (Pt2) and is a direct measure of thrust. Pt2 is measured by the probe in the tip of the nose dome, Pt7 by probes in the turbine exhaust case. The EGT thermocouples sit there too. The speed sensors are small generators: the one for N1 sits in the front accessory drive, the one for N2 on the accessory gearbox. Two more sensors for the controls sit on the outer ring of the inlet case: Pt2 for the bleed valves and Tt2 for the fuel control.',
+  facts: [['EPR', 'Pt7 / Pt2, the thrust-setting parameter'], ['EPR at take-off', 'about 2.0 (JT8D-9, sea level)'], ['EGT limit at take-off', '590 °C (JT8D-9A)'], ['N1', '100 % ≈ 8,590 rpm'], ['N2', '100 % = 12,250 rpm'], ['Speed sensors', 'N1 at 0.489 : 1, N2 at 0.343 : 1'], ['In the model', 'number and position of the Pt7 and EGT probes approximated']],
+  parts: ['Pt2 probe in the nose dome', 'Pt2 and Tt2 sensors on the inlet case', 'N1-Drehzahlgeber', 'N2-Drehzahlgeber', 'Pt7-Sonden', 'EGT-Thermoelemente']
 });
 (function () {
   const mS = c.ms(c.color, { metal: 0.4, rough: 0.4, glow: 0x5a0f33, gi: 1 });
@@ -1177,10 +1177,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'fire', name: 'Brandmeldung', ata: '26', color: 0xff8c5a, anchor: [1.5, 0.548, 3.4], lift: 30, label: false,
-  text: 'Fühlerschleifen entlang des Triebwerks überwachen die Temperatur unter der Verkleidung. Wird es an einer Stelle zu heiss, sinkt der elektrische Widerstand des Fühlers. Im Cockpit erscheint dann zuerst die Überhitzungswarnung, bei noch höherer Temperatur die Feuerwarnung. Zieht der Pilot den Feuergriff, werden Kraftstoff, Hydraulik und Zapfluft des Triebwerks abgesperrt. Danach kann er Löschmittel in den Raum unter der Verkleidung leiten.',
-  facts: [['Fühler', 'Schleifen für Überhitzung und Feuer'], ['Prinzip', 'Widerstand sinkt mit steigender Temperatur'], ['Löschmittel', '2 Flaschen, auf beide Triebwerke schaltbar'], ['Im Modell', 'Verlauf der Schleifen angenähert']],
-  parts: ['Fühlerschleife vorn', 'Fühlerschleife hinten', 'Anschlusskästen']
+  id: 'fire', name: 'Fire detection', ata: '26', color: 0xff8c5a, anchor: [1.5, 0.548, 3.4], lift: 30, label: false,
+  text: 'Detector loops along the engine watch the temperature under the cowling. If one spot gets too hot, the electrical resistance of the detector falls. The cockpit then first shows the overheat warning, and at a still higher temperature the fire warning. When the pilot pulls the fire handle, fuel, hydraulics and bleed air of the engine are shut off. The crew can then discharge extinguishing agent into the space under the cowling.',
+  facts: [['Detectors', 'loops for overheat and fire'], ['Principle', 'resistance falls as temperature rises'], ['Extinguishing agent', '2 bottles, selectable to either engine'], ['In the model', 'routing of the loops approximated']],
+  parts: ['Detector loop front', 'Detector loop rear', 'Junction boxes']
 });
 (function () {
   const mP = c.mp(c.color, { metal: 0.4, rough: 0.4 });
@@ -1195,10 +1195,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'mounts', name: 'Triebwerksaufhängung', ata: '71-20', color: 0xc9a25a, anchor: [0.825, 0.572, 1.5], lift: 44, label: false,
-  text: 'Drei Konusbolzen halten das Triebwerk am Flügel: zwei vorn am Zwischengehäuse, einer hinten. Die Bolzen sitzen in schwingungsdämpfenden Lagern und sind als Sollbruchstellen ausgelegt. In den 1980er-Jahren brachen mehrmals hintere Bolzen durch Ermüdung, in einzelnen Fällen löste sich das Triebwerk vom Flügel. Die Luftfahrtbehörde schrieb deshalb 1988 eine zusätzliche Stützstruktur vor. Ein Fangseil gehörte schon vorher dazu.',
-  facts: [['Befestigung', '3 Konusbolzen: 2 vorn, 1 hinten'], ['Vorn', 'am Zwischengehäuse'], ['Sicherung', 'Fangseil, seit 1988 zusätzliche Stützstruktur'], ['Im Modell', 'Lage und Form der Beschläge angenähert']],
-  parts: ['Vordere Aufhängung (2 Konusbolzen)', 'Hintere Aufhängung (1 Konusbolzen)']
+  id: 'mounts', name: 'Engine mounts', ata: '71-20', color: 0xc9a25a, anchor: [0.825, 0.572, 1.5], lift: 44, label: false,
+  text: 'Three cone bolts hold the engine to the wing: two at the front on the intermediate case, one at the rear. The bolts sit in vibration-damping mounts and are designed as fuse pins. In the 1980s rear bolts broke several times through fatigue, and in a few cases the engine came off the wing. The aviation authority therefore required an additional support structure in 1988. A safety cable was already fitted before.',
+  facts: [['Attachment', '3 cone bolts: 2 front, 1 rear'], ['Front', 'on the intermediate case'], ['Back-up', 'safety cable, since 1988 an additional support structure'], ['In the model', 'position and shape of the fittings approximated']],
+  parts: ['Front mount (2 cone bolts)', 'Rear mount (1 cone bolt)']
 });
 (function () {
   const mM = c.ms(c.color, { metal: 0.85, rough: 0.35 });
@@ -1210,10 +1210,10 @@ c = comp({
 })();
 
 c = comp({
-  id: 'pylon', name: 'Flügelanschluss', ata: '54', color: 0xc3cad1, vis: false, anchor: [1.4, 1.06, 0], lift: 30,
-  text: 'Die Boeing 737-200 trägt ihre Triebwerke ohne Pylon unmittelbar unter dem Flügel. Die Gondel liegt an der Flügelunterseite an, ihr Einlauf ragt vor die Vorderkante, das Schubrohr hinter die Hinterkante. So konnte das Fahrwerk kurz und der Rumpf dicht am Boden bleiben. Durch den Anschluss laufen Kraftstoff, Zapfluft, Hydraulik, Kabel und die Seilzüge der Triebwerksbedienung. Im Modell ist ein Stück Flügel nur als Umriss angedeutet.',
-  facts: [['Bauweise', 'Gondel direkt unter dem Flügel, kein Pylon'], ['Durchführungen', 'Kraftstoff, Zapfluft, Hydraulik, Elektrik, Bedienseile'], ['Im Modell', 'Flügelstück nur angedeutet, ohne Pfeilung']],
-  parts: ['Flügelstück', 'Anschlussverkleidung']
+  id: 'pylon', name: 'Wing attachment', ata: '54', color: 0xc3cad1, vis: false, anchor: [1.4, 1.06, 0], lift: 30,
+  text: 'The Boeing 737-200 carries its engines directly under the wing, without a pylon. The nacelle lies against the underside of the wing; its intake reaches ahead of the leading edge, the tailpipe behind the trailing edge. This kept the landing gear short and the fuselage close to the ground. Fuel, bleed air, hydraulics, wiring and the control cables of the engine run through the attachment. In the model a piece of wing is only suggested as an outline.',
+  facts: [['Construction', 'nacelle directly under the wing, no pylon'], ['Feed-throughs', 'fuel, bleed air, hydraulics, electrics, control cables'], ['In the model', 'wing piece only suggested, without sweep']],
+  parts: ['Wing piece', 'Attachment fairing']
 });
 (function () {
   const sh = new T.Shape();

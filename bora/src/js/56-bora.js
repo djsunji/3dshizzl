@@ -183,7 +183,7 @@ const clouds=s=>{
   PF.end();PN.end();PS.end();PL2.end();PH.end();PC.end();PI.end();SPR.end();
 };
 /* ---------- the scene ---------- */
-const BOR={id:'bor',t:tt('Bora','Bora'),km:KM,dbg:{borGx:gx,borGz:gz},top:7.5,fib:[5.5,8],exr:[0.2,1.4],ex:0.38,v0:'bor',keep:['bgel'],
+const BOR={id:'bor',sky:['#1b4f8f','#6a9bc9','#dbe7f1'],wave:[1.2,1.3],t:tt('Bora','Bora'),km:KM,dbg:{borGx:gx,borGz:gz},top:7.5,fib:[5.5,8],exr:[0.2,1.4],ex:0.38,v0:'bor',keep:['bgel'],
  layers:[[tt('Bora und Jugo','Bora and Jugo'),[['bwolk',tt('Wolken','Clouds'),tt('Jugo, Front, Bora scura, Bora-Kappe, Wolkenstrassen, Leewellen','Jugo, front, Bora scura, Bora cap cloud, cloud streets, lee waves'),'bora','#e4e9ee',true,true],
    ['bnied',tt('Niederschlag','Precipitation'),tt('Regen und Schnee, Schneefallgrenze','Rain and snow, snow line'),'bora','#9fc3f0'],
    ['bwind',tt('Wind am Boden','Surface wind'),tt('Farbe nach Stärke in Knoten','Colour by speed in knots'),'bora','#ffd23f'],

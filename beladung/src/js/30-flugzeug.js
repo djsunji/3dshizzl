@@ -21,7 +21,7 @@ ACF.traverse(o => { if (o.isMesh && o.castShadow) o.receiveShadow = false; });
 const M_ = E.M, WINGM = E.matsOf(['fluegel', 'sharklet', 'vorfluegel', 'klappen', 'querruder', 'spoiler']), OPAQUE = E.matsOf(['hoehenleitwerk', 'hoehenruder', 'seitenleitwerk', 'seitenruder', 'gondel', 'pylone']);
 const FUSM = E.skinMats.filter(m => !WINGM.includes(m) && !OPAQUE.includes(m));
 // Die Verkleidung der Frachträume wird mit aufgeschnitten, sonst verdeckt sie die Ladung
-for (const o of E.sub('Frachtraumverkleidung')) if (!FUSM.includes(o.material)) FUSM.push(o.material);
+for (const o of E.sub('Cargo hold lining')) if (!FUSM.includes(o.material)) FUSM.push(o.material);
 const CUT = [new T.Plane(V(0, 0, 1), 0.01)];
 let skinMode = 'cut';
 function setMat(m, op, clip) {

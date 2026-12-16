@@ -207,6 +207,7 @@ function tick(now) {
   // Blitze in der Nacht
   if (isDark() && S.clouds && S.play && Math.random() < dt * 0.5) { const c = Math.random() < 0.6 ? CELL.A : CELL.B; flash.t = tSim; flash.p.set(c.x + (Math.random() - 0.5) * 4, Y(3 + Math.random() * 6), -c.n + (Math.random() - 0.5) * 4); }
   const fl = tSim - flash.t; cloudU.uFl.value.set(flash.p.x, flash.p.y, flash.p.z, fl < 0.25 ? (1 - fl / 0.25) * (0.7 + 0.3 * Math.sin(fl * 90)) : 0);
+  if (A321 && A321.fanSeen && A321.fanSeen()) dirty = true;   // Fans drehen: weiter zeichnen, solange sie im Bild zu sehen sind
   if (dirty) { sortClouds(); cloudU.uSunV.value.copy(SUN).transformDirection(camera.matrixWorldInverse); renderer.render(scene, camera); updLabels(); dirty = false; }
   drawHud();
   const gv = !$('[data-panel=ground]').hidden, wv = !$('[data-panel=wx]').hidden;

@@ -6,7 +6,7 @@ Object.assign(VIEWS, {
   ptop: { dir: [0.0001, 1, 0.012], t: [R0.x, 0, 0], span: 50 },
   pmach: { dir: [-0.5, 0.55, 0.68], t: [R0.x - 1, -0.3, 3], span: 38 }, pflap: { dir: [0.55, 0.6, 0.58], t: [23, -1.0, 9], span: 17 }
 });
-const MODE_TABS = { model: ['Teile', 'Info', 'Bedienung', 'Ansicht'], sys: ['Systeme', 'Erklärung', 'Bedienung', 'Ansicht'], pof: ['Lektionen', 'Diagramm', 'Steuerung', 'Ansicht'] };
+const MODE_TABS = { model: ['Parts', 'Info', 'Controls', 'View'], sys: ['Systems', 'Explanation', 'Controls', 'View'], pof: ['Lessons', 'Diagram', 'Controls', 'View'] };
 function setMode(m) {
   if (m === S.mode || !MODE_TABS[m]) return;
   if (S.mode === 'pof') leavePof();
@@ -57,24 +57,24 @@ function showSysDoc(d, keepView) {
 }
 /* Vorführ-Schaltflächen je System */
 const ACTS = {
-  apu: { t: () => A.apu ? 'APU abstellen' : 'APU starten', on: () => A.apu, run: () => { A.apu = !A.apu; } },
-  ext: { t: () => A.ext ? 'Bodenstrom trennen' : 'Bodenstrom anschliessen', on: () => A.ext, run: () => { A.ext = !A.ext; } },
-  eng: { t: () => A.eng[0] || A.eng[1] ? 'Triebwerke abstellen' : 'Triebwerke starten', on: () => A.eng[0] && A.eng[1], run: () => { const o = !(A.eng[0] || A.eng[1]); A.eng = [o, o]; if (!o) { A.thr = 0; A.revCmd = 0; } } },
-  eng1: { t: () => 'Nur Triebwerk 1', on: () => A.eng[0] && !A.eng[1], run: () => { const o = !(A.eng[0] && !A.eng[1]); A.eng = [o, false]; if (!o) A.thr = 0; } },
-  yelec: { t: () => 'Gelbe Elektropumpe', on: () => A.yelec, run: () => { A.yelec = !A.yelec; } },
-  rat: { t: () => A.ratCmd ? 'RAT einfahren' : 'RAT ausfahren (im Flug)', on: () => A.ratCmd, run: () => { A.ratCmd = !A.ratCmd; if (A.ratCmd) A.air = true; else if (!(run(0) || run(1) || A.apuN > 0.95 || A.ext)) A.air = false; } },
-  gear: { t: () => A.gearCmd ? 'Fahrwerk einfahren' : 'Fahrwerk ausfahren', on: () => !A.gearCmd, run: () => { A.gearCmd = A.gearCmd ? 0 : 1; if (!A.gearCmd) { A.air = true; A.doorCmd = 0; } } },
-  door: { t: () => A.doorCmd ? 'Türen schliessen' : 'Türen öffnen', on: () => !!A.doorCmd, run: () => { A.doorCmd = A.doorCmd ? 0 : 1; } },
-  light: { t: () => A.lights ? 'Licht aus' : 'Licht ein', on: () => A.lights, run: () => { A.lights = !A.lights; } },
-  radar: { t: () => 'Wetterradar', on: () => A.radar, run: () => { A.radar = !A.radar; } },
-  ai: { t: () => A.ai ? 'Eisschutz aus' : 'Eisschutz ein', on: () => A.ai, run: () => { A.ai = !A.ai; } },
-  ctl: { t: () => DEMO.id === 'ctl' ? 'Vorführung stoppen' : 'Ruder vorführen', on: () => DEMO.id === 'ctl', run: () => startDemo('ctl') },
-  flaps: { t: () => DEMO.id === 'flaps' ? 'Vorführung stoppen' : 'Klappen durchfahren', on: () => DEMO.id === 'flaps', run: () => startDemo('flaps') },
-  rev: { t: () => 'Schubumkehr', on: () => !!A.revCmd, run: () => { if (!A.eng[0] && !A.eng[1]) A.eng = [true, true]; A.revCmd = A.revCmd ? 0 : 1; if (A.revCmd) A.thr = 0; } },
-  ph_park: { t: () => 'Parken', on: () => phase === 'park', run: () => setPhase('park') },
-  ph_to: { t: () => 'Start', on: () => phase === 'to', run: () => setPhase('to') },
-  ph_cruise: { t: () => 'Reiseflug', on: () => phase === 'cruise', run: () => setPhase('cruise') },
-  ph_ldg: { t: () => 'Landeanflug', on: () => phase === 'ldg', run: () => setPhase('ldg') }
+  apu: { t: () => A.apu ? 'Stop APU' : 'Start APU', on: () => A.apu, run: () => { A.apu = !A.apu; } },
+  ext: { t: () => A.ext ? 'Disconnect external power' : 'Connect external power', on: () => A.ext, run: () => { A.ext = !A.ext; } },
+  eng: { t: () => A.eng[0] || A.eng[1] ? 'Shut down engines' : 'Start engines', on: () => A.eng[0] && A.eng[1], run: () => { const o = !(A.eng[0] || A.eng[1]); A.eng = [o, o]; if (!o) { A.thr = 0; A.revCmd = 0; } } },
+  eng1: { t: () => 'Engine 1 only', on: () => A.eng[0] && !A.eng[1], run: () => { const o = !(A.eng[0] && !A.eng[1]); A.eng = [o, false]; if (!o) A.thr = 0; } },
+  yelec: { t: () => 'Yellow electric pump', on: () => A.yelec, run: () => { A.yelec = !A.yelec; } },
+  rat: { t: () => A.ratCmd ? 'Stow RAT' : 'Deploy RAT (in flight)', on: () => A.ratCmd, run: () => { A.ratCmd = !A.ratCmd; if (A.ratCmd) A.air = true; else if (!(run(0) || run(1) || A.apuN > 0.95 || A.ext)) A.air = false; } },
+  gear: { t: () => A.gearCmd ? 'Retract gear' : 'Extend gear', on: () => !A.gearCmd, run: () => { A.gearCmd = A.gearCmd ? 0 : 1; if (!A.gearCmd) { A.air = true; A.doorCmd = 0; } } },
+  door: { t: () => A.doorCmd ? 'Close doors' : 'Open doors', on: () => !!A.doorCmd, run: () => { A.doorCmd = A.doorCmd ? 0 : 1; } },
+  light: { t: () => A.lights ? 'Lights off' : 'Lights on', on: () => A.lights, run: () => { A.lights = !A.lights; } },
+  radar: { t: () => 'Weather radar', on: () => A.radar, run: () => { A.radar = !A.radar; } },
+  ai: { t: () => A.ai ? 'Anti-ice off' : 'Anti-ice on', on: () => A.ai, run: () => { A.ai = !A.ai; } },
+  ctl: { t: () => DEMO.id === 'ctl' ? 'Stop demonstration' : 'Demonstrate controls', on: () => DEMO.id === 'ctl', run: () => startDemo('ctl') },
+  flaps: { t: () => DEMO.id === 'flaps' ? 'Stop demonstration' : 'Cycle the flaps', on: () => DEMO.id === 'flaps', run: () => startDemo('flaps') },
+  rev: { t: () => 'Thrust reverser', on: () => !!A.revCmd, run: () => { if (!A.eng[0] && !A.eng[1]) A.eng = [true, true]; A.revCmd = A.revCmd ? 0 : 1; if (A.revCmd) A.thr = 0; } },
+  ph_park: { t: () => 'Parked', on: () => phase === 'park', run: () => setPhase('park') },
+  ph_to: { t: () => 'Take-off', on: () => phase === 'to', run: () => setPhase('to') },
+  ph_cruise: { t: () => 'Cruise', on: () => phase === 'cruise', run: () => setPhase('cruise') },
+  ph_ldg: { t: () => 'Approach', on: () => phase === 'ldg', run: () => setPhase('ldg') }
 };
 const DEMO = { id: null, t: 0, i: 0 };
 const DEMOS = {
@@ -97,14 +97,14 @@ function renderDoc() {
   const i = SYSDOC.indexOf(d), pv = SYSDOC[i - 1], nx = SYSDOC[i + 1], acts = (d.act || []).filter(k => ACTS[k]);
   docEl.innerHTML =
     '<div class="dh"><div><span class="ata"><i style="background:' + hex(d.col) + '"></i>ATA ' + esc(d.ata) + '</span><h2>' + esc(d.name) + '</h2></div></div>' +
-    '<p class="kurz">' + esc(d.kurz) + '</p>' + (S.hit ? '<p class="hit">Angeklickt: ' + esc(S.hit) + '</p>' : '') +
+    '<p class="kurz">' + esc(d.kurz) + '</p>' + (S.hit ? '<p class="hit">Clicked: ' + esc(S.hit) + '</p>' : '') +
     (acts.length ? '<div class="demo">' + acts.map(k => '<button type="button" class="btn" data-a="' + k + '" aria-pressed="false"></button>').join('') + '</div>' : '') +
     '<p class="live" id="docLive"></p>' +
-    '<h3>So funktioniert es</h3><ol class="steps">' + d.ablauf.map(t => '<li><span>' + esc(t) + '</span></li>').join('') + '</ol>' +
+    '<h3>How it works</h3><ol class="steps">' + d.ablauf.map(t => '<li><span>' + esc(t) + '</span></li>').join('') + '</ol>' +
     '<h3>Im Cockpit</h3><p class="cock">' + esc(d.cockpit) + '</p>' +
-    '<h3>Prüfungswissen ATPL</h3><ul class="exam">' + d.pruef.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' +
-    '<h3>Im Modell</h3><ul class="chips">' + d.comps.map(id => byId[id]).filter(Boolean).map(c => '<li><button type="button" data-c="' + c.id + '" title="Heranfahren"><i style="--c:' + hex(c.color) + '"></i>' + esc(c.name) + '</button></li>').join('') + '</ul>' +
-    '<button type="button" class="btn rpopen" data-a="_ctl" style="width:100%;margin-top:16px">Volles Bedienfeld öffnen</button>' +
+    '<h3>ATPL exam knowledge</h3><ul class="exam">' + d.pruef.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' +
+    '<h3>In the model</h3><ul class="chips">' + d.comps.map(id => byId[id]).filter(Boolean).map(c => '<li><button type="button" data-c="' + c.id + '" title="Fly to"><i style="--c:' + hex(c.color) + '"></i>' + esc(c.name) + '</button></li>').join('') + '</ul>' +
+    '<button type="button" class="btn rpopen" data-a="_ctl" style="width:100%;margin-top:16px">Open full control panel</button>' +
     '<div class="pn"><button type="button" data-n="' + (i - 1) + '"' + (pv ? '' : ' disabled') + '>' + (pv ? '<small>‹ ATA ' + esc(pv.ata) + '</small>' + esc(pv.name) : '') + '</button>' +
     '<button type="button" data-n="' + (i + 1) + '"' + (nx ? '' : ' disabled') + '>' + (nx ? '<small>ATA ' + esc(nx.ata) + ' ›</small>' + esc(nx.name) : '') + '</button></div>';
   docEl.scrollTop = 0; syncDoc();
@@ -135,23 +135,23 @@ function sysPick(c, sub) {
 function sysLive(d) {
   const hp = A.hp.map(p => Math.round(p / 50) * 50), eng = run(0) || run(1);
   switch (d.id) {
-    case 'hydraulik': return 'Jetzt: Grün ' + hp[0] + ' psi, Blau ' + hp[1] + ' psi, Gelb ' + hp[2] + ' psi' + (A.ptu ? ', die PTU läuft' : '') + '.';
+    case 'hydraulik': return 'Now: green ' + hp[0] + ' psi, blue ' + hp[1] + ' psi, yellow ' + hp[2] + ' psi' + (A.ptu ? ', the PTU is running' : '') + '.';
     case 'elektrik': return liveText('elektrik', hp);
     case 'klima': return liveText('klima', hp);
     case 'pneumatik': return liveText('zapfluft', hp);
     case 'kraftstoff': return liveText('kraftstoff', hp);
-    case 'eis': return 'Jetzt: ' + (FS.wai ? 'Flügel und Triebwerkseinläufe werden mit Zapfluft geheizt' : A.ai ? 'Eisschutz gewählt, aber ohne laufendes Triebwerk gibt es keine Heissluft' : 'Flügel- und Triebwerksenteisung aus') + (eng || A.ai ? '; Sonden und Scheiben werden elektrisch beheizt.' : '; Sonden werden erst mit laufendem Triebwerk beheizt.');
-    case 'apu': return 'Jetzt: ' + (A.apuN > 0.95 ? 'APU läuft mit 100 % und liefert Strom und Zapfluft.' : A.apu ? 'APU startet, Drehzahl ' + Math.round(A.apuN * 100) + ' %.' : 'APU aus' + (A.apuFlap > 0.02 ? ', der Lufteinlass schliesst.' : '.'));
-    case 'triebwerke': return 'Jetzt: N1 ' + Math.round(A.n1[0] * 100) + ' | ' + Math.round(A.n1[1] * 100) + ' %, N2 ' + Math.round(A.n2[0] * 100) + ' | ' + Math.round(A.n2[1] * 100) + ' %' + (A.rev > 0.5 ? ', Schubumkehr offen.' : '.');
-    case 'fahrwerk': return 'Jetzt: Fahrwerk ' + (A.gear >= 0.999 ? 'ausgefahren und verriegelt' : A.gear <= 0.001 ? 'eingefahren, Klappen geschlossen' : A.gearCmd ? 'fährt aus' : 'fährt ein') + '.';
-    case 'tueren': return 'Jetzt: Türen ' + (A.door >= 0.999 ? 'offen' : A.door <= 0.001 ? 'geschlossen' : A.doorCmd ? 'öffnen' : 'schliessen') + '.';
-    case 'licht': return 'Jetzt: Aussenbeleuchtung ' + (A.lights ? 'ein, Blitzlichter und Beacon blinken' : 'aus') + (A.radar ? ', das Wetterradar sucht' : '') + '.';
-    case 'steuerung': return DEMO.id === 'ctl' ? 'Vorführung: Querruder mit Spoilern, Höhenruder, Seitenruder, dann Bremsklappen.' : 'Jetzt: CONF ' + CONF[A.conf][2] + ', Vorflügel ' + Math.round(A.slat) + '°, Klappen ' + Math.round(A.flap) + '°, Trimmflosse ' + nf(A.ths, 1) + '°.';
-    case 'feuer': return 'Die roten Streifen zeigen den Weg des Löschmittels von den Flaschen zu Triebwerken, APU und Frachtraum.';
-    case 'sauerstoff': return 'Die Streifen zeigen den Weg des Sauerstoffs zu Cockpit und Kabine.';
-    case 'wasser': return 'Die Streifen zeigen Frischwasser zu Küchen und Toiletten und das Abwasser zum Tank.';
-    case 'autoflug': case 'anzeigen': return 'Jetzt: ' + ({ park: 'Parken', to: 'Start', cruise: 'Reiseflug', ldg: 'Landeanflug', roll: 'Ausrollen' }[phase] || 'frei gewählter Zustand') + '. Die Bildschirme im Cockpit zeigen den passenden Zustand.';
-    case 'navigation': return A.radar ? 'Jetzt: Die Radarantenne im Bug schwenkt, das Bild erscheint auf dem ND.' : '';
+    case 'eis': return 'Now: ' + (FS.wai ? 'Wing and engine intakes are heated with bleed air' : A.ai ? 'Anti-ice selected, but without an engine running there is no hot air' : 'Wing and engine anti-ice off') + (eng || A.ai ? '; probes and windows are heated electrically.' : '; probes are heated only with an engine running.');
+    case 'apu': return 'Now: ' + (A.apuN > 0.95 ? 'APU running at 100 % and supplying electricity and bleed air.' : A.apu ? 'APU starting, speed ' + Math.round(A.apuN * 100) + ' %.' : 'APU off' + (A.apuFlap > 0.02 ? ', the air inlet closes.' : '.'));
+    case 'triebwerke': return 'Now: N1 ' + Math.round(A.n1[0] * 100) + ' | ' + Math.round(A.n1[1] * 100) + ' %, N2 ' + Math.round(A.n2[0] * 100) + ' | ' + Math.round(A.n2[1] * 100) + ' %' + (A.rev > 0.5 ? ', reverser open.' : '.');
+    case 'fahrwerk': return 'Now: landing gear ' + (A.gear >= 0.999 ? 'down and locked' : A.gear <= 0.001 ? 'up, doors closed' : A.gearCmd ? 'extending' : 'retracting') + '.';
+    case 'tueren': return 'Now: doors ' + (A.door >= 0.999 ? 'open' : A.door <= 0.001 ? 'closed' : A.doorCmd ? 'opening' : 'closing') + '.';
+    case 'licht': return 'Now: exterior lights ' + (A.lights ? 'on, strobes and beacon flashing' : 'off') + (A.radar ? ', the weather radar is scanning' : '') + '.';
+    case 'steuerung': return DEMO.id === 'ctl' ? 'Demonstration: ailerons with spoilers, elevators, rudder, then speed brakes.' : 'Now: CONF ' + CONF[A.conf][2] + ', slats ' + Math.round(A.slat) + '°, flaps ' + Math.round(A.flap) + '°, stabilizer ' + nf(A.ths, 1) + '°.';
+    case 'feuer': return 'The red stripes show the path of the extinguishing agent from the bottles to the engines, APU and cargo hold.';
+    case 'sauerstoff': return 'The stripes show the path of the oxygen to the cockpit and cabin.';
+    case 'wasser': return 'The stripes show fresh water to galleys and toilets and waste water to the tank.';
+    case 'autoflug': case 'anzeigen': return 'Now: ' + ({ park: 'Parked', to: 'Take-off', cruise: 'Cruise', ldg: 'Approach', roll: 'Roll-out' }[phase] || 'freely chosen state') + '. The cockpit screens show the matching state.';
+    case 'navigation': return A.radar ? 'Now: the radar antenna in the nose sweeps, the picture appears on the ND.' : '';
     default: return '';
   }
 }
@@ -171,15 +171,15 @@ const PF0 = { prim: 'ias', ias: 250, alpha: 2, alt: 10000, mass: 70, cg: 30, con
 const STAB = { runs: [], cur: null };
 const pnHtml = i => {
   const p = LESSONS[i - 1], n = LESSONS[i + 1];
-  return '<div class="pn"><button type="button" data-l="' + (i - 1) + '"' + (p ? '' : ' disabled') + '>' + (p ? '<small>‹ Lektion ' + i + '</small>' + esc(p.name) : '') + '</button>' +
-    '<button type="button" data-l="' + (i + 1) + '"' + (n ? '' : ' disabled') + '>' + (n ? '<small>Lektion ' + (i + 2) + ' ›</small>' + esc(n.name) : '') + '</button></div>';
+  return '<div class="pn"><button type="button" data-l="' + (i - 1) + '"' + (p ? '' : ' disabled') + '>' + (p ? '<small>‹ Lesson ' + i + '</small>' + esc(p.name) : '') + '</button>' +
+    '<button type="button" data-l="' + (i + 1) + '"' + (n ? '' : ' disabled') + '>' + (n ? '<small>Lesson ' + (i + 2) + ' ›</small>' + esc(n.name) : '') + '</button></div>';
 };
 function loadLesson(i, keepCam) {
   const L = LESSONS[i]; PF.lesson = i;
   Object.assign(PF, PF0, L.set, { dAl: 0, dAlV: 0, gust: 0, gustT: 0 });
   PF.show = Object.assign({ forces: 0, angles: 0, ruler: 0, flow: 1, vortex: 0, shock: 1 }, L.show);
   PF.chart = L.chart; STAB.runs = []; STAB.cur = null;
-  lesTextEl.innerHTML = '<h2>' + esc(L.name) + '</h2><p class="sub">Lektion ' + (i + 1) + ' von ' + LESSONS.length + ' · ' + esc(L.sub) + '</p>' + L.html + pnHtml(i);
+  lesTextEl.innerHTML = '<h2>' + esc(L.name) + '</h2><p class="sub">Lesson ' + (i + 1) + ' of ' + LESSONS.length + ' · ' + esc(L.sub) + '</p>' + L.html + pnHtml(i);
   lesTextEl.scrollTop = 0;
   LESSONS.forEach((x, k) => x.btn.setAttribute('aria-current', k === i));
   PR = pfSolve(PF); pofSync();
@@ -228,27 +228,27 @@ const hudEl = $('pofHud');
 function pofHud() {
   const R = PR, tk = tuckOf(R), al = R.aI + tk, ga = R.gam * D2R, ph = R.phi * D2R;
   const th = Math.asin(clamp(Math.cos(al * D2R) * Math.sin(ga) + Math.sin(al * D2R) * Math.cos(ph) * Math.cos(ga), -1, 1)) / D2R;
-  const cells = [['IAS', Math.round(R.ias) + ' kt'], ['Mach', nf(R.M, 2)], ['Höhe', ftTxt(PF.alt)], ['Masse', nf(PF.mass, 1) + ' t', 'x'],
-    ['α Anstellwinkel', deg(al), '', PCOL.alpha], ['θ Lage', deg(th), '', PCOL.axis], ['γ Bahn', deg(R.gam), '', PCOL.path], ['φ Querlage', nf(R.phi, 0) + '°', 'x'],
-    ['n Last', nf(R.nz, 2) + ' g'], ['C<sub>L</sub>', nf(R.cl, 2)], ['L/D', nf(R.ld, 1), 'x'], ['V<sub>S</sub>', Math.round(R.vsn) + ' kt', 'x'],
-    ['TAS', Math.round(R.tas / KT) + ' kt', 'x'], ['Schub nötig', kN(R.Treq), 'x'], ['Schwerpunkt', nf(PF.cg, 0) + ' % MAC', 'x'], ['Stab.-Mass', nf(R.sm * 100, 0) + ' % MAC', 'x']];
+  const cells = [['IAS', Math.round(R.ias) + ' kt'], ['Mach', nf(R.M, 2)], ['Height', ftTxt(PF.alt)], ['Mass', nf(PF.mass, 1) + ' t', 'x'],
+    ['α angle of attack', deg(al), '', PCOL.alpha], ['θ attitude', deg(th), '', PCOL.axis], ['γ path', deg(R.gam), '', PCOL.path], ['φ bank', nf(R.phi, 0) + '°', 'x'],
+    ['n load', nf(R.nz, 2) + ' g'], ['C<sub>L</sub>', nf(R.cl, 2)], ['L/D', nf(R.ld, 1), 'x'], ['V<sub>S</sub>', Math.round(R.vsn) + ' kt', 'x'],
+    ['TAS', Math.round(R.tas / KT) + ' kt', 'x'], ['thrust needed', kN(R.Treq), 'x'], ['Centre of gravity', nf(PF.cg, 0) + ' % MAC', 'x'], ['Static margin', nf(R.sm * 100, 0) + ' % MAC', 'x']];
   const st = [];
-  if (R.stall) st.push(['crit', '✕', 'Strömungsabriss']);
-  if (R.lim === 'vs') st.push(['crit', '✕', 'Langsamer als V_S: Höhe nicht haltbar']);
-  if (R.lim === 'amax') st.push(['warn', '!', 'α max: Schutz begrenzt']);
+  if (R.stall) st.push(['crit', '✕', 'Stall']);
+  if (R.lim === 'vs') st.push(['crit', '✕', 'Slower than V_S: altitude cannot be held']);
+  if (R.lim === 'amax') st.push(['warn', '!', 'α max: protection limits']);
   else if (PF.law && R.aI >= R.prot.floor) st.push(['warn', '!', 'Alpha Floor: TOGA']);
-  else if (PF.law && R.aI >= R.prot.prot) st.push(['warn', '!', 'α prot erreicht']);
-  if (R.buf) st.push(['ser', '!', R.buf === 'high' ? 'Buffet durch Stoss' : 'Buffet vor dem Abriss']);
-  if (tk < -0.3) st.push(['crit', '✕', 'Mach Tuck: Nase sinkt']);
-  if (R.mmo) st.push(['ser', '!', 'Über M_MO 0,82']);
-  if (R.vmo) st.push(['ser', '!', 'Über V_MO 350 kt']);
-  if (PF.conf && R.ias > VFE[PF.conf] + 1) st.push(['ser', '!', 'Über V_FE ' + VFE[PF.conf] + ' kt']);
-  if (PF.gear && R.ias > 281) st.push(['ser', '!', 'Fahrwerk: über V_LE 280 kt']);
-  if (R.sm < -0.005) st.push(['crit', '✕', 'Instabil: CG hinter NP']); else if (R.sm < 0.04) st.push(['warn', '!', 'Kaum stabil']);
-  if (R.nz > 2.5) st.push(['crit', '✕', 'Über 2,5 g']); else if (R.phi > 67) st.push(['warn', '!', 'Querlage über 67°']);
-  if (R.Treq > R.Tmax) st.push(['warn', '!', 'Schub reicht nicht']);
-  if (!st.length) st.push(['good', '✓', 'Im Gleichgewicht · Buffet-Reserve ' + nf(R.nBuf, 2) + ' g']);
-  if (R.shock > 0.25 && !R.buf) st.push(['info', 'i', 'Verdichtungsstoss auf dem Flügel']);
+  else if (PF.law && R.aI >= R.prot.prot) st.push(['warn', '!', 'α prot reached']);
+  if (R.buf) st.push(['ser', '!', R.buf === 'high' ? 'Buffet from shock' : 'Buffet before the stall']);
+  if (tk < -0.3) st.push(['crit', '✕', 'Mach tuck: nose drops']);
+  if (R.mmo) st.push(['ser', '!', 'Above M_MO 0.82']);
+  if (R.vmo) st.push(['ser', '!', 'Above V_MO 350 kt']);
+  if (PF.conf && R.ias > VFE[PF.conf] + 1) st.push(['ser', '!', 'Above V_FE ' + VFE[PF.conf] + ' kt']);
+  if (PF.gear && R.ias > 281) st.push(['ser', '!', 'Landing gear: above V_LE 280 kt']);
+  if (R.sm < -0.005) st.push(['crit', '✕', 'Unstable: CG behind NP']); else if (R.sm < 0.04) st.push(['warn', '!', 'Barely stable']);
+  if (R.nz > 2.5) st.push(['crit', '✕', 'Above 2.5 g']); else if (R.phi > 67) st.push(['warn', '!', 'Bank above 67°']);
+  if (R.Treq > R.Tmax) st.push(['warn', '!', 'Not enough thrust']);
+  if (!st.length) st.push(['good', '✓', 'In balance · buffet margin ' + nf(R.nBuf, 2) + ' g']);
+  if (R.shock > 0.25 && !R.buf) st.push(['info', 'i', 'Shock wave on the wing']);
   hudEl.innerHTML = '<dl>' + cells.map(c => '<div' + (c[2] ? ' class="x"' : '') + '><dt>' + (c[3] && PF.show.angles && LESSONS[PF.lesson].id !== 'turn' ? '<i style="--c:' + hex(c[3]) + '"></i>' : '') + c[0] + '</dt><dd>' + c[1] + '</dd></div>').join('') + '</dl>' +
     '<div class="st">' + st.map(s => '<span class="' + s[0] + '"><b aria-hidden="true">' + s[1] + '</b>' + esc(s[2]).replace(/_(MO|LE|FE|S)/g, '<sub>$1</sub>') + '</span>').join('') + '</div>';
 }
@@ -337,13 +337,13 @@ const CHARTS = {
   /* Auftriebskurven: aktuelle Konfiguration blau, die übrigen grau bei kleiner Machzahl */
   cl(g) {
     const R = PR, M = R.M, k0 = R.conf;
-    const A1 = cAxes(g, { x0: -4, x1: 24, y0: -0.4, y1: 3.0, xt: [0, 5, 10, 15, 20], yt: [0, 0.5, 1, 1.5, 2, 2.5, 3], fx: v => v + '°', fy: v => nf(v, 1), xl: 'Anstellwinkel α', yl: 'Auftriebsbeiwert CL' });
+    const A1 = cAxes(g, { x0: -4, x1: 24, y0: -0.4, y1: 3.0, xt: [0, 5, 10, 15, 20], yt: [0, 0.5, 1, 1.5, 2, 2.5, 3], fx: v => v + '°', fy: v => nf(v, 1), xl: 'Angle of attack α', yl: 'Lift coefficient CL' });
     const { P, X, Y } = A1, crv = (k, m) => { const pts = []; for (let a = -4; a <= 24.001; a += 0.25) pts.push([X(a), Y(pfCL(a, k, m).cl)]); return pts; };
     cClip(g, P);
     for (let k = 0; k < 6; k++) if (k !== k0 || M > 0.3) cLine(g, crv(k, 0.2), KC.gray, 1.5);
     const clr = R.Lreq / (R.q * AERO.S);
     cLine(g, [[P.l, Y(clr)], [P.r, Y(clr)]], KC.t2, 1, [4, 4]);
-    const vl = [['α krit ' + nf(R.ac, 1) + '°', R.ac]];
+    const vl = [['α crit ' + nf(R.ac, 1) + '°', R.ac]];
     if (PF.law) vl.push(['α max', R.prot.max], ['α floor', R.prot.floor], ['α prot', R.prot.prot]);
     vl.forEach(q => cLine(g, [[X(q[1]), P.t], [X(q[1]), P.b]], KC.t2, 1, [4, 4]));
     cLine(g, crv(k0, M), KC.blue, 2);
@@ -353,15 +353,15 @@ const CHARTS = {
     for (let k = 5; k >= 0; k--) if (k !== k0 || M > 0.3) ends.push([AERO.name[k], Y(pfCL(24, k, 0.2).cl), KC.t2]);
     const used = [];
     ends.forEach(q => { const y = clamp(q[1], P.t + 6, P.b - 6); if (used.some(u => Math.abs(u - y) < 12)) return; used.push(y); cTag(g, q[0], P.r - 1, y, 'right', q[2]); });
-    cTag(g, 'CL nötig ' + nf(clr, 2), P.l + 5, Y(clr) + (Y(clr) > P.t + 16 ? -9 : 9), 'left');
+    cTag(g, 'CL needed ' + nf(clr, 2), P.l + 5, Y(clr) + (Y(clr) > P.t + 16 ? -9 : 9), 'left');
     vl.forEach((q, i) => cTag(g, q[0], X(q[1]) + (i ? -3 : 3), P.b - 8 - i * 15, i ? 'right' : 'left'));
     cDot(g, X(R.aI), Y(R.cl), KC.blue, 5);
     if (CHT.hx != null && CHT.hx > P.l && CHT.hx < P.r) {
       const a = clamp(A1.Xi(CHT.hx), -4, 24), c = pfCL(a, k0, M); cCross(g, P, X(a)); cDot(g, X(a), Y(c.cl), KC.blue, 4);
-      cTip(tipRow(KC.blue, 'α ' + nf(a, 1) + '° · CL ' + nf(c.cl, 2)) + (a > c.ac ? tipRow(null, 'Strömung abgerissen') : ''), X(a), Y(c.cl));
+      cTip(tipRow(KC.blue, 'α ' + nf(a, 1) + '° · CL ' + nf(c.cl, 2)) + (a > c.ac ? tipRow(null, 'Flow separated') : ''), X(a), Y(c.cl));
     }
-    cLegend([['CONF ' + AERO.name[k0] + ' bei M ' + nf(M, 2), KC.blue], ['andere Stellungen, M 0,2', KC.gray], ['nötiges CL', KC.t2, 'dash'], ['aktuell', KC.blue, 'dot']]);
-    CHT.cap.innerHTML = 'Kritischer Anstellwinkel <b>' + nf(R.ac, 1) + '°</b>, C<sub>L,max</sub> <b>' + nf(R.cmax, 2) + '</b>' + (M > 0.4 ? ' (bei kleiner Machzahl ' + nf(AERO.conf[k0][2], 2) + ')' : '') + '. Für ' + nf(PF.mass, 0) + ' t und ' + Math.round(R.ias) + ' kt nötig: C<sub>L</sub> <b>' + nf(clr, 2) + '</b>, also α <b>' + nf(R.al, 1) + '°</b>.';
+    cLegend([['CONF ' + AERO.name[k0] + ' at M ' + nf(M, 2), KC.blue], ['other settings, M 0.2', KC.gray], ['CL needed', KC.t2, 'dash'], ['current', KC.blue, 'dot']]);
+    CHT.cap.innerHTML = 'Critical angle of attack <b>' + nf(R.ac, 1) + '°</b>, C<sub>L,max</sub> <b>' + nf(R.cmax, 2) + '</b>' + (M > 0.4 ? ' (at low Mach number ' + nf(AERO.conf[k0][2], 2) + ')' : '') + '. For ' + nf(PF.mass, 0) + ' t and ' + Math.round(R.ias) + ' kt you need: C<sub>L</sub> <b>' + nf(clr, 2) + '</b>, so α <b>' + nf(R.al, 1) + '°</b>.';
   },
   /* Widerstand über der Fahrt: gesamt, parasitär, induziert */
   drag(g) {
@@ -370,7 +370,7 @@ const CHARTS = {
     const pts = []; for (let i = 0; i <= 100; i++) { st.ias = lerp(Math.max(x0, vs), x1, i / 100); const r = pfSolve(st); if (r.lim) continue; pts.push({ v: st.ias, D: r.D / 1000, p: r.q * AERO.S * (r.cd0 + r.cdw) / 1000, i: r.q * AERO.S * r.cdi / 1000, ld: r.ld }); }
     if (pts.length < 3) return;
     const md = pts.reduce((m, s) => s.D < m.D ? s : m, pts[0]), dmax = Math.min(Math.max.apply(null, pts.map(s => s.D)), md.D * 2.6), ys = nice(dmax, 4), y1 = Math.ceil(dmax / ys) * ys;
-    const xs = x1 - x0 > 200 ? 50 : 40, A1 = cAxes(g, { x0, x1, y0: 0, y1, xt: ticks(x0, x1, xs), yt: ticks(0, y1, ys), fx: v => String(v), fy: v => String(Math.round(v)), xl: 'Fahrt IAS (kt)', yl: 'Widerstand (kN)' });
+    const xs = x1 - x0 > 200 ? 50 : 40, A1 = cAxes(g, { x0, x1, y0: 0, y1, xt: ticks(x0, x1, xs), yt: ticks(0, y1, ys), fx: v => String(v), fy: v => String(Math.round(v)), xl: 'Speed IAS (kt)', yl: 'Drag (kN)' });
     const { P, X, Y } = A1;
     g.fillStyle = 'rgba(140,156,171,.07)'; g.fillRect(P.l + 1, P.t, X(md.v) - P.l - 1, P.b - P.t);
     cClip(g, P);
@@ -378,24 +378,24 @@ const CHARTS = {
     refs.forEach(q => cLine(g, [[X(q[1]), P.t], [X(q[1]), P.b]], KC.t2, 1, [4, 4]));
     cLine(g, pts.map(s => [X(s.v), Y(s.p)]), KC.orange, 2); cLine(g, pts.map(s => [X(s.v), Y(s.i)]), KC.aqua, 2); cLine(g, pts.map(s => [X(s.v), Y(s.D)]), KC.blue, 2);
     g.restore();
-    g.font = KF_L; g.fillStyle = KC.t2; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; if (X(md.v) - P.l > 70) g.fillText('Rückseite', P.l + 6, P.t + 12);
+    g.font = KF_L; g.fillStyle = KC.t2; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; if (X(md.v) - P.l > 70) g.fillText('Back side', P.l + 6, P.t + 12);
     refs.forEach((q, i) => cTag(g, q[0].replace('_', ''), X(q[1]) + 3, P.b - 8 - i * 15, 'left'));
     cDot(g, X(md.v), Y(md.D), KC.blue, 4); cTag(g, 'VMD ' + Math.round(md.v), X(md.v), Y(md.D) + 14, 'center', KC.t1);
     const cd = R.D / 1000; if (!R.lim && R.ias >= x0 && R.ias <= x1) cDot(g, X(R.ias), Y(Math.min(cd, y1)), KC.t1, 5);
     if (CHT.hx != null && CHT.hx > P.l && CHT.hx < P.r) {
       const v = A1.Xi(CHT.hx), s = pts.reduce((m, q) => Math.abs(q.v - v) < Math.abs(m.v - v) ? q : m, pts[0]);
       cCross(g, P, X(s.v)); [[s.p, KC.orange], [s.i, KC.aqua], [s.D, KC.blue]].forEach(q => { if (q[0] <= y1) cDot(g, X(s.v), Y(q[0]), q[1], 3.5); });
-      cTip(tipRow(null, Math.round(s.v) + ' kt · L/D ' + nf(s.ld, 1)) + tipRow(KC.blue, 'gesamt ' + nf(s.D, 0) + ' kN') + tipRow(KC.orange, 'parasitär ' + nf(s.p, 0) + ' kN') + tipRow(KC.aqua, 'induziert ' + nf(s.i, 0) + ' kN'), X(s.v), Y(Math.min(s.D, y1)));
+      cTip(tipRow(null, Math.round(s.v) + ' kt · L/D ' + nf(s.ld, 1)) + tipRow(KC.blue, 'gesamt ' + nf(s.D, 0) + ' kN') + tipRow(KC.orange, 'parasite ' + nf(s.p, 0) + ' kN') + tipRow(KC.aqua, 'induziert ' + nf(s.i, 0) + ' kN'), X(s.v), Y(Math.min(s.D, y1)));
     }
-    cLegend([['gesamt', KC.blue], ['parasitär', KC.orange], ['induziert', KC.aqua], ['aktuell', KC.t1, 'dot']]);
-    CHT.cap.innerHTML = 'V<sub>MD</sub> ≈ <b>' + Math.round(md.v) + ' kt</b>, dort L/D ≈ <b>' + nf(md.ld, 1) + '</b>. Aktuell ' + Math.round(R.ias) + ' kt: L/D <b>' + nf(R.ld, 1) + '</b>, Widerstand <b>' + kN(R.D) + '</b>' +
-      (R.ias < md.v - 3 ? '. Rückseite der Kurve: langsamer heisst mehr Schub.' : '.') + (R.cdw * R.q * AERO.S > 2000 ? ' Wellenwiderstand <b>' + kN(R.cdw * R.q * AERO.S) + '</b>.' : '');
+    cLegend([['total', KC.blue], ['parasite', KC.orange], ['induced', KC.aqua], ['current', KC.t1, 'dot']]);
+    CHT.cap.innerHTML = 'V<sub>MD</sub> ≈ <b>' + Math.round(md.v) + ' kt</b>, there L/D ≈ <b>' + nf(md.ld, 1) + '</b>. Now ' + Math.round(R.ias) + ' kt: L/D <b>' + nf(R.ld, 1) + '</b>, drag <b>' + kN(R.D) + '</b>' +
+      (R.ias < md.v - 3 ? '. Back side of the curve: slower means more thrust.' : '.') + (R.cdw * R.q * AERO.S > 2000 ? ' Wave drag <b>' + kN(R.cdw * R.q * AERO.S) + '</b>.' : '');
   },
   /* Buffet-Grenzen über Machzahl und Höhe */
   mach(g) {
     const R = PR, key = PF.mass.toFixed(1);
     if (!CHT.env[key]) CHT.env = { [key]: { a: pfEnvelope(PF.mass, 1), b: pfEnvelope(PF.mass, 1.3) } };
-    const E = CHT.env[key], A1 = cAxes(g, { x0: 0.3, x1: 0.9, y0: 100, y1: 450, xt: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], yt: [100, 150, 200, 250, 300, 350, 400, 450], fx: v => nf(v, 1), fy: v => String(v), xl: 'Machzahl', yl: 'Flugfläche FL', pl: 34 });
+    const E = CHT.env[key], A1 = cAxes(g, { x0: 0.3, x1: 0.9, y0: 100, y1: 450, xt: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], yt: [100, 150, 200, 250, 300, 350, 400, 450], fx: v => nf(v, 1), fy: v => String(v), xl: 'Mach number', yl: 'Flight level FL', pl: 34 });
     const { P, X, Y } = A1, top = e => e.filter(q => q.lo != null).pop();
     const loop = e => { const a = e.filter(q => q.lo != null); return a.map(q => [X(q.lo), Y(q.h / 100)]).concat(a.slice().reverse().map(q => [X(q.hi), Y(q.h / 100)])); };
     cClip(g, P);
@@ -410,22 +410,22 @@ const CHARTS = {
     if (CHT.hx != null && CHT.hy != null && CHT.hy > P.t && CHT.hy < P.b) {
       const fl = clamp((P.b - CHT.hy) / (P.b - P.t) * 350 + 100, 100, 450), h = Math.round(fl * 100 / 500) * 500, q1 = E.a.filter(q => q.h === h)[0], q2 = E.b.filter(q => q.h === h)[0];
       g.save(); g.strokeStyle = 'rgba(227,234,240,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(P.l, Math.round(Y(h / 100)) + 0.5); g.lineTo(P.r, Math.round(Y(h / 100)) + 0.5); g.stroke(); g.restore();
-      const f = q => q && q.lo != null ? 'M ' + nf(q.lo, 2) + '–' + nf(q.hi, 2) : 'kein Flug möglich';
-      cTip(tipRow(null, 'FL ' + Math.round(h / 100)) + tipRow(KC.blue, '1 g: ' + f(q1)) + tipRow(KC.orange, '1,3 g: ' + f(q2)), CHT.hx, Y(h / 100));
+      const f = q => q && q.lo != null ? 'M ' + nf(q.lo, 2) + '–' + nf(q.hi, 2) : 'no flight possible';
+      cTip(tipRow(null, 'FL ' + Math.round(h / 100)) + tipRow(KC.blue, '1 g: ' + f(q1)) + tipRow(KC.orange, '1.3 g: ' + f(q2)), CHT.hx, Y(h / 100));
     }
-    cLegend([['Buffet-Grenzen 1 g', KC.blue], ['mit 0,3 g Reserve (1,3 g)', KC.orange], ['MMO, VMO', KC.t2, 'dash'], ['aktuell', KC.t1, 'dot']]);
-    CHT.cap.innerHTML = 'Bei <b>' + nf(PF.mass, 0) + ' t</b> treffen sich die Buffet-Grenzen auf <b>FL ' + (t1 ? Math.round(t1.h / 100) : '–') + '</b>, mit 0,3 g Reserve auf <b>FL ' + (t2 ? Math.round(t2.h / 100) : '–') + '</b>.' +
-      (ok ? ' Aktuell M ' + nf(R.M, 2) + ' auf ' + ftTxt(PF.alt) + ': Buffet beginnt bei <b>' + nf(R.nBuf, 2) + ' g</b>.' : ' Unter FL 100 ist der Punkt nicht eingezeichnet.');
+    cLegend([['Buffet limits 1 g', KC.blue], ['with 0.3 g margin (1.3 g)', KC.orange], ['MMO, VMO', KC.t2, 'dash'], ['current', KC.t1, 'dot']]);
+    CHT.cap.innerHTML = 'At <b>' + nf(PF.mass, 0) + ' t</b> the buffet limits meet at <b>FL ' + (t1 ? Math.round(t1.h / 100) : '–') + '</b>, with 0.3 g margin at <b>FL ' + (t2 ? Math.round(t2.h / 100) : '–') + '</b>.' +
+      (ok ? ' Now M ' + nf(R.M, 2) + ' at ' + ftTxt(PF.alt) + ': buffet starts at <b>' + nf(R.nBuf, 2) + ' g</b>.' : ' Below FL 100 the point is not drawn.');
   },
   /* Kurvenflug: Lastvielfaches und Anstieg der Überziehgeschwindigkeit */
   turn(g) {
-    const R = PR, A1 = cAxes(g, { x0: 0, x1: 80, y0: 1, y1: 5, xt: [0, 15, 30, 45, 60, 75], yt: [1, 2, 3, 4, 5], fx: v => v + '°', fy: v => String(v), xl: 'Querlage φ', yl: 'Faktor' });
+    const R = PR, A1 = cAxes(g, { x0: 0, x1: 80, y0: 1, y1: 5, xt: [0, 15, 30, 45, 60, 75], yt: [1, 2, 3, 4, 5], fx: v => v + '°', fy: v => String(v), xl: 'Bank φ', yl: 'Factor' });
     const { P, X, Y } = A1, n = p => 1 / Math.cos(p * D2R), pts = f => { const a = []; for (let p = 0; p <= 80; p += 1) a.push([X(p), Y(Math.min(5.3, f(p)))]); return a; };
     cClip(g, P);
     cLine(g, [[P.l, Y(2.5)], [P.r, Y(2.5)]], KC.t2, 1, [4, 4]); cLine(g, [[X(67), P.t], [X(67), P.b]], KC.t2, 1, [4, 4]);
     cLine(g, pts(p => Math.sqrt(n(p))), KC.orange, 2); cLine(g, pts(n), KC.blue, 2);
     g.restore();
-    cTag(g, '2,5 g', P.l + 4, Y(2.5) - 9, 'left'); cTag(g, '67°', X(67) - 3, P.t + 6, 'right');
+    cTag(g, '2.5 g', P.l + 4, Y(2.5) - 9, 'left'); cTag(g, '67°', X(67) - 3, P.t + 6, 'right');
     const p0 = R.phi; cDot(g, X(p0), Y(Math.sqrt(n(p0))), KC.orange, 4.5); cDot(g, X(p0), Y(Math.min(5, n(p0))), KC.blue, 5);
     const tasK = R.tas / KT;
     if (CHT.hx != null && CHT.hx > P.l && CHT.hx < P.r) {
@@ -433,14 +433,14 @@ const CHARTS = {
       cCross(g, P, X(p)); cDot(g, X(p), Y(Math.min(5, nn)), KC.blue, 3.5); cDot(g, X(p), Y(Math.sqrt(nn)), KC.orange, 3.5);
       cTip(tipRow(null, 'φ ' + p + '°') + tipRow(KC.blue, 'n ' + nf(nn, 2) + ' g') + tipRow(KC.orange, 'V_S × ' + nf(Math.sqrt(nn), 2)) + (p > 0 ? tipRow(null, 'Radius ' + nf(rr / 1000, 1) + ' km') : ''), X(p), Y(Math.min(5, nn)));
     }
-    cLegend([['Lastvielfaches n = 1/cos φ', KC.blue], ['Faktor auf V_S = √n', KC.orange], ['Grenzen Normal Law', KC.t2, 'dash']].map(q => [sub(q[0]), q[1], q[2]]));
-    CHT.cap.innerHTML = 'φ <b>' + nf(p0, 0) + '°</b>: n <b>' + nf(R.nz, 2) + ' g</b>, V<sub>S</sub> <b>' + Math.round(R.vsn) + ' kt</b> statt ' + Math.round(R.vs1) + ' kt' +
-      (p0 > 0.5 ? '. Bei ' + Math.round(tasK) + ' kt TAS: Radius <b>' + nf(R.radius / 1000, 1) + ' km</b>, Drehrate <b>' + nf(R.rate, 1) + '°/s</b>.' : '. Querlage einstellen, um Radius und Drehrate zu sehen.');
+    cLegend([['Load factor n = 1/cos φ', KC.blue], ['Factor on V_S = √n', KC.orange], ['Normal law limits', KC.t2, 'dash']].map(q => [sub(q[0]), q[1], q[2]]));
+    CHT.cap.innerHTML = 'φ <b>' + nf(p0, 0) + '°</b>: n <b>' + nf(R.nz, 2) + ' g</b>, V<sub>S</sub> <b>' + Math.round(R.vsn) + ' kt</b> instead of ' + Math.round(R.vs1) + ' kt' +
+      (p0 > 0.5 ? '. At ' + Math.round(tasK) + ' kt TAS: radius <b>' + nf(R.radius / 1000, 1) + ' km</b>, rate of turn <b>' + nf(R.rate, 1) + '°/s</b>.' : '. Set the bank to see radius and rate of turn.');
   },
   /* Antwort auf eine Böe: Störung des Anstellwinkels über der Zeit */
   stab(g) {
     const R = PR, runs = STAB.runs, big = runs.some(r => r.pts.some(p => Math.abs(p[1]) > 5.5)), ym = big ? 15 : 6;
-    const A1 = cAxes(g, { x0: 0, x1: 12, y0: -ym, y1: ym, xt: [0, 2, 4, 6, 8, 10, 12], yt: big ? [-15, -10, -5, 0, 5, 10, 15] : [-6, -4, -2, 0, 2, 4, 6], fx: v => v + ' s', fy: v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), xl: 'Zeit nach der Böe', yl: 'Änderung Δα (°)' });
+    const A1 = cAxes(g, { x0: 0, x1: 12, y0: -ym, y1: ym, xt: [0, 2, 4, 6, 8, 10, 12], yt: big ? [-15, -10, -5, 0, 5, 10, 15] : [-6, -4, -2, 0, 2, 4, 6], fx: v => v + ' s', fy: v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), xl: 'Time after the gust', yl: 'Change Δα (°)' });
     const { P, X, Y } = A1;
     g.strokeStyle = KC.axis; g.lineWidth = 1; g.beginPath(); g.moveTo(P.l, Math.round(Y(0)) + 0.5); g.lineTo(P.r, Math.round(Y(0)) + 0.5); g.stroke();
     cClip(g, P);
@@ -448,15 +448,15 @@ const CHARTS = {
     const cur = runs[runs.length - 1]; if (cur) cLine(g, cur.pts.map(p => [X(p[0]), Y(p[1])]), KC.blue, 2);
     g.restore();
     runs.forEach((r, i) => { const p = r.pts[r.pts.length - 1]; if (p) cTag(g, 'CG ' + nf(r.cg, 0) + ' %', Math.min(X(p[0]) + 4, P.r - 52), clamp(Y(p[1]), P.t + 7, P.b - 7) + (i === runs.length - 1 ? 0 : -12 * (runs.length - 1 - i)), 'left', i === runs.length - 1 ? KC.t1 : KC.t2); });
-    if (!runs.length) { g.font = KF_L; g.fillStyle = KC.t2; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('„Böe auslösen“ startet einen Versuch.', (P.l + P.r) / 2, Y(ym * 0.55)); }
+    if (!runs.length) { g.font = KF_L; g.fillStyle = KC.t2; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('«Trigger gust» starts a test.', (P.l + P.r) / 2, Y(ym * 0.55)); }
     if (cur && CHT.hx != null && CHT.hx > P.l && CHT.hx < P.r) {
       const t = A1.Xi(CHT.hx), p = cur.pts.reduce((m, q) => Math.abs(q[0] - t) < Math.abs(m[0] - t) ? q : m, cur.pts[0]);
       cCross(g, P, X(p[0])); cDot(g, X(p[0]), Y(p[1]), KC.blue, 3.5); cTip(tipRow(KC.blue, nf(p[0], 1) + ' s · Δα ' + deg(p[1])), X(p[0]), Y(p[1]));
     }
-    cLegend(runs.length > 1 ? [['letzter Versuch', KC.blue], ['frühere Versuche', KC.gray]] : runs.length ? [['Versuch', KC.blue]] : []);
+    cLegend(runs.length > 1 ? [['last test', KC.blue], ['earlier tests', KC.gray]] : runs.length ? [['Test', KC.blue]] : []);
     const sm = R.sm * 100;
-    CHT.cap.innerHTML = 'Stabilitätsmass jetzt <b>' + nf(sm, 0) + ' % MAC</b> (CG ' + nf(PF.cg, 0) + ' %, NP ' + nf(R.npP, 0) + ' %): ' +
-      (sm > 10 ? 'stabil, die Störung klingt rasch ab.' : sm > 2 ? 'schwach stabil, langsame und weiche Rückkehr.' : sm > -0.5 ? 'neutral, die Störung bleibt bestehen.' : 'instabil, der Anstellwinkel wächst weiter.');
+    CHT.cap.innerHTML = 'Static margin now <b>' + nf(sm, 0) + ' % MAC</b> (CG ' + nf(PF.cg, 0) + ' %, NP ' + nf(R.npP, 0) + ' %): ' +
+      (sm > 10 ? 'stable, the disturbance dies out quickly.' : sm > 2 ? 'weakly stable, slow and soft return.' : sm > -0.5 ? 'neutral, the disturbance remains.' : 'unstable, the angle of attack keeps growing.');
   },
   /* Profil mit Druckverteilung, Druckpunkt und Stoss */
   profil(g) {
@@ -514,10 +514,10 @@ const CHARTS = {
     if (xsep < 0.97) {
       g.save(); g.strokeStyle = KC.t2; g.lineWidth = 1.2; g.beginPath();
       for (let i = 0; i <= 30; i++) { const x = lerp(xsep, 1, i / 30), p = scr(pt(x, 1)), h = 7 + 10 * (x - xsep) / (1 - xsep + 1e-6); g.lineTo(p[0] + Math.sin(i * 1.7) * 2.5, p[1] - h + Math.sin(i * 2.3) * 3); }
-      g.stroke(); g.restore(); const p = scr(pt((xsep + 1) / 2, 1)); cTag(g, 'abgelöst', p[0], p[1] - 26, 'center');
+      g.stroke(); g.restore(); const p = scr(pt((xsep + 1) / 2, 1)); cTag(g, 'separated', p[0], p[1] - 26, 'center');
     }
     /* Stoss */
-    if (R.shock > 0.05) { const p = scr(pt(R.xs, 1)), q = scr([R.xs, 0.32]); cLine(g, [p, [p[0] + (q[0] - p[0]) * 0.55, p[1] + (q[1] - p[1]) * 0.55]], KC.t1, 2.5); cTag(g, 'Stoss', p[0] + 4, p[1] - 34, 'left', KC.t1); }
+    if (R.shock > 0.05) { const p = scr(pt(R.xs, 1)), q = scr([R.xs, 0.32]); cLine(g, [p, [p[0] + (q[0] - p[0]) * 0.55, p[1] + (q[1] - p[1]) * 0.55]], KC.t1, 2.5); cTag(g, 'Shock', p[0] + 4, p[1] - 34, 'left', KC.t1); }
     /* Auftrieb im Druckpunkt, AC */
     const xcp = clamp(R.cpP / 100, -0.2, 1.2), cpp = scr([xcp, 0]), Ll = clamp(R.cl * 46, 14, 96);
     g.strokeStyle = KC.lift; g.fillStyle = KC.lift; g.lineWidth = 3; g.beginPath(); g.moveTo(cpp[0], cpp[1]); g.lineTo(cpp[0], cpp[1] - Ll + 7); g.stroke();
@@ -525,18 +525,18 @@ const CHARTS = {
     cDot(g, cpp[0], cpp[1], KC.lift, 4); const acp = scr([R.acP / 100, 0]); cDot(g, acp[0], acp[1], KC.t2, 3);
     cTag(g, 'CP ' + nf(R.cpP, 0) + ' %', cpp[0] + 8, cpp[1] - Ll + 6, 'left', KC.t1);
     cTag(g, 'AC', acp[0], acp[1] + 14, 'center');
-    cTag(g, 'α ' + deg(R.aI), 8, yo + 22, 'left', KC.t1); cTag(g, 'Anströmung', 8, yo - 58, 'left');
+    cTag(g, 'α ' + deg(R.aI), 8, yo + 22, 'left', KC.t1); cTag(g, 'Airflow', 8, yo - 58, 'left');
     if (CHT.hx != null) {
       const x = clamp((CHT.hx - xo) / c, 0.02, 0.98), cp = Cp(x), p = scr(pt(x, 1));
       cCross(g, { t: 4, b: Hd - 4 }, p[0]);
-      cTip(tipRow(null, 'x/c ' + nf(x * 100, 0) + ' %') + tipRow(KC.blue, 'Cp oben ' + (cp[0] < 0 ? '−' : '+') + nf(Math.abs(cp[0]), 2)) + tipRow(KC.orange, 'Cp unten ' + (cp[1] < 0 ? '−' : '+') + nf(Math.abs(cp[1]), 2)), p[0], 40);
+      cTip(tipRow(null, 'x/c ' + nf(x * 100, 0) + ' %') + tipRow(KC.blue, 'Cp upper ' + (cp[0] < 0 ? '−' : '+') + nf(Math.abs(cp[0]), 2)) + tipRow(KC.orange, 'Cp lower ' + (cp[1] < 0 ? '−' : '+') + nf(Math.abs(cp[1]), 2)), p[0], 40);
     }
-    cLegend([['Sog (Unterdruck)', KC.blue], ['Überdruck', KC.orange], ['Auftrieb im Druckpunkt', KC.lift]]);
-    CHT.cap.innerHTML = 'C<sub>L</sub> <b>' + nf(R.cl, 2) + '</b>, Druckpunkt bei <b>' + nf(R.cpP, 0) + ' %</b> der Profiltiefe, AC bei ' + nf(R.acP, 0) + ' %. ' +
-      (R.shock > 0.05 ? 'Örtlich Überschall bis zum Stoss bei ' + nf(R.xs * 100, 0) + ' %; dahinter springt der Druck an.' : xsep < 0.97 ? 'Die Strömung löst ab ' + nf(xsep * 100, 0) + ' % der Profiltiefe ab.' : 'Mehr Anstellwinkel schiebt den Druckpunkt nach vorn.');
+    cLegend([['Suction (low pressure)', KC.blue], ['Overpressure', KC.orange], ['Lift at the centre of pressure', KC.lift]]);
+    CHT.cap.innerHTML = 'C<sub>L</sub> <b>' + nf(R.cl, 2) + '</b>, centre of pressure at <b>' + nf(R.cpP, 0) + ' %</b> of chord, AC at ' + nf(R.acP, 0) + ' %. ' +
+      (R.shock > 0.05 ? 'Locally supersonic up to the shock at ' + nf(R.xs * 100, 0) + ' %; behind it the pressure jumps up.' : xsep < 0.97 ? 'The flow separates ' + nf(xsep * 100, 0) + ' % of chord.' : 'More angle of attack moves the centre of pressure forwards.');
   }
 };
-const CHART_SUB = { cl: 'Auftrieb über Anstellwinkel', drag: 'Widerstand über Fahrt', mach: 'Buffet-Grenzen', turn: 'Kurvenflug', stab: 'Antwort auf eine Böe', profil: 'Druckverteilung am Profil' };
+const CHART_SUB = { cl: 'Lift versus angle of attack', drag: 'Drag versus speed', mach: 'Buffet limits', turn: 'Turning flight', stab: 'Response to a gust', profil: 'Pressure distribution on the aerofoil' };
 function drawChart() {
   if (S.mode !== 'pof') return;
   document.querySelectorAll('#chartSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === PF.chart));
