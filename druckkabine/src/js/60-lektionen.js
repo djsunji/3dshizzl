@@ -35,14 +35,14 @@ const LESSONS = [
     set: { mode: 'press', press: 'closed', t: 10, view: 'aft' },
     b: `<p>What if the outflow valve sticks closed? The packs go on pushing air in, the cabin pressure rises and ΔP climbs towards the limit of the structure.</p>
 <ul><li>Two <b>positive pressure relief valves</b> (safety valves) open by spring force and cabin pressure when ΔP exceeds their setting (here 8.8 psi) and let the surplus out.</li><li>They work without electrical power, independently of the controller.</li><li>The cabin altitude drops well below normal. The crew can reduce the flow (one pack off) and takes over the outflow valve manually if it still moves.</li></ul>`,
-    acts: [['view:aft', 'Safety valves'], ['view:ofv', 'Outflow valve stuck'], ['t:40', 'Valves open']],
+    acts: [['view:aft', 'Safety valves'], ['view:ofv', 'Outflow valve stuck'], ['t:46', 'Valves open']],
     x: 'The positive pressure relief (safety) valve protects the structure against too high a differential pressure, e.g. when the outflow valve fails closed.',
     q: { q: 'What is the purpose of the safety (positive pressure relief) valve?', a: ['To prevent the differential pressure exceeding its maximum', 'To keep the cabin altitude below 8,000 ft', 'To let outside air in when the outside pressure is higher', 'To dump the cabin pressure after landing'], c: 0, why: 'It opens when ΔP becomes too high, for example with a closed outflow valve.' } },
   { t: 'Negative pressure relief', s: 'When outside is higher than inside',
-    set: { mode: 'press', press: 'packs', t: 360, view: 'neg' },
+    set: { mode: 'press', press: 'packs', t: 387, view: 'neg' },
     b: `<p>Normally the cabin pressure is higher than outside. It can be the other way round, for example after losing both packs, during a fast descent.</p>
 <ul><li>The cabin was at 20,000 ft. The aircraft descends at 4,000 ft/min and passes <b>below the cabin altitude</b>: outside pressure higher than inside, negative ΔP.</li><li>The fuselage is not built for that. A <b>negative pressure relief valve</b> (inward relief) opens at a small negative ΔP (here −0.5 psi) and lets outside air in.</li><li>The same protection works when the aircraft descends faster than the cabin, or after ditching.</li></ul>`,
-    acts: [['view:neg', 'Negative relief valve'], ['t:300', 'Before it opens'], ['tab:press', 'See the chart']],
+    acts: [['view:neg', 'Negative relief valve'], ['t:327', 'Before it opens'], ['tab:press', 'See the chart']],
     x: 'The negative (inward) relief valve prevents the outside pressure from exceeding the cabin pressure by more than a small amount.',
     q: { q: 'When does the negative pressure relief valve open?', a: ['When the outside pressure exceeds the cabin pressure', 'When ΔP exceeds its maximum', 'When the cabin altitude exceeds 10,000 ft', 'When the outflow valve fails open'], c: 0, why: 'It protects the fuselage against a negative differential pressure by letting outside air in.' } },
   { t: 'Cabin rate and landing', s: 'Ears, and no pressure left on the ground',
@@ -77,7 +77,7 @@ const LESSONS = [
   { t: 'What decides the decompression time', s: 'Volume, hole size and pressure difference',
     set: { mode: 'deco', deco: 'rapid', t: 4, view: 'out' },
     b: `<p>The same hole empties a small cabin much faster than a large one.</p>
-<ul><li><b>Large cabin volume</b>: slower decompression. <b>Large hole</b>: faster.</li><li>A <b>higher differential pressure</b> also makes the first part faster, and the air leaves at the speed of sound until the pressure ratio drops below about 1.9.</li><li>In this model: window (0.09 m²) about 15 s to the outside pressure, cargo door (1 m²) under 1 s, door seal leak several minutes.</li></ul>`,
+<ul><li><b>Large cabin volume</b>: slower decompression. <b>Large hole</b>: faster.</li><li>A <b>higher differential pressure</b> also makes the first part faster, and the air leaves at the speed of sound until the pressure ratio drops below about 1.9.</li><li>In this model: window (0.09 m²) about 30 s to the outside pressure, cargo door (2.2 m²) under 1 s, door seal leak several minutes.</li></ul>`,
     acts: [['deco:slow', 'Small leak'], ['deco:rapid', 'Window'], ['deco:explosive', 'Cargo door']],
     x: 'Decompression time increases with cabin volume and decreases with the size of the opening and with the differential pressure.',
     q: { q: 'Which combination gives the fastest decompression?', a: ['Small cabin, large hole', 'Large cabin, small hole', 'Large cabin, large hole', 'Small cabin, small hole'], c: 0, why: 'The time grows with the volume and falls with the size of the hole.' } },

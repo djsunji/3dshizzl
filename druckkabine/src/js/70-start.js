@@ -49,27 +49,29 @@ const phone = () => matchMedia('(max-width:820px)').matches;
 function decoHole() { return holeInfo(DECO_KIND[S.deco]); }
 const DECO_KIND = { slow: 'seal', rapid: 'window', explosive: 'door' };
 function camPose(id) {
-  const f = !phone() ? 1 : S.mode === 'hyp' && id === 'all' ? 1.6 : (id === 'all' && S.mode !== 'oxy') ? 0.95 : 1.35, far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
+  const f = !phone() ? Math.max(1, 1.2 / Math.max(0.5, camera.aspect)) : S.mode === 'hyp' && id === 'all' ? 1.6 : (id === 'all' && S.mode !== 'oxy') ? 0.95 : 1.35, far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
   if (S.mode === 'hyp') { const c = HYP.position; if (id === 'bag') return far(c.clone().add(V(3.45, -0.35, 0)), c.clone().add(V(5.6, 0.45, 2.7))); return far(c.clone().add(V(phone() ? 1.2 : 1.15, -0.25, 0)), c.clone().add(V(phone() ? 1.4 : 1.25, 1.9, 8.8))); }
   if (S.mode === 'oxy') {
     const r = MASKS.rows[GEN.row];
     if (id === 'gen') { const g = GEN.g.position; return far(g.clone(), g.clone().add(V(0.55, -0.3, 0.95))); }
-    if (id === 'cockpit') return far(P(2.95, 4.3, -0.5), P(4.0, 4.62, 0.3));
-    if (id === 'mask') { const h = CREW.masks[0].head; return far(h.clone().add(V(0.05, -0.1, 0)), h.clone().add(V(0.85, 0.12, -0.75))); }
-    return far(P(r.X + 0.15, 3.95, r.sd * 0.8), P(r.X + 0.05, 4.4, -r.sd * 0.35).add(V(1.6, 0, 0)));
+    if (id === 'cockpit') return far(P(2.7, 4.5, -0.42), P(3.95, 5.1, 0.02));
+    if (id === 'mask') { const h = CREW.masks[0].head; return far(h.clone().add(V(0.05, -0.1, 0)), h.clone().add(V(0.6, 0.14, 0.4))); }
+    return far(P(r.X + 0.2, 4.38, r.sd * 0.78), P(r.X + 0.05, 5.2, -r.sd * 0.3).add(V(1.3, 0, 0)));
   }
   if (S.mode === 'deco') {
     const h = decoHole(), side = Math.sign(h.n.z) || -1;
-    if (id === 'cabin') { if (S.deco === 'explosive') return far(P(28.5, 3.3, 0), P(20.5, 4.6, -0.3 * side)); return far(h.p.clone(), P(h.X - 6.5, 4.35, -side * 0.55)); }
+    if (id === 'cabin') { if (S.deco === 'explosive') return far(P(29.6, 3.5, 0), P(21, 4.95, -0.25 * side)); return far(h.p.clone(), P(Math.max(5.6, h.X - 6.5), 4.9, -side * 0.25)); }
     if (id === 'out') return far(h.p.clone(), h.p.clone().addScaledVector(h.n, 6).add(V(2.5, 1.6, 0)));
-    return far(P(19, 3.4, 0), P(6, 16, side * 38));
+    return far(P(20.5, 3.4, 0), P(1, 20, side * 56));
   }
-  if (id === 'packs') return far(P(14.2, 3.3, 0), P(8.6, 6.2, -7.6));
+  if (id === 'packs') return far(P(15.8, 3.0, 0), P(9.2, 6.3, -9.6));
   if (id === 'ofv') return far(OFV.p.clone(), OFV.p.clone().addScaledVector(OFV.n, 2.8).add(V(0.4, -1.1, 0)));
-  if (id === 'aft') return far(P(35.2, 4.4, 0), P(31.2, 5.0, -1.6));
+  if (id === 'aft') return far(P(38.9, 4.5, 0), P(36.9, 4.85, -0.55)); // näher: weiter hinten verdeckte die hintere Kabinenwand die Ventile
   if (id === 'neg') return far(NEG.p.clone(), NEG.p.clone().addScaledVector(NEG.n, 2.4).add(V(1.2, -0.9, 0)));
-  if (id === 'cabin') return far(P(24, 3.9, 0), P(10.5, 4.45, 0.25));
-  return far(P(19, 3.4, 0), P(6, 16, -38));
+  if (id === 'cabin') return far(P(26, 4.3, 0), P(10.6, 4.98, 0.12));
+  // narrow picture (small laptop): aircraft a little lower, so that the table at the top right covers less of it
+  const up = V(0, Math.max(0, f - 1) * 26, 0);
+  return far(P(20.5, 3.4, 0).add(up), P(1, 20, -56).add(up));
 }
 let tw = null;
 function go(id, instant) {
@@ -83,20 +85,20 @@ function go(id, instant) {
 /* ---------- Beschriftungen im Bild ---------- */
 const inMode = (...m) => () => m.includes(S.mode);
 const pressLike = () => S.mode === 'press' || S.mode === 'deco';
-label('Packs', 'air conditioning', C.air, () => P(14.3, 2.15, 0.9), pressLike, 2);
-label('Riser', 'up the side wall', C.air, () => P(14.2, 4.3, 1.3), inMode('press'), 6);
-label('Distribution duct', 'air out over the seats', C.air, () => P(22, 5.1, 0.5), inMode('press'), 5);
-label('Bleed air', 'from the engine', '#e8443a', () => P(16.3, 2.76, -5.25), inMode('press'), 6);
+label('Packs', 'air conditioning', C.air, () => P(16.3, 1.95, 0.95), pressLike, 2);
+label('Riser', 'up the side wall', C.air, () => P(15.22, 4.5, 1.74), inMode('press'), 6);
+label('Distribution duct', 'air out over the seats', C.air, () => P(23, 5.72, 0.5), inMode('press'), 5);
+label('Bleed air', 'from the engine', '#e8443a', () => P(18.7, 2.95, -5.7), inMode('press'), 6);
 label('Outflow valve', '', C.cab, () => OFV.p.clone().addScaledVector(OFV.n, 0.1), pressLike, 1);
-label('Safety valves', 'positive relief', '#e0364b', () => P(35.32, (E.fTop(35.05) + E.fBot(35.05)) / 2 + 0.75, 0), inMode('press'), 3);
+label('Safety valves', 'positive relief', '#e0364b', () => P(38.9, midY(38.4) + 0.75, 0), inMode('press'), 3);
 label('Negative relief valve', '', '#f2a516', () => NEG.p.clone().addScaledVector(NEG.n, 0.08), inMode('press'), 4);
-label('Aft pressure bulkhead', '', '#8fa3b5', () => P(35.2, 5.1, 0), () => S.mode === 'press' && S.view !== 'aft', 7);
-label('Forward pressure bulkhead', '', '#8fa3b5', () => P(0.72, 3.4, 0), () => S.mode === 'press' && S.view === 'all', 8);
-label('Crew oxygen', 'cylinder', C.o2, () => P(5.3, 2.75, 0.45), () => S.mode === 'press' && S.view === 'all' || S.mode === 'oxy' && S.oxy === 'crew' && S.view === 'cockpit', 7);
+label('Aft pressure bulkhead', '', '#8fa3b5', () => P(38.5, E.fTop(38.4) - 0.2, 0), () => S.mode === 'press' && S.view !== 'aft', 7);
+label('Forward pressure bulkhead', '', '#8fa3b5', () => P(1.15, 3.35, 0), () => S.mode === 'press' && S.view === 'all', 8);
+label('Crew oxygen', 'cylinder', C.o2, () => P(6.6, 2.2, -1.15), () => S.mode === 'press' && S.view === 'all' || S.mode === 'oxy' && S.oxy === 'crew' && S.view === 'cockpit', 7);
 const HOLE_LB = label('Hole', '', C.jet, () => decoHole().p, () => S.mode === 'deco' && S.t >= R.T0, 1);
 const GEN_LB = label('Oxygen generator', 'sodium chlorate core', C.o2, () => GEN.g.position.clone().add(V(0, 0.06, 0)), () => S.mode === 'oxy' && S.oxy === 'pax', 1);
 label('Firing pin', 'pulled by the mask', '#d6246e', () => GEN.g.position.clone().add(V(0.135, -0.05, 0)), () => S.mode === 'oxy' && S.oxy === 'pax' && S.view === 'gen', 2);
-label('Reservoir bag', 'may not inflate', C.mask, () => { const m = MASKS.items[GEN.row * 3]; return P(m.r.X + 0.35, 4.0, m.r.sd * 0.48); }, () => S.mode === 'oxy' && S.oxy === 'pax' && S.t > 6, 3);
+label('Reservoir bag', 'may not inflate', C.mask, () => { const m = MASKS.items[GEN.row * 3]; return P(m.r.X + 0.35, 4.32, m.r.sd * 0.48); }, () => S.mode === 'oxy' && S.oxy === 'pax' && S.t > 6, 3);
 label('Quick-donning mask', 'harness inflates', '#d8262e', () => CREW.masks[0].m.position, () => S.mode === 'oxy' && S.oxy === 'crew', 1);
 const HB = [label('Sea level', '', '#8aa0c4', () => HYP.position.clone().add(V(-1.25, 0.95, 0)), inMode('hyp'), 1), label('', '', '#d6246e', () => HYP.position.clone().add(V(1.25, 0.95, 0)), inMode('hyp'), 1), label('Sealed at sea level', '', '#d6246e', () => HYP.position.clone().add(V(3.55, 0.3, 0)), inMode('hyp'), 2)];
 
@@ -127,7 +129,7 @@ const REG = {
 };
 function oxyPax() { const t = S.t, drop = smooth(t, 0, 1.4), pull = smooth(t, 3.2, 5.2), on = t >= 5.2 && t < 5.2 + 900 * 0.99, burn = clamp((t - 5.2) / 880, 0, 1), bag = on ? 0.4 + 0.3 * Math.sin(t * 2.4) * (S.t < 12 ? 1 : 0.4) + 0.3 : 0; return { drop, pull, on, burn, bag, pin: smooth(t, 4.6, 5.4) }; }
 function oxyCrew() { const t = S.t; return { on: smooth(t, 0.6, 4.4), inflate: t > 0.6 && t < 4.6 ? 1 : 0 }; }
-function hypVals() { const fio2 = S.breathe === 'o2' ? 1 : 0.21, p = R.pAt(S.hAlt), pa = R.pAO2(S.hAlt, fio2), eq = R.eqAlt(pa); return { p, ppo2: R.mmHg(p) * fio2, pa, eq, sat: R.spo2(eq), tuc: R.tuc(eq), st: R.stage(eq), gas: R.gasX(S.hAlt) }; }
+function hypVals() { const fio2 = S.breathe === 'o2' ? 1 : 0.21, p = R.pAt(S.hAlt), pa = R.pAO2(S.hAlt, fio2), eq = fio2 < 0.99 || pa < 0.5 ? S.hAlt : R.eqAlt(pa); /* mit Luft ist die gleichwertige Höhe die Höhe selbst (eqAlt endet bei pA = 0 um 34,000 ft) */ return { p, ppo2: R.mmHg(p) * fio2, pa, eq, sat: R.spo2(eq), tuc: R.tuc(eq), st: R.stage(eq), gas: R.gasX(S.hAlt) }; }
 
 /* ---------- Anzeige der Druckregelung (wie auf dem Systembild im Cockpit) ---------- */
 const eic = $('#eicas');
@@ -317,14 +319,14 @@ function placeAll(dt) {
       placeJet(dt, { kind, rush, fog: p.fog, show: S.flow || kind !== 'seal', t: simT, paper: true });
       const d = st.d, drop = d.tDrop !== null ? clamp((S.t - d.tDrop) / 1.4, 0, 1) : 0;
       placeMasks(drop, simT, -1, 0, 0);
-      setLabel(HOLE_LB, kind === 'seal' ? 'Door seal leak' : kind === 'window' ? 'Window lost' : 'Cargo door lost', kind === 'seal' ? 'about 95 cm² open' : kind === 'window' ? '0.09 m²' : '1 m²');
+      setLabel(HOLE_LB, kind === 'seal' ? 'Door seal leak' : kind === 'window' ? 'Window lost' : 'Cargo door lost', kind === 'seal' ? 'about 140 cm² open' : kind === 'window' ? '0.09 m²' : '2.2 m²');
     } else { placeHole('none', 0); placeJet(dt, { kind: 'seal', rush: 0, fog: 0, show: false, t: simT }); placeMasks(0, simT, -1, 0, 0); }
     placeCrew(0, 0, false); placeGen(0, false, 0, GEN.g.position);
   } else if (st.k === 'oxy') {
     placeSky(10000, true); placeOFV(0.05); placeSafety(0, 0);
     placeFlow(dt, { packs: 0, ofv: 0, relief: 0, show: false }); placeHole('none', 0); placeJet(dt, { kind: 'seal', rush: 0, fog: 0, show: false, t: simT });
     const paxOn = S.oxy === 'pax'; PAX.forEach(g => g.visible = paxOn); binsGlass(paxOn); cockpitOpen(!paxOn); monumentsShow(true);
-    if (S.oxy === 'pax') { const o = oxyPax(); placeMasks(o.drop, simT, GEN.row, o.pull, o.bag); const m = MASKS.items[GEN.row * 3]; placeGen(o.burn, o.on, o.pin, P(m.r.X + 0.35, 4.12, m.r.sd * 0.48)); placeCrew(0, 0, false); }
+    if (S.oxy === 'pax') { const o = oxyPax(); placeMasks(o.drop, simT, GEN.row, o.pull, o.bag); const m = MASKS.items[GEN.row * 3]; placeGen(o.burn, o.on, o.pin, P(m.r.X + 0.35, 4.44, m.r.sd * 0.48)); placeCrew(0, 0, false); }
     else { placeMasks(1, simT, -1, 0, 0); const c = oxyCrew(); placeCrew(c.on, c.inflate, true); placeGen(0, false, 0, GEN.g.position); }
   } else {
     placeSky(30000, false);

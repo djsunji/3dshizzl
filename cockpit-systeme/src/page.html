@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>EFIS, Autopilot &amp; FMS · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D teaching model of electronic flight instruments, automatic flight control and the flight management system for pilot theory (022 Instrumentation). Cockpit of the Airbus A321neo with live primary flight display (PFD), navigation display (ND) and ECAM, FCU and MCDU; pitot probes, static ports, ADIRUs and air data computer (CAS, Mach, TAS, pressure altitude, SAT from pitot, static and total temperature), blocked pitot and static ports and comparator alerts; inertial reference system with ring laser gyros (Sagnac effect, lock-in, dither), alignment by gyrocompassing and drift; autopilot, flight director and autothrust with flight mode annunciator: HDG, LNAV, LOC, ALT, VS, FLCH, ASEL, GS, VNAV, SPDt and SPDe; ILS approach to runway 27, VNAV descent with top of descent, cost index.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#dfe7f1;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0b1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe6ef}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.tag{transform:translate(-50%,calc(-100% - 6px))}
+.lbl.tag small,.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.note.up{transform:translate(-50%,calc(-100% - 10px))}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note,:root[data-theme=dark] #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small,:root[data-theme=dark] #labels .lbl.tag small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note,:root:not([data-theme=light]) #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small,:root:not([data-theme=light]) #labels .lbl.tag small{color:#a8b6ca}
+}
+/* Ansage oben links: was gerade passiert */
+#call{position:absolute;left:16px;top:14px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 348px);padding:8px 14px 9px 11px;border-radius:13px;background:rgba(6,10,17,.88);border-left:5px solid var(--c,#fff);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}
+#call small{flex:none;font:700 10px/1.2 var(--ar-font);letter-spacing:.07em;text-transform:uppercase;color:#b6c3d4}
+#call b{font:700 15px/1.2 var(--ar-font);color:var(--c)}
+#call.red{--c:#ff7a85}#call.amber{--c:#ffc233}#call.green{--c:#42e283}#call.blue{--c:#a9cbff}
+:root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
+/* Werte oben rechts: wahr und angezeigt */
+#hud{width:300px;padding:8px 9px 9px;pointer-events:auto}
+#hud .hh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#hud .hh b{font:700 12.5px/1.2 var(--ar-font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.25}
+#hud th{font:600 10.5px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:2px 0 3px 6px}
+#hud th:first-child{text-align:left;padding-left:0}
+#hud td{padding:3px 0 3px 6px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--ar-border);white-space:nowrap}
+#hud td:first-child{text-align:left;padding-left:0;color:var(--ar-muted)}
+#hud td.bad{color:var(--ar-bad);font-weight:700}
+#hud td.ok{font-weight:700}
+#hud canvas{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px}
+#hud canvas[hidden],#hud table[hidden],#hud.empty{display:none}
+#hud .cap{margin-top:5px;font-size:11px;line-height:1.35;color:var(--ar-muted)}
+#hud .cap:empty{display:none}
+#hint{max-width:calc(100% - 300px)}
+/* Zeit: abspielen, anhalten, springen */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover{background:var(--ar-accent-bg)}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tSl{width:clamp(80px,22cqw,240px);height:26px;margin:0;touch-action:pan-x}
+#tOut{flex:none;min-width:44px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(78% - 190px)}}
+@container stage (max-width:800px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@container stage (max-width:540px){#tSl{width:70px}}
+/* Handy: kurzer Titel, Fach klein, damit beides in die Kopfzeile passt */
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+/* Bausteine im Menü */
+.scr{display:block;width:100%;height:auto;margin:4px 0 0;border-radius:14px;touch-action:manipulation}
+.scr.sq{max-width:300px;margin-left:auto;margin-right:auto}
+.scr.chart{background:var(--ar-bg);border:1px solid var(--ar-border)}
+.scrcap{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+.pick button:disabled{opacity:.42;cursor:default}
+.pick .wide{grid-column:1/-1}
+.evs{display:grid;gap:6px;margin-top:8px}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:1px 10px;width:100%;padding:7px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);text-align:left;cursor:pointer}
+.ev:hover{border-color:var(--ar-primary)}
+.ev.now{border-color:var(--ar-primary);background:var(--ar-accent-bg)}
+.ev span{grid-row:span 2;font:700 12px/1 var(--ar-font);color:var(--ar-muted);font-variant-numeric:tabular-nums}
+.ev b{font:700 13px/1.3 var(--ar-font)}
+.ev small{font-size:11.5px;line-height:1.3;color:var(--ar-muted)}
+.legend{margin-top:8px}
+.legend i{height:4px}
+.legend i.th{height:2px;background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+.slrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;font-weight:600;font-size:14px}
+.slrow output{color:var(--ar-muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.box{margin-top:10px}
+.box[hidden]{display:none}
+.btn.wide{width:100%;margin-top:10px}
+@media (max-width:820px){
+  .lbl.st,.lbl.note,.lbl.tag{font-size:10px}.lbl.st small,.lbl.note small,.lbl.tag small{font-size:9.5px}
+  #hud{width:168px;padding:6px 8px}
+  #hud .hh{display:none}
+  #hud table{font-size:10.5px}
+  #hud th{font-size:9.5px}
+  #hud td{padding:2px 0 2px 4px}
+  #hud canvas{margin-top:2px}
+  #hud .cap{display:none}
+  #hud tr.mi{display:none}
+  #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px 8px 3px 3px;border-radius:13px;gap:4px}
+  #timebar button{min-height:30px;min-width:30px}
+  #timebar .sec{display:none}
+  #tSl{width:clamp(70px,calc(100cqw - 290px),130px)}
+  #tOut{min-width:36px;font-size:11.5px}
+  #call{left:8px;top:50px;max-width:calc(100% - 190px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}
+  #call b{font-size:12px}
+  #call small{font-size:9px}
+  #hint{display:none}
+}
+/* Cockpit: PFD oben rechts, FCU, MCDU, Tabellen */
+#pfdMini{display:block;width:100%;height:auto;border-radius:9px;background:#05080c}
+#hud.incock #pfdMini{display:none}
+#hud .hh .sw{display:flex;gap:3px}
+#hud .hh .sw button{border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-muted);border-radius:7px;padding:2px 7px;font:700 10.5px/1.3 var(--ar-font);cursor:pointer}
+#hud .hh .sw button[aria-pressed=true]{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+.gp{margin-top:10px;padding:10px;border-radius:14px;background:#1b2028;color:#e9eef5;display:grid;gap:8px;touch-action:manipulation}
+.gp .row{display:grid;gap:6px}
+.gp .win{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gp .knob{display:grid;grid-template-columns:22px minmax(0,1fr) 22px;align-items:center;gap:2px;background:#0b0e13;border-radius:9px;padding:4px 3px 3px}
+.gp .knob span{grid-column:1/-1;text-align:center;font:700 9.5px/1 var(--ar-font);letter-spacing:.08em;color:#9aa7b8}
+.gp .knob output{text-align:center;font:700 14px/1.25 "Barlow Condensed",var(--ar-font);color:#5fd3ff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gp .knob button{border:0;background:#2b323d;color:#e9eef5;border-radius:6px;height:26px;font:700 15px/1 var(--ar-font);cursor:pointer;padding:0}
+.gp .knob button:active{background:#3b4452}
+.gp .keys{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gp .keys.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gp .k{position:relative;min-height:36px;border:1px solid #39414d;border-radius:8px;background:#2b323d;color:#e9eef5;font:700 12.5px/1.1 var(--ar-font);cursor:pointer;padding:9px 2px 4px}
+.gp .k::before{content:"";position:absolute;left:30%;right:30%;top:4px;height:3px;border-radius:2px;background:#454e5b}
+.gp .k.arm::before{background:#e9eef5}
+.gp .k.on::before{background:#3ee07a;box-shadow:0 0 6px #3ee07a}
+.gp .k:active{background:#3b4452}
+.gp .k small{display:block;margin-top:2px;font:600 9px/1.15 var(--ar-font);color:#9aa7b8;letter-spacing:0}
+.gp .lab{font:700 9.5px/1 var(--ar-font);letter-spacing:.08em;color:#8792a3;text-transform:uppercase;margin:2px 0 -3px 2px}
+.fma{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px;padding:6px;border-radius:12px;background:#05080c;font:700 13px/1.25 "Barlow Condensed",var(--ar-font);text-align:center;letter-spacing:.03em}
+.fma div{display:grid;gap:1px;padding:3px 2px;border:1px solid transparent;border-radius:5px;min-height:38px}
+.fma div.box{border-color:#e9eef5}
+.fma b{color:#3ee07a;font-weight:700}.fma b.w{color:#e9eef5}.fma i{font-style:normal;color:#5fd3ff}.fma i.w{color:#e9eef5}.fma em{font-style:normal;color:#ffc233}.fma .r{color:#ff5a5f}
+.fma small{font:600 9px/1 var(--ar-font);color:#7f8ea3;letter-spacing:.06em}
+.fmanote{margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.fmanote b{color:var(--ar-text)}
+.mcdu{margin-top:10px;padding:9px;border-radius:16px;background:#2a3039;display:grid;grid-template-columns:30px minmax(0,1fr) 30px;gap:5px;align-items:stretch;touch-action:manipulation}
+.mcdu canvas{display:block;width:100%;height:auto;border-radius:6px;background:#05080c}
+.mcdu .lsk{display:grid;grid-template-rows:repeat(6,1fr);gap:0;padding:14% 0 3%}
+.mcdu .lsk button{margin:3px 0;border:0;border-radius:4px;background:#4a525e;cursor:pointer;padding:0;min-height:20px}
+.mcdu .lsk button:active{background:#6a7482}
+.mcdu .pages{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:3px}
+.mcdu .pages button{border:0;border-radius:7px;background:#3b4350;color:#e9eef5;font:700 11.5px/1 var(--ar-font);min-height:32px;cursor:pointer}
+.mcdu .pages button[aria-pressed=true]{background:#e9eef5;color:#1b2028}
+.cols{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.cols th{font:600 11px/1.2 var(--ar-font);color:var(--ar-muted);text-align:left;padding:4px 6px 4px 0}
+.cols td{padding:5px 6px 5px 0;border-top:1px solid var(--ar-border);vertical-align:top;line-height:1.35}
+.cols td:first-child{white-space:nowrap;font-weight:700}
+.cols i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);vertical-align:-2px;margin-right:6px;border:1px solid rgba(0,0,0,.25)}
+.cols tr.now td{background:var(--ar-accent-bg)}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.parts button{min-height:40px;padding:6px 9px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:600 13px/1.2 var(--ar-font);color:var(--ar-text);text-align:left}
+.parts button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.expl{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--ar-bg);border:1px solid var(--ar-border);font-size:13px;line-height:1.5}
+.expl b{display:block;font-size:14px;margin-bottom:2px}
+.expl:empty{display:none}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.big div{padding:8px 9px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface)}
+.big b{display:block;font:800 17px/1.1 var(--ar-font);font-variant-numeric:tabular-nums}
+.big small{display:block;margin-top:3px;font:500 11px/1.25 var(--ar-font);color:var(--ar-muted)}
+.big .bad b{color:var(--ar-bad)}
+.took{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--ar-accent-bg);font-size:12.5px;line-height:1.4}
+.took[hidden]{display:none}
+@media (max-width:820px){#hud{width:176px;padding:5px}#hud .hh{display:none}}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>EFIS, Autopilot &amp; FMS</h1><p>Primary flight and navigation display · air data computer · inertial reference with laser gyros · autopilot, flight director and autothrust modes · flight mode annunciator · flight management system</p></div><span class="ar-chip" title="022 Instrumentation">022 Instrumentation</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of the cockpit and the aircraft">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Loading the aircraft …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. In the cockpit, tap a display, the FCU or the MCDU.</p>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="hud"><div class="hh"><b id="hudT">Captain's PFD</b></div><canvas id="pfdMini" width="520" height="400" aria-label="Primary flight display"></canvas><table id="hudTab" hidden></table><p class="cap" id="hudCap"></p></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="100" step="0.1" value="0" aria-label="Time in the flight"><output id="tOut">0:00</output></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="disp" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg>Displays</button><button type="button" class="ar-tab" role="tab" data-tab="air" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h11M14 8l4 4-4 4"/><circle cx="20" cy="12" r="1.5"/></svg>Air data</button><button type="button" class="ar-tab" role="tab" data-tab="ap" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M12 3v18"/><circle cx="12" cy="12" r="4"/></svg>Autopilot</button><button type="button" class="ar-tab" role="tab" data-tab="fms" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h4"/></svg>FMS</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets up the flight, the time and the view; the displays in the cockpit are live.</p>
+    <div class="les" id="lessons"></div>
+    <h3 class="ar-h3">Show</h3>
+    <label class="opt"><span><b>Labels</b><small>Names of the parts in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn" checked></label>
+    <label class="opt"><span><b>Data moving</b><small>Dots show where signals and air go</small></span><input type="checkbox" class="ar-sw" id="flowBtn" checked></label>
+    <h3 class="ar-h3">In numbers</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">The aircraft is the Airbus A321neo with its own cockpit: six identical displays (two PFDs, two NDs and the two ECAM displays in the middle), the FCU on the glareshield, two MCDUs on the pedestal and sidesticks. The mode names, the flight mode annunciator and the FCU logic (pull = selected, push = managed) follow Airbus but are simplified; the pictures on the displays are drawn for teaching, and layout, symbols and numbers are not those of the manufacturer.</p>
+    <p class="ar-intro">The flight is computed: ISA atmosphere, a point-mass aircraft with typical values for this size (75 t, 122.6 m² wing), autopilot laws for each mode, wind. The airfield with runway 27, the waypoints and the procedures are invented. Air data formulas as in the EASA learning objectives for 022; IRS values (alignment time, drift about 1 to 2 NM/h) are typical, not those of a particular unit. Teaching model, <b>not for operating an aircraft</b>.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="disp" hidden>
+    <p class="ar-intro">Six displays: a PFD and an ND in front of each pilot and the two ECAM displays in the middle. Pick a flight, then tap a part of the PFD.</p>
+    <div class="pick three" id="dsScn">
+      <button type="button" data-s="ils">ILS<small>Approach RWY 27</small></button>
+      <button type="button" data-s="climb">Climb<small>After take-off</small></button>
+      <button type="button" data-s="vnav">Descent<small>Managed</small></button>
+    </div>
+    <h3 class="ar-h3">Primary flight display</h3>
+    <div class="parts" id="pfdParts"></div>
+    <div class="expl" id="pfdExpl"></div>
+    <h3 class="ar-h3">Navigation display</h3>
+    <div class="ar-seg" id="ndMode" role="group" aria-label="ND mode"><button type="button" data-m="arc">ARC</button><button type="button" data-m="rose">ROSE</button><button type="button" data-m="plan">PLAN</button></div>
+    <div class="ar-seg" id="ndRange" role="group" aria-label="ND range" style="margin-top:6px"><button type="button" data-r="5">5</button><button type="button" data-r="10">10</button><button type="button" data-r="20">20</button><button type="button" data-r="40">40</button><button type="button" data-r="80">80 NM</button></div>
+    <p class="scrcap" id="ndCap"></p>
+    <h3 class="ar-h3">Colours</h3>
+    <table class="cols" id="colTab"></table>
+  </div>
+
+  <div class="ar-panel" data-panel="air" hidden>
+    <p class="ar-intro">Three pitot probes measure the total pressure, static ports the static pressure, two probes the total air temperature. In the three ADIRUs the air data part (ADR) turns them into speeds and altitude, the inertial part (IR) adds attitude, heading and position.</p>
+    <div class="pick three" id="airPart">
+      <button type="button" data-a="adc">Air data<small>Probes and ADR</small></button>
+      <button type="button" data-a="align">IRS align<small>At the gate</small></button>
+      <button type="button" data-a="gyro">Laser gyro<small>Inside the ADIRU</small></button>
+    </div>
+    <div class="box" id="adcBox">
+      <h3 class="ar-h3">What the air data computer computes</h3>
+      <canvas class="scr chart" id="adcCv" width="640" height="380" aria-label="Air data computer: inputs and outputs"></canvas>
+      <h3 class="ar-h3">Make a probe fail</h3>
+      <div class="pick" id="failSeg">
+        <button type="button" data-f="none">All normal<small>Both sides agree</small></button>
+        <button type="button" data-f="pitot">Pitot blocked<small>Ice, drain blocked too</small></button>
+        <button type="button" data-f="static">Static blocked<small>Ports covered</small></button>
+        <button type="button" data-f="ads">ADR 1 failed<small>No data on the left</small></button>
+      </div>
+      <div class="big" id="adcBig"></div>
+      <p class="scrcap" id="failCap"></p>
+    </div>
+    <div class="box" id="alignBox" hidden>
+      <h3 class="ar-h3">Alignment</h3>
+      <div class="slrow"><span>Latitude of the gate</span><output id="latOut"></output></div><input type="range" id="latSl" min="0" max="85" step="1" value="47" aria-label="Latitude">
+      <div class="big" id="alBig"></div>
+      <canvas class="scr chart" id="alCv" width="640" height="300" aria-label="Earth rate seen by the gyros"></canvas>
+      <p class="scrcap">The gyros measure the turn of the earth, 15° per hour. Its horizontal part points to true north, the ratio of vertical to horizontal part gives the latitude.</p>
+      <h3 class="ar-h3">Drift in flight</h3>
+      <label class="opt"><span><b>GNSS updating</b><small>The FMS mixes GNSS into the position</small></span><input type="checkbox" class="ar-sw" id="gnssBtn" checked></label>
+      <canvas class="scr chart" id="drCv" width="640" height="300" aria-label="Position error over flight time"></canvas>
+    </div>
+    <div class="box" id="gyroBox" hidden>
+      <h3 class="ar-h3">Turn the gyro</h3>
+      <div class="slrow"><span>Turn rate</span><output id="rateOut"></output></div><input type="range" id="rateSl" min="-20" max="20" step="0.01" value="3" aria-label="Turn rate in degrees per second">
+      <div class="pick three" id="ratePick">
+        <button type="button" data-r="3">Rate one turn<small>3 °/s</small></button>
+        <button type="button" data-r="0.05">Very slow<small>0.05 °/s</small></button>
+        <button type="button" data-r="0.004">Earth rate<small>15 °/h</small></button>
+      </div>
+      <label class="opt"><span><b>Dither</b><small>Shakes the block a little, against lock-in</small></span><input type="checkbox" class="ar-sw" id="ditherBtn" checked></label>
+      <div class="big" id="gyBig"></div>
+    </div>
+  </div>
+
+  <div class="ar-panel" data-panel="ap" hidden>
+    <p class="ar-intro">Pick a flight and watch the flight mode annunciator. You can take over at any time on the FCU: from that moment the rest of the script is dropped.</p>
+    <div class="pick" id="apScn">
+      <button type="button" data-s="climb">Climb<small>NAV, OP CLB, ALT*</small></button>
+      <button type="button" data-s="vs">V/S trap<small>Speed decays</small></button>
+      <button type="button" data-s="ils">ILS approach<small>LOC and G/S</small></button>
+      <button type="button" data-s="free">Free flight<small>You fly it</small></button>
+    </div>
+    <h3 class="ar-h3">Flight mode annunciator</h3>
+    <div class="fma" id="fma"></div>
+    <p class="fmanote" id="fmaNote"></p>
+    <h3 class="ar-h3">FCU (flight control unit)</h3>
+    <div class="gp" id="gp">
+      <div class="row win">
+        <div class="knob"><span>SPD</span><button type="button" data-k="spd" data-d="-10" aria-label="Speed minus">−</button><output id="gpSpd"></output><button type="button" data-k="spd" data-d="10" aria-label="Speed plus">+</button></div>
+        <div class="knob"><span>HDG</span><button type="button" data-k="hdg" data-d="-10" aria-label="Heading minus">−</button><output id="gpHdg"></output><button type="button" data-k="hdg" data-d="10" aria-label="Heading plus">+</button></div>
+        <div class="knob"><span>ALT</span><button type="button" data-k="alt" data-d="-1000" aria-label="Altitude minus">−</button><output id="gpAlt"></output><button type="button" data-k="alt" data-d="1000" aria-label="Altitude plus">+</button></div>
+        <div class="knob"><span>V/S</span><button type="button" data-k="vs" data-d="-500" aria-label="Vertical speed minus">−</button><output id="gpVs"></output><button type="button" data-k="vs" data-d="500" aria-label="Vertical speed plus">+</button></div>
+      </div>
+      <p class="lab">Knobs: pull = selected, push = managed</p>
+      <div class="row keys"><button type="button" class="k" data-m="HDG">HDG<small>pull</small></button><button type="button" class="k" data-m="NAV">HDG<small>push: NAV</small></button><button type="button" class="k" data-m="FLCH">ALT<small>pull: open</small></button><button type="button" class="k" data-m="VNAV">ALT<small>push: managed</small></button></div>
+      <div class="row keys"><button type="button" class="k" data-m="VS">V/S<small>pull</small></button><button type="button" class="k" data-m="ALT">V/S<small>push: level off</small></button><button type="button" class="k" data-m="APP">APPR</button><button type="button" class="k" data-m="FD">FD</button></div>
+      <p class="lab">Engage</p>
+      <div class="row keys three"><button type="button" class="k" data-m="AP">AP1</button><button type="button" class="k" data-m="AT">A/THR</button><button type="button" class="k" data-m="RESET">Restart</button></div>
+    </div>
+    <p class="took" id="took" hidden>You took over. The flight from here on is yours.</p>
+    <h3 class="ar-h3">What happens</h3>
+    <div class="evs" id="apEv"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="fms" hidden>
+    <p class="ar-intro">Managed descent from FL150 into runway 27. The FMGS knows the flight plan, the constraints and the aircraft, and computes where to start down.</p>
+    <div class="mcdu" id="mcdu"><div class="lsk" id="lskL"></div><canvas id="mcduCv" width="480" height="400" aria-label="MCDU screen"></canvas><div class="lsk" id="lskR"></div><div class="pages" id="mcduPg"><button type="button" data-p="legs">F-PLN</button><button type="button" data-p="vnav">PERF</button><button type="button" data-p="perf">INIT</button><button type="button" data-p="prog">PROG</button><button type="button" data-p="pos">DATA</button></div></div>
+    <p class="scrcap" id="mcduCap"></p>
+    <h3 class="ar-h3">Cost index</h3>
+    <div class="slrow"><span>Cost index</span><output id="ciOut"></output></div><input type="range" id="ciSl" min="0" max="200" step="5" value="30" aria-label="Cost index">
+    <div class="big" id="ciBig"></div>
+    <h3 class="ar-h3">Where the FMS position comes from</h3>
+    <table class="cols" id="posTab"></table>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*A321*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

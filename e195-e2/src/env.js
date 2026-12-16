@@ -2,7 +2,7 @@
 /* ---------------- surroundings: sky, apron stand at Zurich (LSZH), ground equipment; clouds for the flight mode ---------------- */
 let seed=20260;const rnd=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};
 const SKY={day:{top:'#1f5ebd',mid:'#4a89d6',hor:'#cde0f1',gnd:'#9b9c99',fog:[170,820]},night:{top:'#02050b',mid:'#06101f',hor:'#18243a',gnd:'#0a0c10',fog:[120,700]},
- flight:{top:'#1550ad',mid:'#3b7dd3',hor:'#d5e6f5',gnd:'#b7c9de',fog:null},studio:{top:'#c4c9ce',mid:'#d0d4d8',hor:'#e2e4e6',gnd:'#b6b8ba',fog:null}};
+ flight:{top:'#1550ad',mid:'#3b7dd3',hor:'#d5e6f5',gnd:'#b7c9de',fog:null},flightDark:{top:'#040b1c',mid:'#0c2149',hor:'#3d5d8a',gnd:'#1d2c45',fog:null},studio:{top:'#c4c9ce',mid:'#d0d4d8',hor:'#e2e4e6',gnd:'#b6b8ba',fog:null}};
 function skyAt(p,y){const top=col(p.top),mid=col(p.mid),hor=col(p.hor),gnd=col(p.gnd);if(y>=0.3)return mid.lerp(top,smooth(0.3,0.95,y));if(y>=0)return hor.lerp(mid,smooth(0,0.3,y));return hor.lerp(gnd,smooth(0,-0.1,y));}
 const skyGeo=new T.SphereGeometry(780,48,24),skyCol=new Float32Array(skyGeo.attributes.position.count*3);skyGeo.setAttribute('color',new T.BufferAttribute(skyCol,3));
 const sky=new T.Mesh(skyGeo,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,depthWrite:false,fog:false,toneMapped:false}));sky.renderOrder=-10;sky.frustumCulled=false;scene.add(sky);

@@ -52,13 +52,13 @@ function buildViews() {
 }
 const phone = () => matchMedia('(max-width:820px)').matches;
 function camPose(id) {
-  const f = phone() ? 1.35 : 1, far = (t, p, up) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)), up });
+  const f = Math.max(phone() ? 1.35 : 1, 1.25 / Math.max(0.5, camera.aspect)), far = (t, p, up) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)), up });
   GA.updateMatrixWorld(true);
   const sec = S.mode === 'ice' || (S.mode === 'prot' && S.prot === 'boots');
   if (sec) {
     if (id === 'nose') return far(V(PX(0.02), 0.0, SPN / 2 - 0.55), V(PX(0) - 0.75, 0.32, SPN / 2 + 0.75));
     if (id === 'side') return far(V(PX(0.38), 0, 0), V(PX(0.3), 0.25, SPN / 2 + 3.6));
-    return far(V(PX(0.3), -0.04, 0.55), V(PX(0) - 1.15, 0.42, 3.75));
+    return far(V(PX(0.24), 0.08, 0.55), V(PX(0) - 1.15, 0.54, 3.75)); // Profil etwas tiefer im Bild, unter der Tafel
   }
   if (S.mode === 'prot' && S.prot === 'carb') { if (id === 'throat') return far(V(0, 0.05, 0), V(0.35, 0.35, 1.5)); return far(V(0.3, -0.15, 0), V(1.4, 0.9, 4.4)); }
   if (S.mode === 'gnd') {
@@ -68,11 +68,11 @@ function camPose(id) {
     return far(a.clone().add(V(-2, 0, -4)), a.clone().add(V(34, 17, -44)));
   }
   if (S.mode === 'prot') {
-    if (id === 'wing') { const w = acW(EW[-1].pt(9.4, 0.04, 1)); return far(w, w.clone().add(V(3.9, 6.8, -3.9))); }
+    if (id === 'wing') { const w = acW(EW[-1].pt(11.6, 0.04, 1)); return far(w, w.clone().add(V(3.9, 6.8, -3.9))); }
     if (id === 'engine') { const w = acW(V(XLIP - 0.4, YLIP, ZL)); return far(w, w.clone().add(V(3.6, 1.6, -3.6))); }
-    if (id === 'nose') { const w = acW(PROBES.pitot.p.clone().add(V(-0.9, -0.25, 0))); return far(w, w.clone().add(V(2.4, 0.5, -3.4))); }
+    if (id === 'nose') { const w = acW(PROBES.pitot.p.clone().add(V(-0.35, 0.3, 0))); return far(w, w.clone().add(V(2.3, -1.5, -3.3))); }
     if (id === 'ws') { const w = acW(WS_C.clone()); return far(w, w.clone().add(V(3.6, 0.9, -3.0))); }
-    return far(V(0, 0.5, -4), V(27, 5, -31));
+    return far(V(7, 0.5, -3), V(36, 6, -34)); // ganzes Flugzeug mit Nase (Sonden) im Bild
   }
   if (id === 'wing') { const w = acW(EW[-1].pt(9, 0.55, 1)); return far(w, w.clone().add(V(-9, 7, -7))); }
   if (id === 'tail') { const w = acW(EH[-1].pt(3.2, 0.3, 0)); return far(w, w.clone().add(V(6.5, -1.2, -6.5))); }
@@ -429,6 +429,7 @@ function tick(now) {
     if (document.activeElement !== tSl) { tSl.max = runT() || 1; tSl.value = S.t; }
     dirty = true;
   }
+  if (A321 && A321.fanSeen && A321.fanSeen()) dirty = true;   // Fans drehen: weiter zeichnen, solange sie im Bild zu sehen sind
   if (dirty) { renderer.render(scene, camera); updLabels(); dirty = false; }
   updCall();
   if (callEl.classList.contains('on')) $('#hint').classList.add('gone');
@@ -443,4 +444,4 @@ setMode('ice', 6, 'all'); resize(); syncUi(); go('all', true);
 $('#load').classList.add('done');
 setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
-window.ICE = { S, go, act, openLesson, setMode, setTime, syncUi, camera, controls, get DROP() { return DROP; }, get GP() { return GP; }, get FR() { return FR; }, E195 };
+window.ICE = { S, go, act, openLesson, setMode, setTime, syncUi, camera, controls, get DROP() { return DROP; }, get GP() { return GP; }, get FR() { return FR; }, A321 };

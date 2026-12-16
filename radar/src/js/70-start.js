@@ -17,8 +17,10 @@ function camPose(id) {
       if (!s) return camPose('radar');
       const dx = s.x - RAD.x, dn = s.n - RAD.n, L = Math.max(10, Math.hypot(dx, dn)), mx = (s.x + RAD.x) / 2, mn = (s.n + RAD.n) / 2, mh = (s.h + RAD.h) / 2;
       let qx = -dn / L, qn = dx / L; if (qn < 0) { qx = -qx; qn = -qn; }
-      const d = (L * 1.6 + 6) * f;
-      return { t: V(mx, Y(mh), -mn), p: V(mx + qx * d * 0.82, Y(mh) + d * 0.52, -(mn + qn * d * 0.82)) };
+      const d = (L * 2.3 + 6) * Math.max(f, 1.2 / Math.max(0.5, camera.aspect));
+      // Ziel nach rechts versetzt: Station und Flugzeug liegen links, frei vom Radarschirm oben rechts
+      const sh = ph ? 0 : d * 0.13, t = V(mx - qn * sh, Y(mh), -(mn + qx * sh));
+      return { t, p: t.clone().add(V(qx * d * 0.82, d * 0.52, -qn * d * 0.82)) };
     }
     default: return { t: V(-24, Y(4), 4), p: V(-24 - 81 * f, Y(4) + 70 * f, 4 - 44 * f) };
   }
@@ -205,6 +207,7 @@ function tick(now) {
   // Blitze in der Nacht
   if (isDark() && S.clouds && S.play && Math.random() < dt * 0.5) { const c = Math.random() < 0.6 ? CELL.A : CELL.B; flash.t = tSim; flash.p.set(c.x + (Math.random() - 0.5) * 4, Y(3 + Math.random() * 6), -c.n + (Math.random() - 0.5) * 4); }
   const fl = tSim - flash.t; cloudU.uFl.value.set(flash.p.x, flash.p.y, flash.p.z, fl < 0.25 ? (1 - fl / 0.25) * (0.7 + 0.3 * Math.sin(fl * 90)) : 0);
+  if (A321 && A321.fanSeen && A321.fanSeen()) dirty = true;   // Fans drehen: weiter zeichnen, solange sie im Bild zu sehen sind
   if (dirty) { sortClouds(); cloudU.uSunV.value.copy(SUN).transformDirection(camera.matrixWorldInverse); renderer.render(scene, camera); updLabels(); dirty = false; }
   drawHud();
   const gv = !$('[data-panel=ground]').hidden, wv = !$('[data-panel=wx]').hidden;
@@ -225,4 +228,4 @@ Rahmen.init({ onTab: n => { if (n === 'ground') S.hud = 'gnd'; else if (n === 'w
 resize(); applyTheme(); changed(); updTraffic(); syncUi(); go('all', true);
 setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
-window.RADAR = { puffCount: () => puffs.length, S, go, act, openLesson, changed, syncUi, cur, paints, CELLS, TRAFFIC, ownState, MODELS, camera, controls, setTime: t => { tSim = t; }, get E195() { return E195; } };
+window.RADAR = { puffCount: () => puffs.length, S, go, act, openLesson, changed, syncUi, cur, paints, CELLS, TRAFFIC, ownState, MODELS, camera, controls, setTime: t => { tSim = t; }, get A321() { return A321; } };

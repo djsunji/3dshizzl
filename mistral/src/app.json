@@ -1,0 +1,15 @@
+{
+ "id": "mistral",
+ "teile": ["55-lokal"],
+ "title": "Mistral & Tramontane: Gap Winds of Southern France",
+ "h1": "Mistral &amp; Tramontane",
+ "sub": "Mistral, Tramontane and the Genoa low over 72 hours · real terrain · heights exaggerated 8× · not to scale",
+ "chip": "050 Meteorology",
+ "canvas": "Model of the Mistral and the Tramontane over southern France",
+ "search": "Interaktives 3D-Modell von Mistral und Tramontane für die Fliegerei: kalter Nordwind durch das Rhonetal und die Lücke bei Carcassonne, Biskaya-Hoch und Genuatief (Leezyklogenese), Kaltfront, Wolkenstrassen, Seegang im Golfe du Lion, Korsika und Bonifacio, METAR, Schnitte, Lektionen mit Quiz für die ATPL-Theorie. Auch: Mistral, Tramontane, Cers, Genoa low, gap wind.",
+ "name": ["Mistral", "Mistral"],
+ "line": ["Kalter Nordwind durchs Rhonetal, Tramontane und Genuatief", "Cold north wind down the Rhône valley, Tramontane and the Genoa low"],
+ "color": "#3a86ff",
+ "anim": ["Wind, Strömung, Niederschlag", "Wind, flow, precipitation"],
+ "src": "Lernmodell einer Mistral-Lage mit echtem Gelände. Ersetzt kein Flugwetter-Briefing und keine Warnung.<br>Quellen: <a href=\"https://meteofrance.com/\">Météo-France</a> (Tramontane, Mistral noir), <a href=\"https://www.eumetrain.org/\">EUMETrain</a>, Messkampagne MAP 1999 (Drobinski u. a.), Lernziele EASA 050 08 04, 050 07 03 und 050 09 02. Gelände: AWS Terrain Tiles (SRTM)."
+}

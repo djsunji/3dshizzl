@@ -1,45 +1,38 @@
-// Gegenstände: Dejans E195-E2 (Drehpunkt am Hauptfahrwerk, Fans drehen, Klappen, Fahrwerk, Spoiler, Seitenruder),
+// Gegenstände: Dejans A321neo (Drehpunkt am Hauptfahrwerk, Fans drehen, Klappen, Fahrwerk, Spoiler, Seitenruder),
 // Reifenrauch beim Aufsetzen und die Zeichen im Bild: angegebene Strecken, Clearway, Wege, Marken für V1/VR/…, die 35-ft-Schranke,
 // Steigsegmente, Nettobahn, Hindernisraum und der Abstand über dem Mast.
 const craft = new T.Group(); craft.rotation.order = 'YZX'; scene.add(craft);
 const body = new T.Group(); craft.add(body);
-let E195 = null; const FANS = [], ACL = [], ACLB = [];
-const PITCH0 = -0.56 * DEG;
+let A321 = null; const FANS = [], ACL = [], ACLB = [];
+const PITCH0 = 0;   // die A321neo steht am Boden waagrecht
 try {
-  E195 = window.makeE195(T, renderer);
-  E195.ROOT.traverse(c => {
+  A321 = window.makeA321(T, renderer);
+  A321.ROOT.traverse(c => {
     if (c.isSprite && c.userData && /^(nav|strobe|land|beaconT|beaconB)$/.test(c.userData.kind)) { ACL.push(c); c.material.toneMapped = false; c.material.depthWrite = false; }
     else if (c.userData && c.userData.kind === 'beam') { ACLB.push(c); c.material.opacity = 0.22; c.visible = false; }
     else if (c.isSprite) c.visible = false;
     if (c.isMesh) { c.castShadow = true; } });
-  if (E195.G && E195.G.glow) E195.G.glow.visible = true;
-  // Hauptfahrwerk (Station 20,26 m, Reifen unten 0,15 m) in den Ursprung
-  E195.ROOT.position.set(-(20.75 - 20.26), -0.15, 0);
-  body.add(E195.ROOT);
-  // Fans: Schaufeln jedes Triebwerks in einen eigenen Drehkörper
-  const byParent = new Map();
-  E195.ROOT.traverse(o => { if (o.isMesh && o.material === E195.M.fan && o.geometry.type === 'BoxGeometry') { const p = o.parent; if (!byParent.has(p)) byParent.set(p, []); byParent.get(p).push(o); } });
-  for (const [p, bl] of byParent) {
-    const piv = new T.Group(); piv.position.set(-0.74, 0, 0); p.add(piv);
-    for (const b of bl) { b.position.x += 0.74; piv.add(b); }
-    p.updateMatrixWorld(true); const w = new T.Vector3(); p.getWorldPosition(w);
-    FANS.push({ piv, left: w.z < 0, a: 0 });
-  }
-} catch (e) { console.error('E195', e); const j = makeJet(41.5, '#d6246e'); body.add(j); }
+  if (A321.G && A321.G.glow) A321.G.glow.visible = true;
+  // Hauptfahrwerk (Station 21,97 m, Reifen unten auf Höhe 0) in den Ursprung
+  A321.ROOT.position.set(-(A321.OX - 21.97), 0, 0);
+  body.add(A321.ROOT);
+  // Fans: je Triebwerk ein Drehkörper des Modells
+  for (const f of A321.fans) FANS.push({ piv: { rotation: { set x(v) { f.set(v); } } }, left: f.left, a: 0 });
+} catch (e) { console.error('A321', e); const j = makeJet(41.5, '#d6246e'); body.add(j); }
 let cfgNow = '';
-// Fahrwerk 0 … 1, Klappenstufe (Index in E195.FLAPS), Spoiler 0 … 1, Seitenruder −1 … 1
+// Fahrwerk 0 … 1, Klappenstufe (Index in A321.FLAPS), Spoiler 0 … 1, Seitenruder −1 … 1
 function setCfg(g, f, spd, rud) {
-  const key = g.toFixed(2) + '/' + f.toFixed(2) + '/' + spd.toFixed(2) + '/' + rud.toFixed(2); if (!E195 || key === cfgNow) return; cfgNow = key;
-  const F = E195.FLAPS, i0 = Math.floor(f), i1 = Math.min(F.length - 1, i0 + 1), u = f - i0, fl = [0, lerp(F[i0][1], F[i1][1], u), lerp(F[i0][2], F[i1][2], u)];
+  const key = g.toFixed(2) + '/' + f.toFixed(2) + '/' + spd.toFixed(2) + '/' + rud.toFixed(2); if (!A321 || key === cfgNow) return; cfgNow = key;
+  const F = A321.FLAPS, i0 = Math.floor(f), i1 = Math.min(F.length - 1, i0 + 1), u = f - i0, fl = [0, lerp(F[i0][1], F[i1][1], u), lerp(F[i0][2], F[i1][2], u)];
   const e = g < 0.5 ? 4 * g ** 3 : 1 - Math.pow(-2 * g + 2, 3) / 2;
-  for (const s of E195.surfs) { let a = 0;
+  for (const s of A321.surfs) { let a = 0;
     if (s.type === 'flap') a = s.sd * fl[1] * DEG; else if (s.type === 'slat') a = -s.sd * fl[2] * DEG;
     else if (s.type === 'gs') a = -s.sd * spd * 55 * DEG; else if (s.type === 'mfs') a = -s.sd * spd * 40 * DEG; else if (s.type === 'rud') a = rud * 25 * DEG;
     s.piv.quaternion.setFromAxisAngle(s.axis, a); }
-  if (E195.gearN) E195.gearN.grp.rotation.z = (1 - e) * 92 * DEG;
-  for (const m of E195.gearM) { m.grp.rotation.x = m.sd * (1 - e) * 88 * DEG; m.grp.position.set(m.pv.x, m.pv.y - (1 - e) * 0.3, m.pv.z - m.sd * (1 - e) * 0.6); }
-  for (const b of E195.braces) b.visible = g > 0.55;
-  const nd = Math.sin(Math.PI * clamp(g, 0, 1)); for (const d of E195.ngDoors || []) d.piv.quaternion.setFromAxisAngle(d.axis, -d.sd * nd * 85 * DEG);
+  if (A321.gearN) A321.gearN.grp.rotation.z = (1 - e) * 92 * DEG;
+  for (const m of A321.gearM) { m.grp.rotation.x = m.sd * (1 - e) * 88 * DEG; m.grp.position.set(m.pv.x, m.pv.y - (1 - e) * 0.3, m.pv.z - m.sd * (1 - e) * 0.6); }
+  for (const b of A321.braces) b.visible = g > 0.55;
+  const nd = Math.sin(Math.PI * clamp(g, 0, 1)); for (const d of A321.ngDoors || []) d.piv.quaternion.setFromAxisAngle(d.axis, -d.sd * nd * 85 * DEG);
 }
 // Schatten des Flugzeugs: weiche Fläche am Boden (das Schattenbild der Sonne reicht nur in der Nähe)
 const shTex = cnvT(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,0.42)'); g.addColorStop(0.6, 'rgba(0,0,0,0.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }, false);

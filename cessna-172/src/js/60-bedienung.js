@@ -34,6 +34,14 @@ function applyVis() {
 }
 let exAnim = null;
 function applyExplode() { EXP.forEach(n => n.o.position.copy(n.ex).multiplyScalar(S.explode)); }
+// Lesson buttons «Pull it apart»: the parts fly far out, so the camera backs off and comes back when it is put together.
+let exCam = null;
+function explodeCam(e) {
+  if (e > 0.3 && S.explode < 0.3) {
+    exCam = { p: camera.position.clone(), t: controls.target.clone() };
+    flyTo(controls.target.clone().add(camera.position.clone().sub(controls.target).multiplyScalar(1 + 0.7 * e)), controls.target.clone(), 0.9);
+  } else if (e < 0.3 && exCam) { flyTo(exCam.p, exCam.t, 0.9); exCam = null; }
+}
 function setExplode(e, smooth) {
   if (e > 0 && S.cowl === 'on') S.cowl = 'off';
   if (smooth && !TESTMODE && !REDUCED) exAnim = { from: S.explode, to: e, k: 0 }; else { exAnim = null; S.explode = e; applyExplode(); }
@@ -58,7 +66,7 @@ function applySet(s) {
   if (s.cyl != null) S.cyl = s.cyl;
   if (s.sys && s.sys !== E.sys) { E.sys = s.sys; E.ice = 0; E.heat = false; E.pump = false; syncInfo(); }
   setRun(s.run);
-  exAnim = null; S.explode = 0; applyExplode();
+  exAnim = null; exCam = null; S.explode = 0; applyExplode();
   if (S.hud) $('hint').classList.add('gone');
   applyVis(); syncView(); syncRun(true);
   if (s.cam) goCam(s.cam, s.wide);
@@ -245,7 +253,7 @@ function flyTo(p, t, dur, fov) {
   if (TESTMODE || REDUCED || dur === 0) { camera.position.copy(p); controls.target.copy(t); camera.fov = fov; camera.updateProjectionMatrix(); controls.update(); dirty = true; return; }
   camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), f0: camera.fov, p1: p, t1: t, f1: fov, k: 0, dur: dur || 1.0 };
 }
-function goCam(c, wide) { const t = toWorld(V(c[3], c[4], c[5])), p = toWorld(V(c[0], c[1], c[2])), k = c[6] ? 1 : wide ? clamp(1.9 / camera.aspect, 1, 3) : clamp(1.25 / camera.aspect, 1, 2); p.sub(t).multiplyScalar(k).add(t); flyTo(p, t, undefined, c[6]); }
+function goCam(c, wide) { exCam = null; const t = toWorld(V(c[3], c[4], c[5])), p = toWorld(V(c[0], c[1], c[2])), k = c[6] ? 1 : wide ? clamp(1.9 / camera.aspect, 1, 3) : clamp(1.25 / camera.aspect, 1, 2); p.sub(t).multiplyScalar(k).add(t); flyTo(p, t, undefined, c[6]); }
 function goView(n) { if (CAMS[n]) goCam(CAMS[n], n !== 'engine' && n !== 'cockpit'); }
 const _box = new T.Box3();
 function focusPart(p) {

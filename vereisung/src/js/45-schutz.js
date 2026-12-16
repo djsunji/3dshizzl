@@ -68,29 +68,30 @@ function setCut(meshes, on, pl) { meshes.forEach(o => { if (!_cut.has(o) && !on)
 const CUT_ENG = new T.Plane(), CUT_SLAT = new T.Plane(), CUT_ENG_L = new T.Plane(), CUT_SLAT_L = new T.Plane();
 // Vorflügel: nur ein Fenster (Oberseite weg zwischen zwei Spannweiten-Stationen), sonst bleibt der Flügel ganz
 const CUT_S0 = new T.Plane(), CUT_S1 = new T.Plane(), CUT_S0_L = new T.Plane(), CUT_S1_L = new T.Plane(), CUT_WIN = [CUT_SLAT, CUT_S0, CUT_S1];
-function cutPlanes() { E195.ROOT.updateMatrixWorld(true); const mw = E195.ROOT.matrixWorld; CUT_ENG.copy(CUT_ENG_L).applyMatrix4(mw); CUT_SLAT.copy(CUT_SLAT_L).applyMatrix4(mw); CUT_S0.copy(CUT_S0_L).applyMatrix4(mw); CUT_S1.copy(CUT_S1_L).applyMatrix4(mw); }
-const SLATS_L = E195.surfs.filter(s => s.type === 'slat' && s.sd === -1).map(s => s.mesh);
+function cutPlanes() { A321.ROOT.updateMatrixWorld(true); const mw = A321.ROOT.matrixWorld; CUT_ENG.copy(CUT_ENG_L).applyMatrix4(mw); CUT_SLAT.copy(CUT_SLAT_L).applyMatrix4(mw); CUT_S0.copy(CUT_S0_L).applyMatrix4(mw); CUT_S1.copy(CUT_S1_L).applyMatrix4(mw); }
+const SLATS_L = A321.slatMeshes[-1];
 const NAC_L = []; { // Gondel und Einlauflippe des linken Triebwerks (Schalen: gross in Höhe und Breite)
-  E195.ROOT.updateMatrixWorld(true); const xl = E195.OX - E195.XL, zl = -E195.ZE, inv = new T.Matrix4().copy(E195.ROOT.matrixWorld).invert();
-  E195.ROOT.traverse(o => { if (!o.isMesh || !o.visible) return; const b = new T.Box3().setFromObject(o).applyMatrix4(inv), c = b.getCenter(new T.Vector3()), sz = b.getSize(new T.Vector3());
-    if (Math.abs(c.z - zl) < 0.6 && c.x > xl - 5.5 && c.x < xl + 0.6 && Math.abs(c.y - E195.YE) < 0.8 && sz.y > 1.2 && sz.z > 1.0 && sz.y < 3.2) NAC_L.push(o); }); }
+  A321.ROOT.updateMatrixWorld(true); const xl = A321.OX - A321.XL, zl = -A321.ZE, inv = new T.Matrix4().copy(A321.ROOT.matrixWorld).invert();
+  A321.ROOT.traverse(o => { if (!o.isMesh || !o.visible) return; const b = new T.Box3().setFromObject(o).applyMatrix4(inv), c = b.getCenter(new T.Vector3()), sz = b.getSize(new T.Vector3());
+    if (Math.abs(c.z - zl) < 0.6 && c.x > xl - 5.5 && c.x < xl + 0.6 && Math.abs(c.y - A321.YE) < 0.8 && sz.y > 1.2 && sz.z > 1.0 && sz.y < 3.2) NAC_L.push(o); }); }
 
 /* ---------- Flügel: Piccolo-Rohr und Heissluft ---------- */
-const GW = group(E195.ROOT); GW.visible = false;
+const GW = group(A321.ROOT); GW.visible = false;
 { // Vorflügel: Oberseite weggeschnitten (Ebene entlang der Spannweite knapp über dem Rohr), Triebwerk: äussere Hälfte weg
-  const A = wm(EW[-1], 3, 0.045), B = wm(EW[-1], 15, 0.045), n = B.clone().sub(A).cross(V(1, 0, 0)).normalize(); if (n.y > 0) n.negate();
+  const A = wm(EW[-1], 9, 0.045), B = wm(EW[-1], 15.5, 0.045), n = B.clone().sub(A).cross(V(1, 0, 0)).normalize(); if (n.y > 0) n.negate();
   CUT_SLAT_L.setFromNormalAndCoplanarPoint(n, A.clone().add(V(0, 0.05, 0)));
   const d = B.clone().sub(A).normalize(); // nach aussen
-  CUT_S0_L.setFromNormalAndCoplanarPoint(d.clone().negate(), wm(EW[-1], 6.2, 0.045)); CUT_S1_L.setFromNormalAndCoplanarPoint(d, wm(EW[-1], 12.6, 0.045));
-  CUT_ENG_L.setFromNormalAndCoplanarPoint(V(0, 0, 1), V(0, 0, -E195.ZE));
+  CUT_S0_L.setFromNormalAndCoplanarPoint(d.clone().negate(), wm(EW[-1], 10.3, 0.045)); CUT_S1_L.setFromNormalAndCoplanarPoint(d, wm(EW[-1], 14.6, 0.045));
+  CUT_ENG_L.setFromNormalAndCoplanarPoint(V(0, 0, 1), V(0, 0, -A321.ZE));
 }
-const PIC = []; for (let s = 2.15; s <= 16.1; s += 0.35) PIC.push(wm(EW[-1], s, 0.045));
+const PIC = []; for (let s = 8.8; s <= 16.1; s += 0.35) PIC.push(wm(EW[-1], s, 0.045));
 const picPipe = pipe(PIC.map(p => [p.x, p.y, p.z]), 0.035, M.copper, GW);
-const duct = pipe([[E195.OX - 15.9, 2.05, -E195.ZE], [E195.OX - 15.6, 2.45, -E195.ZE], wm(EW[-1], E195.ZE, 0.045).toArray()], 0.06, M.steel, GW);
-const valveW = mesh(new T.CylinderGeometry(0.11, 0.11, 0.2, 20), M.green, GW, [E195.OX - 15.75, 2.27, -E195.ZE]);
+const VLV = wm(EW[-1], 7.4, 0.045);                     // Enteisungsventil im Flügel, vor den geheizten Vorflügeln 3 bis 5
+const duct = pipe([[A321.OX - A321.DIM.eng.x - 2.2, A321.YE + 0.6, -A321.ZE], [A321.OX - A321.DIM.eng.x - 3.0, A321.YE + 1.05, -A321.ZE], wm(EW[-1], A321.ZE, 0.045).toArray(), VLV.toArray(), wm(EW[-1], 8.8, 0.045).toArray()], 0.06, M.steel, GW);
+const valveW = mesh(new T.CylinderGeometry(0.11, 0.11, 0.2, 20), M.green, GW, VLV.toArray());
 const hotIM = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6), new T.MeshBasicMaterial({ color: 0xffffff }), 420); hotIM.frustumCulled = false; hotIM.instanceColor = new T.InstancedBufferAttribute(new Float32Array(420 * 3).fill(1), 3);
-E195.ROOT.add(hotIM); hotIM.visible = false;
-const HOTP = []; { const r = rng(57); for (let i = 0; i < 420; i++) HOTP.push({ s: 6.4 + r() * 6.0, u: r(), up: r() < 0.55, sp: 0.6 + r() * 0.5 }); }
+A321.ROOT.add(hotIM); hotIM.visible = false;
+const HOTP = []; { const r = rng(57); for (let i = 0; i < 420; i++) HOTP.push({ s: 10.4 + r() * 4.1, u: r(), up: r() < 0.55, sp: 0.6 + r() * 0.5 }); }
 const cHot = new T.Color('#ff5a1f'), cWarm2 = new T.Color('#ffc233');
 function wingHotPlace(dt, on) {
   hotIM.visible = on && S.flow; if (!hotIM.visible) return;
@@ -106,11 +107,11 @@ function wingHotPlace(dt, on) {
 }
 // warme Haut an der Vorderkante (Leuchten nach Temperatur)
 const glowMat = new T.MeshBasicMaterial({ color: lin('#ff6a2a'), transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, clippingPlanes: CUT_WIN, clipIntersection: true });
-const glowW = [mesh(surfPatch(EW[-1], 2.1, 16.15, 0.0, 0.07, 1, 0.012, 30, 5), glowMat, GW), mesh(surfPatch(EW[-1], 2.1, 16.15, 0.0, 0.07, 0, 0.012, 30, 5), glowMat, GW)];
+const glowW = [mesh(surfPatch(EW[-1], 8.75, 16.15, 0.0, 0.07, 1, 0.012, 30, 5), glowMat, GW), mesh(surfPatch(EW[-1], 8.75, 16.15, 0.0, 0.07, 0, 0.012, 30, 5), glowMat, GW)];
 
 /* ---------- Triebwerkseinlauf: Ringkanal (D-duct) mit Heissluft ---------- */
-const GE = group(E195.ROOT); GE.visible = false;
-const XLIP = E195.OX - E195.XL, ZL = -E195.ZE, YLIP = E195.YE;
+const GE = group(A321.ROOT); GE.visible = false;
+const XLIP = A321.OX - A321.XL, ZL = -A321.ZE, YLIP = A321.YE;
 const ringE = mesh(new T.TorusGeometry(0.985, 0.05, 12, 80), M.copper, GE, [XLIP - 0.08, YLIP, ZL]); ringE.rotation.y = Math.PI / 2;
 const supE = pipe([[XLIP - 0.08, YLIP + 0.96, ZL], [XLIP - 0.5, YLIP + 0.93, ZL], [XLIP - 2.3, YLIP + 0.82, ZL], [XLIP - 2.6, YLIP + 0.52, ZL], [XLIP - 2.75, YLIP + 0.42, ZL]], 0.045, M.copper, GE);
 const valveE = mesh(new T.CylinderGeometry(0.08, 0.08, 0.16, 18), M.green, GE, [XLIP - 1.6, YLIP + 0.86, ZL]);
@@ -138,8 +139,8 @@ const CHE = []; { const r = rng(91); for (let i = 0; i < 40; i++) CHE.push({ a: 
 const lipIceM = mesh(new T.TorusGeometry(1.0, 0.04, 10, 64), RIME_P, GE, [XLIP + 0.04, YLIP, ZL]); lipIceM.rotation.y = Math.PI / 2;
 
 /* ---------- elektrische Heizung: Fenster, Sonden, Eiswarngerät ---------- */
-const GL = group(E195.ROOT); GL.visible = false;
-const WS = []; E195.ROOT.traverse(o => { if (o.isMesh && o.userData && o.userData.pid === 'cockpitfenster') WS.push(o); });
+const GL = group(A321.ROOT); GL.visible = false;
+const WS = []; A321.ROOT.traverse(o => { if (o.isMesh && o.userData && o.userData.pid === 'cockpitfenster') WS.push(o); });
 const WS_C = V(0, 0, 0); // wird nach den Sonden gesetzt: Mitte der linken Frontscheibe
 const wsHeatMat = new T.MeshBasicMaterial({ color: lin('#ffb347'), transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending });
 const wsFrostMat = new T.MeshStandardMaterial({ color: lin('#f4f8fc'), roughness: 0.9, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide, emissive: lin('#6d7f93'), emissiveIntensity: 0.25 });
@@ -147,31 +148,31 @@ const wsOver = WS.map(o => { const a = new T.Mesh(o.geometry, wsHeatMat), b = ne
 // Sonden: Lage auf der linken Rumpfseite per Strahl gesucht
 const ray = new T.Raycaster();
 function skinPoint(X, y) {
-  E195.ROOT.updateMatrixWorld(true); const o = acW(V(E195.OX - X, y, -6)), d = acW(V(E195.OX - X, y, 0)).sub(o).normalize();
-  ray.set(o, d); const h = ray.intersectObject(E195.G.skin, true)[0]; if (!h) return V(E195.OX - X, y, -1.4);
-  return E195.ROOT.worldToLocal(h.point.clone());
+  A321.ROOT.updateMatrixWorld(true); const o = acW(V(A321.OX - X, y, -6)), d = acW(V(A321.OX - X, y, 0)).sub(o).normalize();
+  ray.set(o, d); const h = ray.intersectObject(A321.G.skin, true)[0]; if (!h) return V(A321.OX - X, y, -1.4);
+  return A321.ROOT.worldToLocal(h.point.clone());
 }
 const heatTip = new T.MeshStandardMaterial({ color: lin('#c9ced4'), metalness: 0.9, roughness: 0.3, emissive: lin('#ff5a1f'), emissiveIntensity: 0 });
 const PROBES = {};
-// Sonden aus Dejans E195 (Luftdatensonden «adp», TAT-Sonde, Eiswarngeräte «iced»): nur die linke Seite, Mittelpunkt im Rumpf-Rahmen
-function pidMeshes(pid) { const L = []; E195.ROOT.updateMatrixWorld(true); E195.ROOT.traverse(o => { if (o.isMesh && o.userData && o.userData.pid === pid) { const bb = new T.Box3().setFromObject(o), c = E195.ROOT.worldToLocal(bb.getCenter(new T.Vector3())); const mx = E195.ROOT.worldToLocal(bb.max.clone()); L.push({ o, c, mx }); } }); return L; }
+// Sonden aus Dejans A321neo (Luftdatensonden «adp», TAT-Sonde, Eiswarngeräte «iced»): nur die linke Seite, Mittelpunkt im Rumpf-Rahmen
+function pidMeshes(pid) { const L = []; A321.ROOT.updateMatrixWorld(true); A321.ROOT.traverse(o => { if (o.isMesh && o.userData && o.userData.pid === pid) { const bb = new T.Box3().setFromObject(o), c = A321.ROOT.worldToLocal(bb.getCenter(new T.Vector3())); const mx = A321.ROOT.worldToLocal(bb.max.clone()); L.push({ o, c, mx }); } }); return L; }
 {
   const g = (k, p, build) => { const grp = group(GL); grp.position.copy(p); build(grp); PROBES[k] = { grp, p }; };
   const adp = pidMeshes('adp'), tat = pidMeshes('tat'), ice = pidMeshes('iced');
   // die verchromten Rohre sind die Pitotrohre: sie werden geheizt
-  const tubes = adp.filter(a => a.o.material === E195.M.chrome || (a.mx.x - a.c.x) > 0.06);
+  const tubes = adp.filter(a => a.o.material === A321.M.chrome || (a.mx.x - a.c.x) > 0.06);
   tubes.forEach(a => { a.o.material = heatTip; });
   tat.forEach(a => { a.o.material = heatTip; }); ice.forEach(a => { a.o.material = heatTip; });
   const left = L => L.filter(a => a.c.z < 0).sort((u, v) => v.c.y - u.c.y);
-  const tp = left(tubes)[0] || left(adp)[0] || { c: V(E195.OX - 1.5, 1.0, -1.2), mx: V(E195.OX - 1.3, 1, -1.2) };
+  const tp = left(tubes)[0] || left(adp)[0] || { c: V(A321.OX - 1.5, 1.0, -1.2), mx: V(A321.OX - 1.3, 1, -1.2) };
   g('pitot', V(tp.mx.x, tp.c.y, tp.c.z), gr => { mesh(new T.SphereGeometry(0.03, 10, 8), RIME_P, gr).name = 'ice'; });
-  const tt = left(tat)[0] || { c: V(E195.OX - 2.9, 0.3, -1.3) };
+  const tt = left(tat)[0] || { c: V(A321.OX - 2.9, 0.3, -1.3) };
   g('tat', tt.c, gr => { });
-  const ic = left(ice)[0] || { c: V(E195.OX - 2.2, 0.7, -1.3) };
+  const ic = left(ice)[0] || { c: V(A321.OX - 2.2, 0.7, -1.3) };
   g('det', ic.c, gr => { mesh(new T.CylinderGeometry(0.03, 0.03, 0.016, 12), RIME_P, gr, [0, 0, -0.035]).name = 'ice'; gr.children[0].rotation.x = Math.PI / 2; });
   PROBES.det.probe = ic.o || mesh(new T.CylinderGeometry(0.018, 0.018, 0.07, 8), heatTip, PROBES.det.grp);
-  WS_C.set(tp.c.x - 0.75, tp.c.y + 1.0, -0.55);
-  const ap = skinPoint(3.6, tp.c.y - 0.45);
+  WS_C.copy(A321.probes.ws);
+  const ap = A321.probes.aoa.clone();
   g('aoa', ap, gr => { const v = mesh(new T.BoxGeometry(0.16, 0.08, 0.012), heatTip, gr, [-0.04, 0, -0.03]); v.name = 'vane'; mesh(new T.CylinderGeometry(0.05, 0.05, 0.015, 16), M.dark, gr, [0, 0, -0.005]).rotation.x = Math.PI / 2; });
 }
 // Pitot-Eis ein- und ausblenden
@@ -276,8 +277,8 @@ label('Filtered cold air', '', '#2f8cff', () => V(-0.75, -1.0, 0), () => S.mode 
 label('Ice', 'in the venturi and at the throttle', '#5a6b80', () => V(0.14, 0.3, -0.1), () => S.mode === 'prot' && S.prot === 'carb' && carbIce.visible, 1);
 label('To the cylinders', '', '#8796ab', () => V(-1.0, 1.95, 0), () => S.mode === 'prot' && S.prot === 'carb', 6);
 // Beschriftungen am Flugzeug
-label('Piccolo tube', 'hot bleed air in the slats', '#c27a48', () => acW(wm(EW[-1], 10.5, 0.045)), () => S.mode === 'prot' && S.prot === 'wing', 1);
-label('Bleed air from the engine', 'anti-ice valve', '#2fa84f', () => acW(V(E195.OX - 15.75, 2.27, -E195.ZE)), () => S.mode === 'prot' && S.prot === 'wing', 2);
+label('Piccolo tube', 'hot bleed air in the slats', '#c27a48', () => acW(wm(EW[-1], 12.4, 0.045)), () => S.mode === 'prot' && S.prot === 'wing', 1);
+label('Bleed air from the engine', 'anti-ice valve', '#2fa84f', () => acW(VLV), () => S.mode === 'prot' && S.prot === 'wing', 2);
 label('Ice on the slats', '', '#5a6b80', () => acW(EW[-1].pt(13, 0, 1)), () => S.mode === 'prot' && S.prot === 'wing' && ACICE.visible, 2);
 label('Ring duct in the inlet lip', 'hot air goes round', '#c27a48', () => acW(V(XLIP - 0.08, YLIP + 0.99, ZL)), () => S.mode === 'prot' && S.prot === 'engine', 1);
 label('Hot air from the compressor', '', '#ff5a1f', () => acW(V(XLIP - 2.3, YLIP + 0.82, ZL)), () => S.mode === 'prot' && S.prot === 'engine', 3);

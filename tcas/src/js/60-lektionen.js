@@ -5,7 +5,7 @@ const LESSONS = [
     set: { sc: 'tcas', intr: 'a320', resp: 'follow', t: 0, view: 'all' },
     b: `<p>TCAS (ACAS II) works like a small secondary radar on board. It asks the transponders of the aircraft around on <b>1030 MHz</b> and listens to their answers on <b>1090 MHz</b>. From the answers it works out the range, how fast it closes, the altitude difference and the vertical speed of the other aircraft.</p>
 <ul><li>It works without ATC and without a ground radar.</li><li>A <b>traffic advisory (TA)</b> warns: look out. A <b>resolution advisory (RA)</b> tells the crew to climb, descend or limit the vertical speed.</li><li>TCAS II gives RAs in the <b>vertical</b> only, never a turn. TCAS I gives TAs only.</li><li>ACAS II (TCAS II version 7.1) is required for turbine aeroplanes over 5700 kg or with more than 19 passenger seats.</li></ul>
-<p>Here our E195-E2 flies east at 7,000 ft. An A320 comes the other way at the same altitude.</p>`,
+<p>Here our A321neo flies east at 7,000 ft. An A320 comes the other way at the same altitude.</p>`,
     acts: [['t:0', 'Start the encounter'], ['view:above', 'View from above'], ['tab:tcas', 'Open the TCAS display']],
     x: 'TCAS II resolution advisories are vertical only. TCAS I gives traffic advisories only. TCAS interrogates on 1030 MHz, the transponders reply on 1090 MHz.',
     q: { q: 'Which statement about TCAS II is correct?', a: ['It gives resolution advisories in the vertical plane only', 'It gives turn and climb advisories', 'It needs the ground radar to work', 'It only sees aircraft that have TCAS'], c: 0, why: 'TCAS II resolution advisories are vertical only: climb, descend, level off or limits on the vertical speed. It sees any aircraft with a working transponder and does not need a ground radar.' } },
@@ -21,14 +21,14 @@ const LESSONS = [
     b: `<p>Our aircraft is in the middle, the ring of dots is at 2 NM. Each symbol shows another aircraft:</p>
 <ul><li><b>Hollow diamond</b>: other traffic.</li><li><b>Filled diamond</b>: proximate traffic, within 6 NM and 1,200 ft.</li><li><b>Amber circle</b>: traffic advisory (TA).</li><li><b>Red square</b>: resolution advisory (RA).</li><li>The number is the altitude difference in hundreds of feet: <b>+05</b> is 500 ft above us (written above the symbol), <b>−02</b> is 200 ft below (written below). An arrow means it climbs or descends at 500 ft/min or more.</li><li>Without altitude (Mode A only) there is no number.</li></ul>
 <p>This classic display shows TCAS inside the vertical speed indicator. Modern cockpits show the same symbols on the navigation display.</p>`,
-    acts: [['t:7', 'Watch from the start'], ['t:9', 'Jump to the TA'], ['t:24', 'Jump to the RA'], ['tab:tcas', 'Open the TCAS display']],
+    acts: [['t:7', 'Just before the TA'], ['t:9', 'Jump to the TA'], ['t:24', 'Jump to the RA'], ['tab:tcas', 'Open the TCAS display']],
     x: 'Red square = RA, amber circle = TA, filled diamond = proximate traffic (within 6 NM and 1,200 ft), hollow diamond = other traffic. "+05" with an up arrow: 500 ft above us and climbing.',
     q: { q: 'The display shows an amber circle with "−03" and a down arrow. What does it mean?', a: ['A TA: the traffic is 300 ft below us and descending', 'An RA: descend 300 ft', 'Proximate traffic 300 ft above us, climbing', 'A TA: the traffic is 3 NM away'], c: 0, why: 'The amber circle is a TA. The number is the altitude difference in hundreds of feet (minus = below us); the arrow shows at least 500 ft/min up or down.' } },
   { t: 'Traffic advisory: look out', s: '"TRAFFIC, TRAFFIC" about 40 s before',
     set: { sc: 'tcas', intr: 'a320', resp: 'follow', t: 5, view: 'own' },
     b: `<p>With a TA, TCAS says <b>"TRAFFIC, TRAFFIC"</b>: this aircraft could become a threat.</p>
 <ul><li>Look out and try to see the traffic.</li><li>Get ready for an RA: hands on the controls, know what to do.</li><li><b>Do not manoeuvre</b> on a TA alone: no climb, no descent, no turn.</li><li>Never turn because of the traffic display: the direction it shows is not accurate enough for that.</li></ul>`,
-    acts: [['t:5', 'Watch the TA again'], ['view:own', 'Behind the E195']],
+    acts: [['t:5', 'Watch the TA again'], ['view:own', 'Behind the A321']],
     x: 'Do not manoeuvre on a TA alone. A TA is for looking out and getting ready for an RA. Never turn based on the traffic display.',
     q: { q: 'TCAS says "TRAFFIC, TRAFFIC". What should the crew do?', a: ['Look out for the traffic and get ready for an RA', 'Climb 500 ft at once', 'Turn away from the traffic shown on the display', 'Ask ATC for a new level and wait'], c: 0, why: 'A TA asks for a visual search and preparation for a possible RA. Manoeuvres based on a TA alone are not allowed.' } },
   { t: 'Resolution advisory: climb or descend', s: 'Both TCAS agree who goes which way',
@@ -55,7 +55,7 @@ const LESSONS = [
   { t: 'Clear of conflict, back to the clearance', s: 'Tell ATC, then return',
     set: { sc: 'tcas', intr: 'a320', resp: 'follow', t: 47, view: 'side' },
     b: `<p>After the closest point the range grows again: <b>"CLEAR OF CONFLICT"</b>.</p>
-<ul><li>Return promptly to the last ATC clearance, here 7,000 ft.</li><li>Tell ATC, for example "RDY195, clear of conflict, returning to 7,000 ft".</li><li>From then on the controller is responsible for the separation again.</li><li>After the flight the crew reports the RA in a safety report.</li></ul>`,
+<ul><li>Return promptly to the last ATC clearance, here 7,000 ft.</li><li>Tell ATC, for example "RDY321, clear of conflict, returning to 7,000 ft".</li><li>From then on the controller is responsible for the separation again.</li><li>After the flight the crew reports the RA in a safety report.</li></ul>`,
     acts: [['t:47', 'Watch "clear of conflict"'], ['tab:tcas', 'Show the event list']],
     x: 'After "CLEAR OF CONFLICT" return promptly to the ATC clearance and inform ATC. During the RA the controller is not responsible for the separation of the aircraft involved.',
     q: { q: 'When is the controller responsible for the separation again after an RA?', a: ['When the crew reports clear of conflict, returning to or back at the clearance', 'As soon as the RA starts', 'Only after landing', 'When TCAS shows the TA symbol again'], c: 0, why: 'From the "TCAS RA" report until the crew reports clear of conflict, the controller does not try to change the flight path and is not responsible for the separation from the conflicting aircraft.' } },
@@ -64,7 +64,7 @@ const LESSONS = [
     set: { sc: 'mtn', mtn: 'none', t: 58, view: 'side', notes: { m2: 1 } },
     b: `<p>Controlled flight into terrain (<b>CFIT</b>): an aircraft that works perfectly is flown into the ground, mostly in cloud or at night. Here the crew believes the Säntis is already behind them and descends to 6,000 ft.</p>
 <ul><li>The first <b>GPWS</b> only used the radio altimeter. It looks straight down and warns when the ground comes up fast (Modes 1 to 5).</li><li>In steep mountains that is too late: here basic GPWS would warn only seconds before the impact (grey mark).</li><li><b>EGPWS</b>, a TAWS, compares the GPS position and the flight path with a terrain database and looks <b>ahead</b>.</li><li>TAWS Class A is required for turbine aeroplanes over 5700 kg or with more than 9 passenger seats.</li></ul>`,
-    acts: [['t:58', 'Watch the end'], ['t:26', 'Watch from the start'], ['tab:terrain', 'Open the side view']],
+    acts: [['t:26', 'The terrain colours'], ['t:58', 'Watch the end'], ['tab:terrain', 'Open the side view']],
     x: 'Basic GPWS uses the radio altimeter and looks only down. EGPWS (TAWS) adds a forward-looking terrain alert from a terrain database and the aircraft position.',
     q: { q: 'What does EGPWS add to the basic GPWS modes?', a: ['A look-ahead terrain alert from a terrain database and the aircraft position', 'A second radio altimeter', 'Ground mapping with the weather radar', 'An automatic pull-up by the autopilot'], c: 0, why: 'EGPWS compares the predicted flight path with a terrain database (position from GPS or the FMS) and warns of terrain ahead, not only below.' } },
   { t: 'Look ahead: caution and warning', s: 'About 60 s and 30 s before the terrain',
@@ -94,7 +94,7 @@ const LESSONS = [
     b: `<p>The basic modes use the radio altimeter. They work near the ground, mainly on approach and after take-off.</p>
 <ul><li><b>Mode 1</b>, excessive descent rate: the aircraft descends too fast for its height above the ground. First <b>"SINK RATE, SINK RATE"</b>, then <b>"PULL UP"</b>.</li><li><b>Mode 3</b>, altitude loss after take-off or a go-around: <b>"DON'T SINK, DON'T SINK"</b>.</li></ul>
 <p>First a steep, unstable approach to runway 14: the crew corrects only after "PULL UP". Then a take-off from runway 28 with the thrust reduced too early.</p>`,
-    acts: [['gv:sink', 'Mode 1: too steep'], ['gv:dontsink', 'Mode 3: sinking after take-off'], ['view:own', 'Behind the E195']],
+    acts: [['gv:sink', 'Mode 1: too steep'], ['gv:dontsink', 'Mode 3: sinking after take-off'], ['view:own', 'Behind the A321']],
     x: 'Mode 1 SINK RATE and PULL UP: descent rate too high for the radio height. Mode 3 DON\'T SINK: altitude loss after take-off or a go-around.',
     q: { q: 'Shortly after take-off the aircraft starts to lose height. Which GPWS alert sounds?', a: ['"DON\'T SINK, DON\'T SINK"', '"SINK RATE, SINK RATE"', '"TOO LOW, TERRAIN"', '"GLIDESLOPE"'], c: 0, why: 'Mode 3 warns of altitude loss after take-off or a go-around: DON\'T SINK. SINK RATE belongs to Mode 1, a high descent rate.' } },
   { t: 'Basic GPWS: approach checks', s: 'Mode 2, 4 and 5: terrain, gear, flaps, glideslope',

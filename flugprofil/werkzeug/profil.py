@@ -1,4 +1,4 @@
-"""Flugprofil Zürich -> Lissabon (Embraer E195-E2, typische gerundete Werte, keine Flughandbuch-Daten).
+"""Flugprofil Zürich -> Lissabon (seit 14.12.2026 Airbus A321neo, vorher Embraer E195-E2; typische gerundete Werte, keine Flughandbuch-Daten).
 Dejan 12.12.2026: «nimm aber das 3d model vom embraer» -> Flugzeug und Werte E195-E2 statt A320.
 Embraer-Angaben (E195-E2 Spec): MTOW 62 500 kg, MLW 54 000 kg, max. Nutzlast 16 150 kg, Treibstoff 13 690 kg, M0.82 max., FL410.
 Leermasse (OEW) 35 700 kg nach Embraer-Broschüre (Wikipedia-Tabelle).
@@ -86,11 +86,11 @@ def speeds(d, ft, ph):
     m = mach_from_cas(cas, ft); tas = m * a_kt(ft)
     return cas, m, tas
 
-# Treibstoff (kg): typische Werte E195-E2 (Reiseflug etwa 1750 kg/h bei rund 50 t; geschätzt aus Masse, Gleitzahl und Verbrauch der PW1900G)
-FF = {'to': 4200, 'clb': 3000, 'crz': 1750, 'des': 450, 'app': 900}  # kg/h (Mittelwerte)
-TAXI, ALTN, FRES = 150, 1000, 800
-# Leermasse 35,7 t + 120 Fluggäste mit Gepäck (je etwa 97 kg) + 0,7 t Fracht
-ZFM = 48000
+# Treibstoff (kg): typische Werte A321neo (Reiseflug etwa 2365 kg/h bei rund 74 t, zwei LEAP-1A); gleiche Werte in a321-werte.js
+FF = {'to': 7200, 'clb': 4600, 'crz': 2365, 'des': 600, 'app': 1300}  # kg/h (Mittelwerte)
+TAXI, ALTN, FRES = 200, 1500, 1100
+# Leermasse 50,1 t + 180 Fluggäste mit Gepäck (je etwa 97 kg) + 0,4 t Fracht
+ZFM = 68000
 pts = []; t = 0.0; fuel_used = 0.0
 step = 2.0
 d = 0.0
@@ -101,7 +101,7 @@ while d <= L_nm + 1e-6:
     gs = max(120, tas + wind)
     if prev is not None:
         dt = step / gs  # h
-        t += dt; fuel_used += FF[ph] * (1 - 0.06 * (fuel_used / 6000)) * dt
+        t += dt; fuel_used += FF[ph] * (1 - 0.06 * (fuel_used / 8500)) * dt
     pts.append(dict(d=round(d, 1), ft=round(ft), ph=ph, cas=round(cas), m=round(m, 3), tas=round(tas), gs=round(gs), t=round(t * 60, 1), fu=round(fuel_used)))
     prev = d; d += step
 TRIP = round(fuel_used / 10) * 10
@@ -114,8 +114,8 @@ for p in pts:
 fp = dict(L_nm=round(L_nm, 1), TOC=TOC, STEP=[STEP0, STEP1], TOD=TOD, FL100=[FL100_CLB, FL100_DES], GS_INT=GS_INT,
           CRZ=[CRZ1, CRZ2], XOVER=XOVER, XOVER_D=XOVER_D, WIND=WIND, fuel=dict(taxi=TAXI, trip=TRIP, cont=CONT, altn=ALTN, fres=FRES, block=BLOCK, tof=TOF),
           ZFM=ZFM, TOM=TOM, LM=TOM - TRIP, time_min=round(t * 60), elev=[ELEV_DEP, ELEV_ARR], TA=[7000, 4000],
-          AC='E195-E2', SPD=dict(clb_cas=CLB_CAS, clb_m=CLB_M, crz_m=CRZ_M, des_m=DES_M, des_cas=DES_CAS),
-          LIM=dict(mtom=62500, mlm=54000, oew=35700, pax=120))
+          AC='A321neo', SPD=dict(clb_cas=CLB_CAS, clb_m=CLB_M, crz_m=CRZ_M, des_m=DES_M, des_cas=DES_CAS),
+          LIM=dict(mtom=97000, mlm=79200, oew=50100, pax=180))
 print(json.dumps({k: v for k, v in fp.items()}, indent=0)[:900])
 # Gelände als Int16 (m), along x across
 h16 = np.clip(np.round(H), -32000, 32000).astype('<i2')

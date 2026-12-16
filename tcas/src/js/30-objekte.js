@@ -1,4 +1,4 @@
-// Gegenstände im Bild: unsere E195-E2 und der andere (A320, Cessna, Segelflugzeug), die Schutzräume von TCAS (TA und RA),
+// Gegenstände im Bild: unsere A321neo und der andere (A320, Cessna, Segelflugzeug), die Schutzräume von TCAS (TA und RA),
 // Flugwege, Lote zum Boden, der Ort der grössten Annäherung, die Vorausschau der Geländewarnung, Gleitweg und Aufprall.
 // Kleine Dinge werden mit dem Abstand zur Kamera vergrössert, damit man sie sieht.
 const SC = []; // { o, L: Länge in km, px: Grösse auf dem Bildschirm }
@@ -44,32 +44,32 @@ function makeGlider() {
   part(g, new T.BoxGeometry(0.7, 1.2, 0.06), wht, -3.9, 0.7, 0); part(g, new T.BoxGeometry(0.5, 0.06, 2.6), wht, -4.0, 1.3, 0);
   return o;
 }
-// unsere E195-E2: Dejans Modell (aus e195-e2/index.html); Fahrwerk und Klappen je nach Lage
-const K195 = 1.5 / 41.5;
-let E195 = null;
+// unsere A321neo: Dejans Modell (aus a321neo/src); Fahrwerk und Klappen je nach Lage
+const K321 = 1.5 / 44.51;
+let A321 = null;
 function makeOwn() {
-  const o = new T.Group(), g = new T.Group(); g.scale.setScalar(0.0415 / 1.5); o.add(g);
+  const o = new T.Group(), g = new T.Group(); g.scale.setScalar(0.04451 / 1.5); o.add(g);
   try {
-    E195 = window.makeE195(T, renderer);
-    E195.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
-    E195.ROOT.scale.setScalar(K195);
-    E195.ROOT.position.set(-(E195.OX - 20.5) * K195, -3.9 * K195, 0);
-    g.add(E195.ROOT);
-  } catch (e) { console.error('E195', e); const j = makeJet('#d6246e'); o.add(j); }
+    A321 = window.makeA321(T, renderer, { srgb: false });
+    A321.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
+    A321.ROOT.scale.setScalar(K321);
+    A321.ROOT.position.set(-(A321.OX - 22.0) * K321, -A321.CY * K321, 0);
+    g.add(A321.ROOT);
+  } catch (e) { console.error('A321', e); const j = makeJet('#d6246e'); o.add(j); }
   return o;
 }
 let cfgNow = '';
-// Fahrwerk (0 eingefahren … 1 ausgefahren) und Klappenstufe (Index in E195.FLAPS)
+// Fahrwerk (0 eingefahren … 1 ausgefahren) und Klappenstufe (Index in A321.FLAPS)
 function setCfg(g, f) {
-  const key = g.toFixed(2) + '/' + f; if (!E195 || key === cfgNow) return; cfgNow = key;
-  const R = Math.PI / 180, fl = E195.FLAPS[f] || E195.FLAPS[0], e = g < 0.5 ? 4 * g ** 3 : 1 - Math.pow(-2 * g + 2, 3) / 2;
-  for (const s of E195.surfs) { let a = 0; if (s.type === 'flap') a = s.sd * fl[1] * R; else if (s.type === 'slat') a = -s.sd * fl[2] * R; s.piv.quaternion.setFromAxisAngle(s.axis, a); }
-  if (E195.gearN) E195.gearN.grp.rotation.z = (1 - e) * 92 * R;
-  for (const m of E195.gearM) { m.grp.rotation.x = m.sd * (1 - e) * 88 * R; m.grp.position.set(m.pv.x, m.pv.y - (1 - e) * 0.3, m.pv.z - m.sd * (1 - e) * 0.6); }
-  for (const b of E195.braces) b.visible = g > 0.55;
-  const nd = Math.sin(Math.PI * clamp(g, 0, 1)); for (const d of E195.ngDoors || []) d.piv.quaternion.setFromAxisAngle(d.axis, -d.sd * nd * 85 * R);
+  const key = g.toFixed(2) + '/' + f; if (!A321 || key === cfgNow) return; cfgNow = key;
+  const R = Math.PI / 180, fl = A321.FLAPS[f] || A321.FLAPS[0], e = g < 0.5 ? 4 * g ** 3 : 1 - Math.pow(-2 * g + 2, 3) / 2;
+  for (const s of A321.surfs) { let a = 0; if (s.type === 'flap') a = s.sd * fl[1] * R; else if (s.type === 'slat') a = -s.sd * fl[2] * R; s.piv.quaternion.setFromAxisAngle(s.axis, a); }
+  if (A321.gearN) A321.gearN.grp.rotation.z = (1 - e) * 92 * R;
+  for (const m of A321.gearM) { m.grp.rotation.x = m.sd * (1 - e) * 88 * R; m.grp.position.set(m.pv.x, m.pv.y - (1 - e) * 0.3, m.pv.z - m.sd * (1 - e) * 0.6); }
+  for (const b of A321.braces) b.visible = g > 0.55;
+  const nd = Math.sin(Math.PI * clamp(g, 0, 1)); for (const d of A321.ngDoors || []) d.piv.quaternion.setFromAxisAngle(d.axis, -d.sd * nd * 85 * R);
 }
-const ownM = makeOwn(); ownM.rotation.order = 'YXZ'; scene.add(ownM); SC.push({ o: ownM, L: 0.0415, px: 58 });
+const ownM = makeOwn(); ownM.rotation.order = 'YXZ'; scene.add(ownM); SC.push({ o: ownM, L: 0.04451, px: 58 });
 const ITM = { jet: makeJet('#2f6fe4'), cessna: makeCessna(), glider: makeGlider() };
 for (const [k, o] of Object.entries(ITM)) { o.rotation.order = 'YXZ'; o.visible = false; scene.add(o); SC.push({ o, L: k === 'jet' ? 0.038 : 0.012, px: k === 'jet' ? 40 : 30 }); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(() => { dirty = true; }, 120));

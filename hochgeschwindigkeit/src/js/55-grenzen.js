@@ -1,5 +1,5 @@
-// Buffet-Grenzen der E195-E2 als grosse Tafel im Himmel: Flughöhe über der Machzahl, links die Grenze des Buffets bei kleiner Fahrt
-// (Strömungsabriss), rechts das Buffet durch den Stoss (Mach buffet). Oben treffen sie sich (coffin corner). Die E195-E2 fliegt vor der
+// Buffet-Grenzen der A321neo als grosse Tafel im Himmel: Flughöhe über der Machzahl, links die Grenze des Buffets bei kleiner Fahrt
+// (Strömungsabriss), rechts das Buffet durch den Stoss (Mach buffet). Oben treffen sie sich (coffin corner). Die A321neo fliegt vor der
 // Tafel an ihrem Punkt; Schräglage und Böen erhöhen das Lastvielfache, die Grenzen rücken zusammen.
 const BUFG = group(scene);
 const DG = { m0: 0.4, m1: 0.92, f0: 150, f1: 490, sx: 500, sy: 0.72 };
@@ -50,7 +50,7 @@ function drawDiagram() {
   g.beginPath(); g.moveTo(PX_(AC.MMO), 0); g.lineTo(PX_(AC.MMO), H); g.stroke();
   g.strokeStyle = mut; g.beginPath(); g.moveTo(0, PY_(AC.FLMAX)); g.lineTo(W, PY_(AC.FLMAX)); g.stroke(); g.setLineDash([]);
   g.font = `700 38px ${FONT}`; g.fillStyle = dk ? '#ff8a96' : '#b3122e'; g.textAlign = 'right'; g.fillText('MMO 0.82', PX_(AC.MMO) - 16, H - 90);
-  g.fillStyle = mut; g.textAlign = 'left'; g.fillText('FL 410 maximum operating altitude', 26, PY_(AC.FLMAX) - 16);
+  g.fillStyle = mut; g.textAlign = 'left'; g.fillText('FL 391 maximum operating altitude', 26, PY_(AC.FLMAX) - 16);
   // Kurven: 1 g und 1.3 g dünn, jetzt dick
   const line = (pts, col, w, dash) => { g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); pts.forEach((p, i) => { const x = PX_(p[0]), y = PY_(Math.min(DG.f1 + 5, p[1])); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]); };
   if (Math.abs(BN.n - 1) > 0.02) line(c1, mut, 3, [10, 10]);
@@ -76,7 +76,7 @@ function drawDiagram() {
   tubeGeo(L, bLines.geometry);
   BN.top = top;
 }
-// E195-E2 vor der Tafel (verkleinert), fliegt in die Tafel hinein; Schräglage; Rütteln im Buffet
+// A321neo vor der Tafel (verkleinert), fliegt in die Tafel hinein; Schräglage; Rütteln im Buffet
 const KB = 0.95;
 let bufT = 0;
 function bufPlace(dt) {

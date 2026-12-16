@@ -1,5 +1,5 @@
 /* ---------- topics ---------- */
-const TOP={
+Object.assign(TOP,{
 uebersicht:{s:'Übersicht',t:'So liest du das Modell',d:'Lage, Farben und Bedienung auf einen Blick',c:'#0b5fd0',view:'over',
  lead:N=>`Ein Ausschnitt von rund 3400 × 2200 km über Westeuropa und den Alpen, bis 14 km Höhe. Die Höhe ist ${N.ex}-fach überhöht, Wolken und Gewitter sind grösser gezeichnet als in Wirklichkeit. Die Wetterlage ist ein erfundenes, aber typisches Beispiel: ein okkludierendes Tief im Norden, sein Warmsektor über Frankreich und der Schweiz und davor Südföhn in den Alpen.`,
  sec:[['Bedienen',['Ziehen dreht das Modell, Mausrad oder zwei Finger zoomen, rechte Maustaste oder zwei Finger verschieben.','Das Menü hat vier Teile: «Lektionen» führen Schritt für Schritt durch den Stoff der ATPL-Theorie und enden mit Prüfungsfragen. «Themen» erklären jedes Phänomen und fliegen zur passenden Ansicht. Unter «Ebenen» blendest du alles einzeln ein und aus und stellst die Darstellung ein. Die «Legende» erklärt Symbole, Farben und Codes.','Ein Klick auf Wolken, Fronten, Pfeile oder Namen im Modell öffnet die passende Erklärung.','«Menü ausblenden» oben rechts (Taste M) zeigt das Modell über die ganze Breite. Während einer Lektion bleibt dann unten im Bild eine Leiste zum Weiterblättern. «Vollbild» (Taste F) nutzt den ganzen Bildschirm, wo der Browser es erlaubt.','DE | EN oben rechts wechselt die Sprache.','Der Querschnitt unter «Ebenen» schneidet das Modell auf, damit du ins Innere der Fronten und des Föhns siehst.','Die Wolken sind Volumenwolken: Sonnenlicht, Eigenschatten, dunkle Basis und Wolkenschatten am Boden werden aus der Wolkendichte berechnet. Ist dein Gerät zu langsam, schalte unter «Ebenen» die «Realistischen Wolken» aus.']],
@@ -77,4 +77,6 @@ isa:{s:'Höhenmesser',t:'Höhenmesser und ISA',d:'ISA, QNH und QFE, Fehler bei K
  sec:[['ISA',['Meereshöhe: 1013,25 hPa und +15 °C','Abnahme 6,5 °C pro km (rund 2 °C pro 1000 ft) bis 11 km, darüber −56,5 °C','Der Druck nimmt in Bodennähe um rund 1 hPa pro 27 ft ab']],
   ['Einstellungen',['QNH: Höhe über Meer, unterhalb der Übergangshöhe (in Zürich 7000 ft)','QFE: Höhe über dem Flugplatz','Standard 1013,25 hPa: Flugflächen oberhalb der Übergangsfläche']],
   ['Fehler',['Tiefer Druck: Ohne neue QNH-Einstellung zeigt der Höhenmesser zu viel an','Kalte Luft: Die wahre Höhe liegt tiefer als angezeigt, rund 4 % pro 10 °C unter ISA','Merksatz: Vom Hoch ins Tief und von warm zu kalt bist du tiefer, als du denkst']]]}
-};
+});
+/* groups of the topic tiles in the Info tab */
+const TOPG=[[tt('Grundlagen','Basics'),['uebersicht','wind','isa']],[tt('Druckgebilde','Pressure systems'),['tief','hoch']],[tt('Fronten','Fronts'),['warmfront','kaltfront','okklusion','warmsektor']],[tt('Gefahren und Höhenwetter','Hazards and upper air'),['gewitter','foehn','jet','tropo','nullgrad']]];

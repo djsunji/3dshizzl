@@ -29,7 +29,7 @@ function buildViews() {
   seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
 }
 function camPose(id) {
-  const f = matchMedia('(max-width:820px)').matches ? 1.25 : 1, far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
+  const f = Math.max(matchMedia('(max-width:820px)').matches ? 1.25 : 1, 1.25 / Math.max(0.5, camera.aspect)), far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
   if (S.mode === 'pitot') {
     // Punkte im Rumpfsystem der Cessna; die Kamera folgt der Neigung des Flugzeugs
     const P = { all: [V(-1.2, 0.2, -1.2), V(1.7, 1.25, -6.2)], panel: [V(-0.47, 0.1, -0.2), V(-1.12, 0.32, -0.27)], inst: [V(-0.4, 0.09, -0.22), V(-0.2, 0.5, -0.5)],
@@ -100,7 +100,7 @@ function gyCaption() {
   if (S.gy === 'ai') return `Bank ${Math.abs(Math.round(g.bank || 0))}° ${g.bank > 0.5 ? 'right' : g.bank < -0.5 ? 'left' : ''} · pitch ${Math.round(g.pitch || 0)}° ${g.pitch > 0.5 ? 'up' : ''}`.replace(/\s+·/, ' ·');
   if (S.gy === 'di') return `Heading ${hdg(g.h || 0)}: the card is held by the gyro, the aircraft turns round it.`;
   if (S.gy === 'turn') { const r = Math.abs(g.r || 0); return r < 0.3 ? 'Straight: the gimbal stands upright, the needle is in the middle.' : `Turning ${g.r > 0 ? 'right' : 'left'} at ${r.toFixed(1)}°/s${Math.abs(r - 3) < 0.3 ? ' = rate one' : Math.abs(r - 6) < 0.3 ? ' = rate two' : ''}.`; }
-  if (S.gy === 'earth') { const h = Math.floor(S.t), d = earthDrift(S.lat, S.t); return `After ${h} h at ${Math.abs(S.lat)}° ${S.lat >= 0 ? 'N' : 'S'}: drift ${Math.abs(d).toFixed(0)}° ${d >= 0 ? 'clockwise' : 'anticlockwise'} (${Math.abs(15 * Math.sin(S.lat * DEG)).toFixed(1)}°/h). The heading indicator reads ${hdg(-d)} instead of 360°.`; }
+  if (S.gy === 'earth') { const mi = Math.round(S.t * 60), h = Math.floor(mi / 60) + ' h' + (mi % 60 ? ' ' + String(mi % 60).padStart(2, '0') + ' min' : ''), d = earthDrift(S.lat, S.t); return `After ${h} at ${Math.abs(S.lat)}° ${S.lat >= 0 ? 'N' : 'S'}: drift ${Math.abs(d).toFixed(0)}° ${d >= 0 ? 'clockwise' : 'anticlockwise'} (${Math.abs(15 * Math.sin(S.lat * DEG)).toFixed(1)}°/h). The heading indicator reads ${hdg(-d)} instead of 360°.`; }
   return '';
 }
 

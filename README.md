@@ -2,19 +2,22 @@
 
 Interaktive 3D-Modelle, die direkt im Browser laufen. Sie sind Schulungsunterlagen für Flugschülerinnen und Flugschüler der ATPL-Theorie und sollen später in die App ATPLReady.
 
+**Startseite:** [djsunji.github.io/3dshizzl](https://djsunji.github.io/3dshizzl/) zeigt alle Modelle als Kacheln mit Vorschaubild, Fächern der EASA-Prüfung und Anzahl Lektionen. Auswahl nach Fach (Knöpfe oben, auch als Adresse, z. B. `#050`), Suche nach Stichwort (Taste /), angefangene Lektionen unter «Continue where you left off» mit Fortschritt aus dem Browser. Quelle `index.html` im Hauptordner (Liste `M` im Skript), Vorschaubilder `start/<ordner>.webp` (720 × 450, aus dem 3D-Bild der Seite ohne Menü). Neue Seite: Eintrag in `M` ergänzen und ein Bild ablegen.
+
 ## Gemeinsamer Aufbau
 
 Alle Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 11.12.2026) und sind auf Englisch:
 
 - Kopfzeile wie die App ATPLReady: Marke, Titel des Modells (ohne «3D»), Fach der EASA-Prüfung, Knöpfe «Hide menu» (Taste M) und «Full screen» (Taste F)
-- Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (bei den Triebwerken und bei der Cessna 172 zusätzlich Run; beim Luftraum Airspace und Fly, beim Flugprofil Flight und Fuel, bei GNSS Sky und Systems, beim Radar Ground und Weather, bei TCAS und Geländewarnung TCAS und Terrain statt Parts, bei den Fluginstrumenten Pitot-static, Gyros und Compass, bei der Druckkabine Pressure, Decompression, Oxygen und Hypoxia)
+- Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (bei den Triebwerken und bei der Cessna 172 zusätzlich Run; beim Luftraum Airspace und Fly, beim Flugprofil Flight und Fuel, bei GNSS Sky und Systems, bei der Funkausbreitung HF, VHF und Data link, beim Radar Ground und Weather, bei TCAS und Geländewarnung TCAS und Terrain statt Parts, bei den Fluginstrumenten Pitot-static, Gyros und Compass, bei der Druckkabine Pressure, Decompression, Oxygen und Hypoxia)
 - Am Handy: 3D-Bild oben, Inhalt darunter, Reiter unten fest
 - Farben und Schrift (Inter) wie die App, hell oder dunkel nach Einstellung des Geräts
-- Lektionen «Schritt für Schritt» (gewählt von Dejan am 14.12.2026): Liste mit Fortschritt, Häkchen und «Continue»; jede Lektion in Schritten Watch · Try it · Exam tip · Question, «‹ Back» und «Next» fest unten (am Handy während der Lektion anstelle der Reiter), Marken auf der Zeitleiste für die Zeitsprünge der Lektion, die gewählte Einstellung in «Try it» mit Haken. Baustein `Rahmen.lessons()` in `gemeinsam/rahmen.js` (Beschreibung dort). Das Wettersystem behält seine Schritte und das Quiz, im selben Aussehen. Der Fortschritt bleibt im Browser (localStorage `ar-lessons:<modell>`).
+- Lektionen «Schritt für Schritt» (gewählt von Dejan am 14.12.2026): Liste mit Fortschritt, Häkchen und «Continue»; jede Lektion in Schritten Watch · Try it · Exam tip · Question, «‹ Back» und «Next» fest unten (am Handy während der Lektion anstelle der Reiter), Marken auf der Zeitleiste für die Zeitsprünge der Lektion, die gewählte Einstellung in «Try it» mit Haken. Baustein `Rahmen.lessons()` in `gemeinsam/rahmen.js` (Beschreibung dort). Die Wetter-Apps behalten ihre Schritte und das Quiz, im selben Aussehen. Der Fortschritt bleibt im Browser (localStorage `ar-lessons:<modell>`).
+- Weniger Beschriftung im Bild (Vorschlag B, gewählt von Dejan am 15.12.2026): oben rechts im Bild «Labels: Few · All · Off» (Taste L, gespeichert in localStorage `ar-labels`) und «Values». Bei «Few» zeigt ein Lektionsschritt nur die Schilder, deren Name im Text des Schritts vorkommt (höchstens drei), die anderen werden Punkte, die man antippen kann; ausserhalb der Lektionen zeigen die Schilder nur ihren Namen. Wertekarte (`#hud`) und Legende (`#legend`) erscheinen im Schritt «Try it», ausserhalb der Lektionen oder mit «Values». Eine Lektion kann die Schilder selbst nennen (`labels: ['Air parcel', …]`), ein Schild mit `data-ar-keep` bleibt immer ganz.
 
 Der Rahmen liegt in `gemeinsam/` (`rahmen.css`, `rahmen.js`, Vorlage der Kopfzeile in `kopf.html`) und wird beim Bauen in jede Seite eingesetzt.
 
-Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes», das Flugprofil (12.12.2026) «Flight Profile: Climb, Cruise & Descent», die Satellitennavigation (13.12.2026) «Satellite Navigation: GNSS, DOP & RAIM», das Radar (13.12.2026) «Primary, Secondary & Weather Radar», TCAS und Geländewarnung (13.12.2026) «Collision Avoidance: TCAS & Terrain Warning» (am Handy kurz «TCAS & Terrain Warning», damit die beiden Fächer daneben Platz haben), die Fluginstrumente (13.12.2026) «Flight Instruments: Pitot-Static, Gyros & Compass» (am Handy «Pitot-Static, Gyros & Compass»), die Druckkabine (13.12.2026) «Pressurisation, Oxygen & Hypoxia», der Hochgeschwindigkeitsflug (13.12.2026) «High-Speed Flight: Mach, Shock Waves & Swept Wings» (am Handy «Mach, Shock Waves & Swept Wings»). Am Handy dürfen Titel zwei Zeilen haben.
+Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes», das Flugprofil (12.12.2026) «Flight Profile: Climb, Cruise & Descent», die Satellitennavigation (13.12.2026) «Satellite Navigation: GNSS, DOP & RAIM», das Radar (13.12.2026) «Primary, Secondary & Weather Radar», die Funkausbreitung (15.12.2026) «Radio Propagation: HF, VHF & SATCOM», TCAS und Geländewarnung (13.12.2026) «Collision Avoidance: TCAS & Terrain Warning» (am Handy kurz «TCAS & Terrain Warning», damit die beiden Fächer daneben Platz haben), die Fluginstrumente (13.12.2026) «Flight Instruments: Pitot-Static, Gyros & Compass» (am Handy «Pitot-Static, Gyros & Compass»), die Druckkabine (13.12.2026) «Pressurisation, Oxygen & Hypoxia», der Hochgeschwindigkeitsflug (13.12.2026) «High-Speed Flight: Mach, Shock Waves & Swept Wings» (am Handy «Mach, Shock Waves & Swept Wings»). Die Wetter-Apps (15.12.2026) heissen «Foehn over the Alps», «Bise», «Mistral & Tramontane», «Bora», «Scirocco», «Hurricanes, Typhoons & Cyclones» (auf breiten Bildschirmen mit «Tropical Revolving Storms:» davor), «Monsoon, ITCZ & Trade Winds», «Supercells & Tornadoes» (breit mit «Severe Thunderstorms:» davor) und «Polar Lows & Arctic Outbreaks»; die Grundlagen behalten «Pressure Systems, Fronts & Weather Hazards». Am Handy dürfen Titel zwei Zeilen haben.
 
 ## CFM LEAP-1A, Triebwerk im Schnitt
 
@@ -231,16 +234,18 @@ Schematisches Lernmodell, nicht für operative Zwecke. Grundlage sind ICAO Annex
 
 ## Embraer E195-E2, Systeme und Principles of Flight
 
-`e195-e2/` ist ein interaktives 3D-Modell der Embraer E195-E2 (ICAO-Typcode E295) in der Bemalung von ATPLReady. Die Seite ist auf Englisch. Das Flugzeug wird nur in der Luft gezeigt (Dejan, 11.12.2026: am Boden bringt es nichts): Systeme (021, 022) und Principles of Flight (081) am fliegenden Flugzeug. Die Lektionen der Principles of Flight stehen unter Lessons, die Systeme unter Parts.
+`e195-e2/` ist ein interaktives 3D-Modell der Embraer E195-E2 (ICAO-Typcode E295) in der Lackierung «Horizont» von ATPLReady (seit dem 14.12.2026). Die Seite ist auf Englisch. Das Flugzeug wird nur in der Luft gezeigt (Dejan, 11.12.2026: am Boden bringt es nichts): Systeme (021, 022) und Principles of Flight (081) am fliegenden Flugzeug. Die Lektionen der Principles of Flight stehen unter Lessons, die Systeme unter Parts.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/e195-e2](https://djsunji.github.io/3dshizzl/e195-e2/)
 
 - Systeme: 19 Systeme nach ATA-Kapitel einzeln ein- und ausblenden, von Primärstruktur, Kabine und Frachträumen über Flugsteuerung, Kraftstoff, Hydraulik, Elektrik, Zapfluft, Klima und Kabinendruck, Sauerstoff, Wasser und Feuerschutz bis zu Fahrwerk, Lichtern, Sensoren und Antennen, APU und Türen
-- Zu jedem System eine Erklärung mit Aufgabe, Aufbau, Funktion und dem Wichtigsten für die Prüfung (EASA-Lernziele 021 und 022). «Systeme erklären» führt der Reihe nach durch alle, «Im Modell zeigen» blendet das System ein und fährt hin
+- Zu jedem System eine Karte in drei Teilen: Overview (Aufgabe und Daten), Function und ATPL exam (das Wichtigste für die Prüfung, EASA-Lernziele 021 und 022). Die offene Karte ist eine Vorführung: Das System steht allein, nur mit seinen Beschriftungen, und zeigt, was dazugehört (Ruder und Klappen ausgeschlagen, Fahrwerk ausgefahren, Türen offen, RAT draussen, APU läuft, Lichter bei Nacht). Schliessen stellt das Modell wieder her wie vorher, ausser es wurde inzwischen von Hand etwas geändert. «Explain systems» führt vom ersten System an der Reihe nach durch alle
 - Aussenhaut stufenlos durchsichtig, Längs- und Querschnitt, Beschriftungen und Abmessungen, zehn Ansichten bis ins Cockpit und in die Kabine
 - Bewegliche Teile: Fahrwerk, Türen, RAT, APU, Klappen und Vorflügel, Spoiler und Ruder.
 - Principles of Flight: Das Flugzeug fliegt. Pfeile zeigen Auftrieb, Gewicht, Schub, Widerstand und Höhenleitwerkslast, Bögen zeigen Anstellwinkel, Längsneigung und Bahnwinkel, Marken zeigen Schwerpunkt, Druckpunkt, aerodynamischen Neutralpunkt und Neutralpunkt auf der MAC; Teilchen zeigen die Strömung um das Flügelprofil
-- 13 Lektionen: Kräfte und Gleichgewicht, Anstellwinkel, Längsneigung und Bahnwinkel, Auftrieb, Druckpunkt, Widerstand, Überziehen, Hochauftrieb, Kurvenflug, Längsstabilität, Machzahl und Verdichtungsstoss, Mach Tuck, Buffet-Grenzen und Coffin Corner, Steuerung um die drei Achsen. Jede mit Reglern, Flugwerten mit Warnungen (Stall, Buffet, Stick Shaker, MMO), Profilschnitt mit Druckverteilung und Stoss, Diagramm und «Merke für die Prüfung»
+- 13 Lektionen in fünf Kapiteln: Grundlagen (Kräfte und Gleichgewicht; Anstellwinkel, Längsneigung und Bahnwinkel), Auftrieb und Widerstand (Auftrieb, Druckpunkt, Widerstand), Langsamflug und Kurven (Überziehen, Hochauftrieb, Kurvenflug), Stabilität und Steuerung (Längsstabilität, Steuerung um die drei Achsen) und Hochgeschwindigkeit (Machzahl und Verdichtungsstoss, Mach Tuck, Buffet-Grenzen und Coffin Corner)
+- Jede Lektion in Schritten (Dejan, 9.12.2026: «Infos nur anzeigen, wenn sie für die Übung oder Demonstration relevant sind»): Watch mit Erklärung und Formeln, Try it mit einer Vorführung in drei oder vier Knöpfen (jeder stellt einen Fall ein und sagt, was er zeigt), darunter die eigenen Regler und das Diagramm, zuletzt der Exam tip. Im Bild und in den Flugwerten steht nur, was die Lektion braucht: ihre Pfeile, Winkel, Punkte auf der MAC, Strömung, Teile des Profilschnitts und Werte. Warnungen für Stall, Buffet, Stick Shaker und MMO erscheinen immer, wenn sie eintreten; Hinweise zu Mach Tuck, Leerlauf und instabilem Schwerpunkt in ihrer Lektion
+- Beschriftungen im Bild klappen am rechten Rand auf die andere Seite und weichen einander aus
 - Oberfläche hell oder dunkel nach Einstellung des Systems, Bedienung mit Maus oder Touch, eigenes Layout fürs Handy
 
 Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick auf ein Bauteil zeigt, wozu es gehört; von dort lässt sich heranzoomen, das System allein zeigen oder erklären.
@@ -251,58 +256,286 @@ Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `e195-e2/index.
 
 ### Bauen
 
-Die Quellen liegen in `e195-e2/src/`: `base_v2.html` ist das Grundmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Systeme und Bedienung), `rahmen_en.py` setzt den gemeinsamen Rahmen ein und übersetzt die Seite mit `english.json` ins Englische, dazu kommen `sys.js` (Systemerklärungen), `livery.js` (Bemalung), `env.js` (Standplatz und Bodengeräte), `pof_model.js` (Aerodynamik), `lessons.js` (Lektionen) und `pof.js` (Flugmodus mit Pfeilen, Profilschnitt und Diagrammen).
+Die Quellen liegen in `e195-e2/src/`: `base_v2.html` ist das Grundmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Systeme und Bedienung), `rahmen_en.py` setzt den gemeinsamen Rahmen ein und übersetzt die Seite mit `english.json` ins Englische, dazu kommen `sys.js` (Systemerklärungen), `horizont.js` (Lackierung «Horizont», von `assemble.py` nach dem Rahmen eingesetzt), `livery.js` (Bemalung), `env.js` (Standplatz und Bodengeräte), `pof_model.js` (Aerodynamik), `lessons.js` (Lektionen) und `pof.js` (Flugmodus mit Pfeilen, Profilschnitt und Diagrammen).
 
 ```sh
 python3 e195-e2/src/assemble.py e195-e2/index.html
 ```
 
-fügt alles zu `e195-e2/index.html` zusammen.
-
-Achtung: Die Quellen in `src/` sind nicht mehr auf dem Stand von `index.html`; massgebend ist `index.html`. Änderungen am gemeinsamen Rahmen dort von Hand übernehmen (den eingesetzten Inhalt von `rahmen.css` und `rahmen.js` gegen den neuen austauschen).
+fügt alles zu `e195-e2/index.html` zusammen. Die Quellen sind wieder auf dem Stand der Seite (14.12.2026): Änderungen in `src/` machen und neu bauen, nicht in `index.html`; neue deutsche Texte brauchen ein Paar in `english.json` (der Bau meldet Paare, die er nicht findet). Ändert sich das Flugzeug selbst, auch die Modelle neu bauen, die es aus `e195-e2/index.html` ausschneiden (Flugprofil, Druckkabine, TCAS, Radar, Startstrecken, Hochgeschwindigkeit).
 
 ### Hinweis
 
 Lehrmodell, kein offizielles Material von Embraer und nicht für operative Zwecke. Rumpfkontur, Leitwerk, Fahrwerk, Türlagen und die Standlage am Boden (60 t) folgen den Zeichnungen und Tabellen im Airport Planning Manual der E-Jets E2 von Embraer; Leitungsführung, Sensor-, Antennen- und Geräteorte sowie Klappenwinkel sind schematisch, das Triebwerk ist ein Platzhalter. Die Systemerklärungen sind vereinfacht. Der Flugmodus rechnet mit der ISA-Atmosphäre und vereinfachter Aerodynamik mit plausiblen Werten, nicht mit Daten aus dem Flughandbuch; der Profilschnitt ist eine Joukowski-Näherung, Pfeile für Schub, Widerstand und Höhenleitwerkslast sind vergrössert. Standplatz, Terminal, Tower, Alpen und Bodengeräte sind frei gestaltet und zeigen keine echte Standplatzgeometrie des Flughafens Zürich.
 
-## Wettersystem, Flugwetter in Lektionen
+## Airbus A321neo, Systemmodell und Aussenmodell für die anderen Seiten
 
-`wettersystem/` ist ein interaktives 3D-Modell einer Wetterlage über Westeuropa und den Alpen: Tief mit Warm-, Kalt- und Okklusionsfront, zwei Hochdruckgebiete, eine Gewitterzelle, Südföhn, Jetstream mit CAT, Tropopause und Nullgradgrenze. Vier weitere Szenen zeigen spezielle Wettersysteme, wie sie entstehen, leben und sich auflösen: Hurrikan, Monsun mit ITCZ, Superzelle mit Tornado und Polartief. Dazu kommen Lektionen für die ATPL-Theorie im Fach 050 Meteorologie, die Schritt für Schritt durchs Modell führen und mit Prüfungsfragen enden. Die Seite ist auf Englisch; die deutsche Fassung öffnet sich mit `#de` in der Adresse.
+`a321neo/` ist ein interaktives 3D-Modell des Airbus A321neo mit zwei CFM LEAP-1A in der Lackierung «Horizont» von ATPLReady (gewählt von Dejan am 14.12.2026: weisser Rumpf über nachtblauem Bauch, das blaue Band dazwischen steigt ins Leitwerk). Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
 
-**Im Browser öffnen:** [djsunji.github.io/3dshizzl/wettersystem](https://djsunji.github.io/3dshizzl/wettersystem/)
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/a321neo](https://djsunji.github.io/3dshizzl/a321neo/)
 
-- 17 Lektionen mit 91 Schritten und 105 Prüfungsfragen: Das Modell lesen, Atmosphäre und Höhenmesser, Druck und Wind, Tief und Polarfront, Warmfront, Kaltfront, Okklusion, Hoch und Nebel, Gewitter, Föhn und Leewellen, Jetstream und CAT, Vereisung, Flugwetter-Briefing mit METAR und TAF, dazu Hurrikan, Monsun und ITCZ, Superzelle und Tornado sowie Polartief. Jeder Schritt stellt das Modell passend ein, wählt in den Szenen den Zeitpunkt und hebt die besprochenen Stellen hervor. Ein Quiz ist ab 75 % bestanden, der Fortschritt bleibt im Browser gespeichert
-- Spezielle Wettersysteme, jedes als eigene Szene mit Zeitleiste von der Entstehung bis zur Auflösung (abspielen, Schieber oder Stadium wählen; Leertaste spielt ab, die Pfeiltasten springen von Stadium zu Stadium):
-  - Hurrikan: zehn Tage von der tropischen Welle über Kategorie 5 mit Auge, Hot Towers und Augenwand-Ersatz bis zum Landfall mit Sturmflut; Schnitt durchs Auge, Windradien und gefährlicher Halbkreis, Meerestemperatur mit kalter Spur
-  - Monsun mit ITCZ: Südasien vom 1. April bis 31. Dezember nach den Normaldaten des indischen Wetterdienstes, mit Hitzetief, Somali-Jet, Tropischem Ostjet, Onset in Kerala, Vorstoss, Monsuntief, Pause, Rückzug, Nordostmonsun und Winternebel; Schnitte über die Westghats und quer durch Indien
-  - Superzelle mit Tornado: zweieinhalb Stunden von Cumulus und Zellteilung über Mesozyklone, Wandwolke und Hakenecho bis zum Tornado mit Seilstadium, zweiter Mesozyklone und verwaistem Amboss; Radarbild und Schnitt durch den Aufwind
-  - Polartief: 36 Stunden über der Barentssee, vom Kaltluftausbruch mit Seerauch, Wolkenstrassen und offenen Zellen über Komma-Wolke und Auge bis zum Landfall in Troms
-- «Info»: 18 Themen zum Nachschlagen, geordnet nach Grundlagen, Druckgebilden, Fronten, Gefahren und Höhenwetter sowie speziellen Wettersystemen, mit Föhn-Rechner, Lebenslauf der Szenen und Link zur passenden Lektion. Darunter die Legende: Frontsymbole, Farben im Modell, Wolken, METAR- und TAF-Codes, SIGMET und Significant Weather Chart, GAFOR und ISA-Tabelle
-- «Parts»: alle Teile des Modells einzeln ein- und ausblenden
-- «View»: Szene wählen, Ansichten, Höhe überhöhen, Querschnitte, realistische Wolken mit Licht und Schatten oder einfache Wolken für schwächere Geräte
-- «Hide menu» (Taste M): Das Modell füllt das ganze Bild, in einer Lektion bleibt unten eine Leiste zum Blättern (Pfeiltasten). Vollbild mit Taste F, wo der Browser es erlaubt
-- Englisch, mit `#de` in der Adresse Deutsch; hell oder dunkel nach der Einstellung des Geräts, eigenes Layout fürs Handy
-- Die Adresse merkt sich Sprache und Stelle, Links führen also direkt zu einem Schritt, zum Beispiel `#de,l-foehn.2` zu Schritt 2 der Föhn-Lektion, `#en,t-jet` zum Thema Jetstream auf Englisch oder `#de,hur-auge` zum Schnitt durchs Auge des Hurrikans
+- Drei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Schnitte, Cockpit, Kabine, Flugphasen, Fahrwerk, Klappen, Türen), Systeme (21 ATA-Kapitel mit Erklärung, Ablauf, Cockpit und Prüfungswissen) und Flugphysik (12 Lektionen am fliegenden Flugzeug mit Kräften, Winkeln, Druckpunkt, Diagrammen)
+- Nase, Cockpitfenster, Türen, Fenster und Triebwerkslage sind an einem Airbus-Bild und den Airbus-Unterlagen (Aircraft Characteristics) vermessen
+- Standplatz frei nach dem Flughafen Zürich
 
-Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick auf eine Wolke, eine Front oder eine Beschriftung öffnet die Erklärung dazu.
-
-### Öffnen
-
-Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `wettersystem/index.html` im Browser zu öffnen. Die Seite lädt three.js (r147) und die Schriften aus dem Netz, braucht also eine Internetverbindung, aber keinen eigenen Server.
+Seit dem 14.12.2026 ist der A321neo das Flugzeug in den Seiten TCAS, Radar, Flugprofil, Startstrecken, Hochgeschwindigkeit, Vereisung, Karten, Verfahren, Orientierung, Wirbelschleppen und Stabilität (vorher die E195-E2). `a321neo/src/a321-auszug.js` schneidet dafür das Aussenmodell (Rumpf, Flügel, Leitwerk, Fahrwerk, Gondeln) aus den Quellen und verpackt es als `makeA321(THREE, renderer, opts)`; `a321neo/src/aussen-anim.js` beschreibt die Schnittstelle (Lage, `pose()`, Klappen, Fahrwerk, Flügelpunkte). Die Schnittstelle ist dieselbe wie beim früheren E195-Auszug, darum laufen die Seiten mit ihren alten Stellbefehlen weiter.
 
 ### Bauen
 
-Die Quellen liegen in `wettersystem/src/`: `page.html` (Seite, Layout und Stil), `boot.js` (Sprachwahl und englische Texte der Seite) und `js/` mit dem Code in Teilen (Grundlagen, Themen, Lektionen, Ansichten, Szene, Wolken, Szenen mit Zeitleiste, je eine Datei pro Wettersystem, Bedienung). Die englischen Texte der Themen und Lektionen stehen in eigenen Dateien neben den deutschen. Die Küstenlinien der Monsun- und der Polartief-Szene schneidet `node wettersystem/src/daten/kueste.js` aus den Landflächen des Navigationsglobus (Natural Earth) zu.
-
 ```sh
-node wettersystem/src/build.js
+a321neo/src/build.sh
 ```
 
-fügt alles zu `wettersystem/index.html` zusammen. Mit `DEBUG=1` entsteht stattdessen `debug.html` mit Zugängen für Tests; diese Datei gehört nicht ins Repository.
+fügt `a321neo/src/js/*.js` zu `a321neo/a321.js` zusammen und kopiert `shell.html` nach `index.html`. `leap1a-geo.js` ist die Geometrie aus dem LEAP-1A-Schnittmodell. Die Seite lädt three.js r128; der Auszug läuft in den anderen Seiten unter r147. Nach einer Änderung am Modell die Seiten neu bauen, die es einsetzen (`node <seite>/src/build.js`).
 
 ### Hinweis
 
-Schematisches Lernmodell, nicht für Flugvorbereitung oder Flugwetterberatung. Die Wetterlage ist erfunden, Abstände und Höhen sind vereinfacht und die Höhe ist stark überhöht dargestellt. Werte und Faustregeln folgen der ICAO-Standardatmosphäre (Doc 7488), den Lernzielen der EASA für das Fach 050 und den Angaben der FAA (AC 00-30C zur CAT, Aeronautical Information Manual zu Microbursts). Die speziellen Wettersysteme sind idealisierte Fälle nach typischen Werten: Hurrikan nach der Saffir-Simpson-Skala des NHC, Monsun nach den Normaldaten des India Meteorological Department, Superzelle nach dem Modell von Lemon und Doswell, Polartief nach der European Polar Low Working Group und EUMETrain. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+Lehrmodell, kein offizielles Material von Airbus oder CFM und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die Rechenwerte von Flugprofil (`flugprofil/werkzeug/a321-werte.js`: ZFM 68 t, Trip 5,6 t), Startstrecken (MTOM 89 t, 2 × 143 kN, CONF 1+F/2/3) und Hochgeschwindigkeit (S 122,6 m², MMO 0,82, FL 391) sind auf den A321neo umgestellt; die Vereisung nutzt zusätzlich `wm`, `slatMeshes` und `probes` der Schnittstelle. Die Stabilität verstellt Leitwerke und V-Stellung über `shape({ fin, tail, dih })` und rechnet mit 75 t, S 122,6 m², MAC 4,19 m; die Wirbelschleppen mit 73 t im Anflug. Druckkabine und Beladung nutzen den Auszug mit Kabine, Cockpit und Systemen (`a321Auszug(repo, { kabine: true })`, `window.makeA321Kabine`, Zusatz `src/kabine-anim.js`: Baugruppen `G`, Teile mit `pid`, Hautpunkte `fpt`, `tAtY`, `surfFrame`, Sitzreihen `rows`, Frachttore `doorsArr`). Die Beladung nutzt denselben Auszug (dazu `zAt`, `matsOf`, Tanks mit `pid` `tankL`). Offen: EFIS/Autopilot/FMS und Flugzeugsysteme zeigen weiter die E195-E2 in «Horizont», weil sie deren Kabine, Cockpit und Systeme brauchen.
+
+## Boeing 747-8, Lehrmodell mit Oberdeck
+
+`b747-8/` ist ein interaktives 3D-Modell der Boeing 747-8 Intercontinental mit vier GEnx-2B in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/b747-8](https://djsunji.github.io/3dshizzl/b747-8/)
+
+- Zwei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Schnitte Hauptdeck und Oberdeck, Cockpit, Kabinen, Flugphasen, Fahrwerk, Krüger- und Landeklappen, vier Hydrauliksysteme, Schubumkehr) und Rundgang (9 Stationen: Masse, Oberdeck und Buckel, Raked Wingtip, GEnx-2B, Hochauftrieb, 18 Räder, Cockpit, zwei Decks, Systeme)
+- Rumpf, Buckel, Cockpitfenster, Türen, Fenster, Flügelgrundriss, Triebwerkslage und Leitwerke sind über die Seiten- und Draufsicht im Boeing-Dokument «747-8 Airplane Characteristics for Airport Planning» (D6-58326-3 Rev E) gelegt und mit Fotos einer Lufthansa 747-8 von Wikimedia Commons verglichen
+- Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+b747-8/src/build.sh
+```
+
+fügt `b747-8/src/js/*.js` zu `b747-8/b747.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Boeing oder GE und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, das Cockpit innen ist vereinfacht. Ob die 747-8 an allen vier Triebwerken Schubumkehr hat, ist nicht belegt; das Modell zeigt sie an allen vier.
+
+## Airbus A380, Lehrmodell mit zwei Decks
+
+`a380/` ist ein interaktives 3D-Modell der Airbus A380-800 mit vier Rolls-Royce Trent 900 in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/a380](https://djsunji.github.io/3dshizzl/a380/)
+
+- Zwei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte Hauptdeck und Oberdeck, Cockpit, Kabinen, Flugphasen, Fahrwerk, Droop Noses, Vorflügel und Landeklappen CONF 0 bis FULL, Hydraulik grün und gelb mit 5000 psi, Kraftstoff, Luft und Strom, Schubumkehr an den Triebwerken 2 und 3) und Rundgang (9 Stationen: Masse, zwei Decks, Flügel mit Wingtip Fence, Trent 900, Hochauftrieb, 22 Räder auf fünf Fahrwerken, Cockpit zwischen den Decks, Decks und Fracht, Systeme)
+- Rumpf, Nase, Türen, Fenster, Flügelgrundriss, Triebwerkslage, Fahrwerk und Leitwerke sind über die Dreiseitenansicht im Airbus-Dokument «A380 Aircraft Characteristics, Airport and Maintenance Planning» gelegt (Masse, Türpositionen und Bodenfreiheiten aus demselben Dokument)
+- Nase und Cockpitscheiben sind zusätzlich an drei Fotos von Wikimedia Commons eingemessen (Emirates A6-EEA von vorn, Emirates A6-EDU von der Seite, Frontnahaufnahme «Airbus.A380.Headshot»): Kameraposen und Scheibenumrisse gemeinsam ausgeglichen, Restfehler 1 bis 3 Pixel
+- Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+a380/src/build.sh
+```
+
+fügt `a380/src/js/*.js` zu `a380/a380.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Airbus oder Rolls-Royce und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, das Cockpit innen ist vereinfacht.
+
+## Dash 8-400, Turboprop-Systemmodell
+
+`dash8-400/` ist ein interaktives 3D-Modell der De Havilland Canada Dash 8-400 (Q400) mit zwei Pratt & Whitney Canada PW150A und sechsblättrigen Dowty-R408-Propellern in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/dash8-400](https://djsunji.github.io/3dshizzl/dash8-400/)
+
+- Drei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte, Cockpit, Kabine, Flugphasen, Fahrwerk, Klappen 0 bis 35°, Türen, Power und Condition Lever, drei Hydrauliksysteme mit PTU), Systeme (15 ATA-Kapitel mit Erklärung, Ablauf, Cockpit und Prüfungswissen) und Flugphysik (6 Lektionen am fliegenden Flugzeug: Blattwinkel, Constant Speed mit Beta, Reverse und Segelstellung, Schub und Leistung, Triebwerksausfall mit Vmca, Propellerstrahl, Vereisung)
+- Die ganze Aussenform ist an drei Fotos von Wikimedia Commons eingemessen (rechte Seite beim Ausrollen, von vorn beim Rollen, Grundriss von unten): Kameraposen ausgeglichen, dann Nase, Cockpitscheiben, Rumpfrücken und Kiel, Fenster, Türen, Flügel, Gondeln, Leitwerk und Fahrwerk über die Fotos gelegt, Restfehler 1 bis 2 Pixel (3 bis 5 cm)
+- Das Flugzeug steht wie im Original 0,85° nach vorn geneigt auf einem Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+dash8-400/src/build.sh
+```
+
+fügt `dash8-400/src/js/*.js` zu `dash8-400/dash8.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+Für andere Seiten schneidet `dash8-400/src/dash8-auszug.js` beim Bauen das Aussenmodell (Rumpf, Flügel, Leitwerk, Gondeln, Fahrwerk, Propeller) aus `js/01-core.js` bis `js/05-gear-prop.js` aus und liefert `window.makeDash8(THREE, renderer)` mit `root`, `byId`, `ANIM`, `W` und `foilPt` (läuft auch mit three.js r147). Seit dem 15.12.2026 fliegt die Dash 8-400 so im Reiter Sweep von `hochgeschwindigkeit/` als Flugzeug mit geradem Flügel.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von De Havilland Canada, Bombardier oder Pratt & Whitney Canada und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die linke Seite (Tür L1, vordere Fenster, Tür L3) ist nur nach Symmetrie und Herstellerangaben gebaut, die breitere Fensterlücke unter dem Flügel ist geschätzt. Das Modell ist im Stand 8,05 m hoch, die Herstellerangabe lautet 8,34 m; im Rollfoto von vorn liegt die Leitwerksspitze rund 0,1 m über dem Modell, der Rest dürfte von den im Stand eingefederten Federbeinen kommen.
+
+## Boeing 787-9 Dreamliner, Lehrmodell ohne Zapfluft
+
+`b787-9/` ist ein interaktives 3D-Modell der Boeing 787-9 Dreamliner mit zwei GE GEnx-1B in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/b787-9](https://djsunji.github.io/3dshizzl/b787-9/)
+
+- Zwei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte längs, oben offen und quer, Cockpit, Kabine, Flugphasen, Fahrwerk und Türen, Klappenhebel UP bis 30, Speedbrake, Steuerhorn und Pedale, Hydraulik L, C und R mit 5000 psi, Kraftstoff, Luft und Strom ohne Zapfluft, Schubumkehr, Grössenvergleich mit dem A321neo) und Rundgang (9 Stationen: Masse, Rumpf aus CFK-Tonnen, biegsamer Flügel mit Raked Tips, GEnx-1B mit Chevrons, das elektrische Flugzeug ohne Zapfluft, Hochauftrieb mit Drooped Spoilers, Fahrwerk mit elektrischen Bremsen, Cockpit mit HUD, Kabine und Fracht)
+- Rumpf, Flügelgrundriss, Triebwerkslage, Fahrwerk und Leitwerke sind über die Seiten-, Drauf- und Vorderansicht im Boeing-Dokument «787 Airplane Characteristics for Airport Planning» (D6-58333 Rev Q) gelegt und decken sich auf Strichbreite
+- Nase, Radomnaht und Cockpitfenster sind zusätzlich an sechs Fotos von Wikimedia Commons eingemessen (EVA Air, Jetstar, Thai und Scoot schräg von vorn und von der Seite, Thomson G-TUIC und KLM PH-BHA genau von vorn): Kameraposen und Form gemeinsam ausgeglichen, mit den Linien der Boeing-Seiten- und Draufsicht als weiteren Beobachtungen, Restfehler 1 bis 2 Pixel; die Radomspitze ist rund
+- Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+b787-9/src/build.sh
+```
+
+fügt `b787-9/src/js/*.js` zu `b787-9/b787.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Boeing oder GE Aerospace und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, das Cockpit innen ist vereinfacht. Die Triebwerksgondel ist vorn rund 0,1 m grösser als in der Boeing-Zeichnung.
+
+## Boeing 737-200, Systemmodell der klassischen 737
+
+`b737-200/` ist ein interaktives 3D-Modell der Boeing 737-200 mit zwei Pratt & Whitney JT8D in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/b737-200](https://djsunji.github.io/3dshizzl/b737-200/)
+
+- Drei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte, Cockpit, Pilotensicht, Kabine, Flugphasen, Fahrwerk, Klappen UP bis 40, Krügerklappen, Speedbrake, Steuerhorn und Pedale, Hydraulik A, B und Standby, Kraftstoff, Luft, Schubumkehr mit Bucket-Klappen), Systeme (21 ATA-Kapitel mit Erklärung, Ablauf, Cockpit und Prüfungswissen) und Flugphysik (12 Lektionen am fliegenden Flugzeug, von den Kräften im Flug bis Mach Tuck und Coffin Corner)
+- Rumpf, Flügelgrundriss, Fahrwerk und Leitwerke sind über die Dreiseitenansicht im Boeing-Dokument «737 Airplane Characteristics for Airport Planning» (D6-58325-6 Rev E) gelegt; Türlagen und die Radomspitze auf Höhe der Türschwelle nach den Türzeichnungen desselben Dokuments
+- Nase und Cockpitscheiben sind zusätzlich an Fotos von Wikimedia Commons eingemessen (NASA 515 am Boden, Aviogenex YU-ANP und Delta N245WA im Anflug, eine 737 genau von vorn); Radom bis zum vorderen Druckschott mit Fuge, Blitzschutzstreifen nach dem Frontfoto; die oberen «Augenbrauenfenster» sind wie bei vielen Betreibern verschlossen
+- Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+b737-200/src/build.sh
+```
+
+fügt `b737-200/src/js/*.js` zu `b737-200/b737.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Boeing oder Pratt & Whitney und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die Lage der JT8D in Längsrichtung ist nicht eigens nachgemessen.
+
+## Boeing 777-9, Lehrmodell des längsten Verkehrsflugzeugs
+
+`b777-9/` ist ein interaktives 3D-Modell der Boeing 777-9 (777X) mit zwei GE9X in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/b777-9](https://djsunji.github.io/3dshizzl/b777-9/)
+
+- Zwei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte längs, oben offen und quer, Cockpit, Pilotensicht, Kabine, Flugphasen, Fahrwerk und Türen, Klappenhebel, Hydraulik L, C und R, RAT, APU, Grössenvergleich mit dem A321neo) und Rundgang (9 Stationen: Masse, Winglets, CFK-Flügel, GE9X, Hochauftrieb mit Drooped Spoilers, Sechsrad-Hauptfahrwerk, Cockpit, Kabine und Fracht, Systeme im Überblick)
+- Rumpf, Flügelgrundriss, Triebwerkslage, Fahrwerk und Leitwerke sind über die Zeichnungen im Boeing-Dokument «777-9 Airplane Characteristics for Airport Planning» (D6-86073 Rev G) gelegt und decken sich in allen drei Ansichten auf Strichbreite; wo Zeichnung und Masszahl sich widersprechen, gilt die Masszahl
+- Cockpitscheiben an einem Boeing-Foto der N779XW eingemessen (Kamerapose aus Türen und Bugrad, Restfehler 1,6 Pixel); jede Scheibe ist eine ebene Platte mit geraden Kanten, die Haut läuft darum herum in die runde Nase über
+- Auf Wunsch von Dejan (15.12.2026) feste Winglets statt der klappbaren Flügelspitzen der Serie: Spannweite rund 68,2 m statt 71,75 m (geklappt 64,85 m); die Texte weisen darauf hin
+- Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+b777-9/src/build.sh
+```
+
+fügt `b777-9/src/js/*.js` zu `b777-9/b777.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Boeing oder GE Aerospace und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, das Cockpit innen ist vereinfacht. Die Gondelmitte liegt nach Mass bei 10,64 m seitlich, die Zeichnung zeigt rund 10,8 m.
+
+## Airbus A350-900, Lehrmodell des CFK-Langstreckenflugzeugs
+
+`a350-900/` ist ein interaktives 3D-Modell der Airbus A350-900 (A350 XWB) mit zwei Rolls-Royce Trent XWB in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/a350-900](https://djsunji.github.io/3dshizzl/a350-900/)
+
+- Zwei Modi: Modell (Bauteile ein- und ausblenden, Röntgen, Struktur, Schnitte längs, oben offen und quer, Cockpit, Pilotensicht, Kabine 3-3-3, Flugphasen, Fahrwerk und Türen, Klappenhebel 0 bis FULL mit Droop Nose, Vorflügeln und Klappen, Speedbrake und Bodenspoiler, Sidestick und Pedale, Schubumkehr, Hydraulik Grün und Gelb mit 5000 psi, Kraftstoff, Elektrik, Zapfluft und Klima, Enteisung, RAT, APU, Grössenvergleich mit dem A321neo) und Rundgang (10 Stationen: Masse, Bug mit der schwarzen Maske, CFK-Flügel, hochgebogene Flügelspitze, Trent XWB, Hochauftrieb, Vierrad-Hauptfahrwerk, Cockpit mit Sidesticks und Steuergesetzen, Kabine und Fracht, Systeme 2H/2E)
+- Rumpf, Türen, Fenster, Flügelgrundriss, Triebwerkslage, Fahrwerk und Leitwerke sind über die Seiten-, Drauf- und Vorderansicht im Airbus-Dokument «A350 Aircraft Characteristics, Airport and Maintenance Planning» gelegt (Masse, Türpositionen und Bodenfreiheiten aus demselben Dokument)
+- Cockpitscheiben und schwarze Maske sind an einem Airbus-Foto von vorn eingemessen und an einem Airbus-Rendering von der Seite nachgeprüft (Restabweichung 1 bis 2 cm); die Nase folgt der Airbus-Zeichnung mit runder Spitze und ist leicht an die Renderings angeglichen, die Lage der Spitze kommt aus der Masstabelle des Dokuments
+- Standplatz frei nach dem Flughafen Zürich
+
+### Bauen
+
+```sh
+a350-900/src/build.sh
+```
+
+fügt `a350-900/src/js/*.js` zu `a350-900/a350.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Airbus oder Rolls-Royce und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, das Cockpit innen ist vereinfacht, die Klappenstellungen sind vereinfachte Werte. Die Airbus-Renderings zeigen die Radomspitze rund 0,2 m weiter hinten und 0,15 m höher als die Masstabelle; das Modell folgt der Tabelle.
+
+## Wetter-Apps, Flugwetter in Lektionen
+
+Zehn Apps für das Fach 050 Meteorologie zeigen Wetter in 3D. Die Grundlagen stehen in einer App, fünf europäische Lokalwinde auf echtem Gelände und vier grosse Wettersysteme haben je eine eigene, ausführlichere App. Lektionen führen Schritt für Schritt durchs Modell und enden mit Prüfungsfragen, zusammen 51 Lektionen mit 340 Schritten und 340 Fragen. Alle Apps teilen sich einen Wetterkern (`gemeinsam/wetter/`) und verlinken sich gegenseitig im Reiter «Info» unter «More weather models». Sie sind auf Englisch; die deutsche Fassung öffnet sich mit `#de` in der Adresse.
+
+| App | Inhalt | Lektionen, Schritte, Fragen |
+|---|---|---|
+| [Grundlagen](https://djsunji.github.io/3dshizzl/wettersystem/) (`wettersystem/`) | Tief, Hoch, Fronten, Gewitter, Föhn, Jetstream, Vereisung, Briefing | 13, 58, 74 |
+| [Föhn](https://djsunji.github.io/3dshizzl/foehn/) (`foehn/`) | Südföhn, Nordföhn, Leewellen und Rotoren über den Alpen | 4, 25, 21 |
+| [Bise](https://djsunji.github.io/3dshizzl/bise/) (`bise/`) | Kalter Nordostwind zwischen Jura und Alpen, Hochnebel unter der Inversion | 4, 31, 32 |
+| [Mistral & Tramontane](https://djsunji.github.io/3dshizzl/mistral/) (`mistral/`) | Kalter Nordwind durchs Rhonetal, Tramontane und Genuatief | 4, 26, 21 |
+| [Bora](https://djsunji.github.io/3dshizzl/bora/) (`bora/`) | Kalter Fallwind an der Adria: Jugo, Bora scura und Bora chiara | 4, 28, 24 |
+| [Scirocco](https://djsunji.github.io/3dshizzl/scirocco/) (`scirocco/`) | Heisser Wind aus der Sahara: Ghibli, Saharastaub und Föhn in Palermo | 4, 28, 25 |
+| [Hurrikan](https://djsunji.github.io/3dshizzl/hurrikan/) (`hurrikan/`) | Tropische Wirbelstürme: Lebenslauf, Weltkarte, Fliegerei | 5, 40, 40 |
+| [Monsun & ITCZ](https://djsunji.github.io/3dshizzl/monsun/) (`monsun/`) | ITCZ, Passate, Monsune der Welt und der Monsun in Südasien | 4, 34, 32 |
+| [Superzelle](https://djsunji.github.io/3dshizzl/superzelle/) (`superzelle/`) | Superzelle, Hagel, Tornado, Microburst und Windscherung | 5, 39, 40 |
+| [Polartief](https://djsunji.github.io/3dshizzl/polartief/) (`polartief/`) | Kaltluftausbruch, Polartief und Landfall in Nordnorwegen, Arktiskarte mit Meereis, Fliegen bei Polartiefen | 4, 31, 31 |
+
+### Was alle Wetter-Apps können
+
+- Lektionen: Jeder Schritt stellt das Modell passend ein, wählt den Zeitpunkt und hebt die besprochenen Stellen hervor. Ein Quiz ist ab 75 % bestanden, der Fortschritt bleibt im Browser gespeichert; die bestandenen Lektionen zeigt auch die Startseite (`ar-lessons:<app>`)
+- Zeitleiste (ausser in den Grundlagen): abspielen, Schieber oder Stadium wählen; Leertaste spielt ab, die Pfeiltasten springen von Stadium zu Stadium
+- «Info»: Themen zum Nachschlagen mit Gefahren, Faustregeln und Codes, ein Klick fliegt zur passenden Ansicht; darunter die Legende und die Links zu den anderen Wetter-Apps
+- «Parts»: alle Teile des Modells einzeln ein- und ausblenden
+- «View»: Ansichten, Höhe überhöhen, Querschnitte, realistische Wolken mit Licht und Schatten oder einfache Wolken für schwächere Geräte
+- «Hide menu» (Taste M): Das Modell füllt das ganze Bild, in einer Lektion bleibt unten eine Leiste zum Blättern (Pfeiltasten). Vollbild mit Taste F, wo der Browser es erlaubt
+- Englisch, mit `#de` in der Adresse Deutsch; hell oder dunkel nach der Einstellung des Geräts, eigenes Layout fürs Handy
+- Die Adresse merkt sich Sprache und Stelle, Links führen also direkt zu einem Schritt, zum Beispiel `#de,l-foehn.2` zu Schritt 2 der Föhn-Lektion in den Grundlagen, `#en,t-jet` zum Thema Jetstream auf Englisch oder `#de,hur-auge` (in `hurrikan/`) zum Schnitt durchs Auge. Alte Links auf die Szenen, die früher in den Grundlagen lagen, führen in die neue App weiter
+
+Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick auf eine Wolke, eine Front oder eine Beschriftung öffnet die Erklärung dazu.
+
+### Grundlagen
+
+`wettersystem/` zeigt eine Wetterlage über Westeuropa und den Alpen: Tief mit Warm-, Kalt- und Okklusionsfront, zwei Hochdruckgebiete, eine Gewitterzelle, Südföhn, Jetstream mit CAT, Tropopause und Nullgradgrenze.
+
+- 13 Lektionen: Das Modell lesen, Atmosphäre und Höhenmesser, Druck und Wind, Tief und Polarfront, Warmfront, Kaltfront, Okklusion, Hoch und Nebel, Gewitter, Föhn und Leewellen, Jetstream und CAT, Vereisung, Flugwetter-Briefing mit METAR und TAF
+- Querschnitte durch die Kaltfront (West–Ost), senkrecht zur Warmfront und durch den Föhn (Nord–Süd)
+- «Info»: 14 Themen, geordnet nach Grundlagen, Druckgebilden, Fronten, Gefahren und Höhenwetter, mit Föhn-Rechner. Die Legende zeigt Frontsymbole, Farben im Modell, Wolken, METAR- und TAF-Codes, SIGMET und Significant Weather Chart, GAFOR und ISA-Tabelle
+
+### Europäische Lokalwinde
+
+Föhn, Bise, Mistral & Tramontane, Bora und Scirocco spielen auf echtem Gelände aus Höhendaten. Eine Zeitleiste zeigt die Lage über 60 bis 72 Stunden. Wolken, Niederschlag, Strömung, Isobaren und Böen ändern sich mit der Zeit, ebenso die METAR der Flugplätze im Bild. Jede App hat Schnitte durchs Gelände, eine Bodenkarte, ein Satellitenbild und vier Lektionen, die letzte davon übers Fliegen in dieser Lage.
+
+- Föhn (60 Stunden): Südföhn mit Stau im Tessin, Föhnmauer am Alpenkamm und Föhnsturm im Reusstal, Leewellen, Lenticularis und Rotoren, danach Nordföhn. Schnitt Reusstal–Gotthard–Tessin, METAR von Zürich, Emmen, Buochs, Meiringen, St. Gallen-Altenrhein, Lugano, Locarno und Samedan
+- Bise (72 Stunden): Kaltfront, Bise noire mit Hochnebel, Bisensturm am Genfersee, Düse zwischen Jura und Alpen, Hochnebel unter der Inversion und Nebel am Schluss. Der Druckunterschied Güttingen–Genf in der Zeitleiste zeigt die Stärke der Bise. Schnitte Jura–Mittelland–Alpen und La Dôle–Genf–Salève
+- Mistral & Tramontane (72 Stunden): Kaltluft aus Norden schiesst durchs Rhonetal, die Tramontane durch die Lücke bei Carcassonne, im Lee der Alpen entsteht das Genuatief. Schnitte Lyon–Rhonetal–Meer und quer bei Montélimar, dazu Korsika und Bonifacio
+- Bora (60 Stunden): Jugo mit Bora scura, dann Bora chiara. Die kalte Luft stürzt über den Velebit, bei Senj mit Böen-Pulsationen. Kvarner mit Rijeka und Krk, Triest und Karst, Schnitte bei Senj und von der Lika nach Maslenica
+- Scirocco (72 Stunden): Ein Tief im Lee des Atlas zieht über Tunesien zum Balkan. Ghibli in Libyen, Saharastaub mit schlechter Sicht, Föhn in Palermo, dazu Sizilien, Malta und die Salzseen der Wüste. Schnitte Tripolis–Palermo und an der Küste Libyens
+
+### Grosse Wettersysteme
+
+Hurrikan, Monsun, Superzelle und Polartief zeigen, wie ein Wettersystem entsteht, lebt und sich auflöst. Hurrikan und Monsun haben zusätzlich eine Weltkarte, das Polartief eine Arktiskarte; beide laufen durchs Jahr.
+
+- Hurrikan: Weltkarte der Wirbelsturmgebiete mit Meerestemperatur, typischen Zugbahnen, Namen und Jahreszeiten. Ein Hurrikan über zehn Tage, von der tropischen Welle über Kategorie 5 mit Auge, Hot Towers und Augenwand-Ersatz bis zum Landfall mit Sturmflut. Schnitt durchs Auge, Windradien und gefährlicher Halbkreis, Meerestemperatur mit kalter Spur und die Gefahren fürs Fliegen im Schnitt
+- Monsun & ITCZ: Weltkarte mit ITCZ, Passaten und den Monsunen der Welt durch das Jahr, mit Harmattan, Meiyu und Baiu, dem Monsun in Nordaustralien und in Nordamerika, dazu AF447 an der ITCZ. Der Monsun in Südasien vom 1. April bis 31. Dezember nach den Normaldaten des indischen Wetterdienstes, mit Hitzetief, Somali-Jet, Tropischem Ostjet, Onset in Kerala, Vorstoss, Monsuntief, Pause, Rückzug, Nordostmonsun und Winternebel. Schnitte über die Westghats und quer durch Indien
+- Superzelle: zweieinhalb Stunden von Cumulus und Zellteilung über Mesozyklone, Wandwolke und Hakenecho bis zum Tornado mit Seilstadium, zweiter Mesozyklone und verwaistem Amboss. Radarbild, Schnitt durch den Aufwind und der Weg eines Hagelkorns. Dazu ein Microburst im Anflug: drei gleiche Flugzeuge fliegen hinein, eines ohne Reaktion, eines mit Durchstart bei der Windscherwarnung und eines mit frühem Durchstart bei der Vorwarnung des Wetterradars. Die Zeitleiste zeigt Fahrt, Höhe, Sinkrate, Gegen- oder Rückenwind und Abwind des Flugzeugs, das bei der Warnung durchstartet
+- Polartief: 36 Stunden über der Barentssee, vom Kaltluftausbruch mit Seerauch, Wolkenstrassen und offenen Zellen über Komma-Wolke und Auge bis zum Landfall in Troms. METAR von sieben Flugplätzen in Nordnorwegen, aus dem Modell berechnet. Arktiskarte in polarstereografischer Projektion mit Meereis und mittlerer Eiskante (NOAA/NSIDC, 1991–2020), Meerestemperatur, Kaltluftausbrüchen, Meeresströmungen und den Gebieten der Polartiefe im Nordatlantik und Nordpazifik mit ihrer Saison nach der Klimatologie von Stoll et al. (2022); dazu typische Zugbahnen und Flugplätze rund um die Arktis
+
+### Öffnen
+
+Am einfachsten über GitHub Pages (Links oben). Lokal genügt es, `<app>/index.html` im Browser zu öffnen. Die Seiten laden three.js (r147) und die Schriften aus dem Netz, brauchen also eine Internetverbindung, aber keinen eigenen Server.
+
+### Bauen
+
+Der Wetterkern liegt in `gemeinsam/wetter/`: `page.html` (Seite, Layout und Stil), `boot.js` (Sprachwahl und englische Texte der Seite), `js/` mit dem Code in Teilen (Grundlagen, Renderer und Kamera, Volumenwolken, Szenen mit Zeitleiste, Bedienung) und `extra/` mit Bausteinen, die nur einige Apps brauchen (Lokalwinde, Weltkarte). Jede App hat in `<app>/src/` ihre `app.json` (Titel, Untertitel, Quellen, Link-Kachel), die Legende und in `js/` ihre Themen, Lektionen und Szenen. Die englischen Texte der Themen und Lektionen stehen in eigenen Dateien neben den deutschen.
+
+```sh
+node gemeinsam/wetter/build.js            # alle Wetter-Apps
+node gemeinsam/wetter/build.js foehn bise # nur diese
+```
+
+fügt alles zu `<app>/index.html` zusammen. Mit `DEBUG=1` entsteht stattdessen `debug.html` mit Zugängen für Tests; diese Datei gehört nicht ins Repository. Mit `OUT=<Ordner>` landen die Seiten in einem anderen Ordner. Eine neue App braucht ausser ihrem Ordner einen Eintrag in der Reihenfolge oben in `build.js`; danach alle Apps neu bauen, damit die Links stimmen.
+
+Die Daten erzeugen vier Skripte in `gemeinsam/wetter/daten/`:
+
+- `node gemeinsam/wetter/daten/gelaende.js [app …]`: Gelände der Lokalwinde aus den AWS Terrain Tiles (aus SRTM, GMTED und ETOPO) und Seen aus Natural Earth, nach `<app>/src/js/54-gelaende.js`
+- `node gemeinsam/wetter/daten/kueste.js [app …]`: Küsten der Monsun- und der Polartief-Szene aus den Landflächen des Navigationsglobus (Natural Earth), nach `<app>/src/js/54-kueste.js`
+- `python3 gemeinsam/wetter/daten/welt.py`: Weltkarte mit Meerestemperatur (NOAA OISST v2.1, 1991–2018), Niederschlag (GPCP v2.3, 1991–2020), Relief und Küsten, nach `gemeinsam/wetter/extra/57-weltdaten.js`; braucht numpy und h5py
+- `python3 gemeinsam/wetter/daten/arktis.py`: Arktiskarte mit Meereis (NOAA/NSIDC Climate Data Record G02202 v4, 1991–2020), Meerestemperatur, Relief und Küsten in polarstereografischer Projektion, nach `polartief/src/js/57-arktisdaten.js`; nutzt die Hilfen und die Meerestemperatur von `welt.py` und braucht numpy und h5py
+
+### Hinweis
+
+Schematische Lernmodelle, nicht für Flugvorbereitung oder Flugwetterberatung. Die Wetterlagen sind erfunden oder idealisiert, Abstände und Höhen vereinfacht und die Höhe ist stark überhöht dargestellt. Werte und Faustregeln folgen der ICAO-Standardatmosphäre (Doc 7488), den Lernzielen der EASA für das Fach 050 und den Angaben der FAA (AC 00-24C zu Gewittern, AC 00-30C zur CAT, AC 00-54 zur Windscherung). Die Lokalwinde stützen sich auf MeteoSchweiz, Météo-France, EUMETrain und SKYbrary, der Hurrikan auf die Saffir-Simpson-Skala und die Klimatologie des NHC und der NOAA, der Monsun auf die Normaldaten des India Meteorological Department, die Superzelle auf das Modell von Lemon und Doswell, der Microburst auf Oseguera und Bowles (NASA TM-100632), das Polartief auf die European Polar Low Working Group, EUMETrain und die Klimatologie von Stoll et al. (2022), die Arktiskarte auf den Meereis-Datensatz von NOAA und NSIDC. Die Quellen jeder App stehen in ihrem Reiter «Info». Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Luftraum Zürich, Luftraumstruktur und Klassen
 
@@ -340,13 +573,13 @@ Lernmodell, nicht für die Flugvorbereitung. Massgebend sind die Luftfahrtkarte 
 
 ## Flugprofil Zürich–Lissabon, Steigflug, Reiseflug und Sinkflug
 
-`flugprofil/` (Seitentitel «Flight Profile: Climb, Cruise & Descent», auf Englisch) zeigt einen typischen Linienflug von Zürich nach Lissabon mit der Embraer E195-E2 für die Fächer 033 Flight Planning & Monitoring und 032 Performance: das senkrechte Flugprofil über echtem Gelände, mit Geschwindigkeiten, Treibstoff und Massen an jeder Stelle der Strecke.
+`flugprofil/` (Seitentitel «Flight Profile: Climb, Cruise & Descent», auf Englisch) zeigt einen typischen Linienflug von Zürich nach Lissabon mit dem Airbus A321neo für die Fächer 033 Flight Planning & Monitoring und 032 Performance: das senkrechte Flugprofil über echtem Gelände, mit Geschwindigkeiten, Treibstoff und Massen an jeder Stelle der Strecke.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/flugprofil](https://djsunji.github.io/3dshizzl/flugprofil/)
 
 - Strecke auf dem Grosskreis von LSZH nach LPPT, 931 NM, Anfangskurs 242° rechtweisend. Gelände aus den offenen AWS Terrain Tiles (0,5-km-Raster entlang der Strecke) mit den Farben der Blue Marble und Schummerung, rundum eine Europakarte. Die Höhen sind in allen Ansichten fest fünffach überhöht (Dejan, 13.12.2026: ohne Regler), in der Ansicht «Aircraft» nahe am Boden ohne Überhöhung
 - Die Bahn ist nach Phase gefärbt (Climb grün, Cruise blau, Descent orange, Approach rot), darunter ein Vorhang bis zum Boden. Marken für FL100, Crossover, Top of climb, Step climb, Top of descent und Gleitweg; im Profil Flugflächen, Tropopause und Meilen
-- Das Flugzeug ist das E195-E2-Modell aus `e195-e2/` in ATPLReady-Bemalung. Fahrwerk und Klappen folgen der Flugphase: nach dem Start Fahrwerk ein, Klappen bis etwa 3000 ft über Platz ein; im Anflug Klappen in Stufen, Fahrwerk bei etwa 2000 ft aus, Landung mit voll ausgefahrenen Klappen
+- Das Flugzeug ist das A321neo-Aussenmodell aus `a321neo/` in ATPLReady-Bemalung. Fahrwerk und Klappen folgen der Flugphase: nach dem Start Fahrwerk ein, Klappen bis etwa 3000 ft über Platz ein; im Anflug Klappen in Stufen, Fahrwerk bei etwa 2000 ft aus, Landung mit voll ausgefahrenen Klappen
 - Pisten in echter Lage und Grösse (OurAirports, Dezember 2026): Start auf Piste 28 in Zürich, 1,5 NM geradeaus, dann Linkskurve auf die Strecke; Landung auf Piste 20 in Lissabon (Schwelle 597 m versetzt) über den Endanflug auf dem Gleitweg. Markierungen und Befeuerung nach ICAO Annex 14, vereinfacht: Schwelle, Ziffern, Zielpunkt, Aufsetzzone, Achse, Rand-, Achsen-, Aufsetzzonen- und Anflugbefeuerung, PAPI (Farben nach dem Höhenwinkel des Flugzeugs). In der Ansicht «Aircraft» ist bis 1000 ft über dem Platz alles in echter Grösse; bis 15 000 ft wächst die Darstellung stetig in die Reiseflug-Ansicht
 - 10 Lektionen in drei Gruppen, je mit Erklärung, «Exam tip» und Frage: der Flug (Profil lesen, Start und Steigflug bis FL100, erst CAS dann Mach mit Crossover, Top of climb und Reiseflughöhe, Step climb), die Ankunft (Top of descent mit 3 NM pro 1000 ft, erst Mach dann CAS, Anflug und Landung) und Treibstoff (Treibstoffplan, Treibstoff und Masse unterwegs). In den Lektionen zu Start und Landung spielen die Knöpfe «Watch the take-off» und «Watch the landing» den Abschnitt in der Ansicht «Aircraft» ab
 - Reiter Flight: Abspielen oder Schieberegler über die ganze Strecke, Verlauf von Höhe und Treibstoff, Liste der Phasen. Eine Anzeige oben rechts nennt Phase, Fläche oder Höhe, Mach, CAS und Grundgeschwindigkeit (die gerade geflogene hervorgehoben), Strecke, Zeit, Treibstoff und Masse
@@ -361,7 +594,7 @@ Am einfachsten über GitHub Pages (Link oben). Lokal braucht die Seite einen kle
 
 ### Bauen
 
-Die Quellen liegen in `flugprofil/src/`: `page.html` (Seite und Stil), `base.css` (Bild und Beschriftungen), `main.js` (der Code) und `e195-auszug.js`, das beim Bauen die Aussenhaut der E195-E2 aus `e195-e2/index.html` ausschneidet.
+Die Quellen liegen in `flugprofil/src/`: `page.html` (Seite und Stil), `base.css` (Bild und Beschriftungen), `main.js` (der Code) und `../../a321neo/src/a321-auszug.js`, das beim Bauen die Aussenhaut des A321neo aus `a321neo/src/js/` ausschneidet.
 
 ```sh
 node flugprofil/src/build.js
@@ -383,7 +616,7 @@ python3 profil.py
 
 ### Hinweis
 
-Lernmodell mit typischen, gerundeten Werten für eine Embraer E195-E2, nicht aus einem Flughandbuch und nicht für die Flugplanung. Grenzwerte nach den Angaben von Embraer (MTOW 62 500 kg, MLW 54 000 kg, Treibstoff 13 690 kg, höchstens M0.82, FL410), Leermasse und Reisemach (M0.78) nach öffentlichen Angaben; Verbrauch, Steig- und Sinkraten sind plausibel gerechnet. Treibstoffregeln nach Verordnung (EU) Nr. 965/2012 in der Fassung 2021/1296 (CAT.OP.MPA.181), Halbkreisregel nach SERA.5015 und ICAO Annex 2. Das Profil folgt der geraden Linie zwischen den Flughäfen; echte Abflug- und Anflugwege, Luftstrassen und Pisten sind nicht dargestellt. Gelände: AWS Terrain Tiles (Mapzen, aus SRTM, GMTED und ETOPO1), Farben: NASA Blue Marble. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+Lernmodell mit typischen, gerundeten Werten für einen Airbus A321neo, nicht aus einem Flughandbuch und nicht für die Flugplanung. Grenzwerte nach den Angaben von Airbus (MTOW 97 000 kg, MLW 79 200 kg, höchstens M0.82), Leermasse und Reisemach (M0.78) nach öffentlichen Angaben; Verbrauch, Steig- und Sinkraten sind plausibel gerechnet. Treibstoffregeln nach Verordnung (EU) Nr. 965/2012 in der Fassung 2021/1296 (CAT.OP.MPA.181), Halbkreisregel nach SERA.5015 und ICAO Annex 2. Das Profil folgt der geraden Linie zwischen den Flughäfen; echte Abflug- und Anflugwege, Luftstrassen und Pisten sind nicht dargestellt. Gelände: AWS Terrain Tiles (Mapzen, aus SRTM, GMTED und ETOPO1), Farben: NASA Blue Marble. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Satellitennavigation, GNSS, DOP und RAIM
 
@@ -429,18 +662,18 @@ Lernmodell, nicht für die Navigation. GPS-Plätze nach dem GPS SPS Performance 
 
 ## Radar: Primär-, Sekundär- und Wetterradar
 
-`radar/` (Seitentitel «Primary, Secondary & Weather Radar», auf Englisch) zeigt das Radar für das Fach 062 Radio Navigation: wie Puls und Echo die Entfernung geben, das Primär- und das Sekundärradar der Flugsicherung rund um Zürich und das Wetterradar im Bug der E195-E2 mit Tilt, Gain und Abschattung.
+`radar/` (Seitentitel «Primary, Secondary & Weather Radar», auf Englisch) zeigt das Radar für das Fach 062 Radio Navigation: wie Puls und Echo die Entfernung geben, das Primär- und das Sekundärradar der Flugsicherung rund um Zürich und das Wetterradar im Bug des A321neo mit Tilt, Gain und Abschattung.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/radar](https://djsunji.github.io/3dshizzl/radar/)
 
 - Gelände und Luftbild rund um Zürich aus dem Luftraum-Modell (swisstopo), Höhen zweifach überhöht (Regler im Reiter View). Eine Radarstation an einem Beispielort auf einem Hügel 10 km nördlich des Flughafens: Antenne mit 15 Umdrehungen pro Minute, der Fächer des Strahls dreht im Bild mit
-- Verkehr: ein Airbus im Anflug und einer im Abflug (Mode S), eine Cessna über dem Zürichsee (Mode A/C, Squawk wählbar), ein Segelflugzeug ohne Transponder, ein Helikopter im Linthtal (Höhe über Grund wählbar) und die eigene E195-E2 auf dem Weg zu den Gewittern
+- Verkehr: ein Airbus im Anflug und einer im Abflug (Mode S), eine Cessna über dem Zürichsee (Mode A/C, Squawk wählbar), ein Segelflugzeug ohne Transponder, ein Helikopter im Linthtal (Höhe über Grund wählbar) und die eigene A321neo auf dem Weg zu den Gewittern
 - Reiter Ground: der Radarschirm der Flugsicherung (PPI) mit Nachleuchten, PSR und SSR einzeln schaltbar, MTI gegen Bodenechos, Pulsfrequenz 400 bis 3000 pro Sekunde mit der grössten eindeutigen Entfernung und Echos aus dem zweiten Durchgang (second-trace), Reichweite 20, 40 oder 60 NM, Squawk 7000, 7500, 7600, 7700 und Ident, Liste aller Ziele mit dem, was das Radar von ihnen sieht
 - Sichtlinie: Linien von der Antenne zu jedem Flugzeug, rot, wo ein Hügel dazwischen liegt; rote Fläche auf dem Gelände, wo ein Flugzeug in 500 bis 5000 ft über Grund verdeckt ist; Erdkrümmung mit 4/3-Erdradius
 - Reiter Weather: das Wetterradar im Navigation Display (WX und MAP), Tilt −15° bis +15°, Gain, Reichweite 10 bis 80 NM, Flughöhe, Abstand zum Gewitter und ein Kurs 10 km weiter nördlich; darunter ein senkrechter Schnitt mit Strahl, Gewitterkernen und Nullgradgrenze. Im Bild zeigt die Fläche in der Mitte des Strahls die Echos in den Radarfarben, ein senkrechter Keil zeigt den Strahl von der Seite
 - Vier Gewitterzellen (A bis D) als Wolken mit Amboss, Regenschleier und zuschaltbaren Kernen (20, 30, 40 und 50 dBZ). Starker Regen schwächt den Strahl (Dämpfung im X-Band): Zelle B liegt im Radarschatten hinter Zelle A
 - 12 Lektionen in drei Gruppen, je mit Erklärung, «Exam tip» und Frage: wie Radar funktioniert (Puls und Echo, Pulsfrequenz und Reichweite, Sichtlinie und Radarhorizont), Bodenradar (PSR, SSR, Mode S, Squawks) und Wetterradar (X-Band und Farben, Tilt, Dämpfung und Radarschatten, Bodenabbildung, Gewitter umfliegen)
-- Ansichten: Overview, Ground radar, Behind the E195 und Storms from the side; am Handy kürzer, bei dunkler Seite Nacht mit Blitzen. In den Bodenradar-Lektionen sind die Gewitter blass, damit Station und Verkehr frei sind
+- Ansichten: Overview, Ground radar, Behind the A321 und Storms from the side; am Handy kürzer, bei dunkler Seite Nacht mit Blitzen. In den Bodenradar-Lektionen sind die Gewitter blass, damit Station und Verkehr frei sind
 - Aussehen (Fassung 2, 13.12.2026): Gewitterwolken aus Blumenkohl-Buckeln mit Sonnen- und Schattenseite (das Sonnenlicht wird für jedes Bällchen durch die Wolke gerechnet), flacher Basis und glattem Amboss, darunter fallender Regen als Vorhang. Der Strahl des Wetterradars leuchtet mit einem schwenkenden Abtaststreifen; Echos in einer Wolke sieht man halb durchsichtig. Das Gelände geht am Rand in den Himmel über, ohne Erdwände
 
 Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Tipp auf ein Flugzeug wählt es aus, ein Tipp auf die Station öffnet den Radarschirm.
@@ -457,7 +690,7 @@ Die Quellen liegen in `radar/src/`: `page.html` (Seite und Stil), `base.css` (Bi
 node radar/src/build.js
 ```
 
-fügt alles zu `radar/index.html` zusammen und schneidet dabei die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprofil/src/e195-auszug.js`).
+fügt alles zu `radar/index.html` zusammen und schneidet dabei die Aussenhaut des A321neo aus `a321neo/src/js/` aus (mit `a321neo/src/a321-auszug.js`).
 
 ### Hinweis
 
@@ -469,11 +702,11 @@ Lernmodell, nicht für die Flugvorbereitung. Ort der Radarstation, Verkehr und G
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/tcas](https://djsunji.github.io/3dshizzl/tcas/)
 
-- Gelände und Luftbild rund um Zürich aus dem Luftraum-Modell (swisstopo), Höhen zweifach überhöht (wie beim Radar). Das eigene Flugzeug ist die E195-E2 (Aussenhaut aus `e195-e2/`), Fahrwerk und Klappen je nach Lage
+- Gelände und Luftbild rund um Zürich aus dem Luftraum-Modell (swisstopo), Höhen zweifach überhöht (wie beim Radar). Das eigene Flugzeug ist der A321neo (Aussenhaut aus `a321neo/`), Fahrwerk und Klappen je nach Lage
 - Reiter TCAS: Begegnung über dem Zürcher Oberland auf 7000 ft, der andere kommt auf derselben Höhe entgegen. Wählbar sind ein Airbus A320 mit TCAS (Mode S), eine Cessna 172 mit Mode C, eine mit Mode A und ein Segelflugzeug ohne Transponder; die eigene Besatzung folgt der RA, beachtet sie nicht oder folgt einer Anweisung der Flugsicherung (wie in Überlingen 2002). Die Schutzräume für TA und RA um das Flugzeug sind nach Tau und DMOD gerechnet (TCAS II 7.1), Abstimmung zwischen zwei TCAS, verstärkte RA, Umkehr («CLIMB, CLIMB NOW») und «Clear of conflict»
 - Anzeigen: TCAS im Variometer (rote und grüne Bögen, Symbole für RA, TA, nahen und anderen Verkehr, Höhenunterschied in Hunderten Fuss), Höhen beider Flugzeuge über der Zeit, Liste der Ansagen zum Hinspringen. Oben links im Bild steht die Ansage wie im Cockpit, auf Wunsch spricht sie die Computerstimme
 - Reiter Terrain: Sinkflug in den Wolken gegen den Säntis mit EGPWS: Vorausschau mit Vorsicht etwa 60 s («CAUTION TERRAIN») und Warnung etwa 30 s («TERRAIN, TERRAIN, PULL UP»), Geländeanzeige mit den Farbpunkten nach der Höhe über oder unter dem Flugzeug (auf Wunsch auch auf dem Gelände im Bild), Seitenansicht entlang des Wegs; die Besatzung zieht sofort, 12 s zu spät oder gar nicht hoch. Dazu das alte GPWS mit dem Radiohöhenmesser in Zürich: Mode 1 (zu steil), Mode 3 (Sinken nach dem Start), Mode 4 (Fahrwerk nicht draussen) und Mode 5 (unter dem Gleitweg)
-- Zeitleiste mit Abspielen, Anhalten und Springen; Ansichten Overview, Behind the E195 (die Kamera fliegt mit), From the side und From above
+- Zeitleiste mit Abspielen, Anhalten und Springen; Ansichten Overview, Behind the A321 (die Kamera fliegt mit), From the side und From above
 - 14 Lektionen in zwei Gruppen, je mit Erklärung, «Exam tip» und Frage: TCAS (was es tut, Sekunden statt Meilen, die Anzeige, TA, RA, RA vor ATC, was TCAS nicht sieht, Clear of conflict) und Geländewarnung (GPWS und EGPWS, Vorausschau, Geländeanzeige, Ausweichmanöver, Mode 1 und 3, Mode 2, 4 und 5)
 
 Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Die Leertaste hält die Zeit an.
@@ -490,7 +723,7 @@ Die Quellen liegen in `tcas/src/`: `page.html` (Seite und Stil), `base.css` (Bil
 node tcas/src/build.js
 ```
 
-fügt alles zu `tcas/index.html` zusammen und schneidet dabei die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprofil/src/e195-auszug.js`).
+fügt alles zu `tcas/index.html` zusammen und schneidet dabei die Aussenhaut des A321neo aus `a321neo/src/js/` aus (mit `a321neo/src/a321-auszug.js`).
 
 ### Hinweis
 
@@ -523,7 +756,7 @@ Lernmodell, nicht für den Flugbetrieb. Drücke nach der Normatmosphäre (ISA), 
 
 ## Druckkabine, Sauerstoff und Hypoxie
 
-`druckkabine/` (Seitentitel «Pressurisation, Oxygen & Hypoxia», auf Englisch) zeigt die Druckkabine für die Fächer 021 Airframe, Systems & Power Plant und 040 Human Performance, dazu das Notabsinken aus 070. Gebaut in der Kabine der E195-E2 aus `e195-e2/` (Dejan, 13.12.2026).
+`druckkabine/` (Seitentitel «Pressurisation, Oxygen & Hypoxia», auf Englisch) zeigt die Druckkabine für die Fächer 021 Airframe, Systems & Power Plant und 040 Human Performance, dazu das Notabsinken aus 070. Gebaut in der Kabine des A321neo aus `a321neo/` (seit 15.12.2026, vorher in der E195-E2): Packs, Mischkammer, Steigleitungen und Deckenkanäle, Auslassventil hinten rechts, Sicherheitsventile in der hinteren Druckkalotte, Masken aus den Serviceeinheiten unter den Gepäckfächern, Schnellmasken im A321-Cockpit.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/druckkabine](https://djsunji.github.io/3dshizzl/druckkabine/)
 
@@ -535,7 +768,7 @@ Lernmodell, nicht für den Flugbetrieb. Drücke nach der Normatmosphäre (ISA), 
 
 ### Bauen
 
-Die Quellen liegen in `druckkabine/src/`: `page.html`, `base.css`, `e195-kabine-auszug.js` (schneidet die E195-E2 aus `e195-e2/index.html` aus) und `js/` (`05-rechnen.js` Rechnungen: Normatmosphäre, Massenstrom durch Öffnungen, Druckregler, Dekompression, Alveolargas, Sättigung, TUC; auch mit node prüfbar; `10-basis.js`; `20-szene.js`; `30-flugzeug.js` Ventile, Luftstrom, Loch, Masken, Generator, Cockpit, Himmel; `40-hypoxie.js`; `60-lektionen.js`; `70-start.js`).
+Die Quellen liegen in `druckkabine/src/`: `page.html`, `base.css`, und `js/`; das Flugzeug kommt beim Bauen aus `a321neo/src/a321-auszug.js` mit `{ kabine: true, auslassventil: false }` (`window.makeA321Kabine`, Schnittstelle in `a321neo/src/kabine-anim.js`). In `js/` liegen (`05-rechnen.js` Rechnungen: Normatmosphäre, Massenstrom durch Öffnungen, Druckregler, Dekompression, Alveolargas, Sättigung, TUC; auch mit node prüfbar; `10-basis.js`; `20-szene.js`; `30-flugzeug.js` Ventile, Luftstrom, Loch, Masken, Generator, Cockpit, Himmel; `40-hypoxie.js`; `60-lektionen.js`; `70-start.js`).
 
 ```sh
 node druckkabine/src/build.js
@@ -543,11 +776,11 @@ node druckkabine/src/build.js
 
 ### Hinweis
 
-Lernmodell, nicht für den Flugbetrieb. Kabinenwerte typisch für die E-Jets (etwa 7,8 psi bis FL370, 8,4 psi darüber, Kabine höchstens 8000 ft, CS 25.841). Druck nach der Normatmosphäre, Luftmengen aus einer einfachen Massenbilanz (Kabinenvolumen 170 m³), Grössen der Löcher als Beispiele. Masken fallen bei 14'000 ft Kabinenhöhe, Warnung über 10'000 ft. Sauerstoffmengen nach EASA Air OPS CAT.IDE.A.235 und CAT.OP.MPA.285, TUC nach den EASA-Lernzielen 040. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+Lernmodell, nicht für den Flugbetrieb. Der Druckverlauf ist ein typischer Verlauf für ein Verkehrsflugzeug (etwa 7,8 psi bis FL370, 8,4 psi darüber, Kabine höchstens 8000 ft, CS 25.841), nicht die Werte von Airbus. Druck nach der Normatmosphäre, Luftmengen aus einer einfachen Massenbilanz (Druckkörper 310 m³, Packs 1,6 kg/s), Grössen der Löcher als Beispiele (Türdichtung 140 cm², Fenster 0,09 m², Frachttor 2,2 m²). Masken fallen bei 14'000 ft Kabinenhöhe, Warnung über 10'000 ft. Sauerstoffmengen nach EASA Air OPS CAT.IDE.A.235 und CAT.OP.MPA.285, TUC nach den EASA-Lernzielen 040. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Start- und Landestrecken (Take-off & Landing Performance)
 
-`startstrecken/index.html`: Dejans E195-E2 auf einer erfundenen Piste 27 (TORA 2'200 m, Stopway 200 m, Clearway 300 m, versetzte Schwelle 250 m) mit Lichtern, Markierungen, Flughafen und Gelände. Fach 032 Performance (Klasse A, CS-25).
+`startstrecken/index.html`: Dejans A321neo auf einer erfundenen Piste 27 (TORA 2'200 m, Stopway 200 m, Clearway 300 m, versetzte Schwelle 250 m) mit Lichtern, Markierungen, Flughafen und Gelände. Fach 032 Performance (Klasse A, CS-25).
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/startstrecken](https://djsunji.github.io/3dshizzl/startstrecken/)
 
@@ -555,11 +788,11 @@ Lernmodell, nicht für den Flugbetrieb. Kabinenwerte typisch für die E-Jets (et
 - Climb: vier Segmente bis 1'500 ft mit einem und zwei Triebwerken, Netto-Flugbahn (−0,8 %), Hindernisbereich und Mast
 - Landing: 50 ft über der Schwelle bis zum Stillstand, ÷ 0,6 und × 1,15, Alltagslandung mit Autobrake und Umkehrschub
 - 21 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage
-- Flughafen mit Terminal, Fluggastbrücken, vier geparkten E195-E2 (beim Laden zu wenigen Netzen zusammengebacken), Hangars; Wolken mit Schatten; nachts Flugzeuglichter und Flutlicht; nasse Piste glänzt mit Gischt
+- Flughafen mit Terminal, Fluggastbrücken, vier geparkten A321neo (beim Laden zu wenigen Netzen zusammengebacken), Hangars; Wolken mit Schatten; nachts Flugzeuglichter und Flutlicht; nasse Piste glänzt mit Gischt
 
 ### Bauen
 
-Quellen in `startstrecken/src/`: `page.html`, `base.css`, `js/` (`05-rechnen.js` Rechnung, auch mit node prüfbar; `10-basis.js`; `20-szene.js` Gelände, Piste, Lichter; `30-objekte.js` Flugzeug und Zeichen; `40-ablauf.js`; `50-anzeige.js` Anzeigen und Grafiken; `60-lektionen.js`; `70-start.js`). Die E195-E2 wird beim Bauen aus `e195-e2/index.html` ausgeschnitten (`flugprofil/src/e195-auszug.js`, hier mit Option `srgb`).
+Quellen in `startstrecken/src/`: `page.html`, `base.css`, `js/` (`05-rechnen.js` Rechnung, auch mit node prüfbar; `10-basis.js`; `20-szene.js` Gelände, Piste, Lichter; `30-objekte.js` Flugzeug und Zeichen; `40-ablauf.js`; `50-anzeige.js` Anzeigen und Grafiken; `60-lektionen.js`; `70-start.js`). Die A321neo wird beim Bauen aus `a321neo/src/js/` ausgeschnitten (`flugprofil/src/e195-auszug.js`, hier mit Option `srgb`).
 
 ```sh
 node startstrecken/src/build.js
@@ -567,30 +800,500 @@ node startstrecken/src/build.js
 
 ### Hinweis
 
-Lernmodell, nicht für den Flugbetrieb. Werte typisch für ein Regionalflugzeug dieser Grösse, nicht aus dem Flughandbuch der E195-E2. Regeln nach CS-25.107–.125 und CAT.POL.A.205–.235. Höhen im Climb-Teil 5-fach gestreckt.
+Lernmodell, nicht für den Flugbetrieb. Werte typisch für einen A321neo mit 89 t MTOM, nicht aus dem Flughandbuch. Regeln nach CS-25.107–.125 und CAT.POL.A.205–.235. Höhen im Climb-Teil 5-fach gestreckt.
 
 ## Hochgeschwindigkeitsflug: Mach, Stosswellen, Pfeilung, Buffet
 
-`hochgeschwindigkeit/` (Seitentitel «High-Speed Flight: Mach, Shock Waves & Swept Wings», auf Englisch) zeigt den Hochgeschwindigkeitsflug für das Fach 081 Principles of Flight an der E195-E2 (Dejan, 13.12.2026). Reiter Lessons · Mach · Shock · Sweep · Buffet.
+`hochgeschwindigkeit/` (Seitentitel «High-Speed Flight: Mach, Shock Waves & Swept Wings», auf Englisch) zeigt den Hochgeschwindigkeitsflug für das Fach 081 Principles of Flight am A321neo (Dejan, 13.12.2026). Reiter Lessons · Mach · Shock · Sweep · Buffet.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/hochgeschwindigkeit](https://djsunji.github.io/3dshizzl/hochgeschwindigkeit/)
 
-- Reiter Mach: E195-E2 über einer Wolkendecke mit den Druckwellen, die sie aussendet (waagrecht und senkrecht), von M 0.2 bis M 1.6 (über M 1 der Machkegel, nur als Begriff). Höhe und Temperaturabweichung einstellbar; oben rechts TAS, IAS, Aussentemperatur, Schallgeschwindigkeit. Steigflug mit 290 kt und M 0.78 und Sinkflug zurück, mit der Übergangshöhe (crossover); Diagramme Schallgeschwindigkeit über der Höhe und IAS/Mach im Steigflug
+- Reiter Mach: A321neo über einer Wolkendecke mit den Druckwellen, die sie aussendet (waagrecht und senkrecht), von M 0.2 bis M 1.6 (über M 1 der Machkegel, nur als Begriff). Höhe und Temperaturabweichung einstellbar; oben rechts TAS, IAS, Aussentemperatur, Schallgeschwindigkeit. Steigflug mit 290 kt und M 0.78 und Sinkflug zurück, mit der Übergangshöhe (crossover); Diagramme Schallgeschwindigkeit über der Höhe und IAS/Mach im Steigflug
 - Reiter Shock: Flügelstück im Schnitt mit der örtlichen Machzahl als Farbe, Schalllinie, Überschallgebiet, Verdichtungsstoss oben und unten, abgelöster Strömung, Druckpfeilen und Druckpunkt. Normales oder überkritisches Profil, Machzahl, Anstellwinkel, Wirbelgeneratoren. Ansicht «Aircraft: Mach tuck» mit wanderndem Druckpunkt und Mach-Trimmung. Diagramme örtliche Machzahl entlang der Sehne und Widerstandsanstieg (Mcrit, MDD)
-- Reiter Sweep: zwei E195-E2 mit demselben Profil, links mit geschertem geradem Flügel, rechts mit Pfeilflügel nach Regler; M · cos Λ, Querströmung, Wollfäden im Langsamflug (gepfeilt reisst aussen zuerst ab); Pfeilung der E195-E2 per Knopf
-- Reiter Buffet: Buffet-Grenzen als grosse Tafel mit der E195-E2 (Low- und High-speed buffet, Coffin corner, FL 410, MMO 0.82); Masse, Querneigung, Schwerpunkt und eine Böe verschieben die Grenzen. Diagramm CL nötig und CL bei Buffet-Beginn
+- Reiter Sweep: links Dejans Dash 8-400 mit geradem Flügel (aus dash8-400/src über `dash8-400/src/dash8-auszug.js`, Fahrwerk eingefahren, Propeller drehen), rechts der A321neo mit Pfeilflügel nach Regler (geschert), gleicher Massstab und dasselbe Profil; M · cos Λ, Querströmung, Wollfäden im Langsamflug (gepfeilt reisst aussen zuerst ab); Pfeilung des A321neo per Knopf
+- Reiter Buffet: Buffet-Grenzen als grosse Tafel mit dem A321neo (Low- und High-speed buffet, Coffin corner, FL 391, MMO 0.82); Masse, Querneigung, Schwerpunkt und eine Böe verschieben die Grenzen. Diagramm CL nötig und CL bei Buffet-Beginn
 - 21 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage
 
 ### Bauen
 
-Die Quellen liegen in `hochgeschwindigkeit/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Normatmosphäre, Mach/IAS, Stossgleichungen, Profilmodell, Pfeilung, Buffet-Grenzen, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild, Himmel, Wolken, Farbskala; `30-flugzeug.js` E195-E2, Druckwellen, Farben auf dem Flügel, Mach tuck; `40-profil.js` Flügelschnitt; `50-pfeilung.js`; `55-grenzen.js` Buffet-Tafel; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
+Die Quellen liegen in `hochgeschwindigkeit/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Normatmosphäre, Mach/IAS, Stossgleichungen, Profilmodell, Pfeilung, Buffet-Grenzen, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild, Himmel, Wolken, Farbskala; `30-flugzeug.js` A321neo, Druckwellen, Farben auf dem Flügel, Mach tuck; `40-profil.js` Flügelschnitt; `50-pfeilung.js`; `55-grenzen.js` Buffet-Tafel; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
 
 ```sh
 node hochgeschwindigkeit/src/build.js
 ```
 
-schneidet die Aussenhaut der E195-E2 aus `e195-e2/index.html` aus (mit `flugprofil/src/e195-auszug.js`).
+schneidet die Aussenhaut des A321neo aus `a321neo/src/js/` aus (mit `a321neo/src/a321-auszug.js`).
 
 ### Hinweis
 
-Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindigkeit 38,95 √T kt, Stossgleichungen exakt (normaler Stoss). Die örtliche Machzahl am Profil kommt aus einem einfachen Modell (Prandtl-Glauert/Kármán-Tsien mit vorgegebener Druckverteilung), Mcrit und MDD sind typische Werte, keine Messungen. Pfeilung: einfache Theorie M · cos Λ und eine grobe Kurve für echte Flügel. Buffet-Grenzen der E195-E2 geschätzt aus Flügelfläche 103 m², Masse bis 62,5 t (EASA TCDS IM.A.071) und einer typischen CL-Buffet-Kurve; MMO 0.82, höchste Flughöhe FL 410. Für echte Werte gilt das Flughandbuch. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindigkeit 38,95 √T kt, Stossgleichungen exakt (normaler Stoss). Die örtliche Machzahl am Profil kommt aus einem einfachen Modell (Prandtl-Glauert/Kármán-Tsien mit vorgegebener Druckverteilung), Mcrit und MDD sind typische Werte, keine Messungen. Pfeilung: einfache Theorie M · cos Λ und eine grobe Kurve für echte Flügel. Buffet-Grenzen des A321neo geschätzt aus Flügelfläche 122,6 m², Masse bis 97 t und einer typischen CL-Buffet-Kurve; MMO 0.82, höchste Flughöhe FL 410. Für echte Werte gilt das Flughandbuch. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## EDTO, Critical Point und Point of No Return
+
+`edto/` (Seitentitel «EDTO, Critical Point & Point of No Return», am Handy «Critical Point & Point of No Return») zeigt einen Flug Zürich–New York mit Dejans Boeing 777-9 auf dem Globus, für die Fächer 033 Flight Planning und 061 General Navigation (Dejan, 14.12.2026). Reiter Lessons · EDTO · CP · PNR · Fuel.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/edto](https://djsunji.github.io/3dshizzl/edto/)
+
+- Reiter EDTO: Strecke auf dem Grosskreis über den Nordatlantik, Ausweichflughäfen (Paris, London, Shannon, Keflavík, Lajes, Gander, Halifax, Boston) mit Kreisen für 60 Minuten und für die genehmigte Zeit (120, 138, 180 min) mit einem Triebwerk bei Windstille. Die Fläche aller Kreise zusammen ist eingefärbt (grün 60 min, blau genehmigte Zeit) mit klarem Umriss; was ausserhalb liegt, wird entlang der Strecke rot. Flughäfen lassen sich in der Liste oder per Klick auf ihr Schild auf dem Globus schliessen; dann zeigt das Modell die Lücke, die nötige Zeit, Eintritts- und Austrittspunkt des EDTO-Abschnitts und die Grenze durch das Frachtraum-Feuerlöschsystem. Diagramm Entfernung zum nächsten Flughafen entlang der Strecke. Wind ist hier ausgeblendet, weil die Regel bei Windstille gilt
+- Reiter CP: gleichzeitiger Punkt (ETP) zwischen zwei Ausweichflughäfen, mit Wind; ein zweites, durchsichtiges Flugzeug fliegt zurück, beide kommen gleichzeitig an. Fälle normal, Triebwerksausfall, Druckverlust, beides. Formel D·H/(O+H) mit Zahlen
+- Reiter PNR: Punkt ohne Rückkehr aus Treibstoff an Bord und Reserve, mit Wind; Formel E·O·H/(O+H)
+- Reiter Fuel: kritischer Treibstoff nach AMC 20-6 (Druckverlust auf 10 000 ft, Triebwerksausfall, beides) von jedem ETP, mit 5 %, Vereisung, APU, 15 min Warteschleife, Anflug; Vergleich mit dem normalen Plan und Zusatztreibstoff. Seitenansicht mit dem Notabstieg
+- 17 Lektionen in vier Gruppen (EDTO, ETP, PNR, Critical fuel), je mit Watch · Try it · Exam tip · Question
+- Flugzeug: Dejans Boeing 777-9 aus `b777-9/` in der Lackierung «Horizont» (feste Winglets, GE9X), beim Bauen mit `gemeinsam/flugzeug-auszug.js` ausgeschnitten (wie in `rvsm/`) und in `edto/src/js/31-b777.js` auf den Globus gesetzt (Fahrwerk eingefahren, Lichter); das ausgefallene Triebwerk dreht im Fahrtwind. Die frühere eigene 777-300ER (`edto/src/js/30-flugzeug.js`) baut EDTO nicht mehr ein, `wirbelschleppen/` übernimmt sie aber weiter beim Bauen. In den fernen Ansichten markiert ein Ring das Flugzeug, auf der Zeitleiste zeigen Marken Eintritt, Austritt, ETP, PNR und Umleitung
+
+### Bauen
+
+Die Quellen liegen in `edto/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Strecke, EDTO-Abdeckung, ETP, PNR, kritischer Treibstoff, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Erde, Wolken, Linien, Beschriftungen; `31-b777.js` die 777-9 aus `b777-9/` auf dem Globus; `40-karte.js` Flughäfen, Kreise, Strecke, Wind; `50-flug.js` Zeitleiste und Flug; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Diagramme, Bedienung).
+
+```sh
+node edto/src/build.js
+node edto/src/test.js
+```
+
+Wie die neueren Modelle lädt die Seite three.js r147. Sie braucht einen Webserver, weil sie die Erdbilder aus den Nachbarordnern lädt (`../navigationsglobus/earth.webp`, `../gnss/earth-water.webp`).
+
+### Hinweis
+
+Lernmodell, nicht für die Flugplanung. Geschwindigkeiten und Verbrauch sind gerundete Lehrwerte für die 777-9 (Reiseflug 7,5 t/h), nicht aus dem Flughandbuch oder einer Genehmigung. Regeln nach CAT.OP.MPA.140, SPA.ETOPS.110 bis .115 und AMC 20-6 (EASA). Höhen 12-fach gestreckt.
+
+## Stabilität und Steuerbarkeit: statisch und dynamisch
+
+`stabilitaet/` (Seitentitel «Stability & Control: Static & Dynamic Modes», am Handy «Static & Dynamic Modes», auf Englisch) zeigt die Stabilität des A321neo für das Fach 081 Principles of Flight (Dejan, 14.12.2026). Reiter Lessons · Static · Modes.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/stabilitaet](https://djsunji.github.io/3dshizzl/stabilitaet/)
+
+- Reiter Static: Der A321neo ist im Schwerpunkt gelagert wie ein Modell im Windkanal und um eine Achse drehbar (Nicken, Gieren oder Rollen). «Disturb» lenkt ihn aus; Pfeile zeigen die zusätzliche Kraft und das Moment (grün zurück, rot weiter weg), Stromlinien den Wind. Nicken: Schwerpunkt und Neutralpunkt als Marken über dem Rumpf, Schwerpunkt und Grösse des Höhenleitwerks einstellbar, Diagramm Cm über α mit den Schwerpunktgrenzen. Gieren: Grösse des Seitenleitwerks (das Modell wächst mit), Pfeilung, Beiträge zu Cnβ. Rollen: V-Stellung (die Flügel drehen sich mit), Pfeilung, Hoch-, Mittel- oder Tiefdecker, Skizze von vorn und Beiträge zum dihedral effect. Dazu der Ausschlag über der Zeit
+- Reiter Modes: Der A321neo fliegt frei, ohne Steuereingaben, mit Spur des Schwerpunkts, Spuren der Flügelspitzen (rechts grün, links rot), der getrimmten Bahn als gestrichelter Linie und Zeitmarken. Fünf Eigenformen mit der passenden Störung: Phygoide (15 kt zu langsam), Anstellwinkelschwingung (Nase 3° hoch), Rollbewegung (Querruder 3° für 3 s), Spiralbewegung (10° Querlage), Taumelschwingung (Seitenruder-Doublet). Einstellbar: FL 350 mit M 0.78 oder FL 100 mit 250 kt, Yaw damper, Schwerpunkt, Seitenleitwerk, V-Stellung. Verlauf der Grössen über der Zeit und eine Tabelle mit Periode, Dämpfungsgrad und Halbwertszeit aller fünf Eigenformen
+- 17 Lektionen in drei Gruppen (statische Stabilität, Längsbewegung, Seitenbewegung), je mit Watch · Try it · Exam tip · Question
+
+### Bauen
+
+Die Quellen liegen in `stabilitaet/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Flugzustand, Beiwerte aus der Auslegung, Bewegungsgleichungen mit Runge-Kutta, Eigenwerte, statische Vorführung, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild, Himmel, Wolken, Linien wie beim Hochgeschwindigkeitsflug; `30-flugzeug.js` A321neo im Schwerpunkt, Leitwerke und V-Stellung verstellbar, Marken; `40-statisch.js`; `50-modi.js` Spuren; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Diagramme, Bedienung).
+
+```sh
+node stabilitaet/src/build.js
+node stabilitaet/src/test.js
+```
+
+Der Bau schneidet die Aussenhaut des A321neo aus `a321neo/src/js/` aus (mit `a321neo/src/a321-auszug.js`). `test.js` prüft, dass der Rechenkern tut, was die Lektionen sagen (Vorzeichen, Grössenordnungen, Yaw damper, Spirale gegen Taumelschwingung, Simulation gegen Eigenwerte).
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Flügelfläche, Spannweite und mittlere Flügeltiefe nach den öffentlichen Angaben von Airbus und Dejans Modell; Masse (75 t), Trägheitsmomente, Neutralpunkt (46 % MAC), Schwerpunktgrenzen (10 bis 37 % MAC) und alle Stabilitätsbeiwerte sind plausible Lehrwerte für ein Flugzeug dieser Grösse, keine Daten von Embraer. Die Eigenformen kommen aus den linearen Gleichungen für kleine Störungen (Schwerkraft und Lagewinkel nichtlinear); die statische Vorführung hält das Flugzeug im Schwerpunkt fest, beim Rollen mit einem Schiebewinkel wie im Schiebeflug. Die Spuren sind entlang der Bahn verkürzt und Abweichungen teils vergrössert; die Legende im Bild nennt den Massstab. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Kartenprojektionen: Mercator, Lambert, polarstereografisch
+
+`karten/` (Seitentitel «Chart Projections: Mercator, Lambert & Polar Stereographic», am Handy «Chart Projections», auf Englisch) zeigt für das Fach 061 General Navigation, wie aus der Erdkugel eine Karte wird (Dejan, 14.12.2026). Reiter Lessons · Chart · Route · Scale.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/karten](https://djsunji.github.io/3dshizzl/karten/)
+
+- Um die Erdkugel (Küstenlinien aus dem Navigationsglobus) liegt ein Zylinder (Mercator, berührt den Äquator), ein Kegel (Lambert, schneidet die Kugel an zwei Standardparallelen) oder eine Ebene (polarstereografisch, berührt den Nordpol). Auf der Zeitleiste: Licht an, das Kartenbild entsteht zuerst dort, wo die Fläche die Kugel berührt; Projektionslinien von der Erdachse durch die Kugel zur Fläche (bei der polarstereografischen Karte alle vom Südpol, eine echte Perspektive; bei Mercator und Lambert für jede Breite von einem anderen Punkt, weil diese Karten gerechnet sind); dann rollt die Fläche zur flachen Karte ab und legt sich neben die Kugel
+- Reiter Chart: Projektion wählen, beim Lambert beide Standardparallelen einstellen (Bezugsbreite und Kegelkonstante n = sin φ0 laufen mit), Projektionslinien und Massstabskreise (Tissot) ein- und ausschalten, die flache Karte im Menü und eine Tabelle der Eigenschaften
+- Reiter Route: von Zürich nach New York, Tokio, Anchorage oder Lissabon, Grosskreis (magenta) und Loxodrome (blau) auf Kugel und Karte, Meridiane an beiden Enden. Der A321neo (stark vergrössert, als Sinnbild) fliegt den Grosskreis oder die Loxodrome auf der Kugel, ein Punkt zeigt sie auf der Karte; oben rechts der Kurs. Ausschnitt der Karte mit der Kartenkonvergenz, Tabelle mit Entfernungen, Kursen, Erdkonvergenz, Konversionswinkel und Kartenkonvergenz
+- Reiter Scale: violetter Massstabskreis auf einer wählbaren Breite, Diagramm Massstabsfaktor über der Breite für alle drei Karten, Flächenfaktor, 1:1 000 000 und 10 NM umgerechnet
+- Ansichten Overview, From the side, Over the pole und The flat chart; Tasten 1, 2, 3 wechseln die Projektion, die Leertaste hält an
+- Optik: Meer mit Farbverlauf zum Äquator, Eis in hohen Breiten, Glanzlicht und Atmosphärensaum an der Kugel, Sterne im dunklen Modus, Lichtpunkte, die entlang der Projektionslinien wandern, Kondensstreifen hinter des A321neo, Rand um die abgerollte Karte
+- Karten im Menü mit weichen Küsten, Gradzahlen am Rand und Anzeige von Breite, Länge und Massstabsfaktor unter dem Finger oder der Maus; liegt die Kegelspitze oder der Pol im Ausschnitt, zeigt ein grüner Bogen die Kartenkonvergenz
+- 12 Lektionen in fünf Gruppen (vom Globus zur Karte, Mercator, Lambert, polarstereografisch, Karte wählen), je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `karten/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Grosskreis, Loxodrome, Konvergenz, die drei Projektionen mit Massstabsfaktor, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild, Linien, Beschriftungen; `30-erde.js` Landmaske, Kartenbild im Shader, Kugel, Flächen, Abrollen, Projektionslinien; `40-flugzeug.js` A321neo auf der Strecke; `50-karte2d.js` Karten und Diagramm im Menü; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
+
+```sh
+node karten/src/build.js
+node karten/src/test.js
+```
+
+Der Bau setzt die Küstenlinien aus `navigationsglobus/land.js` ein und schneidet die Aussenhaut des A321neo aus `a321neo/src/js/` aus (mit `a321neo/src/a321-auszug.js`). `test.js` prüft die Rechnungen (Grosskreis und Loxodrome Zürich–New York, Konvergenz, Massstab der drei Projektionen, Perspektive vom Südpol, Sechstel-Regel).
+
+### Hinweis
+
+Lernmodell, nicht für die Navigation. Die Erde ist eine Kugel mit 3440 NM (6371 km) Radius; Projektionen, Grosskreis, Loxodrome und Massstabsfaktoren sind dafür exakt gerechnet (Mercator × sec φ, Lambert n = sin φ0 mit zwei Standardparallelen, polarstereografisch × 2 ÷ (1 + sin φ)). Der Lambert-Kegel ist als Schnittkegel durch die beiden Standardparallelen gezeichnet, die Projektionslinien bei Mercator und Lambert zeigen nur, wohin ein Punkt kommt. Der A321neo ist viel zu gross gezeichnet und könnte die langen Strecken nicht ohne Zwischenlandung fliegen. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Beladung: Masse und Schwerpunkt (Mass & Balance)
+
+`beladung/` (Seitentitel «Mass & Balance: Loading, CG & Trim», auf Englisch) zeigt das Fach 031 Mass & Balance am A321neo am Stand (seit 15.12.2026, vorher an der E195-E2): Rumpf aufgeschnitten, 198 Sitze in vier Zonen (A Reihen 1–9 mit Business, B 10–22, C 23–29, D 30–35), vorderer und hinterer Frachtraum mit Bulk, Mitteltank und Flügeltanks. Reiter Lessons · Load · CG · Trim.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/beladung](https://djsunji.github.io/3dshizzl/beladung/)
+
+- Reiter Load: Fluggäste je Zone (Standardmasse 84 kg oder 76 kg im Ferienflug), Gepäck und Fracht je Frachtraum, Treibstoff beim Start und Reisetreibstoff. Sechs Beispiele (typisch, voll, leer, bugschwer, hecklastig, zu schwer). Im Bild sitzen die Fluggäste in den Farben ihrer Zone, Koffer stapeln sich in den Frachträumen, die Tanks füllen sich von der Wurzel nach aussen. Tabelle der Massen (DOM, Traffic load, ZFM, TOM, LM) mit ihren Grenzen
+- Reiter CG: Schwerpunkt als Kugel im Flugzeug mit Lot auf ein Lineal ab der Bezugslinie (Datum an der Nase), MAC-Lineal auf dem linken Flügel mit dem erlaubten Bereich, Wippe neben dem Flugzeug (Blöcke so hoch wie die Massen, der Keil steht im Schwerpunkt). Hüllkurve mit DOM, ZFM, TOM und LM und dem Weg beim Verbrennen, Momententabelle mit Rechnung, Umladen mit Δ CG = m · d ÷ M
+- Reiter Trim: Trimmblatt mit Massen, zulässiger Startmasse (MZFM + TOF, MTOM, MLM + Trip, Underload), Index je Zone und Frachtraum, Hüllkurve in Indexeinheiten mit schrägen % MAC-Linien, Trimmung der Höhenflosse für den Start (im Bild drehbar) und Last-minute changes gegen das gedruckte Blatt
+- Zeitleiste: Das Flugzeug fliegt, der Treibstoff nimmt ab, der Schwerpunkt wandert von TOM zu LM. Waagen unter den drei Fahrwerken für die Wägung der Leermasse
+- 18 Lektionen in fünf Gruppen (Masses, Centre of gravity, Changing the load, Limits, Load & trim sheet), je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `beladung/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Massen, Momente, % MAC, Hüllkurve, zulässige Startmasse, Treibstoff im Flügel, Index, Trimmung, Wägung; `10-basis.js` mit den Beispielen; `20-szene.js` Bild und Vorfeld; `30-flugzeug.js` Fluggäste, Koffer, Tanks, Höhenflosse, Schwerpunkt, Lineale, Wippe, Waagen; `60-lektionen.js`; `70-start.js` Ansichten, Anzeigen, Diagramme, Trimmblatt, Bedienung).
+
+```sh
+node beladung/src/build.js
+```
+
+holt den A321neo mit Kabine, Frachträumen und Tanks aus `a321neo/src/a321-auszug.js` (`{ kabine: true }`, `window.makeA321Kabine`). Sitzplan, Frachträume und Flügelgrundriss stehen im Rechenkern (`05-rechnen.js`) und müssen zum Modell in `a321neo/` passen.
+
+```sh
+node beladung/src/pruefen.js
+```
+
+prüft den Rechenkern und die Zahlen in den Fragen der Lektionen ohne Browser.
+
+### Hinweis
+
+Lernmodell, nicht für die Beladung eines Flugzeugs. Höchstmassen (MTOM 93'500 kg, MLM 79'200 kg, MZFM 75'600 kg), Treibstoffmenge (18'440 kg, 23'490 L ohne Zusatztanks) und Höchstlasten der Frachträume (5'670 kg vorn, 7'167 kg hinten mit Bulk) sind typische Werte eines A321neo, nicht aus einem Wägebericht geprüft. Leermasse (48'400 kg) und ihr Schwerpunkt, DOM 50'100 kg, Schwerpunktgrenzen (15–20 % vorn, 38–33 % hinten), Indexformel (Bezug 20,5 m) und Trimmwerte sind Lehrwerte, nicht aus dem Flughandbuch. MAC 4,194 m, Vorderkante 19,53 m hinter der Nase (Airbus: 22,07 m hinter dem Datum, das 2,54 m vor der Nase liegt; im Modell ist die Nase das Datum). Treibstoff im Tank vereinfacht: Inhalt je Flügelstreifen ∝ Tiefe² · Dicke, gefüllt von innen nach aussen. Standardmassen nach Air OPS CAT.POL.MAB.100. Die Höhenflosse dreht im Bild doppelt so weit wie die Trimmeinheiten. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Atmosphäre: Stabilität, Temperaturgradienten und Wolken
+
+`atmosphaere/` (Seitentitel «Stability, Lapse Rates & Clouds», auf Englisch) zeigt die Thermodynamik der Atmosphäre für das Fach 050 Meteorology (14.12.2026): Ein Luftpaket zieht vom Tessin über einen Alpenpass nach Zürich, steigt als Thermik über dem Mittelland auf oder wird in freier Luft angehoben und losgelassen. Neben dem Gelände steht ein Temperatur-Höhen-Diagramm, dessen Höhenachse genau auf den Höhen im Bild liegt. Reiter Lessons · Parcel · Stability · Clouds. Ergänzt das Wettersystem, das Fronten und Gefahren zeigt, aber nicht die Gradienten.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/atmosphaere](https://djsunji.github.io/3dshizzl/atmosphaere/)
+
+- Reiter Parcel: «Over the Alps» (Stau, Wolkenbasis, orografische Wolke mit Regen oder Schnee, Föhnmauer, Linsenwolken, Föhn in Zürich; in labiler Luft ein Cumulonimbus über dem Kamm) oder «Thermal» (Thermik über dem Mittelland: Cumulus mit flacher Basis, unter einer Inversion breit, Cumulonimbus mit Amboss an der Tropopause, Blauthermik). Temperatur, Taupunkt und Sonneneinstrahlung einstellbar, sieben Wetterlagen per Knopf. Diagramm mit Umgebung, Paket (trocken orange, gesättigt grün), Taupunkt und roten oder blauen Flächen, wo das Paket wärmer oder kälter ist; Ergebnisse wie Wolkenbasis, Nullgradgrenze und Föhnwirkung
+- Reiter Stability: Gradient der Umgebung (ELR), isotherme Schicht oder Inversion mit Dunst darunter. Ein trockenes oder gesättigtes Paket 1,000 ft anheben oder hinunterdrücken und loslassen: es schwingt zurück, bleibt oder läuft davon (etwa 40-fach beschleunigt). Fächer DALR, SALR, ELR mit den Bereichen absolut stabil, bedingt labil, absolut labil
+- Reiter Clouds: die zehn Wolkengattungen in ihren Höhen über den Alpen, je mit Aussehen, Entstehung, Niederschlag, Vereisung und Turbulenz, dazu die drei Stockwerke
+- Oben rechts Höhe, Temperatur des Pakets und der Umgebung, Taupunkt und relative Feuchte, Abkühlung gerade jetzt; oben links eine Ansage (Kondensation, freie Konvektion, Föhn)
+- 18 Lektionen in vier Gruppen (Temperatur und Höhe, Wasserdampf und Wolke, Stabilität, Konvektion und Wolken), je mit «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `atmosphaere/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Umgebung, Paket trocken- und feuchtadiabatisch, Wolkenbasis, Föhn, Thermik, Stabilität, Auslenkung, auch mit `node` prüfbar; `10-basis.js` Massstab und Zustand; `20-szene.js` Bild, Himmel, Linien und Beschriftungen wie im Hochgeschwindigkeits-Modell; `25-gelaende.js` Alpen, Seen, Orte; `30-wolken.js` Wolkenballen, Niederschlag, die zehn Gattungen; `35-diagramm.js` Diagramme; `40-paket.js` Luftpaket, Wolken nach Rechnung, Tafel; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
+
+```sh
+node atmosphaere/src/build.js
+node atmosphaere/src/pruefen.js
+```
+
+baut `atmosphaere/index.html` und prüft den Rechenkern (Föhn, Wolkenbasis, Wetterlagen, Stabilität, Auslenkung). Mit `DEBUG=1` entsteht `debug.html` mit Zugängen für Tests; diese Datei gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, nicht für die Flugvorbereitung. Gerechnet wird mit den Werten der EASA-Prüfung: trockenadiabatisch 3 °C/1000 ft, Taupunkt im aufsteigenden Paket −0,5 °C/1000 ft (Wolkenbasis Spread × 400 ft), ISA 1,98 °C/1000 ft, Tropopause 36,000 ft. Der feuchtadiabatische Gradient wird aus Temperatur und ISA-Druck gerechnet (etwa 1,2 bis 2,8 °C/1000 ft). Im Lee sinkt die Luft trocken wie im Lehrbuch-Föhn; das Paket mischt sich nie mit der Umgebung. Gelände frei gestaltet (Tessin 1,000 ft, Pass 10,000 ft, Zürich 1,500 ft, Gipfel und Täler erfunden), Höhen doppelt gezeichnet, Wolkenformen schematisch. Höhen der Wolkengattungen nach den üblichen Stockwerken der mittleren Breiten. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## EFIS, Autopilot und FMS
+
+`cockpit-systeme/` (Seitentitel «EFIS, Autopilot & FMS», auf Englisch) zeigt die Avionik eines Verkehrsflugzeugs für das Fach 022 Instrumentation: Bildschirme, Luftdaten, Trägheitsnavigation, Autopilot mit Flugmodusanzeige und FMS. Gebaut im Cockpit des A321neo aus `a321neo/` (seit 15.12.2026, vorher in der E195-E2), im Anflug auf Zürich Piste 27 (Dejan, 14.12.2026). Betriebsarten, FMA und Bedienung folgen der Airbus-Logik (FCU: ziehen = gewählt, drücken = verwaltet). Reiter Lessons · Displays · Air data · Autopilot · FMS.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/cockpit-systeme](https://djsunji.github.io/3dshizzl/cockpit-systeme/)
+
+- Cockpit des A321neo mit sechs Bildschirmen (PFD, ND, obere und untere ECAM-Anzeige, ND, PFD), FCU und EFIS-Bedienfeldern im Blendschutz, Hauptwarnleuchten, zwei MCDUs, Schub- und Klappenhebel, Sidesticks, Überkopfpaneel. Die Seite zeichnet ihre Anzeigen auf die Bildschirme des A321 (1040 × 800 mittig auf dem quadratischen Bildschirm) und führt die FCU-Fenster (Striche und Punkt bei verwalteten Werten) und die Leuchtbalken von AP1, A/THR, FD und APPR. Oben rechts immer das PFD des Kapitäns. Im Cockpit führt ein Tipp auf einen Bildschirm, die FCU oder eine MCDU dorthin; aus der Nähe lassen sich an der FCU die Tasten drücken, die Drehknöpfe drehen (linke Hälfte zurück, rechte vor) und die Fenster antippen (ziehen oder drücken), an der MCDU die Seitentasten (F-PLN, DIR, PROG, PERF, INIT, DATA) und die linken Zeilentasten; ein Tipp aufs ND oder auf den Drehschalter am EFIS-Bedienfeld wechselt ARC/ROSE/PLAN
+- Reiter Displays: Teile des PFD zum Antippen (FMA, Fluglage, Flight director, Fahrt- und Höhenband, Variometer, Kurs, ILS, Radiohöhe), ND als ARC, ROSE und PLAN mit 5 bis 80 NM, Tabelle der Farben (Airbus: aktiv grün, vorgewählt blau, verwaltete Ziele magenta, Flugplan grün)
+- Reiter Air data: drei Staurohre, statische Anschlüsse, Anstellwinkelgeber und TAT-Sonde am Bug des A321, Weg der Daten zu den drei ADIRUs und über die Bildschirmrechner (DMC) zu den Anzeigen; was der Luftdatenrechner aus pt, ps und TAT rechnet; verstopftes Pitotrohr, verstopfte statische Öffnung, Ausfall ADR 1 mit Flaggen und Vergleich links/rechts (der betroffene Fühler wird rot). IRS: Ausrichtung am Gate mit Erddrehung (waagrechter und senkrechter Teil, über 78,25° keine Ausrichtung), Drift mit und ohne GNSS. Laserkreisel mit zwei Strahlen, Interferenzstreifen, Lock-in und Dither
+- Reiter Autopilot: Steigflug mit NAV, OP CLB und ALT*, die V/S-Falle (Schub am Anschlag, Fahrt fällt), ILS-Anflug mit LOC und G/S bis zum Aufsetzen, freier Flug. FCU mit SPD, HDG, ALT, V/S und den Griffen ziehen/drücken; wer bedient, übernimmt, der Rest des Ablaufs fällt weg. FMA in der Airbus-Reihenfolge Schub · vertikal · seitlich · eingeschaltet, mit aktiven (grün) und vorgewählten (blau) Betriebsarten und Rahmen bei jedem Wechsel
+- Reiter FMS: verwalteter Sinkflug aus FL150, MCDU mit F-PLN, PERF (Sinkflug), INIT, PROG und Position monitor, DIR TO über die Zeilentasten, Top of descent, Cost index
+- 21 Lektionen in vier Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `cockpit-systeme/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Normatmosphäre, Luftdatenrechner, Flugzeug als Massenpunkt, Autopilot- und Autothrust-Modi, Route und VNAV-Pfad, IRS und Laserkreisel; auch mit `node` prüfbar; `10-basis.js`; `20-szene.js`; `30-flugzeug.js` A321 mit seinem Cockpit, Anker, FCU-Fenster und Leuchten, Sonden, ADIRUs und Bildschirmrechner; `35-welt.js` Gelände, Flughafen, ILS, Route; `40-anzeigen.js` PFD, ND, ECAM (E/WD und SD), MCDU und die Airbus-Namen der Betriebsarten (`abAt`, `abVert`, `abLat`; die Rechnung führt eigene Kürzel wie FLCH, ASEL, LNAV); `45-irs.js` Laserkreisel und Erddrehung; `60-lektionen.js`; `70-start.js` Kameras, Bedienung). Der A321neo kommt beim Bauen aus `a321neo/src/a321-auszug.js` mit `{ kabine: true }` (`window.makeA321Kabine`); `API.ck` in `a321neo/src/kabine-anim.js` gibt Bildschirme, FCU-Zeichnung, Leuchten, Hebel und die Umrechnung eines Treffers auf Blendschutz oder MCDU in mm. Rechenwerte: 75 t, 122,6 m², 2 × 130 kN (so gewählt, dass die Lektionen gleich ablaufen wie vorher), VMO 350 kt; typische Werte, keine Airbus-Daten. Die Bilder auf den Bildschirmen sind Lehrbilder, nicht die Airbus-Darstellung.
+
+```sh
+node cockpit-systeme/src/build.js
+node cockpit-systeme/src/pruefen.js
+```
+
+`DEBUG=1 node cockpit-systeme/src/build.js` schreibt stattdessen `debug.html`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Die Bildschirme folgen dem Aufbau der E-Jets (Primus Epic), sind aber vereinfacht gezeichnet und keine Kopie der echten Anzeigen. Die Flugphysik ist ein Massenpunkt (52 t, 103 m², einfache Polare), die Modi und ihre Namen (SPDt/SPDe, FLCH, ASEL, VPTH, VALT, LIM, RETARD) folgen den E-Jets, ihre Regeln sind vereinfacht. Wegpunkte, Höhen und Geschwindigkeiten der Route sind erfunden. Ausrichtzeiten des IRS (10, 12, 17 Minuten, keine Ausrichtung über 78,25°) und Drift sind typische Werte. Für echte Werte gelten das Flughandbuch und die Unterlagen der Flugschule. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Flugzeugsysteme: Hydraulik, Fahrwerk, Elektrik, Treibstoff, Feuer
+
+`systeme-e195/` (Seitentitel «Airliner Systems: Hydraulics, Gear, Electrics & Fuel», auf Englisch) zeigt die Systeme eines Verkehrsflugzeugs für das Fach 021 Airframe, Systems & Power Plant. Gebaut im A321neo aus `a321neo/` mit durchsichtiger Haut (Regler im Reiter Lessons); Flüssigkeit, Strom und Löschmittel laufen als Punkte durch die Leitungen des Modells. Bis zum 15.12.2026 stand hier die E195-E2; der Ordnername ist geblieben, damit die Adresse gleich bleibt (Dejan, 14.12.2026). Alle Zahlen sind Lehrwerte, keine Airbus-Daten.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/systeme-e195](https://djsunji.github.io/3dshizzl/systeme-e195/)
+
+- Reiter Hydraulics: Green, Blue und Yellow mit 3000 psi; Green von der Pumpe an Triebwerk 1, Yellow von Triebwerk 2 und einer elektrischen Pumpe, Blue von einer elektrischen Pumpe und der RAT; die PTU überträgt Leistung zwischen Green und Yellow. Fälle Triebwerksstart, Ausfall Triebwerk 1 (PTU hält Green), Leck in Green (zuerst RSVR LO LVL, dann SYS LO PR) und beide Triebwerke aus (RAT, nur Blue). Hydraulikseite, Verbraucherliste und Druckverlauf
+- Reiter Gear: Einfahren und Ausfahren mit Klappen, Uplocks und Downlocks (drei grün, rot, keine Lampe), Notausfahren mit der Kurbel (Gravity Extension) bei Ausfall von Green; Landung auf der Piste mit Autobrake LO/MED oder Handbremsung, Anti-Skid ein/aus, Piste trocken/nass/überflutet mit Schlupf, Aquaplaning, Bremstemperatur und geplatztem Reifen
+- Reiter Electrics: IDG mit konstanter Frequenz (400 Hz) gegen Generator direkt am Triebwerk (Regler N2), AC BUS 1/2, AC ESS, DC BUS 1/2, DC BAT, DC ESS, TR 1/2, ESS TR, statischer Wechselrichter, Batterien, EXT PWR, APU GEN und Notgenerator (vom blauen System angetrieben); Fälle Bodenstrom, Triebwerksstart, IDG-Ausfall und ELEC EMER CONFIG
+- Reiter Fuel: Flügeltanks und Mitteltank (Strahlpumpen füllen die Flügeltanks nach), Crossfeed, Ungleichgewicht und Treibstoffleck (Kontrolle «FOB + F.USED», kein Crossfeed bei Leck)
+- Reiter Fire: Triebwerksfeuer mit zwei Feuermeldeschleifen, ENG FIRE-Drucktaste und Agent 1/2, APU-Feuer am Boden mit automatischer Löschung, Rauch im hinteren Frachtraum (Klasse C) mit zwei Flaschen
+- 21 Lektionen in fünf Gruppen, je mit «Watch», «Try it», «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `systeme-e195/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechnungen: Hydraulikdruck und Füllstand, Fahrwerk, Landung mit Anti-Skid, Stromverteilung, Treibstoff, Feuer; auch mit node prüfbar; `10-basis.js`; `20-szene.js`; `30-flugzeug.js` Leitungen mit Punkten, Pumpen, PTU, Räder, Bremsen, Tanks, Feuer, Bodenstrom, Piste; `40-anzeigen.js` Systemseiten und Verläufe; `60-lektionen.js`; `70-start.js`). Das Flugzeug kommt aus `a321neo/src/a321-auszug.js` mit `{ kabine: true }`; `a321neo/src/kabine-anim.js` liefert dazu die Leitungen (`tubes`), das Fahrwerk in Bug und Haupt getrennt (`gearSep`), die Räder (`wheels`), die RAT (`rat`) und die APU-Klappe (`apuFlap`). Testhaken im Browser: `window.SYS`.
+
+```sh
+node systeme-e195/src/build.js
+```
+
+## Räumliche Desorientierung: Gleichgewicht und Sehen
+
+`orientierung/` (Seitentitel «Spatial Disorientation: Balance & Vision», auf Englisch) zeigt das Gleichgewichtsorgan und das Auge für das Fach 040 Human Performance & Limitations. Gebaut mit der Cessna 172 aus `cessna-172/`, des A321neo aus `a321neo/` und der Piste 27 (Dejan, 14.12.2026).
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/orientierung](https://djsunji.github.io/3dshizzl/orientierung/)
+
+- Reiter Balance: Person auf dem Drehstuhl, daneben das vergrösserte Innenohr mit den drei Bogengängen (Endolymphe, Cupula) und dem Otolithenorgan (Kristalle auf der Gallertschicht). Drehen und Anhalten, Kopf senken in der Drehung (Coriolis), Zurückkippen, Beschleunigen und Bremsen auf dem Schlitten; rosa ist, was die Person spürt
+- Reiter Flight: Cessna 172 in der Wolke mit rosa «gefühltem» Flugzeug und Künstlichem Horizont: the leans, graveyard spiral, Coriolis in der Kurve; A321neo beim Durchstarten in der Nacht (somatogravische Täuschung), nach Gefühl oder nach Instrumenten geflogen, mit GPWS-Warnung
+- Reiter Vision: aufgeschnittenes rechtes Auge mit Hornhaut, Linse, Netzhaut (Zapfen und Stäbchen), Fovea und blindem Fleck; Tag, Nachtsehen mit Dunkelanpassung, Flugzeug auf Kollisionskurs im blinden Fleck, Leerfeld-Kurzsichtigkeit
+- Reiter Approach: Anflug des A321neo auf die Piste 27, ansteigend, abfallend, schmal, breit und Black hole bei Nacht; 3°-Gleitweg gegen den geflogenen Weg, PAPI, Bild der Piste aus dem Cockpit im Vergleich
+- 20 Lektionen in vier Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `orientierung/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechnungen: Bogengänge, Otolithen, gefühlte Lage, Flugfälle, Dichte der Zapfen und Stäbchen, Dunkelanpassung, Anflugwege, PAPI; auch mit node prüfbar; `10-basis.js`; `20-szene.js`; `30-kopf.js` Person, Stuhl, Innenohr; `40-flug.js` Cessna, A321neo, Gelände, Wolken; `45-auge.js`; `50-piste.js`; `60-lektionen.js`; `70-start.js`). Die Cessna wird aus `instrumente/src/c172-auszug.js`, der A321neo aus `a321neo/src/a321-auszug.js` (Option `srgb`) übernommen.
+
+```sh
+node orientierung/src/build.js
+node orientierung/src/pruefen.js
+```
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Aufbau angelehnt an die E-Jets (drei Hydrauliksysteme mit 3000 psi, zwei IDG, APU-Generator, RAT, zwei Flügeltanks), aber vereinfacht; Zeiten, Mengen und Drücke sind typische Werte. Landung mit 52 t und 130 kt, Reifendruck 180 psi, Aquaplaning nach 9 √p (Beginn) und 7,7 √p (drehender Reifen), Reibung auf nasser und überfluteter Piste geschätzt. Grundlagen: EASA CS 25.729 (Fahrwerk), 25.735 (Bremsen), 25.857 (Frachträume), 25.1351 (Elektrik) und 25.1195 bis 25.1203 (Feuerschutz), dazu die EASA-Lernziele 021. Für echte Werte gilt das Flughandbuch. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Instrumentenverfahren: Warteschleife, SID, STAR und Anflug
+
+`verfahren/` (Seitentitel «Instrument Procedures: Holding, SID, STAR & Approach», auf Englisch) zeigt Instrumentenverfahren für die Fächer 010 Air Law, 033 Flight Planning und 062 Radio Navigation im echten Gelände um Zürich (Dejan, 14.12.2026). Der A321neo fliegt die Verfahren. Reiter Lessons · Hold · SID/STAR · Approach · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/verfahren](https://djsunji.github.io/3dshizzl/verfahren/)
+
+- Reiter Hold: Warteschleife über dem VOR/DME RDY (Anflugkurs 222°, 7000 ft). Kurs beim Ankommen wählbar, die drei Sektoren leuchten auf und der A321neo fliegt das passende Einflugverfahren (direkt, parallel, versetzt). Rechts- oder Linkskurven, 7000 ft (1 min) oder FL150 (1,5 min), Wind mit dreifachem Vorhaltewinkel und angepasster Abflugzeit. Schutzraum mit 984 ft und 5-NM-Puffer, tiefste Wartehöhe aus dem Gelände
+- Reiter SID/STAR: Abflug von Piste 28 mit Hindernisfläche 2,5 % ab 16 ft über dem Pistenende, 3,3 % und dem höheren Gradienten bis zu einer Höhe (SID mit Linkskurve oder gerade über die Lägern), Kurve nicht unter 394 ft über dem Pistenende. STAR von FL150 nach RDY mit Höhen- und Geschwindigkeitsbeschränkungen. Höhenprofil und Karte
+- Reiter Approach: ILS oder LOC auf Piste 14 mit Anfangs-, Zwischen- und Endanflug als Wannen (Haupt- und Nebenzone, MOC 984/492/246 ft), Stufenfix, DA und MDA, CDFA, Landung oder Fehlanflug mit 2,5 %. Mindestsektorhöhen 25 NM
+- 17 Lektionen in drei Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `verfahren/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Kurven, Wartesektoren und der Flug in der Warteschleife mit Wind, auch mit `node` prüfbar; `10-basis.js` Gelände, Piste, Wegpunkte, Zustand; `20-szene.js` Bild, Himmel, Gelände; `30-objekte.js` A321neo, Schutzräume, Sektoren, MSA; `40-flug.js` alle Flüge und Mindesthöhen aus dem Gelände; `45-lage.js` Bild der Lage; `50-anzeige.js` Beschriftungen, Karte, Profile; `60-lektionen.js`; `70-start.js` Zeit, Kameras, Bedienung).
+
+```sh
+node verfahren/src/build.js
+node verfahren/src/pruefen.js
+```
+
+`build.js` fügt alles zu `verfahren/index.html` zusammen und schneidet die Aussenhaut des A321neo aus `a321neo/src/js/` aus (mit `a321neo/src/a321-auszug.js`). Gelände und Luftbild kommen zur Laufzeit aus `luftraum/` (`zh-data.js`, `zh-aerial.webp`, `zh-airport.webp`). `pruefen.js` prüft die Sektorgrenzen und fliegt die Warteschleife für alle Kurse und mehrere Winde.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Die Verfahren (Warteschleife RDY, STAR LUNOR 1R, SID TOLVA 1W, Anflüge auf Piste 14) sind für den Unterricht erfunden; die echten Karten stehen im Schweizer AIP. Mindesthöhen und Gradienten sind aus dem Geländemodell mit den Werten aus PANS-OPS (ICAO Doc 8168) gerechnet, die Flächen aber vereinfacht (Warteraum als runde Form, ILS-Flächen als eine schiefe Ebene, ohne Gebäude und Masten). Gelände und Luftbild © swisstopo. Höhen im Bild 3-fach gestreckt.
+
+Lernmodell, nicht für den Flugbetrieb. Bogengänge als Hochpass erster Ordnung (Zeitkonstante 8 s, Schwelle etwa 2°/s), die gefühlte Lage gleitet mit 10 s zur Lotrichtung der Otolithen. Die senkrechten Bogengänge sind vereinfacht in den Ebenen der Achsen gezeichnet. Anflugwege so geflogen, dass der Winkel der Piste im Bild gleich bleibt; Black hole nach Kraft (1978). Dichte der Zapfen und Stäbchen nach Østerberg (1935), vereinfacht. Inhalte nach den EASA-Lernzielen 040. Three.js r147 wie die neueren Modelle. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Wirbelschleppen und Windscherung (Wake Turbulence & Windshear)
+
+`wirbelschleppen/` (Seitentitel «Wake Turbulence & Windshear», auf Englisch) zeigt Wirbelschleppen, die Staffelung nach Kategorien und den Microburst für die Fächer 070 Operational Procedures, 050 Meteorology und 081 Principles of Flight (Dejan, 14.12.2026). Reiter Lessons · Vortices · Spacing · Windshear · Info. Piste 27 und Flughafen wie in `startstrecken/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/wirbelschleppen](https://djsunji.github.io/3dshizzl/wirbelschleppen/)
+
+- Reiter Vortices: eine Boeing 777-9 (220 t, aus der 777-300ER von `edto/` beim Bauen umgebaut: 76,7 m lang, 71,8 m Spannweite mit Klappspitzen, GE9X; mit Fahrwerk), Dejans A321neo oder Dejans Cessna 172 im Anflug, beim Start oder waagrecht auf 3'000 ft. Die beiden Wirbel als Kerne (Farbe nach Stärke) und als Rauch, der um die Kerne kreist; Querschnitt mit Pfeilen (Abwind zwischen den Wirbeln, Aufwind aussen). Seitenwind, Gegen- oder Rückenwind, ruhige oder unruhige Luft. Grafiken: Weg der Kerne von hinten gesehen (Sinken, Bodeneffekt, Seitenwind) und Stärke über die Zeit
+- Reiter Spacing: zwei Flugzeuge hintereinander, Anflug (NM) oder Start (s, von Abheben zu Abheben), ICAO Doc 4444 oder RECAT-EU mit Matrix der Mindestabstände. Das folgende Flugzeug fliegt auf dem Gleitweg, darunter oder darüber mit Aufsetzen hinter dem Aufsetzpunkt; beim Start rotiert es früh oder spät. Rollmoment der Wirbel gegen die volle Querruderwirkung, Querneigung, Fluglageanzeige, Ansicht aus der Nase
+- Reiter Windshear: Microburst (1,7 km breit) im Anflug oder im Steigflug, mässig, stark oder schwer; die Besatzung fliegt weiter, fliegt das Escape-Manöver bei der Warnung oder weicht nach der vorausschauenden Warnung aus. Gewitterwolke, Regenschacht, Strömung bis zum Boden, Windpfeile entlang der Bahn, kleines PFD mit WINDSHEAR und Stick shaker, Grafiken Wind entlang der Bahn, Fahrt und F-Faktor
+- 21 Lektionen in drei Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `wirbelschleppen/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Wirbelpaar mit Spiegelwirbeln am Boden, Zerfall, Begegnung mit Streifenmethode, Staffelungstabellen, Microburst nach Oseguera-Bowles und Flug des A321neo hindurch, auch mit `node` prüfbar; `10-basis.js`; `30-objekte.js` Flugzeuge, Fahrwerk der 777 und Lichter; `40-wirbel.js` Kerne, Rauch, Querschnitt, Microburst; `45-ablauf.js`; `50-anzeige.js` Anzeigen und Grafiken; `60-lektionen.js`; `70-start.js`).
+
+```sh
+node wirbelschleppen/src/build.js
+```
+
+Das Skript übernimmt beim Bauen `startstrecken/src/js/20-szene.js` (Gelände für den Anflug bis 30 km nach Westen verlängert und in der Anflugachse flach) und `startstrecken/src/js/35-flughafen.js`, schneidet der A321neo aus `a321neo/src/js/` aus (`a321neo/src/a321-auszug.js`, Option `srgb`) und die Cessna 172 aus `cessna-172/src/js` (`propeller/src/c172-auszug.js`) und die 777-300ER aus `edto/src/js/30-flugzeug.js`, die dabei zur 777-9 wird.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Wirbel nach dem Lehrbuch: elliptische Auftriebsverteilung (Abstand π/4 · Spannweite, Zirkulation m · g ÷ (ρ · V · b₀)), jedes Stück der Spur bewegt sich für sich (zwei Wirbel mit Spiegelwirbeln, Wind, Zerfall nach einer Lebensdauer von 5, 3 oder 2 Bezugszeiten je nach Luft). Rollmoment aus der Streifenmethode, Steuerung und Trägheit typische Werte. Microburst nach Oseguera und Bowles (NASA TM-100632), Flug als Massenpunkt mit typischen, gerundeten Werten des A321neo, keine Herstellerdaten. Mindestabstände nach ICAO Doc 4444 und RECAT-EU (EUROCONTROL, Abflug in Sekunden). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## RVSM: Reduzierte vertikale Staffelung (Reduced Vertical Separation Minimum)
+
+`rvsm/` (Seitentitel «RVSM: Reduced Vertical Separation», am Handy kurz «RVSM», auf Englisch) zeigt RVSM für die Fächer 070 Operational Procedures, 010 Air Law, 022 Instrumentation und 033 Flight Planning (Dejan, 15.12.2026). Reiter Lessons · Levels · Altimetry · Contingency. Alle Höhen im Massstab 1 : 1: 1000 ft sind 305 m, der A321neo ist 44,5 m lang.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/rvsm](https://djsunji.github.io/3dshizzl/rvsm/)
+
+- Reiter Levels: ein Stapel Flugflächen von FL260 bis FL450 auf einer Luftstrasse über einer Wolkendecke, Ostflächen blau, Westflächen orange, Dejans A321neo rosa (über seiner Gipfelhöhe eine 787-9). Verkehr aus allen Flugzeugmodellen des Repos (A321neo, Boeing 777-9, 747-8, 787-9, 737-200, Airbus A350-900, A380, Dash 8-400 nur bis FL270), jeder Typ nur bis zu seiner Gipfelhöhe, mit Kondensstreifen und blinkenden Blitz- und Drehlichtern, in der Ferne als Flugzeugsymbol in Flugrichtung. Ansicht «Traffic around you»: alle 12,5 s kreuzt Gegenverkehr 1000 ft darüber oder darunter, beim Kreuzen in Zeitlupe. Darunter eine Wolkendecke auf FL210 mit Quellwolken, der Himmel spiegelt sich auf den Flugzeugen; die Flächen blassen nahe der Kamera aus und zeigen dort ein 1-km-Raster. Umschalten zwischen «Before RVSM» (2000 ft über FL290, 7 Flächen) und RVSM (1000 ft bis FL410, 13 Flächen), missweisender Kurs als Regler (Halbkreisregel), Tabelle der Reiseflughöhen FL250–FL510 zum Antippen, Schalter «RVSM approved» (aus: 2000 ft Schutzraum, die Flächen darüber und darunter bleiben frei), Massstab des RVSM-Luftraums FL290–FL410
+- Reiter Altimetry: eigenes Flugzeug auf FL350, eine Boeing 777-9 auf FL360 kreuzt darüber (beim Kreuzen in Zeitlupe). Regler für die Höhenmesserfehler beider Flugzeuge (ASE), Autopilot und starke Turbulenz (FTE); Balken zeigen die wahre Höhe gegenüber der Fläche (TVE), ein Pfeil den wirklichen Abstand. Grafiken: Fehlerbudget ASE, FTE, TVE mit den Grenzen ±65, ±200 und ±300 ft und «Fuss je Hektopascal» über der Höhe (27 ft am Boden, 88 ft auf FL350). Ansicht «Static ports»: die Statikdruck-Abnahmen am Bug mit dem «RVSM critical area»
+- Reiter Contingency, vier Abläufe mit Zeitleiste, Ereignissen und Grafik: Ausfall eines Luftdatenrechners (Höhenmesser über 200 ft auseinander, «UNABLE RVSM DUE EQUIPMENT», 2000 ft, Sinken auf FL280), Ausweichen ohne Freigabe über dem Ozean (30°, 5 NM, 500 ft, Draufsicht), Wirbelschleppe eines A380 von 1000 ft darüber (mit dem Vorfall der Challenger 604 über dem Arabischen Meer 2017) (Wirbel sinken 2,4 m/s, mit oder ohne SLOP 1,5 NM rechts) und Steigen auf FL330 gegen Verkehr auf FL340 (mit 3000 ft/min bis zuletzt TA und RA «LEVEL OFF», mit 1500 ft/min in den letzten 1000 ft kein RA), mit Höhenmessern oder Variometer samt RA-Band oben rechts
+- 16 Lektionen in drei Gruppen (Why RVSM, Approval and equipment, Flying in RVSM airspace), je in Schritten Watch · Try it · Exam tip · Question
+
+### Bauen
+
+Die Quellen liegen in `rvsm/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Reiseflughöhen nach ICAO Annex 2, Normatmosphäre, Höhenfehler und die vier Abläufe, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bühne aus `orientierung/`; `30-objekte.js` Himmel, Wolken, Platten, Flugzeuge, Wirbel; `40-ablauf.js`; `60-lektionen.js`; `70-start.js`).
+
+```sh
+node rvsm/src/build.js
+node rvsm/src/pruefen.js
+```
+
+Das Skript schneidet den A321neo aus `a321neo/src/js/` aus (`a321neo/src/a321-auszug.js`) und die übrigen Flugzeuge mit `gemeinsam/flugzeug-auszug.js` aus ihren Ordnern (`b777-9/`, `b747-8/`, `b787-9/`, `a350-900/`, `a380/`, `b737-200/`, `dash8-400/`), je als Funktion `makeB7779`, `makeB7478` usw. Die Seite baut jedes Modell erst, wenn es im Bild gross genug wird, höchstens eines je Bild; Kopien im Verkehr teilen Formen und Werkstoffe. Zum Prüfen im Browser: `window.RVSM` (Zustand, Lektionen, Ansichten).
+
+### Flugzeuge für andere Seiten: `gemeinsam/flugzeug-auszug.js`
+
+Schneidet das Aussenmodell einer Flugzeugseite aus ihren Quellen (Rumpf, Flügel, Leitwerk, Fahrwerk, Triebwerke; ohne Kabine, Cockpit, Systeme und Vorfeld) und gibt den Quelltext einer Baufunktion zurück. Geht für alle Seiten, deren `src/js/01-core.js` die Marken «Mathe», «const scene = new T.Scene();» und «Geometrie-Helfer» hat: heute `b747-8`, `b777-9`, `b787-9`, `a350-900`, `a380`, `b737-200` und `dash8-400`.
+
+```js
+const src = require('gemeinsam/flugzeug-auszug.js')(repo, 'b777-9', 'makeB7779');
+// im Browser: const M = makeB7779(THREE, renderer, { srgb, low });
+// M.ROOT (Nase nach +x, links −z), M.root (Achsen der Quelle), M.comps, M.ENG, M.poseGear(1 aus, 0 ein), M.spin(winkel)
+```
+
+Das Fahrwerk ist eingefahren. Fehlt eine Marke, bricht der Bau mit einer Meldung ab.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Grundlagen: ICAO Annex 2 (Tabelle der Reiseflughöhen), Doc 7030 und Doc 4444 (15.2 Ausweichen ohne Freigabe in ozeanischem Luftraum, 16.5 SLOP), EASA Part-SPA.RVSM und CS-ACNS, FAA AC 91-85B (Grenzen der Höhenhaltung und meldepflichtige Fehler: TVE 300 ft, ASE 245 ft, AAD 300 ft), ICAO-Unterlagen zur RVSM-Ausbildung (75 ft am Boden, 200 ft zwischen den Höhenmessern, 150 ft Überschwingen, 1500 ft/min in den letzten 1000 ft). Alle Flugzeuge fliegen mit 485 kt über Grund. Die TCAS-Logik ist vereinfacht (TA bei 48 s, RA bei 35 s wie über FL200), die Wirbel sinken gleichmässig. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Funkausbreitung: HF, VHF und SATCOM (Radio Propagation)
+
+`funk/` (Seitentitel «Radio Propagation: HF, VHF & SATCOM», auf Englisch) zeigt, wie Funkwellen über den Nordatlantik kommen, für die Fächer 062 Radio Navigation und 090 Communications (Dejan, 15.12.2026). Reiter Lessons · HF · VHF · Data link · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/funk](https://djsunji.github.io/3dshizzl/funk/)
+
+- Ansicht HF: eine senkrechte Wand auf dem Grosskreis von Shanwick Radio (Ballygreen, Irland) Richtung New York, darin die Schichten D, E, F1 und F2 als leuchtende Bänder. Tag und Nacht gleiten: D verschwindet, E wird schwach, F1 und F2 werden eine höhere F-Schicht. Strahlen der Raumwelle im Fächer (alle 6°) mit laufenden Strichen, gespiegelt an der scheinbaren Höhe auf der runden Erde; der steilste Strahl, der zurückkommt (weiss), bestimmt die Sprungdistanz. Bodenwelle (grün, über See oder Land), tote Zone (rot), in der D-Schicht geschluckte Strahlen (rot) und entweichende (grau). Frequenz von 200 kHz bis 30 MHz, Flugzeug auf dem Track mit Empfang, MUF und LUF
+- Ansicht Globe: die Ionosphäre um die ganze Erde, auf der Tagseite dicht, auf der Nachtseite dünn
+- Ansicht VHF: Sichtlinie zwischen der Station an der irischen Küste und dem Flugzeug über der 4/3-Erde (daher 1,23 × √h), Funkhorizont jeder Antenne, Reichweite in Flughöhe als Ring. Höhen in dieser Ansicht 15-fach, damit man die Wölbung der Erde sieht
+- Ansicht SATCOM: geostationärer Satellit (bei 15° W, zur Veranschaulichung) mit Rand der Abdeckung, Iridium mit 66 Satelliten in 6 polaren Bahnen, Wege der Nachrichten Flugzeug – Satellit – Bodenstation – Shanwick OAC (Prestwick) oder Gander. Reiter Data link: CPDLC mit Logon EGGX/CZQX, Steigflug-Anfrage, ADS-C-Meldung und Übergabe bei 30° W
+- 16 Lektionen in fünf Gruppen (Funkwellen, Ionosphäre, HF, VHF, über dem Ozean), je mit «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `funk/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Schichten, Strahlen, Sprungdistanz, tote Zone, MUF/LUF, Bodenwelle und VHF-Sicht, auch mit `node` prüfbar; `10-basis.js` Orte und der Schnitt; `20-szene.js` Erde und Weltraum wie in `gnss/`; `30-objekte.js` Wand, Strahlen, Stationen, Flugzeug, VHF, Satelliten; `40-rechnen.js`; `50-anzeige.js` Beschriftungen, Anzeigen, CPDLC; `60-lektionen.js`; `70-start.js` Kameras und Bedienung).
+
+```sh
+node funk/src/build.js
+node funk/src/pruefen.js
+```
+
+Die Erdbilder kommen zur Laufzeit aus `navigationsglobus/earth.webp` und `gnss/earth-night.webp`, `gnss/earth-water.webp`. `pruefen.js` prüft den Rechenkern und die Fälle, die die Lektionen versprechen (zum Beispiel: 13,3 MHz nachts, Flugzeug auf 500 NM in der toten Zone, auf 5,6 MHz wieder Empfang).
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Strahlen an der scheinbaren Höhe gespiegelt (Sekantengesetz), Lehrbuchwerte für einen Wintertag bei mittlerer Sonnenaktivität (E 2,6 MHz, F1 4 MHz, F2 9 MHz auf 300 km am Tag, F 5 MHz auf 350 km in der Nacht). Dämpfung in der D-Schicht und Reichweite der Bodenwelle sind einfache Lehrformeln, keine Vorhersage. Höhen von Schichten, Strahlen und Flugzeug 3-fach gestreckt (VHF 15-fach), Satelliten in wahrer Höhe. Erdbilder NASA Blue Marble und Black Marble. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Staffelung im Reiseflug und Nordatlantik (En-route Separation)
+
+`staffelung/` (Seitentitel «En-route Separation and the North Atlantic», auf Englisch) zeigt die Staffelung nach ICAO Doc 4444 (PANS-ATM) und die Verfahren im Nordatlantik für die Fächer 010 Air Law und 070 Operational Procedures (Dejan, 15.12.2026). Reiter Lessons · Longit. · Lateral · Radar · NAT. Die senkrechte Staffelung steht im RVSM-Modell (`rvsm/`).
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/staffelung](https://djsunji.github.io/3dshizzl/staffelung/)
+
+- Reiter Longit.: Dejans A321neo hinter einer Boeing 777-9 auf FL350 ohne Radar. Zeit (15 min, 10 min mit Navigationshilfen, 5 und 3 min wenn der vordere 20 oder 40 kt schneller ist), DME (20 NM, 10 NM), Machzahl-Technik (10 bis 5 min) und Gegenkurs (senkrechte Staffelung 10 min vor und nach dem Kreuzen, früher mit DME). Grünes Band = Abstand, Tor = verlangtes Minimum, Grafik Abstand über die Zeit
+- Reiter Lateral: beide überfliegen ein VOR, NDB oder einen Fix und fliegen auf Kursen mit wählbarem Winkel weg (15°, 30°, 45°); Ring 15 NM, die 777 darf auf FL350, sobald die Seitenstaffelung besteht. Draufsicht als Grafik
+- Reiter Radar: 5 NM oder 3 NM als «Puck» (Radius = Minimum, ±1000 ft); kreuzende Kurse mit Radarvektor, Aufholen mit Geschwindigkeitskontrolle, Radarausfall (10 min nötig, der Lotse lässt sinken)
+- Reiter NAT: organisiertes Track-System westwärts (Tracks 1° = 60 NM, 10 min hintereinander) und mit PBCS-Tracks (½°, 23 NM, 5 min), Karte des Nordatlantiks mit den Küsten aus `navigationsglobus/land.js` und der Track-Meldung; SLOP (bis 2 NM rechts) gegen eine 777 mit Höhenfehler; Ausweichen vor einer Gewitterzelle ohne Freigabe (300 ft ab 5 NM neben dem Track, Ost links sinken / rechts steigen, West umgekehrt)
+- 18 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `staffelung/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Minima und alle Fälle als Flüge über der Zeit, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` und `30-objekte.js` Himmel, Wolkendecke und Flugzeuge wie in `rvsm/`; `35-marken.js` Bänder, Tore, Puck, Funkstation mit Ring, Gewitterzelle; `40-ablauf.js`; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Grafiken, Karte).
+
+```sh
+node staffelung/src/build.js
+node staffelung/src/pruefen.js
+```
+
+Das Skript nimmt den A321neo aus `a321neo/src/js/` (`a321neo/src/a321-auszug.js`), die 777-9 über `edto/src/b777-auszug.js` aus `edto/src/js/30-flugzeug.js` und die Küstenlinien aus `navigationsglobus/land.js`. Zum Debuggen: `window.SEP`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Minima nach ICAO Doc 4444 (Kapitel 5, 8 und 15.2.4) und NAT Doc 007; die AIP der Staaten können abweichen. Alles in wahrer Grösse, ohne Wind (Mach 0.80 auf FL350 ≈ 461 kt). Die Nordatlantik-Tracks sind Beispiele, keine echte Track-Meldung. Three.js r147 wie die neueren Modelle. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## METAR to Sky: Wetterberichte in 3D
+
+`metar/` (Seitentitel «METAR to Sky», auf Englisch) baut aus einem METAR oder TAF den Himmel über Zürich (Fach 050 Meteorology, 15.12.2026). Man tippt einen Bericht ein oder nimmt ein Beispiel, und die Szene zeigt Wind am Windsack, Sicht und RVR, Wetter, Wolkenschichten mit Ceiling und Niederschlag. Ein A321neo fliegt dazu den ILS 14 und landet oder startet durch. Reiter Lessons · METAR · TAF · Practice.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/metar](https://djsunji.github.io/3dshizzl/metar/)
+
+- Reiter METAR: Eingabe, Beispiele und Zufallswetter (Hochnebel, Nebel, Regen, Schauer, Gewitter, Schnee, Bise, Föhn …), jede Gruppe einzeln entschlüsselt, Trend (BECMG/TEMPO/NOSIG) zuschaltbar. Unten Wind auf den Pisten 14, 28 und 16, Ceiling, CAVOK-Bedingungen und VFR in der CTR (SERA.5005). Anflugkategorie CAT I, II oder IIIA mit RVR-Minimum und Anflugverbot, Tag, Nacht oder Zeit aus dem Bericht
+- Reiter TAF: Gültigkeit als Zeitleiste mit BECMG, TEMPO, PROB und FM; mit dem Schieber die Stunde wählen, TEMPO ein- oder ausblenden, der Himmel folgt
+- Reiter Practice: «Decode» fragt eine Gruppe ab (Wind, Sicht, RVR, Wetter, Wolken, Ceiling, Temperatur, QNH, Seitenwind, VFR), «Read the sky» zeigt Wetter in 3D und man wählt das passende METAR. Punkte bleiben im Browser
+- Ansichten Overview, Runway, Cockpit, Side, Above. Sicht nach Koschmieder (Extinktion 3 ÷ Sicht) in der Dunst- oder Nebelschicht, Pistenlichter (Anflugbefeuerung, Mittellinie, TDZ, PAPI) bis zur RVR sichtbar, im Cockpit Weiss in der Wolke
+- Wolken als Schichten aus Rauschen (FEW 1–2, SCT 3–4, BKN 5–7, OVC 8 Achtel), Stratus, Cumulus, Cirrus, CB mit Amboss und TCU, Regen- und Schneefall, Blitze, nasse oder verschneite Piste
+- 18 Lektionen in vier Gruppen (Reading a METAR, On the approach, TAF, Weather at Zürich), je mit «Exam tip» und Frage; Beschriftung sparsam nach Vorschlag B
+
+### Bauen
+
+Die Quellen liegen in `metar/src/`: `page.html`, `base.css` und `js/` (`05-metar.js` Lesen und Schreiben von METAR und TAF, Zufallswetter, Ceiling, CAVOK, Seitenwind, auch mit `node` prüfbar; `10-basis.js` Pisten, Anflug, Zustand; `20-szene.js` Bild, Himmel, Gelände, Sichtmodell; `30-wolken.js` Wolkenschichten, Türme, Niederschlag, Blitz; `35-flughafen.js` Lichter, Windsack, RVR-Messgeräte, A321neo; `40-wetter.js` Bericht in die Szene, Anflugentscheid; `50-berichte.js` Beispiele; `60-lektionen.js`; `65-uebung.js` Übung; `70-start.js` Kameras, Anzeigen, Bedienung).
+
+```sh
+node metar/src/build.js
+node metar/src/pruefen.js
+```
+
+baut `metar/index.html` und prüft den Rechenkern (Gruppen, Trend, TAF-Änderungen, Ceiling, CAVOK, Seitenwind, 600 Zufallsberichte hin und zurück). Mit `DEBUG=1` entsteht `debug.html` (`window.MS`); diese Datei gehört nicht ins Repository. Gelände und Luftbild kommen zur Laufzeit aus `luftraum/` (`zh-data.js`, `zh-aerial.webp`, `zh-airport.webp`), der A321neo aus `a321neo/src/a321-auszug.js`.
+
+### Hinweis
+
+Lernmodell, nicht für die Flugvorbereitung. Alle Berichte sind erfunden. Gelände (250-m-Raster, nicht überhöht) und Luftbild SWISSIMAGE aus dem Luftraum-Modell, © swisstopo. Regeln nach ICAO Annex 3, EASA-Lernzielen 050.10 und Air OPS (Anflugverbot, CMV); Minima CAT I DA 200 ft/RVR 550 m, CAT II DH 100 ft/300 m, CAT IIIA DH 50 ft/200 m als Lehrwerte, keine Zürcher Verfahrensdaten. Wolkenformen und Sicht vereinfacht. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Driftdown und Reiseflugleistung (Driftdown & Cruise Performance)
+
+`driftdown/` (Seitentitel «Driftdown & Cruise Performance», auf Englisch) zeigt die Flugleistung im Reiseflug für das Fach 032 Performance (Dejan, 15.12.2026). Reiter Lessons · Driftdown · Routes · Cruise.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/driftdown](https://djsunji.github.io/3dshizzl/driftdown/)
+
+- Reiter Driftdown: Dejans A321neo fliegt von Zürich über die Alpen nach Turin (frei modellierter Streifen der Alpen, 314 × 104 km, Gipfel bis etwa 14'500 ft, Höhen dreifach). Triebwerk 1 fällt aus: MCT auf Triebwerk 2, green dot oder 300 kt, Driftdown bis zur Decke mit einem Triebwerk. Bruttobahn, Nettobahn (Gradient − 1,1 %), gelbes Band 2'000 ft über dem höchsten Gelände innerhalb 5 NM, rot, wo die Nettobahn zu tief kommt. Regler für Masse, Reiseflughöhe, Temperatur, Wind aus Norden, Enteisung und Ort des Ausfalls; vier Tage zur Auswahl; Profil im Menü
+- Reiter Routes: weiter nach Turin, Umkehren nach Zürich oder Ausweichroute ab ESKAP durch ein Tal; für jeden Ort des Ausfalls, welcher Weg reicht, mit Entscheidungspunkt
+- Reiter Cruise: beide Triebwerke, Widerstand (parasitär, induziert, Wellenwiderstand), Leistung und spezifische Reichweite über der IAS, VMD, VMP, Vx, Vy, MRC und LRC, Tangente aus dem Ursprung mit Wind, Vergleich mit einem Propellerflugzeug; Kräftepfeile am Flugzeug und die Kurve als Tafel im Bild
+- 14 Lektionen in drei Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `driftdown/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` ISA, Polare und Schub, Gelände, Korridor, Driftdown, Entscheidungen und Reiseflugkurven, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` aus `atmosphaere/`; `25-gelaende.js`; `30-objekte.js` A321neo und Kräftepfeile; `40-bahn.js` Bahnen und Band; `45-anzeige.js` Grafiken; `60-lektionen.js`; `70-start.js`). Das Skript schneidet den A321neo aus `a321neo/src/js/` aus (`a321neo/src/a321-auszug.js`).
+
+```sh
+node driftdown/src/build.js
+node driftdown/src/pruefen.js
+```
+
+Im Browser steht `window.DRIFT` für Tests bereit (Zustand, Knöpfe, Zeit, Lektionen).
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Gelände, Täler und der Punkt ESKAP sind erfunden. Der A321neo rechnet mit gerundeten Lehrwerten, keine Herstellerdaten: Polare CD = 0,021 + 0,040 · CL² ((L/D)max ≈ 17, mit stehendem Triebwerk + 0,0035), Wellenwiderstand über M 0,74, Schub ∝ σ^0,85, flach geregelt bis ISA +10 °C. Nettobahn und Abstände nach EASA CAT.POL.A.215 und CS 25.123 (2'000 ft im Sinkflug, 5 NM beidseits). Verbrauch während des Driftdowns nicht gerechnet. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Funknavigation: VOR, ADF, RMI und HSI (Radio Navigation Instruments)
+
+`funknavigation/` (Seitentitel «Radio Navigation: VOR, ADF, RMI & HSI», auf Englisch) zeigt die Funknavigationsinstrumente für das Fach 062 Radio Navigation (Dejan, 15.12.2026). Ein A321neo fliegt um eine VOR/DME (ALP) und ein NDB (SBK); links im Bild stehen bis zu drei Instrumente, die mitlaufen. Reiter Lessons · Fly · Practice.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/funknavigation](https://djsunji.github.io/3dshizzl/funknavigation/)
+
+- Instrumente als Zeichnung im Bild: RMI mit VOR-Nadel (grün, einfach) und ADF-Nadel (gelb, doppelt), ADF mit fester Rose (relative Peilung), CDI mit OBS, 2° je Punkt, TO/FROM und OFF-Flagge, HSI mit Kurspfeil, Ablagebalken (5° je Punkt), TO/FROM, Steuerkursmarke, DME und CRS
+- Im Bild: Kompassrose der VOR (missweisend, alle 10°, Ringe alle 10 NM), gewählter Kurs mit Richtungspfeilen, Linien zur VOR und zum NDB, Spur am Boden, auf Wunsch TO- und FROM-Seite mit dem Bereich von ±10°, Kegel über der VOR (cone of confusion), Dreieck aus Schrägabstand, Grundabstand und Höhe für das DME
+- Reiter Fly: Autopilot Heading, VOR course (Abfangen mit 30°, 45° oder 90° und Halten mit Luvwinkel), NDB homing, NDB track und DME arc; Kurs (OBS), Höhe, TAS, Wind, Zeitraffer ×1 bis ×16, Flugzeug auf ein Radial setzen, Nachteffekt am ADF
+- Reiter Practice: zufällige Lage, man liest das Instrument (Radial, QDM, ADF, TO/FROM, Lage des Kurses, Schrägabstand, Abfangkurs); erst nach der Antwort zeigen Rose, Linien und Werte die Lösung. Punkte bleiben im Browser
+- 14 Lektionen in drei Gruppen (VOR and the RMI, ADF and NDB, HSI and DME), je mit «Exam tip» und Frage; Beschriftung sparsam nach Vorschlag B
+- Ansichten Overview, Behind the A321, Map und From the side; Pfeiltasten drehen das Flugzeug, Leertaste hält an
+
+### Bauen
+
+Die Quellen liegen in `funknavigation/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Peilungen, Radial, QDM/QDR, CDI mit TO/FROM, DME, Autopilot, Flugschritt mit Wind und Übungsfragen, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` aus `driftdown/`; `25-gelaende.js` Landschaft, Rose, Kurs, Kegel, DVOR und NDB; `30-objekte.js` A321neo, Spur und Linien; `40-instrumente.js` RMI, ADF, CDI, HSI; `60-lektionen.js`; `65-uebung.js`; `70-start.js`). Der A321neo kommt aus `a321neo/src/a321-auszug.js`.
+
+```sh
+node funknavigation/src/build.js
+node funknavigation/src/pruefen.js
+```
+
+baut `funknavigation/index.html` und prüft den Rechenkern (Radiale, QDM, relative Peilung, CDI, Kegel, DME, Abfangen mit Wind, Homing, DME-Bogen, 700 Übungsfragen). Im Browser steht `window.NAVI` für Tests bereit.
+
+### Hinweis
+
+Lernmodell, nicht für die Navigation. VOR/DME ALP 115.70, NDB SBK 382 kHz, Flugplatz und Landschaft sind erfunden. Missweisung überall 3° Ost. Höhen und Abstände im echten Massstab, Flugzeug und Anlagen stark vergrössert, die Zeit läuft schneller (×8). Kegel ab 50° Höhenwinkel, Nachteffekt als zufälliges Wandern der ADF-Nadel. Inhalt nach den EASA-Lernzielen 062 (VOR, ADF/NDB, DME, RMI, HSI). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Nebel und Allwetterflugbetrieb (Fog & Low Visibility Operations)
+
+`nebel/` (Seitentitel «Fog & Low Visibility Operations», auf Englisch) zeigt Nebel über dem Mittelland bei Zürich (Fach 050 Meteorology und 070 Operational Procedures, 16.12.2026). Eine Zeitleiste läuft über 24 Stunden von 16:00 bis 16:00 an einem Dezembertag: Der Nebel bildet sich am Abend, wird in der Nacht dicker und gefriert, hebt sich nach Sonnenaufgang zu Hochnebel und löst sich auf. Ein A321neo fliegt im Nebel den ILS 14 mit CAT I, II, IIIA oder IIIB. Reiter Lessons · Fog · Approach.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/nebel](https://djsunji.github.io/3dshizzl/nebel/)
+
+- Reiter Fog: drei Lagen. Strahlungsnebel mit «Try it» (Himmel klar oder bewölkt, Wind windstill, 5 oder 12 kt, Spread um 16:00 2, 5 oder 9 °C: Bodennebel, Nebel, kein Nebel oder Stratus), Hochnebel unter der Inversion mit Bise, Advektionsnebel aus milder Luft über Schnee. Diagramm über 24 Stunden (Temperatur, Taupunkt, Sicht, Nebel), Temperaturprofil mit Bodeninversion oder Absinkinversion, METAR zur gewählten Zeit
+- Reiter Approach: Mindestwerte DH/DA und RVR für TDZ, MID und END gegen die gemessenen Werte, Anflugverbot unter 1,000 ft, Entscheid an der DH nach den Lichtern im Sichtfeld über der Nase, Sichtsegment in Metern, LVP-Stand, ILS-Schutzbereiche (kritisch und empfindlich) ein- und ausblenden
+- Ansichten Overview, Runway (Auge auf der Pistenachse wie bei der RVR-Messung), Cockpit, Side (Entscheidungshöhe mit Sichtsegment; im Anflug folgt die Kamera dem Flugzeug), Plateau (Nebelmeer mit den Alpen in der Sonne)
+- Nebel als Band mit Auslöschung nach Koschmieder (Boden bis Nebelobergrenze, beim gehobenen Nebel und Hochnebel Untergrenze bis Obergrenze, darunter Dunst); weiche Schicht als Nebelmeer von oben und als Wolkenunterseite, keine Kugeln. Pistenlichter verschwinden bei der RVR, RVR an drei Messstellen mit Schritten wie gemeldet
+- 14 Lektionen in zwei Gruppen (Fog over the Swiss Plateau, Low visibility operations), je mit «Exam tip» und Frage; Beschriftung sparsam nach Vorschlag B
+
+### Bauen
+
+Die Quellen liegen in `nebel/src/`: `page.html`, `base.css` und `js/` (`05-nebel.js` Nebelmodell, RVR, Decke, METAR, LVP, Mindestwerte, Anflugverbot und Sichtsegment, auch mit `node` prüfbar; `10-basis.js` Pisten, Anflug, Zustand; `20-szene.js` Bild, Himmel, Gelände, Sichtmodell mit drei Schichten; `30-wolken.js` Schichten aus Scheiben; `35-flughafen.js` Lichter, Windsack, RVR-Messgeräte, A321neo, Höhenmassstab; `40-lage.js` Lage in die Szene, Anflugentscheid, Sichtsegment, ILS-Bereiche; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Diagramme, Bedienung). Grundlage für Gelände, Pisten, Lichter und Anflug ist `metar/`.
+
+```sh
+node nebel/src/build.js
+node nebel/src/pruefen.js
+```
+
+baut `nebel/index.html` und prüft das Nebelmodell (48 Prüfungen: Ablauf der Nacht, Wind, Himmel und Spread, Hochnebel, Advektion, RVR-Schritte, LVP, Anflugverbot mit MID und END, Sichtsegment, Profil). Mit `DEBUG=1` entsteht `debug.html` (`window.NEBEL`); diese Datei gehört nicht ins Repository. Gelände und Luftbild kommen zur Laufzeit aus `luftraum/`, der A321neo aus `a321neo/src/a321-auszug.js`.
+
+### Hinweis
+
+Lernmodell, nicht für die Flugvorbereitung. Der Nebel ist ein einfaches Lehrmodell mit typischen Werten, keine Vorhersage. Minima für Flugzeuge der Kategorie C nach EASA Air OPS als Lehrwerte: CAT I DA 200 ft/RVR 550 m, CAT II DH 100 ft/300 m, CAT IIIA DH unter 100 ft (hier 50 ft)/175 m (ältere Unterlagen und Fragenkataloge: 200 m), CAT IIIB DH unter 50 ft oder keine/75 m; MID 125 m, END 75 m ab CAT II. LVP ab RVR 550 m oder Decke 200 ft, LVTO unter 400 m. ILS-Schutzbereiche schematisch, keine Zürcher Verfahrensdaten. Gelände und Luftbild © swisstopo.

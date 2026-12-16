@@ -99,30 +99,30 @@ function makeHeli() {
   o.userData.rot = rot;
   return o;
 }
-// unsere E195-E2: Dejans Modell (aus e195-e2/index.html), Fahrwerk eingefahren, Klappen 0
-const K195 = 1.5 / 41.5;
-let E195 = null;
+// unsere A321neo: Dejans Modell (aus a321neo/src), Fahrwerk eingefahren, Klappen 0
+const K321 = 1.5 / 44.51;
+let A321 = null;
 function makeOwn() {
-  const o = new T.Group(), g = new T.Group(); g.scale.setScalar(0.0415 / 1.5); o.add(g);
+  const o = new T.Group(), g = new T.Group(); g.scale.setScalar(0.04451 / 1.5); o.add(g);
   try {
-    E195 = window.makeE195(T, renderer);
-    E195.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
-    E195.ROOT.scale.setScalar(K195);
-    E195.ROOT.position.set(-(E195.OX - 20.5) * K195, -3.9 * K195, 0);
-    g.add(E195.ROOT);
+    A321 = window.makeA321(T, renderer, { srgb: false });
+    A321.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
+    A321.ROOT.scale.setScalar(K321);
+    A321.ROOT.position.set(-(A321.OX - 22.0) * K321, -A321.CY * K321, 0);
+    g.add(A321.ROOT);
     const R = Math.PI / 180;
-    for (const f of E195.surfs) f.piv.quaternion.identity();
-    if (E195.gearN) E195.gearN.grp.rotation.z = 92 * R;
-    for (const m of E195.gearM) { m.grp.rotation.x = m.sd * 88 * R; m.grp.position.set(m.pv.x, m.pv.y - 0.3, m.pv.z - m.sd * 0.6); }
-    for (const b of E195.braces) b.visible = false;
-  } catch (e) { console.error('E195', e); const j = makeJet('#d6246e'); o.add(j); }
+    for (const f of A321.surfs) f.piv.quaternion.identity();
+    if (A321.gearN) A321.gearN.grp.rotation.z = 92 * R;
+    for (const m of A321.gearM) { m.grp.rotation.x = m.sd * 88 * R; m.grp.position.set(m.pv.x, m.pv.y - 0.3, m.pv.z - m.sd * 0.6); }
+    for (const b of A321.braces) b.visible = false;
+  } catch (e) { console.error('A321', e); const j = makeJet('#d6246e'); o.add(j); }
   return o;
 }
 const MODELS = {};
 for (const a of TRAFFIC) {
   const o = a.kind === 'jet' ? makeJet(a.tail) : a.kind === 'cessna' ? makeCessna() : a.kind === 'glider' ? makeGlider() : a.kind === 'heli' ? makeHeli() : makeOwn();
   o.rotation.order = 'YXZ'; scene.add(o); MODELS[a.id] = o;
-  SC.push({ o, L: a.kind === 'jet' ? 0.038 : a.kind === 'e195' ? 0.0415 : 0.012, px: a.own ? 56 : a.kind === 'jet' ? 30 : 24 });
+  SC.push({ o, L: a.kind === 'jet' ? 0.038 : a.kind === 'e195' ? 0.04451 : 0.012, px: a.own ? 56 : a.kind === 'jet' ? 30 : 24 });
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(() => { dirty = true; }, 120));
 

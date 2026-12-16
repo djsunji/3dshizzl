@@ -49,7 +49,7 @@ function slOf(hFt, aglFt) {
 }
 
 /* ---------- Die Begegnung: Gegenverkehr auf gleicher Höhe über dem Zürcher Oberland ---------- */
-// Unsere E195-E2 fliegt nach Osten auf 7000 ft, der andere kommt von Osten auf derselben Höhe, 0.15 NM seitlich versetzt.
+// Unsere A321neo fliegt nach Osten auf 7000 ft, der andere kommt von Osten auf derselben Höhe, 0.15 NM seitlich versetzt.
 // Am nächsten kommen sie sich nach tC Sekunden (CPA). Tau hängt von der Annäherung ab: gleiche Sekunden, andere Abstände.
 const ENC = { x: 17, n: -8, h: ft(7000), off: 0.15 * NM, tC: 50, T: 92, kt: 280 };
 const INTR = {

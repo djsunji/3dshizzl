@@ -41,7 +41,7 @@ function camPose(id) {
     if (id === 'dom') return far(V(6500, 0, 0), V(-200, 9500, -900));
     return far(V(8000, 150 * e, 0), V(-1200, 1900, -6800));
   }
-  if (id === 'thr') return far(V(RW.thr - 250, 12, 0), V(RW.thr + 60, 18, -95));
+  if (id === 'thr') return far(V(RW.thr - 90, 0, 0), V(RW.thr + 150, 70, -150)); // von oben: Pfeile, Querbalken und Schwellenlichter erkennbar
   return far(V(RW.thr + 600, 0, 0), V(RW.thr - 900, 380, -820));
 }
 let tw = null;
@@ -178,4 +178,4 @@ resize(); setMode('to', 0, 'over'); EXH.v = EXH.to; world.scale.y = EXH.v; syncU
 $('#load').classList.add('done');
 setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
-window.STR = { S, U, LLS, go, act, openLesson, setMode, setTime, syncUi, recompute, camera, controls, P, get RUN() { return RUN; }, get TO() { return TO; }, get cur() { return cur; }, E195: () => E195 };
+window.STR = { S, U, LLS, go, act, openLesson, setMode, setTime, syncUi, recompute, camera, controls, P, get RUN() { return RUN; }, get TO() { return TO; }, get cur() { return cur; }, A321: () => A321 };

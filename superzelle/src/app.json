@@ -1,0 +1,23 @@
+{
+ "id": "superzelle",
+ "title": "Supercells, Tornadoes & Severe Thunderstorms",
+ "h1": "<span class=\"lg\">Severe Thunderstorms: </span>Supercells &amp; Tornadoes",
+ "sub": "A supercell over two and a half hours and a microburst on approach · heights exaggerated · not to scale",
+ "chip": "050 Meteorology",
+ "canvas": "Model of a supercell thunderstorm",
+ "search": "Interaktives 3D-Modell schwerer Gewitter für die Fliegerei: zweieinhalb Stunden einer Superzelle von Cumulus und Zellteilung über Mesozyklone, Wandwolke und Hakenecho bis zum Tornado mit Seilstadium, zweiter Mesozyklone und verwaistem Amboss. Radarbild, Schnitt durch den Aufwind mit dem Weg eines Hagelkorns zwischen Nullgradgrenze und −40 °C. Microburst im Anflug: Abwind, Ausfluss, Böenfront und Regenfuss, drei Flugzeuge auf dem ILS-Gleitweg ohne Reaktion, mit Durchstart bei der Windscherwarnung und mit frühem Durchstart bei der Vorhersage-Windscherwarnung, LLWAS am Flughafen. Lektionen mit Quiz für die ATPL-Theorie (050 09 03, 050 09 04, 050 09 05). Auch: Gewitter, Tornado, Hagel, Downburst, Microburst, Windscherung, Delta 191, Gewitter umfliegen.",
+ "name": [
+  "Superzelle",
+  "Supercell"
+ ],
+ "line": [
+  "Superzelle, Hagel, Tornado, Microburst und Windscherung",
+  "Supercell, hail, tornado, microburst and wind shear"
+ ],
+ "color": "#5e35b1",
+ "anim": [
+  "Aufwind, Abwinde, Rotation, Blitze, Hagelkorn, Ausfluss des Microbursts",
+  "Updraught, downdraughts, rotation, lightning, hailstone, microburst outflow"
+ ],
+ "src": "Lernmodell einer idealisierten Superzelle nach Lemon und Doswell und eines Microbursts nach Oseguera und Bowles. Ersetzt kein Flugwetter-Briefing.<br>Quellen: <a href=\"https://www.spc.noaa.gov/faq/tornado/ef-scale.html\">NOAA SPC: Enhanced Fujita Scale</a>, <a href=\"https://www.nssl.noaa.gov/education/svrwx101/hail/\">NOAA NSSL: Hail</a>, <a href=\"https://www.nssl.noaa.gov/education/svrwx101/wind/\">NOAA NSSL: Damaging Winds</a>, FAA Advisory Circular 00-24C (Gewitter) und 00-54 (Windscherung), Oseguera und Bowles (1988): NASA TM-100632, SKYbrary (Windscherung), Lernziele EASA 050 09 03, 050 09 04 und 050 09 05."
+}
