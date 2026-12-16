@@ -192,6 +192,17 @@ html,body{overscroll-behavior:none}
 .rl-foot.tight .mid{display:none}
 .rl-foot.tight .rl-btn.p{margin-left:auto}
 .rl-foot .rl-btn{flex:none}
+/* Weiter-Knopf immer da (Dejan 16.12.2026): Leiste unten im Panel der anderen Reiter, mit der laufenden Lektion und «Next» */
+.rl-away{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 20px;border-top:1px solid var(--ar-border);background:var(--ar-surface)}
+.rl-away[hidden],.ar-bare .rl-away{display:none}
+.rl-aw-l{flex:1;min-width:0;display:block;padding:0;border:0;background:none;color:var(--ar-text);font:inherit;text-align:left;cursor:pointer}
+.rl-aw-l small{display:block;font:600 12px/1.3 var(--ar-font);color:var(--ar-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl-aw-l b{display:block;font:700 14px/1.3 var(--ar-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl-away .rl-btn{flex:none;min-height:42px;padding:0 14px;font-size:14px}
+@media (max-width:820px){
+  .rl-away{position:fixed;left:0;right:0;bottom:calc(var(--ar-tabbar) + env(safe-area-inset-bottom));z-index:20;padding:8px 12px 8px 16px;box-shadow:0 -4px 16px rgba(10,20,40,.08)}
+  .rl-away-on:not(.ar-bare) .ar{padding-bottom:calc(var(--ar-tabbar) + 62px + env(safe-area-inset-bottom))}
+}
 .rl-mk{position:absolute;top:50%;width:3px;height:14px;margin:-7px 0 0 -1.5px;border-radius:2px;background:var(--ar-warn);pointer-events:none;z-index:1}
 .rl-ml{position:absolute;bottom:100%;margin-bottom:6px;transform:translateX(-50%);padding:3px 8px;border-radius:8px;background:var(--ar-glass);border:1px solid var(--ar-border);color:var(--ar-text);font:600 11.5px/1.2 var(--ar-font);white-space:nowrap;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .rl-ml::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:var(--rl-up,10px);margin-left:-1px;background:var(--ar-warn)}
@@ -598,6 +609,7 @@ window.Rahmen = (function () {
       var side = document.querySelector('.ar-side'); if (side) window.scrollTo({ top: Math.max(0, side.offsetTop - document.querySelector('.ar-head').offsetHeight - document.querySelector('.ar-stage').offsetHeight), behavior: 'smooth' });
     }
     lesTab(name);
+    if (LS && LS.away) LS.away(name);
     if (opts.onTab) opts.onTab(name);
   }
   function setMenu(on) {
@@ -775,6 +787,8 @@ window.Rahmen = (function () {
       var kids = Array.prototype.slice.call(d.children), lead = [];
       if (l.w) lead = [l.w];
       else while (kids.length && kids[0].tagName === 'P') lead.push(kids.shift().outerHTML);
+      // endet der letzte Absatz mit «:», gehört die Liste danach auch zu Watch (sonst steht dort ein Satz ohne Ende)
+      if (!l.w && lead.length && kids.length && /^(UL|OL)$/.test(kids[0].tagName) && /:\s*<\/p>$/.test(lead[lead.length - 1])) lead.push(kids.shift().outerHTML);
       var rest = kids.map(function (e) { return e.outerHTML; }).join('');
       if (!lead.length) { lead = [rest]; rest = ''; }
       var out = [], acts = (l.acts || []);
@@ -811,6 +825,40 @@ window.Rahmen = (function () {
       host.querySelectorAll('[data-g]').forEach(function (b) { b.addEventListener('click', function () { open[+b.dataset.g] = true; list(); }); });
       if (o.after) o.after(-1, null);
     }
+    function nextLbl() { return step < steps.length - 1 ? 'Next: ' + steps[step + 1].n + ' ›' : cur + 1 < items.length ? 'Next lesson ›' : 'Finish ✓'; }
+    function doNext() {
+      if (step < steps.length - 1) { step++; render(); return; }
+      st.done[id(cur)] = 1; st.cur = null; save();
+      if (cur + 1 < items.length) go(cur + 1, 0); else list();
+    }
+    // Der Weiter-Knopf ist immer da (Dejan 16.12.2026): in den anderen Reitern liegt unten im Panel eine Leiste mit der laufenden
+    // Lektion und «Next» (springt zurück in die Lektion und geht einen Schritt weiter), ohne offene Lektion «Continue» zur nächsten
+    // offenen Lektion. Am Handy liegt sie über der Reiterleiste. Nur «Hide menu» blendet sie aus, wie das ganze Menü.
+    var away = document.createElement('div');
+    away.className = 'rl-away'; away.hidden = true; (host.closest('.ar-side') || document.body).appendChild(away);
+    function resumeAt() {
+      var c = st.cur ? items.findIndex(function (l, k) { return id(k) === st.cur.id; }) : -1;
+      if (c >= 0 && !isDone(c)) return [c, Math.min(st.cur.step || 0, stepsOf(items[c]).length - 1), 'Continue'];
+      var nx = items.findIndex(function (_, k) { return !isDone(k); });
+      return nx >= 0 ? [nx, 0, cnt(items.map(function (_, k) { return k; })) ? 'Next lesson' : 'Start here'] : null;
+    }
+    function awayBar(name) {
+      var on = name !== LS.tab;
+      body.classList.toggle('rl-away-on', on); away.hidden = !on;
+      if (!on) return;
+      var r = cur < 0 ? resumeAt() : null, h;
+      if (cur >= 0) h = '<button type="button" class="rl-aw-l" data-aw="back"><small>‹ Lesson ' + (cur + 1) + ' · Step ' + (step + 1) + ' of ' + steps.length + '</small><b>' + items[cur].t + '</b></button><button type="button" class="rl-btn p" data-aw="next">' + nextLbl() + '</button>';
+      else if (r) h = '<button type="button" class="rl-aw-l" data-aw="go"><small>' + r[2] + '</small><b>' + (r[0] + 1) + ' · ' + items[r[0]].t + '</b></button><button type="button" class="rl-btn p" data-aw="go">' + (r[2] === 'Continue' ? 'Continue ›' : 'Start ›') + '</button>';
+      else h = '<span class="rl-aw-l"><small>Lessons</small><b>All ' + items.length + ' done</b></span><button type="button" class="rl-btn p" data-aw="back">Lessons ›</button>';
+      away.innerHTML = h;
+      away.querySelectorAll('[data-aw]').forEach(function (b) { b.addEventListener('click', function () {
+        var a = b.dataset.aw;
+        show(LS.tab, false);
+        if (a === 'next' && cur >= 0) doNext();
+        else if (a === 'go' && r) go(r[0], r[1]);
+        else if (cur >= 0) render(true);
+      }); });
+    }
     function go(k, s) {
       cur = k; steps = stepsOf(items[k]); step = Math.max(0, Math.min(s || 0, steps.length - 1));
       sel = {}; var set0 = items[k].set || {}; for (var sk in set0) sel[sk] = String(set0[sk]);
@@ -842,17 +890,12 @@ window.Rahmen = (function () {
         h += '<div class="rl-q"><p>' + S.q.q + '</p>' + ord.map(function (j, i) { return '<button type="button" data-j="' + j + '"><span class="oc">' + 'ABCDEF'[i] + '</span><span>' + S.q.a[j] + '</span></button>'; }).join('') + '<div class="rl-why" hidden></div></div>';
       }
       h += '</div></div>';
-      var last = step === steps.length - 1, nextL = cur + 1 < items.length;
       h += '<div class="rl-foot"><button type="button" class="rl-btn" data-x="back"' + (step === 0 ? ' disabled' : '') + '>‹ Back</button><span class="mid">Step ' + (step + 1) + ' of ' + steps.length + '</span>' +
-        '<button type="button" class="rl-btn p" data-x="next">' + (last ? (nextL ? 'Next lesson ›' : 'Finish ✓') : 'Next: ' + steps[step + 1].n + ' ›') + '</button></div>';
+        '<button type="button" class="rl-btn p" data-x="next">' + nextLbl() + '</button></div>';
       host.innerHTML = h;
       host.querySelector('[data-x=list]').addEventListener('click', list);
       host.querySelector('[data-x=back]').addEventListener('click', function () { if (step > 0) { step--; render(); } });
-      host.querySelector('[data-x=next]').addEventListener('click', function () {
-        if (!last) { step++; render(); return; }
-        st.done[id(cur)] = 1; st.cur = null; save();
-        if (nextL) go(cur + 1, 0); else list();
-      });
+      host.querySelector('[data-x=next]').addEventListener('click', doNext);
       host.querySelectorAll('.rl-steps [data-st]').forEach(function (b) { b.addEventListener('click', function () { step = +b.dataset.st; render(); }); });
       host.querySelectorAll('.rl-acts [data-go]').forEach(function (b) { b.addEventListener('click', function () {
         var c = b.dataset.go; o.act(c);
@@ -900,10 +943,12 @@ window.Rahmen = (function () {
       });
     }
     LS = { tab: panel ? panel.dataset.panel : 'lessons', clearMarks: clearMarks };
+    LS.away = awayBar;
     var act = document.querySelector('.ar-tab[aria-selected=true]');
     body.classList.toggle('rl-tab', !act || act.dataset.tab === LS.tab);
     window.addEventListener('resize', function () { if (cur >= 0) fitFoot(host); if (cur >= 0 && mk.length) marks(cur); });
     list();
+    awayBar(act ? act.dataset.tab : LS.tab);
     return { open: go, list: list, refresh: syncActs, get current() { return cur; } };
   }
   return { init: init, show: show, setMenu: setMenu, setFull: setFull, lessons: lessons, fitFoot: fitFoot };
@@ -5662,7 +5707,7 @@ const LESSONS = [
     set: { mode: 'shock', sM: 0.84, aoa: 4.3, foil: 'conv', view: 'wing', press: false },
     b: `<p>The pressure jumps up across the shock. For the slow air in the boundary layer this is a severe adverse pressure gradient.</p>
 <ul><li>A strong shock (here from about M 1.3 ahead of it) makes the boundary layer <b>separate behind it</b>: red particles, turbulent wake.</li><li>The unsteady wake shakes the airframe: <b>high-speed (Mach) buffet</b>.</li><li>The lift coefficient drops: <b>shock stall</b>.</li><li>The oscillating shock can also cause <b>control buzz</b> on an aileron or elevator.</li></ul>`,
-    acts: [['sM:0.78', 'Weak shock'], ['sM:0.84', 'Separated'], ['vg:1', 'Add vortex generators'], ['vg:0', 'Remove them']],
+    acts: [['sM:0.74', 'Weak shock'], ['sM:0.84', 'Separated'], ['vg:1', 'Add vortex generators'], ['vg:0', 'Remove them']],
     x: 'Shock-induced separation causes high-speed buffet and shock stall (CL falls). Vortex generators do not raise Mcrit; they re-energise the boundary layer so it survives the shock.',
     q: { q: 'What do vortex generators on the upper surface of a transonic wing do?', a: ['They delay shock-induced separation', 'They raise the critical Mach number', 'They prevent the shock wave from forming', 'They move the shock wave forward'], c: 0, why: 'They mix fast outer air into the boundary layer. The shock still forms, but the boundary layer can withstand the pressure jump: less buffet, controls stay effective.' } },
   { t: 'Mach tuck and the Mach trimmer', s: 'The nose wants to go down',
@@ -5723,7 +5768,7 @@ const LESSONS = [
     set: { mode: 'buffet', bM: 0.78, bft: 39000, mass: 62, bank: 0, cg: 25, view: 'all' },
     b: `<p>Operators keep a margin of <b>0.3 g</b> to buffet onset: enough for a moderate gust or a level turn at about 40° bank (n = 1 ÷ cos 40° ≈ 1.3). The dotted curve is the 1.3 g boundary.</p>
 <ul><li>The <b>1.3 g buffet margin altitude</b> is the highest level at which 1.3 g is available. It rises as fuel is burnt.</li><li><b>MMO</b> (here 0.82) is set below the Mach number of buffet in 1 g flight, to leave a margin for gusts and upsets. Beyond it: light buffet first, growing heavier, possibly Mach tuck.</li><li>VMO protects the structure lower down (flutter, loads); MMO protects against compressibility effects high up.</li></ul>`,
-    acts: [['bank:40', 'Bank 40° (1.3 g)'], ['bank:0', 'Wings level'], ['bft:39000', 'FL 390'], ['bft:35000', 'FL 350']],
+    acts: [['bank:40', 'Bank 40° (1.3 g)'], ['bank:0', 'Wings level'], ['bft:35000', 'FL 350'], ['bft:39000', 'FL 390']],
     x: '1.3 g buffet margin: 0.3 g to buffet onset, covers a 40° bank turn or a moderate gust. MMO lies below the 1 g Mach buffet; above it compressibility effects.',
     q: { q: 'An aircraft must have a 1.3 g buffet margin. Which bank angle in a level turn uses up this margin?', a: ['About 40°', 'About 30°', 'About 50°', 'About 60°'], c: 0, why: 'In a level turn n = 1 / cos φ. 1 / cos 40° ≈ 1.31.' } },
 ];
@@ -5744,6 +5789,7 @@ function setupLesson(k) {
   if (s.mode === 'shock') { S.press = true; S.vg = false; S.trim = true; }
   if (s.mode === 'sweep') S.lowspd = false;
   if (s.mode === 'buffet') S.gust = -1;
+  if (s.mode === 'mach' && s.dT === undefined) S.dT = 0;   // ISA, wenn die Lektion nichts anderes sagt (sonst blieb ISA +15 aus Lektion 2 stehen)
   for (const n of LES_KEYS) if (s[n] !== undefined) S[n] = s[n];
   setMode(s.mode, s.view || 'all');
   if (s.tab) Rahmen.show(s.tab);

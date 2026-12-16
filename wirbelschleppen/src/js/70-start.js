@@ -35,7 +35,10 @@ function camPose(id) {
   const R = RUN;
   if (id === 'side') {
     if (S.mode === 'sep') { const a = SA.craft.position, m = a.clone().add(c).multiplyScalar(0.5), d = Math.max(800, a.distanceTo(c)); return far(m, m.clone().add(V(0, d * 0.12, -d * 1.25))); }
-    if (S.mode === 'shear') return far(c.clone().add(V(-120, 70, 0)), c.clone().add(V(-120, 150, -950))); // näher: A321 und Bahn unter der Tafel gut sichtbar
+    if (S.mode === 'shear') {   // A321 und Fallböe zusammen: Mitte zwischen Flugzeug und Wolkenfuss, Abstand nach dem Weg dazwischen
+      const u = MBG.userData || {}, xm = u.xc !== undefined ? u.xc : c.x + 2000, dx = Math.abs(xm - c.x), m = V(c.x * 0.6 + xm * 0.4, (c.y + CB) * 0.42, 0), d = Math.max(1700, dx * 1.25 + 1000);
+      return far(m, m.clone().add(V(0, 0.08 * d, -d)));
+    }
     if (R.sit === 'alt') return far(c.clone().add(V(-4500, -90, 0)), c.clone().add(V(-4500, 60, -7500)));
     return far(c.clone().add(V(-700, -10, 0)), c.clone().add(V(-700, 60, -2300)));
   }
@@ -185,7 +188,7 @@ function tick(now) {
     if (document.activeElement !== tSl) tSl.value = S.t;
     dirty = true;
   }
-  if (dirty) { renderer.render(scene, camera); updLabels(); dirty = false; }
+  if (dirty) { if (cloud.visible && MBG.visible && !CLV) CLW.sort(camera); renderer.render(scene, camera); updLabels(); dirty = false; }
   updCall();
   if (callEl.classList.contains('on')) $('#hint').classList.add('gone');
   drawPanels(now);

@@ -97,7 +97,7 @@ const LESSONS = [
     set: { mode: 'gyro', gy: 'turn', t: 1, view: 'all' },
     b: `<p>The turn indicator uses a <b>rate gyro</b>: the spin axis lies <b>across</b> the aircraft, in <b>one gimbal</b> that can tilt about the longitudinal axis. Springs hold the gimbal.</p>
 <ul><li>When the aircraft turns, the yaw makes the rotor precess: the gimbal tilts against the springs. The faster the turn, the larger the tilt.</li><li><b>Rate one</b> = 3° per second = 360° in 2 minutes. Rate two = 6° per second.</li><li>The <b>turn coordinator</b> has its gimbal tilted about 30°, so it also senses roll and reacts earlier.</li><li>The ball below it shows slip and skid.</li></ul>`,
-    acts: [['t:1', 'Straight, then rate one'], ['t:14', 'Rate two'], ['t:26', 'Rate one to the left'], ['tab:gyro', 'Show the instrument']],
+    acts: [['t:2', 'Straight, then rate one'], ['t:15', 'Rate two'], ['t:27', 'Rate one to the left'], ['tab:gyro', 'Show the instrument']],
     x: 'Turn indicator: rate gyro, one gimbal, spin axis horizontal across the aircraft, restrained by springs. Rate one turn = 3°/s (2 minutes for 360°).',
     q: { q: 'How long does a rate one turn through 360° take?', a: ['2 minutes', '1 minute', '3 minutes', '4 minutes'], c: 0, why: 'Rate one is 3° per second: 360° ÷ 3°/s = 120 s = 2 minutes.' } },
   { g: 'Magnetic compass' },

@@ -192,6 +192,17 @@ html,body{overscroll-behavior:none}
 .rl-foot.tight .mid{display:none}
 .rl-foot.tight .rl-btn.p{margin-left:auto}
 .rl-foot .rl-btn{flex:none}
+/* Weiter-Knopf immer da (Dejan 16.12.2026): Leiste unten im Panel der anderen Reiter, mit der laufenden Lektion und «Next» */
+.rl-away{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 20px;border-top:1px solid var(--ar-border);background:var(--ar-surface)}
+.rl-away[hidden],.ar-bare .rl-away{display:none}
+.rl-aw-l{flex:1;min-width:0;display:block;padding:0;border:0;background:none;color:var(--ar-text);font:inherit;text-align:left;cursor:pointer}
+.rl-aw-l small{display:block;font:600 12px/1.3 var(--ar-font);color:var(--ar-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl-aw-l b{display:block;font:700 14px/1.3 var(--ar-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl-away .rl-btn{flex:none;min-height:42px;padding:0 14px;font-size:14px}
+@media (max-width:820px){
+  .rl-away{position:fixed;left:0;right:0;bottom:calc(var(--ar-tabbar) + env(safe-area-inset-bottom));z-index:20;padding:8px 12px 8px 16px;box-shadow:0 -4px 16px rgba(10,20,40,.08)}
+  .rl-away-on:not(.ar-bare) .ar{padding-bottom:calc(var(--ar-tabbar) + 62px + env(safe-area-inset-bottom))}
+}
 .rl-mk{position:absolute;top:50%;width:3px;height:14px;margin:-7px 0 0 -1.5px;border-radius:2px;background:var(--ar-warn);pointer-events:none;z-index:1}
 .rl-ml{position:absolute;bottom:100%;margin-bottom:6px;transform:translateX(-50%);padding:3px 8px;border-radius:8px;background:var(--ar-glass);border:1px solid var(--ar-border);color:var(--ar-text);font:600 11.5px/1.2 var(--ar-font);white-space:nowrap;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .rl-ml::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:var(--rl-up,10px);margin-left:-1px;background:var(--ar-warn)}
@@ -555,6 +566,7 @@ window.Rahmen = (function () {
       var side = document.querySelector('.ar-side'); if (side) window.scrollTo({ top: Math.max(0, side.offsetTop - document.querySelector('.ar-head').offsetHeight - document.querySelector('.ar-stage').offsetHeight), behavior: 'smooth' });
     }
     lesTab(name);
+    if (LS && LS.away) LS.away(name);
     if (opts.onTab) opts.onTab(name);
   }
   function setMenu(on) {
@@ -732,6 +744,8 @@ window.Rahmen = (function () {
       var kids = Array.prototype.slice.call(d.children), lead = [];
       if (l.w) lead = [l.w];
       else while (kids.length && kids[0].tagName === 'P') lead.push(kids.shift().outerHTML);
+      // endet der letzte Absatz mit «:», gehört die Liste danach auch zu Watch (sonst steht dort ein Satz ohne Ende)
+      if (!l.w && lead.length && kids.length && /^(UL|OL)$/.test(kids[0].tagName) && /:\s*<\/p>$/.test(lead[lead.length - 1])) lead.push(kids.shift().outerHTML);
       var rest = kids.map(function (e) { return e.outerHTML; }).join('');
       if (!lead.length) { lead = [rest]; rest = ''; }
       var out = [], acts = (l.acts || []);
@@ -768,6 +782,40 @@ window.Rahmen = (function () {
       host.querySelectorAll('[data-g]').forEach(function (b) { b.addEventListener('click', function () { open[+b.dataset.g] = true; list(); }); });
       if (o.after) o.after(-1, null);
     }
+    function nextLbl() { return step < steps.length - 1 ? 'Next: ' + steps[step + 1].n + ' ›' : cur + 1 < items.length ? 'Next lesson ›' : 'Finish ✓'; }
+    function doNext() {
+      if (step < steps.length - 1) { step++; render(); return; }
+      st.done[id(cur)] = 1; st.cur = null; save();
+      if (cur + 1 < items.length) go(cur + 1, 0); else list();
+    }
+    // Der Weiter-Knopf ist immer da (Dejan 16.12.2026): in den anderen Reitern liegt unten im Panel eine Leiste mit der laufenden
+    // Lektion und «Next» (springt zurück in die Lektion und geht einen Schritt weiter), ohne offene Lektion «Continue» zur nächsten
+    // offenen Lektion. Am Handy liegt sie über der Reiterleiste. Nur «Hide menu» blendet sie aus, wie das ganze Menü.
+    var away = document.createElement('div');
+    away.className = 'rl-away'; away.hidden = true; (host.closest('.ar-side') || document.body).appendChild(away);
+    function resumeAt() {
+      var c = st.cur ? items.findIndex(function (l, k) { return id(k) === st.cur.id; }) : -1;
+      if (c >= 0 && !isDone(c)) return [c, Math.min(st.cur.step || 0, stepsOf(items[c]).length - 1), 'Continue'];
+      var nx = items.findIndex(function (_, k) { return !isDone(k); });
+      return nx >= 0 ? [nx, 0, cnt(items.map(function (_, k) { return k; })) ? 'Next lesson' : 'Start here'] : null;
+    }
+    function awayBar(name) {
+      var on = name !== LS.tab;
+      body.classList.toggle('rl-away-on', on); away.hidden = !on;
+      if (!on) return;
+      var r = cur < 0 ? resumeAt() : null, h;
+      if (cur >= 0) h = '<button type="button" class="rl-aw-l" data-aw="back"><small>‹ Lesson ' + (cur + 1) + ' · Step ' + (step + 1) + ' of ' + steps.length + '</small><b>' + items[cur].t + '</b></button><button type="button" class="rl-btn p" data-aw="next">' + nextLbl() + '</button>';
+      else if (r) h = '<button type="button" class="rl-aw-l" data-aw="go"><small>' + r[2] + '</small><b>' + (r[0] + 1) + ' · ' + items[r[0]].t + '</b></button><button type="button" class="rl-btn p" data-aw="go">' + (r[2] === 'Continue' ? 'Continue ›' : 'Start ›') + '</button>';
+      else h = '<span class="rl-aw-l"><small>Lessons</small><b>All ' + items.length + ' done</b></span><button type="button" class="rl-btn p" data-aw="back">Lessons ›</button>';
+      away.innerHTML = h;
+      away.querySelectorAll('[data-aw]').forEach(function (b) { b.addEventListener('click', function () {
+        var a = b.dataset.aw;
+        show(LS.tab, false);
+        if (a === 'next' && cur >= 0) doNext();
+        else if (a === 'go' && r) go(r[0], r[1]);
+        else if (cur >= 0) render(true);
+      }); });
+    }
     function go(k, s) {
       cur = k; steps = stepsOf(items[k]); step = Math.max(0, Math.min(s || 0, steps.length - 1));
       sel = {}; var set0 = items[k].set || {}; for (var sk in set0) sel[sk] = String(set0[sk]);
@@ -799,17 +847,12 @@ window.Rahmen = (function () {
         h += '<div class="rl-q"><p>' + S.q.q + '</p>' + ord.map(function (j, i) { return '<button type="button" data-j="' + j + '"><span class="oc">' + 'ABCDEF'[i] + '</span><span>' + S.q.a[j] + '</span></button>'; }).join('') + '<div class="rl-why" hidden></div></div>';
       }
       h += '</div></div>';
-      var last = step === steps.length - 1, nextL = cur + 1 < items.length;
       h += '<div class="rl-foot"><button type="button" class="rl-btn" data-x="back"' + (step === 0 ? ' disabled' : '') + '>‹ Back</button><span class="mid">Step ' + (step + 1) + ' of ' + steps.length + '</span>' +
-        '<button type="button" class="rl-btn p" data-x="next">' + (last ? (nextL ? 'Next lesson ›' : 'Finish ✓') : 'Next: ' + steps[step + 1].n + ' ›') + '</button></div>';
+        '<button type="button" class="rl-btn p" data-x="next">' + nextLbl() + '</button></div>';
       host.innerHTML = h;
       host.querySelector('[data-x=list]').addEventListener('click', list);
       host.querySelector('[data-x=back]').addEventListener('click', function () { if (step > 0) { step--; render(); } });
-      host.querySelector('[data-x=next]').addEventListener('click', function () {
-        if (!last) { step++; render(); return; }
-        st.done[id(cur)] = 1; st.cur = null; save();
-        if (nextL) go(cur + 1, 0); else list();
-      });
+      host.querySelector('[data-x=next]').addEventListener('click', doNext);
       host.querySelectorAll('.rl-steps [data-st]').forEach(function (b) { b.addEventListener('click', function () { step = +b.dataset.st; render(); }); });
       host.querySelectorAll('.rl-acts [data-go]').forEach(function (b) { b.addEventListener('click', function () {
         var c = b.dataset.go; o.act(c);
@@ -857,10 +900,12 @@ window.Rahmen = (function () {
       });
     }
     LS = { tab: panel ? panel.dataset.panel : 'lessons', clearMarks: clearMarks };
+    LS.away = awayBar;
     var act = document.querySelector('.ar-tab[aria-selected=true]');
     body.classList.toggle('rl-tab', !act || act.dataset.tab === LS.tab);
     window.addEventListener('resize', function () { if (cur >= 0) fitFoot(host); if (cur >= 0 && mk.length) marks(cur); });
     list();
+    awayBar(act ? act.dataset.tab : LS.tab);
     return { open: go, list: list, refresh: syncActs, get current() { return cur; } };
   }
   return { init: init, show: show, setMenu: setMenu, setFull: setFull, lessons: lessons, fitFoot: fitFoot };
@@ -4515,7 +4560,7 @@ const LESSONS = [
     b: `<p>Our aircraft is in the middle, the ring of dots is at 2 NM. Each symbol shows another aircraft:</p>
 <ul><li><b>Hollow diamond</b>: other traffic.</li><li><b>Filled diamond</b>: proximate traffic, within 6 NM and 1,200 ft.</li><li><b>Amber circle</b>: traffic advisory (TA).</li><li><b>Red square</b>: resolution advisory (RA).</li><li>The number is the altitude difference in hundreds of feet: <b>+05</b> is 500 ft above us (written above the symbol), <b>−02</b> is 200 ft below (written below). An arrow means it climbs or descends at 500 ft/min or more.</li><li>Without altitude (Mode A only) there is no number.</li></ul>
 <p>This classic display shows TCAS inside the vertical speed indicator. Modern cockpits show the same symbols on the navigation display.</p>`,
-    acts: [['t:7', 'Watch from the start'], ['t:9', 'Jump to the TA'], ['t:24', 'Jump to the RA'], ['tab:tcas', 'Open the TCAS display']],
+    acts: [['t:7', 'Just before the TA'], ['t:9', 'Jump to the TA'], ['t:24', 'Jump to the RA'], ['tab:tcas', 'Open the TCAS display']],
     x: 'Red square = RA, amber circle = TA, filled diamond = proximate traffic (within 6 NM and 1,200 ft), hollow diamond = other traffic. "+05" with an up arrow: 500 ft above us and climbing.',
     q: { q: 'The display shows an amber circle with "−03" and a down arrow. What does it mean?', a: ['A TA: the traffic is 300 ft below us and descending', 'An RA: descend 300 ft', 'Proximate traffic 300 ft above us, climbing', 'A TA: the traffic is 3 NM away'], c: 0, why: 'The amber circle is a TA. The number is the altitude difference in hundreds of feet (minus = below us); the arrow shows at least 500 ft/min up or down.' } },
   { t: 'Traffic advisory: look out', s: '"TRAFFIC, TRAFFIC" about 40 s before',
@@ -4558,7 +4603,7 @@ const LESSONS = [
     set: { sc: 'mtn', mtn: 'none', t: 58, view: 'side', notes: { m2: 1 } },
     b: `<p>Controlled flight into terrain (<b>CFIT</b>): an aircraft that works perfectly is flown into the ground, mostly in cloud or at night. Here the crew believes the Säntis is already behind them and descends to 6,000 ft.</p>
 <ul><li>The first <b>GPWS</b> only used the radio altimeter. It looks straight down and warns when the ground comes up fast (Modes 1 to 5).</li><li>In steep mountains that is too late: here basic GPWS would warn only seconds before the impact (grey mark).</li><li><b>EGPWS</b>, a TAWS, compares the GPS position and the flight path with a terrain database and looks <b>ahead</b>.</li><li>TAWS Class A is required for turbine aeroplanes over 5700 kg or with more than 9 passenger seats.</li></ul>`,
-    acts: [['t:58', 'Watch the end'], ['t:26', 'Watch from the start'], ['tab:terrain', 'Open the side view']],
+    acts: [['t:26', 'The terrain colours'], ['t:58', 'Watch the end'], ['tab:terrain', 'Open the side view']],
     x: 'Basic GPWS uses the radio altimeter and looks only down. EGPWS (TAWS) adds a forward-looking terrain alert from a terrain database and the aircraft position.',
     q: { q: 'What does EGPWS add to the basic GPWS modes?', a: ['A look-ahead terrain alert from a terrain database and the aircraft position', 'A second radio altimeter', 'Ground mapping with the weather radar', 'An automatic pull-up by the autopilot'], c: 0, why: 'EGPWS compares the predicted flight path with a terrain database (position from GPS or the FMS) and warns of terrain ahead, not only below.' } },
   { t: 'Look ahead: caution and warning', s: 'About 60 s and 30 s before the terrain',
