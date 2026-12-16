@@ -8,7 +8,7 @@ mkdir -p "$OUT"
 {
   echo '/* Boeing 787-9 Dreamliner, interaktives Lehrmodell */'
   echo '(function () {'; echo '"use strict";'; echo 'function init() {'
-  cat $(ls js/[0-9]*.js | sort)
+  cat $(ls js/[0-9]*.js | sort) ../../gemeinsam/flugzeug-zeigen.js
   echo '}'
   cat <<'JS'
 function start() { try { init(); } catch (e) { console.error('INITERR ' + (e && e.stack || e)); var el = document.getElementById('err'); if (el) { el.style.display = 'flex'; } var l = document.getElementById('load'); if (l) l.classList.add('done'); } }
