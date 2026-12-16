@@ -128,12 +128,15 @@ const rain = new T.Mesh(rainGeo(0.85, 1, 0.8, 0.02), rainMat); rain.renderOrder 
 const rain2 = new T.Mesh(rainGeo(0.6, 1.2, 0.55, 0.01), rainMat.clone()); rain2.material.opacity = 0.42; rain2.renderOrder = 26; MBG.add(rain2);
 // Gewitterwolke (Cumulonimbus) in Metern: dunkle Basis mit Wülsten, Turm, flacher Amboss in Windrichtung
 // weiche Bäusche statt Kugeln (Dejan 16.12.2026): unten dunkelgrau, oben hell
-const NCL = 300, CLW = makePuffWolken(T, { top: '#eef1f5', bottom: '#2f363f', fogColor: '#c9d6e4', fogDensity: 0, renderOrder: 25 }), cloud = CLW.mesh; MBG.add(cloud);
+// mit WebGL2 als Volumenwolke (Raymarching durch ein Dichtefeld, 38-volumenwolken.js), sonst Bäusche
+const NCL = 300, CLW = makePuffWolken(T, { top: '#eef1f5', bottom: '#2f363f', fogColor: '#c9d6e4', fogDensity: 0, renderOrder: 25 }), cloud = new T.Group(); MBG.add(cloud);
+let CLV = null;
 function buildCloud(B) {
   const m = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), sc = new T.Vector3(), c = new T.Color(), dk = new T.Color(0x2c323c), lt = new T.Color(0xb3bac5);
   let n = 0, k = 0; const h = () => hashf(k++, 31), R = B.R, top = CB + 3200;
-  const L = [];
+  const L = [], LV = [];
   const put = (x, y, z, r, sy) => { if (n >= NCL) return; n++;
+    LV.push([x, y, z, r, r * Math.max(0.45, sy), r, 0.12 + 0.88 * Math.pow(clamp((y - CB) / (top - CB), 0, 1), 0.7), 0]);
     const l = 0.12 + 0.88 * Math.pow(clamp((y - CB) / (top - CB), 0, 1), 0.7);
     if (sy > 0.6) { L.push([x, y, z, r, l]); return; }
     // flache Teile (Basis, Amboss): zwei kleinere Bäusche nebeneinander statt eines plattgedrückten
@@ -144,7 +147,10 @@ function buildCloud(B) {
     put(B.xc - 250 + f * 500 + Math.cos(a) * d, CB + 250 + f * (top - CB - 600), B.zc + Math.sin(a) * d, r, 0.85); }
   for (let i = 0; i < 60; i++) { const a = h() * TAU, u = h(), d = Math.sqrt(h()), r = R * (0.35 + 0.2 * h());
     put(B.xc + 200 + u * R * 3.2 + Math.cos(a) * d * R * (0.7 + u), top - 250 + h() * 260, B.zc + Math.sin(a) * d * R * (1 + 0.8 * u), r, 0.28); }
-  CLW.set(L);
+  if (CLV) { cloud.remove(CLV.mesh); CLV.dispose(); CLV = null; }
+  CLV = makeVolumenWolke(T, LV, { renderer, colorChunks: true, uniforms: { uTint: { value: new T.Color('#eef1f5') } } });
+  if (CLV) { CLV.mesh.renderOrder = 25; cloud.remove(CLW.mesh); cloud.add(CLV.mesh); }
+  else { CLW.set(L); cloud.add(CLW.mesh); }
 }
 // Strömungslinien in der Ebene der Flugbahn (vom Wolkenfuss hinunter und am Boden nach aussen) und Teilchen darauf
 const flowT = tubes(1.6); flowT.renderOrder = 27; MBG.add(flowT);
