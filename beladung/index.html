@@ -192,6 +192,17 @@ html,body{overscroll-behavior:none}
 .rl-foot.tight .mid{display:none}
 .rl-foot.tight .rl-btn.p{margin-left:auto}
 .rl-foot .rl-btn{flex:none}
+/* Weiter-Knopf immer da (Dejan 16.12.2026): Leiste unten im Panel der anderen Reiter, mit der laufenden Lektion und «Next» */
+.rl-away{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 20px;border-top:1px solid var(--ar-border);background:var(--ar-surface)}
+.rl-away[hidden],.ar-bare .rl-away{display:none}
+.rl-aw-l{flex:1;min-width:0;display:block;padding:0;border:0;background:none;color:var(--ar-text);font:inherit;text-align:left;cursor:pointer}
+.rl-aw-l small{display:block;font:600 12px/1.3 var(--ar-font);color:var(--ar-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl-aw-l b{display:block;font:700 14px/1.3 var(--ar-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl-away .rl-btn{flex:none;min-height:42px;padding:0 14px;font-size:14px}
+@media (max-width:820px){
+  .rl-away{position:fixed;left:0;right:0;bottom:calc(var(--ar-tabbar) + env(safe-area-inset-bottom));z-index:20;padding:8px 12px 8px 16px;box-shadow:0 -4px 16px rgba(10,20,40,.08)}
+  .rl-away-on:not(.ar-bare) .ar{padding-bottom:calc(var(--ar-tabbar) + 62px + env(safe-area-inset-bottom))}
+}
 .rl-mk{position:absolute;top:50%;width:3px;height:14px;margin:-7px 0 0 -1.5px;border-radius:2px;background:var(--ar-warn);pointer-events:none;z-index:1}
 .rl-ml{position:absolute;bottom:100%;margin-bottom:6px;transform:translateX(-50%);padding:3px 8px;border-radius:8px;background:var(--ar-glass);border:1px solid var(--ar-border);color:var(--ar-text);font:600 11.5px/1.2 var(--ar-font);white-space:nowrap;pointer-events:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .rl-ml::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:var(--rl-up,10px);margin-left:-1px;background:var(--ar-warn)}
@@ -632,6 +643,7 @@ window.Rahmen = (function () {
       var side = document.querySelector('.ar-side'); if (side) window.scrollTo({ top: Math.max(0, side.offsetTop - document.querySelector('.ar-head').offsetHeight - document.querySelector('.ar-stage').offsetHeight), behavior: 'smooth' });
     }
     lesTab(name);
+    if (LS && LS.away) LS.away(name);
     if (opts.onTab) opts.onTab(name);
   }
   function setMenu(on) {
@@ -809,6 +821,8 @@ window.Rahmen = (function () {
       var kids = Array.prototype.slice.call(d.children), lead = [];
       if (l.w) lead = [l.w];
       else while (kids.length && kids[0].tagName === 'P') lead.push(kids.shift().outerHTML);
+      // endet der letzte Absatz mit «:», gehört die Liste danach auch zu Watch (sonst steht dort ein Satz ohne Ende)
+      if (!l.w && lead.length && kids.length && /^(UL|OL)$/.test(kids[0].tagName) && /:\s*<\/p>$/.test(lead[lead.length - 1])) lead.push(kids.shift().outerHTML);
       var rest = kids.map(function (e) { return e.outerHTML; }).join('');
       if (!lead.length) { lead = [rest]; rest = ''; }
       var out = [], acts = (l.acts || []);
@@ -845,6 +859,40 @@ window.Rahmen = (function () {
       host.querySelectorAll('[data-g]').forEach(function (b) { b.addEventListener('click', function () { open[+b.dataset.g] = true; list(); }); });
       if (o.after) o.after(-1, null);
     }
+    function nextLbl() { return step < steps.length - 1 ? 'Next: ' + steps[step + 1].n + ' ›' : cur + 1 < items.length ? 'Next lesson ›' : 'Finish ✓'; }
+    function doNext() {
+      if (step < steps.length - 1) { step++; render(); return; }
+      st.done[id(cur)] = 1; st.cur = null; save();
+      if (cur + 1 < items.length) go(cur + 1, 0); else list();
+    }
+    // Der Weiter-Knopf ist immer da (Dejan 16.12.2026): in den anderen Reitern liegt unten im Panel eine Leiste mit der laufenden
+    // Lektion und «Next» (springt zurück in die Lektion und geht einen Schritt weiter), ohne offene Lektion «Continue» zur nächsten
+    // offenen Lektion. Am Handy liegt sie über der Reiterleiste. Nur «Hide menu» blendet sie aus, wie das ganze Menü.
+    var away = document.createElement('div');
+    away.className = 'rl-away'; away.hidden = true; (host.closest('.ar-side') || document.body).appendChild(away);
+    function resumeAt() {
+      var c = st.cur ? items.findIndex(function (l, k) { return id(k) === st.cur.id; }) : -1;
+      if (c >= 0 && !isDone(c)) return [c, Math.min(st.cur.step || 0, stepsOf(items[c]).length - 1), 'Continue'];
+      var nx = items.findIndex(function (_, k) { return !isDone(k); });
+      return nx >= 0 ? [nx, 0, cnt(items.map(function (_, k) { return k; })) ? 'Next lesson' : 'Start here'] : null;
+    }
+    function awayBar(name) {
+      var on = name !== LS.tab;
+      body.classList.toggle('rl-away-on', on); away.hidden = !on;
+      if (!on) return;
+      var r = cur < 0 ? resumeAt() : null, h;
+      if (cur >= 0) h = '<button type="button" class="rl-aw-l" data-aw="back"><small>‹ Lesson ' + (cur + 1) + ' · Step ' + (step + 1) + ' of ' + steps.length + '</small><b>' + items[cur].t + '</b></button><button type="button" class="rl-btn p" data-aw="next">' + nextLbl() + '</button>';
+      else if (r) h = '<button type="button" class="rl-aw-l" data-aw="go"><small>' + r[2] + '</small><b>' + (r[0] + 1) + ' · ' + items[r[0]].t + '</b></button><button type="button" class="rl-btn p" data-aw="go">' + (r[2] === 'Continue' ? 'Continue ›' : 'Start ›') + '</button>';
+      else h = '<span class="rl-aw-l"><small>Lessons</small><b>All ' + items.length + ' done</b></span><button type="button" class="rl-btn p" data-aw="back">Lessons ›</button>';
+      away.innerHTML = h;
+      away.querySelectorAll('[data-aw]').forEach(function (b) { b.addEventListener('click', function () {
+        var a = b.dataset.aw;
+        show(LS.tab, false);
+        if (a === 'next' && cur >= 0) doNext();
+        else if (a === 'go' && r) go(r[0], r[1]);
+        else if (cur >= 0) render(true);
+      }); });
+    }
     function go(k, s) {
       cur = k; steps = stepsOf(items[k]); step = Math.max(0, Math.min(s || 0, steps.length - 1));
       sel = {}; var set0 = items[k].set || {}; for (var sk in set0) sel[sk] = String(set0[sk]);
@@ -876,17 +924,12 @@ window.Rahmen = (function () {
         h += '<div class="rl-q"><p>' + S.q.q + '</p>' + ord.map(function (j, i) { return '<button type="button" data-j="' + j + '"><span class="oc">' + 'ABCDEF'[i] + '</span><span>' + S.q.a[j] + '</span></button>'; }).join('') + '<div class="rl-why" hidden></div></div>';
       }
       h += '</div></div>';
-      var last = step === steps.length - 1, nextL = cur + 1 < items.length;
       h += '<div class="rl-foot"><button type="button" class="rl-btn" data-x="back"' + (step === 0 ? ' disabled' : '') + '>‹ Back</button><span class="mid">Step ' + (step + 1) + ' of ' + steps.length + '</span>' +
-        '<button type="button" class="rl-btn p" data-x="next">' + (last ? (nextL ? 'Next lesson ›' : 'Finish ✓') : 'Next: ' + steps[step + 1].n + ' ›') + '</button></div>';
+        '<button type="button" class="rl-btn p" data-x="next">' + nextLbl() + '</button></div>';
       host.innerHTML = h;
       host.querySelector('[data-x=list]').addEventListener('click', list);
       host.querySelector('[data-x=back]').addEventListener('click', function () { if (step > 0) { step--; render(); } });
-      host.querySelector('[data-x=next]').addEventListener('click', function () {
-        if (!last) { step++; render(); return; }
-        st.done[id(cur)] = 1; st.cur = null; save();
-        if (nextL) go(cur + 1, 0); else list();
-      });
+      host.querySelector('[data-x=next]').addEventListener('click', doNext);
       host.querySelectorAll('.rl-steps [data-st]').forEach(function (b) { b.addEventListener('click', function () { step = +b.dataset.st; render(); }); });
       host.querySelectorAll('.rl-acts [data-go]').forEach(function (b) { b.addEventListener('click', function () {
         var c = b.dataset.go; o.act(c);
@@ -934,10 +977,12 @@ window.Rahmen = (function () {
       });
     }
     LS = { tab: panel ? panel.dataset.panel : 'lessons', clearMarks: clearMarks };
+    LS.away = awayBar;
     var act = document.querySelector('.ar-tab[aria-selected=true]');
     body.classList.toggle('rl-tab', !act || act.dataset.tab === LS.tab);
     window.addEventListener('resize', function () { if (cur >= 0) fitFoot(host); if (cur >= 0 && mk.length) marks(cur); });
     list();
+    awayBar(act ? act.dataset.tab : LS.tab);
     return { open: go, list: list, refresh: syncActs, get current() { return cur; } };
   }
   return { init: init, show: show, setMenu: setMenu, setFull: setFull, lessons: lessons, fitFoot: fitFoot };
@@ -5340,7 +5385,7 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 /* ---------- Zustand ---------- */
 // Beladung L wie in R.solve: Fluggäste je Zone, Masse je Fluggast, Frachträume (kg), Treibstoff beim Start, Reisetreibstoff
 const PRESETS = {
-  typ: { pax: [38, 66, 36, 26], pm: 84, h1: 1500, h2: 1900, tof: 9500, trip: 6200 },
+  typ: { pax: [36, 68, 36, 26], pm: 84, h1: 1500, h2: 1900, tof: 9500, trip: 6200 },
   full: { pax: [46, 78, 42, 32], pm: 84, h1: 3000, h2: 3400, tof: 14000, trip: 10500 },
   empty: { pax: [0, 0, 0, 0], pm: 84, h1: 0, h2: 0, tof: 9000, trip: 5000 },
   nose: { pax: [46, 70, 28, 14], pm: 84, h1: 2800, h2: 600, tof: 9000, trip: 5000 },
@@ -5909,7 +5954,7 @@ const LESSONS = [
     set: { pre: 'typ', view: 'fuel', t: 0 },
     b: `<p>Press play: the aircraft flies, the tanks empty from the outside in, and the CG moves along a line on the envelope from TOM to LM.</p>
 <ul><li>In this aircraft the fuel sits ahead of the ZFM CG. Burning it moves the CG <b>aft</b>.</li><li>The CG must stay inside the envelope during the whole flight. That is why the load sheet checks <b>ZFM</b> (all fuel burned), <b>TOM</b> and <b>LM</b>.</li><li>Large aircraft with a trim tank in the tail pump fuel to move the CG on purpose.</li></ul>`,
-    acts: [['t:0', 'Take-off'], ['t:55', 'Mid-flight'], ['t:109', 'Landing'], ['tab:cg', 'Envelope']],
+    acts: [['t:0', 'Take-off'], ['t:81', 'Mid-flight'], ['t:158', 'Landing'], ['tab:cg', 'Envelope']],
     x: 'The CG moves as fuel is burned. ZFM is the mass and CG with no usable fuel: it is the end point of the fuel-burn line and must be inside the limits too.',
     q: { q: 'Why must the CG at the zero fuel mass be inside the limits, although the aircraft never lands without fuel?', a: ['It is the end point of the CG travel as fuel is burned', 'Because the MZFM is a structural limit', 'Because the trim is set for the ZFM', 'It is only required for ferry flights'], c: 0, why: 'As fuel burns, the CG moves from the TOM point towards the ZFM point. Checking the ZFM covers the worst case of this travel.' } },
   { g: 'Limits' },
@@ -5924,7 +5969,7 @@ const LESSONS = [
     set: { pre: 'nose', view: 'side' },
     b: `<p>The passengers sit in front and the forward hold is full. The CG is ahead of the forward limit.</p>
 <ul><li>The tail must push down harder to balance the aircraft: <b>more tail download</b>, so the wing must carry more. Higher <b>stall speed</b>, more <b>drag</b> and <b>fuel</b>.</li><li>The elevator may not have enough authority to <b>rotate</b> for take-off or to <b>flare</b> for landing. Stick forces are heavy.</li><li>The aircraft is very <b>stable</b>: it resists every change of attitude.</li></ul>`,
-    acts: [['view:tail', 'Tailplane'], ['tab:cg', 'Envelope'], ['move:10:0:3', 'Fix it: 10 pax to the back']],
+    acts: [['view:tail', 'Tailplane'], ['tab:cg', 'Envelope'], ['move:16:0:3', 'Fix it: 16 pax to the back']],
     x: 'Forward CG: more stable, higher stall speed, more induced and trim drag, higher fuel burn, heavier controls, difficult rotation and flare.',
     q: { q: 'What is an effect of a CG at the forward limit?', a: ['Higher stall speed', 'Lower stick forces', 'Reduced longitudinal stability', 'Lower fuel consumption'], c: 0, why: 'The larger tail download must be carried by the wing, which needs more lift: the stall speed rises.' } },
   { t: 'CG too far aft', s: 'Light, unstable, tail strike',
@@ -6060,7 +6105,7 @@ function camPose(id) {
   const f = Math.max(phone() ? 1.3 : 1, 1.2 / Math.max(0.5, camera.aspect)), far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
   const up = V(0, ACF.position.y, 0);
   const W = (X, y, z) => P(X, y, z).add(up);
-  if (id === 'side') return far(W(22, 3.2, 0), W(22, 4.8, -45));
+  if (id === 'side') return far(W(22, 7, 0), W(22, 9, -75)); // ganzes Flugzeug mit Nase (Datum) im Bild, unter der Wertekarte
   if (id === 'cabin') return far(W(22, 3.6, 0), W(23.5, 26, -13));
   if (id === 'holds') return far(W(20.5, 2.8, 0), W(20.5, 4.0, -40));
   if (id === 'fuel') return far(W(20.5, 2.4, -4.5), W(33, 21, -13)); // von hinten oben, damit das Triebwerk den Tank an der Flügelwurzel nicht verdeckt // von oben auf den linken Flügeltank

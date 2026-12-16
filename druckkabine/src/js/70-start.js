@@ -66,7 +66,7 @@ function camPose(id) {
   }
   if (id === 'packs') return far(P(15.8, 3.0, 0), P(9.2, 6.3, -9.6));
   if (id === 'ofv') return far(OFV.p.clone(), OFV.p.clone().addScaledVector(OFV.n, 2.8).add(V(0.4, -1.1, 0)));
-  if (id === 'aft') return far(P(38.9, 4.5, 0), P(34.9, 5.15, -1.0));
+  if (id === 'aft') return far(P(38.9, 4.5, 0), P(36.9, 4.85, -0.55)); // näher: weiter hinten verdeckte die hintere Kabinenwand die Ventile
   if (id === 'neg') return far(NEG.p.clone(), NEG.p.clone().addScaledVector(NEG.n, 2.4).add(V(1.2, -0.9, 0)));
   if (id === 'cabin') return far(P(26, 4.3, 0), P(10.6, 4.98, 0.12));
   // narrow picture (small laptop): aircraft a little lower, so that the table at the top right covers less of it
@@ -129,7 +129,7 @@ const REG = {
 };
 function oxyPax() { const t = S.t, drop = smooth(t, 0, 1.4), pull = smooth(t, 3.2, 5.2), on = t >= 5.2 && t < 5.2 + 900 * 0.99, burn = clamp((t - 5.2) / 880, 0, 1), bag = on ? 0.4 + 0.3 * Math.sin(t * 2.4) * (S.t < 12 ? 1 : 0.4) + 0.3 : 0; return { drop, pull, on, burn, bag, pin: smooth(t, 4.6, 5.4) }; }
 function oxyCrew() { const t = S.t; return { on: smooth(t, 0.6, 4.4), inflate: t > 0.6 && t < 4.6 ? 1 : 0 }; }
-function hypVals() { const fio2 = S.breathe === 'o2' ? 1 : 0.21, p = R.pAt(S.hAlt), pa = R.pAO2(S.hAlt, fio2), eq = R.eqAlt(pa); return { p, ppo2: R.mmHg(p) * fio2, pa, eq, sat: R.spo2(eq), tuc: R.tuc(eq), st: R.stage(eq), gas: R.gasX(S.hAlt) }; }
+function hypVals() { const fio2 = S.breathe === 'o2' ? 1 : 0.21, p = R.pAt(S.hAlt), pa = R.pAO2(S.hAlt, fio2), eq = fio2 < 0.99 || pa < 0.5 ? S.hAlt : R.eqAlt(pa); /* mit Luft ist die gleichwertige Höhe die Höhe selbst (eqAlt endet bei pA = 0 um 34,000 ft) */ return { p, ppo2: R.mmHg(p) * fio2, pa, eq, sat: R.spo2(eq), tuc: R.tuc(eq), st: R.stage(eq), gas: R.gasX(S.hAlt) }; }
 
 /* ---------- Anzeige der Druckregelung (wie auf dem Systembild im Cockpit) ---------- */
 const eic = $('#eicas');
