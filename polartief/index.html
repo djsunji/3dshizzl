@@ -1616,8 +1616,8 @@ function sceneBase(parent,color){const g=new THREE.BoxGeometry(2*XW,1,2*ZW),p=g.
   g.setAttribute('color',new THREE.BufferAttribute(c,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true}));m.position.y=-0.52;parent.add(m);return m;}
 /* sea surface: wind waves that move, a glint of the sun and the sky mirrored at a flat angle (Fresnel); the colours (and baked cloud shadows) stay in the vertex colours */
 const WAT={t:{value:0},sky:{value:new THREE.Color('#9cc8ee')},w:{value:new THREE.Vector2(1,1)}};
-function waterMat(){
-  const m=new THREE.MeshPhongMaterial({vertexColors:true,shininess:110,specular:0x283a4c});
+function waterMat(o){
+  const m=new THREE.MeshPhongMaterial(Object.assign({vertexColors:true,shininess:110,specular:0x283a4c},o));
   m.onBeforeCompile=sh=>{sh.uniforms.uWt=WAT.t;sh.uniforms.uSky=WAT.sky;sh.uniforms.uWv=WAT.w;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;')
       .replace('#include <project_vertex>','#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;');
@@ -1747,11 +1747,11 @@ function demGround(parent,M,opt){
   const sx=Math.round(nx/2),sz=Math.round(nz/2),sg=new THREE.PlaneGeometry(2*XW,2*ZW,sx,sz).rotateX(-Math.PI/2),q=sg.attributes.position,sb=new Float32Array(q.count*3);
   for(let i=0;i<q.count;i++){const x=q.getX(i),z=q.getZ(i),d=M.cdAt(x,z);if(opt.sea)opt.sea(cc,x,z,d);else{mixC(cc,LKC.sea1,LKC.sea0,smooth(-25,-2,-d)*0.9+0.1);const n=0.94+0.1*vn(x*1.9,z*1.9);cc[0]*=n;cc[1]*=n;cc[2]*=n;}sb[i*3]=cc[0];sb[i*3+1]=cc[1];sb[i*3+2]=cc[2];}
   sg.setAttribute('color',new THREE.BufferAttribute(sb.slice(),3));
-  const sea=new THREE.Mesh(sg,new THREE.MeshPhongMaterial({vertexColors:true,shininess:45,specular:0x2b4a66,clippingPlanes:DOMAIN}));sea.visible=M.T.some(t=>t===0);parent.add(sea);
+  const sea=new THREE.Mesh(sg,waterMat({clippingPlanes:DOMAIN}));sea.visible=M.T.some(t=>t===0);parent.add(sea);
   /* lakes: a quad at the level of each lake over its cells and their neighbours; the shore is where the land rises above it */
   {const P=[],C=[];for(const l of M.LK){const y=l.lv;for(const c of l.cells){const i=c%nx,k=(c-i)/nx,x0=-XW+(i-1.2)*e,x1=-XW+(i+1.2)*e,z0=-ZW+(k-1.2)*2*ZW/(nz-1),z1=-ZW+(k+1.2)*2*ZW/(nz-1);
       P.push(x0,y,z0,x0,y,z1,x1,y,z0,x1,y,z0,x0,y,z1,x1,y,z1);for(let j=0;j<6;j++)C.push(LKC.lake[0]*1.05,LKC.lake[1]*1.05,LKC.lake[2]*1.05);}}
-   if(P.length){const lgm=geoFrom(P,null,C);lgm.computeVertexNormals();const m=new THREE.Mesh(lgm,new THREE.MeshPhongMaterial({vertexColors:true,shininess:60,specular:0x3a5a78,clippingPlanes:DOMAIN}));parent.add(m);if(opt.topic)tag(m,opt.topic);}}
+   if(P.length){const lgm=geoFrom(P,null,C);lgm.computeVertexNormals();const m=new THREE.Mesh(lgm,waterMat({clippingPlanes:DOMAIN}));parent.add(m);if(opt.topic)tag(m,opt.topic);}}
   /* the four cut sides of the block */
   {const P=[],C=[],side=(pts)=>{for(let j=0;j<pts.length-1;j++){const [xa,za,ha]=pts[j],[xb,zb,hb]=pts[j+1],ta=Math.max(ha,0),tb=Math.max(hb,0),B=-0.5;
       const ca=ha>0?LKC.earth:LKC.sea0,cb=hb>0?LKC.earth:LKC.sea0;P.push(xa,B,za,xb,B,zb,xa,ta,za,xa,ta,za,xb,B,zb,xb,tb,zb);

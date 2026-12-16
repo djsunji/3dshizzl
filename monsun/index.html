@@ -1650,8 +1650,8 @@ function sceneBase(parent,color){const g=new THREE.BoxGeometry(2*XW,1,2*ZW),p=g.
   g.setAttribute('color',new THREE.BufferAttribute(c,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true}));m.position.y=-0.52;parent.add(m);return m;}
 /* sea surface: wind waves that move, a glint of the sun and the sky mirrored at a flat angle (Fresnel); the colours (and baked cloud shadows) stay in the vertex colours */
 const WAT={t:{value:0},sky:{value:new THREE.Color('#9cc8ee')},w:{value:new THREE.Vector2(1,1)}};
-function waterMat(){
-  const m=new THREE.MeshPhongMaterial({vertexColors:true,shininess:110,specular:0x283a4c});
+function waterMat(o){
+  const m=new THREE.MeshPhongMaterial(Object.assign({vertexColors:true,shininess:110,specular:0x283a4c},o));
   m.onBeforeCompile=sh=>{sh.uniforms.uWt=WAT.t;sh.uniforms.uSky=WAT.sky;sh.uniforms.uWv=WAT.w;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;')
       .replace('#include <project_vertex>','#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.0)).xyz;');

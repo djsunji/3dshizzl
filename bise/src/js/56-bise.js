@@ -198,7 +198,7 @@ const clouds=s=>{
   PF.end();PN.end();PS.end();PT.end();PA.end();
 };
 /* ---------- the scene ---------- */
-const BIS={id:'bis',t:tt('Bise','Bise'),km:KM,
+const BIS={id:'bis',sky:['#3e5f82','#8ea7bd','#dfe5ea'],wave:[1,0.8],t:tt('Bise','Bise'),km:KM,
  dbg:{bisGx:gx,bisGz:gz,bisS:S,bisPres:pres,bisField:(f,lo,la)=>{const x=gx(lo),z=gz(la),o=[0,0];
    if(f==='sw'){vSurf(x,z,o);return Math.round((Math.atan2(-o[0],o[1])/DEG+360)%360/10)+'/'+Math.round(Math.hypot(o[0],o[1])*1.944);}
    if(f==='H')return Math.round(topAt(x,z)*1000);if(f==='g')return Math.round(M.gAt(x,z)*1000);if(f==='T')return Math.round(tProf(x,z,M.gAt(x,z))*10)/10;
