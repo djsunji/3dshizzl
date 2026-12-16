@@ -127,20 +127,24 @@ function rainGeo(r0, r1, top, bot) {
 const rain = new T.Mesh(rainGeo(0.85, 1, 0.8, 0.02), rainMat); rain.renderOrder = 26; MBG.add(rain);
 const rain2 = new T.Mesh(rainGeo(0.6, 1.2, 0.55, 0.01), rainMat.clone()); rain2.material.opacity = 0.42; rain2.renderOrder = 26; MBG.add(rain2);
 // Gewitterwolke (Cumulonimbus) in Metern: dunkle Basis mit Wülsten, Turm, flacher Amboss in Windrichtung
-const cloudMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, envMapIntensity: 0.25 });
-const NCL = 300, cloud = new T.InstancedMesh(new T.SphereGeometry(1, 20, 14), cloudMat, NCL); cloud.castShadow = false; cloud.frustumCulled = false; MBG.add(cloud);
-cloud.instanceColor = new T.InstancedBufferAttribute(new Float32Array(NCL * 3), 3);
+// weiche Bäusche statt Kugeln (Dejan 16.12.2026): unten dunkelgrau, oben hell
+const NCL = 300, CLW = makePuffWolken(T, { top: '#eef1f5', bottom: '#2f363f', fogColor: '#c9d6e4', fogDensity: 0, renderOrder: 25 }), cloud = CLW.mesh; MBG.add(cloud);
 function buildCloud(B) {
   const m = new T.Matrix4(), q = new T.Quaternion(), p = new T.Vector3(), sc = new T.Vector3(), c = new T.Color(), dk = new T.Color(0x2c323c), lt = new T.Color(0xb3bac5);
   let n = 0, k = 0; const h = () => hashf(k++, 31), R = B.R, top = CB + 3200;
-  const put = (x, y, z, r, sy) => { if (n >= NCL) return; p.set(x, y, z); sc.set(r, r * sy, r); m.compose(p, q, sc); cloud.setMatrixAt(n, m);
-    c.copy(dk).lerp(lt, Math.pow(clamp((y - CB) / (top - CB), 0, 1), 0.7)); cloud.setColorAt(n, c); n++; };
+  const L = [];
+  const put = (x, y, z, r, sy) => { if (n >= NCL) return; n++;
+    const l = 0.12 + 0.88 * Math.pow(clamp((y - CB) / (top - CB), 0, 1), 0.7);
+    if (sy > 0.6) { L.push([x, y, z, r, l]); return; }
+    // flache Teile (Basis, Amboss): zwei kleinere Bäusche nebeneinander statt eines plattgedrückten
+    const rr = r * (0.45 + sy * 0.5), a = hashf(n, 7) * TAU;
+    L.push([x + Math.cos(a) * r * 0.5, y, z + Math.sin(a) * r * 0.5, rr, l], [x - Math.cos(a) * r * 0.5, y, z - Math.sin(a) * r * 0.5, rr, l]); };
   for (let i = 0; i < 120; i++) { const a = h() * TAU, d = Math.sqrt(h()) * R * 1.9, r = R * (0.16 + 0.2 * h()); put(B.xc + Math.cos(a) * d, CB + r * 0.2 + h() * 90, B.zc + Math.sin(a) * d, r, 0.42); }
   for (let i = 0; i < 110; i++) { const f = h(), a = h() * TAU, d = Math.sqrt(h()) * R * (0.95 - 0.35 * f), r = R * (0.32 + 0.2 * h()) * (1 - 0.3 * f);
     put(B.xc - 250 + f * 500 + Math.cos(a) * d, CB + 250 + f * (top - CB - 600), B.zc + Math.sin(a) * d, r, 0.85); }
   for (let i = 0; i < 60; i++) { const a = h() * TAU, u = h(), d = Math.sqrt(h()), r = R * (0.35 + 0.2 * h());
     put(B.xc + 200 + u * R * 3.2 + Math.cos(a) * d * R * (0.7 + u), top - 250 + h() * 260, B.zc + Math.sin(a) * d * R * (1 + 0.8 * u), r, 0.28); }
-  cloud.count = n; cloud.instanceMatrix.needsUpdate = true; cloud.instanceColor.needsUpdate = true;
+  CLW.set(L);
 }
 // Strömungslinien in der Ebene der Flugbahn (vom Wolkenfuss hinunter und am Boden nach aussen) und Teilchen darauf
 const flowT = tubes(1.6); flowT.renderOrder = 27; MBG.add(flowT);

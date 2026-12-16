@@ -185,7 +185,7 @@ function tick(now) {
     if (document.activeElement !== tSl) tSl.value = S.t;
     dirty = true;
   }
-  if (dirty) { renderer.render(scene, camera); updLabels(); dirty = false; }
+  if (dirty) { if (cloud.visible && MBG.visible) CLW.sort(camera); renderer.render(scene, camera); updLabels(); dirty = false; }
   updCall();
   if (callEl.classList.contains('on')) $('#hint').classList.add('gone');
   drawPanels(now);

@@ -18,7 +18,7 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 /* ---------- Zustand ---------- */
 // Beladung L wie in R.solve: Fluggäste je Zone, Masse je Fluggast, Frachträume (kg), Treibstoff beim Start, Reisetreibstoff
 const PRESETS = {
-  typ: { pax: [38, 66, 36, 26], pm: 84, h1: 1500, h2: 1900, tof: 9500, trip: 6200 },
+  typ: { pax: [36, 68, 36, 26], pm: 84, h1: 1500, h2: 1900, tof: 9500, trip: 6200 },
   full: { pax: [46, 78, 42, 32], pm: 84, h1: 3000, h2: 3400, tof: 14000, trip: 10500 },
   empty: { pax: [0, 0, 0, 0], pm: 84, h1: 0, h2: 0, tof: 9000, trip: 5000 },
   nose: { pax: [46, 70, 28, 14], pm: 84, h1: 2800, h2: 600, tof: 9000, trip: 5000 },

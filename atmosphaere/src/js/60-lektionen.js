@@ -201,6 +201,7 @@ function lesActive(c) {
   if (k === 't' || k === 'push') return false;
   if (k === 'sit') return S.sit === v;
   if (k === 'genus') return S.genus === v;
+  if (k === 'invBase' && S.inv === 'off') return false; // ohne Inversion ist keine Höhe gewählt
   const pairs = k === 'set' ? v.split(',').map(p => p.split('=')) : [[k, v]];
   return pairs.every(([a, b]) => { const x = parseVal(a, b); return typeof x === 'number' ? Math.abs(S[a] - x) < 1e-6 : S[a] === x; });
 }
