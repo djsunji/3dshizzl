@@ -1,0 +1,10 @@
+{
+  "title": "Boeing 737-200",
+  "sub": "Aircraft model for the ATPL theory",
+  "chip": "021 Airframe & Systems",
+  "chipTitle": "ATPL subject 021 Aircraft General Knowledge",
+  "sysTab": "Systems",
+  "about": [
+    "Interactive model of the Boeing 737-200 with Pratt & Whitney JT8D engines. Explore the parts, follow the aircraft systems and see the flight physics live."
+  ]
+}

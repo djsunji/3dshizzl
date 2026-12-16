@@ -21,7 +21,7 @@ setSkin(skinOp);
 const SHOWN = { hyd: ['hyd', 'gear'], gear: ['gear', 'hyd'], elec: ['elec', 'apu'], fuel: ['fuel', 'apu'], fire: ['fire', 'apu'] };
 const BASE_G = ['skin', 'surf', 'doorP', 'eng', 'gear'];
 // der dunkle Kasten des Bugfahrwerksschachts würde Riegel und Klappen verdecken: durchsichtig
-for (const o of E.sub('Fahrwerksschacht')) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.18; o.material.depthWrite = false; }
+for (const o of E.sub('Gear bay')) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.18; o.material.depthWrite = false; }
 // eigene Gruppen der Seite: Hydraulikschacht, Elektrik, Feuer
 const HBG = new T.Group(), ELG = new T.Group(), FIG = new T.Group(), EMG = new T.Group(); ACF.add(HBG, ELG, FIG, EMG);
 function showSystems(mode) {
@@ -197,7 +197,7 @@ function placeSurf(ail, ele, rud, spd) { E.pose({ roll: ail, pitch: ele, yaw: ru
 // zuerst leer). Mitteltank: waagrechter Schnitt. Beide Flügeltanks sind im Modell ein Netz: je Seite ein eigener Werkstoff.
 const TANKS = {};
 {
-  const wing = E.sub('Flügeltank, Kraftstoff')[0], ctr = E.sub('Mitteltank, Kraftstoff')[0];
+  const wing = E.sub('Wing tank, fuel')[0], ctr = E.sub('Centre tank, fuel')[0];
   const fuelMat = planes => { const m = wing.material.clone(); m.clippingPlanes = planes; m.side = T.DoubleSide; m.color.set('#ffa600'); m.opacity = 0.88; if (m.emissive) { m.emissive.set('#e08600'); m.emissiveIntensity = 0.75; } return m; };
   const outline = o => { const e = new T.LineSegments(new T.EdgesGeometry(o.geometry, 28), new T.LineBasicMaterial({ color: lin('#8f6200'), transparent: true, opacity: 0.8 })); o.parent.add(e); e.position.copy(o.position); e.quaternion.copy(o.quaternion); return e; };
   if (wing) {

@@ -27,14 +27,14 @@ function mainLeg(c, mats, o) {
     L.push(cyl(0.10, 0.10, MG.dz * 2 + 0.2, 'z', xa, ya, o.z, 14), rod(V(xa, ya, o.z), V(xa, yB - 0.10, o.z), 0.10, 8));
     [-1, 1].forEach(e => { const w = wheelGeo(MG.R, MG.W, xa, ya, o.z + e * MG.dz); tires.push(w.tire); hubs.push(w.hub); dk.push(cyl(MG.R * 0.52, MG.R * 0.52, 0.24, 'z', xa, ya, o.z + e * (MG.dz - 0.28), 18)); });
   });
-  c.add(merge(L), mL, o.p.inner, 'Federbein, Streben und Drehgestell'); c.add(merge(CH), mC, o.p.inner, 'Kolbenstange'); c.add(merge(tires), mT, o.p.inner, 'Reifen'); c.add(merge(hubs), mH, o.p.inner, 'Felgen'); c.add(merge(dk), mB, o.p.inner, 'Carbon-Bremsen');
+  c.add(merge(L), mL, o.p.inner, 'Shock strut, braces and bogie'); c.add(merge(CH), mC, o.p.inner, 'Piston rod'); c.add(merge(tires), mT, o.p.inner, 'Tyres'); c.add(merge(hubs), mH, o.p.inner, 'Rims'); c.add(merge(dk), mB, o.p.inner, 'Carbon brakes');
   return M;
 }
 c = comp({
-  id: 'hauptfahrwerk', name: 'Flügelfahrwerk', short: 'Flügelfahrwerk', cat: 'Fahrwerk', ata: '32-10', color: 0xa1a8b0, cast: true, recv: true, anchor: [GEARX.wing, -4.3, 6.6],
-  text: 'Die 747 steht auf vier Hauptfahrwerken mit je vier Rädern; so verteilt sich die Abflugmasse von bis zu 448 t auf 16 Räder und die Piste wird nicht stärker belastet als von kleineren Flugzeugen. Die beiden Flügelfahrwerke sind hinter dem Hinterholm am Flügel gelagert und schwenken zum Einfahren nach innen in Schächte im Rumpfbauch. Jedes Rad hat eine Carbon-Bremse.',
-  facts: [['Räder', '8 (2 × 4)'], ['Reifen', '52 × 21.0R22'], ['Spurweite', '10,99 m'], ['Radstand', '30,6 m (Bug bis Flügelfahrwerk)'], ['Einfahren', 'nach innen'], ['Bremsen', 'Carbon, mit Antiblockiersystem']],
-  parts: ['Federbein', 'Drehgestell', 'Räder und Bremsen', 'Seitenstreben', 'Federbeinklappe']
+  id: 'hauptfahrwerk', name: 'Wing gear', short: 'Wing gear', cat: 'Landing gear', ata: '32-10', color: 0xa1a8b0, cast: true, recv: true, anchor: [GEARX.wing, -4.3, 6.6],
+  text: 'The 747 stands on four main gears with four wheels each; so the take-off mass of up to 448 t is spread over 16 wheels and the runway is loaded no more than by smaller aircraft. The two wing gears are mounted on the wing behind the rear spar and retract inwards into wells in the belly. Every wheel has a carbon brake.',
+  facts: [['Wheels', '8 (2 × 4)'], ['Tyres', '52 × 21.0R22'], ['Track', '10.99 m'], ['Wheelbase', '30.6 m (nose to wing gear)'], ['Retraction', 'inwards'], ['Brakes', 'Carbon, with anti-skid']],
+  parts: ['Shock strut', 'Bogie', 'Wheels and brakes', 'Side braces', 'Shock strut door']
 });
 const GMATS = c => ({ mL: c.m(0xd3d7db, { metal: 0.75, rough: 0.32 }), mC: c.m(0xe9ecef, { metal: 0.95, rough: 0.12 }), mT: c.m(0x17191b, { metal: 0, rough: 0.9 }), mH: c.m(0xc2c7cc, { metal: 0.6, rough: 0.4 }), mB: c.m(0x4c535a, { metal: 0.6, rough: 0.5 }) });
 (function () {
@@ -42,32 +42,32 @@ const GMATS = c => ({ mL: c.m(0xd3d7db, { metal: 0.75, rough: 0.32 }), mC: c.m(0
   SIDES.forEach(side => {
     const zt = (MG.z - 0.2) * side, p = pivot(c.g, V(MG.x - 1, MG.top, zt), V(MG.x + 1, MG.top, zt), side);
     const M = mainLeg(c, mats, { p, x: MG.x, z: MG.z * side, xt: MG.x, zt, top: MG.top, braces: [V(MG.x - 2.3, MG.top + 0.1, (MG.z - 0.2) * side), V(MG.x + 0.1, MG.top + 0.05, (MG.z - 2.4) * side)] });
-    c.add(rod(V(MG.x - 0.9, MG.top + 0.05, zt), V(MG.x + 0.9, MG.top + 0.05, zt), 0.16, 14), mats.mL, p.inner, 'Lagerachse');
+    c.add(rod(V(MG.x - 0.9, MG.top + 0.05, zt), V(MG.x + 0.9, MG.top + 0.05, zt), 0.16, 14), mats.mL, p.inner, 'Hinge axis');
     const dz = MG.z * side + 0.30 * side, dg = gridGeo([0, 1], [0, 1], (u, v) => [MG.x - 0.7 + 1.4 * u + 0.12 * v * (u < 0.5 ? 1 : -1), lerp(MG.top - 0.6, M.y - 0.35, v), dz + 0.10 * side * (1 - v)], { flip: side < 0 });
-    c.add(dg, mD, p.inner, 'Federbeinklappe'); c.add(dg, c.m(0xd9dcdf, { rough: 0.6, side: T.BackSide }), p.inner, 'Federbeinklappe');
+    c.add(dg, mD, p.inner, 'Shock strut door'); c.add(dg, c.m(0xd9dcdf, { rough: 0.6, side: T.BackSide }), p.inner, 'Shock strut door');
     GEAR.main.push(p);
   });
 })();
 c = comp({
-  id: 'rumpffahrwerk', name: 'Rumpffahrwerk', short: 'Rumpffahrwerk', cat: 'Fahrwerk', ata: '32-10', color: 0x8d949c, cast: true, recv: true, anchor: [GEARX.body, -4.5, 2.2],
-  text: 'Die beiden Rumpffahrwerke stehen etwas hinter den Flügelfahrwerken nahe der Rumpfmitte und schwenken nach vorn in den Rumpf ein. Beim Rollen in engen Kurven lenken sie gegensinnig zum Bugrad mit (Body Gear Steering, ab rund 20° Bugradeinschlag), damit die Reifen nicht über den Beton radieren. Nach dem Abheben kippt das Drehgestell um 7° nach oben, damit es in den Schacht passt.',
-  facts: [['Räder', '8 (2 × 4)'], ['Spurweite', '3,83 m'], ['Lenkung', 'mit dem Bugrad, ab ca. 20° Einschlag'], ['Einfahren', 'nach vorn in den Rumpf']],
-  parts: ['Federbein', 'Drehgestell', 'Lenkzylinder', 'Räder und Bremsen']
+  id: 'rumpffahrwerk', name: 'Body gear', short: 'Body gear', cat: 'Landing gear', ata: '32-10', color: 0x8d949c, cast: true, recv: true, anchor: [GEARX.body, -4.5, 2.2],
+  text: 'The two body gears stand slightly behind the wing gears near the fuselage centre line and retract forward into the fuselage. When taxiing in tight turns they steer opposite to the nose wheel (body gear steering, from about 20° of nose wheel angle) so the tyres do not scrub across the concrete. After lift-off the bogie tilts up by 7° so it fits into the well.',
+  facts: [['Wheels', '8 (2 × 4)'], ['Track', '3.83 m'], ['Steering', 'with the nose wheel, from approx. 20° angle'], ['Retraction', 'forward into the fuselage']],
+  parts: ['Shock strut', 'Bogie', 'Steering actuator', 'Wheels and brakes']
 });
 (function () {
   const mats = GMATS(c);
   SIDES.forEach(side => {
     const zt = BG.z * side, p = pivot(c.g, V(BG.xt, BG.top, zt - 0.5), V(BG.xt, BG.top, zt + 0.5), side);
     mainLeg(c, mats, { p, x: BG.x, z: zt, xt: BG.xt, zt, top: BG.top, braces: [V(BG.xt + 2.4, BG.top + 0.1, zt)] });
-    c.add(rod(V(BG.xt, BG.top + 0.04, zt - 0.6), V(BG.xt, BG.top + 0.04, zt + 0.6), 0.15, 14), mats.mL, p.inner, 'Lagerachse');
+    c.add(rod(V(BG.xt, BG.top + 0.04, zt - 0.6), V(BG.xt, BG.top + 0.04, zt + 0.6), 0.15, 14), mats.mL, p.inner, 'Hinge axis');
     GEAR.body.push(p);
   });
 })();
 c = comp({
-  id: 'bugfahrwerk', name: 'Bugfahrwerk', short: 'Bugfahrwerk', cat: 'Fahrwerk', ata: '32-20', color: 0xa1a8b0, cast: true, recv: true, anchor: [GEARX.nose, -4.4, 0.8],
-  text: 'Das Bugfahrwerk mit zwei Rädern lenkt das Flugzeug am Boden: über das Handrad (Tiller) bis ±70°, über die Pedale wenige Grad. Es fährt nach vorn in den Schacht unter dem Hauptdeck ein, so dass der Fahrtwind es im Notfall in die Verriegelung drückt. Weil die 747 so lang ist, sitzen die Piloten im Oberdeck rund 8,7 m über dem Boden und 2,3 m vor dem Bugrad; beim Abbiegen müssen sie weit über die Mittellinie hinausrollen.',
-  facts: [['Räder', '2'], ['Reifen', '49 × 19.0-20'], ['Lenkung', 'Tiller ±70°, Pedale ±7°'], ['Einfahren', 'nach vorn'], ['Augpunkt', '8,7 m über Grund, 2,3 m vor dem Bugrad']],
-  parts: ['Federbein', 'Lenkzylinder', 'Räder', 'Klappen']
+  id: 'bugfahrwerk', name: 'Nose landing gear', short: 'Nose landing gear', cat: 'Landing gear', ata: '32-20', color: 0xa1a8b0, cast: true, recv: true, anchor: [GEARX.nose, -4.4, 0.8],
+  text: 'The two-wheel nose gear steers the aircraft on the ground: via the hand wheel (tiller) up to ±70°, via the pedals a few degrees. It retracts forward into the well under the main deck so that in an emergency the airflow pushes it into the lock. Because the 747 is so long, the pilots on the upper deck sit about 8.7 m above the ground and 2.3 m ahead of the nose wheel; when turning they must taxi well past the centre line.',
+  facts: [['Wheels', '2'], ['Tyres', '49 × 19.0-20'], ['Steering', 'Tiller ±70°, pedals ±7°'], ['Retraction', 'forwards'], ['Eye reference point', '8.7 m above ground, 2.3 m ahead of the nose wheel']],
+  parts: ['Shock strut', 'Steering actuator', 'Wheels', 'Flaps']
 });
 (function () {
   const mL = c.m(0xd3d7db, { metal: 0.75, rough: 0.32 }), mC = c.m(0xe9ecef, { metal: 0.95, rough: 0.12 }), mT = c.m(0x17191b, { metal: 0, rough: 0.9 }), mH = c.m(0xc2c7cc, { metal: 0.6, rough: 0.4 });
@@ -82,11 +82,11 @@ c = comp({
   L.push(rod(V(M.x - 0.14, M.y - 0.02, 0), V(M.x - 0.40, lerp(M.y, ya, 0.5), 0), 0.035, 6), rod(V(M.x - 0.40, lerp(M.y, ya, 0.5), 0), V(B.x - 0.12, ya + 0.14, 0), 0.035, 6));   // Drehmomentschere vorn
   const tires = [], hubs = [];
   SIDES.forEach(e => { const w = wheelGeo(NG.R, NG.W, NG.x, ya, e * NG.dz); tires.push(w.tire); hubs.push(w.hub); });
-  c.add(merge(L), mL, p.inner, 'Federbein mit Lenkung'); c.add(merge(CH), mC, p.inner, 'Kolbenstange'); c.add(merge(tires), mT, p.inner, 'Reifen'); c.add(merge(hubs), mH, p.inner, 'Felgen');
+  c.add(merge(L), mL, p.inner, 'Shock strut with steering'); c.add(merge(CH), mC, p.inner, 'Piston rod'); c.add(merge(tires), mT, p.inner, 'Tyres'); c.add(merge(hubs), mH, p.inner, 'Rims');
   GEAR.nose = p;
   /* Knickstreben nach hinten: oben fest am Schacht, unten am Federbein; sie folgen dem Bein beim Einfahren */
   GEAR.nbrace = SIDES.map(e => {
-    const me = c.add(new T.CylinderGeometry(0.05, 0.05, 1, 8).translate(0, 0.5, 0), mL, null, 'Knickstrebe');
+    const me = c.add(new T.CylinderGeometry(0.05, 0.05, 1, 8).translate(0, 0.5, 0), mL, null, 'Drag strut');
     return { me, H: V(NG.xt + 2.0, NG.top + 0.12, 0.34 * e), Q: V(M.x + 0.02, M.y + 0.45, 0.12 * e) };
   });
   /* Schachtklappen unter dem Bug: die vorderen schliessen nach dem Ausfahren wieder, die hinteren bleiben am Boden offen */
@@ -94,7 +94,7 @@ c = comp({
   const mk = (xa, xb) => SIDES.map(side => {
     const yh = yOfZ((xa + xb) / 2, NLG_BAY.hz, false), q = pivot(c.g, V(xa, yh, NLG_BAY.hz * side), V(xb, yh, NLG_BAY.hz * side), side);
     const dg = gridGeo(stepsBy(xa, xb, 0.2), range(0, 1, 4), (x, f) => fpt(x, tOfZ(x, NLG_BAY.hz * (1 - f) * side, false), 0.004), { flip: side > 0, uv: (x, f) => noseUV(x, tOfZ(x, NLG_BAY.hz * (1 - f) * side, false)), nrm: (x, f) => fnrm(x, tOfZ(x, NLG_BAY.hz * (1 - f) * side, false)) });
-    c.add(dg, dm, q.inner, 'Schachtklappe'); c.add(dg, dmI, q.inner, 'Schachtklappe innen', { cast: false });
+    c.add(dg, dm, q.inner, 'Gear bay door'); c.add(dg, dmI, q.inner, 'Gear bay door, inside', { cast: false });
     return q;
   });
   GEAR.ndoors = mk(NLG_BAY.x0, XS); GEAR.ndoorsAft = mk(XS, NLG_BAY.x1);
