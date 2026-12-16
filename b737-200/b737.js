@@ -3067,7 +3067,7 @@ function pofFrame(dt) {
 }
 /* ====================== BEDIENUNG UND DARSTELLUNG ====================== */
 let dirty = true;
-const S = { sel: null, hit: '', cut: 'aus', cutX: 12, labels: true, preset: 'aussen', view: 'home', inside: false, mode: 'model', doc: null, lblOnly: null };
+const S = { sel: null, hit: '', cut: 'aus', cutX: 12, labels: false, preset: 'aussen', view: 'home', inside: false, mode: 'model', doc: null, lblOnly: null };
 
 /* ---------- Bauteile vorbereiten: Werkstoffe einsammeln, Treffer zuordnen ---------- */
 byId.verkleidung.clip = true;
