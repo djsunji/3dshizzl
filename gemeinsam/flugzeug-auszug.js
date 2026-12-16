@@ -27,6 +27,8 @@ module.exports = function flugzeugAuszug(repo, ordner, fn) {
     vorher = 'const A = { gear: 1 };   // Zustand der Bedienung, soweit die Gelenke des Fahrwerks ihn lesen';
   }
   const enc = t => t.split('.convertSRGBToLinear()').join('[SRGB_FN]()').split('T.sRGBEncoding').join('TEXENC');
+  // Triebwerks-Bausätze neben der Seite (z. B. b777-9/ge9x-geo.js, window.buildGE9X): kommen mit in den Auszug, damit die Seite sie findet
+  const kits = fs.readdirSync(path.join(repo, ordner)).filter(f => /-geo\.js$/.test(f)).sort().map(f => fs.readFileSync(path.join(repo, ordner, f), 'utf8')).join('\n');
   const kopf = (fs.readFileSync(path.join(repo, ordner, 'src', 'build.sh'), 'utf8').match(/echo '\/\* ([^*]+?),/) || [])[1] || ordner;
   return `/* ${kopf}: Aussenmodell aus ${ordner}/src/js (beim Bauen ausgeschnitten, siehe gemeinsam/flugzeug-auszug.js) */
 window.${fn} = function (THREE, renderer, opts) {
@@ -39,6 +41,7 @@ const nf = (v, d) => v.toFixed(d || 0).replace('.', ',');
 let shadowDirty = false, dirty = false;
 const root = new T.Group(), scene = root;
 ${vorher}
+${kits}
 ${enc(helpers)}
 ${teile.map(f => enc(rd(f))).join('\n')}
 if (typeof poseGear === 'function') poseGear(0);
