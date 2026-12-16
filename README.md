@@ -9,7 +9,7 @@ Interaktive 3D-Modelle, die direkt im Browser laufen. Sie sind Schulungsunterlag
 Alle Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 11.12.2026) und sind auf Englisch:
 
 - Kopfzeile wie die App ATPLReady: Marke, Titel des Modells (ohne «3D»), Fach der EASA-Prüfung, Knöpfe «Hide menu» (Taste M) und «Full screen» (Taste F)
-- Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (beim Triebwerk und bei der Cessna 172 zusätzlich Run; beim Luftraum Airspace und Fly, beim Flugprofil Flight und Fuel, bei GNSS Sky und Systems, bei der Funkausbreitung HF, VHF und Data link, beim Radar Ground und Weather, bei TCAS und Geländewarnung TCAS und Terrain statt Parts, bei den Fluginstrumenten Pitot-static, Gyros und Compass, bei der Druckkabine Pressure, Decompression, Oxygen und Hypoxia)
+- Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (bei den Triebwerken und bei der Cessna 172 zusätzlich Run; beim Luftraum Airspace und Fly, beim Flugprofil Flight und Fuel, bei GNSS Sky und Systems, bei der Funkausbreitung HF, VHF und Data link, beim Radar Ground und Weather, bei TCAS und Geländewarnung TCAS und Terrain statt Parts, bei den Fluginstrumenten Pitot-static, Gyros und Compass, bei der Druckkabine Pressure, Decompression, Oxygen und Hypoxia)
 - Am Handy: 3D-Bild oben, Inhalt darunter, Reiter unten fest
 - Farben und Schrift (Inter) wie die App, hell oder dunkel nach Einstellung des Geräts
 - Lektionen «Schritt für Schritt» (gewählt von Dejan am 14.12.2026): Liste mit Fortschritt, Häkchen und «Continue»; jede Lektion in Schritten Watch · Try it · Exam tip · Question, «‹ Back» und «Next» fest unten (am Handy während der Lektion anstelle der Reiter), Marken auf der Zeitleiste für die Zeitsprünge der Lektion, die gewählte Einstellung in «Try it» mit Haken. Baustein `Rahmen.lessons()` in `gemeinsam/rahmen.js` (Beschreibung dort). Die Wetter-Apps behalten ihre Schritte und das Quiz, im selben Aussehen. Der Fortschritt bleibt im Browser (localStorage `ar-lessons:<modell>`).
@@ -51,6 +51,62 @@ fügt alles zu `leap-1a/index.html` und `leap-1a/leap1a.js` zusammen.
 ### Hinweis
 
 Lehrmodell mit den Hauptabmessungen des Originals, kein offizielles Material von CFM International. Grundlage sind öffentlich zugängliche Angaben: EASA-Kennblatt E.110, Schulungsunterlagen zum A320neo und Angaben von CFM. Innere Konturen, Schaufelzahlen und Leitungsverläufe sind angenähert und keine Herstellerdaten. Die Werte der Lektionen sind gerundete Lehrwerte für Startschub am Boden (Standardtag, Meereshöhe), aus Druckverhältnissen plausibel gerechnet.
+
+## Pratt & Whitney PW1900G, Getriebefan
+
+`pw1900g/` ist ein interaktives Schnittmodell des Getriebefans PW1900G, der die Embraer E195-E2 antreibt. Seitentitel «The Geared Turbofan» (14.12.2026). Aufbau, Bedienung und Lektionen wie beim LEAP-1A.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/pw1900g](https://djsunji.github.io/3dshizzl/pw1900g/)
+
+- 12 Lektionen, darunter das Planetengetriebe (Star-Getriebe 1 : 3,0625) und die Reise des Luftteilchens
+- 35 Baugruppen, zehn Schnellansichten (eigene Ansicht «Gearbox»), Längsschnitt, Querschnitt, Explosionsansicht
+- Triebwerkslauf mit N1, ITT, N2 und Kraftstofffluss, Drehzahlen von Fan, N1 und N2
+
+Bauen: `sh pw1900g/src/build.sh` fügt `src/shell.html`, den Rahmen und `src/js/*.js` zu `pw1900g/index.html` und `pw1900g/pw1900g.js` zusammen.
+
+Hinweis: Lehrmodell, kein offizielles Material von Pratt & Whitney. Grundlage sind das EASA-Kennblatt IM.E.090, Angaben von Pratt & Whitney und MTU sowie Schulungsunterlagen zur PW1000G-Familie. Was davon angenommen ist (zum Beispiel Zähnezahlen, Zahl der Einspritzdüsen, Lage von Ölbehälter und Regler), steht auf der Seite.
+
+## GE Aerospace GE9X, grösstes Serien-Mantelstromtriebwerk
+
+`ge9x/` ist ein interaktives Schnittmodell des GE9X der Boeing 777X. Seitentitel «The Largest Turbofan» (14.12.2026). Aufbau, Bedienung und Lektionen wie beim LEAP-1A.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/ge9x](https://djsunji.github.io/3dshizzl/ge9x/)
+
+- 12 Lektionen, darunter «How big is it?» mit einer Massstabsfigur von 1,80 m vor dem Einlauf (Schalter «Scale figure» im Reiter View, Taste G)
+- 32 Baugruppen, Längsschnitt, Querschnitt, Explosionsansicht, Reise des Luftteilchens
+- Triebwerkslauf vom Anlassen bis Startschub, mit Schubumkehr
+
+Bauen: `sh ge9x/src/build.sh` fügt `src/shell.html`, den Rahmen und `src/js/*.js` zu `ge9x/index.html` und `ge9x/ge9x.js` zusammen.
+
+Hinweis: Lehrmodell, kein offizielles Material von GE Aerospace. Grundlage sind das FAA-Kennblatt E00095EN, Angaben von GE Aerospace, Avio Aero und Safran sowie die Flughafenplanungs-Unterlagen der 777X (Bodenfreiheit der Gondel). Lage der Anbaugeräte, Lager und Leitungen ist angenähert.
+
+## Pratt & Whitney JT8D, Mantelstromtriebwerk mit kleinem Nebenstromverhältnis
+
+`jt8d/` ist ein interaktives Schnittmodell des JT8D, das die Boeing 737-200 antreibt. Seitentitel «The Low-Bypass Turbofan» (14.12.2026). Aufbau, Bedienung und Lektionen wie beim LEAP-1A.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/jt8d](https://djsunji.github.io/3dshizzl/jt8d/)
+
+- 12 Lektionen, darunter Schubeinstellung mit EPR, die neun Rohrbrennkammern und die Klappen-Schubumkehr
+- 35 Baugruppen, Längsschnitt, Querschnitt, Explosionsansicht, Reise des Luftteilchens durch Kern und Nebenstrom bis in die Mischstrecke
+- Triebwerkslauf mit EPR (Zielmarke für Startschub), N1, EGT, N2 und Kraftstofffluss
+
+Bauen: `sh jt8d/src/build.sh` fügt `src/shell.html`, den Rahmen und `src/js/*.js` zu `jt8d/index.html` und `jt8d/jt8d.js` zusammen.
+
+Hinweis: Lehrmodell, kein offizielles Material von Pratt & Whitney. Grundlage sind das FAA-Kennblatt E2EA, Unfallberichte von NTSB, AAIB und TSB sowie NASA-Versuchsberichte. Die Werte im Lauf sind Richtwerte für das JT8D-9A.
+
+## Pratt & Whitney Canada PW150A, Turboprop
+
+`pw150a/` ist ein interaktives Schnittmodell des Turboprops PW150A mit dem Sechsblattpropeller Dowty R408, der die Dash 8-400 antreibt. Seitentitel «The Turboprop» (14.12.2026). Aufbau, Bedienung und Lektionen wie beim LEAP-1A.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/pw150a](https://djsunji.github.io/3dshizzl/pw150a/)
+
+- 12 Lektionen: Propeller und Blattwinkel, Untersetzungsgetriebe und Drehmoment, Gasgenerator, Umkehrbrennkammer, Turbinen und ITT, freie Turbine und drei Wellen, Leistungshebel und Propellerdrehzahl, Anlassen, Lufteinlauf, Segelstellung, Zusammenfassung
+- 35 Baugruppen, neun Schnellansichten, Längsschnitt, Querschnitt, Explosionsansicht
+- Triebwerkslauf mit TRQ, NP, ITT, NH, NL und Kraftstofffluss; Leistungshebel von Rückschub über Disc und Flugleerlauf bis zur Raste, Propellerdrehzahl 1 020, 900 oder 850, Segelstellung
+
+Bauen: `sh pw150a/src/build.sh` fügt `src/shell.html`, den Rahmen und `src/js/*.js` zu `pw150a/index.html` und `pw150a/pw150a.js` zusammen.
+
+Hinweis: Lehrmodell, kein offizielles Material von Pratt & Whitney Canada. Grundlage sind die EASA-Kennblätter IM.E.049 (Triebwerk) und P.002 (Propeller), Schulungsunterlagen zur Dash 8-400, Unfallberichte und Angaben der Hersteller. Innere Konturen, Zähnezahlen und die Lage der Anbaugeräte sind angenähert.
 
 ## Cessna 172, Kolbenmotor und Flugzeugsysteme
 
