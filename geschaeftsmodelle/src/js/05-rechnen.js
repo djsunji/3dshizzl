@@ -68,20 +68,19 @@ function hubFleet(hub, spokes, type, air, col, o) {
   o = o || {}; const B = bankTimes(hub), turn = o.turn || 35, out = [];
   spokes.forEach((s, i) => {
     const d = blockMin(hub, s, type), legs = [];
-    let k = 0, t;
-    // jedes zweite Flugzeug übernachtet draussen und kommt zur ersten Welle
-    if (i % 2 === 1) { const arr = B[0] - 6 - jit(0, 30); legs.push({ a: s, b: hub, dep: arr - d, arr }); }
-    t = B[0] + MCT + jit(0, 30);
+    // Zwei Takte: gerade Flugzeuge bedienen die Wellen 1, 3, 5 …, ungerade die Wellen 2, 4, 6 … So hat jede Welle
+    // Ankünfte und danach Abflüge. Jedes Flugzeug übernachtet draussen und kommt am Morgen zu seiner ersten Welle.
+    let k = i % 2; if (k >= B.length) return;
+    const arr0 = B[k] - 6 - jit(0, 30); legs.push({ a: s, b: hub, dep: arr0 - d, arr: arr0 });
     while (k < B.length) {
-      const dep = t, arr = dep + d; legs.push({ a: hub, b: s, dep, arr });
+      const dep = B[k] + MCT + jit(0, 30), arr = dep + d; legs.push({ a: hub, b: s, dep, arr });
       const back0 = arr + turn + d;
-      let m = k + 1; while (m < B.length && B[m] - 6 < back0) m++;
-      if (m >= B.length) break;                       // letzte Welle verpasst: Nacht draussen
-      const harr = Math.max(back0, B[m] - 6 - jit(0, 32)); legs.push({ a: s, b: hub, dep: harr - d, arr: harr });
-      k = m; t = B[k] + MCT + jit(0, 30);
-      if (k === B.length - 1 && i % 2 === 0) break;     // Übernachtung am Drehkreuz
+      let m = k + 1; while (m < B.length && B[m] - 6 - 32 < back0) m++;
+      if (m >= B.length) break;                       // keine Welle mehr erreichbar: Nacht draussen
+      const harr = B[m] - 6 - jit(0, 32); legs.push({ a: s, b: hub, dep: harr - d, arr: harr });
+      k = m;
     }
-    out.push({ id: air + i, type, air, col, base: i % 2 ? s : hub, legs });
+    out.push({ id: air + i, type, air, col, base: s, legs });
   });
   return out;
 }

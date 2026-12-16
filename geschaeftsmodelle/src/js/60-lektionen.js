@@ -13,10 +13,10 @@ const LESSONS = [
     x: 'Hub and spoke: a few routes to a central airport serve many city pairs with one connection. Point to point: direct flights only where there is enough local demand.',
     q: { q: 'What is the main advantage of a hub-and-spoke network?', a: ['Many city pairs are served with few routes by combining passengers at the hub', 'Every passenger flies direct', 'The aircraft spend less time on the ground', 'It needs no connecting passengers'], c: 0, why: 'At the hub, passengers from many origins share each flight to their destination. With n − 1 spokes the hub connects every city with every other one, with one change.' } },
   { t: 'Waves at the hub', s: 'Arrivals together, departures together',
-    set: { scene: 'map', model: 'fsc', t: 9 * 60 + 5, view: 'hub', pick: '' },
+    set: { scene: 'map', model: 'fsc', t: 8 * 60 + 55, view: 'hub', pick: '' },
     b: `<p>A hub works in <b>waves</b> (banks). First many aircraft land within about an hour, then the passengers change, then the aircraft leave together. The bars top right show it: tall bars at the waves, almost nothing in between.</p>
 <ul><li>The gap between arrival and departure must cover the <b>minimum connecting time</b> (MCT): walk, passport control, bags moved between aircraft. Here 40 minutes.</li><li>Ten arrivals and ten departures in one wave give about 90 possible connections.</li><li>The price: peaks at the runway, the gates and the staff, and aircraft waiting for the next wave.</li></ul>`,
-    acts: [['t:525', 'Wave arriving'], ['t:615', 'Wave leaving'], ['view:hub', 'At the hub'], ['view:all', 'Europe']],
+    acts: [['t:535', 'Wave arriving'], ['t:618', 'Wave leaving'], ['view:hub', 'At the hub'], ['view:all', 'Europe']],
     x: 'Hub banks (waves): arrivals grouped in time, then departures after the minimum connecting time, so that as many arriving passengers as possible can connect to as many departures as possible.',
     q: { q: 'Why does a hub carrier group its flights into waves?', a: ['To maximise the number of connections within an acceptable connecting time', 'To reduce the fuel burn of each flight', 'To avoid night flying restrictions', 'Because slots are only given in waves'], c: 0, why: 'If all arrivals land shortly before all departures leave, each arriving passenger can reach many departures. The cost is peaks in airport and airline resources.' } },
   { t: 'Point to point', s: 'Aircraft that never stop',
@@ -28,7 +28,7 @@ const LESSONS = [
     x: 'Low-cost carriers maximise aircraft utilisation (block hours per day) with point-to-point flying, short turnarounds and one aircraft type.',
     q: { q: 'Which is typical for a low-cost point-to-point network?', a: ['High aircraft utilisation and no connecting traffic', 'Banks of arrivals and departures at one hub', 'Many aircraft types for different routes', 'Long ground times to allow transfers'], c: 0, why: 'Point to point needs no waves and no transfers. Aircraft fly out and back with short turnarounds, so they fly more hours a day.' } },
   { t: 'Counting routes', s: 'n(n − 1) ÷ 2',
-    set: { scene: 'map', model: 'fsc', view: 'all', tab: 'net', n: 8 },
+    set: { scene: 'map', model: 'fsc', view: 'all', tab: 'net', n: 8, count: true },
     b: `<p>Connect <b>n</b> cities each with each, directly: you need <b>n(n − 1) ÷ 2</b> routes. Through a hub that is one of the cities you need only <b>n − 1</b>.</p>
 <ul><li>8 cities: 28 direct routes, or 7 spokes.</li><li>25 cities: 300 direct routes, or 24 spokes. The 24 spokes of our hub carrier serve the same 300 markets.</li><li>Direct routes need enough passengers in each single market. The hub adds up small markets until a flight is full.</li></ul>`,
     acts: [['n:5', '5 cities'], ['n:8', '8 cities'], ['n:15', '15 cities'], ['tab:net', 'See the Network tab']],
@@ -38,7 +38,7 @@ const LESSONS = [
     set: { scene: 'map', model: 'fsc', t: 10 * 60 + 20, view: 'all', pick: 'BUD-JFK' },
     b: `<p>Few cities have enough local passengers to fill a 777 to New York or Singapore every day. The hub collects them: the short-haul wave <b>feeds</b> the long-haul departures.</p>
 <ul><li>The highlighted trip goes Budapest – Zurich – New York: only the second flight is long haul.</li><li>The long-haul flights leave after a wave and arrive in the morning wave, so their passengers can connect on.</li><li>This is why network carriers keep short-haul flights that lose money on their own: the feed pays on the long haul.</li></ul>`,
-    acts: [['pick:BUD-JFK', 'Budapest to New York'], ['pick:WAW-SIN', 'Warsaw to Singapore'], ['t:590', 'Long haul leaving'], ['pick:', 'Clear']],
+    acts: [['pick:BUD-JFK', 'Budapest to New York'], ['pick:WAW-SIN', 'Warsaw to Singapore'], ['t:620', 'Long haul leaving'], ['pick:', 'Clear']],
     x: 'Feed: short-haul (and regional) flights that bring connecting passengers to the hub for the long-haul flights.',
     q: { q: 'What does "feed" mean in a hub network?', a: ['Short-haul flights bringing connecting passengers to the long-haul flights at the hub', 'Fuel uplifted at the hub for the next sector', 'Ground transport to the airport', 'Cargo loaded on passenger flights'], c: 0, why: 'Feeder flights collect passengers from many cities so that the long-haul flights from the hub can be filled.' } },
   { t: 'Regional feeders', s: 'Turboprops into the waves',
@@ -58,17 +58,17 @@ const LESSONS = [
 
   { g: 'Business models' },
   { t: 'The full-service carrier', s: 'Network, classes, connections',
-    set: { scene: 'map', model: 'fsc', view: 'all', tab: 'models', pick: '' },
+    set: { scene: 'map', model: 'fsc', view: 'all', tab: 'models', pick: '', t: 9 * 60 },
     b: `<p>The <b>full-service network carrier</b> (legacy carrier) sells a network: any city to any city, with connections, two or more cabin classes, lounges, loyalty programme and cargo in the hold.</p>
 <ul><li>Mixed fleet from turboprops to large twins, each matched to the route.</li><li>Fares sold through many channels, including travel agents and the global distribution systems (GDS).</li><li>Higher cost per seat, earned back with business travellers, connecting traffic and long haul.</li></ul>`,
-    acts: [['model:fsc', 'Hub carrier'], ['tab:models', 'Compare models']],
+    acts: [['view:hub', 'At the hub'], ['view:all', 'Europe'], ['tab:models', 'Compare models']],
     x: 'Full-service network carriers: hub and spoke, several classes, connecting passengers, mixed fleet, sales through many channels.',
     q: { q: 'Which is typical of a full-service network carrier?', a: ['A hub with connecting passengers and more than one cabin class', 'One aircraft type and one class', 'Only seasonal flights to holiday destinations', 'No cargo in the hold'], c: 0, why: 'Network carriers sell connections over the hub and segment their cabin into classes.' } },
   { t: 'The low-cost carrier', s: 'Every minute and every seat counts',
-    set: { scene: 'map', model: 'lcc', view: 'all', tab: 'models', pick: '' },
+    set: { scene: 'map', model: 'lcc', view: 'all', tab: 'models', pick: '', t: 9 * 60 },
     b: `<p>The <b>low-cost carrier</b> sells the lowest possible fare and charges for everything else. Its rules:</p>
 <ul><li><b>One aircraft type</b>: one pilot type rating, one spares stock, one simulator.</li><li><b>High density</b>: 239 seats in the A321neo, against about 200 at a network carrier.</li><li><b>Short turnarounds</b> and high utilisation, often from secondary airports.</li><li><b>Direct sales</b> online and <b>ancillary revenue</b>: bags, seats, priority boarding.</li><li>No connections: each flight is sold on its own.</li></ul>`,
-    acts: [['model:lcc', 'Low-cost network'], ['tab:models', 'See the seat map']],
+    acts: [['view:hub', 'At a base'], ['view:all', 'Europe'], ['tab:models', 'See the seat map']],
     x: 'Low-cost model: single type, single class, high seat density, high utilisation, quick turns, point to point, direct sales, ancillary revenue.',
     q: { q: 'Why do many low-cost carriers operate only one aircraft type?', a: ['Crew, training, spares and maintenance are simpler and cheaper', 'Only one type is certified for 30-minute turnarounds', 'Airports give discounts for single-type fleets', 'EU law limits low-cost carriers to one type'], c: 0, why: 'One type means one type rating, interchangeable crews and aircraft, one spares stock and one maintenance programme.' } },
   { t: 'Leisure and charter', s: 'To the sun, full and seasonal',
@@ -116,10 +116,10 @@ const LESSONS = [
     x: 'Refuelling with passengers embarking, on board or disembarking: qualified personnel ready to initiate and direct an evacuation, two-way communication with the ground crew, exits clear (CAT.OP.MPA.195).',
     q: { q: 'Which is required when an aeroplane is refuelled with passengers on board?', a: ['Qualified personnel ready to initiate and direct an evacuation, and two-way communication with the ground crew', 'All passengers must wear their seat belts', 'The engines must be running', 'Only the rear door may be open'], c: 0, why: 'Seat belts must not be fastened so that passengers can leave quickly; the crew must be ready to evacuate and in contact with the fuelling supervisor.' } },
   { t: 'Cost index and tankering', s: 'Time against fuel',
-    set: { scene: 'map', model: 'lcc', view: 'all', t: 8 * 60 },
+    set: { scene: 'map', model: 'fsc', view: 'ci', t: 8 * 60, ci: true },
     b: `<p>Every airline trades time against fuel. The FMS does it with the <b>cost index</b>: <b>CI = time-related cost ÷ fuel cost</b>.</p>
 <ul><li>CI 0: lowest fuel burn (maximum range speed). Maximum CI: the shortest flight time (fastest speed allowed).</li><li>A hub carrier raises the CI to make up a delay and keep connections; a carrier with cheap time costs flies slower.</li><li><b>Tankering</b>: carrying extra fuel from a cheap airport to skip or cut fuelling at an expensive one, or to save time in a short turn. The extra mass burns roughly 3 to 4 % of the carried fuel per hour of flight.</li><li>Since 2025 EU rules (ReFuelEU Aviation) require aircraft to uplift at least 90 % of the fuel they need for the year at each EU airport, to stop tankering for price.</li></ul>`,
-    acts: [['model:lcc', 'Low-cost network'], ['model:fsc', 'Hub network']],
+    acts: [['ci:on', 'CI 0 against CI 80'], ['ci:off', 'Back to the network']],
     x: 'Cost index = time costs ÷ fuel costs. CI 0 → minimum fuel (maximum range speed). High CI → minimum time.',
     q: { q: 'An operator selects a cost index of zero. What does the FMS optimise?', a: ['Minimum fuel burn, flying at maximum range speed', 'Minimum flight time', 'Maximum endurance', 'The speed for the best rate of climb'], c: 0, why: 'With CI 0 time costs count for nothing, so the FMS flies for minimum fuel per distance: maximum range speed.' } },
 
@@ -127,7 +127,7 @@ const LESSONS = [
   { t: 'The first two freedoms', s: 'Overfly and land for fuel',
     set: { scene: 'map', mode: 'rights', fr: 1, view: 'rights', tab: 'rights' },
     b: `<p>The freedoms of the air are the commercial rights one state gives the airlines of another. They come from the <b>Chicago Conference of 1944</b>.</p>
-<ul><li><b>1st freedom</b>: fly across another state without landing.</li><li><b>2nd freedom</b>: land there for non-traffic purposes, such as fuel or repairs, without taking on or putting down passengers, cargo or mail.</li><li>These two "transit" freedoms are in the <b>International Air Services Transit Agreement</b> (the two freedoms agreement).</li><li>In the model our airline is from state A. Green paths carry traffic under the freedom, white is our own traffic, dashed grey carries none.</li></ul>`,
+<ul><li><b>1st freedom</b>: fly across another state without landing.</li><li><b>2nd freedom</b>: land there for non-traffic purposes, such as fuel or repairs, without taking on or putting down passengers, cargo or mail.</li><li>These two "transit" freedoms are in the <b>International Air Services Transit Agreement</b> (the two freedoms agreement).</li><li>In the model our airline is from state A. Green paths carry traffic under the freedom, white is our own traffic, grey carries none.</li></ul>`,
     acts: [['fr:1', '1st: overfly'], ['fr:2', '2nd: technical stop'], ['tab:rights', 'All nine freedoms']],
     x: 'First freedom: overfly without landing. Second freedom: land for non-traffic purposes. Both in the International Air Services Transit Agreement (1944).',
     q: { q: 'An airline lands in another state only to refuel, without taking on or putting down any traffic. Which freedom does it use?', a: ['The second freedom', 'The first freedom', 'The fifth freedom', 'The seventh freedom'], c: 0, why: 'A landing for non-traffic purposes, such as fuel or maintenance, is the second freedom.' } },
@@ -141,7 +141,7 @@ const LESSONS = [
   { t: 'Fifth and sixth freedoms', s: 'Beyond and through the home state',
     set: { scene: 'map', mode: 'rights', fr: 5, view: 'rights', tab: 'rights' },
     b: `<p>The <b>5th freedom</b> lets the airline carry traffic between two foreign states on a flight that starts or ends in its home state: Zurich – Madrid – Lisbon, selling seats Madrid to Lisbon. It needs the consent of both B and C.</p>
-<p>The <b>6th freedom</b> is the hub carrier's daily business: Madrid to Vienna via Zurich, on two flights through the home state. It is a combination of the 4th and 3rd freedoms and is not written in the 1944 agreements.</p>`,
+<ul><li>The <b>6th freedom</b> is the hub carrier's daily business: Madrid to Vienna via Zurich, on two flights through the home state.</li><li>It is a combination of the 4th and 3rd freedoms and is not written in the 1944 agreements.</li><li>Press "Hub network" to see where this traffic comes from: every connection at Zurich between two foreign cities is 6th-freedom traffic.</li></ul>`,
     acts: [['fr:5', '5th: beyond'], ['fr:6', '6th: via home'], ['model:fsc', 'Hub network']],
     x: '5th freedom: traffic between two foreign states on a service from or to the home state. 6th freedom (unofficial): between two foreign states via the home state.',
     q: { q: 'A Swiss airline flies Zurich – Madrid – Lisbon and sells tickets Madrid to Lisbon. Which freedom is this?', a: ['The fifth freedom', 'The sixth freedom', 'The seventh freedom', 'The eighth freedom'], c: 0, why: 'Traffic between two foreign states on a flight that starts in the home state is the fifth freedom.' } },

@@ -236,7 +236,7 @@ function buildPick() {
   if (PICK_MESH) { NETG.remove(PICK_MESH); PICK_MESH.geometry.dispose(); PICK_MESH = null; }
   const P = pickPath(); routeMat.uniforms.uOp.value = P.length ? 0.16 : 0.7;
   if (P.length < 2) return;
-  const tubes = []; for (let i = 0; i < P.length - 1; i++) { const tb = tubeOf(arcPts(P[i], P[i + 1], 48), 0.045, S.model === 'ally' ? routeCol(NET, P[i], P[i + 1]) : '#ffffff'); if (tb) tubes.push(tb); }
+  const tubes = []; for (let i = 0; i < P.length - 1; i++) { const tb = tubeOf(arcPts(P[i], P[i + 1], 48), 0.045, S.model === 'ally' ? routeCol(NET, P[i], P[i + 1]) : isDark() ? '#ffffff' : '#0f2a66'); if (tb) tubes.push(tb); }
   if (!tubes.length) return;
   PICK_MESH = new T.Mesh(mergeGeos(tubes), pickMat); PICK_MESH.renderOrder = 3; NETG.add(PICK_MESH);
 }
@@ -272,6 +272,43 @@ function placeFleet(t) {
   return ground;
 }
 
+
+/* ---------- Strecken zählen: n Städte direkt verbunden (orange) oder über das Drehkreuz (blau) ---------- */
+const COUNTG = new T.Group(); MAPG.add(COUNTG); COUNTG.visible = false;
+let COUNT_N = 0;
+function buildCount(n) {
+  if (COUNT_N === n) return; COUNT_N = n; clearGroup(COUNTG);
+  // Städte gleichmässig rund um Zürich verteilt wählen
+  const hub = 'ZRH', h = AP[hub], all = SPOKES_FSC.filter(id => onMap(AP[id][0], AP[id][1]))
+    .map(id => ({ id, a: Math.atan2(AP[id][0] - h[0], (AP[id][1] - h[1]) * Math.cos(47 * DEG)) })).sort((x, y) => x.a - y.a);
+  const pick = []; for (let i = 0; i < n - 1; i++) pick.push(all[Math.floor(i * all.length / (n - 1))].id);
+  const ids = [hub, ...pick], direct = [], spokes = [];
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const tb = tubeOf(arcPts(ids[i], ids[j], 32), 0.022, '#f08a24'); if (tb) direct.push(tb); }
+  pick.forEach(id => { const tb = tubeOf(arcPts(hub, id, 32).map(p => p.clone().setY(p.y * 0.25 + 0.04)), 0.06, '#2f7de1'); if (tb) spokes.push(tb); });
+  if (direct.length) { const m = new T.Mesh(mergeGeos(direct), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false })); m.renderOrder = 3; COUNTG.add(m); }
+  if (spokes.length) { const m = new T.Mesh(mergeGeos(spokes), new T.MeshBasicMaterial({ vertexColors: true })); m.renderOrder = 4; COUNTG.add(m); }
+  ids.forEach(id => { const p = apV(id), b = new T.Mesh(new T.SphereGeometry(id === hub ? 0.2 : 0.13, 16, 10), id === hub ? mStd('#2f7de1', { emissive: lin('#2f7de1'), emissiveIntensity: 0.4 }) : mStd('#f08a24', { emissive: lin('#f08a24'), emissiveIntensity: 0.3 })); b.position.set(p.x, 0.2, p.z); COUNTG.add(b); });
+  dirty = true;
+}
+
+/* ---------- Kostenindex: zwei gleiche Flugzeuge auf derselben Strecke, CI 0 und CI 80 ---------- */
+const CIG = new T.Group(); MAPG.add(CIG); CIG.visible = false;
+const CI = { a: 'ZRH', b: 'LIS', slow: null, fast: null, k: 1.055 };    // CI 80 etwa 5,5 % schneller (Mach 0.80 statt 0.76)
+{
+  const tb = tubeOf(arcPts(CI.a, CI.b, 48), 0.035, '#5a6b80'); if (tb) { const m = new T.Mesh(tb, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false })); CIG.add(m); }
+  CI.slow = new T.Mesh(geoOf('jet', '#16a34a'), PLANE_MAT); CI.fast = new T.Mesh(geoOf('jet', '#f08a24'), PLANE_MAT);
+  [CI.slow, CI.fast].forEach(m => { m.scale.setScalar(3.4); m.castShadow = true; CIG.add(m); });
+}
+// ts in Sekunden: das schnelle Flugzeug braucht 9 s, das langsame 9 s × k, dann 2 s Pause
+function placeCI(ts) {
+  const T1 = 9, per = T1 * CI.k + 2.5, t = ts % per;
+  [[CI.slow, T1 * CI.k, 0.55], [CI.fast, T1, -0.55]].forEach(([m, d, off]) => {
+    const u = clamp(t / d, 0, 1); arcPt(CI.a, CI.b, u, _p); arcPt(CI.a, CI.b, Math.min(1, u + 0.01), _q); if (u >= 0.99) { arcPt(CI.a, CI.b, 0.98, _q); _q.sub(_p).multiplyScalar(-1).add(_p); }
+    // seitlich versetzt, damit beide zu sehen sind
+    const dx = _q.x - _p.x, dz = _q.z - _p.z, L = Math.hypot(dx, dz) || 1; m.position.set(_p.x - dz / L * off, _p.y + 0.05, _p.z + dx / L * off); m.lookAt(_q.x - dz / L * off, _q.y + 0.05, _q.z + dx / L * off);
+  });
+  return t;
+}
 /* ---------- Freiheiten der Luft ---------- */
 const FRG = new T.Group(); MAPG.add(FRG);
 const ROLE = { home: '#d6246e', grant: '#2f7de1', other: '#f2a516', over: '#7f8ea3' };

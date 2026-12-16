@@ -3360,20 +3360,19 @@ function hubFleet(hub, spokes, type, air, col, o) {
   o = o || {}; const B = bankTimes(hub), turn = o.turn || 35, out = [];
   spokes.forEach((s, i) => {
     const d = blockMin(hub, s, type), legs = [];
-    let k = 0, t;
-    // jedes zweite Flugzeug übernachtet draussen und kommt zur ersten Welle
-    if (i % 2 === 1) { const arr = B[0] - 6 - jit(0, 30); legs.push({ a: s, b: hub, dep: arr - d, arr }); }
-    t = B[0] + MCT + jit(0, 30);
+    // Zwei Takte: gerade Flugzeuge bedienen die Wellen 1, 3, 5 …, ungerade die Wellen 2, 4, 6 … So hat jede Welle
+    // Ankünfte und danach Abflüge. Jedes Flugzeug übernachtet draussen und kommt am Morgen zu seiner ersten Welle.
+    let k = i % 2; if (k >= B.length) return;
+    const arr0 = B[k] - 6 - jit(0, 30); legs.push({ a: s, b: hub, dep: arr0 - d, arr: arr0 });
     while (k < B.length) {
-      const dep = t, arr = dep + d; legs.push({ a: hub, b: s, dep, arr });
+      const dep = B[k] + MCT + jit(0, 30), arr = dep + d; legs.push({ a: hub, b: s, dep, arr });
       const back0 = arr + turn + d;
-      let m = k + 1; while (m < B.length && B[m] - 6 < back0) m++;
-      if (m >= B.length) break;                       // letzte Welle verpasst: Nacht draussen
-      const harr = Math.max(back0, B[m] - 6 - jit(0, 32)); legs.push({ a: s, b: hub, dep: harr - d, arr: harr });
-      k = m; t = B[k] + MCT + jit(0, 30);
-      if (k === B.length - 1 && i % 2 === 0) break;     // Übernachtung am Drehkreuz
+      let m = k + 1; while (m < B.length && B[m] - 6 - 32 < back0) m++;
+      if (m >= B.length) break;                       // keine Welle mehr erreichbar: Nacht draussen
+      const harr = B[m] - 6 - jit(0, 32); legs.push({ a: s, b: hub, dep: harr - d, arr: harr });
+      k = m;
     }
-    out.push({ id: air + i, type, air, col, base: i % 2 ? s : hub, legs });
+    out.push({ id: air + i, type, air, col, base: s, legs });
   });
   return out;
 }
@@ -3927,7 +3926,7 @@ function buildPick() {
   if (PICK_MESH) { NETG.remove(PICK_MESH); PICK_MESH.geometry.dispose(); PICK_MESH = null; }
   const P = pickPath(); routeMat.uniforms.uOp.value = P.length ? 0.16 : 0.7;
   if (P.length < 2) return;
-  const tubes = []; for (let i = 0; i < P.length - 1; i++) { const tb = tubeOf(arcPts(P[i], P[i + 1], 48), 0.045, S.model === 'ally' ? routeCol(NET, P[i], P[i + 1]) : '#ffffff'); if (tb) tubes.push(tb); }
+  const tubes = []; for (let i = 0; i < P.length - 1; i++) { const tb = tubeOf(arcPts(P[i], P[i + 1], 48), 0.045, S.model === 'ally' ? routeCol(NET, P[i], P[i + 1]) : isDark() ? '#ffffff' : '#0f2a66'); if (tb) tubes.push(tb); }
   if (!tubes.length) return;
   PICK_MESH = new T.Mesh(mergeGeos(tubes), pickMat); PICK_MESH.renderOrder = 3; NETG.add(PICK_MESH);
 }
@@ -3963,6 +3962,43 @@ function placeFleet(t) {
   return ground;
 }
 
+
+/* ---------- Strecken zählen: n Städte direkt verbunden (orange) oder über das Drehkreuz (blau) ---------- */
+const COUNTG = new T.Group(); MAPG.add(COUNTG); COUNTG.visible = false;
+let COUNT_N = 0;
+function buildCount(n) {
+  if (COUNT_N === n) return; COUNT_N = n; clearGroup(COUNTG);
+  // Städte gleichmässig rund um Zürich verteilt wählen
+  const hub = 'ZRH', h = AP[hub], all = SPOKES_FSC.filter(id => onMap(AP[id][0], AP[id][1]))
+    .map(id => ({ id, a: Math.atan2(AP[id][0] - h[0], (AP[id][1] - h[1]) * Math.cos(47 * DEG)) })).sort((x, y) => x.a - y.a);
+  const pick = []; for (let i = 0; i < n - 1; i++) pick.push(all[Math.floor(i * all.length / (n - 1))].id);
+  const ids = [hub, ...pick], direct = [], spokes = [];
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const tb = tubeOf(arcPts(ids[i], ids[j], 32), 0.022, '#f08a24'); if (tb) direct.push(tb); }
+  pick.forEach(id => { const tb = tubeOf(arcPts(hub, id, 32).map(p => p.clone().setY(p.y * 0.25 + 0.04)), 0.06, '#2f7de1'); if (tb) spokes.push(tb); });
+  if (direct.length) { const m = new T.Mesh(mergeGeos(direct), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false })); m.renderOrder = 3; COUNTG.add(m); }
+  if (spokes.length) { const m = new T.Mesh(mergeGeos(spokes), new T.MeshBasicMaterial({ vertexColors: true })); m.renderOrder = 4; COUNTG.add(m); }
+  ids.forEach(id => { const p = apV(id), b = new T.Mesh(new T.SphereGeometry(id === hub ? 0.2 : 0.13, 16, 10), id === hub ? mStd('#2f7de1', { emissive: lin('#2f7de1'), emissiveIntensity: 0.4 }) : mStd('#f08a24', { emissive: lin('#f08a24'), emissiveIntensity: 0.3 })); b.position.set(p.x, 0.2, p.z); COUNTG.add(b); });
+  dirty = true;
+}
+
+/* ---------- Kostenindex: zwei gleiche Flugzeuge auf derselben Strecke, CI 0 und CI 80 ---------- */
+const CIG = new T.Group(); MAPG.add(CIG); CIG.visible = false;
+const CI = { a: 'ZRH', b: 'LIS', slow: null, fast: null, k: 1.055 };    // CI 80 etwa 5,5 % schneller (Mach 0.80 statt 0.76)
+{
+  const tb = tubeOf(arcPts(CI.a, CI.b, 48), 0.035, '#5a6b80'); if (tb) { const m = new T.Mesh(tb, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.6, depthWrite: false })); CIG.add(m); }
+  CI.slow = new T.Mesh(geoOf('jet', '#16a34a'), PLANE_MAT); CI.fast = new T.Mesh(geoOf('jet', '#f08a24'), PLANE_MAT);
+  [CI.slow, CI.fast].forEach(m => { m.scale.setScalar(3.4); m.castShadow = true; CIG.add(m); });
+}
+// ts in Sekunden: das schnelle Flugzeug braucht 9 s, das langsame 9 s × k, dann 2 s Pause
+function placeCI(ts) {
+  const T1 = 9, per = T1 * CI.k + 2.5, t = ts % per;
+  [[CI.slow, T1 * CI.k, 0.55], [CI.fast, T1, -0.55]].forEach(([m, d, off]) => {
+    const u = clamp(t / d, 0, 1); arcPt(CI.a, CI.b, u, _p); arcPt(CI.a, CI.b, Math.min(1, u + 0.01), _q); if (u >= 0.99) { arcPt(CI.a, CI.b, 0.98, _q); _q.sub(_p).multiplyScalar(-1).add(_p); }
+    // seitlich versetzt, damit beide zu sehen sind
+    const dx = _q.x - _p.x, dz = _q.z - _p.z, L = Math.hypot(dx, dz) || 1; m.position.set(_p.x - dz / L * off, _p.y + 0.05, _p.z + dx / L * off); m.lookAt(_q.x - dz / L * off, _q.y + 0.05, _q.z + dx / L * off);
+  });
+  return t;
+}
 /* ---------- Freiheiten der Luft ---------- */
 const FRG = new T.Group(); MAPG.add(FRG);
 const ROLE = { home: '#d6246e', grant: '#2f7de1', other: '#f2a516', over: '#7f8ea3' };
@@ -4567,10 +4603,10 @@ const LESSONS = [
     x: 'Hub and spoke: a few routes to a central airport serve many city pairs with one connection. Point to point: direct flights only where there is enough local demand.',
     q: { q: 'What is the main advantage of a hub-and-spoke network?', a: ['Many city pairs are served with few routes by combining passengers at the hub', 'Every passenger flies direct', 'The aircraft spend less time on the ground', 'It needs no connecting passengers'], c: 0, why: 'At the hub, passengers from many origins share each flight to their destination. With n − 1 spokes the hub connects every city with every other one, with one change.' } },
   { t: 'Waves at the hub', s: 'Arrivals together, departures together',
-    set: { scene: 'map', model: 'fsc', t: 9 * 60 + 5, view: 'hub', pick: '' },
+    set: { scene: 'map', model: 'fsc', t: 8 * 60 + 55, view: 'hub', pick: '' },
     b: `<p>A hub works in <b>waves</b> (banks). First many aircraft land within about an hour, then the passengers change, then the aircraft leave together. The bars top right show it: tall bars at the waves, almost nothing in between.</p>
 <ul><li>The gap between arrival and departure must cover the <b>minimum connecting time</b> (MCT): walk, passport control, bags moved between aircraft. Here 40 minutes.</li><li>Ten arrivals and ten departures in one wave give about 90 possible connections.</li><li>The price: peaks at the runway, the gates and the staff, and aircraft waiting for the next wave.</li></ul>`,
-    acts: [['t:525', 'Wave arriving'], ['t:615', 'Wave leaving'], ['view:hub', 'At the hub'], ['view:all', 'Europe']],
+    acts: [['t:535', 'Wave arriving'], ['t:618', 'Wave leaving'], ['view:hub', 'At the hub'], ['view:all', 'Europe']],
     x: 'Hub banks (waves): arrivals grouped in time, then departures after the minimum connecting time, so that as many arriving passengers as possible can connect to as many departures as possible.',
     q: { q: 'Why does a hub carrier group its flights into waves?', a: ['To maximise the number of connections within an acceptable connecting time', 'To reduce the fuel burn of each flight', 'To avoid night flying restrictions', 'Because slots are only given in waves'], c: 0, why: 'If all arrivals land shortly before all departures leave, each arriving passenger can reach many departures. The cost is peaks in airport and airline resources.' } },
   { t: 'Point to point', s: 'Aircraft that never stop',
@@ -4582,7 +4618,7 @@ const LESSONS = [
     x: 'Low-cost carriers maximise aircraft utilisation (block hours per day) with point-to-point flying, short turnarounds and one aircraft type.',
     q: { q: 'Which is typical for a low-cost point-to-point network?', a: ['High aircraft utilisation and no connecting traffic', 'Banks of arrivals and departures at one hub', 'Many aircraft types for different routes', 'Long ground times to allow transfers'], c: 0, why: 'Point to point needs no waves and no transfers. Aircraft fly out and back with short turnarounds, so they fly more hours a day.' } },
   { t: 'Counting routes', s: 'n(n − 1) ÷ 2',
-    set: { scene: 'map', model: 'fsc', view: 'all', tab: 'net', n: 8 },
+    set: { scene: 'map', model: 'fsc', view: 'all', tab: 'net', n: 8, count: true },
     b: `<p>Connect <b>n</b> cities each with each, directly: you need <b>n(n − 1) ÷ 2</b> routes. Through a hub that is one of the cities you need only <b>n − 1</b>.</p>
 <ul><li>8 cities: 28 direct routes, or 7 spokes.</li><li>25 cities: 300 direct routes, or 24 spokes. The 24 spokes of our hub carrier serve the same 300 markets.</li><li>Direct routes need enough passengers in each single market. The hub adds up small markets until a flight is full.</li></ul>`,
     acts: [['n:5', '5 cities'], ['n:8', '8 cities'], ['n:15', '15 cities'], ['tab:net', 'See the Network tab']],
@@ -4592,7 +4628,7 @@ const LESSONS = [
     set: { scene: 'map', model: 'fsc', t: 10 * 60 + 20, view: 'all', pick: 'BUD-JFK' },
     b: `<p>Few cities have enough local passengers to fill a 777 to New York or Singapore every day. The hub collects them: the short-haul wave <b>feeds</b> the long-haul departures.</p>
 <ul><li>The highlighted trip goes Budapest – Zurich – New York: only the second flight is long haul.</li><li>The long-haul flights leave after a wave and arrive in the morning wave, so their passengers can connect on.</li><li>This is why network carriers keep short-haul flights that lose money on their own: the feed pays on the long haul.</li></ul>`,
-    acts: [['pick:BUD-JFK', 'Budapest to New York'], ['pick:WAW-SIN', 'Warsaw to Singapore'], ['t:590', 'Long haul leaving'], ['pick:', 'Clear']],
+    acts: [['pick:BUD-JFK', 'Budapest to New York'], ['pick:WAW-SIN', 'Warsaw to Singapore'], ['t:620', 'Long haul leaving'], ['pick:', 'Clear']],
     x: 'Feed: short-haul (and regional) flights that bring connecting passengers to the hub for the long-haul flights.',
     q: { q: 'What does "feed" mean in a hub network?', a: ['Short-haul flights bringing connecting passengers to the long-haul flights at the hub', 'Fuel uplifted at the hub for the next sector', 'Ground transport to the airport', 'Cargo loaded on passenger flights'], c: 0, why: 'Feeder flights collect passengers from many cities so that the long-haul flights from the hub can be filled.' } },
   { t: 'Regional feeders', s: 'Turboprops into the waves',
@@ -4612,17 +4648,17 @@ const LESSONS = [
 
   { g: 'Business models' },
   { t: 'The full-service carrier', s: 'Network, classes, connections',
-    set: { scene: 'map', model: 'fsc', view: 'all', tab: 'models', pick: '' },
+    set: { scene: 'map', model: 'fsc', view: 'all', tab: 'models', pick: '', t: 9 * 60 },
     b: `<p>The <b>full-service network carrier</b> (legacy carrier) sells a network: any city to any city, with connections, two or more cabin classes, lounges, loyalty programme and cargo in the hold.</p>
 <ul><li>Mixed fleet from turboprops to large twins, each matched to the route.</li><li>Fares sold through many channels, including travel agents and the global distribution systems (GDS).</li><li>Higher cost per seat, earned back with business travellers, connecting traffic and long haul.</li></ul>`,
-    acts: [['model:fsc', 'Hub carrier'], ['tab:models', 'Compare models']],
+    acts: [['view:hub', 'At the hub'], ['view:all', 'Europe'], ['tab:models', 'Compare models']],
     x: 'Full-service network carriers: hub and spoke, several classes, connecting passengers, mixed fleet, sales through many channels.',
     q: { q: 'Which is typical of a full-service network carrier?', a: ['A hub with connecting passengers and more than one cabin class', 'One aircraft type and one class', 'Only seasonal flights to holiday destinations', 'No cargo in the hold'], c: 0, why: 'Network carriers sell connections over the hub and segment their cabin into classes.' } },
   { t: 'The low-cost carrier', s: 'Every minute and every seat counts',
-    set: { scene: 'map', model: 'lcc', view: 'all', tab: 'models', pick: '' },
+    set: { scene: 'map', model: 'lcc', view: 'all', tab: 'models', pick: '', t: 9 * 60 },
     b: `<p>The <b>low-cost carrier</b> sells the lowest possible fare and charges for everything else. Its rules:</p>
 <ul><li><b>One aircraft type</b>: one pilot type rating, one spares stock, one simulator.</li><li><b>High density</b>: 239 seats in the A321neo, against about 200 at a network carrier.</li><li><b>Short turnarounds</b> and high utilisation, often from secondary airports.</li><li><b>Direct sales</b> online and <b>ancillary revenue</b>: bags, seats, priority boarding.</li><li>No connections: each flight is sold on its own.</li></ul>`,
-    acts: [['model:lcc', 'Low-cost network'], ['tab:models', 'See the seat map']],
+    acts: [['view:hub', 'At a base'], ['view:all', 'Europe'], ['tab:models', 'See the seat map']],
     x: 'Low-cost model: single type, single class, high seat density, high utilisation, quick turns, point to point, direct sales, ancillary revenue.',
     q: { q: 'Why do many low-cost carriers operate only one aircraft type?', a: ['Crew, training, spares and maintenance are simpler and cheaper', 'Only one type is certified for 30-minute turnarounds', 'Airports give discounts for single-type fleets', 'EU law limits low-cost carriers to one type'], c: 0, why: 'One type means one type rating, interchangeable crews and aircraft, one spares stock and one maintenance programme.' } },
   { t: 'Leisure and charter', s: 'To the sun, full and seasonal',
@@ -4670,10 +4706,10 @@ const LESSONS = [
     x: 'Refuelling with passengers embarking, on board or disembarking: qualified personnel ready to initiate and direct an evacuation, two-way communication with the ground crew, exits clear (CAT.OP.MPA.195).',
     q: { q: 'Which is required when an aeroplane is refuelled with passengers on board?', a: ['Qualified personnel ready to initiate and direct an evacuation, and two-way communication with the ground crew', 'All passengers must wear their seat belts', 'The engines must be running', 'Only the rear door may be open'], c: 0, why: 'Seat belts must not be fastened so that passengers can leave quickly; the crew must be ready to evacuate and in contact with the fuelling supervisor.' } },
   { t: 'Cost index and tankering', s: 'Time against fuel',
-    set: { scene: 'map', model: 'lcc', view: 'all', t: 8 * 60 },
+    set: { scene: 'map', model: 'fsc', view: 'ci', t: 8 * 60, ci: true },
     b: `<p>Every airline trades time against fuel. The FMS does it with the <b>cost index</b>: <b>CI = time-related cost ÷ fuel cost</b>.</p>
 <ul><li>CI 0: lowest fuel burn (maximum range speed). Maximum CI: the shortest flight time (fastest speed allowed).</li><li>A hub carrier raises the CI to make up a delay and keep connections; a carrier with cheap time costs flies slower.</li><li><b>Tankering</b>: carrying extra fuel from a cheap airport to skip or cut fuelling at an expensive one, or to save time in a short turn. The extra mass burns roughly 3 to 4 % of the carried fuel per hour of flight.</li><li>Since 2025 EU rules (ReFuelEU Aviation) require aircraft to uplift at least 90 % of the fuel they need for the year at each EU airport, to stop tankering for price.</li></ul>`,
-    acts: [['model:lcc', 'Low-cost network'], ['model:fsc', 'Hub network']],
+    acts: [['ci:on', 'CI 0 against CI 80'], ['ci:off', 'Back to the network']],
     x: 'Cost index = time costs ÷ fuel costs. CI 0 → minimum fuel (maximum range speed). High CI → minimum time.',
     q: { q: 'An operator selects a cost index of zero. What does the FMS optimise?', a: ['Minimum fuel burn, flying at maximum range speed', 'Minimum flight time', 'Maximum endurance', 'The speed for the best rate of climb'], c: 0, why: 'With CI 0 time costs count for nothing, so the FMS flies for minimum fuel per distance: maximum range speed.' } },
 
@@ -4681,7 +4717,7 @@ const LESSONS = [
   { t: 'The first two freedoms', s: 'Overfly and land for fuel',
     set: { scene: 'map', mode: 'rights', fr: 1, view: 'rights', tab: 'rights' },
     b: `<p>The freedoms of the air are the commercial rights one state gives the airlines of another. They come from the <b>Chicago Conference of 1944</b>.</p>
-<ul><li><b>1st freedom</b>: fly across another state without landing.</li><li><b>2nd freedom</b>: land there for non-traffic purposes, such as fuel or repairs, without taking on or putting down passengers, cargo or mail.</li><li>These two "transit" freedoms are in the <b>International Air Services Transit Agreement</b> (the two freedoms agreement).</li><li>In the model our airline is from state A. Green paths carry traffic under the freedom, white is our own traffic, dashed grey carries none.</li></ul>`,
+<ul><li><b>1st freedom</b>: fly across another state without landing.</li><li><b>2nd freedom</b>: land there for non-traffic purposes, such as fuel or repairs, without taking on or putting down passengers, cargo or mail.</li><li>These two "transit" freedoms are in the <b>International Air Services Transit Agreement</b> (the two freedoms agreement).</li><li>In the model our airline is from state A. Green paths carry traffic under the freedom, white is our own traffic, grey carries none.</li></ul>`,
     acts: [['fr:1', '1st: overfly'], ['fr:2', '2nd: technical stop'], ['tab:rights', 'All nine freedoms']],
     x: 'First freedom: overfly without landing. Second freedom: land for non-traffic purposes. Both in the International Air Services Transit Agreement (1944).',
     q: { q: 'An airline lands in another state only to refuel, without taking on or putting down any traffic. Which freedom does it use?', a: ['The second freedom', 'The first freedom', 'The fifth freedom', 'The seventh freedom'], c: 0, why: 'A landing for non-traffic purposes, such as fuel or maintenance, is the second freedom.' } },
@@ -4695,7 +4731,7 @@ const LESSONS = [
   { t: 'Fifth and sixth freedoms', s: 'Beyond and through the home state',
     set: { scene: 'map', mode: 'rights', fr: 5, view: 'rights', tab: 'rights' },
     b: `<p>The <b>5th freedom</b> lets the airline carry traffic between two foreign states on a flight that starts or ends in its home state: Zurich – Madrid – Lisbon, selling seats Madrid to Lisbon. It needs the consent of both B and C.</p>
-<p>The <b>6th freedom</b> is the hub carrier's daily business: Madrid to Vienna via Zurich, on two flights through the home state. It is a combination of the 4th and 3rd freedoms and is not written in the 1944 agreements.</p>`,
+<ul><li>The <b>6th freedom</b> is the hub carrier's daily business: Madrid to Vienna via Zurich, on two flights through the home state.</li><li>It is a combination of the 4th and 3rd freedoms and is not written in the 1944 agreements.</li><li>Press "Hub network" to see where this traffic comes from: every connection at Zurich between two foreign cities is 6th-freedom traffic.</li></ul>`,
     acts: [['fr:5', '5th: beyond'], ['fr:6', '6th: via home'], ['model:fsc', 'Hub network']],
     x: '5th freedom: traffic between two foreign states on a service from or to the home state. 6th freedom (unofficial): between two foreign states via the home state.',
     q: { q: 'A Swiss airline flies Zurich – Madrid – Lisbon and sells tickets Madrid to Lisbon. Which freedom is this?', a: ['The fifth freedom', 'The sixth freedom', 'The seventh freedom', 'The eighth freedom'], c: 0, why: 'Traffic between two foreign states on a flight that starts in the home state is the fifth freedom.' } },
@@ -4756,10 +4792,15 @@ function camPose(id) {
   }
   if (S.mode === 'rights') {
     const F = FREEDOMS[S.fr - 1], ids = new Set(); F.legs.forEach(l => { ids.add(l[0]); ids.add(l[1]); });
-    const ctr = V(0, 0, 0); ids.forEach(id => ctr.add(apV(id))); ctr.multiplyScalar(1 / ids.size); ctr.x += 1.0;
-    if (id === 'low') return P(ctr.clone(), V(-7, 5, 14));
-    return P(ctr.clone().add(V(0.6, 0, 1.6)), V(0, 21, 15));
+    // Rahmen um Flughäfen und die beteiligten Staaten (Flecken), Abstand nach der Grösse
+    const bb = new T.Box3(); ids.forEach(id => bb.expandByPoint(apV(id)));
+    Object.keys(F.st).forEach(k => { const s0 = STATES[k], c = V(mx(s0[1]), 0, mz(s0[0])), r = s0[2] * 0.8; bb.expandByPoint(c.clone().addScalar(r)); bb.expandByPoint(c.clone().addScalar(-r)); });
+    const ctr = bb.getCenter(V(0, 0, 0)), sz = bb.getSize(V(0, 0, 0)), kk = clamp(Math.max(sz.x, sz.z * 1.25) / 17, 0.7, 1.7);
+    ctr.x += 0.06 * sz.x; ctr.y = 0;
+    if (id === 'low') return P(ctr.clone(), V(-7, 5, 14).multiplyScalar(kk));
+    return P(ctr.clone().add(V(0, 0, 0.08 * sz.z)), V(0, 21, 15).multiplyScalar(kk));
   }
+  if (id === 'ci') { const a = apV('ZRH'), b = apV('LIS'), c = a.clone().add(b).multiplyScalar(0.5); c.x += 2.0; c.z -= 0.6; return P(c, V(0, 14.5, 11.5)); }
   if (id === 'hub') return P(focusOf(), V(1.6, 8.5, 10.5));
   if (id === 'low') return P(V(MCX + 3, 0, MCZ - 2), V(-10, 7, 24));
   // Europa füllt das Bild: Abstand nach der Breite der Bühne, ohne den Rand der Platte (auch auf dem Handy)
@@ -4794,10 +4835,10 @@ document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|BUTTON|
 
 /* ---------- Modelle, Märkte, Abfertigung, Freiheiten ---------- */
 const TRIPS = { fsc: ['HAM-LIS', 'BUD-JFK', 'WAW-SIN', 'ZRH-ATH'], lcc: ['STN-GRO', 'CRL-KRK', 'BGY-STN'], lei: ['HAM-HER', 'MAN-TFS'], reg: ['LUG-LHR', 'INN-BCN', 'FDH-AMS'], frt: ['MAD-WAW', 'EMA-IST'], ally: ['WAW-VIE', 'LIS-FRA', 'MAN-JFK'] };
-function setModel(m) { if (S.model === m && NET && S.scene === 'map' && S.mode === 'net') return; if (S.model !== m || !NET) { S.model = m; if (S.pick && !TRIPS[m].includes(S.pick) && !pathOf(networkOf(m), ...S.pick.split('-'))) S.pick = ''; buildNet(m); } if (S.scene !== 'map' || S.mode !== 'net') setScene('map', 'net'); else if (S.view === 'hub') go('hub'); changed(); syncUi(); }
-function setPick(p) { S.pick = p; buildPick(); changed(); syncUi(); }
-function setTurn(m) { S.turn = m; S.ft = 0; S.play = true; if (S.scene !== 'apron') setScene('apron'); syncTime(); changed(); syncUi(); }
-function setFreedom(n) { S.fr = n; S.frT = 0; buildFreedom(n); if (S.scene !== 'map' || S.mode !== 'rights') setScene('map', 'rights'); else go(S.view === 'low' ? 'low' : 'rights'); changed(); syncUi(); }
+function setModel(m) { S.count = false; S.ci = false; if (S.model === m && NET && S.scene === 'map' && S.mode === 'net') return; if (S.model !== m || !NET) { S.model = m; if (S.pick && !TRIPS[m].includes(S.pick) && !pathOf(networkOf(m), ...S.pick.split('-'))) S.pick = ''; buildNet(m); } if (S.scene !== 'map' || S.mode !== 'net') setScene('map', 'net'); else if (S.view === 'hub') go('hub'); changed(); syncUi(); }
+function setPick(p) { S.count = false; S.ci = false; S.pick = p; buildPick(); changed(); syncUi(); }
+function setTurn(m) { S.count = false; S.ci = false; S.turn = m; S.ft = 0; S.play = true; if (S.scene !== 'apron') setScene('apron'); syncTime(); changed(); syncUi(); }
+function setFreedom(n) { S.count = false; S.ci = false; S.fr = n; S.frT = 0; buildFreedom(n); if (S.scene !== 'map' || S.mode !== 'rights') setScene('map', 'rights'); else go(S.view === 'low' ? 'low' : 'rights'); changed(); syncUi(); }
 function modelButtons(el) {
   el.innerHTML = MODEL_ORDER.map(m => `<button type="button" data-v="${m}"><i style="--c:${MODELS[m].c}"></i>${({ fsc: 'Network', lcc: 'Low cost', lei: 'Leisure', reg: 'Regional', frt: 'Cargo', ally: 'Alliance' })[m]}<small>${MODELS[m].s}</small></button>`).join('');
   el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setModel(b.dataset.v)));
@@ -4806,7 +4847,7 @@ modelButtons($('#modelSeg')); modelButtons($('#modelSeg2'));
 $$('#turnSeg button').forEach(b => b.addEventListener('click', () => setTurn(b.dataset.v)));
 $('#frSeg').innerHTML = FREEDOMS.map(F => `<button type="button" data-v="${F.n}"><b>${F.n}</b><small>${F.t}</small></button>`).join('');
 $$('#frSeg button').forEach(b => b.addEventListener('click', () => setFreedom(+b.dataset.v)));
-$('#nSl').addEventListener('input', e => { S.n = +e.target.value; syncUi(); });
+$('#nSl').addEventListener('input', e => { S.n = +e.target.value; S.count = S.scene === 'map' && S.mode === 'net'; syncUi(); });
 $('#parkBtn').addEventListener('change', e => { S.parked = e.target.checked; changed(); });
 $('#codeBtn').addEventListener('change', e => { S.codes = e.target.checked; changed(); });
 $('#lblBtn').addEventListener('change', e => { S.labels = e.target.checked; changed(); });
@@ -4849,10 +4890,10 @@ function buildInfo() {
 /* ---------- Anzeige oben rechts ---------- */
 let hudKind = '', hudCv = null;
 function updHud() {
-  const k = S.scene === 'apron' ? 'apron' : S.mode, hb = $('#hudBody');
+  const k = S.scene === 'apron' ? 'apron' : S.count && S.mode === 'net' ? 'count' : S.ci && S.mode === 'net' ? 'ci' : S.mode, hb = $('#hudBody');
   if (k !== hudKind) {
     hudKind = k;
-    hb.innerHTML = k === 'net' ? '<canvas id="hudCv" width="456" height="150"></canvas>' : k === 'apron' ? '<div class="big" id="hudBig"></div><div class="bar"><i id="hudBar"></i></div>' : '';
+    hb.innerHTML = k === 'net' ? '<canvas id="hudCv" width="456" height="150"></canvas>' : k === 'apron' || k === 'count' || k === 'ci' ? '<div class="big" id="hudBig"></div><div class="bar"><i id="hudBar"></i></div>' : '';
     hudCv = $('#hudCv');
   }
   const dot = $('#hudDot');
@@ -4863,6 +4904,15 @@ function updHud() {
     const hubby = !!MODELS[S.model].hub || S.model === 'ally';
     if (hudCv) drawHudBars(hudCv, hubby ? st.mov : st.air, S.t, S.model === 'ally' ? '#2f7de1' : c, hubby ? 0 : st.n);
     setOut('#hudCap', hubby ? `Take-offs and landings per hour at ${AP[st.hub] ? AP[st.hub][2] : st.hub}` : `Aircraft in the air, of ${st.n}`);
+  } else if (k === 'ci') {
+    // Lehrwerte A321neo Zürich – Lissabon (1720 km): CI 0 etwa Mach 0.76, CI 80 etwa Mach 0.80
+    dot.style.setProperty('--c', '#f08a24'); setOut('#hudT', 'Cost index, Zurich – Lisbon');
+    $('#hudBig').innerHTML = `2:20<small>CI 80</small> &nbsp;2:28<small>CI 0</small>`; const bar = $('#hudBar'); bar.style.width = clamp(((S.ciT || 0) % (9 * CI.k + 2.5)) / (9 * CI.k) * 100, 0, 100) + '%'; bar.style.setProperty('--c', '#16a34a');
+    setOut('#hudCap', 'Orange, CI 80: 8 min faster, about 4 % more fuel. Green, CI 0: least fuel.');
+  } else if (k === 'count') {
+    const n = S.n; dot.style.setProperty('--c', '#f08a24'); setOut('#hudT', n + ' cities');
+    $('#hudBig').innerHTML = `${n * (n - 1) / 2}<small>direct routes</small>`; const bar = $('#hudBar'); bar.style.width = clamp((n - 1) / (n * (n - 1) / 2) * 100, 2, 100) + '%'; bar.style.setProperty('--c', '#2f7de1');
+    setOut('#hudCap', `Orange: every city with every city. Blue: ${n - 1} routes through the hub.`);
   } else if (k === 'apron') {
     const T0 = TURN[S.turn], c = S.turn === 'lcc' ? MODELS.lcc.c : MODELS.fsc.c;
     dot.style.setProperty('--c', c); setOut('#hudT', T0.n + ' turnaround');
@@ -4925,6 +4975,11 @@ function tick(now) {
   if (S.scene === 'map' && S.mode === 'rights') S.frT += dt * S.k;
   FLOW.uTime.value = now / 1000;
   if (S.scene === 'map') { if (S.mode === 'net') placeFleet(S.t); else placeFreedom(S.frT); }
+  // Strecken zählen: eigenes Bild, das Netz tritt zurück
+  const cnt = S.count && S.scene === 'map' && S.mode === 'net', ci = S.ci && S.scene === 'map' && S.mode === 'net'; COUNTG.visible = cnt; CIG.visible = ci;
+  if (cnt) buildCount(S.n);
+  if (ci) { S.ciT = (S.ciT || 0) + dt * S.k; placeCI(S.ciT); }
+  if (cnt || ci) { ACS.forEach(m => { m.visible = false; }); routeMat.uniforms.uOp.value = 0.08; } else if (routeMat.uniforms.uOp.value === 0.08) buildPick();
   else placeApron(S.turn, S.ft);
   if (tw) {
     const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
@@ -4951,6 +5006,7 @@ function setupLesson(k) {
   const s = lessonItems[k].set || {};
   S.lesT = s.t != null ? s.t : 6 * 60;
   if (s.n) S.n = s.n;
+  S.count = !!s.count; S.ci = !!s.ci; S.ciT = 0;
   if (s.mode === 'rights') { S.fr = s.fr || 1; buildFreedom(S.fr); S.frT = 0; setScene('map', 'rights'); }
   else if (s.scene === 'apron') { S.turn = s.turn || 'lcc'; setScene('apron'); S.ft = s.ft || 0; }
   else { if (s.model && s.model !== S.model) { S.model = s.model; buildNet(s.model); } S.pick = s.pick || ''; buildPick(); setScene('map', 'net'); if (s.t != null) S.t = s.t; }
@@ -4968,13 +5024,14 @@ function act(g) {
   if (k === 'pick') { if (S.scene !== 'map' || S.mode !== 'net') setScene('map', 'net'); setPick(v); return; }
   if (k === 'turn') { setTurn(v); return; }
   if (k === 'fr') { setFreedom(+v); return; }
-  if (k === 'n') { S.n = +v; syncUi(); return; }
+  if (k === 'ci') { S.ci = v === 'on'; S.ciT = 0; S.count = false; if (S.scene !== 'map' || S.mode !== 'net') setScene('map', 'net'); go(S.ci ? 'ci' : 'all'); syncUi(); return; }
+  if (k === 'n') { S.n = +v; S.ci = false; S.count = true; if (S.scene !== 'map' || S.mode !== 'net') setScene('map', 'net'); syncUi(); return; }
 }
 function isActive(g) {
   const i = g.indexOf(':'), k = g.slice(0, i), v = g.slice(i + 1);
   if (k === 'view') return S.view === v; if (k === 'model') return S.model === v && S.scene === 'map' && S.mode === 'net';
   if (k === 'pick') return S.pick === v; if (k === 'turn') return S.turn === v && S.scene === 'apron';
-  if (k === 'fr') return S.fr === +v && S.mode === 'rights'; if (k === 'n') return S.n === +v;
+  if (k === 'fr') return S.fr === +v && S.mode === 'rights'; if (k === 'n') return S.n === +v && S.count; if (k === 'ci') return !!S.ci === (v === 'on');
   return false;
 }
 

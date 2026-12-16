@@ -45,10 +45,15 @@ function camPose(id) {
   }
   if (S.mode === 'rights') {
     const F = FREEDOMS[S.fr - 1], ids = new Set(); F.legs.forEach(l => { ids.add(l[0]); ids.add(l[1]); });
-    const ctr = V(0, 0, 0); ids.forEach(id => ctr.add(apV(id))); ctr.multiplyScalar(1 / ids.size); ctr.x += 1.0;
-    if (id === 'low') return P(ctr.clone(), V(-7, 5, 14));
-    return P(ctr.clone().add(V(0.6, 0, 1.6)), V(0, 21, 15));
+    // Rahmen um Flughäfen und die beteiligten Staaten (Flecken), Abstand nach der Grösse
+    const bb = new T.Box3(); ids.forEach(id => bb.expandByPoint(apV(id)));
+    Object.keys(F.st).forEach(k => { const s0 = STATES[k], c = V(mx(s0[1]), 0, mz(s0[0])), r = s0[2] * 0.8; bb.expandByPoint(c.clone().addScalar(r)); bb.expandByPoint(c.clone().addScalar(-r)); });
+    const ctr = bb.getCenter(V(0, 0, 0)), sz = bb.getSize(V(0, 0, 0)), kk = clamp(Math.max(sz.x, sz.z * 1.25) / 17, 0.7, 1.7);
+    ctr.x += 0.06 * sz.x; ctr.y = 0;
+    if (id === 'low') return P(ctr.clone(), V(-7, 5, 14).multiplyScalar(kk));
+    return P(ctr.clone().add(V(0, 0, 0.08 * sz.z)), V(0, 21, 15).multiplyScalar(kk));
   }
+  if (id === 'ci') { const a = apV('ZRH'), b = apV('LIS'), c = a.clone().add(b).multiplyScalar(0.5); c.x += 2.0; c.z -= 0.6; return P(c, V(0, 14.5, 11.5)); }
   if (id === 'hub') return P(focusOf(), V(1.6, 8.5, 10.5));
   if (id === 'low') return P(V(MCX + 3, 0, MCZ - 2), V(-10, 7, 24));
   // Europa füllt das Bild: Abstand nach der Breite der Bühne, ohne den Rand der Platte (auch auf dem Handy)
@@ -83,10 +88,10 @@ document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|BUTTON|
 
 /* ---------- Modelle, Märkte, Abfertigung, Freiheiten ---------- */
 const TRIPS = { fsc: ['HAM-LIS', 'BUD-JFK', 'WAW-SIN', 'ZRH-ATH'], lcc: ['STN-GRO', 'CRL-KRK', 'BGY-STN'], lei: ['HAM-HER', 'MAN-TFS'], reg: ['LUG-LHR', 'INN-BCN', 'FDH-AMS'], frt: ['MAD-WAW', 'EMA-IST'], ally: ['WAW-VIE', 'LIS-FRA', 'MAN-JFK'] };
-function setModel(m) { if (S.model === m && NET && S.scene === 'map' && S.mode === 'net') return; if (S.model !== m || !NET) { S.model = m; if (S.pick && !TRIPS[m].includes(S.pick) && !pathOf(networkOf(m), ...S.pick.split('-'))) S.pick = ''; buildNet(m); } if (S.scene !== 'map' || S.mode !== 'net') setScene('map', 'net'); else if (S.view === 'hub') go('hub'); changed(); syncUi(); }
-function setPick(p) { S.pick = p; buildPick(); changed(); syncUi(); }
-function setTurn(m) { S.turn = m; S.ft = 0; S.play = true; if (S.scene !== 'apron') setScene('apron'); syncTime(); changed(); syncUi(); }
-function setFreedom(n) { S.fr = n; S.frT = 0; buildFreedom(n); if (S.scene !== 'map' || S.mode !== 'rights') setScene('map', 'rights'); else go(S.view === 'low' ? 'low' : 'rights'); changed(); syncUi(); }
+function setModel(m) { S.count = false; S.ci = false; if (S.model === m && NET && S.scene === 'map' && S.mode === 'net') return; if (S.model !== m || !NET) { S.model = m; if (S.pick && !TRIPS[m].includes(S.pick) && !pathOf(networkOf(m), ...S.pick.split('-'))) S.pick = ''; buildNet(m); } if (S.scene !== 'map' || S.mode !== 'net') setScene('map', 'net'); else if (S.view === 'hub') go('hub'); changed(); syncUi(); }
+function setPick(p) { S.count = false; S.ci = false; S.pick = p; buildPick(); changed(); syncUi(); }
+function setTurn(m) { S.count = false; S.ci = false; S.turn = m; S.ft = 0; S.play = true; if (S.scene !== 'apron') setScene('apron'); syncTime(); changed(); syncUi(); }
+function setFreedom(n) { S.count = false; S.ci = false; S.fr = n; S.frT = 0; buildFreedom(n); if (S.scene !== 'map' || S.mode !== 'rights') setScene('map', 'rights'); else go(S.view === 'low' ? 'low' : 'rights'); changed(); syncUi(); }
 function modelButtons(el) {
   el.innerHTML = MODEL_ORDER.map(m => `<button type="button" data-v="${m}"><i style="--c:${MODELS[m].c}"></i>${({ fsc: 'Network', lcc: 'Low cost', lei: 'Leisure', reg: 'Regional', frt: 'Cargo', ally: 'Alliance' })[m]}<small>${MODELS[m].s}</small></button>`).join('');
   el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setModel(b.dataset.v)));
@@ -95,7 +100,7 @@ modelButtons($('#modelSeg')); modelButtons($('#modelSeg2'));
 $$('#turnSeg button').forEach(b => b.addEventListener('click', () => setTurn(b.dataset.v)));
 $('#frSeg').innerHTML = FREEDOMS.map(F => `<button type="button" data-v="${F.n}"><b>${F.n}</b><small>${F.t}</small></button>`).join('');
 $$('#frSeg button').forEach(b => b.addEventListener('click', () => setFreedom(+b.dataset.v)));
-$('#nSl').addEventListener('input', e => { S.n = +e.target.value; syncUi(); });
+$('#nSl').addEventListener('input', e => { S.n = +e.target.value; S.count = S.scene === 'map' && S.mode === 'net'; syncUi(); });
 $('#parkBtn').addEventListener('change', e => { S.parked = e.target.checked; changed(); });
 $('#codeBtn').addEventListener('change', e => { S.codes = e.target.checked; changed(); });
 $('#lblBtn').addEventListener('change', e => { S.labels = e.target.checked; changed(); });
@@ -138,10 +143,10 @@ function buildInfo() {
 /* ---------- Anzeige oben rechts ---------- */
 let hudKind = '', hudCv = null;
 function updHud() {
-  const k = S.scene === 'apron' ? 'apron' : S.mode, hb = $('#hudBody');
+  const k = S.scene === 'apron' ? 'apron' : S.count && S.mode === 'net' ? 'count' : S.ci && S.mode === 'net' ? 'ci' : S.mode, hb = $('#hudBody');
   if (k !== hudKind) {
     hudKind = k;
-    hb.innerHTML = k === 'net' ? '<canvas id="hudCv" width="456" height="150"></canvas>' : k === 'apron' ? '<div class="big" id="hudBig"></div><div class="bar"><i id="hudBar"></i></div>' : '';
+    hb.innerHTML = k === 'net' ? '<canvas id="hudCv" width="456" height="150"></canvas>' : k === 'apron' || k === 'count' || k === 'ci' ? '<div class="big" id="hudBig"></div><div class="bar"><i id="hudBar"></i></div>' : '';
     hudCv = $('#hudCv');
   }
   const dot = $('#hudDot');
@@ -152,6 +157,15 @@ function updHud() {
     const hubby = !!MODELS[S.model].hub || S.model === 'ally';
     if (hudCv) drawHudBars(hudCv, hubby ? st.mov : st.air, S.t, S.model === 'ally' ? '#2f7de1' : c, hubby ? 0 : st.n);
     setOut('#hudCap', hubby ? `Take-offs and landings per hour at ${AP[st.hub] ? AP[st.hub][2] : st.hub}` : `Aircraft in the air, of ${st.n}`);
+  } else if (k === 'ci') {
+    // Lehrwerte A321neo Zürich – Lissabon (1720 km): CI 0 etwa Mach 0.76, CI 80 etwa Mach 0.80
+    dot.style.setProperty('--c', '#f08a24'); setOut('#hudT', 'Cost index, Zurich – Lisbon');
+    $('#hudBig').innerHTML = `2:20<small>CI 80</small> &nbsp;2:28<small>CI 0</small>`; const bar = $('#hudBar'); bar.style.width = clamp(((S.ciT || 0) % (9 * CI.k + 2.5)) / (9 * CI.k) * 100, 0, 100) + '%'; bar.style.setProperty('--c', '#16a34a');
+    setOut('#hudCap', 'Orange, CI 80: 8 min faster, about 4 % more fuel. Green, CI 0: least fuel.');
+  } else if (k === 'count') {
+    const n = S.n; dot.style.setProperty('--c', '#f08a24'); setOut('#hudT', n + ' cities');
+    $('#hudBig').innerHTML = `${n * (n - 1) / 2}<small>direct routes</small>`; const bar = $('#hudBar'); bar.style.width = clamp((n - 1) / (n * (n - 1) / 2) * 100, 2, 100) + '%'; bar.style.setProperty('--c', '#2f7de1');
+    setOut('#hudCap', `Orange: every city with every city. Blue: ${n - 1} routes through the hub.`);
   } else if (k === 'apron') {
     const T0 = TURN[S.turn], c = S.turn === 'lcc' ? MODELS.lcc.c : MODELS.fsc.c;
     dot.style.setProperty('--c', c); setOut('#hudT', T0.n + ' turnaround');
@@ -214,6 +228,11 @@ function tick(now) {
   if (S.scene === 'map' && S.mode === 'rights') S.frT += dt * S.k;
   FLOW.uTime.value = now / 1000;
   if (S.scene === 'map') { if (S.mode === 'net') placeFleet(S.t); else placeFreedom(S.frT); }
+  // Strecken zählen: eigenes Bild, das Netz tritt zurück
+  const cnt = S.count && S.scene === 'map' && S.mode === 'net', ci = S.ci && S.scene === 'map' && S.mode === 'net'; COUNTG.visible = cnt; CIG.visible = ci;
+  if (cnt) buildCount(S.n);
+  if (ci) { S.ciT = (S.ciT || 0) + dt * S.k; placeCI(S.ciT); }
+  if (cnt || ci) { ACS.forEach(m => { m.visible = false; }); routeMat.uniforms.uOp.value = 0.08; } else if (routeMat.uniforms.uOp.value === 0.08) buildPick();
   else placeApron(S.turn, S.ft);
   if (tw) {
     const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
@@ -240,6 +259,7 @@ function setupLesson(k) {
   const s = lessonItems[k].set || {};
   S.lesT = s.t != null ? s.t : 6 * 60;
   if (s.n) S.n = s.n;
+  S.count = !!s.count; S.ci = !!s.ci; S.ciT = 0;
   if (s.mode === 'rights') { S.fr = s.fr || 1; buildFreedom(S.fr); S.frT = 0; setScene('map', 'rights'); }
   else if (s.scene === 'apron') { S.turn = s.turn || 'lcc'; setScene('apron'); S.ft = s.ft || 0; }
   else { if (s.model && s.model !== S.model) { S.model = s.model; buildNet(s.model); } S.pick = s.pick || ''; buildPick(); setScene('map', 'net'); if (s.t != null) S.t = s.t; }
@@ -257,13 +277,14 @@ function act(g) {
   if (k === 'pick') { if (S.scene !== 'map' || S.mode !== 'net') setScene('map', 'net'); setPick(v); return; }
   if (k === 'turn') { setTurn(v); return; }
   if (k === 'fr') { setFreedom(+v); return; }
-  if (k === 'n') { S.n = +v; syncUi(); return; }
+  if (k === 'ci') { S.ci = v === 'on'; S.ciT = 0; S.count = false; if (S.scene !== 'map' || S.mode !== 'net') setScene('map', 'net'); go(S.ci ? 'ci' : 'all'); syncUi(); return; }
+  if (k === 'n') { S.n = +v; S.ci = false; S.count = true; if (S.scene !== 'map' || S.mode !== 'net') setScene('map', 'net'); syncUi(); return; }
 }
 function isActive(g) {
   const i = g.indexOf(':'), k = g.slice(0, i), v = g.slice(i + 1);
   if (k === 'view') return S.view === v; if (k === 'model') return S.model === v && S.scene === 'map' && S.mode === 'net';
   if (k === 'pick') return S.pick === v; if (k === 'turn') return S.turn === v && S.scene === 'apron';
-  if (k === 'fr') return S.fr === +v && S.mode === 'rights'; if (k === 'n') return S.n === +v;
+  if (k === 'fr') return S.fr === +v && S.mode === 'rights'; if (k === 'n') return S.n === +v && S.count; if (k === 'ci') return !!S.ci === (v === 'on');
   return false;
 }
 
