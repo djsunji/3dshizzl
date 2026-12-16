@@ -1,13 +1,13 @@
-// Das Flugzeug: Dejans Boeing 777-9 aus b777-9/ (beim Bauen ausgeschnitten, siehe b777-9/src/b777-auszug.js), Lackierung «Horizont».
+// Das Flugzeug: Dejans Boeing 777-9 aus b777-9/ (beim Bauen ausgeschnitten, siehe gemeinsam/flugzeug-auszug.js), Lackierung «Horizont».
 // Hier nur angepasst: Achsen wie im übrigen Modell (x nach vorn, y nach oben, z nach rechts), Ursprung etwa im Schwerpunkt,
 // Fahrwerk unter 3000 ft ausgefahren, eine sanfte Umgebung für die Spiegelungen im Lack, Fans drehen (ein ausgefallenes Triebwerk dreht
 // langsam im Fahrtwind mit), Positions-, Blitz- und Drehlichter.
 // edto/src/js/30-flugzeug.js (die frühere 777-300ER) wird hier nicht mehr gebaut; wirbelschleppen/ übernimmt es beim Bauen.
 const TWIN = (() => {
-  const B = window.makeB777_9(T, renderer, { srgb: false });
+  const B = window.makeB7779(T, renderer, { srgb: false });
   const XC = 36; // Schwerpunkt etwa 36 m hinter der Nase
-  const root = new T.Group(), body = B.root; root.add(body);
-  body.rotation.y = Math.PI; body.position.x = XC; // Nase nach +x; die Drehung um y spiegelt auch z, rechts bleibt rechts
+  const root = new T.Group(), body = B.ROOT; root.add(body);
+  body.position.x = XC; // B.ROOT: Nase nach +x, Radomspitze bei x = 0; so liegt der Schwerpunkt im Ursprung
   B.poseGear(0);
   body.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
 

@@ -957,15 +957,17 @@ window.Rahmen = (function () {
 <script>
 (function () {
 "use strict";
-/* Boeing 777-9 aus b777-9/src/js (beim Bauen ausgeschnitten, siehe b777-9/src/b777-auszug.js) */
-window.makeB777_9 = function (THREE, renderer, opts) {
+/* Boeing 777-9 (777X): Aussenmodell aus b777-9/src/js (beim Bauen ausgeschnitten, siehe gemeinsam/flugzeug-auszug.js) */
+window.makeB7779 = function (THREE, renderer, opts) {
 'use strict';
 opts = opts || {};
 const T = THREE, PI = Math.PI, TAU = PI * 2, D2R = PI / 180;
 const LOW = opts.low != null ? !!opts.low : !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches), DPR = Math.min(window.devicePixelRatio || 1, 2), MAXANI = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-let shadowDirty = false, dirty = false;
 const SRGB_FN = opts.srgb === false ? 'clone' : 'convertSRGBToLinear', TEXENC = opts.srgb === false ? T.LinearEncoding : T.sRGBEncoding;
+const nf = (v, d) => v.toFixed(d || 0).replace('.', ',');
+let shadowDirty = false, dirty = false;
 const root = new T.Group(), scene = root;
+
 /* ---------- Mathe ---------- */
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -2053,7 +2055,18 @@ c = comp({
   c.add(merge([g.clone().translate(0, 0, ZE), g.clone().translate(0, 0, -ZE)]), c.m(0xe6e9ec, paint()), null, 'Pylon');
 })();
 
-return { root, ENG, poseGear, comps, byId, LEN, GEARX };
+if (typeof poseGear === 'function') poseGear(0);
+
+root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; } });
+const ROOT = new T.Group(); root.rotation.y = PI; ROOT.add(root);
+return {
+  ROOT, root, comps, byId, ENG: typeof ENG !== 'undefined' ? ENG : [], name: "Boeing 777-9 (777X)", len: typeof LOA !== 'undefined' ? LOA : typeof LEN !== 'undefined' ? LEN : null,
+  poseGear: typeof poseGear === 'function' ? poseGear : null,
+  spin(a) {
+    if (typeof ENG !== 'undefined') ENG.forEach(E => (E.SPIN || []).forEach(o => { o.g.rotation.x = -(o.spool === 1 ? a : a * 2.3); }));
+    if (typeof ANIM !== 'undefined' && ANIM.props) ANIM.props.forEach(p => { p.hub.rotation.x = -a * 0.5; });
+  },
+};
 };
 /* ---- 05-rechnen.js ---- */
 // Rechnungen (auch mit node prüfbar): Grosskreis, Wind, die Strecke Zürich–New York, Ausweichflughäfen, EDTO-Bereich
@@ -2540,16 +2553,16 @@ function isDark() { const t = document.documentElement.getAttribute('data-theme'
 function applyTheme() { TH = THEME[isDark() ? 'dark' : 'light']; dirty = true; }
 
 /* ---- 31-b777.js ---- */
-// Das Flugzeug: Dejans Boeing 777-9 aus b777-9/ (beim Bauen ausgeschnitten, siehe b777-9/src/b777-auszug.js), Lackierung «Horizont».
+// Das Flugzeug: Dejans Boeing 777-9 aus b777-9/ (beim Bauen ausgeschnitten, siehe gemeinsam/flugzeug-auszug.js), Lackierung «Horizont».
 // Hier nur angepasst: Achsen wie im übrigen Modell (x nach vorn, y nach oben, z nach rechts), Ursprung etwa im Schwerpunkt,
 // Fahrwerk unter 3000 ft ausgefahren, eine sanfte Umgebung für die Spiegelungen im Lack, Fans drehen (ein ausgefallenes Triebwerk dreht
 // langsam im Fahrtwind mit), Positions-, Blitz- und Drehlichter.
 // edto/src/js/30-flugzeug.js (die frühere 777-300ER) wird hier nicht mehr gebaut; wirbelschleppen/ übernimmt es beim Bauen.
 const TWIN = (() => {
-  const B = window.makeB777_9(T, renderer, { srgb: false });
+  const B = window.makeB7779(T, renderer, { srgb: false });
   const XC = 36; // Schwerpunkt etwa 36 m hinter der Nase
-  const root = new T.Group(), body = B.root; root.add(body);
-  body.rotation.y = Math.PI; body.position.x = XC; // Nase nach +x; die Drehung um y spiegelt auch z, rechts bleibt rechts
+  const root = new T.Group(), body = B.ROOT; root.add(body);
+  body.position.x = XC; // B.ROOT: Nase nach +x, Radomspitze bei x = 0; so liegt der Schwerpunkt im Ursprung
   B.poseGear(0);
   body.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
 
