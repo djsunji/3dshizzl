@@ -5705,7 +5705,7 @@ const LESSONS = [
     set: { mode: 'shock', sM: 0.84, aoa: 4.3, foil: 'conv', view: 'wing', press: false },
     b: `<p>The pressure jumps up across the shock. For the slow air in the boundary layer this is a severe adverse pressure gradient.</p>
 <ul><li>A strong shock (here from about M 1.3 ahead of it) makes the boundary layer <b>separate behind it</b>: red particles, turbulent wake.</li><li>The unsteady wake shakes the airframe: <b>high-speed (Mach) buffet</b>.</li><li>The lift coefficient drops: <b>shock stall</b>.</li><li>The oscillating shock can also cause <b>control buzz</b> on an aileron or elevator.</li></ul>`,
-    acts: [['sM:0.78', 'Weak shock'], ['sM:0.84', 'Separated'], ['vg:1', 'Add vortex generators'], ['vg:0', 'Remove them']],
+    acts: [['sM:0.74', 'Weak shock'], ['sM:0.84', 'Separated'], ['vg:1', 'Add vortex generators'], ['vg:0', 'Remove them']],
     x: 'Shock-induced separation causes high-speed buffet and shock stall (CL falls). Vortex generators do not raise Mcrit; they re-energise the boundary layer so it survives the shock.',
     q: { q: 'What do vortex generators on the upper surface of a transonic wing do?', a: ['They delay shock-induced separation', 'They raise the critical Mach number', 'They prevent the shock wave from forming', 'They move the shock wave forward'], c: 0, why: 'They mix fast outer air into the boundary layer. The shock still forms, but the boundary layer can withstand the pressure jump: less buffet, controls stay effective.' } },
   { t: 'Mach tuck and the Mach trimmer', s: 'The nose wants to go down',
@@ -5766,7 +5766,7 @@ const LESSONS = [
     set: { mode: 'buffet', bM: 0.78, bft: 39000, mass: 62, bank: 0, cg: 25, view: 'all' },
     b: `<p>Operators keep a margin of <b>0.3 g</b> to buffet onset: enough for a moderate gust or a level turn at about 40° bank (n = 1 ÷ cos 40° ≈ 1.3). The dotted curve is the 1.3 g boundary.</p>
 <ul><li>The <b>1.3 g buffet margin altitude</b> is the highest level at which 1.3 g is available. It rises as fuel is burnt.</li><li><b>MMO</b> (here 0.82) is set below the Mach number of buffet in 1 g flight, to leave a margin for gusts and upsets. Beyond it: light buffet first, growing heavier, possibly Mach tuck.</li><li>VMO protects the structure lower down (flutter, loads); MMO protects against compressibility effects high up.</li></ul>`,
-    acts: [['bank:40', 'Bank 40° (1.3 g)'], ['bank:0', 'Wings level'], ['bft:39000', 'FL 390'], ['bft:35000', 'FL 350']],
+    acts: [['bank:40', 'Bank 40° (1.3 g)'], ['bank:0', 'Wings level'], ['bft:35000', 'FL 350'], ['bft:39000', 'FL 390']],
     x: '1.3 g buffet margin: 0.3 g to buffet onset, covers a 40° bank turn or a moderate gust. MMO lies below the 1 g Mach buffet; above it compressibility effects.',
     q: { q: 'An aircraft must have a 1.3 g buffet margin. Which bank angle in a level turn uses up this margin?', a: ['About 40°', 'About 30°', 'About 50°', 'About 60°'], c: 0, why: 'In a level turn n = 1 / cos φ. 1 / cos 40° ≈ 1.31.' } },
 ];
@@ -5787,6 +5787,7 @@ function setupLesson(k) {
   if (s.mode === 'shock') { S.press = true; S.vg = false; S.trim = true; }
   if (s.mode === 'sweep') S.lowspd = false;
   if (s.mode === 'buffet') S.gust = -1;
+  if (s.mode === 'mach' && s.dT === undefined) S.dT = 0;   // ISA, wenn die Lektion nichts anderes sagt (sonst blieb ISA +15 aus Lektion 2 stehen)
   for (const n of LES_KEYS) if (s[n] !== undefined) S[n] = s[n];
   setMode(s.mode, s.view || 'all');
   if (s.tab) Rahmen.show(s.tab);
