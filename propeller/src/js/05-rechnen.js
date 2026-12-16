@@ -167,7 +167,7 @@ function tpRun(id) {
 const FX = { T: 30 };
 function fxState(t) {
   const kt = Math.min(75, 55 * sm01(t, 2, 16) + 20 * sm01(t, 16, 22)), rot = sm01(t, 15.5, 18), pitch = 3.5 + 7 * rot - 1.5 * sm01(t, 24, 28);
-  const aoa = 1.5 + 10 * rot - 2 * sm01(t, 22, 28), thr = sm01(t, 1, 2.5), dPitch = (sm01(t, 15.6, 18.1) - sm01(t, 15.4, 17.9)) * 7 / 0.2;
+  const aoa = 1.5 + 10 * rot - 2 * sm01(t, 22, 28), thr = sm01(t, 1, 2.5), dPitch = (sm01(t, 15.6, 18.1) - sm01(t, 15.8, 18.3)) * 7 / 0.2;   // Nickrate in °/s (positiv: Nase hoch); rot = sm01(t, 15.5, 18)
   // Höhe in ft: nach dem Abheben weich in ein Steigen mit gut 700 ft/min (C172, 75 kt)
   const alt = t > 18 ? 11.7 * ((t - 18) - 2 * (1 - Math.exp(-(t - 18) / 2))) : 0;
   return { kt, pitch, aoa, thr, dPitch, alt, air: t > 18, rot };

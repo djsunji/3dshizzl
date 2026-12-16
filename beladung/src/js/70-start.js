@@ -19,7 +19,7 @@ function camPose(id) {
   const f = Math.max(phone() ? 1.3 : 1, 1.2 / Math.max(0.5, camera.aspect)), far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
   const up = V(0, ACF.position.y, 0);
   const W = (X, y, z) => P(X, y, z).add(up);
-  if (id === 'side') return far(W(22, 3.2, 0), W(22, 4.8, -45));
+  if (id === 'side') return far(W(22, 7, 0), W(22, 9, -75)); // ganzes Flugzeug mit Nase (Datum) im Bild, unter der Wertekarte
   if (id === 'cabin') return far(W(22, 3.6, 0), W(23.5, 26, -13));
   if (id === 'holds') return far(W(20.5, 2.8, 0), W(20.5, 4.0, -40));
   if (id === 'fuel') return far(W(20.5, 2.4, -4.5), W(33, 21, -13)); // von hinten oben, damit das Triebwerk den Tank an der Flügelwurzel nicht verdeckt // von oben auf den linken Flügeltank

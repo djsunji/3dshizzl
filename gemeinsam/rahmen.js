@@ -13,6 +13,7 @@ window.Rahmen = (function () {
       var side = document.querySelector('.ar-side'); if (side) window.scrollTo({ top: Math.max(0, side.offsetTop - document.querySelector('.ar-head').offsetHeight - document.querySelector('.ar-stage').offsetHeight), behavior: 'smooth' });
     }
     lesTab(name);
+    if (LS && LS.away) LS.away(name);
     if (opts.onTab) opts.onTab(name);
   }
   function setMenu(on) {
@@ -190,6 +191,8 @@ window.Rahmen = (function () {
       var kids = Array.prototype.slice.call(d.children), lead = [];
       if (l.w) lead = [l.w];
       else while (kids.length && kids[0].tagName === 'P') lead.push(kids.shift().outerHTML);
+      // endet der letzte Absatz mit «:», gehört die Liste danach auch zu Watch (sonst steht dort ein Satz ohne Ende)
+      if (!l.w && lead.length && kids.length && /^(UL|OL)$/.test(kids[0].tagName) && /:\s*<\/p>$/.test(lead[lead.length - 1])) lead.push(kids.shift().outerHTML);
       var rest = kids.map(function (e) { return e.outerHTML; }).join('');
       if (!lead.length) { lead = [rest]; rest = ''; }
       var out = [], acts = (l.acts || []);
@@ -226,6 +229,40 @@ window.Rahmen = (function () {
       host.querySelectorAll('[data-g]').forEach(function (b) { b.addEventListener('click', function () { open[+b.dataset.g] = true; list(); }); });
       if (o.after) o.after(-1, null);
     }
+    function nextLbl() { return step < steps.length - 1 ? 'Next: ' + steps[step + 1].n + ' ›' : cur + 1 < items.length ? 'Next lesson ›' : 'Finish ✓'; }
+    function doNext() {
+      if (step < steps.length - 1) { step++; render(); return; }
+      st.done[id(cur)] = 1; st.cur = null; save();
+      if (cur + 1 < items.length) go(cur + 1, 0); else list();
+    }
+    // Der Weiter-Knopf ist immer da (Dejan 16.12.2026): in den anderen Reitern liegt unten im Panel eine Leiste mit der laufenden
+    // Lektion und «Next» (springt zurück in die Lektion und geht einen Schritt weiter), ohne offene Lektion «Continue» zur nächsten
+    // offenen Lektion. Am Handy liegt sie über der Reiterleiste. Nur «Hide menu» blendet sie aus, wie das ganze Menü.
+    var away = document.createElement('div');
+    away.className = 'rl-away'; away.hidden = true; (host.closest('.ar-side') || document.body).appendChild(away);
+    function resumeAt() {
+      var c = st.cur ? items.findIndex(function (l, k) { return id(k) === st.cur.id; }) : -1;
+      if (c >= 0 && !isDone(c)) return [c, Math.min(st.cur.step || 0, stepsOf(items[c]).length - 1), 'Continue'];
+      var nx = items.findIndex(function (_, k) { return !isDone(k); });
+      return nx >= 0 ? [nx, 0, cnt(items.map(function (_, k) { return k; })) ? 'Next lesson' : 'Start here'] : null;
+    }
+    function awayBar(name) {
+      var on = name !== LS.tab;
+      body.classList.toggle('rl-away-on', on); away.hidden = !on;
+      if (!on) return;
+      var r = cur < 0 ? resumeAt() : null, h;
+      if (cur >= 0) h = '<button type="button" class="rl-aw-l" data-aw="back"><small>‹ Lesson ' + (cur + 1) + ' · Step ' + (step + 1) + ' of ' + steps.length + '</small><b>' + items[cur].t + '</b></button><button type="button" class="rl-btn p" data-aw="next">' + nextLbl() + '</button>';
+      else if (r) h = '<button type="button" class="rl-aw-l" data-aw="go"><small>' + r[2] + '</small><b>' + (r[0] + 1) + ' · ' + items[r[0]].t + '</b></button><button type="button" class="rl-btn p" data-aw="go">' + (r[2] === 'Continue' ? 'Continue ›' : 'Start ›') + '</button>';
+      else h = '<span class="rl-aw-l"><small>Lessons</small><b>All ' + items.length + ' done</b></span><button type="button" class="rl-btn p" data-aw="back">Lessons ›</button>';
+      away.innerHTML = h;
+      away.querySelectorAll('[data-aw]').forEach(function (b) { b.addEventListener('click', function () {
+        var a = b.dataset.aw;
+        show(LS.tab, false);
+        if (a === 'next' && cur >= 0) doNext();
+        else if (a === 'go' && r) go(r[0], r[1]);
+        else if (cur >= 0) render(true);
+      }); });
+    }
     function go(k, s) {
       cur = k; steps = stepsOf(items[k]); step = Math.max(0, Math.min(s || 0, steps.length - 1));
       sel = {}; var set0 = items[k].set || {}; for (var sk in set0) sel[sk] = String(set0[sk]);
@@ -257,17 +294,12 @@ window.Rahmen = (function () {
         h += '<div class="rl-q"><p>' + S.q.q + '</p>' + ord.map(function (j, i) { return '<button type="button" data-j="' + j + '"><span class="oc">' + 'ABCDEF'[i] + '</span><span>' + S.q.a[j] + '</span></button>'; }).join('') + '<div class="rl-why" hidden></div></div>';
       }
       h += '</div></div>';
-      var last = step === steps.length - 1, nextL = cur + 1 < items.length;
       h += '<div class="rl-foot"><button type="button" class="rl-btn" data-x="back"' + (step === 0 ? ' disabled' : '') + '>‹ Back</button><span class="mid">Step ' + (step + 1) + ' of ' + steps.length + '</span>' +
-        '<button type="button" class="rl-btn p" data-x="next">' + (last ? (nextL ? 'Next lesson ›' : 'Finish ✓') : 'Next: ' + steps[step + 1].n + ' ›') + '</button></div>';
+        '<button type="button" class="rl-btn p" data-x="next">' + nextLbl() + '</button></div>';
       host.innerHTML = h;
       host.querySelector('[data-x=list]').addEventListener('click', list);
       host.querySelector('[data-x=back]').addEventListener('click', function () { if (step > 0) { step--; render(); } });
-      host.querySelector('[data-x=next]').addEventListener('click', function () {
-        if (!last) { step++; render(); return; }
-        st.done[id(cur)] = 1; st.cur = null; save();
-        if (nextL) go(cur + 1, 0); else list();
-      });
+      host.querySelector('[data-x=next]').addEventListener('click', doNext);
       host.querySelectorAll('.rl-steps [data-st]').forEach(function (b) { b.addEventListener('click', function () { step = +b.dataset.st; render(); }); });
       host.querySelectorAll('.rl-acts [data-go]').forEach(function (b) { b.addEventListener('click', function () {
         var c = b.dataset.go; o.act(c);
@@ -315,10 +347,12 @@ window.Rahmen = (function () {
       });
     }
     LS = { tab: panel ? panel.dataset.panel : 'lessons', clearMarks: clearMarks };
+    LS.away = awayBar;
     var act = document.querySelector('.ar-tab[aria-selected=true]');
     body.classList.toggle('rl-tab', !act || act.dataset.tab === LS.tab);
     window.addEventListener('resize', function () { if (cur >= 0) fitFoot(host); if (cur >= 0 && mk.length) marks(cur); });
     list();
+    awayBar(act ? act.dataset.tab : LS.tab);
     return { open: go, list: list, refresh: syncActs, get current() { return cur; } };
   }
   return { init: init, show: show, setMenu: setMenu, setFull: setFull, lessons: lessons, fitFoot: fitFoot };

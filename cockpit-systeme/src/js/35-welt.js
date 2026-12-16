@@ -33,12 +33,16 @@ const CLOUDS = (function () {
     const base = (6600 + rn() * 1400) * FTM, size = 500 + rn() * 900, n = 6 + Math.floor(rn() * 6);
     for (let k = 0; k < n; k++) { const a = rn() * TAU, r = rn() * size * 1.2; list.push([E + Math.cos(a) * r, base + size * (0.15 + rn() * 0.55), -N + Math.sin(a) * r, size * (0.45 + rn() * 0.5)]); }
   }
-  const geo = new T.IcosahedronGeometry(1, 2);
-  const mat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, emissive: lin('#8da4bf'), emissiveIntensity: 0.35 });
-  const im = new T.InstancedMesh(geo, mat, list.length), m4 = new T.Matrix4(), q = new T.Quaternion();
-  list.forEach(([x, y, z, s], i) => { m4.compose(V(x, y, z), q, V(s * 1.25, s * 0.62, s * 1.1)); im.setMatrixAt(i, m4); });
-  im.frustumCulled = false; WORLD.add(im);
-  return im;
+  // weiche Bäusche statt Kugeln (Dejan 16.12.2026): jeder Buckel aus drei Bäuschen, oben heller
+  const puffs = [];
+  list.forEach(([x, y, z, s]) => {
+    const l = 0.55 + 0.45 * Math.min(1, (y - 6600 * FTM) / 900);
+    puffs.push([x, y, z, s * 1.05, l]);
+    for (let k = 0; k < 2; k++) { const a = rn() * TAU; puffs.push([x + Math.cos(a) * s * 0.7, y - s * 0.12, z + Math.sin(a) * s * 0.6, s * 0.75, l * 0.85]); }
+  });
+  const W = makePuffWolken(T, { top: '#ffffff', bottom: '#97a7bd', fogColor: '#c4d5e8', fogDensity: 1.1e-5 });
+  W.set(puffs); W.mesh.userData.puffs = W; WORLD.add(W.mesh);
+  return W.mesh;
 })();
 
 /* ---------- Boden: Karte mit Feldern, Wald, See, Dörfern ---------- */
