@@ -9,7 +9,7 @@ Interaktive 3D-Modelle, die direkt im Browser laufen. Sie sind Schulungsunterlag
 Alle Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 11.12.2026) und sind auf Englisch:
 
 - Kopfzeile wie die App ATPLReady: Marke, Titel des Modells (ohne «3D»), Fach der EASA-Prüfung, Knöpfe «Hide menu» (Taste M) und «Full screen» (Taste F)
-- Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (beim Triebwerk und bei der Cessna 172 zusätzlich Run; beim Luftraum Airspace und Fly, beim Flugprofil Flight und Fuel, bei GNSS Sky und Systems, beim Radar Ground und Weather, bei TCAS und Geländewarnung TCAS und Terrain statt Parts, bei den Fluginstrumenten Pitot-static, Gyros und Compass, bei der Druckkabine Pressure, Decompression, Oxygen und Hypoxia)
+- Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (beim Triebwerk und bei der Cessna 172 zusätzlich Run; beim Luftraum Airspace und Fly, beim Flugprofil Flight und Fuel, bei GNSS Sky und Systems, bei der Funkausbreitung HF, VHF und Data link, beim Radar Ground und Weather, bei TCAS und Geländewarnung TCAS und Terrain statt Parts, bei den Fluginstrumenten Pitot-static, Gyros und Compass, bei der Druckkabine Pressure, Decompression, Oxygen und Hypoxia)
 - Am Handy: 3D-Bild oben, Inhalt darunter, Reiter unten fest
 - Farben und Schrift (Inter) wie die App, hell oder dunkel nach Einstellung des Geräts
 - Lektionen «Schritt für Schritt» (gewählt von Dejan am 14.12.2026): Liste mit Fortschritt, Häkchen und «Continue»; jede Lektion in Schritten Watch · Try it · Exam tip · Question, «‹ Back» und «Next» fest unten (am Handy während der Lektion anstelle der Reiter), Marken auf der Zeitleiste für die Zeitsprünge der Lektion, die gewählte Einstellung in «Try it» mit Haken. Baustein `Rahmen.lessons()` in `gemeinsam/rahmen.js` (Beschreibung dort). Die Wetter-Apps behalten ihre Schritte und das Quiz, im selben Aussehen. Der Fortschritt bleibt im Browser (localStorage `ar-lessons:<modell>`).
@@ -17,7 +17,7 @@ Alle Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 1
 
 Der Rahmen liegt in `gemeinsam/` (`rahmen.css`, `rahmen.js`, Vorlage der Kopfzeile in `kopf.html`) und wird beim Bauen in jede Seite eingesetzt.
 
-Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes», das Flugprofil (12.12.2026) «Flight Profile: Climb, Cruise & Descent», die Satellitennavigation (13.12.2026) «Satellite Navigation: GNSS, DOP & RAIM», das Radar (13.12.2026) «Primary, Secondary & Weather Radar», TCAS und Geländewarnung (13.12.2026) «Collision Avoidance: TCAS & Terrain Warning» (am Handy kurz «TCAS & Terrain Warning», damit die beiden Fächer daneben Platz haben), die Fluginstrumente (13.12.2026) «Flight Instruments: Pitot-Static, Gyros & Compass» (am Handy «Pitot-Static, Gyros & Compass»), die Druckkabine (13.12.2026) «Pressurisation, Oxygen & Hypoxia», der Hochgeschwindigkeitsflug (13.12.2026) «High-Speed Flight: Mach, Shock Waves & Swept Wings» (am Handy «Mach, Shock Waves & Swept Wings»). Die Wetter-Apps (15.12.2026) heissen «Foehn over the Alps», «Bise», «Mistral & Tramontane», «Bora», «Scirocco», «Hurricanes, Typhoons & Cyclones» (auf breiten Bildschirmen mit «Tropical Revolving Storms:» davor), «Monsoon, ITCZ & Trade Winds», «Supercells & Tornadoes» (breit mit «Severe Thunderstorms:» davor) und «Polar Lows & Arctic Outbreaks»; die Grundlagen behalten «Pressure Systems, Fronts & Weather Hazards». Am Handy dürfen Titel zwei Zeilen haben.
+Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes», das Flugprofil (12.12.2026) «Flight Profile: Climb, Cruise & Descent», die Satellitennavigation (13.12.2026) «Satellite Navigation: GNSS, DOP & RAIM», das Radar (13.12.2026) «Primary, Secondary & Weather Radar», die Funkausbreitung (15.12.2026) «Radio Propagation: HF, VHF & SATCOM», TCAS und Geländewarnung (13.12.2026) «Collision Avoidance: TCAS & Terrain Warning» (am Handy kurz «TCAS & Terrain Warning», damit die beiden Fächer daneben Platz haben), die Fluginstrumente (13.12.2026) «Flight Instruments: Pitot-Static, Gyros & Compass» (am Handy «Pitot-Static, Gyros & Compass»), die Druckkabine (13.12.2026) «Pressurisation, Oxygen & Hypoxia», der Hochgeschwindigkeitsflug (13.12.2026) «High-Speed Flight: Mach, Shock Waves & Swept Wings» (am Handy «Mach, Shock Waves & Swept Wings»). Die Wetter-Apps (15.12.2026) heissen «Foehn over the Alps», «Bise», «Mistral & Tramontane», «Bora», «Scirocco», «Hurricanes, Typhoons & Cyclones» (auf breiten Bildschirmen mit «Tropical Revolving Storms:» davor), «Monsoon, ITCZ & Trade Winds», «Supercells & Tornadoes» (breit mit «Severe Thunderstorms:» davor) und «Polar Lows & Arctic Outbreaks»; die Grundlagen behalten «Pressure Systems, Fronts & Weather Hazards». Am Handy dürfen Titel zwei Zeilen haben.
 
 ## CFM LEAP-1A, Triebwerk im Schnitt
 
@@ -1040,6 +1040,33 @@ Das Skript übernimmt beim Bauen `startstrecken/src/js/20-szene.js` (Gelände f�
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Wirbel nach dem Lehrbuch: elliptische Auftriebsverteilung (Abstand π/4 · Spannweite, Zirkulation m · g ÷ (ρ · V · b₀)), jedes Stück der Spur bewegt sich für sich (zwei Wirbel mit Spiegelwirbeln, Wind, Zerfall nach einer Lebensdauer von 5, 3 oder 2 Bezugszeiten je nach Luft). Rollmoment aus der Streifenmethode, Steuerung und Trägheit typische Werte. Microburst nach Oseguera und Bowles (NASA TM-100632), Flug als Massenpunkt mit typischen, gerundeten Werten des A321neo, keine Herstellerdaten. Mindestabstände nach ICAO Doc 4444 und RECAT-EU (EUROCONTROL, Abflug in Sekunden). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Funkausbreitung: HF, VHF und SATCOM (Radio Propagation)
+
+`funk/` (Seitentitel «Radio Propagation: HF, VHF & SATCOM», auf Englisch) zeigt, wie Funkwellen über den Nordatlantik kommen, für die Fächer 062 Radio Navigation und 090 Communications (Dejan, 15.12.2026). Reiter Lessons · HF · VHF · Data link · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/funk](https://djsunji.github.io/3dshizzl/funk/)
+
+- Ansicht HF: eine senkrechte Wand auf dem Grosskreis von Shanwick Radio (Ballygreen, Irland) Richtung New York, darin die Schichten D, E, F1 und F2 als leuchtende Bänder. Tag und Nacht gleiten: D verschwindet, E wird schwach, F1 und F2 werden eine höhere F-Schicht. Strahlen der Raumwelle im Fächer (alle 6°) mit laufenden Strichen, gespiegelt an der scheinbaren Höhe auf der runden Erde; der steilste Strahl, der zurückkommt (weiss), bestimmt die Sprungdistanz. Bodenwelle (grün, über See oder Land), tote Zone (rot), in der D-Schicht geschluckte Strahlen (rot) und entweichende (grau). Frequenz von 200 kHz bis 30 MHz, Flugzeug auf dem Track mit Empfang, MUF und LUF
+- Ansicht Globe: die Ionosphäre um die ganze Erde, auf der Tagseite dicht, auf der Nachtseite dünn
+- Ansicht VHF: Sichtlinie zwischen der Station an der irischen Küste und dem Flugzeug über der 4/3-Erde (daher 1,23 × √h), Funkhorizont jeder Antenne, Reichweite in Flughöhe als Ring. Höhen in dieser Ansicht 15-fach, damit man die Wölbung der Erde sieht
+- Ansicht SATCOM: geostationärer Satellit (bei 15° W, zur Veranschaulichung) mit Rand der Abdeckung, Iridium mit 66 Satelliten in 6 polaren Bahnen, Wege der Nachrichten Flugzeug – Satellit – Bodenstation – Shanwick OAC (Prestwick) oder Gander. Reiter Data link: CPDLC mit Logon EGGX/CZQX, Steigflug-Anfrage, ADS-C-Meldung und Übergabe bei 30° W
+- 16 Lektionen in fünf Gruppen (Funkwellen, Ionosphäre, HF, VHF, über dem Ozean), je mit «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `funk/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Schichten, Strahlen, Sprungdistanz, tote Zone, MUF/LUF, Bodenwelle und VHF-Sicht, auch mit `node` prüfbar; `10-basis.js` Orte und der Schnitt; `20-szene.js` Erde und Weltraum wie in `gnss/`; `30-objekte.js` Wand, Strahlen, Stationen, Flugzeug, VHF, Satelliten; `40-rechnen.js`; `50-anzeige.js` Beschriftungen, Anzeigen, CPDLC; `60-lektionen.js`; `70-start.js` Kameras und Bedienung).
+
+```sh
+node funk/src/build.js
+node funk/src/pruefen.js
+```
+
+Die Erdbilder kommen zur Laufzeit aus `navigationsglobus/earth.webp` und `gnss/earth-night.webp`, `gnss/earth-water.webp`. `pruefen.js` prüft den Rechenkern und die Fälle, die die Lektionen versprechen (zum Beispiel: 13,3 MHz nachts, Flugzeug auf 500 NM in der toten Zone, auf 5,6 MHz wieder Empfang).
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Strahlen an der scheinbaren Höhe gespiegelt (Sekantengesetz), Lehrbuchwerte für einen Wintertag bei mittlerer Sonnenaktivität (E 2,6 MHz, F1 4 MHz, F2 9 MHz auf 300 km am Tag, F 5 MHz auf 350 km in der Nacht). Dämpfung in der D-Schicht und Reichweite der Bodenwelle sind einfache Lehrformeln, keine Vorhersage. Höhen von Schichten, Strahlen und Flugzeug 3-fach gestreckt (VHF 15-fach), Satelliten in wahrer Höhe. Erdbilder NASA Blue Marble und Black Marble. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Staffelung im Reiseflug und Nordatlantik (En-route Separation)
 
