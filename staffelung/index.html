@@ -4430,82 +4430,146 @@ const STATION = (() => {
   };
 })();
 
-// Gewitterzelle (Cumulonimbus): Turm aus weichen Ballen, blumenkohlartige Kuppen, Amboss nach Süden (vom eigenen Umweg weg), dunkle Basis,
-// Blitze leuchten im Innern auf. Ballen mit eigenem Shader: beuliger Rand, oben hell, unten blaugrau.
+// Gewitterzelle (Cumulonimbus) als Volumenwolke: Strahl durch einen Kasten, Dichte aus Form (Turm, Kuppen, Amboss,
+// überschiessender Gipfel) mal 3D-Rauschen (Worley + Wertrauschen, 64³ Textur). Licht: kurzer Marsch zur Sonne (Beer),
+// Himmelslicht nach Höhe. Schreibt die Tiefe der ersten dichten Stelle, damit Flugzeuge davor sichtbar bleiben.
+// Blitze leuchten im Innern auf. Alles in km relativ zur Zelle (y = 0 auf FL350, Meereshöhe bei −10,668 km).
 const CELL = (() => {
-  let sd = 21; const rnd = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; }, rr = (a, b) => a + (b - a) * rnd();
-  const R0 = 6 * NM, yb = YD - 400, yt = Y(41000), P = [];   // [x, y, z, rx, ry, rz, shade]
-  // Turm: Schichten mit Ballen auf der Hülle und einigen innen; Radius wird nach oben etwas schmaler, Kuppen sind beulig
-  const lay = 9;
-  for (let i = 0; i <= lay; i++) {
-    const u = i / lay, y = yb + (yt - yb) * u, R = R0 * (1 - 0.22 * u) * (1 + 0.08 * Math.sin(u * 9));
-    const n = Math.round(22 + 16 * (1 - u));
-    for (let k = 0; k < n; k++) {
-      const a = k / n * TAU + rr(-0.15, 0.15), q = R * (k % 4 === 0 ? rr(0.2, 0.7) : rr(0.82, 1.02)), pr = rr(2300, 3600) * (1 - 0.2 * u);
-      P.push([Math.cos(a) * q, y + rr(-500, 500), Math.sin(a) * q * 0.92, pr, pr * rr(0.85, 1), pr, 0.15 + 0.7 * u]);
-    }
+  const g = group(WORLD); g.visible = false;
+  const N3 = 64;
+  // kachelbares Rauschen: Worley (umgekehrt = Blumenkohl) in drei Oktaven plus Wertrauschen
+  function noiseTex() {
+    let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
+    const out = new Float32Array(N3 * N3 * N3);
+    const worley = (c, w) => {
+      const pts = new Float32Array(c * c * c * 3); for (let i = 0; i < pts.length; i++) pts[i] = rnd();
+      const s = c / N3;
+      for (let z = 0; z < N3; z++) for (let y = 0; y < N3; y++) for (let x = 0; x < N3; x++) {
+        const fx = (x + 0.5) * s, fy = (y + 0.5) * s, fz = (z + 0.5) * s, ix = Math.floor(fx), iy = Math.floor(fy), iz = Math.floor(fz);
+        let m = 9;
+        for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const cx = ix + dx, cy = iy + dy, cz = iz + dz, k = ((((cz % c) + c) % c) * c * c + (((cy % c) + c) % c) * c + (((cx % c) + c) % c)) * 3;
+          const px = cx + pts[k] - fx, py = cy + pts[k + 1] - fy, pz = cz + pts[k + 2] - fz, d = px * px + py * py + pz * pz;
+          if (d < m) m = d;
+        }
+        out[(z * N3 + y) * N3 + x] += w * (1 - Math.min(1, Math.sqrt(m) * 1.1));
+      }
+    };
+    const value = (c, w) => {
+      const L = new Float32Array(c * c * c); for (let i = 0; i < L.length; i++) L[i] = rnd();
+      const at = (x, y, z) => L[(((z % c) + c) % c) * c * c + (((y % c) + c) % c) * c + (((x % c) + c) % c)], sm = u => u * u * (3 - 2 * u);
+      for (let z = 0; z < N3; z++) for (let y = 0; y < N3; y++) for (let x = 0; x < N3; x++) {
+        const fx = x * c / N3, fy = y * c / N3, fz = z * c / N3, ix = Math.floor(fx), iy = Math.floor(fy), iz = Math.floor(fz), u = sm(fx - ix), v = sm(fy - iy), t = sm(fz - iz);
+        const a = at(ix, iy, iz) + (at(ix + 1, iy, iz) - at(ix, iy, iz)) * u, b = at(ix, iy + 1, iz) + (at(ix + 1, iy + 1, iz) - at(ix, iy + 1, iz)) * u;
+        const e = at(ix, iy, iz + 1) + (at(ix + 1, iy, iz + 1) - at(ix, iy, iz + 1)) * u, f = at(ix, iy + 1, iz + 1) + (at(ix + 1, iy + 1, iz + 1) - at(ix, iy + 1, iz + 1)) * u;
+        out[(z * N3 + y) * N3 + x] += w * ((a + (b - a) * v) + ((e + (f - e) * v) - (a + (b - a) * v)) * t);
+      }
+    };
+    worley(4, 0.34); worley(8, 0.17); worley(16, 0.09); value(4, 0.25); value(8, 0.1); value(16, 0.05);
+    let lo = 9, hi = -9; for (const v of out) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    const d = new Uint8Array(out.length); for (let i = 0; i < out.length; i++) d[i] = Math.round((out[i] - lo) / (hi - lo) * 255);
+    const t = new T.Data3DTexture(d, N3, N3, N3); t.format = T.RedFormat; t.type = T.UnsignedByteType;
+    t.minFilter = t.magFilter = T.LinearFilter; t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true;
+    return t;
   }
-  // Blumenkohl-Kuppen am oberen Rand des Turms und ein überschiessender Gipfel
-  for (let k = 0; k < 26; k++) {
-    const a = rr(0, TAU), q = Math.sqrt(rnd()) * R0 * 0.75, pr = rr(1800, 3000);
-    P.push([Math.cos(a) * q, yt + rr(400, 2200) - q / R0 * 1500, Math.sin(a) * q * 0.9, pr, pr * 0.9, pr, 0.95]);
-  }
-  for (let k = 0; k < 7; k++) { const pr = rr(1400, 2200); P.push([rr(-2500, 2500), Y(44000) + rr(0, 1500), rr(-2500, 2500), pr, pr * 0.85, pr, 1]); }
-  // Amboss unter der Tropopause: flach, nach Süden (+z) gezogen, Unterseite leicht gewölbt
-  const ya = Y(42500);
-  for (let k = 0; k < 120; k++) {
-    const a = rr(0, TAU), r = Math.sqrt(rnd()), px = Math.cos(a) * r * 7 * NM, pz = Math.sin(a) * r * 6 * NM + r * 4 * NM, pr = rr(2400, 3800);
-    P.push([px, ya + rr(-350, 450) - Math.max(0, r - 0.55) * 1300, pz, pr * 1.25, pr * 0.42, pr * 1.25, 0.88 + 0.12 * rnd()]);
-  }
-  const NOISE = `float h3(vec3 p){ p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y),
-             mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`;
-  const U = { uSun: { value: SUN_DIR.clone() }, uDark: { value: 0 }, uFlash: { value: 0 }, uFP: { value: V() }, uT: { value: 0 } };
-  const mat = new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false,
-    vertexShader: `attribute float aShade; uniform float uT; varying vec3 vN; varying vec3 vW; varying float vSh;
+  // Kasten in km: x ±24, y (Höhe 5,8…14,8 km), z −16…+26 (Amboss nach Süden)
+  const BMIN = V(-24, 5.8 - 10.668, -16), BMAX = V(24, 14.8 - 10.668, 26);
+  const U = { uNoise: { value: null }, uSun: { value: SUN_DIR.clone() }, uDark: { value: 0 }, uFlash: { value: 0 }, uFP: { value: V() }, uT: { value: 0 },
+    uC: { value: V() }, uMin: { value: BMIN }, uMax: { value: BMAX }, fogC: CLOUD_U.fogC, fogN: CLOUD_U.fogN, fogF: CLOUD_U.fogF };
+  const mat = new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, depthTest: true, side: T.BackSide,
+    vertexShader: `varying vec3 vW;
 #include <common>
 #include <logdepthbuf_pars_vertex>
-${NOISE}
-void main(){ vec3 seed = instanceMatrix[3].xyz * 0.0007;
-  float b = n3(position * 2.3 + seed + vec3(0.0, uT * 0.02, 0.0)) * 0.6 + n3(position * 5.1 + seed.zxy) * 0.4;
-  vec4 w = modelMatrix * instanceMatrix * vec4(position * (0.84 + 0.34 * b), 1.0);
-  vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal); vW = w.xyz; vSh = aShade;
-  gl_Position = projectionMatrix * viewMatrix * w;
+void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;
 #include <logdepthbuf_vertex>
 }`,
-    fragmentShader: `uniform vec3 uSun; uniform float uDark; uniform float uFlash; uniform vec3 uFP; varying vec3 vN; varying vec3 vW; varying float vSh;
+    fragmentShader: `precision highp sampler3D;
+uniform sampler3D uNoise; uniform vec3 uSun, uFP, uC, uMin, uMax, fogC; uniform float uDark, uFlash, uT, fogN, fogF; varying vec3 vW;
 #include <common>
 #include <logdepthbuf_pars_fragment>
-${NOISE}
+float hk(vec3 q){ return q.y + 10.668; }
+// Form 0…1: Turm mit gewölbten Kuppen, Amboss, Gipfel
+float shape(vec3 q, bool warp){
+  float h = hk(q);
+  if (warp) { vec3 wq = q * 0.035; q.xz += (vec2(texture(uNoise, wq).r, texture(uNoise, wq.zxy + 0.37).r) - 0.5) * 8.0; }
+  float d = length(q.xz);
+  float rt = 8.6 * (1.0 + 0.22 * smoothstep(10.8, 12.9, h));
+  float top = 12.5 + 1.3 * (1.0 - min(1.0, (d / rt) * (d / rt)));
+  float tower = smoothstep(rt, rt * 0.6, d) * smoothstep(5.9, 6.9, h) * smoothstep(top + 0.2, top - 1.1, h);
+  vec2 a = (q.xz - vec2(0.0, 5.0)) / vec2(19.0, 16.0); float ra = length(a);
+  float th = mix(1.7, 0.45, min(ra, 1.0));
+  float anvil = smoothstep(1.0, 0.72, ra) * smoothstep(th, th * 0.3, abs(h - 12.85 + 0.5 * ra * ra));
+  float dome = smoothstep(4.2, 1.2, length(vec3(q.x + 0.8, (h - 13.5) * 1.3, q.z - 0.5)));
+  return max(max(tower, anvil), dome);
+}
+float dens(vec3 q, float s, bool full){
+  vec3 w = vec3(uT * 0.006, -uT * 0.012, 0.0);
+  float n = texture(uNoise, q * 0.075 + w).r;
+  float d = clamp((n - (1.0 - s) * 0.85) / max(s, 0.05), 0.0, 1.0);
+  if (full) { float e = texture(uNoise, q * 0.27 - w * 2.0).r; d = clamp(d - (1.0 - e) * 0.3 * (1.0 - d), 0.0, 1.0); }
+  return d;
+}
+vec2 box(vec3 ro, vec3 rd){ vec3 i = 1.0 / rd, a = (uMin - ro) * i, b = (uMax - ro) * i, lo = min(a, b), hi = max(a, b);
+  return vec2(max(max(lo.x, lo.y), max(lo.z, 0.0)), min(min(hi.x, hi.y), hi.z)); }
 void main(){
-#include <logdepthbuf_fragment>
-  vec3 n = normalize(vN), v = normalize(cameraPosition - vW); float ndl = dot(n, uSun), nv = abs(dot(n, v));
-  float lit = 0.62 + 0.34 * max(ndl, 0.0) + 0.06 * ndl;
-  vec3 base = mix(vec3(0.42, 0.47, 0.58), vec3(1.05, 1.04, 1.01), smoothstep(0.1, 0.9, vSh));
-  vec3 c = lit * base;
-  float rim = pow(1.0 - nv, 3.0); c += vec3(1.0, 0.95, 0.86) * rim * (0.1 + 0.4 * max(dot(-v, uSun), 0.0)) * (1.0 - uDark);
-  c = mix(c, c * vec3(0.3, 0.34, 0.48), uDark);
-  float fd = length(vW - uFP); c += vec3(0.75, 0.8, 1.0) * uFlash * exp(-fd * fd / 6.0e7) * (1.25 - 0.6 * vSh);
-  float nz = n3(vW * 0.0009) * 0.6 + n3(vW * 0.0023) * 0.4;
-  gl_FragColor = vec4(c, smoothstep(0.05, 0.7, nv * (0.7 + 0.6 * nz))); }` });
-  const geo = new T.IcosahedronGeometry(1, 3), im = new T.InstancedMesh(geo, mat, P.length), o = new T.Object3D(), sh = new Float32Array(P.length);
-  P.forEach((p, i) => { o.position.set(p[0], p[1], p[2]); o.scale.set(p[3], p[4], p[5]); o.rotation.set(0, p[0] * 0.001 + p[2] * 0.0007, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); sh[i] = p[6]; });
-  geo.setAttribute('aShade', new T.InstancedBufferAttribute(sh, 1));
-  im.frustumCulled = false; im.renderOrder = 2;
-  const g = group(WORLD); g.add(im);
+  vec3 ro = (cameraPosition - uC) / 1000.0, rd = normalize(vW - cameraPosition);
+  vec2 tb = box(ro, rd); if (tb.y <= tb.x) discard;
+  const int NS = 110; float ds = max((tb.y - tb.x) / 70.0, 0.12);
+  vec2 bp = mod(floor(gl_FragCoord.xy), 4.0); float bay = (mod(bp.x * 2.0 + bp.y * 3.0, 4.0) * 4.0 + mod(bp.x + bp.y * 2.0, 4.0)) / 16.0;
+  float t = tb.x + min(ds, 0.3) * bay;
+  float tr = 1.0, hit = -1.0; vec3 col = vec3(0.0);
+  float mu = dot(rd, uSun), ph = 0.75 + 0.9 * pow(max(mu, 0.0), 8.0);
+  for (int i = 0; i < NS; i++) {
+    if (t > tb.y || tr < 0.02) break;
+    vec3 q = ro + rd * t; float s = shape(q, true);
+    if (s > 0.01) {
+      float d = dens(q, s, true);
+      if (d > 0.0) {
+        // Licht: drei Schritte Richtung Sonne
+        float lsum = 0.0;
+        for (int k = 1; k <= 3; k++) { vec3 lq = q + uSun * (float(k * k) * 0.45); float ls = shape(lq, false); if (ls > 0.01) lsum += dens(lq, ls, false) * float(k) * 0.45; }
+        float h = hk(q), Ts = exp(-lsum * 2.3), pw = 1.0 - exp(-d * 4.0);
+        vec3 sunC = vec3(1.1, 1.03, 0.94) * Ts * ph * (0.45 + 0.55 * pw) * 1.5;
+        vec3 amb = mix(vec3(0.28, 0.32, 0.4), vec3(0.68, 0.74, 0.86), smoothstep(6.0, 12.5, h));
+        vec3 c = sunC + amb * (0.55 + 0.45 * pw);
+        vec3 fp = q - uFP; c += vec3(0.75, 0.8, 1.0) * uFlash * 2.6 * exp(-dot(fp, fp) / 10.0);
+        float a = 1.0 - exp(-d * 4.0 * min(ds, 0.3));
+        if (hit < 0.0 && tr < 0.92) hit = t;
+        col += tr * a * c; tr *= 1.0 - a;
+      }
+    }
+    t += s > 0.01 ? min(ds, 0.3) : ds;
+  }
+  float al = 1.0 - tr; if (al < 0.01) discard;
+  if (hit < 0.0) hit = t;
+  vec3 c = col / al;
+  c = mix(c, c * vec3(0.3, 0.34, 0.5), uDark);
+  vec3 wp = uC + (ro + rd * hit) * 1000.0;
+  c = mix(c, fogC, smoothstep(fogN, fogF, distance(wp, cameraPosition)));
+  gl_FragColor = vec4(c, al);
+#if defined( USE_LOGDEPTHBUF ) && defined( USE_LOGDEPTHBUF_EXT )
+  vec4 vp = viewMatrix * vec4(wp, 1.0);
+  gl_FragDepthEXT = log2(1.0 - vp.z) * logDepthBufFC * 0.5;
+#endif
+}` });
+  mat.extensions.fragDepth = true;
+  const S3 = BMAX.clone().sub(BMIN).multiplyScalar(1000), C3 = BMAX.clone().add(BMIN).multiplyScalar(500);
+  const box = mesh(new T.BoxGeometry(S3.x, S3.y, S3.z), mat, g, [C3.x, C3.y, C3.z]);
+  box.frustumCulled = false; box.renderOrder = 3;
   // Wetterradar: rote Fläche auf FL350, darum gelb und grün (Kreise)
   const R1 = 8 * NM;
-  for (const [r, c, op] of [[1, '#16a34a', 0.18], [0.72, '#f2c21a', 0.25], [0.45, '#e0364b', 0.35]]) mesh(new T.CircleGeometry(R1 * r * 1.05, 64), new T.MeshBasicMaterial({ color: lin(c), transparent: true, opacity: op, depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false }), g, [0, Y(35000) - 30, 0], [-Math.PI / 2, 0, 0]);
-  g.visible = false;
+  for (const [r, c, op] of [[1, '#16a34a', 0.18], [0.72, '#f2c21a', 0.25], [0.45, '#e0364b', 0.35]]) mesh(new T.CircleGeometry(R1 * r * 1.05, 64), new T.MeshBasicMaterial({ color: lin(c), transparent: true, opacity: op, depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false }), g, [0, Y(35000) - 30, 0], [-Math.PI / 2, 0, 0]).renderOrder = 2;
   themeHooks.push(d => { U.uDark.value = d ? 1 : 0; });
   // Blitze: alle paar Sekunden leuchtet ein Teil der Wolke zwei-, dreimal kurz auf
   let next = 0, end = 0;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   function tick(now) {
+    if (!g.visible) { U.uFlash.value = 0; return; }
+    if (!U.uNoise.value) U.uNoise.value = noiseTex();
+    g.getWorldPosition(U.uC.value);
     U.uT.value = now / 1000;
-    if (!g.visible || still()) { U.uFlash.value = 0; return; }
-    if (now > next) { const a = Math.random() * TAU, q = Math.random() * R0 * 0.7; U.uFP.value.set(Math.cos(a) * q, YD + Math.random() * (yt - YD), Math.sin(a) * q); end = now + 380; next = now + 1500 + Math.random() * 3500; }
+    if (still()) { U.uFlash.value = 0; return; }
+    if (now > next) { const a = Math.random() * TAU, q = Math.random() * 6; U.uFP.value.set(Math.cos(a) * q, 7.5 + Math.random() * 4.5 - 10.668, Math.sin(a) * q); end = now + 380; next = now + 1500 + Math.random() * 3500; }
     const u = now < end ? (end - now) / 380 : 0;
     U.uFlash.value = u > 0.7 ? 1 : u > 0.5 ? 0.1 : u > 0.3 ? 0.75 : u > 0.12 ? 0.05 : u > 0 ? 0.4 : 0;
   }
