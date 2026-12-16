@@ -388,6 +388,7 @@ function tick(now) {
     if (S.mode === 'static' && S.axis === 'pitch') { setLabel(lblCg, 'Centre of gravity', S.cg + ' % MAC'); setLabel(lblNp, 'Neutral point', Math.round(neutralPt(S.tail)) + ' % MAC'); const sm = coeffs(cfgNow()).sm; setLabel(lblSm, sm > 0 ? 'Static margin' : 'CG behind the neutral point', Math.abs(Math.round(sm * 100)) + ' % MAC'); }
   }
   drawPanels(now);
+  if (A321 && A321.fanSeen && A321.fanSeen()) dirty = true;   // Fans drehen: weiter zeichnen, solange sie im Bild zu sehen sind
   if (dirty) { renderer.render(scene, camera); updLabels(); dirty = false; }
   updCall();
   const hint = $('#hint'); if (callEl.classList.contains('on')) hint.classList.add('gone');

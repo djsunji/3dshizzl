@@ -342,13 +342,15 @@ function makeSlot(type, own) {
   if (type === 'b777' && B777) { model = B777.root.clone(); span = 64.8; }
   else if (A321) { model = own ? A321.ROOT : A321.ROOT.clone(); span = 35.8; }
   if (model) bk.add(model);
+  // Fans der Kopien (das eigene Flugzeug dreht seine Fans selbst): am Merkmal userData.fan aus dem Modell erkannt
+  const fans = []; if (model && !own) model.traverse(c => { if (c.userData && c.userData.fan) fans.push(c); });
   const trail = makeTrail(span); hd.add(trail);
   const mk = new T.Sprite(new T.SpriteMaterial({ map: planeTex, color: own ? COL.own : COL.E, sizeAttenuation: false, depthWrite: false, depthTest: false, transparent: true, toneMapped: false }));
   mk.scale.setScalar(0.034); mk.renderOrder = 5; g.add(mk);
   // Lichter: Blitzlichter (weiss) und Drehlichter (rot) blinken, jedes Flugzeug mit eigenem Takt
   const lt = { strobe: [], beacon: [] };
   if (model) model.traverse(c => { if (!c.isSprite) return; const k = c.userData.kind; if (k === 'strobe') lt.strobe.push(c); else if (k === 'beacon' || k === 'beaconT' || k === 'beaconB') lt.beacon.push(c); });
-  return { g, hd, bk, model, trail, mk, lt, ph: Math.random() * 3, type, own: !!own, span, used: false, rot: 0 };
+  return { g, hd, bk, model, trail, mk, lt, fans, ph: Math.random() * 3, type, own: !!own, span, used: false, rot: 0 };
 }
 const OWN = makeSlot('a321', true);
 const POOL = { a321: [], b777: [] };

@@ -328,6 +328,7 @@ function tick(now) {
     if (S.mode === 'shock' && SECN) setLabel(lblCp, 'Centre of pressure', Math.round(SECN.xcp * 100) + ' % of the chord');
   }
   drawPanels(now);
+  if (A321 && A321.fanSeen && A321.fanSeen()) dirty = true;   // Fans drehen: weiter zeichnen, solange sie im Bild zu sehen sind
   if (dirty) { renderer.render(scene, camera); updLabels(); dirty = false; }
   updCall();
   const hint = $('#hint'); if (callEl.classList.contains('on')) hint.classList.add('gone');
