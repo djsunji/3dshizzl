@@ -21,14 +21,38 @@ function drawInst() {
     ({ rmi: drawRMI, adf: drawADF, cdi: drawCDI, hsi: drawHSI })[f.dataset.i](g, s);
   });
 }
-// Gehäuse und Zifferblatt; liefert Mitte und Radius
+// Gehäuse und Zifferblatt; liefert Mitte und Radius. Mattes Metallgehäuse, Chromring, Zifferblatt mit leichtem Verlauf.
 function bezel(g, s) {
-  const r = s / 2;
-  g.fillStyle = ICOL.bez; rr(g, 1, 1, s - 2, s - 2, s * 0.12); g.fill();
-  g.fillStyle = ICOL.face; g.beginPath(); g.arc(r, r, r * 0.9, 0, TAU); g.fill();
-  g.strokeStyle = '#000'; g.lineWidth = 1.5; g.stroke();
-  for (const [x, y] of [[0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]]) { g.fillStyle = '#4a515c'; g.beginPath(); g.arc(s * x, s * y, s * 0.022, 0, TAU); g.fill(); }
-  return { c: r, R: r * 0.9 };
+  const r = s / 2, R = r * 0.88;
+  let gr = g.createLinearGradient(0, 0, 0, s); gr.addColorStop(0, '#454c57'); gr.addColorStop(0.5, '#2a2f37'); gr.addColorStop(1, '#16191e');
+  g.fillStyle = gr; rr(g, 1, 1, s - 2, s - 2, s * 0.13); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 1; rr(g, 1.5, 1.5, s - 3, s - 3, s * 0.13); g.stroke();
+  gr = g.createLinearGradient(0, r - R * 1.08, 0, r + R * 1.08); gr.addColorStop(0, '#8b939e'); gr.addColorStop(0.45, '#2b3038'); gr.addColorStop(1, '#a7aeb8');
+  g.fillStyle = gr; g.beginPath(); g.arc(r, r, R * 1.06, 0, TAU); g.fill();
+  gr = g.createRadialGradient(r, r * 0.9, R * 0.1, r, r, R); gr.addColorStop(0, '#1c222b'); gr.addColorStop(1, '#07090c');
+  g.fillStyle = gr; g.beginPath(); g.arc(r, r, R, 0, TAU); g.fill();
+  for (const [x, y] of [[0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]]) screw(g, s * x, s * y, s * 0.026);
+  return { c: r, R };
+}
+function screw(g, x, y, r) {
+  const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r); gr.addColorStop(0, '#9aa2ad'); gr.addColorStop(1, '#3a4049');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.strokeStyle = '#1b1f25'; g.lineWidth = Math.max(0.8, r * 0.3); g.beginPath(); g.moveTo(x - r * 0.6, y + r * 0.3); g.lineTo(x + r * 0.6, y - r * 0.3); g.stroke();
+}
+// Drehknopf in einer Ecke, mit Riffeln
+function knob(g, x, y, r, col) {
+  const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); gr.addColorStop(0, '#5d6570'); gr.addColorStop(1, '#14171b');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 1; for (let k = 0; k < 16; k++) { const a = k / 16 * TAU; g.beginPath(); g.moveTo(x + Math.cos(a) * r * 0.72, y + Math.sin(a) * r * 0.72); g.lineTo(x + Math.cos(a) * r * 0.96, y + Math.sin(a) * r * 0.96); g.stroke(); }
+  if (col) { g.fillStyle = col; g.beginPath(); g.arc(x, y - r * 0.5, Math.max(1, r * 0.13), 0, TAU); g.fill(); }
+}
+// Glas: Spiegelung oben links und dunkler Rand innen
+function glass(g, s) {
+  const r = s / 2, R = r * 0.88;
+  g.save(); g.beginPath(); g.arc(r, r, R, 0, TAU); g.clip();
+  let gr = g.createRadialGradient(r, r, R * 0.75, r, r, R); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.45)'); g.fillStyle = gr; g.fillRect(0, 0, s, s);
+  gr = g.createLinearGradient(r - R, r - R, r + R * 0.2, r + R * 0.2); gr.addColorStop(0, 'rgba(255,255,255,.16)'); gr.addColorStop(0.45, 'rgba(255,255,255,.04)'); gr.addColorStop(0.46, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.beginPath(); g.ellipse(r - R * 0.25, r - R * 0.35, R * 0.95, R * 0.6, -0.6, 0, TAU); g.fill();
+  g.restore();
 }
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 // Kompassrose: rot = Winkel (°) der Rose (0 = Nord oben), Zahlen alle 30°
@@ -71,14 +95,16 @@ function drawRMI(g, s) {
   needle(g, c, R, NAV.qdmN - h + NAV.wander, ICOL.ndb, true);
   needle(g, c, R, NAV.qdm - h, ICOL.vor, false);
   g.fillStyle = '#20262f'; g.beginPath(); g.arc(c, c, R * 0.06, 0, TAU); g.fill();
-  tag(g, s, 'VOR', ICOL.vor, s * 0.045, s * 0.95); tag(g, s, 'ADF', ICOL.ndb, s * 0.955, s * 0.95, 'right');
+  glass(g, s);
+  tag(g, s, 'VOR', ICOL.vor, s * 0.05, s * 0.955); tag(g, s, 'ADF', ICOL.ndb, s * 0.95, s * 0.955, 'right');
 }
 function drawADF(g, s) {
   const { c, R } = bezel(g, s);
   card(g, c, R, 0, true); plane(g, c, R * 0.9, ICOL.w);
   needle(g, c, R, NAV.rb, ICOL.ndb, false);
   g.fillStyle = '#20262f'; g.beginPath(); g.arc(c, c, R * 0.06, 0, TAU); g.fill();
-  tag(g, s, 'RB ' + r3(NAV.rb), ICOL.ndb, s * 0.955, s * 0.95, 'right');
+  glass(g, s); knob(g, s * 0.1, s * 0.9, s * 0.07);
+  tag(g, s, 'RB ' + r3(NAV.rb), ICOL.ndb, s * 0.95, s * 0.955, 'right');
 }
 // CDI: Rose zeigt den gewählten Kurs oben, Nadel 2° je Punkt, TO/FROM-Fenster, Flagge
 function devDots(g, c, R, dev, flag, col) {
@@ -101,7 +127,8 @@ function drawCDI(g, s) {
     g.fillStyle = ICOL.w; g.beginPath(); g.moveTo(c + R * 0.32, y + d * R * 0.1); g.lineTo(c + R * 0.22, y - d * R * 0.05); g.lineTo(c + R * 0.42, y - d * R * 0.05); g.closePath(); g.fill();
     tag(g, s, up ? 'TO' : 'FROM', ICOL.w, c + R * 0.32, y - d * R * 0.17, 'center');
   } else flagDraw(g, c - R * 0.45, c - R * 0.42, R, 'OFF');
-  tag(g, s, 'OBS ' + r3(S.obs), ICOL.crs, s * 0.045, s * 0.95);
+  glass(g, s); knob(g, s * 0.1, s * 0.9, s * 0.075, ICOL.crs);
+  tag(g, s, 'OBS ' + r3(S.obs), ICOL.crs, s * 0.19, s * 0.955);
 }
 function flagDraw(g, x, y, R, t) {
   g.save(); g.translate(x, y); const w = R * 0.42, h = R * 0.2; g.fillStyle = ICOL.flag; g.fillRect(0, 0, w, h);
@@ -128,6 +155,7 @@ function drawHSI(g, s) {
   g.restore();
   plane(g, c, R * 0.85);
   if (C.flag) flagDraw(g, c - R * 0.62, c - R * 0.3, R * 0.85, 'NAV');
+  glass(g, s); knob(g, s * 0.1, s * 0.9, s * 0.07, ICOL.crs); knob(g, s * 0.9, s * 0.9, s * 0.07, ICOL.bug);
   g.fillStyle = 'rgba(0,0,0,.7)'; rr(g, s * 0.03, s * 0.03, s * 0.3, s * 0.13, 4); g.fill(); rr(g, s * 0.67, s * 0.03, s * 0.3, s * 0.13, 4); g.fill();
   tag(g, s, (NAV.dme.slant < 100 ? NAV.dme.slant.toFixed(1) : NAV.dme.slant.toFixed(0)), ICOL.w, s * 0.18, s * 0.095, 'center');
   tag(g, s, r3(S.obs), ICOL.crs, s * 0.82, s * 0.095, 'center');

@@ -236,7 +236,7 @@ function tick(now) {
     if (!$('[data-panel=fly]').hidden && now - lastPanel > 300) { lastPanel = now; setOut('#flyTbl', flyTable()); setOut('#hdgOut', d3(S.mode === 'hdg' ? S.hdg : S.ac.hdg) + (S.mode === 'hdg' ? '' : ' · ' + MODES[S.mode].toLowerCase())); }
     if (LES && LES.current >= 0) lesAfter();
   }
-  drawInst();
+  drawInst(); animWaves(now);
   renderer.render(scene, camera); updLabels();
   updCall(now);
 }
