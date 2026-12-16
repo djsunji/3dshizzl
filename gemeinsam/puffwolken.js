@@ -39,8 +39,10 @@ function makePuffWolken(T, o) {
     uFog: { value: lin(o.fogColor || '#c9d6e4') }, uFogD: { value: o.fogDensity || 0 }, uOp: { value: o.opacity == null ? 1 : o.opacity }
   };
   const mat = new T.ShaderMaterial({
-    uniforms: U, transparent: true, depthWrite: false,
-    vertexShader: `attribute vec3 aC; attribute vec2 aQ; attribute vec3 aR;
+    uniforms: U, transparent: true, depthWrite: false, extensions: { fragDepth: true }, // fragDepth: für logarithmicDepthBuffer (sonst wirkungslos)
+    vertexShader: `#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute vec3 aC; attribute vec2 aQ; attribute vec3 aR;
 varying vec2 vUv; varying float vL; varying float vFog; varying vec2 vQ;
 uniform float uFogD;
 void main(){
@@ -55,10 +57,14 @@ void main(){
   vQ = aQ; vL = aR.y;
   vFog = 1.0 - exp(-length(cameraPosition - c0) * uFogD);
   gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+#include <logdepthbuf_vertex>
 }`,
-    fragmentShader: `uniform sampler2D tPuff; uniform vec3 uTop; uniform vec3 uBot; uniform vec3 uFog; uniform float uOp;
+    fragmentShader: `#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform sampler2D tPuff; uniform vec3 uTop; uniform vec3 uBot; uniform vec3 uFog; uniform float uOp;
 varying vec2 vUv; varying float vL; varying float vFog; varying vec2 vQ;
 void main(){
+  #include <logdepthbuf_fragment>
   vec4 t = texture2D(tPuff, vUv);
   float a = t.a * uOp; if (a < 0.01) discard;
   float l = clamp(vL * (0.65 + 0.55 * t.r) + 0.12 * vQ.y, 0.0, 1.0);
