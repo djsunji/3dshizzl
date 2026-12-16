@@ -963,7 +963,7 @@ $('#optLabels').addEventListener('change',e=>{st.labels=e.target.checked;});
 $('#optDims').addEventListener('change',e=>{st.dims=e.target.checked;G.dims.visible=st.dims;});
 $('#optNight').addEventListener('change',e=>{st.night=e.target.checked;applyNight();});
 const tgl=(id,key,onT,offT)=>{const b=$(id);b.addEventListener('click',()=>{st[key]=st[key]?0:1;b.setAttribute('aria-pressed',!!st[key]);b.textContent=st[key]?onT:offT;});};
-{const b=$('#bGear');b.addEventListener('click',()=>{st.gear=st.gear?0:1;b.setAttribute('aria-pressed',!!st.gear);b.textContent=st.gear?'Fahrwerk ausgefahren':'Fahrwerk eingefahren';});}
+{const b=$('#bGear');b.addEventListener('click',()=>{st.gear=st.gear?0:1;{const L=LAY.find(x=>x.id==='gear');if(L&&!L.on){L.on=true;applyVis();}}b.setAttribute('aria-pressed',!!st.gear);b.textContent=st.gear?'Fahrwerk ausgefahren':'Fahrwerk eingefahren';});}
 tgl('#bDoors','doors','Türen schliessen','Türen öffnen');tgl('#bRat','rat','RAT einfahren','RAT ausfahren');tgl('#bApu','apu','APU abstellen','APU starten');
 $('#flapSeg').innerHTML=FLAPS.map((f,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${f[0]}</button>`).join('');
 $('#flapSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.flap=+b.dataset.i;for(const x of $('#flapSeg').children)x.setAttribute('aria-pressed',x===b);});

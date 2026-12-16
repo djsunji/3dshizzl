@@ -3,348 +3,348 @@
    für die EASA-ATPL-Theorie (021, 022, 040, 050, 062, 081) und Vorführ-Schaltflächen (act). Werte gelten für die Boeing 737-200, gerundet;
    Ausstattung und Zahlen unterscheiden sich je nach Baujahr (Original oder Advanced) und Betreiber. */
 const SYSDOC = [
-  { id: 'klima', ata: '21', name: 'Klimaanlage und Kabinendruck', col: 0x57e3c4, comps: ['klima', 'zapfluft'], ctx: ['triebwerk', 'pylone', 'apu'],
+  { id: 'klima', ata: '21', name: 'Air conditioning and pressurisation', col: 0x57e3c4, comps: ['klima', 'zapfluft'], ctx: ['triebwerk', 'pylone', 'apu'],
     view: { dir: [-0.5, -0.28, 0.82], t: [11.95, -1.5, 0], span: 15 }, act: ['apu', 'eng'],
-    kurz: 'Zwei Klimaaggregate (Packs) unter dem Mittelflügel machen aus heisser Zapfluft kühle, trockene Kabinenluft. Der Kabinendruck entsteht, weil laufend Luft hineinströmt und das Auslassventil hinten nur gedrosselt wieder hinauslässt. Die 737-200 hält rund 7,5 psi Druckdifferenz: Auf FL 350 liegt die Kabine bei etwa 8 000 ft.',
+    kurz: 'Two air conditioning packs under the centre wing turn hot bleed air into cool, dry cabin air. Cabin pressure builds up because air keeps flowing in while the outflow valve at the rear only lets it out in a throttled way. The 737-200 holds a pressure differential of about 7.5 psi: at FL 350 the cabin is at about 8,000 ft.',
     ablauf: [
-      'Zapfluft von den Triebwerken oder der APU strömt über die Pack-Ventile in die Klimaanlagenbucht unter dem Mittelflügel.',
-      'Im Pack kühlt ein Wärmetauscher die Luft mit Stauluft, ein Verdichter erhöht Druck und Temperatur, ein zweiter Wärmetauscher kühlt erneut, in der Kühlturbine dehnt sich die Luft aus und wird sehr kalt (Air Cycle Machine). Ein Wasserabscheider trocknet sie.',
-      'Ein Mischventil gibt warme Zapfluft am Kühlteil vorbei dazu, bis die gewählte Temperatur erreicht ist. Cockpit und Kabine haben getrennte Regler.',
-      'Die Luft steigt in den Seitenwänden auf und strömt über Deckenkanäle in die Kabine; das Cockpit erhält eine eigene Leitung.',
-      'Der Druckregler stellt das Auslassventil. Im Automatikbetrieb gibt die Crew Reiseflughöhe und Landeplatzhöhe vor; die Kabinenhöhe steigt und sinkt dann in einem flachen Profil mit.'
+      'Bleed air from the engines or the APU flows via the pack valves into the air conditioning bay under the centre wing.',
+      'In the pack a heat exchanger cools the air with ram air, a compressor raises pressure and temperature, a second heat exchanger cools it again, and in the cooling turbine the air expands and becomes very cold (air cycle machine). A water separator dries it.',
+      'A mixing valve adds warm bleed air bypassing the cooling section until the selected temperature is reached. Cockpit and cabin have separate controllers.',
+      'The air rises in the side walls and flows via ceiling ducts into the cabin; the cockpit has its own duct.',
+      'The pressure controller sets the outflow valve. In automatic mode the crew enters cruise altitude and landing field elevation; the cabin altitude then climbs and descends along with them in a shallow profile.'
     ],
-    cockpit: 'Überkopfpaneel: Pack-Schalter, Temperaturwahl für Cockpit und Kabine, Zapfluftschalter mit Kanaldruckanzeige; Druckpaneel mit Wahl der Reiseflughöhe und Landeplatzhöhe, Anzeigen für Kabinenhöhe, Steigrate und Druckdifferenz, Betriebsarten AUTO, STANDBY und MANUAL.',
+    cockpit: 'Overhead panel: pack switches, temperature selection for cockpit and cabin, bleed switches with duct pressure indication; pressurisation panel with selection of cruise altitude and landing field elevation, indications for cabin altitude, rate of climb and pressure differential, modes AUTO, STANDBY and MANUAL.',
     pruef: [
-      'Höchste Druckdifferenz der 737-200 rund 7,5 psi. Sicherheitsventile öffnen knapp darüber; ein Unterdruckventil lässt Luft herein, wenn aussen mehr Druck herrscht als innen.',
-      'Kabinenhöhe normal höchstens 8 000 ft; ab 10 000 ft ertönt die Kabinenhöhenwarnung (intermittierendes Horn); die Passagiermasken fallen bei rund 14 000 ft.',
-      'Zeit nutzbaren Bewusstseins (TUC) in Ruhe: FL 250 ca. 3–5 min, FL 300 ca. 1–2 min, FL 350 ca. 30–60 s, FL 400 ca. 15–20 s; bei schneller Dekompression etwa die Hälfte.',
-      'Schnelle Dekompression: Knall, Nebel durch Kondensation, Kälte, umherfliegender Staub, Ohrenschmerz. Sauerstoffmasken auf, dann Notabstieg.',
-      'Steigt die Kabine schneller als das Flugzeug sinkt, kann der Unterdruck die Ohren belasten: Die Steigrate der Kabine wird darum begrenzt (rund 500 ft/min hoch, 350 ft/min runter).'
+      'Maximum pressure differential of the 737-200 about 7.5 psi. Safety valves open just above it; a negative pressure relief valve lets air in when the pressure outside is higher than inside.',
+      'Cabin altitude normally at most 8,000 ft; from 10,000 ft the cabin altitude warning sounds (intermittent horn); the passenger masks drop at about 14,000 ft.',
+      'Time of useful consciousness (TUC) at rest: FL 250 approx. 3–5 min, FL 300 approx. 1–2 min, FL 350 approx. 30–60 s, FL 400 approx. 15–20 s; about half that in a rapid decompression.',
+      'Rapid decompression: bang, fog from condensation, cold, flying dust, ear pain. Oxygen masks on, then emergency descent.',
+      'If the cabin climbs or descends quickly, the pressure change can strain the ears: the cabin rate of climb is therefore limited (about 500 ft/min up, 350 ft/min down).'
     ] },
-  { id: 'autoflug', ata: '22', name: 'Autopilot und Flugdirektor', col: 0x3fd6ff, comps: ['cockpit', 'rechner'], ctx: [], view: 'pilot', act: ['ph_cruise', 'ph_ldg', 'ph_park'],
-    kurz: 'Die 737-200 hat einen analogen Autopiloten (Sperry SP-77, bei späteren Advanced SP-177) mit Flugdirektor. Er hält Lage, Kurs und Höhe, folgt VOR- und Landekurssendern und fliegt ILS-Anflüge. Einen Flugmanagementrechner gab es anfangs nicht: Die Crew navigiert von Funkfeuer zu Funkfeuer, Leistungsdaten kommen aus Tabellen. Viele -200 erhielten später einen Autoschub.',
+  { id: 'autoflug', ata: '22', name: 'Autopilot and flight director', col: 0x3fd6ff, comps: ['cockpit', 'rechner'], ctx: [], view: 'pilot', act: ['ph_cruise', 'ph_ldg', 'ph_park'],
+    kurz: 'The 737-200 has an analogue autopilot (Sperry SP-77, on later Advanced the SP-177) with flight director. It holds attitude, heading and altitude, follows VOR and localizer beams and flies ILS approaches. There was no flight management computer at first: the crew navigates from beacon to beacon, and performance data come from tables. Many -200s later received autothrottle.',
     ablauf: [
-      'Die Crew stellt am Blendschutz-Bedienteil Kurs, Höhe und Modus ein und wählt an den Navigationsempfängern die Frequenzen.',
-      'Der Autopilot arbeitet in zwei Schleifen: Die innere hält die Fluglage mit Kreiseln, die äussere führt auf Kurs, Höhe oder Leitstrahl.',
-      'Die Servos des Autopiloten bewegen die Steuerseile und damit sichtbar Steuerhorn und Trimmrad; die Kraft liefert die Hydraulik System B.',
-      'Der Flugdirektor zeigt im künstlichen Horizont zwei Balken. Fliegt der Pilot von Hand, folgt er ihnen; der Autopilot folgt denselben Befehlen.',
-      'Im ILS-Anflug fängt der Autopilot zuerst den Landekurs, dann den Gleitweg. Im Modell: Reiseflug und Anflug wählen und im Pilotensitz auf die Rundinstrumente schauen.'
+      'On the glareshield control panel the crew sets heading, altitude and mode and selects the frequencies on the navigation receivers.',
+      'The autopilot works in two loops: the inner one holds attitude using gyros, the outer one guides onto heading, altitude or beam.',
+      'The autopilot servos move the control cables and so, visibly, the control wheel and trim wheel; hydraulic system B supplies the force.',
+      'The flight director shows two bars in the attitude indicator. When the pilot flies by hand, he follows them; the autopilot follows the same commands.',
+      'On an ILS approach the autopilot first captures the localizer, then the glide slope. In the model: select cruise and approach and look at the round dials from the pilot\'s seat.'
     ],
-    cockpit: 'Autopilot-Bedienteil am Blendschutz mit Einschalthebeln, Kurven- und Nickrad, Modusschalter (HDG, VOR/LOC, APP, ALT HOLD); Flugdirektor-Schalter; Abschalttaster am Steuerhorn; Warnleuchte A/P DISC vor jedem Piloten.',
+    cockpit: 'Autopilot control panel on the glareshield with engage levers, turn and pitch knob, mode switches (HDG, VOR/LOC, APP, ALT HOLD); flight director switches; disconnect button on the control wheel; A/P DISC warning light in front of each pilot.',
     pruef: [
-      'Innere Regelschleife stabilisiert die Lage, äussere Schleife führt auf Kurs, Höhe oder Leitstrahl.',
-      'Fail-passive: Ein Fehler schaltet den Autopiloten ohne grosse Ablage ab, der Pilot übernimmt. Fail-operational: Die Landung wird auch nach einem Fehler automatisch beendet (braucht mehrere Kanäle).',
-      'Flugdirektor: zeigt Steuerbefehle an, die der Pilot von Hand nachfliegt; er steuert nichts selbst.',
-      'Gierdämpfer (Yaw Damper): eigener Kanal, der das Seitenruder gegen die Taumelschwingung (Dutch Roll) bewegt; auch ohne Autopilot eingeschaltet.',
-      'Vor dem Abschalten des Autopiloten die Trimmung beachten: Ein ausgetrimmtes Flugzeug springt beim Abschalten nicht.'
+      'The inner control loop stabilises attitude, the outer loop guides onto heading, altitude or beam.',
+      'Fail-passive: a failure disconnects the autopilot without a large deviation, and the pilot takes over. Fail-operational: the landing is completed automatically even after a failure (needs several channels).',
+      'Flight director: shows steering commands that the pilot follows by hand; it does not control anything itself.',
+      'Yaw damper: a separate channel that moves the rudder against Dutch roll; switched on even without the autopilot.',
+      'Watch the trim before disconnecting the autopilot: a trimmed-out aircraft does not jump on disconnect.'
     ] },
-  { id: 'funk', ata: '23', name: 'Funk und Kommunikation', col: 0xc5e86c, comps: ['sensoren', 'rechner'], ctx: [],
+  { id: 'funk', ata: '23', name: 'Radio and communication', col: 0xc5e86c, comps: ['sensoren', 'rechner'], ctx: [],
     view: { dir: [-0.32, 0.72, 0.62], t: [13.55, 0.4, 0], span: 27 }, act: [],
-    kurz: 'Zwei bis drei UKW-Funkgeräte (VHF) für Sprechfunk, ein Kurzwellengerät (HF) für Ozeanflüge und ein Selektivruf (SELCAL). Die Antennen sitzen auf Rücken und Bauch, die HF-Antenne in der Vorderkante des Seitenleitwerks. Dazu Bordsprechanlage, Kabinenlautsprecher und der Cockpit-Sprachrekorder.',
+    kurz: 'Two to three VHF radios for voice communication, an HF radio for oceanic flights and selective calling (SELCAL). The antennas sit on the top and bottom, the HF antenna in the leading edge of the fin. Plus interphone, cabin loudspeakers and the cockpit voice recorder.',
     ablauf: [
-      'Jeder Pilot wählt an seinem Audiopaneel, welche Funkgeräte er hört und auf welchem er sendet.',
-      'Die Frequenzen werden an den Funkbediengeräten im Mittelpult eingestellt.',
-      'UKW-Funk reicht nur auf Sichtlinie, je nach Höhe etwa 100 bis 200 NM.',
-      'HF-Funk nutzt die Reflexion an der Ionosphäre und reicht über Tausende Kilometer; SELCAL meldet sich, wenn die Bodenstation das Flugzeug ruft.',
-      'Der Cockpit-Sprachrekorder zeichnet die letzten 30 Minuten auf und sitzt im Heck, wo er einen Absturz am ehesten übersteht.'
+      'Each pilot selects on his audio panel which radios he hears and on which he transmits.',
+      'The frequencies are set on the radio control units in the centre pedestal.',
+      'VHF radio only reaches line of sight, about 100 to 200 NM depending on altitude.',
+      'HF radio uses reflection from the ionosphere and reaches thousands of kilometres; SELCAL alerts the crew when the ground station calls the aircraft.',
+      'The cockpit voice recorder records the last 30 minutes and sits in the tail, where it is most likely to survive a crash.'
     ],
-    cockpit: 'Audiopaneele beim Kapitän und Copiloten; VHF- und HF-Bediengeräte im Mittelpult; Sendetaste am Steuerhorn; Kabinentelefon.',
+    cockpit: 'Audio panels at captain and first officer; VHF and HF control units in the centre pedestal; transmit button on the control wheel; cabin interphone.',
     pruef: [
-      'VHF 118–137 MHz, Kanalabstand 8,33 kHz oder 25 kHz; Reichweite ca. 1,23 · (√h₁ + √h₂) NM mit h in ft.',
-      'HF 2–30 MHz, Raumwelle; tagsüber höhere, nachts tiefere Frequenzen.',
-      'Transponder Mode A (Kennung), C (Höhe), S (selektiv, mit Datenaustausch). Codes 7500 Entführung, 7600 Funkausfall, 7700 Notfall.',
-      'Notsender (ELT) auf 121,5 und 406 MHz.'
+      'VHF 118–137 MHz, channel spacing 8.33 kHz or 25 kHz; range approx. 1.23 · (√h₁ + √h₂) NM with h in ft.',
+      'HF 2–30 MHz, sky wave; higher frequencies by day, lower at night.',
+      'Transponder mode A (identity), C (altitude), S (selective, with data exchange). Codes 7500 hijack, 7600 radio failure, 7700 emergency.',
+      'Emergency locator transmitter (ELT) on 121.5 and 406 MHz.'
     ] },
-  { id: 'elektrik', ata: '24', name: 'Elektrische Energie', col: 0xb48cff, comps: ['elektrik'], ctx: ['triebwerk', 'pylone', 'apu'],
+  { id: 'elektrik', ata: '24', name: 'Electrical power', col: 0xb48cff, comps: ['elektrik'], ctx: ['triebwerk', 'pylone', 'apu'],
     view: { dir: [-0.45, 0.2, 0.87], t: [8.66, -0.8, 0], span: 22 }, act: ['ext', 'apu', 'eng'],
-    kurz: 'Zwei Generatoren an den Triebwerken, je hinter einem Konstantdrehzahlgetriebe (CSD), liefern 115 V Wechselstrom mit 400 Hz. Ein dritter Generator sitzt an der APU. Die beiden Seiten laufen nicht parallel: Jeder Generator speist seine eigene Sammelschiene (Split-Bus). Gleichrichter machen daraus 28 V Gleichstrom, die Batterie hält die wichtigsten Verbraucher am Leben.',
+    kurz: 'Two generators on the engines, each behind a constant speed drive (CSD), supply 115 V AC at 400 Hz. A third generator sits on the APU. The two sides do not run in parallel: each generator feeds its own busbar (split bus). Rectifiers turn this into 28 V DC, and the battery keeps the most important consumers alive.',
     ablauf: [
-      'Am Boden kommt Strom vom Bodenstromgerät (Anschluss vorn rechts unter dem Rumpf) oder vom APU-Generator.',
-      'Nach dem Triebwerksstart schaltet die Crew die Triebwerksgeneratoren zu; das CSD hält die Drehzahl und damit die Frequenz trotz wechselnder Triebwerksdrehzahl konstant.',
-      'Fällt ein Generator aus, schaltet der Bus-Transfer seine Sammelschiene auf die andere Seite oder die Crew speist sie mit dem APU-Generator.',
-      'Transformator-Gleichrichter (TR) versorgen die 28-V-Gleichstromschienen; ein Wechselrichter macht aus Batteriestrom die Standby-Wechselspannung für die wichtigsten Instrumente.',
-      'Fallen beide Generatoren aus, versorgt die Batterie über Standby-Schienen Funk, Navigation und Grundinstrumente für rund 30 Minuten.'
+      'On the ground, electricity comes from the ground power unit (receptacle at the front right under the fuselage) or from the APU generator.',
+      'After engine start the crew connects the engine generators; the CSD keeps the speed and so the frequency constant despite changing engine speed.',
+      'If a generator fails, the bus transfer switches its busbar to the other side, or the crew feeds it with the APU generator.',
+      'Transformer rectifiers (TR) supply the 28 V DC busbars; an inverter turns battery power into the standby AC for the most important instruments.',
+      'If both generators fail, the battery supplies radio, navigation and basic instruments via standby busbars for about 30 minutes.'
     ],
-    cockpit: 'Elektrikpaneel im Überkopfbereich mit Volt-, Ampere- und Frequenzmesser, Generator- und Bus-Transfer-Schaltern, CSD-Temperaturanzeige und CSD-Trennschalter, Batterieschalter und Standby-Power-Schalter.',
+    cockpit: 'Electrical panel in the overhead with voltmeter, ammeter and frequency meter, generator and bus transfer switches, CSD temperature indication and CSD disconnect switches, battery switch and standby power switch.',
     pruef: [
-      'Wechselstrom 115/200 V, 400 Hz, drei Phasen; hohe Frequenz erlaubt kleine, leichte Transformatoren und Motoren.',
-      'CSD: hydromechanisches Getriebe, das die wechselnde Triebwerksdrehzahl in konstante Generatordrehzahl wandelt. Bei Überhitzung oder Öldruckverlust wird es getrennt (Disconnect) und lässt sich erst am Boden wieder einkuppeln.',
-      'Split-Bus heisst: Generatoren werden nie parallel geschaltet, daher keine Phasen- und Lastaufteilung nötig. Spätere Muster (z. B. 747) laufen dagegen parallel.',
-      'Nickel-Cadmium-Batterien können thermisch durchgehen (Thermal Runaway): Temperatur überwachen.',
-      'Bei Generatorausfall Verbraucher abwerfen (Load Shedding), etwa Bordküchen.'
+      'AC 115/200 V, 400 Hz, three phases; the high frequency allows small, light transformers and motors.',
+      'CSD: hydromechanical drive that converts the varying engine speed into a constant generator speed. On overheating or loss of oil pressure it is disconnected and can only be reconnected on the ground.',
+      'Split bus means: generators are never paralleled, so no phase and load sharing is needed. Later types (e.g. 747), on the other hand, run in parallel.',
+      'Nickel-cadmium batteries can go into thermal runaway: monitor the temperature.',
+      'On generator failure, shed loads (load shedding), such as galleys.'
     ] },
-  { id: 'kabine', ata: '25', name: 'Kabine und Notausrüstung', col: 0xe8d3b0, comps: ['kabine', 'sauerstoff'], ctx: ['tueren'], cut: 'oben', view: 'top', act: [],
-    kurz: 'Die Kabine der 737-200 hat den Rumpfquerschnitt der 707: sechs Sitze pro Reihe mit einem Mittelgang. Typisch sind rund 115 Sitze in zwei Klassen, höchstens 130. Vorn liegen Bordküche und Toilette, hinten eine zweite Küche und Toilette. Zwei Notausstiege über den Flügeln ergänzen die vier Türen.',
+  { id: 'kabine', ata: '25', name: 'Cabin and emergency equipment', col: 0xe8d3b0, comps: ['kabine', 'sauerstoff'], ctx: ['tueren'], cut: 'oben', view: 'top', act: [],
+    kurz: 'The cabin of the 737-200 has the fuselage cross-section of the 707: six seats per row with a single aisle. Typical are about 115 seats in two classes, at most 130. At the front are galley and lavatory, at the rear a second galley and lavatory. Two overwing emergency exits supplement the four doors.',
     ablauf: [
-      'Vier Türen: zwei Einstiegstüren links, zwei Servicetüren rechts. Viele -200 haben vorn eine eingebaute Treppe (Airstair), damit sie ohne Fluggasttreppe auskommen.',
-      'Je Seite ein Notausstieg über dem Flügel; Passagiere steigen auf den Flügel und rutschen über die Hinterkante hinunter.',
-      'An den Türen sind Notrutschen befestigt; im Notfall werden sie vor dem Öffnen am Boden eingehakt (armed) und blasen sich beim Öffnen auf.',
-      'Notbeleuchtung mit Bodenleitsystem führt im Dunkeln zu den Ausgängen; sie hat eigene Batterien.',
-      'Feuerlöscher, Sauerstoffflaschen, Megafone, Erste-Hilfe-Material und bei Überwasserflügen Schwimmwesten und Rettungsflösse liegen verteilt in der Kabine.'
+      'Four doors: two entry doors on the left, two service doors on the right. Many -200s have a built-in stair (airstair) at the front so that they can do without passenger steps.',
+      'One overwing emergency exit per side; passengers climb onto the wing and slide down over the trailing edge.',
+      'Escape slides are attached to the doors; for an emergency they are hooked into the floor before opening (armed) and inflate when the door is opened.',
+      'Emergency lighting with floor path marking leads to the exits in the dark; it has its own batteries.',
+      'Fire extinguishers, oxygen bottles, megaphones, first-aid kits and, on flights over water, life jackets and life rafts are distributed in the cabin.'
     ],
-    cockpit: 'Schalter für Anschnall- und Rauchverbotszeichen, Notbeleuchtung (ARMED, ON, OFF), Rufknöpfe zur Kabine; Anzeigeleuchten für offene Türen.',
+    cockpit: 'Switches for seat belt and no smoking signs, emergency lights (ARMED, ON, OFF), call buttons to the cabin; indicator lights for open doors.',
     pruef: [
-      'Evakuierung innerhalb von 90 Sekunden mit der Hälfte der Ausgänge (CS 25.803).',
-      'Je 50 Passagiersitze ein Flugbegleiter (Mindestbesatzung).',
-      'Die Zahl der Sitze ist durch die Notausgänge begrenzt, nicht durch die Kabinenlänge.',
-      'Rauchschutzhauben (PBE) für die Besatzung; Feuerlöscher mit Halon für Kabinenbrände.'
+      'Evacuation within 90 seconds using half of the exits (CS 25.803).',
+      'One flight attendant per 50 passenger seats (minimum crew).',
+      'The number of seats is limited by the emergency exits, not by the cabin length.',
+      'Smoke hoods (PBE) for the crew; halon fire extinguishers for cabin fires.'
     ] },
-  { id: 'feuer', ata: '26', name: 'Brandschutz', col: 0xff4f4f, comps: ['brandschutz'], ctx: ['triebwerk', 'pylone', 'apu', 'fracht'],
+  { id: 'feuer', ata: '26', name: 'Fire protection', col: 0xff4f4f, comps: ['brandschutz'], ctx: ['triebwerk', 'pylone', 'apu', 'fracht'],
     view: { dir: [-0.6, 0.38, 0.7], t: [16.55, -0.3, 0.5], span: 26 }, flow: ['fire'], act: [],
-    kurz: 'Brandmeldeschleifen in jeder Triebwerksgondel, in der APU und im Fahrwerksschacht melden Feuer und Überhitzung. Zwei Löschflaschen im Hauptfahrwerksschacht bedienen wahlweise das linke oder rechte Triebwerk; die APU hat eine eigene Flasche. Die Frachträume der -200 waren ursprünglich ohne Löschanlage gebaut: Sie sind so dicht, dass ein Feuer aus Sauerstoffmangel erstickt.',
+    kurz: 'Fire detection loops in each engine nacelle, in the APU and in the wheel well report fire and overheat. Two extinguisher bottles in the main gear well serve either the left or the right engine; the APU has its own bottle. The cargo holds of the -200 were originally built without an extinguishing system: they are so airtight that a fire suffocates from lack of oxygen.',
     ablauf: [
-      'Ein Meldekreis (Fühlerschleife) misst die Temperatur entlang des Triebwerks. Wird sie zu hoch, ertönt die Feuerglocke, Master Fire Warning und der Feuergriff leuchten rot.',
-      'Ziehen des Feuergriffs schliesst Kraftstoff, Hydraulik, Zapfluft und trennt den Generator.',
-      'Drehen des Griffs nach links oder rechts entlädt eine der beiden Flaschen in das Triebwerk. Brennt es nach rund 30 Sekunden weiter, folgt die zweite Flasche.',
-      'Die APU löscht ihre Flasche auf Knopfdruck, am Boden bei Feuer auch selbsttätig über die Bodenwarnung.',
-      'Toiletten haben Rauchmelder und einen kleinen Löscher im Abfallbehälter; in der Kabine stehen Handfeuerlöscher.'
+      'A detection loop measures the temperature along the engine. If it gets too high, the fire bell sounds, and the master fire warning and the fire handle light up red.',
+      'Pulling the fire handle shuts off fuel, hydraulics and bleed air and disconnects the generator.',
+      'Turning the handle left or right discharges one of the two bottles into the engine. If the fire is still burning after about 30 seconds, the second bottle follows.',
+      'The APU discharges its bottle at the push of a button, and on the ground in case of fire also automatically via the ground warning.',
+      'Lavatories have smoke detectors and a small extinguisher in the waste bin; hand-held fire extinguishers are in the cabin.'
     ],
-    cockpit: 'Brandschutzpaneel im hinteren Mittelpult mit den Feuergriffen für Triebwerk 1, APU und Triebwerk 2, Testschalter für Meldekreise und Flaschen, Anzeigen für entladene Flaschen; Feuerwarnleuchten vor beiden Piloten.',
+    cockpit: 'Fire protection panel in the aft centre pedestal with the fire handles for engine 1, APU and engine 2, test switches for loops and bottles, indications for discharged bottles; fire warning lights in front of both pilots.',
     pruef: [
-      'Brandklassen: A feste Stoffe, B Flüssigkeiten, C Gase, D Metalle. Wasser nur für Klasse A, Halon für A, B und C.',
-      'Meldesysteme: Schleifen mit Eutektikum (Widerstand sinkt bei Hitze) oder Gas (Druck steigt); Einzelmelder (Thermoschalter). Rauchmelder optisch oder ionisierend.',
-      'Frachtraumklassen: Klasse D (alt) erstickt Feuer durch Dichtheit, Klasse C mit Melder und Löscher. Seit 2008 müssen Klasse-D-Räume umgerüstet sein.',
-      'Bremsbrand: kein Wasser auf heisse Bremsen; Feuerwehr nähert sich von vorn oder hinten, nicht seitlich (Felgen können bersten).'
+      'Fire classes: A solids, B liquids, C gases, D metals. Water only for class A, halon for A, B and C.',
+      'Detection systems: loops with a eutectic salt (resistance drops with heat) or gas (pressure rises); spot detectors (thermal switches). Smoke detectors optical or ionising.',
+      'Cargo compartment classes: class D (old) suffocates fire through airtightness, class C with detector and extinguisher. Since 2008 class D compartments must have been converted.',
+      'Brake fire: no water on hot brakes; the fire brigade approaches from the front or rear, not from the side (rims can burst).'
     ] },
-  { id: 'steuerung', ata: '27', name: 'Flugsteuerung (Seilzüge)', col: 0x4d7dff, comps: ['vorfluegel', 'klappen', 'querruder', 'spoiler', 'hoehenruder', 'seitenruder', 'hoehenleitwerk'], ctx: [],
+  { id: 'steuerung', ata: '27', name: 'Flight controls (cables)', col: 0x4d7dff, comps: ['vorfluegel', 'klappen', 'querruder', 'spoiler', 'hoehenruder', 'seitenruder', 'hoehenleitwerk'], ctx: [],
     view: { dir: [-0.3, 0.75, 0.6], t: [17.55, -0.5, 0], span: 29 }, act: ['ctl', 'flaps'],
-    kurz: 'Steuerhorn und Pedale bewegen Stahlseile bis zu hydraulischen Stelleinheiten (PCU) an Querrudern, Höhenrudern und Seitenruder. Die Hydrauliksysteme A und B arbeiten parallel. Fallen beide aus, lassen sich Quer- und Höhenruder direkt über die Seile und Ausgleichsruder bewegen (Manual Reversion): schwer, aber fliegbar. Dazu kommen Flugspoiler, Trimmflosse, Krügerklappen, Vorflügel und dreifach spaltige Landeklappen.',
+    kurz: 'Control wheel and pedals move steel cables to hydraulic power control units (PCU) on the ailerons, elevators and rudder. Hydraulic systems A and B work in parallel. If both fail, the ailerons and elevators can be moved directly via the cables and balance tabs (manual reversion): heavy, but flyable. In addition there are flight spoilers, trimmable stabiliser, Krueger flaps, slats and triple-slotted flaps.',
     ablauf: [
-      'Rollen: Das Steuerhorn bewegt die Querruder; ab rund 10° Ausschlag fahren auf dem kurveninneren Flügel die Flugspoiler mit aus und helfen beim Rollen.',
-      'Nicken: Die Steuersäule bewegt die Höhenruder. Ein Steuerdruckrechner (Elevator Feel) erzeugt mit dem Staudruck eine Gegenkraft, damit der Pilot die Fahrt im Steuer spürt.',
-      'Trimmen: Die ganze Höhenflosse verstellt sich elektrisch über die Trimmschalter am Steuerhorn, über den Autopiloten oder von Hand über die grossen Trimmräder neben den Schubhebeln.',
-      'Gieren: Die Pedale bewegen das Seitenruder über eine hydraulische Einheit; ein Gierdämpfer dämpft die Taumelschwingung. Als Reserve gibt es eine Standby-Einheit.',
-      'Klappen: Ein Hydraulikmotor (System B) treibt über Drehwellen und Spindeln alle Klappen; ab Klappen 1 fahren Krügerklappen und Vorflügel ganz aus. Als Ersatz fährt ein Elektromotor die Klappen langsam aus.'
+      'Roll: the control wheel moves the ailerons; from about 10° of deflection the flight spoilers on the inner wing of the turn also extend and help with roll.',
+      'Pitch: the control column moves the elevators. A feel computer (elevator feel) creates a counterforce with the dynamic pressure, so the pilot feels the speed in the controls.',
+      'Trim: the whole stabiliser moves electrically via the trim switches on the control wheel, via the autopilot, or by hand via the large trim wheels next to the thrust levers.',
+      'Yaw: the pedals move the rudder via a hydraulic unit; a yaw damper damps Dutch roll. As a backup there is a standby unit.',
+      'Flaps: a hydraulic motor (system B) drives all flaps via torque tubes and screwjacks; from flaps 1 the Krueger flaps and slats extend fully. As a backup an electric motor extends the flaps slowly.'
     ],
-    cockpit: 'Steuerhörner und Pedale; Klappenhebel mit Rasten 0 bis 40 und Klappenanzeige; Speed-Brake-Hebel mit Stellung ARMED; Trimmräder mit Anzeige der Flossenstellung; Trimm-Unterbrecherschalter (STAB TRIM CUTOUT); Paneel FLIGHT CONTROLS mit Schaltern für A und B, Standby-Seitenruder, Gierdämpfer und Ersatzklappen.',
+    cockpit: 'Control wheels and pedals; flap lever with detents 0 to 40 and flap indicator; speed brake lever with ARMED position; trim wheels with stabiliser position indicator; trim cutout switches (STAB TRIM CUTOUT); FLIGHT CONTROLS panel with switches for A and B, standby rudder, yaw damper and alternate flaps.',
     pruef: [
-      'Manual Reversion: Ohne Hydraulik bewegen Ausgleichsruder (Balance Tabs) das Ruder aerodynamisch, der Pilot steuert über die Seile. Die Seitenruder-Hilfe fehlt, darum das Standby-System.',
-      'Trimmflosse durchgehend (Runaway): Steuer halten, Autopilot aus, Trimm-Unterbrecher aus, Trimmrad von Hand festhalten.',
-      'Ruderwirksamkeit: Ausschlag proportional zum Staudruck; Steuerdrücke wachsen mit v².',
-      'Querruderumkehr bei hoher Fahrt: Der Flügel verwindet sich; darum wirken bei hoher Fahrt die Spoiler stärker mit.',
-      'Mach-Trim: Mit steigender Machzahl verstellt ein Stellglied die Höhenruder-Neutrallage nach oben, gegen den Mach Tuck.'
+      'Manual reversion: without hydraulics, balance tabs move the control surface aerodynamically, and the pilot controls via the cables. There is no rudder backup this way, hence the standby system.',
+      'Runaway stabiliser: hold the controls, autopilot off, trim cutout off, hold the trim wheel by hand.',
+      'Control effectiveness: deflection effect proportional to dynamic pressure; control forces grow with v².',
+      'Aileron reversal at high speed: the wing twists; that is why the spoilers play a larger part at high speed.',
+      'Mach trim: as Mach number rises, an actuator moves the elevator neutral position upwards, against Mach tuck.'
     ] },
-  { id: 'kraftstoff', ata: '28', name: 'Kraftstoffanlage', col: 0xff9c33, comps: ['kraftstoff'], ctx: ['triebwerk', 'pylone', 'apu'], view: 'top', act: ['eng', 'apu'],
-    kurz: 'Drei Tanks: je ein Haupttank im linken und rechten Flügel und ein Mitteltank im Mittelflügel, zusammen rund 19 500 Liter bei der Advanced. In jedem Tank fördern zwei elektrische Pumpen. Normal versorgt jeder Haupttank sein Triebwerk; ein Querspeiseventil verbindet beide Seiten. Mitteltankkraftstoff wird zuerst verbraucht.',
+  { id: 'kraftstoff', ata: '28', name: 'Fuel system', col: 0xff9c33, comps: ['kraftstoff'], ctx: ['triebwerk', 'pylone', 'apu'], view: 'top', act: ['eng', 'apu'],
+    kurz: 'Three tanks: one main tank each in the left and right wing and a centre tank in the centre wing, together about 19,500 litres on the Advanced. In each tank two electric pumps deliver fuel. Normally each main tank supplies its own engine; a crossfeed valve connects both sides. Centre tank fuel is used first.',
     ablauf: [
-      'Betankt wird über einen Druckanschluss unter der rechten Flügelvorderkante; ein Bedienfeld regelt die Füllung jedes Tanks.',
-      'Vor dem Start laufen die Pumpen im Mitteltank; sie drücken stärker als die Flügeltankpumpen und werden darum zuerst leergefahren.',
-      'Ist der Mitteltank leer, übernehmen die Pumpen der Haupttanks: Tank 1 versorgt Triebwerk 1, Tank 2 Triebwerk 2.',
-      'Wird eine Seite schwerer, öffnet die Crew das Querspeiseventil und schaltet die Pumpen der leichteren Seite aus.',
-      'Vor dem Triebwerk wärmt ein Wärmetauscher den Kraftstoff, damit Eiskristalle den Filter nicht verstopfen (Fuel Heat).'
+      'Refuelling is through a pressure connection under the right wing leading edge; a control panel regulates the filling of each tank.',
+      'Before take-off the centre tank pumps run; they deliver higher pressure than the wing tank pumps and are therefore emptied first.',
+      'When the centre tank is empty, the main tank pumps take over: tank 1 supplies engine 1, tank 2 engine 2.',
+      'If one side becomes heavier, the crew opens the crossfeed valve and switches off the pumps on the lighter side.',
+      'Ahead of the engine a heat exchanger warms the fuel so that ice crystals do not clog the filter (fuel heat).'
     ],
-    cockpit: 'Kraftstoffpaneel mit Pumpenschaltern und Druckwarnleuchten (LOW PRESSURE), Querspeiseschalter mit Ventilanzeige, Mengenanzeigen je Tank, Kraftstofftemperatur, Fuel-Heat-Schalter und Filterverstopfungsanzeige.',
+    cockpit: 'Fuel panel with pump switches and LOW PRESSURE warning lights, crossfeed switch with valve indication, quantity indicators per tank, fuel temperature, fuel heat switch and filter bypass indication.',
     pruef: [
-      'Jet A-1: Gefrierpunkt höchstens −47 °C. Dichte rund 0,8 kg/l.',
-      'Fallen beide Pumpen eines Tanks aus, saugt die triebwerksgetriebene Pumpe den Kraftstoff an (Suction Feed); in grosser Höhe kann gelöstes Gas ausperlen, darum gilt eine Höhenbeschränkung.',
-      'Kraftstoff im Flügel entlastet die Flügelwurzel (Biegemoment): Flügeltanks werden zuletzt geleert.',
-      'Die 737-200 hat kein Kraftstoff-Ablasssystem; vor einer frühen Landung muss sie kreisen oder überschwer landen.'
+      'Jet A-1: freezing point at most −47 °C. Density about 0.8 kg/l.',
+      'If both pumps of a tank fail, the engine-driven pump sucks the fuel (suction feed); at high altitude dissolved gas can come out of solution, so an altitude limit applies.',
+      'Fuel in the wing relieves the wing root (bending moment): wing tanks are emptied last.',
+      'The 737-200 has no fuel jettison system; before an early landing it must hold or land overweight.'
     ] },
-  { id: 'hydraulik', ata: '29', name: 'Hydraulik', col: 0x3fbf5f, comps: ['hyd_g', 'hyd_b', 'hyd_y'], ctx: ['vorfluegel', 'klappen', 'querruder', 'spoiler', 'hoehenruder', 'seitenruder', 'hauptfahrwerk', 'bugfahrwerk', 'triebwerk', 'pylone'],
+  { id: 'hydraulik', ata: '29', name: 'Hydraulics', col: 0x3fbf5f, comps: ['hyd_g', 'hyd_b', 'hyd_y'], ctx: ['vorfluegel', 'klappen', 'querruder', 'spoiler', 'hoehenruder', 'seitenruder', 'hauptfahrwerk', 'bugfahrwerk', 'triebwerk', 'pylone'],
     view: 'top', act: ['eng', 'eng1', 'yelec', 'rat'],
-    kurz: 'Zwei Hauptsysteme mit 3 000 psi: System A mit zwei triebwerksgetriebenen Pumpen und System B mit zwei elektrischen Pumpen. Beide bewegen gemeinsam Querruder, Höhenruder und Seitenruder. Ein kleines Standby-System mit eigener Elektropumpe ist die Reserve für Seitenruder, Vorderkanten und Schubumkehrer. Grün im Modell ist A, Blau ist B, Gelb ist Standby.',
+    kurz: 'Two main systems at 3,000 psi: system A with two engine-driven pumps and system B with two electric pumps. Together both move the ailerons, elevators and rudder. A small standby system with its own electric pump is the backup for rudder, leading edges and thrust reversers. In the model green is A, blue is B, yellow is standby.',
     ablauf: [
-      'System A: Sobald ein Triebwerk läuft, liefert seine Pumpe Druck. Im Modell: „Nur Triebwerk 1“ zeigt, dass eine Pumpe das System hält.',
-      'System B: Die Elektropumpen laufen, sobald Strom da ist und die Crew sie einschaltet, also auch am Boden mit APU oder Bodenstrom.',
-      'A betätigt Fahrwerk, Bugradlenkung, Bodenspoiler, Schubumkehr und die Ersatzbremsen; B die Landeklappen, Vorderkanten und Normalbremsen.',
-      'Die Behälter im Hauptfahrwerksschacht sind mit Zapfluft vorgespannt, damit die Pumpen nicht Luft ansaugen.',
-      'Standby: Bei Ausfall von A oder B schaltet die Crew die Standby-Pumpe ein. Sie treibt die Standby-Seitenrudereinheit und kann die Vorderkanten ausfahren.'
+      'System A: as soon as an engine runs, its pump supplies pressure. In the model: "Engine 1 only" shows that one pump holds the system.',
+      'System B: the electric pumps run as soon as there is electricity and the crew switches them on, so also on the ground with APU or ground power.',
+      'A operates the landing gear, nose wheel steering, ground spoilers, thrust reversers and the alternate brakes; B the flaps, leading edges and normal brakes.',
+      'The reservoirs in the main gear well are pressurised with bleed air so that the pumps do not suck in air.',
+      'Standby: if A or B fails, the crew switches on the standby pump. It drives the standby rudder unit and can extend the leading edges.'
     ],
-    cockpit: 'Hydraulikpaneel mit Pumpenschaltern und LOW-PRESSURE-Leuchten für A und B, Druckanzeigen, Mengenanzeigen der Behälter; Paneel FLIGHT CONTROLS mit den Schaltern A, B und STBY RUD; Bremsdruckanzeige.',
+    cockpit: 'Hydraulic panel with pump switches and LOW PRESSURE lights for A and B, pressure indicators, reservoir quantity indicators; FLIGHT CONTROLS panel with switches A, B and STBY RUD; brake pressure indicator.',
     pruef: [
-      'Druck p = F / A: Kleine Kolben mit hohem Druck erzeugen grosse Kräfte. Flüssigkeit ist praktisch inkompressibel.',
-      'Pumpen mit konstantem Druck und veränderlicher Fördermenge (Axialkolben mit Schrägscheibe) sind Standard.',
-      'Speicher (Akkumulator) glättet Druckspitzen und hält Druck für die Parkbremse.',
-      'Hydraulikflüssigkeit Skydrol (Phosphatester): feuerbeständig, aber hautreizend und lackschädigend.',
-      'Ausfall A und B: Quer- und Höhenruder mechanisch (Manual Reversion), Seitenruder über Standby, Fahrwerk durch Schwerkraft, Klappen elektrisch.'
+      'Pressure p = F / A: small pistons with high pressure produce large forces. The fluid is practically incompressible.',
+      'Constant-pressure, variable-delivery pumps (axial piston with swash plate) are standard.',
+      'An accumulator smooths pressure peaks and holds pressure for the parking brake.',
+      'Hydraulic fluid Skydrol (phosphate ester): fire-resistant, but irritates the skin and damages paint.',
+      'Loss of A and B: ailerons and elevators mechanical (manual reversion), rudder via standby, landing gear by gravity, flaps electric.'
     ] },
-  { id: 'eis', ata: '30', name: 'Eis- und Regenschutz', col: 0xff70d0, comps: ['eisschutz'], ctx: ['zapfluft', 'triebwerk', 'pylone'],
+  { id: 'eis', ata: '30', name: 'Ice and rain protection', col: 0xff70d0, comps: ['eisschutz'], ctx: ['zapfluft', 'triebwerk', 'pylone'],
     view: { dir: [-0.72, 0.5, 0.48], t: [14.05, -0.6, 6.0], span: 17 }, act: ['ai', 'eng'],
-    kurz: 'Heisse Zapfluft enteist die Vorflügel und die Triebwerkseinläufe mit Lippe, Einlaufleitschaufeln und Nabe. Die Krügerklappen und das Höhenleitwerk werden nicht beheizt. Elektrisch beheizt werden die Frontscheiben, Staurohre, statische Druckentnahmen, Anstellwinkelgeber und Temperaturfühler. Gegen Regen gibt es Scheibenwischer und Regenabweiser.',
+    kurz: 'Hot bleed air de-ices the slats and the engine inlets with lip, inlet guide vanes and hub. The Krueger flaps and the horizontal stabiliser are not heated. The windscreens, pitot probes, static ports, angle-of-attack vanes and temperature probes are heated electrically. Against rain there are wipers and rain repellent.',
     ablauf: [
-      'Wing Anti-Ice öffnet je ein Ventil; Zapfluft strömt durch Rohre mit Löchern (Piccolo Tubes) in die Vorflügel und tritt unten aus.',
-      'Engine Anti-Ice führt Luft aus dem Hochdruckverdichter in Einlauflippe, Leitschaufeln und Nabe des JT8D.',
-      'Fenster- und Sondenheizung laufen elektrisch, sobald die Crew sie einschaltet; die Scheiben werden auch weicher und damit vogelschlagfester.',
-      'Regen: Wischer und auf Knopfdruck ein Regenabweiser, der Wasser von der Scheibe perlen lässt.',
-      'Im Modell: „Eisschutz ein“ wählen. Ohne laufendes Triebwerk gibt es keine Heissluft.'
+      'Wing anti-ice opens one valve per side; bleed air flows through perforated tubes (piccolo tubes) into the slats and exits at the bottom.',
+      'Engine anti-ice leads air from the high-pressure compressor into the inlet lip, guide vanes and hub of the JT8D.',
+      'Window and probe heating run electrically as soon as the crew switches them on; the windows also become softer and therefore more resistant to bird strikes.',
+      'Rain: wipers and, at the push of a button, a rain repellent that makes water bead off the windscreen.',
+      'In the model: select "Anti-ice on". Without a running engine there is no hot air.'
     ],
-    cockpit: 'Überkopfpaneel mit Schaltern WING ANTI-ICE und ENGINE ANTI-ICE samt Ventilanzeigen, WINDOW HEAT je Scheibe, PITOT/STATIC HEAT mit Ausfallleuchten; Wischerschalter.',
+    cockpit: 'Overhead panel with WING ANTI-ICE and ENGINE ANTI-ICE switches and valve indications, WINDOW HEAT per window, PITOT/STATIC HEAT with failure lights; wiper switches.',
     pruef: [
-      'Vereisungsbedingungen: TAT unter +10 °C mit sichtbarer Feuchte (Wolken, Nebel unter 1 600 m Sicht, Regen, Schnee); am Boden auch auf nasser Piste.',
-      'Anti-Icing verhindert Eisbildung, De-Icing entfernt gebildetes Eis. Die 737 nutzt am Flügel Anti-Icing mit Heissluft.',
-      'Klareis (grosse Tropfen, −0 bis −10 °C) ist am gefährlichsten; Raueis (kleine Tropfen, kälter) bildet sich vorn.',
-      'Enteisung am Boden: Typ-I-Flüssigkeit entfernt, Typ II und IV schützen eine Zeit lang (Holdover Time).',
-      'Eis an der Vorderkante senkt CL,max und den kritischen Anstellwinkel: Überziehwarnung kommt zu spät.'
+      'Icing conditions: TAT below +10 °C with visible moisture (clouds, fog with visibility below 1,600 m, rain, snow); on the ground also on a wet runway.',
+      'Anti-icing prevents ice from forming, de-icing removes ice that has formed. The 737 uses hot-air anti-icing on the wing.',
+      'Clear ice (large droplets, 0 to −10 °C) is the most dangerous; rime ice (small droplets, colder) forms at the front.',
+      'De-icing on the ground: type I fluid removes ice, types II and IV protect for a while (holdover time).',
+      'Ice on the leading edge lowers CL,max and the critical angle of attack: the stall warning comes too late.'
     ] },
-  { id: 'anzeigen', ata: '31', name: 'Instrumente, Warnungen, Flugschreiber', col: 0xffb224, comps: ['cockpit', 'rechner'], ctx: [], view: 'pilot', act: ['ph_park', 'ph_to', 'ph_cruise'],
-    kurz: 'Alles ist analog: Vor jedem Piloten steht das «T» aus Fahrtmesser, künstlichem Horizont, Höhenmesser und darunter dem Kurskreisel. In der Mitte die Triebwerksinstrumente: EPR, N1, EGT, N2 und Kraftstofffluss. Warnungen kommen über die rote Feuerwarnung und die gelbe Master Caution mit einer Sammelanzeige. Ein Flugdatenschreiber und der Sprachrekorder sitzen im Heck.',
+  { id: 'anzeigen', ata: '31', name: 'Instruments, warnings, flight recorder', col: 0xffb224, comps: ['cockpit', 'rechner'], ctx: [], view: 'pilot', act: ['ph_park', 'ph_to', 'ph_cruise'],
+    kurz: 'Everything is analogue: in front of each pilot is the "T" of airspeed indicator, attitude indicator, altimeter and below them the heading indicator. In the middle are the engine instruments: EPR, N1, EGT, N2 and fuel flow. Warnings come via the red fire warning and the amber master caution with an annunciator panel. A flight data recorder and the voice recorder sit in the tail.',
     ablauf: [
-      'Der Fahrtmesser ist eine Druckdose zwischen Gesamt- und statischem Druck; ein rot-weisser Zeiger (Barber Pole) zeigt die Höchstfahrt.',
-      'Künstlicher Horizont und Kurskreisel werden von Kreiseln gespeist; ein Ersatzhorizont sitzt in der Mitte.',
-      'Die Master Caution leuchtet bei jeder Störung gelb; die Sammelanzeige daneben sagt, in welchem Paneel die Ursache liegt.',
-      'Akustische Warnungen: Feuerglocke, Startkonfigurationshorn (Klappen, Trimmung oder Spoiler falsch beim Gasgeben), Fahrwerkshorn, Overspeed-Klappern, Kabinenhöhenhorn.',
-      'Flugschreiber: früher eine Metallfolie, später Magnetband und Halbleiterspeicher; der Sprachrekorder hält die letzten 30 Minuten.'
+      'The airspeed indicator is a capsule between total and static pressure; a red-and-white needle (barber pole) shows the maximum speed.',
+      'Attitude indicator and heading indicator are driven by gyros; a standby horizon sits in the middle.',
+      'The master caution lights up amber for every fault; the annunciator next to it shows in which panel the cause lies.',
+      'Aural warnings: fire bell, take-off configuration horn (flaps, trim or spoilers wrong when thrust is applied), landing gear horn, overspeed clacker, cabin altitude horn.',
+      'Flight recorder: originally a metal foil, later magnetic tape and solid-state memory; the voice recorder holds the last 30 minutes.'
     ],
-    cockpit: 'Instrumentenbrett mit Rundinstrumenten, Master Caution und Fire Warning vor beiden Piloten, Klappenanzeige und Fahrwerkslampen in der Mitte; Prüftaster für die Warnleuchten.',
+    cockpit: 'Instrument panel with round dials, master caution and fire warning in front of both pilots, flap indicator and gear lights in the middle; test buttons for the warning lights.',
     pruef: [
-      'Fahrtmesser misst Staudruck, also IAS; CAS korrigiert Einbau- und Instrumentenfehler; EAS berücksichtigt die Kompressibilität; TAS die Dichte.',
-      'Statische Öffnung verstopft: Höhenmesser bleibt stehen, Fahrtmesser zeigt im Steigflug zu viel, im Sinken zu wenig. Staurohr verstopft mit offenem Ablauf: Fahrt fällt auf null; mit geschlossenem: Fahrtmesser wirkt wie ein Höhenmesser.',
-      'Kreiselfehler: Präzession, scheinbare Drift durch Erddrehung (15° · sin Breite pro Stunde).',
-      'EPR = Druck am Austritt / Druck am Eintritt: bei JT8D das Mass für den Schub.',
-      'GPWS (Bodenannäherungswarnung) wurde ab 1975 in den USA Pflicht und in viele -200 nachgerüstet.'
+      'The airspeed indicator measures dynamic pressure, i.e. IAS; CAS corrects installation and instrument errors; EAS accounts for compressibility; TAS for density.',
+      'Static port blocked: altimeter freezes, airspeed indicator over-reads in the climb and under-reads in the descent. Pitot probe blocked with drain open: airspeed drops to zero; with drain closed: the airspeed indicator acts like an altimeter.',
+      'Gyro errors: precession, apparent drift due to the earth\'s rotation (15° · sin latitude per hour).',
+      'EPR = pressure at the exit / pressure at the inlet: on the JT8D the measure of thrust.',
+      'GPWS (ground proximity warning) became mandatory in the USA from 1975 and was retrofitted to many -200s.'
     ] },
-  { id: 'fahrwerk', ata: '32', name: 'Fahrwerk und Bremsen', col: 0xd9dee4, comps: ['hauptfahrwerk', 'bugfahrwerk'], ctx: ['hyd_g', 'hyd_b'],
+  { id: 'fahrwerk', ata: '32', name: 'Landing gear and brakes', col: 0xd9dee4, comps: ['hauptfahrwerk', 'bugfahrwerk'], ctx: ['hyd_g', 'hyd_b'],
     view: { dir: [-0.62, -0.12, 0.78], t: [11.01, -2.0, 0], span: 19 }, act: ['gear'],
-    kurz: 'Das Hauptfahrwerk klappt nach innen in den Rumpf ein, ganz ohne Fahrwerksklappen: Die Räder liegen offen im Schacht, die Radkappen schliessen bündig mit dem Rumpf ab. Das Bugfahrwerk fährt nach vorn ein und hat Klappen. Antrieb ist die Hydraulik System A, notfalls fällt das Fahrwerk durch Schwerkraft heraus.',
+    kurz: 'The main gear retracts inwards into the fuselage without any gear doors: the wheels lie exposed in the well, and the hubcaps sit flush with the fuselage. The nose gear retracts forward and has doors. It is powered by hydraulic system A; in an emergency the gear falls out by gravity.',
     ablauf: [
-      'Fahrwerkshebel UP: Hydraulik A entriegelt die Fahrwerke, Stellzylinder ziehen sie ein, Uplocks halten sie oben.',
-      'Die Hauptfahrwerksbeine schwenken quer ein; das äussere Rad liegt mit der Radkappe in einer Gummidichtung des Rumpfs.',
-      'Fahrwerkshebel DOWN: Uplocks öffnen, Fahrwerke fallen und werden ausgefahren; Seitenstreben verriegeln sie. Drei grüne Lampen bedeuten ausgefahren und verriegelt.',
-      'Notausfahren: Griffe im Cockpitboden ziehen über Seile die Uplocks auf; die Fahrwerke fallen durch Schwerkraft und Fahrtwind.',
-      'Bremsen: Mehrscheibenbremsen aus Stahl, gespeist von System B, Ersatz von A; ein Antiblockiersystem verhindert Blockieren. Viele -200 Advanced haben Autobremse.'
+      'Gear lever UP: hydraulics A unlocks the gears, actuators retract them, uplocks hold them up.',
+      'The main gear legs swing in sideways; the outer wheel with its hubcap lies in a rubber seal in the fuselage.',
+      'Gear lever DOWN: uplocks open, the gears fall and are extended; side braces lock them. Three green lights mean down and locked.',
+      'Manual extension: handles in the cockpit floor pull the uplocks open via cables; the gears fall by gravity and airflow.',
+      'Brakes: steel multi-disc brakes, supplied by system B, backup from A; an anti-skid system prevents locking. Many -200 Advanced have autobrake.'
     ],
-    cockpit: 'Fahrwerkshebel mit roten und grünen Lampen in der Mitte des Instrumentenbretts; Notausfahrgriffe im Boden; Parkbremshebel; Bugradlenkrad (Tiller) links neben dem Kapitän; Antiskid- und Autobremsschalter.',
+    cockpit: 'Gear lever with red and green lights in the middle of the instrument panel; manual extension handles in the floor; parking brake lever; nose wheel steering tiller to the left of the captain; anti-skid and autobrake switches.',
     pruef: [
-      'Aquaplaning: Dynamisches Aufschwimmen ab etwa 9 · √p (kt, p in psi) beim drehenden Rad, rund 7,7 · √p beim stehenden.',
-      'Reifen sind mit Stickstoff gefüllt (kein Sauerstoff, keine Feuchte). Schmelzsicherungen in der Felge lassen nach heissen Bremsungen Druck ab.',
-      'Nach einem Startabbruch mit hoher Energie Bremsen abkühlen lassen; Brems-Energie hängt von v² ab.',
-      'Bugradlenkung über den Tiller bis rund ±78°, über die Pedale nur wenige Grad.',
-      'Für unbefestigte Pisten gab es einen Kiesbahnsatz (Gravel Kit): Abweiser am Bugrad und Blasdüsen vor den Triebwerken gegen Steinschlag.'
+      'Aquaplaning: dynamic hydroplaning from about 9 · √p (kt, p in psi) with a rotating wheel, about 7.7 · √p with a non-rotating one.',
+      'Tyres are filled with nitrogen (no oxygen, no moisture). Fusible plugs in the rim release pressure after hot braking.',
+      'After a high-energy rejected take-off let the brakes cool; brake energy depends on v².',
+      'Nose wheel steering via the tiller up to about ±78°, via the pedals only a few degrees.',
+      'For unpaved runways there was a gravel kit: deflector on the nose wheel and blow-away jets ahead of the engines against stone damage.'
     ] },
-  { id: 'licht', ata: '33', name: 'Beleuchtung', col: 0xff5a5a, comps: ['licht'], ctx: [], view: 'home', act: ['light'],
-    kurz: 'Positionslichter zeigen die Flugrichtung: rot links, grün rechts, weiss am Heck. Weisse Blitzlichter und rote Drehlichter (Beacon) auf Rücken und Bauch machen das Flugzeug sichtbar. Dazu Landescheinwerfer, Abrollscheinwerfer, Rollscheinwerfer am Bugfahrwerk und Flügelscheinwerfer, mit denen die Crew nachts nach Eis am Flügel schaut.',
+  { id: 'licht', ata: '33', name: 'Lighting', col: 0xff5a5a, comps: ['licht'], ctx: [], view: 'home', act: ['light'],
+    kurz: 'Navigation lights show the direction of flight: red left, green right, white at the tail. White strobe lights and red rotating beacons on the top and bottom make the aircraft visible. In addition landing lights, runway turnoff lights, taxi light on the nose gear and wing lights with which the crew checks the wing for ice at night.',
     ablauf: [
-      'Vor dem Anlassen geht das Beacon an: Achtung, Triebwerke laufen gleich.',
-      'Beim Rollen kommen Roll- und Abrollscheinwerfer dazu; beim Aufrollen auf die Piste Blitzlichter und Landescheinwerfer.',
-      'Unter 10 000 ft bleiben die Landescheinwerfer an, damit andere das Flugzeug sehen und Vögel ausweichen.',
-      'Im Modell: „Licht ein“ schaltet die Aussenbeleuchtung, Blitzlichter und Beacon blinken.'
+      'Before engine start the beacon goes on: caution, engines about to run.',
+      'When taxiing, the taxi and turnoff lights are added; when lining up on the runway, strobes and landing lights.',
+      'Below 10,000 ft the landing lights stay on so others can see the aircraft and birds can avoid it.',
+      'In the model: "Lights on" switches the exterior lighting; strobes and beacon flash.'
     ],
-    cockpit: 'Lichtschalter im Überkopfpaneel und am Blendschutz; Innenbeleuchtung mit Dimmern für Instrumente und Paneele.',
+    cockpit: 'Light switches in the overhead panel and on the glareshield; interior lighting with dimmers for instruments and panels.',
     pruef: [
-      'Positionslichter: links rot, rechts grün, je 110° Sektor; Hecklicht weiss 140°.',
-      'Antikollisionslichter (Beacon und Strobes) sind ab Anlassen Pflicht.',
-      'Sieht man ein rotes Positionslicht links und ein grünes rechts, kommt das andere Flugzeug entgegen.'
+      'Navigation lights: red left, green right, each 110° sector; tail light white 140°.',
+      'Anti-collision lights (beacon and strobes) are mandatory from engine start.',
+      'If you see a red navigation light on the left and a green one on the right, the other aircraft is coming towards you.'
     ] },
-  { id: 'navigation', ata: '34', name: 'Luftdaten und Navigation', col: 0x58d68d, comps: ['sensoren', 'rechner'], ctx: [],
+  { id: 'navigation', ata: '34', name: 'Air data and navigation', col: 0x58d68d, comps: ['sensoren', 'rechner'], ctx: [],
     view: { dir: [-0.5, 0.12, 0.86], t: [2.28, -0.3, 0], span: 8 }, act: ['radar'],
-    kurz: 'Staurohre und statische Druckentnahmen vorn am Rumpf liefern Gesamt- und Umgebungsdruck; daraus messen Fahrtmesser, Höhenmesser und Variometer. Für die Navigation hat die 737-200 VOR, ILS, DME, ADF und Wetterradar. Für Langstrecken gab es ein Trägheitsnavigationssystem oder Doppler als Option. Kurskreisel werden von Magnetsonden in den Flügelspitzen nachgeführt.',
+    kurz: 'Pitot probes and static ports at the front of the fuselage provide total and ambient pressure; from these the airspeed indicator, altimeter and vertical speed indicator measure. For navigation the 737-200 has VOR, ILS, DME, ADF and weather radar. For long-haul there was an inertial navigation system or Doppler as an option. Heading gyros are slaved by flux valves in the wingtips.',
     ablauf: [
-      'Die Staurohre sitzen links und rechts vor den Cockpitfenstern, die statischen Öffnungen an beiden Rumpfseiten, damit Seitenschiebeflug ausgeglichen wird.',
-      'Zwei Anstellwinkelgeber an der Rumpfnase steuern die Überziehwarnung (Stick Shaker).',
-      'VOR und ILS empfangen im UKW-Bereich; die Kursablage erscheint im Kurskreisel (HSI), der Gleitweg im künstlichen Horizont.',
-      'Die Wetterradarantenne im Radom schwenkt hin und her; das Bild erscheint auf einem Radarschirm im Mittelpult.',
-      'Ein Funkhöhenmesser misst die Höhe über Grund für den Anflug.'
+      'The pitot probes sit left and right ahead of the cockpit windows, the static ports on both sides of the fuselage so that sideslip is compensated.',
+      'Two angle-of-attack vanes on the nose control the stall warning (stick shaker).',
+      'VOR and ILS receive in the VHF band; the course deviation appears on the HSI, the glide slope on the attitude indicator.',
+      'The weather radar antenna in the radome sweeps back and forth; the image appears on a radar screen in the centre pedestal.',
+      'A radio altimeter measures the height above ground for the approach.'
     ],
-    cockpit: 'Navigationsempfänger (NAV 1, NAV 2, ADF, DME) im Mittelpult, Kurswahl an den Kurskreiseln, Radarbediengerät und Radarschirm, Transponder.',
+    cockpit: 'Navigation receivers (NAV 1, NAV 2, ADF, DME) in the centre pedestal, course selection on the HSIs, radar control unit and radar screen, transponder.',
     pruef: [
-      'VOR: 108–118 MHz, Radial aus dem Phasenvergleich. ILS: Landekurs 108–112 MHz, Gleitweg im UHF-Bereich, meist 3°.',
-      'DME misst Schrägentfernung über Laufzeit; ADF peilt NDB im Langwellen- und Mittelwellenbereich.',
-      'Trägheitsnavigation: Beschleunigungsmesser und Kreisel, keine Aussenhilfe, Drift wächst mit der Zeit.',
-      'Höhenmessereinstellung: QNH unter der Übergangshöhe, 1013,25 hPa (STD) darüber.',
-      'Wetterradar sieht Niederschlag, keine Turbulenz in klarer Luft; Antenne nach unten neigen, um Echos vom Boden zu unterscheiden.'
+      'VOR: 108–118 MHz, radial from phase comparison. ILS: localizer 108–112 MHz, glide slope in the UHF band, usually 3°.',
+      'DME measures slant range via signal travel time; ADF takes bearings on NDBs in the long and medium wave band.',
+      'Inertial navigation: accelerometers and gyros, no external aids, drift grows with time.',
+      'Altimeter setting: QNH below the transition altitude, 1013.25 hPa (STD) above it.',
+      'Weather radar sees precipitation, not clear-air turbulence; tilt the antenna down to distinguish ground returns.'
     ] },
-  { id: 'sauerstoff', ata: '35', name: 'Sauerstoff', col: 0x9be86f, comps: ['sauerstoff'], ctx: ['kabine'], cut: 'oben', view: { dir: [-0.15, 0.95, 0.27], t: [10.42, 0, 0], span: 17 }, flow: ['oxy'], act: [],
-    kurz: 'Die Piloten haben schnell aufsetzbare Masken an einer Hochdruckflasche. Für die Passagiere sitzen chemische Sauerstoffgeneratoren über jeder Sitzreihe; ein Zug an der Maske startet sie für rund 12 Minuten. Frühe -200 hatten auch für die Kabine Sauerstoffflaschen mit Leitungsnetz.',
+  { id: 'sauerstoff', ata: '35', name: 'Oxygen', col: 0x9be86f, comps: ['sauerstoff'], ctx: ['kabine'], cut: 'oben', view: { dir: [-0.15, 0.95, 0.27], t: [10.42, 0, 0], span: 17 }, flow: ['oxy'], act: [],
+    kurz: 'The pilots have quick-donning masks on a high-pressure cylinder. For the passengers, chemical oxygen generators sit above each seat row; pulling on the mask starts them for about 12 minutes. Early -200s also had oxygen cylinders with a distribution network for the cabin.',
     ablauf: [
-      'Steigt die Kabinenhöhe über rund 14 000 ft, öffnen die Klappen der Serviceeinheiten, die Masken fallen herab.',
-      'Ziehen an der Maske löst einen Zündstift: Natriumchlorat zerfällt und gibt Sauerstoff frei. Der Generator wird dabei sehr heiss.',
-      'Die Crew setzt ihre Masken mit einer Hand in wenigen Sekunden auf und spricht über ein Mikrofon in der Maske.',
-      'Gleich danach beginnt der Notabstieg auf 10 000 ft oder die Mindesthöhe, denn der Kabinensauerstoff reicht nur kurz.'
+      'If the cabin altitude rises above about 14,000 ft, the doors of the service units open and the masks drop down.',
+      'Pulling on the mask releases a firing pin: sodium chlorate decomposes and releases oxygen. The generator becomes very hot.',
+      'The crew puts on their masks with one hand in a few seconds and speaks via a microphone in the mask.',
+      'Immediately afterwards the emergency descent to 10,000 ft or the minimum altitude begins, because the cabin oxygen only lasts a short time.'
     ],
-    cockpit: 'Crew-Masken in Behältern neben den Sitzen mit Druckanzeige der Flasche; Schalter zum manuellen Auslösen der Passagiermasken.',
+    cockpit: 'Crew masks in stowage boxes next to the seats with cylinder pressure indication; switch to deploy the passenger masks manually.',
     pruef: [
-      'Druckverlust: Erst Maske auf, dann anderen helfen.',
-      'Crew-Masken mit Verdünnungsautomat (Diluter Demand): mischen Kabinenluft und Sauerstoff je nach Höhe; Stellung 100 % bei Rauch.',
-      'Chemische Generatoren lassen sich nicht abschalten und erzeugen Hitze; als Fracht sind sie Gefahrgut.',
-      'Hypoxie: Euphorie, Sehstörungen, Fehlurteile; die Betroffenen bemerken sie oft selbst nicht.'
+      'Decompression: put your own mask on first, then help others.',
+      'Crew masks with diluter demand: mix cabin air and oxygen depending on altitude; 100% setting for smoke.',
+      'Chemical generators cannot be switched off and produce heat; as cargo they are dangerous goods.',
+      'Hypoxia: euphoria, visual disturbances, poor judgement; those affected often do not notice it themselves.'
     ] },
-  { id: 'pneumatik', ata: '36', name: 'Pneumatik (Zapfluft)', col: 0xff6a3d, comps: ['zapfluft'], ctx: ['triebwerk', 'pylone', 'apu', 'klima'],
+  { id: 'pneumatik', ata: '36', name: 'Pneumatics (bleed air)', col: 0xff6a3d, comps: ['zapfluft'], ctx: ['triebwerk', 'pylone', 'apu', 'klima'],
     view: { dir: [-0.45, 0.62, 0.64], t: [13.05, -0.8, 1.8], span: 21 }, act: ['apu', 'eng'],
-    kurz: 'Das JT8D gibt Druckluft aus seinem Hochdruckverdichter ab: normal aus der 8. Stufe, bei wenig Schub zusätzlich aus der 13. Stufe, damit der Druck reicht. Leitungen führen die Luft in den Rumpf, ein Trennventil koppelt beide Seiten, die APU kann einspeisen. Verbraucher sind Klimaanlage, Flügel- und Triebwerksenteisung, Triebwerksanlass und die Vorspannung der Hydraulik- und Wasserbehälter.',
+    kurz: 'The JT8D delivers compressed air from its high-pressure compressor: normally from the 8th stage, at low thrust additionally from the 13th stage so that the pressure is sufficient. Ducts lead the air into the fuselage, an isolation valve couples both sides, and the APU can feed in. Consumers are the air conditioning, wing and engine anti-ice, engine starting and the pressurisation of the hydraulic and water reservoirs.',
     ablauf: [
-      'Bei hohem Schub reicht die Luft aus der 8. Stufe; im Leerlauf öffnet das Ventil der 13. Stufe.',
-      'Ein Druckregel- und Absperrventil begrenzt den Druck in der Leitung; Überhitzungsfühler entlang der Leitungen melden Lecks.',
-      'Am Boden liefert die APU Zapfluft für Klimaanlage und Anlasser; das Trennventil verbindet dann beide Seiten.',
-      'Der Anlasser ist eine kleine Luftturbine am Getriebe des Triebwerks: Zapfluft dreht N2 hoch, bis Zündung und Kraftstoff zugeschaltet werden.'
+      'At high thrust the 8th-stage air is sufficient; at idle the 13th-stage valve opens.',
+      'A pressure regulating and shutoff valve limits the duct pressure; overheat sensors along the ducts report leaks.',
+      'On the ground the APU supplies bleed air for air conditioning and starter; the isolation valve then connects both sides.',
+      'The starter is a small air turbine on the engine gearbox: bleed air spins N2 up until ignition and fuel are switched on.'
     ],
-    cockpit: 'Zapfluftpaneel mit Schaltern für Triebwerks- und APU-Zapfluft, Trennventil, Doppelzeiger-Kanaldruckanzeige links und rechts, Warnleuchten für Leitungsüberhitzung (DUCT OVERHEAT).',
+    cockpit: 'Bleed air panel with switches for engine and APU bleed, isolation valve, dual-needle duct pressure indicator left and right, warning lights for duct overheat (DUCT OVERHEAT).',
     pruef: [
-      'Zapfluft kostet Schub und erhöht den Verbrauch und die EGT; für Startleistung daher Packs manchmal aus (Packs off takeoff).',
-      'Zwei Entnahmestufen: niedrige Stufe für Wirtschaftlichkeit, hohe Stufe für genug Druck im Leerlauf.',
-      'Leck in einer Zapfluftleitung kann Kabel und Strukturen beschädigen: Überhitzungswarnung und Absperren.',
-      'Rauch in der Kabine aus der Klimaanlage deutet oft auf Öl in der Zapfluft (Fume Event).'
+      'Bleed air costs thrust and increases fuel burn and EGT; for take-off performance the packs are therefore sometimes off (packs off take-off).',
+      'Two bleed stages: low stage for economy, high stage for enough pressure at idle.',
+      'A leak in a bleed duct can damage cables and structure: overheat warning and shutoff.',
+      'Smoke in the cabin from the air conditioning often points to oil in the bleed air (fume event).'
     ] },
-  { id: 'wasser', ata: '38', name: 'Wasser und Abwasser', col: 0x6fb6ff, comps: ['wasser'], ctx: ['kabine'], view: { dir: [-0.45, 0.4, 0.8], t: [21.22, -0.6, 0], span: 16 }, flow: ['water'], act: [],
-    kurz: 'Ein Trinkwassertank unter dem Kabinenboden versorgt Bordküchen und Waschbecken; Druckluft drückt das Wasser durch die Leitungen. Die Toiletten der 737-200 sind Umlauf-Spültoiletten: Jede hat einen eigenen Tank mit Chemie, der Spülwasser filtert und wiederverwendet.',
+  { id: 'wasser', ata: '38', name: 'Water and waste', col: 0x6fb6ff, comps: ['wasser'], ctx: ['kabine'], view: { dir: [-0.45, 0.4, 0.8], t: [21.22, -0.6, 0], span: 16 }, flow: ['water'], act: [],
+    kurz: 'A potable water tank under the cabin floor supplies the galleys and wash basins; compressed air pushes the water through the lines. The lavatories of the 737-200 are recirculating toilets: each has its own tank with chemicals that filters and reuses the flushing water.',
     ablauf: [
-      'Gefüllt wird der Wassertank am Boden über einen Anschluss an der Rumpfunterseite.',
-      'Zapfluft (oder am Boden ein Kompressor) setzt den Tank unter Druck.',
-      'Abwasser aus Waschbecken läuft über beheizte Abflussmasten ins Freie, wo es sofort verdunstet.',
-      'Die Toilettentanks werden am Boden über einen Servicepanel abgepumpt und neu mit Chemie befüllt.'
+      'The water tank is filled on the ground via a connection on the underside of the fuselage.',
+      'Bleed air (or a compressor on the ground) pressurises the tank.',
+      'Waste water from the wash basins runs out via heated drain masts, where it evaporates immediately.',
+      'The toilet tanks are emptied on the ground via a service panel and refilled with chemicals.'
     ],
-    cockpit: 'Keine Bedienung im Cockpit; Füllstandsanzeige am Paneel der Flugbegleiter.',
+    cockpit: 'No controls in the cockpit; level indication on the flight attendant panel.',
     pruef: [
-      'Leitungen und Abflussmasten sind beheizt, damit nichts gefriert.',
-      'Spätere Muster nutzen Vakuumtoiletten mit einem zentralen Tank; die Umlauf-Toilette braucht weniger Leitungen, aber mehr Wartung.'
+      'Lines and drain masts are heated so that nothing freezes.',
+      'Later types use vacuum toilets with a central tank; the recirculating toilet needs fewer lines but more maintenance.'
     ] },
-  { id: 'apu', ata: '49', name: 'Hilfstriebwerk (APU)', col: 0xc9b58a, comps: ['apu'], ctx: ['zapfluft', 'elektrik'], view: { dir: [0.72, 0.28, 0.64], t: [28.13, 0.4, 0], span: 7.5 }, act: ['apu'],
-    kurz: 'Im Heckkonus sitzt hinter einem Brandschott eine kleine Gasturbine vom Typ AiResearch GTCP85. Sie liefert am Boden Strom und Zapfluft für Klimaanlage und Triebwerksanlass. Im Flug darf sie bei der -200 meist nur Strom liefern.',
+  { id: 'apu', ata: '49', name: 'Auxiliary power unit (APU)', col: 0xc9b58a, comps: ['apu'], ctx: ['zapfluft', 'elektrik'], view: { dir: [0.72, 0.28, 0.64], t: [28.13, 0.4, 0], span: 7.5 }, act: ['apu'],
+    kurz: 'In the tail cone, behind a firewall, sits a small AiResearch GTCP85 gas turbine. On the ground it supplies electricity and bleed air for air conditioning and engine starting. In flight on the -200 it may usually only supply electricity.',
     ablauf: [
-      'Batterie an, APU-Schalter auf START: Die Einlassklappe öffnet, ein Elektroanlasser dreht die APU hoch.',
-      'Bei rund 10 % Drehzahl kommen Zündung und Kraftstoff, die APU beschleunigt selbst auf 100 % und hält die Drehzahl konstant.',
-      'Bei Betriebsdrehzahl leuchtet die Bereitschaftsanzeige; der Generator kann zugeschaltet und die Zapfluft geöffnet werden.',
-      'Beim Abstellen läuft sie ohne Last noch eine Weile zum Abkühlen, dann schliesst die Einlassklappe.'
+      'Battery on, APU switch to START: the inlet door opens and an electric starter spins up the APU.',
+      'At about 10% speed ignition and fuel come in, and the APU accelerates by itself to 100% and holds the speed constant.',
+      'At operating speed the ready light comes on; the generator can be connected and the bleed air opened.',
+      'On shutdown it runs without load for a while to cool down, then the inlet door closes.'
     ],
-    cockpit: 'APU-Schalter (OFF, ON, START), EGT-Anzeige, Warnleuchten für Öldruck, Überhitzung und Überdrehzahl; APU-Feuergriff im Brandschutzpaneel.',
+    cockpit: 'APU switch (OFF, ON, START), EGT indicator, warning lights for oil pressure, overheat and overspeed; APU fire handle in the fire protection panel.',
     pruef: [
-      'APU-Drehzahl konstant, Leistung wird über die Kraftstoffmenge geregelt; Grenzwert ist die EGT.',
-      'Zapfluftentnahme belastet die APU mehr als der Generator: Bei hoher EGT wird zuerst die Zapfluft reduziert.',
-      'Bei Feuer am Boden schaltet die APU selbst ab und kann ihre Flasche selbsttätig entladen.'
+      'APU speed is constant, power is controlled via the fuel quantity; the limit is the EGT.',
+      'Bleed air extraction loads the APU more than the generator: at high EGT the bleed air is reduced first.',
+      'In case of fire on the ground the APU shuts down by itself and can discharge its bottle automatically.'
     ] },
-  { id: 'tueren', ata: '52', name: 'Türen und Notausgänge', col: 0xf2c14e, comps: ['tueren', 'fracht'], ctx: ['kabine'], view: 'side', act: ['door'],
-    kurz: 'Vier Kabinentüren als Stopfentüren (Plug Doors): Der Kabinendruck presst sie in den Rahmen. Je Seite ein Notausstieg über dem Flügel. Zwei Frachttüren rechts unten öffnen nach innen und oben; sie werden von Hand bedient.',
+  { id: 'tueren', ata: '52', name: 'Doors and emergency exits', col: 0xf2c14e, comps: ['tueren', 'fracht'], ctx: ['kabine'], view: 'side', act: ['door'],
+    kurz: 'Four cabin doors as plug doors: cabin pressure presses them into the frame. One overwing emergency exit per side. Two cargo doors at the lower right open inwards and upwards; they are operated by hand.',
     ablauf: [
-      'Eine Stopfentür ist grösser als ihre Öffnung. Zum Öffnen zieht man sie erst nach innen, klappt Ober- und Unterkante ein und schwenkt sie dann nach aussen.',
-      'Die Notrutsche liegt in einem Fach an der Tür; vor dem Abflug wird ihre Stange in Bodenbeschläge eingehängt (Slide armed).',
-      'Der Notausstieg über dem Flügel ist ein Stopfen, den man nach innen zieht und hinauswirft.',
-      'Frachttüren: Hebel lösen, Tür von Hand nach innen und oben schieben. Die Fracht wird lose geladen, Container passen nicht hinein.',
-      'Im Modell: „Türen öffnen“.'
+      'A plug door is larger than its opening. To open it, you first pull it inwards, fold in the upper and lower edges and then swing it outwards.',
+      'The escape slide lies in a compartment on the door; before departure its girt bar is hooked into floor fittings (slide armed).',
+      'The overwing exit is a plug that you pull inwards and throw out.',
+      'Cargo doors: release the handle and push the door inwards and upwards by hand. The cargo is loaded loose; containers do not fit.',
+      'In the model: "Open doors".'
     ],
-    cockpit: 'Warnleuchten für offene Türen und Frachttüren auf dem Überkopfpaneel.',
+    cockpit: 'Warning lights for open doors and cargo doors on the overhead panel.',
     pruef: [
-      'Stopfentüren können unter Druck nicht geöffnet werden: Schon 1 psi drückt mit über einer Tonne auf die Tür.',
-      'Ausgangstypen: Typ I (Bodentür, mindestens 61 × 122 cm), Typ III (Notausstieg über dem Flügel, 51 × 91 cm).',
-      'Beim Entwaffnen (Disarm) der Rutsche vor dem Öffnen am Gate unbedingt gegenprüfen (Cross-Check).'
+      'Plug doors cannot be opened under pressure: just 1 psi presses on the door with over a tonne.',
+      'Exit types: type I (floor-level door, at least 61 × 122 cm), type III (overwing exit, 51 × 91 cm).',
+      'When disarming the slide before opening at the gate, always cross-check.'
     ] },
-  { id: 'triebwerke', ata: '70–80', name: 'Triebwerke P&W JT8D', col: 0x9fb4c8, comps: ['triebwerk', 'gondel', 'anbau', 'pylone'], ctx: [], view: 'eng', act: ['eng', 'rev'],
-    kurz: 'Zwei Pratt & Whitney JT8D, Zweiwellen-Mantelstromtriebwerke mit kleinem Nebenstromverhältnis (rund 1:1). Sie hängen unter den Flügeln dicht an der Flügelunterseite, ohne langen Pylon. Je nach Version liefern sie 64 bis 71 kN (14 500 bis 16 000 lbf). Gesteuert wird hydromechanisch, Schubmass ist das Druckverhältnis EPR.',
+  { id: 'triebwerke', ata: '70–80', name: 'P&W JT8D engines', col: 0x9fb4c8, comps: ['triebwerk', 'gondel', 'anbau', 'pylone'], ctx: [], view: 'eng', act: ['eng', 'rev'],
+    kurz: 'Two Pratt & Whitney JT8Ds, two-spool turbofans with a low bypass ratio (about 1:1). They hang under the wings close to the lower wing surface, without a long pylon. Depending on the version they deliver 64 to 71 kN (14,500 to 16,000 lbf). Control is hydromechanical; the thrust parameter is the engine pressure ratio EPR.',
     ablauf: [
-      'Einlauf: Die Luft trifft auf einen zweistufigen Fan. Ein Teil strömt im langen Mantelkanal um den Kern herum.',
-      'Der Rest geht in den Niederdruckverdichter (mit dem Fan sechs Stufen) und den siebenstufigen Hochdruckverdichter.',
-      'Neun Brennkammern im Ring (Rohr-Ring-Brennkammer) verbrennen den Kraftstoff.',
-      'Eine Hochdruckturbinenstufe treibt den Hochdruckverdichter (N2), drei Niederdruckstufen treiben Fan und Niederdruckverdichter (N1).',
-      'Kern- und Mantelstrom mischen sich in einem Mischer und verlassen die Düse gemeinsam. Schubumkehr: Zwei Klappen (Buckets) schliessen sich hinter der Düse und lenken den Strahl nach vorn.'
+      'Inlet: the air meets a two-stage fan. Part of it flows around the core in the long bypass duct.',
+      'The rest goes into the low-pressure compressor (six stages including the fan) and the seven-stage high-pressure compressor.',
+      'Nine combustion chambers in a ring (can-annular combustor) burn the fuel.',
+      'One high-pressure turbine stage drives the high-pressure compressor (N2), three low-pressure stages drive the fan and low-pressure compressor (N1).',
+      'Core and bypass flows mix in a mixer and leave the nozzle together. Thrust reverser: two doors (buckets) close behind the nozzle and turn the jet forward.'
     ],
-    cockpit: 'Schubhebel mit Umkehrhebeln, Startschalter am Überkopfpaneel (GRD, OFF, FLT), Kraftstoffhebel unter den Schubhebeln; Instrumente EPR, N1, EGT, N2, Kraftstofffluss, Öldruck, Öltemperatur, Ölmenge, Vibration.',
+    cockpit: 'Thrust levers with reverse levers, start switches on the overhead panel (GRD, OFF, FLT), fuel levers below the thrust levers; instruments EPR, N1, EGT, N2, fuel flow, oil pressure, oil temperature, oil quantity, vibration.',
     pruef: [
-      'Nebenstromverhältnis = Luft durch den Mantel / Luft durch den Kern. Klein beim JT8D (≈ 1), gross bei modernen Fans (5 bis 12): weniger Lärm, weniger Verbrauch.',
-      'EPR = Gesamtdruck am Düsenaustritt / Gesamtdruck am Einlauf; N1 ist bei modernen Triebwerken das Schubmass.',
-      'Verdichterpumpen (Compressor Stall): Strömung reisst an den Schaufeln ab, Knall, EGT steigt. Abblasventile helfen beim Anlassen und in Teillast.',
-      'Startprobleme: Heissstart (EGT zu hoch), hängender Start (Drehzahl bleibt stehen), Nassstart (keine Zündung).',
-      'Schub nimmt mit Höhe und Temperatur ab; bei hoher Temperatur ist die EGT die Grenze (Flat Rating).'
+      'Bypass ratio = air through the bypass duct / air through the core. Low on the JT8D (≈ 1), high on modern fans (5 to 12): less noise, less fuel burn.',
+      'EPR = total pressure at the nozzle exit / total pressure at the inlet; on modern engines N1 is the thrust parameter.',
+      'Compressor stall: the flow separates on the blades, bang, EGT rises. Bleed valves help during starting and at part load.',
+      'Start problems: hot start (EGT too high), hung start (speed stops rising), wet start (no ignition).',
+      'Thrust decreases with altitude and temperature; at high temperature the EGT is the limit (flat rating).'
     ] },
-  { id: 'struktur', ata: '51–57', name: 'Rumpf, Flügel und Leitwerk', col: 0x8fa3b5, comps: ['struktur', 'fluegelstruktur'], ctx: ['hauptfahrwerk', 'bugfahrwerk', 'triebwerk', 'pylone'], view: 'home', act: [],
-    kurz: 'Halbschalenbauweise aus Aluminium: Spanten geben die Form, Stringer versteifen die Haut, die Haut trägt mit. Der Rumpf hat oben den Querschnitt der 707 und 727. Der Flügel mit 25° Pfeilung hat zwei Holme und einen Mittelkasten, der auch Tank ist. Das Höhenleitwerk ist als ganze Flosse verstellbar.',
+  { id: 'struktur', ata: '51–57', name: 'Fuselage, wing and tail', col: 0x8fa3b5, comps: ['struktur', 'fluegelstruktur'], ctx: ['hauptfahrwerk', 'bugfahrwerk', 'triebwerk', 'pylone'], view: 'home', act: [],
+    kurz: 'Aluminium semi-monocoque construction: frames give the shape, stringers stiffen the skin, the skin carries load too. At the top the fuselage has the cross-section of the 707 and 727. The wing with 25° sweep has two spars and a centre box that is also a tank. The horizontal tail can be adjusted as a whole stabiliser.',
     ablauf: [
-      'Der Rumpf ist ein Druckbehälter: Bei jedem Flug wird er aufgeblasen und wieder entspannt (Druckzyklus).',
-      'Die Flügel sind am Mittelkasten befestigt; Fahrwerk und Triebwerke hängen an verstärkten Rippen und Holmen.',
-      'Die Triebwerke sitzen kurz und dicht unter dem Flügel: Das hält das Flugzeug niedrig, damit es ohne Bodengeräte beladen werden kann.',
-      'Das Seitenleitwerk hat eine lange Rückenflosse (Dorsal Fin), die bei grossem Schiebewinkel die Richtungsstabilität verbessert.'
+      'The fuselage is a pressure vessel: on every flight it is inflated and relaxed again (pressure cycle).',
+      'The wings are attached to the centre box; landing gear and engines hang on reinforced ribs and spars.',
+      'The engines sit short and close under the wing: this keeps the aircraft low so that it can be loaded without ground equipment.',
+      'The fin has a long dorsal fin that improves directional stability at large sideslip angles.'
     ],
-    cockpit: 'Keine Bedienung; Überwachung durch Inspektionen nach Wartungsprogramm.',
+    cockpit: 'No controls; monitoring by inspections according to the maintenance programme.',
     pruef: [
-      'Safe-Life: Bauteil wird nach fester Lebensdauer getauscht. Fail-Safe: andere Bauteile übernehmen. Damage Tolerance: Risse wachsen langsam und werden bei Inspektionen gefunden.',
-      'Lastvielfache für Verkehrsflugzeuge (CS-25): +2,5 g bis −1 g, mit Klappen +2 g bis 0 g.',
-      'Ermüdung durch Druckzyklen ist bei Kurzstrecken besonders hoch: gezählt werden Flugzyklen, nicht nur Stunden. Der Unfall von Aloha 243 (1988, eine 737-200) zeigte die Folgen von Korrosion und Mehrfachrissen.'
+      'Safe-life: the part is replaced after a fixed life. Fail-safe: other parts take over. Damage tolerance: cracks grow slowly and are found during inspections.',
+      'Load factors for transport aircraft (CS-25): +2.5 g to −1 g, with flaps +2 g to 0 g.',
+      'Fatigue from pressure cycles is particularly high on short-haul flights: flight cycles are counted, not just hours. The Aloha 243 accident (1988, a 737-200) showed the consequences of corrosion and multiple site damage.'
     ] }
 ];

@@ -8,7 +8,7 @@ mkdir -p "$OUT"
 {
   echo '/* Airbus A350-900, interaktives Lehrmodell */'
   echo '(function () {'; echo '"use strict";'; echo 'function init() {'
-  cat $(ls js/[0-9]*.js | sort)
+  cat $(ls js/[0-9]*.js | sort) ../../gemeinsam/flugzeug-zeigen.js
   echo '}'
   cat <<'JS'
 function start() { try { init(); } catch (e) { console.error('INITERR ' + (e && e.stack || e)); var el = document.getElementById('err'); if (el) { el.style.display = 'flex'; } var l = document.getElementById('load'); if (l) l.classList.add('done'); } }
@@ -17,6 +17,6 @@ Promise.race([fl, new Promise(function (r) { setTimeout(r, 1800); })]).then(func
 })();
 JS
 } > "$OUT/a350.js"
-cp shell.html "$OUT/index.html"
+node ../../gemeinsam/flugzeug-rahmen.js shell.html rahmen.json "$OUT/index.html"
 node --check "$OUT/a350.js" && echo "Syntax ok"
 echo "gebaut: $OUT/index.html, $OUT/a350.js"

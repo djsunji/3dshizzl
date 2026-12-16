@@ -13,6 +13,7 @@ Alle Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 1
 - Am Handy: 3D-Bild oben, Inhalt darunter, Reiter unten fest
 - Farben und Schrift (Inter) wie die App, hell oder dunkel nach Einstellung des Geräts
 - Lektionen «Schritt für Schritt» (gewählt von Dejan am 14.12.2026): Liste mit Fortschritt, Häkchen und «Continue»; jede Lektion in Schritten Watch · Try it · Exam tip · Question, «‹ Back» und «Next» fest unten (am Handy während der Lektion anstelle der Reiter), Marken auf der Zeitleiste für die Zeitsprünge der Lektion, die gewählte Einstellung in «Try it» mit Haken. Baustein `Rahmen.lessons()` in `gemeinsam/rahmen.js` (Beschreibung dort). Die Wetter-Apps behalten ihre Schritte und das Quiz, im selben Aussehen. Der Fortschritt bleibt im Browser (localStorage `ar-lessons:<modell>`).
+- Weniger Beschriftung im Bild (Vorschlag B, gewählt von Dejan am 15.12.2026): oben rechts im Bild «Labels: Few · All · Off» (Taste L, gespeichert in localStorage `ar-labels`) und «Values». Bei «Few» zeigt ein Lektionsschritt nur die Schilder, deren Name im Text des Schritts vorkommt (höchstens drei), die anderen werden Punkte, die man antippen kann; ausserhalb der Lektionen zeigen die Schilder nur ihren Namen. Wertekarte (`#hud`) und Legende (`#legend`) erscheinen im Schritt «Try it», ausserhalb der Lektionen oder mit «Values». Eine Lektion kann die Schilder selbst nennen (`labels: ['Air parcel', …]`), ein Schild mit `data-ar-keep` bleibt immer ganz.
 
 Der Rahmen liegt in `gemeinsam/` (`rahmen.css`, `rahmen.js`, Vorlage der Kopfzeile in `kopf.html`) und wird beim Bauen in jede Seite eingesetzt.
 
@@ -297,6 +298,8 @@ dash8-400/src/build.sh
 ```
 
 fügt `dash8-400/src/js/*.js` zu `dash8-400/dash8.js` zusammen und kopiert `shell.html` nach `index.html`. Die Seite lädt three.js r128.
+
+Für andere Seiten schneidet `dash8-400/src/dash8-auszug.js` beim Bauen das Aussenmodell (Rumpf, Flügel, Leitwerk, Gondeln, Fahrwerk, Propeller) aus `js/01-core.js` bis `js/05-gear-prop.js` aus und liefert `window.makeDash8(THREE, renderer)` mit `root`, `byId`, `ANIM`, `W` und `foilPt` (läuft auch mit three.js r147). Seit dem 15.12.2026 fliegt die Dash 8-400 so im Reiter Sweep von `hochgeschwindigkeit/` als Flugzeug mit geradem Flügel.
 
 ### Hinweis
 
@@ -751,7 +754,7 @@ Lernmodell, nicht für den Flugbetrieb. Werte typisch für einen A321neo mit 89 
 
 - Reiter Mach: A321neo über einer Wolkendecke mit den Druckwellen, die sie aussendet (waagrecht und senkrecht), von M 0.2 bis M 1.6 (über M 1 der Machkegel, nur als Begriff). Höhe und Temperaturabweichung einstellbar; oben rechts TAS, IAS, Aussentemperatur, Schallgeschwindigkeit. Steigflug mit 290 kt und M 0.78 und Sinkflug zurück, mit der Übergangshöhe (crossover); Diagramme Schallgeschwindigkeit über der Höhe und IAS/Mach im Steigflug
 - Reiter Shock: Flügelstück im Schnitt mit der örtlichen Machzahl als Farbe, Schalllinie, Überschallgebiet, Verdichtungsstoss oben und unten, abgelöster Strömung, Druckpfeilen und Druckpunkt. Normales oder überkritisches Profil, Machzahl, Anstellwinkel, Wirbelgeneratoren. Ansicht «Aircraft: Mach tuck» mit wanderndem Druckpunkt und Mach-Trimmung. Diagramme örtliche Machzahl entlang der Sehne und Widerstandsanstieg (Mcrit, MDD)
-- Reiter Sweep: zwei A321neo mit demselben Profil, links mit geschertem geradem Flügel, rechts mit Pfeilflügel nach Regler; M · cos Λ, Querströmung, Wollfäden im Langsamflug (gepfeilt reisst aussen zuerst ab); Pfeilung des A321neo per Knopf
+- Reiter Sweep: links Dejans Dash 8-400 mit geradem Flügel (aus dash8-400/src über `dash8-400/src/dash8-auszug.js`, Fahrwerk eingefahren, Propeller drehen), rechts der A321neo mit Pfeilflügel nach Regler (geschert), gleicher Massstab und dasselbe Profil; M · cos Λ, Querströmung, Wollfäden im Langsamflug (gepfeilt reisst aussen zuerst ab); Pfeilung des A321neo per Knopf
 - Reiter Buffet: Buffet-Grenzen als grosse Tafel mit dem A321neo (Low- und High-speed buffet, Coffin corner, FL 391, MMO 0.82); Masse, Querneigung, Schwerpunkt und eine Böe verschieben die Grenzen. Diagramm CL nötig und CL bei Buffet-Beginn
 - 21 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage
 
@@ -771,7 +774,7 @@ Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindig
 
 ## EDTO, Critical Point und Point of No Return
 
-`edto/` (Seitentitel «EDTO, Critical Point & Point of No Return», am Handy «Critical Point & Point of No Return») zeigt einen Flug Zürich–New York mit einer Boeing 777-300ER auf dem Globus, für die Fächer 033 Flight Planning und 061 General Navigation (Dejan, 14.12.2026). Reiter Lessons · EDTO · CP · PNR · Fuel.
+`edto/` (Seitentitel «EDTO, Critical Point & Point of No Return», am Handy «Critical Point & Point of No Return») zeigt einen Flug Zürich–New York mit Dejans Boeing 777-9 auf dem Globus, für die Fächer 033 Flight Planning und 061 General Navigation (Dejan, 14.12.2026). Reiter Lessons · EDTO · CP · PNR · Fuel.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/edto](https://djsunji.github.io/3dshizzl/edto/)
 
@@ -780,11 +783,11 @@ Lernmodell, nicht für den Flugbetrieb. Normatmosphäre (ISA), Schallgeschwindig
 - Reiter PNR: Punkt ohne Rückkehr aus Treibstoff an Bord und Reserve, mit Wind; Formel E·O·H/(O+H)
 - Reiter Fuel: kritischer Treibstoff nach AMC 20-6 (Druckverlust auf 10 000 ft, Triebwerksausfall, beides) von jedem ETP, mit 5 %, Vereisung, APU, 15 min Warteschleife, Anflug; Vergleich mit dem normalen Plan und Zusatztreibstoff. Seitenansicht mit dem Notabstieg
 - 17 Lektionen in vier Gruppen (EDTO, ETP, PNR, Critical fuel), je mit Watch · Try it · Exam tip · Question
-- Neues Flugzeug: Boeing 777-300ER in ATPLReady-Bemalung, prozedural gebaut nach den Massen von Boeing (73,9 m lang, 64,8 m Spannweite mit schrägen Flügelspitzen, GE90-115B, Heckkonus als Klinge). Die Funktion `TWIN` in `edto/src/js/30-flugzeug.js` braucht nur three.js und lässt sich in andere Modelle übernehmen; das ausgefallene Triebwerk dreht im Fahrtwind. In den fernen Ansichten markiert ein Ring das Flugzeug, auf der Zeitleiste zeigen Marken Eintritt, Austritt, ETP, PNR und Umleitung
+- Flugzeug: Dejans Boeing 777-9 aus `b777-9/` in der Lackierung «Horizont» (feste Winglets, GE9X), beim Bauen mit `b777-9/src/b777-auszug.js` ausgeschnitten und in `edto/src/js/31-b777.js` auf den Globus gesetzt (Fahrwerk eingefahren, Lichter); das ausgefallene Triebwerk dreht im Fahrtwind. Die frühere eigene 777-300ER (`edto/src/js/30-flugzeug.js`) baut EDTO nicht mehr ein, `wirbelschleppen/` übernimmt sie aber weiter beim Bauen. In den fernen Ansichten markiert ein Ring das Flugzeug, auf der Zeitleiste zeigen Marken Eintritt, Austritt, ETP, PNR und Umleitung
 
 ### Bauen
 
-Die Quellen liegen in `edto/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Strecke, EDTO-Abdeckung, ETP, PNR, kritischer Treibstoff, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Erde, Wolken, Linien, Beschriftungen; `30-flugzeug.js` Flugzeug; `40-karte.js` Flughäfen, Kreise, Strecke, Wind; `50-flug.js` Zeitleiste und Flug; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Diagramme, Bedienung).
+Die Quellen liegen in `edto/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Strecke, EDTO-Abdeckung, ETP, PNR, kritischer Treibstoff, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Erde, Wolken, Linien, Beschriftungen; `31-b777.js` die 777-9 aus `b777-9/` auf dem Globus; `40-karte.js` Flughäfen, Kreise, Strecke, Wind; `50-flug.js` Zeitleiste und Flug; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Diagramme, Bedienung).
 
 ```sh
 node edto/src/build.js
@@ -795,7 +798,7 @@ Wie die neueren Modelle lädt die Seite three.js r147. Sie braucht einen Webserv
 
 ### Hinweis
 
-Lernmodell, nicht für die Flugplanung. Geschwindigkeiten und Verbrauch sind gerundete Lehrwerte für die 777-300ER (Reiseflug 7,5 t/h), nicht aus dem Flughandbuch oder einer Genehmigung. Regeln nach CAT.OP.MPA.140, SPA.ETOPS.110 bis .115 und AMC 20-6 (EASA). Höhen 12-fach gestreckt.
+Lernmodell, nicht für die Flugplanung. Geschwindigkeiten und Verbrauch sind gerundete Lehrwerte für die 777-9 (Reiseflug 7,5 t/h), nicht aus dem Flughandbuch oder einer Genehmigung. Regeln nach CAT.OP.MPA.140, SPA.ETOPS.110 bis .115 und AMC 20-6 (EASA). Höhen 12-fach gestreckt.
 
 ## Stabilität und Steuerbarkeit: statisch und dynamisch
 
@@ -1037,6 +1040,34 @@ Das Skript übernimmt beim Bauen `startstrecken/src/js/20-szene.js` (Gelände f�
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Wirbel nach dem Lehrbuch: elliptische Auftriebsverteilung (Abstand π/4 · Spannweite, Zirkulation m · g ÷ (ρ · V · b₀)), jedes Stück der Spur bewegt sich für sich (zwei Wirbel mit Spiegelwirbeln, Wind, Zerfall nach einer Lebensdauer von 5, 3 oder 2 Bezugszeiten je nach Luft). Rollmoment aus der Streifenmethode, Steuerung und Trägheit typische Werte. Microburst nach Oseguera und Bowles (NASA TM-100632), Flug als Massenpunkt mit typischen, gerundeten Werten des A321neo, keine Herstellerdaten. Mindestabstände nach ICAO Doc 4444 und RECAT-EU (EUROCONTROL, Abflug in Sekunden). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## METAR to Sky: Wetterberichte in 3D
+
+`metar/` (Seitentitel «METAR to Sky», auf Englisch) baut aus einem METAR oder TAF den Himmel über Zürich (Fach 050 Meteorology, 15.12.2026). Man tippt einen Bericht ein oder nimmt ein Beispiel, und die Szene zeigt Wind am Windsack, Sicht und RVR, Wetter, Wolkenschichten mit Ceiling und Niederschlag. Ein A321neo fliegt dazu den ILS 14 und landet oder startet durch. Reiter Lessons · METAR · TAF · Practice.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/metar](https://djsunji.github.io/3dshizzl/metar/)
+
+- Reiter METAR: Eingabe, Beispiele und Zufallswetter (Hochnebel, Nebel, Regen, Schauer, Gewitter, Schnee, Bise, Föhn …), jede Gruppe einzeln entschlüsselt, Trend (BECMG/TEMPO/NOSIG) zuschaltbar. Unten Wind auf den Pisten 14, 28 und 16, Ceiling, CAVOK-Bedingungen und VFR in der CTR (SERA.5005). Anflugkategorie CAT I, II oder IIIA mit RVR-Minimum und Anflugverbot, Tag, Nacht oder Zeit aus dem Bericht
+- Reiter TAF: Gültigkeit als Zeitleiste mit BECMG, TEMPO, PROB und FM; mit dem Schieber die Stunde wählen, TEMPO ein- oder ausblenden, der Himmel folgt
+- Reiter Practice: «Decode» fragt eine Gruppe ab (Wind, Sicht, RVR, Wetter, Wolken, Ceiling, Temperatur, QNH, Seitenwind, VFR), «Read the sky» zeigt Wetter in 3D und man wählt das passende METAR. Punkte bleiben im Browser
+- Ansichten Overview, Runway, Cockpit, Side, Above. Sicht nach Koschmieder (Extinktion 3 ÷ Sicht) in der Dunst- oder Nebelschicht, Pistenlichter (Anflugbefeuerung, Mittellinie, TDZ, PAPI) bis zur RVR sichtbar, im Cockpit Weiss in der Wolke
+- Wolken als Schichten aus Rauschen (FEW 1–2, SCT 3–4, BKN 5–7, OVC 8 Achtel), Stratus, Cumulus, Cirrus, CB mit Amboss und TCU, Regen- und Schneefall, Blitze, nasse oder verschneite Piste
+- 18 Lektionen in vier Gruppen (Reading a METAR, On the approach, TAF, Weather at Zürich), je mit «Exam tip» und Frage; Beschriftung sparsam nach Vorschlag B
+
+### Bauen
+
+Die Quellen liegen in `metar/src/`: `page.html`, `base.css` und `js/` (`05-metar.js` Lesen und Schreiben von METAR und TAF, Zufallswetter, Ceiling, CAVOK, Seitenwind, auch mit `node` prüfbar; `10-basis.js` Pisten, Anflug, Zustand; `20-szene.js` Bild, Himmel, Gelände, Sichtmodell; `30-wolken.js` Wolkenschichten, Türme, Niederschlag, Blitz; `35-flughafen.js` Lichter, Windsack, RVR-Messgeräte, A321neo; `40-wetter.js` Bericht in die Szene, Anflugentscheid; `50-berichte.js` Beispiele; `60-lektionen.js`; `65-uebung.js` Übung; `70-start.js` Kameras, Anzeigen, Bedienung).
+
+```sh
+node metar/src/build.js
+node metar/src/pruefen.js
+```
+
+baut `metar/index.html` und prüft den Rechenkern (Gruppen, Trend, TAF-Änderungen, Ceiling, CAVOK, Seitenwind, 600 Zufallsberichte hin und zurück). Mit `DEBUG=1` entsteht `debug.html` (`window.MS`); diese Datei gehört nicht ins Repository. Gelände und Luftbild kommen zur Laufzeit aus `luftraum/` (`zh-data.js`, `zh-aerial.webp`, `zh-airport.webp`), der A321neo aus `a321neo/src/a321-auszug.js`.
+
+### Hinweis
+
+Lernmodell, nicht für die Flugvorbereitung. Alle Berichte sind erfunden. Gelände (250-m-Raster, nicht überhöht) und Luftbild SWISSIMAGE aus dem Luftraum-Modell, © swisstopo. Regeln nach ICAO Annex 3, EASA-Lernzielen 050.10 und Air OPS (Anflugverbot, CMV); Minima CAT I DA 200 ft/RVR 550 m, CAT II DH 100 ft/300 m, CAT IIIA DH 50 ft/200 m als Lehrwerte, keine Zürcher Verfahrensdaten. Wolkenformen und Sicht vereinfacht. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Driftdown und Reiseflugleistung (Driftdown & Cruise Performance)
 

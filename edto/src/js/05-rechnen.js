@@ -21,10 +21,10 @@ const APS = [
 ];
 const AP = Object.fromEntries(APS.map(a => [a.id, a]));
 
-/* ---------- Flugzeug: Boeing 777-300ER, gerundete Lehrwerte (nicht aus dem Flughandbuch) ---------- */
+/* ---------- Flugzeug: Boeing 777-9, gerundete Lehrwerte (nicht aus dem Flughandbuch) ---------- */
 // Szenarien für die Umleitung: TAS (kt), Flugfläche, Treibstofffluss (t/h), Warteschleife 15 min (t), Anflug und Landung (t)
 const AC = {
-  n: 'Boeing 777-300ER', len: 73.9, span: 64.8, mtow: 351.5, fuelMax: 145,
+  n: 'Boeing 777-9', len: 76.7, span: 68.2, mtow: 351.5, fuelMax: 159,
   tasCr: 482, flCr: 370, ffCr: 7.5, // Reiseflug M 0.84 auf FL 370 (ISA), 7,5 t/h
   oeiTAS: 410, // EDTO-Geschwindigkeit: Reisefahrt mit einem Triebwerk, ISA, Windstille (vom Betreiber festgelegt)
   cargoFire: 195, // längste Löschzeit im Frachtraum (min): Umleitung höchstens 195 − 15 = 180 min

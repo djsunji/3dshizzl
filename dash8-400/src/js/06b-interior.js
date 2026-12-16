@@ -69,20 +69,20 @@ function drawMFD(d, kind, st) {
   d.t.needsUpdate = true;
 }
 c = comp({
-  id: 'cockpit', label: false, name: 'Cockpit', short: 'Cockpit', cat: 'Kabine und Cockpit', ata: '31', color: 0x7f8a96, recv: false, anchor: [2.6, 0.7, 0.7],
-  text: 'Zwei-Mann-Cockpit mit fünf grossen Flüssigkristall-Bildschirmen: links und rechts je ein PFD (Fluglage, Fahrt, Höhe) und ein MFD (Navigation oder Systemseiten), in der Mitte das Engine Display mit Drehmoment, Propellerdrehzahl NP, Gasgenerator-Drehzahl NH und Turbinentemperatur ITT. Auf dem Mittelsockel stehen je zwei Leistungshebel (Power Lever) und Zustandshebel (Condition Lever), dazu der Klappenhebel. Gesteuert wird mit klassischen Steuerhörnern und Pedalen.',
-  facts: [['Bildschirme', '5 LCD: PFD, MFD, ED, MFD, PFD'], ['Power Lever', 'Reverse, Disc, Flight Idle bis Max'], ['Condition Lever', 'Fuel Off, Start & Feather, Min 850, Max 1020'], ['Steuerung', 'Steuerhorn und Pedale, Seilzüge'], ['HUD', 'optional (HGS)']],
-  parts: ['Instrumentenbrett', 'Blendschutz', 'Mittelsockel mit Hebeln', 'Steuerhörner', 'Pilotensitze', 'Overhead Panel']
+  id: 'cockpit', label: false, name: 'Cockpit', short: 'Cockpit', cat: 'Cabin and cockpit', ata: '31', color: 0x7f8a96, recv: false, anchor: [2.6, 0.7, 0.7],
+  text: 'Two-crew cockpit with five large liquid crystal displays: left and right a PFD (attitude, speed, altitude) and an MFD (navigation or system pages) each, and in the middle the engine display with torque, propeller speed NP, gas generator speed NH and turbine temperature ITT. On the centre pedestal are two power levers and two condition levers, plus the flap lever. It is controlled with classic control wheels and pedals.',
+  facts: [['Screens', '5 LCD: PFD, MFD, ED, MFD, PFD'], ['Power Lever', 'Reverse, disc, flight idle to max'], ['Condition Lever', 'Fuel Off, Start & Feather, Min 850, Max 1020'], ['Controls', 'Control wheel and pedals, cables'], ['HUD', 'optional (HGS)']],
+  parts: ['Instrument panel', 'Glareshield', 'Centre pedestal with levers', 'Control columns', 'Pilot seats', 'Overhead Panel']
 });
 const COCK = {};
 const CKX = 0.30, CKY = 0.045;                                    // das ganze Cockpit sitzt 0,30 m weiter hinten als in der ersten Fassung (Scheiben nach Foto)
 const FLC = -0.58;                                   // Cockpitboden (Augenhöhe der Piloten ca. 0,62)
 (function () {
   const mP = c.m(0x3a4048, { metal: 0.2, rough: 0.7 }), mD = c.m(0x22262b, { metal: 0.2, rough: 0.6 }), mF = c.m(0x2b3036, { metal: 0.1, rough: 0.9 }), mS = c.m(0x2c3a4e, { metal: 0.1, rough: 0.8 });
-  c.add(gridGeo(stepsBy(1.70, 3.75, 0.41), [-1, 1], (x, v) => [x, FLC, v * (halfW(x + CKX, FLC + CKY) - 0.02)]), mF, null, 'Cockpitboden');
+  c.add(gridGeo(stepsBy(1.70, 3.75, 0.41), [-1, 1], (x, v) => [x, FLC, v * (halfW(x + CKX, FLC + CKY) - 0.02)]), mF, null, 'Cockpit floor');
   /* Instrumentenbrett mit fünf Bildschirmen, darüber der Blendschutz knapp unter der Scheibenunterkante */
-  c.add(rbox(0.06, 0.60, 1.52, 0.02, 2.13, 0.03, 0), mP, null, 'Instrumentenbrett');
-  c.add(gridGeo(stepsBy(1.74, 2.22, 0.048), [-1, 1], (x, v) => [x, 0.345 - (2.22 - x) * 0.10, v * Math.min(0.80, Math.max(0.05, halfW(x + CKX, CKY + 0.345 - (2.22 - x) * 0.10) - 0.05))]), mD, null, 'Blendschutz');
+  c.add(rbox(0.06, 0.60, 1.52, 0.02, 2.13, 0.03, 0), mP, null, 'Instrument panel');
+  c.add(gridGeo(stepsBy(1.74, 2.22, 0.048), [-1, 1], (x, v) => [x, 0.345 - (2.22 - x) * 0.10, v * Math.min(0.80, Math.max(0.05, halfW(x + CKX, CKY + 0.345 - (2.22 - x) * 0.10) - 0.05))]), mD, null, 'Glareshield');
   [['pfd1', 0.58], ['mfd1', 0.30], ['ed', 0], ['mfd2', -0.30], ['pfd2', -0.58]].forEach(a => {
     const m = new T.MeshBasicMaterial({ map: DU[a[0]].t, toneMapped: false }); c.mats.push(m);
     const g = new T.PlaneGeometry(0.21, 0.26); g.rotateY(PI / 2); g.translate(2.165, 0.06, a[1]);
@@ -113,7 +113,7 @@ const FLC = -0.58;                                   // Cockpitboden (Augenhöhe
     rr2(pq, PX(0) + 50, 372, 22, 78, 6, '#0b0d0f', '#6f7780', 1.5); pq.fillStyle = '#f2f4f5'; pq.beginPath(); pq.arc(PX(0) + 61, 430, 11, 0, TAU); pq.fill();
     [0, 1, 2].forEach(i => { pq.fillStyle = '#2fe36b'; pq.beginPath(); pq.arc(PX(0) + 84, 384 + i * 24, 5, 0, TAU); pq.fill(); });
     pnl.t.needsUpdate = true; }
-  { const g = new T.PlaneGeometry(1.52, 0.60); g.rotateY(PI / 2); g.translate(2.1625, 0.03, 0); c.add(g, c.m(0xffffff, { map: pnl.t, metal: 0.1, rough: 0.8 }), null, 'Instrumentenbrett'); }
+  { const g = new T.PlaneGeometry(1.52, 0.60); g.rotateY(PI / 2); g.translate(2.1625, 0.03, 0); c.add(g, c.m(0xffffff, { map: pnl.t, metal: 0.1, rough: 0.8 }), null, 'Instrument panel'); }
   const ped = duCanvas(640, 272), dq = ped.q, QX = x => (x - 2.18) * K, QZ = z => (0.17 - z) * K;
   { dq.fillStyle = '#2b3036'; dq.fillRect(0, 0, 640, 272); rr2(dq, 4, 4, 632, 264, 8, null, '#5a626b', 2);
     [0.07, -0.07].forEach(z => rr2(dq, QX(2.40), QZ(z) - 7, 0.22 * K, 14, 6, '#08090a', '#70777f', 1.5));
@@ -123,8 +123,8 @@ const FLC = -0.58;                                   // Cockpitboden (Augenhöhe
     [[2.82, 0.085], [2.82, -0.085], [2.91, 0.085], [2.91, -0.085]].forEach(p => { rr2(dq, QX(p[0]) - 30, QZ(p[1]) - 50, 60, 100, 4, '#1b1e22', '#666e77', 1.5); rr2(dq, QX(p[0]) - 22, QZ(p[1]) - 40, 44, 22, 2, '#06110a'); dq.fillStyle = '#39e07a'; dq.fillRect(QX(p[0]) - 16, QZ(p[1]) - 33, 32, 3); dq.fillRect(QX(p[0]) - 16, QZ(p[1]) - 26, 22, 3); knob(dq, QX(p[0]), QZ(p[1]) + 18, 10); });
     ped.t.needsUpdate = true; }
   /* Mittelsockel mit Power und Condition Levers */
-  c.add(rbox(0.80, 0.36, 0.34, 0.03, 2.58, FLC + 0.20, 0), mP, null, 'Mittelsockel');
-  { const g = new T.PlaneGeometry(0.80, 0.34); g.rotateX(-PI / 2); g.translate(2.58, FLC + 0.3815, 0); c.add(g, c.m(0xffffff, { map: ped.t, metal: 0.1, rough: 0.8 }), null, 'Mittelsockel'); }
+  c.add(rbox(0.80, 0.36, 0.34, 0.03, 2.58, FLC + 0.20, 0), mP, null, 'Centre pedestal');
+  { const g = new T.PlaneGeometry(0.80, 0.34); g.rotateX(-PI / 2); g.translate(2.58, FLC + 0.3815, 0); c.add(g, c.m(0xffffff, { map: ped.t, metal: 0.1, rough: 0.8 }), null, 'Centre pedestal'); }
   COCK.pl = []; COCK.cl = [];
   [0.07, -0.07].forEach((z, i) => {
     const g = new T.Group(); g.position.set(2.50, FLC + 0.38, z); c.g.add(g);
@@ -134,18 +134,18 @@ const FLC = -0.58;                                   // Cockpitboden (Augenhöhe
     c.add(rod(V(0, 0, 0), V(0, 0.16, 0), 0.007, 6), c.m(0xcfd4d8, { metal: 0.8, rough: 0.3 }), h, 'Condition Lever ' + (i + 1));
     c.add(rbox(0.035, 0.035, 0.05, 0.01, 0, 0.17, 0), c.m(0x8a8f94, { rough: 0.5 }), h, 'Condition Lever ' + (i + 1)); COCK.cl.push(h);
   });
-  c.add(rbox(0.04, 0.03, 0.04, 0.01, 2.62, FLC + 0.56, -0.15), c.m(0xe8e8e8, { rough: 0.5 }), null, 'Klappenhebel');
+  c.add(rbox(0.04, 0.03, 0.04, 0.01, 2.62, FLC + 0.56, -0.15), c.m(0xe8e8e8, { rough: 0.5 }), null, 'Flap lever');
   /* Steuerhörner und Sitze */
   COCK.yoke = [];
   SIDES.forEach(side => {
     const z = 0.46 * side, g = new T.Group(); g.position.set(2.50, FLC, z); c.g.add(g);
-    c.add(rod(V(0, 0, 0), V(-0.05, 0.56, 0), 0.025, 8), mD, g, 'Steuersäule');
+    c.add(rod(V(0, 0, 0), V(-0.05, 0.56, 0), 0.025, 8), mD, g, 'Control column');
     const y = new T.Group(); y.position.set(-0.07, 0.62, 0); g.add(y);
-    c.add(rbox(0.04, 0.05, 0.30, 0.02, 0, 0, 0), mD, y, 'Steuerhorn'); SIDES.forEach(k => c.add(rbox(0.04, 0.12, 0.04, 0.02, 0, 0.04, 0.15 * k), mD, y, 'Steuerhorn'));
+    c.add(rbox(0.04, 0.05, 0.30, 0.02, 0, 0, 0), mD, y, 'Control wheel'); SIDES.forEach(k => c.add(rbox(0.04, 0.12, 0.04, 0.02, 0, 0.04, 0.15 * k), mD, y, 'Control wheel'));
     COCK.yoke.push({ g, y });
-    c.add(rbox(0.48, 0.12, 0.48, 0.05, 2.98, FLC + 0.40, z), mS, null, 'Pilotensitz');
-    c.add(rbox(0.12, 0.72, 0.46, 0.05, 3.24, FLC + 0.80, z), mS, null, 'Pilotensitz');
-    c.add(rbox(0.28, 0.06, 0.18, 0.02, 2.26, FLC + 0.16, z), mD, null, 'Pedale');
+    c.add(rbox(0.48, 0.12, 0.48, 0.05, 2.98, FLC + 0.40, z), mS, null, 'Pilot seat');
+    c.add(rbox(0.12, 0.72, 0.46, 0.05, 3.24, FLC + 0.80, z), mS, null, 'Pilot seat');
+    c.add(rbox(0.28, 0.06, 0.18, 0.02, 2.26, FLC + 0.16, z), mD, null, 'Pedals');
   });
   const ovh = duCanvas(512, 512), oq = ovh.q;
   { oq.fillStyle = '#2c3137'; oq.fillRect(0, 0, 512, 512);
@@ -153,44 +153,44 @@ const FLC = -0.58;                                   // Cockpitboden (Augenhöhe
       for (let i = 0; i < 4; i++) { const sx = x + 16 + i * 27, lit = (r * 7 + k * 3 + i) % 5 === 0; rr2(oq, sx - 8, y + 14, 16, 14, 2, lit ? '#2fbf62' : '#11151a', '#6f7780', 1); rr2(oq, sx - 4, y + 44, 8, 26, 3, '#d7dbdf'); oq.fillStyle = '#0d0f11'; oq.beginPath(); oq.arc(sx, y + 70, 7, 0, TAU); oq.fill(); } }
     ovh.t.needsUpdate = true; }
   c.add(gridGeo(range(2.62, 3.45, 4), range(-1, 1, 6), (x, v) => { const y = FT(x + CKX) - 0.12 - CKY; return [x, y, v * Math.min(0.40, halfW(x + CKX, y + CKY) - 0.1)]; }, { uv: (x, v) => [(1 - v) / 2, (x - 2.62) / 0.83] }), c.m(0xffffff, { map: ovh.t, metal: 0.1, rough: 0.8 }), null, 'Overhead Panel');
-  c.add(gridGeo(range(FLC, FT(3.76 + CKX) - 0.05 - CKY, 12), [-1, 1], (y, v) => [3.76, y, v * Math.max(0.02, halfW(3.76 + CKX, y + CKY) - 0.04)]), c.m(0x6b737b, { metal: 0.1, rough: 0.8 }), null, 'Cockpitrückwand mit Tür');
+  c.add(gridGeo(range(FLC, FT(3.76 + CKX) - 0.05 - CKY, 12), [-1, 1], (y, v) => [3.76, y, v * Math.max(0.02, halfW(3.76 + CKX, y + CKY) - 0.04)]), c.m(0x6b737b, { metal: 0.1, rough: 0.8 }), null, 'Cockpit rear wall with door');
   c.g.position.x = CKX; c.g.position.y = CKY;
 })();
 
 c = comp({
-  id: 'kabine', label: false, name: 'Kabine', short: 'Kabine', cat: 'Kabine und Cockpit', ata: '25', color: 0x3c5a8a, recv: false, anchor: [12.0, 0.2, 0.6],
-  text: 'Die Kabine bietet in der Standardausstattung 78 bis 82 Sitze, vier pro Reihe (2 + 2) mit einem Mittelgang, bis 90 Sitze in enger Bestuhlung. Über den Sitzen liegen Gepäckfächer, vorn und hinten Bordküche und Toilette. Die Passagiere steigen über die Treppen in der vorderen und hinteren linken Tür ein. Weil der Flügel oben liegt, haben alle Fenstersitze freie Sicht nach unten, ausser hinter den Propellern.',
-  facts: [['Sitze', '78 bis 82 (max. 90), 2 + 2'], ['Sitzabstand', 'ca. 30 Zoll (76 cm)'], ['Gepäckfächer', 'ca. 4,05 m³'], ['Notausgänge', 'Türen vorn und hinten, Notausstiege']],
-  parts: ['Sitze', 'Gepäckfächer', 'Kabinenboden', 'Bordküche', 'Toilette']
+  id: 'kabine', label: false, name: 'Cabin', short: 'Cabin', cat: 'Cabin and cockpit', ata: '25', color: 0x3c5a8a, recv: false, anchor: [12.0, 0.2, 0.6],
+  text: 'In the standard layout the cabin offers 78 to 82 seats, four per row (2 + 2) with a centre aisle, up to 90 seats in high-density seating. Above the seats are overhead bins, at the front and rear galley and lavatory. Passengers board via the stairs in the forward and aft left doors. Because the wing is on top, all window seats have a clear view downwards, except behind the propellers.',
+  facts: [['Seats', '78 to 82 (max. 90), 2 + 2'], ['Seat pitch', 'approx. 30 inches (76 cm)'], ['Overhead bins', 'approx. 4.05 m³'], ['Emergency exits', 'Doors forward and aft, emergency exits']],
+  parts: ['Seats', 'Overhead bins', 'Cabin floor', 'Galley', 'Toilette']
 });
 (function () {
   const seats = [], mS = c.m(0xffffff, { metal: 0.05, rough: 0.8, vc: true }), mF = c.m(0x4a5560, { metal: 0.05, rough: 0.95 }), mB = c.m(0xe9e7e2, { metal: 0.05, rough: 0.7 });
-  c.add(gridGeo(stepsBy(4.08, 23.0, 0.5), [-1, 1], (x, v) => [x, FLOOR, v * (halfW(x, FLOOR) - 0.02)]), mF, null, 'Kabinenboden');
+  c.add(gridGeo(stepsBy(4.08, 23.0, 0.5), [-1, 1], (x, v) => [x, FLOOR, v * (halfW(x, FLOOR) - 0.02)]), mF, null, 'Cabin floor');
   const seat = (x, z) => [tint(rbox(0.46, 0.10, 0.44, 0.04, x, FLOOR + 0.42, z), '#1e3a6e'), tint(rbox(0.10, 0.62, 0.44, 0.04, x + 0.23, FLOOR + 0.78, z), '#1e3a6e'), tint(rbox(0.06, 0.10, 0.40, 0.02, x + 0.24, FLOOR + 1.06, z), '#0868e2'), tint(box(0.36, 0.36, 0.05, x + 0.02, FLOOR + 0.2, z), '#3a3f45')];
   for (let i = 0; i < 20; i++) { const x = 6.02 + i * 0.775; [0.80, 0.33, -0.33, -0.80].forEach(z => seats.push(...seat(x, z))); }
-  c.add(merge(seats), mS, null, 'Passagiersitze');
+  c.add(merge(seats), mS, null, 'Passenger seats');
   SIDES.forEach(side => {
     const g = gridGeo(stepsBy(5.8, 21.3, 0.5), range(0, 1, 5), (x, v) => { const y = lerp(0.72, 1.04, v), w = halfW(x, y) - 0.04; return [x, y, side * lerp(w - 0.05, w - 0.46 + v * 0.2, Math.sin(v * PI / 2) * 0.6 + 0.4)]; }, { flip: side < 0 });
-    c.add(g, mB, null, 'Gepäckfächer');
+    c.add(g, mB, null, 'Overhead bins');
   });
-  c.add(rbox(0.6, 1.58, 0.50, 0.04, 22.58, FLOOR + 0.80, -0.52), mB, null, 'Bordküche');
+  c.add(rbox(0.6, 1.58, 0.50, 0.04, 22.58, FLOOR + 0.80, -0.52), mB, null, 'Galley');
   c.add(rbox(0.6, 1.58, 0.50, 0.04, 22.58, FLOOR + 0.80, 0.52), mB, null, 'Toilette');
 })();
 c = comp({
-  id: 'fracht', label: false, name: 'Gepäckräume', short: 'Gepäck', cat: 'Kabine und Cockpit', ata: '25', color: 0xb98a4a, recv: false, anchor: [23.9, 0.0, 1.0],
-  text: 'Die Dash 8-400 hat keinen Unterflur-Frachtraum wie ein Jet, weil der Kabinenboden niedrig liegt. Gepäck und Fracht kommen in ein vorderes Abteil hinter dem Cockpit (Tür rechts) und in ein grosses hinteres Abteil hinter der Kabine (Tür links), beide in der Druckkabine.',
-  facts: [['Volumen', 'bis ca. 11,6 m³'], ['Zuladung', 'bis ca. 1724 kg'], ['Lage', 'vorn rechts und hinten links, im Druckrumpf']],
-  parts: ['Vorderes Gepäckabteil', 'Hinteres Gepäckabteil', 'Frachtnetze']
+  id: 'fracht', label: false, name: 'Baggage compartments', short: 'Baggage', cat: 'Cabin and cockpit', ata: '25', color: 0xb98a4a, recv: false, anchor: [23.9, 0.0, 1.0],
+  text: 'The Dash 8-400 has no underfloor cargo hold like a jet, because the cabin floor is low. Baggage and cargo go into a forward compartment behind the cockpit (door on the right) and a large aft compartment behind the cabin (door on the left), both in the pressure cabin.',
+  facts: [['Volumen', 'up to approx. 11.6 m³'], ['Payload', 'up to approx. 1724 kg'], ['Position', 'forward right and aft left, in the pressurised fuselage']],
+  parts: ['Forward baggage compartment', 'Aft baggage compartment', 'Cargo nets']
 });
 (function () {
   const m = c.m(0xb98a4a, { metal: 0, rough: 0.9, op: 0.45 });
-  c.add(rbox(1.10, 1.40, 0.74, 0.05, 4.99, FLOOR + 0.74, -0.62), m, null, 'Vorderes Gepäckabteil');
-  c.add(rbox(1.50, 1.20, 1.26, 0.08, 23.95, 0.32, 0), m, null, 'Hinteres Gepäckabteil');
+  c.add(rbox(1.10, 1.40, 0.74, 0.05, 4.99, FLOOR + 0.74, -0.62), m, null, 'Forward baggage compartment');
+  c.add(rbox(1.50, 1.20, 1.26, 0.08, 23.95, 0.32, 0), m, null, 'Aft baggage compartment');
 })();
 c = comp({
-  id: 'tueren', name: 'Türen und Treppe', short: 'Türen', cat: 'Kabine und Cockpit', ata: '52', color: 0xc9d1d9, recv: true, cast: true, anchor: [4.4, 0.3, 1.5],
-  text: 'Die vordere linke Tür ist die Passagiertür mit eingebauter Treppe: Sie klappt um ihre Unterkante nach unten auf, die Stufen und Handläufe sitzen auf der Innenseite. Weil der Rumpf so tief liegt, reicht sie bis fast auf das Vorfeld. Hinten links liegt eine zweite Passagiertür, rechts gegenüber die Servicetür; beide schwenken nach aussen vorn. Rechts vorn liegen die Gepäcktür gleich hinter dem Cockpit und dahinter der Notausstieg mit Fenster, hinten links die Tür des grossen Gepäckabteils. Alle Türen sind Teil der Druckkabine und werden vor dem Start auf Verriegelung überwacht.',
-  facts: [['Passagiertüren', 'vorn links mit Treppe, hinten links'], ['Gepäcktüren', 'vorn rechts, hinten links'], ['Notausstieg', 'vorn rechts'], ['Servicetür', 'hinten rechts'], ['Schwellenhöhe', 'ca. 1,2 m über dem Vorfeld']],
+  id: 'tueren', name: 'Doors and stairs', short: 'Doors', cat: 'Cabin and cockpit', ata: '52', color: 0xc9d1d9, recv: true, cast: true, anchor: [4.4, 0.3, 1.5],
+  text: 'The forward left door is the passenger door with built-in stairs: it hinges down about its lower edge, with the steps and handrails on the inside. Because the fuselage sits so low, it reaches almost to the apron. At the rear left is a second passenger door, opposite on the right the service door; both swing outwards and forwards. At the front right are the baggage door just behind the cockpit and behind it the emergency exit with a window, at the rear left the door of the large baggage compartment. All doors are part of the pressure cabin and are monitored for locking before take-off.',
+  facts: [['Passenger doors', 'forward left with stairs, aft left'], ['Baggage doors', 'forward right, aft left'], ['Emergency exit', 'forward right'], ['Service door', 'aft right'], ['Sill height', 'approx. 1.2 m above the apron']],
   parts: DOORS.map(d => d.nm)
 });
 (function () {
@@ -217,7 +217,7 @@ c = comp({
         [0.12, 0.50, 0.90].forEach(f => { const b = open(f); b.x = xr; const t = b.clone().add(V(0, 0.85, 0)); rails.push(rod(b, t, 0.013, 6)); });
       });
       const axv = V(1, 0, 0);
-      [[merge(parts), mSt, 'Treppenstufen'], [merge(edges), mEdge, 'Stufenkante'], [merge(rails), mRail, 'Handlauf']].forEach(q => c.add(unrot(q[0], A, axv, ang), q[1], p.inner, q[2]));
+      [[merge(parts), mSt, 'Stair steps'], [merge(edges), mEdge, 'Step edge'], [merge(rails), mRail, 'Handrail']].forEach(q => c.add(unrot(q[0], A, axv, ang), q[1], p.inner, q[2]));
       ANIM.doors.push({ p, kind: 'stair', side, ang });
     } else {
       /* Schwenktür: um die vordere Kante nach aussen */

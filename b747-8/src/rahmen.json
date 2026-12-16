@@ -1,0 +1,10 @@
+{
+  "title": "Boeing 747-8",
+  "sub": "Aircraft model for the ATPL theory",
+  "chip": "021 Airframe & Systems",
+  "chipTitle": "ATPL subject 021 Aircraft General Knowledge",
+  "sysTab": "Tour",
+  "about": [
+    "Interactive model of the Boeing 747-8 with four GEnx-2B engines. Explore the parts and systems and follow the tour through its special features."
+  ]
+}

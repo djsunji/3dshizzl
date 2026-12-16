@@ -85,6 +85,13 @@ const hudTab = $('#hudTab');
 function row(n, a, mi) { return `<tr${mi ? ' class="mi"' : ''}><td>${n}</td><td class="ok">${a}</td></tr>`; }
 function hudHtml() {
   const P = SF.P, pr = PROJ[S.proj], z = ZRH.ll[0];
+  /* nur der Globus (keine Karte im Bild): keine Kartenwerte, sondern die Werte der Route auf der Erde */
+  if (!S.surf) {
+    let h = '';
+    if (ROUTE) h += row('Great circle', fmt(ROUTE.gc.nm) + ' NM') + row('Rhumb line', fmt(ROUTE.rl.nm) + ' NM') + row('Earth convergency', ROUTE.cv.earth.toFixed(1) + '°', 1);
+    if (AC.visible) h += row('A321neo track', deg3(FLY.trk) + (S.fly === 'rl' ? ' (constant)' : ''));
+    return h || row('Chart', 'none, only the globe');
+  }
   const touch = S.proj === 'lamb' ? `${S.s1}°N and ${S.s2}°N` : pr.touch;
   let h = row('Surface', pr.surf) + row(S.proj === 'lamb' ? 'Cuts the globe' : 'Touches the globe', touch) + row('Scale at Zürich (' + Math.round(z) + '°N)', '× ' + f3(P.k(z)));
   if (ROUTE) h += row('Chart convergence', (Math.abs(P.n * ROUTE.cv.dl)).toFixed(1) + '°', 1) + row('Earth convergency', ROUTE.cv.earth.toFixed(1) + '°', 1);
@@ -151,7 +158,7 @@ function syncUi() {
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
   $('#timebar').hidden = !S.surf;
   const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play');
-  setOut('#hudT', PROJ[S.proj].n + (ROUTE ? ' · Zürich–' + ROUTE.d.n : ''));
+  setOut('#hudT', (S.surf ? PROJ[S.proj].n : 'Globe') + (ROUTE ? ' · Zürich–' + ROUTE.d.n : ''));
   propRows(); routeRows(); scaleRows(); labelTexts();
   linesDirty = true; uiDirty = true; lastPanel = 0;
 }
