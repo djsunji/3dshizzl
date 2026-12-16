@@ -51,7 +51,9 @@ function camPose(id) {
   }
   if (id === 'hub') return P(focusOf(), V(1.6, 8.5, 10.5));
   if (id === 'low') return P(V(MCX + 3, 0, MCZ - 2), V(-10, 7, 24));
-  return P(V(MCX + 1.5, 0, MCZ + 1.5), V(0, 33, 25));
+  // Europa füllt das Bild: Abstand nach der Breite der Bühne, ohne den Rand der Platte (auch auf dem Handy)
+  const d = clamp(40 / Math.max(0.6, camera.aspect), 32, 52), e = V(0, 33, 25).normalize().multiplyScalar(d);
+  return { t: V(mx(10), 0, mz(47.5)), p: V(mx(10), 0, mz(47.5)).add(e) };
 }
 let tw = null;
 function go(id, instant) {

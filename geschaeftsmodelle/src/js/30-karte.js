@@ -85,7 +85,7 @@ plate.position.set(MCX, -0.25, MCZ); plate.receiveShadow = true; MAPG.add(plate)
 const shTex = (() => { const t = canvasTex(256, 256), g = t.g; g.shadowColor = '#fff'; g.shadowBlur = 34; g.shadowOffsetX = 2000; g.fillStyle = '#fff'; g.fillRect(48 - 2000, 48, 160, 160); t.t.needsUpdate = true; return t.t; })();
 const plateShadow = new T.Mesh(new T.PlaneGeometry(MW * 1.6, MH * 1.6), new T.MeshBasicMaterial({ color: 0x0a1424, alphaMap: shTex, transparent: true, opacity: 0.35, depthWrite: false }));
 plateShadow.rotation.x = -Math.PI / 2; plateShadow.position.set(MCX + 0.6, -0.9, MCZ + 1.0); MAPG.add(plateShadow);
-themeHooks.push(d => { paintMap(); plate.material.forEach((m, i) => { if (i !== 2) m.color.copy(lin(d ? '#121c30' : '#46586f')); }); plateShadow.material.opacity = d ? 0.6 : 0.22; });
+themeHooks.push(d => { paintMap(); plate.material.forEach((m, i) => { if (i !== 2) m.color.copy(lin(d ? '#121c30' : '#46586f')); }); plateShadow.material.opacity = d ? 0.3 : 0.18; });
 
 /* ---------- Tag und Nacht: Schatten der Erde wandert mit der Uhrzeit über Europa, Lichter an den Flughäfen ---------- */
 // Uhr der Karte ist Ortszeit Zürich (MEZ = UTC+1); Deklination der Sonne wie Mitte April
