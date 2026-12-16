@@ -238,6 +238,7 @@ const lessonItems = LESSONS.filter(l => !l.g);
 function setupLesson(k) {
   if (k < 0) return;
   const s = lessonItems[k].set || {};
+  S.lesT = s.t != null ? s.t : 6 * 60;
   if (s.n) S.n = s.n;
   if (s.mode === 'rights') { S.fr = s.fr || 1; buildFreedom(S.fr); S.frT = 0; setScene('map', 'rights'); }
   else if (s.scene === 'apron') { S.turn = s.turn || 'lcc'; setScene('apron'); S.ft = s.ft || 0; }
@@ -249,6 +250,8 @@ function act(g) {
   const i = g.indexOf(':'), k = g.slice(0, i), v = g.slice(i + 1);
   if (k === 'tab') { Rahmen.show(v, true); return; }
   if (k === 'view') { go(v); syncUi(); return; }
+  // „Watch from the start“ schickt t:0: auf der Karte heisst das der Beginn der Lektion (nicht Mitternacht), bei den Freiheiten der erste Abschnitt
+  if (k === 't' && +v === 0 && S.scene === 'map') { if (S.mode === 'rights') S.frT = 0; else setTime(S.lesT != null ? S.lesT : 6 * 60); S.play = true; syncUi(); return; }
   if (k === 't') { setTime(+v); S.play = true; syncUi(); return; }
   if (k === 'model') { setModel(v); return; }
   if (k === 'pick') { if (S.scene !== 'map' || S.mode !== 'net') setScene('map', 'net'); setPick(v); return; }
