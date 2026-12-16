@@ -14,7 +14,7 @@ function ridged(x, y) { let s = 0, a = 0.55, f = 1; for (let k = 0; k < 5; k++, 
 const sstep = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
 // Höhe (km) ausserhalb des flachen Mittellands: Alpen im Süden, Jura im Nordwesten, Hügel ringsum
 function hT(x, z) {
-  const r = Math.hypot(x, z), m = sstep(112, 150, r); if (m <= 0) return 0;
+  const r = Math.hypot(x, z), m = sstep(121, 155, r); if (m <= 0) return 0;
   const hills = 0.15 + 0.45 * fbm(x * 0.02, z * 0.02, 4);
   const alps = sstep(95, 175, z + 18 * Math.sin(x * 0.012)) * (0.6 + 3.4 * ridged(x * 0.022, z * 0.022));
   const jd = (x * 0.62 + z * 0.78 + 95) , jura = sstep(-60, -20, -jd) * sstep(-150, -90, jd) * (0.45 + 0.5 * (0.5 + 0.5 * Math.sin(jd * 0.55)) + 0.25 * fbm(x * 0.05, z * 0.05, 3));
@@ -98,7 +98,7 @@ themeHooks.push(d => terrainMat.color.set(d ? '#56606d' : '#ffffff'));
   const L = 760, n = 300, geo = new T.PlaneGeometry(L, L, n, n); geo.rotateX(-Math.PI / 2);
   const P = geo.attributes.position, col = new Float32Array(P.count * 3), c = new T.Color(), cG = new T.Color('#7f9a5c'), cF = new T.Color('#4c673e'), cR = new T.Color('#8a857c'), cS = new T.Color('#f3f5f8');
   for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i), z = P.getZ(i), h = hT(x, z); P.setY(i, h > 0 ? h : -0.04);
+    const x = P.getX(i), z = P.getZ(i), h = hT(x, z); P.setY(i, h > 0.002 ? h : -0.3);            // unter der bemalten Scheibe tief genug, damit nichts flackert
     const f = fbm(x * 0.08, z * 0.08, 3), sl = Math.abs(hT(x + 1.2, z) - h) + Math.abs(hT(x, z + 1.2) - h);
     c.copy(cG).lerp(cF, sstep(0.45, 0.6, f) * 0.85);
     c.lerp(cR, sstep(1.4, 2.0, h + sl * 0.8) * 0.9);
@@ -193,7 +193,7 @@ function station(s, build) { const g = group(ENV, [s.x, 0, s.z]), inner = group(
 const white = mStd('#e9edf2', { roughness: 0.6, envMapIntensity: 0.4 }), grey = mStd('#7d8794', { roughness: 0.6, metalness: 0.3, envMapIntensity: 0.4 }), red = mStd('#d6362c', { roughness: 0.5, envMapIntensity: 0.4 });
 const vorG = station(STN.vor, g => {
   // DVOR: Gebäude, Gegengewicht (Ø 30 m) auf Stützen, 48 Seitenbandantennen im Kreis, Trägerantenne in der Mitte, DME daneben
-  mesh(new T.CylinderGeometry(38, 38, 0.3, 48), mStd('#cfc6b2', { roughness: 1, envMapIntensity: 0.3 }), g, [0, 0.15, 0]);
+  mesh(new T.CylinderGeometry(19, 19, 0.3, 48), mStd('#cfc6b2', { roughness: 1, envMapIntensity: 0.3 }), g, [0, 0.15, 0]);
   mesh(new T.CylinderGeometry(6, 6, 4, 24), white, g, [0, 2, 0]);
   mesh(new T.CylinderGeometry(15, 15, 0.6, 48), grey, g, [0, 5, 0]);
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; mesh(new T.CylinderGeometry(0.25, 0.25, 5, 6), grey, g, [Math.cos(a) * 12, 2.5, Math.sin(a) * 12]); }
@@ -235,7 +235,7 @@ const CIRRUS = (() => {
   K.t.wrapS = K.t.wrapT = T.RepeatWrapping; K.t.repeat.set(2, 2); K.t.needsUpdate = true;
   const m = new T.Mesh(new T.PlaneGeometry(700, 700), new T.MeshBasicMaterial({ map: K.t, transparent: true, depthWrite: false, side: T.DoubleSide, opacity: 0.9 }));
   m.rotation.x = -Math.PI / 2; m.position.y = 9.5; m.renderOrder = 8; scene.add(m);
-  themeHooks.push(d => { m.material.opacity = d ? 0.25 : 0.9; });
+  m.userData.op = 0.9; themeHooks.push(d => { m.userData.op = d ? 0.25 : 0.9; });
   return m;
 })();
 
@@ -249,6 +249,8 @@ function waves(s, c, maxR, per, n, op) {
   }
 }
 waves(STN.vor, '#3ddc84', 30, 3.2, 3, 0.5); waves(STN.ndb, '#ffc233', 16, 2.6, 2, 0.45);
+// Cirrus nur von unten zeigen: von oben (Karte) wäre er ein Schleier über allem
+function fadeCirrus() { const y = camera.position.y; CIRRUS.material.opacity = CIRRUS.userData.op * clamp((8.5 - y) / 2.5, 0, 1); CIRRUS.visible = CIRRUS.material.opacity > 0.01; }
 function animWaves(now) {
   for (const w of WAVES) { const u = ((now / 1000) / w.per + w.ph) % 1, r = 0.3 + u * w.maxR; w.m.scale.setScalar(r); w.m.material.opacity = w.op * (1 - u) * Math.min(1, u * 8); }
 }

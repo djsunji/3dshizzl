@@ -236,7 +236,9 @@ function tick(now) {
     if (!$('[data-panel=fly]').hidden && now - lastPanel > 300) { lastPanel = now; setOut('#flyTbl', flyTable()); setOut('#hdgOut', d3(S.mode === 'hdg' ? S.hdg : S.ac.hdg) + (S.mode === 'hdg' ? '' : ' · ' + MODES[S.mode].toLowerCase())); }
     if (LES && LES.current >= 0) lesAfter();
   }
-  drawInst(); animWaves(now);
+  drawInst(); animWaves(now); fadeCirrus();
+  // Nahebene mit der Höhe der Kamera: genug Tiefengenauigkeit auf Handys (sonst flackern Boden, Rose und Linien)
+  { const nr = clamp(Math.min(camera.position.y, camera.position.distanceTo(OWN.position)) * 0.06, 0.02, 3); if (Math.abs(nr - camera.near) > camera.near * 0.1) { camera.near = nr; camera.updateProjectionMatrix(); } }
   renderer.render(scene, camera); updLabels();
   updCall(now);
 }
