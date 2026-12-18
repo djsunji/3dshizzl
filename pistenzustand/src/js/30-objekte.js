@@ -3,13 +3,13 @@
 // dazu die Zeichen im Bild: Drittel mit Code, Marken, gebrauchte Strecke gegen die LDA, Windsack.
 const craft = new T.Group(); craft.rotation.order = 'YZX'; scene.add(craft);
 const body = new T.Group(); craft.add(body);
-let A321 = null; const FANS = [], ACL = [];
+let A321 = null; const FANS = [], ACL = [], BEAMS = [];
 let ENGX = 10, ENGZ = 5.75;
 try {
   A321 = window.makeA321(T, renderer);
   A321.ROOT.traverse(c => {
     if (c.isSprite && c.userData && /^(nav|strobe|land|beaconT|beaconB)$/.test(c.userData.kind)) { ACL.push(c); c.material.toneMapped = false; c.material.depthWrite = false; }
-    else if (c.userData && c.userData.kind === 'beam') c.visible = false;
+    else if (c.userData && c.userData.kind === 'beam') { c.visible = false; BEAMS.push(c); }
     else if (c.isSprite) c.visible = false;
     if (c.isMesh) c.castShadow = true; });
   if (A321.G && A321.G.glow) A321.G.glow.visible = true;
@@ -136,10 +136,12 @@ function setSock() {
 /* ---------- Lichter am Flugzeug ---------- */
 function acLights(time) {
   const d = U.uDark.value > 0.5, ph = time % 1.2, strobe = (ph < 0.05) || (ph > 0.15 && ph < 0.2), b = time % 1.0, on = S.mode !== 'wx';
+  const murk = clamp(S.sky * 0.7 + (S.pr ? S.pi * 0.6 : 0), 0, 1), mk = 1 + 1.3 * murk; // im Regen und unter tiefen Wolken leuchten die Lichter stärker, die Kegel werden sichtbar
+  for (const c of BEAMS) c.visible = on && (d || murk > 0.35);
   for (const c of ACL) { const k = c.userData.kind, z = c.userData.size || 1; let sc = 0.001;
     if (k === 'nav') sc = z * (d ? 1.25 : 0.55);
-    else if (k === 'land') sc = on ? (d ? 3.2 : 1.5) : 0.001;
-    else if (k === 'strobe') sc = on && strobe ? (d ? 6 : 3) : 0.001;
+    else if (k === 'land') sc = on ? (d ? 3.2 : 1.5 * mk) : 0.001;
+    else if (k === 'strobe') sc = on && strobe ? (d ? 6 : 3 * mk) : 0.001;
     else if (k === 'beaconT') sc = b < 0.12 ? (d ? 3.4 : 1.6) : 0.001;
     else if (k === 'beaconB') sc = b > 0.5 && b < 0.62 ? (d ? 3.4 : 1.6) : 0.001;
     c.scale.setScalar(sc); }

@@ -4175,14 +4175,20 @@ void main(){
   // Wetter: nasses Gras dunkler, Schnee deckt Felder und (weniger) den Wald
   c *= 1.0 - 0.22 * uWetG;
   float sg = clamp(uSnowG * (0.82 + 0.3 * vn(p / 90.0)) - fd * 0.35 * uSnowG, 0.0, 1.0);
-  vec3 sn = vec3(0.90, 0.92, 0.955) * (0.93 + 0.07 * vn(p / 5.0)) * (0.97 + 0.03 * rows);
+  // Schnee: Verwehungen (bläuliche Mulden), Furchen und Stoppeln schauen bei wenig Schnee durch, Hecken bleiben dunkel
+  float drift = fb(p / vec2(55.0, 22.0) + k * 9.0);
+  vec3 sn = mix(vec3(0.70, 0.76, 0.86), vec3(0.93, 0.945, 0.97), smoothstep(0.25, 0.75, drift)) * (0.95 + 0.05 * vn(p / 3.0));
+  sn *= 1.0 - (0.16 * rows * step(0.52, k) + 0.08 * (1.0 - smoothstep(0.0, 3.0, edge))) * (1.15 - uSnowG);
+  sn = mix(sn, vec3(0.35, 0.40, 0.33), smoothstep(0.62, 0.9, vn(p / 2.2 + k * 3.0)) * (1.0 - uSnowG) * 0.6);
   c = mix(c, sn, sg * (1.0 - hedge * 0.5));
+  c = mix(c, vec3(0.20, 0.24, 0.20) * (0.8 + 0.4 * vn(p / 4.0)), hedge * sg * 0.35); // Hecken ragen dunkel aus dem Schnee
   // Licht
   vec3 N = normalize(vN);
   float lit = 0.5 + 0.72 * max(dot(N, uSun), 0.0);
   vec2 sp = vP.xz + uSun.xz / max(uSun.y, 0.25) * (uCB - hgt);
   float csh = cloudD(sp) * (1.0 - uDark) * smoothstep(1300.0, 2600.0, length((vP.xz - vec2(1150.0, -120.0)) * vec2(0.62, 1.0)));
   lit *= 1.0 - 0.34 * csh;
+  lit = mix(lit, 0.78 + 0.12 * N.y, smoothstep(0.62, 0.98, uCov) * 0.85); // unter der geschlossenen Decke diffuses Licht
   c *= lit;
   c = mix(c, c * vec3(0.28, 0.32, 0.46) + vec3(0.004, 0.006, 0.014), uDark);
   // Dunst
@@ -4223,9 +4229,17 @@ void main(){
       float sf = pow(max(dot(d, uSun), 0.0), 4.0);
       vec3 cc = mix(vec3(0.60, 0.64, 0.71), vec3(1.0, 0.985, 0.96), clamp(0.82 - th * 0.55 - cd * 0.25 + sf * 0.5, 0.0, 1.0));
       cc += uSunC * pow(max(dot(d, uSun), 0.0), 12.0) * (1.0 - cd) * 0.6;
+      // tiefe geschlossene Decke: Stratus mit Wülsten und Schlieren, unten dunkler, Lücken heller
+      float ov = smoothstep(0.62, 0.98, uCov);
+      float roll = fb(cp / vec2(1500.0, 700.0) + vec2(1.7, 8.2)), str = fb(cp / vec2(5200.0, 900.0) - 3.3), fine = vn(cp / 160.0);
+      vec3 st = mix(vec3(0.42, 0.45, 0.51), vec3(0.78, 0.80, 0.84), clamp(0.15 + roll * 0.9 - str * 0.35 + fine * 0.12, 0.0, 1.0));
+      st += vec3(0.10, 0.10, 0.09) * smoothstep(0.62, 0.8, roll) * pow(max(dot(d, uSun), 0.0), 2.0);
+      cc = mix(cc, st, ov * 0.85);
       cc = mix(cc, uHor, smoothstep(6000.0, 60000.0, t) * 0.8);
       cc = mix(cc, vec3(0.07, 0.075, 0.11) + uGlow * 0.22 * exp(-h * 5.0), uDark);
       c = mix(c, cc, cd * 0.94);
+      // Regenschleier unter der Decke zum Horizont hin
+      c = mix(c, uHor * 0.92, smoothstep(0.75, 1.0, uCov) * (1.0 - smoothstep(0.0, 0.16, h)) * 0.35 * (0.6 + 0.4 * vn(vec2(atan(d.z, d.x) * 6.0, 0.0))));
     }
   }
   gl_FragColor = vec4(c, 1.0);
@@ -4281,7 +4295,7 @@ const LM = glowMat(4.2, 2.4, 17), PAM = glowMat(5.5, 3, 20);
 function pts(list, mat) { const n = list.length, p = new Float32Array(n * 3), c = new Float32Array(n * 3), k = new T.Color();
   list.forEach((l, i) => { p.set([l[0], l[1], l[2]], 3 * i); k.setHex(l[3]); c.set([k.r, k.g, k.b], 3 * i); });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3));
-  const o = new T.Points(g, mat); o.renderOrder = 6; o.frustumCulled = false; return o; }
+  const o = new T.Points(g, mat); o.renderOrder = 8; o.frustumCulled = false; return o; }
 
 /* ---------- Piste 27/09 mit Stopway ---------- */
 {
@@ -4423,7 +4437,7 @@ world.add(mastLights);
   const crown = new T.ConeGeometry(2.4, 9, 7); crown.translate(0, 6.5, 0);
   const crown2 = new T.SphereGeometry(3.2, 8, 6); crown2.scale(1, 1.15, 1); crown2.translate(0, 5.6, 0);
   const mC = mS(0x2d4a24, { roughness: 0.95 }), mC2 = mS(0x3f5d2a, { roughness: 0.95 }), mT = mS(0x4d3b2a);
-  WINTER.mats.push([mC, 0.45], [mC2, 0.6]);
+  WINTER.mats.push([mC, 0.7], [mC2, 0.8]);
   const I1 = new T.InstancedMesh(crown, mC, N), I2 = new T.InstancedMesh(crown2, mC2, N), IT = new T.InstancedMesh(trunk, mT, N * 2);
   const M = new T.Matrix4(), Q = new T.Quaternion(), Sc = new T.Vector3(), Ps = new T.Vector3(), col = new T.Color();
   let n1 = 0, n2 = 0, nt = 0;
@@ -4584,21 +4598,50 @@ const CU = {
   uA0: { value: new T.Vector4() }, uA1: { value: new T.Vector4() }, uA2: { value: new T.Vector4() },
   uB0: { value: new T.Vector4() }, uB1: { value: new T.Vector4() }, uB2: { value: new T.Vector4() },
   uL3: { value: L3 }, uHW: { value: RW.H }, uTime: { value: 0 }, uRain: { value: 0 }, uLit: { value: 1 }, uTrk: { value: 1 },
-  uSkyT: { value: new T.Color() }, uSkyH: { value: new T.Color() }, uSun: U.uSun, uDark: U.uDark, uFogC: U.uFogC, uFogD: U.uFogD, uAq: { value: new T.Vector2(-1, -1) },
+  uSkyT: { value: new T.Color() }, uSkyH: { value: new T.Color() }, uLK: { value: 1 }, uCov: U.uCov, uSun: U.uSun, uDark: U.uDark, uFogC: U.uFogC, uFogD: U.uFogD, uAq: { value: new T.Vector2(-1, -1) },
 };
 const contGeo = new T.PlaneGeometry(RW.L + 160, RW.W + 22, 1, 1); contGeo.rotateX(-Math.PI / 2); contGeo.translate(RW.L / 2, 0.03, 0);
 const contMat = new T.ShaderMaterial({
   uniforms: CU, transparent: true, depthWrite: false, toneMapped: false,
   polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -28,
-  vertexShader: 'varying vec3 vW;\nvoid main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  vertexShader: 'varying vec3 vW;\nvoid main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; w.xyz += (cameraPosition - w.xyz) * 0.002; gl_Position = projectionMatrix * viewMatrix * w; }', // ein wenig zur Kamera hin: kein Flimmern gegen den Belag aus der Ferne
   fragmentShader: `uniform vec4 uA0; uniform vec4 uA1; uniform vec4 uA2; uniform vec4 uB0; uniform vec4 uB1; uniform vec4 uB2;
 uniform float uL3; uniform float uHW; uniform float uTime; uniform float uRain; uniform float uLit; uniform float uTrk; uniform vec2 uAq;
-uniform vec3 uSkyT; uniform vec3 uSkyH; uniform vec3 uSun; uniform float uDark; uniform vec3 uFogC; uniform float uFogD;
+uniform vec3 uSkyT; uniform vec3 uSkyH; uniform float uLK; uniform float uCov; uniform vec3 uSun; uniform float uDark; uniform vec3 uFogC; uniform float uFogD;
 varying vec3 vW;
 ${NOISE_GLSL}
 vec3 P; float A;
 void over(vec3 c, float a){ a = clamp(a, 0.0, 1.0); P = c * a + P * (1.0 - a); A = a + A * (1.0 - a); }
-vec3 env(vec3 r){ float y = max(r.y, 0.0); return mix(uSkyH, uSkyT, pow(y, 0.45)); }
+vec3 env(vec3 r){ float y = max(r.y, 0.0); vec3 c = mix(uSkyH, uSkyT, pow(y, 0.45));
+  // Wolkendecke im Spiegelbild: hellere und dunklere Flecken
+  vec2 q = r.xz / max(y, 0.06) * 2.0; c *= 1.0 - 0.22 * smoothstep(0.5, 1.0, uCov) * (fb(q * 0.7 + 4.0) - 0.4);
+  return c; }
+// Spiegelbild der Randfeuer (0.35 m hoch, alle 60 m, beidseits): Strahl vom Belag weiter verfolgen bis zur Reihe;
+// je rauer der Belag, desto länger der Strich zur Kamera hin
+vec3 edgeRefl(vec3 r, vec2 p, float rough){
+  vec3 o = vec3(0.0);
+  for (int s = 0; s < 2; s++) {
+    float z0 = (s == 0 ? 1.0 : -1.0) * (uHW + 1.0);
+    if (abs(r.z) < 1e-4) continue;
+    float t = (z0 - p.y) / r.z; if (t <= 0.5) continue;
+    float y = r.y * t, x = p.x + r.x * t;
+    float xl = clamp(floor(x / 60.0 + 0.5) * 60.0, 0.0, uL3 * 3.0);
+    float sy = 0.05 + rough * t * 0.07, sx = 0.35 + 0.004 * t;
+    float k = exp(-pow((y - 0.35) / sy, 2.0) - pow((x - xl) / sx, 2.0)) * (0.35 / (0.35 + rough * t * 0.12));
+    vec3 lc = xl < 1.0 ? vec3(1.0, 0.25, 0.12) : xl > uL3 * 3.0 - 600.0 ? vec3(1.0, 0.72, 0.2) : vec3(1.0, 0.93, 0.78);
+    o += lc * k;
+  }
+  return o * uLK * (1.0 + 0.8 * uDark); }
+// Achsfeuer (im Belag, alle 15 m): auf nassem Belag ein Lichtstrich zur Kamera hin
+vec3 clRefl(vec2 p, float rough){
+  vec2 vd = normalize(cameraPosition.xz - p + vec2(1e-3)); vec3 o = vec3(0.0); float L = uL3 * 3.0;
+  for (int k = -2; k <= 2; k++) {
+    float xl = floor(p.x / 15.0) * 15.0 + 7.5 + float(k) * 15.0; if (xl < 0.0 || xl > L) continue;
+    vec2 dd = p - vec2(xl, 0.6); float al = dot(dd, vd), ac = dd.x * vd.y - dd.y * vd.x;
+    float kk = exp(-pow(ac / (0.18 + 0.1 * rough), 2.0)) * exp(-max(al, 0.0) / (0.6 + 9.0 * rough)) * smoothstep(-0.5, 0.0, al);
+    o += (L - xl < 300.0 ? vec3(1.0, 0.22, 0.12) : vec3(1.0, 0.94, 0.82)) * kk;
+  }
+  return o * uLK * (0.5 + uDark); }
 void main(){
   vec2 p = vW.xz; float x = p.x, z = p.y, az = abs(z);
   // Drittel weich ineinander
@@ -4621,12 +4664,13 @@ void main(){
   // nass: dunkler, spiegelt den Himmel
   float wet = La.x * onR;
   over(vec3(0.02), wet * 0.36);
-  over(env(reflect(-V, N)) + sunR, wet * (F * 0.95 + 0.04));
+  over(env(reflect(-V, N)) + sunR + edgeRefl(reflect(-V, N), p, 0.6) * 1.4, wet * (F * 0.95 + 0.04));
+  { vec3 cl = clRefl(p, 0.6); over(min(cl, vec3(1.6)), wet * 0.6 * clamp(length(cl), 0.0, 1.0)); }
   // Eis: glasig, mit Rissen
   float ice = Lb.y * onR * smoothstep(0.0, 0.08, Lb.y - n2 * 0.05 * (1.0 - Lb.y));
   float crack = (1.0 - smoothstep(0.0, 0.012, abs(vn(p * 0.22) - 0.5))) * step(0.62, vn(p * 0.05 + 4.0));
   over(vec3(0.66, 0.73, 0.80) * lit * (0.85 + 0.15 * n3) + crack * 0.1, ice * 0.5);
-  over(env(reflect(-V, N)) * 1.05 + sunR * 1.4, ice * (F * 0.9 + 0.08));
+  over(env(reflect(-V, N)) * 1.05 + sunR * 1.4 + edgeRefl(reflect(-V, N), p, 0.3) * 1.2, ice * (F * 0.9 + 0.08));
   // festgefahrener Schnee: weissgrau, Spuren dunkler und glatt
   float cmp = Lb.x * edge * smoothstep(0.0, 0.1, Lb.x - (1.0 - Lb.x) * n1);
   vec3 cc = vec3(0.80, 0.82, 0.86) * (0.9 + 0.1 * n2) * (0.96 + 0.04 * n3);
@@ -4641,7 +4685,7 @@ void main(){
   vec3 Nw = normalize(vec3(rp * 0.35 * (n3 - 0.5), 1.0, rp * 0.35 * (vn(p * 3.1 + 9.0) - 0.5)));
   float Fw = 0.02 + 0.98 * pow(1.0 - max(dot(Nw, V), 0.0), 5.0);
   over(vec3(0.04, 0.05, 0.06), pool * 0.55);
-  over(env(reflect(-V, Nw)) + sunR, pool * (0.25 + Fw * 0.75));
+  over(env(reflect(-V, Nw)) + sunR + edgeRefl(reflect(-V, Nw), p, 0.12) * 1.6 + clRefl(p, 0.15) * 1.2, pool * (0.25 + Fw * 0.75));
   // Schneematsch: grau-braun, nass glänzend, in den Spuren weggedrückt
   float sl = La.z * edge * smoothstep(0.0, 0.12, La.z * 1.15 - n1 * 0.6 - n2 * 0.25);
   vec3 sc = mix(vec3(0.80, 0.79, 0.75), vec3(0.60, 0.59, 0.55), n2) * (0.82 + 0.18 * vn(p * 1.7)) * (0.92 + 0.08 * n3);
@@ -4724,6 +4768,8 @@ const STRAT = (() => {
 const CLOUD_BASE = { value: 700 };
 
 /* ---------- Wetter anwenden ---------- */
+// Rollwege, Vorfeld und Schultern werden mit dem Schnee heller (die Textur ist dunkel, darum Farbe über 1)
+WINTER.mats.push([RM.twy, 0.6, new T.Color(2.5, 2.6, 2.85)], [RM.apron, 0.5, new T.Color(2.9, 3.0, 3.3)], [RM.sh, 0.55, new T.Color(2.4, 2.5, 2.7)]);
 const GREY = { top: new T.Color('#8d97a6'), hor: new T.Color('#c6ccd4'), topD: new T.Color('#161b26'), horD: new T.Color('#2b3040'), fog: new T.Color('#bcc3cc'), fogD: new T.Color('#262a36') };
 const WX = { sky: -1, g: -1, pr: '', pi: 0, bank: 0, wet: 0 };
 const _c = new T.Color();
@@ -4745,7 +4791,8 @@ function applyWeather(force) {
   CU.uSkyT.value.copy(skyU.uTop.value); CU.uSkyH.value.copy(skyU.uHor.value);
   CU.uLit.value = (d ? 0.32 : 1) * (1 - 0.18 * sky);
   terrU.uSnowG.value = S.g; terrU.uWetG.value = S.wetG;
-  for (const [m, w] of WINTER.mats) { if (!m.userData.c0) m.userData.c0 = m.color.clone(); m.color.copy(m.userData.c0).lerp(_c.set(0xdfe6ef), S.g * w); }
+  LIGHTK.value = TH.light * (d ? 1 : 1 + 1.5 * sky + 0.2 * vis * S.pi); CU.uLK.value = LIGHTK.value;
+  for (const [m, w, tc] of WINTER.mats) { if (!m.userData.c0) m.userData.c0 = m.color.clone(); m.color.copy(m.userData.c0).lerp(tc || _c.set(0xdfe6ef), S.g * w); }
   BANKS.forEach(b => { b.visible = S.bank > 0.02; b.scale.y = Math.max(0.02, S.bank); });
   VOLU.uOp.value = 0.95; VOLU.uTint.value.set(d ? '#9aa3b4' : '#e4e8ee').lerp(_c.set(d ? '#596273' : '#9ea6b2'), sky);
   STRAT.forEach(m => { m.visible = m.userData.k < 0.12 + sky * 0.95; m.position.y = lerp(1400, 620, sky); });
@@ -4780,13 +4827,13 @@ function precipIntensity() {
 // dazu die Zeichen im Bild: Drittel mit Code, Marken, gebrauchte Strecke gegen die LDA, Windsack.
 const craft = new T.Group(); craft.rotation.order = 'YZX'; scene.add(craft);
 const body = new T.Group(); craft.add(body);
-let A321 = null; const FANS = [], ACL = [];
+let A321 = null; const FANS = [], ACL = [], BEAMS = [];
 let ENGX = 10, ENGZ = 5.75;
 try {
   A321 = window.makeA321(T, renderer);
   A321.ROOT.traverse(c => {
     if (c.isSprite && c.userData && /^(nav|strobe|land|beaconT|beaconB)$/.test(c.userData.kind)) { ACL.push(c); c.material.toneMapped = false; c.material.depthWrite = false; }
-    else if (c.userData && c.userData.kind === 'beam') c.visible = false;
+    else if (c.userData && c.userData.kind === 'beam') { c.visible = false; BEAMS.push(c); }
     else if (c.isSprite) c.visible = false;
     if (c.isMesh) c.castShadow = true; });
   if (A321.G && A321.G.glow) A321.G.glow.visible = true;
@@ -4913,10 +4960,12 @@ function setSock() {
 /* ---------- Lichter am Flugzeug ---------- */
 function acLights(time) {
   const d = U.uDark.value > 0.5, ph = time % 1.2, strobe = (ph < 0.05) || (ph > 0.15 && ph < 0.2), b = time % 1.0, on = S.mode !== 'wx';
+  const murk = clamp(S.sky * 0.7 + (S.pr ? S.pi * 0.6 : 0), 0, 1), mk = 1 + 1.3 * murk; // im Regen und unter tiefen Wolken leuchten die Lichter stärker, die Kegel werden sichtbar
+  for (const c of BEAMS) c.visible = on && (d || murk > 0.35);
   for (const c of ACL) { const k = c.userData.kind, z = c.userData.size || 1; let sc = 0.001;
     if (k === 'nav') sc = z * (d ? 1.25 : 0.55);
-    else if (k === 'land') sc = on ? (d ? 3.2 : 1.5) : 0.001;
-    else if (k === 'strobe') sc = on && strobe ? (d ? 6 : 3) : 0.001;
+    else if (k === 'land') sc = on ? (d ? 3.2 : 1.5 * mk) : 0.001;
+    else if (k === 'strobe') sc = on && strobe ? (d ? 6 : 3 * mk) : 0.001;
     else if (k === 'beaconT') sc = b < 0.12 ? (d ? 3.4 : 1.6) : 0.001;
     else if (k === 'beaconB') sc = b > 0.5 && b < 0.62 ? (d ? 3.4 : 1.6) : 0.001;
     c.scale.setScalar(sc); }
@@ -4972,7 +5021,7 @@ const facadeN = cnvT(512, 128, (x, w, h) => {
 [facadeTex, facadeN].forEach(t => { t.wrapS = T.RepeatWrapping; t.repeat.set(TERM.w / 64, 1); });
 const FAC = mS(0xffffff, { map: facadeTex, emissiveMap: facadeN, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.18, metalness: 0.35, envMapIntensity: 1 });
 {
-  const g = airport, { x, z, w, d } = TERM, wall = mS(0x77726a), roof = mS(0x3a3e43, { roughness: 0.9 }), trim = mS(0xb7bbc0, { roughness: 0.5, metalness: 0.3 });
+  const g = airport, { x, z, w, d } = TERM, wall = mS(0x77726a), roof = mS(0x3a3e43, { roughness: 0.9 }); WINTER.mats.push([roof, 0.8]); const _r0 = 0, trim = mS(0xb7bbc0, { roughness: 0.5, metalness: 0.3 });
   box(g, w, 14, d, wall, x, 0, z);
   const f = new T.Mesh(new T.PlaneGeometry(w - 8, 11.5), FAC); f.position.set(x, 7.2, TERM.front + 0.08); g.add(f);
   const fb = new T.Mesh(new T.PlaneGeometry(w - 8, 11.5), FAC); fb.rotation.y = Math.PI; fb.position.set(x, 7.2, z - d / 2 - 0.08); g.add(fb);
@@ -5066,7 +5115,7 @@ const doorTex = cnvT(512, 64, (x, w, h) => { x.fillStyle = '#c3cbd3'; x.fillRect
     // Bogendach (Kreisbogen über die ganze Breite)
     const a = Math.asin(Math.min(0.99, (W / 2) / ((W * W / 4 + rise * rise) / (2 * rise)))), R = (W * W / 4 + rise * rise) / (2 * rise);
     const roofT = ribTex.clone(); roofT.needsUpdate = true; roofT.repeat.set(W / 10, D / 50);
-    const rm = mS(0x5c656e, { map: roofT, roughness: 0.42, metalness: 0.45, side: T.DoubleSide });
+    const rm = mS(0x5c656e, { map: roofT, roughness: 0.42, metalness: 0.45, side: T.DoubleSide }); WINTER.mats.push([rm, 0.75, new T.Color(1.6, 1.65, 1.75)]);
     const rg = new T.CylinderGeometry(R, R, D, 64, 1, true, -a, 2 * a); const r = new T.Mesh(rg, rm); r.rotation.x = -Math.PI / 2; r.position.y = Hw - R * Math.cos(a); r.castShadow = true; o.add(r);
     // Stirnwände: oben Bogenfeld, unten Tore (vorne, ein Tor offen) und Wand (hinten)
     const sh = new T.Shape(); sh.moveTo(-W / 2, Hw); for (let i = 0; i <= 40; i++) { const t = -a + 2 * a * i / 40; sh.lineTo(R * Math.sin(t), Hw - R * Math.cos(a) + R * Math.cos(t)); } sh.lineTo(W / 2, Hw);

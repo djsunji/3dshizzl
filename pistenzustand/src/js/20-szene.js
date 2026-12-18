@@ -137,14 +137,20 @@ void main(){
   // Wetter: nasses Gras dunkler, Schnee deckt Felder und (weniger) den Wald
   c *= 1.0 - 0.22 * uWetG;
   float sg = clamp(uSnowG * (0.82 + 0.3 * vn(p / 90.0)) - fd * 0.35 * uSnowG, 0.0, 1.0);
-  vec3 sn = vec3(0.90, 0.92, 0.955) * (0.93 + 0.07 * vn(p / 5.0)) * (0.97 + 0.03 * rows);
+  // Schnee: Verwehungen (bläuliche Mulden), Furchen und Stoppeln schauen bei wenig Schnee durch, Hecken bleiben dunkel
+  float drift = fb(p / vec2(55.0, 22.0) + k * 9.0);
+  vec3 sn = mix(vec3(0.70, 0.76, 0.86), vec3(0.93, 0.945, 0.97), smoothstep(0.25, 0.75, drift)) * (0.95 + 0.05 * vn(p / 3.0));
+  sn *= 1.0 - (0.16 * rows * step(0.52, k) + 0.08 * (1.0 - smoothstep(0.0, 3.0, edge))) * (1.15 - uSnowG);
+  sn = mix(sn, vec3(0.35, 0.40, 0.33), smoothstep(0.62, 0.9, vn(p / 2.2 + k * 3.0)) * (1.0 - uSnowG) * 0.6);
   c = mix(c, sn, sg * (1.0 - hedge * 0.5));
+  c = mix(c, vec3(0.20, 0.24, 0.20) * (0.8 + 0.4 * vn(p / 4.0)), hedge * sg * 0.35); // Hecken ragen dunkel aus dem Schnee
   // Licht
   vec3 N = normalize(vN);
   float lit = 0.5 + 0.72 * max(dot(N, uSun), 0.0);
   vec2 sp = vP.xz + uSun.xz / max(uSun.y, 0.25) * (uCB - hgt);
   float csh = cloudD(sp) * (1.0 - uDark) * smoothstep(1300.0, 2600.0, length((vP.xz - vec2(1150.0, -120.0)) * vec2(0.62, 1.0)));
   lit *= 1.0 - 0.34 * csh;
+  lit = mix(lit, 0.78 + 0.12 * N.y, smoothstep(0.62, 0.98, uCov) * 0.85); // unter der geschlossenen Decke diffuses Licht
   c *= lit;
   c = mix(c, c * vec3(0.28, 0.32, 0.46) + vec3(0.004, 0.006, 0.014), uDark);
   // Dunst
@@ -185,9 +191,17 @@ void main(){
       float sf = pow(max(dot(d, uSun), 0.0), 4.0);
       vec3 cc = mix(vec3(0.60, 0.64, 0.71), vec3(1.0, 0.985, 0.96), clamp(0.82 - th * 0.55 - cd * 0.25 + sf * 0.5, 0.0, 1.0));
       cc += uSunC * pow(max(dot(d, uSun), 0.0), 12.0) * (1.0 - cd) * 0.6;
+      // tiefe geschlossene Decke: Stratus mit Wülsten und Schlieren, unten dunkler, Lücken heller
+      float ov = smoothstep(0.62, 0.98, uCov);
+      float roll = fb(cp / vec2(1500.0, 700.0) + vec2(1.7, 8.2)), str = fb(cp / vec2(5200.0, 900.0) - 3.3), fine = vn(cp / 160.0);
+      vec3 st = mix(vec3(0.42, 0.45, 0.51), vec3(0.78, 0.80, 0.84), clamp(0.15 + roll * 0.9 - str * 0.35 + fine * 0.12, 0.0, 1.0));
+      st += vec3(0.10, 0.10, 0.09) * smoothstep(0.62, 0.8, roll) * pow(max(dot(d, uSun), 0.0), 2.0);
+      cc = mix(cc, st, ov * 0.85);
       cc = mix(cc, uHor, smoothstep(6000.0, 60000.0, t) * 0.8);
       cc = mix(cc, vec3(0.07, 0.075, 0.11) + uGlow * 0.22 * exp(-h * 5.0), uDark);
       c = mix(c, cc, cd * 0.94);
+      // Regenschleier unter der Decke zum Horizont hin
+      c = mix(c, uHor * 0.92, smoothstep(0.75, 1.0, uCov) * (1.0 - smoothstep(0.0, 0.16, h)) * 0.35 * (0.6 + 0.4 * vn(vec2(atan(d.z, d.x) * 6.0, 0.0))));
     }
   }
   gl_FragColor = vec4(c, 1.0);
@@ -243,7 +257,7 @@ const LM = glowMat(4.2, 2.4, 17), PAM = glowMat(5.5, 3, 20);
 function pts(list, mat) { const n = list.length, p = new Float32Array(n * 3), c = new Float32Array(n * 3), k = new T.Color();
   list.forEach((l, i) => { p.set([l[0], l[1], l[2]], 3 * i); k.setHex(l[3]); c.set([k.r, k.g, k.b], 3 * i); });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3));
-  const o = new T.Points(g, mat); o.renderOrder = 6; o.frustumCulled = false; return o; }
+  const o = new T.Points(g, mat); o.renderOrder = 8; o.frustumCulled = false; return o; }
 
 /* ---------- Piste 27/09 mit Stopway ---------- */
 {
@@ -385,7 +399,7 @@ world.add(mastLights);
   const crown = new T.ConeGeometry(2.4, 9, 7); crown.translate(0, 6.5, 0);
   const crown2 = new T.SphereGeometry(3.2, 8, 6); crown2.scale(1, 1.15, 1); crown2.translate(0, 5.6, 0);
   const mC = mS(0x2d4a24, { roughness: 0.95 }), mC2 = mS(0x3f5d2a, { roughness: 0.95 }), mT = mS(0x4d3b2a);
-  WINTER.mats.push([mC, 0.45], [mC2, 0.6]);
+  WINTER.mats.push([mC, 0.7], [mC2, 0.8]);
   const I1 = new T.InstancedMesh(crown, mC, N), I2 = new T.InstancedMesh(crown2, mC2, N), IT = new T.InstancedMesh(trunk, mT, N * 2);
   const M = new T.Matrix4(), Q = new T.Quaternion(), Sc = new T.Vector3(), Ps = new T.Vector3(), col = new T.Color();
   let n1 = 0, n2 = 0, nt = 0;

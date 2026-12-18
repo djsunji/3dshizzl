@@ -7,21 +7,50 @@ const CU = {
   uA0: { value: new T.Vector4() }, uA1: { value: new T.Vector4() }, uA2: { value: new T.Vector4() },
   uB0: { value: new T.Vector4() }, uB1: { value: new T.Vector4() }, uB2: { value: new T.Vector4() },
   uL3: { value: L3 }, uHW: { value: RW.H }, uTime: { value: 0 }, uRain: { value: 0 }, uLit: { value: 1 }, uTrk: { value: 1 },
-  uSkyT: { value: new T.Color() }, uSkyH: { value: new T.Color() }, uSun: U.uSun, uDark: U.uDark, uFogC: U.uFogC, uFogD: U.uFogD, uAq: { value: new T.Vector2(-1, -1) },
+  uSkyT: { value: new T.Color() }, uSkyH: { value: new T.Color() }, uLK: { value: 1 }, uCov: U.uCov, uSun: U.uSun, uDark: U.uDark, uFogC: U.uFogC, uFogD: U.uFogD, uAq: { value: new T.Vector2(-1, -1) },
 };
 const contGeo = new T.PlaneGeometry(RW.L + 160, RW.W + 22, 1, 1); contGeo.rotateX(-Math.PI / 2); contGeo.translate(RW.L / 2, 0.03, 0);
 const contMat = new T.ShaderMaterial({
   uniforms: CU, transparent: true, depthWrite: false, toneMapped: false,
   polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -28,
-  vertexShader: 'varying vec3 vW;\nvoid main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  vertexShader: 'varying vec3 vW;\nvoid main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; w.xyz += (cameraPosition - w.xyz) * 0.002; gl_Position = projectionMatrix * viewMatrix * w; }', // ein wenig zur Kamera hin: kein Flimmern gegen den Belag aus der Ferne
   fragmentShader: `uniform vec4 uA0; uniform vec4 uA1; uniform vec4 uA2; uniform vec4 uB0; uniform vec4 uB1; uniform vec4 uB2;
 uniform float uL3; uniform float uHW; uniform float uTime; uniform float uRain; uniform float uLit; uniform float uTrk; uniform vec2 uAq;
-uniform vec3 uSkyT; uniform vec3 uSkyH; uniform vec3 uSun; uniform float uDark; uniform vec3 uFogC; uniform float uFogD;
+uniform vec3 uSkyT; uniform vec3 uSkyH; uniform float uLK; uniform float uCov; uniform vec3 uSun; uniform float uDark; uniform vec3 uFogC; uniform float uFogD;
 varying vec3 vW;
 ${NOISE_GLSL}
 vec3 P; float A;
 void over(vec3 c, float a){ a = clamp(a, 0.0, 1.0); P = c * a + P * (1.0 - a); A = a + A * (1.0 - a); }
-vec3 env(vec3 r){ float y = max(r.y, 0.0); return mix(uSkyH, uSkyT, pow(y, 0.45)); }
+vec3 env(vec3 r){ float y = max(r.y, 0.0); vec3 c = mix(uSkyH, uSkyT, pow(y, 0.45));
+  // Wolkendecke im Spiegelbild: hellere und dunklere Flecken
+  vec2 q = r.xz / max(y, 0.06) * 2.0; c *= 1.0 - 0.22 * smoothstep(0.5, 1.0, uCov) * (fb(q * 0.7 + 4.0) - 0.4);
+  return c; }
+// Spiegelbild der Randfeuer (0.35 m hoch, alle 60 m, beidseits): Strahl vom Belag weiter verfolgen bis zur Reihe;
+// je rauer der Belag, desto länger der Strich zur Kamera hin
+vec3 edgeRefl(vec3 r, vec2 p, float rough){
+  vec3 o = vec3(0.0);
+  for (int s = 0; s < 2; s++) {
+    float z0 = (s == 0 ? 1.0 : -1.0) * (uHW + 1.0);
+    if (abs(r.z) < 1e-4) continue;
+    float t = (z0 - p.y) / r.z; if (t <= 0.5) continue;
+    float y = r.y * t, x = p.x + r.x * t;
+    float xl = clamp(floor(x / 60.0 + 0.5) * 60.0, 0.0, uL3 * 3.0);
+    float sy = 0.05 + rough * t * 0.07, sx = 0.35 + 0.004 * t;
+    float k = exp(-pow((y - 0.35) / sy, 2.0) - pow((x - xl) / sx, 2.0)) * (0.35 / (0.35 + rough * t * 0.12));
+    vec3 lc = xl < 1.0 ? vec3(1.0, 0.25, 0.12) : xl > uL3 * 3.0 - 600.0 ? vec3(1.0, 0.72, 0.2) : vec3(1.0, 0.93, 0.78);
+    o += lc * k;
+  }
+  return o * uLK * (1.0 + 0.8 * uDark); }
+// Achsfeuer (im Belag, alle 15 m): auf nassem Belag ein Lichtstrich zur Kamera hin
+vec3 clRefl(vec2 p, float rough){
+  vec2 vd = normalize(cameraPosition.xz - p + vec2(1e-3)); vec3 o = vec3(0.0); float L = uL3 * 3.0;
+  for (int k = -2; k <= 2; k++) {
+    float xl = floor(p.x / 15.0) * 15.0 + 7.5 + float(k) * 15.0; if (xl < 0.0 || xl > L) continue;
+    vec2 dd = p - vec2(xl, 0.6); float al = dot(dd, vd), ac = dd.x * vd.y - dd.y * vd.x;
+    float kk = exp(-pow(ac / (0.18 + 0.1 * rough), 2.0)) * exp(-max(al, 0.0) / (0.6 + 9.0 * rough)) * smoothstep(-0.5, 0.0, al);
+    o += (L - xl < 300.0 ? vec3(1.0, 0.22, 0.12) : vec3(1.0, 0.94, 0.82)) * kk;
+  }
+  return o * uLK * (0.5 + uDark); }
 void main(){
   vec2 p = vW.xz; float x = p.x, z = p.y, az = abs(z);
   // Drittel weich ineinander
@@ -44,12 +73,13 @@ void main(){
   // nass: dunkler, spiegelt den Himmel
   float wet = La.x * onR;
   over(vec3(0.02), wet * 0.36);
-  over(env(reflect(-V, N)) + sunR, wet * (F * 0.95 + 0.04));
+  over(env(reflect(-V, N)) + sunR + edgeRefl(reflect(-V, N), p, 0.6) * 1.4, wet * (F * 0.95 + 0.04));
+  { vec3 cl = clRefl(p, 0.6); over(min(cl, vec3(1.6)), wet * 0.6 * clamp(length(cl), 0.0, 1.0)); }
   // Eis: glasig, mit Rissen
   float ice = Lb.y * onR * smoothstep(0.0, 0.08, Lb.y - n2 * 0.05 * (1.0 - Lb.y));
   float crack = (1.0 - smoothstep(0.0, 0.012, abs(vn(p * 0.22) - 0.5))) * step(0.62, vn(p * 0.05 + 4.0));
   over(vec3(0.66, 0.73, 0.80) * lit * (0.85 + 0.15 * n3) + crack * 0.1, ice * 0.5);
-  over(env(reflect(-V, N)) * 1.05 + sunR * 1.4, ice * (F * 0.9 + 0.08));
+  over(env(reflect(-V, N)) * 1.05 + sunR * 1.4 + edgeRefl(reflect(-V, N), p, 0.3) * 1.2, ice * (F * 0.9 + 0.08));
   // festgefahrener Schnee: weissgrau, Spuren dunkler und glatt
   float cmp = Lb.x * edge * smoothstep(0.0, 0.1, Lb.x - (1.0 - Lb.x) * n1);
   vec3 cc = vec3(0.80, 0.82, 0.86) * (0.9 + 0.1 * n2) * (0.96 + 0.04 * n3);
@@ -64,7 +94,7 @@ void main(){
   vec3 Nw = normalize(vec3(rp * 0.35 * (n3 - 0.5), 1.0, rp * 0.35 * (vn(p * 3.1 + 9.0) - 0.5)));
   float Fw = 0.02 + 0.98 * pow(1.0 - max(dot(Nw, V), 0.0), 5.0);
   over(vec3(0.04, 0.05, 0.06), pool * 0.55);
-  over(env(reflect(-V, Nw)) + sunR, pool * (0.25 + Fw * 0.75));
+  over(env(reflect(-V, Nw)) + sunR + edgeRefl(reflect(-V, Nw), p, 0.12) * 1.6 + clRefl(p, 0.15) * 1.2, pool * (0.25 + Fw * 0.75));
   // Schneematsch: grau-braun, nass glänzend, in den Spuren weggedrückt
   float sl = La.z * edge * smoothstep(0.0, 0.12, La.z * 1.15 - n1 * 0.6 - n2 * 0.25);
   vec3 sc = mix(vec3(0.80, 0.79, 0.75), vec3(0.60, 0.59, 0.55), n2) * (0.82 + 0.18 * vn(p * 1.7)) * (0.92 + 0.08 * n3);
@@ -147,6 +177,8 @@ const STRAT = (() => {
 const CLOUD_BASE = { value: 700 };
 
 /* ---------- Wetter anwenden ---------- */
+// Rollwege, Vorfeld und Schultern werden mit dem Schnee heller (die Textur ist dunkel, darum Farbe über 1)
+WINTER.mats.push([RM.twy, 0.6, new T.Color(2.5, 2.6, 2.85)], [RM.apron, 0.5, new T.Color(2.9, 3.0, 3.3)], [RM.sh, 0.55, new T.Color(2.4, 2.5, 2.7)]);
 const GREY = { top: new T.Color('#8d97a6'), hor: new T.Color('#c6ccd4'), topD: new T.Color('#161b26'), horD: new T.Color('#2b3040'), fog: new T.Color('#bcc3cc'), fogD: new T.Color('#262a36') };
 const WX = { sky: -1, g: -1, pr: '', pi: 0, bank: 0, wet: 0 };
 const _c = new T.Color();
@@ -168,7 +200,8 @@ function applyWeather(force) {
   CU.uSkyT.value.copy(skyU.uTop.value); CU.uSkyH.value.copy(skyU.uHor.value);
   CU.uLit.value = (d ? 0.32 : 1) * (1 - 0.18 * sky);
   terrU.uSnowG.value = S.g; terrU.uWetG.value = S.wetG;
-  for (const [m, w] of WINTER.mats) { if (!m.userData.c0) m.userData.c0 = m.color.clone(); m.color.copy(m.userData.c0).lerp(_c.set(0xdfe6ef), S.g * w); }
+  LIGHTK.value = TH.light * (d ? 1 : 1 + 1.5 * sky + 0.2 * vis * S.pi); CU.uLK.value = LIGHTK.value;
+  for (const [m, w, tc] of WINTER.mats) { if (!m.userData.c0) m.userData.c0 = m.color.clone(); m.color.copy(m.userData.c0).lerp(tc || _c.set(0xdfe6ef), S.g * w); }
   BANKS.forEach(b => { b.visible = S.bank > 0.02; b.scale.y = Math.max(0.02, S.bank); });
   VOLU.uOp.value = 0.95; VOLU.uTint.value.set(d ? '#9aa3b4' : '#e4e8ee').lerp(_c.set(d ? '#596273' : '#9ea6b2'), sky);
   STRAT.forEach(m => { m.visible = m.userData.k < 0.12 + sky * 0.95; m.position.y = lerp(1400, 620, sky); });

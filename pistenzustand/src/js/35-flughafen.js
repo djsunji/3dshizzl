@@ -47,7 +47,7 @@ const facadeN = cnvT(512, 128, (x, w, h) => {
 [facadeTex, facadeN].forEach(t => { t.wrapS = T.RepeatWrapping; t.repeat.set(TERM.w / 64, 1); });
 const FAC = mS(0xffffff, { map: facadeTex, emissiveMap: facadeN, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.18, metalness: 0.35, envMapIntensity: 1 });
 {
-  const g = airport, { x, z, w, d } = TERM, wall = mS(0x77726a), roof = mS(0x3a3e43, { roughness: 0.9 }), trim = mS(0xb7bbc0, { roughness: 0.5, metalness: 0.3 });
+  const g = airport, { x, z, w, d } = TERM, wall = mS(0x77726a), roof = mS(0x3a3e43, { roughness: 0.9 }); WINTER.mats.push([roof, 0.8]); const _r0 = 0, trim = mS(0xb7bbc0, { roughness: 0.5, metalness: 0.3 });
   box(g, w, 14, d, wall, x, 0, z);
   const f = new T.Mesh(new T.PlaneGeometry(w - 8, 11.5), FAC); f.position.set(x, 7.2, TERM.front + 0.08); g.add(f);
   const fb = new T.Mesh(new T.PlaneGeometry(w - 8, 11.5), FAC); fb.rotation.y = Math.PI; fb.position.set(x, 7.2, z - d / 2 - 0.08); g.add(fb);
@@ -141,7 +141,7 @@ const doorTex = cnvT(512, 64, (x, w, h) => { x.fillStyle = '#c3cbd3'; x.fillRect
     // Bogendach (Kreisbogen über die ganze Breite)
     const a = Math.asin(Math.min(0.99, (W / 2) / ((W * W / 4 + rise * rise) / (2 * rise)))), R = (W * W / 4 + rise * rise) / (2 * rise);
     const roofT = ribTex.clone(); roofT.needsUpdate = true; roofT.repeat.set(W / 10, D / 50);
-    const rm = mS(0x5c656e, { map: roofT, roughness: 0.42, metalness: 0.45, side: T.DoubleSide });
+    const rm = mS(0x5c656e, { map: roofT, roughness: 0.42, metalness: 0.45, side: T.DoubleSide }); WINTER.mats.push([rm, 0.75, new T.Color(1.6, 1.65, 1.75)]);
     const rg = new T.CylinderGeometry(R, R, D, 64, 1, true, -a, 2 * a); const r = new T.Mesh(rg, rm); r.rotation.x = -Math.PI / 2; r.position.y = Hw - R * Math.cos(a); r.castShadow = true; o.add(r);
     // Stirnwände: oben Bogenfeld, unten Tore (vorne, ein Tor offen) und Wand (hinten)
     const sh = new T.Shape(); sh.moveTo(-W / 2, Hw); for (let i = 0; i <= 40; i++) { const t = -a + 2 * a * i / 40; sh.lineTo(R * Math.sin(t), Hw - R * Math.cos(a) + R * Math.cos(t)); } sh.lineTo(W / 2, Hw);
