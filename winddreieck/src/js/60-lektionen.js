@@ -32,7 +32,7 @@ const LESSONS = [
     set: { at: [4, 0], hdg: 60, mode: 'hdg', wd: 330, ws: 25, tri: 'six', view: 'over' },
     labels: ['HDG/TAS', 'TR/GS'],
     b: `<p>To stay on the magenta line (track 060) the pilot points the nose <b>into the wind</b>: the <b>wind correction angle</b> (WCA).</p>
-<ul><li>Press <b>Correct for wind</b>. The heading becomes <b><span data-v="need"></span></b>, a WCA of <b><span data-v="wca"></span></b>.</li><li>The aircraft now flies slightly crabwise, but its track is 060.</li><li>The ground speed is <b><span data-v="gs"></span></b>: a bit less than TAS, because part of the airspeed is used to fight the crosswind.</li></ul>`,
+<ul><li>Press <b>Correct for wind</b>. The heading becomes <b><span data-v="need"></span></b>, a WCA of <b><span data-v="wca"></span></b>.</li><li>The aircraft now flies slightly crabwise, but its track is 060.</li><li>With the correction the ground speed is <b><span data-v="needgs"></span></b>: a bit less than TAS, because part of the airspeed is used to fight the crosswind.</li></ul>`,
     acts: [['mode:hdg', 'Heading 060'], ['mode:trk', 'Correct for wind'], ['wind:150,25', 'Wind from the right'], ['wind:330,25', 'Wind from the left'], ['view:chase', 'Behind']],
     x: 'Heading = required track ± WCA, always towards the side the wind comes from. Wind from the right: heading greater than track; wind from the left: heading smaller.',
     q: { q: 'Required track 180, wind from the west. Which heading?', a: ['More than 180, into the wind', 'Less than 180', 'Exactly 180', '180, with more power'], c: 0, why: 'Flying south, a west wind comes from the right. Head into it: heading greater than 180, for example 190.' } },
@@ -130,6 +130,7 @@ function lesVal(k) {
     case 'hdg': return r3(a.hdg); case 'trk': return r3(a.trk); case 'gs': return kt(a.gs); case 'mh': return r3(magOf(a.hdg));
     case 'drift': return lr(a.drift, 'right', 'left');
     case 'need': return nd && nd.ok ? r3(nd.hdg) : '–'; case 'wca': return nd && nd.ok ? lr(nd.wca, 'right', 'left') : '–';
+    case 'needgs': return nd && nd.ok ? kt(nd.gs) : '–';
     case 'wca0': return nd && nd.ok ? Math.abs(nd.wca).toFixed(0) + '°' : '–';
     case 'head': return kt(Math.abs(NAV.head)); case 'hwlab': return NAV.head >= 0 ? 'headwind' : 'tailwind';
     case 'maxd': return maxDrift(S.ws, S.tas).toFixed(0) + '°';
