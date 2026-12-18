@@ -260,5 +260,27 @@ for _anc, _blk in (('const LIV={title:decalMat(titleTex),logo:decalMat(logoTex)}
     _i = s.index(_anc); _j = s.index('\n', _i) + 1
     if s.count(_anc) != 1: raise SystemExit('horizont: Marke nicht eindeutig: ' + _anc)
     s = s[:_j] + _blk + s[_j:]
+
+# Triebwerk PW1900G (14.12.2026): ersetzt den Platzhalter; Gondel, Fan und Spinner aus src/pw1900g-e2.js (ZE, YE, XL kommen mit den Kabinenmassen oben)
+rep('    <p>Fuselage contour, tail, landing gear and door positions follow the drawings and tables of the APM, the cockpit windows the side view. Routing of lines, positions of sensors, antennas and equipment, and flap angles are schematic. The engine is a placeholder. Livery based on the ATPLReady A350 picture.</p>\n',
+    '    <p>Fuselage contour, tail, landing gear and door positions follow the drawings and tables of the APM, the cockpit windows the side view. Routing of lines, positions of sensors, antennas and equipment, and flap angles are schematic. The engines follow the outer lines of the APM; fan, spinner and outlet guide vanes come from the PW1900G model of this collection. Livery based on the ATPLReady A350 picture.</p>\n')
+rep(" eng:{n:'Engine PW1900G (placeholder)',a:'71–80',l:'eng',d:'Pratt & Whitney geared turbofan. The detailed model will follow; here only nacelle, fan and core as a placeholder.',k:[['Fan','73 in (1.85 m)'],['Thrust','85–102 kN'],['Bypass flow','≈12:1']]},\n",
+    " eng:{n:'Engine PW1900G',a:'71–80',l:'eng',d:'Pratt & Whitney geared turbofan in its nacelle. Through the inlet you see the spinner with its spiral marking, the 18 wide-chord fan blades with titanium leading edges and the outlet guide vanes behind them. Aft of the fan nozzle come the core cowl, the core nozzle and the plug. Inlet cowl, fan cowl and the translating sleeve of the thrust reverser are separated by seams; latches and the drain mast sit at the bottom. The whole engine in cutaway is on its own page, PW1900G.',k:[['Fan','73 in (1.85 m), 18 blades'],['Take-off thrust','up to 107 kN'],['Bypass flow','≈12:1'],['Fan gear','3.0625 : 1']]},\n")
+rep(" eng:{t:'Engines PW1900G (ATA 71–80)',d:'Pratt & Whitney geared turbofan (PW1921G or PW1923G according to the EASA type certificate data sheet). For now a placeholder in the model; the detailed model will follow.',\n",
+    " eng:{t:'Engines PW1900G (ATA 71–80)',d:'Pratt & Whitney geared turbofan (PW1921G or PW1923G according to the EASA type certificate data sheet). The fan turns about three times slower than the low-pressure turbine that drives it through the gearbox. The cutaway model of the whole engine is on its own page, PW1900G.',\n")
+rep("  k:[['Fan','1.85 m (73 in)'],['Thrust','85–102 kN'],['Bypass flow','≈ 12:1']],\n",
+    "  k:[['Fan','1.85 m (73 in)'],['Take-off thrust','up to 107 kN'],['Fan gear','3.0625 : 1'],['Bypass flow','≈ 12:1']],\n")
+rep(" {id:'eng',ata:'71–80',n:'Engines (placeholder)',c:'#c3c9cf',on:true}\n",
+    " {id:'eng',ata:'71–80',n:'Engines',c:'#c3c9cf',on:true}\n")
+rep('let rat,apuDoor,gearN,gearM=[],ngDoors=[],ratProp;const braces=[];\n',
+    'let rat,apuDoor,gearN,gearM=[],ngDoors=[],ratProp;const braces=[];const engFans=[];\n')
+rep("L('PW1900G (placeholder)',P(15.0,YE,-ZE),'eng');L('Pylon',P(16.8,2.95,ZE),'eng');\n",
+    "L('PW1900G',P(15.0,YE,-ZE),'eng');L('Pylon',P(16.8,2.95,ZE),'eng');\n")
+_i = s.index('/* ---- engines (placeholder) ---- */\n'); _j = s.index(' // engine systems inside nacelle\n', _i)
+s = s[:_i] + rd('pw1900g-e2.js').rstrip('\n') + '\n' + s[_j:]
+rep(" const pc=boxAt(15.9,16.7,2.66,2.86,z-0.12,z+0.12,S_.pn);G.pneu.add(pc);tag(pc,'precool');\n}\n\n/* ---- landing gear ---- */",
+    " const pc=boxAt(15.9,16.7,2.66,2.86,z-0.12,z+0.12,S_.pn);G.pneu.add(pc);tag(pc,'precool');\n}\n}\n\n/* ---- landing gear ---- */")
+rep('function update(dt,time){\n',
+    'function update(dt,time){\n if(!reduce)for(const f of engFans)f.rotation.x-=dt*(mode==="pof"?9:6);   // fan turns clockwise seen from behind\n')
 open(OUT, 'w', encoding='utf-8').write(s)
 print('written', OUT, len(s))

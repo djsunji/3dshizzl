@@ -57,6 +57,21 @@ function buildFan() { // im Antennensystem: Richtung -z, Breite ±1.5°, Höhe 0
 }
 
 /* ---------- Flugzeuge ---------- */
+// CFM LEAP-1A in der Gondel des A320neo: Aussenlinie, Lippe und Kanal nach dem LEAP-1A-Modell dieser Sammlung (leap-1a/),
+// Fan 1,98 m als dunkle Scheibe mit Spinner, Kernverkleidung, Kerndüse und Konus; Pylon unter dem Flügel. Achse x nach vorn.
+function leapNacelle(g, x, y, z) {
+  const wht = mm('#eef1f4'), lip = mm('#c9d0d6'), fan = mm('#2b3138'), core = mm('#b9c0c6'), hot = mm('#6d665f');
+  const lat = (pts, m, seg) => { const ge = new T.LatheGeometry(pts.map(p => new T.Vector2(p[1], p[0])), seg || 24); ge.rotateZ(Math.PI / 2); const me = new T.Mesh(ge, m); me.position.set(x, y, z); g.add(me); return me; };
+  // s: Abstand hinter der Fan-Nabe (LEAP-1A-Modell), hier x = -s: Lippe bei s -0,853, Fan-Düse bei 2,45
+  lat([[-0.853, 1.03], [-0.845, 1.075], [-0.8, 1.125], [-0.65, 1.2], [-0.4, 1.262], [-0.13, 1.292], [0.3, 1.3], [0.9, 1.3], [1.4, 1.272], [1.9, 1.172], [2.2, 1.072], [2.45, 0.975],
+       [2.4, 0.955], [2.0, 0.975], [1.0, 1.0], [0, 0.995], [-0.6, 0.944], [-0.8, 0.955], [-0.84, 0.99], [-0.853, 1.03]], wht);
+  lat([[-0.86, 1.03], [-0.85, 1.08], [-0.78, 1.13], [-0.7, 1.0], [-0.84, 0.97], [-0.86, 1.03]], lip);
+  const disc = new T.Mesh(new T.CircleGeometry(0.99, 24), fan); disc.rotation.y = Math.PI / 2; disc.position.set(x - 0.25, y, z); g.add(disc);
+  lat([[-0.62, 0], [-0.5, 0.12], [-0.3, 0.24], [-0.1, 0.3], [0.05, 0.32]], mm('#3a4149'));
+  lat([[0.9, 0.5], [1.6, 0.62], [2.45, 0.66], [3.0, 0.6], [3.45, 0.47], [3.45, 0.42], [2.0, 0.5]], core);
+  lat([[3.35, 0.4], [3.7, 0.33], [4.1, 0.15], [4.25, 0]], hot);
+  const py = new T.Mesh(new T.BoxGeometry(3.6, 0.6, 0.35), wht); py.position.set(x - 1.2, y + 1.45, z); py.rotation.z = 0.06; g.add(py);
+}
 function makeJet(tail) {
   const o = new T.Group(), g = new T.Group(); g.scale.setScalar(0.001); o.add(g);
   const wht = mm('#f3f5f8'), gry = mm('#aab4c0'), tl = mm(tail), drk = mm('#3a4656');
@@ -66,7 +81,7 @@ function makeJet(tail) {
   const wg = plate([[3, 0], [-6, 17], [-8.5, 17], [-6, 2.5], [-6, -2.5], [-8.5, -17], [-6, -17], [3, 0]], 0.5, gry); wg.position.set(0, -1.1, 0); g.add(wg);
   const hs = plate([[-17, 0], [-21.5, 6.2], [-23, 6.2], [-22, 0], [-23, -6.2], [-21.5, -6.2], [-17, 0]], 0.3, gry); hs.position.set(0, 0.8, 0); g.add(hs);
   const fin = new T.Mesh(new T.ExtrudeGeometry(new T.Shape([[-15.5, 1.5], [-21, 8.5], [-23.5, 8.5], [-22.5, 1.5]].map(p => new T.Vector2(p[0], p[1]))), { depth: 0.4, bevelEnabled: false }), tl); fin.position.z = -0.2; g.add(fin);
-  for (const z of [-5.8, 5.8]) part(g, cylX(0.95, 0.8, 4, 12), drk, 0.5, -2.1, z);
+  for (const z of [-5.75, 5.75]) leapNacelle(g, 2.0, -2.65, z);   // A320neo: LEAP-1A, Triebwerksachse 5,75 m neben der Rumpfmitte
   return o;
 }
 function makeCessna() {

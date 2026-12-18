@@ -53,7 +53,7 @@ function slOf(hFt, aglFt) {
 // Am nächsten kommen sie sich nach tC Sekunden (CPA). Tau hängt von der Annäherung ab: gleiche Sekunden, andere Abstände.
 const ENC = { x: 17, n: -8, h: ft(7000), off: 0.15 * NM, tC: 50, T: 92, kt: 280 };
 const INTR = {
-  a320: { name: 'Airbus A320', short: 'A320', kind: 'jet', kt: 280, xp: 'Mode S', alt: true, tcas: true, c: '#2f6fe4' },
+  a320: { name: 'Airbus A320neo', short: 'A320', kind: 'jet', kt: 280, xp: 'Mode S', alt: true, tcas: true, c: '#2f6fe4' },
   c172c: { name: 'Cessna 172', short: 'Cessna', kind: 'cessna', kt: 110, xp: 'Mode C', alt: true, tcas: false, c: '#e8590c' },
   c172a: { name: 'Cessna 172', short: 'Cessna', kind: 'cessna', kt: 110, xp: 'Mode A', alt: false, tcas: false, c: '#e8590c' },
   glider: { name: 'Glider', short: 'Glider', kind: 'glider', kt: 60, xp: null, alt: false, tcas: false, c: '#6b7c8f' },

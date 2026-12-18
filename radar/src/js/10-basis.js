@@ -94,8 +94,8 @@ function orbit(cx, cn, r, h, kt, ph) {
 }
 const ft = f => f * FT;
 const TRAFFIC = [
-  { id: 'swr', cs: 'SWR28K', type: 'Airbus A320', kind: 'jet', tail: '#2f6fe4', ms: true, code: '3412', at: track([[58, 40, ft(13000)], [30, 22, ft(10000)], [15, 6, ft(7000)]], 260) },
-  { id: 'ezs', cs: 'EZS91T', type: 'Airbus A320', kind: 'jet', tail: '#f08c1a', ms: true, code: '1037', at: track([[-0.9, -0.6, ft(1900)], [-4, 1.5, ft(4000)], [-12, 12, ft(8000)], [-22, 32, ft(14000)]], 240) },
+  { id: 'swr', cs: 'SWR28K', type: 'Airbus A320neo', kind: 'jet', tail: '#2f6fe4', ms: true, code: '3412', at: track([[58, 40, ft(13000)], [30, 22, ft(10000)], [15, 6, ft(7000)]], 260) },
+  { id: 'ezs', cs: 'EZS91T', type: 'Airbus A320neo', kind: 'jet', tail: '#f08c1a', ms: true, code: '1037', at: track([[-0.9, -0.6, ft(1900)], [-4, 1.5, ft(4000)], [-12, 12, ft(8000)], [-22, 32, ft(14000)]], 240) },
   { id: 'c172', cs: 'HB-CQA', type: 'Cessna 172', kind: 'cessna', ms: false, code: '7000', at: orbit(9.5, -19, 2.4, ft(4500), 100, 0.6) },
   { id: 'gld', cs: 'Glider', type: 'Glider', kind: 'glider', ms: false, code: null, at: orbit(-24, 26, 0.45, ft(5500), 50, 0) },
   { id: 'heli', cs: 'HBZKA', type: 'Helicopter', kind: 'heli', ms: true, code: '7000', heli: true, at: null },
