@@ -78,6 +78,7 @@ function placeOwn() {
   const pitch = a.phase === 'land' ? 0.5 : clamp(Math.atan2(a.vs * FTK / 60, Math.max(1, a.gs) * KT / 1000) / DEG + 2.5, -4, 14);
   OWN.rotation.set(a.bank * DEG, headRot(a.hdg), pitch * DEG);
   OWN.visible = S.view !== 'pilot';
+  SHADOW.update(a.hdg);
   const out = a.phase === 'ga' && S.s - (S.gaAt != null ? S.gaAt : sDA()) > 0.8 ? 1 : 0, near = PATH.sThr - S.s < 12 || a.phase === 'land';
   poseOwn(out || !near ? 0 : 1, a.phase === 'ga' ? (out ? 1 : 3) : near ? 4 : PATH.sThr - S.s < 22 ? 2 : 1);
   ESTM.visible = S.err && a.phase !== 'land'; ESTM.position.set(a.ex, Y(a.ft) + 0.004, a.ez);
@@ -267,7 +268,7 @@ function tick(now) {
   const dt = clamp((now - last) / 1000, 0, 0.1); last = now;
   if (S.play) { fly(dt); if (S.trail) trailAdd(); } else acUpdate(0);
   spinFans(dt); placeOwn(); scaleOwn(); drawErr(); CU.step();
-  const tt = now / 1000; TUBE1.material.uniforms.uT.value = tt; TUBE2.material.uniforms.uT.value = tt;
+  const tt = now / 1000; TUBE1.material.uniforms.uT.value = tt; TUBE2.material.uniforms.uT.value = tt; { const fk = S.view === 'chase' || S.view === 'pilot' ? 1 : 0; TUBE1.material.uniforms.uFarK.value = TUBE2.material.uniforms.uFarK.value = fk; }
   if (tw) {
     const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
     followCam(); camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e);

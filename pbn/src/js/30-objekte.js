@@ -19,6 +19,23 @@ const PLANE_L = 0.0445;
     mesh(new T.BoxGeometry(0.006, 0.0006, 0.035), m, OWN_IN, [0.002, -0.0008, 0]);
   }
 })();
+// Schatten des Flugzeugs am Boden (Grundriss, weich), in Richtung der Sonne versetzt; verblasst mit der Höhe über Grund
+const SHADOW = (() => {
+  const K = canvasTex(256, 256), g = K.g, m = 256 / 48, X = x => 128 + x * m, Z = z => 128 + z * m;
+  g.filter = 'blur(2px)'; g.fillStyle = '#000';
+  g.beginPath(); g.ellipse(X(0), Z(0), 22.3 * m, 2.1 * m, 0, 0, TAU); g.fill();
+  g.beginPath(); g.moveTo(X(5), Z(-2)); g.lineTo(X(-8), Z(-17.9)); g.lineTo(X(-10.5), Z(-17.9)); g.lineTo(X(-4), Z(-2)); g.lineTo(X(-4), Z(2)); g.lineTo(X(-10.5), Z(17.9)); g.lineTo(X(-8), Z(17.9)); g.lineTo(X(5), Z(2)); g.fill();
+  g.beginPath(); g.moveTo(X(-15), Z(-1)); g.lineTo(X(-19.5), Z(-6.3)); g.lineTo(X(-21.5), Z(-6.3)); g.lineTo(X(-20), Z(-1)); g.lineTo(X(-20), Z(1)); g.lineTo(X(-21.5), Z(6.3)); g.lineTo(X(-19.5), Z(6.3)); g.lineTo(X(-15), Z(1)); g.fill();
+  K.t.needsUpdate = true;
+  const geo = new T.PlaneGeometry(0.048, 0.048); geo.rotateX(-Math.PI / 2);
+  const sm = mesh(geo, new T.MeshBasicMaterial({ map: K.t, transparent: true, opacity: 0.4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, color: '#0b1a12' }), scene);
+  sm.renderOrder = 2; sm.raycast = () => {};
+  return { m: sm, update(hdg) {
+    const p = OWN.position, agl = p.y - hAt(p.x, p.z), t = Math.max(0, agl) / SUN.y, x = p.x - SUN.x * t, z = p.z - SUN.z * t, o = 0.42 * (1 - sstep(0.25, 1.1, agl));
+    sm.visible = OWN.visible && o > 0.01; if (!sm.visible) return;
+    sm.position.set(x, hAt(x, z) + 0.0015, z); sm.rotation.y = headRot(hdg); sm.scale.setScalar(OWN.scale.x); sm.material.opacity = o;
+  } };
+})();
 let poseNow = '';
 function poseOwn(gear, conf) { const k = gear + '|' + conf; if (!A321 || k === poseNow) return; poseNow = k; try { A321.pose({ gear, conf }); } catch (e) {} }
 const FANS = { a: 0 };
@@ -98,16 +115,20 @@ function faceFixes() {
 const TUBE_VS = `attribute float aS; attribute float aU; varying float vS; varying float vU; varying vec3 vW;
 void main(){ vS = aS; vU = aU; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 // Hell sind die seitlichen Grenzen (aU = ±1), die Fläche dazwischen nur leicht getönt; Ringe alle 0.5 NM wandern zur Piste.
-// Von innen (Rückseiten) bleibt die Fläche fast durchsichtig, sonst läge ein Schleier über dem ganzen Bild.
-const TUBE_FS = `uniform vec3 uCol; uniform float uOp; uniform float uT; uniform float uDark; varying float vS; varying float vU; varying vec3 vW;
+// Von innen bleibt die Fläche fast durchsichtig, sonst läge ein Schleier über dem ganzen Bild.
+const TUBE_FS = `uniform vec3 uCol; uniform float uOp; uniform float uT; uniform float uDark; uniform float uFarK; varying float vS; varying float vU; varying vec3 vW;
 void main(){
   float side = smoothstep(0.82, 0.985, abs(vU));
   float band = smoothstep(0.88, 1.0, fract(vS / 0.926 - uT * 0.35));
-  float a = gl_FrontFacing ? uOp * (0.13 + 0.85 * side + band * 0.35 * (0.3 + 0.7 * side)) : uOp * (0.015 + 0.3 * side + band * 0.04 * side);
-  a *= smoothstep(0.03, 0.4, length(cameraPosition - vW));
+  vec3 nn = normalize(cross(dFdx(vW), dFdy(vW))), vv = normalize(cameraPosition - vW);
+  float face = abs(dot(nn, vv)), graze = smoothstep(0.05, 0.5, face);   // flach angeschnittene Flächen nicht zu einem Band aufsummieren
+  float edge = side * mix(0.55, 1.0, graze);
+  float a = gl_FrontFacing ? uOp * (0.12 * graze + 0.75 * edge + band * 0.35 * (0.3 + 0.7 * side) * graze) : uOp * (0.012 + 0.22 * edge + band * 0.04 * side);
+  float dist = length(cameraPosition - vW);
+  a *= smoothstep(0.03, 0.4, dist) * mix(1.0, 0.1, uFarK * smoothstep(0.6, 2.5, dist));   // aus dem Cockpit und dahinter: ferne Röhre leiser
   gl_FragColor = vec4(mix(uCol, vec3(1.0), band * 0.4 + side * 0.1 * (1.0 - uDark)), clamp(a, 0.0, 0.85));
 }`;
-function tubeMat(c, op) { return new T.ShaderMaterial({ uniforms: { uCol: { value: new T.Color(c) }, uOp: { value: op }, uT: { value: 0 }, uDark: { value: 0 } }, vertexShader: TUBE_VS, fragmentShader: TUBE_FS, transparent: true, depthWrite: false, side: T.DoubleSide }); }
+function tubeMat(c, op) { return new T.ShaderMaterial({ uniforms: { uCol: { value: new T.Color(c) }, uOp: { value: op }, uT: { value: 0 }, uDark: { value: 0 }, uFarK: { value: 0 } }, vertexShader: TUBE_VS, fragmentShader: TUBE_FS, transparent: true, depthWrite: false, side: T.DoubleSide, extensions: { derivatives: true } }); }
 const TUBE1 = new T.Mesh(new T.BufferGeometry(), tubeMat('#16a34a', 0.55)), TUBE2 = new T.Mesh(new T.BufferGeometry(), tubeMat('#f2a516', 0.35));
 TUBE1.renderOrder = 8; TUBE2.renderOrder = 7; TUBE1.frustumCulled = TUBE2.frustumCulled = false; scene.add(TUBE1, TUBE2);
 themeHooks.push(d => { TUBE1.material.uniforms.uDark.value = TUBE2.material.uniforms.uDark.value = d ? 1 : 0; });
