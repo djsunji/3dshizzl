@@ -26,7 +26,7 @@ const S = {
   // Dreieck: 'fix' = seit dem letzten Fix (wächst mit der Zeit), 'six' = je 6 Minuten am Flugzeug, 'off'
   tri: 'fix', dr: false,
   // Anzeigen: Luftmasse (Gitter, das mit dem Wind zieht), Luftposition, Windfahnen, Fächerlinien (1-in-60), CRP-5, Spur
-  air: false, apos: true, streaks: true, fan: false, crp: false, trail: true, sixty: false,
+  air: false, apos: true, streaks: true, clouds: true, fan: false, crp: false, trail: true, sixty: false,
   // 1-in-60: an diesem Punkt (NM ab A) anhalten und die Ablage zeigen
   stopAt: 0, stopped: false,
   // CRP-5: Methode ('hdg' Steuerkurs finden, 'wind' Wind finden) und Schritt

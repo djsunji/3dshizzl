@@ -578,6 +578,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <label class="opt"><span><b>Air position</b><small>Where the aircraft would be with no wind</small></span><input type="checkbox" class="ar-sw" id="aposBtn"></label>
     <label class="opt"><span><b>DR position</b><small>From the fix with the forecast wind</small></span><input type="checkbox" class="ar-sw" id="drBtn"></label>
     <label class="opt"><span><b>Fan lines</b><small>5° and 10° from Brunnau and to Seedorf</small></span><input type="checkbox" class="ar-sw" id="fanBtn"></label>
+    <label class="opt"><span><b>Clouds</b><small>Cumulus at 5,500 ft, drifting with the wind</small></span><input type="checkbox" class="ar-sw" id="cloudBtn"></label>
     <label class="opt"><span><b>Wind streaks</b><small>Drift with the air</small></span><input type="checkbox" class="ar-sw" id="streakBtn"></label>
     <label class="opt"><span><b>Track on the ground</b><small>Where the aircraft has flown</small></span><input type="checkbox" class="ar-sw" id="trailBtn"></label>
     <div class="slrow"><span>Time</span></div>
@@ -1634,6 +1635,114 @@ const GP = { asi: gp(0.152, -0.345), ai: gp(0.152, -0.223), alt: gp(0.152, -0.10
 
 return { root, MAT, SKIN, CSKIN, PANEL, GP, parts, byId, setSurfaces, wingPt, fusHalf, wall, postF, Wp, STANCE, GROUND, lin, M, paint, sweep, rline, revolve, loft };
 }
+/* ---- gemeinsam/puffwolken.js ---- */
+/* ---------- Weiche Wolken aus Billboards (Dejan 16.12.2026: nie mehr Wolken aus Kugeln) ----------
+   Gemeinsame Vorlage: in ein Modell kopieren (js/NN-puffwolken.js), dann
+     const W = makePuffWolken(T, { top: '#ffffff', bottom: '#8f9aab', fogColor: '#c9d6e4', fogDensity: 0 });
+     W.set([[x, y, z, r, licht 0..1], …]); scene.add(W.mesh);
+   Jeder Eintrag ist ein Bausch mit Radius r: ein zur Kamera gedrehtes Rechteck mit weichem, ausgefranstem Rand
+   (Rauschen im Atlas), hell oben und auf der Sonnenseite, grau unten. Viele überlappende Bäusche ergeben die Wolke.
+   Läuft mit three r128 und r147 (nur ShaderMaterial und BufferGeometry). */
+function makePuffWolken(T, o) {
+  o = o || {};
+  // Atlas 2 × 2: vier verschiedene ausgefranste Bäusche (Alpha) mit leichter Schattierung (Rot = Helligkeit)
+  const C = 128, W = C * 2, D = new Uint8Array(W * W * 4);
+  let s = 9; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const G = 16, L = Array.from({ length: 4 }, () => Float32Array.from({ length: G * G }, rnd));
+  const nz = (k, x, y) => { // weiches, kachelbares Rauschen 0..1 aus drei Oktaven
+    let v = 0, a = 0.5, f = 4;
+    for (let o2 = 0; o2 < 3; o2++, a *= 0.5, f *= 2) {
+      const fx = (x * f) % G, fy = (y * f) % G, x0 = Math.floor(fx), y0 = Math.floor(fy), u = fx - x0, w = fy - y0, su = u * u * (3 - 2 * u), sw = w * w * (3 - 2 * w);
+      const g = L[k], i = (yy, xx) => g[((yy % G + G) % G) * G + ((xx % G + G) % G)];
+      v += a * ((i(y0, x0) * (1 - su) + i(y0, x0 + 1) * su) * (1 - sw) + (i(y0 + 1, x0) * (1 - su) + i(y0 + 1, x0 + 1) * su) * sw);
+    }
+    return v / 0.875;
+  };
+  for (let k = 0; k < 4; k++) {
+    const ox = (k % 2) * C, oy = (k >> 1) * C;
+    for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) {
+      const px = (i + 0.5) / C * 2 - 1, py = (j + 0.5) / C * 2 - 1, r = Math.sqrt(px * px + py * py);
+      const n = nz(k, i / C, j / C), m = r + (n - 0.5) * 0.55;                 // ausgefranster Rand
+      const a = Math.max(0, Math.min(1, (0.92 - m) / 0.42));
+      const sh = Math.max(0, Math.min(1, 0.55 + 0.45 * (-py) * 0.7 + (n - 0.5) * 0.6)); // oben heller, Rauschen gibt Buckel
+      const p = ((oy + j) * W + ox + i) * 4;
+      D[p] = Math.round(sh * 255); D[p + 1] = D[p]; D[p + 2] = D[p]; D[p + 3] = Math.round(a * a * (3 - 2 * a) * 255);
+    }
+  }
+  const tex = new T.DataTexture(D, W, W, T.RGBAFormat, T.UnsignedByteType);
+  tex.magFilter = T.LinearFilter; tex.minFilter = T.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.needsUpdate = true;
+  const lin = c => { const x = new T.Color(c); if (x.convertSRGBToLinear) x.convertSRGBToLinear(); return x; };
+  const U = {
+    tPuff: { value: tex }, uTop: { value: lin(o.top || '#ffffff') }, uBot: { value: lin(o.bottom || '#8f9aab') },
+    uFog: { value: lin(o.fogColor || '#c9d6e4') }, uFogD: { value: o.fogDensity || 0 }, uOp: { value: o.opacity == null ? 1 : o.opacity }
+  };
+  const mat = new T.ShaderMaterial({
+    uniforms: U, transparent: true, depthWrite: false, extensions: { fragDepth: true }, // fragDepth: für logarithmicDepthBuffer (sonst wirkungslos)
+    vertexShader: `#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute vec3 aC; attribute vec2 aQ; attribute vec3 aR;
+varying vec2 vUv; varying float vL; varying float vFog; varying vec2 vQ;
+uniform float uFogD;
+void main(){
+  vec3 right = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+  vec3 up = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+  float ang = aR.z * 6.2832; vec2 cs = vec2(cos(ang), sin(ang));
+  vec2 q = vec2(cs.x * aQ.x - cs.y * aQ.y, cs.y * aQ.x + cs.x * aQ.y);
+  vec3 c0 = (modelMatrix * vec4(aC, 1.0)).xyz;
+  vec3 w = c0 + (right * q.x + up * q.y) * aR.x;
+  float cell = floor(fract(aR.z * 7.0) * 4.0);
+  vUv = (vec2(mod(cell, 2.0), floor(cell / 2.0)) + aQ * 0.5 + 0.5) * 0.5;
+  vQ = aQ; vL = aR.y;
+  vFog = 1.0 - exp(-length(cameraPosition - c0) * uFogD);
+  gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+#include <logdepthbuf_vertex>
+}`,
+    fragmentShader: `#include <common>
+#include <logdepthbuf_pars_fragment>
+uniform sampler2D tPuff; uniform vec3 uTop; uniform vec3 uBot; uniform vec3 uFog; uniform float uOp;
+varying vec2 vUv; varying float vL; varying float vFog; varying vec2 vQ;
+void main(){
+  #include <logdepthbuf_fragment>
+  vec4 t = texture2D(tPuff, vUv);
+  float a = t.a * uOp; if (a < 0.01) discard;
+  float l = clamp(vL * (0.65 + 0.55 * t.r) + 0.12 * vQ.y, 0.0, 1.0);
+  vec3 c = mix(uBot, uTop, l);
+  gl_FragColor = vec4(mix(c, uFog, vFog), a);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+}`
+  });
+  const geo = new T.BufferGeometry(), mesh = new T.Mesh(geo, mat);
+  mesh.frustumCulled = false; mesh.renderOrder = o.renderOrder || 5;
+  let P = [], idx = null, ord = null;
+  // hinten zuerst zeichnen (einmal pro Bild aufrufen, wenn sich die Kamera bewegt): sonst scheinen hintere Bäusche durch
+  function sort(cam) {
+    if (!idx || !P.length) return;
+    const cp = mesh.worldToLocal(cam.getWorldPosition(new T.Vector3())), x = cp.x, y = cp.y, z = cp.z;
+    const d = P.map(p => (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y) + (p[2] - z) * (p[2] - z));
+    ord.sort((a, b) => d[b] - d[a]);
+    for (let k = 0; k < ord.length; k++) { const b = ord[k] * 4, o2 = k * 6; idx[o2] = b; idx[o2 + 1] = b + 1; idx[o2 + 2] = b + 2; idx[o2 + 3] = b; idx[o2 + 4] = b + 2; idx[o2 + 5] = b + 3; }
+    geo.index.needsUpdate = true;
+  }
+  function set(list) {
+    P = list.slice(); ord = list.map((_, i) => i);
+    const n = list.length, C3 = new Float32Array(n * 12), Q = new Float32Array(n * 8), R = new Float32Array(n * 12), I = [];
+    const cq = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    list.forEach((p, i) => {
+      const r = p[3], l = p[4] == null ? 1 : p[4], h = ((i * 0.6180339) % 1);
+      for (let k = 0; k < 4; k++) {
+        C3.set([p[0], p[1], p[2]], (i * 4 + k) * 3); Q.set(cq[k], (i * 4 + k) * 2); R.set([r * 1.35, l, h], (i * 4 + k) * 3);
+      }
+      const b = i * 4; I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    });
+    geo.setAttribute('aC', new T.BufferAttribute(C3, 3)); geo.setAttribute('aQ', new T.BufferAttribute(Q, 2)); geo.setAttribute('aR', new T.BufferAttribute(R, 3));
+    geo.setAttribute('position', new T.BufferAttribute(C3, 3));
+    idx = new Uint32Array(I); geo.setIndex(new T.BufferAttribute(idx, 1)); geo.computeBoundingSphere();
+  }
+  return { mesh, set, sort, uniforms: U };
+}
+if (typeof module !== 'undefined') module.exports = makePuffWolken;
+
 /* ---- 05-rechnen.js ---- */
 // Rechenkern des Winddreiecks (auch mit node prüfbar, siehe ../pruefen.js): Winddreieck vorwärts (Steuerkurs → Kurs über Grund)
 // und rückwärts (gewünschter Kurs → Steuerkurs), Gegen- und Seitenwind, Uhrregel, grösste Abtrift, Wind aus dem Dreieck,
@@ -1816,7 +1925,7 @@ const S = {
   // Dreieck: 'fix' = seit dem letzten Fix (wächst mit der Zeit), 'six' = je 6 Minuten am Flugzeug, 'off'
   tri: 'fix', dr: false,
   // Anzeigen: Luftmasse (Gitter, das mit dem Wind zieht), Luftposition, Windfahnen, Fächerlinien (1-in-60), CRP-5, Spur
-  air: false, apos: true, streaks: true, fan: false, crp: false, trail: true, sixty: false,
+  air: false, apos: true, streaks: true, clouds: true, fan: false, crp: false, trail: true, sixty: false,
   // 1-in-60: an diesem Punkt (NM ab A) anhalten und die Ablage zeigen
   stopAt: 0, stopped: false,
   // CRP-5: Methode ('hdg' Steuerkurs finden, 'wind' Wind finden) und Schritt
@@ -2026,7 +2135,10 @@ function hT(x, z) {
 const FIELDS = [{ c: ROUTE.A, d: dirT(60), len: 0.8, w: 0.025, n: 'Brunnau' }, { c: ROUTE.B, d: dirT(90), len: 0.9, w: 0.025, n: 'Seedorf' }];
 const SPAN = 240;                                               // km: bemalte Fläche (Kreis mit Radius SPAN/2)
 const groundTex = (() => {
-  const N = 2048, K = canvasTex(N, N), g = K.g, R = rnd(7), span = SPAN, px = km => (km + span / 2) / span * N;
+  // gezeichnet wird in 2048 × 2048; auf Rechnern mit Maus doppelt so fein (4096), damit Felder und Waldränder nah scharf bleiben
+  const Q = matchMedia('(pointer: coarse)').matches || renderer.capabilities.maxTextureSize < 4096 ? 1 : 2;
+  const N = 2048, K = canvasTex(N * Q, N * Q), g = K.g, R = rnd(7), span = SPAN, px = km => (km + span / 2) / span * N;
+  g.setTransform(Q, 0, 0, Q, 0, 0);
   g.fillStyle = '#84a061'; g.fillRect(0, 0, N, N);
   // Feldflur: Streifen und Blöcke in Grün, Gelb und Ocker, gruppiert in Fluren mit gemeinsamer Richtung
   const cols = ['#8fab68', '#7a9a57', '#a6b46f', '#c3b874', '#6f8f4f', '#97ad66', '#cdbf86', '#86a05d', '#a9b779', '#a7906a', '#b9c27e'];
@@ -2039,7 +2151,7 @@ const groundTex = (() => {
   g.globalAlpha = 1;
   // Wälder: unregelmässige Flächen aus vielen kleinen Flecken
   // auf einer eigenen, halb so grossen Leinwand als runde Flecken, dann weich vergrössert: keine Treppen aus Quadraten (nah sichtbar)
-  const FC = document.createElement('canvas'); FC.width = FC.height = N / 2; const fg = FC.getContext('2d');
+  const FC = document.createElement('canvas'); FC.width = FC.height = N / 2 * Q; const fg = FC.getContext('2d'); fg.setTransform(Q, 0, 0, Q, 0, 0);
   for (let i = 0; i < 520; i++) {
     let x = R() * N, y = R() * N; const n = 40 + (R() * 120) | 0, a = R() * TAU;
     for (let k = 0; k < n; k++) {
@@ -2158,6 +2270,7 @@ function fadeCirrus() { const y = camera.position.y; CIRRUS.material.opacity = C
 const OWN = group(scene), OWN_IN = group(OWN);
 OWN.rotation.order = 'YXZ';
 const GHOST = group(scene), GHOST_IN = group(GHOST);
+const SHADOW = group(scene), SHADOW_IN = group(SHADOW);
 GHOST.rotation.order = 'YXZ';
 let PROP = null, PLANE_L = 0.0083;
 (function makeOwn() {
@@ -2179,6 +2292,9 @@ let PROP = null, PLANE_L = 0.0083;
     // Luftposition: dieselbe Form, blass und blau
     const gm = new T.MeshBasicMaterial({ color: new T.Color('#1d6fe0'), transparent: true, opacity: 0.38, depthWrite: false });
     const g = r.clone(true); g.traverse(o => { if (o.isMesh) { o.material = gm; o.renderOrder = 5; } }); GHOST_IN.add(g);
+    // Schatten am Boden: flach gedrückte dunkle Kopie
+    const sm = new T.MeshBasicMaterial({ color: '#0b1a10', transparent: true, opacity: 0.28, depthWrite: false });
+    const s2 = r.clone(true); s2.traverse(o => { if (o.isMesh) { o.material = sm; o.renderOrder = 2; } }); SHADOW_IN.add(s2); SHADOW_IN.scale.y = 0.02;
   } catch (e) {
     console.error('C172', e);
     const m = mStd('#f2f4f7'); mesh(new T.CylinderGeometry(0.0005, 0.0005, 0.008, 12), m, OWN_IN, [0, 0, 0], [0, 0, Math.PI / 2]);
@@ -2191,12 +2307,13 @@ function placeOwn() {
   const a = S.ac;
   OWN.position.set(a.x, Y(a.ft), a.z);
   OWN.rotation.set(a.bank * DEG, headRot(a.hdg), 0);
+  SHADOW.position.set(a.x - SUN.x / SUN.y * Y(a.ft) * 0.05, 0.03, a.z - SUN.z / SUN.y * Y(a.ft) * 0.05); SHADOW.rotation.set(0, headRot(a.hdg), 0);
   const ap = AIR.p; GHOST.visible = S.apos && S.tri === 'fix' && !!AIR.fix && AIR.t > 0.01 && S.ws > 0;
   if (GHOST.visible) { GHOST.position.set(ap.x, Y(a.ft), ap.z); GHOST.rotation.set(0, headRot(a.hdg), 0); }
 }
 function scaleOwn() {
-  const d = camera.position.distanceTo(OWN.position), k = clamp(d * PX.k * (S.view === 'chase' ? 160 : S.view === 'top' ? 46 : 62) / PLANE_L, 1, 6000);
-  OWN.scale.setScalar(k); GHOST.scale.setScalar(k);
+  const d = camera.position.distanceTo(OWN.position), k = clamp(d * PX.k * (S.view === 'chase' ? 120 : S.view === 'top' ? 46 : 62) / PLANE_L, 1, 6000);
+  OWN.scale.setScalar(k); GHOST.scale.setScalar(k); SHADOW.scale.setScalar(k * 0.9);
 }
 
 /* ---------- Luftposition und Fix ---------- */
@@ -2251,7 +2368,7 @@ function onTop(m, o) { m.material.depthTest = false; m.renderOrder = o || 3; }
 // Schaft als Linie fester Breite, Spitze und Marken (1, 2 oder 3 kleine Spitzen in der Mitte) als Kegel, mit dem Abstand vergrössert
 const coneGeo = new T.ConeGeometry(0.5, 1.6, 18); coneGeo.translate(0, -0.8, 0);
 function vecArrow(color, marks) {
-  const g = group(scene), line = tubes(5.5); g.add(line);
+  const g = group(scene), halo = tubes(9.5), line = tubes(5.5); g.add(halo, line); halo.renderOrder = 4;
   const mat = new T.MeshBasicMaterial({ color: new T.Color(color), depthWrite: false, transparent: true });
   const tip = new T.Mesh(coneGeo, mat); g.add(tip); tip.renderOrder = 6;
   const mk = [...Array(marks)].map(() => { const m = new T.Mesh(coneGeo, mat); m.renderOrder = 6; g.add(m); return m; });
@@ -2266,7 +2383,7 @@ function vecArrow(color, marks) {
       const s = clamp(camera.position.distanceTo(b) * PX.k * 9, 0.002, L * 0.3);
       tip.position.copy(b); tip.quaternion.copy(q); tip.scale.setScalar(s);
       const end = b.clone().addScaledVector(u, -s * 1.2);
-      tubeGeo([{ p: seg(a, end, 40), c: color, a: 1 }], line.geometry);
+      const P = seg(a, end, 40); tubeGeo([{ p: P, c: color, a: 1 }], line.geometry); tubeGeo([{ p: P, c: isDark() ? '#0b1426' : '#ffffff', a: 0.75 }], halo.geometry);
       mk.forEach((m, i) => { const t = 0.5 + (i - (marks - 1) / 2) * 0.07 * Math.min(1, 40 / Math.max(L, 1e-3)) ; m.position.copy(a).lerp(b, clamp(t, 0.2, 0.8)).addScaledVector(u, s * 0.4); m.quaternion.copy(q); m.scale.setScalar(s * 0.7); });
     },
   };
@@ -2284,12 +2401,21 @@ function triPts() {
   }
   return TRI;
 }
+// Fläche des Dreiecks: zart gefüllt, damit es als Form lesbar ist
+const TRI_FILL = (() => {
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(9), 3));
+  const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: new T.Color('#fff3c4'), transparent: true, opacity: 0.32, depthWrite: false, side: T.DoubleSide }));
+  m.frustumCulled = false; m.renderOrder = 3; scene.add(m);
+  themeHooks.push(d => { m.material.color.set(d ? '#ffd166' : '#fff3c4'); m.material.opacity = d ? 0.16 : 0.32; });
+  return m;
+})();
 function placeTri() {
   const on = S.tri !== 'off' && !(S.quiz && !QZ.answered);
-  [VH, VG, VW].forEach(v => { v.g.visible = on; });
+  [VH, VG, VW].forEach(v => { v.g.visible = on; }); TRI_FILL.visible = on && S.ws > 0.5;
   if (!on) return;
   const t = triPts();
   VH.set(t.o, t.ap); VW.set(t.ap, t.p); VG.set(t.o, t.p);
+  { const a = TRI_FILL.geometry.attributes.position; a.setXYZ(0, t.o.x, t.o.y, t.o.z); a.setXYZ(1, t.ap.x, t.ap.y, t.ap.z); a.setXYZ(2, t.p.x, t.p.y, t.p.z); a.needsUpdate = true; }
   if (S.ws < 0.5) VW.g.visible = false;
 }
 
@@ -2303,7 +2429,7 @@ function liveLines() {
 }
 
 /* ---------- Windfahnen: kurze Striche, die mit dem Wind ziehen ---------- */
-const STREAK = { n: 70, box: 34, pts: [], mesh: tubes(2.2) };
+const STREAK = { n: 46, box: 34, pts: [], mesh: tubes(1.6) };
 scene.add(STREAK.mesh);
 (function () { const R = rnd(91); for (let i = 0; i < STREAK.n; i++) STREAK.pts.push({ x: (R() - 0.5) * STREAK.box, y: 0.2 + R() * 1.8, z: (R() - 0.5) * STREAK.box, ph: R() }); })();
 function streaks(dtFly) {
@@ -2317,9 +2443,10 @@ function streaks(dtFly) {
     let rx = p.x - c.x, rz = p.z - c.z;
     rx = ((rx + Bx / 2) % Bx + Bx) % Bx - Bx / 2; rz = ((rz + Bx / 2) % Bx + Bx) % Bx - Bx / 2;
     p.x = c.x + rx; p.z = c.z + rz;
-    const edge = 1 - Math.max(Math.abs(rx), Math.abs(rz)) / (Bx / 2), a = clamp(edge * 3, 0, 1) * 0.85;
-    if (a < 0.03) continue;
-    lines.push({ p: [V(p.x - u.x * L, p.y, p.z - u.z * L), V(p.x, p.y, p.z)], c: col, a: 0, a1: a });
+    const edge = 1 - Math.max(Math.abs(rx), Math.abs(rz)) / (Bx / 2), a = clamp(edge * 3, 0, 1) * 0.55;
+    const dc = Math.hypot(p.x - camera.position.x, p.y - camera.position.y, p.z - camera.position.z), a2 = a * clamp((dc - 1) / 3, 0, 1);
+    if (a2 < 0.03) continue;
+    lines.push({ p: [V(p.x - u.x * L, p.y, p.z - u.z * L), V(p.x, p.y, p.z)], c: col, a: 0, a1: a2 });
   }
   tubeGeo(lines, STREAK.mesh.geometry);
 }
@@ -2388,6 +2515,57 @@ function placeMarks() {
   DRM.visible = !!AIR.fix && S.dr && !S.quiz && AIR.t > 0.01; if (DRM.visible) DRM.position.set(AIR.dr.x, 0.08, AIR.dr.z);
 }
 
+/* ---- 35-wolken.js ---- */
+// Schönwetter-Cumulus auf 5,500 ft (über der C172) aus weichen Bäuschen (gemeinsam/puffwolken.js; Dejan 16.12.2026: nie mehr
+// Wolken aus Kugeln). Die Wolken ziehen mit dem Wind und zeigen so die Luftmasse; ihre Schatten wandern über den Boden.
+// Ein Kasten von 70 km um das Flugzeug: wer hinten hinausläuft, kommt vorne wieder herein (dann wird das Netz neu gelegt).
+const CU = (() => {
+  const BOX = 70, BASE = 5500 * FTK, R = rnd(77), clouds = [];
+  for (let i = 0; i < 30; i++) {
+    const s = 0.55 + R() * 0.9, puffs = [], n = Math.round(7 + s * 9);
+    for (let k = 0; k < n; k++) {
+      const u = k / (n - 1), a = R() * TAU, d = s * (1 - 0.6 * u) * Math.sqrt(R()) * 0.9;
+      const r = s * (0.42 - 0.18 * u) * (0.8 + 0.4 * R());
+      const li = clamp(0.15 + 0.8 * Math.pow(u, 0.7) - 0.15 * d / s + 0.15 * (R() - 0.5), 0.05, 1);
+      puffs.push([Math.cos(a) * d * 1.3, BASE + r * 0.35 + s * 0.75 * u * (0.8 + 0.4 * R()), Math.sin(a) * d, r, li]);
+    }
+    clouds.push({ x: (R() - 0.5) * BOX, z: (R() - 0.5) * BOX, s, puffs });
+  }
+  const W = makePuffWolken(T, { renderOrder: 1 });
+  // Diese Bühne gibt linear aus: Farben ohne Umrechnung setzen
+  const col = d => { W.uniforms.uTop.value.set(d ? '#7a87a0' : '#ffffff'); W.uniforms.uBot.value.set(d ? '#1c2536' : '#9aa7ba'); W.uniforms.uFog.value.set(TH.fog); W.uniforms.uFogD.value = 1 / 160; };
+  themeHooks.push(col); col(false);
+  W.mesh.raycast = () => {}; scene.add(W.mesh);
+  // Schatten: weiche dunkle Flecken am Boden
+  const st = (() => { const K = canvasTex(128, 128), g = K.g, gr = g.createRadialGradient(64, 64, 4, 64, 64, 62); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,.7)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); K.t.needsUpdate = true; return K.t; })();
+  const sg = new T.PlaneGeometry(1, 1); sg.rotateX(-Math.PI / 2);
+  const sh = new T.InstancedMesh(sg, new T.MeshBasicMaterial({ map: st, transparent: true, opacity: 0.2, depthWrite: false, color: '#000000' }), clouds.length);
+  sh.frustumCulled = false; sh.renderOrder = 1; scene.add(sh);
+  const off = { x: 0, z: 0 }, m4 = new T.Matrix4(), q = new T.Quaternion(), sc = V(1, 1, 1), p = V(0, 0, 0), sunOff = { x: -SUN.x / SUN.y, z: -SUN.z / SUN.y };
+  let dirty = true, n = 0;
+  function rebuild() { const L = []; for (const c of clouds) for (const b of c.puffs) L.push([c.x + b[0], b[1], c.z + b[2], b[3], b[4]]); W.set(L); dirty = false; }
+  function step(dtFly) {
+    const on = S.clouds; W.mesh.visible = sh.visible = on; if (!on) return;
+    const w = windVec(S.wd, S.ws), k = NMK / 3600 * dtFly; off.x += w.x * k; off.z += w.z * k;
+    const a = S.ac;
+    for (const c of clouds) {
+      // Ort in der Welt = c + off; im Kasten um das Flugzeug halten
+      const rx = c.x + off.x - a.x, rz = c.z + off.z - a.z;
+      const wx = ((rx + BOX / 2) % BOX + BOX) % BOX - BOX / 2, wz = ((rz + BOX / 2) % BOX + BOX) % BOX - BOX / 2;
+      if (Math.abs(wx - rx) > 1 || Math.abs(wz - rz) > 1) { c.x += wx - rx; c.z += wz - rz; dirty = true; }
+    }
+    if (dirty) rebuild();
+    W.mesh.position.set(off.x, 0, off.z);
+    clouds.forEach((c, i) => { p.set(c.x + off.x + sunOff.x * BASE, 0.02, c.z + off.z + sunOff.z * BASE); sc.set(c.s * 2.6, 1, c.s * 2.2); m4.compose(p, q, sc); sh.setMatrixAt(i, m4); });
+    sh.instanceMatrix.needsUpdate = true;
+    // von hoch oben (Karte) blasser, damit Strecke und Dreieck sichtbar bleiben
+    W.uniforms.uOp.value = clamp(1.25 - camera.position.y / 14, 0.3, 1);
+    if (++n % 8 === 0) W.sort(camera);
+  }
+  rebuild();
+  return { step };
+})();
+
 /* ---- 40-crp.js ---- */
 // CRP-5, Windseite, als Zeichnung im Bild (links oben, am Handy unten). Methode «wind down»:
 //   Steuerkurs finden (crpMode 'hdg'): 0 Wind unter die Marke, Punkt um die Windstärke unter die Mitte · 1 Kurs (TR) unter die Marke ·
@@ -2443,10 +2621,23 @@ function drawInst(dt) {
   if (t.dot) { if (!CRP.dot) CRP.dot = Object.assign({}, t.dot); CRP.dot.ang = w360(angE(CRP.dot.ang, t.dot.ang, k)); CRP.dot.d = lerp(CRP.dot.d, t.dot.d, k); } else CRP.dot = null;
   const key = [CRP.th.toFixed(2), CRP.s.toFixed(2), CRP.dot ? CRP.dot.ang.toFixed(2) + CRP.dot.d.toFixed(2) : '', S.crpStep, S.crpMode, isDark(), CRP.px].join();
   if (key === CRP.drawn) return; CRP.drawn = key;
-  const g = CRP.g, W = CRP.px, d = CRP.dpr, cx = W / 2, cy = W / 2, R = W * 0.46, kk = R * 0.92 / 45;   // Pixel je Knoten
+  const g = CRP.g, W = CRP.px, d = CRP.dpr, cx = W / 2, cy = W / 2 + W * 0.015, R = W * 0.425, kk = R * 0.92 / 45;   // Pixel je Knoten
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, W);
   // Gehäuse
+  // Gehäuse: gebürstetes Aluminium mit dunklem Rand, wie der echte Rechner
+  const bg = g.createLinearGradient(0, 0, W, W); bg.addColorStop(0, '#d9dee5'); bg.addColorStop(0.45, '#aab3bf'); bg.addColorStop(0.55, '#c3cad3'); bg.addColorStop(1, '#8c96a3');
   g.fillStyle = '#1b2330'; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, W, W * 0.12) : g.rect(0, 0, W, W); g.fill();
+  g.fillStyle = bg; g.beginPath(); g.roundRect ? g.roundRect(W * 0.018, W * 0.018, W * 0.964, W * 0.964, W * 0.105) : g.rect(2, 2, W - 4, W - 4); g.fill();
+  for (let i = 0; i < 40; i++) { g.strokeStyle = 'rgba(255,255,255,' + (0.05 + (i % 3) * 0.03) + ')'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, i * W / 40); g.lineTo(W, i * W / 40 + W * 0.2); g.stroke(); }
+  // Abtriftskala am Gehäuse, links und rechts der Marke (Grad)
+  g.save(); g.translate(cx, cy); g.strokeStyle = '#1b2330'; g.fillStyle = '#1b2330'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let a = -40; a <= 40; a += 2) {
+    const r = a * DEG, L = a % 10 === 0 ? W * 0.035 : W * 0.018; g.lineWidth = a % 10 === 0 ? 1.3 : 0.8;
+    g.beginPath(); g.moveTo(Math.sin(r) * R * 1.015, -Math.cos(r) * R * 1.015); g.lineTo(Math.sin(r) * (R * 1.015 + L), -Math.cos(r) * (R * 1.015 + L)); g.stroke();
+    if (a && a % 20 === 0) { g.save(); g.rotate(r); g.font = `700 ${Math.max(7, W * 0.034)}px Inter, sans-serif`; g.fillText(Math.abs(a), 0, -R * 1.015 - W * 0.055); g.restore(); }
+  }
+  g.restore();
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.arc(cx + 1.5, cy + 2.5, R * 1.01, 0, TAU); g.fill();
   // Schieber mit Gitter (hinter der Scheibe)
   g.save(); g.beginPath(); g.arc(cx, cy, R * 0.86, 0, TAU); g.clip();
   g.fillStyle = '#f3f6ef'; g.fillRect(0, 0, W, W);
@@ -2467,12 +2658,14 @@ function drawInst(dt) {
   // Scheibe: durchsichtig, Ring mit Gradzahlen (dreht mit)
   g.save(); g.translate(cx, cy); g.rotate(-CRP.th * DEG);
   g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(0, 0, R * 0.86, 0, TAU); g.fill();
-  g.fillStyle = '#e9edf3'; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.arc(0, 0, R * 0.86, 0, TAU, true); g.fill();
+  { const rg = g.createRadialGradient(0, 0, R * 0.86, 0, 0, R); rg.addColorStop(0, '#f6f8fb'); rg.addColorStop(1, '#d4dae3'); g.fillStyle = rg; }
+  g.beginPath(); g.arc(0, 0, R, 0, TAU); g.arc(0, 0, R * 0.86, 0, TAU, true); g.fill();
+  g.strokeStyle = 'rgba(27,35,48,.5)'; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
   g.strokeStyle = '#1b2330'; g.fillStyle = '#1b2330'; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let a = 0; a < 360; a += 5) {
     const r = a * DEG, L = a % 10 === 0 ? R * 0.05 : R * 0.03; g.lineWidth = a % 10 === 0 ? 1.2 : 0.8;
     g.beginPath(); g.moveTo(Math.sin(r) * R * 0.86, -Math.cos(r) * R * 0.86); g.lineTo(Math.sin(r) * (R * 0.86 + L), -Math.cos(r) * (R * 0.86 + L)); g.stroke();
-    if (a % 30 === 0) { g.save(); g.rotate(r); g.font = `700 ${Math.max(8, W * 0.045)}px Inter, sans-serif`; g.fillText(String(a / 10), 0, -R * 0.95); g.restore(); }
+    if (a % 10 === 0) { g.save(); g.rotate(r); g.font = `${a % 30 === 0 ? 800 : 500} ${Math.max(a % 30 === 0 ? 8 : 6, W * (a % 30 === 0 ? 0.046 : 0.03))}px Inter, sans-serif`; g.fillText(String(a / 10), 0, -R * 0.95); g.restore(); }
   }
   // Bleistiftpunkt auf der Scheibe
   if (CRP.dot && CRP.dot.d > 0.3) {
@@ -2484,7 +2677,7 @@ function drawInst(dt) {
   g.restore();
   // Mitte (Öse), Marke oben, Abtriftskala am Gehäuse
   g.fillStyle = '#1b2330'; g.beginPath(); g.arc(cx, cy, Math.max(2.5, W * 0.014), 0, TAU); g.fill();
-  g.fillStyle = '#e0364b'; g.beginPath(); g.moveTo(cx, cy - R * 0.86); g.lineTo(cx - W * 0.03, cy - R - W * 0.015); g.lineTo(cx + W * 0.03, cy - R - W * 0.015); g.closePath(); g.fill();
+  g.fillStyle = '#e0364b'; g.beginPath(); g.moveTo(cx, cy - R * 0.86); g.lineTo(cx - W * 0.026, cy - R * 1.02); g.lineTo(cx + W * 0.026, cy - R * 1.02); g.closePath(); g.fill();
   // Ablesung
   const v = crpVals(), m = S.crpMode, st = S.crpStep, cap = $('#crpCap');
   let read = '';
@@ -2839,12 +3032,12 @@ function frame(c) {
   const sh = rt.multiplyScalar(-dx * k).add(up.multiplyScalar(dy * k));
   return { t: c.t.clone().add(sh), p: c.p.clone().add(sh) };
 }
-function camPose(id) { return frame(camPose0(id)); }
+function camPose(id) { return id === 'chase' ? camPose0(id) : frame(camPose0(id)); }
 function camPose0(id) {
   const f = Math.max(phone() ? 1.3 : 1, 1.2 / Math.max(0.5, camera.aspect)), a = S.ac, t = anchor(id);
   if (id === 'chase') {
-    const d = dirT(a.hdg), back = 0.55 * f;
-    return { t: t.clone().add(V(d.x * 1.2, -0.12, d.z * 1.2)), p: t.clone().add(V(-d.x * back, 0.18, -d.z * back)) };
+    const d = dirT(a.hdg), back = 0.9 * f;
+    return { t: t.clone().add(V(d.x * 1.6, -0.06, d.z * 1.6)), p: t.clone().add(V(-d.x * back, 0.2, -d.z * back)) };
   }
   const sep = focusBox(id === 'top' && !triOn() && !S.dr).sep;
   if (id === 'top') return { t, p: t.clone().add(V(0, sep * 1.75 * f + 4, 0.02)) };
@@ -2922,7 +3115,7 @@ $$('[data-step]').forEach(b => b.addEventListener('click', () => {
 }));
 $('#homeBtn').addEventListener('click', () => { placeAc([0.5, 0], S.mode === 'trk' ? forTrack(S.trk, S.tas, S.fwd, S.fws).hdg || S.ac.hdg : S.ac.hdg); S.play = true; go(S.view); syncUi(); });
 $('#fixBtn').addEventListener('click', () => act('fix'));
-const SW = [['#fsameBtn', 'fsame'], ['#airBtn', 'air'], ['#aposBtn', 'apos'], ['#streakBtn', 'streaks'], ['#fanBtn', 'fan'], ['#crpBtn', 'crp'], ['#drBtn', 'dr'], ['#trailBtn', 'trail']];
+const SW = [['#fsameBtn', 'fsame'], ['#airBtn', 'air'], ['#aposBtn', 'apos'], ['#streakBtn', 'streaks'], ['#cloudBtn', 'clouds'], ['#fanBtn', 'fan'], ['#crpBtn', 'crp'], ['#drBtn', 'dr'], ['#trailBtn', 'trail']];
 for (const [id, k] of SW) $(id).addEventListener('change', e => { S[k] = e.target.checked; if (k === 'fsame' && S.fsame) { S.fwd = S.wd; S.fws = S.ws; } if (k === 'dr' && S.dr) setFix(); changed(); syncUi(); });
 const PLAY_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 function togglePlay() { S.play = !S.play; if (S.play && S.stopped) { S.stopped = false; S.stopAt = 0; } syncUi(); }
@@ -2989,7 +3182,7 @@ function tick(now) {
   const dt = clamp((now - last) / 1000, 0, 0.1); last = now;
   let flown = 0;
   if (S.play) { flown = fly(dt); if (S.trail) trailAdd(); } else navUpdate();
-  spinProp(dt); placeOwn(); scaleOwn(); streaks(flown); airMass(flown); placeTri(); placeSixty(); placeMarks(); liveLines();
+  spinProp(dt); placeOwn(); scaleOwn(); streaks(flown); airMass(flown); CU.step(flown); placeTri(); placeSixty(); placeMarks(); liveLines();
   if (tw) {
     const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
     followCam(); camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e);

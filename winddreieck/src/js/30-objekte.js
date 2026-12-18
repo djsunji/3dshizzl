@@ -5,6 +5,7 @@
 const OWN = group(scene), OWN_IN = group(OWN);
 OWN.rotation.order = 'YXZ';
 const GHOST = group(scene), GHOST_IN = group(GHOST);
+const SHADOW = group(scene), SHADOW_IN = group(SHADOW);
 GHOST.rotation.order = 'YXZ';
 let PROP = null, PLANE_L = 0.0083;
 (function makeOwn() {
@@ -26,6 +27,9 @@ let PROP = null, PLANE_L = 0.0083;
     // Luftposition: dieselbe Form, blass und blau
     const gm = new T.MeshBasicMaterial({ color: new T.Color('#1d6fe0'), transparent: true, opacity: 0.38, depthWrite: false });
     const g = r.clone(true); g.traverse(o => { if (o.isMesh) { o.material = gm; o.renderOrder = 5; } }); GHOST_IN.add(g);
+    // Schatten am Boden: flach gedrückte dunkle Kopie
+    const sm = new T.MeshBasicMaterial({ color: '#0b1a10', transparent: true, opacity: 0.28, depthWrite: false });
+    const s2 = r.clone(true); s2.traverse(o => { if (o.isMesh) { o.material = sm; o.renderOrder = 2; } }); SHADOW_IN.add(s2); SHADOW_IN.scale.y = 0.02;
   } catch (e) {
     console.error('C172', e);
     const m = mStd('#f2f4f7'); mesh(new T.CylinderGeometry(0.0005, 0.0005, 0.008, 12), m, OWN_IN, [0, 0, 0], [0, 0, Math.PI / 2]);
@@ -38,12 +42,13 @@ function placeOwn() {
   const a = S.ac;
   OWN.position.set(a.x, Y(a.ft), a.z);
   OWN.rotation.set(a.bank * DEG, headRot(a.hdg), 0);
+  SHADOW.position.set(a.x - SUN.x / SUN.y * Y(a.ft) * 0.05, 0.03, a.z - SUN.z / SUN.y * Y(a.ft) * 0.05); SHADOW.rotation.set(0, headRot(a.hdg), 0);
   const ap = AIR.p; GHOST.visible = S.apos && S.tri === 'fix' && !!AIR.fix && AIR.t > 0.01 && S.ws > 0;
   if (GHOST.visible) { GHOST.position.set(ap.x, Y(a.ft), ap.z); GHOST.rotation.set(0, headRot(a.hdg), 0); }
 }
 function scaleOwn() {
-  const d = camera.position.distanceTo(OWN.position), k = clamp(d * PX.k * (S.view === 'chase' ? 160 : S.view === 'top' ? 46 : 62) / PLANE_L, 1, 6000);
-  OWN.scale.setScalar(k); GHOST.scale.setScalar(k);
+  const d = camera.position.distanceTo(OWN.position), k = clamp(d * PX.k * (S.view === 'chase' ? 120 : S.view === 'top' ? 46 : 62) / PLANE_L, 1, 6000);
+  OWN.scale.setScalar(k); GHOST.scale.setScalar(k); SHADOW.scale.setScalar(k * 0.9);
 }
 
 /* ---------- Luftposition und Fix ---------- */
@@ -98,7 +103,7 @@ function onTop(m, o) { m.material.depthTest = false; m.renderOrder = o || 3; }
 // Schaft als Linie fester Breite, Spitze und Marken (1, 2 oder 3 kleine Spitzen in der Mitte) als Kegel, mit dem Abstand vergrössert
 const coneGeo = new T.ConeGeometry(0.5, 1.6, 18); coneGeo.translate(0, -0.8, 0);
 function vecArrow(color, marks) {
-  const g = group(scene), line = tubes(5.5); g.add(line);
+  const g = group(scene), halo = tubes(9.5), line = tubes(5.5); g.add(halo, line); halo.renderOrder = 4;
   const mat = new T.MeshBasicMaterial({ color: new T.Color(color), depthWrite: false, transparent: true });
   const tip = new T.Mesh(coneGeo, mat); g.add(tip); tip.renderOrder = 6;
   const mk = [...Array(marks)].map(() => { const m = new T.Mesh(coneGeo, mat); m.renderOrder = 6; g.add(m); return m; });
@@ -113,7 +118,7 @@ function vecArrow(color, marks) {
       const s = clamp(camera.position.distanceTo(b) * PX.k * 9, 0.002, L * 0.3);
       tip.position.copy(b); tip.quaternion.copy(q); tip.scale.setScalar(s);
       const end = b.clone().addScaledVector(u, -s * 1.2);
-      tubeGeo([{ p: seg(a, end, 40), c: color, a: 1 }], line.geometry);
+      const P = seg(a, end, 40); tubeGeo([{ p: P, c: color, a: 1 }], line.geometry); tubeGeo([{ p: P, c: isDark() ? '#0b1426' : '#ffffff', a: 0.75 }], halo.geometry);
       mk.forEach((m, i) => { const t = 0.5 + (i - (marks - 1) / 2) * 0.07 * Math.min(1, 40 / Math.max(L, 1e-3)) ; m.position.copy(a).lerp(b, clamp(t, 0.2, 0.8)).addScaledVector(u, s * 0.4); m.quaternion.copy(q); m.scale.setScalar(s * 0.7); });
     },
   };
@@ -131,12 +136,21 @@ function triPts() {
   }
   return TRI;
 }
+// Fläche des Dreiecks: zart gefüllt, damit es als Form lesbar ist
+const TRI_FILL = (() => {
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(9), 3));
+  const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: new T.Color('#fff3c4'), transparent: true, opacity: 0.32, depthWrite: false, side: T.DoubleSide }));
+  m.frustumCulled = false; m.renderOrder = 3; scene.add(m);
+  themeHooks.push(d => { m.material.color.set(d ? '#ffd166' : '#fff3c4'); m.material.opacity = d ? 0.16 : 0.32; });
+  return m;
+})();
 function placeTri() {
   const on = S.tri !== 'off' && !(S.quiz && !QZ.answered);
-  [VH, VG, VW].forEach(v => { v.g.visible = on; });
+  [VH, VG, VW].forEach(v => { v.g.visible = on; }); TRI_FILL.visible = on && S.ws > 0.5;
   if (!on) return;
   const t = triPts();
   VH.set(t.o, t.ap); VW.set(t.ap, t.p); VG.set(t.o, t.p);
+  { const a = TRI_FILL.geometry.attributes.position; a.setXYZ(0, t.o.x, t.o.y, t.o.z); a.setXYZ(1, t.ap.x, t.ap.y, t.ap.z); a.setXYZ(2, t.p.x, t.p.y, t.p.z); a.needsUpdate = true; }
   if (S.ws < 0.5) VW.g.visible = false;
 }
 
@@ -150,7 +164,7 @@ function liveLines() {
 }
 
 /* ---------- Windfahnen: kurze Striche, die mit dem Wind ziehen ---------- */
-const STREAK = { n: 70, box: 34, pts: [], mesh: tubes(2.2) };
+const STREAK = { n: 46, box: 34, pts: [], mesh: tubes(1.6) };
 scene.add(STREAK.mesh);
 (function () { const R = rnd(91); for (let i = 0; i < STREAK.n; i++) STREAK.pts.push({ x: (R() - 0.5) * STREAK.box, y: 0.2 + R() * 1.8, z: (R() - 0.5) * STREAK.box, ph: R() }); })();
 function streaks(dtFly) {
@@ -164,9 +178,10 @@ function streaks(dtFly) {
     let rx = p.x - c.x, rz = p.z - c.z;
     rx = ((rx + Bx / 2) % Bx + Bx) % Bx - Bx / 2; rz = ((rz + Bx / 2) % Bx + Bx) % Bx - Bx / 2;
     p.x = c.x + rx; p.z = c.z + rz;
-    const edge = 1 - Math.max(Math.abs(rx), Math.abs(rz)) / (Bx / 2), a = clamp(edge * 3, 0, 1) * 0.85;
-    if (a < 0.03) continue;
-    lines.push({ p: [V(p.x - u.x * L, p.y, p.z - u.z * L), V(p.x, p.y, p.z)], c: col, a: 0, a1: a });
+    const edge = 1 - Math.max(Math.abs(rx), Math.abs(rz)) / (Bx / 2), a = clamp(edge * 3, 0, 1) * 0.55;
+    const dc = Math.hypot(p.x - camera.position.x, p.y - camera.position.y, p.z - camera.position.z), a2 = a * clamp((dc - 1) / 3, 0, 1);
+    if (a2 < 0.03) continue;
+    lines.push({ p: [V(p.x - u.x * L, p.y, p.z - u.z * L), V(p.x, p.y, p.z)], c: col, a: 0, a1: a2 });
   }
   tubeGeo(lines, STREAK.mesh.geometry);
 }

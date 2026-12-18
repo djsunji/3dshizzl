@@ -76,12 +76,12 @@ function frame(c) {
   const sh = rt.multiplyScalar(-dx * k).add(up.multiplyScalar(dy * k));
   return { t: c.t.clone().add(sh), p: c.p.clone().add(sh) };
 }
-function camPose(id) { return frame(camPose0(id)); }
+function camPose(id) { return id === 'chase' ? camPose0(id) : frame(camPose0(id)); }
 function camPose0(id) {
   const f = Math.max(phone() ? 1.3 : 1, 1.2 / Math.max(0.5, camera.aspect)), a = S.ac, t = anchor(id);
   if (id === 'chase') {
-    const d = dirT(a.hdg), back = 0.55 * f;
-    return { t: t.clone().add(V(d.x * 1.2, -0.12, d.z * 1.2)), p: t.clone().add(V(-d.x * back, 0.18, -d.z * back)) };
+    const d = dirT(a.hdg), back = 0.9 * f;
+    return { t: t.clone().add(V(d.x * 1.6, -0.06, d.z * 1.6)), p: t.clone().add(V(-d.x * back, 0.2, -d.z * back)) };
   }
   const sep = focusBox(id === 'top' && !triOn() && !S.dr).sep;
   if (id === 'top') return { t, p: t.clone().add(V(0, sep * 1.75 * f + 4, 0.02)) };
@@ -159,7 +159,7 @@ $$('[data-step]').forEach(b => b.addEventListener('click', () => {
 }));
 $('#homeBtn').addEventListener('click', () => { placeAc([0.5, 0], S.mode === 'trk' ? forTrack(S.trk, S.tas, S.fwd, S.fws).hdg || S.ac.hdg : S.ac.hdg); S.play = true; go(S.view); syncUi(); });
 $('#fixBtn').addEventListener('click', () => act('fix'));
-const SW = [['#fsameBtn', 'fsame'], ['#airBtn', 'air'], ['#aposBtn', 'apos'], ['#streakBtn', 'streaks'], ['#fanBtn', 'fan'], ['#crpBtn', 'crp'], ['#drBtn', 'dr'], ['#trailBtn', 'trail']];
+const SW = [['#fsameBtn', 'fsame'], ['#airBtn', 'air'], ['#aposBtn', 'apos'], ['#streakBtn', 'streaks'], ['#cloudBtn', 'clouds'], ['#fanBtn', 'fan'], ['#crpBtn', 'crp'], ['#drBtn', 'dr'], ['#trailBtn', 'trail']];
 for (const [id, k] of SW) $(id).addEventListener('change', e => { S[k] = e.target.checked; if (k === 'fsame' && S.fsame) { S.fwd = S.wd; S.fws = S.ws; } if (k === 'dr' && S.dr) setFix(); changed(); syncUi(); });
 const PLAY_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 function togglePlay() { S.play = !S.play; if (S.play && S.stopped) { S.stopped = false; S.stopAt = 0; } syncUi(); }
@@ -226,7 +226,7 @@ function tick(now) {
   const dt = clamp((now - last) / 1000, 0, 0.1); last = now;
   let flown = 0;
   if (S.play) { flown = fly(dt); if (S.trail) trailAdd(); } else navUpdate();
-  spinProp(dt); placeOwn(); scaleOwn(); streaks(flown); airMass(flown); placeTri(); placeSixty(); placeMarks(); liveLines();
+  spinProp(dt); placeOwn(); scaleOwn(); streaks(flown); airMass(flown); CU.step(flown); placeTri(); placeSixty(); placeMarks(); liveLines();
   if (tw) {
     const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
     followCam(); camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e);

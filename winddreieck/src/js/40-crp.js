@@ -52,10 +52,23 @@ function drawInst(dt) {
   if (t.dot) { if (!CRP.dot) CRP.dot = Object.assign({}, t.dot); CRP.dot.ang = w360(angE(CRP.dot.ang, t.dot.ang, k)); CRP.dot.d = lerp(CRP.dot.d, t.dot.d, k); } else CRP.dot = null;
   const key = [CRP.th.toFixed(2), CRP.s.toFixed(2), CRP.dot ? CRP.dot.ang.toFixed(2) + CRP.dot.d.toFixed(2) : '', S.crpStep, S.crpMode, isDark(), CRP.px].join();
   if (key === CRP.drawn) return; CRP.drawn = key;
-  const g = CRP.g, W = CRP.px, d = CRP.dpr, cx = W / 2, cy = W / 2, R = W * 0.46, kk = R * 0.92 / 45;   // Pixel je Knoten
+  const g = CRP.g, W = CRP.px, d = CRP.dpr, cx = W / 2, cy = W / 2 + W * 0.015, R = W * 0.425, kk = R * 0.92 / 45;   // Pixel je Knoten
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, W);
   // Gehäuse
+  // Gehäuse: gebürstetes Aluminium mit dunklem Rand, wie der echte Rechner
+  const bg = g.createLinearGradient(0, 0, W, W); bg.addColorStop(0, '#d9dee5'); bg.addColorStop(0.45, '#aab3bf'); bg.addColorStop(0.55, '#c3cad3'); bg.addColorStop(1, '#8c96a3');
   g.fillStyle = '#1b2330'; g.beginPath(); g.roundRect ? g.roundRect(0, 0, W, W, W * 0.12) : g.rect(0, 0, W, W); g.fill();
+  g.fillStyle = bg; g.beginPath(); g.roundRect ? g.roundRect(W * 0.018, W * 0.018, W * 0.964, W * 0.964, W * 0.105) : g.rect(2, 2, W - 4, W - 4); g.fill();
+  for (let i = 0; i < 40; i++) { g.strokeStyle = 'rgba(255,255,255,' + (0.05 + (i % 3) * 0.03) + ')'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, i * W / 40); g.lineTo(W, i * W / 40 + W * 0.2); g.stroke(); }
+  // Abtriftskala am Gehäuse, links und rechts der Marke (Grad)
+  g.save(); g.translate(cx, cy); g.strokeStyle = '#1b2330'; g.fillStyle = '#1b2330'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let a = -40; a <= 40; a += 2) {
+    const r = a * DEG, L = a % 10 === 0 ? W * 0.035 : W * 0.018; g.lineWidth = a % 10 === 0 ? 1.3 : 0.8;
+    g.beginPath(); g.moveTo(Math.sin(r) * R * 1.015, -Math.cos(r) * R * 1.015); g.lineTo(Math.sin(r) * (R * 1.015 + L), -Math.cos(r) * (R * 1.015 + L)); g.stroke();
+    if (a && a % 20 === 0) { g.save(); g.rotate(r); g.font = `700 ${Math.max(7, W * 0.034)}px Inter, sans-serif`; g.fillText(Math.abs(a), 0, -R * 1.015 - W * 0.055); g.restore(); }
+  }
+  g.restore();
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.arc(cx + 1.5, cy + 2.5, R * 1.01, 0, TAU); g.fill();
   // Schieber mit Gitter (hinter der Scheibe)
   g.save(); g.beginPath(); g.arc(cx, cy, R * 0.86, 0, TAU); g.clip();
   g.fillStyle = '#f3f6ef'; g.fillRect(0, 0, W, W);
@@ -76,12 +89,14 @@ function drawInst(dt) {
   // Scheibe: durchsichtig, Ring mit Gradzahlen (dreht mit)
   g.save(); g.translate(cx, cy); g.rotate(-CRP.th * DEG);
   g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(0, 0, R * 0.86, 0, TAU); g.fill();
-  g.fillStyle = '#e9edf3'; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.arc(0, 0, R * 0.86, 0, TAU, true); g.fill();
+  { const rg = g.createRadialGradient(0, 0, R * 0.86, 0, 0, R); rg.addColorStop(0, '#f6f8fb'); rg.addColorStop(1, '#d4dae3'); g.fillStyle = rg; }
+  g.beginPath(); g.arc(0, 0, R, 0, TAU); g.arc(0, 0, R * 0.86, 0, TAU, true); g.fill();
+  g.strokeStyle = 'rgba(27,35,48,.5)'; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.stroke();
   g.strokeStyle = '#1b2330'; g.fillStyle = '#1b2330'; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (let a = 0; a < 360; a += 5) {
     const r = a * DEG, L = a % 10 === 0 ? R * 0.05 : R * 0.03; g.lineWidth = a % 10 === 0 ? 1.2 : 0.8;
     g.beginPath(); g.moveTo(Math.sin(r) * R * 0.86, -Math.cos(r) * R * 0.86); g.lineTo(Math.sin(r) * (R * 0.86 + L), -Math.cos(r) * (R * 0.86 + L)); g.stroke();
-    if (a % 30 === 0) { g.save(); g.rotate(r); g.font = `700 ${Math.max(8, W * 0.045)}px Inter, sans-serif`; g.fillText(String(a / 10), 0, -R * 0.95); g.restore(); }
+    if (a % 10 === 0) { g.save(); g.rotate(r); g.font = `${a % 30 === 0 ? 800 : 500} ${Math.max(a % 30 === 0 ? 8 : 6, W * (a % 30 === 0 ? 0.046 : 0.03))}px Inter, sans-serif`; g.fillText(String(a / 10), 0, -R * 0.95); g.restore(); }
   }
   // Bleistiftpunkt auf der Scheibe
   if (CRP.dot && CRP.dot.d > 0.3) {
@@ -93,7 +108,7 @@ function drawInst(dt) {
   g.restore();
   // Mitte (Öse), Marke oben, Abtriftskala am Gehäuse
   g.fillStyle = '#1b2330'; g.beginPath(); g.arc(cx, cy, Math.max(2.5, W * 0.014), 0, TAU); g.fill();
-  g.fillStyle = '#e0364b'; g.beginPath(); g.moveTo(cx, cy - R * 0.86); g.lineTo(cx - W * 0.03, cy - R - W * 0.015); g.lineTo(cx + W * 0.03, cy - R - W * 0.015); g.closePath(); g.fill();
+  g.fillStyle = '#e0364b'; g.beginPath(); g.moveTo(cx, cy - R * 0.86); g.lineTo(cx - W * 0.026, cy - R * 1.02); g.lineTo(cx + W * 0.026, cy - R * 1.02); g.closePath(); g.fill();
   // Ablesung
   const v = crpVals(), m = S.crpMode, st = S.crpStep, cap = $('#crpCap');
   let read = '';

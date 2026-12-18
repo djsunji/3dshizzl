@@ -24,7 +24,10 @@ function hT(x, z) {
 const FIELDS = [{ c: ROUTE.A, d: dirT(60), len: 0.8, w: 0.025, n: 'Brunnau' }, { c: ROUTE.B, d: dirT(90), len: 0.9, w: 0.025, n: 'Seedorf' }];
 const SPAN = 240;                                               // km: bemalte Fläche (Kreis mit Radius SPAN/2)
 const groundTex = (() => {
-  const N = 2048, K = canvasTex(N, N), g = K.g, R = rnd(7), span = SPAN, px = km => (km + span / 2) / span * N;
+  // gezeichnet wird in 2048 × 2048; auf Rechnern mit Maus doppelt so fein (4096), damit Felder und Waldränder nah scharf bleiben
+  const Q = matchMedia('(pointer: coarse)').matches || renderer.capabilities.maxTextureSize < 4096 ? 1 : 2;
+  const N = 2048, K = canvasTex(N * Q, N * Q), g = K.g, R = rnd(7), span = SPAN, px = km => (km + span / 2) / span * N;
+  g.setTransform(Q, 0, 0, Q, 0, 0);
   g.fillStyle = '#84a061'; g.fillRect(0, 0, N, N);
   // Feldflur: Streifen und Blöcke in Grün, Gelb und Ocker, gruppiert in Fluren mit gemeinsamer Richtung
   const cols = ['#8fab68', '#7a9a57', '#a6b46f', '#c3b874', '#6f8f4f', '#97ad66', '#cdbf86', '#86a05d', '#a9b779', '#a7906a', '#b9c27e'];
@@ -37,7 +40,7 @@ const groundTex = (() => {
   g.globalAlpha = 1;
   // Wälder: unregelmässige Flächen aus vielen kleinen Flecken
   // auf einer eigenen, halb so grossen Leinwand als runde Flecken, dann weich vergrössert: keine Treppen aus Quadraten (nah sichtbar)
-  const FC = document.createElement('canvas'); FC.width = FC.height = N / 2; const fg = FC.getContext('2d');
+  const FC = document.createElement('canvas'); FC.width = FC.height = N / 2 * Q; const fg = FC.getContext('2d'); fg.setTransform(Q, 0, 0, Q, 0, 0);
   for (let i = 0; i < 520; i++) {
     let x = R() * N, y = R() * N; const n = 40 + (R() * 120) | 0, a = R() * TAU;
     for (let k = 0; k < n; k++) {
