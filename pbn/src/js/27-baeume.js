@@ -18,7 +18,7 @@ const TREES = (() => {
     const L = land(x, z), f = L.forest * (1 - L.rock) * (1 - L.snow);
     if (R() > f * 1.15 || nearVill(x, z)) continue;
     const u = rwyU(x, z), v = rwyV(x, z); if (u > -1.6 && u < RWY_LEN + 1 && Math.abs(v) < 0.45) continue;
-    if (Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.a * 1.25) continue;
+    if (lakeE(x, z) < 1.1) continue;
     const hgt = (0.02 + R() * 0.016) * (1 - 0.35 * sstep(1.4, 1.9, L.h));
     (L.h < 0.9 && R() < 0.4 ? dec : con).push([x, L.h - 0.003, z, hgt, R()]);
   }
