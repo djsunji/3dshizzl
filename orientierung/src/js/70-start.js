@@ -204,7 +204,7 @@ function hudHtml(st) {
     return h;
   }
   const a = st.a;
-  return row('Distance', f1(Math.max(0, a.d) / 1852) + ' NM') + row('Height', ft(a.h)) + row('3° path', ft(a.gs), 0, 1) + row('Deviation', (a.dev > 0 ? '+' : '−') + ft(Math.abs(a.dev)), Math.abs(a.dev) > 150);
+  return row('Distance', f1(Math.max(0, a.d) / 1852) + ' NM') + row('Height', ft(a.h)) + row('3° path', ft(a.gs), 0, 1) + row('Deviation', Math.abs(a.dev) < 5 ? 'on the path' : (a.dev > 0 ? '+' : '−') + ft(Math.abs(a.dev)), Math.abs(a.dev) > 150);
 }
 // Fluglageanzeige: wahr; rosa Linie = gefühlter Horizont
 function drawADI(cvs, p) {
@@ -490,6 +490,7 @@ function tick(now) {
     setOut('#tOut', fmtT(S.t));
     if (document.activeElement !== tSl) tSl.value = S.t;
   }
+  if (A321 && A321.fanSeen && A321.fanSeen()) dirty = true;   // Fans drehen: weiter zeichnen, solange sie im Bild zu sehen sind
   if (dirty) { renderer.render(scene, camera); updLabels(); dirty = false; }
   updCall(cur);
   if (callEl.classList.contains('on')) $('#hint').classList.add('gone');

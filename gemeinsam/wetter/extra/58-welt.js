@@ -252,7 +252,7 @@ const ALLV={
  'welt-3d':{t:tt('Himalaya und Tibet','Himalayas and Tibet'),c:[wx(85),2,wz(28)],o:[-0.5,5,7.5]}};
 const VW={};for(const k of (CF.views||Object.keys(ALLV))){const V=Object.assign({},ALLV[k]);V.topic=TOPIC;V.show=showOf((CF.show||{})[k]);if(CF.hide&&CF.hide[k])V.show=V.show.filter(l=>!CF.hide[k].includes(l));VW[k]=V;}
 
-const WELT={id:'welt',t:tt('Weltkarte','World map'),km:KMU,top:6,fib:[5,8],exr:[0.02,0.12],ex:0.05,exStep:1,v0:CF.v0||'welt',noVol:true,fitB:[XW,ZM],dbg:{wS0:S0},vq:CF.row||CF.views,
+const WELT={id:'welt',sky:['#0d2e5c','#3b74b0','#b9d6ee'],t:tt('Weltkarte','World map'),km:KMU,top:6,fib:[5,8],exr:[0.02,0.12],ex:0.05,exStep:1,v0:CF.v0||'welt',noVol:true,fitB:[XW,ZM],dbg:{wS0:S0},vq:CF.row||CF.views,
  layers:[[tt('Klima','Climate'),[['wsst',tt('Meerestemperatur','Sea surface temperature'),tt('Monatsmittel, weiss die 26,5 °C','Monthly mean, white line 26.5 °C'),TOPIC,'#ff8c42',ON.wsst],
    ['wcl',tt('Wolken und Regen','Cloud and rain'),tt('Aus dem mittleren Niederschlag des Monats','From the mean rainfall of the month'),TOPIC,'#e4e9ee',ON.wcl],
    ['witcz',tt('ITCZ','ITCZ'),tt('Innertropische Konvergenzzone des Monats','Intertropical convergence zone of the month'),TOPIC,'#ff5a36',ON.witcz],

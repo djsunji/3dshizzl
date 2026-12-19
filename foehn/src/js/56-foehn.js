@@ -150,7 +150,7 @@ const clouds=s=>{
   PS.end();PC.end();PL.end();PH.end();PR.end();
 };
 /* ---------- the scene ---------- */
-const FOE={id:'foe',t:tt('Föhn','Foehn'),km:KM,top:10,fib:[6.5,9.5],exr:[0.15,0.85],ex:0.42,v0:'foe',keep:['fgel'],
+const FOE={id:'foe',sky:['#0f4f9c','#4f97d6','#cfe4f2'],wave:[1,0.6],t:tt('Föhn','Foehn'),km:KM,top:10,fib:[6.5,9.5],exr:[0.15,0.85],ex:0.42,v0:'foe',keep:['fgel'],
  layers:[[tt('Föhn','Foehn'),[['fwolk',tt('Wolken','Clouds'),tt('Stau, Föhnmauer, Lenticularis, Rotorwolken, Front','Upslope cloud, foehn wall, lenticulars, rotor clouds, front'),'suedfoehn','#e4e9ee',true,true],
    ['fnied',tt('Niederschlag','Precipitation'),tt('Regen und Schnee, Schneefallgrenze','Rain and snow, snow line'),'suedfoehn','#9fc3f0'],
    ['fwind',tt('Wind am Boden','Surface wind'),tt('Farbe nach Stärke in Knoten, in den Tälern kanalisiert','Colour by speed in knots, channelled in the valleys'),'suedfoehn','#ffd23f'],

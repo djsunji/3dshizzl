@@ -133,8 +133,10 @@ const clouds=s=>{
   for(const q of ST.ed){const f=q[2],c=smooth(7.5,10.5,f)*s.cao*supp(q[0],q[1],s);if(q[6]>c*0.92)continue;
     const h=blTop(f),du=Math.hypot(q[0]-s.ux,q[1]-s.uz),cold=Math.exp(-((du/6.5)**2)),rot=Math.atan2(-q[4],q[3]);
     if(q[7]<0.05+0.2*cold){const top=h+0.8+(1.2+0.8*cold)*q[8],x=q[0]+q[3]*q[5]*0.5,z=q[1]+q[4]*q[5]*0.5;tower(x,z,0.45,top,0.17+0.05*q[8]);SRC.push([x,z,0.3,top]);}
-    for(let j=-1;j<=1;j++){if(hsh(q[0]*13+j,q[1]*7)<0.12)continue;const hh=h*(0.78+0.27*hsh(q[1]*3+j,q[0])),o=j*q[5]*0.36;
-      PS.add(q[0]+q[3]*o,(0.45+hh)/2+0.03,q[1]+q[4]*o,0.2+0.04*hsh(j,q[0]),(hh-0.45)/2+0.1,0.11+0.03*hsh(q[1],j),0.92,rot);}}
+    /* a wall is a row of cumulus lumps of different size, bowed a little and broken here and there, so the cells do not look like a drawn honeycomb */
+    const bow=(hsh(q[0]*5.3,q[1]*9.1)-0.5)*0.5*q[5];
+    for(let j=0;j<4;j++){const u=(j+0.5)/4*2-1;if(hsh(q[0]*13+j,q[1]*7)<0.16)continue;const hj=hsh(q[1]*3+j,q[0]),hh=h*(0.72+0.38*hj),o=u*q[5]*0.42,w=bow*(1-u*u)+(hsh(j*1.7,q[1]*2.3)-0.5)*0.08;
+      PS.add(q[0]+q[3]*o-q[4]*w,(0.45+hh)/2+0.03,q[1]+q[4]*o+q[3]*w,0.15+0.07*hj,(hh-0.45)/2+0.1,0.11+0.05*hsh(q[1],j),0.88+0.1*hj,rot+(hj-0.5)*0.5);}}
   vortex(s);coastal(s);
   PS.end();PC.end();PA.end();PF.end();
 };
@@ -160,7 +162,7 @@ const foam=()=>{const p=G.sea.geometry.attributes.position,B=G.sb,w=[0,0];
 
 const st=(t,de,en,dde,den)=>({t,h:EN?en:de,d:EN?den:dde});
 const Z18=mz(trkAt(18)[1]),X20=mx(20,LAT0);
-const POL={id:'pol',t:tt('Polartief','Polar low'),km:KM,top:7,fib:[4.2,6.2],exr:[0.4,2.2],ex:0.7,v0:'pol',keep:['pgr'],dbg:{polS:S,polMET:()=>MET.slice()},
+const POL={id:'pol',sky:['#1d3a5c','#6f8eab','#e6d5cf'],t:tt('Polartief','Polar low'),km:KM,top:7,fib:[4.2,6.2],exr:[0.4,2.2],ex:0.7,v0:'pol',keep:['pgr'],dbg:{polS:S,polMET:()=>MET.slice()},
  layers:[[tt('Polartief','Polar low'),[['pcl',tt('Wolken','Clouds'),tt('Seerauch, Wolkenstrassen, offene Zellen, Spiralbänder, Auge','Sea smoke, cloud streets, open cells, spiral bands, eye'),'polartief','#e4e9ee',true,true],
    ['pschnee',tt('Schneefall','Snowfall'),tt('Schnee unter den Schauern','Snow under the showers'),'polartief','#ffffff'],
    ['pwind',tt('Wind in 500 m','Wind at 500 m'),tt('Farbe nach Stärke, Wärmefluss aus dem Meer','Colour by strength, heat flux from the sea'),'polartief','#8fd3ff'],
@@ -213,11 +215,11 @@ const POL={id:'pol',t:tt('Polartief','Polar low'),km:KM,top:7,fib:[4.2,6.2],exr:
   {const p=G.sea.geometry.attributes.position,n=p.count;SB0=G.sb.slice();FN=new Float32Array(n);ICEV=new Uint8Array(n);
    for(let i=0;i<n;i++){const x=p.getX(i),z=p.getZ(i);ICEV[i]=iceF(x,z)>0||landAt(x,z)>0.55?1:0;FN[i]=vn((x*WX+z*WZ)*1.4+5,(x*PX+z*PZ)*6.5);}}
   /* cloud sites, each with its own random numbers */
-  ST.st=[];for(let n=-20,j=0;n<=20;n+=0.85,j++)for(let s=-17.5;s<=17.5;s+=0.3){const nn=n+0.12*Math.sin(s*0.45+n*3.1),x=s*WX+nn*PX,z=s*WZ+nn*PZ;
+  ST.st=[];for(let n=-20,j=0;n<=20;n+=0.85,j++)for(let s=-17.5;s<=17.5;s+=0.3){const nn=n+0.16*Math.sin(s*0.45+n*3.1)+0.07*Math.sin(s*1.3+n*1.7),x=s*WX+nn*PX,z=s*WZ+nn*PZ;
     if(Math.abs(x)>XW-0.1||Math.abs(z)>ZW-0.1)continue;const f=fetchAt(x,z);if(f<0.5||f>11.5||landAt(x,z)>0.3)continue;ST.st.push([x,z,f,rnd(),rnd(),rnd(),j,vn(s*0.6+j*3.7,j*1.3)]);}
   /* open cells: walls on the edges of a jittered honeycomb, 67 km from centre to centre: [x, z, fetch, along x, along z, length, r, r, r] */
   ST.ed=[];{const d=2.1,h=d*0.866,nx=Math.ceil(2*XW/d)+3,nz=Math.ceil(2*ZW/h)+3,C=[];
-   for(let k=0;k<nz;k++){C.push([]);for(let i=0;i<nx;i++)C[k].push([-XW-d+i*d+(k&1)*d/2+rr(-0.35,0.35),-ZW-h+k*h+rr(-0.3,0.3)]);}
+   for(let k=0;k<nz;k++){C.push([]);for(let i=0;i<nx;i++)C[k].push([-XW-d+i*d+(k&1)*d/2+rr(-0.55,0.55),-ZW-h+k*h+rr(-0.5,0.5)]);}
    const edge=(a,b)=>{if(!a||!b)return;const ex=(a[0]+b[0])/2,ez=(a[1]+b[1])/2,dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
      if(Math.abs(ex)>XW-0.3||Math.abs(ez)>ZW-0.3)return;const f=fetchAt(ex,ez);if(f<6.5||landAt(ex,ez)>0.35)return;ST.ed.push([ex,ez,f,-dz/l,dx/l,l*0.577,rnd(),rnd(),rnd()]);};
    for(let k=0;k<nz;k++)for(let i=0;i<nx;i++){const a=C[k][i],up=C[k+1];edge(a,C[k][i+1]);if(up){edge(a,up[i+(k&1)]);edge(a,up[i-1+(k&1)]);}}}

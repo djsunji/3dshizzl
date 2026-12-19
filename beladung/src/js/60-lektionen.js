@@ -79,7 +79,7 @@ const LESSONS = [
     set: { pre: 'typ', view: 'fuel', t: 0 },
     b: `<p>Press play: the aircraft flies, the tanks empty from the outside in, and the CG moves along a line on the envelope from TOM to LM.</p>
 <ul><li>In this aircraft the fuel sits ahead of the ZFM CG. Burning it moves the CG <b>aft</b>.</li><li>The CG must stay inside the envelope during the whole flight. That is why the load sheet checks <b>ZFM</b> (all fuel burned), <b>TOM</b> and <b>LM</b>.</li><li>Large aircraft with a trim tank in the tail pump fuel to move the CG on purpose.</li></ul>`,
-    acts: [['t:0', 'Take-off'], ['t:55', 'Mid-flight'], ['t:109', 'Landing'], ['tab:cg', 'Envelope']],
+    acts: [['t:0', 'Take-off'], ['t:81', 'Mid-flight'], ['t:158', 'Landing'], ['tab:cg', 'Envelope']],
     x: 'The CG moves as fuel is burned. ZFM is the mass and CG with no usable fuel: it is the end point of the fuel-burn line and must be inside the limits too.',
     q: { q: 'Why must the CG at the zero fuel mass be inside the limits, although the aircraft never lands without fuel?', a: ['It is the end point of the CG travel as fuel is burned', 'Because the MZFM is a structural limit', 'Because the trim is set for the ZFM', 'It is only required for ferry flights'], c: 0, why: 'As fuel burns, the CG moves from the TOM point towards the ZFM point. Checking the ZFM covers the worst case of this travel.' } },
   { g: 'Limits' },
@@ -94,7 +94,7 @@ const LESSONS = [
     set: { pre: 'nose', view: 'side' },
     b: `<p>The passengers sit in front and the forward hold is full. The CG is ahead of the forward limit.</p>
 <ul><li>The tail must push down harder to balance the aircraft: <b>more tail download</b>, so the wing must carry more. Higher <b>stall speed</b>, more <b>drag</b> and <b>fuel</b>.</li><li>The elevator may not have enough authority to <b>rotate</b> for take-off or to <b>flare</b> for landing. Stick forces are heavy.</li><li>The aircraft is very <b>stable</b>: it resists every change of attitude.</li></ul>`,
-    acts: [['view:tail', 'Tailplane'], ['tab:cg', 'Envelope'], ['move:10:0:3', 'Fix it: 10 pax to the back']],
+    acts: [['view:tail', 'Tailplane'], ['tab:cg', 'Envelope'], ['move:16:0:3', 'Fix it: 16 pax to the back']],
     x: 'Forward CG: more stable, higher stall speed, more induced and trim drag, higher fuel burn, heavier controls, difficult rotation and flare.',
     q: { q: 'What is an effect of a CG at the forward limit?', a: ['Higher stall speed', 'Lower stick forces', 'Reduced longitudinal stability', 'Lower fuel consumption'], c: 0, why: 'The larger tail download must be carried by the wing, which needs more lift: the stall speed rises.' } },
   { t: 'CG too far aft', s: 'Light, unstable, tail strike',

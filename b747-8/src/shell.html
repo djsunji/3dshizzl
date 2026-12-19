@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boeing 747-8 Lehrmodell 3D</title>
-<meta name="claude:search" content="Interaktives 3D-Lehrmodell der Boeing 747-8 Intercontinental mit vier GEnx-2B-Triebwerken auf dem Vorfeld, nach Boeing-Zeichnungen gebaut. Man dreht das Flugzeug, schneidet den Rumpf auf, blendet Hydraulik, Kraftstoff, Strom und Luft ein und schaut in Cockpit, Hauptdeck und Oberdeck. Ein Rundgang erklärt Buckel, Raked Wingtips, Krüger-Klappen und das 18-Rad-Fahrwerk. Auch: Jumbo-Jet-Modell, 747 cutaway.">
+<title>Boeing 747-8 teaching model 3D</title>
+<meta name="claude:search" content="Interactive 3D teaching model of the Boeing 747-8 Intercontinental with four GEnx-2B engines on the apron, built from Boeing drawings. Rotate the aircraft, cut open the fuselage, show hydraulics, fuel, electricity and air, and look into the cockpit, main deck and upper deck. A tour explains the hump, raked wingtips, Krueger flaps and the 18-wheel landing gear. Also: jumbo jet model, 747 cutaway.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
@@ -345,109 +345,109 @@ body[data-mode="sys"] .rpback { display: block; }
 </head>
 <body data-tab="teile" data-mode="model">
 <header id="head">
-  <div class="brand"><h1>747<span>-8</span></h1><p>Boeing 747-8 Intercontinental, Lehrmodell für die ATPL-Theorie</p></div>
-  <div class="seg" id="modes" role="group" aria-label="Modus"><button type="button" data-m="model" aria-pressed="true">Modell</button><button type="button" data-m="sys" aria-pressed="false">Rundgang</button></div>
-  <ul class="specs" aria-label="Kenndaten">
-    <li><b>76,25 m</b><span>Länge</span></li>
-    <li><b>68,40 m</b><span>Spannweite</span></li>
-    <li><b>19,4 m</b><span>Höhe</span></li>
-    <li><b>447,7 t</b><span>Höchstabflugmasse</span></li>
-    <li><b>ca. 410</b><span>Sitze, 3 Klassen</span></li>
-    <li><b>4 × GEnx-2B</b><span>je ca. 296 kN</span></li>
+  <div class="brand"><h1>747<span>-8</span></h1><p>Boeing 747-8 Intercontinental, teaching model for the ATPL theory</p></div>
+  <div class="seg" id="modes" role="group" aria-label="Modus"><button type="button" data-m="model" aria-pressed="true">Model</button><button type="button" data-m="sys" aria-pressed="false">Tour</button></div>
+  <ul class="specs" aria-label="Key data">
+    <li><b>76.25 m</b><span>Length</span></li>
+    <li><b>68.40 m</b><span>Wingspan</span></li>
+    <li><b>19.4 m</b><span>Height</span></li>
+    <li><b>447.7 t</b><span>Maximum take-off mass</span></li>
+    <li><b>approx. 410</b><span>seats, 3 classes</span></li>
+    <li><b>4 × GEnx-2B</b><span>approx. 296 kN each</span></li>
   </ul>
 </header>
 
-<aside id="side" aria-label="Auswahl">
+<aside id="side" aria-label="Selection">
   <div class="pane" id="mPane">
-    <div class="sec-h"><span>Ansichten</span></div>
+    <div class="sec-h"><span>Views</span></div>
     <div id="presets"></div>
     <div id="list"></div>
   </div>
   <div class="pane" id="sysPane">
-    <div class="sec-h"><span>Rundgang 747-8</span></div>
+    <div class="sec-h"><span>747-8 tour</span></div>
     <ul id="sysList"></ul>
   </div>
 </aside>
 
-<section id="stage" aria-label="3D-Ansicht des Flugzeugs">
+<section id="stage" aria-label="3D view of the aircraft">
   <canvas id="cv"></canvas>
   <div id="labels"></div>
-  <div id="load">Flugzeug wird aufgebaut</div>
-  <div id="err">Dieses Gerät kann die 3D-Ansicht nicht darstellen, weil WebGL fehlt oder abgeschaltet ist. In einem aktuellen Browser mit eingeschalteter Hardwarebeschleunigung funktioniert das Modell.</div>
-  <p id="hint">Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick auf ein Bauteil zeigt die Details, ein Doppelklick fährt heran.</p>
+  <div id="load">Building the aircraft</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. Click a part for its details, double-click to fly to it.</p>
   <div id="legend" aria-hidden="true"></div>
 </section>
 
 <section id="info" aria-live="polite" hidden></section>
 
-<div id="bar" role="toolbar" aria-label="Ansicht einstellen">
-  <div class="tool"><span>Rumpfschnitt</span><div>
-    <div class="seg" id="cutSeg"><button type="button" data-c="aus">Aus</button><button type="button" data-c="laengs">Längs</button><button type="button" data-c="oben">Hauptdeck</button><button type="button" data-c="ober">Oberdeck</button><button type="button" data-c="quer">Quer</button></div>
-    <input type="range" id="cutX" min="3" max="74" step="0.1" value="30" aria-label="Lage des Querschnitts" hidden>
+<div id="bar" role="toolbar" aria-label="Set the view">
+  <div class="tool"><span>Fuselage cut</span><div>
+    <div class="seg" id="cutSeg"><button type="button" data-c="aus">Off</button><button type="button" data-c="laengs">Lengthwise</button><button type="button" data-c="oben">Main deck</button><button type="button" data-c="ober">Upper deck</button><button type="button" data-c="quer">Cross</button></div>
+    <input type="range" id="cutX" min="3" max="74" step="0.1" value="30" aria-label="Position of the cross-section" hidden>
   </div></div>
-  <div class="tool"><span>Beschriftung</span><div>
-    <div class="seg" id="lblSeg"><button type="button" data-l="1">Ein</button><button type="button" data-l="0">Aus</button></div>
+  <div class="tool"><span>Labels</span><div>
+    <div class="seg" id="lblSeg"><button type="button" data-l="1">On</button><button type="button" data-l="0">Off</button></div>
   </div></div>
-  <div class="tool"><span>Vergleich A321neo</span><div>
-    <div class="seg" id="cmpSeg"><button type="button" data-k="1">Ein</button><button type="button" data-k="0">Aus</button></div>
+  <div class="tool"><span>Compared with the A321neo</span><div>
+    <div class="seg" id="cmpSeg"><button type="button" data-k="1">On</button><button type="button" data-k="0">Off</button></div>
   </div></div>
-  <div class="tool"><span>Kamera</span><div>
-    <div class="seg" id="camSeg"><button type="button" data-v="home">Schräg</button><button type="button" data-v="side">Seite</button><button type="button" data-v="top">Oben</button><button type="button" data-v="front">Vorn</button><button type="button" data-v="rear">Hinten</button><button type="button" data-v="cockpit">Cockpit</button><button type="button" data-v="pilot">Pilot</button><button type="button" data-v="cabin">Kabine</button><button type="button" data-v="upper">Oberdeck</button></div>
+  <div class="tool"><span>Camera</span><div>
+    <div class="seg" id="camSeg"><button type="button" data-v="home">Oblique</button><button type="button" data-v="side">Side</button><button type="button" data-v="top">Top</button><button type="button" data-v="front">Front</button><button type="button" data-v="rear">Rear</button><button type="button" data-v="cockpit">Cockpit</button><button type="button" data-v="pilot">Pilot</button><button type="button" data-v="cabin">Cabin</button><button type="button" data-v="upper">Upper deck</button></div>
   </div></div>
 </div>
 
 <aside id="insp">
-  <section id="ctl" aria-label="Bedienung">
-    <button type="button" class="btn rpback" id="rpBack">‹ Zurück zur Erklärung</button>
-    <div class="sec-h"><span>Flugphase</span></div>
-    <div class="grid-btn" id="phases"><button type="button" data-p="park">Parken</button><button type="button" data-p="taxi">Rollen</button><button type="button" data-p="to">Start</button><button type="button" data-p="cruise">Reise</button><button type="button" data-p="ldg">Landung</button><button type="button" data-p="roll">Ausrollen</button></div>
+  <section id="ctl" aria-label="Controls">
+    <button type="button" class="btn rpback" id="rpBack">‹ Back to the explanation</button>
+    <div class="sec-h"><span>Flight phase</span></div>
+    <div class="grid-btn" id="phases"><button type="button" data-p="park">Parked</button><button type="button" data-p="taxi">Roll</button><button type="button" data-p="to">Take-off</button><button type="button" data-p="cruise">Cruise</button><button type="button" data-p="ldg">Landing</button><button type="button" data-p="roll">Roll-out</button></div>
 
-    <div class="blk"><h3>Fahrwerk und Türen <output id="gearOut">ausgefahren</output></h3>
-      <div class="two"><button type="button" class="btn" id="gearBtn">Fahrwerk einfahren</button><button type="button" class="btn" id="doorBtn" aria-pressed="false">Türen öffnen</button></div>
+    <div class="blk"><h3>Landing gear and doors <output id="gearOut">ausgefahren</output></h3>
+      <div class="two"><button type="button" class="btn" id="gearBtn">Retract gear</button><button type="button" class="btn" id="doorBtn" aria-pressed="false">Open doors</button></div>
     </div>
 
-    <div class="blk"><h3>Klappenhebel <output id="flapOut">UP</output></h3>
+    <div class="blk"><h3>Flap lever <output id="flapOut">UP</output></h3>
       <div class="seg" id="flapSeg"><button type="button" data-f="0">UP</button><button type="button" data-f="1">1</button><button type="button" data-f="2">5</button><button type="button" data-f="3">10</button><button type="button" data-f="4">20</button><button type="button" data-f="5">25</button><button type="button" data-f="6">30</button></div>
     </div>
 
-    <div class="blk"><h3>Störklappen</h3>
-      <div class="sl"><label for="sbS">Speedbrake</label><input type="range" id="sbS" min="0" max="100" value="0"><output id="sbOut">0 %</output></div>
-      <button type="button" class="btn" id="gsBtn" aria-pressed="false" style="width:100%;margin-top:6px">Bodenspoiler ausfahren</button>
+    <div class="blk"><h3>Spoilers</h3>
+      <div class="sl"><label for="sbS">Speed brake</label><input type="range" id="sbS" min="0" max="100" value="0"><output id="sbOut">0 %</output></div>
+      <button type="button" class="btn" id="gsBtn" aria-pressed="false" style="width:100%;margin-top:6px">Extend ground spoilers</button>
     </div>
 
-    <div class="blk"><h3>Steuerhorn und Pedale <button type="button" class="tog" id="ctrNeutral" style="min-height:22px;padding:2px 7px">Neutral</button></h3>
-      <div class="sl"><label for="rollS">Rollen</label><input type="range" id="rollS" min="-100" max="100" value="0"><output id="rollOut">0</output></div>
-      <div class="sl"><label for="pitchS">Nicken</label><input type="range" id="pitchS" min="-100" max="100" value="0"><output id="pitchOut">0</output></div>
-      <div class="sl"><label for="yawS">Seitenruder</label><input type="range" id="yawS" min="-100" max="100" value="0"><output id="yawOut">0</output></div>
-      <div class="sl"><label for="thsS">Trimmflosse</label><input type="range" id="thsS" min="-20" max="120" value="20"><output id="thsOut">2,0</output></div>
+    <div class="blk"><h3>Control column and pedals <button type="button" class="tog" id="ctrNeutral" style="min-height:22px;padding:2px 7px">Neutral</button></h3>
+      <div class="sl"><label for="rollS">Roll</label><input type="range" id="rollS" min="-100" max="100" value="0"><output id="rollOut">0</output></div>
+      <div class="sl"><label for="pitchS">Pitch</label><input type="range" id="pitchS" min="-100" max="100" value="0"><output id="pitchOut">0</output></div>
+      <div class="sl"><label for="yawS">Rudder</label><input type="range" id="yawS" min="-100" max="100" value="0"><output id="yawOut">0</output></div>
+      <div class="sl"><label for="thsS">Stabilizer</label><input type="range" id="thsS" min="-20" max="120" value="20"><output id="thsOut">2.0</output></div>
     </div>
 
-    <div class="blk"><h3>Triebwerke GEnx-2B <output id="n1Out">N1 0 | 0 | 0 | 0 %</output></h3>
-      <div class="grid-btn five" id="engBtns"><button type="button" data-e="0" aria-pressed="false">ENG 1</button><button type="button" data-e="1" aria-pressed="false">ENG 2</button><button type="button" data-e="2" aria-pressed="false">ENG 3</button><button type="button" data-e="3" aria-pressed="false">ENG 4</button><button type="button" id="revBtn" aria-pressed="false">Umkehr</button></div>
-      <div class="sl" style="margin-top:8px"><label for="thrS">Schubhebel</label><input type="range" id="thrS" min="0" max="100" value="0"><output id="thrOut">IDLE</output></div>
+    <div class="blk"><h3>GEnx-2B engines <output id="n1Out">N1 0 | 0 | 0 | 0 %</output></h3>
+      <div class="grid-btn five" id="engBtns"><button type="button" data-e="0" aria-pressed="false">ENG 1</button><button type="button" data-e="1" aria-pressed="false">ENG 2</button><button type="button" data-e="2" aria-pressed="false">ENG 3</button><button type="button" data-e="3" aria-pressed="false">ENG 4</button><button type="button" id="revBtn" aria-pressed="false">Reverse</button></div>
+      <div class="sl" style="margin-top:8px"><label for="thrS">Thrust levers</label><input type="range" id="thrS" min="0" max="100" value="0"><output id="thrOut">IDLE</output></div>
     </div>
 
-    <div class="blk"><h3>Systeme <output id="sysOut">Batterie</output></h3>
-      <div class="grid-btn" id="sysBtns"><button type="button" data-s="apu" aria-pressed="false">APU</button><button type="button" data-s="ext" aria-pressed="false">Bodenstrom</button><button type="button" data-s="dem" aria-pressed="false">Bedarfspumpen</button><button type="button" data-s="ai" aria-pressed="false">Enteisung</button></div>
+    <div class="blk"><h3>Systems <output id="sysOut">Batterie</output></h3>
+      <div class="grid-btn" id="sysBtns"><button type="button" data-s="apu" aria-pressed="false">APU</button><button type="button" data-s="ext" aria-pressed="false">External power</button><button type="button" data-s="dem" aria-pressed="false">Demand pumps</button><button type="button" data-s="ai" aria-pressed="false">Anti-ice</button></div>
       <div class="hyd" id="hydOut"></div>
-      <div class="sl" style="margin-top:6px"><label for="fuelS">Kraftstoff</label><input type="range" id="fuelS" min="0" max="100" value="60"><output id="fuelOut">60 %</output></div>
+      <div class="sl" style="margin-top:6px"><label for="fuelS">Fuel</label><input type="range" id="fuelS" min="0" max="100" value="60"><output id="fuelOut">60 %</output></div>
     </div>
 
-    <div class="blk"><h3>Aussenbeleuchtung</h3>
-      <button type="button" class="btn" id="lightBtn" aria-pressed="false" style="width:100%">Licht ein</button>
+    <div class="blk"><h3>Exterior lighting</h3>
+      <button type="button" class="btn" id="lightBtn" aria-pressed="false" style="width:100%">Lights on</button>
       <div class="stat" id="stat"></div>
-      <p class="fine">Lehrmodell nach den Zeichnungen und Massen aus dem Boeing-Flughafenhandbuch der 747-8 (D6-58326-3, Rev. E). Formen im Detail, Bewegungen und Systemlogik sind vereinfacht. Die farbigen Streifen in den Leitungen zeigen, wo gerade Kraftstoff, Hydrauliköl, Strom oder Luft fliesst.</p>
+      <p class="fine">Teaching model built from the drawings and dimensions in Boeing's airport planning manual for the 747-8 (D6-58326-3, Rev. E). Detailed shapes, movements and system logic are simplified. The coloured stripes in the lines show where fuel, hydraulic fluid, electricity or air is flowing.</p>
     </div>
   </section>
 
   <section id="doc" aria-live="polite"></section>
 </aside>
 
-<nav id="tabs" aria-label="Bereiche">
-  <button type="button" data-tab="teile" aria-selected="true">Teile</button>
+<nav id="tabs" aria-label="Areas">
+  <button type="button" data-tab="teile" aria-selected="true">Parts</button>
   <button type="button" data-tab="info" aria-selected="false">Info</button>
-  <button type="button" data-tab="bed" aria-selected="false">Bedienung</button>
-  <button type="button" data-tab="ansicht" aria-selected="false">Ansicht</button>
+  <button type="button" data-tab="bed" aria-selected="false">Controls</button>
+  <button type="button" data-tab="ansicht" aria-selected="false">View</button>
 </nav>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

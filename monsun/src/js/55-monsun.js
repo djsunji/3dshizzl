@@ -152,14 +152,16 @@ const gH=(x,z)=>{const fi=clamp((x+XW)/(2*XW)*NXg,0,NXg-0.001),fk=clamp((z+ZW)/(
 const frac=v=>v-Math.floor(v);
 /* a cluster site grows, matures and decays once per period (q[11] days) and drifts meanwhile */
 const life=(q,t)=>{const u=frac(t/q[11]+q[1]);return [Math.pow(Math.sin(Math.PI*u),1.2),u];};
-const tower=(x,z,b0,top,r,lean)=>{const n=Math.max(2,Math.round((top-b0)/1.3));
-  for(let i=0;i<=n;i++){const k=i/n,y=b0+0.4+(top-b0-1)*k,rk=r*(1.2-0.45*k)*(0.85+0.3*hsh(x*7.1+i,z*5.3));PK.add(x+lean*k*k,y,z+0.25*lean*k*k,rk,0.9,rk,0.6+0.4*k,0);}
-  PK.add(x+lean,top-0.3,z+0.25*lean,r*0.85,0.95,r*0.85,1,0);};
+/* a broad tower: overlapping puffs (no gaps between them, else it reads as a string of beads) and a wider, cauliflower top */
+const tower=(x,z,b0,top,r,lean)=>{const n=Math.max(2,Math.round((top-b0)/1.05));
+  for(let i=0;i<=n;i++){const k=i/n,y=b0+0.4+(top-b0-1)*k,rk=r*(1.25-0.3*k)*(0.85+0.3*hsh(x*7.1+i,z*5.3));PK.add(x+lean*k*k,y,z+0.25*lean*k*k,rk,0.95,rk*(0.9+0.2*hsh(z*3.1+i,x)),0.6+0.4*k,i*1.3);}
+  const a=hsh(x*2.3,z*4.1)*TAU;PK.add(x+lean,top-0.35,z+0.25*lean,r*1.15,0.95,r*1.15,1,0);
+  for(let j=0;j<3;j++){const b=a+j*2.1;PK.add(x+lean+Math.cos(b)*r*0.7,top-0.9,z+0.25*lean+Math.sin(b)*r*0.7,r*0.8,0.85,r*0.8,0.95,0);}};
 /* a flat cloud (anvil, cirrus shield, altostratus, stratocumulus): one puff in the middle and a ring around it */
 const sheet=(P,x,z,y,R,th,sh,n)=>{P.add(x,y,z,R*0.6,th,R*0.6,sh,0);n=n||(R>0.6?7:5);const a0=hsh(x*3.3,z*2.7)*TAU;
   for(let j=0;j<n;j++){const a=a0+j/n*TAU;P.add(x+Math.cos(a)*R*0.58,y-0.12*th,z+Math.sin(a)*R*0.58,R*0.48,th*0.85,R*0.48,sh,a);}};
 const cluster=(q,x,z,R,top,up,ux,uz)=>{
-  const b0=Math.max(0,gH(x,z))+0.6,nc=1+Math.floor(q[3]*Math.min(3.99,R*5)),rc=clamp(0.13+0.15*R,0.13,0.28);
+  const b0=Math.max(0,gH(x,z))+0.6,nc=1+Math.floor(q[3]*Math.min(3.99,R*5)),rc=clamp(0.2+0.18*R,0.2,0.36);
   for(let c=0;c<nc;c++){const a=TAU*hsh(q[4]*91+c,q[5]*17),r=R*0.5*Math.sqrt(hsh(q[5]*31+c,q[4]*7));
     tower(x+Math.cos(a)*r,z+Math.sin(a)*r,b0,top*(0.8+0.2*hsh(q[3]*13+c,q[6]*5)),rc,ux*0.3);}
   if(R>0.4)sheet(PL,x+ux*R*0.25,z+uz*R*0.25,Math.min(top-3.5,6),R*0.85,1.4,0.78);
@@ -198,8 +200,8 @@ const clouds=s=>{
   for(const q of ST.wg){const g=smooth(q[7]-3,q[7]+5,t)*(1-smooth(q[8]-8,q[8]+6,t));if(g<=0.02)continue;
     const [e]=life(q,t),f=g*(0.45+0.55*s.m)*(1-0.45*s.brk)*(0.6+0.4*e);if(f<0.12+0.3*q[6])continue;
     const la=q[2],cr=wgLon(la),z=mz(la),top=lerp(4.5,8.2,f)*(0.85+0.3*q[3]),xs=mx(cr-0.22);
-    tower(xs,z,Math.max(0.2,gH(xs,z))+0.3,top,0.17,0);
-    if(q[4]<0.7)tower(mx(cr-0.7-0.4*q[5]),z+0.1,0.6,top*0.85,0.15,0);
+    tower(xs,z,Math.max(0.2,gH(xs,z))+0.3,top,0.22,0);
+    if(q[4]<0.7)tower(mx(cr-0.7-0.4*q[5]),z+0.1,0.6,top*0.85,0.2,0);
     sheet(PL,mx(cr-0.9),z,1.8+0.8*q[5],0.45+0.2*f,0.9,0.85,5);
     if(q[5]<0.4*f)sheet(PA,mx(cr-1.3),z+0.1,top+0.6,0.4,0.6,1,5);}
   /* monsoon depression: heaviest rain south-west of the centre; onset vortex over the south-east Arabian Sea */
@@ -221,7 +223,7 @@ const clouds=s=>{
 };
 
 /* ---------- ground: vegetation follows the rain ---------- */
-const C_DRY=hexA('#b8a06a'),C_GRN=hexA('#4b8a3c'),C_DES=hexA('#d2b483'),C_TIB=hexA('#9a8e76'),C_TIBG=hexA('#80915f'),C_ROCK=hexA('#857b6d'),C_SNOW=hexA('#eef2f6'),cc=[0,0,0];
+const C_DRY=hexA('#b19c70'),C_GRN=hexA('#55803f'),C_DES=hexA('#cdb48b'),C_TIB=hexA('#9a8e76'),C_TIBG=hexA('#80915f'),C_ROCK=hexA('#857b6d'),C_SNOW=hexA('#eef2f6'),cc=[0,0,0];
 const recolour=()=>{const t=S.t,B=G.lb;
   for(let i=0;i<VI.n;i++){const o=i*3;if(VI.h[i]<=0){continue;}
     const h=VI.h[i],ar=VI.ar[i],g=Math.max(VI.wb[i],clamp(smooth(VI.on[i],VI.on[i]+22,t)*(1-0.65*smooth(VI.wd[i]+12,VI.wd[i]+80,t)),0,1))*(1-0.85*ar);
@@ -232,7 +234,7 @@ const recolour=()=>{const t=S.t,B=G.lb;
   reshade(G.land,B);};
 
 const st=(t,de,en,dde,den)=>({t,h:EN?en:de,d:EN?den:dde});
-const MON={id:'mon',t:tt('Monsun','Monsoon'),km:KM,top:18,fib:[11,14.5],exr:[0.08,0.8],ex:0.15,v0:'mon',keep:['mgr'],flash:[0,0,0,0],
+const MON={id:'mon',wave:[1.6,0.45],sky:['#2f5f93','#7fa9c9','#e6e3d2'],t:tt('Monsun','Monsoon'),km:KM,top:18,fib:[11,14.5],exr:[0.08,0.8],ex:0.15,v0:'mon',keep:['mgr'],flash:[0,0,0,0],
  layers:[[tt('Monsun','Monsoon'),[['mcl',tt('Wolken und Regen','Clouds and rain'),tt('Monsuntrog, Steigungsregen, Monsuntief','Monsoon trough, orographic rain, depressions'),'monsun','#e4e9ee',true,true],
    ['mwind',tt('Strömung in 1500 m (850 hPa)','Flow at 1500 m (850 hPa)'),tt('Südwestmonsun, Somali-Jet, Nordostmonsun','South-west monsoon, Somali jet, north-east monsoon'),'monsun','#ffd23f'],
    ['mjet',tt('Jets in der Höhe','Upper-level jets'),tt('Tropischer Ostjet, Subtropenjet, Tibet-Hoch','Tropical easterly jet, subtropical jet, Tibetan high'),'monsun','#ff9f1c'],
@@ -301,7 +303,7 @@ const MON={id:'mon',t:tt('Monsun','Monsoon'),km:KM,top:18,fib:[11,14.5],exr:[0.0
   ST.cu=[];{const nx=44,nz=30;for(let i=0;i<nx;i++)for(let k=0;k<nz;k++){if(rnd()<0.45)continue;const x=-XW+(i+rr(0.1,0.9))*2*XW/nx,z=-ZW+(k+rr(0.1,0.9))*2*ZW/nz,lo=lonOf(x),la=latOf(z),land=landAt(x,z)>0.5;
     const q=q7(x,z,land?1:0,idw(ONK,lo,la),idw(WDK,lo,la));q[10]=arid(lo,la);q[11]=wetB(lo,la);q[12]=land?Math.max(0,relief(lo,la)):0;ST.cu.push(q);}}
   const g=L.mcl.g;
-  PK=pool(3600,g,'monsun',[1,0],1);PA=pool(1800,g,'monsun',[0.35,0,0,0.8],1);PL=pool(1100,g,'monsun',[0.6,0],1);PC=pool(800,g,'monsun',[0.8,0,0,0.38],1);PF=pool(100,g,'monsun',[0.15,0],0.9);
+  PK=pool(5600,g,'monsun',[1,0],1);PA=pool(1800,g,'monsun',[0.35,0,0,0.8],1);PL=pool(1100,g,'monsun',[0.6,0],1);PC=pool(800,g,'monsun',[0.8,0,0,0.38],1);PF=pool(100,g,'monsun',[0.15,0],0.9);
   /* dust and haze: translucent layers over the deserts */
   [[69,26.5,9,2.6],[64,24,7,2],[72.5,27.5,6,2.2],[52,24,10,2]].forEach(([lo,la,w,hgt],i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,12),mBasic('#c99a5e',0.2,{depthWrite:false}));
     m.scale.set(w*CX*0.6,hgt,w*CZ*0.45);m.position.set(mx(lo),0,mz(la));m.userData.k=i===3?0.7:1;g.add(m);dust.push(m);});

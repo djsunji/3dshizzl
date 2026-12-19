@@ -98,7 +98,7 @@ const LESSONS = [
     set: { mode: 'shock', sM: 0.84, aoa: 4.3, foil: 'conv', view: 'wing', press: false },
     b: `<p>The pressure jumps up across the shock. For the slow air in the boundary layer this is a severe adverse pressure gradient.</p>
 <ul><li>A strong shock (here from about M 1.3 ahead of it) makes the boundary layer <b>separate behind it</b>: red particles, turbulent wake.</li><li>The unsteady wake shakes the airframe: <b>high-speed (Mach) buffet</b>.</li><li>The lift coefficient drops: <b>shock stall</b>.</li><li>The oscillating shock can also cause <b>control buzz</b> on an aileron or elevator.</li></ul>`,
-    acts: [['sM:0.78', 'Weak shock'], ['sM:0.84', 'Separated'], ['vg:1', 'Add vortex generators'], ['vg:0', 'Remove them']],
+    acts: [['sM:0.74', 'Weak shock'], ['sM:0.84', 'Separated'], ['vg:1', 'Add vortex generators'], ['vg:0', 'Remove them']],
     x: 'Shock-induced separation causes high-speed buffet and shock stall (CL falls). Vortex generators do not raise Mcrit; they re-energise the boundary layer so it survives the shock.',
     q: { q: 'What do vortex generators on the upper surface of a transonic wing do?', a: ['They delay shock-induced separation', 'They raise the critical Mach number', 'They prevent the shock wave from forming', 'They move the shock wave forward'], c: 0, why: 'They mix fast outer air into the boundary layer. The shock still forms, but the boundary layer can withstand the pressure jump: less buffet, controls stay effective.' } },
   { t: 'Mach tuck and the Mach trimmer', s: 'The nose wants to go down',
@@ -112,9 +112,9 @@ const LESSONS = [
   { g: 'Raising the critical Mach number' },
   { t: 'Sweepback', s: 'Only M · cos Λ counts',
     set: { mode: 'sweep', wM: 0.78, lam: 30, lowspd: false, view: 'all' },
-    b: `<p>Two aircraft with the same wing section fly at the same Mach number. Only the swept wing is free of shocks.</p>
-<ul><li>The pressure on a swept wing depends mainly on the velocity component <b>perpendicular to the quarter-chord line</b>: M · cos Λ (red arrow). The part along the wing (green) does not change the pressures.</li><li>M 0.78 with 30° of sweep: the wing "feels" only M 0.68.</li><li>Simple theory: Mcrit (swept) = Mcrit (straight) ÷ cos Λ. Real wings gain somewhat less.</li><li>Seen another way: the chord along the airflow becomes longer, the thickness stays the same, so the effective <b>thickness-to-chord ratio falls</b> (12 % becomes about 10.4 % at 30°).</li></ul>`,
-    acts: [['lam:0', 'No sweep'], ['lam:30', '30°'], ['lam:40', '40°'], ['view:above', 'From above']],
+    b: `<p>Left the Dash 8-400 with a straight wing, right the A321neo with a swept wing. In the model both have the same wing section and fly at the same Mach number. Only the swept wing is free of shocks.</p>
+<ul><li>The pressure on a swept wing depends mainly on the velocity component <b>perpendicular to the quarter-chord line</b>: M · cos Λ (red arrow). The part along the wing (green) does not change the pressures.</li><li>M 0.78 with 30° of sweep: the wing "feels" only M 0.68.</li><li>Simple theory: Mcrit (swept) = Mcrit (straight) ÷ cos Λ. Real wings gain somewhat less.</li><li>Seen another way: the chord along the airflow becomes longer, the thickness stays the same, so the effective <b>thickness-to-chord ratio falls</b> (12 % becomes about 10.4 % at 30°).</li><li>Turboprops such as the Dash 8-400 cruise at about M 0.6, below the critical Mach number of their wing. They need no sweep and keep the better low-speed handling of the straight wing.</li></ul>`,
+    acts: [['lam:0', 'No sweep'], ['lam:30', '30°'], ['lam:40', '40°'], ['wM:0.6', 'M 0.60 (turboprop cruise)'], ['wM:0.78', 'M 0.78'], ['view:above', 'From above']],
     x: 'Swept wing: effective Mach = M · cos Λ. Mcrit rises to Mcrit / cos Λ (simple theory). Sweep delays the drag rise and lowers the peak drag coefficient.',
     q: { q: 'A wing section has Mcrit 0.70 when unswept. What is the Mcrit with 30° of sweep, according to simple sweep theory?', a: ['About 0.81', 'About 0.61', 'About 0.70', 'About 0.87'], c: 0, why: 'Mcrit swept = Mcrit straight ÷ cos Λ = 0.70 ÷ 0.866 ≈ 0.81.' } },
   { t: 'The price of sweep at low speed', s: 'Spanwise flow, tip stall, pitch-up',
@@ -159,7 +159,7 @@ const LESSONS = [
     set: { mode: 'buffet', bM: 0.78, bft: 39000, mass: 62, bank: 0, cg: 25, view: 'all' },
     b: `<p>Operators keep a margin of <b>0.3 g</b> to buffet onset: enough for a moderate gust or a level turn at about 40° bank (n = 1 ÷ cos 40° ≈ 1.3). The dotted curve is the 1.3 g boundary.</p>
 <ul><li>The <b>1.3 g buffet margin altitude</b> is the highest level at which 1.3 g is available. It rises as fuel is burnt.</li><li><b>MMO</b> (here 0.82) is set below the Mach number of buffet in 1 g flight, to leave a margin for gusts and upsets. Beyond it: light buffet first, growing heavier, possibly Mach tuck.</li><li>VMO protects the structure lower down (flutter, loads); MMO protects against compressibility effects high up.</li></ul>`,
-    acts: [['bank:40', 'Bank 40° (1.3 g)'], ['bank:0', 'Wings level'], ['bft:39000', 'FL 390'], ['bft:35000', 'FL 350']],
+    acts: [['bank:40', 'Bank 40° (1.3 g)'], ['bank:0', 'Wings level'], ['bft:35000', 'FL 350'], ['bft:39000', 'FL 390']],
     x: '1.3 g buffet margin: 0.3 g to buffet onset, covers a 40° bank turn or a moderate gust. MMO lies below the 1 g Mach buffet; above it compressibility effects.',
     q: { q: 'An aircraft must have a 1.3 g buffet margin. Which bank angle in a level turn uses up this margin?', a: ['About 40°', 'About 30°', 'About 50°', 'About 60°'], c: 0, why: 'In a level turn n = 1 / cos φ. 1 / cos 40° ≈ 1.31.' } },
 ];
@@ -180,6 +180,7 @@ function setupLesson(k) {
   if (s.mode === 'shock') { S.press = true; S.vg = false; S.trim = true; }
   if (s.mode === 'sweep') S.lowspd = false;
   if (s.mode === 'buffet') S.gust = -1;
+  if (s.mode === 'mach' && s.dT === undefined) S.dT = 0;   // ISA, wenn die Lektion nichts anderes sagt (sonst blieb ISA +15 aus Lektion 2 stehen)
   for (const n of LES_KEYS) if (s[n] !== undefined) S[n] = s[n];
   setMode(s.mode, s.view || 'all');
   if (s.tab) Rahmen.show(s.tab);

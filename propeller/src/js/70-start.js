@@ -100,7 +100,7 @@ function hudHtml() {
       row('N<sub>g</sub> (gas gen.)', Math.round(r.ng * 100) + ' %', 0, 1) + row('N<sub>p</sub> (propeller)', Math.round(r.np * 100) + ' %', 0, 1) + row('Torque', Math.round(r.tq * 100) + ' %', 0, 1) + row('Airspeed', fmt(r.kt) + ' kt', 0, 1);
   }
   if (S.mode === 'fx' && fxLast) {
-    const s = fxLast.s, P = fxLast, tot = (FXON.torque ? P.torque * 0.5 : 0) + (FXON.slip ? P.slip : 0) + (FXON.pf ? P.pf : 0) + (FXON.gyro ? P.gyro : 0);
+    const s = fxLast.s, P = fxLast, tot = fxTot;   // wie im Bild: nur die eingeschalteten Effekte (in den Lektionen oft nur einer)
     return row('Airspeed', fmt(s.kt) + ' kt') + row('Phase', s.air ? 'Climb' : s.rot > 0.02 ? 'Rotation' : 'Take-off run', 0, 1) + row('Angle of attack', Math.round(s.aoa) + '°', 0, 1) + row('Yaw', Math.abs(tot) < 0.05 ? 'none' : tot > 0 ? 'to the left' : 'to the right', Math.abs(tot) > 0.05) + row('Rudder needed', Math.abs(tot) < 0.05 ? '—' : tot > 0 ? 'right' : 'left');
   }
   return '';
@@ -261,7 +261,7 @@ function updCall() {
   let c = null;
   if (S.mode === 'gov' && govLast) { const st = govState(govLast); if (st.bad) c = { k: govLast.oil < 0.5 || govLast.rpm > 2750 ? 'red' : 'amber', s: 'Governor', b: st.n === 'overspeed' ? 'Overspeed: flyweights out, blades coarser' : st.n === 'underspeed' ? 'Underspeed: flyweights in, blades finer' : st.n === 'no oil' ? (S.hub === 'twin' ? 'No oil: blades turn to feather' : 'No oil: blades go to fine pitch') : 'Feathering: oil out, spring turns the blades' }; else if (st.n === 'fine pitch stop') c = { k: 'blue', s: 'Governor', b: 'Fine pitch stop: rpm below the selection' }; }
   if (S.mode === 'tp' && tpLast) { const m = tpLast.mode; if (tpLast.auto && tpLast.b < TP.feather - 1) c = { k: 'red', s: 'Autofeather', b: 'Propeller feathering' }; else if (m === 'reverse') c = { k: 'red', s: 'Beta range', b: 'Reverse: negative blade angle' }; else if (m === 'beta') c = { k: 'amber', s: 'Beta range', b: 'Power lever sets the blade angle' }; }
-  if (S.mode === 'fx' && fxLast) { const s = fxLast.s; if (s.rot > 0.02 && s.rot < 0.98 && FXON.gyro) c = { k: 'green', s: 'Rotation', b: S.dir === 'cw' ? 'Nose up: precession yaws right' : 'Nose up: precession yaws left' }; }
+  if (S.mode === 'fx' && fxLast) { const s = fxLast.s; if (s.rot > 0.02 && s.rot < 0.98 && fxOn('gyro')) c = { k: 'green', s: 'Rotation', b: S.dir === 'cw' ? 'Nose up: precession yaws right' : 'Nose up: precession yaws left' }; }
   const key = c ? c.k + c.b : '';
   if (callEl._k === key) return; callEl._k = key;
   callEl.className = c ? 'on ' + c.k : ''; callEl.innerHTML = c ? `<small>${c.s}</small><b>${c.b}</b>` : '';

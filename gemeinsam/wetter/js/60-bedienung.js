@@ -264,6 +264,7 @@ function frame(now){
   const raw=now-last,dt=clamp(raw/1000,0,0.05);last=now;
   if(fl)stepFly(now);
   controls.update();
+  if(anim)WAT.t.value=(WAT.t.value+dt)%1e4;
   tlFrame(dt);const SC=SCE[SCN];if(SC.frame)SC.frame(dt,now);
   if(anim){for(const s of SYS){const Ls=L[s.layer];if(Ls.on&&(Ls.s===SCN||Ls.s==='*'))s.update(dt);}}
   if(hoverXY&&!fl&&now-hoverAt>120){hoverAt=now;doHover();}

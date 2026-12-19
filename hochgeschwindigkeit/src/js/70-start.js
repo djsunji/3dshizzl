@@ -71,7 +71,7 @@ function camPose(id) {
   if (S.mode === 'sweep') {
     if (id === 'above') return far(V(-1, 0, 0), V(-1.6, 80, 0));
     if (id === 'front') return far(V(0, 0.3, 0), V(54, 7, 0));
-    return far(V(-1, -0.5, 1.5), V(-1, -0.5, 1.5).add(V(-40, 32, 26).multiplyScalar(phone() ? 1.08 : 1)));
+    return far(V(-2, -0.5, 0), V(-2, -0.5, 0).add(V(-37, 37, -2).multiplyScalar(phone() ? 1.08 : 1)));
   }
   // Buffet-Tafel
   const ac = V(DX(S.bM), DY(S.bft / 100), 14);
@@ -328,6 +328,7 @@ function tick(now) {
     if (S.mode === 'shock' && SECN) setLabel(lblCp, 'Centre of pressure', Math.round(SECN.xcp * 100) + ' % of the chord');
   }
   drawPanels(now);
+  if (A321 && A321.fanSeen && A321.fanSeen()) dirty = true;   // Fans drehen: weiter zeichnen, solange sie im Bild zu sehen sind
   if (dirty) { renderer.render(scene, camera); updLabels(); dirty = false; }
   updCall();
   const hint = $('#hint'); if (callEl.classList.contains('on')) hint.classList.add('gone');
