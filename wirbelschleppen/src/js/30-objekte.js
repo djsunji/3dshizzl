@@ -1,35 +1,21 @@
-// Flugzeuge: Dejans A321neo (Fans drehen, Klappen, Fahrwerk, Spoiler), Dejans Cessna 172 und ein schwerer Zweistrahler
-// (Grossraumflugzeug, hier aus einfachen Formen gebaut). Zwei Plätze: A erzeugt die Wirbel (oder fliegt durch den
+// Flugzeuge: Dejans A321neo (Fans drehen, Klappen, Fahrwerk, Spoiler), Dejans Cessna 172 und Dejans Boeing 777-9
+// (mit ATPLReady-Bemalung). Zwei Plätze: A erzeugt die Wirbel (oder fliegt durch den
 // Microburst), B folgt. Jeder Platz baut sein Modell erst, wenn es gebraucht wird.
 // Drehpunkt jedes Modells: am Boden unter dem Hauptfahrwerk, Nase nach +x.
 
 /* ---------- Boeing 777-9 (Kategorie Heavy, RECAT B) ---------- */
-// Das Flugzeug kommt aus dem EDTO-Modell (makeB777, beim Bauen übernommen und zur 777-9 umgebaut, Ursprung dort etwa im
-// Schwerpunkt, Nase bei x = 35,4). Hier kommt es auf den Drehpunkt unter dem Hauptfahrwerk und bekommt ein Fahrwerk: zwei Hauptfahrwerke mit je
-// sechs Rädern (Spur 11 m), Bugfahrwerk 32,3 m weiter vorn. Rumpfmitte 6,45 m über dem Boden (GE90 knapp 0,8 m frei).
+// Dejans 777-9 aus b777-9/ mit ATPLReady-Bemalung und GE9X (beim Bauen ausgeschnitten, window.makeB7779; Farben für die
+// sRGB-Bühne rechnet der Auszug selbst um). B.ROOT: Nase nach +x, Radomspitze bei x = 0, Rumpfmitte bei y = 0. Das echte
+// Fahrwerk fährt ein und aus (poseGear); Hauptfahrwerk 38,22 m hinter der Nase, Räder ausgefahren 5,68 m unter der Rumpfmitte.
+// Hier kommt der Drehpunkt unter das Hauptfahrwerk. Die Fans drehen von selbst (Auszug), solange das Flugzeug zu sehen ist.
 function makeHeavy() {
-  const B = makeB777(), o = new T.Group(), Y = 6.45;
-  B.root.position.set(3, Y, 0); o.add(B.root);
-  // Farben wie gemeint: die Bühne gibt sRGB aus, also Farben nach linear und Bilder als sRGB (wie die A321neo mit srgb)
-  const done = new Set();
-  B.root.traverse(c => { if (c.isSprite) { c.visible = false; return; } if (!c.isMesh) return; c.castShadow = true;
-    const m = c.material; if (done.has(m)) return; done.add(m); m.color.convertSRGBToLinear();
-    if (m.map) { m.map.encoding = T.sRGBEncoding; m.map.needsUpdate = true; } if (m.isMeshStandardMaterial) m.envMapIntensity = 0.5; });
-  const gry = mS(0xb9c2cc, { roughness: 0.45, metalness: 0.4 }), tyre = mS(0x1f242b, { roughness: 0.8 });
-  const gear = new T.Group(); o.add(gear);
-  const leg = (x, z, y0, y1, r) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, y1 - y0, 12), gry); m.position.set(x, (y0 + y1) / 2, z); gear.add(m); };
-  const wheel = (x, z, r, w) => { const m = new T.Mesh(new T.CylinderGeometry(r, r, w, 20), tyre); m.rotation.x = Math.PI / 2; m.position.set(x, r, z); gear.add(m);
-    const hub = new T.Mesh(new T.CylinderGeometry(r * 0.5, r * 0.5, w + 0.04, 14), gry); hub.rotation.x = Math.PI / 2; hub.position.copy(m.position); gear.add(hub); };
-  for (const sd of [-1, 1]) {
-    const z = sd * 5.5;
-    leg(0, z, 1.0, 5.3, 0.26);
-    const bog = new T.Mesh(new T.BoxGeometry(3.6, 0.3, 0.3), gry); bog.position.set(0, 0.72, z); gear.add(bog);
-    for (const dx of [-1.47, 0, 1.47]) for (const dz of [-0.72, 0.72]) wheel(dx, z + dz, 0.66, 0.5);
-    const br = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 3.4, 8), gry); br.position.set(0, 3.6, z - sd * 1.4); br.rotation.x = sd * 0.5; gear.add(br);
-  }
-  leg(32.3, 0, 0.6, 3.6, 0.17);
-  for (const dz of [-0.38, 0.38]) wheel(32.3, dz, 0.6, 0.36);
-  o.userData.gear = gear; o.userData.B = B;
+  const B = window.makeB7779(T, renderer), o = new T.Group();
+  B.ROOT.position.set(38.22, 5.318 + 0.00955 * 38.22, 0); o.add(B.ROOT);
+  B.ROOT.traverse(c => { if (c.isSprite) { c.visible = false; return; } if (c.isMesh) c.castShadow = true; });
+  let gk = -1;
+  o.userData.gear = k => { k = k > 0.4 ? 1 : 0; if (k !== gk && B.poseGear) { gk = k; B.poseGear(k); } };
+  o.userData.gear(1);
+  o.userData.B = B;
   return o;
 }
 
@@ -108,7 +94,7 @@ function poseSlot(sl, p, show) {
   sl.craft.rotation.set((p.bank || 0) * DEG, -(p.yaw || 0), (p.th || 0) * DEG);
   const m = sl.models[sl.type];
   if (m.kind === 'e195') { setCfgE(m.E, p.gear === undefined ? 1 : p.gear, (p.flap === undefined ? 1 : p.flap) * (m.E.FLAPS.length - 1), p.spd || 0); }
-  else if (m.kind === 'heavy') m.root.userData.gear.visible = (p.gear === undefined ? 1 : p.gear) > 0.4;
+  else if (m.kind === 'heavy') m.root.userData.gear(p.gear === undefined ? 1 : p.gear);
   sl.blob.position.set(p.x - 2, 0.12, p.z || 0);                // Piste und Anflug liegen auf 0
   sl.blob.material.opacity = clamp(1 - p.h / 60, 0, 1);
   sl.blob.visible = sl.blob.material.opacity > 0.02;
@@ -140,6 +126,5 @@ function spinSlots(dt) {
   for (const sl of [SA, SB]) { if (!sl.on) continue; const m = sl.models[sl.type];
     if (m.lights) { m.lights.strobe.visible = ms < 60 || (ms > 150 && ms < 200); m.lights.beacon.visible = (ms + (sl === SB ? 500 : 0)) % 1200 > 950; }
     if (m.kind === 'e195') { m.E.fanA += dt * 38; for (const f of m.E.fans) f.set(m.E.fanA); }
-    if (m.kind === 'heavy') m.root.userData.B.spin(dt);
     if (m.kind === 'c172' && m.c.propSpin) m.c.propSpin.rotation.x += dt * 2400 / 60 * TAU * 0.37; }
 }
