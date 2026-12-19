@@ -1,7 +1,9 @@
 // Gelände: erfundenes Alpental um Talheim. Berge aus Rauschen, darin ausgeschnitten: das Haupttal entlang des Endanflugs (060/240),
 // das gewundene Seitental der RNP-AR-Bahn mit einem Sporn, um den die RF-Kurven führen, ein weites Becken mit See südwestlich
 // der Piste (Fehlanflug) und offenes Hügelland im Nordosten (T-Anordnung der RNP Z). Gemalte Textur (Wiesen, Felder, Wald, Fels, Schnee),
-// Piste mit Anflugbefeuerung, Dörfer, See.
+// Piste mit Anflugbefeuerung, Dörfer, See. Abseits der Verfahren schärferes Hochgebirge; auf dem Gitter Erosionsrinnen
+// (nur absenkend, die Freiheit über den Bahnen bleibt). Textur nach Höhenstufen: Talboden mit Feldern, Bergwald bis zur
+// ausgefransten Waldgrenze mit Lawinenzügen, Alpweiden, Fels mit Bänderung, Geröll in Mulden, Schnee nach Höhe und Exposition.
 const ENV = group(scene);
 scene.fog = new T.FogExp2(new T.Color('#c6d6e6'), 0.0115);   // Dunst: Grate in 60 km Entfernung schon blau
 themeHooks.push(d => { scene.fog.color.set(TH.fog); });
@@ -42,10 +44,20 @@ function carveAt(c, x, z) {
 const BASIN = { x: -4.5, z: 4.8, a: 7.5, b: 5.8, f: THR_FT * FTK - 0.02 };
 const PLAIN = { x: 19.5, z: -11, r: 9.5 };
 function mtnH(x, z) { return 1.15 + 0.55 * fbm(x * 0.03 + 4, z * 0.03 - 2, 3) + 1.55 * Math.pow(ridged(x * 0.14 + 3.1, z * 0.14 + 7.3), 1.45) + 0.28 * ridged(x * 0.45 + 1.7, z * 0.45 - 0.4) + 0.06 * fbm(x * 1.2, z * 1.2, 2); }
+// Hochgebirge abseits der Verfahren: schärfere Grate, tiefere Mulden, Gipfel bis gut 3,500 m (nach aussen eingeblendet, siehe hT)
+function mtnHigh(x, z) {
+  const wx = x + 2.2 * (fbm(x * 0.05 + 9, z * 0.05, 2) - 0.5), wz = z + 2.2 * (fbm(x * 0.05, z * 0.05 + 4, 2) - 0.5);
+  return 0.55 + 0.5 * fbm(x * 0.03 + 4, z * 0.03 - 2, 3) + 2.9 * Math.pow(ridged(wx * 0.12 + 3.1, wz * 0.12 + 7.3), 2.1) + 0.3 * ridged(x * 0.45 + 1.7, z * 0.45 - 0.4) + 0.06 * fbm(x * 1.2, z * 1.2, 2);
+}
 function hT(x, z) {
-  const mt = mtnH(x, z), wig = 0.35 * (fbm(x * 0.25 + 5, z * 0.25, 3) - 0.5);
+  const wig = 0.35 * (fbm(x * 0.25 + 5, z * 0.25, 3) - 0.5), rs = CARVE.map(c => carveAt(c, x, z));
+  // Abstand (km) ausserhalb der Ränder von Tälern, Becken und Hügelland: nahe bei den Verfahren bleibt die ruhigere Form
+  let dOut = Math.hypot(x - PLAIN.x, z - PLAIN.z) - PLAIN.r - 4.5;
+  for (const r of rs) if (r) dOut = Math.min(dOut, r.d - r.w1);
+  { const ex = (x - BASIN.x) / BASIN.a, ez = (z - BASIN.z) / BASIN.b; dOut = Math.min(dOut, (Math.sqrt(ex * ex + ez * ez) - 1) * Math.min(BASIN.a, BASIN.b) - 2.8); }
+  const wh = sstep(1, 5, dOut), mt = wh <= 0 ? mtnH(x, z) : wh >= 1 ? mtnHigh(x, z) : lerp(mtnH(x, z), mtnHigh(x, z), wh);
   let h = mt;
-  for (const c of CARVE) { const r = carveAt(c, x, z); if (!r) continue; const m = Math.pow(sstep(r.w0 + wig, r.w1 + wig, r.d), 1.5), fl = r.f + 0.02 * fbm(x * 0.6, z * 0.6, 3); h = Math.min(h, fl + (mt - fl) * m); }
+  for (const r of rs) { if (!r) continue; const m = Math.pow(sstep(r.w0 + wig, r.w1 + wig, r.d), 1.5), fl = r.f + 0.02 * fbm(x * 0.6, z * 0.6, 3); h = Math.min(h, fl + (mt - fl) * m); }
   // Becken im Südwesten (Ellipse)
   { const ex = (x - BASIN.x) / BASIN.a, ez = (z - BASIN.z) / BASIN.b, e = Math.sqrt(ex * ex + ez * ez), d = (e - 1) * Math.min(BASIN.a, BASIN.b), m = Math.pow(sstep(0 + wig, 2.8 + wig, d), 1.15), fl = BASIN.f + 0.025 * fbm(x * 0.5, z * 0.5, 3); h = Math.min(h, fl + (mt - fl) * m); }
   // Hügelland im Nordosten
@@ -54,12 +66,53 @@ function hT(x, z) {
 }
 
 /* ---------- Gitter (Höhen einmal rechnen) ---------- */
-const TER = { cx: 5, cz: -5, L: 70, n: 280 };                    // 70 km Kantenlänge, 250 m Raster
+const COARSE = matchMedia('(pointer: coarse)').matches;
+const TER = { cx: 5, cz: -5, L: 70, n: COARSE ? 320 : 440 };     // 70 km Kantenlänge, 160 m Raster (Handy 220 m)
 TER.H = (() => {
   const n = TER.n, H = new Float32Array((n + 1) * (n + 1));
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) H[j * (n + 1) + i] = hT(TER.cx - TER.L / 2 + i / n * TER.L, TER.cz - TER.L / 2 + j / n * TER.L);
+  gullies(H, n);
   return H;
 })();
+// Gefälle (km/km) und Krümmung (1/km, > 0 Mulde) je Gitterpunkt: einmal rechnen, in land() nur noch bilinear lesen
+TER.G = (() => {
+  const n = TER.n, w = n + 1, c = TER.L / n, H = TER.H, G = new Float32Array(w * w * 3), at = (i, j) => H[Math.min(n, Math.max(0, j)) * w + Math.min(n, Math.max(0, i))];
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+    const h = at(i, j), a = at(i + 1, j), b = at(i - 1, j), d = at(i, j + 1), e = at(i, j - 1), k = (j * w + i) * 3;
+    G[k] = (a - b) / (2 * c); G[k + 1] = (d - e) / (2 * c); G[k + 2] = (a + b + d + e - 4 * h) / (c * c);
+  }
+  return G;
+})();
+// Erosionsrinnen (nach R. S. Johansen, «Phacelle»-Rauschen): Streifen quer zum Gefälle, drei Oktaven; jede kleinere Rinne folgt
+// den Wänden der grösseren, so verzweigen sie sich. Nur an Hängen, nur absenkend, nicht an der Piste und nicht am Gitterrand.
+function phacelle(px, pz, dx, dz) {
+  const ix = Math.floor(px), iz = Math.floor(pz), fx = px - ix, fz = pz - iz;
+  let v = 0, gx = 0, gz = 0, wt = 0;
+  for (let j = -1; j <= 2; j++) for (let i = -1; i <= 2; i++) {
+    const ox = fx - i - (hsh(ix + i, iz + j) - 0.5) * 0.8, oz = fz - j - (hsh(iz + j + 71, ix + i - 13) - 0.5) * 0.8;
+    const d2 = ox * ox + oz * oz; if (d2 >= 2.4) continue;
+    const w = (1 - d2 / 2.4) ** 3, m = (ox * dx + oz * dz) * TAU, sn = -Math.sin(m) * w * TAU;
+    v += Math.cos(m) * w; gx += sn * dx; gz += sn * dz; wt += w;
+  }
+  return [v / wt, gx / wt, gz / wt];
+}
+function gullies(H, n) {
+  const w = n + 1, c = TER.L / n, H0 = H.slice(), x0 = TER.cx - TER.L / 2, z0 = TER.cz - TER.L / 2, d = dirT(RWY_TRK), q = dirT(RWY_TRK + 90);
+  const at = (i, j) => H0[Math.min(n, Math.max(0, j)) * w + Math.min(n, Math.max(0, i))];
+  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
+    const gx0 = (at(i + 2, j) - at(i - 2, j)) / (4 * c), gz0 = (at(i, j + 2) - at(i, j - 2)) / (4 * c), sl = Math.hypot(gx0, gz0);
+    const x = x0 + i * c, z = z0 + j * c, u = (x - THR.x) * d.x + (z - THR.z) * d.z, v = (x - THR.x) * q.x + (z - THR.z) * q.z;
+    const out = Math.max(-1 - u, u - RWY_LEN - 1, 0) + Math.max(0, Math.abs(v) - 0.8), keep = Math.max(1 - sstep(0.5, 1.5, out), 1 - sstep(0, 2.5, Math.min(i, j, n - i, n - j) * c));
+    const m = sstep(0.12, 0.5, sl) * (1 - keep); if (m <= 0) continue;
+    let h = 0, ax = 0, az = 0, f = 0.55, amp = 1;
+    for (let k = 0; k < (COARSE ? 2 : 3); k++, f *= 2, amp *= 0.55) {
+      let gx = gx0 + ax * 0.6, gz = gz0 + az * 0.6; const gl = Math.hypot(gx, gz) || 1; gx /= gl; gz /= gl;
+      const p = phacelle(x * f, z * f, -gz, gx), dp = 0.22 / f * amp * Math.min(sl, 1.2);
+      h += dp * (p[0] - 1) * 0.5; ax += dp * 0.5 * p[1] * f; az += dp * 0.5 * p[2] * f;
+    }
+    H[j * w + i] = H0[j * w + i] + h * m;
+  }
+}
 // Höhe aus dem Gitter (bilinear), schnell genug für Linien am Boden
 function hAt(x, z) {
   const n = TER.n, u = clamp((x - TER.cx + TER.L / 2) / TER.L * n, 0, n - 1e-6), v = clamp((z - TER.cz + TER.L / 2) / TER.L * n, 0, n - 1e-6), i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, H = TER.H, w = n + 1;
@@ -68,15 +121,28 @@ function hAt(x, z) {
 const LAKE = { x: -7.6, z: 6.6, a: 2.4, b: 1.3, rot: 0.5, y: BASIN.f - 0.004 };
 
 /* ---------- Textur: Wiesen und Felder im Tal, Wald an den Hängen, Fels, Schnee ---------- */
-// Landbedeckung an einem Punkt: auch für Bäume und Maske gebraucht
+// Landbedeckung an einem Punkt: auch für Bäume und Maske gebraucht. cv: Krümmung (> 0 Mulde oder Rinne, < 0 Grat),
+// north: wie stark der Hang nach Norden schaut (dort liegt der Schnee tiefer, der Wald steigt weniger hoch).
 function land(x, z) {
-  const h = hAt(x, z), e = 0.18, sx = hAt(x + e, z) - hAt(x - e, z), sz = hAt(x, z + e) - hAt(x, z - e), sl = Math.hypot(sx, sz) / (2 * e);
+  const n = TER.n, w = n + 1, u = clamp((x - TER.cx + TER.L / 2) / TER.L * n, 0, n - 1e-6), v = clamp((z - TER.cz + TER.L / 2) / TER.L * n, 0, n - 1e-6), i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
+  const k0 = j * w + i, w00 = (1 - fu) * (1 - fv), w10 = fu * (1 - fv), w01 = (1 - fu) * fv, w11 = fu * fv, H = TER.H, G = TER.G, k1 = k0 + 1, k2 = k0 + w, k3 = k0 + w + 1;
+  const h = H[k0] * w00 + H[k1] * w10 + H[k2] * w01 + H[k3] * w11, gx = G[k0 * 3] * w00 + G[k1 * 3] * w10 + G[k2 * 3] * w01 + G[k3 * 3] * w11;
+  const gz = G[k0 * 3 + 1] * w00 + G[k1 * 3 + 1] * w10 + G[k2 * 3 + 1] * w01 + G[k3 * 3 + 1] * w11, cv = G[k0 * 3 + 2] * w00 + G[k1 * 3 + 2] * w10 + G[k2 * 3 + 2] * w01 + G[k3 * 3 + 2] * w11;
+  const sl = Math.hypot(gx, gz);
+  const north = sl > 0.05 ? clamp(gz / sl, -1, 1) : 0;
   const n1 = vnoise(x * 2.2, z * 2.2), n2 = vnoise(x * 9, z * 9), n3 = fbm(x * 0.7, z * 0.7, 3);
-  const forest = clamp(sstep(0.12, 0.26, sl + (n3 - 0.5) * 0.25) * (1 - sstep(1.65, 1.95, h + (n1 - 0.5) * 0.3)) + sstep(0.62, 0.72, n3) * (1 - sstep(0.1, 0.2, sl)) * 0.9, 0, 1);
-  const alp = sstep(1.8, 2.05, h + (n1 - 0.5) * 0.3) * (1 - sstep(0.6, 0.9, sl));
-  const rock = clamp(sstep(2.15, 2.45, h + (n1 - 0.5) * 0.35) + sstep(0.75, 1.05, sl + (n2 - 0.5) * 0.2), 0, 1);
-  const snow = sstep(2.55, 2.8, h + (n3 - 0.5) * 0.4 - sl * 0.2);
-  return { h, sx, sz, sl, n1, n2, n3, forest, alp, rock, snow, e };
+  // Waldgrenze um 1,950 m, ausgefranst; in Rinnen an steilen Hängen Lawinenzüge ohne Wald
+  const tl = 1.95 + (n1 - 0.5) * 0.22 + (n3 - 0.5) * 0.2 - north * 0.06 - sstep(0.4, 2, cv) * 0.12;
+  const aval = sstep(0.6, 2.2, cv + (n2 - 0.5) * 0.6) * sstep(0.3, 0.55, sl) * sstep(1.0, 1.4, h);
+  const forest = clamp((sstep(0.1, 0.22, sl + (n3 - 0.5) * 0.25) * (1 - aval * 0.9) + sstep(0.6, 0.7, n3) * (1 - sstep(0.1, 0.2, sl)) * 0.9) * (1 - sstep(tl - 0.12, tl + 0.04, h)), 0, 1);
+  const alp = sstep(tl - 0.1, tl + 0.08, h) * (1 - sstep(0.7, 0.95, sl));
+  const rs = lerp(1.25, 0.66, sstep(tl - 0.35, tl + 0.1, h));   // unter der Waldgrenze nur an steilen Wänden Fels
+  const ledge = sstep(0.55, 0.75, n1) * (1 - sstep(tl - 0.25, tl, h));   // bewaldete Bänder in Wänden
+  const rock = clamp((sstep(rs, rs + 0.28, sl + (n2 - 0.5) * 0.25 - cv * 0.04) * (1 - ledge * 0.75)) + sstep(0.3, 0.6, -cv) * sstep(0.45, 0.7, sl) * sstep(tl, tl + 0.3, h) + sstep(2.45, 2.75, h + (n1 - 0.5) * 0.3) * sstep(0.35, 0.55, sl), 0, 1);
+  const scree = sstep(tl - 0.1, tl + 0.2, h) * sstep(0.3, 0.5, sl) * (1 - sstep(0.75, 0.95, sl)) * sstep(0.1, 1.2, cv + (n1 - 0.5));
+  const snowLine = 2.55 - north * 0.22 - sstep(0.3, 2.5, cv) * 0.2 + (n3 - 0.5) * 0.3;
+  const snow = sstep(snowLine, snowLine + 0.1, h) * (1 - sstep(1.0, 1.4, sl - sstep(0.5, 2, cv) * 0.3));
+  return { h, gx, gz, sl, cv, north, n1, n2, n3, forest, alp, rock, scree, snow };
 }
 // Dörfer: Hauptstrasse und Querstrassen, Häuser beidseits; Kirche in der Mitte. Auch in die Textur gemalt.
 const VILLAGES = (() => {
@@ -103,19 +169,33 @@ const groundTex = (() => {
   // Maske in halber Auflösung: R Wald, G Fels, B Schnee (für die Detailtextur im Shader)
   const NM = N / 2, MK = canvasTex(NM, NM), mImg = MK.g.createImageData(NM, NM), MD = mImg.data;
   const col = (r, gg, b) => [r / 255, gg / 255, b / 255];
-  const cMead = col(104, 136, 70), cMead2 = col(138, 156, 86), cMead3 = col(168, 166, 104), cMead4 = col(84, 116, 62), cFor = col(40, 66, 38), cFor2 = col(58, 84, 46), cRock = col(138, 130, 120), cRock2 = col(98, 93, 88), cSnow = col(240, 243, 247), cScree = col(166, 158, 144), cAlp = col(150, 160, 98);
+  const cMead = col(98, 124, 66), cMead2 = col(124, 140, 78), cMead3 = col(150, 150, 96), cMead4 = col(80, 108, 58), cFor = col(32, 54, 36), cFor2 = col(48, 70, 42), cLeaf = col(66, 94, 50);
+  const cRock = col(128, 122, 114), cRock2 = col(88, 84, 80), cLime = col(168, 162, 150), cSnow = col(240, 243, 247), cScree = col(158, 152, 140), cAlp = col(136, 140, 86), cAlp2 = col(158, 146, 98);
   const mix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+  // Felder: Streifen quer zum Tal (Achse 060), darin Parzellen verschiedener Länge; meist Wiesen, dazwischen Äcker, manche mit Hecke
+  const dF = dirT(60), qF = dirT(150), fieldCols = [col(104, 132, 66), col(118, 142, 72), col(92, 120, 60), col(130, 146, 80), col(176, 164, 110), col(142, 124, 88), col(112, 138, 62), col(188, 176, 124), col(98, 126, 58), col(150, 152, 90)];
   for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) {
     const x = TER.cx - TER.L / 2 + (px + 0.5) * kmPx, z = TER.cz - TER.L / 2 + (py + 0.5) * kmPx;
-    const L = land(x, z), { h, sx, sz, sl, n1, n2, n3, forest, rock, snow, e } = L;
-    let c = mix(mix(cMead, cMead2, n1), cMead3, sstep(0.55, 0.8, vnoise(x * 0.9 + 5, z * 0.9)) * 0.6 * (1 - sstep(0.05, 0.15, sl)));
-    c = mix(c, cMead4, sstep(0.45, 0.75, fbm(x * 0.35 - 3, z * 0.35 + 8, 3)) * 0.7);
+    const L = land(x, z), { h, gx, gz, sl, cv, n1, n2, n3, forest, rock, snow } = L;
+    let c = mix(mix(cMead, cMead2, n1), cMead3, sstep(0.55, 0.8, vnoise(x * 0.9 + 5, z * 0.9)) * 0.5 * (1 - sstep(0.05, 0.15, sl)));
+    c = mix(c, cMead4, sstep(0.45, 0.75, fbm(x * 0.35 - 3, z * 0.35 + 8, 3)) * 0.6);
+    // Felder auf flachem Boden unter 1,100 m
+    const fl = (1 - sstep(0.035, 0.07, sl)) * (1 - sstep(1.0, 1.15, h)) * sstep(0.3, 0.45, vnoise(x * 0.45 + 2, z * 0.45 - 6));
+    if (fl > 0) {
+      const u = x * dF.x + z * dF.z, v = x * qF.x + z * qF.z, iv = Math.floor(v / 0.13), sw = 0.2 + hsh(iv, 5) * 0.35, su = (u + hsh(iv, 3) * 2) / sw, iu = Math.floor(su), fu = su - iu, fv = v / 0.13 - iv;
+      const r = hsh(iu, iv), fc = fieldCols[(r * fieldCols.length) | 0], hedge = hsh(iv, iu + 9) < 0.35 && (Math.min(fu, 1 - fu) * sw < 0.01 || Math.min(fv, 1 - fv) * 0.13 < 0.007);
+      c = mix(c, hedge ? cFor2 : mix(fc, c, 0.25 + n2 * 0.2), fl * (hedge ? 0.8 : 0.6));
+    }
     c = mix(c, mix(cFor, cFor2, n2), forest);
-    c = mix(c, mix(cAlp, cMead2, n1 * 0.5), L.alp);
-    c = mix(c, mix(mix(cRock, cRock2, n2), cScree, sstep(0.6, 0.8, n3) * 0.6), rock);
+    c = mix(c, mix(cLeaf, cFor2, n2), forest * (1 - sstep(0.75, 1.0, h)) * 0.6);
+    c = mix(c, mix(mix(cAlp, cAlp2, n1), cMead2, n2 * 0.4), L.alp);
+    c = mix(c, cScree, L.scree * 0.85);
+    // Fels: grau, an manchen Stöcken heller Kalk, waagrechte Bänder
+    const band = 0.5 + 0.5 * Math.sin(h * 32 + n3 * 4 + vnoise(x * 0.6, z * 0.6) * 3), lime = sstep(0.55, 0.7, fbm(x * 0.08 + 11, z * 0.08 - 3, 2));
+    c = mix(c, mix(mix(mix(cRock, cRock2, n2 * 0.5 + band * 0.5), cLime, lime * 0.8), cScree, sstep(0.6, 0.85, n3) * 0.3), rock);
     c = mix(c, cSnow, snow);
     // Licht aus Nordwesten (gemalt, damit die Form auch von oben lesbar ist), Rinnen etwas dunkler
-    const sh = clamp(1 + (sx * 0.62 + sz * 0.78) / (2 * e) * -0.42, 0.66, 1.22);
+    const sh = clamp(1 - (gx * 0.62 + gz * 0.78) * 0.42, 0.66, 1.22) * clamp(1 - cv * 0.03, 0.82, 1.08);
     const k = (py * N + px) * 4, v = 0.92 + n2 * 0.16;
     D[k] = clamp(c[0] * sh * v * 255, 0, 255); D[k + 1] = clamp(c[1] * sh * v * 255, 0, 255); D[k + 2] = clamp(c[2] * sh * v * 255, 0, 255); D[k + 3] = 255;
     if (!(px & 1) && !(py & 1)) { const m = ((py >> 1) * NM + (px >> 1)) * 4; MD[m] = forest * (1 - rock) * (1 - snow) * 255; MD[m + 1] = rock * (1 - snow) * 255; MD[m + 2] = snow * 255; MD[m + 3] = 255; }
@@ -123,25 +203,15 @@ const groundTex = (() => {
   MK.g.putImageData(mImg, 0, 0); MK.t.needsUpdate = true; maskTex = MK.t;
   g.putImageData(img, 0, 0);
   const px = (x, z) => [(x - TER.cx + TER.L / 2) / kmPx, (z - TER.cz + TER.L / 2) / kmPx];
-  // Felder auf dem flachen Talboden
-  const cols = ['#8fab68', '#a6b46f', '#c9b874', '#5f8045', '#97ad66', '#d3c189', '#7a9a55', '#b9c27e', '#a08a62', '#6e8c4a'];
-  for (let f = 0; f < 11000; f++) {
-    const x = TER.cx + (R() - 0.5) * TER.L, z = TER.cz + (R() - 0.5) * TER.L, h = hAt(x, z), sl = Math.abs(hAt(x + 0.2, z) - h) + Math.abs(hAt(x, z + 0.2) - h);
-    if (h > 1.1 || sl > 0.028) continue;
-    const [X, Z] = px(x, z), rot = R() * Math.PI, n = 4 + (R() * 10) | 0;
-    g.save(); g.translate(X, Z); g.rotate(rot);
-    for (let i = 0; i < n; i++) { g.fillStyle = cols[(R() * cols.length) | 0]; g.globalAlpha = 0.72; g.fillRect((R() - 0.5) * 16, (R() - 0.5) * 14, 2 + R() * 7, 1.5 + R() * 4); }
-    g.restore();
-  }
-  g.globalAlpha = 1;
   // See im Becken
   { const [X, Z] = px(LAKE.x, LAKE.z), s = 1 / kmPx; g.fillStyle = '#40688a'; g.beginPath();
     for (let i = 0; i <= 64; i++) { const t = i / 64 * TAU, r = 1 + 0.12 * Math.sin(t * 3 + 1) + 0.07 * Math.sin(t * 7), u = Math.cos(t) * LAKE.a * r, v = Math.sin(t) * LAKE.b * r; const xx = X + (u * Math.cos(LAKE.rot) - v * Math.sin(LAKE.rot)) * s, zz = Z + (u * Math.sin(LAKE.rot) + v * Math.cos(LAKE.rot)) * s; i ? g.lineTo(xx, zz) : g.moveTo(xx, zz); }
     g.fill(); }
-  // Fluss durch das Haupttal in den See
-  g.strokeStyle = '#4f80a8'; g.lineWidth = Math.max(1.5, 0.06 / kmPx); g.lineJoin = 'round'; g.beginPath();
-  for (let t = 24; t >= -8; t -= 0.4) { const d = dirT(60), n = dirT(150), w = Math.sin(t * 0.45) * 0.5 + Math.sin(t * 1.3) * 0.15 + (t < 0 ? -t * 0.1 : 0) + 0.7; const [X, Z] = px(d.x * t + n.x * w, d.z * t + n.z * w); t === 24 ? g.moveTo(X, Z) : g.lineTo(X, Z); }
-  { const [X, Z] = px(LAKE.x + 1.6, LAKE.z - 0.9); g.lineTo(X, Z); } g.stroke();
+  // Fluss durch das Haupttal in den See, gesäumt von Ufergehölz
+  const river = () => { g.beginPath(); for (let t = 24; t >= -8; t -= 0.4) { const d = dirT(60), n = dirT(150), w = Math.sin(t * 0.45) * 0.5 + Math.sin(t * 1.3) * 0.15 + (t < 0 ? -t * 0.1 : 0) + 0.7; const [X, Z] = px(d.x * t + n.x * w, d.z * t + n.z * w); t === 24 ? g.moveTo(X, Z) : g.lineTo(X, Z); }
+    const [X, Z] = px(LAKE.x + 1.6, LAKE.z - 0.9); g.lineTo(X, Z); g.stroke(); };
+  g.lineJoin = 'round'; g.strokeStyle = 'rgba(46,72,42,.55)'; g.lineWidth = Math.max(3, 0.16 / kmPx); river();
+  g.strokeStyle = '#4f80a8'; g.lineWidth = Math.max(1.5, 0.05 / kmPx); river();
   // Dörfer und Strasse durch das Tal
   g.strokeStyle = 'rgba(178,172,160,.8)'; g.lineWidth = Math.max(1, 0.02 / kmPx); g.beginPath();
   for (let t = 24; t >= -10; t -= 0.5) { const d = dirT(60), n = dirT(150), w = -0.9 + Math.sin(t * 0.3) * 0.3; const [X, Z] = px(d.x * t + n.x * w, d.z * t + n.z * w); t === 24 ? g.moveTo(X, Z) : g.lineTo(X, Z); } g.stroke();
@@ -197,13 +267,14 @@ themeHooks.push(d => { groundMat.color.set(d ? '#59636f' : '#ffffff'); });
 const farMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: 0.2 });
 themeHooks.push(d => farMat.color.set(d ? '#56606d' : '#ffffff'));
 (function farTerrain() {
-  const L = 330, n = 66, geo = new T.PlaneGeometry(L, L, n, n); geo.rotateX(-Math.PI / 2);
-  const P = geo.attributes.position, col = new Float32Array(P.count * 3), c = new T.Color(), cG = new T.Color('#5e7a4a'), cR = new T.Color('#8a857c'), cS = new T.Color('#f0f3f7');
+  const L = 330, n = COARSE ? 90 : 140, geo = new T.PlaneGeometry(L, L, n, n); geo.rotateX(-Math.PI / 2);
+  const P = geo.attributes.position, col = new Float32Array(P.count * 3), c = new T.Color(), cV = new T.Color('#6e8a56'), cF = new T.Color('#34503a'), cA = new T.Color('#8e9064'), cR = new T.Color('#86817a'), cS = new T.Color('#f0f3f7');
   for (let i = 0; i < P.count; i++) {
     const x = P.getX(i) + TER.cx, z = P.getZ(i) + TER.cz, inside = Math.abs(x - TER.cx) < TER.L / 2 - 0.1 && Math.abs(z - TER.cz) < TER.L / 2 - 0.1;
-    const h = inside ? -0.6 : Math.abs(x - TER.cx) <= TER.L / 2 + 0.1 && Math.abs(z - TER.cz) <= TER.L / 2 + 0.1 ? hT(x, z) - 0.01 : mtnH(x, z) * (0.85 + 0.3 * fbm(x * 0.01, z * 0.01, 2));
+    const h = inside ? -0.6 : Math.abs(x - TER.cx) <= TER.L / 2 + 0.1 && Math.abs(z - TER.cz) <= TER.L / 2 + 0.1 ? hT(x, z) - 0.01 : mtnHigh(x, z) * (0.85 + 0.3 * fbm(x * 0.01, z * 0.01, 2));
     P.setY(i, h);
-    c.copy(cG).lerp(cR, sstep(1.5, 2.0, h)).lerp(cS, sstep(2.2, 2.6, h));
+    const nz = fbm(x * 0.2, z * 0.2, 2) - 0.5;
+    c.copy(cV).lerp(cF, sstep(0.7, 1.0, h)).lerp(cA, sstep(1.85, 2.05, h + nz * 0.3)).lerp(cR, sstep(2.2, 2.5, h + nz * 0.3)).lerp(cS, sstep(2.6, 2.8, h + nz * 0.4));
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
   geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.computeVertexNormals();
