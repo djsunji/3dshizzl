@@ -1,0 +1,155 @@
+// Lektionen: Text, Knöpfe, Prüfungstipp und eine Frage. «set» stellt Bühne, Modell, Zeit, Ansicht und Markt ein.
+// Inhalt: Netze und Geschäftsmodelle als Hintergrund; prüfungsnah sind die Freiheiten der Luft (010 Air Law: Chicago 1944,
+// Transit- und Transportabkommen, Kabotage Art. 7), Leasing und Codeshare (EU Air OPS ORO.AOC.110/115), Betanken mit Fluggästen
+// an Bord (CAT.OP.MPA.195), Cost Index und Tankering (033, 022 FMS).
+const LESSONS = [
+  { g: 'Networks' },
+  { t: 'Hub and spoke', s: 'Everything meets at the hub',
+    set: { scene: 'map', model: 'fsc', t: 6 * 60 + 20, view: 'all', pick: '' },
+    b: `<p>A <b>network carrier</b> flies its aircraft from one big airport, the <b>hub</b>, out to many cities, the <b>spokes</b>, and back. Passengers change aircraft at the hub to reach any other city of the network.</p>
+<p>Here 24 A321neos fly from Zurich to European cities and eight long-haul 777s leave from the same hub. Press play and watch the aircraft gather at the hub and leave again.</p>
+<ul><li>Few routes serve many markets: 24 spokes link 25 cities, 300 city pairs, with at most one change.</li><li>The hub airport is usually in the airline's home country and gives it a strong local market.</li><li>Weak spots: everything depends on the hub (weather, strikes, slots), and connecting passengers take longer than on a direct flight.</li></ul>`,
+    acts: [['view:all', 'Europe'], ['view:hub', 'At the hub'], ['t:420', 'First wave'], ['pick:HAM-LIS', 'Hamburg to Lisbon']],
+    x: 'Hub and spoke: a few routes to a central airport serve many city pairs with one connection. Point to point: direct flights only where there is enough local demand.',
+    q: { q: 'What is the main advantage of a hub-and-spoke network?', a: ['Many city pairs are served with few routes by combining passengers at the hub', 'Every passenger flies direct', 'The aircraft spend less time on the ground', 'It needs no connecting passengers'], c: 0, why: 'At the hub, passengers from many origins share each flight to their destination. With n − 1 spokes the hub connects every city with every other one, with one change.' } },
+  { t: 'Waves at the hub', s: 'Arrivals together, departures together',
+    set: { scene: 'map', model: 'fsc', t: 8 * 60 + 55, view: 'hub', pick: '' },
+    b: `<p>A hub works in <b>waves</b> (banks). First many aircraft land within about an hour, then the passengers change, then the aircraft leave together. The bars top right show it: tall bars at the waves, almost nothing in between.</p>
+<ul><li>The gap between arrival and departure must cover the <b>minimum connecting time</b> (MCT): walk, passport control, bags moved between aircraft. Here 40 minutes.</li><li>Ten arrivals and ten departures in one wave give about 90 possible connections.</li><li>The price: peaks at the runway, the gates and the staff, and aircraft waiting for the next wave.</li></ul>`,
+    acts: [['t:535', 'Wave arriving'], ['t:618', 'Wave leaving'], ['view:hub', 'At the hub'], ['view:all', 'Europe']],
+    x: 'Hub banks (waves): arrivals grouped in time, then departures after the minimum connecting time, so that as many arriving passengers as possible can connect to as many departures as possible.',
+    q: { q: 'Why does a hub carrier group its flights into waves?', a: ['To maximise the number of connections within an acceptable connecting time', 'To reduce the fuel burn of each flight', 'To avoid night flying restrictions', 'Because slots are only given in waves'], c: 0, why: 'If all arrivals land shortly before all departures leave, each arriving passenger can reach many departures. The cost is peaks in airport and airline resources.' } },
+  { t: 'Point to point', s: 'Aircraft that never stop',
+    set: { scene: 'map', model: 'lcc', t: 6 * 60 + 5, view: 'all', pick: '' },
+    b: `<p>A typical <b>low-cost carrier</b> flies <b>point to point</b>: every flight is sold as a direct trip, there are no connections. Aircraft are based at a few <b>bases</b> and fly out and back all day.</p>
+<p>The aircraft here spend about 12.5 hours a day in the air, against about 8 hours for the hub carrier's short-haul aircraft that wait for the next wave.</p>
+<ul><li>No waves: arrivals and departures are spread over the day.</li><li>Often secondary airports: lower charges, fewer delays, quick turnarounds.</li><li>A delay does not ruin connections, but it travels with the aircraft through all its later flights.</li></ul>`,
+    acts: [['view:all', 'Europe'], ['view:hub', 'At a base'], ['model:fsc', 'Compare: hub carrier'], ['model:lcc', 'Back to low cost']],
+    x: 'Low-cost carriers maximise aircraft utilisation (block hours per day) with point-to-point flying, short turnarounds and one aircraft type.',
+    q: { q: 'Which is typical for a low-cost point-to-point network?', a: ['High aircraft utilisation and no connecting traffic', 'Banks of arrivals and departures at one hub', 'Many aircraft types for different routes', 'Long ground times to allow transfers'], c: 0, why: 'Point to point needs no waves and no transfers. Aircraft fly out and back with short turnarounds, so they fly more hours a day.' } },
+  { t: 'Counting routes', s: 'n(n − 1) ÷ 2',
+    set: { scene: 'map', model: 'fsc', view: 'all', tab: 'net', n: 8, count: true },
+    b: `<p>Connect <b>n</b> cities each with each, directly: you need <b>n(n − 1) ÷ 2</b> routes. Through a hub that is one of the cities you need only <b>n − 1</b>.</p>
+<ul><li>8 cities: 28 direct routes, or 7 spokes.</li><li>25 cities: 300 direct routes, or 24 spokes. The 24 spokes of our hub carrier serve the same 300 markets.</li><li>Direct routes need enough passengers in each single market. The hub adds up small markets until a flight is full.</li></ul>`,
+    acts: [['n:5', '5 cities'], ['n:8', '8 cities'], ['n:15', '15 cities'], ['tab:net', 'See the Network tab']],
+    x: 'Number of city pairs (markets) among n cities: n(n − 1) ÷ 2. A hub connects them all with n − 1 routes and one change.',
+    q: { q: 'How many direct routes are needed to link 10 cities each with each?', a: ['45', '9', '90', '100'], c: 0, why: '10 × 9 ÷ 2 = 45. Through a hub among them, 9 routes would do.' } },
+  { t: 'Long haul needs feed', s: 'Why the hub fills a 777',
+    set: { scene: 'map', model: 'fsc', t: 10 * 60 + 20, view: 'all', pick: 'BUD-JFK' },
+    b: `<p>Few cities have enough local passengers to fill a 777 to New York or Singapore every day. The hub collects them: the short-haul wave <b>feeds</b> the long-haul departures.</p>
+<ul><li>The highlighted trip goes Budapest – Zurich – New York: only the second flight is long haul.</li><li>The long-haul flights leave after a wave and arrive in the morning wave, so their passengers can connect on.</li><li>This is why network carriers keep short-haul flights that lose money on their own: the feed pays on the long haul.</li></ul>`,
+    acts: [['pick:BUD-JFK', 'Budapest to New York'], ['pick:WAW-SIN', 'Warsaw to Singapore'], ['t:620', 'Long haul leaving'], ['pick:', 'Clear']],
+    x: 'Feed: short-haul (and regional) flights that bring connecting passengers to the hub for the long-haul flights.',
+    q: { q: 'What does "feed" mean in a hub network?', a: ['Short-haul flights bringing connecting passengers to the long-haul flights at the hub', 'Fuel uplifted at the hub for the next sector', 'Ground transport to the airport', 'Cargo loaded on passenger flights'], c: 0, why: 'Feeder flights collect passengers from many cities so that the long-haul flights from the hub can be filled.' } },
+  { t: 'Regional feeders', s: 'Turboprops into the waves',
+    set: { scene: 'map', model: 'reg', t: 6 * 60 + 20, view: 'hub', pick: '' },
+    b: `<p>A <b>regional airline</b> flies small aircraft, here the Dash 8-400 with 76 seats, from smaller cities into the hub. Often it flies for the network carrier under its flight number (a capacity purchase or wet lease).</p>
+<ul><li>Short sectors of 40 to 60 minutes: many landings, little time in the air.</li><li>Turboprops are cheaper than jets on short sectors and need shorter runways.</li><li>The regional flights arrive and leave in the same waves as the network carrier's jets.</li></ul>`,
+    acts: [['view:hub', 'At the hub'], ['t:420', 'First wave'], ['view:all', 'Europe']],
+    x: 'Regional airlines often operate for a network carrier (capacity purchase, wet lease, franchise), feeding the hub with smaller aircraft from smaller cities.',
+    q: { q: 'Why do regional feeder flights usually show low block hours per aircraft and day?', a: ['Short sectors and timing to the hub waves leave more time on the ground', 'Turboprops are not allowed to fly at night', 'They must stay 60 minutes from an aerodrome', 'They need longer maintenance every day'], c: 0, why: 'Short sectors mean a large share of each hour is taxiing and turnaround, and the aircraft wait for the waves of the hub.' } },
+  { t: 'The cargo hub at night', s: 'An integrator sorts while Europe sleeps',
+    set: { scene: 'map', model: 'frt', t: 22 * 60 + 20, view: 'hub', pick: '' },
+    b: `<p>An <b>integrator</b> carries parcels door to door with its own aircraft and trucks. All freighters fly to one hub in the evening, the parcels are sorted, and before dawn the aircraft leave again.</p>
+<ul><li>One wave a day, in the night: parcels sent in the afternoon arrive the next morning.</li><li>The aircraft fly few hours a day. Their value is the overnight delivery, not utilisation.</li><li>Night operations bring noise rules and night curfews into play: integrator hubs are where night flying is allowed.</li></ul>`,
+    acts: [['t:1340', 'Arriving'], ['t:185', 'Leaving before dawn'], ['view:all', 'Europe']],
+    x: 'Integrators (express parcels) use a hub-and-spoke network with one overnight bank to offer next-morning delivery.',
+    q: { q: 'Why does a parcel integrator run its hub at night?', a: ['Parcels collected in the afternoon can be sorted and delivered the next morning', 'Fuel is cheaper at night', 'Air traffic control charges are only paid by day', 'Freighters may not fly in daylight'], c: 0, why: 'The whole product, next-day delivery, depends on an overnight sort at the hub.' } },
+
+  { g: 'Business models' },
+  { t: 'The full-service carrier', s: 'Network, classes, connections',
+    set: { scene: 'map', model: 'fsc', view: 'all', tab: 'models', pick: '', t: 9 * 60 },
+    b: `<p>The <b>full-service network carrier</b> (legacy carrier) sells a network: any city to any city, with connections, two or more cabin classes, lounges, loyalty programme and cargo in the hold.</p>
+<ul><li>Mixed fleet from turboprops to large twins, each matched to the route.</li><li>Fares sold through many channels, including travel agents and the global distribution systems (GDS).</li><li>Higher cost per seat, earned back with business travellers, connecting traffic and long haul.</li></ul>`,
+    acts: [['view:hub', 'At the hub'], ['view:all', 'Europe'], ['tab:models', 'Compare models']],
+    x: 'Full-service network carriers: hub and spoke, several classes, connecting passengers, mixed fleet, sales through many channels.',
+    q: { q: 'Which is typical of a full-service network carrier?', a: ['A hub with connecting passengers and more than one cabin class', 'One aircraft type and one class', 'Only seasonal flights to holiday destinations', 'No cargo in the hold'], c: 0, why: 'Network carriers sell connections over the hub and segment their cabin into classes.' } },
+  { t: 'The low-cost carrier', s: 'Every minute and every seat counts',
+    set: { scene: 'map', model: 'lcc', view: 'all', tab: 'models', pick: '', t: 9 * 60 },
+    b: `<p>The <b>low-cost carrier</b> sells the lowest possible fare and charges for everything else. Its rules:</p>
+<ul><li><b>One aircraft type</b>: one pilot type rating, one spares stock, one simulator.</li><li><b>High density</b>: 239 seats in the A321neo, against about 200 at a network carrier.</li><li><b>Short turnarounds</b> and high utilisation, often from secondary airports.</li><li><b>Direct sales</b> online and <b>ancillary revenue</b>: bags, seats, priority boarding.</li><li>No connections: each flight is sold on its own.</li></ul>`,
+    acts: [['view:hub', 'At a base'], ['view:all', 'Europe'], ['tab:models', 'See the seat map']],
+    x: 'Low-cost model: single type, single class, high seat density, high utilisation, quick turns, point to point, direct sales, ancillary revenue.',
+    q: { q: 'Why do many low-cost carriers operate only one aircraft type?', a: ['Crew, training, spares and maintenance are simpler and cheaper', 'Only one type is certified for 30-minute turnarounds', 'Airports give discounts for single-type fleets', 'EU law limits low-cost carriers to one type'], c: 0, why: 'One type means one type rating, interchangeable crews and aircraft, one spares stock and one maintenance programme.' } },
+  { t: 'Leisure and charter', s: 'To the sun, full and seasonal',
+    set: { scene: 'map', model: 'lei', t: 5 * 60 + 50, view: 'all', pick: '' },
+    b: `<p><b>Leisure airlines</b> fly holidaymakers to the sun, often for tour operators who sell the flight with the hotel as a package. A <b>charter</b> is a whole aircraft hired by one customer.</p>
+<ul><li>Early departures from many regional airports, long sectors to the Mediterranean and the Canaries.</li><li>Very high load factors, because the seats are sold in advance in blocks.</li><li>Strong seasons: in winter many aircraft are leased out to the southern hemisphere or parked.</li><li>Under the Chicago Convention, <b>non-scheduled</b> flights (Article 5) need less permission than <b>scheduled</b> services (Article 6).</li></ul>`,
+    acts: [['t:350', 'Morning departures'], ['view:all', 'Europe'], ['tab:models', 'Compare models']],
+    x: 'Chicago Convention: Article 5 gives non-scheduled flights the right to fly into or across other states; scheduled services (Article 6) need special permission or an agreement.',
+    q: { q: 'Under the Chicago Convention, which flights need the special permission or authorisation of the other state?', a: ['Scheduled international air services (Article 6)', 'Non-scheduled flights in transit (Article 5)', 'State aircraft only', 'Flights below FL 100'], c: 0, why: 'Article 6: no scheduled international air service may be operated over or into a state without its special permission. Article 5 gives non-scheduled flights the right to fly in and across.' } },
+  { t: 'Alliances and codeshare', s: 'One network made of three',
+    set: { scene: 'map', model: 'ally', t: 6 * 60 + 40, view: 'all', pick: 'WAW-VIE' },
+    b: `<p>In an <b>alliance</b> several network carriers link their hubs. They <b>codeshare</b>: one flight carries the flight numbers of several airlines, so each can sell the whole network.</p>
+<ul><li>The highlighted trip from Warsaw to Vienna changes in Zurich: the blue airline flies the first leg, the green partner the second. One ticket, two airlines.</li><li>The <b>operating carrier</b> flies the aircraft and is responsible for its safety; the <b>marketing carrier</b> only sells seats.</li><li>Under EU Air OPS an operator in a codeshare with a third-country operator must verify that its partner meets the ICAO standards (ORO.AOC.115), usually by audit.</li><li>Joint ventures go further: shared revenue on a route, like one airline.</li></ul>`,
+    acts: [['pick:WAW-VIE', 'Warsaw to Vienna'], ['pick:LIS-FRA', 'Lisbon to Frankfurt'], ['pick:', 'Clear'], ['view:all', 'Europe']],
+    x: 'Codeshare: the marketing carrier sells seats with its own flight number on a flight of the operating carrier, which remains responsible for the operation (ORO.AOC.115 for third-country partners).',
+    q: { q: 'On a codeshare flight, who is responsible for the operation?', a: ['The operating carrier', 'The marketing carrier that sold the ticket', 'Both carriers equally', 'The alliance'], c: 0, why: 'The flight is operated under the AOC of the operating carrier. The marketing carrier only puts its code on the flight.' } },
+  { t: 'Wet lease, dry lease, ACMI', s: 'Who is the operator?',
+    set: { scene: 'apron', turn: 'lcc', ft: 4, view: 'apron' },
+    b: `<p>Airlines often fly aircraft they do not own, or aircraft flown by someone else.</p>
+<ul><li><b>Dry lease</b>: aircraft without crew. It is operated under the <b>lessee's</b> AOC; the lessee is responsible.</li><li><b>Wet lease</b>: aircraft with crew (ACMI: aircraft, crew, maintenance, insurance). It stays under the <b>lessor's</b> AOC; the lessor remains the operator.</li><li>EU Air OPS ORO.AOC.110: leasing agreements need the approval of the competent authority, and wet lease-in from a third country is limited and must meet EU safety standards.</li><li>Typical use: summer peaks, an aircraft on the ground, or a regional partner flying for the network carrier.</li></ul>`,
+    acts: [['view:apron', 'On the stand'], ['view:above', 'From above']],
+    x: 'Wet lease (with crew, ACMI): lessor stays operator under its AOC. Dry lease (without crew): operated under the lessee\'s AOC.',
+    q: { q: 'An airline wet leases an aircraft with crew from another operator. Under whose AOC is it operated?', a: ['The lessor\'s AOC', 'The lessee\'s AOC', 'The AOC of the state of registry', 'Either, as agreed in the contract'], c: 0, why: 'In a wet lease the lessor provides aircraft and crew and remains the operator, so the flights run under the lessor\'s AOC.' } },
+
+  { g: 'Turnaround and cost' },
+  { t: 'The 30-minute turn', s: 'Both doors, own stairs, no catering',
+    set: { scene: 'apron', turn: 'lcc', ft: 0, view: 'apron' },
+    b: `<p>Press play: the low-cost A321neo with 239 seats is ready again <b>30 minutes</b> after it stopped. The chart in the Turnaround tab shows every task.</p>
+<ul><li>Own stairs at doors 1L and 4L: passengers leave and board through both doors at once and walk across the apron.</li><li>No catering and no cleaning crew: the cabin crew tidies the cabin.</li><li>Fuelling while passengers board, with special precautions.</li><li>The <b>critical path</b> (outlined in the chart) runs through the cabin: deboard, tidy, board. Bags and fuel run in parallel.</li></ul>`,
+    acts: [['t:0', 'From the start'], ['view:apron', 'On the stand'], ['view:doors', 'At the doors'], ['tab:turn', 'See the chart']],
+    x: 'A quick turnaround raises utilisation: with 1 h 45 min sectors, cutting the turn from 50 to 30 minutes gives about one more flight a day.',
+    q: { q: 'What usually sets the minimum turnaround time of a narrow-body?', a: ['The cabin: deboarding, cabin preparation and boarding', 'Refuelling', 'Unloading the bags', 'The walk-around inspection'], c: 0, why: 'Bags and fuel can run in parallel; the passengers in the cabin form the critical path, so two doors and no cleaning crew save the most time.' } },
+  { t: 'The full-service turn', s: 'Bridge, catering, cleaning',
+    set: { scene: 'apron', turn: 'fsc', ft: 0, view: 'apron' },
+    b: `<p>The network carrier's A321neo takes about <b>50 minutes</b>: everyone uses the jet bridge at door 1L, catering trucks replace the trolleys at the right doors, cleaners prepare the cabin and transfer bags are moved to other flights.</p>
+<ul><li>One door for the passengers: deboarding and boarding take longer.</li><li>Fuelling is done before boarding here.</li><li>The longer turn suits the hub: the aircraft waits for the next wave anyway.</li></ul>`,
+    acts: [['t:0', 'From the start'], ['turn:lcc', 'Compare: low cost'], ['turn:fsc', 'Full service'], ['view:doors', 'At the doors']],
+    x: 'Network carriers accept longer turnarounds (catering, cleaning, one-door boarding, transfer bags) because the hub schedule keeps aircraft on the ground between waves anyway.',
+    q: { q: 'Which of these lengthens the turnaround of a full-service carrier compared with a low-cost carrier?', a: ['Catering, cleaning crews and boarding through one door', 'Using both doors with stairs', 'No catering', 'Fuelling while passengers board'], c: 0, why: 'More services and a single boarding door add time to the cabin tasks on the critical path.' } },
+  { t: 'Fuelling with passengers on board', s: 'Allowed, with precautions',
+    set: { scene: 'apron', turn: 'lcc', ft: 12, view: 'fuel' },
+    b: `<p>To save minutes, the low-cost crew fuels while passengers board. EU Air OPS allows this (CAT.OP.MPA.195), but only with precautions:</p>
+<ul><li>Qualified personnel at the aircraft, ready to start and direct an evacuation by the quickest means.</li><li>Two-way communication between the ground crew supervising the fuelling and the crew on board.</li><li>Exits kept clear and ready, with stairs or bridge in place; seat belt signs off, no smoking signs on, cabin lights on; passengers told.</li><li>Not with avgas or wide-cut fuel (CAT.OP.MPA.200 allows wide-cut fuel only when needed and with extra precautions).</li></ul>`,
+    acts: [['view:fuel', 'At the fuel truck'], ['t:12', 'Fuelling'], ['view:apron', 'On the stand']],
+    x: 'Refuelling with passengers embarking, on board or disembarking: qualified personnel ready to initiate and direct an evacuation, two-way communication with the ground crew, exits clear (CAT.OP.MPA.195).',
+    q: { q: 'Which is required when an aeroplane is refuelled with passengers on board?', a: ['Qualified personnel ready to initiate and direct an evacuation, and two-way communication with the ground crew', 'All passengers must wear their seat belts', 'The engines must be running', 'Only the rear door may be open'], c: 0, why: 'Seat belts must not be fastened so that passengers can leave quickly; the crew must be ready to evacuate and in contact with the fuelling supervisor.' } },
+  { t: 'Cost index and tankering', s: 'Time against fuel',
+    set: { scene: 'map', model: 'fsc', view: 'ci', t: 8 * 60, ci: true },
+    b: `<p>Every airline trades time against fuel. The FMS does it with the <b>cost index</b>: <b>CI = time-related cost ÷ fuel cost</b>.</p>
+<ul><li>CI 0: lowest fuel burn (maximum range speed). Maximum CI: the shortest flight time (fastest speed allowed).</li><li>A hub carrier raises the CI to make up a delay and keep connections; a carrier with cheap time costs flies slower.</li><li><b>Tankering</b>: carrying extra fuel from a cheap airport to skip or cut fuelling at an expensive one, or to save time in a short turn. The extra mass burns roughly 3 to 4 % of the carried fuel per hour of flight.</li><li>Since 2025 EU rules (ReFuelEU Aviation) require aircraft to uplift at least 90 % of the fuel they need for the year at each EU airport, to stop tankering for price.</li></ul>`,
+    acts: [['ci:on', 'CI 0 against CI 80'], ['ci:off', 'Back to the network']],
+    x: 'Cost index = time costs ÷ fuel costs. CI 0 → minimum fuel (maximum range speed). High CI → minimum time.',
+    q: { q: 'An operator selects a cost index of zero. What does the FMS optimise?', a: ['Minimum fuel burn, flying at maximum range speed', 'Minimum flight time', 'Maximum endurance', 'The speed for the best rate of climb'], c: 0, why: 'With CI 0 time costs count for nothing, so the FMS flies for minimum fuel per distance: maximum range speed.' } },
+
+  { g: 'Freedoms of the air' },
+  { t: 'The first two freedoms', s: 'Overfly and land for fuel',
+    set: { scene: 'map', mode: 'rights', fr: 1, view: 'rights', tab: 'rights' },
+    b: `<p>The freedoms of the air are the commercial rights one state gives the airlines of another. They come from the <b>Chicago Conference of 1944</b>.</p>
+<ul><li><b>1st freedom</b>: fly across another state without landing.</li><li><b>2nd freedom</b>: land there for non-traffic purposes, such as fuel or repairs, without taking on or putting down passengers, cargo or mail.</li><li>These two "transit" freedoms are in the <b>International Air Services Transit Agreement</b> (the two freedoms agreement).</li><li>In the model our airline is from state A. Green paths carry traffic under the freedom, white is our own traffic, grey carries none.</li></ul>`,
+    acts: [['fr:1', '1st: overfly'], ['fr:2', '2nd: technical stop'], ['tab:rights', 'All nine freedoms']],
+    x: 'First freedom: overfly without landing. Second freedom: land for non-traffic purposes. Both in the International Air Services Transit Agreement (1944).',
+    q: { q: 'An airline lands in another state only to refuel, without taking on or putting down any traffic. Which freedom does it use?', a: ['The second freedom', 'The first freedom', 'The fifth freedom', 'The seventh freedom'], c: 0, why: 'A landing for non-traffic purposes, such as fuel or maintenance, is the second freedom.' } },
+  { t: 'Third and fourth freedoms', s: 'The basic commercial rights',
+    set: { scene: 'map', mode: 'rights', fr: 3, view: 'rights', tab: 'rights' },
+    b: `<p>The 3rd and 4th freedoms are the core of every bilateral air service agreement.</p>
+<ul><li><b>3rd freedom</b>: carry passengers, cargo and mail from the home state A to state B.</li><li><b>4th freedom</b>: carry them from B back to the home state A.</li><li>Together they allow a normal return service between the two states. They are in the <b>International Air Transport Agreement</b> (five freedoms), which few states signed: in practice they are granted in <b>bilateral</b> agreements.</li></ul>`,
+    acts: [['fr:3', '3rd: home to B'], ['fr:4', '4th: B to home']],
+    x: '3rd freedom: put down traffic in another state that was taken on in the home state. 4th freedom: take on traffic in another state for the home state.',
+    q: { q: 'A Swiss airline carries passengers from Madrid to Zurich. Which freedom does Spain grant it?', a: ['The fourth freedom', 'The third freedom', 'The fifth freedom', 'The eighth freedom'], c: 0, why: 'Taking on traffic in the other state with destination in the airline\'s home state is the fourth freedom.' } },
+  { t: 'Fifth and sixth freedoms', s: 'Beyond and through the home state',
+    set: { scene: 'map', mode: 'rights', fr: 5, view: 'rights', tab: 'rights' },
+    b: `<p>The <b>5th freedom</b> lets the airline carry traffic between two foreign states on a flight that starts or ends in its home state: Zurich – Madrid – Lisbon, selling seats Madrid to Lisbon. It needs the consent of both B and C.</p>
+<ul><li>The <b>6th freedom</b> is the hub carrier's daily business: Madrid to Vienna via Zurich, on two flights through the home state.</li><li>It is a combination of the 4th and 3rd freedoms and is not written in the 1944 agreements.</li><li>Press "Hub network" to see where this traffic comes from: every connection at Zurich between two foreign cities is 6th-freedom traffic.</li></ul>`,
+    acts: [['fr:5', '5th: beyond'], ['fr:6', '6th: via home'], ['model:fsc', 'Hub network']],
+    x: '5th freedom: traffic between two foreign states on a service from or to the home state. 6th freedom (unofficial): between two foreign states via the home state.',
+    q: { q: 'A Swiss airline flies Zurich – Madrid – Lisbon and sells tickets Madrid to Lisbon. Which freedom is this?', a: ['The fifth freedom', 'The sixth freedom', 'The seventh freedom', 'The eighth freedom'], c: 0, why: 'Traffic between two foreign states on a flight that starts in the home state is the fifth freedom.' } },
+  { t: 'Seventh freedom and cabotage', s: 'Without touching home',
+    set: { scene: 'map', mode: 'rights', fr: 7, view: 'rights', tab: 'rights' },
+    b: `<p>The last three freedoms let an airline fly where it does not touch its home state at all.</p>
+<ul><li><b>7th freedom</b>: between two foreign states on a service that does not touch home: Madrid – Lisbon.</li><li><b>8th freedom</b> (consecutive cabotage): domestic traffic in B on a flight from home: Zurich – Madrid – Barcelona, selling Madrid – Barcelona.</li><li><b>9th freedom</b> (stand-alone cabotage): a purely domestic service inside B.</li><li><b>Cabotage</b>: Article 7 of the Chicago Convention lets each state keep its domestic traffic to its own airlines. Inside the EU single market, EU airlines may fly all of these, including cabotage.</li></ul>`,
+    acts: [['fr:7', '7th: outside home'], ['fr:8', '8th: consecutive cabotage'], ['fr:9', '9th: stand-alone cabotage']],
+    x: 'Cabotage = traffic between two points within the same state. Chicago Convention Article 7 allows a state to refuse cabotage to foreign airlines.',
+    q: { q: 'A foreign airline operates flights between two airports of the same state, with no link to its home state. What is this called?', a: ['Stand-alone cabotage (ninth freedom)', 'Consecutive cabotage (eighth freedom)', 'Seventh freedom', 'Second freedom'], c: 0, why: 'Domestic traffic within another state on a service not linked to the home state is stand-alone cabotage, the ninth freedom.' } },
+];
