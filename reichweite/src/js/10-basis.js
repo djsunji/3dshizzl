@@ -24,6 +24,10 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 const EX = 3;                                    // Höhen dreifach
 const Y = ft => ft / 6076.12 * EX;               // ft → Bild (NM)
 const FTof = y => y / EX * 6076.12;
+// Steigflug (Start, Vx und Vy, Bergkette): echte Höhen ohne Überhöhung, damit Flugzeug, Piste und Berg zusammenpassen
+const EXC = 1;
+const Yc = ft => ft / 6076.12 * EXC;
+const KM = 1 / 1852;                             // Meter → NM
 
 /* ---------- Zustand ---------- */
 // mode: range (gleicher Treibstoff, wie weit?), hold (Warteschleife, wie lange?), climb (Vx und Vy), glide (ohne Schub), ci (Cost Index)

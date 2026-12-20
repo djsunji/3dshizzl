@@ -10,7 +10,7 @@ const camera = new T.PerspectiveCamera(34, 1, 0.02, 4000);
 camera.position.set(100, 120, 300);
 const controls = new T.OrbitControls(camera, cv);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 700; controls.minDistance = 0.15; controls.maxPolarAngle = Math.PI * 0.53; controls.zoomSpeed = 1.1;
-const SUN = V(-0.45, 0.62, 0.64).normalize();
+const SUN = V(-0.45, 0.62, 0.64).normalize(), SUN_DEF = SUN.clone(), SUN_CL = V(0.22, 0.58, 0.78).normalize();
 const hemiL = new T.HemisphereLight(0xffffff, 0x8f9aa8, 0.75); scene.add(hemiL);
 const keyL = new T.DirectionalLight(0xffffff, 0.85); keyL.position.copy(SUN).multiplyScalar(200); scene.add(keyL);
 const rimL = new T.DirectionalLight(0xbfd6ff, 0.25); rimL.position.set(60, 20, -80); scene.add(rimL);
@@ -59,9 +59,9 @@ function canvasTex(w, h) { const c = document.createElement('canvas'); c.width =
 /* ---------- Linien mit fester Breite in Pixeln (wie im TCAS-Modell) ---------- */
 const PX = { k: 0.001 };
 const LINE_VS = 'attribute vec3 aN; attribute float aL; attribute vec4 aCol; uniform float uPx; uniform float uW; varying vec4 vCol; varying float vL; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); float d = length(cameraPosition - w.xyz); w.xyz += normalize(mat3(modelMatrix) * aN) * (uW * 0.5 * uPx * d); vCol = aCol; vL = aL; gl_Position = projectionMatrix * viewMatrix * w; }';
-const LINE_FS = 'varying vec4 vCol; varying float vL; void main(){ if (vL >= 0.0 && fract(vL) > 0.55) discard; gl_FragColor = vCol; }';
+const LINE_FS = 'uniform float uO; varying vec4 vCol; varying float vL; void main(){ if (vL >= 0.0 && fract(vL) > 0.55) discard; gl_FragColor = vec4(vCol.rgb, vCol.a * uO); }';
 const lineMats = [];
-function lineMat(w, o) { const m = new T.ShaderMaterial(Object.assign({ uniforms: { uPx: { value: PX.k }, uW: { value: w } }, vertexShader: LINE_VS, fragmentShader: LINE_FS, transparent: true, depthWrite: false }, o)); lineMats.push(m); return m; }
+function lineMat(w, o) { const m = new T.ShaderMaterial(Object.assign({ uniforms: { uPx: { value: PX.k }, uW: { value: w }, uO: { value: 1 } }, vertexShader: LINE_VS, fragmentShader: LINE_FS, transparent: true, depthWrite: false }, o)); lineMats.push(m); return m; }
 const SIDES = 6, RING6 = [...Array(SIDES)].map((_, k) => [Math.cos(k / SIDES * TAU), Math.sin(k / SIDES * TAU)]);
 const _t = V(0, 0, 0), _n1 = V(0, 0, 0), _n2 = V(0, 0, 0), _h = V(0, 0, 0), _col = new T.Color();
 // lines: [{ p: [Vector3 …], c: Farbe, a: Deckkraft, a1: Deckkraft am Ende, dash: Anzahl Striche (0 = durchgezogen), closed }]

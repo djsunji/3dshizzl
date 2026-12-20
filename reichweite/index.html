@@ -4732,6 +4732,10 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 const EX = 3;                                    // Höhen dreifach
 const Y = ft => ft / 6076.12 * EX;               // ft → Bild (NM)
 const FTof = y => y / EX * 6076.12;
+// Steigflug (Start, Vx und Vy, Bergkette): echte Höhen ohne Überhöhung, damit Flugzeug, Piste und Berg zusammenpassen
+const EXC = 1;
+const Yc = ft => ft / 6076.12 * EXC;
+const KM = 1 / 1852;                             // Meter → NM
 
 /* ---------- Zustand ---------- */
 // mode: range (gleicher Treibstoff, wie weit?), hold (Warteschleife, wie lange?), climb (Vx und Vy), glide (ohne Schub), ci (Cost Index)
@@ -4766,7 +4770,7 @@ const camera = new T.PerspectiveCamera(34, 1, 0.02, 4000);
 camera.position.set(100, 120, 300);
 const controls = new T.OrbitControls(camera, cv);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 700; controls.minDistance = 0.15; controls.maxPolarAngle = Math.PI * 0.53; controls.zoomSpeed = 1.1;
-const SUN = V(-0.45, 0.62, 0.64).normalize();
+const SUN = V(-0.45, 0.62, 0.64).normalize(), SUN_DEF = SUN.clone(), SUN_CL = V(0.22, 0.58, 0.78).normalize();
 const hemiL = new T.HemisphereLight(0xffffff, 0x8f9aa8, 0.75); scene.add(hemiL);
 const keyL = new T.DirectionalLight(0xffffff, 0.85); keyL.position.copy(SUN).multiplyScalar(200); scene.add(keyL);
 const rimL = new T.DirectionalLight(0xbfd6ff, 0.25); rimL.position.set(60, 20, -80); scene.add(rimL);
@@ -4815,9 +4819,9 @@ function canvasTex(w, h) { const c = document.createElement('canvas'); c.width =
 /* ---------- Linien mit fester Breite in Pixeln (wie im TCAS-Modell) ---------- */
 const PX = { k: 0.001 };
 const LINE_VS = 'attribute vec3 aN; attribute float aL; attribute vec4 aCol; uniform float uPx; uniform float uW; varying vec4 vCol; varying float vL; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); float d = length(cameraPosition - w.xyz); w.xyz += normalize(mat3(modelMatrix) * aN) * (uW * 0.5 * uPx * d); vCol = aCol; vL = aL; gl_Position = projectionMatrix * viewMatrix * w; }';
-const LINE_FS = 'varying vec4 vCol; varying float vL; void main(){ if (vL >= 0.0 && fract(vL) > 0.55) discard; gl_FragColor = vCol; }';
+const LINE_FS = 'uniform float uO; varying vec4 vCol; varying float vL; void main(){ if (vL >= 0.0 && fract(vL) > 0.55) discard; gl_FragColor = vec4(vCol.rgb, vCol.a * uO); }';
 const lineMats = [];
-function lineMat(w, o) { const m = new T.ShaderMaterial(Object.assign({ uniforms: { uPx: { value: PX.k }, uW: { value: w } }, vertexShader: LINE_VS, fragmentShader: LINE_FS, transparent: true, depthWrite: false }, o)); lineMats.push(m); return m; }
+function lineMat(w, o) { const m = new T.ShaderMaterial(Object.assign({ uniforms: { uPx: { value: PX.k }, uW: { value: w }, uO: { value: 1 } }, vertexShader: LINE_VS, fragmentShader: LINE_FS, transparent: true, depthWrite: false }, o)); lineMats.push(m); return m; }
 const SIDES = 6, RING6 = [...Array(SIDES)].map((_, k) => [Math.cos(k / SIDES * TAU), Math.sin(k / SIDES * TAU)]);
 const _t = V(0, 0, 0), _n1 = V(0, 0, 0), _n2 = V(0, 0, 0), _h = V(0, 0, 0), _col = new T.Color();
 // lines: [{ p: [Vector3 …], c: Farbe, a: Deckkraft, a1: Deckkraft am Ende, dash: Anzahl Striche (0 = durchgezogen), closed }]
@@ -5066,34 +5070,16 @@ float cloudD(vec2 p){
   return clamp(d * (0.75 + 0.35 * fb(p / 1.1 + 7.1)), 0.0, 1.0);
 }`;
 const CLOUD_Y = Y(5500);
-const groundU = {
-  uSea: { value: new T.Color() }, uSea2: { value: new T.Color() }, uFog: { value: new T.Color() }, uFogN: { value: 300 }, uFogF: { value: 3000 },
-  uSun: { value: SUN }, uLight: { value: 1 }, uDark: { value: 0 }, uCov: { value: 0.5 }, uCY: { value: CLOUD_Y },
-};
-const ground = new T.Mesh(new T.PlaneGeometry(16000, 12000, 1, 1).rotateX(-Math.PI / 2).translate(1400, 0, 0), new T.ShaderMaterial({
-  uniforms: groundU, depthWrite: false, extensions: { derivatives: true },
-  vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-  fragmentShader: `uniform vec3 uSea; uniform vec3 uSea2; uniform vec3 uFog; uniform float uFogN; uniform float uFogF; uniform float uLight; uniform vec3 uSun; uniform float uDark; uniform float uCY;
-varying vec3 vW;
-${NOISE_GLSL}
-${CLOUD_GLSL}
+const LAND_GLSL = `
 // Kontinente: > 0.5 ist Land; rund um die Flugplätze (x −40 … 140) immer Land
 float cont(vec2 p){ return fb6(p / 420.0 + vec2(3.1, 8.7)) + 0.24 * smoothstep(260.0, 60.0, length(vec2(max(0.0, abs(p.x - 50.0) - 90.0), p.y))); }
 // Gebirge: Grate (ridged noise) in Bergregionen, sonst sanfte Hügel; Höhe 0..1, rund um die Pisten flach
 float mtn(vec2 p){ return smoothstep(0.56, 0.74, fb(p / 340.0 + vec2(5.2, 1.7))) * smoothstep(20.0, 120.0, length(vec2(max(0.0, abs(p.x - 45.0) - 95.0), p.y))); }
 float hgt(vec2 p, float m){ return m * rg(p / 16.0) * 0.9 + 0.07 * fb(p / 9.0); }
-void main(){
-  vec2 p = vW.xz;
-  float d = length(cameraPosition - vW);
-  float px = length(fwidth(p));                       // NM pro Pixel
-  float c = cont(p);
-  float land = smoothstep(0.485, 0.5, c);
-  // Relief und Licht: Höhe aus Rauschen, Normale aus Differenzen
-  float m = mtn(p), e = 0.25 + px;
-  float h0 = hgt(p, m), hx = hgt(p + vec2(e, 0.0), m), hz = hgt(p + vec2(0.0, e), m);
-  vec3 N = normalize(vec3(-(hx - h0) / e * 14.0, 1.0, -(hz - h0) / e * 14.0));
-  float lit = 0.55 + 0.6 * max(dot(N, uSun), 0.0);
-  // Tiefland: Felder (gedrehte Raster, je Feld eine Frucht), aus der Ferne ihr Mittelwert
+// Tiefland (vor dem Licht): Felder (gedrehte Raster, je Feld eine Frucht; nah kleinere Felder mit Hecken), Wald, Dörfer,
+// Flüsse. m Gebirge 0..1, h0 Relief 0..1, c Kontinent (> 0.5 Land)
+vec3 lowland(vec2 p, float px, float m, float h0, float c){
+  // aus der Ferne der Mittelwert der Felder
   float ang = 0.35 + 0.6 * (vn(p / 60.0) - 0.5);
   mat2 R = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
   vec2 q = R * p, cs = vec2(0.95, 0.6);
@@ -5104,6 +5090,23 @@ void main(){
   else if (k < 0.76) fc = vec3(0.50, 0.41, 0.29); else if (k < 0.9) fc = vec3(0.33, 0.47, 0.20); else fc = vec3(0.62, 0.62, 0.32);
   float edge = min(min(f.x, 1.0 - f.x) * cs.x, min(f.y, 1.0 - f.y) * cs.y);
   fc *= 1.0 - 0.16 * (1.0 - smoothstep(0.0, 0.03, edge));
+  // Nahbereich: kleinere Felder mit Fahrgassen, Hecken und Feldwegen
+  float nearF = 1.0 - smoothstep(0.0012, 0.005, px);
+  if (nearF > 0.0) {
+    vec2 sub = vec2(4.0, 3.0), sq = f * sub, sc2 = floor(sq), sf = fract(sq);
+    float k2 = h21(cell * 3.7 + sc2);
+    vec3 s2 = fc * (0.82 + 0.36 * k2);
+    if (k2 > 0.82) s2 = mix(s2, vec3(0.50, 0.42, 0.30), 0.65);
+    float dir = step(0.5, h21(cell + sc2 * 1.3 + 9.0));
+    float rows = sin(mix(sq.y, sq.x, dir) * 6.2832 * 24.0);
+    s2 *= 1.0 + 0.07 * rows * (1.0 - smoothstep(0.00025, 0.0009, px));
+    float e2 = min(min(sf.x, 1.0 - sf.x) * cs.x / sub.x, min(sf.y, 1.0 - sf.y) * cs.y / sub.y);
+    float hedge = (1.0 - smoothstep(0.0022, 0.0042, e2)) * step(0.5, h21(cell * 1.9 + sc2 + 4.0));
+    s2 = mix(s2, vec3(0.16, 0.25, 0.11) * (0.8 + 0.4 * vn(p * 300.0)), hedge * 0.9);
+    float track = (1.0 - smoothstep(0.0011, 0.002, e2)) * (1.0 - hedge) * step(0.72, h21(cell * 2.3 + sc2));
+    s2 = mix(s2, vec3(0.62, 0.58, 0.47), track * 0.75);
+    fc = mix(fc, s2, nearF);
+  }
   float fl = 1.0 - smoothstep(0.07, 0.28, px);       // Felder nur, wo ein Feld mehrere Pixel gross ist
   float rgA = fb(p / 22.0 + 4.0), rgB = fb(p / 5.0 + 9.0);
   vec3 avg = mix(mix(vec3(0.40, 0.52, 0.23), vec3(0.60, 0.60, 0.33), smoothstep(0.4, 0.7, rgA)), vec3(0.52, 0.47, 0.30), smoothstep(0.55, 0.8, rgB) * 0.6);
@@ -5111,23 +5114,134 @@ void main(){
   // Wald
   float fo = smoothstep(0.6, 0.7, fb(p / 9.0 + 11.0) * 0.7 + fb(p / 1.6) * 0.3) + m * 0.35 * smoothstep(0.2, 0.5, h0);
   vec3 wood = mix(vec3(0.18, 0.29, 0.13), vec3(0.29, 0.40, 0.19), fb(p / 0.9 + 3.0) * mix(0.5, 1.0, fl));
+  wood *= 1.0 + (vn(p * 280.0) - 0.5) * 0.5 * (1.0 - smoothstep(0.0008, 0.004, px));   // Baumkronen aus der Nähe
   vec3 lc = mix(lowc, wood, clamp(fo, 0.0, 1.0) * 0.8);
   // Dörfer und Städte
   vec2 tc = floor(p / 6.0); vec2 to = (vec2(h21(tc + 1.3), h21(tc + 7.9)) - 0.5) * 4.0;
   float town = (1.0 - smoothstep(0.15, 0.55 + h21(tc) * 0.6, length(p - (tc + 0.5) * 6.0 - to))) * step(0.82, h21(tc + 3.3)) * (1.0 - m) * fl;
   vec3 tcol = mix(vec3(0.56, 0.53, 0.50), vec3(0.70, 0.48, 0.40), step(0.5, vn(p * 18.0))) * (0.85 + 0.3 * vn(p * 40.0));
   lc = mix(lc, mix(vec3(0.55, 0.55, 0.52), tcol, fl), town * 0.85);
+  // Flüsse im Tiefland
+  float rv = abs(fb(p / 45.0 + 9.0) - 0.5);
+  float rw = 0.0035 + px * 0.6;
+  lc = mix(lc, uSea * 1.1, (1.0 - smoothstep(rw * 0.6, rw, rv)) * (1.0 - m) * smoothstep(0.52, 0.56, c) * (1.0 - smoothstep(0.006, 0.03, px)));
+  return lc;
+}
+`;
+// Talboden im Steigflug (in Metern, nah gesehen): Felder in Streifen (Wiese, Getreide, Stoppeln, Acker, Mais), Ränder,
+// Hecken und Feldwege, Waldstücke mit scharfem Rand, Dörfer mit Dächern und Gärten, Fluss mit Ufergehölz, Hauptstrasse.
+// Alles nach Pixelgrösse gefiltert (pm = Meter je Pixel): feine Linien werden schwächer statt zu flimmern.
+const FARM_GLSL = `
+float gVil;
+float lin(float d, float w, float pm){ return clamp((w - d) / pm + 0.5, 0.0, 1.0) * min(1.0, 2.0 * w / pm); }
+vec3 crop(float k){
+  if (k < 0.28) return vec3(0.30, 0.44, 0.17);
+  if (k < 0.42) return vec3(0.41, 0.52, 0.21);
+  if (k < 0.54) return vec3(0.71, 0.63, 0.35);
+  if (k < 0.63) return vec3(0.62, 0.57, 0.40);
+  if (k < 0.73) return vec3(0.45, 0.36, 0.25);
+  if (k < 0.86) return vec3(0.21, 0.35, 0.12);
+  return vec3(0.53, 0.56, 0.27);
+}
+vec3 farm(vec2 p, float px){
+  vec2 q = p * 1852.0; float pm = max(px * 1852.0, 0.05);
+  vec3 avg = vec3(0.43, 0.48, 0.23);
+  // Blöcke zwischen Wegen (leicht gedreht, Reihen versetzt), darin Streifen quer oder längs
+  vec2 r = mat2(0.958, 0.287, -0.287, 0.958) * q;
+  vec2 bs = vec2(560.0, 340.0);
+  float row = floor(r.y / bs.y); r.x += h21(vec2(row, 7.1)) * bs.x;
+  vec2 bc = floor(r / bs), bf = fract(r / bs);
+  float dir = step(0.5, h21(bc + 5.3)), n = floor(mix(3.0, 9.0, h21(bc + 2.9)));
+  float ac = mix(bf.y, bf.x, dir) * n, si = floor(ac), sf = fract(ac), sw = mix(bs.y, bs.x, dir) / n;
+  vec3 c = crop(h21(bc * 1.7 + vec2(si * 3.1, si * 0.7) + 0.5));
+  float near = 1.0 - smoothstep(2.0, 9.0, pm);
+  c *= 0.93 + 0.14 * vn(q / 40.0 + si * 7.0) * (1.0 - smoothstep(10.0, 40.0, pm)) + 0.04 * sin(mix(r.y, r.x, 1.0 - dir) * 0.35) * near;
+  c = mix(c, c * 0.72, lin(min(sf, 1.0 - sf) * sw, 0.9, pm) * 0.7);                          // Feldränder
+  // Ränder der Blöcke: Hecken (dunkel) oder Feldwege (hell), je Kante zufällig
+  float ex = min(bf.x, 1.0 - bf.x) * bs.x, ez = min(bf.y, 1.0 - bf.y) * bs.y;
+  vec2 ix = vec2(bc.x + step(0.5, bf.x), bc.y), iz = vec2(bc.x, bc.y + step(0.5, bf.y));
+  float hedge = max(lin(ex, 4.0, pm) * step(0.55, h21(ix + 9.3)), lin(ez, 4.0, pm) * step(0.6, h21(iz + 4.1)));
+  float track = max(lin(ex, 1.8, pm) * step(h21(ix + 9.3), 0.55) * step(0.45, h21(ix + 2.2)), lin(ez, 1.8, pm) * step(h21(iz + 4.1), 0.6) * step(0.3, h21(iz + 8.8)));
+  c = mix(c, vec3(0.63, 0.60, 0.50), track * 0.85);
+  c = mix(c, vec3(0.13, 0.22, 0.09) * (0.8 + 0.4 * vn(q / 5.0)), hedge * 0.9);
+  // aus der Ferne: Mittelwert der Streifen, dann der Blöcke
+  c = mix(avg * (0.88 + 0.24 * h21(bc)), c, 1.0 - smoothstep(sw * 0.3, sw * 1.2, pm));
+  c = mix(avg, c, 1.0 - smoothstep(180.0, 600.0, pm));
+  // Wald: grosse Stücke mit scharfem Rand, am Rand Laubbäume, aus der Nähe Baumkronen
+  float fn = fb(p * 1.25 + vec2(4.2, 1.3)) * 0.86 + fb(p * 4.6 + 1.1) * 0.14, aa = fwidth(fn) + 1e-4;
+  float fo = smoothstep(0.585 - aa, 0.585 + aa, fn);
+  vec3 wood = mix(vec3(0.085, 0.15, 0.07), vec3(0.15, 0.24, 0.10), vn(q / 70.0));
+  wood = mix(vec3(0.20, 0.31, 0.12), wood, smoothstep(0.585, 0.595, fn));
+  wood *= 1.0 + (vn(q / 6.0) - 0.5) * 0.7 * (1.0 - smoothstep(1.5, 6.0, pm));
+  // Dörfer: Häuser mit roten und grauen Dächern, Gärten, Strassen; aus der Ferne ein Mittelwert
+  vec2 vc = floor(q / 2600.0), vo = (vec2(h21(vc + 1.3), h21(vc + 7.9)) - 0.5) * 1300.0, vp = q - (vc + 0.5) * 2600.0 - vo;
+  float vr = 170.0 + 260.0 * h21(vc + 4.4);
+  float vil = step(0.42, h21(vc + 3.3)) * (1.0 - smoothstep(vr * 0.7, vr, length(vp) + (vn(q / 90.0) - 0.5) * 140.0));
+  vec2 ls = vec2(30.0, 24.0), lc = floor(r / ls), lf = fract(r / ls) - 0.5;
+  float hk = h21(lc + 2.2), street = step(mod(lc.y, 4.0), 0.5);
+  vec2 hs = vec2(0.2 + 0.14 * h21(lc + 5.1), 0.18 + 0.12 * h21(lc + 6.7));
+  float house = step(abs(lf.x), hs.x) * step(abs(lf.y), hs.y) * step(0.22, hk) * (1.0 - street);
+  vec3 roof = hk < 0.5 ? vec3(0.58, 0.31, 0.22) : hk < 0.7 ? vec3(0.66, 0.40, 0.28) : hk < 0.85 ? vec3(0.40, 0.40, 0.42) : vec3(0.64, 0.62, 0.60);
+  vec3 vcol = mix(vec3(0.34, 0.46, 0.20) * (0.85 + 0.3 * vn(q / 9.0)), roof, house);
+  vcol = mix(vcol, vec3(0.52, 0.52, 0.52), street * 0.9);
+  vcol = mix(vec3(0.50, 0.45, 0.37), vcol, 1.0 - smoothstep(3.0, 9.0, pm));
+  gVil = vil;
+  // Fluss mit Ufergehölz (südlich des Flughafens), Hauptstrasse (nördlich)
+  float zr = (0.95 + 0.22 * sin(p.x * 0.8 + 0.6) + 0.10 * sin(p.x * 2.1 + 1.7) + 0.04 * sin(p.x * 5.3)) * 1852.0, dr = abs(q.y - zr);
+  float riv = lin(dr, 20.0, pm), bank = lin(dr, 60.0, pm) * (1.0 - riv) * (0.6 + 0.4 * step(0.35, vn(q / 50.0)));
+  float zs = (-1.25 + 0.06 * sin(p.x * 0.7 + 2.0)) * 1852.0, road = lin(abs(q.y - zs), 4.0, pm);
+  vec3 col = mix(c, wood, fo);
+  col = mix(col, vcol, vil);
+  col = mix(col, vec3(0.12, 0.21, 0.09) * (0.8 + 0.4 * vn(q / 6.0)), bank);
+  col = mix(col, vec3(0.33, 0.50, 0.53) * (0.9 + 0.15 * vn(q / 30.0)), riv);
+  col = mix(col, vec3(0.38, 0.38, 0.40), road);
+  return col;
+}`;
+const groundU = {
+  uSea: { value: new T.Color() }, uSea2: { value: new T.Color() }, uFog: { value: new T.Color() }, uFogN: { value: 300 }, uFogF: { value: 3000 },
+  uSun: { value: SUN }, uLight: { value: 1 }, uDark: { value: 0 }, uCov: { value: 0.5 }, uCY: { value: CLOUD_Y }, uHaze: { value: 0 },
+};
+// Netz des Bodens: um den Ursprung (Pisten des Steigflugs) feine Dreiecke, nach aussen immer gröbere. Zwei riesige
+// Dreiecke werden nah an der Kamera falsch abgeschnitten (Löcher im Boden, durch die der Himmel scheint).
+function groundGeo(x0, x1, z0, z1) {
+  const ax = (a, b) => { const v = [0]; let x = 0, st = 0.5; while (x < 12000) { x += st; if (x > 6) st *= 1.25; v.push(x, -x); } return [a, b, ...v.filter(u => u > a && u < b)].sort((p, q) => p - q); };
+  const xs = ax(x0, x1), zs = ax(z0, z1), nx = xs.length, pos = new Float32Array(nx * zs.length * 3), idx = [];
+  zs.forEach((z, j) => xs.forEach((x, i) => { const o = (j * nx + i) * 3; pos[o] = x; pos[o + 2] = z; }));
+  for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i; idx.push(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setIndex(idx); return g;
+}
+const ground = new T.Mesh(groundGeo(-6600, 9400, -6000, 6000), new T.ShaderMaterial({
+  uniforms: groundU, depthWrite: false, extensions: { derivatives: true },
+  vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform vec3 uSea; uniform vec3 uSea2; uniform vec3 uFog; uniform float uFogN; uniform float uFogF; uniform float uLight; uniform vec3 uSun; uniform float uDark; uniform float uCY; uniform float uHaze;
+varying vec3 vW;
+${NOISE_GLSL}
+${CLOUD_GLSL}
+${LAND_GLSL}
+${FARM_GLSL}
+void main(){
+  vec2 p = vW.xz; gVil = 0.0;
+  float d = length(cameraPosition - vW);
+  float px = length(fwidth(p));                       // NM pro Pixel
+  float c = cont(p);
+  float land = smoothstep(0.485, 0.5, c);
+  // Relief und Licht: Höhe aus Rauschen, Normale aus Differenzen
+  float m = mtn(p), e = 0.25 + px;
+  float h0 = hgt(p, m), hx = hgt(p + vec2(e, 0.0), m), hz = hgt(p + vec2(0.0, e), m);
+  vec3 N = normalize(vec3(-(hx - h0) / e * 14.0, 1.0, -(hz - h0) / e * 14.0));
+  float lit = 0.55 + 0.6 * max(dot(N, uSun), 0.0);
+  vec3 lc = lowland(p, px, m, h0, c);
+  // Steigflug: rund um das Tal ein Talboden wie aus der Nähe gesehen
+  float wF = uHaze * (1.0 - smoothstep(18.0, 30.0, length(p - vec2(4.0, 0.0))));
+  if (wF > 0.0) { lc = mix(lc, farm(p, px), wF); lit = mix(lit, 0.55 + 0.6 * uSun.y, wF); }
   // Gebirge: Fels und Schnee nach Höhe und Steilheit
   float steep = 1.0 - N.y;
   vec3 rock = mix(vec3(0.48, 0.44, 0.39), vec3(0.62, 0.58, 0.52), fb(p / 0.8));
   lc = mix(lc, rock, smoothstep(0.25, 0.55, h0) * m + smoothstep(0.35, 0.6, steep) * m * 0.6);
   float snow = smoothstep(0.55, 0.7, h0 + (fb(p / 3.0) - 0.5) * 0.18) * smoothstep(0.75, 0.2, steep);
   lc = mix(lc, vec3(0.94, 0.96, 0.99), snow);
-  // Flüsse im Tiefland
-  float rv = abs(fb(p / 45.0 + 9.0) - 0.5);
-  float rw = 0.0035 + px * 0.6;
-  lc = mix(lc, uSea * 1.1, (1.0 - smoothstep(rw * 0.6, rw, rv)) * (1.0 - m) * smoothstep(0.52, 0.56, c) * (1.0 - smoothstep(0.006, 0.03, px)));
   lc *= lit;
+  vec2 tc = floor(p / 6.0); vec2 to = (vec2(h21(tc + 1.3), h21(tc + 7.9)) - 0.5) * 4.0;
   // Meer: flach nahe der Küste heller, Sonnenglanz
   float shal = smoothstep(0.42, 0.485, c);
   vec3 sc = mix(uSea, uSea2, shal) * (0.94 + 0.1 * fb(p / 4.0));
@@ -5143,8 +5257,9 @@ void main(){
   col = mix(col, col * vec3(0.55, 0.65, 1.0), uDark);
   float tl = (1.0 - smoothstep(0.1, 0.5 + h21(tc) * 0.6, length(p - (tc + 0.5) * 6.0 - to))) * step(0.82, h21(tc + 3.3)) * (1.0 - m) * land;
   col += vec3(1.0, 0.72, 0.38) * tl * uDark * (0.25 + 0.55 * step(0.55, vn(p * 22.0)) * (1.0 - smoothstep(0.05, 0.3, px)) + 0.2 * smoothstep(0.05, 0.3, px));
-  float fg = smoothstep(uFogN, uFogF, d);
-  gl_FragColor = vec4(mix(col, uFog, fg * 0.92), 1.0);
+  col += vec3(1.0, 0.74, 0.42) * gVil * uDark * (0.3 + 0.5 * step(0.6, vn(p * 1852.0 / 14.0)));
+  float fg = smoothstep(uFogN, uFogF, d), hzz = (1.0 - exp(-d * 0.05)) * 0.7 * uHaze * (1.0 - uDark * 0.5);
+  gl_FragColor = vec4(mix(col, uFog, max(fg * 0.92, hzz)), 1.0);
 }`,
 }));
 ground.renderOrder = -5; WORLD.add(ground);
@@ -5176,12 +5291,25 @@ CLOUDL.renderOrder = -4; WORLD.add(CLOUDL);
 /* ---------- Wolken: Haufenwolken unter den Reiseflughöhen, dichter rund um die Flugplätze ---------- */
 const CLOUD = makePuffWolken(T, { top: '#ffffff', bottom: '#93a1b4', fogColor: '#c9d6e4', fogDensity: 0.0009, opacity: 0.95 });
 WORLD.add(CLOUD.mesh);
+// Zwei Sätze: überhöht für Reise- und Gleitflug, in echter Grösse für den Steigflug (neben den Bahnen und über den Bergen)
+const CLOUD_SETS = { def: [], climb: [] };
 (function clouds() {
-  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, P = [];
-  const cu = (x, z, ft, w) => { const y = Y(ft), n = 4 + Math.floor(r() * 5); for (let k = 0; k < n; k++) { const a = r() * TAU, q = r() * w; P.push([x + Math.cos(a) * q, y + r() * w * 0.45 + (k === 0 ? w * 0.3 : 0), z + Math.sin(a) * q * 0.8, w * (0.45 + r() * 0.4), 0.75 + r() * 0.25]); } };
-  for (let i = 0; i < 90; i++) { const x = -15 + r() * 150, z = (r() - 0.5) * 70; if ((Math.abs(z) < 30 && x < 34) || (Math.abs(z) < 14 && x < 120)) continue; cu(x, z, 3000 + r() * 3500, 0.9 + r() * 1.3); }
-  CLOUD.set(P);
+  let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const cu = (P, yOf, x, z, ft, w, n0, vs) => { const y = yOf(ft), n = n0 + Math.floor(r() * 5); for (let k = 0; k < n; k++) { const a = r() * TAU, q = r() * w; P.push([x + Math.cos(a) * q, y + r() * w * vs + (k === 0 ? w * 0.3 : 0), z + Math.sin(a) * q * 0.8, w * (0.45 + r() * 0.4), 0.75 + r() * 0.25]); } };
+  for (let i = 0; i < 90; i++) { const x = -15 + r() * 150, z = (r() - 0.5) * 70; if ((Math.abs(z) < 30 && x < 34) || (Math.abs(z) < 14 && x < 120)) continue; cu(CLOUD_SETS.def, Y, x, z, 3000 + r() * 3500, 0.9 + r() * 1.3, 4, 0.45); }
+  for (let i = 0; i < 70; i++) {
+    const x = -12 + r() * 44, z = (r() - 0.5) * 40;
+    if (Math.abs(z) < 2.6 && x < 18) continue;                       // Bahnen frei
+    if (x > -2 && x < 6.5 && z > 1.2 && z < 7) continue;               // Blick der Kamera auf den Sattel frei
+    cu(CLOUD_SETS.climb, Yc, x, z, 4600 + r() * 1600, 0.22 + r() * 0.3, 6, 1.1);
+  }
+  CLOUD.set(CLOUD_SETS.def); CLOUD.cur = 'def';
 })();
+function useClouds(k) {
+  if (CLOUD.cur === k) return; CLOUD.cur = k;
+  // Steigflug: keine Bäusche im Berg
+  CLOUD.set(k === 'climb' && ridgeH ? CLOUD_SETS.climb.filter(q => q[1] - q[3] * 0.5 > ridgeH(q[0], q[2]) + 0.12) : CLOUD_SETS[k]);
+}
 
 /* ---------- Marken für den Reiseflug: Startlinie und alle 100 NM eine Linie quer über die Bahnen ---------- */
 const TICKS = group(WORLD), tickMesh = tubes(1.6), tickBig = tubes(3);
@@ -5196,11 +5324,9 @@ function buildTicks(maxD, zw, every, y) {
 }
 for (let k = 0; k <= 8; k++) tickLabels.push(label(k ? fmt(k * 500) + ' NM' : 'Start', '', '#ffffff', () => V(tickLabels[k].d0, TICKS.userData.y || 0, laneSpan() + 5), () => TICKS.visible && tickLabels[k].on, 8));
 
-/* ---------- Flugplatz mit zwei Parallelpisten und Hügelkette (Steigflug) ---------- */
-const AIRP = group(WORLD);
-const RWY_Z = 0.85, RWY_L = 1.75;
-// Flugplatz: Graspiste rundherum, Asphaltpisten mit Schwellenbalken und Mittellinie, Rollweg, Vorfeld, Terminal mit
-// Glasband, Turm und Hangars. Flächen leicht übereinander (gegen Flimmern), matt (keine Spiegelung des Himmels).
+/* ---------- Flugplätze: einfache Bauweise (Gleitflug, aus der Ferne gesehen) ---------- */
+// Graspiste rundherum, Asphaltpisten mit Schwellenbalken und Mittellinie, Rollweg, Vorfeld, Terminal mit Glasband, Turm und
+// Hangars. Flächen leicht übereinander (gegen Flimmern), matt (keine Spiegelung des Himmels).
 const matte = c => mStd(c, { roughness: 1, metalness: 0, envMapIntensity: 0.15 });
 const aptMats = { grass: matte('#5c7a3a'), asph: matte('#3b4047'), taxi: matte('#555b63'), apron: matte('#7a8088'), white: new T.MeshBasicMaterial({ color: '#eef1f4' }), yel: new T.MeshBasicMaterial({ color: '#e3b23c' }),
   bld: mStd('#e4e7eb', { roughness: 0.7, envMapIntensity: 0.4 }), roof: matte('#9ca3ad'), glass: mStd('#3d5a78', { roughness: 0.15, metalness: 0.6 }), hang: mStd('#a3abb5', { roughness: 0.6, metalness: 0.15, envMapIntensity: 0.3 }) };
@@ -5238,51 +5364,349 @@ function airport(parent, x0, x1, zs, w, side) {
   for (const f of [0.25, 0.36]) { const hg = new T.CylinderGeometry(w * 0.6, w * 0.6, w * 1.4, 20, 1, false, 0, Math.PI); hg.rotateX(Math.PI / 2); hg.rotateZ(Math.PI / 2); mesh(hg, aptMats.hang, g, [cx + L * f, 0.004, zh]); }
   return g;
 }
-// Hügelkette quer über beide Steigflugbahnen: Höhe (ft über dem Platz) aus dem Regler, Lage OBX NM nach dem Pistenende
-airport(AIRP, -RWY_L, 0, [-RWY_Z, RWY_Z], 0.07, 1);
+
+
+/* ---------- Flughafen für den Start (Steigflug): zwei Parallelpisten in echter Grösse ----------
+   Alle flachen Teile (Gras, Pisten mit Markierungen nach ICAO, Rollwege mit Haltelinien, Vorfeld) zeichnet ein Shader in
+   Metern; die Pistenbezeichnungen kommen aus einer Bildtafel. Schwelle 09 bei x = 0 der Gruppe; die Gruppe wird so
+   verschoben, dass die Flugzeuge an der Schwelle stehen und am Ende des Startlaufs bei x = 0 abheben (dort beginnt die
+   Rechnung des Steigflugs). Pisten in z = ∓RWY_Z: Nord 09L/27R (Vx), Süd 09R/27L (Vy). Flach gezeichnet ohne Tiefe
+   (zuerst nach dem Boden), darum flimmert nichts; Gebäude, Flugzeuge und Berg stehen normal darauf. */
+const AIRP = group(WORLD);
+const RWY_Z = 0.3, RWY_L = 1.75;                                   // Abstand der Pisten 1,1 km (unabhängige Starts ab 760 m)
+const AIRM = group(AIRP); AIRM.scale.setScalar(KM);                 // Inhalt in Metern
+const RL = Math.round(RWY_L / KM), RZ = Math.round(RWY_Z / KM), TWZ = RZ - 190;
+const TC = 2450, TLEN = 900;                                       // Terminal (Mitte x, Länge): östlich des Abhebepunkts, damit es die Flugzeuge beim Startlauf nicht verdeckt
+const APX = [TC - 600, TC + 600], APZ = 300;                       // Vorfeld (x von … bis, z ±) um das Terminal in der Mitte
+const TB0 = TC - TLEN / 2 + 40, NB = 10;                           // erste Fluggastbrücke, Anzahl je Seite (85 m Abstand)
+const ABX = [-980, RL + 980], ABZ = RZ + 430;                      // Flughafengelände
+// Bildtafel der Pistenbezeichnungen: je Kachel 12 m × 24 m (Buchstabe näher an der Schwelle, Zahl dahinter)
+const numTex = (() => {
+  const { c, g, t } = canvasTex(1024, 512);
+  const draw = () => {
+    g.clearRect(0, 0, 1024, 512);
+    ['09L', '27R', '09R', '27L'].forEach((d, i) => {
+      g.save(); g.translate(i * 256 + 128, 0); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      g.font = '700 250px ' + FONT; g.save(); g.scale(0.5, 1); g.fillText(d.slice(0, 2), 0, 214); g.restore();
+      g.save(); g.scale(0.62, 1); g.fillText(d[2], 0, 470); g.restore(); g.restore();
+    });
+    t.needsUpdate = true; dirty = true;
+  };
+  draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 8; return t;
+})();
+const airU = Object.assign({}, groundU, { uNum: { value: numTex } });
+const AIR_GLSL = `
+uniform sampler2D uNum;
+// Rechteck [a, b] mit Breite w (Pixel in Metern) gefiltert: kein Flimmern bei feinen Linien
+float cv(float x, float w, float a, float b){ return clamp((min(x + 0.5 * w, b) - max(x - 0.5 * w, a)) / w, 0.0, 1.0); }
+float bx(vec2 p, vec2 w, vec2 a, vec2 b){ return cv(p.x, w.x, a.x, b.x) * cv(p.y, w.y, a.y, b.y); }
+// Streifen mit Periode P, je D lang an (ab Phase 0), gefiltert
+float pF(float x, float P, float D){ return floor(x / P) * D + min(mod(x, P), D); }
+float pr(float x, float w, float P, float D){ return clamp((pF(x + 0.5 * w, P, D) - pF(x - 0.5 * w, P, D)) / w, 0.0, 1.0); }
+// Markierungen einer Piste: q = (Weg ab Schwelle 09, Abstand von der Mittellinie) in m; t09, t27 = Kachel der Bezeichnung
+float rwyPaint(vec2 q, vec2 w, float t09, float t27){
+  float far = step(${(RL / 2).toFixed(1)}, q.x);
+  float s = mix(q.x, ${RL.toFixed(1)} - q.x, far), d = mix(q.y, -q.y, far), ad = abs(d), tile = mix(t09, t27, far);
+  float m = cv(ad, w.y, 21.6, 22.5) * cv(q.x, w.x, 0.0, ${RL.toFixed(1)});                         // Seitenstreifen
+  m = max(m, pr(ad - 1.8, w.y, 3.6, 1.8) * cv(ad, w.y, 1.8, 21.6) * cv(s, w.x, 6.0, 36.0));          // Schwellenbalken
+  m = max(m, cv(q.y, w.y, -0.45, 0.45) * pr(q.x - 84.0, w.x, 50.0, 30.0) * cv(q.x, w.x, 84.0, ${(RL - 84).toFixed(1)}));   // Mittellinie 30 m / 20 m
+  m = max(m, cv(ad, w.y, 9.5, 17.5) * cv(s, w.x, 400.0, 460.0));                                     // Zielpunkt
+  // Aufsetzzone: Gruppen bei 150, 300 (3 Streifen), 600, 750 (2), 900 (1)
+  float tz = 0.0;
+  for (int k = 0; k < 5; k++){
+    float s0 = k == 0 ? 150.0 : k == 1 ? 300.0 : k == 2 ? 600.0 : k == 3 ? 750.0 : 900.0, n = k < 2 ? 3.0 : k < 4 ? 2.0 : 1.0;
+    tz = max(tz, cv(s, w.x, s0, s0 + 22.5) * pr(ad - 9.0, w.y, 3.3, 1.8) * cv(ad, w.y, 9.0, 9.0 + n * 3.3 - 1.5));
+  }
+  m = max(m, tz);
+  // Bezeichnung: 12 m breit, 24 m lang, ab 48 m hinter der Schwelle; links des Piloten u = 0
+  vec2 uv = vec2((d + 6.0) / 12.0, (s - 48.0) / 24.0);
+  if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) m = max(m, texture2D(uNum, vec2((tile + uv.x) * 0.25, uv.y)).a);
+  return m;
+}`;
+const airMat = new T.ShaderMaterial({
+  uniforms: airU, depthWrite: false, extensions: { derivatives: true },
+  vertexShader: 'varying vec3 vW; varying vec2 vL; void main(){ vL = position.xz; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform vec3 uFog; uniform float uFogN; uniform float uFogF; uniform float uLight; uniform vec3 uSun; uniform float uDark; uniform float uHaze;
+varying vec3 vW; varying vec2 vL;
+${NOISE_GLSL}
+${AIR_GLSL}
+void main(){
+  vec2 p = vL; vec2 w = max(fwidth(p), vec2(1e-3)); float px = max(w.x, w.y);
+  float fine = 1.0 - smoothstep(0.4, 2.5, px);                     // feine Körnung nur aus der Nähe
+  // Gras: Mähstreifen längs der Pisten, Flecken
+  float mow = pr(p.y, w.y, 28.0, 14.0);
+  vec3 col = mix(vec3(0.34, 0.47, 0.20), vec3(0.42, 0.55, 0.24), mow * (1.0 - smoothstep(4.0, 14.0, px)) * 0.8 + 0.1);
+  col *= 0.86 + 0.2 * fb(p / 90.0) + 0.1 * (fb(p / 9.0) - 0.5) * (1.0 - smoothstep(1.0, 6.0, px));
+  col = mix(col, vec3(0.55, 0.56, 0.33), smoothstep(0.62, 0.8, fb(p / 160.0 + 3.0)) * 0.5);
+  // Rollwege: parallel zu jeder Piste (innen), Verbindungen zur Piste, Querrollwege zum Vorfeld
+  float tw = 0.0, tws = 0.0, tc = 0.0, hold = 0.0;
+  for (int r = 0; r < 2; r++){
+    float sg = r == 0 ? -1.0 : 1.0, zt = sg * ${TWZ.toFixed(1)}, zr = sg * ${RZ.toFixed(1)};
+    tw = max(tw, bx(p, w, vec2(-90.0, zt - 11.5), vec2(${(RL + 90).toFixed(1)}, zt + 11.5)));
+    tws = max(tws, bx(p, w, vec2(-95.0, zt - 17.0), vec2(${(RL + 95).toFixed(1)}, zt + 17.0)));
+    tc = max(tc, cv(p.y, w.y, zt - 0.2, zt + 0.2) * cv(p.x, w.x, -78.0, ${(RL + 78).toFixed(1)}));
+    for (int k = 0; k < 5; k++){
+      float xc = k == 0 ? 22.0 : k == 1 ? 880.0 : k == 2 ? 1690.0 : k == 3 ? 2480.0 : ${(RL - 22).toFixed(1)};
+      float z0 = min(zt, zr), z1 = max(zt, zr);
+      tw = max(tw, bx(p, w, vec2(xc - 11.5, z0), vec2(xc + 11.5, z1)));
+      tws = max(tws, bx(p, w, vec2(xc - 17.0, z0), vec2(xc + 17.0, z1)));
+      tc = max(tc, cv(p.x, w.x, xc - 0.2, xc + 0.2) * cv(p.y, w.y, z0 + 12.0, z1 - 30.0));
+      // Haltelinie 90 m vor der Pistenmitte: zwei durchgezogene, zwei gestrichelte Linien (gestrichelt zur Piste)
+      float zh = zr - sg * 90.0, dd = (p.y - zh) * sg;            // dd > 0 Richtung Piste
+      float across = cv(p.x, w.x, xc - 11.5, xc + 11.5);
+      float solid = cv(dd, w.y, -1.05, -0.75) + cv(dd, w.y, -0.45, -0.15);
+      float dash = (cv(dd, w.y, 0.15, 0.45) + cv(dd, w.y, 0.75, 1.05)) * pr(p.x - xc + 11.5, w.x, 1.8, 0.9);
+      hold = max(hold, (solid + dash) * across);
+    }
+    for (int k = 0; k < 2; k++){
+      float xc = k == 0 ? ${(APX[0] + 150).toFixed(1)} : ${(APX[1] - 150).toFixed(1)}, z0 = min(zt, sg * ${APZ.toFixed(1)}), z1 = max(zt, sg * ${APZ.toFixed(1)});
+      tw = max(tw, bx(p, w, vec2(xc - 11.5, z0), vec2(xc + 11.5, z1)));
+      tws = max(tws, bx(p, w, vec2(xc - 17.0, z0), vec2(xc + 17.0, z1)));
+      tc = max(tc, cv(p.x, w.x, xc - 0.2, xc + 0.2) * cv(p.y, w.y, z0 + 12.0, z1 - 12.0));
+    }
+  }
+  // Vorfeld (Beton in Platten) mit Rollgasse und Einfahrlinien zu den Standplätzen
+  float ap = bx(p, w, vec2(${APX[0].toFixed(1)}, -${APZ.toFixed(1)}), vec2(${APX[1].toFixed(1)}, ${APZ.toFixed(1)}));
+  float jt = (1.0 - min(1.0, pr(p.x, w.x, 7.5, 7.35) * pr(p.y, w.y, 7.5, 7.35))) * fine * 0.5;
+  vec3 conc = vec3(0.66, 0.66, 0.63) * (0.92 + 0.1 * fb(p / 30.0)) * (1.0 - 0.18 * jt) * (1.0 - 0.12 * smoothstep(0.7, 0.85, fb(p / 6.0 + 2.0)) * fine);
+  float lane = 0.0, stand = 0.0;
+  for (int r = 0; r < 2; r++){
+    float sg = r == 0 ? -1.0 : 1.0;
+    lane = max(lane, cv(p.y, w.y, sg * 215.0 - 0.2, sg * 215.0 + 0.2) * cv(p.x, w.x, ${APX[0] + 40}.0, ${APX[1] - 40}.0));
+    float sx = mod(p.x - ${TB0.toFixed(1)}, 85.0), inS = cv(p.x, w.x, ${(TB0 - 20).toFixed(1)}, ${(TB0 + (NB - 1) * 85 + 20).toFixed(1)});
+    stand = max(stand, cv(sx, w.x, -0.2, 0.2) * cv(p.y * sg, w.y, 48.0, 215.0) * inS);
+    stand = max(stand, cv(sx, w.x, -3.0, 3.0) * cv(p.y * sg, w.y, 70.0, 70.4) * inS);
+  }
+  // Pisten: Asphalt mit Körnung, Längsfugen, Gummiabrieb in den Aufsetzzonen, hellere Schultern
+  float rw = 0.0, rs = 0.0, paint = 0.0;
+  vec3 asph = vec3(0.235, 0.245, 0.26);
+  float rub = 0.0;
+  for (int r = 0; r < 2; r++){
+    float sg = r == 0 ? -1.0 : 1.0, zr = sg * ${RZ.toFixed(1)};
+    vec2 q = vec2(p.x, p.y - zr);
+    rw = max(rw, bx(q, w, vec2(0.0, -22.5), vec2(${RL.toFixed(1)}, 22.5)));
+    rs = max(rs, bx(q, w, vec2(-60.0, -30.0), vec2(${(RL + 60).toFixed(1)}, 30.0)));
+    float s2 = min(q.x, ${RL.toFixed(1)} - q.x);
+    rub = max(rub, smoothstep(200.0, 450.0, s2) * (1.0 - smoothstep(900.0, 1500.0, s2)) * (1.0 - smoothstep(4.0, 13.0, abs(q.y))) * (0.55 + 0.45 * vn(vec2(q.x / 40.0, q.y / 1.5))));
+    paint = max(paint, rwyPaint(q, w, r == 0 ? 0.0 : 2.0, r == 0 ? 1.0 : 3.0));
+  }
+  float grain = (h21(floor(p * 4.0)) - 0.5) * 0.12 * fine;
+  vec3 rcol = asph * (0.93 + 0.12 * fb(p / 25.0) + grain) * (1.0 - 0.35 * rub);
+  rcol *= 1.0 - 0.1 * cv(mod(p.y + 3.75, 7.5), w.y, 0.0, 0.25) * fine;            // Fugen der Belagsbahnen
+  vec3 scol = vec3(0.36, 0.37, 0.37) * (0.92 + 0.12 * fb(p / 18.0) + grain);
+  vec3 tcol = vec3(0.30, 0.31, 0.32) * (0.93 + 0.12 * fb(p / 20.0) + grain);
+  // Umfahrungsstrasse und Zaun am Rand des Geländes
+  vec2 ab = vec2(${((ABX[1] - ABX[0]) / 2).toFixed(1)}, ${ABZ.toFixed(1)}), ac = vec2(${((ABX[0] + ABX[1]) / 2).toFixed(1)}, 0.0);
+  vec2 e = abs(p - ac) - ab; float edge = max(e.x, e.y);
+  if (edge > 0.0) discard;
+  float road = cv(edge, max(w.x, w.y), -14.0, -7.0), fence = cv(edge, max(w.x, w.y), -3.4, -2.8);
+  col = mix(col, vec3(0.30, 0.31, 0.32), road);
+  col = mix(col, scol, tws * (1.0 - ap));
+  col = mix(col, tcol, tw);
+  col = mix(col, conc, ap);
+  col = mix(col, scol, rs);
+  col = mix(col, rcol, rw);
+  vec3 yel = vec3(0.92, 0.72, 0.18);
+  col = mix(col, yel, clamp(tc * (1.0 - rw) + lane * ap + stand * ap, 0.0, 1.0) * 0.95);
+  col = mix(col, yel, hold * (1.0 - rw));
+  col = mix(col, vec3(0.93, 0.94, 0.95), paint * 0.94);
+  col = mix(col, vec3(0.2, 0.22, 0.2), fence * 0.7);
+  // Licht wie der Boden, Nacht, Dunst
+  col *= (0.55 + 0.6 * max(uSun.y, 0.0)) * uLight;
+  col = mix(col, col * vec3(0.55, 0.65, 1.0), uDark);
+  float dc = length(cameraPosition - vW), fg = smoothstep(uFogN, uFogF, dc), hzz = (1.0 - exp(-dc * 0.05)) * 0.7 * uHaze * (1.0 - uDark * 0.5);
+  gl_FragColor = vec4(mix(col, uFog, max(fg * 0.92, hzz)), 1.0);
+}`,
+});
+const airfield = mesh(new T.PlaneGeometry(ABX[1] - ABX[0], 2 * ABZ, 1, 1).rotateX(-Math.PI / 2).translate((ABX[0] + ABX[1]) / 2, 0.05, 0), airMat, AIRM);
+airfield.renderOrder = -3;
+// Gebäude in der Mitte zwischen den Pisten: Terminal mit Glasfront und Fluggastbrücken, Turm, Hangars, Feuerwehr, Parkhaus
+const bldM = { wall: mStd('#e6e8eb', { roughness: 0.75, envMapIntensity: 0.35 }), glass: mStd('#5b7896', { roughness: 0.12, metalness: 0.65 }), roof: matte('#a5acb5'), dark: matte('#59606a'),
+  hang: mStd('#b9c0c8', { roughness: 0.55, metalness: 0.2, envMapIntensity: 0.35 }), red: matte('#b6423a'), bridge: mStd('#cfd5dc', { roughness: 0.5, metalness: 0.3 }) };
+(function buildings() {
+  const B = (w, h, d, m, x, y, z) => mesh(new T.BoxGeometry(w, h, d), m, AIRM, [x, y + h / 2, z]);
+  // Terminal: lang, zweigeschossig mit Glasband, darüber flaches Dach mit Technik
+  B(TLEN, 9, 92, bldM.wall, TC, 0, 0); B(TLEN + 1, 10, 93, bldM.glass, TC, 9, 0); B(TLEN + 10, 1.6, 98, bldM.roof, TC, 19, 0);
+  for (let k = 0; k < 5; k++) B(60, 4, 30, bldM.dark, TC - 360 + k * 180, 20.6, (k % 2 ? 1 : -1) * 18);
+  // Fluggastbrücken zu den Standplätzen auf beiden Seiten
+  for (let k = 0; k < NB; k++) for (const sg of [-1, 1]) { const x = TB0 + k * 85 + 20; B(4, 4, 26, bldM.bridge, x, 4, sg * 59); B(5, 5, 5, bldM.bridge, x, 3.5, sg * 73); }
+  // Turm am südlichen Vorfeld
+  const tw = group(AIRM, [APX[0] - 120, 0, 230]);
+  mesh(new T.CylinderGeometry(3.6, 4.6, 54, 16), bldM.wall, tw, [0, 27, 0]);
+  mesh(new T.CylinderGeometry(9.5, 7.5, 7, 16), bldM.glass, tw, [0, 57.5, 0]);
+  mesh(new T.CylinderGeometry(10, 10, 1.4, 16), bldM.roof, tw, [0, 61.7, 0]);
+  mesh(new T.CylinderGeometry(0.3, 0.3, 9, 6), bldM.dark, tw, [0, 66, 0]);
+  // Hangars im Westen (gewölbtes Dach), Feuerwehr, Parkhaus
+  for (const [x, z] of [[480, -RZ - 260], [600, -RZ - 260], [720, -RZ - 260]]) {
+    B(100, 14, 70, bldM.hang, x, 0, z);
+    const rg = new T.CylinderGeometry(35, 35, 100, 24, 1, false, -Math.PI / 2, Math.PI); rg.rotateZ(Math.PI / 2); rg.scale(1, 0.32, 1);
+    mesh(rg, bldM.hang, AIRM, [x, 14, z]);
+  }
+  B(60, 9, 26, bldM.red, 1100, 0, -RZ - 230); B(40, 6, 30, bldM.wall, 1160, 0, -RZ - 250);
+})();
+// Lichter für die Nacht: Pistenrand weiss, Mittellinie, Schwelle grün, Ende rot, Anflug, Rollwege grün
+const airLights = (() => {
+  const P = [], Cc = [], add = (x, z, c, s) => { P.push(x, 1.2, z); Cc.push(c[0], c[1], c[2], s); };
+  const W = [1, 0.92, 0.75], G = [0.3, 1, 0.45], R = [1, 0.25, 0.2], Bl = [0.35, 0.55, 1];
+  for (const sg of [-1, 1]) {
+    const zr = sg * RZ, zt = sg * TWZ;
+    for (let x = 0; x <= RL; x += 60) { add(x, zr - 31, W, 1.2); add(x, zr + 31, W, 1.2); }
+    for (let x = 15; x < RL; x += 30) add(x, zr, W, 0.8);
+    for (let z = -21; z <= 21; z += 3) { add(-3, zr + z, G, 1.1); add(RL + 3, zr + z, R, 1.1); }
+    for (const e of [0, 1]) for (let k = 1; k <= 30; k++) {
+      const x = e ? RL + k * 30 : -k * 30; add(x, zr, W, 1.4);
+      if (k % 10 === 0) for (let z = -15; z <= 15; z += 2.5) if (z) add(x, zr + z, W, 1.2);
+    }
+    for (let x = -60; x <= RL + 60; x += 30) add(x, zt, G, 0.7);
+    for (let x = -60; x <= RL + 60; x += 60) { add(x, zt - 16, Bl, 0.7); add(x, zt + 16, Bl, 0.7); }
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('aC', new T.Float32BufferAttribute(Cc, 4));
+  const m = new T.ShaderMaterial({ uniforms: { uS: { value: 1 }, uA: { value: 0 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+    vertexShader: 'attribute vec4 aC; uniform float uS; varying vec3 vC; void main(){ vC = aC.rgb; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = clamp(uS * aC.a * 2.6 / -mv.z, 1.5, 14.0); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform float uA; varying vec3 vC; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; gl_FragColor = vec4(vC * uA * (smoothstep(1.0, 0.0, r) * 0.7 + smoothstep(0.35, 0.0, r)), 1.0); }' });
+  const pts = new T.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 6; AIRM.add(pts); return pts;
+})();
+
+/* ---------- Gebirge um die Steigflugbahn (Steigflug) ---------- */
+// Eine Bergkette quer zur Bahn, OBX NM nach dem Abheben: über den Pisten ein Sattel genau in Reglerhöhe (ft über dem Platz),
+// im Norden ein Massiv mit Gipfeln, im Süden ein tieferer Ausläufer und Hügel (die Kamera schaut von Süden darüber), hinter
+// dem Sattel ein Tal und weiter östlich eine zweite Kette. Ein Netz (dicht um den Sattel), Farben im Shader: Wald, Wiesen,
+// Fels mit Bändern, Geröll, Schnee nach Höhe über Meer und Steilheit, feine Unebenheiten aus Rauschen.
 const OBX = 6;
-const ridge = new T.Mesh(new T.BufferGeometry(), mStd('#ffffff', { roughness: 0.95, vertexColors: true, envMapIntensity: 0.4 }));
-AIRP.add(ridge);
-// Bergkette quer zur Steigflugbahn: Grat mit Gipfeln links und rechts, über den Pisten ein Sattel genau in Reglerhöhe.
-// Farben nach Höhe und Steilheit: Wald unten, Wiese, Fels, Schnee oben.
-// Rauschen in JS (für die Farben der Bergkette)
+const RIDGE = group(WORLD);
+const terU = Object.assign({}, groundU, { uBase: { value: 0 }, uH0: { value: 0 } });
+const ridge = new T.Mesh(new T.BufferGeometry(), new T.ShaderMaterial({
+  uniforms: terU, extensions: { derivatives: true },
+  vertexShader: 'attribute float aCav; varying vec3 vW; varying vec3 vN; varying float vCav; void main(){ vCav = aCav; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform vec3 uSea; uniform vec3 uFog; uniform float uFogN; uniform float uFogF; uniform float uLight; uniform vec3 uSun; uniform float uDark; uniform float uBase; uniform float uH0; uniform float uHaze;
+varying vec3 vW; varying vec3 vN; varying float vCav;
+${NOISE_GLSL}
+${LAND_GLSL}
+${FARM_GLSL}
+void main(){
+  float hN = vW.y - uBase;                                        // NM über dem Platz
+  if (hN < 0.0006) discard;                                       // flach: dort zeichnet der Boden (und der Flughafen)
+  vec2 p = vW.xz; float px = length(fwidth(p)), d = length(cameraPosition - vW);
+  float alt = uH0 + hN * 6076.12;                                 // Höhe über Meer (ft)
+  vec3 Ng = normalize(vN);
+  float sl = 1.0 - Ng.y;                                          // Steilheit: 0 flach, 0.13 = 30°, 0.29 = 45°
+  float cv = clamp(vCav, -1.0, 1.0);                              // Form: + Grat und Rippe, − Rinne und Mulde
+  // Rauschen in drei Grössen; feines nur so weit, wie man es sieht (sonst flimmert es)
+  float fd2 = 1.0 - smoothstep(0.02, 0.07, px), fd3 = 1.0 - smoothstep(0.003, 0.012, px);
+  float n1 = fb(p * 2.2 + 3.0), n2 = mix(0.5, fb(p * 9.0 + 9.0), fd2), n3 = mix(0.5, vn(p * 60.0), fd3);
+  // mittlere Unebenheiten in der Normale
+  float e = 0.004, b0 = fb(p * 14.0), bx = fb((p + vec2(e, 0.0)) * 14.0), bz = fb((p + vec2(0.0, e)) * 14.0);
+  vec3 N = normalize(Ng + vec3(b0 - bx, 0.0, b0 - bz) * 3.0 * fd2);
+  // Waldgrenze um 5400 ft, an Sonnenhängen höher; Wald in grossen Flächen mit Lichtungen, nicht in steilem Fels
+  float tl = 5400.0 + (n1 - 0.5) * 1100.0 + Ng.z * 500.0;
+  float below = 1.0 - smoothstep(tl - 250.0, tl + 150.0, alt);
+  float wood = smoothstep(0.31, 0.37, n1 * 0.7 + n2 * 0.2 + n3 * 0.1 + cv * 0.12) * below * (1.0 - smoothstep(0.20, 0.30, sl));
+  // Farben: Wiese im Tal, Alpweide (bräunlich) über der Waldgrenze, Wald, Fels mit Schichten, Geröll, Schnee
+  float up = smoothstep(tl - 300.0, tl + 900.0, alt);
+  vec3 grass = mix(mix(vec3(0.33, 0.44, 0.18), vec3(0.44, 0.51, 0.23), n2), mix(vec3(0.46, 0.47, 0.27), vec3(0.57, 0.53, 0.37), n2), up);
+  vec3 forest = mix(vec3(0.09, 0.15, 0.08), vec3(0.17, 0.25, 0.10), smoothstep(0.42, 0.68, n2) * (1.0 - up * 0.7)) * (0.8 + 0.4 * n3);
+  float strata = sin(alt * 0.010 + n2 * 4.0) * 0.5 + 0.5;
+  vec3 rock = mix(vec3(0.39, 0.375, 0.35), vec3(0.58, 0.555, 0.51), n2 * 0.55 + strata * 0.45) * (0.9 + 0.2 * n3);
+  vec3 scree = mix(vec3(0.54, 0.52, 0.49), vec3(0.66, 0.64, 0.60), n3);
+  float rk = clamp(smoothstep(0.17, 0.30, sl + (n2 - 0.5) * 0.12 + cv * 0.05) + smoothstep(6900.0, 8000.0, alt + (n1 - 0.5) * 1400.0 + cv * 600.0) * 0.85, 0.0, 1.0);
+  float sc = smoothstep(6100.0, 6900.0, alt + n1 * 600.0) * smoothstep(0.15, -0.5, cv) * (1.0 - rk) * 0.85;
+  float snow = smoothstep(7800.0, 8400.0, alt + (n1 - 0.5) * 1500.0 + (n2 - 0.5) * 500.0 - cv * 350.0) * (1.0 - smoothstep(0.33, 0.48, sl));
+  // aus der Nähe: Gras in Flecken, Viehwege, einzelne Felsbrocken
+  float nf = 1.0 - smoothstep(0.0015, 0.006, px);
+  grass *= 1.0 + nf * ((vn(p * 240.0) - 0.5) * 0.22 + (vn(p * 700.0) - 0.5) * 0.12);
+  float bl = smoothstep(0.80, 0.86, vn(p * 160.0 + 3.0)) * nf * up;
+  grass = mix(grass, rock * 1.1, bl);
+  vec3 col = mix(grass, forest, wood);
+  col = mix(col, scree, sc); col = mix(col, rock, rk);
+  col = mix(col, vec3(0.93, 0.95, 0.99), snow);
+  // Licht: Sonne, Himmel (oben bläulich), Rinnen dunkler und Grate heller (Umgebungsverdeckung aus der Form)
+  float dif = max(dot(N, uSun), 0.0), ao = clamp(0.8 + cv * 0.32, 0.45, 1.1);
+  vec3 sky = mix(vec3(0.30, 0.32, 0.31), vec3(0.52, 0.62, 0.80), N.y * 0.5 + 0.5);
+  col *= sky * 0.62 * ao + vec3(1.0, 0.95, 0.86) * dif * 0.95 * mix(1.0, ao, 0.4);
+  // am Fuss der Hänge in die Felder des Bodens übergehen (gleiche Farben und gleiches Licht wie der Boden)
+  vec3 low = farm(p, px) * (0.55 + 0.6 * max(dot(Ng, uSun), 0.0));
+  col = mix(low, col, smoothstep(0.004, 0.05, hN));
+  col *= uLight;
+  col = mix(col, col * vec3(0.55, 0.65, 1.0), uDark);
+  // Dunst (Luftperspektive): ferne Hänge heller und bläulicher
+  float fg = smoothstep(uFogN, uFogF, d), ap = (1.0 - exp(-d * 0.05)) * 0.7 * uHaze * (1.0 - uDark * 0.5);
+  gl_FragColor = vec4(mix(col, uFog, max(fg * 0.92, ap)), 1.0);
+}`,
+}));
+RIDGE.add(ridge);
+// Rauschen in JS (Form)
 const hJ = (i, j) => { const s2 = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s2 - Math.floor(s2); };
 const vnJ = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hJ(i, j) * (1 - a) + hJ(i + 1, j) * a) * (1 - b) + (hJ(i, j + 1) * (1 - a) + hJ(i + 1, j + 1) * a) * b; };
 const fbmJ = (x, z) => (vnJ(x, z) * 0.5 + vnJ(x * 2.03 + 7, z * 2.03) * 0.25 + vnJ(x * 4.1, z * 4.1 + 3) * 0.125 + vnJ(x * 8.3 + 1, z * 8.3) * 0.0625) / 0.9375;
+const rgJ = (x, z) => { let s = 0, a = 0.55; for (let k = 0; k < 5; k++) { const n = 1 - Math.abs(vnJ(x, z) * 2 - 1); s += a * n * n; x = x * 2.1 + 3.1; z = z * 2.1 + 1.7; a *= 0.5; } return s; };
 let ridgeH = null;
-function buildRidge(hft) {
-  const nx = 120, nz = 260, pos = [], idx = [], H = Y(hft), W = 3.6, ZL = 3.9;
+const TX = [[-10, 1.5, 85], [1.5, 10.5, 170], [10.5, 24, 90]], TZ = [[-13, -5, 70], [-5, 5, 190], [5, 13, 40]];
+// Höhe (NM über dem Platz) für eine Satteldhöhe H (NM)
+function terrainFn(H) {
   let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const ph = [r() * 6, r() * 6, r() * 6, r() * 6];
-  const crest = z => { const a = Math.abs(z); const pass = a < 1.4 ? 0 : 1 - Math.exp(-Math.pow((a - 1.4) / 2.2, 2)); return H * (1 + pass * (0.22 + 0.13 * Math.sin(z * 0.9 + ph[0]) + 0.08 * Math.sin(z * 2.3 + ph[1]))); };
-  const hf = (x, z) => {
-    const u = (x - OBX) / W, a = Math.abs(z), fade = 1 - Math.pow(Math.min(1, a / ZL), 4);
-    const off = 0.25 * Math.sin(z * 0.7 + ph[2]);
-    const w = u - off, prof = Math.pow(Math.max(0, 1 - Math.abs(w) * (0.9 + 0.2 * Math.sin(z * 1.3 + ph[1]) * Math.sign(w))), 1.6);
-    const rk = smooth(Math.abs(z), 1.4, 2.6), rough = 1 + rk * 0.07 * Math.sin(x * 3.1 + z * 1.9 + ph[3]) * Math.cos(z * 2.7 - x * 1.3) + rk * 0.03 * Math.sin(z * 6.1 + x * 4.3) + 0.025 * Math.sin(x * 9 + z * 5) * Math.cos(z * 8 - x * 7);
-    return Math.max(0, crest(z) * prof * fade * rough);
+  const ph = [r() * 6, r() * 6, r() * 6, r() * 6], W = 3.4;
+  const crest = z => {
+    const a = Math.abs(z);
+    if (z <= 0) { const pass = a < 1.4 ? 0 : 1 - Math.exp(-Math.pow((a - 1.4) / 2.0, 2)); return H * (1 + pass * (0.36 + 0.16 * Math.sin(z * 0.9 + ph[0]) + 0.09 * Math.sin(z * 2.3 + ph[1]))); }
+    const dn = smooth(z, 1.4, 4.8); return H * (1 - 0.55 * dn + 0.07 * dn * Math.sin(z * 1.7 + ph[3]));
   };
-  ridgeH = (x, z) => (Math.abs(x - OBX) > W * 1.25 || Math.abs(z) > ZL ? 0 : hf(x, z));
-  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = OBX + (i / nx * 2 - 1) * W * 1.25, z = (j / nz * 2 - 1) * ZL; pos.push(x, hf(x, z), z); }
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, d = a + nx + 1, e = d + 1; idx.push(a, d, b, b, d, e); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const nor = g.getAttribute('normal'), col = [], c = new T.Color(), cF = new T.Color('#2f4a24'), cG = new T.Color('#6f8a45'), cR = new T.Color('#857a6b'), cR2 = new T.Color('#a59b8c'), cS = new T.Color('#f3f6fa'), cM = new T.Color('#9aa05a');
-  const snowL = H * 1.12;
-  for (let k = 0; k < pos.length / 3; k++) {
-    const y = pos[3 * k + 1], ny = nor.getY(k), x = pos[3 * k], z = pos[3 * k + 2], n = 0.5 + 0.5 * Math.sin(x * 23 + z * 17) * Math.cos(z * 9 - x * 31);
-    const hr = y / Math.max(0.01, H), n2 = fbmJ(x * 9, z * 9);
-    const wood = smooth(fbmJ(x * 2.2 + 5, z * 2.2) + (1 - hr) * 0.25, 0.5, 0.6) * (1 - smooth(hr, 0.45, 0.6));
-    c.copy(cG).lerp(cM, smooth(fbmJ(x * 1.3, z * 1.3 + 9), 0.45, 0.65) * 0.7);
-    c.lerp(cF, wood * 0.92);
-    c.lerp(n2 > 0.5 ? cR : cR2, Math.min(1, smooth(hr + (n2 - 0.5) * 0.3, 0.5, 0.75) + smooth(1 - ny + (n2 - 0.5) * 0.3, 0.3, 0.5) * 0.8 * smooth(hr, 0.2, 0.4)));
-    c.lerp(cS, smooth(y + (n - 0.5) * 0.25, snowL - 0.1, snowL + 0.15) * smooth(ny, 0.55, 0.8));
-    c.multiplyScalar(0.8 + 0.4 * fbmJ(x * 22, z * 22)); col.push(c.r, c.g, c.b);
+  const main = (x, z) => {
+    const u = (x - OBX) / W, a = Math.abs(z);
+    const off = 0.2 * Math.sin(z * 0.7 + ph[2]) * smooth(a, 1.2, 3.0);                 // Kamm über den Pisten genau bei OBX
+    const w = u - off, prof = Math.pow(Math.max(0, 1 - Math.abs(w) * (0.9 + 0.2 * Math.sin(z * 1.3 + ph[1]) * Math.sign(w))), 1.5);
+    if (prof <= 0) return 0;
+    const rk = smooth(a, 1.3, 2.6);                                                     // Sattel glatt, daneben zerklüftet
+    const rough = 1 + rk * (0.18 * (rgJ(x * 1.6 + 3, z * 1.6) - 0.5) + 0.05 * (fbmJ(x * 5, z * 5) - 0.5)) + (1 - rk) * 0.02 * (fbmJ(x * 6, z * 6) - 0.5) * smooth(Math.abs(w), 0.04, 0.15);
+    const gul = 1 - 0.12 * smooth(Math.abs(u), 0.15, 0.6) * Math.pow(Math.abs(Math.sin(z * 3.1 + Math.sin(x * 1.7) * 0.8)), 3);
+    return crest(z) * prof * rough * gul;
+  };
+  const edge = (x, z) => smooth(x, -10, -8.5) * (1 - smooth(x, 20, 24)) * (1 - smooth(Math.abs(z), 10, 13));
+  return (x, z) => {
+    if (x < -10 || x > 24 || Math.abs(z) > 13) return 0;
+    let h = main(x, z);
+    const R = (x2, z2) => rgJ(x2, z2) - 0.5;
+    // Massiv im Norden, Hügel im Süden, Kette im Osten hinter dem Tal
+    // Massiv im Norden: die ganze Talseite entlang (auch hinter dem Flughafen), mit Graten und Gipfeln
+    const nm = smooth(-z, 1.8, 4.8) * smooth(x, -10, -7.5);
+    if (nm > 0) h = Math.max(h, H * nm * (0.95 + 0.75 * R(x * 0.42 + 2, z * 0.42 + 5)) * (0.8 + 0.25 * smooth(-z, 4, 9)) * (0.85 + 0.15 * smooth(x, -2, 3)));
+    const sh = smooth(z, 3.2, 6.5) * smooth(x, -10, -7.5);
+    if (sh > 0) h = Math.max(h, H * sh * (0.42 + 0.5 * R(x * 0.5 + 9, z * 0.5)));
+    const er = smooth(x, 11.5, 15.5) * (1 - smooth(Math.abs(z), 9, 12)) * smooth(Math.abs(z), 2.2, 4.8);   // Tal entlang der Bahnen offen
+    if (er > 0) h = Math.max(h, H * er * (0.95 + 0.7 * R(x * 0.38, z * 0.38 + 3)));
+    // sanfte Vorberge und Talboden
+    h += H * 0.05 * smooth(x, 1.6, 4.5) * fbmJ(x * 0.9, z * 0.9);
+    return Math.max(0, h * edge(x, z));
+  };
+}
+let terKey = '';
+function buildRidge(hft) {
+  terU.uBase.value = RIDGE.position.y; terU.uH0.value = P().h0 || 0;
+  const key = String(hft); if (terKey === key) return; terKey = key; CLOUD.cur = '';
+  const hf = terrainFn(Yc(hft)), axis = A => { const out = []; A.forEach(([a, b, n], k) => { for (let i = k ? 1 : 0; i <= n; i++) out.push(a + (b - a) * i / n); }); return out; };
+  const xs = axis(TX), zs = axis(TZ), nx = xs.length, nz = zs.length, pos = new Float32Array(nx * nz * 3), idx = [];
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const o = (j * nx + i) * 3; pos[o] = xs[i]; pos[o + 1] = hf(xs[i], zs[j]); pos[o + 2] = zs[j]; }
+  for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, d = a + nx, e = d + 1; idx.push(a, d, b, b, d, e); }
+  // Form je Punkt (für Licht und Farben): Höhe gegen den Mittelwert der Umgebung, + Grat, − Rinne
+  const cav = new Float32Array(nx * nz), Hg = (i, j) => pos[(Math.min(nz - 1, Math.max(0, j)) * nx + Math.min(nx - 1, Math.max(0, i))) * 3 + 1];
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    let sm = 0; for (const [di, dj] of [[-2, 0], [2, 0], [0, -2], [0, 2], [-2, -2], [2, 2], [-2, 2], [2, -2]]) sm += Hg(i + di, j + dj);
+    cav[j * nx + i] = Math.max(-1.5, Math.min(1.5, (Hg(i, j) - sm / 8) / 0.012));
   }
-  g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('aCav', new T.BufferAttribute(cav, 1)); g.setIndex(idx); g.computeVertexNormals();
   ridge.geometry.dispose(); ridge.geometry = g;
+  // Höhe an einem beliebigen Punkt: wie das Netz (Dreiecke) zwischen den Gitterpunkten
+  const find = (A, v) => { let lo = 0, hi = A.length - 1; if (v <= A[0]) return 0; if (v >= A[hi]) return hi - 1e-9; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (A[m] <= v) lo = m; else hi = m; } return lo + (v - A[lo]) / (A[lo + 1] - A[lo]); };
+  ridgeH = (x, z) => {
+    if (x <= xs[0] || x >= xs[nx - 1] || z <= zs[0] || z >= zs[nz - 1]) return 0;
+    const fi = find(xs, x), fj = find(zs, z), i = Math.floor(fi), j = Math.floor(fj), u = fi - i, v = fj - j, H = (ii, jj) => pos[(jj * nx + ii) * 3 + 1];
+    return u + v < 1 ? H(i, j) + (H(i + 1, j) - H(i, j)) * u + (H(i, j + 1) - H(i, j)) * v : H(i + 1, j + 1) + (H(i, j + 1) - H(i + 1, j + 1)) * (1 - u) + (H(i + 1, j) - H(i + 1, j + 1)) * (1 - v);
+  };
 }
 // Ridge-Spitze (Bild) für das Schild
-const ridgeTop = () => V(OBX, Y(S.climb.ob) + 0.15, -2.2);
+const ridgeTop = () => V(OBX, RIDGE.position.y + Yc(S.climb.ob) + 0.03, 0);
+// Gelände unter einem Punkt (Steigflug, Welt)
+const terrainY = (x, z) => RIDGE.position.y + (ridgeH ? ridgeH(x, z) : 0);
 
 /* ---------- Flugplatz für den Gleitflug ---------- */
 const GLX = 92;
@@ -5309,33 +5733,47 @@ themeHooks.push(d => {
   CLOUD.uniforms.uTop.value.set(d ? '#9aa8bd' : '#ffffff'); CLOUD.uniforms.uBot.value.set(d ? '#334058' : '#93a1b4'); CLOUD.uniforms.uFog.value.set(TH.fog);
   if (CLOUD.uniforms.uTop.value.convertSRGBToLinear) { CLOUD.uniforms.uTop.value.convertSRGBToLinear(); CLOUD.uniforms.uBot.value.convertSRGBToLinear(); CLOUD.uniforms.uFog.value.convertSRGBToLinear(); }
   aptMats.grass.color.set(d ? '#2c3a24' : '#5c7a3a');
+  airLights.visible = d; airLights.material.uniforms.uA.value = d ? 1 : 0;
 });
 // Nebel nach Entfernung der Kamera zum Ziel: nahe Bilder klar, weite Bilder mit Dunst am Horizont
 function setFog() {
   const d = camera.position.distanceTo(controls.target);
   groundU.uFogN.value = Math.max(40, d * 1.6); groundU.uFogF.value = Math.max(260, d * 11);
   CLOUDL.visible = (!SC || SC.kind !== 'climb') && camera.position.y > CLOUD_Y + 0.4;
+  airLights.material.uniforms.uS.value = KM / PX.k * renderer.getPixelRatio();
   CLOUD.uniforms.uFogD.value = 0.9 / Math.max(60, d * 5);
 }
 
 /* ---- 30-flieger.js ---- */
 // Flugzeuge: Dejans A321neo (aus a321neo/src) und Dash 8-400 (aus dash8-400/src) mit ATPLReady-Bemalung, je einmal gebaut
 // und bis zu viermal geklont (gleiche Geometrie). Jedes Flugzeug fliegt in einer Bahn; Grösse im Bild nach Bildschirm,
-// mindestens so lang wie PXL Pixel. Dazu je Bahn: Spur (geflogen, durchgezogen) und Plan (gestrichelt), Ziel-Mast mit Schild.
-const KM = 1 / 1852;                                   // Meter → NM
+// mindestens so lang wie PXL Pixel (nah an der Kamera echte Grösse). Fahrwerk und Klappen der A321neo-Kopien: die Vorlage
+// wird gestellt (pose) und die Lage aller beweglichen Teile in die Kopie übertragen. Dazu Fans, Lichter und ein Schatten am
+// Boden (Umriss von der Sonne her einmal gezeichnet). Je Bahn: Spur (geflogen, durchgezogen) und Plan (gestrichelt).
 let A321 = null, DASH = null;
 const MODELS = { a321: null, dash: null };
 (function build() {
   try {
     A321 = window.makeA321(T, renderer, { srgb: false });
     A321.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
-    // Fahrwerk draussen, Klappen auf Startstellung: eigener Klon für den Start (Steigflug), sonst eingefahren
     A321.ROOT.position.set(-(A321.OX - 21.5), -A321.CY, 0);
-    A321.pose({ gear: 1, conf: 1 });
-    const gG = new T.Group(); gG.add(A321.ROOT.clone(true));
-    A321.pose({ gear: 0, conf: 0 });
     const g = new T.Group(); g.add(A321.ROOT);
-    MODELS.a321 = { g, L: 44.5 }; MODELS.a321G = { g: gG, L: 44.5, foot: -new T.Box3().setFromObject(gG).min.y };
+    // bewegliche Teile: alle Knoten, deren Lage sich zwischen den Stellungen ändert
+    const list = []; A321.ROOT.traverse(o => list.push(o));
+    const snap = () => list.map(o => [o.position.clone(), o.quaternion.clone(), o.scale.clone()]);
+    A321.pose({ gear: 1, conf: 2 }); const s1 = snap(); const foot = -new T.Box3().setFromObject(g).min.y;
+    A321.pose({ gear: 0.5, conf: 4 }); const s2 = snap();
+    A321.pose({ gear: 0, conf: 0 }); const s0 = snap();
+    const dif = (a, b) => !a[0].equals(b[0]) || !a[1].equals(b[1]) || !a[2].equals(b[2]);
+    const idx = []; list.forEach((o, i) => { if (dif(s0[i], s1[i]) || dif(s0[i], s2[i])) idx.push(i); });
+    // Lichter (im Rahmen von g, Meter): Positionslichter und Blitzer an den Flügelspitzen, Blitzer am Heck, Beacons oben und unten
+    const R0 = A321.ROOT.position, Pp = (x, y, z) => A321.P(x, y, z).add(R0), tip = sd => A321.W[sd].pt(16.95, 0.06, false).add(R0);
+    const lights = [
+      { p: tip(-1), c: '#ff2a1a', k: 'nav', s: 1.4 }, { p: tip(1), c: '#19ff5a', k: 'nav', s: 1.4 }, { p: Pp(44.2, 0.9, 0), c: '#ffffff', k: 'nav', s: 1.1 },
+      { p: tip(-1), c: '#ffffff', k: 'strobe', s: 7 }, { p: tip(1), c: '#ffffff', k: 'strobe', s: 7 }, { p: Pp(44.2, 0.9, 0), c: '#ffffff', k: 'strobe', s: 5 },
+      { p: Pp(18.5, 2.22, 0), c: '#ff3020', k: 'bcn', s: 3.2, ph: 0 }, { p: Pp(23, -2.2, 0), c: '#ff3020', k: 'bcn', s: 3.2, ph: 0.5 },
+    ];
+    MODELS.a321 = { g, L: 44.5, foot, pose: { list, idx }, lights };
   } catch (e) { console.error('A321', e); }
   try {
     DASH = window.makeDash8(T, renderer, { srgb: false });
@@ -5350,7 +5788,40 @@ const MODELS = { a321: null, dash: null };
     MODELS.dash = { g, L: box.max.x - box.min.x };
     const innerG = new T.Group(); innerG.add(gearRoot); innerG.rotation.y = Math.PI; innerG.position.copy(inner.position);
     const gG = new T.Group(); gG.add(innerG); MODELS.dashG = { g: gG, L: MODELS.dash.L, foot: -new T.Box3().setFromObject(gG).min.y };
+    MODELS.dash.foot = MODELS.dashG.foot;
   } catch (e) { console.error('Dash8', e); }
+  // Schatten: Umriss von der Sonne her auf den Boden (schräge Projektion), weich gezeichnet
+  for (const k of ['a321', 'dash']) if (MODELS[k]) try { MODELS[k].shadow = shadowTex(MODELS[k === 'dash' ? 'dashG' : k].g); } catch (e) { console.warn('shadow', e); }
+})();
+function shadowTex(g) {
+  const N = 256, H = 26, rt = new T.WebGLRenderTarget(N, N), sc = new T.Scene(), cam = new T.OrthographicCamera(-H, H, H, -H, 1, 400);
+  cam.position.set(0, 200, 0); cam.up.set(1, 0, 0); cam.lookAt(0, 0, 0);
+  const sx = -SUN.x / SUN.y, sz = -SUN.z / SUN.y, hold = new T.Group(); hold.matrixAutoUpdate = false;
+  hold.matrix.set(1, sx, 0, 0, 0, 1, 0, 0, 0, sz, 1, 0, 0, 0, 0, 1);
+  const par = g.parent; hold.add(g); sc.add(hold);
+  sc.overrideMaterial = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide });
+  const prev = renderer.getRenderTarget(), cc = renderer.getClearColor(new T.Color()), ca = renderer.getClearAlpha();
+  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(sc, cam);
+  const px = new Uint8Array(N * N * 4); renderer.readRenderTargetPixels(rt, 0, 0, N, N, px);
+  renderer.setRenderTarget(prev); renderer.setClearColor(cc, ca); rt.dispose(); hold.remove(g); if (par) par.add(g);
+  // weich: zweimal Kastenfilter (Radius 2) in beide Richtungen
+  let a = new Float32Array(N * N); for (let i = 0; i < N * N; i++) a[i] = px[i * 4] / 255;
+  const blur = (src, dx, dy) => { const o = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let s = 0, n = 0; for (let k = -2; k <= 2; k++) { const x = i + k * dx, y = j + k * dy; if (x >= 0 && x < N && y >= 0 && y < N) { s += src[y * N + x]; n++; } } o[j * N + i] = s / n; } return o; };
+  for (let r = 0; r < 2; r++) a = blur(blur(a, 1, 0), 0, 1);
+  const d = new Uint8Array(N * N * 4); for (let i = 0; i < N * N; i++) { const v = Math.round(a[i] * 255); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255; }
+  const t = new T.DataTexture(d, N, N, T.RGBAFormat); t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+  return { t, H };
+}
+// Fläche für den Schatten (Meter): u entlang z, v entlang x wie im Bild von oben
+function shadowGeo(H) {
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute([-H, 0, -H, -H, 0, H, H, 0, H, H, 0, -H], 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); return g;
+}
+const glowTex = (() => {
+  const { c, g, t } = canvasTex(64, 64), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,255,255,0.85)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); t.needsUpdate = true; return t;
 })();
 function fallbackPlane() {
   const g = new T.Group(), m = mStd('#f2f4f7');
@@ -5359,41 +5830,105 @@ function fallbackPlane() {
 }
 // Ein Flugzeug für die Bahn i: äusserer Halter (Lage, Kurs, Neigung), innen der Klon in NM, skaliert nach Bildschirm
 const PLANES = [];
+const SHADOWS = group(WORLD);
 function planeFor(i, ac) {
   let p = PLANES[i]; if (!p) { p = { out: group(scene), inn: null, ac: null }; p.out.rotation.order = 'YXZ'; PLANES[i] = p; }
   if (p.ac !== ac) {
     if (p.inn) p.out.remove(p.inn);
     if (p.innG) { p.out.remove(p.innG); p.innG = null; }
-    const src = MODELS[ac] || fallbackPlane(), k = group(null);
-    k.add(src.g.clone(true)); k.scale.setScalar(KM); k.userData.L = src.L * KM;
-    p.inn = k; p.out.add(k); p.ac = ac;
+    if (p.sh) { SHADOWS.remove(p.sh); p.sh = null; }
+    const src = MODELS[ac] || fallbackPlane(), k = group(null), cg = src.g.clone(true);
+    k.add(cg); k.scale.setScalar(KM); k.userData.L = src.L * KM;
+    p.inn = k; p.out.add(k); p.ac = ac; p.foot = (src.foot || 0) * KM; p.poseKey = ''; p.ghost = false;
+    // Kopie der beweglichen Teile (gleiche Reihenfolge wie in der Vorlage), Fans
+    p.cl = null; p.fans = [];
+    if (src.pose) { p.cl = []; cg.children[0].traverse(o => p.cl.push(o)); }
+    cg.traverse(o => { if (o.userData && o.userData.fan) p.fans.push(o); });
     const sg = MODELS[ac + 'G'];
-    if (sg) { const kg = group(null); kg.add(sg.g.clone(true)); kg.scale.setScalar(KM); kg.userData.L = k.userData.L; kg.visible = false; p.innG = kg; p.out.add(kg); p.foot = sg.foot * KM; }
-    else p.foot = 0;
+    if (sg) { const kg = group(null); kg.add(sg.g.clone(true)); kg.scale.setScalar(KM); kg.userData.L = k.userData.L; kg.visible = false; p.innG = kg; p.out.add(kg); }
+    // Lichter
+    p.lights = [];
+    (src.lights || []).forEach(L => {
+      const m = new T.SpriteMaterial({ map: glowTex, color: new T.Color(L.c), blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 });
+      const s = new T.Sprite(m); s.position.copy(L.p); s.scale.setScalar(L.s); s.renderOrder = 7; cg.add(s); p.lights.push({ s, m, k: L.k, ph: (L.ph || 0) + i * 0.37 });
+    });
+    // Schatten
+    if (src.shadow) {
+      p.sh = new T.Mesh(shadowGeo(src.shadow.H), new T.MeshBasicMaterial({ color: '#0b1220', transparent: true, opacity: 0, alphaMap: src.shadow.t, depthWrite: false }));
+      p.sh.renderOrder = -2; p.sh.visible = false; SHADOWS.add(p.sh);
+    }
   }
   p.out.visible = true; return p;
 }
-const PXL = 118;
+// Fahrwerk (0 eingefahren … 1 draussen) und Klappen (Stufe 0 … 5) einer Kopie: Vorlage stellen, bewegliche Teile übertragen
+function setPose(p, gear, conf) {
+  const src = MODELS[p.ac];
+  if (!src || !src.pose || !p.cl || !A321) { setGear(p, gear > 0.5); return; }
+  const key = gear.toFixed(3) + '/' + conf.toFixed(2); if (p.poseKey === key) return; p.poseKey = key;
+  A321.pose({ gear, conf });
+  const L = src.pose.list, cl = p.cl;
+  for (const i of src.pose.idx) { const a = L[i], b = cl[i]; if (!b) continue; b.position.copy(a.position); b.quaternion.copy(a.quaternion); b.scale.copy(a.scale); }
+}
+// Fahrwerk draussen (Start) oder eingefahren (Dash 8: Kopie mit Fahrwerk)
+function setGear(p, down) { if (!p.innG) return; p.gearOn = down; p.innG.visible = down; p.inn.visible = !down; }
+// Unter dem Gelände: rot durchscheinend (sonst verschwände das Flugzeug im Berg)
+const GHOST = new T.MeshBasicMaterial({ color: '#ff4d5e', transparent: true, opacity: 0.55, depthTest: false, depthWrite: false });
+function setGhost(p, on) {
+  if (!!p.ghost === on) return; p.ghost = on;
+  [p.inn, p.innG].forEach(k => k && k.traverse(o => {
+    if (!o.isMesh) return;
+    if (on) { o.userData.m0 = o.material; o.material = GHOST; o.userData.r0 = o.renderOrder; o.renderOrder = 20; }
+    else if (o.userData.m0) { o.material = o.userData.m0; o.renderOrder = o.userData.r0 || 0; }
+  }));
+}
+// Fans drehen (höchstens 0,16 rad je Bild, sonst scheinen sie stillzustehen), Lichter blinken
+let fanA = 0;
+function spinFans(dt) {
+  fanA += Math.min(0.16, dt * 9);
+  for (const p of PLANES) if (p && p.out.visible) p.fans.forEach((o, k) => { o.rotation.x = -(fanA + k * 0.9); });
+}
+function blink(now) {
+  const t = now / 1000, dk = isDark();
+  for (const p of PLANES) if (p && p.out.visible) p.lights.forEach(L => {
+    let a = 0;
+    if (L.k === 'nav') a = 1;
+    else if (L.k === 'strobe') { const u = (t + L.ph) % 1.2; a = u < 0.05 || (u > 0.16 && u < 0.21) ? 1 : 0; }
+    else { const u = (t * 0.95 + L.ph) % 1; a = u < 0.14 ? 1 - u / 0.14 * 0.6 : 0; }
+    L.m.opacity = a * (dk ? 1 : L.k === 'nav' ? 0.55 : 0.9);
+  });
+}
+// Mindestgrösse im Bild (Pixel): im Steigflug nur in weiten Bildern; ist die Kamera nah bei einem Flugzeug, echte Grösse für alle
+const nearPlane = () => { let d = 1e9; for (const p of PLANES) if (p && p.out.visible) d = Math.min(d, camera.position.distanceTo(p.out.position)); return d; };
+const pxl = () => (SC && SC.kind === 'climb' ? 56 * smooth(nearPlane(), 0.35, 1.4) : 118);
 function scalePlanes() {
   for (const p of PLANES) if (p && p.out.visible && p.inn) {
     const base = p.out.position.y - (p.lift || 0);
     const d = camera.position.distanceTo(p.out.position), L = p.inn.userData.L;
-    p.out.scale.setScalar(Math.max(1, d * PX.k * PXL / L));
+    p.out.scale.setScalar(Math.max(1, d * PX.k * pxl() / L));
     // Auf der Piste: Räder auf dem Boden (Abstand wächst mit der Grösse im Bild)
     p.lift = (p.foot || 0) * p.out.scale.x * (p.liftK || 0); p.out.position.y = base + p.lift;
+    // Schatten am Boden: von der Sonne her versetzt, verblasst mit der Höhe
+    if (p.sh) {
+      const g = p.gy, on = SC && SC.kind === 'climb' && g != null && !p.ghost;
+      const h = on ? p.out.position.y - g : 0, op = on ? 0.5 * (1 - smooth(h / KM, 30, 420)) * (isDark() ? 0.35 : 1) : 0;
+      p.sh.visible = op > 0.01;
+      if (p.sh.visible) { p.sh.position.set(p.out.position.x - SUN.x / SUN.y * h, g + 0.25 * KM, p.out.position.z - SUN.z / SUN.y * h); p.sh.scale.setScalar(p.out.scale.x * KM); p.sh.material.opacity = op; }
+    }
   }
 }
-// Fahrwerk draussen (Start) oder eingefahren
-function setGear(p, down) { if (!p.innG) return; p.gearOn = down; p.innG.visible = down; p.inn.visible = !down; }
 
 /* ---------- Spuren, Pläne, Ziele ---------- */
 const TRAILS = group(scene);
 const trailMesh = tubes(3.2), planMesh = tubes(2.2), poleMesh = tubes(2);
 TRAILS.add(planMesh); TRAILS.add(trailMesh); TRAILS.add(poleMesh);
+// Spur im Berg (Steigflug): rot gestrichelt durch das Gelände hindurch sichtbar
+const trailX = tubes(2.6, { depthTest: false }); trailX.renderOrder = 21; TRAILS.add(trailX);
 // Ziel-Punkte (Kugeln am Ende der Bahn)
 const ENDS = [0, 1, 2, 3].map(i => { const m = mesh(new T.SphereGeometry(1, 16, 12), new T.MeshBasicMaterial({ color: LANE_C[i] }), TRAILS); m.visible = false; return m; });
 // Schilder an den Flugzeugen und an den Zielen
-const PLBL = [0, 1, 2, 3].map(i => label('', '', LANE_C[i], () => PLANES[i].out.position.clone().add(V(0, planeLift(i), 0)), () => !!(SC && SC.lanes[i] && PLANES[i] && PLANES[i].out.visible), 2));
+// Schild aus, wenn das Flugzeug gross im Bild ist (Nahaufnahme): dann sieht man es selbst
+const planePx = i => { const p = PLANES[i]; return p && p.inn ? p.inn.userData.L * p.out.scale.x / Math.max(1e-6, camera.position.distanceTo(p.out.position) * PX.k) : 0; };
+const PLBL = [0, 1, 2, 3].map(i => label('', '', LANE_C[i], () => PLANES[i].out.position.clone().add(V(0, planeLift(i), 0)), () => !!(SC && SC.lanes[i] && PLANES[i] && PLANES[i].out.visible) && planePx(i) < 150 && !(SC.kind === 'climb' && nearPlane() < 0.3), 2));
 const ELBL = [0, 1, 2, 3].map(i => label('', '', LANE_C[i], () => ENDS[i].position.clone().add(V(0, ENDS[i].scale.x * 1.6, 0)), () => !!(SC && SC.lanes[i] && ENDS[i].visible && laneDone(i)), 3));
 PLBL.forEach(o => o.d.classList.add('pl')); ELBL.forEach(o => o.d.classList.add('end'));
 // Schild über dem Flugzeug: Höhe nach Bildgrösse
@@ -5405,7 +5940,7 @@ function planeLift(i) { const p = PLANES[i]; return p && p.inn ? p.inn.userData.
 let SC = null;                       // aktueller Ablauf: { kind, lanes: [{ n, s, key, run, z, … }], T (h), play (s) }
 const laneZ = (i, n, gap) => (i - (n - 1) / 2) * gap;
 const laneSpan = () => SC ? Math.max(...SC.lanes.map(l => Math.abs(l.z))) : GAP;
-const laneEnd = l => l.run.T + (SC && SC.kind === 'climb' ? l.tr || 0 : 0);
+const laneEnd = l => l.run.T + (SC && SC.kind === 'climb' ? (l.tr || 0) + (l.dl || 0) : 0);
 const laneDone = i => SC && SC.lanes[i] && S.t >= laneEnd(SC.lanes[i]) - 1e-6;
 const isJet = () => S.ac === 'a321';
 const ACN = () => ACS[S.ac].n;
@@ -5458,17 +5993,39 @@ function holdLanes(p) {
 function climbLanes(p) {
   const base = { ac: S.ac, m: p.m, h0: p.h0, dh: 10000, dT: p.dT, n: p.n };
   const L = [{ key: 'vx', n: 'Vx', s: 'best angle: most height per mile', o: Object.assign({}, base, { spd: 'vx' }) }, { key: 'vy', n: 'Vy', s: 'best rate: most height per minute', o: Object.assign({}, base, { spd: 'vy' }) }];
-  // Startlauf vor dem Steigflug (nur Bild): aus dem Stand bis zum Abheben am Pistenende, gleichmässig beschleunigt.
-  // Strecke und Abhebegeschwindigkeit als Lehrwerte je Muster und Masse; Steigflug-Rechnung bleibt unverändert.
-  const A = ACS[S.ac], jet = S.ac === 'a321', mr = p.m / (jet ? 75 : 26);
+  // Startlauf vor dem Steigflug (nur Bild): ab der Schwelle aus dem Stand, gleichmässig beschleunigt bis zum Abheben bei x = 0.
+  // Strecke und Abhebegeschwindigkeit als Lehrwerte je Muster und Masse; die Steigflug-Rechnung bleibt unverändert.
+  // Nach dem Abheben beschleunigt das Flugzeug im Bild in TB Sekunden von der Abhebe- auf die Steiggeschwindigkeit
+  // (auf derselben Bahn, nur etwas später): dl = Verzug in Stunden.
+  const jet = S.ac === 'a321', mr = p.m / (jet ? 75 : 26);
   L.forEach((l, i) => {
     l.run = climbRun(l.o); l.z = i ? RWY_Z : -RWY_Z;
-    l.dr = Math.min(RWY_L * 0.94, (jet ? 1.0 : 0.55) * mr * mr * (1 + (p.dT || 0) * 0.012));
+    l.dr = Math.min(RWY_L * 0.8, (jet ? 1.0 : 0.55) * mr * mr * (1 + (p.dT || 0) * 0.012));
     l.vlof = (jet ? 150 : 115) * Math.sqrt(mr);
-    l.tr = 0.5 * 2 * l.dr / l.vlof;                         // im Bild halb so lang wie echt (sonst wartet man lange)
+    l.tr = 2 * l.dr / l.vlof;                                // Startlauf in Stunden
+    l.r0 = clamp(l.vlof * KT / (l.run.pts[0].vt || 1), 0.3, 1);
+    l.dl = (1 - l.r0) * TB * 0.5 / 3600;
   });
-  return { kind: 'climb', lanes: L, T: Math.max(...L.map(l => l.run.T + l.tr)), play: 18 };
+  const sc = { kind: 'climb', lanes: L, T: Math.max(...L.map(l => l.run.T + l.tr + l.dl)), play: 18 };
+  // Zeit (Bild, h), wann die Flugzeuge den Grat erreichen: tA das erste 1,5 NM davor, tB das letzte 0,6 NM danach
+  const at = (l, x) => { const a = l.run.at('x', x); return a ? l.tr + l.dl + a.t : sc.T; };
+  sc.tA = Math.min(...L.map(l => at(l, OBX - 1.5))); sc.tB = Math.min(sc.T, Math.max(...L.map(l => at(l, OBX + 0.6))));
+  sc.tV = at(L[1] || L[0], OBX); sc.tX = at(L[0], OBX);                // wann Vy und Vx über (oder in) den Grat fliegen
+  // Zeitraffer (Sekunden Flug je Sekunde Bild): Startlauf zügig, Abheben langsam, dann schneller; am Grat (Vy, dann Vx)
+  // fast wie in Echtzeit, damit man sieht, wer drüber kommt
+  sc.rate = t => {
+    const l = L[0], s = (t - l.tr) * 3600;
+    if (s < 0) return lerp(10, 4, smooth(t / l.tr, 0.55, 0.95)) / 3600;
+    const near = t0 => 1 - smooth(Math.abs(t - t0) * 3600, 3, 10);
+    return lerp(lerp(3, 18, smooth(s, 10, 40)), 3.5, Math.max(near(sc.tV), near(sc.tX))) / 3600;
+  };
+  return sc;
 }
+const TB = 14;
+// Zeit in der Rechnung (s) zur Zeit im Bild sv (s nach dem Abheben)
+function runSec(l, sv) { if (sv >= TB) return sv - (1 - l.r0) * TB * 0.5; const u = sv / TB; return l.r0 * sv + (1 - l.r0) * TB * (u * u * u - u * u * u * u / 2); }
+// Längsneigung im Steigflug: Bahnwinkel plus Anstellwinkel (grösser bei kleiner Fahrt)
+const climbPitch = (gam, ve) => Math.atan(EXC * (gam || 0)) + clamp(7 * Math.pow(150 / Math.max(80, ve / KT), 2), 2, 9) * DEG;
 function glideLanes(p) {
   const base = { ac: S.ac, m: p.m, fl: p.fl, wind: p.wind, dT: p.dT };
   const L = [{ key: 'vmd', n: 'VMD', s: 'best glide angle: farthest', o: Object.assign({}, base, { spd: 'vmd' }) }, { key: 'vmp', n: 'VMP', s: 'least sink: longest in the air', o: Object.assign({}, base, { spd: 'vmp' }) }, { key: 'x1.35', n: 'Faster', s: '1.35 × VMD', o: Object.assign({}, base, { spd: 'x1.35' }) }];
@@ -5497,7 +6054,12 @@ function recompute() {
   const line = SC.kind === 'line';
   TICKS.visible = line; AIRP.visible = SC.kind === 'climb'; GLAP.visible = SC.kind === 'glide';
   if (line) { const maxD = Math.max(...SC.lanes.map(l => l.run.D)); const ty = Math.min(...SC.lanes.map(l => l.y)) - 0.4; TICKS.userData.y = ty; buildTicks(Math.ceil(maxD / 100) * 100 + 100, laneSpan() + 5, 100, ty); }
-  if (SC.kind === 'climb') { buildRidge(P().ob); AIRP.position.y = Y(P().h0); }
+  const cl = SC.kind === 'climb', base = cl ? Yc(P().h0) : 0;
+  // Sonne: im Steigflug von Süden (Licht von der Seite, die Hänge bekommen Form), sonst wie bisher
+  SUN.copy(cl ? SUN_CL : SUN_DEF); keyL.position.copy(SUN).multiplyScalar(200);
+  RIDGE.visible = cl; RIDGE.position.y = base; ground.position.y = base; CLOUD.mesh.position.y = base; SHADOWS.visible = cl; groundU.uHaze.value = cl ? 1 : 0;
+  if (cl) { buildRidge(P().ob); AIRP.position.set(-SC.lanes[0].dr - 46 * KM, base, 0); }
+  useClouds(cl ? 'climb' : 'def');
   clearFixes(); if (SC.kind === 'hold') SC.lanes.forEach(l => { l.fix = fixAt(0, l.z); l.fix.ring.scale.setScalar(Math.max(1, l.r * 0.5)); });
   buildPlans();
   S.t = Math.min(S.t, SC.T);
@@ -5518,28 +6080,39 @@ function laneAt(l, t) {
   if (SC.kind === 'line') return { p: V(a.d, l.y, l.z), yaw: 0, pitch: 0, roll: 0, a };
   if (SC.kind === 'hold') { const s = a.d, q = holdPos(l, s); return { p: V(q.x, l.y, q.z), yaw: q.yaw, pitch: 0, roll: q.roll * 25 * DEG, a }; }
   // Steigflug und Gleitflug: x Strecke über Grund (NM), h Höhe (ft)
-  if (SC.kind === 'climb' && t < l.tr) {                     // Startlauf auf der Piste, am Ende rotieren
-    const u = t / l.tr, x = -l.dr * (1 - u * u), rot = smooth(u, 0.86, 1) * 8 * DEG;
-    return { p: V(x, Y(P().h0), l.z), yaw: 0, pitch: rot, roll: 0, gear: true, lk: 1, a: Object.assign({}, R.pts[0], { x: 0, h: P().h0, done: false, gnd: true, v: l.vlof * u }) };
+  if (SC.kind === 'climb') {
+    const h0 = P().h0, base = Yc(h0), p0 = R.pts[0];
+    // Rotation ab VR (93 % der Rollzeit) mit gut 2,5°/s, beim Abheben rund 10°, dann weich in die Steiglage
+    const tau = (t - l.tr * 0.93) * 3600, rotK = smooth(tau, 0, 5.5);
+    if (t < l.tr) {                                          // Startlauf auf der Piste
+      const u = t / l.tr, x = -l.dr * (1 - u * u);
+      return { p: V(x, base, l.z), yaw: 0, pitch: rotK * climbPitch(p0.gam, p0.ve), roll: 0, gear: 1, conf: 2, lk: 1, a: Object.assign({}, p0, { x: 0, h: h0, done: false, gnd: true, v: l.vlof * u }) };
+    }
+    const sv = (t - l.tr) * 3600, tt = runSec(l, sv) / 3600;
+    const P0 = R.pts; let i = 1; while (i < P0.length - 1 && P0[i].t < tt) i++;
+    const b0 = P0[i - 1], b1 = P0[i], u = clamp((tt - b0.t) / ((b1.t - b0.t) || 1), 0, 1), x = lerp(b0.x, b1.x, u), h = lerp(b0.h, b1.h, u);
+    const pitch = rotK * climbPitch(lerp(b0.gam, b1.gam, u), lerp(b0.ve, b1.ve, u));
+    // Fahrwerk 3 s nach dem Abheben, in 9 s eingefahren; Klappen zwischen 1000 und 2600 ft über dem Platz eingefahren
+    const gear = 1 - smooth(sv, 3, 12), conf = 2 * (1 - smooth(h - h0, 1000, 2600));
+    return { p: V(x, base + Yc(h - h0), l.z), yaw: 0, pitch, roll: 0, gear, conf, lk: 1 - smooth(sv, 0, 10), a: Object.assign({}, b0, { x, h, done: tt >= R.T }) };
   }
-  if (SC.kind === 'climb') t -= l.tr;
   const P0 = R.pts; let i = 1; while (i < P0.length - 1 && P0[i].t < t) i++;
   const b0 = P0[i - 1], b1 = P0[i], u = clamp((t - b0.t) / ((b1.t - b0.t) || 1), 0, 1), x = lerp(b0.x, b1.x, u), h = lerp(b0.h, b1.h, u);
-  const base = SC.kind === 'climb' ? Y(P().h0) : 0, hy = SC.kind === 'climb' ? Y(h - P().h0) + base : Y(h);
-  // Lage im Bild passend zur (überhöhten) Bahn; nach dem Abheben weich von der Rotation in den Steigflug
-  let pitch = SC.kind === 'climb' ? Math.atan(EX * (b0.gam || 0)) + 3 * DEG : -Math.atan(b0.sink / b0.vt) + 1 * DEG;
-  let gear = false, lk = 0;
-  if (SC.kind === 'climb') { const k = smooth(t, 0, 0.004); pitch = lerp(8 * DEG, pitch, k); gear = t < 0.0028; lk = 1 - smooth(t, 0, 0.003); }
-  return { p: V(x, hy, l.z), yaw: 0, pitch, roll: 0, gear, lk, a: Object.assign({}, b0, { x, h, done: t >= R.T }) };
+  const pitch = -Math.atan(b0.sink / b0.vt) + 1 * DEG;
+  return { p: V(x, Y(h), l.z), yaw: 0, pitch, roll: 0, gear: 0, conf: 0, lk: 0, a: Object.assign({}, b0, { x, h, done: t >= R.T }) };
 }
 function placePlanes() {
   if (!SC) return;
   SC.lanes.forEach((l, i) => {
     const q = laneAt(l, S.t), pl = PLANES[i]; if (!pl) return;
     pl.out.position.copy(q.p); pl.lift = 0; pl.out.rotation.set(q.roll, q.yaw, q.pitch);
-    setGear(pl, !!q.gear); pl.liftK = q.lk || 0;
+    setPose(pl, q.gear || 0, q.conf || 0); pl.liftK = q.lk || 0;
     const done = laneDone(i) && SC.kind !== 'climb';
     pl.out.visible = !(done && (SC.kind === 'hold' || SC.kind === 'line'));
+    // Steigflug: unter dem Gelände rot durchscheinend; Boden für den Schatten
+    const cl = SC.kind === 'climb';
+    q.inside = cl && q.p.y < terrainY(q.p.x, q.p.z) - 0.002;
+    setGhost(pl, !!q.inside); pl.gy = cl ? RIDGE.position.y : null;
     l.now = q;
   });
 }
@@ -5549,8 +6122,20 @@ function pathPts(l, t1, n) {
   const out = [], T1 = Math.min(t1, laneEnd(l));
   if (SC.kind === 'line') return seg(V(0, l.y, l.z), V(runAt(l.run, T1).d, l.y, l.z), 160);
   if (SC.kind === 'hold') { const N = 120; for (let k = 0; k <= N; k++) { const q = holdPos(l, l.per * k / N); out.push(V(q.x, l.y, q.z)); } return out; }
-  for (let k = 0; k <= n; k++) out.push(laneAt(l, T1 * k / n).p);
+  const t0 = SC.kind === 'climb' ? l.tr : 0;                 // Steigflug: Spur ab dem Abheben (nicht auf der Piste)
+  if (T1 <= t0) return out;
+  for (let k = 0; k <= n; k++) out.push(laneAt(l, t0 + (T1 - t0) * k / n).p);
   return out;
+}
+// Steigflug: Stücke über und im Gelände trennen
+function splitTerrain(pts) {
+  const up = [], dn = []; let cur = null, inside = null;
+  for (let k = 0; k < pts.length; k++) {
+    const p = pts[k], s = p.y < terrainY(p.x, p.z) - 0.001;
+    // neuer Abschnitt: den vorigen Punkt mitnehmen, damit die Linie am Übergang lückenlos ist
+    if (s !== inside) { cur = k ? [pts[k - 1], p] : [p]; (s ? dn : up).push(cur); inside = s; } else cur.push(p);
+  }
+  return { up, dn };
 }
 function buildPlans() {
   const lines = [], poles = [];
@@ -5569,9 +6154,10 @@ let trailT = -1;
 function scaleEnds() { ENDS.forEach(e => { const d = camera.position.distanceTo(e.position); e.scale.setScalar(d * PX.k * 6); }); }
 function buildTrails() {
   if (!SC || Math.abs(trailT - S.t) < 1e-9) return; trailT = S.t;
-  const lines = [];
-  if (SC.kind !== 'hold') SC.lanes.forEach((l, i) => lines.push({ p: pathPts(l, S.t, 80), c: LANE_C[i], a: 1 }));
-  trailMesh.geometry = tubeGeo(lines, trailMesh.geometry);
+  const lines = [], xr = [];
+  if (SC.kind === 'climb') SC.lanes.forEach((l, i) => { const s = splitTerrain(pathPts(l, S.t, 140)); s.up.forEach(p => lines.push({ p, c: LANE_C[i], a: 1 })); s.dn.forEach(p => xr.push({ p, c: '#ff4d5e', a: 0.95, dash: Math.max(4, Math.round(p[0].distanceTo(p[p.length - 1]) / 0.05)) })); });
+  else if (SC.kind !== 'hold') SC.lanes.forEach((l, i) => lines.push({ p: pathPts(l, S.t, 80), c: LANE_C[i], a: 1 }));
+  trailMesh.geometry = tubeGeo(lines, trailMesh.geometry); trailX.geometry = tubeGeo(xr, trailX.geometry);
   poleMesh.visible = true;
 }
 
@@ -6020,14 +6606,14 @@ function lesActive(c) {
 /* ---------- Schilder an festen Orten ---------- */
 const lbRidge = label('Ridge', '', '#8a6d3b', () => ridgeTop(), () => SC && SC.kind === 'climb', 4);
 const lbGlAp = label('Airport', GLX + ' NM from the engine failure', '#16a34a', () => V(GLX + 1.1, 0.4, 0), () => SC && SC.kind === 'glide', 4);
-const lbRwy = label('Parallel runways', '', '#5a6b80', () => V(-RWY_L * 0.6, Y(P().h0 || 0) + 0.12, -RWY_Z - 0.4), () => SC && SC.kind === 'climb', 7);
+const lbRwy = label('Parallel runways', '', '#5a6b80', () => V(AIRP.position.x + RL * KM * 0.3, AIRP.position.y + 0.02, 0), () => SC && SC.kind === 'climb' && camera.position.distanceTo(controls.target) > 1.5, 7);
 const lbFin = label('Destination', '', '#ffffff', () => V(SC.dist, 0.3, -laneSpan() - 4), () => SC && S.mode === 'ci', 6);
 
 /* ---------- Teil wählen ---------- */
 const MODE_VIEWS = {
   line: [['follow', 'Follow', 'Follow'], ['all', 'Overview', 'All'], ['side', 'From the side', 'Side'], ['top', 'From above', 'Top']],
   hold: [['all', 'Overview', 'All'], ['close', 'Close to one aircraft', 'Close'], ['top', 'From above', 'Top']],
-  climb: [['follow', 'Follow', 'Follow'], ['side', 'From the side', 'Side'], ['all', 'Overview', 'All']],
+  climb: [['auto', 'Auto camera', 'Auto'], ['follow', 'Follow', 'Follow'], ['side', 'From the side', 'Side'], ['all', 'Overview', 'All']],
   glide: [['side', 'From the side', 'Side'], ['all', 'Overview', 'All'], ['follow', 'Follow', 'Follow']],
 };
 const TAB_OF = { range: 'range', hold: 'hold', climb: 'cg', glide: 'cg', ci: 'ci' };
@@ -6056,9 +6642,17 @@ const phone = () => matchMedia('(max-width:820px)').matches;
 const lead = () => SC.lanes.reduce((a, l) => (l.now && l.now.p.x > a ? l.now.p.x : a), 0);
 // Mitte der Gruppe und ihre Ausdehnung (für «Follow»: alle Flugzeuge im Bild)
 function pack() { const xs = SC.lanes.map(l => (l.now ? l.now.p.x : 0)), a = Math.min(...xs), b = Math.max(...xs); return { c: (a + b) / 2, w: b - a }; }
+const camF = () => Math.max(phone() ? 1.25 : 1, 1.25 / Math.max(0.55, camera.aspect));
 function camPose(id) {
-  const f = Math.max(phone() ? 1.25 : 1, 1.25 / Math.max(0.55, camera.aspect)), far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
+  const f = camF(), far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) });
   const k = SC.kind, span = laneSpan();
+  if (k === 'climb') {
+    const H = Yc(P().ob), b = RIDGE.position.y;
+    if (id === 'auto') return filmPose();
+    if (id === 'follow') { const t = followTarget() || V(-1, b, 0); return { t, p: t.clone().add(V(-1.0, 0.45, 2.6).multiplyScalar(f)) }; }
+    if (id === 'side') { const t = V(OBX + 1, b + H * 0.7, 0); return { t, p: t.clone().add(V(0, 1.1, 15.5).multiplyScalar(f)) }; }
+    const t = V(OBX * 0.6, b + H * 0.5, 0); return { t, p: t.clone().add(V(-8, 4.5, 10).multiplyScalar(f)) };
+  }
   if (k === 'line') {
     const maxD = Math.max(...SC.lanes.map(l => l.run.D)), y = Math.max(...SC.lanes.map(l => l.y)), x = Math.max(lead(), 0);
     if (id === 'follow') { const k = pack(), d = Math.max(60, k.w * 0.9); return far(V(k.c + 6, y * 0.85, 0), V(k.c - d * 0.9, y + d * 0.42, span + d * 1.05)); }
@@ -6072,27 +6666,79 @@ function camPose(id) {
     if (id === 'top') return far(V(-r / 2, 0, 0), V(-r / 2, 95 + span * 2.4, 2));
     return far(V(-r / 2, y * 0.45, span * 0.2), V(-r * 2.2 - 40, y + 26, span + 70));
   }
-  // Steig- und Gleitflug
-  const maxX = Math.max(...SC.lanes.map(l => l.run.X)), base = k === 'climb' ? Y(P().h0) : 0, top = k === 'climb' ? base + Y(10000) : Y(P().fl);
-  if (id === 'follow' && k === 'climb') { const t = followTarget() || V(-1, base, 0); return { t, p: t.clone().add(V(0.6, 2.0, 6.2).multiplyScalar(f)) }; }
-  if (id === 'follow') { const l = SC.lanes[S.sel] || SC.lanes[0], p = l.now ? l.now.p : V(0, base, 0); return { t: p.clone(), p: p.clone().add(V(k === 'climb' ? -3.5 : -10, k === 'climb' ? 1.2 : 3, k === 'climb' ? 6 : 16)) }; }
+  // Gleitflug
+  const maxX = Math.max(...SC.lanes.map(l => l.run.X)), base = 0, top = Y(P().fl);
+  if (id === 'follow') { const l = SC.lanes[S.sel] || SC.lanes[0], p = l.now ? l.now.p : V(0, base, 0); return { t: p.clone(), p: p.clone().add(V(-10, 3, 16)) }; }
   if (id === 'side') { const cx = maxX / 2, cy = (base + top) / 2; return far(V(cx, cy, 0), V(cx, cy + maxX * 0.08, maxX * 1.15 + 6)); }
   return far(V(maxX * 0.5, (base + top) * 0.45, 0), V(-maxX * 0.35, top + maxX * 0.28, maxX * 0.85 + 5));
 }
 let tw = null;
 function go(id, instant) {
-  S.view = id;
+  S.view = id; S.fOff = null;
   const c = camPose(id);
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === id));
   if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); tw = null; dirty = true; return; }
-  tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: c.p, t1: c.t, s: performance.now(), d: 1100 };
+  tw = { id, p0: camera.position.clone(), t0: controls.target.clone(), p1: c.p, t1: c.t, s: performance.now(), d: 1100 };
   changed();
 }
+const autoCam = () => S.view === 'auto' && SC && SC.kind === 'climb';
 const following = () => !tw && SC && (S.view === 'follow' || (S.view === 'close' && SC.kind === 'hold'));
-function followTarget() {
+// Wer die Kamera selbst dreht, übernimmt: aus «Auto» wird «Follow» mit dem gleichen Blick
+controls.addEventListener('start', () => {
+  if (!autoCam()) return;
+  const ft = followTarget(true); S.view = 'follow'; S.fOff = ft ? controls.target.clone().sub(ft) : null; tw = null;
+  $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'follow'));
+});
+function followTarget(raw) {
   if (SC.kind === 'line') { const y = Math.max(...SC.lanes.map(l => l.y)); return V(pack().c + 6, y * 0.85, 0); }
-  if (SC.kind === 'climb') { const ps = SC.lanes.filter(l => l.now).map(l => l.now.p); if (!ps.length) return null; const c = V(0, 0, 0); ps.forEach(p => c.add(p)); c.multiplyScalar(1 / ps.length); c.z = 0; c.x += 0.3; return c; }
+  if (SC.kind === 'climb') { const ps = SC.lanes.filter(l => l.now).map(l => l.now.p); if (!ps.length) return null; const c = V(0, 0, 0); ps.forEach(p => c.add(p)); c.multiplyScalar(1 / ps.length); c.z = 0; c.x += 0.3; if (!raw && S.fOff) c.add(S.fOff); return c; }
   const l = SC.lanes[S.sel] || SC.lanes[0]; return l.now ? (SC.kind === 'hold' ? V(-l.leg / 2, l.y, l.z + l.r) : l.now.p.clone()) : null;
+}
+
+// Kamerafahrt im Steigflug («Auto»): nah am Vy-Flugzeug beim Startlauf, darunter beim Abheben (das Fahrwerk fährt ein),
+// dann zurück zu beiden Flugzeugen, zum Sattel, wenn sie ihn erreichen, und zuletzt von Süden über die ganze Bergkette.
+// Schlüsselbilder nach der Zeit im Ablauf, dazwischen weich überblendet; nahe Bilder in Metern relativ zum Flugzeug.
+const keyT = (l, x, fb) => { const a = l.run.at('x', x); return a ? l.tr + a.t + l.dl : fb; };
+function filmPose() {
+  const L = SC.lanes, lv = L[1] || L[0], lx = L[0], tr = lv.tr, t = S.t, f = camF(), m = KM;
+  const pv = PLANES[1] && PLANES[1].out.visible ? PLANES[1].out.position.clone() : (lv.now ? lv.now.p.clone() : V(0, 0, 0));
+  const px = PLANES[0] && PLANES[0].out.visible ? PLANES[0].out.position.clone() : pv.clone();
+  const b = RIDGE.position.y, H = Yc(P().ob);
+  const rel = (dx, dy, dz) => pv.clone().add(V(dx * m * f, dy * m, dz * m * f));
+  const mid = pv.clone().lerp(px, 0.5);
+  const s = sec => tr + sec / 3600;
+  // Schlüsselbilder [Zeit, Kamera, Ziel]: Startlauf nah von Süden (Berge im Hintergrund), Abheben von hinten seitlich,
+  // Fahrwerk fährt ein, dann hinter und über den Flugzeugen mit dem Grat voraus, am Grat auf Kammhöhe, zuletzt weit
+  const K = [
+    [0, rel(48, 3.2, 30), rel(-6, 4, -4)],
+    [tr * 0.42, rel(-2, 3.5, 58), rel(4, 4.5, 0)],
+    [tr * 0.9, rel(-40, 4, 70), rel(4, 5, 0)],
+    [tr, rel(-55, 6, 74), rel(4, 6, 0)],
+    [s(9), rel(-95, 14, 62), rel(6, 0, 0)],
+    [s(22), rel(-210, 45, 95), rel(15, -10, -5)],
+    [s(40), pv.clone().add(V(-0.55 * f, 0.10, 0.65 * f)), pv.clone().lerp(px, 0.35).add(V(0.35, -0.03, 0))],
+    // Vy zum Grat: von hinten mitfliegen, Kamera knapp über Kammhöhe: der Kamm ist eine Linie, Vy bleibt darunter (rot)
+    [SC.tV - 16 / 3600, V(pv.x - 1.25 * f, b + H * 1.07, pv.z + 0.45 * f), V(pv.x + 0.6, b + H * 0.97, pv.z - 0.1)],
+    [SC.tV + 4 / 3600, V(pv.x - 1.0 * f, b + H * 1.05, pv.z + 0.45 * f), V(pv.x + 0.6, b + H * 0.98, pv.z - 0.1)],
+    // dann zu Vx: es kommt knapp über den Kamm
+    [SC.tX - 12 / 3600, V(px.x - 1.1 * f, b + H * 1.1, px.z + 0.5 * f), V(px.x + 0.6, b + H * 1.0, px.z - 0.05)],
+    [SC.tX + 5 / 3600, V(px.x - 0.9 * f, b + H * 1.12, px.z + 0.55 * f), V(px.x + 0.7, b + H * 1.03, px.z)],
+    [SC.T, mid.clone().add(V(-3.2 * f, 0.5, 2.6 * f)), mid.clone().add(V(0.3, -0.4, 0))],
+  ];
+  for (let k = 1; k < K.length; k++) K[k][0] = Math.max(K[k][0], K[k - 1][0] + 3 / 3600);
+  let k = 0; while (k < K.length - 2 && t > K[k + 1][0]) k++;
+  const u = clamp((t - K[k][0]) / (K[k + 1][0] - K[k][0]), 0, 1);
+  // Catmull-Rom durch die Schlüsselbilder: fliessend, ohne Halt an jedem Bild
+  const cr = (j) => { const A = K[Math.max(0, k - 1)][j], B = K[k][j], C2 = K[k + 1][j], D = K[Math.min(K.length - 1, k + 2)][j], u2 = u * u, u3 = u2 * u;
+    return B.clone().multiplyScalar(2).add(C2.clone().sub(A).multiplyScalar(u)).add(A.clone().multiplyScalar(2).sub(B.clone().multiplyScalar(5)).add(C2.clone().multiplyScalar(4)).sub(D).multiplyScalar(u2))
+      .add(A.clone().negate().add(B.clone().multiplyScalar(3)).sub(C2.clone().multiplyScalar(3)).add(D).multiplyScalar(u3)).multiplyScalar(0.5); };
+  return { p: cr(1), t: cr(2) };
+}
+// Kamera im Steigflug nie unter das Gelände
+function clampCam() {
+  if (!SC || SC.kind !== 'climb') return;
+  const g = terrainY(camera.position.x, camera.position.z) + (ridgeH && ridgeH(camera.position.x, camera.position.z) > 0 ? 0.012 : 0.0025);
+  if (camera.position.y < g) camera.position.y = g;
 }
 
 /* ---------- Werte je Bahn ---------- */
@@ -6101,7 +6747,7 @@ function nowText(l) {
   if (S.mode === 'ci') return [nmS(a.d), tS(a.t) + ' · ' + tonS(l.o.fuel - a.fuel)];
   if (SC.kind === 'line') return [nmS(a.d), a.done ? 'fuel gone' : tonS(a.fuel) + ' left'];
   if (SC.kind === 'hold') return [tS(a.t), a.done ? 'fuel gone' : tonS(a.fuel) + ' left'];
-  if (SC.kind === 'climb') return [ftS(a.h), nmS(a.x)];
+  if (SC.kind === 'climb') return a.gnd ? ['Take-off roll', Math.round(a.v) + ' kt'] : [ftS(a.h), nmS(a.x)];
   return [ftS(a.h), a.x.toFixed(0) + ' NM'];
 }
 const HEAD = { line: ['Flown', 'Fuel'], ci: ['Flown', 'Time · fuel used'], hold: ['Time', 'Fuel'], climb: ['Altitude', 'Distance'], glide: ['Altitude', 'Distance'] };
@@ -6114,6 +6760,14 @@ function hudHtml() {
 const HUD_T = { range: 'Same fuel: how far?', hold: 'Same fuel: how long?', climb: 'Vx or Vy?', glide: 'Gliding without engines', ci: 'Same leg: time or fuel?' };
 const callEl = $('#call');
 function verdict() {
+  // Steigflug: am Grat kurz melden, wer drüber kommt und wer darunter bleibt
+  if (SC && S.mode === 'climb' && S.t < SC.T - 1e-6) {
+    for (let i = 0; i < SC.lanes.length; i++) {
+      const l = SC.lanes[i], tl = i ? SC.tV : SC.tX, a = l.run.at('x', OBX);
+      if (!a || Math.abs(S.t - tl) * 3600 > 7) continue;
+      return a.h - P().h0 >= P().ob ? { k: 'green', s: 'At the ridge', b: l.n + ' clears the ridge' } : { k: 'red', s: 'At the ridge', b: l.n + ' is below the ridge' };
+    }
+  }
   if (!SC || S.t < SC.T - 1e-6) return null;
   const L = SC.lanes, by = f => L.reduce((a, l) => (f(l) > f(a) ? l : a), L[0]);
   if (S.mode === 'range') { const w = by(l => l.run.D); return { k: 'green', s: 'Farthest', b: w.n + (L.filter(l => l.n === w.n).length > 1 ? ' · ' + w.s : '') + ': ' + nmS(w.run.D) }; }
@@ -6267,22 +6921,27 @@ function drawPanels(now) {
 function tick(now) {
   requestAnimationFrame(tick);
   const dt = clamp((now - last) / 1000, 0, 0.1); last = now;
-  if (S.play && SC) { S.t = Math.min(SC.T, S.t + dt * SC.T / SC.play); if (S.t >= SC.T) { S.play = false; syncUi(); } uiDirty = true; }
-  placePlanes();
+  if (S.play && SC) { S.t = Math.min(SC.T, S.t + dt * (SC.rate ? SC.rate(S.t) : SC.T / SC.play)); if (S.t >= SC.T) { S.play = false; syncUi(); } uiDirty = true; }
+  placePlanes(); spinFans(dt); blink(now);
   if (tw) {
+    if (tw.id === 'auto' && autoCam()) { const c = filmPose(); tw.p1 = c.p; tw.t1 = c.t; }
     const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
     camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e);
-    if (u >= 1) tw = null; camera.lookAt(controls.target);
+    if (u >= 1) tw = null; clampCam(); camera.lookAt(controls.target);
+  } else if (autoCam()) {
+    const c = filmPose(); camera.position.copy(c.p); controls.target.copy(c.t); clampCam(); camera.lookAt(c.t);
   } else {
     if (following()) { const t = followTarget(); if (t) { const d = t.sub(controls.target); controls.target.add(d); camera.position.add(d); } }
-    // Kamera nie in den Berg: über dem Gelände halten
-    if (SC && SC.kind === 'climb' && ridgeH) { const g = ridgeH(camera.position.x, camera.position.z) + AIRP.position.y + 0.35; if (camera.position.y < g) camera.position.y = g; }
+    clampCam();
     controls.update();
   }
   // Nah- und Fernebene nach Abstand (vom Flugplatz bis zum Horizont)
   const cd = camera.position.distanceTo(controls.target), nr = clamp(cd * 0.002, 0.0005, 2), fr = Math.max(3000, cd * 30);
   if (Math.abs(camera.near - nr) / nr > 0.2 || camera.far !== fr) { camera.near = nr; camera.far = fr; camera.updateProjectionMatrix(); }
   setFog(); scalePlanes(); scaleEnds(); buildTrails();
+  // Linien (Spur, Plan) blenden aus, wenn die Kamera nah bei einem Flugzeug ist: Nahaufnahmen ohne Striche durchs Bild
+  const lo = SC && SC.kind === 'climb' ? smooth(nearPlane(), 0.12, 0.5) : 1;
+  trailMesh.material.uniforms.uO.value = lo; planMesh.material.uniforms.uO.value = lo; trailX.material.uniforms.uO.value = lo;
   if (++sortN % 6 === 0) CLOUD.sort(camera);
   dirty = true;
   if (now - lastUi > 200 || uiDirty) {
@@ -6293,7 +6952,8 @@ function tick(now) {
       const a = SC.lanes[0] && SC.lanes[0].now; setOut('#tOut', tS(S.t));
       if (document.activeElement !== tSl) tSl.value = S.t / (SC.T || 1);
       SC.lanes.forEach((l, i) => {
-        const v = nowText(l); setLabel(PLBL[i], l.n, v[0]);
+        const v = nowText(l), ins = SC.kind === 'climb' && l.now && l.now.inside;
+        setLabel(PLBL[i], l.n, ins ? 'below the ridge!' : v[0]); PLBL[i].d.style.setProperty('--c', ins ? '#e0364b' : LANE_C[i]);
         const R = l.run; setLabel(ELBL[i], l.n, SC.kind === 'glide' ? nmS(R.X) + ' · ' + tS(R.T) : S.mode === 'ci' ? tS(R.T) + ' · ' + tonS(R.used) : nmS(R.D) + ' · ' + tS(R.T));
       });
       setLabel(lbRidge, 'Ridge', ftS(P().ob || 0) + ' above the aerodrome');
