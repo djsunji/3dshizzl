@@ -5245,8 +5245,13 @@ const ridge = new T.Mesh(new T.BufferGeometry(), mStd('#ffffff', { roughness: 0.
 AIRP.add(ridge);
 // Bergkette quer zur Steigflugbahn: Grat mit Gipfeln links und rechts, über den Pisten ein Sattel genau in Reglerhöhe.
 // Farben nach Höhe und Steilheit: Wald unten, Wiese, Fels, Schnee oben.
+// Rauschen in JS (für die Farben der Bergkette)
+const hJ = (i, j) => { const s2 = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s2 - Math.floor(s2); };
+const vnJ = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hJ(i, j) * (1 - a) + hJ(i + 1, j) * a) * (1 - b) + (hJ(i, j + 1) * (1 - a) + hJ(i + 1, j + 1) * a) * b; };
+const fbmJ = (x, z) => (vnJ(x, z) * 0.5 + vnJ(x * 2.03 + 7, z * 2.03) * 0.25 + vnJ(x * 4.1, z * 4.1 + 3) * 0.125 + vnJ(x * 8.3 + 1, z * 8.3) * 0.0625) / 0.9375;
+let ridgeH = null;
 function buildRidge(hft) {
-  const nx = 70, nz = 150, pos = [], idx = [], H = Y(hft), W = 3.6, ZL = 14;
+  const nx = 120, nz = 260, pos = [], idx = [], H = Y(hft), W = 3.6, ZL = 3.9;
   let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const ph = [r() * 6, r() * 6, r() * 6, r() * 6];
   const crest = z => { const a = Math.abs(z); const pass = a < 1.4 ? 0 : 1 - Math.exp(-Math.pow((a - 1.4) / 2.2, 2)); return H * (1 + pass * (0.22 + 0.13 * Math.sin(z * 0.9 + ph[0]) + 0.08 * Math.sin(z * 2.3 + ph[1]))); };
@@ -5257,18 +5262,21 @@ function buildRidge(hft) {
     const rk = smooth(Math.abs(z), 1.4, 2.6), rough = 1 + rk * 0.07 * Math.sin(x * 3.1 + z * 1.9 + ph[3]) * Math.cos(z * 2.7 - x * 1.3) + rk * 0.03 * Math.sin(z * 6.1 + x * 4.3) + 0.025 * Math.sin(x * 9 + z * 5) * Math.cos(z * 8 - x * 7);
     return Math.max(0, crest(z) * prof * fade * rough);
   };
+  ridgeH = (x, z) => (Math.abs(x - OBX) > W * 1.25 || Math.abs(z) > ZL ? 0 : hf(x, z));
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = OBX + (i / nx * 2 - 1) * W * 1.25, z = (j / nz * 2 - 1) * ZL; pos.push(x, hf(x, z), z); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, d = a + nx + 1, e = d + 1; idx.push(a, d, b, b, d, e); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const nor = g.getAttribute('normal'), col = [], c = new T.Color(), cF = new T.Color('#2f4a24'), cG = new T.Color('#6f8a45'), cR = new T.Color('#857a6b'), cR2 = new T.Color('#a59b8c'), cS = new T.Color('#f3f6fa');
+  const nor = g.getAttribute('normal'), col = [], c = new T.Color(), cF = new T.Color('#2f4a24'), cG = new T.Color('#6f8a45'), cR = new T.Color('#857a6b'), cR2 = new T.Color('#a59b8c'), cS = new T.Color('#f3f6fa'), cM = new T.Color('#9aa05a');
   const snowL = H * 1.12;
   for (let k = 0; k < pos.length / 3; k++) {
     const y = pos[3 * k + 1], ny = nor.getY(k), x = pos[3 * k], z = pos[3 * k + 2], n = 0.5 + 0.5 * Math.sin(x * 23 + z * 17) * Math.cos(z * 9 - x * 31);
-    const hr = y / Math.max(0.01, H);
-    c.copy(cF).lerp(cG, smooth(hr, 0.12, 0.35) * 0.7);
-    c.lerp(n > 0.5 ? cR : cR2, Math.min(1, smooth(hr, 0.35, 0.65) + smooth(1 - ny, 0.25, 0.5) * 0.7));
+    const hr = y / Math.max(0.01, H), n2 = fbmJ(x * 9, z * 9);
+    const wood = smooth(fbmJ(x * 2.2 + 5, z * 2.2) + (1 - hr) * 0.25, 0.5, 0.6) * (1 - smooth(hr, 0.45, 0.6));
+    c.copy(cG).lerp(cM, smooth(fbmJ(x * 1.3, z * 1.3 + 9), 0.45, 0.65) * 0.7);
+    c.lerp(cF, wood * 0.92);
+    c.lerp(n2 > 0.5 ? cR : cR2, Math.min(1, smooth(hr + (n2 - 0.5) * 0.3, 0.5, 0.75) + smooth(1 - ny + (n2 - 0.5) * 0.3, 0.3, 0.5) * 0.8 * smooth(hr, 0.2, 0.4)));
     c.lerp(cS, smooth(y + (n - 0.5) * 0.25, snowL - 0.1, snowL + 0.15) * smooth(ny, 0.55, 0.8));
-    c.multiplyScalar(0.92 + 0.16 * n); col.push(c.r, c.g, c.b);
+    c.multiplyScalar(0.8 + 0.4 * fbmJ(x * 22, z * 22)); col.push(c.r, c.g, c.b);
   }
   g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
   ridge.geometry.dispose(); ridge.geometry = g;
@@ -5321,20 +5329,27 @@ const MODELS = { a321: null, dash: null };
   try {
     A321 = window.makeA321(T, renderer, { srgb: false });
     A321.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
+    // Fahrwerk draussen, Klappen auf Startstellung: eigener Klon für den Start (Steigflug), sonst eingefahren
+    A321.ROOT.position.set(-(A321.OX - 21.5), -A321.CY, 0);
+    A321.pose({ gear: 1, conf: 1 });
+    const gG = new T.Group(); gG.add(A321.ROOT.clone(true));
     A321.pose({ gear: 0, conf: 0 });
-    const g = new T.Group(); A321.ROOT.position.set(-(A321.OX - 21.5), -A321.CY, 0); g.add(A321.ROOT);
-    MODELS.a321 = { g, L: 44.5 };
+    const g = new T.Group(); g.add(A321.ROOT);
+    MODELS.a321 = { g, L: 44.5 }; MODELS.a321G = { g: gG, L: 44.5, foot: -new T.Box3().setFromObject(gG).min.y };
   } catch (e) { console.error('A321', e); }
   try {
     DASH = window.makeDash8(T, renderer, { srgb: false });
     // Propeller drehen im Flug: Scheibe statt Blätter
     (DASH.ANIM.props || []).forEach(p => { p.blades.forEach(b => { b.visible = false; }); p.disc.visible = true; p.disc.material.opacity = 0.32; if (p.tipRing) { p.tipRing.visible = true; p.tipRing.material.opacity = 0.5; } });
-    // Fahrwerk einfahren: alle Teile mit «gear»/«wheel» im Namen der Bauteile ausblenden
+    // Fahrwerk einfahren: alle Teile mit «gear»/«wheel» im Namen der Bauteile ausblenden (vorher Klon mit Fahrwerk für den Start)
+    const gearRoot = DASH.root.clone(true);
     (DASH.comps || []).forEach(c => { const n = ((c.id || '') + ' ' + (c.name || '')).toLowerCase(); if (/gear|wheel|tyre|tire|fahrwerk/.test(n)) c.g.visible = false; });
     const box = new T.Box3().setFromObject(DASH.root), c = box.getCenter(V(0, 0, 0));
     const inner = new T.Group(); inner.add(DASH.root); inner.rotation.y = Math.PI;               // Dash: x nach hinten, z nach links → drehen
     const g = new T.Group(); g.add(inner); inner.position.set(c.x - 1.2, -c.y, 0);
     MODELS.dash = { g, L: box.max.x - box.min.x };
+    const innerG = new T.Group(); innerG.add(gearRoot); innerG.rotation.y = Math.PI; innerG.position.copy(inner.position);
+    const gG = new T.Group(); gG.add(innerG); MODELS.dashG = { g: gG, L: MODELS.dash.L, foot: -new T.Box3().setFromObject(gG).min.y };
   } catch (e) { console.error('Dash8', e); }
 })();
 function fallbackPlane() {
@@ -5348,19 +5363,28 @@ function planeFor(i, ac) {
   let p = PLANES[i]; if (!p) { p = { out: group(scene), inn: null, ac: null }; p.out.rotation.order = 'YXZ'; PLANES[i] = p; }
   if (p.ac !== ac) {
     if (p.inn) p.out.remove(p.inn);
+    if (p.innG) { p.out.remove(p.innG); p.innG = null; }
     const src = MODELS[ac] || fallbackPlane(), k = group(null);
     k.add(src.g.clone(true)); k.scale.setScalar(KM); k.userData.L = src.L * KM;
     p.inn = k; p.out.add(k); p.ac = ac;
+    const sg = MODELS[ac + 'G'];
+    if (sg) { const kg = group(null); kg.add(sg.g.clone(true)); kg.scale.setScalar(KM); kg.userData.L = k.userData.L; kg.visible = false; p.innG = kg; p.out.add(kg); p.foot = sg.foot * KM; }
+    else p.foot = 0;
   }
   p.out.visible = true; return p;
 }
 const PXL = 118;
 function scalePlanes() {
   for (const p of PLANES) if (p && p.out.visible && p.inn) {
+    const base = p.out.position.y - (p.lift || 0);
     const d = camera.position.distanceTo(p.out.position), L = p.inn.userData.L;
     p.out.scale.setScalar(Math.max(1, d * PX.k * PXL / L));
+    // Auf der Piste: Räder auf dem Boden (Abstand wächst mit der Grösse im Bild)
+    p.lift = (p.foot || 0) * p.out.scale.x * (p.liftK || 0); p.out.position.y = base + p.lift;
   }
 }
+// Fahrwerk draussen (Start) oder eingefahren
+function setGear(p, down) { if (!p.innG) return; p.gearOn = down; p.innG.visible = down; p.inn.visible = !down; }
 
 /* ---------- Spuren, Pläne, Ziele ---------- */
 const TRAILS = group(scene);
@@ -5381,7 +5405,8 @@ function planeLift(i) { const p = PLANES[i]; return p && p.inn ? p.inn.userData.
 let SC = null;                       // aktueller Ablauf: { kind, lanes: [{ n, s, key, run, z, … }], T (h), play (s) }
 const laneZ = (i, n, gap) => (i - (n - 1) / 2) * gap;
 const laneSpan = () => SC ? Math.max(...SC.lanes.map(l => Math.abs(l.z))) : GAP;
-const laneDone = i => SC && SC.lanes[i] && S.t >= SC.lanes[i].run.T - 1e-6;
+const laneEnd = l => l.run.T + (SC && SC.kind === 'climb' ? l.tr || 0 : 0);
+const laneDone = i => SC && SC.lanes[i] && S.t >= laneEnd(SC.lanes[i]) - 1e-6;
 const isJet = () => S.ac === 'a321';
 const ACN = () => ACS[S.ac].n;
 
@@ -5433,8 +5458,16 @@ function holdLanes(p) {
 function climbLanes(p) {
   const base = { ac: S.ac, m: p.m, h0: p.h0, dh: 10000, dT: p.dT, n: p.n };
   const L = [{ key: 'vx', n: 'Vx', s: 'best angle: most height per mile', o: Object.assign({}, base, { spd: 'vx' }) }, { key: 'vy', n: 'Vy', s: 'best rate: most height per minute', o: Object.assign({}, base, { spd: 'vy' }) }];
-  L.forEach((l, i) => { l.run = climbRun(l.o); l.z = i ? RWY_Z : -RWY_Z; });
-  return { kind: 'climb', lanes: L, T: Math.max(...L.map(l => l.run.T)), play: 14 };
+  // Startlauf vor dem Steigflug (nur Bild): aus dem Stand bis zum Abheben am Pistenende, gleichmässig beschleunigt.
+  // Strecke und Abhebegeschwindigkeit als Lehrwerte je Muster und Masse; Steigflug-Rechnung bleibt unverändert.
+  const A = ACS[S.ac], jet = S.ac === 'a321', mr = p.m / (jet ? 75 : 26);
+  L.forEach((l, i) => {
+    l.run = climbRun(l.o); l.z = i ? RWY_Z : -RWY_Z;
+    l.dr = Math.min(RWY_L * 0.94, (jet ? 1.0 : 0.55) * mr * mr * (1 + (p.dT || 0) * 0.012));
+    l.vlof = (jet ? 150 : 115) * Math.sqrt(mr);
+    l.tr = 0.5 * 2 * l.dr / l.vlof;                         // im Bild halb so lang wie echt (sonst wartet man lange)
+  });
+  return { kind: 'climb', lanes: L, T: Math.max(...L.map(l => l.run.T + l.tr)), play: 18 };
 }
 function glideLanes(p) {
   const base = { ac: S.ac, m: p.m, fl: p.fl, wind: p.wind, dT: p.dT };
@@ -5485,17 +5518,26 @@ function laneAt(l, t) {
   if (SC.kind === 'line') return { p: V(a.d, l.y, l.z), yaw: 0, pitch: 0, roll: 0, a };
   if (SC.kind === 'hold') { const s = a.d, q = holdPos(l, s); return { p: V(q.x, l.y, q.z), yaw: q.yaw, pitch: 0, roll: q.roll * 25 * DEG, a }; }
   // Steigflug und Gleitflug: x Strecke über Grund (NM), h Höhe (ft)
+  if (SC.kind === 'climb' && t < l.tr) {                     // Startlauf auf der Piste, am Ende rotieren
+    const u = t / l.tr, x = -l.dr * (1 - u * u), rot = smooth(u, 0.86, 1) * 8 * DEG;
+    return { p: V(x, Y(P().h0), l.z), yaw: 0, pitch: rot, roll: 0, gear: true, lk: 1, a: Object.assign({}, R.pts[0], { x: 0, h: P().h0, done: false, gnd: true, v: l.vlof * u }) };
+  }
+  if (SC.kind === 'climb') t -= l.tr;
   const P0 = R.pts; let i = 1; while (i < P0.length - 1 && P0[i].t < t) i++;
   const b0 = P0[i - 1], b1 = P0[i], u = clamp((t - b0.t) / ((b1.t - b0.t) || 1), 0, 1), x = lerp(b0.x, b1.x, u), h = lerp(b0.h, b1.h, u);
   const base = SC.kind === 'climb' ? Y(P().h0) : 0, hy = SC.kind === 'climb' ? Y(h - P().h0) + base : Y(h);
-  const pitch = SC.kind === 'climb' ? Math.atan((b0.gam || 0)) + 2.5 * DEG : -Math.atan(b0.sink / b0.vt) + 1 * DEG;
-  return { p: V(x, hy, l.z), yaw: 0, pitch, roll: 0, a: Object.assign({}, b0, { x, h, done: t >= R.T }) };
+  // Lage im Bild passend zur (überhöhten) Bahn; nach dem Abheben weich von der Rotation in den Steigflug
+  let pitch = SC.kind === 'climb' ? Math.atan(EX * (b0.gam || 0)) + 3 * DEG : -Math.atan(b0.sink / b0.vt) + 1 * DEG;
+  let gear = false, lk = 0;
+  if (SC.kind === 'climb') { const k = smooth(t, 0, 0.004); pitch = lerp(8 * DEG, pitch, k); gear = t < 0.0028; lk = 1 - smooth(t, 0, 0.003); }
+  return { p: V(x, hy, l.z), yaw: 0, pitch, roll: 0, gear, lk, a: Object.assign({}, b0, { x, h, done: t >= R.T }) };
 }
 function placePlanes() {
   if (!SC) return;
   SC.lanes.forEach((l, i) => {
     const q = laneAt(l, S.t), pl = PLANES[i]; if (!pl) return;
-    pl.out.position.copy(q.p); pl.out.rotation.set(q.roll, q.yaw, q.pitch);
+    pl.out.position.copy(q.p); pl.lift = 0; pl.out.rotation.set(q.roll, q.yaw, q.pitch);
+    setGear(pl, !!q.gear); pl.liftK = q.lk || 0;
     const done = laneDone(i) && SC.kind !== 'climb';
     pl.out.visible = !(done && (SC.kind === 'hold' || SC.kind === 'line'));
     l.now = q;
@@ -5504,7 +5546,7 @@ function placePlanes() {
 
 /* ---------- Pläne (gestrichelt) und Spuren (durchgezogen) ---------- */
 function pathPts(l, t1, n) {
-  const out = [], T1 = Math.min(t1, l.run.T);
+  const out = [], T1 = Math.min(t1, laneEnd(l));
   if (SC.kind === 'line') return seg(V(0, l.y, l.z), V(runAt(l.run, T1).d, l.y, l.z), 160);
   if (SC.kind === 'hold') { const N = 120; for (let k = 0; k <= N; k++) { const q = holdPos(l, l.per * k / N); out.push(V(q.x, l.y, q.z)); } return out; }
   for (let k = 0; k <= n; k++) out.push(laneAt(l, T1 * k / n).p);
@@ -5513,8 +5555,8 @@ function pathPts(l, t1, n) {
 function buildPlans() {
   const lines = [], poles = [];
   SC.lanes.forEach((l, i) => {
-    const c = LANE_C[i], end = laneAt(l, l.run.T).p;
-    lines.push({ p: pathPts(l, l.run.T, 120), c, a: SC.kind === 'hold' ? 0.9 : 0.45, dash: SC.kind === 'hold' ? 0 : Math.max(8, Math.round(end.x / (SC.kind === 'line' ? 25 : 1.2))) });
+    const c = LANE_C[i], end = laneAt(l, laneEnd(l)).p;
+    lines.push({ p: pathPts(l, laneEnd(l), 120), c, a: SC.kind === 'hold' ? 0.9 : 0.45, dash: SC.kind === 'hold' ? 0 : Math.max(8, Math.round(end.x / (SC.kind === 'line' ? 25 : 1.2))) });
     if (SC.kind === 'line' || SC.kind === 'glide') poles.push({ p: seg(V(end.x, 0, l.z), V(end.x, end.y, l.z), 24), c, a: 0.7 });
     if (SC.kind === 'hold') poles.push({ p: seg(V(0, 0, l.z), V(0, l.y, l.z), 24), c, a: 0.55, dash: 24 });
     ENDS[i].position.copy(end);
@@ -5985,7 +6027,7 @@ const lbFin = label('Destination', '', '#ffffff', () => V(SC.dist, 0.3, -laneSpa
 const MODE_VIEWS = {
   line: [['follow', 'Follow', 'Follow'], ['all', 'Overview', 'All'], ['side', 'From the side', 'Side'], ['top', 'From above', 'Top']],
   hold: [['all', 'Overview', 'All'], ['close', 'Close to one aircraft', 'Close'], ['top', 'From above', 'Top']],
-  climb: [['side', 'From the side', 'Side'], ['all', 'Overview', 'All'], ['follow', 'Follow', 'Follow']],
+  climb: [['follow', 'Follow', 'Follow'], ['side', 'From the side', 'Side'], ['all', 'Overview', 'All']],
   glide: [['side', 'From the side', 'Side'], ['all', 'Overview', 'All'], ['follow', 'Follow', 'Follow']],
 };
 const TAB_OF = { range: 'range', hold: 'hold', climb: 'cg', glide: 'cg', ci: 'ci' };
@@ -6032,6 +6074,7 @@ function camPose(id) {
   }
   // Steig- und Gleitflug
   const maxX = Math.max(...SC.lanes.map(l => l.run.X)), base = k === 'climb' ? Y(P().h0) : 0, top = k === 'climb' ? base + Y(10000) : Y(P().fl);
+  if (id === 'follow' && k === 'climb') { const t = followTarget() || V(-1, base, 0); return { t, p: t.clone().add(V(0.6, 2.0, 6.2).multiplyScalar(f)) }; }
   if (id === 'follow') { const l = SC.lanes[S.sel] || SC.lanes[0], p = l.now ? l.now.p : V(0, base, 0); return { t: p.clone(), p: p.clone().add(V(k === 'climb' ? -3.5 : -10, k === 'climb' ? 1.2 : 3, k === 'climb' ? 6 : 16)) }; }
   if (id === 'side') { const cx = maxX / 2, cy = (base + top) / 2; return far(V(cx, cy, 0), V(cx, cy + maxX * 0.08, maxX * 1.15 + 6)); }
   return far(V(maxX * 0.5, (base + top) * 0.45, 0), V(-maxX * 0.35, top + maxX * 0.28, maxX * 0.85 + 5));
@@ -6048,6 +6091,7 @@ function go(id, instant) {
 const following = () => !tw && SC && (S.view === 'follow' || (S.view === 'close' && SC.kind === 'hold'));
 function followTarget() {
   if (SC.kind === 'line') { const y = Math.max(...SC.lanes.map(l => l.y)); return V(pack().c + 6, y * 0.85, 0); }
+  if (SC.kind === 'climb') { const ps = SC.lanes.filter(l => l.now).map(l => l.now.p); if (!ps.length) return null; const c = V(0, 0, 0); ps.forEach(p => c.add(p)); c.multiplyScalar(1 / ps.length); c.z = 0; c.x += 0.3; return c; }
   const l = SC.lanes[S.sel] || SC.lanes[0]; return l.now ? (SC.kind === 'hold' ? V(-l.leg / 2, l.y, l.z + l.r) : l.now.p.clone()) : null;
 }
 
@@ -6231,6 +6275,8 @@ function tick(now) {
     if (u >= 1) tw = null; camera.lookAt(controls.target);
   } else {
     if (following()) { const t = followTarget(); if (t) { const d = t.sub(controls.target); controls.target.add(d); camera.position.add(d); } }
+    // Kamera nie in den Berg: über dem Gelände halten
+    if (SC && SC.kind === 'climb' && ridgeH) { const g = ridgeH(camera.position.x, camera.position.z) + AIRP.position.y + 0.35; if (camera.position.y < g) camera.position.y = g; }
     controls.update();
   }
   // Nah- und Fernebene nach Abstand (vom Flugplatz bis zum Horizont)

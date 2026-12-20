@@ -202,8 +202,13 @@ const ridge = new T.Mesh(new T.BufferGeometry(), mStd('#ffffff', { roughness: 0.
 AIRP.add(ridge);
 // Bergkette quer zur Steigflugbahn: Grat mit Gipfeln links und rechts, über den Pisten ein Sattel genau in Reglerhöhe.
 // Farben nach Höhe und Steilheit: Wald unten, Wiese, Fels, Schnee oben.
+// Rauschen in JS (für die Farben der Bergkette)
+const hJ = (i, j) => { const s2 = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s2 - Math.floor(s2); };
+const vnJ = (x, z) => { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hJ(i, j) * (1 - a) + hJ(i + 1, j) * a) * (1 - b) + (hJ(i, j + 1) * (1 - a) + hJ(i + 1, j + 1) * a) * b; };
+const fbmJ = (x, z) => (vnJ(x, z) * 0.5 + vnJ(x * 2.03 + 7, z * 2.03) * 0.25 + vnJ(x * 4.1, z * 4.1 + 3) * 0.125 + vnJ(x * 8.3 + 1, z * 8.3) * 0.0625) / 0.9375;
+let ridgeH = null;
 function buildRidge(hft) {
-  const nx = 70, nz = 150, pos = [], idx = [], H = Y(hft), W = 3.6, ZL = 14;
+  const nx = 120, nz = 260, pos = [], idx = [], H = Y(hft), W = 3.6, ZL = 3.9;
   let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const ph = [r() * 6, r() * 6, r() * 6, r() * 6];
   const crest = z => { const a = Math.abs(z); const pass = a < 1.4 ? 0 : 1 - Math.exp(-Math.pow((a - 1.4) / 2.2, 2)); return H * (1 + pass * (0.22 + 0.13 * Math.sin(z * 0.9 + ph[0]) + 0.08 * Math.sin(z * 2.3 + ph[1]))); };
@@ -214,18 +219,21 @@ function buildRidge(hft) {
     const rk = smooth(Math.abs(z), 1.4, 2.6), rough = 1 + rk * 0.07 * Math.sin(x * 3.1 + z * 1.9 + ph[3]) * Math.cos(z * 2.7 - x * 1.3) + rk * 0.03 * Math.sin(z * 6.1 + x * 4.3) + 0.025 * Math.sin(x * 9 + z * 5) * Math.cos(z * 8 - x * 7);
     return Math.max(0, crest(z) * prof * fade * rough);
   };
+  ridgeH = (x, z) => (Math.abs(x - OBX) > W * 1.25 || Math.abs(z) > ZL ? 0 : hf(x, z));
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = OBX + (i / nx * 2 - 1) * W * 1.25, z = (j / nz * 2 - 1) * ZL; pos.push(x, hf(x, z), z); }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, d = a + nx + 1, e = d + 1; idx.push(a, d, b, b, d, e); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const nor = g.getAttribute('normal'), col = [], c = new T.Color(), cF = new T.Color('#2f4a24'), cG = new T.Color('#6f8a45'), cR = new T.Color('#857a6b'), cR2 = new T.Color('#a59b8c'), cS = new T.Color('#f3f6fa');
+  const nor = g.getAttribute('normal'), col = [], c = new T.Color(), cF = new T.Color('#2f4a24'), cG = new T.Color('#6f8a45'), cR = new T.Color('#857a6b'), cR2 = new T.Color('#a59b8c'), cS = new T.Color('#f3f6fa'), cM = new T.Color('#9aa05a');
   const snowL = H * 1.12;
   for (let k = 0; k < pos.length / 3; k++) {
     const y = pos[3 * k + 1], ny = nor.getY(k), x = pos[3 * k], z = pos[3 * k + 2], n = 0.5 + 0.5 * Math.sin(x * 23 + z * 17) * Math.cos(z * 9 - x * 31);
-    const hr = y / Math.max(0.01, H);
-    c.copy(cF).lerp(cG, smooth(hr, 0.12, 0.35) * 0.7);
-    c.lerp(n > 0.5 ? cR : cR2, Math.min(1, smooth(hr, 0.35, 0.65) + smooth(1 - ny, 0.25, 0.5) * 0.7));
+    const hr = y / Math.max(0.01, H), n2 = fbmJ(x * 9, z * 9);
+    const wood = smooth(fbmJ(x * 2.2 + 5, z * 2.2) + (1 - hr) * 0.25, 0.5, 0.6) * (1 - smooth(hr, 0.45, 0.6));
+    c.copy(cG).lerp(cM, smooth(fbmJ(x * 1.3, z * 1.3 + 9), 0.45, 0.65) * 0.7);
+    c.lerp(cF, wood * 0.92);
+    c.lerp(n2 > 0.5 ? cR : cR2, Math.min(1, smooth(hr + (n2 - 0.5) * 0.3, 0.5, 0.75) + smooth(1 - ny + (n2 - 0.5) * 0.3, 0.3, 0.5) * 0.8 * smooth(hr, 0.2, 0.4)));
     c.lerp(cS, smooth(y + (n - 0.5) * 0.25, snowL - 0.1, snowL + 0.15) * smooth(ny, 0.55, 0.8));
-    c.multiplyScalar(0.92 + 0.16 * n); col.push(c.r, c.g, c.b);
+    c.multiplyScalar(0.8 + 0.4 * fbmJ(x * 22, z * 22)); col.push(c.r, c.g, c.b);
   }
   g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
   ridge.geometry.dispose(); ridge.geometry = g;

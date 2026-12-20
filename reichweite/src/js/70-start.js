@@ -11,7 +11,7 @@ const lbFin = label('Destination', '', '#ffffff', () => V(SC.dist, 0.3, -laneSpa
 const MODE_VIEWS = {
   line: [['follow', 'Follow', 'Follow'], ['all', 'Overview', 'All'], ['side', 'From the side', 'Side'], ['top', 'From above', 'Top']],
   hold: [['all', 'Overview', 'All'], ['close', 'Close to one aircraft', 'Close'], ['top', 'From above', 'Top']],
-  climb: [['side', 'From the side', 'Side'], ['all', 'Overview', 'All'], ['follow', 'Follow', 'Follow']],
+  climb: [['follow', 'Follow', 'Follow'], ['side', 'From the side', 'Side'], ['all', 'Overview', 'All']],
   glide: [['side', 'From the side', 'Side'], ['all', 'Overview', 'All'], ['follow', 'Follow', 'Follow']],
 };
 const TAB_OF = { range: 'range', hold: 'hold', climb: 'cg', glide: 'cg', ci: 'ci' };
@@ -58,6 +58,7 @@ function camPose(id) {
   }
   // Steig- und Gleitflug
   const maxX = Math.max(...SC.lanes.map(l => l.run.X)), base = k === 'climb' ? Y(P().h0) : 0, top = k === 'climb' ? base + Y(10000) : Y(P().fl);
+  if (id === 'follow' && k === 'climb') { const t = followTarget() || V(-1, base, 0); return { t, p: t.clone().add(V(0.6, 2.0, 6.2).multiplyScalar(f)) }; }
   if (id === 'follow') { const l = SC.lanes[S.sel] || SC.lanes[0], p = l.now ? l.now.p : V(0, base, 0); return { t: p.clone(), p: p.clone().add(V(k === 'climb' ? -3.5 : -10, k === 'climb' ? 1.2 : 3, k === 'climb' ? 6 : 16)) }; }
   if (id === 'side') { const cx = maxX / 2, cy = (base + top) / 2; return far(V(cx, cy, 0), V(cx, cy + maxX * 0.08, maxX * 1.15 + 6)); }
   return far(V(maxX * 0.5, (base + top) * 0.45, 0), V(-maxX * 0.35, top + maxX * 0.28, maxX * 0.85 + 5));
@@ -74,6 +75,7 @@ function go(id, instant) {
 const following = () => !tw && SC && (S.view === 'follow' || (S.view === 'close' && SC.kind === 'hold'));
 function followTarget() {
   if (SC.kind === 'line') { const y = Math.max(...SC.lanes.map(l => l.y)); return V(pack().c + 6, y * 0.85, 0); }
+  if (SC.kind === 'climb') { const ps = SC.lanes.filter(l => l.now).map(l => l.now.p); if (!ps.length) return null; const c = V(0, 0, 0); ps.forEach(p => c.add(p)); c.multiplyScalar(1 / ps.length); c.z = 0; c.x += 0.3; return c; }
   const l = SC.lanes[S.sel] || SC.lanes[0]; return l.now ? (SC.kind === 'hold' ? V(-l.leg / 2, l.y, l.z + l.r) : l.now.p.clone()) : null;
 }
 
@@ -257,6 +259,8 @@ function tick(now) {
     if (u >= 1) tw = null; camera.lookAt(controls.target);
   } else {
     if (following()) { const t = followTarget(); if (t) { const d = t.sub(controls.target); controls.target.add(d); camera.position.add(d); } }
+    // Kamera nie in den Berg: über dem Gelände halten
+    if (SC && SC.kind === 'climb' && ridgeH) { const g = ridgeH(camera.position.x, camera.position.z) + AIRP.position.y + 0.35; if (camera.position.y < g) camera.position.y = g; }
     controls.update();
   }
   // Nah- und Fernebene nach Abstand (vom Flugplatz bis zum Horizont)

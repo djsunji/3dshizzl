@@ -3,7 +3,8 @@
 let SC = null;                       // aktueller Ablauf: { kind, lanes: [{ n, s, key, run, z, … }], T (h), play (s) }
 const laneZ = (i, n, gap) => (i - (n - 1) / 2) * gap;
 const laneSpan = () => SC ? Math.max(...SC.lanes.map(l => Math.abs(l.z))) : GAP;
-const laneDone = i => SC && SC.lanes[i] && S.t >= SC.lanes[i].run.T - 1e-6;
+const laneEnd = l => l.run.T + (SC && SC.kind === 'climb' ? l.tr || 0 : 0);
+const laneDone = i => SC && SC.lanes[i] && S.t >= laneEnd(SC.lanes[i]) - 1e-6;
 const isJet = () => S.ac === 'a321';
 const ACN = () => ACS[S.ac].n;
 
@@ -55,8 +56,16 @@ function holdLanes(p) {
 function climbLanes(p) {
   const base = { ac: S.ac, m: p.m, h0: p.h0, dh: 10000, dT: p.dT, n: p.n };
   const L = [{ key: 'vx', n: 'Vx', s: 'best angle: most height per mile', o: Object.assign({}, base, { spd: 'vx' }) }, { key: 'vy', n: 'Vy', s: 'best rate: most height per minute', o: Object.assign({}, base, { spd: 'vy' }) }];
-  L.forEach((l, i) => { l.run = climbRun(l.o); l.z = i ? RWY_Z : -RWY_Z; });
-  return { kind: 'climb', lanes: L, T: Math.max(...L.map(l => l.run.T)), play: 14 };
+  // Startlauf vor dem Steigflug (nur Bild): aus dem Stand bis zum Abheben am Pistenende, gleichmässig beschleunigt.
+  // Strecke und Abhebegeschwindigkeit als Lehrwerte je Muster und Masse; Steigflug-Rechnung bleibt unverändert.
+  const A = ACS[S.ac], jet = S.ac === 'a321', mr = p.m / (jet ? 75 : 26);
+  L.forEach((l, i) => {
+    l.run = climbRun(l.o); l.z = i ? RWY_Z : -RWY_Z;
+    l.dr = Math.min(RWY_L * 0.94, (jet ? 1.0 : 0.55) * mr * mr * (1 + (p.dT || 0) * 0.012));
+    l.vlof = (jet ? 150 : 115) * Math.sqrt(mr);
+    l.tr = 0.5 * 2 * l.dr / l.vlof;                         // im Bild halb so lang wie echt (sonst wartet man lange)
+  });
+  return { kind: 'climb', lanes: L, T: Math.max(...L.map(l => l.run.T + l.tr)), play: 18 };
 }
 function glideLanes(p) {
   const base = { ac: S.ac, m: p.m, fl: p.fl, wind: p.wind, dT: p.dT };
@@ -107,17 +116,26 @@ function laneAt(l, t) {
   if (SC.kind === 'line') return { p: V(a.d, l.y, l.z), yaw: 0, pitch: 0, roll: 0, a };
   if (SC.kind === 'hold') { const s = a.d, q = holdPos(l, s); return { p: V(q.x, l.y, q.z), yaw: q.yaw, pitch: 0, roll: q.roll * 25 * DEG, a }; }
   // Steigflug und Gleitflug: x Strecke über Grund (NM), h Höhe (ft)
+  if (SC.kind === 'climb' && t < l.tr) {                     // Startlauf auf der Piste, am Ende rotieren
+    const u = t / l.tr, x = -l.dr * (1 - u * u), rot = smooth(u, 0.86, 1) * 8 * DEG;
+    return { p: V(x, Y(P().h0), l.z), yaw: 0, pitch: rot, roll: 0, gear: true, lk: 1, a: Object.assign({}, R.pts[0], { x: 0, h: P().h0, done: false, gnd: true, v: l.vlof * u }) };
+  }
+  if (SC.kind === 'climb') t -= l.tr;
   const P0 = R.pts; let i = 1; while (i < P0.length - 1 && P0[i].t < t) i++;
   const b0 = P0[i - 1], b1 = P0[i], u = clamp((t - b0.t) / ((b1.t - b0.t) || 1), 0, 1), x = lerp(b0.x, b1.x, u), h = lerp(b0.h, b1.h, u);
   const base = SC.kind === 'climb' ? Y(P().h0) : 0, hy = SC.kind === 'climb' ? Y(h - P().h0) + base : Y(h);
-  const pitch = SC.kind === 'climb' ? Math.atan((b0.gam || 0)) + 2.5 * DEG : -Math.atan(b0.sink / b0.vt) + 1 * DEG;
-  return { p: V(x, hy, l.z), yaw: 0, pitch, roll: 0, a: Object.assign({}, b0, { x, h, done: t >= R.T }) };
+  // Lage im Bild passend zur (überhöhten) Bahn; nach dem Abheben weich von der Rotation in den Steigflug
+  let pitch = SC.kind === 'climb' ? Math.atan(EX * (b0.gam || 0)) + 3 * DEG : -Math.atan(b0.sink / b0.vt) + 1 * DEG;
+  let gear = false, lk = 0;
+  if (SC.kind === 'climb') { const k = smooth(t, 0, 0.004); pitch = lerp(8 * DEG, pitch, k); gear = t < 0.0028; lk = 1 - smooth(t, 0, 0.003); }
+  return { p: V(x, hy, l.z), yaw: 0, pitch, roll: 0, gear, lk, a: Object.assign({}, b0, { x, h, done: t >= R.T }) };
 }
 function placePlanes() {
   if (!SC) return;
   SC.lanes.forEach((l, i) => {
     const q = laneAt(l, S.t), pl = PLANES[i]; if (!pl) return;
-    pl.out.position.copy(q.p); pl.out.rotation.set(q.roll, q.yaw, q.pitch);
+    pl.out.position.copy(q.p); pl.lift = 0; pl.out.rotation.set(q.roll, q.yaw, q.pitch);
+    setGear(pl, !!q.gear); pl.liftK = q.lk || 0;
     const done = laneDone(i) && SC.kind !== 'climb';
     pl.out.visible = !(done && (SC.kind === 'hold' || SC.kind === 'line'));
     l.now = q;
@@ -126,7 +144,7 @@ function placePlanes() {
 
 /* ---------- Pläne (gestrichelt) und Spuren (durchgezogen) ---------- */
 function pathPts(l, t1, n) {
-  const out = [], T1 = Math.min(t1, l.run.T);
+  const out = [], T1 = Math.min(t1, laneEnd(l));
   if (SC.kind === 'line') return seg(V(0, l.y, l.z), V(runAt(l.run, T1).d, l.y, l.z), 160);
   if (SC.kind === 'hold') { const N = 120; for (let k = 0; k <= N; k++) { const q = holdPos(l, l.per * k / N); out.push(V(q.x, l.y, q.z)); } return out; }
   for (let k = 0; k <= n; k++) out.push(laneAt(l, T1 * k / n).p);
@@ -135,8 +153,8 @@ function pathPts(l, t1, n) {
 function buildPlans() {
   const lines = [], poles = [];
   SC.lanes.forEach((l, i) => {
-    const c = LANE_C[i], end = laneAt(l, l.run.T).p;
-    lines.push({ p: pathPts(l, l.run.T, 120), c, a: SC.kind === 'hold' ? 0.9 : 0.45, dash: SC.kind === 'hold' ? 0 : Math.max(8, Math.round(end.x / (SC.kind === 'line' ? 25 : 1.2))) });
+    const c = LANE_C[i], end = laneAt(l, laneEnd(l)).p;
+    lines.push({ p: pathPts(l, laneEnd(l), 120), c, a: SC.kind === 'hold' ? 0.9 : 0.45, dash: SC.kind === 'hold' ? 0 : Math.max(8, Math.round(end.x / (SC.kind === 'line' ? 25 : 1.2))) });
     if (SC.kind === 'line' || SC.kind === 'glide') poles.push({ p: seg(V(end.x, 0, l.z), V(end.x, end.y, l.z), 24), c, a: 0.7 });
     if (SC.kind === 'hold') poles.push({ p: seg(V(0, 0, l.z), V(0, l.y, l.z), 24), c, a: 0.55, dash: 24 });
     ENDS[i].position.copy(end);
