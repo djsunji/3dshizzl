@@ -34,47 +34,74 @@ function roundBox(w, h, d, r, seg) {
 }
 function person(o) {
   const g = new T.Group();
-  const shirt = mStd(o.shirt, { roughness: 0.8 }), skin = mStd(o.skin, { roughness: 0.6 }), hair = mStd(o.hair, { roughness: 0.85 }),
-    tr = mStd(o.trousers || '#2b3340', { roughness: 0.85 }), shoe = mStd('#1a1d22', { roughness: 0.5 }), gold = mStd('#e2b23a', { roughness: 0.4, metalness: 0.5 });
+  const shirt = mStd(o.shirt, { roughness: 0.72 }), skin = mStd(o.skin, { roughness: 0.55 }), hair = mStd(o.hair, { roughness: 0.7 }),
+    tr = mStd(o.trousers || '#1c2433', { roughness: 0.85 }), shoe = mStd('#121418', { roughness: 0.35 }), gold = mStd('#e5b84a', { roughness: 0.3, metalness: 0.7 }),
+    navy = mStd('#141c2c', { roughness: 0.6 }), white = mStd('#fbfbf8', { roughness: 0.4 }), iris = mStd(o.eyes || '#3b2a1e', { roughness: 0.2 }),
+    lip = mStd(o.lip || '#b8736a', { roughness: 0.5 });
   const hy = o.headY, hx = o.headX, tl = hy - 0.42;
-  const torso = mesh(new T.CapsuleGeometry(0.15, Math.max(0.12, tl), 8, 18), shirt, g, [hx - 0.06, 0.2 + tl / 2, 0], [0, 0, 0.1]);
-  torso.scale.set(0.78, 1, 1.18);
-  mesh(new T.SphereGeometry(0.15, 18, 12), tr, g, [-0.02, 0.07, 0]).scale.set(1, 0.55, 1.15);
+  // Oberkörper: Brust breiter als Taille (Drehkörper), Hemd mit Krawatte, Kragen, Brusttasche, Schulterklappen
+  const prof = [[0, 0], [0.13, 0.0], [0.14, 0.08], [0.155, tl * 0.55 + 0.1], [0.165, tl + 0.13], [0.135, tl + 0.2], [0.07, tl + 0.24], [0.05, tl + 0.25], [0, tl + 0.25]].map(([r, y]) => new T.Vector2(r, y));
+  const torso = mesh(new T.LatheGeometry(prof, 28), shirt, g, [hx - 0.07, 0.11, 0], [0, 0, 0.1]);
+  torso.scale.set(0.72, 1, 1.32);
+  const front = group(g, [hx - 0.07, 0.11, 0], [0, 0, 0.1]);
+  const tie = new T.Shape(); tie.moveTo(-0.012, 0); tie.lineTo(0.012, 0); tie.lineTo(0.022, -tl - 0.02); tie.lineTo(0, -tl - 0.05); tie.lineTo(-0.022, -tl - 0.02); tie.closePath();
+  mesh(new T.ExtrudeGeometry(tie, { depth: 0.008, bevelEnabled: false }), navy, front, [0.116, tl + 0.17, 0], [0, Math.PI / 2, 0]);
+  mesh(new T.BoxGeometry(0.02, 0.026, 0.03), navy, front, [0.114, tl + 0.175, 0]);
+  for (const s of [-1, 1]) {
+    mesh(new T.BoxGeometry(0.012, 0.05, 0.05), shirt, front, [0.105, tl + 0.18, s * 0.03], [s * 0.6, 0, -0.25]);          // Kragen
+    mesh(new T.BoxGeometry(0.006, 0.07, 0.06), shirt, front, [0.112, tl * 0.62, -0.085 * (o.pocketR ? -1 : 1)]);           // Tasche
+    // Schulterklappe mit Streifen
+    const ep = group(front, [-0.01, tl + 0.2, s * 0.125], [s * -0.18, 0, 0]);
+    mesh(roundBox(0.11, 0.012, 0.05, 0.005), navy, ep);
+    for (let k = 0; k < (o.stripes || 0); k++) mesh(new T.BoxGeometry(0.006, 0.004, 0.052), gold, ep, [0.035 - k * 0.016, 0.007, 0]);
+  }
+  for (let k = 0; k < 4; k++) mesh(new T.SphereGeometry(0.0055, 8, 6), white, front, [0.118, tl * (0.12 + k * 0.2), 0.026]);  // Knöpfe
+  // Beine: Hose, Schuhe
+  mesh(new T.SphereGeometry(0.15, 18, 12), tr, g, [-0.02, 0.07, 0]).scale.set(1, 0.55, 1.2);
+  mesh(roundBox(0.1, 0.03, 0.34, 0.012), tr, g, [-0.03, 0.155, 0]);   // Gürtel
+  mesh(new T.BoxGeometry(0.035, 0.028, 0.05), gold, g, [0.03, 0.155, 0]);
   const arms = [];
   for (const s of [-1, 1]) {
-    mesh(new T.CapsuleGeometry(0.068, 0.34, 6, 14), tr, g, [0.2, 0.06, s * 0.095], [0, 0, Math.PI / 2]);
-    mesh(new T.CapsuleGeometry(0.055, 0.32, 6, 14), tr, g, [0.42, -0.17, s * 0.095], [0, 0, 0.08]);
-    mesh(roundBox(0.24, 0.07, 0.09, 0.03), shoe, g, [0.47, -0.39, s * 0.095]);
-    // Arm an der Schulter aufgehängt: Oberarm hängt, Unterarm nach vorn; zum Zeigen hebt sich der ganze Arm
-    const sh = group(g, [hx - 0.06, hy - 0.26, s * 0.2]);
-    mesh(new T.CapsuleGeometry(0.048, 0.22, 6, 12), shirt, sh, [-0.02, -0.11, 0], [0, 0, 0.18]);
-    const el = group(sh, [-0.03, -0.25, 0]);
-    mesh(new T.CapsuleGeometry(0.042, 0.22, 6, 12), shirt, el, [0.13, 0, 0], [0, 0, Math.PI / 2 - 0.1]);
-    mesh(new T.SphereGeometry(0.045, 12, 10), skin, el, [0.27, -0.01, 0]).scale.set(1.3, 0.7, 0.9);
+    mesh(new T.CapsuleGeometry(0.07, 0.34, 6, 14), tr, g, [0.2, 0.06, s * 0.095], [0, 0, Math.PI / 2]);
+    mesh(new T.CapsuleGeometry(0.056, 0.32, 6, 14), tr, g, [0.42, -0.17, s * 0.095], [0, 0, 0.08]);
+    mesh(roundBox(0.25, 0.075, 0.095, 0.03), shoe, g, [0.48, -0.39, s * 0.095]);
+    // Arm an der Schulter: kurzer Ärmel, Unterarm Haut, Hand
+    const sh = group(g, [hx - 0.07, hy - 0.25, s * 0.205]);
+    mesh(new T.CapsuleGeometry(0.05, 0.11, 6, 14), shirt, sh, [-0.012, -0.065, 0], [0, 0, 0.18]);
+    mesh(new T.CapsuleGeometry(0.041, 0.12, 6, 12), skin, sh, [-0.025, -0.16, 0], [0, 0, 0.18]);
+    const el = group(sh, [-0.035, -0.25, 0]);
+    mesh(new T.CapsuleGeometry(0.037, 0.21, 6, 12), skin, el, [0.12, 0, 0], [0, 0, Math.PI / 2 - 0.1]);
+    const hand = mesh(new T.SphereGeometry(0.038, 14, 10), skin, el, [0.255, -0.01, 0]); hand.scale.set(1.35, 0.6, 0.85);
+    mesh(new T.CylinderGeometry(0.03, 0.03, 0.012, 16), o.watch && s < 0 ? navy : skin, el, [0.2, 0.005, 0], [0, 0, Math.PI / 2]);
     arms.push({ sh, el, s });
-    for (let k = 0; k < (o.stripes || 0); k++) mesh(new T.BoxGeometry(0.06, 0.006, 0.05), gold, g, [hx - 0.07 - k * 0.014, hy - 0.215, s * 0.16], [0, 0, 0.1]);
   }
-  mesh(new T.CylinderGeometry(0.045, 0.055, 0.1, 14), skin, g, [hx - 0.01, hy - 0.14, 0]);
-  mesh(new T.TorusGeometry(0.06, 0.012, 6, 20), shirt, g, [hx - 0.01, hy - 0.17, 0], [Math.PI / 2, 0, 0]);
-  // Kopf: Drehpunkt im Hals
+  mesh(new T.CylinderGeometry(0.041, 0.047, 0.09, 16), skin, g, [hx - 0.01, hy - 0.14, 0]);
+  const col = mesh(new T.CylinderGeometry(0.056, 0.066, 0.05, 20, 1, true), shirt, g, [hx - 0.02, hy - 0.155, 0], [0, 0, 0.12]); col.material.side = T.DoubleSide;
+  // Kopf: Drehpunkt im Hals; +x ist das Gesicht
   const hd = group(g, [hx - 0.01, hy - 0.1, 0]);
-  const head = mesh(new T.SphereGeometry(0.1, 24, 18), skin, hd, [0.01, 0.1, 0]); head.scale.set(0.95, 1.12, 0.86);
-  mesh(new T.SphereGeometry(0.018, 10, 8), skin, hd, [0.105, 0.09, 0]);
+  const head = mesh(new T.SphereGeometry(0.1, 32, 24), skin, hd, [0.0, 0.11, 0]); head.scale.set(0.98, 1.1, 0.84);
+  const jaw = mesh(new T.SphereGeometry(0.07, 24, 16), skin, hd, [0.012, 0.07, 0]); jaw.scale.set(0.95, 0.92, 1.0);
+  const nm = mesh(new T.SphereGeometry(0.016, 14, 10), skin, hd, [0.097, 0.088, 0], [0, 0, -0.5]); nm.scale.set(0.9, 1.7, 0.85);
+  mesh(new T.CapsuleGeometry(0.004, 0.026, 4, 8), lip, hd, [0.094, 0.045, 0], [Math.PI / 2, 0, 0]);
   for (const s of [-1, 1]) {
-    mesh(new T.SphereGeometry(0.022, 10, 8), skin, hd, [0.005, 0.1, s * 0.087]).scale.set(0.6, 1, 0.5);
-    mesh(new T.SphereGeometry(0.0075, 8, 6), mStd('#20252b', { roughness: 0.3 }), hd, [0.093, 0.125, s * 0.034]);
-    mesh(new T.BoxGeometry(0.008, 0.006, 0.034), hair, hd, [0.094, 0.15, s * 0.036]);   // Augenbrauen
+    const ear = mesh(new T.SphereGeometry(0.024, 12, 10), skin, hd, [0.0, 0.1, s * 0.084]); ear.scale.set(0.75, 1.15, 0.35);
+    const ew = mesh(new T.SphereGeometry(0.013, 14, 10), white, hd, [0.083, 0.115, s * 0.033]); ew.scale.set(0.6, 0.8, 1.15);
+    mesh(new T.SphereGeometry(0.0075, 12, 8), iris, hd, [0.09, 0.115, s * 0.033]);
+    mesh(new T.CapsuleGeometry(0.003, 0.026, 4, 8), hair, hd, [0.094, 0.137, s * 0.035], [Math.PI / 2 + s * 0.12, 0, 0]);   // Augenbrauen
   }
-  const hr = mesh(new T.SphereGeometry(0.106, 24, 14, 0, TAU, 0, Math.PI * 0.55), hair, hd, [-0.005, 0.11, 0], [0, 0, 0.32]); hr.scale.set(0.98, 1.1, 0.92);
-  if (o.long) mesh(new T.CapsuleGeometry(0.085, 0.12, 6, 14), hair, hd, [-0.06, 0.02, 0]).scale.set(0.8, 1, 1.05);
+  // Haare: Kappe über Hinterkopf und Seiten, vorne Scheitel; lange Haare als Knoten
+  const cap = mesh(new T.SphereGeometry(0.106, 32, 18, 0, TAU, 0, Math.PI * 0.5), hair, hd, [-0.006, 0.122, 0], [0, 0, 0.62]); cap.scale.set(1.0, 1.06, 0.9);
+  const back = mesh(new T.SphereGeometry(0.096, 24, 16), hair, hd, [-0.035, 0.1, 0]); back.scale.set(0.8, 1.02, 0.87);
+  if (o.long) { mesh(new T.SphereGeometry(0.045, 16, 12), hair, hd, [-0.1, 0.13, 0]); mesh(new T.TorusGeometry(0.028, 0.008, 8, 20), navy, hd, [-0.075, 0.13, 0], [0, Math.PI / 2, 0]); }
+  else for (const s of [-1, 1]) mesh(new T.SphereGeometry(0.03, 12, 10), o.temple || hair, hd, [0.01, 0.13, s * 0.08]).scale.set(1, 1, 0.4);
   // Headset mit Mikrofon
-  const hs = mStd('#2a2e34', { roughness: 0.45 });
-  mesh(new T.TorusGeometry(0.112, 0.011, 8, 28, Math.PI), hs, hd, [0, 0.1, 0], [0, Math.PI / 2, 0]);
-  for (const s of [-1, 1]) mesh(new T.CylinderGeometry(0.04, 0.04, 0.03, 18), hs, hd, [0, 0.095, s * 0.1], [Math.PI / 2, 0, 0]);
+  const hs = mStd('#23272d', { roughness: 0.4 }), pad = mStd('#3a3f47', { roughness: 0.8 });
+  mesh(new T.TorusGeometry(0.115, 0.009, 8, 32, Math.PI), hs, hd, [-0.005, 0.11, 0], [0, Math.PI / 2, 0]);
+  for (const s of [-1, 1]) { mesh(new T.CylinderGeometry(0.036, 0.036, 0.026, 24), hs, hd, [0, 0.1, s * 0.097], [Math.PI / 2, 0, 0]); mesh(new T.TorusGeometry(0.03, 0.008, 8, 24), pad, hd, [0, 0.1, s * 0.085]); }
   const micS = -1;
-  const mic = new T.CatmullRomCurve3([V(0, 0.07, micS * 0.11), V(0.06, 0.04, micS * 0.1), V(0.11, 0.045, micS * 0.04)]);
-  mesh(new T.TubeGeometry(mic, 12, 0.005, 6, false), hs, hd);
-  mesh(new T.SphereGeometry(0.012, 10, 8), hs, hd, [0.112, 0.045, micS * 0.035]);
+  const mic = new T.CatmullRomCurve3([V(0, 0.085, micS * 0.11), V(0.06, 0.05, micS * 0.1), V(0.105, 0.045, micS * 0.045)]);
+  mesh(new T.TubeGeometry(mic, 14, 0.004, 6, false), hs, hd);
+  mesh(new T.SphereGeometry(0.011, 10, 8), hs, hd, [0.107, 0.045, micS * 0.04]);
   g.userData = { head: hd, arms };
   return g;
 }
@@ -83,8 +110,8 @@ function person(o) {
 // Hüfte so, dass die Augen am Augenpunkt des A321-Cockpits liegen (X 2,70, y 4,70, z ±0,56)
 const CK = { X: 2.86, y: 3.815, z: 0.56 };
 const CREW = [
-  person({ shirt: '#f3f5f7', skin: '#e0b896', hair: '#5a3d24', trousers: '#1c2433', headY: 0.86, headX: 0.08, stripes: 4, long: false }),
-  person({ shirt: '#f3f5f7', skin: '#b98a68', hair: '#2a1c14', trousers: '#1c2433', headY: 0.86, headX: 0.08, stripes: 3, long: true }),
+  person({ shirt: '#f4f6f8', skin: '#e3bb9a', hair: '#4a3a2e', temple: '#9a958f', trousers: '#1c2433', headY: 0.86, headX: 0.08, stripes: 4, long: false, watch: true, eyes: '#4a5d6e' }),
+  person({ shirt: '#f4f6f8', skin: '#b98868', hair: '#24170f', trousers: '#1c2433', headY: 0.86, headX: 0.08, stripes: 3, long: true, cheek: '#c97f6a', lip: '#9c5a52' }),
 ];
 CREW.forEach((g, i) => { g.position.copy(P(CK.X, CK.y, (i ? 1 : -1) * CK.z)); ACF.add(g); });
 const EYE = i => P(CK.X - 0.17, CK.y + 0.89, (i ? 1 : -1) * CK.z);      // Augenmitte (für Blicke, Sprechblasen, Kamera)
@@ -257,7 +284,89 @@ function placeSky(hft) {
   const u = clamp(hft / 40000, 0, 1), dark = isDark();
   const top = new T.Color(dark ? '#02040a' : '#2a6cc4').lerp(new T.Color(dark ? '#000003' : '#0b2a6e'), u), hor = new T.Color(dark ? '#16223a' : '#d6e6f4').lerp(new T.Color(dark ? '#0d1730' : '#8fb4e3'), u);
   const p = SKY.m.attributes.position;
-  for (let i = 0; i < p.count; i++) { const h = clamp(p.getY(i) / 1400, -1, 1), w = Math.pow(Math.max(0, h), 0.55); const c = hor.clone().lerp(top, w); if (h < 0) c.copy(hor).multiplyScalar(0.92); SKY.col.set([c.r, c.g, c.b].map(x => Math.pow(x, 2.2)), i * 3); }
+  for (let i = 0; i < p.count; i++) { const h = clamp(p.getY(i) / 1400, -1, 1), w = Math.pow(Math.max(0, h), 0.55); const c = hor.clone().lerp(top, w); if (h < 0) c.copy(hor); SKY.col.set([c.r, c.g, c.b].map(x => Math.pow(x, 2.2)), i * 3); }
   p.needsUpdate = true; SKY.m.attributes.color.needsUpdate = true;
   SKY.clouds.material.opacity = dark ? 0.22 : 0.7; SKY.base.material.color.set(dark ? '#141d2e' : '#b9cde4'); SKY.base.material.opacity = dark ? 0.85 : 0.55;
+}
+
+/* ---------- Draussen: Landschaft mit Feldern, Wald, Fluss, Dörfern und Piste; Quellwolken; Gewitterzelle ---------- */
+// Das Flugzeug steht still, die Landschaft liegt je nach Höhe tiefer (verkürzt, damit sie in die Himmelskugel passt).
+const LAND = (function () {
+  const g = new T.Group(); scene.add(g);
+  const o0 = P(0, 0, 0), FWD = Math.sign(o0.x - P(10, 0, 0).x) || 1;
+  let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const N = 2048, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d');
+  c.fillStyle = '#7d9a5a'; c.fillRect(0, 0, N, N);
+  const fields = ['#8fae62', '#a7b86a', '#c9c07a', '#6f8f4c', '#b59a68', '#9bb36f', '#d2c88a', '#7a9455', '#a38a5c'];
+  for (let i = 0; i < 2600; i++) {   // Felder: gedrehte Rechtecke in Streifen
+    const x = rnd() * N, y = rnd() * N, w = 14 + rnd() * 46, h = 8 + rnd() * 26, a = (rnd() < 0.7 ? 0.25 : 1.1) + rnd() * 0.15;
+    c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = fields[(rnd() * fields.length) | 0]; c.globalAlpha = 0.85; c.fillRect(-w / 2, -h / 2, w, h); c.restore();
+  }
+  c.globalAlpha = 1;
+  for (let i = 0; i < 90; i++) {    // Wälder
+    const x = rnd() * N, y = rnd() * N, r = 20 + rnd() * 70;
+    for (let k = 0; k < 26; k++) { c.fillStyle = rnd() < 0.5 ? '#3f5a32' : '#4a6a3a'; c.beginPath(); c.arc(x + (rnd() - 0.5) * r * 1.6, y + (rnd() - 0.5) * r, r * (0.2 + rnd() * 0.3), 0, TAU); c.fill(); }
+  }
+  c.strokeStyle = '#5d86a8'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, N * 0.3);   // Fluss
+  for (let x = 0; x <= N; x += 64) c.lineTo(x, N * 0.3 + Math.sin(x / 210) * 90 + Math.sin(x / 57) * 18); c.stroke();
+  c.fillStyle = '#6d9bc0'; c.beginPath(); c.ellipse(N * 0.22, N * 0.72, 120, 60, 0.4, 0, TAU); c.fill();         // See
+  c.strokeStyle = '#a9a49a'; c.lineWidth = 2.5;                                                                  // Strassen
+  for (let i = 0; i < 14; i++) { c.beginPath(); let x = rnd() * N, y = rnd() * N; c.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (rnd() - 0.5) * 300; y += (rnd() - 0.5) * 300; c.lineTo(x, y); } c.stroke(); }
+  for (let i = 0; i < 40; i++) {    // Dörfer
+    const x = rnd() * N, y = rnd() * N;
+    for (let k = 0; k < 30; k++) { c.fillStyle = rnd() < 0.55 ? '#b5655a' : '#d8d2c6'; c.fillRect(x + (rnd() - 0.5) * 60, y + (rnd() - 0.5) * 60, 4 + rnd() * 4, 4 + rnd() * 4); }
+  }
+  const tex = new T.CanvasTexture(cv); tex.encoding = T.sRGBEncoding; tex.anisotropy = 8;
+  const R = 1350;
+  const groundM = new T.MeshLambertMaterial({ map: tex, polygonOffset: true, polygonOffsetFactor: 6, polygonOffsetUnits: 6 });
+  const ground = new T.Mesh(new T.CircleGeometry(R, 72), groundM); ground.rotation.x = -Math.PI / 2; ground.renderOrder = -8; g.add(ground);
+  // Dunst zum Horizont: Ring, der aussen deckend in der Horizontfarbe wird
+  const hc = document.createElement('canvas'); hc.width = 4; hc.height = 256; const hg = hc.getContext('2d'), gr = hg.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.25)'); gr.addColorStop(0.8, 'rgba(255,255,255,0.85)'); gr.addColorStop(1, 'rgba(255,255,255,1)');
+  hg.fillStyle = gr; hg.fillRect(0, 0, 4, 256);
+  const hazeT = new T.CanvasTexture(hc);
+  const ringG = new T.RingGeometry(R * 0.12, R, 72, 1);
+  { const uv = ringG.attributes.uv, pos = ringG.attributes.position; for (let i = 0; i < uv.count; i++) { const r = Math.hypot(pos.getX(i), pos.getY(i)); uv.setXY(i, 0.5, 1 - (r - R * 0.12) / (R * 0.88)); } }
+  const hazeM = new T.MeshBasicMaterial({ map: hazeT, transparent: true, depthWrite: false, toneMapped: false });
+  const haze = new T.Mesh(ringG, hazeM); haze.rotation.x = -Math.PI / 2; haze.position.y = 4; haze.renderOrder = -7; g.add(haze);
+  // Piste 45 m × 2500 m (verkürzt auf 900 m) mit Markierungen und Anflugbefeuerung
+  const rc = document.createElement('canvas'); rc.width = 128; rc.height = 2048; const r2 = rc.getContext('2d');
+  r2.fillStyle = '#3b3e43'; r2.fillRect(0, 0, 128, 2048);
+  r2.fillStyle = '#eef0f2';
+  for (let y = 120; y < 1900; y += 70) r2.fillRect(62, y, 4, 36);                    // Mittellinie
+  for (let k = 0; k < 8; k++) { r2.fillRect(10 + k * 7 + (k > 3 ? 52 : 0), 2000, 4, 40); r2.fillRect(10 + k * 7 + (k > 3 ? 52 : 0), 8, 4, 40); } // Schwellen
+  r2.fillRect(28, 1800, 16, 70); r2.fillRect(84, 1800, 16, 70); r2.fillRect(28, 178, 16, 70); r2.fillRect(84, 178, 16, 70);   // Aufsetzzone
+  r2.fillRect(2, 0, 2, 2048); r2.fillRect(124, 0, 2, 2048);
+  const rt = new T.CanvasTexture(rc); rt.encoding = T.sRGBEncoding; rt.anisotropy = 8;
+  const rwy = new T.Group(); g.add(rwy);
+  const strip = new T.Mesh(new T.PlaneGeometry(45, 900), new T.MeshLambertMaterial({ map: rt })); strip.rotation.x = -Math.PI / 2; strip.rotation.z = Math.PI / 2; strip.position.y = 0.3; rwy.add(strip);
+  const grass = new T.Mesh(new T.PlaneGeometry(150, 980), new T.MeshLambertMaterial({ color: lin('#86a463') })); grass.rotation.x = -Math.PI / 2; grass.rotation.z = Math.PI / 2; grass.position.y = 0.15; rwy.add(grass);
+  const lm = new T.MeshBasicMaterial({ color: '#fff6d8', toneMapped: false });
+  for (let k = 1; k <= 10; k++) { const b = new T.Mesh(new T.BoxGeometry(1, 0.5, k % 3 === 0 ? 14 : 3), lm); b.position.set(-FWD * (450 + k * 30), 0.6, 0); rwy.add(b); }
+  // Quellwolken: Gruppen aus Kugeln, unten flach
+  const cm = new T.MeshLambertMaterial({ color: '#ffffff', emissive: '#9fb0c4', emissiveIntensity: 0.35 });
+  const cu = new T.Group(); g.add(cu);
+  for (let i = 0; i < 34; i++) {
+    const a = rnd() * TAU, d = 250 + rnd() * 950, cl = new T.Group(), s = 18 + rnd() * 30;
+    for (let k = 0; k < 9; k++) { const m = new T.Mesh(new T.SphereGeometry(1, 14, 10), cm); const rr = s * (0.45 + rnd() * 0.5); m.scale.set(rr * 1.2, rr * 0.85, rr); m.position.set((rnd() - 0.5) * s * 2.2, rr * 0.5 + rnd() * s * 0.5, (rnd() - 0.5) * s * 1.6); cl.add(m); }
+    cl.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); cl.userData.f = 0.35 + rnd() * 0.4; cu.add(cl);
+  }
+  // Gewitterzelle (Cumulonimbus) vorne links
+  const cbM = new T.MeshLambertMaterial({ color: '#8a929e', emissive: '#2c3440', emissiveIntensity: 0.4 }), cbTop = new T.MeshLambertMaterial({ color: '#e8ecf1', emissive: '#7d8a9a', emissiveIntensity: 0.3 });
+  const cb = new T.Group(); g.add(cb);
+  for (let k = 0; k < 26; k++) { const m = new T.Mesh(new T.SphereGeometry(1, 16, 12), k < 18 ? cbM : cbTop); const y = k < 18 ? (k / 18) * 520 : 540 + (rnd() - 0.5) * 40; const rr = k < 18 ? 70 + rnd() * 50 : 120 + rnd() * 60; m.position.set((rnd() - 0.5) * 120 + (k < 18 ? 0 : (rnd() - 0.2) * 260), y, (rnd() - 0.5) * 120); m.scale.set(rr, k < 18 ? rr * 0.9 : rr * 0.35, rr); cb.add(m); }
+  cb.position.set(FWD * 950, 0, -260);
+  const rain = new T.Mesh(new T.CylinderGeometry(90, 120, 300, 24, 1, true), new T.MeshBasicMaterial({ color: '#5b6573', transparent: true, opacity: 0.35, depthWrite: false, side: T.DoubleSide })); rain.position.y = 150; cb.add(rain);
+  return { g, grassM: grass.material, ground, haze, hazeM, groundM, rwy, cu, cb, cbM, cm, o0, FWD };
+})();
+// hft: Höhe in Fuss; storm: Gewitterzelle zeigen
+function placeLand(on, hft, storm) {
+  LAND.g.visible = on; SKY.clouds.visible = SKY.base.visible = !on; if (!on) return;
+  const dark = isDark(), landed = hft < 20, h = landed ? 0 : Math.min(420, 60 + hft * 0.14);
+  LAND.g.position.set(LAND.o0.x, LAND.o0.y - h, LAND.o0.z);
+  LAND.rwy.visible = hft < 3500; LAND.rwy.position.x = landed ? -LAND.FWD * 150 : LAND.FWD * 720; LAND.rwy.position.z = landed ? 0 : -75; LAND.rwy.rotation.y = landed ? 0 : 0.05 * LAND.FWD;
+  LAND.cu.children.forEach(cl => { cl.position.y = h * cl.userData.f + (hft > 8000 ? -h * 0.25 : 0); cl.visible = !landed; });
+  LAND.cb.visible = !!storm;
+  LAND.hazeM.color.set(dark ? '#16223a' : '#d6e6f4').lerp(new T.Color(dark ? '#0d1730' : '#8fb4e3'), clamp(hft / 40000, 0, 1));
+  LAND.groundM.color.set(dark ? '#3a4458' : '#ffffff'); LAND.grassM.color.copy(lin(dark ? '#2c3a30' : '#86a463')); LAND.cm.color.set(dark ? '#59657a' : '#ffffff'); LAND.cm.emissive.set(dark ? '#1a2333' : '#9fb0c4');
 }

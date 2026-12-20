@@ -153,8 +153,8 @@ function loadScene() {
 const PLANK = (function () {
   const m = mStd('#16a34a', { roughness: 0.4, emissive: '#16a34a', emissiveIntensity: 0.3 });
   const g = new T.Group(); ACF.add(g);
-  const bar = mesh(new T.BoxGeometry(0.035, 0.035, 1), m, g);
-  const ends = [-1, 1].map(s => mesh(new T.SphereGeometry(0.045, 16, 12), m, g));
+  const bar = mesh(new T.CylinderGeometry(0.009, 0.009, 1, 12).rotateX(Math.PI / 2), m, g);
+  const ends = [-1, 1].map(s => mesh(new T.SphereGeometry(0.022, 16, 12), m, g));
   const posts = [-1, 1].map(s => mesh(new T.CylinderGeometry(0.008, 0.008, 1, 8), mStd('#8796ab', { roughness: 0.5 }), g));
   return { g, bar, ends, posts, m };
 })();
@@ -185,7 +185,7 @@ function placeCone(on, a) {
   CONE.m.color.copy(lin(st.c)); CONE.m.opacity = a < 0.22 ? 0.07 + a * 0.4 : 0.22;
 }
 // Sprechen: Wellen über dem Kopf dessen, der gerade spricht
-const SPK = CREW.map((g, i) => { const m = new T.MeshBasicMaterial({ color: lin('#1d6fe0'), transparent: true, opacity: 0, toneMapped: false, depthWrite: false, side: T.DoubleSide }); const r = new T.Mesh(new T.TorusGeometry(0.1, 0.008, 6, 32), m); r.rotation.x = Math.PI / 2; ACF.add(r); return { r, m }; });
+const SPK = CREW.map((g, i) => { const m = new T.MeshBasicMaterial({ color: lin('#1d6fe0'), transparent: true, opacity: 0, toneMapped: false, depthWrite: false, side: T.DoubleSide }); const r = new T.Mesh(new T.TorusGeometry(0.1, 0.004, 6, 40), m); r.rotation.x = Math.PI / 2; ACF.add(r); return { r, m }; });
 function placeSpeak(who, t) {
   SPK.forEach((k, i) => { const on = who === (i ? 'FO' : 'CPT'); const u = (t * 1.2) % 1; k.r.position.copy(EYE(i)).add(V(0.03, 0.2 + u * 0.12, 0)); k.r.scale.setScalar(0.6 + u * 0.9); k.m.opacity = on ? 0.8 * (1 - u) : 0; });
 }

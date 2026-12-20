@@ -34,7 +34,7 @@ function camPose(id) {
     if (id === 'aircraft') return far(P(-26, Y - 1.1, 0), P(8, Y + 11, -40));
     return far(P(-26, Y - 1.3, 3), P(-82, Y + 12, -34));
   }
-  if (id === 'faces') return far(P(2.85, phone() ? 4.47 : 4.62, 0), P(2.08, 4.92, 0.01), 1);
+  if (id === 'faces') return far(P(2.85, phone() ? 4.4 : 4.5, 0), P(2.05, 4.84, 0.01), 1);
   if (id === 'panel') return far(P(1.95, 4.3, -0.15), P(3.25, 4.88, 0.32), 1);
   if (id === 'fcu') return far(ANK.fcu.p.clone(), ANK.fcu.p.clone().addScaledVector(ANK.fcu.n, 0.55).add(V(0, 0.22, 0)), 1);
   if (id === 'nd') return far(ANK.ndL.p.clone(), ANK.ndL.p.clone().addScaledVector(ANK.ndL.n, 0.62).add(V(0, 0.05, 0.1)), 1);
@@ -81,7 +81,7 @@ function lookTarget(i, k) {
 let scnKey = '';
 function placeScene(dt, time) {
   if (S.mode === 'cheese') {
-    placeSky(5000); setSkin(1);
+    placeSky(6000); placeLand(true, 6000, false); setSkin(1);
     const stopI = placeCheese(S.t, time);
     CHEESE.layers.forEach((L, i) => setLabel(HOLE_LB[i], S.plugs[i] ? L.plug : L.hole, S.plugs[i] ? 'hole plugged' : i < 3 ? 'latent condition' : i === 3 ? 'active failure' : 'defence failed'));
     HOLE_LB.forEach((o, i) => o.d.style.setProperty('--c', S.plugs[i] ? '#16a34a' : '#e0364b'));
@@ -92,7 +92,7 @@ function placeScene(dt, time) {
   }
   CREW.forEach(g => g.visible = true);
   const sc = scene3(); cur = Object.assign({ k: S.mode }, sc);
-  placeSky(sc.alt || 0);
+  placeSky(sc.alt || 0); placeLand(true, sc.alt || 0, sc.nd && sc.nd.wx && sc.nd.wx.length > 0);
   sc.look.forEach(([k, pt], i) => lookAt(i, lookTarget(i, k), pt || 0));
   placeCrew(dt);
   placeMark(sc.mark, time);

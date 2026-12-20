@@ -34,7 +34,16 @@ function sliceGeo(holes) {
   const g = new T.ExtrudeGeometry(s, { depth: SD, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 2, curveSegments: 24 });
   g.translate(0, 0, -SD / 2); g.computeVertexNormals(); return g;
 }
-const CHEESE_M = ['#f4cf55', '#f2c94c', '#efc444', '#f4cf55', '#f2c94c'].map(c => mStd(c, { roughness: 0.66, metalness: 0 }));
+// Käse: Textur mit feinen Poren und leichten Farbwolken, dazu als Relief
+const CHEESE_TEX = (function () {
+  const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d');
+  c.fillStyle = '#f7d870'; c.fillRect(0, 0, N, N);
+  let sd = 5; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  for (let i = 0; i < 260; i++) { const x = rnd() * N, y = rnd() * N, r = 20 + rnd() * 60, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rnd() < 0.5 ? 'rgba(236,190,70,0.35)' : 'rgba(255,236,160,0.35)'); g.addColorStop(1, 'rgba(255,230,140,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  for (let i = 0; i < 900; i++) { const x = rnd() * N, y = rnd() * N, r = 0.8 + rnd() * 2.2; c.fillStyle = 'rgba(196,150,40,0.22)'; c.beginPath(); c.ellipse(x, y, r * 1.4, r, rnd() * 3, 0, 6.3); c.fill(); }
+  const t = new T.CanvasTexture(cv); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(0.3, 0.3); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t;
+})();
+const CHEESE_M = ['#ffffff', '#fff8ec', '#fff2dc', '#ffffff', '#fff8ec'].map(c => mStd(c, { roughness: 0.5, metalness: 0, map: CHEESE_TEX, bumpMap: CHEESE_TEX, bumpScale: 0.008, emissive: '#3a2a00', emissiveIntensity: 0.25 }));
 const PLUG_M = mStd('#16a34a', { roughness: 0.4, emissive: '#16a34a', emissiveIntensity: 0.35 });
 LAYERS.forEach((L, i) => {
   // Scheibe steht quer zur Flugrichtung: lokal z (Extrusion) = Flugzeug-x, lokal x = Flugzeug-z
