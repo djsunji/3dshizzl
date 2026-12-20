@@ -1480,3 +1480,61 @@ Lernmodell, nicht für den Flugbetrieb. Die Gesellschaften sind erfunden und fli
 - 16 Lektionen mit Prüfungstipp und Frage. Höhen dreifach gezeichnet, in Transition sechsfach, in Errors 7,5-fach.
 
 Rechnungen: Druckhöhe nach ISA, QNH = QFE mit der ISA auf Meereshöhe, Temperaturfehler 4 % je 10 °C (ICAO PANS-OPS), Gelände aus dem Modell «Driftdown». Prüfen: `node hoehenmesser/src/pruefen.js`. Bauen: `node hoehenmesser/src/build.js` (mit `DEBUG=1` entsteht `debug.html` mit `window.ALT`).
+
+## Gefahrgut im Frachtraum (Dangerous Goods in the Cargo Hold)
+
+`gefahrgut/` (Seitentitel «Dangerous Goods in the Cargo Hold», auf Englisch) zeigt das Lernziel 071.02.12 Transport of dangerous goods by air (Fach 070 Operational Procedures) am A321neo am Stand: Rumpf aufgeschnitten, Fluggäste in der Kabine, vorderer Frachtraum mit den Containern 11–15, hinterer mit 31–35 und Bulk 51 (Frachtraum-Klasse C), eigene durchsichtige LD3-45-Container. Reiter Lessons · Labels · Loading · NOTOC · Incidents.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/gefahrgut](https://djsunji.github.io/3dshizzl/gefahrgut/)
+
+- Reiter Labels: alle 19 Gefahrzettel der Klassen 1 bis 9 (mit 1.4S, 7 I/II/III und 9A Lithium) und 4 Handhabungszeichen (Cargo Aircraft Only, Lithium-Batterie-Zeichen, Pfeile, «Keep away from heat») als Kisten in einem Regal neben dem Flugzeug; antippen fährt heran und erklärt Klasse, Gefahr und Beispiele
+- Reiter Loading: neun Sendungen (Farbe UN 1263, Calciumnitrat UN 1454, Salzsäure UN 1789, Pflanzenschutzmittel UN 2810, Spraydosen UN 1950, Patronen UN 0012, Trockeneis UN 1845, radioaktiver Stoff UN 2915 mit TI 2.6, Lithium-Ionen-Batterien UN 3480 nur Frachtflugzeug), dazu frischer Fisch und ein Hund. Jede Sendung einem Container zuweisen oder ausladen; der Plan wird sofort geprüft. Der Entwurf hat fünf Fehler (CAO im Passagierflug, Klasse 3 neben 5.1, Gift neben Lebensmitteln, Trockeneis beim Tier, radioaktiv zu nahe an der Kabine), der korrigierte Plan keinen. Abnahme-Checkliste und Auszug aus der Gefahrgutliste (Mengen Passagier- und Frachtflugzeug)
+- Radioaktive Stoffe: TI-Summe, Mindestabstand zur Kabine nach Tabelle (z. B. 2.6 → 0.70 m) und der echte Abstand im Container (am Boden 0.97 m, oben 0.57 m) als rote Zone im Bild
+- Reiter NOTOC: Formular mit UN-Nummer, Klasse, Verpackungsgruppe, Menge, Drill code und Position, unterschreiben; Frachtraum-Klassen A bis F
+- Reiter Incidents: auslaufende Säure beim Verladen, Rauch im vorderen Frachtraum im Flug (Zeitleiste 90 s: Warnung, Masken, Löschmittel, Umleitung, Meldung an ATC, Landung, Feuerwehr) und eine Gaskartusche im aufgegebenen Koffer
+- 19 Lektionen in vier Gruppen (The rules, Classes and labels, Acceptance and loading, Information and emergencies), je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `gefahrgut/src/`: `page.html`, `base.css` und `js/` (`05-daten.js` Klassen, Sendungen, Container, Pläne, Prüfregeln, Abstände, NOTOC; `10-basis.js`; `15-etiketten.js` zeichnet die Gefahrzettel; `20-szene.js` Vorfeld; `30-flugzeug.js` Container, Pakete, Regal, Rauch, Leck, Koffer; `60-lektionen.js`; `70-start.js` Ansichten, Zeitleiste, Reiter, Bedienung).
+
+```sh
+node gefahrgut/src/build.js
+```
+
+holt den A321neo mit Kabine und Frachträumen aus `a321neo/src/a321-auszug.js` (`{ kabine: true }`).
+
+```sh
+node gefahrgut/src/pruefen.js
+```
+
+prüft Pläne, Trennregeln, Abstände und die Zahlen in den Fragen ohne Browser.
+
+### Hinweis
+
+Lernmodell, nicht für das Verladen von Gefahrgut. Grundlage ICAO Annex 18, Technical Instructions (Doc 9284) und Air OPS Part-SPA.DG; die Trenntabelle ist auf die Kernpaare verkürzt, Verpackungsanweisungen und Mengen sind Beispiele. Abstände für radioaktive Stoffe nach der Tabelle für Passagierflugzeuge (TI-Summe → Meter), Höhen im Container vereinfacht. Flug, Sendungen und Frachtbriefnummern sind erfunden, das Flugzeug fliegt in ATPLReady-Farben. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+## Innere Uhr: Müdigkeit, Schlaf und Jetlag (Body Clock)
+
+`muedigkeit/` (Seitentitel «Body Clock: Fatigue, Sleep & Jet Lag», auf Englisch) zeigt den Stoff 040.02.03 (Schlaf, Müdigkeit, Alkohol, Medikamente, Handlungsunfähigkeit) aus 040 Human Performance (Dejan, 20.12.2026). Reiter Lessons · Jet lag · Sleep · Duty · Fit to fly · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/muedigkeit](https://djsunji.github.io/3dshizzl/muedigkeit/)
+
+- Reiter Jet lag: Dejans 787-9 in ATPLReady-Bemalung fliegt über den Globus (Zürich–New York, New York–Zürich, Zürich–Singapur, Zürich–Johannesburg). Tag und Nacht auf der Erde, Zeitzonen als Streifen, die überflogenen Zonen hervorgehoben. Uhren an Abflug, Ziel und Flugzeug zeigen Ortszeit und Körperzeit; nach der Landung Tage regeln: 1,5 h pro Tag nach Westen, 1 h nach Osten
+- Reiter Sleep: 24-Stunden-Zifferblatt mit Körpertemperatur als Wand (Tief 04–06, Hoch 17–21), WOCL 02:00–05:59, Schlafphasen als Säulen (90-Minuten-Zyklen, Tiefschlaf früh, REM spät), Schlafguthaben (2 pro Stunde Schlaf, −1 pro Stunde wach, höchstens 16), Alkohol am Abend verändert den Schlaf
+- Reiter Duty: Tag-, Früh- und Nachtdienst mit und ohne Nickerchen, Wachheit aus Körperuhr und Schlafguthaben
+- Reiter Fit to fly: Abend mit Getränken, Promillekurve (Abbau 0,15 ‰ pro Stunde), 8-Stunden-Regel und 0,2 ‰ bis zum Dienstbeginn; Medikamente (Antihistaminika, abschwellende Mittel, neue Medikamente: AME und 24 h) und Handlungsunfähigkeit (Zwei-Rufe-Regel)
+- 19 Lektionen in fünf Gruppen (Body clock, Sleep, Jet lag, Fatigue on duty, Fit to fly), je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `muedigkeit/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Geo, Körpertemperatur, Schlafphasen, Schlafguthaben, Flüge und Anpassung, Promille, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bild, Erde mit Tag/Nacht und Zeitzonen; `31-flugzeug.js` 787-9; `40-globus.js` Strecke, Uhren; `45-uhr.js` Zifferblatt; `60-lektionen.js`; `70-start.js` Zeit, Kameras, Grafiken, Bedienung).
+
+```sh
+node muedigkeit/src/build.js
+```
+
+`build.js` fügt alles zu `muedigkeit/index.html` zusammen und schneidet die Aussenhaut der 787-9 aus `b787-9/` aus (mit `gemeinsam/flugzeug-auszug.js`). Die Erdtexturen kommen beim Öffnen aus `navigationsglobus/` und `gnss/`. Mit `?debug` gibt es `window.__dbg` für automatische Prüfungen.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb und keine medizinische Beratung. Kurven der Körpertemperatur, Schlafphasen und Wachheit sind vereinfachte Lehrbuch-Verläufe; Zeiten im Winter (ohne Sommerzeit). Zahlen wie im Kurs 040 (Schlafguthaben, Anpassung pro Tag, Promilleabbau) und WOCL nach ORO.FTL.105 (VO (EU) Nr. 965/2012). Die Lektionen ersetzen den Unterricht einer Flugschule und den Rat eines Fliegerarztes nicht.
