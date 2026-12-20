@@ -56,9 +56,9 @@ function buildErr() {
   }
   gTrue.geometry = tubeGeo([{ p: tp, c: '#1d6fe0', a: 1 }].concat(bad.filter(l => l.length > 1).map(p => ({ p, c: '#ff2d3f', a: 1 }))), gTrue.geometry);
   // angezeigte Höhe: so hoch glaubt der Pilot zu sein (ohne Fehler, als gerade Linie)
-  gInd.geometry = tubeGeo([{ p: seg(at3(ERX0, z, S.lvl), at3(ERX1, z, S.lvl), 80), c: TH.ink, a: 0.6, dash: 70 }], gInd.geometry);
+  gInd.geometry = tubeGeo([{ p: seg(at3(ERX0, z, S.lvl), at3(ERX1, z, S.lvl), 80), c: '#7c3aed', a: 0.95, dash: 90 }], gInd.geometry);
   const tr = []; for (let x = ERX0; x <= ERX1; x += 0.8) tr.push(drape(x, -0.2, 0.08));
-  gTrack.geometry = tubeGeo([{ p: tr, c: '#5a6b80', a: 0.7, dash: 110 }], gTrack.geometry);
+  gTrack.geometry = tubeGeo([{ p: tr, c: '#4a3a2a', a: 0.45 }], gTrack.geometry);
   // Druckfläche: quer über den Block, folgt der wahren Höhe der Druckhöhe des Flugzeugs
   const pos = [], idx = [], z0 = -30, z1 = 0.0;
   P.forEach((a, k) => { const y = Y(a.tru); pos.push(a.x, y, z0, a.x, y, z1); if (k) { const b = (k - 1) * 2; idx.push(b, b + 1, b + 2, b + 2, b + 1, b + 3); } });

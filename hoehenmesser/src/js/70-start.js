@@ -41,7 +41,7 @@ function visibility() {
   const lg = $('#legend'); lg.hidden = false;
   lg.innerHTML = S.mode === 'dat' ? `<span><i style="--c:${SETS.qfe.c}"></i>Aerodrome · QFE</span><span><i style="--c:${SETS.qnh.c}"></i>Mean sea level · QNH</span><span><i class="ds" style="--c:${SETS.std.c}"></i>1013.25 hPa · standard</span>`
     : S.mode === 'trans' ? `<span><i style="--c:#1d6fe0"></i>Transition altitude · on QNH</span><span><i class="bx" style="--c:#f2a516"></i>Transition layer</span><span><i class="ds" style="--c:#7c3aed"></i>Transition level · on standard</span>`
-      : `<span><i class="ds" style="--c:${TH.ink}"></i>Indicated (what the pilot sees)</span><span><i style="--c:#1d6fe0"></i>True altitude</span><span><i class="bx" style="--c:#7c3aed"></i>Pressure surface of the aircraft</span>`;
+      : `<span><i class="ds" style="--c:#7c3aed"></i>Indicated (what the pilot sees)</span><span><i style="--c:#1d6fe0"></i>True altitude</span><span><i class="bx" style="--c:#7c3aed"></i>Pressure surface of the aircraft</span>`;
 }
 function refresh() {
   if (S.mode === 'trans') { recomputeTrans(); buildTrans(); }

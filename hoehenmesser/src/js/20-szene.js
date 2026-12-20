@@ -10,9 +10,17 @@ const camera = new T.PerspectiveCamera(34, 1, 0.02, 4000);
 camera.position.set(100, 120, 300);
 const controls = new T.OrbitControls(camera, cv);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 700; controls.minDistance = 0.15; controls.maxPolarAngle = Math.PI * 0.53; controls.zoomSpeed = 1.1;
-const SUN = V(-0.45, 0.62, 0.64).normalize();
+const SUN = V(-0.72, 0.55, 0.26).normalize();   // Licht von links: die Berge bekommen Form, die Schnittwand bleibt hell
 const hemiL = new T.HemisphereLight(0xffffff, 0x8f9aa8, 0.75); scene.add(hemiL);
 const keyL = new T.DirectionalLight(0xffffff, 0.85); keyL.position.copy(SUN).multiplyScalar(200); scene.add(keyL);
+// Schatten der Berge: nur das Gelände wirft und empfängt Schatten (das Flugzeug ist vergrössert gezeichnet)
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+keyL.castShadow = true; keyL.shadow.mapSize.set(matchMedia('(max-width:820px)').matches ? 2048 : 4096, matchMedia('(max-width:820px)').matches ? 2048 : 4096);
+keyL.shadow.bias = -0.0004; keyL.shadow.normalBias = 0.12; keyL.shadow.radius = 3;
+keyL.target.position.set(135, 0, 0); scene.add(keyL.target); keyL.position.set(135, 0, 0).addScaledVector(SUN, 320);
+Object.assign(keyL.shadow.camera, { left: -200, right: 200, top: 200, bottom: -200, near: 40, far: 700 }); keyL.shadow.camera.updateProjectionMatrix();
+// Dunst: ferne Berge verblassen zum Horizont hin
+scene.fog = new T.FogExp2(0xc6d6e6, 0.0016);
 const rimL = new T.DirectionalLight(0xbfd6ff, 0.25); rimL.position.set(60, 20, -80); scene.add(rimL);
 
 /* ---------- Himmel: Verlauf, Sonne, Sterne in der Nacht; je höher, desto tiefer das Blau ---------- */
@@ -169,7 +177,7 @@ function buildEnv() {
 }
 function applyTheme() {
   const d = isDark(); TH = THEME[d ? 'dark' : 'light'];
-  skyU.uTop.value.set(TH.top); skyU.uHor.value.set(TH.hor); skyU.uBot.value.set(TH.bot); skyU.uDark.value = d ? 1 : 0;
+  skyU.uTop.value.set(TH.top); skyU.uHor.value.set(TH.hor); skyU.uBot.value.set(TH.bot); skyU.uDark.value = d ? 1 : 0; scene.fog.color.set(TH.fog);
     hemiL.intensity = TH.hemi * 0.55; keyL.intensity = TH.key * 1.15;
   try { buildEnv(); } catch (e) { console.warn('env', e); }
   themeHooks.forEach(f => f(d));

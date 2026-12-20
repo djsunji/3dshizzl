@@ -1,5 +1,5 @@
 // Gelände: ein Streifen der Alpen von Zürich nach Turin als Block (314 × 104 km), frei modelliert (aus dem Modell «Driftdown»).
-// Höhen dreifach gezeichnet. Farben nach Höhe und Steilheit, Seen, die beiden Flughäfen und Seitenwände mit Gesteinsschichten.
+// Höhen dreifach gezeichnet. Farben nach Höhe und Steilheit, Schatten der Berge, Seen, die beiden Flughäfen, Seitenwände mit ruhigem Erdverlauf.
 // Schnitt: in «Settings» und «Errors» ist der Block entlang der Strecke (z = 0) aufgeschnitten. Die Schnittwand zeigt das
 // Gelände unter dem Flugzeug, die Meereshöhe und die Fläche 1013.25 hPa (sie liegen im Block, unter dem Boden).
 const GX0 = GEO.x0, GX1 = GEO.x1, GZ0 = GEO.z0, GZ1 = GEO.z1;
@@ -20,7 +20,7 @@ let SECT = null;
 (function buildTerrain() {
   const nx = 520, nz = 172, geo = new T.PlaneGeometry(GX1 - GX0, GZ1 - GZ0, nx, nz); geo.rotateX(-Math.PI / 2); geo.translate((GX0 + GX1) / 2, 0, (GZ0 + GZ1) / 2);
   const p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new T.Color();
-  const cGrass = new T.Color('#5f8a3e'), cField = new T.Color('#8f9d50'), cForest = new T.Color('#33552c'), cRock = new T.Color('#7d776e'), cRock2 = new T.Color('#5c574f'), cSnow = new T.Color('#eef2f7'), cShore = new T.Color('#9c9473'), cPlain = new T.Color('#9aa55a');
+  const cGrass = new T.Color('#5f8a3e'), cField = new T.Color('#8f9d50'), cForest = new T.Color('#33552c'), cRock = new T.Color('#7d776e'), cRock2 = new T.Color('#5c574f'), cSnow = new T.Color('#e6ebf2'), cShore = new T.Color('#9c9473'), cPlain = new T.Color('#9aa55a');
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), h = hGrid(x, z); p.setY(i, Y(h));
     const sl = Math.abs(hGrid(x + 0.6, z) - hGrid(x - 0.6, z)) + Math.abs(hGrid(x, z + 0.6) - hGrid(x, z - 0.6)), n = fbm(x * 0.3, z * 0.3, 3);
@@ -32,31 +32,34 @@ let SECT = null;
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
   geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.computeVertexNormals();
-  mesh(geo, terrMat, TERR);
-  // Seitenwände: Gesteinsschichten, oben dunkle Erde
-  const strata = (() => {
-    const { c, g, t } = canvasTex(512, 1024); let q = 0; const rr = (a, b) => a + (b - a) * hash2(q++ * 0.731, 5.3);
-    const cols = ['#8b7a66', '#a8957a', '#7a6a5a', '#b9a888', '#6c5f55', '#9c8670', '#82786f', '#a99a86', '#5f564f', '#8f8276'];
-    let y = 0, k = 0; while (y < 1024) { const h = rr(26, 90); g.fillStyle = cols[k++ % cols.length]; g.fillRect(0, y, 512, h + 1); y += h; }
-    t.wrapS = t.wrapT = T.RepeatWrapping; t.needsUpdate = true; return t;
-  })();
-  const wall = clipMat(new T.MeshStandardMaterial({ map: strata, roughness: 1, envMapIntensity: 0.2, side: T.DoubleSide }));
+  const tm = mesh(geo, terrMat, TERR); tm.castShadow = tm.receiveShadow = true;
   const BOT = -2.2;
-  const side = (pts, mat) => {
+  const side = (pts, mat, span) => {
     const pos = [], uv = [], idx = []; let run = 0;
     pts.forEach(([x, z], k) => {
       if (k) run += Math.hypot(x - pts[k - 1][0], z - pts[k - 1][1]);
-      const top = Y(hGrid(x, z)) - 0.02; pos.push(x, top, z, x, BOT, z); uv.push(run / 30, 1 - (top - BOT) / 14, run / 30, 1);
+      const top = Y(hGrid(x, z)) - 0.02; pos.push(x, top, z, x, BOT, z); if (span) uv.push(run / 30, 1, run / 30, 1 - (top - BOT) / span); else uv.push(run / 30, 1 - (top - BOT) / 14, run / 30, 1);
       if (k) { const a = (k - 1) * 2; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
     });
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return mesh(g, mat || wall, TERR);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return mesh(g, mat, TERR);
   };
+  // Schnitt wie in einer Schulbuch-Zeichnung: ruhiger Verlauf von Erdbraun (oben) zu hellem Sand (tief), feine Schichtlinien
+  const sectTex = (() => {
+    const { c, g, t } = canvasTex(256, 2048), gr = g.createLinearGradient(0, 0, 0, 2048);
+    gr.addColorStop(0, '#5e4b39'); gr.addColorStop(0.012, '#7c654e'); gr.addColorStop(0.05, '#9c8569'); gr.addColorStop(0.16, '#bba78b'); gr.addColorStop(0.4, '#d0c2aa'); gr.addColorStop(1, '#dcd1bf');
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 2048);
+    let q = 0; for (let y = 30; y < 2048; y += 26 + 40 * hash2(q++ * 0.37, 2.1)) { g.fillStyle = 'rgba(70,50,30,' + (0.03 + 0.04 * hash2(q, 7.7)) + ')'; g.fillRect(0, y, 256, 2 + 5 * hash2(q, 1.3)); }
+    t.wrapS = T.RepeatWrapping; t.wrapT = T.ClampToEdgeWrapping; t.needsUpdate = true; return t;
+  })();
   const L = (a, b, N) => [...Array(N + 1)].map((_, k) => [a[0] + (b[0] - a[0]) * k / N, a[1] + (b[1] - a[1]) * k / N]);
-  side(L([GX0, GZ1], [GX1, GZ1], 520)); side(L([GX0, GZ0], [GX1, GZ0], 520)); side(L([GX0, GZ0], [GX0, GZ1], 172)); side(L([GX1, GZ0], [GX1, GZ1], 172));
+  const wallS = new T.MeshStandardMaterial({ map: sectTex, roughness: 1, envMapIntensity: 0.3, side: T.DoubleSide, emissive: new T.Color('#ffffff'), emissiveMap: sectTex, emissiveIntensity: 0.32 }); clipMat(wallS);
+  side(L([GX0, GZ1], [GX1, GZ1], 520), wallS, 16); side(L([GX0, GZ0], [GX1, GZ0], 520), wallS, 16); side(L([GX0, GZ0], [GX0, GZ1], 172), wallS, 16); side(L([GX1, GZ0], [GX1, GZ1], 172), wallS, 16);
   mesh(new T.BoxGeometry(GX1 - GX0, 0.05, GZ1 - GZ0), clipMat(mStd('#4b3b2d', { roughness: 1 })), TERR, [(GX0 + GX1) / 2, BOT, (GZ0 + GZ1) / 2]);
   // Schnittwand entlang der Strecke (nicht abgeschnitten), etwas heller, damit die Linien darauf gut lesbar sind
-  SECT = side(L([GX0, 0], [GX1, 0], 628), new T.MeshStandardMaterial({ map: strata, color: new T.Color('#e8e2da'), roughness: 1, envMapIntensity: 0.25, side: T.DoubleSide }));
+  SECT = side(L([GX0, 0], [GX1, 0], 628), new T.MeshStandardMaterial({ map: sectTex, roughness: 1, envMapIntensity: 0.3, side: T.DoubleSide, emissive: new T.Color('#ffffff'), emissiveMap: sectTex, emissiveIntensity: 0.42 }), 16);
   SECT.visible = false;
+  // in der Nacht leuchtet der Schnitt nur schwach
+  themeHooks.push(d => { SECT.material.emissiveIntensity = d ? 0.08 : 0.42; wallS.emissiveIntensity = d ? 0.05 : 0.32; });
   // Seen
   const water = clipMat(new T.MeshStandardMaterial({ color: new T.Color('#2f5f8f'), roughness: 0.45, metalness: 0.05, envMapIntensity: 0.5 }));
   for (const Lk of LAKES) { const g = new T.CircleGeometry(1, 64); g.rotateX(-Math.PI / 2); const m = mesh(g, water, TERR, [Lk.x, Y(Lk.ft) + 0.01, Lk.z]); m.scale.set(Lk.a * 1.08, 1, Lk.b * 1.08); m.rotation.y = -Lk.r; }
