@@ -153,7 +153,7 @@ function updLabels() {
 /* ---------- Hell und dunkel ---------- */
 function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 const THEME = {
-  light: { top: '#3f86d6', hor: '#cfe2f4', bot: '#a9bfd6', fog: '#c6d6e6', hemi: 0.78, key: 0.85, ink: '#0e1b2c', muted: '#5a6b80', bg: '#f3f7fc', grid: '#dce5f0', field: 0 },
+  light: { top: '#3f86d6', hor: '#c3daf0', bot: '#a9bfd6', fog: '#c3daf0', hemi: 0.78, key: 0.85, ink: '#0e1b2c', muted: '#5a6b80', bg: '#f3f7fc', grid: '#dce5f0', field: 0 },
   dark: { top: '#050a18', hor: '#1d2c4c', bot: '#0d1526', fog: '#18233a', hemi: 0.5, key: 0.55, ink: '#eaf1fb', muted: '#8fa0bc', bg: '#091327', grid: '#22355a', field: 1 },
 };
 let TH = THEME.light;

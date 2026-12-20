@@ -41,7 +41,7 @@ function planeFor(i, ac) {
   }
   p.out.visible = true; return p;
 }
-const PXL = 96;
+const PXL = 118;
 function scalePlanes() {
   for (const p of PLANES) if (p && p.out.visible && p.inn) {
     const d = camera.position.distanceTo(p.out.position), L = p.inn.userData.L;
