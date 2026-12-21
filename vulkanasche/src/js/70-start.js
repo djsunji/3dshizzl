@@ -166,7 +166,7 @@ function isActive(g) {
 }
 
 /* ---------- Los ---------- */
-const TAB_GO = { cloud: () => setScene('map'), warn: () => { if (S.show !== 'vag' || S.scene !== 'map') { S.show = 'vag'; S.own = false; S.play = false; setScene('map'); } }, enc: () => setScene('fly'), dmg: () => setScene('dmg') };
+const TAB_GO = { cloud: () => setScene('map'), warn: () => { if (S.show !== 'vag' || S.scene !== 'map') { S.show = 'vag'; S.own = false; S.play = false; setScene('map'); } }, enc: () => { if (S.scene !== 'fly') S.play = true; setScene('fly'); }, dmg: () => setScene('dmg') };
 applyTheme(); LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'vulkanasche', open: setupLesson, act, isActive });
 S.view = 'all'; setScene('map', 'all', true); resize(); go('all', true);
 Rahmen.init({ onTab: n => { S.tab = n; if (TAB_GO[n]) TAB_GO[n](); syncUi(); }, onLayout: resize }); syncTime(); syncUi();
