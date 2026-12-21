@@ -1,0 +1,21 @@
+// Schönwetterwolken als Volumenwolken (gemeinsam/volumenwolken.js, Raymarching; Dejan: nie aus Kugeln). Fünf Formen, die Wolken
+// sind Kopien davon. Sie stehen links des Flugwegs, damit sie die Sicht auf Weg, Teppich und Dörfer nicht verdecken.
+const VOLU = { uOp: { value: 0.95 }, uDark: U.uDark, uSun: { value: SUN.clone() }, uTint: { value: new T.Color('#ffffff') } };
+const CLOUDS = (() => {
+  let s = 4711; const R = () => (s = (s * 16807) % 2147483647) / 2147483647, forms = [], list = [];
+  for (let f = 0; f < 5; f++) {
+    const L = [], sz = 420 + f * 70, n = 13 + f;
+    for (let k = 0; k < n; k++) {
+      const u = k / (n - 1), a = R() * TAU, d = sz * (1 - 0.62 * u) * Math.sqrt(R()), r = sz * (0.46 - 0.2 * u) * (0.8 + 0.4 * R());
+      L.push([Math.cos(a) * d * 1.45, r * 0.4 + sz * 0.7 * u * (0.7 + 0.5 * R()), Math.sin(a) * d, r * 1.35, r * 0.9, r * 1.15, clamp(0.2 + 0.8 * Math.pow(u, 0.7) + 0.15 * (R() - 0.5), 0.05, 1), 0]);
+    }
+    let v = null; try { v = makeVolumenWolke(T, L, { renderer, uniforms: VOLU, steps: matchMedia('(pointer: coarse)').matches ? 40 : 64, res: 48 }); } catch (e) { console.warn(e); }
+    if (!v) return list; v.mesh.raycast = () => {}; v.mesh.renderOrder = 2; forms.push(v);
+  }
+  for (let i = 0; i < 22; i++) {
+    const m = forms[i % 5].mesh.clone(); m.onBeforeRender = forms[i % 5].mesh.onBeforeRender;
+    m.position.set(-50000 + 82000 * (i + R() * 0.9) / 22, 1750 + R() * 250, -4200 - R() * 9000); m.rotation.y = 0; scene.add(m); list.push(m);
+  }
+  return list;
+})();
+themeHooks.push(d => { VOLU.uTint.value.set(d ? '#a7afc0' : '#ffffff'); });
