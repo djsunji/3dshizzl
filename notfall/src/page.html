@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>Smoke, Evacuation &amp; Ditching · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D lesson app on smoke, evacuation and ditching for ATPL 070 Operational Procedures. An A321neo shows smoke filling the cabin, passengers leaving over the slides, and a landing on the sea with swell and wind. Twenty lessons with questions, plus free tabs with sliders and a timeline.">
+<meta name="claude:search" content="Interactive 3D teaching model of smoke, evacuation and ditching for ATPL theory 070 Operational Procedures (071.02 fire and smoke, emergency landing, ditching, evacuation): an Airbus A321neo with its cabin cut open, smoke as a volume, fire classes and extinguishing agents, hand fire extinguishers per seating configuration (CAT.IDE.A.250), crash axe, megaphones, lavatory and galley fire, lithium battery thermal runaway, smoke on the flight deck, recirculation fans, diversion time; evacuation with escape slides, 90 seconds with half of the exits (CS 25.803), exits blocked by fire and wind, collapsed landing gear, assembly upwind; ditching with primary and secondary swell, wind and sea state, choice of heading, touchdown on the back of the swell, slide-rafts, life jackets, life-rafts 120 minutes or 400 NM (CAT.IDE.A.285), ELT. Lessons with exam tips and questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#dfe7f1;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0b1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe6ef}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.tag{transform:translate(-50%,calc(-100% - 6px))}
+.lbl.tag small,.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.note.up{transform:translate(-50%,calc(-100% - 10px))}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note,:root[data-theme=dark] #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small,:root[data-theme=dark] #labels .lbl.tag small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note,:root:not([data-theme=light]) #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small,:root:not([data-theme=light]) #labels .lbl.tag small{color:#a8b6ca}
+}
+/* Ansage oben links: was gerade passiert */
+#call{position:absolute;left:16px;top:14px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 300px);padding:8px 14px 9px 11px;border-radius:13px;background:rgba(6,10,17,.88);border-left:5px solid var(--c,#fff);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}
+#call small{flex:none;font:700 10px/1.2 var(--ar-font);letter-spacing:.07em;text-transform:uppercase;color:#b6c3d4}
+#call b{font:700 15px/1.2 var(--ar-font);color:var(--c)}
+#call.red{--c:#ff7a85}#call.amber{--c:#ffc233}#call.green{--c:#42e283}#call.blue{--c:#a9cbff}
+:root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
+/* Werte oben rechts: wahr und angezeigt */
+#hud{width:252px;padding:9px 11px 10px;pointer-events:auto}
+#hud .hh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#hud .hh b{font:700 12.5px/1.2 var(--ar-font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.25}
+#hud th{font:600 10.5px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:2px 0 3px 6px}
+#hud th:first-child{text-align:left;padding-left:0}
+#hud td{padding:3px 0 3px 6px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--ar-border);white-space:nowrap}
+#hud td:first-child{text-align:left;padding-left:0;color:var(--ar-muted)}
+#hud td.bad{color:var(--ar-bad);font-weight:700}
+#hud td.ok{font-weight:700}
+#hud canvas{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px}
+#hud canvas[hidden],#hud table[hidden],#hud.empty{display:none}
+#hud .cap{margin-top:5px;font-size:11px;line-height:1.35;color:var(--ar-muted)}
+#hud .cap:empty{display:none}
+#hint{max-width:calc(100% - 300px)}
+/* Zeit: abspielen, anhalten, springen */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover{background:var(--ar-accent-bg)}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tSl{width:clamp(80px,22cqw,240px);height:26px;margin:0;touch-action:pan-x}
+#tOut{flex:none;min-width:44px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(78% - 190px)}}
+@container stage (max-width:800px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@container stage (max-width:540px){#tSl{width:70px}}
+/* Handy: kurzer Titel, Fach klein, damit beides in die Kopfzeile passt */
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+/* Bausteine im Menü */
+.scr{display:block;width:100%;height:auto;margin:4px 0 0;border-radius:14px;touch-action:manipulation}
+.scr.sq{max-width:300px;margin-left:auto;margin-right:auto}
+.scr.chart{background:var(--ar-bg);border:1px solid var(--ar-border)}
+.scrcap{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+.pick button:disabled{opacity:.42;cursor:default}
+.pick .wide{grid-column:1/-1}
+.evs{display:grid;gap:6px;margin-top:8px}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:1px 10px;width:100%;padding:7px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);text-align:left;cursor:pointer}
+.ev:hover{border-color:var(--ar-primary)}
+.ev.now{border-color:var(--ar-primary);background:var(--ar-accent-bg)}
+.ev span{grid-row:span 2;font:700 12px/1 var(--ar-font);color:var(--ar-muted);font-variant-numeric:tabular-nums}
+.ev b{font:700 13px/1.3 var(--ar-font)}
+.ev small{font-size:11.5px;line-height:1.3;color:var(--ar-muted)}
+.legend{margin-top:8px}
+.legend i{height:4px}
+.legend i.th{height:2px;background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+.slrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;font-weight:600;font-size:14px}
+.slrow output{color:var(--ar-muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.box{margin-top:10px}
+.box[hidden]{display:none}
+.btn.wide{width:100%;margin-top:10px}
+@media (max-width:820px){
+  .lbl.st,.lbl.note,.lbl.tag{font-size:10px}.lbl.st small,.lbl.note small,.lbl.tag small{font-size:9.5px}
+  #hud{width:168px;padding:6px 8px}
+  #hud .hh{display:none}
+  #hud table{font-size:10.5px}
+  #hud th{font-size:9.5px}
+  #hud td{padding:2px 0 2px 4px}
+  #hud canvas{margin-top:2px}
+  #hud .cap{display:none}
+  #hud tr.mi,#hud canvas{display:none}
+  #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px 8px 3px 3px;border-radius:13px;gap:4px}
+  #timebar button{min-height:30px;min-width:30px}
+  #timebar .sec{display:none}
+  #tSl{width:clamp(70px,calc(100cqw - 290px),130px)}
+  #tOut{min-width:36px;font-size:11.5px}
+  #call{left:8px;top:50px;max-width:calc(100% - 190px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}
+  #call b{font-size:12px}
+  #call small{font-size:9px}
+  #hint{display:none}
+}
+/* Tabellen, Anzeigen im Bild */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.tbl th{font:600 11px/1.2 var(--ar-font);color:var(--ar-muted);text-align:left;padding:4px 6px 4px 0}
+.tbl td{padding:5px 6px 5px 0;border-top:1px solid var(--ar-border);vertical-align:top;line-height:1.35}
+.tbl td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;padding-right:0}
+.tbl tr.now td{background:var(--ar-accent-bg)}
+.tbl tr.now td:first-child{box-shadow:inset 3px 0 0 var(--ar-primary)}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.big div{padding:8px 9px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface)}
+.big b{display:block;font:800 18px/1.1 var(--ar-font);font-variant-numeric:tabular-nums}
+.big small{display:block;margin-top:3px;font:500 11px/1.25 var(--ar-font);color:var(--ar-muted)}
+.big .bad b{color:var(--ar-bad)}
+.stg{margin-top:10px;padding:9px 11px;border-radius:12px;border-left:5px solid var(--c);background:var(--ar-surface);border-top:1px solid var(--ar-border);border-right:1px solid var(--ar-border);border-bottom:1px solid var(--ar-border)}
+.stg b{display:block;font:700 14px/1.25 var(--ar-font)}
+.stg span{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:var(--ar-muted)}
+#eicas{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px;background:#05080c}
+
+/* Notfall: Ausgänge, Kompass, Wahlfelder */
+.exg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.exg button{display:flex;align-items:center;gap:8px;min-height:44px;padding:5px 9px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);cursor:pointer;text-align:left}
+.exg button b{flex:none;width:32px;font:800 15px/1 var(--ar-font)}
+.exg button span{font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted)}
+.exg button[aria-pressed=true]{border-color:#16a34a;box-shadow:inset 4px 0 0 #16a34a}
+.exg button[aria-pressed=true].bad{border-color:var(--ar-bad);box-shadow:inset 4px 0 0 var(--ar-bad)}
+.exg button.why span{color:var(--ar-bad)}
+.pick.five{grid-template-columns:repeat(2,minmax(0,1fr))}
+#dial{display:block;width:100%;max-width:330px;margin:8px auto 0;touch-action:manipulation}
+.big b.sm{font-size:15px}
+input[type=range]{width:100%}
+#hud{width:236px}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Smoke, Evacuation<span class="lg"> &amp; Ditching</span></h1><p>Fire classes and extinguishers · smoke in the cabin and on the flight deck · slides, exits, fire and wind · 90 seconds · swell, wind and ditching heading · slide-rafts</p></div><span class="ar-chip" title="071 Operational Procedures">070 Operational Procedures</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of the aircraft in an emergency">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Loading the aircraft …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan.</p>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="hud"><div class="hh"><b id="hudT">Cabin</b></div><table id="hudTab"></table><p class="cap" id="hudCap"></p></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="100" step="0.05" value="0" aria-label="Time in the situation"><output id="tOut">0:00</output></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="smoke" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h11a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 6 9.6 4.7 4.7 0 0 0 5 19z"/></svg>Smoke</button><button type="button" class="ar-tab" role="tab" data-tab="evac" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l7 0v7l9 7H9L4 14z"/></svg>Evacuate</button><button type="button" class="ar-tab" role="tab" data-tab="ditch" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9c3-3 5 3 9 0s6 3 9 0M3 15c3-3 5 3 9 0s6 3 9 0"/></svg>Ditching</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets up the aircraft, the emergency, the time and the view.</p>
+    <div class="les" id="lessons"></div>
+    <h3 class="ar-h3">Show</h3>
+    <label class="opt"><span><b>Labels</b><small>Names in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn" checked></label>
+    <label class="opt"><span><b>Night</b><small>Emergency lighting, fire and stars</small></span><input type="checkbox" class="ar-sw" id="nightBtn"></label>
+    <h3 class="ar-h3">In numbers</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">The aircraft is the Airbus A321neo with four doors on each side and {NPAX} passengers. Smoke, flames and clouds are calculated as volumes. The smoke spreads through twelve cabin zones, every passenger takes the door with the shortest wait, and the sea is a moving swell that the aircraft follows.</p>
+    <p class="ar-intro">Rules from Regulation (EU) 965/2012 (CAT.IDE.A.250, 255, 270, 285) and CS-25 (25.803, 25.810). Growth of the fire, flow through the doors, impact and raft capacity are <b>teaching values</b>, not data of the manufacturer. <b>Not for operating an aircraft:</b> the operations manual and the checklist apply.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="smoke" hidden>
+    <p class="ar-intro">A fire in the cruise. Choose where it starts, how the crew react and how far the airport is. The time runs twelve times faster.</p>
+    <h3 class="ar-h3">Where it starts</h3>
+    <div class="pick three" id="srcSeg"><button type="button" data-v="lav">Lavatory<small>Aft, waste bin</small></button><button type="button" data-v="bin">Battery<small>Overhead bin</small></button><button type="button" data-v="galley">Oven<small>Forward galley</small></button></div>
+    <h3 class="ar-h3">Reaction of the crew</h3>
+    <div class="ar-seg" id="actSeg" role="group" aria-label="Reaction"><button type="button" data-v="fast">At once</button><button type="button" data-v="slow">After 5 min</button><button type="button" data-v="none">Nobody</button></div>
+    <h3 class="ar-h3">Recirculation fans</h3>
+    <div class="ar-seg" id="recSeg" role="group" aria-label="Recirculation fans"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div>
+    <div class="slrow"><span>Time to the airport</span><output id="divSlOut"></output></div><input type="range" id="divSl" min="5" max="28" step="1" aria-label="Time to the airport">
+    <div class="big" id="smBig"></div>
+    <h3 class="ar-h3">Fire and smoke over time</h3>
+    <canvas class="scr chart" id="smCv" width="640" height="320" aria-label="Fire and cabin smoke over time"></canvas>
+    <div class="legend"><span><i style="--c:#e8590c"></i>Fire</span><span><i style="--c:#7f8ea3"></i>Smoke, cabin average</span><span><i class="th" style="--c:#16a34a"></i>Landing</span></div>
+    <h3 class="ar-h3">What happens</h3>
+    <div class="evs" id="smEv"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="evac" hidden>
+    <p class="ar-intro">The aircraft has stopped on the runway. Set the fire, the wind and the landing gear, then see which doors the crew can use.</p>
+    <h3 class="ar-h3">Fire</h3>
+    <div class="pick " id="fireSeg"><button type="button" data-v="none">No fire<small>Exercise</small></button><button type="button" data-v="engL">Left engine<small>Engine 1</small></button><button type="button" data-v="engR">Right engine<small>Engine 2</small></button><button type="button" data-v="fuelL">Fuel spill<small>Under the left wing</small></button></div>
+    <div class="slrow"><span>Wind from</span><output id="fromSlOut"></output></div><input type="range" id="fromSl" min="0" max="350" step="10" aria-label="Wind from">
+    <div class="slrow"><span>Wind speed</span><output id="ktSlOut"></output></div><input type="range" id="ktSl" min="0" max="35" step="1" aria-label="Wind speed">
+    <h3 class="ar-h3">Landing gear</h3>
+    <div class="pick " id="gearSeg"><button type="button" data-v="ok">Normal<small>All legs down</small></button><button type="button" data-v="nose">Nose gear<small>Collapsed</small></button><button type="button" data-v="main">Left main gear<small>Collapsed</small></button><button type="button" data-v="belly">Gear up<small>On the nacelles</small></button></div>
+    <h3 class="ar-h3">Doors</h3>
+    <div class="ar-seg" id="openSeg" role="group" aria-label="Doors to open"><button type="button" data-v="crew">Crew choice</button><button type="button" data-v="half">Half: test</button><button type="button" data-v="all">All eight</button></div>
+    <div class="exg" id="exg"></div>
+    <div class="big" id="evBig"></div>
+    <div id="evNote"></div>
+    <h3 class="ar-h3">What happens</h3>
+    <div class="evs" id="evEv"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="ditch" hidden>
+    <p class="ar-intro">Both engines are gone and there is only water below. Read the swell and the wind, choose the heading and watch the touchdown.</p>
+    <canvas id="dial" width="660" height="660" aria-label="Swell, wind and heading from above"></canvas>
+    <div class="legend"><span><i style="--c:#0e8fa8"></i>Swell</span><span><i style="--c:#1d6fe0"></i>Wind</span><span><i style="--c:#d6246e"></i>Your heading</span></div>
+    <div class="slrow"><span>Landing heading</span><output id="hdgSlOut"></output></div><input type="range" id="hdgSl" min="10" max="360" step="5" aria-label="Landing heading">
+    <button type="button" class="btn wide" id="bestBtn">Take the best heading</button>
+    <div class="big" id="diBig"></div>
+    <div id="diNote"></div>
+    <h3 class="ar-h3">The sea</h3>
+    <div class="slrow"><span>Swell from</span><output id="sfSlOut"></output></div><input type="range" id="sfSl" min="0" max="350" step="10" aria-label="Swell from">
+    <div class="slrow"><span>Swell height</span><output id="shSlOut"></output></div><input type="range" id="shSl" min="0.5" max="5" step="0.5" aria-label="Swell height">
+    <label class="opt"><span><b>Secondary swell</b><small>A smaller swell across the first</small></span><input type="checkbox" class="ar-sw" id="secBtn"></label>
+    <div class="slrow"><span>Wind from</span><output id="wfSlOut"></output></div><input type="range" id="wfSl" min="0" max="350" step="10" aria-label="Wind from">
+    <div class="slrow"><span>Wind speed</span><output id="wkSlOut"></output></div><input type="range" id="wkSl" min="0" max="45" step="1" aria-label="Wind speed">
+    <h3 class="ar-h3">What happens</h3>
+    <div class="evs" id="diEv"></div>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*A321*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
