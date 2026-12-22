@@ -158,7 +158,7 @@ const hull = (C, ds, m, mat, sd, o) => new T.Mesh(loft(ds.map(d => ringOf(C, d, 
 
   /* Struktur: Spanten, drei Hauptspanten mit Flügelanschluss, Längsträger, Holme */
   const F = (C, d, s, r, mat) => { const p = ringOf(C, d, 40, s, -0.035); p.push(p[0].clone()); P_STRUC.g.add(new T.Mesh(sweep(p, r, 5), mat)); };
-  [2.35, 3.2, 3.95, 4.8, 5.65, 6.55, 7.4, 8.05, 8.7].forEach(d => F(coreC, d, 1, 0.012, MAT.alu)); [9.9, 10.55, 11.2].forEach(d => { F(coreC, d, 1, 0.026, MAT.titan); [1, -1].forEach(s => { F(nacC, d, s, 0.026, MAT.titan); P_STRUC.g.add(rod(V(X(d), 2.13, s * 0.5), V(X(d + 0.16), 1.98, s * 3.8), 0.03, MAT.titan, 8, 0.018)); SPAR.push([d, s]); }); });
+  [2.35, 3.2, 3.95, 4.8, 5.65, 6.55, 7.4, 8.05, 8.7].forEach(d => F(coreC, d, 1, 0.012, MAT.alu)); [9.9, 10.55, 11.2].forEach(d => { F(coreC, d, 1, 0.026, MAT.titan); [1, -1].forEach(s => { F(nacC, d, s, 0.026, MAT.titan); const k = (d - 9.9) / 1.3, sp = z => V(X(lerp(WING.h1(z) + 0.1, WING.h2(z) - 0.1, k)), WING.y(z), s * z); P_STRUC.g.add(rod(V(X(d), 2.14, s * 0.5), sp(1.41), 0.03, MAT.titan, 8)); P_STRUC.g.add(rod(sp(1.41), sp(3.78), 0.03, MAT.titan, 8, 0.018)); SPAR.push([sp(3.82), sp(5.45), s]); }); });          // Holme zwischen den Scharnierlinien von Vorflügel und Klappe
   [12.0, 12.8, 13.6, 14.4, 15.2].forEach(d => [1, -1].forEach(s => F(nacC, d, s, 0.013, d > 13 ? MAT.titan : MAT.alu)));
   [1, -1].forEach(s => { [[1.45, 0.9], [2.4, 0.8]].forEach(q => P_STRUC.g.add(new T.Mesh(sweep(span(2.0, 9.8, 26).map(d => V(X(d), clamp(q[0], coreC(d)[1] + 0.05, 9), s * (halfAt(coreC, d, q[0]) - 0.04))), 0.013, 5), MAT.alu))); });
 })();
