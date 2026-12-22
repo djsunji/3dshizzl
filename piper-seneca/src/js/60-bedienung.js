@@ -32,7 +32,7 @@ const HULL = SKINS.concat(COWLS, SKIN, [MAT.lining, MAT.firewall, MAT.lip]), PAN
 function applyVis() {
   parts.forEach(p => { p.g.visible = partShown(p); if (p.twin) p.twin.visible = p.g.visible; if (p.g.visible) paintPart(p); }); ENG2.visible = S.explode < 0.02 && S.cut === 'off';
   HULL.forEach(m => { const o = S.skin; m.transparent = o < 0.995; m.opacity = o; m.depthWrite = o > 0.6; if (m.map) m.alphaTest = 0.04 * o; });
-  PANES.forEach(m => { m.opacity = 0.2 * (0.25 + 0.75 * S.skin); });
+  PANES.forEach(m => { m.opacity = 0.3 * (0.25 + 0.75 * S.skin); });
   const c = S.cut !== 'off', f = S.cut === 'full';
   cutPlanes();
   capMeshes.cyl.forEach(m => { m.visible = c && !isGhost(partOf(m)); }); capMeshes.kase.forEach(m => { m.visible = f && !isGhost(partOf(m)); });
