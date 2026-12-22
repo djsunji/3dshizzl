@@ -1794,3 +1794,87 @@ node vulkanasche/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Der Ausbruch und alle Meldungen sind erfunden (sie tragen das Wort EXER). Die Ausbreitung ist vereinfacht und kommt nicht aus dem Modell eines VAAC; Temperaturen, Glasaufbau, Pumpabstand und Zeiten sind gerundete Lehrwerte, keine Angaben des Herstellers. Verfahren und Meldungen nach ICAO Doc 9691 und 9766, den ICAO-Notfallplänen, Annex 3 und 15 und den EASA-Unterlagen. In einer Begegnung gilt die Checkliste des Flugzeugs.
+
+## Airbus H145: Turbinenhubschrauber mit Fenestron
+
+`h145/` (auf Englisch) zeigt den Airbus H145 mit Fünfblattrotor (BK117 D-3) von aussen bis zur Turbinenschaufel: Zelle, gelenk- und lagerloser Rotorkopf, Taumelscheibe, Hauptgetriebe mit zwei Freiläufen, Heckwelle, Fenestron, zwei Arriel 2E, Kraftstoff, Hydraulik, Elektrik, Feuerlöschanlage und Helionix-Cockpit (021 Flugzeugkunde und 082 Aerodynamik Hubschrauber; Dejan, 22.12.2026). Reiter Lessons · Parts · Run · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/h145](https://djsunji.github.io/3dshizzl/h145/)
+
+- 75 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; Türen öffnen, Triebwerke aufschneiden
+- Beide Triebwerke anlassen, schweben mit Bodeneffekt, ein Triebwerk ausfallen lassen, Autorotation bis zum Aufsetzen, Triebwerksbrand
+- Pfeile für Blattgeschwindigkeit, Einstellwinkel, Drehmoment, Abwind und Luft im Fenestron; Leistungskurve und Rotorscheibe als Grafik
+- Tankpumpen, Hydrauliksysteme, Generatoren und Autopilot einzeln schalten; die Bildschirme im Cockpit laufen mit
+- 21 Lektionen in sechs Gruppen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `h145/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `05-grundlagen.js`; `07-flugplatz.js`; `10-zelle.js`; `20-antrieb.js`; `25-triebwerk.js`; `30-systeme.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `55-pfeile.js`; `60-bedienung.js`; `70-start.js`).
+
+```sh
+node h145/src/build.js
+node h145/src/pruefen.js
+```
+
+`build.js` fügt alles zu `h145/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; sie gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Massen und Leistungen nach Unterlagen von Airbus Helicopters und dem OEB-Bericht der EASA zum BK117 D-2. Konturen, Leitungen, Räder im Getriebe und das Innere der Triebwerke sind nach Fotos und Prinzipbildern angenähert. Leistungsbedarf, Temperaturen, Zeiten beim Anlassen und die Autorotation sind vereinfacht gerechnet. Bemalung und Kennzeichen sind erfunden. Es gilt das Flughandbuch des einzelnen Hubschraubers.
+
+## Robinson R44 Raven II: Kolbenhubschrauber
+
+`r44/` (Seitentitel «Helicopter Systems & Principles of Flight», auf Englisch) ist ein interaktives 3D-Modell des Robinson R44 Raven II für die Fächer 021 (Systeme) und 082 (Principles of Flight, Hubschrauber). Alle Systeme lassen sich ein- und ausblenden und bedienen, und der Hubschrauber schwebt, fliegt und landet mit stehendem Motor.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/r44](https://djsunji.github.io/3dshizzl/r44/)
+
+- 21 Lektionen (Lessons). Hubschrauber: Überblick. Motor und Antrieb: Motor mit Gebläsekühlung, Keilriemen, Kupplung und Freilauf, Getriebe und Wellen, Gas, Regler und Low-RPM-Warnung. Rotor und Steuerung: Rotorkopf, Taumelscheibe, Hydraulik. Dazu Kraftstoff und Elektrik. Flug: Drehmoment und Heckrotor, Schweben und Bodeneffekt, Übergangsauftrieb und Leistungskurve, Auftriebsunterschied am vor- und rücklaufenden Blatt, Strömungsabriss am rücklaufenden Blatt, Autorotation, Motorausfall mit Landung, Höhen-Fahrt-Diagramm, Wirbelringstadium, Low g und Mast Bumping. Zum Schluss Anlassen und Abstellen
+- 67 Bauteile (Parts) mit Erklärung: antippen, ausblenden, durchsichtig schalten, heranfahren, nur das eigene System zeigen. Zwölf Schnellansichten
+- Run: Motor anlassen, Rotor einkuppeln, Regler, Schweben von 1 bis 100 ft, Reiseflug bis zur Höchstgeschwindigkeit und Motorausfall mit Autorotation bis zum Aufsetzen. Gas, Blatthebel, Steuerknüppel und Pedale bewegen Gestänge, Taumelscheibe, Blätter und Heckrotor
+- Farbige Rotorscheibe mit Anströmung, Anstellwinkel oder den drei Bereichen der Autorotation; Luftstrom durch den Rotor und Kraftpfeile
+- Instrumentenkonsole im Cockpit läuft mit; Türen, Lichter, Hydraulikschalter und Triebwerksverkleidung sind bedienbar
+- Heliport mit Hangar, Wald und Alpen, Volumenwolken, hell oder dunkel nach Einstellung des Geräts, eigenes Layout fürs Handy
+
+### Bauen
+
+Die Quellen liegen in `r44/src/`: `page.html` (Seite, Layout und Stil) und `js/` mit dem Code in Teilen (Rechenkern, Grundlagen, Volumenwolken, Heliport, Zelle, Rotor, Antrieb, Systeme, Bauteiltexte, Lektionen, Motorlauf, Strömung, Bedienung, Start).
+
+```sh
+node r44/src/build.js
+node r44/src/pruefen.js
+```
+
+`build.js` fügt alles zu `r44/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` mit Zugängen für Tests; diese Datei gehört nicht ins Repository. `pruefen.js` prüft den Rechenkern ohne Browser: Untersetzungen, Leistungsbedarf, Regler, Kupplung, Anlassen, Autorotation und Aufsetzen.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Robinson oder Lycoming und nicht für operative Zwecke. Hauptabmessungen, Untersetzungen, Drehzahlen und Grenzen folgen dem veröffentlichten Flughandbuch des R44 II. Die Aussenform ist an Fotos ausgemessen. Lage und Form der inneren Bauteile, Leitungen und Gestänge sind angenähert; Leistung, Strömung und Notfälle sind vereinfacht gerechnet. Es gilt immer das Flughandbuch des einzelnen Hubschraubers.
+
+## Turbinenhelikopter: Airbus H125
+
+`h125/` (Seitentitel «Airbus H125 · Turbine Helicopter», auf Englisch) ist der einmotorige Turbinenhelikopter Airbus H125 (Zulassung AS 350 B3 mit Arriel 2D) zum Anlassen, Schweben, Fliegen und Aufschneiden (021 Hubschraubersysteme und 082 Flugprinzip Hubschrauber; Dejan, 22.12.2026). Reiter Lessons · Parts · Run · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/h125](https://djsunji.github.io/3dshizzl/h125/)
+
+- Form nach der Seitenansicht und den Fotos von Airbus, Hauptmasse nach dem EASA-Kennblatt R.008: Rumpf mit echten Fensterausschnitten, Türen (links hinten Schiebetür), Kufen, Heckausleger, Instrumentenbrett mit laufenden Anzeigen. Bemalung und Kennzeichen HB-ATPL sind erfunden
+- Starflex-Kopf mit Stern, Hüllen, sphärischen Lagern und Frequenzadaptern, Taumelscheibe, Steuerstangen und Servos bewegen sich mit den Steuerknüppeln; Rotor von oben gesehen im Uhrzeigersinn
+- Arriel 2D zum Aufschneiden und Auseinanderziehen, Hauptgetriebe mit Planetenstufe, Welle zum Heckrotor, zwei Hydrauliksysteme, Kraftstoff und Elektrik
+- Reiter Run: Anlassen mit FADEC, Schweben mit und ohne Bodeneffekt, Reiseflug bis VNE, alle Steuerorgane, Systeme und Türen
+- Pfeile und Strömung: Abwind, Drehmoment und Heckrotorschub, Anströmung des vor- und rücklaufenden Blatts, Phasenverschiebung, Zonen der Autorotation
+- Umgebung: Heliport in den Bergen mit Volumenwolken
+- 15 Lektionen in fünf Gruppen, je mit Watch · Try it · Exam tip · Question
+
+### Bauen
+
+Die Quellen liegen in `h125/src/`: `page.html` und `js/` (Übersicht der Teile oben in `build.js`; `00-rechnen.js` ist der Rechenkern und läuft auch mit `node`).
+
+```sh
+node h125/src/build.js
+node h125/src/pruefen.js
+```
+
+`build.js` fügt alles zu `h125/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` mit Zugängen für automatische Prüfungen; sie gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, keine Unterlage von Airbus Helicopters oder Safran und nicht für den Flugbetrieb. Masse, Drehzahlen und Leistungsgrenzen nach EASA TCDS R.008 und der technischen Beschreibung des H125. Feine Konturen, Leitungen, das Innere der Getriebe und des Triebwerks und die Lage kleiner Bauteile sind sinnvoll angenähert. Die Flugrechnung ist eine einfache Rotortheorie bei 2100 kg auf Meereshöhe. Für echte Werte gilt das Flughandbuch.
