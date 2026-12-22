@@ -3037,6 +3037,33 @@ node blitzschlag/src/pruefen.js
 
 Lernmodell, nicht für Flugbetrieb oder Unterhalt. Prüfströme A bis D und Zonen nach FAA AC 20-53A, Häufigkeit, Höhe und Ablauf nach Airbus «Safety First», Boeing AERO, SKYbrary und MIT (2018), Elkton 1963 nach FAA «Lessons Learned», Masseverbindung beim Tanken nach Airbus und SKYbrary. Lehrwerte sind: Verteilung über die Höhen, Verweil- und Wiederholzeiten, Zonengrenzen am Flugzeug, Schmelztiefen, Spannungen und Ströme der Aufladung, Spannungen in den Kabeln und die Abstände 8 und 5 km auf dem Vorfeld. Blitzkanal, Ladungszeichen und Korona sind grösser gezeichnet als in Wirklichkeit. Luftbild SWISSIMAGE © swisstopo.
 
+## Reduzierter Startschub und Startoptimierung (Reduced Thrust & Take-off Optimisation)
+
+`startschub/` (Seitentitel «Reduced Thrust», auf Englisch) zeigt den Start mit Flex-Temperatur und die Suche nach der besten Startkonfiguration für das Fach 032 Performance (Dejan, 22.12.2026). Reiter Lessons · Flex · Optimise · Practice · Info. Die Grundlagen zu V1, VR, V2 und den Pistenlängen stehen in `startstrecken/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/startschub](https://djsunji.github.io/3dshizzl/startschub/)
+
+- Zwei A321neo starten gleichzeitig: einer mit Flex-Temperatur, ein blauer mit vollem Schub zum Vergleich. Dazu Triebwerksausfall, Startabbruch, TOGA und die falsch eingegebene Temperatur nach dem Vorfall von Belfast 2017
+- Sechs Säulen für Piste, Steigen, Hindernis, Bremsen, Reifen und Struktur. Eine höhere angenommene Temperatur senkt sie, bis die erste die Startmasse berührt
+- Reiter Flex: Temperatur von Hand einstellen, mit Kurve, Flat Rating, 40-%-Grenze und Derate. Reiter Optimise: Klappen, V2, Packs, Enteisung, Wind, Pistenzustand, Kreuzung und Mast, mit dem Ziel der höchsten Flex-Temperatur oder der höchsten Masse
+- Neun Ansichten, darunter Pistenende, Mast mit Netto- und Bruttobahn, Cockpit mit MCDU und FLX-Raste und ein aufgeschnittenes LEAP-1A, das je nach Abgastemperatur glüht
+- 20 Lektionen, je mit Watch, Try it, «Exam tip» und Frage. Reiter Practice mit festen und immer neu gerechneten Aufgaben
+
+### Bauen
+
+Die Quellen liegen in `startschub/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Schub, Grenzen und Flug, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js`, `25-wolken.js` und `35-flughafen.js` Landschaft, Volumenwolken, Flughafen; `30-objekte.js` Flugzeug, Streckenbänder; `32-mast.js`; `34-saeulen.js`; `36-vergleich.js` zweites Flugzeug; `40-ablauf.js`; `45-triebwerk.js`; `47-cockpit.js`; `50-anzeige.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Bedienung).
+
+```sh
+node startschub/src/build.js
+node startschub/src/pruefen.js
+```
+
+`build.js` fügt alles zu `startschub/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/` und die A321neo aus `a321neo/`. Für automatische Prüfungen gibt es `window.FLEX3D`; `window.FLEX3D_HOLD = true` vor dem Laden hält die Schleife an.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Schub, Strecken, Steigwinkel, Geschwindigkeiten, Bremsenergie, Reifengeschwindigkeit, VMCG, Zapfluft, N1, EGT und Derate-Stufen sind gerundete Lehrwerte aus einer einfachen Rechnung, keine Herstellerdaten. Flughafen, Hügel und Mast sind erfunden. Regeln zum reduzierten Schub nach FAA AC 25-13 und EASA AMC 25-13, Belfast nach dem Bericht der AAIB (2/2018).
+
 ## ADS-B und Surveillance (ADS-B & Surveillance)
 
 `adsb/` (Seitentitel «ADS-B & Surveillance», auf Englisch) vergleicht für das Fach 062 Radio Navigation, wie die Flugsicherung ein Luftfahrzeug sieht: Primärradar, SSR Mode S, ADS-B, Multilateration und ADS-C (Dejan, 22.12.2026). Reiter Lessons · Sensors · Ocean · Practice. Wie ein Radar im Innern arbeitet, steht in `radar/`, Kollisionswarnung in `tcas/`, Staffelung in `staffelung/`.
@@ -3308,6 +3335,60 @@ node rotorgrenzen/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Verfahren und Windsektoren nach FAA AC 90-95 und Helicopter Flying Handbook, Airbus Helicopters Safety Information Notices 3123, 3297 und 3463 und den Safety Notices von Robinson; Wirbelring nach Johnson (NASA TP-2005-213477). Lehrwerte aus der eigenen Rechnung sind: Höhenverluste, Sinkraten, Gierraten, Grenzfahrten, kritische Winkel und Leistungen. Sie sind keine Angaben aus dem Flughandbuch der R44 oder H125. Die Übungen sind so eingestellt, dass die Grenze sicher erreicht wird. Die Strömung ist vereinfacht und deutlicher gezeichnet als in Wirklichkeit. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Flughafenfeuerwehr (Rescue & Fire Fighting)
+
+`feuerwehr/` (Seitentitel «Rescue & Fire Fighting», auf Englisch) zeigt den Rettungs- und Feuerwehrdienst am Flughafen für die Fächer 010 Air Law und 070 Operational Procedures: Eingreifzeit, Kategorien, Löschmittel, heisse Bremsen und Handzeichen (Dejan, 22.12.2026). Reiter Lessons · Response · Category · Agents · Signals. Rauch in der Kabine und die Räumung selbst stehen in `notfall/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/feuerwehr](https://djsunji.github.io/3dshizzl/feuerwehr/)
+
+- Reiter Response: Eine A321neo brennt auf der Piste, zwei Löschfahrzeuge rücken aus. Lage der Wache, Unfallort, Zeit bis zum Ausrücken, Nebel, Schnee und Wind sind wählbar. Die Uhr läuft vom ersten Alarm bis zum ersten Schaum, dazu die Kurve der Eingreifzeit über der ganzen Piste mit 2 und 3 Minuten
+- Reiter Category: sechs echte Flugzeuge von der Cessna 172 bis zum A380 mit Länge, Rumpfbreite, kritischer Fläche, Wassermenge als Würfel in wahrer Grösse und Fahrzeugen. Dazu weniger als 700 Bewegungen, reine Frachtflüge und die Frage, welche Kategorie ein Flug am Ziel oder Ausweichplatz braucht
+- Reiter Agents: Wanne mit Kerosin auf Wasser, im Schnitt sichtbar. Schaum, Pulver, beides, CO₂ oder Wasserstrahl. Dazu die heisse oder brennende Bremse mit sicheren und gefährlichen Sektoren
+- Reiter Signals: vier Handzeichen der Feuerwehr an die Piloten, auch als Übung
+- 22 Lektionen in sechs Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `feuerwehr/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Kategorie, Wassermengen, Fahrt, Löschen, Bremstemperatur, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bild, Himmel, Volumen für Feuer, Rauch, Pulver, Nebel und Wolken; `25-welt.js` Flugplatz, Bäume, Strahlen, Schaumteppich; `26-fahrzeug.js` Löschfahrzeug; `27-wache.js` Feuerwache; `30-flugzeug.js` A321neo mit Rutschen, Flotte, Menschen; `40-ablauf.js` Abläufe und Schilder; `60-lektionen.js`; `70-start.js` Kameras, Grafiken, Bedienung).
+
+```sh
+node feuerwehr/src/build.js
+node feuerwehr/src/pruefen.js
+```
+
+`build.js` holt die Flugzeuge aus ihren Ordnern und Rahmen und Volumenwolken aus `gemeinsam/`. `pruefen.js` prüft Rechnung, Regeln und die Zahlen in den Fragen ohne Browser. `window.RFF` dient automatischen Prüfungen.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Flugplatz, Wache und Löschfahrzeuge sind erfunden. Kategorien, Eingreifzeit und Regeln zu Bewegungen und Fracht nach EASA ADR.OPS.B.010 (AMC und GM), Mengen nach der Tabelle von ICAO Annex 14, Planungswerte nach ICAO Annex 6 (gelesen in CAAS AC 121-2-8), Handzeichen nach IFALPA, Bremsbrände nach SKYbrary. Lehrwerte sind: Wachstum des Feuers, Ausbreitung des Schaums, Zeit bis zum Ausrücken, Fahrleistung, Bremstemperaturen und die Breite der Sektoren. Nebel ist dünner gezeichnet als in Wirklichkeit. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Warnsysteme (Warning Systems)
+
+`warnsysteme/` (Seitentitel «Warning Systems», auf Englisch) zeigt für das Fach 022 Instrumentation, wie ein Verkehrsflugzeug warnt: Lichter, Töne, Stimmen und Meldungen im Cockpit der A321neo, und welche Warnung zuerst kommt (Dejan, 22.12.2026). Reiter Lessons · Situations · Take‑off · Priority · Phases. TCAS, die Bildschirme selbst und die Steuergesetze stehen in `tcas/`, `cockpit-systeme/` und `fly-by-wire/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/warnsysteme](https://djsunji.github.io/3dshizzl/warnsysteme/)
+
+- Reiter Situations: Overspeed, Stall im Alternate law und im Normal law, Fahrwerk nicht ausgefahren, Höhenwarnung, Triebwerkbrand, Kabinenhöhe, Hydraulik und Generator als laufende Flüge. Tasten MASTER WARN, MASTER CAUT, CLR, RCL, STS und EMER CANC im Bild oder direkt im Cockpit. Dazu ein Prüfstand mit Flapper switch, Stick shaker und Stick pusher
+- Reiter Take‑off: Klappen, Speed brake, Trimmung und Parkbremse falsch stellen, mit T.O CONFIG prüfen oder Startschub setzen, auch mit totem Warnsystem wie in Madrid 2008
+- Reiter Priority: mehrere Warnungen zugleich einschalten, zu hören ist immer nur die wichtigste
+- Reiter Phases: ein ganzer Flug mit den zehn Flugphasen des Warnrechners. Störung und Phase wählen und sehen, ob die Meldung gleich kommt oder zurückgehalten wird
+- 24 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage. Die Töne sind zu Beginn aus und lassen sich mit dem Lautsprecher einschalten
+
+### Bauen
+
+Die Quellen liegen in `warnsysteme/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Flugmechanik, Warnlogik, Reihenfolge, Flugphasen, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` und `25-welt.js` Licht, Himmel, Boden, Wolken; `30-flugzeug.js` A321neo mit Cockpit, Lampen, Tasten und Signalwegen; `35-pruefstand.js`; `40-anzeigen.js` Bildschirme und Töne; `50-ablauf.js` Abläufe; `55-phasen.js` Flugphasen; `60-lektionen.js`; `70-start.js` Ansichten, Bedienung).
+
+```sh
+node warnsysteme/src/build.js
+node warnsysteme/src/pruefen.js
+```
+
+`build.js` fügt alles zu `warnsysteme/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/` und die A321neo aus `a321neo/`. Für automatische Prüfungen gibt es `window.WARN`: `window.__stop = true` hält die Schleife an, `WARN.frame(now, dt)` zeichnet ein Bild, `WARN.step(s)` rechnet weiter.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Alarmstufen nach FAA AC 25.1322-1, Stall- und Startwarnung nach 14 CFR 25.207 und 25.703, Overspeed, Vorrang und Flugphasen nach Airbus «Safety First» und A320-Unterlagen. Lehrwerte sind: Warnwinkel, Fluggeschwindigkeiten beim Überziehen, erlaubter Trimmbereich, Höhenwarnung 750 ft vor der gewählten Höhe, die Reihenfolge unterhalb von TCAS, die Sperren einzelner Meldungen und der gekürzte Wortlaut der Checklisten. Die Töne sind nachgebildet, keine Originalaufnahmen.
 
 ## Local Winds & Turbulence
 
