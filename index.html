@@ -7,123 +7,117 @@
 <meta name="description" content="Interactive 3D models with step-by-step lessons for the EASA ATPL theory exams.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<!-- Startseite (Übersicht mit Auswahl), Dejan 15.12.2026. Farben wie gemeinsam/rahmen.css («Classic» hell, «Classic Nacht» dunkel).
-     Neue Seite: Eintrag in M unten ergänzen und ein Vorschaubild start/<ordner>.webp (720 × 450) ablegen. -->
+<!-- Startseite. Seit 22.12.2026 nach Fach und Thema geordnet: Übersicht der Fächer → Fach mit Themen → Modell.
+     Farben wie gemeinsam/rahmen.css («Classic» hell, «Classic Nacht» dunkel).
+     Neue Seite: Eintrag in M, Ordner in G (Thema) oder A (Flugzeug) ergänzen, Vorschaubild start/<ordner>.webp (720 × 450) ablegen,
+     dann `node gemeinsam/uebersicht.js` (prüft alles und schreibt die Liste in README.md neu). -->
 <style>
-:root{color-scheme:light;--bg:#F3F7FC;--surface:#FFFFFF;--border:#DCE5F0;--text:#0E1B2C;--muted:#5A6B80;--primary:#1D5FD1;--ptext:#FFFFFF;--accent:#E3ECFA;--good:#117D4A;--atpl:#0b2350;--ready:#1e8ff0;--shadow:0 1px 2px rgba(20,50,100,.06),0 8px 24px rgba(20,50,100,.08);--shadow-h:0 2px 4px rgba(20,50,100,.08),0 16px 40px rgba(20,50,100,.16);--hero1:#0b2350;--hero2:#1D5FD1;--font:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#091327;--surface:#111D35;--border:#22355A;--text:#EAF1FB;--muted:#8FA0BC;--primary:#76A6FF;--ptext:#08122A;--accent:#16284A;--good:#3DDC97;--atpl:#FFFFFF;--ready:#3ea2ff;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);--shadow-h:0 2px 4px rgba(0,0,0,.35),0 16px 40px rgba(0,0,0,.5);--hero1:#0d1f44;--hero2:#163f8f}}
+:root{color-scheme:light;--bg:#F3F7FC;--surface:#FFFFFF;--border:#DCE5F0;--text:#0E1B2C;--muted:#5A6B80;--primary:#1D5FD1;--ptext:#FFFFFF;--accent:#E3ECFA;--good:#117D4A;--atpl:#0b2350;--ready:#1e8ff0;--font:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#091327;--surface:#111D35;--border:#22355A;--text:#EAF1FB;--muted:#8FA0BC;--primary:#76A6FF;--ptext:#08122A;--accent:#16284A;--good:#3DDC97;--atpl:#FFFFFF;--ready:#3ea2ff}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
-a{color:inherit}
-.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
-header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
-header.top .wrap{display:flex;align-items:center;gap:14px;height:56px}
-.brand{font:800 16px/1 var(--font);letter-spacing:-.01em;color:var(--atpl);text-decoration:none;white-space:nowrap}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left))}
+/* Kopfzeile mit Suche, bleibt oben */
+header.top{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
+header.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.brand{font:800 17px/1 var(--font);letter-spacing:-.01em;color:var(--atpl);white-space:nowrap;padding:12px 0}
 .brand b{color:var(--ready)}
-.sep{width:1px;height:26px;background:var(--border)}
-.top h2{margin:0;font:600 14px/1.2 var(--font);color:var(--muted);white-space:nowrap}
-.hero{background:linear-gradient(120deg,var(--hero1),var(--hero2));color:#fff;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 120% at 85% 10%,rgba(255,255,255,.16),transparent 60%);pointer-events:none}
-.hero .wrap{position:relative;z-index:1;padding-top:44px;padding-bottom:40px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end}
-.hero h1{margin:0 0 10px;font:800 clamp(28px,4.2vw,44px)/1.08 var(--font);letter-spacing:-.025em}
-.hero p{margin:0;max-width:620px;font-size:16px;line-height:1.55;color:rgba(255,255,255,.82)}
-.stats{display:flex;gap:10px}
-.stats div{padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);min-width:96px}
-.stats b{display:block;font:800 24px/1.1 var(--font);font-variant-numeric:tabular-nums}
-.stats span{font-size:12px;color:rgba(255,255,255,.75)}
-.bar{position:sticky;top:56px;z-index:9;background:var(--bg);padding:16px 0 12px;border-bottom:1px solid transparent;transition:border-color .2s}
-.bar.stuck{border-bottom-color:var(--border)}
-.row1{display:flex;gap:12px;align-items:center}
-.search{flex:1;position:relative;max-width:420px}
-.search svg{position:absolute;left:13px;top:50%;width:18px;height:18px;transform:translateY(-50%);stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round}
-.search input{width:100%;height:42px;padding:0 14px 0 40px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:500 15px var(--font);outline:none}
+.search{position:relative;flex:1;max-width:460px;margin-left:auto}
+.search svg{position:absolute;left:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none}
+.search input{width:100%;height:42px;padding:0 12px 0 38px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:500 16px var(--font);outline:none;-webkit-appearance:none;appearance:none}
 .search input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
-.count{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent)}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:600 13px/1 var(--font);cursor:pointer;white-space:nowrap}
-.chip:hover{border-color:var(--primary)}
-.chip i{font-style:normal;color:var(--muted);font-weight:600}
-.chip .n{font-size:11px;padding:2px 6px;border-radius:999px;background:var(--bg);color:var(--muted)}
-.chip[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--ptext)}
-.chip[aria-pressed=true] i{color:inherit;opacity:.8}
-.chip[aria-pressed=true] .n{background:rgba(255,255,255,.22);color:inherit}
-h3.sec{margin:28px 0 14px;font:700 12px/1.3 var(--font);text-transform:uppercase;letter-spacing:.7px;color:var(--muted)}
-.cont{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-.ci{min-width:0;display:flex;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--surface);border:1px solid var(--border);text-decoration:none;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
-.ci:hover{transform:translateY(-2px);box-shadow:var(--shadow-h)}
-.ci img{width:88px;height:55px;border-radius:10px;object-fit:cover;flex:none;background:var(--accent)}
-.ci b{display:block;font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ci span{font-size:12px;color:var(--muted)}
-.ci .tx{min-width:0;flex:1}
-.prog{height:5px;border-radius:3px;background:var(--border);overflow:hidden;margin-top:6px}
-.prog i{display:block;height:100%;background:var(--primary);border-radius:3px}
-.prog.done i{background:var(--good)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px;padding-bottom:56px}
-.card{display:flex;flex-direction:column;border-radius:20px;background:var(--surface);border:1px solid var(--border);overflow:hidden;text-decoration:none;box-shadow:var(--shadow);transition:transform .18s cubic-bezier(.2,.7,.3,1),box-shadow .18s}
-.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-h)}
-.card:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-.pic{position:relative;aspect-ratio:16/10;background:var(--accent);overflow:hidden}
-.pic img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.2,.7,.3,1)}
-.card:hover .pic img{transform:scale(1.045)}
-.badge{position:absolute;left:10px;top:10px;padding:4px 9px;border-radius:999px;background:rgba(9,19,39,.72);color:#fff;font:600 11px/1.3 var(--font);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.badge.ok{background:rgba(17,125,74,.9)}
-.body{padding:14px 16px 16px;display:flex;flex-direction:column;flex:1}
-.subj{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
-.subj span.code{font-variant-numeric:tabular-nums}
-.subj .names{background:none;color:var(--muted);padding:2px 2px;font-weight:500;white-space:normal;flex:1 1 100%;font-size:11.5px;line-height:1.35}
-.subj span{padding:2px 8px;border-radius:999px;background:var(--accent);color:var(--primary);font:600 11px/1.6 var(--font);white-space:nowrap}
-.card h4{margin:0 0 6px;font:700 17px/1.25 var(--font);letter-spacing:-.15px}
-.card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.foot{margin-top:auto;padding-top:14px;display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)}
-.foot .prog{flex:1;margin:0}
-.foot .go{margin-left:auto;color:var(--primary);font-weight:700;white-space:nowrap}
-.empty{padding:48px 0;text-align:center;color:var(--muted)}
-.empty button{margin-top:10px;height:38px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:600 14px var(--font);cursor:pointer}
-footer{border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;padding:22px 0 36px}
-footer a{color:var(--primary)}
+main.wrap{padding-top:32px;padding-bottom:56px;min-height:70vh}
+img{height:auto}
+h1{margin:0 0 6px;font:800 30px/1.15 var(--font);letter-spacing:-.025em;text-wrap:balance}
+.lead{margin:0;color:var(--muted);max-width:60ch}
+h2{margin:36px 0 14px;font:700 19px/1.3 var(--font);letter-spacing:-.01em}
+h2 small{font:500 14px var(--font);color:var(--muted);margin-left:6px;letter-spacing:0}
+/* Angefangene Lektionen */
+.cont{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:0 -24px;padding:0 24px 2px;scroll-padding:0 24px;scroll-snap-type:x proximity}
+.cont::-webkit-scrollbar{display:none}
+.cont .item{flex:0 0 min(320px,84%);scroll-snap-align:start}
+/* Kacheln: Fächer und Flugzeugarten */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;border-radius:16px;background:var(--surface);border:1px solid var(--border);overflow:hidden}
+.tile img{width:100%;aspect-ratio:2/1;object-fit:cover;display:block;background:var(--accent)}
+.tile div{padding:11px 14px 13px;display:flex;flex-direction:column;flex:1}
+.tile b{font-weight:700;line-height:1.3}
+.tile b i{font-style:normal;color:var(--primary);font-variant-numeric:tabular-nums;margin-right:3px}
+.tile span{padding-top:3px;font-size:13px;color:var(--muted)}
+.all{display:inline-flex;align-items:center;height:44px;padding:0 18px;margin-top:24px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-weight:600;color:var(--primary)}
+/* Fachseite: links die Fächer (nur breit), rechts die Themen */
+.cols{display:block}
+.side{display:none}
+.back{display:flex;width:max-content;align-items:center;min-height:44px;margin:-14px 0 0;color:var(--primary);font-weight:600}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.jump a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font:600 13.5px/1.2 var(--font)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.item{display:flex;flex-direction:column;min-width:0;border-radius:16px;background:var(--surface);border:1px solid var(--border);overflow:hidden}
+.item img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--accent)}
+.tx{padding:12px 14px 14px;display:flex;flex-direction:column;flex:1;min-width:0}
+.tx b{font-weight:700;line-height:1.3;letter-spacing:-.005em}
+.tx p{margin:5px 0 0;color:var(--muted);font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{margin-top:auto;padding-top:8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meta.ok{color:var(--good);font-weight:600}
+.prog{height:4px;border-radius:2px;background:var(--border);overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--primary)}
+.cont .item{flex-direction:row;align-items:center}
+.cont .item img{width:92px;height:72px;aspect-ratio:auto;flex:none}
+.cont .item p{display:none}
+.cont .tx{padding:8px 12px}
+.cont .tx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont .meta{padding-top:2px}
+@media (hover:hover){.item,.tile{transition:border-color .15s}.item:hover,.tile:hover,.jump a:hover,.all:hover{border-color:var(--primary)}}
+.empty{padding:56px 0;text-align:center;color:var(--muted)}
+.empty button{margin-top:12px;height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:600 15px var(--font);cursor:pointer}
+footer{border-top:1px solid var(--border);color:var(--muted);font-size:13px;padding:22px 0 calc(32px + env(safe-area-inset-bottom))}
 mark{background:color-mix(in srgb,var(--ready) 28%,transparent);color:inherit;border-radius:3px}
-@media (max-width:760px){
-  .wrap{padding:0 16px}
-  .hero .wrap{grid-template-columns:1fr;padding-top:28px;padding-bottom:26px;gap:18px}
-  .hero p{font-size:15px}
-  .stats div{flex:1;min-width:0;padding:10px 12px}
-  .stats b{font-size:20px}
-  .top h2{display:none}.sep{display:none}
-  .search{max-width:none}
-  .count{display:none}
-  .grid{gap:14px;grid-template-columns:1fr}
-  .cont{grid-template-columns:1fr}
+@media (min-width:1000px){
+  .cols.sub{display:grid;grid-template-columns:232px minmax(0,1fr);gap:36px;align-items:start}
+  .sub .side{display:block;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto;font-size:14px}
+  .side a{display:flex;gap:8px;padding:7px 10px;border-radius:10px;line-height:1.35}
+  .side a i{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+  .side a:hover{background:var(--accent)}
+  .side a[aria-current]{background:var(--accent);color:var(--primary);font-weight:700}
+  .side a[aria-current] i{color:inherit}
+  .side hr{border:0;border-top:1px solid var(--border);margin:10px}
+  .sub .back{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:700px){
+  .wrap{padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+  header.top .wrap{gap:14px;height:58px}
+  main.wrap{padding-top:22px}
+  h1{font-size:25px}
+  h2{margin:28px 0 12px;font-size:18px}
+  .cont{margin:0 -16px;padding:0 16px 2px;scroll-padding:0 16px}
+  .tiles{grid-template-columns:1fr 1fr;gap:10px}
+  .tile img{aspect-ratio:2.3/1}
+  .tile div{padding:9px 12px 11px}
+  .tile b{font-size:14.5px}
+  /* Modelle als Zeilen: Bild links, Titel rechts */
+  .list{grid-template-columns:minmax(0,1fr);gap:10px}
+  .item{flex-direction:row;align-items:center}
+  .list .item img{width:112px;height:auto;min-height:84px;aspect-ratio:auto;flex:none;align-self:stretch}
+  .list .tx{padding:10px 14px}
+  .list .tx p{display:none}
+  .meta{padding-top:3px;margin-top:0}
+}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="./">ATPL<b>Ready</b></a><span class="sep"></span><h2>3D Models</h2></div></header>
-<section class="hero"><div class="wrap">
-  <div><h1>Learn the ATPL theory in 3D</h1>
-  <p>Interactive models you can turn, cut open and run, with step-by-step lessons, exam tips and questions for the EASA exams. Pick a subject or search for a topic.</p></div>
-  <div class="stats" id="stats"></div>
-</div></section>
-<main class="wrap">
-  <div class="bar" id="bar">
-    <div class="row1">
-      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search models and topics, e.g. hypoxia, VOR, CG" autocomplete="off" aria-label="Search"></label>
-      <span class="count" id="count"></span>
-    </div>
-    <div class="chips" id="chips" role="toolbar" aria-label="Filter by subject"></div>
-  </div>
-  <section id="contWrap" hidden><h3 class="sec">Continue where you left off</h3><div class="cont" id="cont"></div></section>
-  <h3 class="sec" id="gridTitle">All models</h3>
-  <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" hidden>No model matches your search.<br><button type="button" id="reset">Show all models</button></div>
-</main>
+<header class="top"><div class="wrap"><a class="brand" href="./">ATPL<b>Ready</b></a>
+  <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search models" autocomplete="off" enterkeyhint="search" aria-label="Search models and topics"></label>
+</div></header>
+<main class="wrap"><div class="cols" id="cols"><nav class="side" id="side" aria-label="Subjects"></nav><div id="view"></div></div></main>
 <footer><div class="wrap">Teaching models for the ATPL theory, built from public sources. Not official material of the manufacturers. Progress is saved in this browser only.</div></footer>
 <script>
 // Fächer der EASA-Prüfung
 var S = { '010': 'Air Law', '021': 'Airframe & Systems', '022': 'Instrumentation', '031': 'Mass & Balance', '032': 'Performance', '033': 'Flight Planning', '034': 'Performance (Helicopters)', '040': 'Human Performance', '050': 'Meteorology', '061': 'General Navigation', '062': 'Radio Navigation', '070': 'Operational Procedures', '081': 'Principles of Flight', '082': 'Principles of Flight (H)', '090': 'Communications' };
-// id = Ordner (und Schlüssel ar-lessons:<id>), n = Anzahl Lektionen, s = Fächer, k = Suchwörter
+// ac: 1 = Flugzeugseite. id = Ordner (und Schlüssel ar-lessons:<id>), n = Anzahl Lektionen, s = Fächer, k = Suchwörter
 var M = [
   { id: 'leap-1a', t: 'How a Turbofan Engine Works', d: 'What happens to the air from intake to exhaust in the CFM LEAP-1A of the A320neo: fan, compressors, combustor, turbines, start and reverse thrust.', s: ['021'], n: 11, k: 'engine jet turbofan leap cfm compressor turbine egt n1 n2 bypass reverser' },
   { id: 'pw1900g', t: 'The Geared Turbofan', d: 'Pratt & Whitney PW1900G of the E195-E2: a gearbox lets the fan turn slowly and the low-pressure spool fast · bypass ratio about 12 : 1 · the journey of an air parcel from intake to exhaust.', s: ['021'], n: 12, k: 'engine geared turbofan gtf pw1900g pratt whitney gearbox bypass fan' },
@@ -139,7 +133,7 @@ var M = [
   { id: 'propeller', t: 'How a Propeller Works', d: 'Blade angle, helix angle and twist · constant-speed governor · feather, beta and reverse on the turboprop · torque, slipstream, P-factor and precession.', s: ['021', '081'], n: 22, k: 'prop turboprop governor feather beta pitch' },
   { id: 'cessna-172', t: 'Piston Engine & Light Aircraft Systems', d: 'Every system of the Cessna 172 Skyhawk and a Lycoming flat-four you can run, slow down and cut open.', s: ['021', '022'], n: 21, k: 'cessna piston carburettor carb icing magneto mixture lycoming four stroke' },
   { id: 'piper-seneca', t: 'Piper Seneca V', d: 'Light twin with two turbocharged, counter-rotating engines: start both, fly, fail and feather an engine \u00b7 VMCA, best climb on one engine, crossfeed, emergency gear, de-ice boots and the cut-open engine.', s: ['021', '022', '032', '081'], n: 21, ac: 1, k: 'piper pa-34 pa34 seneca light twin multi engine piston turbocharger wastegate constant speed propeller feather unfeather critical engine vmca vyse zero sideslip crossfeed gear deice boots aircraft model' },
-  { id: 'h125', t: 'Turbine Helicopter: Airbus H125', d: 'One Arriel 2D, three blades on a Starflex head: start it, hover, fly and autorotate · swashplate and phase lag · ground effect, torque and dissymmetry of lift · engine cut open, gearboxes, hydraulics and cockpit.', s: ['021', '082'], n: 15, k: 'helicopter helikopter airbus h125 as350 ecureuil astar squirrel arriel turboshaft free turbine starflex rotor swashplate tail rotor autorotation ground effect retreating blade stall fli vemd' },
+  { id: 'h125', t: 'Turbine Helicopter: Airbus H125', d: 'One Arriel 2D, three blades on a Starflex head: start it, hover, fly and autorotate · swashplate and phase lag · ground effect, torque and dissymmetry of lift · engine cut open, gearboxes, hydraulics and cockpit.', s: ['021', '082'], n: 15, ac: 1, k: 'helicopter helikopter airbus h125 as350 ecureuil astar squirrel arriel turboshaft free turbine starflex rotor swashplate tail rotor autorotation ground effect retreating blade stall fli vemd' },
   { id: 'e195-e2', t: 'Principles of Flight & Aircraft Systems', d: 'Lift, drag, stall, stability and high-speed flight on the Embraer E195-E2.', s: ['021', '022', '081'], n: 13, k: 'embraer e195 lift drag stall flaps slats' },
   { id: 'hydraulik', t: 'Hydraulic Components', d: 'Pumps, reservoir, accumulators, nine valves, jacks and a servo control cut open, with pressure as colour and flow as arrows. All of them work together in one circuit, faults included.', s: ['021'], n: 30, k: 'hydraulics hydraulik pascal pump swash plate compensator gear pump cut-out valve reservoir standpipe cavitation accumulator nitrogen precharge check valve relief valve selector shuttle priority valve hydraulic fuse filter bypass restrictor actuator jack servo skydrol o-ring seal case drain shear neck' },
   { id: 'elektrik', t: 'Electrical Basics', d: 'Generator, motor, transformer and rectifier cut open: circuit and breaker, commutator, regulator, brushless 115 V / 400 Hz generator, induction motor, TRU and inverter, with the current as moving arrows.', s: ['021'], n: 28, k: 'electricity electric strom elektrik ohm volt ampere battery circuit breaker generator alternator commutator slip rings gcu induction motor slip transformer diode rectifier tru inverter three phase kva power factor' },
@@ -167,6 +161,7 @@ var M = [
   { id: 'laerm', t: 'Noise Abatement: NADP 1 & 2 and Continuous Descent', d: 'A noise carpet over six villages · NADP 1 and NADP 2 side by side, or with your own heights · preferential runways and routes · continuous descent against a stepped approach · low power, low drag · Annex 16 certification points.', s: ['070'], n: 15, k: 'noise abatement nadp 1 2 departure procedure close-in distant thrust reduction 800 ft 3000 ft v2 preferential runway route cda cdo continuous descent low drag low power annex 16 certification decibel db reverse thrust' },
   { id: 'flugprofil', t: 'Flight Profile: Climb, Cruise & Descent', d: 'Zurich to Lisbon in an A321neo: phases, levels, speeds, fuel and mass along the whole flight.', s: ['033', '032'], n: 10, k: 'climb cruise descent fuel flight plan zurich lisbon toc tod' },
   { id: 'flugplan', t: 'Flight Plan, NOTAM & Slots', d: 'One flight from Zurich to Lisbon: the ICAO flight plan item by item and find the mistake · NOTAM as cylinders on the map, which ones matter · a full sector, CTOT and the slot window · the day from filing to closing the plan.', s: ['033', '010', '070'], n: 21, k: 'flight plan fpl icao form item 10 15 18 19 ifps ack rej dla chg cnl notam q line snowtam ashtam pib aip airac atfm slot ctot eobt tobt tsat a-cdm sam srm rea regulation network manager eurocontrol' },
+  { id: 'treibstoffplanung', t: 'Fuel Planning', d: 'A glass tank with a layer for every purpose: taxi, trip, contingency, alternate, final reserve · 5 %, 3 % with the fuel ERA circle, decision point · fuel checks, holding time, divert or commit · MINIMUM FUEL and MAYDAY FUEL · Easter Island without an alternate and the point of no return.', s: ['033', '070'], n: 22, k: 'fuel planning fuel policy fuel scheme block fuel taxi trip contingency destination alternate final reserve additional extra discretionary fuel era 3 % 5 % 20 minutes statistical reduced contingency decision point rcf holding diversion minimum fuel mayday fuel isolated aerodrome point of no return pnr cat.op.mpa.181 185 a321neo 787' },
   { id: 'driftdown', t: 'Driftdown & Cruise Performance', d: 'An A321neo loses an engine over the Alps · gross and net flight path · 2,000 ft over the terrain · escape routes and the decision point · drag and power curves, Vx, Vy, maximum range and endurance.', s: ['032'], n: 14, k: 'driftdown green dot net flight path oei ceiling escape route decision point drag curve vmd vmp vx vy mrc lrc range endurance' },
   { id: 'hoehenmesser', t: 'Altimeter Setting: QNH, QFE & Standard', d: 'QFE, QNH and 1013.25 hPa at Zürich · transition altitude, level and layer · from high to low and from hot to cold over the Alps · cold-temperature correction.', s: ['010', '050', '022'], n: 16, k: 'altimeter setting qnh qfe qff standard 1013 pressure altitude flight level transition altitude transition level transition layer temperature error cold correction high to low' },
   { id: 'edto', t: 'EDTO, Critical Point & Point of No Return', d: 'Zurich to New York in a 777-300ER · en-route alternates and the 60-minute rule · equal time point with wind · PNR · critical fuel.', s: ['033', '061'], n: 17, k: 'etops edto critical point etp pnr point of no return' },
@@ -191,6 +186,7 @@ var M = [
   { id: 'informationsverarbeitung', t: 'Human Information Processing', d: 'A glass head from signal to action · six cockpit experiments with you as the test person: reaction time, digits in working memory, busy frequency, two tasks at once, counting alerts, finding the change · perception and illusions · skill, rule, knowledge · learning and motivation.', s: ['040'], n: 22, k: 'attention vigilance hypovigilance selective divided perception bottom-up top-down illusion sensory memory iconic echoic working memory short-term long-term semantic episodic procedural chunking reaction time hick law cocktail party inattentional change blindness rasmussen skill rule knowledge learning conditioning motor programme motivation maslow stress' },
   { id: 'compass-swing', t: 'Compass Swing & Magnetism', d: 'Why a compass in an aircraft points wrong · hard iron, soft iron and current among 315 small needles · P and Q, coefficients A, B and C · a Cessna 172 turns on the compass rose, the screws take the error out · survey of the compass base · correction card · flux valve cut open.', s: ['061', '022'], n: 24, k: 'compass swing magnetism deviation hard iron soft iron coefficient a b c p q r compensation corrector magnets correction card for steer landing compass compass base rose flux valve remote indicating compass direct reading lubber line quadrantal semicircular dip latitude lightning strike kompass deviation kompensieren drehscheibe magnetismus' },
   { id: 'polar-grid', t: 'Polar & Grid Navigation', d: 'Why the compass fails near the magnetic pole · true track jumps by 180°, grid track stays · polar stereographic chart, convergence and grivation in north and south · an A350-900 over the North Pole, a 787-9 past Antarctica, a 737-200 steering by gyro · Sun bearing at the pole.', s: ['061'], n: 18, k: 'polar grid navigation north pole south pole antarctica arctic greenwich datum meridian grid north true north magnetic north convergence convergency grivation isogriv isogonal variation dip horizontal component compass unreliable polar stereographic gyro drift earth rate transport wander astrocompass sun bearing area of magnetic unreliability northern domestic airspace true reference gitternavigation polarnavigation' },
+  { id: 'zeit', t: 'Time, Sunrise & Twilight', d: 'UTC, LMT, zones and the date line on the turning Earth · seasons, sidereal day and equation of time · sunrise, sunset and civil twilight on a globe, in a glass sky dome and beside a Cessna 172 · Concorde sees the Sun rise in the west, a 787-9 lands before it left.', s: ['061'], n: 26, k: 'time utc gmt lmt local mean time standard time zone summer time daylight saving date line sunrise sunset twilight civil nautical astronomical night sera equation of time sidereal day solar day seasons declination perihelion aphelion solstice equinox midnight sun polar night almanac arc to time concorde a350 787 cessna 172 globe zeit zeitzone datumsgrenze ortszeit sonnenaufgang sonnenuntergang dämmerung jahreszeiten' },
   { id: 'luftrecht', t: 'ICAO & International Air Law', d: 'Who owns the sky? Coloured airspace walls on the globe, three flights across the borders · territory, 12 NM and the high seas · scheduled or not, State aircraft, interception · Assembly, Council and how a standard is born · all 19 Annexes at one airport · Tokyo, The Hague, Montréal, Rome · liability in coins.', s: ['010'], n: 23, k: 'icao chicago convention 1944 sovereignty airspace territory territorial waters 12 nm high seas annex annexes sarps standard recommended practice difference article 38 council assembly air navigation commission pans supps transit agreement freedoms cabotage scheduled non-scheduled state aircraft article 3 bis interception easa eurocontrol ecac iata tokyo hague montreal beijing convention jurisdiction commander powers warsaw liability sdr baggage delay cargo ec 261 compensation rome third parties registration nationality marks' },
   { id: 'strahlung', t: 'Cosmic Radiation', d: 'The Earth’s magnetic shield and particle tracks · dose map by flight level, latitude and solar cycle · particle showers down to the ground · the dose of a Boeing 777-9 flight and of a year, 1, 6 and 20 mSv · solar storm: descend or turn south.', s: ['040', '070'], n: 20, k: 'cosmic radiation galactic solar flare proton neutron muon dose sievert millisievert microsievert 49000 ft 49,000 ft magnetic latitude equator pole cut-off rigidity solar cycle maximum minimum forbush cme space weather advisory mod sev euratom aircrew exposure pregnancy limit strahlung' },
   { id: 'blitzschlag', t: 'Lightning & Static', d: 'A strike on an A321neo in slow motion: leaders, swept stroke, entry and exit · lightning zones, copper mesh, bonding straps, fuel tank skin · P-static, static dischargers and St. Elmo’s fire · inspection after a strike and bonding for refuelling.', s: ['050', '021'], n: 24, k: 'lightning strike static electricity thunderstorm cumulonimbus freezing level leader return stroke swept stroke hang-on zone 1a 1b 2a 3 faraday cage composite copper mesh bonding strap static discharger wick p-static precipitation static corona adf noise st elmo fire compass fuel tank elkton refuelling grounding inspection hf radio blitz blitzschlag statik' },
@@ -237,12 +233,15 @@ var M = [
   { id: 'geschaeftsmodelle', t: 'Airline Business Models: Networks, Turnarounds & Freedoms', d: 'Hub and spoke with waves · point to point · low cost, full service, leisure, regional and cargo · the 30-minute turnaround · alliances, leases and codeshare · the nine freedoms of the air.', s: ['010', '070', '033'], n: 20, k: 'airline business model hub spoke point to point low cost lcc full service network carrier charter leisure regional cargo integrator alliance codeshare wet lease dry lease acmi turnaround cost index tankering freedoms of the air cabotage chicago convention' },
   { id: 'verfahren', t: 'Instrument Procedures: Holding, SID, STAR & Approach', d: 'Hold entries, departure gradients, arrival restrictions and approach segments with obstacle clearance in Zurich.', s: ['010', '033', '062'], n: 17, k: 'holding hold entry sid star approach procedure obstacle clearance' },
   { id: 'mindesthoehen', t: 'Minimum Altitudes & Route Charts', d: 'MEA, MOCA, MORA and MSA as coloured surfaces over the real Alps · VOR reception behind the mountains and the change-over point · crossing altitudes · pressure, cold and wind errors of the altimeter · lowest usable flight level · a route chart that explains every symbol.', s: ['033', '061'], n: 23, k: 'minimum altitude mea moca mora grid mora route mora msa ama mca mra maa enroute en-route chart airway jeppesen change-over point cop vor reception line of sight reporting point fir boundary lowest usable flight level semicircular cold temperature correction terrain clearance direct alps' },
+  { id: 'sinkflug', t: 'Descent & Glide Path Planning', d: 'Where to start down in an A321neo over the real Alps: 3 × rule, miles for slowing down, wind, weight and speed · rate of descent from the groundspeed · too high, too low, short cuts and altitude windows · fly the descent yourself and compare it with the ideal path.', s: ['033', '061'], n: 23, k: 'descent planning top of descent tod glide path 3 degree rule 3 times rule 300 ft per nm 1 in 60 rate of descent vertical speed gradient groundspeed tailwind headwind idle descent econ cost index mach cas crossover altitude speedbrakes energy management continuous descent cda cdo vnav fms altitude constraint at or below at or above false glide slope stabilised approach unstable go-around engine anti-ice mass a321neo zurich alps' },
   { id: 'circling', t: 'Circling & Visual Approach', d: 'An A321neo flies the ILS, breaks off and circles to the other runway between mountains · protected area by category, MOC and minima · runway in sight · go-around · visual approach · traffic circuit in a Cessna 172.', s: ['010'], n: 20, k: 'circling visual manoeuvring vpt prescribed track mda mdh moc category protected area go around missed approach visual approach traffic circuit pattern downwind base final' },
   { id: 'vorflug', t: 'Rules of the Air: Right of Way, Lights & Interception', d: 'Two aircraft on a collision course: head-on, converging, overtaking · balloon, sailplane, airship and tug · who lands first · navigation and anti-collision lights at night · an F/A-18C intercepts your A321neo, with all signals.', s: ['010'], n: 23, k: 'rules of the air right of way give way head on converging overtaking 70 degrees collision avoidance constant bearing sera 3210 annex 2 balloon sailplane glider airship towing navigation lights position lights anti collision beacon strobe red green white interception interceptor signals 121.5 7700 series f/a-18 hornet' },
+  { id: 'sicherheit', t: 'Unlawful Interference & Security', d: 'Landside, airside and the security restricted area · who gets through the flight deck door · four levels of disruptive passengers · code 7500 with and without contact to ATC, level offset 500 or 1000 ft · suspicious article and the least risk bomb location · isolated parking position.', s: ['010', '070'], n: 20, k: 'security annex 17 unlawful interference hijack hijacking 7500 squawk transponder bomb threat suspicious article least risk bomb location lrbl search check flight deck door flight crew compartment secure door disruptive unruly passenger inadmissible deportee in-flight security officer isolated parking position offset level sera 11005 entführung luftsicherheit bombendrohung verdächtiger gegenstand' },
   { id: 'parallelpisten', t: 'Parallel Runways', d: 'An A321neo and an A350-900 on two ILS side by side · independent, dependent and segregated operations, parallel departures · NOZ and no transgression zone in 3D · 1,000 ft or 3 NM · break-out · diagonal spacing · sit at the monitoring controller\'s screen.', s: ['010'], n: 20, k: 'parallel runways independent approaches dependent approaches segregated operations mixed mode simultaneous ils noz ntz normal operating zone no transgression zone breakout break-out paoas prm doc 9643 1035 m 915 m 760 m diagonal separation stagger near-parallel vectoring established missed approach divergence' },
   { id: 'flugplatz', t: 'Aerodrome Design: Obstacle Surfaces & Safety Areas', d: 'Reference code with real aircraft on the runway · strip, RESA, stopway, clearway and arresting bed · approach, transitional, horizontal, conical and take-off climb surfaces · obstacle free zone · place cranes, masts and buildings yourself.', s: ['010'], n: 21, k: 'aerodrome design annex 14 reference code strip graded resa emas stopway clearway obstacle limitation surface ols approach transitional inner horizontal conical take-off climb ofz obstacle free zone crane mast shielding lighting marking' },
   { id: 'sichtnavigation', t: 'VFR Navigation: Chart, Clock & Compass in a C172', d: 'A Cessna 172 from Lausanne to Langenthal over the real Switzerland with the real ICAO chart 1:500,000 · checkpoints and navigation log · 1 in 60, closing angle and three corrections · haze, gyro drift, aiming off, diversion, unsure of position · navigate yourself with an unknown wind.', s: ['061'], n: 23, k: 'vfr navigation visual pilotage map reading icao chart 1:500000 checkpoint waypoint 1 in 60 track error closing angle double track error fan lines ground speed eta diversion lost unsure of position circle of uncertainty aiming off line feature heading indicator drift semicircular tma bern lausanne langenthal switzerland cessna 172 dead reckoning' },
   { id: 'notlandung', t: 'Forced Landing: Engine Failure in a C172', d: 'The engine of a Cessna 172 stops over real Swiss terrain · best glide, wind and mass · what you can reach · choosing a field: size, slope, surface, wires · high key, low key and the aiming point · after take-off, turn back and ditching · take control yourself.', s: ['081', '070'], n: 25, k: 'forced landing engine failure glide best glide speed lift drag ratio 68 kias range wind mass field selection high key low key pattern aiming point one third sideslip flaps stretch the glide wires slope ploughed ditching mayday 7700 121.5 turn back impossible turn restart cessna 172 emergency off airport' },
+  { id: 'isa', t: 'Standard Atmosphere & Density Altitude', d: 'The standard atmosphere as a column of air from sea level to 82,000 ft, with a U-2, Concorde, an A321neo and a Cessna 172 at their altitudes · temperature, pressure and density · pressure and density altitude · a Cessna 172 takes off at Samedan on a hot day, next to itself at sea level.', s: ['050', '032'], n: 22, k: 'standard atmosphere isa icao temperature lapse rate tropopause stratosphere pressure density gas law pressure altitude density altitude qnh 1013 120 ft per degree 27 ft per hpa humidity hot and high samedan engadin cessna 172 take-off distance climb rate service ceiling absolute ceiling tas ias power curve' },
   { id: 'gebirgsflug', t: 'Mountain Flying: Over the Gotthard in a C172', d: 'A Cessna 172 over the Gotthard Pass on real terrain and aerial images · density altitude and climb · valley wind, lee and windward · height at the valley entrance and the 45° approach · the wrong valley and the reversal turn.', s: ['050', '032'], n: 19, k: 'mountain flying alps pass gotthard ambri density altitude valley wind anabatic katabatic lee downdraught venturi reversal turn canyon turn 180 cessna 172 climb gradient' },
   { id: 'luftraum', t: 'Airspace Structure & Classes', d: 'Zurich: control zone, terminal area and the classes C, D, E and G, built from the real airspace.', s: ['010', '090'], n: 15, k: 'airspace ctr tma class c d e g zurich' },
   { id: 'tcas', t: 'Collision Avoidance: TCAS & Terrain Warning', d: 'TCAS protected areas, traffic and resolution advisories · EGPWS look-ahead and the basic GPWS modes around Zurich.', s: ['022', '070'], n: 14, k: 'tcas ta ra egpws gpws taws terrain collision' },
@@ -267,62 +266,144 @@ var M = [
   { id: 'a350-900', t: 'Airbus A350-900', d: 'Teaching model of the A350 XWB: composite fuselage and wing, Trent XWB engines, 2H/2E hydraulics.', s: ['021'], ac: 1, k: 'airbus a350 xwb 900 trent xwb composite cfrp droop nose winglet wide body aircraft model' },
   { id: 'piper-arrow', t: 'Piper Arrow (PA-28R)', d: 'Light single with retractable gear and a constant-speed propeller: governor and blade angle, manifold pressure and RPM, hydraulic gear with emergency extension, a flat-four you can run and cut open, take-off and landing.', s: ['021', '022', '081'], n: 29, ac: 1, k: 'piper arrow pa-28 pa28 pa-28r cherokee piston constant speed propeller governor csu variable pitch manifold pressure retractable landing gear complex aircraft lycoming io-360 fuel injection stabilator' },
   { id: 'r44', t: 'Robinson R44 Raven II', d: 'Piston helicopter with a two-blade semi-rigid rotor: belt drive with clutch and freewheel, governor, hydraulics · hover and ground effect, retreating blade stall, autorotation, vortex ring state and low g.', s: ['021', '082'], n: 21, ac: 1, k: 'helicopter robinson r44 raven piston rotor teetering swashplate autorotation hover tail rotor mast bumping vortex ring' },
-  { id: 'da42', t: 'Diamond DA42', d: 'Light twin with two diesels: ECU, constant speed and feathering propellers, landing gear, fuel, electrics and ice protection \u00b7 fly on one engine, find the critical engine, VMCA and the blue line, and decide at VR.', s: ['021', '081', '034'], n: 21, ac: 1, k: 'diamond da42 twin star ng multi engine piston mep asymmetric flight critical engine vmca vyse blue line feathering accumulator diesel austro ae300 fadec ecu tks de-icing crossfeed aircraft model' },
+  { id: 'da42', t: 'Diamond DA42', d: 'Light twin with two diesels: ECU, constant speed and feathering propellers, landing gear, fuel, electrics and ice protection \u00b7 fly on one engine, find the critical engine, VMCA and the blue line, and decide at VR.', s: ['021', '081', '032'], n: 21, ac: 1, k: 'diamond da42 twin star ng multi engine piston mep asymmetric flight critical engine vmca vyse blue line feathering accumulator diesel austro ae300 fadec ecu tks de-icing crossfeed aircraft model' },
 ];
-function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function prog(m) { if (!m.n) return null; try { var r = JSON.parse(localStorage.getItem('ar-lessons:' + m.id) || 'null'); if (!r || !r.done) return null; var d = Object.keys(r.done).filter(function (k) { return r.done[k]; }).length; return d ? Math.min(d, m.n) : null; } catch (e) { return null; } }
-var cur = 'all', q = '';
+// Themen je Fach (erstes Fach in s): [Titel, 'ordner ordner …'] in der Reihenfolge der Anzeige.
+// Was hier fehlt, erscheint unter «More», geht also nie verloren.
+var G = {
+  '010': [['Rules & airspace', 'vorflug luftraum flugsicherung staffelung hoehenmesser'], ['Aerodromes', 'flugplatz piste rollen feuerwehr'], ['Approach procedures', 'verfahren circling parallelpisten'], ['Law, licences & airworthiness', 'luftrecht lizenzen lufttuechtigkeit geschaeftsmodelle'], ['Rescue, accidents & security', 'suche-rettung unfall sicherheit']],
+  '021': [['Engines & propellers', 'leap-1a triebwerksstart pw1900g ge9x jt8d pw150a propeller cessna-172 turbolader'], ['Aircraft systems', 'systeme-e195 hydraulik fahrwerk elektrik klimaanlage druckkabine treibstoff tueren'], ['Airframe & flight controls', 'struktur fly-by-wire e195-e2']],
+  '022': [['Instruments & sensors', 'instrumente sensoren'], ['Cockpit computers & warnings', 'cockpit-systeme bordrechner warnsysteme tcas']],
+  '031': [['Loading & balance', 'beladung fracht']],
+  '032': [['Take-off & landing', 'startstrecken startschub pistenzustand klasse-b'], ['En route', 'driftdown reichweite']],
+  '033': [['Plan & fuel', 'flugplan treibstoffplanung edto'], ['Route & profile', 'flugprofil sinkflug mindesthoehen']],
+  '034': [['Performance', 'helikopter-leistung']],
+  '040': [['Body & health', 'koerper orientierung muedigkeit gesundheit strahlung'], ['Mind & teamwork', 'informationsverarbeitung crm-tem']],
+  '050': [['Atmosphere', 'isa atmosphaere luftmassen niederschlag hoehenwind zirkulation'], ['Pressure systems & storms', 'wettersystem superzelle hurrikan monsun polartief'], ['Local winds', 'lokalwinde foehn bise mistral bora scirocco'], ['Weather hazards', 'vereisung blitzschlag nebel vulkanasche gebirgsflug'], ['Reports & images', 'metar satellitenbild']],
+  '061': [['Earth, time & charts', 'navigationsglobus zeit karten polar-grid'], ['Compass & dead reckoning', 'compass-swing winddreieck sichtnavigation']],
+  '062': [['Radio aids & radar', 'funk funknavigation radar adsb'], ['Satellite & inertial navigation', 'gnss pbn traegheitsnavigation']],
+  '070': [['Hazards & emergencies', 'wirbelschleppen vogelschlag gefahrgut notfall'], ['Operations', 'operator rvsm laerm']],
+  '081': [['Lift, drag & high speed', 'auftrieb grenzschicht hochauftrieb winglets hochgeschwindigkeit'], ['Control & manoeuvres', 'stabilitaet steuerung kurvenflug flugbereich seitenwind notlandung']],
+  '082': [['Rotor aerodynamics', 'rotorgrenzen']]
+};
+// Flugzeugseiten nach Art: [Adresse, Titel, 'ordner …']
+var A = [
+  ['airliners', 'Airliners', 'a321neo e195-e2 crj900 dash8-400 b737-200 a350-900 b787-9 b777-9 b747-8 a380 concorde'],
+  ['light', 'Light aircraft', 'cessna-172 piper-arrow piper-seneca da42'],
+  ['helicopters', 'Helicopters', 'r44 schweizer-300c h125 h145 a109 uh-60'],
+  ['military', 'Military & spy planes', 'fa-18c f-22 f-35b sr-71 u-2a']
+];
+// Name des Flugzeugs, wenn der Titel der Seite das Lernthema ist
+var AN = { 'cessna-172': 'Cessna 172 Skyhawk', 'e195-e2': 'Embraer E195-E2', h125: 'Airbus H125' };
+// Bild der Kachel in der Übersicht (sonst das erste Modell des Fachs)
+var P = { '010': 'flugplatz', '022': 'cockpit-systeme', '033': 'mindesthoehen', '040': 'koerper', '050': 'superzelle', '070': 'notfall', '090': 'luftraum', airliners: 'a350-900' };
+var B = {}; M.forEach(function (m) { B[m.id] = m; });
 var $ = function (id) { return document.getElementById(id); };
-// Zahlen oben
-var nL = M.reduce(function (a, m) { return a + (m.n || 0); }, 0), used = {};
-M.forEach(function (m) { m.s.forEach(function (c) { used[c] = (used[c] || 0) + 1; }); });
-$('stats').innerHTML = '<div><b>' + M.length + '</b><span>3D models</span></div><div><b>' + (Math.floor(nL / 10) * 10) + '+</b><span>lessons</span></div><div><b>' + Object.keys(used).length + '</b><span>exam subjects</span></div>';
-// Fächer als Auswahl
-var chips = '<button type="button" class="chip" data-f="all" aria-pressed="true">All <span class="n">' + M.length + '</span></button>';
-Object.keys(S).forEach(function (c) { if (used[c]) chips += '<button type="button" class="chip" data-f="' + c + '"><i>' + c + '</i> ' + S[c] + ' <span class="n">' + used[c] + '</span></button>'; });
-chips += '<button type="button" class="chip" data-f="ac">Aircraft models <span class="n">' + M.filter(function (m) { return m.ac; }).length + '</span></button>';
-$('chips').innerHTML = chips;
-function hl(t) { t = esc(t); if (!q) return t; var w = q.split(/\s+/).filter(Boolean).map(function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }); return w.length ? t.replace(new RegExp('(^|[^A-Za-z0-9äöüÄÖÜ])(' + w.join('|') + ')', 'gi'), '$1<mark>$2</mark>') : t; }
-function match(m) {
-  if (cur === 'ac' ? !m.ac : cur !== 'all' && m.s.indexOf(cur) < 0) return false;
-  if (!q) return true;
-  var hay = (m.t + ' ' + m.d + ' ' + m.k + ' ' + m.s.map(function (c) { return c + ' ' + S[c]; }).join(' ')).toLowerCase();
-  return q.toLowerCase().split(/\s+/).every(function (w) { return new RegExp('(^|[^a-z0-9äöü])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(hay); });
-}
-function card(m) {
+var q = '';
+function pick(ids) { return ids.split(' ').map(function (i) { return B[i]; }).filter(Boolean); }
+function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function rx(w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function words() { return q.toLowerCase().split(/\s+/).filter(Boolean); }
+function hl(t) { t = esc(t); return q ? t.replace(new RegExp('(^|[^A-Za-z0-9äöüÄÖÜ&])(' + words().map(function (w) { return rx(esc(w)); }).join('|') + ')', 'gi'), '$1<mark>$2</mark>') : t; }
+function count(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+// Fortschritt aus dem Browser (Rahmen.lessons speichert unter ar-lessons:<ordner>)
+function prog(m) { if (!m.n) return 0; try { var r = JSON.parse(localStorage.getItem('ar-lessons:' + m.id) || 'null'); if (!r || !r.done) return 0; return Math.min(Object.keys(r.done).filter(function (k) { return r.done[k]; }).length, m.n); } catch (e) { return 0; } }
+function item(m, name) {
   var p = prog(m), done = p && p >= m.n;
-  var badge = done ? '<span class="badge ok">✓ Completed</span>' : p ? '<span class="badge">' + p + ' of ' + m.n + ' done</span>' : '';
-  var foot = m.n ? (p ? '<div class="prog' + (done ? ' done' : '') + '"><i style="width:' + Math.round(100 * p / m.n) + '%"></i></div><span class="go">' + (done ? 'Review' : 'Continue') + ' →</span>' : '<span>' + m.n + ' lessons</span><span class="go">Start →</span>') : '<span>' + (m.ac ? 'Explore the aircraft' : 'Step-by-step lessons') + '</span><span class="go">Open →</span>';
-  return '<a class="card" href="' + m.id + '/"><div class="pic"><img src="start/' + m.id + '.webp" alt="" loading="lazy" width="720" height="450">' + badge + '</div><div class="body"><div class="subj">' +
-    m.s.map(function (c, i) { return '<span title="' + c + ' ' + esc(S[c]) + '">' + (m.s.length === 1 ? c + ' ' + esc(S[c]) : c) + '</span>'; }).join('') + (m.s.length > 1 ? '<span class="names">' + m.s.map(function (c) { return esc(S[c]); }).join(' · ') + '</span>' : '') + '</div><h4>' + hl(m.t) + '</h4><p>' + hl(m.d) + '</p><div class="foot">' + foot + '</div></div></a>';
+  return '<a class="item" href="' + m.id + '/"><img src="start/' + m.id + '.webp" alt="" loading="lazy" width="720" height="450"><div class="tx"><b>' + hl(name || m.t) + '</b><p>' + hl(m.d) + '</p>' +
+    '<div class="meta' + (done ? ' ok' : '') + '">' + (done ? '✓ Completed' : p ? p + ' of ' + m.n + ' lessons' : m.n ? count(m.n, 'lesson') : m.ac ? 'Aircraft model' : 'Step-by-step lessons') + '</div>' +
+    (p && !done ? '<div class="prog"><i style="width:' + Math.round(100 * p / m.n) + '%"></i></div>' : '') + '</div></a>';
+}
+function group(title, list, id, air) {
+  return list.length ? '<h2 id="' + id + '">' + esc(title) + ' <small>' + list.length + '</small></h2><div class="list">' + list.map(function (m) { return item(m, air && AN[m.id]); }).join('') + '</div>' : '';
+}
+// Themen eines Fachs: eigene Modelle nach G, dann die Flugzeuge, dann Modelle anderer Fächer
+function topics(c) {
+  var own = M.filter(function (m) { return m.s[0] === c && !m.ac; }), seen = {};
+  var out = (G[c] || []).map(function (g) { var l = pick(g[1]).filter(function (m) { return own.indexOf(m) >= 0; }); l.forEach(function (m) { seen[m.id] = 1; }); return [g[0], l]; });
+  out.push(['More', own.filter(function (m) { return !seen[m.id]; })]);
+  out.push([own.length ? 'From other subjects' : 'Models', M.filter(function (m) { return !m.ac && m.s.indexOf(c) > 0; })]);
+  out.push(['Aircraft', M.filter(function (m) { return m.ac && m.s.indexOf(c) >= 0; })]);
+  return out.filter(function (g) { return g[1].length; });
+}
+function kinds() {
+  var seen = {}, out = A.map(function (a) { var l = pick(a[2]); l.forEach(function (m) { seen[m.id] = 1; }); return [a[0], a[1], l]; });
+  var rest = M.filter(function (m) { return m.ac && !seen[m.id]; });
+  if (rest.length) out.push(['other', 'More aircraft', rest]);
+  return out;
+}
+function inSubject(c) { return M.filter(function (m) { return m.s.indexOf(c) >= 0; }); }
+var codes = Object.keys(S).filter(function (c) { return inSubject(c).length; }).sort();
+function tile(href, name, img, n) { return '<a class="tile" href="#' + href + '"><img src="start/' + img + '.webp" alt="" loading="lazy" width="720" height="450"><div><b>' + name + '</b><span>' + n + '</span></div></a>'; }
+
+function home() {
+  var started = M.filter(function (m) { var p = prog(m); return p && p < m.n; });
+  return '<h1>ATPL theory in 3D</h1><p class="lead">Interactive models with step-by-step lessons for the EASA exams.</p>' +
+    (started.length ? '<h2>Continue learning</h2><div class="cont">' + started.map(function (m) { return item(m); }).join('') + '</div>' : '') +
+    '<h2>Subjects</h2><div class="tiles">' + codes.map(function (c) {
+      var l = inSubject(c), d = l.filter(function (m) { return m.n && prog(m) >= m.n; }).length;
+      return tile(c, '<i>' + c + '</i> ' + esc(S[c]), P[c] || topics(c)[0][1][0].id, count(l.length, 'model') + (d ? ' · ' + d + ' done' : ''));
+    }).join('') + '</div><h2>Aircraft</h2><div class="tiles">' + kinds().map(function (k) { return k[2].length ? tile('ac-' + k[0], esc(k[1]), P[k[0]] || k[2][0].id, count(k[2].length, 'aircraft').replace(/aircrafts/, 'aircraft')) : ''; }).join('') +
+    '</div><a class="all" href="#all">Show all ' + M.length + ' models</a>';
+}
+function page(title, lead, groups) {
+  return '<a class="back" href="./">‹ All subjects</a><h1>' + title + '</h1><p class="lead">' + lead + '</p>' +
+    (groups.length > 1 ? '<div class="jump">' + groups.map(function (g, i) { return '<a href="#t' + i + '" data-jump="t' + i + '">' + esc(g[0]) + '</a>'; }).join('') + '</div>' : '') +
+    groups.map(function (g, i) { return group(g[0], g[1], 't' + i, g[2]); }).join('');
+}
+function results() {
+  var w = words(), hits = M.map(function (m) {
+    var t = (m.t + ' ' + (AN[m.id] || '')).toLowerCase(), hay = (t + ' ' + m.d + ' ' + m.k + ' ' + m.s.map(function (c) { return c + ' ' + S[c]; }).join(' ')).toLowerCase();
+    var has = function (h) { return w.every(function (x) { return new RegExp('(^|[^a-z0-9äöü])' + rx(x)).test(h); }); };
+    return has(t) ? [0, m] : has(hay) ? [1, m] : null;
+  }).filter(Boolean).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
+  return hits.length ? '<h1>' + count(hits.length, 'result') + '</h1><p class="lead" style="margin-bottom:20px">for “' + esc(q) + '”</p><div class="list">' + hits.map(function (m) { return item(m); }).join('') + '</div>'
+    : '<div class="empty">No model matches “' + esc(q) + '”.<br><button type="button" id="reset">Clear search</button></div>';
 }
 function render() {
-  var list = M.filter(match);
-  $('grid').innerHTML = list.map(card).join('');
-  $('empty').hidden = list.length > 0;
-  $('count').textContent = list.length === M.length ? '' : list.length + ' of ' + M.length + ' models';
-  $('gridTitle').textContent = q ? 'Results' : cur === 'all' ? 'All models' : cur === 'ac' ? 'Aircraft models' : cur + ' ' + S[cur];
-  // Angefangene Lektionen nur ohne Filter
-  var started = M.filter(function (m) { var p = prog(m); return p && p < m.n; });
-  $('contWrap').hidden = !!(q || cur !== 'all' || !started.length);
-  $('cont').innerHTML = started.map(function (m) { var p = prog(m); return '<a class="ci" href="' + m.id + '/"><img src="start/' + m.id + '.webp" alt=""><div class="tx"><b>' + esc(m.t) + '</b><span>' + p + ' of ' + m.n + ' lessons</span><div class="prog"><i style="width:' + Math.round(100 * p / m.n) + '%"></i></div></div></a>'; }).join('');
+  var h = location.hash.slice(1), html, cur = '';
+  if (q) html = results();
+  else if (S[h] && codes.indexOf(h) >= 0) { cur = h; html = page(h + ' ' + esc(S[h]), count(inSubject(h).length, 'model'), topics(h)); }
+  else if (h === 'ac' || h.indexOf('ac-') === 0) {
+    var ks = kinds(), one = ks.filter(function (k) { return 'ac-' + k[0] === h; }); cur = one.length ? h : 'ac';
+    html = page(one.length ? esc(one[0][1]) : 'Aircraft', 'Turn, open and operate each aircraft.', (one.length ? one : ks).map(function (k) { return [k[1], k[2], true]; }));
+  } else if (h === 'all') {
+    cur = 'all';
+    html = page('All models', M.length + ' models, each under its main subject.', codes.map(function (c) { return [c + ' ' + S[c], M.filter(function (m) { return !m.ac && m.s[0] === c; })]; }).concat([['Aircraft', M.filter(function (m) { return m.ac; }), true]]).filter(function (g) { return g[1].length; }));
+  } else html = home();
+  $('cols').className = 'cols' + (cur ? ' sub' : '');
+  $('side').innerHTML = cur ? '<a href="./">Overview</a><hr>' + codes.map(function (c) { return nav(c, '<i>' + c + '</i>' + esc(S[c]), cur); }).join('') + '<hr>' + kinds().map(function (k) { return nav('ac-' + k[0], esc(k[1]), cur); }).join('') + '<hr>' + nav('all', 'All models', cur) : '';
+  $('view').innerHTML = html;
+  document.title = (cur ? $('view').querySelector('h1').textContent + ' · ' : '') + '3D Models for the ATPL Theory · ATPLReady';
 }
-$('chips').addEventListener('click', function (e) {
-  var b = e.target.closest('.chip'); if (!b) return;
-  cur = b.dataset.f;
-  this.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-  b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
-  try { history.replaceState(null, '', cur === 'all' ? location.pathname : '#' + cur); } catch (err) {}
-  render();
+function nav(k, t, cur) { return '<a href="#' + k + '"' + (k === cur ? ' aria-current="page"' : '') + '>' + t + '</a>'; }
+// Wechsel der Ansicht: vorwärts nach oben, mit «Zurück» an die alte Stelle
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+var pos = {}; try { pos = JSON.parse(sessionStorage.getItem('start-pos') || '{}'); } catch (e) {}
+var here = location.hash;
+function keep() { if (!q) { pos[here] = scrollY; try { sessionStorage.setItem('start-pos', JSON.stringify(pos)); } catch (e) {} } }
+function show(back) { here = location.hash; render(); scrollTo(0, back ? pos[here] || 0 : 0); }
+document.addEventListener('click', function (e) {
+  if (e.target.id === 'reset') { $('q').value = q = ''; render(); return; }
+  var a = e.target.closest('a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  if (a.dataset.jump) { e.preventDefault(); $(a.dataset.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); return; }
+  keep();
+  var r = a.getAttribute('href');
+  if (r !== './' && r[0] !== '#') return; // Modell: normal öffnen
+  e.preventDefault(); $('q').value = q = '';
+  var u = r === './' ? location.pathname + location.search : r;
+  if ((r === './' ? '' : r) !== location.hash) history.pushState(null, '', u);
+  show(false);
 });
-$('q').addEventListener('input', function () { q = this.value.trim(); render(); });
-$('reset').addEventListener('click', function () { q = ''; $('q').value = ''; $('chips').querySelector('[data-f=all]').click(); });
+addEventListener('popstate', function () { $('q').value = q = ''; show(true); });
+addEventListener('scroll', function () { clearTimeout(keep.t); keep.t = setTimeout(function () { if (here === location.hash) keep(); }, 150); }, { passive: true });
+addEventListener('pagehide', keep);
+$('q').addEventListener('input', function () { var v = this.value.trim(), was = q; if (!was && v) keep(); q = v; render(); scrollTo(0, v ? 0 : pos[here] || 0); });
 document.addEventListener('keydown', function (e) { if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); } });
-new IntersectionObserver(function (en) { $('bar').classList.toggle('stuck', !en[0].isIntersecting); }, { rootMargin: '-57px 0px 0px 0px' }).observe(document.querySelector('.hero'));
-// Auswahl aus der Adresse (#050)
-var h = location.hash.slice(1); if (h && (S[h] || h === 'ac')) { var b0 = $('chips').querySelector('[data-f="' + h + '"]'); if (b0) { cur = h; $('chips').querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === b0); }); } }
-window.addEventListener('pageshow', render);
-render();
+// Zurück aus einem Modell: Fortschritt neu lesen
+addEventListener('pageshow', function (e) { if (e.persisted) { var y = scrollY; render(); scrollTo(0, y); } });
+var nt = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+show(!!nt && nt.type !== 'navigate');
 </script>
 </body>
 </html>

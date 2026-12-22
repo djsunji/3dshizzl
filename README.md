@@ -1,301 +1,370 @@
 # 3dshizzl
 
-Interaktive 3D-Modelle, die direkt im Browser laufen. Sie sind Schulungsunterlagen für Flugschülerinnen und Flugschüler der ATPL-Theorie und sollen später in die App ATPLReady.
+Interaktive 3D-Modelle für die ATPL-Theorie. Sie laufen direkt im Browser, auch am Handy, und sollen später in die App ATPLReady.
 
-**Startseite:** [djsunji.github.io/3dshizzl](https://djsunji.github.io/3dshizzl/) zeigt alle Modelle als Kacheln mit Vorschaubild, Fächern der EASA-Prüfung und Anzahl Lektionen. Auswahl nach Fach (Knöpfe oben, auch als Adresse, z. B. `#050`), Suche nach Stichwort (Taste /), angefangene Lektionen unter «Continue where you left off» mit Fortschritt aus dem Browser. Quelle `index.html` im Hauptordner (Liste `M` im Skript), Vorschaubilder `start/<ordner>.webp` (720 × 450, aus dem 3D-Bild der Seite ohne Menü). Neue Seite: Eintrag in `M` ergänzen und ein Bild ablegen.
+**[Startseite öffnen](https://djsunji.github.io/3dshizzl/)**: alle Modelle nach Fach und Thema, mit Suche und Lernfortschritt.
 
-## Gemeinsamer Aufbau
+## Aufbau des Repos
 
-Alle Seiten haben dasselbe Menü («A · Panel rechts», gewählt von Dejan am 11.12.2026) und sind auf Englisch:
+| Ort | Inhalt |
+|---|---|
+| `<modell>/` | Ein Ordner je Modell, zugleich seine Adresse: `djsunji.github.io/3dshizzl/<modell>/` |
+| `<modell>/README.md` | Beschreibung, Bauen, Prüfen und Quellen dieses Modells |
+| `<modell>/src/` | Quellen. `<modell>/index.html` entsteht daraus und wird nicht von Hand geändert |
+| [`gemeinsam/`](gemeinsam/) | Rahmen aller Seiten (Menü, Lektionen, Farben), Wolken und Auszüge der Flugzeuge |
+| `index.html` | Startseite mit der Liste aller Modelle |
+| `start/` | Vorschaubilder der Startseite |
 
-- Kopfzeile wie die App ATPLReady: Marke, Titel des Modells (ohne «3D»), Fach der EASA-Prüfung, Knöpfe «Hide menu» (Taste M) und «Full screen» (Taste F)
-- Links das 3D-Bild mit den Kameraansichten unten links, rechts das Panel mit den Reitern Lessons · Parts · View · Info (bei den Triebwerken und bei der Cessna 172 zusätzlich Run; beim Luftraum Airspace und Fly, beim Flugprofil Flight und Fuel, bei GNSS Sky und Systems, bei der Funkausbreitung HF, VHF und Data link, beim Radar Ground und Weather, bei TCAS und Geländewarnung TCAS und Terrain statt Parts, bei den Fluginstrumenten Pitot-static, Gyros und Compass, bei der Druckkabine Pressure, Decompression, Oxygen und Hypoxia)
-- Am Handy: 3D-Bild oben, Inhalt darunter, Reiter unten fest
-- Farben und Schrift (Inter) wie die App, hell oder dunkel nach Einstellung des Geräts
-- Lektionen «Schritt für Schritt» (gewählt von Dejan am 14.12.2026): Liste mit Fortschritt, Häkchen und «Continue»; jede Lektion in Schritten Watch · Try it · Exam tip · Question, «‹ Back» und «Next» fest unten (am Handy während der Lektion anstelle der Reiter), Marken auf der Zeitleiste für die Zeitsprünge der Lektion, die gewählte Einstellung in «Try it» mit Haken. Baustein `Rahmen.lessons()` in `gemeinsam/rahmen.js` (Beschreibung dort). Die Wetter-Apps behalten ihre Schritte und das Quiz, im selben Aussehen. Der Fortschritt bleibt im Browser (localStorage `ar-lessons:<modell>`).
-- Weniger Beschriftung im Bild (Vorschlag B, gewählt von Dejan am 15.12.2026): oben rechts im Bild «Labels: Few · All · Off» (Taste L, gespeichert in localStorage `ar-labels`) und «Values». Bei «Few» zeigt ein Lektionsschritt nur die Schilder, deren Name im Text des Schritts vorkommt (höchstens drei), die anderen werden Punkte, die man antippen kann; ausserhalb der Lektionen zeigen die Schilder nur ihren Namen. Wertekarte (`#hud`) und Legende (`#legend`) erscheinen im Schritt «Try it», ausserhalb der Lektionen oder mit «Values». Eine Lektion kann die Schilder selbst nennen (`labels: ['Air parcel', …]`), ein Schild mit `data-ar-keep` bleibt immer ganz.
+Befehle in den Anleitungen gelten vom Hauptordner aus.
 
-Der Rahmen liegt in `gemeinsam/` (`rahmen.css`, `rahmen.js`, Vorlage der Kopfzeile in `kopf.html`) und wird beim Bauen in jede Seite eingesetzt.
+Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen im Netz, und viele Modelle bauen Teile aus anderen Ordnern ein.
 
-Seitentitel nach dem Lernstoff (11.12.2026): «How a Turbofan Engine Works», «Position, Distance & Direction on the Earth», «Runway Lighting, Markings & Radio Aids», «Principles of Flight & Aircraft Systems», «Pressure Systems, Fronts & Weather Hazards». Die Cessna 172 (12.12.2026) heisst «Piston Engine & Light Aircraft Systems». Der Luftraum Zürich (12.12.2026) heisst «Airspace Structure & Classes», das Flugprofil (12.12.2026) «Flight Profile: Climb, Cruise & Descent», die Satellitennavigation (13.12.2026) «Satellite Navigation: GNSS, DOP & RAIM», das Radar (13.12.2026) «Primary, Secondary & Weather Radar», die Funkausbreitung (15.12.2026) «Radio Propagation: HF, VHF & SATCOM», TCAS und Geländewarnung (13.12.2026) «Collision Avoidance: TCAS & Terrain Warning» (am Handy kurz «TCAS & Terrain Warning», damit die beiden Fächer daneben Platz haben), die Fluginstrumente (13.12.2026) «Flight Instruments: Pitot-Static, Gyros & Compass» (am Handy «Pitot-Static, Gyros & Compass»), die Druckkabine (13.12.2026) «Pressurisation, Oxygen & Hypoxia», der Hochgeschwindigkeitsflug (13.12.2026) «High-Speed Flight: Mach, Shock Waves & Swept Wings» (am Handy «Mach, Shock Waves & Swept Wings»). Die Wetter-Apps (15.12.2026) heissen «Foehn over the Alps», «Bise», «Mistral & Tramontane», «Bora», «Scirocco», «Hurricanes, Typhoons & Cyclones» (auf breiten Bildschirmen mit «Tropical Revolving Storms:» davor), «Monsoon, ITCZ & Trade Winds», «Supercells & Tornadoes» (breit mit «Severe Thunderstorms:» davor) und «Polar Lows & Arctic Outbreaks»; die Grundlagen behalten «Pressure Systems, Fronts & Weather Hazards». Am Handy dürfen Titel zwei Zeilen haben.
+## Neues Modell eintragen
 
-## CFM LEAP-1A, Triebwerk im Schnitt
+1. Ordner mit `src/`, gebauter `index.html` und eigener `README.md` anlegen.
+2. Vorschaubild `start/<modell>.webp` ablegen (720 × 450, ohne Menü und Beschriftung).
+3. In `index.html` einen Eintrag in `M` ergänzen und den Ordner in `G` einem Thema oder in `A` einer Flugzeugart zuordnen.
+4. `node gemeinsam/uebersicht.js` ausführen. Das prüft die Schritte 1 bis 3 und schreibt die Liste unten neu.
 
-`leap-1a/` ist ein interaktives Schnittmodell des Mantelstromtriebwerks CFM LEAP-1A, das den Airbus A320neo antreibt.
+## Alle Modelle
 
-**Im Browser öffnen:** [djsunji.github.io/3dshizzl/leap-1a](https://djsunji.github.io/3dshizzl/leap-1a/)
+<!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-- 11 Lektionen für das Fach 021 Powerplant: Funktionsweise, Fan und Booster, Hochdruckverdichter, Brennkammer, Turbinen und EGT, zwei Wellen, Anlassen, Schubumkehr, Stationen, jede mit Erklärung und «Exam tip»
-- «Journey of an air parcel»: Ein Luftteilchen fliegt durch den Kern oder durch den Nebenstrom. Seine Farbe zeigt die Temperatur, seine Grösse das Volumen (es schrumpft im Verdichter und dehnt sich nach der Brennkammer aus). Eine Anzeige im Bild und ein Verlauf im Panel zeigen Druck, Temperatur, Geschwindigkeit und Volumen, zu jedem Abschnitt gibt es eine ausführliche Erklärung; Abspielen, Pause, Abschnitt vor und zurück, Kamera folgt dem Teilchen
-- 32 Baugruppen mit Erklärung, Kenndaten und Bestandteilen, einzeln ein- und ausblenden oder durchsichtig schalten
-- Längsschnitt (90°, 180°, 270°), Querschnitt und Explosionsansicht
-- Triebwerkslauf vom Anlassen bis zum Startschub, mit Schubumkehr (Reiter Run)
-- Beschriftungen, Messstationen mit Druck und Temperatur, Luftstrom
+147 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
-Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick verschiebt. Ein Klick auf ein Bauteil zeigt Aufgabe und Kenndaten im Reiter Parts, ein Doppelklick fährt heran.
+<details>
+<summary><b>010 Air Law</b> (19)</summary>
 
-### Öffnen
+**Rules & airspace**
 
-Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `leap-1a/index.html` im Browser zu öffnen (zusammen mit `leap-1a/leap1a.js`). Die Seite lädt three.js (r128) und die Schriften aus dem Netz, braucht also eine Internetverbindung, aber keinen eigenen Server.
+- [Rules of the Air: Right of Way, Lights & Interception](vorflug/)
+- [Airspace Structure & Classes](luftraum/)
+- [Air Traffic Services](flugsicherung/)
+- [En-route Separation & the North Atlantic](staffelung/)
+- [Altimeter Setting: QNH, QFE & Standard](hoehenmesser/)
 
-### Bauen
+**Aerodromes**
 
-Die Quellen liegen in `leap-1a/src/`: `src/js/` enthält den Code in Teilen (Grundlagen, Fan, Kerntriebwerk, Wellen, Gondel, Systeme, Bedienung, Lektionen mit der Reise des Luftteilchens, Start), `src/shell.html` die Seite mit Layout und Stil.
+- [Aerodrome Design: Obstacle Surfaces & Safety Areas](flugplatz/)
+- [Runway Lighting, Markings & Radio Aids](piste/)
+- [Taxiing, Signs & Runway Incursion](rollen/)
+- [Rescue & Fire Fighting](feuerwehr/)
 
-```sh
-sh leap-1a/src/build.sh
-```
+**Approach procedures**
 
-fügt alles zu `leap-1a/index.html` und `leap-1a/leap1a.js` zusammen.
+- [Instrument Procedures: Holding, SID, STAR & Approach](verfahren/)
+- [Circling & Visual Approach](circling/)
+- [Parallel Runways](parallelpisten/)
 
-### Hinweis
+**Law, licences & airworthiness**
 
-Lehrmodell mit den Hauptabmessungen des Originals, kein offizielles Material von CFM International. Grundlage sind öffentlich zugängliche Angaben: EASA-Kennblatt E.110, Schulungsunterlagen zum A320neo und Angaben von CFM. Innere Konturen, Schaufelzahlen und Leitungsverläufe sind angenähert und keine Herstellerdaten. Die Werte der Lektionen sind gerundete Lehrwerte für Startschub am Boden (Standardtag, Meereshöhe), aus Druckverhältnissen plausibel gerechnet.
+- [ICAO & International Air Law](luftrecht/)
+- [Licences & Flight Time Limits](lizenzen/)
+- [Airworthiness & MEL](lufttuechtigkeit/)
+- [Airline Business Models: Networks, Turnarounds & Freedoms](geschaeftsmodelle/)
 
-## Pratt & Whitney PW1900G, Getriebefan
+**Rescue, accidents & security**
 
-`pw1900g/` ist ein interaktives Schnittmodell des Getriebefans PW1900G, der die Embraer E195-E2 antreibt. Seitentitel «The Geared Turbofan» (14.12.2026). Aufbau, Bedienung und Lektionen wie beim LEAP-1A.
+- [Search & Rescue](suche-rettung/)
+- [Accident Investigation & Flight Recorders](unfall/)
+- [Unlawful Interference & Security](sicherheit/)
 
-**Im Browser öffnen:** [djsunji.github.io/3dshizzl/pw1900g](https://djsunji.github.io/3dshizzl/pw1900g/)
+</details>
 
-- 12 Lektionen, darunter das Planetengetriebe (Star-Getriebe 1 : 3,0625) und die Reise des Luftteilchens
-- 35 Baugruppen, zehn Schnellansichten (eigene Ansicht «Gearbox»), Längsschnitt, Querschnitt, Explosionsansicht
-- Triebwerkslauf mit N1, ITT, N2 und Kraftstofffluss, Drehzahlen von Fan, N1 und N2
+<details>
+<summary><b>021 Airframe &amp; Systems</b> (20)</summary>
 
-Bauen: `sh pw1900g/src/build.sh` fügt `src/shell.html`, den Rahmen und `src/js/*.js` zu `pw1900g/index.html` und `pw1900g/pw1900g.js` zusammen.
+**Engines & propellers**
 
-Hinweis: Lehrmodell, kein offizielles Material von Pratt & Whitney. Grundlage sind das EASA-Kennblatt IM.E.090, Angaben von Pratt & Whitney und MTU sowie Schulungsunterlagen zur PW1000G-Familie. Was davon angenommen ist (zum Beispiel Zähnezahlen, Zahl der Einspritzdüsen, Lage von Ölbehälter und Regler), steht auf der Seite.
+- [How a Turbofan Engine Works](leap-1a/)
+- [Engine Start & Malfunctions](triebwerksstart/)
+- [The Geared Turbofan](pw1900g/)
+- [The Largest Turbofan](ge9x/)
+- [The Low-Bypass Turbofan](jt8d/)
+- [The Turboprop](pw150a/)
+- [How a Propeller Works](propeller/)
+- [Piston Engine & Light Aircraft Systems](cessna-172/)
+- [Turbocharger & Diesel Engine](turbolader/)
 
-## GE Aerospace GE9X, grösstes Serien-Mantelstromtriebwerk
+**Aircraft systems**
 
-`ge9x/` ist ein interaktives Schnittmodell des GE9X der Boeing 777X. Seitentitel «The Largest Turbofan» (14.12.2026). Aufbau, Bedienung und Lektionen wie beim LEAP-1A.
+- [Airliner Systems: Hydraulics, Gear, Electrics & Fuel](systeme-e195/)
+- [Hydraulic Components](hydraulik/)
+- [Landing Gear, Wheels & Brakes](fahrwerk/)
+- [Electrical Basics](elektrik/)
+- [Air Conditioning & Bleed Air](klimaanlage/)
+- [Pressurisation, Oxygen & Hypoxia](druckkabine/)
+- [Aviation Fuel](treibstoff/)
+- [Doors, Windows & Rain Protection](tueren/)
 
-**Im Browser öffnen:** [djsunji.github.io/3dshizzl/ge9x](https://djsunji.github.io/3dshizzl/ge9x/)
+**Airframe & flight controls**
 
-- 12 Lektionen, darunter «How big is it?» mit einer Massstabsfigur von 1,80 m vor dem Einlauf (Schalter «Scale figure» im Reiter View, Taste G)
-- 32 Baugruppen, Längsschnitt, Querschnitt, Explosionsansicht, Reise des Luftteilchens
-- Triebwerkslauf vom Anlassen bis Startschub, mit Schubumkehr
+- [Airframe Loads & Fatigue](struktur/)
+- [Fly-by-Wire: Control Laws & Protections](fly-by-wire/)
+- [Principles of Flight & Aircraft Systems](e195-e2/)
 
-Bauen: `sh ge9x/src/build.sh` fügt `src/shell.html`, den Rahmen und `src/js/*.js` zu `ge9x/index.html` und `ge9x/ge9x.js` zusammen.
+</details>
 
-Hinweis: Lehrmodell, kein offizielles Material von GE Aerospace. Grundlage sind das FAA-Kennblatt E00095EN, Angaben von GE Aerospace, Avio Aero und Safran sowie die Flughafenplanungs-Unterlagen der 777X (Bodenfreiheit der Gondel). Lage der Anbaugeräte, Lager und Leitungen ist angenähert.
+<details>
+<summary><b>022 Instrumentation</b> (6)</summary>
 
-## Pratt & Whitney JT8D, Mantelstromtriebwerk mit kleinem Nebenstromverhältnis
+**Instruments & sensors**
 
-`jt8d/` ist ein interaktives Schnittmodell des JT8D, das die Boeing 737-200 antreibt. Seitentitel «The Low-Bypass Turbofan» (14.12.2026). Aufbau, Bedienung und Lektionen wie beim LEAP-1A.
+- [Flight Instruments: Pitot-Static, Gyros & Compass](instrumente/)
+- [Sensors & Engine Instruments](sensoren/)
 
-**Im Browser öffnen:** [djsunji.github.io/3dshizzl/jt8d](https://djsunji.github.io/3dshizzl/jt8d/)
+**Cockpit computers & warnings**
 
-- 12 Lektionen, darunter Schubeinstellung mit EPR, die neun Rohrbrennkammern und die Klappen-Schubumkehr
-- 35 Baugruppen, Längsschnitt, Querschnitt, Explosionsansicht, Reise des Luftteilchens durch Kern und Nebenstrom bis in die Mischstrecke
-- Triebwerkslauf mit EPR (Zielmarke für Startschub), N1, EGT, N2 und Kraftstofffluss
+- [EFIS, Autopilot & FMS](cockpit-systeme/)
+- [Computers & Data Buses](bordrechner/)
+- [Warning Systems](warnsysteme/)
+- [Collision Avoidance: TCAS & Terrain Warning](tcas/)
 
-Bauen: `sh jt8d/src/build.sh` fügt `src/shell.html`, den Rahmen und `src/js/*.js` zu `jt8d/index.html` und `jt8d/jt8d.js` zusammen.
+</details>
 
-Hinweis: Lehrmodell, kein offizielles Material von Pratt & Whitney. Grundlage sind das FAA-Kennblatt E2EA, Unfallberichte von NTSB, AAIB und TSB sowie NASA-Versuchsberichte. Die Werte im Lauf sind Richtwerte für das JT8D-9A.
+<details>
+<summary><b>031 Mass &amp; Balance</b> (2)</summary>
 
-## Pratt & Whitney Canada PW150A, Turboprop
+**Loading & balance**
 
-`pw150a/` ist ein interaktives Schnittmodell des Turboprops PW150A mit dem Sechsblattpropeller Dowty R408, der die Dash 8-400 antreibt. Seitentitel «The Turboprop» (14.12.2026). Aufbau, Bedienung und Lektionen wie beim LEAP-1A.
+- [Mass & Balance: Loading, CG & Trim](beladung/)
+- [Cargo Loading & Floor Limits](fracht/)
 
-**Im Browser öffnen:** [djsunji.github.io/3dshizzl/pw150a](https://djsunji.github.io/3dshizzl/pw150a/)
+</details>
 
-- 12 Lektionen: Propeller und Blattwinkel, Untersetzungsgetriebe und Drehmoment, Gasgenerator, Umkehrbrennkammer, Turbinen und ITT, freie Turbine und drei Wellen, Leistungshebel und Propellerdrehzahl, Anlassen, Lufteinlauf, Segelstellung, Zusammenfassung
-- 35 Baugruppen, neun Schnellansichten, Längsschnitt, Querschnitt, Explosionsansicht
-- Triebwerkslauf mit TRQ, NP, ITT, NH, NL und Kraftstofffluss; Leistungshebel von Rückschub über Disc und Flugleerlauf bis zur Raste, Propellerdrehzahl 1 020, 900 oder 850, Segelstellung
+<details>
+<summary><b>032 Performance</b> (6)</summary>
 
-Bauen: `sh pw150a/src/build.sh` fügt `src/shell.html`, den Rahmen und `src/js/*.js` zu `pw150a/index.html` und `pw150a/pw150a.js` zusammen.
+**Take-off & landing**
 
-Hinweis: Lehrmodell, kein offizielles Material von Pratt & Whitney Canada. Grundlage sind die EASA-Kennblätter IM.E.049 (Triebwerk) und P.002 (Propeller), Schulungsunterlagen zur Dash 8-400, Unfallberichte und Angaben der Hersteller. Innere Konturen, Zähnezahlen und die Lage der Anbaugeräte sind angenähert.
+- [Take-off & Landing Performance](startstrecken/)
+- [Reduced Thrust & Take-off Optimisation](startschub/)
+- [Contaminated Runways & Braking](pistenzustand/)
+- [Light Aircraft Performance: Class B](klasse-b/)
 
-## Cessna 172, Kolbenmotor und Flugzeugsysteme
+**En route**
 
-`cessna-172/` (Seitentitel «Piston Engine & Light Aircraft Systems», auf Englisch) ist ein interaktives 3D-Modell der Cessna 172 Skyhawk für die Fächer 021 und 022: das ganze Flugzeug mit allen Systemen zum Ein- und Ausblenden und Bedienen, und als Hauptsache ein Lycoming-Vierzylinder-Boxer, der läuft, sich in Zeitlupe oder von Hand drehen und aufschneiden lässt.
+- [Driftdown & Cruise Performance](driftdown/)
+- [Range, Endurance & Cost Index](reichweite/)
 
-**Im Browser öffnen:** [djsunji.github.io/3dshizzl/cessna-172](https://djsunji.github.io/3dshizzl/cessna-172/)
+</details>
 
-- 21 Lektionen (Lessons) in drei Gruppen. Flugzeug: Überblick. Kolbenmotor: Aufbau, vier Takte, Kurbeltrieb und Verdichtungsverhältnis, Zündfolge, Ventiltrieb und Steuerzeiten, Zündung, Vergaser, Vergaservereisung, Einspritzung, Gemisch, Schmierung, Kühlung, Ansaug- und Abgasanlage, Propeller, Anlassen mit Magnetcheck und Abstellen. Systeme: Kraftstoff, Elektrik, Steuerung mit Klappen und Trimmung, Fahrwerk und Bremsen, Pitot-Statik mit Unterdruck und Überziehwarnung. Jede Lektion stellt das Modell ein, hat einen «Exam tip» und meist Knöpfe, die das Modell bedienen
-- Beim Öffnen steht nur die Cessna da: Motor und Strom aus, keine Strömungspunkte, keine Beschriftungen. Erst die Lektionen und der Reiter Run lassen den Motor laufen und zeigen, was fliesst
-- Die Cessna steht auf einem kleinen Flugplatz: Abstellplatz 2 mit gelber Einfahrtslinie, Haltebalken für das Bugrad, Nummer und Verankerungsringen, Bremsklötze an den Haupträdern, Rollgasse mit Rollhalt vor der Piste, Hangar, Clubhaus mit Turm, Tankstelle und Windsack, dahinter Wald, Hügel und die Alpen. Bei dunkler Seite Abenddämmerung. Ist die Aussenhaut durchsichtig, wird die Umgebung dunkler, damit Leitungen und Strömungen gut zu sehen sind
-- Motor innen mit richtiger Kinematik: Kurbelwelle mit vier Hubzapfen, Pleuel, Kolben mit Ringen, Nockenwelle mit sechs Nocken (je zwei gegenüberliegende Zylinder teilen sich einen Einlassnocken), Stössel, Stossstangen, Kipphebel, Ventile mit Federn, Steuerräder 2 : 1, zwei Magnete mit Dauermagnet, Spule und Verteiler, acht Kerzen. Zündfolge 1-3-2-4, Funke 25° vor OT, Steuerzeiten als typische Lehrwerte
-- Schnitt (View): «Cylinders» nimmt die obere Hälfte von Zylindern und Köpfen weg, «Whole engine» auch die des Gehäuses, mit gefüllten Schnittflächen. Das Gas im Zylinder zeigt mit seiner Farbe den Takt, die Anzeige im Bild nennt ihn für alle vier Zylinder. Dazu eine Explosionsansicht des Motors
-- Run: Anlassen, Magnetcheck und Abstellen als geführte Abläufe mit Erklärung zu jedem Schritt (der Einspritzmotor wie im Flughandbuch der 172S: vorpumpen, mit Gemisch auf «idle cut-off» anlassen, beim Anspringen reich), oder alles von Hand: Zündschloss, Gas, Gemisch, Tankwahlschalter, Vergaservorwärmung und Vereisung oder elektrische Kraftstoffpumpe. Anzeigen für Drehzahl, Durchfluss, EGT, CHT, Öltemperatur und Öldruck, Spannung, Batteriestrom und Unterdruck. Bewegung «Running», «Slow motion» oder «By hand» mit Kurbelwinkel, dazu Arbeitsdiagramm (p-V) und Steuerdiagramm für den gewählten Zylinder
-- Gemischbildung umschaltbar: Einspritzung wie bei der 172S (IO-360-L2A: Regler, Verteiler, Düsen, Motorpumpe, elektrische Pumpe) oder Vergaser wie bei älteren 172 (O-320: durchsichtiger Schwimmervergaser mit Lufttrichter, Vorwärmung, Primer). Die Lektionen wählen die passende Bauart
-- Zelle nach der 172S: Rumpf mit tiefer Motorhaube, Frontscheibe, Tür- und Seitenfenstern und Heckfenster, Flügel mit Streben, gepfeiltes Seitenleitwerk mit Rückenflosse, Höhenleitwerk, Fahrwerk mit Radverkleidungen. Das Flugzeug steht wie das Vorbild rund 4° mit der Nase hoch. Die Umrisse sind an einem Foto einer 172S im Flug abgeglichen, aus dem die Kamera zurückgerechnet wurde
-- 115 Bauteile in 13 Gruppen (Parts), je mit Erklärung und Kenndaten: einzeln ein- und ausblenden, durchsichtig schalten, heranzoomen, nur das eigene System zeigen. Neun Schnellansichten
-- Systeme mit Strömungspunkten, die nur laufen, wenn wirklich etwas fliesst: Kraftstoff aus dem gewählten Tank (der Füllstand sinkt), Öl (über den Kühler erst, wenn es warm ist), Ansaug- und Kühlluft, Abgas im Takt der Auslassventile, Strom vom Generator und zu den Verbrauchern, Unterdruck, Heizluft, Bremsflüssigkeit
-- Bedienbar: Quer-, Höhen- und Seitenruder mit Steuerhorn und Pedalen, Trimmklappe, elektrische Klappen (ohne Strom bleiben sie stehen), Bugradlenkung, Bremsen, Türen, Lichter (Beacon und Blitzlichter blinken), Kabinenheizung. Das Instrumentenbrett im Cockpit zeigt die Werte des Motorlaufs
-- Aussenhaut stufenlos durchsichtig, Motorhaube an, durchsichtig oder ab, sechs Kameraansichten bis ins Cockpit, Beschriftungen mit Linie zum Bauteil
-- Oberfläche hell oder dunkel nach Einstellung des Geräts, Bedienung mit Maus oder Touch, eigenes Layout fürs Handy
+<details>
+<summary><b>033 Flight Planning</b> (6)</summary>
 
-Ziehen dreht, Mausrad oder zwei Finger zoomen, Rechtsklick oder zwei Finger verschieben. Ein Klick auf ein Bauteil zeigt Erklärung und Kenndaten im Reiter Parts, ein Doppelklick fährt heran. Die Leertaste hält die Animation an.
+**Plan & fuel**
 
-### Öffnen
+- [Flight Plan, NOTAM & Slots](flugplan/)
+- [Fuel Planning](treibstoffplanung/)
+- [EDTO, Critical Point & Point of No Return](edto/)
 
-Am einfachsten über GitHub Pages (Link oben). Lokal genügt es, `cessna-172/index.html` im Browser zu öffnen. Die Seite lädt three.js (r128) und die Schriften Inter und Barlow aus dem Netz, braucht also eine Internetverbindung, aber keinen eigenen Server.
+**Route & profile**
 
-### Bauen
+- [Flight Profile: Climb, Cruise & Descent](flugprofil/)
+- [Descent & Glide Path Planning](sinkflug/)
+- [Minimum Altitudes & Route Charts](mindesthoehen/)
 
-Die Quellen liegen in `cessna-172/src/`: `page.html` (Seite, Layout und Stil) und `js/` mit dem Code in Teilen (Rechenkern, Grundlagen, Flugplatz, Zelle, Motor aussen, Motor innen, Systeme, Bauteiltexte, Lektionen, Motorlauf, Bedienung, Start).
+</details>
 
-```sh
-node cessna-172/src/build.js
-```
+<details>
+<summary><b>034 Performance (Helicopters)</b> (1)</summary>
 
-fügt alles zu `cessna-172/index.html` zusammen. Mit `DEBUG=1` entsteht stattdessen `debug.html` mit Zugängen für Tests; diese Datei gehört nicht ins Repository.
+**Performance**
 
-```sh
-node cessna-172/src/pruefen.js
-```
+- [Helicopter Performance: Category A](helikopter-leistung/)
 
-prüft den Rechenkern ohne Browser: Kurbeltrieb, Zündfolge, Steuerzeiten, Nockenwelle, Arbeitsdiagramm und den Motorlauf (Anlassen, Leerlauf, Standdrehzahl, Magnetcheck, Gemisch, Vergaservereisung, Elektrik, Kraftstoff, Klappen).
+</details>
 
-### Hinweis
+<details>
+<summary><b>040 Human Performance</b> (7)</summary>
 
-Lehrmodell, kein offizielles Material von Textron Aviation oder Lycoming und nicht für operative Zwecke. Hauptabmessungen, Ruderausschläge und Systemdaten folgen den veröffentlichten Angaben zur Cessna 172S (Flughandbuch der 172S, Revision 5, und Kennblatt 3A12 der FAA); Die Aussenhaut folgt einem Foto mit zurückgerechneter Kamera, auf rund 2 cm genau; Leitungsführung und die Lage kleiner Bauteile sind angenähert, die Lackierung ist neutral und ohne Kennzeichen. Der Motor zeigt den Aufbau eines Lycoming-Vierzylinders mit den Massen des IO-360. Die Steuerzeiten sind typische Lehrwerte, der Rädertrieb ist vereinfacht (die Nockenwelle hängt direkt am Zahnrad der Kurbelwelle), je Ventil ist eine Feder gezeichnet und von den zwei Unterdruckpumpen der 172S eine. Der Motorlauf ist eine schematische Simulation für den Standlauf auf Meereshöhe mit plausiblen Werten, nicht mit Werten aus dem Flughandbuch; der Kraftstoffverbrauch läuft 15-fach beschleunigt, die Drehung ist stark verlangsamt dargestellt. Grenzwerte stehen immer im Flughandbuch des einzelnen Flugzeugs. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+**Body & health**
 
-## Turbolader und Dieselmotor (Turbocharger & Diesel Engine)
+- [The Body in Flight: Heart, Blood, Hearing & G-Forces](koerper/)
+- [Spatial Disorientation: Balance & Vision](orientierung/)
+- [Body Clock: Fatigue, Sleep & Jet Lag](muedigkeit/)
+- [Health & Toxic Hazards](gesundheit/)
+- [Cosmic Radiation](strahlung/)
 
-`turbolader/` (Seitentitel «Turbocharger & Diesel Engine», auf Englisch) zeigt den aufgeladenen Kolbenmotor und den Flugdiesel für das Fach 021 (Dejan, 22.12.2026). Vorbilder sind der Continental TSIO-360-RB der Piper Seneca V und der Austro Engine AE300 der Diamond DA42. Das Modell ergänzt `cessna-172/` (Saugmotor, Vergaser, Zündung) und wiederholt dessen Inhalt nicht. Reiter Lessons · Turbo · Cycle · Diesel.
+**Mind & teamwork**
 
-**Im Browser öffnen:** [djsunji.github.io/3dshizzl/turbolader](https://djsunji.github.io/3dshizzl/turbolader/)
+- [Human Information Processing](informationsverarbeitung/)
+- [Human Error, CRM & Threat and Error Management](crm-tem/)
 
-- Reiter Turbo: Turbolader im Schnitt mit Turbine, Verdichter, Welle und Öl im Lager. Wastegate mit Öldruck-Steller, Regler mit Balg, Ladeluftkühler, Überdruckventil. Steigflug bis 25,000 ft, kritische Höhe bei 19,500 ft. Zum Vergleich festes Wastegate, Motor ohne Lader und mechanischer Lader. Wastegate klemmt offen oder zu, Abstellen mit und ohne Leerlauf
-- Reiter Cycle: Benzin- und Dieselzylinder im gleichen Massstab über den gleichen Kurbelwinkel, mit Flammenfront, Einspritzstrahlen, Klopfen, Last und Druckverlauf
-- Reiter Diesel: AE300 aufgeschnitten mit Common Rail, Glühkerzen, Wasserkühlung, Drehschwingungsdämpfer, Getriebe 1.69 : 1 und ECU A/B. Ausfall von Strom und Ladedruckregelung
-- 25 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+</details>
 
-### Bauen
+<details>
+<summary><b>050 Meteorology</b> (24)</summary>
 
-Die Quellen liegen in `turbolader/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `25-formen.js` und `28-bauteile.js` Gussteile im Schnitt, Rohre, Zahnräder, Strömung; `30-turbo.js` Turbolader; `35-benzin.js` Seneca-Motor und mechanischer Lader; `40-diesel.js` AE300; `45-zylinder.js`; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Kurven, Bedienung).
+**Atmosphere**
 
-```sh
-node turbolader/src/build.js
-node turbolader/src/pruefen.js
-```
+- [Standard Atmosphere & Density Altitude](isa/)
+- [Stability, Lapse Rates & Clouds](atmosphaere/)
+- [Air Masses & Visibility](luftmassen/)
+- [Precipitation](niederschlag/)
+- [Upper Winds & Contour Charts](hoehenwind/)
+- [Global Circulation & Climate](zirkulation/)
 
-### Hinweis
+**Pressure systems & storms**
 
-Lernmodell, nicht für den Flugbetrieb. Aus Unterlagen der Hersteller, dem EASA-Kennblatt und dem Flughandbuch der DA42 NG: Leistung, Drehzahl, Hubraum, Verdichtung, Gewicht, 19,500 ft der Seneca V, Ladedruck, Getriebe, Verbrauch und Temperaturgrenzen des AE300, 30 Minuten Pufferbatterie. Der Zwischenfall vom März 2007 stammt aus AVweb. Lehrwerte sind 38 inHg, Drehzahl und Temperaturen des Laders, Abkühlkurve, Zylinderdrücke, Raildruck und die kritische Höhe des AE300 (10,000 ft). Der Lader der Seneca ist vergrössert, Leitungen und Nebenteile sind zum Zeigen auseinandergezogen, der AE300 steht aufrecht statt geneigt. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+- [Pressure Systems, Fronts & Weather Hazards](wettersystem/)
+- [Supercells, Tornadoes & Severe Thunderstorms](superzelle/)
+- [Tropical Revolving Storms: Hurricanes, Typhoons & Cyclones](hurrikan/)
+- [Monsoon, ITCZ & Trade Winds](monsun/)
+- [Polar Lows & Arctic Cold-Air Outbreaks](polartief/)
 
-## Flugtreibstoff (Aviation Fuel)
+**Local winds**
 
-`treibstoff/` (Seitentitel «Aviation Fuel», auf Englisch) zeigt den Treibstoff selbst und das sichere Betanken für das Fach 021 (Dejan, 22.12.2026). Das Treibstoffsystem im Flugzeug steht in `systeme-e195/`, der Dieselmotor in `turbolader/`; beides wird hier nicht wiederholt. Reiter Lessons · Lab · Tank · Refuel.
+- [Local Winds & Turbulence](lokalwinde/)
+- [Foehn: South Foehn, North Foehn & Mountain Waves](foehn/)
+- [Bise: Cold North-East Wind over the Swiss Plateau](bise/)
+- [Mistral & Tramontane: Gap Winds of Southern France](mistral/)
+- [Bora: The Cold Downslope Wind of the Adriatic](bora/)
+- [Scirocco: Hot Wind from the Sahara](scirocco/)
 
-**Im Browser öffnen:** [djsunji.github.io/3dshizzl/treibstoff](https://djsunji.github.io/3dshizzl/treibstoff/)
+**Weather hazards**
 
-- Reiter Lab: sechs Versuche auf einem Labortisch. Sorten und Farben, Dichte mit Aräometer und Waage, Flammpunkt im geschlossenen Tiegel, Dampfblasen unter der Glocke, Kältebad, Wasserprobe mit Detektor
-- Reiter Tank: Stück eines Flügeltanks im Schnitt. Woher das Wasser kommt, Bakterien und Pilze, Auskühlen im Reiseflug, Eis am Öl-Wärmetauscher
-- Reiter Refuel: A321neo mit Druckbetankung, Liter und Kilogramm, Überlauf, Sicherheitszonen und Fluggästen an Bord. Cessna 172 mit Erdungskabel, Zapfpistolen, Drainprobe und Start mit falschem Treibstoff
-- 27 Lektionen in sieben Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+- [Aircraft Icing: Ice, Protection & De-Icing](vereisung/)
+- [Lightning & Static](blitzschlag/)
+- [Fog & Low Visibility Operations](nebel/)
+- [Volcanic Ash: Avoidance & Encounter](vulkanasche/)
+- [Mountain Flying: Over the Gotthard in a C172](gebirgsflug/)
 
-### Bauen
+**Reports & images**
 
-Die Quellen liegen in `treibstoff/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne und Licht; `28-menschen.js`; `30-labor.js`; `35-tank.js`; `40-vorfeld.js`, `43-acker.js`, `45-umgebung.js` und `47-betanken.js` für den A321neo; `50-cessna.js`; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Kurven, Bedienung). Die Flugzeuge kommen beim Bauen aus den Modellen des Repos.
+- [METAR to Sky: Weather Reports in 3D](metar/)
+- [Satellite & Radar Images](satellitenbild/)
 
-```sh
-node treibstoff/src/build.js
-node treibstoff/src/pruefen.js
-```
+</details>
 
-### Hinweis
+<details>
+<summary><b>061 General Navigation</b> (7)</summary>
 
-Lehrmodell, nicht für operative Zwecke. Dichte, Flammpunkt, Gefrierpunkt, Dampfdruck, Farben und Stutzenmasse folgen veröffentlichten Datenblättern und FAA-Unterlagen. Lehrwerte sind die Dampfkurven zwischen den bekannten Punkten, die Wassermengen, das Auskühlen des Tanks, das Wachstum der Bakterien, das Eis am Wärmetauscher, der Durchfluss, die Spannung ohne Erdungskabel, die Oktanzahl von Gemischen und der verkürzte Start.
+**Earth, time & charts**
 
-## Zapfluft und Klimaanlage (Air Conditioning & Bleed Air)
+- [Position, Distance & Direction on the Earth](navigationsglobus/)
+- [Time, Sunrise & Twilight](zeit/)
+- [Chart Projections: Mercator, Lambert & Polar Stereographic](karten/)
+- [Polar & Grid Navigation](polar-grid/)
 
-`klimaanlage/` (Seitentitel «Air Conditioning & Bleed Air», auf Englisch) zeigt den Weg der Luft vom Triebwerk durch die Klimageräte in die Kabine für das Fach 021 (Dejan, 22.12.2026). Der Kabinendruck steht in `druckkabine/`, die Enteisung in `vereisung/`; beides wird hier nicht wiederholt. Reiter Lessons · Bleed · Pack · Cabin · 787.
+**Compass & dead reckoning**
 
-**Im Browser öffnen:** [djsunji.github.io/3dshizzl/klimaanlage](https://djsunji.github.io/3dshizzl/klimaanlage/)
+- [Compass Swing & Magnetism](compass-swing/)
+- [Wind Triangle & Dead Reckoning](winddreieck/)
+- [VFR Navigation: Chart, Clock & Compass in a C172](sichtnavigation/)
 
-- Reiter Bleed: das Zapfluftnetz in der durchsichtigen A321neo mit zwölf Situationen (Flug, Flügelenteisung, APU, Bodengerät, Anlassen, Triebwerk aus, zu viele Verbraucher, Leck, Start mit Packs off). Dazu das aufgeschnittene LEAP-1A mit beiden Zapfstellen, HP-Ventil, Regel- und Überdruckventil und Vorkühler; Ausfall der Kühlluft mit automatischer Abschaltung
-- Reiter Pack: ein Klimagerät im Schnitt mit Wärmetauschern im Stauluftkanal, Verdichter, Turbine und Gebläse auf einer Welle, Nacherhitzer, Kondensator, Wasserabscheider, Bypassventil. Vier Tage vom heissen Vorfeld bis zur Reisehöhe, Kurve der Temperatur auf dem Weg. Zum Vergleich eine Dampfkälteanlage
-- Reiter Cabin: Mischkammer mit Umluft und Filtern, Heissluftbeimischung für drei Zonen, Notstauluft. Kabinenquerschnitt der A321neo mit Luftströmung, CO2, Feuchte, Ozon und Öldämpfen
-- Reiter 787: die Boeing 787-9 ohne Zapfluft, mit elektrischen Verdichtern und Heizmatten
-- 28 Lektionen in vier Gruppen, je mit Watch, Try it, «Exam tip» und Frage. Farben zeigen überall die Temperatur der Luft
+</details>
 
-### Bauen
+<details>
+<summary><b>062 Radio Navigation</b> (7)</summary>
 
-Die Quellen liegen in `klimaanlage/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand und Schaltungen des Netzes; `20-szene.js`, `25-formen.js`, `28-bauteile.js` Bühne und Bauteile aus `turbolader/`; `29-bauteile2.js` Ventile, Wärmetauscher, Temperaturfarben; `31-menschen.js`; `33-turbine.js`; `35-triebwerk.js`; `40-pack.js`; `45-dampf.js`; `48-mischer.js`; `50-flugzeug.js` A321neo mit Netz und Kabine; `55-b787.js`; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Kurven, Bedienung).
+**Radio aids & radar**
 
-```sh
-node klimaanlage/src/build.js
-node klimaanlage/src/pruefen.js
-```
+- [Radio Propagation: HF, VHF & SATCOM](funk/)
+- [Radio Navigation: VOR, ADF, RMI & HSI](funknavigation/)
+- [Primary, Secondary & Weather Radar](radar/)
+- [ADS-B & Surveillance](adsb/)
 
-`build.js` fügt alles zu `klimaanlage/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/`, die A321neo aus `a321neo/` und die Boeing 787-9 aus `b787-9/`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.ACS3D`: `hold(true)` hält die Schleife an, `step(dt)` zeichnet ein Bild, `openLesson(k)` öffnet eine Lektion, `act(code)` drückt einen Knopf.
+**Satellite & inertial navigation**
 
-### Hinweis
+- [Satellite Navigation: GNSS, DOP & RAIM](gnss/)
+- [PBN: RNAV, RNP, RF Legs & LPV](pbn/)
+- [Inertial Navigation: Laser Gyros & Drift](traegheitsnavigation/)
 
-Lernmodell, nicht für den Flugbetrieb. Druck, Temperaturgrenzen, Ventillogik, Durchflussstufen und Umluftanteil nach veröffentlichten Unterlagen zur A320-Familie und der HAW Hamburg (Scholz), Frischluft, CO2 und Ozon nach CS 25.831 und CS 25.832. Lehrwerte, gerechnet oder angenommen, sind: Drücke über der Leistung, Temperaturen und Wasser im Klimagerät, Anstieg der Abgastemperatur, Druckabfall bei zu vielen Verbrauchern, Verlauf von CO2 und Öldämpfen, Werte der Dampfkälteanlage. Leitungen und Ventile sind dicker gezeichnet als in Wirklichkeit, die Teile an Triebwerk, Klimagerät und Mischer auseinandergezogen.
+</details>
 
-## Fahrwerk, Räder und Bremsen (Landing Gear, Wheels & Brakes)
+<details>
+<summary><b>070 Operational Procedures</b> (7)</summary>
 
-`fahrwerk/` (Seitentitel «Landing Gear, Wheels & Brakes», auf Englisch) zeigt das Haupt- und Bugfahrwerk des A321neo von innen für das Fach 021 (Dejan, 22.12.2026). Ein- und Ausfahren, Anzeigen und Autobrake stehen in `systeme-e195/`, Aquaplaning und Rutschwerte in `pistenzustand/`; beides wird hier nicht wiederholt. Reiter Lessons · Leg · Wheel · Brake · Nose.
+**Hazards & emergencies**
 
-**Im Browser öffnen:** [djsunji.github.io/3dshizzl/fahrwerk](https://djsunji.github.io/3dshizzl/fahrwerk/)
+- [Wake Turbulence & Windshear](wirbelschleppen/)
+- [Bird Strike & Wildlife](vogelschlag/)
+- [Dangerous Goods in the Cargo Hold](gefahrgut/)
+- [Smoke, Evacuation & Ditching](notfall/)
 
-- Reiter Leg: Landung in Zeitlupe mit Öl und Stickstoff im aufgeschnittenen Federbein, richtig oder falsch gefüllt; Drehmomentschere; Seitenstrebe mit Knickverriegelung; Cessna 172, A321neo, 787-9 und 777-9 im Vergleich; Bugrad gegen Spornrad
-- Reiter Wheel: Reifen im Schnitt mit abgeschälten Lagen (Radial und Diagonal), geteilte Felge, Schmelzsicherungen, Reifendruck mit Aufstandsfläche, Rutschmarken
-- Reiter Brake: Bremspaket mit 4 Rotoren und 14 Kolben, Verschleissstift, Kohlenstoff und Stahl; Wärme nach Landung, Startabbruch und schleifender Bremse mit Schmelzsicherung und Gebläse; Anti-Skid mit Sensor, Rechner und Servoventil
-- Reiter Nose: Lenkung mit Zahnstange, Schleppen mit Bypass Pin, Nachlauf, Flattern mit und ohne Dämpfer, Zentriernocken
-- 29 Lektionen in sechs Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+**Operations**
 
-Nachgeschlagen sind Reifengrösse, Last- und Geschwindigkeitsangaben, Zahl der Rotoren und Kolben, 70 MJ, Lenk- und Schleppwinkel, 9° Neigung und 50 mm Versatz am Bugrad, 177 °C der Schmelzsicherungen und die Druckgrenzen nach AC 20-97B. Der innere Aufbau des Federbeins ist ein vereinfachtes Lehrbuch-Federbein, nicht das genaue des A321. Drücke im Federbein, Dämpfung, Reibwerte, Bremswege, Temperaturverläufe und Radlasten sind Lehrwerte.
+- [Operator, AOC & Safety Management](operator/)
+- [RVSM: Reduced Vertical Separation](rvsm/)
+- [Noise Abatement: NADP 1 & 2 and Continuous Descent](laerm/)
 
-### Bauen
+</details>
 
-Die Quellen liegen in `fahrwerk/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `28-bauteile.js` Schnittflächen, Rohre, Strömung; `30-rad.js` Rad, Reifen, Bremse; `35-federbein.js` Hauptfahrwerk; `40-bugrad.js`; `45-szenen.js` Piste, Ventil, heisse Zonen, Flotte; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Kurven, Bedienung). Die vier Flugzeuge kommen beim Bauen aus den Modellen des Repos: nach Änderungen dort neu bauen.
+<details>
+<summary><b>081 Principles of Flight</b> (11)</summary>
 
-```sh
-node fahrwerk/src/build.js
-node fahrwerk/src/pruefen.js
-```
+**Lift, drag & high speed**
 
-## Navigationsglobus, General Navigation auf der Kugel
+- [Where Lift Comes From](auftrieb/)
+- [Boundary Layer & Stall](grenzschicht/)
+- [High-Lift Devices: Flaps, Slats & Krueger Flaps](hochauftrieb/)
+- [Induced Drag & Winglets](winglets/)
+- [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
 
-`navigationsglobus/` ist ein interaktiver 3D-Globus für die ATPL-Theorie General Navigation: zwei Positionen setzen, Thema wählen, Konstruktion auf der Kugel ansehen und den Rechenweg ablesen. Die Seite ist auf Englisch, für angehende Linienpilotinnen und Linienpiloten, mit den Begriffen der EASA-Prüfung. Im gemeinsamen Menü stehen Themen und Übungen unter Lessons, die Route unter Parts, die Einstellungen des Globus unter View und Anleitung und Quellen unter Info.
+**Control & manoeuvres**
 
-**Im Browser öffnen:** [djsunji.github.io/3dshizzl/navigationsglobus](https://djsunji.github.io/3dshizzl/navigationsglobus/)
+- [Stability & Control: Static & Dynamic Modes](stabilitaet/)
+- [Flight Controls & Flutter](steuerung/)
+- [Turning Flight: Bank, Radius, Slip & Skid](kurvenflug/)
+- [Flight Envelope: V-n Diagram, Gusts & Spin](flugbereich/)
+- [Crosswind & Landing Technique](seitenwind/)
+- [Forced Landing: Engine Failure in a C172](notlandung/)
 
-- Positionen eingeben, Beispiele laden oder eine von 197 Hauptstädten wählen (Suche auf Englisch oder Deutsch); A und B lassen sich direkt auf dem Globus verschieben
-- Sieben Themen: Position, Departure, Convergency und Conversion Angle, Great Circle und Rhumb Line, Variation, Karten (Mercator, Lambert, polar-stereografisch), Zeit mit Sonnenstand und Tag-Nacht-Grenze. Auf den ersten Blick steht nur das Wichtigste da; Rechenweg, Theorie, Koordinaten und alle Werte lassen sich aufklappen
-- Übungsmodus «Practice»: pro Thema mindestens 20 Aufgaben (zusammen 70 Arten von Rechenaufgaben und 75 Verständnisfragen), in Runden zu 20 Aufgaben mit Punktestand; nach dem Prüfen zeigt der Globus die Lösung
-- Standardmässig Satellitenbild, umschaltbar auf ein Gradnetz im Stil einer Luftfahrtkarte; Oberfläche hell oder dunkel
-- «Hide menu» (Taste M) zeigt nur noch den Globus, «Full screen» (Taste F) schaltet das Vollbild des Browsers, wo er es erlaubt
-- Bedienung mit Maus, Tastatur oder Touch, eigenes Layout fürs Handy
+</details>
 
-Ziehen dreht, Mausrad oder zwei Finger zoomen, Pfeiltasten drehen. Ein Klick auf eine Hauptstadt setzt A oder B dorthin.
+<details>
+<summary><b>082 Principles of Flight (H)</b> (1)</summary>
 
-### Öffnen
+**Rotor aerodynamics**
 
-Am einfachsten über GitHub Pages (Link oben). Lokal läuft die Seite auch direkt als Datei (`navigationsglobus/index.html`), nur das Satellitenbild braucht einen Webserver, weil es nachgeladen wird (ohne Server zeigt der Globus flache Ersatzfarben): zum Beispiel `python3 -m http.server` im Ordner `navigationsglobus/` starten und `http://localhost:8000` öffnen. Die Schrift Overpass kommt von Google Fonts.
+- [Vortex Ring & Rotor Limits](rotorgrenzen/)
 
-### Bauen
+</details>
 
-Die Quellen liegen in `navigationsglobus/src/`: `page.html` (Seite, Layout und Stil), `math.js` (Rechenkern), `app.js` (Globus und Bedienung), `quiz.js` (Übungen), `boot.js` (Start) und `caps.js` (Hauptstädte).
+<details>
+<summary><b>Aircraft</b> (25)</summary>
 
-```sh
-node navigationsglobus/src/build.js
-```
+**Airliners**
 
-fügt alles zu `navigationsglobus/index.html` zusammen. Mit `DEBUG=1` entsteht stattdessen `debug.html` mit Zugängen für Tests; diese Datei gehört nicht ins Repository.
+- [Airbus A321neo](a321neo/)
+- [Embraer E195-E2](e195-e2/)
+- [Bombardier CRJ900](crj900/)
+- [De Havilland Canada Dash 8‑400](dash8-400/)
+- [Boeing 737-200](b737-200/)
+- [Airbus A350-900](a350-900/)
+- [Boeing 787-9 Dreamliner](b787-9/)
+- [Boeing 777-9](b777-9/)
+- [Boeing 747-8 Intercontinental](b747-8/)
+- [Airbus A380-800](a380/)
+- [Concorde](concorde/)
 
-Die Daten entstehen mit den Werkzeugen in `navigationsglobus/src/daten/`:
+**Light aircraft**
 
-- Küsten: `node navigationsglobus/src/daten/build_land.js land-50m.json 0.03 0.003 navigationsglobus/land.js`, mit `land-50m.json` aus dem npm-Paket world-atlas@2.0.2 (Natural Earth 1:50 Mio.)
-- Hauptstädte: `node navigationsglobus/src/daten/build_caps.js ne_110m_populated_places.geojson cities.json navigationsglobus/src/caps.js`, mit Natural Earth (Populated Places) und dem npm-Paket cities.json (GeoNames)
-- Satellitenbild: `python3 navigationsglobus/src/daten/build_earth.py earth-blue-marble.jpg navigationsglobus/earth.webp` (braucht Pillow), mit dem Bild der NASA aus dem npm-Paket three-globe
+- [Cessna 172 Skyhawk](cessna-172/)
+- [Piper Arrow (PA-28R)](piper-arrow/)
+- [Piper Seneca V](piper-seneca/)
+- [Diamond DA42](da42/)
 
-### Hinweis
+**Helicopters**
 
-Lernhilfe für die Theorie, nicht für Flugvorbereitung oder Navigation im Flug. Gerechnet wird wie in der Prüfung auf der Kugel mit 1′ Grosskreisbogen = 1 NM; Kurse sind rechtweisend. Variation aus dem World Magnetic Model WMM2025 (NOAA und British Geological Survey), gültig bis Ende 2029. Küsten und Hauptstädte: Natural Earth (gemeinfrei) und GeoNames (CC BY 4.0). Satellitenbild: NASA Earth Observatory, Blue Marble Next Generation mit Relief und Meerestiefen.
+- [Robinson R44 Raven II](r44/)
+- [Schweizer 300C](schweizer-300c/)
+- [Airbus H125](h125/)
+- [Airbus H145](h145/)
+- [Agusta A109S Grand](a109/)
+- [Sikorsky UH-60L Black Hawk](uh-60/)
 
-## Piste 09/27, Befeuerung, Markierungen und Funknavigation
+**Military & spy planes**
 
-`piste/` (Seitentitel «Runway 09/27», auf Englisch, mit 9 Lektionen) ist ein interaktives 3D-Modell einer Instrumentenpiste von 3000 × 45 m mit Markierungen, Pisten-, Rollweg- und Anflugbefeuerung nach ICAO Annex 14 und FAA, dazu ILS, DVOR/DME und NDB nach ICAO Annex 10, mitten in einer Landschaft.
+- [F/A-18C Hornet, Swiss Air Force](fa-18c/)
+- [F-22A Raptor](f-22/)
+- [Lockheed SR-71 Blackbird](sr-71/)
+- [Lockheed U-2A](u-2a/)
 
-**Im Browser öffnen:** [djsunji.github.io/3dshizzl/piste](https://djsunji.github.io/3dshizzl/piste/)
+</details>
+
+<!-- liste:ende -->
 
 - Kategorie wählen: Nicht-Präzisionsanflug, CAT I, CAT II oder CAT III. Pisten- und Rollwegbefeuerung folgen der Kategorie: Mittellinien- und Aufsetzzonenfeuer, Haltebalken, Rollweg-Mittellinienfeuer und Abstand des Rollhalts
 - Anflugbefeuerung je Kategorie in mehreren Bauarten: ICAO-Barretten, ICAO-Distanzcode (Calvert), FAA ALSF-2, ALSF-1, MALSR, MALSF, ODALS und einfache Anflugbefeuerung, dazu Lead-in-Feuer (RLLS) auf einem gekrümmten Anflugweg und REIL
