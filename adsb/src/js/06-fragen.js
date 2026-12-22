@@ -1,0 +1,53 @@
+// Fragen der Übung: [Thema, Frage, [richtig, falsch, falsch, falsch], Begründung], dazu gerechnete Fragen. Ohne Browser prüfbar.
+const QBANK = [
+  ['sys', 'Which sensor is independent and non-cooperative?', ['Primary radar', 'SSR Mode S', 'ADS-B', 'Multilateration'], 'Primary radar uses the echo from the skin of the aircraft. No equipment on board is needed.'],
+  ['sys', 'Multilateration is…', ['cooperative and independent', 'cooperative and dependent', 'non-cooperative and independent', 'non-cooperative and dependent'], 'The transponder must send (cooperative), but the ground works out the position (independent).'],
+  ['sys', 'What does an aircraft without transponder look like on a screen with SSR, ADS-B and multilateration only?', ['It is not shown', 'A target without label', 'A target with callsign only', 'A target with level only'], 'All three need a signal from the transponder.'],
+  ['sys', 'The transponder of an airliner fails. Which source can still show it?', ['Primary radar', 'SSR', 'ADS-B on 1090 MHz', 'Multilateration'], 'ADS-B on 1090 MHz is sent by the Mode S transponder, so it fails too.'],
+  ['sys', 'On which frequency do SSR replies and ADS-B messages arrive at the ground station?', ['1090 MHz', '1030 MHz', '978 MHz', '1575.42 MHz'], '1030 MHz is the interrogation, 1090 MHz the reply. 978 MHz is UAT in the USA, 1575.42 MHz is GPS L1.'],
+  ['sys', 'Which error of a radar grows with the distance?', ['Cross-range error, because bearing is an angle', 'Altitude error of Mode C', 'Error of the callsign', 'Range error of the pulse'], 'The same angular error covers more nautical miles further away.'],
+  ['sys', 'With an ATS surveillance system the usual en-route horizontal minimum is…', ['5 NM', '10 NM', '1 NM', '15 NM'], '5 NM, which the authority can reduce, for example to 3 NM in approach.'],
+  ['adsb', 'ADS-B stands for…', ['Automatic Dependent Surveillance – Broadcast', 'Air Data System – Barometric', 'Automatic Direction Service – Beacon', 'Approach Data Service – Broadcast'], 'Automatic: no action. Dependent: position from on board. Broadcast: to everyone.'],
+  ['adsb', 'Where does the position in an ADS-B message normally come from?', ['GNSS on board', 'The nearest radar', 'The VOR receiver', 'Multilateration stations'], 'The aircraft reports its own position, normally from GNSS.'],
+  ['adsb', 'How often is the airborne position sent on 1090 MHz?', ['About twice per second', 'Every 5 seconds', 'Every 12 seconds', 'Every 14 minutes'], 'Position and velocity twice per second each, identification every 5 seconds.'],
+  ['adsb', 'How long is an extended squitter?', ['112 bits', '56 bits', '24 bits', '1090 bits'], 'The short Mode S format has 56 bits, the extended squitter 112.'],
+  ['adsb', 'What identifies the airframe in every ADS-B message?', ['The 24-bit address', 'The squawk 7000', 'The flight plan number', 'The SELCAL code'], 'The unique ICAO 24-bit aircraft address.'],
+  ['adsb', 'Which level information does ADS-B send in the normal airborne position message?', ['Pressure altitude', 'Altitude on local QNH', 'Radio height', 'Selected altitude only'], 'Referenced to 1013.25 hPa, just like Mode C.'],
+  ['adsb', 'NACp in an ADS-B message describes…', ['the accuracy of the position', 'the size of the aircraft', 'the number of receivers', 'the noise on the frequency'], 'NACp: accuracy (95 %). NIC and SIL describe integrity.'],
+  ['adsb', 'What is an advantage of ADS-B over radar?', ['High update rate and accuracy independent of range', 'It needs no equipment on board', 'It does not depend on GNSS', 'It works below the horizon'], 'The weak points are the equipment and the dependence on GNSS.'],
+  ['adsb', 'ADS-B In means that the aircraft…', ['receives ADS-B messages of others', 'transmits its position', 'is inside controlled airspace', 'has logged on with ATC'], 'Out = transmit, In = receive.'],
+  ['adsb', 'Which service brings weather and NOTAM into the cockpit on 978 MHz in the USA?', ['FIS-B', 'TIS-B', 'ADS-C', 'VOLMET'], 'FIS-B: flight information service – broadcast.'],
+  ['adsb', 'ADS-B Out in the EU, IFR as GAT: which limits apply?', ['MTOM above 5,700 kg or cruising TAS above 250 kt', 'MTOM above 2,000 kg', 'Above FL285 only', 'More than 19 seats'], 'One of the two limits is enough.'],
+  ['adsb', 'The cockpit traffic display (ADS-B In) shows no traffic. What does this mean?', ['There may still be traffic without ADS-B', 'The airspace is empty', 'TCAS has failed', 'ATC separates you from everyone'], 'Aircraft without ADS-B Out, for example many gliders, are missing. Look out.'],
+  ['mlat', 'Multilateration calculates the position from…', ['time differences of arrival', 'signal strength', 'Doppler shift', 'antenna bearing'], 'TDOA. Each pair of stations gives a hyperbola.'],
+  ['mlat', 'How many stations are needed if the altitude is already known?', ['3', '2', '4', '6'], 'Two differences give two lines that cross. Without altitude four stations are needed.'],
+  ['mlat', 'All places with the same time difference to two stations lie on…', ['a hyperbola', 'a circle', 'a straight line', 'an ellipse'], 'Constant difference of distances = hyperbola; in space a hyperboloid.'],
+  ['mlat', 'Which equipment does an aircraft need for multilateration?', ['A normal transponder', 'ADS-B In', 'A SATCOM antenna', 'A second GNSS'], 'Mode A/C, Mode S or ADS-B signals can all be used.'],
+  ['mlat', 'Outside the area enclosed by the stations, accuracy is…', ['worse', 'better', 'the same', 'better only at low level'], 'The hyperbolas run nearly parallel there.'],
+  ['mlat', 'What is WAM?', ['Wide area multilateration', 'Weather avoidance mode', 'Wake alert message', 'Waypoint altitude monitor'], 'Multilateration for approach and en-route areas.'],
+  ['adsc', 'ADS-C differs from ADS-B because it…', ['is an agreement with an ATS unit', 'uses 1090 MHz', 'needs primary radar', 'is received by all aircraft nearby'], 'C = contract: reports go over a data link to the unit that asked.'],
+  ['adsc', 'Which three kinds of ADS-C contract exist?', ['Periodic, event and demand', 'Normal, urgent and distress', 'Short, medium and long', 'Oceanic, domestic and approach'], 'Emergency is a mode started by the crew, not a contract.'],
+  ['adsc', 'Which report comes when the aircraft leaves the agreed altitude band?', ['Level range deviation event', 'Demand report', 'Waypoint change event', 'Periodic report'], 'One of the four events, together with lateral deviation, vertical rate change and waypoint change.'],
+  ['adsc', 'Who activates the ADS-C emergency mode?', ['The flight crew', 'The controller', 'The satellite operator', 'The airline’s dispatch'], 'The crew. The reports are then marked as emergency.'],
+  ['adsc', 'What does ATC see between two periodic ADS-C reports?', ['A calculated position', 'The live position', 'A primary radar echo', 'Nothing at all'], 'The system extrapolates from the last report until the next one arrives.'],
+  ['adsc', 'Space-based ADS-B: what do the satellites receive?', ['The normal 1090 MHz broadcast', 'ADS-C reports only', 'SSR interrogations on 1030 MHz', 'HF position reports'], '66 satellites carry receivers for the same message as on land.'],
+  ['gnss', 'GNSS is jammed in a region. What happens to ADS-B targets there?', ['They can disappear from the screen', 'They become more accurate', 'They change to Mode C', 'Nothing'], 'The aircraft has no valid GNSS position to report.'],
+  ['gnss', 'Why is spoofing more dangerous than jamming?', ['The wrong position can look valid', 'It destroys the receiver', 'It affects only light aircraft', 'It blocks 1090 MHz'], 'Jamming is noticed quickly. Spoofing moves the position without a clear warning.'],
+  ['gnss', 'How can ATC detect a false ADS-B position?', ['By comparing it with radar or multilateration', 'By asking for squawk 7000', 'By a higher update rate', 'By the callsign'], 'Independent sensors measure the true position.'],
+];
+const QT0 = ['sys', 'adsb', 'mlat', 'adsc', 'gnss', 'calc'];
+function shuffle(R, a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const F0 = n => Math.round(n).toLocaleString('en-US');
+function calcQ(R) {
+  const pick = a => a[Math.floor(R() * a.length)], mk = (q, ok, alt, u, why, dg) => { const f = x => (dg ? x.toFixed(dg) : F0(x)) + u, a = [f(ok)]; for (const x of alt) if (!a.includes(f(x)) && a.length < 4) a.push(f(x)); for (let i = 1; a.length < 4; i++) { const x = f(ok * (1 + i * 0.35)); if (!a.includes(x)) a.push(x); } return { q, a, why }; }, k = Math.floor(R() * 5);
+  if (k === 0) { const f = pick([90, 100, 160, 250, 360, 400]), h = pick([25, 100, 225, 400]), r = horizonNm(h, f * 100); return mk(`Aircraft at FL${f}, ground antenna at ${h} ft, flat land. Theoretical range?`, r, [1.23 * Math.sqrt(f * 100 + h) * 0.7, r * 1.4, r * 1.85], ' NM', `1.23 × (√${F0(f * 100)} + √${h}) = 1.23 × ${F0(Math.sqrt(f * 100) + Math.sqrt(h))} = ${F0(r)} NM.`); }
+  if (k === 1) { const g = pick([240, 300, 360, 420, 480]), p = pick([5, 10, 12]), d = g * p / 3600; return mk(`Ground speed ${g} kt, the radar antenna turns once in ${p} seconds. How far does the aircraft fly between two updates?`, d, [d * 2, d / 2, d * 3], ' NM', `${g} ÷ 3,600 × ${p} = ${d.toFixed(2)} NM.`, 2); }
+  if (k === 2) { const n = pick([10, 20, 50, 100]), d = n * 0.3; return mk(`A multilateration clock is wrong by ${n} ns. Which error in distance is this (light: 0.3 m per ns)?`, d, [d * 10, d / 3, d * 3], ' m', `${n} × 0.3 m = ${F0(d)} m.`); }
+  if (k === 3) { const g = pick([420, 450, 480, 510]), m = pick([10, 14, 20, 30]), d = g * m / 60; return mk(`ADS-C reports come every ${m} minutes, ground speed ${g} kt. Distance flown between two reports?`, d, [d / 2, d * 1.5, d * 2], ' NM', `${g} ÷ 60 × ${m} = ${F0(d)} NM.`); }
+  const D = pick([30, 60, 120]), e = pick([0.1, 0.2, 0.5]), d = D * e * Math.PI / 180; return mk(`A radar has a bearing error of ${e}°. How large is the position error at ${D} NM?`, d, [d * 2, d * 4, d / 2], ' NM', `1-in-60 rule: ${D} × ${e} ÷ 60 ≈ ${(D * e / 60).toFixed(2)} NM.`, 2);
+}
+function makeQuestion(R, type, last) {
+  if (type === 'calc' || (!type && R() < 0.2)) { let c = calcQ(R); if (c.q === last) c = calcQ(R); const ok = c.a[0], a = shuffle(R, c.a.slice()); return { type: 'calc', q: c.q, a, c: a.indexOf(ok), why: c.why }; }
+  const pool = QBANK.filter(q => (!type || q[0] === type) && q[1] !== last), q = pool[Math.floor(R() * pool.length)], a = shuffle(R, q[2].slice()); return { type: q[0], q: q[1], a, c: a.indexOf(q[2][0]), why: q[3] };
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = { QBANK, QT0, makeQuestion, calcQ };
