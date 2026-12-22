@@ -2,7 +2,8 @@
 // Geht für alle Flugzeugseiten, deren src/js/01-core.js die Marken «Mathe», «const scene = new T.Scene();» und «Geometrie-Helfer»
 // hat und deren Aussenteile in 02- bis 05-Dateien liegen: b747-8, b777-9, b787-9, a350-900, a380, b737-200, dash8-400.
 //   const src = require('gemeinsam/flugzeug-auszug.js')(repo, 'b777-9', 'makeB7779');
-//   window.makeB7779(THREE, renderer, { srgb, low })  ->  { ROOT, root, comps, byId, ENG, poseGear, spin, len, name }
+//   window.makeB7779(THREE, renderer, { srgb, low })  ->  { ROOT, root, comps, byId, ENG, poseGear, ANIM, setPivot, W, HT, spin, len, name }
+// (ANIM + setPivot stellen Ruder und Klappen, W und HT sind die Grundrisse von Flügel und Höhenleitwerk)
 // Das Fahrwerk ist eingefahren (Reiseflug); poseGear(1) fährt es aus, wo die Quelle poseGear hat.
 // ROOT: Nase nach +x, y nach oben, Rumpfmitte bei y = 0, Radomspitze bei x = 0 (das Flugzeug liegt also bei x < 0).
 // Kabine, Cockpit, Systeme, Vorfeld und Bedienung bleiben weg. Fehlt eine Marke in den Quellen, bricht der Bau ab.
@@ -68,6 +69,7 @@ let spinAuto = opts.spin !== false;
 return {
   ROOT, root, comps, byId, ENG: typeof ENG !== 'undefined' ? ENG : [], name: ${JSON.stringify(kopf)}, len: typeof LOA !== 'undefined' ? LOA : typeof LEN !== 'undefined' ? LEN : null,
   poseGear: typeof poseGear === 'function' ? poseGear : null,
+  ANIM: typeof ANIM !== 'undefined' ? ANIM : null, setPivot: typeof setPivot === 'function' ? setPivot : null, W: typeof W !== 'undefined' ? W : null, HT: typeof HT !== 'undefined' ? HT : null,
   spin(a) { spinAuto = false; spinSet(a); },
 };
 };
