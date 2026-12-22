@@ -3040,3 +3040,57 @@ node operator/src/pruefen.js
 `build.js` fügt alles zu `operator/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/`, die A321neo mit Kabine aus `a321neo/`, Bild, Umland und Menschen aus `unfall/src/`, Papiere, Schilder und `base.css` aus `lufttuechtigkeit/src/` sowie Fahrzeugteile aus `geschaeftsmodelle/src/`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.OPAPP`.
 
 Schematisches Lernmodell, nicht für operative Zwecke. Regeln nach Verordnung (EU) Nr. 965/2012 (ORO.GEN, ORO.AOC, ORO.MLR, CAT.GEN.MPA, ARO.GEN), (EU) Nr. 376/2014, ICAO Annex 6 und 19. Die Risikomatrix folgt dem Muster aus ICAO Doc 9859; Betrieb, Leute, Ereignis, Tage und die Bewertung der drei Gefahren sind erfunden.
+
+## ICAO und internationales Luftrecht (ICAO & International Air Law)
+
+`luftrecht/` (Seitentitel «ICAO & International Air Law», auf Englisch) zeigt für das Fach 010 Air Law, wem der Himmel gehört und welches Abkommen wann gilt (Dejan, 22.12.2026). Reiter Lessons · World · Airspace · ICAO · Liability · Practice. Die neun Freiheiten der Luft stehen in `geschaeftsmodelle/`, die Signale beim Abfangen in `vorflug/`, die Unfalluntersuchung in `unfall/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/luftrecht](https://djsunji.github.io/3dshizzl/luftrecht/)
+
+- Reiter World: Weltkugel mit antippbaren Staaten, eingefärbt nach ICAO, Rat, Transit- und Transportabkommen, Montréal 1999, EASA, EUROCONTROL und ECAC. Drei Flüge (Zürich–Boston und Zürich–Johannesburg mit A350-900, Sydney–Santiago mit 787-9) durch farbige Lufträume, die an den Grenzen als Wände stehen
+- Reiter Airspace: massstäblicher Block mit zwei Staaten, 12 NM Küstenmeer und hoher See. Sechs Fälle: Grenzen, Linien- und Privatflug (Artikel 5 und 6), Staatsluftfahrzeug (F/A-18C), Abfangen (Artikel 3 bis), Straftat an Bord (Tokio 1963) mit den zwei Zeitbegriffen von «in flight», Schaden am Boden (Rom 1952)
+- Reiter ICAO: Versammlung mit 193, Rat mit 40, Kommission mit 21 Plätzen. Ein Blatt Papier wandert in sieben Schritten vom Vorschlag zum Standard. Flugplatz mit 19 nummerierten Nadeln, eine je Annex
+- Reiter Liability: gilt Montréal 1999 für dieses Ticket? Forderung und Zahlung als Münzstapel (1 Münze = 100 SZR), Grenzen von 1999, 2019 und 2024, Rechner für EG 261/2004
+- 23 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage, dazu Übungsfragen mit Bild
+
+### Bauen
+
+Die Quellen liegen in `luftrecht/src/`: `page.html`, `base.css` und `js/` (`02-laender.js` Grenzen, erzeugt mit `werkzeug/laender.js`; `05-rechnen.js` Mitgliederlisten, Flugstrecken und Haftung, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne, Linien, Schilder; `30-globus.js`; `35-luftraum.js`; `40-saal.js`; `45-annexe.js`; `50-muenzen.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Werte, Bedienung).
+
+```sh
+node luftrecht/src/build.js
+node luftrecht/src/pruefen.js
+```
+
+`build.js` fügt alles zu `luftrecht/index.html` zusammen und nimmt Rahmen und Flugzeug-Auszüge aus `gemeinsam/`, die Flugzeuge aus `a350-900/`, `b787-9/`, `a321neo/`, `fa-18c/` und `h145/` und die Cessna 172 aus `instrumente/`. Beim Öffnen lädt die Seite `navigationsglobus/earth.webp` und `gnss/earth-water.webp`. Für automatische Prüfungen gibt es `window.LAW`: `LAW.hold(true)` hält die Schleife an, `LAW.step(dt)` zeichnet ein Bild.
+
+### Hinweis
+
+Lernmodell, keine Rechtsberatung. Stand Dezember 2026. Nachgeschlagen: Chicagoer Abkommen, Rat mit 40 und Kommission mit 21 Mitgliedern seit 12. Juni 2026 und die vier neuen Ratsmitglieder vom 20. November 2026 (ICAO), Vertragsparteien des Transit- und Transportabkommens, Beträge von Montréal 1999 seit 28. Dezember 2024, Text von Tokio 1963 und Rom 1952, Reform der EG 261 (Verordnung (EU) 2026/2202, gilt ab 23. Oktober 2027). Viele Fragenkataloge nennen noch 36 Ratssitze, 19 Kommissionsmitglieder und die alten Beträge. Die Liste der Parteien von Montréal 1999 hat keinen Stichtag, einzelne neuere Beitritte können fehlen. Aus allgemeinem Lehrwissen ohne eigene Quelle: Wortlaut der Artikel 9, 16, 18, 29, 31, 33, 38, 84 und 90, Einzelheiten zu Den Haag, Montréal 1971 und Peking. Grenzen aus Natural Earth 1:50 Mio., vereinfacht, ohne Aussage zu strittigen Gebieten. Die Wände auf der Kugel sind stark überhöht, Flugzeuge vergrössert, die Strecken Grosskreise, der Block mit den Staaten A und B ist erfunden.
+
+## Health & Toxic Hazards: Tauchen, Essen, Tropen, Giftstoffe
+
+[`gesundheit/`](gesundheit/): interaktives 3D-Lernmodell zu Gesundheit und giftigen Stoffen für ATPL 040. Oberfläche auf Englisch mit den EASA-Begriffen. Herz, Blut, Gehör und G-Kräfte sind in [`koerper/`](koerper/), Hypoxie in [`druckkabine/`](druckkabine/), Alkohol und Medikamente in [`muedigkeit/`](muedigkeit/), Rauch und Evakuierung in [`notfall/`](notfall/).
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/gesundheit](https://djsunji.github.io/3dshizzl/gesundheit/)
+
+- Reiter Diving: ein Block Meer mit Taucher, Boot und Cessna 172. Tiefe, Tauchzeit, Wartezeit und Flughöhe sind einstellbar, derselbe Lauf ist im Blutgefäss und im durchsichtigen Piloten zu sehen (Bends, Creeps, Chokes, Staggers). Auch ohne Tauchen bis 43 000 ft, mit Sauerstoff vor dem Steigen. Dazu eine Flasche zum Gesetz von Henry
+- Reiter Food: Staphylokokken auf dem Crew-Essen unter der Lupe, nach Temperatur und Zeit, mit hitzefestem Gift. Danach ein achtstündiger Flug im Cockpit der A321neo mit gleichem oder verschiedenem Essen und vier Erregern
+- Reiter Tropics: Anopheles und Aedes nach Tageszeit, Malaria in den roten Blutkörperchen über drei Wochen, Weltkugel mit Malaria und Gelbfieber, Tabelle mit sieben Krankheiten
+- Reiter Toxic: neun Stoffe an der durchsichtigen A321neo zum Antippen, vier Wege in den Körper, Quecksilber auf Aluminium bis zum Riss, Dämpfe im Cockpit mit und ohne Masken
+- 25 Lektionen in vier Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `gesundheit/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Stickstoff, Keime, Mücken, Malaria, Quecksilber, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `42-tauchen.js`; `44-keime.js`; `46-flugzeug.js` Besatzung und Gefahrenstellen; `48-tropen.js`; `49-laender.js` Ländergrenzen, erzeugt mit `laender-bauen.js`; `50-globus.js`; `52-gift.js`; `60-lektionen.js`; `70-start.js` Ansichten, Schilder, Bedienung).
+
+```sh
+node gesundheit/src/build.js
+node gesundheit/src/pruefen.js
+```
+
+`build.js` fügt alles zu `gesundheit/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/`, den Piloten und das Blutgefäss aus `koerper/`, die A321neo aus `a321neo/` und die Cessna 172 aus `cessna-172/`. Für automatische Prüfungen gibt es `window.HEALTH3D`: `hold(true)` hält die Schleife an, `step(dt)` zeichnet ein Bild.
+
+### Hinweis
+
+Lernmodell, keine medizinische Beratung, **keine Tauchtabelle** und nicht für den Flugbetrieb. Nachgeschlagen: Wartezeiten nach dem Tauchen (EASA zu CAT.GEN.MPA.100, FAA AIM, Divers Alert Network), Dekompressionskrankheit (FAA-Broschüre), Beginn von Lebensmittelvergiftungen (CDC), Malaria, Gelbfieber, Dengue und Hepatitis A (WHO), Länder mit Malaria und Gelbfieber (WHO, Stand 2021), Ozon (CS-25.832), Lithiumbrand (FAA AC 120-80A), Quecksilber (ATSDR und US-Bericht ADA043160), Hydraulikflüssigkeit (Sicherheitsdatenblatt Skydrol PE-5). Lehrwerte sind: Menge und Ort der Blasen, Wachstum und Gift der Keime, Stechlust nach Uhrzeit, Fieberkurve, Zeiten bei Quecksilber und bei den Dämpfen im Cockpit. Aus Allgemeinwissen und nicht auf einer Quelle bestätigt: Cholera, Typhus, Hepatitis B, Tollwut, Mefloquin, Blausäure und Chlorwasserstoff aus brennendem Kunststoff, Regeln zum Crew-Essen im Betriebshandbuch. Der Stickstoff folgt sieben Gewebegruppen nach Bühlmann ZH-L16C. Ländergrenzen: Natural Earth.
