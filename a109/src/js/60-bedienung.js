@@ -226,10 +226,12 @@ function flyTo(p, t, dur, fov) {
   camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), f0: camera.fov, p1: p, t1: t, f1: fov, k: 0, dur: dur || 1.0 };
 }
 let inCockpit = false;
-function goCam(c, wide) { inCockpit = !!c[6]; const t = toWorld(V(c[3], c[4], c[5])), p = toWorld(V(c[0], c[1], c[2])), k = c[6] ? 1 : wide ? clamp(1.5 / camera.aspect, 1, 3) : clamp(1.25 / camera.aspect, 1, 2); p.sub(t).multiplyScalar(k).add(t); flyTo(p, t, undefined, c[6]); }
+let lastCam = null;                                                                      // letzte feste Ansicht, solange niemand selbst dreht; nach einer neuen Bildgrösse wird sie neu eingepasst
+function goCam(c, wide) { lastCam = [c, wide]; inCockpit = !!c[6]; const t = toWorld(V(c[3], c[4], c[5])), p = toWorld(V(c[0], c[1], c[2])), k = c[6] ? 1 : wide ? clamp(1.5 / camera.aspect, 1, 3) : clamp(1.25 / camera.aspect, 1, 2); p.sub(t).multiplyScalar(k).add(t); flyTo(p, t, undefined, c[6]); }
 function goView(n) { if ((n === 'engine') && S.cowl === 'on') { S.cowl = 'off'; applyVis(); syncView(); } if (CAMS[n]) goCam(CAMS[n], n !== 'engine' && n !== 'cockpit' && n !== 'rotor' && n !== 'fan'); }
 const _box = new T.Box3();
 function focusPart(p) {
+  lastCam = null;
   _box.makeEmpty(); p.g.updateWorldMatrix(true, true);
   p.g.traverse(m => { if (m.isMesh && !m.userData.cap && m !== flowMesh && m.geometry && !m.isSprite) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); _box.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)); } });
   if (_box.isEmpty()) return;
@@ -238,6 +240,7 @@ function focusPart(p) {
   flyTo(c.clone().addScaledVector(dir, r / Math.tan(FOV * D2R / 2) * 1.25 / Math.min(1, camera.aspect)), c, 0.8);
 }
 controls.addEventListener('change', () => { dirty = true; });
+controls.addEventListener('start', () => { lastCam = null; });
 
 /* ---------- Strömungspunkte: ein Körper mit vielen Kopien ---------- */
 const _m4 = new T.Matrix4(), _v3 = new T.Vector3(), _z4 = new T.Matrix4().makeScale(0, 0, 0);
@@ -280,7 +283,7 @@ function placeRoot(dt) {
 
 /* ---------- Schleife ---------- */
 let simAcc = 0, tAnim = 0, lastT = 0, loopOn = true, fanA = 0, n1a = [0, 0], n2a = [0, 0], poseKey = '';
-function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; }
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); const was = camera.aspect; camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; if (lastCam && Math.abs(was / camera.aspect - 1) > 0.02) goCam(lastCam[0], lastCam[1]); }
 /* Drehzahlen im Bild (Umdrehungen je Sekunde bei 100 %): sichtbar verlangsamt, in der Zeitlupe noch einmal deutlich */
 const RATE = { real: { r: 1.7, f: 2.6, n: 3.1 }, slow: { r: 0.045, f: 0.09, n: 0.14 } };
 function tick(dt) {

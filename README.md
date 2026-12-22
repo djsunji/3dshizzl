@@ -2213,6 +2213,34 @@ node schweizer-300c/src/pruefen.js
 
 Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Drehzahlen und Grenzen nach dem [Flughandbuch S300C/269C](https://manualmachine.com/schweizer/s300c269c/20332856-user-manual). Konturen, Rohre, Leitungen und kleine Teile sind nach Fotos angenähert. Angenommen sind die Aufteilung der Untersetzung auf Riemen und Kegelräder und das Innere der Getriebe; das Höhen-Fahrt-Diagramm zeigt nur die typische Form. Leistung, Kräfte und Autorotation sind vereinfacht. Es gilt das Flughandbuch des einzelnen Hubschraubers.
 
+## Vorflug, Lichter und Abfangen (Rules of the Air)
+
+`vorflug/` (Seitentitel «Rules of the Air», auf Englisch) zeigt für das Fach 010 Air Law, wer in der Luft ausweicht, wie man Positionslichter liest und was bei einer Interception zu tun ist (Dejan, 22.12.2026). Vorflug am Boden und Lichtsignale des Turms stehen in `rollen/`, Kollisionswarnung in `tcas/`. Reiter Lessons · Traffic · Lights · Intercept · Practice.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/vorflug](https://djsunji.github.io/3dshizzl/vorflug/)
+
+- Zwei Luftfahrzeuge auf Kollisionskurs, Winkel frei einstellbar: Gegenkurs, Kreuzen, Überholen mit dem 70°-Sektor. Das Modell bestimmt, wer ausweicht, und fliegt es; zum Vergleich weicht niemand aus, dreht jemand falsch oder reagiert erst im letzten Moment
+- Rangfolge mit echten Mustern: Ballon, Segelflugzeug ASK 21, Zeppelin NT, Schleppzug, Cessna 172, Dash 8-400 und A321neo
+- Landung auf Piste 27: der Tiefere zuerst, kein Hineindrängen, Segelflugzeug, Notlandung
+- Positionslichter mit den Sektoren 110°, 110° und 140°, Beacon und Strobes, bei Tag und Nacht. Der Betrachter lässt sich um das Flugzeug drehen
+- Abfangen durch zwei F/A-18C der Schweizer Luftwaffe: Annäherung in drei Phasen, Signalserien 1 bis 6 mit Antwort, Rennbahn neben einem langsamen Flugzeug, Sprechgruppen
+- 23 Lektionen in sechs Gruppen, je mit Erklärung, Knöpfen, «Exam tip» und Frage, dazu Übungsfragen mit immer neuen Begegnungen
+
+### Bauen
+
+Die Quellen liegen in `vorflug/src/`: `page.html`, `base.css` und `js/` (`06-regeln.js` Rechenkern: Vorflug, Flugwege, Lichter, Abfangen, Fragen, auch mit `node` prüfbar; `10-basis.js` Zustand; `30-flieger.js` ASK 21, Zeppelin NT, Ballon; `40-flotte.js` Flugzeuge und ihre Lichter; `45-bild.js` Wege, Sektoren, Nacht; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Menü, Bedienung).
+
+```sh
+node vorflug/src/build.js
+node vorflug/src/pruefen.js
+```
+
+`build.js` fügt alles zu `vorflug/index.html` zusammen und holt Gelände und Flugplatz Waldau aus `circling/`, die A321neo aus `a321neo/`, die Dash 8 aus `dash8-400/`, die Cessna 172 aus `cessna-172/`, die F/A-18C aus `fa-18c/` (über `gemeinsam/jet-auszug.js`, ohne Innenteile) und den Rahmen und die Volumenwolken aus `gemeinsam/`. `pruefen.js` prüft ohne Browser die Vorflugregeln aus beiden Cockpits, die Abstände aller Begegnungen und Landungen, die Lichtsektoren, die Signale und die Fragen. `window.ROA` steht für Tests immer zur Verfügung.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Regeln nach SERA.3201 bis 3215 und SERA.11015 (EU 923/2012) und ICAO Annex 2. SERA nennt für «head-on» keinen Winkel; das Modell nimmt 15° auf jede Seite. Ausweichkurven, Abstände und Geschwindigkeiten sind Beispiele. In der Übersicht sind die Flugzeuge vergrössert. ASK 21, Zeppelin NT und Ballon sind nach veröffentlichten Hauptmassen gebaut, Einzelheiten angenähert. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
 ## Sikorsky UH-60L Black Hawk: Turbinenhubschrauber mit geneigtem Heckrotor
 
 `uh-60/` (auf Englisch) zeigt den Sikorsky UH-60L Black Hawk (S-70) von aussen bis zur Turbinenschaufel: Zelle und Fahrwerk, voll gelenkiger Vierblattrotor mit Elastomerlagern, Taumelscheibe, Hauptgetriebe mit zwei Freiläufen, um 20° geneigter Heckrotor, Stabilator, zwei T700-GE-701C mit Staubabscheider, APU, Kraftstoff, Hydraulik, Elektrik, Feuerlöschanlage und Cockpit (021 Flugzeugkunde und 082 Aerodynamik Hubschrauber; Dejan, 22.12.2026). Reiter Lessons · Parts · Run · View · Info.
@@ -2960,3 +2988,30 @@ node niederschlag/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Tröpfchen sind grösser und näher beieinander als in Wirklichkeit, die Zeit läuft schneller, Höhen an der Warmfront sind rund 19-fach überhöht, Lupe und A321neo vergrössert. Aufwinde, Wassergehalt, Hagelgrössen, Schmelz- und Gefrierstrecken und die Temperaturen der Front sind Lehrwerte. Niederschlagsarten und ihre Wolken nach dem International Cloud Atlas der WMO. Luftbild SWISSIMAGE © swisstopo, Höhen AWS Terrain Tiles.
+
+## Blitzschlag und statische Elektrizität (Lightning & Static)
+
+`blitzschlag/` (Seitentitel «Lightning & Static», auf Englisch) zeigt den Blitzschlag am Flugzeug, den Schutz und die Kontrolle danach für die Fächer 050 Meteorology und 021 Airframe & Systems, mit Bezügen zu 062 und 070 (Dejan, 22.12.2026). Reiter Lessons · Strike · Protect · Static · Ground. Das Gewitter selbst steht in `superzelle/` und `wettersystem/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/blitzschlag](https://djsunji.github.io/3dshizzl/blitzschlag/)
+
+- Reiter Strike: Einschlag in die A321neo in Zeitlupe mit echter Uhr. Ladungen, zwei Leitblitze, Hauptentladung, wandernder Fusspunkt vom Bug zum Heck, drei Stromwege. Dazu die Gewitterwolke mit Einschlägen nach Höhe, Temperaturen und Ladungen
+- Reiter Protect: Prüfhalle mit fünf Ständen (Hautproben aus Aluminium und Kohlefaser mit und ohne Kupfernetz, Tankhaut, Masseband, Kabel mit Oszilloskop, Rumpf als Faradaykäfig), Blitzzonen 1A bis 3 und Werkstoffe auf der A321neo
+- Reiter Static: Aufladung in Schnee, Eis und Regen, statische Entlader an und aus, Korona, Rauschen in ADF, HF und VHF, Elmsfeuer
+- Reiter Ground: Kontrolle nach dem Einschlag mit acht Fundstellen zum Antippen, Tanken mit Masseverbindung Schritt für Schritt, Gewitter über dem Vorfeld mit Abstand und Donner
+- 24 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage. «Soft flashes» dämpft das Blitzen, bei reduzierter Bewegung ist es von Anfang an ein
+
+### Bauen
+
+Die Quellen liegen in `blitzschlag/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Zeitverlauf, Strom, Aufladung, Schmelztiefe, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` und `25-welt.js` Licht, Himmel, Wolken, Vorfeld, Halle; `26-blitz.js` Blitzkanäle und Stromlinien; `30-flugzeug.js` A321neo mit Zonen, Brandspuren und Entladern; `35-einschlag.js`; `40-wolke.js`; `45-labor.js`; `50-vorfeld.js`; `60-lektionen.js`; `65-tafeln.js` Grafiken; `70-start.js` Ansichten, Schilder, Bedienung).
+
+```sh
+node blitzschlag/src/build.js
+node blitzschlag/src/pruefen.js
+```
+
+`build.js` fügt alles zu `blitzschlag/index.html` zusammen und nimmt Rahmen, Volumenwolken und den Flugzeug-Auszug aus `gemeinsam/` und die A321neo aus `a321neo/`. Beim Öffnen lädt die Seite das Luftbild `vogelschlag/fern.webp`. Für automatische Prüfungen gibt es `window.ZAP`: `ZAP.stop = true` hält die Schleife an, `ZAP.frame(now, dt)` zeichnet ein Bild.
+
+### Hinweis
+
+Lernmodell, nicht für Flugbetrieb oder Unterhalt. Prüfströme A bis D und Zonen nach FAA AC 20-53A, Häufigkeit, Höhe und Ablauf nach Airbus «Safety First», Boeing AERO, SKYbrary und MIT (2018), Elkton 1963 nach FAA «Lessons Learned», Masseverbindung beim Tanken nach Airbus und SKYbrary. Lehrwerte sind: Verteilung über die Höhen, Verweil- und Wiederholzeiten, Zonengrenzen am Flugzeug, Schmelztiefen, Spannungen und Ströme der Aufladung, Spannungen in den Kabeln und die Abstände 8 und 5 km auf dem Vorfeld. Blitzkanal, Ladungszeichen und Korona sind grösser gezeichnet als in Wirklichkeit. Luftbild SWISSIMAGE © swisstopo.

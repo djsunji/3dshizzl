@@ -1,0 +1,25 @@
+// Grafiken: Strom über der Zeit, Funkgeräte bei statischer Aufladung, Spannung über der Zeit.
+function chartBase(c) { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); const cs = getComputedStyle(document.documentElement); return { g, W: c.width, H: c.height, ink: cs.getPropertyValue('--ar-text').trim() || TH.ink, muted: cs.getPropertyValue('--ar-muted').trim() || TH.muted, grid: cs.getPropertyValue('--ar-border').trim() || TH.grid }; }
+function curve(g, pts, c, w, dash) { g.strokeStyle = c; g.lineWidth = w || 3; g.setLineDash(dash || []); g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.setLineDash([]); }
+function dot(g, x, y, c) { g.fillStyle = c; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.stroke(); }
+// Strom (logarithmisch) über der Zeit im Bild
+function drawAmps(id) {
+  const b = chartBase($(id)), g = b.g, W = b.W, H = b.H, L = 86, top = 34, bot = H - 40, X = t => L + (t - 3) / 14.2 * (W - L - 14), Y = a => bot - (Math.log10(Math.max(30, a)) - 1.5) / 4 * (bot - top); g.font = `500 19px ${FONT}`; g.lineWidth = 1; g.strokeStyle = b.grid; g.fillStyle = b.muted; g.textAlign = 'right';
+  for (const [a, t] of [[100, '100 A'], [1000, '1,000'], [10000, '10,000'], [100000, '100,000']]) { g.beginPath(); g.moveTo(L, Y(a)); g.lineTo(W - 14, Y(a)); g.stroke(); g.fillText(t, L - 6, Y(a) + 6); }
+  g.textAlign = 'center'; for (const ms of [0, 100, 200, 300, 500]) { const x = X(R.shown(ms)); g.beginPath(); g.moveTo(x, top); g.lineTo(x, bot); g.stroke(); g.fillText(ms === 500 ? '500 ms' : String(ms), Math.min(x, W - 34), bot + 23); }
+  const P = []; for (let t = 3; t <= 17.2; t += 0.02) P.push([X(t), Y(ampsShown(t))]); curve(g, P, '#1d6fe0', 4); g.font = `700 20px ${FONT}`; for (const [t, n, c] of [[R.T0.hit + 0.3, 'A', '#e0364b'], [R.T0.hit + 0.95, 'B', '#e09a1c'], [R.shown(60), 'C', '#16a34a'], [R.shown(R.RESTRIKE[0]) + 0.2, 'D', '#7c3aed'], [R.shown(R.RESTRIKE[1]) + 0.2, 'D', '#7c3aed'], [R.shown(R.RESTRIKE[2]) + 0.2, 'D', '#7c3aed']]) { g.fillStyle = c; g.fillText(n, X(t), Y(ampsShown(t)) - 12); }
+  if (S.t >= 3 && S.t <= 17.2 && S.mode === 'strike') dot(g, X(S.t), Y(ampsShown(S.t)), '#e0364b');
+}
+// ADF-Nadel und Rauschen
+const nz = (x, k) => { const f = Math.floor(x), u = x - f, h = n => { const s = Math.sin((n + k * 57) * 127.1) * 43758.5453; return s - Math.floor(s); }; return lerp(h(f), h(f + 1), u * u * (3 - 2 * u)) * 2 - 1; };
+function drawRadio(id) {
+  const c = $(id), g = c.getContext('2d'), W = c.width, H = c.height, n = Math.max(R.noise(S.kv, S.wicks ? 1 : 0), S.elmo ? 0.6 : 0); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0a0f16'; g.fillRect(0, 0, W, H);
+  const cx = H * 0.5, cy = H * 0.52, r = H * 0.39; g.fillStyle = '#151b24'; g.beginPath(); g.arc(cx, cy, r + 8, 0, TAU); g.fill(); g.strokeStyle = '#f4f6fa'; for (let i = 0; i < 36; i++) { const a = i * TAU / 36, l = i % 9 ? 10 : 20; g.lineWidth = i % 9 ? 2 : 4; g.beginPath(); g.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.lineTo(cx + Math.cos(a) * (r - l), cy + Math.sin(a) * (r - l)); g.stroke(); }
+  const a = -0.7 + n * (nz(simT * 1.7, 1) * 0.9 + nz(simT * 5.1, 2) * 0.35); g.save(); g.translate(cx, cy); g.rotate(a); g.strokeStyle = n > 0.15 ? '#ffc233' : '#42e283'; g.fillStyle = g.strokeStyle; g.lineWidth = 7; g.beginPath(); g.moveTo(-r * 0.72, 0); g.lineTo(r * 0.6, 0); g.stroke(); g.beginPath(); g.moveTo(r * 0.8, 0); g.lineTo(r * 0.52, -15); g.lineTo(r * 0.52, 15); g.fill(); g.restore(); g.fillStyle = '#f4f6fa'; g.font = `700 20px ${FONT}`; g.textAlign = 'center'; g.fillText('ADF', cx, cy + r * 0.52);
+  const x0 = H + 16, w = W - x0 - 18; g.textAlign = 'left'; [['ADF  0.2–1.7 MHz', 1, '#ff7a85'], ['HF  3–30 MHz', 0.75, '#ffc233'], ['VHF  118–137 MHz', 0.22, '#7db4ff']].forEach(([t, k, col], i) => { const y = H * (0.2 + 0.3 * i); g.fillStyle = '#b6c3d4'; g.font = `600 17px ${FONT}`; g.fillText(t, x0, y - 26); g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); for (let j = 0; j <= 150; j++) { const q = nz(j * 1.7 + simT * 60, 5 + i) * n * k * 24 + Math.sin(j * 0.32 + i) * 3; g.lineTo(x0 + j / 150 * w, y + q); } g.stroke(); });
+}
+const KVH = [];
+function drawKv(id) {
+  const b = chartBase($(id)), g = b.g, W = b.W, H = b.H, L = 66, Y = v => H - 34 - v / 180 * (H - 60); g.font = `500 19px ${FONT}`; g.lineWidth = 1; g.strokeStyle = b.grid; g.fillStyle = b.muted; g.textAlign = 'right'; for (const v of [0, 50, 100, 150]) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - 10, Y(v)); g.stroke(); g.fillText(v, L - 8, Y(v) + 6); } g.textAlign = 'left'; g.fillText('kV against the air', L + 6, 22); g.fillText('last 20 seconds', L + 6, H - 8);
+  curve(g, [[L, Y(R.V_AF)], [W - 10, Y(R.V_AF)]], '#e0364b', 2, [8, 6]); g.fillStyle = '#e0364b'; g.textAlign = 'right'; g.fillText('Corona at the airframe', W - 14, Y(R.V_AF) - 8); if (KVH.length > 1) curve(g, KVH.map((v, i) => [W - 10 - (KVH.length - 1 - i) * (W - L - 10) / 200, Y(v)]), '#1d6fe0', 4);
+}
