@@ -36,6 +36,16 @@ function foilGeo(D, ss, f0, f1, o) {
 }
 
 
+/* Normalen an den Stössen zusammengesetzter Netze angleichen: Ecken am selben Ort, deren Normalen weniger als acos(cmin) auseinander liegen,
+   bekommen die gemittelte Normale. So zeichnen sich die Abschnittsgrenzen des Flügels nicht als Kanten ab; scharfe Kanten bleiben. */
+function weldN(g, cmin) {
+  const p = g.attributes.position, n = g.attributes.normal, map = new Map(), a = V(), b = V();
+  for (let i = 0; i < p.count; i++) { const k = Math.round(p.getX(i) * 2000) + '_' + Math.round(p.getY(i) * 2000) + '_' + Math.round(p.getZ(i) * 2000); const l = map.get(k); if (l) l.push(i); else map.set(k, [i]); }
+  const out = new Float32Array(n.array);
+  map.forEach(l => { if (l.length < 2) return; l.forEach(i => { a.fromBufferAttribute(n, i); const s = a.clone(); l.forEach(j => { if (j !== i) { b.fromBufferAttribute(n, j); if (a.dot(b) > cmin) s.add(b); } }); s.normalize(); out[i * 3] = s.x; out[i * 3 + 1] = s.y; out[i * 3 + 2] = s.z; }); });
+  n.array.set(out); n.needsUpdate = true; return g;
+}
+
 /* ---------- Flügel der 747-8 (Station s = Abstand von der Rumpfmitte, linke Seite) ----------
    Grundriss aus der Boeing-Draufsicht Bild 4.6 (Sichtfeld aus dem Cockpit), mit den Boeing-Massen geprüft: Spannweite 68,40 m,
    Vorderkante rund 41° gepfeilt, Hinterkante mit Knick hinter dem inneren Triebwerk, nach hinten ausgezogene Spitze (Raked Wingtip)
@@ -68,7 +78,7 @@ const WTEX = (function () {
   const N = LOW ? 1024 : 2048, cvs = document.createElement('canvas'); cvs.width = cvs.height = N;
   const x = cvs.getContext('2d'); x.fillStyle = '#b5bbc1'; x.fillRect(0, 0, N, N);
   const U = f => f * N, Vv = (s, up) => (1 - ((up ? 0.5 : 0) + 0.5 * s / 36)) * N;
-  x.strokeStyle = 'rgba(70,80,92,.30)'; x.lineWidth = N / 1024 * 1.2;
+  x.strokeStyle = 'rgba(70,80,92,.13)'; x.lineWidth = N / 1024 * 1.2;   // Rippen- und Holmnähte nur angedeutet: am lackierten Flügel sieht man sie kaum
   [true, false].forEach(up => {
     [0.13, 0.62].forEach(f => { x.beginPath(); x.moveTo(U(f), Vv(0, up)); x.lineTo(U(f), Vv(36, up)); x.stroke(); });
     for (let s = SB; s < RAKE; s += 0.62) { x.beginPath(); x.moveTo(U(0.12), Vv(s, up)); x.lineTo(U(0.63), Vv(s, up)); x.stroke(); }
@@ -128,14 +138,14 @@ function canoe(s, part) {
 }
 const CANOE_S = [6.9, 10.4, 15.6, 19.0, 22.3];
 (function () {
-  const L = [], WB = uniq([1.0, SB, 3.5].concat(FLAP_S[0], FLAP_S[1], FLPR_S, AIL_S, [KINK, RAKE]));
+  const L = [], WB = uniq([1.0, SB, 3.5, 4.6].concat(FLAP_S[0], FLAP_S[1], FLPR_S, AIL_S, [KINK, RAKE]));
   for (let i = 0; i < WB.length - 1; i++) {
     const a = WB[i], b = WB[i + 1], m = (a + b) / 2;
     if (m > RAKE) continue;
     const f1 = m < SB ? 1 : inTE(m) ? (s => fFlap(s) + 0.035) : 1;
-    L.push(foilGeo(W, stepsBy(a, b, 0.9), 0, f1, { nF: 16, uv: wingUV }));
+    L.push(foilGeo(W, stepsBy(a, b, b <= 4.6 ? 0.1 : 0.9), 0, f1, { nF: 16, uv: wingUV }));   // an der Wurzel fein: dort läuft die Vorderkante im Bogen in den Rumpf
   }
-  c.add(both(merge(L)), c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), null, 'Wing box and fixed edges');
+  c.add(both(weldN(merge(L), 0.8)), c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), null, 'Wing box and fixed edges');
   c.add(both(merge(CANOE_S.map(s => canoe(s, 0)))), c.m(0xb3b9bf, paint({ rough: 0.46 })), null, 'Flap track fairing, fixed part');
 })();
 
@@ -172,7 +182,8 @@ c = comp({
 });
 const KF0 = 0.012, KF1 = 0.13;      // Lage der eingefahrenen Klappe auf der Unterseite (Anteil der Tiefe)
 (function () {
-  const m = c.m(0xd3d8dc, { metal: 0.8, rough: 0.34, side: T.DoubleSide }), mI = c.m(0x8e979f, { metal: 0.5, rough: 0.5, side: T.DoubleSide });
+  /* eingefahren liegen die Klappen bündig in der Flügelunterseite und sind grau lackiert wie diese (blankes Metall spiegelte den dunklen Boden und wirkte wie ein Loch) */
+  const m = c.m(0xb9bfc5, paint({ rough: 0.46, side: T.DoubleSide })), mI = c.m(0xb1b7bd, paint({ rough: 0.48, side: T.DoubleSide }));
   const loop = []; for (let i = 6; i >= 0; i--) loop.push([i / 6, -0.008]); for (let i = 0; i <= 6; i++) loop.push([i / 6, 0.03]); loop.push(loop[0]);
   KRU_S.forEach((r, i) => {
     const g = gridGeo(stepsBy(r[0] + 0.02, r[1] - 0.02, 0.5), loop.map((_, k) => k), (s, k) => { const p = foilPt(W, s, lerp(KF0, KF1, loop[k][0]), -1); p[1] += loop[k][1]; return p; });
@@ -258,13 +269,13 @@ const spF1 = s => fFlap(s) + 0.04, spF0 = s => spF1(s) - 1.10 / W.ch(s);
 c = comp({
   id: 'hoehenleitwerk', name: 'Horizontal stabilizer (THS)', short: 'Horizontal stabilizer', cat: 'Structure', ata: '55-10', color: 0xc3c8cd, cast: true, recv: true, anchor: [72, 2.6, 7],
   text: 'The whole horizontal stabiliser is trimmable. It pivots on a bearing at the rear of the tail; at the front a ball screw with two hydraulic motors moves it. As on the 747-400 it is also a tank and extends the range. On the first 747-8s the horizontal stabiliser tank stayed closed because of a flutter tendency, costing 300 to 500 nm of range; since 2014 it has been approved and can be retrofitted.',
-  facts: [['Wingspan', '22.0 m'], ['Dihedral', 'about 7°'], ['Drive', 'Ball screw, 2 hydraulic motors'], ['Tank', 'yes, approved again since 2014'], ['Ruder', '4 elevators, 2 per side']],
+  facts: [['Wingspan', '22.0 m'], ['Dihedral', 'about 7°'], ['Drive', 'Ball screw, 2 hydraulic motors'], ['Tank', 'yes, approved again since 2014'], ['Control surfaces', '4 elevators, 2 per side']],
   parts: ['Stabilizer', 'Horizontal stabiliser tank', 'Trim screwjack', 'Pivot']
 });
 const THS = pivot(c.g, V(HT_PIV, HT_Y, -1), V(HT_PIV, HT_Y, 1), 1); ANIM.ths.push(THS);
 (function () {
   const L = [[0, 1.9, 1, 0.6], [1.9, 10.5, s => fEl(s) - 0.004, 0.6], [10.5, HT_TIP, 1, 0.1]].map(r => foilGeo(HT, stepsBy(r[0], r[1], r[3]), 0, r[2], { nF: 12 }));
-  c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Stabilizer');
+  c.add(both(weldN(merge(L), 0.8)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Stabilizer');
 })();
 c = comp({
   id: 'hoehenruder', name: 'Elevators', cat: 'Flight controls', ata: '27-30', color: 0x9ccf6a, cast: true, recv: true, anchor: [74.2, 2.4, 6.4],
@@ -282,7 +293,7 @@ c = comp({
 c = comp({
   id: 'seitenleitwerk', name: 'Vertical tail', short: 'Fin', cat: 'Structure', ata: '55-30', color: 0x34508f, cast: true, recv: true, anchor: [71, 10.5, 0.4],
   text: 'The fin provides directional stability and must absorb the yawing moment when an outboard engine fails. At 19.4 m above the ground the 747-8 is as tall as a six-storey building; compared with the 747-400 the fin is only slightly changed.',
-  facts: [['Height above ground', 'approx. 19.4 m'], ['Height above fuselage', 'approx. 10 m'], ['Sweep', 'Leading edge approx. 50°'], ['Ruder', 'upper and lower rudder'], ['In the tip', 'VOR antennas']], parts: ['Fin', 'Dorsal fin', 'Tip']
+  facts: [['Height above ground', 'approx. 19.4 m'], ['Height above fuselage', 'approx. 10 m'], ['Sweep', 'Leading edge approx. 50°'], ['Rudder', 'upper and lower rudder'], ['In the tip', 'VOR antennas']], parts: ['Fin', 'Dorsal fin', 'Tip']
 });
 c.add(merge([[-0.8, 0.45, 1, 0.22], [0.45, 2.6, h => fRud(h) + 0.012, 0.2], [2.6, VT.H - 0.45, h => fRud(h) + 0.012, 0.5], [VT.H - 0.45, VT.H, 1, 0.15]].map(r => foilGeo(VT, stepsBy(r[0], r[1], r[3]), 0, r[2], { nF: 16, inv: true, uv: vtUV }))), c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 })));
 c = comp({
