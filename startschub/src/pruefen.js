@@ -1,0 +1,28 @@
+// Prüft die Rechnungen und die Zahlen in den Lektionen ohne Browser. Aufruf: node startschub/src/pruefen.js
+const R = require('./js/05-rechnen.js'), fs = require('fs'), path = require('path'); let n = 0, bad = 0;
+const ok = (b, t) => { n++; if (!b) { bad++; console.log('FEHLER', t); } }, near = (a, b, d, t) => ok(Math.abs(a - b) <= d, `${t}: ${a} statt ${b} ± ${d}`);
+const C = o => Object.assign(R.defaults(), o || {}), fx = o => R.flex(C(o)), rt = o => { const c = C(o); return R.rtom(c, c.oat) / 1000; };
+const D = C();
+// Flat rating, TREF, Deckel
+near(R.tref(D), 27.2, 0.3, 'TREF'); near(R.rated(D, 0) / R.rated(D, 25), 1, 1e-9, 'Schub unter TREF gleich'); ok(R.rated(D, 40) < R.rated(D, 28), 'Schub fällt über TREF'); near(R.tmax(D), 71, 0, 'TMAXFLEX'); ok(R.reduction(D, 71) <= 0.40 && R.reduction(D, 72.5) > 0.40, 'Deckel 40 %');
+// Zahlen der Lektionen
+near(fx().T, 48, 0, 'Flex Standard'); near(fx().red, 0.19, 0.006, 'minus 19 %'); ok(fx().by === 'climb', 'Steigen begrenzt'); near(fx({ flap: 1 }).T, 54, 0, '1+F'); near(fx({ flap: 3 }).T, 42, 0, 'Klappen 3'); ok(fx({ pos: 'C', flap: 3 }).T > fx({ pos: 'C', flap: 1 }).T, 'ab C umgekehrt');
+near(fx({ pos: 'C' }).T, 39, 0, 'C'); ok(fx({ pos: 'C' }).by === 'field', 'C: Piste begrenzt'); near(fx({ pos: 'B' }).T, 48, 0, 'B'); ok(fx({ m: 52500 }).by === 'cap' && fx({ m: 52500 }).T === 71, '52,5 t: Deckel');
+near(rt({ oat: 40, packs: false }) - rt({ oat: 40 }), 1.9, 0.15, 'Packs aus +1,9 t'); ok(rt({ oat: 40 }) < 80 && rt({ oat: 40, packs: false }) > 80, '80 t bei 40 °C nur ohne Packs'); ok(rt({ oat: 5, ai: 2 }) < rt({ oat: 5, ai: 1 }) && rt({ oat: 5, ai: 1 }) < rt({ oat: 5 }), 'Enteisung kostet Masse');
+{ const S = d => rt({ sfc: 'snow', pos: 'C', der: d }); ok(S(0) === 0 && S(8) > 0 && S(16) > S(8) && S(24) < S(16), 'Derate auf Schnee'); ok(fx({ sfc: 'snow' }).ban && !fx({ sfc: 'wet' }).ban, 'Schnee kein Flex, nass schon'); ok(!!fx({ skid: true }).ban, 'Anti-skid'); }
+{ const L = R.limits(C({ oat: 40, wind: -10, flap: 1, ratio: 1.34 }), 40); ok(L.first === 'tyre' && L.rtom < 72000, 'Reifen zuerst'); }
+{ const a = R.limits(C({ flap: 1, ratio: 1.13 }), 57).by, b = R.limits(C({ flap: 1, ratio: 1.22 }), 57).by, c = R.limits(C({ flap: 1, ratio: 1.31 }), 57); ok(a.climb < 72000 && b.climb > 72000 && b.field > 72000 && c.first === 'field' && b.tyre < a.tyre, 'mehr V2'); }
+{ const a = R.limits(C({ oat: 40 }), 40).by, b = R.limits(C({ oat: 40, wind: 20 }), 40).by; near(a.climb, b.climb, 1, 'Wind ändert Steigen nicht'); ok(b.field > a.field && b.obst > a.obst, 'Gegenwind hilft Piste und Hindernis'); }
+ok(fx({ ob: 500 }).by === 'obst' && fx({ ob: 700 }).T < fx({ ob: 500 }).T, 'Hindernis'); { const b = R.optimise(C({ pos: 'C', ob: 500 }), 'flex').best; ok(b.flap === 2, 'C mit Mast: Klappen 2'); }
+// Flug gegen Rechnung, Reserve der kalten Luft, falsche Eingabe
+for (const o of [{}, { m: 80000 }, { flap: 1 }, { flap: 3 }, { pos: 'C' }, { wind: 15 }]) { const c = C(o), p = R.plan(c), F = f => R.flight(c, { Tt: p.T, Ta: p.T, fail: f, v1: p.v1 }), x0 = R.startX(c), t = JSON.stringify(o);
+  near((R.evOf(F('go'), 'scr').x - x0) / p.go.scr, 1, 0.035, t + ' 35 ft mit Ausfall'); near((R.evOf(F('none'), 'scr').x - x0) / p.D.aeo.scr, 1, 0.04, t + ' 35 ft normal'); ok(R.evOf(F('stop'), 'stopped').x - x0 < p.need.asd, t + ' Abbruch innerhalb ASD'); ok(R.evOf(F('go'), 'mast').h / R.FT > p.ob.net, t + ' über der Netto-Bahn');
+  const W = R.flight(c, { Tt: p.T, Ta: c.oat, fail: 'none', v1: p.v1 }); ok(R.evOf(W, 'lof').x < R.evOf(F('none'), 'lof').x - 80, t + ' wirklich kürzer als gerechnet'); }
+{ const c = C(), f = R.flight(c, { Tt: 48, Ta: 15, v1: 124 }), g = R.flight(c, { Tt: 15, Ta: 15, v1: 124 }), h = R.flight(c, { Tt: 48, Ta: 48, v1: 124 }), L = q => R.evOf(q, 'lof').x; near(L(g), 1030, 8, 'voll 1030 m'); near(L(f), 1240, 8, 'Flex 1240 m'); near(L(h) - L(f), 130, 10, '130 m kürzer'); near(R.evOf(R.flight(c, { Tt: 48, Ta: 15, fail: 'go', v1: R.plan(c).v1 }), 'scr').x > 1800, 1, 0, 'Ausfall'); }
+{ const c = C({ pos: 'B', m: 78000 }), p = R.plan(c), W = R.flight(c, { Tt: p.T, Ta: 15, v1: p.v1, fr: 0.6 }), Z = R.flight(c, { Tt: p.T, Ta: 15, v1: p.v1, fr: 0.6, togaV: 100 }); ok(R.evOf(W, 'lof').x > 2800 && R.evOf(Z, 'lof').x < 2700, 'falsche Eingabe: über das Ende, mit TOGA nicht'); console.log('falsch', Math.round(R.evOf(W, 'lof').x), 'TOGA', Math.round(R.evOf(Z, 'lof').x), 'Anteil', W.N.toFixed(2)); }
+{ const a = R.engine(1, 15).egt, b = R.engine(1 - fx().red, 15).egt; ok(a - b > 100 && a < R.EGTMAX, 'EGT über 100 °C tiefer'); }
+// Gitter: Grenzen fallen mit der Temperatur, RTOM ist die kleinste
+for (const flap of [1, 2, 3]) for (const pos of ['A', 'B', 'C']) for (const ob of [200, 500]) for (const oat of [-5, 20, 40]) { const c = C({ flap, pos, ob, oat }); let q = null; for (let T = oat; T <= 70; T += 10) { const L = R.limits(c, T); ok(L.rtom === Math.min(...Object.values(L.by)), 'RTOM kleinste'); if (q) for (const k of ['field', 'climb', 'obst']) ok(L.by[k] <= q.by[k] + 60, `${k} steigt mit T ${JSON.stringify(c)}`); q = L; } const f = R.flex(c); if (f.ok) ok(R.check(c, c.m, f.T, f.T).ok && f.T <= f.hi, 'Flex erlaubt'); }
+// Lektionen: Aufbau
+{ const t = fs.readFileSync(path.join(__dirname, 'js', '60-lektionen.js'), 'utf8'), L = new Function(t.slice(t.indexOf('const LESSONS'), t.indexOf('let LES =')) + 'return LESSONS;')().filter(l => !l.g); ok(L.length === 20, '20 Lektionen'); for (const l of L) { ok(l.b && l.x && l.acts.length >= 3 && l.q.a.length === 4 && l.q.c === 0 && l.q.why && new Set(l.q.a).size === 4, l.t); ok(!/—/.test(l.b + l.x), l.t + ': Gedankenstrich'); } }
+console.log(`${n} Prüfungen, ${bad} Fehler`); process.exit(bad ? 1 : 0);
