@@ -220,7 +220,7 @@ const ANIM = { doors: [], cargo: [], slats: [], kru: [], flaps: [], flaperon: []
     /* Der Ausschnitt in der Haut liegt zwischen zwei Höhen; im verjüngten Heck gehört dazu an jeder Stelle ein anderer Umfangswinkel */
     const xs = range(d.x - d.w / 2, d.x + d.w / 2, 6), tt = (xx, v) => lerp(tOf(xx, d.y0, side), tOf(xx, d.y1, side), v), UV = d.x < XN ? noseUV : skinUV;
     const geo = gridGeo(xs, range(0, 1, 14), (xx, v) => fpt(xx, tt(xx, v), 0.004), { flip: side < 0, uv: (xx, v) => UV(xx, tt(xx, v)) });
-    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Door ' + d.n + (side > 0 ? ' links' : ' rechts')); c.add(geo, mIn, g, 'Door ' + d.n);
+    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Door ' + d.n + (side > 0 ? ' left' : ' right')); c.add(geo, mIn, g, 'Door ' + d.n);
     ANIM.doors.push({ g, w: d.w, side });
   }));
   const mC = FUS.doorMat[1];   // Frachttüren tragen die Hauttextur: Band und dunkler Bauch laufen über sie hinweg
@@ -239,12 +239,18 @@ c = comp({
   facts: [['Length', 'approx. 22 m (x 20.5 to 42.5 m)'], ['Material', 'Composite sandwich'], ['Below it', 'Centre wing box, main gear bay, packs']],
   parts: ['Belly fairing', 'Access panels']
 });
+/* Umriss aus der Airbus-Seitenansicht und Draufsicht: Bauch bis 0,6 m unter dem Rumpf, hinten läuft die Verkleidung in den Rumpf aus */
+const FAIR = {
+  yb: pchip([[20.5, -2.95], [21, -3.1], [23, -3.35], [25, -3.5], [28, -3.62], [32, -3.62], [35, -3.58], [38, -3.42], [40, -3.25], [41.5, -3.1], [42.5, -2.95]]),
+  yt: pchip([[20.5, -1.30], [38.0, -1.30], [40.5, -1.60], [42.5, -2.25]]),
+  wd: pchip([[20.5, 2.2], [22, 2.8], [24, 3.2], [27, 3.4], [36, 3.4], [39, 3.2], [41, 2.7], [42.5, 2.0]]), n: 2.4
+};
+/* Punkt auf der Unterseite der Verkleidung bei der Breite z (off = Abstand nach aussen) */
+FAIR.under = (x, z, off) => { const e = 2 / FAIR.n, w = FAIR.wd(x), y0 = FAIR.yb(x), y1 = FAIR.yt(x), ca = Math.pow(clamp(Math.abs(z) / w, 0, 1), 1 / e), sa = Math.sqrt(Math.max(0, 1 - ca * ca));
+  const ny = -Math.pow(sa, 2 - e) / ((y1 - y0) / 2), nz = Math.sign(z || 1) * Math.pow(ca, 2 - e) / w, l = Math.hypot(ny, nz) || 1, o = off || 0;
+  return [x, (y0 + y1) / 2 - (y1 - y0) / 2 * Math.pow(sa, e) + o * ny / l, z + o * nz / l]; };
 (function () {
-  /* Umriss aus der Airbus-Seitenansicht und Draufsicht: Bauch bis 0,6 m unter dem Rumpf, hinten läuft die Verkleidung in den Rumpf aus */
-  const yb = pchip([[20.5, -2.95], [21, -3.1], [23, -3.35], [25, -3.5], [28, -3.62], [32, -3.62], [35, -3.58], [38, -3.42], [40, -3.25], [41.5, -3.1], [42.5, -2.95]]);
-  const yt = pchip([[20.5, -1.30], [38.0, -1.30], [40.5, -1.60], [42.5, -2.25]]);
-  const wd = pchip([[20.5, 2.2], [22, 2.8], [24, 3.2], [27, 3.4], [36, 3.4], [39, 3.2], [41, 2.7], [42.5, 2.0]]);
-  const secs = stepsBy(20.5, 42.5, 0.35).map(x => ({ x, y0: yb(x), y1: yt(x), w: wd(x) }));
-  const g = loft(secs, 2.4, 48);
+  const secs = stepsBy(20.5, 42.5, 0.35).map(x => ({ x, y0: FAIR.yb(x), y1: FAIR.yt(x), w: FAIR.wd(x) }));
+  const g = loft(secs, FAIR.n, 48);
   c.add(g, c.m(NIGHT, paint()), null, 'Belly fairing');
 })();
