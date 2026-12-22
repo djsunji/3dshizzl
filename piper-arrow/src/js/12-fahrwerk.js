@@ -2,16 +2,18 @@
    An jedem Hauptfahrwerksbein sitzt eine Klappe; das Rad selbst bleibt eingefahren teilweise frei. Die Bugradklappen werden vom Fahrwerk mitgezogen.
    Alle Beine haben Öl-Stickstoff-Federbeine (oleo) mit Federbeinschere. setGear(n, l, r) stellt die Beine: 0 = eingefahren, 1 = ausgefahren und verriegelt. */
 function tyreGeo(R, w, rim) {
-  const p = [[rim, -w * 0.42], [R * 0.86, -w * 0.5], [R * 0.97, -w * 0.36], [R, -w * 0.14], [R, w * 0.14], [R * 0.97, w * 0.36], [R * 0.86, w * 0.5], [rim, w * 0.42]];
-  return revolve(p, { axis: 'z', seg: 32, crease: 50 });
+  /* halber Querschnitt von der Felge bis zur Laufflächenmitte, mit zwei Längsrillen; dann gespiegelt */
+  const h = [[rim, -w * 0.40], [lerp(rim, R, 0.35), -w * 0.47], [R * 0.8, -w * 0.5], [R * 0.9, -w * 0.47], [R * 0.955, -w * 0.39], [R * 0.985, -w * 0.28], [R * 0.997, -w * 0.2], [R * 0.997 - 0.004, -w * 0.185], [R * 0.997 - 0.004, -w * 0.15], [R, -w * 0.135], [R, -w * 0.03], [R - 0.004, -w * 0.02]];
+  return revolve(h.concat(h.slice().reverse().map(q => [q[0], -q[1]])), { axis: 'z', seg: 40, crease: 40 });
 }
 function wheel(R, w, rim) {
   const g = new T.Group();
   g.add(mesh(tyreGeo(R, w, rim), MAT.rubber));
-  g.add(mesh(revolve([[0.018, -w * 0.3], [rim * 1.02, -w * 0.4], [rim * 1.02, w * 0.4], [0.018, w * 0.3]], { axis: 'z', seg: 24 }), MAT.alu));
+  g.add(mesh(revolve([[0.016, -w * 0.2], [rim * 0.45, -w * 0.2], [rim * 0.8, -w * 0.33], [rim * 0.94, -w * 0.41], [rim * 1.03, -w * 0.41], [rim * 1.03, w * 0.41], [rim * 0.94, w * 0.41], [rim * 0.8, w * 0.33], [rim * 0.45, w * 0.2], [0.016, w * 0.2]], { axis: 'z', seg: 28, crease: 30 }), MAT.alu));
+  [1, -1].forEach(s => { g.add(mesh(revolve([[0, w * 0.27], [rim * 0.26, w * 0.26], [rim * 0.3, w * 0.2], [0, w * 0.2]], { axis: 'z', seg: 16 }), MAT.steel).rotateX(s > 0 ? 0 : PI)); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; g.add(rod(V(Math.cos(a) * rim * 0.6, Math.sin(a) * rim * 0.6, s * w * 0.24), V(Math.cos(a) * rim * 0.6, Math.sin(a) * rim * 0.6, s * w * 0.275), 0.006, MAT.steel, 6)); } });
   return g;
 }
-MAT.door = paint(0xf1f3f5); SKINS.push(MAT.door);                     // Fahrwerksklappen: werden mit der Aussenhaut durchsichtig
+MAT.door = paint(PAINT_W); SKINS.push(MAT.door);                     // Fahrwerksklappen: werden mit der Aussenhaut durchsichtig
 MAT.oil2 = M(SYS.hyd, { roughness: 0.3, transparent: true, opacity: 0.75, depthWrite: false }); MAT.gas2 = M(0x9fd8ff, { roughness: 0.3, transparent: true, opacity: 0.4, depthWrite: false });
 const MAINW = [V(WHEEL.mx, WHEEL.my, WHEEL.mz), V(WHEEL.mx, WHEEL.my, -WHEEL.mz)], NOSEW = V(WHEEL.nx, WHEEL.ny, 0);
 const P_MAIN = part('main-gear', 'gear'), P_NOSE = part('nose-gear', 'gear'), P_GDOOR = part('gear-doors', 'gear'), P_BRAKE = part('brakes', 'gear'), P_DLOCK = part('downlocks', 'hyd');
@@ -48,7 +50,7 @@ function mkLeg(p, pivot, order) { const g = new T.Group(); g.position.copy(pivot
   const bg = onLeg(P_BRAKE, leg), bs = new T.Group(); bg.add(bs); leg.slides.push(bs);
   bs.add(rod(V(0, -L, off + s * 0.068), V(0, -L, off + s * 0.077), 0.088, MAT.steel, 24), box(0.075, 0.07, 0.045, MAT.s_hyd, -0.082, -L + 0.02, off + s * 0.073));
   /* Klappe aussen am Bein: deckt eingefahren den Schlitz im Flügel */
-  const dg = onLeg(P_GDOOR, leg), f = [[-0.155, 0.02], [0.155, 0.02], [0.15, -0.30], [0.135, -0.53], [-0.10, -0.55], [-0.135, -0.30]], sh = new T.Shape(); f.forEach((q, i) => { if (i) sh.lineTo(q[0], q[1]); else sh.moveTo(q[0], q[1]); }); sh.closePath();
+  const dg = onLeg(P_GDOOR, leg), sh = new T.Shape(); sh.absarc(0.088, 0.0, 0.022, 0, PI / 2); sh.absarc(-0.088, 0.0, 0.022, PI / 2, PI); sh.absarc(-0.088, -0.275, 0.022, PI, 1.5 * PI); sh.absarc(0.088, -0.275, 0.022, 1.5 * PI, TAU);          // nur so lang wie der Schlitz für das Federbein: das Rad bleibt wie am Vorbild frei
   const dgeo = new T.ExtrudeGeometry(sh, { depth: 0.01, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.003, bevelSegments: 1 }); const dm = mesh(dgeo, MAT.door, 0, 0, s * 0.062 - 0.005); dm.rotation.x = 0; dg.add(dm);
   [-0.12, -0.24].forEach(y => dg.add(rod(V(0, y, 0), V(0, y, s * 0.062), 0.008, MAT.steel, 6)));
   /* Seitenstrebe: zwei Glieder, die ausgefahren gestreckt sind (über die Mitte), mit Haken und Feder als Verriegelung */

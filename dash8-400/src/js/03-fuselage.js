@@ -133,6 +133,8 @@ const SKIN = (function () {
   SIDES.forEach(side => {
     /* Längsstösse */
     [[4.2, 24.5, -0.80], [3.6, 26.5, 0.95], [3.0, 24.0, -0.22]].forEach(l => stroke(C, lng(l[0], l[1], l[2], side), 'rgba(110,120,130,.16)', 1.3, true));
+    /* Eisschutzplatte in der Propellerebene: verstärkte Haut, wo Eis von den Blättern gegen den Rumpf fliegt (etwas grauer, mit Fuge) */
+    { const p = rr(11.145 - 0.80, 11.145 + 0.80, -0.44, 1.00, 0.06, side); fill(C, p, 'rgba(126,134,142,.11)'); stroke(C, p, 'rgba(110,120,130,.38)', 1.6); }
     /* Kabinenfenster mit hellgrauem Rahmen */
     winOf(side).forEach(x => { const p = rr(x - WIN.w / 2, x + WIN.w / 2, WIN.y0, WIN.y1, WIN.r, side); fill(A, p, '#000'); fill(G, p, '#fff');
       stroke(C, rr(x - WIN.w / 2 - 0.025, x + WIN.w / 2 + 0.025, WIN.y0 - 0.025, WIN.y1 + 0.025, WIN.r + 0.02, side), 'rgba(150,158,166,.55)', 1.6); stroke(C, p, '#59626b', 2.6); });
@@ -182,7 +184,7 @@ c = comp({
   id: 'rumpf', name: 'Fuselage skin', short: 'Fuselage', cat: 'Structure', ata: '53', color: 0xf0f2f4, clip: true, cast: true, recv: true, anchor: [8.2, 1.5, 0.6],
   text: 'The fuselage of the Dash 8-400 is an aluminium semi-monocoque. The cross-section is a semicircle at the top, and the belly is flattened. At the front sits the low, drawn-down radome with the weather radar, behind it the two-crew cockpit, then the pressure cabin with four seats per row (2 + 2). Behind the cabin lies the aft baggage compartment, and the tail rises in a long sweep to the empennage. The wing sits on top of the fuselage (high wing), so the fuselage sits low over the apron and the stairs in the forward door are enough for boarding.',
   facts: [['Length', '32.83 m'], ['Fuselage width', '2.69 m'], ['Fuselage height', '2.53 m (flattened belly)'], ['Cabin width', '2.51 m'], ['Cabin altitude', '1.95 m'], ['Differential pressure', 'at most approx. 5.5 psi (0.38 bar)'], ['Material', 'Aluminium alloys, composite fairings']],
-  parts: ['Outer skin', 'Radome', 'Cabin windows', 'Cockpit windows', 'Tail cone', 'Wing-to-body fairing', 'Side belly fairing']
+  parts: ['Outer skin', 'Radome', 'Cabin windows', 'Cockpit windows', 'Ice shield panels', 'Tail cone', 'Tail bumper', 'Wing-to-body fairing', 'Side belly fairing']
 });
 (function () {
   const xs = uniq([].concat(stepsBy(0, 0.12, 0.02), stepsBy(0.12, 1.2, 0.05), stepsBy(1.2, 1.7, 0.07), stepsBy(1.7, 2.9, 0.04), stepsBy(2.9, 4.8, 0.07), stepsBy(4.8, 20.0, 0.45), stepsBy(20.0, FLEN, 0.20)));
@@ -219,6 +221,9 @@ c = comp({
   /* Heckkonus: stumpfes, rundes Ende mit APU-Auslass */
   { const e = sec(FLEN); c.add(sph(1, FLEN - 0.005, e.yc, 0, 0.115, e.hu, e.w, 18, 14), c.m(NIGHT, paint()), null, 'Tail cone');
     c.add(cyl(0.05, 0.05, 0.05, 'x', FLEN + 0.105, e.yc, 0, 16), c.m(0x33383e, { metal: 0.6, rough: 0.5 }), null, 'APU exhaust'); }
+  /* Hecksporn unter dem ansteigenden Heck: kleine Kufe mit dem Fühler der Warnung «Touched Runway» (Lage angenähert) */
+  { const xs = range(24.25, 24.95, 8), sk = xs.map(x => { const u = (x - 24.25) / 0.70, sh = Math.sin(PI * Math.pow(u, 0.8)); return { x, y0: FB(x) - 0.012 - 0.055 * sh, y1: FB(x) + 0.03, w: 0.02 + 0.045 * sh }; });
+    c.add(loft(sk, 2.2, 12), c.m(NIGHT, paint({ side: T.DoubleSide })), null, 'Tail bumper'); c.add(box(0.16, 0.012, 0.05, 24.60, FB(24.60) - 0.07, 0, { rz: 0.24 }), c.m(0x9aa2aa, { metal: 0.8, rough: 0.35 }), null, 'Tail bumper'); }
   /* Scheibenwischer: in Parkstellung waagrecht unter der Frontscheibe, Arm zur Mitte zeigend */
   const mw = c.m(0x1b1f24, { metal: 0.4, rough: 0.5 });
   SIDES.forEach(side => { const tz = (x, z) => side > 0 ? tOfZ(x, z, true) : PI - tOfZ(x, z, true), a = fv3(2.31, tOf(2.31, 0.43, side), 0.014), b = fv3(1.89, tz(1.89, 0.13), 0.014);
