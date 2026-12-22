@@ -3,14 +3,14 @@
 const TOUR = [
   { name: 'The largest passenger aircraft', tag: 'Dimensions', view: 'side', preset: 'aussen', cmp: true, set: { phase: 'park' },
     kurz: 'The A380 is 72.7 m long, almost 80 m wide and 24 m high, and it has two passenger decks along its whole length. For comparison, the orange outline shows an A321neo at the same stopping point.',
-    html: '<p>The A380-800 first flew in 2005 and entered service with Singapore Airlines in 2007. Exactly 251 were built up to 2021, most of them for Emirates. The span stayed just under 80 m so the A380 fits the airports\' 80 m box (ICAO aerodrome code F).</p><dl class="facts"><div><dt>Length</dt><dd>72.72 m</dd></div><div><dt>Wingspan</dt><dd>79.75 m</dd></div><div><dt>Height</dt><dd>24.1 m</dd></div><div><dt>Maximum take-off mass</dt><dd>up to 575 t</dd></div><div><dt>Engines</dt><dd>4 × Trent 900 or GP7200</dd></div></dl><ul class="exam"><li>Code F: span 65 to 80 m, main gear track up to 16 m.</li><li>ICAO wake turbulence category: Super (J), larger separation behind it.</li></ul>' },
+    html: '<p>The A380-800 first flew in 2005 and entered service with Singapore Airlines in 2007. Exactly 251 were built up to 2021, most of them for Emirates. The span stayed just under 80 m so the A380 fits the airports\' 80 m box (ICAO aerodrome code F).</p><dl class="facts"><div><dt>Length</dt><dd>72.73 m</dd></div><div><dt>Wingspan</dt><dd>79.75 m</dd></div><div><dt>Height</dt><dd>24.1 m</dd></div><div><dt>Maximum take-off mass</dt><dd>up to 575 t</dd></div><div><dt>Engines</dt><dd>4 × Trent 900 or GP7200</dd></div></dl><ul class="exam"><li>Code F: span 65 to 80 m, main gear track up to 16 m.</li><li>ICAO wake turbulence category: Super (J), larger separation behind it.</li></ul>' },
   { name: 'Two full decks', tag: '53', view: 'side', preset: 'aussen', set: { phase: 'park', doorCmd: 1 },
     kurz: 'Unlike the 747, the A380 has two decks along its whole length. That is why the fuselage is not a circle but a tall oval: 7.14 m wide and 8.41 m high.',
     html: '<p>The main and upper decks each have their own doors: five below and three above on each side, 16 in all. The upper deck doors are almost 8 m above the ground; their escape slides are correspondingly long. At the front a wide straight staircase leads up, at the rear a spiral staircase. The cockpit lies between the decks.</p><dl class="facts"><div><dt>Doors</dt><dd>5 below, 3 above per side</dd></div><div><dt>Sill height</dt><dd>below about 5.1 m, above about 7.9 m</dd></div><div><dt>Fuselage</dt><dd>7.14 × 8.41 m</dd></div></dl><p>With Fuselage cut › Cross and the slider you can see how upper deck, main deck and cargo hold lie on top of each other.</p>' },
   { name: 'Huge wing with wingtip fence', tag: '57', view: 'tip', preset: 'aussen', set: { phase: 'park' },
     kurz: 'The wing has an area of 845 m² and is over 2 m thick at the root. There is no winglet at the end but a small fence, so the span stays below 80 m.',
     html: '<p>For the size of the A380 the span is rather short; that is why the wing is very deep and thick. This gives a lot of room for fuel, but also drag. The wingtip fence extends up and down and weakens the tip vortex.</p><ul class="exam"><li>Higher aspect ratio ⇒ less induced drag; the A380 has a comparatively low aspect ratio of about 7.5.</li><li>Sweep about 33.5° at 25 % chord ⇒ cruise Mach 0.85, MMO 0.89.</li><li>The ailerons deflect symmetrically in gusts and so relieve the wing (load alleviation).</li></ul>' },
-  { name: 'Vier Trent 900', tag: '72', view: 'eng', preset: 'triebwerk', set: { phase: 'park', eng: [true, true, true, true], thr: 0.05, doorCmd: 0, apu: true },
+  { name: 'Four Trent 900 engines', tag: '72', view: 'eng', preset: 'triebwerk', set: { phase: 'park', eng: [true, true, true, true], thr: 0.05, doorCmd: 0, apu: true },
     kurz: 'The Trent 900 is a three-shaft engine with a 2.95 m fan. Only the two inner engines have thrust reversers.',
     html: '<p>The nacelle is transparent here: you can see the spinner, 24 titanium fan blades, guide vanes, the compressors, the combustor and the turbines. On the Trent the fan turns alone with the low-pressure shaft (N1); the intermediate- and high-pressure parts run on their own shafts.</p><dl class="facts"><div><dt>Thrust</dt><dd>70,000 to 76,500 lbf per engine</dd></div><div><dt>Fan</dt><dd>2.95 m, 24 blades</dd></div><div><dt>Numbers</dt><dd>1 left outer to 4 right outer</dd></div></dl><ul class="exam"><li>Thrust reversers on 2 and 3 only: the outer engines hang over the runway edge and would ingest foreign objects; it also saves weight.</li><li>Critical engine in a failure: an outer one, because its lever arm is largest.</li></ul>' },
   { name: 'High lift: droop noses, slats, flaps', tag: '27', view: 'hl', preset: 'aussen', set: { phase: 'ldg', gearCmd: 1, air: true },
@@ -67,14 +67,35 @@ function renderStop() {
   const d = S.stop, i = TOUR.indexOf(d);
   docEl.innerHTML = '<div class="dh"><div><p class="ata" style="--c:#ffb224"><i></i>Station ' + (i + 1) + ' of ' + TOUR.length + ' · ' + esc(d.tag) + '</p><h2>' + esc(d.name) + '</h2></div></div>' +
     '<p class="kurz">' + esc(d.kurz) + '</p>' + (d.act ? '<div class="demo">' + STOP_ACTS[d.act]() + '</div>' : '') + d.html +
-    '<div class="demo"><button type="button" class="btn" data-a="prev"' + (i ? '' : ' disabled') + '>‹ Back</button><button type="button" class="btn prim" data-a="next"' + (i < TOUR.length - 1 ? '' : ' disabled') + '>Next ›</button></div>' +
     '<button type="button" class="btn" data-a="ctl" style="width:100%">Open controls</button>';
-  docEl.scrollTop = 0;
+  docEl.scrollTop = 0; nextBar();
 }
+/* Weiter-Leiste: steht fest unter dem Seitenfeld (auf dem Handy über der Reiterleiste) und ist in jedem Reiter sichtbar und bedienbar.
+   Im Reiter Tour blättert sie die Stationen, in den anderen Reitern führt sie zur Station zurück. */
+const NX = document.createElement('div'); NX.className = 'rl-away a380-next'; NX.hidden = true;
+(document.querySelector('.ar-side') || document.body).appendChild(NX);
+function nextBar() {
+  const at = document.querySelector('.ar-tab[aria-selected=true]'), tab = at ? at.dataset.tab : '', d = S.stop, i = TOUR.indexOf(d);
+  if (tab === 'controls' && S.mode === 'sys' && document.body.dataset.rp !== 'ctl') document.body.dataset.rp = 'ctl';   // sonst bliebe der Reiter Controls aus der Tour heraus leer
+  if (tab === 'systems' && S.mode === 'sys' && document.body.dataset.rp === 'ctl') delete document.body.dataset.rp;
+  const on = !!d && i >= 0; NX.hidden = !on; document.body.classList.toggle('rl-away-on', on); if (!on) return;
+  const here = tab === 'systems', p = TOUR[i - 1], n = TOUR[i + 1], no = k => 'Station ' + (k + 1);
+  const l = here ? (p ? [i - 1, '‹ ' + no(i - 1), p.name] : null) : [i, '‹ Back to ' + no(i).toLowerCase(), d.name];
+  NX.innerHTML = (l ? '<button type="button" class="rl-aw-l" data-g="' + l[0] + '"><small>' + l[1] + '</small><b>' + esc(l[2]) + '</b></button>' : '<span class="rl-aw-l"><small>' + no(i) + ' of ' + TOUR.length + '</small><b>' + esc(d.name) + '</b></span>') +
+    '<button type="button" class="rl-btn p" data-g="' + (n ? i + 1 : 0) + '" title="' + esc((n || TOUR[0]).name) + '">' + (n ? 'Next ›' : 'Start again') + '</button>';
+}
+NX.addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const k = +b.dataset.g, at = document.querySelector('.ar-tab[aria-selected=true]');
+  if ((!at || at.dataset.tab !== 'systems') && window.Rahmen && Rahmen.show) Rahmen.show('systems');
+  if (S.mode !== 'sys') setMode('sys');
+  showStop(TOUR[k]); nextBar();
+  if (PHONE.matches) window.scrollBy({ top: docEl.getBoundingClientRect().top - stage.getBoundingClientRect().bottom - 8, behavior: REDUCED ? 'auto' : 'smooth' });
+  else { const pn = document.querySelector('[data-panel=systems]'); if (pn) pn.scrollTop = 0; }
+});
+document.querySelectorAll('.ar-tab').forEach(b => new MutationObserver(nextBar).observe(b, { attributes: true, attributeFilter: ['aria-selected'] }));
 docEl.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, i = TOUR.indexOf(S.stop);
-  if (a === 'next' && i < TOUR.length - 1) showStop(TOUR[i + 1]);
-  if (a === 'prev' && i > 0) showStop(TOUR[i - 1]);
   if (a === 'gear') { A.gearCmd = A.gearCmd ? 0 : 1; if (!A.gearCmd) A.air = true; anyCmd(); renderStop(); }
   if (a === 'ctl') { document.body.dataset.rp = 'ctl'; if (PHONE.matches) setTab('bed'); }
 });

@@ -270,7 +270,7 @@ function profInv(s, r, up) { if (r >= 1) return 0; if (r <= 0) return 1; let a =
 function fptS(x, s, t) { const st = Math.sin(t), up = st >= 0, q = Math.abs(st), sg = Math.cos(t) >= 0 ? 1 : -1; return [x, s.yc + (up ? s.hu : -s.hl) * q, sg * s.w * prof(s, q, up)]; }
 function fpt(x, t, off) {
   const s = sec(x), p = fptS(x, s, t);
-  if (off) { const e = 1e-3, a = fptS(x, s, t + e), b = fptS(x, s, t - e), dy = a[1] - b[1], dz = a[2] - b[2], l = Math.hypot(dy, dz) || 1; p[1] += off * dz / l; p[2] -= off * dy / l; }
+  if (off) { const e = 1e-3, a = fptS(x, s, t + e), b = fptS(x, s, t - e), dy = a[1] - b[1], dz = a[2] - b[2], l = Math.hypot(dy, dz) || 1; p[1] -= off * dz / l; p[2] += off * dy / l; }   // off > 0 liegt ausserhalb der Haut
   return p;
 }
 /* Flächennormale der Rumpfhaut aus der Formel: keine sichtbaren Kanten an den Stössen getrennter Netze */
@@ -636,7 +636,9 @@ function makeSkin(xa, xb, TW, TH) {
   [XN, 19.6, 27.9, 41.2, 50.5, 57.6, 64.4].forEach(x => C.fillRect(PX(x) - K, 0, 2 * K, TH));
   C.fillStyle = 'rgba(92,104,118,.20)';
   for (let x = 4.6; x < 70; x += 2.54) C.fillRect(PX(x) - K * 0.5, 0, K, TH);
-  [0.20, 1.05, -0.42, -1.12].forEach(t => [t, PI - t].forEach(q => C.fillRect(PX(Math.max(xa, 4.4)), PY(q) - K * 0.7, PX(70) - PX(Math.max(xa, 4.4)), 1.4 * K)));
+  [0.20, 1.05, -0.42].forEach(t => [t, PI - t].forEach(q => C.fillRect(PX(Math.max(xa, 4.4)), PY(q) - K * 0.7, PX(70) - PX(Math.max(xa, 4.4)), 1.4 * K)));
+  /* Längsnaht im dunklen Bauch: dort dunkel und schmal, ein heller Strich sähe wie eine aufgesetzte Leiste aus */
+  C.fillStyle = 'rgba(2,5,20,.45)'; [-1.12, PI + 1.12].forEach(q => C.fillRect(PX(Math.max(xa, 4.4)), PY(q) - K * 0.35, PX(70) - PX(Math.max(xa, 4.4)), 0.7 * K));
   SIDES.forEach(side => {
     DOORS.forEach(d => {
       const x0 = d.x - d.w / 2, x1 = d.x + d.w / 2; if (!inX(x0, x1)) return;
@@ -733,7 +735,7 @@ c = comp({
   const wip = [];
   /* Wischer liegen in Ruhe waagrecht unter der Frontscheibe, Drehpunkt innen beim Mittelpfosten (Fotos 9V-SKA, A6-EEA) */
   const xOnSkin = (y, z) => { let a = 0.8, b = 3.5; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (halfW(m, y) < z) a = m; else b = m; } return (a + b) / 2; };
-  const WE = pchip([[0.15, 0.470], [0.30, 0.452], [0.50, 0.447], [0.70, 0.490], [0.86, 0.540]]), wEdge = z => WE(z) - 0.035, wp = (z, o) => { const y = wEdge(z), x = xOnSkin(y, z), p = fpt(x, tOfZ(x, z, true), -o); return V(p[0], p[1], p[2]); };
+  const WE = pchip([[0.15, 0.470], [0.30, 0.452], [0.50, 0.447], [0.70, 0.490], [0.86, 0.540]]), wEdge = z => WE(z) - 0.035, wp = (z, o) => { const y = wEdge(z), x = xOnSkin(y, z), p = fpt(x, tOfZ(x, z, true), o); return V(p[0], p[1], p[2]); };
   SIDES.forEach(side => {
     const S = (z, o) => { const v = wp(z, o); v.z *= side; return v; };
     wip.push(sph(0.026, ...S(0.15, 0.012).toArray()), rod(S(0.15, 0.03), S(0.46, 0.03), 0.011, 6));
@@ -771,7 +773,7 @@ const ANIM = { doors: [], cargo: [], slats: [], kru: [], flaps: [], flaperon: []
     /* Der Ausschnitt in der Haut liegt zwischen zwei Höhen; im verjüngten Heck gehört dazu an jeder Stelle ein anderer Umfangswinkel */
     const xs = range(d.x - d.w / 2, d.x + d.w / 2, 6), tt = (xx, v) => lerp(tOf(xx, d.y0, side), tOf(xx, d.y1, side), v), UV = d.x < XN ? noseUV : skinUV;
     const geo = gridGeo(xs, range(0, 1, 14), (xx, v) => fpt(xx, tt(xx, v), 0.004), { flip: side < 0, uv: (xx, v) => UV(xx, tt(xx, v)) });
-    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Door ' + d.n + (side > 0 ? ' links' : ' rechts')); c.add(geo, mIn, g, 'Door ' + d.n);
+    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Door ' + d.n + (side > 0 ? ' left' : ' right')); c.add(geo, mIn, g, 'Door ' + d.n);
     ANIM.doors.push({ g, w: d.w, side });
   }));
   const mC = FUS.doorMat[1];   // Frachttüren tragen die Hauttextur: Band und dunkler Bauch laufen über sie hinweg
@@ -858,13 +860,14 @@ const W = {
   pt: (x, h, s) => [x, W.yr(s) + h, s]
 };
 /* Hinterkante (Draufsicht): drei einfach spaltige Klappen je Seite, aussen drei Querruder; vor den Klappen acht Spoiler.
+   Die äussere Klappe reicht bis hinter das äussere Triebwerk (26,2 m), dort sitzt die Klappenschiene 6 (Draufsicht Bild 2-2-0).
    T1 = Vorderkante der Spoiler bzw. der sichtbaren Innenklappe, T2 = Hinterkante der Spoiler (beides aus der Zeichnung). */
-const FLAP_S = [[4.55, 11.55], [11.65, 19.45], [19.55, 25.0]], AIL_S = [[26.6, 28.4], [28.45, 31.0], [31.05, 34.9]];
+const FLAP_S = [[4.55, 11.55], [11.65, 19.45], [19.55, 26.2]], AIL_S = [[26.6, 28.4], [28.45, 31.0], [31.05, 34.9]];
 const SPOIL_S = [[6.85, 9.2], [9.25, 11.55], [11.65, 13.45], [13.5, 15.35], [15.4, 17.25], [17.3, 19.45], [19.5, 21.55], [21.6, 24.85]];
-const T1 = pchip([[3.5, 33.79], [4.55, 34.05], [11.6, 35.95], [25.0, 42.42], [26, 42.9]]), T2 = pchip([[6.0, 35.80], [6.8, 36.0], [11.6, 37.17], [25.0, 42.92], [26, 43.35]]);
+const T1 = pchip([[3.5, 33.79], [4.55, 34.05], [11.6, 35.95], [25.0, 42.42], [26, 42.9], [26.5, 43.14]]), T2 = pchip([[6.0, 35.80], [6.8, 36.0], [11.6, 37.17], [25.0, 42.92], [26, 43.35]]);
 const AILH = s => lerp(43.50, 47.65, (s - 26.55) / (34.9 - 26.55));           // Drehachse der Querruder (Zeichnung)
 const fOf = (s, x) => (x - W.le(s)) / W.ch(s);
-const fFlap = s => s > 25.5 ? fOf(s, AILH(s)) : fOf(s, T1(s));
+const fFlap = s => s > 26.4 ? fOf(s, AILH(s)) : fOf(s, T1(s));
 const CFK = s => 1 - fFlap(s);
 const inTE = s => FLAP_S.some(r => s > r[0] && s < r[1]) || AIL_S.some(r => s > r[0] && s < r[1]);
 /* Vorderkante: innen zwei Droop Noses (Nase klappt nach unten), ausserhalb des inneren Triebwerks sechs Vorflügel (Slats).
@@ -933,11 +936,13 @@ function canoe(s, part) {
   us.forEach(u => {
     const xx = lerp(xa, xb, u), f = Math.min(1, (xx - W.le(s)) / W.ch(s)), sh = Math.pow(Math.sin(PI * Math.pow(clamp(u, 0.001, 0.999), 0.75)), 0.7);
     const yl = foilPt(W, s, f, -1)[1] + (xx > W.te(s) ? -0.02 * (xx - W.te(s)) : 0);
-    secs.push({ x: xx, y1: yl + 0.08 * clamp((1 - f) / 0.25, 0, 1), y0: yl - 0.80 * sh - 0.02, w: 0.04 + 0.27 * sh, z: s });
+    const k = lerp(1, 0.72, clamp((s - 9) / 17, 0, 1));   // nach aussen werden die Verkleidungen schlanker
+    secs.push({ x: xx, y1: yl + 0.08 * clamp((1 - f) / 0.25, 0, 1), y0: yl - 0.80 * k * sh - 0.02, w: 0.04 + 0.27 * k * sh, z: s });
   });
   return loft(secs, 2.3, 14);
 }
-const CANOE_S = [9.36, 13.49, 17.65, 21.87];
+/* Klappenschienen 2 bis 6 nach der bemassten Draufsicht (AC A380, Bild 2-2-0 Blatt 2); Schiene 1 liegt in der Bauchverkleidung */
+const CANOE_S = [9.36, 13.49, 17.65, 21.87, 25.97];
 (function () {
   const L = [], WB = uniq([1.0, SB, 3.8].concat(FLAP_S[0], FLAP_S[1], FLAP_S[2], AIL_S[0], AIL_S[1], AIL_S[2], [KINK, 36, 38, 39, 39.5, TIP]));
   for (let i = 0; i < WB.length - 1; i++) {
@@ -994,7 +999,8 @@ c = comp({
 });
 const SLF = 0.11;      // Tiefe der Vorflügel als Anteil der Profiltiefe
 (function () {
-  const m = c.m(0xd3d8dc, paint({ rough: 0.42 })), mD = c.m(0xc8ced3, paint({ rough: 0.46 }));
+  /* Vorflügel und Droop Noses sind unlackiert: blankes, beheiztes Aluminium */
+  const m = c.m(0xd9dcdf, { metal: 0.72, rough: 0.27, side: T.FrontSide, env: 1.0 }), mD = m;
   const loop = []; for (let i = 8; i >= 0; i--) loop.push([SLF * (1 - Math.cos(PI / 2 * i / 8)), 1]); for (let i = 1; i <= 6; i++) loop.push([0.035 * (1 - Math.cos(PI / 2 * i / 6)), -1]); loop.push(loop[0]);
   const nose = (r, sc) => gridGeo(stepsBy(r[0] + 0.02, r[1] - 0.02, 0.5), loop.map((_, k) => k), (s, k) => foilPt(W, s, loop[k][0], loop[k][1], sc), { flip: true });
   DN_S.forEach((r, i) => {
@@ -1018,7 +1024,7 @@ const SLF = 0.11;      // Tiefe der Vorflügel als Anteil der Profiltiefe
 c = comp({
   id: 'klappen', name: 'Flaps', short: 'Flaps', cat: 'Flight controls', ata: '27-50', color: 0xb9c6d2, cast: true, recv: true, anchor: [42, -1.4, 15],
   text: 'Three single-slotted Fowler flaps per side extend rearwards and down on tracks: first the wing area grows, then the camber. The flaps are CFRP. With the flap lever the pilots select a configuration (CONF) of slat and flap position: 1 (slats only), 1+F, 2, 3 and FULL. In 1+F the flap retracts automatically above 212 kt after take-off.',
-  facts: [['Number', '3 per side, single-slotted'], ['Settings', 'CONF 0, 1, 1+F, 2, 3, FULL'], ['Take-off', 'CONF 1+F, 2 or 3'], ['Landing', 'CONF 3 or FULL'], ['VFE', '1: 263 kt, 1+F: 222, 2: 220, 3: 196, FULL: 182']],
+  facts: [['Number', '3 per side, single-slotted'], ['Flap tracks', '6 per side; tracks 2 to 6 under the wing in fairings, track 1 in the belly fairing'], ['Settings', 'CONF 0, 1, 1+F, 2, 3, FULL'], ['Take-off', 'CONF 1+F, 2 or 3'], ['Landing', 'CONF 3 or FULL'], ['VFE', '1: 263 kt, 1+F: 222, 2: 220, 3: 196, FULL: 182']],
   parts: ['Inner flap', 'Middle flap', 'Outer flap', 'Flap track fairings', 'Torque shaft']
 });
 (function () {
@@ -1029,7 +1035,7 @@ c = comp({
     const fair = merge(CANOE_S.filter(s => s > r[0] && s < r[1]).map(s => canoe(s, 1)));
     SIDES.forEach(side => {
       const p = pivot(c.g, sideV(fv(W, r[0], fFlap(r[0]) + 0.02, 0), side), sideV(fv(W, r[1], fFlap(r[1]) + 0.02, 0), side), side);
-      c.add(sideGeo(g1, side), m, p.inner, nm + (side > 0 ? ' links' : ' rechts')); if (fair.attributes) c.add(sideGeo(fair, side), m, p.inner, 'Flap track fairing, moving part');
+      c.add(sideGeo(g1, side), m, p.inner, nm + (side > 0 ? ' left' : ' right')); if (fair.attributes) c.add(sideGeo(fair, side), m, p.inner, 'Flap track fairing, moving part');
       p.cf = Math.max(2.6, CFK((r[0] + r[1]) / 2) * W.ch((r[0] + r[1]) / 2)); ANIM.flaps.push(p);
     });
   });
@@ -1047,7 +1053,7 @@ c = comp({
     const g = foilGeo(W, stepsBy(r[0], r[1], 0.6), fFlap, 1.0, { sc: 0.97, nF: 9, nose: 0.012 });
     SIDES.forEach(side => {
       const p = pivot(c.g, sideV(fv(W, r[0], fFlap(r[0]) + 0.012, 0), side), sideV(fv(W, r[1], fFlap(r[1]) + 0.012, 0), side), side);
-      c.add(sideGeo(g, side), m, p.inner, nm[i] + (side > 0 ? ' links' : ' rechts')); ANIM.ail.push(p);
+      c.add(sideGeo(g, side), m, p.inner, nm[i] + (side > 0 ? ' left' : ' right')); ANIM.ail.push(p);
     });
   });
 })();
@@ -1055,7 +1061,7 @@ c = comp({
 c = comp({
   id: 'spoiler', name: 'Spoilers', short: 'Spoiler', cat: 'Flight controls', ata: '27-60', color: 0xe08bd0, cast: true, recv: true, anchor: [40, 0.2, 16],
   text: 'Eight spoilers on each wing upper surface dump lift. In flight they help with roll and act as speed brakes; after touchdown all 16 extend fully, press the aircraft onto its wheels and let the brakes bite (ground spoilers). The spoilers are moved hydraulically, some have an electric backup actuator (EBHA).',
-  facts: [['Number', '8 per side'], ['In flight', 'Roll and speed brake'], ['Am Boden', 'alle als Ground Spoilers'], ['Drive', 'hydraulic, some with EBHA']],
+  facts: [['Number', '8 per side'], ['In flight', 'Roll and speed brake'], ['On the ground', 'all 16 as ground spoilers'], ['Drive', 'hydraulic, some with EBHA']],
   parts: ['Spoilers 1 to 8']
 });
 const spF0 = s => fOf(s, T1(s) - 0.05), spF1 = s => fOf(s, T2(s));
@@ -1075,13 +1081,16 @@ const spF0 = s => fOf(s, T1(s) - 0.05), spF1 = s => fOf(s, T2(s));
 c = comp({
   id: 'hoehenleitwerk', name: 'Horizontal stabilizer (THS)', short: 'Horizontal stabilizer', cat: 'Structure', ata: '55-10', color: 0xc3c8cd, cast: true, recv: true, anchor: [66, 2.2, 9],
   text: 'With a span of 30.4 m the horizontal stabilizer (Trimmable Horizontal Stabilizer, THS) is almost as wide as the wing of an A320. It is fully movable: at the front a ballscrew with two hydraulic motors and one electric motor moves it about a bearing in the tail. The stabilizer is largely CFRP and contains a trim tank, which moves the centre of gravity aft in cruise and so saves fuel.',
-  facts: [['Wingspan', '30.37 m'], ['Dihedral', 'about 6°'], ['Drive', 'Ballscrew: 2 hydraulic motors, 1 electric motor'], ['Trim tank', 'yes, CG shift in cruise'], ['Ruder', '4 elevators, 2 per side']],
+  facts: [['Wingspan', '30.37 m'], ['Dihedral', 'about 6°'], ['Drive', 'Ballscrew: 2 hydraulic motors, 1 electric motor'], ['Trim tank', 'yes, CG shift in cruise'], ['Elevators', '4, 2 per side']],
   parts: ['Stabilizer', 'Trim tank', 'Trim screwjack', 'Pivot']
 });
 const THS = pivot(c.g, V(HT_PIV, HT_Y, -1), V(HT_PIV, HT_Y, 1), 1); ANIM.ths.push(THS);
 (function () {
   const L = [[0, 1.5, 1, 0.5], [1.5, 14.6, s => fEl(s) - 0.004, 0.6], [14.6, HT_TIP, 1, 0.1]].map(r => foilGeo(HT, stepsBy(r[0], r[1], r[3]), 0, r[2], { nF: 12 }));
   c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Stabilizer');
+  /* blanke Vorderkante */
+  const lp = []; for (let i = 6; i >= 0; i--) lp.push([0.045 * (1 - Math.cos(PI / 2 * i / 6)), 1]); for (let i = 1; i <= 6; i++) lp.push([0.045 * (1 - Math.cos(PI / 2 * i / 6)), -1]);
+  c.add(both(gridGeo(stepsBy(1.6, HT_TIP - 0.5, 0.6), lp.map((_, k) => k), (s, k) => foilPt(HT, s, lp[k][0], lp[k][1], 1.035), { flip: true })), c.m(0xd9dcdf, { metal: 0.72, rough: 0.27, side: T.FrontSide, env: 1.0 }), THS.inner, 'Leading edge');
 })();
 c = comp({
   id: 'hoehenruder', name: 'Elevators', cat: 'Flight controls', ata: '27-30', color: 0x9ccf6a, cast: true, recv: true, anchor: [69.5, 2.2, 8.4],
@@ -1093,13 +1102,13 @@ c = comp({
   const T2p = pivot(c.g, V(HT_PIV, HT_Y, -1), V(HT_PIV, HT_Y, 1), 1); ANIM.ths.push(T2p);
   [[1.55, 5.40, 'Inner elevator'], [5.48, 14.55, 'Outer elevator']].forEach(r => {
     const g = foilGeo(HT, stepsBy(r[0], r[1], 0.6), fEl, 1, { sc: 0.96, nF: 8, nose: 0.012 });
-    SIDES.forEach(side => { const p = pivot(T2p.inner, sideV(fv(HT, r[0], fEl(r[0]) + 0.005, 0), side), sideV(fv(HT, r[1], fEl(r[1]) + 0.005, 0), side), side); c.add(sideGeo(g, side), m, p.inner, r[2] + (side > 0 ? ' links' : ' rechts')); ANIM.elev.push(p); });
+    SIDES.forEach(side => { const p = pivot(T2p.inner, sideV(fv(HT, r[0], fEl(r[0]) + 0.005, 0), side), sideV(fv(HT, r[1], fEl(r[1]) + 0.005, 0), side), side); c.add(sideGeo(g, side), m, p.inner, r[2] + (side > 0 ? ' left' : ' right')); ANIM.elev.push(p); });
   });
 })();
 c = comp({
   id: 'seitenleitwerk', name: 'Vertical tail', short: 'Fin', cat: 'Structure', ata: '55-30', color: 0x34508f, cast: true, recv: true, anchor: [64, 11.5, 0.5],
   text: 'The fin provides directional stability and must counter the yawing moment if an outer engine fails. Its tip is 24.1 m above the ground, as high as an eight-storey building. The fin is made of CFRP and is bolted to the tail.',
-  facts: [['Height above ground', '24.1 m'], ['Height above fuselage', 'about 14 m'], ['Sweep', 'Leading edge about 44°'], ['Material', 'CFRP'], ['Ruder', 'upper and lower rudder']], parts: ['Fin', 'Tip']
+  facts: [['Height above ground', '24.1 m'], ['Height above fuselage', 'about 14 m'], ['Sweep', 'Leading edge about 44°'], ['Material', 'CFRP'], ['Rudder', 'upper and lower rudder']], parts: ['Fin', 'Tip']
 });
 c.add(merge([[-0.8, 0.5, 1, 0.22], [0.5, 2.6, h => fRud(h) + 0.012, 0.2], [2.6, VT.H - 0.35, h => fRud(h) + 0.012, 0.5], [VT.H - 0.35, VT.H, 1, 0.12]].map(r => foilGeo(VT, stepsBy(r[0], r[1], r[3]), 0, r[2], { nF: 16, inv: true, uv: vtUV }))), c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 })));
 c = comp({
@@ -1123,7 +1132,10 @@ const MG = { x: GEARX.wing, z: 6.23, top: -2.85, R: 0.70, W: 0.53, ax: 1.65, dz:
 const NG = { x: GEARX.nose, xt: 4.97, top: FB(4.97) + 1.0, R: 0.635, W: 0.455, dz: 0.40 };
 const GEAR = { main: [], body: [], nose: null, steer: [] };
 function wheelGeo(R, W, x, y, z) {
-  const h = W / 2, tire = lathe([[R * 0.60, -h * 0.92], [R * 0.80, -h], [R * 0.93, -h * 0.9], [R * 0.99, -h * 0.62], [R, -h * 0.3], [R, h * 0.3], [R * 0.99, h * 0.62], [R * 0.93, h * 0.9], [R * 0.80, h], [R * 0.60, h * 0.92]], 36, 'z');
+  /* Lauffläche mit vier Längsrillen, wie bei Flugzeugreifen üblich */
+  const h = W / 2, tr = [], gr = [-0.36, -0.12, 0.12, 0.36];
+  for (let i = -10; i <= 10; i++) { const q = i / 10 * 0.62, d = Math.min.apply(null, gr.map(g => Math.abs(q - g))), cr = 1 - 0.012 * q * q / 0.3844; tr.push([R * (cr - (d < 0.03 ? 0.016 : 0)), h * q]); }
+  const tire = lathe([[R * 0.60, -h * 0.92], [R * 0.80, -h], [R * 0.93, -h * 0.9]].concat(tr, [[R * 0.93, h * 0.9], [R * 0.80, h], [R * 0.60, h * 0.92]]), 40, 'z');
   tire.translate(x, y, z);
   const face = sg => lathe([[0.001, h * 0.62 * sg], [R * 0.16, h * 0.62 * sg], [R * 0.2, h * 0.38 * sg], [R * 0.46, h * 0.46 * sg], [R * 0.56, h * 0.8 * sg], [R * 0.61, h * 0.9 * sg]], 28, 'z').translate(x, y, z);
   return { tire, hub: merge([face(1), face(-1)]) };
@@ -1161,7 +1173,7 @@ const GMATS = c => ({ mL: c.m(0xd3d7db, { metal: 0.75, rough: 0.32 }), mC: c.m(0
     const zt = (MG.z - 0.2) * side, p = pivot(c.g, V(MG.x - 1, MG.top, zt), V(MG.x + 1, MG.top, zt), side);
     const M = mainLeg(c, mats, { p, x: MG.x, z: MG.z * side, xt: MG.x, zt, top: MG.top, braces: [V(MG.x - 2.3, MG.top + 0.1, (MG.z - 0.2) * side), V(MG.x + 0.1, MG.top + 0.05, (MG.z - 2.4) * side)] }, MG);
     c.add(rod(V(MG.x - 0.9, MG.top + 0.05, zt), V(MG.x + 0.9, MG.top + 0.05, zt), 0.16, 14), mats.mL, p.inner, 'Hinge axis');
-    const dz = MG.z * side + 0.30 * side, dg = gridGeo([0, 1], [0, 1], (u, v) => [MG.x - 0.7 + 1.4 * u + 0.12 * v * (u < 0.5 ? 1 : -1), lerp(MG.top - 0.6, M.y - 0.35, v), dz + 0.10 * side * (1 - v)], { flip: side < 0 });
+    const dz = MG.z * side + 0.30 * side, dg = gridGeo([0, 1], [0, 1], (u, v) => [MG.x - 0.7 + 1.4 * u + 0.12 * v * (u < 0.5 ? 1 : -1), lerp(MG.top - 0.6, M.y - 0.35, v), dz + 0.10 * side * (1 - v)], { flip: side > 0 });   // Aussenseite in Bauchfarbe, Innenseite grau
     c.add(dg, mD, p.inner, 'Shock strut door'); c.add(dg, c.m(0xd9dcdf, { rough: 0.6, side: T.BackSide }), p.inner, 'Shock strut door');
     GEAR.main.push(p);
   });
@@ -1219,8 +1231,13 @@ c = comp({
 })();
 function poseGear(k) {
   const e = sstep(0, 1, 1 - k);                 // 0 = ausgefahren, 1 = eingefahren
-  GEAR.main.forEach(p => setPivot(p, 1.52 * e * p.side));   // Flügelfahrwerk schwenkt nach innen in den Rumpfbauch
-  GEAR.body.forEach(p => setPivot(p, 1.50 * e));             // Rumpffahrwerk schwenkt nach hinten
+  /* Flügelfahrwerk schwenkt nach innen in den Rumpfbauch. Das Lager sitzt im Modell höher und weiter aussen als am Flugzeug; darum
+     wandert das Bein beim Einfahren nach unten und innen, sonst stünden die Räder über dem Flügel aus der Rumpfseite. */
+  GEAR.main.forEach(p => setPivot(p, 1.52 * e * p.side, V(0, -0.78 * e, -0.95 * e * p.side)));
+  GEAR.body.forEach(p => setPivot(p, 1.50 * e, V(0, -0.5 * e, -0.45 * e * p.side)));   // Rumpffahrwerk schwenkt nach hinten
+  /* Eingefahren liegen die Hauptfahrwerke hinter geschlossenen Klappen: Das Modell hat dort die geschlossene Bauchverkleidung, also
+     werden die Beine ausgeblendet. Ohne das ragten Räder durch Rumpfseite und Verkleidung, auch in den Lektions-Apps im Flug. */
+  GEAR.main.concat(GEAR.body).forEach(p => { p.g.visible = e < 0.985; });
   setPivot(GEAR.nose, -1.70 * e);
   GEAR.nbrace.forEach(b => {
     const q = b.Q.clone().sub(GEAR.nose.A).applyQuaternion(GEAR.nose.g.quaternion).add(GEAR.nose.A), d = q.sub(b.H), l = d.length();
@@ -1236,15 +1253,23 @@ function poseGear(k) {
    (Gondel 3,88 m Aussendurchmesser), bis zur Hinterkante der Fanhaube axial × 0,93 (6,1 m), dahinter gestreckt, so dass die Kerndüse
    8,2 m hinter der Lippe endet (Seitenansicht Bild 2-2-0, äusseres Triebwerk). Unterkante der inneren Gondel 1,1 m über Grund. */
 const EG = { fan: 1.55, Rf: 1.76, NB: 24 };
-const EKR = 0.83, EKX = 0.93, EX1 = 6.55, EKX2 = (8.2 - EKX * EX1) / (7.7 - EX1);
-const eX = x => x <= EX1 ? EKX * x : EKX * EX1 + EKX2 * (x - EX1);
-function eMap(g) { const a = g.attributes.position; for (let i = 0; i < a.count; i++) a.setXYZ(i, eX(a.getX(i)), a.getY(i) * EKR, a.getZ(i) * EKR); a.needsUpdate = true; g.computeVertexNormals(); return g; }
+/* Längen nach Airbus «Nacelle Dimensions – Trent 900» (AC A380, Bild 2-12-0): Nose Cowl 1,30 m unten und 1,63 m oben (der Einlauf ist
+   schräg angeschnitten, die Oberlippe steht 0,33 m weiter vorn), Fan Cowl 2,18 m, Schubumkehrer 2,39 m, Kerndüse und Konus 2,19 m.
+   Ab der Mitte der Lippe gemessen: Stoss Nose Cowl 1,465 m, Stoss Fan Cowl/Umkehrer 3,645 m, Ende der Gondel 6,035 m, Kerndüse rund 6,8 m,
+   Spitze des Konus 8,22 m. */
+const EKR = 0.83, EKX = 0.93, EX1 = 6.55, EX2 = 7.7, EX3 = 8.42, EXN = 6.80, EXP = 8.22, SCARF = 0.085;
+const NAC_S1 = 1.465 / EKX, NAC_S2 = 3.645 / EKX;          // Stösse der Hauben im Grundmass
+const eX = x => x <= EX1 ? EKX * x : x <= EX2 ? lerp(EKX * EX1, EXN, (x - EX1) / (EX2 - EX1)) : EXN + (EXP - EXN) * (x - EX2) / (EX3 - EX2);
+const eXi = xl => xl <= EKX * EX1 ? xl / EKX : xl <= EXN ? EX1 + (EX2 - EX1) * (xl - EKX * EX1) / (EXN - EKX * EX1) : EX2 + (EX3 - EX2) * (xl - EXN) / (EXP - EXN);
+/* schräger Einlauf: vor dem Fan wird die Gondel geschert, oben nach vorn, unten nach hinten */
+function eMap(g) { const a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = eX(a.getX(i)), y = a.getY(i) * EKR; a.setXYZ(i, x - SCARF * y * (1 - sstep(0, 1.42, x)), y, a.getZ(i) * EKR); } a.needsUpdate = true; g.computeVertexNormals(); return g; }
 const ENG = [];
 const eTr = (g, E) => { eMap(g); g.translate(E.x, E.y, E.z); return g; };
 const latheX = pts => lathe(pts.map(p => [p[0], p[1]]), 48, 'x');
-const NAC_OUT = [[1.86, 0.0], [1.96, 0.10], [2.03, 0.42], [2.14, 1.0], [2.275, 2.0], [2.335, 2.9], [2.34, 3.5], [2.305, 4.3], [2.235, 5.0]];
-const NAC_SLV = [[2.225, 5.06], [2.14, 5.6], [1.99, 6.05], [1.78, 6.55]];
-const NAC_R = pchip(NAC_OUT.concat(NAC_SLV).map(p => [p[1], p[0]]));
+const NAC_R = pchip([[1.86, 0.0], [1.96, 0.10], [2.03, 0.42], [2.14, 1.0], [2.275, 2.0], [2.335, 2.9], [2.34, 3.5], [2.305, 4.3], [2.235, 5.0], [2.14, 5.6], [1.99, 6.05], [1.78, 6.55]].map(p => [p[1], p[0]]));
+const nacProf = (a, b, d) => stepsBy(a, b, d || 0.12).map(x => [NAC_R(x), x]);
+const LIP_X = 0.46;                                         // blanke, beheizte Einlauflippe reicht aussen so weit nach hinten
+const NAC_OUT = nacProf(LIP_X, NAC_S2 - 0.012), NAC_SLV = nacProf(NAC_S2 + 0.012, 6.55);
 const CORE_R = pchip([[2.45, 0.98], [2.9, 1.08], [3.6, 1.14], [5.0, 1.16], [6.2, 1.10], [6.9, 0.92], [7.7, 0.68]]);
 c = comp({
   id: 'gondel', name: 'Engine nacelle', short: 'Nacelle', cat: 'Engines', ata: '54', color: 0xd7dce1, cast: true, recv: true, anchor: [ENGS[0].x + 2.2, ENGS[0].y + 1.0, ENGS[0].z + 1.6],
@@ -1253,7 +1278,7 @@ c = comp({
   parts: ['Intake', 'Fan cowls', 'Thrust reverser translating sleeve', 'Cascades', 'Core cowl', 'Core nozzle']
 });
 (function () {
-  const mN = c.m(NIGHT, paint({ rough: 0.36 })), mNd = c.m(NIGHT, paint({ rough: 0.36, side: T.DoubleSide })), mIn = c.m(0x9aa2aa, { metal: 0.6, rough: 0.45 }), mLip = c.m(0xc8ccd0, { metal: 0.9, rough: 0.22 }), mC = c.m(0x9299a1, { metal: 0.85, rough: 0.36 }), mCd = c.m(0x9299a1, { metal: 0.85, rough: 0.36, side: T.DoubleSide }), mCas = c.m(0x2b3036, { metal: 0.5, rough: 0.6 });
+  const mN = c.m(NIGHT, paint({ rough: 0.36 })), mNd = c.m(NIGHT, paint({ rough: 0.36, side: T.DoubleSide })), mIn = c.m(0x9aa2aa, { metal: 0.6, rough: 0.45 }), mLip = c.m(0xd4d7da, { metal: 0.9, rough: 0.2 }), mLin = c.m(0x24282d, { metal: 0.2, rough: 0.78 }), mSeam = c.m(0x04091f, { metal: 0.2, rough: 0.6, side: T.FrontSide }), mC = c.m(0x9299a1, { metal: 0.85, rough: 0.36 }), mCd = c.m(0x9299a1, { metal: 0.85, rough: 0.36, side: T.DoubleSide }), mCas = c.m(0x2b3036, { metal: 0.5, rough: 0.6 });
   /* Logo auf den Fanhauben: weisser Ring mit AR, als Folie knapp über der Haut */
   const LOGO = (function () { const N = LOW ? 256 : 512, cv = document.createElement('canvas'); cv.width = cv.height = N; livMono(cv.getContext('2d'), N / 2, N / 2, N * 0.40, '#ffffff');
     const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; t.anisotropy = MAXANI; return t; })();
@@ -1265,12 +1290,19 @@ c = comp({
     const side = D.z > 0 ? 1 : -1, E = { no: D.no, side, x: D.x, y: D.y, z: D.z, rev: D.no === 2 || D.no === 3, SPIN: [], sleeve: new T.Group() };
     [false, true].forEach(far => c.add(eTr(logoGeo(far), E), mLogo, null, 'Logo ATPLReady', { cast: false }));
     const inner = [[1.74, 6.55], [1.80, 5.4], [1.76, 2.6], [1.72, 1.4], [1.73, 0.7], [1.76, 0.28], [1.80, 0.07], [1.86, 0.0]];
-    c.add(eTr(latheX(NAC_OUT), E), mN, null, 'Fan cowl'); c.add(eTr(latheX([[1.80, 0.07], [1.86, 0.0], [1.94, 0.07], [2.0, 0.24]]), E), mLip, null, 'Intake lip (heated)');
-    c.add(eTr(latheX(inner.slice(2).reverse()), E), mIn, null, 'Intake duct');
+    c.add(eTr(latheX(NAC_OUT), E), mN, null, 'Nose cowl and fan cowls');
+    c.add(eTr(latheX([[1.745, 0.34], [1.76, 0.2], [1.78, 0.11], [1.805, 0.05], [1.83, 0.012], [1.86, 0.0], [1.895, 0.012], [1.93, 0.045], [1.96, 0.10], [1.99, 0.2], [2.012, 0.32]].concat(nacProf(0.38, LIP_X, 0.04))), E), mLip, null, 'Intake lip (heated)');
+    c.add(eTr(latheX([[1.745, 0.34], [1.73, 0.7], [1.72, 1.15]]), E), mLin, null, 'Intake duct with acoustic liner');
+    c.add(eTr(latheX([[1.72, 1.15], [1.72, 1.4], [1.76, 2.6]]), E), mIn, null, 'Fan case');
+    c.add(eTr(latheX([[NAC_R(NAC_S1) + 0.004, NAC_S1 - 0.012], [NAC_R(NAC_S1) + 0.004, NAC_S1 + 0.012]]), E), mSeam, null, 'Nose cowl joint', { cast: false });
+    /* Strake innen oben an der Gondel: sein Wirbel hält bei grossem Anstellwinkel die Strömung hinter dem Pylon am Flügel */
+    { const PH = 0.72, x0 = 1.95, L = 1.7, zs = -side;
+      const sg = gridGeo(range(0, 1, 14), [0, 1], (u, v) => { const x = x0 + L * u, h = 0.42 * Math.pow(Math.sin(PI * Math.pow(u, 0.62)), 0.8), r = NAC_R(x) - 0.02 + v * h; return [x, r * Math.sin(PH), zs * r * Math.cos(PH)]; });
+      c.add(eTr(sg, E), mNd, null, 'Nacelle strake'); }
     c.add(eTr(latheX([[1.76, 2.6], [1.80, 5.1]]), E), mIn, null, 'Bypass duct');
     c.g.add(E.sleeve);
-    c.add(eTr(latheX(NAC_SLV), E), mN, E.sleeve, E.rev ? 'Thrust reverser translating sleeve' : 'Fan cowl, aft part'); c.add(eTr(latheX([[1.74, 6.55], [1.80, 5.5], [1.84, 5.1], [2.19, 5.06]]), E), mIn, E.sleeve, E.rev ? 'Thrust reverser, inside' : 'Bypass duct');
-    if (E.rev) c.add(eTr(cyl(2.0, 2.0, 0.72, 'x', 5.46, 0, 0, 48, true), E), mCas, null, 'Cascades');
+    c.add(eTr(latheX(NAC_SLV), E), mN, E.sleeve, E.rev ? 'Thrust reverser translating sleeve' : 'Fan cowl, aft part'); c.add(eTr(latheX([[1.74, 6.55], [1.80, 5.5], [1.84, NAC_S2 + 0.1], [NAC_R(NAC_S2) - 0.02, NAC_S2 + 0.03]]), E), mIn, E.sleeve, E.rev ? 'Thrust reverser, inside' : 'Bypass duct');
+    if (E.rev) c.add(eTr(cyl(2.04, 2.04, 0.92, 'x', NAC_S2 + 0.52, 0, 0, 48, true), E), mCas, null, 'Cascades');
     const core = [];
     stepsBy(2.45, 7.7, 0.25).forEach(x => core.push([CORE_R(x), x]));
     c.add(eTr(latheX(core), E), mC, null, 'Core cowl'); 
@@ -1283,20 +1315,23 @@ c = comp({
 c = comp({
   id: 'triebwerk', name: 'Trent 900 engines', short: 'Trent 900', cat: 'Engines', ata: '72', color: 0xe8a33d, cast: true, recv: true, anchor: [ENGS[1].x + 1.4, ENGS[1].y - 0.7, ENGS[1].z - 1.1],
   text: 'Most A380s fly with the Rolls-Royce Trent 900 (the other choice was the Engine Alliance GP7200). It is a three-shaft engine: the fan sits alone on the low-pressure shaft with 5 turbine stages, an 8-stage intermediate-pressure compressor and a 6-stage high-pressure compressor run on their own shafts with one turbine stage each. The high-pressure shaft turns in the opposite direction. This lets the engine manage with fewer stages and stay short and stiff. The fan has 24 hollow, swept titanium blades.',
-  facts: [['Thrust', '70,000 to 76,500 lbf (311 to 340 kN) per engine'], ['Fan', '2.95 m (116 in), 24 hollow titanium blades'], ['Shafts', '3: low, intermediate and high pressure'], ['Compressor', '8 IP + 6 HP stages'], ['Turbine', '1 HD + 1 MD + 5 ND'], ['Bypass ratio', 'approx. 8.5:1'], ['Numbers', '1 and 2 left, 3 and 4 right (counted from outboard)']],
+  facts: [['Thrust', '70,000 to 76,500 lbf (311 to 340 kN) per engine'], ['Fan', '2.95 m (116 in), 24 hollow titanium blades'], ['Shafts', '3: low, intermediate and high pressure'], ['Compressor', '8 IP + 6 HP stages'], ['Turbine', '1 HP + 1 IP + 5 LP stages'], ['Bypass ratio', 'approx. 8.5:1'], ['Numbers', '1 and 2 left, 3 and 4 right (counted from outboard)']],
   parts: ['Fan and spinner', 'Guide vanes', 'Intermediate-pressure compressor', 'High-pressure compressor', 'Combustor', 'High-pressure turbine', 'Low-pressure turbine', 'Exhaust cone']
 });
 (function () {
-  const mFan = c.m(0x2c3138, { metal: 0.55, rough: 0.35 }), mEdge = c.m(0xc7ccd1, { metal: 0.95, rough: 0.2 }), mSp = c.m(0xe9ebed, { metal: 0.3, rough: 0.3 });
+  const mFan = c.m(0x565c64, { metal: 0.8, rough: 0.36 }), mEdge = c.m(0xc7ccd1, { metal: 0.95, rough: 0.2 }), mSp = c.m(0x15171a, { metal: 0.2, rough: 0.42 });
   const mDisk = c.m(0xa7aeb5, { metal: 0.85, rough: 0.3 }), mHot = c.m(0xb6774a, { metal: 0.7, rough: 0.4 }), mCmc = c.m(0xd2b48c, { metal: 0.1, rough: 0.6 }), mShaft = c.m(0x7b838b, { metal: 0.9, rough: 0.3 }), mPlug = c.m(0x77716b, { metal: 0.8, rough: 0.42 });
   /* Fanschaufel: breite, gepfeilte und verwundene Fläche */
+  /* Die Vorderkante läuft von der Nabe erst nach vorn und zur Spitze hin deutlich nach hinten (Säbelform), die Schaufel lehnt sich in Drehrichtung */
+  const bladeCh = u => lerp(0.60, 0.84, Math.sin(u * PI * 0.72));
+  function bladeP(u, s, a0) {
+    const r = lerp(0.56, EG.Rf - 0.01, u), tw = lerp(1.0, 0.40, u), sw = -0.07 * Math.sin(PI * Math.min(1, u * 1.25)) + 0.30 * u * u * u, lean = -0.16 * Math.sin(PI * u * 0.85) + 0.10 * u * u;   // negativer Winkel = Drehrichtung (von vorn gesehen gegen den Uhrzeiger)
+    const th = a0 + lean + (s * Math.sin(tw)) / r;
+    return [EG.fan + 0.06 + sw + s * Math.cos(tw), r * Math.cos(th), r * Math.sin(th)];
+  }
   function blade(a0) {
     const us = range(0, 1, 14), vs = range(0, 1, 8);
-    return gridGeo(us, vs, (u, v) => {
-      const r = lerp(0.56, EG.Rf - 0.01, u), ch = lerp(0.62, 0.78, Math.sin(u * PI * 0.8)), tw = lerp(0.95, 0.42, u), sw = 0.18 * u * u;
-      const s = (v - 0.5) * ch, xx = EG.fan + sw + s * Math.cos(tw), th = a0 + (s * Math.sin(tw)) / r;
-      return [xx, r * Math.cos(th), r * Math.sin(th)];
-    });
+    return gridGeo(us, vs, (u, v) => bladeP(u, (v - 0.5) * bladeCh(u), a0));
   }
   ENG.forEach(E => {
     const side = E.side, at = V(E.x, E.y, E.z);
@@ -1305,12 +1340,12 @@ c = comp({
     const B = [], ED = [];
     for (let i = 0; i < EG.NB; i++) { const a = i / EG.NB * TAU; B.push(blade(a)); }
     const fb = merge(B); c.add(fb, mFan, fan, 'Fan blades (24, titanium)');
-    for (let i = 0; i < EG.NB; i++) { const a = i / EG.NB * TAU; ED.push(gridGeo(range(0, 1, 14), [0, 1], (u, v) => { const r = lerp(0.56, EG.Rf - 0.01, u), ch = lerp(0.62, 0.78, Math.sin(u * PI * 0.8)), tw = lerp(0.95, 0.42, u), sw = 0.18 * u * u, s = -ch / 2 + v * 0.04; return [EG.fan + sw + s * Math.cos(tw), r * Math.cos(a + s * Math.sin(tw) / r), r * Math.sin(a + s * Math.sin(tw) / r)]; })); }
+    for (let i = 0; i < EG.NB; i++) { const a = i / EG.NB * TAU; ED.push(gridGeo(range(0, 1, 14), [0, 1], (u, v) => bladeP(u, -bladeCh(u) / 2 + v * 0.04, a))); }
     c.add(merge(ED), mEdge, fan, 'Fan blade leading edges');
     const sp = latheX([[0.001, 0.62], [0.2, 0.78], [0.38, 1.0], [0.52, 1.3], [0.58, 1.62], [0.6, 1.95]]);
     c.add(sp, mSp, fan, 'Spinner');
     /* Spirale auf dem Spinner (Drehanzeige für das Bodenpersonal) */
-    c.add(gridGeo(range(0, 1, 20), [0, 1], (u, v) => { const x = lerp(0.7, 1.5, u), r = [[0.62, 0.001], [0.78, 0.2], [1.0, 0.38], [1.3, 0.52], [1.62, 0.58]].reduce((m, q, i, A) => i && x <= q[0] && x >= A[i - 1][0] ? lerp(A[i - 1][1], q[1], (x - A[i - 1][0]) / (q[0] - A[i - 1][0])) : m, 0.3) + 0.004, a = u * 3.6 + v * 0.35; return [x, r * Math.cos(a), r * Math.sin(a)]; }), c.m(0x1b1e22, { rough: 0.6 }), fan, 'Spinner-Spirale');
+    c.add(gridGeo(range(0, 1, 20), [0, 1], (u, v) => { const x = lerp(0.7, 1.5, u), r = [[0.62, 0.001], [0.78, 0.2], [1.0, 0.38], [1.3, 0.52], [1.62, 0.58]].reduce((m, q, i, A) => i && x <= q[0] && x >= A[i - 1][0] ? lerp(A[i - 1][1], q[1], (x - A[i - 1][0]) / (q[0] - A[i - 1][0])) : m, 0.3) + 0.004, a = u * 3.6 + v * 0.35; return [x, r * Math.cos(a), r * Math.sin(a)]; }), c.m(0xe9e1bf, { metal: 0, rough: 0.6 }), fan, 'Spinner spiral');
     /* Booster (3 Stufen) und ND-Turbine (6 Stufen) auf der Niederdruckwelle */
     const LP = [], HP = [];
     [2.55, 2.75, 2.95].forEach((x, i) => LP.push(cyl(0.88 - i * 0.04, 0.88 - i * 0.04, 0.07, 'x', x, 0, 0, 40), cyl(0.6, 0.6, 0.12, 'x', x, 0, 0, 24)));
@@ -1335,7 +1370,6 @@ c = comp({
 });
 (function () {
   /* Der Pylon läuft von der Gondeloberseite in die Flügelnase und unter dem Flügel nach hinten; unten folgt er der Kernverkleidung. */
-  const eXi = xl => xl <= EKX * EX1 ? xl / EKX : EX1 + (xl - EKX * EX1) / EKX2;
   const nacR = xl => EKR * NAC_R(clamp(eXi(xl), 0, 6.55)), coreR = xl => EKR * CORE_R(clamp(eXi(xl), 2.45, 7.7));
   const m = c.m(0xe6e9ec, paint()), G = [];
   ENGS.filter(D => D.z > 0).forEach(D => {
@@ -1347,6 +1381,53 @@ c = comp({
     const g = loft(secs, 3.2, 20); G.push(g.clone().translate(0, 0, s), g.clone().translate(0, 0, -s));
   });
   c.add(merge(G), m, null, 'Pylon');
+})();
+/* ====================== ANTENNEN, ENTLADER, DRAINMASTEN ====================== */
+/* Lage nach Airbus «Antennas and Probes – Location» (AC A380, Bild 2-11-0), aus der Seitenansicht abgegriffen (8,7 Pixel je Meter bei
+   110 dpi, also auf rund ±0,3 m): oben GPS 1/2, TCAS 1/2, VHF 1, SATCOM, ADF 1/2, VHF 3 und ELT; unten TCAS 1/2, DME 1/2, Marker, VHF 2
+   und die Radarhöhenmesser hinter der Bauchverkleidung. HF sitzt in der Vorderkante der Seitenflosse, VOR in ihrer Spitze, Localizer und
+   Gleitweg hinter dem Radom: von aussen sieht man davon nichts. */
+c = comp({
+  id: 'antennen', name: 'Antennas', short: 'Antennas', cat: 'Avionics and lights', ata: '23/34', color: 0x7ee0c2, cast: true, anchor: [15.4, 4.75, 0.1],
+  text: 'The antennas sit along the top and bottom of the fuselage. Blade antennas serve the three VHF radios: VHF 1 and VHF 3 on top, VHF 2 below, so that at least one always has a clear view of the ground station. The flat SATCOM antenna on top points at the satellites; GPS antennas need a clear view upwards too. TCAS has one directional antenna on top and one below. DME, marker and radio altimeter antennas look down and therefore sit on the belly. The HF antenna is built into the leading edge of the fin, the VOR antenna into its tip; localizer and glide slope antennas sit behind the radome.',
+  facts: [['VHF', '3 blade antennas: 2 on top, 1 below'], ['HF', 'in the fin leading edge'], ['SATCOM', 'flat antenna on top of the fuselage'], ['GPS', '2 antennas on top'], ['TCAS', 'top and bottom, 2 each'], ['Radio altimeters', '3, antennas under the aft fuselage'], ['VOR / LOC / glide slope', 'fin tip / behind the radome']],
+  parts: ['VHF blade antennas', 'SATCOM antenna', 'GPS and TCAS antennas', 'ADF antennas', 'DME and marker antennas', 'Radio altimeter antennas', 'ELT antenna', 'Drain masts']
+});
+(function () {
+  const mW = c.m(0xf1f2f3, paint({ side: T.DoubleSide })), mG = c.m(0xb9bfc5, { metal: 0.3, rough: 0.5 }), mD = c.m(NIGHT, paint({ side: T.DoubleSide }));
+  const yTop = x => FT(x), yBot = x => FB(x);
+  /* Schwertantenne: gepfeiltes, dünnes Blatt; up = +1 auf dem Rücken, -1 am Bauch */
+  const blade = (x, up, h, ch) => {
+    const secs = range(0, 1, 10).map(u => { const k = Math.pow(Math.sin(PI * Math.min(1, 0.04 + u * 0.96) * 0.5 + (u > 0.5 ? (u - 0.5) * PI : 0) * 0), 0.6) * (1 - 0.82 * Math.pow(Math.max(0, u - 0.25) / 0.75, 1.6));
+      const xx = x + ch * (u - 0.3), base = (up > 0 ? yTop(xx) : yBot(xx)) - up * 0.02, tip = base + up * (0.02 + h * clamp(k, 0.02, 1));
+      return { x: xx, y0: Math.min(base, tip), y1: Math.max(base, tip), w: 0.008 + 0.022 * Math.sin(PI * clamp(u, 0.02, 0.98)) }; });
+    return loft(secs, 2.2, 10);
+  };
+  const puck = (x, up, r, h, z) => { const zz = z || 0, y = up > 0 ? yOfZ(x, zz, true) : yOfZ(x, zz, false); return cyl(r * 0.8, r, h, 'y', x, y + up * (h / 2 - 0.01), zz, 20); };
+  const plate = (x, up, l, w, h) => rbox(l, h, w, h * 0.45, x, (up > 0 ? yTop(x) : yBot(x)) + up * (h / 2 - 0.012), 0);
+  const hump = (x, l, w, h) => loft(range(0, 1, 14).map(u => { const k = Math.pow(Math.sin(PI * clamp(u, 0.01, 0.99)), 0.55), xx = x + l * (u - 0.5); return { x: xx, y0: yTop(xx) - 0.03, y1: yTop(xx) + h * k, w: 0.02 + w * k }; }), 2.6, 16);
+  c.add(merge([blade(15.4, 1, 0.40, 0.50), blade(31.3, 1, 0.40, 0.50)]), mW, null, 'VHF blade antennas'); c.add(blade(16.6, -1, 0.40, 0.50), mD, null, 'VHF blade antennas');
+  c.add(hump(17.9, 1.9, 0.42, 0.16), mW, null, 'SATCOM antenna');
+  c.add(merge([puck(8.5, 1, 0.07, 0.035), puck(9.1, 1, 0.07, 0.035), plate(11.4, 1, 0.34, 0.20, 0.035), plate(13.2, 1, 0.34, 0.20, 0.035)]), mG, null, 'GPS and TCAS antennas'); c.add(merge([plate(9.2, -1, 0.34, 0.20, 0.035), plate(11.4, -1, 0.34, 0.20, 0.035)]), mD, null, 'GPS and TCAS antennas');
+  c.add(merge([plate(28.8, 1, 0.62, 0.30, 0.04), plate(30.2, 1, 0.62, 0.30, 0.04)]), mW, null, 'ADF antennas');
+  c.add(merge([blade(10.1, -1, 0.13, 0.22), blade(12.5, -1, 0.13, 0.22), plate(15.9, -1, 0.5, 0.16, 0.03)]), mD, null, 'DME and marker antennas');
+  c.add(merge([48.3, 48.8, 49.6, 50.1, 50.9, 51.4].map(x => plate(x, -1, 0.26, 0.20, 0.022))), mG, null, 'Radio altimeter antennas');
+  c.add(blade(52.8, 1, 0.16, 0.24), mD, null, 'ELT antenna');
+  c.add(merge([blade(14.6, -1, 0.24, 0.30), blade(55.4, -1, 0.24, 0.30)]), mD, null, 'Drain masts');
+})();
+/* Statische Entlader: dünne Stäbe an den Hinterkanten von Querrudern, Flügelspitzen, Höhen- und Seitenruder. Sie geben die elektrische
+   Aufladung des Flugzeugs still an die Luft ab, damit der Funk nicht gestört wird. Sie hängen an den Rudern und schlagen mit aus. */
+(function () {
+  const wick = p => rod(V(p[0] - 0.03, p[1], p[2]), V(p[0] + 0.24, p[1] - 0.012, p[2]), 0.006, 5, 0.003);
+  const mk = cc => cc.m(0x23272c, { metal: 0.3, rough: 0.6 });
+  { const cc = byId.querruder, m = mk(cc);
+    AIL_S.forEach((r, i) => SIDES.forEach((side, k) => { const ss = stepsBy(r[0] + 0.5, r[1] - 0.4, 1.3), g = merge(ss.map(s => wick(foilPt(W, s, 1, 0)))); cc.add(sideGeo(g, side), m, ANIM.ail[i * 2 + k].inner, 'Static dischargers', { cast: false }); })); }
+  { const cc = byId.fluegelspitze, m = mk(cc), y0 = W.yr(TIP), g = merge([[52.05, y0 + 0.30, TIP], [51.2, y0 + 1.2, TIP], [51.72, y0 - 0.25, TIP], [51.25, y0 - 1.03, TIP]].map(wick));
+    SIDES.forEach(side => cc.add(sideGeo(g, side), m, null, 'Static dischargers', { cast: false })); }
+  { const cc = byId.hoehenruder, m = mk(cc);
+    [[2.4, 3.5, 4.6], [6.5, 8.2, 9.9, 11.6, 13.3, 14.3]].forEach((ss, i) => SIDES.forEach((side, k) => cc.add(sideGeo(merge(ss.map(s => wick(foilPt(HT, s, 1, 0)))), side), m, ANIM.elev[i * 2 + k].inner, 'Static dischargers', { cast: false }))); }
+  { const cc = byId.seitenruder, m = mk(cc);
+    [[1.6, 3.4, 5.2, 6.8], [8.2, 10.0, 11.8, 13.4]].forEach((hs, i) => cc.add(merge(hs.map(h => wick(foilPt(VT, h, 1, 0)))), m, ANIM.rud[i].inner, 'Static dischargers', { cast: false })); }
 })();
 /* ====================== COCKPIT, KABINE, FRACHT ====================== */
 /* Auge des Piloten: Cockpitfenster nach der Airbus-Seitenansicht (Scheibenunterkante 6,85 m über Grund), Augpunkt rund 7,15 m über Grund
@@ -1399,10 +1480,10 @@ c = comp({
   P.push(gridGeo(range(-1, 1, 16), [0, 1], (u, v) => [X + 0.24, gy(X + 0.24) - 0.05 * v, u * Math.min(1.5, halfW(X + 0.24, gy(X + 0.24), 0.05))]));
   /* Dunkle Verkleidung von der Haube bis knapp über die Scheibenunterkante: wie im Original liegt unter den Scheiben kein helles Wandstück.
      Stützpunkte = Unterkante der Scheiben aus CW_PTS (Frontscheibe, dann Schiebefenster) plus 4 cm, örtlich (x - DX, y - DY).
-     fpt(…, +0.03) liegt 3 cm innerhalb der Haut (positiver Abstand zeigt nach innen). */
+     fpt(…, -0.03) liegt 3 cm innerhalb der Haut (negativer Abstand zeigt nach innen). */
   const coamY = pchip([[1.10, 0.53], [1.65, 0.57], [1.80, 0.64], [1.95, 0.50], [2.25, 0.35], [2.62, 0.34]]);
   SIDES.forEach(e => P.push(gridGeo(stepsBy(1.12, 2.62, 0.05), range(0, 1, 6), (x, v) => {
-    const ya = gy(Math.max(GX0, x)) - 0.06, yb = Math.max(ya, Math.min(coamY(x), FT(x) - 0.003)), q = fpt(x, tOf(x, lerp(ya, yb, v), e), 0.03); return q;
+    const ya = gy(Math.max(GX0, x)) - 0.06, yb = Math.max(ya, Math.min(coamY(x), FT(x) - 0.003)), q = fpt(x, tOf(x, lerp(ya, yb, v), e), -0.03); return q;
   }, { flip: e > 0 })));
   c.add(merge(P), mHood, G, 'Glareshield');
   /* Hauptinstrumententafel, leicht nach vorn geneigt */
@@ -1542,9 +1623,10 @@ c = comp({
   const ld3 = (x, z) => { const s = Math.sign(z), g = new T.BoxGeometry(1.53, 1.6, 1.56); g.translate(x, CFLOOR + 0.8, z); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { if (p.getY(i) < CFLOOR + 0.5 && Math.abs(p.getZ(i)) > Math.abs(z) + 0.5) p.setZ(i, z + s * 0.28); } g.computeVertexNormals(); return g; };
   for (let x = 9.8; x < 21.0; x += 1.6) [-0.82, 0.82].forEach(z => L.push(ld3(x, z)));
   for (let x = 39.6; x < 49.2; x += 1.6) [-0.82, 0.82].forEach(z => L.push(ld3(x, z)));
-  Fl.push(box(12.4, 0.05, 2 * halfW(15.2, CFLOOR), 15.2, CFLOOR - 0.03, 0), box(13.2, 0.05, 2 * halfW(45.4, CFLOOR), 45.4, CFLOOR - 0.03, 0));
+  /* Boden folgt der Rumpfbreite: als Quader mit fester Breite ragte er am schmalen Bug (x 9) 0,3 m durch die Haut */
+  [[9.0, 21.4], [38.8, 50.4]].forEach(r => Fl.push(gridGeo(stepsBy(r[0], r[1], 0.4), [-1, 1], (x, u) => [x, CFLOOR - 0.005, u * halfW(x, CFLOOR - 0.005, 0.04)])));
   c.add(merge(L), c.m(0xb9bec4, { metal: 0.6, rough: 0.45 }), null, 'Container');
-  c.add(merge(Fl), c.m(0x55595e, { rough: 0.9 }), null, 'Cargo floor');
+  c.add(merge(Fl), c.m(0x55595e, { rough: 0.9, side: T.DoubleSide }), null, 'Cargo floor');
 })();
 /* ====================== SYSTEME ====================== */
 const FLOW = (function () {
@@ -1702,7 +1784,7 @@ const APU = {};
   c.add(merge([cyl(0.42, 0.42, 1.3, 'x', 67.6, y0, 0, 20), cyl(0.24, 0.42, 0.5, 'x', 68.5, y0, 0, 18), tube([V(68.7, y0, 0), V(69.5, lerp(y0, ycAt(LEN), 0.5), 0), V(LEN - 0.05, ycAt(LEN), 0)], 0.15, { rs: 12 })]), m, null, 'Gas turbine and exhaust pipe');
   const yb = ycAt(66.6); c.add(box(0.05, 1.8, 1.6, 66.6, yb, 0), c.m(0x9a7b60, { rough: 0.6 }), null, 'Firewall');
   const xa = 67.2, xb = 68.2, tA = 0.70, p = pivot(c.g, fv3(xb, tA, 0.01), fv3(xb, tA + 0.32, 0.01), 1);
-  c.add(gridGeo(range(xa, xb, 6), range(tA, tA + 0.32, 6), (x, t) => fpt(x, t, 0.012)), c.m(0xf6f7f8, paint()), p.inner, 'Inlet flap');
+  c.add(gridGeo(range(xa, xb, 6), range(tA, tA + 0.32, 6), (x, t) => fpt(x, t, 0.012)), c.m(NIGHT, paint()), p.inner, 'Inlet flap');
   APU.flap = p;
 })();
 
@@ -1732,16 +1814,24 @@ const GLOW = (function () { const cv = document.createElement('canvas'); cv.widt
   lamp(V(NG.x + 0.3, FB(NG.x) - 0.35, 0), 0xfff3d0, 'land');
 })();
 c = comp({
-  id: 'sensoren', name: 'Air data sensors', short: 'Sensors', cat: 'Avionics and lights', ata: '34', color: 0x7ee0c2, anchor: [4.0, -0.6, 2.6],
-  text: 'At the nose, pitot probes measure total pressure, static ports the ambient pressure, and angle-of-attack sensors and temperature probes the state of the air. From these the air data computers calculate airspeed, altitude, Mach number and angle of attack for the displays, autopilot and flight controls.',
-  facts: [['Pitot probes', '3, heated'], ['Angle-of-attack sensors', '2'], ['Temperature probes', 'TAT-Sonde'], ['Computers', 'Air data and inertial reference system']],
-  parts: ['Pitot probes', 'Angle-of-attack sensors', 'Static ports', 'TAT-Sonde']
+  id: 'sensoren', name: 'Air data sensors', short: 'Sensors', cat: 'Avionics and lights', ata: '34', color: 0x7ee0c2, anchor: [3.2, -0.6, 2.4],
+  text: 'The A380 measures the air with combined probes at the nose. Three multi-function probes (MFP) each measure total pressure, angle of attack and total air temperature in one unit. Three side-slip angle probes (SSA) sit further forward, six integrated static probes (ISP) flush in the skin measure the ambient pressure. A standby pitot and standby static probes feed the standby instruments directly. From these the air data computers calculate airspeed, altitude, Mach number and angle of attack for the displays, autopilot and flight controls. All probes are heated; two ice detectors report ice build-up.',
+  facts: [['Multi-function probes (MFP)', '3: total pressure, angle of attack, temperature'], ['Side-slip angle probes (SSA)', '3'], ['Integrated static probes (ISP)', '6, flush in the skin'], ['Standby', '1 pitot probe, 2 static probes'], ['Ice detectors', '2'], ['Computers', 'Air data and inertial reference system (ADIRS)']],
+  parts: ['Multi-function probes', 'Side-slip angle probes', 'Static probes', 'Standby pitot', 'Ice detectors']
 });
 (function () {
-  const P = [], mS = c.m(0x9aa3ab, { metal: 0.9, rough: 0.25 });
-  [[3.9, -0.35, 1], [3.9, -0.85, 1], [3.9, -0.35, -1], [3.9, -0.85, -1]].forEach(q => { const t = tOf(q[0], q[1], q[2]), a = fv3(q[0], t, 0), b = fv3(q[0], t, 0.22); P.push(rod(a, b, 0.025, 6), rod(b, b.clone().add(V(-0.25, 0, 0)), 0.018, 6)); });
-  SIDES.forEach(side => { const t = tOf(5.2, -1.1, side), a = fv3(5.2, t, 0), b = fv3(5.2, t, 0.12); P.push(rod(a, b, 0.02, 6), box(0.16, 0.02, 0.06, b.x - 0.05, b.y, b.z)); });
-  c.add(merge(P), mS, null, 'Pitot probes and angle-of-attack sensors');
+  /* Lage nach Airbus «Antennas and Probes» (AC A380, Bild 2-11-0): MFP 1 links, MFP 2 und 3 rechts, SSA am Bug, ISP weiter hinten */
+  const P = [], D = [], mS = c.m(0xa9b0b7, { metal: 0.85, rough: 0.28 }), mP = c.m(0x8a9199, { metal: 0.6, rough: 0.4 });
+  const out = (x, y, side, o) => fv3(x, tOf(x, y, side), o);
+  const pitot = (x, y, side) => { const a = out(x, y, side, -0.01), b = out(x, y, side, 0.17), t = b.clone().add(V(-0.26, 0, 0)); P.push(rod(a, b, 0.016, 8, 0.028), rod(b, t, 0.014, 8, 0.008), sph(0.02, b.x, b.y, b.z, 1, 1, 1, 8, 6)); };
+  const vane = (x, y, side) => { const a = out(x, y, side, -0.01), b = out(x, y, side, 0.10); P.push(rod(a, b, 0.014, 8), box(0.17, 0.012, 0.05, b.x + 0.05, b.y, b.z)); D.push(disc(x, y, side, 0.07)); };
+  function disc(x, y, side, r) { const o = out(x, y, side, 0.004), n = V().fromArray(fnrm(x, tOf(x, y, side))), g = new T.CircleGeometry(r, 18); g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 0, 1), n))); g.translate(o.x, o.y, o.z); return g; }
+  [[2.95, -0.62, 1], [3.35, -0.50, -1], [3.35, -1.02, -1]].forEach(q => { pitot(q[0], q[1], q[2]); vane(q[0] + 0.32, q[1] - 0.04, q[2]); });   // MFP 1 bis 3: Staurohr mit Anstellwinkelfahne
+  pitot(3.05, -1.12, 1);                                                                                         // Standby-Pitot
+  [[1.35, -1.25, 1], [1.35, -1.25, -1], [1.35, -1.75, -1]].forEach(q => vane(q[0], q[1], q[2]));                 // SSA 1 bis 3
+  SIDES.forEach(side => { [[8.3, -0.2], [9.0, -2.0], [9.3, -2.3]].forEach(q => D.push(disc(q[0], q[1], side, 0.075))); D.push(disc(1.9, -1.55, side, 0.05)); });   // ISP und Standby-Statik
+  SIDES.forEach(side => { const a = out(5.3, -1.9, side, -0.01), b = out(5.3, -1.9, side, 0.09); P.push(rod(a, b, 0.012, 6)); });   // Eisdetektoren
+  c.add(merge(P), mS, null, 'Multi-function probes, side-slip probes, standby pitot'); c.add(merge(D), mP, null, 'Static probes', { cast: false });
 })();
 
 /* ====================== STRUKTUR (Spanten) ====================== */
@@ -2222,14 +2312,14 @@ controls.addEventListener('start', () => { camAnim = null; if (S.view) { S.view 
 const TOUR = [
   { name: 'The largest passenger aircraft', tag: 'Dimensions', view: 'side', preset: 'aussen', cmp: true, set: { phase: 'park' },
     kurz: 'The A380 is 72.7 m long, almost 80 m wide and 24 m high, and it has two passenger decks along its whole length. For comparison, the orange outline shows an A321neo at the same stopping point.',
-    html: '<p>The A380-800 first flew in 2005 and entered service with Singapore Airlines in 2007. Exactly 251 were built up to 2021, most of them for Emirates. The span stayed just under 80 m so the A380 fits the airports\' 80 m box (ICAO aerodrome code F).</p><dl class="facts"><div><dt>Length</dt><dd>72.72 m</dd></div><div><dt>Wingspan</dt><dd>79.75 m</dd></div><div><dt>Height</dt><dd>24.1 m</dd></div><div><dt>Maximum take-off mass</dt><dd>up to 575 t</dd></div><div><dt>Engines</dt><dd>4 × Trent 900 or GP7200</dd></div></dl><ul class="exam"><li>Code F: span 65 to 80 m, main gear track up to 16 m.</li><li>ICAO wake turbulence category: Super (J), larger separation behind it.</li></ul>' },
+    html: '<p>The A380-800 first flew in 2005 and entered service with Singapore Airlines in 2007. Exactly 251 were built up to 2021, most of them for Emirates. The span stayed just under 80 m so the A380 fits the airports\' 80 m box (ICAO aerodrome code F).</p><dl class="facts"><div><dt>Length</dt><dd>72.73 m</dd></div><div><dt>Wingspan</dt><dd>79.75 m</dd></div><div><dt>Height</dt><dd>24.1 m</dd></div><div><dt>Maximum take-off mass</dt><dd>up to 575 t</dd></div><div><dt>Engines</dt><dd>4 × Trent 900 or GP7200</dd></div></dl><ul class="exam"><li>Code F: span 65 to 80 m, main gear track up to 16 m.</li><li>ICAO wake turbulence category: Super (J), larger separation behind it.</li></ul>' },
   { name: 'Two full decks', tag: '53', view: 'side', preset: 'aussen', set: { phase: 'park', doorCmd: 1 },
     kurz: 'Unlike the 747, the A380 has two decks along its whole length. That is why the fuselage is not a circle but a tall oval: 7.14 m wide and 8.41 m high.',
     html: '<p>The main and upper decks each have their own doors: five below and three above on each side, 16 in all. The upper deck doors are almost 8 m above the ground; their escape slides are correspondingly long. At the front a wide straight staircase leads up, at the rear a spiral staircase. The cockpit lies between the decks.</p><dl class="facts"><div><dt>Doors</dt><dd>5 below, 3 above per side</dd></div><div><dt>Sill height</dt><dd>below about 5.1 m, above about 7.9 m</dd></div><div><dt>Fuselage</dt><dd>7.14 × 8.41 m</dd></div></dl><p>With Fuselage cut › Cross and the slider you can see how upper deck, main deck and cargo hold lie on top of each other.</p>' },
   { name: 'Huge wing with wingtip fence', tag: '57', view: 'tip', preset: 'aussen', set: { phase: 'park' },
     kurz: 'The wing has an area of 845 m² and is over 2 m thick at the root. There is no winglet at the end but a small fence, so the span stays below 80 m.',
     html: '<p>For the size of the A380 the span is rather short; that is why the wing is very deep and thick. This gives a lot of room for fuel, but also drag. The wingtip fence extends up and down and weakens the tip vortex.</p><ul class="exam"><li>Higher aspect ratio ⇒ less induced drag; the A380 has a comparatively low aspect ratio of about 7.5.</li><li>Sweep about 33.5° at 25 % chord ⇒ cruise Mach 0.85, MMO 0.89.</li><li>The ailerons deflect symmetrically in gusts and so relieve the wing (load alleviation).</li></ul>' },
-  { name: 'Vier Trent 900', tag: '72', view: 'eng', preset: 'triebwerk', set: { phase: 'park', eng: [true, true, true, true], thr: 0.05, doorCmd: 0, apu: true },
+  { name: 'Four Trent 900 engines', tag: '72', view: 'eng', preset: 'triebwerk', set: { phase: 'park', eng: [true, true, true, true], thr: 0.05, doorCmd: 0, apu: true },
     kurz: 'The Trent 900 is a three-shaft engine with a 2.95 m fan. Only the two inner engines have thrust reversers.',
     html: '<p>The nacelle is transparent here: you can see the spinner, 24 titanium fan blades, guide vanes, the compressors, the combustor and the turbines. On the Trent the fan turns alone with the low-pressure shaft (N1); the intermediate- and high-pressure parts run on their own shafts.</p><dl class="facts"><div><dt>Thrust</dt><dd>70,000 to 76,500 lbf per engine</dd></div><div><dt>Fan</dt><dd>2.95 m, 24 blades</dd></div><div><dt>Numbers</dt><dd>1 left outer to 4 right outer</dd></div></dl><ul class="exam"><li>Thrust reversers on 2 and 3 only: the outer engines hang over the runway edge and would ingest foreign objects; it also saves weight.</li><li>Critical engine in a failure: an outer one, because its lever arm is largest.</li></ul>' },
   { name: 'High lift: droop noses, slats, flaps', tag: '27', view: 'hl', preset: 'aussen', set: { phase: 'ldg', gearCmd: 1, air: true },
@@ -2286,14 +2376,35 @@ function renderStop() {
   const d = S.stop, i = TOUR.indexOf(d);
   docEl.innerHTML = '<div class="dh"><div><p class="ata" style="--c:#ffb224"><i></i>Station ' + (i + 1) + ' of ' + TOUR.length + ' · ' + esc(d.tag) + '</p><h2>' + esc(d.name) + '</h2></div></div>' +
     '<p class="kurz">' + esc(d.kurz) + '</p>' + (d.act ? '<div class="demo">' + STOP_ACTS[d.act]() + '</div>' : '') + d.html +
-    '<div class="demo"><button type="button" class="btn" data-a="prev"' + (i ? '' : ' disabled') + '>‹ Back</button><button type="button" class="btn prim" data-a="next"' + (i < TOUR.length - 1 ? '' : ' disabled') + '>Next ›</button></div>' +
     '<button type="button" class="btn" data-a="ctl" style="width:100%">Open controls</button>';
-  docEl.scrollTop = 0;
+  docEl.scrollTop = 0; nextBar();
 }
+/* Weiter-Leiste: steht fest unter dem Seitenfeld (auf dem Handy über der Reiterleiste) und ist in jedem Reiter sichtbar und bedienbar.
+   Im Reiter Tour blättert sie die Stationen, in den anderen Reitern führt sie zur Station zurück. */
+const NX = document.createElement('div'); NX.className = 'rl-away a380-next'; NX.hidden = true;
+(document.querySelector('.ar-side') || document.body).appendChild(NX);
+function nextBar() {
+  const at = document.querySelector('.ar-tab[aria-selected=true]'), tab = at ? at.dataset.tab : '', d = S.stop, i = TOUR.indexOf(d);
+  if (tab === 'controls' && S.mode === 'sys' && document.body.dataset.rp !== 'ctl') document.body.dataset.rp = 'ctl';   // sonst bliebe der Reiter Controls aus der Tour heraus leer
+  if (tab === 'systems' && S.mode === 'sys' && document.body.dataset.rp === 'ctl') delete document.body.dataset.rp;
+  const on = !!d && i >= 0; NX.hidden = !on; document.body.classList.toggle('rl-away-on', on); if (!on) return;
+  const here = tab === 'systems', p = TOUR[i - 1], n = TOUR[i + 1], no = k => 'Station ' + (k + 1);
+  const l = here ? (p ? [i - 1, '‹ ' + no(i - 1), p.name] : null) : [i, '‹ Back to ' + no(i).toLowerCase(), d.name];
+  NX.innerHTML = (l ? '<button type="button" class="rl-aw-l" data-g="' + l[0] + '"><small>' + l[1] + '</small><b>' + esc(l[2]) + '</b></button>' : '<span class="rl-aw-l"><small>' + no(i) + ' of ' + TOUR.length + '</small><b>' + esc(d.name) + '</b></span>') +
+    '<button type="button" class="rl-btn p" data-g="' + (n ? i + 1 : 0) + '" title="' + esc((n || TOUR[0]).name) + '">' + (n ? 'Next ›' : 'Start again') + '</button>';
+}
+NX.addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const k = +b.dataset.g, at = document.querySelector('.ar-tab[aria-selected=true]');
+  if ((!at || at.dataset.tab !== 'systems') && window.Rahmen && Rahmen.show) Rahmen.show('systems');
+  if (S.mode !== 'sys') setMode('sys');
+  showStop(TOUR[k]); nextBar();
+  if (PHONE.matches) window.scrollBy({ top: docEl.getBoundingClientRect().top - stage.getBoundingClientRect().bottom - 8, behavior: REDUCED ? 'auto' : 'smooth' });
+  else { const pn = document.querySelector('[data-panel=systems]'); if (pn) pn.scrollTop = 0; }
+});
+document.querySelectorAll('.ar-tab').forEach(b => new MutationObserver(nextBar).observe(b, { attributes: true, attributeFilter: ['aria-selected'] }));
 docEl.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, i = TOUR.indexOf(S.stop);
-  if (a === 'next' && i < TOUR.length - 1) showStop(TOUR[i + 1]);
-  if (a === 'prev' && i > 0) showStop(TOUR[i - 1]);
   if (a === 'gear') { A.gearCmd = A.gearCmd ? 0 : 1; if (!A.gearCmd) A.air = true; anyCmd(); renderStop(); }
   if (a === 'ctl') { document.body.dataset.rp = 'ctl'; if (PHONE.matches) setTab('bed'); }
 });

@@ -84,7 +84,9 @@ function makeSkin(xa, xb, TW, TH) {
   [XN, 19.6, 27.9, 41.2, 50.5, 57.6, 64.4].forEach(x => C.fillRect(PX(x) - K, 0, 2 * K, TH));
   C.fillStyle = 'rgba(92,104,118,.20)';
   for (let x = 4.6; x < 70; x += 2.54) C.fillRect(PX(x) - K * 0.5, 0, K, TH);
-  [0.20, 1.05, -0.42, -1.12].forEach(t => [t, PI - t].forEach(q => C.fillRect(PX(Math.max(xa, 4.4)), PY(q) - K * 0.7, PX(70) - PX(Math.max(xa, 4.4)), 1.4 * K)));
+  [0.20, 1.05, -0.42].forEach(t => [t, PI - t].forEach(q => C.fillRect(PX(Math.max(xa, 4.4)), PY(q) - K * 0.7, PX(70) - PX(Math.max(xa, 4.4)), 1.4 * K)));
+  /* Längsnaht im dunklen Bauch: dort dunkel und schmal, ein heller Strich sähe wie eine aufgesetzte Leiste aus */
+  C.fillStyle = 'rgba(2,5,20,.45)'; [-1.12, PI + 1.12].forEach(q => C.fillRect(PX(Math.max(xa, 4.4)), PY(q) - K * 0.35, PX(70) - PX(Math.max(xa, 4.4)), 0.7 * K));
   SIDES.forEach(side => {
     DOORS.forEach(d => {
       const x0 = d.x - d.w / 2, x1 = d.x + d.w / 2; if (!inX(x0, x1)) return;
@@ -181,7 +183,7 @@ c = comp({
   const wip = [];
   /* Wischer liegen in Ruhe waagrecht unter der Frontscheibe, Drehpunkt innen beim Mittelpfosten (Fotos 9V-SKA, A6-EEA) */
   const xOnSkin = (y, z) => { let a = 0.8, b = 3.5; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (halfW(m, y) < z) a = m; else b = m; } return (a + b) / 2; };
-  const WE = pchip([[0.15, 0.470], [0.30, 0.452], [0.50, 0.447], [0.70, 0.490], [0.86, 0.540]]), wEdge = z => WE(z) - 0.035, wp = (z, o) => { const y = wEdge(z), x = xOnSkin(y, z), p = fpt(x, tOfZ(x, z, true), -o); return V(p[0], p[1], p[2]); };
+  const WE = pchip([[0.15, 0.470], [0.30, 0.452], [0.50, 0.447], [0.70, 0.490], [0.86, 0.540]]), wEdge = z => WE(z) - 0.035, wp = (z, o) => { const y = wEdge(z), x = xOnSkin(y, z), p = fpt(x, tOfZ(x, z, true), o); return V(p[0], p[1], p[2]); };
   SIDES.forEach(side => {
     const S = (z, o) => { const v = wp(z, o); v.z *= side; return v; };
     wip.push(sph(0.026, ...S(0.15, 0.012).toArray()), rod(S(0.15, 0.03), S(0.46, 0.03), 0.011, 6));
@@ -219,7 +221,7 @@ const ANIM = { doors: [], cargo: [], slats: [], kru: [], flaps: [], flaperon: []
     /* Der Ausschnitt in der Haut liegt zwischen zwei Höhen; im verjüngten Heck gehört dazu an jeder Stelle ein anderer Umfangswinkel */
     const xs = range(d.x - d.w / 2, d.x + d.w / 2, 6), tt = (xx, v) => lerp(tOf(xx, d.y0, side), tOf(xx, d.y1, side), v), UV = d.x < XN ? noseUV : skinUV;
     const geo = gridGeo(xs, range(0, 1, 14), (xx, v) => fpt(xx, tt(xx, v), 0.004), { flip: side < 0, uv: (xx, v) => UV(xx, tt(xx, v)) });
-    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Door ' + d.n + (side > 0 ? ' links' : ' rechts')); c.add(geo, mIn, g, 'Door ' + d.n);
+    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Door ' + d.n + (side > 0 ? ' left' : ' right')); c.add(geo, mIn, g, 'Door ' + d.n);
     ANIM.doors.push({ g, w: d.w, side });
   }));
   const mC = FUS.doorMat[1];   // Frachttüren tragen die Hauttextur: Band und dunkler Bauch laufen über sie hinweg

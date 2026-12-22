@@ -6,7 +6,10 @@ const MG = { x: GEARX.wing, z: 6.23, top: -2.85, R: 0.70, W: 0.53, ax: 1.65, dz:
 const NG = { x: GEARX.nose, xt: 4.97, top: FB(4.97) + 1.0, R: 0.635, W: 0.455, dz: 0.40 };
 const GEAR = { main: [], body: [], nose: null, steer: [] };
 function wheelGeo(R, W, x, y, z) {
-  const h = W / 2, tire = lathe([[R * 0.60, -h * 0.92], [R * 0.80, -h], [R * 0.93, -h * 0.9], [R * 0.99, -h * 0.62], [R, -h * 0.3], [R, h * 0.3], [R * 0.99, h * 0.62], [R * 0.93, h * 0.9], [R * 0.80, h], [R * 0.60, h * 0.92]], 36, 'z');
+  /* Lauffläche mit vier Längsrillen, wie bei Flugzeugreifen üblich */
+  const h = W / 2, tr = [], gr = [-0.36, -0.12, 0.12, 0.36];
+  for (let i = -10; i <= 10; i++) { const q = i / 10 * 0.62, d = Math.min.apply(null, gr.map(g => Math.abs(q - g))), cr = 1 - 0.012 * q * q / 0.3844; tr.push([R * (cr - (d < 0.03 ? 0.016 : 0)), h * q]); }
+  const tire = lathe([[R * 0.60, -h * 0.92], [R * 0.80, -h], [R * 0.93, -h * 0.9]].concat(tr, [[R * 0.93, h * 0.9], [R * 0.80, h], [R * 0.60, h * 0.92]]), 40, 'z');
   tire.translate(x, y, z);
   const face = sg => lathe([[0.001, h * 0.62 * sg], [R * 0.16, h * 0.62 * sg], [R * 0.2, h * 0.38 * sg], [R * 0.46, h * 0.46 * sg], [R * 0.56, h * 0.8 * sg], [R * 0.61, h * 0.9 * sg]], 28, 'z').translate(x, y, z);
   return { tire, hub: merge([face(1), face(-1)]) };
@@ -44,7 +47,7 @@ const GMATS = c => ({ mL: c.m(0xd3d7db, { metal: 0.75, rough: 0.32 }), mC: c.m(0
     const zt = (MG.z - 0.2) * side, p = pivot(c.g, V(MG.x - 1, MG.top, zt), V(MG.x + 1, MG.top, zt), side);
     const M = mainLeg(c, mats, { p, x: MG.x, z: MG.z * side, xt: MG.x, zt, top: MG.top, braces: [V(MG.x - 2.3, MG.top + 0.1, (MG.z - 0.2) * side), V(MG.x + 0.1, MG.top + 0.05, (MG.z - 2.4) * side)] }, MG);
     c.add(rod(V(MG.x - 0.9, MG.top + 0.05, zt), V(MG.x + 0.9, MG.top + 0.05, zt), 0.16, 14), mats.mL, p.inner, 'Hinge axis');
-    const dz = MG.z * side + 0.30 * side, dg = gridGeo([0, 1], [0, 1], (u, v) => [MG.x - 0.7 + 1.4 * u + 0.12 * v * (u < 0.5 ? 1 : -1), lerp(MG.top - 0.6, M.y - 0.35, v), dz + 0.10 * side * (1 - v)], { flip: side < 0 });
+    const dz = MG.z * side + 0.30 * side, dg = gridGeo([0, 1], [0, 1], (u, v) => [MG.x - 0.7 + 1.4 * u + 0.12 * v * (u < 0.5 ? 1 : -1), lerp(MG.top - 0.6, M.y - 0.35, v), dz + 0.10 * side * (1 - v)], { flip: side > 0 });   // Aussenseite in Bauchfarbe, Innenseite grau
     c.add(dg, mD, p.inner, 'Shock strut door'); c.add(dg, c.m(0xd9dcdf, { rough: 0.6, side: T.BackSide }), p.inner, 'Shock strut door');
     GEAR.main.push(p);
   });
@@ -102,8 +105,13 @@ c = comp({
 })();
 function poseGear(k) {
   const e = sstep(0, 1, 1 - k);                 // 0 = ausgefahren, 1 = eingefahren
-  GEAR.main.forEach(p => setPivot(p, 1.52 * e * p.side));   // Flügelfahrwerk schwenkt nach innen in den Rumpfbauch
-  GEAR.body.forEach(p => setPivot(p, 1.50 * e));             // Rumpffahrwerk schwenkt nach hinten
+  /* Flügelfahrwerk schwenkt nach innen in den Rumpfbauch. Das Lager sitzt im Modell höher und weiter aussen als am Flugzeug; darum
+     wandert das Bein beim Einfahren nach unten und innen, sonst stünden die Räder über dem Flügel aus der Rumpfseite. */
+  GEAR.main.forEach(p => setPivot(p, 1.52 * e * p.side, V(0, -0.78 * e, -0.95 * e * p.side)));
+  GEAR.body.forEach(p => setPivot(p, 1.50 * e, V(0, -0.5 * e, -0.45 * e * p.side)));   // Rumpffahrwerk schwenkt nach hinten
+  /* Eingefahren liegen die Hauptfahrwerke hinter geschlossenen Klappen: Das Modell hat dort die geschlossene Bauchverkleidung, also
+     werden die Beine ausgeblendet. Ohne das ragten Räder durch Rumpfseite und Verkleidung, auch in den Lektions-Apps im Flug. */
+  GEAR.main.concat(GEAR.body).forEach(p => { p.g.visible = e < 0.985; });
   setPivot(GEAR.nose, -1.70 * e);
   GEAR.nbrace.forEach(b => {
     const q = b.Q.clone().sub(GEAR.nose.A).applyQuaternion(GEAR.nose.g.quaternion).add(GEAR.nose.A), d = q.sub(b.H), l = d.length();

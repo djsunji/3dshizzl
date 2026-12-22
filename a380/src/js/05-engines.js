@@ -4,15 +4,23 @@
    (Gondel 3,88 m Aussendurchmesser), bis zur Hinterkante der Fanhaube axial × 0,93 (6,1 m), dahinter gestreckt, so dass die Kerndüse
    8,2 m hinter der Lippe endet (Seitenansicht Bild 2-2-0, äusseres Triebwerk). Unterkante der inneren Gondel 1,1 m über Grund. */
 const EG = { fan: 1.55, Rf: 1.76, NB: 24 };
-const EKR = 0.83, EKX = 0.93, EX1 = 6.55, EKX2 = (8.2 - EKX * EX1) / (7.7 - EX1);
-const eX = x => x <= EX1 ? EKX * x : EKX * EX1 + EKX2 * (x - EX1);
-function eMap(g) { const a = g.attributes.position; for (let i = 0; i < a.count; i++) a.setXYZ(i, eX(a.getX(i)), a.getY(i) * EKR, a.getZ(i) * EKR); a.needsUpdate = true; g.computeVertexNormals(); return g; }
+/* Längen nach Airbus «Nacelle Dimensions – Trent 900» (AC A380, Bild 2-12-0): Nose Cowl 1,30 m unten und 1,63 m oben (der Einlauf ist
+   schräg angeschnitten, die Oberlippe steht 0,33 m weiter vorn), Fan Cowl 2,18 m, Schubumkehrer 2,39 m, Kerndüse und Konus 2,19 m.
+   Ab der Mitte der Lippe gemessen: Stoss Nose Cowl 1,465 m, Stoss Fan Cowl/Umkehrer 3,645 m, Ende der Gondel 6,035 m, Kerndüse rund 6,8 m,
+   Spitze des Konus 8,22 m. */
+const EKR = 0.83, EKX = 0.93, EX1 = 6.55, EX2 = 7.7, EX3 = 8.42, EXN = 6.80, EXP = 8.22, SCARF = 0.085;
+const NAC_S1 = 1.465 / EKX, NAC_S2 = 3.645 / EKX;          // Stösse der Hauben im Grundmass
+const eX = x => x <= EX1 ? EKX * x : x <= EX2 ? lerp(EKX * EX1, EXN, (x - EX1) / (EX2 - EX1)) : EXN + (EXP - EXN) * (x - EX2) / (EX3 - EX2);
+const eXi = xl => xl <= EKX * EX1 ? xl / EKX : xl <= EXN ? EX1 + (EX2 - EX1) * (xl - EKX * EX1) / (EXN - EKX * EX1) : EX2 + (EX3 - EX2) * (xl - EXN) / (EXP - EXN);
+/* schräger Einlauf: vor dem Fan wird die Gondel geschert, oben nach vorn, unten nach hinten */
+function eMap(g) { const a = g.attributes.position; for (let i = 0; i < a.count; i++) { const x = eX(a.getX(i)), y = a.getY(i) * EKR; a.setXYZ(i, x - SCARF * y * (1 - sstep(0, 1.42, x)), y, a.getZ(i) * EKR); } a.needsUpdate = true; g.computeVertexNormals(); return g; }
 const ENG = [];
 const eTr = (g, E) => { eMap(g); g.translate(E.x, E.y, E.z); return g; };
 const latheX = pts => lathe(pts.map(p => [p[0], p[1]]), 48, 'x');
-const NAC_OUT = [[1.86, 0.0], [1.96, 0.10], [2.03, 0.42], [2.14, 1.0], [2.275, 2.0], [2.335, 2.9], [2.34, 3.5], [2.305, 4.3], [2.235, 5.0]];
-const NAC_SLV = [[2.225, 5.06], [2.14, 5.6], [1.99, 6.05], [1.78, 6.55]];
-const NAC_R = pchip(NAC_OUT.concat(NAC_SLV).map(p => [p[1], p[0]]));
+const NAC_R = pchip([[1.86, 0.0], [1.96, 0.10], [2.03, 0.42], [2.14, 1.0], [2.275, 2.0], [2.335, 2.9], [2.34, 3.5], [2.305, 4.3], [2.235, 5.0], [2.14, 5.6], [1.99, 6.05], [1.78, 6.55]].map(p => [p[1], p[0]]));
+const nacProf = (a, b, d) => stepsBy(a, b, d || 0.12).map(x => [NAC_R(x), x]);
+const LIP_X = 0.46;                                         // blanke, beheizte Einlauflippe reicht aussen so weit nach hinten
+const NAC_OUT = nacProf(LIP_X, NAC_S2 - 0.012), NAC_SLV = nacProf(NAC_S2 + 0.012, 6.55);
 const CORE_R = pchip([[2.45, 0.98], [2.9, 1.08], [3.6, 1.14], [5.0, 1.16], [6.2, 1.10], [6.9, 0.92], [7.7, 0.68]]);
 c = comp({
   id: 'gondel', name: 'Engine nacelle', short: 'Nacelle', cat: 'Engines', ata: '54', color: 0xd7dce1, cast: true, recv: true, anchor: [ENGS[0].x + 2.2, ENGS[0].y + 1.0, ENGS[0].z + 1.6],
@@ -21,7 +29,7 @@ c = comp({
   parts: ['Intake', 'Fan cowls', 'Thrust reverser translating sleeve', 'Cascades', 'Core cowl', 'Core nozzle']
 });
 (function () {
-  const mN = c.m(NIGHT, paint({ rough: 0.36 })), mNd = c.m(NIGHT, paint({ rough: 0.36, side: T.DoubleSide })), mIn = c.m(0x9aa2aa, { metal: 0.6, rough: 0.45 }), mLip = c.m(0xc8ccd0, { metal: 0.9, rough: 0.22 }), mC = c.m(0x9299a1, { metal: 0.85, rough: 0.36 }), mCd = c.m(0x9299a1, { metal: 0.85, rough: 0.36, side: T.DoubleSide }), mCas = c.m(0x2b3036, { metal: 0.5, rough: 0.6 });
+  const mN = c.m(NIGHT, paint({ rough: 0.36 })), mNd = c.m(NIGHT, paint({ rough: 0.36, side: T.DoubleSide })), mIn = c.m(0x9aa2aa, { metal: 0.6, rough: 0.45 }), mLip = c.m(0xd4d7da, { metal: 0.9, rough: 0.2 }), mLin = c.m(0x24282d, { metal: 0.2, rough: 0.78 }), mSeam = c.m(0x04091f, { metal: 0.2, rough: 0.6, side: T.FrontSide }), mC = c.m(0x9299a1, { metal: 0.85, rough: 0.36 }), mCd = c.m(0x9299a1, { metal: 0.85, rough: 0.36, side: T.DoubleSide }), mCas = c.m(0x2b3036, { metal: 0.5, rough: 0.6 });
   /* Logo auf den Fanhauben: weisser Ring mit AR, als Folie knapp über der Haut */
   const LOGO = (function () { const N = LOW ? 256 : 512, cv = document.createElement('canvas'); cv.width = cv.height = N; livMono(cv.getContext('2d'), N / 2, N / 2, N * 0.40, '#ffffff');
     const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; t.anisotropy = MAXANI; return t; })();
@@ -33,12 +41,19 @@ c = comp({
     const side = D.z > 0 ? 1 : -1, E = { no: D.no, side, x: D.x, y: D.y, z: D.z, rev: D.no === 2 || D.no === 3, SPIN: [], sleeve: new T.Group() };
     [false, true].forEach(far => c.add(eTr(logoGeo(far), E), mLogo, null, 'Logo ATPLReady', { cast: false }));
     const inner = [[1.74, 6.55], [1.80, 5.4], [1.76, 2.6], [1.72, 1.4], [1.73, 0.7], [1.76, 0.28], [1.80, 0.07], [1.86, 0.0]];
-    c.add(eTr(latheX(NAC_OUT), E), mN, null, 'Fan cowl'); c.add(eTr(latheX([[1.80, 0.07], [1.86, 0.0], [1.94, 0.07], [2.0, 0.24]]), E), mLip, null, 'Intake lip (heated)');
-    c.add(eTr(latheX(inner.slice(2).reverse()), E), mIn, null, 'Intake duct');
+    c.add(eTr(latheX(NAC_OUT), E), mN, null, 'Nose cowl and fan cowls');
+    c.add(eTr(latheX([[1.745, 0.34], [1.76, 0.2], [1.78, 0.11], [1.805, 0.05], [1.83, 0.012], [1.86, 0.0], [1.895, 0.012], [1.93, 0.045], [1.96, 0.10], [1.99, 0.2], [2.012, 0.32]].concat(nacProf(0.38, LIP_X, 0.04))), E), mLip, null, 'Intake lip (heated)');
+    c.add(eTr(latheX([[1.745, 0.34], [1.73, 0.7], [1.72, 1.15]]), E), mLin, null, 'Intake duct with acoustic liner');
+    c.add(eTr(latheX([[1.72, 1.15], [1.72, 1.4], [1.76, 2.6]]), E), mIn, null, 'Fan case');
+    c.add(eTr(latheX([[NAC_R(NAC_S1) + 0.004, NAC_S1 - 0.012], [NAC_R(NAC_S1) + 0.004, NAC_S1 + 0.012]]), E), mSeam, null, 'Nose cowl joint', { cast: false });
+    /* Strake innen oben an der Gondel: sein Wirbel hält bei grossem Anstellwinkel die Strömung hinter dem Pylon am Flügel */
+    { const PH = 0.72, x0 = 1.95, L = 1.7, zs = -side;
+      const sg = gridGeo(range(0, 1, 14), [0, 1], (u, v) => { const x = x0 + L * u, h = 0.42 * Math.pow(Math.sin(PI * Math.pow(u, 0.62)), 0.8), r = NAC_R(x) - 0.02 + v * h; return [x, r * Math.sin(PH), zs * r * Math.cos(PH)]; });
+      c.add(eTr(sg, E), mNd, null, 'Nacelle strake'); }
     c.add(eTr(latheX([[1.76, 2.6], [1.80, 5.1]]), E), mIn, null, 'Bypass duct');
     c.g.add(E.sleeve);
-    c.add(eTr(latheX(NAC_SLV), E), mN, E.sleeve, E.rev ? 'Thrust reverser translating sleeve' : 'Fan cowl, aft part'); c.add(eTr(latheX([[1.74, 6.55], [1.80, 5.5], [1.84, 5.1], [2.19, 5.06]]), E), mIn, E.sleeve, E.rev ? 'Thrust reverser, inside' : 'Bypass duct');
-    if (E.rev) c.add(eTr(cyl(2.0, 2.0, 0.72, 'x', 5.46, 0, 0, 48, true), E), mCas, null, 'Cascades');
+    c.add(eTr(latheX(NAC_SLV), E), mN, E.sleeve, E.rev ? 'Thrust reverser translating sleeve' : 'Fan cowl, aft part'); c.add(eTr(latheX([[1.74, 6.55], [1.80, 5.5], [1.84, NAC_S2 + 0.1], [NAC_R(NAC_S2) - 0.02, NAC_S2 + 0.03]]), E), mIn, E.sleeve, E.rev ? 'Thrust reverser, inside' : 'Bypass duct');
+    if (E.rev) c.add(eTr(cyl(2.04, 2.04, 0.92, 'x', NAC_S2 + 0.52, 0, 0, 48, true), E), mCas, null, 'Cascades');
     const core = [];
     stepsBy(2.45, 7.7, 0.25).forEach(x => core.push([CORE_R(x), x]));
     c.add(eTr(latheX(core), E), mC, null, 'Core cowl'); 
@@ -51,20 +66,23 @@ c = comp({
 c = comp({
   id: 'triebwerk', name: 'Trent 900 engines', short: 'Trent 900', cat: 'Engines', ata: '72', color: 0xe8a33d, cast: true, recv: true, anchor: [ENGS[1].x + 1.4, ENGS[1].y - 0.7, ENGS[1].z - 1.1],
   text: 'Most A380s fly with the Rolls-Royce Trent 900 (the other choice was the Engine Alliance GP7200). It is a three-shaft engine: the fan sits alone on the low-pressure shaft with 5 turbine stages, an 8-stage intermediate-pressure compressor and a 6-stage high-pressure compressor run on their own shafts with one turbine stage each. The high-pressure shaft turns in the opposite direction. This lets the engine manage with fewer stages and stay short and stiff. The fan has 24 hollow, swept titanium blades.',
-  facts: [['Thrust', '70,000 to 76,500 lbf (311 to 340 kN) per engine'], ['Fan', '2.95 m (116 in), 24 hollow titanium blades'], ['Shafts', '3: low, intermediate and high pressure'], ['Compressor', '8 IP + 6 HP stages'], ['Turbine', '1 HD + 1 MD + 5 ND'], ['Bypass ratio', 'approx. 8.5:1'], ['Numbers', '1 and 2 left, 3 and 4 right (counted from outboard)']],
+  facts: [['Thrust', '70,000 to 76,500 lbf (311 to 340 kN) per engine'], ['Fan', '2.95 m (116 in), 24 hollow titanium blades'], ['Shafts', '3: low, intermediate and high pressure'], ['Compressor', '8 IP + 6 HP stages'], ['Turbine', '1 HP + 1 IP + 5 LP stages'], ['Bypass ratio', 'approx. 8.5:1'], ['Numbers', '1 and 2 left, 3 and 4 right (counted from outboard)']],
   parts: ['Fan and spinner', 'Guide vanes', 'Intermediate-pressure compressor', 'High-pressure compressor', 'Combustor', 'High-pressure turbine', 'Low-pressure turbine', 'Exhaust cone']
 });
 (function () {
-  const mFan = c.m(0x2c3138, { metal: 0.55, rough: 0.35 }), mEdge = c.m(0xc7ccd1, { metal: 0.95, rough: 0.2 }), mSp = c.m(0xe9ebed, { metal: 0.3, rough: 0.3 });
+  const mFan = c.m(0x565c64, { metal: 0.8, rough: 0.36 }), mEdge = c.m(0xc7ccd1, { metal: 0.95, rough: 0.2 }), mSp = c.m(0x15171a, { metal: 0.2, rough: 0.42 });
   const mDisk = c.m(0xa7aeb5, { metal: 0.85, rough: 0.3 }), mHot = c.m(0xb6774a, { metal: 0.7, rough: 0.4 }), mCmc = c.m(0xd2b48c, { metal: 0.1, rough: 0.6 }), mShaft = c.m(0x7b838b, { metal: 0.9, rough: 0.3 }), mPlug = c.m(0x77716b, { metal: 0.8, rough: 0.42 });
   /* Fanschaufel: breite, gepfeilte und verwundene Fläche */
+  /* Die Vorderkante läuft von der Nabe erst nach vorn und zur Spitze hin deutlich nach hinten (Säbelform), die Schaufel lehnt sich in Drehrichtung */
+  const bladeCh = u => lerp(0.60, 0.84, Math.sin(u * PI * 0.72));
+  function bladeP(u, s, a0) {
+    const r = lerp(0.56, EG.Rf - 0.01, u), tw = lerp(1.0, 0.40, u), sw = -0.07 * Math.sin(PI * Math.min(1, u * 1.25)) + 0.30 * u * u * u, lean = -0.16 * Math.sin(PI * u * 0.85) + 0.10 * u * u;   // negativer Winkel = Drehrichtung (von vorn gesehen gegen den Uhrzeiger)
+    const th = a0 + lean + (s * Math.sin(tw)) / r;
+    return [EG.fan + 0.06 + sw + s * Math.cos(tw), r * Math.cos(th), r * Math.sin(th)];
+  }
   function blade(a0) {
     const us = range(0, 1, 14), vs = range(0, 1, 8);
-    return gridGeo(us, vs, (u, v) => {
-      const r = lerp(0.56, EG.Rf - 0.01, u), ch = lerp(0.62, 0.78, Math.sin(u * PI * 0.8)), tw = lerp(0.95, 0.42, u), sw = 0.18 * u * u;
-      const s = (v - 0.5) * ch, xx = EG.fan + sw + s * Math.cos(tw), th = a0 + (s * Math.sin(tw)) / r;
-      return [xx, r * Math.cos(th), r * Math.sin(th)];
-    });
+    return gridGeo(us, vs, (u, v) => bladeP(u, (v - 0.5) * bladeCh(u), a0));
   }
   ENG.forEach(E => {
     const side = E.side, at = V(E.x, E.y, E.z);
@@ -73,12 +91,12 @@ c = comp({
     const B = [], ED = [];
     for (let i = 0; i < EG.NB; i++) { const a = i / EG.NB * TAU; B.push(blade(a)); }
     const fb = merge(B); c.add(fb, mFan, fan, 'Fan blades (24, titanium)');
-    for (let i = 0; i < EG.NB; i++) { const a = i / EG.NB * TAU; ED.push(gridGeo(range(0, 1, 14), [0, 1], (u, v) => { const r = lerp(0.56, EG.Rf - 0.01, u), ch = lerp(0.62, 0.78, Math.sin(u * PI * 0.8)), tw = lerp(0.95, 0.42, u), sw = 0.18 * u * u, s = -ch / 2 + v * 0.04; return [EG.fan + sw + s * Math.cos(tw), r * Math.cos(a + s * Math.sin(tw) / r), r * Math.sin(a + s * Math.sin(tw) / r)]; })); }
+    for (let i = 0; i < EG.NB; i++) { const a = i / EG.NB * TAU; ED.push(gridGeo(range(0, 1, 14), [0, 1], (u, v) => bladeP(u, -bladeCh(u) / 2 + v * 0.04, a))); }
     c.add(merge(ED), mEdge, fan, 'Fan blade leading edges');
     const sp = latheX([[0.001, 0.62], [0.2, 0.78], [0.38, 1.0], [0.52, 1.3], [0.58, 1.62], [0.6, 1.95]]);
     c.add(sp, mSp, fan, 'Spinner');
     /* Spirale auf dem Spinner (Drehanzeige für das Bodenpersonal) */
-    c.add(gridGeo(range(0, 1, 20), [0, 1], (u, v) => { const x = lerp(0.7, 1.5, u), r = [[0.62, 0.001], [0.78, 0.2], [1.0, 0.38], [1.3, 0.52], [1.62, 0.58]].reduce((m, q, i, A) => i && x <= q[0] && x >= A[i - 1][0] ? lerp(A[i - 1][1], q[1], (x - A[i - 1][0]) / (q[0] - A[i - 1][0])) : m, 0.3) + 0.004, a = u * 3.6 + v * 0.35; return [x, r * Math.cos(a), r * Math.sin(a)]; }), c.m(0x1b1e22, { rough: 0.6 }), fan, 'Spinner-Spirale');
+    c.add(gridGeo(range(0, 1, 20), [0, 1], (u, v) => { const x = lerp(0.7, 1.5, u), r = [[0.62, 0.001], [0.78, 0.2], [1.0, 0.38], [1.3, 0.52], [1.62, 0.58]].reduce((m, q, i, A) => i && x <= q[0] && x >= A[i - 1][0] ? lerp(A[i - 1][1], q[1], (x - A[i - 1][0]) / (q[0] - A[i - 1][0])) : m, 0.3) + 0.004, a = u * 3.6 + v * 0.35; return [x, r * Math.cos(a), r * Math.sin(a)]; }), c.m(0xe9e1bf, { metal: 0, rough: 0.6 }), fan, 'Spinner spiral');
     /* Booster (3 Stufen) und ND-Turbine (6 Stufen) auf der Niederdruckwelle */
     const LP = [], HP = [];
     [2.55, 2.75, 2.95].forEach((x, i) => LP.push(cyl(0.88 - i * 0.04, 0.88 - i * 0.04, 0.07, 'x', x, 0, 0, 40), cyl(0.6, 0.6, 0.12, 'x', x, 0, 0, 24)));
@@ -103,7 +121,6 @@ c = comp({
 });
 (function () {
   /* Der Pylon läuft von der Gondeloberseite in die Flügelnase und unter dem Flügel nach hinten; unten folgt er der Kernverkleidung. */
-  const eXi = xl => xl <= EKX * EX1 ? xl / EKX : EX1 + (xl - EKX * EX1) / EKX2;
   const nacR = xl => EKR * NAC_R(clamp(eXi(xl), 0, 6.55)), coreR = xl => EKR * CORE_R(clamp(eXi(xl), 2.45, 7.7));
   const m = c.m(0xe6e9ec, paint()), G = [];
   ENGS.filter(D => D.z > 0).forEach(D => {

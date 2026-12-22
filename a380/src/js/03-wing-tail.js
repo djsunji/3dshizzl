@@ -56,13 +56,14 @@ const W = {
   pt: (x, h, s) => [x, W.yr(s) + h, s]
 };
 /* Hinterkante (Draufsicht): drei einfach spaltige Klappen je Seite, aussen drei Querruder; vor den Klappen acht Spoiler.
+   Die äussere Klappe reicht bis hinter das äussere Triebwerk (26,2 m), dort sitzt die Klappenschiene 6 (Draufsicht Bild 2-2-0).
    T1 = Vorderkante der Spoiler bzw. der sichtbaren Innenklappe, T2 = Hinterkante der Spoiler (beides aus der Zeichnung). */
-const FLAP_S = [[4.55, 11.55], [11.65, 19.45], [19.55, 25.0]], AIL_S = [[26.6, 28.4], [28.45, 31.0], [31.05, 34.9]];
+const FLAP_S = [[4.55, 11.55], [11.65, 19.45], [19.55, 26.2]], AIL_S = [[26.6, 28.4], [28.45, 31.0], [31.05, 34.9]];
 const SPOIL_S = [[6.85, 9.2], [9.25, 11.55], [11.65, 13.45], [13.5, 15.35], [15.4, 17.25], [17.3, 19.45], [19.5, 21.55], [21.6, 24.85]];
-const T1 = pchip([[3.5, 33.79], [4.55, 34.05], [11.6, 35.95], [25.0, 42.42], [26, 42.9]]), T2 = pchip([[6.0, 35.80], [6.8, 36.0], [11.6, 37.17], [25.0, 42.92], [26, 43.35]]);
+const T1 = pchip([[3.5, 33.79], [4.55, 34.05], [11.6, 35.95], [25.0, 42.42], [26, 42.9], [26.5, 43.14]]), T2 = pchip([[6.0, 35.80], [6.8, 36.0], [11.6, 37.17], [25.0, 42.92], [26, 43.35]]);
 const AILH = s => lerp(43.50, 47.65, (s - 26.55) / (34.9 - 26.55));           // Drehachse der Querruder (Zeichnung)
 const fOf = (s, x) => (x - W.le(s)) / W.ch(s);
-const fFlap = s => s > 25.5 ? fOf(s, AILH(s)) : fOf(s, T1(s));
+const fFlap = s => s > 26.4 ? fOf(s, AILH(s)) : fOf(s, T1(s));
 const CFK = s => 1 - fFlap(s);
 const inTE = s => FLAP_S.some(r => s > r[0] && s < r[1]) || AIL_S.some(r => s > r[0] && s < r[1]);
 /* Vorderkante: innen zwei Droop Noses (Nase klappt nach unten), ausserhalb des inneren Triebwerks sechs Vorflügel (Slats).
@@ -131,11 +132,13 @@ function canoe(s, part) {
   us.forEach(u => {
     const xx = lerp(xa, xb, u), f = Math.min(1, (xx - W.le(s)) / W.ch(s)), sh = Math.pow(Math.sin(PI * Math.pow(clamp(u, 0.001, 0.999), 0.75)), 0.7);
     const yl = foilPt(W, s, f, -1)[1] + (xx > W.te(s) ? -0.02 * (xx - W.te(s)) : 0);
-    secs.push({ x: xx, y1: yl + 0.08 * clamp((1 - f) / 0.25, 0, 1), y0: yl - 0.80 * sh - 0.02, w: 0.04 + 0.27 * sh, z: s });
+    const k = lerp(1, 0.72, clamp((s - 9) / 17, 0, 1));   // nach aussen werden die Verkleidungen schlanker
+    secs.push({ x: xx, y1: yl + 0.08 * clamp((1 - f) / 0.25, 0, 1), y0: yl - 0.80 * k * sh - 0.02, w: 0.04 + 0.27 * k * sh, z: s });
   });
   return loft(secs, 2.3, 14);
 }
-const CANOE_S = [9.36, 13.49, 17.65, 21.87];
+/* Klappenschienen 2 bis 6 nach der bemassten Draufsicht (AC A380, Bild 2-2-0 Blatt 2); Schiene 1 liegt in der Bauchverkleidung */
+const CANOE_S = [9.36, 13.49, 17.65, 21.87, 25.97];
 (function () {
   const L = [], WB = uniq([1.0, SB, 3.8].concat(FLAP_S[0], FLAP_S[1], FLAP_S[2], AIL_S[0], AIL_S[1], AIL_S[2], [KINK, 36, 38, 39, 39.5, TIP]));
   for (let i = 0; i < WB.length - 1; i++) {
@@ -192,7 +195,8 @@ c = comp({
 });
 const SLF = 0.11;      // Tiefe der Vorflügel als Anteil der Profiltiefe
 (function () {
-  const m = c.m(0xd3d8dc, paint({ rough: 0.42 })), mD = c.m(0xc8ced3, paint({ rough: 0.46 }));
+  /* Vorflügel und Droop Noses sind unlackiert: blankes, beheiztes Aluminium */
+  const m = c.m(0xd9dcdf, { metal: 0.72, rough: 0.27, side: T.FrontSide, env: 1.0 }), mD = m;
   const loop = []; for (let i = 8; i >= 0; i--) loop.push([SLF * (1 - Math.cos(PI / 2 * i / 8)), 1]); for (let i = 1; i <= 6; i++) loop.push([0.035 * (1 - Math.cos(PI / 2 * i / 6)), -1]); loop.push(loop[0]);
   const nose = (r, sc) => gridGeo(stepsBy(r[0] + 0.02, r[1] - 0.02, 0.5), loop.map((_, k) => k), (s, k) => foilPt(W, s, loop[k][0], loop[k][1], sc), { flip: true });
   DN_S.forEach((r, i) => {
@@ -216,7 +220,7 @@ const SLF = 0.11;      // Tiefe der Vorflügel als Anteil der Profiltiefe
 c = comp({
   id: 'klappen', name: 'Flaps', short: 'Flaps', cat: 'Flight controls', ata: '27-50', color: 0xb9c6d2, cast: true, recv: true, anchor: [42, -1.4, 15],
   text: 'Three single-slotted Fowler flaps per side extend rearwards and down on tracks: first the wing area grows, then the camber. The flaps are CFRP. With the flap lever the pilots select a configuration (CONF) of slat and flap position: 1 (slats only), 1+F, 2, 3 and FULL. In 1+F the flap retracts automatically above 212 kt after take-off.',
-  facts: [['Number', '3 per side, single-slotted'], ['Settings', 'CONF 0, 1, 1+F, 2, 3, FULL'], ['Take-off', 'CONF 1+F, 2 or 3'], ['Landing', 'CONF 3 or FULL'], ['VFE', '1: 263 kt, 1+F: 222, 2: 220, 3: 196, FULL: 182']],
+  facts: [['Number', '3 per side, single-slotted'], ['Flap tracks', '6 per side; tracks 2 to 6 under the wing in fairings, track 1 in the belly fairing'], ['Settings', 'CONF 0, 1, 1+F, 2, 3, FULL'], ['Take-off', 'CONF 1+F, 2 or 3'], ['Landing', 'CONF 3 or FULL'], ['VFE', '1: 263 kt, 1+F: 222, 2: 220, 3: 196, FULL: 182']],
   parts: ['Inner flap', 'Middle flap', 'Outer flap', 'Flap track fairings', 'Torque shaft']
 });
 (function () {
@@ -227,7 +231,7 @@ c = comp({
     const fair = merge(CANOE_S.filter(s => s > r[0] && s < r[1]).map(s => canoe(s, 1)));
     SIDES.forEach(side => {
       const p = pivot(c.g, sideV(fv(W, r[0], fFlap(r[0]) + 0.02, 0), side), sideV(fv(W, r[1], fFlap(r[1]) + 0.02, 0), side), side);
-      c.add(sideGeo(g1, side), m, p.inner, nm + (side > 0 ? ' links' : ' rechts')); if (fair.attributes) c.add(sideGeo(fair, side), m, p.inner, 'Flap track fairing, moving part');
+      c.add(sideGeo(g1, side), m, p.inner, nm + (side > 0 ? ' left' : ' right')); if (fair.attributes) c.add(sideGeo(fair, side), m, p.inner, 'Flap track fairing, moving part');
       p.cf = Math.max(2.6, CFK((r[0] + r[1]) / 2) * W.ch((r[0] + r[1]) / 2)); ANIM.flaps.push(p);
     });
   });
@@ -245,7 +249,7 @@ c = comp({
     const g = foilGeo(W, stepsBy(r[0], r[1], 0.6), fFlap, 1.0, { sc: 0.97, nF: 9, nose: 0.012 });
     SIDES.forEach(side => {
       const p = pivot(c.g, sideV(fv(W, r[0], fFlap(r[0]) + 0.012, 0), side), sideV(fv(W, r[1], fFlap(r[1]) + 0.012, 0), side), side);
-      c.add(sideGeo(g, side), m, p.inner, nm[i] + (side > 0 ? ' links' : ' rechts')); ANIM.ail.push(p);
+      c.add(sideGeo(g, side), m, p.inner, nm[i] + (side > 0 ? ' left' : ' right')); ANIM.ail.push(p);
     });
   });
 })();
@@ -253,7 +257,7 @@ c = comp({
 c = comp({
   id: 'spoiler', name: 'Spoilers', short: 'Spoiler', cat: 'Flight controls', ata: '27-60', color: 0xe08bd0, cast: true, recv: true, anchor: [40, 0.2, 16],
   text: 'Eight spoilers on each wing upper surface dump lift. In flight they help with roll and act as speed brakes; after touchdown all 16 extend fully, press the aircraft onto its wheels and let the brakes bite (ground spoilers). The spoilers are moved hydraulically, some have an electric backup actuator (EBHA).',
-  facts: [['Number', '8 per side'], ['In flight', 'Roll and speed brake'], ['Am Boden', 'alle als Ground Spoilers'], ['Drive', 'hydraulic, some with EBHA']],
+  facts: [['Number', '8 per side'], ['In flight', 'Roll and speed brake'], ['On the ground', 'all 16 as ground spoilers'], ['Drive', 'hydraulic, some with EBHA']],
   parts: ['Spoilers 1 to 8']
 });
 const spF0 = s => fOf(s, T1(s) - 0.05), spF1 = s => fOf(s, T2(s));
@@ -273,13 +277,16 @@ const spF0 = s => fOf(s, T1(s) - 0.05), spF1 = s => fOf(s, T2(s));
 c = comp({
   id: 'hoehenleitwerk', name: 'Horizontal stabilizer (THS)', short: 'Horizontal stabilizer', cat: 'Structure', ata: '55-10', color: 0xc3c8cd, cast: true, recv: true, anchor: [66, 2.2, 9],
   text: 'With a span of 30.4 m the horizontal stabilizer (Trimmable Horizontal Stabilizer, THS) is almost as wide as the wing of an A320. It is fully movable: at the front a ballscrew with two hydraulic motors and one electric motor moves it about a bearing in the tail. The stabilizer is largely CFRP and contains a trim tank, which moves the centre of gravity aft in cruise and so saves fuel.',
-  facts: [['Wingspan', '30.37 m'], ['Dihedral', 'about 6°'], ['Drive', 'Ballscrew: 2 hydraulic motors, 1 electric motor'], ['Trim tank', 'yes, CG shift in cruise'], ['Ruder', '4 elevators, 2 per side']],
+  facts: [['Wingspan', '30.37 m'], ['Dihedral', 'about 6°'], ['Drive', 'Ballscrew: 2 hydraulic motors, 1 electric motor'], ['Trim tank', 'yes, CG shift in cruise'], ['Elevators', '4, 2 per side']],
   parts: ['Stabilizer', 'Trim tank', 'Trim screwjack', 'Pivot']
 });
 const THS = pivot(c.g, V(HT_PIV, HT_Y, -1), V(HT_PIV, HT_Y, 1), 1); ANIM.ths.push(THS);
 (function () {
   const L = [[0, 1.5, 1, 0.5], [1.5, 14.6, s => fEl(s) - 0.004, 0.6], [14.6, HT_TIP, 1, 0.1]].map(r => foilGeo(HT, stepsBy(r[0], r[1], r[3]), 0, r[2], { nF: 12 }));
   c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Stabilizer');
+  /* blanke Vorderkante */
+  const lp = []; for (let i = 6; i >= 0; i--) lp.push([0.045 * (1 - Math.cos(PI / 2 * i / 6)), 1]); for (let i = 1; i <= 6; i++) lp.push([0.045 * (1 - Math.cos(PI / 2 * i / 6)), -1]);
+  c.add(both(gridGeo(stepsBy(1.6, HT_TIP - 0.5, 0.6), lp.map((_, k) => k), (s, k) => foilPt(HT, s, lp[k][0], lp[k][1], 1.035), { flip: true })), c.m(0xd9dcdf, { metal: 0.72, rough: 0.27, side: T.FrontSide, env: 1.0 }), THS.inner, 'Leading edge');
 })();
 c = comp({
   id: 'hoehenruder', name: 'Elevators', cat: 'Flight controls', ata: '27-30', color: 0x9ccf6a, cast: true, recv: true, anchor: [69.5, 2.2, 8.4],
@@ -291,13 +298,13 @@ c = comp({
   const T2p = pivot(c.g, V(HT_PIV, HT_Y, -1), V(HT_PIV, HT_Y, 1), 1); ANIM.ths.push(T2p);
   [[1.55, 5.40, 'Inner elevator'], [5.48, 14.55, 'Outer elevator']].forEach(r => {
     const g = foilGeo(HT, stepsBy(r[0], r[1], 0.6), fEl, 1, { sc: 0.96, nF: 8, nose: 0.012 });
-    SIDES.forEach(side => { const p = pivot(T2p.inner, sideV(fv(HT, r[0], fEl(r[0]) + 0.005, 0), side), sideV(fv(HT, r[1], fEl(r[1]) + 0.005, 0), side), side); c.add(sideGeo(g, side), m, p.inner, r[2] + (side > 0 ? ' links' : ' rechts')); ANIM.elev.push(p); });
+    SIDES.forEach(side => { const p = pivot(T2p.inner, sideV(fv(HT, r[0], fEl(r[0]) + 0.005, 0), side), sideV(fv(HT, r[1], fEl(r[1]) + 0.005, 0), side), side); c.add(sideGeo(g, side), m, p.inner, r[2] + (side > 0 ? ' left' : ' right')); ANIM.elev.push(p); });
   });
 })();
 c = comp({
   id: 'seitenleitwerk', name: 'Vertical tail', short: 'Fin', cat: 'Structure', ata: '55-30', color: 0x34508f, cast: true, recv: true, anchor: [64, 11.5, 0.5],
   text: 'The fin provides directional stability and must counter the yawing moment if an outer engine fails. Its tip is 24.1 m above the ground, as high as an eight-storey building. The fin is made of CFRP and is bolted to the tail.',
-  facts: [['Height above ground', '24.1 m'], ['Height above fuselage', 'about 14 m'], ['Sweep', 'Leading edge about 44°'], ['Material', 'CFRP'], ['Ruder', 'upper and lower rudder']], parts: ['Fin', 'Tip']
+  facts: [['Height above ground', '24.1 m'], ['Height above fuselage', 'about 14 m'], ['Sweep', 'Leading edge about 44°'], ['Material', 'CFRP'], ['Rudder', 'upper and lower rudder']], parts: ['Fin', 'Tip']
 });
 c.add(merge([[-0.8, 0.5, 1, 0.22], [0.5, 2.6, h => fRud(h) + 0.012, 0.2], [2.6, VT.H - 0.35, h => fRud(h) + 0.012, 0.5], [VT.H - 0.35, VT.H, 1, 0.12]].map(r => foilGeo(VT, stepsBy(r[0], r[1], r[3]), 0, r[2], { nF: 16, inv: true, uv: vtUV }))), c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 })));
 c = comp({
