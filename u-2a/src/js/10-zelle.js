@@ -3,8 +3,8 @@
    folgt dem Riss «General Configuration» aus dem Flughandbuch (abgedruckt in NASA SP-2014-620, «Unlimited Horizons», S. 213) und den Fotos darin; die Querschnitte dazwischen sind angenähert.
    Querschnitte: [d, oben, unten, halbe Breite, Höhe der grössten Breite, Form oben, Form unten, Mitte quer]; d = Abstand von der Bugspitze, Form 2 = Ellipse, grösser = kastiger. */
 const coreC = curve([
-  [0, 1.645, 1.595, 0.025, 1.62, 2, 2, 0], [0.12, 1.715, 1.53, 0.085, 1.62, 2, 2, 0], [0.5, 1.865, 1.405, 0.2, 1.625, 2, 2, 0], [1.0, 2.0, 1.27, 0.31, 1.63, 2, 2, 0], [1.7, 2.135, 1.135, 0.41, 1.64, 2, 2.1, 0], [2.3, 2.24, 1.05, 0.47, 1.65, 2.05, 2.2, 0], [3.0, 2.35, 0.975, 0.52, 1.65, 2.1, 2.3, 0], [3.8, 2.43, 0.925, 0.545, 1.65, 2.1, 2.4, 0],
-  [5.0, 2.49, 0.885, 0.6, 1.65, 2.1, 2.4, 0], [6.0, 2.515, 0.88, 0.7, 1.655, 2.1, 2.4, 0], [6.6, 2.52, 0.88, 0.745, 1.66, 2.1, 2.4, 0], [8.0, 2.50, 0.915, 0.75, 1.68, 2.1, 2.3, 0], [9.5, 2.44, 0.985, 0.735, 1.70, 2.05, 2.15, 0], [11.0, 2.35, 1.08, 0.66, 1.71, 2, 2.05, 0], [12.2, 2.265, 1.17, 0.575, 1.72, 2, 2, 0], [13.5, 2.15, 1.29, 0.455, 1.72, 2, 2, 0], [14.5, 2.06, 1.385, 0.36, 1.72, 2, 2, 0], [15.05, 2.02, 1.42, 0.31, 1.72, 2, 2, 0]
+  [0, 1.92, 1.87, 0.025, 1.895, 2, 2, 0], [0.12, 1.985, 1.80, 0.085, 1.89, 2, 2, 0], [0.5, 2.12, 1.65, 0.2, 1.875, 2, 2, 0], [1.0, 2.24, 1.50, 0.31, 1.86, 2, 2, 0], [1.7, 2.355, 1.335, 0.41, 1.83, 2.2, 2.1, 0], [2.3, 2.42, 1.225, 0.47, 1.80, 2.6, 2.2, 0], [3.0, 2.45, 1.125, 0.52, 1.76, 2.6, 2.3, 0], [3.8, 2.465, 1.03, 0.545, 1.72, 2.4, 2.4, 0],
+  [5.0, 2.49, 0.93, 0.6, 1.67, 2.1, 2.4, 0], [6.0, 2.515, 0.88, 0.7, 1.655, 2.1, 2.4, 0], [6.6, 2.52, 0.88, 0.745, 1.66, 2.1, 2.4, 0], [8.0, 2.50, 0.915, 0.75, 1.68, 2.1, 2.3, 0], [9.5, 2.44, 0.985, 0.735, 1.70, 2.05, 2.15, 0], [11.0, 2.35, 1.08, 0.66, 1.71, 2, 2.05, 0], [12.2, 2.265, 1.17, 0.575, 1.72, 2, 2, 0], [13.5, 2.15, 1.29, 0.455, 1.72, 2, 2, 0], [14.5, 2.06, 1.385, 0.36, 1.72, 2, 2, 0], [15.05, 2.02, 1.42, 0.31, 1.72, 2, 2, 0]
 ]);
 /* Einlauf rechts: schmale, hohe Öffnung gleich hinter der Haube (die U-2A hatte kleinere Einläufe als die U-2C), mit Spalt für die Grenzschicht; die Verkleidung läuft an der Flügelwurzel in den Rumpf aus */
 const INL = 3.78;
@@ -81,7 +81,7 @@ const COCK = { d0: 2.12, d1: 3.62, zw: 0.375 };                                 
   const hole = (i, j) => { const d = (ds[i] + ds[i + 1]) / 2, p = ringOf(coreC, d, m, 1), q = p[j], r = p[(j + 1) % m], y = (q.y + r.y) / 2, z = Math.abs(q.z + r.z) / 2; if (d > COCK.d0 && d < COCK.d1 && y > 1.9 && z < COCK.zw) return -1; if (d > WELL.d0 && d < WELL.d1 && y < 1.3 && z < WELL.w) return -1; return 0; };
   P_FUS.g.add(new T.Mesh(loft(ds.map(d => ringOf(coreC, d, m, 1)), { uvf: sideUV, mats: hole, solid: false }), [MAT.body]));
   /* blendfreies Feld vor der Frontscheibe */
-  P_FUS.g.add(new T.Mesh(surf((u, v) => { const d = lerp(0.95, 1.72, u), z = lerp(-1, 1, v) * lerp(0.12, 0.25, u); return V(X(d), topAt(coreC, d, z) + 0.004, z); }, 16, 12, { out: V(0, 1, 0) }), MAT.antiGlare));
+  P_FUS.g.add(new T.Mesh(surf((u, v) => { const d = lerp(0.95, 1.9, u), z = lerp(-1, 1, v) * lerp(0.12, 0.25, u); return V(X(d), topAt(coreC, d, z) + 0.004, z); }, 16, 12, { out: V(0, 1, 0) }), MAT.antiGlare));
   /* Heck */
   P_TAIL.g.add(hull(coreC, span(JOINT + 0.012, 15.05, 56), 72, MAT.body, 1, { solid: false })); const er = ringOf(coreC, 15.05, 48, 1, -0.006); er.push(er[0].clone()); P_TAIL.g.add(new T.Mesh(sweep(er, 0.012, 8), MAT.titan));
   P_TAIL.g.add(new T.Mesh(finSeg(0, 1, 0, 0.68), MAT.body)); P_TAIL.g.add(new T.Mesh(finSeg(0.945, 1, 0.68, 1), MAT.body)); P_TAIL.g.add(new T.Mesh(finSeg(0, 0.065, 0.68, 0.99), MAT.body));
@@ -106,15 +106,18 @@ const COCK = { d0: 2.12, d1: 3.62, zw: 0.375 };                                 
   });
 
   /* Frontscheibe fest, Haube links angeschlagen */
-  const canC = curve([[1.66, 2.15, 2.0, 0.10, 2.06, 2, 2, 0], [1.8, 2.27, 2.0, 0.24, 2.1, 2, 2, 0], [2.0, 2.46, 2.0, 0.315, 2.14, 2, 2, 0], [2.2, 2.65, 2.02, 0.35, 2.17, 2.1, 2, 0], [2.4, 2.795, 2.04, 0.37, 2.2, 2.2, 2, 0], [2.8, 2.88, 2.08, 0.385, 2.23, 2.25, 2, 0], [3.2, 2.865, 2.1, 0.385, 2.27, 2.2, 2, 0], [3.6, 2.755, 2.15, 0.365, 2.31, 2.1, 2, 0], [4.0, 2.595, 2.2, 0.30, 2.35, 2, 2, 0], [4.4, 2.48, 2.25, 0.16, 2.38, 2, 2, 0]]), A0 = -0.05, A1 = PI + 0.05;
+  /* Frontscheibe als flacher Keil (rund 27° geneigt), dahinter die niedrige Haube mit fast ebener Oberkante, nur etwa 0,35 m über dem Rand; gemessen an Fotos der U-2A und U-2D von der Seite */
+  const CZ = 0.36, sill = d => topAt(coreC, d, CZ) - 0.012, CT = 2.665;
+  const canC = curve([[1.86, 0.02, 0.1, 2.8], [1.98, 0.075, 0.2, 2.8], [2.15, 0.165, 0.285, 2.9], [2.32, 0.255, 0.335, 3.0], [2.46, 0.33, 0.355, 3.0], [2.56, CT, CZ, 2.7], [2.9, CT + 0.01, CZ, 2.6], [3.3, CT + 0.005, CZ, 2.6], [3.62, CT - 0.015, 0.355, 2.5], [3.9, 2.62, 0.3, 2.3], [4.3, 2.545, 0.2, 2.1], [4.7, 2.5, 0.08, 2]]
+    .map(q => { const d = q[0], hw = q[2], sl = d > 3.62 ? topAt(coreC, d, hw) - 0.012 : sill(d) + (hw < CZ ? topAt(coreC, d, hw) - topAt(coreC, d, CZ) : 0), top = q[1] < 1 ? sl + q[1] : q[1]; return [d, top, sl - 0.1, hw, sl, q[3], 2, 0]; })), A0 = -0.05, A1 = PI + 0.05;
   const gl = (d0, d1, n) => { const q = new T.Mesh(loft(span(d0, d1, n).map(d => ringOf(canC, d, 40, 1, 0, A0, A1)), { open: true }), MAT.glass); q.renderOrder = 4; return q; };
   const arch = (d, r, off) => new T.Mesh(sweep(ringOf(canC, d, 40, 1, off || 0, A0, A1), r, 8), MAT.g2), rail = (a, b, s, r) => new T.Mesh(sweep(span(a, b, 26).map(d => ringOf(canC, d, 1, s, 0, A0, A0 + 0.01)[0]), r, 8), MAT.g2);
-  P_WS.g.add(gl(1.68, 2.38, 16)); P_WS.g.add(arch(2.37, 0.022)); P_WS.g.add(new T.Mesh(sweep(ringOf(canC, 1.7, 20, 1, 0, A0, A1), 0.02, 8), MAT.g2)); [1, -1].forEach(s => { P_WS.g.add(rail(1.7, 2.37, s, 0.024)); P_WS.g.add(new T.Mesh(sweep(span(1.72, 2.36, 14).map(d => ringOf(canC, d, 1, s, 0, 1.02, 1.03)[0]), 0.016, 8), MAT.g2)); });
-  const HP = V(X(3.0), 2.24, -0.40); CANO.position.copy(HP); P_CAN.g.add(CANO); const q = new T.Group(); q.position.copy(HP).negate(); CANO.add(q);
-  q.add(gl(2.41, 3.62, 24)); q.add(arch(2.42, 0.024)); q.add(arch(3.61, 0.024)); [1, -1].forEach(s => q.add(rail(2.42, 3.61, s, 0.028)));
-  { const my = topAt(canC, 2.52, 0.13); q.add(box(0.05, 0.05, 0.1, MAT.g2, X(2.52), my + 0.035, -0.13)); q.add(box(0.004, 0.04, 0.085, MAT.chrome, X(2.547), my + 0.037, -0.13)); q.add(rod(V(X(2.52), my - 0.01, -0.13), V(X(2.52), my + 0.02, -0.13), 0.008, MAT.g2, 8)); }          // Rückspiegel links oben auf der Haube
-  q.add(new T.Mesh(loft(span(2.62, 3.45, 14).map(d => ringOf(canC, d, 20, 1, -0.012, 1.0, PI - 1.0)), { open: true }), MAT.white));                                                                          // weisser Sonnenschutz innen
-  P_CAN.fix = new T.Mesh(loft(span(3.62, 4.4, 14).map(d => ringOf(canC, d, 36, 1, 0, A0, A1)), { open: true, uvf: sideUV }), MAT.body); P_FUS.g.add(P_CAN.fix);                                             // Rücken hinter der Haube
+  P_WS.g.add(gl(1.87, 2.54, 18)); P_WS.g.add(arch(2.535, 0.024)); [1, -1].forEach(s => { P_WS.g.add(rail(1.87, 2.535, s, 0.022)); P_WS.g.add(new T.Mesh(sweep(span(1.88, 2.53, 14).map(d => ringOf(canC, d, 1, s, 0, 0.98, 0.99)[0]), 0.017, 8), MAT.g2)); });
+  const HP = V(X(3.0), sill(3.0), -0.375); CANO.position.copy(HP); P_CAN.g.add(CANO); const q = new T.Group(); q.position.copy(HP).negate(); CANO.add(q);
+  q.add(gl(2.575, 3.62, 24)); q.add(arch(2.585, 0.024)); q.add(arch(3.61, 0.024)); [1, -1].forEach(s => q.add(rail(2.585, 3.61, s, 0.028)));
+  { const my = CT - 0.01; q.add(box(0.05, 0.05, 0.1, MAT.g2, X(2.64), my + 0.035, -0.13)); q.add(box(0.004, 0.04, 0.085, MAT.chrome, X(2.667), my + 0.037, -0.13)); q.add(rod(V(X(2.64), my - 0.01, -0.13), V(X(2.64), my + 0.02, -0.13), 0.008, MAT.g2, 8)); }          // Rückspiegel links oben auf der Haube
+  q.add(new T.Mesh(loft(span(2.66, 3.55, 14).map(d => ringOf(canC, d, 20, 1, -0.008, 0.82, PI - 0.82)), { open: true }), MAT.white));                                                                          // weisser Sonnenschutz innen
+  P_CAN.fix = new T.Mesh(loft(span(3.62, 4.7, 18).map(d => ringOf(canC, d, 36, 1, 0, A0, A1)), { open: true, uvf: sideUV }), MAT.body); P_FUS.g.add(P_CAN.fix);                                             // Rücken hinter der Haube
   [1, -1].forEach(s => P_FUS.g.add(new T.Mesh(surf((u, v) => { const d = lerp(COCK.d0, COCK.d1, u), z = lerp(COCK.zw - 0.03, 0.44, v); return V(X(d), topAt(coreC, d, z) + 0.004, s * z); }, 20, 3, { out: V(0, 1, 0) }), MAT.g2)));
 
   /* Struktur: dünne Spanten und Gurte, drei starke Ringe tragen den Flügel um das Triebwerk herum */

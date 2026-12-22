@@ -2,8 +2,8 @@
    n = Name, d = Erklärung, f = Kenndaten [Bezeichnung, Wert], a = Ankerpunkt der Beschriftung im Rumpfsystem. */
 const INFO = {
   fuselage: { n: 'Fuselage', d: 'A slim aluminium tube for one pilot, one camera and one engine. The skin is as thin as 0.5 mm in places. There is no pressure cabin behind the cockpit.', f: [['Length', '15.11 m'], ['Height', 'about 4.6 m'], ['Empty mass', 'about 5.3 t'], ['Maximum mass', 'about 9.5 t']], a: [-1.6, 1.9, -0.69] },
-  windshield: { n: 'Windshield', d: 'The fixed front part of the canopy. Warm air keeps it free of ice and fog.', a: [5.2, 2.44, 0] },
-  canopy: { n: 'Canopy', d: 'Opens to the left by hand. A white sunshade inside protects the pilot: at this height the sunlight is very strong.', a: [4.2, 2.88, 0] },
+  windshield: { n: 'Windshield', d: 'The fixed front part of the canopy. Warm air keeps it free of ice and fog.', a: [5.0, 2.47, 0] },
+  canopy: { n: 'Canopy', d: 'Opens to the left by hand. A white sunshade inside protects the pilot: at this height the sunlight is very strong.', a: [4.2, 2.67, 0] },
   intakes: { n: 'Air intakes', d: 'One on each side, behind the cockpit. A gap to the fuselage keeps the slow boundary layer out. In the thin air the engine needs a perfectly smooth flow, otherwise it can flame out.', a: [2.9, 1.62, -0.91] },
   'intake-ducts': { n: 'Intake ducts', d: 'Lead the air from both sides to the single engine in the middle of the fuselage.', a: [1.9, 1.66, -0.6] },
   'tail-unit': { n: 'Tail unit', d: 'Rear fuselage with fin and horizontal tail in one piece. It comes off as a whole, so that the engine can be pulled out to the rear.', f: [['Held by', '3 bolts'], ['Tail span', 'about 6 m']], a: [-6.9, 3.3, 0] },
@@ -26,7 +26,7 @@ const INFO = {
   oxygen: { n: 'Oxygen system', d: 'Bottles behind the seat, a regulator and a hose to the helmet. The pilot breathes pure oxygen long before take-off, to wash nitrogen out of the body and avoid decompression sickness.', a: [3.54, 1.7, 0.27] },
   'main-gear': { n: 'Main landing gear', d: 'One leg with twin wheels on the centre line, and the landing light. It carries most of the weight and swings forward into the fuselage.', a: [1.18, 0.4, 0.24] },
   'tail-gear': { n: 'Tail gear', d: 'Two small solid rubber wheels. They are linked to the rudder pedals for steering on the ground.', a: [-4.9, 0.13, 0.1] },
-  'gear-doors': { n: 'Landing gear doors', d: 'Open first, then the legs move.', a: [1.2, 0.72, 0.42] },
+  'gear-doors': { n: 'Landing gear doors', d: 'Open first, then the legs move.', a: [1.2, 0.89, 0.34] },
   pogos: { n: 'Pogos', d: 'Outriggers with small wheels that plug into the wings and keep them level on the ground. At take-off the wings lift and the pogos fall out.', f: [['Number', 'one below each wing'], ['Mass in flight', 'zero, they stay behind']], a: [-0.8, 0.95, 7.74] },
   engine: { n: 'Pratt & Whitney J57-P-37A', d: 'Turbojet with two spools and no afterburner. All of the air goes through the core. It was specially adjusted for thin air.', f: [['Thrust at sea level', '48.9 kN (11 000 lbf)'], ['Thrust at 70 000 ft', 'about 3 kN'], ['Pressure ratio', 'about 12 to 1']], a: [0.45, 2.12, 0] },
   'lp-compressor': { n: 'Low pressure compressor', d: 'Nine stages. The two rear turbine stages drive it through the inner shaft.', f: [['Stages', '9']], a: [0.6, 2.0, 0] },
@@ -44,14 +44,14 @@ const INFO = {
   'hydraulic-lines': { n: 'Hydraulic lines', d: 'One system for landing gear, flaps and speed brakes.', f: [['Pressure', '3000 psi']], a: [-0.7, 1.16, -0.5] },
   actuators: { n: 'Hydraulic actuators', d: 'Cylinders that move landing gear, flaps and speed brakes.', a: [-1.0, 2.02, -1.9] },
   'hydraulic-reservoir': { n: 'Hydraulic reservoir', d: 'Holds the hydraulic fluid. The pump sits on the engine gearbox.', a: [1.45, 1.5, -0.3] },
-  battery: { n: 'Battery', d: 'In the nose. Supplies the most important instruments when the generator fails.', f: [['Bus', '28 V DC']], a: [5.85, 1.5, -0.12] },
+  battery: { n: 'Battery', d: 'In the nose. Supplies the most important instruments when the generator fails.', f: [['Bus', '28 V DC']], a: [5.85, 1.72, -0.12] },
   wiring: { n: 'Wiring', d: 'From the generator at the engine to the battery, the instruments, the camera and the lights.', a: [1.0, 1.58, 0.63] },
   'position-lights': { n: 'Position lights', d: 'Red on the left wing tip, green on the right one, white at the tail. Over foreign territory they stayed dark.', a: [-0.9, 2.05, 12.24] },
   antennas: { n: 'Antennas', d: 'Two blades under the fuselage for the UHF radio and the radio compass. The top of the early aircraft stayed clean. Missions were flown in radio silence.', a: [4.05, 0.85, 0] },
-  'pitot-tube': { n: 'Pitot tube', d: 'Heated tube on a short mast under the nose. With a band of ten knots, an exact airspeed is a matter of life and death.', a: [6.2, 1.05, -0.07] },
+  'pitot-tube': { n: 'Pitot tube', d: 'Heated tube on a short mast under the nose. With a band of ten knots, an exact airspeed is a matter of life and death.', a: [6.18, 1.25, -0.07] },
   camera: { n: 'B camera', d: 'One lens of 36 inches focal length on a swinging mount. It looks at seven positions from horizon to horizon. Two film rolls run in opposite directions, so that the centre of gravity stays where it is.', f: [['Focal length', '0.91 m (36 inches), f/10'], ['Positions', '7'], ['Two film strips', 'each about 24 cm wide']], a: [2.8, 1.42, -0.17] },
   'camera-windows': { n: 'Camera windows', d: 'Seven panes of optical glass in the floor of the Q-bay, one for each position of the camera.', a: [2.8, 0.93, 0] },
-  'drift-sight': { n: 'Drift sight and sextant', d: 'Periscope with a glass dome below the nose. The pilot sees the ground on the screen in the panel and measures the drift. A mirror switches to the upper dome, for the sun and the stars.', a: [4.84, 1.02, 0.08] },
+  'drift-sight': { n: 'Drift sight and sextant', d: 'Periscope with a glass dome below the nose. The pilot sees the ground on the screen in the panel and measures the drift. A mirror switches to the upper dome, for the sun and the stars.', a: [4.84, 1.12, 0.03] },
   'ground-cart': { n: 'Air start cart', d: 'Blows compressed air through a hose to the starter at the engine. The aircraft itself carries no starting system, which saves weight.', a: [-1.4, 1.3, 3.1] },
   'chase-car': { n: 'Chase car', d: 'A second U-2 pilot, the mobile officer, follows the landing aircraft and calls its height above the runway by radio, because the pilot sees very little of the ground.', a: null }
 };

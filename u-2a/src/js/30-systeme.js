@@ -43,8 +43,8 @@ const LIQW = [], LAMPS = [], CAMG = new T.Group(), SPOOL = []; let LIQS = null, 
   P_ACT.g.add(rod(V(X(6.76), 1.27, 0.12), V(X(6.42), 1.235, 0.12), 0.03, MAT.s_hyd1, 14)); P_ACT.g.add(rod(V(X(6.45), 1.235, 0.12), V(X(6.2), 1.21, 0.12), 0.015, MAT.chrome, 12)); P_ACT.g.add(rod(V(X(11.72), 1.38, 0.0), V(X(11.96), 1.36, 0.0), 0.02, MAT.s_hyd1, 12));
 
   /* Elektrik */
-  P_BAT.g.add(box(0.30, 0.2, 0.24, MAT.s_elec, X(1.35), 1.5, 0)); P_BAT.g.add(box(0.31, 0.03, 0.25, MAT.dark, X(1.35), 1.61, 0)); [0.07, -0.07].forEach(z => P_BAT.g.add(mesh(new T.CylinderGeometry(0.014, 0.014, 0.03, 12), MAT.redS, X(1.35), 1.64, z)));
-  const wi = p => P_WIRE.g.add(new T.Mesh(sweep(rline(p, 0.1, 5), 0.009, 6), MAT.s_elec)); wi([V(X(1.35), 1.5, 0.1), V(X(2.0), 1.5, 0.33), V(X(3.8), 1.52, 0.48), V(X(4.8), 1.56, 0.52), V(X(6.4), 1.5, 0.68), V(X(7.1), 1.3, 0.4), V(X(7.15), 1.26, 0.1)]); wi([V(X(2.5), 1.8, 0.3), V(X(2.5), 1.55, 0.42)]);
+  P_BAT.g.add(box(0.30, 0.2, 0.24, MAT.s_elec, X(1.35), 1.72, 0)); P_BAT.g.add(box(0.31, 0.03, 0.25, MAT.dark, X(1.35), 1.83, 0)); [0.07, -0.07].forEach(z => P_BAT.g.add(mesh(new T.CylinderGeometry(0.014, 0.014, 0.03, 12), MAT.redS, X(1.35), 1.86, z)));
+  const wi = p => P_WIRE.g.add(new T.Mesh(sweep(rline(p, 0.1, 5), 0.009, 6), MAT.s_elec)); wi([V(X(1.35), 1.72, 0.1), V(X(2.0), 1.6, 0.33), V(X(3.8), 1.52, 0.48), V(X(4.8), 1.56, 0.52), V(X(6.4), 1.5, 0.68), V(X(7.1), 1.3, 0.4), V(X(7.15), 1.26, 0.1)]); wi([V(X(2.5), 1.8, 0.3), V(X(2.5), 1.55, 0.42)]);
   [1, -1].forEach(s => { const w = z => V(X(lerp(WING.le(z), WING.te(z), 0.10)), WING.y(z) + camb(z, 0.1), s * z); wi([V(X(4.8), 1.56, s * 0.52), V(X(6.2), 1.9, s * 0.7), w(0.9), w(4), w(8), w(12.05)]); });
   /* Lichter: links rot, rechts grün, hinten weiss */
   const lamp = (host, c, x, y, z, k) => { host.add(mesh(new T.SphereGeometry(0.032, 16, 10), M(c, { roughness: 0.2, emissive: lin(c), emissiveIntensity: 0.25 }), x, y, z)); const g = glow(c, k); g.position.set(x, y, z); host.add(g); LAMPS.push(g); };
@@ -61,7 +61,7 @@ const LIQW = [], LAMPS = [], CAMG = new T.Group(), SPOOL = []; let LIQS = null, 
   [-69, -46, -23, 0, 23, 46, 69].forEach(a => { const P = (u, v, o) => hit(QBAY.x + 0.095 * u * Math.cos(v * TAU), a + 9.2 * u * Math.sin(v * TAU), o); P_WIN.g.add(new T.Mesh(surf((u, v) => P(u, v, 0.004), 4, 28, { out: V(0, -Math.cos(a * D2R), Math.sin(a * D2R)) }), WG)); P_WIN.g.add(new T.Mesh(sweep(span(0, 1, 28).map(v => P(1, v, 0.004)), 0.007, 6), MAT.alu)); });
 
   /* Periskop: Sichtschirm im Instrumentenbrett, Rohr nach unten mit Glaskuppel unter dem Bug; Spiegel nach oben zur kleinen Kuppel vor der Frontscheibe für Sonne und Sterne */
-  const px = X(2.36), top = topAt(coreC, 1.72, 0); P_DRI.g.add(rod(V(px, 2.05, 0), V(px, 1.06, 0), 0.05, MAT.s_radar, 22)); P_DRI.g.add(mesh(new T.CylinderGeometry(0.07, 0.07, 0.1, 22), MAT.kase, px, 1.55, 0)); P_DRI.g.add(rod(V(px, 1.97, 0), V(X(1.68), 1.97, 0), 0.036, MAT.s_radar, 18)); P_DRI.g.add(rod(V(X(1.68), 1.94, 0), V(X(1.68), top + 0.01, 0), 0.036, MAT.s_radar, 18));
+  const px = X(2.36), top = topAt(coreC, 1.72, 0); P_DRI.g.add(rod(V(px, 2.05, 0), V(px, coreC(2.36)[1] + 0.01, 0), 0.05, MAT.s_radar, 22)); P_DRI.g.add(mesh(new T.CylinderGeometry(0.07, 0.07, 0.1, 22), MAT.kase, px, 1.6, 0)); P_DRI.g.add(rod(V(px, 1.97, 0), V(X(1.68), 1.97, 0), 0.036, MAT.s_radar, 18)); P_DRI.g.add(rod(V(X(1.68), 1.94, 0), V(X(1.68), top + 0.01, 0), 0.036, MAT.s_radar, 18));
   const dm = M(0xa8c4d4, { roughness: 0.03, metalness: 0.2, transparent: true, opacity: 0.55, envMapIntensity: 1.8 }), y0 = coreC(2.36)[1]; P_DRI.g.add(mesh(new T.SphereGeometry(0.085, 26, 16), dm, px, y0 - 0.02, 0)); P_DRI.g.add(mesh(new T.TorusGeometry(0.088, 0.01, 8, 30).rotateX(PI / 2), MAT.alu, px, y0 - 0.004, 0)); P_DRI.g.add(mesh(new T.SphereGeometry(0.05, 22, 14), dm, X(1.68), top + 0.02, 0)); P_DRI.g.add(mesh(new T.TorusGeometry(0.052, 0.008, 8, 26).rotateX(PI / 2), MAT.alu, X(1.68), top + 0.008, 0));
 })();
 let camK = 3;

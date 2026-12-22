@@ -1750,8 +1750,8 @@ new MutationObserver(() => paintSky(true, S.skin)).observe(document.documentElem
    folgt dem Riss «General Configuration» aus dem Flughandbuch (abgedruckt in NASA SP-2014-620, «Unlimited Horizons», S. 213) und den Fotos darin; die Querschnitte dazwischen sind angenähert.
    Querschnitte: [d, oben, unten, halbe Breite, Höhe der grössten Breite, Form oben, Form unten, Mitte quer]; d = Abstand von der Bugspitze, Form 2 = Ellipse, grösser = kastiger. */
 const coreC = curve([
-  [0, 1.645, 1.595, 0.025, 1.62, 2, 2, 0], [0.12, 1.715, 1.53, 0.085, 1.62, 2, 2, 0], [0.5, 1.865, 1.405, 0.2, 1.625, 2, 2, 0], [1.0, 2.0, 1.27, 0.31, 1.63, 2, 2, 0], [1.7, 2.135, 1.135, 0.41, 1.64, 2, 2.1, 0], [2.3, 2.24, 1.05, 0.47, 1.65, 2.05, 2.2, 0], [3.0, 2.35, 0.975, 0.52, 1.65, 2.1, 2.3, 0], [3.8, 2.43, 0.925, 0.545, 1.65, 2.1, 2.4, 0],
-  [5.0, 2.49, 0.885, 0.6, 1.65, 2.1, 2.4, 0], [6.0, 2.515, 0.88, 0.7, 1.655, 2.1, 2.4, 0], [6.6, 2.52, 0.88, 0.745, 1.66, 2.1, 2.4, 0], [8.0, 2.50, 0.915, 0.75, 1.68, 2.1, 2.3, 0], [9.5, 2.44, 0.985, 0.735, 1.70, 2.05, 2.15, 0], [11.0, 2.35, 1.08, 0.66, 1.71, 2, 2.05, 0], [12.2, 2.265, 1.17, 0.575, 1.72, 2, 2, 0], [13.5, 2.15, 1.29, 0.455, 1.72, 2, 2, 0], [14.5, 2.06, 1.385, 0.36, 1.72, 2, 2, 0], [15.05, 2.02, 1.42, 0.31, 1.72, 2, 2, 0]
+  [0, 1.92, 1.87, 0.025, 1.895, 2, 2, 0], [0.12, 1.985, 1.80, 0.085, 1.89, 2, 2, 0], [0.5, 2.12, 1.65, 0.2, 1.875, 2, 2, 0], [1.0, 2.24, 1.50, 0.31, 1.86, 2, 2, 0], [1.7, 2.355, 1.335, 0.41, 1.83, 2.2, 2.1, 0], [2.3, 2.42, 1.225, 0.47, 1.80, 2.6, 2.2, 0], [3.0, 2.45, 1.125, 0.52, 1.76, 2.6, 2.3, 0], [3.8, 2.465, 1.03, 0.545, 1.72, 2.4, 2.4, 0],
+  [5.0, 2.49, 0.93, 0.6, 1.67, 2.1, 2.4, 0], [6.0, 2.515, 0.88, 0.7, 1.655, 2.1, 2.4, 0], [6.6, 2.52, 0.88, 0.745, 1.66, 2.1, 2.4, 0], [8.0, 2.50, 0.915, 0.75, 1.68, 2.1, 2.3, 0], [9.5, 2.44, 0.985, 0.735, 1.70, 2.05, 2.15, 0], [11.0, 2.35, 1.08, 0.66, 1.71, 2, 2.05, 0], [12.2, 2.265, 1.17, 0.575, 1.72, 2, 2, 0], [13.5, 2.15, 1.29, 0.455, 1.72, 2, 2, 0], [14.5, 2.06, 1.385, 0.36, 1.72, 2, 2, 0], [15.05, 2.02, 1.42, 0.31, 1.72, 2, 2, 0]
 ]);
 /* Einlauf rechts: schmale, hohe Öffnung gleich hinter der Haube (die U-2A hatte kleinere Einläufe als die U-2C), mit Spalt für die Grenzschicht; die Verkleidung läuft an der Flügelwurzel in den Rumpf aus */
 const INL = 3.78;
@@ -1828,7 +1828,7 @@ const COCK = { d0: 2.12, d1: 3.62, zw: 0.375 };                                 
   const hole = (i, j) => { const d = (ds[i] + ds[i + 1]) / 2, p = ringOf(coreC, d, m, 1), q = p[j], r = p[(j + 1) % m], y = (q.y + r.y) / 2, z = Math.abs(q.z + r.z) / 2; if (d > COCK.d0 && d < COCK.d1 && y > 1.9 && z < COCK.zw) return -1; if (d > WELL.d0 && d < WELL.d1 && y < 1.3 && z < WELL.w) return -1; return 0; };
   P_FUS.g.add(new T.Mesh(loft(ds.map(d => ringOf(coreC, d, m, 1)), { uvf: sideUV, mats: hole, solid: false }), [MAT.body]));
   /* blendfreies Feld vor der Frontscheibe */
-  P_FUS.g.add(new T.Mesh(surf((u, v) => { const d = lerp(0.95, 1.72, u), z = lerp(-1, 1, v) * lerp(0.12, 0.25, u); return V(X(d), topAt(coreC, d, z) + 0.004, z); }, 16, 12, { out: V(0, 1, 0) }), MAT.antiGlare));
+  P_FUS.g.add(new T.Mesh(surf((u, v) => { const d = lerp(0.95, 1.9, u), z = lerp(-1, 1, v) * lerp(0.12, 0.25, u); return V(X(d), topAt(coreC, d, z) + 0.004, z); }, 16, 12, { out: V(0, 1, 0) }), MAT.antiGlare));
   /* Heck */
   P_TAIL.g.add(hull(coreC, span(JOINT + 0.012, 15.05, 56), 72, MAT.body, 1, { solid: false })); const er = ringOf(coreC, 15.05, 48, 1, -0.006); er.push(er[0].clone()); P_TAIL.g.add(new T.Mesh(sweep(er, 0.012, 8), MAT.titan));
   P_TAIL.g.add(new T.Mesh(finSeg(0, 1, 0, 0.68), MAT.body)); P_TAIL.g.add(new T.Mesh(finSeg(0.945, 1, 0.68, 1), MAT.body)); P_TAIL.g.add(new T.Mesh(finSeg(0, 0.065, 0.68, 0.99), MAT.body));
@@ -1853,15 +1853,18 @@ const COCK = { d0: 2.12, d1: 3.62, zw: 0.375 };                                 
   });
 
   /* Frontscheibe fest, Haube links angeschlagen */
-  const canC = curve([[1.66, 2.15, 2.0, 0.10, 2.06, 2, 2, 0], [1.8, 2.27, 2.0, 0.24, 2.1, 2, 2, 0], [2.0, 2.46, 2.0, 0.315, 2.14, 2, 2, 0], [2.2, 2.65, 2.02, 0.35, 2.17, 2.1, 2, 0], [2.4, 2.795, 2.04, 0.37, 2.2, 2.2, 2, 0], [2.8, 2.88, 2.08, 0.385, 2.23, 2.25, 2, 0], [3.2, 2.865, 2.1, 0.385, 2.27, 2.2, 2, 0], [3.6, 2.755, 2.15, 0.365, 2.31, 2.1, 2, 0], [4.0, 2.595, 2.2, 0.30, 2.35, 2, 2, 0], [4.4, 2.48, 2.25, 0.16, 2.38, 2, 2, 0]]), A0 = -0.05, A1 = PI + 0.05;
+  /* Frontscheibe als flacher Keil (rund 27° geneigt), dahinter die niedrige Haube mit fast ebener Oberkante, nur etwa 0,35 m über dem Rand; gemessen an Fotos der U-2A und U-2D von der Seite */
+  const CZ = 0.36, sill = d => topAt(coreC, d, CZ) - 0.012, CT = 2.665;
+  const canC = curve([[1.86, 0.02, 0.1, 2.8], [1.98, 0.075, 0.2, 2.8], [2.15, 0.165, 0.285, 2.9], [2.32, 0.255, 0.335, 3.0], [2.46, 0.33, 0.355, 3.0], [2.56, CT, CZ, 2.7], [2.9, CT + 0.01, CZ, 2.6], [3.3, CT + 0.005, CZ, 2.6], [3.62, CT - 0.015, 0.355, 2.5], [3.9, 2.62, 0.3, 2.3], [4.3, 2.545, 0.2, 2.1], [4.7, 2.5, 0.08, 2]]
+    .map(q => { const d = q[0], hw = q[2], sl = d > 3.62 ? topAt(coreC, d, hw) - 0.012 : sill(d) + (hw < CZ ? topAt(coreC, d, hw) - topAt(coreC, d, CZ) : 0), top = q[1] < 1 ? sl + q[1] : q[1]; return [d, top, sl - 0.1, hw, sl, q[3], 2, 0]; })), A0 = -0.05, A1 = PI + 0.05;
   const gl = (d0, d1, n) => { const q = new T.Mesh(loft(span(d0, d1, n).map(d => ringOf(canC, d, 40, 1, 0, A0, A1)), { open: true }), MAT.glass); q.renderOrder = 4; return q; };
   const arch = (d, r, off) => new T.Mesh(sweep(ringOf(canC, d, 40, 1, off || 0, A0, A1), r, 8), MAT.g2), rail = (a, b, s, r) => new T.Mesh(sweep(span(a, b, 26).map(d => ringOf(canC, d, 1, s, 0, A0, A0 + 0.01)[0]), r, 8), MAT.g2);
-  P_WS.g.add(gl(1.68, 2.38, 16)); P_WS.g.add(arch(2.37, 0.022)); P_WS.g.add(new T.Mesh(sweep(ringOf(canC, 1.7, 20, 1, 0, A0, A1), 0.02, 8), MAT.g2)); [1, -1].forEach(s => { P_WS.g.add(rail(1.7, 2.37, s, 0.024)); P_WS.g.add(new T.Mesh(sweep(span(1.72, 2.36, 14).map(d => ringOf(canC, d, 1, s, 0, 1.02, 1.03)[0]), 0.016, 8), MAT.g2)); });
-  const HP = V(X(3.0), 2.24, -0.40); CANO.position.copy(HP); P_CAN.g.add(CANO); const q = new T.Group(); q.position.copy(HP).negate(); CANO.add(q);
-  q.add(gl(2.41, 3.62, 24)); q.add(arch(2.42, 0.024)); q.add(arch(3.61, 0.024)); [1, -1].forEach(s => q.add(rail(2.42, 3.61, s, 0.028)));
-  { const my = topAt(canC, 2.52, 0.13); q.add(box(0.05, 0.05, 0.1, MAT.g2, X(2.52), my + 0.035, -0.13)); q.add(box(0.004, 0.04, 0.085, MAT.chrome, X(2.547), my + 0.037, -0.13)); q.add(rod(V(X(2.52), my - 0.01, -0.13), V(X(2.52), my + 0.02, -0.13), 0.008, MAT.g2, 8)); }          // Rückspiegel links oben auf der Haube
-  q.add(new T.Mesh(loft(span(2.62, 3.45, 14).map(d => ringOf(canC, d, 20, 1, -0.012, 1.0, PI - 1.0)), { open: true }), MAT.white));                                                                          // weisser Sonnenschutz innen
-  P_CAN.fix = new T.Mesh(loft(span(3.62, 4.4, 14).map(d => ringOf(canC, d, 36, 1, 0, A0, A1)), { open: true, uvf: sideUV }), MAT.body); P_FUS.g.add(P_CAN.fix);                                             // Rücken hinter der Haube
+  P_WS.g.add(gl(1.87, 2.54, 18)); P_WS.g.add(arch(2.535, 0.024)); [1, -1].forEach(s => { P_WS.g.add(rail(1.87, 2.535, s, 0.022)); P_WS.g.add(new T.Mesh(sweep(span(1.88, 2.53, 14).map(d => ringOf(canC, d, 1, s, 0, 0.98, 0.99)[0]), 0.017, 8), MAT.g2)); });
+  const HP = V(X(3.0), sill(3.0), -0.375); CANO.position.copy(HP); P_CAN.g.add(CANO); const q = new T.Group(); q.position.copy(HP).negate(); CANO.add(q);
+  q.add(gl(2.575, 3.62, 24)); q.add(arch(2.585, 0.024)); q.add(arch(3.61, 0.024)); [1, -1].forEach(s => q.add(rail(2.585, 3.61, s, 0.028)));
+  { const my = CT - 0.01; q.add(box(0.05, 0.05, 0.1, MAT.g2, X(2.64), my + 0.035, -0.13)); q.add(box(0.004, 0.04, 0.085, MAT.chrome, X(2.667), my + 0.037, -0.13)); q.add(rod(V(X(2.64), my - 0.01, -0.13), V(X(2.64), my + 0.02, -0.13), 0.008, MAT.g2, 8)); }          // Rückspiegel links oben auf der Haube
+  q.add(new T.Mesh(loft(span(2.66, 3.55, 14).map(d => ringOf(canC, d, 20, 1, -0.008, 0.82, PI - 0.82)), { open: true }), MAT.white));                                                                          // weisser Sonnenschutz innen
+  P_CAN.fix = new T.Mesh(loft(span(3.62, 4.7, 18).map(d => ringOf(canC, d, 36, 1, 0, A0, A1)), { open: true, uvf: sideUV }), MAT.body); P_FUS.g.add(P_CAN.fix);                                             // Rücken hinter der Haube
   [1, -1].forEach(s => P_FUS.g.add(new T.Mesh(surf((u, v) => { const d = lerp(COCK.d0, COCK.d1, u), z = lerp(COCK.zw - 0.03, 0.44, v); return V(X(d), topAt(coreC, d, z) + 0.004, s * z); }, 20, 3, { out: V(0, 1, 0) }), MAT.g2)));
 
   /* Struktur: dünne Spanten und Gurte, drei starke Ringe tragen den Flügel um das Triebwerk herum */
@@ -2143,8 +2146,8 @@ const LIQW = [], LAMPS = [], CAMG = new T.Group(), SPOOL = []; let LIQS = null, 
   P_ACT.g.add(rod(V(X(6.76), 1.27, 0.12), V(X(6.42), 1.235, 0.12), 0.03, MAT.s_hyd1, 14)); P_ACT.g.add(rod(V(X(6.45), 1.235, 0.12), V(X(6.2), 1.21, 0.12), 0.015, MAT.chrome, 12)); P_ACT.g.add(rod(V(X(11.72), 1.38, 0.0), V(X(11.96), 1.36, 0.0), 0.02, MAT.s_hyd1, 12));
 
   /* Elektrik */
-  P_BAT.g.add(box(0.30, 0.2, 0.24, MAT.s_elec, X(1.35), 1.5, 0)); P_BAT.g.add(box(0.31, 0.03, 0.25, MAT.dark, X(1.35), 1.61, 0)); [0.07, -0.07].forEach(z => P_BAT.g.add(mesh(new T.CylinderGeometry(0.014, 0.014, 0.03, 12), MAT.redS, X(1.35), 1.64, z)));
-  const wi = p => P_WIRE.g.add(new T.Mesh(sweep(rline(p, 0.1, 5), 0.009, 6), MAT.s_elec)); wi([V(X(1.35), 1.5, 0.1), V(X(2.0), 1.5, 0.33), V(X(3.8), 1.52, 0.48), V(X(4.8), 1.56, 0.52), V(X(6.4), 1.5, 0.68), V(X(7.1), 1.3, 0.4), V(X(7.15), 1.26, 0.1)]); wi([V(X(2.5), 1.8, 0.3), V(X(2.5), 1.55, 0.42)]);
+  P_BAT.g.add(box(0.30, 0.2, 0.24, MAT.s_elec, X(1.35), 1.72, 0)); P_BAT.g.add(box(0.31, 0.03, 0.25, MAT.dark, X(1.35), 1.83, 0)); [0.07, -0.07].forEach(z => P_BAT.g.add(mesh(new T.CylinderGeometry(0.014, 0.014, 0.03, 12), MAT.redS, X(1.35), 1.86, z)));
+  const wi = p => P_WIRE.g.add(new T.Mesh(sweep(rline(p, 0.1, 5), 0.009, 6), MAT.s_elec)); wi([V(X(1.35), 1.72, 0.1), V(X(2.0), 1.6, 0.33), V(X(3.8), 1.52, 0.48), V(X(4.8), 1.56, 0.52), V(X(6.4), 1.5, 0.68), V(X(7.1), 1.3, 0.4), V(X(7.15), 1.26, 0.1)]); wi([V(X(2.5), 1.8, 0.3), V(X(2.5), 1.55, 0.42)]);
   [1, -1].forEach(s => { const w = z => V(X(lerp(WING.le(z), WING.te(z), 0.10)), WING.y(z) + camb(z, 0.1), s * z); wi([V(X(4.8), 1.56, s * 0.52), V(X(6.2), 1.9, s * 0.7), w(0.9), w(4), w(8), w(12.05)]); });
   /* Lichter: links rot, rechts grün, hinten weiss */
   const lamp = (host, c, x, y, z, k) => { host.add(mesh(new T.SphereGeometry(0.032, 16, 10), M(c, { roughness: 0.2, emissive: lin(c), emissiveIntensity: 0.25 }), x, y, z)); const g = glow(c, k); g.position.set(x, y, z); host.add(g); LAMPS.push(g); };
@@ -2161,7 +2164,7 @@ const LIQW = [], LAMPS = [], CAMG = new T.Group(), SPOOL = []; let LIQS = null, 
   [-69, -46, -23, 0, 23, 46, 69].forEach(a => { const P = (u, v, o) => hit(QBAY.x + 0.095 * u * Math.cos(v * TAU), a + 9.2 * u * Math.sin(v * TAU), o); P_WIN.g.add(new T.Mesh(surf((u, v) => P(u, v, 0.004), 4, 28, { out: V(0, -Math.cos(a * D2R), Math.sin(a * D2R)) }), WG)); P_WIN.g.add(new T.Mesh(sweep(span(0, 1, 28).map(v => P(1, v, 0.004)), 0.007, 6), MAT.alu)); });
 
   /* Periskop: Sichtschirm im Instrumentenbrett, Rohr nach unten mit Glaskuppel unter dem Bug; Spiegel nach oben zur kleinen Kuppel vor der Frontscheibe für Sonne und Sterne */
-  const px = X(2.36), top = topAt(coreC, 1.72, 0); P_DRI.g.add(rod(V(px, 2.05, 0), V(px, 1.06, 0), 0.05, MAT.s_radar, 22)); P_DRI.g.add(mesh(new T.CylinderGeometry(0.07, 0.07, 0.1, 22), MAT.kase, px, 1.55, 0)); P_DRI.g.add(rod(V(px, 1.97, 0), V(X(1.68), 1.97, 0), 0.036, MAT.s_radar, 18)); P_DRI.g.add(rod(V(X(1.68), 1.94, 0), V(X(1.68), top + 0.01, 0), 0.036, MAT.s_radar, 18));
+  const px = X(2.36), top = topAt(coreC, 1.72, 0); P_DRI.g.add(rod(V(px, 2.05, 0), V(px, coreC(2.36)[1] + 0.01, 0), 0.05, MAT.s_radar, 22)); P_DRI.g.add(mesh(new T.CylinderGeometry(0.07, 0.07, 0.1, 22), MAT.kase, px, 1.6, 0)); P_DRI.g.add(rod(V(px, 1.97, 0), V(X(1.68), 1.97, 0), 0.036, MAT.s_radar, 18)); P_DRI.g.add(rod(V(X(1.68), 1.94, 0), V(X(1.68), top + 0.01, 0), 0.036, MAT.s_radar, 18));
   const dm = M(0xa8c4d4, { roughness: 0.03, metalness: 0.2, transparent: true, opacity: 0.55, envMapIntensity: 1.8 }), y0 = coreC(2.36)[1]; P_DRI.g.add(mesh(new T.SphereGeometry(0.085, 26, 16), dm, px, y0 - 0.02, 0)); P_DRI.g.add(mesh(new T.TorusGeometry(0.088, 0.01, 8, 30).rotateX(PI / 2), MAT.alu, px, y0 - 0.004, 0)); P_DRI.g.add(mesh(new T.SphereGeometry(0.05, 22, 14), dm, X(1.68), top + 0.02, 0)); P_DRI.g.add(mesh(new T.TorusGeometry(0.052, 0.008, 8, 26).rotateX(PI / 2), MAT.alu, X(1.68), top + 0.008, 0));
 })();
 let camK = 3;
@@ -2177,8 +2180,8 @@ function setSystems(E, t) {
    n = Name, d = Erklärung, f = Kenndaten [Bezeichnung, Wert], a = Ankerpunkt der Beschriftung im Rumpfsystem. */
 const INFO = {
   fuselage: { n: 'Fuselage', d: 'A slim aluminium tube for one pilot, one camera and one engine. The skin is as thin as 0.5 mm in places. There is no pressure cabin behind the cockpit.', f: [['Length', '15.11 m'], ['Height', 'about 4.6 m'], ['Empty mass', 'about 5.3 t'], ['Maximum mass', 'about 9.5 t']], a: [-1.6, 1.9, -0.69] },
-  windshield: { n: 'Windshield', d: 'The fixed front part of the canopy. Warm air keeps it free of ice and fog.', a: [5.2, 2.44, 0] },
-  canopy: { n: 'Canopy', d: 'Opens to the left by hand. A white sunshade inside protects the pilot: at this height the sunlight is very strong.', a: [4.2, 2.88, 0] },
+  windshield: { n: 'Windshield', d: 'The fixed front part of the canopy. Warm air keeps it free of ice and fog.', a: [5.0, 2.47, 0] },
+  canopy: { n: 'Canopy', d: 'Opens to the left by hand. A white sunshade inside protects the pilot: at this height the sunlight is very strong.', a: [4.2, 2.67, 0] },
   intakes: { n: 'Air intakes', d: 'One on each side, behind the cockpit. A gap to the fuselage keeps the slow boundary layer out. In the thin air the engine needs a perfectly smooth flow, otherwise it can flame out.', a: [2.9, 1.62, -0.91] },
   'intake-ducts': { n: 'Intake ducts', d: 'Lead the air from both sides to the single engine in the middle of the fuselage.', a: [1.9, 1.66, -0.6] },
   'tail-unit': { n: 'Tail unit', d: 'Rear fuselage with fin and horizontal tail in one piece. It comes off as a whole, so that the engine can be pulled out to the rear.', f: [['Held by', '3 bolts'], ['Tail span', 'about 6 m']], a: [-6.9, 3.3, 0] },
@@ -2201,7 +2204,7 @@ const INFO = {
   oxygen: { n: 'Oxygen system', d: 'Bottles behind the seat, a regulator and a hose to the helmet. The pilot breathes pure oxygen long before take-off, to wash nitrogen out of the body and avoid decompression sickness.', a: [3.54, 1.7, 0.27] },
   'main-gear': { n: 'Main landing gear', d: 'One leg with twin wheels on the centre line, and the landing light. It carries most of the weight and swings forward into the fuselage.', a: [1.18, 0.4, 0.24] },
   'tail-gear': { n: 'Tail gear', d: 'Two small solid rubber wheels. They are linked to the rudder pedals for steering on the ground.', a: [-4.9, 0.13, 0.1] },
-  'gear-doors': { n: 'Landing gear doors', d: 'Open first, then the legs move.', a: [1.2, 0.72, 0.42] },
+  'gear-doors': { n: 'Landing gear doors', d: 'Open first, then the legs move.', a: [1.2, 0.89, 0.34] },
   pogos: { n: 'Pogos', d: 'Outriggers with small wheels that plug into the wings and keep them level on the ground. At take-off the wings lift and the pogos fall out.', f: [['Number', 'one below each wing'], ['Mass in flight', 'zero, they stay behind']], a: [-0.8, 0.95, 7.74] },
   engine: { n: 'Pratt & Whitney J57-P-37A', d: 'Turbojet with two spools and no afterburner. All of the air goes through the core. It was specially adjusted for thin air.', f: [['Thrust at sea level', '48.9 kN (11 000 lbf)'], ['Thrust at 70 000 ft', 'about 3 kN'], ['Pressure ratio', 'about 12 to 1']], a: [0.45, 2.12, 0] },
   'lp-compressor': { n: 'Low pressure compressor', d: 'Nine stages. The two rear turbine stages drive it through the inner shaft.', f: [['Stages', '9']], a: [0.6, 2.0, 0] },
@@ -2219,14 +2222,14 @@ const INFO = {
   'hydraulic-lines': { n: 'Hydraulic lines', d: 'One system for landing gear, flaps and speed brakes.', f: [['Pressure', '3000 psi']], a: [-0.7, 1.16, -0.5] },
   actuators: { n: 'Hydraulic actuators', d: 'Cylinders that move landing gear, flaps and speed brakes.', a: [-1.0, 2.02, -1.9] },
   'hydraulic-reservoir': { n: 'Hydraulic reservoir', d: 'Holds the hydraulic fluid. The pump sits on the engine gearbox.', a: [1.45, 1.5, -0.3] },
-  battery: { n: 'Battery', d: 'In the nose. Supplies the most important instruments when the generator fails.', f: [['Bus', '28 V DC']], a: [5.85, 1.5, -0.12] },
+  battery: { n: 'Battery', d: 'In the nose. Supplies the most important instruments when the generator fails.', f: [['Bus', '28 V DC']], a: [5.85, 1.72, -0.12] },
   wiring: { n: 'Wiring', d: 'From the generator at the engine to the battery, the instruments, the camera and the lights.', a: [1.0, 1.58, 0.63] },
   'position-lights': { n: 'Position lights', d: 'Red on the left wing tip, green on the right one, white at the tail. Over foreign territory they stayed dark.', a: [-0.9, 2.05, 12.24] },
   antennas: { n: 'Antennas', d: 'Two blades under the fuselage for the UHF radio and the radio compass. The top of the early aircraft stayed clean. Missions were flown in radio silence.', a: [4.05, 0.85, 0] },
-  'pitot-tube': { n: 'Pitot tube', d: 'Heated tube on a short mast under the nose. With a band of ten knots, an exact airspeed is a matter of life and death.', a: [6.2, 1.05, -0.07] },
+  'pitot-tube': { n: 'Pitot tube', d: 'Heated tube on a short mast under the nose. With a band of ten knots, an exact airspeed is a matter of life and death.', a: [6.18, 1.25, -0.07] },
   camera: { n: 'B camera', d: 'One lens of 36 inches focal length on a swinging mount. It looks at seven positions from horizon to horizon. Two film rolls run in opposite directions, so that the centre of gravity stays where it is.', f: [['Focal length', '0.91 m (36 inches), f/10'], ['Positions', '7'], ['Two film strips', 'each about 24 cm wide']], a: [2.8, 1.42, -0.17] },
   'camera-windows': { n: 'Camera windows', d: 'Seven panes of optical glass in the floor of the Q-bay, one for each position of the camera.', a: [2.8, 0.93, 0] },
-  'drift-sight': { n: 'Drift sight and sextant', d: 'Periscope with a glass dome below the nose. The pilot sees the ground on the screen in the panel and measures the drift. A mirror switches to the upper dome, for the sun and the stars.', a: [4.84, 1.02, 0.08] },
+  'drift-sight': { n: 'Drift sight and sextant', d: 'Periscope with a glass dome below the nose. The pilot sees the ground on the screen in the panel and measures the drift. A mirror switches to the upper dome, for the sun and the stars.', a: [4.84, 1.12, 0.03] },
   'ground-cart': { n: 'Air start cart', d: 'Blows compressed air through a hose to the starter at the engine. The aircraft itself carries no starting system, which saves weight.', a: [-1.4, 1.3, 3.1] },
   'chase-car': { n: 'Chase car', d: 'A second U-2 pilot, the mobile officer, follows the landing aircraft and calls its height above the runway by radio, because the pilot sees very little of the ground.', a: null }
 };
