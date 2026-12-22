@@ -202,6 +202,33 @@ node treibstoff/src/pruefen.js
 
 Lehrmodell, nicht für operative Zwecke. Dichte, Flammpunkt, Gefrierpunkt, Dampfdruck, Farben und Stutzenmasse folgen veröffentlichten Datenblättern und FAA-Unterlagen. Lehrwerte sind die Dampfkurven zwischen den bekannten Punkten, die Wassermengen, das Auskühlen des Tanks, das Wachstum der Bakterien, das Eis am Wärmetauscher, der Durchfluss, die Spannung ohne Erdungskabel, die Oktanzahl von Gemischen und der verkürzte Start.
 
+## Zapfluft und Klimaanlage (Air Conditioning & Bleed Air)
+
+`klimaanlage/` (Seitentitel «Air Conditioning & Bleed Air», auf Englisch) zeigt den Weg der Luft vom Triebwerk durch die Klimageräte in die Kabine für das Fach 021 (Dejan, 22.12.2026). Der Kabinendruck steht in `druckkabine/`, die Enteisung in `vereisung/`; beides wird hier nicht wiederholt. Reiter Lessons · Bleed · Pack · Cabin · 787.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/klimaanlage](https://djsunji.github.io/3dshizzl/klimaanlage/)
+
+- Reiter Bleed: das Zapfluftnetz in der durchsichtigen A321neo mit zwölf Situationen (Flug, Flügelenteisung, APU, Bodengerät, Anlassen, Triebwerk aus, zu viele Verbraucher, Leck, Start mit Packs off). Dazu das aufgeschnittene LEAP-1A mit beiden Zapfstellen, HP-Ventil, Regel- und Überdruckventil und Vorkühler; Ausfall der Kühlluft mit automatischer Abschaltung
+- Reiter Pack: ein Klimagerät im Schnitt mit Wärmetauschern im Stauluftkanal, Verdichter, Turbine und Gebläse auf einer Welle, Nacherhitzer, Kondensator, Wasserabscheider, Bypassventil. Vier Tage vom heissen Vorfeld bis zur Reisehöhe, Kurve der Temperatur auf dem Weg. Zum Vergleich eine Dampfkälteanlage
+- Reiter Cabin: Mischkammer mit Umluft und Filtern, Heissluftbeimischung für drei Zonen, Notstauluft. Kabinenquerschnitt der A321neo mit Luftströmung, CO2, Feuchte, Ozon und Öldämpfen
+- Reiter 787: die Boeing 787-9 ohne Zapfluft, mit elektrischen Verdichtern und Heizmatten
+- 28 Lektionen in vier Gruppen, je mit Watch, Try it, «Exam tip» und Frage. Farben zeigen überall die Temperatur der Luft
+
+### Bauen
+
+Die Quellen liegen in `klimaanlage/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand und Schaltungen des Netzes; `20-szene.js`, `25-formen.js`, `28-bauteile.js` Bühne und Bauteile aus `turbolader/`; `29-bauteile2.js` Ventile, Wärmetauscher, Temperaturfarben; `31-menschen.js`; `33-turbine.js`; `35-triebwerk.js`; `40-pack.js`; `45-dampf.js`; `48-mischer.js`; `50-flugzeug.js` A321neo mit Netz und Kabine; `55-b787.js`; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Kurven, Bedienung).
+
+```sh
+node klimaanlage/src/build.js
+node klimaanlage/src/pruefen.js
+```
+
+`build.js` fügt alles zu `klimaanlage/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/`, die A321neo aus `a321neo/` und die Boeing 787-9 aus `b787-9/`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.ACS3D`: `hold(true)` hält die Schleife an, `step(dt)` zeichnet ein Bild, `openLesson(k)` öffnet eine Lektion, `act(code)` drückt einen Knopf.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Druck, Temperaturgrenzen, Ventillogik, Durchflussstufen und Umluftanteil nach veröffentlichten Unterlagen zur A320-Familie und der HAW Hamburg (Scholz), Frischluft, CO2 und Ozon nach CS 25.831 und CS 25.832. Lehrwerte, gerechnet oder angenommen, sind: Drücke über der Leistung, Temperaturen und Wasser im Klimagerät, Anstieg der Abgastemperatur, Druckabfall bei zu vielen Verbrauchern, Verlauf von CO2 und Öldämpfen, Werte der Dampfkälteanlage. Leitungen und Ventile sind dicker gezeichnet als in Wirklichkeit, die Teile an Triebwerk, Klimagerät und Mischer auseinandergezogen.
+
 ## Fahrwerk, Räder und Bremsen (Landing Gear, Wheels & Brakes)
 
 `fahrwerk/` (Seitentitel «Landing Gear, Wheels & Brakes», auf Englisch) zeigt das Haupt- und Bugfahrwerk des A321neo von innen für das Fach 021 (Dejan, 22.12.2026). Ein- und Ausfahren, Anzeigen und Autobrake stehen in `systeme-e195/`, Aquaplaning und Rutschwerte in `pistenzustand/`; beides wird hier nicht wiederholt. Reiter Lessons · Leg · Wheel · Brake · Nose.
@@ -3065,6 +3092,62 @@ node hydraulik/src/pruefen.js
 
 Lernmodell, nicht für Flugbetrieb oder Unterhalt. Die Bauteile sind vereinfacht und keinem Hersteller nachgebaut. Lehrwerte sind: Fördermenge 140 l/min, Einschaltdruck 2600 psi, Einstellwerte der Ventile, Flüssigkeit pro Bremsung, Druckstoss 4400 psi, Kavitationsgrenze und Kolbenflächen.
 
+## Flugsicherungsdienste (Air Traffic Services)
+
+`flugsicherung/` (Seitentitel «Air Traffic Services», auf Englisch) zeigt die Flugverkehrsdienste aus 010 Air Law auf einem Flug: eine A321neo fliegt von Zürich nach Mailand und wird von neun Stellen betreut, eine Cessna 172 fliegt nach VFR über den Gotthard und spricht mit dem Fluginformationsdienst (Dejan, 22.12.2026). Reiter Lessons · Flight · Airspace · Practice. Funkphrasen kommen nicht vor, dafür gibt es den Funktrainer. Luftraumklassen stehen in `luftraum/`, Staffelung in `staffelung/`, die Suche in `suche-rettung/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/flugsicherung](https://djsunji.github.io/3dshizzl/flugsicherung/)
+
+- Karte mit echtem Gelände: CTR, TMA und CTA von Zürich und Mailand als durchscheinende Körper, der Raum der zuständigen Stelle leuchtet, ein Strahl führt von der Stelle zum Flugzeug. Der Flugweg hat die Farbe der Stelle
+- Flugplatz aus der Nähe: Zurückstossen, Rollen, Start, Blick aus der Turmkanzel, Vorfeld und Manövrierfläche eingefärbt, Fahrzeug auf der Piste mit Durchstart, Start bei VMC und im Nebel
+- Kette der Stellen zum Antippen, von Delivery bis Ground in Mailand. «Milan not ready»: Zürich behält den Flug und lässt ihn warten
+- Fluginformationsdienst mit Gewitter, ausgefallenem VOR, Freiballon und Gegenverkehr, AFIS in Samedan, Alarmdienst mit den drei Phasen
+- 22 Lektionen in sieben Gruppen, je mit Watch, Try it, «Exam tip» und Frage; Übung mit 31 Fragen und «Who is it?» mit immer neuen Stellen auf dem Flug
+
+### Bauen
+
+Die Quellen liegen in `flugsicherung/src/`: `page.html`, `base.css`, `js/` (`05-rechnen.js` Lufträume, Flug, Übergaben und Fragen, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `25-gelaende.js`; `30-objekte.js` Flugzeuge, Türme, Strahl; `32-luftraum.js`; `35-wolken.js` Gewitter; `38-verkehr.js` Verkehr, Hinweise, Alarmdienst; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras und Bedienung) und `platz/40-platz.js` (Flugplatz).
+
+```sh
+node flugsicherung/src/build.js
+node flugsicherung/src/pruefen.js
+```
+
+`build.js` fügt alles zu `flugsicherung/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/`, den Flugplatz aus `rollen/src/js/`, dazu A321neo, Dash 8-400 und Cessna 172. Beim Öffnen lädt die Seite `alpen-data.js` und `alpen-bild.webp` aus `mindesthoehen/`. Für automatische Prüfungen gibt es `window.ATS`; `window.ATS_STOP = true` vor dem Laden hält die Schleife an.
+
+### Hinweis
+
+Lernmodell, nicht für die Navigation. Lufträume, Sektoren, Route, Höhen und Übergabepunkte sind vereinfacht, die FIR-Grenze folgt grob dem Alpenkamm. Der Flugplatz ist ein Modellplatz mit Piste 27, nicht der echte Flughafen Zürich. Höhen sind 1,8-fach überhöht, das Gelände ist im Bild leicht geglättet, Flugzeuge und Gebäude auf der Karte vergrössert, die Zeiten am Boden gekürzt. Regeln nach (EU) 2017/373 (Part-ATS), ICAO Annex 11 und PANS-ATM. Enthält veränderte Copernicus-Sentinel-Daten 2025/2026.
+
+## Sensoren und Triebwerksanzeigen (Sensors & Engine Instruments)
+
+`sensoren/` (Seitentitel «Sensors & Engine Instruments», auf Englisch) zeigt für das Fach 022, wie Druck, Temperatur, Drehzahl, Schub, Drehmoment, Schwingung, Treibstoff und Radiohöhe gemessen werden (Dejan, 22.12.2026). Fahrtmesser, Höhenmesser und Kreisel stehen in `instrumente/`, die Rechner und Datenbusse in `bordrechner/`. Reiter Lessons · Pressure · Temp · Engine · Fuel · Height.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/sensoren](https://djsunji.github.io/3dshizzl/sensoren/)
+
+- Jeder Fühler ist aufgeschnitten und bewegt seinen Zeiger wirklich. Alle Werte kommen aus demselben Rechenkern
+- Reiter Pressure: Absolut-, Über- und Differenzdruck nebeneinander, Bourdonrohr mit Zahnsegment und Ritzel, Halbleitersensor mit Brückenschaltung
+- Reiter Temp: Bimetall, Widerstandsfühler mit Atomen und Elektronen, Leitungsbruch und Kurzschluss, Thermoelement mit Vergleichsstelle, acht Sonden im Abgas, TAT-Sonde mit Heizung
+- Reiter Engine: JT8D der Boeing 737-200 mit fünf Anzeigen und vereister Pt2-Sonde (Air Florida 90), Drehzahlmesser mit Welle oder drei Drähten, Zahnrad und Spule, Drehmoment der PW150A, Schwingungsaufnehmer
+- Reiter Fuel: Schwimmer und Kapazitätssonden im Tank mit Querlage, Temperatur und Wasser, Volumen- und Massendurchfluss, verbrauchter Treibstoff und Leck
+- Reiter Height: Radiohöhenmesser am A321neo, im Anflug über ein Tal zur Piste 27 oder waagrecht über Hügel, mit Frequenzdiagramm und Ansagen
+- 30 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `sensoren/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `28-teile.js` Teile und Oszilloskop; `29-geraete.js` Zeigergeräte, Tafeln, Zahnräder; `30-druck.js`; `35-temperatur.js`; `40-triebwerk.js`; `45-treibstoff.js`; `50-radiohoehe.js`; `60-lektionen.js`; `70-start.js` Kameras, Grafiken, Bedienung). `jt8d-auszug.js` holt das Triebwerk aus `jt8d/`, der A321neo kommt aus `a321neo/`. Nach Änderungen an diesen beiden neu bauen.
+
+```sh
+node sensoren/src/build.js
+node sensoren/src/pruefen.js
+```
+
+`build.js` fügt alles zu `sensoren/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/`. Für automatische Prüfungen gibt es `window.SENS3D`.
+
+### Hinweis
+
+Lernmodell, nicht für Betrieb oder Wartung. Belegt sind die EPR-Werte von Air Florida 90 (2.04 angezeigt, rund 1.70 wirklich) und das Band des Radiohöhenmessers (4,200 bis 4,400 MHz). Lehrwerte sind die Kurven des JT8D, Schwingungswerte, Tankgrösse, Wirkung von Wasser, Heizfehler der TAT-Sonde und der Frequenzhub von 100 MHz in 5 ms. Verdrehung, Durchbiegung und Unwucht sind stark übertrieben, Drehungen stark verlangsamt.
+
 ## Reduzierter Startschub und Startoptimierung (Reduced Thrust & Take-off Optimisation)
 
 `startschub/` (Seitentitel «Reduced Thrust», auf Englisch) zeigt den Start mit Flex-Temperatur und die Suche nach der besten Startkonfiguration für das Fach 032 Performance (Dejan, 22.12.2026). Reiter Lessons · Flex · Optimise · Practice · Info. Die Grundlagen zu V1, VR, V2 und den Pistenlängen stehen in `startstrecken/`.
@@ -3417,3 +3500,58 @@ node warnsysteme/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Alarmstufen nach FAA AC 25.1322-1, Stall- und Startwarnung nach 14 CFR 25.207 und 25.703, Overspeed, Vorrang und Flugphasen nach Airbus «Safety First» und A320-Unterlagen. Lehrwerte sind: Warnwinkel, Fluggeschwindigkeiten beim Überziehen, erlaubter Trimmbereich, Höhenwarnung 750 ft vor der gewählten Höhe, die Reihenfolge unterhalb von TCAS, die Sperren einzelner Meldungen und der gekürzte Wortlaut der Checklisten. Die Töne sind nachgebildet, keine Originalaufnahmen.
+
+## Lizenzen und Dienstzeiten (Licences & Flight Time Limits)
+
+`lizenzen/` (Seitentitel «Licences & Flight Time Limits», auf Englisch) zeigt Lizenzen, Ratings, Medicals und Dienstzeiten als Laufbahn eines Piloten für die Fächer 010 Air Law und 070 Operational Procedures (Dejan, 22.12.2026). Reiter Lessons · Career · Validity · Duty · Practice. Schlaf, Müdigkeit und Jetlag stehen in `muedigkeit/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/lizenzen](https://djsunji.github.io/3dshizzl/lizenzen/)
+
+- Reiter Career: bemalte Bahn auf dem Vorfeld vom ersten Alleinflug mit 16 bis zum Privatflug mit 70. Zehn Stationen mit Cessna 172, DA42, Dash 8-400, A321neo und 777-9, Schranke bei 65. Dazu sechs Glasröhren für die 1500 Stunden der ATPL
+- Reiter Validity: sechs Karten vor dem Flugzeug (Lizenz, Rating, Medical, Übung, Alter, Fitness), die umfallen, wenn etwas fehlt. Zeitbänder für Medicals nach Alter, zwei Airline-Jahre mit allen Checks, zu früh und zu spät verlängern
+- Reiter Duty: Flugdienst auf einer 24-Stunden-Uhr mit Grenze, Ermessen des Kommandanten, Bereitschaft, geteiltem Dienst, verstärkter Besatzung und Ruhezeit, mit eigenem Tag zum Einstellen. Dienstplan über 42 Tage mit rollenden Fenstern, zwei Jahre Flugzeit
+- Reiter Practice: 14 Situationen zum Entscheiden
+- 27 Lektionen in vier Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `lizenzen/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` alle Regeln und Rechnungen, auch mit `node` prüfbar; `10-basis.js` Zustand; `30-flotte.js` Flugzeuge; `40-karriere.js` Bahn, Schilder, Karten; `44-studio.js` Zeitbänder und Röhren; `48-uhr.js` Uhr und Dienstplan; `50-ablauf.js` Sichtbarkeit, Leute, Licht; `60-lektionen.js`; `70-start.js` Ansichten, Beschriftungen, Bedienung).
+
+```sh
+node lizenzen/src/build.js
+node lizenzen/src/pruefen.js
+```
+
+`build.js` fügt alles zu `lizenzen/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/`, Vorfeld, Himmel und Leute aus `unfall/` und die Flugzeuge aus ihren Ordnern. Neu dafür ist `da42/src/da42-auszug.js`, das die DA42 auch anderen Modellen gibt. Für automatische Prüfungen gibt es `window.LICAPP`: `LICAPP_STOP = true` vor dem Laden hält die Schleife an, `LICAPP.frame(t)` zeichnet ein Bild.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Es gelten die Verordnung, das Handbuch und das genehmigte Dienstzeitenschema des Betreibers. Zahlen nach Part-FCL und Part-MED (EU 1178/2011), Subpart FTL und ORO.FC (EU 965/2012) und CS-FTL.1 für akklimatisierte Besatzungen im Linien- und Charterverkehr. Lufttaxi, Ambulanzflug und Betrieb mit einem Piloten haben eigene Regeln. Die Laufbahn, die Stunden pro Monat und die Dienstpläne sind erfunden, die Abstände auf der Bahn nicht massstäblich.
+
+## Local Winds & Turbulence
+
+`lokalwinde/` (Seitentitel «Local Winds & Turbulence», auf Englisch) zeigt die örtlichen Winde und die Turbulenz in Bodennähe über einen Sommertag für das Fach 050 Meteorology (Dejan, 22.12.2026). Reiter Lessons · Day · Fly · Practice. Leewellen und Rotoren stehen in `foehn/`, Bise und Kanalwinde in `bise/`, Schichtung und Wolken in `atmosphaere/`, CAT in `hoehenwind/`, das Fliegen im Tal in `gebirgsflug/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/lokalwinde](https://djsunji.github.io/3dshizzl/lokalwinde/)
+
+- Eine erfundene Küste mit Flugplatz 09/27, Ebene, Tal und Bergen. Uhrzeit frei wählbar oder laufend: Sonne, Temperaturen, Wind, Wolken und Nebel folgen der Zeit
+- Küste: Land- und Seewind im Schnitt mit Druckflächen und Rückstrom, Seewindfront mit Quellwolken, Pistenwechsel, Drehung durch die Corioliskraft, Einfluss des allgemeinen Winds
+- Berge: Hangaufwind und Hangabwind, Talwind und Bergwind, Kaltluftsee mit Talnebel, Düse in der Talenge
+- Boden: Thermikquellen, Wolkenbasis aus dem Spread, Windprofil am Tag und in der Nacht mit Low-Level-Jet, Wirbel hinter den Hallen, Böe und Squall im METAR
+- Reiter Fly: fünf Flüge mit der Cessna 172 (Ebene, Seewindfront, Anflug hinter den Hallen, Start in der Dämmerung, Turbulenzstufen) mit Streifen des Lastvielfachen; Höhe, Geschwindigkeit, Uhrzeit und Stärke wählbar
+- 26 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage, dazu Übungsfragen nach Thema
+
+### Bauen
+
+Die Quellen liegen in `lokalwinde/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Tagesgang, Winde, Thermik, Wirbel, Flüge und Fragen, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Licht über Tag und Nacht; `24-natur.js` bis `27-baeume.js` Gelände, Meer, Flugplatz, Bäume; `30-objekte.js` Cessna 172, Windsäcke, Boote; `35-wolken.js` Volumenwolken und Nebel; `40-wind.js` Luftteilchen, Schnitt, Druckflächen, Front, Windprofil; `45-tafel.js` Tageskurve und Laststreifen; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Ansichten, Schilder, Bedienung).
+
+```sh
+node lokalwinde/src/build.js
+node lokalwinde/src/pruefen.js
+```
+
+`build.js` fügt alles zu `lokalwinde/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/` und die Cessna 172 über den Auszug aus `instrumente/`. Für automatische Prüfungen gibt es `window.LOWI`; `window.LOWI_STOP = true` hält die Schleife an, `LOWI.frame(dt)` zeichnet ein Bild.
+
+### Hinweis
+
+Lernmodell, nicht für die Navigation. Landschaft und Tag sind erfunden, die Winde sind ein Lehrmodell mit typischen Werten: Seewind 10 bis 15 kt und 1,000 bis 3,000 ft dick, Landwind um 5 kt, Talwind 10 bis 15 kt (Bureau of Meteorology, EUMeTrain, NWCG), Low-Level-Jet 20 bis 50 kt (Flight Safety Foundation), Turbulenzstufen nach ICAO (mässig 0.5 bis 1.0 g, stark über 1.0 g), Abstand von Gebäuden 35-mal die Höhe (NASF Guideline B). Uhrzeiten, Reichweite der Front, Böenfaktor und die Stärke der Turbulenz auf den Flügen sind Lehrwerte. Höhen sind doppelt so hoch gezeichnet, nur am Flugplatz stimmt in Bodennähe der Massstab. Die Neigung der Druckflächen ist stark übertrieben.

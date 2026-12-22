@@ -1,0 +1,23 @@
+// Zapfluft am LEAP-1A (Dezimeter): der Kern des echten Triebwerkmodells, vorn oben aufgeschnitten, darüber die Zapfanlage auseinandergezogen:
+// Anschluss der mittleren Stufe mit Rückschlagventil, Anschluss der Hochdruckstufe mit HP-Ventil, Druckregelventil, Überdruckventil, Vorkühler mit Fan-Luft.
+const EGR = group(scene), EN = {}; let ENROT = [];
+function buildEngine() {
+  const src = E.ENG[1], h = group(EGR, [-18, 0, 0]); h.scale.setScalar(10); const W0 = [new T.Plane(V(0, 0, -1), 0), new T.Plane(V(0, -1, 0), 0)];
+  ['booster', 'fanhub', 'hpc', 'comb', 'hpt', 'tcf', 'lpt', 'n1', 'n2'].forEach(id => { const c = src.byId[id]; h.add(c.g); c.g.visible = true; c.mats.forEach(m => { if (m.userData.clip) { m.clippingPlanes = W0; m.clipIntersection = true; } m.envMapIntensity = 0.9; }); c.g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; } }); if (c.spool) ENROT.push(c); });
+  const g = EGR, L = EN.L = {}, r = 0.5, yM = 8.0;
+  for (const [x, y] of [[-3.48, 2.5], [-0.25, 2.5]]) add(g, rev([[r, -0.1], [r * 1.55, -0.1], [r * 1.55, 0.12], [r, 0.12]], steelM, { seg: 36 }), [x, y, 0]);
+  L.ip = line(g, [[-3.48, 2.6, 0], [-3.48, yM, 0], [-1.6, yM, 0]], r, { rad: 1.0, v: 3 }); L.hp = line(g, [[-0.25, 2.6, 0], [-0.25, yM - 0.45, 0]], r * 0.86, { v: 3, bands: [0.01] }); L.m1 = line(g, [[-1.6, yM, 0], [5.4, yM, 0]], r, { v: 3.4, bands: [0.99] }); L.pre = line(g, [[10.2, yM, 0], [13.4, yM, 0], [15.0, 10.4, 0], [19.5, 10.4, 0]], r, { rad: 1.4, v: 3.4, bands: [0.01] });
+  L.fan = line(g, [[-11, 12.2, 0], [7.8, 12.2, 0], [7.8, 10.7, 0]], 0.62, { rad: 1.2, v: 3.4 }); L.fo = line(g, [[7.8, 5.3, 0], [7.8, 5.05, -0.4], [7.8, 4.9, -3.0], [13.5, 5.2, -6.5]], 0.62, { rad: 0.8, v: 3.4 });
+  EN.hx = exchanger(g, [7.8, yM, 0], 3.2, 3.4, 2.9, { n: 12 }); hood(g, [7.8, yM + 1.75, 0], 3.1, 2.7, 0.62, 0.95, 1); hood(g, [7.8, yM - 1.75, 0], 3.1, 2.7, 0.62, 0.95, -1); const hs = (x, s) => { const q = hood(g, [x, yM, 0], 3.3, 2.7, r, 0.8, 1); q.rotation.z = -s * Math.PI / 2; }; hs(6.15, -1); hs(9.45, 1);
+  L.xh = flow(g, [-1.2, -0.6, 0, 0.6, 1.2].map(d => curve([[6.0, yM + d * 0.7, 0.3], [7.8, yM + d, 1.5], [9.6, yM + d * 0.7, 0.3]])), { n: 34, size: 0.16, v: 2.8 }); L.xc = flow(g, [-1.1, -0.4, 0.4, 1.1].map(d => curve([[7.8 + d * 0.6, yM + 1.8, 0.3], [7.8 + d, yM, 1.55], [7.8 + d * 0.6, yM - 1.8, 0.3]])), { n: 34, size: 0.16, v: 2.8 });
+  EN.chk = checkValve(g, [-3.48, 5.6, 0], [0, 1, 0], r); EN.hpv = valve(g, [-0.25, 5.4, 0], [0, 1, 0], r * 0.86); EN.prv = valve(g, [1.7, yM, 0], [1, 0, 0], r); EN.opv = valve(g, [4.2, yM, 0], [1, 0, 0], r); EN.fav = valve(g, [2.6, 12.2, 0], [1, 0, 0], 0.62);
+  // Luft durch den Verdichter: ringförmige Bahnen oberhalb der Achse, die Zapfluft geht an den beiden Stufen ab
+  const fl = []; for (const a of [0.12, 0.5, -0.25, 0.9]) { const P = [], Hs = [[0.36, 0.40], [0.58, 0.40], [0.78, 0.386], [0.92, 0.292], [1.05, 0.187], [1.26, 0.181], [1.5, 0.19], [1.78, 0.196]]; Hs.forEach(([s, q]) => P.push([(s - 1.8) * 10, q * 10 * Math.cos(a), q * 10 * Math.sin(a)])); fl.push(curve(P)); } L.core = flow(g, fl, { n: 80, size: 0.15, v: 6 });
+  L.byp = flow(g, [7.4, 8.6, 9.8].map(y => curve([[-13, y + 0.6, -3], [-8, y + 0.4, -3], [0, y + 0.3, -3.4], [10, y - 1, -4], [17, y - 2.4, -4]])), { n: 60, size: 0.2, v: 7 });
+  mesh(new T.SphereGeometry(0.17, 16, 12), M.brass, g, [11.6, yM + 0.6, 0]); rod(g, [11.6, yM, 0], [11.6, yM + 1.2, 0], 0.09, MATS.brassD || M.brass); hose(g, [[11.6, yM + 1.2, 0], [11.6, 13.6, 0], [2.6, 14.9, 0]], 0.06, mStd('#d6246e'), 0.5);
+}
+function placeEngine(b, tOut, dt, off) {
+  const L = EN.L, on = b.on && !off, v = on && b.opv > 0.5 ? 1 : 0; EN.chk.set(b.useHp || !on ? 0 : 1); EN.hpv.set(on && b.useHp ? 0.8 : 0); EN.prv.set(on ? b.prv : 0); EN.opv.set(b.opv); EN.fav.set(on ? b.fav : 0); EN.fav.bad = S.fail === 'fav'; EN.prv.bad = S.fail === 'prv'; EN.opv.bad = b.opv < 0.5;
+  L.ip.upd(b.P.ip.T, b.useHp ? 0 : v); L.hp.upd(b.P.hp.T, b.useHp ? v : 0); L.m1.upd(b.Tin, v); L.pre.upd(tOut, v); const fa = v && b.fav > 0.01; L.fan.upd(b.P.fan, fa ? 0.3 + b.fav : 0); L.fo.upd(b.P.fan + 60, fa ? 0.3 + b.fav : 0); L.xh.on = !!v; L.xh.set([[0, hx(b.Tin)], [1, hx(tOut)]]); L.xc.on = !!fa; L.xc.set([[0, hx(b.P.fan)], [1, hx(b.P.fan + 70)]]); heat(EN.hx.mA, (b.Tin + tOut) / 2); heat(EN.hx.mB, b.P.fan + 30, 0.15);
+  L.core.v = 0.5 + 0.7 * S.th; L.core.set([[0, hx(b.P.fan)], [0.45, hx(b.P.fan + 60)], [0.75, hx(b.P.ip.T)], [1, hx(b.P.hp.T)]]); L.byp.v = 0.4 + 0.8 * S.th; L.byp.set([[0, hx(b.P.fan)]]); const w = 3 + 7 * S.th; ENROT.forEach(c => { c.rot.rotation.x -= dt * w * (c.spool === 2 ? 1.5 : 0.8); });
+}
