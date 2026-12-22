@@ -10,6 +10,7 @@ const HK = { n: 'H145', R: 5.4, om: 40.1, J: 2300, prof: 137, kap: 1.12, f: 1.05
 const VTOSS = 45, VY = 65, H15 = 15 * FTM, H35 = 35 * FTM;
 // Orte: y = Höhe des Decks über dem Meer, D = Bezugsgrösse des Decks
 const RIG = { y: 40, D: 21, t: 12.6 }, SHIPD = { y: 19.5, D: 17, t: 6.4 }, WTG = { y: 107 }, AFT = { y: 6.6, x: -30 };
+const SNAG = [-3.3, 1.32];                                             // Geländer, an dem der Haken hängen bleibt (s, l)
 const SITEY = { rig: RIG.y, ship: SHIPD.y, wtg: WTG.y, aft: AFT.y };
 const HOI = { s: 1.15, l: 1.42, h: 2.62, cable: 90 };        // Umlenkrolle der Winde am Hubschrauber (rechts aussen), nutzbare Seillänge
 
@@ -73,7 +74,7 @@ function mkSim(o0) {
   const dT = rig ? dTemp(o.wdir, o.ws) : 0, at0 = atmo(o.pa, o.oat), atH = atmo(o.pa, o.oat + dT), W = o.ws * KTM, rel = angD(o.wdir, hdg) * D2, hw = W * Math.cos(rel), cw = W * Math.sin(rel), side = rig ? sideOf(hdg) : -1, sg = rig ? sigW(o.wdir, o.ws) : 0.035 * W, dR = (site === 'ship' ? SHIPD.D : RIG.D) / 2;
   // Aufsetzpunkt: der Pilot sitzt über dem gelben Kreis, der Mast steht dann vor der Deckmitte
   const TS = site === 'ship' ? 3 : rig && o.kind !== 'park' ? 4 : 0;
-  const off = o.prof === 'offset' || site === 'ship', gate = off ? { s: TS, l: side * (dR + HK.R + 4.6), h: 8, v: 0 } : { s: TS - 19, l: side * 9, h: 9, v: 5 }, out = side * (dR + HK.R + 5.5);
+  const off = o.prof === 'offset' || site === 'ship', gate = off ? { s: TS - (site === 'ship' ? 8 : 10), l: side * (dR + HK.R + 4.6), h: 8, v: 0 } : { s: TS - 19, l: side * 9, h: 9, v: 5 }, out = side * (dR + HK.R + 5.5);
   const R = { o, site, hdg, side, TS, hw, cw, at: at0, atH, dT, sg, gate, dR, T: [], PH: [], BT: [], dt: DT, ev: {}, tFail: null, tRec: null, tC: null, tRP: null, tV: null, tTD: null, end: null, marks: {} };
   for (const c of CHAN) R[c] = [];
   const s = { t: 0, s: 0, l: 0, h: 0, us: 0, ul: 0, w: 0, fs: 0, fl: 0, nr: 100, psi: 0, pit: 0, rol: 0, gnd: false, sup: 0, P: 0, Pm: 0, ph: '', tp: 0, as: 0, failed: false, rec: false };
@@ -169,11 +170,11 @@ function mkSim(o0) {
       const q = i / n, A = [0, 1, 2].map(k => lerpR(A0[k], A1[k], q)), gst = 0.05 * W * rau(s.t + i * dt, 7.7), cd = b.k === 'hook' || b.k === 'weight' ? 0.35 : 0.055; let as = -cd * b.vs, al = -cd * b.vl + (b.cut ? 0 : gst * 0.55) + (o.kind === 'vessel' && !b.line && b.k !== 'hook' ? 0.09 * o.hs * Math.sin(b.fi = (b.fi || 0) + Math.sqrt(G / Math.max(1, b.L)) * dt) : 0), ah = -G; as += -gst * 0.2;
       if (b.line && b.k !== 'weight') { const g = Math.max(0, b.h); as += clampR(-1.0 * b.s - 0.95 * b.vs, -1.6, 1.6); al += clampR(-1.0 * b.l - 0.95 * b.vl, -1.6, 1.6); }
       const os = b.s, oh = b.h, ol = b.l; b.vs += as * dt; b.vl += al * dt; b.vh += ah * dt; b.s += b.vs * dt; b.l += b.vl * dt; b.h += b.vh * dt;
-      if (b.snag) { const S = surf(0, 0, s.t); b.s = 2.1; b.l = 1.6; b.h = S[0] + 0.7; b.vs = b.vl = b.vh = 0; const d = Math.hypot(b.s - A[0], b.l - A[1], b.h - A[2]); b.ten = Math.max(0, d - b.L) * 9000; continue; }
+      if (b.snag) { const S = surf(0, 0, s.t); { const q = Math.min(1, dt * 2.5); b.s += (SNAG[0] - b.s) * q; b.l += (SNAG[1] - b.l) * q; b.h += (S[0] + 0.75 - b.h) * q; } b.vs = b.vl = b.vh = 0; const d = Math.hypot(b.s - A[0], b.l - A[1], b.h - A[2]); b.ten = Math.max(0, d - b.L) * 9000; continue; }
       if (!b.cut) { const x = b.s - A[0], y = b.h - A[2], z = b.l - A[1], d = Math.hypot(x, y, z); if (d > b.L) { const k = b.L / d; b.s = A[0] + x * k; b.h = A[2] + y * k; b.l = A[1] + z * k; const e = (d - b.L) / dt / dt * M; T0.push(e); b.vs = (b.s - os) / dt; b.vh = (b.h - oh) / dt; b.vl = (b.l - ol) / dt; } else T0.push(0); }
       const S = surf(b.s, b.l, s.t); if (b.h <= S[0]) { if (!b.slack) b.vRel = S[1] - b.vh; b.slack = true; b.h = S[0]; b.vh = S[1]; b.vs *= 0.8; b.vl *= 0.8; } else if (b.h > S[0] + 0.12) b.slack = false;
     }
-    if (T0.length) b.ten = Math.min(9000, T0.reduce((a, c) => a + c, 0) / T0.length);
+    if (T0.length) { b.tf = (b.tf || 0) + (T0.reduce((a, c) => a + c, 0) / T0.length - (b.tf || 0)) * DT / 0.5; b.ten = clampR(b.tf, 0, 9000); } else b.tf = b.ten;   // Rucke im Seil geglättet
   }
   const rec = () => { R.T.push(s.t); R.PH.push(s.ph); R.BT.push(b.on ? (b.k + (b.line ? '+' : '') + (b.cut ? '-' : '') + (b.snag ? '!' : '')) : ''); const v = { s: s.s, l: s.l, h: s.h, us: s.us, ul: s.ul, w: s.w, psi: s.psi, pit: s.pit, rol: s.rol, nr: s.nr, P: s.P, Pm: s.Pm, as: s.as, bs: b.s, bh: b.h, bl: b.l, L: b.L, sw: b.on ? Math.hypot(b.s - s.s - HOI.s, b.l - s.l - HOI.l) : 0, ten: b.ten }; for (const c of CHAN) R[c].push(v[c]); };
   function step() {
@@ -214,6 +215,7 @@ function mkSim(o0) {
     if (hoist) { last(); if (b.on && (b.k === 'man' || b.k === 'two') && s.ph !== 'inn' && !b.slack) { const g = b.h - surfB()[0]; R.swMax = Math.max(R.swMax || 0, Math.hypot(b.s - s.s - HOI.s, b.l - s.l - HOI.l)); if (s.ph === 'lower' && g < 4) R.swLow = Math.max(R.swLow || 0, Math.hypot(b.s, b.l)); } }
     return true;
   }
+  s.P = s.sup = s.gnd ? 70 : pHover(at0, o.mass, Math.hypot(s.us + hw, s.ul + cw));
   return { o, R, s, b, cmd, step, rec, ship };
 }
 const TMAX = { park: 30, ldg: 80, dep: 45, ara: 330, ship: 110, wtg: 130, vessel: 130 }, FLC = new Map();
@@ -232,4 +234,4 @@ function classPoints(o0) {
   const N = flight(o), tB = N.tRP; let a = tB, b = N.tV + 1; const ok = t => goOk(flight(Object.assign({}, o, { failT: t }))); let tD = b; if (ok(a + 0.02)) tD = a; else { for (let i = 0; i < 6; i++) { const c = (a + b) / 2; if (ok(c)) b = c; else a = c; } tD = b; }
   const r = { tB, tD, exp: tD - tB }; if (CLP.size > 60) CLP.clear(); CLP.set(k, r); return r;
 }
-if (typeof module !== 'undefined') module.exports = { HK, RIG, SHIPD, HOI, G, KTM, FTM, NMM, FPM, H15, H35, VTOSS, KIND, CHAN, atmo, pLim, pHover, hogeM, downwash, wakeK, sigW, dTemp, hdgOf, sideOf, angD, deckM, deckOk, inclin, motionMax, LIMD, mkSim, flight, stateAt, classPoints, goOk };
+if (typeof module !== 'undefined') module.exports = { HK, RIG, SHIPD, HOI, G, KTM, FTM, NMM, FPM, H15, H35, VTOSS, KIND, CHAN, atmo, pLim, pHover, hogeM, downwash, wakeK, sigW, dTemp, hdgOf, sideOf, angD, deckM, deckOk, inclin, motionMax, LIMD, mkSim, flight, stateAt, classPoints, goOk, SNAG };

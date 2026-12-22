@@ -360,6 +360,8 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   #hud{right:8px;top:8px;width:200px;padding:7px 9px 8px;font-size:11.5px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Fettes im Prüfungstipp bleibt im Satz; nur die Überschrift steht allein */
+.rl-exam b~b{display:inline;margin:0;color:inherit;font:inherit;font-weight:700;text-transform:none;letter-spacing:0}
 #stage{background:#dfe7f1;container:stage/inline-size}
 :root[data-theme=dark] #stage{background:#0b1426}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
@@ -2224,6 +2226,7 @@ const HK = { n: 'H145', R: 5.4, om: 40.1, J: 2300, prof: 137, kap: 1.12, f: 1.05
 const VTOSS = 45, VY = 65, H15 = 15 * FTM, H35 = 35 * FTM;
 // Orte: y = Höhe des Decks über dem Meer, D = Bezugsgrösse des Decks
 const RIG = { y: 40, D: 21, t: 12.6 }, SHIPD = { y: 19.5, D: 17, t: 6.4 }, WTG = { y: 107 }, AFT = { y: 6.6, x: -30 };
+const SNAG = [-3.3, 1.32];                                             // Geländer, an dem der Haken hängen bleibt (s, l)
 const SITEY = { rig: RIG.y, ship: SHIPD.y, wtg: WTG.y, aft: AFT.y };
 const HOI = { s: 1.15, l: 1.42, h: 2.62, cable: 90 };        // Umlenkrolle der Winde am Hubschrauber (rechts aussen), nutzbare Seillänge
 
@@ -2287,7 +2290,7 @@ function mkSim(o0) {
   const dT = rig ? dTemp(o.wdir, o.ws) : 0, at0 = atmo(o.pa, o.oat), atH = atmo(o.pa, o.oat + dT), W = o.ws * KTM, rel = angD(o.wdir, hdg) * D2, hw = W * Math.cos(rel), cw = W * Math.sin(rel), side = rig ? sideOf(hdg) : -1, sg = rig ? sigW(o.wdir, o.ws) : 0.035 * W, dR = (site === 'ship' ? SHIPD.D : RIG.D) / 2;
   // Aufsetzpunkt: der Pilot sitzt über dem gelben Kreis, der Mast steht dann vor der Deckmitte
   const TS = site === 'ship' ? 3 : rig && o.kind !== 'park' ? 4 : 0;
-  const off = o.prof === 'offset' || site === 'ship', gate = off ? { s: TS, l: side * (dR + HK.R + 4.6), h: 8, v: 0 } : { s: TS - 19, l: side * 9, h: 9, v: 5 }, out = side * (dR + HK.R + 5.5);
+  const off = o.prof === 'offset' || site === 'ship', gate = off ? { s: TS - (site === 'ship' ? 8 : 10), l: side * (dR + HK.R + 4.6), h: 8, v: 0 } : { s: TS - 19, l: side * 9, h: 9, v: 5 }, out = side * (dR + HK.R + 5.5);
   const R = { o, site, hdg, side, TS, hw, cw, at: at0, atH, dT, sg, gate, dR, T: [], PH: [], BT: [], dt: DT, ev: {}, tFail: null, tRec: null, tC: null, tRP: null, tV: null, tTD: null, end: null, marks: {} };
   for (const c of CHAN) R[c] = [];
   const s = { t: 0, s: 0, l: 0, h: 0, us: 0, ul: 0, w: 0, fs: 0, fl: 0, nr: 100, psi: 0, pit: 0, rol: 0, gnd: false, sup: 0, P: 0, Pm: 0, ph: '', tp: 0, as: 0, failed: false, rec: false };
@@ -2383,11 +2386,11 @@ function mkSim(o0) {
       const q = i / n, A = [0, 1, 2].map(k => lerpR(A0[k], A1[k], q)), gst = 0.05 * W * rau(s.t + i * dt, 7.7), cd = b.k === 'hook' || b.k === 'weight' ? 0.35 : 0.055; let as = -cd * b.vs, al = -cd * b.vl + (b.cut ? 0 : gst * 0.55) + (o.kind === 'vessel' && !b.line && b.k !== 'hook' ? 0.09 * o.hs * Math.sin(b.fi = (b.fi || 0) + Math.sqrt(G / Math.max(1, b.L)) * dt) : 0), ah = -G; as += -gst * 0.2;
       if (b.line && b.k !== 'weight') { const g = Math.max(0, b.h); as += clampR(-1.0 * b.s - 0.95 * b.vs, -1.6, 1.6); al += clampR(-1.0 * b.l - 0.95 * b.vl, -1.6, 1.6); }
       const os = b.s, oh = b.h, ol = b.l; b.vs += as * dt; b.vl += al * dt; b.vh += ah * dt; b.s += b.vs * dt; b.l += b.vl * dt; b.h += b.vh * dt;
-      if (b.snag) { const S = surf(0, 0, s.t); b.s = 2.1; b.l = 1.6; b.h = S[0] + 0.7; b.vs = b.vl = b.vh = 0; const d = Math.hypot(b.s - A[0], b.l - A[1], b.h - A[2]); b.ten = Math.max(0, d - b.L) * 9000; continue; }
+      if (b.snag) { const S = surf(0, 0, s.t); { const q = Math.min(1, dt * 2.5); b.s += (SNAG[0] - b.s) * q; b.l += (SNAG[1] - b.l) * q; b.h += (S[0] + 0.75 - b.h) * q; } b.vs = b.vl = b.vh = 0; const d = Math.hypot(b.s - A[0], b.l - A[1], b.h - A[2]); b.ten = Math.max(0, d - b.L) * 9000; continue; }
       if (!b.cut) { const x = b.s - A[0], y = b.h - A[2], z = b.l - A[1], d = Math.hypot(x, y, z); if (d > b.L) { const k = b.L / d; b.s = A[0] + x * k; b.h = A[2] + y * k; b.l = A[1] + z * k; const e = (d - b.L) / dt / dt * M; T0.push(e); b.vs = (b.s - os) / dt; b.vh = (b.h - oh) / dt; b.vl = (b.l - ol) / dt; } else T0.push(0); }
       const S = surf(b.s, b.l, s.t); if (b.h <= S[0]) { if (!b.slack) b.vRel = S[1] - b.vh; b.slack = true; b.h = S[0]; b.vh = S[1]; b.vs *= 0.8; b.vl *= 0.8; } else if (b.h > S[0] + 0.12) b.slack = false;
     }
-    if (T0.length) b.ten = Math.min(9000, T0.reduce((a, c) => a + c, 0) / T0.length);
+    if (T0.length) { b.tf = (b.tf || 0) + (T0.reduce((a, c) => a + c, 0) / T0.length - (b.tf || 0)) * DT / 0.5; b.ten = clampR(b.tf, 0, 9000); } else b.tf = b.ten;   // Rucke im Seil geglättet
   }
   const rec = () => { R.T.push(s.t); R.PH.push(s.ph); R.BT.push(b.on ? (b.k + (b.line ? '+' : '') + (b.cut ? '-' : '') + (b.snag ? '!' : '')) : ''); const v = { s: s.s, l: s.l, h: s.h, us: s.us, ul: s.ul, w: s.w, psi: s.psi, pit: s.pit, rol: s.rol, nr: s.nr, P: s.P, Pm: s.Pm, as: s.as, bs: b.s, bh: b.h, bl: b.l, L: b.L, sw: b.on ? Math.hypot(b.s - s.s - HOI.s, b.l - s.l - HOI.l) : 0, ten: b.ten }; for (const c of CHAN) R[c].push(v[c]); };
   function step() {
@@ -2428,6 +2431,7 @@ function mkSim(o0) {
     if (hoist) { last(); if (b.on && (b.k === 'man' || b.k === 'two') && s.ph !== 'inn' && !b.slack) { const g = b.h - surfB()[0]; R.swMax = Math.max(R.swMax || 0, Math.hypot(b.s - s.s - HOI.s, b.l - s.l - HOI.l)); if (s.ph === 'lower' && g < 4) R.swLow = Math.max(R.swLow || 0, Math.hypot(b.s, b.l)); } }
     return true;
   }
+  s.P = s.sup = s.gnd ? 70 : pHover(at0, o.mass, Math.hypot(s.us + hw, s.ul + cw));
   return { o, R, s, b, cmd, step, rec, ship };
 }
 const TMAX = { park: 30, ldg: 80, dep: 45, ara: 330, ship: 110, wtg: 130, vessel: 130 }, FLC = new Map();
@@ -2526,7 +2530,7 @@ void main(){
   if (uDark > 0.5 && h > 0.04) { float st = step(0.9985, hash(floor(d * 380.0))); c += vec3(0.8) * st * smoothstep(0.04, 0.3, h); }
   if (h > 0.0) { vec2 q = d.xz / (h + 0.13); float ci = ns(q * vec2(0.7, 2.3) + ns(q * 1.4) * 1.3) * 0.5 + ns(q * vec2(1.9, 6.1) + 7.0) * 0.3 + ns(q * vec2(4.0, 14.0)) * 0.2;   // Schleierwolken
     c = mix(c, mix(vec3(1.0), vec3(0.2, 0.25, 0.36), uDark), 0.5 * smoothstep(0.5, 0.85, ci) * smoothstep(0.03, 0.22, h)); }
-  c = mix(c, uHazeC, uHaze * (1.0 - smoothstep(0.02, 0.4, h)));   // Dunst: der Horizont hat die Farbe des Nebels
+  c = mix(c, uHazeC, uHaze * (1.0 - smoothstep(0.02, 0.4 + 1.6 * uHaze, h)));   // Dunst: der Horizont hat die Farbe des Nebels
   gl_FragColor = vec4(c, 1.0);
 }`,
 }));
@@ -2592,7 +2596,7 @@ function tubeGeo(lines, geo) {
 }
 // Stromlinien mit wandernden Lichtpunkten (aL = Weg in Abständen der Punkte, uSp = Punkte je Sekunde)
 const FLOW_FS = 'uniform float uT; uniform float uSp; uniform float uB; varying vec4 vCol; varying float vL; void main(){ float f = fract(vL - uT * uSp); float a = uB + (1.0 - uB) * pow(f, 6.0); gl_FragColor = vec4(mix(vCol.rgb, vec3(1.0), 0.35 * pow(f, 12.0)), vCol.a * a); }';
-function flowMat(w, sp) { const m = new T.ShaderMaterial({ uniforms: { uPx: { value: PX.k }, uW: { value: w }, uT: { value: 0 }, uSp: { value: sp || 1 }, uB: { value: 0.3 } }, vertexShader: LINE_VS, fragmentShader: FLOW_FS, transparent: true, depthWrite: false }); lineMats.push(m); return m; }
+function flowMat(w, sp) { const m = new T.ShaderMaterial({ uniforms: { uPx: { value: PX.k }, uW: { value: w }, uT: { value: 0 }, uSp: { value: sp || 1 }, uB: { value: 0.55 } }, vertexShader: LINE_VS, fragmentShader: FLOW_FS, transparent: true, depthWrite: false }); lineMats.push(m); return m; }
 function flowTubes(w, sp) { const m = new T.Mesh(new T.BufferGeometry(), flowMat(w, sp)); m.frustumCulled = false; return m; }
 function tubes(w, o) { const m = new T.Mesh(new T.BufferGeometry(), lineMat(w, o)); m.frustumCulled = false; return m; }
 const seg = (a, b, n) => [...Array((n || 30) + 1)].map((_, k) => a.clone().lerp(b, k / (n || 30)));
@@ -2647,11 +2651,12 @@ function buildEnv() {
   const old = envRT; envRT = pmrem.fromScene(envScene, 0.035, 0.1, 100); skyU.uHigh.value = h;
   scene.environment = envRT.texture; if (old) old.dispose();
 }
+let SH = null;
 function applyTheme() {
-  const d = isDark() || S.night; TH = THEME[d ? 'dark' : 'light'];
-  skyU.uTop.value.set(TH.top); skyU.uHor.value.set(TH.hor); skyU.uBot.value.set(TH.bot); skyU.uDark.value = d ? 1 : 0;
+  const d = S.night; TH = THEME[isDark() ? 'dark' : 'light']; SH = THEME[d ? 'dark' : 'light'];
+  skyU.uTop.value.set(SH.top); skyU.uHor.value.set(SH.hor); skyU.uBot.value.set(SH.bot); skyU.uDark.value = d ? 1 : 0;
   hemiL.intensity = d ? 0.16 : 0.5; hemiL.color.set(d ? '#8fa6d8' : '#d6e6fb'); hemiL.groundColor.set(d ? '#1a2233' : '#7d8468'); keyL.intensity = d ? 0.3 : 1.5; keyL.color.set(d ? '#a9c0ff' : '#fff0d8');
-  scene.fog.color.set(TH.fog);
+  scene.fog.color.set(SH.fog);
   try { buildEnv(); } catch (e) { console.warn('env', e); }
   themeHooks.forEach(f => f(d));
   dirty = true;
@@ -2677,14 +2682,14 @@ vec4 sea(vec2 p, float fade){ vec4 r = wav(p, 0.1, 74.0, 0.42) + wav(p, -0.45, 4
 void main(){
   vec3 Ey = cameraPosition - vW; float d = length(Ey); Ey /= d; float nf = 1.0 - smoothstep(120.0, 900.0, d), mf = 1.0 - smoothstep(900.0, 6000.0, d);
   vec4 s = sea(vW.xz, nf); vec2 g = s.yz * mix(0.35, 1.0, mf); vec2 q = vW.xz; float a = 0.10 + 0.012 * uWs;
-  vec2 dr = uWd * uT; float e = 0.35, n0 = fbm(q * 0.35 - dr * 0.7), nx = fbm((q + vec2(e, 0)) * 0.35 - dr * 0.7), nz = fbm((q + vec2(0, e)) * 0.35 - dr * 0.7); g += vec2(nx - n0, nz - n0) / e * a * 4.2 * nf;
+  vec2 dr = uWd * uT; float e = 0.35, n0 = fbm(q * 0.35 - dr * 0.7), nx = fbm((q + vec2(e, 0)) * 0.35 - dr * 0.7), nz = fbm((q + vec2(0, e)) * 0.35 - dr * 0.7); g += vec2(nx - n0, nz - n0) / e * a * 3.4 * nf * (1.0 - 0.75 * smoothstep(40.0, 220.0, d));
   float m0 = fbm(q * 0.04 - dr * 0.12); g += (vec2(vn(q * 0.09 + 3.0), vn(q * 0.09 + 9.0)) - 0.5) * 0.12 * mf;
   float dw = 0.0; if (uDw.w > 0.01) { vec2 r = q - uDw.xy; float l = length(r), R = uDw.z; float ring = exp(-pow((l - R * 1.15) / (R * 0.75), 2.0)); dw = ring * uDw.w; g += r / max(l, 0.1) * cos(l * 2.6 - uT * 11.0) * 0.32 * dw; }
   vec3 N = normalize(vec3(-g.x, 1.0, -g.y)); float nv = max(dot(N, Ey), 0.0), F = 0.02 + 0.98 * pow(1.0 - nv, 5.0); F = min(F, 0.62 + 0.2 * mf);
   vec3 R = reflect(-Ey, N); R.y = abs(R.y); vec3 sk = mix(uFogC, uSkyC, pow(clamp(R.y, 0.0, 1.0), 0.55));
   vec3 deep = mix(vec3(0.025, 0.125, 0.185), vec3(0.008, 0.02, 0.04), uDark), up = mix(vec3(0.05, 0.28, 0.33), vec3(0.015, 0.05, 0.075), uDark);
   vec3 c = deep + up * (0.34 + 0.5 * clamp(vH / max(uHs, 0.3) + 0.3, 0.0, 1.0)) * (0.55 + 0.45 * nv); c = mix(c, sk, F);
-  float sp = pow(max(dot(R, normalize(uSun)), 0.0), mix(60.0, 380.0, nf)); c += vec3(1.0, 0.93, 0.8) * sp * mix(1.1, 0.12, uDark);
+  float rs = max(dot(R, normalize(uSun)), 0.0), sp = pow(rs, 90.0) * 0.3 + pow(rs, 420.0) * 0.45 * (1.0 - smoothstep(30.0, 140.0, d)); c += vec3(1.0, 0.93, 0.8) * sp * mix(1.0, 0.12, uDark);
   float cap = smoothstep(9.0, 30.0, uWs), fo = smoothstep(0.62 - 0.12 * cap, 0.9 - 0.12 * cap, fbm(q * 0.22 - dr * 0.35) * 0.72 + 0.38 * clamp(vH / max(uHs, 0.3) + 0.35, 0.0, 1.3)) * cap * smoothstep(0.4, 0.62, m0 + 0.08) * smoothstep(0.35, 0.65, fbm(q * 1.6)); fo *= mix(0.55, 1.0, nf);
   float legs = 0.0; if (uRig > 0.5) { vec2 k = abs(q - vec2(-43.0, 0.0)) - vec2(21.0, 20.0); float l = length(k); legs = smoothstep(4.6, 1.6, l + 1.4 * fbm(q * 0.8 - dr)) * 0.8; }
   fo = max(fo, legs); fo = max(fo, dw * smoothstep(0.45, 0.8, fbm(q * 1.1 - normalize(q - uDw.xy + 0.01) * uT * 5.0)) * 0.75);
@@ -2693,9 +2698,9 @@ void main(){
 }` }));
   m.frustumCulled = false; m.raycast = () => {}; scene.add(m); return m;
 })();
-themeHooks.push(d => { seaU.uDark.value = d ? 1 : 0; seaU.uFogC.value.set(TH.hor); seaU.uSkyC.value.set(TH.top); });
+themeHooks.push(d => { seaU.uDark.value = d ? 1 : 0; seaU.uFogC.value.set(SH.hor); seaU.uSkyC.value.set(SH.top); });
 // Sicht (NM): Nebel im Bild; bei guter Sicht nur leichter Dunst
-function sicht() { const f = S.kind === 'ara' ? clamp(1.75 / (S.vis * NMM), 0.00006, 0.004) : 0.00006, hz = S.kind === 'ara' ? 1 - sstep(1.5, 9, S.vis) : 0; scene.fog.density = f; seaU.uFogD.value = f; skyU.uHaze.value = hz; skyU.uHazeC.value.set(TH.hor); scene.fog.color.set(TH.hor); }
+function sicht() { const f = S.kind === 'ara' ? clamp(1.75 / (S.vis * NMM), 0.00006, 0.004) : 0.00006, hz = S.kind === 'ara' ? 1 - sstep(1.5, 9, S.vis) : 0; scene.fog.density = f; seaU.uFogD.value = f; skyU.uHaze.value = hz; skyU.uHazeC.value.set(SH.hor); scene.fog.color.set(SH.hor); }
 function seaStep(t) {
   seaU.uT.value = t; seaU.uHs.value = S.hs; seaU.uWs.value = S.ws; const a = (S.wdir + 180) * DEG; seaU.uWd.value.set(Math.sin(a), -Math.cos(a)); SEA.position.set(camera.position.x, 0, camera.position.z);
 }
@@ -2762,10 +2767,10 @@ function deckTex(D, t, name, W) {
   const N = COARSE ? 1024 : 2048, k = canvasTex(N, N), g = k.g, R = rnd(17), q = N / W, X = v => N / 2 + v * q; g.fillStyle = '#2d5a45'; g.fillRect(0, 0, N, N);
   for (let i = 0; i < 2600; i++) { g.fillStyle = R() < 0.5 ? 'rgba(255,255,255,.025)' : 'rgba(0,0,0,.05)'; g.beginPath(); g.arc(R() * N, R() * N, (2 + R() * 16) * N / 2048, 0, TAU); g.fill(); } for (let i = 0; i < 26; i++) { g.strokeStyle = 'rgba(15,20,18,.10)'; g.lineWidth = 0.12 * q; const a = R() * TAU, r = R() * 3; g.beginPath(); g.moveTo(X(Math.cos(a) * r), X(Math.sin(a) * r)); g.lineTo(X(Math.cos(a) * r + (R() - 0.5) * 2), X(Math.sin(a) * r + 1.4 * R())); g.stroke(); }
   g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 0.02 * q; for (let v = -12; v <= 12; v += 1.5) { g.beginPath(); g.moveTo(X(v), 0); g.lineTo(X(v), N); g.stroke(); }
-  const ring = (r, w, c) => { g.strokeStyle = c; g.lineWidth = w * q; g.beginPath(); g.arc(N / 2, N / 2, r * q, 0, TAU); g.stroke(); }; ring(D / 2 - 0.15, 0.3, '#f2f4f3'); ring(D / 4 + 0.5, 1, '#f0bd1a');
+  const ring = (r, w, c) => { g.strokeStyle = c; g.lineWidth = w * q; g.beginPath(); g.arc(N / 2, N / 2, r * q, 0, TAU); g.stroke(); }; ring(D / 2 - 0.15, 0.3, '#f2f4f3'); ring(D / 4 + 0.5, 1, '#eea800');
   g.fillStyle = '#f4f6f5'; const rr = (x, z, w, h) => g.fillRect(X(x - w / 2), X(z - h / 2), w * q, h * q); rr(-1.125, 0, 0.75, 4); rr(1.125, 0, 0.75, 4); rr(0, 0, 2, 0.75);      // Querbalken in Richtung der Winkelhalbierenden
   // Texte sind vom freien Sektor (Osten) her lesbar: oben = Westen
-  const txt = (s, x, z, h, c, rot, bg) => { g.save(); g.translate(X(x), X(z)); g.rotate(-PI / 2 + (rot || 0)); g.font = `800 ${h * q}px "Barlow Condensed", Arial Narrow, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; if (bg) { const w = g.measureText(s).width; g.fillStyle = bg; g.fillRect(-w / 2 - 0.2 * q, -h * q * 0.52, w + 0.4 * q, h * q * 1.0); } g.fillStyle = c; g.fillText(s, 0, h * q * 0.06); g.restore(); };
+  const txt = (s, x, z, h, c, rot, bg) => { g.save(); g.translate(X(x), X(z)); g.rotate(-PI / 2 + (rot || 0)); g.font = `700 ${h * q}px "Barlow Condensed", Arial Narrow, Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; if (bg) { const w = g.measureText(s).width; g.fillStyle = bg; g.fillRect(-w / 2 - 0.2 * q, -h * q * 0.52, w + 0.4 * q, h * q * 1.0); } g.fillStyle = c; g.fillText(s, 0, h * q * 0.06); g.restore(); };
   const e = D / 4 + 1, r0 = (e + D / 2) / 2; txt(name, -r0 - 0.1, 0, Math.min(1.7, D * 0.075), '#f4f6f5'); txt(t.toFixed(1) + 't', r0 * 0.62, r0 * 0.78, Math.min(1.5, D * 0.07), '#f4f6f5'); for (const a of [0, 120, 240]) { const w = (a + 20) * DEG, c = Math.cos(w), s = Math.sin(w); txt(String(D), c * (D / 2 - 0.55), s * (D / 2 - 0.55), 0.95, '#f4f6f5', w, '#2d5a45'); }
   // Winkel (Chevron) am Scheitel des freien Sektors
   g.strokeStyle = '#111516'; g.lineWidth = 0.18 * q; g.lineJoin = 'miter'; const a = 105 * DEG, xs = -D / 2 + 0.62; g.beginPath(); g.moveTo(X(xs + Math.cos(a) * 1.5), X(-Math.sin(a) * 1.5)); g.lineTo(X(xs), X(0)); g.lineTo(X(xs + Math.cos(a) * 1.5), X(Math.sin(a) * 1.5)); g.stroke();
@@ -2774,7 +2779,7 @@ function deckTex(D, t, name, W) {
 // Helideck als Baugruppe: Platte, Netz, Lampen, Warnlichter. y = 0 ist die Oberfläche.
 function helideck(parent, D, t, name) {
   const g = group(parent), R = D / 2, W = D + 1.2, sh = new T.CircleGeometry(R + 0.35, 24), uv = sh.attributes.uv, p = sh.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / W, 0.5 + p.getY(i) / W);
-  const tex = deckTex(D, t, name, W), dm = new T.MeshStandardMaterial({ map: tex, roughness: 0.92, envMapIntensity: 0.15 }), top = mesh(sh, dm, g, null, [-PI / 2, 0, 0]); top.receiveShadow = true; top.raycast = () => {}; themeHooks.push(() => { tex.needsUpdate = true; });
+  const tex = deckTex(D, t, name, W), dm = new T.MeshStandardMaterial({ map: tex, roughness: 0.92, envMapIntensity: 0.15 }), top = mesh(sh, dm, g, null, [-PI / 2, 0, 0]); top.receiveShadow = true; top.raycast = () => {}; if (document.fonts && document.fonts.load) document.fonts.load('700 40px "Barlow Condensed"').then(f => { if (f && f.length) { dm.map = deckTex(D, t, name, W); dm.needsUpdate = true; } }).catch(() => {});
   const B = bauer(); B.add(new T.CylinderGeometry(R + 0.35, R + 0.25, 0.55, 24, 1, true), MATS.gry, [0, -0.28, 0], [0, PI / 2, 0]); B.add(new T.CircleGeometry(R + 0.25, 24), MATS.dkg, [0, -0.55, 0], [PI / 2, 0, 0]);
   const n = Math.round(TAU * R / 2.9), L = []; for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * TAU, x = Math.cos(a) * (R + 0.15), z = Math.sin(a) * (R + 0.15); B.cyl(MATS.dkg, 0.11, 0.09, 0.12, x, 0.06, z, 10); L.push([x, 0.16, z, '#2dff8a']); }
   const NR = 40; for (let i = 0; i < NR; i++) { const a = i / NR * TAU, b = (i + 1) / NR * TAU, c = Math.cos(a), s = Math.sin(a); B.beam(MATS.gry, [c * (R + 0.3), -0.5, s * (R + 0.3)], [c * (R + 1.85), -0.12, s * (R + 1.85)], 0.035, 5); B.beam(MATS.gry, [c * (R + 1.85), -0.12, s * (R + 1.85)], [Math.cos(b) * (R + 1.85), -0.12, Math.sin(b) * (R + 1.85)], 0.035, 5); }
@@ -2790,13 +2795,13 @@ const RDECK = helideck(RG, RIG.D, RIG.t, 'READY ALPHA'); RDECK.position.y = RIG.
 /* ---------- Tragwerk, Decks, Module ---------- */
 (() => {
   const B = bauer(), M = MATS, R = rnd(3), X0 = -64, X1 = -22, Z = 20, leg = (x, z, y) => [x + (x < -43 ? -1 : 1) * (24 - y) * 0.055, y, z + Math.sign(z) * (24 - y) * 0.055];
-  const Lx = [[X0, -Z], [X1, -Z], [X1, Z], [X0, Z]], YL = [-22, -8, 6, 22]; for (const [x, z] of Lx) { B.beam(M.rst, leg(x, z, -24), leg(x, z, -2), 1.05, 14); B.beam(M.yel, leg(x, z, -2), leg(x, z, 22), 1.05, 14); B.beam(M.gry, [x, 22, z], [x, 43, z], 0.95, 14); }
+  const Lx = [[X0, -Z], [X1, -Z], [X1, Z], [X0, Z]], YL = [-22, -8, 6, 22]; for (const [x, z] of Lx) { B.beam(M.rst, leg(x, z, -24), leg(x, z, -2), 1.05, 14); B.beam(M.yel, leg(x, z, -2), leg(x, z, 22), 1.05, 14); B.beam(M.gry, [x, 22, z], [x, x < -40 ? 42 : 33, z], 0.95, 14); }
   for (let i = 0; i < 4; i++) { const [a, b] = [Lx[i], Lx[(i + 1) % 4]]; for (let j = 0; j < 3; j++) { const m = j < 1 ? M.rst : M.yel; B.beam(m, leg(...a, YL[j]), leg(...b, YL[j + 1]), 0.42, 9); B.beam(m, leg(...b, YL[j]), leg(...a, YL[j + 1]), 0.42, 9); B.beam(m, leg(...a, YL[j]), leg(...b, YL[j]), 0.45, 9); } B.beam(M.yel, leg(...a, 21), leg(...b, 21), 0.5, 9); }
   for (let i = 0; i < 8; i++) B.beam(M.rst, [-58 + (i % 4) * 2.6, -24, -3 + (i > 3 ? 4 : 0)], [-58 + (i % 4) * 2.6, 26, -3 + (i > 3 ? 4 : 0)], 0.42, 9);
   B.rail(M.yel, [[-66, -22], [-20, -22], [-20, 22], [-66, 22]], 7, 1.1, true); for (const z of [-22, 22]) B.box(GRAT, 47, 0.15, 1.6, -43, 7, z); for (const x of [-66, -20]) B.box(GRAT, 1.6, 0.15, 45, x, 7, 0);      // Laufsteg über dem Wasser
   // drei Decks mit Trägern
   for (const [y, x0, x1, z] of [[24, -72, -13, 26], [33, -72, -13, 26], [42, -72, -34, 26]]) { B.box(GRAT, x1 - x0, 0.35, z * 2, (x0 + x1) / 2, y, 0); for (const s of [-1, 1]) { B.box(M.yel, x1 - x0, 1.1, 0.5, (x0 + x1) / 2, y - 0.75, s * (z - 0.4)); B.box(M.yel, x1 - x0, 0.12, 0.9, (x0 + x1) / 2, y - 1.3, s * (z - 0.4)); } for (let x = x0 + 0.4; x <= x1; x += (x1 - x0 - 0.8) / 6) B.box(M.gry, 0.45, 1, z * 2, x, y - 0.7, 0); B.rail(M.yel, y === 42 ? [[x1, -z], [x0, -z], [x0, z], [x1, z]] : [[x1, -z], [x0, -z], [x0, z], [x1, z], [x1, -z]], y + 0.18); }
-  for (let x = -70; x < -14; x += 9.3) for (const z of [-25, 25]) for (const y of [24, 33]) { B.box(M.gry, 0.45, 8, 0.45, x, y + 4.4, z); if ((x | 0) % 2) B.beam(M.gry, [x, y + 0.2, z], [x + 9.3, y + 8.2, z], 0.16, 6); }
+  for (let x = -70; x < -14; x += 9.3) for (const z of [-25, 25]) for (const y of [24, 33]) { if (y === 33 && x > -36) continue; B.box(M.gry, 0.45, 8, 0.45, x, y + 4.4, z); if ((x | 0) % 2 && !(y === 33 && x > -44)) B.beam(M.gry, [x, y + 0.2, z], [x + 9.3, y + 8.2, z], 0.16, 6); }
   // Module, Behälter, Rohre
   const mod = (w, h, d, x, y, z, m) => { B.box(m, w, h, d, x, y + h / 2 + 0.2, z); B.box(M.gry, w + 0.2, 0.25, d + 0.2, x, y + h + 0.3, z); B.box(M.gry, w + 0.2, 0.25, d + 0.2, x, y + 0.3, z); };
   mod(14, 7, 14, -62, 24, -15, WAND[2]); mod(16, 6.5, 15, -44, 24, -15, WAND[0]); mod(18, 7, 13, -60, 24, 15, WAND[1]); mod(12, 6, 12, -40, 24, 16, WAND[2]); mod(15, 7.5, 16, -62, 33, -14, WAND[0]); mod(13, 7, 18, -44, 33, -14, WAND[2]); mod(12, 7, 13, -64, 33, 15, WAND[3]); mod(10, 5, 9, -48, 33, 18, WAND[0]);
@@ -2814,7 +2819,7 @@ const RDECK = helideck(RG, RIG.D, RIG.t, 'READY ALPHA'); RDECK.position.y = RIG.
   // Fackel
   B.truss(M.red, [-71, 40, -24], [-90, 53, -42], 3.2, 2.2, 6, 0.17); B.truss(M.wht, [-90, 53, -42], [-107, 64.6, -58], 2.2, 1.4, 6, 0.15); B.beam(M.sil, [-70, 40.6, -23], [-107, 66.5, -58], 0.3, 8);
   // Wohnblock unter dem Helideck: Fenster in Reihen, Treppen, Schild
-  B.box(WAND[0], 17, 13.5, 32, -22, 31.1, 0); for (const y of [27.6, 31, 34.4]) { for (let z = -13.5; z <= 13.6; z += 3) B.box(FENS, 0.12, 1.1, 1.5, -13.46, y, z); for (let x = -28; x <= -15; x += 3) for (const z of [-16.03, 16.03]) B.box(FENS, 1.5, 1.1, 0.12, x, y, z); } B.box(M.yel, 17.3, 0.35, 32.3, -22, 37.9, 0); B.rail(M.yel, [[-13.6, -16], [-30.5, -16], [-30.5, 16], [-13.6, 16]], 38, 0.95);
+  B.box(WAND[0], 17, 13.5, 32, -22, 31.1, 0); for (const y of [27.6, 31, 34.4]) { for (let z = -13.5; z <= 13.6; z += 3) B.box(FENS, 0.12, 1.1, 1.5, -13.46, y, z); for (let x = -28; x <= -15; x += 3) for (const z of [-16.03, 16.03]) B.box(FENS, 1.5, 1.1, 0.12, x, y, z); } B.box(M.con, 17.3, 0.35, 32.3, -22, 37.9, 0); for (const [x, z, w, d] of [[-13.5, 0, 0.35, 32.4], [-30.5, 0, 0.35, 32.4], [-22, 16.1, 17.4, 0.35], [-22, -16.1, 17.4, 0.35]]) B.box(M.yel, w, 0.42, d, x, 37.9, z); for (const [x, z] of [[-26, -11], [-26, 9], [-20, -11]]) { B.box(M.gry, 2.6, 1.3, 2.2, x, 38.7, z); B.cyl(M.dkg, 0.7, 0.7, 0.2, x, 39.4, z, 16); } B.rail(M.yel, [[-13.6, -16], [-30.5, -16], [-30.5, 16], [-13.6, 16]], 38, 0.95);
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const y = 33.2 + (i - 1) * 3.2, z = s * 17.2, d = i % 2 ? -1 : 1; B.beam(M.yel, [-22 - d * 4, y - 1.6, z], [-22 + d * 4, y + 1.6, z], 0.09, 5); B.box(GRAT, 8.4, 0.12, 0.9, -22, y, z, [0, 0, d * 0.38]); B.beam(M.yel, [-22 - d * 4, y - 0.6, z + s * 0.45], [-22 + d * 4, y + 2.6, z + s * 0.45], 0.035, 5); }
   // Tragwerk des Helidecks: Kopfbänder vom Wohnblock, Ring- und Radialträger
   const ry = RIG.y - 0.7; for (const r of [6, 10]) for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, b = (i + 1) / 24 * TAU; B.beam(M.wht, [Math.cos(a) * r, ry - 0.5, Math.sin(a) * r], [Math.cos(b) * r, ry - 0.5, Math.sin(b) * r], 0.17, 6); } for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; B.beam(M.wht, [0, ry - 0.5, 0], [Math.cos(a) * 10.4, ry - 0.3, Math.sin(a) * 10.4], 0.14, 6); }
@@ -2827,7 +2832,7 @@ const RDECK = helideck(RG, RIG.D, RIG.t, 'READY ALPHA'); RDECK.position.y = RIG.
   B.end(RG);
   // Namensschild
   const k = canvasTex(1024, 160); k.g.fillStyle = '#10335c'; k.g.fillRect(0, 0, 1024, 160); k.g.fillStyle = '#fff'; k.g.font = '800 112px "Barlow Condensed", Arial, sans-serif'; k.g.textAlign = 'center'; k.g.textBaseline = 'middle'; k.g.fillText('READY ALPHA', 512, 86); k.t.needsUpdate = true; for (const s of [-1, 1]) mesh(new T.PlaneGeometry(13, 2), new T.MeshStandardMaterial({ map: k.t, roughness: 0.6 }), RG, [-22, 36.6, s * 16.12], [0, s > 0 ? 0 : PI, 0]).raycast = () => {};
-  const L = []; for (let x = -70; x <= -16; x += 9) for (const z of [-25.5, 25.5]) for (const y of [31, 40.4]) L.push([x, y, z, '#ffdca0']); for (let y = 52; y < 98; y += 7.5) for (const [a, b] of [[-1, -1], [1, 1]]) { const w = lerp(5, 1.7, (y - 50) / 47); L.push([-56 + a * w, y, b * w, '#fff0cf']); } for (let x = -36; x > -68; x -= 7) L.push([x, 53.5 + (-36 - x) * 0.2, 23, '#fff0cf']); lampen(RG, L, 2.4);
+  const L = []; for (let x = -70; x <= -16; x += 9) for (const z of [-25.5, 25.5]) for (const y of [31, 40.4]) if (y < 32 || x < -36) L.push([x, y, z, '#ffdca0']); for (let y = 52; y < 98; y += 7.5) for (const [a, b] of [[-1, -1], [1, 1]]) { const w = lerp(5, 1.7, (y - 50) / 47); L.push([-56 + a * w, y, b * w, '#fff0cf']); } for (let x = -36; x > -68; x -= 7) L.push([x, 53.5 + (-36 - x) * 0.2, 23, '#fff0cf']); lampen(RG, L, 2.4);
   lampen(RG, [[-56, 100.4, 0, '#ff2a1c'], [-69, 61.4, 24.5, '#ff2a1c'], [-32.5, 62.4, -4, '#ff2a1c'], [-107, 67, -58, '#ff2a1c'], [-56, 86, 2.8, '#ff2a1c'], [-40, 59.4, -16, '#ff2a1c']], 3.2);
 })();
 /* Fackelflamme: weiche, ausgefranste Zungen, dem Wind nach geneigt */
@@ -2836,7 +2841,7 @@ const FLAMM = (() => { const g = group(RG, [-107.4, 66.8, -58.4]), U = { uT: { v
 const SOCK = (() => { const p = group(RG, [-19, 38, 13.6]); mesh(new T.CylinderGeometry(0.05, 0.07, 6.6, 10), MATS.wht, p, [0, 3.3, 0]); const dr = group(p, [0, 6.5, 0]), s = group(dr); for (let i = 0; i < 5; i++) { const m = mesh(new T.CylinderGeometry(0.42 - i * 0.05, 0.37 - i * 0.05, 0.62, 18, 1, true), mStd(i % 2 ? '#f4f5f4' : '#e8571b', { side: T.DoubleSide, roughness: 0.9 }), s, [0.31 + i * 0.61, 0, 0], [0, 0, PI / 2]); m.castShadow = true; } mesh(new T.TorusGeometry(0.43, 0.025, 8, 24), MATS.gry, s, [0, 0, 0], [0, PI / 2, 0]); return { step(t) { const a = (S.wdir + 180) * DEG; dr.rotation.y = -Math.atan2(-Math.cos(a), Math.sin(a)) + 0.07 * Math.sin(t * 1.3); s.rotation.z = -(1 - clamp(S.ws / 16, 0, 1)) * 1.35 + 0.05 * Math.sin(t * 3.1); } }; })();
 /* Leute am Deck: Helideckleiter und zwei Helfer an der Treppe, vier Passagiere */
 const HLO = [['#d8d13a', -10.6, -9.6, 0.7], ['#2f6fb0', -11.8, -10.4, 0.5]].map(([c, x, z, a]) => { const m = mensch({ suit: c, helm: '#e8eaec', vest: '#e9641b', visor: false }); m.position.set(x, x < -11 ? 38.8 : 39.35, z); m.rotation.y = a; RG.add(m); return m; });
-const PAX = [0, 1, 2, 3].map(i => { const m = mensch({ suit: '#33475c', helm: '#cfd4d8', vest: '#f0c419', visor: false }); m.position.set(4.6 + i * 0.3, RIG.y, 4.2 + i * 1.05); m.rotation.y = 2.2 + 0.2 * i; RG.add(m); return m; });
+const PAX = [0, 1, 2, 3].map(i => { const m = mensch({ suit: '#33475c', helm: '#cfd4d8', vest: '#f0c419', visor: false }); m.position.set(7.7 + 0.25 * (i % 2), RIG.y, -1.2 + i * 1.1); m.rotation.y = PI + 0.25 * (i - 1.5); RG.add(m); return m; });
 /* ---- 26-schiff.js ---- */
 // Versorgungsschiff «Ready Star» (90 m, erfunden): Rumpf aus Spanten, Brücke, Helideck über dem Bug, freies Arbeitsdeck hinten mit Windenfläche.
 // Bug nach +x, y = 0 Wasserlinie. Dazu das Windrad mit Windenplattform auf der Gondel und weitere Räder im Hintergrund.
@@ -2861,7 +2866,7 @@ const SHX = 35;                                              // Mitte des Helide
   // Tragwerk unter dem Helideck
   for (const s of [-1, 1]) { B.beam(M.wht, [27, 11.2, s * 5], [SHX - 5, SHIPD.y - 0.7, s * 5], 0.3, 8); B.beam(M.wht, [36, 11.2, s * 4], [SHX + 3.5, SHIPD.y - 0.7, s * 4], 0.3, 8); B.beam(M.wht, [27, 11.2, s * 5], [SHX + 3.5, SHIPD.y - 0.7, s * 4], 0.16, 7); B.beam(M.wht, [24, SHIPD.y - 0.9, s * 5], [SHX + 6, SHIPD.y - 0.9, s * 5], 0.22, 8); B.beam(M.wht, [26, SHIPD.y - 4, s * 7], [26, 11, s * 7], 0.16, 7); } for (const x of [-5, 0, 5]) B.beam(M.wht, [SHX + x, SHIPD.y - 0.8, -7], [SHX + x, SHIPD.y - 0.8, 7], 0.2, 7);
   B.rail(M.wht, [[9, -8.6], [9, 8.6]], 11.2, 1.1); B.rail(M.wht, [[12.6, -9.4], [24.4, -9.4]], 20.1, 1); B.rail(M.wht, [[12.6, 9.4], [24.4, 9.4]], 20.1, 1);
-  for (const [x, z] of [[2.1, 1.6]]) B.beam(M.yel, [AFT.x + x * 0.9 + 1.2, AFT.y - 0.6, z * 1.9], [AFT.x + x * 0.9 + 1.2, AFT.y + 0.75, z * 1.9], 0.06, 8);
+  { const c = Math.cos(30 * DEG), s = 0.5, x = AFT.x + SNAG[0] * c + SNAG[1] * s, z = -SNAG[0] * s + SNAG[1] * c, y = AFT.y - 0.55; B.rail(M.yel, [[x - 1.6, z], [x + 1.6, z]], y, 0.8); B.box(M.gry, 2.6, 0.5, 0.9, x, y + 0.25, z + 0.75); }      // Luke mit Geländer: hier bleibt der Haken hängen
   B.end(SG);
   // Windenfläche: gelbe Fläche 5 m (frei), Kreis 2 D gestrichelt (Manövrierzone)
   const k = canvasTex(1024, 1024), c = k.g, W = 28, q = 1024 / W; c.clearRect(0, 0, 1024, 1024); c.fillStyle = '#efbb1c'; c.beginPath(); c.arc(512, 512, 2.5 * q, 0, TAU); c.fill(); c.strokeStyle = '#efbb1c'; c.lineWidth = 0.25 * q; c.setLineDash([1.2 * q, 0.8 * q]); c.beginPath(); c.arc(512, 512, 13.54 * q, 0, TAU); c.stroke(); c.save(); c.translate(512, 512); c.rotate(-PI / 2); c.font = `800 ${1.15 * q}px "Barlow Condensed", Arial, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#f4f6f5'; c.fillText('WINCH ONLY', 0, -4 * q); c.restore(); k.t.needsUpdate = true;
@@ -2909,6 +2914,18 @@ let inAn = null; function innen(an) { if (inAn === an) return; inAn = an; const 
 const TUER = (() => { const g = HM.byId['sliding-doors'].g; HM.ROOT.updateMatrixWorld(true); let r = null, best = 0; g.children.forEach(c => { const b = new T.Box3().setFromObject(c), z = (b.min.z + b.max.z) / 2; if (z > best) { best = z; r = c; } }); return { r, x0: r ? r.position.x : 0, z0: r ? r.position.z : 0, k: 0 }; })();
 /* Winde: Trommelgehäuse über der Tür, Ausleger, Umlenkrolle bei HOI */
 const WINDE = group(HM.ROOT); (() => { const B = bauer(), M = MATS, [x, y, z] = [HOI.s, HOI.h, HOI.l]; B.add(new T.CapsuleGeometry(0.15, 0.42, 6, 18), M.wht, [x - 0.02, y + 0.17, z], [0, 0, PI / 2]); B.cyl(M.dkg, 0.16, 0.16, 0.05, x + 0.18, y + 0.17, z, 20, [0, 0, PI / 2]); B.box(M.dkg, 0.16, 0.12, 0.16, x, y + 0.02, z); B.beam(M.gry, [x - 0.25, y + 0.2, 0.55], [x - 0.12, y + 0.24, z], 0.05, 10); B.beam(M.gry, [x + 0.35, y + 0.15, 0.6], [x + 0.12, y + 0.24, z], 0.045, 10); B.beam(M.blk, [x - 0.3, y + 0.1, 0.62], [x - 0.1, y + 0.1, z - 0.1], 0.02, 6); B.cyl(M.blk, 0.045, 0.045, 0.1, x, y - 0.05, z, 12); B.end(WINDE); })();
+// Notschwimmer, zusammengefaltet auf den Kufen
+{ const B = bauer(), f = mStd('#c9ccc4', { roughness: 0.8 }); for (const z of [-1.24, 1.24]) for (const x of [-0.55, 1.5]) { B.add(new T.CapsuleGeometry(0.115, 0.95, 6, 14), f, [x, 0.17, z], [0, 0, PI / 2]); for (const d of [-0.35, 0, 0.35]) B.add(new T.TorusGeometry(0.118, 0.014, 6, 18), MATS.blk, [x + d, 0.17, z], [0, PI / 2, 0]); } B.end(HM.ROOT); }
+/* Bildschirme im Brett (wie in helikopter-leistung): aussen Fluglage, in der Mitte Triebwerke und Rotor */
+const SCR = (() => { const pg = HM.byId['instrument-panel'].pg; return [-0.33, 0.055, 0.33].map((z, i) => { mesh(new T.BoxGeometry(0.022, 0.215, 0.268), HM.MAT.panel2, pg, [0.004, 0.022, z]).raycast = () => {}; const k = canvasTex(512, 384), m = mesh(new T.PlaneGeometry(0.235, 0.176), new T.MeshBasicMaterial({ map: k.t, toneMapped: false }), pg, [-0.0085, 0.03, z], [0, -PI / 2, 0]); m.raycast = () => {}; return { k, e: i === 1 }; }); })();
+function drawScr(s) {
+  const x = s.k.g, h = S.h, W = 512, H = 384, one = !S.hand && FL.tFail !== null && S.t >= FL.tFail, F = (n, w) => { x.font = `${w || 700} ${n}px Inter, Arial`; }; x.fillStyle = '#05070a'; x.fillRect(0, 0, W, H); x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (s.e) { const P = clamp((h.P || 0) / 838 * 100, 0, 130), bar = (cx, q, n, bad) => { x.fillStyle = '#1b232c'; x.fillRect(cx - 32, 70, 64, 260); x.fillStyle = bad ? '#ff4a3c' : '#3fe06a'; const L = clamp(q / 170, 0, 1) * 260; x.fillRect(cx - 32, 330 - L, 64, L); x.fillStyle = '#f2f5f8'; F(34); x.fillText(Math.round(q), cx, 36); F(22, 600); x.fillText(n, cx, 358); }; bar(120, one ? 0 : P, 'TQ 1', one); bar(256, one ? P * 2 : P, 'TQ 2', false); bar(396, S.kind === 'park' ? 0 : h.nr, 'NR', h.nr < 96.5); if (one) { x.fillStyle = '#ff4a3c'; F(30); x.fillText('OEI', 120, 200); } }
+  else { const y = 192 + h.pit / DEG * 6; x.save(); x.beginPath(); x.rect(96, 20, 320, 300); x.clip(); x.translate(256, y); x.rotate(-h.rol); x.fillStyle = '#2a78d0'; x.fillRect(-400, -700, 800, 700); x.fillStyle = '#7a4a22'; x.fillRect(-400, 0, 800, 700); x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.moveTo(-400, 0); x.lineTo(400, 0); for (let a = -30; a <= 30; a += 10) if (a) { x.moveTo(-40, a * 6); x.lineTo(40, a * 6); } x.stroke(); x.restore(); x.strokeStyle = '#ffd23c'; x.lineWidth = 7; x.beginPath(); x.moveTo(170, 192); x.lineTo(225, 192); x.lineTo(256, 212); x.lineTo(287, 192); x.lineTo(342, 192); x.stroke();
+    x.fillStyle = '#0c1116'; x.fillRect(0, 20, 88, 300); x.fillRect(424, 20, 88, 300); x.fillStyle = '#f2f5f8'; F(38); x.fillText(S.kind === 'park' ? 0 : Math.max(0, Math.round((h.as || 0) / KTM)), 44, 192); x.fillText(Math.max(0, Math.round((h.h - FL.surf(h.s, h.l, S.t)[0]) / FTM / 5) * 5), 468, 192); F(20, 600); x.fillStyle = '#5fd6ff'; x.fillText('KT', 44, 226); x.fillText('RA FT', 468, 226); x.fillStyle = '#3fe06a'; F(26); x.fillText(Math.round((h.w || 0) / FTM * 6) * 10 + ' ft/min', 256, 350); }
+  s.k.t.needsUpdate = true;
+}
+let scrT = 0;
 const OPER = mensch({ suit: '#28323c', helm: '#eceeef', vest: '#30465c' }); OPER.pose(HALT.knie); HM.ROOT.add(OPER); OPER.position.set(0.62, 0.62, 0.52); OPER.rotation.y = -1.25; OPER.scale.setScalar(0.88);
 /* Seil und Last */
 const SEILM = new T.MeshStandardMaterial({ color: lin('#30353a'), roughness: 0.5, metalness: 0.6 }), LAST = group(scene);
@@ -2929,8 +2946,8 @@ const bodyPt = (a, out) => HM.ROOT.localToWorld((out || V(0, 0, 0)).set(...a));
 function placeHeli(dt) {
   const h = S.h, site = siteOf(), hoist = S.kind === 'wtg' || S.kind === 'vessel'; siteFrame(); toW(h.s, h.l, h.h, HP0); const a = FL.hdg * DEG + h.psi, th = -Math.atan2(-Math.cos(a), Math.sin(a)); KIPP.position.set(HP0.x, HP0.y + 1.5, HP0.z); KIPP.rotation.set(h.rol, th, h.pit, 'YZX');
   innen(S.view === 'pilot'); const still = S.kind === 'park'; rotA += still ? 0 : dt * 21 * h.nr / 100; const col = clamp((h.P || 300) / 900 + 0.2, 0.1, 1), gnd = still || h.ph === 'stop' || h.ph === 'ready' || h.ph === 'sit'; HM.rotor(rotA, { nr: still ? 0 : h.nr, lift: gnd ? 0.15 : 1, coll: gnd ? 0.1 : col, lon: clamp(-h.pit * 1.5, -0.8, 0.8), lat: 0 });
-  HDISC.visible = S.view !== 'pilot' && !still; HM.lights(performance.now() / 1000, true, isDark() || S.night);
-  TUER.k += ((hoist ? 1 : 0) - TUER.k) * (dt ? Math.min(1, dt * 3) : 1); if (TUER.r) { TUER.r.position.x = TUER.x0 - 1.22 * TUER.k; TUER.r.position.z = TUER.z0 + 0.1 * Math.min(1, TUER.k * 5); } WINDE.visible = hoist || S.kind === 'ship'; OPER.visible = hoist && S.view !== 'hoist'; HG.updateMatrixWorld(true);
+  HDISC.visible = S.view !== 'pilot' && !still; HM.lights(performance.now() / 1000, true, S.night);
+  TUER.k += ((hoist ? 1 : 0) - TUER.k) * (dt ? Math.min(1, dt * 3) : 1); if (TUER.r) { TUER.r.position.x = TUER.x0 - 1.22 * TUER.k; TUER.r.position.z = TUER.z0 + 0.1 * Math.min(1, TUER.k * 5); } WINDE.visible = hoist || S.kind === 'ship'; OPER.visible = hoist && S.view !== 'hoist'; if (S.view === 'pilot' && performance.now() - scrT > 80) { scrT = performance.now(); SCR.forEach(drawScr); } HG.updateMatrixWorld(true);
   /* Last */
   const b = h.b || '', on = hoist && b !== '', K = b.replace(/[+\-!]/g, ''), line = b.includes('+') || K === 'weight', cut = b.includes('-'); LAST.visible = on; const A = bodyPt([HOI.s, HOI.h - 0.05, HOI.l], KP); toW(h.bs, h.bl, h.bh, LP);
   if (!on) { KABEL.hide(); ERDE.hide(); HL.forEach(x => x.hide()); FUNKE.visible = false; TECH.visible = true; return; }
@@ -2976,27 +2993,28 @@ const flaech = (c, a) => new T.MeshBasicMaterial({ color: new T.Color(c), transp
   for (const k in SECT) { const g = SECT[k], m = tubes(3.4); m.renderOrder = 4; tubeGeo(g.userData.L, m.geometry); g.add(m); }
 })();
 /* ---------- Strömung: Stromlinien mit dem Wind. Hinter dem Bohrturm werden sie unruhig (orange), das Abgas zieht als warme Fahne ---------- */
-const FLOW = flowTubes(3.2, 0.9); FLOW.renderOrder = 5; scene.add(FLOW); let flowKey = '';
+const FLOW = flowTubes(4.6, 0.9); FLOW.renderOrder = 5; scene.add(FLOW); let flowKey = '';
 function flowSync() {
   const k = S.flow + '|' + S.ws + '|' + S.wdir; if (k === flowKey) return; flowKey = k; FLOW.visible = !!S.flow; if (!S.flow) return; const a = (S.wdir + 180) * DEG, dx = Math.sin(a), dz = -Math.cos(a), R = rnd(31), L = [], c0 = new T.Color('#5aa7ff'), c1 = new T.Color('#ff6a00');
   const line = (P, c, al, al1) => { let tot = 0; for (let i = 1; i < P.length; i++) tot += P[i].distanceTo(P[i - 1]); L.push({ p: P, c, a: al, a1: al1, dash: tot / 26 }); };
   if (S.flow === 'wake') for (let j = 0; j < 40; j++) {
-    const o = (j % 10 - 4.5) * 7.5 + (R() - 0.5) * 3, y0 = [43.5, 48, 55, 66][Math.floor(j / 10)] + R() * 2, P = [], f = R() * 9; let tm = 0; for (let u = -110; u <= 90; u += 4) { const cx = -14, cz = 0, x = cx + dx * u - dz * o, z = cz + dz * u + dx * o; // Nachlauf: hinter Bohrturm und Modulen
+    const o = (j % 10 - 4.5) * 7.5 + (R() - 0.5) * 3, y0 = [43.5, 48, 55, 66][Math.floor(j / 10)] + R() * 2, P = [], f = R() * 9; let tm = 0; for (let u = -110; u <= 46; u += 4) { const cx = -14, cz = 0, x = cx + dx * u - dz * o, z = cz + dz * u + dx * o; // Nachlauf: hinter Bohrturm und Modulen
       const wx = x + 53, wz = z, dn = wx * dx + wz * dz, ac = Math.abs(-wx * dz + wz * dx), w = dn > 0 ? Math.exp(-Math.pow(ac / (13 + dn * 0.12), 2)) * Math.exp(-dn / 130) * sstep(0, 14, dn) : 0; tm = Math.max(tm, w); const q = w * clamp(S.ws / 25, 0.2, 1.6); const lift = 7 * Math.exp(-Math.pow((dn + 6) / 15, 2)) * Math.exp(-Math.pow(ac / 24, 2)) * (y0 < 52 ? 1 : 0.5); P.push(V(x - dz * 4.5 * q * Math.sin(u * 0.17 + f), y0 + lift + 5 * q * Math.sin(u * 0.23 + f * 2) - 4 * w, z + dx * 4.5 * q * Math.sin(u * 0.17 + f))); }
-    line(P, c0.clone().lerp(c1, sstep(0.12, 0.6, tm)), 0.75, 0.35); }
+    line(P, c0.clone().lerp(c1, sstep(0.12, 0.6, tm)), 0.95, 0.4); }
   else for (const z0 of [-20, -16, -12]) for (let j = 0; j < 8; j++) { const P = [], f = R() * 9, o = (R() - 0.5), y1 = (R() - 0.5), v = Math.max(3, S.ws * KTM), rise = 34 / v; for (let u = 0; u <= 130; u += 4) { const e = 1 - Math.exp(-u / 14), w = 1 + u * 0.13; P.push(V(-40 + dx * u - dz * o * w * 1.6, 58.8 + rise * e * 1.6 + y1 * w - 16 * sstep(12, 60, u) * clamp(S.ws / 18, 0.2, 1) + 0.03 * w * 8 * Math.sin(u * 0.2 + f), z0 + dz * u + dx * o * w * 1.6)); } line(P, '#ff5a1f', 0.95, 0.03); }
   tubeGeo(L, FLOW.geometry); FLOW.material.uniforms.uSp.value = 0.25 + S.ws / 30;
 }
 /* ---------- Flugwege ---------- */
 const WEG = tubes(4.4), HILF = tubes(2.4); for (const m of [WEG, HILF]) { m.renderOrder = 6; scene.add(m); }
-const wegP = (R, t0, t1) => { const a = clamp(Math.round(t0 / R.dt), 0, R.n - 1), b = clamp(Math.round(t1 / R.dt), 0, R.n - 1), P = [], st = Math.max(1, Math.floor((b - a) / 220)); for (let i = a; i <= b; i += st) { const p = toW(R.s[i], R.l[i], R.h[i] + 1.2); if (!P.length || p.distanceTo(P[P.length - 1]) > 0.4) P.push(p); } if (P.length < 2) P.push((P[0] || V(0, 0, 0)).clone().add(V(0.02, 0, 0))); return P; };
+const wegP = (R, t0, t1) => { const a = clamp(Math.round(t0 / R.dt), 0, R.n - 1), b = clamp(Math.round(t1 / R.dt), 0, R.n - 1), P = [], st = Math.max(1, Math.floor((b - a) / (S.kind === 'ara' ? 1400 : 220))); for (let i = a; i <= b; i += st) { const p = toW(R.s[i], R.l[i], R.h[i] + 1.2); if (!P.length || p.distanceTo(P[P.length - 1]) > 0.4) P.push(p); } if (S.kind === 'ara' && P.length > 2) return P.filter((p, i) => i % 6 === 0 || p.distanceTo(SO) < 250 || i === P.length - 1); if (P.length < 2) P.push((P[0] || V(0, 0, 0)).clone().add(V(0.02, 0, 0))); return P; };
+const pathOn = () => S.path && !S.ask;      // in der Übung verrät der Weg die Antwort nicht
 let wegKey = '', EDGEP = null;
 function wegSync() {
-  const k = FL_KEY + S.path + isDark() + SO.x + SO.z + (S.risk ? 1 : 0); if (k === wegKey || S.hand) { WEG.visible = HILF.visible = S.path && !S.hand; return; } wegKey = k; const L = [], H = [], R = FL; EDGEP = null; WEG.visible = HILF.visible = S.path;
+  const k = FL_KEY + pathOn() + isDark() + SO.x + SO.z + (S.risk ? 1 : 0); if (k === wegKey || S.hand) { WEG.visible = HILF.visible = pathOn() && !S.hand; return; } wegKey = k; const L = [], H = [], R = FL; EDGEP = null; WEG.visible = HILF.visible = pathOn();
   if (['ldg', 'dep', 'ara', 'ship'].includes(S.kind) && !(S.kind === 'ship' && S.react === 'dep')) {
     const tC = R.tC, tF = R.tFail || R.tRed, seg = (a, b, c) => { if (b > a) L.push({ p: wegP(R, a, b), c }); };
     if (S.kind === 'dep') { const C = S.risk ? classPoints(flOpt()) : null, e = R.tFail === null ? R.last : R.tFail; if (C && R.tFail === null) { seg(0, C.tB, K.fall); seg(C.tB, C.tD, K.red); seg(C.tD, e, K.ok); } else seg(0, e, K.fall); if (R.tFail !== null) seg(e, R.last, K.red); if (R.tRP !== null) { const h = stateAt(R, R.tRP); H.push({ p: [toW(h.s, h.l, 0.2), toW(h.s, h.l, h.h + 1.2)], c: K.vio, dash: 8 }); } }
-    else { const e = tF || R.last; if (tC !== null && tC < e) { seg(0, tC, K.fall); seg(tC, e, K.ok); } else seg(0, e, K.fall); if (tF) seg(e, R.last, R.tFail !== null ? K.red : K.amb); }
+    else { const e = tF || R.last; if (tC !== null && tC < e) { seg(0, tC, K.fall); seg(tC, e, K.ok); } else seg(0, e, K.fall); if (tF) seg(e, R.last, R.tFail !== null ? K.red : K.amb); if (S.kind === 'ara') { for (const [r, c] of [[0.75, K.vio], [1.5, '#5a6b80']]) H.push({ p: [...Array(73)].map((_, i) => V(SO.x + r * NMM * Math.cos(i * 5 * DEG), 2, SO.z + r * NMM * Math.sin(i * 5 * DEG))), c, dash: 60 }); } }
   }
   tubeGeo(L.length ? L : [{ p: [V(0, -50, 0), V(0.1, -50, 0)], c: K.ok }], WEG.geometry); tubeGeo(H.length ? H : [{ p: [V(0, -50, 0), V(0.1, -50, 0)], c: K.ok }], HILF.geometry);
 }
@@ -3004,20 +3022,22 @@ function wegSync() {
 const TOR = group(scene); { const m = new T.MeshBasicMaterial({ color: new T.Color(K.vio), transparent: true, opacity: 0.95, toneMapped: false, fog: false }); mesh(new T.TorusGeometry(1.5, 0.12, 10, 48), m, TOR); TOR.children[0].raycast = () => {}; }
 function zeichenStep(t) {
   for (const k in SECT) SECT[k].visible = S.sect === k || S.sect === 'all'; flowSync(); wegSync(); FLOW.material.uniforms.uT.value = t;
-  const tk = S.path && !S.hand && (S.kind === 'ldg' || S.kind === 'ship') ? FL.tC : S.path && S.kind === 'dep' ? FL.tRP : null; TOR.visible = tk !== null && tk !== undefined; if (TOR.visible) { const h = stateAt(FL, tk); toW(h.s, h.l, h.h + 1.2, TOR.position); TOR.quaternion.copy(camera.quaternion); }
+  const tk = pathOn() && !S.hand && (S.kind === 'ldg' || S.kind === 'ship') ? FL.tC : pathOn() && S.kind === 'dep' ? FL.tRP : null; TOR.visible = tk !== null && tk !== undefined; if (TOR.visible) { const h = stateAt(FL, tk); toW(h.s, h.l, h.h + 1.2, TOR.position); TOR.quaternion.copy(camera.quaternion); }
   const red = S.red || (FL.tRed !== undefined && S.t >= FL.tRed), bl = red && (t * 2) % 1 < 0.5; for (const d of [RDECK, SDECK]) d.userData.st.forEach(s => { s.visible = bl && (d === RDECK || S.kind === 'ship'); }); HLIGHT.visible = !(S.kind === 'wtg' && S.lightOff);
 }
 
 /* ---------- Beschriftungen ---------- */
 const at = (x, y, z) => () => V(x, y, z), isRig = () => siteOf() === 'rig', near = d => camera.position.distanceTo(HP0) < d;
-label('Yellow circle', 'inner diameter 0.5 D', '#f0bd1a', at(4.2, RIG.y, -4.0), () => isRig() && near(120), 3); label('White H', 'crossbar on the centre line of the free sector', '#ffffff', at(0, RIG.y, 0), () => isRig() && near(120), 4);
+label('Yellow circle', 'inner diameter 0.5 D', '#f0bd1a', at(4.2, RIG.y, -4.0), () => isRig() && near(120), 3); label('White H', 'crossbar points to the free sector', '#ffffff', at(0, RIG.y, 0), () => isRig() && near(120), 4);
 label('D-value', 'largest helicopter: 21 m', '#17a35a', at(9.4, RIG.y, 3.6), () => isRig() && near(140), 3); label('Mass limit', '12.6 tonnes', '#17a35a', at(5.0, RIG.y, 6.2), () => isRig() && near(140), 3); label('Chevron', 'origin of the free sector', '#20262c', at(-9.9, RIG.y, 0), () => isRig() && near(120), 4); label('Safety net', '1.5 m, not above deck level', '#8796ab', at(8.6, RIG.y, -8.8), () => isRig() && near(120), 5);
 label('Obstacle-free sector', '210°', K.ok, at(26, RIG.y + 0.4, 0), () => isRig() && SECT.ofs.visible, 1); label('Up to 0.62 D', 'obstacles up to 25 cm', K.los, () => SECT.los.userData.P[0].clone().add(V(0, RIG.y, 0)), () => isRig() && SECT.los.visible, 1); label('Up to 0.83 D', 'slope 1 : 2', K.los, () => SECT.los.userData.P[1].clone().add(V(0, RIG.y, 0)), () => isRig() && SECT.los.visible, 1); label('Falling gradient', '5 down : 1 out, over 180°', K.fall, at(15, RIG.y - 13, 0), () => isRig() && SECT.fall.visible, 1);
 label('Derrick', 'makes turbulence', '#8796ab', at(-56, 99, 0), () => isRig(), 5); label('Turbine exhaust', 'hot gas', '#ff5a1f', at(-40, 59.5, -16), () => isRig(), 5); label('Windsock', '', '#e8571b', at(-19, 45.5, 13.6), () => isRig(), 5); label('Status light', 'red flashing: do not land', '#ff2a1c', () => V(-9.4, RIG.y + 0.4, 5.4), () => isRig() && (S.red || FL.tRed !== undefined), 1);
 label('Committal point', '', K.vio, () => TOR.position.clone().add(V(0, 1.6, 0)), () => TOR.visible && (S.kind === 'ldg' || S.kind === 'ship'), 1); label('Rotation point', '', K.vio, () => TOR.position.clone().add(V(0, 1.6, 0)), () => TOR.visible && S.kind === 'dep', 1); label('Engine failure', '', K.red, () => { const h = stateAt(FL, FL.tFail); return toW(h.s, h.l, h.h + 3); }, () => !S.hand && FL.tFail !== null && S.t >= FL.tFail && S.path && !(S.kind === 'wtg'), 1);
 label('Hoist', 'cable up to 90 m', '#8796ab', () => hoistP().add(V(0, 0.4, 0)), () => (S.kind === 'wtg' || S.kind === 'vessel') && near(45), 4); label('Hoist operator', '', '#8796ab', () => bodyPt([0.6, 1.7, 0.6]), () => (S.kind === 'wtg' || S.kind === 'vessel') && near(30) && S.view !== 'hoist', 5); label('Winchman', '', '#e4531d', () => LP.clone().add(V(0, 2.1, 0)), () => LAST.visible && MANN.visible, 2); label('Hi-line', 'held by the deck crew', '#ff7a1a', () => HL[0].m.position.clone(), () => LAST.visible && HL[0].m.visible, 1); label('Discharge line', 'touches first', '#e8b81a', () => LP.clone().add(V(0, -0.8, 0)), () => LAST.visible && ERDE.m.visible, 2); label('Bare hook', '', '#8796ab', () => LP.clone().add(V(0, 0.5, 0)), () => LAST.visible && HAKEN.visible && !SACK.visible, 3);
 label('Hoist platform', '', '#f0bd1a', () => twTop.clone().add(V(0, 0.2, 0)), () => S.kind === 'wtg' && near(90), 3); label('Status light', 'steady green: ready', '#25c25f', () => WT0.n.localToWorld(V(3.4, 4.2, 1.8)), () => S.kind === 'wtg' && HLIGHT.visible && near(120), 3); label('Locked blade', '', '#8796ab', () => WT0.n.localToWorld(V(13, 22, 11)), () => S.kind === 'wtg' && near(110), 5); label('Winching area', 'clear circle 5 m', '#f0bd1a', () => SG.localToWorld(V(AFT.x - 1.6, 6.2, -1.6)), () => S.kind === 'vessel' && near(90), 3);
-label('Survival suits', '', '#e4531d', at(5, RIG.y + 2.1, 5.8), () => S.kind === 'park' && S.suit && PAX[0].visible, 2); label('Life jackets', '', '#f0c419', at(5, RIG.y + 2.1, 5.8), () => S.kind === 'park' && !S.suit && PAX[0].visible, 2); label('Emergency floats', 'on the skids', '#8796ab', () => bodyPt([1.6, 0.1, 1.3]), () => S.kind === 'park' && PAX[0].visible, 4);
+const map = () => S.kind === 'ara' && S.view === 'top';
+label('Platform', '', '#f0bd1a', at(-20, 60, 0), () => S.kind === 'ara' && HP0.distanceTo(SO) > 400, 1); label('H145', '', K.red, () => HP0.clone().add(V(0, 4, 0)), map, 1); label('0.75 NM', 'latest decision', K.vio, () => toW(-0.75 * NMM * 0.72, -FL.side * 0.75 * NMM * 0.69, 0), map, 1); label('1.5 NM', 'turn to the side', '#5a6b80', () => toW(-1.5 * NMM * 0.8, -FL.side * 1.5 * NMM * 0.6, 0), map, 2);
+label('Survival suits', '', '#e4531d', at(7.8, RIG.y + 2.1, 0.5), () => S.kind === 'park' && S.suit && PAX[0].visible, 2); label('Life jackets', '', '#f0c419', at(7.8, RIG.y + 2.1, 0.5), () => S.kind === 'park' && !S.suit && PAX[0].visible, 2); label('Emergency floats', 'on the skids', '#8796ab', () => bodyPt([1.6, 0.1, 1.3]), () => S.kind === 'park' && PAX[0].visible, 4);
 /* ---- 50-diagramme.js ---- */
 // Diagramme (Leinwand): Flugweg von der Seite, Bewegung des Decks, Radaranflug, Wind am Deck, Abstand zur Deckkante, Pendeln der Last, Schwebeleistung.
 // Alle aus 05-rechnen.js, mit dem laufenden Flug als Punkt. Zeigen mit Maus oder Finger: Werte an dieser Stelle.
@@ -3043,7 +3063,7 @@ const wNow = () => S.ws * KTM * Math.abs(Math.cos(angD(S.wdir, FL.hdg || 180) * 
 const CHARTS = {
   path(c) {
     const q = CB(), R = FL, dep = S.kind === 'dep', y0 = R.y0, ship = S.kind === 'ship', D = R.dR, X = dep ? [-20, 80, 20] : [-120, 40, 40], hi = dep ? 24 : 30, k = chartBase(c, X, [-y0 / FTM - 8, hi / FTM, ship ? 20 : 50], dep ? 'Distance from the deck centre, m' : 'Distance along the approach, m', 'Height above the deck, ft');
-    flaeche(k, [[X[0], -y0 / FTM - 8], [X[1], -y0 / FTM - 8], [X[1], -y0 / FTM], [X[0], -y0 / FTM]], q.a, 0.3); flaeche(k, [[-D, 0], [D, 0], [D, -8], [-D, -8]], q.g, 0.9); if (dep) { lineP(k, [[D - 2.2, 15], [D + 6, 15]], q.r, 2.4); txt(k, '15 ft over the edge', D + 7, 15, 'left'); lineP(k, [[D, -y0 / FTM + 35], [X[1], -y0 / FTM + 35]], q.r, 1.8, [5, 4]); txt(k, '35 ft above the sea', X[1], -y0 / FTM + 35, 'right', [0, 11]); }
+    flaeche(k, [[X[0], -y0 / FTM - 8], [X[1], -y0 / FTM - 8], [X[1], -y0 / FTM], [X[0], -y0 / FTM]], q.a, 0.3); flaeche(k, [[-D, 0], [D, 0], [D, -8], [-D, -8]], q.g, 0.9); if (dep) { lineP(k, [[D - 2.2, 15], [X[1], 15]], q.r, 1.8, [5, 4]); txt(k, '15 ft over the edge', X[1], 15, 'right', [0, 11]); lineP(k, [[D, -y0 / FTM + 35], [X[1], -y0 / FTM + 35]], q.r, 1.8, [5, 4]); txt(k, '35 ft above the sea', X[1], -y0 / FTM + 35, 'right', [0, 11]); }
     const P = (r, n) => { const o = []; for (let i = 0; i < (n || r.n); i += 4) o.push([r.s[i], r.h[i] / FTM]); return o; }; if (dep && R.o.react !== 'norm') lineP(k, P(flight(flOpt({ react: 'norm' }))), TH.muted, 1.6, [4, 4]); lineP(k, P(R), R.tFail !== null ? q.o : q.a, 2.6); if (R.tFail !== null) { const h = stateAt(R, R.tFail); dot(k, h.s, h.h / FTM, q.r, 5); txt(k, 'Engine failure', h.s, h.h / FTM, dep ? 'right' : 'left', [dep ? -8 : 8, -10]); }
     const tk = dep ? R.tRP : R.tC; if (tk !== null) { const h = stateAt(R, tk); dot(k, h.s, h.h / FTM, q.v, 5); if (R.tFail === null) txt(k, dep ? 'Rotation point' : 'Committal point', h.s, h.h / FTM, 'left', [8, -10]); } dot(k, S.h.s, S.h.h / FTM, TH.ink, 5);
   },
@@ -3062,15 +3082,15 @@ const CHARTS = {
     const q = CB(), k = chartBase(c, [0, 360, 90], [0, 10, 2], 'Wind direction, °', 'Warmer than outside, °C'), P = [...Array(73)].map((_, i) => [i * 5, dTemp(i * 5, S.ws)]); flaeche(k, [[0, 2], [360, 2], [360, 10], [0, 10]], q.r, 0.15); lineP(k, [[0, 2], [360, 2]], q.r, 2); txt(k, '2 °C', 4, 2, 'left', [0, -9]); lineP(k, P, q.o, 2.8); dot(k, S.wdir, dTemp(S.wdir, S.ws), TH.ink, 5.5); lese(k, c, v => [d3(v), '+' + dTemp(v, S.ws).toFixed(1) + ' °C', fmt(hogeM(atmo(S.pa, S.oat + dTemp(v, S.ws)), 'o30', wNow())) + ' kg OEI hover']);
   },
   edge(c) {
-    const q = CB(), k = chartBase(c, [2700, 3800, 200], [0, 40, 10], 'Mass, kg', 'Over the deck edge, ft'); flaeche(k, [[2700, 0], [3800, 0], [3800, 15], [2700, 15]], q.r, 0.15); lineP(k, [[2700, 15], [3800, 15]], q.r, 2); txt(k, 'Minimum 15 ft', 2720, 15, 'left', [0, 10]);
-    [[3, q.o], [6, q.a], [9, q.g]].forEach(([r, f]) => { const P = [2700, 2900, 3100, 3300, 3500, 3700, 3800].map(m => [m, clamp(edgeFt(m, r), 0, 40)]); lineP(k, P, f, r === S.rph ? 3.2 : 1.7); txt(k, 'RP ' + Math.round(r / FTM) + ' ft', 2900, P[1][1], 'left', [0, -9]); }); dot(k, S.mass, clamp(edgeFt(S.mass, S.rph), 0, 40), TH.ink, 5.5);
+    const q = CB(), k = chartBase(c, [2700, 3800, 200], [0, 40, 10], 'Mass, kg', 'Over the deck edge, ft'); flaeche(k, [[2700, 0], [3800, 0], [3800, 15], [2700, 15]], q.r, 0.15); lineP(k, [[2700, 15], [3800, 15]], q.r, 2); txt(k, 'Minimum 15 ft', 2720, 0, 'left', [0, -10]);
+    [[3, q.o], [6, q.a], [9, q.g]].forEach(([r, f]) => { const P = [2700, 2900, 3100, 3300, 3500, 3700, 3800].map(m => [m, clamp(edgeFt(m, r), 0, 40)]); lineP(k, P, f, r === S.rph ? 3.2 : 1.7); txt(k, 'RP ' + Math.round(r / FTM) + ' ft', 2900, P[1][1], 'left', [0, r === 3 ? 11 : -9]); }); dot(k, S.mass, clamp(edgeFt(S.mass, S.rph), 0, 40), TH.ink, 5.5);
   },
   swing(c) {
     const q = CB(), R = FL, a = (R.ev.settle || 10), b = R.last - 4, k = chartBase(c, [Math.floor(a), Math.ceil(b), 10], [0, 2.5, 0.5], 'Time, s', 'Swing from the vertical, m'), f = r => { const o = []; for (let i = Math.round(a / r.dt); i < r.n; i += 5) if (r.BT[i] && r.BT[i] !== 'weight' && r.PH[i] !== 'away' && r.PH[i] !== 'touch' && !r.BT[i].includes('-')) o.push([r.T[i], Math.min(2.5, r.sw[i])]); return o; }; if (S.kind !== 'vessel') return;
     const H = f(flight(flOpt({ react: 'hi' }))), F = f(flight(flOpt({ react: 'free' }))); lineP(k, F, q.o, S.react === 'free' ? 2.8 : 1.6); lineP(k, H, q.g, S.react === 'hi' ? 2.8 : 1.6); const m = F.reduce((x, y) => y[1] > x[1] ? y : x, [0, 0]); txt(k, 'Without', m[0], m[1], 'center', [0, -9]); const u = H[Math.floor(H.length * 0.6)] || [0, 0]; txt(k, 'With hi-line', u[0], u[1], 'center', [0, -11]); jetzt(k, S.t); dot(k, S.t, clamp(S.h.sw, 0, 2.5), TH.ink, 5);
   },
   oei(c) {
-    const at = R => atmo(S.pa, S.oat), q = CB(), A = at(), w = S.ws * KTM, k = chartBase(c, [2500, 3800, 200], [350, 900, 100], 'Mass, kg', 'Power, kW'), P = [...Array(14)].map((_, i) => [2500 + i * 100, pHover(A, 2500 + i * 100, w)]), L = r => pLim(A, r); lineP(k, P, q.a, 2.8); txt(k, 'Needed to hover', 3700, pHover(A, 3700, w), 'right', [0, 14]);
+    const at = R => atmo(S.pa, S.oat), q = CB(), A = at(), w = S.ws * KTM, k = chartBase(c, [2500, 3800, 200], [350, 900, 100], 'Mass, kg', 'Power, kW'), P = [...Array(14)].map((_, i) => [2500 + i * 100, pHover(A, 2500 + i * 100, w)]), L = r => pLim(A, r); lineP(k, P, q.a, 2.8); txt(k, 'Needed to hover', 3750, pHover(A, 3100, w), 'right', [0, 0]);
     for (const [r, n, f] of [['aeo', 'Both engines', q.g], ['o30', 'One engine, 30 s', q.o], ['o2', 'One engine, 2 min', q.r]]) { lineP(k, [[2500, L(r)], [3800, L(r)]], f, 2, r === 'aeo' ? [] : [6, 4]); txt(k, n, 2520, L(r), 'left', [0, -9]); } dot(k, S.mass, pHover(A, S.mass, w), TH.ink, 5.5); lese(k, c, v => [fmt(v) + ' kg', fmt(pHover(A, v, w)) + ' kW']);
   },
   ten(c) {
@@ -3098,7 +3118,7 @@ const LESSONS = [
     acts: [['chk:h145', 'H145 · 13.5 m, 3.8 t'], ['chk:aw139', 'AW139 · 16.6 m, 6.8 t'], ['chk:s92', 'S-92 · 20.9 m, 12.6 t'], ['chk:eh101', 'EH101 · 22.8 m, 14.6 t']],
     x: 'D is measured from the <b>front of the main rotor to the back of the tail rotor</b>, not from the fuselage. The mass marking is in tonnes with one decimal, followed by the letter <b>t</b>.',
     q: { q: 'A helideck shows "D 16" and "6.4t". Your helicopter has D = 16.6 m and a mass of 6.0 t. May you land?', a: ['No, the helicopter is too large', 'Yes, the mass is below the limit', 'Yes, with a headwind', 'No, it is too heavy'], c: 0, why: 'Both limits must be met. 16.6 m is more than 16 m, so the clear areas around the deck are too small.' } },
-  { t: 'Circle, H and chevron', s: 'What the paint tells you', labels: ['Yellow circle', 'White H', 'Chevron'], set: { kind: 'ldg', react: 'norm', prof: 'offset', view: 'top', zoom: 0.55, from: ['C', -3] },
+  { t: 'Circle, H and chevron', s: 'What the paint tells you', labels: ['Yellow circle', 'White H', 'Chevron'], set: { kind: 'ldg', react: 'norm', prof: 'offset', view: 'top', zoom: 0.85, from: ['C', 1] },
     b: `<p>The <b>yellow circle</b> is the touchdown and positioning marking. When the <b>pilot's seat is over the yellow line</b>, wheels and rotors have the clearance they need.</p><ul><li>The <b>H</b> is aligned with the free sector: its crossbar points along the centre line.</li><li>The black <b>chevron</b> marks where the free sector begins.</li></ul>`,
     acts: [['view:top', 'From above'], ['view:pilot', 'Pilot'], ['view:deck', 'From the deck']],
     x: 'Touchdown/positioning circle: inner diameter <b>0.5 D</b>, line <b>1 m</b> wide, yellow. On a surface-level heliport the H tells you something else, so read the question for the word <b>helideck</b>.',
@@ -3119,7 +3139,7 @@ const LESSONS = [
     x: 'The gradient starts at the <b>edge of the safety net</b>. A supply ship working under the free sector is a real hazard: it can block the drop-down path.',
     q: { q: 'Why must the space below a helideck be free of obstacles over at least 180°?', a: ['The helicopter may drop below deck level after an engine failure', 'To let the downwash escape', 'So that lifeboats can be launched', 'For better radio reception'], c: 0, why: 'On departure or go-around with one engine, height is exchanged for airspeed below the level of the deck.' } },
   { g: 'Wind, heat and lights' },
-  { t: 'Turbulence behind the derrick', s: 'Wind from the wrong side', labels: ['Derrick'], set: { kind: 'ldg', react: 'norm', prof: 'offset', wdir: 270, ws: 30, flow: 'wake', view: 'over', zoom: 1.7, from: ['C', -8] },
+  { t: 'Turbulence behind the derrick', s: 'Wind from the wrong side', labels: ['Derrick'], set: { kind: 'ldg', react: 'norm', prof: 'offset', wdir: 270, ws: 30, flow: 'wake', view: 'over', zoom: 1.45, from: ['C', -8] },
     b: `<p>With wind from the west the deck lies <b>behind the derrick</b>. The air tumbles. Turbulence over the deck now: <b><span data-v="sig"></span></b>.</p>${CV('wind', 'Turbulence over the deck against wind direction')}<ul><li>Turn the wind and look for the rough range.</li><li>Above the limit the operator restricts or stops landings.</li></ul>`,
     acts: [['wd:270', 'From the west'], ['wd:230', 'From 230°'], ['wd:180', 'From the south'], ['ws:15', '15 kt'], ['ws:30', '30 kt']],
     x: 'The limit in CAP 437 is a standard deviation of the <b>vertical wind</b> of <b>1.75 m/s</b>. In the exam it is enough to know: structures upwind of the deck cause turbulence, and the directory lists wind sectors with restrictions.',
@@ -3135,7 +3155,7 @@ const LESSONS = [
     x: 'The red flashing light is the <b>status light</b>. Reasons are gas on deck, people or a crane in the way. Perimeter lights of a helideck are <b>green</b>. Red lights on masts mark obstacles.',
     q: { q: 'On approach to a helideck a flashing red light comes on at the deck. What does it mean?', a: ['The helideck is unsafe, do not land', 'The deck crew is ready', 'Land as soon as possible', 'The wind is above 30 kt'], c: 0, why: 'The status light warns of a danger on the installation. Break off the approach and clarify.' } },
   { g: 'Landing' },
-  { t: 'Two ways to the deck', s: 'Offset and straight-in profile', labels: ['Committal point'], set: { kind: 'ldg', react: 'norm', prof: 'offset', view: 'top', zoom: 1.25, from: ['C', -14] },
+  { t: 'Two ways to the deck', s: 'Offset and straight-in profile', labels: ['Committal point'], set: { kind: 'ldg', react: 'norm', prof: 'offset', view: 'top', zoom: 1.6, from: ['C', -10] },
     b: `<p>The platform should stay in view of the pilot, and the way out must be free. Two profiles do this:</p><ul><li><b>Offset</b>: fly to a hover <b>beside the deck</b> over the water, look, then move sideways and down.</li><li><b>Straight-in</b>: fly into wind to a point just outside the edge, about <b>10 kt</b> ground speed, and continue to the deck.</li></ul>${CV('path', 'Approach path from the side')}`,
     acts: [['prof:offset', 'Offset'], ['prof:std', 'Straight-in'], ['view:pilot', 'Pilot'], ['view:side', 'Side']],
     x: 'The <b>offset</b> profile keeps the way out open for longest, but needs a hover out of ground effect. Whichever pilot has the better view of the deck should land.',
@@ -3147,12 +3167,12 @@ const LESSONS = [
     q: { q: 'An engine fails after the committal point on approach to a helideck. What do you do?', a: ['Continue and land on the deck', 'Turn away and climb', 'Hover beside the deck on one engine', 'Ditch next to the platform'], c: 0, why: 'After this point the deck is within reach and a flight away is not assured. Ground effect and rotor energy cushion the landing.' } },
   { t: 'Radar approach in bad weather', s: 'ARA down to 200 ft', labels: [], set: { kind: 'ara', react: 'see', view: 'chase', vis: 1.2, rate: 4, from: 0, zoom: 1.5 },
     b: `<p>A platform has no ILS. The crew finds it with the <b>weather radar</b> and GNSS: an <b>airborne radar approach</b>. It ends at the <b>MDH</b>, by day at least <b>200 ft</b>.</p>${CV('ara', 'Height against distance to the platform')}<ul><li>Speed 60 to 90 kt, ground speed not above 70 kt.</li><li>At 1.5 NM turn a little to the side: never aim at the steel.</li></ul>`,
-    acts: [['react:see', 'Platform in sight'], ['react:miss', 'Nothing in sight'], ['from:@offs', 'Offset'], ['view:pilot', 'Pilot']],
+    acts: [['react:see', 'Platform in sight'], ['react:miss', 'Nothing in sight'], ['view:chase', 'Behind'], ['view:top', 'Map'], ['view:pilot', 'Pilot']],
     x: 'MDH: at least <b>50 ft above the helideck</b>, and not below <b>200 ft by day</b> or <b>300 ft at night</b>. For a single pilot add 100 ft. The height comes from the <b>radio altimeter</b>.',
     q: { q: 'What is the lowest possible MDH for an airborne radar approach by day?', a: ['200 ft', '100 ft', '300 ft', '500 ft'], c: 0, why: '200 ft by day and 300 ft by night, and always at least 50 ft above the helideck.' } },
-  { t: 'Nothing in sight at 0.75 NM', s: 'The missed approach', labels: [], set: { kind: 'ara', react: 'miss', view: 'over', vis: 0.4, zoom: 1.8, rate: 2, from: ['@miss', -14] },
+  { t: 'Nothing in sight at 0.75 NM', s: 'The missed approach', labels: [], set: { kind: 'ara', react: 'miss', view: 'top', vis: 0.4, rate: 4, from: ['@miss', -40] },
     b: `<p>The decision comes at a distance, not at a height. At <b>0.75 NM</b> at the latest the crew must see the platform. If not: <b>turn away and climb</b>.</p>${CV('ara', 'Height against distance to the platform')}<ul><li>The turn is at least <b>30°</b>, usually not more than 45°.</li><li>So you never fly over the platform in cloud.</li></ul>`,
-    acts: [['react:miss', 'Nothing in sight'], ['react:see', 'In sight'], ['view:pilot', 'Pilot'], ['view:top', 'From above']],
+    acts: [['react:miss', 'Nothing in sight'], ['react:see', 'In sight'], ['view:top', 'Map'], ['view:pilot', 'Pilot']],
     x: 'The decision range must be <b>0.75 NM or more</b> (1 NM for a single pilot). Radar and GNSS must agree within <b>0.3 NM</b> and 10° in the final segment, otherwise the approach is broken off.',
     q: { q: 'On an ARA the platform is not in sight at the decision range. What now?', a: ['Turn away from the platform and climb', 'Descend below MDH to find it', 'Continue at MDH until overhead', 'Slow down and wait at 0.5 NM'], c: 0, why: 'The missed approach is a turn with climb. Flying on would lead into the obstacle.' } },
   { g: 'Take-off and performance' },
@@ -3162,7 +3182,8 @@ const LESSONS = [
     x: 'RP too <b>low</b>: not enough clearance at the deck edge. RP too <b>high</b>: the pilot loses the view of the deck, and a failure ends in a hard landing. The manual gives the height for mass, wind and temperature.',
     q: { q: 'What does the pilot do at the rotation point?', a: ['Lowers the nose to accelerate', 'Retracts the landing gear', 'Reduces the collective', 'Turns into wind'], c: 0, why: 'Until then the climb is vertical. From RP on, power and height are used to gain airspeed.' } },
   { t: 'Engine failure on take-off', s: 'Back on the deck or away', labels: ['Rotation point', 'Engine failure'], set: { kind: 'dep', react: 'rp', rph: 6, mass: 3500, ws: 5, view: 'side', zoom: 1.4, from: ['Fail', -3.5] },
-    b: `<p>One engine fails. Where?</p><ul><li><b>Before RP</b>: stop the climb and land back on the deck.</li><li><b>At RP or later</b>: nose down, over the edge, <b>drop down</b> below the deck and fly away.</li></ul>${CV('path', 'Path after the engine failure')}<ul><li>Over the edge: <b><span data-v="edge"></span></b>. Lowest above the sea: <b><span data-v="low"></span></b>.</li></ul>`,
+    w: `<p>One engine fails. Where?</p><ul><li><b>Before RP</b>: stop the climb and land back on the deck.</li><li><b>At RP or later</b>: nose down, over the edge, <b>drop down</b> below the deck and fly away.</li></ul>`,
+    b: `${CV('path', 'Path after the engine failure')}<ul><li>Over the edge: <b><span data-v="edge"></span></b>. Lowest above the sea: <b><span data-v="low"></span></b>.</li></ul>`,
     acts: [['react:pre', 'Before RP'], ['react:rp', 'At RP'], ['react:late', 'In the climb'], ['view:pilot', 'Pilot']],
     x: 'The <b>drop down</b> exchanges height for airspeed. Required are at least <b>15 ft</b> over the deck edge and <b>35 ft</b> above obstacles or the sea. The pilot needs about <b>1 second</b> to react: that alone costs up to 15 ft.',
     q: { q: 'An engine fails just before the rotation point on a helideck take-off. What is correct?', a: ['Land back on the deck', 'Rotate and fly away', 'Climb on to reach RP', 'Move sideways off the deck'], c: 0, why: 'Before RP the helicopter is still over the deck and has no airspeed. The deck is the safe place to go.' } },
@@ -3225,7 +3246,8 @@ const LESSONS = [
     x: 'The temperature is the one <b>forecast for the sea</b>, not for the air. A suit with built-in life jacket replaces the separate jacket.',
     q: { q: 'When must all occupants wear a survival suit in offshore operations?', a: ['Sea temperature forecast below +10 °C', 'Sea temperature forecast below +20 °C', 'Air temperature below 0 °C only', 'Wave height above 1 m'], c: 0, why: 'Below +10 °C cold shock and hypothermia set in quickly. The rule also applies at night and when rescue takes too long.' } },
   { t: 'Planning the flight', s: 'Weather, rafts and alternates', labels: ['Emergency floats'], set: { kind: 'park', view: 'side', zoom: 0.7 },
-    b: `<p>Between decks less than <b>10 NM</b> apart, VFR in class G is possible with:</p><table class="res"><tr><td>Day, two pilots</td><td>300 ft and 2 km</td></tr><tr><td>Day, single pilot</td><td>300 ft and 3 km</td></tr><tr><td>Night, both</td><td>500 ft and 5 km</td></tr></table><p>Also: wind at the deck not above <b>60 kt</b> including gusts.</p>`,
+    w: `<p>Between decks less than <b>10 NM</b> apart, VFR in class G is possible with:</p><table class="res"><tr><td>Day, two pilots</td><td>300 ft and 2 km</td></tr><tr><td>Day, single pilot</td><td>300 ft and 3 km</td></tr><tr><td>Night, both</td><td>500 ft and 5 km</td></tr></table>`,
+    b: `<p>Also: wind at the deck not above <b>60 kt</b> including gusts.</p>`,
     acts: [['view:side', 'Side'], ['view:over', 'Overview'], ['view:pilot', 'Pilot']],
     x: 'Life rafts: fewer than <b>12 persons</b> need one raft that holds everybody. More than <b>11</b> need at least two, and if one is lost the others must still take all. Each raft carries an <b>ELT(S)</b>.',
     q: { q: 'VFR between two platforms 6 NM apart, by day with two pilots. Which minima apply?', a: ['300 ft cloud base and 2 km visibility', '500 ft cloud base and 5 km visibility', '200 ft cloud base and 1 km visibility', '1,000 ft cloud base and 8 km visibility'], c: 0, why: 'Under 10 NM overwater and in class G: 300 ft and 2 km for two pilots, 300 ft and 3 km for a single pilot.' } },
@@ -3254,8 +3276,8 @@ function act(c) {
   if (k === 'view') { go(v); syncUi(); return; } if (k === 'sect') { S.sect = v === 'off' ? null : v; syncUi(); return; }
   if (k === 'chk') { const [a, D, t] = CHK[v], d = D <= RIG.D, m = t <= RIG.t; chkNow = v; say(d && m ? 'green' : 'red', a + (d && m ? ' may land' : ' may not land'), d && m ? `${D} m is within 21 m, ${t} t within 12.6 t` : (!d ? `${D} m is more than 21 m` : '') + (!d && !m ? ', ' : '') + (!m ? `${t} t is more than 12.6 t` : ''), 9000); syncUi(); return; }
   if (k === 'sea' || k === 'sean') { S.sea = n; setNight(k === 'sean'); S.suit = n < 10 || S.night; suits(); say(S.suit ? 'amber' : 'green', S.suit ? 'Survival suit needed' : 'Life jacket is enough', S.night ? 'Night flight' : n + ' °C sea temperature', 6000); syncUi(); return; }
-  if (k === 'react') { S.react = v; const F = curSet.kind; S.from = F === 'ldg' ? (v === 'before' || v === 'after' ? ['Fail', -3] : v === 'red' ? ['Red', -9] : ['C', -12]) : F === 'dep' ? (v === 'norm' ? 1 : ['Fail', v === 'late' ? -7 : -3.5]) : F === 'ara' ? (v === 'miss' ? ['@miss', -14] : curSet.from === 0 ? 0 : ['@vis', -8]) : F === 'vessel' ? (v === 'hi' ? ['@lineOn', -4] : ['@lower', -2]) : curSet.from; }
-  else if (k === 'prof') S.prof = v; else if (k === 'wd') S.wdir = n; else if (k === 'ws') S.ws = n; else if (k === 'mass') S.mass = n; else if (k === 'mw') [S.mass, S.ws] = v.split(',').map(Number); else if (k === 'oat') S.oat = n; else if (k === 'rph') { S.rph = n; S.from = 1; }
+  if (k === 'react') { S.react = v; const F = curSet.kind; S.from = F === 'ldg' ? (v === 'before' || v === 'after' ? ['Fail', -3] : v === 'red' ? ['Red', -9] : ['C', -12]) : F === 'dep' ? (v === 'norm' ? 1 : ['Fail', v === 'late' ? -7 : -3.5]) : F === 'ara' ? (v === 'miss' ? ['@miss', curSet.from === 0 ? -14 : -40] : curSet.from === 0 ? 0 : ['@vis', -40]) : F === 'vessel' ? (v === 'hi' ? ['@lineOn', -4] : ['@lower', -2]) : curSet.from; }
+  else if (k === 'prof') { S.prof = v; S.from = ['C', v === 'std' ? -7 : -10]; } else if (k === 'wd') S.wdir = n; else if (k === 'ws') S.ws = n; else if (k === 'mass') S.mass = n; else if (k === 'mw') [S.mass, S.ws] = v.split(',').map(Number); else if (k === 'oat') S.oat = n; else if (k === 'rph') { S.rph = n; S.from = 1; }
   else if (k === 'from') S.from = [v, v === 'St' ? -4 : v === 'Sn' ? -9 : -2];
   again();
 }
@@ -3277,7 +3299,7 @@ const RULES = [
   ['Which colour do the perimeter lights of a helideck have?', ['Green', 'Red', 'Blue', 'White'], 'Green around the edge, a yellow lit circle and a green H. Red means obstacle or, flashing, unsafe deck.', { kind: 'park', view: 'over', night: true, zoom: 0.8 }],
   ['What is the highest wind speed at the helideck for landing in CAT offshore operations?', ['60 kt including gusts', '40 kt steady wind', '30 kt including gusts', '80 kt steady wind'], 'SPA.HOFO limits operations to a helideck to 60 kt including gusts.', { kind: 'ldg', react: 'norm', ws: 40, wdir: 180, from: ['C', -8] }],
   ['What is the lowest MDH for an airborne radar approach at night?', ['300 ft', '200 ft', '100 ft', '500 ft'], '200 ft by day, 300 ft by night, and at least 50 ft above the deck.', { kind: 'ara', react: 'see', night: true, vis: 3, view: 'chase', rate: 4 }],
-  ['What is the smallest decision range on an airborne radar approach with two pilots?', ['0.75 NM', '0.25 NM', '1.5 NM', '3 NM'], 'A single pilot needs at least 1 NM.', { kind: 'ara', react: 'miss', vis: 0.4, view: 'over', zoom: 1.8, from: ['@miss', -12] }],
+  ['What is the smallest decision range on an airborne radar approach with two pilots?', ['0.75 NM', '0.25 NM', '1.5 NM', '3 NM'], 'A single pilot needs at least 1 NM.', { kind: 'ara', react: 'miss', vis: 0.4, view: 'top', rate: 4, from: ['@miss', -40] }],
   ['A take-off from a helideck: what is the disadvantage of a rotation point that is too high?', ['Loss of visual reference and a hard landing after a failure', 'Too little clearance at the deck edge', 'The engines get too hot', 'The rotor speed gets too high'], 'The higher the helicopter hovers, the less the pilot sees of the deck.', { kind: 'dep', react: 'pre', rph: 9, from: 1 }],
   ['Which clearance over the deck edge is required after an engine failure at take-off?', ['15 ft', '5 ft', '35 ft', '50 ft'], '15 ft over the deck edge, 35 ft above obstacles and the sea.', { kind: 'dep', react: 'rp', rph: 6, from: ['Fail', -3] }],
   ['A sea temperature of +8 °C is forecast. What must the occupants wear?', ['Survival suits', 'Life jackets only', 'Nothing special by day', 'Parachutes'], 'Below +10 °C survival suits are required.', { kind: 'park', sea: 8, suit: true, zoom: 0.5, focus: 'pax' }],
@@ -3303,7 +3325,7 @@ const DQ = [
   { set: { kind: 'dep', react: 'pre', view: 'side', from: ['Fail', -4] }, at: ['Fail', 0.25], q: 'Vertical climb over the deck, still below the rotation point: one engine fails. Your action?', a: ['Land back on the deck', 'Lower the nose and fly away', 'Continue to the rotation point', 'Turn into the 150° sector'], why: 'Without airspeed and below RP, the clearance at the edge is not assured. The deck is below you.' },
   { set: { kind: 'dep', react: 'rp', mass: 3600, view: 'side', from: ['Fail', -5] }, at: ['Fail', 0.3], q: 'You have just lowered the nose at the rotation point and one engine fails. Your action?', a: ['Continue over the edge, drop down and fly away', 'Raise the nose and return to the deck', 'Hover over the edge', 'Raise the collective to climb'], why: 'From RP on the continued take-off is planned: 15 ft over the edge, then height for airspeed.' },
   { set: { kind: 'ldg', react: 'red', prof: 'offset', night: true, view: 'chase', from: ['Red', -5] }, at: ['Red', 0.8], q: 'On final a red light flashes at the deck. Your action?', a: ['Go around', 'Land quickly', 'Hover beside the deck and look', 'Continue, it marks an obstacle'], why: 'The red flashing status light means: deck unsafe, do not land.' },
-  { set: { kind: 'ara', react: 'miss', vis: 0.4, view: 'over', zoom: 1.8, from: ['@miss', -8] }, at: ['@miss', -0.1], q: 'Radar approach, 0.75 NM to go at 200 ft. No platform in sight. Your action?', a: ['Turn away and climb', 'Descend to 150 ft', 'Fly on to 0.3 NM', 'Climb straight ahead'], why: 'Straight ahead stands the platform. The missed approach is a turn of at least 30° with climb.' },
+  { set: { kind: 'ara', react: 'miss', vis: 0.4, view: 'top', rate: 4, from: ['@miss', -30] }, at: ['@miss', -0.1], q: 'Radar approach, 0.75 NM to go at 200 ft. No platform in sight. Your action?', a: ['Turn away and climb', 'Descend to 150 ft', 'Fly on to 0.3 NM', 'Climb straight ahead'], why: 'Straight ahead stands the platform. The missed approach is a turn of at least 30° with climb.' },
   { set: { kind: 'vessel', react: 'snag', hs: 2, view: 'over', from: ['Sn', -5] }, at: ['Sn', 1.4], q: 'The hook is caught on the railing. Paying out cable did not help, the load rises. Your action?', a: ['Cut the cable', 'Reel in with full power', 'Climb to pull it free', 'Follow the ship and wait'], why: 'The helicopter must never be tied to the ship. The cable cutter separates it at once.' },
   { set: { kind: 'wtg', react: 'oei', mass: 3300, ws: 15, view: 'over', from: ['Fail', -4] }, at: ['Fail', 0.3], q: 'Two people hang on the cable and one engine fails. Mass and wind allow an OEI hover. What now?', a: ['Hold the hover and reel them in', 'Cut the cable at once', 'Fly forward immediately', 'Land on the turbine'], why: 'This is why the mass is limited: the remaining engine holds the hover until they are safe.' },
 ];
@@ -3365,16 +3387,16 @@ function advance(dt) {
 }
 
 /* ---------- Kameras ---------- */
-const VIEWS = [['over', 'Overview', 'All'], ['side', 'Side', 'Side'], ['chase', 'Behind', 'Behind'], ['top', 'Top', 'Top'], ['deck', 'From the deck', 'Deck'], ['pilot', 'Pilot', 'Pilot'], ['hoist', 'Hoist operator', 'Hoist']];
+const VIEWS = [['over', 'Overview', 'All'], ['side', 'Side', 'Side'], ['chase', 'Behind', 'Behind'], ['top', 'Top', 'Top'], ['deck', 'Deck', 'Deck'], ['pilot', 'Pilot', 'Pilot'], ['hoist', 'Hoist', 'Hoist']];
 $('#camSeg').innerHTML = VIEWS.map(([v, w, s]) => `<button type="button" data-v="${v}"><span class="w">${w}</span><span class="s">${s}</span></button>`).join('');
 $$('#camSeg [data-v]').forEach(b => b.addEventListener('click', () => go(b.dataset.v)));
 const phone = () => matchMedia('(max-width:820px)').matches, inCab = v => v === 'pilot' || v === 'hoist' || v === 'deck', isHoist = () => S.kind === 'wtg' || S.kind === 'vessel';
 // Ausschnitt: halbe Breite (m), Blickrichtung (Grad von vorn nach rechts) für «Side» und «Overview», Höhenwinkel der Übersicht
-const BOX = { park: [23, 90, 60, 24], ldg: [22, 90, 128, 20], dep: [22, 90, 55, 16], ara: [26, 90, 140, 16], ship: [21, 90, 125, 14], wtg: [16, 155, 158, 12], vessel: [17, 95, 125, 14] };
+const BOX = { park: [23, 90, 60, 24], ldg: [22, 90, 128, 20], dep: [22, 90, 55, 16], ara: [26, 90, 140, 16], ship: [21, 90, 125, 14], wtg: [16, 155, 138, 24], vessel: [17, 95, 125, 14] };
 const FOV = 38, tanF = Math.tan(FOV * DEG / 2), _a = V(0, 0, 0);
 // Bildmitte: nah am Deck zwischen Hubschrauber und Ziel, weiter weg der Hubschrauber
 function anchorP() {
-  siteFrame(); const k = S.kind; if (k === 'park') return S.focus === 'pax' ? V(4.6, RIG.y + 1.2, 6) : V(0, RIG.y + 1, 0); const h = toW(S.h.s, S.h.l, S.h.h + 1.4), d = h.clone().sub(SO), L = d.length(), f = isHoist() ? 0.55 + 0.45 * sstep(20, 70, L) : k === 'dep' ? 0.7 + 0.3 * sstep(25, 80, L) : 0.55 + 0.45 * sstep(30, 140, L); return SO.clone().addScaledVector(d, f);
+  siteFrame(); const k = S.kind; if (k === 'ara' && S.view === 'top') return toW(-0.75 * NMM, 0, -RIG.y); if (k === 'park') return S.focus === 'pax' ? V(6, RIG.y + 1.2, 0.5) : V(0, RIG.y + 1, 0); const h = toW(S.h.s, S.h.l, S.h.h + 1.4), d = h.clone().sub(SO), L = d.length(), f = isHoist() ? 0.55 + 0.45 * sstep(20, 70, L) : k === 'dep' ? 0.7 + 0.3 * sstep(25, 80, L) : 0.55 + 0.45 * sstep(30, 140, L); return SO.clone().addScaledVector(d, f);
 }
 function frame(c) {
   const hud = $('#hud'), hw = !phone() && hud && getComputedStyle(hud).display !== 'none' ? hud.offsetWidth * 0.55 : 0; if (!hw) return c;
@@ -3383,19 +3405,19 @@ function frame(c) {
 // Richtung im Bild: Winkel vom Landekurs aus nach rechts (bei linker Seite gespiegelt), Höhenwinkel
 function richt(az, el) { const a = (FL.hdg + az * (isHoist() || S.kind === 'ship' ? 1 : FL.side)) * DEG, c = Math.cos(el * DEG); return V(Math.sin(a) * c, Math.sin(el * DEG), -Math.cos(a) * c); }
 function camPose(id) {
-  const B = BOX[S.kind], t = anchorP(), as = Math.max(0.5, camera.aspect), D = B[0] * S.zoom / (tanF * clamp(as, 0.62, 1.6)), far = S.kind === 'ara' && S.h.ph !== 'hold' && S.h.ph !== 'commit';
-  if (id === 'pilot') { const e = [1.62, 1.84, 0.42], dn = S.kind === 'park' ? 10 : S.kind === 'ara' ? 5 : ['hold', 'commit', 'oland', 'land', 'watch', 'rej', 'vert', 'app'].includes(S.h.ph) ? 15 : 9, si = ['hold', 'commit', 'oland'].includes(S.h.ph) && !isHoist() ? -FL.side * 9 * sstep(0, 1, 1) * clamp(Math.abs(S.h.l) / 12, 0, 1) : 0; return { p: bodyPt(e), t: bodyPt([e[0] + 20, e[1] - 20 * Math.tan(dn * DEG), e[2] - 1.2 + si]), q: true }; }
-  if (id === 'hoist') { const p = bodyPt([HOI.s - 0.75, 2.0, 1.12]), g = toW(isHoist() ? 0 : S.h.s, isHoist() ? 0 : S.h.l + 2, isHoist() ? 0 : 0), L = LAST.visible && isHoist() ? g.clone().lerp(LP, 0.35) : g; return { p, t: L, q: true, up: V(Math.sin(FL.hdg * DEG), 0.0001, -Math.cos(FL.hdg * DEG)) }; }
-  if (id === 'deck') { const h = toW(S.h.s, S.h.l, S.h.h + 1.6); if (S.kind === 'vessel') return { p: SG.localToWorld(V(AFT.x + 11, 7.9, -4.5)), t: h.lerp(SG.localToWorld(V(AFT.x, 9, 0)), 0.45) }; if (S.kind === 'wtg') return { p: WT0.n.localToWorld(V(9.6, 6.6, -1.9)), t: h.lerp(twTop, 0.4) }; if (S.kind === 'ship') return { p: SG.localToWorld(V(23, 22.2, 3)), t: h.lerp(SG.localToWorld(V(SHX, 21.5, 0)), 0.35) }; const D0 = SO.clone().add(V(-13.2, 2.6, -9)); return { p: D0, t: S.kind === 'park' ? SO.clone().add(V(3, 1, 2)) : h.distanceTo(SO) > 60 ? h : h.lerp(SO.clone().add(V(2, 1.5, 0)), 0.3) }; }
+  const B = BOX[S.kind], t = anchorP(), as = Math.max(0.5, camera.aspect), D = (S.kind === 'ara' && id === 'top' ? 2000 : B[0] * S.zoom) / (tanF * clamp(as, 0.62, 1.6)), far = S.kind === 'ara' && S.h.ph !== 'hold' && S.h.ph !== 'commit';
+  if (id === 'pilot') { const e = [1.62, 1.84, 0.42], dn = S.kind === 'park' ? 10 : S.kind === 'ara' ? 5 : ['hold', 'commit', 'oland', 'land', 'watch', 'rej', 'vert', 'app'].includes(S.h.ph) ? 15 : 9, si = isHoist() || S.kind === 'dep' || S.kind === 'park' || S.h.ph === 'go' || S.h.ph === 'miss' ? 0 : clamp(Math.atan2(-S.h.l, Math.max(0.5, FL.TS + 5 - S.h.s)) / DEG, -48, 48) * sstep(120, 25, Math.abs(S.h.s - FL.TS)) * sstep(1, 5, Math.abs(S.h.l)), a = (si * 1.3 - 3) * DEG, le = clamp(Math.abs(si) / 35, 0, 1); e[0] += 0.36 * le; e[2] += 0.2 * le; return { p: bodyPt(e), t: bodyPt([e[0] + 20 * Math.cos(a), e[1] - 20 * Math.tan(dn * DEG), e[2] + 20 * Math.sin(a)]), q: true }; }
+  if (id === 'hoist') { const p = bodyPt([HOI.s - 0.7, 1.95, 1.62]), g = toW(isHoist() ? 0 : S.h.s, isHoist() ? 0 : S.h.l + 2, isHoist() ? 0 : 0), L = LAST.visible && isHoist() ? g.clone().lerp(LP, 0.35) : g; return { p, t: L, q: true, up: V(Math.sin(FL.hdg * DEG), 0.0001, -Math.cos(FL.hdg * DEG)) }; }
+  if (id === 'deck') { const h = toW(S.h.s, S.h.l, S.h.h + 1.6); if (S.kind === 'vessel') return { p: SG.localToWorld(V(AFT.x + 17, 8.6, -5.5)), t: h.lerp(SG.localToWorld(V(AFT.x, 7, 0)), 0.55) }; if (S.kind === 'wtg') return { p: WT0.n.localToWorld(V(9.6, 6.6, -1.9)), t: h.lerp(twTop, 0.4) }; if (S.kind === 'ship') return { p: SG.localToWorld(V(23, 22.2, 3)), t: h.lerp(SG.localToWorld(V(SHX, 21.5, 0)), 0.35) }; const D0 = SO.clone().add(V(-13.2, 2.6, -9)); return { p: D0, t: S.kind === 'park' ? SO.clone().add(V(3, 1, 2)) : h.distanceTo(SO) > 60 ? h : h.lerp(SO.clone().add(V(2, 1.5, 0)), 0.3) }; }
   if (id === 'chase') { const a = (FL.hdg + S.h.psi / DEG) * DEG, f = V(Math.sin(a), 0, -Math.cos(a)), k = (as < 1 ? 1.35 : 1) * S.zoom, h = toW(S.h.s, S.h.l, S.h.h + 1.8); return { t: h.clone().addScaledVector(f, 16).add(V(0, -1.2, 0)), p: h.clone().addScaledVector(f, -26 * k).add(V(0, 7 * k, 0)) }; }
-  if (id === 'top') { const u = V(Math.sin(FL.hdg * DEG), 0, -Math.cos(FL.hdg * DEG)), q = S.kind === 'park' ? V(1, 0, 0) : u; return frame({ t, p: t.clone().addScaledVector(q, -D * 0.05).add(V(0, D * 1.05, 0)) }); }
+  if (id === 'top') { const u = V(Math.sin(FL.hdg * DEG), 0, -Math.cos(FL.hdg * DEG)), q = S.kind === 'park' ? V(-1, 0, 0) : u; return frame({ t, p: t.clone().addScaledVector(q, -D * 0.05).add(V(0, D * 1.05, 0)) }); }
   if (id === 'over') return frame({ t, p: t.clone().addScaledVector(richt(B[2], far ? 9 : B[3]), D * 1.05) });
   return frame({ t, p: t.clone().addScaledVector(richt(B[1], S.sect === 'fall' ? 3 : 5), D) });
 }
 let tw = null, lastAnchor = null;
 function showBtn(id) { const s = $('#camSeg'), b = s.querySelector(`[data-v="${id}"]`); if (b && s.scrollWidth > s.clientWidth) s.scrollLeft = b.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; }
 function go(id, instant) {
-  const cab0 = inCab(S.view), k0 = S.view === id && lastAnchor; S.view = id; const cab = inCab(id); controls.enabled = !cab; heliUpdate(); worldStep(0); placeHeli(0); const c = camPose(id), f = id === 'pilot' ? 66 : id === 'hoist' ? 62 : id === 'deck' ? 50 : FOV; if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); resizePx(); }
+  const cab0 = inCab(S.view), k0 = S.view === id && lastAnchor; S.view = id; S.uCh = null; const cab = inCab(id); controls.enabled = !cab; heliUpdate(); worldStep(0); placeHeli(0); const c = camPose(id), f = id === 'pilot' ? 66 : id === 'hoist' ? 62 : id === 'deck' ? (S.kind === 'vessel' || S.kind === 'wtg' ? 58 : 50) : FOV; if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); resizePx(); }
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === id)); showBtn(id); const an = anchorP(), weit = lastAnchor && lastAnchor.distanceTo(an) > 160; lastAnchor = an;
   if (instant || cab || cab0 || weit || matchMedia('(prefers-reduced-motion: reduce)').matches) { setCam(c); if (!cab) controls.update(); tw = null; dirty = true; return; }
   tw = { p0: camera.position.clone().sub(lastAnchor), t0: controls.target.clone().sub(lastAnchor), s: performance.now(), d: 1000 }; dirty = true;
@@ -3412,9 +3434,9 @@ const bar = (n, u, cls, txt, mid) => `<div class="tq ${cls || ''}"><span>${n}</s
 function hudHtml() {
   const h = S.h, k = S.hand ? 'hand' : S.kind, p = clamp((h.P || 0) / Math.max(1, h.Pm || 1), 0, 1.2); let t = '', b = '';
   if (k === 'park') { t += row('Helideck', 'D 21 m · 12.6 t') + row('H145', 'D 13.54 m · ' + (S.mass / 1000).toFixed(1) + ' t') + row('Height above the sea', ftm(RIG.y)) + row('Wind', d3(S.wdir) + ' / ' + S.ws + ' kt') + row('Sea', S.sea + ' °C'); return '<table>' + t + '</table>'; }
-  if (k === 'hand' || k === 'wtg' || k === 'vessel') { const on = !!h.b && !h.b.includes('-'), g = h.bh - FL.surf(h.bs, h.bl, S.t)[0]; t += row('Hover height', ftm(h.h)); t += row('Cable out', on ? h.L.toFixed(1) + ' m' : 'reeled in'); if (k === 'hand') t += row('Above the platform', on ? Math.max(0, h.bh).toFixed(1) + ' m' : '') + row('Off the centre', Math.hypot(h.bs, h.bl).toFixed(1) + ' m', Math.hypot(h.bs, h.bl) > 1.5 ? 'bad' : 'ok'); else t += row('Load on the cable', on ? Math.round(h.ten / G) + ' kg' : '0 kg', h.ten > 2443 ? 'bad' : 'ok'); t += row('Swing', on ? h.sw.toFixed(1) + ' m' : '0 m', h.sw > 1.2 ? 'bad' : 'ok'); if (k !== 'hand') { t += row('Rotor speed', Math.round(h.nr) + '%', h.nr < 96.5 ? 'bad' : 'ok', true); } }
+  if (k === 'hand' || k === 'wtg' || k === 'vessel') { const on = !!h.b && !h.b.includes('-'), g = h.bh - FL.surf(h.bs, h.bl, S.t)[0]; t += row('Hover height', ftm(h.h)); t += row('Cable out', on ? h.L.toFixed(1) + ' m' : 'reeled in'); if (k === 'hand') t += row('Above the platform', on ? Math.max(0, h.bh).toFixed(1) + ' m' : '') + row('Off the centre', Math.hypot(h.bs, h.bl).toFixed(1) + ' m', Math.hypot(h.bs, h.bl) > 1.5 ? 'bad' : 'ok'); else t += row('Load on the cable', on ? Math.round(h.ten / G) + ' kg' : '0 kg', h.ten > 2443 ? 'bad' : 'ok'); t += row('Swing', on ? h.sw.toFixed(1) + ' m' : '0 m', on && h.sw > 1.2 ? 'bad' : 'ok'); if (k !== 'hand') { t += row('Rotor speed', Math.round(h.nr) + '%', h.nr < 96.5 ? 'bad' : 'ok', true); } }
   else { const ga = S.kind === 'ship' ? h.h : h.h, vs = Math.round(h.w * FPM / 20) * 20; if (k === 'ara') { t += row('Distance', (Math.hypot(h.s, h.l) / NMM).toFixed(1) + ' NM') + row('Radio altimeter', ftm(h.h + FL.y0)); } else t += row('Above the deck', ftm(ga), h.h < -0.3 ? 'bad' : 'ok') + row('Above the sea', ftm(h.h + FL.y0), '', true); t += row('Airspeed', Math.round(h.as / KTM) + ' kt'); t += row('Vertical speed', (vs > 0 ? '+' : '') + fmt(vs) + ' ft/min'); if (k === 'ship') { const D = shipNow(), i = inclin(D); t += row('Deck pitch, roll', D.p.toFixed(1).replace('-', '\u2212') + '°, ' + D.r.toFixed(1).replace('-', '\u2212') + '°', i > LIMD.ang ? 'bad' : 'ok') + row('Heave rate', (D.v > 0 ? '+' : '') + D.v.toFixed(1).replace('-', '\u2212') + ' m/s', Math.abs(D.v) > LIMD.v ? 'bad' : 'ok'); } else t += row('Rotor speed', Math.round(h.nr) + '%', h.nr < 96.5 ? 'bad' : 'ok', true); }
-  t += row('Wind', d3(S.wdir) + ' / ' + S.ws + ' kt', '', true); b = bar(FL.tFail !== null && S.t >= FL.tFail && !S.hand ? '1 eng' : 'Power', p, p > 0.985 ? 'off' : p > 0.86 ? 'hi' : '', Math.round(p * 100) + '%'); return '<table>' + t + '</table><div class="tqs">' + b + '</div>';
+  t += row('Wind', d3(S.wdir) + ' / ' + S.ws + ' kt', '', true); b = bar(FL.tFail !== null && S.t >= FL.tFail && !S.hand ? '1 eng' : 'Power', p, p > 1.005 ? 'off' : p > 0.86 ? 'hi' : '', Math.round(p * 100) + '%'); return '<table>' + t + '</table><div class="tqs">' + b + '</div>';
 }
 const hudB = $('#hudB'), callEl = $('#call');
 function updCall(now) { const k = callMsg && now < callT ? callMsg : null, key = k ? k.k + k.s + k.b : ''; if (callEl._k === key) return; callEl._k = key; callEl.className = k ? 'on ' + k.k : ''; if (k) $('#hint').classList.add('gone'); callEl.innerHTML = k ? `<b>${k.s}</b>${k.b ? `<small>${k.b}</small>` : ''}` : ''; }
@@ -3429,7 +3451,7 @@ function setNight(n) { if (S.night === n) return; S.night = n; applyTheme(); }
 function suits() { const n = S.suit; PAX.forEach((m, i) => { m.visible = S.kind === 'park'; m.userData.su.color.copy(lin(n ? '#e4531d' : ['#33475c', '#4c5a4a', '#5b4a44', '#2f3a48'][i])); }); }
 function setKind(k, o) { handOff(); const n = !!(o && o.night); Object.assign(S, { oat: 15, pa: 0, mass: 3300, ws: 15, wdir: 180, hs: 1.5, hh: 11, rph: 6, vis: 10, sect: null, flow: null, path: true, suit: false, red: false, risk: false, sea: 15, zoom: 1, from: 0, rate: 1, focus: null, kind: k, react: 'norm', prof: 'offset' }, KDEF[k], o || {}, { night: S.night }); setNight(n); chkNow = ''; callT = 0; if (k !== 'park' && !KIND[k].react.includes(S.react)) S.react = KIND[k].react[0]; if (k === 'park') S.react = 'norm'; suits(); }
 $$('#kindPick [data-k]').forEach(b => b.addEventListener('click', () => { setKind(b.dataset.k); S.from = FROM0(); re(S.view); }));
-$('#reactPick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.react = b.dataset.r; if (S.kind === 'ldg') setNight(S.react === 'red'); if (S.kind === 'ara') S.vis = S.react === 'miss' ? 0.4 : 2; S.from = FROM0(); re(); });
+$('#reactPick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.react = b.dataset.r; if (S.kind === 'ldg') setNight(S.react === 'red'); if (S.view === 'top' && S.kind !== 'ara') S.view = 'over'; if (S.kind === 'ara') S.vis = S.react === 'miss' ? 0.4 : 2; S.from = FROM0(); re(); });
 const sl = (id, f) => $(id).addEventListener('input', e => { f(+e.target.value); if (S.hand) { syncUi(); return; } const t = S.t; curFlight(); S.t = Math.min(t, flEnd()); setEv(); heliUpdate(); syncUi(); });
 sl('#mSl', v => { S.mass = v; }); sl('#oatSl', v => { S.oat = v; }); sl('#wSl', v => { S.ws = v; }); sl('#wdSl', v => { S.wdir = v; }); sl('#hsSl', v => { S.hs = v; }); sl('#rpSl', v => { S.rph = v; }); sl('#hhSl', v => { S.hh = v; });
 $('#pathBtn').addEventListener('change', e => { S.path = e.target.checked; syncUi(); }); for (const [id, k] of [['#sectSeg', 'sect'], ['#flowSeg', 'flow']]) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S[k] = b.dataset.x === 'off' ? null : b.dataset.x; syncUi(); } });
@@ -3472,7 +3494,7 @@ function flyTable() {
 }
 function legendItems() {
   if (S.view === 'pilot' || S.view === 'hoist' || S.view === 'deck') return []; if (S.flow === 'wake') return [['#5aa7ff', 'Smooth wind'], ['#ff6a00', 'Turbulence']]; if (S.flow === 'heat') return [['#ff5a1f', 'Hot exhaust gas']]; if (S.sect === 'all') return [[K.ok, 'Free, 210°'], [K.los, 'Limited, 150°'], [K.fall, 'Below: 5 : 1']];
-  if (S.risk && S.path) return [[K.fall, 'Back on the deck'], [K.red, 'Exposure'], [K.ok, 'Fly on']]; if (!S.path || S.hand) return []; const R = FL; if (S.kind === 'dep' && R.tFail !== null) return [[K.fall, 'Both engines'], [K.red, 'One engine']]; if (S.kind === 'ldg' && R.tC !== null) return [[K.fall, 'Fly away possible'], [K.ok, 'Committed to land']]; return [];
+  if (S.ask) return []; if (S.risk && S.path) return [[K.fall, 'Back on the deck'], [K.red, 'Exposure'], [K.ok, 'Fly on']]; if (!S.path || S.hand) return []; const R = FL; if (S.kind === 'dep' && R.tFail !== null) return [[K.fall, 'Both engines'], [K.red, 'One engine']]; if (S.kind === 'ldg' && R.tC !== null) return [[K.fall, 'Fly away possible'], [K.ok, 'Committed to land']]; return [];
 }
 function syncUi() {
   curFlight(); const press = (sel, at, v) => $$(sel).forEach(b => b.setAttribute('aria-pressed', b.dataset[at] === String(v))), Z = S.hand ? 'hand' : S.kind, vb = v => $('#camSeg').querySelector(`[data-v="${v}"]`); vb('hoist').hidden = !isHoist(); vb('hoist').style.display = isHoist() ? '' : 'none'; vb('deck').style.display = S.hand ? 'none' : '';
@@ -3502,6 +3524,7 @@ function render(now, dt) {
   worldStep((dt || 0) * S.rate); placeHeli((dt || 0) * (S.t >= flEnd() - 0.01 && !S.hand ? 1 : S.rate));
   if (tw) { const c = camPose(S.view), u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, a = anchorP(); camera.position.lerpVectors(tw.p0.clone().add(a), c.p, e); controls.target.lerpVectors(tw.t0.clone().add(a), c.t, e); camera.lookAt(controls.target); lastAnchor = a; if (u >= 1) tw = null; } else { followCam(); if (!inCab(S.view)) controls.update(); }
   const cp = camera.position; if (!inCab(S.view) && cp.y < 3) { cp.y = 3; camera.lookAt(controls.target); }
+  const map = S.kind === 'ara' && S.view === 'top'; if (map) { scene.fog.density = 0.00002; seaU.uFogD.value = 0.00002; }
   const nr = S.view === 'pilot' || S.view === 'hoist' ? 0.08 : clamp(cp.distanceTo(controls.target) * 0.03, 0.15, 12); if (Math.abs(nr - camera.near) > camera.near * 0.15) { camera.near = nr; camera.updateProjectionMatrix(); }
   sunAt(S.kind === 'park' ? controls.target : HP0, S.view === 'top' || S.zoom > 1.4 ? 90 : S.h.h > 60 ? 160 : 46); sky.position.copy(cp); seaStep(S.kind === 'park' || S.hand ? now / 1000 : S.t); dwStep(); zeichenStep(now / 1000); CU.step();
   renderer.render(scene, camera); updLabels(); updCall(now);
@@ -3510,13 +3533,13 @@ function tick(now) { if (!window.OFFS_STOP) requestAnimationFrame(tick); const d
 function ui(now) { if (now - lastUi < 110) return; lastUi = now; const hh = hudHtml(); if (hudB._h !== hh) { hudB._h = hh; hudB.innerHTML = hh; } const ts = $('#tSl'); if (document.activeElement !== ts || S.play) ts.value = S.t; if (LES && LES.current >= 0) lesAfter(); drawCharts(); }
 
 /* ---------- Los ---------- */
-controls.addEventListener('start', () => { tw = null; }); controls.maxDistance = 1500; camera.far = 90000;
+controls.addEventListener('start', () => { tw = null; }); controls.maxDistance = 9000; camera.far = 90000;
 camera.up.set(0, 1, 0); setKind('ldg', { from: ['C', -16] }); curFlight(); startAt(t0Of()); buildLessons(); buildInfo(); buildPractice(); applyTheme();
 Rahmen.init({ onTab: n => { if (n === 'practice') { if (!S.quiz) newQuestion(); } else if (S.quiz) { quizOff(); re(); } else if (n === 'lessons' && S.hand) { handOff(); S.from = FROM0(); re('over'); } dirty = true; }, onLayout: resize });
 if (LES.current < 0) { startAt(t0Of()); go('over', true); }
 syncUi(); resize(); go(S.view, true); setTimeout(() => $('#hint').classList.add('gone'), 6000);
 requestAnimationFrame(t => { last = t; $('#load').classList.add('done'); tick(t); });
-window.OFFS = { S, act, syncUi, go, startAt, advance, render, ui, resize, heliUpdate, setKind, re, LESSONS, lessonItems, setupLesson, get FL() { return FL; }, get LES() { return LES; }, get EV() { return EV; }, QZ, newQuestion, answer, askNow, handOn, handOff, HIN, get handQ() { return handQ; }, camera, controls, renderer, scene, HM, HP0, toW, flight, settle() { tw = null; heliUpdate(); worldStep(0); placeHeli(0); setCam(camPose(S.view)); lastAnchor = anchorP(); } };
+window.OFFS = { S, act, syncUi, go, startAt, advance, render, ui, resize, heliUpdate, setKind, re, LESSONS, lessonItems, setupLesson, get FL() { return FL; }, get LES() { return LES; }, get EV() { return EV; }, QZ, newQuestion, answer, askNow, handOn, handOff, HIN, get handQ() { return handQ; }, camera, controls, renderer, scene, HM, HP0, toW, flight, settle() { tw = null; S.uCh = null; heliUpdate(); worldStep(0); placeHeli(0); setCam(camPose(S.view)); lastAnchor = anchorP(); } };
 })();
 </script>
 </body>
