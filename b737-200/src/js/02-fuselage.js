@@ -64,7 +64,7 @@ function cwRing(W, side, d, n) {
     return c0.clone().addScaledVector(u, q[0] + m[0] / lm * k).addScaledVector(v, q[1] + m[1] / lm * k).addScaledVector(nr, q[2]);
   });
 }
-const NLG_BAY = { x0: 2.80, x1: 4.60, xm: 3.85, hz: 0.30 }, MLG_BAY = { x0: 14.80, x1: 16.00, yTop: -0.62 };
+const NLG_BAY = { x0: 2.80, x1: 4.60, xm: 3.85, hz: 0.30 }, MLG_BAY = { x0: 14.80, x1: 16.00, yTop: -1.10 }   // Ausschnitt bleibt unter der Verkleidung (deren Oberkante liegt hier bei -1,03);
 
 const SKIN = (function () {
   const TW = LOW ? 2048 : 4096, TH = TW / 2, K = TW / 4096;
