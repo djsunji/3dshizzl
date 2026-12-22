@@ -1450,7 +1450,6 @@ Im Browser steht `window.DRIFT` für Tests bereit (Zustand, Knöpfe, Zeit, Lekti
 
 Lernmodell, nicht für den Flugbetrieb. Gelände, Täler und der Punkt ESKAP sind erfunden. Der A321neo rechnet mit gerundeten Lehrwerten, keine Herstellerdaten: Polare CD = 0,021 + 0,040 · CL² ((L/D)max ≈ 17, mit stehendem Triebwerk + 0,0035), Wellenwiderstand über M 0,74, Schub ∝ σ^0,85, flach geregelt bis ISA +10 °C. Nettobahn und Abstände nach EASA CAT.POL.A.215 und CS 25.123 (2'000 ft im Sinkflug, 5 NM beidseits). Verbrauch während des Driftdowns nicht gerechnet. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
-
 ## Reichweite, Flugdauer und Cost Index (Range, Endurance & Cost Index)
 
 `reichweite/` (Seitentitel «Range, Endurance & Cost Index», auf Englisch) zeigt für die Fächer 032 Performance und 081 Principles of Flight, wie Geschwindigkeit, Höhe, Wind und Masse Reichweite und Flugdauer bestimmen (Dejan, 20.12.2026). Reiter Lessons · Range · Holding · Climb · Cost index.
@@ -2458,7 +2457,6 @@ node vogelschlag/src/pruefen.js
 
 Lernmodell, nicht für den Flugbetrieb. Statistik nach dem FAA-Bericht 1990 bis 2025, Regeln nach CS-25, CS-E, Air OPS und ICAO Doc 9137 Teil 3, Verhalten nach Airbus und Transport Canada. Schäden, Triebwerkswerte, Flugleistungen und die Wirkung der Abwehrmittel sind Lehrwerte. Die Landschaft ist das echte Seeland zwischen Murten-, Neuenburger- und Bielersee mit den Alpen im Süden: Luftbild SWISSIMAGE © swisstopo, Höhen AWS Terrain Tiles. Flughafen, Teich und Deponie sind erfunden.
 
-
 ## Minimum Altitudes & Route Charts (Mindesthöhen und Streckenkarte)
 
 `mindesthoehen/` (auf Englisch) zeigt MEA, MOCA, Route MORA, Grid MORA und MSA als farbige Flächen über den echten Alpen zwischen Zürich und Mailand, für 033 Flight Planning und 061 General Navigation (Dejan, 22.12.2026). Eine A321neo fliegt auf erfundenen Luftstrassen darüber.
@@ -3038,6 +3036,36 @@ node blitzschlag/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für Flugbetrieb oder Unterhalt. Prüfströme A bis D und Zonen nach FAA AC 20-53A, Häufigkeit, Höhe und Ablauf nach Airbus «Safety First», Boeing AERO, SKYbrary und MIT (2018), Elkton 1963 nach FAA «Lessons Learned», Masseverbindung beim Tanken nach Airbus und SKYbrary. Lehrwerte sind: Verteilung über die Höhen, Verweil- und Wiederholzeiten, Zonengrenzen am Flugzeug, Schmelztiefen, Spannungen und Ströme der Aufladung, Spannungen in den Kabeln und die Abstände 8 und 5 km auf dem Vorfeld. Blitzkanal, Ladungszeichen und Korona sind grösser gezeichnet als in Wirklichkeit. Luftbild SWISSIMAGE © swisstopo.
+
+## ADS-B und Surveillance (ADS-B & Surveillance)
+
+`adsb/` (Seitentitel «ADS-B & Surveillance», auf Englisch) vergleicht für das Fach 062 Radio Navigation, wie die Flugsicherung ein Luftfahrzeug sieht: Primärradar, SSR Mode S, ADS-B, Multilateration und ADS-C (Dejan, 22.12.2026). Reiter Lessons · Sensors · Ocean · Practice. Wie ein Radar im Innern arbeitet, steht in `radar/`, Kollisionswarnung in `tcas/`, Staffelung in `staffelung/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/adsb](https://djsunji.github.io/3dshizzl/adsb/)
+
+- Alpen: echtes Gelände mit sechs Luftfahrzeugen (A321neo, 777-9, Dash 8-400, H145, Cessna 172, ASK 21). Für jedes wird laufend gerechnet, welcher Sensor es hat und warum nicht (hinter einem Berg, kein Transponder, zu wenig Stationen, keine GNSS-Position)
+- Abdeckung als Fläche in wählbarer Höhe für jeden Sensor und jede Gruppe von Stationen
+- Multilateration: Puls in Zeitlupe mit Ankunftszeiten, Hyperbeln aus zwei bis vier Stationen, Unsicherheit und DOP
+- ADS-B-Nachricht mit den echten 112 Bit für das gewählte Luftfahrzeug (CPR und Prüfsumme gerechnet)
+- GNSS gestört und gefälscht, Transponder aus
+- Ansicht «Controller»: Bildschirm mit Quellen je Ziel, auf Wunsch mit der Wirklichkeit dahinter. Ansicht «Cockpit»: ADS-B In, TCAS und TIS-B
+- Reiter Ocean: 777-9 von Zürich nach New York mit ADS-C-Verträgen (periodic, event, demand, emergency), Küstenstationen und 66 Satelliten
+- 23 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage, dazu Übungsfragen, auch gerechnete
+
+### Bauen
+
+Die Quellen liegen in `adsb/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern und `06-fragen.js` Fragen, beide auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `25-gelaende.js` Alpen; `28-flieger.js` Luftfahrzeuge; `30-sensoren.js` Radartürme, Stationen, Abdeckung, Funkwege, Pulse, Hyperbeln; `35-wolken.js`; `40-ozean.js` Erde, Meldungen, Satelliten; `45-schirm.js` Lotsenbildschirm und Cockpit; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras und Bedienung).
+
+```sh
+node adsb/src/build.js
+node adsb/src/pruefen.js
+```
+
+`build.js` fügt alles zu `adsb/index.html` zusammen und nimmt Rahmen, Volumenwolken und Flugzeug-Auszüge aus `gemeinsam/`, dazu `a321neo/`, `b777-9/`, `dash8-400/`, `h145/`, `cessna-172/` und die ASK 21 aus `vorflug/`. Nach Änderungen dort neu bauen. Beim Öffnen lädt die Seite `mindesthoehen/alpen-data.js`, `mindesthoehen/alpen-bild.webp`, `navigationsglobus/earth.webp` und `gnss/earth-water.webp`. Für automatische Prüfungen gibt es `window.ADSB`; `window.ADSB_STOP = true` vor dem Laden hält die Bildschleife an.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Berge und Orte sind echt, das Netz aus Radars und Stationen, die Flüge und die 24-Bit-Adressen sind erfunden. Höhen sind 1.8-fach überhöht und im Bild leicht geglättet, Luftfahrzeuge und Masten stark vergrössert. Reichweiten (60 und 200 NM), Antennendrehung (5 s), Messfehler, die Grenze von 0.5 NM für ein verworfenes Ziel und die Ereignisgrenzen 300 ft und 5 NM sind Lehrwerte. Nach ICAO (ADS-B- und ADS-C-Unterlagen, Doc 4444), Verordnung (EU) 2023/1770, Eurocontrol «Wide Area Multilateration», EASA SIB 2022-02 und Aireon. Aus Allgemeinwissen und nicht nachgeschlagen: Satellitenhöhe 780 km, die Zahlen zu NIC 8, NACp 9 und SIL 3 und 8 bis 12 s Drehzeit bei Streckenradars. Satellitenbild: enthält veränderte Copernicus-Sentinel-Daten 2025/2026, Erde NASA Blue Marble, Höhen AWS Terrain Tiles.
 
 ## Leistung kleiner Flugzeuge, Klasse B (Light Aircraft Performance, Class B)
 
