@@ -49,10 +49,10 @@ c = comp({
   P.push(gridGeo(range(-1, 1, 16), [0, 1], (u, v) => [X + 0.24, gy(X + 0.24) - 0.05 * v, u * Math.min(1.5, halfW(X + 0.24, gy(X + 0.24), 0.05))]));
   /* Dunkle Verkleidung von der Haube bis knapp über die Scheibenunterkante: wie im Original liegt unter den Scheiben kein helles Wandstück.
      Stützpunkte = Unterkante der Scheiben aus CW_PTS (Frontscheibe, dann Schiebefenster) plus 4 cm, örtlich (x - DX, y - DY).
-     fpt(…, +0.03) liegt 3 cm innerhalb der Haut (positiver Abstand zeigt nach innen). */
+     fpt(…, -0.03) liegt 3 cm innerhalb der Haut (negativer Abstand zeigt nach innen). */
   const coamY = pchip([[1.10, 0.53], [1.65, 0.57], [1.80, 0.64], [1.95, 0.50], [2.25, 0.35], [2.62, 0.34]]);
   SIDES.forEach(e => P.push(gridGeo(stepsBy(1.12, 2.62, 0.05), range(0, 1, 6), (x, v) => {
-    const ya = gy(Math.max(GX0, x)) - 0.06, yb = Math.max(ya, Math.min(coamY(x), FT(x) - 0.003)), q = fpt(x, tOf(x, lerp(ya, yb, v), e), 0.03); return q;
+    const ya = gy(Math.max(GX0, x)) - 0.06, yb = Math.max(ya, Math.min(coamY(x), FT(x) - 0.003)), q = fpt(x, tOf(x, lerp(ya, yb, v), e), -0.03); return q;
   }, { flip: e > 0 })));
   c.add(merge(P), mHood, G, 'Glareshield');
   /* Hauptinstrumententafel, leicht nach vorn geneigt */

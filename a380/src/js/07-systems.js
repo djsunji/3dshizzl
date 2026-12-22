@@ -154,7 +154,7 @@ const APU = {};
   c.add(merge([cyl(0.42, 0.42, 1.3, 'x', 67.6, y0, 0, 20), cyl(0.24, 0.42, 0.5, 'x', 68.5, y0, 0, 18), tube([V(68.7, y0, 0), V(69.5, lerp(y0, ycAt(LEN), 0.5), 0), V(LEN - 0.05, ycAt(LEN), 0)], 0.15, { rs: 12 })]), m, null, 'Gas turbine and exhaust pipe');
   const yb = ycAt(66.6); c.add(box(0.05, 1.8, 1.6, 66.6, yb, 0), c.m(0x9a7b60, { rough: 0.6 }), null, 'Firewall');
   const xa = 67.2, xb = 68.2, tA = 0.70, p = pivot(c.g, fv3(xb, tA, 0.01), fv3(xb, tA + 0.32, 0.01), 1);
-  c.add(gridGeo(range(xa, xb, 6), range(tA, tA + 0.32, 6), (x, t) => fpt(x, t, 0.012)), c.m(0xf6f7f8, paint()), p.inner, 'Inlet flap');
+  c.add(gridGeo(range(xa, xb, 6), range(tA, tA + 0.32, 6), (x, t) => fpt(x, t, 0.012)), c.m(NIGHT, paint()), p.inner, 'Inlet flap');
   APU.flap = p;
 })();
 
@@ -184,16 +184,24 @@ const GLOW = (function () { const cv = document.createElement('canvas'); cv.widt
   lamp(V(NG.x + 0.3, FB(NG.x) - 0.35, 0), 0xfff3d0, 'land');
 })();
 c = comp({
-  id: 'sensoren', name: 'Air data sensors', short: 'Sensors', cat: 'Avionics and lights', ata: '34', color: 0x7ee0c2, anchor: [4.0, -0.6, 2.6],
-  text: 'At the nose, pitot probes measure total pressure, static ports the ambient pressure, and angle-of-attack sensors and temperature probes the state of the air. From these the air data computers calculate airspeed, altitude, Mach number and angle of attack for the displays, autopilot and flight controls.',
-  facts: [['Pitot probes', '3, heated'], ['Angle-of-attack sensors', '2'], ['Temperature probes', 'TAT-Sonde'], ['Computers', 'Air data and inertial reference system']],
-  parts: ['Pitot probes', 'Angle-of-attack sensors', 'Static ports', 'TAT-Sonde']
+  id: 'sensoren', name: 'Air data sensors', short: 'Sensors', cat: 'Avionics and lights', ata: '34', color: 0x7ee0c2, anchor: [3.2, -0.6, 2.4],
+  text: 'The A380 measures the air with combined probes at the nose. Three multi-function probes (MFP) each measure total pressure, angle of attack and total air temperature in one unit. Three side-slip angle probes (SSA) sit further forward, six integrated static probes (ISP) flush in the skin measure the ambient pressure. A standby pitot and standby static probes feed the standby instruments directly. From these the air data computers calculate airspeed, altitude, Mach number and angle of attack for the displays, autopilot and flight controls. All probes are heated; two ice detectors report ice build-up.',
+  facts: [['Multi-function probes (MFP)', '3: total pressure, angle of attack, temperature'], ['Side-slip angle probes (SSA)', '3'], ['Integrated static probes (ISP)', '6, flush in the skin'], ['Standby', '1 pitot probe, 2 static probes'], ['Ice detectors', '2'], ['Computers', 'Air data and inertial reference system (ADIRS)']],
+  parts: ['Multi-function probes', 'Side-slip angle probes', 'Static probes', 'Standby pitot', 'Ice detectors']
 });
 (function () {
-  const P = [], mS = c.m(0x9aa3ab, { metal: 0.9, rough: 0.25 });
-  [[3.9, -0.35, 1], [3.9, -0.85, 1], [3.9, -0.35, -1], [3.9, -0.85, -1]].forEach(q => { const t = tOf(q[0], q[1], q[2]), a = fv3(q[0], t, 0), b = fv3(q[0], t, 0.22); P.push(rod(a, b, 0.025, 6), rod(b, b.clone().add(V(-0.25, 0, 0)), 0.018, 6)); });
-  SIDES.forEach(side => { const t = tOf(5.2, -1.1, side), a = fv3(5.2, t, 0), b = fv3(5.2, t, 0.12); P.push(rod(a, b, 0.02, 6), box(0.16, 0.02, 0.06, b.x - 0.05, b.y, b.z)); });
-  c.add(merge(P), mS, null, 'Pitot probes and angle-of-attack sensors');
+  /* Lage nach Airbus «Antennas and Probes» (AC A380, Bild 2-11-0): MFP 1 links, MFP 2 und 3 rechts, SSA am Bug, ISP weiter hinten */
+  const P = [], D = [], mS = c.m(0xa9b0b7, { metal: 0.85, rough: 0.28 }), mP = c.m(0x8a9199, { metal: 0.6, rough: 0.4 });
+  const out = (x, y, side, o) => fv3(x, tOf(x, y, side), o);
+  const pitot = (x, y, side) => { const a = out(x, y, side, -0.01), b = out(x, y, side, 0.17), t = b.clone().add(V(-0.26, 0, 0)); P.push(rod(a, b, 0.016, 8, 0.028), rod(b, t, 0.014, 8, 0.008), sph(0.02, b.x, b.y, b.z, 1, 1, 1, 8, 6)); };
+  const vane = (x, y, side) => { const a = out(x, y, side, -0.01), b = out(x, y, side, 0.10); P.push(rod(a, b, 0.014, 8), box(0.17, 0.012, 0.05, b.x + 0.05, b.y, b.z)); D.push(disc(x, y, side, 0.07)); };
+  function disc(x, y, side, r) { const o = out(x, y, side, 0.004), n = V().fromArray(fnrm(x, tOf(x, y, side))), g = new T.CircleGeometry(r, 18); g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0, 0, 1), n))); g.translate(o.x, o.y, o.z); return g; }
+  [[2.95, -0.62, 1], [3.35, -0.50, -1], [3.35, -1.02, -1]].forEach(q => { pitot(q[0], q[1], q[2]); vane(q[0] + 0.32, q[1] - 0.04, q[2]); });   // MFP 1 bis 3: Staurohr mit Anstellwinkelfahne
+  pitot(3.05, -1.12, 1);                                                                                         // Standby-Pitot
+  [[1.35, -1.25, 1], [1.35, -1.25, -1], [1.35, -1.75, -1]].forEach(q => vane(q[0], q[1], q[2]));                 // SSA 1 bis 3
+  SIDES.forEach(side => { [[8.3, -0.2], [9.0, -2.0], [9.3, -2.3]].forEach(q => D.push(disc(q[0], q[1], side, 0.075))); D.push(disc(1.9, -1.55, side, 0.05)); });   // ISP und Standby-Statik
+  SIDES.forEach(side => { const a = out(5.3, -1.9, side, -0.01), b = out(5.3, -1.9, side, 0.09); P.push(rod(a, b, 0.012, 6)); });   // Eisdetektoren
+  c.add(merge(P), mS, null, 'Multi-function probes, side-slip probes, standby pitot'); c.add(merge(D), mP, null, 'Static probes', { cast: false });
 })();
 
 /* ====================== STRUKTUR (Spanten) ====================== */
