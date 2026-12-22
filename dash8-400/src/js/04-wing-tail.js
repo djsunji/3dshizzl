@@ -4,7 +4,8 @@ const nacaT = f => 5 * (0.2969 * Math.sqrt(Math.max(0, f)) - 0.126 * f - 0.3516 
 const camb = (f, m) => { const p = 0.4; return f < p ? m / (p * p) * (2 * p * f - f * f) : m / ((1 - p) * (1 - p)) * (1 - 2 * p + 2 * p * f - f * f); };
 /* Tragflügel (aus der Draufsicht von unten vermessen): durchgehend gerade zugespitzt, Vorderkante 4,3° gepfeilt,
    Hinterkante 4,3° nach vorn laufend; Tiefe in der Mitte 3,30 m, an der Spitze 1,18 m (ergibt 63,6 m² bei 28,42 m Spannweite).
-   Randkappe schräg geschnitten: die Vorderkante endet 0,5 m vor der Spitze. V-Form 2,3° ab der Gondel (am Boden gemessen). */
+   Randkappe schräg geschnitten: die Vorderkante endet 0,5 m vor der Spitze. V-Form 2,3° ab der Gondel (am Boden gemessen).
+   Nach Jane's (Dash-8-Familie): Profildicke 18 % an der Wurzel und 13 % an der Spitze, 3° Schränkung (die Spitze ist nach unten verdreht). */
 const SB = 4.95, ST = 14.21, ZN = 4.40, SR = 13.72;  // Knick aussen an der Gondel, Flügelspitze, Gondelmitte (seitlich), Beginn der Randkappe
 const WLE = 13.42, WCR = 3.30, WCT = 1.176;          // Vorderkante in der Mitte, Flügeltiefe in der Mitte und an der Spitze
 const wCh0 = s => lerp(WCR, WCT, s / ST), wRake = s => s > SR ? 0.90 * (s - SR) / (ST - SR) : 0;
@@ -12,13 +13,15 @@ const W = {
   le: s => WLE + 0.075 * s + wRake(s) * wCh0(s),
   ch: s => wCh0(s) * (1 - wRake(s)),
   y: s => 1.49 + (s > SB ? (s - SB) * Math.tan(2.3 * D2R) : 0),
-  th: s => lerp(0.165, 0.13, clamp((s - 1) / 13, 0, 1)),
+  th: s => lerp(0.18, 0.13, clamp((s - 1) / 13, 0, 1)),
+  tw: s => 3 * D2R * clamp((s - 1.345) / (ST - 1.345), 0, 1),   // Schränkung: Drehung um die t/4-Linie, Nase nach unten
   cam: 0.022, tip: ST
 };
 const tipK = (F, s) => { const a = F.tip - 0.16; return s <= a ? 1 : Math.sqrt(Math.max(0, 1 - Math.pow((s - a) / 0.16, 2))); };
+const twY = (F, s, f) => F.tw ? (f - 0.25) * F.ch(s) * Math.tan(F.tw(s)) : 0;   // Höhenversatz durch die Schränkung
 function foilPt(F, s, f, up, side) {
   const ch = F.ch(s), k = tipK(F, s), t = F.th(s) * nacaT(f) * k * (up ? 1 : -1);
-  return [F.le(s) + f * ch + (1 - k) * 0.06 * ch, F.y(s) + ch * (camb(f, F.cam) * k + t), s * (side || 1)];
+  return [F.le(s) + f * ch + (1 - k) * 0.06 * ch, F.y(s) + ch * (camb(f, F.cam) * k + t) + twY(F, s, f), s * (side || 1)];
 }
 /* Fläche eines Spannweitenbereichs [s0, s1] von der Vorderkante bis fMax (unten herum nach oben) */
 function wingSurf(F, s0, s1, fMax, ds, side, fMin) {
@@ -43,15 +46,28 @@ function surfGeo(F, s0, s1, f0, side, ds) {
   const pt = (s, u) => {
     const w = Math.abs(2 * u - 1), g = 1 - Math.cos(w * PI / 2), f = f0 + 0.012 + g * (1 - f0 - 0.012);
     const ch = F.ch(s), k = tipK(F, s), nose = Math.sqrt(clamp(g / 0.10, 0, 1)), t = F.th(s) * nacaT(f) * k * nose * 0.97 * (u > 0.5 ? 1 : -1);
-    return [F.le(s) + f * ch, F.y(s) + ch * (camb(f, F.cam) * k + t), s * side];
+    return [F.le(s) + f * ch, F.y(s) + ch * (camb(f, F.cam) * k + t) + twY(F, s, f), s * side];
   };
   return gridGeo(ss, us, pt, { flip: side < 0 });
 }
+/* Fugen einer Trimm- oder Hilfsklappe auf einer Ruderfläche: schmale dunkle Streifen auf Ober- und Unterseite (s0..s1, ab Tiefe f0 bis zur Hinterkante) */
+function tabSeams(F, s0, s1, f0, side) {
+  const out = [], wd = 0.011;
+  const P = (s, f, up) => { const ch = F.ch(s), k = tipK(F, s), t = F.th(s) * nacaT(f) * k * 0.97; return [F.le(s) + f * ch, F.y(s) + ch * camb(f, F.cam) * k + twY(F, s, f) + (up ? 1 : -1) * (ch * t + 0.0025), s * side]; };
+  [true, false].forEach(up => {
+    [s0, s1].forEach(s => out.push(gridGeo([s - wd / 2, s + wd / 2], range(f0, 0.995, 6), (ss, f) => P(ss, f, up), { flip: (side < 0) !== up })));
+    out.push(gridGeo(stepsBy(s0, s1, 0.3), [f0 - wd / 2 / F.ch(s0), f0 + wd / 2 / F.ch(s0)], (ss, f) => P(ss, f, up), { flip: (side < 0) !== up }));
+  });
+  return merge(out);
+}
+/* Statische Entlader: dünne Stäbe an der Hinterkante, 0,16 m lang */
+function wicks(F, list, side) { return merge(list.map(s => { const p = foilPt(F, s, 1, true, side); return rod(V(p[0] - 0.02, p[1], p[2]), V(p[0] + 0.15, p[1] - 0.004, p[2]), 0.004, 5, 0.002); })); }
+const MSEAM = { metal: 0, rough: 0.8 };
 const WINGC = 0xe3e6e9;
 c = comp({
   id: 'fluegel', name: 'Wing', short: 'Wing', cat: 'Structure', ata: '57', color: WINGC, cast: true, recv: true, anchor: [14.6, 2.0, 9.5],
-  text: 'The Dash 8-400 wing is a slender, straight high wing with a high aspect ratio. It consists of a continuous centre box above the fuselage and two outer wings that join at the nacelle. The spar box is also an integral tank. At the front the inner and outer wings carry pneumatic de-icing boots (the black strips), at the rear sit double-slotted flaps, outboard the ailerons and on top the spoilers.',
-  facts: [['Wingspan', '28.42 m'], ['Wing area', '63.1 m²'], ['Aspect ratio', 'approx. 12.8'], ['Sweep', 'Leading edge 4°, quarter-chord line practically straight'], ['Taper', '3.30 m at the centre, 1.18 m at the tip'], ['V-Form', 'outboard approx. 2.5°'], ['Design', 'Two-spar box, integral tanks']],
+  text: 'The Dash 8-400 wing is a slender, straight high wing with a high aspect ratio. It consists of a continuous centre box above the fuselage and two outer wings that join at the nacelle. The spar box is also an integral tank. At the front the inner and outer wings carry pneumatic de-icing boots (the black strips), at the rear sit single-slotted Fowler flaps, outboard the ailerons and on top the spoilers.',
+  facts: [['Wingspan', '28.42 m'], ['Wing area', '63.1 m²'], ['Aspect ratio', 'approx. 12.8'], ['Sweep', 'Leading edge 4°, quarter-chord line practically straight'], ['Taper', '3.30 m at the centre, 1.18 m at the tip'], ['Thickness', '18% at the root, 13% at the tip'], ['Washout', '3° (tip twisted nose-down)'], ['Dihedral', 'outboard 2.5°'], ['Design', 'Two-spar box, integral tanks']],
   parts: ['Centre box', 'Inner wing', 'Outer wing', 'Rear spar', 'Wing tip', 'Navigation lights']
 });
 const ZONES = [[0.95, 1.45, 1], [1.45, 3.85, 0.71, 'fi'], [3.85, 4.95, 1], [4.95, 10.85, 0.71, 'fo'], [10.85, 11.00, 1], [11.00, 13.50, 0.73, 'ail'], [13.50, ST, 1]];
@@ -73,8 +89,8 @@ const ZONES = [[0.95, 1.45, 1], [1.45, 3.85, 0.71, 'fi'], [3.85, 4.95, 1], [4.95
 /* ---------- Landeklappen, Querruder, Störklappen ---------- */
 c = comp({
   id: 'klappen', name: 'Flaps', short: 'Flaps', cat: 'Flight controls', ata: '27', color: 0x8ab4d8, cast: true, recv: true, anchor: [16.6, 1.4, 7.5],
-  text: 'Four double-slotted Fowler flaps (two per side, inboard and outboard of the nacelle) extend aft and deflect down. They increase area and camber so that the Dash 8-400 can land at about 120 kt despite its fast cruise wing. They are driven hydraulically from system no. 1 and synchronised mechanically via shafts; the lever has the positions 0, 5, 10, 15 and 35.',
-  facts: [['Settings', '0, 5, 10, 15, 35°'], ['Design', 'double-slotted, Fowler'], ['Drive', 'Hydraulics no. 1, drive unit in the fuselage, shafts and screwjacks'], ['Protection', 'Asymmetry shutoff']],
+  text: 'Four single-slotted Fowler flaps (two per side, inboard and outboard of the nacelle) extend aft and deflect down. They increase area and camber so that the Dash 8-400 can land at about 120 kt despite its fast cruise wing. They are driven hydraulically from system no. 1 and synchronised mechanically via shafts; the lever has the positions 0, 5, 10, 15 and 35.',
+  facts: [['Settings', '0, 5, 10, 15, 35°'], ['Design', 'single-slotted, Fowler'], ['Drive', 'Hydraulics no. 1, drive unit in the fuselage, shafts and screwjacks'], ['Protection', 'Asymmetry shutoff']],
   parts: ['Inboard flap', 'Outboard flap', 'Flap tracks', 'Drive shaft']
 });
 (function () {
@@ -86,7 +102,6 @@ c = comp({
       const pv = pivot(c.g, V(pA[0], pA[1], pA[2]), V(pB[0], pB[1], pB[2]));
       c.add(surfGeo(W, sa, sb, f0, side), m, pv.inner, q[2]);
       [sa + 0.08, sb - 0.08].forEach(s => c.add(wingRib(W, s, f0 + 0.015, 0.99, side), m, pv.inner, q[2]));
-      /* Vorflügelchen der Doppelspaltklappe (Vane): fährt mit */
       ANIM.flaps.push({ p: pv, side, ch: W.ch((sa + sb) / 2) });
       /* Schienenverkleidungen: zwei grosse, kanuförmige Verkleidungen unter jeder Aussenklappe (innen laufen die Schienen in Rumpf und Gondel) */
       q[3].forEach(s => {
@@ -98,31 +113,35 @@ c = comp({
 })();
 c = comp({
   id: 'querruder', name: 'Aileron', short: 'Aileron', cat: 'Flight controls', ata: '27', color: 0x6fd0c0, cast: true, recv: true, anchor: [15.3, 2.2, 12.4],
-  text: 'The ailerons sit outboard on the wing trailing edge and are moved mechanically via cables from the control wheel, without hydraulics. Trim tabs on the ailerons ease the control forces. Together with the roll spoilers they provide roll control.',
+  text: 'The ailerons sit outboard on the wing trailing edge and are moved mechanically via cables from the control wheel, without hydraulics. A geared tab on each aileron eases the control forces, and a trim tab on the right aileron holds the roll trim. Together with the roll spoilers they provide roll control. The thin rods at the trailing edge are static dischargers.',
   facts: [['Drive', 'mechanical, cables (no hydraulics)'], ['Aids', 'Trim and balance tabs'], ['Interaction', 'Roll spoilers from small deflection']],
-  parts: ['Aileron', 'Trim tab', 'Control surface hinges']
+  parts: ['Aileron', 'Geared tab', 'Trim tab', 'Static dischargers']
 });
 (function () {
-  const m = c.m(0xdfe2e5, paint({ rough: 0.45, side: T.DoubleSide }));
+  const m = c.m(0xdfe2e5, paint({ rough: 0.45, side: T.DoubleSide })), mSm = c.m(0x4d555d, MSEAM), mWk = c.m(0x202428, { metal: 0.2, rough: 0.6 });
   SIDES.forEach(side => {
     const sa = 11.02, sb = 13.48, f0 = 0.73;
     const pA = foilPt(W, side > 0 ? sa : sb, f0 + 0.04, true, side), pB = foilPt(W, side > 0 ? sb : sa, f0 + 0.04, true, side), qA = foilPt(W, side > 0 ? sa : sb, f0 + 0.04, false, side), qB = foilPt(W, side > 0 ? sb : sa, f0 + 0.04, false, side);
     const pv = pivot(c.g, V(pA[0], (pA[1] + qA[1]) / 2, pA[2]), V(pB[0], (pB[1] + qB[1]) / 2, pB[2]));
     c.add(surfGeo(W, sa, sb, f0, side), m, pv.inner, 'Aileron');
     [sa, sb].forEach(s => c.add(wingRib(W, s, f0 + 0.015, 0.99, side), m, pv.inner, 'Aileron'));
+    /* Hilfsruder an der Hinterkante: innen die Getriebeklappe (geared tab), daneben die Trimmklappe (nur am rechten Querruder) */
+    c.add(tabSeams(W, 11.10, 11.95, 0.90, side), mSm, pv.inner, 'Geared tab', { cast: false });
+    if (side < 0) c.add(tabSeams(W, 12.00, 12.60, 0.90, side), mSm, pv.inner, 'Trim tab', { cast: false });
+    c.add(wicks(W, [11.5, 12.3, 13.1], side), mWk, pv.inner, 'Static dischargers', { cast: false });
     ANIM.ail.push({ p: pv, side });
   });
 })();
 c = comp({
   id: 'spoiler', name: 'Spoilers', short: 'Spoiler', cat: 'Flight controls', ata: '27', color: 0xe0a060, cast: true, recv: true, anchor: [15.2, 2.1, 7.0],
-  text: 'On the upper wing surface there are two roll spoilers (inboard and outboard) and one ground spoiler per side. The roll spoilers only extend on the side of the down-going wing and assist the ailerons. After touchdown all spoilers extend as lift dumpers so that the weight comes onto the wheels and the brakes work.',
-  facts: [['Roll spoilers', '2 per side, hydraulic (system 1 inboard, system 2 outboard)'], ['Ground spoilers', '1 per side, ground only'], ['Controls', 'Spoiler Control Unit (SCU)']],
-  parts: ['Inboard roll spoiler', 'Outboard roll spoiler', 'Ground spoiler']
+  text: 'On the upper wing surface, outboard of each nacelle, there are two spoilers per side (inboard and outboard), four in total. In flight they work as roll spoilers: they only extend on the side of the down-going wing and assist the ailerons. After touchdown all four extend fully as lift dumpers (ground mode) so that the weight comes onto the wheels and the brakes work. The Dash 8-400 has no separate ground spoilers.',
+  facts: [['Roll spoilers', '2 per side, hydraulic (system 1 inboard, system 2 outboard)'], ['Ground mode', 'all 4 extend at touchdown (lift dump)'], ['Above 170 kt', 'outboard spoilers locked out'], ['Controls', 'Spoiler Control Unit (SCU)']],
+  parts: ['Inboard roll spoiler', 'Outboard roll spoiler']
 });
 (function () {
   const m = c.m(0xe4e7ea, paint({ rough: 0.45, side: T.DoubleSide }));
   SIDES.forEach(side => {
-    [[5.30, 7.95, 'roll', 'Inboard roll spoiler'], [8.00, 10.65, 'roll', 'Outboard roll spoiler'], [1.60, 3.70, 'gnd', 'Ground spoiler']].forEach(q => {
+    [[5.30, 7.95, 'roll', 'Inboard roll spoiler'], [8.00, 10.65, 'roll', 'Outboard roll spoiler']].forEach(q => {
       const f0 = 0.55, f1 = 0.71, sa = q[0], sb = q[1];
       const pA = foilPt(W, side > 0 ? sa : sb, f0, true, side), pB = foilPt(W, side > 0 ? sb : sa, f0, true, side);
       const pv = pivot(c.g, V(pA[0], pA[1], pA[2]), V(pB[0], pB[1], pB[2]));
@@ -138,6 +157,7 @@ c = comp({
 /* Seitenflosse in (x, y), aus der Seitenansicht vermessen: h = Höhe über der Wurzel y 1.15; Vorderkante 29° gepfeilt,
    Hinterkante 19°. Das Höhenleitwerk sitzt 5,43 m über der Rumpfmitte; seine Hinterkante ist gerade, die Vorderkante 13° gepfeilt. */
 const VT = { base: 1.15, h: 4.275, le: h => 27.043 + h * 0.567, ch: h => 3.925 - 0.208 * h, th: 0.145 };
+const HORN = 0.46;                                       // Breite des Hornausgleichs am Höhenruder
 const HT = { le: s => 29.24 + s * 0.228, ch: s => 2.57 - 0.228 * s, y: s => VT.base + VT.h, th: () => 0.11, cam: 0, tip: 4.635 };
 /* Rückengrat: ab der Flügelverkleidung rund 0,2 m über dem Rumpfrücken, ab x 22 mit 8° ansteigend in die Flossenvorderkante */
 const DORS = pchip([[16.2, 1.52], [17.0, 1.54], [20.0, 1.56], [22.0, 1.62], [23.0, 1.72], [24.0, 1.85], [26.0, 2.13], [27.76, 2.40]]);
@@ -204,22 +224,31 @@ c = comp({
 });
 (function () {
   const m = c.m(0xe4e7ea, paint({ rough: 0.45, side: T.DoubleSide })), mw = c.m(0x8d949b, { metal: 0.3, rough: 0.6 });
-  SIDES.forEach(side => { c.add(wingSurf(HT, 0.0, HT.tip, 0.62, 0.25, side), m, null, 'Stabilizer'); c.add(wingWall(HT, 0.0, HT.tip - 0.16, 0.62, side), mw, null, 'Rear spar'); });
+  /* Die Flosse endet HORN vor der Spitze: das äusserste Stück gehört als Hornausgleich zum Höhenruder (siehe dort) */
+  SIDES.forEach(side => { c.add(wingSurf(HT, 0.0, HT.tip - HORN, 0.62, 0.25, side), m, null, 'Stabilizer'); c.add(wingWall(HT, 0.0, HT.tip - HORN, 0.62, side), mw, null, 'Rear spar');
+    c.add(wingRib(HT, HT.tip - HORN, 0, 0.62, side), m, null, 'Stabilizer'); });
 })();
 c = comp({
   id: 'hoehenruder', name: 'Elevators', short: 'Elevators', cat: 'Flight controls', ata: '27', color: 0x9ad06f, cast: true, recv: true, anchor: [32.4, 6.1, 2.4],
-  text: 'Two elevators, each with three hydraulic actuators (PCU) from systems 1, 2 and 3. The control column moves them via cables, and the actuators supply the force. If one side jams, the sides can be separated mechanically (pitch disconnect). Trim tabs on the elevator hold the pitch trim.',
-  facts: [['Drive', 'hydraulic, 3 PCUs per side'], ['Controls', 'Cables from the control columns'], ['Trim', 'Trim tabs, electric'], ['Pitch Disconnect', 'separates left and right side']],
-  parts: ['Left elevator', 'Right elevator', 'Trim tabs', 'Actuators']
+  text: 'Two elevators, each with three hydraulic actuators (PCU) from systems 1, 2 and 3. The control column moves them via cables, and the actuators supply the force. If one side jams, the sides can be separated mechanically (pitch disconnect). Trim tabs on the elevator hold the pitch trim. At the tip each elevator reaches forward to the leading edge: this horn balance lies ahead of the hinge line and relieves the hinge moment.',
+  facts: [['Drive', 'hydraulic, 3 PCUs per side'], ['Controls', 'Cables from the control columns'], ['Trim', 'Trim tabs, electric'], ['Balance', 'Horn balance at the tips'], ['Pitch Disconnect', 'separates left and right side']],
+  parts: ['Left elevator', 'Right elevator', 'Horn balance', 'Trim tabs', 'Spring tabs', 'Static dischargers']
 });
 (function () {
-  const m = c.m(0xdfe2e5, paint({ rough: 0.45, side: T.DoubleSide }));
+  const m = c.m(0xdfe2e5, paint({ rough: 0.45, side: T.DoubleSide })), mSm = c.m(0x4d555d, MSEAM), mWk = c.m(0x202428, { metal: 0.2, rough: 0.6 });
   SIDES.forEach(side => {
-    const sa = 0.24, sb = HT.tip - 0.12, f0 = 0.62;
+    const sa = 0.24, sb = HT.tip - HORN + 0.02, f0 = 0.62;
     const a = foilPt(HT, side > 0 ? sa : sb, f0 + 0.04, true, side), b = foilPt(HT, side > 0 ? sb : sa, f0 + 0.04, true, side);
     const pv = pivot(c.g, V(a[0], HT.y(0) + 0.0, a[2]), V(b[0], HT.y(HT.tip) + 0.0, b[2]));
     c.add(surfGeo(HT, sa, sb, f0, side, 0.25), m, pv.inner, 'Elevators');
-    [sa, sb].forEach(s => c.add(wingRib(HT, s, f0 + 0.015, 0.99, side), m, pv.inner, 'Elevators'));
+    c.add(wingRib(HT, sa, f0 + 0.015, 0.99, side), m, pv.inner, 'Elevators');
+    /* Hornausgleich: das Ruder reicht an der Spitze bis zur Vorderkante vor (Fläche vor der Drehachse entlastet das Ruder) */
+    c.add(wingSurf(HT, HT.tip - HORN + 0.02, HT.tip, 1, 0.1, side), m, pv.inner, 'Horn balance');
+    c.add(wingRib(HT, HT.tip - HORN + 0.02, 0, 1, side), m, pv.inner, 'Horn balance');
+    /* je Ruder zwei Hilfsklappen: innen die Trimmklappe, aussen die Federklappe */
+    c.add(tabSeams(HT, 0.45, 1.75, 0.86, side), mSm, pv.inner, 'Trim tab', { cast: false });
+    c.add(tabSeams(HT, 1.85, 3.10, 0.86, side), mSm, pv.inner, 'Spring tab', { cast: false });
+    c.add(wicks(HT, [1.2, 2.4, 3.5, 4.45], side), mWk, pv.inner, 'Static dischargers', { cast: false });
     ANIM.elev.push({ p: pv, side });
   });
 })();
@@ -238,9 +267,12 @@ c = comp({
   const A = V(VT.le(0) + 0.63 * VT.ch(0), VT.base, 0), B = V(VT.le(VT.h) + 0.63 * VT.ch(VT.h), VT.base + VT.h, 0);
   const p1 = pivot(c.g, A, B);
   SIDES.forEach(side => c.add(segGeo(0.62, 0.83, side), m, p1.inner, 'Forward rudder'));
+  /* Rückwand des vorderen Ruders: sonst sähe man durch den Spalt vor dem hinteren Ruder ins Leere */
+  c.add(gridGeo(stepsBy(0.12, VT.h - 0.24, 0.3), [0, 1], (h, v) => { const q = finPt(h, 0.83, 1); return [q[0], q[1], lerp(q[2], -q[2], v)]; }), c.m(0x1a2238, { metal: 0.3, rough: 0.6 }), p1.inner, 'Forward rudder', { cast: false });
   const A2 = V(VT.le(0) + 0.835 * VT.ch(0), VT.base, 0), B2 = V(VT.le(VT.h) + 0.835 * VT.ch(VT.h), VT.base + VT.h, 0);
   const p2 = pivot(p1.inner, A2, B2);
   SIDES.forEach(side => c.add(segGeo(0.83, 1.0, side), m, p2.inner, 'Aft rudder'));
+  c.add(merge([0.9, 2.0, 3.1].map(h => { const q = finPt(h, 1, 1); return rod(V(q[0] - 0.02, q[1], 0), V(q[0] + 0.15, q[1] - 0.01, 0), 0.004, 5, 0.002); })), c.m(0x202428, { metal: 0.2, rough: 0.6 }), p2.inner, 'Static dischargers', { cast: false });
   ANIM.rud.push({ p: p1, k: 1 }, { p: p2, k: 1 });
 })();
 
@@ -265,7 +297,7 @@ c = comp({
   id: 'gondel', name: 'Engine nacelles', short: 'Nacelle', cat: 'Engines', ata: '54', color: 0xdfe3e6, cast: true, recv: true, clip: true, anchor: [XP + 2.2, YP - 1.0, ZN + 0.7],
   text: 'The long nacelle hangs under the wing and reaches far behind the wing trailing edge. At the front sits the propeller gearbox with the spinner, below it the chin air inlet, which leads the air via an S-duct to the core engine. The exhaust runs through a long jet pipe and exits at the rear end of the nacelle. Under the jet pipe is the well for the main landing gear, which retracts aft. The cowlings can be opened for maintenance; switched to transparent, the model shows the engine and gear well.',
   facts: [['Position', '4.40 m from the fuselage centre line'], ['Length', 'approx. 7.5 m from the propeller plane'], ['Contents', 'PW150A, gearbox, oil cooler, jet pipe, main landing gear'], ['Fire protection', 'Firewall, 2 extinguisher bottles']],
-  parts: ['Inlet lip', 'Upper cowling', 'Side panels', 'Exhaust nozzle', 'Gear doors']
+  parts: ['Inlet lip', 'Upper cowling', 'Side panels', 'Oil cooler exit flap', 'Exhaust nozzle', 'Gear doors']
 });
 (function () {
   const m2 = c.m(NIGHT, paint({ side: T.DoubleSide })), m = c.m(NIGHT, paint()), mIn = c.m(0x3b4047, { metal: 0.2, rough: 0.75, side: T.BackSide }), mi = c.m(0x1f2328, { metal: 0.4, rough: 0.6 }), mx = c.m(0x6a6f75, { metal: 0.85, rough: 0.35 }), mlip = c.m(0x15171a, { metal: 0.1, rough: 0.55 });
@@ -311,6 +343,10 @@ c = comp({
     /* Gondelrücken über dem Flügel: flache Verkleidung von der Vorderkante bis hinter den Hinterholm */
     { const le = W.le(ZN), ch = W.ch(ZN), up = x => foilPt(W, ZN, clamp((x - le) / ch, 0, 1), true, 1)[1];
       c.add(loft(range(le - 0.25, le + ch * 0.80, 18).map(x => { const u = (x - le + 0.25) / (ch * 0.80 + 0.25), sh = Math.pow(Math.sin(PI * Math.pow(u, 0.55)), 0.7); return { x, y0: up(x) - 0.22, y1: up(x) + 0.012 + 0.065 * sh, w: 0.05 + 0.41 * sh, z: z0 }; }), 2.4, 20), m2, null, 'Nacelle top'); }
+    /* Auslass der Ölkühlerluft: kleine, hinten leicht geöffnete Klappe unter der Gondel hinter dem Kinn-Einlauf (Lage angenähert) */
+    { const x0 = XP + 2.05, x1 = XP + 2.50, aa = [1.5 * PI - 0.24, 1.5 * PI + 0.24];
+      c.add(gridGeo(range(x0, x1, 4), aa, (x, a) => nacPt(x, a, z0, 0.004 + 0.07 * (x - x0) / (x1 - x0)), { flip: true }), m2, null, 'Oil cooler exit flap', { cast: false });
+      c.add(gridGeo([x1 - 0.14, x1 + 0.10], [aa[0] + 0.02, aa[1] - 0.02], (x, a) => nacPt(x, a, z0, 0.003), { flip: true }), c.m(0x08090b, { metal: 0, rough: 0.9 }), null, 'Oil cooler exit', { cast: false }); }
     /* Fahrwerkstüren unter der Gondel: das vordere Paar am Bein bleibt bei ausgefahrenem Fahrwerk offen,
        das lange hintere Paar öffnet nur während des Fahrens (seq) */
     [[NDOOR.x0, NDOOR.xm, false], [NDOOR.xm, NDOOR.x1, true]].forEach(seg => [1, -1].forEach(ds => {
