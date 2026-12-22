@@ -1,0 +1,78 @@
+// Zwei Zylinder nebeneinander im gleichen Massstab, halb aufgeschnitten: links Benzin (TSIO-360, 7.5 : 1), rechts Diesel (AE300, 18 : 1).
+// Dichtfläche des Kopfs bei y = 0, der Kolben läuft darunter. Das Gas rechnet ein Schattierer durch den halben Zylinder (Flammenfront, Strahlen, Klopfen).
+const CYC = new T.Group(); scene.add(CYC); const CY = {}; const CFLOOR = -6.6;
+const GASF = `
+uniform float uR, uY0, uY1, uBowl, uTime, uB, uBf, uKind, uInj, uKn, uFresh, uHeat; uniform vec3 uCol, uCam; varying vec3 vL;
+float h3(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
+float ns(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fb(vec3 p){ return ns(p) * .55 + ns(p * 2.1 + 7.) * .3 + ns(p * 4.3 + 3.) * .15; }
+void main(){
+  vec3 ro = uCam, rd = normalize(vL - uCam); float t = length(vL - uCam), st = uR * 2.4 / 34.; vec3 acc = vec3(0.); float al = 0.; t += st * h3(vec3(gl_FragCoord.xy, 1.));
+  for (int i = 0; i < 34; i++) {
+    vec3 p = ro + rd * t; t += st; float r = length(p.xz); float cap = uKind < .5 ? .2 * sqrt(max(0., 1. - r * r / (uR * uR))) - .012 : -.003; float bow = uBowl > 0. && r < uR * .62 ? uBowl : 0.; if (r > uR || p.z > 0. || p.y > cap || p.y < uY0 - bow) continue;
+    vec3 c = uCol; float d = .28; float n = fb(p * 9. + vec3(0., -uTime * 1.4, uTime * .5));
+    if (uKind < .5) { // Benzin: Flammenfront läuft von den Kerzen nach aussen
+      float q = min(length(p - vec3(0., .08, 0.)), 9.) + (n - .5) * .22, fr = uBf * uR * 1.75;
+      if (uB > .001 && uFresh < .5) { float inside = smoothstep(fr + .03, fr - .03, q), front = exp(-pow((q - fr) / .06, 2.)) * step(uB, .995); c = mix(uCol, mix(vec3(.62, .16, .04), vec3(1., .4, .07), uHeat * (.55 + n * .7)), inside); d = mix(.28, .75 * uHeat + .25, inside) + front * 2.6; c = mix(c, vec3(.3, .62, 1.), front);
+        if (uKn > .01) { float e = smoothstep(uR * .62, uR, r) * (1. - inside); c = mix(c, vec3(1., .95, .9), e * uKn); d += e * uKn * 7.; } }
+    } else { // Diesel: Strahlen aus der Düse, Flamme um die Strahlen
+      float a = atan(p.x, -p.z), k = 6.; float aa = mod(a + 3.14159 / k, 6.28318 / k) - 3.14159 / k; float along = r, off = length(vec2(aa * r, p.y + .015 + r * .36)); float cone = .012 + r * .13; float L = uInj * uR * .98;
+      float sp = smoothstep(cone, cone * .35, off) * step(r, L) * step(.001, uInj); 
+      if (uB > .001 && uFresh < .5) { float fl = smoothstep(.62 - uB * .75, .95 - uB * .55, n + (1. - smoothstep(0., cone * 4., off)) * .5); fl *= mix(1., .55, smoothstep(.6, 1., uB)); c = mix(uCol, mix(vec3(.75, .1, .01), vec3(1., .5, .1), clamp(n * 1.3 * uHeat, 0., 1.)), fl); d = mix(.3, .4 + 1.5 * uHeat, fl); }
+      c = mix(c, vec3(1., .86, .2), sp * .9); d += sp * 3.4;
+    }
+    float a2 = 1. - exp(-d * st * 8.); acc += (1. - al) * a2 * c; al += (1. - al) * a2; if (al > .97) break;
+  }
+  if (al < .01) discard; gl_FragColor = vec4(acc / max(al, .001), al); gl_FragColor.rgb = pow(gl_FragColor.rgb, vec3(1. / 2.2));
+}`;
+(function () {
+  const mk = (kind, X, sc) => {
+    const c = R.CYL[kind], g = new T.Group(); g.position.set(X, 0, 0); g.scale.setScalar(sc); CYC.add(g); const r = c.bore / 200, H = c.stroke / 100, gas = kind === 'gas', L = c.rod * H, ch = 0.44, clr = gas ? 0.03 : 0.012, u = { g, r, H, L, ch, clr, c, kind }; CY[kind] = u;
+    // Laufbuchse: Benzin mit Kühlrippen, Diesel mit Wassermantel. Nur die hintere Hälfte (z < 0)
+    const o = { a0: Math.PI / 2, len: Math.PI, seg: 72, crease: 20, cut: CUT2 }, bot = -(H + ch + 0.42); let pr;
+    if (gas) { pr = [[r, 0], [r, bot], [r + 0.07, bot], [r + 0.07, -1.28], [r + 0.3, -1.28], [r + 0.3, -1.18], [r + 0.075, -1.18]]; for (let i = 13; i >= 0; i--) { const y = -0.03 - i * 0.083; pr.push([r + 0.075, y - 0.024], [r + 0.27, y - 0.016], [r + 0.27, y + 0.004], [r + 0.075, y + 0.014]); } pr.push([r + 0.075, 0]); add(g, rev(pr, MATS.nickel, o)); }
+    else { add(g, rev([[r, 0], [r, bot], [r + 0.08, bot], [r + 0.08, -1.12], [r + 0.3, -1.12], [r + 0.3, 0], [r + 0.2, 0], [r + 0.2, -1.0], [r + 0.08, -1.0], [r + 0.08, 0]], MATS.iron, o)); add(g, rev([[r + 0.085, -0.06], [r + 0.085, -0.99], [r + 0.195, -0.99], [r + 0.195, -0.06]], new T.MeshStandardMaterial({ color: lin('#2f8fe0'), transparent: true, opacity: 0.55, roughness: 0.2, depthWrite: false }), Object.assign({}, o, { cut: new T.MeshBasicMaterial({ color: lin('#3c9df0'), side: T.DoubleSide }) }))); }
+    // Kopf
+    const vx = gas ? 0.275 : 0.205, vr = gas ? 0.21 : 0.15, vy = gas ? 0.15 : 0, hw = r + 0.32, hh = 0.95; Object.assign(u, { vx, vr, vy });
+    const f = (x, y, z) => { const o = sBox(x, y, z, [0, hh / 2, 0], [hw, hh / 2, hw * 0.92], 0.05); let h = gas ? sEll(x, y, z, [0, 0, 0], [r - 0.02, 0.2, r - 0.02]) : 9; for (const s of [-1, 1]) h = Math.min(h, sPath(x, y, z, [[s * vx, vy - 0.1, 0, vr * 0.92], [s * vx, vy + 0.12, 0, vr * 0.8], [s * (vx + 0.16), vy + 0.4, 0, vr * 0.8], [s * (hw + 0.1), vy + 0.5, 0, vr * 0.85]], vr), Math.max(Math.hypot(x - s * vx, z) - 0.035, vy - y)); h = Math.min(h, gas ? Math.max(Math.hypot(x, z) - 0.075, vy - y) : Math.max(Math.hypot(x, z) - 0.05, -0.1 - y)); if (!gas) h = Math.min(h, Math.max(Math.hypot(x, z) - 0.095, 0.2 - y)); return Math.max(o, -h); };
+    g.add(cast(f, [-hw - 0.08, -0.08, -hw], [hw + 0.08, hh + 0.08, hw], 0.036, gas ? MATS.head : MATS.head, 2, 0, -1, MATS.cutB, { cap: 0.012 }));
+    if (gas) for (let i = 0; i < 6; i++) for (const s of [-1, 1]) rbox(g, 0.16, 0.022, hw * 1.0, MATS.head, [s * (hw + 0.06), 0.1 + i * 0.075, -hw * 0.45], null, 0.01, 0.004);
+    // Kanäle nach aussen
+    [-1, 1].forEach(s => { const w = way([[s * (hw - 0.02), vy + 0.5, -0.02], [s * (hw + 0.95), vy + 0.5, -0.02]], 0.1); duct(g, w, vr * 0.85, s < 0 ? '#bfe0ff' : '#ff9d6b', { bands: [0.02], solid: MATS.comp }); u[s < 0 ? 'fi' : 'fe'] = flow(g, new T.CatmullRomCurve3((s < 0 ? [[-hw - 0.62, vy + 0.5, 0], [-hw, vy + 0.5, 0], [-vx - 0.16, vy + 0.4, 0], [-vx, vy + 0.1, 0], [-vx - 0.05, -0.25, 0]] : [[vx - 0.05, -0.25, 0], [vx, vy + 0.1, 0], [vx + 0.16, vy + 0.4, 0], [hw, vy + 0.5, 0], [hw + 0.62, vy + 0.5, 0]]).map(q => V(...q))), { n: 16, size: 0.055, v: 1.5, rad: vr * 0.45, col: s < 0 ? FL.air : FL.ex }); if (s < 0 && gas) u.ff = flow(g, new T.CatmullRomCurve3([[-hw - 0.18, vy + 0.62, 0], [-hw, vy + 0.5, 0], [-vx - 0.16, vy + 0.4, 0], [-vx, vy + 0.1, 0], [-vx - 0.05, -0.25, 0]].map(q => V(...q))), { n: 8, size: 0.05, v: 1.5, rad: vr * 0.35, col: '#ffcf1f', seed: 8 }); });
+    if (gas) { const nz = rod(g, [-hw - 0.3, vy + 0.98, 0], [-hw - 0.2, vy + 0.68, 0], 0.045, M.brass, 14); u.nz = nz; u.thr = new T.Group(); u.thr.position.set(-hw - 0.5, vy + 0.5, 0); g.add(u.thr); add(u.thr, rev([[0, -0.012], [0.17, -0.008], [0.17, 0.008], [0, 0.012]], M.bronze, { seg: 28 }), null, [0, 0, Math.PI / 2]); rod(u.thr, [0, 0, -0.22], [0, 0, 0.26], 0.025, MATS.shaft); }
+    // Ventile
+    u.V = [-1, 1].map(s => { const v = new T.Group(); v.position.set(s * vx, vy, 0); g.add(v); add(v, rev([[0, -0.02], [vr, -0.02], [vr, 0.01], [vr * 0.35, 0.1], [0.03, 0.2], [0.03, 1.32], [0, 1.32]], s < 0 ? MATS.water : MATS.cut, { seg: 36 })); rod(v, [0, 1.2, 0], [0, 1.25, 0], 0.1, MATS.bolt, 20); const sp = helix(0.085, 0.36, 5, 0.014); sp.position.set(s * vx, vy + (gas ? 0.82 : 0.96), 0); g.add(sp); return { v, sp }; });
+    if (gas) { u.plug = new T.Group(); u.plug.position.set(0, vy + 0.0, 0); g.add(u.plug); add(u.plug, rev([[0, 0.03], [0.018, 0.03], [0.018, 0.09], [0.07, 0.1], [0.07, 0.5], [0.11, 0.52], [0.11, 0.7], [0.06, 0.74], [0.05, 1.05], [0.03, 1.06], [0.03, 1.16], [0, 1.16]], M.white, { seg: 28 })); add(u.plug, rev([[0.07, 0.1], [0.078, 0.1], [0.078, 0.5], [0.118, 0.52], [0.118, 0.68], [0.07, 0.68]], MATS.bolt, { seg: 6 })); rbox(u.plug, 0.1, 0.018, 0.03, MATS.bolt, [0.03, -0.02, 0], null, 0.004, 0.002); u.spark = new T.Sprite(new T.SpriteMaterial({ map: DOT, color: 0xdff2ff, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false })); u.spark.position.set(0, vy + 0.0, 0.03); u.spark.scale.setScalar(0.32); g.add(u.spark); }
+    else { add(g, rev([[0, -0.03], [0.02, -0.03], [0.045, 0.0], [0.05, 0.2], [0.09, 0.24], [0.09, 0.9], [0.13, 0.94], [0.13, 1.3], [0, 1.3]], MATS.rail, { seg: 28 })); hose(g, [[0, 1.3, 0], [0, 1.5, 0], [0.55, 1.5, 0]], 0.035, MATS.rail, 0.1); u.gm = new T.MeshStandardMaterial({ color: lin('#8d8378'), metalness: 0.7, roughness: 0.4, emissive: lin('#ff5a12'), emissiveIntensity: 0 }); rod(g, [0.085, -0.05, 0.03], [0.1, 0.24, 0.13], 0.017, u.gm, 12); rod(g, [0.1, 0.24, 0.13], [0.13, 0.78, 0.31], 0.04, MATS.bolt, 14); }
+    // Kolben (Diesel mit Mulde), Pleuel, Kurbel
+    u.P = new T.Group(); g.add(u.P); const q = r - 0.006, ri = gas ? [0.09, 0.17, 0.25] : [0.08, 0.15, 0.22], pp = gas ? [[0, 0], [q, 0]] : [[0, -0.045], [0.05, -0.05], [0.13, -0.115], [0.21, -0.13], [0.25, -0.09], [0.245, 0], [q, 0]]; for (const y of ri) pp.push([q, -y + 0.018], [q - 0.03, -y + 0.018], [q - 0.03, -y - 0.018], [q, -y - 0.018]); pp.push([q, -0.86], [q - 0.09, -0.86], [q - 0.09, -0.32], [0, -0.3]); add(u.P, rev(pp, MATS.cast, { a0: Math.PI / 2, len: Math.PI, seg: 60, cut: new T.MeshStandardMaterial({ color: lin('#8f979f'), metalness: 0.5, roughness: 0.5, side: T.DoubleSide }) })); for (const y of ri) add(u.P, rev([[q - 0.03, -y - 0.014], [r - 0.001, -y - 0.014], [r - 0.001, -y + 0.014], [q - 0.03, -y + 0.014]], M.dark, { a0: Math.PI / 2, len: Math.PI, seg: 60, cut: new T.MeshBasicMaterial({ color: lin('#23272c'), side: T.DoubleSide }) }));
+    u.bowl = gas ? 0 : 0.12; rod(u.P, [0, -ch, -0.3], [0, -ch, 0.12], 0.115, MATS.shaft, 24);
+    u.R = new T.Group(); g.add(u.R); add(u.R, rev([[0.115, -0.09], [0.18, -0.09], [0.18, 0.09], [0.115, 0.09]], MATS.nickel, { seg: 28 }), [0, 0, 0], [Math.PI / 2, 0, 0]); rbox(u.R, 0.2, L - 0.42, 0.1, MATS.nickel, [0, -L / 2 + 0.04, 0], null, 0.05, 0.02); add(u.R, rev([[0.19, -0.1], [0.3, -0.1], [0.3, 0.1], [0.19, 0.1]], MATS.nickel, { seg: 32 }), [0, -L, 0], [Math.PI / 2, 0, 0]);
+    u.K = new T.Group(); u.cy = -(clr + ch + L + H / 2); u.K.position.set(0, u.cy, 0); g.add(u.K); rod(u.K, [0, 0, -0.75], [0, 0, -0.18], 0.24, MATS.shaft, 32); rod(u.K, [0, H / 2, -0.3], [0, H / 2, 0.14], 0.185, MATS.shaft, 28); rbox(u.K, 0.66, H / 2 + 0.95, 0.14, MATS.iron, [0, -0.08, -0.24], null, 0.3, 0.03);
+    // Gas
+    u.gu = { uR: { value: r * 0.995 }, uY0: { value: -1 }, uY1: { value: gas ? 0.2 : 0 }, uBowl: { value: u.bowl }, uTime: { value: 0 }, uB: { value: 0 }, uBf: { value: 0 }, uKind: { value: gas ? 0 : 1 }, uInj: { value: 0 }, uKn: { value: 0 }, uFresh: { value: 1 }, uHeat: { value: 1 }, uCol: { value: new T.Color() }, uCam: { value: V() }, uSp: { value: new T.Vector2(1, 0) } };
+    const gm = new T.ShaderMaterial({ uniforms: u.gu, vertexShader: 'uniform vec2 uSp; varying vec3 vL; void main(){ vL = vec3(position.x, position.y * uSp.x + uSp.y, 0.); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: GASF, transparent: true, depthWrite: false }), bx = new T.PlaneGeometry(2 * r, 1); u.gas = new T.Mesh(bx, gm); u.gas.frustumCulled = false; u.gas.renderOrder = 3; g.add(u.gas);
+    // Moleküle: blau Luft, gelb Benzin
+    const N = gas ? 130 : 170, rnd = rng(gas ? 11 : 23), A = []; for (let i = 0; i < N; i++) { const a = Math.PI + rnd() * Math.PI, q2 = Math.sqrt(rnd()) * (r - 0.05); A.push([q2 * Math.cos(a), rnd(), q2 * Math.sin(a) * 0.9 - 0.02, rnd() * TAU, gas && i % 8 === 0 ? 1 : 0]); } const pg = new T.BufferGeometry(), pp2 = new Float32Array(N * 3), pc2 = new Float32Array(N * 3); pg.setAttribute('position', new T.BufferAttribute(pp2, 3)); pg.setAttribute('color', new T.BufferAttribute(pc2, 3)); u.pts = new T.Points(pg, new T.PointsMaterial({ size: 0.055 * sc, map: DOT, transparent: true, alphaTest: 0.3, vertexColors: true, toneMapped: false, depthWrite: false })); u.pts.frustumCulled = false; u.pts.renderOrder = 4; g.add(u.pts); Object.assign(u, { A, pp2, pc2, pg, N });
+    // Linie des oberen Totpunkts
+    return u;
+  };
+  mk('gas', -3.0, 1.9); mk('dsl', 2.7, 1.9);
+  // Ständer
+  for (const k of ['gas', 'dsl']) { const u = CY[k], x = u.g.position.x, y = u.cy * 1.9; rod(CYC, [x, CFLOOR + 0.1, -1.25], [x, y - 0.05, -1.25], 0.16, M.dark); add(CYC, rev([[0.47, -0.16], [0.68, -0.16], [0.68, 0.16], [0.47, 0.16]], MATS.iron, { seg: 36 }), [x, y, -1.25], [Math.PI / 2, 0, 0]); rbox(CYC, 2.4, 0.16, 1.9, M.dark, [x, CFLOOR + 0.08, -1.0], null, 0.06, 0.03); for (const s of [-1, 1]) rod(CYC, [x + s * (u.r + 0.2) * 1.9, -1.23 * 1.9, -0.9], [x + s * 1.05, CFLOOR + 0.1, -1.25], 0.07, M.dark); }
+})();
+const cA = lin('#2f8fe8'), cF = lin('#ffb400'), cX = lin('#b86b48');
+function setCyl(th, o, time) {                                                // o: { load, knock }
+  for (const k of ['gas', 'dsl']) {
+    const u = CY[k], c = u.c, q = ((th % 720) + 720) % 720, cy = R.cycle(k, o.load, k === 'gas' && o.knock), a = q * DEG, pin = V(u.H / 2 * Math.sin(a), u.cy + u.H / 2 * Math.cos(a), 0), y = -u.clr - R.piston(c, q) * u.H; u.P.position.y = y; u.K.rotation.z = -a; u.R.position.y = y - u.ch; u.R.rotation.z = Math.asin(clamp(pin.x / u.L, -1, 1));
+    const v = R.valves(q); u.V[0].v.position.y = u.vy - v.in * 0.2; u.V[1].v.position.y = u.vy - v.ex * 0.2; u.V.forEach((w, i) => { w.sp.scale.y = 1 - (i ? v.ex : v.in) * 0.36; });
+    u.fi.v = v.in > 0.05 && q < 230 ? v.in * (k === 'gas' ? 0.35 + 0.65 * o.load : 1) : 0; u.fe.v = v.ex > 0.05 && q > 400 ? v.ex : 0; if (u.ff) u.ff.v = u.fi.v; if (u.thr) u.thr.rotation.z = lerp(75, 4, Math.pow(o.load, 0.7)) * DEG;
+    const G = u.gu, t = cy.t[q | 0], b = cy.b[q | 0], ex = q > 500, fresh = q < c.spark; G.uY0.value = y; G.uTime.value = time; G.uFresh.value = fresh ? 1 : 0; G.uB.value = fresh ? 0 : b; G.uBf.value = fresh ? 0 : Math.pow(b, 0.42); G.uHeat.value = clamp(1 - (q - 380) / 150, 0.12, 1); G.uInj.value = k === 'dsl' && q > 351 && q < 351 + 6 + 30 * o.load ? smooth(q, 351, 359) : 0;
+    const kn = k === 'gas' && o.knock && q > c.spark + 10; if (kn && q < c.spark + 30) G.uBf.value = Math.min(G.uBf.value, 0.42); G.uKn.value = kn && q > c.spark + 14 && q < c.spark + 32 ? 1 : 0; if (ex) G.uCol.value.copy(cX); else gasCol(q > R.IVC && !(q > 500) ? Math.min(t, fresh ? 640 : 900) : 40, G.uCol.value);
+    const top = u.vy + 0.1, h = top - y + u.bowl; u.gas.position.set(0, (top + y - u.bowl) / 2, 0.0); u.gas.scale.set(1, h, 1); G.uSp.value.set(h, u.gas.position.y); const L = u.g.worldToLocal(camera.position.clone()); G.uCam.value.copy(L);
+    if (u.spark) u.spark.visible = q >= c.spark - 2 && q < c.spark + 10; if (u.gm) u.gm.emissiveIntensity = o.glow ? 2.6 : 0;
+    const n = q < 205 ? u.N * clamp(q / 180, 0.06, 1) * (k === 'gas' ? lerp(0.35, 1, o.load) : 1) : u.N * (k === 'gas' ? lerp(0.35, 1, o.load) : 1) * (ex ? clamp(1 - (q - 500) / 215, 0.05, 1) : 1), burnt = !fresh; u.pg.setDrawRange(0, n | 0); const y1 = u.kind === 'gas' ? 0.07 : -0.004, vib = 0.012 * (1 + Math.max(0, t) / 900);
+    for (let i = 0; i < u.N; i++) { const A = u.A[i]; u.pp2[i * 3] = A[0] + Math.sin(time * 9 + A[3]) * vib; u.pp2[i * 3 + 1] = lerp(y + 0.02, Math.max(y1, y + 0.03), A[1]) + Math.cos(time * 8 + A[3] * 2) * vib * 0.4; u.pp2[i * 3 + 2] = A[2]; const C0 = burnt && b > A[1] * 0.9 ? cX : A[4] ? cF : cA; u.pc2[i * 3] = C0.r; u.pc2[i * 3 + 1] = C0.g; u.pc2[i * 3 + 2] = C0.b; } u.pg.attributes.position.needsUpdate = u.pg.attributes.color.needsUpdate = true; u.pts.visible = !(q > c.spark + 4 && q < 470);
+    u.now = { q, t, p: cy.p[q | 0], b };
+  }
+}
