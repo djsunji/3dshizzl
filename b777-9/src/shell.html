@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boeing 777-9 teaching model 3D</title>
-<meta name="claude:search" content="Interactive 3D teaching model of the Boeing 777-9 (777X) with two GE9X engines on the apron. Folding wingtips, CFRP wing, six-wheel main gear, flaps, slats, flaperons and drooped spoilers move; hydraulics L, C and R, fuel, electrics, bleed air, air conditioning and APU can be shown, the fuselage can be cut open and the cockpit and cabin viewed from inside. A tour explains the special features for ATPL students, and an outline compares the size with the A321neo. Also known as 777X model, Boeing 777-9 cutaway, wide-body airliner 3D viewer.">
+<meta name="claude:search" content="Interactive 3D teaching model of the Boeing 777-9 (777X) with two GE9X engines on the apron. Winglets, CFRP wing, six-wheel main gear, flaps, slats, flaperons and drooped spoilers move; hydraulics L, C and R, fuel, electrics, bleed air, air conditioning and APU can be shown, the fuselage can be cut open and the cockpit and cabin viewed from inside. A tour explains the special features for ATPL students, and an outline compares the size with the A321neo. Also known as 777X model, Boeing 777-9 cutaway, wide-body airliner 3D viewer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
@@ -350,7 +350,7 @@ body[data-mode="sys"] .rpback { display: block; }
   <div class="seg" id="modes" role="group" aria-label="Modus"><button type="button" data-m="model" aria-pressed="true">Model</button><button type="button" data-m="sys" aria-pressed="false">Tour</button></div>
   <ul class="specs" aria-label="Key data">
     <li><b>76.73 m</b><span>Length</span></li>
-    <li><b>71.75 m</b><span>Wingspan (64.85 m folded)</span></li>
+    <li><b>68.2 m</b><span>Wingspan with winglets</span></li>
     <li><b>19.53 m</b><span>Height</span></li>
     <li><b>351.5 t</b><span>Maximum take-off mass</span></li>
     <li><b>426</b><span>seats, 2 classes</span></li>
@@ -405,10 +405,6 @@ body[data-mode="sys"] .rpback { display: block; }
 
     <div class="blk"><h3>Landing gear and doors <output id="gearOut">ausgefahren</output></h3>
       <div class="two"><button type="button" class="btn" id="gearBtn">Retract gear</button><button type="button" class="btn" id="doorBtn" aria-pressed="false">Open doors</button></div>
-    </div>
-
-    <div class="blk"><h3>Folding wingtips <output id="foldOut">folded</output></h3>
-      <button type="button" class="btn" id="foldBtn" aria-pressed="true" style="width:100%">Extend wingtips</button>
     </div>
 
     <div class="blk"><h3>Flap lever <output id="flapOut">UP</output></h3>
