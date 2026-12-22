@@ -61,5 +61,5 @@ function placeC172(dt) {
   const ry = u.r * 1.2 * (S.ckt / 100) ** 2; RUDA.set(V(-6.2, 1.25, ry > 0 ? 0.12 : -0.12), V(0, 0, ry > 0 ? 1 : -1), 0);
   // Seitenruder rechts: Hinterkante rechts, Kraft am Heck nach links
   if (on && fly && S.view !== 'tab' && Math.abs(ry) > 0.03) RUDA.set(V(-6.2, 1.25, ry > 0 ? 0.25 + Math.abs(ry) : -0.25 - Math.abs(ry)), V(0, 0, ry > 0 ? -1 : 1), Math.abs(ry));
-  const tb = S.trim; TABA.set(V(-6.5, tb > 0 ? -0.35 : 0.75, 0.55), V(0, tb > 0 ? 1 : -1, 0), on && S.view === 'tab' && Math.abs(tb) > 0.05 ? 0.42 * Math.abs(tb) : 0);
+  const tb = S.trim; TABA.set(V(-6.5, tb > 0 ? -0.35 : 0.75, 0.85), V(0, tb > 0 ? 1 : -1, 0), on && S.view === 'tab' && Math.abs(tb) > 0.05 ? 0.42 * Math.abs(tb) : 0);
 }
