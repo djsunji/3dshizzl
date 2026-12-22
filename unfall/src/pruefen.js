@@ -1,0 +1,25 @@
+// Prüft Rechenkern und Lektionen: node unfall/src/pruefen.js
+const fs = require('fs'), path = require('path'), U = require('./js/05-rechnen.js');
+let n = 0, bad = 0; const ok = (c, t) => { n++; if (!c) { bad++; console.log('FEHLER:', t); } }, near = (a, b, d, t) => ok(Math.abs(a - b) <= d, `${t}: ${a} statt ${b} ± ${d}`), eq = (a, b, t) => ok(a === b, `${t}: ${a} statt ${b}`);
+
+// Unfallflug: nur alle vier Faktoren zusammen führen über das Pistenende
+const K = U.FACT.map(f => f[0]);
+for (let m = 0; m < 16; m++) { const o = {}; K.forEach((k, i) => { o[k] = !!(m >> i & 1); }); const R = U.fly(o); eq(R.over > 0, m === 15, 'Überrollen bei ' + JSON.stringify(o)); ok(R.tThr < R.tTd && R.tTd < R.tStop && R.tStop < R.T, 'Reihenfolge ' + m); ok(R.D.every(d => [d.x, d.h, d.ias, d.gs, d.nz, d.pit, d.n1].every(isFinite) && d.h >= 0), 'Zahlen ' + m); ok(R.D.every((d, i) => !i || d.x >= R.D[i - 1].x), 'rollt nie zurück ' + m); }
+const R = U.fly(U.ACC); near(R.over, 165, 1, 'Strecke hinter dem Ende'); near(R.at(R.tThr).ias, 152, 1, 'Fahrt an der Schwelle'); near(R.spT - R.tTd, 7, 0.1, 'Spoiler nach dem Aufsetzen'); near(R.td, 980, 1, 'Aufsetzpunkt'); near(U.fly({}).at(U.fly({}).tThr).ias, 138, 1, 'Fahrt ohne Fehler');
+const TR = U.transcript(R); ok(TR.every((e, i) => !i || e[0] >= TR[i - 1][0]) && TR.every(e => e[0] >= 0 && e[0] <= R.T), 'Abschrift geordnet'); const own = TR.find(e => /transmits/.test(e[3])), key = U.keying(R)[0]; near(own[0], key[0], 0.01, 'Sendetaste passt zum Funkspruch'); ok(TR.find(e => /No spoilers/.test(e[2]))[0] - U.SHIFT < R.tTd, 'ohne Abgleich vor dem Aufsetzen');
+
+// Schall
+near(U.range(37.5) / 1000, 2, 0.05, 'Reichweite 37,5 kHz'); ok(U.range(8.8) > 9000 && U.range(8.8) < 12000, 'Reichweite 8,8 kHz'); const S = o => U.firstHeard(Object.assign({ f: 37.5, dep: 3000, day: 5, bat: 90 }, o));
+eq(S({ dep: 0 }), null, 'Oberfläche hört nichts'); eq(S({ dep: 1500 }), null, '1500 m hört nichts'); ok(S({}) > 5 && S({}) < 7, 'geschleppt gehört'); eq(S({ day: 60, bat: 30 }), null, 'Batterie leer'); ok(S({ day: 60 }) !== null, 'mit 90 Tagen gehört'); ok(S({ f: 8.8, dep: 0 }) < 0.5, '8,8 kHz an der Oberfläche'); for (let h = 0; h < U.SHIPT; h += 0.05) { const q = U.ship(h); ok(Math.abs(q.x) < U.SEA.hw && Math.abs(q.z) < U.SEA.hd, 'Schiff im Block ' + h); }
+
+// Endlosspeicher, Staaten, Einstufung
+eq(U.kept(2, 4), 0, '2 h nach 4 h'); eq(U.kept(25, 4), 1, '25 h nach 4 h'); eq(U.kept(2, 1), 1, '2 h nach 1 h'); eq(U.kept(0.5, 1), 0, '30 min nach 1 h');
+eq(U.leader('abroad'), 'PT', 'Occurrence'); eq(U.leader('sea'), 'ES', 'Registry auf hoher See'); eq(U.leader('home'), 'CH', 'zuhause'); eq(U.notified('abroad').sort().join(), 'CH,DE,ES,FR', 'Meldung'); ok(!U.notified('sea').includes('ES') && !U.notified('sea').includes('SEA'), 'Meldung hohe See');
+for (const e of U.EV) ok(U.KIND[e[1]] && e[2].length > 20, 'Fall ' + e[0]); for (const k of Object.keys(U.KIND)) ok(U.EV.some(e => e[1] === k), 'Fälle für ' + k); ok(U.fatal(30) && !U.fatal(31), '30 Tage'); ok(U.serious({ hosp: 49, start: 7 }) && !U.serious({ hosp: 48, start: 1 }) && !U.serious({ hosp: 60, start: 8 }), 'schwer verletzt');
+
+// Lektionen
+const src = fs.readFileSync(path.join(__dirname, 'js', '60-lektionen.js'), 'utf8'), L = new Function('UN', src.slice(0, src.indexOf('const lessonItems')) + 'return LESSONS;')(U).filter(l => !l.g), page = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8'), st = fs.readFileSync(path.join(__dirname, 'js', '70-start.js'), 'utf8');
+eq(L.length, 24, 'Lektionen'); const views = new Function(st.slice(st.indexOf('const VIEWS'), st.indexOf('VIEWS.site.forEach')) + 'return VIEWS;')(), codes = new Set(['tab', 'view', 't', 'phase', 'rec', 'ex', 'test', 'cap', 'after', 'f', 'dep', 'day', 'bat', 'cas', 'role', 'off', 'fac']);
+for (const l of L) { ok(l.t && l.s && l.b && l.x && l.q && l.labels.length, l.t + ': vollständig'); ok(l.q.a.length === 4 && new Set(l.q.a).size === 4 && l.q.a[l.q.c] && l.q.why, l.t + ': Frage'); ok(!/ß|—/.test(JSON.stringify(l)), l.t + ': Zeichen'); const V = views[l.set.mode === 'run' && l.set.site ? 'site' : l.set.mode].map(v => v[0]).concat('mem'); ok(V.includes(l.set.view), l.t + ': Ansicht'); for (const lb of l.labels) ok(st.includes("'" + lb) || fs.readFileSync(path.join(__dirname, 'js', '35-rekorder.js'), 'utf8').includes("'" + lb) || Object.values(U.ST).some(s => s.n === lb), l.t + ': Schild ' + lb);
+  for (const [a, t] of l.acts || []) { const i = a.indexOf(':'), k = a.slice(0, i), v = a.slice(i + 1); ok(codes.has(k) && t, l.t + ': ' + a); if (k === 'view') ok(V.includes(v), l.t + ': Ansicht ' + v); if (k === 'tab') ok(page.includes(`data-panel="${v}"`), l.t + ': Reiter ' + v); if (k === 'role' && v) ok(U.ROLE[v], l.t + ': Rolle ' + v); if (k === 'test') ok(U.TESTS[v], l.t + ': Test ' + v); if (k === 'fac' && v !== 'all') ok(K.includes(v), l.t + ': Faktor ' + v); if (k === 'cas') ok(U.CASES[v], l.t + ': Fall ' + v); } }
+console.log(bad ? bad + ' Fehler' : 'alles gut', '(' + n + ' Prüfungen)'); process.exit(bad ? 1 : 0);

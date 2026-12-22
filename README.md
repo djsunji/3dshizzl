@@ -154,6 +154,30 @@ prüft den Rechenkern ohne Browser: Kurbeltrieb, Zündfolge, Steuerzeiten, Nocke
 
 Lehrmodell, kein offizielles Material von Textron Aviation oder Lycoming und nicht für operative Zwecke. Hauptabmessungen, Ruderausschläge und Systemdaten folgen den veröffentlichten Angaben zur Cessna 172S (Flughandbuch der 172S, Revision 5, und Kennblatt 3A12 der FAA); Die Aussenhaut folgt einem Foto mit zurückgerechneter Kamera, auf rund 2 cm genau; Leitungsführung und die Lage kleiner Bauteile sind angenähert, die Lackierung ist neutral und ohne Kennzeichen. Der Motor zeigt den Aufbau eines Lycoming-Vierzylinders mit den Massen des IO-360. Die Steuerzeiten sind typische Lehrwerte, der Rädertrieb ist vereinfacht (die Nockenwelle hängt direkt am Zahnrad der Kurbelwelle), je Ventil ist eine Feder gezeichnet und von den zwei Unterdruckpumpen der 172S eine. Der Motorlauf ist eine schematische Simulation für den Standlauf auf Meereshöhe mit plausiblen Werten, nicht mit Werten aus dem Flughandbuch; der Kraftstoffverbrauch läuft 15-fach beschleunigt, die Drehung ist stark verlangsamt dargestellt. Grenzwerte stehen immer im Flughandbuch des einzelnen Flugzeugs. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
+## Turbolader und Dieselmotor (Turbocharger & Diesel Engine)
+
+`turbolader/` (Seitentitel «Turbocharger & Diesel Engine», auf Englisch) zeigt den aufgeladenen Kolbenmotor und den Flugdiesel für das Fach 021 (Dejan, 22.12.2026). Vorbilder sind der Continental TSIO-360-RB der Piper Seneca V und der Austro Engine AE300 der Diamond DA42. Das Modell ergänzt `cessna-172/` (Saugmotor, Vergaser, Zündung) und wiederholt dessen Inhalt nicht. Reiter Lessons · Turbo · Cycle · Diesel.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/turbolader](https://djsunji.github.io/3dshizzl/turbolader/)
+
+- Reiter Turbo: Turbolader im Schnitt mit Turbine, Verdichter, Welle und Öl im Lager. Wastegate mit Öldruck-Steller, Regler mit Balg, Ladeluftkühler, Überdruckventil. Steigflug bis 25,000 ft, kritische Höhe bei 19,500 ft. Zum Vergleich festes Wastegate, Motor ohne Lader und mechanischer Lader. Wastegate klemmt offen oder zu, Abstellen mit und ohne Leerlauf
+- Reiter Cycle: Benzin- und Dieselzylinder im gleichen Massstab über den gleichen Kurbelwinkel, mit Flammenfront, Einspritzstrahlen, Klopfen, Last und Druckverlauf
+- Reiter Diesel: AE300 aufgeschnitten mit Common Rail, Glühkerzen, Wasserkühlung, Drehschwingungsdämpfer, Getriebe 1.69 : 1 und ECU A/B. Ausfall von Strom und Ladedruckregelung
+- 25 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `turbolader/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `25-formen.js` und `28-bauteile.js` Gussteile im Schnitt, Rohre, Zahnräder, Strömung; `30-turbo.js` Turbolader; `35-benzin.js` Seneca-Motor und mechanischer Lader; `40-diesel.js` AE300; `45-zylinder.js`; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Kurven, Bedienung).
+
+```sh
+node turbolader/src/build.js
+node turbolader/src/pruefen.js
+```
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Aus Unterlagen der Hersteller, dem EASA-Kennblatt und dem Flughandbuch der DA42 NG: Leistung, Drehzahl, Hubraum, Verdichtung, Gewicht, 19,500 ft der Seneca V, Ladedruck, Getriebe, Verbrauch und Temperaturgrenzen des AE300, 30 Minuten Pufferbatterie. Der Zwischenfall vom März 2007 stammt aus AVweb. Lehrwerte sind 38 inHg, Drehzahl und Temperaturen des Laders, Abkühlkurve, Zylinderdrücke, Raildruck und die kritische Höhe des AE300 (10,000 ft). Der Lader der Seneca ist vergrössert, Leitungen und Nebenteile sind zum Zeigen auseinandergezogen, der AE300 steht aufrecht statt geneigt. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
 ## Navigationsglobus, General Navigation auf der Kugel
 
 `navigationsglobus/` ist ein interaktiver 3D-Globus für die ATPL-Theorie General Navigation: zwei Positionen setzen, Thema wählen, Konstruktion auf der Kugel ansehen und den Rechenweg ablesen. Die Seite ist auf Englisch, für angehende Linienpilotinnen und Linienpiloten, mit den Begriffen der EASA-Prüfung. Im gemeinsamen Menü stehen Themen und Übungen unter Lessons, die Route unter Parts, die Einstellungen des Globus unter View und Anleitung und Quellen unter Info.
@@ -430,6 +454,35 @@ node crj900/src/pruefen.js
 ### Hinweis
 
 Lehrmodell, kein offizielles Material von Bombardier, MHI RJ oder GE Aerospace und nicht für operative Zwecke. Hauptmasse, Türen und Bodenwinkel nach dem Airport Planning Manual CSP C-020, Lage der MAC, Grenzen und Kraftstoff nach dem EASA-Datenblatt. Die Konturen zwischen den bemassten Punkten, das Innere des Triebwerks, die Leitungsführung und die Geräteorte sind angenähert. Die Flugphysik rechnet mit gerundeten Lehrwerten; der Winkel von rund 20° für den Nachlauf am Leitwerk folgt aus der Geometrie des Modells.
+
+## Lockheed U-2A: Spionageflugzeug für 70 000 ft
+
+`u-2a/` (auf Englisch) zeigt die Lockheed U-2A von aussen bis zur Turbine: langer, schmaler Flügel, abnehmbares Heck, zwei Fahrwerksbeine hintereinander, Stützräder (Pogos), J57-Triebwerk, Tanks, Seilsteuerung, Druckanzug, Kamera und Driftvisier (081 Aerodynamik, 033 Flugleistung, 021 Flugzeugkunde, dazu 040, 050, 061, 010; Dejan, 22.12.2026). Reiter Lessons · Parts · Fly · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/u-2a](https://djsunji.github.io/3dshizzl/u-2a/)
+
+- 53 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; Heck abnehmen, Triebwerk aufschneiden
+- «Coffin corner»: Überziehgeschwindigkeit und Mach-Schütteln laufen mit der Höhe zusammen, mit Kurvenlage und Masse
+- Böenentlastung, Reisesteigflug über Stunden, Gleitflug nach Triebwerksausfall aus 70 000 ft
+- Start mit abfallenden Pogos, Bodeneffekt, Landung mit Begleitauto und Ausrollen auf die Flügelkufe
+- Gekrümmte Erde und dunkler Himmel in der Stratosphäre; die Wolkenfelder darunter sind Volumenwolken
+- Kabine und Druckanzug beim Druckverlust, Kamera mit sieben Stellungen, Abdrift durch Seitenwind
+- 22 Lektionen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `u-2a/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `05-grundlagen.js`; `07-flugplatz.js` Vorfeld, Piste, Erde von oben; `10-zelle.js`; `12-fluegel.js` biegsamer Flügel; `15-cockpit.js`; `17-fahrwerk.js`; `18-boden.js` Begleitauto und Anlasswagen; `25-triebwerk.js`; `30-systeme.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `55-pfeile.js`; `60-bedienung.js`; `70-start.js`). Der Aufbau folgt der F/A-18C (`fa-18c/`).
+
+```sh
+node u-2a/src/build.js
+node u-2a/src/pruefen.js
+```
+
+`build.js` fügt alles zu `u-2a/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Nach veröffentlichten Angaben (National Museum of the U.S. Air Force, aero-web, Merlin «Unlimited Horizons» der NASA, Wikipedia): Spannweite 80 ft, Länge 49 ft 7 in, Flügelfläche 600 sq ft, Streckung 10,67, Auslegung auf 2,5 g, 1335 US gal Kraftstoff, Schub rund 11 000 lbf. Es lag kein Dreiseitenriss vor: Die Umrisse sind aus diesen Massen und nach Beschreibungen angenähert. Ebenfalls angenähert oder als Lehrwerte gewählt sind Auftriebs- und Widerstandskurven, Grenzen für Überziehen und Mach-Schütteln, Massen und Zeiten der Flüge, das Innere des Triebwerks, Leitungen, Cockpit, Kamera und Geräteplätze. Die Landschaft ist erfunden.
 
 ## Boeing 777-9, Lehrmodell des längsten Verkehrsflugzeugs
 
@@ -2163,6 +2216,36 @@ node a109/src/pruefen.js
 
 Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Massen und Grenzen nach den Musterzulassungen der EASA: R.005 (A109S) und IM.E.017 (PW207C). Einzelne Werte stammen von den Schwestermustern und sind bezeichnet: 384 RPM vom A109E, 140 KIAS für das Fahrwerk vom AW109SP. Die Kontur ist aus einem Seitenfoto zurückgerechnet und mit dem Dreiseitenriss verglichen. Angenähert sind das Innere von Getriebe und Triebwerk, der Einziehweg des Fahrwerks, die Aufteilung der Tanks, die Anordnung im Cockpit, Leitungen, Leistungskurve, Temperaturen und Autorotation. Es gilt das Flughandbuch des einzelnen Hubschraubers.
 
+## F/A-18C Hornet der Schweizer Luftwaffe
+
+`fa-18c/` (auf Englisch) zeigt die F/A-18C Hornet der Schweizer Luftwaffe von aussen bis zur Turbine: Zelle mit Strakes (LEX) und schrägen Seitenflossen, Klappflügel, Fahrwerk, zwei F404-GE-402 mit Nachbrenner, Kraftstoff, Hydraulik, Elektrik, Radar und Cockpit (081 Aerodynamik, 021 Flugzeugkunde, 010 Abfangsignale; Dejan, 22.12.2026). Reiter Lessons · Parts · Fly · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/fa-18c](https://djsunji.github.io/3dshizzl/fa-18c/)
+
+- 77 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; das linke Triebwerk lässt sich aufschneiden
+- Wirbelauftrieb der Strakes bis 35° Anstellwinkel, Aufplatzen der Wirbel vor den Seitenflossen, Schütteln
+- Beschleunigen durch Mach 1 mit Widerstandskurve, Stossfläche und Machkegel
+- Kurvenflug bis 7,5 g mit Kräften, Radius und Drehrate; V-n-Diagramm mit der Grenze des Flügels und der Rechner
+- Triebwerke mit der APU anlassen, Nachbrenner und Verstelldüse, Ausfall eines Triebwerks
+- Beide Hydrauliksysteme und Generatoren einzeln abschalten; Tanks leeren sich mit dem Durchfluss
+- Abfangsignale: Flügelwackeln, Wegdrehen, «Land here»
+- 23 Lektionen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `fa-18c/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `05-grundlagen.js`; `07-flugplatz.js`; `10-zelle.js`; `12-fluegel.js`; `15-cockpit.js`; `17-fahrwerk.js`; `25-triebwerk.js`; `30-systeme.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `55-pfeile.js`; `60-bedienung.js`; `70-start.js`). Der Aufbau folgt dem A109S.
+
+```sh
+node fa-18c/src/build.js
+node fa-18c/src/pruefen.js
+```
+
+`build.js` fügt alles zu `fa-18c/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Die Umrisse folgen der Dreiseitenansicht der NASA (Dryden, 1998) und Fotos. Ruderausschläge nach [NASA 19920024160](https://ntrs.nasa.gov/citations/19920024160), Triebwerk nach dem Datenblatt F404 von GE. Angaben zur Schweizer Flotte (26 C und 8 D gekauft, 30 noch vorhanden) nach öffentlichen Quellen, Stand Dezember 2026. Angenähert oder als Lehrwerte gewählt sind Auftriebs- und Widerstandskurven, Klappenplan, Aufteilung der Tanks, Grenze von 7,5 g, Anflug mit 8,1° Anstellwinkel, Anlasszeiten, das Innere der Triebwerke, Leitungen und Geräteplätze. Die Hoheitszeichen sind kräftiger gezeichnet als am echten Flugzeug, und J-5011 steht für irgendein Flugzeug der Staffel.
+
 ## Mountain Flying (Gebirgsflug)
 
 Eine Cessna 172S fliegt über den Gotthardpass, auf echtem Gelände mit echten Luftbildern und ohne Überhöhung. Gezeigt wird, was am Berg anders ist: dünne Luft, Talwind, Abwind im Lee, die richtige Höhe am Taleingang und die Umkehrkurve im engen Tal (050, 032). Foehn, Wellen und Rotoren stehen im Modell `foehn/`.
@@ -2215,6 +2298,36 @@ node helikopter-leistung/src/pruefen.js
 
 Lernmodell, nicht für den Flugbetrieb. Regeln nach EU 965/2012 (CAT.POL.H) und CS-29. TDP, LDP, VTOSS, Massengrenzen, Strecken und Leistungen sind gerechnete Lehrwerte und keine Angaben aus dem Flughandbuch der H145 oder H125. Die Schauplätze sind erfunden. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
+## Seitenwind und Landetechnik
+
+`seitenwind/` (Seitentitel «Crosswind & Landing Technique», auf Englisch) zeigt die Landung mit der A321neo aus 081 Principles of Flight und 070 Operational Procedures: Vorhaltewinkel, Ausrichten, Abfangen, Hüpfer, Tail Strike und Ausrollen (Dejan, 22.12.2026). Reiter Lessons · Wind · Landing · Fly · Limits · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/seitenwind](https://djsunji.github.io/3dshizzl/seitenwind/)
+
+- Wind als Pfeil auf der Piste, zerlegt in Gegenwind und Seitenwind, mit Uhrregel und V<sub>APP</sub>
+- Landungen mit 0 bis 38 kt Seitenwind von links oder rechts, mit Böen, auf trockener, nasser oder glatter Piste; Kurs, Spur und Vorhaltewinkel im Bild
+- Sechs Arten auszurichten: ganz, teilweise, mit hängendem Flügel, gar nicht, zu früh, nur mit dem Seitenruder
+- Abfangen normal, zu spät, zu hoch oder zu langsam; nach dem Hüpfer Pitch halten, durchstarten, drücken oder ziehen
+- Federbeine, Ruder, Spoiler, Reifenspuren, Rauch und Funken am Heck folgen der Rechnung
+- Selber landen mit Sidestick, Pedalen und Schubhebel, in drei Stufen, mit Bewertung
+- Abstand von Heck, Triebwerk und Flügel zur Piste bei jeder Pitch- und Querlage
+- 24 Lektionen in sechs Gruppen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `seitenwind/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern in sechs Freiheitsgraden, auch mit `node` prüfbar; `20-szene.js` Gelände, Himmel, Piste; `25-wolken.js`; `30-objekte.js` Flugzeug, Pfeile, Spuren; `35-flughafen.js`; `42-flug.js` abspielen und selber landen; `45-knueppel.js` Sidestick; `47-schilder.js`; `50-anzeige.js`; `60-lektionen.js`; `70-start.js`).
+
+```sh
+node seitenwind/src/build.js
+node seitenwind/src/pruefen.js
+```
+
+`build.js` fügt alles zu `seitenwind/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`, die A321neo aus `a321neo/` und die Höhendaten `15-landschaft.js` aus `vogelschlag/`. Die drei Luftbilder lädt die Seite aus `vogelschlag/`. Für automatische Prüfungen gibt es `window.XW`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Technik nach dem Airbus-Merkblatt «Crosswind Landings», Airbus Safety First und dem AAIB-Bericht zur A321 G-EUXF, Zulassung nach CS-25. Die Heckgrenze von 9,7° bei eingefedertem Fahrwerk stimmt mit dem veröffentlichten Wert überein und ist am 3D-Modell gemessen. Beiwerte, Sinkraten, Strecken, Querlagegrenzen und das Rutschen auf glatter Piste sind Lehrwerte.
+
 ## Vogelschlag und Wildtiere
 
 `vogelschlag/` (Seitentitel «Bird Strike & Wildlife», auf Englisch) zeigt Vögel am Flughafen, ihre Abwehr und den Vogelschlag an Zelle und Triebwerk aus 070 Operational Procedures (Dejan, 22.12.2026). Reiter Lessons · Airport · Flight · Impact · Info.
@@ -2242,6 +2355,286 @@ node vogelschlag/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Statistik nach dem FAA-Bericht 1990 bis 2025, Regeln nach CS-25, CS-E, Air OPS und ICAO Doc 9137 Teil 3, Verhalten nach Airbus und Transport Canada. Schäden, Triebwerkswerte, Flugleistungen und die Wirkung der Abwehrmittel sind Lehrwerte. Die Landschaft ist das echte Seeland zwischen Murten-, Neuenburger- und Bielersee mit den Alpen im Süden: Luftbild SWISSIMAGE © swisstopo, Höhen AWS Terrain Tiles. Flughafen, Teich und Deponie sind erfunden.
+
+
+## Minimum Altitudes & Route Charts (Mindesthöhen und Streckenkarte)
+
+`mindesthoehen/` (auf Englisch) zeigt MEA, MOCA, Route MORA, Grid MORA und MSA als farbige Flächen über den echten Alpen zwischen Zürich und Mailand, für 033 Flight Planning und 061 General Navigation (Dejan, 22.12.2026). Eine A321neo fliegt auf erfundenen Luftstrassen darüber.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/mindesthoehen](https://djsunji.github.io/3dshizzl/mindesthoehen/)
+
+- Alle Mindesthöhen sind aus dem Gelände gerechnet: höchster Punkt im Streifen, im 1°-Feld oder im Sektor, dazu der Zuschlag, aufgerundet auf 100 ft
+- VOR-Empfang mit Sichtlinie: grüner Vorhang mit Signal, roter im Schatten der Berge; Change-over Point, MCA und MRA
+- Höhenmesserfehler durch tiefen Druck, Kälte und Wind über dem Kamm; tiefste nutzbare Flugfläche für jeden Tag
+- Direct abseits der Luftstrasse, Druckverlust über den Alpen
+- Streckenkarte zum Schieben und Zoomen: jedes Zeichen lässt sich antippen
+- 23 Lektionen; Reiter Lessons · Layers · Check · Practice
+
+### Bauen
+
+```sh
+node mindesthoehen/src/build.js
+node mindesthoehen/src/pruefen.js
+```
+
+`build.js` fügt `mindesthoehen/src/` zu `mindesthoehen/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/` und die A321neo aus `a321neo/`. `mindesthoehen/werkzeug/gelaende.py` holt Höhenmodell und Satellitenbild neu und schreibt `alpen-data.js` und `alpen-bild.webp`. Für automatische Prüfungen gibt es `window.MINALT`; `window.MINALT_STOP = true` hält die Bildschleife an.
+
+### Hinweis
+
+Lernmodell, nicht für die Flugplanung und nicht für die Navigation. Funkfeuer, Luftstrassen, Meldepunkte und FIR-Grenze sind erfunden. Höhen vierfach überhöht. Zuschläge nach Jeppesen (1'000 ft bis 5'000 ft Gelände, darüber 2'000 ft), Begriffe nach ICAO Annex 4 und Doc 8168, Regeln nach SERA.5015 und Air OPS. Das kleine «T» für die MOCA auf der Karte ist allgemeines Wissen und nicht an einer Quelle geprüft. Satellitenbild: enthält veränderte Copernicus-Sentinel-Daten 2025/2026. Höhen: Terrain Tiles (AWS Open Data).
+
+## Diamond DA42: zweimotoriges Schulflugzeug
+
+`da42/` (Seitentitel «Diamond DA42», auf Englisch) ist ein interaktives 3D-Modell der Diamond DA42 NG mit zwei Dieselmotoren Austro E4 für die Fächer 021 (Systeme), 081 (Principles of Flight) und 034 (Performance). Alle Systeme lassen sich ein- und ausblenden und bedienen, und das Flugzeug rollt, startet, reist und fliegt mit einem Motor weiter.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/da42](https://djsunji.github.io/3dshizzl/da42/)
+
+- 21 Lektionen (Lessons) zu Zelle, Dieselmotor mit Turbolader und ECU, Verstellpropeller und Segelstellung, Fahrwerk, Steuerung, Kraftstoff mit Crossfeed, Elektrik und Enteisung, dazu Flug mit einem Motor: asymmetrischer Schub, kritischer Motor, VMCA, blaue Linie, Steigleistung und Motorausfall beim Start
+- 74 Bauteile (Parts) mit Erklärung: antippen, ausblenden, durchsichtig schalten, heranfahren, nur das eigene System zeigen. Beim Heranfahren sucht die Kamera eine freie Sicht auf das Teil. Zwölf Schnellansichten
+- Run: Motoren einzeln anlassen, ECU-Test, Start mit und ohne Motorausfall, Reiseflug, Flug mit einem Motor. Leistungshebel, Fahrwerk mit Notausfahren, Klappen, Tankwahl, Generatoren und Enteisung sind bedienbar
+- Pfeile für Schub, Widerstand, Giermoment und Seitenruder, Punkte für den Fluss in Leitungen, Diagramme mit der eigenen Geschwindigkeit
+- Flugplatz und Landschaft mit Volumenwolken, hell oder dunkel nach Einstellung des Geräts, eigenes Layout fürs Handy
+
+### Bauen
+
+Die Quellen liegen in `da42/src/`: `page.html` (Seite, Layout und Stil) und `js/` mit dem Code in Teilen (Rechenkern, Grundlagen, Volumenwolken, Platz, Zelle, Antrieb, Systeme, Bauteiltexte, Lektionen, Motorlauf, Pfeile, Bedienung, Start).
+
+```sh
+node da42/src/build.js
+node da42/src/pruefen.js
+```
+
+`build.js` fügt alles zu `da42/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` mit Zugängen für Tests; diese Datei gehört nicht ins Repository. `pruefen.js` prüft den Rechenkern ohne Browser.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Diamond Aircraft, Austro Engine oder MT-Propeller und nicht für operative Zwecke. Hauptabmessungen, Grenzen, Geschwindigkeiten, Blattwinkel und Tankinhalte folgen dem veröffentlichten Flughandbuch der DA42 NG und dem EASA-Kennblatt A.005. Die Umrisse zwischen den veröffentlichten Massen sind an einem frei verfügbaren 3D-Modell (FlightGear) ausgemessen; Netz, Texturen und Code sind eigene Arbeit. Lage und Form der inneren Bauteile, Leitungen und Geräte sind angenähert; Steigleistung, VMCA und Vereisung sind vereinfacht gerechnet. Es gilt immer das Flughandbuch des einzelnen Flugzeugs.
+
+## Piper Seneca V: zweimotoriges Kolbenflugzeug
+
+`piper-seneca/` (auf Englisch) zeigt die Piper PA-34-220T Seneca V von aussen bis zum Kolben und lässt sie mit zwei und mit einem Motor fliegen (021 Flugzeugkunde, 022 Instrumente, 032 Flugleistung, 081 Aerodynamik; Dejan, 22.12.2026). Reiter Lessons · Parts · Run · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/piper-seneca](https://djsunji.github.io/3dshizzl/piper-seneca/)
+
+- 124 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; der linke Motor lässt sich aufschneiden und auseinanderziehen
+- Beide Motoren anlassen, abbremsen, fliegen, landen. Hebel, Magnete, Kraftstoffhähne, Alternatoren und Vakuumpumpen für links und rechts getrennt
+- Motorausfall: Windmilling, Segelstellung, Ruder und Querneigung ohne Schieben, Steigrate, VMCA mit ihren Einflüssen, Verlust der Kontrolle und Ausleiten
+- Turbolader mit Wastegate und Ladeluftkühler, Verstellpropeller mit Segelstellung, Crossfeed, hydraulisches Fahrwerk mit Notausfahren, Enteisung
+- 21 Lektionen in vier Gruppen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `piper-seneca/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `05-grundlagen.js`; `07-flugplatz.js`; `10-zelle.js`; `20-motor.js`; `30-systeme.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `60-bedienung.js`; `70-start.js` und weitere).
+
+```sh
+node piper-seneca/src/build.js
+node piper-seneca/src/pruefen.js
+```
+
+`build.js` fügt alles zu `piper-seneca/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Motoren, Propeller, Grenzgeschwindigkeiten, Massen und Tankinhalt nach dem [EASA-Kennblatt IM.A.090](https://www.easa.europa.eu/nl/downloads/7346/en), Verfahren, Bögen und Leistung mit einem Motor nach dem [Flughandbuch der Seneca V](https://www.flyace.at/media/Handbuch_senecaV_FMW.pdf), Hauptmasse und Steigraten nach dem [Datenblatt PA-34-220T](https://www.airportal.go.kr/file/htmlOpen/upload/aircraft/PA-34-220T%20Seneca.pdf). Angenommen sind das Flügelprofil (Reihe 65), die Konturen zwischen den Hauptmassen, Fenster, Lufteinlässe und Sitzplätze, das Innere der Motoren, Rohre, Leitungen und die Drehpunkte des Fahrwerks. Kräfte, VMCA, Temperaturen und Lasten sind vereinfacht; Kraftstoff wird zwanzigmal schneller verbraucht. Es gilt das Flughandbuch des einzelnen Flugzeugs.
+
+## Lockheed SR-71 Blackbird: Mach 3,2 in 80 000 ft
+
+`sr-71/` (auf Englisch) zeigt die Lockheed SR-71A von aussen bis in den Einlauf: Titanzelle mit Chines, Deltaflügel, verschiebbare Kegel, zwei J58, Kraftstofftanks, Hydraulik, Sternnavigation, zwei Cockpits und Bremsschirm (081 Aerodynamik und 021 Flugzeugkunde, dazu 022, 040 und 061; Dejan, 22.12.2026). Reiter Lessons · Parts · Fly · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/sr-71](https://djsunji.github.io/3dshizzl/sr-71/)
+
+- 72 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; das linke Triebwerk mit Einlauf lässt sich aufschneiden
+- Von Mach 0,9 durch den Sinkflug bei Mach 1 bis Mach 3,2 beschleunigen: Machkegel, Hauttemperatur, Druckpunkt und Trimmung mit Kraftstoff
+- Einlauf: Kegelstoss, Kegelweg 66 cm, Bypassklappen, Unstart mit und ohne Dämpfung, Schubanteile von Einlauf, Triebwerk und Schubdüse
+- J58 mit Startwagen und TEB anlassen, Nachbrenner, Umgehungsrohre ab Mach 2, Triebwerksausfall
+- Kurvenradius bei Mach 3,2, lecke Tanks am Boden, Landung mit und ohne Bremsschirm
+- 23 Lektionen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `sr-71/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `05-grundlagen.js`; `07-flugplatz.js`; `10-zelle.js`; `12-steuerung.js`; `15-cockpit.js`; `17-fahrwerk.js`; `20-einlauf.js`; `25-triebwerk.js`; `30-systeme.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `55-pfeile.js`; `60-bedienung.js`; `70-start.js`).
+
+```sh
+node sr-71/src/build.js
+node sr-71/src/pruefen.js
+```
+
+`build.js` fügt alles zu `sr-71/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Massen, Schub, Kegelweg, Rekorde und die Schubanteile bei Mach 2,2 und 3,2 sind veröffentlicht ([NASA FS-030](https://www.nasa.gov/centers/dryden/pdf/495839main_FS-030_SR-71.pdf), [NASA NTRS 19980217098](https://ntrs.nasa.gov/api/citations/19980217098/downloads/19980217098.pdf), [Aircraft Engine Historical Society](https://enginehistory.org/Convention/2013/SR-71Propul/SR-71Propul.shtml), [National Museum of the US Air Force](https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/198054/)); die Kontur folgt dem [Dreiseitenriss auf Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Lockheed_SR-71A_3view.svg). Angenähert sind Auftrieb, Widerstand und Trimmung, Schub und Verbrauch zwischen den veröffentlichten Punkten, Hauttemperaturen, Stossfolge im Einlauf, das Innere des J58, Aufteilung der Tanks, Leitungen, Orte der Geräte und die Anordnung in den Cockpits. Beschleunigung, Erwärmung und Verbrauch laufen gerafft ab.
+
+## F-22A Raptor
+
+`f-22/` (auf Englisch) zeigt die F-22A Raptor der US Air Force von aussen bis zur Turbine: Zelle mit Kanten gegen das Radar, schräge Einläufe, Waffenschächte, zwei F119-PW-100 mit Nachbrenner und schwenkbarer Flachdüse, Kraftstoff, Hydraulik, Elektrik, Radar und Cockpit (081 Aerodynamik, 021 Flugzeugkunde, 040 Höhe und Sauerstoff, 062 Radar; Dejan, 22.12.2026). Reiter Lessons · Parts · Fly · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/f-22](https://djsunji.github.io/3dshizzl/f-22/)
+
+- 72 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; das linke Triebwerk lässt sich aufschneiden
+- Radarwellen an den Kanten, Reichweite eines Radars mit der vierten Wurzel der Echofläche, Türen der Waffenschächte und Aussentanks mit ihrem Widerstand
+- Durch Mach 1 und ohne Nachbrenner im Überschall (Supercruise); schräger und senkrechter Stoss am Einlauf mit Druckverlust
+- Kurvenflug bis 9 g, V-n-Diagramm, instabile Auslegung mit Neutralpunkt und Schwerpunkt
+- Anstellwinkel bis 60° mit Schubvektor und zum Vergleich ohne; Rollen und Bremsen nur mit den Rudern
+- Triebwerke mit der APU anlassen, Nachbrenner und Düse, Ausfall eines Triebwerks
+- Hydrauliksysteme und Generatoren einzeln abschalten, Tanks leeren, in der Luft tanken, Radarstrahl schwenken
+- Druckkabine und nutzbare Zeit ohne Sauerstoff
+- 25 Lektionen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `f-22/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `05-grundlagen.js`; `07-flugplatz.js`; `10-zelle.js`; `12-fluegel.js`; `15-cockpit.js`; `17-fahrwerk.js`; `25-triebwerk.js`; `30-systeme.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `55-pfeile.js`; `60-bedienung.js`; `70-start.js`). Der Aufbau folgt der F/A-18C.
+
+```sh
+node f-22/src/build.js
+node f-22/src/pruefen.js
+```
+
+`build.js` fügt alles zu `f-22/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Nur öffentliche Quellen: Masse, Massen und Leistungen nach dem Datenblatt der US Air Force, Pfeilung, Neutralpunkt und Schwerpunkt nach den [Unterlagen von W. H. Mason (Virginia Tech)](https://archive.aoe.vt.edu/mason/Mason_f/F22Spr11.pdf), Werkstoffe nach [FlightGlobal](https://www.flightglobal.com/building-the-f-22/11042.article), Hydraulik und Elektrik nach globalsecurity.org, Sauerstoffprobleme 2011 nach der [Anhörung im US-Kongress](https://www.govinfo.gov/content/pkg/CHRG-112hhrg76215/html/CHRG-112hhrg76215.htm).
+
+Angenähert oder als Lehrwerte gewählt sind Auftriebs- und Widerstandskurven, Klappenplan, die Grenze von 28° ohne Schubvektor, Aufteilung der Tanks, Kabinendruck, Ablenkung am Einlauf (10°), alle Echoflächen, Radstand und Spur, Neigung der Seitenflossen (28°), das Innere der Triebwerke, Leitungen, Geräteplätze und die Anzeigen im Cockpit. Die Kennung AF 09 000 ist ein Platzhalter.
+
+## Piper Arrow: Einziehfahrwerk und Verstellpropeller
+
+`piper-arrow/` (auf Englisch) zeigt die Piper Arrow PA-28R-201 von aussen bis zum Kolben (021 Flugzeugkunde, 022 Instrumente, 081 Aerodynamik; Dejan, 22.12.2026). Neu gegenüber der Cessna 172 sind das hydraulische Einziehfahrwerk und der Propeller mit konstanter Drehzahl. Reiter Lessons · Parts · Run · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/piper-arrow](https://djsunji.github.io/3dshizzl/piper-arrow/)
+
+- 29 Lektionen: Überblick, Verstellpropeller (Blattwinkel, Nabe, Regler, Ladedruck und Drehzahl, Propellercheck), Fahrwerk (Aufbau, Hydraulik, Wählhebel und Lampen, Notausfahren), Motor, Systeme, Start und Landung. Je mit Knöpfen, «Exam tip» und Frage
+- Regler zum Hineinschauen: Fliehgewichte, Feder und Steuerschieber bewegen sich, das Öl fliesst zur Nabe oder zurück, die Blätter drehen sich mit
+- Fahrwerk mit elektrischer Hydraulikpumpe, Druckschalter, Verriegelungen, drei grünen Lampen, Warnlampe und Horn, Sperre am Boden, Notablass und automatischem Ausfahren
+- Motor IO-360 mit Einspritzung: anlassen, Magnet- und Propellercheck, aufschneiden, auseinanderziehen, in Zeitlupe oder von Hand drehen
+- Start und Landung auf der Piste, dazu Störungen: Öldruck, Hydraulik und Motorpumpe
+- 129 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen. «Zoom to it» macht die Haut durchsichtig, wenn das Teil darunter liegt
+
+### Bauen
+
+Die Quellen liegen in `piper-arrow/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-zelle.js`; `12-fahrwerk.js`; `15-propeller.js`; `20-motor.js` und `25-motor-innen.js` nach der Cessna 172; `27-regler.js`; `30-systeme.js`; `35-hydraulik.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `60-bedienung.js`; `70-start.js`).
+
+```sh
+node piper-arrow/src/build.js
+node piper-arrow/src/pruefen.js
+```
+
+`build.js` fügt alles zu `piper-arrow/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen (nicht einchecken).
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Grenzen und Systemwerte folgen dem Musterkennblatt 2A13 der FAA, dem Wartungshandbuch 761-639 und dem Flughandbuch. Angenähert sind die Konturen zwischen den bekannten Massen, das Innere von Nabe und Regler, Leitungen, Einbauorte kleiner Teile und die Fahrten, bei denen das automatische Ausfahren anspricht. Leistung und Flug sind vereinfacht. Es gilt das Flughandbuch des einzelnen Flugzeugs.
+
+## Satelliten- und Radarbilder
+
+`satellitenbild/` (Seitentitel «Satellite & Radar Images», auf Englisch) zeigt Wolken von oben und dieselbe Lage im sichtbaren, im Infrarot- und im Radarbild aus 050 Meteorology (Dejan, 22.12.2026). Reiter Lessons · Images · Orbits · Radar · Quiz.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/satellitenbild](https://djsunji.github.io/3dshizzl/satellitenbild/)
+
+- Europa mit Volumenwolken und drei Wetterlagen über 12 Stunden: Herbstfront, Sommergewitter, Winterhoch mit Nebel und Schnee
+- Aus denselben Wolken gerechnete Bilder: sichtbar, infrarot, infrarot farbig, Wasserdampf, Nebelbild in der Nacht, Radar. Zwei Kanäle mit Schieber vergleichen, alle Sensoren übereinander, Schnitt durch die Wolken
+- Marke auf eine Wolke setzen und ihre Werte in jedem Kanal lesen
+- Umlaufbahnen massstäblich: Meteosat (MTG-I) über dem Äquator und Metop über den Polen, Streifen, Pixelgrösse und Parallaxe nach Breite
+- Wetterradar auf dem Albis über echtem Gelände: Strahl je Elevation, Schatten hinter den Alpen, Bodenechos, helles Band, Überreichweiten bei Inversion
+- 23 Lektionen in sechs Gruppen, je mit Erklärung, Knöpfen, «Exam tip» und Frage; Quiz mit Wolken zum Erkennen und Rechenaufgaben
+
+### Bauen
+
+Die Quellen liegen in `satellitenbild/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern und `06-fragen.js` Quiz, beide auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild; `25-felder.js` Wolkenfelder und Bilder je Kanal; `30-wetter.js` Gelände, Volumenwolken, Fronten; `40-orbit.js` Globus und Satelliten; `50-radar.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
+
+```sh
+node satellitenbild/src/build.js
+node satellitenbild/src/pruefen.js
+```
+
+`build.js` fügt alles zu `satellitenbild/index.html` zusammen, mit dem Rahmen aus `gemeinsam/`. Die Karten `europa*.webp` und `albis*.webp` liegen daneben und kommen aus `satellitenbild/werkzeug/karten.py`; der Globus lädt die Erdbilder aus `navigationsglobus/` und `gnss/`. Für automatische Prüfungen gibt es `window.SAT`.
+
+### Hinweis
+
+Lernmodell, nicht für die Flugplanung. Das Wetter ist erfunden. Bahnen und Bildtakt nach EUMETSAT und ESA, Nebelbild nach dem RGB-Rezept «Night Microphysics», Radar nach MeteoSchweiz, Lernziele nach EASA 050.10. Dicke, Temperatur und Echostärke der Wolken und die Geschwindigkeit der Front sind Lehrwerte; das Radar zeigt acht statt 20 Elevationen, die Farbstufen sind vereinfacht. Karten: NASA Blue Marble, Höhen AWS Terrain Tiles, Luftbild SWISSIMAGE © swisstopo.
+
+## Globale Zirkulation und Klimazonen
+
+`zirkulation/` (Seitentitel «Global Circulation & Climate», auf Englisch) zeigt Luftzellen, Druckgürtel, Winde und Klimazonen auf dem Globus aus 050 Meteorology (allgemeine Zirkulation und Klimatologie; Dejan, 22.12.2026). Reiter Lessons · Cells · Pressure · Climate · Flight · Quiz.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/zirkulation](https://djsunji.github.io/3dshizzl/zirkulation/)
+
+- Hadley-, Ferrel- und Polarzelle als bewegte Schleifen, die Erde mit und ohne Drehung, Schnitt durch die Atmosphäre mit Tropopause und Strahlströmen; dazu dieselben Zellen aus gemessenen Winden
+- Gürtel und Winde wandern mit der Sonne durch das Jahr; Volumenwolken an ITCZ und Polarfront
+- Gemessenes Monatsmittel 1990–2019: Isobaren, Wind, Regen, Temperatur, Hochs und Tiefs mit Werten; eine Marke liest jeden Ort ab
+- Klimazonen auf der Karte, neun Stationen mit Klimadiagramm, Bedeutung für Piloten
+- Flug der A350-900 auf FL390 von Zürich nach Johannesburg, von Los Angeles nach Sydney und zwischen Tokio und Los Angeles mit dem mittleren Wind des Monats
+- 22 Lektionen in fünf Gruppen, je mit Erklärung, Knöpfen, «Exam tip» und Frage, dazu ein Quiz mit Klimadiagrammen
+
+### Bauen
+
+Die Quellen liegen in `zirkulation/src/`: `page.html`, `base.css` und `js/` (`02-klimadaten.js` Klimadaten, erzeugt; `05-rechnen.js` Rechenkern und `06-fragen.js` Quiz, beide auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js`; `25-globus.js` Erde, Farbflächen, Wolken; `30-winde.js` Winde, Isobaren, ITCZ, Strahlströme; `35-zellen.js`; `40-tafel.js` Stationen und Diagramme; `50-flug.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
+
+```sh
+node zirkulation/src/build.js
+node zirkulation/src/pruefen.js
+```
+
+`build.js` fügt alles zu `zirkulation/index.html` zusammen, mit dem Rahmen aus `gemeinsam/` und der A350-900 aus `a350-900/`. Die Satellitenbilder kommen beim Öffnen aus `navigationsglobus/` und `gnss/`. `zirkulation/src/werkzeug/klima.py` lädt und verdichtet die Klimadaten neu. Für automatische Prüfungen gibt es `window.GCM`.
+
+### Hinweis
+
+Lernmodell, nicht für die Flugplanung. Klimadaten: ERA5-Monatsmittel 1990–2019 (enthält veränderte Informationen des Copernicus Climate Change Service), Klimazonen nach Köppen-Geiger (Rubel u. a.), Stationswerte 1991–2020 gerechnet aus GHCN-Daily (NOAA). Die Lehrbuch-Ansicht mit gleichmässigen Gürteln ist vereinfacht, die Lage der ITCZ schematisch. Höhen sind stark überhöht. Flugzeiten gelten für den Reiseflug auf dem Grosskreis mit dem mittleren Wind. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Forced Landing (Notlandung)
+
+Der Motor einer Cessna 172S bleibt über der Orbe-Ebene bei Yverdon stehen, auf echtem Gelände mit echten Luftbildern. Gezeigt wird der Weg bis zum Stillstand: bestes Gleiten, Feldwahl, Einteilung mit High Key und Low Key, Aufsetzen (081, 070; Dejan, 22.12.2026). Was nach der Landung passiert, steht im Modell `suche-rettung/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/notlandung](https://djsunji.github.io/3dshizzl/notlandung/)
+
+- Vier Flüge: Notlandung im Feld, Ausfall nach dem Start in Yverdon (geradeaus oder Umkehrkurve), Gleitflug mit drei Geschwindigkeiten, Wasserung im Neuenburgersee
+- Selber fliegen: Querlage, Fahrt, Klappen und Seitengleitflug mit Knöpfen oder Tastatur; danach die Auswertung mit Aufsetzpunkt, Sinkrate und Rollstrecke
+- Feld, Höhe, Wind, Masse, Querlage, Zielpunkt und Fehler im Anflug einstellen; die Volte wird jedes Mal neu gerechnet
+- Gleitreichweite mit Wind und Gelände als Farbe auf dem Boden; Höhenprofil; Ansicht aus dem Cockpit mit laufenden Instrumenten
+- Sechs Felder: Wiese, Acker, Mais, kurzer Streifen mit Stromleitung, Stoppelfeld, Weide am Hang
+- 25 Lektionen, je mit Erklärung, Knöpfen, «Exam tip» und Frage; dazu ein Übungsquiz
+
+### Bauen
+
+```sh
+node notlandung/src/build.js
+node notlandung/src/pruefen.js
+```
+
+`build.js` fügt `notlandung/src/` zu `notlandung/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/` und die Cessna 172 aus `instrumente/src/`. `notlandung/werkzeug/gelaende.py` holt Höhenmodell und Luftbilder neu und schreibt `orbe-data.js`, `orbe-maske.png` und `orbe-*.webp`. Für automatische Prüfungen gibt es `window.NOTL`; `window.NOTL_STOP = true` hält die Bildschleife an.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Luftbilder: SWISSIMAGE © swisstopo. Höhen: Terrain Tiles (AWS Open Data). Geschwindigkeiten, Notverfahren und Landestrecken nach dem Flughandbuch der Cessna 172S, Einteilung nach der neuseeländischen CAA, Umkehrkurve nach der AOPA. Lehrwerte ohne Quelle sind der Widerstand von Klappen und Seitengleitflug, die Bremswirkung auf Gras, Acker und Mais, der Wind in Bodennähe und das Rollen auf Gras (+45 %). Die Felder gibt es wirklich, ihre Oberflächen, das Vieh und die Stromleitung hat das Modell gesetzt. Es gilt das Flughandbuch, und geübt wird mit Fluglehrer.
+
+## Unfalluntersuchung und Flugschreiber (010, 022)
+
+`unfall/` (Seitentitel «Accident Investigation & Flight Recorders», auf Englisch) zeigt Flugschreiber, Stimmenrekorder und den Ablauf einer Untersuchung nach Annex 13 (Dejan, 22.12.2026). Reiter Lessons · Recorders · Search · Replay · Annex 13.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/unfall](https://djsunji.github.io/3dshizzl/unfall/)
+
+- FDR und CVR im Heck der aufgeschnittenen A321neo, mit den Datenwegen von den Sensoren und den vier Tonkanälen aus dem Cockpit; wann sie aufzeichnen und wann nicht
+- Recorder zum Aufklappen, fünf Crashtests nach ED-112A und der Endlosspeicher mit 30 Minuten, 2 oder 25 Stunden
+- Suche in 3900 m Tiefe: Sender mit 37,5 und 8,8 kHz, Tiefe des Horchgeräts, Batterie und Ankunftstag
+- Karte Westeuropas mit den fünf Staaten nach Annex 13, Meldewegen, Fristen und zwölf Fällen zum Einstufen
+- Erfundener Unfallflug Ready 731: Landung mit Datenschrieb und Abschrift, Uhrenabgleich von FDR und CVR, vier Faktoren zum Wegnehmen, Unfallort am Tag danach
+- 24 Lektionen in fünf Gruppen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `unfall/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Unfallflug, Schall, Staaten und Fälle, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bild, Licht und Volumen; `25-welt.js` Piste und Umland; `30-flugzeug.js` A321neo, Menschen, Spritzwasser; `35-rekorder.js`; `40-meer.js`; `45-karte.js`; `50-ablauf.js`; `55-tafeln.js` Datenschrieb und Übungen; `60-lektionen.js`; `70-start.js`).
+
+```sh
+node unfall/src/build.js
+node unfall/src/pruefen.js
+```
+
+`build.js` fügt alles zu `unfall/index.html` zusammen und nimmt den Rahmen und das Rauschen der Volumenwolken aus `gemeinsam/`, die A321neo mit Kabine aus `a321neo/` sowie Kartenbild und Höhen aus `flugplan/src/`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.ACCI`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Regeln nach ICAO Annex 13, Verordnung (EU) Nr. 996/2010 und Air OPS (EU) 965/2012, Prüfungen nach EUROCAE ED-112A. Der Flug Ready 731 und sein Unfall sind erfunden. Bremswege, Schallreichweiten und Suchbahn sind einfach gerechnete Lehrwerte; Schiff, Horchgerät, Heckteil und Recorder im Meer sind vergrössert. Der Recorder zeigt das Prinzip, kein bestimmtes Produkt.
 
 ## Kosmische Strahlung (Cosmic Radiation)
 
