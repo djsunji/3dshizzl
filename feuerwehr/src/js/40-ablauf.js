@@ -42,10 +42,22 @@ const TRAY = { g: group(LAND, [PITC.x, 0.06, PITC.z]) };
   const lay = (c, o) => { const m = mesh(new T.BoxGeometry(8, 1, 5), new T.MeshStandardMaterial({ color: lin(c), roughness: 0.12, metalness: 0.0, transparent: true, opacity: o, depthWrite: true }), g); return m; };
   TRAY.w = lay('#2f86c9', 0.86); TRAY.k = lay('#c98a1c', 0.92); TRAY.F = mkFoam(new T.BoxGeometry(8, 1, 5, 96, 1, 56), true); TRAY.F.u.uR.value = 4; TRAY.F.u.uH.value = 0.55;
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  // Wrack in der Mitte des Platzes als Kulisse: Rohr mit Tragflächenstumpf, wie auf Übungsplätzen üblich
-  const w = group(LAND, [PITC.x - 7, 0, PITC.z - 17]), rs = mStd('#6a5548', { roughness: 0.75, metalness: 0.5 }); mesh(new T.CylinderGeometry(1.7, 1.7, 17, 28), rs, w, [0, 2.6, 0], [0, 0, Math.PI / 2]); mesh(new T.ConeGeometry(1.7, 3, 28), rs, w, [10, 2.6, 0], [0, 0, -Math.PI / 2]); mesh(new T.BoxGeometry(3.4, 0.3, 13), rs, w, [-1, 1.9, 0]); mesh(new T.BoxGeometry(2.4, 4.4, 0.25), rs, w, [-7.4, 6, 0]);
-  for (const x of [-6, 5]) for (const z of [-1, 1]) mesh(new T.CylinderGeometry(0.16, 0.16, 1.6, 10), rs, w, [x, 0.6, z]); for (let i = 0; i < 6; i++) mesh(new T.BoxGeometry(0.5, 0.45, 0.1), TM.dk, w, [-5 + i * 2.2, 3.2, 1.62]);
-  w.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  // Beckenrand mit Rippen, gelber Kante und Ablass
+  for (const x of [-4.2, 4.2]) for (let i = 0; i < 5; i++) mesh(new T.BoxGeometry(0.10, rim, 0.09), st, g, [x, rim / 2, -2.3 + i * 1.15]); for (let i = 0; i < 8; i++) mesh(new T.BoxGeometry(0.09, rim, 0.10), st, g, [-3.6 + i * 1.03, rim / 2, -2.7]); for (const x of [-4.1, 4.1]) mesh(new T.BoxGeometry(0.21, 0.07, 5.4), TM.yel, g, [x, rim + 0.035, 0]); mesh(new T.BoxGeometry(8.4, 0.07, 0.21), TM.yel, g, [0, rim + 0.035, -2.6]);
+  mesh(new T.CylinderGeometry(0.11, 0.11, 0.35, 16), TM.dk, g, [4.35, 0.25, 1.6], [0, 0, Math.PI / 2]); mesh(new T.CylinderGeometry(0.16, 0.16, 0.05, 16), TM.red, g, [4.52, 0.25, 1.6], [0, 0, Math.PI / 2]);
+  // Übungsflugzeug als Kulisse: Stahlrumpf mit Rost und Russ, Flügelstumpf, Triebwerk, Türen, Treppe
+  const rust = canvasTex(1024, 512, (c, W, H) => { c.fillStyle = '#77706a'; c.fillRect(0, 0, W, H); for (let i = 0; i < 9000; i++) { const x = rnd() * W, y = rnd() * H, q = rnd(), k = 2 + rnd() * rnd() * 30; c.fillStyle = q < 0.4 ? 'rgba(138,78,42,.10)' : q < 0.62 ? 'rgba(52,46,43,.10)' : q < 0.88 ? 'rgba(168,162,154,.08)' : 'rgba(24,20,19,.13)'; c.beginPath(); c.ellipse(x, y, k * 1.5, k * 0.62, 0, 0, TAU); c.fill(); }
+    c.strokeStyle = 'rgba(28,22,20,.55)'; c.lineWidth = 2; for (let x = 0; x <= W; x += 64) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); } for (let y = 0; y <= H; y += 85) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } c.fillStyle = 'rgba(20,16,15,.5)'; for (let x = 6; x < W; x += 9) for (let y = 0; y <= H; y += 85) c.fillRect(x, y + 4, 2, 2); }).t; rust.wrapS = rust.wrapT = T.RepeatWrapping;
+  const w = group(LAND, [PITC.x - 7, 0, PITC.z - 17]), rs = new T.MeshStandardMaterial({ map: rust, roughness: 0.78, metalness: 0.35 }), dk = mStd('#141210', { roughness: 0.95 }), gr = mStd('#7a8087', { roughness: 0.55, metalness: 0.6 });
+  { const L = [[0.0, 12.6], [0.35, 12.5], [0.78, 12.15], [1.15, 11.6], [1.42, 10.9], [1.62, 10.0], [1.70, 9.0], [1.70, 2.0], [1.70, -6.0], [1.62, -7.6], [1.35, -9.4], [0.95, -11.2], [0.5, -12.6], [0.0, -12.9]].reverse().map(p => new T.Vector2(p[0], p[1])); mesh(new T.LatheGeometry(L, 40), rs, w, [0, 2.75, 0], [0, 0, -Math.PI / 2]); }
+  const wing = (pts, d, y, rx) => { const s = new T.Shape(); pts.forEach((p, i) => s[i ? 'lineTo' : 'moveTo'](p[0], p[1])); s.closePath(); const q = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 2 }), u = q.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 0.1, u.getY(i) * 0.15); return mesh(q, rs, w, [0, y, 0], [rx, 0, 0]); };
+  wing([[2.6, 1.2], [-0.6, 7.4], [-2.4, 7.4], [-2.6, 1.2]], 0.22, 2.05, Math.PI / 2); wing([[2.6, -1.2], [-0.6, -7.4], [-2.4, -7.4], [-2.6, -1.2]], 0.22, 2.05, Math.PI / 2); wing([[-8.6, 3.9], [-10.6, 8.2], [-12.4, 8.2], [-12.2, 3.2]], 0.22, 0, 0).position.z = -0.11; wing([[-10.4, -0.4], [-12.0, -3.4], [-13.0, -3.4], [-12.4, -0.4]], 0.14, 3.2, Math.PI / 2); wing([[-10.4, 0.4], [-12.0, 3.4], [-13.0, 3.4], [-12.4, 0.4]], 0.14, 3.2, Math.PI / 2);
+  { const e = mesh(new T.LatheGeometry([[0.52, 0], [0.72, 0.25], [0.78, 0.9], [0.70, 1.9], [0.48, 2.6]].map(p => new T.Vector2(p[0], p[1])), 28), rs, w, [2.9, 1.25, 4.3], [0, 0, Math.PI / 2]); e.material = rs; mesh(new T.CircleGeometry(0.62, 24), dk, w, [2.78, 1.25, 4.3], [0, Math.PI / 2, 0]); mesh(new T.BoxGeometry(1.6, 0.5, 0.16), dk, w, [1.4, 1.95, 4.3]); }
+  for (const x of [-6.5, -3.5, 4.5, 8]) for (const z of [-0.9, 0.9]) mesh(new T.CylinderGeometry(0.13, 0.17, 1.7, 12), gr, w, [x, 0.7, z]); for (const z of [-0.9, 0.9]) mesh(new T.BoxGeometry(15, 0.14, 0.14), gr, w, [0.8, 1.35, z]);
+  for (let i = 0; i < 17; i++) { const x = -6.2 + i * 0.86; if (Math.abs(x - 7.3) < 0.9 || Math.abs(x + 4.7) < 0.7) continue; mesh(new T.CapsuleGeometry(0.11, 0.13, 4, 12), dk, w, [x, 3.15, 1.61], [0.24, 0, 0]).scale.z = 0.5; }
+  for (const x of [7.3, -4.7]) { const d = mesh(new T.CylinderGeometry(1.715, 1.715, 0.92, 14, 1, true, 0.05, 1.18), dk, w, [x, 2.75, 0], [0, 0, Math.PI / 2]); d.rotation.set(0, 0, Math.PI / 2); d.material = DKD; mesh(new T.BoxGeometry(1.06, 0.06, 0.08), TM.yel, w, [x, 2.2, 1.68]); }
+  { const L = []; for (let i = 0; i < 9; i++) L.push(new T.BoxGeometry(1.1, 0.05, 0.3).translate(7.3, 0.25 + i * 0.235, 4.55 - i * 0.29)); L.push(new T.BoxGeometry(1.3, 0.06, 0.9).translate(7.3, 2.14, 2.05)); for (const s of [-1, 1]) { L.push(new T.CylinderGeometry(0.03, 0.03, 3.4, 8).rotateX(-Math.PI / 2 + 0.68).translate(7.3 + s * 0.6, 2.0, 3.3)); for (const [z, y] of [[4.5, 0.75], [3.3, 1.5], [2.45, 2.4]]) L.push(new T.CylinderGeometry(0.025, 0.025, 1.1, 6).translate(7.3 + s * 0.6, y, z)); } mesh(merge(L), TM.yel, w); }
+  bake(w); w.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   // Schlauch vom Fahrzeug zum Strahlrohr, fahrbarer Pulverlöscher, CO2-Flasche
   const c = new T.CatmullRomCurve3([V(15.2, 0.9, -4), V(13.6, 0.08, -3), V(11.4, 0.08, -0.6), V(9.9, 0.08, 0.7), V(9.2, 0.7, 0.35), V(8.55, 1.12, 0.22)]); TRAY.h = mesh(new T.TubeGeometry(c, 60, 0.05, 8), mStd('#d8c24a', { roughness: 0.8 }), g);
   const bot = (col, r, h) => { const b = group(g, [9.6, 0, 1.2]); mesh(new T.CylinderGeometry(r, r, h, 20), mStd(col, { roughness: 0.3 }), b, [0, h / 2 + 0.25, 0]); mesh(new T.SphereGeometry(r, 18, 10, 0, TAU, 0, Math.PI / 2), mStd(col, { roughness: 0.3 }), b, [0, h + 0.25, 0]); for (const z of [-0.3, 0.3]) mesh(new T.CylinderGeometry(0.22, 0.22, 0.08, 18), TM.dk, b, [0.12, 0.22, z], [Math.PI / 2, 0, 0]);
@@ -53,7 +65,7 @@ const TRAY = { g: group(LAND, [PITC.x, 0.06, PITC.z]) };
   TRAY.pw = bot('#1f57b8', 0.27, 0.95); TRAY.co = bot('#2c3036', 0.19, 1.15);
 }
 const NOZ = mesh(new T.CylinderGeometry(0.035, 0.06, 0.5, 12), TM.dk, LAND, null, [0, 0, Math.PI / 2]);
-const PJET = [mkJet(TOUCH ? 500 : 1000, [0.86, 0.89, 0.92], 0.12), mkJet(TOUCH ? 400 : 800, [0.80, 0.86, 0.95], 0.2)];
+const PJET = [mkJet(TOUCH ? 900 : 2000, [0.86, 0.89, 0.92], 0.20), mkJet(TOUCH ? 700 : 1500, [0.84, 0.88, 0.94], 0.34)];
 
 /* ---------- Zeichen: kritische Fläche, Masse, Wasserwürfel, Sektoren an der Bremse, Fahrweg ---------- */
 const flat = (c, o) => new T.MeshBasicMaterial({ color: lin(c), transparent: true, opacity: o, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -30 });
@@ -90,6 +102,7 @@ function applyMode() {
 }
 function lightMode() {
   const n = S.night ? 1 : 0, g = U.uGrey.value; U.uNight.value = n; hemiL.intensity = n ? 0.24 : 0.46 + 0.25 * g; keyL.intensity = n ? 0.26 : 2.5 * (1 - 0.75 * g); keyL.color.set(n ? 0x9fb8ff : 0xfff1dc);
+  for (const d of NDIM) { if (!d[2]) d[2] = d[0].color.clone(); d[0].color.copy(d[2]).multiplyScalar(n ? d[1] : 1); }
   WINL.emissiveIntensity = n ? 1.6 : 0; for (const k in MS) { MS[k].emissive.set(0xbfd4ff).convertSRGBToLinear(); MS[k].emissiveIntensity = n ? (k === 'lane' ? 0.02 : 0.16) : 0; } if (PIPE) PIPE.CU.uExp.value = n ? 1.6 : 0.92; MAR.wand(!!n); makeEnv();
 }
 let shadowT = 0; const F0 = V(0, 0, 0), FOCUS = V(0, 0, 0);

@@ -3030,7 +3030,7 @@ Lernmodell, nicht für Flugbetrieb oder Unterhalt. Prüfströme A bis D und Zone
 
 ### Bauen
 
-Die Quellen liegen in `feuerwehr/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Kategorie, Wassermengen, Fahrt, Löschen, Bremstemperatur, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bild, Himmel, Volumen für Feuer, Rauch, Pulver, Nebel und Wolken; `25-welt.js` Flugplatz, Wache, Löschfahrzeuge, Strahlen, Schaumteppich; `30-flugzeug.js` A321neo mit Rutschen, Flotte, Menschen; `40-ablauf.js` Abläufe und Schilder; `60-lektionen.js`; `70-start.js` Kameras, Grafiken, Bedienung).
+Die Quellen liegen in `feuerwehr/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Kategorie, Wassermengen, Fahrt, Löschen, Bremstemperatur, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bild, Himmel, Volumen für Feuer, Rauch, Pulver, Nebel und Wolken; `25-welt.js` Flugplatz, Bäume, Strahlen, Schaumteppich; `26-fahrzeug.js` Löschfahrzeug; `27-wache.js` Feuerwache; `30-flugzeug.js` A321neo mit Rutschen, Flotte, Menschen; `40-ablauf.js` Abläufe und Schilder; `60-lektionen.js`; `70-start.js` Kameras, Grafiken, Bedienung).
 
 ```sh
 node feuerwehr/src/build.js

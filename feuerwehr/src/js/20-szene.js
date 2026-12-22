@@ -73,6 +73,12 @@ function merge(list) {
   const p = [], n = []; for (let g of list) { if (g.index) g = g.toNonIndexed(); const a = g.attributes; for (let i = 0; i < a.position.array.length; i++) { p.push(a.position.array[i]); n.push(a.normal.array[i]); } }
   const r = new T.BufferGeometry(); r.setAttribute('position', new T.Float32BufferAttribute(p, 3)); r.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); return r;
 }
+// Alle festen Teile einer Gruppe nach Werkstoff zu je einem Netz verschmelzen; Untergruppen in keep bleiben beweglich
+function bake(g, keep) {
+  g.updateMatrixWorld(true); const inv = g.matrixWorld.clone().invert(), M = new Map(), rm = [];
+  (function walk(o) { for (const c of o.children) { if (keep && keep.includes(c)) continue; if (c.isMesh && !c.material.map && !c.isInstancedMesh) { let q = c.geometry.clone().applyMatrix4(inv.clone().multiply(c.matrixWorld)); if (c.matrixWorld.determinant() < 0) { q = q.index ? q.toNonIndexed() : q; for (const k of ['position', 'normal']) { const a = q.attributes[k]; for (let i = 0; i < a.count; i += 3) for (let j = 0; j < 3; j++) { const t = a.array[3 * i + 3 + j]; a.array[3 * i + 3 + j] = a.array[3 * i + 6 + j]; a.array[3 * i + 6 + j] = t; } } } if (!M.has(c.material)) M.set(c.material, []); M.get(c.material).push(q); rm.push(c); } walk(c); } })(g);
+  rm.forEach(c => c.parent.remove(c)); for (const [m, L] of M) mesh(merge(L), m, g); return g;
+}
 // Breiter Pfeil auf dem Boden oder dem Wasser (liegt in x/z, zeigt nach +x, Länge 1), mit weissem Rand
 function flatArrow(color, w) {
   const g = new T.Group(); w = w || 0.12;
@@ -124,10 +130,10 @@ void main(){
       vec3 c = mix(vec3(0.035, 0.034, 0.036), vec3(0.24, 0.24, 0.26), smoothstep(0.0, 60.0, sa)) * (0.5 + 1.3 * lt) * day;
       // Flammen am Ursprung, mit dem Wind geneigt
       vec3 f = s - vec3(wd.x, 0.0, wd.y) * max(s.y, 0.0) * 0.09 * ws; float fr = length(f.xz) / (uPR * max(1.05 - 0.13 * max(f.y, 0.0) / uPR, 0.12));
-      float fn = n3(vec3(p.xz * 0.17, p.y * 0.12 - uT * 0.55)) * 0.6 + n3(vec3(p.xz * 0.42, p.y * 0.3 - uT * 1.1)) * 0.4;
-      float fl = smoothstep(0.95, 0.35, fr + (fn - 0.35) * 1.5 + max(f.y, 0.0) / (uPR * 5.5)) * step(-0.6, f.y) * uPl;
-      c += vec3(1.0, 0.30, 0.06) * 0.8 * exp(-dot(s, s) / (uPR * uPR * 7.0));
-      float a = 1.0 - exp(-dn * dt * 1.6); col += Tr * a * c + Tr * vec3(2.6, 0.95, 0.20) * fl * (0.6 + fn) * min(dt, 0.6) * 1.5; Tr *= 1.0 - a; Tr *= 1.0 - 0.35 * fl * min(dt, 1.0); if (Tr < 0.02) break;
+      float fn = n3(vec3(p.xz * 0.17, p.y * 0.11 - uT * 0.55)) * 0.52 + n3(vec3(p.xz * 0.44, p.y * 0.26 - uT * 1.1)) * 0.33 + n3(vec3(p.xz * 1.05, p.y * 0.55 - uT * 2.0)) * 0.15;
+      float fl = smoothstep(0.92, 0.42, fr + (fn - 0.35) * 1.9 + max(f.y, 0.0) / (uPR * 5.5)) * step(-0.6, f.y) * uPl;
+      c += vec3(1.0, 0.30, 0.06) * 0.42 * exp(-dot(s, s) / (uPR * uPR * 7.0));
+      float a = 1.0 - exp(-dn * dt * 1.6); col += Tr * a * c + Tr * mix(vec3(2.4, 0.42, 0.045), vec3(4.6, 2.5, 0.75), fl * fl * smoothstep(3.4, 0.0, max(f.y, 0.0) / uPR + fr)) * fl * (0.6 + fn) * min(dt, 0.6) * 1.5; Tr *= 1.0 - a; Tr *= 1.0 - 0.35 * fl * min(dt, 1.0); if (Tr < 0.02) break;
     }
   }
   // Wolken: Schicht zwischen uCl.x und uCl.y
