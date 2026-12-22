@@ -1,0 +1,1 @@
+window.__t = { T, E, S, scene, camera, controls, root, renderer, parts, byId, tick, act, lesson, LESSONS, LES_IDX, goCam, goView, runPreset, select, pick, CAMS, FLOWS, MOV, setExplode, DOORS, draw() { syncRun(true); root.updateMatrixWorld(true); updateLabels(); renderer.render(scene, camera); } };
