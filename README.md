@@ -1588,6 +1588,93 @@ node muedigkeit/src/build.js
 
 Lernmodell, nicht für den Flugbetrieb und keine medizinische Beratung. Kurven der Körpertemperatur, Schlafphasen und Wachheit sind vereinfachte Lehrbuch-Verläufe; Zeiten im Winter (ohne Sommerzeit). Zahlen wie im Kurs 040 (Schlafguthaben, Anpassung pro Tag, Promilleabbau) und WOCL nach ORO.FTL.105 (VO (EU) Nr. 965/2012). Die Lektionen ersetzen den Unterricht einer Flugschule und den Rat eines Fliegerarztes nicht.
 
+## Höhenwind und Höhenkarten (Upper Winds & Contour Charts)
+
+`hoehenwind/` (Seitentitel «Upper Winds & Contour Charts», auf Englisch) zeigt den Stoff 050.02 (Höhenwind, thermischer Wind, Strahlströme, CAT) und die Höhenkarten aus 050.10 (Dejan, 21.12.2026). Reiter Lessons · Levels · Thermal · Jet · Flight · Quiz.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/hoehenwind](https://djsunji.github.io/3dshizzl/hoehenwind/)
+
+- Druckflächen von 850 bis 200 hPa als Relief über Europa und dem Nordatlantik, darunter dieselben Linien als Höhenkarte. Antippen setzt eine Marke: Höhe der Fläche, wahre Höhe, Temperatur mit ISA-Abweichung, Wind
+- Kräfte am Luftteilchen (Druckgradient, Coriolis, Fliehkraft), geostrophischer Wind und Gradientwind im Trog und im Rücken
+- Reiter Thermal: Windmast mit einem Pfeil je Niveau, thermischer Wind als Differenz zweier Pfeile, Rechts- und Rückdrehen mit der Höhe, zwei Luftsäulen (warm und kalt) mit verschiedener Dicke
+- Reiter Jet: Polarfront- und Subtropenstrahlstrom als Röhren (80 und 120 kt), verschiebbarer Schnitt mit Isotachen, Isothermen und Tropopause, CAT nach der Scherung, Cirrus auf der warmen Seite als Volumenwolke, Karte mit den Zeichen der SIGWX-Karte (Pfeil, Fahnen, FL, 80-kt-Schicht, Doppelstrich, CAT-Gebiet)
+- Reiter Flight: Eine A321neo folgt der Druckfläche von Algier nach Oslo und zurück oder über den Atlantik; wahre Höhe, Drift, Windkomponente und Flugzeit
+- Drei Wetterlagen (Trog und Rücken, Westströmung, Kaltlufttropfen), 22 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage, dazu ein Quiz mit Zufallsfragen
+
+### Bauen
+
+Die Quellen liegen in `hoehenwind/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Wetterfeld, Wind, Strahlströme, Scherung, Flug; `06-fragen.js` Quiz, beide auch mit `node` prüfbar; `10-basis.js` Zustand und Massstab; `20-szene.js` Bild; `25-karte.js` Karte, Windfahnen, SIGWX; `30-flaechen.js` Druckflächen; `35-strahl.js` Röhren, CAT, Cirrus, Schnitt; `40-saeule.js` Marke, Kräfte, Windmast, Luftsäulen; `50-flug.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
+
+```sh
+node hoehenwind/src/build.js
+```
+
+fügt alles zu `hoehenwind/index.html` zusammen, mit dem Rahmen aus `gemeinsam/`, der A321neo aus `a321neo/src/a321-auszug.js` und den Küstenlinien aus `navigationsglobus/land.js`. Das Satellitenbild kommt beim Öffnen aus `navigationsglobus/`.
+
+```sh
+node hoehenwind/src/pruefen.js
+```
+
+prüft Wetterfeld, Wind, Strahlströme, CAT, Flüge, Quizfragen und den Aufbau der Lektionen ohne Browser.
+
+### Hinweis
+
+Lernmodell, nicht für die Flugplanung. Die Wetterlagen sind erfunden: Vorgegeben sind nur Bodendruck und Temperatur, daraus folgen Höhen (hydrostatisch) und Wind (geostrophisch, mit Krümmung). Höhen sind 200-fach überhöht, das Relief der Druckflächen nochmals dreifach. CAT-Schwellen nach FAA AC 00-30C (5 kt pro 1000 ft, 40 kt pro 150 Meilen), Zeichen für Strahlströme nach dem WAFS-SIGWX-Leitfaden. Die Regel «Temperatur steigt: steigen, fällt: sinken» ist eine Faustregel. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Rollen, Schilder und Runway Incursion (Taxiing)
+
+`rollen/` (Seitentitel «Taxiing: Signs & Runway Incursion», auf Englisch) zeigt den Stoff aus 010 Air Law (Aerodromes, Rules of the Air) und 070 Operational Procedures zum Rollen am Boden. Es ergänzt `piste/`, das die Markierungen und Lichter der Piste zeigt. Reiter Lessons · Taxi · Signals · Practice.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/rollen](https://djsunji.github.io/3dshizzl/rollen/)
+
+- Erfundener Flugplatz mit Piste 09/27 und kreuzender Piste 15/33, Rollwegen A, B, C, D, N1, N2, Vorfeld und Turm; Karte im Bild mit eigener Position, Freigabe, Haltebalken und Hot Spots (antippen zoomt)
+- Reiter Taxi: mit Dejans A321neo vom Vorfeld zur Piste 27 rollen. Funk mit Rücklesen zur Auswahl, Abzweigungen, Tempo, Halt am Rollhalteort, Kreuzen der Piste 33 hinter einer startenden Dash 8, bedingte Freigabe hinter der landenden A321, Start. Wer ohne Freigabe über die Linie rollt, bekommt die Runway Incursion mit Schweregrad erklärt
+- Reiter Signals: zehn Zeichen des Einwinkers und die Lichtsignale vom Turm am Boden und im Flug, mit Bestätigung (Ruder, Flügelwackeln, Landescheinwerfer)
+- Reiter Practice: Fragen zu Schildern, Lichtsignalen, Einwinker und Regeln
+- Tag, Nacht und Nebel (LVP mit CAT-II/III-Rollhalteort); Hauptfahrwerk schleppt in Kurven nach; Wolken als echte Volumen
+- 20 Lektionen in sechs Gruppen (Leaving the stand, Reading the signs, The holding position, Crossing and lining up, Runway incursion, Signals without radio), je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `rollen/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Netz, Rollweg, Rollhalteorte, Schilder, Verkehr, Signale und Fragen; `10-basis.js` Zustand; `20-szene.js` Bild und Gelände; `30-objekte.js` A321neo und Cockpit; `32-flugplatz.js` Beläge, Markierungen, Lichter, Schilder; `35-flughafen.js` Terminal, Hangars, Turm; `38-verkehr.js` Verkehr, Einwinker, Lichtkanone, Wolken; `40-ablauf.js` Rollen und Funk; `50-anzeige.js` Karte und Werte; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Bedienung).
+
+```sh
+node rollen/src/build.js
+node rollen/src/pruefen.js
+```
+
+`build.js` fügt alles zu `rollen/index.html` zusammen und schneidet die Aussenhaut der A321neo und der Dash 8 aus ihren Seiten aus. `pruefen.js` prüft den Rechenkern ohne Browser. `window.TAXI` ist für automatische Prüfungen immer da.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Flugplatz, Rufzeichen, Frequenz und Verkehr sind erfunden; Rollhalteorte, Muster A und B, Schilder und Lichter nach ICAO Annex 14 und EASA CS-ADR-DSN, Vorrang und Signale nach SERA.3210, SERA.3215 und Anhang 1, Schweregrade nach ICAO Doc 9870. Der Schweregrad im Spiel kommt vereinfacht nur aus dem Abstand des Verkehrs. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Rauch, Räumung und Notwasserung (Smoke, Evacuation & Ditching)
+
+`notfall/` (Seitentitel «Smoke, Evacuation & Ditching», auf Englisch) zeigt den Stoff Rauch und Feuer an Bord, Räumung und Notwasserung aus 070 Operational Procedures am A321neo mit 202 Fluggästen. Reiter Lessons · Smoke · Evacuate · Ditching.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/notfall](https://djsunji.github.io/3dshizzl/notfall/)
+
+- Reiter Smoke: aufgeschnittene Kabine im Reiseflug, Brand in der hinteren Toilette, Lithium-Batterie im Gepäckfach oder Ofen in der vorderen Küche. Der Rauch ist ein echtes Volumen aus zwölf Zonen, sammelt sich unter der Decke und wächst nach unten; Umluft an verteilt ihn überall, aus zieht er nach hinten ab. Reaktion der Crew (sofort, spät, niemand), Zeit bis zur Landung, Kurve von Feuer und Rauch. Ansichten Kabine, am Feuer, im Gang, am Boden, Cockpit
+- Reiter Evacuate: Feuer (Triebwerk links oder rechts, Treibstoff unter dem Flügel), Wind, Fahrwerk (normal, Bug eingeknickt, links eingeknickt, Bauchlage) und jede der acht Türen einzeln. Rauch und Flammen sperren Türen, jeder Fluggast geht zur schnellsten offenen Tür, rutscht und läuft zum Sammelplatz gegen den Wind. Halbe Ausgänge 82 s, alle 48 s, zwei Türen 146 s
+- Reiter Ditching: Kompass mit Dünung, zweiter Dünung und Wind, Landekurs frei wählbar. Aufprall, Fahrt und Seitenwind; nach harter Landung liegt das Heck tief und die hinteren Türen bleiben zu. Rutschenflösse an den Türen 1 und 4, Rutschen der Türen 2 und 3 als Schwimmhilfe
+- 20 Lektionen in drei Gruppen (Fire and smoke, Evacuation, Ditching), je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `notfall/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Ausrüstung, Rauchzonen, Räumung, Notwasserung, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild, Himmel, Volumen für Rauch, Flammen und Wolken; `25-welt.js` Piste und Meer; `30-flugzeug.js` Türen, Rutschen, Menschen, Ausrüstung; `40-ablauf.js` Abläufe; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
+
+```sh
+node notfall/src/build.js
+node notfall/src/pruefen.js
+```
+
+`build.js` holt den A321neo mit Kabine aus `a321neo/src/a321-auszug.js` und das Rauschen der Wolken aus `gemeinsam/volumenwolken.js`. `pruefen.js` prüft Rechnung, Regeln und die Zahlen in den Fragen ohne Browser. `window.NOT` dient automatischen Prüfungen.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Ausbreitung von Feuer und Rauch, Durchsatz der Rutschen, Aufprall und Schwimmlage sind vereinfachte Lehrwerte; Ausrüstung nach Air OPS (CAT.IDE.A), Rutschen und 90 Sekunden nach CS-25, Notwasserung nach FAA AIM 6-3-3. Bei der Notwasserung gilt immer das Handbuch des Flugzeugs. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
 ## Lasten, Ermüdung und Risse an der Zelle (Airframe Loads & Fatigue)
 
 `struktur/` (Seitentitel «Airframe Loads & Fatigue», auf Englisch) zeigt den Stoff 021.01 (Zelle: Lasten, Bauweisen, Ermüdung und Unterhalt) aus 021 Airframe & Systems (Dejan, 21.12.2026). Reiter Lessons · Loads · Structure · Fatigue.
