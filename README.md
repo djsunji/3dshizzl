@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-147 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+148 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (19)</summary>
@@ -323,7 +323,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>Aircraft</b> (25)</summary>
+<summary><b>Aircraft</b> (26)</summary>
 
 **Airliners**
 
@@ -359,6 +359,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [F/A-18C Hornet, Swiss Air Force](fa-18c/)
 - [F-22A Raptor](f-22/)
+- [F-35B Lightning II](f-35b/)
 - [Lockheed SR-71 Blackbird](sr-71/)
 - [Lockheed U-2A](u-2a/)
 
