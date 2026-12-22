@@ -1968,3 +1968,31 @@ node schweizer-300c/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Drehzahlen und Grenzen nach dem [Flughandbuch S300C/269C](https://manualmachine.com/schweizer/s300c269c/20332856-user-manual). Konturen, Rohre, Leitungen und kleine Teile sind nach Fotos angenähert. Angenommen sind die Aufteilung der Untersetzung auf Riemen und Kegelräder und das Innere der Getriebe; das Höhen-Fahrt-Diagramm zeigt nur die typische Form. Leistung, Kräfte und Autorotation sind vereinfacht. Es gilt das Flughandbuch des einzelnen Hubschraubers.
+
+## Vogelschlag und Wildtiere
+
+`vogelschlag/` (Seitentitel «Bird Strike & Wildlife», auf Englisch) zeigt Vögel am Flughafen, ihre Abwehr und den Vogelschlag an Zelle und Triebwerk aus 070 Operational Procedures (Dejan, 22.12.2026). Reiter Lessons · Airport · Flight · Impact · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/vogelschlag](https://djsunji.github.io/3dshizzl/vogelschlag/)
+
+- Vier Vogelarten mit Federn und Flügelschlag: Star, Silbermöwe, Mäusebussard, Kanadagans
+- Flughafen mit Deponie, Teich und See: Gras, Teich und Deponie ändern und sehen, welche Vögel bleiben; Kreis von 13 km; Dämmerung
+- Vogelabwehr mit Pyrotechnik, Angstrufen und Laser. Wer immer dasselbe Mittel nimmt, sieht die Gewöhnung
+- Flüge der A321neo: Vogelschlag bei 80 kt, 125 kt und gleich nach V1, Gänse in 2800 ft in beiden Triebwerken, Ausweichen, Stare im kurzen Endteil; jeweils mit beiden Entscheidungen
+- Einschlag in Zeitlupe an Scheibe, Radom, Flügel und Leitwerk mit Energie gegen die Prüfung nach CS-25; Vögel im aufgeschnittenen LEAP-1A durch Nebenstrom oder Kern
+- 20 Lektionen in vier Gruppen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `vogelschlag/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `20-szene.js`, `25-wolken.js` und `35-flughafen.js` Landschaft aus `laerm/`; `28-voegel.js` Vögel; `38-gelaende.js` Deponie, Teich, Fahrzeug; `40-flughafen.js` Schwärme und Abwehr; `42-flug.js`; `45-einschlag.js`; `50-anzeige.js`; `60-lektionen.js`; `70-start.js`).
+
+```sh
+node vogelschlag/src/build.js
+node vogelschlag/src/pruefen.js
+```
+
+`build.js` fügt alles zu `vogelschlag/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/` sowie die A321neo und das LEAP-1A aus `a321neo/`. Für automatische Prüfungen gibt es `window.BIRD`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Statistik nach dem FAA-Bericht 1990 bis 2025, Regeln nach CS-25, CS-E, Air OPS und ICAO Doc 9137 Teil 3, Verhalten nach Airbus und Transport Canada. Schäden, Triebwerkswerte, Flugleistungen und die Wirkung der Abwehrmittel sind Lehrwerte. Flughafen, Deponie und See sind erfunden.
