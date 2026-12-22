@@ -14,9 +14,9 @@ const WSIDE = [1, -1].map(sd => { const g = new T.BufferGeometry(), n = NWX + 1,
   for (const u of [0, 1]) for (let j = 0; j < NWS; j++) for (let i = 0; i < NWX; i++) { const a = u * H + j * n + i, b = a + 1, c = a + n, d = c + 1; if ((u === 0) === (sd > 0)) idx.push(a, c, b, b, c, d); else idx.push(a, b, c, b, d, c); }
   const tip = NWX; for (let i = 0; i < tip; i++) { const a = NWS * n + i, b = a + 1, c = H + a, d = c + 1; if (sd > 0) idx.push(a, c, b, b, c, d); else idx.push(a, b, c, b, d, c); }
   g.setAttribute('position', new T.BufferAttribute(new Float32Array(2 * H * 3), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(2 * H * 3).fill(1), 3)); g.setIndex(idx); mesh(g, secMat, WM); return { sd, g, H, n }; });
-// Rumpfkörper, Mast, Zubehör
+// Halterung in der Mitte (kein Rumpf: hier geht es nur um den Flügel), Mast, Zubehör
 const POD = group(WM), MAST = group(WNG);
-{ const pts = [...Array(33)].map((_, i) => { const u = i / 32; return new T.Vector2(0.52 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.62)), 0.75) + 0.0001, (u - 0.36) * 6.2); }); const m = mesh(new T.LatheGeometry(pts, 40), TM.navy, POD); m.rotation.z = -Math.PI / 2; m.material = TM.navy; }
+{ const pts = [...Array(33)].map((_, i) => { const u = i / 32; return new T.Vector2(0.42 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.62)), 0.75) + 0.0001, (u - 0.4) * 3.6); }); const m = mesh(new T.LatheGeometry(pts, 40), TM.steel, POD); m.rotation.z = -Math.PI / 2; }
 mesh(new T.CylinderGeometry(0.16, 0.26, 5.0, 24), TM.steel, MAST, [0.25, -2.75, 0]).scale.set(1.6, 1, 0.7); mesh(new T.CylinderGeometry(0.9, 1.0, 0.14, 40), TM.navy, MAST, [0.25, YB + 0.08, 0]);
 const STRP = [1, -1].map(() => mesh(new T.BufferGeometry(), new T.MeshStandardMaterial({ color: 0xd6246e, roughness: 0.5, side: T.DoubleSide }), WM)), FNC = [1, -1].map(() => mesh(new T.BufferGeometry(), new T.MeshStandardMaterial({ color: 0x0b2350, roughness: 0.4, metalness: 0.3, side: T.DoubleSide }), WM));
 const WLIN = tubes(2.2); WLIN.renderOrder = 6; WM.add(WLIN);

@@ -49,10 +49,10 @@ function camPose(id) {
     if (id === 'tunnel') return far(V(4, -2.5, 0), V(-25, 20, 72), 0.7);
     return far(V(0.1, 0, 0), V(1.6, 18, 0));
   }
-  if (id === 'quarter') return far(V(1.4, 0, 0), V(-10, 6.2, 16));
+  if (id === 'quarter') return far(V(0.2, -0.2, 0), V(-10.5, 6.2, 17.5));
   if (id === 'tail') return far(V(5.4, -0.2, 0), V(14.5, 4.2, 12.5));
   if (id === 'tunnel') return far(V(4, -2.5, 0), V(-25, 20, 72), 0.7);
-  return far(V(1.6, 0.3, 0), V(0.6, 1.9, 22));
+  return far(V(-0.2, phone() ? 1.5 : 0.2, 0), V(0.3, 1.9, 24));
 }
 function go(id, instant) {
   S.view = id; const c = camPose(id); $('#legend').hidden = id === 'tunnel';
@@ -73,7 +73,7 @@ function hudHtml() {
   if (S.mode === 'layer') return row('Angle of attack', f1(S.aoa) + '°') + row('Airspeed', S.V + ' m/s', 0, 1) + row('Reynolds number', reTxt(S.V)) + row('Transition at', FL.f <= FL.bl.xt ? 'none' : pct(FL.bl.xt) + ' chord') + (FL.f < 0.985 ? row('Separation at', pct(FL.f) + ' chord', 1) : '') + row('Friction drag C<sub>D</sub>', FL.cdf.toFixed(4)) + row('Pressure drag C<sub>D</sub>', FL.cdp.toFixed(4), FL.cdp > 0.02, 1);
   if (S.mode === 'stall') { const p = BL.polar(FL.o); return row('Angle of attack', f1(S.aoa) + '°', isStalled()) + row('Critical angle', p.amax.toFixed(0) + '°') + row('C<sub>L</sub>', f2(FL.cl)) + row('C<sub>Lmax</sub>', f2(p.clmax), 0, 1) + row('C<sub>D</sub>', FL.cd.toFixed(3), FL.cd > 0.05) + row('Separation at', FL.f < 0.985 ? pct(FL.f) + ' chord' : 'none', FL.f < 0.7) + row('Centre of pressure', pct(FL.xcp) + ' chord', 0, 1); }
   if (S.mode === 'wings') { const e = WN.first, w = WN.margin <= 0; return row('Angle of attack', f1(S.wA) + '°') + row('Wing C<sub>L</sub>', f2(WN.CL)) + row('Stalled area', pct(WN.area), WN.area > 0.05) + row(w ? 'Stalls first' : 'Closest to the stall', WN.wide ? 'most of the span' : e < 0.33 ? 'at the root' : e > 0.62 ? 'near the tip' : 'mid-span', w) + row('Ailerons', WN.ail > 0.5 ? 'in stalled air' : WN.ail > 0 ? 'partly stalled' : 'working', WN.ail > 0) + (WN.area > 0.02 ? row('The nose wants to', WN.dCm > 0.012 ? 'pitch up' : 'drop', WN.dCm > 0.012) : ''); }
-  return row('Angle of attack', Math.round(S.tA) + '°', S.tA > BL.ASW) + row('Elevator', Math.abs(S.de) < 0.5 ? 'neutral' : Math.abs(Math.round(S.de)) + '° nose ' + (S.de > 0 ? 'down' : 'up')) + row('Air at the tailplane', TN.w > 0.3 ? 'wing wake' : 'clean', TN.w > 0.3) + row('Dynamic pressure there', Math.round((1 - TN.w) * 100) + ' %', TN.w > 0.3) + row('Pitching moment', Math.abs(TN.cm) < 0.012 ? 'balanced' : TN.cm > 0 ? 'nose up' : 'nose down', TN.cm > 0.012 && S.tA > 14);
+  return row('Angle of attack', Math.round(S.tA) + '°', S.tA > BL.ASW) + row('Elevator', Math.abs(S.de) < 0.5 ? 'neutral' : Math.abs(Math.round(S.de)) + '° ' + (S.de > 0 ? 'down' : 'up')) + row('Air at tailplane', TN.w > 0.3 ? 'wing wake' : 'clean', TN.w > 0.3) + row('Dynamic pressure there', Math.round((1 - TN.w) * 100) + ' %', TN.w > 0.3) + row('Pitching moment', Math.abs(TN.cm) < 0.012 ? 'balanced' : TN.cm > 0 ? 'nose up' : 'nose down', TN.cm > 0.012 && S.tA > 14);
 }
 
 /* ---------- Ansage oben links ---------- */
@@ -155,7 +155,7 @@ function drawCm() {
   g.strokeStyle = A.ink; g.lineWidth = 2; g.beginPath(); g.moveTo(A.L, A.Y(0)); g.lineTo(A.W - A.R, A.Y(0)); g.stroke();
   poly(A, C1(20), '#1d6fe0', 5); poly(A, C1(S.de), '#d6246e', 5); dot(A, S.tA, TN.cm, '#d6246e');
   const L = BL.locked(S.cfg);
-  setOut('#cmCap', L ? `Between ${L[0]}° and ${L[1]}° even the elevator fully nose-down leaves a nose-up moment. The aircraft settles near ${L[1]}°: the deep stall.` : 'With the low tail the elevator can always push the nose down. There is no deep stall.');
+  setOut('#cmCap', L ? `Between ${L[0]}° and ${L[1]}° even the elevator fully nose-down leaves a nose-up moment. The aircraft settles near ${L[1]}°: the deep stall.` : 'With the low tail of the A321neo the elevator can always push the nose down. There is no deep stall.');
 }
 
 /* ---------- Bedienung ---------- */

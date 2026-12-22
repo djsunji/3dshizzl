@@ -134,22 +134,22 @@ const LESSONS = [
   { g: 'The tail and the deep stall' },
   { t: 'Low tail: the nose drops', s: 'The tailplane stays in good air', labels: ['Wake of the wing', 'Tailplane'],
     set: { mode: 'tail', run: 'low', t: 0, view: 'side' },
-    b: `<p>The model turns freely in the wind tunnel, and the pilot pulls slowly into the stall. The red smoke is the <b>wake</b> of the stalled wing.</p><p>As the nose rises, the low tailplane swings <b>below</b> the wake. The air there is clean and the elevator works.</p>
+    b: `<p>An <b>A321neo</b> turns freely in the wind tunnel, and the pilot pulls slowly into the stall. The red smoke is the <b>wake</b> of the stalled wing.</p><p>As the nose rises, the low tailplane swings <b>below</b> the wake. The air there is clean and the elevator works.</p>
 <ul><li>Lower the nose, and the wing flies again.</li><li>The recovery always starts with <b>less angle of attack</b>. Power and level wings come after that.</li></ul>`,
     acts: [['t:0', 'Start'], ['t:9', 'Stall'], ['t:10', 'Push'], ['t:13', 'Recovered'], ['tab:tail', 'See the pitching moment']],
     x: 'Stall recovery: first reduce the angle of attack (nose down), then roll wings level, add thrust as needed, retract speed brakes, return to the flight path.',
     q: { q: 'What is the first and most important action in a stall recovery?', a: ['Reduce the angle of attack', 'Apply full power', 'Level the wings with the ailerons', 'Extend the flaps'], c: 0, why: 'Only a smaller angle of attack lets the flow attach again. Everything else comes afterwards.' } },
   { t: 'T-tail: the deep stall', s: 'Trapped in the wake', labels: ['Wake of the wing', 'Tailplane', 'Pitching moment'],
     set: { mode: 'tail', run: 'deep', t: 0, view: 'side' },
-    b: `<p>The same pull with a <b>T-tail</b>. High up, the tailplane is in clean air before the stall. But as the nose rises, it sinks <b>into the wake</b> of the wing.</p><p>In the slow, turbulent air the elevator has hardly any effect. The nose goes on rising until the aircraft is stable at a very large angle of attack: the <b>deep stall</b> or super stall.</p>
-<ul><li>The pilot pushes fully, but nothing happens.</li><li>Real aircraft sink steeply with a nearly level nose.</li><li>Swept wings with pitch-up and engines at the rear make it more likely.</li></ul>`,
+    b: `<p>The same pull with a <b>CRJ900</b>, which has a <b>T-tail</b>. High up, the tailplane is in clean air before the stall. But as the nose rises, it sinks <b>into the wake</b> of the wing.</p><p>In the slow, turbulent air the elevator has hardly any effect. The nose goes on rising until the aircraft is stable at a very large angle of attack: the <b>deep stall</b> or super stall.</p>
+<ul><li>The pilot pushes fully, but nothing happens.</li><li>In flight the aircraft sinks steeply with a nearly level nose.</li><li>In 1980 a test aircraft of the Challenger, the forerunner of the CRJ, was lost after a deep stall test.</li><li>Swept wings with pitch-up and engines at the rear make it more likely.</li></ul>`,
     acts: [['t:0', 'Start'], ['t:9', 'Stall'], ['t:11', 'Full push'], ['t:18', 'Locked'], ['view:tail', 'At the tailplane'], ['tab:tail', 'See the pitching moment']],
     x: 'Deep stall: typical of T-tail aircraft with swept wings. The tailplane is in the wing wake and the elevator is ineffective. Recovery may be impossible.',
     q: { q: 'Which aircraft is most prone to a deep stall?', a: ['A swept wing with a T-tail', 'A straight wing with a low tail', 'A canard aircraft', 'A straight wing with a V-tail'], c: 0, why: 'The swept wing pitches up at the stall, and the T-tail then lies in the wake of the wing.' } },
   { t: 'Stick shaker and stick pusher', s: 'Never let it get that far', labels: ['Angle-of-attack vane', 'Tailplane'],
     set: { mode: 'tail', run: 'pusher', t: 0, view: 'side' },
-    b: `<p>The small <b>vane</b> on the nose turns into the airflow and measures the angle of attack. When it comes close to the critical angle, the <b>stick shaker</b> shakes the control column.</p><p>If the pilot keeps pulling, the <b>stick pusher</b> moves the column forward before the stall. The nose goes down, and the tailplane never gets into the wake.</p>
-<ul><li>Shaker: a <b>warning</b>. The pilot has to act.</li><li>Pusher: <b>acts by itself</b>. It is fitted where the stall itself would be dangerous.</li></ul>`,
+    b: `<p>The small <b>vane</b> on the nose (drawn larger here) turns into the airflow and measures the angle of attack. When it comes close to the critical angle, the <b>stick shaker</b> shakes the control column.</p><p>If the pilot keeps pulling, the <b>stick pusher</b> moves the column forward before the stall. The nose goes down, and the tailplane never gets into the wake.</p>
+<ul><li>Shaker: a <b>warning</b>. The pilot has to act.</li><li>Pusher: <b>acts by itself</b>. It is fitted where the stall itself would be dangerous, as on the CRJ900.</li></ul>`,
     acts: [['t:0', 'Start'], ['t:6.3', 'Shaker'], ['t:7.6', 'Pusher'], ['t:15', 'Recovered'], ['run:deep', 'Without the pusher']],
     x: 'Stick shaker = stall warning. Stick pusher = pushes the nose down automatically, used on aircraft with bad stall behaviour such as a deep stall.',
     q: { q: 'What does a stick pusher do?', a: ['It lowers the nose automatically before the stall', 'It shakes the control column as a warning', 'It adds thrust automatically', 'It trims the aircraft nose-up'], c: 0, why: 'It keeps aircraft with dangerous stall behaviour from reaching the critical angle of attack.' } },

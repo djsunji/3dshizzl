@@ -26,8 +26,8 @@ const S = {
 const RUNS = {
   slow: { n: 'Slowly to the stall', mode: 'stall', T: 18 },
   wslow: { n: 'Slowly to the stall', mode: 'wings', T: 18 },
-  pusher: { n: 'T-tail with stick pusher', mode: 'tail', T: 22 },
-  deep: { n: 'T-tail without stick pusher', mode: 'tail', T: 22 },
-  low: { n: 'Low tail', mode: 'tail', T: 22 },
+  pusher: { n: 'CRJ900 with stick pusher', mode: 'tail', T: 22 },
+  deep: { n: 'CRJ900 without stick pusher', mode: 'tail', T: 22 },
+  low: { n: 'A321neo', mode: 'tail', T: 22 },
 };
 const COL = { lam: '#22b8f0', turb: '#ff9a1f', sep: '#ff4458' };

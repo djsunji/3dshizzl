@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
 <title>Boundary Layer &amp; Stall · ATPLReady</title>
-<meta name="claude:search" content="Interactive 3D wind tunnel for the ATPL subject 081 Principles of Flight. It shows laminar and turbulent boundary layers, transition, separation, stall of different aerofoils and wing shapes, tip stall and deep stall with a T-tail. 21 short lessons with a question each, plus free tabs for the layer, the stall, wings and the tail.">
 <meta name="claude:search" content="Interactive 3D wind tunnel for pilot theory (081 Principles of Flight). Laminar and turbulent boundary layer, transition point, Reynolds number, velocity profile, skin friction and pressure drag, golf ball, laminar-flow aerofoil, adverse pressure gradient, separation point, critical angle of attack, CLmax, centre of pressure, leading-edge and trailing-edge stall, vortex generators, slat and flap, contaminated wing. Stall pattern of rectangular, elliptical, tapered and swept wings, tip stall, pitch-up, washout, stall strip, wing fence. T-tail, deep stall, super stall, stick shaker and stick pusher. Lessons with exam tips and quiz questions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -122,7 +121,7 @@
   #hint{display:none}
 }
 #timebar[hidden]~#camSeg{max-width:calc(100% - 32px)}
-@media (max-width:820px){#timebar[hidden]~#camSeg{max-width:calc(100% - 16px)}.ar-stage>#call{top:46px!important;max-width:calc(100% - 206px)}.ar-stage>#hud{width:184px}#hud td:last-child{white-space:normal}}
+@media (max-width:820px){#timebar[hidden]~#camSeg{max-width:calc(100% - 16px)}.ar-stage>#call{top:46px!important;max-width:calc(100% - 206px)}.ar-stage>#hud{width:190px}#hud td:last-child{white-space:normal}}
 /* Farben unten links */
 #legend{position:absolute;left:16px;bottom:62px;z-index:3;padding:7px 10px 8px;border-radius:12px;background:var(--ar-glass);border:1px solid var(--ar-border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;font:600 11px/1.2 var(--ar-font);color:var(--ar-text)}
 #legend[hidden],#legend [hidden],#timebar[hidden]{display:none!important}
@@ -179,7 +178,7 @@
     <ul class="specs" id="specs"></ul>
     <h3 class="ar-h3">About the model</h3>
     <p class="ar-intro">The flow around the wing section is calculated (panel method). The boundary layer follows from it: laminar part, transition and turbulent part with standard methods. In the picture it is drawn <b>5 times thicker</b> than in reality.</p>
-    <p class="ar-intro">Where the flow separates, and the lift after the stall, come from a teaching model with typical values, not from measurements of a real aerofoil. The wing shapes use lifting-line theory. The T-tail model is an invented aircraft; its pitching moments are chosen to show a typical deep stall. Teaching model, <b>not for operating an aircraft</b>.</p>
+    <p class="ar-intro">Where the flow separates, and the lift after the stall, come from a teaching model with typical values, not from measurements of a real aerofoil. The wing shapes use lifting-line theory. The aircraft are an A321neo and a CRJ900 in their real proportions. Their angles and pitching moments are teaching values that show the principle, not data of these types. Teaching model, <b>not for operating an aircraft</b>.</p>
   </div>
 
   <div class="ar-panel" data-panel="layer" hidden>
@@ -225,10 +224,10 @@
   </div>
 
   <div class="ar-panel" data-panel="tail" hidden>
-    <p class="ar-intro">The model turns freely about its centre of gravity. In the tests the pilot pulls slowly into the stall.</p>
-    <div class="pick three" id="runSeg"><button type="button" data-r="low">Low tail<small>Nose drops</small></button><button type="button" data-r="deep">T-tail<small>Deep stall</small></button><button type="button" data-r="pusher">T-tail + pusher<small>Stays out of it</small></button></div>
+    <p class="ar-intro">An A321neo and a CRJ900 as wind tunnel models, free to pitch about the centre of gravity. In the tests the pilot pulls slowly into the stall.</p>
+    <div class="pick three" id="runSeg"><button type="button" data-r="low">A321neo<small>Low tail</small></button><button type="button" data-r="deep">CRJ900<small>T-tail</small></button><button type="button" data-r="pusher">CRJ900<small>Stick pusher on</small></button></div>
     <h3 class="ar-h3">Set it yourself</h3>
-    <div class="ar-seg" id="cfgSeg" role="group" aria-label="Tailplane"><button type="button" data-c="T">T-tail</button><button type="button" data-c="low">Low tail</button></div>
+    <div class="ar-seg" id="cfgSeg" role="group" aria-label="Tailplane"><button type="button" data-c="T">CRJ900 · T-tail</button><button type="button" data-c="low">A321neo · low tail</button></div>
     <div class="slrow"><span>Angle of attack</span><output id="taOut"></output></div><input type="range" id="taSl" min="0" max="46" step="1" aria-label="Angle of attack"><div class="slrow"><span>Elevator</span><output id="teOut"></output></div><input type="range" id="teSl" min="-20" max="20" step="1" aria-label="Elevator">
     <div class="ticks"><span style="left:0">Nose up</span><span style="left:100%">Nose down</span></div>
     <h3 class="ar-h3">Pitching moment</h3>
@@ -242,6 +241,9 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 /*RAHMENJS*/
+</script>
+<script>
+/*A321*/
 </script>
 <script>
 /*JS*/

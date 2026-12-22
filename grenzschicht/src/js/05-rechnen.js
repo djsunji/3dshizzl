@@ -248,12 +248,12 @@ const BL = (() => {
 
   /* ---------- Leitwerk im Nachlauf, Deep Stall: Modell frei drehbar um die Querachse ---------- */
   // Leitwerk ab Flügelhinterkante: xt nach hinten, yt nach oben (Modell-Einheiten der Szene)
-  const TAILS = { T: { n: 'T-tail', xt: 5.6, yt: 2.75, vh: 1 }, low: { n: 'Low tail', xt: 5.0, yt: 0.12, vh: 1 } };
+  const TAILS = { T: { n: 'CRJ900', xt: 5.6, yt: 2.5, vh: 1 }, low: { n: 'A321neo', xt: 7.7, yt: 0.85, vh: 1 } };
   const ASW = 15, wakeTop = a => a < ASW ? 0.25 : 0.25 + 1.5 * smooth(a, ASW, 24) + 0.05 * (a - ASW);
   // Höhe des Leitwerks über der Hinterkante, quer zur Anströmung; Nachlauf: Mitte und halbe Breite bei der Lauflänge x
   function tailPos(cfg, a) { const t = TAILS[cfg], r = a * DEG; return { x: t.xt * Math.cos(r) + t.yt * Math.sin(r), y: -t.xt * Math.sin(r) + t.yt * Math.cos(r) }; }
   function wake(a, x) { const h = 0.18 + 1.75 * smooth(a, ASW - 2, 27), up = 2.6 * Math.sin(Math.max(0, a) * DEG) * smooth(a, ASW - 3, 22); return { c: up * 0.55 - 0.05 * x, h: h * (1 + 0.05 * x) }; }
-  function tailWake(cfg, a) { const p = tailPos(cfg, a), w = wake(a, p.x), d = Math.abs(p.y - w.c) / w.h, dep = (0.12 + 0.75 * smooth(a, ASW - 2, 24)); return dep * (1 - smooth(d, 0.55, 1.35)); }
+  function tailWake(cfg, a) { const p = tailPos(cfg, a), w = wake(a, p.x), d = Math.abs(p.y - w.c) / w.h, dep = (0.04 + 0.83 * smooth(a, ASW - 2, 24)); return dep * (1 - smooth(d, 0.55, 1.35)); }
   function cmOf(cfg, a, de) { // Nickmoment um den Schwerpunkt; de: Höhenruder in ° (+ = Nase nach unten)
     const wb = 0.02 + 0.0062 * a + 0.27 * smooth(a, ASW, 27) - 0.024 * Math.max(0, a - 29);
     const eps = a < ASW ? 0.38 * a : 0.38 * ASW * (1 - smooth(a, ASW, 30)) + 0.12 * a * smooth(a, ASW, 30), at = a - eps - 1.2;
