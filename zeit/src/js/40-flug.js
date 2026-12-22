@@ -7,7 +7,7 @@ function envTex() { // heller Himmel oben, dunkler Boden unten, für die Spiegel
   g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); es.add(new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide }))); const pm = new T.PMREMGenerator(renderer); acEnv = pm.fromScene(es, 0.04).texture; pm.dispose(); return acEnv;
 }
 function acOf(k) {
-  const Y = TYPES[k]; if (Y.g) return Y; const B = window[Y.fn](T, renderer, { srgb: false }), g = new T.Group(); g.add(B.ROOT); B.ROOT.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial) { m.envMap = envTex(); m.needsUpdate = true; } } });
+  const Y = TYPES[k]; if (Y.g) return Y; const B = window[Y.fn](T, renderer, { srgb: false }), g = new T.Group(); g.add(B.ROOT); B.ROOT.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial && !m._env) { m._env = 1; m.envMap = envTex(); m.needsUpdate = true; if (k === 'conc') { m.envMapIntensity *= 0.7; m.color.multiplyScalar(0.84); } } } });
   if (B.poseGear) B.poseGear(0); const b = new T.Box3().setFromObject(B.ROOT); Y.len = b.max.x - b.min.x; B.ROOT.position.x -= (b.max.x + b.min.x) / 2; B.ROOT.position.y -= (b.max.y + b.min.y) / 2 - Y.len * 0.02; Y.B = B; Y.g = g; plane.add(g); return Y;
 }
 const AC = { L: 0.14, up: V(0, 1, 0), fw: V(1, 0, 0), p: V(0, 0, 0) }, _m = new T.Matrix4(); let routeM = null, routeK = '';
