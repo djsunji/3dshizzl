@@ -2437,6 +2437,34 @@ node piper-seneca/src/pruefen.js
 
 Lernmodell, nicht für den Flugbetrieb. Motoren, Propeller, Grenzgeschwindigkeiten, Massen und Tankinhalt nach dem [EASA-Kennblatt IM.A.090](https://www.easa.europa.eu/nl/downloads/7346/en), Verfahren, Bögen und Leistung mit einem Motor nach dem [Flughandbuch der Seneca V](https://www.flyace.at/media/Handbuch_senecaV_FMW.pdf), Hauptmasse und Steigraten nach dem [Datenblatt PA-34-220T](https://www.airportal.go.kr/file/htmlOpen/upload/aircraft/PA-34-220T%20Seneca.pdf). Angenommen sind das Flügelprofil (Reihe 65), die Konturen zwischen den Hauptmassen, Fenster, Lufteinlässe und Sitzplätze, das Innere der Motoren, Rohre, Leitungen und die Drehpunkte des Fahrwerks. Kräfte, VMCA, Temperaturen und Lasten sind vereinfacht; Kraftstoff wird zwanzigmal schneller verbraucht. Es gilt das Flughandbuch des einzelnen Flugzeugs.
 
+## Concorde: mit Mach 2 über den Atlantik
+
+`concorde/` (auf Englisch) zeigt die Concorde von aussen bis in den Einlauf: Deltaflügel, Knicknase mit Visier, vier Olympus 593 mit Rampen, Nachbrenner und Schubumkehr, 13 Tanks, Hydraulik, Elektrik, Cockpit für drei und Kabine mit 100 Plätzen (081 Aerodynamik, 021 Flugzeugkunde, dazu 022, 032 und 040; Dejan, 22.12.2026). Die Bemalung ist erfunden. Reiter Lessons · Parts · Fly · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/concorde](https://djsunji.github.io/3dshizzl/concorde/)
+
+- 86 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; Triebwerk 1 mit Einlauf lässt sich aufschneiden
+- Von Mach 0,95 bis Mach 2 beschleunigen: Machkegel, Wellenwiderstand, Hauttemperatur, Druckpunkt und Trimmung mit Kraftstoff
+- Knicknase in allen Stellungen, auch mit Blick aus dem Cockpit; Wirbelauftrieb und Widerstand im Langsamflug
+- Einlauf: schräge Stösse an den Rampen, Klappe im Boden, Triebwerksausfall bei Mach 2, Schubanteile von Einlauf, Triebwerk und Düse
+- Anlassen mit Luftwagen, Start mit Nachbrenner, Landung mit und ohne Schubumkehr, Ausfall von Hydraulik und Generatoren
+- 25 Lektionen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `concorde/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `05-grundlagen.js`; `07-flugplatz.js`; `10-zelle.js`; `12-steuerung.js`; `15-cockpit.js`; `17-fahrwerk.js`; `20-einlauf.js`; `25-triebwerk.js`; `30-systeme.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `55-pfeile.js`; `60-bedienung.js`; `70-start.js`).
+
+```sh
+node concorde/src/build.js
+node concorde/src/pruefen.js
+```
+
+`build.js` fügt alles zu `concorde/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Schub, Stufenzahl und Schubanteile bei Mach 2 nach [Wikipedia, Olympus 593](https://en.wikipedia.org/wiki/Rolls-Royce/Snecma_Olympus_593), das Umpumpen von rund 20 t Kraftstoff und die Verschiebung des Schwerpunkts um etwa 2 m nach [Heritage Concorde](https://www.heritageconcorde.com/fuel-transfer); die Kontur folgt dem [Riss auf Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Concorde_v1.0.png). Hauptmasse, Massen, Tankinhalte, Nasen- und Klappenwinkel und Startfahrten sind allgemein veröffentlichte Werte und nicht mit dem Flughandbuch abgeglichen. Angenähert sind Auftrieb, Widerstand und Trimmung, Schub und Verbrauch zwischen den veröffentlichten Punkten, Hauttemperaturen, Winkel der Rampen, das Innere des Triebwerks, Umrisse der Tanks, Leitungen, Orte der Geräte und die Anordnung im Cockpit. Beschleunigung, Umpumpen und Verbrauch laufen gerafft ab.
+
 ## Lockheed SR-71 Blackbird: Mach 3,2 in 80 000 ft
 
 `sr-71/` (auf Englisch) zeigt die Lockheed SR-71A von aussen bis in den Einlauf: Titanzelle mit Chines, Deltaflügel, verschiebbare Kegel, zwei J58, Kraftstofftanks, Hydraulik, Sternnavigation, zwei Cockpits und Bremsschirm (081 Aerodynamik und 021 Flugzeugkunde, dazu 022, 040 und 061; Dejan, 22.12.2026). Reiter Lessons · Parts · Fly · View · Info.
