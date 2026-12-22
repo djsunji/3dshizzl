@@ -1,6 +1,6 @@
 // Pumpen: Axialkolbenpumpe mit Schrägscheibe und Druckregler (Achse x, Druckseite hinten), Steuerscheibe von vorn, Zahnradpumpe mit Umlaufventil.
-const PR = 0.95, XS = -0.75, YA = 1.95, CASTB = mStd('#8c98a6', { metalness: 0.6, roughness: 0.48 });
-const glassy = c => new T.MeshPhysicalMaterial({ color: lin(c), roughness: 0.08, metalness: 0, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide, envMapIntensity: 1.4, clearcoat: 1 });
+const PR = 0.95, XS = -0.75, YA = 1.95, CASTB = castLook(mStd('#4d6078', { metalness: 0.55, roughness: 0.46 }));
+const glassy = c => new T.MeshPhysicalMaterial({ color: lin(c), roughness: 0.08, metalness: 0, transparent: true, opacity: 0.12, depthWrite: false, side: T.DoubleSide, envMapIntensity: 1.4, clearcoat: 1 });
 function makePump(parent, mini) {
   const g = group(parent), U = { g, th: 0 }, N = U.N = { in: node(40), out: node(3000), str: node(0), cas: node(40), pout: null };
   // Gehäuse: Schale unten und hinten, Deckel rechts mit Regler darüber
@@ -57,7 +57,7 @@ function makeGearPump(parent) {
   const g = group(parent), N = { in: node(30), pl: node(3000), sys: node(3000), ret: node(20) }, U = { g, N, a: 0 }, D = 0.93, RO = 1.13;
   const f = (x, y, z) => { let d = Math.min(sBox(x, y, z, [0, 0, 0], [1.75, 2.45, 0.95], 0.2), sBox(x, y, z, [4.75, -0.75, 0], [3.15, 1.65, 0.75], 0.12)); const cz = Math.max(Math.abs(z) - 0.72, Math.min(Math.hypot(x, y - D) - RO, Math.hypot(x, y + D) - RO, Math.max(Math.abs(x) - 0.75, Math.abs(y) - 0.45))); d = Math.max(d, -cz); for (const h of B) d = Math.max(d, -sCyl(x, y, z, h[0], h[1], h[2])); return d; };
   const B = [[[-2.2, 0], [-0.5, 0], 0.36], [[0.5, 0], [4.85, 0], 0.27], [[4.85, 0], [5.8, 0], 0.42], [[5.8, 0], [8.2, 0], 0.27], [[3.4, 0], [3.4, -2.8], 0.22], [[1.95, -1.5], [7.3, -1.5], 0.32], [[7.0, 0], [7.0, -1.5], 0.16]];
-  g.add(cast(f, [-2.0, -2.7, -1.15], [8.1, 2.7, 0.2], 0.085, CASTB, 2, 0, -1, CUT2, { cap: 0.032 }));
+  g.add(cast(f, [-2.0, -2.7, -1.15], [8.1, 2.7, 0.2], 0.085, CASTB, 2, 0, -1, null, { cap: 0.03, sdf: true }));
   const half = (sg, nd) => { const s = new T.Shape(); const n = 30, y0 = Math.asin(0.93 / RO); const pts = []; for (let i = 0; i <= n; i++) { const a = lerp(Math.PI / 2, -y0, i / n); pts.push([RO * Math.cos(a), D + RO * Math.sin(a)]); } for (let i = 0; i <= n; i++) { const a = lerp(y0, -Math.PI / 2, i / n); pts.push([RO * Math.cos(a), -D + RO * Math.sin(a)]); } s.moveTo(0, D + RO); pts.forEach(p => s.lineTo(p[0] * sg, p[1])); s.lineTo(0, -D - RO); mesh(new T.ShapeGeometry(s), nd.m, g, [0, 0, -0.12]); }; half(-1, N.in); half(1, N.pl);
   U.g1 = gear(D, 14, 0.68, MATS.shaft); U.g2 = gear(D, 14, 0.68, MATS.nickel); U.g1.position.set(0, D, -0.33); U.g2.position.set(0, -D, -0.33); g.add(U.g1, U.g2); mesh(new T.BoxGeometry(0.12, 0.3, 0.04), M.red, U.g1, [0, 0.45, 0.35]); mesh(new T.BoxGeometry(0.12, 0.3, 0.04), M.red, U.g2, [0, 0.45, 0.35]);
   seg(g, [-1.75, 0], [-0.7, 0], 0.36, N.in); stub(g, [-1.75, 0], 180, 1.3, 0.36, N.in); seg(g, [0.7, 0], [4.85, 0], 0.27, N.pl); seg(g, [3.4, 0], [3.4, -1.3], 0.22, N.pl); const ch = seg(g, [5.2, 0], [5.8, 0], 0.42, N.sys), ch1 = seg(g, [4.85, 0], [5.2, 0], 0.42, N.pl); seg(g, [5.8, 0], [7.9, 0], 0.27, N.sys); stub(g, [7.9, 0], 0, 1.5, 0.27, N.sys); seg(g, [7.0, 0], [7.0, -1.3], 0.16, N.sys); const sR = seg(g, [6, -1.5], [7.3, -1.5], 0.32, N.sys, -0.004), sG = seg(g, [3, -1.5], [6, -1.5], 0.32, N.ret, -0.008); seg(g, [3.4, -1.7], [3.4, -2.4], 0.22, N.ret); stub(g, [3.4, -2.4], -90, 1.0, 0.22, N.ret);

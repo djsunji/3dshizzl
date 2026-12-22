@@ -6,7 +6,7 @@ renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
 renderer.setClearColor(0x000000, 0);
 renderer.outputEncoding = T.sRGBEncoding;
 renderer.toneMapping = T.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.96;
 renderer.localClippingEnabled = true;
 const scene = new T.Scene();
 const camera = new T.PerspectiveCamera(32, 1, 0.1, 200);
@@ -112,8 +112,8 @@ function updLabels() {
 /* ---------- Hell und dunkel ---------- */
 function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 const THEME = {
-  light: { hemi: 0.8, key: 0.75, edge: 0x6f819b, edgeA: 0.55, shell: 0xf4f7fb, shellA: 0.24, glassA: 0.16, ink: '#0e1b2c', muted: '#5a6b80', face: '#151b24', faceInk: '#f4f6fa', bg: '#f3f7fc', grid: '#dce5f0' },
-  dark: { hemi: 0.62, key: 0.7, edge: 0x8aa0c4, edgeA: 0.5, shell: 0x9fb4d6, shellA: 0.13, glassA: 0.12, ink: '#eaf1fb', muted: '#8fa0bc', face: '#0b0f16', faceInk: '#f4f6fa', bg: '#091327', grid: '#22355a' },
+  light: { hemi: 0.42, key: 1.5, edge: 0x6f819b, edgeA: 0.55, shell: 0xf4f7fb, shellA: 0.24, glassA: 0.16, ink: '#0e1b2c', muted: '#5a6b80', face: '#151b24', faceInk: '#f4f6fa', bg: '#f3f7fc', grid: '#dce5f0' },
+  dark: { hemi: 0.32, key: 1.35, edge: 0x8aa0c4, edgeA: 0.5, shell: 0x9fb4d6, shellA: 0.13, glassA: 0.12, ink: '#eaf1fb', muted: '#8fa0bc', face: '#0b0f16', faceInk: '#f4f6fa', bg: '#091327', grid: '#22355a' },
 };
 let TH = THEME.light;
 const themeHooks = [];

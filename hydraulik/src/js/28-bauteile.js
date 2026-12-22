@@ -21,7 +21,7 @@ function rev(prof, mat, o) {
   let area = 0; for (let i = 0; i < pts.length - 1; i++) area += pts[i].x * pts[i + 1].y - pts[i + 1].x * pts[i].y;
   const pos = [], nor = [], idx = []; for (const r of P) if (r.length > 1) { const L = new T.LatheGeometry(area < 0 ? r.slice().reverse() : r, Math.max(6, Math.round(seg * len / TAU)), a0, len), b = pos.length / 3; pos.push(...L.attributes.position.array); nor.push(...L.attributes.normal.array); for (const i of L.index.array) idx.push(i + b); }
   const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); G.setIndex(idx); const m = new T.Mesh(G, mat); g.add(m);
-  if (len < TAU - 0.001 && !o.open) for (const [a, side] of [[a0, 1], [a0 + len, -1]]) { const sh = new T.Shape(pts.map(p => p.clone())), sg = new T.ShapeGeometry(sh), c = new T.Mesh(sg, o.cut || CUT2); c.rotation.y = a - Math.PI / 2; c.position.y = 0; g.add(c); }
+  if (len < TAU - 0.001 && !o.open) for (const [a, side] of [[a0, 1], [a0 + len, -1]]) { const sh = new T.Shape(pts.map(p => p.clone())), sg = new T.ShapeGeometry(sh); if (side < 0) { const ix = sg.index.array, nz = sg.attributes.normal; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } for (let i = 0; i < nz.count; i++) nz.setZ(i, -1); } const c = new T.Mesh(sg, o.cut || CUT2); { const q = sg.attributes.position, mx = Math.max(...pts.map(p => p.x)), u = new Float32Array(q.count * 2); for (let i = 0; i < q.count; i++) { u[i * 2] = q.getX(i) / mx; u[i * 2 + 1] = 1; } sg.setAttribute('aU', new T.BufferAttribute(u, 2)); if (!o.cut) { const e = new T.Line(new T.BufferGeometry().setFromPoints(pts.map(p => V(p.x, p.y, side * 0.004))), EDGE); c.add(e); } } c.rotation.y = a - Math.PI / 2; c.position.y = 0; g.add(c); }
   g.traverse(shadow); return g;
 }
 const CUT2 = MATS.cut.clone(); CUT2.side = T.DoubleSide;
@@ -65,6 +65,7 @@ function cast(f, lo, hi, h, mat, ax, at, keep, cutMat, o) {
     const cross = (a, b) => { const k = a < b ? a + '_' + b : b + '_' + a; if (mid[k] !== undefined) return mid[k]; const u = s(a) / (s(a) - s(b)), q = p.length / 3; for (let c = 0; c < 3; c++) { p.push(lerp(p[a * 3 + c], p[b * 3 + c], u)); } for (let c = 0; c < 3; c++) n.push(lerp(n[a * 3 + c], n[b * 3 + c], u)); return mid[k] = q; };
     for (let i = 0; i < I.length; i += 3) { const t = [I[i], I[i + 1], I[i + 2]], poly = []; for (let k = 0; k < 3; k++) { const a = t[k], b = t[(k + 1) % 3], sa = s(a) >= 0, sb = s(b) >= 0; if (sa) poly.push(a); if (sa !== sb) poly.push(cross(a, b)); } for (let k = 1; k < poly.length - 1; k++) out.push(poly[0], poly[k], poly[k + 1]); }
     g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setIndex(out);
+    if (o.sdf) { G.add(G.cap = sdfCap(f, lo, hi, o.cap || h * 0.42)); } else {
     // Schnittfläche
     const u = (ax + 1) % 3, w = (ax + 2) % 3, q = o.cap || h * 0.42, nu = Math.ceil((hi[u] - lo[u]) / q), nw = Math.ceil((hi[w] - lo[w]) / q), val = new Float32Array((nu + 1) * (nw + 1)), pt = [0, 0, 0], cp = [], ci = []; pt[ax] = at;
     for (let j = 0; j <= nw; j++) for (let i = 0; i <= nu; i++) { pt[u] = lo[u] + i * q; pt[w] = lo[w] + j * q; val[j * (nu + 1) + i] = f(pt[0], pt[1], pt[2]); }
@@ -72,7 +73,7 @@ function cast(f, lo, hi, h, mat, ax, at, keep, cutMat, o) {
     for (let j = 0; j < nw; j++) { let run = -1; const flush = i => { if (run >= 0) { const a = vert(run, j), b = vert(i, j), c = vert(i, j + 1), d = vert(run, j + 1); ci.push(a, b, c, a, c, d); run = -1; } };
       for (let i = 0; i < nu; i++) { const C = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], v = C.map(c => val[c[1] * (nu + 1) + c[0]]), m = v.filter(x => x < 0).length; if (m === 4) { if (run < 0) run = i; continue; } flush(i); if (!m) continue; const P = []; for (let k = 0; k < 4; k++) { const b = (k + 1) % 4; if (v[k] < 0) P.push(vert(...C[k])); if ((v[k] < 0) !== (v[b] < 0)) { const t = v[k] / (v[k] - v[b]); P.push(vert(lerp(C[k][0], C[b][0], t), lerp(C[k][1], C[b][1], t))); } } for (let k = 1; k < P.length - 1; k++) ci.push(P[0], P[k], P[k + 1]); } flush(nu); }
     const cg = new T.BufferGeometry(); cg.setAttribute('position', new T.Float32BufferAttribute(cp, 3)); const nn = new Float32Array(cp.length); for (let i = ax; i < nn.length; i += 3) nn[i] = -keep; cg.setAttribute('normal', new T.BufferAttribute(nn, 3));
-    if (keep > 0) for (let i = 0; i < ci.length; i += 3) { const t = ci[i]; ci[i] = ci[i + 1]; ci[i + 1] = t; } cg.setIndex(ci); const cm = new T.Mesh(cg, cutMat || MATS.cut); cm.receiveShadow = true; G.add(cm); G.cap = cm;
+    if (keep > 0) for (let i = 0; i < ci.length; i += 3) { const t = ci[i]; ci[i] = ci[i + 1]; ci[i + 1] = t; } cg.setIndex(ci); const cm = new T.Mesh(cg, cutMat || MATS.cut); cm.receiveShadow = true; G.add(cm); G.cap = cm; }
   }
   const m = new T.Mesh(g, mat); m.castShadow = m.receiveShadow = true; G.add(m); G.body = m; return G;
 }
@@ -84,7 +85,7 @@ const DART = (function () { const g = new T.ConeGeometry(0.5, 1.6, 7, 1); g.rota
 function flow(parent, curves, o) {
   curves = Array.isArray(curves) ? curves : [curves]; const n = o.n || 40, N = 90, mat = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, transparent: true, opacity: o.a || 0.95 }), im = new T.InstancedMesh(DART, mat, n), rnd = rng(o.seed || 77), it = [];
   const S0 = curves.map(c => { const fr = c.computeFrenetFrames(N, false), P = c.getSpacedPoints(N); return { P, T: fr.tangents, A: fr.normals, B: fr.binormals, L: c.getLength() }; });
-  for (let i = 0; i < n; i++) { const a = rnd() * TAU, q = Math.sqrt(rnd()) * (o.rad || 0); it.push({ c: i % curves.length, u: (Math.floor(i / curves.length) + 0.6 * rnd()) / Math.ceil(n / curves.length), x: Math.cos(a) * q, y: Math.sin(a) * q, k: 0.8 + 0.4 * rnd() }); }
+  for (let i = 0; i < n; i++) { const a = rnd() * TAU, q = Math.sqrt(rnd()) * (o.rad || 0); it.push({ c: i % curves.length, u: (Math.floor(i / curves.length) + (o.even ? 0 : 0.6 * rnd())) / Math.ceil(n / curves.length), x: Math.cos(a) * q, y: Math.sin(a) * q, k: o.even ? 1 : 0.8 + 0.4 * rnd() }); }
   im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3), 3); im.frustumCulled = false; im.renderOrder = 4; parent.add(im);
   const F = { im, it, S0, N, o, v: 1, on: true, size: o.size || 0.07, st: [], set(stops) { const k = JSON.stringify(stops); if (F.k === k) return; F.k = k; F.st = stops.map(s => [s[0], lin(s[1])]); } }; F.set(o.stops || [[0, o.col || '#ffffff']]); F.upd = dt => stepFlow(F, dt); FLOWS.push(F); return F;
 }
@@ -103,5 +104,5 @@ function stepFlow(F, dt) {
 const FLOOR = (function () {
   const c = canvasTex(256, 256), gr = c.g.createRadialGradient(128, 128, 10, 128, 128, 126); gr.addColorStop(0, 'rgba(12,20,34,.42)'); gr.addColorStop(0.55, 'rgba(12,20,34,.2)'); gr.addColorStop(1, 'rgba(12,20,34,0)'); c.g.fillStyle = gr; c.g.fillRect(0, 0, 256, 256);
   const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: c.t, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = -2; scene.add(m);
-  const s = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity: 0.16 })); s.rotation.x = -Math.PI / 2; s.receiveShadow = true; s.renderOrder = -1; scene.add(s); return { put(x, y, z, w, d) { m.position.set(x, y, z); m.scale.set(w, d, 1); s.position.set(x, y + 0.004, z); }, m, s };
+  const s = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity: 0.16 })); s.rotation.x = -Math.PI / 2; s.receiveShadow = true; s.renderOrder = -1; scene.add(s); return { put(x, y, z, w, d) { BENCH.position.set(x, y - 0.01, z); BENCH.scale.setScalar(Math.max(1, w / 13)); m.position.set(x, y, z); m.scale.set(w, d, 1); s.position.set(x, y + 0.004, z); }, m, s };
 })();

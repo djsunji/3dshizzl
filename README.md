@@ -3031,7 +3031,7 @@ Lernmodell, nicht für Flugbetrieb oder Unterhalt. Prüfströme A bis D und Zone
 
 ### Bauen
 
-Die Quellen liegen in `hydraulik/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Pumpenkennlinie, Speicher, Druckstoss, Ventile, Zylinder und Kreislauf, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Licht und Schilder; `25-formen.js` und `28-bauteile.js` Grundformen; `30-oel.js` Flüssigkeit, Schnittgehäuse, Federn und Pfeile; `35-pumpe.js`; `40-speicher.js`; `45-ventile.js`; `50-aktuator.js`; `55-kreislauf.js`; `60-lektionen.js`; `70-start.js` Ansichten, Beschriftungen, Bedienung).
+Die Quellen liegen in `hydraulik/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Pumpenkennlinie, Speicher, Druckstoss, Ventile, Zylinder und Kreislauf, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Licht und Schilder; `25-formen.js` und `28-bauteile.js` Grundformen; `29-optik.js` Oberflächen von Flüssigkeit, Schnittflächen und Guss, Werkbank und Schautafel; `30-oel.js` Flüssigkeit, Schnittgehäuse, Federn und Pfeile; `35-pumpe.js`; `40-speicher.js`; `45-ventile.js`; `50-aktuator.js`; `55-kreislauf.js`; `60-lektionen.js`; `70-start.js` Ansichten, Beschriftungen, Bedienung).
 
 ```sh
 node hydraulik/src/build.js

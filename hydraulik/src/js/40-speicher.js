@@ -1,5 +1,5 @@
 // Druckspeicher (Kolben, Blase, Membran) und Behälter mit Standrohr. Gas oben (grün), Öl unten.
-const BLAD = mStd('#2a2d33', { roughness: 0.7, metalness: 0, side: T.DoubleSide }), PAINT = mStd('#3c5f8f', { roughness: 0.42, metalness: 0.25 });
+const BLAD = mStd('#2a2d33', { roughness: 0.7, metalness: 0, side: T.DoubleSide }), PAINT = castLook(mStd('#2f5688', { roughness: 0.36, metalness: 0.4 }), 0.4);
 /* a: Bauart 'piston' | 'bladder' | 'dia'; Boden bei y = 0, Achse y. upd(v, pre, dt): v = Öl als Anteil des Gasvolumens */
 function makeAcc(parent, kind, o) {
   o = o || {}; const g = group(parent); g.scale.setScalar(o.scale || 1); const nd = o.node || node(0), U = { g, nd, t: 0, kind }, H = 3.4, W = 0.86, gm = N2M;
@@ -32,7 +32,7 @@ function makeStores(parent) {
 }
 /* Behälter: Standrohr für die Triebwerkpumpe, tiefer Abgang für die Not- oder Elektropumpe, Luftpolster mit Regler */
 function makeReservoir(parent, mini) {
-  const g = group(parent), N = { oil: node(40), ed: node(40), em: node(40), ret: node(60) }, U = { g, N }, W = 1.7, y0 = 0, y1 = 3.6, AIR = new T.MeshStandardMaterial({ color: lin('#dff1fb'), roughness: 0.95, side: T.DoubleSide });
+  const g = group(parent), N = { oil: node(40), ed: node(40), em: node(40), ret: node(60) }, U = { g, N }, W = 1.7, y0 = 0, y1 = 3.6, AIR = oilLook(new T.MeshStandardMaterial({ color: lin('#c3d6e4'), roughness: 0.6, side: T.DoubleSide }));
   const dome = (r, up) => { const p = []; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI / 2; p.push([r * Math.cos(a), up ? y1 + 0.55 * r / W * Math.sin(a) : y0 - 0.55 * r / W * Math.sin(a)]); } return p; };
   const inn = dome(W, false).reverse().concat(dome(W, true)), ou = dome(W + 0.1, true).reverse().concat(dome(W + 0.1, false)); halfRev(g, inn.concat(ou), PAINT, [0, 0], 90, { crease: 40 }); for (const y of [0.45, 2.9]) halfRev(g, [[W + 0.1, y], [W + 0.15, y], [W + 0.15, y + 0.22], [W + 0.1, y + 0.22]], MATS.shaft, [0, 0], 90);
   halfRev(g, inn.map(q => [q[0] * 0.996, q[1]]), AIR, [0, 0], 90, { cut: AIR, crease: 40 }).position.z = -0.02; const oil = seg(g, [0, y0], [0, 2], W * 0.994, N.oil, -0.012), low = halfRev(g, dome(W * 0.994, false).concat([[0, y0]]), N.oil.m, [0, 0], 90, { cut: N.oil.m, crease: 60 }); low.position.z = -0.012;

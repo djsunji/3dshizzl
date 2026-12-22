@@ -6,8 +6,9 @@ function changed() { uiDirty = true; lastPanel = 0; renderer.shadowMap.needsUpda
 
 /* ---------- Teile: gebaut, wenn sie zum ersten Mal gebraucht werden ---------- */
 const BUILD = { pas: makePascal, seal: makeSeal, jack: p => { const g = group(p); return { g, k: { da: makeJack(g, 'da'), eq: makeJack(g, 'eq'), sa: makeJack(g, 'sa') } }; }, servo: makeServo, pump: p => { const g = group(p); return { g, p: makePump(g), pl: makePlate(g) }; }, gear: makeGearPump, res: makeReservoir, acc: makeStores, val: makeValves, cir: makeCircuit };
-const B = {}, part = m => { if (!B[m]) { B[m] = BUILD[m](scene); scene.updateMatrixWorld(true); } return B[m]; };
-const FLOORS = { pas: [0, -2.75, 13, 8], seal: [0, -4.2, 16, 9], jack: [1, -2.7, 18, 8], servo: [0, -2.4, 19, 8], pump: [0, -3, 15, 9], gear: [3.5, -3.7, 19, 8], res: [-1.2, -4.0, 13, 8], acc: [0, -2.2, 18, 8], val: [0, -10, 30, 12], cir: [1.2, -6.4, 27, 11] };
+const B = {}, part = m => { if (!B[m]) { B[m] = BUILD[m](scene); B[m].st0 = (STANDS[m] || []).map(s => stand(B[m].g, s[0], FLOORS[m][1], s[1], s[2])); if (m === 'cir') board(B[m].g, -10.6, -6.4, 13.0, 4.6, -1.75); if (m === 'val') { B[m].bd = board(B[m].g, -12, -10, 12, 9.8, -1.3); VX.forEach(k => { const q = VPOS[k]; (B[m].st = B[m].st || {})[k] = stand(B[m].g, q[0], q[1] - ({ fil: 3.2, sel: 3.2 }[k] || 2.2), q[1] - 0.6, -0.42); }); } scene.updateMatrixWorld(true); } return B[m]; };
+const STANDS = { seal: [[-2.4, -2.5], [2.4, -2.5]], jack: [[-3.42, -1.2, 0], [3.42, -1.2, 0]], servo: [[-6.55, -1.05]], pump: [[-2.55, -1.95], [2.9, -1.7]], gear: [[-0.9, -2.4], [6.4, -2.35]], res: [[1.45, -0.1, -0.9], [-1.45, -0.1, -0.9], [-3.8, -3.15]], acc: [[-4.8, -1.33, -0.1], [4.3, -1.33, -0.1]] };
+const FLOORS = { pas: [0, -2.5, 13, 8], seal: [0, -4.2, 16, 9], jack: [1, -2.7, 18, 8], servo: [0, -2.4, 19, 8], pump: [0, -3, 15, 9], gear: [3.5, -3.7, 19, 8], res: [-1.2, -4.0, 13, 8], acc: [0, -2.2, 18, 8], val: [0, -10, 30, 12], cir: [1.2, -6.4, 27, 11] };
 function setMode(m, view) {
   S.mode = m; part(m); for (const k in B) B[k].g.visible = k === m; const f = FLOORS[m]; FLOOR.put(f[0], f[1], 0, f[2], f[3]); keyL.target.position.set(f[0], f[1] + 3, 0); keyL.position.set(f[0] - 5, f[1] + 15, 11); keyL.target.updateMatrixWorld(); const w = f[2] * 0.62; Object.assign(keyL.shadow.camera, { left: -w, right: w, top: w, bottom: -w, far: 60 }); keyL.shadow.camera.updateProjectionMatrix();
   buildViews(); place(0); go(view || 'all'); changed();
@@ -34,6 +35,8 @@ function buildViews() {
 }
 // Freie Fläche im Bild neben Wertekarte und Knöpfen. Das Bild rückt in ihre Mitte (setViewOffset)
 const phone = () => matchMedia('(max-width:820px)').matches;
+// Etwas von der Seite: so sieht man die Tiefe der Gehäuse
+const tilt = (id, x, y, z) => S.mode === 'cir' || (S.mode === 'val' && id === 'all') ? [x - 0.1, y + 0.02, z] : id === 'plate' || S.mode === 'pump' ? [x, y, z] : [x - (S.mode === 'servo' ? 0.24 : 0.42), y + 0.06, z];
 let fitW = 10, fitH = 8;
 function free() {
   const W = Math.max(1, stage.clientWidth), H = Math.max(1, stage.clientHeight), ph = phone(), hud = !document.body.classList.contains('ar-fk-nov'), hv = hud ? $('#hud').offsetHeight : 0, b = ph ? 48 : Math.min(120, $('#camSeg').offsetHeight + 24);
@@ -50,24 +53,24 @@ function shift(dt) {
 let moved = false; controls.addEventListener('start', () => { moved = true; tw = null; });
 // t: Ziel, d: Richtung zur Kamera, w, h: Breite und Höhe, die ins Bild müssen
 function camPose(id) {
-  const P = (x, y, z, dx, dy, dz, w, h) => { fitW = w; fitH = h; const F = free(), tn = Math.tan(camera.fov / 2 * DEG) / F.H, k = Math.max(h / 2 / tn / F.h, w / 2 / tn / F.w), t = V(x, y, z); return { t, p: t.clone().addScaledVector(V(dx, dy, dz).normalize(), k) }; }, m = S.mode;
-  if (m === 'val') { if (id === 'all') return P(0, 0, 0, 0, 0.03, 1, 26, 18.5); const p = VPOS[S.v], o = { sel: [0.2, -0.15, 6.6, 5.4], fil: [0, 0.3, 6.4, 6.2], pri: [0, -0.2, 6.2, 3.8], rel: [0, 0.2, 6.2, 4.2], red: [0, 0.1, 6.2, 4.8], shu: [0, 0.4, 6.4, 3.8] }[S.v] || [0, 0.05, 6.6, 3.4]; return P(p[0] + o[0], p[1] + o[1], 0, 0.16, 0.2, 1, o[2], o[3]); }
+  const P = (x, y, z, dx, dy, dz, w, h) => { fitW = w; fitH = h; const F = free(), tn = Math.tan(camera.fov / 2 * DEG) / F.H, k = Math.max(h / 2 / tn / F.h, w / 2 / tn / F.w), t = V(x, y, z); return { t, p: t.clone().addScaledVector(V(...tilt(id, dx, dy, dz)).normalize(), k) }; }, m = S.mode;
+  if (m === 'val') { if (id === 'all') return P(0, 0, 0, 0, 0.03, 1, 26, 18.5); const p = VPOS[S.v], o = { sel: [0.2, -0.15, 6.6, 5.4], fil: [0, 0.3, 6.4, 6.2], pri: [0, -0.2, 6.2, 3.8], rel: [0, 0.2, 6.2, 4.2], red: [0, 0.1, 6.2, 4.8], shu: [0, 0.4, 6.4, 3.8] }[S.v] || [0, 0.05, 6.6, 3.4]; return P(p[0] + o[0], p[1] + o[1] - (S.v === 'fil' || S.v === 'sel' ? 0.2 : 0.45), 0, 0.16, 0.2, 1, o[2], o[3] + 0.8); }
   return ({
     pas: { all: () => P(-0.1, 0.55, 0, 0.12, 0.2, 1, 9.4, 7.2), oil: () => P(-0.3, -1.1, 0, 0.1, 0.18, 1, 7.6, 3.4) },
-    seal: { all: () => P(0.3, 0, 0, 0.12, 0.2, 1, 9.0, 6.0), ring: () => P(0, 1.86, 0, 0.08, 0.14, 1, 3.4, 1.9) },
-    jack: { all: () => S.jk === 'eq' ? P(0, 0.2, 0, 0.12, 0.22, 1, 18, 4.6) : P(2.2, 0.2, 0, 0.12, 0.22, 1, 14.6, 4.6), pis: () => P(0, 0.4, 0, 0.14, 0.2, 1, 7.6, 3.6) },
-    servo: { all: () => P(1.9, 1.3, 0, 0.08, 0.14, 1, 18.6, 8.2), valve: () => P(0, 1.0, 0, 0.08, 0.14, 1, 7.2, 5.0) },
+    seal: { all: () => P(0.3, -0.7, 0, 0.12, 0.2, 1, 9.6, 7.8), ring: () => P(0, 1.86, 0, 0.08, 0.14, 1, 3.4, 1.9) },
+    jack: { all: () => S.jk === 'eq' ? P(0, -0.2, 0, 0.12, 0.22, 1, 20.5, 6.2) : P(2.0, -0.2, 0, 0.12, 0.22, 1, 15.2, 6.2), pis: () => P(0, 0.4, 0, 0.14, 0.2, 1, 7.6, 3.6) },
+    servo: { all: () => P(1.7, 1.1, 0, 0.08, 0.14, 1, 20.4, 8.8), valve: () => P(0, 1.0, 0, 0.08, 0.14, 1, 7.2, 5.0) },
     pump: { all: () => P(0.2, 0.75, 0, -0.1, 0.5, 1, 10.6, 7.2), swash: () => P(0.35, 0.3, 0, -0.12, 0.55, 1, 5.6, 4.6), comp: () => P(0.55, 2.7, 0, 0.02, 0.22, 1, 7.4, 3.6), plate: () => P(0, 0, 0, 0.1, 0.12, 1, 5.2, 4.4), shaft: () => P(-3.2, 0.1, 0, -0.25, 0.4, 1, 3.8, 2.8) },
-    gear: { all: () => P(3.7, -0.1, 0, 0.05, 0.12, 1, 14.8, 6.8), gears: () => P(-0.2, 0, 0, 0.06, 0.12, 1, 5.6, 5.2), cut: () => P(4.7, -0.7, 0, 0.06, 0.14, 1, 7.4, 4.0) },
-    res: { all: () => P(-1.3, 0.75, 0, 0.12, 0.16, 1, 9.6, 9.2), stand: () => P(-0.2, 0.6, 0, 0.12, 0.18, 1, 4.6, 4.2), inlet: () => P(-3.4, -2.1, 0, 0.1, 0.18, 1, 5.4, 3.0) },
-    acc: { all: () => P(-0.4, 1.7, 0, 0.06, 0.14, 1, 14.4, 7.6), piston: () => P(-3.6, 2.2, 0, 0.12, 0.16, 1, 3.6, 7.2), bladder: () => P(0, 2.2, 0, 0.12, 0.16, 1, 3.6, 7.2), dia: () => P(3.6, 1.8, 0, 0.12, 0.16, 1, 3.8, 6.6) },
+    gear: { all: () => P(3.6, -0.4, 0, 0.05, 0.12, 1, 15.4, 7.6), gears: () => P(-0.2, 0, 0, 0.06, 0.12, 1, 5.6, 5.2), cut: () => P(4.7, -0.7, 0, 0.06, 0.14, 1, 7.4, 4.0) },
+    res: { all: () => P(-1.4, 0.5, 0, 0.12, 0.16, 1, 10.2, 10.2), stand: () => P(-0.2, 0.6, 0, 0.12, 0.18, 1, 4.6, 4.2), inlet: () => P(-3.4, -2.1, 0, 0.1, 0.18, 1, 5.4, 3.0) },
+    acc: { all: () => P(-0.3, 1.5, 0, 0.06, 0.14, 1, 14.8, 8.2), piston: () => P(-3.6, 2.2, 0, 0.12, 0.16, 1, 3.6, 7.2), bladder: () => P(0, 2.2, 0, 0.12, 0.16, 1, 3.6, 7.2), dia: () => P(3.6, 1.8, 0, 0.12, 0.16, 1, 3.8, 6.6) },
     cir: { all: () => P(0.85, -0.95, 0, 0.03, 0.1, 1, 24, 10.6), left: () => P(-6.2, -1.3, 0, 0.06, 0.2, 1, 8.6, 9.4), mid: () => P(2.4, -2.2, 0, 0.05, 0.14, 1, 8.8, 5.6), right: () => P(8.0, -0.6, 0, 0.05, 0.14, 1, 7.6, 7.4) },
   })[m][id]();
 }
 let tw = null, lastMode = '';
 function go(id, instant) {
   const L = VIEWS[S.mode].map(v => v[0]); if (L.indexOf(id) < 0) id = 'all'; moved = false;
-  S.view = id; if (S.mode === 'pump') { B.pump.p.g.visible = id !== 'plate'; B.pump.pl.g.visible = id === 'plate'; } if (S.mode === 'val') { VX.forEach(k => { B.val.k[k].g.visible = id === 'all' || k === S.v; }); const q = VPOS[S.v]; if (id === 'all') FLOOR.put(0, -10, 0, 30, 12); else FLOOR.put(q[0], q[1] - ({ fil: 3.2, sel: 3.2 }[S.v] || 2.9), 0, 9, 7); } const fresh = lastMode !== S.mode; lastMode = S.mode;
+  S.view = id; if (S.mode === 'pump') { B.pump.p.g.visible = id !== 'plate'; B.pump.pl.g.visible = id === 'plate'; B.pump.st0.forEach(s => { s.visible = id !== 'plate'; }); } if (S.mode === 'val') { VX.forEach(k => { B.val.k[k].g.visible = id === 'all' || k === S.v; B.val.st[k].visible = id !== 'all' && k === S.v; }); B.val.bd.visible = id === 'all'; const q = VPOS[S.v]; if (id === 'all') FLOOR.put(0, -10, 0, 30, 12); else FLOOR.put(q[0], q[1] - ({ fil: 3.2, sel: 3.2 }[S.v] || 2.2), 0, 9, 7); } const fresh = lastMode !== S.mode; lastMode = S.mode;
   $$('#camSeg [data-v]').forEach(b => { const on = b.dataset.v === id; b.setAttribute('aria-pressed', on); if (on && b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollLeft = b.offsetLeft - 20; });
   const c = camPose(id); renderer.shadowMap.needsUpdate = true;
   if (instant || fresh || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(c.p); controls.target.copy(c.t); controls.update(); tw = null; return; }
@@ -262,7 +265,7 @@ let last = performance.now(), lastUi = 0;
 function panels(now) { if (now - lastPanel < 200) return; lastPanel = now; outs(); const c = CHART[S.mode]; if (c && !$(c[1]).closest('.ar-panel').hidden) c[0]($(c[1])); }
 function frame(now, dt) {
   if (tw) { const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e); if (u >= 1) tw = null; camera.lookAt(controls.target); } else controls.update();
-  shift(dt); if (S.play || uiDirty) place(S.play ? dt : 0.0001);
+  UT.value += dt; shift(dt); if (S.play || uiDirty) place(S.play ? dt : 0.0001);
   if (now - lastUi > 150 || uiDirty) { lastUi = now; uiDirty = false; setHtml(hudTab, hudHtml()); const c = CHART[S.mode]; if (c) c[0](hudCv, true); }
   renderer.render(scene, camera); updLabels(); updCall(); if (callEl.classList.contains('on')) $('#hint').classList.add('gone'); panels(now);
 }
