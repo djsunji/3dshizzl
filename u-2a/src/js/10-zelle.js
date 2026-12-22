@@ -1,0 +1,118 @@
+/* U-2A, Teil 10: Zelle. Rumpf, Einläufe mit Kanälen, Frontscheibe und Haube, abnehmbares Heck mit Seiten- und Höhenflosse, innere Struktur, Lackierung.
+   Veröffentlicht sind Länge 15,11 m, Spannweite 24,4 m und Höhe; die Umrisse dazwischen sind nach Fotos angenähert.
+   Querschnitte: [d, oben, unten, halbe Breite, Höhe der grössten Breite, Form oben, Form unten, Mitte quer]; d = Abstand von der Bugspitze, Form 2 = Ellipse, grösser = kastiger. */
+const coreC = curve([
+  [0, 1.645, 1.595, 0.025, 1.62, 2, 2, 0], [0.12, 1.715, 1.53, 0.09, 1.62, 2, 2, 0], [0.5, 1.865, 1.405, 0.215, 1.625, 2, 2, 0], [1.0, 2.0, 1.27, 0.335, 1.63, 2, 2, 0], [1.7, 2.135, 1.135, 0.445, 1.64, 2, 2.1, 0], [2.3, 2.24, 1.05, 0.515, 1.65, 2.05, 2.2, 0], [3.0, 2.35, 0.975, 0.58, 1.65, 2.1, 2.3, 0], [3.8, 2.43, 0.925, 0.625, 1.65, 2.1, 2.4, 0],
+  [5.0, 2.49, 0.885, 0.665, 1.65, 2.1, 2.4, 0], [6.5, 2.52, 0.88, 0.695, 1.66, 2.1, 2.4, 0], [8.0, 2.50, 0.915, 0.705, 1.68, 2.1, 2.3, 0], [9.5, 2.44, 0.985, 0.68, 1.70, 2.05, 2.15, 0], [11.0, 2.35, 1.08, 0.62, 1.71, 2, 2.05, 0], [12.2, 2.265, 1.17, 0.545, 1.72, 2, 2, 0], [13.5, 2.15, 1.29, 0.44, 1.72, 2, 2, 0], [14.5, 2.06, 1.385, 0.345, 1.72, 2, 2, 0], [15.05, 2.02, 1.42, 0.302, 1.72, 2, 2, 0]
+]);
+const nacC = curve([     // Einlauf rechts: vorn halbrunde Öffnung mit Abstand zum Rumpf, hinten läuft die Verkleidung in den Rumpf aus
+  [4.82, 2.10, 1.14, 0.20, 1.62, 2.3, 2.3, 0.86], [5.0, 2.14, 1.10, 0.225, 1.62, 2.3, 2.3, 0.85], [5.5, 2.20, 1.05, 0.265, 1.62, 2.3, 2.3, 0.79], [6.3, 2.24, 1.02, 0.29, 1.62, 2.2, 2.2, 0.70], [7.3, 2.20, 1.05, 0.265, 1.62, 2.1, 2.1, 0.62], [8.4, 2.10, 1.15, 0.18, 1.62, 2, 2, 0.575], [9.5, 1.92, 1.35, 0.08, 1.62, 2, 2, 0.55]
+]);
+const ductC = curve([[4.83, 2.07, 1.17, 0.172, 1.62, 2.3, 2.3, 0.862], [5.1, 2.05, 1.19, 0.18, 1.62, 2.2, 2.2, 0.83], [5.7, 2.06, 1.22, 0.215, 1.64, 2, 2, 0.64], [6.3, 2.11, 1.26, 0.235, 1.68, 2, 2, 0.40], [6.95, 2.17, 1.27, 0.225, 1.72, 2, 2, 0.235]]);
+const spow = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+/* Ring eines Querschnitts, m Punkte, unten beginnend; sd spiegelt, off versetzt nach aussen */
+function ringOf(C, d, m, sd, off, a0, a1) {
+  const c = C(d), R = []; off = off || 0; const full = a0 == null;
+  for (let k = 0; k < (full ? m : m + 1); k++) {
+    const a = full ? k / m * TAU - PI / 2 : lerp(a0, a1, k / m), q = Math.sin(a), up = q >= 0, e = 2 / (up ? c[4] : c[5]);
+    R.push(V(X(d), c[3] + spow(q, e) * ((up ? c[0] - c[3] : c[3] - c[1]) + off), (c[6] + spow(Math.cos(a), e) * (c[2] + off)) * (sd || 1)));
+  }
+  return R;
+}
+/* halbe Breite an der Höhe y, Oberkante an der Stelle z */
+const halfAt = (C, d, y) => { const c = C(d), up = y >= c[3], h = up ? c[0] - c[3] : c[3] - c[1], n = up ? c[4] : c[5]; return c[2] * Math.pow(Math.max(0, 1 - Math.pow(clamp(Math.abs(y - c[3]) / h, 0, 1), n)), 1 / n); };
+const topAt = (C, d, z) => { const c = C(d); return c[3] + (c[0] - c[3]) * Math.pow(Math.max(0, 1 - Math.pow(clamp(Math.abs(z) / c[2], 0, 1), c[4])), 1 / c[4]); };
+const span = (a, b, n, k) => { const r = []; for (let i = 0; i <= n; i++) r.push(lerp(a, b, k ? Math.pow(i / n, k) : i / n)); return r; };
+
+/* ---------- Lackierung: dunkles Mitternachtsblau mit Blechstössen und Klappen. Seitlich aufgelegt (d nach rechts, y nach oben) ---------- */
+const PS = { d: 15.2, y0: 0.8, h: 1.8, W: TOUCH ? 2048 : 4096, H: TOUCH ? 256 : 512 };
+const hexOf = c => '#' + c.toString(16).padStart(6, '0');
+function weather(g, W, H, n) { for (let i = 0; i < n; i++) { const x = erand() * W, y = erand() * H, r = 10 + erand() * 70, q = g.createRadialGradient(x, y, 0, x, y, r), a = 0.03 + 0.05 * erand(); q.addColorStop(0, erand() < 0.5 ? 'rgba(8,10,16,' + a + ')' : 'rgba(120,140,170,' + a * 0.7 + ')'); q.addColorStop(1, 'rgba(60,70,90,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); } }
+const SEAM = a => 'rgba(116,134,162,' + a + ')';
+const sideTex = canvasTex(PS.W, PS.H, (g, W, H) => {
+  const x = d => d / PS.d * W, y = v => H - (v - PS.y0) / PS.h * H, k = W / 4096;
+  g.fillStyle = hexOf(COL.g1); g.fillRect(0, 0, W, H); weather(g, W, H, 150);
+  const line = (pts, a, w) => { g.strokeStyle = SEAM(a || 0.34); g.lineWidth = (w || 2) * k; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(x(p[0]), y(p[1])) : g.moveTo(x(p[0]), y(p[1]))); g.stroke(); }, box_ = (a, b, c, e) => line([[a, b], [c, b], [c, e], [a, e], [a, b]], 0.42, 2);
+  [0.9, 1.75, 2.45, 3.75, 5.15, 5.9, 6.6, 7.4, 8.4, 9.3, 10.6, 12.2, 13.0, 13.8, 14.6].forEach((d, i) => line([[d, 0.8], [d, 2.6]], i % 2 ? 0.2 : 0.3, 1.7)); line([[JOINT, 0.8], [JOINT, 2.6]], 0.75, 4);
+  line([[1.0, 1.64], [15, 1.72]], 0.2, 1.5); line([[3.75, 2.18], [11.3, 2.12]], 0.18, 1.5); line([[3.75, 1.2], [11.3, 1.32]], 0.18, 1.5);
+  box_(3.8, 1.25, 5.1, 2.15); box_(1.1, 1.45, 1.65, 1.8); box_(8.6, 1.3, 9.2, 1.75); box_(11.6, 1.5, 12.1, 1.9);
+  g.fillStyle = SEAM(0.22); for (let i = 0; i < 1100; i++) { const d = 0.9 + i * 0.0127; [1.22, 1.68, 2.15].forEach(v => g.fillRect(x(d), y(v), 1.5 * k, 1.5 * k)); }          // Nietreihen
+  const st = g.createLinearGradient(x(14.2), 0, x(15.1), 0); st.addColorStop(0, 'rgba(70,62,54,0)'); st.addColorStop(1, 'rgba(84,72,60,.55)'); g.fillStyle = st; g.fillRect(x(14.2), 0, x(1), H);                                                                            // Hitzespuren vor der Düse
+});
+const sideUV = p => [(NX - p.x) / PS.d, (p.y - PS.y0) / PS.h];
+/* Draufsicht für den Flügel: Abstand von der Mitte nach rechts, d nach oben */
+const PT = { z: 12.3, d0: 5.9, dl: 3.6, W: TOUCH ? 2048 : 4096, H: TOUCH ? 600 : 1200 };
+const planTex = canvasTex(PT.W, PT.H, (g, W, H) => {
+  const x = z => z / PT.z * W, y = d => H - (d - PT.d0) / PT.dl * H, k = W / 4096; g.fillStyle = hexOf(COL.g1); g.fillRect(0, 0, W, H); weather(g, W, H, 170);
+  const line = (pts, a, w) => { g.strokeStyle = SEAM(a); g.lineWidth = w * k; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(x(p[0]), y(p[1])) : g.moveTo(x(p[0]), y(p[1]))); g.stroke(); }, c = f => [[0.6, lerp(WING.le(0.6), WING.te(0.6), f)], [12.2, lerp(WING.le(12.2), WING.te(12.2), f)]];
+  line(c(0.13), 0.42, 2.2); line(c(0.42), 0.28, 1.8); line(c(0.765), 0.4, 2); for (let z = 1.4; z < 12; z += 0.85) line([[z, WING.le(z)], [z, WING.te(z)]], z > 6 && z < 6.7 ? 0.45 : 0.2, 1.7);
+  g.strokeStyle = SEAM(0.5); g.lineWidth = 2.4 * k; [1.9, 6.7].forEach(z => { g.beginPath(); g.arc(x(z), y(WING.le(z) + 0.9), 13 * k, 0, TAU); g.stroke(); });                                        // Tankdeckel
+  g.fillStyle = SEAM(0.2); for (let i = 0; i < 700; i++) { const z = 0.7 + i * 0.0163; [0.11, 0.44].forEach(f => g.fillRect(x(z), y(lerp(WING.le(z), WING.te(z), f)), 1.6 * k, 1.6 * k)); }
+});
+const planUV = p => [Math.abs(p.z) / PT.z, (NX - p.x - PT.d0) / PT.dl];
+const texMat = (t, r) => { const m = new T.MeshStandardMaterial({ map: t, roughness: r || 0.5, metalness: 0.12, envMapIntensity: 0.75, side: T.DoubleSide }); SKINS.push(m); return m; };
+MAT.body = texMat(sideTex); MAT.plan = texMat(planTex);
+const CTLM = [MAT.body, MAT.plan].map(m => { const c = m.clone(); c.color.multiplyScalar(1.15); return c; }); MAT.bodyC = CTLM[0]; MAT.planC = CTLM[1];          // Ruder und Klappen: bleiben sichtbar, wenn die Haut durchsichtig ist
+const DECALS = [];
+
+const P_FUS = part('fuselage', 'airframe'), P_INT = part('intakes', 'airframe'), P_DUCT = part('intake-ducts', 'airframe'), P_WS = part('windshield', 'airframe'), P_CAN = part('canopy', 'airframe');
+const TAILG = new T.Group(); root.add(TAILG);                                                           // das ganze Heck: lässt sich nach hinten abziehen
+const P_TAIL = part('tail-unit', 'airframe', { parent: TAILG }), P_JOINT = part('tail-joint', 'airframe'), P_STRUC = part('structure', 'airframe');
+const CANO = new T.Group(), CRADLE = new T.Group();
+const airfoil = c => 5 * (0.2969 * Math.sqrt(c) - 0.126 * c - 0.3516 * c * c + 0.2843 * c * c * c - 0.1036 * c * c * c * c);          // halbe Dicke, bezogen auf die Dicke
+/* Seitenflosse: u von der Wurzel zur Spitze, c von der Vorder- zur Hinterkante */
+const FIN = { y0: 2.0, y1: 4.6, d0: [11.95, 14.72], d1: [13.72, 15.02] };
+function finP(u, c, side) { const le = lerp(FIN.d0[0], FIN.d1[0], u) + 0.25 * Math.pow(u, 14), te = lerp(FIN.d0[1], FIN.d1[1], u); return V(X(lerp(le, te, c)), lerp(FIN.y0, FIN.y1, u), side * airfoil(clamp(c, 0, 1)) * (te - le) * 0.09); }
+function finSeg(u0, u1, c0, c1) { const R = [], N = 14; for (let i = 0; i <= 14; i++) { const u = lerp(u0, u1, i / 14), r = []; for (let k = 0; k <= N; k++) { const f = k / N; r.push(finP(u, lerp(c0, c1, c0 ? f : f * f), 1)); } for (let k = N; k >= 0; k--) { const f = k / N; r.push(finP(u, lerp(c0, c1, c0 ? f : f * f), -1)); } R.push(r); } return loft(R, { solid: true, capA: true, capB: true, uvf: p => [(NX - p.x) / PS.d, 0.45] }); }
+/* Höhenflosse: Spannweite 6,1 m */
+const STAB = { y: 1.98, z0: 0.24, z1: 3.05, le: z => 12.62 + 0.36 * z, te: z => 14.55 - 0.03 * z, hc: 0.7 };
+const stabP = (s, z, c, side) => { const a = STAB.le(z), b = STAB.te(z); return V(X(lerp(a, b, c)), STAB.y + side * airfoil(clamp(c, 0, 1)) * (b - a) * 0.085 * Math.sqrt(clamp((3.09 - z) / 0.16, 0.2, 1)), s * z); };
+function stabSeg(s, z0, z1, c0, c1) { const R = [], N = 12; for (let i = 0; i <= 12; i++) { const z = lerp(z0, z1, i / 12), r = []; for (let k = 0; k <= N; k++) { const f = k / N; r.push(stabP(s, z, lerp(c0, c1, c0 ? f : f * f), 1)); } for (let k = N; k >= 0; k--) { const f = k / N; r.push(stabP(s, z, lerp(c0, c1, c0 ? f : f * f), -1)); } R.push(r); } return loft(R, { solid: true, capA: true, capB: true, uvf: p => [(NX - p.x) / PS.d, 0.45] }); }
+function bladeP(pts, th, mat) { const s = new T.Shape(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); const g = new T.ExtrudeGeometry(s, { depth: th, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2 }); g.translate(0, 0, -th / 2); return new T.Mesh(g, mat); }
+const hull = (C, ds, m, mat, sd, o) => new T.Mesh(loft(ds.map(d => ringOf(C, d, m, sd)), Object.assign({ solid: true, uvf: sideUV }, o)), mat);
+const COCK = { d0: 2.12, d1: 3.62, zw: 0.375 };                                                         // Ausschnitt des Cockpits
+(function () {
+  /* Rumpf bis zur Trennstelle, oben das Cockpit und unten der Fahrwerkschacht offen */
+  const ds = span(0, 0.9, 14, 1.7).concat(span(1.0, 2.05, 8), span(2.12, 3.62, 24), span(3.7, 5.2, 10), span(5.24, 6.92, 24), span(7.05, JOINT, 26)), m = 80;
+  const hole = (i, j) => { const d = (ds[i] + ds[i + 1]) / 2, p = ringOf(coreC, d, m, 1), q = p[j], r = p[(j + 1) % m], y = (q.y + r.y) / 2, z = Math.abs(q.z + r.z) / 2; if (d > COCK.d0 && d < COCK.d1 && y > 1.9 && z < COCK.zw) return -1; if (d > WELL.d0 && d < WELL.d1 && y < 1.3 && z < WELL.w) return -1; return 0; };
+  P_FUS.g.add(new T.Mesh(loft(ds.map(d => ringOf(coreC, d, m, 1)), { uvf: sideUV, mats: hole, solid: false }), [MAT.body]));
+  /* blendfreies Feld vor der Frontscheibe */
+  P_FUS.g.add(new T.Mesh(surf((u, v) => { const d = lerp(0.95, 1.72, u), z = lerp(-1, 1, v) * lerp(0.12, 0.25, u); return V(X(d), topAt(coreC, d, z) + 0.004, z); }, 16, 12, { out: V(0, 1, 0) }), MAT.antiGlare));
+  /* Heck */
+  P_TAIL.g.add(hull(coreC, span(JOINT + 0.012, 15.05, 40), 72, MAT.body, 1, { solid: false })); const er = ringOf(coreC, 15.05, 48, 1, -0.006); er.push(er[0].clone()); P_TAIL.g.add(new T.Mesh(sweep(er, 0.012, 8), MAT.titan));
+  P_TAIL.g.add(new T.Mesh(finSeg(0, 1, 0, 0.68), MAT.body)); P_TAIL.g.add(new T.Mesh(finSeg(0.945, 1, 0.68, 1), MAT.body)); P_TAIL.g.add(new T.Mesh(finSeg(0, 0.065, 0.68, 0.99), MAT.body));
+  P_TAIL.g.add(new T.Mesh(surf((u, v) => { const d = lerp(10.95 + 0.42, 12.35, u), y = topAt(coreC, d, 0); return V(X(d), y - 0.03 + (0.1 + 0.26 * u * u) * (1 - v * v), v * 0.09 * Math.sqrt(u + 0.02)); }, 18, 10, { v0: -1, v1: 1, out: V(0, 1, 0), uv: (u, v) => [lerp(0.74, 0.8, u), 0.8] }), MAT.body));                                     // Übergang vor der Flosse
+  [1, -1].forEach(s => P_TAIL.g.add(new T.Mesh(stabSeg(s, STAB.z0, STAB.z1, 0, STAB.hc - 0.008), MAT.body)));
+  /* Bock unter dem abgenommenen Heck */
+  CRADLE.visible = false; [12.2, 13.6].forEach(d => { const y = coreC(d)[1]; [1, -1].forEach(s => { CRADLE.add(rod(V(X(d), y + 0.03, s * 0.16), V(X(d), 0.12, s * 0.62), 0.028, MAT.yel, 10)); }); CRADLE.add(rod(V(X(d), 0.14, -0.64), V(X(d), 0.14, 0.64), 0.026, MAT.yel, 10)); CRADLE.add(rod(V(X(d), y + 0.0, -0.24), V(X(d), y + 0.0, 0.24), 0.05, MAT.rubber, 10)); [1, -1].forEach(s => CRADLE.add(mesh(new T.CylinderGeometry(0.075, 0.075, 0.05, 18).rotateX(PI / 2), MAT.rubber, X(d), 0.075, s * 0.62))); }); [1, -1].forEach(s => CRADLE.add(rod(V(X(12.2), 0.14, s * 0.62), V(X(13.6), 0.14, s * 0.62), 0.024, MAT.yel, 10))); P_TAIL.g.add(CRADLE);
+
+  /* Trennstelle: zwei Ringe, drei Bolzen */
+  const J = (d, host, mat) => { const p = ringOf(coreC, d, 64, 1, -0.03); p.push(p[0].clone()); host.add(new T.Mesh(sweep(p, 0.02, 8), mat)); }; J(JOINT - 0.02, P_JOINT.g, MAT.titan); J(JOINT + 0.035, P_TAIL.g, MAT.titan);
+  { const c = coreC(JOINT); [PI / 2, PI / 2 + TAU / 3, PI / 2 - TAU / 3].forEach(a => { const y = c[3] + Math.sin(a) * ((Math.sin(a) > 0 ? c[0] - c[3] : c[3] - c[1]) - 0.075), z = Math.cos(a) * (c[2] - 0.075); P_JOINT.g.add(rod(V(X(JOINT - 0.12), y, z), V(X(JOINT + 0.13), y, z), 0.016, MAT.redS, 12)); P_JOINT.g.add(mesh(new T.CylinderGeometry(0.03, 0.03, 0.03, 6).rotateZ(PI / 2), MAT.redS, X(JOINT - 0.12), y, z)); P_JOINT.g.add(box(0.1, 0.07, 0.07, MAT.steel, X(JOINT - 0.06), y, z)); }); }
+
+  [1, -1].forEach(s => {
+    /* Einlauf: Verkleidung, Lippe, Kanal, Grenzschichtspalt */
+    P_INT.g.add(hull(nacC, span(4.82, 5.6, 10, 1.4).concat(span(5.7, 9.5, 30)), 48, MAT.body, s, { solid: true })); const li = ringOf(nacC, 4.825, 48, s, -0.014); li.push(li[0].clone()); P_INT.g.add(new T.Mesh(sweep(li, 0.016, 8), MAT.alu));
+    P_DUCT.g.add(new T.Mesh(loft(span(4.83, 6.95, 26).map(d => ringOf(ductC, d, 40, s)), {}), MAT.duct));
+    P_INT.g.add(new T.Mesh(surf((u, v) => { const d = lerp(4.86, 5.7, u), y = lerp(1.2, 2.04, v); return V(X(d), y, s * (halfAt(coreC, d, y) + 0.012)); }, 10, 10, { out: V(0, 0, s) }), MAT.linerD));
+  });
+
+  /* Frontscheibe fest, Haube links angeschlagen */
+  const canC = curve([[1.66, 2.15, 2.0, 0.10, 2.06, 2, 2, 0], [1.8, 2.27, 2.0, 0.24, 2.1, 2, 2, 0], [2.0, 2.46, 2.0, 0.315, 2.14, 2, 2, 0], [2.2, 2.65, 2.02, 0.35, 2.17, 2.1, 2, 0], [2.4, 2.795, 2.04, 0.37, 2.2, 2.2, 2, 0], [2.8, 2.88, 2.08, 0.385, 2.23, 2.25, 2, 0], [3.2, 2.865, 2.1, 0.385, 2.27, 2.2, 2, 0], [3.6, 2.755, 2.15, 0.365, 2.31, 2.1, 2, 0], [4.0, 2.595, 2.2, 0.30, 2.35, 2, 2, 0], [4.4, 2.48, 2.25, 0.16, 2.38, 2, 2, 0]]), A0 = -0.05, A1 = PI + 0.05;
+  const gl = (d0, d1, n) => { const q = new T.Mesh(loft(span(d0, d1, n).map(d => ringOf(canC, d, 40, 1, 0, A0, A1)), { open: true }), MAT.glass); q.renderOrder = 4; return q; };
+  const arch = (d, r, off) => new T.Mesh(sweep(ringOf(canC, d, 40, 1, off || 0, A0, A1), r, 8), MAT.g2), rail = (a, b, s, r) => new T.Mesh(sweep(span(a, b, 26).map(d => ringOf(canC, d, 1, s, 0, A0, A0 + 0.01)[0]), r, 8), MAT.g2);
+  P_WS.g.add(gl(1.68, 2.38, 16)); P_WS.g.add(arch(2.37, 0.022)); P_WS.g.add(new T.Mesh(sweep(ringOf(canC, 1.7, 20, 1, 0, A0, A1), 0.02, 8), MAT.g2)); [1, -1].forEach(s => { P_WS.g.add(rail(1.7, 2.37, s, 0.024)); P_WS.g.add(new T.Mesh(sweep(span(1.72, 2.36, 14).map(d => ringOf(canC, d, 1, s, 0, 1.02, 1.03)[0]), 0.016, 8), MAT.g2)); });
+  const HP = V(X(3.0), 2.24, -0.40); CANO.position.copy(HP); P_CAN.g.add(CANO); const q = new T.Group(); q.position.copy(HP).negate(); CANO.add(q);
+  q.add(gl(2.41, 3.62, 24)); q.add(arch(2.42, 0.024)); q.add(arch(3.61, 0.024)); [1, -1].forEach(s => q.add(rail(2.42, 3.61, s, 0.028)));
+  q.add(new T.Mesh(loft(span(2.62, 3.45, 14).map(d => ringOf(canC, d, 20, 1, -0.012, 1.0, PI - 1.0)), { open: true }), MAT.white));                                                                          // weisser Sonnenschutz innen
+  P_CAN.fix = new T.Mesh(loft(span(3.62, 4.4, 14).map(d => ringOf(canC, d, 36, 1, 0, A0, A1)), { open: true, uvf: sideUV }), MAT.body); P_FUS.g.add(P_CAN.fix);                                             // Rücken hinter der Haube
+  [1, -1].forEach(s => P_FUS.g.add(new T.Mesh(surf((u, v) => { const d = lerp(COCK.d0, COCK.d1, u), z = lerp(COCK.zw - 0.03, 0.44, v); return V(X(d), topAt(coreC, d, z) + 0.004, s * z); }, 20, 3, { out: V(0, 1, 0) }), MAT.g2)));
+
+  /* Struktur: dünne Spanten und Gurte, drei starke Ringe tragen den Flügel um das Triebwerk herum */
+  const F = (d, r, mat, host) => { const p = ringOf(coreC, d, 48, 1, -0.03); p.push(p[0].clone()); (host || P_STRUC.g).add(new T.Mesh(sweep(p, r, 5), mat)); };
+  [0.9, 1.7, 3.75, 4.5, 5.15, 5.8, 9.2, 9.9, 10.6].forEach(d => F(d, 0.011, MAT.alu)); [6.55, 7.35, 8.35].forEach(d => F(d, 0.026, MAT.titan)); [12.1, 12.9, 13.7, 14.5].forEach(d => F(d, 0.011, MAT.alu, P_TAIL.g));
+  [1, -1].forEach(s => { [[1.35, 1.2, 11.2], [2.12, 3.8, 11.2]].forEach(w => P_STRUC.g.add(new T.Mesh(sweep(span(w[1], w[2], 26).map(d => V(X(d), w[0], s * (halfAt(coreC, d, w[0]) - 0.035))), 0.012, 5), MAT.alu)));
+    [0.14, 0.42, 0.72].forEach((f, i) => { const at = z => V(X(lerp(WING.le(z), WING.te(z), f)), WING.y(z) + camb(z, f), s * z); P_STRUC.g.add(new T.Mesh(sweep([0.62, 2, 4, 6, 8, 10, 12].map(at), u => lerp([0.035, 0.045, 0.026][i], 0.01, u), 8), i === 1 ? MAT.titan : MAT.alu)); });
+    for (let z = 1.0; z < 12; z += 0.85) P_STRUC.g.add(new T.Mesh(sweep(span(0.05, 0.74, 10).map(c => { const a = WING.le(z), b = WING.te(z); return V(X(lerp(a, b, c)), WING.y(z) + camb(z, c) + airfoil(c) * (b - a) * 0.08, s * z); }).concat(span(0.74, 0.05, 10).map(c => { const a = WING.le(z), b = WING.te(z); return V(X(lerp(a, b, c)), WING.y(z) + camb(z, c) - airfoil(c) * (b - a) * 0.08, s * z); })), 0.007, 4), MAT.alu)); });
+})();
+function setTail(k) { TAILG.position.x = -4.6 * k; CRADLE.visible = k > 0.01; }
