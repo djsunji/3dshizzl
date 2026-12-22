@@ -882,6 +882,33 @@ node startstrecken/src/build.js
 
 Lernmodell, nicht für den Flugbetrieb. Werte typisch für einen A321neo mit 89 t MTOM, nicht aus dem Flughandbuch. Regeln nach CS-25.107–.125 und CAT.POL.A.205–.235. Höhen im Climb-Teil 5-fach gestreckt.
 
+## Grenzschicht und Überziehen (Boundary Layer & Stall)
+
+`grenzschicht/` (Seitentitel «Boundary Layer & Stall», auf Englisch) zeigt Grenzschicht, Ablösung, Flügelformen und Deep Stall für das Fach 081 Principles of Flight im Windkanal (Dejan, 21.12.2026). Reiter Lessons · Layer · Stall · Wings · Tail.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/grenzschicht](https://djsunji.github.io/3dshizzl/grenzschicht/)
+
+- Reiter Layer: Flügelschnitt (1 m Sehne) mit Rauchlinien, Grenzschicht als farbiges Band (laminar blau, turbulent orange, abgelöst rot, 5-fach vergrössert) und Lupe mit dem Geschwindigkeitsprofil an einer wählbaren Stelle; Fahrt, Anstellwinkel, rauhe Nase, drei Profile (rund, dünn, laminar), Druckfarben, Reibung entlang der Sehne; dazu glatte Kugel und Golfball
+- Reiter Stall: Anstellwinkel bis 24°, der Ablösepunkt wandert nach vorne; Auftriebs- und Widerstandskurve, Druck auf der Oberseite, Druckpunkt; Wirbelerzeuger, Vorflügel, Klappe
+- Reiter Wings: Rechteck, Ellipse, starke Zuspitzung und Pfeilflügel mit gleicher Fläche und Spannweite; wo die Strömung zuerst abreisst, Querruder, Nickmoment; Schränkung, Stall Strips, Grenzschichtzäune, Vorflügel aussen
+- Reiter Tail: A321neo (tiefes Leitwerk, aus `a321neo/src/a321-auszug.js`) und CRJ900 (T-Leitwerk, aus `crj900/src` über `gemeinsam/flugzeug-auszug.js`) frei drehbar im Windkanal; drei Versuche mit Zeitleiste (tiefes Leitwerk, Deep Stall, Stick Pusher) und Nickmomentkurve
+- 21 Lektionen in vier Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `grenzschicht/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `30-kanal.js` Windkanal, Rauch, Wollfäden; `40-profil.js` Profil, Grenzschicht, Lupe, Kugel; `50-fluegel.js` Flügelformen; `55-leitwerk.js` beide Flugzeuge auf dem Drehlager, Nachlauf; `60-lektionen.js`; `70-start.js`).
+
+```sh
+node grenzschicht/src/build.js
+node grenzschicht/src/pruefen.js
+```
+
+`pruefen.js` prüft den Rechenkern ohne Browser. Mit `?debug` gibt es `window.__dbg` für automatische Prüfungen.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Die Strömung um das Profil kommt aus einem Panelverfahren, die Grenzschicht aus Thwaites (laminar), Michel (Umschlag) und Head (turbulent), die Flügelformen aus der Traglinientheorie. Ablösepunkt und Beiwerte nach dem Überziehen sind Lehrwerte (Kirchhoff), keine Messwerte. A321neo und CRJ900 haben ihre echten Proportionen; Überziehwinkel und Nickmomente sind Lehrwerte, so gewählt, dass ein typischer Deep Stall entsteht, keine Daten dieser Typen.
+
 ## Hochgeschwindigkeitsflug: Mach, Stosswellen, Pfeilung, Buffet
 
 `hochgeschwindigkeit/` (Seitentitel «High-Speed Flight: Mach, Shock Waves & Swept Wings», auf Englisch) zeigt den Hochgeschwindigkeitsflug für das Fach 081 Principles of Flight am A321neo (Dejan, 13.12.2026). Reiter Lessons · Mach · Shock · Sweep · Buffet.
@@ -2081,6 +2108,33 @@ node schweizer-300c/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Drehzahlen und Grenzen nach dem [Flughandbuch S300C/269C](https://manualmachine.com/schweizer/s300c269c/20332856-user-manual). Konturen, Rohre, Leitungen und kleine Teile sind nach Fotos angenähert. Angenommen sind die Aufteilung der Untersetzung auf Riemen und Kegelräder und das Innere der Getriebe; das Höhen-Fahrt-Diagramm zeigt nur die typische Form. Leistung, Kräfte und Autorotation sind vereinfacht. Es gilt das Flughandbuch des einzelnen Hubschraubers.
+
+## Sikorsky UH-60L Black Hawk: Turbinenhubschrauber mit geneigtem Heckrotor
+
+`uh-60/` (auf Englisch) zeigt den Sikorsky UH-60L Black Hawk (S-70) von aussen bis zur Turbinenschaufel: Zelle und Fahrwerk, voll gelenkiger Vierblattrotor mit Elastomerlagern, Taumelscheibe, Hauptgetriebe mit zwei Freiläufen, um 20° geneigter Heckrotor, Stabilator, zwei T700-GE-701C mit Staubabscheider, APU, Kraftstoff, Hydraulik, Elektrik, Feuerlöschanlage und Cockpit (021 Flugzeugkunde und 082 Aerodynamik Hubschrauber; Dejan, 22.12.2026). Reiter Lessons · Parts · Run · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/uh-60](https://djsunji.github.io/3dshizzl/uh-60/)
+
+- 79 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; Türen öffnen, Triebwerke aufschneiden
+- APU und beide Triebwerke anlassen, schweben mit Bodeneffekt, ein Triebwerk ausfallen lassen, Autorotation bis zum Aufsetzen, Triebwerksbrand
+- Pfeile für Blattgeschwindigkeit, Einstellwinkel, Drehmoment, Abwind und Luft im Heckrotor; der Stabilator folgt der Geschwindigkeit
+- Kraftstoffhebel, Hydrauliksysteme, Generatoren und Flugregelung einzeln schalten; die Anzeigen im Cockpit laufen mit
+- 23 Lektionen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `uh-60/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `05-grundlagen.js`; `07-flugplatz.js`; `10-zelle.js`; `20-antrieb.js`; `25-triebwerk.js`; `30-systeme.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `55-pfeile.js`; `60-bedienung.js`; `70-start.js`).
+
+```sh
+node uh-60/src/build.js
+node uh-60/src/pruefen.js
+```
+
+`build.js` fügt alles zu `uh-60/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; sie gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Massen, Drehzahlen und Leistungen nach veröffentlichten Daten. Der Umriss ist an einem offenen Flugsimulator-Modell und den Hauptmassen abgeglichen, nicht an Werkszeichnungen oder Fotos. Leitungen, Räder im Getriebe und das Innere der Triebwerke sind angenähert. Leistungsbedarf, Temperaturen, Zeiten beim Anlassen und die Autorotation sind vereinfacht gerechnet. Die Seriennummer ist erfunden. Es gilt das Flughandbuch des einzelnen Hubschraubers.
 
 ## Agusta A109S Grand: schneller Turbinenhubschrauber
 
