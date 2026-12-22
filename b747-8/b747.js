@@ -1520,7 +1520,9 @@ c = comp({
 });
 (function () {
   const y0 = FLOOR, F = [], ECO = [], BUS = [], BIN = [], GAL = [], STR = [];
-  F.push(gridGeo(stepsBy(2.6, 63.8, 0.5), [-1, 1], (x, u) => [x, y0, u * halfW(x, y0, 0.05)], { flip: true }), gridGeo(stepsBy(2.6, 63.8, 0.5), [-1, 1], (x, u) => [x, y0 - 0.05, u * halfW(x, y0, 0.05)]));
+  /* Breite an der schmaleren der beiden Kanten: im Heck wird der Rumpf nach unten enger, die Unterseite des Bodens stach dort durch die Haut */
+  const fw = x => Math.min(halfW(x, y0, 0.05), halfW(x, y0 - 0.05, 0.05));
+  F.push(gridGeo(stepsBy(2.6, 63.8, 0.5), [-1, 1], (x, u) => [x, y0, u * fw(x)], { flip: true }), gridGeo(stepsBy(2.6, 63.8, 0.5), [-1, 1], (x, u) => [x, y0 - 0.05, u * fw(x)]));
   let nb = 0, ne = 0, nf = 0;
   const suite = (x, z, w, y) => { BUS.push(rbox(0.95, 0.12, w, 0.04, x, y + 0.48, z), rbox(0.16, 0.7, w, 0.04, x + 0.42, y + 0.86, z), box(1.05, 1.05, 0.05, x - 0.05, y + 0.52, z + (z > 0 ? -1 : 1) * (w / 2 + 0.03))); };
   /* First Class in der Nase: Suiten an den Wänden, die der Rumpf zum Bug hin enger werden lässt */
@@ -1580,7 +1582,10 @@ c = comp({
   const ld3 = (x, z) => { const s = Math.sign(z), g = new T.BoxGeometry(1.53, 1.6, 1.56); g.translate(x, CFLOOR + 0.8, z); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { if (p.getY(i) < CFLOOR + 0.5 && Math.abs(p.getZ(i)) > Math.abs(z) + 0.5) p.setZ(i, z + s * 0.28); } g.computeVertexNormals(); return g; };
   for (let x = 11.6; x < 23.8; x += 1.6) [-0.82, 0.82].forEach(z => L.push(ld3(x, z)));
   for (let x = 41.6; x < 52.8; x += 1.6) [-0.82, 0.82].forEach(z => L.push(ld3(x, z)));
-  Fl.push(box(13.4, 0.05, 2 * halfW(17.5, CFLOOR), 17.5, CFLOOR - 0.03, 0), box(12.6, 0.05, 2 * halfW(47, CFLOOR), 47.2, CFLOOR - 0.03, 0));
+  /* Frachtboden: folgt an jeder Station der Rumpfbreite auf Höhe seiner Unterkante. Vorher ein Quader mit der Breite aus der Mitte des
+     Frachtraums, der vorn und hinten, wo der Rumpf schmaler wird, bis 0,76 m durch die Haut ragte. */
+  [[10.8, 24.2], [40.9, 53.5]].forEach(r => { const xs = stepsBy(r[0], r[1], 0.4), cw = x => halfW(x, CFLOOR - 0.055, 0.04);
+    Fl.push(gridGeo(xs, [-1, 1], (x, u) => [x, CFLOOR - 0.005, u * cw(x)], { flip: true }), gridGeo(xs, [-1, 1], (x, u) => [x, CFLOOR - 0.055, u * cw(x)])); });
   c.add(merge(L), c.m(0xb9bec4, { metal: 0.6, rough: 0.45 }), null, 'Container');
   c.add(merge(Fl), c.m(0x55595e, { rough: 0.9 }), null, 'Cargo floor');
 })();
