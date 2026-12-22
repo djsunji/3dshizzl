@@ -66,7 +66,7 @@ const MAT = {
   white: paint(0xf1f3f5), blue: paint(0x1d5fd1), sky: paint(0x3ea2ff),
   cwhite: paint(0xf1f3f5), cblue: paint(0x1d5fd1), csky: paint(0x3ea2ff),
   surf: paint(0xf1f3f5), surfBlue: paint(0x1d5fd1),                                  // Ruder und Klappen: bleiben sichtbar, wenn die Haut durchsichtig wird          // Motorhaube, eigene Kopien für «See-through»
-  glass: M(0xa9cbe0, { roughness: 0.04, metalness: 0.2, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.8 }),
+  glass: M(0x7f9aa6, { roughness: 0.04, metalness: 0.2, transparent: true, opacity: 0.3, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.8 }),
   alu: M(0xc9ced4, { roughness: 0.34, metalness: 0.92 }),
   steel: M(0x9da6b0, { roughness: 0.28, metalness: 1 }),
   chrome: M(0xe3e7ea, { roughness: 0.1, metalness: 1 }),
