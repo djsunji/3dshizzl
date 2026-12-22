@@ -122,7 +122,7 @@ mark{background:color-mix(in srgb,var(--ready) 28%,transparent);color:inherit;bo
 <footer><div class="wrap">Teaching models for the ATPL theory, built from public sources. Not official material of the manufacturers. Progress is saved in this browser only.</div></footer>
 <script>
 // Fächer der EASA-Prüfung
-var S = { '010': 'Air Law', '021': 'Airframe & Systems', '022': 'Instrumentation', '031': 'Mass & Balance', '032': 'Performance', '033': 'Flight Planning', '040': 'Human Performance', '050': 'Meteorology', '061': 'General Navigation', '062': 'Radio Navigation', '070': 'Operational Procedures', '081': 'Principles of Flight', '090': 'Communications' };
+var S = { '010': 'Air Law', '021': 'Airframe & Systems', '022': 'Instrumentation', '031': 'Mass & Balance', '032': 'Performance', '033': 'Flight Planning', '040': 'Human Performance', '050': 'Meteorology', '061': 'General Navigation', '062': 'Radio Navigation', '070': 'Operational Procedures', '081': 'Principles of Flight', '082': 'Principles of Flight (H)', '090': 'Communications' };
 // id = Ordner (und Schlüssel ar-lessons:<id>), n = Anzahl Lektionen, s = Fächer, k = Suchwörter
 var M = [
   { id: 'leap-1a', t: 'How a Turbofan Engine Works', d: 'What happens to the air from intake to exhaust in the CFM LEAP-1A of the A320neo: fan, compressors, combustor, turbines, start and reverse thrust.', s: ['021'], n: 11, k: 'engine jet turbofan leap cfm compressor turbine egt n1 n2 bypass reverser' },
@@ -196,7 +196,8 @@ var M = [
   { id: 'b787-9', t: 'Boeing 787-9 Dreamliner', d: 'Teaching model of the bleedless Dreamliner: composite fuselage, raked wingtips and GEnx-1B engines.', s: ['021'], ac: 1, k: 'boeing 787 dreamliner bleedless composite cfrp raked wingtip genx aircraft model' },
   { id: 'b737-200', t: 'Boeing 737-200', d: 'System model of the classic 737 with JT8D engines: 21 systems chapters and 12 flight physics lessons.', s: ['021', '081'], ac: 1, k: 'boeing 737 200 classic jurassic jt8d aircraft model' },
   { id: 'b777-9', t: 'Boeing 777-9', d: 'Teaching model of the longest airliner with GE9X engines, a composite wing and six-wheel main gear.', s: ['021'], ac: 1, k: 'boeing 777 777x 777-9 ge9x winglet composite wing six wheel aircraft model' },
-  { id: 'a350-900', t: 'Airbus A350-900', d: 'Teaching model of the A350 XWB: composite fuselage and wing, Trent XWB engines, 2H/2E hydraulics.', s: ['021'], ac: 1, k: 'airbus a350 xwb 900 trent xwb composite cfrp droop nose winglet wide body aircraft model' }
+  { id: 'a350-900', t: 'Airbus A350-900', d: 'Teaching model of the A350 XWB: composite fuselage and wing, Trent XWB engines, 2H/2E hydraulics.', s: ['021'], ac: 1, k: 'airbus a350 xwb 900 trent xwb composite cfrp droop nose winglet wide body aircraft model' },
+  { id: 'r44', t: 'Robinson R44 Raven II', d: 'Piston helicopter with a two-blade semi-rigid rotor: belt drive with clutch and freewheel, governor, hydraulics · hover and ground effect, retreating blade stall, autorotation, vortex ring state and low g.', s: ['021', '082'], n: 21, ac: 1, k: 'helicopter robinson r44 raven piston rotor teetering swashplate autorotation hover tail rotor mast bumping vortex ring' },
 ];
 function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function prog(m) { if (!m.n) return null; try { var r = JSON.parse(localStorage.getItem('ar-lessons:' + m.id) || 'null'); if (!r || !r.done) return null; var d = Object.keys(r.done).filter(function (k) { return r.done[k]; }).length; return d ? Math.min(d, m.n) : null; } catch (e) { return null; } }
