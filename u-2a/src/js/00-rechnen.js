@@ -8,7 +8,7 @@ const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t 
 const mod = (a, n) => ((a % n) + n) % n;
 const G0 = 9.81, KT = 0.5144, FT = 0.3048, NM = 1852;
 const AC = { S: 55.74, b: 24.4, AR: 10.67, e: 0.8, cd0: 0.0107, T0: 48.9, oew: 5450, gMax: 2.5 };          // kg, kN; Leermasse mit Pilot und Kamera
-const TANKS = [1150, 694, 1150, 694, 280];                                                                  // kg: links innen, links aussen, rechts innen, rechts aussen, Sammeltank im Rumpf (Aufteilung angenähert, Summe 3968 kg = 1335 US-Gallonen)
+const TANKS = [1400, 444, 1400, 444, 280];                                                                  // kg: links Haupttank (vorn im Flügel), links Zusatztank (dahinter), rechts Haupttank, rechts Zusatztank, Sammeltank im Rumpf (Aufteilung nach dem Rauminhalt angenähert, Summe 3968 kg = 1335 US-Gallonen)
 const VREF = 160;                                                                                           // kt, Fahrt für ruhige Luft in tiefen Höhen
 function newState() {
   return { e: { n1: 0, n2: 0, egt: 15, ff: 0, thr: 0, run: false, crank: false, light: 0, fail: false }, lev: 0, auto: false, cart: 0, cartOn: false, bat: true, gen: true, volts: 24, hyd: 0,
@@ -20,7 +20,7 @@ function newState() {
 function say(E, k, v) { E.note = { k: k, v: v }; E.noteN++; }
 const fuelSum = E => E.fuel.reduce((a, b) => a + b, 0), massOf = E => AC.oew + fuelSum(E);
 /* Kraftstoff so verteilen, dass die Gesamtmasse stimmt */
-function setMass(E, m) { let f = clamp(m - AC.oew, 0, 3968); const s = Math.min(280, f); E.fuel[4] = s; f -= s; const i = Math.min(1150, f / 2), o = Math.max(0, f / 2 - 1150); E.fuel[0] = E.fuel[2] = i; E.fuel[1] = E.fuel[3] = o; }
+function setMass(E, m) { let f = clamp(m - AC.oew, 0, 3968); const s = Math.min(280, f); E.fuel[4] = s; f -= s; const i = Math.min(TANKS[0], f / 2), o = Math.max(0, f / 2 - TANKS[0]); E.fuel[0] = E.fuel[2] = i; E.fuel[1] = E.fuel[3] = o; }
 
 /* ---------- Atmosphäre: Troposphäre, Stratosphäre (bis 20 km gleich warm, darüber 1 K je km) ---------- */
 const isaT = h => h < 11000 ? 288.15 - 0.0065 * h : h < 20000 ? 216.65 : 216.65 + 0.001 * (h - 20000);

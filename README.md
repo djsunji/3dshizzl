@@ -493,6 +493,10 @@ Lehrmodell, kein offizielles Material von Bombardier, MHI RJ oder GE Aerospace u
 - Kabine und Druckanzug beim Druckverlust, Kamera mit sieben Stellungen, Abdrift durch Seitenwind
 - 22 Lektionen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
 
+### Vorbildtreue
+
+Der Umriss folgt dem Riss «General Configuration» aus dem Flughandbuch und den Fotos in NASA SP-2014-620 («Unlimited Horizons», Peter W. Merlin): Flügel mit 6° Pfeilung der 25-%-Linie und 55,7 m², Einläufe gleich hinter der Haube, Triebwerk auf halber Flügeltiefe, Trennstelle des Hecks kurz hinter dem Flügel, Bremsklappen am Heck, schmales Seitenruder, Höhenleitwerk mit 8,4 m², Spornrad weit hinten, Pogos aussen an der Klappe. Die Haupttanks liegen vorn im Flügel (Nase bis 48 % der Tiefe), die Zusatztanks dahinter (48 bis 65 %). Lackierung: das matte Mitternachtsblau der späten 1950er-Jahre, ohne Hoheitszeichen, wie bei den Flügen der CIA. Der Riss zeigt die U-2C; ihre grösseren Einläufe, der Rückenwulst und der Hitzeschild am Heck fehlen hier, weil die U-2A sie nicht hatte. Angenähert bleiben die Rumpfquerschnitte, das Innere des Triebwerks, die Führung von Seilen und Leitungen und die Aufteilung des Kraftstoffs auf die Tanks.
+
 ### Bauen
 
 Die Quellen liegen in `u-2a/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `05-grundlagen.js`; `07-flugplatz.js` Vorfeld, Piste, Erde von oben; `10-zelle.js`; `12-fluegel.js` biegsamer Flügel; `15-cockpit.js`; `17-fahrwerk.js`; `18-boden.js` Begleitauto und Anlasswagen; `25-triebwerk.js`; `30-systeme.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `55-pfeile.js`; `60-bedienung.js`; `70-start.js`). Der Aufbau folgt der F/A-18C (`fa-18c/`).
