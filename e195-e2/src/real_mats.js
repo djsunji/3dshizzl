@@ -13,3 +13,7 @@ Object.assign(M,{
  wick:mat('#15171a',{roughness:0.8})                                       // static dischargers
 });
 M.paint.roughness=0.24;M.tail.roughness=0.24;M.fair.roughness=0.28;M.nac.roughness=0.24;M.glass.roughness=0.04;M.glass.metalness=0.85;
+// cabin and cockpit: the outer skin shades them completely, so their surfaces get a small share of own light; the cabin lights are in real_details.js
+for(const [k,e] of [['cabinWall',0.15],['bin',0.14],['bulk',0.14],['floor',0.08],['galley',0.12],['seat',0.16],['seat2',0.12],['ckWall',0.3],['panel',0.2]]){M[k].emissive=M[k].color.clone();M[k].emissiveIntensity=e;}
+M.seat.color.copy(col('#3b4658'));M.seat.emissive.copy(col('#3b4658'));M.seat.envMapIntensity=0.15;M.floor.color.copy(col('#474c56'));M.floor.emissive.copy(col('#474c56'));
+M.ckTrim=mat('#565e66',{roughness:0.7,side:T.DoubleSide});M.ckTrim.emissive=col('#565e66');M.ckTrim.emissiveIntensity=0.3;

@@ -58,3 +58,8 @@ rep1("['gear','Landing gear',()=>[P(14,1.3,-8.5),P(20,1.2,-1.5)]],", "['gear','L
 _i = _one("eng:{t:'Engines PW1900G"); _j = s.index("v:'wing'", _i)
 if _j - _i > 4000: raise SystemExit('real.py: view of the engine card not found')
 s = s[:_j] + "v:'eng'" + s[_j + len("v:'wing'"):]
+
+# cockpit lining: cut the window openings a little larger than the glass, so that the stepped edge
+# of the grid lies behind the inner window surrounds (real_details.js) and never inside the glass
+rep1("skip:(i,j)=>{const X=(xsK[i]+xsK[i+1])/2,t=(j+0.5)/NK*TAU;return inCk(X,t);}",
+     "skip:(i,j)=>{const X=(xsK[i]+xsK[i+1])/2,t=(j+0.5)/NK*TAU,tr=t>Math.PI?TAU-t:t;for(const dX of [-0.03,0,0.03])for(const dt of [-0.03,0,0.03]){const H=fpt(X+dX,Math.max(tr+dt,0.001)).y;if(ckwin.some(w=>tr>=w.tmin&&ptIn(X+dX,H,w.hole)))return true;}return false;}")
