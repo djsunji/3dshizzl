@@ -2024,6 +2024,7 @@ let spinAuto = opts.spin !== false;
 return {
   ROOT, root, comps, byId, ENG: typeof ENG !== 'undefined' ? ENG : [], name: "Airbus A350-900", len: typeof LOA !== 'undefined' ? LOA : typeof LEN !== 'undefined' ? LEN : null,
   poseGear: typeof poseGear === 'function' ? poseGear : null,
+  ANIM: typeof ANIM !== 'undefined' ? ANIM : null, setPivot: typeof setPivot === 'function' ? setPivot : null, W: typeof W !== 'undefined' ? W : null, HT: typeof HT !== 'undefined' ? HT : null,
   spin(a) { spinAuto = false; spinSet(a); },
 };
 };
