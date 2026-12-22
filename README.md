@@ -1753,6 +1753,33 @@ node koerper/src/pruefen.js
 
 Lernmodell, nicht für den Flugbetrieb und keine medizinische Beratung. Grenzen für Blutdruck und Gehör nach MED.B.010 und MED.B.080, Lärm am Arbeitsplatz nach Richtlinie 2003/10/EG. G-Grenzen, CO-Verlauf, Sauerstoffsättigung, Druck im Mittelohr und der Durchfluss der Herzkranzgefässe sind vereinfachte Lehrwerte und je nach Person verschieden. Die Lektionen ersetzen den Unterricht einer Flugschule und den Rat eines Fliegerarztes nicht.
 
+## Informationsverarbeitung: Aufmerksamkeit, Gedächtnis, Reaktion (Human Information Processing)
+
+`informationsverarbeitung/` (Seitentitel «Human Information Processing», auf Englisch) zeigt, wie aus einem Reiz eine Handlung wird, für das Fach 040 Human Performance (040.03.01, Dejan, 22.12.2026). Das Modell ergänzt `crm-tem/` (Fehler, Zusammenarbeit, Stress), `muedigkeit/`, `koerper/` und `orientierung/` (Täuschungen im Flug) und wiederholt deren Inhalt nicht. Reiter Lessons · Mind · Attention · Memory · Reaction.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/informationsverarbeitung](https://djsunji.github.io/3dshizzl/informationsverarbeitung/)
+
+- Gläserner Kopf: Reize von Auge, Ohr und Haut laufen durch Sinnesspeicher, Aufmerksamkeit, Wahrnehmung, Arbeitsgedächtnis mit sieben Plätzen, Entscheidung und Antwort. Menge der Reize, Blickrichtung der Aufmerksamkeit und Wiederholen regeln; Langzeitgedächtnis mit Fakten, Ereignissen und Fertigkeiten, auch bei Amnesie
+- Fertigkeit, Regel, Wissen nach Rasmussen und die drei Phasen des Lernens als Weg durch denselben Kopf, mit Übungskurve
+- Sechs Versuche im Cockpit des A321neo, der Lernende ist die Versuchsperson: Reaktionszeit mit 1 bis 8 Tasten (auch unter Zeitdruck, mit wandernden Tasten und als lange Wache), Ziffern merken (einzeln, in Gruppen, mit Unterbruch), Funk mit ähnlichen Rufzeichen, zwei Aufgaben zugleich, Warnungen zählen im Endanflug, Veränderung finden. Eigene Ergebnisse erscheinen in den Lektionen und Kurven
+- Wahrnehmung: Kontext (B oder 13), Kippwürfel, Zeigerfeld, Müller-Lyer; Bedürfnispyramide nach Maslow
+- 22 Lektionen in sechs Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `informationsverarbeitung/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `25-formen.js` weiche Körper; `30-kopf.js` Kopf; `35-formen.js` Wahrnehmung und Pyramide; `40-cockpit.js`; `45-welt.js` Landschaft und zweites Flugzeug; `50-anzeigen.js`; `55-versuche.js`; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Grafiken, Bedienung).
+
+```sh
+node informationsverarbeitung/src/build.js
+node informationsverarbeitung/src/pruefen.js
+```
+
+`build.js` fügt alles zu `informationsverarbeitung/index.html` zusammen, das Flugzeug kommt aus `a321neo/src/a321-auszug.js` mit `{ kabine: true }`, der Rahmen aus `gemeinsam/`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb und kein psychologischer Test. Speicherzeiten, 0,15 s je Verdoppelung der Auswahl, Übungskurve und die Zeiten für Fertigkeit, Regel und Wissen sind Lehrwerte und je nach Person verschieden; die Kurve des Vergessens ist nach Peterson und Peterson (1959) vereinfacht. Gemessene Reaktionszeiten enthalten die Verzögerung von Bildschirm und Eingabe. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
 ## Circling: Platzrunde, Circling und Sichtanflug (Circling & Visual Approach)
 
 `circling/` (Seitentitel «Circling & Visual Approach», auf Englisch) zeigt Platzrunde, Circling und Sichtanflug im Gelände für das Fach 010 Air Law (Dejan, vierte Vorschlagsrunde, 21.12.2026). Ein A321neo fliegt am erfundenen Flugplatz Waldau (1,400 ft, Piste 09/27, 2,600 m, Berge im Süden und Westen) das ILS 27 und landet nach dem Circling auf der 09; eine Cessna 172 fliegt die Platzrunde. Das Modell ergänzt `verfahren/` (Holding, SID, STAR, ILS) und wiederholt dessen Inhalt nicht. Reiter Lessons · Fly · Practice.
