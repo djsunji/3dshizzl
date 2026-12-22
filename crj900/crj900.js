@@ -1156,17 +1156,19 @@ const SD = {
   pt: (x, h, u) => { const q = WL(u), a = q[2]; return [x, q[1] + h * Math.cos(a), q[0] - h * Math.sin(a)]; }
 };
 /* T-Leitwerk: trimmbare Höhenflosse auf der Seitenflosse, leichte negative V-Form; Seitenflosse stark gepfeilt mit kleiner Rückenflosse */
-const HT = { le: s => 32.35 + 0.66 * s, ch: s => 2.65 - 0.365 * s, tc: () => 0.095, cam: 0, pt: (x, h, s) => [x, 3.72 - 0.045 * s + h, s] };     // Spannweite 8,54 m
+/* Höhe über Grund 7,51 m (APM): Höhenflosse 3,92 m über der Rumpfmitte */
+const HTY = 3.92;
+const HT = { le: s => 32.35 + 0.66 * s, ch: s => 2.65 - 0.365 * s, tc: () => 0.095, cam: 0, pt: (x, h, s) => [x, HTY - 0.045 * s + h, s] };     // Spannweite 8,54 m
 const HTIP = 4.27, HPIV = 34.25;           // Drehachse am hinteren Holm
 const VT = {
-  base: 0.75, H: 2.93, leL: h => 28.15 + 1.12 * h, te: h => 33.12 + 0.50 * h,
+  base: 0.75, H: 3.13, leL: h => 28.15 + 1.048 * h, te: h => 33.12 + 0.468 * h,
   le: h => VT.leL(h) - 1.7 * Math.pow(1 - clamp((h - 0.45) / 0.75, 0, 1), 2.0),
   ch: h => VT.te(h) - VT.le(h), tc: h => 0.095 * (VT.te(h) - VT.leL(h)) / VT.ch(h), cam: 0, pt: (x, t, h) => [x, VT.base + h, t]
 };
 
 /* Seitenleitwerk in ATPLReady-Farben: fast schwarzes Dunkelblau, weisser Ring mit AR-Monogramm, auf beiden Seiten lesbar.
    Die Textur liegt eben in (x, y) über Flosse und Ruder; VTL = Mitte des Rings und Kantenlänge der Textur in m */
-const VTL = { xc: 32.15, yc: VT.base + 1.62, span: 1.9 };
+const VTL = { xc: 32.15, yc: VT.base + 1.74, span: 1.9 };
 const VTEX = (function () {
   const N = LOW ? 512 : 1024, cvs = document.createElement('canvas'); cvs.width = cvs.height = N;
   const q = cvs.getContext('2d'); q.fillStyle = LIV.tail; q.fillRect(0, 0, N, N);
@@ -1190,10 +1192,10 @@ const WTEX = (function () {
   const N = LOW ? 512 : 1024, cvs = document.createElement('canvas'); cvs.width = cvs.height = N;
   const x = cvs.getContext('2d'); x.fillStyle = '#b3b9bf'; x.fillRect(0, 0, N, N);
   const U = f => f * N, Vv = (s, up) => (1 - ((up ? 0.5 : 0) + 0.5 * s / 12)) * N;
-  x.strokeStyle = 'rgba(70,80,92,.34)'; x.lineWidth = N / 1024 * 1.4;
+  x.strokeStyle = 'rgba(70,80,92,.13)'; x.lineWidth = N / 1024 * 1.2;
   [true, false].forEach(up => {
     [0.15, 0.62].forEach(f => { x.beginPath(); x.moveTo(U(f), Vv(0, up)); x.lineTo(U(f), Vv(11.6, up)); x.stroke(); });
-    for (let s = SB; s < 11.5; s += 0.5) { x.beginPath(); x.moveTo(U(0.13), Vv(s, up)); x.lineTo(U(0.64), Vv(s, up)); x.stroke(); }
+    for (let s = SB; s < 11.5; s += 1.0) { x.beginPath(); x.moveTo(U(0.13), Vv(s, up)); x.lineTo(U(0.64), Vv(s, up)); x.stroke(); }
   });
   x.strokeStyle = 'rgba(60,70,82,.5)'; x.fillStyle = 'rgba(140,148,156,.5)';
   for (let s = SB + 0.3; s < 10.0; s += 0.5) { x.beginPath(); x.ellipse(U(0.38), Vv(s, false), N * 0.035, N * 0.006, 0, 0, TAU); x.fill(); x.stroke(); }
@@ -1210,12 +1212,12 @@ c = comp({
 });
 /* Verkleidung einer Klappenschiene: vorderer Teil fest am Flügel, hinterer Teil fährt mit der Klappe */
 function canoe(s, part) {
-  const xa = W.le(s) + 0.50 * W.ch(s), xb = W.te(s) + 0.62, xs = W.le(s) + (fFlap(s) + 0.03) * W.ch(s), secs = [];
+  const xa = W.le(s) + 0.56 * W.ch(s), xb = W.te(s) + 0.42, xs = W.le(s) + (fFlap(s) + 0.03) * W.ch(s), secs = [];
   const us = part === 0 ? range(0, (xs - xa) / (xb - xa), 10) : range((xs - xa) / (xb - xa), 1, 12);
   us.forEach(u => {
     const xx = lerp(xa, xb, u), f = Math.min(1, (xx - W.le(s)) / W.ch(s)), sh = Math.pow(Math.sin(PI * Math.pow(clamp(u, 0.001, 0.999), 0.75)), 0.7);
     const yl = foilPt(W, s, f, -1)[1] + (xx > W.te(s) ? -0.02 * (xx - W.te(s)) : 0);
-    secs.push({ x: xx, y1: yl + 0.05 * clamp((1 - f) / 0.25, 0, 1), y0: yl - 0.27 * sh - 0.02, w: 0.025 + 0.105 * sh, z: s });
+    secs.push({ x: xx, y1: yl + 0.05 * clamp((1 - f) / 0.25, 0, 1), y0: yl - 0.175 * sh - 0.015, w: 0.02 + 0.072 * sh, z: s });
   });
   return loft(secs, 2.3, 14);
 }
@@ -1237,7 +1239,7 @@ c = comp({
   facts: [['Span with winglets', '24.85 m (earlier aircraft 23.24 m)'], ['Benefit', 'less induced drag'], ['Navigation light', 'red left, green right'], ['Static dischargers', 'on the trailing edge']], parts: ['Winglet', 'Navigation light', 'Static dischargers']
 });
 c.add(both(foilGeo(SD, range(0, 1, 26), 0, 1, { nF: 14 })), c.m(0xffffff, paint({ rough: 0.4 })), null, 'Winglet');
-SIDES.forEach(side => c.add(sph(0.045, W.le(TIP) + 0.10, W.yr(TIP) + 0.01, (TIP + 0.03) * side, 1.8, 0.7, 1, 12, 8), c.m(side > 0 ? 0xff3b30 : 0x38e070, { glow: side > 0 ? 0xff2a20 : 0x20d060, gi: 0.9, metal: 0, rough: 0.2 }), null, side > 0 ? 'Red navigation light' : 'Green navigation light', { cast: false }));
+SIDES.forEach(side => c.add(sph(0.026, W.le(TIP) + 0.16, W.yr(TIP) + 0.012, (TIP + 0.035) * side, 3.2, 0.75, 0.8, 14, 8), c.m(side > 0 ? 0xff3b30 : 0x38e070, { glow: side > 0 ? 0xff2a20 : 0x20d060, gi: 0.9, metal: 0, rough: 0.2 }), null, side > 0 ? 'Red navigation light' : 'Green navigation light', { cast: false }));
 c.add(both(merge([].concat([10.2, 10.7, 11.2].map(s => { const p = fv(W, s, 1, 0); return rod(p, p.clone().add(V(0.13, 0, 0)), 0.004, 5); }), [0.55, 0.85].map(u => { const p = foilPt(SD, u, 1, 0), q = V(p[0], p[1], p[2]); return rod(q, q.clone().add(V(0.13, 0, 0)), 0.004, 5); })))), c.m(0x2a2e33, { metal: 0.3, rough: 0.6 }), null, 'Static dischargers', { cast: false });
 
 c = comp({
@@ -1335,12 +1337,13 @@ c = comp({
   facts: [['Span', '8.54 m'], ['Area', '15.91 m²'], ['Trim range', '+2° to −13°'], ['Drive', 'jackscrew, two electric motors'], ['Design', 'T-tail'], ['Protection', 'stick shaker and stick pusher']],
   parts: ['Stabilizer', 'Trim jackscrew', 'Hinge at the rear spar', 'Bullet fairing']
 });
-const THS = pivot(c.g, V(HPIV, 3.72, -1), V(HPIV, 3.72, 1), 1); ANIM.ths.push(THS);
+const THS = pivot(c.g, V(HPIV, HTY, -1), V(HPIV, HTY, 1), 1); ANIM.ths.push(THS);
 (function () {
   const L = [[0, 0.16, 1], [0.16, 3.62, 0.72], [3.62, HTIP, 1]].map(r => foilGeo(HT, stepsBy(r[0], r[1], 0.6), 0, r[2], { nF: 12 }));
   c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Stabilizer');
+  c.add(both(foilGeo(HT, stepsBy(0.20, HTIP - 0.05, 0.6), 0, 0.075, { nF: 8, sc: 1.012, caps: false })), c.m(0xd3d8dc, { metal: 0.9, rough: 0.3, side: T.FrontSide }), THS.inner, 'Leading edge, bare metal', { cast: false });
   /* Trimmspindel vorn in der Flosse */
-  c.add(merge([rod([33.0, 2.75, 0], [32.92, 3.70, 0], 0.03, 12), rbox(0.26, 0.24, 0.16, 0.03, 33.01, 2.70, 0)]), c.m(0xc3c9cf, { metal: 0.8, rough: 0.3 }), null, 'Trim jackscrew with electric motors', { cast: false });
+  c.add(merge([rod([33.0, 2.95, 0], [32.92, HTY - 0.02, 0], 0.03, 12), rbox(0.26, 0.24, 0.16, 0.03, 33.01, 2.90, 0)]), c.m(0xc3c9cf, { metal: 0.8, rough: 0.3 }), null, 'Trim jackscrew with electric motors', { cast: false });
 })();
 c = comp({
   id: 'hoehenruder', name: 'Elevators', cat: 'Flight controls', ata: '27-30', color: 0x9ccf6a, cast: true, recv: true, anchor: [35.6, 3.75, 2.2],
@@ -1349,22 +1352,22 @@ c = comp({
 });
 (function () {
   const g = foilGeo(HT, stepsBy(0.18, 3.60, 0.5), 0.71, 1, { sc: 0.96, nF: 8, nose: 0.012 }), m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
-  const T2 = pivot(c.g, V(HPIV, 3.72, -1), V(HPIV, 3.72, 1), 1); ANIM.ths.push(T2);
+  const T2 = pivot(c.g, V(HPIV, HTY, -1), V(HPIV, HTY, 1), 1); ANIM.ths.push(T2);
   SIDES.forEach(side => { const p = pivot(T2.inner, sideV(fv(HT, 0.18, 0.72, 0), side), sideV(fv(HT, 3.60, 0.72, 0), side), side); c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Left elevator' : 'Right elevator'); ANIM.elev.push(p); });
 })();
 c = comp({
   id: 'seitenleitwerk', name: 'Vertical tail', short: 'Fin', cat: 'Structure', ata: '55-30', color: NAVYH, cast: true, recv: true, anchor: [30.6, 2.4, 0.2],
   text: 'The fin is short and strong: it carries the whole horizontal tail, so bending and torsion are much higher than on a conventional tail. In return the stabiliser on top acts like an end plate and makes the fin more effective, so it can be smaller. With the engines close to the centreline, the yawing moment after an engine failure is small. The aft equipment bay lies below it, with a ram air inlet at the root for the heat exchangers.',
-  facts: [['Height above ground', '7.35 m'], ['Area', '11.09 m²'], ['Load', 'carries the horizontal tail'], ['End-plate effect', 'the stabiliser raises the lift of the fin']], parts: ['Fin', 'Leading edge', 'Dorsal fin with ram air inlet', 'Bullet fairing']
+  facts: [['Height above ground', '7.51 m'], ['Area', '11.09 m²'], ['Load', 'carries the horizontal tail'], ['End-plate effect', 'the stabiliser raises the lift of the fin']], parts: ['Fin', 'Leading edge', 'Dorsal fin with ram air inlet', 'Bullet fairing']
 });
 /* Flossenwurzel und Rückenflosse enden knapp unter der Rumpfhaut */
 const vtClip = g => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), yl = yOfZ(clamp(x, 0.2, FLEN - 0.05), Math.abs(p.getZ(i)), true) - 0.05; if (y < yl) p.setY(i, yl); } g.computeVertexNormals(); return g; };
 (function () {
   const mV = c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 }));
-  c.add(vtClip(merge([[0, 0.34, 1], [0.34, 2.60, 0.72], [2.60, VT.H, 1]].map(r => foilGeo(VT, stepsBy(r[0], r[1], 0.2), 0, r[2], { nF: 16, inv: true, uv: vtUV })))), mV, null, 'Fin');
+  c.add(vtClip(merge([[0, 0.34, 1], [0.34, 2.80, 0.72], [2.80, VT.H, 1]].map(r => foilGeo(VT, stepsBy(r[0], r[1], 0.2), 0, r[2], { nF: 16, inv: true, uv: vtUV })))), mV, null, 'Fin');
   /* Haube am Kreuzungspunkt von Seiten- und Höhenflosse */
   const B = [], P = [[31.05, 0.012], [31.2, 0.07], [31.45, 0.125], [31.9, 0.185], [32.6, 0.225], [33.6, 0.235], [34.4, 0.20], [35.0, 0.13], [35.45, 0.05], [35.6, 0.01]];
-  P.forEach(q => B.push({ x: q[0], y0: 3.70 - q[1] * 1.25, y1: 3.70 + q[1] * 1.35, w: q[1] }));
+  P.forEach(q => B.push({ x: q[0], y0: HTY - 0.02 - q[1] * 1.25, y1: HTY - 0.02 + q[1] * 1.35, w: q[1] }));
   c.add(loft(B, 2, 24), c.m(NIGHT, paint({ rough: 0.4 })), null, 'Bullet fairing');
   /* Staulufteinlass an der Wurzel der Rückenflosse */
   c.add(rbox(0.26, 0.10, 0.17, 0.04, 27.62, FT(27.62) + 0.045, 0), c.m(0x13235c, paint({ rough: 0.35 })), null, 'Ram air inlet');
@@ -1376,19 +1379,35 @@ c = comp({
   facts: [['Deflection', '±33° at low speed, down to ±4° at high speed'], ['Drive', '3 PCUs (systems 1, 2 and 3)'], ['Yaw damper', '2 channels against Dutch roll'], ['Jam', 'breakout mechanism in the pedals']], parts: ['Rudder surface', 'Three power control units', 'Rudder limiter', 'Yaw dampers']
 });
 (function () {
-  const g = foilGeo(VT, stepsBy(0.36, 2.58, 0.2), 0.71, 1, { sc: 0.96, nF: 9, nose: 0.012, inv: true, uv: vtUV });
-  const p = pivot(c.g, fv(VT, 0.36, 0.72, 0), fv(VT, 2.58, 0.72, 0), 1);
+  const g = foilGeo(VT, stepsBy(0.36, 2.78, 0.2), 0.71, 1, { sc: 0.96, nF: 9, nose: 0.012, inv: true, uv: vtUV });
+  const p = pivot(c.g, fv(VT, 0.36, 0.72, 0), fv(VT, 2.78, 0.72, 0), 1);
   c.add(g, c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 })), p.inner); ANIM.rud.push(p);
 })();
 /* ====================== FAHRWERK ====================== */
 /* Reifen als Drehkörper (Achse z, Mitte im Ursprung): R Aussenradius, Wd Breite, rr Felgenradius */
 function tyreGeo(R, Wd, rr) {
-  const h = Wd / 2, P = [[rr, -h * 0.86], [rr + (R - rr) * 0.25, -h * 0.99], [rr + (R - rr) * 0.55, -h], [R * 0.955, -h * 0.9], [R * 0.99, -h * 0.66], [R, -h * 0.42], [R, h * 0.42], [R * 0.99, h * 0.66], [R * 0.955, h * 0.9], [rr + (R - rr) * 0.55, h], [rr + (R - rr) * 0.25, h * 0.99], [rr, h * 0.86]];
-  return lathe(P, 40, 'z');
+  /* Querschnitt: Wulst an der Felge, gewölbte Flanke, Schulter und eine leicht ballige Lauffläche mit vier Längsrillen */
+  const h = Wd / 2, d = R - rr, P = [], flank = [[0, 0.78], [0.10, 0.93], [0.30, 1.0], [0.55, 0.985], [0.78, 0.90], [0.92, 0.74]];
+  const crown = z => R * (1 - 0.014 * Math.pow(z / (0.58 * h), 2)), gw = 0.032 * h, gd = 0.013 * R;
+  flank.forEach(q => P.push([rr + q[0] * d, -q[1] * h]));
+  P.push([crown(-0.58 * h), -0.58 * h]);
+  [-0.36, -0.12, 0.12, 0.36].forEach(k => { const z = k * h; P.push([crown(z - gw), z - gw], [crown(z) - gd, z - gw * 0.55], [crown(z) - gd, z + gw * 0.55], [crown(z + gw), z + gw]); });
+  P.push([crown(0.58 * h), 0.58 * h]);
+  flank.slice().reverse().forEach(q => P.push([rr + q[0] * d, q[1] * h]));
+  return lathe(P, 56, 'z');
 }
-function wheelGeo(R, Wd, rr) {   // Felge mit Nabe, Aussenseite +z
+function wheelGeo(R, Wd, rr) {   // Felge mit Felgenhorn, Tiefbett, Radscheibe und Nabenkappe, Aussenseite +z
   const h = Wd / 2;
-  return lathe([[0.001, h * 0.55], [rr * 0.35, h * 0.55], [rr * 0.42, h * 0.75], [rr * 0.8, h * 0.62], [rr * 0.93, h * 0.86], [rr * 1.04, h * 0.95], [rr * 1.04, h * 0.84], [rr, h * 0.8], [rr, -h * 0.8], [rr * 1.04, -h * 0.84], [rr * 1.04, -h * 0.95], [rr * 0.9, -h * 0.9], [rr * 0.5, -h * 0.4], [0.001, -h * 0.4]], 32, 'z');
+  return lathe([[0.001, h * 0.80], [rr * 0.16, h * 0.79], [rr * 0.27, h * 0.70], [rr * 0.30, h * 0.52], [rr * 0.44, h * 0.46], [rr * 0.80, h * 0.46], [rr * 0.86, h * 0.56], [rr * 0.93, h * 0.60], [rr * 0.97, h * 0.84], [rr * 1.05, h * 0.90], [rr * 1.06, h * 0.80], [rr, h * 0.74],
+    [rr, -h * 0.74], [rr * 1.06, -h * 0.80], [rr * 1.05, -h * 0.90], [rr * 0.95, -h * 0.84], [rr * 0.90, -h * 0.5], [rr * 0.5, -h * 0.4], [0.001, -h * 0.4]], 40, 'z');
+}
+/* Zubehör der Felge: Zuganker am Rand, Erleichterungsbohrungen (dunkel) in der Radscheibe, Ventil. o = Aussenseite (+1/-1) */
+function wheelBits(rr, Wd, x, y, z, o, nB, nH) {
+  const h = Wd / 2, bolts = [], holes = [];
+  for (let i = 0; i < nB; i++) { const a = i / nB * TAU; bolts.push(cyl(rr * 0.035, rr * 0.035, 0.012, 'z', x + rr * 0.895 * Math.cos(a), y + rr * 0.895 * Math.sin(a), z + o * (h * 0.585 + 0.004), 6)); }
+  for (let i = 0; i < nH; i++) { const a = (i + 0.5) / nH * TAU; holes.push(cyl(rr * 0.115, rr * 0.115, 0.004, 'z', x + rr * 0.62 * Math.cos(a), y + rr * 0.62 * Math.sin(a), z + o * (h * 0.46 + 0.0025), 14)); }
+  bolts.push(rod([x + rr * 0.97, y, z + o * h * 0.80], [x + rr * 0.93, y, z + o * (h * 0.80 + 0.035)], 0.005, 5));
+  return { bolts, holes };
 }
 /* Stab-Gitter, das zur Laufzeit zwischen zwei Punkten ausgerichtet wird */
 const _yA = V(0, 1, 0), _dA = V();
@@ -1410,30 +1429,40 @@ c = comp({
   parts: ['Shock strut', 'Piston tube', 'Torque link', 'Side brace', 'Actuators', 'Wheels and brakes', 'Leg door', 'Gear bay']
 });
 (function () {
-  const mS = c.m(0xd2d6da, { metal: 0.45, rough: 0.38 }), mC = c.m(0xeef2f5, { metal: 1, rough: 0.1 }), mT = c.m(0x1b1d20, { metal: 0, rough: 0.88 }), mW = c.m(0xb9bec4, { metal: 0.75, rough: 0.32 }), mB = c.m(0x34373b, { metal: 0.6, rough: 0.55 }), mH = c.m(0x2a2d31, { metal: 0.3, rough: 0.5 });
+  const mS = c.m(0xd2d6da, { metal: 0.45, rough: 0.38 }), mC = c.m(0xeef2f5, { metal: 1, rough: 0.1 }), mT = c.m(0x2d2f32, { metal: 0, rough: 0.9, env: 0.45 }), mW = c.m(0xc9ced3, { metal: 0.55, rough: 0.42 }), mB = c.m(0x2c2e31, { metal: 0.55, rough: 0.6 }), mH = c.m(0x2a2d31, { metal: 0.3, rough: 0.5 });
   const P = GEAR.MP, A = GEAR.MA, d = A.clone().sub(P), L = d.length(); d.normalize();
   const at = k => P.clone().addScaledVector(d, k);
   const S = [], C = [], H = [];
-  S.push(rod(at(-0.10), at(0.60), 0.095, 18), sph(0.1, at(0.60).x, at(0.60).y, at(0.60).z, 1, 0.5, 1));                 // Hauptzylinder
-  S.push(cyl(0.08, 0.08, 0.72, 'x', P.x, P.y, P.z, 14), box(0.26, 0.2, 0.22, P.x, P.y - 0.02, P.z));                     // Lagerachse vorn/hinten
-  C.push(rod(at(0.54), at(L - 0.05), 0.064, 16));                                                                        // Kolbenrohr
-  S.push(rod(V(A.x, A.y, A.z - 0.20), V(A.x, A.y, A.z + 0.20), 0.05, 12), box(0.2, 0.16, 0.2, A.x, A.y + 0.05, A.z));    // Achse und Achskopf
-  const t1 = at(0.52).add(V(-0.15, 0, 0)), t2 = at(L - 0.14).add(V(-0.15, 0, 0)), tk = t1.clone().lerp(t2, 0.5).add(V(-0.17, 0, 0));
-  S.push(rod(at(0.52), t1, 0.028, 6), rod(t1, tk, 0.032, 6), rod(tk, t2, 0.032, 6), rod(t2, at(L - 0.14), 0.028, 6));       // Drehmomentschere
-  /* Strebe nach hinten zur Lagerachse und Bremsleitungen */
-  S.push(rod(at(0.42), V(P.x + 0.34, P.y + 0.03, P.z), 0.04, 10), rod(at(0.42), V(P.x - 0.34, P.y + 0.03, P.z), 0.036, 10));
-  [-1, 1].forEach(k => H.push(tube([at(0.06).add(V(0.11, 0, 0)), at(0.5).add(V(0.13, 0, 0.02 * k)), at(L - 0.2).add(V(0.11, 0, 0.05 * k)), V(A.x + 0.05, A.y + 0.08, A.z + 0.16 * k)], 0.009, { rs: 5 })));
+  /* Federbein: Kopf mit Lagerachse, Zylinder mit Bund und Stopfbuchse, verchromtes Kolbenrohr, Achsträger */
+  S.push(rod(at(-0.11), at(0.14), 0.112, 20), rod(at(0.10), at(0.60), 0.092, 20), rod(at(0.565), at(0.635), 0.104, 20), rod(at(0.30), at(0.335), 0.100, 20));
+  S.push(cyl(0.07, 0.07, 0.74, 'x', P.x, P.y, P.z, 16)); [-0.35, 0.35].forEach(dx => S.push(cyl(0.092, 0.092, 0.07, 'x', P.x + dx, P.y, P.z, 16)));
+  C.push(rod(at(0.60), at(L - 0.10), 0.062, 18));
+  S.push(rod(at(L - 0.17), at(L + 0.035), 0.086, 18), rod(V(A.x, A.y, A.z - 0.125), V(A.x, A.y, A.z + 0.125), 0.078, 18), rod(V(A.x, A.y, A.z - 0.43), V(A.x, A.y, A.z + 0.43), 0.042, 14));
+  /* Drehmomentschere vorn: zwei Gabelarme mit Bolzen an Zylinder, Knie und Achsträger */
+  const t1 = at(0.50).add(V(-0.125, 0, 0)), t2 = at(L - 0.13).add(V(-0.125, 0, 0)), tk = t1.clone().lerp(t2, 0.5).add(V(-0.21, 0, 0));
+  S.push(rod(at(0.50), t1, 0.03, 8), rod(at(L - 0.13), t2, 0.03, 8));
+  [-0.05, 0.05].forEach(dz => { const o = V(0, 0, dz); S.push(rod(t1.clone().add(o), tk.clone().add(o), 0.019, 6, 0.014), rod(t2.clone().add(o), tk.clone().add(o), 0.019, 6, 0.014)); });
+  [t1, t2, tk].forEach(q => S.push(rod(q.clone().add(V(0, 0, -0.075)), q.clone().add(V(0, 0, 0.075)), 0.017, 8)));
+  /* Streben zur Lagerachse, Verriegelungsöse, Bremsleitungen */
+  S.push(rod(at(0.42), V(P.x + 0.34, P.y + 0.03, P.z), 0.036, 10), rod(at(0.42), V(P.x - 0.34, P.y + 0.03, P.z), 0.032, 10));
+  S.push(rod(at(0.22).add(V(0.10, 0, -0.05)), at(0.22).add(V(0.10, 0, 0.05)), 0.03, 10), rod(at(0.22), at(0.22).add(V(0.10, 0, 0)), 0.035, 8));
+  [-1, 1].forEach(k => H.push(tube([at(0.06).add(V(0.12, 0, 0)), at(0.5).add(V(0.125, 0, 0.02 * k)), at(L - 0.2).add(V(0.105, 0, 0.05 * k)), V(A.x + 0.07, A.y + 0.10, A.z + 0.13 * k), V(A.x + 0.10, A.y + 0.04, A.z + 0.175 * k)], 0.008, { rs: 5 })));
   const T1 = [], W1 = [], B1 = [];
   [-0.27, 0.27].forEach(dz => {
     const z = A.z + dz, o = dz > 0 ? 1 : -1;
-    const t = tyreGeo(0.457, 0.29, 0.235); t.translate(A.x, A.y, z); T1.push(t);
-    const w = wheelGeo(0.457, 0.29, 0.235); if (o < 0) w.scale(1, 1, -1); w.translate(A.x, A.y, z); W1.push(w);
-    for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; W1.push(cyl(0.011, 0.011, 0.03, 'z', A.x + 0.16 * Math.cos(a), A.y + 0.16 * Math.sin(a), z + o * 0.09, 6)); }
-    B1.push(cyl(0.2, 0.2, 0.15, 'z', A.x, A.y, z - o * 0.06, 24));
+    const t = tyreGeo(0.457, 0.30, 0.235); t.translate(A.x, A.y, z); T1.push(t);
+    const w = wheelGeo(0.457, 0.30, 0.235); if (o < 0) w.scale(1, 1, -1); w.translate(A.x, A.y, z); W1.push(w);
+    const wb = wheelBits(0.235, 0.30, A.x, A.y, z, o, 12, 9); W1.push(...wb.bolts); B1.push(...wb.holes);
+    /* Bremse auf der Innenseite des Rads: Scheibenpaket im Rad, Trägerplatte mit sechs Kolbengehäusen, Momentenstütze */
+    B1.push(cyl(0.205, 0.205, 0.13, 'z', A.x, A.y, z - o * 0.075, 28), cyl(0.165, 0.165, 0.03, 'z', A.x, A.y, z - o * 0.15, 24));
+    for (let i = 0; i < 6; i++) { const q = (i + 0.5) / 6 * TAU; B1.push(cyl(0.03, 0.03, 0.05, 'z', A.x + 0.125 * Math.cos(q), A.y + 0.125 * Math.sin(q), z - o * 0.165, 10)); }
+    S.push(rod(V(A.x + 0.13, A.y + 0.05, z - o * 0.16), at(L - 0.20).add(V(0.07, 0, 0)), 0.014, 6));
   });
   /* Beinklappe: deckt im eingefahrenen Zustand den Schlitz in Flügel und Verkleidung */
-  const nrm = V(0, d.z, -d.y), LD = gridGeo([-0.16, 0.16], range(0.02, 0.76, 6), (w, k) => { const q = P.clone().addScaledVector(d, k).addScaledVector(nrm, 0.12); return [q.x + w * (1 - 0.1 * k), q.y, q.z]; });
-  const mD = c.m(0xe3e6e9, paint({ side: T.DoubleSide, rough: 0.45 }));
+  const nrm = V(0, d.z, -d.y), LD = gridGeo(range(-0.125, 0.125, 6), range(0.02, 0.66, 8), (w, k) => { const q = P.clone().addScaledVector(d, k).addScaledVector(nrm, 0.135 - 1.4 * w * w); return [q.x + w * (1 - 0.3 * k), q.y, q.z]; });
+  /* zwei Halter verbinden die Klappe mit dem Bein */
+  [0.18, 0.55].forEach(k => S.push(rod(at(k), at(k).addScaledVector(nrm, 0.13), 0.016, 6)));
+  const mD = c.m(0xb3b9bf, paint({ side: T.DoubleSide, rough: 0.46 }));
   SIDES.forEach(side => {
     const pv = pivot(c.g, sideV(P, side), sideV(P, side).add(V(1, 0, 0)), side), nm = side > 0 ? ' left' : ' right';
     const add = (list, m, sub) => c.add(sideGeo(merge(list), side), m, pv.inner, sub + nm);
@@ -1460,22 +1489,25 @@ c = comp({
   parts: ['Shock strut', 'Steering', 'Drag strut', 'Wheels', 'Taxi lights', 'Forward doors', 'Aft doors', 'Gear bay']
 });
 (function () {
-  const mS = c.m(0xd2d6da, { metal: 0.45, rough: 0.38 }), mC = c.m(0xeef2f5, { metal: 1, rough: 0.1 }), mT = c.m(0x1b1d20, { metal: 0, rough: 0.88 }), mW = c.m(0xb9bec4, { metal: 0.75, rough: 0.32 });
+  const mS = c.m(0xd2d6da, { metal: 0.45, rough: 0.38 }), mC = c.m(0xeef2f5, { metal: 1, rough: 0.1 }), mT = c.m(0x2d2f32, { metal: 0, rough: 0.9, env: 0.45 }), mW = c.m(0xc9ced3, { metal: 0.55, rough: 0.42 }), mH = c.m(0x2c2e31, { metal: 0.55, rough: 0.6 });
   const P = GEAR.NP, A = GEAR.NA, d = A.clone().sub(P), L = d.length(); d.normalize();
   const at = k => P.clone().addScaledVector(d, k);
   const pv = pivot(c.g, P, P.clone().add(V(0, 0, 1)), 1); ANIM.gearN = pv;
-  const S = [rod(at(-0.08), at(0.62), 0.07, 16), cyl(0.05, 0.05, 0.5, 'z', P.x, P.y, P.z, 12), box(0.18, 0.18, 0.22, P.x, P.y, 0)];
+  const S = [rod(at(-0.09), at(0.12), 0.085, 18), rod(at(0.08), at(0.62), 0.068, 18), rod(at(0.59), at(0.645), 0.078, 18), cyl(0.05, 0.05, 0.5, 'z', P.x, P.y, P.z, 12)];
+  SIDES.forEach(s => S.push(cyl(0.068, 0.068, 0.05, 'z', P.x, P.y, 0.235 * s, 14)));
   S.push(rod(at(0.40).add(V(0, 0, -0.08)), at(0.40).add(V(0, 0, 0.08)), 0.085, 18));                                      // Lenkmanschette
   SIDES.forEach(s => S.push(rod(at(0.32).add(V(0.05, 0, 0.1 * s)), at(0.44).add(V(-0.2, 0, 0.12 * s)), 0.026, 8)));          // Lenkzylinder
-  S.push(rod(V(A.x, A.y, -0.11), V(A.x, A.y, 0.11), 0.035, 10), box(0.14, 0.13, 0.12, A.x, A.y + 0.05, 0));
-  const t1 = at(0.62).add(V(0.10, 0, 0)), t2 = at(L - 0.10).add(V(0.10, 0, 0)), tk = t1.clone().lerp(t2, 0.5).add(V(0.13, 0, 0));
-  S.push(rod(at(0.62), t1, 0.018, 6), rod(t1, tk, 0.02, 6), rod(tk, t2, 0.02, 6), rod(t2, at(L - 0.10), 0.018, 6));
+  S.push(rod(V(A.x, A.y, -0.25), V(A.x, A.y, 0.25), 0.03, 12), rod(V(A.x, A.y, -0.07), V(A.x, A.y, 0.07), 0.052, 14), rod(at(L - 0.13), at(L + 0.02), 0.058, 14));
+  const t1 = at(0.62).add(V(0.095, 0, 0)), t2 = at(L - 0.10).add(V(0.095, 0, 0)), tk = t1.clone().lerp(t2, 0.5).add(V(0.15, 0, 0));
+  S.push(rod(at(0.62), t1, 0.02, 6), rod(at(L - 0.10), t2, 0.02, 6));
+  [-0.035, 0.035].forEach(dz => { const o = V(0, 0, dz); S.push(rod(t1.clone().add(o), tk.clone().add(o), 0.013, 6, 0.010), rod(t2.clone().add(o), tk.clone().add(o), 0.013, 6, 0.010)); });
+  [t1, t2, tk].forEach(q => S.push(rod(q.clone().add(V(0, 0, -0.052)), q.clone().add(V(0, 0, 0.052)), 0.012, 8)));
   const lp = at(0.56).add(V(-0.13, 0, 0)); S.push(box(0.05, 0.05, 0.28, lp.x + 0.03, lp.y, 0));
   c.add(merge(S), mS, pv.inner, 'Shock strut, steering and axle');
   c.add(rod(at(0.60), at(L - 0.05), 0.05, 14), mC, pv.inner, 'Piston tube');
-  const T1 = [], W1 = [];
-  [-0.16, 0.16].forEach(dz => { const t = tyreGeo(0.26, 0.165, 0.127); t.translate(A.x, A.y, dz); T1.push(t); const w = wheelGeo(0.26, 0.165, 0.127); if (dz < 0) w.scale(1, 1, -1); w.translate(A.x, A.y, dz); W1.push(w); });
-  c.add(merge(T1), mT, pv.inner, 'Tyres H20.5 × 6.75-10'); c.add(merge(W1), mW, pv.inner, 'Rims');
+  const T1 = [], W1 = [], H1 = [];
+  [-0.16, 0.16].forEach(dz => { const o = dz > 0 ? 1 : -1, t = tyreGeo(0.26, 0.17, 0.127); t.translate(A.x, A.y, dz); T1.push(t); const w = wheelGeo(0.26, 0.17, 0.127); if (o < 0) w.scale(1, 1, -1); w.translate(A.x, A.y, dz); W1.push(w); const wb = wheelBits(0.127, 0.17, A.x, A.y, dz, o, 8, 6); W1.push(...wb.bolts); H1.push(...wb.holes); });
+  c.add(merge(T1), mT, pv.inner, 'Tyres H20.5 × 6.75-10'); c.add(merge(W1), mW, pv.inner, 'Rims'); c.add(merge(H1), mH, pv.inner, 'Rims', { cast: false });
   const LT = []; [-0.1, 0.1].forEach(z => LT.push(cyl(0.05, 0.04, 0.09, 'x', lp.x - 0.04, lp.y, z, 14)));
   c.add(merge(LT), c.m(0xf3f0e2, { metal: 0.3, rough: 0.2, glow: 0x6a6658, gi: 0.4 }), pv.inner, 'Taxi lights');
   /* Knickstrebe: oben vorn im Schacht, unten am Bein */
@@ -1521,12 +1553,13 @@ function poseGear(g) {
    Ringbrennkammer, 2-stufige Hochdruck- und 4-stufige Niederdruckturbine, getrennte Düsen,
    Schubumkehrer mit verschiebbarer Haube und Umlenkgittern (Cascades) nur im Fan-Strom. */
 const XE = 25.35, YE = 0.70, ZE = 2.40;
-const EN = { R: 0.76, L: 3.85, FN: 2.52, RV: 1.62 };        // grösster Radius, Gesamtlänge, Ende der Fan-Düse, Beginn der Schiebehaube
+const EN = { R: 0.76, L: 3.52, FN: 2.52, RV: 1.62 };        // grösster Radius, Gesamtlänge, Ende der Fan-Düse, Beginn der Schiebehaube
 /* Gondelprofil aussen und Fan-Kanal innen (Radius über x), Kernverkleidung und Düsenkegel */
 const enOut = pchip([[0, 0.565], [0.04, 0.615], [0.15, 0.67], [0.45, 0.735], [0.9, 0.76], [1.5, 0.755], [2.0, 0.705], [2.52, 0.615]]);
 const enIn = pchip([[0, 0.565], [0.05, 0.530], [0.25, 0.520], [0.55, 0.570], [0.8, 0.592], [1.3, 0.598], [1.8, 0.63], [2.2, 0.622], [2.52, 0.598]]);
 const enCore = pchip([[1.0, 0.315], [1.3, 0.37], [1.8, 0.44], [2.3, 0.445], [2.75, 0.385], [3.2, 0.315]]);
-const enPlug = pchip([[2.72, 0.20], [3.0, 0.215], [3.4, 0.14], [3.7, 0.055], [3.85, 0.012]]);
+/* kurzer, stumpfer Düsenkegel */
+const enPlug = pchip([[2.72, 0.20], [2.95, 0.205], [3.18, 0.165], [3.36, 0.105], [3.47, 0.055], [3.52, 0.02]]);
 function buildCF34(no) {
   const root = new T.Group(), comps = [], byId = {}, SPIN = [];
   const mk = (id, name, spool, inner) => { const c = { id, name, spool: spool || 0, g: new T.Group(), stat: new T.Group(), rot: new T.Group(), inner: !!inner }; c.g.add(c.stat, c.rot); root.add(c.g); comps.push(c); byId[id] = c; return c; };
@@ -1600,7 +1633,7 @@ function buildCF34(no) {
   add(shafts, cyl(0.04, 0.04, 1.95, 'x', 1.75, 0, 0, 14), mat(0x4c8fd9, { metal: 0.7, rough: 0.3 }));
   add(shafts, cyl(0.085, 0.085, 1.15, 'x', 1.78, 0, 0, 16, true), mat(0xe27b3b, { metal: 0.7, rough: 0.3, side: T.DoubleSide }));
   const mixer = mk('mixer', 'Core nozzle and exhaust cone', 0, false);
-  add(mixer, shell(enPlug, 2.74, 3.85, 20), mat(0x7c746a, { metal: 0.85, rough: 0.45 }));
+  add(mixer, merge([shell(enPlug, 2.74, 3.52, 20), sph(0.02, 3.52, 0, 0, 0.5, 1, 1, 12, 8)]), mat(0x7c746a, { metal: 0.85, rough: 0.45 }));
   add(mixer, shell(x => enCore(x) - 0.018, 2.75, 3.2, 8), mat(0x4e4740, { metal: 0.8, rough: 0.5, side: T.DoubleSide }));
   /* Anbaugeräte unten am Kerntriebwerk */
   const agb = mk('agb', 'Accessories: gearbox, integrated drive generator, hydraulic pump, fuel unit, starter, oil tank', 0, true);
@@ -2306,7 +2339,9 @@ const LIGHTS = [];
   const glowTex = new T.CanvasTexture(cvs);
   const add = (p, col, kind, size, nm) => {
     const m = c.m(col, { glow: col, gi: 0.15, metal: 0.1, rough: 0.2 }); m.userData.noHi = true;
-    c.add(sph(kind === 'land' ? 0.08 : 0.05, p.x, p.y, p.z), m, null, nm);
+    /* kleine Linsen statt Kugeln: Landescheinwerfer 11 cm, Warnblinker als flache Kuppel, Positions- und Blitzlichter 4 cm */
+    const r = kind === 'land' ? 0.055 : kind === 'beacon' ? 0.038 : 0.02;
+    c.add(kind === 'beacon' ? sph(r, p.x, p.y, p.z, 1.7, 0.9, 1, 14, 10) : sph(r, p.x, p.y, p.z, 1.5, 1, 1, 12, 8), m, null, nm);
     const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: col, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false }));
     sp.position.copy(p); sp.scale.setScalar(size); sp.raycast = () => {}; sp.visible = false; c.g.add(sp);
     LIGHTS.push({ m, sp, kind, col, size });
@@ -2319,10 +2354,10 @@ const LIGHTS = [];
     add(sideV(fv(HT, 1.2, 0.35, -1.0), side), 0xfff3d6, 'logo', 2.0, 'Logo lights');
     add(V(13.4, 0.05, side * (halfW(13.4, 0.05) + 0.01)), 0xfff3d6, 'scan', 1.6, 'Wing inspection light');
   });
-  add(V(FLEN + 0.03, sec(FLEN).yc + 0.14, 0), 0xffffff, 'nav', 1.8, 'White tail light');
-  add(V(FLEN + 0.03, sec(FLEN).yc - 0.14, 0), 0xffffff, 'strobe', 4.5, 'Tail strobe');
-  add(V(14.2, FT(14.2) + 0.04, 0), 0xff2a1a, 'beacon', 3.0, 'Upper beacon');
-  add(V(17.6, -1.80, 0), 0xff2a1a, 'beacon', 3.0, 'Lower beacon');
+  add(V(FLEN + 0.012, sec(FLEN).yc + 0.185, 0), 0xffffff, 'nav', 1.8, 'White tail light');
+  add(V(FLEN + 0.012, sec(FLEN).yc - 0.185, 0), 0xffffff, 'strobe', 4.5, 'Tail strobe');
+  add(V(14.2, FT(14.2) + 0.012, 0), 0xff2a1a, 'beacon', 3.0, 'Upper beacon');
+  add(V(17.6, -1.79, 0), 0xff2a1a, 'beacon', 3.0, 'Lower beacon');
 })();
 /* ====================== EIS- UND REGENSCHUTZ (ATA 30) ======================
    Beheizte Vorflügelnasen 1 bis 3 mit Piccolo-Rohren (fahren mit den Vorflügeln aus), Einlauflippen der Triebwerke,
@@ -3213,7 +3248,7 @@ function pofOverlay() {
   const R = PR, sh = PF.show, Ls = 6.5, C = R0.clone(), turn = LESSONS[PF.lesson].id === 'turn';
   const up = UPV.clone().applyQuaternion(QW), wind = XA.clone().applyQuaternion(QW), fwd = XA.clone().negate().applyQuaternion(QB);
   /* Kräfte */
-  const cpW = bw(R.xcp, RUL.y, RUL.z), cgW = bw(R.xcg, RUL.y, RUL.z), eW = bw(XE - 0.2, YE, ZE), tW = bw(MACG.xht, 3.64, 1.9);
+  const cpW = bw(R.xcp, RUL.y, RUL.z), cgW = bw(R.xcg, RUL.y, RUL.z), eW = bw(XE - 0.2, YE, ZE), tW = bw(MACG.xht, HTY - 0.08, 1.9);
   const f = sh.forces;
   const oL = turn ? C : cpW, oW = turn ? C : cgW, lenL = (turn ? R.L : R.Lw) / R.Wn * Ls;
   setArrow(POV.L, oL, up, f ? lenL : 0); setArrow(POV.W, oW, V(0, -1, 0), f ? Ls : 0);

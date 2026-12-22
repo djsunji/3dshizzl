@@ -301,7 +301,9 @@ const LIGHTS = [];
   const glowTex = new T.CanvasTexture(cvs);
   const add = (p, col, kind, size, nm) => {
     const m = c.m(col, { glow: col, gi: 0.15, metal: 0.1, rough: 0.2 }); m.userData.noHi = true;
-    c.add(sph(kind === 'land' ? 0.08 : 0.05, p.x, p.y, p.z), m, null, nm);
+    /* kleine Linsen statt Kugeln: Landescheinwerfer 11 cm, Warnblinker als flache Kuppel, Positions- und Blitzlichter 4 cm */
+    const r = kind === 'land' ? 0.055 : kind === 'beacon' ? 0.038 : 0.02;
+    c.add(kind === 'beacon' ? sph(r, p.x, p.y, p.z, 1.7, 0.9, 1, 14, 10) : sph(r, p.x, p.y, p.z, 1.5, 1, 1, 12, 8), m, null, nm);
     const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: col, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false }));
     sp.position.copy(p); sp.scale.setScalar(size); sp.raycast = () => {}; sp.visible = false; c.g.add(sp);
     LIGHTS.push({ m, sp, kind, col, size });
@@ -314,8 +316,8 @@ const LIGHTS = [];
     add(sideV(fv(HT, 1.2, 0.35, -1.0), side), 0xfff3d6, 'logo', 2.0, 'Logo lights');
     add(V(13.4, 0.05, side * (halfW(13.4, 0.05) + 0.01)), 0xfff3d6, 'scan', 1.6, 'Wing inspection light');
   });
-  add(V(FLEN + 0.03, sec(FLEN).yc + 0.14, 0), 0xffffff, 'nav', 1.8, 'White tail light');
-  add(V(FLEN + 0.03, sec(FLEN).yc - 0.14, 0), 0xffffff, 'strobe', 4.5, 'Tail strobe');
-  add(V(14.2, FT(14.2) + 0.04, 0), 0xff2a1a, 'beacon', 3.0, 'Upper beacon');
-  add(V(17.6, -1.80, 0), 0xff2a1a, 'beacon', 3.0, 'Lower beacon');
+  add(V(FLEN + 0.012, sec(FLEN).yc + 0.185, 0), 0xffffff, 'nav', 1.8, 'White tail light');
+  add(V(FLEN + 0.012, sec(FLEN).yc - 0.185, 0), 0xffffff, 'strobe', 4.5, 'Tail strobe');
+  add(V(14.2, FT(14.2) + 0.012, 0), 0xff2a1a, 'beacon', 3.0, 'Upper beacon');
+  add(V(17.6, -1.79, 0), 0xff2a1a, 'beacon', 3.0, 'Lower beacon');
 })();

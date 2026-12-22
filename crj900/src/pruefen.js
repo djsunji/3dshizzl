@@ -31,6 +31,9 @@ nah('Spannweite Höhenleitwerk', 2 * M.HTIP, 8.54, 0.01);
 let Sh = 0; for (let i = 0; i < 400; i++) Sh += M.HT.ch((i + 0.5) / 400 * M.HTIP) * M.HTIP / 400;
 nah('Fläche Höhenleitwerk', 2 * Sh, 15.91, 0.4);
 T('Sitze', M.ROWS.length * 4 === 88, M.ROWS.length * 4);
+/* Höhe über Grund 7,51 m (APM): Oberkante der Haube auf der Seitenflosse über dem Boden unter dem Leitwerk */
+const HTY = +fl.match(/const HTY = ([0-9.]+);/)[1];
+nah('Höhe über Grund', HTY - 0.02 + 0.235 * 1.35 + 2.43 + (33.6 - 4.22) * Math.tan(1.6 * Math.PI / 180), 7.51, 0.06);
 
 /* ---- Atmosphäre und Fahrt ---- */
 nah('ISA FL350 Temperatur', M.isa(35000).T - 273.15, -54.3, 0.2);

@@ -4,12 +4,13 @@
    Ringbrennkammer, 2-stufige Hochdruck- und 4-stufige Niederdruckturbine, getrennte Düsen,
    Schubumkehrer mit verschiebbarer Haube und Umlenkgittern (Cascades) nur im Fan-Strom. */
 const XE = 25.35, YE = 0.70, ZE = 2.40;
-const EN = { R: 0.76, L: 3.85, FN: 2.52, RV: 1.62 };        // grösster Radius, Gesamtlänge, Ende der Fan-Düse, Beginn der Schiebehaube
+const EN = { R: 0.76, L: 3.52, FN: 2.52, RV: 1.62 };        // grösster Radius, Gesamtlänge, Ende der Fan-Düse, Beginn der Schiebehaube
 /* Gondelprofil aussen und Fan-Kanal innen (Radius über x), Kernverkleidung und Düsenkegel */
 const enOut = pchip([[0, 0.565], [0.04, 0.615], [0.15, 0.67], [0.45, 0.735], [0.9, 0.76], [1.5, 0.755], [2.0, 0.705], [2.52, 0.615]]);
 const enIn = pchip([[0, 0.565], [0.05, 0.530], [0.25, 0.520], [0.55, 0.570], [0.8, 0.592], [1.3, 0.598], [1.8, 0.63], [2.2, 0.622], [2.52, 0.598]]);
 const enCore = pchip([[1.0, 0.315], [1.3, 0.37], [1.8, 0.44], [2.3, 0.445], [2.75, 0.385], [3.2, 0.315]]);
-const enPlug = pchip([[2.72, 0.20], [3.0, 0.215], [3.4, 0.14], [3.7, 0.055], [3.85, 0.012]]);
+/* kurzer, stumpfer Düsenkegel */
+const enPlug = pchip([[2.72, 0.20], [2.95, 0.205], [3.18, 0.165], [3.36, 0.105], [3.47, 0.055], [3.52, 0.02]]);
 function buildCF34(no) {
   const root = new T.Group(), comps = [], byId = {}, SPIN = [];
   const mk = (id, name, spool, inner) => { const c = { id, name, spool: spool || 0, g: new T.Group(), stat: new T.Group(), rot: new T.Group(), inner: !!inner }; c.g.add(c.stat, c.rot); root.add(c.g); comps.push(c); byId[id] = c; return c; };
@@ -83,7 +84,7 @@ function buildCF34(no) {
   add(shafts, cyl(0.04, 0.04, 1.95, 'x', 1.75, 0, 0, 14), mat(0x4c8fd9, { metal: 0.7, rough: 0.3 }));
   add(shafts, cyl(0.085, 0.085, 1.15, 'x', 1.78, 0, 0, 16, true), mat(0xe27b3b, { metal: 0.7, rough: 0.3, side: T.DoubleSide }));
   const mixer = mk('mixer', 'Core nozzle and exhaust cone', 0, false);
-  add(mixer, shell(enPlug, 2.74, 3.85, 20), mat(0x7c746a, { metal: 0.85, rough: 0.45 }));
+  add(mixer, merge([shell(enPlug, 2.74, 3.52, 20), sph(0.02, 3.52, 0, 0, 0.5, 1, 1, 12, 8)]), mat(0x7c746a, { metal: 0.85, rough: 0.45 }));
   add(mixer, shell(x => enCore(x) - 0.018, 2.75, 3.2, 8), mat(0x4e4740, { metal: 0.8, rough: 0.5, side: T.DoubleSide }));
   /* Anbaugeräte unten am Kerntriebwerk */
   const agb = mk('agb', 'Accessories: gearbox, integrated drive generator, hydraulic pump, fuel unit, starter, oil tank', 0, true);

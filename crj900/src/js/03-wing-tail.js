@@ -69,17 +69,19 @@ const SD = {
   pt: (x, h, u) => { const q = WL(u), a = q[2]; return [x, q[1] + h * Math.cos(a), q[0] - h * Math.sin(a)]; }
 };
 /* T-Leitwerk: trimmbare Höhenflosse auf der Seitenflosse, leichte negative V-Form; Seitenflosse stark gepfeilt mit kleiner Rückenflosse */
-const HT = { le: s => 32.35 + 0.66 * s, ch: s => 2.65 - 0.365 * s, tc: () => 0.095, cam: 0, pt: (x, h, s) => [x, 3.72 - 0.045 * s + h, s] };     // Spannweite 8,54 m
+/* Höhe über Grund 7,51 m (APM): Höhenflosse 3,92 m über der Rumpfmitte */
+const HTY = 3.92;
+const HT = { le: s => 32.35 + 0.66 * s, ch: s => 2.65 - 0.365 * s, tc: () => 0.095, cam: 0, pt: (x, h, s) => [x, HTY - 0.045 * s + h, s] };     // Spannweite 8,54 m
 const HTIP = 4.27, HPIV = 34.25;           // Drehachse am hinteren Holm
 const VT = {
-  base: 0.75, H: 2.93, leL: h => 28.15 + 1.12 * h, te: h => 33.12 + 0.50 * h,
+  base: 0.75, H: 3.13, leL: h => 28.15 + 1.048 * h, te: h => 33.12 + 0.468 * h,
   le: h => VT.leL(h) - 1.7 * Math.pow(1 - clamp((h - 0.45) / 0.75, 0, 1), 2.0),
   ch: h => VT.te(h) - VT.le(h), tc: h => 0.095 * (VT.te(h) - VT.leL(h)) / VT.ch(h), cam: 0, pt: (x, t, h) => [x, VT.base + h, t]
 };
 
 /* Seitenleitwerk in ATPLReady-Farben: fast schwarzes Dunkelblau, weisser Ring mit AR-Monogramm, auf beiden Seiten lesbar.
    Die Textur liegt eben in (x, y) über Flosse und Ruder; VTL = Mitte des Rings und Kantenlänge der Textur in m */
-const VTL = { xc: 32.15, yc: VT.base + 1.62, span: 1.9 };
+const VTL = { xc: 32.15, yc: VT.base + 1.74, span: 1.9 };
 const VTEX = (function () {
   const N = LOW ? 512 : 1024, cvs = document.createElement('canvas'); cvs.width = cvs.height = N;
   const q = cvs.getContext('2d'); q.fillStyle = LIV.tail; q.fillRect(0, 0, N, N);
@@ -103,10 +105,10 @@ const WTEX = (function () {
   const N = LOW ? 512 : 1024, cvs = document.createElement('canvas'); cvs.width = cvs.height = N;
   const x = cvs.getContext('2d'); x.fillStyle = '#b3b9bf'; x.fillRect(0, 0, N, N);
   const U = f => f * N, Vv = (s, up) => (1 - ((up ? 0.5 : 0) + 0.5 * s / 12)) * N;
-  x.strokeStyle = 'rgba(70,80,92,.34)'; x.lineWidth = N / 1024 * 1.4;
+  x.strokeStyle = 'rgba(70,80,92,.13)'; x.lineWidth = N / 1024 * 1.2;
   [true, false].forEach(up => {
     [0.15, 0.62].forEach(f => { x.beginPath(); x.moveTo(U(f), Vv(0, up)); x.lineTo(U(f), Vv(11.6, up)); x.stroke(); });
-    for (let s = SB; s < 11.5; s += 0.5) { x.beginPath(); x.moveTo(U(0.13), Vv(s, up)); x.lineTo(U(0.64), Vv(s, up)); x.stroke(); }
+    for (let s = SB; s < 11.5; s += 1.0) { x.beginPath(); x.moveTo(U(0.13), Vv(s, up)); x.lineTo(U(0.64), Vv(s, up)); x.stroke(); }
   });
   x.strokeStyle = 'rgba(60,70,82,.5)'; x.fillStyle = 'rgba(140,148,156,.5)';
   for (let s = SB + 0.3; s < 10.0; s += 0.5) { x.beginPath(); x.ellipse(U(0.38), Vv(s, false), N * 0.035, N * 0.006, 0, 0, TAU); x.fill(); x.stroke(); }
@@ -123,12 +125,12 @@ c = comp({
 });
 /* Verkleidung einer Klappenschiene: vorderer Teil fest am Flügel, hinterer Teil fährt mit der Klappe */
 function canoe(s, part) {
-  const xa = W.le(s) + 0.50 * W.ch(s), xb = W.te(s) + 0.62, xs = W.le(s) + (fFlap(s) + 0.03) * W.ch(s), secs = [];
+  const xa = W.le(s) + 0.56 * W.ch(s), xb = W.te(s) + 0.42, xs = W.le(s) + (fFlap(s) + 0.03) * W.ch(s), secs = [];
   const us = part === 0 ? range(0, (xs - xa) / (xb - xa), 10) : range((xs - xa) / (xb - xa), 1, 12);
   us.forEach(u => {
     const xx = lerp(xa, xb, u), f = Math.min(1, (xx - W.le(s)) / W.ch(s)), sh = Math.pow(Math.sin(PI * Math.pow(clamp(u, 0.001, 0.999), 0.75)), 0.7);
     const yl = foilPt(W, s, f, -1)[1] + (xx > W.te(s) ? -0.02 * (xx - W.te(s)) : 0);
-    secs.push({ x: xx, y1: yl + 0.05 * clamp((1 - f) / 0.25, 0, 1), y0: yl - 0.27 * sh - 0.02, w: 0.025 + 0.105 * sh, z: s });
+    secs.push({ x: xx, y1: yl + 0.05 * clamp((1 - f) / 0.25, 0, 1), y0: yl - 0.175 * sh - 0.015, w: 0.02 + 0.072 * sh, z: s });
   });
   return loft(secs, 2.3, 14);
 }
@@ -150,7 +152,7 @@ c = comp({
   facts: [['Span with winglets', '24.85 m (earlier aircraft 23.24 m)'], ['Benefit', 'less induced drag'], ['Navigation light', 'red left, green right'], ['Static dischargers', 'on the trailing edge']], parts: ['Winglet', 'Navigation light', 'Static dischargers']
 });
 c.add(both(foilGeo(SD, range(0, 1, 26), 0, 1, { nF: 14 })), c.m(0xffffff, paint({ rough: 0.4 })), null, 'Winglet');
-SIDES.forEach(side => c.add(sph(0.045, W.le(TIP) + 0.10, W.yr(TIP) + 0.01, (TIP + 0.03) * side, 1.8, 0.7, 1, 12, 8), c.m(side > 0 ? 0xff3b30 : 0x38e070, { glow: side > 0 ? 0xff2a20 : 0x20d060, gi: 0.9, metal: 0, rough: 0.2 }), null, side > 0 ? 'Red navigation light' : 'Green navigation light', { cast: false }));
+SIDES.forEach(side => c.add(sph(0.026, W.le(TIP) + 0.16, W.yr(TIP) + 0.012, (TIP + 0.035) * side, 3.2, 0.75, 0.8, 14, 8), c.m(side > 0 ? 0xff3b30 : 0x38e070, { glow: side > 0 ? 0xff2a20 : 0x20d060, gi: 0.9, metal: 0, rough: 0.2 }), null, side > 0 ? 'Red navigation light' : 'Green navigation light', { cast: false }));
 c.add(both(merge([].concat([10.2, 10.7, 11.2].map(s => { const p = fv(W, s, 1, 0); return rod(p, p.clone().add(V(0.13, 0, 0)), 0.004, 5); }), [0.55, 0.85].map(u => { const p = foilPt(SD, u, 1, 0), q = V(p[0], p[1], p[2]); return rod(q, q.clone().add(V(0.13, 0, 0)), 0.004, 5); })))), c.m(0x2a2e33, { metal: 0.3, rough: 0.6 }), null, 'Static dischargers', { cast: false });
 
 c = comp({
@@ -248,12 +250,13 @@ c = comp({
   facts: [['Span', '8.54 m'], ['Area', '15.91 m²'], ['Trim range', '+2° to −13°'], ['Drive', 'jackscrew, two electric motors'], ['Design', 'T-tail'], ['Protection', 'stick shaker and stick pusher']],
   parts: ['Stabilizer', 'Trim jackscrew', 'Hinge at the rear spar', 'Bullet fairing']
 });
-const THS = pivot(c.g, V(HPIV, 3.72, -1), V(HPIV, 3.72, 1), 1); ANIM.ths.push(THS);
+const THS = pivot(c.g, V(HPIV, HTY, -1), V(HPIV, HTY, 1), 1); ANIM.ths.push(THS);
 (function () {
   const L = [[0, 0.16, 1], [0.16, 3.62, 0.72], [3.62, HTIP, 1]].map(r => foilGeo(HT, stepsBy(r[0], r[1], 0.6), 0, r[2], { nF: 12 }));
   c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Stabilizer');
+  c.add(both(foilGeo(HT, stepsBy(0.20, HTIP - 0.05, 0.6), 0, 0.075, { nF: 8, sc: 1.012, caps: false })), c.m(0xd3d8dc, { metal: 0.9, rough: 0.3, side: T.FrontSide }), THS.inner, 'Leading edge, bare metal', { cast: false });
   /* Trimmspindel vorn in der Flosse */
-  c.add(merge([rod([33.0, 2.75, 0], [32.92, 3.70, 0], 0.03, 12), rbox(0.26, 0.24, 0.16, 0.03, 33.01, 2.70, 0)]), c.m(0xc3c9cf, { metal: 0.8, rough: 0.3 }), null, 'Trim jackscrew with electric motors', { cast: false });
+  c.add(merge([rod([33.0, 2.95, 0], [32.92, HTY - 0.02, 0], 0.03, 12), rbox(0.26, 0.24, 0.16, 0.03, 33.01, 2.90, 0)]), c.m(0xc3c9cf, { metal: 0.8, rough: 0.3 }), null, 'Trim jackscrew with electric motors', { cast: false });
 })();
 c = comp({
   id: 'hoehenruder', name: 'Elevators', cat: 'Flight controls', ata: '27-30', color: 0x9ccf6a, cast: true, recv: true, anchor: [35.6, 3.75, 2.2],
@@ -262,22 +265,22 @@ c = comp({
 });
 (function () {
   const g = foilGeo(HT, stepsBy(0.18, 3.60, 0.5), 0.71, 1, { sc: 0.96, nF: 8, nose: 0.012 }), m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
-  const T2 = pivot(c.g, V(HPIV, 3.72, -1), V(HPIV, 3.72, 1), 1); ANIM.ths.push(T2);
+  const T2 = pivot(c.g, V(HPIV, HTY, -1), V(HPIV, HTY, 1), 1); ANIM.ths.push(T2);
   SIDES.forEach(side => { const p = pivot(T2.inner, sideV(fv(HT, 0.18, 0.72, 0), side), sideV(fv(HT, 3.60, 0.72, 0), side), side); c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Left elevator' : 'Right elevator'); ANIM.elev.push(p); });
 })();
 c = comp({
   id: 'seitenleitwerk', name: 'Vertical tail', short: 'Fin', cat: 'Structure', ata: '55-30', color: NAVYH, cast: true, recv: true, anchor: [30.6, 2.4, 0.2],
   text: 'The fin is short and strong: it carries the whole horizontal tail, so bending and torsion are much higher than on a conventional tail. In return the stabiliser on top acts like an end plate and makes the fin more effective, so it can be smaller. With the engines close to the centreline, the yawing moment after an engine failure is small. The aft equipment bay lies below it, with a ram air inlet at the root for the heat exchangers.',
-  facts: [['Height above ground', '7.35 m'], ['Area', '11.09 m²'], ['Load', 'carries the horizontal tail'], ['End-plate effect', 'the stabiliser raises the lift of the fin']], parts: ['Fin', 'Leading edge', 'Dorsal fin with ram air inlet', 'Bullet fairing']
+  facts: [['Height above ground', '7.51 m'], ['Area', '11.09 m²'], ['Load', 'carries the horizontal tail'], ['End-plate effect', 'the stabiliser raises the lift of the fin']], parts: ['Fin', 'Leading edge', 'Dorsal fin with ram air inlet', 'Bullet fairing']
 });
 /* Flossenwurzel und Rückenflosse enden knapp unter der Rumpfhaut */
 const vtClip = g => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), yl = yOfZ(clamp(x, 0.2, FLEN - 0.05), Math.abs(p.getZ(i)), true) - 0.05; if (y < yl) p.setY(i, yl); } g.computeVertexNormals(); return g; };
 (function () {
   const mV = c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 }));
-  c.add(vtClip(merge([[0, 0.34, 1], [0.34, 2.60, 0.72], [2.60, VT.H, 1]].map(r => foilGeo(VT, stepsBy(r[0], r[1], 0.2), 0, r[2], { nF: 16, inv: true, uv: vtUV })))), mV, null, 'Fin');
+  c.add(vtClip(merge([[0, 0.34, 1], [0.34, 2.80, 0.72], [2.80, VT.H, 1]].map(r => foilGeo(VT, stepsBy(r[0], r[1], 0.2), 0, r[2], { nF: 16, inv: true, uv: vtUV })))), mV, null, 'Fin');
   /* Haube am Kreuzungspunkt von Seiten- und Höhenflosse */
   const B = [], P = [[31.05, 0.012], [31.2, 0.07], [31.45, 0.125], [31.9, 0.185], [32.6, 0.225], [33.6, 0.235], [34.4, 0.20], [35.0, 0.13], [35.45, 0.05], [35.6, 0.01]];
-  P.forEach(q => B.push({ x: q[0], y0: 3.70 - q[1] * 1.25, y1: 3.70 + q[1] * 1.35, w: q[1] }));
+  P.forEach(q => B.push({ x: q[0], y0: HTY - 0.02 - q[1] * 1.25, y1: HTY - 0.02 + q[1] * 1.35, w: q[1] }));
   c.add(loft(B, 2, 24), c.m(NIGHT, paint({ rough: 0.4 })), null, 'Bullet fairing');
   /* Staulufteinlass an der Wurzel der Rückenflosse */
   c.add(rbox(0.26, 0.10, 0.17, 0.04, 27.62, FT(27.62) + 0.045, 0), c.m(0x13235c, paint({ rough: 0.35 })), null, 'Ram air inlet');
@@ -289,7 +292,7 @@ c = comp({
   facts: [['Deflection', '±33° at low speed, down to ±4° at high speed'], ['Drive', '3 PCUs (systems 1, 2 and 3)'], ['Yaw damper', '2 channels against Dutch roll'], ['Jam', 'breakout mechanism in the pedals']], parts: ['Rudder surface', 'Three power control units', 'Rudder limiter', 'Yaw dampers']
 });
 (function () {
-  const g = foilGeo(VT, stepsBy(0.36, 2.58, 0.2), 0.71, 1, { sc: 0.96, nF: 9, nose: 0.012, inv: true, uv: vtUV });
-  const p = pivot(c.g, fv(VT, 0.36, 0.72, 0), fv(VT, 2.58, 0.72, 0), 1);
+  const g = foilGeo(VT, stepsBy(0.36, 2.78, 0.2), 0.71, 1, { sc: 0.96, nF: 9, nose: 0.012, inv: true, uv: vtUV });
+  const p = pivot(c.g, fv(VT, 0.36, 0.72, 0), fv(VT, 2.78, 0.72, 0), 1);
   c.add(g, c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 })), p.inner); ANIM.rud.push(p);
 })();
