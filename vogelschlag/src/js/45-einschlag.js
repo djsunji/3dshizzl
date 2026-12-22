@@ -1,6 +1,6 @@
 // Einschlag aus der Nähe: Vogel trifft Frontscheibe, Radom, Flügelvorderkante oder Leitwerk der A321neo (Spur, Beule, Riss nach
 // Energie), oder er gerät in Dejans aufgeschnittenes LEAP-1A (Fan, Nebenstrom oder Kern, verbogene Schaufeln, Verdichterabriss).
-const IM = { p: V(9000, 900, 0), tau: 0, e: { n1: 90, egt: 780, vib: 0.4, thr: 100 } };
+const IM = { p: V(4700, 900, 500), tau: 0, e: { n1: 90, egt: 780, vib: 0.4, thr: 100 } };
 const IMT = 1.9, LOOP = { part: 7.5, engine: 9 };                       // Einschlag nach 1.9 s, danach von vorn
 /* ---------- Zelle: Treffpunkt suchen und Fleck auf die Haut legen ---------- */
 const SPOT = {};
@@ -36,18 +36,20 @@ function markTex(glass, lvl) {
 }
 /* ---------- Triebwerk ---------- */
 const ENGG = new T.Group(); ENGG.position.copy(IM.p); ENGG.visible = false; scene.add(ENGG);
-let LEAP = null, BENT = [], FRAG = null, EFL = []; const CUTP = [new T.Plane(V(0, 0, -1), 0), new T.Plane(V(0, -1, 0), IM.p.y)];
+let LEAP = null, BENT = [], FRAG = null, EFL = []; const CUTP = [new T.Plane(V(0, 0, -1), IM.p.z), new T.Plane(V(0, -1, 0), IM.p.y)];
 const DUCT = [[-0.75, 0.05, 0.42], [-0.1, 0.27, 0.45], [0.35, 0.35, 0.44], [0.7, 0.368, 0.428], [0.92, 0.255, 0.33], [1.085, 0.108, 0.24], [1.38, 0.153, 0.22], [1.78, 0.187, 0.204], [1.93, 0.19, 0.275], [2.03, 0.2, 0.27], [2.24, 0.222, 0.266], [2.44, 0.352, 0.394], [3.03, 0.465, 0.575], [3.62, 0.27, 0.40], [4.4, 0.05, 0.38]], BYP = [[-0.75, 0.42, 0.9], [-0.1, 0.45, 0.97], [0.36, 0.46, 0.98], [0.85, 0.59, 0.98], [1.5, 0.675, 0.98], [2.45, 0.7, 0.94], [3.0, 0.65, 0.92], [4.4, 0.55, 0.9]];
 const ductR = (D, s, u) => { let i = 1; while (i < D.length - 1 && D[i][0] < s) i++; const a = D[i - 1], b = D[i], k = clamp((s - a[0]) / (b[0] - a[0]), 0, 1); return lerp(lerp(a[1], b[1], k), lerp(a[2], b[2], k), u); };
 function buildEngine() {
   if (LEAP) return; LEAP = window.buildLEAP1A(Math.min(2, devicePixelRatio || 1)); ENGG.add(LEAP.root); ['pylon', 'agb', 'start', 'eec', 'oil', 'fuel', 'acc', 'sens', 'fire', 'mounts', 'bleed', 'ign'].forEach(id => { if (LEAP.byId[id]) LEAP.byId[id].g.visible = false; });
   LEAP.comps.forEach(c => c.mats.forEach(m => { if (m.userData.clip && c.id !== 'fan' && c.id !== 'spinner') { m.clippingPlanes = CUTP; m.clipIntersection = true; } })); const fl = LEAP.getFlame(); if (fl) { fl.clippingPlanes = CUTP; fl.clipIntersection = true; }
   renderer.localClippingEnabled = true;
+  // Gondel aussen in den Farben des Flugzeugs, damit sich die hellen Teile innen abheben
+  const navy = lin('#12275a'), cut = new T.Color('#8fa3c4'); for (const id of ['inlet', 'fancowl', 'reverser']) { const c = LEAP.byId[id], was = lin(new T.Color(c.color)); c.mats.forEach(m => { if (Math.abs(m.color.r - was.r) + Math.abs(m.color.b - was.b) < 0.01) { m.color.copy(navy); m.roughness = 0.3; m.userData.u.uCutA.value.copy(cut).multiplyScalar(0.55); m.userData.u.uCutB.value.copy(cut); } }); }
   // Fünf Schaufeln, die verbogen und ausgefranst ersetzt werden können
   const im = LEAP.byId.fan.rot.children.find(o => o.isInstancedMesh && o.count === 18); BENT = [0, 1, 2, 17, 16].map((k, j) => { const m0 = new T.Matrix4(); im.getMatrixAt(k, m0); const g = im.geometry.clone(), p = g.attributes.position, r = mulberry(j + 9), a = r() * 6; let smin = 9; for (let i = 0; i < p.count; i++) smin = Math.min(smin, p.getX(i));
     for (let i = 0; i < p.count; i++) { const y = p.getY(i), z = p.getZ(i), R = Math.hypot(y, z), u = clamp((R - 0.5) / 0.49, 0, 1), le = 1 - smooth(p.getX(i) - smin, 0.02, 0.2), b = Math.pow(u, 1.5) * [0.2, 0.13, 0.08, 0.1, 0.06][j]; const nk = le * smooth(u, 0.15, 0.4) * (0.5 + 0.5 * Math.sin(R * 46 + a)) * [0.09, 0.07, 0.05, 0.05, 0.04][j]; p.setXYZ(i, p.getX(i) + b * 0.8 + nk, y * (1 - 0.06 * u * (j < 2 ? 1 : 0.4)), z + b * 0.9 * le + nk * 0.5); } g.computeVertexNormals();
     const m = new T.Mesh(g, im.material); m.matrixAutoUpdate = false; m.matrix.copy(m0); m.visible = false; LEAP.byId.fan.rot.add(m); return { im, k, m0, m }; });
-  const n = 260, fs = new T.Shape(), s = (fs.moveTo(-0.032, 0), fs.quadraticCurveTo(-0.006, 0.014, 0.032, 0.002), fs.quadraticCurveTo(-0.004, -0.012, -0.032, 0), new T.ShapeGeometry(fs, 5)), r = mulberry(4); FRAG = new T.InstancedMesh(s, new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: 0.9 }), n); FRAG.frustumCulled = false; FRAG.userData.P = Array.from({ length: n }, () => ({ v: 0.55 + r() * 0.5, a: r(), u: r(), d: r(), s: 0.5 + r() * 1.3, w: r() * 9, c: r() })); ENGG.add(FRAG);
+  const n = 260, fs = new T.Shape(), s = (fs.moveTo(-0.032, 0), fs.quadraticCurveTo(-0.006, 0.014, 0.032, 0.002), fs.quadraticCurveTo(-0.004, -0.012, -0.032, 0), new T.ShapeGeometry(fs, 5)), r = mulberry(4); FRAG = new T.InstancedMesh(s, new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: 0.9 }), n); FRAG.frustumCulled = false; FRAG.userData.P = Array.from({ length: n }, () => ({ v: 0.55 + r() * 0.5, a: r(), u: r(), d: r(), s: 0.4 + r() * 0.8, w: r() * 9, c: r() })); ENGG.add(FRAG);
   EFL = [...Array(7)].map((_, i) => { const q = new T.Sprite(flameM()); q.position.set(i < 4 ? 3.7 + i * 0.55 : -0.2 - (i - 4) * 0.35, 0, 0); q.visible = false; ENGG.add(q); return q; });
 }
 let fa1 = 0, fa2 = 0, bentN = -1, fragK = '';

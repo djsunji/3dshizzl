@@ -29,25 +29,25 @@ const FOLLOW = { chase: 1, side: 1 }, CUSTOM = v => S.scene === 'fly' && v === '
 function camPose(id) {
   const asp = Math.max(0.5, stage.clientWidth / Math.max(1, stage.clientHeight)), f = Math.max(phone() ? 1.2 : 1, 1.35 / asp), P = (t, o, q) => ({ t, p: t.clone().add(o.multiplyScalar(q === undefined ? f : q)) });
   if (S.scene === 'apt') {
-    if (id === 'lineup') return P(V(LINEUP.p.x, LINEUP.p.y - 0.12, LINEUP.p.z), V(0, -1.75, 6.1), Math.max(1, 1.25 / asp));
-    if (id === 'flock') { const g = GRP.gull.home; return P(V(g.x, 1.4, g.z + 2), V(-6, 4, 21)); }
-    if (id === 'pond') return P(V(PLAN.POND.x, 1, PLAN.POND.z), V(-24, 12, 48));
+    if (id === 'lineup') return lineTall() ? P(V(LINEUP.p.x, LINEUP.p.y - 0.22, LINEUP.p.z), V(0, -1.6, 5.4), Math.max(1, 0.86 / asp)) : P(V(LINEUP.p.x, LINEUP.p.y - 0.12, LINEUP.p.z), V(0, -1.75, 6.1), Math.max(1, 1.25 / asp));
+    if (id === 'flock') { const g = GRP.gull.home; return P(V(g.x, 1.0, g.z + 2), V(-5, 2.7, 15)); }
+    if (id === 'pond') return P(V(PLAN.POND.x, 1, PLAN.POND.z + 2), V(-20, 6.5, 38));
     if (id === 'truck') { const g = GRP[S.target].home, d = g.clone().sub(TRUCK.to).setY(0), l = d.length(); d.normalize(); const t = g.clone().addScaledVector(d, -l * 0.62).setY(2); return P(t, d.clone().multiplyScalar(-(l * 0.6 + 21)).add(V(-d.z * 9, 12, d.x * 9)), Math.max(1, 1.15 / asp)); }
     if (id === 'ready') return P(V(165, 2, 0), V(-185, 30, 44));
     if (id === 'circle') return P(V(1400, 0, 600), V(-200, 41000, 26000), Math.max(1.05, 1.12 / asp));
-    if (id === 'tip') return P(V(PLAN.TIP.x + 40, TIPG.position.y + 22, PLAN.TIP.z), V(230, 82, 190));
+    if (id === 'tip') return P(V(PLAN.TIP.x + 45, TIPG.position.y + 15, PLAN.TIP.z + 2), V(66, 24, 66));
     if (id === 'line') { const t = lineAt(LINE.s0 - 200, 40); return P(t, V(620, 210, 900)); }
     return P(V(700, 0, -1500), V(900, 2500, 4300));
   }
   if (S.scene === 'imp') {
     if (id === 'cut') return P(V(0.95, -0.02, 0.1).add(IM.p), V(-1.6, 1.85, 4.95)); if (id === 'front') return P(V(0.2, 0, 0).add(IM.p), V(-3.4, 0.35, 1.7));
     if (id === 'whole') return P(IM.p.clone().add(V(0, 2.5, 0)), V(46, 17, -48));
-    const s = findSpot(S.part), k = { wind: V(5.8, 1.5, -2.6), nose: V(5.6, 0.5, 3.6), wing: V(5.4, 1.7, -2.4), tail: V(5.6, 1.6, -2.6) }[S.part]; return P((s ? s.p.clone() : V(20, 4, 0)).add(IM.p).add(V(0.9, 0, 0)), k);
+    const s = findSpot(S.part), k = { wind: V(5.8, 1.5, -2.6), nose: V(5.6, 0.5, 3.6), wing: V(4.3, 2.7, -3.4), tail: V(4.6, 2.5, -3.2) }[S.part]; return P((s ? s.p.clone() : V(20, 4, 0)).add(IM.p).add(V(0.7, S.part === 'wing' || S.part === 'tail' ? (phone() ? 0.7 : 0.25) : 0, 0)), k, f * 0.8);
   }
   const c = craft.position, y = craft.rotation.y, rot = (a, h, b) => V(a * Math.cos(y) + b * Math.sin(y), h, -a * Math.sin(y) + b * Math.cos(y));
   if (id === 'chase') return P(c.clone().add(rot(16, 5, 0)), rot(-76, 15, 21)); if (id === 'side') return P(c.clone().add(rot(4, 4, 0)), rot(3, 8, 92));
   if (id === 'stat') return P(V(5450, 1500, -600), V(-1400, 3600, 12500));
-  if (S.run === 'climb') return P(V(5600, 900, 0), V(-3200, 6500, 13500)); if (S.run === 'geese') return P(V(6800, 200, 3500), V(-7600, 7200, 12500)); if (S.run === 'app') return P(V(500, 60, 0), V(-900, 900, 2300)); if (S.run === 'avoid') { const h = RUN.hit || RUN.pass; return P(V(h.x, h.h, 0), V(-300, 420, 1900)); }
+  if (S.run === 'climb') return P(V(5600, 900, 0), V(-3200, 6500, 13500)); if (S.run === 'geese') return P(V(13200, 200, -3200), V(-5200, 6800, 11500)); if (S.run === 'app') return P(V(500, 60, 0), V(-900, 900, 2300)); if (S.run === 'avoid') { const h = RUN.hit || RUN.pass; return P(V(h.x, h.h, 0), V(-300, 420, 1900)); }
   return P(V(1500, 0, 0), V(-500, 1500, 2900));
 }
 let tw = null;
@@ -55,7 +55,7 @@ function go(id, instant) {
   const custom = CUSTOM(id), was = CUSTOM(S.view), wide = v => /^(over|stat|circle|line|tip)$/.test(v), jump = instant || was || S.view === 'lineup' || id === 'lineup' || wide(id) !== wide(S.view); S.view = id;
   HX.to = HX.v = S.scene === 'fly' && /over|stat/.test(id) ? { climb: 2.5, geese: 1.5 }[S.run] || 1 : 1;
   buildViews(); $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === id))); { const sg = $('#camSeg'), a = sg.querySelector(`[data-v=${id}]`); if (a) sg.scrollLeft = a.offsetLeft - (sg.clientWidth - a.offsetWidth) / 2; } dirty = true;
-  const fv = id === 'pilot' ? 52 : id === 'bird' ? 46 : S.scene === 'imp' ? 32 : 38; if (camera.fov !== fv) { camera.fov = fv; resize(); }
+  const fv = id === 'pilot' ? 52 : id === 'bird' ? 36 : S.scene === 'imp' ? 32 : 38; if (camera.fov !== fv) { camera.fov = fv; resize(); }
   const lim = S.scene === 'imp' ? (id === 'whole' ? [20, 300] : [1, 30]) : id === 'lineup' ? [2, 30] : wide(id) ? [100, 90000] : [6, 3000]; controls.minDistance = lim[0]; controls.maxDistance = lim[1]; controls.maxPolarAngle = S.scene === 'imp' || id === 'lineup' ? Math.PI * 0.98 : Math.PI * 0.495;
   controls.enabled = !custom; placeAll(0); if (custom) { tw = null; ownCam(0, true); return; }
   const c = camPose(id);
@@ -67,7 +67,7 @@ const _cT = V(); let cYaw = 0;
 function ownCam(dt, first) {
   const c = craft.position;
   if (S.view === 'pilot') { const s = S.scene === 'fly' ? cur : { x: c.x, z: c.z, h: 0, yaw: 0, th: 0, bank: 0 }, e = acPoint(s, V(19.6, DIM.noseY + 1.05, -0.5)), q = acPoint(s, V(119.6, DIM.noseY + 1.05 - (S.scene === 'fly' && s.h > 5 ? 11 : 3), -0.5)); camera.position.copy(e); controls.target.copy(q); camera.up.set(0, 1, 0); camera.lookAt(q); camera.rotateZ(-(s.bank || 0) * DEG); return; }
-  const H = RUN.hit || RUN.pass || { x: 3000, h: 0 }, low = H.h < 60; const q = clamp(S.t - H.t, -14, 2.5), vz = { geese: 15, avoid: 11 }[S.run] || 0; camera.position.set(H.x + (vz ? 74 : 92), low ? Math.max(3.4, H.h * 0.72) : H.h + 5, vz ? -18 + vz * q : 30);   // fliegt mit den Gänsen mit
+  const H = RUN.hit || RUN.pass || { x: 3000, h: 0 }, low = H.h < 60; const q = clamp(S.t - H.t, -14, 2.5), vz = { geese: 15, avoid: 11 }[S.run] || 0; camera.position.set(H.x + (vz ? 74 : 92), low ? Math.max(4.2, H.h * 0.72) : H.h + 5, vz ? -18 + vz * q : 24);   // fliegt mit den Gänsen mit
   _cT.copy(c).add(V(6, 3, 0)); const d = camera.position.distanceTo(_cT); if (d < 0.1) return; controls.target.copy(_cT); camera.lookAt(_cT);
 }
 
@@ -119,6 +119,7 @@ function step(now, dt) {
   const run = S.play ? dt : 0; shift(dt);
   if (S.scene === 'fly' && S.play) { S.t = Math.min(RUN.T, S.t + dt * S.rate); if (S.t >= RUN.T) { S.play = false; syncUi(); } }
   if (S.play) { BIRDU.uT.value += S.scene === 'imp' ? dt * 0.22 : dt; dirty = true; }                       // Zeitlupe beim Einschlag
+  if (S.scene === 'fly' && S.view === 'bird' && S.play && !tw) { const H = RUN.hit || RUN.pass; if (H && S.t > H.t + 5) { go('chase', true); syncUi(); } }   // nach dem Durchflug wieder hinter das Flugzeug
   _b.copy(craft.position); if (dirty || S.play) placeAll(run);
   if (S.scene !== 'imp' || S.part !== 'engine') for (const f of FANS) { f.w += (f.target - f.w) * Math.min(1, dt * 1.2); f.a += run * f.w * 9; f.set(f.a); }
   acLights(now / 1000); if (S.play || tw) dirty = true;
@@ -129,7 +130,7 @@ function step(now, dt) {
   const dist = camera.position.distanceTo(controls.target), nr = CUSTOM(S.view) ? 0.8 : S.scene === 'imp' ? 0.08 : clamp(Math.min(dist * 0.02, camera.position.y * 0.3), 0.15, 60);
   if (Math.abs(camera.near - nr) / nr > 0.2) { camera.near = nr; camera.updateProjectionMatrix(); }
   if (now - lastUi > 120 || uiDirty) { lastUi = now; uiDirty = false; drawHud(); if (S.scene === 'fly') { setOut('#tOut', mmss(S.t)); if (document.activeElement !== tSl) tSl.value = S.t; } }
-  const nb = S.scene !== 'imp' && camera.position.y < 5200; for (const I of NEARBY) I.visible = nb;
+  const nb = S.scene !== 'imp' && camera.position.y < 5200; for (const I of NEARBY) I.visible = nb; TUFT.visible = S.scene === 'apt' && camera.position.y < 26 || S.scene === 'fly' && camera.position.y < 14; terrU.uNT.value = BIRDU.uT.value;
   if (dirty) { dirty = false; renderer.render(scene, camera); updLabels(); }
   updCall(); if (callEl.classList.contains('on')) $('#hint').classList.add('gone'); drawPanels(now);
 }
@@ -139,5 +140,5 @@ function tick(now) { requestAnimationFrame(tick); if (hold) return; const dt = c
 /* ---------- Start ---------- */
 buildLessons(); buildInfo(); recompute(); resize(); setScene('apt', 'over'); go('over', true);
 Rahmen.init({ onTab: n => { if (/^(apt|fly|imp)$/.test(n) && S.scene !== n) { Object.assign(S, STD); if (n === 'fly') { S.run = 'to'; S.hit = 'late'; S.act = 'go'; } setScene(n, { apt: 'over', fly: 'chase', imp: 'part' }[n], 0); S.play = true; } syncUi(); }, onLayout: fitView });
-syncUi(); lastAsp = camera.aspect; $('#load').classList.add('done'); setTimeout(() => { $('#hint').classList.add('gone'); }, 9000); requestAnimationFrame(tick);
+syncUi(); lastAsp = camera.aspect; setTimeout(() => $('#load').classList.add('done'), 7000); setTimeout(() => { $('#hint').classList.add('gone'); }, 9000); requestAnimationFrame(tick);
 window.BIRD = { S, BS, GRP, FLK, FX, IM, SPOT, TRUCK, HX, go, act, openLesson, setScene, setTime, syncUi, camera, controls, lessonItems, LESSONS, renderer, scene, craft, step, run: () => RUN, hold: v => { hold = v; } };

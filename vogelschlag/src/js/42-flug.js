@@ -3,7 +3,7 @@ let RUN = null, FB = [], cur = null;
 const JOBS = {};
 function calcRun() {
   const key = [S.run, S.hit, S.act].join('/'); if (JOBS[key]) return JOBS[key]; let R;
-  if (S.run === 'climb') R = BS.takeoff({ hit: null, act: 'go', top: 5000 }); else if (S.run === 'to') R = BS.takeoff({ hit: S.hit, act: S.act, top: 1000 }); else if (S.run === 'geese') R = BS.geese(); else if (S.run === 'avoid') R = BS.avoid(S.act); else R = BS.approach(S.act);
+  if (S.run === 'climb') R = BS.takeoff({ hit: null, act: 'go', top: 5000 }); else if (S.run === 'to') R = BS.takeoff({ hit: S.hit, act: S.act, top: 1000 }); else if (S.run === 'geese') R = BS.geese(); else if (S.run === 'avoid') { R = BS.avoid(S.act); if (!R.moved) { R.moved = 1; const D = -5600; new Set([...R.tr, R.hit, R.pass]).forEach(o => { if (o && typeof o.x === 'number') o.x += D; }); } } else R = BS.approach(S.act);
   return JOBS[key] = R;
 }
 const poseM = new T.Matrix4(), _eu = new T.Euler(0, 0, 0, 'YZX');
@@ -20,7 +20,7 @@ function buildFlock() {
   if (S.run === 'to') { for (let i = 0; i < 34; i++) { const e = i < 2 ? 1 : -1, x = H.x + 26 + gauss(r) * 46, z = gauss(r) * 24 + 3; add('gull', { gnd: 1, eng: e, x, z, y: 0, up: 3 + r() * 13, vx: 6 + r() * 5, vz: (z >= 0 ? 1 : -1) * (4 + r() * 6), t0: H.t - 1.6 - r() * 1.6 }); } }
   else if (S.run === 'geese') { for (let i = 0; i < 27; i++) { const n = Math.ceil(i / 2), sd = i % 2 ? 1 : -1, e = i === 3 || i === 5 ? 1 : i === 4 || i === 6 ? 0 : -1; add('goose', { eng: e, x: H.x + 24 + sd * n * 2.1 + r(), y: H.h - 1 + gauss(r) * 3 + n * 0.25, z: 8 - n * 2.6 + r(), vx: 0, vz: 15, vy: 0, dive: 7 * r() }); } }
   else if (S.run === 'avoid') { for (let i = 0; i < 23; i++) { const n = Math.ceil(i / 2), sd = i % 2 ? 1 : -1; add('goose', { eng: R.hit && i < 3 ? i % 2 : -1, x: H.x + 24 + sd * n * 1.9 + r(), y: BS.at(R.tr, 0).h * 0 + 2400 * FT + gauss(r) * 2.4, z: 9 - n * 2.4, vx: 0, vz: 11, avoid: 1 }); } }
-  else for (let i = 0; i < 300; i++) add('star', { eng: i < 26 ? i % 2 : -1, x: H.x + 34 + gauss(r) * 34, y: Math.max(1.2, H.h + 1 + gauss(r) * 13), z: gauss(r) * 30, vx: 2 + r() * 3, vz: 9 + r() * 3, sw: 1 });
+  else for (let i = 0; i < 300; i++) add('star', { eng: i < 26 ? i % 2 : -1, x: H.x + 34 + gauss(r) * 52, y: Math.max(1.2, H.h + 3 + gauss(r) * 17), z: gauss(r) * 44, vx: 2 + r() * 3, vz: 9 + r() * 3, sw: 1 });
   // Wer steht im Weg der Zelle? Zeit, zu der die Nase dort ist
   const v = st.v * KT; for (const b of FB) { b.te = H.t + (b.eng >= 0 ? b.d * 0.35 : (b.x - H.x - 18) / v); if (b.eng >= 0) continue; const p = birdFly(b, b.te, _p2), s = BS.at(R.tr, b.te), y = p.y - s.h, z = p.z - s.z; b.hit = !(S.run === 'avoid' && !R.hit) && ((Math.abs(z) < 2.4 && y > 0.6 && y < 5.8) || (Math.abs(z) < 17.5 && Math.abs(y - 2.6 - Math.abs(z) * 0.09) < 0.7)); }
 }
@@ -34,7 +34,7 @@ function birdFly(b, t, out) {
   return out;
 }
 function placeFlock(t) {
-  if (!RUN) return; const px = S.view === 'over' ? 9 : S.view === 'stat' ? 17 : S.view === 'side' ? 5 : S.view === 'bird' ? 4 : 8, H = RUN.hit || RUN.pass;
+  if (!RUN) return; const px = S.view === 'over' ? 8 : S.view === 'stat' ? 13 : S.view === 'side' ? 5 : S.view === 'bird' ? 4 : S.run === 'app' ? 4.5 : 8, H = RUN.hit || RUN.pass;
   for (const b of FB) { const F = FLK[b.k];
     if (b.stat) { if (S.view !== 'stat') continue; _p.set(b.x + Math.sin(BIRDU.uT.value * 0.05 + b.a) * 60, b.h * HX.v + 40 + (b.gnd ? 0 : 0), b.z); F.put(_p, b.a, 0, 0, b.gnd ? 0 : 0.5, b.gnd ? 1 : 0, seeScale(_p, F.u.len, px)); continue; }
     if (t > b.te && (b.eng >= 0 || b.hit)) continue; if (t - H.t > 30 || (!b.gnd && H.t - t > 40)) continue;
@@ -53,7 +53,7 @@ function placeSmoke(t) {
 /* ---------- Höhenbänder ---------- */
 const BANDG = new T.Group(); OV.add(BANDG);
 const BANDC = ['#e0364b', '#f0a01e', '#2f9e5b'];
-const BANDL = BS.BANDS.map(([a, b, p], i) => { const t = Math.min(b, 5000), g = new T.PlaneGeometry(12600, (t - a) * FT); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: new T.Color(BANDC[i]), transparent: true, opacity: 0.34, depthWrite: false, side: T.DoubleSide, toneMapped: false })); m.position.set(5500, (a + t) / 2 * FT, -1000); m.renderOrder = 18; BANDG.add(m);
+const BANDL = BS.BANDS.map(([a, b, p], i) => { const t = Math.min(b, 5000), g = new T.PlaneGeometry(12600, (t - a) * FT); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: new T.Color(BANDC[i]), transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide, toneMapped: false })); m.position.set(5500, (a + t) / 2 * FT, -1000); m.renderOrder = 18; BANDG.add(m);
   const o = label('v', () => V([9800, 4300, 1300][i], [260, 2300, 4300][i] * FT * HX.v, -1000), () => S.scene === 'fly' && S.view === 'stat', 0); setLabel(o, `${Math.round(p * 100)} %<br><small>${['up to 500 ft', '500 to 3,500 ft', 'above 3,500 ft'][i]}</small>`, undefined, 'lbl v ' + ['red', 'amb', 'grn'][i]); o.d.setAttribute('data-ar-keep', ''); return o; });
 
 function pose(g, s) {

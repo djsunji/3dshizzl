@@ -1984,15 +1984,15 @@ Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Drehzahlen und Grenzen nach 
 
 ### Bauen
 
-Die Quellen liegen in `vogelschlag/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `20-szene.js`, `25-wolken.js` und `35-flughafen.js` Landschaft aus `laerm/`; `28-voegel.js` Vögel; `38-gelaende.js` Deponie, Teich, Fahrzeug; `40-flughafen.js` Schwärme und Abwehr; `42-flug.js`; `45-einschlag.js`; `50-anzeige.js`; `60-lektionen.js`; `70-start.js`).
+Die Quellen liegen in `vogelschlag/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `15-landschaft.js` Höhen, Wasser und Wald; `20-szene.js` Gelände, Himmel, Piste, Bäume; `25-wolken.js`; `35-flughafen.js`; `28-voegel.js` Vögel; `38-gelaende.js` Deponie, Teich, Fahrzeug; `40-flughafen.js` Schwärme und Abwehr; `42-flug.js`; `45-einschlag.js`; `50-anzeige.js`; `60-lektionen.js`; `70-start.js`).
 
 ```sh
 node vogelschlag/src/build.js
 node vogelschlag/src/pruefen.js
 ```
 
-`build.js` fügt alles zu `vogelschlag/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/` sowie die A321neo und das LEAP-1A aus `a321neo/`. Für automatische Prüfungen gibt es `window.BIRD`.
+`build.js` fügt alles zu `vogelschlag/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/` sowie die A321neo und das LEAP-1A aus `a321neo/`. Die Luftbilder `nah.webp`, `mitte.webp` und `fern.webp` liegen daneben und kommen wie `15-landschaft.js` aus `vogelschlag/src/werkzeug/landschaft.py`. Für automatische Prüfungen gibt es `window.BIRD`.
 
 ### Hinweis
 
-Lernmodell, nicht für den Flugbetrieb. Statistik nach dem FAA-Bericht 1990 bis 2025, Regeln nach CS-25, CS-E, Air OPS und ICAO Doc 9137 Teil 3, Verhalten nach Airbus und Transport Canada. Schäden, Triebwerkswerte, Flugleistungen und die Wirkung der Abwehrmittel sind Lehrwerte. Flughafen, Deponie und See sind erfunden.
+Lernmodell, nicht für den Flugbetrieb. Statistik nach dem FAA-Bericht 1990 bis 2025, Regeln nach CS-25, CS-E, Air OPS und ICAO Doc 9137 Teil 3, Verhalten nach Airbus und Transport Canada. Schäden, Triebwerkswerte, Flugleistungen und die Wirkung der Abwehrmittel sind Lehrwerte. Die Landschaft ist das echte Seeland zwischen Murten-, Neuenburger- und Bielersee mit den Alpen im Süden: Luftbild SWISSIMAGE © swisstopo, Höhen AWS Terrain Tiles. Flughafen, Teich und Deponie sind erfunden.

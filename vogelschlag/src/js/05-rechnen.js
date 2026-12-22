@@ -119,7 +119,7 @@ const BS = (() => {
   }
 
   // Zwei Triebwerke weg in 2800 ft: Kurve zum See und Gleitflug. Weg fest vorgegeben, Höhe linear über die Strecke.
-  const LAKE = { x: 5000, z: 7450 };
+  const LAKE = { x: 19500, z: -7600 };
   function geese() {
     const dt = 0.25, tr = [], E = [], h1 = 2800 * FT, v0 = 215 * KT, tan = 0.105, xh = 8300;
     let t = 0, x = xh - v0 * 16, z = 0, h = h1 - v0 * 16 * tan, v = v0, yaw = 0, bank = 0, hit = null; const ev = (k, b, s) => E.push({ k, t, x, z, h, b, s: s || '' });
@@ -127,11 +127,11 @@ const BS = (() => {
     for (; x < xh; t += dt) { tr.push({ t, x, z, h, v: v / KT, conf: 0, gear: 0, th: 8, yaw: 0, bank: 0, thr: [0.86, 0.86], ph: 'air' }); x += v * dt; h += v * tan * dt; }
     hit = { t, x, h, v: v / KT }; ev('hit', 'Geese at 2,800 ft', 'both engines hit');
     const t0 = t, h0 = h; let s = 0;
-    // zuerst Weg rechnen (Kurve nach rechts mit 25° bis das Ziel voraus liegt), dann Höhe verteilen
+    // zuerst Weg rechnen (Kurve mit 25° bis das Ziel voraus liegt), dann Höhe verteilen
     const W = []; let on = false;
     for (let k = 0; k < 2000; k++) {
-      W.push({ t, x, z, yaw, bank, v }); v = lerp(v, 190 * KT, 0.012); const want = Math.atan2(LAKE.z - z, LAKE.x - x), er = want - yaw; if (er < 0.015 && t > t0 + 3) on = true;
-      const bt = t < t0 + 6 ? 0 : on ? clamp(er * 60, -10, 10) : 25; bank = lerp(bank, bt, 0.08);
+      W.push({ t, x, z, yaw, bank, v }); v = lerp(v, 190 * KT, 0.012); const want = Math.atan2(LAKE.z - z, LAKE.x - x), er = want - yaw; if (Math.abs(er) < 0.015 && t > t0 + 3) on = true;
+      const bt = t < t0 + 6 ? 0 : on ? clamp(er * 60, -10, 10) : 25 * Math.sign(er); bank = lerp(bank, bt, 0.08);
       yaw += G * Math.tan(bank * DEG) / v * dt; x += v * Math.cos(yaw) * dt; z += v * Math.sin(yaw) * dt; s += v * dt; t += dt;
       if (Math.hypot(x - LAKE.x, z - LAKE.z) < v * dt * 1.2) break;
     }

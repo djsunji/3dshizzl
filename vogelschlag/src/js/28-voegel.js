@@ -1,7 +1,6 @@
 // Vögel: vier Arten mit Körper, Schnabel, Beinen und einzelnen Schwungfedern. Ein Netz je Art, viele Kopien (InstancedMesh).
 // Flügelschlag, Anlegen der Flügel, aufgerichteter Hals und Beine laufen im Vertex-Shader. Achsen: +x vorwärts, +y oben, z = Flügel.
 const BIRDU = { uT: { value: 0 } };
-const lin = c => new T.Color(c).convertSRGBToLinear();
 const BLOOK = {
   // prof: [Anteil der Länge ab Schwanz, Höhe der Mitte, Radius hoch, Radius breit] (Anteile der Länge); neck: Schulter als Anteil
   star: { ch: 0.075, neck: 0.72, up: 0.35, leg: 0.16, beak: [0.13, '#d9b23a'], legC: '#a4553a', prof: [[0.16, 0, 0.02, 0.05], [0.28, 0, 0.075, 0.085], [0.42, -0.005, 0.125, 0.12], [0.58, 0, 0.14, 0.13], [0.7, 0.02, 0.115, 0.11], [0.78, 0.04, 0.09, 0.085], [0.85, 0.045, 0.07, 0.062], [0.885, 0.04, 0.03, 0.028]], tail: [0.24, 0.07],
@@ -63,7 +62,7 @@ function birdMat(k) {
   m.customProgramCacheKey = () => 'bird' + k; return m;
 }
 const _bm = new T.Matrix4(), _bq = new T.Quaternion(), _be = new T.Euler(0, 0, 0, 'YZX'), _bs = new T.Vector3(), _bp = new T.Vector3();
-const birdShT = cnvT(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.5, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }, false);
+const birdShT = cnvT(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,0.34)'); g.addColorStop(0.5, 'rgba(0,0,0,0.17)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }, false);
 // Schwarm: feste Zahl Kopien; put() setzt einen Vogel, end() blendet den Rest aus. px: kleinste Länge am Bildschirm
 function Flock(k, max) {
   const g = new T.InstancedBufferGeometry(); const s = birdG(k); g.index = s.index; for (const n in s.attributes) g.setAttribute(n, s.attributes[n]);
