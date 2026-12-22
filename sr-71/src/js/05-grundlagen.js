@@ -60,8 +60,8 @@ const toWorld = v => v.applyMatrix4(root.matrixWorld);                // Punkt a
 const lin = c => new T.Color(c).convertSRGBToLinear();
 function M(c, o) { return new T.MeshStandardMaterial(Object.assign({ color: lin(c), roughness: 0.6, metalness: 0 }, o || {})); }
 const SYS = { fuel: '#3b8cf0', oil: '#d99a2b', air: '#63c8f2', hot: '#ff8a3c', exh: '#e0603a', elec: '#f4c838', hyd1: '#e8558c', hyd2: '#a874ea', hyd3: '#f29ac0', hyd4: '#8f9bf2', ctl: '#e9eef3', fire: '#ff5a4a', shock: '#ffd27a', n2: '#9ff0d8', star: '#fff2b0' };
-const COL = { red: 0xb8352c, white: 0xeef0f1, black: 0x101316, g1: 0x2b2e34, g2: 0x24272c, radome: 0x25282d };        // schwarze Farbe mit hoher Wärmeabstrahlung
-const paint = c => M(c, { roughness: 0.5, metalness: 0.18, side: T.DoubleSide, envMapIntensity: 0.7 });
+const COL = { red: 0xb8352c, white: 0xeef0f1, black: 0x101316, g1: 0x17191d, g2: 0x131519, radome: 0x121417 };        // schwarze Farbe mit hoher Wärmeabstrahlung
+const paint = c => M(c, { roughness: 0.6, metalness: 0.12, side: T.DoubleSide, envMapIntensity: 0.42 });
 const MAT = {
   g1: paint(COL.g1), g2: paint(COL.g2), radome: paint(COL.radome), white: M(COL.white, { roughness: 0.4, side: T.DoubleSide, envMapIntensity: 0.45 }), black: M(COL.black, { roughness: 0.42, metalness: 0.15, side: T.DoubleSide }), antiGlare: M(0x3b4146, { roughness: 0.85, side: T.DoubleSide }),
   glass: M(0x5a6a66, { roughness: 0.03, metalness: 0.3, transparent: true, opacity: 0.3, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.9 }),
