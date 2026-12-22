@@ -12,7 +12,7 @@ const TOUR = [
     html: '<p>The swept-back tip increases the span and so lowers induced drag without heavily loading the tip. The wing is swept about 32° at the quarter-chord line and bends by several metres in cruise; in the ultimate load test Boeing bent the tips up by 7.6 m.</p><ul class="exam"><li>Higher aspect ratio ⇒ lower induced drag ⇒ less fuel burn.</li><li>Variable camber: flaps and flaperons move a few degrees in cruise to adapt the aerofoil camber to the weight.</li><li>On the ground the tip hangs lower than in flight: watch the clearance from obstacles.</li></ul>' },
   { name: 'GEnx-1B with chevrons', tag: '72', view: 'eng', preset: 'triebwerk', set: { phase: 'park', eng: [true, true], thr: 0.05, doorCmd: 0, apu: true },
     kurz: 'The fan measures 2.82 m. 18 CFRP blades, a bypass ratio of about 9:1 and serrated nozzle edges (chevrons) make the GEnx economical and quiet. The alternative is the Rolls-Royce Trent 1000.',
-    html: '<p>The nacelle is transparent here: you can see the spinner, fan, the four booster stages, the 10-stage high-pressure compressor, the combustor and the turbines. The fan turns with the low-pressure shaft (N1), the compressor with the high-pressure shaft (N2).</p><dl class="facts"><div><dt>Thrust</dt><dd>up to 76,100 lbf</dd></div><div><dt>Bypass ratio</dt><dd>approx. 9:1</dd></div><div><dt>Compressor</dt><dd>1 fan, 4 booster, 10 HP</dd></div><div><dt>Turbine</dt><dd>2 HP, 7 LP</dd></div></dl><p>The chevrons on the trailing edge of the nacelle and the core nozzle mix the bypass and core flows more gently with the ambient air: this lowers jet noise. On the 787 the engine supplies no bleed air for the cabin, only hot air for its own inlet.</p>' },
+    html: '<p>The nacelle is transparent here: you can see the spinner, fan, the four booster stages, the 10-stage high-pressure compressor, the combustor and the turbines. The fan turns with the low-pressure shaft (N1), the compressor with the high-pressure shaft (N2).</p><dl class="facts"><div><dt>Thrust</dt><dd>up to 76,100 lbf</dd></div><div><dt>Bypass ratio</dt><dd>approx. 9:1</dd></div><div><dt>Compressor</dt><dd>1 fan, 4 booster, 10 HP</dd></div><div><dt>Turbine</dt><dd>2 HP, 7 LP</dd></div></dl><p>The chevrons on the trailing edge of the nacelle mix the bypass flow more gently with the ambient air; the core nozzle behind them is plain: this lowers jet noise. On the 787 the engine supplies no bleed air for the cabin, only hot air for its own inlet.</p>' },
   { name: 'No bleed air: the electric aircraft', tag: '21 / 24 / 30', view: 'home', preset: 'luft', set: { phase: 'to' },
     kurz: 'Cabin air, wing anti-ice, engine starting and brakes run electrically. Each engine drives two starter-generators (VFSG) of 250 kVA each.',
     html: '<p>On the 787 no bleed air flows through the fuselage and wings. Four electric cabin air compressors (CAC) draw in outside air through their own ram air inlets on the belly and feed the two air conditioning packs. Heater mats instead of hot air heat the wing leading edges.</p><dl class="facts"><div><dt>Generators</dt><dd>4 × 250 kVA VFSG, 2 × 225 kVA APU</dd></div><div><dt>Network</dt><dd>235 V AC, ±270 V DC, 115 V AC, 28 V DC</dd></div><div><dt>Hydraulics</dt><dd>L, C, R at 5,000 psi</dd></div></dl><ul class="exam"><li>Advantage: the compressor works only as much as needed, and the engine loses no compressor air ⇒ about 3% less fuel burn.</li><li>The APU (APS 5000) supplies only electricity, no air; the engines start electrically via the VFSGs.</li><li>Hydraulics C: two electric pumps, emergency supply by the RAT.</li></ul>' },
@@ -48,6 +48,30 @@ function setMode(m) {
 }
 $('modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); });
 document.querySelectorAll('#tabs button').forEach((b, i) => { b.textContent = MODE_TABS.model[i]; });
+/* Weiter-Leiste (Projektregel: der Weiter-Knopf ist immer sichtbar und bedienbar): liegt fest unten im Menü, am Handy über der
+   Reiterleiste. Im Reiter Tour blättert sie die Stationen; in den anderen Reitern führt sie zur offenen Station zurück. */
+const NX = document.createElement('div'); NX.className = 'rl-away b787-next'; NX.hidden = true;
+(document.querySelector('.ar-side') || document.body).appendChild(NX);
+function nextBar() {
+  const at = document.querySelector('.ar-tab[aria-selected=true]'), tab = at ? at.dataset.tab : '', i = TOUR.indexOf(S.stop), on = i >= 0;
+  if (tab === 'controls' && S.mode === 'sys' && document.body.dataset.rp !== 'ctl') document.body.dataset.rp = 'ctl';   // sonst bliebe der Reiter leer
+  NX.hidden = !on; document.body.classList.toggle('rl-away-on', on); if (!on) return;
+  const here = tab === 'systems', p = TOUR[i - 1], n = TOUR[i + 1], no = k => 'Station ' + (k + 1);
+  const l = here ? (p ? [i - 1, '‹ ' + no(i - 1), p.name] : null) : [i, '‹ Back to ' + no(i).toLowerCase(), TOUR[i].name];
+  NX.innerHTML = (l ? '<button type="button" class="rl-aw-l" data-g="' + l[0] + '"><small>' + l[1] + '</small><b>' + esc(l[2]) + '</b></button>' : '<span class="rl-aw-l"><small>' + no(i) + ' of ' + TOUR.length + '</small><b>' + esc(TOUR[i].name) + '</b></span>') +
+    '<button type="button" class="rl-btn p" data-g="' + (n ? i + 1 : 0) + '" title="' + esc((n || TOUR[0]).name) + '">' + (n ? 'Next ›' : 'Start again') + '</button>';
+}
+NX.addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const k = +b.dataset.g, back = k === TOUR.indexOf(S.stop), at = document.querySelector('.ar-tab[aria-selected=true]');
+  if (!at || at.dataset.tab !== 'systems') Rahmen.show('systems');
+  if (S.mode !== 'sys') setMode('sys');
+  if (!back) showStop(TOUR[k]);
+  nextBar();
+  const pn = document.querySelector('[data-panel=systems]');
+  if (PHONE.matches) window.scrollBy({ top: docEl.getBoundingClientRect().top - stage.getBoundingClientRect().bottom - 8, behavior: REDUCED ? 'auto' : 'smooth' }); else if (pn) pn.scrollTop = 0;
+});
+document.querySelectorAll('.ar-tab').forEach(b => new MutationObserver(nextBar).observe(b, { attributes: true, attributeFilter: ['aria-selected'] }));
 const STOP_ACTS = {
   gear: () => '<button type="button" class="btn prim" data-a="gear">' + (A.gearCmd ? 'Retract gear' : 'Extend gear') + '</button>'
 };
@@ -67,9 +91,8 @@ function renderStop() {
   const d = S.stop, i = TOUR.indexOf(d);
   docEl.innerHTML = '<div class="dh"><div><p class="ata" style="--c:#ffb224"><i></i>Station ' + (i + 1) + ' of ' + TOUR.length + ' · ' + esc(d.tag) + '</p><h2>' + esc(d.name) + '</h2></div></div>' +
     '<p class="kurz">' + esc(d.kurz) + '</p>' + (d.act ? '<div class="demo">' + STOP_ACTS[d.act]() + '</div>' : '') + d.html +
-    '<div class="demo"><button type="button" class="btn" data-a="prev"' + (i ? '' : ' disabled') + '>‹ Back</button><button type="button" class="btn prim" data-a="next"' + (i < TOUR.length - 1 ? '' : ' disabled') + '>Next ›</button></div>' +
     '<button type="button" class="btn" data-a="ctl" style="width:100%">Open controls</button>';
-  docEl.scrollTop = 0;
+  docEl.scrollTop = 0; nextBar();
 }
 docEl.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, i = TOUR.indexOf(S.stop);

@@ -126,7 +126,7 @@ c = comp({
   const eco = (xa, xb) => { for (let x = xa; x < xb; x += 0.79) EZ.forEach(z => { if (halfW(x, y0 + 0.9) < Math.abs(z) + 0.3) return; ECO.push(rbox(0.46, 0.11, 0.42, 0.04, x, y0 + 0.44, z), rbox(0.09, 0.70, 0.42, 0.035, x + 0.25, y0 + 0.82, z, { rz: -0.12 })); HEAD.push(rbox(0.07, 0.17, 0.30, 0.025, x + 0.275, y0 + 1.08, z, { rz: -0.12, seg: 1 })); LEGS.push(box(0.05, 0.38, 0.05, x, y0 + 0.19, z)); ne++; }); };
   eco(20.1, 34.0); eco(37.1, 48.6);
   /* Gepäckfächer und Decke: Querschnitt als Linienzug (z, Höhe über Boden), entlang der Kabine gezogen */
-  const XB0 = 7.9, XB1 = 48.9, ext = (prof, sgn, xa, xb) => gridGeo([xa == null ? XB0 : xa, xb == null ? XB1 : xb], prof.map((_, i) => i), (x, i) => [x, y0 + prof[i][1], prof[i][0] * sgn], { flip: sgn < 0 });
+  const XB0 = 7.9, XB1 = 48.9, ext = (prof, sgn, xa, xb) => gridGeo(stepsBy(xa == null ? XB0 : xa, xb == null ? XB1 : xb, 1.0), prof.map((_, i) => i), (x, i) => [x, y0 + prof[i][1], Math.min(Math.abs(prof[i][0]), halfW(x, y0 + prof[i][1], 0.06)) * Math.sign(prof[i][0]) * sgn], { flip: sgn < 0 });   /* an den Rumpfenden nie weiter aussen als die Haut */
   const PB = [[2.55, 1.60], [2.14, 1.60], [1.88, 1.66], [1.75, 1.82], [1.73, 2.04], [1.81, 2.17], [2.05, 2.22]], PC = [[0.74, 2.10], [0.82, 1.88], [0.72, 1.74], [0.40, 1.69], [0, 1.68], [-0.40, 1.69], [-0.72, 1.74], [-0.82, 1.88], [-0.74, 2.10]];
   const CEIL = [], LED = [];
   SIDES.forEach(sg => {
@@ -135,7 +135,7 @@ c = comp({
     LED.push(box(XB1 - XB0, 0.025, 0.06, (XB0 + XB1) / 2, y0 + 2.185, 1.80 * sg), box(XB1 - XB0, 0.025, 0.06, (XB0 + XB1) / 2, y0 + 2.115, 0.77 * sg));
   });
   BIN.push(ext(PC, 1));
-  [XB0, XB1].forEach(x => { BIN.push(box(0.04, 0.44, 1.5, x, y0 + 1.90, 0)); SIDES.forEach(sg => BIN.push(box(0.04, 0.6, 0.80, x, y0 + 1.92, 2.14 * sg))); });
+  [XB0, XB1].forEach(x => { BIN.push(box(0.04, 0.44, 1.5, x, y0 + 1.90, 0)); SIDES.forEach(sg => { const zo = Math.min(2.54, halfW(x, y0 + 2.24, 0.25)), zi = Math.min(1.74, zo - 0.1); BIN.push(box(0.04, 0.6, zo - zi, x, y0 + 1.92, (zo + zi) / 2 * sg)); });   /* Abschlusswand der Gepäckfächer: endet innen an der Haut */ });
   /* Bordküchen und Toiletten an den Türen */
   [[7.35, 0.8], [17.3, 0.9], [19.45, 0.7], [34.35, 0.9], [36.5, 0.75], [50.9, 1.2]].forEach(q => GAL.push(box(q[1], 1.95, 2.2, q[0], y0 + 0.98, 0)));
   c.add(merge(F), c.m(0x39414f, { rough: 0.95 }), null, 'Cabin floor');
@@ -160,7 +160,8 @@ c = comp({
   const ld3 = (x, z) => { const s = Math.sign(z), g = new T.BoxGeometry(1.53, 1.6, 1.56); g.translate(x, CFLOOR + 0.8, z); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { if (p.getY(i) < CFLOOR + 0.5 && Math.abs(p.getZ(i)) > Math.abs(z) + 0.5) p.setZ(i, z + s * 0.28); } g.computeVertexNormals(); return g; };
   for (let i = 0; i < 10; i++) [-0.82, 0.82].forEach(z => L.push(ld3(8.2 + i * 1.56, z)));
   for (let i = 0; i < 8; i++) [-0.82, 0.82].forEach(z => L.push(ld3(35.4 + i * 1.53, z)));
-  Fl.push(box(15.6, 0.05, 2 * halfW(15, CFLOOR), 15.2, CFLOOR - 0.03, 0), box(13.4, 0.05, 2 * halfW(41, CFLOOR), 41.6, CFLOOR - 0.03, 0));
+  /* Frachtraumboden folgt der Rumpfkontur (vorn und hinten wird der Rumpf schmaler) */
+  [[7.4, 23.0], [34.9, 48.3]].forEach(r => Fl.push(gridGeo(stepsBy(r[0], r[1], 0.4), [-1, 1], (x, u) => [x, CFLOOR, u * halfW(x, CFLOOR, 0.06)], { flip: true }), gridGeo(stepsBy(r[0], r[1], 0.4), [-1, 1], (x, u) => [x, CFLOOR - 0.05, u * halfW(x, CFLOOR - 0.05, 0.06)])));
   c.add(merge(L), c.m(0xb9bec4, { metal: 0.6, rough: 0.45 }), null, 'LD3-Container');
   c.add(merge(Fl), c.m(0x55595e, { rough: 0.9 }), null, 'Cargo floor');
 })();

@@ -61,9 +61,14 @@ c = comp({
     L.push(cyl(0.045, 0.045, 0.34, 'x', M.x + 0.02, M.y + 0.16, 0.24 * e, 8));                                         // Lenkzylinder
   });
   L.push(rod(V(M.x - 0.14, M.y - 0.02, 0), V(M.x - 0.40, lerp(M.y, ya, 0.5), 0), 0.035, 6), rod(V(M.x - 0.40, lerp(M.y, ya, 0.5), 0), V(B.x - 0.12, ya + 0.14, 0), 0.035, 6));   // Drehmomentschere vorn
+  /* Vier Scheinwerfer am Bein (Foto Paris 2013): unten innen zwei Rollscheinwerfer, darüber aussen zwei Landescheinwerfer */
+  const lamp = [], lens = [];
+  [[0.17, 0.15], [0.37, 0.30]].forEach(q => SIDES.forEach(e => { const lx = lerp(M.x, T0.x, q[1] / (T0.y - M.y)) - 0.16, ly = M.y + q[1]; lamp.push(cyl(0.105, 0.085, 0.16, 'x', lx, ly, q[0] * e, 14), box(0.06, 0.05, 0.2, lx + 0.09, ly, (q[0] - 0.1) * e)); lens.push(cyl(0.092, 0.092, 0.012, 'x', lx - 0.083, ly, q[0] * e, 14)); }));
+  L.push(merge(lamp));
   const tires = [], hubs = [];
   SIDES.forEach(e => { const w = wheelGeo(NG.R, NG.W, NG.x, ya, e * NG.dz); tires.push(w.tire); hubs.push(w.hub); });
   c.add(merge(L), mL, p.inner, 'Shock strut with steering'); c.add(merge(CH), mC, p.inner, 'Piston rod'); c.add(merge(tires), mT, p.inner, 'Tyres'); c.add(merge(hubs), mH, p.inner, 'Rims');
+  c.add(merge(lens), c.m(0xe8eef2, { metal: 0.2, rough: 0.15, glow: 0xdfe8f0, gi: 0.25 }), p.inner, 'Taxi and landing lights', { cast: false });
   GEAR.nose = p;
   /* Knickstreben nach hinten: oben fest am Schacht, unten am Federbein; sie folgen dem Bein beim Einfahren */
   GEAR.nbrace = SIDES.map(e => {
