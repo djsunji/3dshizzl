@@ -23,12 +23,12 @@ controls.minDistance = 0.1; controls.maxDistance = 95; controls.zoomSpeed = 0.9;
 const V3 = (x, y, z) => new T.Vector3(x, y, z);
 const NX = 7.2, X = d => NX - d;
 const GROUND = 0;
-/* Flügel: Spannweite 24,4 m, Fläche 55,7 m², gerade Trapezform. z = Abstand von der Mitte, d-Werte der Kanten; h: Gelenklinie von Klappe und Querruder */
-const WING = { z0: 0.66, z1: 12.2, zf: 7.05, le: z => 5.95 + z * 0.1016, te: z => 9.37 - z * 0.0845, h: z => lerp(5.95 + z * 0.1016, 9.37 - z * 0.0845, 0.77), y: z => 2.02 };
+/* Flügel: Spannweite 24,4 m, Fläche 55,7 m², Trapez mit 6° Pfeilung der 25-%-Linie (Flughandbuch, Riss der U-2C; der Flügel ist derselbe). z = Abstand von der Mitte, d-Werte der Kanten; h: Gelenklinie von Klappe und Querruder */
+const WING = { z0: 0.72, z1: 12.2, zf: 7.43, le: z => 5.98 + z * 0.158, te: z => 9.50 - z * 0.047, h: z => lerp(5.98 + z * 0.158, 9.50 - z * 0.047, 0.77), y: z => 2.02 };
 const camb = (z, c) => 0.08 * c * (1 - c) * (WING.te(z) - WING.le(z));                          // Wölbung des Flügelprofils
 const CAMDIR = [-70, -47, -24, 0, 24, 47, 70];                                               // Blickwinkel der sieben Stellungen, Grad aus der Senkrechten (angenähert)
-const CG = V3(X(6.85), 1.75, 0), QBAY = { x: X(4.4), y0: 0.95 }, JOINT = 11.35, WELL = { d0: 5.3, d1: 6.86, w: 0.33 };                       // Schwerpunkt, Kameraraum, Trennstelle des Hecks
-const SHAPE = { body: [[7.2, 0], [6, 0.3], [4.4, 0.55], [2.35, 0.95], [0, 0.9], [-3, 0.7], [-7.8, 0.32]], wing: [[1.25, 0.6], [0, 12.2], [-1.14, 12.2], [-2.17, 0.6]], tail: [[-5.5, 0.3], [-6.4, 3.05], [-7.3, 3.05], [-7.3, 0.3]] };
+const CG = V3(X(7.44), 1.75, 0), QBAY = { x: X(4.3), y0: 0.95 }, JOINT = 9.66, WELL = { d0: 5.0, d1: 6.86, w: 0.33 };                       // Schwerpunkt, Kameraraum, Trennstelle des Hecks
+const SHAPE = { body: [[7.2, 0], [6, 0.33], [4.4, 0.52], [3.4, 0.86], [1.2, 0.84], [-2, 0.75], [-5, 0.58], [-7.8, 0.32]], wing: [[1.13, 0.6], [-0.71, 12.2], [-1.73, 12.2], [-2.27, 0.6]], tail: [[-5.44, 0.3], [-6.23, 3.18], [-7.0, 3.18], [-7.2, 0.3]] };
 
 /* Umgebung für Metallreflexe: Halle mit Lichtbändern. Nach einem verlorenen Grafikkontext (Handy im Hintergrund) wird sie neu erzeugt. */
 function makeEnv() {
@@ -77,7 +77,7 @@ const MAT = {
   dark: M(0x343a41, { roughness: 0.5, metalness: 0.65 }), rubber: M(0x1a1b1d, { roughness: 0.93 }), skid: M(0x1b1e22, { roughness: 0.45, metalness: 0.35 }), mesh: M(0x15181b, { roughness: 0.75, metalness: 0.4, side: T.DoubleSide }),
   kase: M(0x8f979f, { roughness: 0.5, metalness: 0.65 }), mag: M(0xa4a893, { roughness: 0.55, metalness: 0.45 }), gear: M(0xb9a26a, { roughness: 0.3, metalness: 0.95 }), gear2: M(0x8fa6bd, { roughness: 0.28, metalness: 0.95 }),
   hot: M(0x9b6a4b, { roughness: 0.45, metalness: 0.85, side: T.DoubleSide }), hotD: M(0x5d4a40, { roughness: 0.6, metalness: 0.75, side: T.DoubleSide }), soot: M(0x1d1b1a, { roughness: 0.7, metalness: 0.4, side: T.DoubleSide }), cold: M(0x9fc0d8, { roughness: 0.3, metalness: 0.95 }), turb: M(0xc58a55, { roughness: 0.35, metalness: 0.95 }), turb2: M(0xd8b36a, { roughness: 0.35, metalness: 0.95 }),
-  nozI: M(0x7d7468, { roughness: 0.7, metalness: 0.4, side: T.DoubleSide }), nozO: M(0x5d5a57, { roughness: 0.42, metalness: 0.85, side: T.DoubleSide }), nozS: M(0x45413e, { roughness: 0.5, metalness: 0.8, side: T.DoubleSide }), duct: M(0xe6e8e8, { roughness: 0.4, side: T.DoubleSide, envMapIntensity: 0.4 }), missile: M(0xd4d8da, { roughness: 0.45, metalness: 0.1 }), radarG: M(0xa9b7a0, { roughness: 0.5, metalness: 0.5, side: T.DoubleSide }),
+  nozI: M(0x7d7468, { roughness: 0.7, metalness: 0.4, side: T.DoubleSide }), nozO: M(0x5d5a57, { roughness: 0.42, metalness: 0.85, side: T.DoubleSide }), nozS: M(0x45413e, { roughness: 0.5, metalness: 0.8, side: T.DoubleSide }), duct: M(0x8d949b, { roughness: 0.45, metalness: 0.35, side: T.DoubleSide, envMapIntensity: 0.4 }), missile: M(0xd4d8da, { roughness: 0.45, metalness: 0.1 }), radarG: M(0xa9b7a0, { roughness: 0.5, metalness: 0.5, side: T.DoubleSide }),
   redS: M(0xd6362c, { roughness: 0.45, metalness: 0.2 }), yel: M(0xf0c020, { roughness: 0.55 }), orange: M(0xf07a1e, { roughness: 0.5 }),
   seat: M(0x2b3038, { roughness: 0.92 }), seatB: M(0x323c4c, { roughness: 0.9 }), belt: M(0x3a4048, { roughness: 0.8 }), floor: M(0x50555b, { roughness: 0.92, side: T.DoubleSide }), panel: M(0x1a1d21, { roughness: 0.75 }), panel2: M(0x2a2e33, { roughness: 0.7 }),
   tank: M(0x3b8cf0, { roughness: 0.4, metalness: 0.1, transparent: true, opacity: 0.3, depthWrite: false, side: T.DoubleSide }), tank2: M(0x29c0d8, { roughness: 0.4, metalness: 0.1, transparent: true, opacity: 0.36, depthWrite: false, side: T.DoubleSide }), liq: M(0x2f7fe6, { roughness: 0.2, transparent: true, opacity: 0.72, side: T.DoubleSide }),
@@ -91,7 +91,7 @@ function ghostOf(m) {
 }
 /* Schnitt durch das Triebwerk: senkrechte Ebene durch die Welle, die linke Hälfte der Gehäuse fällt weg.
    Die Ebene gilt im Rumpfsystem und wird mit dem Flugzeug mitbewegt (moveCuts). Schnittflächen = Rückseiten in fester Farbe. */
-const ENG = { z: 0, y: 1.72 }, EX0D = 6.95, EX0 = X(EX0D), PIPE_END = 14.98;                    // Wellenmitte, Vorderkante des Triebwerks und Öffnung am Heck
+const ENG = { z: 0, y: 1.72 }, EX0D = 6.1, EX0 = X(EX0D), PIPE_END = 14.98;                    // Wellenmitte, Vorderkante des Triebwerks und Öffnung am Heck
 const cutL = new T.Plane(V(0, 0, 1), 1e3), CUT0 = new T.Plane(V(0, 0, 1), 0);
 let cutOn = false;
 function moveCuts() { if (cutOn) cutL.copy(CUT0).applyMatrix4(root.matrixWorld); else cutL.constant = 1e3; }
