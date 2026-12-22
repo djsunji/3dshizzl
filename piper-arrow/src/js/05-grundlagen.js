@@ -25,26 +25,28 @@ controls.minDistance = 0.1; controls.maxDistance = 45; controls.zoomSpeed = 0.9;
 const WHEEL = { nx: 0.635, ny: -1.03, nr: 0.18, mx: -1.763, my: -0.995, mr: 0.215, mz: 1.597 };          // Bugrad und Haupträder: Achse und Reifenradius, halbe Spur (Spur 3.19 m, Radstand 2.40 m)
 const STANCE = 0, GROUND = -1.21;
 
-/* Umgebung für Metallreflexe: Halle mit Lichtbändern. Nach einem verlorenen Grafikkontext (Handy im Hintergrund) wird sie neu erzeugt. */
+/* Umgebung für Lack- und Metallreflexe: der Himmel über dem Flugplatz. Blau oben, heller Dunst am Horizont, grauer Boden, die Sonne als heller Fleck
+   und ein paar helle Wolkenfelder, damit Lack, Scheiben und der polierte Spinner etwas zum Spiegeln haben.
+   Nach einem verlorenen Grafikkontext (Handy im Hintergrund) wird sie neu erzeugt. */
 function makeEnv() {
   const es = new T.Scene();
-  const sky = new T.Mesh(new T.SphereGeometry(40, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide, vertexColors: true }));
-  const p = sky.geometry.attributes.position, col = new Float32Array(p.count * 3);
+  const sky = new T.Mesh(new T.SphereGeometry(40, 48, 24), new T.MeshBasicMaterial({ side: T.BackSide, vertexColors: true }));
+  const p = sky.geometry.attributes.position, col = new Float32Array(p.count * 3), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const top = [0.20, 0.36, 0.78], mid = [0.42, 0.62, 1.0], hor = [1.05, 1.10, 1.16], gnd = [0.30, 0.31, 0.31], low = [0.16, 0.17, 0.17];
   for (let i = 0; i < p.count; i++) {
-    const h = p.getY(i) / 40, k = Math.max(0, h);
-    col[i * 3] = 0.06 + 0.24 * k; col[i * 3 + 1] = 0.08 + 0.29 * k; col[i * 3 + 2] = 0.11 + 0.36 * k;
-    if (h < 0) { col[i * 3] = 0.06 - 0.02 * h; col[i * 3 + 1] = 0.07 - 0.02 * h; col[i * 3 + 2] = 0.08 - 0.02 * h; }
+    const h = p.getY(i) / 40, t = Math.max(0, Math.min(1, h));
+    const c = h >= 0.25 ? mix(mid, top, (t - 0.25) / 0.75) : h >= 0 ? mix(hor, mid, Math.pow(t / 0.25, 0.7)) : h > -0.06 ? mix(hor, gnd, -h / 0.06) : mix(gnd, low, Math.min(1, (-h - 0.06) / 0.6));
+    col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
   }
   sky.geometry.setAttribute('color', new T.BufferAttribute(col, 3)); es.add(sky);
   const pane = (x, y, z, w, h, i, tint) => {
     const t = tint || [1, 1, 1], m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(i * t[0], i * t[1], i * t[2]), side: T.DoubleSide }));
     m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m);
   };
-  pane(0, 24, 0, 34, 10, 7); pane(-12, 22, 12, 6, 18, 5); pane(13, 22, -11, 6, 18, 5);
-  pane(-24, 6, 9, 10, 13, 2.4, [1, .96, .9]); pane(24, 7, -7, 10, 15, 2.0, [.85, .93, 1]);
-  pane(0, 5, 28, 20, 8, 2.2); pane(0, 4, -28, 20, 8, 1.5, [.8, .9, 1]); pane(0, -16, 0, 44, 44, .4);
+  pane(18, 27, 15, 7, 7, 16, [1, .96, .88]);                                       // Sonne, in der Richtung des Sonnenlichts
+  pane(-20, 14, 16, 16, 5, 2.2); pane(22, 12, -18, 18, 5, 2.0); pane(-6, 16, -28, 20, 5, 1.8); pane(4, 30, -6, 12, 8, 1.5);          // Wolkenfelder
   const pm = new T.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(es, 0.035).texture;
+  scene.environment = pm.fromScene(es, 0.03).texture;
   pm.dispose();
 }
 makeEnv();
@@ -62,12 +64,14 @@ const toWorld = v => v.applyMatrix4(root.matrix);                // Punkt aus de
 /* Farben sind als sRGB gemeint; three.js r128 rechnet intern linear, deshalb hier umrechnen */
 const lin = c => new T.Color(c).convertSRGBToLinear();
 function M(c, o) { return new T.MeshStandardMaterial(Object.assign({ color: lin(c), roughness: 0.6, metalness: 0 }, o || {})); }
+const PAINT_W = 0xe9ecef;          // Weiss der Lackierung: etwas unter Reinweiss, damit Nieten und Stösse in der Sonne nicht ausbrennen
 const SYS = { fuel: '#3b8cf0', oil: '#d99a2b', air: '#63c8f2', exh: '#e0603a', heat: '#f39a52', elec: '#f4c838', ign: '#ff8f1f', vac: '#b98ae6', pitot: '#3fcf9a', stat: '#35b9c8', hyd: '#e8558c', ctl: '#e9eef3', prop: '#5b8dff' };
-const paint = c => M(c, { roughness: 0.3, metalness: 0.06, side: T.DoubleSide, envMapIntensity: 0.9 });
+/* Flugzeuglack: Farbschicht mit Klarlack darüber, deshalb der weiche Glanz und die scharfen Lichter */
+const paint = c => new T.MeshPhysicalMaterial({ color: lin(c), roughness: 0.42, metalness: 0, clearcoat: 0.7, clearcoatRoughness: 0.14, side: T.DoubleSide, envMapIntensity: 0.75 });
 const MAT = {
-  white: paint(0xf1f3f5), blue: paint(0x1d5fd1), sky: paint(0x3ea2ff),
-  cwhite: paint(0xf1f3f5), cblue: paint(0x1d5fd1), csky: paint(0x3ea2ff),
-  surf: paint(0xf1f3f5), surfBlue: paint(0x1d5fd1),                                  // Ruder und Klappen: bleiben sichtbar, wenn die Haut durchsichtig wird          // Motorhaube, eigene Kopien für «See-through»
+  white: paint(PAINT_W), blue: paint(0x1d5fd1), sky: paint(0x3ea2ff),
+  cwhite: paint(PAINT_W), cblue: paint(0x1d5fd1), csky: paint(0x3ea2ff),
+  surf: paint(PAINT_W), surfBlue: paint(0x1d5fd1),                                  // Ruder und Klappen: bleiben sichtbar, wenn die Haut durchsichtig wird          // Motorhaube, eigene Kopien für «See-through»
   glass: M(0xa9cbe0, { roughness: 0.04, metalness: 0.2, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.8 }),
   alu: M(0xc9ced4, { roughness: 0.34, metalness: 0.92 }),
   steel: M(0x9da6b0, { roughness: 0.28, metalness: 1 }),

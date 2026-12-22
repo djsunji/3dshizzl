@@ -21,7 +21,7 @@ const TANKLIQ = {}, TK = { z0: 1.95, z1: 3.55, a: 0.02, b: 0.285 };
     P_TANKS.g.add(mesh(loft([ring(s * TK.z0, 0.9), ring(s * WING.brk, 0.9), ring(s * TK.z1, 0.9)], { capA: true, capB: true }), shell));
     const g = loft([ring(s * (TK.z0 + 0.01), 0.85), ring(s * WING.brk, 0.85), ring(s * (TK.z1 - 0.01), 0.85)], { capA: true, capB: true }); g.computeBoundingBox();
     const m = mesh(g, MAT.tank); m.userData.keep = true; m.userData.y0 = g.boundingBox.min.y; m.renderOrder = 2; P_TANKS.g.add(m); TANKLIQ[s] = m;
-    const cap = wingPt(s * 3.25, 0.17, true, 1); P_TANKS.g.add(rod(cap, cap.clone().add(V(0, 0.004, 0)), 0.04, MAT.red, 16));
+    const cap = wingPt(s * 3.25, 0.17, true, 1); P_TANKS.g.add(rod(cap.clone().add(V(0, -0.002, 0)), cap.clone().add(V(0, 0.005, 0)), 0.04, MAT.alu, 20, 0.036), box(0.05, 0.008, 0.012, MAT.red, cap.x, cap.y + 0.008, cap.z));
     /* Entnahme innen am tiefsten Punkt, vor dem Holm zum Rumpf, zum Wahlschalter an der linken Seitenwand */
     const on = () => fuelMove() && feeds(s), pts = [Wp(s * (TK.z0 + 0.02), 0.22, 0.7), Wp(s * 1.2, 0.24, 0.5), Wp(s * 0.66, 0.24, 0.4), V(-1.36, -0.50, s * 0.5)];
     if (s > 0) pts.push(V(-1.34, -0.505, 0.1), V(-1.28, -0.505, -0.44), V(-0.80, -0.49, -0.47)); else pts.push(V(-1.2, -0.49, -0.5), V(-0.74, -0.47, -0.5));
@@ -145,6 +145,7 @@ const LIGHTS = { nav: [], strobe: [], bcn: [], land: [] };
   const tip = (s, d) => { const q = wingPt(s * 5.34, 0.10, true, 0.2); return V(q.x - 0.06 - d, q.y + 0.012, q.z); };
   lens(P_NAV, tip(-1, 0), 0xff2a2a, 0.026, 'nav', 0.36); lens(P_NAV, tip(1, 0), 0x22e06a, 0.026, 'nav', 0.36); lens(P_NAV, V(-5.845, -0.215, 0), 0xffffff, 0.02, 'nav', 0.3);
   [1, -1].forEach(s => lens(P_STROBE, tip(s, 0.12).add(V(0, 0.006, s * 0.02)), 0xffffff, 0.022, 'strobe', 1.0));
+  [1, -1].forEach(s => { const c = ball(0.05, MAT.glass, 0, 0, 0, 14); c.scale.set(2.3, 0.62, 0.7); c.position.copy(tip(s, 0.06)); c.raycast = function () {}; c.userData.keep = true; P_NAV.g.add(c); });          // Klarsichthaube über Positions- und Blitzlicht
   const bp = V(-5.80, 1.232, 0); P_BEACON.g.add(rod(V(-5.80, 1.17, 0), V(-5.80, 1.21, 0), 0.024, MAT.dark, 12)); lens(P_BEACON, bp, 0xff2a2a, 0.028, 'bcn', 0.9);
   P_LAND.g.add(rod(NOSELT.clone().add(V(-0.045, 0, 0)), NOSELT.clone().add(V(-0.01, 0, 0)), 0.052, MAT.chrome, 20, 0.06)); lens(P_LAND, NOSELT.clone().add(V(-0.03, 0, 0)), 0xfff4d6, 0.032, 'land', 0.6);
   const beam = mesh(new T.ConeGeometry(1.0, 6, 24, 1, true), new T.MeshBasicMaterial({ color: lin(0xfff4d6), transparent: true, opacity: 0.07, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }));

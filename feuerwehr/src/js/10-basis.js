@@ -1,0 +1,23 @@
+// Grundlagen: Hilfen und Zustand. Die Rechnungen stehen in 05-rechnen.js (NF). Masse im Bild in Metern, y nach oben.
+const T = THREE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const stage = $('#stage'), cv = $('#cv');
+function fail(msg) { const e = $('#err'); if (msg) e.textContent = msg; e.style.display = 'flex'; $('#load').classList.add('done'); }
+const { DEG, clamp, lerp, smooth } = NF, TAU = Math.PI * 2;
+const fmt = n => Math.round(n).toLocaleString('en-US');
+const mmss = s => { s = Math.max(0, Math.floor(s + 1e-6)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const V = (x, y, z) => new T.Vector3(x, y, z);
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+let seed = 7331; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+/* ---------- Zustand ---------- */
+// mode: 'resp' Einsatz auf der Piste, 'cat' Kategorie auf dem Vorfeld, 'pit' Löschversuch, 'brake' heisse Bremsen, 'sig' Handzeichen
+const S = {
+  mode: 'resp', play: false, t: 0, view: 'over', tab: 'lessons', labels: true, night: false, fast: true,
+  // Einsatz
+  st: 'mid', px: 0, from: 0, vis: 'good', surf: 'dry', turn: 35,
+  // Kategorie und Planung
+  ac: 'a321', lv: 'B', cargo: false, mov: 2400, role: 'dest', temp: false, notice: true, ra: false, ad: 7,
+  // Löschmittel, Bremsen, Zeichen
+  agent: 'foam', bk: 'fire', way: 'front', sig: 'evac',
+};
+const C = { red: '#e0364b', green: '#16a34a', amber: '#f2a516', blue: '#1d6fe0', mag: '#d6246e', grey: '#7f8ea3', wind: '#1d6fe0', fire: '#e8590c' };

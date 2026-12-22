@@ -27,6 +27,9 @@ c = comp({
     c.add(rod(at(0.93), at(1.04), 0.085, 14), mS, pv.inner, 'Axle beam');
     c.add(cyl(0.055, 0.055, MG.wz * 2 + 0.16, 'z', ax.x, ax.y, z0, 12), mS, pv.inner, 'Axis');
     c.add(rbox(0.36, 0.22, 0.34, 0.05, MG.x, MG.y + 0.02, z0), mS, pv.inner, 'Pivot');
+    /* Joch: das Bein hängt breit an zwei Lagern, zwei schräge Arme laufen zum Federbein */
+    c.add(cyl(0.05, 0.05, 0.62, 'z', MG.x, MG.y + 0.02, z0, 12), mS, pv.inner, 'Yoke');
+    [-1, 1].forEach(k => c.add(rod(V(MG.x, MG.y + 0.02, z0 + k * 0.29), at(0.30).add(V(0, 0, k * 0.07)), 0.034, 8), mS, pv.inner, 'Yoke'));
     /* Federbeinschere hinter dem Kolben */
     const s1 = at(0.61).add(V(0.10, 0, 0)), s2 = at(0.80).add(V(0.30, 0, 0)), s3 = at(0.97).add(V(0.09, 0, 0));
     [-0.05, 0.05].forEach(dz => { c.add(rod(s1.clone().setZ(z0 + dz), s2.clone().setZ(z0 + dz), 0.02, 6), mS, pv.inner, 'Torque link'); c.add(rod(s2.clone().setZ(z0 + dz), s3.clone().setZ(z0 + dz), 0.02, 6), mS, pv.inner, 'Torque link'); });
@@ -34,6 +37,9 @@ c = comp({
       const w = wheel(MG.r, 0.24, ax.x, ax.y, z0 + k * MG.wz);
       c.add(w[0], mT, pv.inner, 'Tyres'); c.add(w[1], mR, pv.inner, 'Rim with brake');
       c.add(cyl(0.20, 0.20, 0.07, 'z', ax.x, ax.y, z0 + k * (MG.wz - 0.15), 20), mD, pv.inner, 'Multi-disc brake');
+      /* Nabenkappe und Felgenschrauben auf der Aussenseite des Rads */
+      c.add(cyl(0.062, 0.05, 0.05, 'z', ax.x, ax.y, z0 + k * (MG.wz + 0.095), 14), mS, pv.inner, 'Hub cap');
+      c.add(merge(range(0, TAU, 10).slice(1).map(a => cyl(0.012, 0.012, 0.02, 'z', ax.x + 0.135 * Math.cos(a), ax.y + 0.135 * Math.sin(a), z0 + k * (MG.wz + 0.078), 6))), mS, pv.inner, 'Rim with brake');
     });
     /* Knickstrebe: oben fest an der Gondel, unten am Bein; sie folgt dem Bein beim Einfahren (ANIM.links) */
     const b0 = V(MG.x - 1.05, MG.y - 0.34, z0), b1 = at(0.86), lg = new T.Group(); lg.position.copy(b0); c.g.add(lg);
@@ -107,15 +113,17 @@ c = comp({
   id: 'propeller', name: 'Propeller', short: 'Propeller', cat: 'Engines', ata: '61', color: 0x2a2d31, cast: true, recv: true, anchor: [XP - 0.3, YP + 1.9, ZN],
   text: 'Each Dowty R408 propeller has six composite blades with swept tips and a diameter of 4.11 m. The blade angle is adjusted hydraulically with engine oil and controlled by the propeller electronic control (PEC) so that the speed stays constant (constant speed): 1020 rpm for take-off, 850 rpm in cruise. If an engine fails, feathering turns the blades almost into the wind so that the propeller stops and produces little drag. On the ground the beta and reverse range gives braking thrust. Seen from behind, both propellers turn clockwise.',
   facts: [['Blades', '6, composite, swept tips'], ['Diameter', '4.11 m'], ['Speed', '1020 rpm take-off, 850 rpm cruise'], ['Control', 'PEC + propeller valve module, oil pressure'], ['Feather', 'Autofeather, alternate feather'], ['Anti-ice', 'electric heater mats at the blade roots']],
-  parts: ['Spinner', 'Hub', '6 blades', 'Pitch change', 'Heater mats']
+  parts: ['Spinner', 'Hub', '6 blades', 'Leading edge guard (nickel)', 'Pitch change', 'Heater mats']
 });
 (function () {
   const bg = bladeGeo(), mB = c.m(0x1b1d20, { metal: 0.05, rough: 0.50, cc: 0.25, ccr: 0.3 }), mTip = c.m(0xe6c417, { metal: 0.05, rough: 0.55 }), mS = c.m(0x1a1c1f, { metal: 0.1, rough: 0.30, cc: 0.6, ccr: 0.12, env: 0.9 }), mH = c.m(0x3d4146, { metal: 0.7, rough: 0.4 });
   /* gelber Warnstreifen kurz vor der Spitze */
-  const band = (r0, r1) => { const g = bg.clone(), p = g.attributes.position, idx = [], a = g.index.array, ok = i => { const y = p.getY(i); return y > r0 - 1e-4 && y < r1 + 1e-4; };
-    for (let i = 0; i < a.length; i += 3) if (ok(a[i]) && ok(a[i + 1]) && ok(a[i + 2])) idx.push(a[i], a[i + 1], a[i + 2]);
-    g.setIndex(idx); return g; };
-  const tipG = band(1.87, 1.985), bodyG = merge([band(0, 1.87), band(1.985, 9)]);
+  /* Kantenschutz: Nickelblech an der Vorderkante der äusseren Blatthälfte (Reihen um die Vorderkante, 29 Punkte je Schnitt) */
+  const pick = fn => { const g = bg.clone(), p = g.attributes.position, idx = [], a = g.index.array; for (let i = 0; i < a.length; i += 3) if (fn(p, a[i], a[i + 1], a[i + 2])) idx.push(a[i], a[i + 1], a[i + 2]); g.setIndex(idx); return g; };
+  const isLE = (p, i) => { const j = i % 29; return j >= 12 && j <= 16 && p.getY(i) > 1.02; }, le3 = (p, a, b, cc) => isLE(p, a) && isLE(p, b) && isLE(p, cc);
+  const inR = (p, i, r0, r1) => { const y = p.getY(i); return y > r0 - 1e-4 && y < r1 + 1e-4; }, r3 = (p, a, b, cc, r0, r1) => inR(p, a, r0, r1) && inR(p, b, r0, r1) && inR(p, cc, r0, r1);
+  const leG = pick(le3), tipG = pick((p, a, b, cc) => !le3(p, a, b, cc) && r3(p, a, b, cc, 1.87, 1.985)), bodyG = pick((p, a, b, cc) => !le3(p, a, b, cc) && !r3(p, a, b, cc, 1.87, 1.985));
+  const mLE = c.m(0x8c9197, { metal: 0.9, rough: 0.34 });
   /* Spinner: von der Spitze (x = -0.77) bis zur Rückplatte (x = +0.21) */
   const spin = lathe([[0.001, 0], [0.07, 0.022], [0.15, 0.075], [0.23, 0.17], [0.30, 0.30], [0.36, 0.46], [0.405, 0.64], [0.43, 0.82], [0.435, 0.98]], 44, 'x');
   SIDES.forEach(side => {
@@ -127,7 +135,7 @@ c = comp({
     for (let k = 0; k < NBL; k++) {
       const a = new T.Group(); a.rotation.x = k * TAU / NBL; hub.add(a);
       const pb = new T.Group(); a.add(pb);
-      c.add(bodyG, mB, pb, 'Propeller blade'); c.add(tipG, mTip, pb, 'Blade tip');
+      c.add(bodyG, mB, pb, 'Propeller blade'); c.add(tipG, mTip, pb, 'Blade tip'); c.add(leG, mLE, pb, 'Leading edge guard (nickel)');
       c.add(cyl(0.070, 0.082, 0.16, 'y', 0, 0.40, 0, 14), mB, pb, 'Blade root with heater mat');
       blades.push(pb);
     }
