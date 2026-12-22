@@ -1,0 +1,67 @@
+// Diagramme (Leinwand): Winkel über den Umlauf, Konus über Drehzahl, Nacheilung, Nabenmoment, Rumpfantwort, Bodenresonanz, unterhängte Wippe.
+// Alle aus 05-rechnen.js, mit dem laufenden Zustand als Punkt. Zeigen mit Maus oder Finger: Werte an dieser Stelle.
+const CH_H = { rev: 0.62, cone: 0.62, lagb: 0.5, mom: 0.56, resp: 0.64, freq: 0.6, amp: 0.46, under: 0.62 };
+function chartBase(c, X, Y0, xl, yl) {
+  const w = c._w, h = c._h2, g = c.getContext('2d'), L = 46, B = 34, Tt = 20, Rr = 12, x = v => L + (v - X[0]) / (X[1] - X[0]) * (w - L - Rr), y = v => h - B - (v - Y0[0]) / (Y0[1] - Y0[0]) * (h - B - Tt);
+  g.setTransform(c._d, 0, 0, c._d, 0, 0); g.clearRect(0, 0, w, h); g.font = '500 11px Inter, system-ui, sans-serif'; g.lineWidth = 1; g.strokeStyle = TH.grid; g.fillStyle = TH.muted; g.textBaseline = 'middle';
+  for (let v = Math.ceil(Y0[0] / Y0[2]) * Y0[2]; v <= Y0[1] + 1e-6; v += Y0[2]) { g.beginPath(); g.moveTo(L, y(v)); g.lineTo(w - Rr, y(v)); g.stroke(); g.textAlign = 'right'; g.fillText(Y0[2] < 1 ? v.toFixed(1).replace('-', '\u2212') : fmt(v), L - 6, y(v)); }
+  g.textBaseline = 'top'; for (let v = Math.ceil(X[0] / X[2]) * X[2]; v <= X[1] + 1e-6; v += X[2]) { const e = x(v) + g.measureText(fmt(v)).width / 2 > w - 3; g.textAlign = e ? 'right' : 'center'; g.fillText(fmt(v), e ? w - 3 : x(v), h - B + 6); } g.textAlign = 'right'; g.fillText(xl, w - Rr, h - 13); g.textAlign = 'left'; g.fillText(yl, 4, 3);
+  return { g, x, y, w, h, L, B, T: Tt, R: Rr, X, Y: Y0 };
+}
+const lineP = (k, P, c, w, dash) => { const g = k.g; g.save(); g.beginPath(); g.rect(k.L, k.T - 4, k.w - k.L - k.R, k.h - k.B - k.T + 6); g.clip(); g.strokeStyle = c; g.lineWidth = w || 2; g.lineJoin = 'round'; g.setLineDash(dash || []); g.beginPath(); P.forEach(([a, b], i) => i ? g.lineTo(k.x(a), k.y(b)) : g.moveTo(k.x(a), k.y(b))); g.stroke(); g.restore(); };
+const dot = (k, a, b, c, r) => { const g = k.g; if (a < k.X[0] - 1e-6 || a > k.X[1] + 1e-6 || b < k.Y[0] - 1e-6 || b > k.Y[1] + 1e-6) return; g.fillStyle = TH.bg; g.beginPath(); g.arc(k.x(a), k.y(b), (r || 5) + 2, 0, TAU); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(k.x(a), k.y(b), r || 5, 0, TAU); g.fill(); };
+const txt = (k, s, a, b, al, o) => { const g = k.g; g.font = '600 11px Inter, system-ui, sans-serif'; const w = g.measureText(s).width, X = clamp(k.x(a) + (o ? o[0] : 0), k.L + (al === 'right' ? w : al === 'center' ? w / 2 : 0), k.w - k.R - (al === 'right' ? 0 : al === 'center' ? w / 2 : w)); g.fillStyle = TH.bg; g.globalAlpha = 0.78; g.fillRect(X - (al === 'right' ? w : al === 'center' ? w / 2 : 0) - 2, k.y(b) + (o ? o[1] : 0) - 7, w + 4, 14); g.globalAlpha = 1; g.fillStyle = TH.ink; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillText(s, X, k.y(b) + (o ? o[1] : 0)); };
+// Senkrechte Leselinie mit Werten
+function lese(k, c, f) { if (c._hx === undefined || c._hx === null) return; const v = k.X[0] + (c._hx - k.L) / (k.w - k.L - k.R) * (k.X[1] - k.X[0]); if (v < k.X[0] || v > k.X[1]) return; const s = f(v); if (!s) return; const g = k.g; g.strokeStyle = TH.muted; g.lineWidth = 1; g.beginPath(); g.moveTo(k.x(v), k.T); g.lineTo(k.x(v), k.h - k.B); g.stroke(); g.font = '600 11px Inter, system-ui, sans-serif'; const w = Math.max(...s.map(t => g.measureText(t).width)) + 14, X = k.x(v) + 8 + w > k.w - k.R ? k.x(v) - 8 - w : k.x(v) + 8; g.fillStyle = TH.bg; g.strokeStyle = TH.grid; g.beginPath(); g.rect(X, k.T + 2, w, s.length * 15 + 8); g.fill(); g.stroke(); g.fillStyle = TH.ink; g.textAlign = 'left'; g.textBaseline = 'middle'; s.forEach((t, i) => g.fillText(t, X + 7, k.T + 14 + i * 15)); }
+const CB = () => isDark() ? { a: '#4c8df5', r: '#f0596c', g: '#2fbf68', o: '#ff8a2a', v: '#a78bfa' } : { a: '#1d6fe0', r: '#d6243c', g: '#148a42', o: '#e05a00', v: '#7c3aed' };
+const flaeche = (k, P, c, a) => { const g = k.g; g.save(); g.beginPath(); g.rect(k.L, k.T - 4, k.w - k.L - k.R, k.h - k.B - k.T + 6); g.clip(); g.fillStyle = c; g.globalAlpha = a; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(k.x(x), k.y(y)) : g.moveTo(k.x(x), k.y(y))); g.fill(); g.restore(); };
+const HF = k => { const q = CB(); return { h300: q.a, r44: q.r, h125: q.g, h145: q.o, uh60: q.v }[k]; };
+const RESP = {}; const respF = (k, g) => RESP[k + g] || (RESP[k + g] = respond(HD[k], { g, tilt: 3 * RAD, t: 1.5 }));
+// Waagrechte Balken je Kopf, der gewählte ist hervorgehoben
+function balken(c, unit, max, f, o) {
+  const w = c._w, h = c._h2, g = c.getContext('2d'), L = 104, R = 52, T0 = 24, q = CB(), bh = (h - T0 - 8) / 5; g.setTransform(c._d, 0, 0, c._d, 0, 0); g.clearRect(0, 0, w, h); g.textBaseline = 'middle'; g.font = '500 11px Inter, system-ui, sans-serif'; g.fillStyle = TH.muted; g.textAlign = 'left'; g.fillText(unit, 4, 11);
+  if (o && o.leg) { let x = w - 6; g.textAlign = 'right'; for (const [n, k] of o.leg) { g.fillStyle = TH.muted; g.fillText(n, x, 11); x -= g.measureText(n).width + 6; g.fillStyle = q[k]; g.fillRect(x - 9, 7, 9, 8); x -= 17; } }
+  CMPO.forEach((k, i) => { const y = T0 + bh * (i + 0.5), cur = k === S.head, v = f(k); let x = L; g.textAlign = 'right'; g.fillStyle = cur ? TH.ink : TH.muted; g.font = (cur ? '700' : '500') + ' 12px Inter, system-ui, sans-serif'; g.fillText(HD[k].k, L - 10, y); g.fillStyle = TH.grid; g.fillRect(L, y - bh * 0.3, w - L - R, bh * 0.6); v.p.forEach(([a, col]) => { const b = Math.max(0, a) / max * (w - L - R); g.fillStyle = q[col]; g.globalAlpha = cur ? 1 : 0.62; g.fillRect(x, y - bh * 0.3, b, bh * 0.6); g.globalAlpha = 1; x += b; }); g.textAlign = 'left'; g.fillStyle = TH.ink; g.fillText(v.t, w - R + 7, y); });
+}
+const CHARTS = {
+  rev(c) {
+    const k = chartBase(c, [0, 360, 90], [-8, 16, 4], 'Blade position (0° = over the tail)', 'Angle, °'), q = CB(), H = HX(), t = U0.c || colOf(H, U0), P = [], F = [], st = STEADY; flaeche(k, [[180, -8], [360, -8], [360, 16], [180, 16]], TH.muted, 0.09); txt(k, 'Advancing', 90, -7, 'center'); txt(k, 'Retreating', 270, -7, 'center');
+    for (let i = 0; i <= NT; i++) { const p = i / NT * TAU; P.push([p / DEG, (t.th0 + U0.tc * Math.cos(p) + U0.ts * Math.sin(p)) / DEG]); if (st) F.push([p / DEG, st.T[i % NT] / DEG]); } lineP(k, P, q.g, 2.4); if (st) lineP(k, F, q.o, 2.8); txt(k, 'Pitch angle', 45, P[9][1], 'center', [0, -11]); if (st) txt(k, 'Flap angle', 200, F[40][1], 'center', [0, 13]);
+    for (let i = 0; i < H.N; i++) { const p = ((W0.psi + i * TAU / H.N) % TAU + TAU) % TAU; dot(k, p / DEG, clamp(betaOf(ROTO, i) / DEG, -8, 16), i ? TH.muted : TH.ink, i ? 3.5 : 5); }
+    lese(k, c, v => { const i = Math.round(v / 360 * NT) % NT; return [Math.round(v) + '°', 'pitch ' + f1(P[i][1]) + '°'].concat(st ? ['flap ' + f1(F[i][1]) + '°'] : []); });
+  },
+  cone(c) {
+    const H = HX(), k = chartBase(c, [70, 110, 10], [0, 12, 2], 'Rotor speed, %', 'Coning angle, °'), q = CB(); [[0.7, q.g, '70% mass'], [1, q.a, 'Full mass'], [2, q.r, 'Full mass, 2 g']].forEach(([g, f, n], j) => { const P = []; for (let r = 70; r <= 110; r += 2) P.push([r, coneOf(H, H.m * g, r / 100, 1) / DEG]); lineP(k, P, f, 2.4); txt(k, n, 82 + j * 7, P[6 + j * 3][1], 'center', [0, -10]); }); dot(k, clamp(S.nr, 70, 110), clamp(coneOf(H, H.m * S.mk, S.nr / 100, S.g) / DEG, 0, 12), TH.ink, 5.5);
+    lese(k, c, v => [Math.round(v) + '% rpm', 'centrifugal force ' + Math.round(v * v / 100) + '%', 'coning ' + f1(coneOf(H, H.m, v / 100, 1) / DEG) + '°']);
+  },
+  lagb(c) { balken(c, 'Phase lag, degrees (scale starts at 60°)', 32, k => { const d = lagOf(HD[k]) / DEG; return { p: [[d - 60, 'g']], t: Math.round(d) + '°' }; }); },
+  mom(c) { const f = k => [thrK(HD[k], HD[k].m, S.g) / HD[k].Ix, hubK(HD[k]) / HD[k].Ix]; balken(c, 'Roll response, °/s² per degree', 135, k => { const a = f(k); return { p: [[a[0], 'a'], [a[1], 'o']], t: String(Math.round(a[0] + a[1])) }; }, { leg: [['hub', 'o'], ['thrust', 'a']] }); },
+  resp(c) {
+    const k = chartBase(c, [0, 1.75, 0.2], [0, 50, 10], '', 'Bank after a cyclic step, ° over time'), g = k.g; g.fillStyle = TH.bg; g.fillRect(0, k.h - k.B + 3, k.w, k.B); g.fillStyle = TH.muted; g.textAlign = 'center'; g.textBaseline = 'top'; g.font = '500 11px Inter, system-ui, sans-serif'; for (let t = 0; t <= 1.21; t += 0.4) g.fillText(t.toFixed(1) + ' s', k.x(t) + (t ? 0 : 6), k.h - k.B + 6); if (S.g < 0.5) txt(k, 'Low-g', 0.04, 46, 'left');
+    const E = CMPO.map(h => { const R = respF(h, S.g), P = R.filter((r, i) => i % 4 === 0 && r[0] <= 1.4).map(r => [r[0], Math.min(r[1], 52)]); lineP(k, P, HF(h), h === S.head ? 3.6 : 1.7); return { h, y: Math.min(50, P[P.length - 1][1]) }; }).sort((a, b) => a.y - b.y);
+    // Namen am rechten Ende mit Mindestabstand, in der Farbe der Kurve
+    const gap = 14 / (k.h - k.B - k.T) * 50; E.forEach((e, i) => { e.l = i ? Math.max(e.y, E[i - 1].l + gap) : e.y; }); for (let i = 4, m = 48; i >= 0; i--) { E[i].l = Math.min(E[i].l, m); m = E[i].l - gap; } E.forEach(e => { g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = (e.h === S.head ? '700' : '600') + ' 11.5px Inter, system-ui, sans-serif'; g.fillStyle = HF(e.h); g.fillText(HD[e.h].k, k.x(1.43), k.y(Math.max(1.5, e.l))); });
+    if (S.mode === 'free') dot(k, clamp(ROTO.tt || 0, 0, 1.4), clamp(ROTO.ph / DEG, 0, 50), TH.ink, 5); lese(k, c, v => [v.toFixed(2) + ' s'].concat(CMPO.map(h => HD[h].k + ' ' + Math.round(respF(h, S.g)[Math.min(150, Math.round(v * 100))][1]) + '°')));
+  },
+  freq(c) {
+    const H = HX(), hz = 1 / TAU, m = Math.max(4, Math.ceil(H.om * hz)), k = chartBase(c, [0, 110, 20], [0, m, m > 6 ? 2 : 1], 'Rotor speed, %', 'Frequency, Hz'), q = CB(), wb = (H.nz ? resOm(H) : 0.35 * H.om) * hz, P = r => H.om * r / 100 * Math.abs(1 - KZ(H)) * hz; lineP(k, [[0, wb], [110, wb]], q.a, 2.4); lineP(k, [[0, 0], [110, P(110)]], q.o, 2.8); lineP(k, [[0, 0], [110, H.om * 1.1 * hz]], TH.muted, 1.4, [4, 4]); txt(k, 'Rotor speed', 55, H.om * 0.55 * hz, 'right', [-6, -6]); txt(k, 'Fuselage on its gear', 4, wb, 'left', [0, -9]); if (H.nz) { txt(k, 'Slow lead-lag wobble', 108, P(60), 'right', [0, 14]); const r = wb / P(100) * 100; dot(k, r, wb, q.r, 7); } else txt(k, 'No lead-lag hinge: never critical here', 108, P(30), 'right', [0, 12]);
+    const g = k.g; g.strokeStyle = TH.ink; g.lineWidth = 1.4; g.beginPath(); const x = k.x(clamp((RESO ? RESO.nr : 1) * 100, 0, 110)); g.moveTo(x, k.T); g.lineTo(x, k.h - k.B); g.stroke();
+  },
+  amp(c) { const k = chartBase(c, [0, 12, 2], [0, 15, 5], 'Time, s', 'Rocking of the fuselage, cm'), q = CB(), P = RH.map(([t, a]) => [t, Math.min(16, a * 100)]); if (P.length > 1) lineP(k, P, S.dampOk ? q.g : q.r, 2.8); if (P.length) dot(k, Math.min(12, P[P.length - 1][0]), Math.min(15, P[P.length - 1][1]), TH.ink, 5); },
+  under(c) {
+    const w = c._w, h = c._h2, g = c.getContext('2d'), q = CB(), t = 7 * DEG * Math.sin(DT * 1.1), co = 9 * DEG; g.setTransform(c._d, 0, 0, c._d, 0, 0); g.clearRect(0, 0, w, h); g.textBaseline = 'middle';
+    [['Hinge at blade level', 0], ['Underslung: hinge above', 1]].forEach(([n, un], j) => {
+      const W = w / 2, cx = W * (j + 0.5), cy = h * 0.60, L = W * 0.43, rc = L * 0.62, up = rc * Math.sin(co), d = un ? up : 0; g.font = '700 11.5px Inter, system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = TH.ink; g.fillText(n, cx, 12); g.strokeStyle = TH.muted; g.setLineDash([4, 4]); g.lineWidth = 1; g.beginPath(); g.moveTo(cx, 26); g.lineTo(cx, h - 40); g.stroke(); g.setLineDash([]); g.strokeStyle = TH.muted; g.lineWidth = 7; g.beginPath(); g.moveTo(cx, h - 40); g.lineTo(cx, cy - (un ? up : 0)); g.stroke();
+      // Drehpunkt auf der Mastachse; die Blätter hängen un * up darunter
+      const py = cy - d, rot = (x, y) => [cx + x * Math.cos(t) + y * Math.sin(t), py + y * Math.cos(t) - x * Math.sin(t)], R = []; for (const s of [-1, 1]) { const a = rot(0, d), b = rot(s * L * Math.cos(co), d - L * Math.sin(co)), m = rot(s * rc * Math.cos(co), d - rc * Math.sin(co)); g.strokeStyle = TH.ink; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); g.lineCap = 'butt'; g.fillStyle = q.r; g.beginPath(); g.arc(m[0], m[1], 5.5, 0, TAU); g.fill(); R.push([s, Math.abs(m[0] - cx), m]); }
+      if (un) { const a = rot(0, d), b = rot(0, 0); g.strokeStyle = TH.ink; g.lineWidth = 4; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); } g.fillStyle = q.a; g.beginPath(); g.arc(cx, py, 6, 0, TAU); g.fill(); g.strokeStyle = TH.bg; g.lineWidth = 2; g.stroke();
+      const y0 = h - 24, M = rc * Math.cos(co); R.forEach(([s, r]) => { g.strokeStyle = q.r; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx, y0); g.lineTo(cx + s * r, y0); g.stroke(); const p = Math.round(r / M * 100); g.fillStyle = Math.abs(p - 99) > 1 ? q.r : TH.ink; g.font = '700 12px Inter, system-ui, sans-serif'; g.fillText(p + '%', cx + s * M * 0.5, y0 + 13); });
+    });
+  },
+};
+let chT = 0;
+function drawCharts(force) {
+  const now = performance.now(); if (!force && now - chT < 160) return; chT = now;
+  $$('canvas[data-ch]').forEach(c => { const w = c.clientWidth; if (!w || c.offsetParent === null) return; const d = Math.min(2, devicePixelRatio || 1), h = Math.round(w * (CH_H[c.dataset.ch] || 0.6)); if (c._w !== w || c._d !== d) { c._w = w; c._h2 = h; c._d = d; c.width = w * d; c.height = h * d; c.style.height = h + 'px'; }
+    if (!c._on) { c._on = true; const mv = e => { c._hx = e.clientX - c.getBoundingClientRect().left; drawCharts(true); }; c.addEventListener('pointermove', mv); c.addEventListener('pointerdown', mv); c.addEventListener('pointerleave', () => { c._hx = null; }); } CHARTS[c.dataset.ch](c); });
+}
