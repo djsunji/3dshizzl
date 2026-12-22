@@ -102,7 +102,7 @@ const LIGHTS = [];
   /* rotes Licht oben, knapp vor dem Flügel; weisse Blitzlichter oben auf der Leitwerksverkleidung und unten am Rumpf */
   c.add(cyl(0.05, 0.06, 0.02, 'y', 11.9, FT(11.9) + 0.006, 0, 14), mBase, null, 'Anti-collision light, red', { cast: false });
   lm(0xff2a20, 'Beacon red (top of fuselage)', sph(0.045, 11.9, FT(11.9) + 0.04, 0, 1.0, 1.0, 1.0));
-  lm(0xffffff, 'Strobe upper (bullet fairing)', sph(0.04, 30.5, HT.y(0) + 0.305, 0, 1.5, 0.7, 1));
+  lm(0xffffff, 'Strobe upper (bullet fairing)', sph(0.04, 30.5, HT.y(0) + 0.38, 0, 1.5, 0.7, 1));
   c.add(cyl(0.05, 0.06, 0.02, 'y', 15.0, FB(15.0) - 0.006, 0, 14), mBase, null, 'Anti-collision light, lower', { cast: false });
   lm(0xffffff, 'Strobe lower (belly)', sph(0.04, 15.0, FB(15.0) - 0.035, 0, 1.2, 0.8, 1.2));
   /* weisses Positionslicht am Ende der Leitwerksverkleidung */

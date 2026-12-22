@@ -155,8 +155,11 @@ c = comp({
 
 /* ---------- Leitwerk (T-Leitwerk) ---------- */
 /* Seitenflosse in (x, y), aus der Seitenansicht vermessen: h = Höhe über der Wurzel y 1.15; Vorderkante 29° gepfeilt,
-   Hinterkante 19°. Das Höhenleitwerk sitzt 5,43 m über der Rumpfmitte; seine Hinterkante ist gerade, die Vorderkante 13° gepfeilt. */
-const VT = { base: 1.15, h: 4.275, le: h => 27.043 + h * 0.567, ch: h => 3.925 - 0.208 * h, th: 0.145 };
+   Hinterkante 19°. Das Höhenleitwerk sitzt 5,54 m über der Rumpfmitte; seine Hinterkante ist gerade, die Vorderkante 13° gepfeilt.
+   Höhe nach dem Airport Planning Manual des Herstellers (D84APM, Bodenfreiheiten): Höhenleitwerk 7,82 bis 7,86 m und Spitze des
+   Seitenleitwerks 8,21 bis 8,26 m über dem Boden, je nach Gewicht. Die Flosse ist deshalb 0,115 m höher als nach dem Foto vermessen
+   und die Verkleidung oben 0,075 m höher; das Modell steht damit bei 7,86 m und 8,24 m. */
+const VT = { base: 1.15, h: 4.39, le: h => 27.043 + h * 0.567, ch: h => 3.925 - 0.208 * h, th: 0.145 };
 const HORN = 0.46;                                       // Breite des Hornausgleichs am Höhenruder
 const HT = { le: s => 29.24 + s * 0.228, ch: s => 2.57 - 0.228 * s, y: s => VT.base + VT.h, th: () => 0.11, cam: 0, tip: 4.635 };
 /* Rückengrat: ab der Flügelverkleidung rund 0,2 m über dem Rumpfrücken, ab x 22 mit 8° ansteigend in die Flossenvorderkante */
@@ -202,7 +205,7 @@ function finSurf(h0, h1, f0, f1, side, mapUV) {
 c = comp({
   id: 'seitenleitwerk', name: 'Vertical tail', short: 'Vertical tail', cat: 'Structure', ata: '55', color: 0x1b2a4a, cast: true, recv: true, anchor: [29.4, 4.7, 0.3],
   text: 'The fin carries the horizontal tail on top (T-tail). This puts the horizontal tail outside the propeller slipstream and the wing downwash, which keeps longitudinal stability calm. At the front a dorsal fin is attached, which improves directional stability at large sideslip angles. The leading edge carries a de-icing boot.',
-  facts: [['Design', 'T-tail, two-spar box'], ['Sweep', '29° at the leading edge'], ['Aircraft height', '8.34 m above the ground']],
+  facts: [['Design', 'T-tail, two-spar box'], ['Sweep', '29° at the leading edge'], ['Aircraft height', '8.34 m overall (manufacturer); fin tip 8.21 to 8.26 m above the ground, depending on weight']],
   parts: ['Fin', 'Dorsal fin', 'Fairing to the horizontal tail']
 });
 (function () {
@@ -213,7 +216,7 @@ c = comp({
   const secs = range(16.2, 27.76, 44).map(x => ({ x, y0: FT(x) - 0.30, y1: DORS(x), w: lerp(0.17, 0.05, sstep(18.5, 23.5, x)) }));
   c.add(loftOut(secs, 2.2, 16, p => [(p[0] - 16) / 12, (p[1] - 1.0) / 1.7]), c.m(0xffffff, paint({ map: DTEX, side: T.DoubleSide })), null, 'Dorsal fin');
   /* Übergang Seiten- zu Höhenleitwerk: spindelförmige Verkleidung von x 29,0 bis zum Flugzeugende bei 32,83 m */
-  const bs = range(29.04, LEN, 26).map(x => { const u = (x - 29.04) / (LEN - 29.04), sh = Math.pow(Math.sin(PI * Math.pow(u, 0.62)), 0.75); return { x, y0: HT.y(0) - 0.03 - 0.25 * sh, y1: HT.y(0) + 0.03 + 0.28 * sh, w: 0.015 + 0.27 * sh }; });
+  const bs = range(29.04, LEN, 26).map(x => { const u = (x - 29.04) / (LEN - 29.04), sh = Math.pow(Math.sin(PI * Math.pow(u, 0.62)), 0.75); return { x, y0: HT.y(0) - 0.03 - 0.25 * sh, y1: HT.y(0) + 0.03 + 0.355 * sh, w: 0.015 + 0.27 * sh }; });
   c.add(loft(bs, 2.1, 24), c.m(LIV.tail, paint({ side: T.DoubleSide })), null, 'Fairing');
 })();
 c = comp({
