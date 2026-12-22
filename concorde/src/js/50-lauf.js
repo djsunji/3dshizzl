@@ -33,7 +33,7 @@ const FLY = {
 };
 function setRun(r) {
   if (r == null) return; S.stick = null; S.free = false; S.act = r; const n = E.noteN;
-  if (r === 'off') coldState(E); else if (r === 'idle') idleState(E); else if (r === 'power') { idleState(E); all4(E, 100); for (let i = 0; i < 600; i++) stepSim(E, 1 / 60); } else if (r === 'landed') { rollState(E, 0, 0.13, 0); E.nose = E.noseTo = 12.5; } else if (r === 'lineup') { rollState(E, 0, 0.98, 0); } else flyState(E, FLY[r]);
+  if (r === 'off') coldState(E); else if (r === 'idle') idleState(E); else if (r === 'power') { idleState(E); all4(E, 100); for (let i = 0; i < 600; i++) stepSim(E, 1 / 60); } else if (r === 'landed') { rollState(E, 0, 0.13, 0); E.nose = E.noseTo = 12.5; } else if (r === 'lineup') { rollState(E, 0, 0.98, 0); E.nose = E.noseTo = 5; E.vis = 1; } else flyState(E, FLY[r]);
   if (r === 'approach' || r === 'gear' || r === 'landed' || r === 'lineup') E.sw.land = true; E.note = null; E.noteN = n + 1;
 }
 const need = k => { if (S.act !== k || !E.fly) setRun(k); };
