@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-148 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+149 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (19)</summary>
@@ -323,7 +323,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>Aircraft</b> (26)</summary>
+<summary><b>Aircraft</b> (27)</summary>
 
 **Airliners**
 
@@ -345,6 +345,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Piper Arrow (PA-28R)](piper-arrow/)
 - [Piper Seneca V](piper-seneca/)
 - [Diamond DA42](da42/)
+- [Pilatus PC-12 NGX](pc-12/)
 
 **Helicopters**
 
