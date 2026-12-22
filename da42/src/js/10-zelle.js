@@ -3,7 +3,7 @@
    Spannweite, Länge, Höhe, Flächen, Spur und Radstand nach Flughandbuch und Datenblatt; die Umrisse dazwischen sind an einem frei verfügbaren 3D-Modell der DA42 ausgemessen. */
 const HUB = { x: 1.07, y: 1.21, z: 1.72 };
 Object.assign(MAT, {
-  spin: paint(0xf2f4f6), lead: M(0x5b6068, { roughness: 0.5, metalness: 0.8 }), cyl: M(0xb9c0c7, { roughness: 0.25, metalness: 0.9, transparent: true, opacity: 0.38, depthWrite: false, side: T.DoubleSide }),
+  spin: paint(0xf4f5f7), lead: M(0x5b6068, { roughness: 0.5, metalness: 0.8 }), cyl: M(0xb9c0c7, { roughness: 0.25, metalness: 0.9, transparent: true, opacity: 0.38, depthWrite: false, side: T.DoubleSide }),
   kaseG: M(0x969da5, { roughness: 0.55, metalness: 0.6 }), headG: M(0xb9bfc5, { roughness: 0.5, metalness: 0.7 }), cooler: M(0x454d56, { roughness: 0.7, metalness: 0.5 }),
   carbon: M(0x2a2f36, { roughness: 0.45, metalness: 0.25 }), well: M(0x14171b, { roughness: 0.95, side: T.DoubleSide }), titan: M(0xaab1b8, { roughness: 0.55, metalness: 0.7, side: T.DoubleSide }), blue: paint(0x163f8e)
 });
@@ -128,9 +128,9 @@ const P_NAC = part('nacelles', 'airframe'), P_FIRE = part('firewalls', 'airframe
   const g = P_NAC.g, zc = s * HUB.z; g.add(mesh(loft([nacRing(1.0, s, 0.86)].concat(NAC.map(q => nacRing(q[0], s))), { capB: true }), MAT.nac));
   /* Kühllufteinlass unter dem Spinner */
   const lip = (x, y, w, h, z) => { const r = []; for (let j = 0; j < 28; j++) { const u = j / 28 * TAU, c = Math.cos(u), q = Math.sin(u); r.push(V(x, y + Math.sign(q) * Math.pow(Math.abs(q), 0.7) * h, z + Math.sign(c) * Math.pow(Math.abs(c), 0.7) * w)); } return r; };
-  g.add(mesh(loft([lip(0.76, 0.86, 0.235, 0.088, zc), lip(0.94, 0.90, 0.205, 0.066, zc), lip(0.985, 0.905, 0.188, 0.054, zc), lip(0.99, 0.905, 0.178, 0.046, zc), lip(0.95, 0.90, 0.17, 0.042, zc)]), MAT.nac)); g.add(mesh(loft([lip(0.95, 0.90, 0.17, 0.042, zc), lip(0.90, 0.89, 0.165, 0.04, zc)], { capB: true }), MAT.well));
-  /* Ansaugluft: kleine Hutze auf der rechten Seite beider Gondeln; Schlitze für die warme Luft */
-  g.add(mesh(loft([[0.50, 0.02, 0.05], [0.62, 0.05, 0.075], [0.74, 0.062, 0.082], [0.78, 0.058, 0.076]].map(q => { const r = []; for (let j = 0; j < 24; j++) { const u = j / 24 * TAU; r.push(V(q[0], 1.23 + Math.sin(u) * q[2], zc + 0.345 + Math.cos(u) * q[1])); } return r; })), MAT.nac)); { const r = []; for (let j = 0; j < 24; j++) { const u = j / 24 * TAU; r.push(V(0.768, 1.23 + Math.sin(u) * 0.071, zc + 0.345 + Math.cos(u) * 0.053)); } g.add(mesh(loft([r, r.map(p => p.clone().add(V(-0.004, 0, 0)))], { capA: true, capB: true }), MAT.well)); }
+  g.add(mesh(loft([lip(0.74, 0.85, 0.235, 0.10, zc), lip(0.93, 0.878, 0.205, 0.088, zc), lip(0.99, 0.885, 0.19, 0.078, zc), lip(1.0, 0.885, 0.178, 0.068, zc), lip(0.96, 0.882, 0.168, 0.06, zc)]), MAT.nac)); g.add(mesh(loft([lip(0.96, 0.882, 0.168, 0.06, zc), lip(0.88, 0.875, 0.16, 0.055, zc)], { capB: true }), MAT.well)); { const r = lip(1.0, 0.885, 0.172, 0.063, zc); r.push(r[0].clone()); g.add(mesh(sweep(r, 0.007, 6), MAT.rubber)); }
+  /* Kleine Hutze rechts an der unteren Haube: Luft für den Wärmetauscher der Kabinenheizung */
+  g.add(mesh(loft([[0.50, 0.02, 0.05], [0.62, 0.05, 0.075], [0.74, 0.062, 0.082], [0.78, 0.058, 0.076]].map(q => { const r = []; for (let j = 0; j < 24; j++) { const u = j / 24 * TAU; r.push(V(q[0], 1.02 + Math.sin(u) * q[2], zc + 0.345 + Math.cos(u) * q[1])); } return r; })), MAT.nac)); { const r = []; for (let j = 0; j < 24; j++) { const u = j / 24 * TAU; r.push(V(0.768, 1.02 + Math.sin(u) * 0.071, zc + 0.345 + Math.cos(u) * 0.053)); } g.add(mesh(loft([r, r.map(p => p.clone().add(V(-0.004, 0, 0)))], { capA: true, capB: true }), MAT.well)); }
   P_FIRE.g.add(mesh(loft([nacRing(0.035, s, 0.965), nacRing(0.025, s, 0.965)], { capA: true, capB: true, solid: true }), M(0xb9bec4, { roughness: 0.34, metalness: 0.92, side: T.DoubleSide })));
 });
 
@@ -293,8 +293,18 @@ function decal(tex, nu, nv, pt, o) {
     [0.03, 0.955].forEach(x => g.add(mesh(sweep(ring(x), 0.0022, 5), seam)));
     [0, 20].forEach(j => g.add(mesh(sweep([0.955, 0.9, 0.8, 0.65, 0.5, 0.35, 0.2, 0.1, 0.03].map(x => nacRing(x, s, 1.0015)[j]), 0.0022, 5), seam)));
     /* Austritt der Kühlluft: dunkle Öffnung unter der Gondel hinter dem Kühler */
-    const X = [0.34, 0.26, 0.18, 0.10, 0.04], out = mesh(loft(X.map(x => { const r = nacRing(x, s, 1.002); return [27, 28, 29, 30, 31, 32, 33].map(j => r[j]); }), { open: true }), soot); g.add(out);
-    const e0 = V(0.25, 0.80, zc + 0.09), e1 = V(0.03, 0.665, zc + 0.09); g.add(rod(e0, e1, 0.027, pipeM, 18, 0.027, true), rod(e0, e1, 0.0235, soot, 14, 0.0235, true));
+    const X = [0.30, 0.22, 0.14, 0.06, -0.02], out = mesh(loft(X.map(x => { const r = nacRing(x, s, 1.002); return [27, 28, 29, 30, 31, 32, 33].map(j => r[j]); }), { open: true }), soot); g.add(out);
+    const e0 = V(0.04, 0.81, zc + 0.16), e1 = V(-0.15, 0.70, zc + 0.16); g.add(rod(e0, e1, 0.027, pipeM, 18, 0.027, true), rod(e0, e1, 0.0235, soot, 14, 0.0235, true));
+    g.add(mesh(sweep([0.955, 0.9, 0.8, 0.65, 0.5, 0.35, 0.2, 0.1, 0.03].map(x => nacRing(x, s, 1.0015)[10]), 0.0022, 5), seam));                  // Fuge zwischen linker und rechter oberer Haube
+    /* Kiemen: grosser Einlass oben links für Ladeluftkühler und Ansaugluft, kleiner Auslass oben rechts beim Turbolader */
+    const gill = (xs, j0, j1) => { const P = (x, j, k) => { const a = nacRing(x, s, k), i = Math.floor(j), t = j - i; return a[i % 40].clone().lerp(a[(i + 1) % 40], t); }, n = j1 - j0;
+      g.add(mesh(loft(xs.map(x => { const r = []; for (let q = 0; q <= n * 2; q++) r.push(P(x, j0 + q / 2, 1.003)); return r; }), { open: true }), soot));
+      for (let q = 0; q <= n; q++) g.add(mesh(sweep(xs.map(x => P(x, j0 + q, 1.006)), q === 0 || q === n ? 0.008 : 0.0065, 6), MAT.nac));
+      [xs[0], xs[xs.length - 1]].forEach(x => { const r = []; for (let q = 0; q <= n * 2; q++) r.push(P(x, j0 + q / 2, 1.006)); g.add(mesh(sweep(r, 0.008, 6), MAT.nac)); }); };
+    gill([0.90, 0.84, 0.78, 0.72, 0.66, 0.62], 12, 17); gill([0.44, 0.38, 0.32, 0.27], 3, 6);
+    /* Schnellverschlüsse entlang der Fugen */
+    const cam = (x, j) => { const p = nacRing(x, s, 1.001)[j], b = mesh(new T.SphereGeometry(0.0065, 10, 6), MAT.steel, p.x, p.y, p.z); b.scale.x = 0.9; g.add(b); };
+    [2, 6, 14, 18, 23, 27, 33, 37].forEach(j => cam(0.05, j)); [0.82, 0.62, 0.42, 0.22].forEach(x => { cam(x, 0); cam(x, 20); cam(x - 0.1, 10); });
     const top = x => { let i = 1; while (i < NAC.length - 1 && x < NAC[i][0]) i++; const a = NAC[i - 1], b = NAC[i]; return lerp(a[2], b[2], clamp((x - a[0]) / (b[0] - a[0]), 0, 1)); }, ax = -0.78;
     const sl = Math.atan((top(ax + 0.05) - top(ax - 0.05)) / 0.1); [mesh(new T.CylinderGeometry(0.03, 0.03, 0.006, 24), capM, ax, top(ax) + 0.002, zc), mesh(new T.CylinderGeometry(0.038, 0.038, 0.003, 24), ringM, ax, top(ax) + 0.001, zc)].forEach(q => { q.rotation.z = sl; g.add(q); });
   });
