@@ -3418,7 +3418,7 @@ function applyExplode() { EXP.forEach(n => n.o.position.copy(n.ex).multiplyScala
 let exCam = null;
 function explodeCam(e) {
   if (e > 0.3 && S.explode < 0.3) {
-    exCam = { p: camera.position.clone(), t: controls.target.clone() };
+    lastCam = null; exCam = { p: camera.position.clone(), t: controls.target.clone() };
     flyTo(controls.target.clone().add(camera.position.clone().sub(controls.target).multiplyScalar(1 + 0.7 * e)), controls.target.clone(), 0.9);
   } else if (e < 0.3 && exCam) { flyTo(exCam.p, exCam.t, 0.9); exCam = null; }
 }
@@ -3629,7 +3629,8 @@ function flyTo(p, t, dur, fov) {
   camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), f0: camera.fov, p1: p, t1: t, f1: fov, k: 0, dur: dur || 1.0 };
 }
 /* weite Ansichten stehen in der Welt, damit man Querlage und Längsneigung sieht; nahe drehen sich mit dem Flugzeug */
-function goCam(c, wide) { exCam = null; const w = v => wide ? v : toWorld(v), t = w(V(c[3], c[4], c[5])), p = w(V(c[0], c[1], c[2])), k = c[6] ? 1 : wide ? clamp(1.6 / camera.aspect, 1, 2.8) : clamp(1.25 / camera.aspect, 1, 2); p.sub(t).multiplyScalar(k).add(t); flyTo(p, t, undefined, c[6]); }
+let lastCam = null;                                                                      // letzte feste Ansicht, solange niemand selbst dreht; nach einer neuen Bildgrösse wird sie neu eingepasst
+function goCam(c, wide) { lastCam = [c, wide]; exCam = null; const w = v => wide ? v : toWorld(v), t = w(V(c[3], c[4], c[5])), p = w(V(c[0], c[1], c[2])), k = c[6] ? 1 : wide ? clamp(1.6 / camera.aspect, 1, 2.8) : clamp(1.25 / camera.aspect, 1, 2); p.sub(t).multiplyScalar(k).add(t); flyTo(p, t, undefined, c[6]); }
 function goView(n) { if (CAMS[n]) goCam(CAMS[n], n !== 'engine' && n !== 'cockpit'); }
 /* Im Cockpit dreht sich die Kamera mit dem Flugzeug, von aussen nicht */
 const _mo = new T.Matrix4(), _cab = new T.Vector3();
@@ -3643,6 +3644,7 @@ function moveAircraft() {
 }
 const _box = new T.Box3();
 function focusPart(p) {
+  lastCam = null;
   _box.makeEmpty(); p.g.updateWorldMatrix(true, true);
   p.g.traverse(m => { if (m.isMesh && !m.userData.cap && m !== flowMesh && m.geometry && !m.isSprite) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); _box.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)); } });
   if (_box.isEmpty()) return;
@@ -3651,6 +3653,7 @@ function focusPart(p) {
   flyTo(c.clone().addScaledVector(dir, r / Math.tan(FOV * D2R / 2) * 1.25 / Math.min(1, camera.aspect)), c, 0.8);
 }
 controls.addEventListener('change', () => { dirty = true; });
+controls.addEventListener('start', () => { lastCam = null; });
 
 /* ---------- Strömungspunkte: ein Körper mit vielen Kopien ---------- */
 const _m4 = new T.Matrix4(), _v3 = new T.Vector3(), _z4 = new T.Matrix4().makeScale(0, 0, 0);
@@ -3681,7 +3684,7 @@ function updateFlows(dt) {
 
 /* ---------- Schleife ---------- */
 let simAcc = 0, tAnim = 0, lastTh = -1, lastT = 0, running = true;
-function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; }
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); const was = camera.aspect; camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; if (lastCam && Math.abs(was / camera.aspect - 1) > 0.02) goCam(lastCam[0], lastCam[1]); }
 function tick(dt) {
   tAnim += dt; simAcc += Math.min(dt, 0.25);                                                      // auch bei wenigen Bildern je Sekunde läuft die Simulation in Echtzeit
   if (S.altT != null) { const d = S.altT - E.alt, v = Math.max(900, Math.abs(d) * 1.6) * Math.min(dt, 0.25); E.alt = Math.abs(d) <= v ? S.altT : E.alt + Math.sign(d) * v; if (E.alt === S.altT) S.altT = null; }          // Höhenwahl: das Modell wechselt die Höhe im Zeitraffer
