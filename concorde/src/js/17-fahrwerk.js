@@ -18,7 +18,9 @@ const GEAR = { main: [], doors: [], nd: 18.9, ny: 3.98, md: 37.13, my: 3.92, mz:
     sl.add(rod(V(0, -1.2, 0), V(0, ay + 0.02, 0), 0.125, MAT.chrome, 26)); sl.add(mesh(new T.CylinderGeometry(0.17, 0.17, 0.3, 24), MAT.white, 0, ay + 0.02, 0)); sl.add(rod(V(1.0, ay, 0), V(-1.0, ay, 0), 0.12, MAT.white, 22)); sl.add(rod(V(-0.12, -1.75, 0), V(-0.5, -2.35, 0), 0.05, MAT.white, 12)); sl.add(rod(V(-0.5, -2.35, 0), V(-0.12, ay + 0.2, 0), 0.05, MAT.white, 12)); sl.add(rod(V(0.45, ay + 0.12, 0), V(0.14, -1.9, 0), 0.045, MAT.kase, 12));
     const bg = new T.Group(); bg.position.copy(h.position); P_BRK.g.add(bg); const bs = new T.Group(); bg.add(bs);
     [0.935, -0.935].forEach(x => { sl.add(rod(V(x, ay, -0.5), V(x, ay, 0.5), 0.075, MAT.steel, 18)); [0.335, -0.335].forEach(z => { const w = wheel(0.6, 0.40); w.position.set(x, ay, z); sl.add(w); const c = new T.Group(); c.position.set(x, ay, z * 0.62); bs.add(c); for (let k = 0; k < 5; k++) c.add(mesh(new T.CylinderGeometry(0.30, 0.30, 0.022, 36).rotateX(PI / 2), k % 2 ? MAT.carbB = MAT.carbB || M(0x2a2c2f, { roughness: 0.85 }) : MAT.carbA = MAT.carbA || M(0x4a4e52, { roughness: 0.7, metalness: 0.2 }), 0, 0, (k - 2) * 0.03)); }); sl.add(new T.Mesh(sweep(rline([V(0.2, -1.6, 0.05), V(0.22, ay + 0.35, 0.05), V(x * 0.8, ay + 0.2, 0.06), V(x, ay + 0.12, 0.1)], 0.12), 0.014, 6), MAT.rubber)); });
-    GEAR.main.push({ g: h, sl: sl, b: bg, bs: bs, s: s });
+    /* Seitenstrebe: Teleskop vom Bein schräg nach innen oben zum Flügel, wie im Dreiseitenriss von vorn zu sehen. Sie wird beim Einfahren kürzer */
+    const st = [[0.085, MAT.white], [0.055, MAT.chrome]].map(q => { const r = rod(V(0, 0, 0), V(0, 1, 0), q[0], q[1], 18, q[0]); r.userData.keep = true; P_MG.g.add(r); return r; }); h.add(mesh(new T.SphereGeometry(0.12, 16, 12), MAT.white, 0, -1.45, 0));
+    GEAR.main.push({ g: h, sl: sl, b: bg, bs: bs, s: s, st: st });
   });
   /* kleines Doppelrad am Heck: berührt die Bahn zuerst, wenn die Nase zu hoch kommt */
   const t = new T.Group(); t.position.set(X(54.55), 4.92, 0); P_TB.g.add(t); GEAR.tail = t; t.add(rod(V(0, 0, 0), V(-0.55, -0.66, 0), 0.06, MAT.white, 14)); t.add(rod(V(-0.95, 0.12, 0), V(-0.5, -0.58, 0), 0.045, MAT.white, 12)); t.add(rod(V(-0.55, -0.68, -0.2), V(-0.55, -0.68, 0.2), 0.03, MAT.steel, 12)); [1, -1].forEach(s => { const w = wheel(0.17, 0.10); w.position.set(-0.55, -0.68, s * 0.12); t.add(w); });
@@ -32,7 +34,9 @@ const _g1 = V(0, 0, 0);
 function setGear(k) {
   const d = sstep(0, 0.3, k), l = sstep(0.18, 1, k), a = 1 - l, vis = k > 0.01, t = a * 100 * D2R;            // zuerst die Klappen, dann die Beine
   GEAR.nose.rotation.z = t; GEAR.nose.visible = vis; GEAR.brace.visible = l > 0.02; const e = V(X(GEAR.nd) + 1.45 * Math.sin(t), GEAR.ny - 1.45 * Math.cos(t), 0), f = V(X(GEAR.nd + 1.75), 4.1, 0); _g1.copy(e).sub(f); GEAR.brace.position.copy(f).addScaledVector(_g1, 0.5); GEAR.brace.scale.y = _g1.length(); GEAR.brace.quaternion.setFromUnitVectors(_Y, _g1.normalize());
-  GEAR.main.forEach(m => { [m.g, m.b].forEach(g => { g.rotation.x = m.s * a * 89 * D2R; g.position.y = GEAR.my + 0.25 * a; g.visible = vis; }); m.sl.position.y = m.bs.position.y = 0.55 * sstep(0.1, 0.6, a); });
+  GEAR.main.forEach(m => { [m.g, m.b].forEach(g => { g.rotation.x = m.s * a * 89 * D2R; g.position.y = GEAR.my + 0.25 * a; g.visible = vis; }); m.sl.position.y = m.bs.position.y = 0.55 * sstep(0.1, 0.6, a);
+    const th = m.s * a * 89 * D2R, e = V(X(GEAR.md), GEAR.my + 0.25 * a - 1.45 * Math.cos(th), m.s * GEAR.mz - 1.45 * Math.sin(th)), f = V(X(GEAR.md), 4.22, m.s * 1.9); _g1.copy(e).sub(f); const L = _g1.length(); _g1.normalize();
+    m.st.forEach((r, k) => { const n = k ? L : Math.min(L, 1.35); r.visible = l > 0.02; r.position.copy(f).addScaledVector(_g1, n / 2); r.scale.y = n; r.quaternion.setFromUnitVectors(_Y, _g1); }); });
   GEAR.tail.rotation.z = a * 62 * D2R; GEAR.tail.visible = vis; GEAR.doors.forEach(q => { q[0].rotation.z = q[1] * d * (q[2] ? 1 - sstep(0.93, 1, k) : 1); });          // die grossen Klappen unter dem Rumpf schliessen wieder, sobald das Fahrwerk unten ist
   P_GD.bay.visible = vis;
 }

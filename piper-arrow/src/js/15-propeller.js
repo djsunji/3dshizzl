@@ -9,7 +9,7 @@ const BL = [], pist = new T.Group();
 MAT.spin = M(0xe9edf0, { roughness: 0.16, metalness: 0.9, side: T.DoubleSide });
 (function () {
   const rs = [0.075, 0.12, 0.17, 0.235, 0.32, 0.42, 0.53, 0.65, 0.762, 0.85, 0.905, 0.932, BLADE.R], P0 = TAU * 0.762 * Math.tan(BLADE.mid * D2R);
-  const chord = [[0.075, 0.07], [0.12, 0.072], [0.17, 0.088], [0.235, 0.118], [0.32, 0.142], [0.42, 0.156], [0.53, 0.158], [0.65, 0.15], [0.762, 0.136], [0.85, 0.12], [0.905, 0.1], [0.932, 0.075], [0.94, 0.045]];
+  const chord = [[0.075, 0.07], [0.12, 0.072], [0.17, 0.088], [0.235, 0.118], [0.32, 0.142], [0.42, 0.156], [0.53, 0.158], [0.65, 0.15], [0.762, 0.132], [0.85, 0.112], [0.905, 0.09], [0.932, 0.064], [0.94, 0.03]];
   const thick = [[0.075, 1], [0.12, 0.96], [0.17, 0.62], [0.235, 0.34], [0.32, 0.21], [0.42, 0.155], [0.53, 0.125], [0.65, 0.105], [0.762, 0.09], [0.94, 0.07]];
   const ring = r => {
     const c = tab(chord, r), th = tab(thick, r), w = sstep(0.24, 0.12, r), be = Math.atan(P0 / (TAU * r)) , bb = lerp(be, 40 * D2R, sstep(0.3, 0.12, r)), f = { m: 0.035 * (1 - w), p: 0.4, t: th }, sb = Math.sin(bb), cb = Math.cos(bb), out = [], n = 9;
@@ -18,7 +18,7 @@ MAT.spin = M(0xe9edf0, { roughness: 0.16, metalness: 0.9, side: T.DoubleSide });
     for (let k = 1; k < n; k++) out.push(P((1 - Math.cos(k / n * PI)) / 2, false));
     return out;
   };
-  const bg = loft(rs.slice(0, 9).map(ring), { capA: true, capB: true, solid: true }), tg = loft(rs.slice(8).map(ring), { capB: true, solid: true });
+  const bg = loft(rs.slice(0, 10).map(ring), { capA: true, capB: true, solid: true }), tg = loft(rs.slice(9).map(ring), { capB: true, solid: true });          // Blatt schwarz, die äussersten 9 cm weiss
   const bm = M(0x1d2024, { roughness: 0.45, metalness: 0.35 }), pw = M(0xf1f3f5, { roughness: 0.3, metalness: 0.05, side: T.DoubleSide });
   [0, 1].forEach(i => {
     const o = new T.Group(); o.rotation.x = i * PI; propSpin.add(o); const b = new T.Group(); o.add(b); b.add(mesh(bg, bm)); BL.push(b);
@@ -37,8 +37,8 @@ MAT.spin = M(0xe9edf0, { roughness: 0.16, metalness: 0.9, side: T.DoubleSide });
   const coil = []; for (let k = 0; k <= 96; k++) { const a = k / 96 * TAU * 6; coil.push(V(0.082 + 0.066 * k / 96, Math.cos(a) * 0.031, Math.sin(a) * 0.031)); }
   const sp = mesh(sweep(coil, 0.0035, 6), MAT.spring); sp.userData.keep = true; Pg.add(sp); pist.spring = sp;
   const oil = mesh(new T.CylinderGeometry(0.0445, 0.0445, 1, 24).rotateZ(PI / 2), MAT.oilLiq); oil.userData.keep = true; Pg.add(oil); pist.oil = oil;
-  /* Spinner: rund und kräftig, wie am Vorbild; Rückplatte vor der Haube */
-  const S = spinMates[2], pr = [[0.0, -0.024], [0.158, -0.024], [0.162, -0.014]], SL = 0.335; for (let i = 1; i <= 16; i++) { const s = i / 16; pr.push([0.162 * Math.pow(1 - Math.pow(s, 1.8), 0.56), -0.014 + s * SL]); }
+  /* Spinner: polierte Spitzbogenform wie am Vorbild; Rückplatte vor der Haube */
+  const S = spinMates[2], pr = [[0.0, -0.024], [0.158, -0.024], [0.162, -0.014]], SL = 0.335; for (let i = 1; i <= 16; i++) { const s = i / 16; pr.push([0.162 * Math.pow(1 - Math.pow(s, 1.5), 0.74), -0.014 + s * SL]); }
   S.add(mesh(revolve(pr, { axis: 'x', seg: 44, crease: 60, open: true }), MAT.spin));
 })();
 /* Blattwinkel in Grad (bei 30 Zoll). Der Kolben geht mit: mehr Öl, mehr Steigung. */

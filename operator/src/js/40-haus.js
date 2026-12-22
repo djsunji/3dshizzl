@@ -1,0 +1,58 @@
+// Das Gebäude des Betriebs neben der Nase, vorne offen: Büros der Posten, Betriebsleitung, Sitzungszimmer, Behörde daneben. Dazu die Berichtslinien und das AOC auf der Terrasse.
+const HOUSE = group(scene), ZF = 12, ZB = 19, INK = '#13233d';
+const ROOM = {
+  crew: { x0: 51, x1: 60, f: 0, c: '#5c6b7f', n: 'Crew room' }, occ: { x0: 42, x1: 51, f: 0, c: '#35507a', n: 'Operations control' }, sag: { x0: 33, x1: 42, f: 0, c: '#b03a6b', n: 'Safety action group' },
+  fo: { x0: 55.5, x1: 60, f: 1, c: PCOL.fo, n: 'Flight operations' }, ct: { x0: 51, x1: 55.5, f: 1, c: PCOL.ct, n: 'Crew training' }, go: { x0: 46.5, x1: 51, f: 1, c: PCOL.go, n: 'Ground operations' }, ca: { x0: 42, x1: 46.5, f: 1, c: PCOL.ca, n: 'Airworthiness' }, sm: { x0: 37.5, x1: 42, f: 1, c: PCOL.sm, n: 'Safety manager' }, cm: { x0: 33, x1: 37.5, f: 1, c: PCOL.cm, n: 'Compliance' },
+  am: { x0: 46.5, x1: 54.5, f: 2, c: PCOL.am, n: 'Accountable manager' }, srb: { x0: 37.5, x1: 46.5, f: 2, c: '#7a2350', n: 'Safety review board' },
+  auth: { x0: 65.5, x1: 72, f: 0, c: '#46566c', n: 'Authority' },
+};
+const FY = f => 0.15 + f * 3.5, RH = 3.2, rx = k => (ROOM[k].x0 + ROOM[k].x1) / 2;
+const WL = mStd('#eef2f6', { roughness: 0.85 }), FL = mStd('#b9a58c', { roughness: 0.75 }), SLB = mStd('#d5dbe2', { roughness: 0.7 }), WOOD = mStd('#a77a4c', { roughness: 0.55 }), DARK = mStd('#2a313b', { roughness: 0.6 }), LEAF = mStd('#3f7a3c', { roughness: 0.8 }), POT = mStd('#e8e4dc', { roughness: 0.6 });
+const scrT = (() => canvasTex(256, 160, (g, w, h) => { g.fillStyle = '#0e2038'; g.fillRect(0, 0, w, h); g.strokeStyle = '#4fc3ff'; g.lineWidth = 5; g.beginPath(); [120, 96, 104, 70, 82, 44, 52].forEach((y, i) => g.lineTo(16 + i * 37, y)); g.stroke(); g.fillStyle = '#ffc233'; for (let i = 0; i < 6; i++) g.fillRect(18 + i * 38, 140 - i * 3, 20, 8 + i * 3); }).t)();
+const SCR = new T.MeshStandardMaterial({ map: scrT, emissive: 0xffffff, emissiveMap: scrT, emissiveIntensity: 0.9, roughness: 0.4 });
+function desk(p, x, y, z, w) { w = w || 1.9; bx(w, 0.06, 0.85, WOOD, x, y + 0.74, z, p); for (const s of [-1, 1]) bx(0.06, 0.74, 0.8, DARK, x + s * (w / 2 - 0.08), y + 0.37, z, p); const s = bx(0.7, 0.42, 0.04, DARK, x + w * 0.24, y + 1.08, z - 0.1, p); s.castShadow = false; mesh(new T.PlaneGeometry(0.64, 0.37), SCR, p, [x + w * 0.24, y + 1.08, z - 0.075]); }
+function chair(p, x, y, z, a, m) { const g = group(p, [x, y, z]); g.rotation.y = a; bx(0.5, 0.08, 0.5, m || DARK, 0, 0.44, 0, g); bx(0.08, 0.6, 0.5, m || DARK, -0.26, 0.78, 0, g); cy(0.04, 0.4, GM.steel, 0, 0.22, 0, g); return g; }
+function plant(p, x, y, z) { cy(0.2, 0.42, POT, x, y + 0.21, z, p); for (let i = 0; i < 9; i++) { const m = mesh(new T.ConeGeometry(0.09, 0.95, 5), LEAF, p, [x, y + 0.8, z], [0.5 * Math.cos(i * 2.4), 0, 0.5 * Math.sin(i * 2.4)]); m.castShadow = false; m.position.x -= 0.2 * Math.sin(i * 2.4); m.position.z += 0.2 * Math.cos(i * 2.4); } }
+function shelf(p, x, y, z, n) { bx(1.5, 1.9, 0.32, WL, x, y + 0.95, z, p); for (let r = 0; r < 3; r++) for (let i = 0; i < (n || 7); i++) { const q = bx(0.13, 0.4 + 0.07 * ((i * 7 + r) % 3), 0.2, [GM.blue, GM.red, GM.yellow, GM.white, DARK][(i * 3 + r) % 5], x - 0.55 + i * 0.18, y + 0.4 + r * 0.58, z - 0.14, p); q.castShadow = false; } }
+function board(p, x, y, z, w, h, tex) { return mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.55, roughness: 0.6 }), p, [x, y, z], [0, Math.PI, 0]); }
+for (const k in ROOM) {
+  const R = ROOM[k], y = FY(R.f), w = R.x1 - R.x0, cx = rx(k), d = ZB - ZF, g = group(HOUSE); R.g = g;
+  bx(w, 0.3, d, SLB, cx, y - 0.15, (ZF + ZB) / 2, g); mesh(new T.PlaneGeometry(w - 0.12, d), FL, g, [cx, y + 0.012, (ZF + ZB) / 2], [-Math.PI / 2, 0, 0]).receiveShadow = true;
+  bx(w, RH, 0.14, WL, cx, y + RH / 2, ZB, g); const band = bx(w - 0.14, 0.85, 0.05, mStd(R.c, { roughness: 0.6 }), cx, y + 2.68, ZB - 0.1, g); band.castShadow = false;
+  const t = canvasTex(1024, Math.round(1024 * 0.62 / (w - 0.5)), (q, W, H) => { q.fillStyle = '#ffffff'; let s = H * 0.9; q.font = `800 ${s}px ${FONT}`; const m = q.measureText(R.n).width; if (m > W * 0.98) { s *= W * 0.98 / m; q.font = `800 ${s}px ${FONT}`; } q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(R.n, W / 2, H * 0.54); });
+  mesh(new T.PlaneGeometry(w - 0.5, 0.62), new T.MeshBasicMaterial({ map: t.t, transparent: true }), g, [cx, y + 2.68, ZB - 0.14], [0, Math.PI, 0]);
+  for (const s of [R.x0, R.x1]) bx(0.12, RH, d, WL, s, y + RH / 2, (ZF + ZB) / 2, g);
+  R.lamp = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.3 }); mesh(new T.PlaneGeometry(w * 0.5, 0.5), R.lamp, g, [cx, y + RH - 0.04, 15.2], [Math.PI / 2, 0, 0]);
+  if (k === 'am' || k === 'srb' || k === 'auth') bx(w + 0.3, 0.3, d + 0.8, SLB, cx, y + RH + 0.15, (ZF + ZB) / 2 - 0.3, g);
+}
+bx(27.3, 0.3, 7.2, SLB, 46.5, FY(2) - 0.15, 15.5, HOUSE); mesh(new T.PlaneGeometry(27, 7), mStd('#aab3bd', { roughness: 0.9 }), HOUSE, [46.5, FY(2) + 0.005, 15.5], [-Math.PI / 2, 0, 0]).receiveShadow = true;
+for (const [a, b] of [[54.6, 60], [33, 37.4]]) { bx(b - a, 0.05, 0.05, GM.steel, (a + b) / 2, FY(2) + 1, ZF + 0.1, HOUSE); for (let x = a + 0.1; x < b; x += 0.9) bx(0.04, 1, 0.04, GM.steel, x, FY(2) + 0.5, ZF + 0.1, HOUSE); }
+// Einrichtung
+for (const k of ['fo', 'ct', 'go', 'ca', 'sm', 'cm']) { const x = rx(k), y = FY(1), g = ROOM[k].g; desk(g, x, y, 14.6); chair(g, x - 0.1, y, 15.75, Math.PI / 2); shelf(g, x + 1.1, y, ZB - 0.3); plant(g, x - 1.7, y, 18.2); }
+{ const g = ROOM.am.g, y = FY(2); desk(g, 51.6, y, 14.8, 2.8); chair(g, 51.5, y, 16.1, Math.PI / 2); shelf(g, 53.2, y, ZB - 0.3); plant(g, 47.4, y, 18); plant(g, 53.8, y, 13);
+  const t = canvasTex(512, 300, (q, w, h) => { q.fillStyle = '#fff'; q.fillRect(0, 0, w, h); q.fillStyle = INK; q.font = '800 40px ' + FONT; q.fillText('Budget', 26, 56); ['#1d6fe0', '#0f8f86', '#d9780f', '#6a4bc4', '#d6246e'].forEach((c, i) => { q.fillStyle = c; const b = [150, 90, 110, 170, 80][i]; q.fillRect(40 + i * 90, 270 - b, 58, b); }); }); board(g, 48.9, y + 1.45, ZB - 0.09, 2.2, 1.3, t.t); }
+function table(g, x, y, z, l) { bx(l, 0.07, 1.4, WOOD, x, y + 0.74, z, g); for (const s of [-1, 1]) bx(0.1, 0.72, 0.9, DARK, x + s * (l / 2 - 0.5), y + 0.36, z, g); }
+{ table(ROOM.srb.g, 42, FY(2), 15.4, 5.4); for (const x of [40.2, 42, 43.8]) { chair(ROOM.srb.g, x, FY(2), 16.7, Math.PI / 2); chair(ROOM.srb.g, x, FY(2), 14.1, -Math.PI / 2); } plant(ROOM.srb.g, 38.2, FY(2), 18.2); }
+{ table(ROOM.sag.g, 37.5, FY(0), 15.6, 5.0); for (const x of [35.8, 37.5, 39.2]) chair(ROOM.sag.g, x, FY(0), 16.9, Math.PI / 2); plant(ROOM.sag.g, 33.7, FY(0), 18.2); }
+// Tafel im Sitzungszimmer: die Matrix im Kleinen
+{ const t = canvasTex(420, 300, (q, w, h) => { q.fillStyle = '#fff'; q.fillRect(0, 0, w, h); for (let p = 0; p < 5; p++) for (let s = 0; s < 5; s++) { const c = (5 - p) + 'ABCDE'[s]; q.fillStyle = { no: '#d6354a', lim: '#f2b32a', go: '#36a35b' }[OP.zone(c)]; q.fillRect(20 + s * 76, 14 + p * 55, 72, 51); q.fillStyle = '#fff'; q.font = '700 26px ' + FONT; q.fillText(c, 38 + s * 76, 49 + p * 55); } }); board(ROOM.sag.g, 37.5, FY(0) + 1.42, ZB - 0.09, 2.3, 1.62, t.t); }
+{ const g = ROOM.occ.g, y = FY(0); for (const x of [44.3, 48.7]) { desk(g, x, y, 14.9, 2.6); chair(g, x, y, 16.1, Math.PI / 2); }
+  const t = canvasTex(768, 256, (q, w, h) => { q.fillStyle = '#0a1728'; q.fillRect(0, 0, w, h); q.strokeStyle = '#1c3555'; for (let x = 0; x < w; x += 64) { q.beginPath(); q.moveTo(x, 0); q.lineTo(x, h); q.stroke(); } for (let r = 0; r < 5; r++) for (let i = 0; i < 4; i++) { q.fillStyle = ['#38b6ff', '#34d17a', '#ffc233'][(r + i) % 3]; q.fillRect(20 + i * 185 + r * 22, 20 + r * 46, 120, 26); } }); board(g, 46.5, y + 1.4, ZB - 0.09, 5, 1.6, t.t); }
+{ const g = ROOM.crew.g, y = FY(0); table(g, 55.5, y, 15.4, 4.2); shelf(g, 58.6, y, ZB - 0.3); plant(g, 52, y, 18.2); for (const [x, c] of [[54, GM.blue], [55.2, GM.dark]]) bx(0.42, 0.75, 0.3, c, x, y + 0.38, 13.2, g); }
+{ const g = ROOM.auth.g, y = FY(0); desk(g, 69, y, 14.8, 2.4); chair(g, 69, y, 16, Math.PI / 2); shelf(g, 70.6, y, ZB - 0.3); shelf(g, 67.2, y, ZB - 0.3); plant(g, 66.2, y, 13); }
+// Handbuch im Regal der Bodenbetriebe: leuchtet beim Ändern
+const OMB = bx(0.5, 0.62, 0.16, mStd('#d9780f', { emissive: '#d9780f', emissiveIntensity: 0 }), 48.1, FY(1) + 1.1, 14.4, ROOM.go.g);
+
+/* ---------- Berichtslinien ---------- */
+const LINES = {}, YL = FY(2) + 0.12, ZL = ZF - 0.35;
+function repLine(k, col, yb, xt) { const m = mStd(col, { emissive: col, emissiveIntensity: 0.7, roughness: 0.4 }), x = rx(k), g = group(HOUSE), seg = (a, b) => { const d = b.clone().sub(a), l = d.length(); if (l < 0.01) return; const c = mesh(new T.CylinderGeometry(0.075, 0.075, l + 0.1, 10), m, g); c.position.copy(a).addScaledVector(d, 0.5); c.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); };
+  const p = [V(x, FY(1) + 2.1, ZL), V(x, yb, ZL), V(xt, yb, ZL), V(xt, FY(2) + 1.0, ZL)]; for (let i = 0; i < 3; i++) seg(p[i], p[i + 1]); mesh(new T.ConeGeometry(0.24, 0.55, 16), m, g, [xt, FY(2) + 1.2, ZL]); const b = mesh(new T.SphereGeometry(0.15, 14, 10), new T.MeshBasicMaterial({ color: lin(col).multiplyScalar(2.2) }), g); LINES[k] = { g, m, b, p, L: [0, 1, 2].map(i => p[i].distanceTo(p[i + 1])) }; }
+for (const k of OP.NOM) repLine(k, '#2f86ff', YL - 0.32, 50.5); for (const k of ['sm', 'cm']) repLine(k, '#ff3d8b', YL + 0.16, 48.3);
+function runLines(t) { for (const k in LINES) { const l = LINES[k]; if (!l.g.visible) continue; let d = ((t * 2.6 + k.charCodeAt(0)) % (l.L[0] + l.L[1] + l.L[2] + 1.5)), i = 0; while (i < 2 && d > l.L[i]) { d -= l.L[i]; i++; } l.b.position.lerpVectors(l.p[i], l.p[i + 1], Math.min(1, d / Math.max(0.01, l.L[i]))); } }
+
+/* ---------- Das AOC auf der Terrasse, Lampe daneben ---------- */
+const AOCS = slab(paper('Air operator|certificate', [['Operator', 'Ready Air (invented)'], ['Issued by', 'the competent authority'], ['With', 'operations specifications']], 'COMMERCIAL AIR TRANSPORT', '#1d6fe0', { ico: 'AOC' }), 2.9, 3.95, 0.26, '#1d6fe0'); AOCS.position.set(57.4, FY(2), 13.6); AOCS.rotation.order = 'YZX'; AOCS.rotation.y = Math.PI / 2; AOCS.userData.face.emissiveIntensity = 0.12; HOUSE.add(AOCS);
+const RINGS = [0, 1].map(() => { const t = canvasTex(256, 256, g => { g.strokeStyle = '#fff'; g.lineWidth = 16; g.beginPath(); g.arc(128, 128, 104, 0, TAU); g.stroke(); }).t, s = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false })); s.renderOrder = 40; scene.add(s); s.visible = false; return s; });
+// Schriftzug an der Dachkante, blaue Kante an allen Decken
+{ const t = canvasTex(1024, 128, (g, w, h) => { g.fillStyle = '#fff'; g.font = '800 112px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('READY AIR', w / 2, h / 2 + 6); }).t, y = FY(2) + RH + 0.55, B = mStd('#14356f', { roughness: 0.5 }); bx(17.3, 0.95, 0.16, B, 46, y, ZF - 0.78, HOUSE); mesh(new T.PlaneGeometry(6.8, 0.85), new T.MeshBasicMaterial({ map: t, transparent: true }), HOUSE, [46, y, ZF - 0.87], [0, Math.PI, 0]);
+  for (const f of [0, 1]) bx(27.3, 0.32, 0.06, B, 46.5, FY(f + 1) - 0.15, ZF - 0.04, HOUSE); bx(7, 0.34, 0.06, mStd('#46566c'), rx('auth'), FY(0) + RH + 0.15, ZF - 0.73, HOUSE); const a = canvasTex(1024, 128, (g, w, h) => { g.fillStyle = '#fff'; g.font = '800 100px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('AUTHORITY', w / 2, h / 2 + 6); }).t; bx(5.4, 0.8, 0.12, mStd('#46566c'), rx('auth'), FY(0) + RH + 0.75, ZF - 0.7, HOUSE); mesh(new T.PlaneGeometry(5, 0.625), new T.MeshBasicMaterial({ map: a, transparent: true }), HOUSE, [rx('auth'), FY(0) + RH + 0.75, ZF - 0.77], [0, Math.PI, 0]); }
