@@ -248,7 +248,7 @@ const BL = (() => {
 
   /* ---------- Leitwerk im Nachlauf, Deep Stall: Modell frei drehbar um die Querachse ---------- */
   // Leitwerk ab Flügelhinterkante: xt nach hinten, yt nach oben (Modell-Einheiten der Szene)
-  const TAILS = { T: { n: 'CRJ900', xt: 5.6, yt: 2.5, vh: 1 }, low: { n: 'A321neo', xt: 7.7, yt: 0.85, vh: 1 } };
+  const TAILS = { T: { n: 'CRJ900', xt: 6.1, yt: 2.2, vh: 1 }, low: { n: 'A321neo', xt: 7.7, yt: 0.85, vh: 1 } };
   const ASW = 15, wakeTop = a => a < ASW ? 0.25 : 0.25 + 1.5 * smooth(a, ASW, 24) + 0.05 * (a - ASW);
   // Höhe des Leitwerks über der Hinterkante, quer zur Anströmung; Nachlauf: Mitte und halbe Breite bei der Lauflänge x
   function tailPos(cfg, a) { const t = TAILS[cfg], r = a * DEG; return { x: t.xt * Math.cos(r) + t.yt * Math.sin(r), y: -t.xt * Math.sin(r) + t.yt * Math.cos(r) }; }

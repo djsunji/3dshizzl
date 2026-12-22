@@ -1,19 +1,9 @@
-// Leitwerk und Deep Stall mit zwei echten Flugzeugen auf einem Drehlager im Windkanal: CRJ900 (T-Leitwerk, 52-crj900.js) und A321neo (tiefes
-// Leitwerk, Aussenmodell aus a321neo/src). Der Nachlauf des abgerissenen Flügels (Rauch) trifft bei grossem Anstellwinkel das T-Leitwerk.
+// Leitwerk und Deep Stall mit zwei echten Flugzeugen auf einem Drehlager im Windkanal: CRJ900 (T-Leitwerk, Aussenmodell aus
+// crj900/src) und A321neo (tiefes Leitwerk, Aussenmodell aus a321neo/src). Der Nachlauf des abgerissenen Flügels (Rauch) trifft bei grossem Anstellwinkel das T-Leitwerk.
 const KS = 0.82, TLG = group(scene), TB = group(TLG); TLG.scale.setScalar(KS);   // TB dreht mit dem Anstellwinkel um den Schwerpunkt
-// Tragfläche aus Schnitten: [z, xNase, y, Sehne], Profil sym oder round
-function foilSolid(secs, foil, mat, parent, vert, x0, x1) {
-  const n = 28, pos = [], idx = [], a = x0 || 0, b = x1 === undefined ? 1 : x1, R = [];
-  for (let i = 0; i <= n; i++) R.push([lerp(b, a, 0.5 - 0.5 * Math.cos(i / n * Math.PI)), 1]); for (let i = 1; i <= n; i++) R.push([lerp(a, b, 0.5 - 0.5 * Math.cos(i / n * Math.PI)), 0]);
-  const m = R.length;
-  secs.forEach(([z, xl, y, c, t]) => R.forEach(([f, u]) => { const q = BL.surf(foil, f, u); const px = xl + q[0] * c, py = q[1] * c * (t || 1); if (vert) pos.push(px, z, py + y); else pos.push(px, y + py, z); }));
-  for (let s = 0; s < secs.length - 1; s++) for (let i = 0; i < m - 1; i++) { const p = s * m + i; idx.push(p, p + 1, p + m, p + 1, p + m + 1, p + m); }
-  for (const s of [0, secs.length - 1]) for (let i = 1; i < n; i++) { const p = s * m; idx.push(p + i, p + i + 1, p + m - 1 - i, p + i, p + m - 1 - i, p + m - i); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const me = mesh(g, mat, parent); if (mat.side !== T.DoubleSide) { me.material = mat.clone(); me.material.side = T.DoubleSide; } return me;
-}
 /* ---------- Die beiden Flugzeuge: k = Modell-Einheiten je Meter, x0 = Station des Schwerpunkts, Flügelgrundriss le/te/y bei der Station s ---------- */
 const AC = {
-  T: { n: 'CRJ900', k: 0.467, x0: 19.6, y0: 0, semi: CRJ.semi, sb: 1.35, le: CRJ.le, te: CRJ.te, y: CRJ.y, hx: s => CRJ.hle(s), hc: CRJ.hch, hy: () => CRJ.hy, hs: CRJ.hsemi, vane: [3.05, 1.24], g: null },
+  T: { n: 'CRJ900', k: 0.467, x0: 18.4, y0: 0, semi: 11.62, sb: 1.36, le: s => 14.78 + 0.577 * s, te: s => s <= 4.72 ? 20.70 + 0.038 * s : 20.879 + (s - 4.72) * 0.280, y: s => -1.235 + 0.04 * s, hx: s => 32.35 + 0.66 * s, hc: s => 2.65 - 0.365 * s, hy: s => 3.72 - 0.045 * s, hs: 4.2, vane: [3.05, 1.27], g: null },
   low: { n: 'A321neo', k: 0.44, x0: 20.9, y0: 0, semi: 16.4, sb: 1.98, le: s => 17.10 + Math.max(0, s - 1.98) * 0.5095, te: s => s <= 6.3 ? 23.17 + Math.max(0, s - 1.98) * 0.0208 : 23.26 + (s - 6.3) * 0.29163, y: s => -1.25 + 0.0893 * s, hx: s => 38.35 + 0.668 * s, hc: s => 3.9 - 0.4578 * s, hy: s => 0.98 + 0.105 * s, hs: 6.2, vane: [3.4, 1.62], g: null },
 };
 const ac = () => AC[S.cfg];
@@ -36,14 +26,12 @@ function paintSep(m, A, inv) {
 function acGet(cfg) {
   const A = AC[cfg]; if (A.g) return A;
   const g = A.g = group(TB), inv = A.inv = new T.Matrix4(); g.scale.setScalar(A.k); g.position.set(-A.x0 * A.k, -A.y0 * A.k, 0);
-  if (cfg === 'T') { const c = makeCRJ900(); g.add(c.root); c.wing.forEach(m => paintSep(m.material, A, inv)); A.elev = d => c.elev.forEach(f => f(-d * DEG)); }
-  else {
-    const a = window.makeA321(T, renderer, { srgb: false, shadow: false }); a.root.removeFromParent(); a.root.rotation.set(0, 0, 0); a.root.position.set(0, 0, 0); g.add(a.root); a.pose({ gear: 0 });
-    // eigene Werkstoffe für die Flügelteile, damit nur sie die Ablösung zeigen
-    const cl = new Map(), own = m => { if (!cl.has(m)) { const c = m.clone(); cl.set(m, c); if (c.isMeshStandardMaterial) paintSep(c, A, inv); } return cl.get(m); };
-    for (const id of ['fluegel', 'vorfluegel', 'klappen', 'querruder', 'spoiler']) if (a.byId[id]) a.byId[id].g.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(own) : own(o.material); });
-    A.elev = d => a.pose({ pitch: d > 0 ? -d / 17 : -d / 30 });
-  }
+  // eigene Werkstoffe für die Flügelteile, damit nur sie die Ablösung zeigen
+  const cl = new Map(), own = m => { if (!cl.has(m)) { const c = m.clone(); cl.set(m, c); if (c.isMeshStandardMaterial) paintSep(c, A, inv); } return cl.get(m); }, a = cfg === 'T' ? window.makeCRJ900(T, renderer, { srgb: false }) : window.makeA321(T, renderer, { srgb: false, shadow: false });
+  a.root.removeFromParent(); a.root.rotation.set(0, 0, 0); a.root.position.set(0, 0, 0); g.add(a.root); a.comps.forEach(c => { if (c.vis === false) c.g.visible = false; });
+  for (const id of ['fluegel', 'vorfluegel', 'klappen', 'querruder', 'spoiler']) if (a.byId[id]) a.byId[id].g.traverse(o => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(own) : own(o.material); });
+  if (cfg === 'T') A.elev = d => a.ANIM.elev.forEach(p => a.setPivot(p, -d * DEG * p.side));
+  else { a.pose({ gear: 0 }); A.elev = d => a.pose({ pitch: d > 0 ? -d / 17 : -d / 30 }); }
   A.vg = group(g, [A.vane[0], 0.1, A.vane[1]]); A.vg.add(VANE);
   return A;
 }
