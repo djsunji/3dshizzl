@@ -174,17 +174,17 @@ const CLOUDS = [];
 
 /* ---------- Landschaft im Flug: Felder, Wald, Fluss und Strassen, im Shader gerechnet ---------- */
 const LAND = (function () {
-  const u = { uPos: { value: new T.Vector2() }, uRot: { value: 0 }, uHor: { value: new T.Color() }, uK: { value: 1 }, uFade: { value: 6500 } };
+  const u = { uPos: { value: new T.Vector2() }, uRot: { value: 0 }, uHor: { value: new T.Color() }, uK: { value: 1 }, uFade: { value: 6500 }, uS: { value: 1 } };
   const mat = new T.ShaderMaterial({ uniforms: u, toneMapped: false, depthWrite: true,
     vertexShader: 'varying vec2 vP; varying float vD; void main(){ vP = vec2(position.x, -position.y); vec4 mv = modelViewMatrix * vec4(position, 1.0); vD = length(mv.xyz); gl_Position = projectionMatrix * mv; }',
-    fragmentShader: ['precision highp float; varying vec2 vP; varying float vD; uniform vec2 uPos; uniform float uRot, uK, uFade; uniform vec3 uHor;',
+    fragmentShader: ['precision highp float; varying vec2 vP; varying float vD; uniform vec2 uPos; uniform float uRot, uK, uFade, uS; uniform vec3 uHor;',
       'float h(vec2 p){ p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }',
       'float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }',
       'float fbm(vec2 p){ return 0.5 * n(p) + 0.28 * n(p * 2.1 + 7.0) + 0.14 * n(p * 4.3 + 3.0) + 0.08 * n(p * 8.7); }',
-      'void main(){ float c = cos(uRot), s = sin(uRot); vec2 w = mat2(c, s, -s, c) * vP + uPos; w = mod(w, 65536.0);',
+      'void main(){ float c = cos(uRot), s = sin(uRot); vec2 w = mat2(c, s, -s, c) * vP * uS + uPos; w = mod(w, 65536.0);',
       ' vec2 q = w + 60.0 * (vec2(n(w / 420.0), n(w / 420.0 + 9.0)) - 0.5); float big = h(floor(q / 720.0)); float a = big * 1.2; mat2 r = mat2(cos(a), sin(a), -sin(a), cos(a)); vec2 g = r * q; vec2 cell = vec2(150.0 + 130.0 * big, 95.0 + 60.0 * h(floor(q / 720.0) + 4.0)); vec2 id = floor(g / cell), f = fract(g / cell); float k = h(id + big * 91.0);',
       ' vec3 col = k < 0.36 ? vec3(0.105, 0.19, 0.045) : k < 0.58 ? vec3(0.17, 0.235, 0.065) : k < 0.74 ? vec3(0.36, 0.30, 0.12) : k < 0.86 ? vec3(0.21, 0.145, 0.085) : vec3(0.075, 0.15, 0.05);',
-      ' float px = vD * 0.0016; float line = 0.5 + 0.5 * sin(g.x * (k > 0.5 ? 0.9 : 0.55)); col *= mix(1.0, 0.92 + 0.14 * line, clamp(1.5 - px * 0.6, 0.0, 1.0)); col *= 0.86 + 0.28 * n(w / 23.0);',
+      ' float px = vD * uS * 0.0016; float line = 0.5 + 0.5 * sin(g.x * (k > 0.5 ? 0.9 : 0.55)); col *= mix(1.0, 0.92 + 0.14 * line, clamp(1.5 - px * 0.6, 0.0, 1.0)); col *= 0.86 + 0.28 * n(w / 23.0);',
       ' vec2 e = min(f, 1.0 - f) * cell; float hedge = smoothstep(3.0 + px, 1.0, min(e.x, e.y)); col = mix(col, vec3(0.05, 0.09, 0.03), hedge * 0.75);',
       ' float fo = fbm(w / 900.0 + 3.7); float forest = smoothstep(0.53, 0.545, fo); vec3 fc = vec3(0.030, 0.066, 0.026) * (0.7 + 0.7 * mix(0.5, n(w / 7.0), clamp(1.6 - px * 0.25, 0.0, 1.0))); col = mix(col, fc, forest);',
       ' float rv = abs(w.y - 32768.0 * 0.0 - 1500.0 * sin(w.x / 2600.0) - 420.0 * sin(w.x / 730.0) - 9000.0 * (floor(w.y / 9000.0) + 0.5)); float water = smoothstep(46.0 + px, 40.0, rv); col = mix(col, vec3(0.045, 0.105, 0.16), water); float rd = abs(mod(w.x + 170.0 * sin(w.y / 800.0), 3400.0) - 1700.0); col = mix(col, vec3(0.24, 0.24, 0.23), smoothstep(6.0 + px, 4.0, rd) * (1.0 - water));',
@@ -197,7 +197,8 @@ const FLYPOS = { x: 31000, y: 33000, last: 0 };
 function setWorld(E) {
   const f = !!E.fly; if (ENV.visible === f) { ENV.visible = !f; LAND.m.visible = f; HORIZ.position.y = f ? -78 : 0; if (!f) { HORIZ.rotation.y = 0; CLOUDS.forEach(c => c.position.copy(c.userData.p0)); } FLYPOS.last = E.dist; }
   if (!f) return false; const h = E.hdg * D2R, d = E.dist - FLYPOS.last; FLYPOS.last = E.dist; if (Math.abs(d) < 200) { FLYPOS.x = mod(FLYPOS.x + d * Math.cos(h), 65536); FLYPOS.y = mod(FLYPOS.y + d * Math.sin(h), 65536); }
-  LAND.m.position.y = -Math.max(120, E.alt * 0.3048); LAND.u.uPos.value.set(FLYPOS.x, FLYPOS.y); LAND.u.uRot.value = h; LAND.u.uFade.value = 5200 + E.alt * 0.3; HORIZ.rotation.y = h; HORIZ.position.y = -78 - clamp(E.alt / 25000, 0, 1) * 70;
+  const hm = Math.max(120, E.alt * 0.3048), hv = hm < 600 ? hm : 600 + (hm - 600) * 0.16; LAND.m.position.y = -hv; LAND.u.uS.value = hm / hv;          // grosse Höhen: Boden näher, Muster dafür kleiner, sonst verschwindet er im Dunst
+  LAND.u.uPos.value.set(FLYPOS.x, FLYPOS.y); LAND.u.uRot.value = h; LAND.u.uFade.value = 5200 + hv * 2.2; HORIZ.rotation.y = h; HORIZ.position.y = -78 - clamp(E.alt / 25000, 0, 1) * 70;
   /* Wolken ziehen vorbei, unten und seitlich, nie durch das Flugzeug */
   CLOUDS.forEach((c, i) => { const L = 3000, x = mod(c.userData.p0.x * 1.9 + 640 * i - E.dist, L) - L / 2; c.position.set(x, [-150, -260, -120, -330, -210][i], [-430, -760, 480, 820, 300][i]); });
   return true;

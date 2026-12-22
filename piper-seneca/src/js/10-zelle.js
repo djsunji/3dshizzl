@@ -122,12 +122,17 @@ P_DOORS.hinges = [];
     const f0 = fusAt(d[0]), a = fusPt(f0, 9), b = fusPt(f0, 14), h = hinge(V(d[0], a[1], s * a[0]), V(d[0], b[1], s * b[0]), V(1, 0, 0));
     const dm = mesh(h.add(loft(rr, { open: true, uvf: skinUV })), SKIN[s > 0 ? 0 : 1]); dm.userData.keep = true; h.pivot.add(dm);
     const c = V((d[0] + d[1]) / 2, 1.4, 0), dg = mesh(h.add(loft(rr.map(r => r.map(q => q.clone().lerp(c, 0.014))), { open: true, mats: (i, j) => j >= 3 ? 0 : -1 })), [MAT.glass]); dg.userData.keep = true; h.pivot.add(dg);
+    const dl = mesh(h.add(loft(dx.map(x => [9, 10, 11, 12].map(q => { const f = fusAt(x), c = fusPt(f, q), yc = (f[1] + f[8]) / 2; return V(x, yc + (c[1] - yc) * 0.97, s * c[0] * 0.97); })), { open: true })), MAT.lining); h.pivot.add(dl);
     const hd = mesh(new T.BoxGeometry(0.1, 0.018, 0.02), MAT.chrome, d[1] + 0.12, 1.36, s * (fusHalf(d[1] + 0.12, 1.36) + 0.006)); hd.updateMatrix(); hd.geometry.applyMatrix4(hd.matrix); hd.position.set(0, 0, 0); h.pivot.add(mesh(h.add(hd.geometry), MAT.chrome));
     P_DOORS.g.add(h.g); P_DOORS.hinges.push({ h: h, s: s });
   });
   /* Gepäckklappe im Bug links: Platte über der Haut, oben angeschlagen; Gepäckraum dahinter */
   const bd = [1.72, 1.52, 1.32, 1.12], y = [0.82, 0.92, 1.02, 1.10, 1.17], hb = hinge(V(1.12, 1.18, -fusHalf(1.12, 1.18)), V(1.72, 1.18, -fusHalf(1.72, 1.18)), V(0, -1, 0));
   const bm = mesh(hb.add(loft(bd.map(x => y.map(v => V(x, v, -fusHalf(x, v) - 0.004))), { open: true, uvf: skinUV })), SKIN[1]); bm.userData.keep = true; hb.pivot.add(bm); P_BAGD.g.add(hb.g); P_BAGD.hinge = hb;
+  /* Innenverkleidung: Seiten unter den Fenstern, Himmel, Blende unter dem Instrumentenbrett; die Türen tragen ihre eigene */
+  const lx = X.filter(x => x <= 0.84 && x >= -2.6), pin = (x, q, s, d) => { const f = fusAt(x), c = fusPt(f, q), yc = (f[1] + f[8]) / 2; return V(x, yc + (c[1] - yc) * (1 - d), s * c[0] * (1 - d)); }, qs = [3, 5, 7, 9, 10, 11, 12], qh = [18, 20, 22, 24];
+  [1, -1].forEach(s => { const D = DOORS[s > 0 ? 'front' : 'rear'], m = mesh(loft(lx.map(x => qs.map(q => pin(x, q, s, 0.035))), { open: true, mats: (i, j) => j >= 3 && (lx[i] + lx[i + 1]) / 2 < D[0] && (lx[i] + lx[i + 1]) / 2 > D[1] ? -1 : 0 }), [MAT.lining]); m.userData.keep = true; P_FLOOR.g.add(m); });
+  const hx = lx.filter(x => x < -0.02); P_FLOOR.g.add(mesh(loft(hx.map(x => qh.map(q => pin(x, q, 1, 0.03)).concat(qh.slice(0, -1).reverse().map(q => pin(x, q, -1, 0.03)))), { open: true }), MAT.lining));
   P_FLOOR.g.add(box(3.2, 0.025, 1.08, MAT.floor, -0.75, 0.885, 0), box(0.02, 0.9, 1.0, MAT.floor, -2.62, 1.3, 0), box(0.02, 0.62, 0.92, MAT.floor, 0.84, 1.08, 0));
 })();
 
@@ -138,8 +143,7 @@ P_FLAPS.hinges = {}; P_AILS.hinges = {};
   const seg = (zz, a, b) => mesh(loft(zz.map(z => wingRing(s * z, a, b)), { capA: true, capB: true }), MAT.white);
   P_WINGS.g.add(seg([0.45, 0.60, 0.68], 0, 1), seg([0.68, 0.9, 1.1, 1.3, 1.5, 1.9, WING.flap[1] + 0.02], 0, WING.flap[2]), seg([WING.ail[0] - 0.02, 4.2, WING.ail[1] + 0.02], 0, WING.ail[2]));
   const tip = [[WING.ail[1] + 0.02, 1, 0], [5.70, 0.97, 0.01], [5.80, 0.8, 0.05], [5.88, 0.52, 0.13], [5.925, 0.16, 0.24]].map(q => { const r = wingRing(s * q[0], 0, 1, q[1]); r.forEach(p => { p.x = lerp(p.x, -0.8, q[2]); }); return r; });
-  P_WINGS.g.add(mesh(loft(tip, { capA: true, capB: true }), MAT.white));
-  const tr = tip.slice(1).map(r => r.map(p => { const c = V(-0.8, wingSec(s * 5.8).y, p.z); return p.clone().sub(c).multiplyScalar(1.004).add(c); })); P_WINGS.g.add(mesh(loft(tr, { capB: true }), MAT.blue));                   // blaue Randbögen
+  P_WINGS.g.add(mesh(loft(tip.slice(0, 2), { capA: true }), MAT.white), mesh(loft(tip.slice(1), { capB: true }), MAT.blue));                   // blaue Randbögen
   const mov = (p, z0, z1, cut) => { const zi = s * z0, zo = s * z1, A = wingPt(s > 0 ? zi : zo, cut, true, 0), B = wingPt(s > 0 ? zo : zi, cut, true, 0), h = hinge(A, B, V(1, 0, 0)); h.pivot.add(mesh(h.add(loft([wingRing(zi, cut, 1), wingRing(zo, cut, 1)], { capA: true, capB: true })), MAT.surf)); p.g.add(h.g); p.hinges[s] = h; };
   mov(P_FLAPS, WING.flap[0], WING.flap[1], WING.flap[2]); mov(P_AILS, WING.ail[0], WING.ail[1], WING.ail[2]);
   /* Hauptholm und Hinterholm */
@@ -165,10 +169,10 @@ MAT.cwhite2 = MAT.cwhite;
   const sh = new T.Shape(nacRing(1.20, 1).map(q => new T.Vector2(q.z, q.y))), hole = (cx, cy, rx, ry) => { const p = new T.Path(); p.absellipse(cx, cy, rx, ry, 0, TAU, true, 0); sh.holes.push(p); };
   hole(COWLIN.z, NAC.y + COWLIN.y, COWLIN.r, COWLIN.r); hole(-COWLIN.z, NAC.y + COWLIN.y, COWLIN.r, COWLIN.r); hole(0, NAC.y, 0.09, 0.09);
   const fg = new T.ShapeGeometry(sh, 24); fg.rotateY(-PI / 2); fg.translate(1.20, 0, z0); P_COWL.g.add(mesh(fg, MAT.cwhite));
-  [1, -1].forEach(d => P_COWL.g.add(mesh(revolve([[COWLIN.r - 0.004, 1.21], [COWLIN.r + 0.012, 1.21], [COWLIN.r + 0.012, 1.195], [COWLIN.r - 0.004, 1.12]], { axis: 'x', seg: 28 }), MAT.alu, 0, NAC.y + COWLIN.y, z0 + d * COWLIN.z)));
+  [1, -1].forEach(d => P_COWL.g.add(mesh(revolve([[COWLIN.r - 0.004, 1.21], [COWLIN.r + 0.012, 1.21], [COWLIN.r + 0.012, 1.195], [COWLIN.r - 0.004, 1.12]], { axis: 'x', seg: 28 }), MAT.lip, 0, NAC.y + COWLIN.y, z0 + d * COWLIN.z)));
   /* hinterer Teil über und unter dem Flügel */
   const xr = [0.02, -0.1, -0.3, -0.5, -0.65, -0.8, -1.0, -1.15, -1.3]; const nm = mesh(loft(xr.map(x => nacRing(x, 1, z0)), { capB: 0, mats: (i, j) => j >= 22 && j <= 37 ? 1 : 0 }), [MAT.white, MAT.blue]); nm.userData.keep = true; P_NAC.g.add(nm);
-  P_NAC.g.add(mesh(loft([nacRing(0.025, 0.985, z0), nacRing(0.017, 0.985, z0)], { capA: true, capB: true }), M(0xb9bec4, { roughness: 0.3, metalness: 0.95, side: T.DoubleSide })));          // Brandschott
+  P_NAC.g.add(mesh(loft([nacRing(0.025, 0.985, z0), nacRing(0.017, 0.985, z0)], { capA: true, capB: true }), MAT.firewall));          // Brandschott
   /* Kühlluftklappe unten, vorn angeschlagen */
   const fx = [0.4, 0.3, 0.2, 0.1], pt = (x, j) => { const p = nacPt(x, j / 40 * TAU, 1); p.z += z0; return p; }, h = hinge(V(0.4, pt(0.4, 30).y, z0 - 0.2), V(0.4, pt(0.4, 30).y, z0 + 0.2), V(1, 0, 0));
   h.pivot.add(mesh(h.add(loft(fx.map(x => [27, 28, 29, 30, 31, 32, 33].map(j => pt(x, j))), { open: true })), MAT.surfBlue)); P_CFLAP.g.add(h.g); cowlFlaps.push(h.pivot);
@@ -203,7 +207,7 @@ const htPt = (z, k) => (xc, up) => V(HT.le - HT.c * xc, HT.y + HT.c * foilY(S10,
   const tb = y => 1 - 0.09 / sec(y).c; rl(1.56, 1.72, 1); rl(1.72, 2.12, tb); rl(2.12, 2.95, 1); P_RUD.g.add(hr.g); P_RUD.hinge = hr;
   const xt2 = y => sec(y).le - sec(y).c * tb(y), hrt = hinge(V(xt2(1.73), 1.73, 0).applyMatrix4(hr.inv), V(xt2(2.11), 2.11, 0).applyMatrix4(hr.inv), V(1, 0, 0)), rg = loft([1.73, 2.11].map(y => symRing(P(y), tb(y), 1)), { capA: true, capB: true }); rg.applyMatrix4(hr.inv); hrt.pivot.add(mesh(hrt.add(rg), MAT.surfBlue)); P_RTAB.g.add(hrt.g); hr.pivot.add(P_RTAB.g); P_RTAB.hinge = hrt;
   const tx = canvasTex(512, 128, (x, w, hh) => { x.clearRect(0, 0, w, hh); x.font = '800 92px Inter, "Segoe UI", system-ui, sans-serif'; x.textBaseline = 'middle'; x.fillStyle = '#0b2350'; x.fillText('ATPL', 8, 68); const a = x.measureText('ATPL').width; x.fillStyle = '#1e8ff0'; x.fillText('Ready', 8 + a, 68); });
-  [1, -1].forEach(s => { const m = mesh(new T.PlaneGeometry(0.66, 0.165), new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); const c = P(2.3)(0.38, s > 0); m.position.set(c.x + 0.02, c.y, c.z + s * 0.006); m.rotation.y = s > 0 ? 0 : PI; m.raycast = function () {}; m.userData.keep = true; P_FIN.g.add(m); });
+  [1, -1].forEach(s => { const m = mesh(new T.PlaneGeometry(0.52, 0.13), new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); const c = P(2.3)(0.38, s > 0); m.position.set(c.x + 0.07, c.y, c.z + s * 0.006); m.rotation.y = s > 0 ? 0 : PI; m.raycast = function () {}; m.userData.keep = true; P_FIN.g.add(m); });
 })();
 
 /* ---------- Fahrwerk: Haupträder schwenken nach innen in den Flügel, das Bugrad nach vorn in den Bug ---------- */
@@ -244,7 +248,7 @@ const GPIV = { y: 0.985, z: 1.66, nx: 1.06, ny: 0.93 };
 /* Fahrwerksstellung: k = 1 ausgefahren, 0 eingefahren; steer in Grad */
 function setGear(k, steer) {
   const u = 1 - k; [gearP.main, gearP.brake].forEach(l => l.forEach(q => { q.g.rotation.x = q.s * u * 86 * D2R; }));
-  gearP.nose.rotation.z = u * 108 * D2R; gearP.steer.rotation.z = steer * k * D2R;
+  gearP.nose.rotation.z = u * 71 * D2R; gearP.steer.rotation.z = steer * k * D2R;
   gearP.doors.forEach(q => { if (q.nose) q.p.rotation.z = -q.s * sstep(0, 0.35, k) * 92 * D2R; else q.p.rotation.x = q.s * u * 86 * D2R; });
   if (typeof setActuators === 'function') setActuators(k);
 }
@@ -255,7 +259,10 @@ PANEL.cv.width = 1600; PANEL.cv.height = 640; PANEL.tex = new T.CanvasTexture(PA
 const P_PANEL = part('panel', 'cabin'), P_YOKE = part('yokes', 'ctl'), P_PEDAL = part('pedals', 'ctl'), P_SEAT = part('seats', 'cabin'), P_QUAD = part('engine-controls', 'cabin'), P_OVER = part('overhead-panel', 'cabin'), P_FSEL = part('fuel-selectors', 'fuel');
 const yokes = [], pedals = [], levers = { thr: [], prop: [], mix: [] }, knob = {}, overSw = {};
 (function () {
-  const pm = mesh(new T.PlaneGeometry(PANEL.w, PANEL.h), new T.MeshBasicMaterial({ map: PANEL.tex, toneMapped: false }), PANEL.x - 0.001, PANEL.y, 0); pm.rotation.y = -PI / 2; pm.userData.keep = true; P_PANEL.g.add(pm, box(0.03, PANEL.h, PANEL.w, MAT.panel, PANEL.x + 0.016, PANEL.y, 0));
+  const ys = []; for (let i = 0; i <= 14; i++) ys.push(PANEL.y - PANEL.h / 2 + PANEL.h * i / 14);
+  const hw = y => Math.min(PANEL.w / 2, fusHalf(PANEL.x + 0.03, y) - 0.035), sh = new T.Shape(ys.map(y => new T.Vector2(hw(y), y - PANEL.y)).concat(ys.slice().reverse().map(y => new T.Vector2(-hw(y), y - PANEL.y)))), sg = new T.ShapeGeometry(sh), su = sg.attributes.uv, sp0 = sg.attributes.position; for (let i = 0; i < su.count; i++) su.setXY(i, sp0.getX(i) / PANEL.w + 0.5, sp0.getY(i) / PANEL.h + 0.5);          // das Brett folgt der Rumpfwand
+  const pm = mesh(sg, new T.MeshBasicMaterial({ map: PANEL.tex, toneMapped: false }), PANEL.x - 0.001, PANEL.y, 0); pm.rotation.y = -PI / 2; pm.userData.keep = true; P_PANEL.g.add(pm, mesh(loft([0, 0.03].map(d => ys.map(y => V(PANEL.x + d, y, hw(y))).concat(ys.slice().reverse().map(y => V(PANEL.x + d, y, -hw(y))))), { capA: true, capB: true }), MAT.panel));
+  P_PANEL.g.add(mesh(loft([[PANEL.x + 0.02, PANEL.y - PANEL.h / 2 + 0.01], [PANEL.x + 0.10, 1.03]].map(q => [V(q[0], q[1], 0.54), V(q[0], q[1], -0.54)]), { open: true }), MAT.panel));
   P_PANEL.g.add(mesh(loft([0.33, 0.45, 0.55, 0.64].map(x => { const yt = Math.min(1.585, fusTop(x) - 0.03) - (x > 0.5 ? (x - 0.5) * 0.35 : 0), w = Math.min(0.56, fusHalf(x, yt) - 0.02); return [V(x, yt, w), V(x, yt, -w), V(x, yt - 0.03, -w), V(x, yt - 0.03, w)]; }), { capA: true, capB: true }), MAT.black));
   [-1, 1].forEach(s => {
     const g = new T.Group(), z = s * 0.29; g.add(rod(V(0.24, 0, 0), V(-0.02, 0, 0), 0.013, MAT.chrome, 10));

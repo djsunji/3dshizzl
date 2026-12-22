@@ -2,12 +2,13 @@
    set: cam [px, py, pz, tx, ty, tz, Bildwinkel], wide, skin, only (Gruppen), show, hide, ghost (Teile), cut, motion, labels, hud ('cyl' | 'twin' | 'yaw' | 'fuel' | 'gear' | 'elec' | 'alt'), quiet,
         run: 'off' | 'idle' | { ias, alt, thr, prop, flap, gear, dead, feather, cowl, same, hold } für einen stetigen Flug, tab. */
 const CAMS = {
-  home: [9.6, 3.9, -10.6, -1.7, 1.35, 0], side: [-2.2, 1.9, -19, -2.2, 1.5, 0], front: [17, 2.0, 0.01, 0, 1.45, 0], top: [-2.2, 22, 0.01, -2.2, 1.2, 0], back: [-15.5, 5.2, 0.01, -1.0, 1.45, 0],
-  engine: [2.75, 2.15, -3.75, 0.72, 1.18, -1.9], cockpit: [-0.42, 1.66, -0.26, 0.43, 1.36, -0.10, 74]
+  home: [9.6, 3.9, -10.6, -1.7, 1.35, 0], side: [-2.2, 1.9, -17, -2.2, 1.5, 0], front: [17, 2.0, 0.01, 0, 1.45, 0], top: [-2.2, 22, 0.01, -2.2, 1.2, 0], back: [-15.5, 5.2, 0.01, -1.0, 1.45, 0],
+  turbo: [-1.25, 0.62, -3.35, 0.40, 1.10, -1.82], engine: [2.75, 2.15, -3.75, 0.72, 1.18, -1.9], cockpit: [-0.42, 1.66, -0.26, 0.43, 1.36, -0.10, 74]
 };
 const COWLOFF = ['cowl', 'cowl-flaps'];
 /* Teile, die in den Schnittansichten nur stören */
-const CUTHIDE = ['ignition-leads', 'injector-lines', 'oil-galleries', 'engine-sensors', 'oil-filler', 'flow-divider', 'p-leads', 'engine-control-cables', 'engine-mount', 'oil-cooler', 'wiring', 'engine-fuel-lines', 'belt', 'intercooler', 'charge-air-ducts', 'air-filter', 'prop-governor', 'baffles', 'cooling-air', 'vacuum-system', 'boot-lines'];
+const CUTHIDE = ['ignition-leads', 'injector-lines', 'oil-galleries', 'engine-sensors', 'oil-filler', 'flow-divider', 'p-leads', 'engine-control-cables', 'engine-mount', 'oil-cooler', 'wiring', 'engine-fuel-lines', 'belt', 'intercooler', 'charge-air-ducts', 'air-filter', 'prop-governor', 'baffles', 'cooling-air', 'vacuum-system', 'boot-lines', 'cabin-heater'];
+const TURBOHIDE = ['baffles', 'cooling-air', 'cabin-heater', 'engine-control-cables', 'engine-mount', 'engine-sensors', 'cowl-flaps'];
 const LAMP = '<div class="def">';
 const LESSONS = [
   { g: 'The aircraft' },
@@ -54,7 +55,7 @@ const LESSONS = [
     x: 'Engine-driven compressor: supercharger. Exhaust-driven: turbocharger. Compression heats the charge: more risk of detonation. The intercooler reduces it.',
     acts: [['thr:0.05', 'Idle'], ['thr:1', 'Full power'], ['view:turbo', 'Close to the turbo'], ['view:turbowide', 'Whole engine']],
     q: { q: 'The wastegate is fully open. What happens?', a: ['All exhaust gas goes through the turbine', 'Most exhaust gas bypasses the turbine and the turbocharger runs slowly', 'The engine stops'], c: 1, why: 'Open means bypass. In the climb the controller closes it, more gas drives the turbine and the manifold pressure is kept.' },
-    set: { cam: [-1.15, 1.45, -3.35, 0.28, 1.06, -1.88], skin: 0.06, run: 'idle', hud: 'alt', only: ['engine', 'air'], hide: ['baffles', 'cooling-air', 'cabin-heater', 'engine-control-cables', 'cowl-flaps'].concat(COWLOFF), labels: ['turbocharger', 'wastegate', 'intercooler', 'exhaust-stacks'] } },
+    set: { cam: CAMS.turbo, frameOff: true, run: 'idle', hud: 'alt', only: ['engine', 'air'], hide: TURBOHIDE, labels: ['turbocharger', 'wastegate', 'intercooler', 'exhaust-stacks'] } },
   { t: 'Manifold pressure in the climb', s: 'Critical altitude',
     b: '<p>A normally aspirated engine loses about one inch of manifold pressure per 1000 ft. The turbocharged engine keeps its 38 inHg until the wastegate is fully closed: the <b>critical altitude</b>. Above it the manifold pressure falls here too.</p><p>Climb step by step and watch the wastegate.</p><canvas class="chart altc" width="640" height="420" aria-label="Manifold pressure against altitude"></canvas>',
     x: 'Critical altitude: the highest altitude at which the engine still produces its rated manifold pressure. The gauge shows absolute pressure: with a stopped engine at sea level it reads about 30 inHg.',
@@ -92,25 +93,25 @@ const LESSONS = [
     x: 'Identify with the feet, verify with the throttle: close the throttle of the suspected engine. If nothing changes, it is the right one to feather. The MAP gauge alone can mislead: a dead engine still shows the ambient pressure.',
     acts: [['seq:oei', 'Fail the left engine'], ['fixeng', 'Again from the start'], ['view:back', 'From behind'], ['view:home', 'From the side']],
     q: { q: 'Which gauge is a poor sign of an engine failure in a twin?', a: ['Manifold pressure', 'Turbine inlet temperature', 'Fuel flow'], c: 0, why: 'Air still flows through the windmilling engine, so the pressure stays near the ambient value. TIT and fuel flow drop.' },
-    set: { cam: [-13.5, 4.8, -6.5, -1.0, 1.45, 0], wide: true, run: { ias: 88, alt: 3000, thr: 1, cowl: 0.5, hold: true }, hud: 'yaw', show: ['forces'], labels: [] } },
+    set: { cam: [-13.5, 5.2, -6.0, -0.6, 1.8, 0.8], wide: true, run: { ias: 88, alt: 3000, thr: 1, cowl: 0.5, hold: true }, hud: 'yaw', show: ['forces'], labels: [] } },
   { t: 'Rudder, bank and zero sideslip', s: 'Why two or three degrees towards the live engine',
     b: '<p>With wings level the rudder force pushes the aircraft sideways. It slips, the fuselage makes drag and the fin helps the wrong side.</p><p>Bank <b>2° to 3° towards the live engine</b>: a part of the weight balances the rudder force. The sideslip and most of the extra drag disappear. The ball is then about half a width out, towards the live engine.</p>',
     x: 'Banking towards the live engine reduces the rudder needed and lowers VMCA. The certification value of VMCA allows up to 5° of bank.',
     acts: [['bankhold:0', 'Wings level'], ['bankhold:2.5', '2.5° to the live side'], ['bankhold:-5', '5° to the dead side'], ['bankhold:auto', 'Automatic']],
     q: { q: 'Flying on the right engine only, the best climb needs', a: ['wings level and the ball centred', 'about 2° to 3° bank to the right, ball slightly to the right', 'about 10° bank to the left'], c: 1, why: 'This gives zero sideslip and the least drag. A centred ball with level wings means that the aircraft flies slightly sideways.' },
-    set: { cam: [-14.5, 4.6, 0.01, -1.0, 1.5, 0], wide: true, run: { ias: 88, alt: 3000, thr: 1, dead: 0, feather: true, cowl: 0.5 }, hud: 'yaw', show: ['forces'], labels: [] } },
+    set: { cam: [-14.5, 5.2, 1.3, -0.2, 1.9, 1.3], wide: true, run: { ias: 88, alt: 3000, thr: 1, dead: 0, feather: true, cowl: 0.5 }, hud: 'yaw', show: ['forces'], labels: [] } },
   { t: 'Critical engine', s: 'And why the Seneca has none',
     b: '<p>At a high angle of attack the down-going blade pulls harder than the up-going one. The thrust line moves to the side of the down-going blade.</p><p>If both propellers turn clockwise, the right engine pulls on the longer arm. Losing the <b>left</b> engine is then worse: it is the <b>critical engine</b>.</p><p>On the Seneca the propellers turn towards each other at the top. Both down-going blades are on the inner side: the arms are short and equal.</p>',
     x: 'Four reasons for a critical engine: asymmetric blade effect (P-factor), accelerated slipstream over the wing, spiralling slipstream at the fin, torque reaction. With counter-rotating propellers neither engine is critical.',
     acts: [['same:0', 'Seneca: counter-rotating'], ['same:1', 'Both clockwise'], ['swap:0', 'Left engine dead'], ['swap:1', 'Right engine dead']],
     q: { q: 'Both propellers of a twin turn clockwise seen from behind. The critical engine is', a: ['the right one', 'the left one', 'neither'], c: 1, why: 'The down-going blade of the right engine is on the outer side. With the left engine dead the thrust acts on the longest arm and yaws the aircraft most.' },
-    set: { cam: [-10.5, 8.6, 0.01, -0.3, 1.2, 0], wide: true, run: { ias: 80, alt: 1000, thr: 1, dead: 0, feather: false, cowl: 0.5 }, motion: 'slow', hud: 'crit', show: ['forces'], labels: [] } },
+    set: { cam: [-11.5, 10.5, 1.5, 0.0, 1.2, 1.5], wide: true, run: { ias: 80, alt: 1000, thr: 1, dead: 0, feather: false, cowl: 0.5 }, motion: 'slow', hud: 'crit', show: ['forces'], labels: [] } },
   { t: 'VMCA', s: 'The speed where the rudder gives up',
     b: '<p><b>VMCA</b>, the red line at 66 KIAS, is the lowest speed at which full rudder can still hold the heading with one engine dead and the other at take-off power.</p><p>Slow down step by step. The rudder force falls with the square of the speed, the yawing moment does not. At the limit the aircraft yaws and rolls towards the dead engine.</p><p>The recovery: <b>reduce the power</b> of the live engine and <b>lower the nose</b>.</p>',
     x: 'VMCA is lower with: less power, feathered propeller, bank towards the live engine, forward centre of gravity, higher altitude (normally aspirated engines). It is higher with: aft centre of gravity, windmilling propeller, wings level.',
     acts: [['ias:80', '80 KIAS'], ['ias:70', '70 KIAS'], ['ias:60', '60 KIAS'], ['recover', 'Recover'], ['fixvm', 'Reset']],
     q: { q: 'Which change increases VMCA?', a: ['Centre of gravity further aft', 'Feathering the dead engine', 'Reducing power on the live engine'], c: 0, why: 'An aft centre of gravity shortens the arm of the rudder. The same force gives less moment, so more speed is needed.' },
-    set: { cam: [-14.5, 4.8, -2.5, -1.0, 1.5, 0], wide: true, run: { ias: 88, alt: 2000, thr: 1, dead: 0, feather: false, cowl: 0.5 }, hud: 'yaw', show: ['forces'], labels: [] } },
+    set: { cam: [-14.5, 5.0, -1.4, -0.4, 1.8, 0.9], wide: true, run: { ias: 88, alt: 2000, thr: 1, dead: 0, feather: false, cowl: 0.5 }, hud: 'yaw', show: ['forces'], labels: [] } },
   { t: 'Performance on one engine', s: 'Blue line, gear, flaps, windmilling',
     b: '<p>The blue line at <b>88 KIAS</b> is VYSE, the best rate of climb speed with one engine inoperative. At maximum mass and sea level only about 250 ft/min are left, and every bit of drag eats into it.</p><canvas class="chart rocc" width="640" height="460" aria-label="Rate of climb against airspeed with two engines and with one"></canvas><p>Try what gear, flaps and a windmilling propeller cost.</p>',
     x: 'VYSE: best rate, blue line. VXSE: best angle, one engine (83 KIAS). The single-engine service ceiling is the altitude at which 50 ft/min of climb are left. Above it the aircraft drifts down.',

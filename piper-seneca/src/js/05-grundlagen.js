@@ -91,6 +91,8 @@ const MAT = {
   baffle: M(0x59626c, { roughness: 0.55, metalness: 0.3, side: T.DoubleSide }),
   seal: M(0xc9442d, { roughness: 0.8, side: T.DoubleSide }),
   seat: M(0x34475e, { roughness: 0.85 }),
+  firewall: M(0xb9bec4, { roughness: 0.3, metalness: 0.95, side: T.DoubleSide }), lip: M(0xc9ced4, { roughness: 0.34, metalness: 0.92 }),
+  lining: M(0xb9bdc0, { roughness: 0.9, side: T.DoubleSide }),
   floor: M(0x3a4048, { roughness: 0.9, side: T.DoubleSide }),
   panel: M(0x22262b, { roughness: 0.7 }),
   ceramic: M(0xeeeae0, { roughness: 0.4 }),

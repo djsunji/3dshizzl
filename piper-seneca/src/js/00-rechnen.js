@@ -301,6 +301,7 @@ function stepSim(E, dt) {
     /* Querlage ohne Schieben und nötiges Ruder */
     const n = N / (q * AC.S * AC.b), d0 = -n / -AC.Cnd, bk = Math.asin(clamp(q * AC.S * AC.CYd * d0 / (AC.m * 9.81), -0.3, 0.3)) / D2R; E.need = d0 / D2R; E.zero = bk;
     if (E.ctrl === 'auto') { const b = clamp(bk, -5, 5), r = rudderFor(N, q, Math.abs(E.need) > AC.dMax ? Math.sign(E.need) * 5 : b); E.bankT += (clamp(Math.abs(E.need) > AC.dMax ? Math.sign(E.need) * 5 : b, -5, 5) - E.bankT) * Math.min(1, dt / 0.7); E.yaw += (clamp(r.d / AC.dMax, -1, 1) - E.yaw) * Math.min(1, dt / 0.45); }
+    if (E.ctrl === 'bank') { E.bankT = E.bankSet || 0; E.yaw += (clamp(rudderFor(N, q, E.bankT).d / AC.dMax, -1, 1) - E.yaw) * Math.min(1, dt / 0.45); }          // Querlage vorgegeben, das Seitenruder hält den Kurs
     const d = E.yaw * AC.dMax * D2R, bEq = clamp((-n - -AC.Cnd * d) / AC.Cnb / D2R, -32, 32);
     /* Das Gieren stellt sich mit dem Schieben ein; der Wind von der Seite dreht die Bahn */
     E.beta += (bEq - E.beta) * Math.min(1, dt / 1.1);
@@ -312,7 +313,7 @@ function stepSim(E, dt) {
     if (!E.altHold) E.alt = clamp(E.alt + E.vs / 60 * dt, 500, 25000);
     E.pit = pl.CL / 0.092 - 3.2 - E.flap * 0.11 + clamp(roc / v, -0.3, 0.3) / D2R; E.dist += v * dt;
     E.stall = E.ias < lerp(67, 61, clamp(E.flap / 40, 0, 1));
-  } else { E.rud = E.yaw * AC.dMax; E.rate = 0; E.out = false; E.vs = 0; E.stall = false; }
+  } else { E.rud = E.yaw * AC.dMax; E.rate = 0; E.out = false; E.vs = E.roc = 0; E.stall = false; }
   /* Fahrwerk: elektrisch angetriebene Hydraulikpumpe, keine Verriegelung oben (der Druck hält es), Notausfahren durch Schwerkraft */
   E.gearMove = false; const g0 = E.gear, squat = !E.fly;
   if (E.gearKnob || E.hydFail) { const lim = E.ias > 85 && E.fly ? 0.93 : 1; if (E.gear < lim && (E.gearKnob || E.hydFail)) E.gear = Math.min(lim, E.gear + dt / 7.5); }
