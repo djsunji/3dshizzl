@@ -1646,6 +1646,33 @@ node muedigkeit/src/build.js
 
 Lernmodell, nicht für den Flugbetrieb und keine medizinische Beratung. Kurven der Körpertemperatur, Schlafphasen und Wachheit sind vereinfachte Lehrbuch-Verläufe; Zeiten im Winter (ohne Sommerzeit). Zahlen wie im Kurs 040 (Schlafguthaben, Anpassung pro Tag, Promilleabbau) und WOCL nach ORO.FTL.105 (VO (EU) Nr. 965/2012). Die Lektionen ersetzen den Unterricht einer Flugschule und den Rat eines Fliegerarztes nicht.
 
+## Der Körper im Flug: Herz, Blut, Gehör und G-Kräfte (The Body in Flight)
+
+`koerper/` (Seitentitel «The Body in Flight: Heart, Blood, Hearing & G-Forces», auf Englisch) zeigt Kreislauf, Herzgesundheit, Blut, Gehör und Beschleunigungen für das Fach 040 Human Performance (Dejan, 22.12.2026). Das Modell ergänzt `druckkabine/` (Höhenhypoxie, Hyperventilation), `orientierung/` (Gleichgewicht, Sehen) und `muedigkeit/` und wiederholt deren Inhalt nicht. Reiter Lessons · Heart · Blood · Hearing · G-force.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/koerper](https://djsunji.github.io/3dshizzl/koerper/)
+
+- Reiter Heart: gläserner Pilot mit allen grossen Gefässen, daneben das schlagende Herz aufgeschnitten, mit Klappen und fliessendem Blut. Puls, Schlagvolumen und Gefässwiderstand regeln, Blutdruck und EKG laufen mit. Herzkranzgefässe mit einstellbarer Verengung bis zu Angina und Infarkt, dazu der BMI
+- Reiter Blood: aufgeschnittenes Gefäss mit roten und weissen Blutkörperchen und Blutplättchen. Weisse Punkte sind Sauerstoff, schwarze sind Kohlenmonoxid. Höhe, CO und Hämoglobin regeln; undichter Auspuff an der Kabinenheizung, Rauchen, Blutspende und die vier Arten der Hypoxie
+- Reiter Hearing: Ohr im Schnitt vom Gehörgang bis zur Schnecke, Tonhöhe als Ort auf der Basilarmembran, Ton auf Wunsch hörbar. Lärmdosis (3 dB mehr halbiert die Zeit), Hörverlust im Audiogramm mit den Grenzen nach MED.B.080, Druckausgleich im Steigen und Sinken mit Valsalva
+- Reiter G-force: Cessna 172 in der Kurve mit 60° Querlage (2 G) und Zentrifuge mit langsamem und schnellem Anstieg, negativen G und eigenem Verlauf. Blutsäule im Körper, Greyout, Tunnelblick, Blackout und G-LOC auch aus der Sicht des Piloten; Pressatmung, Anti-G-Hose, zurückgelehnter Sitz und schlechte Tagesform
+- 28 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `koerper/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `25-formen.js` weiche Körper aus Abstandsfunktionen; `30-herz.js`; `35-koerper.js` Pilot und Gefässe; `40-blut.js`; `45-ohr.js`; `50-gkraft.js` Zentrifuge, Gelände, Cessna; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Grafiken, Bedienung).
+
+```sh
+node koerper/src/build.js
+node koerper/src/pruefen.js
+```
+
+`build.js` fügt alles zu `koerper/index.html` zusammen, die Cessna kommt aus `instrumente/src/c172-auszug.js`, der Rahmen aus `gemeinsam/`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb und keine medizinische Beratung. Grenzen für Blutdruck und Gehör nach MED.B.010 und MED.B.080, Lärm am Arbeitsplatz nach Richtlinie 2003/10/EG. G-Grenzen, CO-Verlauf, Sauerstoffsättigung, Druck im Mittelohr und der Durchfluss der Herzkranzgefässe sind vereinfachte Lehrwerte und je nach Person verschieden. Die Lektionen ersetzen den Unterricht einer Flugschule und den Rat eines Fliegerarztes nicht.
+
 ## Circling: Platzrunde, Circling und Sichtanflug (Circling & Visual Approach)
 
 `circling/` (Seitentitel «Circling & Visual Approach», auf Englisch) zeigt Platzrunde, Circling und Sichtanflug im Gelände für das Fach 010 Air Law (Dejan, vierte Vorschlagsrunde, 21.12.2026). Ein A321neo fliegt am erfundenen Flugplatz Waldau (1,400 ft, Piste 09/27, 2,600 m, Berge im Süden und Westen) das ILS 27 und landet nach dem Circling auf der 09; eine Cessna 172 fliegt die Platzrunde. Das Modell ergänzt `verfahren/` (Holding, SID, STAR, ILS) und wiederholt dessen Inhalt nicht. Reiter Lessons · Fly · Practice.
@@ -2054,6 +2081,33 @@ node schweizer-300c/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Drehzahlen und Grenzen nach dem [Flughandbuch S300C/269C](https://manualmachine.com/schweizer/s300c269c/20332856-user-manual). Konturen, Rohre, Leitungen und kleine Teile sind nach Fotos angenähert. Angenommen sind die Aufteilung der Untersetzung auf Riemen und Kegelräder und das Innere der Getriebe; das Höhen-Fahrt-Diagramm zeigt nur die typische Form. Leistung, Kräfte und Autorotation sind vereinfacht. Es gilt das Flughandbuch des einzelnen Hubschraubers.
+
+## Agusta A109S Grand: schneller Turbinenhubschrauber
+
+`a109/` (auf Englisch) zeigt den Agusta A109S Grand (AgustaWestland, heute Leonardo) von aussen bis zur Turbine: Zelle, Einziehfahrwerk, Rotorkopf, Taumelscheibe, Getriebe, Freiläufe, Heckrotor, zwei PW207C, Kraftstoff, Hydraulik, Elektrik und Cockpit (021 Flugzeugkunde und 082 Aerodynamik Hubschrauber; Dejan, 22.12.2026). Reiter Lessons · Parts · Run · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/a109](https://djsunji.github.io/3dshizzl/a109/)
+
+- Rund 80 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; das linke Triebwerk lässt sich aufschneiden (Radialverdichter, Umkehrbrennkammer, freie Nutzturbine, Untersetzungsgetriebe)
+- Triebwerke mit FADEC anlassen, schweben, ein Triebwerk ausfallen lassen, Autorotation, Triebwerksbrand löschen
+- Fahrwerk im Flug ein- und ausfahren; die Leistung ändert sich mit dem Widerstand
+- Förderpumpen und Querventil: eine Pumpe versorgt beide Triebwerke
+- 22 Lektionen in sechs Gruppen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `a109/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `05-grundlagen.js`; `07-flugplatz.js`; `10-zelle.js`; `12-fahrwerk.js`; `20-antrieb.js`; `25-triebwerk.js`; `30-systeme.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `55-pfeile.js`; `60-bedienung.js`; `70-start.js`). Der Aufbau folgt dem H145.
+
+```sh
+node a109/src/build.js
+node a109/src/pruefen.js
+```
+
+`build.js` fügt alles zu `a109/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Massen und Grenzen nach den Musterzulassungen der EASA: R.005 (A109S) und IM.E.017 (PW207C). Einzelne Werte stammen von den Schwestermustern und sind bezeichnet: 384 RPM vom A109E, 140 KIAS für das Fahrwerk vom AW109SP. Die Kontur ist aus einem Seitenfoto zurückgerechnet und mit dem Dreiseitenriss verglichen. Angenähert sind das Innere von Getriebe und Triebwerk, der Einziehweg des Fahrwerks, die Aufteilung der Tanks, die Anordnung im Cockpit, Leitungen, Leistungskurve, Temperaturen und Autorotation. Es gilt das Flughandbuch des einzelnen Hubschraubers.
 
 ## Mountain Flying (Gebirgsflug)
 
