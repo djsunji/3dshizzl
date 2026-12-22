@@ -18,26 +18,27 @@ const camera = new T.PerspectiveCamera(32, 1, 0.05, 9000);
 const controls = new T.OrbitControls(camera, cv);
 controls.enableDamping = true; controls.dampingFactor = 0.09;
 controls.minDistance = 0.1; controls.maxDistance = 60; controls.zoomSpeed = 0.9; controls.rotateSpeed = 0.8;
-/* Umgebung für Metallreflexe: Halle mit Lichtbändern. Nach einem verlorenen Grafikkontext (Handy im Hintergrund) wird sie neu erzeugt. */
+/* Umgebung für die Spiegelungen in Lack, Glas und Metall: Himmel mit hellem Horizont, Sonne, ein paar Wolkenbänder und der graue Platz darunter.
+   Nach einem verlorenen Grafikkontext (Handy im Hintergrund) wird sie neu erzeugt. */
 function makeEnv() {
   const es = new T.Scene();
-  const sky = new T.Mesh(new T.SphereGeometry(40, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide, vertexColors: true }));
+  const sky = new T.Mesh(new T.SphereGeometry(40, 48, 24), new T.MeshBasicMaterial({ side: T.BackSide, vertexColors: true }));
   const p = sky.geometry.attributes.position, col = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {
-    const h = p.getY(i) / 40, k = Math.max(0, h);
-    col[i * 3] = 0.06 + 0.24 * k; col[i * 3 + 1] = 0.08 + 0.29 * k; col[i * 3 + 2] = 0.11 + 0.36 * k;
-    if (h < 0) { col[i * 3] = 0.06 - 0.02 * h; col[i * 3 + 1] = 0.07 - 0.02 * h; col[i * 3 + 2] = 0.08 - 0.02 * h; }
+    const h = p.getY(i) / 40, k = 1 - Math.exp(-Math.max(0, h) * 3.2), g = Math.exp(-Math.abs(h) * 9);
+    if (h >= 0) { col[i * 3] = 1.05 - 0.83 * k; col[i * 3 + 1] = 1.12 - 0.66 * k; col[i * 3 + 2] = 1.22 - 0.30 * k; }
+    else { col[i * 3] = 0.30 + 0.4 * g; col[i * 3 + 1] = 0.31 + 0.42 * g; col[i * 3 + 2] = 0.32 + 0.45 * g; }
   }
   sky.geometry.setAttribute('color', new T.BufferAttribute(col, 3)); es.add(sky);
   const pane = (x, y, z, w, h, i, tint) => {
     const t = tint || [1, 1, 1], m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(i * t[0], i * t[1], i * t[2]), side: T.DoubleSide }));
     m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m);
   };
-  pane(0, 24, 0, 34, 10, 7); pane(-12, 22, 12, 6, 18, 5); pane(13, 22, -11, 6, 18, 5);
-  pane(-24, 6, 9, 10, 13, 2.4, [1, .96, .9]); pane(24, 7, -7, 10, 15, 2.0, [.85, .93, 1]);
-  pane(0, 5, 28, 20, 8, 2.2); pane(0, 4, -28, 20, 8, 1.5, [.8, .9, 1]); pane(0, -16, 0, 44, 44, .4);
+  pane(18, 27, 15, 7, 7, 9, [1, .95, .86]);                                                 // Sonne
+  pane(-20, 13, 22, 26, 5, 2.1); pane(24, 10, -20, 30, 4, 1.9); pane(-28, 9, -12, 22, 4, 1.7, [.95, .97, 1]); pane(2, 16, -30, 24, 5, 1.8);   // Wolkenbänder
+  pane(0, 30, -6, 16, 9, 1.5, [.9, .95, 1]);
   const pm = new T.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(es, 0.035).texture;
+  scene.environment = pm.fromScene(es, 0.03).texture;
   pm.dispose();
 }
 makeEnv();
@@ -55,7 +56,8 @@ const toWorld = v => v.applyMatrix4(root.matrixWorld);               // Punkt au
 const lin = c => new T.Color(c).convertSRGBToLinear();
 function M(c, o) { return new T.MeshStandardMaterial(Object.assign({ color: lin(c), roughness: 0.6, metalness: 0 }, o || {})); }
 const SYS = { fuel: '#3b8cf0', oil: '#d99a2b', air: '#63c8f2', exh: '#e0603a', heat: '#f39a52', elec: '#f4c838', hyd: '#e8558c', ctl: '#e9eef3', drive: '#4fc98a', flow: '#9fdcff', cool: '#2fc7a8', tks: '#a98bf0' };
-const paint = c => M(c, { roughness: 0.3, metalness: 0.06, side: T.DoubleSide, envMapIntensity: 0.9 });
+/* Lack: weisser Gelcoat mit Klarlack darüber, deshalb die scharfen Glanzlichter auf dem matten Grund */
+const paint = c => new T.MeshPhysicalMaterial({ color: lin(c), roughness: 0.45, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.07, side: T.DoubleSide, envMapIntensity: 0.85 });
 const MAT = {
   body: paint(0xf2f4f6), nac: paint(0xf2f4f6), white: paint(0xf1f3f5), surf: paint(0xeef1f3),              // Rumpf und Flügel, Motorverkleidung, feste Teile, Ruder
   glass: M(0xa9cbe0, { roughness: 0.04, metalness: 0.2, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.8 }),
