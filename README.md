@@ -2372,7 +2372,7 @@ node fa-18c/src/pruefen.js
 
 ### Hinweis
 
-Lernmodell, nicht für den Flugbetrieb. Die Umrisse folgen der Dreiseitenansicht der NASA (Dryden, 1998) und Fotos. Ruderausschläge nach [NASA 19920024160](https://ntrs.nasa.gov/citations/19920024160), Triebwerk nach dem Datenblatt F404 von GE. Angaben zur Schweizer Flotte (26 C und 8 D gekauft, 30 noch vorhanden) nach öffentlichen Quellen, Stand Dezember 2026. Angenähert oder als Lehrwerte gewählt sind Auftriebs- und Widerstandskurven, Klappenplan, Aufteilung der Tanks, Grenze von 7,5 g, Anflug mit 8,1° Anstellwinkel, Anlasszeiten, das Innere der Triebwerke, Leitungen und Geräteplätze. Die Hoheitszeichen sind kräftiger gezeichnet als am echten Flugzeug, und J-5011 steht für irgendein Flugzeug der Staffel.
+Lernmodell, nicht für den Flugbetrieb. Die Umrisse folgen der Dreiseitenansicht der NASA (Dryden, 1998) und Fotos. Der Flügel ist als Trapez aus den Bezugsmassen der NASA gerechnet (Fläche 37,16 m², Spannweite 11,43 m, Streckung 3,5, Zuspitzung 0,35, Vorderkante 26,7° gepfeilt, 3° nach unten geneigt), das Klappgelenk liegt so, dass das Flugzeug gefaltet 8,4 m breit ist. Das Höhenleitwerk hat 47,2° Pfeilung und gerade abgeschnittene Spitzen. Die Lenkwaffen haben die Masse der AIM-9X (3,02 m, 127 mm) und der AIM-120C (3,66 m, 178 mm). Ruderausschläge nach [NASA 19920024160](https://ntrs.nasa.gov/citations/19920024160), Triebwerk nach dem Datenblatt F404 von GE. Angaben zur Schweizer Flotte (26 C und 8 D gekauft, 30 noch vorhanden) nach öffentlichen Quellen, Stand Dezember 2026. Angenähert oder als Lehrwerte gewählt sind Auftriebs- und Widerstandskurven, Klappenplan, Aufteilung der Tanks, Grenze von 7,5 g, Anflug mit 8,1° Anstellwinkel, Anlasszeiten, das Innere der Triebwerke, Leitungen und Geräteplätze. Die Hoheitszeichen sind kräftiger gezeichnet als am echten Flugzeug, und J-5011 steht für irgendein Flugzeug der Staffel.
 
 ## Mountain Flying (Gebirgsflug)
 
@@ -3064,6 +3064,48 @@ node blitzschlag/src/pruefen.js
 
 Lernmodell, nicht für Flugbetrieb oder Unterhalt. Prüfströme A bis D und Zonen nach FAA AC 20-53A, Häufigkeit, Höhe und Ablauf nach Airbus «Safety First», Boeing AERO, SKYbrary und MIT (2018), Elkton 1963 nach FAA «Lessons Learned», Masseverbindung beim Tanken nach Airbus und SKYbrary. Lehrwerte sind: Verteilung über die Höhen, Verweil- und Wiederholzeiten, Zonengrenzen am Flugzeug, Schmelztiefen, Spannungen und Ströme der Aufladung, Spannungen in den Kabeln und die Abstände 8 und 5 km auf dem Vorfeld. Blitzkanal, Ladungszeichen und Korona sind grösser gezeichnet als in Wirklichkeit. Luftbild SWISSIMAGE © swisstopo.
 
+## Normatmosphäre und Dichtehöhe (Standard Atmosphere & Density Altitude)
+
+`isa/` (Seitentitel «Standard Atmosphere & Density Altitude», auf Englisch) zeigt die Normatmosphäre vom Meer bis in die Stratosphäre und warum eine Cessna 172 kaum steigt, wenn es heiss und hoch ist (050 Meteorology, 032 Performance; Dejan, 22.12.2026). Reiter Lessons · Air · Take-off · Practice. Stabilität und Wolken stehen in `atmosphaere/`, der Höhenmesser in `hoehenmesser/`, der Flug über den Pass in `gebirgsflug/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/isa](https://djsunji.github.io/3dshizzl/isa/)
+
+- Luftsäule bis 82'000 ft über dem Oberengadin, im gleichen Massstab wie das Gelände: Kurven für Temperatur, Druck und Dichte, Tropopause, Ballon und ein Kasten Luft mit Teilchen. U-2, Concorde, A321neo und Cessna 172 stehen auf ihren Höhen
+- Luft verändern: Temperatur, QNH und Feuchte, dazu Polarwinter und Tropen; Druckhöhe und Dichtehöhe als Linien in der Säule
+- Start in Samedan (5'600 ft) auf echtem Gelände, neben derselben Cessna auf Meereshöhe in blau: Rollstrecke, 50-ft-Tor, Steigen und Talboden bis St. Moritz
+- Temperatur, QNH, Feuchte, Masse, Gegenwind und Piste einstellen; die Rechnung steht Schritt für Schritt daneben; Diagramme für Höhenprofil, Steigen und Leistung
+- 22 Lektionen, je mit Watch, Try it, «Exam tip» und Frage; dazu ein Übungsteil mit immer neu gerechneten Fragen
+
+### Bauen
+
+Die Quellen liegen in `isa/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `25-gelaende.js` und `27-baeume.js` Gelände; `30-objekte.js` Cessna, Bahnen und Marken; `35-wolken.js` Volumenwolken; `40-diagramme.js`; `45-saeule.js` Luftsäule; `47-kasten.js` Luftkästen; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras und Bedienung).
+
+```sh
+node isa/src/build.js
+node isa/src/pruefen.js
+```
+
+`build.js` fügt alles zu `isa/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/` und die Flugzeuge aus ihren eigenen Ordnern. Beim Öffnen lädt die Seite `samedan-data.js` und fünf Luftbilder daneben; `isa/werkzeug/gelaende.py` holt sie neu. Für automatische Prüfungen gibt es `window.ISA3D`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Normatmosphäre nach ICAO bis 32 km. Startstrecken und Steigen nach den Tabellen im Flughandbuch der Cessna 172S (kurzer Start, 2'550 lb); einzelne Werte bei 40 °C und alles über 12'000 ft sind ergänzt. Platzdaten und Regeln (120 ft je °C, 27 ft je hPa) nach dem Pilotenbriefing des Flughafens Samedan. Lehrwerte sind der Einfluss der Masse, die Leistungskurven, die Profile für Pol und Tropen, die Flugwege und die Stärke des Abwinds. Flugzeuge, Ballon und Luftteilchen sind in der Säule vergrössert. Luftbilder: SWISSIMAGE © swisstopo. Höhen: Terrain Tiles (AWS Open Data).
+
+## Induzierter Widerstand und Winglets (Induced Drag & Winglets)
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/winglets](https://djsunji.github.io/3dshizzl/winglets/)
+
+`winglets/index.html`, Fach 081. 22 Lektionen in fünf Gruppen (Where it comes from, Speed weight and span, Shape of the wing, Winglets and other tips, Ground effect), dazu vier freie Reiter: **Wing** (Grundriss, Streckung, Schränkung, Klappen), **Tips** (Winglet, längerer Flügel, Raked Tip, Fence im Vergleich und an echten Flugzeugen), **Fly** (acht Flugzeuge, Geschwindigkeit, Masse, Querlage, Widerstandskurve) und **Ground** (Höhe über der Piste, Landung und Start zum Abspielen).
+
+- **Orte:** Prüfflügel mit 2 m² Fläche in der Windkanalhalle, ein Flugzeug am Himmel, vier Flugzeuge auf gleiche Flügelfläche gebracht nebeneinander, A321neo oder Cessna 172 über der Piste.
+- **Rechnung** (`src/js/05-rechnen.js`, ohne Browser prüfbar): eine Reihe Hufeisenwirbel entlang von Flügel, Winglet und Fence. Daraus folgen Auftriebsverteilung, Abwind, induzierter Widerstand (weit hinter dem Flügel gerechnet), Biegung an der Wurzel und das Aufrollen der Wirbelschicht. Der Boden ist das Spiegelbild dieser Wirbel.
+- **Bild:** Wirbelschicht, Rauchfäden, Abwindpfeile und Auftriebsberg stammen aus dieser Rechnung (`30-stroemung.js`). In der Seitenansicht ist der Prüfflügel aufgeschnitten.
+- **Flugzeuge:** A321neo, 737-200, CRJ900, A380, 787-9, F/A-18C, Cessna 172 und ASK 21 aus dem Repo. Ihre Flügelmasse stehen in `R.AC` und passen auf die Modelle. Der Boden (`26-boden.js`) ist neu, Halle, Himmel und Volumenwolken kommen aus `steuerung/` und `gemeinsam/`.
+- **Vergrössert oder vereinfacht:** Die Neigung des Auftriebs ist 4.5-fach gezeichnet, die Wirbel rollen sich rund 1.5-mal schneller auf. Rumpf, Triebwerke und Verdichtung der Luft fehlen in der Rechnung. Der übrige Widerstand, die Reibung der Flügelspitzen und die Geschwindigkeiten sind gerundete Lehrwerte, keine Herstellerdaten.
+- **Quellen:** [Bodeneffekt, FAA-Lehrtext](https://www.faatest.com/books/FLT/Chapter17/GroundEffect.htm) (1.4, 23.5 und 47.6 % weniger bei 1, 1/4 und 1/10 Spannweite; die Rechnung trifft diese Werte auf rund 3 Prozentpunkte), [Airbus zu Sharklets](https://www.airbus.com/en/newsroom/news/2017-02-winglets-a-tip-top-solution-for-more-efficient-aircraft) (2.4 m, bis 4 %), [National Academies zu Winglets](https://www.nationalacademies.org/read/11839/page/18) (737: 1.5 % auf 250 NM, 4 % auf 2,000 NM), [SKYbrary Ground Effect](https://www.skybrary.aero/index.php/Ground_Effect).
+
+Bauen: `node winglets/src/build.js`, prüfen: `node winglets/src/pruefen.js` (262 Prüfungen). Nach Änderungen an den Flugzeugen, an `steuerung/src/js/20-szene.js`, `25-welt.js`, `vorflug/src/js/30-flieger.js` oder an `gemeinsam/` neu bauen. Für Tests steht `window.WGL` bereit: `WGL.stop = true` hält die Bildschleife an, `WGL.frame(jetzt, dt)` zeichnet ein Bild, `WGL.openLesson(k, schritt)` öffnet eine Lektion.
+
 ## Hydraulik-Bauteile (Hydraulic Components)
 
 `hydraulik/` (Seitentitel «Hydraulic Components», auf Englisch) zeigt die Bauteile einer Flugzeughydraulik aufgeschnitten und in Funktion, für das Fach 021 Airframe & Systems (Dejan, 22.12.2026). Reiter Lessons · Supply · Valves · Actuators · Circuit. Die Hydraulik eines ganzen Flugzeugs mit PTU und RAT steht in `systeme-e195/`.
@@ -3555,6 +3597,143 @@ node lokalwinde/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für die Navigation. Landschaft und Tag sind erfunden, die Winde sind ein Lehrmodell mit typischen Werten: Seewind 10 bis 15 kt und 1,000 bis 3,000 ft dick, Landwind um 5 kt, Talwind 10 bis 15 kt (Bureau of Meteorology, EUMeTrain, NWCG), Low-Level-Jet 20 bis 50 kt (Flight Safety Foundation), Turbulenzstufen nach ICAO (mässig 0.5 bis 1.0 g, stark über 1.0 g), Abstand von Gebäuden 35-mal die Höhe (NASF Guideline B). Uhrzeiten, Reichweite der Front, Böenfaktor und die Stärke der Turbulenz auf den Flügen sind Lehrwerte. Höhen sind doppelt so hoch gezeichnet, nur am Flugplatz stimmt in Bodennähe der Massstab. Die Neigung der Druckflächen ist stark übertrieben.
+
+## Hochauftriebshilfen (High-Lift Devices)
+
+`hochauftrieb/` (Seitentitel «High-Lift Devices», auf Englisch) zeigt Klappen, Vorflügel und Krueger-Klappen im Windkanal und am Flugzeug für das Fach 081 Principles of Flight, mit Bezügen zu 021 und 032 (Dejan, 22.12.2026). Reiter Lessons · Section · Aircraft · Operation. Grenzschicht und Überziehen im Einzelnen stehen in `grenzschicht/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/hochauftrieb](https://djsunji.github.io/3dshizzl/hochauftrieb/)
+
+- Reiter Section: Flügelschnitt zum Zusammenstellen im Windkanal. Fünf Klappenarten (Plain, Split, Slotted, Fowler, Double-slotted) und drei Vorderkanten (Slat, Krueger, Droop nose), stufenlos ausfahrbar. Berechnete Stromlinien um alle Teile, Luft durch die Schlitze in Türkis, abgelöste Strömung in Rot, dazu Druckbild, Wollfäden und Pfeile für Auftrieb und Widerstand
+- Reiter Aircraft: A321neo, Boeing 747-8 und Cessna 172 mit allen Klappenstufen, Fluglage, Überziehgeschwindigkeit und VFE
+- Reiter Operation: Anflug Stufe für Stufe, Einfahren nach dem Start, zu frühes Einfahren mit Strömungsabriss, unsymmetrische Klappen mit und ohne Wing Tip Brakes, Klappenwahl für den Start
+- 24 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `hochauftrieb/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` und `25-welt.js` Bühne, Himmel, Wolken; `30-kanal.js` Windkanal; `40-profil.js` Flügelschnitt und Strömung; `50-flugzeuge.js`; `60-lektionen.js`; `65-tafeln.js` Diagramme; `70-start.js` Ansichten, Schilder, Bedienung).
+
+```sh
+node hochauftrieb/src/build.js
+node hochauftrieb/src/pruefen.js
+```
+
+`build.js` fügt alles zu `hochauftrieb/index.html` zusammen und nimmt Rahmen, Volumenwolken und Flugzeug-Auszüge aus `gemeinsam/` sowie die drei Flugzeuge aus ihren Ordnern. Für automatische Prüfungen gibt es `window.HLD`; mit `window.HLD_STOP = true` vor dem Laden steht die Schleife still.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Die Stromlinien kommen aus einem reibungsfreien Panelverfahren, die Ablösung ist vereinfacht. Beiwerte, kritische Winkel, Widerstände, Überziehgeschwindigkeiten, Rollstrecken und Steiggradienten sind gerundete Lehrwerte, die Zunahme von CLmax lehnt sich an Lehrbuchwerte an. Klappenwinkel und VFE der Flugzeuge sind nicht mit einem Handbuch abgeglichen.
+
+## Woher der Auftrieb kommt (Where Lift Comes From)
+
+`auftrieb/` (Seitentitel «Where Lift Comes From», auf Englisch) erklärt Kontinuität, Bernoulli, Druckverteilung und Zirkulation für das Fach 081 Principles of Flight (Dejan, 22.12.2026). Reiter Lessons · Tube · Wing · Vortex · Flight. Grenzschicht und Strömungsabriss stehen in `grenzschicht/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/auftrieb](https://djsunji.github.io/3dshizzl/auftrieb/)
+
+- Reiter Tube: Venturirohr aus Glas mit Luftpaketen gleichen Volumens, Wassersäulen für den statischen Druck, Pitotrohr und den Druckkräften auf ein Paket
+- Reiter Wing: Profil im Windkanal (Cessna 172, symmetrisch, stärker gewölbt, auf dem Rücken) mit gerechneten Stromlinien, Rauchwölkchen, Druckpfeilen und Druckfarben, Druckpunkt und Neutralpunkt, Druckverlauf und Auftriebskurve
+- Reiter Vortex: drehender Zylinder, Flügel mit einstellbarer Zirkulation und Kutta-Bedingung, Schleppversuch im Wasser mit Anfahr- und Stoppwirbel
+- Reiter Flight: Cessna 172 über einer Nebelschicht, erfasste Luft, Abwind und Graben im Nebel, Anstellwinkel nach Geschwindigkeit, Höhe und Masse
+- 26 Lektionen in vier Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `auftrieb/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `30-kanal.js` Windkanal; `35-rohr.js` Venturirohr; `40-profil.js` Profil und Zylinder; `45-schlepp.js` Schleppversuch; `50-flug.js` Cessna und Nebel; `60-lektionen.js`; `65-tafeln.js` Grafiken; `70-start.js` Kameras und Bedienung).
+
+```sh
+node auftrieb/src/build.js
+node auftrieb/src/pruefen.js
+```
+
+`build.js` fügt alles zu `auftrieb/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/` und die Cessna 172 aus dem Repo. Für automatische Prüfungen gibt es `window.LIFT`: `LIFT.HOLD.on = true` hält die Schleife an, `LIFT.frame(dt, n)` zeichnet n Schritte.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Rohr, Profil und Zylinder rechnen mit Luft ohne Reibung (Panelverfahren), deshalb gibt es dort keinen Strömungsabriss und etwas mehr Auftrieb als in Wirklichkeit. Alles läuft in Zeitlupe. Lehrwerte sind die Auftriebskurve der Cessna 172 (Anstieg 4,6 je Radiant, Nullauftrieb bei −2,1°, grösster Beiwert 1,53), der Durchmesser der erfassten Luft und die Tiefe des Grabens im Nebel.
+
+## Kurvenflug (Turning Flight)
+
+`kurvenflug/` (Seitentitel «Turning Flight», auf Englisch) zeigt, warum und wie ein Flugzeug kurvt, für das Fach 081 Principles of Flight (Dejan, 22.12.2026). Eine Cessna 172, die A321neo und die F/A-18C fliegen über der Orbe-Ebene, alles wird laufend gerechnet. Das V-n-Diagramm selbst steht in `flugbereich/`, die Ruder und das negative Wendemoment in `steuerung/`. Reiter Lessons · Turn lab · Fly · Practice.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/kurvenflug](https://djsunji.github.io/3dshizzl/kurvenflug/)
+
+- 23 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage: Kräfte und Lastvielfaches, Radius und Drehrate, Slip und Skid, Steil-, Steig- und Sinkkurven, Grenzen
+- Vergleiche nebeneinander: gleiche Fahrt mit verschiedener Querlage, gleiche Querlage mit verschiedener Fahrt, Rate one, Masse, Höhe, Kurven im Wind, früh oder erst am Wegpunkt eindrehen
+- Turn lab: Flugzeug, Querlage, Fahrt, Höhe, Seitenruder und Wind einstellen oder im Diagramm der Drehrate einen Punkt antippen
+- Fly: die Cessna selbst fliegen, mit Aufgaben (Steilkurve 45°, Kurve in 2 Minuten) und Auswertung
+- Practice: Fragen gemischt oder nach Thema, mit passender Kurve im Bild
+- Ansichten: Übersicht, Karte, von hinten, vorne, seitlich, oben und aus dem Cockpit der Cessna
+
+### Bauen
+
+Die Quellen liegen in `kurvenflug/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Flugphysik und Fragen, auch mit `node` prüfbar; `10-basis.js` Zustand; `30-flieger.js` Flugzeuge und Instrumente; `35-wolken.js` Volumenwolken; `40-kraefte.js` Pfeile, Kreise, Spuren; `45-anzeigen.js` Anzeigen und Diagramm; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Schilder, Bedienung).
+
+```sh
+node kurvenflug/src/build.js
+node kurvenflug/src/pruefen.js
+```
+
+`build.js` fügt alles zu `kurvenflug/index.html` zusammen und nimmt Rahmen, Volumenwolken und den Flugzeug-Auszug aus `gemeinsam/`, Gelände und Bühne aus `notlandung/src/` und die drei Flugzeuge aus ihren Ordnern. Nach Änderungen dort neu bauen. Beim Öffnen lädt die Seite das Gelände `notlandung/orbe-*`. Für automatische Prüfungen gibt es `window.TURN`; `window.TURN_STOP = true` vor dem Laden hält die Schleife an.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Radius, Drehrate, Lastvielfaches und wahre Fahrt folgen den Formeln und der Standardatmosphäre. Lehrwerte sind: Widerstand, Schub, Seitenkraft, Rollgeschwindigkeiten, Masse und Überziehgeschwindigkeit von A321neo und F/A-18C sowie das Abkippen nach dem Strömungsabriss. Die Seitenkraft und der Unterschied zwischen den Flügelspitzen sind vergrössert gezeichnet, das steht im Text der Lektion. Luftbild SWISSIMAGE © swisstopo.
+
+## Cargo Loading & Floor Limits: Fracht, Bodenbelastung und Verzurren (031)
+
+Wie Fracht in den vorderen Frachtraum einer Boeing 777-9 kommt, was der Boden trägt und wie viele Gurte eine Kiste hält. Schwerpunkt und Trimmung stehen in `beladung/`, gefährliche Güter in `gefahrgut/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/fracht](https://djsunji.github.io/3dshizzl/fracht/)
+
+- Reiter ULDs: loses Gepäck, LD3, LD6, PAG und PMC auf dem Vorfeld, gefüllt mit Blumen, Paketen, Früchten oder Maschinenteilen. Man sieht, ob zuerst das Volumen oder die Masse voll ist
+- Reiter Hold: aufgeschnittener Frachtraum mit Rollen und Sperren. Hubwagen und Tor beladen ihn Reihe für Reihe, Säulen unter dem Rumpf zeigen die Streckenlast. Eigene Ladung zusammenstellen, und ein Startlauf mit offener Sperre, bei dem drei Reihen nach hinten rollen
+- Reiter Floor: Kiste auf einem Stück Frachtraumboden mit Bodenlast und Streckenlast, drehen und Bohlen längs oder quer unterlegen
+- Reiter Straps: Kiste mit Gurten, Winkel und Zahl einstellen, Versuch nach vorn, hinten, seitlich und oben. Reichen die Gurte nicht, reissen sie
+- Reiter Practice: zehn Arten von Prüfungsrechnungen mit immer neuen Zahlen
+- 22 Lektionen in vier Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `fracht/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Ladeeinheiten, Bodenlast, Frachtraum, Gurte und Aufgaben, auch mit `node` prüfbar; `10-basis.js` Zustand; `30-flugzeug.js` 777-9 mit Schnitt; `35-ladung.js` Container und Paletten; `40-frachtraum.js`; `45-boden.js`; `50-ablauf.js` Leute und Licht; `60-lektionen.js`; `70-start.js` Ansichten, Schilder, Bedienung).
+
+```sh
+node fracht/src/build.js
+node fracht/src/pruefen.js
+```
+
+`build.js` fügt alles zu `fracht/index.html` zusammen und nimmt den Rahmen und den Flugzeug-Auszug aus `gemeinsam/`, die Boeing 777-9 aus `b777-9/`, Licht, Vorfeld und Leute aus `unfall/` und Bauteile vom Vorfeld aus `geschaeftsmodelle/`. Für automatische Prüfungen gibt es `window.CARGO`: `CARGO.frame(t)` zeichnet genau ein Bild und hält die Schleife an.
+
+### Hinweis
+
+Lernmodell, nicht für Flugbetrieb. Nach Boeing: Masse und Türen der Container und Paletten LD3, LD6 und PAG, 26 LD3 und das Tor von 2,69 × 1,70 m im vorderen Frachtraum der 777-9. 9 g nach vorn nach CS 25.561, Bagram 2013 nach NTSB und FAA. Lehrwerte sind: Streckenlast 2100 kg/m, Grenze des Frachtraums 40 820 kg, 1,5 g und 3 g für den unteren Frachtraum, Dichten der Güter, Gewicht der Bohlen und die Bewegung nach dem Reissen. Die Bodenlast von 732 kg/m² (68 kg/ft²) ist ein üblicher Wert, nicht der einer bestimmten Maschine.
+
+## Zeit, Sonnenaufgang und Dämmerung (Time, Sunrise & Twilight)
+
+`zeit/` (Seitentitel «Time, Sunrise & Twilight», auf Englisch) zeigt UTC, Ortszeit, Zeitzonen, Datumsgrenze, Jahreszeiten, Auf- und Untergang und die Dämmerung an der drehenden Erde, für das Fach 061 General Navigation (Dejan, 22.12.2026). Reiter Lessons · Time · Sun · Year · Flight · Practice. Navigation auf der Kugel steht in `navigationsglobus/`, Jetlag und Müdigkeit im Modell dazu.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/zeit](https://djsunji.github.io/3dshizzl/zeit/)
+
+- Reiter Time: Blick auf den Nordpol mit einem 24-Stunden-Ring aus Ortszeit (LMT), echte Zeitzonen mit Sommerzeit, Karte der Kalendertage und Datumsgrenze. Ort wählen oder auf die Erde tippen, die Umrechnung steht Schritt für Schritt daneben
+- Reiter Sun: Tag, bürgerliche, nautische und astronomische Dämmerung als Bänder auf der Erde, als gläserne Himmelskuppel und vom Boden neben einer Cessna 172. Zeiten für jeden Ort und Tag, Jahresdiagramm und Tafel wie im Almanach
+- Reiter Year: Umlaufbahn mit Neigung der Achse, Perihel und Aphel, Sternentag und Sonnentag, Zeitgleichung und Deklination
+- Reiter Flight: Concorde London–New York (die Sonne geht im Westen auf), A350-900 Boston–Zürich (kurze Nacht), 787-9 Auckland–Honolulu und zurück über die Datumsgrenze
+- Reiter Practice: Prüfungsaufgaben in sieben Arten mit immer neuen Zahlen und Lösungsweg
+- 26 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `zeit/src/`: `page.html`, `base.css` und `js/` (`02-zonen.js` Zeitzonen, Orte und Datumsgrenze; `05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Erde und Linien; `25-uhr.js` Ring und Schilder; `30-umlauf.js` Umlaufbahn; `35-himmel.js` Kuppel und Horizont; `40-flug.js` Flugzeuge und Strecken; `45-tafel.js` Kurven; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras und Bedienung).
+
+```sh
+node zeit/src/build.js
+node zeit/src/pruefen.js
+```
+
+`build.js` fügt alles zu `zeit/index.html` zusammen und nimmt den Rahmen und die Flugzeug-Auszüge aus `gemeinsam/` (neu: `concorde-auszug.js`), dazu Concorde, A350-900, 787-9 und Cessna 172. `src/werkzeug/zonen.py` macht aus den Zonengrenzen die Karte `zonen.png` und `02-zonen.js`; das ist nur nötig, wenn sich Zeitzonen ändern. Beim Öffnen lädt die Seite Bilder aus `navigationsglobus/` und `gnss/`. Für automatische Prüfungen gibt es `window.ZEIT`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb; amtlich sind AIP und Almanach. Alle Zeiten gelten für das Jahr 2027. Sonnenstand nach Meeus, verglichen mit PyEphem auf rund eine Minute. Auf- und Untergang für den oberen Sonnenrand bei freiem Horizont auf Meereshöhe, FL 390 ohne Refraktion auf dem längeren Lichtweg. Zeitzonen nach IANA tzdata 2026f, Grenzen aus [timezone-boundary-builder](https://github.com/evansiroky/timezone-boundary-builder) (© OpenStreetMap-Mitwirkende, ODbL). Flüge auf dem Grosskreis mit fester Geschwindigkeit und gerundeten Zeiten, keine echten Flugpläne. Im Bild Sternentag/Sonnentag ist der Schritt auf der Bahn mit 24° statt 1° gezeichnet, Grössen und Abstände im Sonnensystem sind nicht massstäblich.
 
 ## Sinkflugplanung (Descent & Glide Path Planning)
 
