@@ -1,0 +1,10 @@
+{
+  "title": "Bombardier CRJ900",
+  "sub": "Aircraft model for the ATPL theory",
+  "chip": "021 Airframe & Systems",
+  "chipTitle": "ATPL subject 021 Aircraft General Knowledge",
+  "sysTab": "Systems",
+  "about": [
+    "Interactive model of the Bombardier CRJ900 regional jet with two GE CF34-8C5 engines at the tail. Explore the parts, follow the aircraft systems and see the flight physics live, from the forces in flight to the deep stall of a T-tail."
+  ]
+}
