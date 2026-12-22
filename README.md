@@ -178,6 +178,34 @@ node turbolader/src/pruefen.js
 
 Lernmodell, nicht für den Flugbetrieb. Aus Unterlagen der Hersteller, dem EASA-Kennblatt und dem Flughandbuch der DA42 NG: Leistung, Drehzahl, Hubraum, Verdichtung, Gewicht, 19,500 ft der Seneca V, Ladedruck, Getriebe, Verbrauch und Temperaturgrenzen des AE300, 30 Minuten Pufferbatterie. Der Zwischenfall vom März 2007 stammt aus AVweb. Lehrwerte sind 38 inHg, Drehzahl und Temperaturen des Laders, Abkühlkurve, Zylinderdrücke, Raildruck und die kritische Höhe des AE300 (10,000 ft). Der Lader der Seneca ist vergrössert, Leitungen und Nebenteile sind zum Zeigen auseinandergezogen, der AE300 steht aufrecht statt geneigt. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
+## Treibstoffplanung (Fuel Planning)
+
+`treibstoffplanung/` (Seitentitel «Fuel Planning», auf Englisch) zeigt für das Fach 033 Flight Planning, mit Bezügen zu 070, wofür jeder Teil des Treibstoffs an Bord ist und wie man unterwegs entscheidet (Dejan, 22.12.2026). Reiter Lessons · Plan · Flight · Island · Practice · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/treibstoffplanung](https://djsunji.github.io/3dshizzl/treibstoffplanung/)
+
+- Gläserner Tank neben der Karte: Taxi, Trip, Contingency, Alternate, Final Reserve, Additional, Extra und Discretionary als farbige Schichten. Dieselbe Farbe zeigt auf der Karte, wo dieser Treibstoff geflogen würde
+- Reiter Plan: A321neo von Zürich nach Porto. Ausweichflugplatz, Methode für Contingency (5 %, 3 % mit ERA-Kreis, 20 Minuten, Entscheidungspunkt), Wind, Extra und Discretionary einstellen; der Flug verbraucht den Plan bis zum letzten Tropfen
+- Reiter Flight: anderer Wind, tiefere Flugfläche, Warteschleife, Nebel. Ein Rahmen am Glas zeigt den erwarteten Treibstoff bei der Landung. Beide Möglichkeiten offen halten, sich auf Porto festlegen oder ausweichen, mit MINIMUM FUEL und MAYDAY FUEL
+- Reiter Island: 787-9 von Santiago de Chile zur Osterinsel ohne Ausweichflugplatz, mit zwei Stunden Vorrat und dem Point of no return als Tor
+- Reiter Practice: vier Lagen im Cockpit und neun Arten von Rechenaufgaben mit immer neuen Zahlen
+- 22 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `treibstoffplanung/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `25-tank.js` Tank; `30-karte.js` Europa, Wege, Kreis; `35-insel.js` Pazifik und PNR; `40-wolken.js`; `50-anzeige.js` Anzeigen und Grafiken; `60-lektionen.js`; `70-start.js` Kameras und Bedienung).
+
+```sh
+node treibstoffplanung/src/build.js
+node treibstoffplanung/src/pruefen.js
+```
+
+`build.js` fügt alles zu `treibstoffplanung/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/`, die Flugzeuge aus `a321neo/` und `b787-9/`, Kartenbild und Höhen aus `flugplan/src/` und die Küsten aus `navigationsglobus/land.js`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.FUELPLAN`; `window.FUEL_STOP = true` hält die Schleife an, `FUELPLAN.frame(now, dt)` zeichnet ein Bild.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Regeln nach Verordnung (EU) Nr. 965/2012, CAT.OP.MPA.181, 182 und 185 mit den AMC der EASA. Verbrauch, Zeiten und Strecken sind gerundete Lehrwerte, 3 % Mehrverbrauch je Stunde für mitgeführten Treibstoff ist eine Faustregel. Höhen, Flugzeuge, Warteschleifen und Osterinsel sind stark vergrössert.
+
 ## Flugtreibstoff (Aviation Fuel)
 
 `treibstoff/` (Seitentitel «Aviation Fuel», auf Englisch) zeigt den Treibstoff selbst und das sichere Betanken für das Fach 021 (Dejan, 22.12.2026). Das Treibstoffsystem im Flugzeug steht in `systeme-e195/`, der Dieselmotor in `turbolader/`; beides wird hier nicht wiederholt. Reiter Lessons · Lab · Tank · Refuel.
@@ -3734,6 +3762,32 @@ node zeit/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb; amtlich sind AIP und Almanach. Alle Zeiten gelten für das Jahr 2027. Sonnenstand nach Meeus, verglichen mit PyEphem auf rund eine Minute. Auf- und Untergang für den oberen Sonnenrand bei freiem Horizont auf Meereshöhe, FL 390 ohne Refraktion auf dem längeren Lichtweg. Zeitzonen nach IANA tzdata 2026f, Grenzen aus [timezone-boundary-builder](https://github.com/evansiroky/timezone-boundary-builder) (© OpenStreetMap-Mitwirkende, ODbL). Flüge auf dem Grosskreis mit fester Geschwindigkeit und gerundeten Zeiten, keine echten Flugpläne. Im Bild Sternentag/Sonnentag ist der Schritt auf der Bahn mit 24° statt 1° gezeichnet, Grössen und Abstände im Sonnensystem sind nicht massstäblich.
+
+## Widerrechtliche Eingriffe und Security (Unlawful Interference & Security)
+
+`sicherheit/` (Seitentitel «Unlawful Interference & Security», auf Englisch) zeigt Security aus der Sicht der Crew nach den öffentlichen ICAO- und EASA-Regeln für die Fächer 010 Air Law und 070 Operational Procedures (Dejan, 22.12.2026). Reiter Lessons · Cabin · Flight · Airport.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/sicherheit](https://djsunji.github.io/3dshizzl/sicherheit/)
+
+- Reiter Cabin: aufgeschnittene A321neo mit Menschen an Bord. Cockpittür (anrufen, schauen, öffnen), Security Check und Security Search, besondere Passagiere, vier Stufen störender Passagiere, verdächtiger Gegenstand mit «Least risk bomb location» und Umsetzen der Passagiere, Kabinendruck. Dazu Regler für Abflugmasse und Sitze: braucht das Flugzeug eine gesicherte Cockpittür?
+- Reiter Flight: Code 7500 im Reiseflug mit und ohne Kontakt zur Flugsicherung, Höhenversatz 500 oder 1000 ft gegenüber dem übrigen Verkehr (787-9 und A350-900), Radarbild des Lotsen
+- Reiter Airport: vier Abstellpositionen mit 100-m-Ring und unterirdischer Treibstoffleitung, Bombendrohung oder Entführung, Wind und Sammelplatz, Zonen Landside, Airside und Security restricted area
+- 20 Lektionen in vier Gruppen (The rules, In the cabin, Hijacking, Bomb threat), je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `sicherheit/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Grenzwerte, Umsetzen, Druck, Flugwege, Positionen, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne und Wolken; `25-welt.js` Flughafen; `30-flugzeug.js` A321neo und Menschen; `35-dinge.js` Cockpittür, Gegenstand, Ringe, Flugflächen; `40-ablauf.js` Abläufe; `60-lektionen.js`; `70-start.js` Kameras und Bedienung).
+
+```sh
+node sicherheit/src/build.js
+node sicherheit/src/pruefen.js
+```
+
+`build.js` fügt alles zu `sicherheit/index.html` zusammen und nimmt Rahmen, Volumenwolken und den Flugzeug-Auszug aus `gemeinsam/`, die A321neo mit Kabine aus `a321neo/` sowie `b787-9/` und `a350-900/`. Für automatische Prüfungen gibt es `window.SECU`; `window.SECU_STOP = true` vor dem Laden hält die Zeichenschleife an.
+
+### Hinweis
+
+Lernmodell auf Prüfungsniveau, nicht für den Flugbetrieb. Es gelten die Verfahren des Betreibers. Der Flughafen ist erfunden. Zeiten, Abstand der umgesetzten Passagiere und die hintere rechte Tür als «Least risk bomb location» sind Lehrwerte. Flugzeuge im Luftraum sind vierfach vergrössert und langsamer, die Höhen stimmen.
 
 ## Sinkflugplanung (Descent & Glide Path Planning)
 
