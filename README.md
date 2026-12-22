@@ -202,6 +202,29 @@ node treibstoff/src/pruefen.js
 
 Lehrmodell, nicht für operative Zwecke. Dichte, Flammpunkt, Gefrierpunkt, Dampfdruck, Farben und Stutzenmasse folgen veröffentlichten Datenblättern und FAA-Unterlagen. Lehrwerte sind die Dampfkurven zwischen den bekannten Punkten, die Wassermengen, das Auskühlen des Tanks, das Wachstum der Bakterien, das Eis am Wärmetauscher, der Durchfluss, die Spannung ohne Erdungskabel, die Oktanzahl von Gemischen und der verkürzte Start.
 
+## Fahrwerk, Räder und Bremsen (Landing Gear, Wheels & Brakes)
+
+`fahrwerk/` (Seitentitel «Landing Gear, Wheels & Brakes», auf Englisch) zeigt das Haupt- und Bugfahrwerk des A321neo von innen für das Fach 021 (Dejan, 22.12.2026). Ein- und Ausfahren, Anzeigen und Autobrake stehen in `systeme-e195/`, Aquaplaning und Rutschwerte in `pistenzustand/`; beides wird hier nicht wiederholt. Reiter Lessons · Leg · Wheel · Brake · Nose.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/fahrwerk](https://djsunji.github.io/3dshizzl/fahrwerk/)
+
+- Reiter Leg: Landung in Zeitlupe mit Öl und Stickstoff im aufgeschnittenen Federbein, richtig oder falsch gefüllt; Drehmomentschere; Seitenstrebe mit Knickverriegelung; Cessna 172, A321neo, 787-9 und 777-9 im Vergleich; Bugrad gegen Spornrad
+- Reiter Wheel: Reifen im Schnitt mit abgeschälten Lagen (Radial und Diagonal), geteilte Felge, Schmelzsicherungen, Reifendruck mit Aufstandsfläche, Rutschmarken
+- Reiter Brake: Bremspaket mit 4 Rotoren und 14 Kolben, Verschleissstift, Kohlenstoff und Stahl; Wärme nach Landung, Startabbruch und schleifender Bremse mit Schmelzsicherung und Gebläse; Anti-Skid mit Sensor, Rechner und Servoventil
+- Reiter Nose: Lenkung mit Zahnstange, Schleppen mit Bypass Pin, Nachlauf, Flattern mit und ohne Dämpfer, Zentriernocken
+- 29 Lektionen in sechs Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+Nachgeschlagen sind Reifengrösse, Last- und Geschwindigkeitsangaben, Zahl der Rotoren und Kolben, 70 MJ, Lenk- und Schleppwinkel, 9° Neigung und 50 mm Versatz am Bugrad, 177 °C der Schmelzsicherungen und die Druckgrenzen nach AC 20-97B. Der innere Aufbau des Federbeins ist ein vereinfachtes Lehrbuch-Federbein, nicht das genaue des A321. Drücke im Federbein, Dämpfung, Reibwerte, Bremswege, Temperaturverläufe und Radlasten sind Lehrwerte.
+
+### Bauen
+
+Die Quellen liegen in `fahrwerk/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `28-bauteile.js` Schnittflächen, Rohre, Strömung; `30-rad.js` Rad, Reifen, Bremse; `35-federbein.js` Hauptfahrwerk; `40-bugrad.js`; `45-szenen.js` Piste, Ventil, heisse Zonen, Flotte; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Kurven, Bedienung). Die vier Flugzeuge kommen beim Bauen aus den Modellen des Repos: nach Änderungen dort neu bauen.
+
+```sh
+node fahrwerk/src/build.js
+node fahrwerk/src/pruefen.js
+```
+
 ## Navigationsglobus, General Navigation auf der Kugel
 
 `navigationsglobus/` ist ein interaktiver 3D-Globus für die ATPL-Theorie General Navigation: zwei Positionen setzen, Thema wählen, Konstruktion auf der Kugel ansehen und den Rechenweg ablesen. Die Seite ist auf Englisch, für angehende Linienpilotinnen und Linienpiloten, mit den Begriffen der EASA-Prüfung. Im gemeinsamen Menü stehen Themen und Übungen unter Lessons, die Route unter Parts, die Einstellungen des Globus unter View und Anleitung und Quellen unter Info.
@@ -1427,7 +1450,6 @@ Im Browser steht `window.DRIFT` für Tests bereit (Zustand, Knöpfe, Zeit, Lekti
 
 Lernmodell, nicht für den Flugbetrieb. Gelände, Täler und der Punkt ESKAP sind erfunden. Der A321neo rechnet mit gerundeten Lehrwerten, keine Herstellerdaten: Polare CD = 0,021 + 0,040 · CL² ((L/D)max ≈ 17, mit stehendem Triebwerk + 0,0035), Wellenwiderstand über M 0,74, Schub ∝ σ^0,85, flach geregelt bis ISA +10 °C. Nettobahn und Abstände nach EASA CAT.POL.A.215 und CS 25.123 (2'000 ft im Sinkflug, 5 NM beidseits). Verbrauch während des Driftdowns nicht gerechnet. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
-
 ## Reichweite, Flugdauer und Cost Index (Range, Endurance & Cost Index)
 
 `reichweite/` (Seitentitel «Range, Endurance & Cost Index», auf Englisch) zeigt für die Fächer 032 Performance und 081 Principles of Flight, wie Geschwindigkeit, Höhe, Wind und Masse Reichweite und Flugdauer bestimmen (Dejan, 20.12.2026). Reiter Lessons · Range · Holding · Climb · Cost index.
@@ -2435,7 +2457,6 @@ node vogelschlag/src/pruefen.js
 
 Lernmodell, nicht für den Flugbetrieb. Statistik nach dem FAA-Bericht 1990 bis 2025, Regeln nach CS-25, CS-E, Air OPS und ICAO Doc 9137 Teil 3, Verhalten nach Airbus und Transport Canada. Schäden, Triebwerkswerte, Flugleistungen und die Wirkung der Abwehrmittel sind Lehrwerte. Die Landschaft ist das echte Seeland zwischen Murten-, Neuenburger- und Bielersee mit den Alpen im Süden: Luftbild SWISSIMAGE © swisstopo, Höhen AWS Terrain Tiles. Flughafen, Teich und Deponie sind erfunden.
 
-
 ## Minimum Altitudes & Route Charts (Mindesthöhen und Streckenkarte)
 
 `mindesthoehen/` (auf Englisch) zeigt MEA, MOCA, Route MORA, Grid MORA und MSA als farbige Flächen über den echten Alpen zwischen Zürich und Mailand, für 033 Flight Planning und 061 General Navigation (Dejan, 22.12.2026). Eine A321neo fliegt auf erfundenen Luftstrassen darüber.
@@ -3015,6 +3036,359 @@ node blitzschlag/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für Flugbetrieb oder Unterhalt. Prüfströme A bis D und Zonen nach FAA AC 20-53A, Häufigkeit, Höhe und Ablauf nach Airbus «Safety First», Boeing AERO, SKYbrary und MIT (2018), Elkton 1963 nach FAA «Lessons Learned», Masseverbindung beim Tanken nach Airbus und SKYbrary. Lehrwerte sind: Verteilung über die Höhen, Verweil- und Wiederholzeiten, Zonengrenzen am Flugzeug, Schmelztiefen, Spannungen und Ströme der Aufladung, Spannungen in den Kabeln und die Abstände 8 und 5 km auf dem Vorfeld. Blitzkanal, Ladungszeichen und Korona sind grösser gezeichnet als in Wirklichkeit. Luftbild SWISSIMAGE © swisstopo.
+
+## Reduzierter Startschub und Startoptimierung (Reduced Thrust & Take-off Optimisation)
+
+`startschub/` (Seitentitel «Reduced Thrust», auf Englisch) zeigt den Start mit Flex-Temperatur und die Suche nach der besten Startkonfiguration für das Fach 032 Performance (Dejan, 22.12.2026). Reiter Lessons · Flex · Optimise · Practice · Info. Die Grundlagen zu V1, VR, V2 und den Pistenlängen stehen in `startstrecken/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/startschub](https://djsunji.github.io/3dshizzl/startschub/)
+
+- Zwei A321neo starten gleichzeitig: einer mit Flex-Temperatur, ein blauer mit vollem Schub zum Vergleich. Dazu Triebwerksausfall, Startabbruch, TOGA und die falsch eingegebene Temperatur nach dem Vorfall von Belfast 2017
+- Sechs Säulen für Piste, Steigen, Hindernis, Bremsen, Reifen und Struktur. Eine höhere angenommene Temperatur senkt sie, bis die erste die Startmasse berührt
+- Reiter Flex: Temperatur von Hand einstellen, mit Kurve, Flat Rating, 40-%-Grenze und Derate. Reiter Optimise: Klappen, V2, Packs, Enteisung, Wind, Pistenzustand, Kreuzung und Mast, mit dem Ziel der höchsten Flex-Temperatur oder der höchsten Masse
+- Neun Ansichten, darunter Pistenende, Mast mit Netto- und Bruttobahn, Cockpit mit MCDU und FLX-Raste und ein aufgeschnittenes LEAP-1A, das je nach Abgastemperatur glüht
+- 20 Lektionen, je mit Watch, Try it, «Exam tip» und Frage. Reiter Practice mit festen und immer neu gerechneten Aufgaben
+
+### Bauen
+
+Die Quellen liegen in `startschub/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Schub, Grenzen und Flug, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js`, `25-wolken.js` und `35-flughafen.js` Landschaft, Volumenwolken, Flughafen; `30-objekte.js` Flugzeug, Streckenbänder; `32-mast.js`; `34-saeulen.js`; `36-vergleich.js` zweites Flugzeug; `40-ablauf.js`; `45-triebwerk.js`; `47-cockpit.js`; `50-anzeige.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Bedienung).
+
+```sh
+node startschub/src/build.js
+node startschub/src/pruefen.js
+```
+
+`build.js` fügt alles zu `startschub/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/` und die A321neo aus `a321neo/`. Für automatische Prüfungen gibt es `window.FLEX3D`; `window.FLEX3D_HOLD = true` vor dem Laden hält die Schleife an.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Schub, Strecken, Steigwinkel, Geschwindigkeiten, Bremsenergie, Reifengeschwindigkeit, VMCG, Zapfluft, N1, EGT und Derate-Stufen sind gerundete Lehrwerte aus einer einfachen Rechnung, keine Herstellerdaten. Flughafen, Hügel und Mast sind erfunden. Regeln zum reduzierten Schub nach FAA AC 25-13 und EASA AMC 25-13, Belfast nach dem Bericht der AAIB (2/2018).
+
+## ADS-B und Surveillance (ADS-B & Surveillance)
+
+`adsb/` (Seitentitel «ADS-B & Surveillance», auf Englisch) vergleicht für das Fach 062 Radio Navigation, wie die Flugsicherung ein Luftfahrzeug sieht: Primärradar, SSR Mode S, ADS-B, Multilateration und ADS-C (Dejan, 22.12.2026). Reiter Lessons · Sensors · Ocean · Practice. Wie ein Radar im Innern arbeitet, steht in `radar/`, Kollisionswarnung in `tcas/`, Staffelung in `staffelung/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/adsb](https://djsunji.github.io/3dshizzl/adsb/)
+
+- Alpen: echtes Gelände mit sechs Luftfahrzeugen (A321neo, 777-9, Dash 8-400, H145, Cessna 172, ASK 21). Für jedes wird laufend gerechnet, welcher Sensor es hat und warum nicht (hinter einem Berg, kein Transponder, zu wenig Stationen, keine GNSS-Position)
+- Abdeckung als Fläche in wählbarer Höhe für jeden Sensor und jede Gruppe von Stationen
+- Multilateration: Puls in Zeitlupe mit Ankunftszeiten, Hyperbeln aus zwei bis vier Stationen, Unsicherheit und DOP
+- ADS-B-Nachricht mit den echten 112 Bit für das gewählte Luftfahrzeug (CPR und Prüfsumme gerechnet)
+- GNSS gestört und gefälscht, Transponder aus
+- Ansicht «Controller»: Bildschirm mit Quellen je Ziel, auf Wunsch mit der Wirklichkeit dahinter. Ansicht «Cockpit»: ADS-B In, TCAS und TIS-B
+- Reiter Ocean: 777-9 von Zürich nach New York mit ADS-C-Verträgen (periodic, event, demand, emergency), Küstenstationen und 66 Satelliten
+- 23 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage, dazu Übungsfragen, auch gerechnete
+
+### Bauen
+
+Die Quellen liegen in `adsb/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern und `06-fragen.js` Fragen, beide auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `25-gelaende.js` Alpen; `28-flieger.js` Luftfahrzeuge; `30-sensoren.js` Radartürme, Stationen, Abdeckung, Funkwege, Pulse, Hyperbeln; `35-wolken.js`; `40-ozean.js` Erde, Meldungen, Satelliten; `45-schirm.js` Lotsenbildschirm und Cockpit; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras und Bedienung).
+
+```sh
+node adsb/src/build.js
+node adsb/src/pruefen.js
+```
+
+`build.js` fügt alles zu `adsb/index.html` zusammen und nimmt Rahmen, Volumenwolken und Flugzeug-Auszüge aus `gemeinsam/`, dazu `a321neo/`, `b777-9/`, `dash8-400/`, `h145/`, `cessna-172/` und die ASK 21 aus `vorflug/`. Nach Änderungen dort neu bauen. Beim Öffnen lädt die Seite `mindesthoehen/alpen-data.js`, `mindesthoehen/alpen-bild.webp`, `navigationsglobus/earth.webp` und `gnss/earth-water.webp`. Für automatische Prüfungen gibt es `window.ADSB`; `window.ADSB_STOP = true` vor dem Laden hält die Bildschleife an.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Berge und Orte sind echt, das Netz aus Radars und Stationen, die Flüge und die 24-Bit-Adressen sind erfunden. Höhen sind 1.8-fach überhöht und im Bild leicht geglättet, Luftfahrzeuge und Masten stark vergrössert. Reichweiten (60 und 200 NM), Antennendrehung (5 s), Messfehler, die Grenze von 0.5 NM für ein verworfenes Ziel und die Ereignisgrenzen 300 ft und 5 NM sind Lehrwerte. Nach ICAO (ADS-B- und ADS-C-Unterlagen, Doc 4444), Verordnung (EU) 2023/1770, Eurocontrol «Wide Area Multilateration», EASA SIB 2022-02 und Aireon. Aus Allgemeinwissen und nicht nachgeschlagen: Satellitenhöhe 780 km, die Zahlen zu NIC 8, NACp 9 und SIL 3 und 8 bis 12 s Drehzeit bei Streckenradars. Satellitenbild: enthält veränderte Copernicus-Sentinel-Daten 2025/2026, Erde NASA Blue Marble, Höhen AWS Terrain Tiles.
+
+## Leistung kleiner Flugzeuge, Klasse B (Light Aircraft Performance, Class B)
+
+`klasse-b/` (Seitentitel «Light Aircraft Performance, Class B», auf Englisch) zeigt für das Fach 032 Performance, wie viel Bahn eine Cessna 172S für Start und Landung braucht und was die Vorschrift verlangt (Dejan, 22.12.2026). Reiter Lessons · Take-off · Landing · Practice · Info. Klasse A mit V1 steht in `startstrecken/`, verschneite und vereiste Pisten in `pistenzustand/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/klasse-b](https://djsunji.github.io/3dshizzl/klasse-b/)
+
+- Kurze Bahn mit Belag oder Gras, trocken oder nass, Neigung bis 3 %, Stopway, Clearway und einer Baumreihe hinter dem Ende. Start, Abbruch bei halber Bahn und Landung laufen auf der Zeitleiste
+- Farbiger Balken neben der Bahn: Handbuchwert, Höhe und Temperatur, Wind, Gras, Gefälle, Sicherheitsfaktor, jeder Zuschlag so lang wie in Wirklichkeit
+- Blasse zweite Cessna zum Vergleich (Meereshöhe, leichter, Belag, ohne Wind, V<sub>Y</sub> statt V<sub>X</sub>)
+- Reiter Take-off und Landing: alle Bedingungen einstellbar, Rechnung Schritt für Schritt, Ausschnitt aus der Handbuchtabelle, höchste erlaubte Masse
+- 19 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage. Reiter Practice mit Rechenfragen und immer neuen Zahlen
+
+### Bauen
+
+Die Quellen liegen in `klasse-b/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Tabellen, Faktoren, Abläufe und Übungsfragen, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Licht, Himmel, Gelände; `25-platz.js` Bahn, Bäume, Gebäude, Windsack, Gras; `30-objekte.js` Cessna, Instrumente, Balken und Zeichen; `35-wolken.js`; `40-ablauf.js`; `50-anzeige.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Ansichten und Bedienung).
+
+```sh
+node klasse-b/src/build.js
+node klasse-b/src/pruefen.js
+```
+
+`build.js` fügt alles zu `klasse-b/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/` und die Cessna 172 aus `cessna-172/`. Für automatische Prüfungen gibt es `window.CLSB`; `window.CLSB_STOP = true` vor dem Laden hält die Schleife an.
+
+### Hinweis
+
+Lernmodell, nicht für die Flugvorbereitung. Strecken nach dem Handbuch der Cessna 172S (Short Field, 2550 lb und 2200 lb), Faktoren nach EASA Part-CAT CAT.POL.A.305, .330, .335 und .340 mit AMC und GM. Lehrwerte sind: Umrechnung auf andere Massen, Landestrecke bei weniger als 2550 lb, Verlängerung bei zu hoher Fahrt oder Höhe, Bremswirkung beim Abbruch, Steigen nach 50 ft und die Baumreihe (15 m hoch, 120 m nach dem Bahnende). Die Kontrolle «70 % der Abhebefahrt bei halber Bahn» ist gute Praxis und keine Vorschrift.
+
+## Türen, Scheiben und Regenschutz (Doors, Windows & Rain Protection)
+
+`tueren/` (Seitentitel «Doors, Windows & Rain Protection», auf Englisch) zeigt Türen, Frachttüren, Cockpit- und Kabinenscheiben und den Regenschutz für das Fach 021 Airframe & Systems (Dejan, 22.12.2026). Reiter Lessons · Doors · Windows · Rain. Druckkabine, Notrutschen und Vereisung stehen in `druckkabine/`, `notfall/` und `vereisung/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/tueren](https://djsunji.github.io/3dshizzl/tueren/)
+
+- Reiter Doors: alle Türen der A321neo mit Türseite des ECAM, durchsichtige Kabinentür mit Anschlägen, Griff und Druckregler, Restdruck, Tür ohne Sicherung (Alaska 1282), Frachttür mit Haken, Riegel und Vent Door samt grossem Modell, DC-10 mit einbrechendem Kabinenboden, Cockpittür bei Druckverlust
+- Reiter Windows: Frontscheibe in Schichten zum Auseinanderziehen, Heizung mit Regler und Temperaturkurve, Vogelschlagversuch warm und kalt, Risse, Lichtbogen an der Heizung (Sichuan 8633), Einbau von innen oder aussen (BA 5390), Kabinenfenster mit drei Scheiben
+- Reiter Rain: Anflug auf Piste 28 aus dem Cockpit der A321neo. Tropfen und Wasserfilm brechen das Bild, dazu Wischer links und rechts, Regenabweiser, wasserabweisender Belag, Warmluft und Scheibenheizung
+- 29 Lektionen in vier Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `tueren/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Druckkräfte, Türweg, Frachttür, Heizung, Vogelschlag, Wischer, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` und `25-welt.js` Licht, Himmel, Vorfeld, Halle; `30-flugzeug.js` A321neo mit Türen und Scheibenebene; `35-tuer.js`; `40-fracht.js`; `45-scheiben.js`; `50-regen.js` Welt im Regen und Scheiben-Shader; `60-lektionen.js`; `65-tafeln.js` ECAM und Temperaturkurve; `70-start.js` Ansichten, Schilder, Bedienung).
+
+```sh
+node tueren/src/build.js
+node tueren/src/pruefen.js
+```
+
+`build.js` fügt alles zu `tueren/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/` und die A321neo mit Kabine und Cockpit aus `a321neo/`. Für automatische Prüfungen gibt es `window.DOORS3D`: `DOORS3D.stop = true` hält die Schleife an, `DOORS3D.frame(now, dt)` zeichnet ein Bild.
+
+### Hinweis
+
+Lernmodell, nicht für Flugbetrieb oder Unterhalt. Türen nach CS 25.783 und AC 25.783-1A, Scheiben nach CS 25.775, Sicht im Regen nach CS 25.773, Restdruck und Druckwarnleuchte nach Airbus «Safety First», Regenschutz nach SKYbrary, Unfälle nach den Berichten von BEA, AAIB, NTSB und CAAC. Lehrwerte sind: Reibung an den Anschlägen und Kraft am Griff, Schichtdicken, Heiztemperaturen und Aufwärmzeit, Festigkeit der Zwischenschicht, klare Sicht in Prozent, Wischertempo und Verteilung des Regenabweisers. Das grosse Riegelmodell zeigt das Prinzip, nicht die Mechanik eines bestimmten Typs. Nicht auf einer Seite nachgeschlagen, sondern Allgemeinwissen: rund 700 ft beim Öffnen der Tür in Daegu.
+
+## Betrieb, AOC und Sicherheitsmanagement (Operator, AOC & Safety Management)
+
+`operator/` (Seitentitel «Operator, AOC & Safety Management», auf Englisch) zeigt, wer hinter einem Flug steht und wofür, für die Fächer 070 Operational Procedures und 010 Air Law (Dejan, 22.12.2026). Reiter Lessons · Airline · Manual · Commander · Safety.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/operator](https://djsunji.github.io/3dshizzl/operator/)
+
+- Reiter Airline: aufgeschnittenes Gebäude der erfundenen «Ready Air» neben der A321neo, mit Accountable Manager, vier benannten Personen, Safety und Compliance samt Berichtslinien. Sechs Fälle zeigen Befunde der Behörde (Level 1 und 2), das AOC auf der Terrasse fällt um. Dazu vier Schranken (AOC, Aircraft, Area, Approvals): neun Flüge, auch Dry und Wet Lease, fünf Genehmigungen zum Einschalten
+- Reiter Manual: vier Bücher A bis D zum Öffnen, Kapitel nach AMC3 ORO.MLR.100, zehn Fragen «Where is it?»
+- Reiter Commander: sechs Entscheide am Flugzeug, dazu ein Flug mit zwei Bändern der Verantwortung und einem Notfall
+- Reiter Safety: ein Beinahe-Unfall am Triebwerk, einmal gemeldet (Weg des Berichts bis zur neuen Haltelinie, mit Tageszähler für 72 Stunden, 30 Tage und 3 Monate) und einmal verschwiegen. Risikomatrix mit drei Gefahren und Massnahmen, vier Pfeiler des SMS
+- 25 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `operator/src/`: `page.html` und `js/` (`05-rechnen.js` Posten, Schranken, Handbuch, Meldung und Matrix, auch mit `node` prüfbar; `10-basis.js` Zustand; `30-flugzeug.js` A321neo und Treppe; `40-haus.js` Gebäude; `42-stand.js` Entscheide, Schlepper, Haltelinie; `45-studio.js` Schranken, Flug, Bücher, Matrix, Pfeiler; `50-ablauf.js` Leute, Meldung, Licht; `60-lektionen.js`; `70-start.js` Kameras und Bedienung).
+
+```
+node operator/src/build.js
+node operator/src/pruefen.js
+```
+
+`build.js` fügt alles zu `operator/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/`, die A321neo mit Kabine aus `a321neo/`, Bild, Umland und Menschen aus `unfall/src/`, Papiere, Schilder und `base.css` aus `lufttuechtigkeit/src/` sowie Fahrzeugteile aus `geschaeftsmodelle/src/`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.OPAPP`.
+
+Schematisches Lernmodell, nicht für operative Zwecke. Regeln nach Verordnung (EU) Nr. 965/2012 (ORO.GEN, ORO.AOC, ORO.MLR, CAT.GEN.MPA, ARO.GEN), (EU) Nr. 376/2014, ICAO Annex 6 und 19. Die Risikomatrix folgt dem Muster aus ICAO Doc 9859; Betrieb, Leute, Ereignis, Tage und die Bewertung der drei Gefahren sind erfunden.
+
+## ICAO und internationales Luftrecht (ICAO & International Air Law)
+
+`luftrecht/` (Seitentitel «ICAO & International Air Law», auf Englisch) zeigt für das Fach 010 Air Law, wem der Himmel gehört und welches Abkommen wann gilt (Dejan, 22.12.2026). Reiter Lessons · World · Airspace · ICAO · Liability · Practice. Die neun Freiheiten der Luft stehen in `geschaeftsmodelle/`, die Signale beim Abfangen in `vorflug/`, die Unfalluntersuchung in `unfall/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/luftrecht](https://djsunji.github.io/3dshizzl/luftrecht/)
+
+- Reiter World: Weltkugel mit antippbaren Staaten, eingefärbt nach ICAO, Rat, Transit- und Transportabkommen, Montréal 1999, EASA, EUROCONTROL und ECAC. Drei Flüge (Zürich–Boston und Zürich–Johannesburg mit A350-900, Sydney–Santiago mit 787-9) durch farbige Lufträume, die an den Grenzen als Wände stehen
+- Reiter Airspace: massstäblicher Block mit zwei Staaten, 12 NM Küstenmeer und hoher See. Sechs Fälle: Grenzen, Linien- und Privatflug (Artikel 5 und 6), Staatsluftfahrzeug (F/A-18C), Abfangen (Artikel 3 bis), Straftat an Bord (Tokio 1963) mit den zwei Zeitbegriffen von «in flight», Schaden am Boden (Rom 1952)
+- Reiter ICAO: Versammlung mit 193, Rat mit 40, Kommission mit 21 Plätzen. Ein Blatt Papier wandert in sieben Schritten vom Vorschlag zum Standard. Flugplatz mit 19 nummerierten Nadeln, eine je Annex
+- Reiter Liability: gilt Montréal 1999 für dieses Ticket? Forderung und Zahlung als Münzstapel (1 Münze = 100 SZR), Grenzen von 1999, 2019 und 2024, Rechner für EG 261/2004
+- 23 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage, dazu Übungsfragen mit Bild
+
+### Bauen
+
+Die Quellen liegen in `luftrecht/src/`: `page.html`, `base.css` und `js/` (`02-laender.js` Grenzen, erzeugt mit `werkzeug/laender.js`; `05-rechnen.js` Mitgliederlisten, Flugstrecken und Haftung, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne, Linien, Schilder; `30-globus.js`; `35-luftraum.js`; `40-saal.js`; `45-annexe.js`; `50-muenzen.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Werte, Bedienung).
+
+```sh
+node luftrecht/src/build.js
+node luftrecht/src/pruefen.js
+```
+
+`build.js` fügt alles zu `luftrecht/index.html` zusammen und nimmt Rahmen und Flugzeug-Auszüge aus `gemeinsam/`, die Flugzeuge aus `a350-900/`, `b787-9/`, `a321neo/`, `fa-18c/` und `h145/` und die Cessna 172 aus `instrumente/`. Beim Öffnen lädt die Seite `navigationsglobus/earth.webp` und `gnss/earth-water.webp`. Für automatische Prüfungen gibt es `window.LAW`: `LAW.hold(true)` hält die Schleife an, `LAW.step(dt)` zeichnet ein Bild.
+
+### Hinweis
+
+Lernmodell, keine Rechtsberatung. Stand Dezember 2026. Nachgeschlagen: Chicagoer Abkommen, Rat mit 40 und Kommission mit 21 Mitgliedern seit 12. Juni 2026 und die vier neuen Ratsmitglieder vom 20. November 2026 (ICAO), Vertragsparteien des Transit- und Transportabkommens, Beträge von Montréal 1999 seit 28. Dezember 2024, Text von Tokio 1963 und Rom 1952, Reform der EG 261 (Verordnung (EU) 2026/2202, gilt ab 23. Oktober 2027). Viele Fragenkataloge nennen noch 36 Ratssitze, 19 Kommissionsmitglieder und die alten Beträge. Die Liste der Parteien von Montréal 1999 hat keinen Stichtag, einzelne neuere Beitritte können fehlen. Aus allgemeinem Lehrwissen ohne eigene Quelle: Wortlaut der Artikel 9, 16, 18, 29, 31, 33, 38, 84 und 90, Einzelheiten zu Den Haag, Montréal 1971 und Peking. Grenzen aus Natural Earth 1:50 Mio., vereinfacht, ohne Aussage zu strittigen Gebieten. Die Wände auf der Kugel sind stark überhöht, Flugzeuge vergrössert, die Strecken Grosskreise, der Block mit den Staaten A und B ist erfunden.
+
+## Health & Toxic Hazards: Tauchen, Essen, Tropen, Giftstoffe
+
+[`gesundheit/`](gesundheit/): interaktives 3D-Lernmodell zu Gesundheit und giftigen Stoffen für ATPL 040. Oberfläche auf Englisch mit den EASA-Begriffen. Herz, Blut, Gehör und G-Kräfte sind in [`koerper/`](koerper/), Hypoxie in [`druckkabine/`](druckkabine/), Alkohol und Medikamente in [`muedigkeit/`](muedigkeit/), Rauch und Evakuierung in [`notfall/`](notfall/).
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/gesundheit](https://djsunji.github.io/3dshizzl/gesundheit/)
+
+- Reiter Diving: ein Block Meer mit Taucher, Boot und Cessna 172. Tiefe, Tauchzeit, Wartezeit und Flughöhe sind einstellbar, derselbe Lauf ist im Blutgefäss und im durchsichtigen Piloten zu sehen (Bends, Creeps, Chokes, Staggers). Auch ohne Tauchen bis 43 000 ft, mit Sauerstoff vor dem Steigen. Dazu eine Flasche zum Gesetz von Henry
+- Reiter Food: Staphylokokken auf dem Crew-Essen unter der Lupe, nach Temperatur und Zeit, mit hitzefestem Gift. Danach ein achtstündiger Flug im Cockpit der A321neo mit gleichem oder verschiedenem Essen und vier Erregern
+- Reiter Tropics: Anopheles und Aedes nach Tageszeit, Malaria in den roten Blutkörperchen über drei Wochen, Weltkugel mit Malaria und Gelbfieber, Tabelle mit sieben Krankheiten
+- Reiter Toxic: neun Stoffe an der durchsichtigen A321neo zum Antippen, vier Wege in den Körper, Quecksilber auf Aluminium bis zum Riss, Dämpfe im Cockpit mit und ohne Masken
+- 25 Lektionen in vier Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `gesundheit/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Stickstoff, Keime, Mücken, Malaria, Quecksilber, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `42-tauchen.js`; `44-keime.js`; `46-flugzeug.js` Besatzung und Gefahrenstellen; `48-tropen.js`; `49-laender.js` Ländergrenzen, erzeugt mit `laender-bauen.js`; `50-globus.js`; `52-gift.js`; `60-lektionen.js`; `70-start.js` Ansichten, Schilder, Bedienung).
+
+```sh
+node gesundheit/src/build.js
+node gesundheit/src/pruefen.js
+```
+
+`build.js` fügt alles zu `gesundheit/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/`, den Piloten und das Blutgefäss aus `koerper/`, die A321neo aus `a321neo/` und die Cessna 172 aus `cessna-172/`. Für automatische Prüfungen gibt es `window.HEALTH3D`: `hold(true)` hält die Schleife an, `step(dt)` zeichnet ein Bild.
+
+### Hinweis
+
+Lernmodell, keine medizinische Beratung, **keine Tauchtabelle** und nicht für den Flugbetrieb. Nachgeschlagen: Wartezeiten nach dem Tauchen (EASA zu CAT.GEN.MPA.100, FAA AIM, Divers Alert Network), Dekompressionskrankheit (FAA-Broschüre), Beginn von Lebensmittelvergiftungen (CDC), Malaria, Gelbfieber, Dengue und Hepatitis A (WHO), Länder mit Malaria und Gelbfieber (WHO, Stand 2021), Ozon (CS-25.832), Lithiumbrand (FAA AC 120-80A), Quecksilber (ATSDR und US-Bericht ADA043160), Hydraulikflüssigkeit (Sicherheitsdatenblatt Skydrol PE-5). Lehrwerte sind: Menge und Ort der Blasen, Wachstum und Gift der Keime, Stechlust nach Uhrzeit, Fieberkurve, Zeiten bei Quecksilber und bei den Dämpfen im Cockpit. Aus Allgemeinwissen und nicht auf einer Quelle bestätigt: Cholera, Typhus, Hepatitis B, Tollwut, Mefloquin, Blausäure und Chlorwasserstoff aus brennendem Kunststoff, Regeln zum Crew-Essen im Betriebshandbuch. Der Stickstoff folgt sieben Gewebegruppen nach Bühlmann ZH-L16C. Ländergrenzen: Natural Earth.
+
+## Luftmassen und Sicht (Air Masses & Visibility)
+
+`luftmassen/` (Seitentitel «Air Masses & Visibility», auf Englisch) zeigt für 050 Meteorology, woher die Luft kommt, wie sie sich unterwegs ändert und was das für Wolken und Sicht heisst (Dejan, 22.12.2026). Fronten stehen in `wettersystem/`, Nebel und RVR in `nebel/`, die allgemeine Zirkulation in `zirkulation/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/luftmassen](https://djsunji.github.io/3dshizzl/luftmassen/)
+
+- Reiter Journey: Karte von Kanada bis Russland und zur Sahara. Sechs Luftmassen (mA, mP, zurückkehrende mP, cP, mT, cT) ziehen nach Zürich, im Januar und im Juli. Eine Luftsäule zeigt Temperatur, Wärmefluss und Durchmischung, dazu Volumenwolken, Schnitt entlang des Wegs, Temperatur und Taupunkt über der Höhe
+- Reiter Visibility: Seeland mit sechs schwarzen Tafeln von 1 bis 40 km. Polarluft, Tropikluft, trockener Dunst, feuchter Dunst, Staub, Rauch, Regen, Niesel und Schnee, mit Feuchte, Höhe der Dunstschicht und Niederschlagsrate. Blick vom Boden, von oben, aus der Cessna 172, senkrecht auf die Piste, im Anflug und vom Turm. Zwei Luftmassen nebeneinander mit Schieber
+- Reiter METAR: Sicht in acht Richtungen einstellen, vorherrschende Sicht und Meldung ablesen
+- 24 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage, dazu ein Quiz mit fünf Themen
+
+### Bauen
+
+Die Quellen liegen in `luftmassen/src/`: `page.html`, `base.css` und `js/` (`02-klima.js` ERA5-Klimawerte; `05-rechnen.js` Luftsäule, Sicht, Meldung und `06-fragen.js` Quiz, beide auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js`; `25-karte.js` Karte, Wege, Wolken, Säule, Schnitt; `40-sicht.js` Dunst, Himmel, Gelände, Tafeln, Niederschlag; `50-tafeln.js` Grafiken; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Ansichten, Schilder, Bedienung).
+
+```sh
+node luftmassen/src/build.js
+node luftmassen/src/pruefen.js
+```
+
+`build.js` fügt alles zu `luftmassen/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/`, die Cessna 172 aus `cessna-172/` und die Höhen des Seelands aus `vogelschlag/`. Beim Öffnen lädt die Seite `karte.webp` und `karte-hoehe.webp` daneben und die Luftbilder aus `../vogelschlag/`. Karte und Klimawerte entstehen mit `werkzeug/karte.py` und `werkzeug/klima.py`. Für automatische Prüfungen gibt es `window.AIRM`: `window.AIRM_STOP = true` hält die Schleife an, `AIRM.frame(now, dt)` zeichnet ein Bild.
+
+### Hinweis
+
+Lernmodell, nicht für die Flugplanung. Jede Säule beginnt mit dem mittleren Profil ihres Quellgebiets (ERA5 1990 bis 2019, Januar und Juli) und trifft auf die mittleren Oberflächentemperaturen ihres Wegs. Das Modell rechnet Stunde für Stunde Wärme und Wasser von unten, Durchmischung und Wolken. Ein echter Tag weicht vom Mittel ab. Definition der Sicht nach ICAO Annex 3, Meldestufen nach den METAR-Regeln der WMO, VMC-Werte nach SERA.5001, Eigenschaften der Luftmassen nach Met Office und SKYbrary. Lehrwerte sind: Zugwege und Tempo, Teilchenmengen, Grenzen der Dunstschichten und die Sicht bei Regen, Niesel und Schnee. Höhen auf der Karte sind 84-mal überhöht, die Landschaft im Seeland ist massstäblich, der Flugplatz ist erfunden. Enthält veränderte Informationen des Copernicus Climate Change Service (ERA5). Karte: NASA Blue Marble, Terrain Tiles (AWS Open Data). Luftbild SWISSIMAGE © swisstopo.
+
+## Kompass kompensieren und Magnetismus (Compass Swing & Magnetism)
+
+`compass-swing/` (Seitentitel «Compass Swing & Magnetism», auf Englisch) zeigt für die Fächer 061 General Navigation und 022 Instrumentation, warum ein Kompass im Flugzeug falsch zeigt und wie man ihn kompensiert (Dejan, 22.12.2026). Reiter Lessons · Swing · Magnets · Practice. Drehfehler, Beschleunigungsfehler und Inklination stehen in `instrumente/`, das Erdmagnetfeld in hohen Breiten in `polar-grid/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/compass-swing](https://djsunji.github.io/3dshizzl/compass-swing/)
+
+- Magnettisch: 315 kleine Kompassnadeln um einen Stabmagneten (hartes Eisen), einen Stab aus weichem Eisen, Aluminium oder einen Draht mit Strom
+- Cessna 172 auf der Kompassrose: Erdfeld, P, Q und Kompass-Nord als Pfeile, die Deviation auf jedem Kurs als Band am Boden (aussen Ost, innen West), Eisenteile in der durchsichtigen Zelle, Blick auf Kompass und Deviationskarte
+- Reiter Swing: von Hand drehen, ablesen, A, B und C ausrechnen, Schrauben stellen und das Ergebnis mit Karte prüfen, auch mit einem Flugzeug mit zufälligen Werten. Oder zwei ganze Abläufe ansehen: mit Koeffizienten und Kurs für Kurs (N und E ganz, S und W halb)
+- Grosser Kompass mit den zwei Magnetpaaren der Kompensierung, Fluxvalve mit drei Schenkeln, Vermessung des Kompassplatzes mit Kabel, Halle, Stahlbeton und Schlepper
+- 24 Lektionen in vier Gruppen, je mit Watch, Try it, «Exam tip» und Frage. Practice stellt Aufgaben mit immer neuen Zahlen
+
+### Bauen
+
+Die Quellen liegen in `compass-swing/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Felder, Deviation, Abläufe, Kompassplatz und Aufgaben, auch mit `node` prüfbar; `10-basis.js` Zustand; `30-flugzeug.js` Cessna 172; `35-kompass.js` Kompass, Pfeile, Karte; `40-platz.js`; `45-tisch.js`; `48-flux.js`; `50-ablauf.js`; `60-lektionen.js`; `70-start.js` Kameras und Bedienung).
+
+```sh
+node compass-swing/src/build.js
+node compass-swing/src/pruefen.js
+```
+
+`build.js` fügt alles zu `compass-swing/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/`, die Cessna 172 aus `cessna-172/` (mit `instrumente/src/c172-auszug.js`), Bild, Umland und Menschen aus `unfall/src/` und den Schlepper aus `geschaeftsmodelle/src/`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.SWING`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb oder den Unterhalt. Grenzwerte und Abläufe nach FAA AC 43-215, dem CASA-Bulletin zur Kompasskalibrierung, CAAS AC SAR-2, UK MAA RA 3521 und 14 CFR 25.1327. Lehrwerte sind: Grösse aller Störungen im Flugzeug, durch Funk und Kopfhörer, Stärke der Störquellen am Kompassplatz und ihr Abstand. Das Erdfeld ist ein Dipol mit magnetischer Breite.
+
+## Triebwerksstart und Störungen (Engine Start & Malfunctions)
+
+`triebwerksstart/` (Seitentitel «Engine Start & Malfunctions», auf Englisch) zeigt das Anlassen eines Strahltriebwerks und was dabei und im Flug schiefgehen kann, für das Fach 021 (Dejan, 22.12.2026). Vorbild ist das CFM LEAP-1A der A321neo. Das Modell ergänzt `leap-1a/` (Weg der Luft, normaler Start), `systeme-e195/` (Brandschutz als System) und `vulkanasche/` (Asche im Triebwerk). Reiter Lessons · Start · Oil · In flight.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/triebwerksstart](https://djsunji.github.io/3dshizzl/triebwerksstart/)
+
+- Reiter Start: normaler Start, Heissstart, hängender Start, keine Zündung, N1 steht, kein Öldruck, Startventil bleibt offen, Schubrohrbrand, krummer Rotor. Automatisch (FADEC bricht ab) oder von Hand mit Master off, Dry crank, Starterluft und Feuerknopf. «Mystery start» mit unbekanntem Fehler
+- Luftstarter im Schnitt mit Ventil, Turbine, Planetengetriebe, Klinkenkupplung und Sollbruchstelle, dazu der Weg der Kraft bis zum Hochdruckrotor
+- Reiter Oil: Ölkreislauf auf eine Ebene ausgelegt, mit Pumpen, Überdruckventil, Filter mit Umgehung, Lager mit Labyrinthdichtungen, Magnetstopfen und Kühler. Acht Störungen
+- Reiter In flight: Pumpen, Flammabriss mit Bereich zum Wiederanlassen, EGT über der Grenze, Vibration, festgefressenes Triebwerk und Triebwerksbrand mit zwei Löschflaschen. Flammen, Rauch und Nebel sind Volumen
+- Triebwerksanzeige mit N1, EGT, N2, Treibstofffluss, Öl und Kurven bleibt immer sichtbar
+- 24 Lektionen in vier Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `triebwerksstart/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `25-formen.js` und `28-bauteile.js` Formen und Strömungspfeile aus `turbolader/`; `30-triebwerk.js` Triebwerk mit Schnitt, Teilchen und Funken; `35-flammen.js` Flammen und Rauch; `40-oel.js` Ölkreislauf; `45-starter.js` Luftstarter; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Anzeige, Kurven, Bedienung). Das Triebwerk kommt aus `a321neo/leap1a-geo.js`.
+
+```sh
+node triebwerksstart/src/build.js
+node triebwerksstart/src/pruefen.js
+```
+
+Für automatische Prüfungen gibt es `window.START3D`: `hold(true)` hält die Bildschleife an, `step(dt)` rechnet ein Bild, `openLesson(k)`, `act(code)` und `setTime(t)` bedienen das Modell.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Aus dem EASA-Kennblatt E.110: Grenzen für EGT, Öltemperatur und Öldruck. Aus einer Wartungsübersicht zum LEAP-1A (keine amtliche Quelle): Schritte des Starts in % N2, Grenzen des Starters, Wartezeiten. Vorgehen bei Störungen nach dem FAA-Lehrtext zu Triebwerksstörungen und Airbus «Safety First». Lehrwerte sind alle Kurven über der Zeit, Leerlaufdrehzahlen, Schwingungswerte, Ölmenge, Öldruck im Betrieb und die Grenzen zum Wiederanlassen. Das Startventil schliesst hier bei 63 % N2, in `leap-1a/` bei 60 %. Der Ölkreislauf ist ausgelegt, der Luftstarter vergrössert, der krumme Rotor stark übertrieben. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Wirbelring und Rotorgrenzen (Vortex Ring & Rotor Limits)
+
+`rotorgrenzen/` (Seitentitel «Vortex Ring & Rotor Limits», auf Englisch) zeigt, wie ein Hubschrauber in den eigenen Abwind sinkt und wie man wieder herauskommt, dazu die weiteren Grenzen des Rotors, für das Fach 082 Principles of Flight Helicopter (Dejan, 22.12.2026). Reiter Lessons · Fly · Practice. Die Flugleistungen stehen in `helikopter-leistung/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/rotorgrenzen](https://djsunji.github.io/3dshizzl/rotorgrenzen/)
+
+- Luftströmung um den Rotor als Teilchen: Abwind blau, Luft von unten hell, Luft, die ein zweites Mal durch den Rotor geht, orange. Dazu die Randwirbel als Ringe, als Schnitt oder rundherum
+- Wirbelring mit fünf Reaktionen: nichts tun, mehr Kollektiv, Cyclic nach vorn, Vuichard, Autorotation. Der Höhenverlust kommt aus der Rechnung
+- Ungewolltes Gieren (LTE) über einer Stadt, mit den drei Windsektoren und der Strömung am Heckrotor, mit der R44 und gespiegelt mit der H125
+- Anstellwinkel und Machzahl auf der Rotorscheibe, Strömungsabriss am rücklaufenden Blatt, VNE nach Höhe und Masse
+- Low-g und Mast Bumping mit Blick auf den Rotorkopf, zu tiefe Rotordrehzahl, dynamisches Überrollen
+- Selber fliegen mit Tasten oder zwei Knüppeln auf dem Handy, mit demselben Rechenkern
+- 22 Lektionen in vier Gruppen; Übung «Decide» (die Störung kommt im Flug, der erste Griff zählt), Regeln und Rechnen mit Zufallswerten
+
+### Bauen
+
+Die Quellen liegen in `rotorgrenzen/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `30-heli.js`; `40-stroemung.js` Luftteilchen und Wirbel; `42-zeichen.js` Windsektoren, Kräfte, Scheibe, Schilder; `50-diagramme.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Bedienung, selber fliegen).
+
+```sh
+node rotorgrenzen/src/build.js
+node rotorgrenzen/src/pruefen.js
+```
+
+`build.js` fügt alles zu `rotorgrenzen/index.html` zusammen. Szene, Schauplätze und Wolken kommen aus `helikopter-leistung/src/js/` und `circling/src/js/`, der Rahmen aus `gemeinsam/`, R44 und H125 schneidet `gemeinsam/heli-auszug.js` aus den Quellen von `r44/` und `h125/`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.ROTG`: `window.ROTG_STOP = true` vor dem Laden hält die Schleife an, `ROTG.advance(s)` und `ROTG.render(now, dt)` rechnen und zeichnen ein Bild.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Verfahren und Windsektoren nach FAA AC 90-95 und Helicopter Flying Handbook, Airbus Helicopters Safety Information Notices 3123, 3297 und 3463 und den Safety Notices von Robinson; Wirbelring nach Johnson (NASA TP-2005-213477). Lehrwerte aus der eigenen Rechnung sind: Höhenverluste, Sinkraten, Gierraten, Grenzfahrten, kritische Winkel und Leistungen. Sie sind keine Angaben aus dem Flughandbuch der R44 oder H125. Die Übungen sind so eingestellt, dass die Grenze sicher erreicht wird. Die Strömung ist vereinfacht und deutlicher gezeichnet als in Wirklichkeit. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Flughafenfeuerwehr (Rescue & Fire Fighting)
+
+`feuerwehr/` (Seitentitel «Rescue & Fire Fighting», auf Englisch) zeigt den Rettungs- und Feuerwehrdienst am Flughafen für die Fächer 010 Air Law und 070 Operational Procedures: Eingreifzeit, Kategorien, Löschmittel, heisse Bremsen und Handzeichen (Dejan, 22.12.2026). Reiter Lessons · Response · Category · Agents · Signals. Rauch in der Kabine und die Räumung selbst stehen in `notfall/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/feuerwehr](https://djsunji.github.io/3dshizzl/feuerwehr/)
+
+- Reiter Response: Eine A321neo brennt auf der Piste, zwei Löschfahrzeuge rücken aus. Lage der Wache, Unfallort, Zeit bis zum Ausrücken, Nebel, Schnee und Wind sind wählbar. Die Uhr läuft vom ersten Alarm bis zum ersten Schaum, dazu die Kurve der Eingreifzeit über der ganzen Piste mit 2 und 3 Minuten
+- Reiter Category: sechs echte Flugzeuge von der Cessna 172 bis zum A380 mit Länge, Rumpfbreite, kritischer Fläche, Wassermenge als Würfel in wahrer Grösse und Fahrzeugen. Dazu weniger als 700 Bewegungen, reine Frachtflüge und die Frage, welche Kategorie ein Flug am Ziel oder Ausweichplatz braucht
+- Reiter Agents: Wanne mit Kerosin auf Wasser, im Schnitt sichtbar. Schaum, Pulver, beides, CO₂ oder Wasserstrahl. Dazu die heisse oder brennende Bremse mit sicheren und gefährlichen Sektoren
+- Reiter Signals: vier Handzeichen der Feuerwehr an die Piloten, auch als Übung
+- 22 Lektionen in sechs Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `feuerwehr/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Kategorie, Wassermengen, Fahrt, Löschen, Bremstemperatur, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bild, Himmel, Volumen für Feuer, Rauch, Pulver, Nebel und Wolken; `25-welt.js` Flugplatz, Bäume, Strahlen, Schaumteppich; `26-fahrzeug.js` Löschfahrzeug; `27-wache.js` Feuerwache; `30-flugzeug.js` A321neo mit Rutschen, Flotte, Menschen; `40-ablauf.js` Abläufe und Schilder; `60-lektionen.js`; `70-start.js` Kameras, Grafiken, Bedienung).
+
+```sh
+node feuerwehr/src/build.js
+node feuerwehr/src/pruefen.js
+```
+
+`build.js` holt die Flugzeuge aus ihren Ordnern und Rahmen und Volumenwolken aus `gemeinsam/`. `pruefen.js` prüft Rechnung, Regeln und die Zahlen in den Fragen ohne Browser. `window.RFF` dient automatischen Prüfungen.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Flugplatz, Wache und Löschfahrzeuge sind erfunden. Kategorien, Eingreifzeit und Regeln zu Bewegungen und Fracht nach EASA ADR.OPS.B.010 (AMC und GM), Mengen nach der Tabelle von ICAO Annex 14, Planungswerte nach ICAO Annex 6 (gelesen in CAAS AC 121-2-8), Handzeichen nach IFALPA, Bremsbrände nach SKYbrary. Lehrwerte sind: Wachstum des Feuers, Ausbreitung des Schaums, Zeit bis zum Ausrücken, Fahrleistung, Bremstemperaturen und die Breite der Sektoren. Nebel ist dünner gezeichnet als in Wirklichkeit. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Warnsysteme (Warning Systems)
+
+`warnsysteme/` (Seitentitel «Warning Systems», auf Englisch) zeigt für das Fach 022 Instrumentation, wie ein Verkehrsflugzeug warnt: Lichter, Töne, Stimmen und Meldungen im Cockpit der A321neo, und welche Warnung zuerst kommt (Dejan, 22.12.2026). Reiter Lessons · Situations · Take‑off · Priority · Phases. TCAS, die Bildschirme selbst und die Steuergesetze stehen in `tcas/`, `cockpit-systeme/` und `fly-by-wire/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/warnsysteme](https://djsunji.github.io/3dshizzl/warnsysteme/)
+
+- Reiter Situations: Overspeed, Stall im Alternate law und im Normal law, Fahrwerk nicht ausgefahren, Höhenwarnung, Triebwerkbrand, Kabinenhöhe, Hydraulik und Generator als laufende Flüge. Tasten MASTER WARN, MASTER CAUT, CLR, RCL, STS und EMER CANC im Bild oder direkt im Cockpit. Dazu ein Prüfstand mit Flapper switch, Stick shaker und Stick pusher
+- Reiter Take‑off: Klappen, Speed brake, Trimmung und Parkbremse falsch stellen, mit T.O CONFIG prüfen oder Startschub setzen, auch mit totem Warnsystem wie in Madrid 2008
+- Reiter Priority: mehrere Warnungen zugleich einschalten, zu hören ist immer nur die wichtigste
+- Reiter Phases: ein ganzer Flug mit den zehn Flugphasen des Warnrechners. Störung und Phase wählen und sehen, ob die Meldung gleich kommt oder zurückgehalten wird
+- 24 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage. Die Töne sind zu Beginn aus und lassen sich mit dem Lautsprecher einschalten
+
+### Bauen
+
+Die Quellen liegen in `warnsysteme/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Flugmechanik, Warnlogik, Reihenfolge, Flugphasen, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` und `25-welt.js` Licht, Himmel, Boden, Wolken; `30-flugzeug.js` A321neo mit Cockpit, Lampen, Tasten und Signalwegen; `35-pruefstand.js`; `40-anzeigen.js` Bildschirme und Töne; `50-ablauf.js` Abläufe; `55-phasen.js` Flugphasen; `60-lektionen.js`; `70-start.js` Ansichten, Bedienung).
+
+```sh
+node warnsysteme/src/build.js
+node warnsysteme/src/pruefen.js
+```
+
+`build.js` fügt alles zu `warnsysteme/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/` und die A321neo aus `a321neo/`. Für automatische Prüfungen gibt es `window.WARN`: `window.__stop = true` hält die Schleife an, `WARN.frame(now, dt)` zeichnet ein Bild, `WARN.step(s)` rechnet weiter.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Alarmstufen nach FAA AC 25.1322-1, Stall- und Startwarnung nach 14 CFR 25.207 und 25.703, Overspeed, Vorrang und Flugphasen nach Airbus «Safety First» und A320-Unterlagen. Lehrwerte sind: Warnwinkel, Fluggeschwindigkeiten beim Überziehen, erlaubter Trimmbereich, Höhenwarnung 750 ft vor der gewählten Höhe, die Reihenfolge unterhalb von TCAS, die Sperren einzelner Meldungen und der gekürzte Wortlaut der Checklisten. Die Töne sind nachgebildet, keine Originalaufnahmen.
 
 ## Lizenzen und Dienstzeiten (Licences & Flight Time Limits)
 
