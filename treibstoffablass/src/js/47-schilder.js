@@ -1,0 +1,21 @@
+// Schilder im Bild: nur was die Lektion gerade braucht.
+{ const keep = o => { o.d.setAttribute('data-ar-keep', ''); return o; }, tag = (get, show, c, pr) => { const o = label('tag', get, show, pr || 2); o.c0 = c; return keep(o); };
+  const is = (sc, v) => S.scene === sc && (!v || v.includes(S.view)), sg = v => V(0, 0, 0).copy(v).add(SEPG.position), W = 10 * NM, mid = s => acPt(...tkPt(s, 0.4, 1).toArray());
+  const L = {
+    noz: tag(() => acPt(...nozPt(1).add(V(0, 0.4, 0)).toArray()), () => is('sys', ['xray', 'snoz', 'sback']) || is('flight', ['noz']), C.fuel, 1),
+    tl: tag(() => mid(21), () => is('sys', ['xray', 'sback']), C.fuel, 2), tr: tag(() => mid(-21), () => is('sys', ['xray', 'sback']), C.fuel, 2), tc: tag(() => mid(0), () => is('sys', ['xray', 'sback']), '#d97f06', 1),
+    w: tag(() => craft.position.clone().setY(craft.position.y + (S.view === 'over' ? 900 : 18)), () => is('flight', ['over', 'chase', 'side']) || is('land', ['chase', 'side']), C.own, 1), lake: tag(() => V(20500, 200, -12500), () => is('flight', ['over']) && S.plan !== 'now', C.blue, 3), rwy: tag(() => V(1800, 100, 0), () => is('flight', ['over']), C.navy, 3),
+    fuel: tag(() => { const f = cur.fall || { x1: 0, y: 0 }, P = FL[S.place]; return V(P.x + Math.min(f.x1, 0), f.y + 260, P.z); }, () => S.scene === 'fall' && S.t > 40, C.fuel, 1), gnd: tag(() => { const P = FL[S.place]; return V(P.x + 1600, 120, P.z); }, () => S.scene === 'fall' && S.t / 60 >= JM.fallTime(S.h * FT) * 0.99, C.red, 1),
+    own: tag(() => sg(V(0, sepY(0) + 1700, 0)), () => S.scene === 'sep', C.own, 1), oth: tag(() => sg(trafPos().add(V(0, 1700, 0))), () => S.scene === 'sep', C.ok, 1), side: tag(() => sg(V(W * 0.72, sepY(3000), W * 0.72)), () => is('sep', ['sover', 'sback']), '#f59e0b', 3), len: tag(() => sg(V(-50 * NM, sepY(1000), -W)), () => is('sep', ['sover', 'sside']), C.red, 3), up: tag(() => sg(V(-36 * NM, sepY(1000), -W)), () => is('sep', ['sside', 'sback']), C.red, 2), dn: tag(() => sg(V(-36 * NM, sepY(-3000) - 1500, -W)), () => is('sep', ['sside', 'sback']), C.red, 2),
+    req: tag(() => V(CL.x0 + CL.L * 0.72, CL.h0 + CL.L * 0.72 * CL.k * clCfg().need / 100, 0), () => is('climb', ['cside']), '#e8890c', 2), act: tag(() => V(CL.x0 + CL.L, CL.h0 + CL.L * CL.k * clCfg().g / 100, 0), () => is('climb', ['cside']), C.ok, 1),
+    brk: tag(() => acPt(0, 2.4, 6.6), () => S.scene === 'land' && S.view === 'gear' && !!LAN.td && S.t > LAN.td.t + 2, C.red, 1),
+  }, F = [2000, 6000, 10000].map(f => [f, tag(() => { const P = FL[S.place]; return V(P.x - FL.L / 2 - 500, f * FT, P.z); }, () => S.scene === 'fall', C.navy, 2)]);
+  window.__lblText = () => { if (!cur) return;
+    setLabel(L.noz, 'Jettison nozzle', C.fuel); setLabel(L.tl, `Left main<br><small>${t1(SM.k.l)} t</small>`, C.fuel); setLabel(L.tr, `Right main<br><small>${t1(SM.k.r)} t</small>`, C.fuel); setLabel(L.tc, `Centre tank<br><small>${t1(SM.k.c)} t</small>`, '#d97f06');
+    if (S.scene === 'flight' || S.scene === 'land') { const o = cur.W - JM.AC.MLW; setLabel(L.w, `${t1(cur.W)} t` + (S.view === 'over' ? '' : o > 0.05 ? `<br><small>${t1(o)} t too heavy to land</small>` : '<br><small>light enough to land</small>'), o > 0.05 ? C.red : C.ok); setLabel(L.lake, 'Hold over the lake', C.blue); setLabel(L.rwy, 'Runway 27', C.navy); }
+    if (S.scene === 'fall') { const q = cur.fall; setLabel(L.fuel, `${Math.round(q.liq * 100)} % still liquid`, C.fuel); setLabel(L.gnd, `${Math.round(JM.ground(S.h * FT, S.temp) * 100)} % reaches the ground`, C.red); } for (const [f, l] of F) setLabel(l, fmt(f) + ' ft', f === S.h ? C.own : C.navy);
+    if (S.scene === 'sep') { const r = JM.sep(...TRS[S.tr]); setLabel(L.own, 'Jettisoning', C.own); setLabel(L.oth, r.ok ? 'Separated' : 'Too close', r.ok ? C.ok : C.red); setLabel(L.side, '10 NM', '#f59e0b'); setLabel(L.len, '50 NM or 15 min', C.red); setLabel(L.up, '1,000 ft above', C.red); setLabel(L.dn, '3,000 ft below', C.red); }
+    if (S.scene === 'climb') { const r = clCfg(); setLabel(L.req, `Required ${r.need} %`, '#e8890c'); setLabel(L.act, `Reached ${neg(t1(r.g))} %`, r.ok ? C.ok : C.red); }
+    if (S.scene === 'land') setLabel(L.brk, `Brakes ${fmt(Math.round((cur.Tb || 90) / 10) * 10)} °C`, cur.Tb > 500 ? C.red : C.amb); };
+}
+const labelText = window.__lblText; delete window.__lblText;
