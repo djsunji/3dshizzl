@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>Light Aircraft Performance, Class B · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D teaching model of light aircraft performance for ATPL theory 032 Performance, class B (Part-CAT CAT.POL.A.305 to .340): a Cessna 172S takes off and lands on a small aerodrome with a paved or grass runway of adjustable length and slope. Handbook distances over 50 ft with mass, pressure altitude, temperature and wind; factors 1.2 and 1.3 for dry and wet grass, 5 % per 1 % slope, 50 % headwind and 150 % tailwind; safety factors 1.25 TORA, 1.15 TODA, 1.3 ASDA; landing within 70 % of the LDA, grass and wet runway 1.15, short wet grass 1.6; 70 % speed check at half the runway, Vx and Vy over trees, field-length limited mass. Lessons with exam questions and random calculation practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#dfe7f1;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0b1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe6ef}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.tag{transform:translate(-50%,calc(-100% - 6px))}
+.lbl.tag small,.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.note.up{transform:translate(-50%,calc(-100% - 10px))}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note,:root[data-theme=dark] #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small,:root[data-theme=dark] #labels .lbl.tag small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note,:root:not([data-theme=light]) #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small,:root:not([data-theme=light]) #labels .lbl.tag small{color:#a8b6ca}
+}
+/* Ansage oben links: was gerade passiert */
+#call{position:absolute;left:16px;top:14px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 300px);padding:8px 14px 9px 11px;border-radius:13px;background:rgba(6,10,17,.88);border-left:5px solid var(--c,#fff);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}
+#call small{flex:none;font:700 10px/1.2 var(--ar-font);letter-spacing:.07em;text-transform:uppercase;color:#b6c3d4}
+#call b{font:700 15px/1.2 var(--ar-font);color:var(--c)}
+#call.red{--c:#ff7a85}#call.amber{--c:#ffc233}#call.green{--c:#42e283}#call.blue{--c:#a9cbff}
+:root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
+/* Werte oben rechts: wahr und angezeigt */
+#hud{width:252px;padding:9px 11px 10px;pointer-events:auto}
+#hud .hh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#hud .hh b{font:700 12.5px/1.2 var(--ar-font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.25}
+#hud th{font:600 10.5px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:2px 0 3px 6px}
+#hud th:first-child{text-align:left;padding-left:0}
+#hud td{padding:3px 0 3px 6px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--ar-border);white-space:nowrap}
+#hud td:first-child{text-align:left;padding-left:0;color:var(--ar-muted)}
+#hud td.bad{color:var(--ar-bad);font-weight:700}
+#hud td.ok{font-weight:700}
+#hud canvas{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px}
+#hud canvas[hidden],#hud table[hidden],#hud.empty{display:none}
+#hud .cap{margin-top:5px;font-size:11px;line-height:1.35;color:var(--ar-muted)}
+#hud .cap:empty{display:none}
+#hint{max-width:calc(100% - 300px)}
+/* Zeit: abspielen, anhalten, springen */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover{background:var(--ar-accent-bg)}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tSl{width:clamp(80px,22cqw,240px);height:26px;margin:0;touch-action:pan-x}
+#tOut{flex:none;min-width:44px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(78% - 190px)}}
+@container stage (max-width:800px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@container stage (max-width:540px){#tSl{width:70px}}
+/* Handy: kurzer Titel, Fach klein, damit beides in die Kopfzeile passt */
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+#qType{grid-template-columns:repeat(3,minmax(0,1fr))}
+#qType button{min-height:38px;text-align:center;font-size:12.5px;padding:4px}
+#qBox{margin-top:12px}
+#qBox .qq{font-weight:700;font-size:15px;line-height:1.4;margin-bottom:8px}
+#qBox button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;margin-top:6px;padding:9px 11px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font-size:14px;line-height:1.35;color:var(--ar-text)}
+#qBox button .oc{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ar-bg);font:700 12px var(--ar-font)}
+#qBox button:hover:not(:disabled){border-color:var(--ar-primary)}
+#qBox button.ok{border-color:var(--ar-good);background:var(--ar-good-bg)}
+#qBox button.bad{border-color:var(--ar-bad);background:var(--ar-bad-bg)}
+#qBox .qwhy{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;background:var(--ar-bg)}
+#qBox .qwhy.ok b{color:var(--ar-good)}#qBox .qwhy.bad b{color:var(--ar-bad)}
+.qrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--ar-muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.poh td.hot{background:var(--ar-accent-bg)}.poh td{line-height:1.25;font-size:11.5px}
+#cond [hidden]{display:none}
+/* Bausteine im Menü */
+.scr{display:block;width:100%;height:auto;margin:4px 0 0;border-radius:14px;touch-action:manipulation}
+.scr.sq{max-width:300px;margin-left:auto;margin-right:auto}
+.scr.chart{background:var(--ar-bg);border:1px solid var(--ar-border)}
+.scrcap{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+.pick button:disabled{opacity:.42;cursor:default}
+.pick .wide{grid-column:1/-1}
+.evs{display:grid;gap:6px;margin-top:8px}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:1px 10px;width:100%;padding:7px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);text-align:left;cursor:pointer}
+.ev:hover{border-color:var(--ar-primary)}
+.ev.now{border-color:var(--ar-primary);background:var(--ar-accent-bg)}
+.ev span{grid-row:span 2;font:700 12px/1 var(--ar-font);color:var(--ar-muted);font-variant-numeric:tabular-nums}
+.ev b{font:700 13px/1.3 var(--ar-font)}
+.ev small{font-size:11.5px;line-height:1.3;color:var(--ar-muted)}
+.legend{margin-top:8px}
+.legend i{height:4px}
+.legend i.th{height:2px;background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+.slrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;font-weight:600;font-size:14px}
+.slrow output{color:var(--ar-muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.box{margin-top:10px}
+.box[hidden]{display:none}
+.btn.wide{width:100%;margin-top:10px}
+@media (max-width:820px){
+  .lbl.st,.lbl.note,.lbl.tag{font-size:10px}.lbl.st small,.lbl.note small,.lbl.tag small{font-size:9.5px}
+  #hud{width:150px;padding:4px}
+  #hud .hh{display:none}
+  #hud table{font-size:10.5px}
+  #hud th{font-size:9.5px}
+  #hud td{padding:2px 0 2px 4px}
+  #hud canvas{margin-top:2px}
+  #hud .cap{display:none}
+  #hud table,#hud tr.mi{display:none}
+  #hud canvas{display:block;width:100%;height:auto;margin-top:0}
+  #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px 8px 3px 3px;border-radius:13px;gap:4px}
+  #timebar button{min-height:30px;min-width:30px}
+  #timebar .sec{display:none}
+  #tSl{width:clamp(70px,calc(100cqw - 290px),130px)}
+  #tOut{min-width:36px;font-size:11.5px}
+  #call{left:8px;top:50px;max-width:calc(100% - 190px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}
+  #call b{font-size:12px}
+  #call small{font-size:9px}
+  #hint{display:none}
+}
+/* Start- und Landestrecken: Tabellen, Bahn-Schema, Druck des Fahrtmessers */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.tbl th{font:600 11px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:4px 0 4px 6px}
+.tbl th:first-child{text-align:left;padding-left:0}
+.tbl td{padding:5px 0 5px 6px;border-top:1px solid var(--ar-border);vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl td:first-child{text-align:left;padding-left:0;white-space:normal}
+.tbl td small{display:block;color:var(--ar-muted);font-size:11px;font-weight:500;white-space:normal}
+.tbl td b{font-weight:700}
+.tbl td.ok{color:var(--ar-good);font-weight:700}
+.tbl td.bad{color:var(--ar-bad);font-weight:700}
+.tbl tr.now td{background:var(--ar-accent-bg)}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.45;border:1px solid var(--ar-border);background:var(--ar-bg)}
+.verdict b{display:block;font-size:14px}
+.verdict.ok{border-color:var(--ar-good);background:var(--ar-good-bg)}
+.verdict.ok b{color:var(--ar-good)}
+.verdict.bad{border-color:var(--ar-bad);background:var(--ar-bad-bg)}
+.verdict.bad b{color:var(--ar-bad)}
+.pick button.warn[aria-pressed=true]{border-color:var(--ar-bad);background:var(--ar-bad-bg);color:var(--ar-bad)}
+.pick button.warn small{color:var(--ar-bad)}
+#hud{width:214px}
+#hud canvas{border-radius:10px;background:#0b111c}
+.lbl.v{background:#0b2350;color:#fff;border:0;border-radius:6px;padding:3px 7px 4px;font:800 11.5px/1.1 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 6px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.v small{color:#d9e3f2;font:600 10px/1.2 var(--ar-font)}
+.lbl.v.red{background:#c42d3d}.lbl.v.amb{background:#b26b00}.lbl.v.grn{background:#11804a}
+.lbl.dim{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:800 11.5px/1.2 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18);transform:translate(-50%,-50%)}
+.lbl.dim small{color:#5a6b80;font:600 10.5px/1.2 var(--ar-font)}
+:root[data-theme=dark] #labels .lbl.dim{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.dim small{color:#a8b6ca}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #labels .lbl.dim{background:rgba(13,21,37,.94);color:#eaf1fb}:root:not([data-theme=light]) #labels .lbl.dim small{color:#a8b6ca}}
+@media (max-width:820px){.lbl.v{font-size:10px;padding:2px 5px 3px}.lbl.v small{font-size:9px}.lbl.dim{font-size:10px;padding:2px 6px 3px}.lbl.dim small{font-size:9px}#hud{width:150px}}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Light Aircraft Performance<span class="lg">: Class B</span></h1><p>Cessna 172S on a short runway · handbook distances · grass, slope, wind and wet · factors 1.25 and 0.7 · stopway and clearway</p></div><span class="ar-chip" title="032 Performance">032 Performance</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of a Cessna 172 on a small aerodrome">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Loading the aerodrome …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. Use the time bar to go back and forth.</p>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="hud"><div class="hh"><b id="hudT">Take-off</b></div><canvas id="hudCv" width="380" height="190"></canvas></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="100" step="0.05" value="0" aria-label="Time"><output id="tOut">0 s</output></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="to" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18"/><path d="M4 15l6-2 4-5 2 .5-2 5.5 6-1.5 1 1.5-15 5z"/></svg>Take-off</button><button type="button" class="ar-tab" role="tab" data-tab="ld" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18"/><path d="M3 7l9 5 3 0 5 3-1 1-6-1-9-4z"/></svg>Landing</button><button type="button" class="ar-tab" role="tab" data-tab="practice" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 1-1 2.2M12 17.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Practice</button><button type="button" class="ar-tab" role="tab" data-tab="info" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Info</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets up the runway, the conditions and the view.</p>
+    <div class="les" id="lessons"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="to" hidden>
+    <p class="ar-intro">Choose the runway and the day. The bar beside the runway shows what each condition costs.</p>
+    <div class="verdict" id="toVerdict"></div>
+    <canvas class="scr chart" id="toCv" width="640" height="236" aria-label="Distance needed against distance available"></canvas>
+    <div class="legend" id="toLeg"></div>
+    <button type="button" class="btn wide maxBtn" style="margin-bottom:14px">Set the highest allowed mass</button>
+    <div id="toCond"><div id="cond">
+      <h3 class="ar-h3">Surface</h3>
+      <div class="pick" id="surfSeg"><button type="button" data-s="paved">Paved<small>Dry</small></button><button type="button" data-s="pavedwet">Paved, wet<small>After rain</small></button><button type="button" data-s="grass">Grass<small>Dry, firm soil</small></button><button type="button" data-s="grasswet">Grass, wet<small>Firm soil</small></button></div>
+      <label class="opt" id="shortRow" hidden><span><b>Very short grass</b><small>Wet and as slippery as ice: up to 60 % more</small></span><input type="checkbox" class="ar-sw" id="shortBtn"></label>
+      <h3 class="ar-h3">Conditions</h3>
+      <div class="slrow"><span>Mass</span><output id="o_m"></output></div><input type="range" id="s_m" min="907" max="1157" step="5" aria-label="Mass">
+      <div class="slrow"><span>Aerodrome elevation</span><output id="o_pa"></output></div><input type="range" id="s_pa" min="0" max="7000" step="100" aria-label="Aerodrome elevation">
+      <div class="slrow"><span>Temperature</span><output id="o_oat"></output></div><input type="range" id="s_oat" min="0" max="40" step="1" aria-label="Temperature">
+      <div class="slrow"><span>Wind</span><output id="o_wind"></output></div><input type="range" id="s_wind" min="-6" max="20" step="1" aria-label="Wind">
+      <div class="slrow"><span>Runway slope</span><output id="o_slope"></output></div><input type="range" id="s_slope" min="-3" max="3" step="0.5" aria-label="Runway slope">
+      <div class="slrow"><span>Runway length</span><output id="o_len"></output></div><input type="range" id="s_len" min="500" max="1100" step="10" aria-label="Runway length">
+      <div data-only="to"><div class="slrow"><span>Stopway</span><output id="o_stop"></output></div><input type="range" id="s_stop" min="0" max="120" step="10" aria-label="Stopway"></div>
+      <div data-only="to"><div class="slrow"><span>Clearway</span><output id="o_clear"></output></div><input type="range" id="s_clear" min="0" max="200" step="10" aria-label="Clearway"></div>
+      <div data-only="ld"><div class="slrow"><span>Speed at 50 ft</span><output id="o_fast"></output></div><input type="range" id="s_fast" min="0" max="15" step="1" aria-label="Speed at 50 ft"></div>
+      <div data-only="ld"><div class="slrow"><span>Height at the threshold</span><output id="o_high"></output></div><input type="range" id="s_high" min="0" max="50" step="5" aria-label="Height at the threshold"></div>
+    </div></div>
+    <h3 class="ar-h3">Take-off run</h3>
+    <div class="ar-seg" id="goSeg" role="group" aria-label="Take-off run"><button type="button" data-g="go">Take off</button><button type="button" data-g="stop">Check at half</button><button type="button" data-g="stopat">Always stop</button></div>
+    <h3 class="ar-h3">Climb</h3>
+    <div class="ar-seg" id="climbSeg" role="group" aria-label="Climb speed"><button type="button" data-g="vx">Vx, steepest</button><button type="button" data-g="vy">Vy, fastest</button></div>
+    <button type="button" class="btn wide resetBtn">Back to the standard day</button>
+    <h3 class="ar-h3">Calculation</h3>
+    <table class="tbl" id="toCalc"></table>
+    <h3 class="ar-h3">Handbook, 2,550 lb</h3>
+    <table class="tbl poh" id="toPoh"></table>
+    <p class="scrcap">Ground roll and, in bold, the distance to 50 ft, both in feet. The coloured cells are used for the interpolation.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="ld" hidden>
+    <p class="ar-intro">From 50 ft over the threshold to a full stop, within 70 % of the runway.</p>
+    <div class="verdict" id="ldVerdict"></div>
+    <canvas class="scr chart" id="ldCv" width="640" height="236" aria-label="Distance needed against distance available"></canvas>
+    <div class="legend" id="ldLeg"></div>
+    <button type="button" class="btn wide maxBtn" style="margin-bottom:14px">Set the highest allowed mass</button>
+    <div id="ldCond"></div>
+    <button type="button" class="btn wide resetBtn">Back to the standard day</button>
+    <h3 class="ar-h3">Calculation</h3>
+    <table class="tbl" id="ldCalc"></table>
+    <h3 class="ar-h3">Handbook, 2,550 lb</h3>
+    <table class="tbl poh" id="ldPoh"></table>
+    <p class="scrcap">Ground roll and, in bold, the distance from 50 ft, both in feet. The coloured cells are used for the interpolation.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="practice" hidden>
+    <p class="ar-intro">New numbers in every calculation. Pick a topic and answer.</p>
+    <div class="pick three" id="qType"></div>
+    <div id="qBox"></div>
+    <button type="button" class="btn prim wide" id="qNext">Next question</button>
+    <div class="qrow"><span id="qScore"></span><button type="button" class="btn" id="qReset">Reset</button></div>
+  </div>
+
+  <div class="ar-panel" data-panel="info" hidden>
+    <h3 class="ar-h3">The factors</h3>
+    <table class="tbl" id="ruleTab"></table>
+    <p class="scrcap">From Part-CAT, CAT.POL.A.305, .330 and .335 with their AMC and GM. Grass: firm soil, up to 20 cm long. Very short wet grass can lengthen the landing by up to 60 %.</p>
+    <h3 class="ar-h3">Class B with two engines</h3>
+    <table class="tbl" id="twinTab"></table>
+    <p class="scrcap">Minimum climb gradients from CAT.POL.A.340. A twin that cannot meet them is treated as a single-engine aeroplane.</p>
+    <h3 class="ar-h3">Show</h3>
+    <label class="opt"><span><b>Labels</b><small>Names and distances in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn" checked></label>
+    <label class="opt"><span><b>Distance bar</b><small>The coloured bar beside the runway</small></span><input type="checkbox" class="ar-sw" id="barBtn" checked></label>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">The aircraft is Dejan's Cessna 172S. Its distances come from the short field tables of the pilot's operating handbook (2,550 lb and 2,200 lb), interpolated between the lines. The elevation is taken as pressure altitude.</p>
+    <p class="ar-intro">Two distances are shown. <b>Required</b> is the calculation by the rules. The aircraft itself moves over the distance it would probably need: full wind, and slope in both directions. Landing below 2,550 lb, floating at excess speed, braking after an aborted take-off and the climb after 50 ft are teaching values. The aerodrome is invented.</p>
+    <p class="ar-intro">Teaching model, <b>not for operating an aircraft</b>.</p>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

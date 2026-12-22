@@ -111,6 +111,35 @@ SYSDOC.forEach((d, i) => {
 });
 const BASEV = ['rumpf', 'tueren', 'fluegel', 'seitenleitwerk', 'hoehenleitwerk', 'gondel', 'propeller', 'klappen', 'querruder', 'spoiler', 'hoehenruder', 'seitenruder', 'hauptfahrwerk', 'bugfahrwerk', 'eisschutz'];
 const SYSIDS = ['kraftstoff', 'hyd1', 'hyd2', 'hyd3', 'elektrik', 'zapfluft', 'klima', 'apu', 'triebwerk', 'avionik'];
+/* Weiter-Leiste (Projektregel: der Weiter-Knopf ist immer sichtbar und bedienbar): liegt fest unten im Menü, am Handy über der
+   Reiterleiste. Im Reiter Systems blättert sie die Kapitel, in Flight physics die Lektionen; in den anderen Reitern führt sie zu dem
+   zurück, was zuletzt offen war. Übernommen von der CRJ900-Seite (crj900/src/js/08b-modes.js). */
+const NX = document.createElement('div'); NX.className = 'rl-away d8-next'; NX.hidden = true;
+(document.querySelector('.ar-side') || document.body).appendChild(NX);
+let nxLast = '', nxDoc = null;                                    // 'sys' oder 'pof': zuletzt gelesen; nxDoc = zuletzt offenes Kapitel (der Reiter Parts schliesst es)
+/* Handy: Anfang des Textes unter das stehende Bild rollen (scrollIntoView würde ihn dahinter verstecken) */
+function showTop(el) { window.scrollBy({ top: el.getBoundingClientRect().top - stage.getBoundingClientRect().bottom - 8, behavior: REDUCED ? 'auto' : 'smooth' }); }
+function nextBar() {
+  if (S.mode === 'sys' && S.doc) { nxLast = 'sys'; nxDoc = S.doc; } else if (S.mode === 'pof') nxLast = 'pof';
+  const at = document.querySelector('.ar-tab[aria-selected=true]'), tab = at ? at.dataset.tab : '';
+  if (tab === 'controls' && S.mode === 'sys' && document.body.dataset.rp !== 'ctl') document.body.dataset.rp = 'ctl';   // sonst bliebe der Reiter leer
+  const sys = nxLast === 'sys', list = sys ? SYSDOC : LESSONS, i = sys ? SYSDOC.indexOf(S.doc || nxDoc) : LESSONS.indexOf(S.les), on = !!nxLast && i >= 0;
+  NX.hidden = !on; document.body.classList.toggle('rl-away-on', on); if (!on) return;
+  const here = tab === (sys ? 'systems' : 'physics'), p = list[i - 1], n = list[i + 1], no = k => sys ? 'Chapter ' + (k + 1) : 'Lesson ' + (k + 1);
+  const l = here ? (p ? [i - 1, '‹ ' + no(i - 1), p.name] : null) : [i, '‹ Back to ' + no(i).toLowerCase(), list[i].name];
+  NX.innerHTML = (l ? '<button type="button" class="rl-aw-l" data-g="' + l[0] + '"><small>' + l[1] + '</small><b>' + esc(l[2]) + '</b></button>' : '<span class="rl-aw-l"><small>' + no(i) + ' of ' + list.length + '</small><b>' + esc(list[i].name) + '</b></span>') +
+    '<button type="button" class="rl-btn p" data-g="' + (n ? i + 1 : 0) + '" title="' + esc((n || list[0]).name) + '">' + (n ? 'Next ›' : 'Start again') + '</button>';
+}
+NX.addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const k = +b.dataset.g, sys = nxLast === 'sys', t = sys ? 'systems' : 'physics', at = document.querySelector('.ar-tab[aria-selected=true]');
+  if ((!at || at.dataset.tab !== t) && window.Rahmen && Rahmen.show) Rahmen.show(t);
+  if (sys) { if (S.doc !== SYSDOC[k]) showSysDoc(SYSDOC[k]); } else if (S.les !== LESSONS[k]) loadLesson(LESSONS[k]);
+  nextBar();
+  const pn = document.querySelector('[data-panel=' + t + ']'), el = sys ? docEl : lesTextEl;
+  if (PHONE.matches) showTop(el); else if (pn) pn.scrollTop = sys ? 0 : Math.max(0, el.getBoundingClientRect().top - pn.getBoundingClientRect().top + pn.scrollTop - 12);
+});
+document.querySelectorAll('.ar-tab').forEach(b => new MutationObserver(nextBar).observe(b, { attributes: true, attributeFilter: ['aria-selected'] }));
 function showSysDoc(d) {
   S.doc = d;
   SYSDOC.forEach(x => x.btn.setAttribute('aria-current', x === d));
@@ -126,12 +155,12 @@ function showSysDoc(d) {
     '<p class="kurz">' + esc(d.kurz) + '</p><p class="live" id="docLive"></p>' +
     '<div class="demo">' + d.act.map(k => '<button type="button" class="btn" data-a="' + k + '">' + esc(ACTS[k][0]) + '</button>').join('') + '<button type="button" class="btn rpopen" data-a="__ctl">All controls</button></div>' +
     '<h3>How it works</h3><ol class="steps">' + d.ablauf.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' +
-    '<h3>Im Cockpit</h3><p class="cock">' + esc(d.cockpit) + '</p>' +
+    '<h3>In the cockpit</h3><p class="cock">' + esc(d.cockpit) + '</p>' +
     '<h3>ATPL exam knowledge</h3><ul class="exam">' + d.pruef.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' +
     '<h3>Parts in the model</h3><div class="chips">' + d.comps.filter(id => byId[id]).map(id => '<button type="button" data-c="' + id + '"><i style="--c:' + hex(byId[id].color) + '"></i>' + esc(byId[id].name) + '</button>').join('') + '</div>' +
     '<div class="pn">' + (function () { const i = SYSDOC.indexOf(d), p = SYSDOC[i - 1], n = SYSDOC[i + 1];
       return '<button type="button" data-n="' + (i - 1) + '"' + (p ? '' : ' disabled') + '><small>‹ ATA ' + (p ? esc(p.ata) : '') + '</small>' + (p ? esc(p.name) : '') + '</button><button type="button" data-n="' + (i + 1) + '"' + (n ? '' : ' disabled') + '><small>ATA ' + (n ? esc(n.ata) : '') + ' ›</small>' + (n ? esc(n.name) : '') + '</button>'; })() + '</div>';
-  docEl.scrollTop = 0; syncDocLive();
+  docEl.scrollTop = 0; syncDocLive(); nextBar();
   if (PHONE.matches) setTab('info');
 }
 function syncDocLive() { const el = $('docLive'); if (!el || !S.doc) return; el.textContent = liveText(S.doc.comps[0]); }
@@ -252,7 +281,7 @@ function loadLesson(l, dur) {
   S.les = l; LESSONS.forEach(x => x.btn.setAttribute('aria-current', x === l));
   Object.assign(PF, { tas: 150, pwr: 80, np: 1020, pl: 50, phi: 0, ice: 0, e1: 'run', boots: false }, l.set); PF.show = Object.assign({}, l.show);
   lesTextEl.innerHTML = '<h2>' + esc(l.name) + '</h2><p class="sub">Lesson ' + l.no + ' of ' + LESSONS.length + '</p>' + l.html;
-  S.chart = l.chart; syncPof(); pofView('lesson', dur);
+  S.chart = l.chart; syncPof(); pofView('lesson', dur); nextBar();
 }
 const SLD = [['pTas', 'tas', v => Math.round(v) + ' kt'], ['pPwr', 'pwr', v => Math.round(v) + ' %'], ['pNp', 'np', v => Math.round(v)], ['pPl', 'pl', v => plTxt(v / 100)], ['pPhi', 'phi', v => (v > 0 ? '+' : '') + nf(v, 1) + '°'], ['pIce', 'ice', v => Math.round(v * 100) + ' %']];
 SLD.forEach(s => $(s[0]).addEventListener('input', e => { let v = +e.target.value; if (s[1] === 'ice') v /= 100; PF[s[1]] = v; if (s[1] === 'pl') PF.pwr = clamp((v / 100 - FL_IDLE) / (1 - FL_IDLE) * 100, 0, 100); syncPof(); }));
@@ -468,8 +497,9 @@ function setMode(m) {
     select(null); runPreset(PRESETS[0], 0); ENV.g.visible = false; sun.castShadow = false; setInside(false);
     loadLesson(S.les || LESSONS[0]); POF.visible = true;
   }
-  if (m === 'sys') { select(null); showSysDoc(S.doc || SYSDOC[0]); }
+  if (m === 'sys') { select(null); showSysDoc(S.doc || nxDoc || SYSDOC[0]); }
   if (m === 'model') { S.doc = null; runPreset(PRESETS[0]); }
+  nextBar();
   if (PHONE.matches) setTab('teile');
   setTimeout(() => { onResize(); drawChart(); }, 30); shadowDirty = true; dirty = true;
 }

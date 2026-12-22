@@ -1,0 +1,38 @@
+// Umlaufbahn: Sonne im Brennpunkt, Erde mit geneigter Achse, vier Stellungen im Jahr, Nahansicht mit Strahlen, Sonnentag und Sterntag.
+// Ebene der Bahn = x-z, y = Nordpol der Ekliptik, +x = Richtung Frühlingspunkt. Bahn mit echter Exzentrizität, Erde und Sonne vergrössert.
+const OS = SC.orbit, AU = 34, ER = 2.1, TILT = 23.44; OS.add(new T.HemisphereLight(0xffffff, 0x445, 1));
+const sunBall = new T.Mesh(new T.SphereGeometry(3.1, 64, 40), new T.ShaderMaterial({ uniforms: { uT: { value: 0 } }, vertexShader: 'varying vec3 vN; varying vec3 vP; void main(){ vP = position; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform float uT; varying vec3 vN; varying vec3 vP; float h(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y), mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }
+void main(){ float n = n3(vP * 3.0 + uT * 0.1) * 0.6 + n3(vP * 8.0 - uT * 0.15) * 0.4, m = max(normalize(vN).z, 0.0); vec3 c = mix(vec3(1.0, 0.62, 0.16), vec3(1.0, 0.95, 0.72), pow(m, 0.6) * (0.72 + 0.4 * n)); gl_FragColor = vec4(c, 1.0); }` })); OS.add(sunBall);
+const sunGl = mkGlow(30); OS.add(sunGl);
+// Ort der Erde zur ekliptikalen Länge der Sonne lam und Entfernung R
+const orbP = (lam, R) => V(-cosD(lam) * AU * R, 0, sinD(lam) * AU * R), QT0 = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -TILT * DEG);
+function mkGlobe(r) { const g = new T.Group(), e = makeEarth(r, 128), sd = { value: V(1, 0, 0) }, h = mkHalo(r, sd); g.add(e, h); g.e = e; g.sd = sd; g.ax = lineMesh([{ p: [V(0, r * 1.02, 0), V(0, r * 1.75, 0)], c: '#ffffff', w: 3 }, { p: [V(0, -r * 1.02, 0), V(0, -r * 1.75, 0)], c: '#ffffff', w: 3 }], { to: g }); g.ax.quaternion.identity(); OS.add(g); return g; }
+function poseGlobe(g, s, pos, spin, tilt) { g.position.copy(pos); g.quaternion.copy(tilt === false ? new T.Quaternion() : QT0).multiply(new T.Quaternion().setFromAxisAngle(V(0, 1, 0), spin * DEG)); g.sd.value.copy(pos).multiplyScalar(-1).normalize(); g.e.U.uSun.value.copy(g.sd.value).applyQuaternion(g.quaternion.clone().invert()); }
+const orbE = mkGlobe(ER);
+const orbM = (() => { const p = []; for (let i = 0; i <= 365; i++) { const s = sunAt(i * 24); p.push(orbP(s.lam, s.R)); } p.push(p[0].clone()); return lineMesh([{ p, c: '#7fa8ff', w: 2.5 }], { to: OS, op: 0.75 }); })();
+// vier Stellungen: Tag der Sonnenwenden und Tagundnachtgleichen 2027
+const SEAS = [[dayNo(20, 3), 'March equinox', '20 March'], [dayNo(21, 6), 'June solstice', '21 June'], [dayNo(23, 9), 'September equinox', '23 September'], [dayNo(22, 12), 'December solstice', '22 December']], seasG = [];
+SEAS.forEach(([d, n, t]) => { const g = mkGlobe(ER * 0.8), s = sunAt((d - 1) * 24 + 12); poseGlobe(g, s, orbP(s.lam, s.R), s.gst); g.d = d; seasG.push(g); mkLabel(`${n}<small>${t}</small>`, 'tag', () => g.position.clone().add(V(0, 3.4, 0)), { sc: 'orbit', pr: 2, c: '#7fa8ff', keep: 1, show: () => S.view === 'orbit' }); });
+[[dayNo(4, 1), 'Closest to the Sun', '147 million km, early January'], [dayNo(4, 7), 'Farthest from the Sun', '152 million km, early July']].forEach(([d, n, t]) => { const s = sunAt((d - 1) * 24), p = orbP(s.lam, s.R), m = new T.Mesh(new T.SphereGeometry(0.42, 20, 14), new T.MeshBasicMaterial({ color: '#ff8fb0' })); m.position.copy(p); OS.add(m); mkLabel(`${n}<small>${t}</small>`, 'tag', () => p.clone().add(V(0, -1.2, 0)), { sc: 'orbit', pr: 3, c: '#ff8fb0', show: () => S.view === 'orbit' }); });
+mkLabel('', 'ac', () => orbE.position.clone().add(V(0, ER * 1.8, 0)), { sc: 'orbit', pr: 1, keep: 1, show: () => S.view === 'orbit' }).id = 'e';
+const orbL = LB[LB.length - 1];
+// Strahlen in der Nahansicht: parallel, von der Sonne her
+const rayG = new T.Group(); OS.add(rayG); lineMesh([-1.8, -0.9, 0, 0.9, 1.8].map(y => ({ p: [V(9, y, 0), V(Math.sqrt(ER * ER - y * y) + 0.06, y, 0)], c: '#ffd34d', w: 3, dash: 0.3 })), { to: rayG, op: 0.85 });
+mkLabel('Sunlight', 'tag', () => rayG.localToWorld(V(5.2, 2.2, 0)), { sc: 'orbit', pr: 2, c: '#ffd34d', keep: 1, show: () => S.view === 'near' }); mkLabel('North Pole', 'tag', () => orbE.localToWorld(V(0, ER * 1.75, 0)), { sc: 'orbit', pr: 3, c: '#fff', show: () => S.view === 'near' });
+const parL = mkLabel('', 'ap', () => { const c = llOf(orbE.worldToLocal(camera.position.clone()).toArray()), v = vOf([S.lat, c[1] + 18]); return orbE.localToWorld(V(v[0] * ER * 1.01, v[1] * ER * 1.01, v[2] * ER * 1.01)); }, { sc: 'orbit', pr: 1, c: COL.me, keep: 1, show: () => S.view === 'near' });
+/* Sonnentag und Sterntag: zwei Stellungen der Erde, ein Tag Abstand (1° als 24° gezeichnet) */
+const SID = 24, sidG = new T.Group(); OS.add(sidG); const sidA = mkGlobe(ER * 1.35), sidB = mkGlobe(ER * 1.35), sidPos = u => V(Math.cos((SID * (u - 0.5)) * DEG) * AU, 0, -Math.sin((SID * (u - 0.5)) * DEG) * AU);
+[sidA, sidB].forEach(g => { g.ax.visible = false; }); const RR = ER * 1.35;
+const ptr = () => { const g = new T.Group(); lineMesh([{ p: [V(RR * 0.2, RR * 1.0, 0), V(RR * 1.02, RR * 0.6, 0), V(RR * 2.5, 0.4, 0)], c: '#ff5266', w: 6 }], { to: g }); sidG.add(g); return g; }, ptA = ptr(), ptB = ptr();
+const starL = [0, 1].map(() => { const g = new T.Group(); lineMesh([{ p: [V(0, 0.3, 0), V(18, 0.3, 0)], c: '#8fb4ff', w: 3, dash: 1 }], { to: g }); sidG.add(g); return g; }), solL = (() => { const g = new T.Group(); lineMesh([{ p: [V(0, 0.35, 0), V(AU, 0.35, 0)], c: '#ffd34d', w: 3 }], { to: g, op: 0.8 }); sidG.add(g); return g; })();
+mkLabel('Noon', 'tag', () => sidA.position.clone().add(V(0, 0, 4)), { sc: 'orbit', pr: 2, c: '#ffd34d', keep: 1, show: () => S.view === 'sid' && S.sid > 0.3 }); mkLabel('To a far star', 'tag', () => starL[1].localToWorld(V(15, 0.3, 0)), { sc: 'orbit', pr: 2, c: '#8fb4ff', keep: 1, show: () => S.view === 'sid' && S.sid > 0.2 }); mkLabel('To the Sun', 'tag', () => solL.localToWorld(V(12, 0.3, 0)), { sc: 'orbit', pr: 2, c: '#ffd34d', keep: 1, show: () => S.view === 'sid' && S.sid > 0.2 });
+// Lauf 0 … 1: Drehwinkel und angezeigte Zeit (Sterntag 23 h 56 min 4 s bei 360°, Sonnentag 24 h bei 360° + SID)
+const sidRot = () => S.sid * (360 + SID), sidH = () => { const r = sidRot(); return r <= 360 ? r / 360 * 23.9345 : 23.9345 + (r - 360) / SID * 0.0655; };
+function updOrbit(now) {
+  if (sceneOf(S.view) !== 'orbit') return; sunBall.material.uniforms.uT.value = now / 1000; const s = cur.s, sid = S.view === 'sid', near = S.view === 'near'; sidG.visible = sidA.visible = sidB.visible = sid; orbE.visible = !sid; orbM.visible = !near; rayG.visible = near; seasG.forEach(g => { g.visible = S.view === 'orbit' && Math.abs(n180((g.d - day()) / 365 * 360)) > 14; });
+  const p = orbP(s.lam, s.R); poseGlobe(orbE, s, p, s.gst); rayG.position.copy(p); rayG.quaternion.setFromUnitVectors(V(1, 0, 0), p.clone().multiplyScalar(-1).normalize()); orbE.e.U.uPl.value = near ? S.lat : -99;
+  if (sid) { const a = sidPos(0), b = sidPos(S.sid), a0 = 180 - SID / 2, r = a0 + sidRot(), W = (g, q, x) => { g.position.copy(q); g.rotation.y = x * DEG; }; poseGlobe(sidA, s, a, a0 - S.lon, false); poseGlobe(sidB, s, b, r - S.lon, false); sidA.visible = S.sid > 0.12; W(ptA, a, a0); W(ptB, b, r); ptA.visible = sidA.visible; W(starL[0], a, a0); W(starL[1], b, a0); W(solL, b, 180 - SID / 2 + SID * S.sid); }
+  setLabel(orbL, `Earth<small>${dayT(day())}</small>`); const td = today(undefined, day()); setLabel(parL, `${latT(S.lat)}<small>${td.len === 24 ? 'Sun up for 24 h' : td.len === 0 ? 'no sunrise' : 'daylight ' + durT(td.len)}</small>`);
+}
