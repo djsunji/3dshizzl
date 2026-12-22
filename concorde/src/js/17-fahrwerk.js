@@ -25,7 +25,7 @@ const GEAR = { main: [], doors: [], nd: 18.9, ny: 3.98, md: 37.13, my: 3.92, mz:
   /* Klappen aus der Unterseite geschnitten */
   const low = (d, z) => { const f = sstep(20.5, 25, d) * (1 - sstep(43.5, 46.8, d)), c = fusC(d), w = Math.abs(z) / Math.max(0.05, c[1]); const fb = w < 1 ? Math.min(midY(c) - (midY(c) - c[3]) * Math.pow(1 - w * w, 0.42), 9) : 9, bl = f > 0.02 && Math.abs(z) < 1.72 ? lerp(botAt(d) - 0.10 * f + 0.02, 4.25, Math.pow(Math.abs(z) / 1.75, 6)) : 9, wg = Math.abs(z) > 1.2 && d > WG.le(z) ? wingY(z, d, -1) : 9; return Math.min(fb, bl, wg); };
   const skin = (d0, d1, z0, z1, s, o) => surf((u, v) => { const d = lerp(d0, d1, u), z = lerp(z0, z1, v); return V(X(d), low(d, z) - o, s * z); }, 16, 12, { out: V(0, -1, 0) });
-  const door = (d0, d1, z0, z1, hz, s, k) => { const h = hinge(V(X(d0), low(d0, hz), s * hz), V(X(d1), low(d1, hz), s * hz), V(0, 0, s)); h.add(new T.Mesh(skin(d0, d1, z0, z1, s, 0.012), MAT.grey)); h.add(new T.Mesh(skin(d0, d1, z0, z1, s, -0.02), MAT.white)); P_GD.g.add(h.g); GEAR.doors.push([h.pivot, k * s * D2R]); };
+  const door = (d0, d1, z0, z1, hz, s, k) => { const h = hinge(V(X(d0), low(d0, hz), s * hz), V(X(d1), low(d1, hz), s * hz), V(0, 0, s)); h.add(new T.Mesh(skin(d0, d1, z0, z1, s, 0.012), MAT.grey)); h.add(new T.Mesh(skin(d0, d1, z0, z1, s, -0.02), MAT.white)); P_GD.g.add(h.g); GEAR.doors.push([h.pivot, k * s * D2R, Math.abs(hz) < 0.1]); };
   P_GD.bay = new T.Group(); P_GD.g.add(P_GD.bay); [1, -1].forEach(s => { door(15.15, 18.55, 0.005, 0.52, 0.52, s, 88); door(35.45, 38.8, 0.03, 1.55, 0.06, s, -80); door(36.1, 38.1, 3.3, 4.12, 4.12, s, 96); [[15.18, 19.2, 0, 0.51], [35.5, 38.75, 0.05, 4.1]].forEach(q => P_GD.bay.add(new T.Mesh(skin(q[0], q[1], q[2], q[3], s, 0.006), MAT.bay))); });
 })();
 const _g1 = V(0, 0, 0);
@@ -33,5 +33,6 @@ function setGear(k) {
   const d = sstep(0, 0.3, k), l = sstep(0.18, 1, k), a = 1 - l, vis = k > 0.01, t = a * 100 * D2R;            // zuerst die Klappen, dann die Beine
   GEAR.nose.rotation.z = t; GEAR.nose.visible = vis; GEAR.brace.visible = l > 0.02; const e = V(X(GEAR.nd) + 1.45 * Math.sin(t), GEAR.ny - 1.45 * Math.cos(t), 0), f = V(X(GEAR.nd + 1.75), 4.1, 0); _g1.copy(e).sub(f); GEAR.brace.position.copy(f).addScaledVector(_g1, 0.5); GEAR.brace.scale.y = _g1.length(); GEAR.brace.quaternion.setFromUnitVectors(_Y, _g1.normalize());
   GEAR.main.forEach(m => { [m.g, m.b].forEach(g => { g.rotation.x = m.s * a * 89 * D2R; g.position.y = GEAR.my + 0.25 * a; g.visible = vis; }); m.sl.position.y = m.bs.position.y = 0.55 * sstep(0.1, 0.6, a); });
-  GEAR.tail.rotation.z = a * 62 * D2R; GEAR.tail.visible = vis; GEAR.doors.forEach(q => { q[0].rotation.z = q[1] * d; }); P_GD.bay.visible = vis;
+  GEAR.tail.rotation.z = a * 62 * D2R; GEAR.tail.visible = vis; GEAR.doors.forEach(q => { q[0].rotation.z = q[1] * d * (q[2] ? 1 - sstep(0.93, 1, k) : 1); });          // die grossen Klappen unter dem Rumpf schliessen wieder, sobald das Fahrwerk unten ist
+  P_GD.bay.visible = vis;
 }

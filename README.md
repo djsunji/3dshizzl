@@ -2448,6 +2448,7 @@ Lernmodell, nicht für den Flugbetrieb. Motoren, Propeller, Grenzgeschwindigkeit
 - Knicknase in allen Stellungen, auch mit Blick aus dem Cockpit; Wirbelauftrieb und Widerstand im Langsamflug
 - Einlauf: schräge Stösse an den Rampen, Klappe im Boden, Triebwerksausfall bei Mach 2, Schubanteile von Einlauf, Triebwerk und Düse
 - Anlassen mit Luftwagen, Start mit Nachbrenner, Landung mit und ohne Schubumkehr, Ausfall von Hydraulik und Generatoren
+- Echte Schatten der Sonne; Innenteile unter der geschlossenen Haut werden nicht gezeichnet, und bei Ruckeln sinkt die Auflösung von selbst
 - 25 Lektionen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
 
 ### Bauen

@@ -10,7 +10,14 @@ const mapMat = (m, fn) => Array.isArray(m) ? m.map(fn) : fn(m);
 const isGhost = p => p.ghost;
 /* Unter der geschlossenen Haut ist die Technik unsichtbar: sie wird gar nicht gezeichnet */
 const INNER = ['fuel', 'hyd', 'elec', 'avio'], closed = () => S.skin > 0.97 && ['fuselage', 'wings', 'fin', 'engine-nacelles'].every(i => !byId[i] || byId[i].on && !isGhost(byId[i]));
-function partShown(p) { return p.on && !(INNER.indexOf(p.grp) >= 0 && p.id !== 'ground-air-cart' && closed()); }
+/* Dasselbe gilt für Spanten, Kabine und das Innere der Triebwerke, solange weder Schnitt noch Tür noch Innenansicht sie zeigt: spart auf dem Handy drei Viertel der Zeichenbefehle */
+const HID = ['structure', 'hp-compressor', 'combustor', 'hp-turbine', 'engine-accessories'], CABIN = ['cabin', 'passenger-seats', 'galleys', 'engineer-panel', 'rudder-pedals'], FAR = ['flight-deck', 'instrument-panel', 'centre-pedestal', 'throttles', 'control-columns'];
+const farOff = () => camera.position.distanceToSquared(toWorld(_far.set(24.5, 5.9, 0))) > 900, _far = new T.Vector3();                                     // aus mehr als 30 m sieht man durch die Scheiben nur die Besatzung
+/* Kamera im Rumpf? Gerechnet aus ihrer Lage, damit auch von Hand hineingezoomt alles da ist */
+const _in = new T.Vector3(), inside = () => { if (inCockpit) return true; root.worldToLocal(_in.copy(camera.position)); const d = NX - _in.x; if (d < 5 || d > 58) return false; const c = fusC(d); return Math.abs(_in.z) < c[1] + 0.3 && _in.y > c[3] - 0.3 && _in.y < c[2] + 0.3; };
+const visNow = () => [closed(), S.cut, inside(), E.door > 0.01, farOff()].join();
+let visKey = '';
+function partShown(p) { return p.on && !(p.id !== 'ground-air-cart' && closed() && (INNER.indexOf(p.grp) >= 0 || !S.cut && !inside() && (HID.indexOf(p.id) >= 0 && (p.grp !== 'engine' || [1, 2, 3, 4].every(i => byId['engine-' + i].on && !isGhost(byId['engine-' + i]))) || CABIN.indexOf(p.id) >= 0 && !(E.door > 0.01) || FAR.indexOf(p.id) >= 0 && farOff()))); }
 function crewVis() { [P_PIL, P_SEAT].forEach(P => P.g.children.forEach((c, i) => { c.visible = i !== inCockpit - 1; })); }
 function paintPart(p) {
   const gh = isGhost(p), hi = S.sel === p && !gh;
@@ -23,6 +30,7 @@ function paintPart(p) {
   });
 }
 function applyVis() {
+  visKey = visNow(); needShadow();
   cutOn = S.cut;
   parts.forEach(p => { p.g.visible = partShown(p); if (p.g.visible) paintPart(p); });
   const o = S.skin, set = (list, k) => list.forEach(m => { m.transparent = k < 0.995; m.opacity = k; m.depthWrite = k > 0.6; });
@@ -296,12 +304,15 @@ function tick(dt) {
   const key = [E.elv, E.rud, E.gear, E.nose, E.vis, E.door, E.thr, E.e.map(e => [e.ramp, e.door, e.buck, e.noz, e.run]), E.stX, E.stY, E.bank, E.pit, E.M, S.ovr, S.cut, S.motion].join();
   if (key !== poseKey) { poseKey = key; moved = true; setSurfaces(E); setGear(E.gear); setCockpit(E); setInlets(E); setNose(E); setDoor(E.door); }
   updateOvr(); if (S.cut || S.skin < 0.9 || S.sel) [0, 1, 2, 3].forEach(i => { N1G[i].forEach(g => { g.rotation.x = n1a[i]; }); N2G[i].forEach(g => { g.rotation.x = n2a[i]; }); });
+  if (visKey !== visNow()) applyVis(); if (moved || !_m0.equals(root.matrixWorld)) needShadow();
   const lit = setEngines(E, tAnim), sys = setSystems(E, tAnim), fl = updateFlows(dt);
   if (camAnim) { camAnim.k = Math.min(1, camAnim.k + dt / camAnim.dur); const e = sstep(0, 1, camAnim.k); camera.position.lerpVectors(camAnim.p0, camAnim.p1, e); controls.target.lerpVectors(camAnim.t0, camAnim.t1, e); if (camAnim.f0 !== camAnim.f1) { camera.fov = lerp(camAnim.f0, camAnim.f1, e); camera.updateProjectionMatrix(); } if (camAnim.k >= 1) camAnim = null; moved = true; }
-  else if (camera.fov > FOV + 0.5 && camera.position.distanceTo(controls.target) > 2.2) { inCockpit = 0; crewVis(); camera.fov = Math.max(FOV, camera.fov - dt * 60); camera.updateProjectionMatrix(); moved = true; }      // aus dem Cockpit herausgezoomt: wieder der normale Bildwinkel
+  else if (camera.fov > FOV + 0.5 && camera.position.distanceTo(controls.target) > (inCockpit === 4 ? 6 : 2.2)) { inCockpit = 0; crewVis(); camera.fov = Math.max(FOV, camera.fov - dt * 60); camera.updateProjectionMatrix(); moved = true; }      // aus dem Cockpit herausgezoomt: wieder der normale Bildwinkel
   controls.update();
   if (!E.fly && !inCockpit && camera.position.y < GROUND + 0.06) camera.position.y = GROUND + 0.06;                    // nicht unter den Boden
   if (!S.mute && (moved || fl || dirty || lit || sys || E.seq || E.roll || (E.fly && !S.pause))) { updateLabels(); renderer.render(scene, camera); dirty = false; }
   syncRun(); drawCharts(); drawPanel();
 }
-function frame(now) { if (!loopOn) return; requestAnimationFrame(frame); const dt = clamp((now - lastT) / 1000, 0, 0.25); lastT = now; tick(dt); }
+/* Ruckelt das Bild über längere Zeit, sinkt die Auflösung stufenweise bis auf einen Bildpunkt je CSS-Pixel */
+let slowN = 0, pxr = DPR;
+function frame(now) { if (!loopOn) return; requestAnimationFrame(frame); const dt = clamp((now - lastT) / 1000, 0, 0.25); lastT = now; tick(dt); if (dt < 0.2) { slowN = clamp(slowN + (dt > 0.034 ? 1 : -2), 0, 60); if (slowN >= 45 && pxr > 1) { pxr = Math.max(1, pxr - 0.34); renderer.setPixelRatio(pxr); slowN = 0; dirty = true; } } }

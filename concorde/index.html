@@ -1133,9 +1133,17 @@ function makeEnv() {
 }
 makeEnv();
 cv.addEventListener('webglcontextrestored', () => { makeEnv(); dirty = true; });
-scene.add(new T.HemisphereLight(0xdcebf8, 0x27313c, 0.5));
-const sun = new T.DirectionalLight(0xfff6ea, 0.95); sun.position.set(6, 9, 5); scene.add(sun);
-const rim = new T.DirectionalLight(0x9cc8ff, 0.38); rim.position.set(-7, 4, -8); scene.add(rim);
+scene.add(new T.HemisphereLight(0xcfe2f5, 0x59615f, 0.42));
+/* Die Sonne steht links vorn und wirft echte Schatten: Flosse auf den Rumpf, Rumpf auf den Flügel, das Ganze auf den Boden.
+   Die Schattenkarte wird nur neu gerechnet, wenn sich das Flugzeug bewegt (needShadow), nicht beim Drehen der Kamera */
+const sun = new T.DirectionalLight(0xfff1dc, 1.22); sun.position.set(38, 82, -50); scene.add(sun);
+const rim = new T.DirectionalLight(0x9cc8ff, 0.22); rim.position.set(-7, 3, 8); scene.add(rim);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+sun.castShadow = true; sun.shadow.mapSize.setScalar(TOUCH ? 2048 : 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 2;
+Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 34, bottom: -34, near: 30, far: 180 });
+const needShadow = () => { renderer.shadowMap.needsUpdate = true; };
+/* Welche Teile Schatten werfen und empfangen: nur, was aussen liegt */
+function shadowsOn(ids) { ids.forEach(id => byId[id].g.traverse(o => { if (o.isMesh && !o.userData.cap && !o.isInstancedMesh && !(o.material && o.material.transparent)) { o.castShadow = o.receiveShadow = true; } })); needShadow(); }
 
 const root = new T.Group(); scene.add(root);
 const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -1146,10 +1154,10 @@ const toWorld = v => v.applyMatrix4(root.matrixWorld);                // Punkt a
 const lin = c => new T.Color(c).convertSRGBToLinear();
 function M(c, o) { return new T.MeshStandardMaterial(Object.assign({ color: lin(c), roughness: 0.6, metalness: 0 }, o || {})); }
 const SYS = { fuel: '#3b8cf0', oil: '#d99a2b', air: '#63c8f2', hot: '#ff8a3c', exh: '#e0603a', elec: '#c77dff', hyd1: '#35b45c', hyd2: '#5a6bff', hyd3: '#ecd23a', ctl: '#e9eef3', fire: '#ff5a4a', shock: '#ffd27a', nav: '#4fd6c0' };
-const COL = { white: 0xf4f6f7, grey: 0xc9ced3, blue: 0x2456d6, navy: 0x14213d, black: 0x101316, g1: 0xeceff1, g2: 0xd5dade };                 // weisse, stark reflektierende Farbe
+const COL = { white: 0xe9edf0, grey: 0xc9ced3, blue: 0x2456d6, navy: 0x14213d, black: 0x101316, g1: 0xc6ced5, g2: 0xd5dade };                 // weisse, stark reflektierende Farbe
 const paint = c => M(c, { roughness: 0.5, metalness: 0.18, side: T.DoubleSide, envMapIntensity: 0.7 });
 const MAT = {
-  skin: M(COL.white, { roughness: 0.34, metalness: 0.02, side: T.DoubleSide, envMapIntensity: 0.6 }), grey: M(COL.grey, { roughness: 0.42, metalness: 0.25, side: T.DoubleSide, envMapIntensity: 0.7 }), radome: M(0xdfe3e6, { roughness: 0.4, side: T.DoubleSide, envMapIntensity: 0.6 }), win: M(0x161c24, { roughness: 0.08, metalness: 0.5, side: T.DoubleSide, envMapIntensity: 1.5 }), carpet: M(0x34486e, { roughness: 0.95, side: T.DoubleSide }), fabric: M(0x2c3f66, { roughness: 0.9 }), leather: M(0x8f98a6, { roughness: 0.75 }), white: M(COL.white, { roughness: 0.4, side: T.DoubleSide, envMapIntensity: 0.45 }), black: M(COL.black, { roughness: 0.42, metalness: 0.15, side: T.DoubleSide }), antiGlare: M(0x3b4146, { roughness: 0.85, side: T.DoubleSide }),
+  skin: M(COL.white, { roughness: 0.32, metalness: 0.02, side: T.DoubleSide, envMapIntensity: 0.42 }), grey: M(COL.grey, { roughness: 0.42, metalness: 0.25, side: T.DoubleSide, envMapIntensity: 0.7 }), radome: M(0xd3d8dc, { roughness: 0.4, side: T.DoubleSide, envMapIntensity: 0.42 }), win: M(0x161c24, { roughness: 0.08, metalness: 0.5, side: T.DoubleSide, envMapIntensity: 1.5 }), carpet: M(0x34486e, { roughness: 0.95, side: T.DoubleSide }), fabric: M(0x2c3f66, { roughness: 0.9 }), leather: M(0x8f98a6, { roughness: 0.75 }), white: M(COL.white, { roughness: 0.4, side: T.DoubleSide, envMapIntensity: 0.45 }), black: M(COL.black, { roughness: 0.42, metalness: 0.15, side: T.DoubleSide }), antiGlare: M(0x3b4146, { roughness: 0.85, side: T.DoubleSide }),
   glass: M(0x5a6a66, { roughness: 0.03, metalness: 0.3, transparent: true, opacity: 0.3, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.9 }),
   liner: M(0x8f959a, { roughness: 0.85, side: T.DoubleSide }), linerD: M(0x43484e, { roughness: 0.9, side: T.DoubleSide }),
   alu: M(0xc9ced4, { roughness: 0.34, metalness: 0.92 }), steel: M(0x9da6b0, { roughness: 0.28, metalness: 1 }), chrome: M(0xe3e7ea, { roughness: 0.1, metalness: 1 }), titan: M(0x8d8a86, { roughness: 0.42, metalness: 0.9 }),
@@ -1553,8 +1561,8 @@ scene.fog = new T.Fog(lin(SKY.day.hor), 160, 540);
 
 /* ---------- Boden: Wiese, Vorfeld, Rollweg, Piste ---------- */
 const grassTex = rep(canvasTex(512, 512, (g, W, H) => {
-  g.fillStyle = '#5d7b39'; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 16000; i++) { g.fillStyle = 'hsl(' + (76 + erand() * 28 | 0) + ',' + (30 + erand() * 24 | 0) + '%,' + (22 + erand() * 22 | 0) + '%)'; g.fillRect(erand() * W, erand() * H, 1 + erand() * 1.5, 2 + erand() * 3.5); }
+  g.fillStyle = '#55663a'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 16000; i++) { g.fillStyle = 'hsl(' + (66 + erand() * 26 | 0) + ',' + (20 + erand() * 18 | 0) + '%,' + (22 + erand() * 16 | 0) + '%)'; g.fillRect(erand() * W, erand() * H, 1 + erand() * 1.5, 2 + erand() * 3.5); }
 }), 70, 70);
 const grass = new T.Mesh(new T.CircleGeometry(240, 72), envMat({ map: grassTex, roughness: 1 }));
 grass.rotation.x = -PI / 2; grass.position.y = GY - 0.03; ENV.add(grass);
@@ -1564,8 +1572,14 @@ const aspTex = canvasTex(512, 512, (g, W, H) => {
   g.strokeStyle = 'rgba(28,30,32,0.22)'; g.lineWidth = 1;
   for (let i = 0; i < 2; i++) { let x = erand() * W, y = erand() * H; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (erand() - 0.5) * 40; y += (erand() - 0.5) * 40; g.lineTo(x, y); } g.stroke(); }          // Risse
 });
-const asph = (w, d, x, z) => addFlat(w, d, x, z, envMat({ map: rep(aspTex.clone(), w / 4, d / 4), roughness: 0.95 }), -0.012);
-asph(42, 74, -1, 0);                 // Vorfeld
+/* Vorfeld aus Betonplatten von 7,5 m mit dunklen Fugen; jede Platte hat ihren eigenen Ton */
+const conTex = canvasTex(1024, 1024, (g, W, H) => {
+  const n = 4, q = W / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = 142 + erand() * 16 | 0; g.fillStyle = 'rgb(' + v + ',' + (v - 1) + ',' + (v - 6) + ')'; g.fillRect(i * q, j * q, q, q); }
+  for (let i = 0; i < 40; i++) { const x = erand() * W, y = erand() * H, r = 20 + erand() * 110, e = g.createRadialGradient(x, y, 0, x, y, r); e.addColorStop(0, 'rgba(60,58,52,' + (0.03 + 0.06 * erand()) + ')'); e.addColorStop(1, 'rgba(60,58,52,0)'); g.fillStyle = e; g.fillRect(x - r, y - r, 2 * r, 2 * r); } noisy(g, W, H, 16);
+  g.fillStyle = 'rgba(52,50,46,.62)'; for (let i = 0; i < n; i++) { g.fillRect(i * q - 1.6, 0, 3.2, H); g.fillRect(0, i * q - 1.6, W, 3.2); }
+});
+const asph = (w, d, x, z) => addFlat(w, d, x, z, envMat({ map: rep(conTex.clone(), w / 15, d / 15), roughness: 0.92, envMapIntensity: 0.3 }), -0.012);
+asph(64, 92, -8, 0);                 // Vorfeld
 asph(18, 34, -25, 13);                 // Vorplatz des Hangars
 asph(20, 14, 28, 24);                  // Rollweg zur Piste
 asph(14, 12, 7, 43);                   // Platz vor dem Clubhaus
@@ -1708,26 +1722,25 @@ const FIELDS = (function () { const g = new T.RingGeometry(0.1, 395, 72, 16), p 
 const EK = 0.00169, ER = 10700, EL = 420, STRAT = new T.Group(); STRAT.visible = false; ENV.add(STRAT);
 let earthTex = null; const ECL = [];
 (function () {
-  const N = TOUCH ? 512 : 1024, lat = n => { const a = new Float32Array(n * n); for (let i = 0; i < a.length; i++) a[i] = erand(); return a; }, OC = [4, 8, 16, 32, 64, 128].map(n => [n, lat(n), lat(n)]);
+  const N = TOUCH ? 768 : 1536, lat = n => { const a = new Float32Array(n * n); for (let i = 0; i < a.length; i++) a[i] = erand(); return a; }, OC = [4, 8, 16, 32, 64, 128, 256].map(n => [n, lat(n), lat(n)]);
   const vn = (a, n, x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v), i0 = i % n, i1 = (i + 1) % n, j0 = (j % n) * n, j1 = ((j + 1) % n) * n; return lerp(lerp(a[j0 + i0], a[j0 + i1], s), lerp(a[j1 + i0], a[j1 + i1], s), t); };
   const fb = (k, u, v, from, to) => { let s = 0, w = 0, g = 1; for (let o = from; o < to; o++) { s += g * vn(OC[o][k], OC[o][0], u * OC[o][0], v * OC[o][0]); w += g; g *= 0.55; } return s / w; };
   earthTex = rep(canvasTex(N, N, (g, W, H) => {
     const id = g.createImageData(W, H), d = id.data, mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const u = x / W, v = y / H, h = fb(1, u, v, 0, 6), f = fb(2, u, v, 1, 6), e = fb(2, u, v, 3, 6); let c;
-      if (h < 0.60) c = mix([14, 44, 84], [40, 92, 122], sstep(0.50, 0.60, h));                                                        // See
-      else { c = mix([72, 92, 52], [128, 122, 78], sstep(0.42, 0.62, f)); c = mix(c, [44, 68, 42], sstep(0.55, 0.47, e) * 0.75); c = mix(c, [148, 138, 108], sstep(0.70, 0.80, h) * 0.6); const rv = Math.abs(f - 0.5); if (rv < 0.0045 && h < 0.68) c = mix([40, 78, 104], c, rv / 0.0045); }
-      const q = (y * W + x) * 4, n = (erand() - 0.5) * 9; d[q] = c[0] + n; d[q + 1] = c[1] + n; d[q + 2] = c[2] + n; d[q + 3] = 255;
+      const u = x / W, v = y / H, h = fb(1, u, v, 0, 7), f = fb(2, u, v, 1, h < 0.655 ? 4 : 7), e = h < 0.655 ? 0 : fb(2, v, u, 2, 7); let c;
+      if (h < 0.655) c = mix(mix([9, 32, 66], [15, 48, 88], sstep(0.35, 0.62, f)), [46, 104, 126], Math.pow(sstep(0.612, 0.655, h), 2));               // Atlantik, vor der Küste heller
+      else { c = mix([66, 82, 50], [116, 110, 76], sstep(0.44, 0.60, f)); c = mix(c, [40, 60, 40], sstep(0.54, 0.46, e) * 0.7); c = mix([168, 158, 128], c, sstep(0.655, 0.662, h)); }
+      const q = (y * W + x) * 4, n = (erand() - 0.5) * (h < 0.655 ? 4 : 8); d[q] = c[0] + n; d[q + 1] = c[1] + n; d[q + 2] = c[2] + n; d[q + 3] = 255;
     } g.putImageData(id, 0, 0);
-    g.strokeStyle = 'rgba(214,206,182,.35)'; g.lineWidth = N / 1024; for (let i = 0; i < 7; i++) { g.beginPath(); const y = erand() * H; g.moveTo(0, y); g.bezierCurveTo(W * 0.3, y + (erand() - 0.5) * H * 0.2, W * 0.6, y + (erand() - 0.5) * H * 0.2, W, y); g.stroke(); }
   }), 1, 1);
   const g = new T.RingGeometry(0.1, 1, 96, 40), p = g.attributes.position, a = new Float32Array(p.count * 4), uv = g.attributes.uv;
   for (let i = 0; i < p.count; i++) { const rr = Math.hypot(p.getX(i), p.getY(i)), r = 900 * Math.pow((rr - 0.0999) / 0.9, 1.6), x = p.getX(i) / rr * r, z = p.getY(i) / rr * r; p.setXYZ(i, x, -r * r / (2 * ER), z); a[i * 4] = a[i * 4 + 1] = a[i * 4 + 2] = 1; a[i * 4 + 3] = 0.97 * (1 - sstep(140, 760, r)); uv.setXY(i, x / EL, z / EL); }
   g.setAttribute('color', new T.BufferAttribute(a, 4)); const m = new T.Mesh(g, envMat({ map: earthTex, transparent: true, vertexColors: true, fog: false, toneMapped: false, depthWrite: false, side: T.DoubleSide }, true)); m.renderOrder = -7; m.frustumCulled = false; m.raycast = function () {}; STRAT.add(m); STRAT.earth = m;
   /* Wolkenfelder von oben: viele flache, dünne Fetzen in einem Volumen; das Rauschen zerreisst sie */
   for (let f = 0; f < 2; f++) {
-    const L = []; for (let k = 0; k < 90; k++) { const a = erand() * TAU, d = Math.pow(erand(), 0.6) * (18 + 7 * Math.sin(a * 2 + f)), r = 0.7 + 2 * erand() * erand() * erand() + 0.7 * (1 - d / 25); L.push([Math.cos(a) * d * 1.5, 0.25 * r * erand(), Math.sin(a) * d * 0.75, r * 1.7, r * 0.55, r * 1.2, 0.55 + 0.45 * erand(), 0]); }
-    const v = makeVolumenWolke(T, L, { renderer, uniforms: CLU, steps: TOUCH ? 40 : 64, res: TOUCH ? 96 : 144, density: 0.5, noise: 0.42, colorChunks: true }); if (!v) break;
+    const L = []; for (let k = 0; k < 70; k++) { const a = erand() * TAU, d = Math.pow(erand(), 0.6) * (20 + 8 * Math.sin(a * 2 + f)), r = 1.6 + 2.6 * erand() * erand() + 1.2 * (1 - d / 28); L.push([Math.cos(a) * d * 1.5, 0.25 * r * erand(), Math.sin(a) * d * 0.75, r * 1.7, r * 0.55, r * 1.2, 0.55 + 0.45 * erand(), 0]); }
+    const v = makeVolumenWolke(T, L, { renderer, uniforms: CLU, steps: TOUCH ? 40 : 64, res: TOUCH ? 80 : 128, density: 0.42, noise: 0.17, colorChunks: true }); if (!v) break;
     for (let i = 0; i < 5; i++) { const c = i ? v.mesh.clone() : v.mesh, q = (i * 2 + f) / 10 * TAU + 0.3 * erand(), r = 40 + 140 * Math.sqrt(erand()), k = 0.7 + 0.6 * erand(); c.raycast = function () {}; c.scale.set(k, 0.8, k); c.rotation.y = erand() * TAU; c.userData.b = [Math.cos(q) * r, Math.sin(q) * r]; c.renderOrder = -6; STRAT.add(c); ECL.push(c); }
   }
 })();
@@ -1737,7 +1750,7 @@ const wrapE = (v, w) => mod(v + w, 2 * w) - w;
 function moveGround(E, dt) {
   const air = E.scene === 'air', rw = E.scene === 'runway', st = air && E.alt > 8000, alt = air ? Math.max(180, E.alt) : rw ? E.h : 0;
   LANDUNG.visible = !air && !rw; RWY.visible = rw && alt < 75; if (rw) { RWY.gr.material.opacity = 1 - sstep(20, 70, alt); RWY.position.y = -alt; moveRunway(E.rwx); }
-  SHADOW.visible = !air && alt < 14; SHADOW.position.y = -alt * ENVK; SHADOW.m.material.opacity = 0.66 * clamp(1 - alt * 0.06, 0.12, 1); SHADOW.m.scale.setScalar(1 + alt * 0.02);
+  SHADOW.visible = !air && alt < 14; SHADOW.position.y = -alt * ENVK; SHADOW.m.material.opacity = 0.34 * clamp(1 - alt * 0.06, 0, 1); SHADOW.m.scale.setScalar(1 + alt * 0.02);
   STRAT.visible = st && camera.position.y > ENVK * (3 - E.alt * EK); CLOUDS.visible = !st && cloudOn;
   if (st) { STRAT.position.y = -E.alt * EK; const v = E.tas * dt * EK * 9, a = E.drift * D2R; eX += v * Math.cos(a); eZ += v * Math.sin(a) * 1.6; earthTex.offset.set(mod(eX / EL, 1), mod(eZ / EL, 1)); ECL.forEach(c => { const x = wrapE(c.userData.b[0] - eX, 210), z = wrapE(c.userData.b[1] - eZ, 210); c.position.set(x, 6 - (x * x + z * z) / (2 * ER), z); c.visible = cloudOn; }); }
   FIELDS.visible = !st && (air || alt > 1); if (FIELDS.visible) { const k = 1.6 * clamp(alt / 1500, 1, 5); fieldTex.repeat.set(k, k); FIELDS.position.y = -Math.min(alt, 95) - 0.5; flyShift = mod(flyShift + E.tas * dt * 0.5 / 790 * (air ? 1.6 : k), 1); fieldTex.offset.x = flyShift; }
@@ -1798,14 +1811,16 @@ function sideTex(sd) {
     const X0 = d => d / AC.len * W, Y0 = y => H - (y - 3.3) / 4 * H, k = W / 8192, m = W / AC.len, n = H / 4; g.fillStyle = hexOf(COL.white); g.fillRect(0, 0, W, H); weather(g, W, H, 60);
     const L = (a, b, c, d, al, w) => { g.strokeStyle = 'rgba(60,72,86,' + (al || 0.3) + ')'; g.lineWidth = (w || 1.6) * k; g.beginPath(); g.moveTo(X0(a), Y0(b)); g.lineTo(X0(c), Y0(d)); g.stroke(); };
     [2.95, 9.1, 11.0, 13.9, 17.3, 20.6, 24.0, 28.6, 32.0, 35.4, 38.8, 42.2, 45.4, 48.4, 51.2, 54.2, 57.2].forEach(d => L(d, 3.3, d, 7.3)); [5.35, 6.75].forEach(y => L(8, y, 57, y, 0.16));
-    g.fillStyle = 'rgba(36,86,214,.95)'; g.fillRect(X0(8.2), Y0(4.62), X0(47.5) - X0(8.2), 0.045 * n);                        // feine Linie
+    /* Bemalung: zwei Bänder, vorn als feine Linie unter den Fenstern, hinter dem Flügel breit nach oben zum Heck */
+    { const band = (lo, hi, col) => { g.fillStyle = col; g.beginPath(); const ds = span(7.6, 61.66, 160); ds.forEach((d, i) => i ? g.lineTo(X0(d), Y0(hi(d))) : g.moveTo(X0(d), Y0(hi(d)))); ds.reverse().forEach(d => g.lineTo(X0(d), Y0(lo(d)))); g.fill(); }, rise = d => 4.60 + 2.35 * Math.pow(sstep(38, 62, d), 1.25), wd = d => 0.02 + 0.10 * sstep(7.6, 24, d) + 1.25 * sstep(40, 57, d);
+      band(d => rise(d) - wd(d), rise, '#14265e'); band(d => rise(d) + 0.05, d => rise(d) + 0.05 + 0.02 + 0.04 * sstep(7.6, 24, d) + 0.34 * sstep(40, 57, d), '#2f7df0'); band(d => rise(d) + 0.12 + 0.04 * sstep(7.6, 24, d) + 0.34 * sstep(40, 57, d), d => rise(d) + 0.13 + 0.05 * sstep(7.6, 24, d) + 0.44 * sstep(40, 57, d), '#58c7f3'); }
     DOORS.filter(q => q[4] === sd).forEach(q => { g.strokeStyle = 'rgba(38,48,62,.85)'; g.lineWidth = 3 * k; const r = 0.12 * n; g.beginPath(); g.moveTo(X0(q[0]) + r, Y0(q[3])); g.lineTo(X0(q[1]) - r, Y0(q[3])); g.lineTo(X0(q[1]), Y0(q[3]) + r); g.lineTo(X0(q[1]), Y0(q[2]) - r); g.lineTo(X0(q[1]) - r, Y0(q[2])); g.lineTo(X0(q[0]) + r, Y0(q[2])); g.lineTo(X0(q[0]), Y0(q[2]) - r); g.lineTo(X0(q[0]), Y0(q[3]) + r); g.closePath(); g.stroke(); });
     /* Schriftzug vorn: rechts gespiegelt gemalt, weil die Seite von der anderen Richtung gesehen wird */
     const txt = (t, d, y, h, col, w, al) => { g.save(); g.translate(X0(d), Y0(y)); g.scale((sd > 0 ? -1 : 1) * m / n, 1); g.fillStyle = col; g.font = w + ' ' + Math.round(h * n * 1.38) + 'px Inter,"Helvetica Neue",Arial,sans-serif'; g.textAlign = al || 'left'; g.textBaseline = 'alphabetic'; g.fillText(t, 0, 0); const q = g.measureText(t).width * m / n / m; g.restore(); return q; };
-    if (sd < 0) { const q = txt('ATPL', 14.4, 6.30, 0.42, '#14213d', '800'); txt('Ready', 14.4 + q, 6.30, 0.42, '#2f6df0', '800'); txt('CONCORDE', 9.1, 5.0, 0.16, '#14213d', '700'); } else { const q = txt('ATPL', 21.2, 6.30, 0.42, '#14213d', '800'); txt('Ready', 21.2 - q, 6.30, 0.42, '#2f6df0', '800'); txt('CONCORDE', 11.0, 5.0, 0.16, '#14213d', '700'); }
+    if (sd < 0) { const q = txt('ATPL', 14.4, 6.29, 0.50, '#14213d', '800'); txt('Ready', 14.4 + q, 6.29, 0.50, '#2f6df0', '800'); txt('CONCORDE', 8.9, 4.88, 0.24, '#14213d', '700'); } else { const q = txt('ATPL', 21.2, 6.29, 0.50, '#14213d', '800'); txt('Ready', 21.2 - q, 6.29, 0.50, '#2f6df0', '800'); txt('CONCORDE', 11.5, 4.88, 0.24, '#14213d', '700'); }
   });
 }
-const texMat = (t, r, side) => { const m = new T.MeshStandardMaterial({ map: t, roughness: r || 0.36, metalness: 0.02, envMapIntensity: 0.6, side: side == null ? T.DoubleSide : side }); SKINS.push(m); return m; };
+const texMat = (t, r, side) => { const m = new T.MeshStandardMaterial({ map: t, roughness: r || 0.36, metalness: 0.02, envMapIntensity: 0.42, side: side == null ? T.DoubleSide : side }); SKINS.push(m); return m; };
 MAT.sideL = texMat(sideTex(-1)); MAT.sideR = texMat(sideTex(1));
 const DECALS = [];
 
@@ -1825,7 +1840,7 @@ const wingY = (z, d, side) => { const c = wingC(z, d); return WG.y(z, c) + (side
 const wingP = (s, z, d, side) => V(X(d), wingY(z, d, side), s * z);
 function planTex(top) {
   return canvasTex(TOUCH ? 2048 : 4096, TOUCH ? 1024 : 2048, (g, W, H) => {
-    const x = d => (d - 11) / 37.2 * W, y = z => H - z / 13 * H, k = W / 4096, line = (l, a, w) => { g.strokeStyle = 'rgba(56,68,82,' + (a || 0.32) + ')'; g.lineWidth = (w || 2) * k; g.beginPath(); l.forEach((p, i) => i ? g.lineTo(x(p[0]), y(p[1])) : g.moveTo(x(p[0]), y(p[1]))); g.stroke(); };
+    const x = d => (d - 11) / 37.2 * W, y = z => H - z / 13 * H, k = W / 4096, line = (l, a, w) => { g.strokeStyle = 'rgba(44,56,72,' + Math.min(1, 1.5 * (a || 0.32)) + ')'; g.lineWidth = (w || 2) * k; g.beginPath(); l.forEach((p, i) => i ? g.lineTo(x(p[0]), y(p[1])) : g.moveTo(x(p[0]), y(p[1]))); g.stroke(); };
     g.fillStyle = hexOf(top ? COL.g1 : COL.g2); g.fillRect(0, 0, W, H); weather(g, W, H, 160);
     /* Vorderkante aus blankem Metall: abnehmbare Stücke */
     const zs = span(1.2, 12.78, 90), off = z => WG.le(z) + lerp(1.9, 0.75, clamp((z - 1.3) / 8, 0, 1)); g.fillStyle = 'rgba(176,184,192,.75)'; g.beginPath(); zs.forEach((z, i) => i ? g.lineTo(x(WG.le(z) - 0.3), y(z)) : g.moveTo(x(WG.le(z) - 0.3), y(z))); zs.slice().reverse().forEach(z => g.lineTo(x(Math.min(off(z), HD)), y(z))); g.fill(); line(zs.map(z => [Math.min(off(z), HD), z]), 0.6, 2.6); for (let z = 1.9; z < 12.5; z += 0.62) line([[WG.le(z), z], [off(z), z - 0.12]], 0.5);
@@ -1848,10 +1863,14 @@ const NOSEG = new T.Group(), NOSEI = new T.Group(), VISG = new T.Group(), VISI =
 const FIN = { y0: 6.55, y1: 11.99, le: y => tab([[6.5, 42.4], [6.8, 43.36], [7.51, 46.0], [8.29, 48.07], [8.93, 49.45], [9.28, 49.95], [12, 52.94]], y), te: y => lerp(57.28, 56.03, (y - 6.55) / 5.44), h: y => lerp(54.97, 54.67, (y - 6.6) / 5.4), t: y => lerp(0.42, 0.18, (y - 6.55) / 5.44) };
 const finT = (y, d) => { const a = Math.max(FIN.le(y), 46.5 - (y - 6.5) * 0), b = FIN.te(y), c = clamp((d - FIN.le(y)) / (b - FIN.le(y)), 0, 1); return airfoil(c) * FIN.t(y) * (y < 8.4 ? sstep(-0.05, 0.6, c) : 1) + 0.004; };
 function finSeg(ys, da, db) { const N = 20; return loft(ys.map(y => { const r = [], f = k => lerp(da(y), db(y), 0.5 - 0.5 * Math.cos(PI * k / N)); for (let k = 0; k <= N; k++) r.push(V(X(f(k)), y, finT(y, f(k)))); for (let k = N; k >= 0; k--) r.push(V(X(f(k)), y, -finT(y, f(k)))); return r; }), { solid: true, capA: 0, capB: 0, uvf: p => [(NX - p.x - 42) / 15.4, (p.y - 6.5) / 5.55], mats: () => 0 }); }
-MAT.finM = texMat(canvasTex(1024, 512, (g, W, H) => {
-  const x = d => (d - 42) / 15.4 * W, y = v => H - (v - 6.5) / 5.55 * H; g.fillStyle = hexOf(COL.white); g.fillRect(0, 0, W, H); const gr = g.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, '#2f6df0'); gr.addColorStop(1, '#14318f'); g.fillStyle = gr; g.beginPath(); g.moveTo(x(47.2), y(6.5)); g.quadraticCurveTo(x(51.5), y(8.0), x(54.6), y(12.1)); g.lineTo(x(58), y(12.1)); g.lineTo(x(58), y(6.5)); g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 5; g.beginPath(); g.moveTo(x(46.6), y(6.5)); g.quadraticCurveTo(x(50.9), y(8.0), x(54.0), y(12.1)); g.stroke();
-  g.strokeStyle = 'rgba(20,30,50,.35)'; g.lineWidth = 1.6; [7.6, 8.9, 10.8].forEach(v => { g.beginPath(); g.moveTo(x(46), y(v)); g.lineTo(x(57.2), y(v)); g.stroke(); });
+/* Flosse: dunkelblau, darüber laufen die Bänder vom Heck zur Spitze */
+MAT.finM = texMat(canvasTex(TOUCH ? 1024 : 2048, TOUCH ? 512 : 1024, (g, W, H) => {
+  const x = d => (d - 42) / 15.4 * W, y = v => H - (v - 6.5) / 5.55 * H, k = W / 1024, sw = (a, b, c, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x(a), y(6.4)); g.bezierCurveTo(x(a + 4), y(6.9), x(b - 2.2), y(8.2), x(b), y(12.2)); g.lineTo(x(b + c), y(12.2)); g.bezierCurveTo(x(b + c - 1.6), y(8.0), x(a + 5 + c), y(6.8), x(a + 2 * c), y(6.4)); g.fill(); };
+  g.fillStyle = hexOf(COL.white); g.fillRect(0, 0, W, H); const gr = g.createLinearGradient(0, H, W * 0.3, 0); gr.addColorStop(0, '#1b3f9c'); gr.addColorStop(1, '#0f1d4e'); g.fillStyle = gr; g.beginPath(); g.moveTo(x(44.6), y(6.4)); g.bezierCurveTo(x(48.6), y(6.9), x(50.4), y(8.0), x(52.7), y(12.2)); g.lineTo(x(58), y(12.2)); g.lineTo(x(58), y(6.4)); g.fill();
+  sw(46.6, 54.2, 0.95, '#2f7df0'); sw(49.4, 55.55, 0.34, '#58c7f3');
+  g.strokeStyle = 'rgba(10,18,40,.4)'; g.lineWidth = 1.6 * k; [7.6, 8.9, 10.8].forEach(v => { g.beginPath(); g.moveTo(x(46), y(v)); g.lineTo(x(57.2), y(v)); g.stroke(); });
 }));
+
 (function () {
   const N = 72, split = j => j < N / 2 ? 1 : 0, sides = [MAT.sideL, MAT.sideR], ANG = (a0, a1, n) => span(a0, a1, n);
   const tube = (rows, o) => loft(rows, Object.assign({ uvf: sideUV }, o)), full = d => { const r = []; for (let j = 0; j < N; j++) r.push(skinP(d, j / N * TAU)); return r; };
@@ -2006,7 +2025,7 @@ const GEAR = { main: [], doors: [], nd: 18.9, ny: 3.98, md: 37.13, my: 3.92, mz:
   /* Klappen aus der Unterseite geschnitten */
   const low = (d, z) => { const f = sstep(20.5, 25, d) * (1 - sstep(43.5, 46.8, d)), c = fusC(d), w = Math.abs(z) / Math.max(0.05, c[1]); const fb = w < 1 ? Math.min(midY(c) - (midY(c) - c[3]) * Math.pow(1 - w * w, 0.42), 9) : 9, bl = f > 0.02 && Math.abs(z) < 1.72 ? lerp(botAt(d) - 0.10 * f + 0.02, 4.25, Math.pow(Math.abs(z) / 1.75, 6)) : 9, wg = Math.abs(z) > 1.2 && d > WG.le(z) ? wingY(z, d, -1) : 9; return Math.min(fb, bl, wg); };
   const skin = (d0, d1, z0, z1, s, o) => surf((u, v) => { const d = lerp(d0, d1, u), z = lerp(z0, z1, v); return V(X(d), low(d, z) - o, s * z); }, 16, 12, { out: V(0, -1, 0) });
-  const door = (d0, d1, z0, z1, hz, s, k) => { const h = hinge(V(X(d0), low(d0, hz), s * hz), V(X(d1), low(d1, hz), s * hz), V(0, 0, s)); h.add(new T.Mesh(skin(d0, d1, z0, z1, s, 0.012), MAT.grey)); h.add(new T.Mesh(skin(d0, d1, z0, z1, s, -0.02), MAT.white)); P_GD.g.add(h.g); GEAR.doors.push([h.pivot, k * s * D2R]); };
+  const door = (d0, d1, z0, z1, hz, s, k) => { const h = hinge(V(X(d0), low(d0, hz), s * hz), V(X(d1), low(d1, hz), s * hz), V(0, 0, s)); h.add(new T.Mesh(skin(d0, d1, z0, z1, s, 0.012), MAT.grey)); h.add(new T.Mesh(skin(d0, d1, z0, z1, s, -0.02), MAT.white)); P_GD.g.add(h.g); GEAR.doors.push([h.pivot, k * s * D2R, Math.abs(hz) < 0.1]); };
   P_GD.bay = new T.Group(); P_GD.g.add(P_GD.bay); [1, -1].forEach(s => { door(15.15, 18.55, 0.005, 0.52, 0.52, s, 88); door(35.45, 38.8, 0.03, 1.55, 0.06, s, -80); door(36.1, 38.1, 3.3, 4.12, 4.12, s, 96); [[15.18, 19.2, 0, 0.51], [35.5, 38.75, 0.05, 4.1]].forEach(q => P_GD.bay.add(new T.Mesh(skin(q[0], q[1], q[2], q[3], s, 0.006), MAT.bay))); });
 })();
 const _g1 = V(0, 0, 0);
@@ -2014,7 +2033,8 @@ function setGear(k) {
   const d = sstep(0, 0.3, k), l = sstep(0.18, 1, k), a = 1 - l, vis = k > 0.01, t = a * 100 * D2R;            // zuerst die Klappen, dann die Beine
   GEAR.nose.rotation.z = t; GEAR.nose.visible = vis; GEAR.brace.visible = l > 0.02; const e = V(X(GEAR.nd) + 1.45 * Math.sin(t), GEAR.ny - 1.45 * Math.cos(t), 0), f = V(X(GEAR.nd + 1.75), 4.1, 0); _g1.copy(e).sub(f); GEAR.brace.position.copy(f).addScaledVector(_g1, 0.5); GEAR.brace.scale.y = _g1.length(); GEAR.brace.quaternion.setFromUnitVectors(_Y, _g1.normalize());
   GEAR.main.forEach(m => { [m.g, m.b].forEach(g => { g.rotation.x = m.s * a * 89 * D2R; g.position.y = GEAR.my + 0.25 * a; g.visible = vis; }); m.sl.position.y = m.bs.position.y = 0.55 * sstep(0.1, 0.6, a); });
-  GEAR.tail.rotation.z = a * 62 * D2R; GEAR.tail.visible = vis; GEAR.doors.forEach(q => { q[0].rotation.z = q[1] * d; }); P_GD.bay.visible = vis;
+  GEAR.tail.rotation.z = a * 62 * D2R; GEAR.tail.visible = vis; GEAR.doors.forEach(q => { q[0].rotation.z = q[1] * d * (q[2] ? 1 - sstep(0.93, 1, k) : 1); });          // die grossen Klappen unter dem Rumpf schliessen wieder, sobald das Fahrwerk unten ist
+  P_GD.bay.visible = vis;
 }
 /* Concorde, Teil 20: Gondeln und Lufteinläufe. Unter jedem Flügel zwei rechteckige Einläufe nebeneinander. Oben ein fester Keil von 10°, dahinter die bewegliche vordere Rampe, ein Spalt für die
    Grenzschicht und die hintere Rampe; im Boden eine Klappe, die am Boden Zusatzluft hereinlässt und bei Überschall überschüssige Luft hinauslässt.
@@ -2714,7 +2734,14 @@ const mapMat = (m, fn) => Array.isArray(m) ? m.map(fn) : fn(m);
 const isGhost = p => p.ghost;
 /* Unter der geschlossenen Haut ist die Technik unsichtbar: sie wird gar nicht gezeichnet */
 const INNER = ['fuel', 'hyd', 'elec', 'avio'], closed = () => S.skin > 0.97 && ['fuselage', 'wings', 'fin', 'engine-nacelles'].every(i => !byId[i] || byId[i].on && !isGhost(byId[i]));
-function partShown(p) { return p.on && !(INNER.indexOf(p.grp) >= 0 && p.id !== 'ground-air-cart' && closed()); }
+/* Dasselbe gilt für Spanten, Kabine und das Innere der Triebwerke, solange weder Schnitt noch Tür noch Innenansicht sie zeigt: spart auf dem Handy drei Viertel der Zeichenbefehle */
+const HID = ['structure', 'hp-compressor', 'combustor', 'hp-turbine', 'engine-accessories'], CABIN = ['cabin', 'passenger-seats', 'galleys', 'engineer-panel', 'rudder-pedals'], FAR = ['flight-deck', 'instrument-panel', 'centre-pedestal', 'throttles', 'control-columns'];
+const farOff = () => camera.position.distanceToSquared(toWorld(_far.set(24.5, 5.9, 0))) > 900, _far = new T.Vector3();                                     // aus mehr als 30 m sieht man durch die Scheiben nur die Besatzung
+/* Kamera im Rumpf? Gerechnet aus ihrer Lage, damit auch von Hand hineingezoomt alles da ist */
+const _in = new T.Vector3(), inside = () => { if (inCockpit) return true; root.worldToLocal(_in.copy(camera.position)); const d = NX - _in.x; if (d < 5 || d > 58) return false; const c = fusC(d); return Math.abs(_in.z) < c[1] + 0.3 && _in.y > c[3] - 0.3 && _in.y < c[2] + 0.3; };
+const visNow = () => [closed(), S.cut, inside(), E.door > 0.01, farOff()].join();
+let visKey = '';
+function partShown(p) { return p.on && !(p.id !== 'ground-air-cart' && closed() && (INNER.indexOf(p.grp) >= 0 || !S.cut && !inside() && (HID.indexOf(p.id) >= 0 && (p.grp !== 'engine' || [1, 2, 3, 4].every(i => byId['engine-' + i].on && !isGhost(byId['engine-' + i]))) || CABIN.indexOf(p.id) >= 0 && !(E.door > 0.01) || FAR.indexOf(p.id) >= 0 && farOff()))); }
 function crewVis() { [P_PIL, P_SEAT].forEach(P => P.g.children.forEach((c, i) => { c.visible = i !== inCockpit - 1; })); }
 function paintPart(p) {
   const gh = isGhost(p), hi = S.sel === p && !gh;
@@ -2727,6 +2754,7 @@ function paintPart(p) {
   });
 }
 function applyVis() {
+  visKey = visNow(); needShadow();
   cutOn = S.cut;
   parts.forEach(p => { p.g.visible = partShown(p); if (p.g.visible) paintPart(p); });
   const o = S.skin, set = (list, k) => list.forEach(m => { m.transparent = k < 0.995; m.opacity = k; m.depthWrite = k > 0.6; });
@@ -3000,17 +3028,22 @@ function tick(dt) {
   const key = [E.elv, E.rud, E.gear, E.nose, E.vis, E.door, E.thr, E.e.map(e => [e.ramp, e.door, e.buck, e.noz, e.run]), E.stX, E.stY, E.bank, E.pit, E.M, S.ovr, S.cut, S.motion].join();
   if (key !== poseKey) { poseKey = key; moved = true; setSurfaces(E); setGear(E.gear); setCockpit(E); setInlets(E); setNose(E); setDoor(E.door); }
   updateOvr(); if (S.cut || S.skin < 0.9 || S.sel) [0, 1, 2, 3].forEach(i => { N1G[i].forEach(g => { g.rotation.x = n1a[i]; }); N2G[i].forEach(g => { g.rotation.x = n2a[i]; }); });
+  if (visKey !== visNow()) applyVis(); if (moved || !_m0.equals(root.matrixWorld)) needShadow();
   const lit = setEngines(E, tAnim), sys = setSystems(E, tAnim), fl = updateFlows(dt);
   if (camAnim) { camAnim.k = Math.min(1, camAnim.k + dt / camAnim.dur); const e = sstep(0, 1, camAnim.k); camera.position.lerpVectors(camAnim.p0, camAnim.p1, e); controls.target.lerpVectors(camAnim.t0, camAnim.t1, e); if (camAnim.f0 !== camAnim.f1) { camera.fov = lerp(camAnim.f0, camAnim.f1, e); camera.updateProjectionMatrix(); } if (camAnim.k >= 1) camAnim = null; moved = true; }
-  else if (camera.fov > FOV + 0.5 && camera.position.distanceTo(controls.target) > 2.2) { inCockpit = 0; crewVis(); camera.fov = Math.max(FOV, camera.fov - dt * 60); camera.updateProjectionMatrix(); moved = true; }      // aus dem Cockpit herausgezoomt: wieder der normale Bildwinkel
+  else if (camera.fov > FOV + 0.5 && camera.position.distanceTo(controls.target) > (inCockpit === 4 ? 6 : 2.2)) { inCockpit = 0; crewVis(); camera.fov = Math.max(FOV, camera.fov - dt * 60); camera.updateProjectionMatrix(); moved = true; }      // aus dem Cockpit herausgezoomt: wieder der normale Bildwinkel
   controls.update();
   if (!E.fly && !inCockpit && camera.position.y < GROUND + 0.06) camera.position.y = GROUND + 0.06;                    // nicht unter den Boden
   if (!S.mute && (moved || fl || dirty || lit || sys || E.seq || E.roll || (E.fly && !S.pause))) { updateLabels(); renderer.render(scene, camera); dirty = false; }
   syncRun(); drawCharts(); drawPanel();
 }
-function frame(now) { if (!loopOn) return; requestAnimationFrame(frame); const dt = clamp((now - lastT) / 1000, 0, 0.25); lastT = now; tick(dt); }
+/* Ruckelt das Bild über längere Zeit, sinkt die Auflösung stufenweise bis auf einen Bildpunkt je CSS-Pixel */
+let slowN = 0, pxr = DPR;
+function frame(now) { if (!loopOn) return; requestAnimationFrame(frame); const dt = clamp((now - lastT) / 1000, 0, 0.25); lastT = now; tick(dt); if (dt < 0.2) { slowN = clamp(slowN + (dt > 0.034 ? 1 : -2), 0, 60); if (slowN >= 45 && pxr > 1) { pxr = Math.max(1, pxr - 0.34); renderer.setPixelRatio(pxr); slowN = 0; dirty = true; } } }
 /* Concorde, Teil 70: Start */
 fuseAll(root);
+shadowsOn(['fuselage', 'wings', 'fin', 'droop-nose', 'visor', 'inner-elevons', 'outer-elevons', 'rudder', 'actuator-fairings', 'nacelles', 'intake-lips', 'spill-doors', 'nozzle-buckets', 'nose-gear', 'main-gear', 'tail-wheel', 'gear-doors'].filter(i => byId[i]));
+ENV.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial && !o.material.transparent) o.receiveShadow = true; });
 buildFlows(); buildRun(); buildList(); buildLessons(); buildView(); syncInfo();
 if (TOUCH) $('hint').textContent = 'One finger rotates, two fingers zoom and pan. Tap a part for details.';
 setTimeout(() => $('hint').classList.add('gone'), 14000);

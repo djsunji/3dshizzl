@@ -1,5 +1,7 @@
 /* Concorde, Teil 70: Start */
 fuseAll(root);
+shadowsOn(['fuselage', 'wings', 'fin', 'droop-nose', 'visor', 'inner-elevons', 'outer-elevons', 'rudder', 'actuator-fairings', 'nacelles', 'intake-lips', 'spill-doors', 'nozzle-buckets', 'nose-gear', 'main-gear', 'tail-wheel', 'gear-doors'].filter(i => byId[i]));
+ENV.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial && !o.material.transparent) o.receiveShadow = true; });
 buildFlows(); buildRun(); buildList(); buildLessons(); buildView(); syncInfo();
 if (TOUCH) $('hint').textContent = 'One finger rotates, two fingers zoom and pan. Tap a part for details.';
 setTimeout(() => $('hint').classList.add('gone'), 14000);

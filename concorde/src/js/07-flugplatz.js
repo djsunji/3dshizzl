@@ -28,8 +28,8 @@ scene.fog = new T.Fog(lin(SKY.day.hor), 160, 540);
 
 /* ---------- Boden: Wiese, Vorfeld, Rollweg, Piste ---------- */
 const grassTex = rep(canvasTex(512, 512, (g, W, H) => {
-  g.fillStyle = '#5d7b39'; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 16000; i++) { g.fillStyle = 'hsl(' + (76 + erand() * 28 | 0) + ',' + (30 + erand() * 24 | 0) + '%,' + (22 + erand() * 22 | 0) + '%)'; g.fillRect(erand() * W, erand() * H, 1 + erand() * 1.5, 2 + erand() * 3.5); }
+  g.fillStyle = '#55663a'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 16000; i++) { g.fillStyle = 'hsl(' + (66 + erand() * 26 | 0) + ',' + (20 + erand() * 18 | 0) + '%,' + (22 + erand() * 16 | 0) + '%)'; g.fillRect(erand() * W, erand() * H, 1 + erand() * 1.5, 2 + erand() * 3.5); }
 }), 70, 70);
 const grass = new T.Mesh(new T.CircleGeometry(240, 72), envMat({ map: grassTex, roughness: 1 }));
 grass.rotation.x = -PI / 2; grass.position.y = GY - 0.03; ENV.add(grass);
@@ -39,8 +39,14 @@ const aspTex = canvasTex(512, 512, (g, W, H) => {
   g.strokeStyle = 'rgba(28,30,32,0.22)'; g.lineWidth = 1;
   for (let i = 0; i < 2; i++) { let x = erand() * W, y = erand() * H; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (erand() - 0.5) * 40; y += (erand() - 0.5) * 40; g.lineTo(x, y); } g.stroke(); }          // Risse
 });
-const asph = (w, d, x, z) => addFlat(w, d, x, z, envMat({ map: rep(aspTex.clone(), w / 4, d / 4), roughness: 0.95 }), -0.012);
-asph(42, 74, -1, 0);                 // Vorfeld
+/* Vorfeld aus Betonplatten von 7,5 m mit dunklen Fugen; jede Platte hat ihren eigenen Ton */
+const conTex = canvasTex(1024, 1024, (g, W, H) => {
+  const n = 4, q = W / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = 142 + erand() * 16 | 0; g.fillStyle = 'rgb(' + v + ',' + (v - 1) + ',' + (v - 6) + ')'; g.fillRect(i * q, j * q, q, q); }
+  for (let i = 0; i < 40; i++) { const x = erand() * W, y = erand() * H, r = 20 + erand() * 110, e = g.createRadialGradient(x, y, 0, x, y, r); e.addColorStop(0, 'rgba(60,58,52,' + (0.03 + 0.06 * erand()) + ')'); e.addColorStop(1, 'rgba(60,58,52,0)'); g.fillStyle = e; g.fillRect(x - r, y - r, 2 * r, 2 * r); } noisy(g, W, H, 16);
+  g.fillStyle = 'rgba(52,50,46,.62)'; for (let i = 0; i < n; i++) { g.fillRect(i * q - 1.6, 0, 3.2, H); g.fillRect(0, i * q - 1.6, W, 3.2); }
+});
+const asph = (w, d, x, z) => addFlat(w, d, x, z, envMat({ map: rep(conTex.clone(), w / 15, d / 15), roughness: 0.92, envMapIntensity: 0.3 }), -0.012);
+asph(64, 92, -8, 0);                 // Vorfeld
 asph(18, 34, -25, 13);                 // Vorplatz des Hangars
 asph(20, 14, 28, 24);                  // Rollweg zur Piste
 asph(14, 12, 7, 43);                   // Platz vor dem Clubhaus
@@ -183,26 +189,25 @@ const FIELDS = (function () { const g = new T.RingGeometry(0.1, 395, 72, 16), p 
 const EK = 0.00169, ER = 10700, EL = 420, STRAT = new T.Group(); STRAT.visible = false; ENV.add(STRAT);
 let earthTex = null; const ECL = [];
 (function () {
-  const N = TOUCH ? 512 : 1024, lat = n => { const a = new Float32Array(n * n); for (let i = 0; i < a.length; i++) a[i] = erand(); return a; }, OC = [4, 8, 16, 32, 64, 128].map(n => [n, lat(n), lat(n)]);
+  const N = TOUCH ? 768 : 1536, lat = n => { const a = new Float32Array(n * n); for (let i = 0; i < a.length; i++) a[i] = erand(); return a; }, OC = [4, 8, 16, 32, 64, 128, 256].map(n => [n, lat(n), lat(n)]);
   const vn = (a, n, x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v), i0 = i % n, i1 = (i + 1) % n, j0 = (j % n) * n, j1 = ((j + 1) % n) * n; return lerp(lerp(a[j0 + i0], a[j0 + i1], s), lerp(a[j1 + i0], a[j1 + i1], s), t); };
   const fb = (k, u, v, from, to) => { let s = 0, w = 0, g = 1; for (let o = from; o < to; o++) { s += g * vn(OC[o][k], OC[o][0], u * OC[o][0], v * OC[o][0]); w += g; g *= 0.55; } return s / w; };
   earthTex = rep(canvasTex(N, N, (g, W, H) => {
     const id = g.createImageData(W, H), d = id.data, mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const u = x / W, v = y / H, h = fb(1, u, v, 0, 6), f = fb(2, u, v, 1, 6), e = fb(2, u, v, 3, 6); let c;
-      if (h < 0.60) c = mix([14, 44, 84], [40, 92, 122], sstep(0.50, 0.60, h));                                                        // See
-      else { c = mix([72, 92, 52], [128, 122, 78], sstep(0.42, 0.62, f)); c = mix(c, [44, 68, 42], sstep(0.55, 0.47, e) * 0.75); c = mix(c, [148, 138, 108], sstep(0.70, 0.80, h) * 0.6); const rv = Math.abs(f - 0.5); if (rv < 0.0045 && h < 0.68) c = mix([40, 78, 104], c, rv / 0.0045); }
-      const q = (y * W + x) * 4, n = (erand() - 0.5) * 9; d[q] = c[0] + n; d[q + 1] = c[1] + n; d[q + 2] = c[2] + n; d[q + 3] = 255;
+      const u = x / W, v = y / H, h = fb(1, u, v, 0, 7), f = fb(2, u, v, 1, h < 0.655 ? 4 : 7), e = h < 0.655 ? 0 : fb(2, v, u, 2, 7); let c;
+      if (h < 0.655) c = mix(mix([9, 32, 66], [15, 48, 88], sstep(0.35, 0.62, f)), [46, 104, 126], Math.pow(sstep(0.612, 0.655, h), 2));               // Atlantik, vor der Küste heller
+      else { c = mix([66, 82, 50], [116, 110, 76], sstep(0.44, 0.60, f)); c = mix(c, [40, 60, 40], sstep(0.54, 0.46, e) * 0.7); c = mix([168, 158, 128], c, sstep(0.655, 0.662, h)); }
+      const q = (y * W + x) * 4, n = (erand() - 0.5) * (h < 0.655 ? 4 : 8); d[q] = c[0] + n; d[q + 1] = c[1] + n; d[q + 2] = c[2] + n; d[q + 3] = 255;
     } g.putImageData(id, 0, 0);
-    g.strokeStyle = 'rgba(214,206,182,.35)'; g.lineWidth = N / 1024; for (let i = 0; i < 7; i++) { g.beginPath(); const y = erand() * H; g.moveTo(0, y); g.bezierCurveTo(W * 0.3, y + (erand() - 0.5) * H * 0.2, W * 0.6, y + (erand() - 0.5) * H * 0.2, W, y); g.stroke(); }
   }), 1, 1);
   const g = new T.RingGeometry(0.1, 1, 96, 40), p = g.attributes.position, a = new Float32Array(p.count * 4), uv = g.attributes.uv;
   for (let i = 0; i < p.count; i++) { const rr = Math.hypot(p.getX(i), p.getY(i)), r = 900 * Math.pow((rr - 0.0999) / 0.9, 1.6), x = p.getX(i) / rr * r, z = p.getY(i) / rr * r; p.setXYZ(i, x, -r * r / (2 * ER), z); a[i * 4] = a[i * 4 + 1] = a[i * 4 + 2] = 1; a[i * 4 + 3] = 0.97 * (1 - sstep(140, 760, r)); uv.setXY(i, x / EL, z / EL); }
   g.setAttribute('color', new T.BufferAttribute(a, 4)); const m = new T.Mesh(g, envMat({ map: earthTex, transparent: true, vertexColors: true, fog: false, toneMapped: false, depthWrite: false, side: T.DoubleSide }, true)); m.renderOrder = -7; m.frustumCulled = false; m.raycast = function () {}; STRAT.add(m); STRAT.earth = m;
   /* Wolkenfelder von oben: viele flache, dünne Fetzen in einem Volumen; das Rauschen zerreisst sie */
   for (let f = 0; f < 2; f++) {
-    const L = []; for (let k = 0; k < 90; k++) { const a = erand() * TAU, d = Math.pow(erand(), 0.6) * (18 + 7 * Math.sin(a * 2 + f)), r = 0.7 + 2 * erand() * erand() * erand() + 0.7 * (1 - d / 25); L.push([Math.cos(a) * d * 1.5, 0.25 * r * erand(), Math.sin(a) * d * 0.75, r * 1.7, r * 0.55, r * 1.2, 0.55 + 0.45 * erand(), 0]); }
-    const v = makeVolumenWolke(T, L, { renderer, uniforms: CLU, steps: TOUCH ? 40 : 64, res: TOUCH ? 96 : 144, density: 0.5, noise: 0.42, colorChunks: true }); if (!v) break;
+    const L = []; for (let k = 0; k < 70; k++) { const a = erand() * TAU, d = Math.pow(erand(), 0.6) * (20 + 8 * Math.sin(a * 2 + f)), r = 1.6 + 2.6 * erand() * erand() + 1.2 * (1 - d / 28); L.push([Math.cos(a) * d * 1.5, 0.25 * r * erand(), Math.sin(a) * d * 0.75, r * 1.7, r * 0.55, r * 1.2, 0.55 + 0.45 * erand(), 0]); }
+    const v = makeVolumenWolke(T, L, { renderer, uniforms: CLU, steps: TOUCH ? 40 : 64, res: TOUCH ? 80 : 128, density: 0.42, noise: 0.17, colorChunks: true }); if (!v) break;
     for (let i = 0; i < 5; i++) { const c = i ? v.mesh.clone() : v.mesh, q = (i * 2 + f) / 10 * TAU + 0.3 * erand(), r = 40 + 140 * Math.sqrt(erand()), k = 0.7 + 0.6 * erand(); c.raycast = function () {}; c.scale.set(k, 0.8, k); c.rotation.y = erand() * TAU; c.userData.b = [Math.cos(q) * r, Math.sin(q) * r]; c.renderOrder = -6; STRAT.add(c); ECL.push(c); }
   }
 })();
@@ -212,7 +217,7 @@ const wrapE = (v, w) => mod(v + w, 2 * w) - w;
 function moveGround(E, dt) {
   const air = E.scene === 'air', rw = E.scene === 'runway', st = air && E.alt > 8000, alt = air ? Math.max(180, E.alt) : rw ? E.h : 0;
   LANDUNG.visible = !air && !rw; RWY.visible = rw && alt < 75; if (rw) { RWY.gr.material.opacity = 1 - sstep(20, 70, alt); RWY.position.y = -alt; moveRunway(E.rwx); }
-  SHADOW.visible = !air && alt < 14; SHADOW.position.y = -alt * ENVK; SHADOW.m.material.opacity = 0.66 * clamp(1 - alt * 0.06, 0.12, 1); SHADOW.m.scale.setScalar(1 + alt * 0.02);
+  SHADOW.visible = !air && alt < 14; SHADOW.position.y = -alt * ENVK; SHADOW.m.material.opacity = 0.34 * clamp(1 - alt * 0.06, 0, 1); SHADOW.m.scale.setScalar(1 + alt * 0.02);
   STRAT.visible = st && camera.position.y > ENVK * (3 - E.alt * EK); CLOUDS.visible = !st && cloudOn;
   if (st) { STRAT.position.y = -E.alt * EK; const v = E.tas * dt * EK * 9, a = E.drift * D2R; eX += v * Math.cos(a); eZ += v * Math.sin(a) * 1.6; earthTex.offset.set(mod(eX / EL, 1), mod(eZ / EL, 1)); ECL.forEach(c => { const x = wrapE(c.userData.b[0] - eX, 210), z = wrapE(c.userData.b[1] - eZ, 210); c.position.set(x, 6 - (x * x + z * z) / (2 * ER), z); c.visible = cloudOn; }); }
   FIELDS.visible = !st && (air || alt > 1); if (FIELDS.visible) { const k = 1.6 * clamp(alt / 1500, 1, 5); fieldTex.repeat.set(k, k); FIELDS.position.y = -Math.min(alt, 95) - 0.5; flyShift = mod(flyShift + E.tas * dt * 0.5 / 790 * (air ? 1.6 : k), 1); fieldTex.offset.x = flyShift; }

@@ -47,9 +47,17 @@ function makeEnv() {
 }
 makeEnv();
 cv.addEventListener('webglcontextrestored', () => { makeEnv(); dirty = true; });
-scene.add(new T.HemisphereLight(0xdcebf8, 0x27313c, 0.5));
-const sun = new T.DirectionalLight(0xfff6ea, 0.95); sun.position.set(6, 9, 5); scene.add(sun);
-const rim = new T.DirectionalLight(0x9cc8ff, 0.38); rim.position.set(-7, 4, -8); scene.add(rim);
+scene.add(new T.HemisphereLight(0xcfe2f5, 0x59615f, 0.42));
+/* Die Sonne steht links vorn und wirft echte Schatten: Flosse auf den Rumpf, Rumpf auf den Flügel, das Ganze auf den Boden.
+   Die Schattenkarte wird nur neu gerechnet, wenn sich das Flugzeug bewegt (needShadow), nicht beim Drehen der Kamera */
+const sun = new T.DirectionalLight(0xfff1dc, 1.22); sun.position.set(38, 82, -50); scene.add(sun);
+const rim = new T.DirectionalLight(0x9cc8ff, 0.22); rim.position.set(-7, 3, 8); scene.add(rim);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+sun.castShadow = true; sun.shadow.mapSize.setScalar(TOUCH ? 2048 : 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05; sun.shadow.radius = 2;
+Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 34, bottom: -34, near: 30, far: 180 });
+const needShadow = () => { renderer.shadowMap.needsUpdate = true; };
+/* Welche Teile Schatten werfen und empfangen: nur, was aussen liegt */
+function shadowsOn(ids) { ids.forEach(id => byId[id].g.traverse(o => { if (o.isMesh && !o.userData.cap && !o.isInstancedMesh && !(o.material && o.material.transparent)) { o.castShadow = o.receiveShadow = true; } })); needShadow(); }
 
 const root = new T.Group(); scene.add(root);
 const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -60,10 +68,10 @@ const toWorld = v => v.applyMatrix4(root.matrixWorld);                // Punkt a
 const lin = c => new T.Color(c).convertSRGBToLinear();
 function M(c, o) { return new T.MeshStandardMaterial(Object.assign({ color: lin(c), roughness: 0.6, metalness: 0 }, o || {})); }
 const SYS = { fuel: '#3b8cf0', oil: '#d99a2b', air: '#63c8f2', hot: '#ff8a3c', exh: '#e0603a', elec: '#c77dff', hyd1: '#35b45c', hyd2: '#5a6bff', hyd3: '#ecd23a', ctl: '#e9eef3', fire: '#ff5a4a', shock: '#ffd27a', nav: '#4fd6c0' };
-const COL = { white: 0xf4f6f7, grey: 0xc9ced3, blue: 0x2456d6, navy: 0x14213d, black: 0x101316, g1: 0xeceff1, g2: 0xd5dade };                 // weisse, stark reflektierende Farbe
+const COL = { white: 0xe9edf0, grey: 0xc9ced3, blue: 0x2456d6, navy: 0x14213d, black: 0x101316, g1: 0xc6ced5, g2: 0xd5dade };                 // weisse, stark reflektierende Farbe
 const paint = c => M(c, { roughness: 0.5, metalness: 0.18, side: T.DoubleSide, envMapIntensity: 0.7 });
 const MAT = {
-  skin: M(COL.white, { roughness: 0.34, metalness: 0.02, side: T.DoubleSide, envMapIntensity: 0.6 }), grey: M(COL.grey, { roughness: 0.42, metalness: 0.25, side: T.DoubleSide, envMapIntensity: 0.7 }), radome: M(0xdfe3e6, { roughness: 0.4, side: T.DoubleSide, envMapIntensity: 0.6 }), win: M(0x161c24, { roughness: 0.08, metalness: 0.5, side: T.DoubleSide, envMapIntensity: 1.5 }), carpet: M(0x34486e, { roughness: 0.95, side: T.DoubleSide }), fabric: M(0x2c3f66, { roughness: 0.9 }), leather: M(0x8f98a6, { roughness: 0.75 }), white: M(COL.white, { roughness: 0.4, side: T.DoubleSide, envMapIntensity: 0.45 }), black: M(COL.black, { roughness: 0.42, metalness: 0.15, side: T.DoubleSide }), antiGlare: M(0x3b4146, { roughness: 0.85, side: T.DoubleSide }),
+  skin: M(COL.white, { roughness: 0.32, metalness: 0.02, side: T.DoubleSide, envMapIntensity: 0.42 }), grey: M(COL.grey, { roughness: 0.42, metalness: 0.25, side: T.DoubleSide, envMapIntensity: 0.7 }), radome: M(0xd3d8dc, { roughness: 0.4, side: T.DoubleSide, envMapIntensity: 0.42 }), win: M(0x161c24, { roughness: 0.08, metalness: 0.5, side: T.DoubleSide, envMapIntensity: 1.5 }), carpet: M(0x34486e, { roughness: 0.95, side: T.DoubleSide }), fabric: M(0x2c3f66, { roughness: 0.9 }), leather: M(0x8f98a6, { roughness: 0.75 }), white: M(COL.white, { roughness: 0.4, side: T.DoubleSide, envMapIntensity: 0.45 }), black: M(COL.black, { roughness: 0.42, metalness: 0.15, side: T.DoubleSide }), antiGlare: M(0x3b4146, { roughness: 0.85, side: T.DoubleSide }),
   glass: M(0x5a6a66, { roughness: 0.03, metalness: 0.3, transparent: true, opacity: 0.3, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.9 }),
   liner: M(0x8f959a, { roughness: 0.85, side: T.DoubleSide }), linerD: M(0x43484e, { roughness: 0.9, side: T.DoubleSide }),
   alu: M(0xc9ced4, { roughness: 0.34, metalness: 0.92 }), steel: M(0x9da6b0, { roughness: 0.28, metalness: 1 }), chrome: M(0xe3e7ea, { roughness: 0.1, metalness: 1 }), titan: M(0x8d8a86, { roughness: 0.42, metalness: 0.9 }),

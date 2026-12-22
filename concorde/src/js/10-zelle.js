@@ -32,14 +32,16 @@ function sideTex(sd) {
     const X0 = d => d / AC.len * W, Y0 = y => H - (y - 3.3) / 4 * H, k = W / 8192, m = W / AC.len, n = H / 4; g.fillStyle = hexOf(COL.white); g.fillRect(0, 0, W, H); weather(g, W, H, 60);
     const L = (a, b, c, d, al, w) => { g.strokeStyle = 'rgba(60,72,86,' + (al || 0.3) + ')'; g.lineWidth = (w || 1.6) * k; g.beginPath(); g.moveTo(X0(a), Y0(b)); g.lineTo(X0(c), Y0(d)); g.stroke(); };
     [2.95, 9.1, 11.0, 13.9, 17.3, 20.6, 24.0, 28.6, 32.0, 35.4, 38.8, 42.2, 45.4, 48.4, 51.2, 54.2, 57.2].forEach(d => L(d, 3.3, d, 7.3)); [5.35, 6.75].forEach(y => L(8, y, 57, y, 0.16));
-    g.fillStyle = 'rgba(36,86,214,.95)'; g.fillRect(X0(8.2), Y0(4.62), X0(47.5) - X0(8.2), 0.045 * n);                        // feine Linie
+    /* Bemalung: zwei Bänder, vorn als feine Linie unter den Fenstern, hinter dem Flügel breit nach oben zum Heck */
+    { const band = (lo, hi, col) => { g.fillStyle = col; g.beginPath(); const ds = span(7.6, 61.66, 160); ds.forEach((d, i) => i ? g.lineTo(X0(d), Y0(hi(d))) : g.moveTo(X0(d), Y0(hi(d)))); ds.reverse().forEach(d => g.lineTo(X0(d), Y0(lo(d)))); g.fill(); }, rise = d => 4.60 + 2.35 * Math.pow(sstep(38, 62, d), 1.25), wd = d => 0.02 + 0.10 * sstep(7.6, 24, d) + 1.25 * sstep(40, 57, d);
+      band(d => rise(d) - wd(d), rise, '#14265e'); band(d => rise(d) + 0.05, d => rise(d) + 0.05 + 0.02 + 0.04 * sstep(7.6, 24, d) + 0.34 * sstep(40, 57, d), '#2f7df0'); band(d => rise(d) + 0.12 + 0.04 * sstep(7.6, 24, d) + 0.34 * sstep(40, 57, d), d => rise(d) + 0.13 + 0.05 * sstep(7.6, 24, d) + 0.44 * sstep(40, 57, d), '#58c7f3'); }
     DOORS.filter(q => q[4] === sd).forEach(q => { g.strokeStyle = 'rgba(38,48,62,.85)'; g.lineWidth = 3 * k; const r = 0.12 * n; g.beginPath(); g.moveTo(X0(q[0]) + r, Y0(q[3])); g.lineTo(X0(q[1]) - r, Y0(q[3])); g.lineTo(X0(q[1]), Y0(q[3]) + r); g.lineTo(X0(q[1]), Y0(q[2]) - r); g.lineTo(X0(q[1]) - r, Y0(q[2])); g.lineTo(X0(q[0]) + r, Y0(q[2])); g.lineTo(X0(q[0]), Y0(q[2]) - r); g.lineTo(X0(q[0]), Y0(q[3]) + r); g.closePath(); g.stroke(); });
     /* Schriftzug vorn: rechts gespiegelt gemalt, weil die Seite von der anderen Richtung gesehen wird */
     const txt = (t, d, y, h, col, w, al) => { g.save(); g.translate(X0(d), Y0(y)); g.scale((sd > 0 ? -1 : 1) * m / n, 1); g.fillStyle = col; g.font = w + ' ' + Math.round(h * n * 1.38) + 'px Inter,"Helvetica Neue",Arial,sans-serif'; g.textAlign = al || 'left'; g.textBaseline = 'alphabetic'; g.fillText(t, 0, 0); const q = g.measureText(t).width * m / n / m; g.restore(); return q; };
-    if (sd < 0) { const q = txt('ATPL', 14.4, 6.30, 0.42, '#14213d', '800'); txt('Ready', 14.4 + q, 6.30, 0.42, '#2f6df0', '800'); txt('CONCORDE', 9.1, 5.0, 0.16, '#14213d', '700'); } else { const q = txt('ATPL', 21.2, 6.30, 0.42, '#14213d', '800'); txt('Ready', 21.2 - q, 6.30, 0.42, '#2f6df0', '800'); txt('CONCORDE', 11.0, 5.0, 0.16, '#14213d', '700'); }
+    if (sd < 0) { const q = txt('ATPL', 14.4, 6.29, 0.50, '#14213d', '800'); txt('Ready', 14.4 + q, 6.29, 0.50, '#2f6df0', '800'); txt('CONCORDE', 8.9, 4.88, 0.24, '#14213d', '700'); } else { const q = txt('ATPL', 21.2, 6.29, 0.50, '#14213d', '800'); txt('Ready', 21.2 - q, 6.29, 0.50, '#2f6df0', '800'); txt('CONCORDE', 11.5, 4.88, 0.24, '#14213d', '700'); }
   });
 }
-const texMat = (t, r, side) => { const m = new T.MeshStandardMaterial({ map: t, roughness: r || 0.36, metalness: 0.02, envMapIntensity: 0.6, side: side == null ? T.DoubleSide : side }); SKINS.push(m); return m; };
+const texMat = (t, r, side) => { const m = new T.MeshStandardMaterial({ map: t, roughness: r || 0.36, metalness: 0.02, envMapIntensity: 0.42, side: side == null ? T.DoubleSide : side }); SKINS.push(m); return m; };
 MAT.sideL = texMat(sideTex(-1)); MAT.sideR = texMat(sideTex(1));
 const DECALS = [];
 
@@ -59,7 +61,7 @@ const wingY = (z, d, side) => { const c = wingC(z, d); return WG.y(z, c) + (side
 const wingP = (s, z, d, side) => V(X(d), wingY(z, d, side), s * z);
 function planTex(top) {
   return canvasTex(TOUCH ? 2048 : 4096, TOUCH ? 1024 : 2048, (g, W, H) => {
-    const x = d => (d - 11) / 37.2 * W, y = z => H - z / 13 * H, k = W / 4096, line = (l, a, w) => { g.strokeStyle = 'rgba(56,68,82,' + (a || 0.32) + ')'; g.lineWidth = (w || 2) * k; g.beginPath(); l.forEach((p, i) => i ? g.lineTo(x(p[0]), y(p[1])) : g.moveTo(x(p[0]), y(p[1]))); g.stroke(); };
+    const x = d => (d - 11) / 37.2 * W, y = z => H - z / 13 * H, k = W / 4096, line = (l, a, w) => { g.strokeStyle = 'rgba(44,56,72,' + Math.min(1, 1.5 * (a || 0.32)) + ')'; g.lineWidth = (w || 2) * k; g.beginPath(); l.forEach((p, i) => i ? g.lineTo(x(p[0]), y(p[1])) : g.moveTo(x(p[0]), y(p[1]))); g.stroke(); };
     g.fillStyle = hexOf(top ? COL.g1 : COL.g2); g.fillRect(0, 0, W, H); weather(g, W, H, 160);
     /* Vorderkante aus blankem Metall: abnehmbare Stücke */
     const zs = span(1.2, 12.78, 90), off = z => WG.le(z) + lerp(1.9, 0.75, clamp((z - 1.3) / 8, 0, 1)); g.fillStyle = 'rgba(176,184,192,.75)'; g.beginPath(); zs.forEach((z, i) => i ? g.lineTo(x(WG.le(z) - 0.3), y(z)) : g.moveTo(x(WG.le(z) - 0.3), y(z))); zs.slice().reverse().forEach(z => g.lineTo(x(Math.min(off(z), HD)), y(z))); g.fill(); line(zs.map(z => [Math.min(off(z), HD), z]), 0.6, 2.6); for (let z = 1.9; z < 12.5; z += 0.62) line([[WG.le(z), z], [off(z), z - 0.12]], 0.5);
@@ -82,10 +84,14 @@ const NOSEG = new T.Group(), NOSEI = new T.Group(), VISG = new T.Group(), VISI =
 const FIN = { y0: 6.55, y1: 11.99, le: y => tab([[6.5, 42.4], [6.8, 43.36], [7.51, 46.0], [8.29, 48.07], [8.93, 49.45], [9.28, 49.95], [12, 52.94]], y), te: y => lerp(57.28, 56.03, (y - 6.55) / 5.44), h: y => lerp(54.97, 54.67, (y - 6.6) / 5.4), t: y => lerp(0.42, 0.18, (y - 6.55) / 5.44) };
 const finT = (y, d) => { const a = Math.max(FIN.le(y), 46.5 - (y - 6.5) * 0), b = FIN.te(y), c = clamp((d - FIN.le(y)) / (b - FIN.le(y)), 0, 1); return airfoil(c) * FIN.t(y) * (y < 8.4 ? sstep(-0.05, 0.6, c) : 1) + 0.004; };
 function finSeg(ys, da, db) { const N = 20; return loft(ys.map(y => { const r = [], f = k => lerp(da(y), db(y), 0.5 - 0.5 * Math.cos(PI * k / N)); for (let k = 0; k <= N; k++) r.push(V(X(f(k)), y, finT(y, f(k)))); for (let k = N; k >= 0; k--) r.push(V(X(f(k)), y, -finT(y, f(k)))); return r; }), { solid: true, capA: 0, capB: 0, uvf: p => [(NX - p.x - 42) / 15.4, (p.y - 6.5) / 5.55], mats: () => 0 }); }
-MAT.finM = texMat(canvasTex(1024, 512, (g, W, H) => {
-  const x = d => (d - 42) / 15.4 * W, y = v => H - (v - 6.5) / 5.55 * H; g.fillStyle = hexOf(COL.white); g.fillRect(0, 0, W, H); const gr = g.createLinearGradient(0, H, 0, 0); gr.addColorStop(0, '#2f6df0'); gr.addColorStop(1, '#14318f'); g.fillStyle = gr; g.beginPath(); g.moveTo(x(47.2), y(6.5)); g.quadraticCurveTo(x(51.5), y(8.0), x(54.6), y(12.1)); g.lineTo(x(58), y(12.1)); g.lineTo(x(58), y(6.5)); g.fill(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 5; g.beginPath(); g.moveTo(x(46.6), y(6.5)); g.quadraticCurveTo(x(50.9), y(8.0), x(54.0), y(12.1)); g.stroke();
-  g.strokeStyle = 'rgba(20,30,50,.35)'; g.lineWidth = 1.6; [7.6, 8.9, 10.8].forEach(v => { g.beginPath(); g.moveTo(x(46), y(v)); g.lineTo(x(57.2), y(v)); g.stroke(); });
+/* Flosse: dunkelblau, darüber laufen die Bänder vom Heck zur Spitze */
+MAT.finM = texMat(canvasTex(TOUCH ? 1024 : 2048, TOUCH ? 512 : 1024, (g, W, H) => {
+  const x = d => (d - 42) / 15.4 * W, y = v => H - (v - 6.5) / 5.55 * H, k = W / 1024, sw = (a, b, c, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(x(a), y(6.4)); g.bezierCurveTo(x(a + 4), y(6.9), x(b - 2.2), y(8.2), x(b), y(12.2)); g.lineTo(x(b + c), y(12.2)); g.bezierCurveTo(x(b + c - 1.6), y(8.0), x(a + 5 + c), y(6.8), x(a + 2 * c), y(6.4)); g.fill(); };
+  g.fillStyle = hexOf(COL.white); g.fillRect(0, 0, W, H); const gr = g.createLinearGradient(0, H, W * 0.3, 0); gr.addColorStop(0, '#1b3f9c'); gr.addColorStop(1, '#0f1d4e'); g.fillStyle = gr; g.beginPath(); g.moveTo(x(44.6), y(6.4)); g.bezierCurveTo(x(48.6), y(6.9), x(50.4), y(8.0), x(52.7), y(12.2)); g.lineTo(x(58), y(12.2)); g.lineTo(x(58), y(6.4)); g.fill();
+  sw(46.6, 54.2, 0.95, '#2f7df0'); sw(49.4, 55.55, 0.34, '#58c7f3');
+  g.strokeStyle = 'rgba(10,18,40,.4)'; g.lineWidth = 1.6 * k; [7.6, 8.9, 10.8].forEach(v => { g.beginPath(); g.moveTo(x(46), y(v)); g.lineTo(x(57.2), y(v)); g.stroke(); });
 }));
+
 (function () {
   const N = 72, split = j => j < N / 2 ? 1 : 0, sides = [MAT.sideL, MAT.sideR], ANG = (a0, a1, n) => span(a0, a1, n);
   const tube = (rows, o) => loft(rows, Object.assign({ uvf: sideUV }, o)), full = d => { const r = []; for (let j = 0; j < N; j++) r.push(skinP(d, j / N * TAU)); return r; };
