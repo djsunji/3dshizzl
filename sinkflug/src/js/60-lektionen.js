@@ -18,7 +18,7 @@ const LESSONS = [
   { t: 'What 3 degrees means', s: 'About 300 feet per mile',
     set: { mode: 'geo', ang: 3, gs: 420, tri: true, view: 'side', from: 116 }, labels: ['Height to lose', 'Distance', 'Path'],
     b: `<p>A line of <b>3°</b> looks flat, but it loses <b>${Math.round(FTNM3)} ft</b> in every nautical mile. For mental arithmetic: <b>300 ft per NM</b>. That is a gradient of <b>5.2 %</b>.</p>
-<ul><li>1 in 60 rule: 1° is about 100 ft per NM. So 2° gives 200, 4° gives 400.</li><li>Now: <b><span data-v="ang"></span></b>, distance <b><span data-v="dist"></span></b> for 32,000 ft.</li><li>The picture draws heights <b>4 times</b> too high. Without this you would hardly see the slope.</li></ul>`,
+<ul><li>1 in 60 rule: 1° is about 100 ft per NM. So 2° gives 200, 4° gives 400.</li><li>Now: <b><span data-v="ang"></span></b>, distance <b><span data-v="dist"></span></b> for 32,000 ft.</li><li>The picture draws heights <b>2.2 times</b> too high. Without this you would hardly see the slope.</li></ul>`,
     acts: [['ang:2', '2°'], ['ang:3', '3°'], ['ang:4', '4°'], ['ang:5', '5°'], ['view:side', 'Side'], ['view:over', 'Overview']],
     x: 'Per cent is not degrees: 3° = 5.2 %. ft per NM ÷ 60.8 = gradient in per cent.',
     q: { q: 'How much height does a 3° path lose in 7 NM (rule of thumb)?', a: ['2,100 ft', '700 ft', '3,500 ft', '4,200 ft'], c: 0, why: '7 × 300 ft = 2,100 ft.' } },

@@ -8,7 +8,7 @@ const WOLK = (() => {
   function build() {
     built = true; const F = [0, 1, 2, 3].map(form).map(L => makeVolumenWolke(T, L, { renderer, uniforms: U, steps: COARSE ? 36 : 60, res: 48, density: 0.9, noise: 0.075 })); if (F.some(f => !f)) return;
     // [x, z, Höhe in ft, Grösse]: über dem Gotthard, am Südrand und vor Zürich, neben der Strecke
-    [[38, 6, 9500, 1], [62, -18, 9000, 1.2], [70, 24, 9000, 1.1], [-38, 14, 9500, 1.1], [-62, -10, 9000, 1.2], [-70, 30, 9000, 1], [52, -58, 4200, 0.8], [-44, -62, 4200, 0.8], [40, -92, 4200, 0.8], [-50, 62, 5200, 0.9], [66, 66, 5200, 1]].forEach(([x, z, h, s], i) => { const m = F[i % 4].mesh.clone(); m.onBeforeRender = innen(m); m.renderOrder = 3; m.position.x += x; m.position.z += z; m.position.y += Y(h); m.scale.x *= s; m.scale.z *= s; m.scale.y *= 0.8; G.add(m); });
+    [[38, 6, 9500, 1], [62, -18, 9000, 1.2], [70, 24, 9000, 1.1], [-38, 14, 9500, 1.1], [-62, -10, 9000, 1.2], [-70, 30, 9000, 1], [52, -58, 4200, 0.8], [-44, -62, 4200, 0.8], [40, -92, 4200, 0.8], [-50, 62, 5200, 0.9], [66, 66, 5200, 1]].forEach(([x, z, h, s], i) => { const m = F[i % 4].mesh.clone(); m.onBeforeRender = innen(m); m.renderOrder = 3; m.position.x += x; m.position.z += z; m.position.y += Y(h); m.scale.x *= s; m.scale.z *= s; m.scale.y *= 0.45; G.add(m); });
   }
   return { step() { G.visible = S.cloud; if (S.cloud && !built) build(); } };
 })();

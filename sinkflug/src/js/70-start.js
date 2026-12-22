@@ -70,10 +70,10 @@ function camPose(id) {
   const a = S.ac, u = V(0, 1, 0), ph = phone(), dE = S.mode === 'geo' || S.mode === 'vs' ? Math.max(0, FL.o.at - 14) : 0, d1 = Math.min(FL.d0, RT[FL.o.rt].L - 2), top = FL.pr.top;
   if (id === 'chase') { const d = dirT(a.hdg), r = dirT(a.hdg + 90), t = acP(), b = 8.5; return { t: t.clone().addScaledVector(d, b * 0.8).addScaledVector(u, -b * 0.18).addScaledVector(r, -b * 0.02), p: t.clone().addScaledVector(d, -b).addScaledVector(r, b * 0.34).addScaledVector(u, b * 0.3) }; }
   if (id === 'top') { const c = pt(48, 0); c.y = 0; c.x += ph ? 4 : 22; c.z += 4; const D = 178 * Math.max(1, 0.95 / camera.aspect); return { t: c, p: c.clone().add(V(0, D, 0.5)) }; }
-  if (id === 'final') return shift(span(16.5, -1.5, 5500, 1400, [0.93, 0.2, 0.36], ph ? 1.2 : 1.3, 2.6), 0, ph ? 6 : 10);
-  if (id === 'mid') return shift(span(68, -2, 24000, 1400, [0.9, 0.22, 0.35], ph ? 1.12 : 1.22, 1.9), 0, ph ? 10 : 24);
-  if (id === 'over') return shift(span(d1, dE, top, 1400, [0.72, 0.66, 0.68], ph ? 1.4 : 1.55, 2.2), ph ? 0 : 10, ph ? 8 : 0);
-  return shift(span(d1, dE, top, 1400, [0.93, 0.36, 0.2], ph ? 1.1 : 1.2, 2), ph ? 0 : 6, ph ? 4 : -20);
+  if (id === 'final') return shift(span(16.5, -1.5, 5500, 1400, [0.95, 0.11, -0.1], ph ? 1.2 : 1.24, 2.6), 0, ph ? 4 : 0);
+  if (id === 'mid') return shift(span(68, -2, 24000, 1400, [0.95, 0.12, -0.12], ph ? 1.16 : 1.2, 1.9), 0, ph ? 0 : -20);
+  if (id === 'over') return shift(span(d1, dE, top, 1400, [0.76, 0.5, 0.62], ph ? 1.4 : 1.5, 2.2), ph ? 0 : -14, ph ? -8 : -50);
+  return shift(span(d1, dE, top, 1400, [0.95, 0.16, -0.18], ph ? 1.14 : 1.16, 2), ph ? 0 : 4, ph ? -4 : -40);
 }
 let tw = null, lastAnchor = null, lastH = 0;
 function showBtn(id) { const s = $('#camSeg'), b = s.querySelector(`[data-v="${id}"]`); if (b && s.scrollWidth > s.clientWidth) s.scrollLeft = b.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; }

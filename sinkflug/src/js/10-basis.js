@@ -3,7 +3,7 @@
 const T = THREE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const stage = $('#stage'), cv = $('#cv');
 function fail(msg) { const e = $('#err'); if (msg) e.textContent = msg; e.style.display = 'flex'; $('#load').classList.add('done'); }
-const DEG = Math.PI / 180, TAU = Math.PI * 2, EX = 4;
+const DEG = Math.PI / 180, TAU = Math.PI * 2, EX = 2.2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, u) => a + (b - a) * u;
 const fmt = n => Math.round(n).toLocaleString('en-US'), f10 = n => fmt(Math.round(n / 10) * 10), f50 = n => fmt(Math.round(n / 50) * 50), f100 = n => fmt(Math.round(n / 100) * 100);
