@@ -1065,7 +1065,7 @@ const SEQ = {
     [1.8, e => { e.pump = true; e.mix = 1; e.thr = 0.12; e.gov = false; }, 'st2'],
     [2.2, e => { e.mix = 0; e.pump = false; }, null],
     [0.8, e => { e.key = 'START'; e.starter = true; e.crankT = 0; }, 'st3'],
-    ['run', e => { e.starter = false; e.key = 'BOTH'; e.mix = 1; e.alt = true; e.gov = true; e.govI = 0; e.nset = 1400 / H3.rpmE; }, 'st4', 9]
+    ['run', e => { e.starter = false; e.key = 'BOTH'; e.mix = 1; e.alt = true; e.gov = true; e.govI = 0.1; e.nset = 1400 / H3.rpmE; }, 'st4', 9]
   ],
   engage: [
     [0, e => { e.coll = 0; e.gov = true; e.nset = IDLE; e.hover = null; }, 'en1'],
@@ -1134,9 +1134,10 @@ function stepSim(E, dt) {
   if (E.pump && bus && E.valve && E.mix > 0.5 && !E.running) E.prime = Math.min(1, E.prime + dt * 0.5);
   const nMag = (E.key === 'BOTH' || E.key === 'START') ? 2 : (E.key === 'L' || E.key === 'R') ? 1 : 0, fIgn = nMag === 2 ? 1 : E.key === 'L' ? 0.955 : E.key === 'R' ? 0.96 : 0;
   /* Drehgriff: der Regler der Simulation hält die Drehzahl nset */
-  E.nramp = E.nset < E.ne ? E.nset : Math.min(E.nset, Math.max(E.nramp || 0, E.ne) + 0.09 * dt, E.ne + 0.06);               // Drehzahl langsam erhöhen
-  const err = (E.locked ? E.nramp : E.nset) - E.ne;
-  if (E.gov && E.running && !E.auto) { const k = E.clutch > 0.05 ? 1 : 0.3; E.govI = clamp((E.govI || 0.1) + err * 1.6 * k * k * (E.locked && E.coll < 0.1 && E.nset - E.ne > 0.04 ? 0.12 : 1) * dt, 0, 1); E.thr = clamp(E.govI + err * 2.2 * k, 0, 1); }     // ohne Rotor feinfühliger, sonst überdreht der Motor else E.govI = E.thr;
+  if (E.nset !== E.nlast) { E.nlast = E.nset; E.ramp = E.nset > E.ne + 0.1; E.nramp = E.ne; }                     // höhere Drehzahl verlangt: langsam hochfahren
+  if (E.ramp) { E.nramp = Math.min(E.nset, E.nramp + 0.09 * dt, E.ne + 0.06); if (E.ne > E.nset - 0.02 || E.coll > 0.1) E.ramp = false; }
+  const err = (E.locked && E.ramp ? E.nramp : E.nset) - E.ne, ff = E.locked ? 0.55 * E.coll : 0;                    // ff: der Hebel öffnet die Drosselklappe mit
+  if (E.gov && E.running && !E.auto) { const k = E.clutch > 0.05 ? 1 : 0.3; E.govI = clamp((E.govI == null ? 0.1 : E.govI) + err * 1.6 * k * k * (E.locked && E.ramp ? 0.12 : 1) * dt, -0.2, 1); E.thr = clamp(E.govI + ff + err * 3 * k, 0, 1); } else E.govI = E.thr;
   E.air += (AIR0 + (1 - AIR0) * Math.pow(E.thr, 1.2) - E.air) * Math.min(1, dt / 0.2);
   let phi = E.mix < 0.06 ? 0 : PHI_RICH * Math.pow(E.mix, 0.6);
   if (!press || phi <= 0) { E.cut += dt; phi = E.cut > 0.4 ? 0 : E.phi; } else E.cut = 0;
@@ -3307,7 +3308,7 @@ function setExplode(e, smooth) {
 /* ---------- Einstellungen einer Lektion oder Schnellwahl ---------- */
 function setRun(s) {
   if (s.run == null) return;
-  const keep = { th: E.th, noteN: E.noteN + 1 }; Object.assign(E, newState(), keep, { govI: 0, oilT: 15 }); S.autoHold = false; S.slow = false;
+  const keep = { th: E.th, noteN: E.noteN + 1 }; Object.assign(E, newState(), keep, { govI: 0.1, oilT: 15 }); S.autoHold = false; S.slow = false;
   if (s.run === 'idle') warm(E, IDLE, false);
   if (s.run === 'full') { warm(E, 1, true); if (s.hover) Object.assign(E, { h: s.hover, hover: s.hover, tw: 1, coll: HOVC / (1 + groundGain(s.hover)), roll: -2, thr: 0.66, govI: 0.66, air: 0.63 }); else E.coll = s.coll || 0; }
   if (s.cyc) { E.cx = s.cyc[0]; E.cy = s.cyc[1]; }
@@ -3390,8 +3391,8 @@ function select(p, fromList) {
 const LES_IDX = [];     // Lektion k (ohne Kapitel) → Index in LESSONS
 let LES = null;
 function buildLessons() {
-  // Lektionen «Schritt für Schritt» im gemeinsamen Rahmen (Dejan, 13.12.2026). Knöpfe hier [Name, Befehl], im Rahmen [Befehl, Name].
-  const items = LESSONS.map((L, i) => { if (L.g) return L; LES_IDX.push(i); return Object.assign({}, L, { acts: (L.acts || []).map(a => [a[1], a[0]]) }); });
+  // Lektionen «Schritt für Schritt» im gemeinsamen Rahmen (Dejan, 13.12.2026). Knöpfe: [Befehl, Name], wie im Rahmen.
+  const items = LESSONS.map((L, i) => { if (L.g) return L; LES_IDX.push(i); return L; });
   LES = Rahmen.lessons({ el: '#lessons', items, key: 'schweizer-300c', open: k => lesson(LES_IDX[k]), act });
 }
 function markLesson() { lastNote = -1; }
