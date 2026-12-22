@@ -1325,26 +1325,28 @@ controls.minDistance = 0.1; controls.maxDistance = 45; controls.zoomSpeed = 0.9;
 const WHEEL = { nx: 0.635, ny: -1.03, nr: 0.18, mx: -1.763, my: -0.995, mr: 0.215, mz: 1.597 };          // Bugrad und Haupträder: Achse und Reifenradius, halbe Spur (Spur 3.19 m, Radstand 2.40 m)
 const STANCE = 0, GROUND = -1.21;
 
-/* Umgebung für Metallreflexe: Halle mit Lichtbändern. Nach einem verlorenen Grafikkontext (Handy im Hintergrund) wird sie neu erzeugt. */
+/* Umgebung für Lack- und Metallreflexe: der Himmel über dem Flugplatz. Blau oben, heller Dunst am Horizont, grauer Boden, die Sonne als heller Fleck
+   und ein paar helle Wolkenfelder, damit Lack, Scheiben und der polierte Spinner etwas zum Spiegeln haben.
+   Nach einem verlorenen Grafikkontext (Handy im Hintergrund) wird sie neu erzeugt. */
 function makeEnv() {
   const es = new T.Scene();
-  const sky = new T.Mesh(new T.SphereGeometry(40, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide, vertexColors: true }));
-  const p = sky.geometry.attributes.position, col = new Float32Array(p.count * 3);
+  const sky = new T.Mesh(new T.SphereGeometry(40, 48, 24), new T.MeshBasicMaterial({ side: T.BackSide, vertexColors: true }));
+  const p = sky.geometry.attributes.position, col = new Float32Array(p.count * 3), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const top = [0.20, 0.36, 0.78], mid = [0.42, 0.62, 1.0], hor = [1.05, 1.10, 1.16], gnd = [0.30, 0.31, 0.31], low = [0.16, 0.17, 0.17];
   for (let i = 0; i < p.count; i++) {
-    const h = p.getY(i) / 40, k = Math.max(0, h);
-    col[i * 3] = 0.06 + 0.24 * k; col[i * 3 + 1] = 0.08 + 0.29 * k; col[i * 3 + 2] = 0.11 + 0.36 * k;
-    if (h < 0) { col[i * 3] = 0.06 - 0.02 * h; col[i * 3 + 1] = 0.07 - 0.02 * h; col[i * 3 + 2] = 0.08 - 0.02 * h; }
+    const h = p.getY(i) / 40, t = Math.max(0, Math.min(1, h));
+    const c = h >= 0.25 ? mix(mid, top, (t - 0.25) / 0.75) : h >= 0 ? mix(hor, mid, Math.pow(t / 0.25, 0.7)) : h > -0.06 ? mix(hor, gnd, -h / 0.06) : mix(gnd, low, Math.min(1, (-h - 0.06) / 0.6));
+    col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2];
   }
   sky.geometry.setAttribute('color', new T.BufferAttribute(col, 3)); es.add(sky);
   const pane = (x, y, z, w, h, i, tint) => {
     const t = tint || [1, 1, 1], m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(i * t[0], i * t[1], i * t[2]), side: T.DoubleSide }));
     m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m);
   };
-  pane(0, 24, 0, 34, 10, 7); pane(-12, 22, 12, 6, 18, 5); pane(13, 22, -11, 6, 18, 5);
-  pane(-24, 6, 9, 10, 13, 2.4, [1, .96, .9]); pane(24, 7, -7, 10, 15, 2.0, [.85, .93, 1]);
-  pane(0, 5, 28, 20, 8, 2.2); pane(0, 4, -28, 20, 8, 1.5, [.8, .9, 1]); pane(0, -16, 0, 44, 44, .4);
+  pane(18, 27, 15, 7, 7, 16, [1, .96, .88]);                                       // Sonne, in der Richtung des Sonnenlichts
+  pane(-20, 14, 16, 16, 5, 2.2); pane(22, 12, -18, 18, 5, 2.0); pane(-6, 16, -28, 20, 5, 1.8); pane(4, 30, -6, 12, 8, 1.5);          // Wolkenfelder
   const pm = new T.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(es, 0.035).texture;
+  scene.environment = pm.fromScene(es, 0.03).texture;
   pm.dispose();
 }
 makeEnv();
@@ -1362,12 +1364,14 @@ const toWorld = v => v.applyMatrix4(root.matrix);                // Punkt aus de
 /* Farben sind als sRGB gemeint; three.js r128 rechnet intern linear, deshalb hier umrechnen */
 const lin = c => new T.Color(c).convertSRGBToLinear();
 function M(c, o) { return new T.MeshStandardMaterial(Object.assign({ color: lin(c), roughness: 0.6, metalness: 0 }, o || {})); }
+const PAINT_W = 0xe9ecef;          // Weiss der Lackierung: etwas unter Reinweiss, damit Nieten und Stösse in der Sonne nicht ausbrennen
 const SYS = { fuel: '#3b8cf0', oil: '#d99a2b', air: '#63c8f2', exh: '#e0603a', heat: '#f39a52', elec: '#f4c838', ign: '#ff8f1f', vac: '#b98ae6', pitot: '#3fcf9a', stat: '#35b9c8', hyd: '#e8558c', ctl: '#e9eef3', prop: '#5b8dff' };
-const paint = c => M(c, { roughness: 0.3, metalness: 0.06, side: T.DoubleSide, envMapIntensity: 0.9 });
+/* Flugzeuglack: Farbschicht mit Klarlack darüber, deshalb der weiche Glanz und die scharfen Lichter */
+const paint = c => new T.MeshPhysicalMaterial({ color: lin(c), roughness: 0.42, metalness: 0, clearcoat: 0.7, clearcoatRoughness: 0.14, side: T.DoubleSide, envMapIntensity: 0.75 });
 const MAT = {
-  white: paint(0xf1f3f5), blue: paint(0x1d5fd1), sky: paint(0x3ea2ff),
-  cwhite: paint(0xf1f3f5), cblue: paint(0x1d5fd1), csky: paint(0x3ea2ff),
-  surf: paint(0xf1f3f5), surfBlue: paint(0x1d5fd1),                                  // Ruder und Klappen: bleiben sichtbar, wenn die Haut durchsichtig wird          // Motorhaube, eigene Kopien für «See-through»
+  white: paint(PAINT_W), blue: paint(0x1d5fd1), sky: paint(0x3ea2ff),
+  cwhite: paint(PAINT_W), cblue: paint(0x1d5fd1), csky: paint(0x3ea2ff),
+  surf: paint(PAINT_W), surfBlue: paint(0x1d5fd1),                                  // Ruder und Klappen: bleiben sichtbar, wenn die Haut durchsichtig wird          // Motorhaube, eigene Kopien für «See-through»
   glass: M(0xa9cbe0, { roughness: 0.04, metalness: 0.2, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.8 }),
   alu: M(0xc9ced4, { roughness: 0.34, metalness: 0.92 }),
   steel: M(0x9da6b0, { roughness: 0.28, metalness: 1 }),
@@ -1976,6 +1980,68 @@ function wingRing(z, a, b, k, low) {
   return r;
 }
 
+/* ---------- Oberfläche von Flügel und Leitwerk: Blechstösse, Nietreihen, Tankdeckel, Wartungsdeckel, Trittfläche, Kennzeichen ---------- */
+/* Die Zeichnung liegt abgewickelt auf dem Flügel: quer die Spannweite, hoch die Flügeltiefe. Obere Bildhälfte = Oberseite (Hinterkante am oberen Rand),
+   Mitte = Flügelnase, untere Hälfte = Unterseite. So läuft das Bild ohne Sprung um die Nase. Ein zweites Bild (Höhenbild) gibt Nieten, Stössen und den
+   Sicken der Ruder und Klappen etwas Relief. Das Kennzeichen ist erfunden; es steht wie vorgeschrieben unter dem linken Flügel und an beiden Rumpfseiten. */
+const REG = 'HB-PRY';
+const WTX = { span: 5.5, w: 2048, h: 1024 };
+function wingUV(p) {
+  const s = wingSec(p.z), xc = clamp((s.x - p.x) / s.c, 0, 1), up = p.y > (wingPt(p.z, xc, true).y + wingPt(p.z, xc, false).y) / 2;
+  return [Math.abs(p.z) / WTX.span, up ? 0.5 + 0.5 * xc : 0.5 - 0.5 * xc];
+}
+const INK = { seam: 'rgba(40,52,68,.45)', rivet: 'rgba(52,64,80,.40)', screw: 'rgba(45,55,70,.6)', bead: 'rgba(40,52,68,.13)' }, RELIEF = { seam: '#4c4c4c', rivet: '#b4b4b4', screw: '#a8a8a8', bead: '#c4c4c4' };
+/* Punktreihe von (x0, y0) nach (x1, y1) im Abstand step, Punktgrösse d */
+function dotRow(g, x0, y0, x1, y1, step, d) { const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / step)); for (let i = 0; i <= n; i++) g.fillRect(lerp(x0, x1, i / n) - d / 2, lerp(y0, y1, i / n) - d / 2, d, d); }
+function drawWing(g, W, H, side, bump) {
+  const C = bump ? RELIEF : INK, X = z => z / WTX.span * W, YT = xc => (0.5 - 0.5 * xc) * H, YB = xc => (0.5 + 0.5 * xc) * H;
+  const ribs = [0.62, 0.92, 1.40, 1.80, 2.25, 2.70, 3.10, 3.50, 3.90, 4.30, 4.65, 4.95, 5.12], rows = [0.12, 0.21, 0.30, 0.325, 0.43, 0.56, 0.68, 0.775];
+  g.fillStyle = bump ? '#808080' : '#e9ecef'; g.fillRect(0, 0, W, H);
+  /* jedes Hautfeld eine Spur anders getönt, wie gespanntes Blech im Licht */
+  if (!bump) [YT, YB].forEach(Y => { for (let i = 0; i < ribs.length - 1; i++) for (let k = 0; k < rows.length - 1; k += 2) { g.fillStyle = 'rgba(30,45,70,' + (erand() * 0.018).toFixed(3) + ')'; g.fillRect(X(ribs[i]), Math.min(Y(rows[k]), Y(rows[k + 2] || 0.8)), X(ribs[i + 1]) - X(ribs[i]), Math.abs(Y(rows[k + 2] || 0.8) - Y(rows[k]))); } });
+  /* Sicken der Klappen und Querruder: Rippen in Flugrichtung, typisch für die PA-28 */
+  [[WING.flap[0] + 0.03, WING.flap[1] - 0.03], [WING.ail[0] + 0.03, WING.ail[1] - 0.03]].forEach(q => [YT, YB].forEach(Y => {
+    for (let z = q[0]; z <= q[1]; z += 0.088) (bump ? [[7, '#8e8e8e'], [4, '#a6a6a6'], [2, C.bead]] : [[2, C.bead]]).forEach(l => { g.strokeStyle = l[1]; g.lineWidth = l[0]; g.beginPath(); g.moveTo(X(z), Y(0.83)); g.lineTo(X(z), Y(0.975)); g.stroke(); });
+  }));
+  /* Stösse: Flügelknick, Randbogen, Holm, hinterer Holm */
+  g.strokeStyle = C.seam; g.lineWidth = 1.3;
+  const line = (x0, y0, x1, y1) => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+  [WING.brk, 5.12, 1.42].forEach(z => line(X(z), YT(0.8), X(z), YB(0.8))); [YT, YB].forEach(Y => { line(X(0.46), Y(0.312), X(5.12), Y(0.312)); line(X(0.46), Y(0.79), X(5.12), Y(0.79)); });
+  /* Nietreihen: Rippen quer, Holme und Stringer längs */
+  g.fillStyle = C.rivet;
+  ribs.forEach(z => { dotRow(g, X(z) - 3, YT(0.79), X(z) - 3, YB(0.79), 8, 1.6); if (z === WING.brk || z === 5.12) dotRow(g, X(z) + 3, YT(0.79), X(z) + 3, YB(0.79), 8, 1.6); });
+  [YT, YB].forEach(Y => rows.forEach(r => dotRow(g, X(0.5), Y(r), X(5.1), Y(r), 9, r === 0.30 || r === 0.325 || r === 0.775 ? 1.7 : 1.3)));
+  /* Tank: herausnehmbares Nasenstück, rundum verschraubt; Einfüllstutzen oben mit blauem Ring für AVGAS 100LL */
+  const tz = [1.95, 3.55], tx = 0.285;
+  if (!bump) { g.fillStyle = 'rgba(30,45,70,.03)'; g.fillRect(X(tz[0]), YT(tx), X(tz[1]) - X(tz[0]), YB(tx) - YT(tx)); }
+  g.strokeStyle = C.seam; g.lineWidth = 1.5; g.strokeRect(X(tz[0]), YT(tx), X(tz[1]) - X(tz[0]), YB(tx) - YT(tx));
+  g.fillStyle = C.screw; [[tz[0], tz[1], tx - 0.014], [tz[0], tz[1], -(tx - 0.014)]].forEach(q => dotRow(g, X(q[0]) + 6, q[2] > 0 ? YT(q[2]) : YB(-q[2]), X(q[1]) - 6, q[2] > 0 ? YT(q[2]) : YB(-q[2]), 15, 2.6));
+  tz.forEach((z, i) => dotRow(g, X(z) + (i ? -6 : 6), YT(tx - 0.02), X(z) + (i ? -6 : 6), YB(tx - 0.02), 15, 2.6));
+  const ell = (z, y, r, fill, stroke, lw) => { const c = wingSec(z).c; g.beginPath(); g.ellipse(X(z), y, r / WTX.span * W, r / c * H / 2, 0, 0, TAU); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1.3; g.stroke(); } };
+  if (!bump) { ell(3.25, YT(0.17), 0.068, '#2458b8'); ell(3.25, YT(0.17), 0.046, '#e9ecef', 'rgba(20,30,45,.5)', 1); } else ell(3.25, YT(0.17), 0.046, '#6a6a6a');
+  /* Wartungsdeckel unten: rund, sechs Schrauben */
+  [[2.25, 0.55], [3.15, 0.55], [4.05, 0.55], [4.72, 0.50], [4.2, 0.18], [1.1, 0.16]].forEach(q => {
+    ell(q[0], YB(q[1]), 0.065, bump ? '#8a8a8a' : 'rgba(30,45,70,.035)', C.seam, 1.3); const c = wingSec(q[0]).c; g.fillStyle = C.screw;
+    for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + 0.3; g.fillRect(X(q[0]) + Math.cos(a) * 0.052 / WTX.span * W - 1.2, YB(q[1]) + Math.sin(a) * 0.052 / c * H / 2 - 1.2, 2.4, 2.4); }
+  });
+  /* Trittfläche auf der rechten Flügelwurzel (die Tür ist rechts) */
+  if (side > 0) {
+    const x0 = X(0.44), x1 = X(1.0), y0 = YT(0.79), y1 = YT(0.20); g.fillStyle = bump ? '#8a8a8a' : '#191b1e'; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+    for (let i = 0; i < 5200; i++) { const v = bump ? 110 + erand() * 70 : 20 + erand() * 34; g.fillStyle = 'rgb(' + (v | 0) + ',' + (v | 0) + ',' + (v + (bump ? 0 : 3) | 0) + ')'; g.fillRect(x0 + erand() * (x1 - x0), y0 + erand() * (y1 - y0), 1.5, 1.5); }
+  }
+  if (bump) return;
+  /* «NO STEP» auf den Klappen, lesbar von hinten */
+  g.save(); g.translate(X(1.45), YT(0.905)); if (side > 0) g.scale(1, -1); else g.rotate(PI); g.font = '700 15px Inter, "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#c0282a'; g.fillText('NO STEP', 0, 0); g.restore();
+  /* Kennzeichen unter dem linken Flügel, 50 cm hoch, Oberkante zur Flügelnase. Jedes Zeichen einzeln, damit die Zuspitzung es nicht staucht. */
+  if (side < 0) REG.split('').forEach((ch, i) => { const z = 2.18 + i * 0.44, c = wingSec(z).c; g.save(); g.translate(X(z), YB(0.56)); g.scale(1, WING.c0 / c); g.font = '800 168px Inter, "Segoe UI", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#14213d'; g.fillText(ch, 0, 8); g.restore(); });
+}
+const bumpTex = (w, h, draw) => { const t = canvasTex(w, h, draw); t.encoding = T.LinearEncoding; return t; };
+/* Lack mit Zeichnung und Relief; ghost = wird mit der Aussenhaut durchsichtig */
+function skinMat(map, bump, ghost) { const m = paint(0xffffff); m.map = map; m.bumpMap = bump; m.bumpScale = 0.0035; if (ghost) SKINS.push(m); return m; }
+const WBUMP = bumpTex(WTX.w / 2, WTX.h / 2, g => { g.scale(0.5, 0.5); drawWing(g, WTX.w, WTX.h, 1, true); }), WBUMPL = bumpTex(WTX.w / 2, WTX.h / 2, g => { g.scale(0.5, 0.5); drawWing(g, WTX.w, WTX.h, -1, true); });
+const WSKIN = {}, WSURF = {};
+[1, -1].forEach(s => { const t = canvasTex(WTX.w, WTX.h, (g, W, H) => drawWing(g, W, H, s, false)); t.anisotropy = 8; WSKIN[s] = skinMat(t, s > 0 ? WBUMP : WBUMPL, true); WSURF[s] = skinMat(t, s > 0 ? WBUMP : WBUMPL, false); });
+
 /* ---------- Rumpfquerschnitt ---------- */
 /* Stützstellen: x, Kiel, grösste halbe Breite und ihre Höhe (Kimm), halbe Breite und Höhe der Brüstung, halbe Breite und Höhe der Dachkante, First,
    Rundung unten, Rundung oben (2 = Ellipse, grösser = kantiger). Dazwischen wird gerade interpoliert. */
@@ -2039,7 +2105,7 @@ const GLASS = [
   [[[-1.772, 0.042], [-1.795, 0.39], [-2.312, 0.335], [-2.304, 0.014]], 0.05],
   [[[-2.495, 0.02], [-2.495, 0.265], [-2.56, 0.262], [-2.925, 0.135], [-2.905, 0.02]], 0.035]
 ];
-const LIV = { blue: '#1d5fd1', sky: '#3ea2ff', white: '#f1f3f5' };
+const LIV = { blue: '#1d5fd1', sky: '#3ea2ff', white: '#e9ecef' };
 function liveryTex(side) {
   const c = document.createElement('canvas'); c.width = TX.w; c.height = TX.h;
   const g = c.getContext('2d'), k = TX.w / (TX.x1 - TX.x0), ky = TX.h / (TX.y1 - TX.y0), Q = p => [(p[0] - TX.x0) * k, (TX.y1 - p[1]) * ky];
@@ -2069,6 +2135,18 @@ function liveryTex(side) {
     g.fillStyle = '#7d868f'; const h = Q([-1.60, -0.03]); g.fillRect(h[0] - 14, h[1] - 3, 30, 6);
   }
   ln([0.93, -0.03], [0.0, -0.02]); ln([0.0, -0.66], [0.0, 0.3]);
+  /* Nietreihen: doppelt an den Spanten, einfach an den Stringern; Schnellverschlüsse der Motorhaube */
+  const dots = (a, b, step, d) => { const p = Q(a), q = Q(b); dotRow(g, p[0], p[1], q[0], q[1], step, d); };
+  g.fillStyle = 'rgba(14,24,44,.34)';
+  [-2.42, -3.1, -3.6, -4.1, -4.6, -5.1].forEach(x => { dots([x + 0.012, -0.64], [x + 0.012, 0.38], 8, 1.5); dots([x - 0.012, -0.64], [x - 0.012, 0.38], 8, 1.5); });
+  dots([-0.05, -0.36], [-5.3, -0.30], 9, 1.4); dots([-3.0, -0.13], [-5.5, -0.16], 9, 1.4); dots([-3.0, 0.12], [-4.9, 0.10], 9, 1.4); dots([-1.75, 0.50], [-3.9, 0.27], 9, 1.4); dots([-0.05, -0.56], [-4.9, -0.44], 9, 1.4);
+  [[0.86, -0.031], [0.72, -0.029], [0.58, -0.028], [0.44, -0.026], [0.30, -0.024], [0.16, -0.022], [0.035, -0.021], [0.035, -0.18], [0.035, -0.34], [0.035, -0.50], [0.035, 0.12], [0.035, 0.22]].forEach(q => {
+    const c = Q([q[0], q[1] + (q[0] > 0.04 ? 0.018 : 0)]); g.beginPath(); g.arc(c[0], c[1], 3.2, 0, TAU); g.fillStyle = '#c9ced4'; g.fill(); g.strokeStyle = 'rgba(30,40,55,.7)'; g.lineWidth = 0.9; g.stroke(); g.beginPath(); g.moveTo(c[0] - 2, c[1] - 1); g.lineTo(c[0] + 2, c[1] + 1); g.stroke();
+  });
+  /* Kennzeichen an beiden Rumpfseiten, 30 cm hoch, und der Typenschriftzug an der Haube. Links spiegelverkehrt gezeichnet, weil das Bild dort gespiegelt aufliegt. */
+  const text = (str, x, y, font, col) => { const c = Q([x, y]); g.save(); g.translate(c[0], c[1]); if (side < 0) g.scale(-1, 1); g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(str, 0, 0); g.restore(); };
+  text(REG, -3.98, -0.255, '800 112px Inter, "Segoe UI", system-ui, sans-serif', '#f4f6f8');
+  text('Arrow III', 0.44, 0.052, 'italic 700 27px Georgia, "Times New Roman", serif', LIV.blue);
   /* Fenster ausstanzen, danach die Dichtung als dunkler Rand */
   g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; GLASS.forEach(q => { poly(q[0], q[1]); g.fill(); });
   g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#20262d'; g.lineWidth = 2.4; GLASS.forEach(q => { poly(q[0], q[1]); g.stroke(); });
@@ -2158,7 +2236,7 @@ const LOW = [0, 0.004, 0.02, 0.05, 0.1, 0.18, 0.26, WELL.w[0], WELL.l[0], WELL.l
   /* Innenflügel in einem Stück mit Öffnungen unten */
   const zs = [WING.root, 0.62, WELL.z[0], WELL.z[1], WELL.z[2], 2.2, WING.brk], rr = zs.map(z => wingRing(s * z, 0, cut, 1, LOW.slice(1)));
   const holeAt = (i, j) => { const q = j - (nU - 1); if (q < 0 || q >= LOW.length - 1) return false; const x = (LOW[q] + LOW[q + 1]) / 2; return (i === 2 && x > WELL.w[0] && x < WELL.w[1]) || (i === 3 && x > WELL.l[0] && x < WELL.l[1]); };
-  const im = mesh(loft(rr, { mats: (i, j) => holeAt(i, j) ? -1 : 0, capA: 0, capB: 0 }), [MAT.white]); im.userData.keep = true; W.add(im);
+  const im = mesh(loft(rr, { mats: (i, j) => holeAt(i, j) ? -1 : 0, capA: 0, capB: 0, uvf: wingUV }), [WSKIN[s]]); im.userData.keep = true; W.add(im);
   /* Wände und Decke der Schächte */
   const dk = MAT.well || (MAT.well = M(0x2b323a, { roughness: 0.8, side: T.DoubleSide })), up = (z, x) => wingPt(s * z, x, true, 1).add(V(0, -0.012, 0)), lo = (z, x) => wingPt(s * z, x, false, 1);
   const outline = [[0, 'w', 0], [1, 'w', 0], [1, 'l', 0], [2, 'l', 0], [2, 'l', 1], [1, 'l', 1], [1, 'w', 1], [0, 'w', 1]].map(q => [WELL.z[q[0]], WELL[q[1]][q[2]]]), pos = [], idx = [];
@@ -2166,23 +2244,27 @@ const LOW = [0, 0.004, 0.02, 0.05, 0.1, 0.18, 0.26, WELL.w[0], WELL.l[0], WELL.l
   [[0, 1, 'w'], [1, 2, 'l']].forEach(q => { const xs = WELL[q[2]], k = pos.length / 3; [up(WELL.z[q[0]], xs[0]), up(WELL.z[q[1]], xs[0]), up(WELL.z[q[1]], xs[1]), up(WELL.z[q[0]], xs[1])].forEach(p => pos.push(p.x, p.y, p.z)); idx.push(k, k + 1, k + 2, k, k + 2, k + 3); });
   const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); wg.setIndex(idx); wg.computeVertexNormals(); P_WELL.g.add(mesh(wg, dk));
   /* Aussenflügel, Endstück hinter dem Querruder, Randbogen in Blau: flache Unterseite, nach oben gerundet, Hinterkante aussen */
-  W.add(mesh(loft([WING.brk, 3.4, 4.2, WING.ail[1]].map(z => wingRing(s * z, 0, cut)), { capA: true, capB: true }), MAT.white));
-  W.add(mesh(loft([WING.ail[1], 5.12].map(z => wingRing(s * z, 0, 1)), { capA: true, capB: true }), MAT.white));
+  W.add(mesh(loft([WING.brk, 3.4, 4.2, WING.ail[1]].map(z => wingRing(s * z, 0, cut)), { capA: true, capB: true, uvf: wingUV }), WSKIN[s]));
+  W.add(mesh(loft([WING.ail[1], 5.12].map(z => wingRing(s * z, 0, 1)), { capA: true, capB: true, uvf: wingUV }), WSKIN[s]));
   const tipR = [[5.12, 1, 0, 0], [5.22, 0.97, 0.01, 0.004], [5.31, 0.84, 0.04, 0.012], [5.37, 0.6, 0.10, 0.022], [5.40, 0.16, 0.2, 0.035]].map(q => { const r = wingRing(s * q[0], 0, 1, q[1]), m = wingPt(q[0], 0.62, true, 0); r.forEach(p => { p.x = m.x + (p.x - m.x) * (1 - q[2]); p.y += q[3]; }); return r; });
   W.add(mesh(loft(tipR, { capA: true, capB: true }), MAT.blue));
   /* Vorgezogene Nase an der Flügelwurzel */
   const glove = z => { const t = clamp((1.42 - z) / 0.86, 0, 1), e = 0.42 * Math.pow(t, 1.25), a = wingPt(s * z, 0.30, true), b = wingPt(s * z, 0.30, false), n = wingPt(s * z, 0, true).add(V(e, 0.045 * t, 0)), r = []; const bz = (p, q, u) => { const c1 = V(lerp(p.x, q.x, 0.62), p.y + (p.y - q.y) * 0.06, p.z), v = 1 - u; return V(v * v * p.x + 2 * u * v * c1.x + u * u * q.x, v * v * p.y + 2 * u * v * c1.y + u * u * q.y, p.z); }; for (let i = 0; i <= 8; i++) r.push(bz(a, n, i / 8)); for (let i = 7; i >= 0; i--) r.push(bz(b, n, i / 8)); return r; };
   W.add(mesh(loft([WING.root, 0.62, 0.8, 1.0, 1.2, 1.4].map(glove), { capA: true, capB: true }), MAT.white));
-  if (s > 0) W.add(mesh(loft([0.60, 0.92].map(z => [0.12, 0.3, 0.5, 0.7, 0.79].map(x => wingPt(z, x, true).add(V(0, 0.003, 0)))), { open: true }), MAT.black));          // Trittfläche
   /* Hauptholm bei 31 % der Tiefe, vor dem Radschacht */
   const H = z => wingPt(s * z, 0.31, true).add(V(0, -0.016, 0)), U = z => wingPt(s * z, 0.31, false).add(V(0, 0.016, 0));
   /* Klappe und Querruder, Achse immer nach +Z: positive Drehung = Hinterkante nach unten */
   const mov = (p, z0, z1, cut, col) => {
     const zi = s * z0, zo = s * z1, A = wingPt(s > 0 ? zi : zo, cut, true, 0), B = wingPt(s > 0 ? zo : zi, cut, true, 0); A.y -= p === P_FLAPS ? 0.05 : 0; B.y -= p === P_FLAPS ? 0.05 : 0;          // Klappenachse unter dem Flügel: die Klappe wandert beim Ausfahren etwas nach hinten
-    const h = hinge(A, B, V(1, 0, 0)); h.pivot.add(mesh(h.add(loft([wingRing(zi, cut, 1), wingRing(zo, cut, 1)], { capA: true, capB: true })), col)); p.g.add(h.g); p.hinges[s] = h;
+    const h = hinge(A, B, V(1, 0, 0)); h.pivot.add(mesh(h.add(loft([wingRing(zi, cut, 1), wingRing(zo, cut, 1)], { capA: true, capB: true, uvf: wingUV })), col)); p.g.add(h.g); p.hinges[s] = h;
   };
-  mov(P_FLAPS, WING.flap[0] + 0.01, WING.flap[1] - 0.01, WING.flap[2], MAT.surf);
-  mov(P_AILS, WING.ail[0] + 0.01, WING.ail[1] - 0.01, WING.ail[2], MAT.surf);
+  mov(P_FLAPS, WING.flap[0] + 0.01, WING.flap[1] - 0.01, WING.flap[2], WSURF[s]);
+  mov(P_AILS, WING.ail[0] + 0.01, WING.ail[1] - 0.01, WING.ail[2], WSURF[s]);
+  /* Klappenlager: drei Arme unter der Hinterkante tragen die Drehachse der Klappe */
+  [0.80, 1.65, 2.52].forEach(z => { const a = wingPt(s * z, 0.66, false), b = wingPt(s * z, 0.795, false), c = wingPt(s * z, WING.flap[2], true, 0).add(V(-0.014, -0.052, 0)); W.add(mesh(loft([-0.007, 0.007].map(d => [a, b, c].map(q => q.clone().add(V(0, 0, d)))), { capA: true, capB: true, solid: true }), MAT.white)); });
+  /* Entlader (static wicks) an der Hinterkante der Querruder, Verankerungsring unter dem Flügel */
+  [3.35, 4.6].forEach(z => { const q = wingPt(s * z, 0.99, true, 0); P_AILS.hinges[s].add(rod(q, q.clone().add(V(-0.12, -0.006, 0)), 0.003, MAT.black, 5, 0.0015)); });
+  const td = wingPt(s * 3.6, 0.42, false).add(V(0, -0.016, 0)); W.add(mesh(new T.TorusGeometry(0.018, 0.004, 6, 14), MAT.steel, td.x, td.y, td.z));
   [0.62, 1.88, 3.4, 4.9].forEach((z, i, a) => { if (!i) return; const z0 = a[i - 1]; P_SPAR.g.add(rod(H(z0), H(z), 0.011, MAT.alu, 6), rod(U(z0), U(z), 0.011, MAT.alu, 6)); const g = new T.BufferGeometry(), q = [H(z0), H(z), U(z), U(z0)]; g.setAttribute('position', new T.Float32BufferAttribute(q.flatMap(p => [p.x, p.y, p.z]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); P_SPAR.g.add(mesh(g, MAT.sparweb || (MAT.sparweb = M(0x9fb0a0, { roughness: 0.5, metalness: 0.6, side: T.DoubleSide })))); });
   P_SPAR.g.add(rod(H(0.62), V(H(0.62).x, -0.475, 0), 0.013, MAT.alu, 6), rod(U(0.62), V(U(0.62).x, -0.60, 0), 0.013, MAT.alu, 6));
 });
@@ -2200,17 +2282,29 @@ function htRing(z, a, b, k) {
   for (let i = a > 0 ? 0 : 1; i <= n; i++) r.push(htPt(z, lerp(a, b, (1 - Math.cos(i / n * PI)) / 2), false, k));
   return r;
 }
+/* Zeichnung des Höhenleitwerks: quer die halbe Spannweite, hoch die Tiefe; oben und unten gleich */
+const htUV = p => [Math.abs(p.z) / 2, clamp((HT.le - p.x) / HT.c, 0, 1)];
+function drawStab(g, W, H, bump) {
+  const C = bump ? RELIEF : INK, X = z => z / 2 * W, Y = xc => (1 - xc) * H;
+  g.fillStyle = bump ? '#808080' : '#e9ecef'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = C.seam; g.lineWidth = 1.2; [[0.265, 0.02, HT.zt], [0.79, 0.02, 1.70]].forEach(q => { g.beginPath(); g.moveTo(X(q[1]), Y(q[0])); g.lineTo(X(q[2]), Y(q[0])); g.stroke(); });
+  g.beginPath(); g.moveTo(X(HT.zt) - 1, 0); g.lineTo(X(HT.zt) - 1, H); g.stroke();
+  g.fillStyle = C.rivet; [0.14, 0.42, 0.70, 0.98, 1.26, 1.54, 1.70, 1.80].forEach(z => dotRow(g, X(z), Y(0.02), X(z), Y(z > 1.7 ? 0.98 : 0.78), 8, 1.6));
+  [0.10, 0.25, 0.28, 0.52, 0.76].forEach(r => dotRow(g, X(0.05), Y(r), X(1.8), Y(r), 9, r === 0.25 || r === 0.28 ? 1.7 : 1.3)); dotRow(g, X(0.05), Y(0.84), X(1.68), Y(0.84), 9, 1.4);
+}
+const HSKIN = skinMat(canvasTex(1024, 512, (g, W, H) => drawStab(g, W, H, false)), bumpTex(512, 256, g => { g.scale(0.5, 0.5); drawStab(g, 1024, 512, true); }), false);
 const P_STAB = part('stabilator', 'ctl'), P_TAB = part('anti-servo-tab', 'ctl');
 (function () {
   const hE = hinge(V(HT.xh, HT.y, -HT.z1), V(HT.xh, HT.y, HT.z1), V(1, 0, 0)); P_STAB.g.add(hE.g); P_STAB.hinge = hE;
-  const add = (g, m) => hE.pivot.add(mesh(hE.add(g), m)), L = (z0, z1, a, b) => loft([htRing(z0, a, b), htRing(z1, a, b)], { capA: true, capB: true });
+  const add = (g, m) => hE.pivot.add(mesh(hE.add(g), m)), L = (z0, z1, a, b) => loft([htRing(z0, a, b), htRing(z1, a, b)], { capA: true, capB: true, uvf: htUV });
   [1, -1].forEach(s => {
-    add(L(s * 0.02, s * 1.70, 0, HT.cut), MAT.surf); add(L(s * 1.70, s * HT.zt, 0, 1), MAT.surf);
+    add(L(s * 0.02, s * 1.70, 0, HT.cut), HSKIN); add(L(s * 1.70, s * HT.zt, 0, 1), HSKIN);
     add(loft([[HT.zt, 1, 0], [1.89, 0.88, 0.05], [1.92, 0.55, 0.14], [HT.z1, 0.12, 0.28]].map(q => { const r = htRing(s * q[0], 0, 1, q[1]), m = HT.le - HT.c * 0.6; r.forEach(p => { p.x = m + (p.x - m) * (1 - q[2]); }); return r; }), { capA: true, capB: true }), MAT.surfBlue);
   });
   add(rod(V(HT.xh, HT.y, -0.25), V(HT.xh, HT.y, 0.25), 0.02, MAT.steel, 12).geometry.applyQuaternion(new T.Quaternion().setFromUnitVectors(_Y, V(0, 0, 1))).translate(HT.xh, HT.y, 0), MAT.steel);
   const tA = V(HT.le - HT.c * HT.cut, HT.y, -1.69).applyMatrix4(hE.inv), tB = V(HT.le - HT.c * HT.cut, HT.y, 1.69).applyMatrix4(hE.inv), hT = hinge(tA, tB, V(1, 0, 0));
-  const tg = loft([-1.69, 1.69].map(z => htRing(z, HT.cut, 1)), { capA: true, capB: true }); tg.applyMatrix4(hE.inv); hT.pivot.add(mesh(hT.add(tg), MAT.surfBlue)); P_TAB.hinge = hT;
+  const tg = loft([-1.69, 1.69].map(z => htRing(z, HT.cut, 1)), { capA: true, capB: true, uvf: htUV }); tg.applyMatrix4(hE.inv); hT.pivot.add(mesh(hT.add(tg), HSKIN)); P_TAB.hinge = hT;
+  [1, -1].forEach(s => { const a = htPt(s * 1.76, 0.99, true, 0); hE.add(rod(a, a.clone().add(V(-0.12, 0, 0)), 0.003, MAT.black, 5, 0.0015)); const b = htPt(s * 0.95, 0.99, true, 0), m = rod(b, b.clone().add(V(-0.12, 0, 0)), 0.003, MAT.black, 5, 0.0015); m.applyMatrix4(hE.inv); hT.add(m); });          // Entlader
   P_TAB.g.add(hT.g); hE.pivot.add(P_TAB.g);
 })();
 /* Seitenleitwerk: Nase rund 41° gepfeilt, mit Rückenflosse; y0 liegt im Rumpfende, y1 ist die Oberkante */
@@ -2225,18 +2319,34 @@ function vtRing(y, a, b) {
   for (let i = a > 0 ? 0 : 1; i <= n; i++) r.push(vtPt(y, lerp(a, b, (1 - Math.cos(i / n * PI)) / 2), -1));
   return r;
 }
+/* Zeichnung des Seitenleitwerks: quer die Tiefe, hoch die Höhe; beide Seiten gleich. Das Seitenruder hat wie Klappen und Querruder gesickte Haut. */
+const vtUV = p => { const s = vtSec(p.y); return [clamp((s.le - p.x) / s.c, 0, 1), (p.y - VT.y0) / (VT.y1 - VT.y0)]; };
+function drawFin(g, W, H, bump) {
+  const C = bump ? RELIEF : INK, Y = y => (1 - (y - VT.y0) / (VT.y1 - VT.y0)) * H, yy = [0.06, 0.22, 0.40, 0.58, 0.76, 0.94];
+  g.fillStyle = bump ? '#808080' : '#e9ecef'; g.fillRect(0, 0, W, H);
+  for (let y = 0.0; y < 1.0; y += 0.074) { const x0 = vtCut(y) * W + 10; (bump ? [[7, '#8e8e8e'], [4, '#a6a6a6'], [2, C.bead]] : [[2, C.bead]]).forEach(l => { g.strokeStyle = l[1]; g.lineWidth = l[0]; g.beginPath(); g.moveTo(x0, Y(y)); g.lineTo(W * 0.975, Y(y)); g.stroke(); }); }
+  g.fillStyle = C.rivet; yy.forEach(y => dotRow(g, W * 0.03, Y(y), vtCut(y) * W - 6, Y(y), 8, 1.6));
+  [0.10, 0.30, 0.33].forEach(r => dotRow(g, r * W, Y(0.0), r * W, Y(1.0), 8, r === 0.10 ? 1.3 : 1.7));
+  dotRow(g, vtCut(0) * W - 7, Y(0), vtCut(1) * W - 7, Y(1), 8, 1.6);
+  g.strokeStyle = C.seam; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0.315 * W, Y(0)); g.lineTo(0.315 * W, Y(1)); g.stroke();
+}
+const VBUMP = bumpTex(256, 256, g => { g.scale(0.5, 0.5); drawFin(g, 512, 512, true); }), VTEX = canvasTex(512, 512, (g, W, H) => drawFin(g, W, H, false));
+const VSKIN = skinMat(VTEX, VBUMP, true), VSURF = skinMat(VTEX, VBUMP, false);
 const P_FIN = part('fin', 'airframe'), P_RUD = part('rudder', 'ctl');
 (function () {
   const ys = [VT.y0, 0.2, 0.5, 0.8, 1.0], T0 = 1.0;
-  P_FIN.g.add(mesh(loft(ys.map(y => vtRing(y, 0, vtCut(y))), { capA: true, capB: true }), MAT.white));
+  P_FIN.g.add(mesh(loft(ys.map(y => vtRing(y, 0, vtCut(y))), { capA: true, capB: true, uvf: vtUV }), VSKIN));
   P_FIN.g.add(mesh(loft([[T0, 1], [1.12, 1], [1.165, 0.75], [VT.y1, 0.25]].map(q => { const r = vtRing(q[0], 0, vtCut(q[0])); r.forEach(p => { p.z *= q[1]; }); return r; }), { capA: true, capB: true }), MAT.blue));
   /* Rückenflosse: läuft vom Rumpfrücken in die Flossennase */
   const sh = new T.Shape(); [[-4.45, fusTop(-4.45) - 0.03], [-4.62, 0.262], [-4.80, 0.292], [-4.93, 0.355], [-5.06, 0.475], [-5.20, 0.62], [-5.20, 0.15], [-4.7, 0.2]].forEach((q, i) => { if (i) sh.lineTo(q[0], q[1]); else sh.moveTo(q[0], q[1]); }); sh.closePath();
   const dg = new T.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: true, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 1 }); dg.translate(0, 0, -0.015); P_FIN.g.add(mesh(dg, MAT.white));
   const hb = -0.04, ht = 1.19, h = hinge(V(vtHinge(hb), hb, 0), V(vtHinge(ht), ht, 0), V(1, 0, 0));
-  h.pivot.add(mesh(h.add(loft([hb, 0.25, 0.55, 0.8, 1.0].map(y => vtRing(y, vtCut(y), 1)), { capA: true, capB: true })), MAT.surf));
+  h.pivot.add(mesh(h.add(loft([hb, 0.25, 0.55, 0.8, 1.0].map(y => vtRing(y, vtCut(y), 1)), { capA: true, capB: true, uvf: vtUV })), VSURF));
   h.pivot.add(mesh(h.add(loft([1.0, 1.1, ht].map(y => vtRing(y, vtCut(y), 1)), { capA: true, capB: true })), MAT.surfBlue));
+  [0.45, 0.85].forEach(y => { const a = vtPt(y, 0.99, 1).setZ(0); h.add(rod(a, a.clone().add(V(-0.12, 0, 0)), 0.003, MAT.black, 5, 0.0015)); });          // Entlader
   P_RUD.g.add(h.g); P_RUD.hinge = h;
+  /* Lufteinlass der Kabinenbelüftung in der Nase der Rückenflosse */
+  const inl = box(0.085, 0.012, 0.022, MAT.black, -4.992, 0.418, 0); inl.rotation.z = -0.745; P_FIN.g.add(inl);
   /* Schriftzug auf der Flosse, beidseitig */
   const tx = canvasTex(512, 128, (x, w, hh) => { x.clearRect(0, 0, w, hh); x.font = '800 92px Inter, "Segoe UI", system-ui, sans-serif'; x.textBaseline = 'middle'; x.fillStyle = '#0b2350'; x.fillText('ATPL', 8, 68); const a = x.measureText('ATPL').width; x.fillStyle = '#1e8ff0'; x.fillText('Ready', 8 + a, 68); });
   [1, -1].forEach(s => { const m = mesh(new T.PlaneGeometry(0.40, 0.10), new T.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); const c = vtPt(0.58, 0.33, s); m.position.set(c.x - 0.03, c.y, c.z + s * 0.006); m.rotation.y = s > 0 ? 0 : PI; m.raycast = function () {}; P_FIN.g.add(m); });
@@ -2246,6 +2356,12 @@ const P_FIN = part('fin', 'airframe'), P_RUD = part('rudder', 'ctl');
 const PANEL = { x: -0.55, y: 0.035, w: 1.02, h: 0.408, cv: document.createElement('canvas') };
 PANEL.cv.width = 1280; PANEL.cv.height = 512;
 PANEL.tex = new T.CanvasTexture(PANEL.cv); PANEL.tex.encoding = T.sRGBEncoding; PANEL.tex.anisotropy = 8;
+/* Polsterplatte mit runden Ecken und Kanten: a × b in der Fläche, t dick, r Eckradius; liegt in der xy-Ebene */
+function pad(a, b, t, r) {
+  const e = t * 0.3, x = a / 2 - e - r, y = b / 2 - e - r, sh = new T.Shape(); sh.absarc(x, y, r, 0, PI / 2); sh.absarc(-x, y, r, PI / 2, PI); sh.absarc(-x, -y, r, PI, 1.5 * PI); sh.absarc(x, -y, r, 1.5 * PI, TAU);
+  const g = new T.ExtrudeGeometry(sh, { depth: t - 2 * e, bevelEnabled: true, bevelThickness: e, bevelSize: e, bevelSegments: 3, curveSegments: 5 }); g.translate(0, 0, -(t - 2 * e) / 2); return g;
+}
+MAT.seat2 = M(0x8792a3, { roughness: 0.9 });
 const P_PANEL = part('panel', 'cabin'), P_YOKE = part('yokes', 'ctl'), P_PEDAL = part('pedals', 'ctl'), P_SEAT = part('seats', 'cabin'), P_QUAD = part('engine-controls', 'cabin'), P_FLEV = part('flap-lever', 'ctl'), P_GSEL = part('gear-selector', 'hyd'), P_GEMER = part('emergency-lever', 'hyd');
 const yokes = [], pedals = [], knob = {};
 const QUAD = { x: PANEL.x - 0.055, y: -0.185, z: { thr: -0.055, prop: 0.0, mix: 0.055 } };          // Hebelblock in der Mitte unter dem Brett: Gas schwarz, Propeller blau, Gemisch rot
@@ -2262,11 +2378,20 @@ const QUAD = { x: PANEL.x - 0.055, y: -0.185, z: { thr: -0.055, prop: 0.0, mix: 
     const g = new T.Group(), z = s * 0.265;
     g.add(rod(V(0.22, 0, 0), V(-0.02, 0, 0), 0.012, MAT.chrome, 8));
     const u = new T.Group(); u.position.x = -0.03;
-    u.add(box(0.025, 0.035, 0.2, MAT.black, 0, 0, 0)); u.add(box(0.03, 0.11, 0.032, MAT.black, 0, 0.045, 0.1)); u.add(box(0.03, 0.11, 0.032, MAT.black, 0, 0.045, -0.1));
+    /* Steuerhorn in der Piper-Form: unten der Querbügel, die Griffe laufen nach oben und leicht nach innen */
+    u.add(mesh(sweep(rline([V(0, 0.135, -0.112), V(0, 0.05, -0.128), V(0, 0, -0.08), V(0, 0, 0.08), V(0, 0.05, 0.128), V(0, 0.135, 0.112)], 0.035, 5), 0.0125, 8), MAT.black));
+    u.add(ball(0.0125, MAT.black, 0, 0.135, -0.112, 8), ball(0.0125, MAT.black, 0, 0.135, 0.112, 8), mesh(revolve([[0, -0.014], [0.03, -0.014], [0.036, 0], [0.03, 0.014], [0, 0.014]], { axis: 'x', seg: 16 }), MAT.black));
     g.add(u); g.position.set(PANEL.x - 0.21, -0.075, z); P_YOKE.g.add(g); yokes.push({ g: g, u: u, x0: g.position.x });
     [-0.09, 0.09].forEach((dz, k) => { const p = new T.Group(); p.add(box(0.012, 0.13, 0.085, MAT.dark, 0, 0.065, 0)); p.add(rod(V(0, 0, 0), V(0.09, -0.02, 0), 0.008, MAT.steel, 6)); p.position.set(-0.24, -0.42, z + dz); p.rotation.z = -0.35; P_PEDAL.g.add(p); pedals.push({ g: p, side: k ? 1 : -1, x0: -0.24 }); });
     /* Sitze vorn, Sitzbank hinten */
-    const seat = (x, zz, w, hr) => { P_SEAT.g.add(box(0.46, 0.1, w, MAT.seat, x, -0.31, zz)); const b = box(0.09, 0.56, w, MAT.seat, x - 0.26, -0.02, zz); b.rotation.z = 0.18; P_SEAT.g.add(b); if (hr) P_SEAT.g.add(box(0.06, 0.13, w * 0.5, MAT.seat, x - 0.325, 0.335, zz)); };
+    /* Sitz aus Polstern mit runden Kanten: Sitzfläche, Lehne mit hellerem Mittelteil, Kopfstütze, Gestell auf den Schienen */
+    const seat = (x, zz, w, hr) => {
+      const S = P_SEAT.g, back = (g, m, dx, dy) => { const b = mesh(g.rotateY(PI / 2), m, x - 0.26 + dx, -0.02 + dy, zz); b.rotation.z = 0.18; S.add(b); };
+      S.add(mesh(pad(0.47, w, 0.11, 0.05).rotateX(PI / 2), MAT.seat, x, -0.31, zz), mesh(pad(0.36, w * 0.62, 0.11, 0.04).rotateX(PI / 2), MAT.seat2, x - 0.01, -0.303, zz));
+      back(pad(w, 0.58, 0.095, 0.07), MAT.seat, 0, 0); back(pad(w * 0.62, 0.42, 0.095, 0.05), MAT.seat2, 0.008, -0.03);
+      if (hr) { back(pad(w * 0.52, 0.16, 0.075, 0.045), MAT.seat, -0.068, 0.365); [-1, 1].forEach(d => S.add(rod(V(x - 0.31, 0.25, zz + d * 0.05), V(x - 0.322, 0.31, zz + d * 0.05), 0.006, MAT.chrome, 6))); }
+      S.add(box(0.36, 0.075, w * 0.78, MAT.dark, x + 0.01, -0.395, zz));
+    };
     seat(-1.16, z, 0.42, true); seat(-2.02, z * 0.88, 0.43, false);
   });
   /* Hebelblock: Kasten mit drei Hebeln, die um eine Achse vor dem Brett schwenken */
@@ -2303,16 +2428,18 @@ function setSurfaces(c) {
    An jedem Hauptfahrwerksbein sitzt eine Klappe; das Rad selbst bleibt eingefahren teilweise frei. Die Bugradklappen werden vom Fahrwerk mitgezogen.
    Alle Beine haben Öl-Stickstoff-Federbeine (oleo) mit Federbeinschere. setGear(n, l, r) stellt die Beine: 0 = eingefahren, 1 = ausgefahren und verriegelt. */
 function tyreGeo(R, w, rim) {
-  const p = [[rim, -w * 0.42], [R * 0.86, -w * 0.5], [R * 0.97, -w * 0.36], [R, -w * 0.14], [R, w * 0.14], [R * 0.97, w * 0.36], [R * 0.86, w * 0.5], [rim, w * 0.42]];
-  return revolve(p, { axis: 'z', seg: 32, crease: 50 });
+  /* halber Querschnitt von der Felge bis zur Laufflächenmitte, mit zwei Längsrillen; dann gespiegelt */
+  const h = [[rim, -w * 0.40], [lerp(rim, R, 0.35), -w * 0.47], [R * 0.8, -w * 0.5], [R * 0.9, -w * 0.47], [R * 0.955, -w * 0.39], [R * 0.985, -w * 0.28], [R * 0.997, -w * 0.2], [R * 0.997 - 0.004, -w * 0.185], [R * 0.997 - 0.004, -w * 0.15], [R, -w * 0.135], [R, -w * 0.03], [R - 0.004, -w * 0.02]];
+  return revolve(h.concat(h.slice().reverse().map(q => [q[0], -q[1]])), { axis: 'z', seg: 40, crease: 40 });
 }
 function wheel(R, w, rim) {
   const g = new T.Group();
   g.add(mesh(tyreGeo(R, w, rim), MAT.rubber));
-  g.add(mesh(revolve([[0.018, -w * 0.3], [rim * 1.02, -w * 0.4], [rim * 1.02, w * 0.4], [0.018, w * 0.3]], { axis: 'z', seg: 24 }), MAT.alu));
+  g.add(mesh(revolve([[0.016, -w * 0.2], [rim * 0.45, -w * 0.2], [rim * 0.8, -w * 0.33], [rim * 0.94, -w * 0.41], [rim * 1.03, -w * 0.41], [rim * 1.03, w * 0.41], [rim * 0.94, w * 0.41], [rim * 0.8, w * 0.33], [rim * 0.45, w * 0.2], [0.016, w * 0.2]], { axis: 'z', seg: 28, crease: 30 }), MAT.alu));
+  [1, -1].forEach(s => { g.add(mesh(revolve([[0, w * 0.27], [rim * 0.26, w * 0.26], [rim * 0.3, w * 0.2], [0, w * 0.2]], { axis: 'z', seg: 16 }), MAT.steel).rotateX(s > 0 ? 0 : PI)); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; g.add(rod(V(Math.cos(a) * rim * 0.6, Math.sin(a) * rim * 0.6, s * w * 0.24), V(Math.cos(a) * rim * 0.6, Math.sin(a) * rim * 0.6, s * w * 0.275), 0.006, MAT.steel, 6)); } });
   return g;
 }
-MAT.door = paint(0xf1f3f5); SKINS.push(MAT.door);                     // Fahrwerksklappen: werden mit der Aussenhaut durchsichtig
+MAT.door = paint(PAINT_W); SKINS.push(MAT.door);                     // Fahrwerksklappen: werden mit der Aussenhaut durchsichtig
 MAT.oil2 = M(SYS.hyd, { roughness: 0.3, transparent: true, opacity: 0.75, depthWrite: false }); MAT.gas2 = M(0x9fd8ff, { roughness: 0.3, transparent: true, opacity: 0.4, depthWrite: false });
 const MAINW = [V(WHEEL.mx, WHEEL.my, WHEEL.mz), V(WHEEL.mx, WHEEL.my, -WHEEL.mz)], NOSEW = V(WHEEL.nx, WHEEL.ny, 0);
 const P_MAIN = part('main-gear', 'gear'), P_NOSE = part('nose-gear', 'gear'), P_GDOOR = part('gear-doors', 'gear'), P_BRAKE = part('brakes', 'gear'), P_DLOCK = part('downlocks', 'hyd');
@@ -2349,7 +2476,7 @@ function mkLeg(p, pivot, order) { const g = new T.Group(); g.position.copy(pivot
   const bg = onLeg(P_BRAKE, leg), bs = new T.Group(); bg.add(bs); leg.slides.push(bs);
   bs.add(rod(V(0, -L, off + s * 0.068), V(0, -L, off + s * 0.077), 0.088, MAT.steel, 24), box(0.075, 0.07, 0.045, MAT.s_hyd, -0.082, -L + 0.02, off + s * 0.073));
   /* Klappe aussen am Bein: deckt eingefahren den Schlitz im Flügel */
-  const dg = onLeg(P_GDOOR, leg), f = [[-0.155, 0.02], [0.155, 0.02], [0.15, -0.30], [0.135, -0.53], [-0.10, -0.55], [-0.135, -0.30]], sh = new T.Shape(); f.forEach((q, i) => { if (i) sh.lineTo(q[0], q[1]); else sh.moveTo(q[0], q[1]); }); sh.closePath();
+  const dg = onLeg(P_GDOOR, leg), sh = new T.Shape(); sh.absarc(0.088, 0.0, 0.022, 0, PI / 2); sh.absarc(-0.088, 0.0, 0.022, PI / 2, PI); sh.absarc(-0.088, -0.275, 0.022, PI, 1.5 * PI); sh.absarc(0.088, -0.275, 0.022, 1.5 * PI, TAU);          // nur so lang wie der Schlitz für das Federbein: das Rad bleibt wie am Vorbild frei
   const dgeo = new T.ExtrudeGeometry(sh, { depth: 0.01, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.003, bevelSegments: 1 }); const dm = mesh(dgeo, MAT.door, 0, 0, s * 0.062 - 0.005); dm.rotation.x = 0; dg.add(dm);
   [-0.12, -0.24].forEach(y => dg.add(rod(V(0, y, 0), V(0, y, s * 0.062), 0.008, MAT.steel, 6)));
   /* Seitenstrebe: zwei Glieder, die ausgefahren gestreckt sind (über die Mitte), mit Haken und Feder als Verriegelung */
@@ -2416,7 +2543,7 @@ const BL = [], pist = new T.Group();
 MAT.spin = M(0xe9edf0, { roughness: 0.16, metalness: 0.9, side: T.DoubleSide });
 (function () {
   const rs = [0.075, 0.12, 0.17, 0.235, 0.32, 0.42, 0.53, 0.65, 0.762, 0.85, 0.905, 0.932, BLADE.R], P0 = TAU * 0.762 * Math.tan(BLADE.mid * D2R);
-  const chord = [[0.075, 0.07], [0.12, 0.072], [0.17, 0.088], [0.235, 0.118], [0.32, 0.142], [0.42, 0.156], [0.53, 0.158], [0.65, 0.15], [0.762, 0.136], [0.85, 0.12], [0.905, 0.1], [0.932, 0.075], [0.94, 0.045]];
+  const chord = [[0.075, 0.07], [0.12, 0.072], [0.17, 0.088], [0.235, 0.118], [0.32, 0.142], [0.42, 0.156], [0.53, 0.158], [0.65, 0.15], [0.762, 0.132], [0.85, 0.112], [0.905, 0.09], [0.932, 0.064], [0.94, 0.03]];
   const thick = [[0.075, 1], [0.12, 0.96], [0.17, 0.62], [0.235, 0.34], [0.32, 0.21], [0.42, 0.155], [0.53, 0.125], [0.65, 0.105], [0.762, 0.09], [0.94, 0.07]];
   const ring = r => {
     const c = tab(chord, r), th = tab(thick, r), w = sstep(0.24, 0.12, r), be = Math.atan(P0 / (TAU * r)) , bb = lerp(be, 40 * D2R, sstep(0.3, 0.12, r)), f = { m: 0.035 * (1 - w), p: 0.4, t: th }, sb = Math.sin(bb), cb = Math.cos(bb), out = [], n = 9;
@@ -2425,7 +2552,7 @@ MAT.spin = M(0xe9edf0, { roughness: 0.16, metalness: 0.9, side: T.DoubleSide });
     for (let k = 1; k < n; k++) out.push(P((1 - Math.cos(k / n * PI)) / 2, false));
     return out;
   };
-  const bg = loft(rs.slice(0, 9).map(ring), { capA: true, capB: true, solid: true }), tg = loft(rs.slice(8).map(ring), { capB: true, solid: true });
+  const bg = loft(rs.slice(0, 10).map(ring), { capA: true, capB: true, solid: true }), tg = loft(rs.slice(9).map(ring), { capB: true, solid: true });          // Blatt schwarz, die äussersten 9 cm weiss
   const bm = M(0x1d2024, { roughness: 0.45, metalness: 0.35 }), pw = M(0xf1f3f5, { roughness: 0.3, metalness: 0.05, side: T.DoubleSide });
   [0, 1].forEach(i => {
     const o = new T.Group(); o.rotation.x = i * PI; propSpin.add(o); const b = new T.Group(); o.add(b); b.add(mesh(bg, bm)); BL.push(b);
@@ -2444,8 +2571,8 @@ MAT.spin = M(0xe9edf0, { roughness: 0.16, metalness: 0.9, side: T.DoubleSide });
   const coil = []; for (let k = 0; k <= 96; k++) { const a = k / 96 * TAU * 6; coil.push(V(0.082 + 0.066 * k / 96, Math.cos(a) * 0.031, Math.sin(a) * 0.031)); }
   const sp = mesh(sweep(coil, 0.0035, 6), MAT.spring); sp.userData.keep = true; Pg.add(sp); pist.spring = sp;
   const oil = mesh(new T.CylinderGeometry(0.0445, 0.0445, 1, 24).rotateZ(PI / 2), MAT.oilLiq); oil.userData.keep = true; Pg.add(oil); pist.oil = oil;
-  /* Spinner: rund und kräftig, wie am Vorbild; Rückplatte vor der Haube */
-  const S = spinMates[2], pr = [[0.0, -0.024], [0.158, -0.024], [0.162, -0.014]], SL = 0.335; for (let i = 1; i <= 16; i++) { const s = i / 16; pr.push([0.162 * Math.pow(1 - Math.pow(s, 1.8), 0.56), -0.014 + s * SL]); }
+  /* Spinner: polierte Spitzbogenform wie am Vorbild; Rückplatte vor der Haube */
+  const S = spinMates[2], pr = [[0.0, -0.024], [0.158, -0.024], [0.162, -0.014]], SL = 0.335; for (let i = 1; i <= 16; i++) { const s = i / 16; pr.push([0.162 * Math.pow(1 - Math.pow(s, 1.5), 0.74), -0.014 + s * SL]); }
   S.add(mesh(revolve(pr, { axis: 'x', seg: 44, crease: 60, open: true }), MAT.spin));
 })();
 /* Blattwinkel in Grad (bei 30 Zoll). Der Kolben geht mit: mehr Öl, mehr Steigung. */
@@ -2872,7 +2999,7 @@ const TANKLIQ = {}, TK = { z0: 1.95, z1: 3.55, a: 0.02, b: 0.285 };
     P_TANKS.g.add(mesh(loft([ring(s * TK.z0, 0.9), ring(s * WING.brk, 0.9), ring(s * TK.z1, 0.9)], { capA: true, capB: true }), shell));
     const g = loft([ring(s * (TK.z0 + 0.01), 0.85), ring(s * WING.brk, 0.85), ring(s * (TK.z1 - 0.01), 0.85)], { capA: true, capB: true }); g.computeBoundingBox();
     const m = mesh(g, MAT.tank); m.userData.keep = true; m.userData.y0 = g.boundingBox.min.y; m.renderOrder = 2; P_TANKS.g.add(m); TANKLIQ[s] = m;
-    const cap = wingPt(s * 3.25, 0.17, true, 1); P_TANKS.g.add(rod(cap, cap.clone().add(V(0, 0.004, 0)), 0.04, MAT.red, 16));
+    const cap = wingPt(s * 3.25, 0.17, true, 1); P_TANKS.g.add(rod(cap.clone().add(V(0, -0.002, 0)), cap.clone().add(V(0, 0.005, 0)), 0.04, MAT.alu, 20, 0.036), box(0.05, 0.008, 0.012, MAT.red, cap.x, cap.y + 0.008, cap.z));
     /* Entnahme innen am tiefsten Punkt, vor dem Holm zum Rumpf, zum Wahlschalter an der linken Seitenwand */
     const on = () => fuelMove() && feeds(s), pts = [Wp(s * (TK.z0 + 0.02), 0.22, 0.7), Wp(s * 1.2, 0.24, 0.5), Wp(s * 0.66, 0.24, 0.4), V(-1.36, -0.50, s * 0.5)];
     if (s > 0) pts.push(V(-1.34, -0.505, 0.1), V(-1.28, -0.505, -0.44), V(-0.80, -0.49, -0.47)); else pts.push(V(-1.2, -0.49, -0.5), V(-0.74, -0.47, -0.5));
@@ -2996,6 +3123,7 @@ const LIGHTS = { nav: [], strobe: [], bcn: [], land: [] };
   const tip = (s, d) => { const q = wingPt(s * 5.34, 0.10, true, 0.2); return V(q.x - 0.06 - d, q.y + 0.012, q.z); };
   lens(P_NAV, tip(-1, 0), 0xff2a2a, 0.026, 'nav', 0.36); lens(P_NAV, tip(1, 0), 0x22e06a, 0.026, 'nav', 0.36); lens(P_NAV, V(-5.845, -0.215, 0), 0xffffff, 0.02, 'nav', 0.3);
   [1, -1].forEach(s => lens(P_STROBE, tip(s, 0.12).add(V(0, 0.006, s * 0.02)), 0xffffff, 0.022, 'strobe', 1.0));
+  [1, -1].forEach(s => { const c = ball(0.05, MAT.glass, 0, 0, 0, 14); c.scale.set(2.3, 0.62, 0.7); c.position.copy(tip(s, 0.06)); c.raycast = function () {}; c.userData.keep = true; P_NAV.g.add(c); });          // Klarsichthaube über Positions- und Blitzlicht
   const bp = V(-5.80, 1.232, 0); P_BEACON.g.add(rod(V(-5.80, 1.17, 0), V(-5.80, 1.21, 0), 0.024, MAT.dark, 12)); lens(P_BEACON, bp, 0xff2a2a, 0.028, 'bcn', 0.9);
   P_LAND.g.add(rod(NOSELT.clone().add(V(-0.045, 0, 0)), NOSELT.clone().add(V(-0.01, 0, 0)), 0.052, MAT.chrome, 20, 0.06)); lens(P_LAND, NOSELT.clone().add(V(-0.03, 0, 0)), 0xfff4d6, 0.032, 'land', 0.6);
   const beam = mesh(new T.ConeGeometry(1.0, 6, 24, 1, true), new T.MeshBasicMaterial({ color: lin(0xfff4d6), transparent: true, opacity: 0.07, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }));
