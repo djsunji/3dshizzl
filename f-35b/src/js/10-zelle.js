@@ -7,7 +7,7 @@ const bodyC = curve([
   [4.23, 3.08, 1.905, 1.12, 0.865, 0.865, 0.5, 0.62, 0.85], [4.6, 3.072, 1.91, 1.10, 0.91, 0.91, 0.5, 0.65, 0.9], [5.2, 3.035, 1.92, 1.07, 0.98, 0.98, 0.5, 0.68, 1], [6.0, 2.995, 1.93, 0.97, 1.05, 1.05, 0.5, 0.7, 1], [6.8, 2.955, 1.93, 0.93, 1.05, 1.05, 0.5, 0.7, 1]
 ]);
 const wideC = curve([      // Rumpf mit Schulter und Einläufen; vor d = 6 nur aussen als Einlaufverkleidung gebaut
-  [5.0, 3.05, 2.06, 1.10, 1.685, 1.12, 0.62, 1.32, 1, 0.3, 0], [5.5, 3.0, 2.045, 1.047, 1.708, 1.16, 0.64, 1.36, 1, 0.34, 0], [6.0, 2.995, 2.03, 0.97, 1.73, 1.20, 0.66, 1.40, 1, 0.36, 0], [6.5, 2.95, 2.02, 0.92, 1.75, 1.24, 0.68, 1.43, 1, 0.38, 0.03], [7.1, 2.945, 2.01, 0.925, 1.775, 1.27, 0.70, 1.45, 1, 0.4, 0.05], [8.0, 2.875, 2.0, 0.93, 1.80, 1.30, 0.72, 1.46, 1, 0.42, 0.06], [9.0, 2.84, 2.0, 0.90, 1.80, 1.32, 0.74, 1.46, 1, 0.42, 0.06], [10.0, 2.816, 2.0, 0.905, 1.80, 1.32, 0.74, 1.44, 1, 0.4, 0.06], [11.0, 2.788, 2.0, 0.913, 1.78, 1.28, 0.72, 1.40, 1, 0.34, 0.05],
+  [5.0, 3.05, 2.06, 1.10, 1.685, 1.12, 0.62, 1.32, 1, 0.3, 0], [5.5, 3.0, 2.045, 1.047, 1.708, 1.16, 0.64, 1.36, 1, 0.34, 0], [6.0, 2.995, 2.03, 0.97, 1.73, 1.20, 0.66, 1.40, 1, 0.36, 0], [6.5, 2.95, 2.02, 0.92, 1.75, 1.24, 0.68, 1.43, 1, 0.42, 0.03], [7.1, 2.945, 2.01, 0.925, 1.775, 1.27, 0.70, 1.45, 1, 0.46, 0.05], [8.0, 2.875, 2.0, 0.93, 1.80, 1.30, 0.72, 1.46, 1, 0.48, 0.06], [9.0, 2.84, 2.0, 0.90, 1.80, 1.32, 0.74, 1.46, 1, 0.48, 0.06], [10.0, 2.816, 2.0, 0.905, 1.80, 1.32, 0.74, 1.44, 1, 0.45, 0.06], [11.0, 2.788, 2.0, 0.913, 1.78, 1.28, 0.72, 1.40, 1, 0.38, 0.05],
   [11.7, 2.77, 2.0, 0.93, 1.76, 1.22, 0.70, 1.32, 0.95, 0.28, 0.04], [12.2, 2.74, 2.0, 0.995, 1.74, 1.14, 0.66, 1.20, 0.85, 0.22, 0.03], [12.8, 2.69, 1.99, 1.095, 1.71, 1.04, 0.6, 1.0, 0.7, 0.14, 0.02], [13.35, 2.60, 1.97, 1.205, 1.68, 0.92, 0.52, 0.8, 0.55, 0.08, 0]
 ]);
 const spow = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
@@ -164,7 +164,7 @@ const bumpZ = (d, y) => 0.15 * Math.exp(-Math.pow((d - 4.72) / 0.52, 2) - Math.p
 const lipLine = L => { const R = []; for (let i = 0; i < L.length - 1; i++) for (let k = 0; k < LN[i]; k++) { const f = k / LN[i]; R.push(L[i].map((v, j) => lerp(v, L[i + 1][j], f))); } R.push(L[L.length - 1].slice()); return R; };
 const LIPO = lipLine(LIP);
 /* derselbe Linienzug auf der Verkleidung bei d = 6: Rumpfquerschnitt von der Schulter bis unten innen */
-const C6 = (function () { const c = wideC(6.0), y = z => humpY(c, z); return lipLine([[6, y(0.98), 0.98], [6, y(1.47), 1.47], [6, c[1], c[3]], [6, c[2] + 0.02, c[6]], [6, c[2], 0.70]]).map(q => { if (q[1] > c[1] - 1e-6) q[1] = y(q[2]); return q; }); })();
+const C6 = (function () { const c = wideC(6.0), y = z => humpY(c, z); return lipLine([[6, y(0.98), 0.98], [6, y(1.47), 1.47], [6, c[1], c[3]], [6, c[2] + 0.02, c[6]], [6, c[2], 0.70]]).map(q => { if (q[1] > c[1] - 1e-6) q[1] = y(q[2]); else if (q[1] > c[2] + 0.021) q[2] = sideAt(wideC, 6, q[1]); else if (q[2] > c[6] - RC) { q[2] = Math.min(q[2], c[6] - RC); q[1] = c[2]; } return q; }); })();
 const cowlP = (s, f, j) => { const a = LIPO[j], b = C6[j], e = sstep(0, 1, f); return V(X(lerp(a[0], b[0], f)), lerp(a[1], b[1], 0.35 * f + 0.65 * e), s * lerp(a[2], b[2], 0.35 * f + 0.65 * e)); };
 /* Kanal: vom Umriss der Lippe über ein Oval zum halben Kreis vor dem Fan. [Mitte y, Mitte z, halbe Höhe, halbe Breite, Form] */
 const ductC = curve([[5.0, 1.74, 1.22, 0.40, 0.42, 4], [5.6, 1.72, 1.24, 0.42, 0.37, 3], [6.2, 1.76, 1.12, 0.43, 0.36, 2.6], [6.9, 1.84, 0.86, 0.46, 0.36, 2.4], [7.6, 1.89, 0.52, 0.53, 0.38, 2.2], [8.25, 1.90, 0.30, 0.575, 0.36, 2]]), DM = 44;
@@ -206,6 +206,10 @@ function inSkin(d, y, z, c) {
   P_FUS.g.add(new T.Mesh(wg, [MAT.body])); P_AFT.g.add(new T.Mesh(ag, [MAT.body]));
   /* Platte hinten um die Düse. Unten offen, damit die Düse nach unten schwenken kann */
   { const r = halfOf(wideC, 13.35).filter(q => q[0] > 1.62 || q[1] > 0.67), sh = new T.Shape(); r.forEach((p, i) => i ? sh.lineTo(p[1], p[0]) : sh.moveTo(p[1], p[0])); sh.lineTo(0.68, 1.62); for (let k = 0; k <= 16; k++) { const a = lerp(-0.42, PI / 2, k / 16); sh.lineTo(0.68 * Math.cos(a), 1.88 + 0.66 * Math.sin(a)); } const g1 = new T.ShapeGeometry(sh).rotateY(-PI / 2); [1, -1].forEach(s => { const m = mesh(g1.clone().scale(1, 1, s), MAT.g2, X(13.34), 0, 0); P_AFT.g.add(m); }); }
+  /* Verkleidung um die Düse: verjüngt sich vom Rumpfende auf den Düsenring, Hinterkante gezackt, unten offen für die geschwenkte Düse */
+  { const a0 = -0.42, a1 = PI + 0.42, NTZ = 13, tri = u => 1 - Math.abs(2 * ((u * NTZ) % 1) - 1), Psh = (u, v) => { const a = lerp(a0, a1, u), d = 13.30 + v * (0.27 + 0.07 * tri(u)), r = lerp(0.705, 0.588, Math.pow(v, 0.8)); return V(X(d), 1.88 + r * Math.sin(a), r * Math.cos(a)); }; P_AFT.g.add(new T.Mesh(surf(Psh, NTZ * 8, 6, { out: p => V(0, p.y - 1.88, p.z), uv: (u, v) => planUV(Psh(u, v)) }), MAT.body)); P_AFT.g.add(new T.Mesh(surf((u, v) => { const p = Psh(u, v), q = V(0, p.y - 1.88, p.z).normalize().multiplyScalar(-0.012); return p.add(q); }, NTZ * 8, 6, { out: p => V(0, 1.88 - p.y, -p.z) }), MAT.nozS)); }
+  /* dunkles Band unter der Naht zwischen Einlaufverkleidung und Rumpf, damit dort nichts Helles durchscheint */
+  P_INT.g.add(new T.Mesh(loft([5.86, 6.14].map(d => ringOf(wideC, d, -0.02)), { mats: (i, j) => { const n = ringOf(wideC, 6).length, hh = halfOf(wideC, 6).length, k = j < hh - 1 ? j : n - 1 - j; return k >= NT - 2 && k < NT + NSD + 3 ? 0 : -1; } }), [MAT.g2]));
   [1, -1].forEach(s => {
     /* Einlaufverkleidung und Lippe */
     P_INT.g.add(new T.Mesh(loft(span(0, 1, 18).map(f => LIPO.map((q, j) => cowlP(s, f, j))), { open: true, uvf: planUV }), MAT.body));

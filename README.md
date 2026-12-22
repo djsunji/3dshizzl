@@ -3023,7 +3023,7 @@ Lernmodell, nicht für Flugbetrieb oder Unterhalt. Prüfströme A bis D und Zone
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/f-35b](https://djsunji.github.io/3dshizzl/f-35b/)
 
 - 74 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; Hubgebläse, Kupplung und Triebwerk lassen sich längs aufschneiden
-- Aussenform und Lackierung nach dem Seitenriss des Herstellers und nach Fotos: schräg abfallende Schultern über den Einlaufkanälen, gewölbte Flanken, dunkles Grau mit helleren Streifen über den Fugen, eigene Bilder für Rücken, Bauch und Flanke
+- Aussenform und Lackierung nach dem Seitenriss des Herstellers und nach Fotos: schräg abfallende Schultern über den Einlaufkanälen, gewölbte Flanken, gezackte Verkleidung um die Düse, Schacht- und Fahrwerksklappen mit Dicke und Rippen, dunkles Grau mit helleren Streifen über den Fugen, eigene Bilder für Rücken, Bauch und Flanke
 - Senkrecht starten, schweben, auf der Stelle drehen, seitwärts gleiten und senkrecht landen; die Regler bedienen das Flugzeug auch von Hand
 - Umbau im Flug: Klappen öffnen, die Kupplung bringt das Gebläse auf Drehzahl, die Verriegelung greift, die Düse schwenkt
 - Kurzstart mit 15 bis 27 t, Übergang vom Flügel auf die Strahlen, rollende Landung mit 70 kt, Landung auf einem Schiffsdeck in Fahrt
