@@ -1556,7 +1556,8 @@ c = comp({
   const ld3 = (x, z) => { const s = Math.sign(z), g = new T.BoxGeometry(1.53, 1.6, 1.56); g.translate(x, CFLOOR + 0.8, z); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { if (p.getY(i) < CFLOOR + 0.5 && Math.abs(p.getZ(i)) > Math.abs(z) + 0.5) p.setZ(i, z + s * 0.28); } g.computeVertexNormals(); return g; };
   for (let x = 9.6; x < 26.5; x += 1.6) [-0.82, 0.82].forEach(z => L.push(ld3(x, z)));
   for (let x = 45.4; x < 56.5; x += 1.6) [-0.82, 0.82].forEach(z => L.push(ld3(x, z)));
-  Fl.push(box(18.0, 0.05, 2 * halfW(18, CFLOOR), 18.0, CFLOOR - 0.03, 0), box(13.6, 0.05, 2 * halfW(51, CFLOOR), 51.6, CFLOOR - 0.03, 0));
+  /* Boden folgt der Rumpfbreite an jeder Station: im verjüngten Heck ragte die frühere Platte bis 18 cm durch die Haut */
+  [[9.0, 27.0], [44.8, 58.4]].forEach(r => [0, 1].forEach(k => { const y = CFLOOR - 0.005 - 0.05 * k; Fl.push(gridGeo(stepsBy(r[0], r[1], 0.4), [-1, 1], (x, e) => [x, y, e * Math.max(0.05, halfW(x, CFLOOR - 0.055, 0.04))], { flip: !!k })); }));
   c.add(merge(L), c.m(0xb9bec4, { metal: 0.6, rough: 0.45 }), null, 'LD3-Container');
   c.add(merge(Fl), c.m(0x55595e, { rough: 0.9 }), null, 'Cargo floor');
 })();
@@ -1768,7 +1769,7 @@ c = comp({
   const F = [];
   for (let x = 2.2; x < 73; x += 1.2) F.push(gridGeo([0, 1], TS.filter((_, i) => i % 2 === 0), (k, t) => fpt(x + k * 0.05, t, -0.05)));
   [-PI / 2 + 0.4, -0.2, 0.3, 0.9, PI / 2, PI - 0.9, PI - 0.3, PI + 0.2].forEach(t => F.push(gridGeo(stepsBy(2.2, 66, 1.0), [0, 1], (x, k) => fpt(x, t + k * 0.02, -0.04))));
-  F.push(lathe(range(0, 1, 10).map(u => [2.36 * Math.sin(u * PI / 2) + 0.01, 64.2 + 0.9 * Math.cos(u * PI / 2)]), 32, 'x').scale(1, 1.04, 1).translate(0, 0.46, 0));
+  F.push(lathe(range(0, 1, 10).map(u => [2.36 * Math.sin(u * PI / 2) + 0.01, 64.2 + 0.9 * Math.cos(u * PI / 2)]), 32, 'x').scale(1, (sec(64.2).hh - 0.07) / 2.37, (sec(64.2).w - 0.07) / 2.37).translate(0, sec(64.2).yc, 0));   // Druckschott an den Querschnitt angepasst (ragte unten 7 cm heraus)
   c.add(merge(F), c.m(0x8fa3b5, { metal: 0.5, rough: 0.45 }));
 })();
 /* ====================== BEDIENUNG UND DARSTELLUNG ====================== */
