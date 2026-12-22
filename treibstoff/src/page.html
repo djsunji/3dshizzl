@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>Aviation Fuel · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D teaching model of aviation fuel for pilot theory (021 Aircraft General Knowledge, 033, 070). Fuel laboratory: Avgas 100LL and UL91, Jet A, Jet A-1, Jet B wide-cut, SAF blend, colours and labels, density and hydrometer, flash point and flammability limits, vapour pressure and vapour lock, freezing point and wax, water detector. Cut-open wing tank: dissolved and free water, condensation, sump drain, microbial growth, cold soak and TAT, FSII, ice on the fuel oil heat exchanger. Airbus A321neo pressure refuelling, litres to kilograms, Gimli Glider, vent and surge tank, spill, safety zones, passengers on board. Cessna 172 overwing refuelling, bonding, static electricity, nozzle shapes, fuel sample, octane number, misfuelling with jet fuel and power loss after take-off.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#dfe7f1;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0b1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe6ef}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.tag{transform:translate(-50%,calc(-100% - 6px))}
+.lbl.tag small,.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.note.up{transform:translate(-50%,calc(-100% - 10px))}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note,:root[data-theme=dark] #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small,:root[data-theme=dark] #labels .lbl.tag small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note,:root:not([data-theme=light]) #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small,:root:not([data-theme=light]) #labels .lbl.tag small{color:#a8b6ca}
+}
+/* Ansage oben links: was gerade passiert */
+#call{position:absolute;left:16px;top:14px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 300px);padding:8px 14px 9px 11px;border-radius:13px;background:rgba(6,10,17,.88);border-left:5px solid var(--c,#fff);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}
+#call small{flex:none;font:700 10px/1.2 var(--ar-font);letter-spacing:.07em;text-transform:uppercase;color:#b6c3d4}
+#call b{font:700 15px/1.2 var(--ar-font);color:var(--c)}
+#call.red{--c:#ff7a85}#call.amber{--c:#ffc233}#call.green{--c:#42e283}#call.blue{--c:#a9cbff}
+:root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
+/* Werte oben rechts: wahr und angezeigt */
+#hud{width:252px;padding:9px 11px 10px;pointer-events:auto}
+#hud .hh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#hud .hh b{font:700 12.5px/1.2 var(--ar-font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.25}
+#hud th{font:600 10.5px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:2px 0 3px 6px}
+#hud th:first-child{text-align:left;padding-left:0}
+#hud td{padding:3px 0 3px 6px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--ar-border);white-space:nowrap}
+#hud td:first-child{text-align:left;padding-left:0;color:var(--ar-muted)}
+#hud td.bad{color:var(--ar-bad);font-weight:700}
+#hud td.ok{font-weight:700}
+#hud canvas{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px}
+#hudCv{background:transparent}
+#hud canvas[hidden],#hud table[hidden],#hud.empty{display:none}
+#hud .cap{margin-top:5px;font-size:11px;line-height:1.35;color:var(--ar-muted)}
+#hud .cap:empty{display:none}
+#hint{max-width:calc(100% - 300px)}
+/* Zeit: abspielen, anhalten, springen */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover{background:var(--ar-accent-bg)}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tSl{width:clamp(80px,22cqw,240px);height:26px;margin:0;touch-action:pan-x}
+#tOut{flex:none;min-width:44px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(78% - 190px)}}
+@container stage (max-width:800px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@container stage (max-width:540px){#tSl{width:70px}}
+/* Handy: kurzer Titel, Fach klein, damit beides in die Kopfzeile passt */
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+/* Bausteine im Menü */
+.scr{display:block;width:100%;height:auto;margin:4px 0 0;border-radius:14px;touch-action:manipulation}
+.scr.sq{max-width:300px;margin-left:auto;margin-right:auto}
+.scr.chart{background:var(--ar-bg);border:1px solid var(--ar-border)}
+.scrcap{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+.pick button:disabled{opacity:.42;cursor:default}
+.pick .wide{grid-column:1/-1}
+.evs{display:grid;gap:6px;margin-top:8px}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:1px 10px;width:100%;padding:7px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);text-align:left;cursor:pointer}
+.ev:hover{border-color:var(--ar-primary)}
+.ev.now{border-color:var(--ar-primary);background:var(--ar-accent-bg)}
+.ev span{grid-row:span 2;font:700 12px/1 var(--ar-font);color:var(--ar-muted);font-variant-numeric:tabular-nums}
+.ev b{font:700 13px/1.3 var(--ar-font)}
+.ev small{font-size:11.5px;line-height:1.3;color:var(--ar-muted)}
+.legend{margin-top:8px}
+.legend i{height:4px}
+.legend i.th{height:2px;background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+.slrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;font-weight:600;font-size:14px}
+.slrow output{color:var(--ar-muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.box{margin-top:10px}
+.box[hidden]{display:none}
+.btn.wide{width:100%;margin-top:10px}
+@media (max-width:820px){
+  .lbl.st,.lbl.note,.lbl.tag{font-size:10px}.lbl.st small,.lbl.note small,.lbl.tag small{font-size:9.5px}
+  #hud{width:168px;padding:6px 8px}
+  #hud .hh{display:none}
+  #hud table{font-size:10.5px}
+  #hud th{font-size:9.5px}
+  #hud td{padding:2px 0 2px 4px}
+  #hud canvas{margin-top:2px}
+  #hud .cap{display:none}
+  #hud tr.mi,#hud canvas{display:none}
+  #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px 8px 3px 3px;border-radius:13px;gap:4px}
+  #timebar button{min-height:30px;min-width:30px}
+  #timebar .sec{display:none}
+  #tSl{width:clamp(70px,calc(100cqw - 290px),130px)}
+  #tOut{min-width:36px;font-size:11.5px}
+  #call{left:8px;top:50px;max-width:calc(100% - 190px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}
+  #call b{font-size:12px}
+  #call small{font-size:9px}
+  #hint{display:none}
+}
+/* Treibstoff */
+#call.grey{--c:#cbd5e1}
+#stage{background:radial-gradient(120% 90% at 45% 35%,#f4f8fd 0,#dbe5f1 60%,#c6d4e4 100%)}
+:root[data-theme=dark] #stage{background:radial-gradient(120% 90% at 45% 35%,#16233c 0,#0b1426 65%,#070d1a 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:radial-gradient(120% 90% at 45% 35%,#16233c 0,#0b1426 65%,#070d1a 100%)}}
+.sub{margin-top:10px}
+.sub[hidden]{display:none}
+#timebar[hidden]{display:none}
+.out{margin-top:8px;padding:10px 12px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-bg);font-size:13.5px;line-height:1.45}
+.out b{font-weight:700}
+.out .bad{color:var(--ar-bad);font-weight:700}.out .good{color:var(--ar-good);font-weight:700}
+.chb{margin-top:14px}
+[data-for][hidden],.chb[hidden]{display:none}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Aviation Fuel</h1><p>Grades and colours · density · flash point and vapour · water in the tank · freezing point · refuelling a Cessna 172 and an A321neo</p></div><span class="ar-chip" title="021 Airframe, Systems, Power Plant">021 Airframe, Systems, Power Plant</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view: fuel laboratory, wing tank, Airbus A321neo and Cessna 172 at the pump">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Loading …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan.</p>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="hud"><div class="hh"><b id="hudT">Fuel</b></div><table id="hudTab"></table><canvas id="hudCv" width="460" height="240" aria-label="Curve for the present state"></canvas><p class="cap" id="hudCap"></p></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="100" step="0.05" value="0" aria-label="Time"><output id="tOut">0:00</output></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="lab" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 001.4 2h11.2A1.5 1.5 0 0019 19L14 9V3M7.5 14h9"/></svg>Lab</button><button type="button" class="ar-tab" role="tab" data-tab="tank" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z"/></svg>Tank</button><button type="button" class="ar-tab" role="tab" data-tab="fuel" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h9v17M3 21h13M7.5 7h4v4h-4zM14 11h3v6a1.5 1.5 0 003 0V9l-3-3"/></svg>Refuel</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets up the experiment, the aircraft and the view.</p>
+    <div class="les" id="lessons"></div>
+    <h3 class="ar-h3">Show</h3>
+    <label class="opt" id="lblRow"><span><b>Labels</b><small>Names of the parts in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn" checked></label>
+    <h3 class="ar-h3">In numbers</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">The aircraft are the full models of the <b>Airbus A321neo</b> and the <b>Cessna 172</b> from this collection. The laboratory and the wing tank are drawn enlarged, drops, ice and wax are much too big. The tank is a simplified piece of a wing, not a drawing of one type.</p>
+    <p class="ar-intro">From data sheets and official papers: colours, flash and freezing points, density range, vapour pressure of Avgas, lead content, nozzle sizes, zones around vents, the figures of the Gimli Glider. <b>Teaching values</b>, calculated or assumed: vapour curves, water quantities, cooling of the tank, microbial growth, ice blockage, flow of 1,000 l/min, size of the surge tank, voltages, octane number of mixtures and the shortened take-off with jet fuel. Real fuel may be stale or mixed and behave differently.</p>
+    <p class="ar-intro">Content after the EASA learning objectives for 021, with links to 033 and 070. Teaching model, <b>not for operating or refuelling an aircraft</b>: use the aircraft manual and the rules of the airport.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="lab" hidden>
+    <p class="ar-intro">Six experiments on one bench. Choose one and change the values.</p>
+    <div class="pick"><button type="button" data-act="go:lab:grades">Grades<small>Colours and labels</small></button><button type="button" data-act="go:lab:dens">Density<small>Hydrometer and scale</small></button><button type="button" data-act="go:lab:flash">Flash point<small>Vapour and flame</small></button><button type="button" data-act="go:lab:boil">Vapour lock<small>Fuel at altitude</small></button><button type="button" data-act="go:lab:cold">Freezing point<small>Four samples</small></button><button type="button" data-act="go:lab:water">Water test<small>Eye and detector</small></button></div>
+    <div class="out" id="labTxt" aria-live="polite"></div>
+    <div class="sub" data-for="lab:grades"><h3 class="ar-h3">Fuel</h3><div class="pick"><button type="button" data-act="pick:ll">Avgas 100LL</button><button type="button" data-act="pick:ul">Avgas UL91</button><button type="button" data-act="pick:a1">Jet A-1</button><button type="button" data-act="pick:saf">SAF blend</button><button type="button" data-act="pick:b">Jet B</button></div></div>
+    <div class="sub" data-for="lab:flash,boil"><h3 class="ar-h3">Fuel</h3><div class="pick three"><button type="button" data-act="fg:a1">Jet A-1</button><button type="button" data-act="fg:b">Jet B</button><button type="button" data-act="fg:ll">Avgas</button></div><div class="slrow"><span>Temperature</span><output id="ltOut"></output></div><input type="range" id="ltSl" min="-40" max="60" step="1" value="15" aria-label="Temperature"></div>
+    <div class="sub" data-for="lab:boil"><div class="slrow"><span>Altitude</span><output id="ftOut"></output></div><input type="range" id="ftSl" min="0" max="40000" step="500" value="0" aria-label="Altitude"></div>
+    <div class="sub" data-for="lab:dens"><div class="slrow"><span>Temperature</span><output id="dtOut"></output></div><input type="range" id="dtSl" min="-40" max="50" step="1" value="15" aria-label="Temperature"></div>
+    <div class="sub" data-for="lab:cold"><div class="slrow"><span>Temperature of the bath</span><output id="ctOut"></output></div><input type="range" id="ctSl" min="-70" max="10" step="1" value="15" aria-label="Temperature of the bath"></div>
+    <div class="sub" data-for="lab:water"><div class="slrow"><span>Free water</span><output id="pmOut"></output></div><input type="range" id="pmSl" min="0" max="200" step="5" value="0" aria-label="Free water"></div>
+    <div class="chb" id="labCh"><h3 class="ar-h3" id="labT"></h3><canvas class="scr chart" id="labCv" width="640" height="360" aria-label="Curve for the present state"></canvas><div class="legend" id="labLg"></div></div>
+  </div>
+
+  <div class="ar-panel" data-panel="tank" hidden>
+    <p class="ar-intro">A piece of a wing tank, cut open. Below it: the fuel line to the engine.</p>
+    <div class="pick"><button type="button" data-act="go:tank:water">Water<small>Flight and night</small></button><button type="button" data-act="go:tank:grow">Growth<small>Eight weeks</small></button><button type="button" data-act="go:tank:cold">Cold soak<small>Eight hours of cruise</small></button><button type="button" data-act="go:tank:ice">Ice<small>Heat exchanger</small></button></div>
+    <div class="out" id="tankTxt" aria-live="polite"></div>
+    <div class="sub" data-for="tank:water"><h3 class="ar-h3">Additive</h3><div class="pick"><button type="button" data-act="ad:">None</button><button type="button" data-act="ad:fsii">FSII<small>Anti-icing</small></button></div><div class="pick"><button type="button" class="wide" data-act="drain:1">Drain the sump<small>In the morning</small></button></div></div>
+    <div class="sub" data-for="tank:grow"><h3 class="ar-h3">What you do</h3><div class="pick three"><button type="button" data-act="ad:">Nothing</button><button type="button" data-act="ad:drain">Drain<small>Every week</small></button><button type="button" data-act="ad:bio">Biocide</button></div></div>
+    <div class="sub" data-for="tank:cold"><h3 class="ar-h3">Fuel</h3><div class="pick"><button type="button" data-act="cg:a">Jet A<small>Freezes at −40 °C</small></button><button type="button" data-act="cg:a1">Jet A-1<small>Freezes at −47 °C</small></button></div><div class="slrow"><span>Outside air (SAT)</span><output id="saOut"></output></div><input type="range" id="saSl" min="-80" max="-45" step="1" value="-70" aria-label="Outside air (SAT)"><h3 class="ar-h3">At the limit</h3><div class="pick three"><button type="button" data-act="ac:none">Nothing</button><button type="button" data-act="ac:desc">Descend<small>6,000 ft</small></button><button type="button" data-act="ac:fast">Faster<small>Mach +0.02</small></button></div></div>
+    <div class="sub" data-for="tank:ice"><h3 class="ar-h3">What happens</h3><div class="pick three"><button type="button" data-act="id:">No action</button><button type="button" data-act="id:idle">Idle first<small>Then thrust</small></button><button type="button" data-act="ad:fsii">With FSII<small>No ice</small></button></div></div>
+    <div class="chb" id="tankCh"><h3 class="ar-h3" id="tankT"></h3><canvas class="scr chart" id="tankCv" width="640" height="360" aria-label="Curve for the present state"></canvas><div class="legend" id="tankLg"></div></div>
+  </div>
+
+  <div class="ar-panel" data-panel="fuel" hidden>
+    <h3 class="ar-h3">Airbus A321neo</h3>
+    <div class="pick"><button type="button" data-act="go:jet:fill">Refuel<small>Pressure refuelling</small></button><button type="button" data-act="go:jet:calc">Calculate<small>Litres to kilograms</small></button><button type="button" data-act="go:jet:spill">Overflow<small>Valve stays open</small></button><button type="button" data-act="go:jet:zones">Safety zones<small>Around the vapour</small></button><button type="button" class="wide" data-act="go:jet:pax">Passengers on board<small>Precautions</small></button></div>
+    <h3 class="ar-h3">Cessna 172</h3>
+    <div class="pick"><button type="button" data-act="go:ga:fill">Refuel<small>Over the wing</small></button><button type="button" data-act="go:ga:nozzle">Nozzles<small>What fits</small></button><button type="button" data-act="go:ga:drain">Fuel sample<small>Check the sump</small></button><button type="button" data-act="go:ga:mis">Take-off<small>With wrong fuel</small></button></div>
+    <div class="out" id="fuelTxt" aria-live="polite"></div>
+    <div class="sub" data-for="jet:fill"><div class="slrow"><span>Preselected mass</span><output id="kgOut"></output></div><input type="range" id="kgSl" min="5000" max="19000" step="500" value="15000" aria-label="Preselected mass"><div class="slrow"><span>Fuel temperature</span><output id="jtOut"></output></div><input type="range" id="jtSl" min="-20" max="40" step="1" value="15" aria-label="Fuel temperature"></div>
+    <div class="sub" data-for="jet:calc"><h3 class="ar-h3">Factor</h3><div class="pick"><button type="button" data-act="fac:0.8">0.80<small>kg per litre</small></button><button type="button" data-act="fac:1.77">1.77<small>lb per litre</small></button></div></div>
+    <div class="sub" data-for="jet:spill"><h3 class="ar-h3">Dead man's switch</h3><div class="pick"><button type="button" data-act="st:0">Held<small>Pump runs</small></button><button type="button" data-act="st:1">Released<small>Flow stops</small></button></div></div>
+    <div class="sub" data-for="ga:fill"><h3 class="ar-h3">Bonding cable</h3><div class="pick"><button type="button" data-act="bd:1">Connected</button><button type="button" data-act="bd:0">Forgotten</button></div></div>
+    <div class="sub" data-for="ga:nozzle"><h3 class="ar-h3">Nozzle</h3><div class="pick three"><button type="button" data-act="noz:av">Avgas</button><button type="button" data-act="noz:jet">Jet, wide</button><button type="button" data-act="noz:jr">Jet, narrow</button></div></div>
+    <div class="sub" data-for="ga:drain"><h3 class="ar-h3">What is in the cup</h3><div class="pick"><button type="button" data-act="smp:ok">Good fuel</button><button type="button" data-act="smp:water">Some water</button><button type="button" data-act="smp:allwater">Only water</button><button type="button" data-act="smp:jet">Jet fuel mixed in</button></div></div>
+    <div class="sub" data-for="ga:mis"><div class="slrow"><span>Jet fuel in the tank</span><output id="mjOut"></output></div><input type="range" id="mjSl" min="0" max="100" step="5" value="100" aria-label="Jet fuel in the tank"></div>
+    <div class="chb" id="fuelCh"><h3 class="ar-h3" id="fuelT"></h3><canvas class="scr chart" id="fuelCv" width="640" height="360" aria-label="Curve for the present state"></canvas><div class="legend" id="fuelLg"></div></div>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*A321*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
