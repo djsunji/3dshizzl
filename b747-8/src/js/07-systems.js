@@ -27,7 +27,10 @@ const FUEL = { plane: new T.Plane(V(0, -1, 0), 0) };
     c.add(gb, shell, null, t[2]); if (t[3]) c.add(gb, mFuel, null, t[2] + ', fuel');
   });
   const gh = both(foilGeo(HT, stepsBy(1.8, 9.0, 0.9), 0.14, 0.62, { sc: 0.8, nF: 8 }));
-  c.add(gh, shell, THS.inner, 'Horizontal stabiliser tank'); c.add(gh, mFuel, THS.inner, 'Stabiliser tank, fuel');
+  /* Der Tank dreht mit dem Höhenleitwerk mit, gehört aber zum Kraftstoffsystem: Er ist nur sichtbar, wenn dieses eingeblendet ist
+     (vorher blieb er immer an und schaute am Heck neben der Leitwerkswurzel aus dem Rumpf) */
+  const hTank = new T.Group(), fuelG = c.g; Object.defineProperty(hTank, 'visible', { get: () => fuelG.visible, set: () => {} }); THS.inner.add(hTank);
+  c.add(gh, shell, hTank, 'Horizontal stabiliser tank'); c.add(gh, mFuel, hTank, 'Stabiliser tank, fuel');
   const mL = flowMat(c, 0xff9c33, 'fuel'), L = [], P = [];
   ENGS.forEach(D => {
     const side = Math.sign(D.z), s = Math.abs(D.z), sp = D.no === 2 || D.no === 3 ? 9.0 : 20.5, pump = onW(sp, 0.2, -0.7, side);
@@ -187,8 +190,8 @@ const GLOW = (function () { const cv = document.createElement('canvas'); cv.widt
 c = comp({
   id: 'sensoren', name: 'Air data sensors', short: 'Sensors', cat: 'Avionics and lights', ata: '34', color: 0x7ee0c2, anchor: [4.0, -0.6, 2.6],
   text: 'At the nose, pitot probes measure total pressure, static ports the ambient pressure, and angle-of-attack sensors and temperature probes the state of the air. From these the air data computers calculate airspeed, altitude, Mach number and angle of attack for the displays, autopilot and flight controls.',
-  facts: [['Pitot probes', '3, heated'], ['Angle-of-attack sensors', '2'], ['Temperature probes', 'TAT-Sonde'], ['Computers', 'Air data and inertial reference system']],
-  parts: ['Pitot probes', 'Angle-of-attack sensors', 'Static ports', 'TAT-Sonde']
+  facts: [['Pitot probes', '3, heated'], ['Angle-of-attack sensors', '2'], ['Temperature probes', 'TAT probe'], ['Computers', 'Air data and inertial reference system']],
+  parts: ['Pitot probes', 'Angle-of-attack sensors', 'Static ports', 'TAT probe']
 });
 (function () {
   const P = [], mS = c.m(0x9aa3ab, { metal: 0.9, rough: 0.25 });

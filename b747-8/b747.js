@@ -236,12 +236,13 @@ const sideV = (v, side) => V(v.x, v.y, v.z * side);
    Quelle: Boeing «747-8 Airplane Characteristics for Airport Planning» D6-58326-3 Rev E (Jan. 2026): Seitenansicht Bild 2.3.2,
    Draufsicht 1:500 Bild 9.1.2, Querschnitt Bild 2.5.2, Türpositionen Bild 2.7.1, Pilotenauge Bild 4.4.
    Oberkante FT, Unterkante FB und halbe Breite FW sind aus den Zeichnungen abgegriffen und über u = Wurzel(x) geglättet (Abweichung
-   zur Zeichnung höchstens 4 cm). Der Querschnitt hat eine untere Hälfte (fast kreisrund) und eine obere Hälfte, die im Buckel zu dem
+   zur Zeichnung höchstens 4 cm). Der erste Meter (Radom) folgt einer glatten Kuppe h = a·Wurzel(x) + b·x,
+   die bei x = 1 m in Wert und Steigung an die Tabelle anschliesst: Die Zeichnung zeigt dort eine runde Kappe ohne Absatz. Der Querschnitt hat eine untere Hälfte (fast kreisrund) und eine obere Hälfte, die im Buckel zu dem
    eiförmigen Profil aus Bild 2.5.2 wird: Die Seitenwände des Oberdecks laufen schräg nach innen, oben ein runder Scheitel. */
 const LEN = 74.22, LOA = 76.25;           // Rumpflänge; Gesamtlänge bis zur Hinterkante der Seitenflossenspitze
-const FT_T = [[0.0,0.0219],[0.001,0.0541],[0.003,0.0826],[0.006,0.1059],[0.01,0.1257],[0.016,0.1422],[0.022,0.1562],[0.031,0.1682],[0.04,0.1788],[0.051,0.1886],[0.062,0.1982],[0.076,0.2082],[0.09,0.2193],[0.106,0.2319],[0.122,0.2467],[0.141,0.2643],[0.16,0.2853],[0.181,0.3103],[0.203,0.3399],[0.226,0.3738],[0.25,0.4113],[0.276,0.4515],[0.302,0.4934],[0.331,0.5361],[0.36,0.5788],[0.391,0.6205],[0.422,0.6604],[0.456,0.698],[0.49,0.7335],[0.526,0.7672],[0.562,0.7994],[0.601,0.8304],[0.64,0.8604],[0.681,0.8898],[0.723,0.9189],[0.766,0.9478],[0.81,0.977],[0.856,1.0066],[0.902,1.0369],[0.951,1.0679],[1.0,1.0996],[1.051,1.1317],[1.103,1.1645],[1.156,1.1976],[1.21,1.2313],[1.266,1.2652],[1.323,1.2995],[1.381,1.3341],[1.44,1.3689],[1.501,1.4038],[1.562,1.4389],[1.626,1.4741],[1.69,1.5092],[1.756,1.5444],[1.823,1.5795],[1.891,1.6146],[1.96,1.6499],[2.031,1.6853],[2.103,1.7209],[2.176,1.7568],[2.25,1.7931],[2.326,1.8298],[2.402,1.867],[2.481,1.9047],[2.56,1.943],[2.641,1.982],[2.723,2.0218],[2.806,2.0623],[2.89,2.1037],[2.976,2.1461],[3.062,2.1894],[3.151,2.2338],[3.24,2.2793],[3.331,2.326],[3.422,2.374],[3.516,2.4233],[3.61,2.4739],[3.706,2.5259],[3.803,2.5793],[3.901,2.6341],[4.0,2.6903],[4.101,2.7479],[4.202,2.807],[4.306,2.8675],[4.41,2.9295],[4.516,2.9944],[4.622,3.0647],[4.731,3.1429],[4.84,3.2316],[4.951,3.3301],[5.062,3.4332],[5.176,3.5357],[5.29,3.6323],[5.406,3.7205],[5.522,3.8008],[5.641,3.8735],[5.76,3.9392],[5.881,3.9982],[6.003,4.0511],[6.126,4.0982],[6.25,4.1402],[6.376,4.1774],[6.503,4.2103],[6.631,4.2394],[6.76,4.2652],[6.891,4.288],[7.022,4.3084],[7.156,4.3268],[7.29,4.3437],[7.426,4.3592],[7.562,4.3736],[7.701,4.3867],[7.84,4.3986],[7.981,4.4094],[8.123,4.4191],[8.266,4.4278],[8.41,4.433],[23.5,4.433],[24.0,4.4281],[24.5,4.4093],[25.0,4.3871],[25.5,4.3611],[26.0,4.3312],[26.5,4.2973],[27.0,4.2591],[27.5,4.217],[28.0,4.1712],[28.5,4.1221],[29.0,4.07],[29.5,4.0153],[30.0,3.9582],[30.5,3.8991],[31.0,3.8384],[31.5,3.7766],[32.0,3.7148],[32.5,3.6541],[33.0,3.5959],[33.5,3.5411],[34.0,3.4899],[34.5,3.4423],[35.0,3.4],[35.5,3.4],[69.5,3.398],[70.0,3.3496],[71.5,3.3496],[72.0,3.3486],[72.5,3.2931],[73.0,3.1847],[73.5,3.0071],[74.22,2.3806]];
-const FB_T = [[0.0,0.0219],[0.051,0.0219],[0.062,-0.055],[0.076,-0.1385],[0.09,-0.1978],[0.106,-0.2317],[0.122,-0.2469],[0.141,-0.2502],[0.181,-0.2502],[0.203,-0.2578],[0.226,-0.278],[0.25,-0.3076],[0.276,-0.3446],[0.302,-0.3868],[0.331,-0.4323],[0.36,-0.479],[0.391,-0.5247],[0.422,-0.5677],[0.456,-0.6066],[0.49,-0.642],[0.526,-0.6742],[0.562,-0.7039],[0.601,-0.7313],[0.64,-0.7571],[0.681,-0.7817],[0.723,-0.8056],[0.766,-0.8292],[0.81,-0.853],[0.856,-0.8775],[0.902,-0.9031],[0.951,-0.9297],[1.0,-0.9573],[1.051,-0.9858],[1.103,-1.015],[1.156,-1.045],[1.21,-1.0756],[1.266,-1.1068],[1.323,-1.1385],[1.381,-1.1705],[1.44,-1.203],[1.501,-1.2356],[1.562,-1.2685],[1.626,-1.3014],[1.69,-1.3344],[1.756,-1.3674],[1.823,-1.4002],[1.891,-1.4329],[1.96,-1.4656],[2.031,-1.4981],[2.103,-1.5305],[2.176,-1.5628],[2.25,-1.5949],[2.326,-1.6269],[2.402,-1.6587],[2.481,-1.6904],[2.56,-1.722],[2.641,-1.7533],[2.723,-1.7845],[2.806,-1.8155],[2.89,-1.8464],[2.976,-1.877],[3.062,-1.9075],[3.151,-1.9377],[3.24,-1.9677],[3.331,-1.9975],[3.422,-2.0271],[3.516,-2.0565],[3.61,-2.0856],[3.706,-2.1145],[3.803,-2.1431],[3.901,-2.1715],[4.0,-2.1997],[4.101,-2.2275],[4.202,-2.2552],[4.306,-2.2825],[4.41,-2.3096],[4.516,-2.3365],[4.622,-2.3631],[4.731,-2.3893],[4.84,-2.4154],[4.951,-2.4411],[5.062,-2.4666],[5.176,-2.4918],[5.29,-2.5168],[5.406,-2.5414],[5.522,-2.5657],[5.641,-2.5898],[5.76,-2.6136],[5.881,-2.6371],[6.003,-2.6603],[6.126,-2.6832],[6.25,-2.7058],[6.376,-2.7281],[6.503,-2.75],[6.631,-2.7717],[6.76,-2.7931],[6.891,-2.8142],[7.022,-2.8349],[7.156,-2.8553],[7.29,-2.8755],[7.426,-2.8953],[7.562,-2.9147],[7.701,-2.9339],[7.84,-2.9527],[7.981,-2.9712],[8.123,-2.9894],[8.266,-3.0072],[8.41,-3.0247],[8.556,-3.0418],[8.703,-3.0586],[8.851,-3.0751],[9.0,-3.0912],[9.151,-3.107],[9.303,-3.1224],[9.456,-3.1374],[9.61,-3.1521],[9.766,-3.1664],[9.922,-3.1803],[10.081,-3.1939],[10.24,-3.2071],[10.5,-3.2212],[11.0,-3.2572],[11.5,-3.2892],[12.0,-3.3176],[12.5,-3.3424],[13.0,-3.3639],[13.5,-3.3823],[14.0,-3.405],[14.5,-3.422],[15.0,-3.429],[15.5,-3.43],[49.5,-3.43],[50.0,-3.4107],[50.5,-3.3648],[51.0,-3.3154],[51.5,-3.2625],[52.0,-3.206],[52.5,-3.1457],[53.0,-3.0816],[53.5,-3.0137],[54.0,-2.9416],[54.5,-2.8655],[55.0,-2.7852],[55.5,-2.7006],[56.0,-2.6116],[56.5,-2.5181],[57.0,-2.42],[57.5,-2.3173],[58.0,-2.2106],[58.5,-2.1013],[59.0,-1.9904],[59.5,-1.8793],[60.0,-1.7691],[60.5,-1.6612],[61.0,-1.5562],[61.5,-1.4532],[62.0,-1.3509],[62.5,-1.248],[63.0,-1.1433],[63.5,-1.0366],[64.0,-0.9281],[64.5,-0.8181],[65.0,-0.7071],[65.5,-0.5952],[66.0,-0.4828],[66.5,-0.3701],[67.0,-0.2576],[67.5,-0.1454],[68.0,-0.0337],[68.5,0.0772],[69.0,0.1872],[69.5,0.2961],[70.0,0.4037],[70.5,0.5099],[71.0,0.6145],[71.5,0.7172],[72.0,0.818],[72.5,0.917],[73.0,1.0378],[73.5,1.2408],[74.22,2.296]];
-const FW_T = [[0.0,-0.016],[0.001,0.0049],[0.003,0.0269],[0.006,0.0487],[0.01,0.0712],[0.016,0.0937],[0.022,0.1168],[0.031,0.14],[0.04,0.1637],[0.051,0.1875],[0.062,0.2117],[0.076,0.2361],[0.09,0.2608],[0.106,0.2857],[0.122,0.3109],[0.141,0.3362],[0.16,0.3619],[0.181,0.3877],[0.203,0.4137],[0.226,0.4399],[0.25,0.4663],[0.276,0.4929],[0.302,0.5196],[0.331,0.5464],[0.36,0.5735],[0.391,0.6006],[0.422,0.6278],[0.456,0.6551],[0.49,0.6826],[0.526,0.7101],[0.562,0.7377],[0.601,0.7654],[0.64,0.7931],[0.681,0.8209],[0.723,0.8487],[0.766,0.8765],[0.81,0.9043],[0.856,0.9322],[0.902,0.96],[0.951,0.9878],[1.0,1.0156],[1.051,1.0433],[1.103,1.0711],[1.156,1.0987],[1.21,1.1263],[1.266,1.1538],[1.323,1.1812],[1.381,1.2085],[1.44,1.2357],[1.501,1.2628],[1.562,1.2897],[1.626,1.3165],[1.69,1.3432],[1.756,1.3697],[1.823,1.396],[1.891,1.4221],[1.96,1.4481],[2.031,1.4739],[2.103,1.4995],[2.176,1.5249],[2.25,1.5501],[2.326,1.5752],[2.402,1.6001],[2.481,1.6249],[2.56,1.6495],[2.641,1.674],[2.723,1.6984],[2.806,1.7226],[2.89,1.7468],[2.976,1.7708],[3.062,1.7947],[3.151,1.8185],[3.24,1.8423],[3.331,1.8659],[3.422,1.8895],[3.516,1.913],[3.61,1.9364],[3.706,1.9598],[3.803,1.9832],[3.901,2.0064],[4.0,2.0296],[4.101,2.0527],[4.202,2.0758],[4.306,2.0987],[4.41,2.1216],[4.516,2.1443],[4.622,2.167],[4.731,2.1896],[4.84,2.2121],[4.951,2.2344],[5.062,2.2567],[5.176,2.2788],[5.29,2.3008],[5.406,2.3226],[5.522,2.3444],[5.641,2.366],[5.76,2.3874],[5.881,2.4087],[6.003,2.4299],[6.126,2.4509],[6.25,2.4717],[6.376,2.4924],[6.503,2.5129],[6.631,2.5333],[6.76,2.5534],[6.891,2.5734],[7.022,2.5932],[7.156,2.6128],[7.29,2.6323],[7.426,2.6515],[7.562,2.6705],[7.701,2.6893],[7.84,2.7079],[7.981,2.7263],[8.123,2.7444],[8.266,2.7624],[8.41,2.7801],[8.556,2.7975],[8.703,2.8148],[8.851,2.8317],[9.0,2.8485],[9.151,2.865],[9.303,2.8812],[9.456,2.8972],[9.61,2.9129],[9.766,2.9283],[9.922,2.9435],[10.081,2.9584],[10.24,2.973],[10.5,2.9912],[11.0,3.0333],[11.5,3.0716],[12.0,3.1059],[12.5,3.136],[13.0,3.1619],[13.5,3.1836],[14.0,3.2015],[14.5,3.2161],[15.0,3.2276],[15.5,3.2365],[16.0,3.2429],[16.5,3.2474],[17.0,3.25],[52.5,3.25],[53.0,3.2445],[53.5,3.2336],[54.0,3.222],[54.5,3.2097],[55.0,3.1934],[55.5,3.1651],[56.0,3.1257],[56.5,3.0793],[57.0,3.03],[57.5,2.9794],[58.0,2.927],[58.5,2.8724],[59.0,2.8149],[59.5,2.7541],[60.0,2.6895],[60.5,2.6206],[61.0,2.5477],[61.5,2.4711],[62.0,2.3913],[62.5,2.3087],[63.0,2.2239],[63.5,2.1371],[64.0,2.0489],[64.5,1.9596],[65.0,1.8698],[65.5,1.7799],[66.0,1.6902],[66.5,1.6013],[67.0,1.5136],[67.5,1.4274],[68.0,1.3427],[68.5,1.2584],[69.0,1.1737],[69.5,1.0878],[70.0,0.9996],[70.5,0.9083],[71.0,0.813],[71.5,0.7128],[72.0,0.6067],[72.5,0.4939],[73.0,0.3734],[73.5,0.2443],[74.22,0.0416]];
+const FT_T = [[0.0,-0.02],[0.001,0.0077],[0.003,0.0283],[0.006,0.0489],[0.01,0.0696],[0.016,0.0943],[0.022,0.1151],[0.031,0.1418],[0.04,0.1652],[0.051,0.1909],[0.062,0.2143],[0.076,0.2415],[0.09,0.2668],[0.106,0.2936],[0.122,0.3189],[0.141,0.3471],[0.16,0.3738],[0.181,0.4019],[0.203,0.4299],[0.226,0.458],[0.25,0.486],[0.276,0.5152],[0.302,0.5433],[0.331,0.5736],[0.36,0.6027],[0.391,0.6329],[0.422,0.6621],[0.456,0.6932],[0.49,0.7233],[0.526,0.7543],[0.562,0.7844],[0.601,0.8162],[0.64,0.847],[0.681,0.8786],[0.723,0.9101],[0.766,0.9415],[0.81,0.9728],[0.856,1.0047],[0.902,1.0358],[0.951,1.0681],[1.0,1.0996],[1.051,1.1317],[1.103,1.1645],[1.156,1.1976],[1.21,1.2313],[1.266,1.2652],[1.323,1.2995],[1.381,1.3341],[1.44,1.3689],[1.501,1.4038],[1.562,1.4389],[1.626,1.4741],[1.69,1.5092],[1.756,1.5444],[1.823,1.5795],[1.891,1.6146],[1.96,1.6499],[2.031,1.6853],[2.103,1.7209],[2.176,1.7568],[2.25,1.7931],[2.326,1.8298],[2.402,1.867],[2.481,1.9047],[2.56,1.943],[2.641,1.982],[2.723,2.0218],[2.806,2.0623],[2.89,2.1037],[2.976,2.1461],[3.062,2.1894],[3.151,2.2338],[3.24,2.2793],[3.331,2.326],[3.422,2.374],[3.516,2.4233],[3.61,2.4739],[3.706,2.5259],[3.803,2.5793],[3.901,2.6341],[4.0,2.6903],[4.101,2.7479],[4.202,2.807],[4.306,2.8675],[4.41,2.9295],[4.516,2.9944],[4.622,3.0647],[4.731,3.1429],[4.84,3.2316],[4.951,3.3301],[5.062,3.4332],[5.176,3.5357],[5.29,3.6323],[5.406,3.7205],[5.522,3.8008],[5.641,3.8735],[5.76,3.9392],[5.881,3.9982],[6.003,4.0511],[6.126,4.0982],[6.25,4.1402],[6.376,4.1774],[6.503,4.2103],[6.631,4.2394],[6.76,4.2652],[6.891,4.288],[7.022,4.3084],[7.156,4.3268],[7.29,4.3437],[7.426,4.3592],[7.562,4.3736],[7.701,4.3867],[7.84,4.3986],[7.981,4.4094],[8.123,4.4191],[8.266,4.4278],[8.41,4.433],[23.5,4.433],[24.0,4.4281],[24.5,4.4093],[25.0,4.3871],[25.5,4.3611],[26.0,4.3312],[26.5,4.2973],[27.0,4.2591],[27.5,4.217],[28.0,4.1712],[28.5,4.1221],[29.0,4.07],[29.5,4.0153],[30.0,3.9582],[30.5,3.8991],[31.0,3.8384],[31.5,3.7766],[32.0,3.7148],[32.5,3.6541],[33.0,3.5959],[33.5,3.5411],[34.0,3.4899],[34.5,3.4423],[35.0,3.4],[35.5,3.4],[69.5,3.398],[70.0,3.3496],[71.5,3.3496],[72.0,3.3486],[72.5,3.2931],[73.0,3.1847],[73.5,3.0071],[74.22,2.3806]];
+const FB_T = [[0.0,-0.02],[0.001,-0.0474],[0.003,-0.0675],[0.006,-0.0872],[0.01,-0.1067],[0.016,-0.1298],[0.022,-0.1488],[0.031,-0.173],[0.04,-0.1939],[0.051,-0.2166],[0.062,-0.2369],[0.076,-0.2604],[0.09,-0.2818],[0.106,-0.3044],[0.122,-0.3255],[0.141,-0.3488],[0.16,-0.3707],[0.181,-0.3935],[0.203,-0.4161],[0.226,-0.4385],[0.25,-0.4609],[0.276,-0.4841],[0.302,-0.5063],[0.331,-0.5301],[0.36,-0.5531],[0.391,-0.5768],[0.422,-0.5998],[0.456,-0.6242],[0.49,-0.648],[0.526,-0.6725],[0.562,-0.6963],[0.601,-0.7216],[0.64,-0.7463],[0.681,-0.7718],[0.723,-0.7974],[0.766,-0.8231],[0.81,-0.8491],[0.856,-0.8758],[0.902,-0.9021],[0.951,-0.9299],[1.0,-0.9573],[1.051,-0.9858],[1.103,-1.015],[1.156,-1.045],[1.21,-1.0756],[1.266,-1.1068],[1.323,-1.1385],[1.381,-1.1705],[1.44,-1.203],[1.501,-1.2356],[1.562,-1.2685],[1.626,-1.3014],[1.69,-1.3344],[1.756,-1.3674],[1.823,-1.4002],[1.891,-1.4329],[1.96,-1.4656],[2.031,-1.4981],[2.103,-1.5305],[2.176,-1.5628],[2.25,-1.5949],[2.326,-1.6269],[2.402,-1.6587],[2.481,-1.6904],[2.56,-1.722],[2.641,-1.7533],[2.723,-1.7845],[2.806,-1.8155],[2.89,-1.8464],[2.976,-1.877],[3.062,-1.9075],[3.151,-1.9377],[3.24,-1.9677],[3.331,-1.9975],[3.422,-2.0271],[3.516,-2.0565],[3.61,-2.0856],[3.706,-2.1145],[3.803,-2.1431],[3.901,-2.1715],[4.0,-2.1997],[4.101,-2.2275],[4.202,-2.2552],[4.306,-2.2825],[4.41,-2.3096],[4.516,-2.3365],[4.622,-2.3631],[4.731,-2.3893],[4.84,-2.4154],[4.951,-2.4411],[5.062,-2.4666],[5.176,-2.4918],[5.29,-2.5168],[5.406,-2.5414],[5.522,-2.5657],[5.641,-2.5898],[5.76,-2.6136],[5.881,-2.6371],[6.003,-2.6603],[6.126,-2.6832],[6.25,-2.7058],[6.376,-2.7281],[6.503,-2.75],[6.631,-2.7717],[6.76,-2.7931],[6.891,-2.8142],[7.022,-2.8349],[7.156,-2.8553],[7.29,-2.8755],[7.426,-2.8953],[7.562,-2.9147],[7.701,-2.9339],[7.84,-2.9527],[7.981,-2.9712],[8.123,-2.9894],[8.266,-3.0072],[8.41,-3.0247],[8.556,-3.0418],[8.703,-3.0586],[8.851,-3.0751],[9.0,-3.0912],[9.151,-3.107],[9.303,-3.1224],[9.456,-3.1374],[9.61,-3.1521],[9.766,-3.1664],[9.922,-3.1803],[10.081,-3.1939],[10.24,-3.2071],[10.5,-3.2212],[11.0,-3.2572],[11.5,-3.2892],[12.0,-3.3176],[12.5,-3.3424],[13.0,-3.3639],[13.5,-3.3823],[14.0,-3.405],[14.5,-3.422],[15.0,-3.429],[15.5,-3.43],[49.5,-3.43],[50.0,-3.4107],[50.5,-3.3648],[51.0,-3.3154],[51.5,-3.2625],[52.0,-3.206],[52.5,-3.1457],[53.0,-3.0816],[53.5,-3.0137],[54.0,-2.9416],[54.5,-2.8655],[55.0,-2.7852],[55.5,-2.7006],[56.0,-2.6116],[56.5,-2.5181],[57.0,-2.42],[57.5,-2.3173],[58.0,-2.2106],[58.5,-2.1013],[59.0,-1.9904],[59.5,-1.8793],[60.0,-1.7691],[60.5,-1.6612],[61.0,-1.5562],[61.5,-1.4532],[62.0,-1.3509],[62.5,-1.248],[63.0,-1.1433],[63.5,-1.0366],[64.0,-0.9281],[64.5,-0.8181],[65.0,-0.7071],[65.5,-0.5952],[66.0,-0.4828],[66.5,-0.3701],[67.0,-0.2576],[67.5,-0.1454],[68.0,-0.0337],[68.5,0.0772],[69.0,0.1872],[69.5,0.2961],[70.0,0.4037],[70.5,0.5099],[71.0,0.6145],[71.5,0.7172],[72.0,0.818],[72.5,0.917],[73.0,1.0378],[73.5,1.2408],[74.22,2.296]];
+const FW_T = [[0.0,0.0],[0.001,0.0294],[0.003,0.051],[0.006,0.0722],[0.01,0.0935],[0.016,0.1185],[0.022,0.1393],[0.031,0.1658],[0.04,0.1887],[0.051,0.2136],[0.062,0.2361],[0.076,0.262],[0.09,0.2858],[0.106,0.3109],[0.122,0.3343],[0.141,0.3603],[0.16,0.3847],[0.181,0.4101],[0.203,0.4353],[0.226,0.4604],[0.25,0.4853],[0.276,0.5111],[0.302,0.5359],[0.331,0.5623],[0.36,0.5878],[0.391,0.614],[0.422,0.6393],[0.456,0.6661],[0.49,0.692],[0.526,0.7187],[0.562,0.7445],[0.601,0.7717],[0.64,0.7981],[0.681,0.8251],[0.723,0.8521],[0.766,0.8791],[0.81,0.906],[0.856,0.9334],[0.902,0.9603],[0.951,0.9882],[1.0,1.0156],[1.051,1.0433],[1.103,1.0711],[1.156,1.0987],[1.21,1.1263],[1.266,1.1538],[1.323,1.1812],[1.381,1.2085],[1.44,1.2357],[1.501,1.2628],[1.562,1.2897],[1.626,1.3165],[1.69,1.3432],[1.756,1.3697],[1.823,1.396],[1.891,1.4221],[1.96,1.4481],[2.031,1.4739],[2.103,1.4995],[2.176,1.5249],[2.25,1.5501],[2.326,1.5752],[2.402,1.6001],[2.481,1.6249],[2.56,1.6495],[2.641,1.674],[2.723,1.6984],[2.806,1.7226],[2.89,1.7468],[2.976,1.7708],[3.062,1.7947],[3.151,1.8185],[3.24,1.8423],[3.331,1.8659],[3.422,1.8895],[3.516,1.913],[3.61,1.9364],[3.706,1.9598],[3.803,1.9832],[3.901,2.0064],[4.0,2.0296],[4.101,2.0527],[4.202,2.0758],[4.306,2.0987],[4.41,2.1216],[4.516,2.1443],[4.622,2.167],[4.731,2.1896],[4.84,2.2121],[4.951,2.2344],[5.062,2.2567],[5.176,2.2788],[5.29,2.3008],[5.406,2.3226],[5.522,2.3444],[5.641,2.366],[5.76,2.3874],[5.881,2.4087],[6.003,2.4299],[6.126,2.4509],[6.25,2.4717],[6.376,2.4924],[6.503,2.5129],[6.631,2.5333],[6.76,2.5534],[6.891,2.5734],[7.022,2.5932],[7.156,2.6128],[7.29,2.6323],[7.426,2.6515],[7.562,2.6705],[7.701,2.6893],[7.84,2.7079],[7.981,2.7263],[8.123,2.7444],[8.266,2.7624],[8.41,2.7801],[8.556,2.7975],[8.703,2.8148],[8.851,2.8317],[9.0,2.8485],[9.151,2.865],[9.303,2.8812],[9.456,2.8972],[9.61,2.9129],[9.766,2.9283],[9.922,2.9435],[10.081,2.9584],[10.24,2.973],[10.5,2.9912],[11.0,3.0333],[11.5,3.0716],[12.0,3.1059],[12.5,3.136],[13.0,3.1619],[13.5,3.1836],[14.0,3.2015],[14.5,3.2161],[15.0,3.2276],[15.5,3.2365],[16.0,3.2429],[16.5,3.2474],[17.0,3.25],[52.5,3.25],[53.0,3.2445],[53.5,3.2336],[54.0,3.222],[54.5,3.2097],[55.0,3.1934],[55.5,3.1651],[56.0,3.1257],[56.5,3.0793],[57.0,3.03],[57.5,2.9794],[58.0,2.927],[58.5,2.8724],[59.0,2.8149],[59.5,2.7541],[60.0,2.6895],[60.5,2.6206],[61.0,2.5477],[61.5,2.4711],[62.0,2.3913],[62.5,2.3087],[63.0,2.2239],[63.5,2.1371],[64.0,2.0489],[64.5,1.9596],[65.0,1.8698],[65.5,1.7799],[66.0,1.6902],[66.5,1.6013],[67.0,1.5136],[67.5,1.4274],[68.0,1.3427],[68.5,1.2584],[69.0,1.1737],[69.5,1.0878],[70.0,0.9996],[70.5,0.9083],[71.0,0.813],[71.5,0.7128],[72.0,0.6067],[72.5,0.4939],[73.0,0.3734],[73.5,0.2443],[74.22,0.0416]];
 const tabFn = a => { const f = pchip(a.map(p => [Math.sqrt(p[0]), p[1]])); return x => f(Math.sqrt(clamp(x, 0, LEN))); };
 const FT = tabFn(FT_T), FB = tabFn(FB_T), FW0 = tabFn(FW_T), FW = x => Math.max(0, FW0(x));
 /* Höhe der grössten Breite: im ganzen Rumpf auf Mitte Hauptdeck, im Heckkonus steigt sie mit */
@@ -260,7 +261,7 @@ function profInv(s, r, up) { if (r >= 1) return 0; if (r <= 0) return 1; let a =
 function fptS(x, s, t) { const st = Math.sin(t), up = st >= 0, q = Math.abs(st), sg = Math.cos(t) >= 0 ? 1 : -1; return [x, s.yc + (up ? s.hu : -s.hl) * q, sg * s.w * prof(s, q, up)]; }
 function fpt(x, t, off) {
   const s = sec(x), p = fptS(x, s, t);
-  if (off) { const e = 1e-3, a = fptS(x, s, t + e), b = fptS(x, s, t - e), dy = a[1] - b[1], dz = a[2] - b[2], l = Math.hypot(dy, dz) || 1; p[1] += off * dz / l; p[2] -= off * dy / l; }
+  if (off) { const e = 1e-3, a = fptS(x, s, t + e), b = fptS(x, s, t - e), dy = a[1] - b[1], dz = a[2] - b[2], l = Math.hypot(dy, dz) || 1; p[1] -= off * dz / l; p[2] += off * dy / l; }   /* (-dz, dy) zeigt nach aussen */
   return p;
 }
 /* Flächennormale der Rumpfhaut aus der Formel: keine sichtbaren Kanten an den Stössen getrennter Netze */
@@ -733,7 +734,10 @@ c = comp({
   SIDES.forEach(side => { const P = [4.83, 4.97, 5.10, 5.22].map(x => s3(x, tOfZ(x, 0.17 * side, true), 0.028)); wip.push(rod(P[0], P[1], 0.011, 6), rod(P[1], P[3], 0.007, 5), rod(P[1].clone().add(V(0, 0, 0.012 * side)), P[3].clone().add(V(0, 0, 0.012 * side)), 0.009, 5), sph(0.025, P[0].x, P[0].y, P[0].z)); });
   c.add(merge(wip), c.m(0x1b1f24, { metal: 0.4, rough: 0.5 }), null, 'Windshield wipers', { cast: false });
   /* Heck: Auslass der APU in der Spitze des Heckkonus */
-  c.add(merge([cyl(0.30, 0.30, 0.10, 'x', LEN + 0.02, YC(LEN), 0, 24), cyl(0.24, 0.24, 0.12, 'x', LEN + 0.03, YC(LEN), 0, 24)]), c.m(0x8d949b, { metal: 0.7, rough: 0.4 }), null, 'APU exhaust');
+  /* Abgasrohr der APU: offenes, angelaufenes Stahlrohr, das aus der Spitze des Heckkonus ragt, innen dunkel */
+  { const ex = lathe([[0.20, LEN - 0.75], [0.27, LEN - 0.35], [0.275, LEN + 0.10], [0.255, LEN + 0.115], [0.245, LEN + 0.09], [0.24, LEN - 0.30]], 28, 'x'); ex.translate(0, YC(LEN), 0);
+    c.add(ex, c.m(0x8b8a86, { metal: 0.85, rough: 0.38 }), null, 'APU exhaust');
+    c.add(cyl(0.245, 0.245, 0.02, 'x', LEN - 0.28, YC(LEN), 0, 24), c.m(0x0c0d0e, { metal: 0.2, rough: 0.9 }), null, 'APU exhaust', { cast: false }); }
 })();
 
 c = comp({
@@ -763,7 +767,7 @@ const ANIM = { doors: [], cargo: [], slats: [], kru: [], flaps: [], flaperon: []
     /* Der Ausschnitt in der Haut liegt zwischen zwei Höhen; im verjüngten Heck gehört dazu an jeder Stelle ein anderer Umfangswinkel */
     const xs = range(d.x - d.w / 2, d.x + d.w / 2, 6), tt = (xx, v) => lerp(tOf(xx, d.y0, side), tOf(xx, d.y1, side), v), UV = d.x < XN ? noseUV : skinUV;
     const geo = gridGeo(xs, range(0, 1, 14), (xx, v) => fpt(xx, tt(xx, v), 0.004), { flip: side < 0, uv: (xx, v) => UV(xx, tt(xx, v)) });
-    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Door ' + d.n + (side > 0 ? ' links' : ' rechts')); c.add(geo, mIn, g, 'Door ' + d.n);
+    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Door ' + d.n + (side > 0 ? ' left' : ' right')); c.add(geo, mIn, g, 'Door ' + d.n);
     ANIM.doors.push({ g, w: d.w, side });
   }));
   const mC = FUS.doorMat[1];   // Frachttüren tragen die Hauttextur: Band und dunkler Bauch laufen über sie hinweg
@@ -829,6 +833,16 @@ function foilGeo(D, ss, f0, f1, o) {
 }
 
 
+/* Normalen an den Stössen zusammengesetzter Netze angleichen: Ecken am selben Ort, deren Normalen weniger als acos(cmin) auseinander liegen,
+   bekommen die gemittelte Normale. So zeichnen sich die Abschnittsgrenzen des Flügels nicht als Kanten ab; scharfe Kanten bleiben. */
+function weldN(g, cmin) {
+  const p = g.attributes.position, n = g.attributes.normal, map = new Map(), a = V(), b = V();
+  for (let i = 0; i < p.count; i++) { const k = Math.round(p.getX(i) * 2000) + '_' + Math.round(p.getY(i) * 2000) + '_' + Math.round(p.getZ(i) * 2000); const l = map.get(k); if (l) l.push(i); else map.set(k, [i]); }
+  const out = new Float32Array(n.array);
+  map.forEach(l => { if (l.length < 2) return; l.forEach(i => { a.fromBufferAttribute(n, i); const s = a.clone(); l.forEach(j => { if (j !== i) { b.fromBufferAttribute(n, j); if (a.dot(b) > cmin) s.add(b); } }); s.normalize(); out[i * 3] = s.x; out[i * 3 + 1] = s.y; out[i * 3 + 2] = s.z; }); });
+  n.array.set(out); n.needsUpdate = true; return g;
+}
+
 /* ---------- Flügel der 747-8 (Station s = Abstand von der Rumpfmitte, linke Seite) ----------
    Grundriss aus der Boeing-Draufsicht Bild 4.6 (Sichtfeld aus dem Cockpit), mit den Boeing-Massen geprüft: Spannweite 68,40 m,
    Vorderkante rund 41° gepfeilt, Hinterkante mit Knick hinter dem inneren Triebwerk, nach hinten ausgezogene Spitze (Raked Wingtip)
@@ -861,7 +875,7 @@ const WTEX = (function () {
   const N = LOW ? 1024 : 2048, cvs = document.createElement('canvas'); cvs.width = cvs.height = N;
   const x = cvs.getContext('2d'); x.fillStyle = '#b5bbc1'; x.fillRect(0, 0, N, N);
   const U = f => f * N, Vv = (s, up) => (1 - ((up ? 0.5 : 0) + 0.5 * s / 36)) * N;
-  x.strokeStyle = 'rgba(70,80,92,.30)'; x.lineWidth = N / 1024 * 1.2;
+  x.strokeStyle = 'rgba(70,80,92,.13)'; x.lineWidth = N / 1024 * 1.2;   // Rippen- und Holmnähte nur angedeutet: am lackierten Flügel sieht man sie kaum
   [true, false].forEach(up => {
     [0.13, 0.62].forEach(f => { x.beginPath(); x.moveTo(U(f), Vv(0, up)); x.lineTo(U(f), Vv(36, up)); x.stroke(); });
     for (let s = SB; s < RAKE; s += 0.62) { x.beginPath(); x.moveTo(U(0.12), Vv(s, up)); x.lineTo(U(0.63), Vv(s, up)); x.stroke(); }
@@ -921,14 +935,14 @@ function canoe(s, part) {
 }
 const CANOE_S = [6.9, 10.4, 15.6, 19.0, 22.3];
 (function () {
-  const L = [], WB = uniq([1.0, SB, 3.5].concat(FLAP_S[0], FLAP_S[1], FLPR_S, AIL_S, [KINK, RAKE]));
+  const L = [], WB = uniq([1.0, SB, 3.5, 4.6].concat(FLAP_S[0], FLAP_S[1], FLPR_S, AIL_S, [KINK, RAKE]));
   for (let i = 0; i < WB.length - 1; i++) {
     const a = WB[i], b = WB[i + 1], m = (a + b) / 2;
     if (m > RAKE) continue;
     const f1 = m < SB ? 1 : inTE(m) ? (s => fFlap(s) + 0.035) : 1;
-    L.push(foilGeo(W, stepsBy(a, b, 0.9), 0, f1, { nF: 16, uv: wingUV }));
+    L.push(foilGeo(W, stepsBy(a, b, b <= 4.6 ? 0.1 : 0.9), 0, f1, { nF: 16, uv: wingUV }));   // an der Wurzel fein: dort läuft die Vorderkante im Bogen in den Rumpf
   }
-  c.add(both(merge(L)), c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), null, 'Wing box and fixed edges');
+  c.add(both(weldN(merge(L), 0.8)), c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), null, 'Wing box and fixed edges');
   c.add(both(merge(CANOE_S.map(s => canoe(s, 0)))), c.m(0xb3b9bf, paint({ rough: 0.46 })), null, 'Flap track fairing, fixed part');
 })();
 
@@ -965,7 +979,8 @@ c = comp({
 });
 const KF0 = 0.012, KF1 = 0.13;      // Lage der eingefahrenen Klappe auf der Unterseite (Anteil der Tiefe)
 (function () {
-  const m = c.m(0xd3d8dc, { metal: 0.8, rough: 0.34, side: T.DoubleSide }), mI = c.m(0x8e979f, { metal: 0.5, rough: 0.5, side: T.DoubleSide });
+  /* eingefahren liegen die Klappen bündig in der Flügelunterseite und sind grau lackiert wie diese (blankes Metall spiegelte den dunklen Boden und wirkte wie ein Loch) */
+  const m = c.m(0xb9bfc5, paint({ rough: 0.46, side: T.DoubleSide })), mI = c.m(0xb1b7bd, paint({ rough: 0.48, side: T.DoubleSide }));
   const loop = []; for (let i = 6; i >= 0; i--) loop.push([i / 6, -0.008]); for (let i = 0; i <= 6; i++) loop.push([i / 6, 0.03]); loop.push(loop[0]);
   KRU_S.forEach((r, i) => {
     const g = gridGeo(stepsBy(r[0] + 0.02, r[1] - 0.02, 0.5), loop.map((_, k) => k), (s, k) => { const p = foilPt(W, s, lerp(KF0, KF1, loop[k][0]), -1); p[1] += loop[k][1]; return p; });
@@ -1051,13 +1066,13 @@ const spF1 = s => fFlap(s) + 0.04, spF0 = s => spF1(s) - 1.10 / W.ch(s);
 c = comp({
   id: 'hoehenleitwerk', name: 'Horizontal stabilizer (THS)', short: 'Horizontal stabilizer', cat: 'Structure', ata: '55-10', color: 0xc3c8cd, cast: true, recv: true, anchor: [72, 2.6, 7],
   text: 'The whole horizontal stabiliser is trimmable. It pivots on a bearing at the rear of the tail; at the front a ball screw with two hydraulic motors moves it. As on the 747-400 it is also a tank and extends the range. On the first 747-8s the horizontal stabiliser tank stayed closed because of a flutter tendency, costing 300 to 500 nm of range; since 2014 it has been approved and can be retrofitted.',
-  facts: [['Wingspan', '22.0 m'], ['Dihedral', 'about 7°'], ['Drive', 'Ball screw, 2 hydraulic motors'], ['Tank', 'yes, approved again since 2014'], ['Ruder', '4 elevators, 2 per side']],
+  facts: [['Wingspan', '22.0 m'], ['Dihedral', 'about 7°'], ['Drive', 'Ball screw, 2 hydraulic motors'], ['Tank', 'yes, approved again since 2014'], ['Control surfaces', '4 elevators, 2 per side']],
   parts: ['Stabilizer', 'Horizontal stabiliser tank', 'Trim screwjack', 'Pivot']
 });
 const THS = pivot(c.g, V(HT_PIV, HT_Y, -1), V(HT_PIV, HT_Y, 1), 1); ANIM.ths.push(THS);
 (function () {
   const L = [[0, 1.9, 1, 0.6], [1.9, 10.5, s => fEl(s) - 0.004, 0.6], [10.5, HT_TIP, 1, 0.1]].map(r => foilGeo(HT, stepsBy(r[0], r[1], r[3]), 0, r[2], { nF: 12 }));
-  c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Stabilizer');
+  c.add(both(weldN(merge(L), 0.8)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Stabilizer');
 })();
 c = comp({
   id: 'hoehenruder', name: 'Elevators', cat: 'Flight controls', ata: '27-30', color: 0x9ccf6a, cast: true, recv: true, anchor: [74.2, 2.4, 6.4],
@@ -1075,7 +1090,7 @@ c = comp({
 c = comp({
   id: 'seitenleitwerk', name: 'Vertical tail', short: 'Fin', cat: 'Structure', ata: '55-30', color: 0x34508f, cast: true, recv: true, anchor: [71, 10.5, 0.4],
   text: 'The fin provides directional stability and must absorb the yawing moment when an outboard engine fails. At 19.4 m above the ground the 747-8 is as tall as a six-storey building; compared with the 747-400 the fin is only slightly changed.',
-  facts: [['Height above ground', 'approx. 19.4 m'], ['Height above fuselage', 'approx. 10 m'], ['Sweep', 'Leading edge approx. 50°'], ['Ruder', 'upper and lower rudder'], ['In the tip', 'VOR antennas']], parts: ['Fin', 'Dorsal fin', 'Tip']
+  facts: [['Height above ground', 'approx. 19.4 m'], ['Height above fuselage', 'approx. 10 m'], ['Sweep', 'Leading edge approx. 50°'], ['Rudder', 'upper and lower rudder'], ['In the tip', 'VOR antennas']], parts: ['Fin', 'Dorsal fin', 'Tip']
 });
 c.add(merge([[-0.8, 0.45, 1, 0.22], [0.45, 2.6, h => fRud(h) + 0.012, 0.2], [2.6, VT.H - 0.45, h => fRud(h) + 0.012, 0.5], [VT.H - 0.45, VT.H, 1, 0.15]].map(r => foilGeo(VT, stepsBy(r[0], r[1], r[3]), 0, r[2], { nF: 16, inv: true, uv: vtUV }))), c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 })));
 c = comp({
@@ -1225,7 +1240,7 @@ c = comp({
   id: 'gondel', name: 'Engine nacelle', short: 'Nacelle', cat: 'Engines', ata: '54', color: 0xd7dce1, cast: true, recv: true, anchor: [ENGS[0].x + 2.2, ENGS[0].y + 1.0, ENGS[0].z + 1.6],
   text: 'The GEnx-2B nacelle measures about 3.5 m in diameter. At the front the inlet with heated lip, then the fan cowls, which hinge up for maintenance, at the rear the thrust reverser: a translating sleeve moves aft and uncovers cascades, blocker doors close the bypass duct and turn the air forward at an angle. Hallmarks of the 747-8 are the serrated edges (chevrons) on the nacelle and core nozzle: they mix the jet more gently with the ambient air and make the engine quieter.',
   facts: [['Outer diameter', 'approx. 3.5 m'], ['Length', 'approx. 5.5 m'], ['Fan diameter', '2.66 m (105 in)'], ['Thrust reverser', 'Translating sleeve with cascades, bypass flow only'], ['Chevrons', 'on nacelle and core nozzle'], ['Ground clearance', 'inboard approx. 0.8 m, outboard approx. 2 m']],
-  parts: ['Intake', 'Fan cowls', 'Thrust reverser translating sleeve', 'Cascades', 'Core cowl', 'Core nozzle with chevrons']
+  parts: ['Intake', 'Fan cowls', 'Nacelle chine', 'Thrust reverser translating sleeve', 'Cascades', 'Core cowl', 'Core nozzle with chevrons']
 });
 (function () {
   const mN = c.m(NIGHT, paint({ rough: 0.36 })), mNd = c.m(NIGHT, paint({ rough: 0.36, side: T.DoubleSide })), mIn = c.m(0x9aa2aa, { metal: 0.6, rough: 0.45 }), mLip = c.m(0xc8ccd0, { metal: 0.9, rough: 0.22 }), mC = c.m(0x9299a1, { metal: 0.85, rough: 0.36 }), mCd = c.m(0x9299a1, { metal: 0.85, rough: 0.36, side: T.DoubleSide }), mCas = c.m(0x2b3036, { metal: 0.5, rough: 0.6 });
@@ -1253,6 +1268,8 @@ c = comp({
     c.add(eTr(gridGeo(range(0, 1, 96), [0, 1], (u, v) => { const a = u * TAU, tooth = Math.abs(((u * 14) % 1) - 0.5) * 2, x = 7.0 + v * (0.08 + 0.34 * (1 - tooth)), r = CORE_R(Math.min(x, 7.7)) + 0.01 - 0.05 * v * (1 - tooth); return [x, r * Math.sin(a), r * Math.cos(a)]; }, {}), E), mCd, null, 'Core nozzle with chevrons');
     /* gezackte Hinterkante der Gondel (Chevrons) an der Schiebehülse */
     c.add(eTr(gridGeo(range(0, 1, 192), [0, 1], (u, v) => { const a = u * TAU, tooth = Math.abs(((u * 16) % 1) - 0.5) * 2, x = 6.45 + v * (0.05 + 0.55 * (1 - tooth)), r = 1.80 - 0.24 * (x - 6.45) + 0.004; return [x, r * Math.sin(a), r * Math.cos(a)]; }, {}), E), mNd, E.sleeve, 'Nacelle chevrons');
+    /* Wirbelblech (Chine) auf der Innenseite jeder Gondel: Bei grossem Anstellwinkel legt sein Wirbel die Strömung über dem Flügel hinter der Gondel wieder an */
+    c.add(eTr(gridGeo(range(0, 1, 18), [0, 1], (u, v) => { const x = lerp(1.15, 3.55, u), r = NAC_R(x) - 0.01 + v * 0.34 * Math.pow(Math.sin(PI * Math.pow(u, 0.7)), 0.7), a = 0.87 + 0.05 * u; return [x, r * Math.sin(a), -side * r * Math.cos(a)]; }), E), mNd, null, 'Nacelle chine');
     E.setReverser = v => { E.sleeve.position.x = 0.95 * EKX * (E.rev ? v : 0); };
     ENG.push(E);
   });
@@ -1261,21 +1278,22 @@ c = comp({
 c = comp({
   id: 'triebwerk', name: 'GEnx-2B engines', short: 'GEnx-2B', cat: 'Engines', ata: '72', color: 0xe8a33d, cast: true, recv: true, anchor: [ENGS[1].x + 1.4, ENGS[1].y - 0.7, ENGS[1].z - 1.1],
   text: 'Four GEnx-2B engines from GE Aerospace power the 747-8, each with about 66,500 lbf (296 kN) of thrust. The GEnx-2B is the smaller sister of the 787\'s GEnx-1B: fan 2.66 m instead of 2.82 m so that it fits under the 747 wing, and with bleed air for the air conditioning (the 787 does without). The fan has 18 wide CFRP blades with titanium leading edges and a CFRP case, followed by 3 booster stages, a 10-stage high-pressure compressor, a lean combustor (TAPS) with low nitrogen oxides, 2 high-pressure and 6 low-pressure turbine stages. Compared with the CF6-80C2 of the 747-400 it uses about 15% less fuel.',
-  facts: [['Thrust', 'approx. 66,500 lbf (296 kN) per engine'], ['Fan', '2.66 m (105 in), 18 CFRP blades'], ['Compressor', '3 booster + 10 HP stages'], ['Turbine', '2 HD + 6 ND'], ['Bypass ratio', 'approx. 8:1'], ['Numbers', '1 and 2 left, 3 and 4 right (counted from outboard)'], ['Special feature', 'Bleed air for air conditioning and anti-icing']],
+  facts: [['Thrust', 'approx. 66,500 lbf (296 kN) per engine'], ['Fan', '2.66 m (105 in), 18 CFRP blades'], ['Compressor', '3 booster + 10 HP stages'], ['Turbine', '2 HP + 6 LP stages'], ['Bypass ratio', 'approx. 8:1'], ['Numbers', '1 and 2 left, 3 and 4 right (counted from outboard)'], ['Special feature', 'Bleed air for air conditioning and anti-icing']],
   parts: ['Fan and spinner', 'Guide vanes', 'Booster', 'High-pressure compressor', 'Combustor', 'High-pressure turbine', 'Low-pressure turbine', 'Exhaust cone']
 });
 (function () {
-  const mFan = c.m(0x2c3138, { metal: 0.55, rough: 0.35 }), mEdge = c.m(0xc7ccd1, { metal: 0.95, rough: 0.2 }), mSp = c.m(0xe9ebed, { metal: 0.3, rough: 0.3 });
+  const mFan = c.m(0x1c1f23, { metal: 0.25, rough: 0.42 }), mEdge = c.m(0xc7ccd1, { metal: 0.95, rough: 0.2 }), mSp = c.m(0xe9ebed, { metal: 0.3, rough: 0.3 });
   const mDisk = c.m(0xa7aeb5, { metal: 0.85, rough: 0.3 }), mHot = c.m(0xb6774a, { metal: 0.7, rough: 0.4 }), mCmc = c.m(0xd2b48c, { metal: 0.1, rough: 0.6 }), mShaft = c.m(0x7b838b, { metal: 0.9, rough: 0.3 }), mPlug = c.m(0x77716b, { metal: 0.8, rough: 0.42 });
-  /* Fanschaufel: breite, gepfeilte und verwundene Fläche */
-  function blade(a0) {
-    const us = range(0, 1, 14), vs = range(0, 1, 8);
-    return gridGeo(us, vs, (u, v) => {
-      const r = lerp(0.56, EG.Rf - 0.01, u), ch = lerp(0.62, 0.78, Math.sin(u * PI * 0.8)), tw = lerp(0.95, 0.42, u), sw = 0.18 * u * u;
-      const s = (v - 0.5) * ch, xx = EG.fan + sw + s * Math.cos(tw), th = a0 + (s * Math.sin(tw)) / r;
-      return [xx, r * Math.cos(th), r * Math.sin(th)];
-    });
+  /* Fanschaufel des GEnx: breit, gewölbt und verwunden. An der Nabe steht sie fast in Achsrichtung, an der Spitze fast in Drehrichtung
+     (Staffelungswinkel tw gegen die Achse), darum überdecken sich die 18 Schaufeln von vorn gesehen aussen fast lückenlos.
+     Die Vorderkante ist in der Mitte nach vorn gewölbt und zur Spitze hin zurückgepfeilt. v = 0 Vorderkante, 1 Hinterkante. */
+  function bladeP(u, v, a0) {
+    const r = lerp(0.56, EG.Rf - 0.012, u), ch = lerp(0.50, 0.84, sstep(0, 0.75, u)) * (1 - 0.10 * sstep(0.88, 1, u)), tw = lerp(0.40, 1.08, Math.pow(u, 0.85));
+    const le = -0.07 * Math.sin(PI * Math.min(1, u * 1.25)) + 0.20 * u * u * u, s = v * ch, cam = 0.10 * ch * (1 - 0.5 * u) * (1 - (2 * v - 1) * (2 * v - 1));
+    const th = a0 + (s * Math.sin(tw) - cam * Math.cos(tw)) / r;
+    return [EG.fan - 0.16 + le + s * Math.cos(tw) + cam * Math.sin(tw), r * Math.cos(th), r * Math.sin(th)];
   }
+  const blade = a0 => gridGeo(range(0, 1, 16), range(0, 1, 8), (u, v) => bladeP(u, v, a0));
   ENG.forEach(E => {
     const side = E.side, at = V(E.x, E.y, E.z);
     const fan = new T.Group(); fan.position.copy(at); fan.scale.set(EKX, EKR, EKR); c.g.add(fan); E.SPIN.push({ g: fan, spool: 1 });
@@ -1283,12 +1301,13 @@ c = comp({
     const B = [], ED = [];
     for (let i = 0; i < EG.NB; i++) { const a = i / EG.NB * TAU; B.push(blade(a)); }
     const fb = merge(B); c.add(fb, mFan, fan, 'Fan blades (18, CFRP)');
-    for (let i = 0; i < EG.NB; i++) { const a = i / EG.NB * TAU; ED.push(gridGeo(range(0, 1, 14), [0, 1], (u, v) => { const r = lerp(0.56, EG.Rf - 0.01, u), ch = lerp(0.62, 0.78, Math.sin(u * PI * 0.8)), tw = lerp(0.95, 0.42, u), sw = 0.18 * u * u, s = -ch / 2 + v * 0.04; return [EG.fan + sw + s * Math.cos(tw), r * Math.cos(a + s * Math.sin(tw) / r), r * Math.sin(a + s * Math.sin(tw) / r)]; })); }
-    c.add(merge(ED), mEdge, fan, 'Steel leading edges of the fan blades');
+    for (let i = 0; i < EG.NB; i++) { const a = i / EG.NB * TAU; ED.push(gridGeo(range(0, 1, 16), [0, 0.07], (u, v) => { const q = bladeP(u, v, a); q[0] -= 0.004; return q; })); }
+    c.add(merge(ED), mEdge, fan, 'Titanium leading edges of the fan blades');
+    c.add(latheX([[0.60, 1.95], [0.62, 2.3]]), mDisk, fan, 'Fan hub');
     const sp = latheX([[0.001, 0.62], [0.2, 0.78], [0.38, 1.0], [0.52, 1.3], [0.58, 1.62], [0.6, 1.95]]);
     c.add(sp, mSp, fan, 'Spinner');
     /* Spirale auf dem Spinner (Drehanzeige für das Bodenpersonal) */
-    c.add(gridGeo(range(0, 1, 20), [0, 1], (u, v) => { const x = lerp(0.7, 1.5, u), r = [[0.62, 0.001], [0.78, 0.2], [1.0, 0.38], [1.3, 0.52], [1.62, 0.58]].reduce((m, q, i, A) => i && x <= q[0] && x >= A[i - 1][0] ? lerp(A[i - 1][1], q[1], (x - A[i - 1][0]) / (q[0] - A[i - 1][0])) : m, 0.3) + 0.004, a = u * 3.6 + v * 0.35; return [x, r * Math.cos(a), r * Math.sin(a)]; }), c.m(0x1b1e22, { rough: 0.6 }), fan, 'Spinner-Spirale');
+    c.add(gridGeo(range(0, 1, 20), [0, 1], (u, v) => { const x = lerp(0.7, 1.5, u), r = [[0.62, 0.001], [0.78, 0.2], [1.0, 0.38], [1.3, 0.52], [1.62, 0.58]].reduce((m, q, i, A) => i && x <= q[0] && x >= A[i - 1][0] ? lerp(A[i - 1][1], q[1], (x - A[i - 1][0]) / (q[0] - A[i - 1][0])) : m, 0.3) + 0.004, a = u * 3.6 + v * 0.35; return [x, r * Math.cos(a), r * Math.sin(a)]; }), c.m(0x1b1e22, { rough: 0.6 }), fan, 'Spinner spiral');
     /* Booster (3 Stufen) und ND-Turbine (6 Stufen) auf der Niederdruckwelle */
     const LP = [], HP = [];
     [2.55, 2.75, 2.95].forEach((x, i) => LP.push(cyl(0.88 - i * 0.04, 0.88 - i * 0.04, 0.07, 'x', x, 0, 0, 40), cyl(0.6, 0.6, 0.12, 'x', x, 0, 0, 24)));
@@ -1325,6 +1344,56 @@ c = comp({
     const g = loft(secs, 3.2, 20); G.push(g.clone().translate(0, 0, s), g.clone().translate(0, 0, -s));
   });
   c.add(merge(G), m, null, 'Pylon');
+})();
+/* ====================== ANTENNEN, ABLEITER, ABLAUFMASTEN ======================
+   Kleinteile der Aussenhaut, die auf jedem Foto einer 747-8 zu sehen sind. Lage nach Fotos der 747-8 Intercontinental geschätzt
+   (Boeing nennt dafür im Flughafenhandbuch keine Masse): Schwertantennen für Sprechfunk oben und unten auf der Rumpfmitte,
+   flache Haube der Satellitenantenne auf dem Buckel, kurze Schwerter für Transponder und DME unter dem Bug, Ablaufmasten unter
+   dem Bauch und Entladerstäbe (static dischargers) an den festen Hinterkanten von Flügelspitze, Höhen- und Seitenleitwerk. */
+c = comp({
+  id: 'antennen', name: 'Antennas and static dischargers', short: 'Antennas', cat: 'Avionics and lights', ata: '23', color: 0xf0c674, cast: true, anchor: [20.8, 4.75, 0],
+  text: 'Blade antennas on the top and bottom of the fuselage serve the three VHF radios; the lower ones keep contact on the ground, the upper ones are free of shadowing in flight. The flat fairing on the hump covers the satellite antenna (SATCOM) for voice and data over the oceans. Short blades under the nose belong to the transponders, TCAS and DME. Static dischargers on the trailing edges of the wingtips and the tail bleed off the charge the airframe picks up in precipitation, so that it does not disturb the radios. Drain masts under the belly let waste water from the galleys and washbasins run off; they are heated.',
+  facts: [['VHF', '3 radios, blade antennas top and bottom'], ['SATCOM', 'flat antenna on the upper deck'], ['Transponder, TCAS, DME', 'short blades and plates, top and bottom'], ['Static dischargers', 'on wingtips, stabilizer and fin'], ['Drain masts', '2, electrically heated']],
+  parts: ['VHF blade antennas', 'SATCOM antenna fairing', 'Transponder and DME antennas', 'TCAS antennas', 'Static dischargers', 'Drain masts']
+});
+(function () {
+  const mW = c.m(0xf2f3f4, paint({ side: T.DoubleSide })), mN = c.m(NIGHT, paint({ side: T.DoubleSide })), mD = c.m(0x1c1e21, { metal: 0.2, rough: 0.7 }), mG = c.m(0xb9bec3, { metal: 0.6, rough: 0.4 });
+  /* Schwert auf der Rumpfmitte: x = Vorderkante am Fuss, up = +1 oben, -1 unten; h Höhe, ch Tiefe am Fuss, sw Pfeilung der Spitze nach hinten */
+  function blade(x, up, h, ch, sw, th) {
+    const yb = (up > 0 ? FT(x + ch / 2) : FB(x + ch / 2)) - up * 0.03;
+    return gridGeo(range(0, 1, 6), range(0, 1, 12), (v, a) => {
+      const u = 0.5 * (1 - Math.cos(TAU * a)), k = 1 - 0.45 * v, top = v > 0.999 ? 0 : 1;
+      return [x + sw * v + u * ch * k, yb + up * (0.03 + h) * v, (th || 0.018) * Math.sin(TAU * a) * k * top];
+    }, { flip: up < 0 });
+  }
+  const top = [], bot = [];
+  [[14.2, 1], [31.5, 1]].forEach(q => top.push(blade(q[0], 1, 0.36, 0.34, 0.22)));
+  [[21.5, -1], [47.6, -1]].forEach(q => bot.push(blade(q[0], -1, 0.36, 0.34, 0.22)));
+  c.add(merge(top), mW, null, 'VHF blade antennas'); c.add(merge(bot), mN, null, 'VHF blade antennas');
+  /* Transponder und DME: kurze Schwerter unter dem Bug, links und rechts der Mitte */
+  const small = [];
+  [[8.9, 0.35], [8.9, -0.35], [10.3, 0.3], [10.3, -0.3]].forEach(q => { const g = blade(q[0], -1, 0.10, 0.12, 0.04, 0.008); g.translate(0, yOfZ(q[0], q[1], false) - FB(q[0] + 0.06), q[1]); small.push(g); });
+  c.add(merge(small), mN, null, 'Transponder and DME antennas');
+  /* TCAS: flache Platten oben auf dem Buckel und unter dem Bug */
+  c.add(merge([rbox(0.34, 0.03, 0.22, 0.012, 9.2, FT(9.2) + 0.005, 0), rbox(0.34, 0.03, 0.22, 0.012, 12.2, FB(12.2) - 0.005, 0)]), mD, null, 'TCAS antennas', { cast: false });
+  /* SATCOM: flache, lange Haube auf dem Scheitel des Buckels */
+  { const X0 = 19.6, L = 2.3, g = gridGeo(range(0, 1, 24), range(-1, 1, 12), (u, v) => { const x = X0 + u * L, e = Math.pow(Math.sin(PI * u), 0.55), z = v * 0.36 * e, h = 0.13 * e * Math.pow(Math.max(0, 1 - v * v), 0.6); return [x, yOfZ(x, z, true) - 0.01 + h, z]; }, { flip: true });
+    c.add(g, mW, null, 'SATCOM antenna fairing'); }
+  /* Ablaufmasten unter dem Bauch (vorn und hinten), schräg nach hinten */
+  c.add(merge([[17.6, 0.5], [56.9, -0.4]].map(q => { const g = blade(q[0], -1, 0.24, 0.16, 0.16, 0.014); g.translate(0, yOfZ(q[0], q[1], false) - FB(q[0] + 0.08), q[1]); return g; })), mG, null, 'Drain masts');
+  /* Entladerstäbe: dünne Stäbe an den festen Hinterkanten, zeigen nach hinten */
+  const wick = (p, L) => rod(p, V(p.x + L, p.y - 0.01, p.z), 0.006, 5, 0.003);
+  const WK = [], HK = [], VK = [];
+  SIDES.forEach(side => {
+    [RAKE + 0.5, RAKE + 1.1, RAKE + 1.7, TIP - 0.25].forEach(s => WK.push(wick(sideV(fv(W, s, 0.995, 0), side), 0.24)));
+    WK.push(wick(sideV(fv(W, TIP - 0.01, 0.9, 0), side), 0.22));
+    [HT_TIP - 0.05, HT_TIP - 0.3].forEach((s, i) => HK.push(wick(sideV(fv(HT, s, i ? 0.999 : 0.85, 0), side), 0.22)));
+  });
+  [VT.H - 0.08, VT.H - 0.3].forEach(h => { const p = foilPt(VT, h, 0.999, 0); VK.push(wick(V(p[0], p[1], p[2]), 0.22)); });
+  c.add(merge(WK.concat(VK)), mD, null, 'Static dischargers', { cast: false });
+  /* die Stäbe am Höhenleitwerk trimmen mit: eigene Gruppe am Leitwerk, sichtbar wie dieses Bauteil */
+  const hg = new T.Group(), own = c.g; Object.defineProperty(hg, 'visible', { get: () => own.visible, set: () => {} }); THS.inner.add(hg);
+  c.add(merge(HK), mD, hg, 'Static dischargers', { cast: false });
 })();
 /* ====================== COCKPIT, KABINE, FRACHT ====================== */
 /* Auge des Piloten nach Boeing (Bild 2.6.1): 2,28 m vor dem Bugrad, 0,53 m neben der Mitte, 8,71 m über Grund. Das Cockpit liegt im Oberdeck.
@@ -1371,13 +1440,15 @@ c = comp({
   c.add(gridGeo(stepsBy(1.15, BK, 0.15), [-1, 1], (x, u) => [x, y0, u * halfW(x, y0, 0.05)], { flip: true }), mFloor, G, 'Cockpit floor');
   /* Blendschutz: Haube von der Scheibenunterkante bis über die Instrumente, folgt der Rumpfwand */
   const GX0 = 1.24, gy = x => lerp(0.505, 0.535, (x - GX0) / (X + 0.24 - GX0)), mHood = c.m(0x1b1e22, { metal: 0, rough: 0.95 });
-  const P = [gridGeo(stepsBy(GX0, X + 0.24, 0.06), range(-1, 1, 16), (x, u) => [x, gy(x), u * Math.min(1.5, halfW(x, gy(x), 0.05))], { flip: true })];
-  P.push(gridGeo(stepsBy(GX0, X + 0.24, 0.06), range(-1, 1, 16), (x, u) => [x, gy(x) - 0.05, u * Math.min(1.5, halfW(x, gy(x), 0.05))]));
-  P.push(gridGeo(range(-1, 1, 16), [0, 1], (u, v) => [X + 0.24, gy(X + 0.24) - 0.05 * v, u * Math.min(1.5, halfW(X + 0.24, gy(X + 0.24), 0.05))]));
+  /* Die Haube beginnt erst dort, wo die Rumpfoberseite über ihr liegt, und bleibt 6 cm unter der Haut (sonst sticht sie vor den Scheiben durch die Nase) */
+  const gxs = stepsBy(GX0, X + 0.24, 0.06).filter(x => FT(x) - gy(x) > 0.10), gw = x => Math.min(1.5, halfW(x, gy(x) + 0.05, 0.07));
+  const P = [gridGeo(gxs, range(-1, 1, 16), (x, u) => [x, gy(x), u * gw(x)], { flip: true })];
+  P.push(gridGeo(gxs, range(-1, 1, 16), (x, u) => [x, gy(x) - 0.05, u * gw(x)]));
+  P.push(gridGeo(range(-1, 1, 16), [0, 1], (u, v) => [X + 0.24, gy(X + 0.24) - 0.05 * v, u * gw(X + 0.24)]));
   /* Dunkle Verkleidung von der Haube bis knapp über die Scheibenunterkante: wie im Original liegt unter den Scheiben kein helles Wandstück */
   const coamY = pchip([[1.10, 0.645], [1.51, 0.64], [1.82, 0.61], [2.41, 0.49], [2.62, 0.47]]);
-  SIDES.forEach(e => P.push(gridGeo(stepsBy(1.12, 2.62, 0.05), range(0, 1, 6), (x, v) => {
-    const ya = gy(Math.max(GX0, x)) - 0.06, yb = Math.max(ya, Math.min(coamY(x), FT(x) - 0.003)), q = fpt(x, tOf(x, lerp(ya, yb, v), e), -0.03); return q;
+  SIDES.forEach(e => P.push(gridGeo(stepsBy(1.12, 2.62, 0.05).filter(x => FT(x) - gy(Math.max(GX0, x)) > 0.10), range(0, 1, 6), (x, v) => {
+    const ya = gy(Math.max(GX0, x)) - 0.06, yb = Math.max(ya, Math.min(coamY(x), FT(x) - 0.04)), q = fpt(x, tOf(x, lerp(ya, yb, v), e), -0.03); return q;
   }, { flip: e > 0 })));
   c.add(merge(P), mHood, G, 'Glareshield');
   /* Hauptinstrumententafel, leicht nach vorn geneigt */
@@ -1542,7 +1613,10 @@ const FUEL = { plane: new T.Plane(V(0, -1, 0), 0) };
     c.add(gb, shell, null, t[2]); if (t[3]) c.add(gb, mFuel, null, t[2] + ', fuel');
   });
   const gh = both(foilGeo(HT, stepsBy(1.8, 9.0, 0.9), 0.14, 0.62, { sc: 0.8, nF: 8 }));
-  c.add(gh, shell, THS.inner, 'Horizontal stabiliser tank'); c.add(gh, mFuel, THS.inner, 'Stabiliser tank, fuel');
+  /* Der Tank dreht mit dem Höhenleitwerk mit, gehört aber zum Kraftstoffsystem: Er ist nur sichtbar, wenn dieses eingeblendet ist
+     (vorher blieb er immer an und schaute am Heck neben der Leitwerkswurzel aus dem Rumpf) */
+  const hTank = new T.Group(), fuelG = c.g; Object.defineProperty(hTank, 'visible', { get: () => fuelG.visible, set: () => {} }); THS.inner.add(hTank);
+  c.add(gh, shell, hTank, 'Horizontal stabiliser tank'); c.add(gh, mFuel, hTank, 'Stabiliser tank, fuel');
   const mL = flowMat(c, 0xff9c33, 'fuel'), L = [], P = [];
   ENGS.forEach(D => {
     const side = Math.sign(D.z), s = Math.abs(D.z), sp = D.no === 2 || D.no === 3 ? 9.0 : 20.5, pump = onW(sp, 0.2, -0.7, side);
@@ -1702,8 +1776,8 @@ const GLOW = (function () { const cv = document.createElement('canvas'); cv.widt
 c = comp({
   id: 'sensoren', name: 'Air data sensors', short: 'Sensors', cat: 'Avionics and lights', ata: '34', color: 0x7ee0c2, anchor: [4.0, -0.6, 2.6],
   text: 'At the nose, pitot probes measure total pressure, static ports the ambient pressure, and angle-of-attack sensors and temperature probes the state of the air. From these the air data computers calculate airspeed, altitude, Mach number and angle of attack for the displays, autopilot and flight controls.',
-  facts: [['Pitot probes', '3, heated'], ['Angle-of-attack sensors', '2'], ['Temperature probes', 'TAT-Sonde'], ['Computers', 'Air data and inertial reference system']],
-  parts: ['Pitot probes', 'Angle-of-attack sensors', 'Static ports', 'TAT-Sonde']
+  facts: [['Pitot probes', '3, heated'], ['Angle-of-attack sensors', '2'], ['Temperature probes', 'TAT probe'], ['Computers', 'Air data and inertial reference system']],
+  parts: ['Pitot probes', 'Angle-of-attack sensors', 'Static ports', 'TAT probe']
 });
 (function () {
   const P = [], mS = c.m(0x9aa3ab, { metal: 0.9, rough: 0.25 });
@@ -1826,7 +1900,7 @@ const VIEWS = {
   top: { dir: [0.0001, 1, 0.012], t: [38.1, 0, 0], span: 78 }, topf: { dir: [0.0001, 1, 0.012], t: [19.5, 0, 0], span: 30 }, front: { dir: [-1, 0.1, 0.06], t: [30, 2.5, 0], span: 74, vspan: 30 },
   rear: { dir: [1, 0.22, 0.34], t: [40, 3, 0], span: 72, vspan: 34 }, eng: { dir: [-0.78, 0.12, 0.62], t: [XE + 2.6, YE + 0.2, ZE], span: 10 },
   tip: { dir: [-0.5, 0.35, 0.79], t: [W.le(32.5) + 1.0, W.yr(32.5), 32.0], span: 10 }, gear: { dir: [0.42, 0.03, 0.91], t: [37.6, -4.0, 3.6], span: 11 },
-  hl: { dir: [0.72, 0.34, 0.6], t: [46.5, -0.3, 16], span: 26 },
+  hl: { dir: [0.72, 0.34, 0.6], t: [46.5, -0.3, 16], span: 26 }, hump: { dir: [-0.5, 0.16, 0.85], t: [15.5, 1.6, 0], span: 36, vspan: 13 },
   cockpit: { pos: [CK.bulk - 0.35, CK.eyeY + 0.15, -0.02], t: [CK.panelX - 0.5, CK.eyeY - 0.45, 0], fov: 70 }, pilot: { pos: [CK.eyeX, CK.eyeY, CK.eyeZ], t: [CK.eyeX - 3, CK.eyeY - 1.12, CK.eyeZ * 0.55], fov: 72 },
   cabin: { pos: [59.6, FLOOR + 1.62, 1.13], t: [20, FLOOR + 0.9, 1.0], fov: 66 }, upper: { pos: [27.7, UFLOOR + 1.45, 0.2], t: [10, UFLOOR + 0.9, 0.2], fov: 66 }
 };
@@ -2193,13 +2267,13 @@ const TOUR = [
   { name: 'The last and longest 747', tag: 'Dimensions', view: 'side', preset: 'aussen', cmp: true, set: { phase: 'park' },
     kurz: 'At 76.25 m the 747-8 is the longest 747 and was the longest airliner until the 777-9. The orange outline shows an A321neo at the same stop position for comparison.',
     html: '<p>The 747-8 is the third generation of the jumbo: stretched by 5.6 m compared with the 747-400, with a new wing, new engines and a 787-style cabin. It was built as the 747-8 Intercontinental passenger aircraft (shown in the model) and as the 747-8F freighter. The last of 1,574 747s built went to Atlas Air in January 2023.</p><dl class="facts"><div><dt>Length</dt><dd>76.25 m</dd></div><div><dt>Wingspan</dt><dd>68.40 m</dd></div><div><dt>Height</dt><dd>19.4 m</dd></div><div><dt>Maximum take-off mass</dt><dd>447.7 t</dd></div><div><dt>Engines</dt><dd>4 × GEnx-2B</dd></div></dl><ul class="exam"><li>Four engines: no ETOPS needed; with an engine failure 75% of thrust remains.</li><li>ICAO aerodrome code F because of the span over 65 m.</li></ul>' },
-  { name: 'Upper deck and hump', tag: '53', view: 'side', preset: 'aussen', set: { phase: 'park', doorCmd: 1 },
+  { name: 'Upper deck and hump', tag: '53', view: 'hump', preset: 'aussen', set: { phase: 'park', doorCmd: 1 },
     kurz: 'The hump is the hallmark of the 747. It houses the cockpit and the upper deck, which on the 747-8 is about 4.1 m longer than on the 747-400.',
     html: '<p>The 747 was originally conceived as a freighter: the nose was meant to swing up, which is why the cockpit sits above the main deck. The airlines use the space behind it as an upper deck with its own door and a staircase behind door 1. In cross-section you see the egg-shaped upper deck profile above the almost round main deck.</p><dl class="facts"><div><dt>Main deck doors</dt><dd>5 per side</dd></div><div><dt>Upper deck</dt><dd>1 door per side, ends at x 29.8 m</dd></div><div><dt>Eye point</dt><dd>8.71 m above ground</dd></div></dl><p>With Fuselage cut › Cross and the slider you can see how the upper deck, main deck and cargo hold lie on top of each other.</p>' },
   { name: 'New wing with raked wingtip', tag: '57', view: 'tip', preset: 'aussen', set: { phase: 'park' },
     kurz: 'Instead of the winglets of the 747-400 the 747-8 has a more swept, rearward-extended wingtip. The span grows to 68.40 m.',
     html: '<p>The wing was redesigned: thicker, with a new aerofoil and more area (554 m²), but still made of aluminium. The raked wingtips lower induced drag, especially in the climb, and are lighter than winglets.</p><ul class="exam"><li>Larger span ⇒ lower induced drag.</li><li>Wing sweep 37.5° at 25% chord ⇒ high cruise Mach number (Mach 0.855).</li><li>The outboard ailerons are locked with the flaps retracted to avoid aileron reversal.</li></ul>' },
-  { name: 'Vier GEnx-2B', tag: '72', view: 'eng', preset: 'triebwerk', set: { phase: 'park', eng: [true, true, true, true], thr: 0.05, doorCmd: 0, apu: true },
+  { name: 'Four GEnx-2B engines', tag: '72', view: 'eng', preset: 'triebwerk', set: { phase: 'park', eng: [true, true, true, true], thr: 0.05, doorCmd: 0, apu: true },
     kurz: 'The GEnx-2B is the 747 version of the 787 engine: smaller fan (2.66 m), but with bleed air. Serrated edges (chevrons) on the nacelle and core nozzle make it quieter.',
     html: '<p>The nacelle is transparent here: you can see the spinner, 18 CFRP fan blades, outlet guide vanes, the booster stages, the high-pressure compressor, the combustor and the turbines. The fan turns with the low-pressure shaft (N1), the compressor with the high-pressure shaft (N2).</p><dl class="facts"><div><dt>Thrust</dt><dd>approx. 66,500 lbf per engine</dd></div><div><dt>Fan</dt><dd>2.66 m, 18 blades</dd></div><div><dt>Numbers</dt><dd>1 left outboard to 4 right outboard</dd></div></dl><ul class="exam"><li>Bleed air from the high-pressure compressor feeds air conditioning, anti-icing and demand pumps.</li><li>Critical engine on failure: an outboard one, because its lever arm is the largest.</li></ul>' },
   { name: 'High lift: Krueger flaps and trailing edge flaps', tag: '27', view: 'hl', preset: 'aussen', set: { phase: 'ldg', gearCmd: 1, air: true },
@@ -2256,14 +2330,41 @@ function renderStop() {
   const d = S.stop, i = TOUR.indexOf(d);
   docEl.innerHTML = '<div class="dh"><div><p class="ata" style="--c:#ffb224"><i></i>Station ' + (i + 1) + ' of ' + TOUR.length + ' · ' + esc(d.tag) + '</p><h2>' + esc(d.name) + '</h2></div></div>' +
     '<p class="kurz">' + esc(d.kurz) + '</p>' + (d.act ? '<div class="demo">' + STOP_ACTS[d.act]() + '</div>' : '') + d.html +
-    '<div class="demo"><button type="button" class="btn" data-a="prev"' + (i ? '' : ' disabled') + '>‹ Back</button><button type="button" class="btn prim" data-a="next"' + (i < TOUR.length - 1 ? '' : ' disabled') + '>Next ›</button></div>' +
     '<button type="button" class="btn" data-a="ctl" style="width:100%">Open controls</button>';
-  docEl.scrollTop = 0;
+  docEl.scrollTop = 0; nextBar();
 }
+/* ---------- Weiter-Leiste ----------
+   Dejans Regel: «Weiter» ist immer sichtbar und bedienbar. Die Leiste steht fest unter dem Menü (Handy: über der Reiterleiste), in jedem
+   Reiter: Im Reiter Tour blättert sie die Stationen, in den anderen führt sie zur offenen Station zurück oder gleich zur nächsten.
+   (Vorher standen Back und Next am Ende des Textes, auf dem Handy also unter dem Bildrand; aufgebaut wie die Leiste der CRJ900-Seite.) */
+const NX = document.createElement('div'); NX.className = 'rl-away b747-next'; NX.hidden = true;
+(document.querySelector('.ar-side') || document.body).appendChild(NX);
+function showTop(el) { window.scrollBy({ top: el.getBoundingClientRect().top - stage.getBoundingClientRect().bottom - 8, behavior: REDUCED ? 'auto' : 'smooth' }); }
+function nextBar() {
+  const at = document.querySelector('.ar-tab[aria-selected=true]'), tab = at ? at.dataset.tab : '';
+  /* Reiter Controls aus der Tour heraus wäre sonst leer, und der Reiter Tour nach «Open controls» ebenso */
+  if (S.mode === 'sys') { if (tab === 'controls' && document.body.dataset.rp !== 'ctl') document.body.dataset.rp = 'ctl'; else if (tab === 'systems' && document.body.dataset.rp === 'ctl') document.body.dataset.rp = ''; }
+  const i = TOUR.indexOf(S.stop), on = i >= 0;
+  NX.hidden = !on; document.body.classList.toggle('rl-away-on', on); if (!on) return;
+  const here = tab === 'systems', p = TOUR[i - 1], n = TOUR[i + 1], no = k => 'Station ' + (k + 1);
+  const l = here ? (p ? [i - 1, '‹ ' + no(i - 1), p.name] : null) : [i, '‹ Back to ' + no(i).toLowerCase(), TOUR[i].name];
+  NX.innerHTML = (l ? '<button type="button" class="rl-aw-l" data-g="' + l[0] + '"><small>' + l[1] + '</small><b>' + esc(l[2]) + '</b></button>' : '<span class="rl-aw-l"><small>' + no(i) + ' of ' + TOUR.length + '</small><b>' + esc(TOUR[i].name) + '</b></span>') +
+    '<button type="button" class="rl-btn p" data-g="' + (n ? i + 1 : 0) + '" title="' + esc((n || TOUR[0]).name) + '">' + (n ? 'Next ›' : 'Start again') + '</button>';
+}
+NX.addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const k = +b.dataset.g, back = k === TOUR.indexOf(S.stop), at = document.querySelector('.ar-tab[aria-selected=true]');
+  if (document.body.dataset.rp === 'ctl') document.body.dataset.rp = '';
+  if ((!at || at.dataset.tab !== 'systems') && window.Rahmen) window.Rahmen.show('systems');
+  if (S.mode !== 'sys') setMode('sys');
+  if (!back) showStop(TOUR[k]);
+  nextBar();
+  const pn = document.querySelector('[data-panel=systems]');
+  if (PHONE.matches) showTop(docEl); else if (pn) pn.scrollTop = 0;
+});
+document.querySelectorAll('.ar-tab').forEach(b => new MutationObserver(nextBar).observe(b, { attributes: true, attributeFilter: ['aria-selected'] }));
 docEl.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, i = TOUR.indexOf(S.stop);
-  if (a === 'next' && i < TOUR.length - 1) showStop(TOUR[i + 1]);
-  if (a === 'prev' && i > 0) showStop(TOUR[i - 1]);
   if (a === 'gear') { A.gearCmd = A.gearCmd ? 0 : 1; if (!A.gearCmd) A.air = true; anyCmd(); renderStop(); }
   if (a === 'ctl') { document.body.dataset.rp = 'ctl'; if (PHONE.matches) setTab('bed'); }
 });
