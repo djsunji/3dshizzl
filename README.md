@@ -1597,6 +1597,7 @@ Lernmodell, nicht für den Flugbetrieb und keine medizinische Beratung. Kurven d
 - Reiter Departure: Start des A321neo auf Piste 27. NADP 1 (Schub zurück ab 800 ft, V2 + 10 bis 20 kt mit Startklappen bis 3000 ft), NADP 2 (ab 800 ft beschleunigen und Klappen einfahren), beide gleichzeitig oder mit eigenen Höhen; Startschub voll oder reduziert, Abflugmasse, gerade oder auf der lärmgünstigen Route
 - Reiter Arrival: Anflug aus 26 NM, kontinuierlicher Sinkflug gegen Stufenanflug mit Horizontalflug auf 4000 ft; Fahrwerk und Landeklappen spät oder früh
 - Lärmteppich auf dem Boden: Spitzenpegel in Stufen von 5 dB(A) ab 50, er entsteht mit dem Flug. Mit zwei Flugzeugen zeigt die Karte, welches Verfahren wo leiser ist
+- Landschaft mit Fluss, Seen, Strassen, Wäldern und Feldern in tiefer Nachmittagssonne; Dörfer mit Gassen, Gärten und Kirche, in der dunklen Ansicht mit Lichtern. Ringe am Boden zeigen den Schall, der vom Flugzeug wegläuft
 - Sechs Dörfer als Messstellen (Birchwil, Hofmatt, Moosegg; Hochfeld, Rietdorf, Erlenau) mit Säule, laufendem Pegel und Spitzenpegel, auf Wunsch mit Ton. Fünf Ansichten, darunter «From the village» mit wahren Höhen
 - 15 Lektionen in drei Gruppen, je mit Erklärung, «Try it», «Exam tip» und Frage
 

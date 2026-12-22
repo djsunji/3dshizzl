@@ -70,7 +70,8 @@ const markL = tubes(2); markL.renderOrder = 23; OV.add(markL);
 const MARKS = [...Array(10)].map((_, i) => ({ o: label('v', () => W3(MARKS[i].p.x, MARKS[i].p.y, MARKS[i].p.z), () => MARKS[i].on && S.t >= MARKS[i].t - 1e-6 && S.view !== 'vill' && S.view !== 'cert', 2), p: V(), on: false, t: 0 }));
 
 /* ---------- Messstellen und Pegelsäulen ---------- */
-const colMat = c => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.88, toneMapped: false });
+const colGrad = cnvT(4, 64, (x, w, h) => { const g = x.createLinearGradient(0, h, 0, 0); g.addColorStop(0, '#555'); g.addColorStop(0.9, '#e8e8e8'); g.addColorStop(1, '#fff'); x.fillStyle = g; x.fillRect(0, 0, w, h); }, false);
+const colMat = c => new T.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.95, alphaMap: colGrad, toneMapped: false });
 const MIC = {}; const cyl = new T.CylinderGeometry(1, 1, 1, 20); cyl.translate(0, 0.5, 0);
 for (const k in NA.VIL) {
   const v = NA.VIL[k], y = hAtGround(v.x, v.z), g = new T.Group(); g.position.set(v.x, y, v.z);

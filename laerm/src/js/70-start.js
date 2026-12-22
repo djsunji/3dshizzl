@@ -111,7 +111,7 @@ function step(now, dt) {
   if (S.play) { S.t = Math.min(RUNS.T, S.t + dt * S.rate); if (S.t >= RUNS.T) { S.play = false; syncUi(); } dirty = true; }
   if (Math.abs(HX.v - HX.to) > 0.004) { HX.v += (HX.to - HX.v) * Math.min(1, dt * 4); dirty = true; } else HX.v = HX.to;
   _b.copy(craft.position);
-  if (dirty || S.play) placeCraft(); spinFans(dt); acLights(now / 1000); stepSound();
+  if (dirty || S.play || S.view === 'vill') placeCraft(); spinFans(dt); acLights(now / 1000); stepSound();
   if (S.view === 'chase' || S.view === 'vill') dirty = true;
   const delta = craft.position.clone().sub(_b);
   if (S.view === 'vill') villCam();
@@ -124,6 +124,7 @@ function step(now, dt) {
   const dist = camera.position.distanceTo(controls.target), nr = S.view === 'vill' ? 1 : clamp(Math.min(dist * 0.02, camera.position.y * 0.3), 0.2, 60);
   if (Math.abs(camera.near - nr) / nr > 0.2) { camera.near = nr; camera.updateProjectionMatrix(); }
   if (now - lastUi > 150 || uiDirty) { lastUi = now; uiDirty = false; drawHud(); setOut('#tOut', mmss(S.t)); if (document.activeElement !== tSl) tSl.value = S.t; }
+  const nb = camera.position.y < 5200, vs = S.view === 'vill'; for (const I of NEARBY) { I.visible = nb; I.castShadow = vs; }
   if (dirty) { renderer.render(scene, camera); updLabels(); dirty = false; }
   updCall(); if (callEl.classList.contains('on')) $('#hint').classList.add('gone');
   drawPanels(now);

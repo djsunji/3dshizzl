@@ -16,6 +16,11 @@ const CLOUDS = (() => {
     const m = forms[i % 5].mesh.clone(); m.onBeforeRender = forms[i % 5].mesh.onBeforeRender;
     m.position.set(-50000 + 82000 * (i + R() * 0.9) / 22, 1750 + R() * 250, -4200 - R() * 9000); m.rotation.y = 0; scene.add(m); list.push(m);
   }
+  // hinten grössere Wolkentürme bis zum Horizont
+  for (let i = 0; i < 16; i++) {
+    const m = forms[(i * 2) % 5].mesh.clone(); m.onBeforeRender = forms[(i * 2) % 5].mesh.onBeforeRender; const q = 1.7 + R() * 1.5;
+    m.scale.multiplyScalar(q); m.position.set(-62000 + 118000 * (i + R() * 0.8) / 16, 2100 + R() * 300, -19000 - R() * 26000); scene.add(m); list.push(m);
+  }
   return list;
 })();
 themeHooks.push(d => { VOLU.uTint.value.set(d ? '#a7afc0' : '#ffffff'); });

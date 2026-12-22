@@ -64,7 +64,15 @@ function placeCraft() {
   pose(craft, s); setCfg(s.gear, s.conf, s.phase === 'gnd' && S.mode === 'arr' ? 1 : 0);
   twin.visible = !!o; if (o) { pose(twin, o); const dn = o.gear > 0.4; if (JET.up) { JET.up.visible = !dn; JET.down.visible = dn; } }
   [s, o].forEach((q, i) => { const b = blobs[i]; b.visible = !!q && q.h < 250; if (b.visible) { b.position.set(q.x + 5, 0.4, q.z); b.material.opacity = 0.85 * (1 - q.h / 250); } });
-  sunL.target.position.copy(craft.position); sunL.position.copy(SUN).multiplyScalar(400).add(craft.position);
+  // Schatten: beim Flugzeug, in der Dorfansicht über dem ganzen Dorf
+  const vv = S.view === 'vill' ? MIC[S.mic] : null, sc = sunL.shadow.camera, sr = vv ? 330 : 40;
+  if (sc.right !== sr) { sc.left = sc.bottom = -sr; sc.right = sc.top = sr; sc.updateProjectionMatrix(); sunL.shadow.normalBias = vv ? 0.3 : 0.04; }
+  for (const k in VSH) VSH[k].visible = !!vv && S.mic === k;
+  if (vv) sunL.target.position.set(vv.v.x, vv.y, vv.v.z + 90); else sunL.target.position.copy(craft.position);
+  sunL.position.copy(SUN).multiplyScalar(400).add(sunL.target.position);
+  // Schallwellen gehen vom Flugzeug aus, stärker mit mehr Lärm
+  const wv = (u, q) => { if (q && S.t > 1 && !(S.mode === 'arr' && q.phase === 'gnd')) u.set(q.x, q.h, q.z, 0.42); else u.w = 0; };
+  wv(terrU.uAC.value, s); wv(terrU.uAC2.value, o);
   OV.scale.y = HX.v; OV.visible = S.view !== 'vill';
   for (const L of LAY) { const r = RUNS[L.k]; L.cu.material.uniforms.uT.value = S.t; if (r) drawDone(L, r.R, S.t);
     const g = L.k === mk ? craft : twin; L.name.get = () => g.position.clone().add(V(0, 16 * g.scale.x, 0)); L.name.show = () => !!r && !(S.cert && S.view === 'cert');

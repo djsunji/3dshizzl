@@ -28,5 +28,5 @@ const C = { a: '#d6246e', b: '#1d6fe0', ok: '#16a34a', bad: '#e0364b', amb: '#b2
 const DBC = ['#73c79e', '#a8d95c', '#fad945', '#fa9e29', '#eb5429', '#c21f57', '#7a1a80'];   // 50, 55 … 80 dB(A)
 const dbC = L => L < 50 ? '#8fa0b4' : DBC[clamp(Math.floor((L - 50) / 5), 0, 6)];
 // Standort am Dorfrand für den Blick aus dem Dorf: das Flugzeug kommt über die Dächer auf einen zu
-const camAt = v => [v.x + v.big * 3.5 + 110, v.z + 230];
+const camAt = v => [v.x + v.big * 2.2 + 62, v.z + 128];
 const VK = m => Object.keys(NA.VIL).filter(k => NA.VIL[k].m === (m || S.mode));
