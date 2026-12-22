@@ -173,7 +173,7 @@ function updateRunVisuals(dt, rot) {
   ROT.a += (E.cy * 0.10 * Math.min(1, n * 1.4) - ROT.a) * Math.min(1, dt * 5); ROT.b += (E.cx * 0.10 * Math.min(1, n * 1.4) - ROT.b) * Math.min(1, dt * 5);
   ROT.cone += ((n > 0.05 ? 0.052 * up : 0) - ROT.cone) * Math.min(1, dt * 4); ROT.col += ((1 + 12 * E.coll) * D2R - ROT.col) * Math.min(1, dt * 6); droopK = 1 - sstep(0.05, 0.75, n);
   setRotor(ROT.psi, ROT.a, ROT.b, ROT.cone, ROT.col, droopK, E.reson * 0.10, 0.03 * n); setTail(mod(ROT.psi * TAILUP * BEVEL, TAU * 1000), (4 + 16 * clamp(E.tailT + 0.05, -0.2, 1.1)) * D2R);
-  setBelts(E.clutch); setTanks(E.fuelM, E.fuelA); setDisc(S.disc);
+  setBelts(E.clutch); setTanks(E.fuelM, E.fuelA); setDisc(S.disc); coneDisc(ROT.cone);
   const bl = S.blur && S.motion === 'real' && !S.pause ? sstep(0.3, 0.85, n) : 0; blurM.material.opacity = bl * 0.34; tblurM.material.opacity = bl * 0.3; blurM.visible = tblurM.visible = bl > 0.01; [blurG, discG].forEach(g => { g.rotation.set(ROT.b, 0, -ROT.a); });
   const key = [E.cx, E.cy, E.coll, E.ped, E.thr, S.door].map(v => v.toFixed(3)).join(); if (key !== surfKey) { surfKey = key; setControls(E.cx, E.cy, E.coll, E.ped, E.thr); throttlePlate.rotation.z = (6 + 76 * E.thr) * D2R; setDoors(S.door); return true; }
   return rot !== 0 || (E.nr > 0.01 && !S.pause) || E.reson > 0 || E.h > 0;

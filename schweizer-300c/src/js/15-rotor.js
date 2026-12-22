@@ -116,13 +116,17 @@ const tblurM = new T.Mesh(new T.CircleGeometry(H3.RT, 40), new T.MeshBasicMateri
 tblurM.position.set(H3.tailX, TRY, TRZ); tblurM.raycast = function () {}; tblurM.renderOrder = 8; tblurM.userData.cap = true; P_TROT.g.add(tblurM);
 const P_DISC = part('rotor-disc', 'rotor', { on: false });
 const discCv = document.createElement('canvas'); discCv.width = discCv.height = 512; const discTx = new T.CanvasTexture(discCv); discTx.encoding = T.sRGBEncoding;
-const discM = new T.Mesh(new T.CircleGeometry(H3.R, 72), new T.MeshBasicMaterial({ map: discTx, transparent: true, opacity: 0.82, depthWrite: false, side: T.DoubleSide, toneMapped: false }));
-discM.rotation.x = -PI / 2; discM.position.y = 0.06; discM.renderOrder = 9; discM.raycast = function () {}; const discG = new T.Group(); discG.position.y = HUBY; discG.add(discM); P_DISC.g.add(discG);
-/* Farbe der Anströmung: blau langsam, grün, gelb, rot schnell; dunkel = Rückanströmung. Bild: oben = Nase, rechts = rechts. */
-function discColor(kt) { if (kt < 0) return [26, 14, 40]; const t = clamp(kt / 480, 0, 1), S = [[0, [38, 60, 160]], [0.3, [42, 130, 220]], [0.55, [60, 190, 140]], [0.78, [240, 200, 60]], [1, [226, 62, 44]]]; for (let i = 1; i < S.length; i++) if (t <= S[i][0]) { const f = (t - S[i - 1][0]) / (S[i][0] - S[i - 1][0]); return S[i - 1][1].map((v, k) => lerp(v, S[i][1][k], f)); } return S[4][1]; }
+/* Die Scheibe ist ein flacher Kegel und folgt dem Konus der Blätter, damit sie genau in der Blattebene liegt */
+const discGeo = new T.RingGeometry(0.001, H3.R, 96, 12), discR = []; { const p = discGeo.attributes.position; for (let i = 0; i < p.count; i++) discR.push(Math.hypot(p.getX(i), p.getY(i))); }
+let discK = -1;
+function coneDisc(k) { if (Math.abs(k - discK) < 0.0005) return; discK = k; const p = discGeo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.max(0, discR[i] - FLAPR) * Math.tan(k)); p.needsUpdate = true; }
+const discM = new T.Mesh(discGeo, new T.MeshBasicMaterial({ map: discTx, transparent: true, opacity: 0.82, depthWrite: false, side: T.DoubleSide, toneMapped: false }));
+discM.rotation.x = -PI / 2; discM.renderOrder = 9; discM.raycast = function () {}; const discG = new T.Group(); discG.position.y = HUBY; discG.add(discM); P_DISC.g.add(discG);
+/* Farbe der Anströmung: blau langsam, grün, gelb, rot schnell; violett = Rückanströmung. Bild: oben = Nase, rechts = rechts. */
+function discColor(kt) { if (kt < 0) return [112, 40, 150]; const t = clamp(kt / 480, 0, 1), S = [[0, [38, 60, 160]], [0.3, [42, 130, 220]], [0.55, [60, 190, 140]], [0.78, [240, 200, 60]], [1, [226, 62, 44]]]; for (let i = 1; i < S.length; i++) if (t <= S[i][0]) { const f = (t - S[i - 1][0]) / (S[i][0] - S[i - 1][0]); return S[i - 1][1].map((v, k) => lerp(v, S[i][1][k], f)); } return S[4][1]; }
 function paintDisc(cv2, v, scale) {
   const g = cv2.getContext('2d'), W = cv2.width, id = g.createImageData(W, W), d = id.data, c = W / 2, R = c * (scale || 0.995);
-  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = (x + 0.5 - c) / R, dy = (c - y - 0.5) / R, r = Math.hypot(dx, dy); if (r > 1 || r < 0.09) continue; const q = discColor(bladeSpeed(r, 0, 0) + v * dx / r), i = (y * W + x) * 4; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 235; }
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = (x + 0.5 - c) / R, dy = (c - y - 0.5) / R, r = Math.hypot(dx, dy); if (r > 1 || r < 0.012) continue; const q = discColor(bladeSpeed(r, 0, 0) + v * dx / r), i = (y * W + x) * 4; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 235; }
   g.putImageData(id, 0, 0);
 }
 let discV = -1; function setDisc(v) { v = Math.round(v); if (v === discV) return; discV = v; paintDisc(discCv, v); discTx.needsUpdate = true; }
