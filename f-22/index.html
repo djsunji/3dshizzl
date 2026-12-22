@@ -1798,7 +1798,7 @@ function ductRing(d, s, m, off) { const c = ductC(d), R = []; for (let k = 0; k 
 const LIPD = 5.2; const skew = p => { const f = clamp((7.0 - (NX - p.x)) / 1.8, 0, 1), y = clamp((2.475 - p.y) / 1.15, 0, 1), z = clamp((Math.abs(p.z) + 0.29 * 1.5 * y - 1.15) / 0.86, 0, 1); p.x -= f * (0.72 * z + 0.62 * y); return p; };
 (function () {
   /* halbe Breite und Höhe der Kanzel über der Länge */
-  const cz = curve([[3.10, 0.03, 0.02], [3.3, 0.16, 0.14], [3.7, 0.33, 0.32], [4.2, 0.47, 0.49], [4.8, 0.55, 0.59], [5.3, 0.565, 0.60], [5.8, 0.53, 0.53], [6.25, 0.44, 0.39], [6.66, 0.28, 0.215]]);
+  const cz = curve([[3.10, 0.03, 0.02], [3.3, 0.16, 0.14], [3.7, 0.33, 0.32], [4.2, 0.47, 0.49], [4.8, 0.55, 0.59], [5.3, 0.565, 0.60], [5.8, 0.53, 0.53], [6.25, 0.44, 0.39], [6.66, 0.28, 0.215], [7.0, 0.16, 0.10], [7.34, 0.02, 0.008]]);
   /* Radom und Bug. Über dem Cockpit bleibt das Deck offen */
   P_RAD.g.add(hull(bodyC, span(0, 2.05, 28, 1.6), MAT.body));
   const ds = span(2.05, 3.2, 12).concat(span(3.24, 6.44, 40), span(6.5, 7.5, 10)), m = ringOf(bodyC, 3).length;
@@ -1855,6 +1855,9 @@ const LIPD = 5.2; const skew = p => { const f = clamp((7.0 - (NX - p.x)) / 1.8, 
   CANO.position.set(X(6.66), 3.2, 0); P_CAN.g.add(CANO); const q = new T.Group(); q.position.copy(CANO.position).negate(); CANO.add(q);
   const gl = new T.Mesh(loft(span(3.11, 6.40, 46).map(d => ring(d, 0, 36)), { open: true }), MAT.glass); gl.renderOrder = 4; q.add(gl);
   q.add(new T.Mesh(loft(span(6.36, 6.66, 6).map(d => ring(d, 0.004, 36)), { open: true }), MAT.edge));
+  /* feste Verkleidung hinter der Kanzel: führt deren Form spitz in den Rücken, vorn geschlossen (sonst sah man von hinten in ein offenes Rohr) */
+  P_FUS.g.add(new T.Mesh(loft(span(6.66, 7.34, 12).map(d => ring(d, 0.004, 36)), { open: true, uvf: planUV }), MAT.body));
+  { const R = ring(6.66, 0.002, 36), c0 = V(X(6.66), R[0].y, 0); [q, P_FUS.g].forEach((h, i) => h.add(new T.Mesh(surf((u, v) => c0.clone().lerp(R[Math.round(u * 36)], v), 36, 1, { out: V(i ? 1 : -1, 0, 0) }), MAT.antiGlare))); }
   const rim = s => span(3.12, 6.6, 50).map(d => { const c = cz(d); return V(X(d), topAt(bodyC, d, c[0]) - 0.004, s * c[0]); }); [1, -1].forEach(s => { q.add(new T.Mesh(surf((u, v) => { const d = lerp(3.12, 6.62, u), w = cz(d)[0], z = w + lerp(-0.05, 0.035 + 0.02 * (Math.floor(u * 10) % 2), v); return V(X(d), topAt(bodyC, d, z) + 0.008, s * z); }, 60, 3, { out: V(0, 1, 0) }), MAT.edge)); q.add(new T.Mesh(sweep(rim(s), 0.018, 6), MAT.g2)); });
   P_CAN.cz = cz;
   /* Deckel hinter dem Sitz */

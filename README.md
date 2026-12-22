@@ -2589,6 +2589,7 @@ Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Massen, Schub, Kegelweg, Rek
 - Hydrauliksysteme und Generatoren einzeln abschalten, Tanks leeren, in der Luft tanken, Radarstrahl schwenken
 - Druckkabine und nutzbare Zeit ohne Sauerstoff
 - 25 Lektionen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+- Aussehen nach Fotos der US Air Force (22.12.2026 überarbeitet): Bug mit scharfer Kante und schrägen Flanken, flache goldverspiegelte Kanzel mit Verkleidung in den Rücken, Tarnflecken mit hellerem Hof, Hoheitszeichen an der Einlaufseite, Kennung FF AF 03 042 (03-4042, der erste Raptor im Einsatzverband in Langley)
 
 ### Bauen
 
