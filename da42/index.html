@@ -2788,10 +2788,12 @@ function flyTo(p, t, dur, fov) {
   if (TESTMODE || REDUCED || dur === 0) { camera.position.copy(p); controls.target.copy(t); camera.fov = fov; camera.updateProjectionMatrix(); controls.update(); dirty = true; return; }
   camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), f0: camera.fov, p1: p, t1: t, f1: fov, k: 0, dur: dur || 1.0 };
 }
-function goCam(c, wide) { const t = V(c[3], c[4], c[5]), p = V(c[0], c[1], c[2]), k = c[6] ? 1 : wide ? clamp(1.6 / camera.aspect, 1, 3) : clamp(1.25 / camera.aspect, 1, 2); p.sub(t).multiplyScalar(k).add(t); flyTo(p, t, undefined, c[6]); }
+let lastCam = null;                                                                      // letzte feste Ansicht, solange niemand selbst dreht; nach einer neuen Bildgrösse wird sie neu eingepasst
+function goCam(c, wide) { lastCam = [c, wide]; const t = V(c[3], c[4], c[5]), p = V(c[0], c[1], c[2]), k = c[6] ? 1 : wide ? clamp(1.6 / camera.aspect, 1, 3) : clamp(1.25 / camera.aspect, 1, 2); p.sub(t).multiplyScalar(k).add(t); flyTo(p, t, undefined, c[6]); }
 function goView(n) { if (n === 'behind' && S.vec.length) n = 'asym'; if (CAMS[n]) goCam(CAMS[n], ['home', 'side', 'front', 'top', 'rear', 'behind', 'asym', 'belly', 'wing', 'gear'].indexOf(n) >= 0); }
 const _box = new T.Box3();
 function focusPart(p) {
+  lastCam = null;
   const bs = []; _box.makeEmpty(); p.g.updateWorldMatrix(true, true);
   p.g.traverse(m => { if (m.isMesh && m !== flowMesh && BLURS.indexOf(m) < 0 && m.material !== ICE.film && m.geometry && !m.isSprite) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); bs.push(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld)); } });
   // paarige Teile (je Triebwerk oder Flügel eines): nur die Seite zeigen, auf der die Kamera steht
@@ -2827,6 +2829,7 @@ function blockers(p, a, b) {
   ray.far = Infinity; return out;
 }
 controls.addEventListener('change', () => { dirty = true; });
+controls.addEventListener('start', () => { lastCam = null; });
 
 /* ---------- Strömungspunkte: ein Körper mit vielen Kopien ---------- */
 const _m4 = new T.Matrix4(), _v3 = new T.Vector3(), _z4 = new T.Matrix4().makeScale(0, 0, 0);
@@ -2853,7 +2856,7 @@ function updateFlows(dt) {
 
 /* ---------- Schleife ---------- */
 let simAcc = 0, tAnim = 0, lastT = 0, running = true, canNow = 0, elNow = 0, t0Tr = 0; const PA = [0.35, 1.2], CA = [0.4, 1.9], _q = V(0, 0, 0);
-function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; }
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); const was = camera.aspect; camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true; if (lastCam && Math.abs(was / camera.aspect - 1) > 0.02) goCam(lastCam[0], lastCam[1]); }
 function pose(dt) {
   /* Drehzahl im Bild: die Propeller drehen sichtbar langsamer, die Übersetzung stimmt; im schnellen Lauf dazu die unscharfe Scheibe */
   const slow = S.motion === 'slow', skinOn = S.cowl === 'on'; E.e.forEach((g, i) => { const w = S.pause ? 0 : (slow ? 0.16 : 1.9) * g.rpm / 2100 * TAU * dt; PA[i] = mod(PA[i] + w, TAU * 100); CA[i] = mod(CA[i] + w * DA.gear, TAU * 169 * 4); setEngine(i, PA[i], CA[i], g, slow ? 0 : sstep(300, 1100, g.rpm) * 0.9, skinOn && !S.sel); });
