@@ -34,7 +34,7 @@ function applyHi(c) {
   dirty = true;
 }
 /* Innere Triebwerksteile nur zeichnen, wenn die Gondel offen oder durchsichtig ist */
-function engInner() { const g = byId.gondel, closed = g.vis && !g.ghost; ENG.forEach(E => E.comps.forEach(ec => { if (ec.inner) ec.g.visible = !closed; })); }
+function engInner() { const g = byId.gondel, closed = g.vis && !g.ghost; ENG.forEach(E => E.comps.forEach(ec => { if (ec.inner) ec.g.visible = !closed; if (ec.closedOnly) ec.g.visible = closed; })); }
 function applyVis() {
   comps.forEach(c => { c.g.visible = c.vis; if (c.row) { c.chk.checked = c.vis; c.row.classList.toggle('off', !c.vis); c.ghBtn.setAttribute('aria-pressed', c.ghost); } });
   engInner(); syncPresets(); syncLegend(); syncOcc(); shadowDirty = true; dirty = true;

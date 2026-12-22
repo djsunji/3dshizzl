@@ -204,7 +204,7 @@ const STAND = { name: 'B34', x0: -40, x1: 200, z0: -60, z1: 60, stopX: 4.02 };
 (function () {
   const mCone = new T.MeshStandardMaterial({ color: lin(0xf2601c), roughness: 0.6 }), mBand = new T.MeshStandardMaterial({ color: lin(0xf2f2f0), roughness: 0.5 }), mBase = new T.MeshStandardMaterial({ color: lin(0x1d1f22), roughness: 0.9 });
   const cones = [], bands = [], bases = [];
-  [[20.1, 15.4], [20.1, -15.4], [9.5, 4.25], [9.5, -4.25], [31.8, 0], [-1.6, 0]].forEach(p => {
+  [[20.1, 15.4], [20.1, -15.4], [10.6, 4.83], [10.6, -4.83], [31.8, 0], [-1.6, 0]].forEach(p => {
     cones.push(cyl(0.035, 0.17, 0.72, 'y', p[0], GY + 0.40, p[1], 16)); bands.push(cyl(0.085, 0.115, 0.12, 'y', p[0], GY + 0.47, p[1], 16, true));
     bases.push(box(0.42, 0.04, 0.42, p[0], GY + 0.02, p[1]));
   });

@@ -36,7 +36,7 @@ function foilGeo(D, ss, f0, f1, o) {
 
 /* ---------- Flügel (Station s = Abstand von der Rumpfmitte, linke Seite) ---------- */
 /* Boeing 737-200: Spannweite 28,35 m, Flügelfläche 91 m² (Bezugsfläche), 25° Pfeilung, 6° V-Stellung, innen gerade Hinterkante */
-const SB = 1.88, KINK = 4.9, TIP = 14.17;
+const SB = 1.88, KINK = 4.9, TIP = 13.95;   // Randbogen 0,225 m dazu: halbe Spannweite 14,175 m
 const W = {
   le: s => 11.30 + Math.max(0, s - SB) * 0.52,
   te: s => s <= SB ? 16.55 : s <= KINK ? 16.55 + (s - SB) * 0.0166 : 16.60 + (s - KINK) * 0.2686,
@@ -48,12 +48,12 @@ const W = {
   pt: (x, h, s) => [x, W.yr(s) + h, s]
 };
 /* dreifach spaltige Klappen innen und aussen, dazwischen die Lücke hinter dem Triebwerk (Schubtor) */
-const FLAP_S = [[SB + 0.03, 3.65], [4.85, 10.6]], AIL_S = [10.7, 13.4];
-const SLAT_S = [[4.95, 7.9], [7.95, 10.9], [10.95, 13.9]];
-const KRUEGER_S = [[2.05, 2.82], [2.86, 3.62]];
+const FLAP_S = [[SB + 0.03, 4.22], [5.44, 10.35]], AIL_S = [10.45, 13.15];
+const SLAT_S = [[5.5, 8.2], [8.25, 10.95], [11.0, 13.7]];
+const KRUEGER_S = [[2.05, 3.08], [3.12, 4.15]];
 /* Spoiler je Flügel: innen und aussen je ein Bodenspoiler, dazu zwei Flugspoiler (n = 3, 4) */
-const SPOIL_S = [[2.05, 3.5], [4.95, 6.45], [6.5, 8.45], [8.5, 10.45]];
-const CF = s => s <= KINK ? 1.35 : lerp(1.35, 0.85, (s - KINK) / (10.6 - KINK));   // Klappentiefe in m
+const SPOIL_S = [[2.05, 4.1], [5.55, 6.95], [7.0, 8.6], [8.65, 10.25]];
+const CF = s => s <= KINK ? 1.35 : lerp(1.35, 0.85, (s - KINK) / (10.35 - KINK));   // Klappentiefe in m
 const KRUG_ANG = 110;
 const fFlap = s => 1 - CF(s) / W.ch(s), fTab = s => 1 - 0.3 * CF(s) / W.ch(s), fFore = s => 1 - 0.82 * CF(s) / W.ch(s), fAil = 0.75;
 const inSlat = s => SLAT_S.some(r => s > r[0] && s < r[1]);
@@ -61,13 +61,13 @@ const inFlap = s => FLAP_S.some(r => s > r[0] && s < r[1]);
 /* Abgerundete Flügelspitze mit Positionslicht (keine Winglets bei der -200) */
 const SD = {
   le: u => W.le(TIP) + 0.55 * Math.pow(u, 1.6), ch: u => W.ch(TIP) * (1 - 0.72 * Math.pow(u, 1.6)), tc: u => 0.102 * (1 - 0.5 * u), cam: 0.01, tw: () => W.tw(TIP),
-  pt: (x, h, u) => [x, W.yr(TIP) + 0.02 * u + h * (1 - 0.3 * u), TIP + 0.22 * Math.sin(u * PI / 2)]
+  pt: (x, h, u) => [x, W.yr(TIP) + 0.02 * u + h * (1 - 0.3 * u), TIP + 0.225 * Math.sin(u * PI / 2)]
 };
 /* Höhenleitwerk (trimmbar) und Seitenleitwerk */
 const HT = { le: s => 25.75 + 0.66 * s, ch: s => 3.45 - 0.41 * s, tc: () => 0.095, cam: 0, pt: (x, h, s) => [x, 0.50 + 0.122 * s + h, s] };     // Spannweite 10,97 m, 7° V-Form
 const VT = {
   base: 0.85, H: 7.38, leL: h => 23.27 + 0.7425 * h, te: h => 29.70 + 0.068 * h,
-  le: h => VT.leL(h) - 4.6 * Math.pow(1 - clamp((h - 0.9) / 1.6, 0, 1), 2.0),            // lange Rückenflosse, typisch 737
+  le: h => VT.leL(h) - 4.6 * Math.pow(1 - clamp((h - 0.9) / 1.6, 0, 1), 2.0) + 0.42 * Math.pow(clamp((h - (7.38 - 0.55)) / 0.55, 0, 1), 2.4),   // oben vorn gerundete Spitze            // lange Rückenflosse, typisch 737
   ch: h => VT.te(h) - VT.le(h), tc: h => 0.10 * (VT.te(h) - VT.leL(h)) / VT.ch(h), cam: 0, pt: (x, t, h) => [x, VT.base + h, t]
 };
 
@@ -100,7 +100,7 @@ const WTEX = (function () {
   x.strokeStyle = 'rgba(70,80,92,.34)'; x.lineWidth = N / 1024 * 1.4;
   [true, false].forEach(up => {
     [0.15, 0.62].forEach(f => { x.beginPath(); x.moveTo(U(f), Vv(0, up)); x.lineTo(U(f), Vv(14.5, up)); x.stroke(); });
-    for (let s = SB; s < 14.0; s += 0.55) { x.beginPath(); x.moveTo(U(0.13), Vv(s, up)); x.lineTo(U(0.64), Vv(s, up)); x.stroke(); }
+    for (let s = SB; s < 13.8; s += 0.55) { x.beginPath(); x.moveTo(U(0.13), Vv(s, up)); x.lineTo(U(0.64), Vv(s, up)); x.stroke(); }
   });
   x.strokeStyle = 'rgba(60,70,82,.5)'; x.fillStyle = 'rgba(140,148,156,.5)';
   for (let s = SB + 0.3; s < 12.4; s += 0.55) { x.beginPath(); x.ellipse(U(0.38), Vv(s, false), N * 0.035, N * 0.006, 0, 0, TAU); x.fill(); x.stroke(); }
@@ -117,18 +117,19 @@ c = comp({
 });
 /* Verkleidung einer Klappenschiene: vorderer Teil fest am Flügel, hinterer Teil fährt mit der Klappe */
 function canoe(s, part) {
-  const xa = W.le(s) + 0.50 * W.ch(s), xb = W.te(s) + 0.95, xs = W.le(s) + (fFlap(s) + 0.03) * W.ch(s), secs = [];
+  const xa = W.le(s) + 0.56 * W.ch(s), xb = W.te(s) + 0.42, xs = W.le(s) + (fFlap(s) + 0.03) * W.ch(s), secs = [];
   const us = part === 0 ? range(0, (xs - xa) / (xb - xa), 10) : range((xs - xa) / (xb - xa), 1, 12);
   us.forEach(u => {
-    const xx = lerp(xa, xb, u), f = Math.min(1, (xx - W.le(s)) / W.ch(s)), sh = Math.pow(Math.sin(PI * Math.pow(clamp(u, 0.001, 0.999), 0.75)), 0.7);
+    const xx = lerp(xa, xb, u), f = Math.min(1, (xx - W.le(s)) / W.ch(s)), sh = Math.pow(Math.sin(PI * Math.pow(clamp(u, 0.001, 0.999), 0.8)), 0.7);
     const yl = foilPt(W, s, f, -1)[1] + (xx > W.te(s) ? -0.02 * (xx - W.te(s)) : 0);
-    secs.push({ x: xx, y1: yl + 0.05 * clamp((1 - f) / 0.25, 0, 1), y0: yl - 0.40 * sh - 0.02, w: 0.03 + 0.15 * sh, z: s });
+    secs.push({ x: xx, y1: yl + 0.05 * clamp((1 - f) / 0.25, 0, 1), y0: yl - 0.25 * sh - 0.02, w: 0.02 + 0.085 * sh, z: s });
   });
   return loft(secs, 2.3, 14);
 }
-const CANOE_S = [3.0, 5.6, 7.9, 10.0];
+/* Schienen der Klappen: innen neben der Gondel, aussen zwei (die innerste Schiene liegt in der Rumpfverkleidung) */
+const CANOE_S = [4.0, 6.75, 9.25];
 (function () {
-  const L = [], WB = uniq([0, SB, SB + 0.03, 3.65, 4.85, 4.95, 7.9, 7.95, 10.6, 10.7, 10.9, 10.95, 13.4, 13.9, TIP]);
+  const L = [], WB = uniq([0, SB, FLAP_S[0][0], FLAP_S[0][1], FLAP_S[1][0], SLAT_S[0][0], SLAT_S[0][1], SLAT_S[1][0], FLAP_S[1][1], AIL_S[0], SLAT_S[1][1], SLAT_S[2][0], AIL_S[1], SLAT_S[2][1], TIP]);
   for (let i = 0; i < WB.length - 1; i++) {
     const a = WB[i], b = WB[i + 1], m = (a + b) / 2;
     const f1 = i === 0 ? 0.64 : inFlap(m) ? (s => fFlap(s) + 0.05) : (m > AIL_S[0] && m < AIL_S[1]) ? fAil + 0.012 : 1;
@@ -153,7 +154,7 @@ c = comp({
   parts: ['Front spar', 'Rear spar', 'Ribs', 'Centre wing box', 'Gear support beam']
 });
 (function () {
-  const P = [], ss = uniq([0].concat(stepsBy(SB, 13.9, 0.55)));
+  const P = [], ss = uniq([0].concat(stepsBy(SB, 13.7, 0.55)));
   [0.15, 0.62].forEach(f => P.push(gridGeo(ss, [0, 1], (s, k) => foilPt(W, s, f, k ? 0.93 : -0.93))));
   ss.forEach(s => { if (s < 0.1) return; P.push(gridGeo(range(0.15, 0.62, 10), [0, 1], (f, k) => foilPt(W, s, f, k ? 0.93 : -0.93))); });
   P.push(rod(fv(W, 1.95, 0.70, 0), fv(W, 3.4, 0.84, 0), 0.07, 8));
