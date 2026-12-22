@@ -3015,3 +3015,18 @@ node blitzschlag/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für Flugbetrieb oder Unterhalt. Prüfströme A bis D und Zonen nach FAA AC 20-53A, Häufigkeit, Höhe und Ablauf nach Airbus «Safety First», Boeing AERO, SKYbrary und MIT (2018), Elkton 1963 nach FAA «Lessons Learned», Masseverbindung beim Tanken nach Airbus und SKYbrary. Lehrwerte sind: Verteilung über die Höhen, Verweil- und Wiederholzeiten, Zonengrenzen am Flugzeug, Schmelztiefen, Spannungen und Ströme der Aufladung, Spannungen in den Kabeln und die Abstände 8 und 5 km auf dem Vorfeld. Blitzkanal, Ladungszeichen und Korona sind grösser gezeichnet als in Wirklichkeit. Luftbild SWISSIMAGE © swisstopo.
+
+## Induzierter Widerstand und Winglets (Induced Drag & Winglets)
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/winglets](https://djsunji.github.io/3dshizzl/winglets/)
+
+`winglets/index.html`, Fach 081. 22 Lektionen in fünf Gruppen (Where it comes from, Speed weight and span, Shape of the wing, Winglets and other tips, Ground effect), dazu vier freie Reiter: **Wing** (Grundriss, Streckung, Schränkung, Klappen), **Tips** (Winglet, längerer Flügel, Raked Tip, Fence im Vergleich und an echten Flugzeugen), **Fly** (acht Flugzeuge, Geschwindigkeit, Masse, Querlage, Widerstandskurve) und **Ground** (Höhe über der Piste, Landung und Start zum Abspielen).
+
+- **Orte:** Prüfflügel mit 2 m² Fläche in der Windkanalhalle, ein Flugzeug am Himmel, vier Flugzeuge auf gleiche Flügelfläche gebracht nebeneinander, A321neo oder Cessna 172 über der Piste.
+- **Rechnung** (`src/js/05-rechnen.js`, ohne Browser prüfbar): eine Reihe Hufeisenwirbel entlang von Flügel, Winglet und Fence. Daraus folgen Auftriebsverteilung, Abwind, induzierter Widerstand (weit hinter dem Flügel gerechnet), Biegung an der Wurzel und das Aufrollen der Wirbelschicht. Der Boden ist das Spiegelbild dieser Wirbel.
+- **Bild:** Wirbelschicht, Rauchfäden, Abwindpfeile und Auftriebsberg stammen aus dieser Rechnung (`30-stroemung.js`). In der Seitenansicht ist der Prüfflügel aufgeschnitten.
+- **Flugzeuge:** A321neo, 737-200, CRJ900, A380, 787-9, F/A-18C, Cessna 172 und ASK 21 aus dem Repo. Ihre Flügelmasse stehen in `R.AC` und passen auf die Modelle. Der Boden (`26-boden.js`) ist neu, Halle, Himmel und Volumenwolken kommen aus `steuerung/` und `gemeinsam/`.
+- **Vergrössert oder vereinfacht:** Die Neigung des Auftriebs ist 4.5-fach gezeichnet, die Wirbel rollen sich rund 1.5-mal schneller auf. Rumpf, Triebwerke und Verdichtung der Luft fehlen in der Rechnung. Der übrige Widerstand, die Reibung der Flügelspitzen und die Geschwindigkeiten sind gerundete Lehrwerte, keine Herstellerdaten.
+- **Quellen:** [Bodeneffekt, FAA-Lehrtext](https://www.faatest.com/books/FLT/Chapter17/GroundEffect.htm) (1.4, 23.5 und 47.6 % weniger bei 1, 1/4 und 1/10 Spannweite; die Rechnung trifft diese Werte auf rund 3 Prozentpunkte), [Airbus zu Sharklets](https://www.airbus.com/en/newsroom/news/2017-02-winglets-a-tip-top-solution-for-more-efficient-aircraft) (2.4 m, bis 4 %), [National Academies zu Winglets](https://www.nationalacademies.org/read/11839/page/18) (737: 1.5 % auf 250 NM, 4 % auf 2,000 NM), [SKYbrary Ground Effect](https://www.skybrary.aero/index.php/Ground_Effect).
+
+Bauen: `node winglets/src/build.js`, prüfen: `node winglets/src/pruefen.js` (262 Prüfungen). Nach Änderungen an den Flugzeugen, an `steuerung/src/js/20-szene.js`, `25-welt.js`, `vorflug/src/js/30-flieger.js` oder an `gemeinsam/` neu bauen. Für Tests steht `window.WGL` bereit: `WGL.stop = true` hält die Bildschleife an, `WGL.frame(jetzt, dt)` zeichnet ein Bild, `WGL.openLesson(k, schritt)` öffnet eine Lektion.
