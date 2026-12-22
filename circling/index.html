@@ -5497,7 +5497,7 @@ vec3 zone(vec3 c){
   if (uSel > 0.0) {
     float inn = 1.0 - smoothstep(uSel - px, uSel, d);
     c = mix(c, uSelC, keep * inn * (0.05 + 0.3 * exp(-max(uSel - d, 0.0) / 0.35)));   // aussen ein weicher Saum, innen bleibt die Landschaft
-    if (uSouth > 0.5 && d < uSel) { float st = abs(fract((vXZ.x + vXZ.y) / 0.6) - 0.5) * 2.0; c = mix(c, vec3(0.86, 0.16, 0.2), south * (0.13 + 0.27 * smoothstep(0.62 - fwidth(st), 0.62 + fwidth(st), st))); }
+    if (uSouth > 0.5 && d < uSel) { float st = abs(fract((vXZ.x + vXZ.y) / 0.95) - 0.5) * 2.0; c = mix(c, vec3(0.86, 0.16, 0.2), south * (0.17 + (0.27 + 0.2 * smoothstep(0.008, 0.03, px)) * smoothstep(0.58 - 0.5 * fwidth(st), 0.58 + 0.5 * fwidth(st), st))); }
     if (uSouth > 0.5) c = mix(c, vec3(0.86, 0.16, 0.2), 0.95 * step(d, uSel) * ln(vXZ.y, 1.2, max(fwidth(vXZ.y), 0.0005)));
   }
   vec4 L = uRing * vec4(ln(d - uRingR.x, 1.3, px), ln(d - uRingR.y, 1.3, px), ln(d - uRingR.z, 1.3, px), ln(d - uRingR.w, 1.3, px));
@@ -5535,7 +5535,7 @@ groundMat.onBeforeCompile = sh => {
   dd = mix(dd, mix(d1.b, d2.b, 0.5), mk.g); dd = mix(dd, 0.75, mk.b * 0.75);
   diffuseColor.rgb *= g * (0.5 + 0.667 * dd) * wolkenschatten(vXZ);`);
 };
-themeHooks.push(d => { groundMat.color.set(d ? '#59636f' : '#ffffff'); });
+themeHooks.push(d => { groundMat.color.set(d ? '#7a8594' : '#ffffff'); });
 (function terrainMesh() {
   const n = TER.n, geo = new T.PlaneGeometry(TER.L, TER.L, n, n); geo.rotateX(-Math.PI / 2);
   const P = geo.attributes.position, uv = geo.attributes.uv;
@@ -5552,7 +5552,7 @@ farMat.onBeforeCompile = sh => {
     if (px < 0.25) g = mix(g, acker(vXZ, px) * 0.87, fl * 0.95); g = mix(g, vec3(0.15, 0.24, 0.12), fl * 0.85 * smoothstep(0.6, 0.64, fb(vXZ * 0.62 + 40.0)));
     diffuseColor.rgb = diffuse * g * wolkenschatten(vXZ); }`);
 };
-themeHooks.push(d => farMat.color.set(d ? '#56606d' : '#ffffff'));
+themeHooks.push(d => farMat.color.set(d ? '#768190' : '#ffffff'));
 (function farTerrain() {
   const L = 330, n = COARSE ? 66 : 132, geo = new T.PlaneGeometry(L, L, n, n); geo.rotateX(-Math.PI / 2);
   const P = geo.attributes.position, col = new Float32Array(P.count * 3), c = new T.Color(), cV = new T.Color('#62743f'), cF = new T.Color('#34503a'), cA = new T.Color('#8e9064'), cR = new T.Color('#86817a'), cS = new T.Color('#f0f3f7');
@@ -5629,7 +5629,7 @@ roadMat.onBeforeCompile = sh => {
   diffuseColor.rgb *= g * wolkenschatten(vXZ); diffuseColor.a *= (1.0 - smoothstep(1.0 - we, 1.0, e)) * mix(0.75, 1.0, nah);`)
     .replace('#include <fog_fragment>', 'gl_FragColor.rgb = zone(gl_FragColor.rgb);\n#include <fog_fragment>');
 };
-themeHooks.push(d => roadMat.color.set(d ? '#59636f' : '#ffffff'));
+themeHooks.push(d => roadMat.color.set(d ? '#7a8594' : '#ffffff'));
 { const m = mesh(baender(ROADS, 0.003), roadMat, ENV); m.renderOrder = 0; m.raycast = () => {}; }
 
 /* ---------- Flugplatz ---------- */
@@ -5666,7 +5666,7 @@ const FP = { u0: -0.2, u1: 2.8, v0: -0.13, v1: 0.43 };
   K.t.anisotropy = renderer.capabilities.getMaxAnisotropy(); K.t.needsUpdate = true;
   const geo = new T.PlaneGeometry(FP.u1 - FP.u0, FP.v1 - FP.v0); geo.rotateX(-Math.PI / 2);
   const pm = new T.MeshLambertMaterial({ map: K.t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  themeHooks.push(d => pm.color.set(d ? '#6a7480' : '#ffffff'));
+  themeHooks.push(d => pm.color.set(d ? '#808b98' : '#ffffff'));
   mesh(geo, pm, RWY, [(FP.u0 + FP.u1) / 2, 0.0006, (FP.v0 + FP.v1) / 2]).renderOrder = 1;
   // Markierungen zusätzlich als Flächen: aus der Nähe scharf
   { const pos = []; for (const [u, v, L, B] of MARK) { const a = u - L / 2, b = u + L / 2, c = v - B / 2, d = v + B / 2; pos.push(a, 0, c, a, 0, d, b, 0, d, a, 0, c, b, 0, d, b, 0, c); } const mg = new T.BufferGeometry(); mg.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); const mm = new T.MeshBasicMaterial({ color: '#dfe2e2', polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, transparent: true, depthWrite: false }); themeHooks.push(d => mm.color.set(d ? '#8d959c' : '#dfe2e2')); mesh(mg, mm, RWY, [0, 0.0008, 0]).renderOrder = 1.5; }
@@ -5747,7 +5747,7 @@ const TREES = (() => {
   const U = { uC: { value: new T.Vector3() }, uR: { value: 0 } };
   const mat = fein => { const m = new T.MeshLambertMaterial({ vertexColors: true, side: fein ? T.DoubleSide : T.FrontSide });
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 uC; uniform float uR;').replace('#include <begin_vertex>', `#include <begin_vertex>\n  { float d = length(instanceMatrix[3].xz - uC.xz); ${fein ? 'transformed *= 1.0 - smoothstep(uR * 0.86, uR * 0.98, d);' : 'transformed *= smoothstep(uR * 0.88, uR, d);'} }`); };
-    m.customProgramCacheKey = () => 'baum' + fein; themeHooks.push(d => m.color.set(d ? '#59636f' : '#ffffff')); return m; };
+    m.customProgramCacheKey = () => 'baum' + fein; themeHooks.push(d => m.color.set(d ? '#7a8594' : '#ffffff')); return m; };
   const setT = (m, i, t, dec) => { q4.setFromAxisAngle(UP, t[4] * TAU); const C = fein => fein ? COL[dec] : FERN[dec], w = t[3] * (0.85 + 0.35 * t[4]) * (dec ? 1.1 : 1); sc.set(w, t[3], w); m4.compose(ps.set(t[0], t[1], t[2]), q4, sc); m.setMatrixAt(i, m4); m.setColorAt(i, cA.set(C(m.userData.f)[0]).lerp(cB.set(C(m.userData.f)[1]), (t[4] * 13.7) % 1)); };
   const mk = (geo, n, fein) => { const m = new T.InstancedMesh(geo, mat(fein), Math.max(1, n)); m.userData.f = fein; m.raycast = () => {}; m.frustumCulled = false; ENV.add(m); return m; };
   const F = [mk(kegel(2, 6, false), con.length, 0), mk(laubk(0, false), decL.length, 0)]; [con, decL].forEach((L, d) => L.forEach((t, i) => setT(F[d], i, t, d)));
@@ -5829,6 +5829,8 @@ const headRot = t => (90 - t) * DEG;
 const PATHL = tubes(3), PATHG = tubes(1.5), ILSL = tubes(2.4), SIGHTL = tubes(2.2, { depthTest: false }), VISL = tubes(2), TRAIL = { mesh: tubes(3.4), pts: [] };
 PATHL.renderOrder = 6; PATHG.renderOrder = 2; ILSL.renderOrder = 6; SIGHTL.renderOrder = 9; VISL.renderOrder = 5; TRAIL.mesh.renderOrder = 7;
 scene.add(PATHL, PATHG, ILSL, SIGHTL, VISL, TRAIL.mesh);
+// Piste aus grosser Entfernung: dunkler Strich mit hellem Rand in fester Breite, sonst ginge sie zwischen den Feldern verloren
+const RWYL = [['#f4f6f8', 6.5], ['#2b3038', 4]].map(([c, w], i) => { const m = tubes(w, { depthTest: false }); m.renderOrder = 3 + i * 0.1; tubeGeo([{ p: [V(THR09.x, Y(THR_FT) + 0.01, 0), V(THR27.x, Y(THR_FT) + 0.01, 0)], c }], m.geometry); m.visible = false; scene.add(m); return m; });
 const MAG = '#d6246e', AMB = '#f2a516';
 flHooks.push(R => {
   const a = [], b = [], g = [], n = R.X.length;
@@ -6455,7 +6457,7 @@ function render(now) {
     followCam(); camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e); camera.lookAt(controls.target); if (u >= 1) tw = null;
   } else { followCam(); if (!inCab(S.view)) controls.update(); }
   const g = hAt(camera.position.x, camera.position.z) + 0.03; if (!inCab(S.view) && camera.position.y < g) camera.position.y = g;
-  scaleOwn(); placeOwn(); drawSight(); faceObst(); CU.step(); TREES.step(camera.position, window.CIRC_STOP); waterU.uT.value = now / 1000; haze(); PATHL.visible = PATHG.visible = !inCab(S.view); ILSL.visible = S.ils && S.mode === 'vis' && !inCab(S.view);
+  scaleOwn(); placeOwn(); drawSight(); faceObst(); CU.step(); TREES.step(camera.position, window.CIRC_STOP); waterU.uT.value = now / 1000; haze(); PATHL.visible = PATHG.visible = !inCab(S.view); ILSL.visible = S.ils && S.mode === 'vis' && !inCab(S.view); RWYL.forEach(m => { m.visible = !inCab(S.view) && camera.position.length() > 6; });
   { const nr = clamp(Math.min(camera.position.y - hAt(camera.position.x, camera.position.z), inCab(S.view) ? 9 : camera.position.distanceTo(OWN.position)) * 0.05, 0.002, 1.5); if (Math.abs(nr - camera.near) > camera.near * 0.1) { camera.near = nr; camera.updateProjectionMatrix(); } }
   renderer.render(scene, camera); updLabels(); updCall(now);
 }

@@ -210,7 +210,7 @@ function render(now) {
     followCam(); camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e); camera.lookAt(controls.target); if (u >= 1) tw = null;
   } else { followCam(); if (!inCab(S.view)) controls.update(); }
   const g = hAt(camera.position.x, camera.position.z) + 0.03; if (!inCab(S.view) && camera.position.y < g) camera.position.y = g;
-  scaleOwn(); placeOwn(); drawSight(); faceObst(); CU.step(); TREES.step(camera.position, window.CIRC_STOP); waterU.uT.value = now / 1000; haze(); PATHL.visible = PATHG.visible = !inCab(S.view); ILSL.visible = S.ils && S.mode === 'vis' && !inCab(S.view);
+  scaleOwn(); placeOwn(); drawSight(); faceObst(); CU.step(); TREES.step(camera.position, window.CIRC_STOP); waterU.uT.value = now / 1000; haze(); PATHL.visible = PATHG.visible = !inCab(S.view); ILSL.visible = S.ils && S.mode === 'vis' && !inCab(S.view); RWYL.forEach(m => { m.visible = !inCab(S.view) && camera.position.length() > 6; });
   { const nr = clamp(Math.min(camera.position.y - hAt(camera.position.x, camera.position.z), inCab(S.view) ? 9 : camera.position.distanceTo(OWN.position)) * 0.05, 0.002, 1.5); if (Math.abs(nr - camera.near) > camera.near * 0.1) { camera.near = nr; camera.updateProjectionMatrix(); } }
   renderer.render(scene, camera); updLabels(); updCall(now);
 }

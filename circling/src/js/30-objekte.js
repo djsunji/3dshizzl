@@ -52,6 +52,8 @@ const headRot = t => (90 - t) * DEG;
 const PATHL = tubes(3), PATHG = tubes(1.5), ILSL = tubes(2.4), SIGHTL = tubes(2.2, { depthTest: false }), VISL = tubes(2), TRAIL = { mesh: tubes(3.4), pts: [] };
 PATHL.renderOrder = 6; PATHG.renderOrder = 2; ILSL.renderOrder = 6; SIGHTL.renderOrder = 9; VISL.renderOrder = 5; TRAIL.mesh.renderOrder = 7;
 scene.add(PATHL, PATHG, ILSL, SIGHTL, VISL, TRAIL.mesh);
+// Piste aus grosser Entfernung: dunkler Strich mit hellem Rand in fester Breite, sonst ginge sie zwischen den Feldern verloren
+const RWYL = [['#f4f6f8', 6.5], ['#2b3038', 4]].map(([c, w], i) => { const m = tubes(w, { depthTest: false }); m.renderOrder = 3 + i * 0.1; tubeGeo([{ p: [V(THR09.x, Y(THR_FT) + 0.01, 0), V(THR27.x, Y(THR_FT) + 0.01, 0)], c }], m.geometry); m.visible = false; scene.add(m); return m; });
 const MAG = '#d6246e', AMB = '#f2a516';
 flHooks.push(R => {
   const a = [], b = [], g = [], n = R.X.length;

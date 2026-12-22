@@ -409,7 +409,7 @@ vec3 zone(vec3 c){
   if (uSel > 0.0) {
     float inn = 1.0 - smoothstep(uSel - px, uSel, d);
     c = mix(c, uSelC, keep * inn * (0.05 + 0.3 * exp(-max(uSel - d, 0.0) / 0.35)));   // aussen ein weicher Saum, innen bleibt die Landschaft
-    if (uSouth > 0.5 && d < uSel) { float st = abs(fract((vXZ.x + vXZ.y) / 0.6) - 0.5) * 2.0; c = mix(c, vec3(0.86, 0.16, 0.2), south * (0.13 + 0.27 * smoothstep(0.62 - fwidth(st), 0.62 + fwidth(st), st))); }
+    if (uSouth > 0.5 && d < uSel) { float st = abs(fract((vXZ.x + vXZ.y) / 0.95) - 0.5) * 2.0; c = mix(c, vec3(0.86, 0.16, 0.2), south * (0.17 + (0.27 + 0.2 * smoothstep(0.008, 0.03, px)) * smoothstep(0.58 - 0.5 * fwidth(st), 0.58 + 0.5 * fwidth(st), st))); }
     if (uSouth > 0.5) c = mix(c, vec3(0.86, 0.16, 0.2), 0.95 * step(d, uSel) * ln(vXZ.y, 1.2, max(fwidth(vXZ.y), 0.0005)));
   }
   vec4 L = uRing * vec4(ln(d - uRingR.x, 1.3, px), ln(d - uRingR.y, 1.3, px), ln(d - uRingR.z, 1.3, px), ln(d - uRingR.w, 1.3, px));
