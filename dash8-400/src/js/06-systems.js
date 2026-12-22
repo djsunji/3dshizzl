@@ -50,7 +50,7 @@ c = comp({
   const mF = c.m(0xff9f1c, { metal: 0.1, rough: 0.5, op: 0.55 }); mF.userData.fuel = true; mF.clippingPlanes = [FUEL.plane];
   const mC = c.m(0xffb84d, { metal: 0.1, rough: 0.5, op: 0.7 }); mC.userData.fuel = true; mC.clippingPlanes = [FUEL.plane];
   const mL = flowMat(c, 'fuel', 0xff9f1c);
-  const tank = (s0, s1, side, k) => { const g = wingSurf({ le: W.le, ch: W.ch, y: W.y, th: s => W.th(s) * k, cam: W.cam, tip: 99 }, s0, s1, 0.60, 0.35, side, 0.17); return merge([g, wingRib(W, s0, 0.17, 0.6, side).scale(1, 1, 1), wingRib(W, s1, 0.17, 0.6, side)]); };
+  const tank = (s0, s1, side, k) => { const g = wingSurf({ le: W.le, ch: W.ch, y: W.y, tw: W.tw, th: s => W.th(s) * k, cam: W.cam, tip: 99 }, s0, s1, 0.60, 0.35, side, 0.17); return merge([g, wingRib(W, s0, 0.17, 0.6, side).scale(1, 1, 1), wingRib(W, s1, 0.17, 0.6, side)]); };
   SIDES.forEach(side => {
     c.add(tank(1.3, 12.6, side, 0.86), mF, null, side > 0 ? 'Wing tank left' : 'Wing tank right');
     c.add(tank(3.85, 5.0, side, 0.9), mC, null, 'Collector bay');
@@ -169,31 +169,6 @@ c = comp({
   c.add(rbox(0.55, 0.13, 0.17, 0.03, 23.5, FT(23.5) + 0.20, 0), mH, null, 'Ram air inlet in the dorsal fin');
 })();
 
-/* ---------- Eis- und Regenschutz ---------- */
-c = comp({
-  id: 'eisschutz', name: 'De-icing and ice protection', short: 'Anti-ice', cat: 'Systems', ata: '30', color: 0x3a3f46, recv: true, anchor: [13.9, 1.9, 11.0],
-  text: 'The Dash 8-400 de-ices the wing, tail and engine inlets with pneumatic rubber boots, the black strips on the leading edges. Bleed air inflates their chambers in cycles, accreted ice breaks off and is carried away by the airflow; in between, suction holds the boots flat. The propeller blades are heated electrically at the roots, as are the windscreens, pitot probes and other probes. An ice detector warns as soon as ice forms.',
-  facts: [['Wing and tail', 'pneumatic boots, cyclic (fast/slow)'], ['Engine', 'Inlet lips with boots, inlet door against ice particles'], ['Propeller', 'electric heater mats'], ['Windows and probes', 'electrically heated'], ['Detection', 'Ice detector'], ['Ref Speeds INCR', 'higher minimum speeds and earlier stall warning in icing']],
-  parts: ['Inboard wing boots', 'Outboard wing boots', 'Horizontal tail boots', 'Vertical tail boot', 'Distribution valves', 'Ice detector']
-});
-(function () {
-  const mk = () => c.m(0x15171a, { metal: 0, rough: 0.6, cc: 0.15 });
-  const bootW = (F, s0, s1, side, nm, ord) => {
-    const ss = stepsBy(s0, s1, 0.25), us = range(0, 1, 16), fOf = u => { const w = Math.abs(2 * u - 1); return 0.075 * w * w; };
-    const g = gridGeo(ss, us, (s, u) => { const ch = F.ch(s), f = fOf(u), k = tipK(F, s), t = F.th(s) * nacaT(f) * k * (u > 0.5 ? 1 : -1), off = 0.006;
-      const nx = f < 0.003 ? -1 : 0; return [F.le(s) + f * ch + nx * off, F.y(s) + ch * (camb(f, F.cam) * k + t) + (u > 0.5 ? off : -off) * (1 - Math.abs(nx)), s * side]; }, { flip: side < 0 });
-    const m = mk(); m.emissive = lin(0x000000); const me = c.add(g, m, null, nm); ANIM.boots.push({ m, ord }); return me;
-  };
-  SIDES.forEach(side => {
-    bootW(W, 1.45, 3.86, side, 'Inboard wing boot', 0); bootW(W, 4.94, 9.6, side, 'Outboard wing boot', 1); bootW(W, 9.6, SR - 0.03, side, 'Outboard wing boot', 1);
-    bootW(HT, 0.30, HT.tip - 0.2, side, 'Horizontal tail boot', 2);
-  });
-  /* Seitenleitwerk: Boot an der Vorderkante */
-  const g = gridGeo(stepsBy(1.45, VT.h - 0.3, 0.25), range(0, 1, 14), (h, u) => { const w = 2 * u - 1, f = 0.07 * w * w, ch = VT.ch(h); return [VT.le(h) + f * ch - (f < 0.003 ? 0.006 : 0), VT.base + h, (VT.th * nacaT(f) * ch + 0.006) * Math.sign(w || 1)]; });
-  const m = mk(); c.add(g, m, null, 'Vertical tail boot'); ANIM.boots.push({ m, ord: 3 });
-  { const p = fpt(3.3, tOf(3.3, -0.35, 1), 0.03); c.add(rbox(0.10, 0.05, 0.05, 0.02, p[0], p[1], p[2]), c.m(0x707880, { metal: 0.6, rough: 0.4 }), null, 'Ice detector'); }
-})();
-
 /* ---------- APU ---------- */
 c = comp({
   id: 'apu', name: 'Auxiliary power unit (APU)', short: 'APU', cat: 'Systems', ata: '49', color: 0x9a7bd8, recv: true, anchor: [30.2, 1.20, 0.5],
@@ -209,42 +184,4 @@ c = comp({
   c.add(tube([[29.6, 0.87, 0.05], [29.7, 0.97, 0.20]], 0.06, { rs: 10 }), mx, null, 'Air inlet');
 })();
 
-/* ---------- Avionik, Sonden, Licht ---------- */
-c = comp({
-  id: 'avionik', name: 'Radar, probes, antennas', short: 'Avionics', cat: 'Avionics and lights', ata: '34', color: 0x7fd3a8, recv: true, anchor: [0.5, -0.45, 0.6],
-  text: 'The weather radar antenna sits in the radome. On the side of the nose, pitot probes and static ports measure the air pressure for the air data computers, and angle-of-attack vanes provide the angle for the stall warning and stick pusher. On top of and under the fuselage there are antennas for radio (VHF), transponder, DME, GPS and TCAS. The Thales/Collins glass cockpit avionics show everything on five large displays.',
-  facts: [['Radar', 'Weather radar in the radome'], ['Air data', '2 ADCs + standby, heated pitot probes'], ['Stall protection', 'Stick shaker and stick pusher'], ['Screens', '5 LCD (2 PFD, 2 MFD, ED)']],
-  parts: ['Radar antenna', 'Pitot probes', 'Angle-of-attack sensors', 'VHF antennas', 'Transponder/TCAS antennas', 'GPS antenna']
-});
-(function () {
-  const m = c.m(0x7fd3a8, { metal: 0.5, rough: 0.4 }), mm = c.m(0xc8ced4, { metal: 0.9, rough: 0.2 }), ma = c.m(0xe9ecef, paint());
-  const dish = new T.CircleGeometry(0.27, 32); dish.rotateY(-PI / 2 + 0.0); dish.translate(0.66, -0.70, 0);
-  c.add(dish, m, null, 'Radar antenna'); c.add(rbox(0.22, 0.26, 0.26, 0.05, 0.84, -0.70, 0), c.m(0x5a6068, { metal: 0.6, rough: 0.4 }), null, 'Radar drive');
-  SIDES.forEach(side => {
-    const p = fpt(1.55, tOf(1.55, -0.62, side)), q = fpt(2.3, tOf(2.3, -0.25, side));
-    c.add(rod(V(p[0], p[1], p[2]), V(p[0] - 0.12, p[1], p[2] + 0.18 * side), 0.012, 6), mm, null, 'Pitot probe');
-    c.add(cyl(0.032, 0.032, 0.012, 'z', q[0], q[1], q[2] + 0.004 * side, 14), mm, null, 'Angle-of-attack sensors'); c.add(box(0.075, 0.012, 0.035, q[0] + 0.03, q[1], q[2] + 0.024 * side), mm, null, 'Angle-of-attack sensors');
-  });
-  /* Blattantennen: flache, nach hinten geneigte Finnen oben und unten am Rumpf */
-  [[6.6, 1], [9.2, 1], [11.4, 1], [5.6, -1], [10.2, -1], [19.4, -1]].forEach(a => {
-    const y = a[1] > 0 ? FT(a[0]) : FB(a[0]), g = new T.CylinderGeometry(0.035, 0.085, 0.22, 10); g.scale(1, a[1], 0.14); g.rotateZ(-0.42 * a[1]);
-    c.add(place(g, a[0] + 0.03, y + a[1] * 0.10, 0), ma, null, 'Antenna');
-  });
-  c.add(rbox(0.25, 0.03, 0.15, 0.015, 8.0, FT(8.0) + 0.01, 0), ma, null, 'GPS antenna');
-})();
-c = comp({
-  id: 'licht', label: false, name: 'Exterior lighting', short: 'Lights', cat: 'Avionics and lights', ata: '33', color: 0xff4040, recv: true, anchor: [14.9, 2.1, 0.3],
-  text: 'Red anti-collision lights (beacon) on the top and bottom of the fuselage, white strobe lights at the wingtips and tail, navigation lights red left, green right, white aft. Landing lights sit in the wing leading edge outboard of the nacelles, taxi and runway turnoff lights on the nose gear, and ice lights illuminate the wing leading edge.',
-  facts: [['Beacon', 'top and bottom, red'], ['Strobe', 'Wing tips and tail, white'], ['Landing light', 'Wing leading edge outboard of the nacelles'], ['Ice lights', 'illuminate the boots']],
-  parts: ['Beacon top', 'Beacon bottom', 'Strobes', 'Landing lights', 'Ice lights']
-});
-const LIGHTS = [];
-(function () {
-  const lm = (col, nm, g) => { const m = c.m(col, { glow: col, gi: 0, rough: 0.3 }); c.add(g, m, null, nm); LIGHTS.push({ m, col, nm }); return m; };
-  lm(0xff2a20, 'Beacon top', sph(0.055, 14.9, 1.825, 0, 1.6, 0.8, 1));
-  lm(0xff2a20, 'Beacon bottom', sph(0.055, 15.0, FB(15.0) - 0.02, 0, 1.6, 0.8, 1));
-  SIDES.forEach(side => lm(0xffffff, 'Strobe', sph(0.04, W.le(SR) + W.ch(SR) - 0.10, W.y(ST) + 0.02, (ST - 0.06) * side, 1.2, 0.8, 0.8)));
-  lm(0xffffff, 'Strobe tail', sph(0.04, LEN - 0.03, HT.y(0), 0, 1, 1, 1));
-  SIDES.forEach(side => lm(0xfff4d8, 'Landing lights', sph(0.07, W.le(5.35) + 0.012, W.y(5.35) - 0.035, 5.35 * side, 0.4, 0.8, 1.6)));
-  SIDES.forEach(side => lm(0xe8f4ff, 'Ice lights', sph(0.035, XP + 0.95, YP + 0.45, (ZN - 0.485) * side, 0.6, 1, 0.5)));
-})();
+/* Enteisung, Avionik (Sonden, Antennen) und Aussenlicht sind Aussenteile: siehe 05c-aussenteile.js */
