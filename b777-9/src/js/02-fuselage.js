@@ -205,7 +205,7 @@ let c;
 c = comp({
   id: 'rumpf', name: 'Fuselage skin', short: 'Fuselage', cat: 'Structure', ata: '53', color: 0xf0f2f4, clip: true, cast: true, recv: true, anchor: [20, 3.2, 1.0],
   text: 'The 777-9 fuselage is a classic semi-monocoque of aluminium-lithium and aluminium alloys: skin, frames and stringers. Compared with the 777-300ER it is stretched by about 2.9 m; with an overall length of 76.73 m the 777-9 is the longest airliner. The cabin wall is built thinner, leaving about 10 cm more width inside than in the 777, and the windows are larger and sit higher.',
-  facts: [['Overall length', '76.73 m (fuselage alone 75.21 m)'], ['Fuselage diameter', '6.20 m (circular)'], ['Cabin width', 'approx. 5.94 m (777: 5.84 m)'], ['Cabin altitude', 'Windows about 15% larger'], ['Material', 'Aluminium and Al-Li; tail and wing CFRP']],
+  facts: [['Overall length', '76.73 m (fuselage alone 75.21 m)'], ['Fuselage diameter', '6.20 m (circular)'], ['Cabin width', 'approx. 5.94 m (777: 5.84 m)'], ['Cabin altitude', '6,000 ft in cruise'], ['Windows', 'larger and higher than on the 777'], ['Material', 'Aluminium and Al-Li; tail and wing CFRP']],
   parts: ['Outer skin', 'Cabin windows', 'Cockpit windows', 'Tail cone', 'Inside']
 });
 (function () {

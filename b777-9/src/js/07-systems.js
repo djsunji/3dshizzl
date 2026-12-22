@@ -206,6 +206,6 @@ c = comp({
   const F = [];
   for (let x = 2.2; x < 73; x += 1.2) F.push(gridGeo([0, 1], TS.filter((_, i) => i % 2 === 0), (k, t) => fpt(x + k * 0.05, t, -0.05)));
   [-PI / 2 + 0.4, -0.2, 0.3, 0.9, PI / 2, PI - 0.9, PI - 0.3, PI + 0.2].forEach(t => F.push(gridGeo(stepsBy(2.2, 66, 1.0), [0, 1], (x, k) => fpt(x, t + k * 0.02, -0.04))));
-  F.push(lathe(range(0, 1, 10).map(u => [2.36 * Math.sin(u * PI / 2) + 0.01, 64.2 + 0.9 * Math.cos(u * PI / 2)]), 32, 'x').scale(1, 1.04, 1).translate(0, 0.46, 0));
+  F.push(lathe(range(0, 1, 10).map(u => [2.36 * Math.sin(u * PI / 2) + 0.01, 64.2 + 0.9 * Math.cos(u * PI / 2)]), 32, 'x').scale(1, (sec(64.2).hh - 0.07) / 2.37, (sec(64.2).w - 0.07) / 2.37).translate(0, sec(64.2).yc, 0));   // Druckschott an den Querschnitt angepasst (ragte unten 7 cm heraus)
   c.add(merge(F), c.m(0x8fa3b5, { metal: 0.5, rough: 0.45 }));
 })();

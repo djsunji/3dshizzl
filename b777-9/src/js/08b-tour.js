@@ -44,13 +44,42 @@ function setMode(m) {
   document.querySelectorAll('#tabs button').forEach((b, i) => { b.textContent = MODE_TABS[m][i]; });
   if (m === 'model') { S.lblOnly = null; select(null); setCompare(false); runPreset(PRESETS[0]); }
   if (m === 'sys') { select(null); showStop(S.stop || TOUR[0]); }
-  setTab('teile'); lastLive = ''; syncLive(true); dirty = true;
+  setTab('teile'); lastLive = ''; syncLive(true); dirty = true; nextBar();
 }
 $('modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); });
 document.querySelectorAll('#tabs button').forEach((b, i) => { b.textContent = MODE_TABS.model[i]; });
 const STOP_ACTS = {
   gear: () => '<button type="button" class="btn prim" data-a="gear">' + (A.gearCmd ? 'Retract gear' : 'Extend gear') + '</button>'
 };
+/* Weiter-Leiste (Dejans Regel: «Weiter» ist immer sichtbar und bedienbar): steht während des Rundgangs fest unten im Menü, am Handy über
+   der Reiterleiste. Im Reiter Tour blättert sie die Stationen; in Controls und Info führt sie zur offenen Station zurück. Wie crj900/. */
+const NX = document.createElement('div'); NX.className = 'rl-away b777-next'; NX.hidden = true;
+(document.querySelector('.ar-side') || document.body).appendChild(NX);
+const arTab = () => { const at = document.querySelector('.ar-tab[aria-selected=true]'); return at ? at.dataset.tab : ''; };
+function nextBar() {
+  const tab = arTab(), i = TOUR.indexOf(S.stop), on = S.mode === 'sys' && i >= 0;
+  /* Controls aus dem Rundgang: Bedienfeld einblenden (sonst bliebe der Reiter leer); zurück im Reiter Tour wieder die Erklärung */
+  if (on && tab === 'controls' && document.body.dataset.rp !== 'ctl') document.body.dataset.rp = 'ctl';
+  if (on && tab === 'systems' && document.body.dataset.rp === 'ctl') document.body.dataset.rp = '';
+  NX.hidden = !on; document.body.classList.toggle('rl-away-on', on); if (!on) return;
+  const here = tab === 'systems', p = TOUR[i - 1], n = TOUR[i + 1];
+  const l = here ? (p ? [i - 1, '‹ Station ' + i, p.name] : null) : [i, '‹ Back to station ' + (i + 1), TOUR[i].name];
+  NX.innerHTML = (l ? '<button type="button" class="rl-aw-l" data-g="' + l[0] + '"><small>' + l[1] + '</small><b>' + esc(l[2]) + '</b></button>' : '<span class="rl-aw-l"><small>Station 1 of ' + TOUR.length + '</small><b>' + esc(TOUR[i].name) + '</b></span>') +
+    '<button type="button" class="rl-btn p" data-g="' + (n ? i + 1 : 0) + '" title="' + esc((n || TOUR[0]).name) + '">' + (n ? 'Next ›' : 'Start again') + '</button>';
+}
+NX.addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const k = +b.dataset.g, back = k === TOUR.indexOf(S.stop);
+  if (arTab() !== 'systems' && window.Rahmen) window.Rahmen.show('systems');
+  if (document.body.dataset.rp === 'ctl') document.body.dataset.rp = '';
+  if (!back) showStop(TOUR[k]);
+  nextBar();
+  /* Anfang der Erklärung zeigen; am Handy unter das stehende Bild rollen */
+  const pn = document.querySelector('[data-panel=systems]');
+  if (PHONE.matches) window.scrollBy({ top: docEl.getBoundingClientRect().top - stage.getBoundingClientRect().bottom - 8, behavior: REDUCED ? 'auto' : 'smooth' });
+  else if (pn) pn.scrollTop = Math.max(0, docEl.getBoundingClientRect().top - pn.getBoundingClientRect().top + pn.scrollTop - 12);
+});
+document.querySelectorAll('.ar-tab').forEach(b => new MutationObserver(nextBar).observe(b, { attributes: true, attributeFilter: ['aria-selected'] }));
 function showStop(d) {
   S.stop = d;
   const p = PRESETS.filter(q => q.id === d.preset)[0];
@@ -67,9 +96,9 @@ function renderStop() {
   const d = S.stop, i = TOUR.indexOf(d);
   docEl.innerHTML = '<div class="dh"><div><p class="ata" style="--c:#ffb224"><i></i>Station ' + (i + 1) + ' of ' + TOUR.length + ' · ' + esc(d.tag) + '</p><h2>' + esc(d.name) + '</h2></div></div>' +
     '<p class="kurz">' + esc(d.kurz) + '</p>' + (d.act ? '<div class="demo">' + STOP_ACTS[d.act]() + '</div>' : '') + d.html +
-    '<div class="demo"><button type="button" class="btn" data-a="prev"' + (i ? '' : ' disabled') + '>‹ Back</button><button type="button" class="btn prim" data-a="next"' + (i < TOUR.length - 1 ? '' : ' disabled') + '>Next ›</button></div>' +
+    /* Zurück und Weiter stehen in der festen Leiste unten (nextBar), nicht mehr am Ende des Textes */
     '<button type="button" class="btn" data-a="ctl" style="width:100%">Open controls</button>';
-  docEl.scrollTop = 0;
+  docEl.scrollTop = 0; nextBar();
 }
 docEl.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, i = TOUR.indexOf(S.stop);

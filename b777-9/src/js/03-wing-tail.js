@@ -122,7 +122,8 @@ function canoe(s, part) {
   });
   return loft(secs, 2.3, 14);
 }
-const CANOE_S = [7.4, 16.6, 20.2, 23.8];
+/* Fünf Verkleidungen je Seite, an einem Foto der N779XW von unten gezählt: eine an der Innenklappe, vier an der Aussenklappe */
+const CANOE_S = [7.4, 15.5, 18.65, 21.8, 24.95];
 (function () {
   const L = [], WB = uniq([1.0, SB, 3.5, 3.9, 4.3].concat(...SLAT_S, FLAP_S[0], FLAP_S[1], FLPR_S, AIL_S, [KINK, FOLD]));
   for (let i = 0; i < WB.length - 1; i++) {

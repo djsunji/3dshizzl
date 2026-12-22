@@ -159,7 +159,8 @@ c = comp({
   const ld3 = (x, z) => { const s = Math.sign(z), g = new T.BoxGeometry(1.53, 1.6, 1.56); g.translate(x, CFLOOR + 0.8, z); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { if (p.getY(i) < CFLOOR + 0.5 && Math.abs(p.getZ(i)) > Math.abs(z) + 0.5) p.setZ(i, z + s * 0.28); } g.computeVertexNormals(); return g; };
   for (let x = 9.6; x < 26.5; x += 1.6) [-0.82, 0.82].forEach(z => L.push(ld3(x, z)));
   for (let x = 45.4; x < 56.5; x += 1.6) [-0.82, 0.82].forEach(z => L.push(ld3(x, z)));
-  Fl.push(box(18.0, 0.05, 2 * halfW(18, CFLOOR), 18.0, CFLOOR - 0.03, 0), box(13.6, 0.05, 2 * halfW(51, CFLOOR), 51.6, CFLOOR - 0.03, 0));
+  /* Boden folgt der Rumpfbreite an jeder Station: im verjüngten Heck ragte die frühere Platte bis 18 cm durch die Haut */
+  [[9.0, 27.0], [44.8, 58.4]].forEach(r => [0, 1].forEach(k => { const y = CFLOOR - 0.005 - 0.05 * k; Fl.push(gridGeo(stepsBy(r[0], r[1], 0.4), [-1, 1], (x, e) => [x, y, e * Math.max(0.05, halfW(x, CFLOOR - 0.055, 0.04))], { flip: !!k })); }));
   c.add(merge(L), c.m(0xb9bec4, { metal: 0.6, rough: 0.45 }), null, 'LD3-Container');
   c.add(merge(Fl), c.m(0x55595e, { rough: 0.9 }), null, 'Cargo floor');
 })();

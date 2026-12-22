@@ -234,7 +234,7 @@ const CONF = [[0, 0, 'UP'], [20, 0, '1'], [20, 5, '5'], [20, 15, '15'], [20, 20,
 const A = {
   gear: 1, gearCmd: 1, conf: 0, slat: 0, flap: 0, sb: 0, sbCmd: 0, gs: 0, gsCmd: 0,
   roll: 0, rollCmd: 0, pitch: 0, pitchCmd: 0, yaw: 0, yawCmd: 0, ths: 2, thsCmd: 2,
-  door: 0, doorCmd: 0, eng: [false, false], thr: 0, n1: [0, 0], n2: [0, 0], ang1: [0, 0], ang2: [0, 0], rev: 0, revCmd: 0,
+  flex: 0, door: 0, doorCmd: 0, eng: [false, false], thr: 0, n1: [0, 0], n2: [0, 0], ang1: [0, 0], ang2: [0, 0], rev: 0, revCmd: 0,
   apu: false, apuN: 0, apuFlap: 0, ext: false, dem: false, ratCmd: false, rat: 0, ratAng: 0, fuel: 60,
   lights: false, air: false, ias: 0, iasCmd: 0, hp: [0, 0, 0], ai: false, t: 0
 };
@@ -251,7 +251,7 @@ function systems(dt) {
   FS.elec = gen; FS.bleed = bleed; FS.pack = bleed; FS.wai = A.ai && any;
   if (A.air && !gen && !A.ratCmd && !A.eng[0] && !A.eng[1]) { A.ratCmd = true; syncCtl(); }
 }
-function poseSum() { return A.gear + A.slat + A.flap + A.sb + A.gs + A.roll + A.pitch + A.yaw + A.ths + A.door + A.rev + A.rat + A.apuFlap; }
+function poseSum() { return A.gear + A.slat + A.flap + A.sb + A.gs + A.roll + A.pitch + A.yaw + A.ths + A.flex + A.door + A.rev + A.rat + A.apuFlap; }
 function step(dt) {
   A.t += dt;
   const before = poseSum();
@@ -260,6 +260,8 @@ function step(dt) {
   A.sb = toward(A.sb, A.sbCmd, dt * 1.5); A.gs = toward(A.gs, A.gsCmd, dt * 1.5);
   A.roll = toward(A.roll, A.rollCmd, dt * 2.5); A.pitch = toward(A.pitch, A.pitchCmd, dt * 2.5); A.yaw = toward(A.yaw, A.yawCmd, dt * 2.5);
   A.ths = toward(A.ths, A.thsCmd, dt * 2.5);
+  /* Flügelbiegung folgt dem Auftrieb: im Flug voll, im Startlauf wächst sie mit dem Quadrat der Fahrt */
+  A.flex = toward(A.flex, A.air ? 1 : 0.8 * Math.pow(clamp(A.ias / 170, 0, 1), 2), dt * 0.6);
   A.door = toward(A.door, A.doorCmd, dt / 4);
   A.rev = toward(A.rev, A.revCmd, dt / 2);
   A.rat = toward(A.rat, A.ratCmd ? 1 : 0, dt / 1.4);
@@ -298,7 +300,7 @@ function applyAnim() {
   ANIM.ths.forEach(p => setPivot(p, A.ths * D2R));
   ANIM.elev.forEach(p => { const up = A.pitch > 0 ? A.pitch * 28 : A.pitch * 20; setPivot(p, up * D2R * p.side); });
   ANIM.rud.forEach(p => setPivot(p, A.yaw * 27 * D2R));
-  poseGear(A.gear);
+  poseGear(A.gear); FLEX.u.value = A.flex;
   const k1 = sstep(0, 0.3, A.door), k2 = sstep(0.25, 1, A.door);
   ANIM.doors.forEach(d => d.g.position.set(-(d.w + 0.15) * k2, 0.06 * k1, d.side * 0.35 * k1));
   ANIM.cargo.forEach(p => setPivot(p, -1.9 * sstep(0.1, 1, A.door)));
@@ -313,6 +315,7 @@ function applyAnim() {
   const ph = A.t % 1, strobe = A.lights && (ph < 0.05 || (ph > 0.13 && ph < 0.18)), beacon = (A.lights || A.eng[0] || A.eng[1] || A.n2[0] > 0.05 || A.n2[1] > 0.05) && ((A.t * 1.1) % 1) < 0.14;
   LIGHTS.forEach(l => {
     const on = l.kind === 'strobe' ? strobe : l.kind === 'beacon' ? beacon : A.lights;
+    if (l.y0 == null) l.y0 = l.sp.position.y; l.sp.position.y = l.y0 + A.flex * flexAt(l.sp.position.x, l.sp.position.z);
     l.m.emissiveIntensity = on ? 3 : 0.15; l.sp.visible = on; l.sp.material.opacity = on ? 0.9 : 0;
   });
   FLOWMATS.forEach(m => { const on = !!FS[m.userData.flowKey]; m.emissiveIntensity = on ? 1.7 : 0; });
@@ -335,7 +338,7 @@ function setPhase(p) {
   phase = p; const o = PH[p]; Object.keys(o).forEach(k => { A[k] = Array.isArray(o[k]) ? o[k].slice() : o[k]; }); A.rollCmd = A.pitchCmd = A.yawCmd = 0;
   /* im Flug laufen die Triebwerke schon: keine Anlaufphase, sonst fiele kurz der Strom aus */
   if (A.air) for (let k = 0; k < 2; k++) if (A.eng[k]) { A.n1[k] = 0.2 + 0.72 * A.thr; A.n2[k] = 0.6 + 0.4 * A.n1[k]; }
-  if (A.air) { A.hp = [3000, 3000, 3000]; A.ratCmd = false; }
+  if (A.air) { A.hp = [3000, 3000, 3000]; A.ratCmd = false; A.flex = 1; }
   syncCtl();
 }
 $('phases').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPhase(b.dataset.p); });
@@ -424,7 +427,7 @@ function drawLabels(W2, H2) {
   const order = S.sel ? LBL.slice().sort((a, b) => (b.c === S.sel) - (a.c === S.sel)) : LBL;
   order.forEach(l => {
     let vis = show && l.c.vis && (!S.lblOnly || S.lblOnly.indexOf(l.c.id) >= 0);
-    if (vis) { _v.copy(l.p).project(camera); vis = _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05; }
+    if (vis) { _v.copy(l.p); _v.y += A.flex * flexAt(_v.x, _v.z); _v.project(camera); vis = _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05; }
     if (vis) {
       if (!l.w) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
       const x = (_v.x + 1) / 2 * W2, y = (1 - _v.y) / 2 * H2, r = [x - l.w / 2 - 3, y - l.h / 2 - 2, x + l.w / 2 + 3, y + l.h / 2 + 2];
@@ -438,11 +441,28 @@ function drawLabels(W2, H2) {
 
 /* ---------- Anklicken ---------- */
 const ray = new T.Raycaster(), ndc = new T.Vector2();
+/* Im Flug ist der Aussenflügel im Bild nach oben gebogen, die Geometrie aber nicht. Aussen (|z| > FZ) zählen darum nur Treffer eines
+   zweiten Strahls, der Stück für Stück um die Biegung nach unten versetzt durch den ungebogenen Flügel läuft. */
+const FZ = 13, ray2 = new T.Raycaster();
+function flexHits(hits, targets) {
+  const out = hits.filter(h => Math.abs(h.point.z) < FZ || h.point.x > 61), o = ray.ray.origin, d = ray.ray.direction, ms = [];
+  targets.forEach(g => g.traverse(m => { if (!m.isMesh) return; if (m.userData.fz == null) { const b = new T.Box3().setFromObject(m); m.userData.fz = Math.max(Math.abs(b.min.z), Math.abs(b.max.z)) > FZ && b.min.x < 61; } if (m.userData.fz) ms.push(m); }));
+  const un = t => { const p = o.clone().addScaledVector(d, t); p.y -= A.flex * flexAt(p.x, p.z); return p; };
+  let prev = null, found = null;
+  for (let t = Math.max(camera.near, 0.5); t < 420 && !found; t += 1.0) {
+    const p = o.clone().addScaledVector(d, t), inBox = Math.abs(p.z) > FZ - 1.5 && Math.abs(p.z) < TIP + 2 && p.x > 22 && p.x < 60 && p.y > -8 && p.y < 12;
+    if (!inBox) { prev = null; continue; }
+    const q = un(t); if (prev) { const dir = q.clone().sub(prev.q), len = dir.length(); ray2.set(prev.q, dir.normalize()); ray2.near = 0; ray2.far = len + 1e-3; const hs = ray2.intersectObjects(ms, false).filter(h => Math.abs(h.point.z) >= FZ); if (hs.length) { found = hs; hs.forEach(h => { h.distance += prev.t; }); } }
+    prev = { q, t };
+  }
+  return found ? out.concat(found).sort((a, b) => a.distance - b.distance) : out;
+}
 function pick(ev) {
   const r = cv.getBoundingClientRect(); ndc.set((ev.clientX - r.left) / r.width * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera); ray.near = camera.near;
   const targets = comps.filter(c => c.vis && !c.ghost).map(c => c.g);
-  const hits = ray.intersectObjects(targets, true), pl = CUTS[S.cut];
+  let hits = ray.intersectObjects(targets, true); const pl = CUTS[S.cut];
+  if (A.flex > 0.03) hits = flexHits(hits, targets);
   for (const h of hits) {
     let o = h.object, ok = true; while (o && o !== root) { if (!o.visible) { ok = false; break; } o = o.parent; }
     if (!ok) continue;

@@ -766,7 +766,7 @@ let c;
 c = comp({
   id: 'rumpf', name: 'Fuselage skin', short: 'Fuselage', cat: 'Structure', ata: '53', color: 0xf0f2f4, clip: true, cast: true, recv: true, anchor: [20, 3.2, 1.0],
   text: 'The 777-9 fuselage is a classic semi-monocoque of aluminium-lithium and aluminium alloys: skin, frames and stringers. Compared with the 777-300ER it is stretched by about 2.9 m; with an overall length of 76.73 m the 777-9 is the longest airliner. The cabin wall is built thinner, leaving about 10 cm more width inside than in the 777, and the windows are larger and sit higher.',
-  facts: [['Overall length', '76.73 m (fuselage alone 75.21 m)'], ['Fuselage diameter', '6.20 m (circular)'], ['Cabin width', 'approx. 5.94 m (777: 5.84 m)'], ['Cabin altitude', 'Windows about 15% larger'], ['Material', 'Aluminium and Al-Li; tail and wing CFRP']],
+  facts: [['Overall length', '76.73 m (fuselage alone 75.21 m)'], ['Fuselage diameter', '6.20 m (circular)'], ['Cabin width', 'approx. 5.94 m (777: 5.84 m)'], ['Cabin altitude', '6,000 ft in cruise'], ['Windows', 'larger and higher than on the 777'], ['Material', 'Aluminium and Al-Li; tail and wing CFRP']],
   parts: ['Outer skin', 'Cabin windows', 'Cockpit windows', 'Tail cone', 'Inside']
 });
 (function () {
@@ -995,7 +995,8 @@ function canoe(s, part) {
   });
   return loft(secs, 2.3, 14);
 }
-const CANOE_S = [7.4, 16.6, 20.2, 23.8];
+/* Fünf Verkleidungen je Seite, an einem Foto der N779XW von unten gezählt: eine an der Innenklappe, vier an der Aussenklappe */
+const CANOE_S = [7.4, 15.5, 18.65, 21.8, 24.95];
 (function () {
   const L = [], WB = uniq([1.0, SB, 3.5, 3.9, 4.3].concat(...SLAT_S, FLAP_S[0], FLAP_S[1], FLPR_S, AIL_S, [KINK, FOLD]));
   for (let i = 0; i < WB.length - 1; i++) {
@@ -1318,8 +1319,9 @@ c = comp({
   ENG.forEach(E => {
     const side = E.side;
     [false, true].forEach(far => c.add(eTr(logoGeo(far), side), mLogo, null, 'Logo ATPLReady', { cast: false }));
-    /* Wirbelbleche (Chines) beidseits oben an der Fanhaube: halten bei grossem Anstellwinkel die Strömung über dem Flügel an */
-    [0.62, PI - 0.62].forEach(a => { const g = gridGeo([0, 0.5, 1], [0, 1], (u, v) => { const x = lerp(1.9, 3.6, u), r = NAC_R(x) - 0.012 + v * 0.32 * Math.sin(PI * Math.pow(u, 0.6)); return [x, r * Math.sin(a), r * Math.cos(a)]; }); c.add(eTr(g, side), mCh, null, 'Vortex strake (chine)'); });
+    /* Wirbelblech (Chine) oben an der Fanhaube, nur auf der Rumpfseite (auf Fotos der N779XW ist die Aussenseite glatt):
+       hält bei grossem Anstellwinkel die Strömung über dem Flügel an */
+    [side > 0 ? PI - 0.62 : 0.62].forEach(a => { const g = gridGeo([0, 0.5, 1], [0, 1], (u, v) => { const x = lerp(1.9, 3.6, u), r = NAC_R(x) - 0.012 + v * 0.32 * Math.sin(PI * Math.pow(u, 0.6)); return [x, r * Math.sin(a), r * Math.cos(a)]; }); c.add(eTr(g, side), mCh, null, 'Vortex strake (chine)'); });
   });
 })();
 
@@ -1359,6 +1361,40 @@ ENG_KIT.forEach(E => {
       (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.userData && m.userData.u) m.userData.u.uHatch.value = 0; }); } });
   });
 });
+
+/* ====================== FLÜGELBIEGUNG IM FLUG ======================
+   Der lange CFK-Flügel hängt am Boden durch (so ist er gebaut, nach der Boeing-Vorderansicht) und biegt sich im Flug unter dem Auftrieb
+   nach oben. Die Biegung rechnet der Vertex-Shader aller Werkstoffe im Bezugssystem des Flugzeugs (root): y += FLEX.u.value * flexAt(x, z).
+   So folgen Flügel, Klappen, Spitzen, Gondeln und alles im Flügel gemeinsam, ohne dass eine Geometrie neu gebaut wird.
+   FLEX.u.value: 0 = Boden (Vorgabe, Bild unverändert), 1 = Reiseflug mit 1 g; Durchbiegung an der Spitze FLEX.tip (geschätzt, rund 3 m).
+   Andere Seiten stellen sie über ANIM.flex.value. flexPatch() nach dem Bau weiterer Teile noch einmal aufrufen. */
+const FLEX = { u: { value: 0 }, mat: { value: new T.Matrix4() }, inv: { value: new T.Matrix4() }, tip: 2.9, s0: 4.0, frame: -1 };
+const flexAt = (x, z) => { const k = clamp((Math.abs(z) - FLEX.s0) / (TIP - FLEX.s0), 0, 1); return FLEX.tip * k * k * (1 - sstep(56, 61, x)); };
+ANIM.flex = FLEX.u;
+function flexPatch() {
+  const sync = function (renderer) {
+    if (FLEX.u.value > 0 && renderer && FLEX.frame !== renderer.info.render.frame) { FLEX.frame = renderer.info.render.frame; FLEX.mat.value.copy(root.matrixWorld); FLEX.inv.value.copy(root.matrixWorld).invert(); }
+  };
+  root.traverse(o => {
+    if (!o.isMesh || o.userData.flex) return; o.userData.flex = true;
+    const before = o.onBeforeRender; o.onBeforeRender = function (renderer) { sync(renderer); return before.apply(this, arguments); };
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+      if (!m || m.userData.flex) return; m.userData.flex = true;
+      const prev = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
+      m.onBeforeCompile = function (sh, r) {
+        if (prev) prev.call(this, sh, r);
+        if (sh.vertexShader.indexOf('#include <project_vertex>') < 0) return;
+        sh.uniforms.uFx = FLEX.u; sh.uniforms.uFxMat = FLEX.mat; sh.uniforms.uFxInv = FLEX.inv;
+        sh.vertexShader = 'uniform float uFx;\nuniform mat4 uFxMat;\nuniform mat4 uFxInv;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' +
+          'if (uFx > 0.0) {\n  vec4 fxW = modelMatrix * vec4(transformed, 1.0);\n  vec3 fxR = (uFxInv * fxW).xyz;\n  float fxK = clamp((abs(fxR.z) - ' + FLEX.s0.toFixed(3) + ') / ' + (TIP - FLEX.s0).toFixed(3) + ', 0.0, 1.0);\n' +
+          '  fxW.xyz += (uFxMat * vec4(0.0, uFx * ' + FLEX.tip.toFixed(3) + ' * fxK * fxK * (1.0 - smoothstep(56.0, 61.0, fxR.x)), 0.0, 0.0)).xyz;\n  mvPosition = viewMatrix * fxW;\n  gl_Position = projectionMatrix * mvPosition;\n}\n');
+      };
+      m.customProgramCacheKey = function () { return key + '|flex|' + (prev ? prev.toString().length : 0); };
+      m.needsUpdate = true;
+    });
+  });
+}
+flexPatch();
 /* ====================== COCKPIT, KABINE, FRACHT ====================== */
 /* Auge des Piloten nach Boeing (Bild 2-9): 3,63 m vor dem Bugrad, 0,53 m neben der Mitte, 5,90 m über Grund */
 const CK = { panelX: 1.46, eyeX: 2.30, eyeY: 0.78, eyeZ: 0.53, bulk: 4.30, fl: FLOOR };
@@ -1520,7 +1556,8 @@ c = comp({
   const ld3 = (x, z) => { const s = Math.sign(z), g = new T.BoxGeometry(1.53, 1.6, 1.56); g.translate(x, CFLOOR + 0.8, z); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { if (p.getY(i) < CFLOOR + 0.5 && Math.abs(p.getZ(i)) > Math.abs(z) + 0.5) p.setZ(i, z + s * 0.28); } g.computeVertexNormals(); return g; };
   for (let x = 9.6; x < 26.5; x += 1.6) [-0.82, 0.82].forEach(z => L.push(ld3(x, z)));
   for (let x = 45.4; x < 56.5; x += 1.6) [-0.82, 0.82].forEach(z => L.push(ld3(x, z)));
-  Fl.push(box(18.0, 0.05, 2 * halfW(18, CFLOOR), 18.0, CFLOOR - 0.03, 0), box(13.6, 0.05, 2 * halfW(51, CFLOOR), 51.6, CFLOOR - 0.03, 0));
+  /* Boden folgt der Rumpfbreite an jeder Station: im verjüngten Heck ragte die frühere Platte bis 18 cm durch die Haut */
+  [[9.0, 27.0], [44.8, 58.4]].forEach(r => [0, 1].forEach(k => { const y = CFLOOR - 0.005 - 0.05 * k; Fl.push(gridGeo(stepsBy(r[0], r[1], 0.4), [-1, 1], (x, e) => [x, y, e * Math.max(0.05, halfW(x, CFLOOR - 0.055, 0.04))], { flip: !!k })); }));
   c.add(merge(L), c.m(0xb9bec4, { metal: 0.6, rough: 0.45 }), null, 'LD3-Container');
   c.add(merge(Fl), c.m(0x55595e, { rough: 0.9 }), null, 'Cargo floor');
 })();
@@ -1732,7 +1769,7 @@ c = comp({
   const F = [];
   for (let x = 2.2; x < 73; x += 1.2) F.push(gridGeo([0, 1], TS.filter((_, i) => i % 2 === 0), (k, t) => fpt(x + k * 0.05, t, -0.05)));
   [-PI / 2 + 0.4, -0.2, 0.3, 0.9, PI / 2, PI - 0.9, PI - 0.3, PI + 0.2].forEach(t => F.push(gridGeo(stepsBy(2.2, 66, 1.0), [0, 1], (x, k) => fpt(x, t + k * 0.02, -0.04))));
-  F.push(lathe(range(0, 1, 10).map(u => [2.36 * Math.sin(u * PI / 2) + 0.01, 64.2 + 0.9 * Math.cos(u * PI / 2)]), 32, 'x').scale(1, 1.04, 1).translate(0, 0.46, 0));
+  F.push(lathe(range(0, 1, 10).map(u => [2.36 * Math.sin(u * PI / 2) + 0.01, 64.2 + 0.9 * Math.cos(u * PI / 2)]), 32, 'x').scale(1, (sec(64.2).hh - 0.07) / 2.37, (sec(64.2).w - 0.07) / 2.37).translate(0, sec(64.2).yc, 0));   // Druckschott an den Querschnitt angepasst (ragte unten 7 cm heraus)
   c.add(merge(F), c.m(0x8fa3b5, { metal: 0.5, rough: 0.45 }));
 })();
 /* ====================== BEDIENUNG UND DARSTELLUNG ====================== */
@@ -1971,7 +2008,7 @@ const CONF = [[0, 0, 'UP'], [20, 0, '1'], [20, 5, '5'], [20, 15, '15'], [20, 20,
 const A = {
   gear: 1, gearCmd: 1, conf: 0, slat: 0, flap: 0, sb: 0, sbCmd: 0, gs: 0, gsCmd: 0,
   roll: 0, rollCmd: 0, pitch: 0, pitchCmd: 0, yaw: 0, yawCmd: 0, ths: 2, thsCmd: 2,
-  door: 0, doorCmd: 0, eng: [false, false], thr: 0, n1: [0, 0], n2: [0, 0], ang1: [0, 0], ang2: [0, 0], rev: 0, revCmd: 0,
+  flex: 0, door: 0, doorCmd: 0, eng: [false, false], thr: 0, n1: [0, 0], n2: [0, 0], ang1: [0, 0], ang2: [0, 0], rev: 0, revCmd: 0,
   apu: false, apuN: 0, apuFlap: 0, ext: false, dem: false, ratCmd: false, rat: 0, ratAng: 0, fuel: 60,
   lights: false, air: false, ias: 0, iasCmd: 0, hp: [0, 0, 0], ai: false, t: 0
 };
@@ -1988,7 +2025,7 @@ function systems(dt) {
   FS.elec = gen; FS.bleed = bleed; FS.pack = bleed; FS.wai = A.ai && any;
   if (A.air && !gen && !A.ratCmd && !A.eng[0] && !A.eng[1]) { A.ratCmd = true; syncCtl(); }
 }
-function poseSum() { return A.gear + A.slat + A.flap + A.sb + A.gs + A.roll + A.pitch + A.yaw + A.ths + A.door + A.rev + A.rat + A.apuFlap; }
+function poseSum() { return A.gear + A.slat + A.flap + A.sb + A.gs + A.roll + A.pitch + A.yaw + A.ths + A.flex + A.door + A.rev + A.rat + A.apuFlap; }
 function step(dt) {
   A.t += dt;
   const before = poseSum();
@@ -1997,6 +2034,8 @@ function step(dt) {
   A.sb = toward(A.sb, A.sbCmd, dt * 1.5); A.gs = toward(A.gs, A.gsCmd, dt * 1.5);
   A.roll = toward(A.roll, A.rollCmd, dt * 2.5); A.pitch = toward(A.pitch, A.pitchCmd, dt * 2.5); A.yaw = toward(A.yaw, A.yawCmd, dt * 2.5);
   A.ths = toward(A.ths, A.thsCmd, dt * 2.5);
+  /* Flügelbiegung folgt dem Auftrieb: im Flug voll, im Startlauf wächst sie mit dem Quadrat der Fahrt */
+  A.flex = toward(A.flex, A.air ? 1 : 0.8 * Math.pow(clamp(A.ias / 170, 0, 1), 2), dt * 0.6);
   A.door = toward(A.door, A.doorCmd, dt / 4);
   A.rev = toward(A.rev, A.revCmd, dt / 2);
   A.rat = toward(A.rat, A.ratCmd ? 1 : 0, dt / 1.4);
@@ -2035,7 +2074,7 @@ function applyAnim() {
   ANIM.ths.forEach(p => setPivot(p, A.ths * D2R));
   ANIM.elev.forEach(p => { const up = A.pitch > 0 ? A.pitch * 28 : A.pitch * 20; setPivot(p, up * D2R * p.side); });
   ANIM.rud.forEach(p => setPivot(p, A.yaw * 27 * D2R));
-  poseGear(A.gear);
+  poseGear(A.gear); FLEX.u.value = A.flex;
   const k1 = sstep(0, 0.3, A.door), k2 = sstep(0.25, 1, A.door);
   ANIM.doors.forEach(d => d.g.position.set(-(d.w + 0.15) * k2, 0.06 * k1, d.side * 0.35 * k1));
   ANIM.cargo.forEach(p => setPivot(p, -1.9 * sstep(0.1, 1, A.door)));
@@ -2050,6 +2089,7 @@ function applyAnim() {
   const ph = A.t % 1, strobe = A.lights && (ph < 0.05 || (ph > 0.13 && ph < 0.18)), beacon = (A.lights || A.eng[0] || A.eng[1] || A.n2[0] > 0.05 || A.n2[1] > 0.05) && ((A.t * 1.1) % 1) < 0.14;
   LIGHTS.forEach(l => {
     const on = l.kind === 'strobe' ? strobe : l.kind === 'beacon' ? beacon : A.lights;
+    if (l.y0 == null) l.y0 = l.sp.position.y; l.sp.position.y = l.y0 + A.flex * flexAt(l.sp.position.x, l.sp.position.z);
     l.m.emissiveIntensity = on ? 3 : 0.15; l.sp.visible = on; l.sp.material.opacity = on ? 0.9 : 0;
   });
   FLOWMATS.forEach(m => { const on = !!FS[m.userData.flowKey]; m.emissiveIntensity = on ? 1.7 : 0; });
@@ -2072,7 +2112,7 @@ function setPhase(p) {
   phase = p; const o = PH[p]; Object.keys(o).forEach(k => { A[k] = Array.isArray(o[k]) ? o[k].slice() : o[k]; }); A.rollCmd = A.pitchCmd = A.yawCmd = 0;
   /* im Flug laufen die Triebwerke schon: keine Anlaufphase, sonst fiele kurz der Strom aus */
   if (A.air) for (let k = 0; k < 2; k++) if (A.eng[k]) { A.n1[k] = 0.2 + 0.72 * A.thr; A.n2[k] = 0.6 + 0.4 * A.n1[k]; }
-  if (A.air) { A.hp = [3000, 3000, 3000]; A.ratCmd = false; }
+  if (A.air) { A.hp = [3000, 3000, 3000]; A.ratCmd = false; A.flex = 1; }
   syncCtl();
 }
 $('phases').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPhase(b.dataset.p); });
@@ -2161,7 +2201,7 @@ function drawLabels(W2, H2) {
   const order = S.sel ? LBL.slice().sort((a, b) => (b.c === S.sel) - (a.c === S.sel)) : LBL;
   order.forEach(l => {
     let vis = show && l.c.vis && (!S.lblOnly || S.lblOnly.indexOf(l.c.id) >= 0);
-    if (vis) { _v.copy(l.p).project(camera); vis = _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05; }
+    if (vis) { _v.copy(l.p); _v.y += A.flex * flexAt(_v.x, _v.z); _v.project(camera); vis = _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05; }
     if (vis) {
       if (!l.w) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
       const x = (_v.x + 1) / 2 * W2, y = (1 - _v.y) / 2 * H2, r = [x - l.w / 2 - 3, y - l.h / 2 - 2, x + l.w / 2 + 3, y + l.h / 2 + 2];
@@ -2175,11 +2215,28 @@ function drawLabels(W2, H2) {
 
 /* ---------- Anklicken ---------- */
 const ray = new T.Raycaster(), ndc = new T.Vector2();
+/* Im Flug ist der Aussenflügel im Bild nach oben gebogen, die Geometrie aber nicht. Aussen (|z| > FZ) zählen darum nur Treffer eines
+   zweiten Strahls, der Stück für Stück um die Biegung nach unten versetzt durch den ungebogenen Flügel läuft. */
+const FZ = 13, ray2 = new T.Raycaster();
+function flexHits(hits, targets) {
+  const out = hits.filter(h => Math.abs(h.point.z) < FZ || h.point.x > 61), o = ray.ray.origin, d = ray.ray.direction, ms = [];
+  targets.forEach(g => g.traverse(m => { if (!m.isMesh) return; if (m.userData.fz == null) { const b = new T.Box3().setFromObject(m); m.userData.fz = Math.max(Math.abs(b.min.z), Math.abs(b.max.z)) > FZ && b.min.x < 61; } if (m.userData.fz) ms.push(m); }));
+  const un = t => { const p = o.clone().addScaledVector(d, t); p.y -= A.flex * flexAt(p.x, p.z); return p; };
+  let prev = null, found = null;
+  for (let t = Math.max(camera.near, 0.5); t < 420 && !found; t += 1.0) {
+    const p = o.clone().addScaledVector(d, t), inBox = Math.abs(p.z) > FZ - 1.5 && Math.abs(p.z) < TIP + 2 && p.x > 22 && p.x < 60 && p.y > -8 && p.y < 12;
+    if (!inBox) { prev = null; continue; }
+    const q = un(t); if (prev) { const dir = q.clone().sub(prev.q), len = dir.length(); ray2.set(prev.q, dir.normalize()); ray2.near = 0; ray2.far = len + 1e-3; const hs = ray2.intersectObjects(ms, false).filter(h => Math.abs(h.point.z) >= FZ); if (hs.length) { found = hs; hs.forEach(h => { h.distance += prev.t; }); } }
+    prev = { q, t };
+  }
+  return found ? out.concat(found).sort((a, b) => a.distance - b.distance) : out;
+}
 function pick(ev) {
   const r = cv.getBoundingClientRect(); ndc.set((ev.clientX - r.left) / r.width * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera); ray.near = camera.near;
   const targets = comps.filter(c => c.vis && !c.ghost).map(c => c.g);
-  const hits = ray.intersectObjects(targets, true), pl = CUTS[S.cut];
+  let hits = ray.intersectObjects(targets, true); const pl = CUTS[S.cut];
+  if (A.flex > 0.03) hits = flexHits(hits, targets);
   for (const h of hits) {
     let o = h.object, ok = true; while (o && o !== root) { if (!o.visible) { ok = false; break; } o = o.parent; }
     if (!ok) continue;
@@ -2248,13 +2305,42 @@ function setMode(m) {
   document.querySelectorAll('#tabs button').forEach((b, i) => { b.textContent = MODE_TABS[m][i]; });
   if (m === 'model') { S.lblOnly = null; select(null); setCompare(false); runPreset(PRESETS[0]); }
   if (m === 'sys') { select(null); showStop(S.stop || TOUR[0]); }
-  setTab('teile'); lastLive = ''; syncLive(true); dirty = true;
+  setTab('teile'); lastLive = ''; syncLive(true); dirty = true; nextBar();
 }
 $('modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); });
 document.querySelectorAll('#tabs button').forEach((b, i) => { b.textContent = MODE_TABS.model[i]; });
 const STOP_ACTS = {
   gear: () => '<button type="button" class="btn prim" data-a="gear">' + (A.gearCmd ? 'Retract gear' : 'Extend gear') + '</button>'
 };
+/* Weiter-Leiste (Dejans Regel: «Weiter» ist immer sichtbar und bedienbar): steht während des Rundgangs fest unten im Menü, am Handy über
+   der Reiterleiste. Im Reiter Tour blättert sie die Stationen; in Controls und Info führt sie zur offenen Station zurück. Wie crj900/. */
+const NX = document.createElement('div'); NX.className = 'rl-away b777-next'; NX.hidden = true;
+(document.querySelector('.ar-side') || document.body).appendChild(NX);
+const arTab = () => { const at = document.querySelector('.ar-tab[aria-selected=true]'); return at ? at.dataset.tab : ''; };
+function nextBar() {
+  const tab = arTab(), i = TOUR.indexOf(S.stop), on = S.mode === 'sys' && i >= 0;
+  /* Controls aus dem Rundgang: Bedienfeld einblenden (sonst bliebe der Reiter leer); zurück im Reiter Tour wieder die Erklärung */
+  if (on && tab === 'controls' && document.body.dataset.rp !== 'ctl') document.body.dataset.rp = 'ctl';
+  if (on && tab === 'systems' && document.body.dataset.rp === 'ctl') document.body.dataset.rp = '';
+  NX.hidden = !on; document.body.classList.toggle('rl-away-on', on); if (!on) return;
+  const here = tab === 'systems', p = TOUR[i - 1], n = TOUR[i + 1];
+  const l = here ? (p ? [i - 1, '‹ Station ' + i, p.name] : null) : [i, '‹ Back to station ' + (i + 1), TOUR[i].name];
+  NX.innerHTML = (l ? '<button type="button" class="rl-aw-l" data-g="' + l[0] + '"><small>' + l[1] + '</small><b>' + esc(l[2]) + '</b></button>' : '<span class="rl-aw-l"><small>Station 1 of ' + TOUR.length + '</small><b>' + esc(TOUR[i].name) + '</b></span>') +
+    '<button type="button" class="rl-btn p" data-g="' + (n ? i + 1 : 0) + '" title="' + esc((n || TOUR[0]).name) + '">' + (n ? 'Next ›' : 'Start again') + '</button>';
+}
+NX.addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const k = +b.dataset.g, back = k === TOUR.indexOf(S.stop);
+  if (arTab() !== 'systems' && window.Rahmen) window.Rahmen.show('systems');
+  if (document.body.dataset.rp === 'ctl') document.body.dataset.rp = '';
+  if (!back) showStop(TOUR[k]);
+  nextBar();
+  /* Anfang der Erklärung zeigen; am Handy unter das stehende Bild rollen */
+  const pn = document.querySelector('[data-panel=systems]');
+  if (PHONE.matches) window.scrollBy({ top: docEl.getBoundingClientRect().top - stage.getBoundingClientRect().bottom - 8, behavior: REDUCED ? 'auto' : 'smooth' });
+  else if (pn) pn.scrollTop = Math.max(0, docEl.getBoundingClientRect().top - pn.getBoundingClientRect().top + pn.scrollTop - 12);
+});
+document.querySelectorAll('.ar-tab').forEach(b => new MutationObserver(nextBar).observe(b, { attributes: true, attributeFilter: ['aria-selected'] }));
 function showStop(d) {
   S.stop = d;
   const p = PRESETS.filter(q => q.id === d.preset)[0];
@@ -2271,9 +2357,9 @@ function renderStop() {
   const d = S.stop, i = TOUR.indexOf(d);
   docEl.innerHTML = '<div class="dh"><div><p class="ata" style="--c:#ffb224"><i></i>Station ' + (i + 1) + ' of ' + TOUR.length + ' · ' + esc(d.tag) + '</p><h2>' + esc(d.name) + '</h2></div></div>' +
     '<p class="kurz">' + esc(d.kurz) + '</p>' + (d.act ? '<div class="demo">' + STOP_ACTS[d.act]() + '</div>' : '') + d.html +
-    '<div class="demo"><button type="button" class="btn" data-a="prev"' + (i ? '' : ' disabled') + '>‹ Back</button><button type="button" class="btn prim" data-a="next"' + (i < TOUR.length - 1 ? '' : ' disabled') + '>Next ›</button></div>' +
+    /* Zurück und Weiter stehen in der festen Leiste unten (nextBar), nicht mehr am Ende des Textes */
     '<button type="button" class="btn" data-a="ctl" style="width:100%">Open controls</button>';
-  docEl.scrollTop = 0;
+  docEl.scrollTop = 0; nextBar();
 }
 docEl.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, i = TOUR.indexOf(S.stop);
@@ -2308,6 +2394,7 @@ function frame(now) {
   }
 }
 /* ====================== START ====================== */
+flexPatch();   // auch Kabine, Systeme und Lichter biegen mit
 setFuel();
 runPreset(PRESETS[0], 0);
 setPhase('park');

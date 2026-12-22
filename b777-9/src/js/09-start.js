@@ -1,4 +1,5 @@
 /* ====================== START ====================== */
+flexPatch();   // auch Kabine, Systeme und Lichter biegen mit
 setFuel();
 runPreset(PRESETS[0], 0);
 setPhase('park');
