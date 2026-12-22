@@ -19,7 +19,11 @@ function fusRing(d, off) { const c = fusC(d), R = []; off = off || 0; for (let k
 /* ---------- Lackierung von oben und unten: d nach rechts, Abstand von der Mitte nach oben ---------- */
 const PT = { dl: 32.8, z: 8.6, W: TOUCH ? 2048 : 4096, H: TOUCH ? 540 : 1080 };
 const hexOf = c => '#' + c.toString(16).padStart(6, '0');
-function weather(g, W, H, n) { for (let i = 0; i < n; i++) { const x = erand() * W, y = erand() * H, r = 10 + erand() * 80, q = g.createRadialGradient(x, y, 0, x, y, r), a = 0.03 + 0.05 * erand(); q.addColorStop(0, erand() < 0.5 ? 'rgba(12,13,16,' + a * 1.6 + ')' : 'rgba(150,158,170,' + a + ')'); q.addColorStop(1, 'rgba(60,64,70,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); } }
+/* Verwitterung des Lacks: Flecken, dazu Schlieren in Flugrichtung (ausgekreidete Farbe, Kraftstoff und Wischspuren), wie auf jedem Foto der Flugzeuge im Dienst */
+function weather(g, W, H, n) {
+  for (let i = 0; i < n; i++) { const x = erand() * W, y = erand() * H, r = 10 + erand() * 80, q = g.createRadialGradient(x, y, 0, x, y, r), a = 0.03 + 0.05 * erand(); q.addColorStop(0, erand() < 0.5 ? 'rgba(4,5,7,' + a * 1.8 + ')' : 'rgba(120,128,142,' + a * 0.8 + ')'); q.addColorStop(1, 'rgba(60,64,70,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  const k = W / 4096; for (let i = 0; i < n * 5; i++) { const x = erand() * W, y = erand() * H, l = (40 + erand() * erand() * 520) * Math.max(k, 0.4), h = 1 + erand() * 5 * Math.max(k, 0.5), a = 0.04 + 0.09 * erand(), q = g.createLinearGradient(x, 0, x + l, 0), c = erand() < 0.55 ? '3,4,6,' : '118,124,136,'; q.addColorStop(0, 'rgba(' + c + '0)'); q.addColorStop(0.15, 'rgba(' + c + a + ')'); q.addColorStop(1, 'rgba(' + c + '0)'); g.fillStyle = q; g.fillRect(x, y, l, h); }
+}
 const WG = {
   le: z => tab([[0, 14.4], [1.88, 16.51], [3.2, 19.03], [3.5, 19.3], [4.88, 18.75], [5.1, 18.95], [5.37, 19.56], [5.72, 20.7], [5.93, 22.0], [6.06, 23.2], [6.12, 24.3], [8.05, 27.98], [8.3, 28.44], [8.42, 28.75], [8.47, 29.02]], z),
   te: z => tab([[0, 31.6], [0.53, 31.48], [2.69, 30.97], [3.35, 29.95], [5.0, 29.55], [5.18, 29.6], [5.57, 30.29], [7.74, 29.82], [8.1, 29.72], [8.34, 29.47], [8.47, 29.04]], z),
@@ -29,6 +33,7 @@ function planTex(top) {
   return canvasTex(PT.W, PT.H, (g, W, H) => {
     const x = d => d / PT.dl * W, y = z => H - z / PT.z * H, k = W / 4096, P = (l, close) => { g.beginPath(); l.forEach((p, i) => i ? g.lineTo(x(p[0]), y(p[1])) : g.moveTo(x(p[0]), y(p[1]))); if (close) g.closePath(); };
     g.fillStyle = hexOf(top ? COL.g1 : COL.g2); g.fillRect(0, 0, W, H); weather(g, W, H, 230);
+    if (top) for (let i = 0; i < 90; i++) { const d0 = 17.5 + erand() * 8, z0 = i < 60 ? 1.0 + erand() * 2.2 : erand() * 0.8, l = 1.2 + erand() * 4.5, a = 0.10 + 0.16 * erand(), q = g.createLinearGradient(x(d0), 0, x(d0 + l), 0); q.addColorStop(0, 'rgba(2,3,4,0)'); q.addColorStop(0.12, 'rgba(2,3,4,' + a + ')'); q.addColorStop(1, 'rgba(2,3,4,0)'); g.fillStyle = q; g.fillRect(x(d0), y(z0), x(l), (3 + erand() * 14) * k); }          // dunkle Kraftstoffschlieren: die Tanks dichten erst im heissen Flug
     const line = (l, a, w) => { g.strokeStyle = 'rgba(6,7,9,' + (a || 0.75) + ')'; g.lineWidth = (w || 2.4) * k; P(l); g.stroke(); g.save(); g.translate(0, 2.2 * k); g.strokeStyle = 'rgba(150,158,168,' + (a || 0.75) * 0.28 + ')'; g.lineWidth = 1.2 * k; P(l); g.stroke(); g.restore(); };
     /* Gewellte Flügelhaut: feine Rillen in Flugrichtung, damit sich das heisse Blech dehnen kann */
     for (let z = 1.1; z < 8.4; z += 0.045) { if (z > 3.3 && z < 5.15) continue; const a = Math.max(WG.le(z) + (z < 3.4 ? 1.9 : 1.2), 16.6), b = z < 3.4 ? WG.hi(z) : z < 7.4 ? WG.ho(z) : WG.te(z) - 0.8; if (b < a) continue; g.fillStyle = 'rgba(5,6,8,.38)'; g.fillRect(x(a), y(z), x(b - a), 2.6 * k); g.fillStyle = 'rgba(165,172,182,.10)'; g.fillRect(x(a), y(z) + 2.6 * k, x(b - a), 1.6 * k); }
@@ -38,13 +43,13 @@ function planTex(top) {
     [4.2, 5.4, 6.7, 8.1, 10.2, 12.3, 14.2, 16.5].forEach(d => line([[d, 0], [d, 1.9]], 0.75)); [18.6, 20.6, 22.8, 25.0, 27.2].forEach(d => line([[d, 0], [d, 3.3]], 0.45, 2)); line([[16.5, 0.95], [29.5, 0.95]], 0.8); line([[4.2, 0.62], [8.1, 0.9], [16.5, 0.96]], 0.7); line([[21.5, 5.3], [28.5, 5.3]], 0.5); line([[25.8, 5.2], [25.8, 6.9]], 0.5);
     line([[WG.hi(0.9), 0.9], [WG.hi(3.2), 3.2]], 1, 4); line([[WG.ho(5.25), 5.25], [WG.ho(7.4), 7.4]], 1, 4);
     g.fillStyle = 'rgba(8,9,11,.6)'; for (let i = 0; i < 620; i++) { g.fillRect(x(1.8 + i * 0.045), y(0.9), 1.6 * k, 1.6 * k); if (i % 2) g.fillRect(x(4 + i * 0.02), y(1.45), 1.6 * k, 1.6 * k); }
-    if (top) { g.strokeStyle = 'rgba(206,58,40,.9)'; g.lineWidth = 4.2 * k; g.setLineDash([26 * k, 5 * k]); P([[18.5, 1.12], [29.1, 1.12], [28.8, 3.12], [20.6, 3.12]], true); g.stroke(); P([[24.9, 5.35], [28.3, 5.35], [28.1, 7.2]], true); g.stroke(); g.setLineDash([]); }          // rote Linien: nicht betreten
+    if (top) { g.strokeStyle = 'rgba(206,58,40,.9)'; g.lineWidth = 3.4 * k; P([[18.5, 1.12], [29.1, 1.12], [28.8, 3.12], [20.6, 3.12]], true); g.stroke(); P([[24.9, 5.35], [28.3, 5.35], [28.1, 7.2]], true); g.stroke(); g.setLineDash([]); }          // rote Linien: nicht betreten
     else [[8.7, 11.4, 0, 0.42], [20.4, 23.6, 0.1, 1.7]].forEach(b => line([[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]], [b[0], b[2]]], 0.9, 3));          // Fahrwerkklappen
   });
 }
 const planUV = p => [(NX - p.x) / PT.dl, Math.min(1, Math.abs(p.z) / PT.z)];
-const texMat = (t, r, side) => { const m = new T.MeshStandardMaterial({ map: t, roughness: r || 0.5, metalness: 0.18, envMapIntensity: 0.7, side: side == null ? T.DoubleSide : side }); SKINS.push(m); return m; };
-MAT.top = texMat(planTex(true)); MAT.low = texMat(planTex(false), 0.55);
+const texMat = (t, r, side) => { const m = new T.MeshStandardMaterial({ map: t, roughness: r || 0.6, metalness: 0.12, envMapIntensity: 0.42, side: side == null ? T.DoubleSide : side }); SKINS.push(m); return m; };
+MAT.top = texMat(planTex(true)); MAT.low = texMat(planTex(false), 0.5); MAT.low.envMapIntensity = 0.75; MAT.low.color.setScalar(2.6);          // Unterseite etwas heller, sonst ist sie im Flug nur eine schwarze Fläche
 
 /* ---------- Schriften: dünne Flächen dicht über der Haut ---------- */
 const DECALS = [];
@@ -81,14 +86,24 @@ function wingSeg(s, zs, da, db) {
     P_WING.g.add(wingSeg(s, zo, WG.le, te1));
   });
 
-  /* Kanzeln: Buckel über den beiden Cockpits. Frontscheibe und Mittelsteg fest, zwei Hauben hinten angeschlagen */
-  const hump = curve([[4.72, 2.92, 0.04], [5.0, 3.05, 0.20], [5.35, 3.25, 0.34], [5.65, 3.40, 0.42], [6.0, 3.50, 0.46], [6.6, 3.55, 0.48], [7.2, 3.57, 0.485], [7.8, 3.56, 0.48], [8.4, 3.50, 0.45], [9.2, 3.415, 0.36], [9.9, 3.375, 0.2]]), NA = 40;
-  const JW = 6, ring = (d, o, low) => { const h = hump(d), b = topAt(d, h[1]) - 0.05, r = []; for (let k = 0; k <= NA; k++) { const j = Math.min(k, NA - k), w = low == null ? j / NA * PI : (j <= JW ? j / JW * low : lerp(low, 90, (j - JW) / (NA / 2 - JW))) * D2R, a = k > NA / 2 ? PI - w : w; r.push(V(X(d), b + (h[0] - b + (o || 0)) * Math.pow(Math.sin(a), 0.72), spow(Math.cos(a), 0.86) * (h[1] + (o || 0)))); } return r; };
-  const shell = (host, d0, d1, n, win, low) => { const D = span(d0, d1, n), W = (i, j) => { const d = (D[i] + D[i + 1]) / 2, a = (j + 0.5) / NA * 180, q = a > 90 ? 180 - a : a; return win && win(d, q, Math.min(j, NA - 1 - j)); }, Lo = d => low ? low(d) : null; host.add(new T.Mesh(loft(D.map(d => ring(d, 0, Lo(d))), { open: true, uvf: planUV, mats: (i, j) => W(i, j) ? -1 : 0 }), [MAT.top])); if (win) { const g = new T.Mesh(loft(D.map(d => ring(d, -0.008, Lo(d))), { open: true, mats: (i, j) => W(i, j) ? 0 : -1 }), [MAT.glass]); g.renderOrder = 4; host.add(g); } };
+  /* Kanzeln nach Dreiseitenansicht und Fotos: flache, schräge Scheiben und ein schmales Dach statt einer runden Haube.
+     Frontscheibe aus zwei ebenen Dreiecken mit scharfem Mittelsteg, etwa 35° geneigt; Pilot mit zwei grossen Seitenfenstern, RSO mit zwei kleinen. Dach aus Blech.
+     hump: [d, Dachhöhe, halbe Breite am Rand, halbe Breite des Dachs]. Zwei Hauben hinten angeschlagen, Frontscheibe, Mittelsteg und Verkleidung fest. */
+  const hump = curve([[4.80, 2.925, 0.02, 0.006], [4.95, 3.02, 0.14, 0.008], [5.2, 3.185, 0.34, 0.010], [5.45, 3.345, 0.47, 0.012], [5.6, 3.43, 0.48, 0.05], [5.8, 3.50, 0.485, 0.15], [6.1, 3.54, 0.485, 0.18], [6.6, 3.56, 0.48, 0.19], [7.2, 3.565, 0.455, 0.19], [7.8, 3.56, 0.44, 0.18], [8.05, 3.545, 0.43, 0.17], [8.4, 3.475, 0.36, 0.13], [8.75, 3.405, 0.22, 0.07], [9.05, 3.36, 0.06, 0.02]]), NS = 7, NC = 5, NA = 2 * (NS + NC), FS = 0.88;
+  /* Die Fenster sind Trapeze: oben kürzer als unten. Dafür laufen die Linien des Netzes an den Fensterhinterkanten schräg (skew), nicht die Fenster treppenförmig. */
+  const skew = d => -0.15 * Math.exp(-Math.pow((d - 6.28) / 0.26, 2)) - 0.11 * Math.exp(-Math.pow((d - 7.68) / 0.2, 2)) + 0.07 * Math.exp(-Math.pow((d - 7.25) / 0.14, 2));
+  const ring = (d0, o) => { const half = [];
+    for (let j = 0; j <= NS + NC; j++) { const d = d0 + skew(d0) * Math.min(1, j / NS), h = hump(d), w = Math.max(0.004, h[1] + (o || 0)), wt = clamp(h[2] + (o || 0), 0.003, w * 0.8), b = topAt(d, h[1]) - 0.05, top = Math.max(b + 0.004, h[0] + (o || 0)); let z, y; if (j <= NS) { const t = FS * j / NS; z = lerp(w, wt, t) + 0.016 * Math.sin(PI * j / NS) * Math.min(1, (top - b) * 3); y = lerp(b, top, t); } else { const u = (j - NS) / NC, sz = lerp(w, wt, FS), sy = lerp(b, top, FS), q = 1 - u; z = q * q * sz + 2 * q * u * wt; y = q * q * sy + 2 * q * u * top + u * u * top; } half.push([z, y, X(d)]); }
+    const r = half.map(p => V(p[2], p[1], p[0])); for (let j = NS + NC - 1; j >= 0; j--) r.push(V(half[j][2], half[j][1], -half[j][0])); return r; };
+  const shell = (host, d0, d1, n, win) => { const D = span(d0, d1, n), W = (i, j) => win && win((D[i] + D[i + 1]) / 2, Math.min(j, NA - 1 - j)); host.add(new T.Mesh(loft(D.map(d => ring(d, 0)), { open: true, uvf: planUV, mats: (i, j) => W(i, j) ? -1 : 0 }), [MAT.top])); if (win) { const g = new T.Mesh(loft(D.map(d => ring(d, -0.006)), { open: true, mats: (i, j) => W(i, j) ? 0 : -1 }), [MAT.glass]); g.renderOrder = 4; host.add(g); } };
   const edge = (host, d, r) => host.add(new T.Mesh(sweep(ring(d, 0.002), r, 6), MAT.dark));
-  shell(P_CANF.g, 4.72, 5.72, 25, (d, a, j) => d > 5.0 && d < 5.62 && j >= JW && j < NA / 2 - 1, d => 22 + clamp(5.62 - d, 0, 0.65) * 26); edge(P_CANF.g, 5.70, 0.012); { const m = new T.Mesh(sweep(span(4.95, 5.66, 12).map(d => V(X(d), hump(d)[0] + 0.004, 0)), 0.016, 6), MAT.dark); P_CANF.g.add(m); }
-  shell(P_CANR.g, 6.76, 7.0, 4); shell(P_CANR.g, 8.02, 9.9, 24);
-  [[P_CANF, 5.73, 6.75, (d, a) => d > 5.80 && d < 6.32 && a > 24 && a < 62, 0], [P_CANR, 7.01, 8.01, (d, a) => d > 7.22 && d < 7.62 && a > 26 && a < 60, 1]].forEach(q => { const g = CANO[q[4]], px = X(q[2]), py = topAt(q[2], 0.45) + 0.02, i = new T.Group(); g.position.set(px, py, 0); i.position.set(-px, -py, 0); g.add(i); q[0].g.add(g); shell(i, q[1], q[2], 26, q[3]); edge(i, q[1] + 0.012, 0.013); edge(i, q[2] - 0.012, 0.013); });
+  /* Rahmen um ein Fenster: dünne Leiste entlang des Rands, damit die Scheibe wie am Original im Blech sitzt */
+  const frame = (host, d0, d1, j0, j1) => [1, -1].forEach(s => { const P = (d, j) => { const r = ring(d, 0.003); return r[s > 0 ? j : NA - j]; }, pts = []; span(d0, d1, 8).forEach(d => pts.push(P(d, j0))); for (let j = j0 + 1; j <= j1; j++) pts.push(P(d1, j)); span(d1, d0, 8).slice(1).forEach(d => pts.push(P(d, j1))); for (let j = j1 - 1; j >= j0; j--) pts.push(P(d0, j)); host.add(new T.Mesh(sweep(pts, 0.007, 5), MAT.dark)); });
+  const WS = [4.80, 5.47], CF = [5.48, 6.75], CR = [7.01, 8.01];
+  shell(P_CANF.g, WS[0], WS[1], 28, (d, j) => d > 5.02 && d < 5.41 && j >= 2 && j < NS + NC - 1); edge(P_CANF.g, WS[1] - 0.012, 0.008); P_CANF.g.add(new T.Mesh(sweep(span(4.86, 5.46, 12).map(d => V(X(d), hump(d)[0] + 0.004, 0)), 0.015, 6), MAT.dark));
+  [1, -1].forEach(s => P_CANF.g.add(new T.Mesh(sweep(span(4.9, 5.46, 12).map(d => { const r = ring(d, 0.003); return r[s > 0 ? 2 : NA - 2]; }), 0.008, 5), MAT.dark)));
+  shell(P_CANR.g, 6.76, 7.0, 4); shell(P_CANR.g, 8.02, 9.05, 22);
+  [[P_CANF, CF[0], CF[1], (d, j) => 0, 0, [5.58, 6.28, 2, NS]], [P_CANR, CR[0], CR[1], (d, j) => 0, 1, [7.25, 7.67, 4, NS]]].forEach(q => { const g = CANO[q[4]], px = X(q[2]), py = topAt(q[2], 0.45) + 0.02, i = new T.Group(); g.position.set(px, py, 0); i.position.set(-px, -py, 0); g.add(i); q[0].g.add(g); const n = Math.round((q[2] - q[1]) / 0.02), D = span(q[1], q[2], n); shell(i, q[1], q[2], n, (d, j) => { const k = Math.round((d - q[1]) / (q[2] - q[1]) * n - 0.5), a = Math.round((q[5][0] - q[1]) / (q[2] - q[1]) * n), b = Math.round((q[5][1] - q[1]) / (q[2] - q[1]) * n); return k >= a && k < b && j >= q[5][2] && j < q[5][3]; }); frame(i, D[Math.round((q[5][0] - q[1]) / (q[2] - q[1]) * n)], D[Math.round((q[5][1] - q[1]) / (q[2] - q[1]) * n)], q[5][2], q[5][3]); edge(i, q[1] + 0.012, 0.008); edge(i, q[2] - 0.012, 0.008); });
 
   /* Seitenflossen: fester Fuss auf der Gondel */
   /* Schriften und Warnzeichen, sparsam wie am Original */
