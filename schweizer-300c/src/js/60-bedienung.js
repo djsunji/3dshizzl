@@ -54,7 +54,7 @@ function setExplode(e, smooth) {
 /* ---------- Einstellungen einer Lektion oder Schnellwahl ---------- */
 function setRun(s) {
   if (s.run == null) return;
-  const keep = { th: E.th, noteN: E.noteN + 1 }; Object.assign(E, newState(), keep, { govI: 0, oilT: 15 }); S.autoHold = false; S.slow = false;
+  const keep = { th: E.th, noteN: E.noteN + 1 }; Object.assign(E, newState(), keep, { govI: 0.1, oilT: 15 }); S.autoHold = false; S.slow = false;
   if (s.run === 'idle') warm(E, IDLE, false);
   if (s.run === 'full') { warm(E, 1, true); if (s.hover) Object.assign(E, { h: s.hover, hover: s.hover, tw: 1, coll: HOVC / (1 + groundGain(s.hover)), roll: -2, thr: 0.66, govI: 0.66, air: 0.63 }); else E.coll = s.coll || 0; }
   if (s.cyc) { E.cx = s.cyc[0]; E.cy = s.cyc[1]; }
@@ -137,8 +137,8 @@ function select(p, fromList) {
 const LES_IDX = [];     // Lektion k (ohne Kapitel) → Index in LESSONS
 let LES = null;
 function buildLessons() {
-  // Lektionen «Schritt für Schritt» im gemeinsamen Rahmen (Dejan, 13.12.2026). Knöpfe hier [Name, Befehl], im Rahmen [Befehl, Name].
-  const items = LESSONS.map((L, i) => { if (L.g) return L; LES_IDX.push(i); return Object.assign({}, L, { acts: (L.acts || []).map(a => [a[1], a[0]]) }); });
+  // Lektionen «Schritt für Schritt» im gemeinsamen Rahmen (Dejan, 13.12.2026). Knöpfe: [Befehl, Name], wie im Rahmen.
+  const items = LESSONS.map((L, i) => { if (L.g) return L; LES_IDX.push(i); return L; });
   LES = Rahmen.lessons({ el: '#lessons', items, key: 'schweizer-300c', open: k => lesson(LES_IDX[k]), act });
 }
 function markLesson() { lastNote = -1; }

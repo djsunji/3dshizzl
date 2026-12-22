@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>Forced Landing · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D teaching model of a forced landing for pilot theory (081, 070). The engine of a Cessna 172 stops over real terrain near Yverdon. Best glide speed, wind and mass, glide range, height lost in turns, restart, Mayday, choosing a field, high key and low key, aiming point, too high and too low, wires, engine failure after take-off, turn back and ditching. 25 lessons, practice questions, and you can fly the glide yourself.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#dfe7f1;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0b1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe6ef}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.tag{transform:translate(-50%,calc(-100% - 6px))}
+.lbl.tag small,.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.note.up{transform:translate(-50%,calc(-100% - 10px))}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note,:root[data-theme=dark] #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small,:root[data-theme=dark] #labels .lbl.tag small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note,:root:not([data-theme=light]) #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small,:root:not([data-theme=light]) #labels .lbl.tag small{color:#a8b6ca}
+}
+/* Ansage oben links: was gerade passiert */
+#call{position:absolute;left:16px;top:14px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 300px);padding:8px 14px 9px 11px;border-radius:13px;background:rgba(6,10,17,.88);border-left:5px solid var(--c,#fff);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}
+#call small{flex:none;font:700 10px/1.2 var(--ar-font);letter-spacing:.07em;text-transform:uppercase;color:#b6c3d4}
+#call b{font:700 15px/1.2 var(--ar-font);color:var(--c)}
+#call.red{--c:#ff7a85}#call.amber{--c:#ffc233}#call.green{--c:#42e283}#call.blue{--c:#a9cbff}
+:root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
+/* Werte oben rechts: wahr und angezeigt */
+#hud{width:252px;padding:9px 11px 10px;pointer-events:auto}
+#hud .hh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#hud .hh b{font:700 12.5px/1.2 var(--ar-font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.25}
+#hud th{font:600 10.5px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:2px 0 3px 6px}
+#hud th:first-child{text-align:left;padding-left:0}
+#hud td{padding:3px 0 3px 6px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--ar-border);white-space:nowrap}
+#hud td:first-child{text-align:left;padding-left:0;color:var(--ar-muted)}
+#hud td.bad{color:var(--ar-bad);font-weight:700}
+#hud td.ok{font-weight:700}
+#hud canvas{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px}
+#hud canvas[hidden],#hud table[hidden],#hud.empty{display:none}
+#hud .cap{margin-top:5px;font-size:11px;line-height:1.35;color:var(--ar-muted)}
+#hud .cap:empty{display:none}
+#hint{max-width:calc(100% - 300px)}
+/* Zeit: abspielen, anhalten, springen */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover{background:var(--ar-accent-bg)}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tSl{width:clamp(80px,22cqw,240px);height:26px;margin:0;touch-action:pan-x}
+#tOut{flex:none;min-width:44px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(78% - 190px)}}
+@container stage (max-width:800px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@container stage (max-width:540px){#tSl{width:70px}}
+/* Handy: kurzer Titel, Fach klein, damit beides in die Kopfzeile passt */
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+/* Bausteine im Menü */
+.scr{display:block;width:100%;height:auto;margin:4px 0 0;border-radius:14px;touch-action:manipulation}
+.scr.sq{max-width:300px;margin-left:auto;margin-right:auto}
+.scr.chart{background:var(--ar-bg);border:1px solid var(--ar-border)}
+.scrcap{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+.pick button:disabled{opacity:.42;cursor:default}
+.pick .wide{grid-column:1/-1}
+.evs{display:grid;gap:6px;margin-top:8px}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:1px 10px;width:100%;padding:7px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);text-align:left;cursor:pointer}
+.ev:hover{border-color:var(--ar-primary)}
+.ev.now{border-color:var(--ar-primary);background:var(--ar-accent-bg)}
+.ev span{grid-row:span 2;font:700 12px/1 var(--ar-font);color:var(--ar-muted);font-variant-numeric:tabular-nums}
+.ev b{font:700 13px/1.3 var(--ar-font)}
+.ev small{font-size:11.5px;line-height:1.3;color:var(--ar-muted)}
+.legend{margin-top:8px}
+.legend i{height:4px}
+.legend i.th{height:2px;background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+.slrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;font-weight:600;font-size:14px}
+.slrow output{color:var(--ar-muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.box{margin-top:10px}
+.box[hidden]{display:none}
+.btn.wide{width:100%;margin-top:10px}
+@media (max-width:820px){
+  .lbl.st,.lbl.note,.lbl.tag{font-size:10px}.lbl.st small,.lbl.note small,.lbl.tag small{font-size:9.5px}
+  #hud{width:168px;padding:6px 8px}
+  #hud .hh{display:none}
+  #hud table{font-size:10.5px}
+  #hud th{font-size:9.5px}
+  #hud td{padding:2px 0 2px 4px;white-space:normal}
+  #hud td:first-child{white-space:nowrap}
+  #hud canvas{margin-top:2px}
+  #hud .cap{display:none}
+  #hud tr.mi,#hud canvas{display:none}
+  #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px 8px 3px 3px;border-radius:13px;gap:4px}
+  #timebar button{min-height:30px;min-width:30px}
+  #timebar .sec{display:none}
+  #tSl{width:clamp(70px,calc(100cqw - 290px),130px)}
+  #tOut{min-width:36px;font-size:11.5px}
+  #call{left:8px;top:50px;max-width:calc(100% - 190px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}
+  #call b{font-size:12px}
+  #call small{font-size:9px}
+  #hint{display:none}
+}
+/* Forced Landing */
+#inst{position:absolute;left:16px;top:14px;z-index:4;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#call{left:calc(28px + var(--iw,0px))}
+#hint{left:calc(28px + var(--iw,0px))}
+#inst[hidden]{display:none}
+#inst .ins{margin:0;display:grid;justify-items:center;gap:2px}
+#inst canvas{display:block;border-radius:14%;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+#inst figcaption{font:700 10.5px/1 var(--ar-font);letter-spacing:.06em;color:#fff;background:rgba(6,10,17,.7);padding:3px 7px;border-radius:7px}
+#timebar #rateBtn{min-width:40px;padding:0 8px;font:700 12.5px/1 var(--ar-font);background:transparent;color:var(--ar-text)}
+#timebar #rateBtn:hover{background:var(--ar-accent-bg)}
+.quiz-on #hud,.quiz-on #legend{display:none!important}
+.pick.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pick.four button{text-align:center;padding:6px 4px}
+.steprow{display:flex;gap:6px;margin-top:4px}
+.steprow button{flex:1;min-height:34px;border-radius:10px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:600 13px/1 var(--ar-font);color:var(--ar-text)}
+.steprow button:hover{border-color:var(--ar-primary)}
+.res{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.res td{padding:6px 0;border-top:1px solid var(--ar-border);vertical-align:top}
+.res td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--ar-muted)}
+#legend{position:absolute;right:16px;bottom:64px;z-index:3;padding:7px 10px 8px;border-radius:12px;background:var(--ar-glass);border:1px solid var(--ar-border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;font:600 11.5px/1.3 var(--ar-font);color:var(--ar-text);display:grid;gap:3px}
+#legend[hidden]{display:none}
+#legend i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+#qType{grid-template-columns:repeat(3,minmax(0,1fr))}
+#qType button{min-height:38px;text-align:center;font-size:12.5px;padding:4px}
+#qBox{margin-top:12px}
+#qBox .qq{font-weight:700;font-size:15px;line-height:1.4;margin-bottom:8px}
+#qBox button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;margin-top:6px;padding:9px 11px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font-size:14px;line-height:1.35;color:var(--ar-text)}
+#qBox button .oc{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ar-bg);font:700 12px var(--ar-font)}
+#qBox button:hover:not(:disabled){border-color:var(--ar-primary)}
+#qBox button.ok{border-color:var(--ar-good);background:var(--ar-good-bg)}
+#qBox button.bad{border-color:var(--ar-bad);background:var(--ar-bad-bg)}
+#qBox .qwhy{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;background:var(--ar-bg)}
+#qBox .qwhy.ok b{color:var(--ar-good)}#qBox .qwhy.bad b{color:var(--ar-bad)}
+.qrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--ar-muted)}
+@media (max-width:820px){
+  #inst{top:auto;left:8px;bottom:52px;gap:5px;flex-direction:row;align-items:flex-end}
+  #call{left:8px}
+  #inst figcaption{font-size:9px;padding:2px 5px}
+  #legend{display:none}
+  #camSeg button{padding:0 9px;font-size:12.5px}
+  #timebar{top:auto;bottom:8px;left:auto;right:8px}
+  .ar-views{max-width:calc(100% - 110px)}
+  #call{flex-direction:column;align-items:flex-start;gap:1px}
+}
+@container stage (max-width:800px){#camSeg button{padding:0 9px}}
+[data-only][hidden]{display:none!important}
+.rl-body .res{font-size:13.5px}.rl-body .res td{padding:5px 0}
+#inst #prof{display:block;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+#inst figure{margin:0}
+#hint{max-width:calc(100% - var(--iw,0px) - 290px)}
+.pick.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.src{position:absolute;right:6px;bottom:2px;z-index:2;font:500 9.5px/1.2 var(--ar-font);color:#fff;text-shadow:0 0 3px rgba(0,0,0,.9);pointer-events:none;opacity:.85}
+@media (max-width:820px){#inst{bottom:56px}#inst #prof{border-radius:9px}
+  #hint{display:none}}
+/* Bedienfeld beim Selberfliegen */
+#pad{position:absolute;left:16px;bottom:66px;z-index:5;display:flex;gap:10px;padding:7px 10px 8px;border-radius:14px;background:var(--ar-glass);border:1px solid var(--ar-border);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#pad[hidden]{display:none}
+#pad .pg small{display:block;font:600 10.5px/1.2 var(--ar-font);color:var(--ar-muted);margin-bottom:4px;white-space:nowrap}
+#pad .pg small b{color:var(--ar-text);font-variant-numeric:tabular-nums}
+#pad .pg div{display:flex;gap:4px}
+#pad button{min-width:42px;height:42px;padding:0 6px;border-radius:11px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:700 13px/1 var(--ar-font);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;-webkit-user-select:none;user-select:none}
+#pad button.t{min-width:50px}
+#pad button:active{background:var(--ar-accent-bg)}
+#pad button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+#pad svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#manRes{margin-top:14px}
+.rl-body li.lr{list-style:none;margin:0 0 10px -18px;padding:8px 11px;border-radius:10px;background:var(--ar-bg)}
+.mr{margin:4px 0 0;font:700 16px/1.35 var(--ar-font)}.mr.ok{color:var(--ar-good)}.mr.bad{color:var(--ar-bad)}
+.res td.bad{color:var(--ar-bad)}
+@media (max-width:820px){
+  #pad{left:6px;right:6px;bottom:50px;gap:6px;padding:5px 6px 6px;justify-content:space-between}
+  #pad .pg small{font-size:9.5px;margin-bottom:3px}
+  #pad button{min-width:34px;height:38px;padding:0 4px;font-size:12px}
+  #pad button.t{min-width:42px}
+  .man #inst,.nah #inst{display:none}
+}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Forced Landing</h1><p>Engine failure in a Cessna 172 · best glide · choosing a field · high key and low key</p></div><span class="ar-chip" title="081 Principles of Flight · 070 Operational Procedures">081 · 070</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of the Orbe plain near Yverdon with a gliding Cessna 172">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Loading the landscape …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan.</p>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="inst"><figure class="ins"><canvas id="prof" role="img" aria-label="Height profile of the flight over the ground"></canvas></figure></div>
+  <div class="src">Aerial images © swisstopo</div>
+  <div id="hud"><div class="hh"><b id="hudT">Field landing</b></div><table id="hudTab"></table></div>
+  <div id="legend" hidden></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" id="rateBtn" title="Time faster">×2</button></div>
+  <div id="pad" role="group" aria-label="Controls" hidden>
+    <div class="pg"><small>Bank <b id="pBank">level</b></small><div><button type="button" data-c="left" aria-label="Bank more to the left" title="Arrow left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-c="level" aria-label="Wings level" title="Enter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/></svg></button><button type="button" data-c="right" aria-label="Bank more to the right" title="Arrow right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+    <div class="pg"><small>Speed <b id="pIas">70 kt</b></small><div><button type="button" data-c="slow" aria-label="5 kt slower" title="Arrow down">−5</button><button type="button" data-c="fast" aria-label="5 kt faster" title="Arrow up">+5</button></div></div>
+    <div class="pg"><small>Flaps <b id="pFlap">up</b></small><div><button type="button" class="t" data-c="flap" title="F">Next</button></div></div>
+    <div class="pg"><small>Slip</small><div><button type="button" class="t" data-c="slip" aria-pressed="false" title="S">Slip</button></div></div>
+    <div class="pg"><small>Flight</small><div><button type="button" class="t" data-c="again">Again</button></div></div>
+  </div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="fly" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19L12 5l8 14zM12 5v14"/></svg>Fly</button><button type="button" class="ar-tab" role="tab" data-tab="practice" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17v.5"/></svg>Practice</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets the flight, the weather and the view.</p>
+    <div class="les" id="lessons"></div>
+    <h3 class="ar-h3">In numbers</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">Real terrain between Orbe and Yverdon in Switzerland, true to scale. The aircraft is drawn larger from far away. Speeds and landing distances come from the handbook of the Cessna 172S (Skyhawk SP, fuel injected, 2,550 lb).</p>
+    <p class="ar-intro">Teaching values without a published source: extra drag of flaps and sideslip, braking on grass, soil and crop, height gained from cruise speed, and the wind close to the ground. Field shapes are real, but the surfaces, the cattle and the power line are placed by the model.</p>
+    <p class="ar-intro">Teaching model, <b>not a substitute for the aircraft handbook or an instructor</b>. Never practise below the legal minimum height.</p>
+    <p class="ar-intro">Aerial images: SWISSIMAGE © swisstopo. Heights: Terrain Tiles on AWS (SRTM, EU-DEM and others).</p>
+  </div>
+
+  <div class="ar-panel" data-panel="fly" hidden>
+    <h3 class="ar-h3">Fly it yourself</h3>
+    <p class="ar-intro">The engine has stopped. Glide to the field, land, and stop before the far end.</p>
+    <button type="button" class="btn prim wide" id="manBtn">Take control</button>
+    <p class="scrcap" data-only="man">Keyboard: arrows for bank and speed, Enter for wings level, F flaps, S slip, space for pause.</p>
+    <div id="manRes" hidden></div>
+    <h3 class="ar-h3">Or watch a flight</h3>
+    <div class="pick two" id="appPick"></div>
+    <table class="res" id="flyTbl"></table>
+    <div data-only="pfl man"><h3 class="ar-h3">Field</h3><div class="pick two" id="fieldPick"></div><div class="slrow"><span>Landing direction</span></div><div class="ar-seg" id="dirSeg" role="group" aria-label="Landing direction"><button type="button" data-k="auto">Into wind</button><button type="button" data-k="main"></button><button type="button" data-k="rev"></button></div></div>
+    <div data-only="pfl man"><div class="slrow"><span>Altitude at the failure</span><output id="ftOut"></output></div><input type="range" id="ftSl" min="2800" max="6000" step="200" aria-label="Altitude at the failure"></div>
+    <div data-only="efato"><div class="slrow"><span>Height at the failure</span></div><div class="ar-seg" id="aglSeg" role="group" aria-label="Height at the failure"><button type="button" data-k="500">500 ft</button><button type="button" data-k="700">700 ft</button><button type="button" data-k="1000">1,000 ft</button></div><div class="slrow"><span>Decision</span></div><div class="ar-seg" id="choSeg" role="group" aria-label="Decision"><button type="button" data-k="ahead">Land ahead</button><button type="button" data-k="back">Turn back</button></div></div>
+    <div data-only="pfl"><div class="slrow"><span>Approach</span></div><div class="ar-seg" id="errSeg" role="group" aria-label="Approach"><button type="button" data-k="">Normal</button><button type="button" data-k="high">Too high</button><button type="button" data-k="low">Too low</button></div></div>
+    <div data-err="high"><div class="slrow"><span>Correction</span></div><div class="ar-seg" id="hiSeg" role="group" aria-label="Correction"><button type="button" data-k="none">Full flap</button><button type="button" data-k="flap">In steps</button><button type="button" data-k="slip">Flap and slip</button></div></div>
+    <div data-err="low"><div class="slrow"><span>Correction</span></div><div class="ar-seg" id="loSeg" role="group" aria-label="Correction"><button type="button" data-k="stretch">Stretch</button><button type="button" data-k="glide">Hold 68 kt</button><button type="button" data-k="cut">Turn early</button></div></div>
+    <div data-only="pfl glide"><div class="slrow"><span>Glide speed</span><output id="iasOut"></output></div><input type="range" id="iasSl" min="48" max="95" step="1" aria-label="Glide speed"></div>
+    <div data-only="pfl"><div class="slrow"><span>Bank in turns</span></div><div class="ar-seg" id="bankSeg" role="group" aria-label="Bank"><button type="button" data-k="15">15°</button><button type="button" data-k="30">30°</button><button type="button" data-k="45">45°</button></div></div>
+    <div class="slrow"><span>Mass</span></div><div class="ar-seg" id="mSeg" role="group" aria-label="Mass"><button type="button" data-k="2000">2,000 lb</button><button type="button" data-k="2300">2,300 lb</button><button type="button" data-k="2550">2,550 lb</button></div>
+    <h3 class="ar-h3">Wind</h3>
+    <div class="slrow"><span>Wind from</span><output id="wdOut"></output></div><input type="range" id="wdSl" min="0" max="350" step="10" aria-label="Wind from">
+    <div class="slrow"><span>Wind speed</span><output id="wsOut"></output></div><input type="range" id="wsSl" min="0" max="30" step="2" aria-label="Wind speed">
+    <h3 class="ar-h3">Show</h3>
+    <label class="opt"><span><b>Glide range</b><small>Green: arrive with 1,000 ft</small></span><input type="checkbox" class="ar-sw" id="reachBtn"></label>
+    <label class="opt" data-only="pfl man"><span><b>High key, low key</b><small>And the aiming point</small></span><input type="checkbox" class="ar-sw" id="keysBtn"></label>
+    <label class="opt"><span><b>All fields</b><small>Outline, name and surface</small></span><input type="checkbox" class="ar-sw" id="fieldsBtn"></label>
+    <label class="opt"><span><b>Power line in red</b><small>In reality you hardly see it</small></span><input type="checkbox" class="ar-sw" id="lineBtn"></label>
+    <label class="opt"><span><b>Flown track</b><small>Where the aircraft has been</small></span><input type="checkbox" class="ar-sw" id="trailBtn"></label>
+    <div class="slrow"><span>Time</span></div>
+    <div class="ar-seg" id="rateSeg" role="group" aria-label="Time faster"><button type="button" data-k="1">×1</button><button type="button" data-k="2">×2</button><button type="button" data-k="5">×5</button><button type="button" data-k="10">×10</button></div>
+  </div>
+
+  <div class="ar-panel" data-panel="practice" hidden>
+    <p class="ar-intro">Pick a topic and answer. The view shows a matching flight.</p>
+    <div class="pick three" id="qType"></div>
+    <div id="qBox"></div>
+    <button type="button" class="btn prim wide" id="qNext">Next question</button>
+    <div class="qrow"><span id="qScore"></span><button type="button" class="btn" id="qReset">Reset</button></div>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="orbe-data.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 // Baut vorflug/index.html aus page.html, base.css, dem gemeinsamen Rahmen (../../gemeinsam), Landschaft und Bühne aus circling/src/js,
-// der A321neo (../../a321neo/src/a321-auszug.js), der Dash 8-400 (gemeinsam/flugzeug-auszug.js), der Cessna 172 (../../instrumente/src/c172-auszug.js),
+// der A321neo (../../a321neo/src/a321-auszug.js), der Dash 8-400 (gemeinsam/flugzeug-auszug.js), der F/A-18C (gemeinsam/jet-auszug.js), der Cessna 172 (../../instrumente/src/c172-auszug.js),
 // den gemeinsamen Volumenwolken und den Skripten in js/.   Aufruf: node vorflug/src/build.js   (window.ROA steht für Tests bereit)
 const fs = require('fs'), path = require('path');
 const here = __dirname, repo = path.join(here, '..', '..'), rd = f => fs.readFileSync(f, 'utf8').replace(/\n$/, '');
@@ -13,7 +13,8 @@ const dbg = '\nwindow.ROA = { S, RA, act, go, syncUi, setRun, run, render, step,
 const wolken = rd(path.join(repo, 'gemeinsam', 'puffwolken.js')) + '\n/* ---- gemeinsam/volumenwolken.js ---- */\n' + (rd(path.join(repo, 'gemeinsam', 'volumenwolken.js')) + '\n').replace(/\nif \(typeof module[^\n]*\n?/, '\n');
 const c172 = require(path.join(repo, 'instrumente', 'src', 'c172-auszug.js'))(path.join(repo, 'cessna-172', 'src', 'js'));
 const js = '(function () {\n"use strict";\n' + c172 + '/* ---- gemeinsam/puffwolken.js ---- */\n' + wolken + '\n' + parts.map(([n, t]) => '/* ---- ' + n + ' ---- */\n' + t).join('\n') + dbg + '\n})();';
-const flug = require(path.join(repo, 'a321neo', 'src', 'a321-auszug.js'))(repo) + '\n' + require(path.join(repo, 'gemeinsam', 'flugzeug-auszug.js'))(repo, 'dash8-400', 'makeDash8');
+const flug = require(path.join(repo, 'a321neo', 'src', 'a321-auszug.js'))(repo) + '\n' + require(path.join(repo, 'gemeinsam', 'flugzeug-auszug.js'))(repo, 'dash8-400', 'makeDash8')
+  + '\n' + require(path.join(repo, 'gemeinsam', 'jet-auszug.js'))(repo, 'fa-18c', 'makeFA18C');
 new Function(js); new Function(flug);
 const out = rd(path.join(here, 'page.html')).replace('/*RAHMEN*/', () => rd(path.join(repo, 'gemeinsam', 'rahmen.css'))).replace('/*BASECSS*/', () => rd(path.join(here, 'base.css')))
   .replace('/*RAHMENJS*/', () => rd(path.join(repo, 'gemeinsam', 'rahmen.js'))).replace('/*FLUGZEUGE*/', () => flug).replace('/*JS*/', () => js) + '\n';

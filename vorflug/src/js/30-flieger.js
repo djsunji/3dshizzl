@@ -1,5 +1,5 @@
-// Flugzeuge des Modells. Dejans Cessna 172, A321neo und Dash 8-400 kommen aus ihren Seiten; hier neu gebaut, in Metern und nach echten
-// Massen: Boeing F/A-18C (nach einer Dreiseitenansicht), Schleicher ASK 21, Zeppelin NT (LZ N07-101) und ein Heissluftballon Cameron Z-105.
+// Flugzeuge des Modells. Dejans Cessna 172, A321neo, Dash 8-400 und F/A-18C kommen aus ihren Seiten; hier neu gebaut, in Metern und nach echten
+// Massen: Schleicher ASK 21, Zeppelin NT (LZ N07-101) und ein Heissluftballon Cameron Z-105.
 // Achsen: Nase nach +x, y nach oben, rechter Flügel nach +z. In den Listen zählt x von der Nase nach hinten.
 const mP = (c, o) => new T.MeshStandardMaterial(Object.assign({ color: new T.Color(c), roughness: 0.42, metalness: 0.12, side: T.DoubleSide, envMapIntensity: 0.55 }, o));
 const spow = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
@@ -25,53 +25,6 @@ function fluegel(S, up, camber) {
 const spiegel = S => S.map(s => [s[0], s[1], -s[2], ...s.slice(3)]);
 const stab = (a, b, r, mat, g, r2) => { const d = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(), m = mesh(new T.CylinderGeometry(r2 === undefined ? r : r2, r, L, 10), mat, g, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); return m; };
 const rad = (x, y, z, r, w, g) => { const m = mesh(new T.CylinderGeometry(r, r, w, 22), mP('#1d2024', { roughness: 0.85, metalness: 0 }), g, [x, y, z], [Math.PI / 2, 0, 0]); mesh(new T.CylinderGeometry(r * 0.52, r * 0.52, w * 1.06, 18), mP('#c9ced4', { metalness: 0.5 }), g, [x, y, z], [Math.PI / 2, 0, 0]); return m; };
-
-/* ---------- Boeing F/A-18C der Schweizer Luftwaffe: 17.07 m lang, 11.43 m Spannweite (12.31 m mit Lenkwaffen) ---------- */
-function makeF18() {
-  const g = new T.Group(), G1 = mP('#98a2ab', { roughness: 0.55 }), G2 = mP('#aab3bb', { roughness: 0.55 }), G3 = mP('#7f8a94', { roughness: 0.6 }), DK = mP('#23282e', { roughness: 0.75 }), MT = mP('#6b6762', { metalness: 0.75, roughness: 0.38 }), HOT = mP('#3a3633', { metalness: 0.6, roughness: 0.5 }), WH = mP('#eef0f2');
-  const add = (geo, m, p) => mesh(geo, m, p || g);
-  add(rumpf([[0, -0.03, -0.07, 0.01], [0.25, 0.12, -0.19, 0.17], [0.7, 0.29, -0.29, 0.35], [1.2, 0.43, -0.36, 0.48], [1.88, 0.58, -0.41, 0.55]]), G3);
-  add(rumpf([[1.88, 0.58, -0.41, 0.55], [2.6, 0.72, -0.43, 0.56, 2, 2.4], [3.2, 0.82, -0.44, 0.56, 2, 2.8], [4.4, 0.86, -0.45, 0.57, 2.2, 3], [5.6, 0.93, -0.46, 0.57, 2, 3], [6.5, 1.12, -0.47, 0.57, 1.7, 3], [7.0, 1.24, -0.48, 0.57, 1.55, 3], [8.5, 1.2, -0.52, 0.6, 1.5, 3], [9.9, 1.06, -0.62, 0.68, 1.5, 3], [11.6, 0.84, -0.66, 0.75, 1.6, 3], [12.9, 0.58, -0.62, 0.75, 2, 3], [14.4, 0.44, -0.5, 0.6, 2.4, 3], [15.9, 0.24, -0.22, 0.2]]), G1);
-  // blendfreies Feld vor der Kanzel
-  add(rumpf([[1.5, 0.505, 0.3, 0.2], [2.2, 0.655, 0.4, 0.3], [3.05, 0.805, 0.5, 0.36]], 24), DK);
-  // Kanzel: Glas, Rahmen, Sitz und Pilot
-  const GL = mP('#2a3540', { roughness: 0.06, metalness: 0.2, transparent: true, opacity: 0.62, envMapIntensity: 1.5, side: T.FrontSide });
-  const cv0 = add(rumpf([[3.02, 0.8, 0.72, 0.1], [3.5, 1.02, 0.72, 0.32], [4.45, 1.37, 0.74, 0.43], [5.3, 1.53, 0.78, 0.45], [6.15, 1.42, 0.86, 0.38], [6.95, 1.22, 1.0, 0.16]], 36), GL); cv0.renderOrder = 3; GL.side = T.DoubleSide;
-  { const a = []; for (let k = 0; k <= 16; k++) { const w = k / 16 * Math.PI; a.push(V(-(4.35 + 0.12 * Math.cos(w * 2)), 0.78 + Math.sin(w) * 0.565, Math.cos(w) * 0.435)); } add(new T.TubeGeometry(new T.CatmullRomCurve3(a), 24, 0.022, 6), G3); }
-  mesh(new T.BoxGeometry(0.32, 0.72, 0.4), DK, g, [-5.45, 1.0, 0], [0, 0, 0.22]); mesh(new T.SphereGeometry(0.15, 18, 14), WH, g, [-5.18, 1.2, 0]); mesh(new T.SphereGeometry(0.13, 16, 12), DK, g, [-5.11, 1.17, 0]); mesh(new T.CapsuleGeometry(0.2, 0.3, 4, 12), mP('#4c5a45', { roughness: 0.9 }), g, [-5.2, 0.86, 0]); mesh(new T.BoxGeometry(0.5, 0.22, 0.6), DK, g, [-4.15, 0.88, 0]);
-  // Strakes (LEX): flache Platten vom Cockpit bis zum Flügel
-  for (const s of [1, -1]) {
-    const L = [[3.35, 0.5], [3.62, 0.8], [4.0, 0.95], [5.74, 1.03], [6.8, 1.21], [7.65, 1.36], [8.78, 1.4], [12.9, 1.36], [12.9, 0.3], [3.35, 0.3]], sh = new T.Shape(); L.forEach((p, i) => i ? sh.lineTo(-p[0], p[1] * s) : sh.moveTo(-p[0], p[1] * s));
-    const e = new T.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.03, bevelSegments: 2 }); e.rotateX(Math.PI / 2); add(e, G1).position.y = 0.44;
-    // Triebwerksgondel mit Einlauf, Schubdüse
-    add(rumpf([[9.0, 0.3, -0.72, 0.5, 2.6, 2.2, 0.84 * s], [9.25, 0.36, -0.78, 0.55, 2.6, 2.2, 0.82 * s], [10.2, 0.42, -0.77, 0.56, 2.6, 2.3, 0.77 * s], [11.6, 0.46, -0.72, 0.55, 2.6, 2.4, 0.66 * s], [13.7, 0.5, -0.6, 0.55, 2.3, 2.2, 0.58 * s], [15.0, 0.46, -0.5, 0.49, 2, 2, 0.52 * s], [15.8, 0.42, -0.42, 0.43, 2, 2, 0.48 * s]], 32), G2);
-    add(rumpf([[9.0, 0.3, -0.72, 0.5, 2.6, 2.2, 0.84 * s], [9.06, 0.24, -0.66, 0.44, 2.6, 2.2, 0.84 * s], [10.6, 0.2, -0.6, 0.4, 2.4, 2.2, 0.78 * s]], 32), WH); mesh(new T.CircleGeometry(0.44, 28), DK, g, [-10.5, -0.2, 0.78 * s], [0, Math.PI / 2, 0]);
-    add(rumpf([[15.78, 0.425, -0.425, 0.435, 2, 2, 0.48 * s], [16.1, 0.415, -0.415, 0.42, 2, 2, 0.47 * s], [16.65, 0.33, -0.33, 0.33, 2, 2, 0.46 * s]], 30), MT); add(rumpf([[16.65, 0.33, -0.33, 0.33, 2, 2, 0.46 * s], [16.0, 0.3, -0.3, 0.3, 2, 2, 0.46 * s]], 24), HOT); mesh(new T.CircleGeometry(0.3, 24), DK, g, [-16.0, 0, 0.46 * s], [0, -Math.PI / 2, 0]);
-    for (let k = 0; k < 14; k++) { const a = k / 14 * TAU; stab([-15.82, Math.cos(a) * 0.427, 0.48 * s + Math.sin(a) * 0.437], [-16.62, Math.cos(a) * 0.337, 0.46 * s + Math.sin(a) * 0.337], 0.012, HOT, g); }
-    // Flügel mit Klappenfugen, Lenkwaffe an der Spitze
-    const W = [[8.62, 0.42, 1.2, 4.28, 0.05], [10.87, 0.15, 5.5, 1.83, 0.04]], w = s > 0 ? W : spiegel(W); add(fluegel(w), G1);
-    const auf = (x, u) => [-(x), lerp(0.42, 0.15, u) + 0.055, lerp(1.2, 5.5, u) * s];
-    for (const [a, b] of [[[9.55, 0.03], [11.25, 1]], [[12.02, 0.03], [12.12, 1]]]) stab(auf(a[0], a[1]), auf(b[0], b[1]), 0.012, G3, g);
-    stab([-9.9, 0.15, 5.62 * s], [-12.45, 0.15, 5.62 * s], 0.065, WH, g); const ns = mesh(new T.SphereGeometry(0.064, 14, 10), DK, g, [-9.9, 0.15, 5.62 * s]); ns.scale.x = 1.6;
-    for (const [x, c, h] of [[10.25, 0.2, 0.2], [12.2, 0.36, 0.24]]) for (const a of [Math.PI / 4, -Math.PI / 4]) mesh(new T.BoxGeometry(c, 0.012, h * 2.2), G3, g, [-x, 0.15, 5.62 * s], [a, 0, 0]);
-    for (const z of [3.35, 2.4]) { mesh(new T.BoxGeometry(1.9, 0.2, 0.09), G2, g, [-(9.7 + (z - 1.4) * 0.46 + 0.8), 0.14, z * s]); }
-    // Seitenleitwerk 20° nach aussen, Höhenleitwerk
-    const F = [[11.75, 0.42, 0.92 * s, 3.1, 0.045], [14.0, 2.8, 1.83 * s, 1.1, 0.035]], up = [0, -0.35 * s, 0.93]; add(fluegel(F, up), G1);
-    const H = [[13.75, 0.0, 0.95, 2.45, 0.05], [16.05, -0.06, 3.0, 0.95, 0.04], [16.3, -0.06, 3.19, 0.55, 0.04]]; add(fluegel(s > 0 ? H : spiegel(H)), G1);
-    // Hoheitszeichen: Schweizerkreuz auf rotem Grund, am Leitwerk aussen und auf den Flügeln
-    { const e1 = V(0, 2.38, 0.91 * s).normalize(), nO = V(0, -0.91 * s, 2.38).normalize().multiplyScalar(s), fm = mesh(new T.CircleGeometry(0.33, 36), ROUND(), g), X = e1.clone().cross(nO); fm.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X, e1, nO)); fm.position.set(-13.95, 1.72, (0.92 + 0.91 * (1.72 - 0.42) / 2.38) * s).addScaledVector(nO, 0.062); }
-    mesh(new T.CircleGeometry(0.42, 36), ROUND(), g, [-11.2, 0.375, 3.4 * s], [-Math.PI / 2 + 0.063 * s, 0, 0]); mesh(new T.CircleGeometry(0.42, 36), ROUND(), g, [-11.2, 0.185, 3.4 * s], [Math.PI / 2 + 0.063 * s, 0, 0]);
-    stab([-3.5, 0.1, 0.56 * s], [-2.55, 0.02, 0.66 * s], 0.012, DK, g);
-  }
-  // Zusatztank unter dem Rumpf
-  add(rumpf([[8.1, -1.13, -1.17, 0.01], [8.7, -0.95, -1.36, 0.2], [9.5, -0.83, -1.48, 0.325], [11.4, -0.83, -1.48, 0.325], [12.4, -0.98, -1.33, 0.17], [13.0, -1.13, -1.17, 0.02]], 26), G2); mesh(new T.BoxGeometry(1.9, 0.35, 0.12), G2, g, [-10.5, -0.75, 0]);
-  // Fahrwerk (nur beim Signal «hier landen» ausgefahren)
-  const gear = group(g); stab([-4.7, -0.4, 0], [-4.45, -1.58, 0], 0.06, WH, gear); for (const s of [0.16, -0.16]) rad(-4.45, -1.6, s, 0.28, 0.16, gear); mesh(new T.BoxGeometry(1.2, 0.4, 0.03), WH, gear, [-5.0, -0.72, 0.3]);
-  for (const s of [1, -1]) { stab([-10.9, -0.6, 1.0 * s], [-11.2, -1.3, 1.5 * s], 0.075, WH, gear); stab([-11.2, -1.3, 1.5 * s], [-11.5, -1.45, 1.55 * s], 0.06, WH, gear); rad(-11.55, -1.48, 1.68 * s, 0.38, 0.26, gear); mesh(new T.BoxGeometry(1.4, 0.03, 0.6), WH, gear, [-11.0, -0.78, 1.15 * s], [0.9 * s, 0, 0]); }
-  const root = new T.Group(); g.position.x = 9.6; root.add(g); return { root, gear };
-}
-let ROUND0 = null;
-function ROUND() { if (!ROUND0) { const K = canvasTex(256, 256), q = K.g; q.fillStyle = '#c8202f'; q.fillRect(0, 0, 256, 256); q.fillStyle = '#fff'; q.fillRect(106, 48, 44, 160); q.fillRect(48, 106, 160, 44); K.t.needsUpdate = true; ROUND0 = mP('#ffffff', { map: K.t, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); } return ROUND0; }
 
 /* ---------- Schleicher ASK 21: doppelsitziges Segelflugzeug, 17 m Spannweite, 8.35 m lang ---------- */
 function makeASK21() {
