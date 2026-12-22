@@ -5,7 +5,7 @@ const runT = () => S.mode === 'mind' ? R.TM : S.mode === 'srk' ? srkT() : 0;
 function setTime(t) { S.t = clamp(t, 0, runT()); changed(); }
 function setMode(m, t, view) {
   const was = S.mode; S.mode = m; const st = inStudio();
-  MIND.visible = m === 'mind' || m === 'srk'; PERC.visible = m === 'perc'; NEED.visible = m === 'need'; CKP.visible = !st;
+  MIND.visible = m === 'mind' || m === 'srk'; PERC.visible = m === 'perc'; OTHER.visible = m === 'count'; NEED.visible = m === 'need'; CKP.visible = !st;
   keyL.position.set(st ? -4 : 6, 12, 8); cockpitOpen(!st);
   if (m === 'mind' && t === undefined) t = was === 'mind' ? S.t : 14;
   for (const k in ONCE) delete ONCE[k];

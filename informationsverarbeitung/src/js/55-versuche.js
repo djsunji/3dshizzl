@@ -40,7 +40,7 @@ function xStart() {
   if (S.mode === 'flick') { X.L = R.shuffle(ITEMS.map(x => x.k), R.rng(X.seed)).slice(0, 4); X.o = { blank: S.blank }; flickNext(); }
   xDraw(); changed();
 }
-function finish() { X.ph = 'done'; X.mc = X.mw = 0; $('#blank').hidden = true; say(null); syncUi(); xDraw(); if (LES && LES.refresh) LES.refresh(); }
+function finish() { X.ph = 'done'; X.fin = performance.now(); X.mc = X.mw = 0; $('#blank').hidden = true; say(null); syncUi(); xDraw(); if (LES && LES.refresh) LES.refresh(); }
 
 /* ---------- Reaktion ---------- */
 function reactNext() {
@@ -148,7 +148,7 @@ const cardEl = $('#exp');
 function resultHtml() {
   const s = X.stat;
   if (X.kind === 'react') { const o = X.o, base = RES.react['1'], err = s.err ? `, ${s.err} of ${s.n} wrong or late` : ', no errors'; let t = s.ok ? `<b>${ms(s.mean)}</b> on average${err}. At 140 kt you travel <b>${m0(s.mean)}</b> before your finger moves.` : `All ${s.n} missed.`; const c = o.stress ? RES.react[o.n + (o.moving ? 'm' : '')] : o.moving ? RES.react[o.n + ''] : o.n > 1 || o.rare ? base : null, cn = o.stress ? 'without pressure' : o.moving ? 'with fixed keys' : 'with one key'; if (c && c.ok && s.ok) t += ` Before, ${cn}: ${ms(c.mean)}${o.stress ? `, ${c.err} errors` : ''}.`; return t; }
-  if (X.kind === 'span') { if (X.o.dist) return `<b>${pc(s)}</b> of the digits in the right place, after only ${HOLD} seconds of sums. Without the sums, five digits are easy.`; const c = RES.span[X.o.chunk ? 'one' : 'chunk']; return `You held <b>${s} digits</b>${X.o.chunk ? ', in groups of three' : ''}. ${c !== undefined ? `Before, ${X.o.chunk ? 'one by one' : 'in groups'}: ${c}.` : 'Most people manage 5 to 9.'}`; }
+  if (X.kind === 'span') { if (X.o.dist) return `<b>${pc(s)}</b> of the digits in the right place, after only ${HOLD} seconds of sums. Without the sums, five digits are easy.`; const c = RES.span[X.o.chunk ? 'one' : 'chunk']; return `You held <b>${s || 'fewer than ' + (X.o.chunk ? 6 : 4)} digits</b>${X.o.chunk ? ', in groups of three' : ''}. ${c !== undefined ? `Before, ${X.o.chunk ? 'one by one' : 'in groups'}: ${c}.` : 'Most people manage 5 to 9.'}`; }
   if (X.kind === 'radio') return `Your calls: <b>${s.hit} of 4</b>. False alarms: <b>${s.fa}</b>${s.near ? `, ${s.near} on a similar callsign` : ''}. ${s.know ? 'You even remembered what another crew was told: rare.' : 'What the other crews were told is gone: you filtered it out.'}`;
   if (X.kind === 'dual') { const r = s.r1 && s.r2 ? `light ${ms(s.r1)} → <b>${ms(s.r2)}</b>` : `lights answered ${s.n1 - s.m1} of ${s.n1} → <b>${s.n2 - s.m2} of ${s.n2}</b>`; return `Alone → together: bank error ${f1(s.b1)}° → <b>${f1(s.b2)}°</b>, ${r}${s.m1 + s.m2 ? `, missed ${s.m1} → ${s.m2}` : ''}.`; }
   if (X.kind === 'count') return `${s.n} alerts, you said ${s.said}. ${s.saw ? 'And you <b>saw the A321neo</b> taxi onto your runway. Many people miss it.' : '<b>An A321neo taxied onto your runway</b> while you counted.'}`;
@@ -179,8 +179,10 @@ function xDraw() {
   const on = !inStudio(); cardEl.hidden = !on; if (!on) return; const h = xHtml(); if (cardEl._h !== h) { cardEl._h = h; cardEl.innerHTML = h; padInit(); }
 }
 // Tasten reagieren schon beim Drücken, damit die Zeit stimmt
-cardEl.addEventListener('pointerdown', e => { const b = e.target.closest('[data-x]'); if (!b || /^(start|stop|again|replay)$/.test(b.dataset.x)) return; e.preventDefault(); X.pd = performance.now(); xInput(b.dataset.x); });
-cardEl.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; if (/^(start|stop|again|replay)$/.test(b.dataset.x)) xInput(b.dataset.x); else if (e.detail === 0) xInput(b.dataset.x); });
+// Nach dem Drücken wechselt die Karte, der Klick desselben Tipps trifft dann eine neue Taste («Again»): nur zählen, was dort auch begonnen hat
+let downX = '';
+cardEl.addEventListener('pointerdown', e => { const b = e.target.closest('[data-x]'); downX = b && performance.now() - (X.fin || -1e9) > 500 ? b.dataset.x : ''; if (!b || /^(start|stop|again|replay)$/.test(b.dataset.x)) return; e.preventDefault(); X.pd = performance.now(); xInput(b.dataset.x); });
+cardEl.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b || (e.detail !== 0 && downX !== b.dataset.x)) return; if (/^(start|stop|again|replay)$/.test(b.dataset.x)) xInput(b.dataset.x); else if (e.detail === 0) xInput(b.dataset.x); });
 function padInit() {
   const p = $('#pad'); if (!p) return; const k = p.querySelector('i'), set = e => { const r = p.getBoundingClientRect(); X.stick = clamp(((e.clientX - r.left) / r.width - 0.5) * 2.3, -1, 1); k.style.left = 50 + X.stick * 40 + '%'; }, off = () => { X.stick = 0; k.style.left = '50%'; };
   p.addEventListener('pointerdown', e => { p.setPointerCapture(e.pointerId); set(e); e.preventDefault(); }); p.addEventListener('pointermove', e => { if (p.hasPointerCapture(e.pointerId)) set(e); }); p.addEventListener('pointerup', off); p.addEventListener('pointercancel', off);

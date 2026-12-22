@@ -6072,7 +6072,7 @@ function xStart() {
   if (S.mode === 'flick') { X.L = R.shuffle(ITEMS.map(x => x.k), R.rng(X.seed)).slice(0, 4); X.o = { blank: S.blank }; flickNext(); }
   xDraw(); changed();
 }
-function finish() { X.ph = 'done'; X.mc = X.mw = 0; $('#blank').hidden = true; say(null); syncUi(); xDraw(); if (LES && LES.refresh) LES.refresh(); }
+function finish() { X.ph = 'done'; X.fin = performance.now(); X.mc = X.mw = 0; $('#blank').hidden = true; say(null); syncUi(); xDraw(); if (LES && LES.refresh) LES.refresh(); }
 
 /* ---------- Reaktion ---------- */
 function reactNext() {
@@ -6180,7 +6180,7 @@ const cardEl = $('#exp');
 function resultHtml() {
   const s = X.stat;
   if (X.kind === 'react') { const o = X.o, base = RES.react['1'], err = s.err ? `, ${s.err} of ${s.n} wrong or late` : ', no errors'; let t = s.ok ? `<b>${ms(s.mean)}</b> on average${err}. At 140 kt you travel <b>${m0(s.mean)}</b> before your finger moves.` : `All ${s.n} missed.`; const c = o.stress ? RES.react[o.n + (o.moving ? 'm' : '')] : o.moving ? RES.react[o.n + ''] : o.n > 1 || o.rare ? base : null, cn = o.stress ? 'without pressure' : o.moving ? 'with fixed keys' : 'with one key'; if (c && c.ok && s.ok) t += ` Before, ${cn}: ${ms(c.mean)}${o.stress ? `, ${c.err} errors` : ''}.`; return t; }
-  if (X.kind === 'span') { if (X.o.dist) return `<b>${pc(s)}</b> of the digits in the right place, after only ${HOLD} seconds of sums. Without the sums, five digits are easy.`; const c = RES.span[X.o.chunk ? 'one' : 'chunk']; return `You held <b>${s} digits</b>${X.o.chunk ? ', in groups of three' : ''}. ${c !== undefined ? `Before, ${X.o.chunk ? 'one by one' : 'in groups'}: ${c}.` : 'Most people manage 5 to 9.'}`; }
+  if (X.kind === 'span') { if (X.o.dist) return `<b>${pc(s)}</b> of the digits in the right place, after only ${HOLD} seconds of sums. Without the sums, five digits are easy.`; const c = RES.span[X.o.chunk ? 'one' : 'chunk']; return `You held <b>${s || 'fewer than ' + (X.o.chunk ? 6 : 4)} digits</b>${X.o.chunk ? ', in groups of three' : ''}. ${c !== undefined ? `Before, ${X.o.chunk ? 'one by one' : 'in groups'}: ${c}.` : 'Most people manage 5 to 9.'}`; }
   if (X.kind === 'radio') return `Your calls: <b>${s.hit} of 4</b>. False alarms: <b>${s.fa}</b>${s.near ? `, ${s.near} on a similar callsign` : ''}. ${s.know ? 'You even remembered what another crew was told: rare.' : 'What the other crews were told is gone: you filtered it out.'}`;
   if (X.kind === 'dual') { const r = s.r1 && s.r2 ? `light ${ms(s.r1)} → <b>${ms(s.r2)}</b>` : `lights answered ${s.n1 - s.m1} of ${s.n1} → <b>${s.n2 - s.m2} of ${s.n2}</b>`; return `Alone → together: bank error ${f1(s.b1)}° → <b>${f1(s.b2)}°</b>, ${r}${s.m1 + s.m2 ? `, missed ${s.m1} → ${s.m2}` : ''}.`; }
   if (X.kind === 'count') return `${s.n} alerts, you said ${s.said}. ${s.saw ? 'And you <b>saw the A321neo</b> taxi onto your runway. Many people miss it.' : '<b>An A321neo taxied onto your runway</b> while you counted.'}`;
@@ -6211,8 +6211,10 @@ function xDraw() {
   const on = !inStudio(); cardEl.hidden = !on; if (!on) return; const h = xHtml(); if (cardEl._h !== h) { cardEl._h = h; cardEl.innerHTML = h; padInit(); }
 }
 // Tasten reagieren schon beim Drücken, damit die Zeit stimmt
-cardEl.addEventListener('pointerdown', e => { const b = e.target.closest('[data-x]'); if (!b || /^(start|stop|again|replay)$/.test(b.dataset.x)) return; e.preventDefault(); X.pd = performance.now(); xInput(b.dataset.x); });
-cardEl.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; if (/^(start|stop|again|replay)$/.test(b.dataset.x)) xInput(b.dataset.x); else if (e.detail === 0) xInput(b.dataset.x); });
+// Nach dem Drücken wechselt die Karte, der Klick desselben Tipps trifft dann eine neue Taste («Again»): nur zählen, was dort auch begonnen hat
+let downX = '';
+cardEl.addEventListener('pointerdown', e => { const b = e.target.closest('[data-x]'); downX = b && performance.now() - (X.fin || -1e9) > 500 ? b.dataset.x : ''; if (!b || /^(start|stop|again|replay)$/.test(b.dataset.x)) return; e.preventDefault(); X.pd = performance.now(); xInput(b.dataset.x); });
+cardEl.addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b || (e.detail !== 0 && downX !== b.dataset.x)) return; if (/^(start|stop|again|replay)$/.test(b.dataset.x)) xInput(b.dataset.x); else if (e.detail === 0) xInput(b.dataset.x); });
 function padInit() {
   const p = $('#pad'); if (!p) return; const k = p.querySelector('i'), set = e => { const r = p.getBoundingClientRect(); X.stick = clamp(((e.clientX - r.left) / r.width - 0.5) * 2.3, -1, 1); k.style.left = 50 + X.stick * 40 + '%'; }, off = () => { X.stick = 0; k.style.left = '50%'; };
   p.addEventListener('pointerdown', e => { p.setPointerCapture(e.pointerId); set(e); e.preventDefault(); }); p.addEventListener('pointermove', e => { if (p.hasPointerCapture(e.pointerId)) set(e); }); p.addEventListener('pointerup', off); p.addEventListener('pointercancel', off);
@@ -6410,7 +6412,7 @@ function liveRes() {
   $$('#lessons .lr').forEach(e => {
     const k = e.dataset.r, r = RES.react[{ r1: '1', r4: '4', r8: '8', r4s: '4s', r4m: '4m', rare: 'rare' }[k]]; let h = 'Your result appears here after the test.';
     if (r) h = r.ok ? `Your ${condName(r.o).toLowerCase()}: <b>${ms(r.mean)}</b>, ${r.err} error${r.err === 1 ? '' : 's'}.` : `Your ${condName(r.o).toLowerCase()}: all missed.`; else if (k === 'r8') h = 'And your result with eight keys here.';
-    if (k === 'one' && RES.span.one !== undefined) h = `You held <b>${RES.span.one}</b> digits.`; if (k === 'chunk' && RES.span.chunk !== undefined) h = `In groups you held <b>${RES.span.chunk}</b> digits${RES.span.one !== undefined ? `, one by one ${RES.span.one}` : ''}.`; if (k === 'dist' && RES.dist !== null) h = `After the sums, <b>${pc(RES.dist)}</b> of the digits were right.`;
+    if (k === 'one' && RES.span.one !== undefined) h = `You held <b>${RES.span.one || 'fewer than 4'}</b> digits.`; if (k === 'chunk' && RES.span.chunk !== undefined) h = `In groups you held <b>${RES.span.chunk || 'fewer than 6'}</b> digits${RES.span.one !== undefined ? `, one by one ${RES.span.one || 'fewer than 4'}` : ''}.`; if (k === 'dist' && RES.dist !== null) h = `After the sums, <b>${pc(RES.dist)}</b> of the digits were right.`;
     if (k === 'radio' && RES.radio) h = `Your calls answered: <b>${RES.radio.hit} of 4</b>, false alarms: <b>${RES.radio.fa}</b>.`; if (k === 'dual' && RES.dual) h = `Your bank error: <b>${f1(RES.dual.b1)}°</b> alone, <b>${f1(RES.dual.b2)}°</b> with the second task.`;
     if (k === 'count' && RES.count) h = `${RES.count.n} alerts, you counted <b>${RES.count.said}</b>. ${RES.count.saw ? 'You saw the aircraft on the runway.' : 'The aircraft on the runway went unnoticed.'}`; if (k === 'flick' && (RES.flick.blank || RES.flick.still)) h = ['blank', 'still'].filter(q => RES.flick[q]).map(q => `${q === 'blank' ? 'With' : 'Without'} the blank: <b>${f1(RES.flick[q].mean)} s</b>`).join('. ') + '.';
     if (e._h !== h) { e._h = h; e.innerHTML = h; }
@@ -6444,7 +6446,7 @@ const runT = () => S.mode === 'mind' ? R.TM : S.mode === 'srk' ? srkT() : 0;
 function setTime(t) { S.t = clamp(t, 0, runT()); changed(); }
 function setMode(m, t, view) {
   const was = S.mode; S.mode = m; const st = inStudio();
-  MIND.visible = m === 'mind' || m === 'srk'; PERC.visible = m === 'perc'; NEED.visible = m === 'need'; CKP.visible = !st;
+  MIND.visible = m === 'mind' || m === 'srk'; PERC.visible = m === 'perc'; OTHER.visible = m === 'count'; NEED.visible = m === 'need'; CKP.visible = !st;
   keyL.position.set(st ? -4 : 6, 12, 8); cockpitOpen(!st);
   if (m === 'mind' && t === undefined) t = was === 'mind' ? S.t : 14;
   for (const k in ONCE) delete ONCE[k];
