@@ -21,7 +21,7 @@ const TOUR = [
     html: '<p>The A350 has single-slotted flaps (adaptive dropped hinge flaps). The gap between wing and flap is shaped by the spoilers, which swing down with the flaps (drooped spoilers). The inboard droop nose has no gap and is quieter than a slat.</p><ul class="exam"><li>Flap lever 0, 1, 2, 3, FULL; on the ground position 1 also extends flaps (1+F).</li><li>In cruise: small flap deflections for variable camber and differential flap setting (inner and outer different).</li><li>Two ailerons per wing, both droop slightly with the flaps (aileron droop).</li></ul>' },
   { name: 'Four-wheel main gear', tag: '32', view: 'gear', preset: 'aussen', set: { phase: 'park' },
     kurz: 'Two bogies with four wheels each carry the mass. Track 10.60 m, wheelbase 28.67 m, axle spacing in the bogie 2.04 m.',
-    html: '<p>The legs are mounted on the wing behind the rear spar and swing inwards into the bay under the belly fairing to retract; the nose gear retracts forwards. Carbon brakes with anti-skid and autobrake; plus brake-to-vacate, which aims the braking at a chosen runway exit.</p><dl class="facts"><div><dt>Track</dt><dd>10.60 m</dd></div><div><dt>Wheelbase</dt><dd>28.67 m</dd></div><div><dt>Main tyres</dt><dd>1400 × 530R23</dd></div><div><dt>Nose tyres</dt><dd>1050 × 395R16</dd></div></dl>', act: 'gear' },
+    html: '<p>The legs are mounted on the wing behind the rear spar, each braced by two side stays, and swing inwards into the bay under the belly fairing to retract; the bay doors open only while the gear is moving. The nose gear retracts forwards. Carbon brakes with anti-skid and autobrake; plus brake-to-vacate, which aims the braking at a chosen runway exit.</p><dl class="facts"><div><dt>Track</dt><dd>10.60 m</dd></div><div><dt>Wheelbase</dt><dd>28.67 m</dd></div><div><dt>Main tyres</dt><dd>1400 × 530R23</dd></div><div><dt>Nose tyres</dt><dd>1050 × 395R16</dd></div></dl>', act: 'gear' },
   { name: 'Cockpit: sidestick and control laws', tag: '22 / 27', view: 'cockpit', preset: 'aussen', set: { phase: 'park' },
     kurz: 'Like all fly-by-wire Airbuses, the A350 flies with sidesticks. The normal, alternate and direct control laws are the same as in the A320 and A330.',
     html: '<p>In normal law the sidestick commands a load factor in pitch and a roll rate in roll. The protections are hard: angle of attack, bank, load factor and speed cannot be exceeded. If computers or sensors fail, the controls revert to alternate and finally to direct law.</p><ul class="exam"><li>Common type rating with the A330 (cross crew qualification).</li><li>Six identical 15-inch displays, operated through the KCCU with trackball.</li><li>The sidesticks are not coupled; with simultaneous inputs the deflections are added (DUAL INPUT).</li></ul>' },
@@ -70,14 +70,41 @@ function renderStop() {
   const d = S.stop, i = TOUR.indexOf(d);
   docEl.innerHTML = '<div class="dh"><div><p class="ata" style="--c:#ffb224"><i></i>Station ' + (i + 1) + ' of ' + TOUR.length + ' · ' + esc(d.tag) + '</p><h2>' + esc(d.name) + '</h2></div></div>' +
     '<p class="kurz">' + esc(d.kurz) + '</p>' + (d.act ? '<div class="demo">' + STOP_ACTS[d.act]() + '</div>' : '') + d.html +
-    '<div class="demo"><button type="button" class="btn" data-a="prev"' + (i ? '' : ' disabled') + '>‹ Back</button><button type="button" class="btn prim" data-a="next"' + (i < TOUR.length - 1 ? '' : ' disabled') + '>Next ›</button></div>' +
     '<button type="button" class="btn" data-a="ctl" style="width:100%">Open controls</button>';
-  docEl.scrollTop = 0;
+  docEl.scrollTop = 0; nextBar();
 }
+/* ---------- Weiter-Leiste ----------
+   Dejans Regel: «Weiter» ist immer sichtbar und bedienbar. Die Leiste steht fest unter dem Menü (Handy: über der Reiterleiste), in jedem
+   Reiter: Im Reiter Tour blättert sie die Stationen, in den anderen führt sie zur offenen Station zurück oder gleich zur nächsten.
+   (Vorher standen Back und Next am Ende des Textes, auf dem Handy also unter dem Bildrand; aufgebaut wie die Leiste der CRJ900-Seite.) */
+const NX = document.createElement('div'); NX.className = 'rl-away a350-next'; NX.hidden = true;
+(document.querySelector('.ar-side') || document.body).appendChild(NX);
+function showTop(el) { window.scrollBy({ top: el.getBoundingClientRect().top - stage.getBoundingClientRect().bottom - 8, behavior: REDUCED ? 'auto' : 'smooth' }); }
+function nextBar() {
+  const at = document.querySelector('.ar-tab[aria-selected=true]'), tab = at ? at.dataset.tab : '';
+  /* Reiter Controls aus der Tour heraus wäre sonst leer, und der Reiter Tour nach «Open controls» ebenso */
+  if (S.mode === 'sys') { if (tab === 'controls' && document.body.dataset.rp !== 'ctl') document.body.dataset.rp = 'ctl'; else if (tab === 'systems' && document.body.dataset.rp === 'ctl') document.body.dataset.rp = ''; }
+  const i = TOUR.indexOf(S.stop), on = i >= 0;
+  NX.hidden = !on; document.body.classList.toggle('rl-away-on', on); if (!on) return;
+  const here = tab === 'systems', p = TOUR[i - 1], n = TOUR[i + 1], no = k => 'Station ' + (k + 1);
+  const l = here ? (p ? [i - 1, '‹ ' + no(i - 1), p.name] : null) : [i, '‹ Back to ' + no(i).toLowerCase(), TOUR[i].name];
+  NX.innerHTML = (l ? '<button type="button" class="rl-aw-l" data-g="' + l[0] + '"><small>' + l[1] + '</small><b>' + esc(l[2]) + '</b></button>' : '<span class="rl-aw-l"><small>' + no(i) + ' of ' + TOUR.length + '</small><b>' + esc(TOUR[i].name) + '</b></span>') +
+    '<button type="button" class="rl-btn p" data-g="' + (n ? i + 1 : 0) + '" title="' + esc((n || TOUR[0]).name) + '">' + (n ? 'Next ›' : 'Start again') + '</button>';
+}
+NX.addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const k = +b.dataset.g, back = k === TOUR.indexOf(S.stop), at = document.querySelector('.ar-tab[aria-selected=true]');
+  if (document.body.dataset.rp === 'ctl') document.body.dataset.rp = '';
+  if ((!at || at.dataset.tab !== 'systems') && window.Rahmen) window.Rahmen.show('systems');
+  if (S.mode !== 'sys') setMode('sys');
+  if (!back) showStop(TOUR[k]);
+  nextBar();
+  const pn = document.querySelector('[data-panel=systems]');
+  if (PHONE.matches) showTop(docEl); else if (pn) pn.scrollTop = 0;
+});
+document.querySelectorAll('.ar-tab').forEach(b => new MutationObserver(nextBar).observe(b, { attributes: true, attributeFilter: ['aria-selected'] }));
 docEl.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, i = TOUR.indexOf(S.stop);
-  if (a === 'next' && i < TOUR.length - 1) showStop(TOUR[i + 1]);
-  if (a === 'prev' && i > 0) showStop(TOUR[i - 1]);
   if (a === 'gear') { A.gearCmd = A.gearCmd ? 0 : 1; if (!A.gearCmd) A.air = true; anyCmd(); renderStop(); }
   if (a === 'ctl') { document.body.dataset.rp = 'ctl'; if (PHONE.matches) setTab('bed'); }
 });

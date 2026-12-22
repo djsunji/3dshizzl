@@ -1,10 +1,14 @@
 /* ====================== TRAGFLÄCHEN-PROFILE ====================== */
 const NACA = f => 5 * (0.2969 * Math.sqrt(f) - 0.1260 * f - 0.3516 * f * f + 0.2843 * f * f * f - 0.1036 * f * f * f * f);
 /* Punkt auf einem Profil: D = Flächendefinition, s = Spannweitenstation, f = Sehnenanteil, side +1 oben, -1 unten, 0 Skelettlinie */
+/* Überkritisches Profil des Flügels (D.sc): flache Oberseite, Dickenmaximum weiter hinten und eine nach hinten verlagerte Wölbung;
+   die Unterseite zieht vor der Hinterkante hoch (hintere Auftriebsbelastung, «rear loading»). Leitwerke: symmetrisches Profil. */
+const SCT = f => { const w = sstep(0.04, 0.35, f); return NACA(f) * (1 - 0.55 * w) + NACA(Math.pow(f, 1.28)) * 0.55 * w; };
+const SCC = f => 3.05 * f * (1 - f) * (0.42 + 2.3 * f * f) - 0.55 * f * (1 - f) * (1 - f);
 function foilPt(D, s, f, side, sc) {
   f = clamp(f, 0, 1);
   const le = D.le(s), c = D.ch(s), t = D.tc(s), tw = D.tw ? D.tw(s) : 0, cam = D.cam || 0;
-  const h = c * (cam * 4 * f * (1 - f) + side * NACA(f) * t * (sc || 1));
+  const h = c * (cam * (D.sc ? SCC(f) : 4 * f * (1 - f)) + side * (D.sc ? SCT(f) : NACA(f)) * t * (sc || 1));
   const dx = f * c - 0.25 * c, xq = le + 0.25 * c;
   return D.pt(xq + dx * Math.cos(tw) + h * Math.sin(tw), h * Math.cos(tw) - dx * Math.sin(tw), s);
 }
@@ -63,7 +67,7 @@ const W = {
   tc: s => s <= SB ? 0.13 : s <= KINK ? lerp(0.13, 0.11, (s - SB) / (KINK - SB)) : s <= TIPS ? lerp(0.11, 0.09, (s - KINK) / (TIPS - KINK)) : 0.09,
   yr: s => W_Y(s),
   tw: s => s <= SB ? 0.035 : lerp(0.035, -0.03, clamp((s - SB) / (TIPS - SB), 0, 1)),
-  cam: 0.02,
+  cam: 0.02, sc: true,
   pt: (x, h, s) => { const c = wC(s), sa = Math.sin(c.ang), ca = Math.cos(c.ang); return [x, c.y + h * ca, c.z - h * sa]; }
 };
 /* Hinterkante: Innenklappe (bis hinter das Triebwerk), Aussenklappe, zwei Querruder. Die A350 hat keine Flaperons. */
@@ -183,7 +187,7 @@ c = comp({
   parts: ['Droop nose devices', 'Slats 1 to 6', 'Guide tracks', 'Torque shaft']
 });
 (function () {
-  const m = c.m(0xd3d8dc, { metal: 0.9, rough: 0.3, side: T.FrontSide });
+  const m = c.m(0xc9ced3, { metal: 0.6, rough: 0.34, side: T.FrontSide });   // Vorflügel: unlackiertes, mattes Metall, kein Spiegel
   DND_S.concat(SLAT_S).forEach((r, i) => {
     const dnd = i < DND_S.length, g = foilGeo(W, stepsBy(r[0] + 0.015, r[1] - 0.015, 0.8), 0, 0.115, { sc: 1.02, nF: 10 });
     SIDES.forEach(side => {
