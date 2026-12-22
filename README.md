@@ -1791,7 +1791,7 @@ Lernmodell, nicht für den Flugbetrieb und keine medizinische Beratung. Grenzen 
 
 ### Bauen
 
-Die Quellen liegen in `informationsverarbeitung/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `25-formen.js` weiche Körper; `30-kopf.js` Kopf; `35-formen.js` Wahrnehmung und Pyramide; `40-cockpit.js`; `45-welt.js` Landschaft und zweites Flugzeug; `50-anzeigen.js`; `55-versuche.js`; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Grafiken, Bedienung).
+Die Quellen liegen in `informationsverarbeitung/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `22-volumenwolken.js` Kopie aus `gemeinsam/`; `25-formen.js` weiche Körper; `30-kopf.js` Kopf mit Gehirn; `35-formen.js` Wahrnehmung und Pyramide; `40-cockpit.js`; `45-welt.js` Landschaft, Berge, Volumenwolken und zweites Flugzeug; `50-anzeigen.js`; `55-versuche.js`; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Grafiken, Bedienung).
 
 ```sh
 node informationsverarbeitung/src/build.js

@@ -28,6 +28,7 @@ function idleScreens() {
   if (S.mode === 'span') drawEWD({ msg: ['READY'] });
   if (S.mode === 'radio') drawND({ tr: TRAF });
   if (S.mode === 'dual') placeWorld(4200, 420, 0, 0);
+  if (S.mode === 'flick') placeWorld(3600, 620, 0, 0);
 }
 const TRAF = [[-190, 300, 'Seagull 88', DWHT], [90, 420, 'Condor 730', DWHT], [120, 200, 'Alpine 241', DWHT], [-90, 470, 'Nordic 5K', DWHT], [-230, 130, 'Bluebird 402', DWHT]];
 function xStart() {
