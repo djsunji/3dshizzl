@@ -2302,6 +2302,33 @@ node vogelschlag/src/pruefen.js
 
 Lernmodell, nicht für den Flugbetrieb. Statistik nach dem FAA-Bericht 1990 bis 2025, Regeln nach CS-25, CS-E, Air OPS und ICAO Doc 9137 Teil 3, Verhalten nach Airbus und Transport Canada. Schäden, Triebwerkswerte, Flugleistungen und die Wirkung der Abwehrmittel sind Lehrwerte. Die Landschaft ist das echte Seeland zwischen Murten-, Neuenburger- und Bielersee mit den Alpen im Süden: Luftbild SWISSIMAGE © swisstopo, Höhen AWS Terrain Tiles. Flughafen, Teich und Deponie sind erfunden.
 
+## Diamond DA42: zweimotoriges Schulflugzeug
+
+`da42/` (Seitentitel «Diamond DA42», auf Englisch) ist ein interaktives 3D-Modell der Diamond DA42 NG mit zwei Dieselmotoren Austro E4 für die Fächer 021 (Systeme), 081 (Principles of Flight) und 034 (Performance). Alle Systeme lassen sich ein- und ausblenden und bedienen, und das Flugzeug rollt, startet, reist und fliegt mit einem Motor weiter.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/da42](https://djsunji.github.io/3dshizzl/da42/)
+
+- 21 Lektionen (Lessons) zu Zelle, Dieselmotor mit Turbolader und ECU, Verstellpropeller und Segelstellung, Fahrwerk, Steuerung, Kraftstoff mit Crossfeed, Elektrik und Enteisung, dazu Flug mit einem Motor: asymmetrischer Schub, kritischer Motor, VMCA, blaue Linie, Steigleistung und Motorausfall beim Start
+- 74 Bauteile (Parts) mit Erklärung: antippen, ausblenden, durchsichtig schalten, heranfahren, nur das eigene System zeigen. Beim Heranfahren sucht die Kamera eine freie Sicht auf das Teil. Zwölf Schnellansichten
+- Run: Motoren einzeln anlassen, ECU-Test, Start mit und ohne Motorausfall, Reiseflug, Flug mit einem Motor. Leistungshebel, Fahrwerk mit Notausfahren, Klappen, Tankwahl, Generatoren und Enteisung sind bedienbar
+- Pfeile für Schub, Widerstand, Giermoment und Seitenruder, Punkte für den Fluss in Leitungen, Diagramme mit der eigenen Geschwindigkeit
+- Flugplatz und Landschaft mit Volumenwolken, hell oder dunkel nach Einstellung des Geräts, eigenes Layout fürs Handy
+
+### Bauen
+
+Die Quellen liegen in `da42/src/`: `page.html` (Seite, Layout und Stil) und `js/` mit dem Code in Teilen (Rechenkern, Grundlagen, Volumenwolken, Platz, Zelle, Antrieb, Systeme, Bauteiltexte, Lektionen, Motorlauf, Pfeile, Bedienung, Start).
+
+```sh
+node da42/src/build.js
+node da42/src/pruefen.js
+```
+
+`build.js` fügt alles zu `da42/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` mit Zugängen für Tests; diese Datei gehört nicht ins Repository. `pruefen.js` prüft den Rechenkern ohne Browser.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Diamond Aircraft, Austro Engine oder MT-Propeller und nicht für operative Zwecke. Hauptabmessungen, Grenzen, Geschwindigkeiten, Blattwinkel und Tankinhalte folgen dem veröffentlichten Flughandbuch der DA42 NG und dem EASA-Kennblatt A.005. Die Umrisse zwischen den veröffentlichten Massen sind an einem frei verfügbaren 3D-Modell (FlightGear) ausgemessen; Netz, Texturen und Code sind eigene Arbeit. Lage und Form der inneren Bauteile, Leitungen und Geräte sind angenähert; Steigleistung, VMCA und Vereisung sind vereinfacht gerechnet. Es gilt immer das Flughandbuch des einzelnen Flugzeugs.
+
 ## Piper Seneca V: zweimotoriges Kolbenflugzeug
 
 `piper-seneca/` (auf Englisch) zeigt die Piper PA-34-220T Seneca V von aussen bis zum Kolben und lässt sie mit zwei und mit einem Motor fliegen (021 Flugzeugkunde, 022 Instrumente, 032 Flugleistung, 081 Aerodynamik; Dejan, 22.12.2026). Reiter Lessons · Parts · Run · View · Info.
@@ -2389,6 +2416,34 @@ node f-22/src/pruefen.js
 Lernmodell, nicht für den Flugbetrieb. Nur öffentliche Quellen: Masse, Massen und Leistungen nach dem Datenblatt der US Air Force, Pfeilung, Neutralpunkt und Schwerpunkt nach den [Unterlagen von W. H. Mason (Virginia Tech)](https://archive.aoe.vt.edu/mason/Mason_f/F22Spr11.pdf), Werkstoffe nach [FlightGlobal](https://www.flightglobal.com/building-the-f-22/11042.article), Hydraulik und Elektrik nach globalsecurity.org, Sauerstoffprobleme 2011 nach der [Anhörung im US-Kongress](https://www.govinfo.gov/content/pkg/CHRG-112hhrg76215/html/CHRG-112hhrg76215.htm).
 
 Angenähert oder als Lehrwerte gewählt sind Auftriebs- und Widerstandskurven, Klappenplan, die Grenze von 28° ohne Schubvektor, Aufteilung der Tanks, Kabinendruck, Ablenkung am Einlauf (10°), alle Echoflächen, Radstand und Spur, Neigung der Seitenflossen (28°), das Innere der Triebwerke, Leitungen, Geräteplätze und die Anzeigen im Cockpit. Die Kennung AF 09 000 ist ein Platzhalter.
+
+## Piper Arrow: Einziehfahrwerk und Verstellpropeller
+
+`piper-arrow/` (auf Englisch) zeigt die Piper Arrow PA-28R-201 von aussen bis zum Kolben (021 Flugzeugkunde, 022 Instrumente, 081 Aerodynamik; Dejan, 22.12.2026). Neu gegenüber der Cessna 172 sind das hydraulische Einziehfahrwerk und der Propeller mit konstanter Drehzahl. Reiter Lessons · Parts · Run · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/piper-arrow](https://djsunji.github.io/3dshizzl/piper-arrow/)
+
+- 29 Lektionen: Überblick, Verstellpropeller (Blattwinkel, Nabe, Regler, Ladedruck und Drehzahl, Propellercheck), Fahrwerk (Aufbau, Hydraulik, Wählhebel und Lampen, Notausfahren), Motor, Systeme, Start und Landung. Je mit Knöpfen, «Exam tip» und Frage
+- Regler zum Hineinschauen: Fliehgewichte, Feder und Steuerschieber bewegen sich, das Öl fliesst zur Nabe oder zurück, die Blätter drehen sich mit
+- Fahrwerk mit elektrischer Hydraulikpumpe, Druckschalter, Verriegelungen, drei grünen Lampen, Warnlampe und Horn, Sperre am Boden, Notablass und automatischem Ausfahren
+- Motor IO-360 mit Einspritzung: anlassen, Magnet- und Propellercheck, aufschneiden, auseinanderziehen, in Zeitlupe oder von Hand drehen
+- Start und Landung auf der Piste, dazu Störungen: Öldruck, Hydraulik und Motorpumpe
+- 129 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen. «Zoom to it» macht die Haut durchsichtig, wenn das Teil darunter liegt
+
+### Bauen
+
+Die Quellen liegen in `piper-arrow/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-zelle.js`; `12-fahrwerk.js`; `15-propeller.js`; `20-motor.js` und `25-motor-innen.js` nach der Cessna 172; `27-regler.js`; `30-systeme.js`; `35-hydraulik.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `60-bedienung.js`; `70-start.js`).
+
+```sh
+node piper-arrow/src/build.js
+node piper-arrow/src/pruefen.js
+```
+
+`build.js` fügt alles zu `piper-arrow/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen (nicht einchecken).
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Grenzen und Systemwerte folgen dem Musterkennblatt 2A13 der FAA, dem Wartungshandbuch 761-639 und dem Flughandbuch. Angenähert sind die Konturen zwischen den bekannten Massen, das Innere von Nabe und Regler, Leitungen, Einbauorte kleiner Teile und die Fahrten, bei denen das automatische Ausfahren anspricht. Leistung und Flug sind vereinfacht. Es gilt das Flughandbuch des einzelnen Flugzeugs.
 
 ## Globale Zirkulation und Klimazonen
 
