@@ -161,8 +161,8 @@ const APU = {};
 /* ====================== LICHT UND SENSOREN ====================== */
 c = comp({
   id: 'licht', name: 'Exterior lighting', short: 'Lights', cat: 'Avionics and lights', ata: '33', color: 0xffe066, anchor: [50.6, 2.6, 36],
-  text: 'Navigation lights (red left, green right, white aft) sit at the wingtips ahead of the winglets. In addition white strobes flash, and red beacons on the top and bottom of the fuselage show that engines are running or about to start. Landing and taxi lights sit in the wing root and on the nose gear.',
-  facts: [['Navigation lights', 'red left, green right, white aft'], ['Beacons', 'top and bottom, red'], ['Strobes', 'Wing tips and tail, white'], ['Lights', 'Wing root, nose gear']],
+  text: 'Navigation lights (red left, green right, white aft) sit at the outer end of the fixed wing, just inboard of the folding tips. In addition white strobes flash, and red beacons on the top and bottom of the fuselage show that engines are running or about to start. Landing and taxi lights sit in the wing root and on the nose gear.',
+  facts: [['Navigation lights', 'red left, green right, white aft'], ['Beacons', 'top and bottom, red'], ['Strobes', 'Wings and tail, white'], ['Lights', 'Wing root, nose gear']],
   parts: ['Navigation lights', 'Strobes', 'Beacons', 'Landing lights']
 });
 const LIGHTS = [];
@@ -176,8 +176,8 @@ const GLOW = (function () { const cv = document.createElement('canvas'); cv.widt
     LIGHTS.push({ m, sp, kind });
   };
   SIDES.forEach(side => {
-    /* Positionslicht vorn an der Winglet-Wurzel, Strobe an ihrer Hinterkante */
-    lamp(sideV(fv(WGL, 0.30, 0, 0), side).add(V(-0.05, 0, 0)), side > 0 ? 0xff2a2a : 0x2aff5a, 'nav'); lamp(sideV(fv(WGL, 0.30, 1, 0), side).add(V(0.05, 0, 0)), 0xffffff, 'strobe');
+    /* Positionslicht vorn am Ende des festen Flügels (vor dem Klappgelenk), Strobe an der Hinterkante */
+    lamp(sideV(fv(W, FOLD - 0.30, 0, 0), side).add(V(-0.05, 0, 0)), side > 0 ? 0xff2a2a : 0x2aff5a, 'nav'); lamp(sideV(fv(W, FOLD - 0.30, 1, 0), side).add(V(0.05, 0, 0)), 0xffffff, 'strobe');
     lamp(sideV(fv(W, SB + 0.75, 0.012, 0), side).add(V(-0.03, 0, 0)), 0xfff3d0, 'land');
   });
   lamp(V(LEN + 0.07, 1.25, 0), 0xffffff, 'strobe'); lamp(V(40, 3.14, 0), 0xff2020, 'beacon'); lamp(V(36, -3.43, 0), 0xff2020, 'beacon');

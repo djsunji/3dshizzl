@@ -3,11 +3,11 @@
 const TOUR = [
   { name: 'The longest airliner', tag: 'Dimensions', view: 'side', preset: 'aussen', cmp: true, set: { phase: 'park' },
     kurz: 'At 76.73 m long, the 777-9 replaces the 747-8 as the longest airliner. The orange outline shows an A321neo at the same stop position for comparison.',
-    html: '<p>The 777X is the third generation of the 777: a stretched 777-300ER fuselage with a new wing, new engines and a 787-style cabin. Boeing is developing two versions, the 777-9 for passengers and the 777-8F as a freighter.</p><dl class="facts"><div><dt>Length</dt><dd>76.73 m</dd></div><div><dt>Wingspan</dt><dd>' + WGL_SPAN.toFixed(1).replace('.', ',') + ' m with winglets</dd></div><div><dt>Height</dt><dd>19.53 m</dd></div><div><dt>Maximum take-off mass</dt><dd>351.5 t</dd></div><div><dt>Maximum landing mass</dt><dd>266.3 t</dd></div><div><dt>Fuel</dt><dd>197,356 L</dd></div><div><dt>Range</dt><dd>approx. 13,500 km</dd></div><div><dt>Seats</dt><dd>426 typical in 2 classes</dd></div></dl><p class="fine">As of December 2026: certification is under way; Boeing expects the first delivery in 2027.</p>' },
-  { name: 'Winglets', tag: '57', view: 'winglet', preset: 'aussen', set: { phase: 'park' },
-    kurz: 'Fixed winglets bend upwards at the wingtips. They weaken the tip vortex and so lower induced drag.',
-    html: '<p>At the wingtip, air flows from the lower surface (overpressure) around the tip to the upper surface (underpressure). This creates the tip vortex; it tilts the oncoming flow downwards and costs induced drag.</p><ol class="steps"><li>The winglet holds back the flow at the tip and makes the vortex smaller.</li><li>The gain is greatest at a high lift coefficient, that is in the climb and when the aircraft is heavy.</li><li>A winglet works much like more span, but needs less space at the gate.</li></ol><p class="fine">The production 777-9 solves this differently: it has folding, raked tips (71.75 m in flight, 64.85 m on the ground). This model shows fixed winglets.</p>' },
-  { name: 'The CFRP wing', tag: '57', view: 'top', preset: 'struktur', set: { phase: 'park' },
+    html: '<p>The 777X is the third generation of the 777: a stretched 777-300ER fuselage with a new wing, new engines and a 787-style cabin. Boeing is developing two versions, the 777-9 for passengers and the 777-8F as a freighter.</p><dl class="facts"><div><dt>Length</dt><dd>76.73 m</dd></div><div><dt>Wingspan</dt><dd>71.75 m (64.85 m folded)</dd></div><div><dt>Height</dt><dd>19.53 m</dd></div><div><dt>Maximum take-off mass</dt><dd>351.5 t</dd></div><div><dt>Maximum landing mass</dt><dd>266.3 t</dd></div><div><dt>Fuel</dt><dd>197,356 L</dd></div><div><dt>Range</dt><dd>approx. 13,500 km</dd></div><div><dt>Seats</dt><dd>426 typical in 2 classes</dd></div></dl><p class="fine">As of December 2026: certification is under way; Boeing expects the first delivery in 2027.</p>' },
+  { name: 'Folding wingtips', tag: '57', view: 'tip', preset: 'aussen', set: { phase: 'park' }, act: 'fold',
+    kurz: 'The outer 3.45 m of each wing fold up on the ground. In flight the 777-9 has the span of a code F aircraft, at the gate that of a 777-300ER.',
+    html: '<p>A long, slender wing has little induced drag, but 71.75 m of span would not fit the gates and taxiways built for the 777 (ICAO code E: span below 65 m). Boeing therefore hinges the raked tips: folded, the span is 64.85 m.</p><ol class="steps"><li>Parked and taxiing, the tips stand up. Tap the button to move them.</li><li>Before take-off the crew extends them; pins lock the hinge. If the tips are not extended and locked, the take-off configuration warning sounds.</li><li>In flight they cannot fold: the mechanism is locked and without power.</li><li>After landing the tips fold again once the aircraft has slowed down.</li></ol><ul class="exam"><li>More span at the same wing area ⇒ higher aspect ratio ⇒ lower induced drag, most of all in the climb and at high mass.</li><li>The tips are raked (swept back more strongly) instead of carrying winglets, as on the 787 and 777-300ER.</li><li>There is no fuel, no slat and no control surface in the folding part, so nothing but the hinge, actuator and locks crosses the fold.</li></ol>' },
+  { name: 'The CFRP wing', tag: '57', view: 'top', preset: 'struktur', set: { phase: 'park', foldCmd: 0 },
     kurz: 'The wing is built of carbon-fibre-reinforced plastic, longer and thinner than on the 777 and with a higher aspect ratio.',
     html: '<p>CFRP allows a more slender shape with the same strength; spars and skins are cured in autoclaves in a purpose-built hall in Everett. The leading edge is swept about 33°, the trailing edge almost straight inboard (Yehudi) so that the landing gear has room and the inboard flaps are large.</p><ul class="exam"><li>Higher aspect ratio ⇒ lower induced drag ⇒ less fuel burn in climb and cruise.</li><li>Thinner aerofoil ⇒ higher critical Mach number possible, but less tank volume per metre.</li><li>A long wing twists more: that is why the most important aileron (flaperon) is inboard.</li></ul>' },
   { name: 'GE9X: the largest engine', tag: '72', view: 'eng', preset: 'triebwerk', set: { phase: 'park', eng: [true, true], thr: 0.05, doorCmd: 0, apu: true },
@@ -44,13 +44,43 @@ function setMode(m) {
   document.querySelectorAll('#tabs button').forEach((b, i) => { b.textContent = MODE_TABS[m][i]; });
   if (m === 'model') { S.lblOnly = null; select(null); setCompare(false); runPreset(PRESETS[0]); }
   if (m === 'sys') { select(null); showStop(S.stop || TOUR[0]); }
-  setTab('teile'); lastLive = ''; syncLive(true); dirty = true;
+  setTab('teile'); lastLive = ''; syncLive(true); dirty = true; nextBar();
 }
 $('modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); });
 document.querySelectorAll('#tabs button').forEach((b, i) => { b.textContent = MODE_TABS.model[i]; });
 const STOP_ACTS = {
-  gear: () => '<button type="button" class="btn prim" data-a="gear">' + (A.gearCmd ? 'Retract gear' : 'Extend gear') + '</button>'
+  gear: () => '<button type="button" class="btn prim" data-a="gear">' + (A.gearCmd ? 'Retract gear' : 'Extend gear') + '</button>',
+  fold: () => '<button type="button" class="btn prim" data-a="fold">' + (A.foldCmd ? 'Extend wingtips' : 'Fold wingtips') + '</button>'
 };
+/* Weiter-Leiste (Dejans Regel: «Weiter» ist immer sichtbar und bedienbar): steht während des Rundgangs fest unten im Menü, am Handy über
+   der Reiterleiste. Im Reiter Tour blättert sie die Stationen; in Controls und Info führt sie zur offenen Station zurück. Wie crj900/. */
+const NX = document.createElement('div'); NX.className = 'rl-away b777-next'; NX.hidden = true;
+(document.querySelector('.ar-side') || document.body).appendChild(NX);
+const arTab = () => { const at = document.querySelector('.ar-tab[aria-selected=true]'); return at ? at.dataset.tab : ''; };
+function nextBar() {
+  const tab = arTab(), i = TOUR.indexOf(S.stop), on = S.mode === 'sys' && i >= 0;
+  /* Controls aus dem Rundgang: Bedienfeld einblenden (sonst bliebe der Reiter leer); zurück im Reiter Tour wieder die Erklärung */
+  if (on && tab === 'controls' && document.body.dataset.rp !== 'ctl') document.body.dataset.rp = 'ctl';
+  if (on && tab === 'systems' && document.body.dataset.rp === 'ctl') document.body.dataset.rp = '';
+  NX.hidden = !on; document.body.classList.toggle('rl-away-on', on); if (!on) return;
+  const here = tab === 'systems', p = TOUR[i - 1], n = TOUR[i + 1];
+  const l = here ? (p ? [i - 1, '‹ Station ' + i, p.name] : null) : [i, '‹ Back to station ' + (i + 1), TOUR[i].name];
+  NX.innerHTML = (l ? '<button type="button" class="rl-aw-l" data-g="' + l[0] + '"><small>' + l[1] + '</small><b>' + esc(l[2]) + '</b></button>' : '<span class="rl-aw-l"><small>Station 1 of ' + TOUR.length + '</small><b>' + esc(TOUR[i].name) + '</b></span>') +
+    '<button type="button" class="rl-btn p" data-g="' + (n ? i + 1 : 0) + '" title="' + esc((n || TOUR[0]).name) + '">' + (n ? 'Next ›' : 'Start again') + '</button>';
+}
+NX.addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const k = +b.dataset.g, back = k === TOUR.indexOf(S.stop);
+  if (arTab() !== 'systems' && window.Rahmen) window.Rahmen.show('systems');
+  if (document.body.dataset.rp === 'ctl') document.body.dataset.rp = '';
+  if (!back) showStop(TOUR[k]);
+  nextBar();
+  /* Anfang der Erklärung zeigen; am Handy unter das stehende Bild rollen */
+  const pn = document.querySelector('[data-panel=systems]');
+  if (PHONE.matches) window.scrollBy({ top: docEl.getBoundingClientRect().top - stage.getBoundingClientRect().bottom - 8, behavior: REDUCED ? 'auto' : 'smooth' });
+  else if (pn) pn.scrollTop = Math.max(0, docEl.getBoundingClientRect().top - pn.getBoundingClientRect().top + pn.scrollTop - 12);
+});
+document.querySelectorAll('.ar-tab').forEach(b => new MutationObserver(nextBar).observe(b, { attributes: true, attributeFilter: ['aria-selected'] }));
 function showStop(d) {
   S.stop = d;
   const p = PRESETS.filter(q => q.id === d.preset)[0];
@@ -67,14 +97,15 @@ function renderStop() {
   const d = S.stop, i = TOUR.indexOf(d);
   docEl.innerHTML = '<div class="dh"><div><p class="ata" style="--c:#ffb224"><i></i>Station ' + (i + 1) + ' of ' + TOUR.length + ' · ' + esc(d.tag) + '</p><h2>' + esc(d.name) + '</h2></div></div>' +
     '<p class="kurz">' + esc(d.kurz) + '</p>' + (d.act ? '<div class="demo">' + STOP_ACTS[d.act]() + '</div>' : '') + d.html +
-    '<div class="demo"><button type="button" class="btn" data-a="prev"' + (i ? '' : ' disabled') + '>‹ Back</button><button type="button" class="btn prim" data-a="next"' + (i < TOUR.length - 1 ? '' : ' disabled') + '>Next ›</button></div>' +
+    /* Zurück und Weiter stehen in der festen Leiste unten (nextBar), nicht mehr am Ende des Textes */
     '<button type="button" class="btn" data-a="ctl" style="width:100%">Open controls</button>';
-  docEl.scrollTop = 0;
+  docEl.scrollTop = 0; nextBar();
 }
 docEl.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, i = TOUR.indexOf(S.stop);
   if (a === 'next' && i < TOUR.length - 1) showStop(TOUR[i + 1]);
   if (a === 'prev' && i > 0) showStop(TOUR[i - 1]);
+  if (a === 'fold') { A.air = false; A.foldCmd = A.foldCmd ? 0 : 1; anyCmd(); renderStop(); }
   if (a === 'gear') { A.gearCmd = A.gearCmd ? 0 : 1; if (!A.gearCmd) A.air = true; anyCmd(); renderStop(); }
   if (a === 'ctl') { document.body.dataset.rp = 'ctl'; if (PHONE.matches) setTab('bed'); }
 });

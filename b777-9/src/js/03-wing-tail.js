@@ -38,8 +38,9 @@ function foilGeo(D, ss, f0, f1, o) {
 /* ---------- Flügel der 777-9 (Station s = Abstand von der Rumpfmitte, linke Seite) ----------
    Grundriss aus der Boeing-Draufsicht 1:500 abgegriffen: Spannweite 71,75 m (gefaltet 64,85 m), Vorderkante 32,7° gepfeilt mit Übergangsbogen
    an der Wurzel (x 26,24 m), Hinterkante innen fast gerade bis zum Knick bei s = 12,4 m, Spitze nach hinten ausgezogen (raked) bis x 51,4 m.
-   Höhe über der Spannweite aus der Vorderansicht (Flügel am Boden, durchhängend). Ab s = 32,43 sitzt im Modell ein festes Winglet. */
-const SB = 3.10, KINK = 12.4, RAKE = 32.1, FOLD = 32.43, TIP = 35.875;
+   Höhe über der Spannweite aus der Vorderansicht (Flügel am Boden, durchhängend). Bei s = 32,43 liegt das Gelenk der klappbaren Spitze:
+   am Boden steht sie hoch (Spannweite 64,85 m, ICAO-Code E), vor dem Start klappt sie herunter und verriegelt (71,75 m, Code F). */
+const SB = 3.10, KINK = 12.4, RAKE = 32.1, FOLD = 32.43, TIP = 35.875, FOLD_ANG = 86 * D2R;
 const W_LET = pchip([[32.1, 45.946], [33.3, 46.80], [34.5, 48.24], [35.2, 49.27], [35.7, 50.37], [35.875, 51.02]]);
 const W_TET = pchip([[32.1, 48.787], [33.3, 49.33], [34.5, 50.08], [35.2, 50.72], [35.7, 51.28], [35.875, 51.40]]);
 const W_Y = pchip([[0, -1.66], [3.1, -1.50], [6, -1.07], [8, -0.74], [10.6, -0.30], [13, 0.11], [16, 0.52], [20, 1.02], [24, 1.45], [28, 1.88], [30, 2.10], [32.4, 2.34], [34, 2.40], [35.9, 2.42]]);
@@ -108,7 +109,7 @@ const vtUV = (s, f, side) => { const x = VT.le(s) + f * VT.ch(s), y = VT.base + 
 c = comp({
   id: 'fluegel', name: 'CFRP wing', short: 'Wing', cat: 'Structure', ata: '57', color: 0xc3c8cd, cast: true, recv: true, anchor: [40, 1.0, 20],
   text: 'The 777X wing is the largest Boeing has ever built, and the first Boeing wing of this size made of carbon-fibre-reinforced plastic (CFRP). Spars and skins are baked in autoclaves in Everett. Compared with the 777 it is about 7 m longer, thinner and more slender: the higher aspect ratio lowers induced drag. So that the 777-9 still fits every 777 gate, the tips fold up on the ground.',
-  facts: [['Wingspan', 'approx. 68.2 m with winglets (production 71.75 m)'], ['Wing area', 'approx. 517 m²'], ['Sweep', 'Leading edge approx. 33°'], ['Aspect ratio', 'approx. 10 (777-300ER: 9)'], ['Material', 'CFRP spars and skins']],
+  facts: [['Wingspan', '71.75 m in flight, 64.85 m with the tips folded'], ['Wing area', 'approx. 517 m²'], ['Sweep', 'Leading edge approx. 33°'], ['Aspect ratio', 'approx. 10 (777-300ER: 9)'], ['Material', 'CFRP spars and skins']],
   parts: ['Wing box', 'Fixed leading edge', 'Trailing edge', 'Flap track fairings', 'Folding hinge']
 });
 /* Verkleidung einer Klappenschiene: vorderer Teil fest am Flügel, hinterer Teil fährt mit der Klappe */
@@ -122,7 +123,8 @@ function canoe(s, part) {
   });
   return loft(secs, 2.3, 14);
 }
-const CANOE_S = [7.4, 16.6, 20.2, 23.8];
+/* Fünf Verkleidungen je Seite, an einem Foto der N779XW von unten gezählt: eine an der Innenklappe, vier an der Aussenklappe */
+const CANOE_S = [7.4, 15.5, 18.65, 21.8, 24.95];
 (function () {
   const L = [], WB = uniq([1.0, SB, 3.5, 3.9, 4.3].concat(...SLAT_S, FLAP_S[0], FLAP_S[1], FLPR_S, AIL_S, [KINK, FOLD]));
   for (let i = 0; i < WB.length - 1; i++) {
@@ -134,35 +136,29 @@ const CANOE_S = [7.4, 16.6, 20.2, 23.8];
   c.add(both(merge(CANOE_S.map(s => canoe(s, 0)))), c.m(0xb3b9bf, paint({ rough: 0.46 })), null, 'Flap track fairing, fixed part');
 })();
 
-/* Festes Winglet ab der Station FOLD (Wunsch des Nutzers; die Serien-777-9 hat stattdessen klappbare Spitzen).
-   Das Profil läuft auf einem Bogen bis 75° nach oben und dann gerade weiter; s = Bogenlänge ab der Wurzel.
-   pt legt die Profildicke entlang der örtlichen Flächennormalen, so schliesst die Wurzel bündig an den Flügel an. */
-const WGL = (function () {
-  const SA = 1.40, LV = 2.75, S = SA + LV, TH = 75 * PI / 180, th0 = Math.atan(0.05), N = 400;
-  const th = s => th0 + (TH - th0) * sstep(0, SA, s), sw = s => lerp(Math.atan(0.71), 47 * PI / 180, sstep(0, SA + 0.4, s));
-  const Z = [FOLD], Y = [W.yr(FOLD)], X = [W.le(FOLD)], ds = S / N;
-  for (let i = 1; i <= N; i++) { const sm = (i - 0.5) * ds, t = th(sm); Z.push(Z[i - 1] + Math.cos(t) * ds); Y.push(Y[i - 1] + Math.sin(t) * ds); X.push(X[i - 1] + Math.tan(sw(sm)) * ds); }
-  const at = (A, s) => { const k = clamp(s / ds, 0, N - 1e-9), i = Math.floor(k); return lerp(A[i], A[i + 1], k - i); };
-  const c0 = W.ch(FOLD), CH = pchip([[0, c0], [0.5, c0 * 0.9], [SA, 1.45], [S, 0.68]]);
-  return {
-    S, SA, top: () => [at(X, S), at(Y, S), at(Z, S)],
-    le: s => at(X, s), ch: s => CH(clamp(s, 0, S)), tc: s => lerp(W.tc(FOLD), 0.08, sstep(0, SA, s)), tw: () => W.tw(FOLD), cam: W.cam,
-    pt: (x, h, s) => { const t = th(s); return [x, at(Y, s) + h * Math.cos(t), at(Z, s) - h * Math.sin(t)]; }
-  };
-})();
-const WGL_SPAN = 2 * WGL.top()[2];
-
+/* Klappbare Flügelspitze (Folding Wingtip) ab der Station FOLD: 3,45 m lang, stark gepfeilt (raked), ohne Ruder, Vorflügel und Tank.
+   Das Gelenk liegt in Flugrichtung an der Flügeloberseite; am Boden schwenkt die Spitze um FOLD_ANG nach oben.
+   Gebaut wird sie ausgeklappt (Flugstellung); ANIM.fold hält die beiden Gelenke: setPivot(p, -FOLD_ANG * k * p.side), k = 1 hochgeklappt. */
 c = comp({
-  id: 'winglet', name: 'Winglets', short: 'Winglet', cat: 'Structure', ata: '57', color: 0x6ad1ff, cast: true, recv: true, anchor: [48.2, 4.4, 33.5],
-  text: 'The winglets bend the wingtip upwards in a wide curve. They weaken the tip vortex, in which air flows around the tip from the lower surface (overpressure) to the upper surface (underpressure). This lowers induced drag and so fuel burn, especially in the climb and on long sectors, without greatly increasing the span. Note: the production 777-9 has folding, raked wingtips instead of winglets (71.75 m span, 64.85 m on the ground); this model shows fixed winglets.',
-  facts: [['Design', 'Blended Winglet, fest'], ['Height', 'approx. 3.5 m above the wingtip'], ['Wingspan with winglets', 'approx. ' + WGL_SPAN.toFixed(1).replace('.', ',') + ' m'], ['Effect', 'weaker tip vortex, less induced drag'], ['Production 777-9', 'folding tips, 71.75 m / 64.85 m']],
-  parts: ['Winglet left', 'Winglet right']
+  id: 'fluegelspitze', name: 'Folding wingtips', short: 'Wingtip', cat: 'Structure', ata: '57', color: 0x6ad1ff, cast: true, recv: true, anchor: [48.6, 3.0, 33.8],
+  text: 'The 777-9 is the first airliner with folding wingtips. In flight the long, raked tips give a span of 71.75 m: the high aspect ratio lowers induced drag. On the ground the outer 3.45 m of each wing swing upwards, so the span shrinks to 64.85 m and the aircraft fits the same gates and taxiways as a 777-300ER (ICAO code E instead of F). The tips carry no fuel, no slats and no control surfaces; a hinge at the upper skin, an actuator and locking pins hold them. They are extended and locked before take-off; if they are not, the take-off configuration warning sounds. After landing they fold again once the aircraft has slowed down.',
+  facts: [['Span, tips extended', '71.75 m (ICAO code F)'], ['Span, tips folded', '64.85 m (ICAO code E)'], ['Length of each tip', 'approx. 3.45 m'], ['Fold time', 'about 20 s'], ['In the tip', 'no fuel, no slats, no control surfaces'], ['Protection', 'locked in flight; take-off warning if not extended']],
+  parts: ['Folding tip left', 'Folding tip right', 'Hinge and latch lugs']
 });
 (function () {
-  const ss = uniq(stepsBy(0, WGL.SA, 0.07).concat(stepsBy(WGL.SA, WGL.S, 0.25)));
-  const g = foilGeo(WGL, ss, 0, 1, { nF: 16 }), m = c.m(NIGHT, paint({ rough: 0.42, ccr: 0.12 }));   // Lackierung «Horizont»: Winglets nachtblau
-  SIDES.forEach(side => c.add(sideGeo(side > 0 ? g : g.clone(), side), m, null, side > 0 ? 'Winglet left' : 'Winglet right'));
+  const ss = uniq(stepsBy(FOLD + 0.012, 35.0, 0.22).concat(stepsBy(35.0, TIP - 0.012, 0.07)));
+  const g = foilGeo(W, ss, 0, 1, { nF: 16, uv: wingUV });
+  /* Verriegelungsaugen an der Wurzelrippe der Spitze: nur hochgeklappt zu sehen, ausgeklappt stecken sie im Flügel */
+  const lug = merge([0.22, 0.36, 0.5, 0.64].map(f => { const p = foilPt(W, FOLD, f, -1), h = W.ch(FOLD) * W.tc(FOLD) * 0.5; return merge([box(0.16, h, 0.10, p[0], p[1] + h * 0.62, FOLD - 0.045), cyl(0.045, 0.045, 0.05, 'x', p[0], p[1] + h * 0.55, FOLD - 0.085, 10)]); }));
+  const m = c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), mL = c.m(0xc9ced3, { metal: 0.7, rough: 0.4 });
+  ANIM.fold = [];
+  SIDES.forEach(side => {
+    const p = pivot(c.g, sideV(fv(W, FOLD, 0.16, 1), side), sideV(fv(W, FOLD, 0.74, 1), side), side);
+    c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Folding tip left' : 'Folding tip right'); c.add(sideGeo(lug, side), mL, p.inner, 'Hinge and latch lugs');
+    ANIM.fold.push(p);
+  });
 })();
+const poseFold = k => ANIM.fold.forEach(p => setPivot(p, -FOLD_ANG * sstep(0, 1, k) * p.side));   // 0 = Flugstellung, 1 = hochgeklappt
 
 c = comp({
   id: 'fluegelstruktur', name: 'Wing structure', cat: 'Structure', ata: '57-10', color: 0x8fa3b5, vis: false, anchor: [37, 0.0, 14],
@@ -232,7 +228,7 @@ c = comp({
 c = comp({
   id: 'querruder', name: 'Aileron', cat: 'Flight controls', ata: '27-10', color: 0x9ccf6a, cast: true, recv: true, anchor: [47.6, 2.1, 28.8],
   text: 'The outboard ailerons support roll only at low speed. In cruise the flight controls lock them in neutral, because far out on the long, flexible wing they would twist it and reverse their effect (aileron reversal). With the flaps extended they droop slightly.',
-  facts: [['Position', 'outboard, ahead of the winglet'], ['Operation', 'active only at low speed'], ['Reason', 'avoid aileron reversal on the flexible wing'], ['Control', 'Fly-by-wire (BAE flight control computers)']],
+  facts: [['Position', 'outboard, inboard of the folding tip'], ['Operation', 'active only at low speed'], ['Reason', 'avoid aileron reversal on the flexible wing'], ['Control', 'Fly-by-wire (BAE flight control computers)']],
   parts: ['Left aileron', 'Right aileron', 'Actuators']
 });
 (function () {

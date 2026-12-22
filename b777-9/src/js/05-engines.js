@@ -49,8 +49,9 @@ c = comp({
   ENG.forEach(E => {
     const side = E.side;
     [false, true].forEach(far => c.add(eTr(logoGeo(far), side), mLogo, null, 'Logo ATPLReady', { cast: false }));
-    /* Wirbelbleche (Chines) beidseits oben an der Fanhaube: halten bei grossem Anstellwinkel die Strömung über dem Flügel an */
-    [0.62, PI - 0.62].forEach(a => { const g = gridGeo([0, 0.5, 1], [0, 1], (u, v) => { const x = lerp(1.9, 3.6, u), r = NAC_R(x) - 0.012 + v * 0.32 * Math.sin(PI * Math.pow(u, 0.6)); return [x, r * Math.sin(a), r * Math.cos(a)]; }); c.add(eTr(g, side), mCh, null, 'Vortex strake (chine)'); });
+    /* Wirbelblech (Chine) oben an der Fanhaube, nur auf der Rumpfseite (auf Fotos der N779XW ist die Aussenseite glatt):
+       hält bei grossem Anstellwinkel die Strömung über dem Flügel an */
+    [side > 0 ? PI - 0.62 : 0.62].forEach(a => { const g = gridGeo([0, 0.5, 1], [0, 1], (u, v) => { const x = lerp(1.9, 3.6, u), r = NAC_R(x) - 0.012 + v * 0.32 * Math.sin(PI * Math.pow(u, 0.6)); return [x, r * Math.sin(a), r * Math.cos(a)]; }); c.add(eTr(g, side), mCh, null, 'Vortex strake (chine)'); });
   });
 })();
 
@@ -90,3 +91,37 @@ ENG_KIT.forEach(E => {
       (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.userData && m.userData.u) m.userData.u.uHatch.value = 0; }); } });
   });
 });
+
+/* ====================== FLÜGELBIEGUNG IM FLUG ======================
+   Der lange CFK-Flügel hängt am Boden durch (so ist er gebaut, nach der Boeing-Vorderansicht) und biegt sich im Flug unter dem Auftrieb
+   nach oben. Die Biegung rechnet der Vertex-Shader aller Werkstoffe im Bezugssystem des Flugzeugs (root): y += FLEX.u.value * flexAt(x, z).
+   So folgen Flügel, Klappen, Spitzen, Gondeln und alles im Flügel gemeinsam, ohne dass eine Geometrie neu gebaut wird.
+   FLEX.u.value: 0 = Boden (Vorgabe, Bild unverändert), 1 = Reiseflug mit 1 g; Durchbiegung an der Spitze FLEX.tip (geschätzt, rund 3 m).
+   Andere Seiten stellen sie über ANIM.flex.value. flexPatch() nach dem Bau weiterer Teile noch einmal aufrufen. */
+const FLEX = { u: { value: 0 }, mat: { value: new T.Matrix4() }, inv: { value: new T.Matrix4() }, tip: 2.9, s0: 4.0, frame: -1 };
+const flexAt = (x, z) => { const k = clamp((Math.abs(z) - FLEX.s0) / (TIP - FLEX.s0), 0, 1); return FLEX.tip * k * k * (1 - sstep(56, 61, x)); };
+ANIM.flex = FLEX.u;
+function flexPatch() {
+  const sync = function (renderer) {
+    if (FLEX.u.value > 0 && renderer && FLEX.frame !== renderer.info.render.frame) { FLEX.frame = renderer.info.render.frame; FLEX.mat.value.copy(root.matrixWorld); FLEX.inv.value.copy(root.matrixWorld).invert(); }
+  };
+  root.traverse(o => {
+    if (!o.isMesh || o.userData.flex) return; o.userData.flex = true;
+    const before = o.onBeforeRender; o.onBeforeRender = function (renderer) { sync(renderer); return before.apply(this, arguments); };
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+      if (!m || m.userData.flex) return; m.userData.flex = true;
+      const prev = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
+      m.onBeforeCompile = function (sh, r) {
+        if (prev) prev.call(this, sh, r);
+        if (sh.vertexShader.indexOf('#include <project_vertex>') < 0) return;
+        sh.uniforms.uFx = FLEX.u; sh.uniforms.uFxMat = FLEX.mat; sh.uniforms.uFxInv = FLEX.inv;
+        sh.vertexShader = 'uniform float uFx;\nuniform mat4 uFxMat;\nuniform mat4 uFxInv;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' +
+          'if (uFx > 0.0) {\n  vec4 fxW = modelMatrix * vec4(transformed, 1.0);\n  vec3 fxR = (uFxInv * fxW).xyz;\n  float fxK = clamp((abs(fxR.z) - ' + FLEX.s0.toFixed(3) + ') / ' + (TIP - FLEX.s0).toFixed(3) + ', 0.0, 1.0);\n' +
+          '  fxW.xyz += (uFxMat * vec4(0.0, uFx * ' + FLEX.tip.toFixed(3) + ' * fxK * fxK * (1.0 - smoothstep(56.0, 61.0, fxR.x)), 0.0, 0.0)).xyz;\n  mvPosition = viewMatrix * fxW;\n  gl_Position = projectionMatrix * mvPosition;\n}\n');
+      };
+      m.customProgramCacheKey = function () { return key + '|flex|' + (prev ? prev.toString().length : 0); };
+      m.needsUpdate = true;
+    });
+  });
+}
+flexPatch();

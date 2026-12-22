@@ -766,7 +766,7 @@ let c;
 c = comp({
   id: 'rumpf', name: 'Fuselage skin', short: 'Fuselage', cat: 'Structure', ata: '53', color: 0xf0f2f4, clip: true, cast: true, recv: true, anchor: [20, 3.2, 1.0],
   text: 'The 777-9 fuselage is a classic semi-monocoque of aluminium-lithium and aluminium alloys: skin, frames and stringers. Compared with the 777-300ER it is stretched by about 2.9 m; with an overall length of 76.73 m the 777-9 is the longest airliner. The cabin wall is built thinner, leaving about 10 cm more width inside than in the 777, and the windows are larger and sit higher.',
-  facts: [['Overall length', '76.73 m (fuselage alone 75.21 m)'], ['Fuselage diameter', '6.20 m (circular)'], ['Cabin width', 'approx. 5.94 m (777: 5.84 m)'], ['Cabin altitude', 'Windows about 15% larger'], ['Material', 'Aluminium and Al-Li; tail and wing CFRP']],
+  facts: [['Overall length', '76.73 m (fuselage alone 75.21 m)'], ['Fuselage diameter', '6.20 m (circular)'], ['Cabin width', 'approx. 5.94 m (777: 5.84 m)'], ['Cabin altitude', '6,000 ft in cruise'], ['Windows', 'larger and higher than on the 777'], ['Material', 'Aluminium and Al-Li; tail and wing CFRP']],
   parts: ['Outer skin', 'Cabin windows', 'Cockpit windows', 'Tail cone', 'Inside']
 });
 (function () {
@@ -911,8 +911,9 @@ function foilGeo(D, ss, f0, f1, o) {
 /* ---------- Flügel der 777-9 (Station s = Abstand von der Rumpfmitte, linke Seite) ----------
    Grundriss aus der Boeing-Draufsicht 1:500 abgegriffen: Spannweite 71,75 m (gefaltet 64,85 m), Vorderkante 32,7° gepfeilt mit Übergangsbogen
    an der Wurzel (x 26,24 m), Hinterkante innen fast gerade bis zum Knick bei s = 12,4 m, Spitze nach hinten ausgezogen (raked) bis x 51,4 m.
-   Höhe über der Spannweite aus der Vorderansicht (Flügel am Boden, durchhängend). Ab s = 32,43 sitzt im Modell ein festes Winglet. */
-const SB = 3.10, KINK = 12.4, RAKE = 32.1, FOLD = 32.43, TIP = 35.875;
+   Höhe über der Spannweite aus der Vorderansicht (Flügel am Boden, durchhängend). Bei s = 32,43 liegt das Gelenk der klappbaren Spitze:
+   am Boden steht sie hoch (Spannweite 64,85 m, ICAO-Code E), vor dem Start klappt sie herunter und verriegelt (71,75 m, Code F). */
+const SB = 3.10, KINK = 12.4, RAKE = 32.1, FOLD = 32.43, TIP = 35.875, FOLD_ANG = 86 * D2R;
 const W_LET = pchip([[32.1, 45.946], [33.3, 46.80], [34.5, 48.24], [35.2, 49.27], [35.7, 50.37], [35.875, 51.02]]);
 const W_TET = pchip([[32.1, 48.787], [33.3, 49.33], [34.5, 50.08], [35.2, 50.72], [35.7, 51.28], [35.875, 51.40]]);
 const W_Y = pchip([[0, -1.66], [3.1, -1.50], [6, -1.07], [8, -0.74], [10.6, -0.30], [13, 0.11], [16, 0.52], [20, 1.02], [24, 1.45], [28, 1.88], [30, 2.10], [32.4, 2.34], [34, 2.40], [35.9, 2.42]]);
@@ -981,7 +982,7 @@ const vtUV = (s, f, side) => { const x = VT.le(s) + f * VT.ch(s), y = VT.base + 
 c = comp({
   id: 'fluegel', name: 'CFRP wing', short: 'Wing', cat: 'Structure', ata: '57', color: 0xc3c8cd, cast: true, recv: true, anchor: [40, 1.0, 20],
   text: 'The 777X wing is the largest Boeing has ever built, and the first Boeing wing of this size made of carbon-fibre-reinforced plastic (CFRP). Spars and skins are baked in autoclaves in Everett. Compared with the 777 it is about 7 m longer, thinner and more slender: the higher aspect ratio lowers induced drag. So that the 777-9 still fits every 777 gate, the tips fold up on the ground.',
-  facts: [['Wingspan', 'approx. 68.2 m with winglets (production 71.75 m)'], ['Wing area', 'approx. 517 m²'], ['Sweep', 'Leading edge approx. 33°'], ['Aspect ratio', 'approx. 10 (777-300ER: 9)'], ['Material', 'CFRP spars and skins']],
+  facts: [['Wingspan', '71.75 m in flight, 64.85 m with the tips folded'], ['Wing area', 'approx. 517 m²'], ['Sweep', 'Leading edge approx. 33°'], ['Aspect ratio', 'approx. 10 (777-300ER: 9)'], ['Material', 'CFRP spars and skins']],
   parts: ['Wing box', 'Fixed leading edge', 'Trailing edge', 'Flap track fairings', 'Folding hinge']
 });
 /* Verkleidung einer Klappenschiene: vorderer Teil fest am Flügel, hinterer Teil fährt mit der Klappe */
@@ -995,7 +996,8 @@ function canoe(s, part) {
   });
   return loft(secs, 2.3, 14);
 }
-const CANOE_S = [7.4, 16.6, 20.2, 23.8];
+/* Fünf Verkleidungen je Seite, an einem Foto der N779XW von unten gezählt: eine an der Innenklappe, vier an der Aussenklappe */
+const CANOE_S = [7.4, 15.5, 18.65, 21.8, 24.95];
 (function () {
   const L = [], WB = uniq([1.0, SB, 3.5, 3.9, 4.3].concat(...SLAT_S, FLAP_S[0], FLAP_S[1], FLPR_S, AIL_S, [KINK, FOLD]));
   for (let i = 0; i < WB.length - 1; i++) {
@@ -1007,35 +1009,29 @@ const CANOE_S = [7.4, 16.6, 20.2, 23.8];
   c.add(both(merge(CANOE_S.map(s => canoe(s, 0)))), c.m(0xb3b9bf, paint({ rough: 0.46 })), null, 'Flap track fairing, fixed part');
 })();
 
-/* Festes Winglet ab der Station FOLD (Wunsch des Nutzers; die Serien-777-9 hat stattdessen klappbare Spitzen).
-   Das Profil läuft auf einem Bogen bis 75° nach oben und dann gerade weiter; s = Bogenlänge ab der Wurzel.
-   pt legt die Profildicke entlang der örtlichen Flächennormalen, so schliesst die Wurzel bündig an den Flügel an. */
-const WGL = (function () {
-  const SA = 1.40, LV = 2.75, S = SA + LV, TH = 75 * PI / 180, th0 = Math.atan(0.05), N = 400;
-  const th = s => th0 + (TH - th0) * sstep(0, SA, s), sw = s => lerp(Math.atan(0.71), 47 * PI / 180, sstep(0, SA + 0.4, s));
-  const Z = [FOLD], Y = [W.yr(FOLD)], X = [W.le(FOLD)], ds = S / N;
-  for (let i = 1; i <= N; i++) { const sm = (i - 0.5) * ds, t = th(sm); Z.push(Z[i - 1] + Math.cos(t) * ds); Y.push(Y[i - 1] + Math.sin(t) * ds); X.push(X[i - 1] + Math.tan(sw(sm)) * ds); }
-  const at = (A, s) => { const k = clamp(s / ds, 0, N - 1e-9), i = Math.floor(k); return lerp(A[i], A[i + 1], k - i); };
-  const c0 = W.ch(FOLD), CH = pchip([[0, c0], [0.5, c0 * 0.9], [SA, 1.45], [S, 0.68]]);
-  return {
-    S, SA, top: () => [at(X, S), at(Y, S), at(Z, S)],
-    le: s => at(X, s), ch: s => CH(clamp(s, 0, S)), tc: s => lerp(W.tc(FOLD), 0.08, sstep(0, SA, s)), tw: () => W.tw(FOLD), cam: W.cam,
-    pt: (x, h, s) => { const t = th(s); return [x, at(Y, s) + h * Math.cos(t), at(Z, s) - h * Math.sin(t)]; }
-  };
-})();
-const WGL_SPAN = 2 * WGL.top()[2];
-
+/* Klappbare Flügelspitze (Folding Wingtip) ab der Station FOLD: 3,45 m lang, stark gepfeilt (raked), ohne Ruder, Vorflügel und Tank.
+   Das Gelenk liegt in Flugrichtung an der Flügeloberseite; am Boden schwenkt die Spitze um FOLD_ANG nach oben.
+   Gebaut wird sie ausgeklappt (Flugstellung); ANIM.fold hält die beiden Gelenke: setPivot(p, -FOLD_ANG * k * p.side), k = 1 hochgeklappt. */
 c = comp({
-  id: 'winglet', name: 'Winglets', short: 'Winglet', cat: 'Structure', ata: '57', color: 0x6ad1ff, cast: true, recv: true, anchor: [48.2, 4.4, 33.5],
-  text: 'The winglets bend the wingtip upwards in a wide curve. They weaken the tip vortex, in which air flows around the tip from the lower surface (overpressure) to the upper surface (underpressure). This lowers induced drag and so fuel burn, especially in the climb and on long sectors, without greatly increasing the span. Note: the production 777-9 has folding, raked wingtips instead of winglets (71.75 m span, 64.85 m on the ground); this model shows fixed winglets.',
-  facts: [['Design', 'Blended Winglet, fest'], ['Height', 'approx. 3.5 m above the wingtip'], ['Wingspan with winglets', 'approx. ' + WGL_SPAN.toFixed(1).replace('.', ',') + ' m'], ['Effect', 'weaker tip vortex, less induced drag'], ['Production 777-9', 'folding tips, 71.75 m / 64.85 m']],
-  parts: ['Winglet left', 'Winglet right']
+  id: 'fluegelspitze', name: 'Folding wingtips', short: 'Wingtip', cat: 'Structure', ata: '57', color: 0x6ad1ff, cast: true, recv: true, anchor: [48.6, 3.0, 33.8],
+  text: 'The 777-9 is the first airliner with folding wingtips. In flight the long, raked tips give a span of 71.75 m: the high aspect ratio lowers induced drag. On the ground the outer 3.45 m of each wing swing upwards, so the span shrinks to 64.85 m and the aircraft fits the same gates and taxiways as a 777-300ER (ICAO code E instead of F). The tips carry no fuel, no slats and no control surfaces; a hinge at the upper skin, an actuator and locking pins hold them. They are extended and locked before take-off; if they are not, the take-off configuration warning sounds. After landing they fold again once the aircraft has slowed down.',
+  facts: [['Span, tips extended', '71.75 m (ICAO code F)'], ['Span, tips folded', '64.85 m (ICAO code E)'], ['Length of each tip', 'approx. 3.45 m'], ['Fold time', 'about 20 s'], ['In the tip', 'no fuel, no slats, no control surfaces'], ['Protection', 'locked in flight; take-off warning if not extended']],
+  parts: ['Folding tip left', 'Folding tip right', 'Hinge and latch lugs']
 });
 (function () {
-  const ss = uniq(stepsBy(0, WGL.SA, 0.07).concat(stepsBy(WGL.SA, WGL.S, 0.25)));
-  const g = foilGeo(WGL, ss, 0, 1, { nF: 16 }), m = c.m(NIGHT, paint({ rough: 0.42, ccr: 0.12 }));   // Lackierung «Horizont»: Winglets nachtblau
-  SIDES.forEach(side => c.add(sideGeo(side > 0 ? g : g.clone(), side), m, null, side > 0 ? 'Winglet left' : 'Winglet right'));
+  const ss = uniq(stepsBy(FOLD + 0.012, 35.0, 0.22).concat(stepsBy(35.0, TIP - 0.012, 0.07)));
+  const g = foilGeo(W, ss, 0, 1, { nF: 16, uv: wingUV });
+  /* Verriegelungsaugen an der Wurzelrippe der Spitze: nur hochgeklappt zu sehen, ausgeklappt stecken sie im Flügel */
+  const lug = merge([0.22, 0.36, 0.5, 0.64].map(f => { const p = foilPt(W, FOLD, f, -1), h = W.ch(FOLD) * W.tc(FOLD) * 0.5; return merge([box(0.16, h, 0.10, p[0], p[1] + h * 0.62, FOLD - 0.045), cyl(0.045, 0.045, 0.05, 'x', p[0], p[1] + h * 0.55, FOLD - 0.085, 10)]); }));
+  const m = c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), mL = c.m(0xc9ced3, { metal: 0.7, rough: 0.4 });
+  ANIM.fold = [];
+  SIDES.forEach(side => {
+    const p = pivot(c.g, sideV(fv(W, FOLD, 0.16, 1), side), sideV(fv(W, FOLD, 0.74, 1), side), side);
+    c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Folding tip left' : 'Folding tip right'); c.add(sideGeo(lug, side), mL, p.inner, 'Hinge and latch lugs');
+    ANIM.fold.push(p);
+  });
 })();
+const poseFold = k => ANIM.fold.forEach(p => setPivot(p, -FOLD_ANG * sstep(0, 1, k) * p.side));   // 0 = Flugstellung, 1 = hochgeklappt
 
 c = comp({
   id: 'fluegelstruktur', name: 'Wing structure', cat: 'Structure', ata: '57-10', color: 0x8fa3b5, vis: false, anchor: [37, 0.0, 14],
@@ -1105,7 +1101,7 @@ c = comp({
 c = comp({
   id: 'querruder', name: 'Aileron', cat: 'Flight controls', ata: '27-10', color: 0x9ccf6a, cast: true, recv: true, anchor: [47.6, 2.1, 28.8],
   text: 'The outboard ailerons support roll only at low speed. In cruise the flight controls lock them in neutral, because far out on the long, flexible wing they would twist it and reverse their effect (aileron reversal). With the flaps extended they droop slightly.',
-  facts: [['Position', 'outboard, ahead of the winglet'], ['Operation', 'active only at low speed'], ['Reason', 'avoid aileron reversal on the flexible wing'], ['Control', 'Fly-by-wire (BAE flight control computers)']],
+  facts: [['Position', 'outboard, inboard of the folding tip'], ['Operation', 'active only at low speed'], ['Reason', 'avoid aileron reversal on the flexible wing'], ['Control', 'Fly-by-wire (BAE flight control computers)']],
   parts: ['Left aileron', 'Right aileron', 'Actuators']
 });
 (function () {
@@ -1318,8 +1314,9 @@ c = comp({
   ENG.forEach(E => {
     const side = E.side;
     [false, true].forEach(far => c.add(eTr(logoGeo(far), side), mLogo, null, 'Logo ATPLReady', { cast: false }));
-    /* Wirbelbleche (Chines) beidseits oben an der Fanhaube: halten bei grossem Anstellwinkel die Strömung über dem Flügel an */
-    [0.62, PI - 0.62].forEach(a => { const g = gridGeo([0, 0.5, 1], [0, 1], (u, v) => { const x = lerp(1.9, 3.6, u), r = NAC_R(x) - 0.012 + v * 0.32 * Math.sin(PI * Math.pow(u, 0.6)); return [x, r * Math.sin(a), r * Math.cos(a)]; }); c.add(eTr(g, side), mCh, null, 'Vortex strake (chine)'); });
+    /* Wirbelblech (Chine) oben an der Fanhaube, nur auf der Rumpfseite (auf Fotos der N779XW ist die Aussenseite glatt):
+       hält bei grossem Anstellwinkel die Strömung über dem Flügel an */
+    [side > 0 ? PI - 0.62 : 0.62].forEach(a => { const g = gridGeo([0, 0.5, 1], [0, 1], (u, v) => { const x = lerp(1.9, 3.6, u), r = NAC_R(x) - 0.012 + v * 0.32 * Math.sin(PI * Math.pow(u, 0.6)); return [x, r * Math.sin(a), r * Math.cos(a)]; }); c.add(eTr(g, side), mCh, null, 'Vortex strake (chine)'); });
   });
 })();
 
@@ -1359,6 +1356,40 @@ ENG_KIT.forEach(E => {
       (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.userData && m.userData.u) m.userData.u.uHatch.value = 0; }); } });
   });
 });
+
+/* ====================== FLÜGELBIEGUNG IM FLUG ======================
+   Der lange CFK-Flügel hängt am Boden durch (so ist er gebaut, nach der Boeing-Vorderansicht) und biegt sich im Flug unter dem Auftrieb
+   nach oben. Die Biegung rechnet der Vertex-Shader aller Werkstoffe im Bezugssystem des Flugzeugs (root): y += FLEX.u.value * flexAt(x, z).
+   So folgen Flügel, Klappen, Spitzen, Gondeln und alles im Flügel gemeinsam, ohne dass eine Geometrie neu gebaut wird.
+   FLEX.u.value: 0 = Boden (Vorgabe, Bild unverändert), 1 = Reiseflug mit 1 g; Durchbiegung an der Spitze FLEX.tip (geschätzt, rund 3 m).
+   Andere Seiten stellen sie über ANIM.flex.value. flexPatch() nach dem Bau weiterer Teile noch einmal aufrufen. */
+const FLEX = { u: { value: 0 }, mat: { value: new T.Matrix4() }, inv: { value: new T.Matrix4() }, tip: 2.9, s0: 4.0, frame: -1 };
+const flexAt = (x, z) => { const k = clamp((Math.abs(z) - FLEX.s0) / (TIP - FLEX.s0), 0, 1); return FLEX.tip * k * k * (1 - sstep(56, 61, x)); };
+ANIM.flex = FLEX.u;
+function flexPatch() {
+  const sync = function (renderer) {
+    if (FLEX.u.value > 0 && renderer && FLEX.frame !== renderer.info.render.frame) { FLEX.frame = renderer.info.render.frame; FLEX.mat.value.copy(root.matrixWorld); FLEX.inv.value.copy(root.matrixWorld).invert(); }
+  };
+  root.traverse(o => {
+    if (!o.isMesh || o.userData.flex) return; o.userData.flex = true;
+    const before = o.onBeforeRender; o.onBeforeRender = function (renderer) { sync(renderer); return before.apply(this, arguments); };
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => {
+      if (!m || m.userData.flex) return; m.userData.flex = true;
+      const prev = m.onBeforeCompile, key = m.customProgramCacheKey ? m.customProgramCacheKey() : '';
+      m.onBeforeCompile = function (sh, r) {
+        if (prev) prev.call(this, sh, r);
+        if (sh.vertexShader.indexOf('#include <project_vertex>') < 0) return;
+        sh.uniforms.uFx = FLEX.u; sh.uniforms.uFxMat = FLEX.mat; sh.uniforms.uFxInv = FLEX.inv;
+        sh.vertexShader = 'uniform float uFx;\nuniform mat4 uFxMat;\nuniform mat4 uFxInv;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' +
+          'if (uFx > 0.0) {\n  vec4 fxW = modelMatrix * vec4(transformed, 1.0);\n  vec3 fxR = (uFxInv * fxW).xyz;\n  float fxK = clamp((abs(fxR.z) - ' + FLEX.s0.toFixed(3) + ') / ' + (TIP - FLEX.s0).toFixed(3) + ', 0.0, 1.0);\n' +
+          '  fxW.xyz += (uFxMat * vec4(0.0, uFx * ' + FLEX.tip.toFixed(3) + ' * fxK * fxK * (1.0 - smoothstep(56.0, 61.0, fxR.x)), 0.0, 0.0)).xyz;\n  mvPosition = viewMatrix * fxW;\n  gl_Position = projectionMatrix * mvPosition;\n}\n');
+      };
+      m.customProgramCacheKey = function () { return key + '|flex|' + (prev ? prev.toString().length : 0); };
+      m.needsUpdate = true;
+    });
+  });
+}
+flexPatch();
 /* ====================== COCKPIT, KABINE, FRACHT ====================== */
 /* Auge des Piloten nach Boeing (Bild 2-9): 3,63 m vor dem Bugrad, 0,53 m neben der Mitte, 5,90 m über Grund */
 const CK = { panelX: 1.46, eyeX: 2.30, eyeY: 0.78, eyeZ: 0.53, bulk: 4.30, fl: FLOOR };
@@ -1687,8 +1718,8 @@ const APU = {};
 /* ====================== LICHT UND SENSOREN ====================== */
 c = comp({
   id: 'licht', name: 'Exterior lighting', short: 'Lights', cat: 'Avionics and lights', ata: '33', color: 0xffe066, anchor: [50.6, 2.6, 36],
-  text: 'Navigation lights (red left, green right, white aft) sit at the wingtips ahead of the winglets. In addition white strobes flash, and red beacons on the top and bottom of the fuselage show that engines are running or about to start. Landing and taxi lights sit in the wing root and on the nose gear.',
-  facts: [['Navigation lights', 'red left, green right, white aft'], ['Beacons', 'top and bottom, red'], ['Strobes', 'Wing tips and tail, white'], ['Lights', 'Wing root, nose gear']],
+  text: 'Navigation lights (red left, green right, white aft) sit at the outer end of the fixed wing, just inboard of the folding tips. In addition white strobes flash, and red beacons on the top and bottom of the fuselage show that engines are running or about to start. Landing and taxi lights sit in the wing root and on the nose gear.',
+  facts: [['Navigation lights', 'red left, green right, white aft'], ['Beacons', 'top and bottom, red'], ['Strobes', 'Wings and tail, white'], ['Lights', 'Wing root, nose gear']],
   parts: ['Navigation lights', 'Strobes', 'Beacons', 'Landing lights']
 });
 const LIGHTS = [];
@@ -1702,8 +1733,8 @@ const GLOW = (function () { const cv = document.createElement('canvas'); cv.widt
     LIGHTS.push({ m, sp, kind });
   };
   SIDES.forEach(side => {
-    /* Positionslicht vorn an der Winglet-Wurzel, Strobe an ihrer Hinterkante */
-    lamp(sideV(fv(WGL, 0.30, 0, 0), side).add(V(-0.05, 0, 0)), side > 0 ? 0xff2a2a : 0x2aff5a, 'nav'); lamp(sideV(fv(WGL, 0.30, 1, 0), side).add(V(0.05, 0, 0)), 0xffffff, 'strobe');
+    /* Positionslicht vorn am Ende des festen Flügels (vor dem Klappgelenk), Strobe an der Hinterkante */
+    lamp(sideV(fv(W, FOLD - 0.30, 0, 0), side).add(V(-0.05, 0, 0)), side > 0 ? 0xff2a2a : 0x2aff5a, 'nav'); lamp(sideV(fv(W, FOLD - 0.30, 1, 0), side).add(V(0.05, 0, 0)), 0xffffff, 'strobe');
     lamp(sideV(fv(W, SB + 0.75, 0.012, 0), side).add(V(-0.03, 0, 0)), 0xfff3d0, 'land');
   });
   lamp(V(LEN + 0.07, 1.25, 0), 0xffffff, 'strobe'); lamp(V(40, 3.14, 0), 0xff2020, 'beacon'); lamp(V(36, -3.43, 0), 0xff2020, 'beacon');
@@ -1804,20 +1835,20 @@ listEl.addEventListener('click', e => {
 
 /* ---------- Ansichten ---------- */
 const ALL = comps.map(c => c.id), without = (a, b) => a.filter(x => b.indexOf(x) < 0);
-const SKINS = ['rumpf', 'radom', 'verkleidung', 'tueren', 'fluegel', 'winglet', 'hoehenleitwerk', 'seitenleitwerk', 'gondel'];
+const SKINS = ['rumpf', 'radom', 'verkleidung', 'tueren', 'fluegel', 'fluegelspitze', 'hoehenleitwerk', 'seitenleitwerk', 'gondel'];
 const CTRL = ['vorfluegel', 'klappen', 'flaperon', 'querruder', 'spoiler', 'hoehenruder', 'seitenruder'];
 const SYS = ['kraftstoff', 'hyd_l', 'hyd_c', 'hyd_r', 'elektrik', 'zapfluft', 'klima', 'apu', 'struktur', 'fluegelstruktur'];
 const GEARS = ['hauptfahrwerk', 'bugfahrwerk'], ENGS = ['triebwerk', 'pylone'];
 const PRESETS = [
   { id: 'aussen', name: 'Exterior', vis: without(ALL, SYS).concat(['apu']), ghost: [], cut: 'aus', view: 'home' },
   { id: 'roentgen', name: 'X-ray', vis: without(ALL, ['struktur', 'fluegelstruktur', 'kabine']), ghost: SKINS, cut: 'aus', view: 'home' },
-  { id: 'struktur', name: 'Structure', vis: ['rumpf', 'struktur', 'fluegelstruktur', 'fluegel', 'winglet', 'hoehenleitwerk', 'seitenleitwerk', 'verkleidung', 'gondel'].concat(CTRL, GEARS, ENGS), ghost: ['rumpf', 'fluegel', 'winglet', 'hoehenleitwerk', 'seitenleitwerk', 'verkleidung'], cut: 'aus', view: 'home' },
+  { id: 'struktur', name: 'Structure', vis: ['rumpf', 'struktur', 'fluegelstruktur', 'fluegel', 'fluegelspitze', 'hoehenleitwerk', 'seitenleitwerk', 'verkleidung', 'gondel'].concat(CTRL, GEARS, ENGS), ghost: ['rumpf', 'fluegel', 'fluegelspitze', 'hoehenleitwerk', 'seitenleitwerk', 'verkleidung'], cut: 'aus', view: 'home' },
   { id: 'hydraulik', name: 'Hydraulics', vis: SKINS.concat(CTRL, GEARS, ['triebwerk', 'pylone', 'hyd_l', 'hyd_c', 'hyd_r']), ghost: SKINS, cut: 'aus', view: 'top' },
   { id: 'kraftstoff', name: 'Fuel', vis: SKINS.concat(['triebwerk', 'pylone', 'kraftstoff', 'apu']), ghost: SKINS, cut: 'aus', view: 'home' },
   { id: 'luft', name: 'Air and electricity', vis: SKINS.concat(['triebwerk', 'pylone', 'zapfluft', 'klima', 'elektrik', 'apu']), ghost: SKINS, cut: 'aus', view: 'home' },
   { id: 'kabine', name: 'Cabin', vis: without(ALL, SYS).concat(['apu']), ghost: [], cut: 'oben', view: 'top' },
   { id: 'triebwerk', name: 'GE9X open', vis: without(ALL, SYS).concat(['apu']), ghost: ['gondel'], cut: 'aus', view: 'eng' },
-  { id: 'winglet', name: 'Winglet', vis: without(ALL, SYS).concat(['apu']), ghost: [], cut: 'aus', view: 'winglet' }
+  { id: 'spitze', name: 'Wingtip', vis: without(ALL, SYS).concat(['apu']), ghost: [], cut: 'aus', view: 'tip' }
 ];
 const presetEl = $('presets');
 PRESETS.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.dataset.p = p.id; presetEl.appendChild(b); p.btn = b; });
@@ -1834,7 +1865,7 @@ const VIEWS = {
   home: { dir: [-0.76, 0.17, 0.62], t: [36, 0.8, 0], span: 62, vspan: 26 }, side: { dir: [0, 0.03, 1], t: [38.4, 2.6, 0], span: 80, vspan: 30 },
   top: { dir: [0.0001, 1, 0.012], t: [38.4, 0, 0], span: 78 }, front: { dir: [-1, 0.1, 0.06], t: [30, 2.5, 0], span: 74, vspan: 30 },
   rear: { dir: [1, 0.22, 0.34], t: [40, 3, 0], span: 72, vspan: 34 }, eng: { dir: [-0.78, 0.12, 0.62], t: [XE + 3.2, YE + 0.2, ZE], span: 12.5 },
-  winglet: { dir: [-0.62, 0.24, 0.75], t: [W.le(FOLD) + 2.2, W.yr(FOLD) + 1.7, FOLD + 0.6], span: 12 }, gear: { dir: [-0.55, 0.05, 0.84], t: [MG.x, -3.6, MG.z], span: 9 },
+  tip: { dir: [-0.66, 0.2, 0.72], t: [W.le(FOLD) + 1.8, W.yr(FOLD) + 1.5, FOLD - 0.6], span: 13 }, gear: { dir: [-0.55, 0.05, 0.84], t: [MG.x, -3.6, MG.z], span: 9 },
   hl: { dir: [0.72, 0.34, 0.6], t: [44.5, 0.4, 17], span: 26 },
   cockpit: { pos: [CK.bulk - 0.35, CK.eyeY + 0.15, -0.02], t: [CK.panelX - 0.5, CK.eyeY - 0.45, 0], fov: 70 }, pilot: { pos: [CK.eyeX, CK.eyeY, CK.eyeZ], t: [CK.eyeX - 3, CK.eyeY - 1.12, CK.eyeZ * 0.55], fov: 72 },
   cabin: { pos: [60.7, FLOOR + 1.62, 1.13], t: [20, FLOOR + 0.9, 1.0], fov: 66 }
@@ -1971,7 +2002,7 @@ const CONF = [[0, 0, 'UP'], [20, 0, '1'], [20, 5, '5'], [20, 15, '15'], [20, 20,
 const A = {
   gear: 1, gearCmd: 1, conf: 0, slat: 0, flap: 0, sb: 0, sbCmd: 0, gs: 0, gsCmd: 0,
   roll: 0, rollCmd: 0, pitch: 0, pitchCmd: 0, yaw: 0, yawCmd: 0, ths: 2, thsCmd: 2,
-  door: 0, doorCmd: 0, eng: [false, false], thr: 0, n1: [0, 0], n2: [0, 0], ang1: [0, 0], ang2: [0, 0], rev: 0, revCmd: 0,
+  fold: 1, foldCmd: 1, flex: 0, door: 0, doorCmd: 0, eng: [false, false], thr: 0, n1: [0, 0], n2: [0, 0], ang1: [0, 0], ang2: [0, 0], rev: 0, revCmd: 0,
   apu: false, apuN: 0, apuFlap: 0, ext: false, dem: false, ratCmd: false, rat: 0, ratAng: 0, fuel: 60,
   lights: false, air: false, ias: 0, iasCmd: 0, hp: [0, 0, 0], ai: false, t: 0
 };
@@ -1988,7 +2019,7 @@ function systems(dt) {
   FS.elec = gen; FS.bleed = bleed; FS.pack = bleed; FS.wai = A.ai && any;
   if (A.air && !gen && !A.ratCmd && !A.eng[0] && !A.eng[1]) { A.ratCmd = true; syncCtl(); }
 }
-function poseSum() { return A.gear + A.slat + A.flap + A.sb + A.gs + A.roll + A.pitch + A.yaw + A.ths + A.door + A.rev + A.rat + A.apuFlap; }
+function poseSum() { return A.gear + A.slat + A.flap + A.sb + A.gs + A.roll + A.pitch + A.yaw + A.ths + A.fold + A.flex + A.door + A.rev + A.rat + A.apuFlap; }
 function step(dt) {
   A.t += dt;
   const before = poseSum();
@@ -1997,6 +2028,10 @@ function step(dt) {
   A.sb = toward(A.sb, A.sbCmd, dt * 1.5); A.gs = toward(A.gs, A.gsCmd, dt * 1.5);
   A.roll = toward(A.roll, A.rollCmd, dt * 2.5); A.pitch = toward(A.pitch, A.pitchCmd, dt * 2.5); A.yaw = toward(A.yaw, A.yawCmd, dt * 2.5);
   A.ths = toward(A.ths, A.thsCmd, dt * 2.5);
+  if (A.air) A.foldCmd = 0;                                  // im Flug bleiben die Spitzen verriegelt
+  A.fold = toward(A.fold, A.foldCmd, dt / 9);
+  /* Flügelbiegung folgt dem Auftrieb: im Flug voll, im Startlauf wächst sie mit dem Quadrat der Fahrt */
+  A.flex = toward(A.flex, A.air ? 1 : 0.8 * Math.pow(clamp(A.ias / 170, 0, 1), 2), dt * 0.6);
   A.door = toward(A.door, A.doorCmd, dt / 4);
   A.rev = toward(A.rev, A.revCmd, dt / 2);
   A.rat = toward(A.rat, A.ratCmd ? 1 : 0, dt / 1.4);
@@ -2035,7 +2070,7 @@ function applyAnim() {
   ANIM.ths.forEach(p => setPivot(p, A.ths * D2R));
   ANIM.elev.forEach(p => { const up = A.pitch > 0 ? A.pitch * 28 : A.pitch * 20; setPivot(p, up * D2R * p.side); });
   ANIM.rud.forEach(p => setPivot(p, A.yaw * 27 * D2R));
-  poseGear(A.gear);
+  poseGear(A.gear); poseFold(A.fold); FLEX.u.value = A.flex;
   const k1 = sstep(0, 0.3, A.door), k2 = sstep(0.25, 1, A.door);
   ANIM.doors.forEach(d => d.g.position.set(-(d.w + 0.15) * k2, 0.06 * k1, d.side * 0.35 * k1));
   ANIM.cargo.forEach(p => setPivot(p, -1.9 * sstep(0.1, 1, A.door)));
@@ -2050,6 +2085,7 @@ function applyAnim() {
   const ph = A.t % 1, strobe = A.lights && (ph < 0.05 || (ph > 0.13 && ph < 0.18)), beacon = (A.lights || A.eng[0] || A.eng[1] || A.n2[0] > 0.05 || A.n2[1] > 0.05) && ((A.t * 1.1) % 1) < 0.14;
   LIGHTS.forEach(l => {
     const on = l.kind === 'strobe' ? strobe : l.kind === 'beacon' ? beacon : A.lights;
+    if (l.y0 == null) l.y0 = l.sp.position.y; l.sp.position.y = l.y0 + A.flex * flexAt(l.sp.position.x, l.sp.position.z);
     l.m.emissiveIntensity = on ? 3 : 0.15; l.sp.visible = on; l.sp.material.opacity = on ? 0.9 : 0;
   });
   FLOWMATS.forEach(m => { const on = !!FS[m.userData.flowKey]; m.emissiveIntensity = on ? 1.7 : 0; });
@@ -2060,25 +2096,27 @@ function applyAnim() {
 
 /* ---------- Bedienfeld ---------- */
 const PH = {
-  park: { gearCmd: 1, conf: 0, sbCmd: 0, gsCmd: 0, eng: [false, false], thr: 0, revCmd: 0, doorCmd: 0, lights: false, apu: true, dem: false, ratCmd: false, air: false, iasCmd: 0, thsCmd: 2 },
-  taxi: { gearCmd: 1, conf: 3, sbCmd: 0, gsCmd: 0, eng: [true, true], thr: 0.05, revCmd: 0, doorCmd: 0, lights: true, apu: false, dem: true, ratCmd: false, air: false, iasCmd: 15, thsCmd: 4 },
-  to: { gearCmd: 1, conf: 3, sbCmd: 0, gsCmd: 0, eng: [true, true], thr: 1, revCmd: 0, doorCmd: 0, lights: true, apu: false, dem: true, ratCmd: false, air: false, iasCmd: 160, thsCmd: 4 },
-  cruise: { gearCmd: 0, conf: 0, sbCmd: 0, gsCmd: 0, eng: [true, true], thr: 0.75, revCmd: 0, doorCmd: 0, lights: false, apu: false, dem: false, ratCmd: false, air: true, iasCmd: 290, thsCmd: 1 },
-  ldg: { gearCmd: 1, conf: 6, sbCmd: 0, gsCmd: 0, eng: [true, true], thr: 0.3, revCmd: 0, doorCmd: 0, lights: true, apu: false, dem: true, ratCmd: false, air: true, iasCmd: 150, thsCmd: 3 },
-  roll: { gearCmd: 1, conf: 6, sbCmd: 0, gsCmd: 1, eng: [true, true], thr: 0, revCmd: 1, doorCmd: 0, lights: true, apu: false, dem: true, ratCmd: false, air: false, iasCmd: 70, thsCmd: 3 }
+  park: { foldCmd: 1, gearCmd: 1, conf: 0, sbCmd: 0, gsCmd: 0, eng: [false, false], thr: 0, revCmd: 0, doorCmd: 0, lights: false, apu: true, dem: false, ratCmd: false, air: false, iasCmd: 0, thsCmd: 2 },
+  taxi: { foldCmd: 1, gearCmd: 1, conf: 3, sbCmd: 0, gsCmd: 0, eng: [true, true], thr: 0.05, revCmd: 0, doorCmd: 0, lights: true, apu: false, dem: true, ratCmd: false, air: false, iasCmd: 15, thsCmd: 4 },
+  to: { foldCmd: 0, gearCmd: 1, conf: 3, sbCmd: 0, gsCmd: 0, eng: [true, true], thr: 1, revCmd: 0, doorCmd: 0, lights: true, apu: false, dem: true, ratCmd: false, air: false, iasCmd: 160, thsCmd: 4 },
+  cruise: { foldCmd: 0, gearCmd: 0, conf: 0, sbCmd: 0, gsCmd: 0, eng: [true, true], thr: 0.75, revCmd: 0, doorCmd: 0, lights: false, apu: false, dem: false, ratCmd: false, air: true, iasCmd: 290, thsCmd: 1 },
+  ldg: { foldCmd: 0, gearCmd: 1, conf: 6, sbCmd: 0, gsCmd: 0, eng: [true, true], thr: 0.3, revCmd: 0, doorCmd: 0, lights: true, apu: false, dem: true, ratCmd: false, air: true, iasCmd: 150, thsCmd: 3 },
+  roll: { foldCmd: 0, gearCmd: 1, conf: 6, sbCmd: 0, gsCmd: 1, eng: [true, true], thr: 0, revCmd: 1, doorCmd: 0, lights: true, apu: false, dem: true, ratCmd: false, air: false, iasCmd: 70, thsCmd: 3 }
 };
 let phase = 'park';
 function setPhase(p) {
   phase = p; const o = PH[p]; Object.keys(o).forEach(k => { A[k] = Array.isArray(o[k]) ? o[k].slice() : o[k]; }); A.rollCmd = A.pitchCmd = A.yawCmd = 0;
   /* im Flug laufen die Triebwerke schon: keine Anlaufphase, sonst fiele kurz der Strom aus */
   if (A.air) for (let k = 0; k < 2; k++) if (A.eng[k]) { A.n1[k] = 0.2 + 0.72 * A.thr; A.n2[k] = 0.6 + 0.4 * A.n1[k]; }
-  if (A.air) { A.hp = [3000, 3000, 3000]; A.ratCmd = false; }
+  if (A.air) { A.hp = [3000, 3000, 3000]; A.ratCmd = false; A.fold = 0; A.flex = 1; }
   syncCtl();
 }
 $('phases').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPhase(b.dataset.p); });
-const ctl = { gear: $('gearBtn'), door: $('doorBtn'), gs: $('gsBtn'), rev: $('revBtn'), light: $('lightBtn') };
+const ctl = { gear: $('gearBtn'), fold: $('foldBtn'), door: $('doorBtn'), gs: $('gsBtn'), rev: $('revBtn'), light: $('lightBtn') };
 const anyCmd = () => { phase = null; syncCtl(); };
 ctl.gear.addEventListener('click', () => { A.gearCmd = A.gearCmd ? 0 : 1; if (!A.gearCmd) { A.air = true; A.doorCmd = 0; } anyCmd(); });
+/* Flügelspitzen: nur am Boden klappbar. Der Knopf zeigt die Spitze, wenn sie nicht im Bild ist. */
+ctl.fold.addEventListener('click', () => { if (A.air) return; A.foldCmd = A.foldCmd ? 0 : 1; anyCmd(); const c = byId.fluegelspitze; if (!c.vis) { c.vis = true; S.preset = null; applyVis(); } const q = V(W.le(FOLD) + 1.5, W.yr(FOLD) + 1.2, FOLD).project(camera); if (S.inside || q.z > 1 || Math.abs(q.x) > 0.9 || Math.abs(q.y) > 0.85 || camera.position.distanceTo(V(W.le(FOLD), 2, FOLD)) > 90) goView('tip'); });
 ctl.door.addEventListener('click', () => { A.doorCmd = A.doorCmd ? 0 : 1; anyCmd(); });
 ctl.gs.addEventListener('click', () => { A.gsCmd = A.gsCmd ? 0 : 1; anyCmd(); });
 ctl.rev.addEventListener('click', () => { A.revCmd = A.revCmd ? 0 : 1; if (A.revCmd) A.thr = 0; anyCmd(); });
@@ -2106,6 +2144,7 @@ function syncCtl() {
   const sv = { apu: A.apu, ext: A.ext, dem: A.dem, rat: A.ratCmd, ai: A.ai };
   document.querySelectorAll('#sysBtns [data-s]').forEach(b => b.setAttribute('aria-pressed', !!sv[b.dataset.s]));
   ctl.gear.textContent = A.gearCmd ? 'Retract gear' : 'Extend gear';
+  ctl.fold.textContent = A.foldCmd ? 'Extend wingtips' : 'Fold wingtips'; ctl.fold.disabled = !!A.air; ctl.fold.setAttribute('aria-pressed', !!A.foldCmd);
   ctl.door.textContent = A.doorCmd ? 'Close doors' : 'Open doors'; ctl.door.setAttribute('aria-pressed', !!A.doorCmd);
   ctl.gs.setAttribute('aria-pressed', !!A.gsCmd); ctl.gs.textContent = A.gsCmd ? 'Retract ground spoilers' : 'Extend ground spoilers';
   ctl.rev.setAttribute('aria-pressed', !!A.revCmd); ctl.light.setAttribute('aria-pressed', A.lights); ctl.light.textContent = A.lights ? 'Lights off' : 'Lights on';
@@ -2126,9 +2165,10 @@ function syncLive(force) {
   const hp = A.hp.map(p => Math.round(p / 50) * 50);
   const chips = [['Navigation lights', A.lights], ['Strobe', A.lights], ['Beacon', A.lights || A.eng[0] || A.eng[1]], ['Thrust reverser', A.rev > 0.5], ['Ground spoilers', A.gs > 0.5], ['Ailerons locked', A.air && A.ias > 240 && A.flap < 1]];
   const live = S.sel && FLOWHINT[S.sel.id] ? liveText(S.sel.id, hp) : '';
-  const key = g + f + n + sys + hp.join() + chips.map(x => x[1] ? 1 : 0).join('') + live;
+  const fo = A.air ? 'locked in flight' : A.fold >= 0.999 ? 'folded, 64.85 m' : A.fold <= 0.001 ? 'extended, 71.75 m' : A.foldCmd ? 'folding …' : 'extending …';
+  const key = g + fo + f + n + sys + hp.join() + chips.map(x => x[1] ? 1 : 0).join('') + live;
   if (key === lastLive && !force) return; lastLive = key;
-  $('gearOut').textContent = g; $('flapOut').textContent = f; $('n1Out').textContent = n; $('sysOut').textContent = sys;
+  $('gearOut').textContent = g; $('foldOut').textContent = fo; $('flapOut').textContent = f; $('n1Out').textContent = n; $('sysOut').textContent = sys;
   $('hydOut').innerHTML = [['L', 0x3fbf5f], ['C', 0x4d7dff], ['R', 0xffd23f]].map((h, i) => '<span class="' + (hp[i] > 1500 ? 'on' : '') + '" style="--c:' + hex(h[1]) + '"><b>' + h[0] + '</b>' + hp[i] + ' psi</span>').join('');
   $('stat').innerHTML = chips.map(x => '<span class="' + (x[1] ? 'on' : '') + '">' + x[0] + '</span>').join('');
   const ls = $('liveStat'); if (ls) ls.textContent = live;
@@ -2152,7 +2192,7 @@ function syncLegend() {
 
 /* ---------- Beschriftung ---------- */
 const labelsEl = $('labels');
-const PRIO = ['rumpf', 'fluegel', 'winglet', 'triebwerk', 'seitenleitwerk', 'hoehenleitwerk', 'hauptfahrwerk', 'bugfahrwerk', 'cockpit', 'kabine', 'fracht', 'kraftstoff', 'hyd_l', 'hyd_c', 'hyd_r', 'zapfluft', 'klima', 'elektrik', 'apu'];
+const PRIO = ['rumpf', 'fluegel', 'fluegelspitze', 'triebwerk', 'seitenleitwerk', 'hoehenleitwerk', 'hauptfahrwerk', 'bugfahrwerk', 'cockpit', 'kabine', 'fracht', 'kraftstoff', 'hyd_l', 'hyd_c', 'hyd_r', 'zapfluft', 'klima', 'elektrik', 'apu'];
 const prio = c => { const i = PRIO.indexOf(c.id); return i < 0 ? 50 + comps.indexOf(c) : i; };
 const LBL = comps.filter(c => c.label).sort((a, b) => prio(a) - prio(b)).map(c => { const el = document.createElement('div'); el.className = 'lbl'; el.textContent = c.short || c.name; el.style.setProperty('--c', hex(c.color)); labelsEl.appendChild(el); return { c, el, p: V(c.anchor[0], c.anchor[1], c.anchor[2]), w: 0, h: 0 }; });
 const _v = V();
@@ -2161,7 +2201,7 @@ function drawLabels(W2, H2) {
   const order = S.sel ? LBL.slice().sort((a, b) => (b.c === S.sel) - (a.c === S.sel)) : LBL;
   order.forEach(l => {
     let vis = show && l.c.vis && (!S.lblOnly || S.lblOnly.indexOf(l.c.id) >= 0);
-    if (vis) { _v.copy(l.p).project(camera); vis = _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05; }
+    if (vis) { _v.copy(l.p); _v.y += A.flex * flexAt(_v.x, _v.z); _v.project(camera); vis = _v.z < 1 && Math.abs(_v.x) < 1.05 && Math.abs(_v.y) < 1.05; }
     if (vis) {
       if (!l.w) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
       const x = (_v.x + 1) / 2 * W2, y = (1 - _v.y) / 2 * H2, r = [x - l.w / 2 - 3, y - l.h / 2 - 2, x + l.w / 2 + 3, y + l.h / 2 + 2];
@@ -2175,11 +2215,28 @@ function drawLabels(W2, H2) {
 
 /* ---------- Anklicken ---------- */
 const ray = new T.Raycaster(), ndc = new T.Vector2();
+/* Im Flug ist der Aussenflügel im Bild nach oben gebogen, die Geometrie aber nicht. Aussen (|z| > FZ) zählen darum nur Treffer eines
+   zweiten Strahls, der Stück für Stück um die Biegung nach unten versetzt durch den ungebogenen Flügel läuft. */
+const FZ = 13, ray2 = new T.Raycaster();
+function flexHits(hits, targets) {
+  const out = hits.filter(h => Math.abs(h.point.z) < FZ || h.point.x > 61), o = ray.ray.origin, d = ray.ray.direction, ms = [];
+  targets.forEach(g => g.traverse(m => { if (!m.isMesh) return; if (m.userData.fz == null) { const b = new T.Box3().setFromObject(m); m.userData.fz = Math.max(Math.abs(b.min.z), Math.abs(b.max.z)) > FZ && b.min.x < 61; } if (m.userData.fz) ms.push(m); }));
+  const un = t => { const p = o.clone().addScaledVector(d, t); p.y -= A.flex * flexAt(p.x, p.z); return p; };
+  let prev = null, found = null;
+  for (let t = Math.max(camera.near, 0.5); t < 420 && !found; t += 1.0) {
+    const p = o.clone().addScaledVector(d, t), inBox = Math.abs(p.z) > FZ - 1.5 && Math.abs(p.z) < TIP + 2 && p.x > 22 && p.x < 60 && p.y > -8 && p.y < 12;
+    if (!inBox) { prev = null; continue; }
+    const q = un(t); if (prev) { const dir = q.clone().sub(prev.q), len = dir.length(); ray2.set(prev.q, dir.normalize()); ray2.near = 0; ray2.far = len + 1e-3; const hs = ray2.intersectObjects(ms, false).filter(h => Math.abs(h.point.z) >= FZ); if (hs.length) { found = hs; hs.forEach(h => { h.distance += prev.t; }); } }
+    prev = { q, t };
+  }
+  return found ? out.concat(found).sort((a, b) => a.distance - b.distance) : out;
+}
 function pick(ev) {
   const r = cv.getBoundingClientRect(); ndc.set((ev.clientX - r.left) / r.width * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera); ray.near = camera.near;
   const targets = comps.filter(c => c.vis && !c.ghost).map(c => c.g);
-  const hits = ray.intersectObjects(targets, true), pl = CUTS[S.cut];
+  let hits = ray.intersectObjects(targets, true); const pl = CUTS[S.cut];
+  if (A.flex > 0.03) hits = flexHits(hits, targets);
   for (const h of hits) {
     let o = h.object, ok = true; while (o && o !== root) { if (!o.visible) { ok = false; break; } o = o.parent; }
     if (!ok) continue;
@@ -2207,11 +2264,11 @@ controls.addEventListener('start', () => { camAnim = null; if (S.view) { S.view 
 const TOUR = [
   { name: 'The longest airliner', tag: 'Dimensions', view: 'side', preset: 'aussen', cmp: true, set: { phase: 'park' },
     kurz: 'At 76.73 m long, the 777-9 replaces the 747-8 as the longest airliner. The orange outline shows an A321neo at the same stop position for comparison.',
-    html: '<p>The 777X is the third generation of the 777: a stretched 777-300ER fuselage with a new wing, new engines and a 787-style cabin. Boeing is developing two versions, the 777-9 for passengers and the 777-8F as a freighter.</p><dl class="facts"><div><dt>Length</dt><dd>76.73 m</dd></div><div><dt>Wingspan</dt><dd>' + WGL_SPAN.toFixed(1).replace('.', ',') + ' m with winglets</dd></div><div><dt>Height</dt><dd>19.53 m</dd></div><div><dt>Maximum take-off mass</dt><dd>351.5 t</dd></div><div><dt>Maximum landing mass</dt><dd>266.3 t</dd></div><div><dt>Fuel</dt><dd>197,356 L</dd></div><div><dt>Range</dt><dd>approx. 13,500 km</dd></div><div><dt>Seats</dt><dd>426 typical in 2 classes</dd></div></dl><p class="fine">As of December 2026: certification is under way; Boeing expects the first delivery in 2027.</p>' },
-  { name: 'Winglets', tag: '57', view: 'winglet', preset: 'aussen', set: { phase: 'park' },
-    kurz: 'Fixed winglets bend upwards at the wingtips. They weaken the tip vortex and so lower induced drag.',
-    html: '<p>At the wingtip, air flows from the lower surface (overpressure) around the tip to the upper surface (underpressure). This creates the tip vortex; it tilts the oncoming flow downwards and costs induced drag.</p><ol class="steps"><li>The winglet holds back the flow at the tip and makes the vortex smaller.</li><li>The gain is greatest at a high lift coefficient, that is in the climb and when the aircraft is heavy.</li><li>A winglet works much like more span, but needs less space at the gate.</li></ol><p class="fine">The production 777-9 solves this differently: it has folding, raked tips (71.75 m in flight, 64.85 m on the ground). This model shows fixed winglets.</p>' },
-  { name: 'The CFRP wing', tag: '57', view: 'top', preset: 'struktur', set: { phase: 'park' },
+    html: '<p>The 777X is the third generation of the 777: a stretched 777-300ER fuselage with a new wing, new engines and a 787-style cabin. Boeing is developing two versions, the 777-9 for passengers and the 777-8F as a freighter.</p><dl class="facts"><div><dt>Length</dt><dd>76.73 m</dd></div><div><dt>Wingspan</dt><dd>71.75 m (64.85 m folded)</dd></div><div><dt>Height</dt><dd>19.53 m</dd></div><div><dt>Maximum take-off mass</dt><dd>351.5 t</dd></div><div><dt>Maximum landing mass</dt><dd>266.3 t</dd></div><div><dt>Fuel</dt><dd>197,356 L</dd></div><div><dt>Range</dt><dd>approx. 13,500 km</dd></div><div><dt>Seats</dt><dd>426 typical in 2 classes</dd></div></dl><p class="fine">As of December 2026: certification is under way; Boeing expects the first delivery in 2027.</p>' },
+  { name: 'Folding wingtips', tag: '57', view: 'tip', preset: 'aussen', set: { phase: 'park' }, act: 'fold',
+    kurz: 'The outer 3.45 m of each wing fold up on the ground. In flight the 777-9 has the span of a code F aircraft, at the gate that of a 777-300ER.',
+    html: '<p>A long, slender wing has little induced drag, but 71.75 m of span would not fit the gates and taxiways built for the 777 (ICAO code E: span below 65 m). Boeing therefore hinges the raked tips: folded, the span is 64.85 m.</p><ol class="steps"><li>Parked and taxiing, the tips stand up. Tap the button to move them.</li><li>Before take-off the crew extends them; pins lock the hinge. If the tips are not extended and locked, the take-off configuration warning sounds.</li><li>In flight they cannot fold: the mechanism is locked and without power.</li><li>After landing the tips fold again once the aircraft has slowed down.</li></ol><ul class="exam"><li>More span at the same wing area ⇒ higher aspect ratio ⇒ lower induced drag, most of all in the climb and at high mass.</li><li>The tips are raked (swept back more strongly) instead of carrying winglets, as on the 787 and 777-300ER.</li><li>There is no fuel, no slat and no control surface in the folding part, so nothing but the hinge, actuator and locks crosses the fold.</li></ol>' },
+  { name: 'The CFRP wing', tag: '57', view: 'top', preset: 'struktur', set: { phase: 'park', foldCmd: 0 },
     kurz: 'The wing is built of carbon-fibre-reinforced plastic, longer and thinner than on the 777 and with a higher aspect ratio.',
     html: '<p>CFRP allows a more slender shape with the same strength; spars and skins are cured in autoclaves in a purpose-built hall in Everett. The leading edge is swept about 33°, the trailing edge almost straight inboard (Yehudi) so that the landing gear has room and the inboard flaps are large.</p><ul class="exam"><li>Higher aspect ratio ⇒ lower induced drag ⇒ less fuel burn in climb and cruise.</li><li>Thinner aerofoil ⇒ higher critical Mach number possible, but less tank volume per metre.</li><li>A long wing twists more: that is why the most important aileron (flaperon) is inboard.</li></ul>' },
   { name: 'GE9X: the largest engine', tag: '72', view: 'eng', preset: 'triebwerk', set: { phase: 'park', eng: [true, true], thr: 0.05, doorCmd: 0, apu: true },
@@ -2248,13 +2305,43 @@ function setMode(m) {
   document.querySelectorAll('#tabs button').forEach((b, i) => { b.textContent = MODE_TABS[m][i]; });
   if (m === 'model') { S.lblOnly = null; select(null); setCompare(false); runPreset(PRESETS[0]); }
   if (m === 'sys') { select(null); showStop(S.stop || TOUR[0]); }
-  setTab('teile'); lastLive = ''; syncLive(true); dirty = true;
+  setTab('teile'); lastLive = ''; syncLive(true); dirty = true; nextBar();
 }
 $('modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); });
 document.querySelectorAll('#tabs button').forEach((b, i) => { b.textContent = MODE_TABS.model[i]; });
 const STOP_ACTS = {
-  gear: () => '<button type="button" class="btn prim" data-a="gear">' + (A.gearCmd ? 'Retract gear' : 'Extend gear') + '</button>'
+  gear: () => '<button type="button" class="btn prim" data-a="gear">' + (A.gearCmd ? 'Retract gear' : 'Extend gear') + '</button>',
+  fold: () => '<button type="button" class="btn prim" data-a="fold">' + (A.foldCmd ? 'Extend wingtips' : 'Fold wingtips') + '</button>'
 };
+/* Weiter-Leiste (Dejans Regel: «Weiter» ist immer sichtbar und bedienbar): steht während des Rundgangs fest unten im Menü, am Handy über
+   der Reiterleiste. Im Reiter Tour blättert sie die Stationen; in Controls und Info führt sie zur offenen Station zurück. Wie crj900/. */
+const NX = document.createElement('div'); NX.className = 'rl-away b777-next'; NX.hidden = true;
+(document.querySelector('.ar-side') || document.body).appendChild(NX);
+const arTab = () => { const at = document.querySelector('.ar-tab[aria-selected=true]'); return at ? at.dataset.tab : ''; };
+function nextBar() {
+  const tab = arTab(), i = TOUR.indexOf(S.stop), on = S.mode === 'sys' && i >= 0;
+  /* Controls aus dem Rundgang: Bedienfeld einblenden (sonst bliebe der Reiter leer); zurück im Reiter Tour wieder die Erklärung */
+  if (on && tab === 'controls' && document.body.dataset.rp !== 'ctl') document.body.dataset.rp = 'ctl';
+  if (on && tab === 'systems' && document.body.dataset.rp === 'ctl') document.body.dataset.rp = '';
+  NX.hidden = !on; document.body.classList.toggle('rl-away-on', on); if (!on) return;
+  const here = tab === 'systems', p = TOUR[i - 1], n = TOUR[i + 1];
+  const l = here ? (p ? [i - 1, '‹ Station ' + i, p.name] : null) : [i, '‹ Back to station ' + (i + 1), TOUR[i].name];
+  NX.innerHTML = (l ? '<button type="button" class="rl-aw-l" data-g="' + l[0] + '"><small>' + l[1] + '</small><b>' + esc(l[2]) + '</b></button>' : '<span class="rl-aw-l"><small>Station 1 of ' + TOUR.length + '</small><b>' + esc(TOUR[i].name) + '</b></span>') +
+    '<button type="button" class="rl-btn p" data-g="' + (n ? i + 1 : 0) + '" title="' + esc((n || TOUR[0]).name) + '">' + (n ? 'Next ›' : 'Start again') + '</button>';
+}
+NX.addEventListener('click', e => {
+  const b = e.target.closest('[data-g]'); if (!b) return;
+  const k = +b.dataset.g, back = k === TOUR.indexOf(S.stop);
+  if (arTab() !== 'systems' && window.Rahmen) window.Rahmen.show('systems');
+  if (document.body.dataset.rp === 'ctl') document.body.dataset.rp = '';
+  if (!back) showStop(TOUR[k]);
+  nextBar();
+  /* Anfang der Erklärung zeigen; am Handy unter das stehende Bild rollen */
+  const pn = document.querySelector('[data-panel=systems]');
+  if (PHONE.matches) window.scrollBy({ top: docEl.getBoundingClientRect().top - stage.getBoundingClientRect().bottom - 8, behavior: REDUCED ? 'auto' : 'smooth' });
+  else if (pn) pn.scrollTop = Math.max(0, docEl.getBoundingClientRect().top - pn.getBoundingClientRect().top + pn.scrollTop - 12);
+});
+document.querySelectorAll('.ar-tab').forEach(b => new MutationObserver(nextBar).observe(b, { attributes: true, attributeFilter: ['aria-selected'] }));
 function showStop(d) {
   S.stop = d;
   const p = PRESETS.filter(q => q.id === d.preset)[0];
@@ -2271,14 +2358,15 @@ function renderStop() {
   const d = S.stop, i = TOUR.indexOf(d);
   docEl.innerHTML = '<div class="dh"><div><p class="ata" style="--c:#ffb224"><i></i>Station ' + (i + 1) + ' of ' + TOUR.length + ' · ' + esc(d.tag) + '</p><h2>' + esc(d.name) + '</h2></div></div>' +
     '<p class="kurz">' + esc(d.kurz) + '</p>' + (d.act ? '<div class="demo">' + STOP_ACTS[d.act]() + '</div>' : '') + d.html +
-    '<div class="demo"><button type="button" class="btn" data-a="prev"' + (i ? '' : ' disabled') + '>‹ Back</button><button type="button" class="btn prim" data-a="next"' + (i < TOUR.length - 1 ? '' : ' disabled') + '>Next ›</button></div>' +
+    /* Zurück und Weiter stehen in der festen Leiste unten (nextBar), nicht mehr am Ende des Textes */
     '<button type="button" class="btn" data-a="ctl" style="width:100%">Open controls</button>';
-  docEl.scrollTop = 0;
+  docEl.scrollTop = 0; nextBar();
 }
 docEl.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, i = TOUR.indexOf(S.stop);
   if (a === 'next' && i < TOUR.length - 1) showStop(TOUR[i + 1]);
   if (a === 'prev' && i > 0) showStop(TOUR[i - 1]);
+  if (a === 'fold') { A.air = false; A.foldCmd = A.foldCmd ? 0 : 1; anyCmd(); renderStop(); }
   if (a === 'gear') { A.gearCmd = A.gearCmd ? 0 : 1; if (!A.gearCmd) A.air = true; anyCmd(); renderStop(); }
   if (a === 'ctl') { document.body.dataset.rp = 'ctl'; if (PHONE.matches) setTab('bed'); }
 });
@@ -2308,6 +2396,7 @@ function frame(now) {
   }
 }
 /* ====================== START ====================== */
+flexPatch();   // auch Kabine, Systeme und Lichter biegen mit
 setFuel();
 runPreset(PRESETS[0], 0);
 setPhase('park');
