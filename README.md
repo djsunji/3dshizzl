@@ -3026,7 +3026,7 @@ Lernmodell, nicht für Flugbetrieb oder Unterhalt. Prüfströme A bis D und Zone
 - Flugplatz aus der Nähe: Zurückstossen, Rollen, Start, Blick aus der Turmkanzel, Vorfeld und Manövrierfläche eingefärbt, Fahrzeug auf der Piste mit Durchstart, Start bei VMC und im Nebel
 - Kette der Stellen zum Antippen, von Delivery bis Ground in Mailand. «Milan not ready»: Zürich behält den Flug und lässt ihn warten
 - Fluginformationsdienst mit Gewitter, ausgefallenem VOR, Freiballon und Gegenverkehr, AFIS in Samedan, Alarmdienst mit den drei Phasen
-- 22 Lektionen in sechs Gruppen, je mit Watch, Try it, «Exam tip» und Frage; Übung mit 31 Fragen und «Who is it?» mit immer neuen Stellen auf dem Flug
+- 22 Lektionen in sieben Gruppen, je mit Watch, Try it, «Exam tip» und Frage; Übung mit 31 Fragen und «Who is it?» mit immer neuen Stellen auf dem Flug
 
 ### Bauen
 
