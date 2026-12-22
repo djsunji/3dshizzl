@@ -510,7 +510,7 @@ details.sec[open]>summary::after{transform:rotate(225deg)}
       <input type="range" id="ped" min="-60" max="60" value="0" step="1">
       <button type="button" class="btn" id="ctr">Centre cyclic and pedals</button>
       <label class="opt"><span><b>Air through the rotor</b><small>Downwash in the hover</small></span><input type="checkbox" class="ar-sw" id="airBtn"></label>
-      <label class="opt"><span><b>Blade airspeed on the disc</b><small>Red: fast, blue: slow, dark: reverse flow</small></span><input type="checkbox" class="ar-sw" id="discBtn"></label>
+      <label class="opt"><span><b>Blade airspeed on the disc</b><small>Red: fast, blue: slow, violet: reverse flow</small></span><input type="checkbox" class="ar-sw" id="discBtn"></label>
       <div class="slide"><label for="dspd">Airspeed for the coloured disc</label><output id="dspdOut">95 kt</output></div>
       <input type="range" id="dspd" min="0" max="95" value="95" step="1">
     </details>
@@ -2198,13 +2198,17 @@ const tblurM = new T.Mesh(new T.CircleGeometry(H3.RT, 40), new T.MeshBasicMateri
 tblurM.position.set(H3.tailX, TRY, TRZ); tblurM.raycast = function () {}; tblurM.renderOrder = 8; tblurM.userData.cap = true; P_TROT.g.add(tblurM);
 const P_DISC = part('rotor-disc', 'rotor', { on: false });
 const discCv = document.createElement('canvas'); discCv.width = discCv.height = 512; const discTx = new T.CanvasTexture(discCv); discTx.encoding = T.sRGBEncoding;
-const discM = new T.Mesh(new T.CircleGeometry(H3.R, 72), new T.MeshBasicMaterial({ map: discTx, transparent: true, opacity: 0.82, depthWrite: false, side: T.DoubleSide, toneMapped: false }));
-discM.rotation.x = -PI / 2; discM.position.y = 0.06; discM.renderOrder = 9; discM.raycast = function () {}; const discG = new T.Group(); discG.position.y = HUBY; discG.add(discM); P_DISC.g.add(discG);
-/* Farbe der Anströmung: blau langsam, grün, gelb, rot schnell; dunkel = Rückanströmung. Bild: oben = Nase, rechts = rechts. */
-function discColor(kt) { if (kt < 0) return [26, 14, 40]; const t = clamp(kt / 480, 0, 1), S = [[0, [38, 60, 160]], [0.3, [42, 130, 220]], [0.55, [60, 190, 140]], [0.78, [240, 200, 60]], [1, [226, 62, 44]]]; for (let i = 1; i < S.length; i++) if (t <= S[i][0]) { const f = (t - S[i - 1][0]) / (S[i][0] - S[i - 1][0]); return S[i - 1][1].map((v, k) => lerp(v, S[i][1][k], f)); } return S[4][1]; }
+/* Die Scheibe ist ein flacher Kegel und folgt dem Konus der Blätter, damit sie genau in der Blattebene liegt */
+const discGeo = new T.RingGeometry(0.001, H3.R, 96, 12), discR = []; { const p = discGeo.attributes.position; for (let i = 0; i < p.count; i++) discR.push(Math.hypot(p.getX(i), p.getY(i))); }
+let discK = -1;
+function coneDisc(k) { if (Math.abs(k - discK) < 0.0005) return; discK = k; const p = discGeo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.max(0, discR[i] - FLAPR) * Math.tan(k)); p.needsUpdate = true; }
+const discM = new T.Mesh(discGeo, new T.MeshBasicMaterial({ map: discTx, transparent: true, opacity: 0.82, depthWrite: false, side: T.DoubleSide, toneMapped: false }));
+discM.rotation.x = -PI / 2; discM.renderOrder = 9; discM.raycast = function () {}; const discG = new T.Group(); discG.position.y = HUBY; discG.add(discM); P_DISC.g.add(discG);
+/* Farbe der Anströmung: blau langsam, grün, gelb, rot schnell; violett = Rückanströmung. Bild: oben = Nase, rechts = rechts. */
+function discColor(kt) { if (kt < 0) return [112, 40, 150]; const t = clamp(kt / 480, 0, 1), S = [[0, [38, 60, 160]], [0.3, [42, 130, 220]], [0.55, [60, 190, 140]], [0.78, [240, 200, 60]], [1, [226, 62, 44]]]; for (let i = 1; i < S.length; i++) if (t <= S[i][0]) { const f = (t - S[i - 1][0]) / (S[i][0] - S[i - 1][0]); return S[i - 1][1].map((v, k) => lerp(v, S[i][1][k], f)); } return S[4][1]; }
 function paintDisc(cv2, v, scale) {
   const g = cv2.getContext('2d'), W = cv2.width, id = g.createImageData(W, W), d = id.data, c = W / 2, R = c * (scale || 0.995);
-  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = (x + 0.5 - c) / R, dy = (c - y - 0.5) / R, r = Math.hypot(dx, dy); if (r > 1 || r < 0.09) continue; const q = discColor(bladeSpeed(r, 0, 0) + v * dx / r), i = (y * W + x) * 4; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 235; }
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const dx = (x + 0.5 - c) / R, dy = (c - y - 0.5) / R, r = Math.hypot(dx, dy); if (r > 1 || r < 0.012) continue; const q = discColor(bladeSpeed(r, 0, 0) + v * dx / r), i = (y * W + x) * 4; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 235; }
   g.putImageData(id, 0, 0);
 }
 let discV = -1; function setDisc(v) { v = Math.round(v); if (v === discV) return; discV = v; paintDisc(discCv, v); discTx.needsUpdate = true; }
@@ -2858,7 +2862,7 @@ const INFO = {
   'lag-dampers': { n: 'Lead-lag dampers', d: 'One damper per blade limits the movement about the vertical hinge. Together with the dampers of the skid gear they prevent ground resonance.', a: () => { const al = ROT.psi - 0.55; return V(Math.cos(al) * 0.19, HUBY, -Math.sin(al) * 0.19); } },
   swashplate: { n: 'Swashplate', d: 'Transfers the control movements from the airframe to the turning rotor. The lower ring stands still and is moved by the control rods; the upper ring turns with the rotor. Collective raises or lowers the whole swashplate, cyclic tilts it.', a: [0.1, 2.385, 0.04] },
   'pitch-links': { n: 'Pitch links', d: 'One rod per blade from the turning ring of the swashplate to the pitch horn. When a link goes up, the pitch angle of its blade increases.', a: () => { const g = ROT.psi + LEAD; return V(Math.cos(g) * SWR, 2.51, -Math.sin(g) * SWR); } },
-  'rotor-disc': { n: 'Rotor disc: blade airspeed', d: 'Colours show the airspeed at every point of the disc, seen in one instant: blue slow, red fast. The black circle near the hub on the left is the reverse-flow region, where air meets the blade from behind.', a: [0, 2.72, 0] },
+  'rotor-disc': { n: 'Rotor disc: blade airspeed', d: 'Colours show the airspeed at every point of the disc, seen in one instant: blue slow, red fast. The violet circle that touches the hub on the left is the reverse-flow region, where air meets the blade from behind.', a: [0, 2.72, 0] },
   airflow: { n: 'Air through the rotor', d: 'With engine power the rotor accelerates air downwards. In autorotation the helicopter sinks and the air flows through the disc from below.', a: [2.0, 1.6, 0.2] },
   /* ----- Tail rotor ----- */
   'tail-gearbox': { n: 'Tail rotor gearbox', d: 'Bevel gears turn the drive through 90°. It has its own oil supply and a chip detector with a warning light.', a: [-4.62, 1.78, 0] },
@@ -2989,11 +2993,11 @@ const LESSONS = [
     q: { q: 'Rotor anticlockwise from above, cyclic forward: where is the pitch angle of a blade smallest?', a: ['Over the nose', 'On the right-hand side', 'Over the tail'], c: 1, why: 'The lowest position over the nose follows 90° after the smallest pitch. An anticlockwise blade passes the right side one quarter turn before the nose.' },
     set: { cam: [4.6, 4.5, -5.6, 0.1, 2.3, 0], wide: true, run: 'full', motion: 'slow', cyc: [0, 1], coll: 0.4, hud: 'blade', labels: ['blades'] } },
   { t: 'Dissymmetry of lift', s: 'Advancing and retreating blade',
-    b: '<p>In forward flight the advancing blade (right side) meets the air with rotor speed <b>plus</b> airspeed, the retreating blade (left) with rotor speed <b>minus</b> airspeed. The coloured disc shows the speed at every point.</p><p>Without a way out the right side would make more lift and the helicopter would roll over. The hinges solve it: the advancing blade <b>flaps up</b>, which reduces its angle of attack; the retreating blade flaps down and gains angle of attack.</p><p>This has a limit: at high speed the retreating blade tip needs so much angle of attack that it <b>stalls</b>. The nose pitches up and the helicopter rolls to the left.</p>',
+    b: '<p>In forward flight the advancing blade (right side) meets the air with rotor speed <b>plus</b> airspeed, the retreating blade (left) with rotor speed <b>minus</b> airspeed. The coloured disc shows the speed at every point. In the violet circle beside the hub the air meets the blade from behind (reverse flow).</p><p>Without a way out the right side would make more lift and the helicopter would roll over. The hinges solve it: the advancing blade <b>flaps up</b>, which reduces its angle of attack; the retreating blade flaps down and gains angle of attack.</p><p>This has a limit: at high speed the retreating blade tip needs so much angle of attack that it <b>stalls</b>. The nose pitches up and the helicopter rolls to the left.</p>',
     x: 'Retreating blade stall is favoured by high airspeed, high mass, low rotor RPM, high density altitude, turbulence and steep turns. Recovery: lower the collective and reduce speed; do not push the cyclic forward.',
     acts: [['disc:0', 'Hover'], ['disc:50', '50 kt'], ['disc:95', '95 kt (VNE)']],
     q: { q: 'What compensates for the dissymmetry of lift in forward flight?', a: ['The tail rotor', 'Blade flapping: the advancing blade rises and loses angle of attack', 'A faster turning rotor'], c: 1, why: 'Flapping up reduces the angle of attack on the advancing side, flapping down increases it on the retreating side.' },
-    set: { cam: [3.4, 8.6, -4.2, -0.3, 2.3, 0], wide: true, run: 'full', motion: 'slow', coll: 0.4, disc: 95, show: ['rotor-disc'], hud: 'disc', labels: [] } },
+    set: { cam: [-1.3, 15, 0.01, -0.5, 2.66, 0], wide: true, run: 'full', motion: 'slow', coll: 0.4, disc: 95, show: ['rotor-disc'], hud: 'disc', labels: [] } },
 
   { g: 'The tail rotor' },
   { t: 'Torque and the tail rotor', s: 'Why there is a second rotor',
@@ -3242,7 +3246,7 @@ function updateRunVisuals(dt, rot) {
   ROT.a += (E.cy * 0.10 * Math.min(1, n * 1.4) - ROT.a) * Math.min(1, dt * 5); ROT.b += (E.cx * 0.10 * Math.min(1, n * 1.4) - ROT.b) * Math.min(1, dt * 5);
   ROT.cone += ((n > 0.05 ? 0.052 * up : 0) - ROT.cone) * Math.min(1, dt * 4); ROT.col += ((1 + 12 * E.coll) * D2R - ROT.col) * Math.min(1, dt * 6); droopK = 1 - sstep(0.05, 0.75, n);
   setRotor(ROT.psi, ROT.a, ROT.b, ROT.cone, ROT.col, droopK, E.reson * 0.10, 0.03 * n); setTail(mod(ROT.psi * TAILUP * BEVEL, TAU * 1000), (4 + 16 * clamp(E.tailT + 0.05, -0.2, 1.1)) * D2R);
-  setBelts(E.clutch); setTanks(E.fuelM, E.fuelA); setDisc(S.disc);
+  setBelts(E.clutch); setTanks(E.fuelM, E.fuelA); setDisc(S.disc); coneDisc(ROT.cone);
   const bl = S.blur && S.motion === 'real' && !S.pause ? sstep(0.3, 0.85, n) : 0; blurM.material.opacity = bl * 0.34; tblurM.material.opacity = bl * 0.3; blurM.visible = tblurM.visible = bl > 0.01; [blurG, discG].forEach(g => { g.rotation.set(ROT.b, 0, -ROT.a); });
   const key = [E.cx, E.cy, E.coll, E.ped, E.thr, S.door].map(v => v.toFixed(3)).join(); if (key !== surfKey) { surfKey = key; setControls(E.cx, E.cy, E.coll, E.ped, E.thr); throttlePlate.rotation.z = (6 + 76 * E.thr) * D2R; setDoors(S.door); return true; }
   return rot !== 0 || (E.nr > 0.01 && !S.pause) || E.reson > 0 || E.h > 0;
