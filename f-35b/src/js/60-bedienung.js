@@ -294,7 +294,7 @@ function tick(dt) {
   else if (camera.fov > FOV + 0.5 && camera.position.distanceTo(controls.target) > 2.4) { inCockpit = false; MAT.glass.opacity = 0.06 + 0.44 * S.skin; byId.pilot.g.visible = partShown(byId.pilot); camera.fov = Math.max(FOV, camera.fov - dt * 60); camera.updateProjectionMatrix(); moved = true; }      // aus dem Cockpit herausgezoomt: wieder der normale Bildwinkel
   controls.update();
   { const gy = GROUND + 0.12 - (E.fly || E.jet ? E.alt : 0); if (!inCockpit && LANDUNG.visible + SHIP.visible && camera.position.y < gy) camera.position.y = gy; }                    // nicht unter den Boden
-  if (!S.mute && (moved || fl || dirty || lit || sys || E.seq || ((E.fly || E.jet) && !S.pause))) { updateLabels(); renderer.render(scene, camera); dirty = false; }
+  if (!S.mute && (moved || fl || dirty || lit || sys || E.seq || ((E.fly || E.jet) && !S.pause))) { updateLabels(); root.updateMatrixWorld(); ROOTINV.value.copy(root.matrixWorld).invert(); renderer.render(scene, camera); dirty = false; }
   syncRun(); drawCharts(); drawPanel();
 }
 function frame(now) { if (!loopOn) return; requestAnimationFrame(frame); const dt = clamp((now - lastT) / 1000, 0, 0.25); lastT = now; tick(dt); }

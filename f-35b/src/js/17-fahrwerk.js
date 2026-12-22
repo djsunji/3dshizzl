@@ -26,7 +26,7 @@ const GP = { n: [3.92, 1.42], m: [9.38, 1.56, 1.38], rn: 0.23, rm: 0.41, zm: 2.0
   P_GD.bay = new T.Group(); P_GD.g.add(P_GD.bay); const patch = (f, d0, d1, t0, t1, out) => P_GD.bay.add(new T.Mesh(surf((u, v) => f(lerp(d0, d1, u), lerp(t0, t1, v), 0.004), 18, 8, { out: out }), MAT.bay));
   const under = (d, z) => { const h = halfOf(bodyC, d), a = h[NT + NSD]; return lerp(bodyC(d)[2], a[0], Math.pow(clamp(z / a[1], 0, 1), 3)); };
   [1, -1].forEach(s => {
-    const nf = (d, t, o) => V(X(d), under(d, t) - o, s * t), mf = (d, t, o) => V(X(d), t - o * 0.5, s * (sideAt(wideC, d, t) + o)); door(nf, 2.55, 4.12, 0.30, 0.0, V(0, -1, 0), s * 92, 0); patch(nf, 2.56, 4.10, 0.0, 0.30, V(0, -1, 0)); door(mf, 7.95, 9.62, 1.78, 0.98, V(0, -0.3, s), s * 88, 1); patch(mf, 7.97, 9.6, 1.77, 1.0, V(0, -0.3, s));
+    const nf = (d, t, o) => V(X(d), under(d, t) - o, s * t), mf = (d, t, o) => V(X(d), t - o * 0.5, s * (sideAt(wideC, d, t) + o)); door(nf, 2.55, 4.12, 0.30, 0.0, V(0, -1, 0), s * 92, 0); patch(nf, 2.56, 4.10, 0.0, 0.30, V(0, -1, 0)); door(mf, 7.95, 9.62, 1.78, 1.05, V(0, -0.3, s), s * 88, 1); patch(mf, 7.97, 9.6, 1.77, 1.07, V(0, -0.3, s));
   });
 })();
 function setGear(k) {

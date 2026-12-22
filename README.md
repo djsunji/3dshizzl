@@ -3023,6 +3023,7 @@ Lernmodell, nicht für Flugbetrieb oder Unterhalt. Prüfströme A bis D und Zone
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/f-35b](https://djsunji.github.io/3dshizzl/f-35b/)
 
 - 74 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; Hubgebläse, Kupplung und Triebwerk lassen sich längs aufschneiden
+- Aussenform und Lackierung nach dem Seitenriss des Herstellers und nach Fotos: schräg abfallende Schultern über den Einlaufkanälen, gewölbte Flanken, dunkles Grau mit helleren Streifen über den Fugen, eigene Bilder für Rücken, Bauch und Flanke
 - Senkrecht starten, schweben, auf der Stelle drehen, seitwärts gleiten und senkrecht landen; die Regler bedienen das Flugzeug auch von Hand
 - Umbau im Flug: Klappen öffnen, die Kupplung bringt das Gebläse auf Drehzahl, die Verriegelung greift, die Düse schwenkt
 - Kurzstart mit 15 bis 27 t, Übergang vom Flügel auf die Strahlen, rollende Landung mit 70 kt, Landung auf einem Schiffsdeck in Fahrt
@@ -3044,6 +3045,6 @@ node f-35b/src/pruefen.js
 
 ### Hinweis
 
-Lernmodell, nicht für den Flugbetrieb. Nur öffentliche Quellen: Masse und Leistungen nach dem [Datenblatt des Herstellers](https://www.f35.com/) und der [Royal Air Force](https://www.raf.mod.uk/aircraft/lightning/), Hubsystem mit Schubanteilen, Kupplung und Schwenkdüse nach Rolls-Royce und Wikipedia ([LiftSystem](https://en.wikipedia.org/wiki/Rolls-Royce_LiftSystem), [F135](https://en.wikipedia.org/wiki/Pratt_%26_Whitney_F135)), Steuerung im Schweben nach [Ingenia](https://www.ingenia.org.uk/), Sog und Fontäne nach Berichten der NASA, rollende Landung nach [Wikipedia (SRVL)](https://en.wikipedia.org/wiki/Shipborne_rolling_vertical_landing).
+Lernmodell, nicht für den Flugbetrieb. Nur öffentliche Quellen: Masse und Leistungen nach dem [Datenblatt des Herstellers](https://www.f35.com/) und der [Royal Air Force](https://www.raf.mod.uk/aircraft/lightning/), Hubsystem mit Schubanteilen, Kupplung und Schwenkdüse nach Rolls-Royce und Wikipedia ([LiftSystem](https://en.wikipedia.org/wiki/Rolls-Royce_LiftSystem), [F135](https://en.wikipedia.org/wiki/Pratt_%26_Whitney_F135)), Steuerung im Schweben nach [Ingenia](https://www.ingenia.org.uk/), Umriss, Fugen und Farbton nach dem Seitenriss, der Draufsicht und Fotos auf [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Lockheed_Martin_F-35B_Lightning_II), Sog und Fontäne nach Berichten der NASA, rollende Landung nach [Wikipedia (SRVL)](https://en.wikipedia.org/wiki/Shipborne_rolling_vertical_landing).
 
 Angenähert oder als Lehrwerte gewählt sind Auftriebs- und Widerstandskurven, Hubverlust in Bodennähe, Schwebemasse bei Hitze und Höhe, Startstrecken, Steuergesetze, Zeiten der Abläufe, Kupplungstemperatur, Aufteilung der Tanks, das Innere des Triebwerks, Leitungen, Geräteplätze und die Anzeigen im Cockpit und im Helm. Das Schiff ist ein neutrales Beispiel, die Kennung ein Platzhalter.
