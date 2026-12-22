@@ -154,6 +154,30 @@ prüft den Rechenkern ohne Browser: Kurbeltrieb, Zündfolge, Steuerzeiten, Nocke
 
 Lehrmodell, kein offizielles Material von Textron Aviation oder Lycoming und nicht für operative Zwecke. Hauptabmessungen, Ruderausschläge und Systemdaten folgen den veröffentlichten Angaben zur Cessna 172S (Flughandbuch der 172S, Revision 5, und Kennblatt 3A12 der FAA); Die Aussenhaut folgt einem Foto mit zurückgerechneter Kamera, auf rund 2 cm genau; Leitungsführung und die Lage kleiner Bauteile sind angenähert, die Lackierung ist neutral und ohne Kennzeichen. Der Motor zeigt den Aufbau eines Lycoming-Vierzylinders mit den Massen des IO-360. Die Steuerzeiten sind typische Lehrwerte, der Rädertrieb ist vereinfacht (die Nockenwelle hängt direkt am Zahnrad der Kurbelwelle), je Ventil ist eine Feder gezeichnet und von den zwei Unterdruckpumpen der 172S eine. Der Motorlauf ist eine schematische Simulation für den Standlauf auf Meereshöhe mit plausiblen Werten, nicht mit Werten aus dem Flughandbuch; der Kraftstoffverbrauch läuft 15-fach beschleunigt, die Drehung ist stark verlangsamt dargestellt. Grenzwerte stehen immer im Flughandbuch des einzelnen Flugzeugs. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
+## Turbolader und Dieselmotor (Turbocharger & Diesel Engine)
+
+`turbolader/` (Seitentitel «Turbocharger & Diesel Engine», auf Englisch) zeigt den aufgeladenen Kolbenmotor und den Flugdiesel für das Fach 021 (Dejan, 22.12.2026). Vorbilder sind der Continental TSIO-360-RB der Piper Seneca V und der Austro Engine AE300 der Diamond DA42. Das Modell ergänzt `cessna-172/` (Saugmotor, Vergaser, Zündung) und wiederholt dessen Inhalt nicht. Reiter Lessons · Turbo · Cycle · Diesel.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/turbolader](https://djsunji.github.io/3dshizzl/turbolader/)
+
+- Reiter Turbo: Turbolader im Schnitt mit Turbine, Verdichter, Welle und Öl im Lager. Wastegate mit Öldruck-Steller, Regler mit Balg, Ladeluftkühler, Überdruckventil. Steigflug bis 25,000 ft, kritische Höhe bei 19,500 ft. Zum Vergleich festes Wastegate, Motor ohne Lader und mechanischer Lader. Wastegate klemmt offen oder zu, Abstellen mit und ohne Leerlauf
+- Reiter Cycle: Benzin- und Dieselzylinder im gleichen Massstab über den gleichen Kurbelwinkel, mit Flammenfront, Einspritzstrahlen, Klopfen, Last und Druckverlauf
+- Reiter Diesel: AE300 aufgeschnitten mit Common Rail, Glühkerzen, Wasserkühlung, Drehschwingungsdämpfer, Getriebe 1.69 : 1 und ECU A/B. Ausfall von Strom und Ladedruckregelung
+- 25 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `turbolader/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `25-formen.js` und `28-bauteile.js` Gussteile im Schnitt, Rohre, Zahnräder, Strömung; `30-turbo.js` Turbolader; `35-benzin.js` Seneca-Motor und mechanischer Lader; `40-diesel.js` AE300; `45-zylinder.js`; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Kurven, Bedienung).
+
+```sh
+node turbolader/src/build.js
+node turbolader/src/pruefen.js
+```
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Aus Unterlagen der Hersteller, dem EASA-Kennblatt und dem Flughandbuch der DA42 NG: Leistung, Drehzahl, Hubraum, Verdichtung, Gewicht, 19,500 ft der Seneca V, Ladedruck, Getriebe, Verbrauch und Temperaturgrenzen des AE300, 30 Minuten Pufferbatterie. Der Zwischenfall vom März 2007 stammt aus AVweb. Lehrwerte sind 38 inHg, Drehzahl und Temperaturen des Laders, Abkühlkurve, Zylinderdrücke, Raildruck und die kritische Höhe des AE300 (10,000 ft). Der Lader der Seneca ist vergrössert, Leitungen und Nebenteile sind zum Zeigen auseinandergezogen, der AE300 steht aufrecht statt geneigt. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
 ## Navigationsglobus, General Navigation auf der Kugel
 
 `navigationsglobus/` ist ein interaktiver 3D-Globus für die ATPL-Theorie General Navigation: zwei Positionen setzen, Thema wählen, Konstruktion auf der Kugel ansehen und den Rechenweg ablesen. Die Seite ist auf Englisch, für angehende Linienpilotinnen und Linienpiloten, mit den Begriffen der EASA-Prüfung. Im gemeinsamen Menü stehen Themen und Übungen unter Lessons, die Route unter Parts, die Einstellungen des Globus unter View und Anleitung und Quellen unter Info.
