@@ -221,7 +221,7 @@ function hT(x, z) {
   { const d = dirT(RWY_TRK), q = dirT(RWY_TRK + 90), u = (x - THR.x) * d.x + (z - THR.z) * d.z, v = (x - THR.x) * q.x + (z - THR.z) * q.z, k = 1 - sstep(0, 0.6, Math.hypot(Math.max(-1.1 - u, u - RWY_LEN - 0.5, 0), Math.max(0, Math.abs(v) - 0.4)));
     if (k > 0) h = lerp(h, THR_EL - 0.003, k); }
   // Seebecken
-  { const e = lakeE(x, z); if (e < 1.3) { const b = LAKE.y + 0.05 * (e - 1); h = e < 1 ? Math.min(h, b) : Math.min(h, lerp(b, h, sstep(1, 1.3, e))); } }
+  { const e = lakeE(x, z); if (e < 1.4) { const b = LAKE.y + 0.05 * (e - 1.12); h = e < 1.12 ? Math.min(h, b) : Math.min(h, lerp(b, h, sstep(1.12, 1.4, e))); } }
   return h;
 }
 
@@ -307,21 +307,20 @@ function land(x, z) {
 const VILLAGES = (() => {
   const R = rnd(5), towns = [[3.9, -3.3, 1.2], [-6.3, -1.8, 0.9], [-0.9, -4.7, 1.0], [8.4, -2.4, 1.1], [13.4, 3.0, 1.0], [-5.0, -5.8, 0.8], [5.4, -10.0, 1.1], [-2.8, -12.4, 1.0], [18.2, -4.6, 1.2], [15.4, -11.4, 1.0], [-3.6, 2.9, 0.7], [6.4, 3.1, 0.8]];
   const inRwy = (x, z) => { const u = (x - THR.x) * dirT(RWY_TRK).x + (z - THR.z) * dirT(RWY_TRK).z, v = (x - THR.x) * dirT(RWY_TRK + 90).x + (z - THR.z) * dirT(RWY_TRK + 90).z; return u > -1.2 && u < RWY_LEN + 0.6 && Math.abs(v) < 0.42; };
+  // Strassen gehen gebogen vom Platz aus; Häuser stehen lose daneben, aussen seltener, und halten Abstand
   return towns.map(([x, z, s]) => {
-    const a0 = R() * Math.PI, streets = [[a0, 0.75 * s], [a0 + 1.4 + R() * 0.4, 0.42 * s], [a0 - 1.2 - R() * 0.4, 0.32 * s]], houses = [];
-    for (const [a, len] of streets) {
-      const d = [Math.cos(a), Math.sin(a)];
-      for (let t = 0.03; t < len; t += 0.024 + R() * 0.02) for (const side of [-1, 1]) {
-        if (R() < 0.2) continue;
-        const off = side * (0.016 + R() * 0.012), px = x + d[0] * t - d[1] * off, pz = z + d[1] * t + d[0] * off;
-        if (inRwy(px, pz) || Math.abs(hAt(px + 0.03, pz) - hAt(px - 0.03, pz)) > 0.012) continue;
-        houses.push([px, pz, a + (R() - 0.5) * 0.15, 0.8 + R() * 0.6, R()]);
-      }
-    }
+    const a0 = R() * TAU, n = 5, streets = [], houses = [];
+    for (let k = 0; k < n; k++) { const a = a0 + (k + (R() - 0.5) * 0.5) / n * TAU, len = (k < 2 ? 0.5 : 0.3) * s * (0.8 + 0.5 * R()), bow = (R() - 0.5) * 0.7, pts = []; for (let i = 0; i <= 8; i++) { const u = i / 8, w = a + bow * u; pts.push([x + Math.cos(w) * len * u, z + Math.sin(w) * len * u]); } streets.push(pts); }
+    const put = (px, pz, ang, k) => { if (inRwy(px, pz) || lakeE(px, pz) < 1.15 || Math.abs(hAt(px + 0.03, pz) - hAt(px - 0.03, pz)) > 0.012 || Math.hypot(px - x, pz - z) < 0.028 || houses.some(h => (h[0] - px) ** 2 + (h[1] - pz) ** 2 < 0.00034)) return; houses.push([px, pz, ang, k, R()]); };
+    for (const st of streets) for (let i = 0; i < 8; i++) { const a = st[i], b = st[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L, ang = Math.atan2(dz, dx);
+      for (let t = 0; t < L; t += 0.021) for (const side of [-1, 1]) for (const row of [0, 1, 2]) { if (R() < 0.14 + 0.24 * row + 0.05 * i) continue; const off = side * (0.0145 + row * 0.027 + R() * 0.009), u = t + R() * 0.012; put(a[0] + dx * u - dz * off, a[1] + dz * u + dx * off, ang + (R() < 0.3 ? Math.PI / 2 : 0) + (R() - 0.5) * 0.25, 0.7 + R() * R() * 1.1); } }
     return { x, z, s, streets, houses };
   });
 })();
+// Bauernhöfe ausserhalb der Dörfer: Haus und Scheune
+const FARMS = (() => { const R = rnd(19), L = []; for (let i = 0; i < 260; i++) { const x = -8 + R() * 30, z = 4 - R() * 21; if (rwyDist(x, z) < 0.6 || lakeE(x, z) < 1.25 || VILLAGES.some(v => Math.hypot(v.x - x, v.z - z) < v.s * 0.7)) continue; if (Math.abs(hAt(x + 0.05, z) - hAt(x - 0.05, z)) > 0.008) continue; L.push([x, z, R() * TAU, 1, R()]); } return L; })();
 let maskTex = null;
+const RIVERS = [], ROADS = [];
 const groundTex = (() => {
   const N = matchMedia('(pointer: coarse)').matches || renderer.capabilities.maxTextureSize < 4096 ? 2048 : 3072, K = canvasTex(N, N), g = K.g, R = rnd(11);
   const img = g.createImageData(N, N), D = img.data, kmPx = TER.L / N;
@@ -331,20 +330,11 @@ const groundTex = (() => {
   const cMead = col(98, 124, 66), cMead2 = col(124, 140, 78), cMead3 = col(150, 150, 96), cMead4 = col(80, 108, 58), cFor = col(32, 54, 36), cFor2 = col(48, 70, 42), cLeaf = col(66, 94, 50);
   const cRock = col(128, 122, 114), cRock2 = col(88, 84, 80), cLime = col(168, 162, 150), cSnow = col(240, 243, 247), cScree = col(158, 152, 140), cAlp = col(136, 140, 86), cAlp2 = col(158, 146, 98);
   const mix = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
-  // Felder: Streifen quer zum Tal (Achse 060), darin Parzellen verschiedener Länge; meist Wiesen, dazwischen Äcker, manche mit Hecke
-  const dF = dirT(60), qF = dirT(150), fieldCols = [col(104, 132, 66), col(118, 142, 72), col(92, 120, 60), col(130, 146, 80), col(176, 164, 110), col(142, 124, 88), col(112, 138, 62), col(188, 176, 124), col(98, 126, 58), col(150, 152, 90)];
   for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) {
     const x = TER.cx - TER.L / 2 + (px + 0.5) * kmPx, z = TER.cz - TER.L / 2 + (py + 0.5) * kmPx;
     const L = land(x, z), { h, gx, gz, sl, cv, n1, n2, n3, forest, rock, snow } = L;
     let c = mix(mix(cMead, cMead2, n1), cMead3, sstep(0.55, 0.8, vnoise(x * 0.9 + 5, z * 0.9)) * 0.5 * (1 - sstep(0.05, 0.15, sl)));
     c = mix(c, cMead4, sstep(0.45, 0.75, fbm(x * 0.35 - 3, z * 0.35 + 8, 3)) * 0.6);
-    // Felder auf flachem Boden unter 1,100 m
-    const fl = (1 - sstep(0.035, 0.07, sl)) * (1 - sstep(1.0, 1.15, h)) * sstep(0.3, 0.45, vnoise(x * 0.45 + 2, z * 0.45 - 6));
-    if (fl > 0) {
-      const u = x * dF.x + z * dF.z, v = x * qF.x + z * qF.z, iv = Math.floor(v / 0.13), sw = 0.2 + hsh(iv, 5) * 0.35, su = (u + hsh(iv, 3) * 2) / sw, iu = Math.floor(su), fu = su - iu, fv = v / 0.13 - iv;
-      const r = hsh(iu, iv), fc = fieldCols[(r * fieldCols.length) | 0], hedge = hsh(iv, iu + 9) < 0.35 && (Math.min(fu, 1 - fu) * sw < 0.01 || Math.min(fv, 1 - fv) * 0.13 < 0.007);
-      c = mix(c, hedge ? cFor2 : mix(fc, c, 0.25 + n2 * 0.2), fl * (hedge ? 0.5 : 0.6));
-    }
     c = mix(c, mix(cFor, cFor2, n2), forest);
     c = mix(c, mix(cLeaf, cFor2, n2), forest * (1 - sstep(0.75, 1.0, h)) * 0.6);
     c = mix(c, mix(mix(cAlp, cAlp2, n1), cMead2, n2 * 0.4), L.alp);
@@ -368,34 +358,22 @@ const groundTex = (() => {
       const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], L = Math.hypot(b.x - a.x, b.z - a.z) || 1, o = off(q) + Math.min(mAmp, 0.25 * q.w0) * (Math.sin(sa * 0.55 * f) + 0.45 * Math.sin(sa * 1.7 * f + 1));
       pts.push(unwarp(q.x - (b.z - a.z) / L * o, q.z + (b.x - a.x) / L * o)); }
     return pts; };
-  const joinTo = (pts, to) => { const e = pts[pts.length - 1]; let b = to[0], bd = 1e9; for (const q of to) { const d = Math.hypot(q[0] - e[0], q[1] - e[1]); if (d < bd) { bd = d; b = q; } } pts.push(b); return pts; };
+  const joinTo = (pts, to) => { const e = pts[pts.length - 1]; if (!e) return pts; let b = to[0], bd = 1e9; for (const q of to) { const d = Math.hypot(q[0] - e[0], q[1] - e[1]); if (d < bd) { bd = d; b = q; } } if (bd < 2.5) pts.push(b); return pts; };
   const stroke = pts => { g.beginPath(); pts.forEach((q, i) => { const [X, Z] = px(q[0], q[1]); i ? g.lineTo(X, Z) : g.moveTo(X, Z); }); g.stroke(); };
   // Fluss im Haupttal südlich der Piste; Bäche der grossen Täler münden in den Fluss
   const river = along(TRUNK, () => 0, 0.4);
   const creeks = BIG.map(v => joinTo(along(v, () => 0, 0.12), river)).filter(c => c.length > 2);
   g.lineJoin = g.lineCap = 'round';
-  g.strokeStyle = 'rgba(46,72,42,.55)'; g.lineWidth = Math.max(3, 0.16 / kmPx); stroke(river); g.lineWidth = Math.max(1.6, 0.05 / kmPx); stroke(creeks[0]);
-  g.strokeStyle = '#4f80a8'; g.lineWidth = Math.max(1.5, 0.05 / kmPx); stroke(river); g.strokeStyle = '#5584a6'; g.lineWidth = Math.max(1, 0.02 / kmPx); stroke(creeks[0]);
-  g.strokeStyle = 'rgba(79,128,168,.7)'; g.lineWidth = Math.max(1, 0.018 / kmPx); for (let i = 1; i < creeks.length; i++) stroke(creeks[i]);
-  // See
-  { const [X, Z] = px(LAKE.x, LAKE.z), s = 1.03 / kmPx; g.fillStyle = '#40688a'; g.beginPath();
-    for (let i = 0; i <= 64; i++) { const t = i / 64 * TAU, r = 1 + 0.12 * Math.sin(t * 3 + 1) + 0.07 * Math.sin(t * 7), u = Math.cos(t) * LAKE.a * r, v = Math.sin(t) * LAKE.b * r; const xx = X + (u * Math.cos(LAKE.rot) - v * Math.sin(LAKE.rot)) * s, zz = Z + (u * Math.sin(LAKE.rot) + v * Math.cos(LAKE.rot)) * s; i ? g.lineTo(xx, zz) : g.moveTo(xx, zz); }
-    g.fill(); }
-  // Strassen: im Haupttal südlich des Flusses, eine ins Südtal
+  g.strokeStyle = 'rgba(52,78,44,.5)'; g.lineWidth = 0.13 / kmPx; stroke(river);
+  RIVERS.push({ p: kurve(river, 0.05), w: 0.026 }); creeks.forEach((c, i) => RIVERS.push({ p: kurve(c, 0.06), w: i ? 0.005 : 0.009 }));
+  // Strassen: im Haupttal südlich des Flusses, eine ins Südtal, Landstrassen von Dorf zu Dorf, Zufahrt zum Flugplatz
   const road = along(TRUNK, q => 0.75 * q.w0, 0);
-  g.strokeStyle = 'rgba(178,172,160,.8)'; g.lineWidth = Math.max(1, 0.02 / kmPx); stroke(road);
-  g.lineWidth = Math.max(1, 0.014 / kmPx); stroke(joinTo(along(BIG[0], q => 0.3 * q.w0, 0), road));
-  // Landstrassen von Dorf zu Dorf, leicht geschwungen, um die Piste herum
-  for (const [a, b] of [[0, 2], [0, 3], [2, 5], [5, 1], [2, 7], [3, 8], [8, 9], [9, 6], [6, 0], [6, 7], [10, 11], [11, 4]]) { const A = VILLAGES[a], B = VILLAGES[b], pts = []; for (let i = 0; i <= 20; i++) { const u = i / 20, k = Math.sin(u * Math.PI) * 0.25 * Math.sin(a * 3 + b + u * 5); pts.push([lerp(A.x, B.x, u) - (B.z - A.z) * k * 0.3, lerp(A.z, B.z, u) + (B.x - A.x) * k * 0.3]); } stroke(pts); }
-  for (const v of VILLAGES) {
-    const [X, Z] = px(v.x, v.z), gr = g.createRadialGradient(X, Z, 0, X, Z, v.s * 0.75 / kmPx);
-    gr.addColorStop(0, 'rgba(150,146,132,.55)'); gr.addColorStop(1, 'rgba(150,146,132,0)'); g.fillStyle = gr; g.beginPath(); g.arc(X, Z, v.s * 0.75 / kmPx, 0, TAU); g.fill();
-    g.strokeStyle = 'rgba(205,198,184,.95)'; g.lineWidth = Math.max(1, 0.012 / kmPx);
-    for (const [a, len] of v.streets) { g.beginPath(); g.moveTo(X, Z); g.lineTo(X + Math.cos(a) * len / kmPx, Z + Math.sin(a) * len / kmPx); g.stroke(); }
-    for (const hh of v.houses) { const [hx, hz] = px(hh[0], hh[1]); g.fillStyle = 'rgba(120,112,98,.5)'; g.fillRect(hx - 0.6, hz - 0.6, 1.4, 1.4); }
-  }
-  // Flugplatz: helles Feld um die Piste
-  { const [X, Z] = px(0, 0), d = dirT(RWY_TRK); g.save(); g.translate(X, Z); g.rotate(Math.atan2(d.z, d.x)); g.fillStyle = '#9fb08a'; g.fillRect(-1.7 / kmPx, -0.22 / kmPx, 3.4 / kmPx, 0.44 / kmPx); g.restore(); }
+  ROADS.push({ p: kurve(road, 0.05), w: 0.006 }, { p: kurve(joinTo(along(BIG[0], q => 0.3 * q.w0, 0), road), 0.05), w: 0.004 });
+  const link = (A, B, sd) => { const pts = []; for (let i = 0; i <= 8; i++) { const u = i / 8, k = Math.sin(u * Math.PI) * (0.1 * Math.sin(sd * 3.1) + 0.05 * Math.sin(sd + u * 7)); pts.push([lerp(A.x, B.x, u) - (B.z - A.z) * k, lerp(A.z, B.z, u) + (B.x - A.x) * k]); } ROADS.push({ p: kurve(pts, 0.04), w: 0.0045 }); };
+  for (const [a, b] of [[0, 2], [0, 3], [2, 5], [5, 1], [2, 7], [3, 8], [8, 9], [9, 6], [6, 0], [6, 7], [10, 11], [11, 4]]) link(VILLAGES[a], VILLAGES[b], a * 3 + b);
+  link({ x: 0.0, z: -0.315 }, VILLAGES[0], 2);
+  for (const v of VILLAGES) { for (const st of v.streets) ROADS.push({ p: kurve(st, 0.03), w: 0.0032 });
+    const [X, Z] = px(v.x, v.z), gr = g.createRadialGradient(X, Z, 0, X, Z, v.s * 0.5 / kmPx); gr.addColorStop(0, 'rgba(120,132,92,.5)'); gr.addColorStop(1, 'rgba(120,132,92,0)'); g.fillStyle = gr; g.beginPath(); g.arc(X, Z, v.s * 0.5 / kmPx, 0, TAU); g.fill(); }
   K.t.anisotropy = renderer.capabilities.getMaxAnisotropy(); K.t.needsUpdate = true;
   return K.t;
 })();
@@ -429,8 +407,9 @@ vec3 zone(vec3 c){
   float d = length(vec2(vXZ.x - clamp(vXZ.x, -uHalfRwy, uHalfRwy), vXZ.y)), px = max(fwidth(d), 0.0005), south = smoothstep(0.0, 0.02, vXZ.y);
   float keep = uSouth > 0.5 ? 1.0 - south : 1.0;
   if (uSel > 0.0) {
-    c = mix(c, uSelC, 0.13 * keep * (1.0 - smoothstep(uSel - px, uSel, d)));
-    if (uSouth > 0.5 && d < uSel) { float st = abs(fract((vXZ.x + vXZ.y) / 0.9) - 0.5) * 2.0; c = mix(c, vec3(0.86, 0.16, 0.2), south * (0.2 + 0.4 * smoothstep(0.56, 0.62, st))); }
+    float inn = 1.0 - smoothstep(uSel - px, uSel, d);
+    c = mix(c, uSelC, keep * inn * (0.05 + 0.3 * exp(-max(uSel - d, 0.0) / 0.35)));   // aussen ein weicher Saum, innen bleibt die Landschaft
+    if (uSouth > 0.5 && d < uSel) { float st = abs(fract((vXZ.x + vXZ.y) / 0.6) - 0.5) * 2.0; c = mix(c, vec3(0.86, 0.16, 0.2), south * (0.13 + 0.27 * smoothstep(0.62 - fwidth(st), 0.62 + fwidth(st), st))); }
     if (uSouth > 0.5) c = mix(c, vec3(0.86, 0.16, 0.2), 0.95 * step(d, uSel) * ln(vXZ.y, 1.2, max(fwidth(vXZ.y), 0.0005)));
   }
   vec4 L = uRing * vec4(ln(d - uRingR.x, 1.3, px), ln(d - uRingR.y, 1.3, px), ln(d - uRingR.z, 1.3, px), ln(d - uRingR.w, 1.3, px));
@@ -446,18 +425,29 @@ vec3 zone(vec3 c){
 const groundMat = new T.MeshStandardMaterial({ map: groundTex, roughness: 1, metalness: 0, envMapIntensity: 0.15 });
 groundMat.onBeforeCompile = sh => {
   Object.assign(sh.uniforms, ZONE);
-  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXZ;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vXZ = (modelMatrix * vec4(position, 1.0)).xz;');
-  sh.uniforms.tDet = { value: detailTex }; sh.uniforms.tMask = { value: maskTex };
-  // Nah: Baumkronen im Wald, Klüfte im Fels, Flecken in der Wiese (zwei Massstäbe, 58 m und 410 m je Kachel)
-  sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D tDet; uniform sampler2D tMask;\n' + ZONE_GLSL)
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXZ; varying vec3 vNw; varying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vXZ = (modelMatrix * vec4(position, 1.0)).xz; vNw = normal; vH = position.y;');
+  sh.uniforms.tDet = { value: detailTex }; sh.uniforms.uDorf = { value: VILLAGES.map(v => V(v.x, v.z, v.s)) }; sh.uniforms.tMask = { value: maskTex };
+  // Nah: Felder, Baumkronen im Wald, Klüfte im Fels, Flecken in der Wiese (zwei Massstäbe, 58 m und 410 m je Kachel)
+  sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\nuniform sampler2D tDet; uniform sampler2D tMask; uniform vec3 uDorf[12]; varying vec3 vNw; varying float vH;\n' + ZONE_GLSL + NATUR_GLSL)
     .replace('#include <fog_fragment>', 'gl_FragColor.rgb = zone(gl_FragColor.rgb);\n#include <fog_fragment>')
-    .replace('#include <map_fragment>', `#include <map_fragment>
-  vec3 mk = texture2D(tMask, vUv).rgb, d1 = texture2D(tDet, vUv * 1200.0).rgb, d2 = texture2D(tDet, vUv * 170.0).rgb;
-  float dd = mix(mix(d1.r, d2.r, 0.45), mix(d1.g, d2.g, 0.35), mk.r);
+    .replace('#include <map_fragment>', `
+  vec3 g = texture2D(map, vUv).rgb, mk = texture2D(tMask, vUv).rgb, d1 = texture2D(tDet, vUv * 1200.0).rgb, d2 = texture2D(tDet, vUv * 170.0).rgb;
+  float px = max(length(fwidth(vXZ)) * 0.7, 0.0002), slo = length(vNw.xz) / max(vNw.y, 0.1);
+  float wald = smoothstep(0.36, 0.62, mk.r + (vn(vXZ * 21.0) - 0.5) * 0.42 + (vn(vXZ * 63.0) - 0.5) * 0.25);
+  float flach = (1.0 - smoothstep(0.13, 0.2, slo)) * (1.0 - smoothstep(0.85, 1.0, vH));
+  float platz = 1.0 - smoothstep(0.0, 0.004, max(abs(vXZ.x) - 1.75, abs(vXZ.y + 0.06) - 0.33));
+  g = mix(g, mix(vec3(0.33, 0.44, 0.19), vec3(0.44, 0.52, 0.26), vn(vXZ * 3.1)) * (0.9 + 0.2 * vn(vXZ * 17.0)), 0.65 * (1.0 - smoothstep(0.05, 0.16, slo)) * (1.0 - smoothstep(0.85, 1.0, vH)));
+  if (flach > 0.01 && px < 0.25) { float dorf = 0.0; for (int i = 0; i < 12; i++) dorf = max(dorf, 1.0 - smoothstep(0.28, 0.46, length(vXZ - uDorf[i].xy) / uDorf[i].z + 0.12 * (vn(vXZ * 14.0) - 0.5)));
+    g = mix(g, mix(acker(vXZ, px), mix(vec3(0.33, 0.43, 0.20), vec3(0.45, 0.49, 0.29), vn(vXZ * 48.0)), dorf), flach * 0.95); }
+  { float mb = step(0.5, fract(vXZ.y / 0.022)) * 2.0 - 1.0; g = mix(g, vec3(0.40, 0.505, 0.25) * (1.0 + 0.035 * mb * (1.0 - smoothstep(0.004, 0.012, px))) * (0.94 + 0.12 * vn(vXZ * 24.0)), platz); }
+  vec3 wc = mix(vec3(0.115, 0.205, 0.11), vec3(0.205, 0.30, 0.13), 0.55 * vn(vXZ * 40.0) + 0.45 * vn(vXZ * 4.0));
+  g = mix(g, wc, wald * (1.0 - platz) * 0.9);
+  g = mix(g, vec3(0.47, 0.455, 0.41) * (0.62 + 0.6 * d2.b), mk.g * 0.6);
+  float dd = mix(mix(d1.r, d2.r, 0.45), mix(d1.g, d2.g, 0.35), wald);
   dd = mix(dd, mix(d1.b, d2.b, 0.5), mk.g); dd = mix(dd, 0.75, mk.b * 0.75);
-  diffuseColor.rgb *= 0.5 + 0.667 * dd;`);
+  diffuseColor.rgb *= g * (0.5 + 0.667 * dd) * wolkenschatten(vXZ);`);
 };
-themeHooks.push(d => { groundMat.color.set(d ? '#59636f' : '#ffffff'); });
+themeHooks.push(d => { groundMat.color.set(d ? '#7a8594' : '#ffffff'); });
 (function terrainMesh() {
   const n = TER.n, geo = new T.PlaneGeometry(TER.L, TER.L, n, n); geo.rotateX(-Math.PI / 2);
   const P = geo.attributes.position, uv = geo.attributes.uv;
@@ -467,13 +457,20 @@ themeHooks.push(d => { groundMat.color.set(d ? '#59636f' : '#ffffff'); });
 })();
 // Umland bis zum Horizont: grob, gleiche Höhenfunktion wie das Gitter (Täler und Vorland laufen weiter), Farben je Punkt; innen versenkt
 const farMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: 0.2 });
-themeHooks.push(d => farMat.color.set(d ? '#56606d' : '#ffffff'));
+farMat.onBeforeCompile = sh => {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vXZ; varying vec3 vNw; varying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vXZ = (modelMatrix * vec4(position, 1.0)).xz; vNw = normal; vH = position.y;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vXZ; varying vec3 vNw; varying float vH;\n' + NATUR_GLSL).replace('#include <color_fragment>', `#include <color_fragment>
+  { float px = max(length(fwidth(vXZ)) * 0.7, 0.0002), fl = (1.0 - smoothstep(0.05, 0.1, length(vNw.xz) / max(vNw.y, 0.1))) * (1.0 - smoothstep(0.85, 1.0, vH)); vec3 g = vColor;
+    if (px < 0.25) g = mix(g, acker(vXZ, px) * 0.87, fl * 0.95); g = mix(g, vec3(0.15, 0.24, 0.12), fl * 0.85 * smoothstep(0.6, 0.64, fb(vXZ * 0.62 + 40.0)));
+    diffuseColor.rgb = diffuse * g * wolkenschatten(vXZ); }`);
+};
+themeHooks.push(d => farMat.color.set(d ? '#768190' : '#ffffff'));
 (function farTerrain() {
   const L = 330, n = COARSE ? 66 : 132, geo = new T.PlaneGeometry(L, L, n, n); geo.rotateX(-Math.PI / 2);
   const P = geo.attributes.position, col = new Float32Array(P.count * 3), c = new T.Color(), cV = new T.Color('#62743f'), cF = new T.Color('#34503a'), cA = new T.Color('#8e9064'), cR = new T.Color('#86817a'), cS = new T.Color('#f0f3f7');
   for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i) + TER.cx, z = P.getZ(i) + TER.cz, inside = Math.abs(x - TER.cx) < TER.L / 2 - 0.1 && Math.abs(z - TER.cz) < TER.L / 2 - 0.1;
-    const h = inside ? -0.6 : hT(x, z) - 0.01;
+    const x = P.getX(i) + TER.cx, z = P.getZ(i) + TER.cz, inside = Math.max(Math.abs(x - TER.cx), Math.abs(z - TER.cz)) < TER.L / 2 - 5.1, ring = Math.max(Math.abs(x - TER.cx), Math.abs(z - TER.cz)) < TER.L / 2 - 0.1;
+    const h = inside ? -0.6 : hT(x, z) - (ring ? 0.05 : 0.01);
     P.setY(i, h);
     const nz = fbm(x * 0.2, z * 0.2, 2) - 0.5;
     c.copy(cV).lerp(cF, sstep(0.7, 1.0, h)).lerp(cA, sstep(1.85, 2.05, h + nz * 0.3)).lerp(cR, sstep(2.2, 2.5, h + nz * 0.3)).lerp(cS, sstep(2.6, 2.8, h + nz * 0.4));
@@ -482,57 +479,17 @@ themeHooks.push(d => farMat.color.set(d ? '#56606d' : '#ffffff'));
   geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.computeVertexNormals();
   const m = mesh(geo, farMat, ENV, [TER.cx, 0, TER.cz]); m.raycast = () => {};
 })();
-// See: glatte Fläche
-(function lake() {
-  const sh = new T.Shape(); for (let i = 0; i <= 64; i++) { const t = i / 64 * TAU, r = 1 + 0.12 * Math.sin(t * 3 + 1) + 0.07 * Math.sin(t * 7), u = Math.cos(t) * LAKE.a * r, v = Math.sin(t) * LAKE.b * r; const x = 1.04 * (u * Math.cos(LAKE.rot) - v * Math.sin(LAKE.rot)), z = 1.04 * (u * Math.sin(LAKE.rot) + v * Math.cos(LAKE.rot)); i ? sh.lineTo(x, -z) : sh.moveTo(x, -z); }
-  const geo = new T.ShapeGeometry(sh, 2); geo.rotateX(-Math.PI / 2);
-  const m = mesh(geo, new T.MeshStandardMaterial({ color: '#1c3a4a', roughness: 0.35, metalness: 0, envMapIntensity: 0.5 }), ENV, [LAKE.x, LAKE.y, LAKE.z]);
-  m.renderOrder = 1;
-})();
-
-/* ---------- Piste 09/27, Anflugbefeuerung 27, PAPI an beiden Enden, Dörfer ---------- */
-const RWY = group(ENV, [THR.x, THR_FT * FTK, THR.z]);
-RWY.rotation.y = -Math.atan2(dirT(RWY_TRK).z, dirT(RWY_TRK).x);   // +x des Halters = Pistenrichtung 270
-(function runway() {
-  const asph = mStd('#3b4048', { roughness: 0.9, envMapIntensity: 0.2 }), wht = new T.MeshBasicMaterial({ color: '#f4f4f4' });
-  mesh(new T.BoxGeometry(RWY_LEN, 0.006, 0.045), asph, RWY, [RWY_LEN / 2, 0.001, 0]);
-  mesh(new T.BoxGeometry(RWY_LEN + 0.1, 0.004, 0.09), mStd('#7e8a6e', { roughness: 1 }), RWY, [RWY_LEN / 2, -0.001, 0]);
-  for (let u = 0.12; u < RWY_LEN - 0.1; u += 0.06) mesh(new T.BoxGeometry(0.03, 0.0008, 0.0009), wht, RWY, [u, 0.0045, 0]);
-  for (const e of [0.012, RWY_LEN - 0.012]) for (let k = -7; k <= 7; k++) if (k) mesh(new T.BoxGeometry(0.03, 0.0008, 0.0018), wht, RWY, [e + (e > 1 ? -0.015 : 0.015), 0.0045, k * 0.0028]);
-  for (const e of [0.3, RWY_LEN - 0.3]) for (const s of [-1, 1]) mesh(new T.BoxGeometry(0.045, 0.0008, 0.006), wht, RWY, [e, 0.0045, s * 0.011]);
-  // Rollweg, Vorfeld, Halle
-  mesh(new T.BoxGeometry(RWY_LEN * 0.8, 0.004, 0.018), asph, RWY, [RWY_LEN / 2, 0.0005, 0.12]);
-  mesh(new T.BoxGeometry(0.4, 0.004, 0.09), mStd('#9aa0a6', { roughness: 0.9 }), RWY, [1.3, 0.0005, 0.19]);
-  mesh(new T.BoxGeometry(0.09, 0.022, 0.05), mStd('#d9dde2', { roughness: 0.6 }), RWY, [1.1, 0.011, 0.26]);
-  mesh(new T.BoxGeometry(0.06, 0.03, 0.03), mStd('#c4c9cf', { roughness: 0.6 }), RWY, [1.45, 0.015, 0.25]);
-  // Abfertigungsgebäude mit Glasfront, Turm, Hallen mit Bogendach, Windsack
-  const glass = mStd('#5f7a92', { roughness: 0.15, metalness: 0.4, envMapIntensity: 1 }), wallM = mStd('#e4e7ea', { roughness: 0.7 });
-  mesh(new T.BoxGeometry(0.16, 0.012, 0.03), wallM, RWY, [1.3, 0.006, 0.25]); mesh(new T.BoxGeometry(0.15, 0.006, 0.0012), glass, RWY, [1.3, 0.007, 0.2345]);
-  mesh(new T.CylinderGeometry(0.0028, 0.0034, 0.03, 10), wallM, RWY, [1.2, 0.015, 0.215]); mesh(new T.CylinderGeometry(0.0062, 0.005, 0.0055, 8), glass, RWY, [1.2, 0.0325, 0.215]); mesh(new T.CylinderGeometry(0.0068, 0.0068, 0.0012, 8), wallM, RWY, [1.2, 0.0358, 0.215]);
-  for (const u of [1.62, 1.72]) { const hg = new T.CylinderGeometry(0.022, 0.022, 0.05, 16, 1, false, 0, Math.PI); hg.rotateX(Math.PI / 2); hg.scale(1, 0.55, 1); mesh(hg, mStd('#b9c0c7', { roughness: 0.5, metalness: 0.3 }), RWY, [u, 0, 0.24]); }
-  mesh(new T.CylinderGeometry(0.0004, 0.0004, 0.008, 4), wallM, RWY, [0.25, 0.004, 0.06]); mesh(new T.ConeGeometry(0.0012, 0.005, 8, 1, true), mStd('#ff7a1a'), RWY, [0.2525, 0.0075, 0.06], [0, 0, Math.PI / 2]);
-  // Anflugbefeuerung: 900 m Mittellinie mit Querbalken, PAPI links
-  const L = new T.MeshBasicMaterial({ color: '#fff7d6' }), geoL = new T.BoxGeometry(0.006, 0.004, 0.006);
-  for (let u = 0.03; u <= 0.9; u += 0.03) for (const k of [-1, 0, 1]) mesh(geoL, L, RWY, [-u, hAt(THR.x - dirT(RWY_TRK).x * u, THR.z - dirT(RWY_TRK).z * u) - THR_FT * FTK + 0.006, k * 0.003]);
-  for (const u of [0.3, 0.6]) for (let k = -5; k <= 5; k++) mesh(geoL, L, RWY, [-u, 0.006, k * 0.004]);
-  const papi = [new T.MeshBasicMaterial({ color: '#ff4040' }), new T.MeshBasicMaterial({ color: '#ffffff' })];
-  for (let k = 0; k < 4; k++) { mesh(new T.BoxGeometry(0.008, 0.005, 0.006), papi[k < 2 ? 0 : 1], RWY, [0.32, 0.004, -0.04 - k * 0.01]); mesh(new T.BoxGeometry(0.008, 0.005, 0.006), papi[k < 2 ? 0 : 1], RWY, [RWY_LEN - 0.32, 0.004, 0.04 + k * 0.01]); }
-  // Pistennummern
-  for (const [txt, u, rot] of [['27', 0.075, -Math.PI / 2], ['09', RWY_LEN - 0.075, Math.PI / 2]]) {
-    const K = canvasTex(128, 128); K.g.fillStyle = '#f4f4f4'; K.g.font = '700 104px "Barlow Condensed","Arial Narrow",Arial,sans-serif'; K.g.textAlign = 'center'; K.g.textBaseline = 'middle'; K.g.fillText(txt, 64, 70); K.t.needsUpdate = true;
-    const geo = new T.PlaneGeometry(0.03, 0.04); geo.rotateX(-Math.PI / 2); mesh(geo, new T.MeshBasicMaterial({ map: K.t, transparent: true, depthWrite: false }), RWY, [u, 0.0048, 0], [0, rot, 0]).renderOrder = 1;
-  }
-})();
 // Häuser mit Satteldach, Kirchen mit Turm, als Instanzen (Farben je Haus)
 (function houses() {
   const R = rnd(8), base = new T.BoxGeometry(0.012, 0.007, 0.009); base.translate(0, 0.0035 - 0.002, 0);
   const roof = (() => { const w = 0.0068, h = 0.0042, L = 0.0068, p = [-L, 0, -w, L, 0, -w, L, h, 0, -L, h, 0, -L, 0, w, L, 0, w], ix = [0, 2, 1, 0, 3, 2, 4, 5, 2, 4, 2, 3, 0, 4, 3, 1, 2, 5]; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); const n = g.toNonIndexed(); n.computeVertexNormals(); n.translate(0, 0.005, 0); return n; })();
   const pts = []; for (const v of VILLAGES) for (const h of v.houses) pts.push([h[0], hAt(h[0], h[1]), h[1], -h[2], h[3], h[4]]);
-  const wall = ['#f1ebe0', '#e8dcc8', '#f6f3ee', '#d9cdb8', '#efe3cf'], rf = ['#8e3f2c', '#a24c33', '#6b6560', '#7a3a2a', '#57524e'];
-  const mk = (geo, cols, k) => { const m = new T.InstancedMesh(geo, mStd('#ffffff', { roughness: 0.85, envMapIntensity: 0.3 }), pts.length), m4 = new T.Matrix4(), q = new T.Quaternion(), sc = V(1, 1, 1), c = new T.Color(); pts.forEach((p, i) => { q.setFromAxisAngle(V(0, 1, 0), p[3]); sc.set(p[4], 0.9 + 0.3 * ((p[5] * 7) % 1), 1); m4.compose(V(p[0], p[1], p[2]), q, sc); m.setMatrixAt(i, m4); m.setColorAt(i, c.set(cols[(p[5] * k * cols.length | 0) % cols.length])); }); m.raycast = () => {}; ENV.add(m); return m; };
+  for (const f of FARMS) { const c = Math.cos(f[2]), n = Math.sin(f[2]); pts.push([f[0], hAt(f[0], f[1]), f[1], -f[2], 1.1, f[4]], [f[0] - n * 0.024, hAt(f[0] - n * 0.024, f[1] + c * 0.024), f[1] + c * 0.024, -f[2] - 1.57, 2.1, (f[4] * 3.3) % 1]); }
+  const wall = ['#cfc9bd', '#c6b9a3', '#d3d0c9', '#b5a78f', '#c9bca6'], rf = ['#73402f', '#7f4c38', '#5f5a55', '#633829', '#4d4945', '#85593f'];
+  const mk = (geo, cols, k) => { const m = new T.InstancedMesh(geo, mStd('#ffffff', { roughness: 0.9, envMapIntensity: 0.15 }), pts.length), m4 = new T.Matrix4(), q = new T.Quaternion(), sc = V(1, 1, 1), c = new T.Color(); pts.forEach((p, i) => { q.setFromAxisAngle(V(0, 1, 0), p[3]); sc.set(p[4], 0.9 + 0.3 * ((p[5] * 7) % 1), 1); m4.compose(V(p[0], p[1], p[2]), q, sc); m.setMatrixAt(i, m4); m.setColorAt(i, c.set(cols[(p[5] * k * cols.length | 0) % cols.length])); }); m.raycast = () => {}; ENV.add(m); return m; };
   mk(base, wall, 1); mk(roof, rf, 3.7).material.side = T.DoubleSide;
-  const st = mStd('#ece6da', { roughness: 0.8 }), sp = mStd('#3b4a45', { roughness: 0.6, metalness: 0.2 });
-  for (const v of VILLAGES) { const y = hAt(v.x, v.z), ch = group(ENV, [v.x, y, v.z]); ch.rotation.y = -v.streets[0][0];
+  const st = mStd('#cdc8bc', { roughness: 0.9, envMapIntensity: 0.12 }), sp = mStd('#4a5550', { roughness: 0.6, metalness: 0.2, envMapIntensity: 0.3 });
+  for (const v of VILLAGES) { const y = hAt(v.x, v.z), ch = group(ENV, [v.x, y, v.z]); ch.rotation.y = -Math.atan2(v.streets[0][1][1] - v.z, v.streets[0][1][0] - v.x) + 0.6;
     mesh(new T.BoxGeometry(0.026, 0.011, 0.012), st, ch, [0, 0.0045, 0.02]); mesh(new T.BoxGeometry(0.007, 0.03, 0.007), st, ch, [0.016, 0.013, 0.02]); mesh(new T.ConeGeometry(0.0055, 0.016, 4), sp, ch, [0.016, 0.036, 0.02], [0, Math.PI / 4, 0]); }
 })();
 // höchste Stelle des Geländes im Südteil je Kategorie (für die OCA ohne gesperrten Sektor), aus dem Gitter

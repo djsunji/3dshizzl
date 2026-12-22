@@ -22,10 +22,10 @@ function buildProt() {
 /* ---------- Hindernisse ---------- */
 const OBJ = {}, obstMat = new T.MeshBasicMaterial({ color: '#e0364b' });
 (function obstacles() {
-  const white = mStd('#eceff2', { roughness: 0.5 }), red = mStd('#d63a34', { roughness: 0.6 }), wood = mStd('#8a6a48', { roughness: 0.9 }), steel = mStd('#aab3bd', { roughness: 0.4, metalness: 0.5 });
+  const white = mStd('#d6d9dc', { roughness: 0.6, envMapIntensity: 0.3 }), red = mStd('#d63a34', { roughness: 0.6 }), wood = mStd('#8a6a48', { roughness: 0.9 }), steel = mStd('#a9aeb2', { roughness: 0.5, metalness: 0.25, envMapIntensity: 0.3 });
   for (const o of OBST) {
     const gy = hAt(o.x, o.z), top = Y(o.ft), h = top - gy, g = group(scene, [o.x, gy, o.z]);
-    if (o.id === 'silo') { mesh(new T.CylinderGeometry(0.006, 0.006, h * 0.9, 20), steel, g, [0, h * 0.45, 0]); mesh(new T.SphereGeometry(0.006, 20, 8, 0, TAU, 0, Math.PI / 2), steel, g, [0, h * 0.9, 0]).scale.y = h * 0.1 / 0.006; mesh(new T.BoxGeometry(0.03, 0.008, 0.014), mStd('#a0442f'), g, [0.028, 0.004, 0]); }
+    if (o.id === 'silo') { mesh(new T.CylinderGeometry(0.006, 0.006, h * 0.9, 20), steel, g, [0, h * 0.45, 0]); mesh(new T.SphereGeometry(0.006, 20, 8, 0, TAU, 0, Math.PI / 2), steel, g, [0, h * 0.9, 0]).scale.y = h * 0.1 / 0.006; mesh(new T.BoxGeometry(0.03, 0.008, 0.014), mStd('#8a4a34', { envMapIntensity: 0.2 }), g, [0.028, 0.004, 0]); }
     else if (o.id === 'tower') { for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) mesh(new T.CylinderGeometry(0.0005, 0.0008, h * 0.86, 6), wood, g, [a * 0.0035, h * 0.43, b * 0.0035]); mesh(new T.BoxGeometry(0.011, h * 0.06, 0.011), wood, g, [0, h * 0.86, 0]); mesh(new T.ConeGeometry(0.009, h * 0.11, 4), red, g, [0, h * 0.945, 0], [0, Math.PI / 4, 0]); }
     else if (o.id === 'mast') { const N = 7; for (let i = 0; i < N; i++) mesh(new T.CylinderGeometry(0.0011, 0.0013, h / N, 8), i % 2 ? white : red, g, [0, h * (i + 0.5) / N, 0]); }
     else { const r = h * 0.42; mesh(new T.CylinderGeometry(0.0012, 0.0024, h - r, 14), white, g, [0, (h - r) / 2, 0]); const rot = group(g, [0, h - r, 0.004]); mesh(new T.SphereGeometry(0.0022, 12, 8), white, rot); for (let i = 0; i < 3; i++) { const b = group(rot); b.rotation.z = i / 3 * TAU; mesh(new T.ConeGeometry(0.0016, r, 6), white, b, [0, r / 2, 0]).scale.z = 0.3; } OBJ.rotor = rot; }

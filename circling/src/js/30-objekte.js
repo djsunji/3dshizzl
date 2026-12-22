@@ -10,6 +10,7 @@ const ownLen = () => S.mode === 'vfr' ? PLANE_L.c : PLANE_L.a;
     A321 = window.makeA321(T, renderer, { srgb: false });
     A321.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'beam')) c.visible = false; });
     const k = 0.001; A321.ROOT.scale.setScalar(k); A321.ROOT.position.set(-(A321.OX - 21.5) * k, -A321.CY * k, 0);
+    A321.ROOT.traverse(c => { for (const m of c.material ? [].concat(c.material) : []) if (m.envMapIntensity !== undefined && !m._e) { m._e = 1; m.envMapIntensity *= 0.45; } });
     A321.pose({ gear: 1, conf: 3 }); TRF.add(A321.ROOT.clone(true)); OWN_A.add(A321.ROOT);
   } catch (e) {
     console.error('A321', e);
@@ -18,7 +19,7 @@ const ownLen = () => S.mode === 'vfr' ? PLANE_L.c : PLANE_L.a;
   try {
     const C2 = makeC172(T), r = C2.root; r.rotation.z = 0;
     // Die Cessna-Farben sind für sRGB-Ausgabe nach linear gerechnet; diese Bühne gibt linear aus: zurückrechnen
-    r.traverse(o => { if (o.userData && o.userData.part) o.userData = {}; for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) { if (m._lin) continue; m._lin = 1; if (m.color) m.color.convertLinearToSRGB(); if (m.emissive) m.emissive.convertLinearToSRGB(); } });
+    r.traverse(o => { if (o.userData && o.userData.part) o.userData = {}; for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) { if (m._lin) continue; m._lin = 1; if (m.envMapIntensity !== undefined) m.envMapIntensity *= 0.35; if (m.color) m.color.convertLinearToSRGB().multiplyScalar(0.88); if (m.emissive) m.emissive.convertLinearToSRGB(); } });
     const pr = r.getObjectByName('propeller'); PROP = pr ? pr.children[0] : null;
     r.scale.setScalar(0.001); r.updateMatrixWorld(true);
     const b = new T.Box3().setFromObject(r), c = b.getCenter(V(0, 0, 0)); r.position.sub(c); PLANE_L.c = b.max.x - b.min.x; OWN_C.add(r);
@@ -54,8 +55,8 @@ scene.add(PATHL, PATHG, ILSL, SIGHTL, VISL, TRAIL.mesh);
 const MAG = '#d6246e', AMB = '#f2a516';
 flHooks.push(R => {
   const a = [], b = [], g = [], n = R.X.length;
-  for (let i = 0; i < n; i += 4) {
-    const v = V(R.X[i], Y(R.FT[i]) + 0.004, R.Z[i]), ga = R.gaT !== undefined && R.T[i] >= R.gaT; if (R.PH[i] === 'land' || R.PH[i] === 'to') continue;
+  for (let i = 0; i < n; i++) {
+    const v = V(R.X[i], Y(R.FT[i]) + 0.004, R.Z[i]), ga = R.gaT !== undefined && R.T[i] >= R.gaT; if (R.PH[i] === 'land' || R.PH[i] === 'to' || i % 2) continue;
     if (ga) { if (!b.length && a.length) b.push(a[a.length - 1]); b.push(v); } else a.push(v);
     if (i % 8 === 0) g.push(V(R.X[i], hAt(R.X[i], R.Z[i]) + 0.02, R.Z[i]));
   }
