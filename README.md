@@ -1588,6 +1588,35 @@ node muedigkeit/src/build.js
 
 Lernmodell, nicht für den Flugbetrieb und keine medizinische Beratung. Kurven der Körpertemperatur, Schlafphasen und Wachheit sind vereinfachte Lehrbuch-Verläufe; Zeiten im Winter (ohne Sommerzeit). Zahlen wie im Kurs 040 (Schlafguthaben, Anpassung pro Tag, Promilleabbau) und WOCL nach ORO.FTL.105 (VO (EU) Nr. 965/2012). Die Lektionen ersetzen den Unterricht einer Flugschule und den Rat eines Fliegerarztes nicht.
 
+## Circling: Platzrunde, Circling und Sichtanflug (Circling & Visual Approach)
+
+`circling/` (Seitentitel «Circling & Visual Approach», auf Englisch) zeigt Platzrunde, Circling und Sichtanflug im Gelände für das Fach 010 Air Law (Dejan, vierte Vorschlagsrunde, 21.12.2026). Ein A321neo fliegt am erfundenen Flugplatz Waldau (1,400 ft, Piste 09/27, 2,600 m, Berge im Süden und Westen) das ILS 27 und landet nach dem Circling auf der 09; eine Cessna 172 fliegt die Platzrunde. Das Modell ergänzt `verfahren/` (Holding, SID, STAR, ILS) und wiederholt dessen Inhalt nicht. Reiter Lessons · Fly · Practice.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/circling](https://djsunji.github.io/3dshizzl/circling/)
+
+- Schutzbereich der Kategorien A bis D auf dem Gelände (Bogen um beide Schwellen, mit Tangenten verbunden), gesperrter Sektor im Süden, massgebendes Hindernis, MOC und MDA als Massstab in der Seitenansicht, Wand vom Boden bis zur MDA.
+- Flug in Echtzeit, ×3 oder ×6: Abdrehen um 45°, Gegenanflug, Zeit ab querab, Kurve in den Endanflug; Wind mit und ohne Vorhalten, zu schnell mit zu wenig Querneigung, vorgeschriebener Sichtflugweg (VPT).
+- Sichtkontakt als Linie zur Piste (grün oder rot), Sichtweite und tiefe Wolken einstellbar; geht die Piste verloren, startet die Besatzung durch, mit Steigkurve zur Landepiste und Anschluss an den Fehlanflug des ILS 27. «Go around now» geht im Circling jederzeit.
+- Sichtanflug auf die 27 mit Vergleich zur ILS-Route, Verkehr voraus und instabilem Anflug (Durchstarten bei 500 ft).
+- Landschaft bis in die Nähe scharf: Felder mit Hecken, Reihen und Feldwegen aus dem Boden-Shader, dichter Wald rund um die Kamera, Fluss und See mit Spiegelung, Strassen, Dörfer und Höfe, Flugplatz mit Rollwegen, Vorfeld und Befeuerung.
+- 20 Lektionen in vier Gruppen (Traffic circuit, Circling, Going around, Visual approach) und Übungsfragen, die einen passenden Flug zeigen. Wolken als Volumenwolken.
+- Ansichten: All, Behind, Pilot, Rwy, Side, Map.
+
+### Bauen
+
+Die Quellen liegen in `circling/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Flugwege, Schutzbereiche, Hindernisse, Minima, Durchstarten und Übungsfragen, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` aus `pbn/`; `24-natur.js` Felder, Hecken und Wolkenschatten im Shader, Bänder für Strassen und Fluss; `25-gelaende.js` Gelände mit Schutzbereich im Boden-Shader; `26-flugplatz.js` Wasser, Strassen und Flugplatz; `27-baeume.js` Wald in zwei Stufen; `30-objekte.js` Flugzeuge, Bahnen, Sichtlinie; `32-schutz.js` Wand, MDA, Hindernisse, MOC, VPT; `35-wolken.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js`). `build.js` hängt die Flugzeuge, `gemeinsam/volumenwolken.js` und den Rahmen an.
+
+```sh
+node circling/src/build.js
+node circling/src/pruefen.js
+```
+
+baut `circling/index.html` und prüft den Rechenkern (2,467 Prüfungen: Radien, Hindernisse und MDA je Kategorie, Flugwege bei vielen Winden, Abstand zum Gelände, Durchstarten, Sichtanflug, Platzrunde, Übungsfragen). Im Browser steht `window.CIRC` für Tests bereit.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Radien, Höchstgeschwindigkeiten und MOC nach ICAO Doc 8168 (PANS-OPS, 1,000 ft über dem Platz), Mindestwerte für MDH und Sicht nach EASA AMC7 CAT.OP.MPA.110, Platzrunde nach SERA.3225. Flugplatz, Hindernisse, Fixpunkte und Flugwege sind erfunden; Zeiten und Geschwindigkeiten sind Lehrwerte. Kein echtes Verfahren.
+
 ## Höhenwind und Höhenkarten (Upper Winds & Contour Charts)
 
 `hoehenwind/` (Seitentitel «Upper Winds & Contour Charts», auf Englisch) zeigt den Stoff 050.02 (Höhenwind, thermischer Wind, Strahlströme, CAT) und die Höhenkarten aus 050.10 (Dejan, 21.12.2026). Reiter Lessons · Levels · Thermal · Jet · Flight · Quiz.
@@ -1849,6 +1878,69 @@ node h125/src/pruefen.js
 ### Hinweis
 
 Lernmodell, keine Unterlage von Airbus Helicopters oder Safran und nicht für den Flugbetrieb. Masse, Drehzahlen und Leistungsgrenzen nach EASA TCDS R.008 und der technischen Beschreibung des H125. Feine Konturen, Leitungen, das Innere der Getriebe und des Triebwerks und die Lage kleiner Bauteile sind sinnvoll angenähert. Die Flugrechnung ist eine einfache Rotortheorie bei 2100 kg auf Meereshöhe. Für echte Werte gilt das Flughandbuch.
+
+## Lärmminderung: NADP 1 und 2, kontinuierlicher Sinkflug (Noise Abatement)
+
+`laerm/` (Seitentitel «Noise Abatement: NADP 1 & 2, CDO», auf Englisch) zeigt die Lärmminderungsverfahren aus 070 Operational Procedures (Dejan, 21.12.2026). Reiter Lessons · Departure · Arrival · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/laerm](https://djsunji.github.io/3dshizzl/laerm/)
+
+- Reiter Departure: Start des A321neo auf Piste 27. NADP 1 (Schub zurück ab 800 ft, V2 + 10 bis 20 kt mit Startklappen bis 3000 ft), NADP 2 (ab 800 ft beschleunigen und Klappen einfahren), beide gleichzeitig oder mit eigenen Höhen; Startschub voll oder reduziert, Abflugmasse, gerade oder auf der lärmgünstigen Route
+- Reiter Arrival: Anflug aus 26 NM, kontinuierlicher Sinkflug gegen Stufenanflug mit Horizontalflug auf 4000 ft; Fahrwerk und Landeklappen spät oder früh
+- Lärmteppich auf dem Boden: Spitzenpegel in Stufen von 5 dB(A) ab 50, er entsteht mit dem Flug. Mit zwei Flugzeugen zeigt die Karte, welches Verfahren wo leiser ist
+- Landschaft mit Fluss, Seen, Strassen, Wäldern und Feldern in tiefer Nachmittagssonne; Dörfer mit Gassen, Gärten und Kirche, in der dunklen Ansicht mit Lichtern. Ringe am Boden zeigen den Schall, der vom Flugzeug wegläuft
+- Sechs Dörfer als Messstellen (Birchwil, Hofmatt, Moosegg; Hochfeld, Rietdorf, Erlenau) mit Säule, laufendem Pegel und Spitzenpegel, auf Wunsch mit Ton. Fünf Ansichten, darunter «From the village» mit wahren Höhen
+- 15 Lektionen in drei Gruppen, je mit Erklärung, «Try it», «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `laerm/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Flugbahn und Lärm, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Landschaft, Dörfer und Lärmteppich; `25-wolken.js` Volumenwolken; `30-objekte.js` und `36-zweites.js` die beiden Flugzeuge; `35-flughafen.js`; `40-ablauf.js` Bahnen und Messstellen; `50-anzeige.js`; `60-lektionen.js`; `70-start.js` Zeit, Kameras, Bedienung).
+
+```sh
+node laerm/src/build.js
+```
+
+`build.js` fügt alles zu `laerm/index.html` zusammen und nimmt dazu den Rahmen und die Wolken aus `gemeinsam/` und den A321neo aus `a321neo/`. Für automatische Prüfungen gibt es `window.NOISE`.
+
+### Prüfen
+
+```sh
+node laerm/src/pruefen.js
+```
+
+prüft Flugbahnen, Verfahrensgrenzen, Pegel und die Zahlen in den Lektionen ohne Browser.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb und kein Lärmgutachten. Die Pegel kommen aus einem vereinfachten Modell (Triebwerk und Zelle, Ausbreitung, seitliche Dämpfung); die Unterschiede zwischen den Verfahren sind lehrbuchmässig, die absoluten Werte Richtwerte. Verfahren nach ICAO Doc 8168 (PANS-OPS), Zulassungsmesspunkte nach Annex 16. Dörfer, Routen und Flugzeugdaten sind Beispiele. In der Übersicht und von der Seite sind die Höhen überhöht. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Fly-by-Wire: Normal, Alternate und Direct Law (Control Laws & Protections)
+
+`fly-by-wire/` (Seitentitel «Fly-by-Wire: Control Laws & Protections», auf Englisch) zeigt für 021 Airframe and Systems, 022 Instrumentation und 081 Principles of Flight, was die Flight Control Computer aus dem Ausschlag am Sidestick machen (Dejan, 21.12.2026). Reiter Lessons · Fly · Compare · Failures.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/fly-by-wire](https://djsunji.github.io/3dshizzl/fly-by-wire/)
+
+- Sidestick unten links: mit Maus, Finger oder Pfeiltasten ziehen (ziehen = Nase hoch). Die A321neo fliegt sofort danach, gerechnet in sechs Freiheitsgraden. Im Direct Law kommt das Trimmrad dazu, im Mechanical backup auch die Pedale
+- PFD und ECAM oben rechts: grüne «=» oder bernsteinfarbene «×» an den Grenzen, Fahrtband mit VLS, α prot, α max oder VSW, A.FLOOR, USE MAN PITCH TRIM, MAN PITCH TRIM ONLY
+- Reiter Fly: Gesetz, Ausgangslage (250 kt, Sturzflug Richtung VMO, langsam, Landung mit Flare mode), Demonstrationen, Schub, Klappen, Fahrwerk, Alpha floor und Verlauf der letzten 20 Sekunden
+- Reiter Compare: drei A321neo bekommen denselben Knüppelausschlag, je eine im Normal, Alternate und Direct Law
+- Reiter Failures: ELAC, SEC, FAC, ADR, IR, Hydraulik und Notstrom ausfallen lassen; das Modell bestimmt das Gesetz, ausgefallene Ruder werden rot
+- 21 Lektionen in vier Gruppen (What fly-by-wire does, Protections in normal law, When protections are lost, Failures and design), je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `fly-by-wire/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Flugrechnung, Regelgesetze, Ausfälle, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bild, Himmel, Beschriftungen; `25-welt.js` Felder, Volumenwolken, Piste; `30-flugzeug.js` A321neo, Ruder, Pfeile, Spur; `35-knueppel.js` Sidestick, Trimmrad, Pedale; `40-anzeigen.js` PFD, ECAM, Verlauf; `50-ablauf.js` Demonstrationen; `60-lektionen.js`; `70-start.js` Kameras, Menü, Bedienung).
+
+```sh
+node fly-by-wire/src/build.js
+node fly-by-wire/src/pruefen.js
+```
+
+`build.js` fügt alles zu `fly-by-wire/index.html` zusammen und holt die A321neo aus `a321neo/`, den Rahmen und die Volumenwolken aus `gemeinsam/`. `pruefen.js` fliegt die Gesetze und Grenzen ohne Browser nach. `window.FBW` steht für Tests immer zur Verfügung.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Grenzwerte und Zuordnung der Ausfälle nach veröffentlichten Unterlagen zur A320-Familie, vereinfacht; Beiwerte, Anstellwinkel und Reglerwerte sind Lehrwerte, keine Herstellerdaten. Je nach Baustand des Flugzeugs weichen einzelne Werte ab (zum Beispiel Flare mode ab 100 ft). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Schweizer 300C: Kolbenhubschrauber
 
