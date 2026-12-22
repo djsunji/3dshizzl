@@ -1,5 +1,5 @@
 // Schneidet das Aussenmodell der Dash 8-400 aus den Quellen in js/ (Rumpf, Flügel mit Klappen und Rudern, Leitwerk, Gondeln,
-// Fahrwerk, Propeller, Kerntriebwerk) und verpackt es als Funktion makeDash8(THREE, renderer, opts) für die anderen Seiten des Repos.
+// Fahrwerk, Propeller, Kerntriebwerk, dazu Enteisungsmatten, Sonden, Antennen und Lichter) und verpackt es als Funktion makeDash8(THREE, renderer, opts) für die anderen Seiten des Repos.
 // Kabine, Cockpit, Systeme, Vorfeld und Bedienung bleiben weg. Fehlt eine Marke in den Quellen, bricht der Bau ab: dann hier die Marken nachführen.
 // Achsen wie im Modell: x nach hinten (0 = Radomspitze), y nach oben (0 = Rumpfmitte), z nach links. Fahrwerk ausgefahren, Klappen null.
 const fs = require('fs'), path = require('path');
@@ -18,7 +18,7 @@ module.exports = function dash8Auszug(repo) {
   need(helpers.includes('.convertSRGBToLinear()'), 'convertSRGBToLinear');
   need(helpers.includes('function comp(d)') && helpers.includes('root.add(c.g)'), 'Bauteil-Register');
   helpers = fix(helpers);
-  const parts = ['03-fuselage.js', '04-wing-tail.js', '05-gear-prop.js'].map(f => fix(rd(f)));
+  const parts = ['03-fuselage.js', '04-wing-tail.js', '05-gear-prop.js', '05c-aussenteile.js'].map(f => fix(rd(f)));
   need(parts[1].includes('function foilPt(') && parts[1].includes('const W = {'), 'Flügel W / foilPt');
   need(parts[2].includes('const XP = 11.145') || parts[1].includes('const XP = 11.145'), 'Propellerebene XP');
   return `/* Dash 8-400 aus dash8-400/src/js (beim Bauen ausgeschnitten, siehe dash8-400/src/dash8-auszug.js) */
