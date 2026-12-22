@@ -233,10 +233,20 @@ function inSkin(d, y, z, c) {
   [1, -1].forEach(s => decal(P_FUS.g, (u, v) => { const d = lerp(2.62, 3.28, s < 0 ? u : 1 - u), y = lerp(1.42, 1.75, v); return V(X(d), y, s * (sideAt(bodyC, d, y) + 0.012)); }, V(0, 0, s), STAR));
 
   /* Kanzel: Haube mit innerem Bogen, vorn angeschlagen; Rahmen mit gezackter Kante hinten */
-  const ring = (d, off, n) => { const c = cz(d), y0 = topAt(bodyC, d, c[0]) - 0.012, R = []; for (let k = 0; k <= n; k++) { const a = PI * k / n; R.push(V(X(d), y0 + Math.pow(Math.sin(a), 0.86) * (c[1] - y0 + off), Math.cos(a) * (c[0] + off))); } return R; };
+  const ringP = (d, a, off) => { const c = cz(d), y0 = topAt(bodyC, d, c[0]) - 0.012; return V(X(d), y0 + Math.pow(Math.sin(a), 0.86) * (c[1] - y0 + off), Math.cos(a) * (c[0] + off)); };
+  const ring = (d, off, n) => { const R = []; for (let k = 0; k <= n; k++) R.push(ringP(d, PI * k / n, off)); return R; };
   CANO.position.set(X(1.95), 2.36, 0); P_CAN.g.add(CANO); const q = new T.Group(); q.position.copy(CANO.position).negate(); CANO.add(q);
-  const gl = new T.Mesh(loft(span(1.81, 4.17, 46).map(d => ring(d, 0, 36)), { open: true }), MAT.glass); gl.renderOrder = 4; q.add(gl);
-  q.add(new T.Mesh(loft(span(4.10, 4.26, 6).map(d => ring(d, 0.005, 36)), { open: true }), MAT.edge)); q.add(new T.Mesh(loft([ring(2.98, -0.012, 36), ring(3.05, -0.012, 36)], { open: true }), MAT.linerD)); q.add(new T.Mesh(loft([ring(2.98, -0.012, 36), ring(2.98, -0.05, 36)], { open: true }), MAT.linerD));
+  /* Scheibe in zwei Durchgängen: zuerst die abgewandte Innenseite, dann die Aussenseite. So bleibt die dunkel getönte Haube sauber, ohne Streifen */
+  MAT.glassB = MAT.glass.clone(); MAT.glassB.userData = { glass: true }; Object.defineProperty(MAT.glass, 'opacity', { get() { return this._op; }, set(v) { this._op = v; MAT.glassB.opacity = v * 0.5; } }); MAT.glass.opacity = 0.62;
+  { const gg = loft(span(1.81, 4.17, 60).map(d => ring(d, 0, 44)), { open: true }), up = gg.attributes.normal.getY(30 * 45 + 22) > 0; MAT.glass.side = up ? T.FrontSide : T.BackSide; MAT.glassB.side = up ? T.BackSide : T.FrontSide; const gb = new T.Mesh(gg, MAT.glassB); gb.renderOrder = 3; gb.raycast = function () {}; q.add(gb); const gl = new T.Mesh(gg, MAT.glass); gl.renderOrder = 4; q.add(gl); }
+  /* Rahmen der Haube in Rumpffarbe: Band über dem Süll, vorn und hinten breiter mit gezackter Kante; innen der kräftige Bügel vor dem Piloten */
+  { const tri = v => 1 - Math.abs(2 * ((v * 5) % 1) - 1), FR = (P, nu, nv) => q.add(new T.Mesh(surf(P, nu, nv, { out: p => V(0, p.y - 2.2, p.z), uv: (u, v) => planUV(P(u, v)) }), MAT.body));
+    [0, 1].forEach(sd => FR((u, v) => { const d = lerp(1.95, 4.06, u), c = cz(d), h = c[1] - topAt(bodyC, d, c[0]) + 0.012, a = Math.asin(Math.min(1, Math.pow(Math.min(1, 0.075 / h), 1 / 0.86))) * v; return ringP(d, sd ? PI - a : a, 0.012); }, 60, 3));
+    FR((u, v) => ringP(lerp(1.812, 2.0 + 0.07 * tri(v), u), PI * v, 0.012), 4, 80); FR((u, v) => ringP(lerp(3.98 - 0.08 * tri(v), 4.17, u), PI * v, 0.012), 4, 80);
+    const bow = []; for (let k = 0; k <= 40; k++) { const a = PI * k / 40; bow.push([ringP(2.95, a, -0.008), ringP(3.07, a, -0.008), ringP(3.05, a, -0.075), ringP(2.97, a, -0.075)]); } q.add(new T.Mesh(loft(bow), MAT.linerD));
+    /* feine Sprengschnur in der Scheibe über dem Piloten: Sie trennt die Haube vor dem Ausschuss */
+    const CORD = M(0xb9b29a, { roughness: 0.6 }), line = pts => q.add(new T.Mesh(sweep(pts, 0.0035, 5), CORD)); line(span(3.14, 3.92, 16).map(d => ringP(d, PI / 2, -0.006))); [0.62, -0.62].forEach(o => line(span(3.14, 3.86, 14).map(d => ringP(d, PI / 2 + o, -0.006)))); [3.14, 3.86].forEach(d => line(span(-0.62, 0.62, 14).map(o => ringP(d, PI / 2 + o, -0.006)))); }
+  q.add(new T.Mesh(loft(span(4.10, 4.26, 6).map(d => ring(d, 0.005, 36)), { open: true }), MAT.g2));
   const rim = s => span(1.82, 4.2, 50).map(d => { const c = cz(d); return V(X(d), topAt(bodyC, d, c[0]) - 0.004, s * c[0]); }); [1, -1].forEach(s => { q.add(new T.Mesh(surf((u, v) => { const d = lerp(1.83, 4.18, u), w = cz(d)[0], z = w + lerp(-0.045, 0.035, v); return V(X(d), topAt(bodyC, d, z) + 0.008, s * z); }, 60, 3, { out: V(0, 1, 0) }), MAT.edge)); q.add(new T.Mesh(sweep(rim(s), 0.016, 6), MAT.g2)); });
 
   /* Struktur: Spanten, Hauptspanten mit Flügelanschluss, Längsträger, Holme. Um Hubgebläse und Düse bleiben sie offen */

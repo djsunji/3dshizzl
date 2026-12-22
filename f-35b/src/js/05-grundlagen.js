@@ -64,7 +64,7 @@ const COL = { red: 0xa83a3c, white: 0xeef0f1, black: 0x101316, g1: 0x4c5256, g2:
 const paint = c => M(c, { roughness: 0.46, metalness: 0.22, side: T.DoubleSide, envMapIntensity: 0.55 });
 const MAT = {
   g1: paint(COL.g1), g2: paint(COL.g2), radome: paint(COL.radome), white: M(COL.white, { roughness: 0.4, side: T.DoubleSide, envMapIntensity: 0.45 }), black: M(COL.black, { roughness: 0.42, metalness: 0.15, side: T.DoubleSide }), antiGlare: M(0x3b4146, { roughness: 0.85, side: T.DoubleSide }),
-  glass: M(0x6e4c1c, { roughness: 0.03, metalness: 0.7, transparent: true, opacity: 0.3, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.9 }),
+  glass: M(0x4f3713, { roughness: 0.04, metalness: 0.78, transparent: true, opacity: 0.3, side: T.DoubleSide, depthWrite: false, envMapIntensity: 2.3 }),
   liner: M(0x8f959a, { roughness: 0.85, side: T.DoubleSide }), linerD: M(0x43484e, { roughness: 0.9, side: T.DoubleSide }),
   alu: M(0xc9ced4, { roughness: 0.34, metalness: 0.92 }), steel: M(0x9da6b0, { roughness: 0.28, metalness: 1 }), chrome: M(0xe3e7ea, { roughness: 0.1, metalness: 1 }), titan: M(0x8d8a86, { roughness: 0.42, metalness: 0.9 }),
   dark: M(0x343a41, { roughness: 0.5, metalness: 0.65 }), rubber: M(0x1a1b1d, { roughness: 0.93 }), skid: M(0x1b1e22, { roughness: 0.45, metalness: 0.35 }), mesh: M(0x15181b, { roughness: 0.75, metalness: 0.4, side: T.DoubleSide }),

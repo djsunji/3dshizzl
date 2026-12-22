@@ -25,7 +25,7 @@ function applyVis() {
   const o = S.skin, set = (list, k) => list.forEach(m => { m.transparent = k < 0.995; m.opacity = k; m.depthWrite = k > 0.6; });
   set(SKINS, o);
   DECALS.forEach(m => { m.opacity = o; m.visible = o > 0.04; });
-  MAT.glass.opacity = inCockpit ? 0.06 : 0.06 + 0.44 * o;
+  MAT.glass.opacity = inCockpit ? 0.06 : 0.12 + 0.52 * o;
   capMeshes.forEach(m => { m.visible = S.cut && !isGhost(partOf(m)); });
   paintSky(false, S.skin); dirty = true; syncList();
 }
@@ -224,7 +224,7 @@ function flyTo(p, t, dur, fov) {
   camAnim = { p0: camera.position.clone(), t0: controls.target.clone(), f0: camera.fov, p1: p, t1: t, f1: fov, k: 0, dur: dur || 1.0 };
 }
 let inCockpit = false, lastCam = null;                                                    // lastCam: letzte feste Ansicht, solange niemand selbst dreht; nach einer neuen Bildgrösse wird sie neu eingepasst
-function goCam(c, wide) { lastCam = [c, wide]; const was = inCockpit; inCockpit = !!c[6]; if (was !== inCockpit) { byId.pilot.g.visible = partShown(byId.pilot); MAT.glass.opacity = inCockpit ? 0.06 : 0.06 + 0.44 * S.skin; } const t = toWorld(V(c[3], c[4], c[5])), p = toWorld(V(c[0], c[1], c[2])), k = c[6] ? 1 : wide ? clamp(1.72 / camera.aspect, 1, 3.2) : clamp(1.25 / camera.aspect, 1, 2); p.sub(t).multiplyScalar(k).add(t); flyTo(p, t, undefined, c[6]); }
+function goCam(c, wide) { lastCam = [c, wide]; const was = inCockpit; inCockpit = !!c[6]; if (was !== inCockpit) { byId.pilot.g.visible = partShown(byId.pilot); MAT.glass.opacity = inCockpit ? 0.06 : 0.12 + 0.52 * S.skin; } const t = toWorld(V(c[3], c[4], c[5])), p = toWorld(V(c[0], c[1], c[2])), k = c[6] ? 1 : wide ? clamp(1.72 / camera.aspect, 1, 3.2) : clamp(1.25 / camera.aspect, 1, 2); p.sub(t).multiplyScalar(k).add(t); flyTo(p, t, undefined, c[6]); }
 function goView(n) { if (CAMS[n]) goCam(CAMS[n], ['cockpit', 'cut', 'nozzle', 'radar', 'intake', 'fan', 'clutch', 'core', 'nose'].indexOf(n) < 0); }
 const _box = new T.Box3();
 function focusPart(p) {
@@ -291,7 +291,7 @@ function tick(dt) {
   setLift(E, S.pause ? 0 : dt * q / RATE.real, tAnim); const wind = updateOvr(dt); N1G.forEach(g => { g.rotation.x = n1a; }); N2G.forEach(g => { g.rotation.x = -n2a; }); SCR.hud.visible = inCockpit && E.volts > 150; if (SHIP.visible) SHIP.rad.rotation.y = tAnim * 1.2;
   const lit = setEngines(E, tAnim), sys = setSystems(E, tAnim), fl = updateFlows(dt) || wind;
   if (camAnim) { camAnim.k = Math.min(1, camAnim.k + dt / camAnim.dur); const e = sstep(0, 1, camAnim.k); camera.position.lerpVectors(camAnim.p0, camAnim.p1, e); controls.target.lerpVectors(camAnim.t0, camAnim.t1, e); if (camAnim.f0 !== camAnim.f1) { camera.fov = lerp(camAnim.f0, camAnim.f1, e); camera.updateProjectionMatrix(); } if (camAnim.k >= 1) camAnim = null; moved = true; }
-  else if (camera.fov > FOV + 0.5 && camera.position.distanceTo(controls.target) > 2.4) { inCockpit = false; MAT.glass.opacity = 0.06 + 0.44 * S.skin; byId.pilot.g.visible = partShown(byId.pilot); camera.fov = Math.max(FOV, camera.fov - dt * 60); camera.updateProjectionMatrix(); moved = true; }      // aus dem Cockpit herausgezoomt: wieder der normale Bildwinkel
+  else if (camera.fov > FOV + 0.5 && camera.position.distanceTo(controls.target) > 2.4) { inCockpit = false; MAT.glass.opacity = 0.12 + 0.52 * S.skin; byId.pilot.g.visible = partShown(byId.pilot); camera.fov = Math.max(FOV, camera.fov - dt * 60); camera.updateProjectionMatrix(); moved = true; }      // aus dem Cockpit herausgezoomt: wieder der normale Bildwinkel
   controls.update();
   { const gy = GROUND + 0.12 - (E.fly || E.jet ? E.alt : 0); if (!inCockpit && LANDUNG.visible + SHIP.visible && camera.position.y < gy) camera.position.y = gy; }                    // nicht unter den Boden
   if (!S.mute && (moved || fl || dirty || lit || sys || E.seq || ((E.fly || E.jet) && !S.pause))) { updateLabels(); root.updateMatrixWorld(); ROOTINV.value.copy(root.matrixWorld).invert(); renderer.render(scene, camera); dirty = false; }
