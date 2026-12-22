@@ -3062,7 +3062,7 @@ node flugsicherung/src/pruefen.js
 
 ### Hinweis
 
-Lernmodell, nicht für die Navigation. Lufträume, Sektoren, Route, Höhen und Übergabepunkte sind vereinfacht, die FIR-Grenze folgt grob dem Alpenkamm. Der Flugplatz ist ein Modellplatz mit Piste 27, nicht der echte Flughafen Zürich. Höhen sind vierfach überhöht, Flugzeuge und Gebäude auf der Karte vergrössert, die Zeiten am Boden gekürzt. Regeln nach (EU) 2017/373 (Part-ATS), ICAO Annex 11 und PANS-ATM. Enthält veränderte Copernicus-Sentinel-Daten 2025/2026.
+Lernmodell, nicht für die Navigation. Lufträume, Sektoren, Route, Höhen und Übergabepunkte sind vereinfacht, die FIR-Grenze folgt grob dem Alpenkamm. Der Flugplatz ist ein Modellplatz mit Piste 27, nicht der echte Flughafen Zürich. Höhen sind 1,8-fach überhöht, das Gelände ist im Bild leicht geglättet, Flugzeuge und Gebäude auf der Karte vergrössert, die Zeiten am Boden gekürzt. Regeln nach (EU) 2017/373 (Part-ATS), ICAO Annex 11 und PANS-ATM. Enthält veränderte Copernicus-Sentinel-Daten 2025/2026.
 
 ## ADS-B und Surveillance (ADS-B & Surveillance)
 

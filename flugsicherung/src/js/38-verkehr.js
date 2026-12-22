@@ -5,6 +5,8 @@ const ARR = RUNNER(fillet([[43, -74], [41, -106.7], [ZRH.x + 1.4, -106.7]], [0, 
 const OVF = [[[-40, -34], [76, -22], 22000], [[74, -44], [-42, -6], 24000], [[30, 12], [-12, -54], 22000], [[-38, 2], [40, -52], 24000]];
 const smvAx = 25 * DEG, SMVR = (() => { const f = [Math.sin(smvAx), -Math.cos(smvAx)], r = [Math.cos(smvAx), Math.sin(smvAx)], P0 = [], p = (u, v) => P0.push([SMV.x + f[0] * u + r[0] * v, SMV.z + f[1] * u + r[1] * v]), W = 1.5, H = 3.4; for (let i = 0; i <= 20; i++) p(-H + 2 * H * i / 20, 0); for (let i = 1; i <= 14; i++) { const a = i / 14 * Math.PI; p(H + Math.sin(a) * W / 2, -W / 2 + Math.cos(a) * W / 2); } for (let i = 1; i <= 20; i++) p(H - 2 * H * i / 20, -W); for (let i = 1; i <= 14; i++) { const a = i / 14 * Math.PI; p(-H - Math.sin(a) * W / 2, -W / 2 - Math.cos(a) * W / 2); } return RUNNER(P0); })();
 const smvFt = s => { const u = s / SMVR.L, g = SMV.el; return g + 1000 * (u < 0.12 ? 0.02 : u < 0.45 ? (u - 0.12) / 0.33 : u < 0.78 ? 1 : (1 - u) / 0.22 + 0.02); };
+// Platzrunde fürs Bild: nie unter dem gezeichneten Talboden
+const smvShow = (p, s) => Math.max(smvFt(s), (hY(p.x, p.z) + 0.16) / Y(1));
 const TRJ = [0, 1, 2, 3].map(() => cloneOf(A321B)), TRC = cloneOf(C172B), TRP = tubes(2); TRP.renderOrder = 11; scene.add(TRP); let trK = '';
 const TRPOS = [];
 // tt: laufende Zeit des Verkehrs in s (steht mit der Pause still)
@@ -16,10 +18,10 @@ function stepTraffic(tt) {
     if (S.tr === 'acc') { const [a, b, ft] = OVF[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), s = (tt * 0.22 + L * (0.15 + i * 0.27)) % L, u = s / L; const p = { x: lerp(a[0], b[0], u), z: lerp(a[1], b[1], u), ft, hdg: Math.atan2(b[0] - a[0], a[1] - b[1]) / DEG }; o.visible = true; putAc(o, p, OWNL, px, 2); TRPOS.push(p); }
   });
   TRC.visible = false;
-  if (S.tr === 'afis') { const s = (tt * 0.047) % SMVR.L, p = SMVR.at(s); p.ft = smvFt(s); TRC.visible = true; putAc(TRC, p, CESL, 46, 3); TRPOS.push(p); }
+  if (S.tr === 'afis') { const s = (tt * 0.047) % SMVR.L, p = SMVR.at(s); p.ft = smvShow(p, s); TRC.visible = true; putAc(TRC, p, CESL, 46, 3); TRPOS.push(p); }
   if (/trf|all/.test(S.fis)) { const c = 6 - ((tt * 0.108) % 8), v = S.v, h = v.hdg * DEG; const p = { x: v.x + Math.sin(h) * c - Math.cos(h) * 1.1, z: v.z - Math.cos(h) * c - Math.sin(h) * 1.1, ft: v.ft + 300, hdg: v.hdg + 180 }; TRC.visible = true; putAc(TRC, p, CESL, 40, 1); TRPOS.push(p); }
   if (S.al) { const v = S.v, p = { x: v.x - 17, z: v.z + 9, ft: 7200, hdg: 60 }; TRC.visible = true; putAc(TRC, p, CESL, 40, 1); TRPOS.push(p); }
-  if (S.tr !== trK) { trK = S.tr; const L = []; if (S.tr === 'app') { const P0 = []; for (let s = 0; s <= ARR.L; s += 1) { const p = ARR.at(s); P0.push(V(p.x, Y(arrFt(s)), p.z)); } L.push({ p: P0, c: '#ffffff', a: 0.85, dash: 34 }); } if (S.tr === 'acc') OVF.forEach(([a, b, ft]) => L.push({ p: seg(V(a[0], Y(ft), a[1]), V(b[0], Y(ft), b[1]), 60), c: '#ffffff', a: 0.6, dash: 30 })); if (S.tr === 'afis') { const P0 = []; for (let s = 0; s <= SMVR.L; s += 0.2) { const p = SMVR.at(s); P0.push(V(p.x, Y(smvFt(s)) + 0.1, p.z)); } L.push({ p: P0, c: CU.fis }); } tubeGeo(L, TRP.geometry); TRP.visible = L.length > 0; }
+  if (S.tr !== trK) { trK = S.tr; const L = []; if (S.tr === 'app') { const P0 = []; for (let s = 0; s <= ARR.L; s += 1) { const p = ARR.at(s); P0.push(V(p.x, Y(arrFt(s)), p.z)); } L.push({ p: P0, c: '#ffffff', a: 0.85, dash: 34 }); } if (S.tr === 'acc') OVF.forEach(([a, b, ft]) => L.push({ p: seg(V(a[0], Y(ft), a[1]), V(b[0], Y(ft), b[1]), 60), c: '#ffffff', a: 0.6, dash: 30 })); if (S.tr === 'afis') { const P0 = []; for (let s = 0; s <= SMVR.L; s += 0.2) { const p = SMVR.at(s); P0.push(V(p.x, Y(smvShow(p, s)), p.z)); } L.push({ p: P0, c: CU.fis }); } tubeGeo(L, TRP.geometry); TRP.visible = L.length > 0; }
 }
 /* ---------- Wetterballon (unbemannter Freiballon) mit Sonde und ausgefallenes VOR ---------- */
 const BALP = { x: -15, z: -12, ft: 12500 }, VORP = { x: 21, z: 14 };

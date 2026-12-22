@@ -5760,7 +5760,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { XT, HG, 
 const T = THREE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const stage = $('#stage'), cv = $('#cv');
 function fail(msg) { const e = $('#err'); if (msg) e.textContent = msg; e.style.display = 'flex'; $('#load').classList.add('done'); }
-const DEG = Math.PI / 180, TAU = Math.PI * 2, EX = 4;
+const DEG = Math.PI / 180, TAU = Math.PI * 2, EX = 1.8;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, u) => a + (b - a) * u;
 const sstep = (a, b, v) => { const u = clamp((v - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
@@ -5769,7 +5769,17 @@ const COARSE = matchMedia('(pointer: coarse)').matches;
 let dirty = true;
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const Y = ft => ft * FTM / 1000 * EX;             // ft → Bild
-const hY = (x, z) => hM(x, z) / 1000 * EX;       // Gelände → Bild
+// Nur fürs Bild leicht geglättet: die einzeln eingesetzten Gipfelpunkte stehen sonst wie Nadeln da. Gerechnet wird mit dem vollen Raster.
+const HB = (() => {
+  const nx = HG.nx, nz = HG.nz, A = new Float32Array(nx * nz), B = new Float32Array(nx * nz);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) A[j * nx + i] = (HG.H[j * nx + Math.max(0, i - 1)] + 2 * HG.H[j * nx + i] + HG.H[j * nx + Math.min(nx - 1, i + 1)]) / 4;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) B[j * nx + i] = (A[Math.max(0, j - 1) * nx + i] + 2 * A[j * nx + i] + A[Math.min(nz - 1, j + 1) * nx + i]) / 4;
+  return B;
+})();
+function hY(x, z) {                               // Gelände → Bild, passend zum gezeichneten Netz
+  const f = clamp((x - HG.x0) / HG.d, 0, HG.nx - 1.001), g = clamp((z - HG.z0) / HG.d, 0, HG.nz - 1.001), i = Math.floor(f), j = Math.floor(g), k = j * HG.nx + i;
+  return lerp(lerp(HB[k], HB[k + 1], f - i), lerp(HB[k + HG.nx], HB[k + HG.nx + 1], f - i), g - j) / 1000 * EX;
+}
 const TRANS = 7000;                              // ab hier zeigt das Bild Flugflächen
 const alt = ft => ft >= TRANS ? 'FL' + String(Math.round(ft / 1000) * 10).padStart(3, '0') : f100(ft) + ' ft';
 
@@ -5984,7 +5994,7 @@ const terrM = new T.ShaderMaterial({
 void main(){
   float d = distance(cameraPosition, vP); vec3 n = normalize(vN); vec2 u = (vP.xz - vec2(X0, Z0)) / vec2(WX, WZ);
   vec3 c = vec3(0.35, 0.42, 0.3); if (uOn > 0.5) c = texture2D(tB, vec2(u.x, 1.0 - u.y)).rgb;
-  float l = dot(c, vec3(0.3, 0.55, 0.15)); c = mix(vec3(l), c, 0.95); c = pow(max(c, 0.0), vec3(0.66)) * 1.04;      // Satellitenbild aufhellen
+  float l = dot(c, vec3(0.3, 0.55, 0.15)); c = mix(vec3(l), c, 0.95); c = pow(max(c, 0.0), vec3(0.66)) * 1.04; c = mix(c, vec3(0.80, 0.83, 0.86), smoothstep(0.55, 0.95, dot(c, vec3(0.333))) * 0.55);      // Satellitenbild aufhellen
   float s = clamp(dot(n, uSun), 0.0, 1.0); c *= 0.66 + 0.5 * s;
   if (uFir > 0.01) {                                                                                                  // Fluginformationsgebiete tönen: nördlich und südlich der Grenze
     float z = uF[0].y; for (int i = 1; i < 13; i++) { if (vP.x > uF[i - 1].x) z = mix(uF[i - 1].y, uF[i].y, clamp((vP.x - uF[i - 1].x) / (uF[i].x - uF[i - 1].x), 0.0, 1.0)); }
@@ -6001,7 +6011,7 @@ const BODEN = mesh(new T.CircleGeometry(2400, 48), new T.MeshBasicMaterial({ col
 themeHooks.push(() => { terrU.uFog.value.set(TH.fog); BODEN.material.color.set(TH.fog); skyU.uHor.value.set(TH.fog); skyU.uBot.value.set(TH.fog); });
 const CH = [], CN = 64, B0 = COARSE ? 2 : 1;
 (function kacheln() {
-  const memo = {}, h = (i, j) => HG.H[clamp(j, 0, HG.nz - 1) * HG.nx + clamp(i, 0, HG.nx - 1)] / 1000 * EX;
+  const memo = {}, h = (i, j) => HB[clamp(j, 0, HG.nz - 1) * HG.nx + clamp(i, 0, HG.nx - 1)] / 1000 * EX;
   const idx = (nx, nz, st) => { const k = [nx, nz, st].join(); if (memo[k]) return memo[k]; const li = n => { const L = [0]; for (let i = 0; i <= n; i += st) L.push(i + 1); L.push(n + 2); return L; }, A = li(nx), B = li(nz), W = nx + 3, I = []; for (let b = 0; b < B.length - 1; b++) for (let a = 0; a < A.length - 1; a++) { const p = B[b] * W + A[a], q = B[b] * W + A[a + 1], r = B[b + 1] * W + A[a], s = B[b + 1] * W + A[a + 1]; I.push(p, r, q, q, r, s); } return memo[k] = new T.BufferAttribute(new Uint16Array(I), 1); };
   for (let cj = 0; cj < NCZ; cj += CN) for (let ci = 0; ci < NCX; ci += CN) {
     const cx = Math.min(CN, NCX - ci), cz = Math.min(CN, NCZ - cj), mx = cx / B0, mz = cz / B0, W = mx + 3, Hh = mz + 3, pos = new Float32Array(W * Hh * 3), nor = new Float32Array(W * Hh * 3); let mn = 99, mm = 0;
@@ -6155,6 +6165,8 @@ const ARR = RUNNER(fillet([[43, -74], [41, -106.7], [ZRH.x + 1.4, -106.7]], [0, 
 const OVF = [[[-40, -34], [76, -22], 22000], [[74, -44], [-42, -6], 24000], [[30, 12], [-12, -54], 22000], [[-38, 2], [40, -52], 24000]];
 const smvAx = 25 * DEG, SMVR = (() => { const f = [Math.sin(smvAx), -Math.cos(smvAx)], r = [Math.cos(smvAx), Math.sin(smvAx)], P0 = [], p = (u, v) => P0.push([SMV.x + f[0] * u + r[0] * v, SMV.z + f[1] * u + r[1] * v]), W = 1.5, H = 3.4; for (let i = 0; i <= 20; i++) p(-H + 2 * H * i / 20, 0); for (let i = 1; i <= 14; i++) { const a = i / 14 * Math.PI; p(H + Math.sin(a) * W / 2, -W / 2 + Math.cos(a) * W / 2); } for (let i = 1; i <= 20; i++) p(H - 2 * H * i / 20, -W); for (let i = 1; i <= 14; i++) { const a = i / 14 * Math.PI; p(-H - Math.sin(a) * W / 2, -W / 2 - Math.cos(a) * W / 2); } return RUNNER(P0); })();
 const smvFt = s => { const u = s / SMVR.L, g = SMV.el; return g + 1000 * (u < 0.12 ? 0.02 : u < 0.45 ? (u - 0.12) / 0.33 : u < 0.78 ? 1 : (1 - u) / 0.22 + 0.02); };
+// Platzrunde fürs Bild: nie unter dem gezeichneten Talboden
+const smvShow = (p, s) => Math.max(smvFt(s), (hY(p.x, p.z) + 0.16) / Y(1));
 const TRJ = [0, 1, 2, 3].map(() => cloneOf(A321B)), TRC = cloneOf(C172B), TRP = tubes(2); TRP.renderOrder = 11; scene.add(TRP); let trK = '';
 const TRPOS = [];
 // tt: laufende Zeit des Verkehrs in s (steht mit der Pause still)
@@ -6166,10 +6178,10 @@ function stepTraffic(tt) {
     if (S.tr === 'acc') { const [a, b, ft] = OVF[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), s = (tt * 0.22 + L * (0.15 + i * 0.27)) % L, u = s / L; const p = { x: lerp(a[0], b[0], u), z: lerp(a[1], b[1], u), ft, hdg: Math.atan2(b[0] - a[0], a[1] - b[1]) / DEG }; o.visible = true; putAc(o, p, OWNL, px, 2); TRPOS.push(p); }
   });
   TRC.visible = false;
-  if (S.tr === 'afis') { const s = (tt * 0.047) % SMVR.L, p = SMVR.at(s); p.ft = smvFt(s); TRC.visible = true; putAc(TRC, p, CESL, 46, 3); TRPOS.push(p); }
+  if (S.tr === 'afis') { const s = (tt * 0.047) % SMVR.L, p = SMVR.at(s); p.ft = smvShow(p, s); TRC.visible = true; putAc(TRC, p, CESL, 46, 3); TRPOS.push(p); }
   if (/trf|all/.test(S.fis)) { const c = 6 - ((tt * 0.108) % 8), v = S.v, h = v.hdg * DEG; const p = { x: v.x + Math.sin(h) * c - Math.cos(h) * 1.1, z: v.z - Math.cos(h) * c - Math.sin(h) * 1.1, ft: v.ft + 300, hdg: v.hdg + 180 }; TRC.visible = true; putAc(TRC, p, CESL, 40, 1); TRPOS.push(p); }
   if (S.al) { const v = S.v, p = { x: v.x - 17, z: v.z + 9, ft: 7200, hdg: 60 }; TRC.visible = true; putAc(TRC, p, CESL, 40, 1); TRPOS.push(p); }
-  if (S.tr !== trK) { trK = S.tr; const L = []; if (S.tr === 'app') { const P0 = []; for (let s = 0; s <= ARR.L; s += 1) { const p = ARR.at(s); P0.push(V(p.x, Y(arrFt(s)), p.z)); } L.push({ p: P0, c: '#ffffff', a: 0.85, dash: 34 }); } if (S.tr === 'acc') OVF.forEach(([a, b, ft]) => L.push({ p: seg(V(a[0], Y(ft), a[1]), V(b[0], Y(ft), b[1]), 60), c: '#ffffff', a: 0.6, dash: 30 })); if (S.tr === 'afis') { const P0 = []; for (let s = 0; s <= SMVR.L; s += 0.2) { const p = SMVR.at(s); P0.push(V(p.x, Y(smvFt(s)) + 0.1, p.z)); } L.push({ p: P0, c: CU.fis }); } tubeGeo(L, TRP.geometry); TRP.visible = L.length > 0; }
+  if (S.tr !== trK) { trK = S.tr; const L = []; if (S.tr === 'app') { const P0 = []; for (let s = 0; s <= ARR.L; s += 1) { const p = ARR.at(s); P0.push(V(p.x, Y(arrFt(s)), p.z)); } L.push({ p: P0, c: '#ffffff', a: 0.85, dash: 34 }); } if (S.tr === 'acc') OVF.forEach(([a, b, ft]) => L.push({ p: seg(V(a[0], Y(ft), a[1]), V(b[0], Y(ft), b[1]), 60), c: '#ffffff', a: 0.6, dash: 30 })); if (S.tr === 'afis') { const P0 = []; for (let s = 0; s <= SMVR.L; s += 0.2) { const p = SMVR.at(s); P0.push(V(p.x, Y(smvShow(p, s)), p.z)); } L.push({ p: P0, c: CU.fis }); } tubeGeo(L, TRP.geometry); TRP.visible = L.length > 0; }
 }
 /* ---------- Wetterballon (unbemannter Freiballon) mit Sonde und ausgefallenes VOR ---------- */
 const BALP = { x: -15, z: -12, ft: 12500 }, VORP = { x: 21, z: 14 };
@@ -7604,21 +7616,21 @@ const subj = () => S.who === 'vfr' ? S.v : S.who === 'afis' ? (TRPOS[0] || { x: 
 const FIELDT = TLIFT + 40;                       // bis dahin zeigt «Behind» den Flugplatz, danach die Karte
 const worldOf = id => id === 'field' || id === 'tower' || (id === 'chase' && S.who === 'ifr' && S.t < FIELDT) ? 'field' : 'map';
 const FOCI = {   // Ziel, Richtung, Abstand
-  zrh: [[ZRH.x, 2.2, ZRH.z], [0.35, 0.5, 0.9], 56], ztma: [[ZC.x + 2, 9, ZC.z + 12], [0.55, 0.42, 0.85], 165], app: [[ZRH.x + 12, 4, ZRH.z + 6], [0.45, 0.6, 0.85], 112], acc: [[10, 22, -14], [0.5, 0.6, 0.85], 150],
-  fis: [[13, 15, -14], [-0.72, 0.5, 0.62], 104], smv: [[SMV.x, Y(5900), SMV.z], [-0.62, 1.05, 0.7], 25], alr: [[10, 6, -42], [0.82, 0.72, 0.6], 142],
+  zrh: [[ZRH.x, 1, ZRH.z], [0.35, 0.5, 0.9], 56], ztma: [[ZC.x + 2, 4, ZC.z + 12], [0.55, 0.3, 0.85], 150], app: [[ZRH.x + 12, 1.8, ZRH.z + 6], [0.45, 0.42, 0.85], 112], acc: [[10, 10, -14], [0.5, 0.6, 0.85], 150],
+  fis: [[13, 6.8, -14], [-0.72, 0.5, 0.62], 104], smv: [[SMV.x, Y(5900), SMV.z], [-0.62, 1.05, 0.7], 25], alr: [[10, 2.7, -42], [0.82, 0.72, 0.6], 142],
 };
 function camPose(id) {
   const f = Math.max(phone() ? 1.12 : 1, 1.35 / Math.max(0.55, camera.aspect)), at = (t, d, r) => ({ t, p: t.clone().add(V(...d).normalize().multiplyScalar(r)) });
   if (worldOf(id) === 'field') return fieldPose(id, f);
   if (id === 'chase') { const a = subj(), d = dirT(a.hdg), r = dirT(a.hdg + 90), t = subP(), b = S.who === 'ifr' ? 8.5 : 6; return { t: t.clone().addScaledVector(d, b * 0.9).add(V(0, -b * 0.28, 0)), p: t.clone().addScaledVector(d, -b).addScaledVector(r, -b * 0.22).add(V(0, b * 0.4, 0)) }; }
   const lay = S.L === 'auto' ? areaNow() : '';
-  if (id === 'top') { if (S.tr === 'afis') return at(V(SMV.x, 7, SMV.z), [0, 1, 0.001], 30 * f); if (S.tr === 'app') return at(V(ZC.x + 6, 0, ZC.z + 6), [0, 1, 0.001], 150 * f); if (S.tr === 'acc') return at(V(16, 0, -16), [0, 1, 0.001], 190 * f); if (S.who === 'vfr') return at(subP(), [0, 1, 0.001], 70 * f); return at(V(14, 0, 16), [0, 1, 0.001], 372 * f); }
+  if (id === 'top') { if (S.tr === 'afis') return at(V(SMV.x, 3, SMV.z), [0, 1, 0.001], 30 * f); if (S.tr === 'app') return at(V(ZC.x + 6, 0, ZC.z + 6), [0, 1, 0.001], 150 * f); if (S.tr === 'acc') return at(V(16, 0, -16), [0, 1, 0.001], 190 * f); if (S.who === 'vfr') return at(subP(), [0, 1, 0.001], 70 * f); return at(V(14, 0, 16), [0, 1, 0.001], 372 * f); }
   if (id === 'near') {
     if (S.foc === 'both') { if (S.who !== 'ifr' && S.fis) return at(...focus('fis', f)); const a = V(S.ac.x, Y(S.ac.ft), S.ac.z), b = V(S.v.x, Y(S.v.ft), S.v.z), m = a.clone().lerp(b, 0.5); return at(m.setY(m.y * 0.7).add(V(3, 0, -8)), [-0.5, 0.42, 0.9], Math.max(84, a.distanceTo(b) * 1.9) * f); }
     if (FOCI[S.foc]) return at(...focus(S.foc, f)); const t = subP(); return at(t.setY(t.y * 0.8).addScaledVector(dirT(subj().hdg), 7), [-0.8, 0.75, 0.42], 104 * f);
   }
-  if (id === 'side') { if (/zctr$/.test(S.L)) return at(V(ZRH.x, 3, ZRH.z), [0.12, 0.16, -1], 58 * f); if (/ztma/.test(S.L)) return at(V(ZRH.x + 8, 10, ZRH.z + 14), [0.95, 0.24, 0.16], 160 * f); if (S.who === 'vfr') return at(V(16, 8, -30), [0.95, 0.24, 0.1], 150 * f); return at(V(14, 10, 4), [0.98, 0.26, 0.08], 272 * f); }
-  return at(V(10, 4, 8), [-0.78, 0.62, 0.6], (S.fir ? 300 : 272) * f);
+  if (id === 'side') { if (/zctr$/.test(S.L)) return at(V(ZRH.x, 1.4, ZRH.z), [0.12, 0.16, -1], 58 * f); if (/ztma/.test(S.L)) return at(V(ZRH.x + 8, 4.5, ZRH.z + 14), [0.95, 0.24, 0.16], 160 * f); if (S.who === 'vfr') return at(V(16, 3.6, -30), [0.95, 0.24, 0.1], 150 * f); return at(V(14, 4.5, 4), [0.98, 0.26, 0.08], 272 * f); }
+  return at(V(10, 1.8, 8), [-0.78, 0.62, 0.6], (S.fir ? 300 : 272) * f);
 }
 const focus = (k, f) => { const [t, d, r] = FOCI[k]; return [V(...t), d, r * f]; };
 function fieldPose(id, f) {

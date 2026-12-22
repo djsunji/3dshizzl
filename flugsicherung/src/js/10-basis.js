@@ -3,7 +3,7 @@
 const T = THREE, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const stage = $('#stage'), cv = $('#cv');
 function fail(msg) { const e = $('#err'); if (msg) e.textContent = msg; e.style.display = 'flex'; $('#load').classList.add('done'); }
-const DEG = Math.PI / 180, TAU = Math.PI * 2, EX = 4;
+const DEG = Math.PI / 180, TAU = Math.PI * 2, EX = 1.8;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, u) => a + (b - a) * u;
 const sstep = (a, b, v) => { const u = clamp((v - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
@@ -12,7 +12,17 @@ const COARSE = matchMedia('(pointer: coarse)').matches;
 let dirty = true;
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const Y = ft => ft * FTM / 1000 * EX;             // ft → Bild
-const hY = (x, z) => hM(x, z) / 1000 * EX;       // Gelände → Bild
+// Nur fürs Bild leicht geglättet: die einzeln eingesetzten Gipfelpunkte stehen sonst wie Nadeln da. Gerechnet wird mit dem vollen Raster.
+const HB = (() => {
+  const nx = HG.nx, nz = HG.nz, A = new Float32Array(nx * nz), B = new Float32Array(nx * nz);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) A[j * nx + i] = (HG.H[j * nx + Math.max(0, i - 1)] + 2 * HG.H[j * nx + i] + HG.H[j * nx + Math.min(nx - 1, i + 1)]) / 4;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) B[j * nx + i] = (A[Math.max(0, j - 1) * nx + i] + 2 * A[j * nx + i] + A[Math.min(nz - 1, j + 1) * nx + i]) / 4;
+  return B;
+})();
+function hY(x, z) {                               // Gelände → Bild, passend zum gezeichneten Netz
+  const f = clamp((x - HG.x0) / HG.d, 0, HG.nx - 1.001), g = clamp((z - HG.z0) / HG.d, 0, HG.nz - 1.001), i = Math.floor(f), j = Math.floor(g), k = j * HG.nx + i;
+  return lerp(lerp(HB[k], HB[k + 1], f - i), lerp(HB[k + HG.nx], HB[k + HG.nx + 1], f - i), g - j) / 1000 * EX;
+}
 const TRANS = 7000;                              // ab hier zeigt das Bild Flugflächen
 const alt = ft => ft >= TRANS ? 'FL' + String(Math.round(ft / 1000) * 10).padStart(3, '0') : f100(ft) + ' ft';
 

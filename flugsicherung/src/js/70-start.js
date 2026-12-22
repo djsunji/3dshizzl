@@ -62,21 +62,21 @@ const subj = () => S.who === 'vfr' ? S.v : S.who === 'afis' ? (TRPOS[0] || { x: 
 const FIELDT = TLIFT + 40;                       // bis dahin zeigt «Behind» den Flugplatz, danach die Karte
 const worldOf = id => id === 'field' || id === 'tower' || (id === 'chase' && S.who === 'ifr' && S.t < FIELDT) ? 'field' : 'map';
 const FOCI = {   // Ziel, Richtung, Abstand
-  zrh: [[ZRH.x, 2.2, ZRH.z], [0.35, 0.5, 0.9], 56], ztma: [[ZC.x + 2, 9, ZC.z + 12], [0.55, 0.42, 0.85], 165], app: [[ZRH.x + 12, 4, ZRH.z + 6], [0.45, 0.6, 0.85], 112], acc: [[10, 22, -14], [0.5, 0.6, 0.85], 150],
-  fis: [[13, 15, -14], [-0.72, 0.5, 0.62], 104], smv: [[SMV.x, Y(5900), SMV.z], [-0.62, 1.05, 0.7], 25], alr: [[10, 6, -42], [0.82, 0.72, 0.6], 142],
+  zrh: [[ZRH.x, 1, ZRH.z], [0.35, 0.5, 0.9], 56], ztma: [[ZC.x + 2, 4, ZC.z + 12], [0.55, 0.3, 0.85], 150], app: [[ZRH.x + 12, 1.8, ZRH.z + 6], [0.45, 0.42, 0.85], 112], acc: [[10, 10, -14], [0.5, 0.6, 0.85], 150],
+  fis: [[13, 6.8, -14], [-0.72, 0.5, 0.62], 104], smv: [[SMV.x, Y(5900), SMV.z], [-0.62, 1.05, 0.7], 25], alr: [[10, 2.7, -42], [0.82, 0.72, 0.6], 142],
 };
 function camPose(id) {
   const f = Math.max(phone() ? 1.12 : 1, 1.35 / Math.max(0.55, camera.aspect)), at = (t, d, r) => ({ t, p: t.clone().add(V(...d).normalize().multiplyScalar(r)) });
   if (worldOf(id) === 'field') return fieldPose(id, f);
   if (id === 'chase') { const a = subj(), d = dirT(a.hdg), r = dirT(a.hdg + 90), t = subP(), b = S.who === 'ifr' ? 8.5 : 6; return { t: t.clone().addScaledVector(d, b * 0.9).add(V(0, -b * 0.28, 0)), p: t.clone().addScaledVector(d, -b).addScaledVector(r, -b * 0.22).add(V(0, b * 0.4, 0)) }; }
   const lay = S.L === 'auto' ? areaNow() : '';
-  if (id === 'top') { if (S.tr === 'afis') return at(V(SMV.x, 7, SMV.z), [0, 1, 0.001], 30 * f); if (S.tr === 'app') return at(V(ZC.x + 6, 0, ZC.z + 6), [0, 1, 0.001], 150 * f); if (S.tr === 'acc') return at(V(16, 0, -16), [0, 1, 0.001], 190 * f); if (S.who === 'vfr') return at(subP(), [0, 1, 0.001], 70 * f); return at(V(14, 0, 16), [0, 1, 0.001], 372 * f); }
+  if (id === 'top') { if (S.tr === 'afis') return at(V(SMV.x, 3, SMV.z), [0, 1, 0.001], 30 * f); if (S.tr === 'app') return at(V(ZC.x + 6, 0, ZC.z + 6), [0, 1, 0.001], 150 * f); if (S.tr === 'acc') return at(V(16, 0, -16), [0, 1, 0.001], 190 * f); if (S.who === 'vfr') return at(subP(), [0, 1, 0.001], 70 * f); return at(V(14, 0, 16), [0, 1, 0.001], 372 * f); }
   if (id === 'near') {
     if (S.foc === 'both') { if (S.who !== 'ifr' && S.fis) return at(...focus('fis', f)); const a = V(S.ac.x, Y(S.ac.ft), S.ac.z), b = V(S.v.x, Y(S.v.ft), S.v.z), m = a.clone().lerp(b, 0.5); return at(m.setY(m.y * 0.7).add(V(3, 0, -8)), [-0.5, 0.42, 0.9], Math.max(84, a.distanceTo(b) * 1.9) * f); }
     if (FOCI[S.foc]) return at(...focus(S.foc, f)); const t = subP(); return at(t.setY(t.y * 0.8).addScaledVector(dirT(subj().hdg), 7), [-0.8, 0.75, 0.42], 104 * f);
   }
-  if (id === 'side') { if (/zctr$/.test(S.L)) return at(V(ZRH.x, 3, ZRH.z), [0.12, 0.16, -1], 58 * f); if (/ztma/.test(S.L)) return at(V(ZRH.x + 8, 10, ZRH.z + 14), [0.95, 0.24, 0.16], 160 * f); if (S.who === 'vfr') return at(V(16, 8, -30), [0.95, 0.24, 0.1], 150 * f); return at(V(14, 10, 4), [0.98, 0.26, 0.08], 272 * f); }
-  return at(V(10, 4, 8), [-0.78, 0.62, 0.6], (S.fir ? 300 : 272) * f);
+  if (id === 'side') { if (/zctr$/.test(S.L)) return at(V(ZRH.x, 1.4, ZRH.z), [0.12, 0.16, -1], 58 * f); if (/ztma/.test(S.L)) return at(V(ZRH.x + 8, 4.5, ZRH.z + 14), [0.95, 0.24, 0.16], 160 * f); if (S.who === 'vfr') return at(V(16, 3.6, -30), [0.95, 0.24, 0.1], 150 * f); return at(V(14, 4.5, 4), [0.98, 0.26, 0.08], 272 * f); }
+  return at(V(10, 1.8, 8), [-0.78, 0.62, 0.6], (S.fir ? 300 : 272) * f);
 }
 const focus = (k, f) => { const [t, d, r] = FOCI[k]; return [V(...t), d, r * f]; };
 function fieldPose(id, f) {
