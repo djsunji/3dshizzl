@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-148 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+149 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (19)</summary>
@@ -323,7 +323,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>Aircraft</b> (26)</summary>
+<summary><b>Aircraft</b> (27)</summary>
 
 **Airliners**
 
@@ -338,6 +338,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Boeing 747-8 Intercontinental](b747-8/)
 - [Airbus A380-800](a380/)
 - [Concorde](concorde/)
+- [Junkers Ju 52](ju-52/)
 
 **Light aircraft**
 
