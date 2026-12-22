@@ -36,7 +36,7 @@ function applyVis() {
   const o = S.skin, set = (list, k) => list.forEach(m => { m.transparent = k < 0.995; m.opacity = k; m.depthWrite = k > 0.6; });
   set(SKINS, o);
   DECALS.forEach(m => { m.opacity = o; m.visible = o > 0.04 && S.ovr !== 'heat'; });
-  MAT.glass.opacity = 0.05 + 0.25 * o;
+  MAT.glass.opacity = 0.05 + 0.25 * o; MAT.glassD.opacity = inside() ? 0.1 : 0.05 + 0.6 * o;
   crewVis(); capMeshes.forEach(m => { m.visible = S.cut && !isGhost(partOf(m)); });
   paintSky(false, S.skin); dirty = true; syncList();
 }
@@ -201,7 +201,7 @@ function pick(cx, cy) {
   for (let i = 0; i < hits.length; i++) {
     const h = hits[i], o = h.object; if (o.userData.cap || o === flowMesh || !o.isMesh || !shownDeep(o)) continue;
     const p = partOf(o); if (!p || isGhost(p)) continue;
-    const mat = Array.isArray(o.material) ? o.material[h.face ? h.face.materialIndex : 0] : o.material; if (!mat || mat.userData.glass || mat === MAT.glass) continue;
+    const mat = Array.isArray(o.material) ? o.material[h.face ? h.face.materialIndex : 0] : o.material; if (!mat || mat.userData.glass || mat === MAT.glass || mat === MAT.glassD) continue;
     if (mat.transparent && mat.opacity < 0.5) continue;
     if (mat.clippingPlanes && mat.clippingPlanes.some(pl => pl.distanceToPoint(h.point) < 0)) continue;
     return p;

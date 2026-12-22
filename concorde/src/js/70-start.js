@@ -1,4 +1,5 @@
 /* Concorde, Teil 70: Start */
+[P_FUS, P_NOSE, P_VIS, P_DOOR].forEach(p => faceOut(p.g));
 fuseAll(root);
 shadowsOn(['fuselage', 'wings', 'fin', 'droop-nose', 'visor', 'inner-elevons', 'outer-elevons', 'rudder', 'actuator-fairings', 'nacelles', 'intake-lips', 'spill-doors', 'nozzle-buckets', 'nose-gear', 'main-gear', 'tail-wheel', 'gear-doors'].filter(i => byId[i]));
 ENV.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial && !o.material.transparent) o.receiveShadow = true; });

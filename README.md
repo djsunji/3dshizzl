@@ -2445,6 +2445,7 @@ Lernmodell, nicht für den Flugbetrieb. Motoren, Propeller, Grenzgeschwindigkeit
 
 - 86 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; Triebwerk 1 mit Einlauf lässt sich aufschneiden
 - Von Mach 0,95 bis Mach 2 beschleunigen: Machkegel, Wellenwiderstand, Hauttemperatur, Druckpunkt und Trimmung mit Kraftstoff
+- Cockpitfenster wie beim Original: Frontscheibe aus zwei Scheiben, Visier aus sechs, je Seite zwei Fenster (nach Dreiseitenriss und heritageconcorde.com)
 - Knicknase in allen Stellungen, auch mit Blick aus dem Cockpit; Wirbelauftrieb und Widerstand im Langsamflug
 - Einlauf: schräge Stösse an den Rampen, Klappe im Boden, Triebwerksausfall bei Mach 2, Schubanteile von Einlauf, Triebwerk und Düse
 - Anlassen mit Luftwagen, Start mit Nachbrenner, Landung mit und ohne Schubumkehr, Ausfall von Hydraulik und Generatoren

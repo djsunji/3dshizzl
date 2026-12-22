@@ -57,6 +57,8 @@ sun.castShadow = true; sun.shadow.mapSize.setScalar(TOUCH ? 2048 : 4096); sun.sh
 Object.assign(sun.shadow.camera, { left: -38, right: 38, top: 34, bottom: -34, near: 30, far: 180 });
 const needShadow = () => { renderer.shadowMap.needsUpdate = true; };
 /* Welche Teile Schatten werfen und empfangen: nur, was aussen liegt */
+/* Dünne Hautstücke, deren Normalen nach innen zeigen, beschatten sich selbst: umdrehen (vor dem Zusammenfassen aufrufen) */
+function faceOut(g) { g.traverse(o => { if (!o.isMesh || !o.geometry.index || !(Array.isArray(o.material) ? o.material : [o.material]).some(m => SKINS.indexOf(m) >= 0)) return; const p = o.geometry.attributes.position, n = o.geometry.attributes.normal, ix = o.geometry.index; let q = 0; for (let i = 0; i < p.count; i++) { const d = NX - p.getX(i); if (d < 0 || d > 61) continue; q += n.getY(i) * (p.getY(i) - midY(fusC(d))) + n.getZ(i) * p.getZ(i); } if (q >= 0) return; for (let i = 0; i < n.array.length; i++) n.array[i] *= -1; for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i + 1); ix.setX(i + 1, ix.getX(i + 2)); ix.setX(i + 2, a); } }); }
 function shadowsOn(ids) { ids.forEach(id => byId[id].g.traverse(o => { if (o.isMesh && !o.userData.cap && !o.isInstancedMesh && !(o.material && o.material.transparent)) { o.castShadow = o.receiveShadow = true; } })); needShadow(); }
 
 const root = new T.Group(); scene.add(root);
@@ -73,6 +75,7 @@ const paint = c => M(c, { roughness: 0.5, metalness: 0.18, side: T.DoubleSide, e
 const MAT = {
   skin: M(COL.white, { roughness: 0.32, metalness: 0.02, side: T.DoubleSide, envMapIntensity: 0.42 }), grey: M(COL.grey, { roughness: 0.42, metalness: 0.25, side: T.DoubleSide, envMapIntensity: 0.7 }), radome: M(0xd3d8dc, { roughness: 0.4, side: T.DoubleSide, envMapIntensity: 0.42 }), win: M(0x161c24, { roughness: 0.08, metalness: 0.5, side: T.DoubleSide, envMapIntensity: 1.5 }), carpet: M(0x34486e, { roughness: 0.95, side: T.DoubleSide }), fabric: M(0x2c3f66, { roughness: 0.9 }), leather: M(0x8f98a6, { roughness: 0.75 }), white: M(COL.white, { roughness: 0.4, side: T.DoubleSide, envMapIntensity: 0.45 }), black: M(COL.black, { roughness: 0.42, metalness: 0.15, side: T.DoubleSide }), antiGlare: M(0x3b4146, { roughness: 0.85, side: T.DoubleSide }),
   glass: M(0x5a6a66, { roughness: 0.03, metalness: 0.3, transparent: true, opacity: 0.3, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.9 }),
+  glassD: M(0x18262a, { roughness: 0.04, metalness: 0.35, transparent: true, opacity: 0.62, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.5 }),          // Cockpitscheiben: von aussen dunkel, von innen klar
   liner: M(0x8f959a, { roughness: 0.85, side: T.DoubleSide }), linerD: M(0x43484e, { roughness: 0.9, side: T.DoubleSide }),
   alu: M(0xc9ced4, { roughness: 0.34, metalness: 0.92 }), steel: M(0x9da6b0, { roughness: 0.28, metalness: 1 }), chrome: M(0xe3e7ea, { roughness: 0.1, metalness: 1 }), titan: M(0x8d8a86, { roughness: 0.42, metalness: 0.9 }),
   dark: M(0x343a41, { roughness: 0.5, metalness: 0.65 }), rubber: M(0x1a1b1d, { roughness: 0.93 }), skid: M(0x1b1e22, { roughness: 0.45, metalness: 0.35 }), mesh: M(0x15181b, { roughness: 0.75, metalness: 0.4, side: T.DoubleSide }),
