@@ -1588,6 +1588,268 @@ node muedigkeit/src/build.js
 
 Lernmodell, nicht für den Flugbetrieb und keine medizinische Beratung. Kurven der Körpertemperatur, Schlafphasen und Wachheit sind vereinfachte Lehrbuch-Verläufe; Zeiten im Winter (ohne Sommerzeit). Zahlen wie im Kurs 040 (Schlafguthaben, Anpassung pro Tag, Promilleabbau) und WOCL nach ORO.FTL.105 (VO (EU) Nr. 965/2012). Die Lektionen ersetzen den Unterricht einer Flugschule und den Rat eines Fliegerarztes nicht.
 
+## Höhenwind und Höhenkarten (Upper Winds & Contour Charts)
+
+`hoehenwind/` (Seitentitel «Upper Winds & Contour Charts», auf Englisch) zeigt den Stoff 050.02 (Höhenwind, thermischer Wind, Strahlströme, CAT) und die Höhenkarten aus 050.10 (Dejan, 21.12.2026). Reiter Lessons · Levels · Thermal · Jet · Flight · Quiz.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/hoehenwind](https://djsunji.github.io/3dshizzl/hoehenwind/)
+
+- Druckflächen von 850 bis 200 hPa als Relief über Europa und dem Nordatlantik, darunter dieselben Linien als Höhenkarte. Antippen setzt eine Marke: Höhe der Fläche, wahre Höhe, Temperatur mit ISA-Abweichung, Wind
+- Kräfte am Luftteilchen (Druckgradient, Coriolis, Fliehkraft), geostrophischer Wind und Gradientwind im Trog und im Rücken
+- Reiter Thermal: Windmast mit einem Pfeil je Niveau, thermischer Wind als Differenz zweier Pfeile, Rechts- und Rückdrehen mit der Höhe, zwei Luftsäulen (warm und kalt) mit verschiedener Dicke
+- Reiter Jet: Polarfront- und Subtropenstrahlstrom als Röhren (80 und 120 kt), verschiebbarer Schnitt mit Isotachen, Isothermen und Tropopause, CAT nach der Scherung, Cirrus auf der warmen Seite als Volumenwolke, Karte mit den Zeichen der SIGWX-Karte (Pfeil, Fahnen, FL, 80-kt-Schicht, Doppelstrich, CAT-Gebiet)
+- Reiter Flight: Eine A321neo folgt der Druckfläche von Algier nach Oslo und zurück oder über den Atlantik; wahre Höhe, Drift, Windkomponente und Flugzeit
+- Drei Wetterlagen (Trog und Rücken, Westströmung, Kaltlufttropfen), 22 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage, dazu ein Quiz mit Zufallsfragen
+
+### Bauen
+
+Die Quellen liegen in `hoehenwind/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Wetterfeld, Wind, Strahlströme, Scherung, Flug; `06-fragen.js` Quiz, beide auch mit `node` prüfbar; `10-basis.js` Zustand und Massstab; `20-szene.js` Bild; `25-karte.js` Karte, Windfahnen, SIGWX; `30-flaechen.js` Druckflächen; `35-strahl.js` Röhren, CAT, Cirrus, Schnitt; `40-saeule.js` Marke, Kräfte, Windmast, Luftsäulen; `50-flug.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
+
+```sh
+node hoehenwind/src/build.js
+```
+
+fügt alles zu `hoehenwind/index.html` zusammen, mit dem Rahmen aus `gemeinsam/`, der A321neo aus `a321neo/src/a321-auszug.js` und den Küstenlinien aus `navigationsglobus/land.js`. Das Satellitenbild kommt beim Öffnen aus `navigationsglobus/`.
+
+```sh
+node hoehenwind/src/pruefen.js
+```
+
+prüft Wetterfeld, Wind, Strahlströme, CAT, Flüge, Quizfragen und den Aufbau der Lektionen ohne Browser.
+
+### Hinweis
+
+Lernmodell, nicht für die Flugplanung. Die Wetterlagen sind erfunden: Vorgegeben sind nur Bodendruck und Temperatur, daraus folgen Höhen (hydrostatisch) und Wind (geostrophisch, mit Krümmung). Höhen sind 200-fach überhöht, das Relief der Druckflächen nochmals dreifach. CAT-Schwellen nach FAA AC 00-30C (5 kt pro 1000 ft, 40 kt pro 150 Meilen), Zeichen für Strahlströme nach dem WAFS-SIGWX-Leitfaden. Die Regel «Temperatur steigt: steigen, fällt: sinken» ist eine Faustregel. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Rollen, Schilder und Runway Incursion (Taxiing)
+
+`rollen/` (Seitentitel «Taxiing: Signs & Runway Incursion», auf Englisch) zeigt den Stoff aus 010 Air Law (Aerodromes, Rules of the Air) und 070 Operational Procedures zum Rollen am Boden. Es ergänzt `piste/`, das die Markierungen und Lichter der Piste zeigt. Reiter Lessons · Taxi · Signals · Practice.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/rollen](https://djsunji.github.io/3dshizzl/rollen/)
+
+- Erfundener Flugplatz mit Piste 09/27 und kreuzender Piste 15/33, Rollwegen A, B, C, D, N1, N2, Vorfeld und Turm; Karte im Bild mit eigener Position, Freigabe, Haltebalken und Hot Spots (antippen zoomt)
+- Reiter Taxi: mit Dejans A321neo vom Vorfeld zur Piste 27 rollen. Funk mit Rücklesen zur Auswahl, Abzweigungen, Tempo, Halt am Rollhalteort, Kreuzen der Piste 33 hinter einer startenden Dash 8, bedingte Freigabe hinter der landenden A321, Start. Wer ohne Freigabe über die Linie rollt, bekommt die Runway Incursion mit Schweregrad erklärt
+- Reiter Signals: zehn Zeichen des Einwinkers und die Lichtsignale vom Turm am Boden und im Flug, mit Bestätigung (Ruder, Flügelwackeln, Landescheinwerfer)
+- Reiter Practice: Fragen zu Schildern, Lichtsignalen, Einwinker und Regeln
+- Tag, Nacht und Nebel (LVP mit CAT-II/III-Rollhalteort); Hauptfahrwerk schleppt in Kurven nach; Wolken als echte Volumen
+- 20 Lektionen in sechs Gruppen (Leaving the stand, Reading the signs, The holding position, Crossing and lining up, Runway incursion, Signals without radio), je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `rollen/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Netz, Rollweg, Rollhalteorte, Schilder, Verkehr, Signale und Fragen; `10-basis.js` Zustand; `20-szene.js` Bild und Gelände; `30-objekte.js` A321neo und Cockpit; `32-flugplatz.js` Beläge, Markierungen, Lichter, Schilder; `35-flughafen.js` Terminal, Hangars, Turm; `38-verkehr.js` Verkehr, Einwinker, Lichtkanone, Wolken; `40-ablauf.js` Rollen und Funk; `50-anzeige.js` Karte und Werte; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Bedienung).
+
+```sh
+node rollen/src/build.js
+node rollen/src/pruefen.js
+```
+
+`build.js` fügt alles zu `rollen/index.html` zusammen und schneidet die Aussenhaut der A321neo und der Dash 8 aus ihren Seiten aus. `pruefen.js` prüft den Rechenkern ohne Browser. `window.TAXI` ist für automatische Prüfungen immer da.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Flugplatz, Rufzeichen, Frequenz und Verkehr sind erfunden; Rollhalteorte, Muster A und B, Schilder und Lichter nach ICAO Annex 14 und EASA CS-ADR-DSN, Vorrang und Signale nach SERA.3210, SERA.3215 und Anhang 1, Schweregrade nach ICAO Doc 9870. Der Schweregrad im Spiel kommt vereinfacht nur aus dem Abstand des Verkehrs. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Rauch, Räumung und Notwasserung (Smoke, Evacuation & Ditching)
+
+`notfall/` (Seitentitel «Smoke, Evacuation & Ditching», auf Englisch) zeigt den Stoff Rauch und Feuer an Bord, Räumung und Notwasserung aus 070 Operational Procedures am A321neo mit 202 Fluggästen. Reiter Lessons · Smoke · Evacuate · Ditching.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/notfall](https://djsunji.github.io/3dshizzl/notfall/)
+
+- Reiter Smoke: aufgeschnittene Kabine im Reiseflug, Brand in der hinteren Toilette, Lithium-Batterie im Gepäckfach oder Ofen in der vorderen Küche. Der Rauch ist ein echtes Volumen aus zwölf Zonen, sammelt sich unter der Decke und wächst nach unten; Umluft an verteilt ihn überall, aus zieht er nach hinten ab. Reaktion der Crew (sofort, spät, niemand), Zeit bis zur Landung, Kurve von Feuer und Rauch. Ansichten Kabine, am Feuer, im Gang, am Boden, Cockpit
+- Reiter Evacuate: Feuer (Triebwerk links oder rechts, Treibstoff unter dem Flügel), Wind, Fahrwerk (normal, Bug eingeknickt, links eingeknickt, Bauchlage) und jede der acht Türen einzeln. Rauch und Flammen sperren Türen, jeder Fluggast geht zur schnellsten offenen Tür, rutscht und läuft zum Sammelplatz gegen den Wind. Halbe Ausgänge 82 s, alle 48 s, zwei Türen 146 s
+- Reiter Ditching: Kompass mit Dünung, zweiter Dünung und Wind, Landekurs frei wählbar. Aufprall, Fahrt und Seitenwind; nach harter Landung liegt das Heck tief und die hinteren Türen bleiben zu. Rutschenflösse an den Türen 1 und 4, Rutschen der Türen 2 und 3 als Schwimmhilfe
+- 20 Lektionen in drei Gruppen (Fire and smoke, Evacuation, Ditching), je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `notfall/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Ausrüstung, Rauchzonen, Räumung, Notwasserung, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild, Himmel, Volumen für Rauch, Flammen und Wolken; `25-welt.js` Piste und Meer; `30-flugzeug.js` Türen, Rutschen, Menschen, Ausrüstung; `40-ablauf.js` Abläufe; `60-lektionen.js`; `70-start.js` Kameras, Anzeigen, Bedienung).
+
+```sh
+node notfall/src/build.js
+node notfall/src/pruefen.js
+```
+
+`build.js` holt den A321neo mit Kabine aus `a321neo/src/a321-auszug.js` und das Rauschen der Wolken aus `gemeinsam/volumenwolken.js`. `pruefen.js` prüft Rechnung, Regeln und die Zahlen in den Fragen ohne Browser. `window.NOT` dient automatischen Prüfungen.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Ausbreitung von Feuer und Rauch, Durchsatz der Rutschen, Aufprall und Schwimmlage sind vereinfachte Lehrwerte; Ausrüstung nach Air OPS (CAT.IDE.A), Rutschen und 90 Sekunden nach CS-25, Notwasserung nach FAA AIM 6-3-3. Bei der Notwasserung gilt immer das Handbuch des Flugzeugs. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Lasten, Ermüdung und Risse an der Zelle (Airframe Loads & Fatigue)
+
+`struktur/` (Seitentitel «Airframe Loads & Fatigue», auf Englisch) zeigt den Stoff 021.01 (Zelle: Lasten, Bauweisen, Ermüdung und Unterhalt) aus 021 Airframe & Systems (Dejan, 21.12.2026). Reiter Lessons · Loads · Structure · Fatigue.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/struktur](https://djsunji.github.io/3dshizzl/struktur/)
+
+- Reiter Loads: A321neo im Flug und am Boden. Lastvielfaches von −1 g bis 3,75 g, Masse und Treibstoff im Flügel regeln; der Flügel biegt sich mit, die Haut zeigt Druck (blau) und Zug (rot), Pfeile zeigen Auftrieb und Gewicht. Entlastung durch Treibstoff und Triebwerke, MZFM, Limit load und Ultimate load (× 1,5), Böen
+- Reiter Structure: Prüfbank mit fünf Belastungsarten (Zug, Druck, Schub, Biegung, Torsion) und Zugversuch, aufgeschnittener Flügelkasten mit Holmen, Rippen und Stringern, Rumpftonne mit Spanten, Umfangs- und Längsspannung, runde und eckige Fenster, Aluminium, Kohlefaser und Wabenkern
+- Reiter Fatigue: Druckzyklen, Riss ab dem Nietloch bis zur kritischen Länge, Rissstopper, viele kleine Risse, Korrosion, Wöhlerlinie, dazu drei Stände für Safe-life, Fail-safe und Damage tolerance mit Inspektionsplan
+- 24 Lektionen in fünf Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `struktur/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Biegung, Rumpfdruck, Risswachstum, Wöhlerlinie und Prüfplan, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` und `25-welt.js` Licht, Himmel, Landschaft, Wolken und Prüfhalle; `28-verformen.js` Verformung und Spannungsfarben im Shader; `30-flugzeug.js`; `40-fluegelkasten.js`; `45-rumpf.js`; `50-pruefstand.js`; `55-konzepte.js`; `60-lektionen.js`; `65-tafeln.js` Diagramme; `70-start.js` Ansichten, Schilder, Zeitleiste, Bedienung).
+
+```sh
+node struktur/src/build.js
+```
+
+holt den A321neo aus `a321neo/src/a321-auszug.js` und die Volumenwolken aus `gemeinsam/volumenwolken.js`.
+
+```sh
+node struktur/src/pruefen.js
+```
+
+prüft Rechnungen, Lektionen und die Zahlen in den Fragen ohne Browser. `window.STR` steht für automatische Prüfungen immer bereit.
+
+### Hinweis
+
+Lernmodell, keine Herstellerdaten und nicht für Unterhalt oder Flugbetrieb. Massen, Spannungen, Risslängen und Lebensdauern sind gerundete Lehrwerte in der Grösse einer A321neo; Verformungen des Rumpfs sind stark überhöht. Regeln nach CS-25 (25.303, 25.305, 25.337, 25.571). Unfälle: de Havilland Comet 1954 (FAA Lessons Learned), Dan-Air Boeing 707 bei Lusaka 1977, Aloha Airlines 243 1988 (NTSB). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Suche und Rettung (Search & Rescue)
+
+`suche-rettung/` (Seitentitel «Search & Rescue», auf Englisch) zeigt den Stoff Search and Rescue aus 010 Air Law: vom letzten Funkspruch über den Notsender und die Satelliten bis zum Suchmuster und zur Winde (Dejan, 21.12.2026). Reiter Lessons · Alert · Search · Signals · Quiz.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/suche-rettung](https://djsunji.github.io/3dshizzl/suche-rettung/)
+
+- Drei Orte: Satelliten über der Erde, Seegebiet zwischen Norvik und Skarholm (erfunden), Unfallstelle im Wald
+- Reiter Alert: sechs Fälle (überfällig, Landung bleibt aus, MAYDAY, rauer Motor, Squawk 7500, Treibstoff aufgebraucht) mit Zeitachse und den Alarmstufen INCERFA (30 Minuten), ALERFA (5 Minuten) und DETRESFA; dazu Cospas-Sarsat mit LEOSAR (Doppler, Spiegelposition), MEOSAR und GEOSAR, GNSS-Position und Rückmeldung über Galileo
+- Reiter Search: Dash 8-400 fliegt Expanding square, Sector, Parallel track, Creeping line, Track line, Contour und Homing; abgesuchter Streifen, Abdeckung C = W/S, Entdeckungswahrscheinlichkeit und Suchzeit; Schlauchboot treibt mit Strom und Wind, sein Ort bleibt verborgen, bis es in Sicht kommt; Koppelort mit Abdrift nach Stunden
+- Reiter Signals: Bodenzeichen der Überlebenden (V, X, N, Y, →) und der Rettungstrupps (LLL, LL, ++, XX, NN, Pfeile), Grösse und Höhe wählbar; Antwort des Flugzeugs bei Tag und Nacht, Zeichen an ein Schiff, Rettungshelikopter mit Winde
+- 21 Lektionen in vier Gruppen (Alerting, The beacon, The search, Signals and rescue) und ein Quiz mit zufälligen Fragen
+- Wolken und Rauch sind Volumen (`gemeinsam/volumenwolken.js`)
+
+### Bauen
+
+Die Quellen liegen in `suche-rettung/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Fälle, Abdrift, Suchmuster, Abdeckung, Satelliten, Zeichen und Fragen, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js`; `25-welt.js` Erde und Satelliten; `30-gebiet.js` Meer und Küste; `35-objekte.js` Flugzeuge, Helikopter, Boot, Schiff; `40-platz.js` Unfallstelle; `45-wolken.js`; `50-suche.js` Alarmfall und Suche; `60-lektionen.js`; `65-uebung.js` Quiz; `70-start.js` Ansichten und Bedienung).
+
+```sh
+node suche-rettung/src/build.js
+```
+
+holt die Cessna 172 aus `instrumente/` und die Dash 8-400 aus `dash8-400/`. Die Erdtexturen kommen beim Öffnen aus `navigationsglobus/` und `gnss/`.
+
+```sh
+node suche-rettung/src/pruefen.js
+```
+
+prüft Alarmstufen, Suchmuster, Abdrift, Abdeckung, Satelliten und die Fragen ohne Browser.
+
+### Hinweis
+
+Lernmodell, nicht für den Einsatz. Grundlage ICAO Annex 11 und 12, IAMSAR-Handbuch (Doc 9731), ATS.TR.405 und Angaben von Cospas-Sarsat (2026). Orte, Unfall, Strom und Wind sind erfunden, Flugzeuge, Boot und Schiff in den weiten Ansichten vergrössert; die Satelliten laufen schneller als in Wirklichkeit und die Erddrehung fehlt. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Vulkanasche: Ausweichen und Begegnung (Volcanic Ash)
+
+`vulkanasche/` (Seitentitel «Volcanic Ash: Avoidance & Encounter», auf Englisch) zeigt, wie eine Aschewolke über Europa zieht, was sie am Flugzeug anrichtet, was die Besatzung tut und welche Warnungen es gibt (050 Meteorologie und 070 Betriebsverfahren; Dejan, 21.12.2026). Reiter Lessons · Cloud · Flight · Damage · Alerts · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/vulkanasche](https://djsunji.github.io/3dshizzl/vulkanasche/)
+
+- Reiter Cloud: Die Katla bricht 48 Stunden lang aus, die Asche treibt je Höhe mit einem anderen Wind. Als echte Volumenwolke, als Konzentrationskarte (QVA 0.2, 2, 5 und 10 mg/m³) auf einer wählbaren Flugfläche oder als Warngebiete in drei Schichten. 110 Strecken schliessen und öffnen nach der Grenze des Betreibers, Zürich–Oslo bekommt einen Umweg
+- Reiter Flight: Dejans A321neo fliegt in FL350 in die Wolke. Umkehren (Leerlauf, sinkende 180°-Kurve) oder darüber steigen (Pumpen, beide Triebwerke aus, Wiederanlassen unter FL220). Elmsfeuer, Glühen im Einlauf, Flammen, falsche Fahrtanzeige, Verlauf als Grafik
+- Reiter Damage: Dejans LEAP-1A aufgeschnitten, die Asche schmilzt in der Brennkammer und erstarrt als Glas auf den Leitschaufeln der Hochdruckturbine; Staurohr mit Fahrtmesser und drei Arten der Verstopfung; zerkratzte Frontscheibe im Nachtanflug
+- Reiter Alerts: VAG mit +6, +12 und +18 Stunden, VAA, SIGMET (WV), ASHTAM und Alarmfarben, alles aus derselben Rechnung und passend zur Zeit
+- 18 Lektionen in vier Gruppen, je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `vulkanasche/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Wind, Ausbreitung, Warnungen, Umweg, Triebwerk, beide Flüge und Fahrtmesser, auch mit `node` prüfbar; `10-basis.js` Zustand und Kartenprojektion; `20-szene.js` Bild und Licht; `30-karte.js` Landkarte; `35-aschewolke.js` Aschewolke, QVA, Warngebiete, Verkehr; `40-flug.js` Flug durch die Wolke; `45-schaden.js` Triebwerk, Sonden, Scheibe; `50-anzeige.js` Grafiken; `60-lektionen.js`; `70-start.js` Zeit, Kameras, Bedienung).
+
+```sh
+node vulkanasche/src/build.js
+node vulkanasche/src/pruefen.js
+```
+
+`build.js` fügt alles zu `vulkanasche/index.html` zusammen, nimmt die Küstenlinien aus `navigationsglobus/land.js`, die Volumenwolken aus `gemeinsam/volumenwolken.js`, das Triebwerk aus `a321neo/leap1a-geo.js` und schneidet die Aussenhaut des A321neo aus `a321neo/src/js/` aus. Mit `?debug` gibt es `window.ASH` für automatische Prüfungen.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Der Ausbruch und alle Meldungen sind erfunden (sie tragen das Wort EXER). Die Ausbreitung ist vereinfacht und kommt nicht aus dem Modell eines VAAC; Temperaturen, Glasaufbau, Pumpabstand und Zeiten sind gerundete Lehrwerte, keine Angaben des Herstellers. Verfahren und Meldungen nach ICAO Doc 9691 und 9766, den ICAO-Notfallplänen, Annex 3 und 15 und den EASA-Unterlagen. In einer Begegnung gilt die Checkliste des Flugzeugs.
+
+## Airbus H145: Turbinenhubschrauber mit Fenestron
+
+`h145/` (auf Englisch) zeigt den Airbus H145 mit Fünfblattrotor (BK117 D-3) von aussen bis zur Turbinenschaufel: Zelle, gelenk- und lagerloser Rotorkopf, Taumelscheibe, Hauptgetriebe mit zwei Freiläufen, Heckwelle, Fenestron, zwei Arriel 2E, Kraftstoff, Hydraulik, Elektrik, Feuerlöschanlage und Helionix-Cockpit (021 Flugzeugkunde und 082 Aerodynamik Hubschrauber; Dejan, 22.12.2026). Reiter Lessons · Parts · Run · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/h145](https://djsunji.github.io/3dshizzl/h145/)
+
+- 75 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; Türen öffnen, Triebwerke aufschneiden
+- Beide Triebwerke anlassen, schweben mit Bodeneffekt, ein Triebwerk ausfallen lassen, Autorotation bis zum Aufsetzen, Triebwerksbrand
+- Pfeile für Blattgeschwindigkeit, Einstellwinkel, Drehmoment, Abwind und Luft im Fenestron; Leistungskurve und Rotorscheibe als Grafik
+- Tankpumpen, Hydrauliksysteme, Generatoren und Autopilot einzeln schalten; die Bildschirme im Cockpit laufen mit
+- 21 Lektionen in sechs Gruppen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `h145/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `05-grundlagen.js`; `07-flugplatz.js`; `10-zelle.js`; `20-antrieb.js`; `25-triebwerk.js`; `30-systeme.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `55-pfeile.js`; `60-bedienung.js`; `70-start.js`).
+
+```sh
+node h145/src/build.js
+node h145/src/pruefen.js
+```
+
+`build.js` fügt alles zu `h145/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; sie gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Massen und Leistungen nach Unterlagen von Airbus Helicopters und dem OEB-Bericht der EASA zum BK117 D-2. Konturen, Leitungen, Räder im Getriebe und das Innere der Triebwerke sind nach Fotos und Prinzipbildern angenähert. Leistungsbedarf, Temperaturen, Zeiten beim Anlassen und die Autorotation sind vereinfacht gerechnet. Bemalung und Kennzeichen sind erfunden. Es gilt das Flughandbuch des einzelnen Hubschraubers.
+
+## Robinson R44 Raven II: Kolbenhubschrauber
+
+`r44/` (Seitentitel «Helicopter Systems & Principles of Flight», auf Englisch) ist ein interaktives 3D-Modell des Robinson R44 Raven II für die Fächer 021 (Systeme) und 082 (Principles of Flight, Hubschrauber). Alle Systeme lassen sich ein- und ausblenden und bedienen, und der Hubschrauber schwebt, fliegt und landet mit stehendem Motor.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/r44](https://djsunji.github.io/3dshizzl/r44/)
+
+- 21 Lektionen (Lessons). Hubschrauber: Überblick. Motor und Antrieb: Motor mit Gebläsekühlung, Keilriemen, Kupplung und Freilauf, Getriebe und Wellen, Gas, Regler und Low-RPM-Warnung. Rotor und Steuerung: Rotorkopf, Taumelscheibe, Hydraulik. Dazu Kraftstoff und Elektrik. Flug: Drehmoment und Heckrotor, Schweben und Bodeneffekt, Übergangsauftrieb und Leistungskurve, Auftriebsunterschied am vor- und rücklaufenden Blatt, Strömungsabriss am rücklaufenden Blatt, Autorotation, Motorausfall mit Landung, Höhen-Fahrt-Diagramm, Wirbelringstadium, Low g und Mast Bumping. Zum Schluss Anlassen und Abstellen
+- 67 Bauteile (Parts) mit Erklärung: antippen, ausblenden, durchsichtig schalten, heranfahren, nur das eigene System zeigen. Zwölf Schnellansichten
+- Run: Motor anlassen, Rotor einkuppeln, Regler, Schweben von 1 bis 100 ft, Reiseflug bis zur Höchstgeschwindigkeit und Motorausfall mit Autorotation bis zum Aufsetzen. Gas, Blatthebel, Steuerknüppel und Pedale bewegen Gestänge, Taumelscheibe, Blätter und Heckrotor
+- Farbige Rotorscheibe mit Anströmung, Anstellwinkel oder den drei Bereichen der Autorotation; Luftstrom durch den Rotor und Kraftpfeile
+- Instrumentenkonsole im Cockpit läuft mit; Türen, Lichter, Hydraulikschalter und Triebwerksverkleidung sind bedienbar
+- Heliport mit Hangar, Wald und Alpen, Volumenwolken, hell oder dunkel nach Einstellung des Geräts, eigenes Layout fürs Handy
+
+### Bauen
+
+Die Quellen liegen in `r44/src/`: `page.html` (Seite, Layout und Stil) und `js/` mit dem Code in Teilen (Rechenkern, Grundlagen, Volumenwolken, Heliport, Zelle, Rotor, Antrieb, Systeme, Bauteiltexte, Lektionen, Motorlauf, Strömung, Bedienung, Start).
+
+```sh
+node r44/src/build.js
+node r44/src/pruefen.js
+```
+
+`build.js` fügt alles zu `r44/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` mit Zugängen für Tests; diese Datei gehört nicht ins Repository. `pruefen.js` prüft den Rechenkern ohne Browser: Untersetzungen, Leistungsbedarf, Regler, Kupplung, Anlassen, Autorotation und Aufsetzen.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Robinson oder Lycoming und nicht für operative Zwecke. Hauptabmessungen, Untersetzungen, Drehzahlen und Grenzen folgen dem veröffentlichten Flughandbuch des R44 II. Die Aussenform ist an Fotos ausgemessen. Lage und Form der inneren Bauteile, Leitungen und Gestänge sind angenähert; Leistung, Strömung und Notfälle sind vereinfacht gerechnet. Es gilt immer das Flughandbuch des einzelnen Hubschraubers.
+
+## Turbinenhelikopter: Airbus H125
+
+`h125/` (Seitentitel «Airbus H125 · Turbine Helicopter», auf Englisch) ist der einmotorige Turbinenhelikopter Airbus H125 (Zulassung AS 350 B3 mit Arriel 2D) zum Anlassen, Schweben, Fliegen und Aufschneiden (021 Hubschraubersysteme und 082 Flugprinzip Hubschrauber; Dejan, 22.12.2026). Reiter Lessons · Parts · Run · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/h125](https://djsunji.github.io/3dshizzl/h125/)
+
+- Form nach der Seitenansicht und den Fotos von Airbus, Hauptmasse nach dem EASA-Kennblatt R.008: Rumpf mit echten Fensterausschnitten, Türen (links hinten Schiebetür), Kufen, Heckausleger, Instrumentenbrett mit laufenden Anzeigen. Bemalung und Kennzeichen HB-ATPL sind erfunden
+- Starflex-Kopf mit Stern, Hüllen, sphärischen Lagern und Frequenzadaptern, Taumelscheibe, Steuerstangen und Servos bewegen sich mit den Steuerknüppeln; Rotor von oben gesehen im Uhrzeigersinn
+- Arriel 2D zum Aufschneiden und Auseinanderziehen, Hauptgetriebe mit Planetenstufe, Welle zum Heckrotor, zwei Hydrauliksysteme, Kraftstoff und Elektrik
+- Reiter Run: Anlassen mit FADEC, Schweben mit und ohne Bodeneffekt, Reiseflug bis VNE, alle Steuerorgane, Systeme und Türen
+- Pfeile und Strömung: Abwind, Drehmoment und Heckrotorschub, Anströmung des vor- und rücklaufenden Blatts, Phasenverschiebung, Zonen der Autorotation
+- Umgebung: Heliport in den Bergen mit Volumenwolken
+- 15 Lektionen in fünf Gruppen, je mit Watch · Try it · Exam tip · Question
+
+### Bauen
+
+Die Quellen liegen in `h125/src/`: `page.html` und `js/` (Übersicht der Teile oben in `build.js`; `00-rechnen.js` ist der Rechenkern und läuft auch mit `node`).
+
+```sh
+node h125/src/build.js
+node h125/src/pruefen.js
+```
+
+`build.js` fügt alles zu `h125/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` mit Zugängen für automatische Prüfungen; sie gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, keine Unterlage von Airbus Helicopters oder Safran und nicht für den Flugbetrieb. Masse, Drehzahlen und Leistungsgrenzen nach EASA TCDS R.008 und der technischen Beschreibung des H125. Feine Konturen, Leitungen, das Innere der Getriebe und des Triebwerks und die Lage kleiner Bauteile sind sinnvoll angenähert. Die Flugrechnung ist eine einfache Rotortheorie bei 2100 kg auf Meereshöhe. Für echte Werte gilt das Flughandbuch.
+
 ## Lärmminderung: NADP 1 und 2, kontinuierlicher Sinkflug (Noise Abatement)
 
 `laerm/` (Seitentitel «Noise Abatement: NADP 1 & 2, CDO», auf Englisch) zeigt die Lärmminderungsverfahren aus 070 Operational Procedures (Dejan, 21.12.2026). Reiter Lessons · Departure · Arrival · Info.

@@ -7332,9 +7332,9 @@ function pts(list, mat) { const n = list.length, p = new Float32Array(n * 3), c 
   rc(q, -80, RW.L + 80, TZ - 0.08, TZ + 0.08);
   for (const x of [-40, 700, 1500, RW.L + 40]) {
     sg(q, x, TZ, x, -RW.H - 1, 0.16);
-    const hz = -RW.H - 7 - 60; // Rollhalteort 90 m von der Achse
-    for (const o of [0, 0.9]) rc(q, x - TW / 2, x + TW / 2, hz - o - 0.15, hz - o + 0.15);
-    for (let d = x - TW / 2; d < x + TW / 2; d += 1.8) for (const o of [2.4, 3.3]) rc(q, d, d + 0.9, hz - o - 0.15, hz - o + 0.15);
+    const hz = -RW.H - 7 - 60; // Rollhalteort 90 m von der Achse: gestrichelt auf der Pistenseite, durchgezogen auf der Halteseite
+    for (const o of [2.4, 3.3]) rc(q, x - TW / 2, x + TW / 2, hz - o - 0.15, hz - o + 0.15);
+    for (let d = x - TW / 2; d < x + TW / 2; d += 1.8) for (const o of [0, 0.9]) rc(q, d, d + 0.9, hz - o - 0.15, hz - o + 0.15);
   }
   g.add(quads(q, RM.yel, 0.025, 0.01));
   // Rollweg: blaue Ränder, grüne Achse
