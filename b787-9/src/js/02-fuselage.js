@@ -245,4 +245,35 @@ c = comp({
   const secs = stepsBy(19.3, 38, 0.35).map(x => ({ x, y0: yb(x), y1: yt(x), w: wd(x) }));
   const g = loft(secs, 2.4, 48);
   c.add(g, c.m(NIGHT, paint()), null, 'Belly fairing');
+  /* Lufteinlässe vorn an der Verkleidung (Fotos Paris 2013): je Seite ein rechteckiger Staulufteinlass für die Wärmetauscher der Klimaanlage
+     und darunter die Hutze, durch die die elektrischen Kabinenluftverdichter ansaugen. Lage nach den Fotos geschätzt. */
+  const e = 2 / 2.4, fp = (x, a, k) => { const y0 = yb(x), y1 = yt(x); return [x, (y0 + y1) / 2 + (y1 - y0) / 2 * k * spow(Math.sin(a), e), wd(x) * k * spow(Math.cos(a), e)]; };
+  const mDark = c.m(0x0c0e11, { metal: 0.3, rough: 0.7, side: T.DoubleSide }), mRim = c.m(0xaeb5bc, { metal: 0.6, rough: 0.4, side: T.DoubleSide });
+  const patch = (x0, x1, a0, a1, k) => gridGeo(range(x0, x1, 6), range(a0, a1, 4), (x, a) => fp(x, a, k));
+  const rim = both(merge([patch(21.22, 22.38, -0.66, -0.63, 1.006), patch(21.22, 22.38, -0.37, -0.34, 1.006), patch(21.22, 21.27, -0.66, -0.34, 1.006), patch(22.33, 22.38, -0.66, -0.34, 1.006)]));
+  c.add(both(patch(21.27, 22.33, -0.63, -0.37, 1.004)), mDark, null, 'Ram air inlet', { cast: false }); c.add(rim, mRim, null, 'Ram air inlet', { cast: false });
+  { const q = fp(22.55, -0.92, 1), sc = sph(1, 0, 0, 0, 0.62, 0.15, 0.24, 16, 10), mouth = sph(1, -0.36, 0, 0, 0.3, 0.105, 0.17, 12, 8);
+    const put = g2 => { g2.rotateX(0.55); g2.translate(q[0], q[1] - 0.02, q[2] + 0.02); return g2; };
+    c.add(both(put(sc)), c.m(NIGHT, paint()), null, 'Cabin air compressor inlet'); c.add(both(put(mouth)), mDark, null, 'Cabin air compressor inlet', { cast: false }); }
+})();
+
+c = comp({
+  id: 'antennen', name: 'Antennas', short: 'Antennas', cat: 'Avionics and lights', ata: '23 / 34', color: 0xd9dde2, cast: true, anchor: [17, 3.3, 0.2],
+  text: 'Radio and navigation antennas sit on the top and bottom of the fuselage so that at least one always sees the ground station or the satellite. The swept blades are the VHF communication antennas, the small blades below are for DME and the transponder, the flat fairing on top covers the satellite antenna. Flush plates serve TCAS, GPS, the radio altimeters and the marker receiver. The positions in the model are approximate.',
+  facts: [['VHF', '3 radios, blade antennas top and bottom'], ['SATCOM', 'flat antenna fairing on top'], ['Under the belly', 'DME, transponder, radio altimeters, marker'], ['In the fin', 'VOR and HF antennas'], ['In the radome', 'Weather radar, localizer and glide slope']],
+  parts: ['VHF blade antennas', 'SATCOM fairing', 'DME and transponder blades', 'TCAS and GPS plates']
+});
+(function () {
+  /* Schwertantenne: gepfeilte, zugespitzte Platte mit linsenförmigem Querschnitt; up = auf dem Rumpfrücken, sonst unter dem Bauch */
+  function blade(x, up, h, ch) {
+    const y0 = yOfZ(x, 0, up) + (up ? -0.02 : 0.02), sg = up ? 1 : -1, as = range(0, TAU, 10);
+    return gridGeo(range(0, 1, 5), as, (k, a) => { const cc = ch * (1 - 0.5 * k), xc = x + 0.55 * h * k + cc / 2; return [xc - cc / 2 * Math.cos(a), y0 + sg * h * k, 0.022 * (1 - 0.4 * k) * Math.sin(a)]; }, { flip: !up });
+  }
+  const plate = (x, up, l, w) => { const y = yOfZ(x, 0, up); return sph(1, x, y, 0, l / 2, 0.035, w / 2, 14, 8); };
+  const mW = c.m(0xf6f7f8, paint()), mN = c.m(NIGHT, paint()), mG = c.m(0xc9ced3, { metal: 0.2, rough: 0.5 });
+  c.add(merge([blade(16.9, true, 0.42, 0.42), blade(52.2, true, 0.22, 0.26)]), mW, null, 'VHF blade antenna (top)');
+  c.add(merge([blade(15.2, false, 0.40, 0.42), blade(41.6, false, 0.40, 0.42)]), mN, null, 'VHF blade antenna (bottom)');
+  c.add(merge([blade(11.9, false, 0.12, 0.16), blade(13.1, false, 0.12, 0.16), blade(40.2, false, 0.12, 0.16)]), mN, null, 'DME and transponder blades');
+  c.add(merge([sph(1, 36.4, RH - 0.02, 0, 1.25, 0.13, 0.42, 20, 10), plate(8.6, true, 0.42, 0.30), plate(12.6, true, 0.16, 0.13), plate(13.4, true, 0.16, 0.13)]), mW, null, 'SATCOM fairing, TCAS and GPS plates');
+  c.add(merge([plate(9.3, false, 0.42, 0.30), plate(43.2, false, 0.2, 0.2), plate(44.0, false, 0.2, 0.2), plate(45.4, false, 0.2, 0.2), plate(46.2, false, 0.2, 0.2)]), mG, null, 'TCAS, radio altimeter and marker plates', { cast: false });
 })();

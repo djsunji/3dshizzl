@@ -9,6 +9,8 @@ function foilPt(D, s, f, side, sc) {
   return D.pt(xq + dx * Math.cos(tw) + h * Math.sin(tw), h * Math.cos(tw) - dx * Math.sin(tw), s);
 }
 const fv = (D, s, f, side, sc) => { const p = foilPt(D, s, f, side, sc); return V(p[0], p[1], p[2]); };
+/* Statikentlader: dünne Stäbe an der Hinterkante, die die Reibungsladung an die Luft abgeben (L = Länge, in Strömungsrichtung nach hinten) */
+function wicks(D, ss, L) { return merge(ss.map(s => { const a = fv(D, s, 0.995, 0), b = a.clone(); b.x += L || 0.26; return merge([rod(a, b, 0.007, 5), rod(a.clone().lerp(b, 0.82), b, 0.012, 5)]); })); }
 /* geschlossener Flächenabschnitt zwischen den Stationen ss, Sehnenbereich f0..f1 (Zahl oder Funktion der Station), mit Endkappen.
    o.nose: gerundete Nase vor f0, o.inv: Wicklung umkehren (Seitenleitwerk), o.uv(s, f, side) */
 function foilGeo(D, ss, f0, f1, o) {
@@ -55,7 +57,8 @@ const W = {
 };
 /* Hinterkanten-Klappen: Innenklappe, Flaperon (hinter dem Triebwerk), Aussenklappe, Querruder */
 const FLAP_S = [[SB + 0.05, 9.0], [12.0, 21.6]], FLPR_S = [9.05, 11.95], AIL_S = [21.7, 26.4];
-const SLAT_S = [[3.9, 8.0], [11.4, 13.9], [13.95, 16.45], [16.5, 19.0], [19.05, 21.55], [21.6, 24.1], [24.15, 26.6]];
+/* Vorflügel: je Seite einer innen und fünf aussen (Boeing-Flughandbuch); zwischen dem inneren Vorflügel und der Gondel schliesst eine Krügerklappe die Lücke */
+const SLAT_S = [[3.9, 8.0], [11.4, 14.42], [14.47, 17.46], [17.51, 20.5], [20.55, 23.54], [23.59, 26.6]], KRU_S = [8.08, 9.3];
 const SPOIL_S = [[3.5, 5.3], [5.35, 7.15], [7.2, 8.95], [12.3, 14.2], [14.25, 16.15], [16.2, 18.1], [18.15, 20.05]];
 const CFK = s => s <= FLAP_S[0][1] + 0.02 ? 0.28 : s < FLPR_S[1] + 0.05 ? 0.26 : s < AIL_S[0] - 0.05 ? 0.25 : 0.23;   // Klappentiefe als Anteil der Profiltiefe
 const fFlap = s => 1 - CFK(s);
@@ -112,17 +115,21 @@ c = comp({
   parts: ['Wing box', 'Fixed leading edge', 'Trailing edge', 'Flap track fairings']
 });
 /* Verkleidung einer Klappenschiene: vorderer Teil fest am Flügel, hinterer Teil fährt mit der Klappe */
-function canoe(s, part) {
-  const xa = W.le(s) + 0.50 * W.ch(s), xb = W.te(s) + 1.5, xs = W.le(s) + (fFlap(s) + 0.03) * W.ch(s), secs = [];
+function canoe(s, part, k) {
+  k = k || 1;
+  const xa = W.le(s) + (1 - 0.5 * k) * W.ch(s), xb = W.te(s) + 1.5 * k, xs = W.le(s) + (fFlap(s) + 0.03) * W.ch(s), secs = [];
   const us = part === 0 ? range(0, (xs - xa) / (xb - xa), 10) : range((xs - xa) / (xb - xa), 1, 12);
   us.forEach(u => {
     const xx = lerp(xa, xb, u), f = Math.min(1, (xx - W.le(s)) / W.ch(s)), sh = Math.pow(Math.sin(PI * Math.pow(clamp(u, 0.001, 0.999), 0.75)), 0.7);
     const yl = foilPt(W, s, f, -1)[1] + (xx > W.te(s) ? -0.02 * (xx - W.te(s)) : 0);
-    secs.push({ x: xx, y1: yl + 0.08 * clamp((1 - f) / 0.25, 0, 1), y0: yl - 0.62 * sh - 0.02, w: 0.04 + 0.22 * sh, z: s });
+    secs.push({ x: xx, y1: yl + 0.08 * clamp((1 - f) / 0.25, 0, 1), y0: yl - 0.62 * k * sh - 0.02, w: 0.04 + 0.22 * Math.sqrt(k) * sh, z: s });
   });
   return loft(secs, 2.3, 14);
 }
-const CANOE_S = [8.6, 14.6, 19.0, 23.4];
+/* Drei Verkleidungen je Seite, Lage aus der Boeing-Draufsicht (Bild 2.2.2): am Knick und zweimal an der Aussenklappe */
+const CANOE_S = [8.96, 14.8, 19.2];
+/* Dazu kleine Verkleidungen über den Lagern von Flaperon und Aussenklappe (Fotos von unten, 787-9 im Steigflug): [Station, Grösse] */
+const CANOE_K = [[11.1, 0.42], [12.55, 0.42], [21.45, 0.36]];
 (function () {
   const L = [], WB = uniq([1.0, SB, 3.3, 3.6].concat(...SLAT_S, FLAP_S[0], FLAP_S[1], FLPR_S, AIL_S, [KINK, FOLD]));
   for (let i = 0; i < WB.length - 1; i++) {
@@ -131,7 +138,7 @@ const CANOE_S = [8.6, 14.6, 19.0, 23.4];
     L.push(foilGeo(W, stepsBy(a, b, 0.9), inSlat(m) ? 0.11 : 0, f1, { nF: 16, nose: inSlat(m) ? 0.03 : 0, uv: wingUV }));
   }
   c.add(both(merge(L)), c.m(0xffffff, paint({ map: WTEX, rough: 0.46, ccr: 0.12 })), null, 'Wing box and fixed edges');
-  c.add(both(merge(CANOE_S.map(s => canoe(s, 0)))), c.m(0xb3b9bf, paint({ rough: 0.46 })), null, 'Flap track fairing, fixed part');
+  c.add(both(merge(CANOE_S.map(s => canoe(s, 0)).concat(CANOE_K.map(q => canoe(q[0], 0, q[1]))))), c.m(0xb3b9bf, paint({ rough: 0.46 })), null, 'Flap track fairing, fixed part');
 })();
 
 c = comp({
@@ -143,6 +150,7 @@ c = comp({
 (function () {
   const g = foilGeo(W, stepsBy(FOLD, TIP - 0.005, 0.2).concat([TIP]), 0, 1, { nF: 16, uv: wingUV }), m = c.m(NIGHT, paint({ rough: 0.42, ccr: 0.12 }));   // Lackierung «Horizont»: Spitzen nachtblau
   SIDES.forEach(side => c.add(sideGeo(g, side), m, null, side > 0 ? 'Left wing tip' : 'Right wing tip'));
+  c.add(both(wicks(W, [27.2, 28.3, 29.3, 29.95])), c.m(0x22262b, { metal: 0.2, rough: 0.6 }), null, 'Static dischargers', { cast: false });
 })();
 
 c = comp({
@@ -161,12 +169,16 @@ c = comp({
 /* ====================== FLUGSTEUERUNG ====================== */
 c = comp({
   id: 'vorfluegel', name: 'Slats and Krueger flap', short: 'Slats', cat: 'Flight controls', ata: '27-80', color: 0xb9c6d2, cast: true, recv: true, anchor: [30, 0.3, 16],
-  text: 'Per side, one inboard and six outboard slats run forward and down on curved tracks. In the take-off position they lie close to the wing nose (sealed); for landing they open a slot through which high-energy air flows onto the upper surface. Directly next to the engine a Krueger flap closes the gap. They are driven via a torque shaft by a drive unit in the fuselage.',
-  facts: [['Number', '7 slats per side, plus one Krueger flap'], ['Settings', 'retracted, sealed (take-off), with gap (landing)'], ['Drive', 'central drive unit, torque shaft'], ['Backup', 'electric alternate drive']],
-  parts: ['Slats 1 to 7', 'Krueger flap', 'Guide tracks', 'Torque shaft']
+  text: 'Per side, one inboard and five outboard slats run forward and down on curved tracks. In the take-off position they lie close to the wing nose (sealed); for landing they open a slot through which high-energy air flows onto the upper surface. Between the inboard slat and the engine pylon a Krueger flap folds out of the lower surface and closes the gap. They are driven via a torque shaft by a drive unit in the fuselage.',
+  facts: [['Number', '6 slats per side (1 inboard, 5 outboard), plus one Krueger flap'], ['Settings', 'retracted, sealed (take-off), with gap (landing)'], ['Drive', 'central drive unit, torque shaft'], ['Backup', 'electric alternate drive']],
+  parts: ['Slats 1 to 6', 'Krueger flap', 'Guide tracks', 'Torque shaft']
 });
 (function () {
-  const m = c.m(0xd3d8dc, { metal: 0.9, rough: 0.3, side: T.FrontSide });
+  /* Vorflügel sind wie der Flügel grau lackiert, nicht blank */
+  const m = c.m(0xc6ccd2, paint({ rough: 0.4, ccr: 0.14 }));
+  /* Krügerklappe: liegt eingefahren bündig in der Unterseite der Flügelnase und klappt um ihre Vorderkante nach vorn unten aus */
+  { const f0 = 0.012, f1 = 0.085, g = gridGeo(stepsBy(KRU_S[0], KRU_S[1], 0.4), [0, 1, 2, 3], (s, k) => { const p = foilPt(W, s, [f0, f0, f1, f1][k], -1); p[1] -= [0.004, 0.03, 0.03, 0.004][k]; return p; });
+    SIDES.forEach(side => { const p = pivot(c.g, sideV(fv(W, KRU_S[0], f0, -1), side), sideV(fv(W, KRU_S[1], f0, -1), side), side); c.add(sideGeo(g, side), m, p.inner, 'Krueger flap'); ANIM.kru.push(p); }); }
   SLAT_S.forEach((r, i) => {
     const g = foilGeo(W, stepsBy(r[0] + 0.015, r[1] - 0.015, 0.8), 0, 0.115, { sc: 1.02, nF: 10 });
     SIDES.forEach(side => {
@@ -187,7 +199,7 @@ c = comp({
   FLAP_S.forEach((r, i) => {
     const ss = stepsBy(r[0], r[1], 0.8), nm = i ? 'Outer flap' : 'Inner flap';
     const g = foilGeo(W, ss, fFlap, 1, { sc: 0.96, nF: 10, nose: 0.02 });
-    const fair = merge(CANOE_S.filter(s => s > r[0] && s < r[1]).map(s => canoe(s, 1)));
+    const fair = merge(CANOE_S.filter(s => s > r[0] && s < r[1]).map(s => canoe(s, 1)).concat(CANOE_K.filter(q => q[0] > r[0] && q[0] < r[1]).map(q => canoe(q[0], 1, q[1]))));
     SIDES.forEach(side => {
       const p = pivot(c.g, sideV(fv(W, r[0], fFlap(r[0]) + 0.02, 0), side), sideV(fv(W, r[1], fFlap(r[1]) + 0.02, 0), side), side);
       c.add(sideGeo(g, side), m, p.inner, nm); c.add(sideGeo(fair, side), m, p.inner, 'Flap track fairing, moving part');
@@ -207,6 +219,7 @@ c = comp({
   SIDES.forEach(side => {
     const p = pivot(c.g, sideV(fv(W, FLPR_S[0], fFlap(FLPR_S[0]) + 0.015, 0), side), sideV(fv(W, FLPR_S[1], fFlap(FLPR_S[1]) + 0.015, 0), side), side);
     c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Left flaperon' : 'Right flaperon'); ANIM.flaperon.push(p);
+    c.add(sideGeo(merge(CANOE_K.filter(q => q[0] > FLPR_S[0] && q[0] < FLPR_S[1]).map(q => canoe(q[0], 1, q[1]))), side), m, p.inner, 'Hinge fairing');
   });
 })();
 
@@ -217,10 +230,11 @@ c = comp({
   parts: ['Left aileron', 'Right aileron', 'Actuators']
 });
 (function () {
-  const g = foilGeo(W, stepsBy(AIL_S[0], AIL_S[1], 0.6), fFlap, 1.0, { sc: 0.97, nF: 9, nose: 0.012 }), m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
+  const g = foilGeo(W, stepsBy(AIL_S[0], AIL_S[1], 0.6), fFlap, 1.0, { sc: 0.97, nF: 9, nose: 0.012 }), m = c.m(0xb3b9bf, paint({ rough: 0.46 })), mW = c.m(0x22262b, { metal: 0.2, rough: 0.6 });
   SIDES.forEach(side => {
     const p = pivot(c.g, sideV(fv(W, AIL_S[0], fFlap(AIL_S[0]) + 0.012, 0), side), sideV(fv(W, AIL_S[1], fFlap(AIL_S[1]) + 0.012, 0), side), side);
     c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Left aileron' : 'Right aileron'); ANIM.ail.push(p);
+    c.add(sideGeo(wicks(W, [22.4, 23.8, 25.2, 26.2]), side), mW, p.inner, 'Static dischargers', { cast: false });
   });
 })();
 
@@ -261,9 +275,9 @@ c = comp({
   facts: [['Control', 'Fly-by-wire, control column'], ['Control law', 'C*U (pitch rate and speed)'], ['Actuators', '2 per surface, different hydraulic systems']], parts: ['Left elevator', 'Right elevator', 'Actuators']
 });
 (function () {
-  const g = foilGeo(HT, stepsBy(2.0, 9.3, 0.8), 0.70, 1, { sc: 0.96, nF: 8, nose: 0.012 }), m = c.m(0xb3b9bf, paint({ rough: 0.46 }));
+  const g = foilGeo(HT, stepsBy(2.0, 9.3, 0.8), 0.70, 1, { sc: 0.96, nF: 8, nose: 0.012 }), m = c.m(0xb3b9bf, paint({ rough: 0.46 })), mW = c.m(0x22262b, { metal: 0.2, rough: 0.6 });
   const T2 = pivot(c.g, V(HT_PIV, HT_Y, -1), V(HT_PIV, HT_Y, 1), 1); ANIM.ths.push(T2);
-  SIDES.forEach(side => { const p = pivot(T2.inner, sideV(fv(HT, 2.0, 0.71, 0), side), sideV(fv(HT, 9.3, 0.71, 0), side), side); c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Left elevator' : 'Right elevator'); ANIM.elev.push(p); });
+  SIDES.forEach(side => { const p = pivot(T2.inner, sideV(fv(HT, 2.0, 0.71, 0), side), sideV(fv(HT, 9.3, 0.71, 0), side), side); c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Left elevator' : 'Right elevator'); ANIM.elev.push(p); c.add(sideGeo(wicks(HT, [3.4, 5.2, 7.0, 8.6]), side), mW, p.inner, 'Static dischargers', { cast: false }); });
 })();
 c = comp({
   id: 'seitenleitwerk', name: 'Vertical tail', short: 'Fin', cat: 'Structure', ata: '55-30', color: 0x34508f, cast: true, recv: true, anchor: [57.5, 8.6, 0.4],
@@ -280,4 +294,5 @@ c = comp({
   const g = foilGeo(VT, stepsBy(0.505, VT.H - 0.61, 0.4), fRud, 1, { sc: 0.96, nF: 9, nose: 0.012, inv: true, uv: vtUV });
   const p = pivot(c.g, fv(VT, 0.505, fRud(0.505) + 0.005, 0), fv(VT, VT.H - 0.61, fRud(VT.H - 0.61) + 0.005, 0), 1);
   c.add(g, c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 })), p.inner); ANIM.rud.push(p);
+  c.add(wicks(VT, [2.2, 4.2, 6.2, 8.2]), c.m(0x22262b, { metal: 0.2, rough: 0.6 }), p.inner, 'Static dischargers', { cast: false });
 })();

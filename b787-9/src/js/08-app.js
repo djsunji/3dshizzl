@@ -97,7 +97,7 @@ const VIEWS = {
   home: { dir: [-0.76, 0.17, 0.62], t: [30, 0.6, 0], span: 52, vspan: 22 }, side: { dir: [0, 0.03, 1], t: [31, 2.0, 0], span: 66, vspan: 25 },
   top: { dir: [0.0001, 1, 0.012], t: [31, 0, 0], span: 64 }, front: { dir: [-1, 0.1, 0.06], t: [25, 2.2, 0], span: 62, vspan: 25 },
   rear: { dir: [1, 0.22, 0.34], t: [33, 2.5, 0], span: 60, vspan: 28 }, eng: { dir: [-0.78, 0.12, 0.62], t: [XE + 3.2, YE + 0.2, ZE], span: 12.5 },
-  fold: { dir: [-0.5, 0.45, 0.74], t: [W.le(FOLD) + 2.0, W.yr(FOLD) + 0.2, FOLD + 1.2], span: 14 }, gear: { dir: [-0.55, 0.05, 0.84], t: [MG.x, -3.6, MG.z], span: 9 },
+  fold: { dir: [-0.5, 0.45, 0.74], t: [W.le(FOLD) + 2.0, W.yr(FOLD) + 0.2, FOLD + 1.2], span: 14 }, gear: { dir: [0.74, 0.07, 0.67], t: [MG.x + 0.3, -3.3, MG.z], span: 8.5 }   /* von hinten aussen: von vorn verdeckt die Gondel das Fahrwerk */,
   hl: { dir: [0.72, 0.34, 0.6], t: [36.5, 0.6, 14], span: 22 },
   cockpit: { pos: [CK.bulk - 0.35, CK.eyeY + 0.15, -0.02], t: [CK.panelX - 0.5, CK.eyeY - 0.45, 0], fov: 70 }, pilot: { pos: [CK.eyeX, CK.eyeY, CK.eyeZ], t: [CK.eyeX - 3, CK.eyeY - 1.12, CK.eyeZ * 0.55], fov: 72 },
   cabin: { pos: [48.6, FLOOR + 1.62, 1.13], t: [16, FLOOR + 0.9, 1.0], fov: 66 }
@@ -284,6 +284,7 @@ function step(dt) {
 let flowT = 0;
 function applyAnim() {
   ANIM.slats.forEach(p => { const k = A.slat / 27, ch = W.ch(Math.abs(p.A.z)), gap = sstep(20, 27, A.slat); setPivot(p, A.slat * D2R * p.side, V(-(0.045 + 0.02 * gap) * ch * k, -0.03 * ch * k, 0)); });
+  ANIM.kru.forEach(p => setPivot(p, -2.1 * sstep(2, 20, A.slat) * p.side));
   ANIM.flaps.forEach(p => { const k = A.flap / 30; setPivot(p, -A.flap * D2R * p.side, V(0.55 * p.cf * k, -0.08 * p.cf * k, 0)); });
   const hiSpd = A.air && A.ias > 240 && A.flap < 1;   // 787: Querruder bei hoher Fahrt nur noch mit kleinem Ausschlag
   ANIM.flaperon.forEach(p => { const down = (p.side > 0 ? A.roll : -A.roll) * 18 + Math.min(A.flap, 30) * 0.4; setPivot(p, -down * D2R * p.side); });
