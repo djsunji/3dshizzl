@@ -410,6 +410,7 @@ body:not([data-mode="model"]) #info { display: none !important; }
 body:not([data-mode="model"]) #hint, body[data-mode="pof"] #labels, body[data-mode="pof"] #legend { display: none; }
 .rpback { display: none; margin: 12px 0 0; width: 100%; }
 body[data-mode="sys"] .rpback { display: block; }
+.a350-next .rl-aw-l { min-height: 42px; }
 
 /* Systemliste nach ATA */
 #sysList { overflow-y: auto; flex: 1; min-height: 0; padding: 0 0 12px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
@@ -629,7 +630,7 @@ body[data-mode="sys"] .ar-side .rpback{display:block}
     <div class="sec-h"><span>Flight phase</span></div>
     <div class="grid-btn" id="phases"><button type="button" data-p="park">Parked</button><button type="button" data-p="taxi">Roll</button><button type="button" data-p="to">Take-off</button><button type="button" data-p="cruise">Cruise</button><button type="button" data-p="ldg">Landing</button><button type="button" data-p="roll">Roll-out</button></div>
 
-    <div class="blk"><h3>Landing gear and doors <output id="gearOut">ausgefahren</output></h3>
+    <div class="blk"><h3>Landing gear and doors <output id="gearOut">down</output></h3>
       <div class="two"><button type="button" class="btn" id="gearBtn">Retract gear</button><button type="button" class="btn" id="doorBtn" aria-pressed="false">Open doors</button></div>
     </div>
 

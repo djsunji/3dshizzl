@@ -190,7 +190,10 @@ c = comp({
   SIDES.forEach(side => { const P = [4.83, 4.97, 5.10, 5.22].map(x => s3(x, tOfZ(x, 0.17 * side, true), 0.028)); wip.push(rod(P[0], P[1], 0.011, 6), rod(P[1], P[3], 0.007, 5), rod(P[1].clone().add(V(0, 0, 0.012 * side)), P[3].clone().add(V(0, 0, 0.012 * side)), 0.009, 5), sph(0.025, P[0].x, P[0].y, P[0].z)); });
   c.add(merge(wip), c.m(0x1b1f24, { metal: 0.4, rough: 0.5 }), null, 'Windshield wipers', { cast: false });
   /* Heck: Auslass der APU in der Spitze des Heckkonus */
-  c.add(merge([cyl(0.30, 0.30, 0.10, 'x', LEN + 0.02, YC(LEN), 0, 24), cyl(0.24, 0.24, 0.12, 'x', LEN + 0.03, YC(LEN), 0, 24)]), c.m(0x8d949b, { metal: 0.7, rough: 0.4 }), null, 'APU exhaust');
+  /* Abgasrohr der APU: offenes, angelaufenes Stahlrohr, das aus der Spitze des Heckkonus ragt, innen dunkel */
+  { const ex = lathe([[0.20, LEN - 0.75], [0.27, LEN - 0.35], [0.275, LEN + 0.10], [0.255, LEN + 0.115], [0.245, LEN + 0.09], [0.24, LEN - 0.30]], 28, 'x'); ex.translate(0, YC(LEN), 0);
+    c.add(ex, c.m(0x8b8a86, { metal: 0.85, rough: 0.38 }), null, 'APU exhaust');
+    c.add(cyl(0.245, 0.245, 0.02, 'x', LEN - 0.28, YC(LEN), 0, 24), c.m(0x0c0d0e, { metal: 0.2, rough: 0.9 }), null, 'APU exhaust', { cast: false }); }
 })();
 
 c = comp({
@@ -220,7 +223,7 @@ const ANIM = { doors: [], cargo: [], slats: [], kru: [], flaps: [], flaperon: []
     /* Der Ausschnitt in der Haut liegt zwischen zwei Höhen; im verjüngten Heck gehört dazu an jeder Stelle ein anderer Umfangswinkel */
     const xs = range(d.x - d.w / 2, d.x + d.w / 2, 6), tt = (xx, v) => lerp(tOf(xx, d.y0, side), tOf(xx, d.y1, side), v), UV = d.x < XN ? noseUV : skinUV;
     const geo = gridGeo(xs, range(0, 1, 14), (xx, v) => fpt(xx, tt(xx, v), 0.004), { flip: side < 0, uv: (xx, v) => UV(xx, tt(xx, v)) });
-    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Door ' + d.n + (side > 0 ? ' links' : ' rechts')); c.add(geo, mIn, g, 'Door ' + d.n);
+    c.add(geo, FUS.doorMat[d.x < XN ? 0 : 1], g, 'Door ' + d.n + (side > 0 ? ' left' : ' right')); c.add(geo, mIn, g, 'Door ' + d.n);
     ANIM.doors.push({ g, w: d.w, side });
   }));
   const mC = FUS.doorMat[1];   // Frachttüren tragen die Hauttextur: Band und dunkler Bauch laufen über sie hinweg

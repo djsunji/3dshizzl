@@ -4,9 +4,9 @@
 /* Kameraplätze: [Kamera x, y, z, Ziel x, y, z, Bildwinkel im Cockpit]. x nach vorn, y nach oben, z nach rechts, im Rumpfsystem */
 const CAMS = {
   home: [19.5, 6.8, -20.5, -0.4, 1.2, 0], side: [0, 3.6, -29, -0.4, 1.8, 0], front: [30, 3.6, -3.5, 0, 1.7, 0], rear: [-28, 6, 6, 0, 1.6, 0], top: [-1.2, 30, -0.4, -0.6, 1.2, 0], above: [13, 14.5, -17, -0.6, 1.4, -0.2],
-  gear: [15.5, 2.1, -17, -0.6, 1.2, 0.3], tailwheel: [-7.2, 0.9, 3.6, -3.7, 0.55, 0], tailoff: [-16, 4.8, -13, -6.2, 1.5, 0], cut: [-2.0, 2.7, -6.7, -2.35, 1.55, 0], cart: [4.6, 4.1, 10.8, -1.0, 1.1, 0.9], fuel: [10.5, 15, -15.5, -0.3, 1.7, -0.3], ctl: [9.5, 11, -16.5, -1.6, 1.7, -0.6],
-  pilot: [6.5, 3.5, -2.35, 4.15, 2.05, 0], cockpit: [4.03, 2.47, 0, 4.74, 2.17, 0, 66], photo: [15, -9, -20, 0, -5, 0], qbay: [4.4, 2.5, -3.7, 2.8, 1.55, 0], drift: [-15, 17, -9, 2.5, -2, 0], below: [7, -22, -14, -0.3, 1.5, 0],
-  rwy: [-26, 5.2, 4, 0, 1.8, 0], rwside: [1, 2.2, -22, -1.6, 1.3, 0], car: [-13.5, 1.75, -4.9, 0, 1.6, 0], pogo: [5.8, 2.2, 13.2, -0.6, 1.1, 5.6]
+  gear: [15.5, 2.1, -17, -0.6, 1.2, 0.3], tailwheel: [-8.4, 0.9, 3.6, -4.9, 0.55, 0], tailoff: [-15.5, 5.2, -14, -5.2, 1.5, 0], cut: [-1.15, 2.7, -6.7, -1.5, 1.55, 0], cart: [5.45, 4.1, 10.8, -0.15, 1.1, 0.9], fuel: [10.5, 15, -15.5, -0.3, 1.7, -0.3], ctl: [9.5, 11, -16.5, -1.6, 1.7, -0.6],
+  pilot: [6.5, 3.5, -2.35, 4.15, 2.05, 0], cockpit: [4.03, 2.47, 0, 4.74, 2.17, 0, 66], photo: [15, -9, -20, 0, -5, 0], qbay: [5.0, 0.2, -2.8, 2.9, 1.25, 0], drift: [-15, 17, -9, 2.5, -2, 0], below: [7, -22, -14, -0.3, 1.5, 0],
+  rwy: [-26, 5.2, 4, 0, 1.8, 0], rwside: [1, 2.2, -22, -1.6, 1.3, 0], car: [-13.5, 1.75, -4.9, 0, 1.6, 0], pogo: [3.6, 1.5, 12.6, -0.8, 1.0, 7.6]
 };
 const LESSONS = [
   { g: 'The aircraft' },
@@ -87,7 +87,7 @@ const LESSONS = [
     q: { q: 'Fuel is flowing during the start, but the EGT does not rise. What is this?', a: ['Wet start', 'Hot start', 'Hung start', 'Normal start'], c: 0, why: 'The fuel does not burn. Before the next attempt the engine must be drained or blown out.' },
     acts: [['Start the engine', 'seq:start'], ['Shut it down', 'seq:stop']], set: { cam: CAMS.cart, wide: true, run: 'off', skin: 0.14, only: ['engine', 'ground'], hide: ['structure', 'intake-ducts'], hud: 'eng', labels: ['ground-cart', 'engine-accessories'] } },
   { t: 'Fuel in the wings', s: 'Four tanks, one sump',
-    b: '<p>The wing carries 1335 US gallons, about four tonnes, in two tanks on each side. They feed a small <b>sump tank</b> in the fuselage. The outer tanks empty first.</p><p>A long wing with uneven fuel drops at the stall. So the pilot tested a stall before landing and pumped fuel across.</p>',
+    b: '<p>The wing carries 1335 US gallons, about four tonnes, in two tanks on each side. They feed a small <b>sump tank</b> in the fuselage. The auxiliary tanks at the rear of the wing empty first.</p><p>A long wing with uneven fuel drops at the stall. So the pilot tested a stall before landing and pumped fuel across.</p>',
     x: 'The special fuel JP-TS has a low vapour pressure and a low freezing point. Ordinary fuel would boil in the thin air at this height, or freeze on a long flight in the cold.',
     q: { q: 'Why does fuel boil more easily at high altitude?', a: ['The outside pressure falls below its vapour pressure', 'The air is warmer', 'The fuel is lighter', 'The pumps heat it'], c: 0, why: 'A liquid boils when its vapour pressure equals the surrounding pressure. At 70 000 ft only about 44 hPa are left.' },
     acts: [['Fill up and burn', 'burnfull:1'], ['Left wing heavy', 'imb:l'], ['Pump across', 'xfer:1']], set: { cam: CAMS.fuel, wide: true, run: 'mid', skin: 0.1, only: ['fuel'], hud: 'fuel', labels: ['main-tanks', 'aux-tanks', 'sump-tank'] } },

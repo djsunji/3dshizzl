@@ -99,7 +99,7 @@ const VIEWS = {
   top: { dir: [0.0001, 1, 0.012], t: [38.1, 0, 0], span: 78 }, topf: { dir: [0.0001, 1, 0.012], t: [19.5, 0, 0], span: 30 }, front: { dir: [-1, 0.1, 0.06], t: [30, 2.5, 0], span: 74, vspan: 30 },
   rear: { dir: [1, 0.22, 0.34], t: [40, 3, 0], span: 72, vspan: 34 }, eng: { dir: [-0.78, 0.12, 0.62], t: [XE + 2.6, YE + 0.2, ZE], span: 10 },
   tip: { dir: [-0.5, 0.35, 0.79], t: [W.le(32.5) + 1.0, W.yr(32.5), 32.0], span: 10 }, gear: { dir: [0.42, 0.03, 0.91], t: [37.6, -4.0, 3.6], span: 11 },
-  hl: { dir: [0.72, 0.34, 0.6], t: [46.5, -0.3, 16], span: 26 },
+  hl: { dir: [0.72, 0.34, 0.6], t: [46.5, -0.3, 16], span: 26 }, hump: { dir: [-0.5, 0.16, 0.85], t: [15.5, 1.6, 0], span: 36, vspan: 13 },
   cockpit: { pos: [CK.bulk - 0.35, CK.eyeY + 0.15, -0.02], t: [CK.panelX - 0.5, CK.eyeY - 0.45, 0], fov: 70 }, pilot: { pos: [CK.eyeX, CK.eyeY, CK.eyeZ], t: [CK.eyeX - 3, CK.eyeY - 1.12, CK.eyeZ * 0.55], fov: 72 },
   cabin: { pos: [59.6, FLOOR + 1.62, 1.13], t: [20, FLOOR + 0.9, 1.0], fov: 66 }, upper: { pos: [27.7, UFLOOR + 1.45, 0.2], t: [10, UFLOOR + 0.9, 0.2], fov: 66 }
 };
