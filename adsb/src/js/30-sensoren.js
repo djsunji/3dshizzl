@@ -78,7 +78,7 @@ function drawWays() {
 
 /* ---------- Pulse: ADS-B kurz und schnell, bei «wave» langsam mit Ankunftszeiten ---------- */
 const shellM = c => new T.ShaderMaterial({ uniforms: { uC: { value: new T.Color(c) }, uA: { value: 0 } }, transparent: true, depthWrite: false, side: T.DoubleSide,
-  vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * (normal / vec3(1.0, 16.0, 1.0))); vV = cameraPosition - w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * (normal / vec3(1.0, ${(EX * EX).toFixed(2)}, 1.0))); vV = cameraPosition - w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragmentShader: 'uniform vec3 uC; uniform float uA; varying vec3 vN; varying vec3 vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(uC, uA * (0.05 + 0.95 * pow(f, 3.5))); }' });
 const SHELL = [0, 1].map(() => { const m = mesh(new T.SphereGeometry(1, 72, 36), shellM(COL.ads), SENS); m.renderOrder = 9; m.visible = false; m.frustumCulled = false; return m; });
 const RINGP = tubes(2.2); RINGP.renderOrder = 9; SENS.add(RINGP);

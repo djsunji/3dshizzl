@@ -46,8 +46,8 @@ function camPose(id) {
   if (id === 'side' && low) { const r = 24 * f, h0 = a.hdg; let best = null; for (const el of [34, 46, 58, 70]) { for (const d of [55, -55, 90, -90, 130, -130, 20, -20, 180]) { const d2 = dirT(h0 + d).multiplyScalar(Math.cos(el * DEG)).setY(Math.sin(el * DEG)); if (clear(p, p.clone().addScaledVector(d2, r))) { best = d2; break; } } if (best) break; } return shift({ t: p.clone(), p: p.clone().addScaledVector(best || V(0, 1, 0.05), r) }, 30, 20); }
   if (id === 'side') { if (S.wave) return shift(at(V(8, 8, -34), [0.75, 0.5, 0.62], 128 * f), 20, 40); return shift(at(p.clone().setY(p.y * 0.72), [0.86, 0.42, 0.45], 62 * f), 40, 35); }
   if (S.gnss === 'spoof') return shift(at(p.clone().addScaledVector(dirT(a.hdg), 14), [-0.42, 0.62, 0.66], 105 * f), 10, 45);
-  if (S.gnss !== 'ok') return shift(at(V(10, 6, 34), [0.72, 0.5, 0.66], 178 * f), 40, 105); if (S.hyp || S.wave) return shift(at(V(8, 8, -24), [0.6, 0.62, 0.72], 185 * f), 30, 70); if (S.cov) return shift(at(V(2, 4, 0), [0.62, 0.66, 0.74], 300 * f), 40, 60);
-  return shift(at(V(4, 6, -16), [0.7, 0.55, 0.62], 195 * f), 45, 95);
+  if (S.gnss !== 'ok') return shift(at(V(10, 6, 34), [0.72, 0.5, 0.66], 178 * f), 45, 65); if (S.hyp || S.wave) return shift(at(V(8, 8, -24), [0.6, 0.62, 0.72], 185 * f), 30, 40); if (S.cov) return shift(at(V(2, 4, 0), [0.62, 0.66, 0.74], 300 * f), 40, 60);
+  return shift(at(V(4, 6, -16), [0.7, 0.55, 0.62], 195 * f), 40, 45);
 }
 let tw = null, lastA = null;
 const anchor = () => ocean() ? gv((OI.now || oPos(S.ot, S.dev)).u) : acP(S.foc);
