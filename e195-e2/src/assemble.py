@@ -260,5 +260,7 @@ for _anc, _blk in (('const LIV={title:decalMat(titleTex),logo:decalMat(logoTex)}
     _i = s.index(_anc); _j = s.index('\n', _i) + 1
     if s.count(_anc) != 1: raise SystemExit('horizont: Marke nicht eindeutig: ' + _anc)
     s = s[:_j] + _blk + s[_j:]
+# Realism pass (22.12.2026): real.py swaps whole sections of the page for the files real_*.js
+exec(open(V3 + 'real.py', encoding='utf-8').read())
 open(OUT, 'w', encoding='utf-8').write(s)
 print('written', OUT, len(s))
