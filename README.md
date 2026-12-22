@@ -2518,7 +2518,7 @@ Lernmodell, nicht für den Flugbetrieb. Motoren, Propeller, Grenzgeschwindigkeit
 
 ## Concorde: mit Mach 2 über den Atlantik
 
-`concorde/` (auf Englisch) zeigt die Concorde von aussen bis in den Einlauf: Deltaflügel, Knicknase mit Visier, vier Olympus 593 mit Rampen, Nachbrenner und Schubumkehr, 13 Tanks, Hydraulik, Elektrik, Cockpit für drei und Kabine mit 100 Plätzen (081 Aerodynamik, 021 Flugzeugkunde, dazu 022, 032 und 040; Dejan, 22.12.2026). Die Bemalung ist erfunden. Reiter Lessons · Parts · Fly · View · Info.
+`concorde/` (auf Englisch) zeigt die Concorde von aussen bis in den Einlauf: Deltaflügel, Knicknase mit Visier, vier Olympus 593 mit Rampen, Nachbrenner und Schubumkehr, 13 Tanks, Hydraulik, Elektrik, Cockpit für drei und Kabine mit 100 Plätzen (081 Aerodynamik, 021 Flugzeugkunde, dazu 022, 032 und 040; Dejan, 22.12.2026). Die Bemalung ist erfunden, folgt aber dem Original: Rumpf, Flügel und Gondeln ganz weiss (wegen der Hitze bei Mach 2), Farbe nur an der Flosse und als feine Linie; Einlaufkanten schwarz, Düsen und Triebwerksklappen dunkles Metall, Hauptfahrwerk mit Teleskop-Seitenstrebe (abgeglichen mit Fotos auf Wikimedia Commons, 22.12.2026). Reiter Lessons · Parts · Fly · View · Info.
 
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/concorde](https://djsunji.github.io/3dshizzl/concorde/)
 
