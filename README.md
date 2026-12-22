@@ -178,6 +178,30 @@ node turbolader/src/pruefen.js
 
 Lernmodell, nicht für den Flugbetrieb. Aus Unterlagen der Hersteller, dem EASA-Kennblatt und dem Flughandbuch der DA42 NG: Leistung, Drehzahl, Hubraum, Verdichtung, Gewicht, 19,500 ft der Seneca V, Ladedruck, Getriebe, Verbrauch und Temperaturgrenzen des AE300, 30 Minuten Pufferbatterie. Der Zwischenfall vom März 2007 stammt aus AVweb. Lehrwerte sind 38 inHg, Drehzahl und Temperaturen des Laders, Abkühlkurve, Zylinderdrücke, Raildruck und die kritische Höhe des AE300 (10,000 ft). Der Lader der Seneca ist vergrössert, Leitungen und Nebenteile sind zum Zeigen auseinandergezogen, der AE300 steht aufrecht statt geneigt. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
+## Flugtreibstoff (Aviation Fuel)
+
+`treibstoff/` (Seitentitel «Aviation Fuel», auf Englisch) zeigt den Treibstoff selbst und das sichere Betanken für das Fach 021 (Dejan, 22.12.2026). Das Treibstoffsystem im Flugzeug steht in `systeme-e195/`, der Dieselmotor in `turbolader/`; beides wird hier nicht wiederholt. Reiter Lessons · Lab · Tank · Refuel.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/treibstoff](https://djsunji.github.io/3dshizzl/treibstoff/)
+
+- Reiter Lab: sechs Versuche auf einem Labortisch. Sorten und Farben, Dichte mit Aräometer und Waage, Flammpunkt im geschlossenen Tiegel, Dampfblasen unter der Glocke, Kältebad, Wasserprobe mit Detektor
+- Reiter Tank: Stück eines Flügeltanks im Schnitt. Woher das Wasser kommt, Bakterien und Pilze, Auskühlen im Reiseflug, Eis am Öl-Wärmetauscher
+- Reiter Refuel: A321neo mit Druckbetankung, Liter und Kilogramm, Überlauf, Sicherheitszonen und Fluggästen an Bord. Cessna 172 mit Erdungskabel, Zapfpistolen, Drainprobe und Start mit falschem Treibstoff
+- 27 Lektionen in sieben Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `treibstoff/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne und Licht; `28-menschen.js`; `30-labor.js`; `35-tank.js`; `40-vorfeld.js`, `43-acker.js`, `45-umgebung.js` und `47-betanken.js` für den A321neo; `50-cessna.js`; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Kurven, Bedienung). Die Flugzeuge kommen beim Bauen aus den Modellen des Repos.
+
+```sh
+node treibstoff/src/build.js
+node treibstoff/src/pruefen.js
+```
+
+### Hinweis
+
+Lehrmodell, nicht für operative Zwecke. Dichte, Flammpunkt, Gefrierpunkt, Dampfdruck, Farben und Stutzenmasse folgen veröffentlichten Datenblättern und FAA-Unterlagen. Lehrwerte sind die Dampfkurven zwischen den bekannten Punkten, die Wassermengen, das Auskühlen des Tanks, das Wachstum der Bakterien, das Eis am Wärmetauscher, der Durchfluss, die Spannung ohne Erdungskabel, die Oktanzahl von Gemischen und der verkürzte Start.
+
 ## Navigationsglobus, General Navigation auf der Kugel
 
 `navigationsglobus/` ist ein interaktiver 3D-Globus für die ATPL-Theorie General Navigation: zwei Positionen setzen, Thema wählen, Konstruktion auf der Kugel ansehen und den Rechenweg ablesen. Die Seite ist auf Englisch, für angehende Linienpilotinnen und Linienpiloten, mit den Begriffen der EASA-Prüfung. Im gemeinsamen Menü stehen Themen und Übungen unter Lessons, die Route unter Parts, die Einstellungen des Globus unter View und Anleitung und Quellen unter Info.
@@ -2437,6 +2461,36 @@ node piper-seneca/src/pruefen.js
 
 Lernmodell, nicht für den Flugbetrieb. Motoren, Propeller, Grenzgeschwindigkeiten, Massen und Tankinhalt nach dem [EASA-Kennblatt IM.A.090](https://www.easa.europa.eu/nl/downloads/7346/en), Verfahren, Bögen und Leistung mit einem Motor nach dem [Flughandbuch der Seneca V](https://www.flyace.at/media/Handbuch_senecaV_FMW.pdf), Hauptmasse und Steigraten nach dem [Datenblatt PA-34-220T](https://www.airportal.go.kr/file/htmlOpen/upload/aircraft/PA-34-220T%20Seneca.pdf). Angenommen sind das Flügelprofil (Reihe 65), die Konturen zwischen den Hauptmassen, Fenster, Lufteinlässe und Sitzplätze, das Innere der Motoren, Rohre, Leitungen und die Drehpunkte des Fahrwerks. Kräfte, VMCA, Temperaturen und Lasten sind vereinfacht; Kraftstoff wird zwanzigmal schneller verbraucht. Es gilt das Flughandbuch des einzelnen Flugzeugs.
 
+## Concorde: mit Mach 2 über den Atlantik
+
+`concorde/` (auf Englisch) zeigt die Concorde von aussen bis in den Einlauf: Deltaflügel, Knicknase mit Visier, vier Olympus 593 mit Rampen, Nachbrenner und Schubumkehr, 13 Tanks, Hydraulik, Elektrik, Cockpit für drei und Kabine mit 100 Plätzen (081 Aerodynamik, 021 Flugzeugkunde, dazu 022, 032 und 040; Dejan, 22.12.2026). Die Bemalung ist erfunden. Reiter Lessons · Parts · Fly · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/concorde](https://djsunji.github.io/3dshizzl/concorde/)
+
+- 86 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; Triebwerk 1 mit Einlauf lässt sich aufschneiden
+- Von Mach 0,95 bis Mach 2 beschleunigen: Machkegel, Wellenwiderstand, Hauttemperatur, Druckpunkt und Trimmung mit Kraftstoff
+- Cockpitfenster wie beim Original: Frontscheibe aus zwei Scheiben, Visier aus sechs, je Seite zwei Fenster (nach Dreiseitenriss und heritageconcorde.com)
+- Knicknase in allen Stellungen, auch mit Blick aus dem Cockpit; Wirbelauftrieb und Widerstand im Langsamflug
+- Einlauf: schräge Stösse an den Rampen, Klappe im Boden, Triebwerksausfall bei Mach 2, Schubanteile von Einlauf, Triebwerk und Düse
+- Anlassen mit Luftwagen, Start mit Nachbrenner, Landung mit und ohne Schubumkehr, Ausfall von Hydraulik und Generatoren
+- Echte Schatten der Sonne; Innenteile unter der geschlossenen Haut werden nicht gezeichnet, und bei Ruckeln sinkt die Auflösung von selbst
+- 25 Lektionen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `concorde/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `05-grundlagen.js`; `07-flugplatz.js`; `10-zelle.js`; `12-steuerung.js`; `15-cockpit.js`; `17-fahrwerk.js`; `20-einlauf.js`; `25-triebwerk.js`; `30-systeme.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `55-pfeile.js`; `60-bedienung.js`; `70-start.js`).
+
+```sh
+node concorde/src/build.js
+node concorde/src/pruefen.js
+```
+
+`build.js` fügt alles zu `concorde/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Schub, Stufenzahl und Schubanteile bei Mach 2 nach [Wikipedia, Olympus 593](https://en.wikipedia.org/wiki/Rolls-Royce/Snecma_Olympus_593), das Umpumpen von rund 20 t Kraftstoff und die Verschiebung des Schwerpunkts um etwa 2 m nach [Heritage Concorde](https://www.heritageconcorde.com/fuel-transfer); die Kontur folgt dem [Riss auf Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Concorde_v1.0.png). Hauptmasse, Massen, Tankinhalte, Nasen- und Klappenwinkel und Startfahrten sind allgemein veröffentlichte Werte und nicht mit dem Flughandbuch abgeglichen. Angenähert sind Auftrieb, Widerstand und Trimmung, Schub und Verbrauch zwischen den veröffentlichten Punkten, Hauttemperaturen, Winkel der Rampen, das Innere des Triebwerks, Umrisse der Tanks, Leitungen, Orte der Geräte und die Anordnung im Cockpit. Beschleunigung, Umpumpen und Verbrauch laufen gerafft ab.
+
 ## Lockheed SR-71 Blackbird: Mach 3,2 in 80 000 ft
 
 `sr-71/` (auf Englisch) zeigt die Lockheed SR-71A von aussen bis in den Einlauf: Titanzelle mit Chines, Deltaflügel, verschiebbare Kegel, zwei J58, Kraftstofftanks, Hydraulik, Sternnavigation, zwei Cockpits und Bremsschirm (081 Aerodynamik und 021 Flugzeugkunde, dazu 022, 040 und 061; Dejan, 22.12.2026). Reiter Lessons · Parts · Fly · View · Info.
@@ -2690,6 +2744,115 @@ node strahlung/src/pruefen.js
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb, keine Strahlenschutzberechnung und keine medizinische Beratung. Dosisleistungen zwischen FL 310 und FL 390 folgen den ICRU-Referenzwerten (nach Mertens et al. 2013), darunter und darüber sind sie Lehrwerte. Grenzen nach Richtlinie 2013/59/Euratom, Stufen MOD und SEV nach den Weltraumwetter-Meldungen der ICAO. Das Magnetfeld ist ein verschobener Dipol mit regionaler Korrektur. Der Sonnensturm ist an das Ereignis vom 11. November 2025 angelehnt, Verlauf und Zeiten der Reaktion sind Lehrwerte. Luftbild SWISSIMAGE © swisstopo, Höhen AWS Terrain Tiles.
+
+## VFR Navigation (Sichtnavigation)
+
+Eine Cessna 172 fliegt nach Karte, Uhr und Kompass von Lausanne-La Blécherette nach Langenthal, 60 NM über die echte Schweiz. Die Luftfahrtkarte ICAO 1:500 000 liegt massstäblich auf dem Gelände und lässt sich gegen das Luftbild schieben (061; Dejan, 22.12.2026). Winddreieck und Kartenprojektionen haben eigene Modelle (`winddreieck/`, `karten/`).
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/sichtnavigation](https://djsunji.github.io/3dshizzl/sichtnavigation/)
+
+- 23 Lektionen in vier Gruppen: auf der Karte planen, die Strecke fliegen, neben der Linie (1:60, Schliesswinkel, drei Korrekturen), wenn es schwieriger wird (Dunst, Kreiseldrift, Zielversatz, Ausweichen, Ort unsicher)
+- «Fly»: fünf Flüge mit Wind, Korrektur, Höhe, Sicht, Karte auf dem Boden, Fächerlinien, 5-NM-Streifen und TMA Bern
+- «Navigate»: selber navigieren mit unbekanntem Wind; Marken auf der Karte setzen, daraus Kursfehler, Schliesswinkel, Geschwindigkeit und Drehung; am Schluss der wahre Weg
+- «Practice»: «Where are you?» (Blick aus dem Cockpit, Ort auf der Karte antippen) und Fragen mit wechselnden Zahlen
+- Ansicht aus dem Cockpit mit Umschauen, Kniebrett mit Karte in Flugrichtung
+
+### Bauen
+
+```sh
+node sichtnavigation/src/build.js
+node sichtnavigation/src/pruefen.js
+```
+
+`build.js` fügt `sichtnavigation/src/` zu `sichtnavigation/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/` und die Cessna 172 aus `instrumente/src/`. `sichtnavigation/werkzeug/gelaende.py` holt Höhenmodell, Luftbilder und Karte neu und schreibt `route-data.js`, `route-see.png` und `route-*.webp`. Für automatische Prüfungen gibt es `window.VFRNAV`; `window.VFRNAV_STOP = true` hält die Bildschleife an.
+
+### Hinweis
+
+Lernmodell, nicht für die Navigation: Karte und Lufträume sind ein Stand für den Unterricht. Lehrwerte ohne Quelle: Winde, Drift des Kreisels, Sicht und Wolken. Die TMA Bern ist nach der Karte vereinfacht nachgezeichnet. Karte (Luftfahrtkarte ICAO 1:500 000) und Luftbilder (SWISSIMAGE) © swisstopo; Höhen: Terrain Tiles auf AWS (SRTM, EU-DEM u. a.).
+
+## Polar- und Gitternavigation (Polar & Grid Navigation)
+
+`polar-grid/` (Seitentitel «Polar & Grid Navigation», auf Englisch) zeigt, warum der Kompass am Pol versagt und wie man mit einem Gitter statt mit rechtweisend Nord navigiert, für das Fach 061 General Navigation (Dejan, 22.12.2026). Reiter Lessons · Compass · Grid · Gyro · Practice. Kartenprojektionen und Grosskreise stehen in `karten/` und `navigationsglobus/`, Trägheitsnavigation in `traegheitsnavigation/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/polar-grid](https://djsunji.github.io/3dshizzl/polar-grid/)
+
+- Reiter Compass: Eine A350-900 fliegt von Helsinki über den Nordpol nach Tokio, eine Boeing 787-9 von Santiago an der Antarktis vorbei nach Sydney. Drei Kursrosen (TRUE, GRID, MAG), Pfeile für alle drei Nordrichtungen, Kompasszonen unter 2000 und 6000 nT, Isogonen, Isogriven, Polargebiete der FAA, Kurven von Kurs und Horizontalkraft
+- Reiter Grid: Der Globus rollt sich zur polarstereographischen Karte ab. Breite, Länge, Kurs und Bezugsmeridian einstellen oder auf die Karte tippen; die Formel rechnet Gitterkurs, Grivation und missweisenden Kurs Schritt für Schritt
+- Reiter Gyro: Eine Boeing 737-200 fliegt nur nach dem Kurskreisel von Yellowknife nach Resolute Bay. Erddrehung, Breitenkorrektur, Transport, eigene Drift und Kontrollen ändern den geflogenen Weg. Dazu die Sonne am Nordpol als Kompass (Gitterrichtung = 15° × UTC) und die Polarnacht
+- Reiter Practice: Prüfungsaufgaben in sieben Arten mit immer neuen Zahlen und Lösungsweg
+- 18 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `polar-grid/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand und Abrollen zur Karte; `20-szene.js` Erde, Gitter, Zonen, Linien; `30-flieger.js` Flugzeuge und Nordrose; `40-strecke.js` Strecken und Beschriftungen; `45-tafel.js` Kursrosen und Kurven; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras und Bedienung).
+
+```sh
+node polar-grid/src/build.js
+node polar-grid/src/pruefen.js
+```
+
+`build.js` fügt alles zu `polar-grid/index.html` zusammen und nimmt den Rahmen und den Flugzeug-Auszug aus `gemeinsam/`, dazu A350-900, 787-9 und 737-200. Beim Öffnen lädt die Seite Bilder aus `navigationsglobus/` und `gnss/`. Für automatische Prüfungen gibt es `window.POLAR`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Magnetfeld nach dem World Magnetic Model WMM2025 (NOAA NCEI und BGS), gerechnet für den 1.1.2027. Strecken mit gerundeten Punkten nach echten Flügen (Finnair 73, Qantas 28), ohne Wind und mit fester Geschwindigkeit. Der Kreisel ist ein vereinfachter freier Kreisel. Meereis und Polarlicht sind schematisch. Zum Unfall in Resolute Bay: Bericht A11H0002 der TSB.
+
+## Grundlagen der Elektrik (Electrical Basics)
+
+`elektrik/` (Seitentitel «Electrical Basics», auf Englisch) zeigt für das Fach 021, wie Generator, Motor, Transformator und Gleichrichter von innen funktionieren (Dejan, 22.12.2026). Das Bordnetz als System steht in `systeme-e195/`. Reiter Lessons · Circuit · DC · AC · Convert.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/elektrik](https://djsunji.github.io/3dshizzl/elektrik/)
+
+- Der Strom läuft überall als Pfeile durch die Drähte, in der Stärke und Richtung aus der Rechnung. Ein Oszilloskop in der Szene zeichnet die Spannung mit
+- Reiter Circuit: Batterie, Sicherungsautomat, Schalter und Lampen auf einer Tafel, in Reihe oder parallel. Kurzschluss, aufgeschnittener Automat mit Bimetall, aufgeschnittene Bleibatterie mit Ladung, Last und Kälte
+- Reiter DC: dieselbe Maschine als Generator und als Motor. Schleifringe oder Kommutator, eine, zwei oder sechs Spulen, Feld, Last, Spannungsregler, Kräfte auf die Drähte, Nebenschluss- und Reihenschlussmotor mit Kennlinien
+- Reiter AC: bürstenloser Generator mit Permanentmagnet, Erreger, umlaufenden Dioden und Hauptgenerator (115/200 V, 400 Hz), Regelung durch die GCU, kVA und kW; Asynchronmotor mit Drehfeld, Schlupf und vertauschten Phasen
+- Reiter Convert: Transformator mit Windungszahl und 400 Hz, 50 Hz oder Gleichstrom, Diode von innen, Einweg- und Brückengleichrichter mit Kondensator, TRU mit sechs Dioden, Wechselrichter
+- 28 Lektionen in sechs Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `elektrik/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `28-teile.js` Spulen, Blechpakete, Strompfeile, Oszilloskop; `30-stromkreis.js`; `35-gleichstrom.js`; `40-drehstrom.js`; `45-wandler.js`; `60-lektionen.js`; `70-start.js` Kameras, Grafiken, Bedienung).
+
+```sh
+node elektrik/src/build.js
+node elektrik/src/pruefen.js
+```
+
+`build.js` fügt alles zu `elektrik/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/`. Für automatische Prüfungen gibt es `window.ELEK3D`.
+
+### Hinweis
+
+Lernmodell, nicht für Betrieb oder Wartung. Die Maschinen sind vereinfacht und keinem Hersteller nachgebaut. Innenwiderstände, Schlupf, Auslösezeit, Kennlinien, Verluste und Feldströme sind Lehrwerte. Die Drehung ist stark verlangsamt, 400 Hz wären sonst nicht zu sehen.
+
+## Parallelpisten: zwei Anflüge nebeneinander (Parallel Runways)
+
+`parallelpisten/` (Seitentitel «Parallel Runways», auf Englisch) zeigt für das Fach 010 Air Law, wie zwei parallele Pisten gleichzeitig benützt werden (Dejan, Vorschlagsliste vom 22.12.2026, Nummer 2). Schauplatz ist der erfundene Flugplatz Waldau aus `circling/` mit einer zweiten Piste: 27L im Süden, 27R im Norden. Das Modell ergänzt `verfahren/`, `staffelung/` und `wirbelschleppen/` und wiederholt deren Inhalt nicht. Reiter Lessons · Operate · Monitor · Practice.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/parallelpisten](https://djsunji.github.io/3dshizzl/parallelpisten/)
+
+- Betriebsarten: unabhängige Anflüge, abhängige Anflüge, unabhängige Abflüge, getrennter Betrieb, dazu halb gemischt und gemischt.
+- Der A321neo und der A350-900 aus dem Repo fliegen auf zwei ILS nebeneinander. Vektoren zum Endanflug, 1,000 ft oder 3 NM bis beide auf dem Localizer sind, Überschiessen beim Eindrehen.
+- NOZ und NTZ am Boden und als Körper im Raum. Der A350 kommt vom Kurs ab, der A321neo bricht den Anflug ab (Break-out). Winkel, Reaktionszeit und Abstand einstellbar, der kleinste Abstand wird gerechnet.
+- Pistenabstand 600 bis 2,000 m und versetzte Schwellen bis 600 m: Das Modell zeigt, welche Betriebsart noch erlaubt ist, mit Diagonalabstand 1.0, 1.5 oder 2.0 NM.
+- Monitor: selbst am Bildschirm des Überwachungslotsen sitzen und den Break-out im richtigen Moment geben.
+- 20 Lektionen in sechs Gruppen und 31 Übungsfragen. Wolken als Volumenwolken, auch von innen.
+- Ansichten: Overview, Pair, Behind, Pilot, Traffic, Side, Map.
+
+### Bauen
+
+Die Quellen liegen in `parallelpisten/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Regeln, Flüge als Zeitreihen und Übungsfragen, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` bis `27-baeume.js` aus `circling/`, in `26-flugplatz.js` die zweite Piste; `30-objekte.js` Flugzeuge, Spuren und Abstandslinien; `32-zonen.js` NOZ und NTZ; `35-wolken.js`; `36-radar.js` Lotsenbildschirm; `60-lektionen.js`; `65-uebung.js` Fragen und Lotsen-Übung; `70-start.js`). `build.js` hängt die Flugzeuge, `gemeinsam/volumenwolken.js` und den Rahmen an.
+
+```sh
+node parallelpisten/src/build.js
+node parallelpisten/src/pruefen.js
+```
+
+baut `parallelpisten/index.html` und prüft den Rechenkern (rund 4 Millionen Einzelprüfungen: Grenzwerte, Flüge in allen Betriebsarten, Abstände, Break-out nie unter 400 ft, Übungsfragen). Im Browser steht `window.PRW` für Tests bereit.
+
+### Hinweis
+
+Lernmodell, nicht für den Betrieb. Regeln nach ICAO Doc 9643 (2. Ausgabe), Doc 4444 Kapitel 6.7 und EASA ATS.TR.255. Doc 9643 nennt für abhängige Anflüge je nach Pistenabstand 1.0, 1.5 oder 2.0 NM; ältere Prüfungsfragen rechnen oft überall mit 2.0 NM (allgemeines Wissen, keine Quelle nachgeschlagen). Flugplatz, Gelände, Verfahren, Geschwindigkeiten und Kurvenflug sind Lehrwerte.
 
 ## Bordrechner und Datenbusse (Computers & Data Buses)
 
