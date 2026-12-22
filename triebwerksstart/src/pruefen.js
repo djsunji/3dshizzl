@@ -1,0 +1,41 @@
+// Prüft den Rechenkern und die Lektionen ohne Browser. Aufruf: node triebwerksstart/src/pruefen.js
+const fs = require('fs'), path = require('path'), R = require('./js/05-rechnen.js');
+let ok = 0, bad = 0; const check = (n, c, v) => { if (c) ok++; else { bad++; console.log('FEHLER', n, v === undefined ? '' : v); } };
+const top = (s, k, a, b) => Math.max(...s.tr.filter(x => x.t >= (a || 0) && x.t <= (b || 1e9)).map(x => x[k])), first = (s, f) => { const x = s.tr.find(f); return x ? x.t : -1; }, end = s => s.tr[s.tr.length - 1], L = R.L;
+
+// Zulassungsblatt EASA E.110
+check('EGT-Grenze am Boden 750', L.egtStart === 750 || Object.values(L).includes(750)); check('Startschub 1060', Object.values(L).includes(1060)); check('Öl 140 und 155 °C', L.oilMax === 140 && L.oilTr === 155); check('Öldruck 17.4 psi', L.oilMin > 17 && L.oilMin < 18, L.oilMin);
+// Anlassen
+let s = R.start('ok', true, []); const ig = first(s, x => x.ign), fu = first(s, x => x.fuel), li = first(s, x => x.lit), sv = first(s, x => x.t > 20 && !x.sav);
+check('Reihenfolge Luft, Funke, Treibstoff, Flamme', s.tr[2].n2 > 0 && ig > 0 && ig < fu && fu < li, [ig, fu, li]); check('Zünden 1 bis 5 s nach Treibstoff', li - fu > 1 && li - fu < 5, li - fu); check('EGT-Spitze unter der Grenze und danach tiefer', top(s, 'egt') < 700 && end(s).egt < top(s, 'egt') - 80, top(s, 'egt')); check('Startventil zu bei 63 %', Math.abs(s.at(sv).n2 - 63) < 1.5, s.at(sv).n2); check('Leerlauf in weniger als 70 s', first(s, x => x.n2 > 67) > 30 && first(s, x => x.n2 > 67) < 70, first(s, x => x.n2 > 67)); check('Öldruck im Leerlauf', end(s).oil > L.oilMin);
+s = R.start('hot', true, []); check('FADEC bricht vor 750 ab', top(s, 'egt') < 750, top(s, 'egt')); check('zweiter Versuch gelingt', end(s).lit && end(s).n2 > 60, end(s).n2);
+s = R.start('hot', false, []); check('Heissstart von Hand: Schaden', top(s, 'egt') > 900 && end(s).dmg, top(s, 'egt')); s = R.start('hot', false, [[17.6, 'off'], [24, 'crank']]); check('rechtzeitig aus: unter der Grenze', top(s, 'egt') < 750 && !end(s).dmg, top(s, 'egt'));
+s = R.start('hung', false, []); check('hängt bei 34 %', Math.abs(s.at(70).n2 - 34) < 4, s.at(70).n2); check('hängt heiss', s.at(70).egt > 550, s.at(70).egt);
+s = R.start('wet', false, []); check('nasser Start: Treibstoff ohne Flamme', s.at(30).fuel && !s.at(30).lit && s.at(30).egt < 120); s = R.start('wet', true, []); check('nasser Start: FADEC zündet beim zweiten Mal', end(s).lit);
+s = R.start('n1', false, []); check('N1 steht', top(s, 'n1') < 0.5, top(s, 'n1')); s = R.start('noil', false, []); check('kein Öldruck', top(s, 'oil') < 3, top(s, 'oil')); s = R.start('sav', false, []); check('Startventil bleibt offen', end(s).sav || s.tr.some(x => x.n2 > 65 && x.sav));
+s = R.start('tail', true, []); check('Schubrohrbrand ohne Treibstoff', top(s, 'tail') > 0.5 && !s.at(40).fuel); const c = R.start('tail', true, [[30, 'crank']]), pb = R.start('tail', true, [[30, 'pb'], [38, 'crank']]); check('Durchdrehen löscht', c.at(48).tail < 0.05, c.at(48).tail); check('nach dem Feuerknopf kein Durchdrehen', pb.at(48).tail > 0.3 && pb.at(48).n2 < 8, [pb.at(48).tail, pb.at(48).n2]);
+check('krummer Rotor schüttelt mehr', top(R.start('bow', true, [], { skip: true }), 'vib') > top(R.start('bow', true, []), 'vib') + 1);
+// Flug
+const F = (f, ev, o) => R.fly(f, ev || [], o || { ft: 25000, ias: 290 });
+check('Startschub ohne Fehler ruhig', top(F('ok'), 'egt') < 1060); s = F('surge'); check('Pumpen: Stösse und EGT steigt', top(s, 'pul') > 0.9 && top(s, 'egt', 20) > 1000, top(s, 'egt', 20)); s = F('surge', [[13, 'idle'], [27, 'up']]); check('Pumpen: Hebel zurück beruhigt', top(s, 'pul', 20) < 0.1, top(s, 'pul', 20));
+s = F('flame'); check('Flammabriss: alles fällt', s.at(30).n1 < 40 && s.at(30).egt < 400 && !s.at(30).lit);
+check('Bereich zum Wiederanlassen', R.relight(25000, 290) === 'wind' && R.relight(33000, 290) === '' && R.relight(15000, 220) === 'star');
+const re = (ft, ias, m) => R.fly('flame', [[12, 'off'], [43, m]], { ft, ias }); check('Wiederanlassen im Fahrtwind', re(25000, 290, 'wind').tr.some(x => x.t > 43 && x.lit) && end(re(25000, 290, 'wind')).n2 > 55, end(re(25000, 290, 'wind')).n2); check('zu hoch: nichts', !end(re(33000, 290, 'wind')).lit); check('zu langsam ohne Starter: nichts', !end(re(15000, 220, 'wind')).lit); check('mit Starter: läuft', end(re(15000, 220, 'star')).n2 > 55, end(re(15000, 220, 'star')).n2);
+check('EGT über der Grenze', top(F('egt'), 'egt') > 1060); check('EGT: Schub zurück hilft', F('egt', [[18, 'red']]).at(40).egt < 1025); check('weniger N1, weniger Schütteln', F('vib', [[12, 'idle']]).at(30).vib < F('vib').at(30).vib - 2);
+check('festgefressen: N2 null, der Fan dreht im Wind', end(F('seize')).n2 < 0.5, end(F('seize')).n2); check('rechtzeitig aus: dreht weiter', end(F('seize', [[25, 'off']])).n2 > 3, end(F('seize', [[25, 'off']])).n2);
+check('Brand: Warnung', first(F('fire'), x => x.warn) > 5 && first(F('fire'), x => x.warn) < 15); check('Brand: richtig gelöscht', end(F('fire', [[12, 'idle'], [15, 'off'], [18, 'pb'], [30, 'ag1']])).fire < 0.02); const e1 = F('fire', [[12, 'idle'], [13, 'off'], [14, 'pb'], [15, 'ag1'], [46, 'ag2']]); check('Brand: Mittel zu früh weggeblasen, zweite Flasche löscht', e1.at(40).fire > 0.1 && end(e1).fire < 0.02, e1.at(40).fire);
+// Öl
+const O = (f, th) => R.oil(f, th === undefined ? 0.6 : th); check('kaltes Öl: hoher Druck, Ventil offen', top(O('cold', 0), 'p') > 80 && top(O('cold', 0), 'rel') > 0.4); check('Druck folgt N2', O('ok', 1).at(30).p > O('ok', 0).at(30).p); check('Leck: Menge vor Druck', O('leak').at(30).q < 14 && O('leak').at(30).p > 55 && end(O('leak')).p < L.oilMin); check('Pumpe: Druck weg, Menge bleibt', O('pump').at(30).p < 5 && O('pump').at(30).q > 19); check('nur die Anzeige', O('gauge').at(30).ind < 1 && O('gauge').at(30).p > 50); check('Filter: Umgehung offen', O('clog').at(45).by > 0.5); check('Lager: Späne und Hitze', end(O('brg')).chip > 0.3 && end(O('brg')).T > 155); check('Kühler: heiss ohne Späne', end(O('cool')).T > 140 && !(end(O('cool')).chip > 0.1)); check('Treibstoff im Öl: Menge steigt', end(O('fuel')).q > 24);
+
+// Lektionen
+const read = f => fs.readFileSync(path.join(__dirname, 'js', f), 'utf8'), src = read('60-lektionen.js'), st = read('70-start.js'), LE = new Function(src.slice(0, src.indexOf('let LES')) + 'return LESSONS;')().filter(x => x.t), page = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8');
+const VIEWS = new Function('S', st.slice(st.indexOf('const VIEWS'), st.indexOf('const defView')) + 'return VIEWS;')(), names = [...st.matchAll(/label\('([^']+)'/g)].map(m => m[1].toLowerCase()), keys = new Set([...st.slice(st.indexOf('function act('), st.indexOf('function isActive')).matchAll(/k === '(\w+)'/g)].map(m => m[1])), modeOf = c => { const k = c.split(':')[0]; return k === 'rel' ? 'fly' : k; };
+const F1 = ['ok', 'hot', 'hung', 'wet', 'n1', 'sav', 'noil', 'tail', 'bow'], F2 = ['ok', 'surge', 'flame', 'egt', 'vib', 'seize', 'fire'], F3 = ['ok', 'cold', 'pump', 'leak', 'clog', 'brg', 'cool', 'fuel', 'gauge'], known = c => { const [k, v] = c.split(':'); return keys.has(k) && (k !== 'start' || F1.includes(v)) && (k !== 'fly' || F2.includes(v)) && (k !== 'oil' || F3.includes(v)); };
+check('24 Lektionen', LE.length === 24, LE.length);
+for (const l of LE) {
+  check(l.t + ': vollständig', l.b && l.x && l.acts.length && l.q.a.length === 4 && l.q.c >= 0 && l.q.c < 4 && l.q.why); check(l.t + ': Antworten verschieden', new Set(l.q.a).size === 4); const mode = modeOf(l.set.run); check(l.t + ': Start ' + l.set.run, known(l.set.run)); check(l.t + ': Ansicht', VIEWS[mode] && VIEWS[mode].some(v => v[0] === l.set.view), l.set.view);
+  for (const n of l.labels) check(l.t + ': Schild ' + n, names.some(x => x.startsWith(n.toLowerCase())));
+  for (const [a] of l.acts) { const [k, v] = a.split(':'); check(l.t + ': Knopf ' + a, known(a)); if (k === 'view') check(l.t + ': Ansicht ' + v, VIEWS[mode].some(x => x[0] === v)); if (k === 'tab') check(l.t + ': Reiter ' + v, page.includes('data-tab="' + v + '"')); }
+}
+for (const [, a] of page.matchAll(/data-act="([^"]+)"/g)) check('Menüknopf ' + a, known(a));
+console.log(ok + ' in Ordnung, ' + bad + ' Fehler'); process.exit(bad ? 1 : 0);
