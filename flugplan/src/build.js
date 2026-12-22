@@ -12,7 +12,7 @@ new Function(js);
 const a321 = require(path.join(repo, 'a321neo', 'src', 'a321-auszug.js'))(repo);
 new Function(a321);
 let out = page;
-for (const [k, v] of [['/*RAHMEN*/', rd(path.join(repo, 'gemeinsam', 'rahmen.css'))], ['/*BASECSS*/', rd(path.join(here, 'base.css'))], ['/*RAHMENJS*/', rd(path.join(repo, 'gemeinsam', 'rahmen.js'))], ['/*A321*/', a321], ['/*JS*/', js]]) {
+for (const [k, v] of [['/*RAHMEN*/', rd(path.join(repo, 'gemeinsam', 'rahmen.css'))], ['/*BASECSS*/', rd(path.join(here, 'base.css'))], ['/*RAHMENJS*/', rd(path.join(repo, 'gemeinsam', 'rahmen.js'))], ['/*A321*/', a321], ['/*JS*/', js], ['/*KARTE*/', 'data:image/webp;base64,' + fs.readFileSync(path.join(here, 'karte.webp')).toString('base64')]]) {
   if (!out.includes(k)) throw new Error('Marke fehlt: ' + k); out = out.replace(k, () => v);
 }
 fs.writeFileSync(path.join(here, '..', 'index.html'), out);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Karte und Höhen für flugplan/: rechnet die Reliefbilder von flugprofil/ (entlang des Grosskreises Zürich–Lissabon,
-Koordinaten «along/cross») auf eine Plattkarte mit Norden oben um. Ergebnis: karte.webp und src/js/06-hoehen.js.
+Koordinaten «along/cross») auf eine Plattkarte mit Norden oben um. Ergebnis: src/karte.webp und src/js/06-hoehen.js.
 Aufruf: python3 flugplan/werkzeug/karte.py"""
 import base64, json, os, re
 import numpy as np
@@ -40,7 +40,7 @@ e = np.minimum(np.minimum(al + 150, 150 - 150 + 1723.9 + 150 - al), 260 - np.abs
 k = k * (fine[..., 2:] < fine[..., :1] + 12)            # Meer überall aus der groben Karte, sonst sieht man den Streifen
 off = np.clip((np.abs(xt) - 860) / 130, 0, 1)[..., None] # ausserhalb der Vorlage: tiefes Meer statt verschmierter Rand
 out = out * (1 - off) + np.array([30, 60, 104], np.float32) * off
-Image.fromarray((out * (1 - k) + fine * k).clip(0, 255).astype(np.uint8)).save(R + '/flugplan/karte.webp', 'WEBP', quality=82, method=6)
+Image.fromarray((out * (1 - k) + fine * k).clip(0, 255).astype(np.uint8)).save(R + '/flugplan/src/karte.webp', 'WEBP', quality=82, method=6)
 
 T = F['terrain']; hm = np.maximum(0, np.frombuffer(base64.b64decode(T['b64']), '<i2').reshape(T['nx'], T['nz']).astype(np.float32))
 GW, GH = 360, round(360 * H / W)
@@ -53,4 +53,4 @@ h = sample(c.T, (al - T['a0_km']) / T['cell_km'], (xt + T['half_km']) / T['cell_
 e = np.minimum(np.minimum(al + 150, 1873 - al), 260 - np.abs(xt)); k = np.clip(e / 60, 0, 1); h = h * k * k * (3 - 2 * k)
 b = base64.b64encode((h / 20).clip(0, 255).round().astype(np.uint8).tobytes()).decode()
 open(R + '/flugplan/src/js/06-hoehen.js', 'w').write('// Erzeugt von werkzeug/karte.py: Geländehöhen (1 Byte = 20 m), Zeilen von Norden, Spalten von Westen\nconst HOEHEN = { nx: %d, ny: %d, b64: "%s" };\n' % (GW, GH, b))
-print(W, H, GW, GH, os.path.getsize(R + '/flugplan/karte.webp'), h.max())
+print(W, H, GW, GH, os.path.getsize(R + '/flugplan/src/karte.webp'), h.max())

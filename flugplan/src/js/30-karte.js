@@ -11,7 +11,7 @@ function hM(lat, lon) {                                                     // H
 }
 const gY = (lat, lon) => YM(hM(lat, lon));
 const P3 = (lat, lon, fl) => V(mx(lon), YFL(fl), mz(lat));
-const mapTexture = new T.TextureLoader().load('karte.webp', () => { dirty = true; });
+const mapTexture = new T.TextureLoader().load('/*KARTE*/', () => { dirty = true; });
 mapTexture.encoding = T.sRGBEncoding; mapTexture.anisotropy = 8;
 const landMat = new T.MeshStandardMaterial({ map: mapTexture, roughness: 0.95, metalness: 0 });
 {

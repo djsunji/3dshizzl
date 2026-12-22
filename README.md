@@ -638,7 +638,7 @@ Die Quellen liegen in `flugplan/src/`: `page.html`, `base.css` und `js/` (`05-re
 node flugplan/src/build.js
 ```
 
-`build.js` fügt alles zu `flugplan/index.html` zusammen und nimmt dazu den Rahmen und die Wolken aus `gemeinsam/` und den A321neo aus `a321neo/`. Das Kartenbild `flugplan/karte.webp` und die Höhen rechnet `flugplan/werkzeug/karte.py` aus den Daten von `flugprofil/`. Für automatische Prüfungen gibt es `window.FPLAN`.
+`build.js` fügt alles zu `flugplan/index.html` zusammen und nimmt dazu den Rahmen und die Wolken aus `gemeinsam/` und den A321neo aus `a321neo/`. Das Kartenbild `flugplan/src/karte.webp` (wird eingebettet) und die Höhen rechnet `flugplan/werkzeug/karte.py` aus den Daten von `flugprofil/`. Für automatische Prüfungen gibt es `window.FPLAN`.
 
 ### Prüfen
 
