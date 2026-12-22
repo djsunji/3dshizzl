@@ -6,6 +6,8 @@ c = comp({
   parts: ['Cabin floor', 'Business seats', 'Economy seats', 'Overhead bins', 'Ceiling lights', 'Galleys', 'Lavatories', 'Class divider']
 });
 const CABIN = { j: 0, y: 0 };
+/* Economy-Sitzblöcke: [Station der ersten Sitzvorderkante, Reihen]; auch kabine-anim.js liest sie (API.rows) */
+const SEATZ = [[9.50, 5], [14.66, 13], [25.62, 13]];
 (function () {
   /* Texturen: Teppich, Gepäckfachklappen mit Fugen und Griffen, Passagier-Service-Einheiten */
   const cvT = (w, h, f) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; f(cv.getContext('2d'), w, h); const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; return t; };
@@ -30,8 +32,8 @@ const CABIN = { j: 0, y: 0 };
   const putSeats = (geo, list, nm, mat) => { const im = new T.InstancedMesh(geo, mat, list.length), M = new T.Matrix4(); list.forEach((p, i) => { M.makeTranslation(p[0], FLOOR, p[1]); im.setMatrixAt(i, M); }); im.userData.sub = nm; im.receiveShadow = true; c.g.add(im); return list.length; };
   const mS = c.m(0xffffff, { metal: 0, rough: 0.85, vc: true });
   const J = [], Y = [];
-  for (let r = 0; r < 4; r++) [-1.32, -0.62, 0.62, 1.32].forEach(z => J.push([6.2 + r * 0.89, z]));
-  const zones = [[9.75, 5], [14.86, 13], [25.25, 13]];                       // Sitzblöcke zwischen den Türen (Tür 2 bei 14,11 m, Tür 3 bei 24,50 m, Tür 4 bei 36,13 m)
+  for (let r = 0; r < 4; r++) [-1.32, -0.62, 0.62, 1.32].forEach(z => J.push([5.95 + r * 0.89, z]));
+  const zones = SEATZ;                                                     // Sitzblöcke zwischen den Türen (Tür 2 bei 13,84 m, Tür 3 bei 24,79 m, Tür 4 bei 36,58 m)
   /* im Heck verjüngt sich die Kabine: wo die äussere Armlehne nicht mehr vor die Wandverkleidung passt, stehen nur vier Sitze */
   zones.forEach(zn => { for (let r = 0; r < zn[1]; r++) { const x = zn[0] + r * 0.737, six = halfW(x + 0.34, FLOOR + 0.66, 0.1) > 1.77; (six ? [-1.5, -1.0, -0.49, 0.49, 1.0, 1.5] : [-1.0, -0.49, 0.49, 1.0]).forEach(z => Y.push([x, z])); } });
   CABIN.j = putSeats(seatGeo(0.62, 0.62, 0x1f2c3f, 0x8a6a4a, true), J, 'Business seats (2-2)', mS);
@@ -40,7 +42,7 @@ const CABIN = { j: 0, y: 0 };
   const prof = [[1.80, 1.12], [1.55, 1.12], [0.62, 1.16], [0.52, 1.28], [0.50, 1.62], [1.25, 1.70], [1.80, 1.70]];
   const shp = new T.Shape(); prof.forEach((p, i) => i ? shp.lineTo(p[0], p[1]) : shp.moveTo(p[0], p[1]));
   const B = [], LS = [], PS = [];
-  [[5.9, 9.35], [9.55, 13.2], [14.63, 24.05], [25.02, 34.52]].forEach(r => SIDES.forEach(s => {
+  [[5.62, 9.10], [9.30, 13.05], [14.42, 24.22], [25.40, 34.95]].forEach(r => SIDES.forEach(s => {
     const g = new T.ExtrudeGeometry(shp, { depth: r[1] - r[0], bevelEnabled: false }); g.rotateY(PI / 2); g.scale(1, 1, -1); g.translate(r[0], 0, 0);
     const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = Math.abs(p.getZ(i)), y = p.getY(i); p.setZ(i, Math.min(z, halfW(x, y, 0.1)) * s); }
     const uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 1.31, (p.getY(i) - 1.10) / 0.62);
@@ -65,12 +67,12 @@ const CABIN = { j: 0, y: 0 };
   }
   const G = [], Lv = [], yU = FLOOR + 1.95;
   /* vorn zwischen Cockpitwand und Tür 1: Bordküche rechts, Waschraum links; hinten Waschräume vor Tür 4 und die Bordküche dahinter */
-  G.push(wallUnit(4.00, 4.78, 0.40, -1, yU)); SIDES.forEach(s => G.push(wallUnit(36.78, 38.17, 0, s, yU)));
-  Lv.push(wallUnit(4.00, 4.78, 0.40, 1, yU));
-  SIDES.forEach(s => Lv.push(wallUnit(34.64, 35.54, 0.545, s, yU)));
+  G.push(wallUnit(4.00, 4.46, 0.40, -1, yU)); SIDES.forEach(s => G.push(wallUnit(37.20, 38.17, 0, s, yU)));
+  Lv.push(wallUnit(4.00, 4.46, 0.40, 1, yU));
+  SIDES.forEach(s => Lv.push(wallUnit(35.10, 36.00, 0.545, s, yU)));
   c.add(merge(G), c.m(0xbfc6cd, { metal: 0.55, rough: 0.35 }), null, 'Galleys');
   c.add(merge(Lv), c.m(0xe2e4e6, { metal: 0.05, rough: 0.5 }), null, 'Lavatories');
-  c.add(merge(SIDES.map(s => box(0.03, 1.3, 1.1, 9.45, FLOOR + 0.65, 1.15 * s))), c.m(0x22344f, { metal: 0, rough: 0.9 }), null, 'Class divider');
+  c.add(merge(SIDES.map(s => box(0.03, 1.3, 1.1, 9.20, FLOOR + 0.65, 1.15 * s))), c.m(0x22344f, { metal: 0, rough: 0.9 }), null, 'Class divider');
 })();
 byId.kabine.facts.push(['In the model', CABIN.j + ' Business + ' + CABIN.y + ' Economy']);
 byId.kabine.text = byId.kabine.text.replace('190 economy seats', CABIN.y + ' Economy seats');

@@ -12,7 +12,7 @@ API.tAtY = (X, y, sd) => tOf(X, clamp(y - CY, FB(X) + 1e-3, FT(X) - 1e-3), -sd) 
 API.surfFrame = (X, t, off) => { const n = API.fnorm(X, t); return { p: API.fpt(X, t, 0).addScaledVector(n.clone().normalize(), off || 0), n }; };
 API.XCB = 3.95 + RW; API.XAB = 38.4; API.FLY = CY + FLOOR; API.CFY = CY + CFL; API.CFLY = CY + CFLOOR;
 /* Sitzreihen der Economy (Station der Sitzvorderkante, Sitzmitten z) für Masken und Fluggäste */
-API.rows = []; [[9.75, 5], [14.86, 13], [25.25, 13]].forEach(zn => { for (let r = 0; r < zn[1]; r++) { const x = zn[0] + r * 0.737; API.rows.push({ X: x, six: halfW(x + 0.34, FLOOR + 0.66, 0.1) > 1.77 }); } });
+API.rows = []; SEATZ.forEach(zn => { for (let r = 0; r < zn[1]; r++) { const x = zn[0] + r * 0.737; API.rows.push({ X: x, six: halfW(x + 0.34, FLOOR + 0.66, 0.1) > 1.77 }); } });
 /* Baugruppen wie die G-Gruppen der E195: sichtbar schalten, durchlaufen, eigene Teile anhängen (im Rahmen von ROOT) */
 { const MAP = { skin: ['rumpf', 'radom', 'verkleidung', 'fluegel', 'sharklet', 'hoehenleitwerk', 'seitenleitwerk'], surf: ['vorfluegel', 'klappen', 'querruder', 'spoiler', 'hoehenruder', 'seitenruder'],
     doorP: ['tueren'], struct: ['struktur'], cabin: ['kabine'], interior: ['cockpit'], cargo: ['fracht'], fc: [], fuel: ['kraftstoff'], hyd: ['hyd_g', 'hyd_b', 'hyd_y'], elec: ['elektrik', 'rechner'],

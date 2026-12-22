@@ -1,12 +1,14 @@
 /* ====================== TRIEBWERKE (aus dem LEAP-1A-Schnittmodell übernommen) ====================== */
-/* Triebwerksbezug (Fan-Ebene) nach dem Airbus-Bild: Einlauflippe bei x 14,3 m, die Gondel liegt ganz vor der Flügelvorderkante.
-   PYD = Länge, um die der Pylon zwischen Gondel und Flügelanschluss gestreckt ist (der Flügelanschluss liegt bei XE + PYD + 2,77) */
-const XE = 15.15, YE = -2.05, ZE = 5.75, PYD = 1.10;
+/* Triebwerksbezug (Fan-Ebene) nach den Airbus-Massen (Aircraft Characteristics A321, Bild 2-2-0 und 2-12-0): Oberlippe des Einlaufs
+   15,40 m hinter der Nase (XE − 0,80), Achse 5,75 m neben der Rumpfmitte, tiefster Punkt der Gondel rund 0,5 m über dem Boden.
+   Die Düsenkante der Gondel (XE + 2,754) liegt damit knapp vor der Flügelvorderkante. PYD = Abstand, um den die Anschlusspunkte
+   im flügelfesten Teil des Pylons (Vorkühler, Löschflaschen, Leitungen; pylP in 07-systems.js) hinter den Punkten am Triebwerk liegen. */
+const XE = 16.20, YE = -2.08, ZE = 5.75, PYD = 1.0;
 const ENG_URL = 'https://claude.ai/artifact/Cnitzuwnu4fzAGr5SPVmML';
 comp({
   id: 'gondel', name: 'Engine nacelles', short: 'Nacelle', cat: 'Engines', ata: '71', color: 0xc8cfd6, anchor: [XE - 0.5, YE + 1.35, ZE + 0.7], engine: true,
   text: 'The nacelle wraps the engine: at the front the air intake, anti-iced with bleed air, then two fan cowls that swing up, behind them the thrust reverser with translating sleeves and blocker doors, inside the core cowl. Hide the nacelle or make it transparent and the LEAP-1A is exposed with all its stages.',
-  facts: [['Intake', 'Aluminium lip, anti-iced with bleed air'], ['Thrust reverser', 'Cascades with translating sleeves, bypass flow only'], ['Access', 'Fan cowls hinged on the pylon'], ['Ground clearance', 'approx. 0.45 m']],
+  facts: [['Intake', 'Aluminium lip, anti-iced with bleed air'], ['Thrust reverser', 'Cascades with translating sleeves, bypass flow only'], ['Access', 'Fan cowls hinged on the pylon'], ['Size', '2.60 m wide, 2.52 m high'], ['Ground clearance', 'approx. 0.5 m']],
   parts: ['Air intake', 'Fan cowls', 'Thrust reverser', 'Core cowl']
 });
 comp({
@@ -28,16 +30,21 @@ c = comp({
   parts: ['Primary structure', 'Mounts', 'Aft pylon fairing', 'Heat shield']
 });
 (function () {
-  /* Pylon von der Gondeloberseite bis in den Flügel, dahinter die hintere Verkleidung unter dem Flügel */
-  const NAO = pchip([[-0.853, 1.030], [-0.65, 1.200], [-0.13, 1.292], [0.3, 1.300], [0.9, 1.300], [1.4, 1.272], [1.9, 1.172], [2.2, 1.072], [2.45, 0.975]]);
-  const BYI = pchip([[1.5, 0.675], [2.0, 0.705], [2.45, 0.700], [2.8, 0.668], [3.0, 0.648], [3.2, 0.598]]);
-  const top = s => s < 2.77 + PYD ? 1.30 + 0.035 * sstep(0.3, 1.1, s) : lerp(1.335, 1.20, sstep(2.77 + PYD, 3.4 + PYD, s));
-  const bot = s => s <= 2.45 ? NAO(s) - 0.07 : s <= 3.0 ? BYI(s) - 0.01 : s <= 3.6 ? lerp(0.648, 0.70, (s - 3.0) / 0.6) : lerp(0.70, 1.18, Math.pow(sstep(3.6, 5.8 + PYD, s), 1.6));
-  const wid = s => s < 1.4 ? lerp(0.02, 0.19, sstep(0.3, 1.2, s)) : s < 3.4 + PYD ? 0.19 : lerp(0.21, 0.015, Math.pow(sstep(3.4 + PYD, 5.8 + PYD, s), 1.3));
-  const secs = uniq(stepsBy(0.3, 5.8 + PYD, 0.08).concat([2.45, 2.46])).map(s => ({ x: XE + s, y0: YE + bot(s), y1: YE + Math.max(top(s), bot(s) + 0.02), w: wid(s), z: ZE }));
+  /* Pylon wie am A321neo: beginnt als flacher Rücken auf der Fan-Verkleidung, läuft über dem Schubumkehrer waagrecht nach hinten und
+     geht an der Flügelvorderkante in den Flügel über; unter dem Flügel folgt die hintere Verkleidung bis gegen die halbe Flügeltiefe.
+     s = Abstand hinter dem Triebwerksbezug XE. NAT = Oberseite der Gondel (wie NAO in leap1a-geo.js, oben um 2,2 % gestaucht). */
+  const NAT = (f => s => f(Math.min(s, 2.754)) * 0.978)(pchip([[-0.71, 1.030], [-0.547, 1.200], [-0.347, 1.262], [-0.13, 1.292], [0.3, 1.300], [0.9, 1.298], [1.45, 1.276], [1.9, 1.235], [2.27, 1.165], [2.55, 1.050], [2.754, 0.935]]));
+  const BYI = pchip([[2.0, 0.730], [2.45, 0.737], [2.754, 0.717], [3.0, 0.668], [3.2, 0.602], [3.43, 0.515], [3.645, 0.465]]);
+  const sLE = W.le(ZE) - XE, S1 = 5.35;                                  // Flügelvorderkante am Pylon, Ende der hinteren Verkleidung
+  const wy = (s, f, side) => foilPt(W, ZE, clamp((s - sLE) / W.ch(ZE), 0, 1), side)[1] - YE;   // Höhe der Flügelober- oder -unterseite über der Triebwerksachse
+  const PT = 1.56;                                                       // Rücken des Pylons über der Triebwerksachse
+  const top = s => s < sLE - 0.25 ? lerp(NAT(s) + 0.02, PT, sstep(0.35, 1.45, s)) : lerp(PT, wy(s, 0, 0), sstep(sLE - 0.25, sLE + 0.55, s));
+  const bot = s => s <= 2.754 ? NAT(s) - 0.09 : s <= 3.40 ? BYI(s) - 0.012 : lerp(BYI(3.40) - 0.012, wy(S1, 0, -1) + 0.02, Math.pow(sstep(3.40, S1, s), 1.25));
+  const wid = s => s < 1.5 ? lerp(0.03, 0.21, sstep(0.35, 1.4, s)) : s < 3.6 ? 0.21 : lerp(0.21, 0.02, Math.pow(sstep(3.6, S1, s), 1.2));
+  const secs = uniq(stepsBy(0.35, S1, 0.07).concat([2.754, 2.76])).map(s => ({ x: XE + s, y0: YE + bot(s), y1: YE + Math.max(top(s), bot(s) + 0.02), w: wid(s), z: ZE }));
   const g = loft(secs, 3, 24), m = c.m(0xc6ccd2, paint({ rough: 0.45 }));
   c.add(both(g), m, null, 'Pylon and aft fairing');
-  const hs = loft(stepsBy(3.0, 5.2 + PYD, 0.1).map(s => ({ x: XE + s, y0: YE + bot(s) - 0.012, y1: YE + bot(s) + 0.05, w: wid(s) * 0.92, z: ZE })), 2.4, 16);
+  const hs = loft(stepsBy(2.80, 4.7, 0.1).map(s => ({ x: XE + s, y0: YE + bot(s) - 0.012, y1: YE + bot(s) + 0.05, w: wid(s) * 0.92, z: ZE })), 2.4, 16);
   c.add(both(hs), c.m(0x8b8478, { metal: 0.85, rough: 0.4 }), null, 'Heat shield', { cast: false });
 })();
 const MAPE = { inlet: 'gondel', fancowl: 'gondel', reverser: 'gondel', corecowl: 'gondel', pylon: 'pylone', mounts: 'pylone', agb: 'anbau', start: 'anbau', eec: 'anbau', oil: 'anbau', fuel: 'anbau', ign: 'anbau', bleed: 'anbau', acc: 'anbau', sens: 'anbau', fire: 'anbau' };
@@ -64,10 +71,10 @@ ENG.forEach(E => ['inlet', 'fancowl', 'reverser'].forEach(id => { const ec = E.b
 (function () {
   const N = 512, cvs = document.createElement('canvas'); cvs.width = cvs.height = N; const q = cvs.getContext('2d');
   const tex = new T.CanvasTexture(cvs); tex.encoding = T.sRGBEncoding; tex.anisotropy = MAXANI;
-  const Rn = pchip([[-0.40, 1.262], [-0.13, 1.292], [0.3, 1.300], [0.9, 1.300], [1.4, 1.272]]), sc = 0.46, hw = 0.50, gm = byId.gondel, L = [];
+  const Rn = pchip([[-0.347, 1.262], [-0.13, 1.292], [0.3, 1.300], [0.9, 1.298], [1.45, 1.276]]), sc = 0.64, hw = 0.52, fl = y => y * (1 - (y > 0 ? 0.022 : 0.054)), gm = byId.gondel, L = [];
   const m = gm.m(0xffffff, { map: tex, metal: 0, rough: 0.6, side: T.FrontSide, env: 0.3 }); m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2;
   SIDES.forEach(side => [1, -1].forEach(dir => {
-    const g = gridGeo(range(sc - hw, sc + hw, 10), range(-hw, hw, 14), (s, a) => { const r = Rn(s) + 0.005, ph = a / 1.3; return [XE + s, YE + r * Math.sin(ph), ZE * side + dir * r * Math.cos(ph)]; },
+    const g = gridGeo(range(sc - hw, sc + hw, 10), range(-hw, hw, 14), (s, a) => { const r = Rn(s) + 0.005, ph = a / 1.3; return [XE + s, YE + fl(r * Math.sin(ph)), ZE * side + dir * r * Math.cos(ph)]; },
       { flip: dir < 0, uv: (s, a) => [0.5 + dir * (s - sc) / (2 * hw), 0.5 + a / (2 * hw)] });
     L.push(gm.add(g, m, null, 'Logo on the nacelle', { cast: false, recv: false }));
   }));

@@ -339,11 +339,28 @@ const TIPF = [[0.345, 0.443], [0.36, 0.440], [0.47, 0.436], [0.58, 0.432], [0.70
   [1.16, 0.235], [1.26, 0.228], [1.38, 0.220], [1.50, 0.213], [1.62, 0.208], [1.72, 0.205], [1.78, 0.204]];
 const HUBT = [[2.08, 0.226], [2.16, 0.224], [2.24, 0.222], [2.29, 0.236], [2.37, 0.295], [2.44, 0.352], [2.50, 0.378], [2.62, 0.398], [2.76, 0.424], [2.90, 0.446], [3.03, 0.465], [3.12, 0.455], [3.20, 0.440]];
 const TIPT = [[2.08, 0.254], [2.16, 0.260], [2.24, 0.266], [2.29, 0.280], [2.37, 0.335], [2.44, 0.394], [2.50, 0.422], [2.62, 0.456], [2.76, 0.497], [2.90, 0.538], [3.03, 0.575], [3.12, 0.566], [3.20, 0.555]];
-const PLUG = [[3.20, 0.440], [3.30, 0.432], [3.44, 0.385], [3.62, 0.270], [3.80, 0.165], [3.95, 0.085], [4.04, 0.040], [4.08, 0.022]];
-const NOZI = [[3.20, 0.555], [3.34, 0.520], [3.48, 0.462], [3.62, 0.400]];
-const BYI = [[0.345, 0.443], [0.357, 0.457], [0.40, 0.478], [0.50, 0.510], [0.65, 0.548], [0.85, 0.590], [1.05, 0.625], [1.5, 0.675], [2.0, 0.705], [2.45, 0.700], [2.8, 0.668], [3.0, 0.648], [3.2, 0.598], [3.42, 0.500], [3.62, 0.420]];
-const BYO = [[-0.853, 1.030], [-0.84, 0.990], [-0.80, 0.955], [-0.72, 0.940], [-0.60, 0.944], [-0.40, 0.962], [-0.13, 0.997], [0, 0.995], [0.3, 0.995], [0.75, 1.0], [1.05, 1.0], [1.5, 0.990], [2.0, 0.975], [2.45, 0.955]];
-const NAO = [[-0.853, 1.030], [-0.845, 1.075], [-0.80, 1.125], [-0.65, 1.200], [-0.40, 1.262], [-0.13, 1.292], [0.3, 1.300], [0.9, 1.300], [1.4, 1.272], [1.9, 1.172], [2.2, 1.072], [2.45, 0.975]];
+/* Gondel, Kerndüse und Abgaskonus nach den Airbus-Massen (Aircraft Characteristics A321, Bild 2-12-0, CFM LEAP-1A):
+   Einlauf 0,67 m (oben) bzw. 0,49 m (unten) vor dem Fan-Gehäuseflansch (s = -0,13), Fan-Verkleidung 1,58 m, Schubumkehrer 1,98 m,
+   Kerndüse 0,23 m, Abgaskonus 0,98 m; grösste Breite 2,60 m, Höhe 2,52 m */
+const PLUG = [[3.20, 0.440], [3.30, 0.432], [3.44, 0.395], [3.645, 0.345], [4.0, 0.250], [4.3, 0.168], [4.50, 0.112], [4.545, 0.085], [4.56, 0.045]];
+const NOZI = [[3.20, 0.555], [3.34, 0.525], [3.48, 0.480], [3.645, 0.440]];
+const BYI = [[0.345, 0.443], [0.357, 0.457], [0.40, 0.478], [0.50, 0.510], [0.65, 0.548], [0.85, 0.590], [1.05, 0.625], [1.5, 0.685], [2.0, 0.730], [2.45, 0.737], [2.754, 0.717], [3.0, 0.668], [3.2, 0.602], [3.43, 0.515], [3.645, 0.465]];
+const BYO = [[-0.710, 1.030], [-0.700, 0.990], [-0.668, 0.955], [-0.603, 0.940], [-0.507, 0.944], [-0.347, 0.962], [-0.13, 0.997], [0, 0.995], [0.3, 0.995], [0.75, 1.0], [1.05, 1.0], [1.5, 1.0], [2.0, 0.988], [2.4, 0.958], [2.754, 0.915]];
+const NAO = [[-0.710, 1.030], [-0.704, 1.075], [-0.668, 1.125], [-0.547, 1.200], [-0.347, 1.262], [-0.13, 1.292], [0.3, 1.300], [0.9, 1.298], [1.45, 1.276], [1.9, 1.235], [2.27, 1.165], [2.55, 1.050], [2.754, 0.935]];
+/* Die echte Gondel ist kein Drehkörper: oben und vor allem unten abgeflacht (2,60 m breit, 2,52 m hoch), der Einlauf schräg
+   angeschnitten (Oberlippe 0,18 m weiter vorn als die Unterlippe). nacWarp verformt dazu die fertigen Drehkörper der Aussenhaut;
+   die Innenwand des Nebenstromkanals (Radius bis rund 1,0 m) bleibt rund. NAC_FT / NAC_FB: Stauchung oben / unten. */
+const NAC_FT = 0.022, NAC_FB = 0.054, NAC_SCARF = 0.09, NAC_LIP = -0.710;
+function nacWarp(g, scarf) {
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i); const z = p.getZ(i), r = Math.hypot(y, z), w = sstep(1.02, 1.16, r);
+    if (scarf) x -= NAC_SCARF * (y / 1.03) * clamp((-0.13 - x) / (-0.13 - NAC_LIP), 0, 1);
+    y *= 1 - w * (y > 0 ? NAC_FT : NAC_FB);
+    p.setXYZ(i, x, y, z);
+  }
+  p.needsUpdate = true; g.computeVertexNormals(); return g;
+}
 const fHubF = curveFn(HUBF), fTipF = curveFn(TIPF), fHubT = curveFn(HUBT), fTipT = curveFn(TIPT), fPlug = curveFn(PLUG), fNozI = curveFn(NOZI);
 const fByI = curveFn(BYI), fByO = curveFn(BYO), fNaO = curveFn(NAO);
 /* Kernstrom innen/aussen über die ganze Länge */
@@ -665,11 +682,11 @@ c = comp({
   parts: ['Kerndüse', 'Abgaskonus', 'Center Vent Tube']
 });
 m = c.ms(c.color, { metal: 0.7, rough: 0.5 });
-c.add(revolve(sample(fNozI, 3.20, 3.62, 10).concat(sample(fByI, 3.20, 3.62, 10).reverse()), {}), m);
+c.add(revolve(sample(fNozI, 3.20, 3.645, 10).concat(sample(s => fByI(s) - 0.013 * (1 - sstep(3.40, 3.44, s)), 3.20, 3.645, 14).reverse()), {}), m);
 (function () {
-  const o = sample(fPlug, 3.20, 4.08, 22), i = o.map(p => [p[0] - 0.002, Math.max(0.014, p[1] - 0.007)]).reverse();
+  const o = sample(fPlug, 3.20, 4.56, 30), i = o.map(p => [p[0] - 0.002, Math.max(0.014, p[1] - 0.007)]).reverse();
   c.add(revolve(o.concat(i), { seg: 72 }), m);
-  c.add(revolve([[4.0, 0.014], [4.14, 0.014], [4.14, 0.022], [4.0, 0.022]], { seg: 24 }), c.ms(0x9aa0a5, { metal: 0.8, rough: 0.4 }));
+  c.add(revolve([[4.45, 0.022], [4.64, 0.022], [4.64, 0.034], [4.45, 0.034]], { seg: 24 }), c.ms(0x9aa0a5, { metal: 0.8, rough: 0.4 }));
 })();
 /* ====================== WELLEN UND LAGER ====================== */
 c = comp({
@@ -726,16 +743,16 @@ c = comp({
   parts: ['Einlauflippe', 'Enteisungs-Ringkanal', 'Schallpaneele', 'Aussenhaut']
 });
 (function () {
-  const sL = -0.72;
+  const sL = -0.603;
   /* Lippe mit Ringkanal */
-  const a = sample(fByO, -0.853, sL, 12).reverse(), b = sample(fNaO, -0.853, sL, 12).slice(1);
-  const ci = sample(s => fByO(s) + 0.012, -0.84, sL - 0.008, 8).reverse(), co = sample(s => fNaO(s) - 0.010, -0.84, sL - 0.008, 8);
-  c.add(merge([revolve(a.concat(b), { crease: 50 }), revolve(ci.concat(co), { inv: true, crease: 50 })]), c.ms(0xcfd6dc, { metal: 0.95, rough: 0.22 }));
+  const a = sample(fByO, NAC_LIP, sL, 12).reverse(), b = sample(fNaO, NAC_LIP, sL, 12).slice(1);
+  const ci = sample(s => fByO(s) + 0.012, -0.698, sL - 0.008, 8).reverse(), co = sample(s => fNaO(s) - 0.010, -0.698, sL - 0.008, 8);
+  c.add(nacWarp(merge([revolve(a.concat(b), { crease: 50 }), revolve(ci.concat(co), { inv: true, crease: 50 })]), true), c.ms(0xcfd6dc, { metal: 0.95, rough: 0.22 }));
   /* Fass mit Hohlraum */
   const ib = sample(fByO, sL, -0.13, 12), ob = sample(fNaO, sL, -0.13, 12).reverse();
   const hi = sample(s => fByO(s) + 0.03, sL + 0.008, -0.142, 10), ho = sample(s => fNaO(s) - 0.01, sL + 0.008, -0.142, 10).reverse();
-  c.add(merge([revolve(ib.concat(ob), {}), revolve(hi.concat(ho), { inv: true })]), c.ms(c.color, { metal: 0.15, rough: 0.42 }));
-  c.add(revolve(shellPts(s => fByO(s) - 0.0015, -0.70, -0.15, 0.004, 10), {}), c.ms(0x74808a, { metal: 0.2, rough: 0.8 }));
+  c.add(nacWarp(merge([revolve(ib.concat(ob), {}), revolve(hi.concat(ho), { inv: true })]), true), c.ms(c.color, { metal: 0.15, rough: 0.42 }));
+  c.add(nacWarp(revolve(shellPts(s => fByO(s) - 0.0015, -0.585, -0.15, 0.004, 10), {}), true), c.ms(0x74808a, { metal: 0.2, rough: 0.8 }));
 })();
 
 c = comp({
@@ -744,25 +761,26 @@ c = comp({
   facts: [['Englisch', 'Fan Cowl Doors'], ['Verschlüsse', '3 an der Unterseite'], ['Leitflächen (Strakes)', 'aussen an den Klappen'], ['Zugang', 'Anbaugeräte, EEC, Öltank, Anlasser']]
 });
 m = c.ms(c.color, { metal: 0.15, rough: 0.42 });
-c.add(revolve(shellPts(fNaO, -0.128, 1.048, -0.02, 18), {}), m);
+c.add(nacWarp(revolve(shellPts(fNaO, -0.128, 1.448, -0.02, 24), {})), m);
 (function () {
-  const fin = [[0.10, 1.288], [0.80, 1.288], [0.80, 1.33], [0.62, 1.385], [0.30, 1.36]];
-  c.add(merge([revolve(fin, { a0: 1.6 * H2R - 0.004, a1: 1.6 * H2R + 0.004, seg: 1 }), revolve(fin, { a0: 10.4 * H2R - 0.004, a1: 10.4 * H2R + 0.004, seg: 1 })]), m);
+  /* Strakes beidseits auf der Fan-Verkleidung (am A321neo innen und aussen), rund 30° über der Mitte: flache Dreiecke, hinten am höchsten */
+  const fin = [[0.52, 1.285], [1.34, 1.270], [1.345, 1.425], [1.25, 1.455], [1.0, 1.395], [0.75, 1.335]];
+  c.add(nacWarp(merge([revolve(fin, { a0: 1.95 * H2R - 0.005, a1: 1.95 * H2R + 0.005, seg: 1 }), revolve(fin, { a0: 10.05 * H2R - 0.005, a1: 10.05 * H2R + 0.005, seg: 1 })])), m);
 })();
 
 /* hohle Trennwand im Nebenstromkanal (Bifurkation): Halbbreite hw, radiale Länge len ab Radius r0, Uhrposition */
 function bifurcation(hw, len, r0, hour, nose) {
   const shp = new T.Shape(), hole = new T.Path(), n = nose || 1.6, k = 1.07 + (n - 1.07) * 0.45;
-  shp.moveTo(1.07, 0); shp.bezierCurveTo(1.07, hw * 1.3, k, hw, n, hw); shp.lineTo(2.2, hw * 0.8); shp.lineTo(2.42, 0); shp.lineTo(2.2, -hw * 0.8); shp.lineTo(n, -hw); shp.bezierCurveTo(k, -hw, 1.07, -hw * 1.3, 1.07, 0);
+  shp.moveTo(1.07, 0); shp.bezierCurveTo(1.07, hw * 1.3, k, hw, n, hw); shp.lineTo(2.5, hw * 0.8); shp.lineTo(2.72, 0); shp.lineTo(2.5, -hw * 0.8); shp.lineTo(n, -hw); shp.bezierCurveTo(k, -hw, 1.07, -hw * 1.3, 1.07, 0);
   const w = hw - 0.008;
-  hole.moveTo(1.082, 0); hole.bezierCurveTo(1.082, -w * 1.3, k, -w, n, -w); hole.lineTo(2.19, -w * 0.8); hole.lineTo(2.385, 0); hole.lineTo(2.19, w * 0.8); hole.lineTo(n, w); hole.bezierCurveTo(k, w, 1.082, w * 1.3, 1.082, 0);
+  hole.moveTo(1.082, 0); hole.bezierCurveTo(1.082, -w * 1.3, k, -w, n, -w); hole.lineTo(2.49, -w * 0.8); hole.lineTo(2.685, 0); hole.lineTo(2.49, w * 0.8); hole.lineTo(n, w); hole.bezierCurveTo(k, w, 1.082, w * 1.3, 1.082, 0);
   shp.holes.push(hole);
   const g = new T.ExtrudeGeometry(shp, { depth: len, bevelEnabled: false, curveSegments: 10 });
   g.rotateX(-PI / 2); g.translate(0, r0, 0); g.rotateX(-hour * H2R);
   return g;
 }
 /* ---------- Schubumkehrer ---------- */
-const TR = { doors: [], links: [], rods: [], sleeve: null, D: 0.56, sH: 1.16, a: 0.30, len: 0.36, F: [1.579, 0], L: 0, rH: 0 };
+const TR = { doors: [], links: [], rods: [], sleeve: null, D: 0.56, sH: 1.56, a: 0.30, len: 0.36, F: [1.979, 0], L: 0, rH: 0 };
 c = comp({
   id: 'reverser', name: 'Schubumkehrer', cat: 'Gondel', ata: '78-30', color: 0xc2cad2, ex: [1.2, 2.6, 0], anchor: [1.75, 1.21, 0], lift: 34,
   text: 'Die hintere Gondel besteht aus zwei aufklappbaren Hälften (C-Ducts). Sie bilden die Aussenwand des Nebenstromkanals und die Nebenstromdüse. Bei der Landung fahren zwei Schiebehülsen nach hinten und geben die Kaskadengitter frei. Dabei ziehen Lenker zehn Sperrklappen in den Kanal, die den kalten Fan-Strahl nach aussen und vorn umlenken. Umgelenkt wird nur der Nebenstrom, der Kernstrahl bleibt unverändert.',
@@ -773,20 +791,37 @@ c = comp({
   const mS = c.ms(c.color, { metal: 0.15, rough: 0.42 }), mK = c.ms(0x9aa6b1, { metal: 0.7, rough: 0.4 }), mD = c.ms(0x7f8b95, { metal: 0.4, rough: 0.55 });
   const mRod = c.ms(0xd7dde2, { metal: 0.9, rough: 0.25 });
   /* fester Vorderrahmen (Torque Box) */
-  c.add(revolve([[1.05, 1.0], [1.118, 1.0], [1.118, 1.018], [1.072, 1.018], [1.072, 1.272], [1.118, 1.272], [1.118, fNaO(1.118)], [1.05, fNaO(1.05)]], {}), mK);
+  /* fester Vorderrahmen (Torque Box) hinter der Fan-Verkleidung; davor verlängert ein Ring die Kanalwand bis zum Fan-Rahmen */
+  c.add(nacWarp(revolve([[1.45, 1.0], [1.518, 1.0], [1.518, 1.018], [1.472, 1.018], [1.472, fNaO(1.47) - 0.02], [1.518, fNaO(1.518) - 0.02], [1.518, fNaO(1.518)], [1.45, fNaO(1.45)]], {})), mK);
+  c.add(revolve([[1.05, 1.0], [1.45, 1.0], [1.45, 1.02], [1.05, 1.02]], {}), mK);
   /* Kaskadengitter */
   const cas = [];
-  for (let i = 0; i < 14; i++) { const s = 1.15 + i * 0.04; cas.push(revolve([[s, 1.085], [s + 0.005, 1.085], [s - 0.012, 1.125], [s - 0.017, 1.125]], { seg: 72 })); }
-  cas.push(revolve([[1.69, 1.08], [1.706, 1.08], [1.706, 1.13], [1.69, 1.13]], { seg: 72 }));
+  for (let i = 0; i < 14; i++) { const s = 1.55 + i * 0.04; cas.push(revolve([[s, 1.085], [s + 0.005, 1.085], [s - 0.012, 1.125], [s - 0.017, 1.125]], { seg: 72 })); }
+  cas.push(revolve([[2.09, 1.08], [2.106, 1.08], [2.106, 1.13], [2.09, 1.13]], { seg: 72 }));
   c.add(merge(cas), mK);
-  ring(c.stat, boxAt(0.575, 0.044, 0.012, 1.412, 1.105, 0), mK, 20, 0.5);
+  ring(c.stat, boxAt(0.575, 0.044, 0.012, 1.812, 1.105, 0), mK, 20, 0.5);
   /* Schiebehülse */
   const sl = new T.Group(); c.stat.add(sl); TR.sleeve = sl;
-  const O = sample(fNaO, 1.125, 2.45, 24), I = sample(fByO, 1.14, 2.45, 18).reverse();
-  const c1 = sample(s => fByO(s) + 0.012, 1.14, 1.80, 10), c2 = sample(s => fNaO(s) - 0.014, 1.125, 1.80, 12).reverse();
-  const q1 = sample(s => fByO(s) + 0.012, 1.83, 2.38, 10), q2 = sample(s => fNaO(s) - 0.012, 1.83, 2.38, 10).reverse();
-  sl.add(new T.Mesh(merge([revolve(O.concat(I, c1, c2), {}), revolve(q1.concat(q2), { inv: true })]), mS));
-  sl.add(new T.Mesh(revolve(shellPts(s => fByO(s) - 0.0015, 1.56, 2.40, 0.004, 10), {}), c.ms(0x74808a, { metal: 0.2, rough: 0.8 })));
+  const O = sample(fNaO, 1.525, 2.754, 32), I = sample(fByO, 1.54, 2.754, 22).reverse();
+  const c1 = sample(s => fByO(s) + 0.012, 1.54, 2.20, 10), c2 = sample(s => fNaO(s) - 0.014, 1.525, 2.20, 12).reverse();
+  const q1 = sample(s => fByO(s) + 0.012, 2.23, 2.60, 8), q2 = sample(s => fNaO(s) - 0.012, 2.23, 2.60, 8).reverse();
+  sl.add(new T.Mesh(nacWarp(merge([revolve(O.concat(I, c1, c2), {}), revolve(q1.concat(q2), { inv: true })])), mS));
+  sl.add(new T.Mesh(revolve(shellPts(s => fByO(s) - 0.0015, 1.96, 2.70, 0.004, 10), {}), c.ms(0x74808a, { metal: 0.2, rough: 0.8 })));
+  /* Verkleidung der unteren Trennwand (6-Uhr-Position): läuft als flache Flosse hinter der Düsenkante aus */
+  (function () {
+    const secs = [], n = 16;
+    for (let i = 0; i <= n; i++) {
+      const u = i / n, x = 2.50 + (3.36 - 2.50) * u;
+      const yTop = -(fByI(x) - 0.03), yLow = x <= 2.754 ? -(fByO(x) + 0.004) : -(0.925 - (0.925 - fByI(3.36) + 0.02) * Math.pow((x - 2.754) / (3.36 - 2.754), 1.25));
+      secs.push({ x, y0: Math.min(yLow, yTop - 0.01), y1: yTop, w: 0.016 + 0.095 * Math.sin(Math.PI * Math.pow(u, 0.6)), z: 0 });
+    }
+    const as = [], e = 2 / 2.4; for (let k = 0; k <= 16; k++) as.push(TAU * k / 16);
+    const pos = [], idx = [];
+    secs.forEach(q => as.forEach(a => { const sa = Math.sin(a), ca = Math.cos(a); pos.push(q.x, (q.y0 + q.y1) / 2 + (q.y1 - q.y0) / 2 * Math.sign(sa) * Math.pow(Math.abs(sa), e), q.w * Math.sign(ca) * Math.pow(Math.abs(ca), e)); }));
+    for (let i = 0; i < secs.length - 1; i++) for (let k = 0; k < 16; k++) { const a = i * 17 + k, b = a + 17; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeVertexNormals();
+    c.add(g, c.ms(0xd9dde2, { metal: 0.25, rough: 0.5 }));
+  })();
   /* Sperrklappen mit Lenkern */
   TR.rH = fByO(TR.sH) - 0.006;
   const A0 = [TR.sH + TR.a, TR.rH]; TR.F[1] = fByI(TR.F[0]); TR.L = Math.hypot(A0[0] - TR.F[0], A0[1] - TR.F[1]);
@@ -802,8 +837,8 @@ c = comp({
   /* Stellzylinder: Gehäuse fest, Kolbenstange fährt mit der Hülse */
   const body = [], rg = new T.CylinderGeometry(0.011, 0.011, 1, 8); rg.rotateZ(-PI / 2); rg.translate(0.5, 0, 0);
   [1, 5, 7, 11].forEach(h => {
-    body.push(cylAt(0.022, 0.36, 1.26, 1.19, h));
-    const rod = new T.Mesh(rg, mRod), gq = new T.Group(); gq.rotation.x = -h * H2R; rod.position.set(1.44, 1.19, 0); gq.add(rod); c.stat.add(gq); TR.rods.push(rod);
+    body.push(cylAt(0.022, 0.36, 1.66, 1.19, h));
+    const rod = new T.Mesh(rg, mRod), gq = new T.Group(); gq.rotation.x = -h * H2R; rod.position.set(1.84, 1.19, 0); gq.add(rod); c.stat.add(gq); TR.rods.push(rod);
   });
   c.add(merge(body), mK);
   /* untere Trennwand (Bifurkation) */
@@ -827,7 +862,7 @@ c = comp({
   text: 'Die Kernverkleidung umhüllt das Kerntriebwerk und bildet die Innenwand des Nebenstromkanals. Sie gehört zu den beiden aufklappbaren Hälften der hinteren Gondel. Der Raum zwischen ihr und den Gehäusen ist die Kernzone, in der Leitungen, Ventile und Zündanlage liegen. Unten führt die Trennwand auf 6-Uhr-Position Leitungen vom Fan-Gehäuse zum Kern.',
   facts: [['Englisch', 'Inner Fixed Structure (IFS)'], ['Luftanteil aussen', 'rund 11 von 12 Teilen'], ['Belüftung', 'Kernzone mit Fan-Luft gespült']]
 });
-c.add(revolve(shellPts(fByI, 1.05, 3.215, -0.012, 44), {}), c.ms(c.color, { metal: 0.3, rough: 0.45 }));
+c.add(revolve(shellPts(fByI, 1.05, 3.435, -0.012, 48), {}), c.ms(c.color, { metal: 0.3, rough: 0.45 }));
 
 setReverser(0);
 /* ====================== FLANSCHVERSCHRAUBUNGEN UND KLEINTEILE ====================== */
@@ -847,7 +882,7 @@ setReverser(0);
   B('trf', 3.194, 0.5818, 72, { size: 0.004, len: 0.026 });
   /* Verschlüsse der Fan-Verkleidung an der Unterseite */
   const fc = byId.fancowl;
-  fc.add(merge([0.06, 0.46, 0.86].map(s => boxAt(0.085, 0.012, 0.05, s, fNaO(s) + 0.001, 6))), fc.ms(0x6f7a84, { metal: 0.6, rough: 0.4 }));
+  fc.add(merge([0.06, 0.50, 0.94, 1.34].map(s => boxAt(0.085, 0.012, 0.05, s, fNaO(s) * (1 - NAC_FB) + 0.001, 6))), fc.ms(0x6f7a84, { metal: 0.6, rough: 0.4 }));
 })();
 /* ====================== ANBAUGERÄTE UND SYSTEME ====================== */
 const H_AGB = 7.8;   // Uhrposition der Hilfsgeräte-Antriebsgruppe ("8 Uhr")
@@ -989,7 +1024,7 @@ c = comp({
   const pSB = [[1.636, 0.245, 2.2], [1.55, 0.36, 2.2], [1.30, 0.44, 2.3], [1.08, 0.52, 2.3], [0.95, 0.50, 2.3], [0.75, 0.49, 2.3], [0.55, 0.482, 2.3], [0.47, 0.474, 2.3]];
   const pNAI = [[1.636, 0.245, 4.4], [1.60, 0.38, 4.6], [1.45, 0.50, 5.2], [1.25, 0.565, 5.7], [1.06, 0.57, 5.95], [0.95, 0.56, 6.0], [0.905, 0.66, 6.0], [0.915, 0.85, 6.0], [0.925, 1.0, 6.0], [0.93, 1.08, 5.95], [0.92, 1.14, 5.7]]
     .concat(arc(0.88, 1.17, 5.4, 4.5, 3), [[0.80, 1.195, 4.15], [0.70, 1.2, 4.0], [0.5, 1.2, 4.0], [0.2, 1.2, 4.0], [0.0, 1.2, 4.0], [-0.125, 1.192, 4.0]]);
-  const pNAIf = [[-0.125, 1.192, 4.0], [-0.25, 1.182, 4.0], [-0.4, 1.165, 4.0], [-0.55, 1.135, 4.0], [-0.66, 1.10, 4.0], [-0.722, 1.07, 4.0]];
+  const pNAIf = [[-0.125, 1.192, 4.0], [-0.25, 1.182, 4.0], [-0.36, 1.165, 4.0], [-0.47, 1.135, 4.0], [-0.555, 1.10, 4.0], [-0.60, 1.07, 4.0]];
   c.add(merge([pipeGeo(pIP, 0.034, { rs: 10 }), pipeGeo(pHP, 0.028, { rs: 10 }), pipeGeo(pTBV, 0.026, { rs: 10 }), pipeGeo(pSB, 0.016), pipeGeo(pNAI, 0.027, { rs: 10 })]), mP);
   c.dep = [{ o: c.add(pipeGeo(pNAIf, 0.027, { rs: 10 }), mP), host: 'inlet' }];          // Stück im Einlauf, nur mit dem Einlauf sichtbar
   c.add(merge([valveOn(pIP, { s: 1.50 }, 0.034, { dir: 'aft' }), valveOn(pHP, { s: 1.735 }, 0.028, { dir: 'aft' }), valveOn(pTBV, { s: 1.98 }, 0.026, { dir: 'tan' }), valveOn(pSB, { s: 1.42 }, 0.016, { dir: 'out' }),

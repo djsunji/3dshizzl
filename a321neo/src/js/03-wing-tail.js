@@ -41,7 +41,9 @@ const W = {
   te: s => s <= SB ? 23.17 : s <= KINK ? 23.17 + (s - SB) * 0.0208 : 23.26 + (s - KINK) * 0.29163,
   ch: s => W.te(s) - W.le(s),
   tc: s => s <= SB ? 0.152 : s <= KINK ? lerp(0.152, 0.118, (s - SB) / (KINK - SB)) : lerp(0.118, 0.108, (s - KINK) / 10.75),
-  yr: s => -1.30 + 0.0893 * s,                               // 5,1° V-Stellung
+  /* V-Stellung am Boden nach den Airbus-Bodenabständen (Aircraft Characteristics A321, 2-3-0): Sharklet-Unterkante rund 4,1 m,
+     Sharklet-Spitze rund 6,7 m über dem Boden; das ergibt 5,7° */
+  yr: s => -1.32 + 0.0994 * s,
   tw: s => s <= SB ? 0.058 : lerp(0.058, -0.012, (s - SB) / (TIP - SB)),   // Einstellwinkel an der Wurzel, Schränkung nach aussen
   cam: 0.018,
   pt: (x, h, s) => [x, W.yr(s) + h, s]
@@ -53,11 +55,12 @@ const CF = s => s <= KINK ? 1.25 : lerp(1.25, 0.80, (s - KINK) / (12.67 - KINK))
 const fFlap = s => 1 - CF(s) / W.ch(s), fTab = s => 1 - 0.3 * CF(s) / W.ch(s), fAil = 0.765;
 const inSlat = s => SLAT_S.some(r => s > r[0] && s < r[1]);
 const inFlap = s => FLAP_S.some(r => s > r[0] && s < r[1]);
-/* Sharklet: Station u = 0..1 entlang der hochgebogenen Spannweite, 2,43 m hoch */
+/* Sharklet: Station u = 0..1 entlang der hochgebogenen Spannweite; 2,43 m hoch über der Flügeloberseite an der Spitze,
+   von der Sehnenebene dort gerechnet 2,55 m (Spitze 6,7 m über dem Boden) */
 const SK = (function () {
   const N = 48, cant = PI / 2 - 0.17, pts = [[0, 0]], ph = [0]; let z = 0, y = 0;
   for (let i = 1; i <= N; i++) { const p = cant * sstep(0, 0.46, (i - 0.5) / N); z += Math.cos(p) / N; y += Math.sin(p) / N; pts.push([z, y]); ph.push(cant * sstep(0, 0.46, i / N)); }
-  const k = 2.43 / y; return { N, ph, pts: pts.map(q => [q[0] * k, q[1] * k]), span: z * k };
+  const k = 2.55 / y; return { N, ph, pts: pts.map(q => [q[0] * k, q[1] * k]), span: z * k };
 })();
 function skAt(u) { const k = clamp(u, 0, 1) * SK.N, i = Math.min(SK.N - 1, Math.floor(k)), f = k - i; return { z: lerp(SK.pts[i][0], SK.pts[i + 1][0], f), y: lerp(SK.pts[i][1], SK.pts[i + 1][1], f), p: lerp(SK.ph[i], SK.ph[i + 1], f) }; }
 const SD = {
@@ -65,9 +68,11 @@ const SD = {
   pt: (x, h, u) => { const q = skAt(u); return [x, W.yr(TIP) + q.y + Math.cos(q.p) * h, TIP + q.z - Math.sin(q.p) * h]; }
 };
 /* Höhenleitwerk (trimmbar) und Seitenleitwerk */
-const HT = { le: s => 38.35 + 0.668 * s, ch: s => 3.9 - 0.4578 * s, tc: () => 0.10, cam: 0, pt: (x, h, s) => [x, 0.98 + 0.105 * s + h, s] };
+/* Höhenleitwerk: Tiefe 3,31 m an der Rumpfseite und 1,24 m an der Spitze (Airbus-Massbild 2-2-0) */
+const HT = { le: s => 38.35 + 0.668 * s, ch: s => 3.856 - 0.4203 * s, tc: () => 0.10, cam: 0, pt: (x, h, s) => [x, 0.98 + 0.105 * s + h, s] };
 const VT = {
-  base: 1.55, H: 6.39, leL: h => 36.57 + 0.822 * h, te: h => 41.904 + 0.2349 * h,
+  /* Seitenleitwerk nach der Seitenansicht des Airbus-Massbilds: Tiefe an der Spitze 1,83 m, Ruder rund ein Drittel der Tiefe */
+  base: 1.55, H: 6.39, leL: h => 36.57 + 0.822 * h, te: h => 42.307 + 0.218 * h,
   le: h => VT.leL(h) - 2.2 * Math.pow(1 - clamp((h + 0.4) / 2.2, 0, 1), 2.2),            // kleine Rückenflosse am Fuss
   ch: h => VT.te(h) - VT.le(h), tc: h => 0.10 * (VT.te(h) - VT.leL(h)) / VT.ch(h), cam: 0, pt: (x, t, h) => [x, VT.base + h, t]
 };
@@ -111,7 +116,7 @@ const wingUV = (s, f, side) => [f, (side > 0 ? 0.5 : 0) + 0.5 * s / 18];
 c = comp({
   id: 'fluegel', name: 'Wing', short: 'Wing', cat: 'Structure', ata: '57', color: 0xc3c8cd, cast: true, recv: true, anchor: [21.2, -0.1, 10.5],
   text: 'The wing is a two-spar aluminium box with 25° sweep and a supercritical aerofoil. The wing box is also the fuel tank. It carries five slats at the front, two flaps and one aileron at the rear and five spoilers on top. The flap track fairings sit under the trailing edge. The A321 is the only family member with double-slotted flaps, because it is much heavier with the same wing.',
-  facts: [['Wingspan', '35.80 m with sharklets'], ['Wing area', '122.4 m²'], ['Sweep', '25° (at 25 % chord)'], ['Dihedral', 'approx. 5°'], ['Aspect ratio', 'approx. 10.5']],
+  facts: [['Wingspan', '35.80 m with sharklets'], ['Wing area', '122.4 m²'], ['Sweep', '25° (at 25 % chord)'], ['Dihedral', 'approx. 5.7° on the ground'], ['Aspect ratio', 'approx. 10.5']],
   parts: ['Wing box', 'Fixed leading edge', 'Trailing edge', 'Flap track fairings']
 });
 /* Verkleidung einer Klappenschiene: vorderer Teil fest am Flügel, hinterer Teil fährt mit der Klappe */
@@ -260,14 +265,14 @@ c = comp({
   text: 'The fin provides directional stability. It was a CFRP part already on the first A320 and is attached to the rear fuselage with six fittings. The VOR antennas sit in its tip, the HF antenna on its leading edge (if installed).',
   facts: [['Height above ground', '11.76 m'], ['Height above fuselage', 'approx. 5.9 m'], ['Material', 'CFRP'], ['Attachment', '6 fittings (3 pairs)']], parts: ['Fin', 'Leading edge', 'Tip with VOR antenna', 'Dorsal fin']
 });
-c.add(merge([[-0.4, 0, 1], [0, 6.15, 0.70], [6.15, VT.H, 1]].map(r => foilGeo(VT, stepsBy(r[0], r[1], 0.3), 0, r[2], { nF: 16, inv: true, uv: vtUV }))), c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 })));
+c.add(merge([[-0.4, 0, 1], [0, 6.15, 0.675], [6.15, VT.H, 1]].map(r => foilGeo(VT, stepsBy(r[0], r[1], 0.3), 0, r[2], { nF: 16, inv: true, uv: vtUV }))), c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 })));
 c = comp({
   id: 'seitenruder', name: 'Rudder', cat: 'Flight controls', ata: '27-20', color: 0x9ccf6a, cast: true, recv: true, anchor: [43.2, 4.4, 0.3],
   text: 'The rudder controls yaw and counters the turning moment after an engine failure. Three actuators (green, blue, yellow) work in parallel. It is controlled mechanically by cables from the pedals; yaw damper and trim act electrically. A limiter reduces the deflection as speed increases, so the tail is not overloaded.',
   facts: [['Deflection', '±25° (at low speed)'], ['Actuators', '3 in parallel (green, blue, yellow)'], ['Control', 'Cables, plus yaw damper and trim'], ['Limiter', 'controlled by the FACs']], parts: ['Rudder surface', 'Actuators', 'Travel limiter', 'Yaw damper']
 });
 (function () {
-  const g = foilGeo(VT, stepsBy(0.02, 6.13, 0.3), 0.69, 1, { sc: 0.96, nF: 9, nose: 0.012, inv: true, uv: vtUV });
-  const p = pivot(c.g, fv(VT, 0.02, 0.70, 0), fv(VT, 6.13, 0.70, 0), 1);
+  const g = foilGeo(VT, stepsBy(0.02, 6.13, 0.3), 0.665, 1, { sc: 0.96, nF: 9, nose: 0.012, inv: true, uv: vtUV });
+  const p = pivot(c.g, fv(VT, 0.02, 0.675, 0), fv(VT, 6.13, 0.675, 0), 1);
   c.add(g, c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 })), p.inner); ANIM.rud.push(p);
 })();

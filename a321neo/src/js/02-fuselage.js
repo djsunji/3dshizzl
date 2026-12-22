@@ -2,14 +2,18 @@
 const ANIM = { slats: [], flaps: [], tabs: [], ail: [], spoil: [], elev: [], rud: [], ths: [], gearM: [], gearN: null, mDoors: [], nDoorsF: [], doors: [], cargo: [], radome: null, rat: null, apuFlap: null, steer: null, wheels: [] };
 /* Lackierungen (Farben, Schriftzug, Formen): siehe 01c-livery.js */
 const FONT_D = '"Barlow Condensed", "Arial Narrow", Arial, sans-serif';
-/* Türen: Mitte x, Breite, Unter- und Oberkante des Türblatts in der Haut, abgelesen am Airbus-Bild des A321neo.
-   1 und 4 sind Einstiegstüren (lichte Öffnung 0,81 × 1,85 m, das Blatt greift ringsum über den Rahmen), 2 und 3 die kleineren Notausgangstüren */
-const DOORS = [{ n: 1, x: 5.33, w: 0.98, y0: FLOOR + 0.05, y1: FLOOR + 2.055 }, { n: 2, x: 14.11, w: 0.74, y0: FLOOR + 0.16, y1: FLOOR + 1.58 }, { n: 3, x: 24.50, w: 0.74, y0: FLOOR + 0.16, y1: FLOOR + 1.58 }, { n: 4, x: 36.13, w: 0.98, y0: FLOOR + 0.05, y1: FLOOR + 2.055 }];
+/* Türen: Mitte x, Breite, Unter- und Oberkante des Türblatts in der Haut. Die Stationen stehen in den Airbus-Unterlagen
+   (Aircraft Characteristics A321, Kapitel 2-7-0, A321neo mit vier Türpaaren): 5,02 m, 13,84 m, 24,79 m und 36,58 m ab der Nase.
+   1 und 4 sind Einstiegstüren (lichte Öffnung 0,81 × 1,85 m, das Blatt greift ringsum über den Rahmen), 2 und 3 die schmaleren
+   Notausgangstüren (lichte Öffnung 0,76 m breit); unter ihnen sitzt aussen das Fach der Notrutsche (SLIDEBOX) */
+const DOORS = [{ n: 1, x: 5.02, w: 0.98, y0: FLOOR + 0.05, y1: FLOOR + 2.055 }, { n: 2, x: 13.84, w: 0.90, y0: FLOOR + 0.05, y1: FLOOR + 1.99 }, { n: 3, x: 24.79, w: 0.90, y0: FLOOR + 0.05, y1: FLOOR + 1.99 }, { n: 4, x: 36.58, w: 0.98, y0: FLOOR + 0.05, y1: FLOOR + 2.055 }];
+const SLIDEBOX = { w: 0.92, y0: FLOOR - 0.51, y1: FLOOR - 0.07 };
 const CARGO = [{ x0: 7.25, x1: 9.07, y0: CFLOOR, y1: CFLOOR + 1.24, nm: 'Forward cargo door' }, { x0: 28.71, x1: 30.53, y0: CFLOOR, y1: CFLOOR + 1.24, nm: 'Aft cargo door' }, { x0: 32.75, x1: 33.65, y0: -1.50, y1: -0.68, nm: 'Bulk cargo door' }];
-/* Kabinenfenster nach dem Airbus-Bild: vier Gruppen im Spantraster von 533 mm, hinter Tür 2 und Tür 3 neu angesetzt,
-   über dem Flügel zwei Fenster mit grösserem Abstand; 48 Fenster je Seite. FRX = Spantstationen, mittig zwischen den Fenstern */
+/* Kabinenfenster, in der Seitenansicht der Airbus-Unterlagen (Aircraft Characteristics A321, Bild 2-2-0, A321neo) ausgemessen:
+   Gruppen im Spantraster von 533 mm, hinter Tür 2 neu angesetzt, über dem Flügel zwei einzelne Fenster mit grösserem Abstand,
+   hinter Tür 3 erst nach vier Spanten ohne Fenster; 45 Fenster je Seite. FRX = Spantstationen, mittig zwischen den Fenstern */
 const WIN = { y0: 0.46, y1: 0.79, w: 0.23 }, WINX = [], FPITCH = 0.5334;
-[[6.58, 13], [14.82, 7], [18.66, 1], [19.38, 1], [19.97, 8], [25.28, 17]].forEach(g => { for (let k = 0; k < g[1]; k++) WINX.push(g[0] + k * FPITCH); });
+[[6.20, 13], [14.72, 7], [18.73, 1], [19.52, 1], [20.17, 8], [27.14, 15]].forEach(g => { for (let k = 0; k < g[1]; k++) WINX.push(g[0] + k * FPITCH); });
 const FRX = (function () {
   const R = [];
   for (let x = WINX[0] - FPITCH / 2; x > 1.5; x -= FPITCH) R.push(x);
@@ -171,6 +175,8 @@ const SKIN = (function () {
       fill(C, rr(d.x - 0.115, d.x + 0.005, yw - 0.16, yw + 0.01, 0.02, side), '#69747f');
       stroke(C, rr(x0 - 0.22, x1 + 0.22, d.y1 + 0.06, d.y1 + 0.075, 0.005, side), '#8f99a3', 2);
       fill(A, rr(x0, x1, d.y0, d.y1, 0.09, side), '#000');
+      /* Fach der Notrutsche unter den Notausgangstüren 2 und 3: Deckel mit Fuge, bündig in der Haut */
+      if (d.n === 2 || d.n === 3) stroke(C, rr(d.x - SLIDEBOX.w / 2, d.x + SLIDEBOX.w / 2, SLIDEBOX.y0, SLIDEBOX.y1, 0.11, side), '#737d89', 3);
     });
     WINX.forEach(xx => {
       fill(C, rr(xx - WIN.w / 2 - 0.022, xx + WIN.w / 2 + 0.022, WIN.y0 - 0.022, WIN.y1 + 0.022, 0.09, side), L.ring);
@@ -200,7 +206,7 @@ const SKIN = (function () {
    (x0..x1, yL..yT); der Schriftzug wird eben in (x, y) gezeichnet und über die Höhe y auf die Haut gelegt, damit er von der Seite unverzerrt
    erscheint. Je Seite eine Textur: rechts steht er gespiegelt in der Textur und ist so von aussen lesbar. Die Kabinenfenster bleiben frei. */
 const TITLE = (function () {
-  const x0 = 5.90, x1 = 13.70, yL = -0.80, yT = 1.86, k = LOW ? 170 : 320;       // Pixel je m
+  const x0 = 5.62, x1 = 13.32, yL = -0.80, yT = 1.86, k = LOW ? 170 : 320;       // Pixel je m
   const mk = () => { const c = document.createElement('canvas'); c.width = Math.ceil((x1 - x0) * k); c.height = Math.ceil((yT - yL) * k); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = MAXANI; return { q: c.getContext('2d'), t }; };
   const S2 = [mk(), mk()];
   const rrect = (q, x, y, w, h, r) => { q.beginPath(); q.moveTo(x + r, y); q.arcTo(x + w, y, x + w, y + h, r); q.arcTo(x + w, y + h, x, y + h, r); q.arcTo(x, y + h, x, y, r); q.arcTo(x, y, x + w, y, r); q.closePath(); q.fill(); };
@@ -438,8 +444,8 @@ c = comp({
 /* ====================== TÜREN ====================== */
 c = comp({
   id: 'tueren', name: 'Doors', cat: 'Structure', ata: '52', color: 0xb8c4cf, clip: true, cast: true, recv: true, label: false, anchor: [5.0, 1.6, 2.0],
-  text: 'Four doors on each side: passenger doors 1 and 4 and the smaller emergency exit doors 2 and 3. All are plug doors that cabin pressure presses into the frame. To open, they lift and swing forward parallel to the fuselage on a support arm. Every door holds an escape slide. Low on the right are the cargo doors, which open outwards and up, and the small door to the bulk cargo hold; the yellow hydraulic system moves them. With the «Cabin Flex» cabin, door 2 is deleted and there are overwing exits instead.',
-  facts: [['Passenger doors 1 and 4', '0.81 × 1.85 m (type C)'], ['Emergency exit doors 2 and 3', '0.76 × 1.52 m'], ['Cargo doors', '1.82 × 1.24 m, right'], ['Bulk door', 'approx. 0.9 × 0.8 m'], ['Escape slides', 'in every door, single lane']],
+  text: 'Four doors on each side: passenger doors 1 and 4 and the smaller emergency exit doors 2 and 3. All are plug doors that cabin pressure presses into the frame. To open, they lift and swing forward parallel to the fuselage on a support arm. Doors 1 and 4 carry their escape slide in the door, doors 2 and 3 in a compartment in the fuselage just below the sill. Low on the right are the cargo doors, which open outwards and up, and the small door to the bulk cargo hold; the yellow hydraulic system moves them. With the «Cabin Flex» cabin, door 2 is deleted and there are overwing exits instead.',
+  facts: [['Passenger doors 1 and 4', '0.81 × 1.85 m (type C)'], ['Emergency exit doors 2 and 3', '0.76 × 1.52 m'], ['Cargo doors', '1.82 × 1.24 m, right'], ['Bulk door', 'approx. 0.9 × 0.8 m'], ['Escape slides', 'in doors 1 and 4, below doors 2 and 3']],
   parts: ['Doors 1 to 4 left', 'Doors 1 to 4 right', 'Forward cargo door', 'Aft cargo door', 'Bulk cargo door', 'Escape slides']
 });
 (function () {
@@ -457,7 +463,9 @@ c = comp({
     const nm = (d.n === 1 || d.n === 4 ? 'Passenger door ' : 'Emergency exit door ') + d.n + (side > 0 ? ' left' : ' right'), L = leaf(x0, x1, d.y0 - 0.006, d.y1 + 0.006, side, 0.11);
     c.add(L.outer, mO, grp, nm); c.add(L.inner, mI, grp, nm, { cast: false });
     const zi = halfW(d.x, d.y0 + 0.35, 0.24) * side;
-    c.add(rbox(d.w * 0.82, 0.5, 0.2, 0.05, d.x, d.y0 + 0.33, zi), mS, grp, 'Escape slide in ' + nm, { cast: false });
+    /* Notrutsche: in den Einstiegstüren im Türblatt, bei den Notausgangstüren 2 und 3 fest im Fach unter der Schwelle */
+    if (d.n === 1 || d.n === 4) c.add(rbox(d.w * 0.82, 0.5, 0.2, 0.05, d.x, d.y0 + 0.33, zi), mS, grp, 'Escape slide in ' + nm, { cast: false });
+    else { const ym = (SLIDEBOX.y0 + SLIDEBOX.y1) / 2; c.add(rbox(SLIDEBOX.w * 0.86, 0.34, 0.2, 0.05, d.x, ym, halfW(d.x, ym, 0.16) * side), mS, null, 'Escape slide below ' + nm, { cast: false }); }
     const h = fv3(x0 + 0.06, tOf(x0, d.y0 + 0.95, side), -0.14);
     c.add(merge([box(0.5, 0.12, 0.05, x0 - 0.16, h.y, h.z), box(0.3, 0.05, 0.03, d.x, d.y0 + 1.0, halfW(d.x, d.y0 + 1.0, 0.13) * side)]), mA, grp, 'support arm and handle, ' + nm, { cast: false });
     ANIM.doors.push({ g: grp, side, w: d.w });

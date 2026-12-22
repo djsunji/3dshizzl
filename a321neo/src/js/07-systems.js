@@ -239,7 +239,7 @@ c = comp({
 });
 (function () {
   const mR = c.m(0xd73a3a, { metal: 0.4, rough: 0.35 }), B = [], L = [];
-  SIDES.forEach(side => { [1.6, 2.1].forEach(s => B.push(sph(0.14, XE + PYD + s, YE + 0.86, ZE * side))); L.push(tube([V(XE + PYD + 2.1, YE + 0.86, ZE * side), V(XE + PYD + 1.6, YE + 0.86, ZE * side), V(XE + 2.55, YE + 0.95, ZE * side), V(XE + 2.2, YE + 1.16, ZE * side), V(XE + 1.3, YE + 1.22, ZE * side), V(XE + 0.9, YE + 1.0, ZE * side + 0.5)], 0.015)); });
+  SIDES.forEach(side => { [2.05, 2.55].forEach(s => B.push(sph(0.14, XE + PYD + s, YE + 0.86, ZE * side))); L.push(tube([V(XE + PYD + 2.55, YE + 0.86, ZE * side), V(XE + PYD + 2.05, YE + 0.86, ZE * side), V(XE + 2.75, YE + 1.12, ZE * side), V(XE + 2.2, YE + 1.24, ZE * side), V(XE + 1.3, YE + 1.22, ZE * side), V(XE + 0.9, YE + 1.0, ZE * side + 0.5)], 0.015)); });
   B.push(sph(0.13, 40.3, 0.2, 0.55), sph(0.17, 22.7, -0.82, -0.9));
   L.push(tube([V(22.7, -0.82, -0.9), V(14.0, -0.68, -0.9), V(9.0, -0.68, -0.9)], 0.015), tube([V(22.7, -0.82, -0.9), V(25.0, -0.68, -0.9), V(31.0, -0.68, -0.9)], 0.015), tube([V(40.3, 0.2, 0.55), V(41.3, 0.55, 0.35)], 0.015));
   [8.5, 11.5, 13.8, 25.0, 28.0, 30.5, 33.0].forEach(x => B.push(box(0.12, 0.05, 0.12, x, FLOOR - 0.28, 0)));

@@ -120,7 +120,7 @@ function shape(o) {
   const sc = (ids, P0, k) => ids.forEach(id => { const g = byId[id] && byId[id].g; if (!g) return; const kk = Math.max(k, 0.02); g.visible = k > 0.02; g.scale.setScalar(kk); g.position.copy(P0).multiplyScalar(1 - kk); });
   if (o.fin != null) sc(['seitenleitwerk', 'seitenruder'], SHP.fin, o.fin);
   if (o.tail != null) sc(['hoehenleitwerk', 'hoehenruder'], SHP.htp, o.tail);
-  if (o.dih != null) [1, -1].forEach(sd => { const g = SHP.side[sd], piv = V(0, -1.30 + SHP.rz * 0.0893, sd * SHP.rz), q = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), sd * o.dih * D2R);
+  if (o.dih != null) [1, -1].forEach(sd => { const g = SHP.side[sd], piv = V(0, W.yr(SHP.rz), sd * SHP.rz), q = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), sd * o.dih * D2R);
     g.quaternion.copy(q); g.position.copy(piv).sub(piv.clone().applyQuaternion(q)); });
 }
 /* Punkt des Modells (Station x ab der Radomspitze, Höhe über der Rumpfmitte, z nach links) im Rahmen von ROOT */
@@ -128,7 +128,7 @@ const P = (x, y, z) => new T.Vector3(OX - x, CY + y, -z);
 const API = {
   ROOT, root, OX, CY, LEN, P, pose, state: A, CONF, comps, byId, ANIM, ENG, fans,
   fanSeen: () => fanAuto && performance.now() - fanSeenT < 400, surfs, gearN, gearM, braces: [], ngDoors: [], FLAPS, G, allMats, M: Mx, st: {}, wm, slatMeshes, probes, shape,
-  W: Wg, H: Hg, WY0: CY - 1.30, WDH: 0.0893, XL: XE - 0.85, YE: CY + YE, ZE,
+  W: Wg, H: Hg, WY0: CY + W.yr(0), WDH: W.yr(1) - W.yr(0), XL: XE - 0.80, YE: CY + YE, ZE,
   /* Masse für die Seiten: Spannweite, Höhe, Triebwerksachse (Station der Fan-Ebene, Höhe über Boden, Abstand von der Mitte), Hauptfahrwerk, Flügel */
   DIM: { len: LEN, span: 35.80, height: 11.76, fus: 4.14, noseY: CY + NTIP, eng: { x: XE, y: CY + YE, z: ZE, r: 1.30 }, mlg: { x: 21.97, z: 3.37 }, nlg: { x: 5.07 }, wing: W, mac: { c: 4.30, xle: 19.53 }, fin: { x: SHP.fin.x, y: CY + SHP.fin.y }, htp: { x: SHP.htp.x, y: CY + SHP.htp.y }, rootZ: SHP.rz }
 };
