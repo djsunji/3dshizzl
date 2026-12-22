@@ -407,6 +407,30 @@ fügt `b737-200/src/js/*.js` zu `b737-200/b737.js` zusammen und kopiert `shell.h
 
 Lehrmodell, kein offizielles Material von Boeing oder Pratt & Whitney und nicht für operative Zwecke. Leitungsführung und Geräteorte sind schematisch, die Flugphysik rechnet mit vereinfachter Aerodynamik. Die Lage der JT8D in Längsrichtung ist nicht eigens nachgemessen.
 
+## Bombardier CRJ900, Systemmodell des Regionaljets
+
+`crj900/` (auf Englisch) ist ein interaktives 3D-Modell des Bombardier CRJ900 mit zwei GE CF34-8C5 am Heck und T-Leitwerk in der ATPLReady-Lackierung (021 Flugzeugkunde und 081 Aerodynamik; Dejan, 22.12.2026). Reiter Parts · Controls · Systems · Flight physics · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/crj900](https://djsunji.github.io/3dshizzl/crj900/)
+
+- Parts und Controls: Bauteile ein- und ausblenden, Röntgen, Struktur, Rumpfschnitte, Cockpit mit sechs Bildschirmen, Kabine mit 88 Sitzen; Flugphasen, Fahrwerk, Türen mit Fluggasttreppe, Vorflügel und Klappen 0 bis 45, Spoiler, Ruder, Höhenflossentrimmung, Schubumkehr, APU und Air-Driven Generator (ADG)
+- Systems: 21 ATA-Kapitel mit Erklärung, Ablauf, Cockpit und Prüfungswissen; Knöpfe zeigen den Vorgang am Modell (drei Hydrauliksysteme, ADG nach Ausfall aller Generatoren, Triebwerksstart mit Zapfluft)
+- Flight physics: 13 Lektionen am fliegenden Flugzeug, neu mit Stick Shaker und Stick Pusher und mit dem Deep Stall des T-Leitwerks
+- Der Weiter-Knopf liegt in allen Reitern fest unten, am Handy über der Reiterleiste
+
+### Bauen und prüfen
+
+```sh
+crj900/src/build.sh
+node crj900/src/pruefen.js
+```
+
+`build.sh` fügt `crj900/src/js/*.js` zu `crj900/crj900.js` zusammen und setzt `shell.html` in den gemeinsamen Rahmen. `pruefen.js` vergleicht Abmessungen mit den Unterlagen und die Flugphysik mit den Aussagen der Lektionen. Die Seite lädt three.js r128.
+
+### Hinweis
+
+Lehrmodell, kein offizielles Material von Bombardier, MHI RJ oder GE Aerospace und nicht für operative Zwecke. Hauptmasse, Türen und Bodenwinkel nach dem Airport Planning Manual CSP C-020, Lage der MAC, Grenzen und Kraftstoff nach dem EASA-Datenblatt. Die Konturen zwischen den bemassten Punkten, das Innere des Triebwerks, die Leitungsführung und die Geräteorte sind angenähert. Die Flugphysik rechnet mit gerundeten Lehrwerten; der Winkel von rund 20° für den Nachlauf am Leitwerk folgt aus der Geometrie des Modells.
+
 ## Boeing 777-9, Lehrmodell des längsten Verkehrsflugzeugs
 
 `b777-9/` ist ein interaktives 3D-Modell der Boeing 777-9 (777X) mit zwei GE9X in der Lackierung «Horizont» von ATPLReady. Die Seite ist noch auf Deutsch und hat noch ihr eigenes Menü, nicht den gemeinsamen Rahmen.
@@ -617,6 +641,40 @@ python3 profil.py
 ### Hinweis
 
 Lernmodell mit typischen, gerundeten Werten für einen Airbus A321neo, nicht aus einem Flughandbuch und nicht für die Flugplanung. Grenzwerte nach den Angaben von Airbus (MTOW 97 000 kg, MLW 79 200 kg, höchstens M0.82), Leermasse und Reisemach (M0.78) nach öffentlichen Angaben; Verbrauch, Steig- und Sinkraten sind plausibel gerechnet. Treibstoffregeln nach Verordnung (EU) Nr. 965/2012 in der Fassung 2021/1296 (CAT.OP.MPA.181), Halbkreisregel nach SERA.5015 und ICAO Annex 2. Das Profil folgt der geraden Linie zwischen den Flughäfen; echte Abflug- und Anflugwege, Luftstrassen und Pisten sind nicht dargestellt. Gelände: AWS Terrain Tiles (Mapzen, aus SRTM, GMTED und ETOPO1), Farben: NASA Blue Marble. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Flugplan, NOTAM und Slots (Flight Plan, NOTAM & Slots)
+
+`flugplan/` (Seitentitel «Flight Plan, NOTAM & Slots», auf Englisch) verfolgt einen Flug von Zürich nach Lissabon von der Flugplanaufgabe bis zur Landung, für 033 Flight Planning (Dejan, 22.12.2026). Reiter Lessons · Form · NOTAM · Slots · Flight · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/flugplan](https://djsunji.github.io/3dshizzl/flugplan/)
+
+- Reiter Form: das ICAO-Formular des Flugs RDY418 (A321neo). Ein Feld antippen zeigt, was es beschreibt, am Flugzeug oder auf der Strecke; darunter die FPL-Meldung. «Find the mistake»: sieben Pläne mit je einem Fehler, mit der Angabe, ob IFPS ihn merkt
+- Reiter NOTAM: zehn NOTAM im Originalformat, die Q-Zeile jeweils als Zylinder in richtiger Lage und Höhe. Für jede das Urteil nach Ort, Zeit und Höhe, für die eingereichte Route und die direkte Linie
+- Reiter Slots: ein überlasteter Sektor als Glaskörper mit dem Verkehr darin. Kapazität, Regulierung und Streichungen einstellen, die Slotliste rechnet CTOT, Fenster (−5/+10 min) und TSAT aus. Vergleich von Warten, südlichem Umweg und tieferer Flugfläche
+- Reiter Flight: der ganze Tag in UTC auf dem Vorfeld und über der Karte, von FPL, ACK, SAM, REA und SRM über Pushback, Rollen und Start im Slotfenster bis zur Landung
+- 21 Lektionen in vier Gruppen, je mit Erklärung, «Try it», «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `flugplan/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Strecke, Flugplan, NOTAM und Slotliste, auch mit `node` prüfbar; `06-hoehen.js` Geländehöhen, erzeugt; `10-basis.js`; `20-szene.js`; `30-karte.js`; `32-notam.js`; `34-sektor.js`; `40-vorfeld.js`; `43-acker.js`; `45-umgebung.js`; `46-ablauf.js` Tagesablauf am Boden; `50-anzeige.js`; `60-lektionen.js`; `70-start.js` Zeit, Kameras, Bedienung).
+
+```sh
+node flugplan/src/build.js
+```
+
+`build.js` fügt alles zu `flugplan/index.html` zusammen und nimmt dazu den Rahmen und die Wolken aus `gemeinsam/` und den A321neo aus `a321neo/`. Das Kartenbild `flugplan/src/karte.webp` (wird eingebettet) und die Höhen rechnet `flugplan/werkzeug/karte.py` aus den Daten von `flugprofil/`. Für automatische Prüfungen gibt es `window.FPLAN`.
+
+### Prüfen
+
+```sh
+node flugplan/src/pruefen.js
+```
+
+prüft Flugweg und Zeiten, die Flugplanmeldung und jedes Rätsel, Q-Zeilen und Urteile, die Slotliste und die Zahlen in den Lektionen ohne Browser.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Flug, Kennzeichen, NOTAM, Sektor und Verkehr sind erfunden, die Wegpunkte und FIR-Grenzen vereinfacht, die Höhen überhöht. Fristen nach SERA.4001 und SERA.4015, Slots nach den Angaben von EUROCONTROL. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
 
 ## Satellitennavigation, GNSS, DOP und RAIM
 
@@ -1615,6 +1673,33 @@ node muedigkeit/src/build.js
 
 Lernmodell, nicht für den Flugbetrieb und keine medizinische Beratung. Kurven der Körpertemperatur, Schlafphasen und Wachheit sind vereinfachte Lehrbuch-Verläufe; Zeiten im Winter (ohne Sommerzeit). Zahlen wie im Kurs 040 (Schlafguthaben, Anpassung pro Tag, Promilleabbau) und WOCL nach ORO.FTL.105 (VO (EU) Nr. 965/2012). Die Lektionen ersetzen den Unterricht einer Flugschule und den Rat eines Fliegerarztes nicht.
 
+## Der Körper im Flug: Herz, Blut, Gehör und G-Kräfte (The Body in Flight)
+
+`koerper/` (Seitentitel «The Body in Flight: Heart, Blood, Hearing & G-Forces», auf Englisch) zeigt Kreislauf, Herzgesundheit, Blut, Gehör und Beschleunigungen für das Fach 040 Human Performance (Dejan, 22.12.2026). Das Modell ergänzt `druckkabine/` (Höhenhypoxie, Hyperventilation), `orientierung/` (Gleichgewicht, Sehen) und `muedigkeit/` und wiederholt deren Inhalt nicht. Reiter Lessons · Heart · Blood · Hearing · G-force.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/koerper](https://djsunji.github.io/3dshizzl/koerper/)
+
+- Reiter Heart: gläserner Pilot mit allen grossen Gefässen, daneben das schlagende Herz aufgeschnitten, mit Klappen und fliessendem Blut. Puls, Schlagvolumen und Gefässwiderstand regeln, Blutdruck und EKG laufen mit. Herzkranzgefässe mit einstellbarer Verengung bis zu Angina und Infarkt, dazu der BMI
+- Reiter Blood: aufgeschnittenes Gefäss mit roten und weissen Blutkörperchen und Blutplättchen. Weisse Punkte sind Sauerstoff, schwarze sind Kohlenmonoxid. Höhe, CO und Hämoglobin regeln; undichter Auspuff an der Kabinenheizung, Rauchen, Blutspende und die vier Arten der Hypoxie
+- Reiter Hearing: Ohr im Schnitt vom Gehörgang bis zur Schnecke, Tonhöhe als Ort auf der Basilarmembran, Ton auf Wunsch hörbar. Lärmdosis (3 dB mehr halbiert die Zeit), Hörverlust im Audiogramm mit den Grenzen nach MED.B.080, Druckausgleich im Steigen und Sinken mit Valsalva
+- Reiter G-force: Cessna 172 in der Kurve mit 60° Querlage (2 G) und Zentrifuge mit langsamem und schnellem Anstieg, negativen G und eigenem Verlauf. Blutsäule im Körper, Greyout, Tunnelblick, Blackout und G-LOC auch aus der Sicht des Piloten; Pressatmung, Anti-G-Hose, zurückgelehnter Sitz und schlechte Tagesform
+- 28 Lektionen in fünf Gruppen, je mit Watch, Try it, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `koerper/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bühne; `25-formen.js` weiche Körper aus Abstandsfunktionen; `30-herz.js`; `35-koerper.js` Pilot und Gefässe; `40-blut.js`; `45-ohr.js`; `50-gkraft.js` Zentrifuge, Gelände, Cessna; `60-lektionen.js`; `70-start.js` Kameras, Beschriftungen, Grafiken, Bedienung).
+
+```sh
+node koerper/src/build.js
+node koerper/src/pruefen.js
+```
+
+`build.js` fügt alles zu `koerper/index.html` zusammen, die Cessna kommt aus `instrumente/src/c172-auszug.js`, der Rahmen aus `gemeinsam/`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb und keine medizinische Beratung. Grenzen für Blutdruck und Gehör nach MED.B.010 und MED.B.080, Lärm am Arbeitsplatz nach Richtlinie 2003/10/EG. G-Grenzen, CO-Verlauf, Sauerstoffsättigung, Druck im Mittelohr und der Durchfluss der Herzkranzgefässe sind vereinfachte Lehrwerte und je nach Person verschieden. Die Lektionen ersetzen den Unterricht einer Flugschule und den Rat eines Fliegerarztes nicht.
+
 ## Circling: Platzrunde, Circling und Sichtanflug (Circling & Visual Approach)
 
 `circling/` (Seitentitel «Circling & Visual Approach», auf Englisch) zeigt Platzrunde, Circling und Sichtanflug im Gelände für das Fach 010 Air Law (Dejan, vierte Vorschlagsrunde, 21.12.2026). Ein A321neo fliegt am erfundenen Flugplatz Waldau (1,400 ft, Piste 09/27, 2,600 m, Berge im Süden und Westen) das ILS 27 und landet nach dem Circling auf der 09; eine Cessna 172 fliegt die Platzrunde. Das Modell ergänzt `verfahren/` (Holding, SID, STAR, ILS) und wiederholt dessen Inhalt nicht. Reiter Lessons · Fly · Practice.
@@ -1940,3 +2025,165 @@ prüft Flugbahnen, Verfahrensgrenzen, Pegel und die Zahlen in den Lektionen ohne
 ### Hinweis
 
 Lernmodell, nicht für den Flugbetrieb und kein Lärmgutachten. Die Pegel kommen aus einem vereinfachten Modell (Triebwerk und Zelle, Ausbreitung, seitliche Dämpfung); die Unterschiede zwischen den Verfahren sind lehrbuchmässig, die absoluten Werte Richtwerte. Verfahren nach ICAO Doc 8168 (PANS-OPS), Zulassungsmesspunkte nach Annex 16. Dörfer, Routen und Flugzeugdaten sind Beispiele. In der Übersicht und von der Seite sind die Höhen überhöht. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Fly-by-Wire: Normal, Alternate und Direct Law (Control Laws & Protections)
+
+`fly-by-wire/` (Seitentitel «Fly-by-Wire: Control Laws & Protections», auf Englisch) zeigt für 021 Airframe and Systems, 022 Instrumentation und 081 Principles of Flight, was die Flight Control Computer aus dem Ausschlag am Sidestick machen (Dejan, 21.12.2026). Reiter Lessons · Fly · Compare · Failures.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/fly-by-wire](https://djsunji.github.io/3dshizzl/fly-by-wire/)
+
+- Sidestick unten links: mit Maus, Finger oder Pfeiltasten ziehen (ziehen = Nase hoch). Die A321neo fliegt sofort danach, gerechnet in sechs Freiheitsgraden. Im Direct Law kommt das Trimmrad dazu, im Mechanical backup auch die Pedale
+- PFD und ECAM oben rechts: grüne «=» oder bernsteinfarbene «×» an den Grenzen, Fahrtband mit VLS, α prot, α max oder VSW, A.FLOOR, USE MAN PITCH TRIM, MAN PITCH TRIM ONLY
+- Reiter Fly: Gesetz, Ausgangslage (250 kt, Sturzflug Richtung VMO, langsam, Landung mit Flare mode), Demonstrationen, Schub, Klappen, Fahrwerk, Alpha floor und Verlauf der letzten 20 Sekunden
+- Reiter Compare: drei A321neo bekommen denselben Knüppelausschlag, je eine im Normal, Alternate und Direct Law
+- Reiter Failures: ELAC, SEC, FAC, ADR, IR, Hydraulik und Notstrom ausfallen lassen; das Modell bestimmt das Gesetz, ausgefallene Ruder werden rot
+- 21 Lektionen in vier Gruppen (What fly-by-wire does, Protections in normal law, When protections are lost, Failures and design), je mit Erklärung, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `fly-by-wire/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Flugrechnung, Regelgesetze, Ausfälle, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` Bild, Himmel, Beschriftungen; `25-welt.js` Felder, Volumenwolken, Piste; `30-flugzeug.js` A321neo, Ruder, Pfeile, Spur; `35-knueppel.js` Sidestick, Trimmrad, Pedale; `40-anzeigen.js` PFD, ECAM, Verlauf; `50-ablauf.js` Demonstrationen; `60-lektionen.js`; `70-start.js` Kameras, Menü, Bedienung).
+
+```sh
+node fly-by-wire/src/build.js
+node fly-by-wire/src/pruefen.js
+```
+
+`build.js` fügt alles zu `fly-by-wire/index.html` zusammen und holt die A321neo aus `a321neo/`, den Rahmen und die Volumenwolken aus `gemeinsam/`. `pruefen.js` fliegt die Gesetze und Grenzen ohne Browser nach. `window.FBW` steht für Tests immer zur Verfügung.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Grenzwerte und Zuordnung der Ausfälle nach veröffentlichten Unterlagen zur A320-Familie, vereinfacht; Beiwerte, Anstellwinkel und Reglerwerte sind Lehrwerte, keine Herstellerdaten. Je nach Baustand des Flugzeugs weichen einzelne Werte ab (zum Beispiel Flare mode ab 100 ft). Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Schweizer 300C: Kolbenhubschrauber
+
+`schweizer-300c/` (auf Englisch) zeigt den Schweizer 300C (Hughes 269C) von aussen bis zum Kolben: Zelle, Rotorkopf, Taumelscheibe, Riementrieb mit Kupplung, Freilauf, Getriebe, Motor und Cockpit (021 Flugzeugkunde und 082 Aerodynamik Hubschrauber; Dejan, 22.12.2026). Reiter Lessons · Parts · Run · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/schweizer-300c](https://djsunji.github.io/3dshizzl/schweizer-300c/)
+
+- Rund 100 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; der Motor lässt sich aufschneiden und auseinanderziehen
+- Motor anlassen, Rotor einkuppeln, Magnete prüfen, Nadeln trennen, abstellen. Doppeldrehzahlmesser und Instrumentenbrett laufen mit
+- Schweben in 1 oder 10 m mit Bodeneffekt, Drehmoment und Pedale, Ausfall des Heckrotors, Autorotation auf die Piste, Bodenresonanz
+- Rotorscheibe in Farbe: Anströmung am vorlaufenden und rücklaufenden Blatt je nach Fahrt
+- 17 Lektionen in fünf Gruppen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `schweizer-300c/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `05-grundlagen.js`; `07-flugplatz.js`; `10-zelle.js`; `15-rotor.js`; `20-motor.js` und `25-motor-innen.js` aus der Cessna 172; `27-antrieb.js`; `30-systeme.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `60-bedienung.js`; `70-start.js`).
+
+```sh
+node schweizer-300c/src/build.js
+node schweizer-300c/src/pruefen.js
+```
+
+`build.js` fügt alles zu `schweizer-300c/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Drehzahlen und Grenzen nach dem [Flughandbuch S300C/269C](https://manualmachine.com/schweizer/s300c269c/20332856-user-manual). Konturen, Rohre, Leitungen und kleine Teile sind nach Fotos angenähert. Angenommen sind die Aufteilung der Untersetzung auf Riemen und Kegelräder und das Innere der Getriebe; das Höhen-Fahrt-Diagramm zeigt nur die typische Form. Leistung, Kräfte und Autorotation sind vereinfacht. Es gilt das Flughandbuch des einzelnen Hubschraubers.
+
+## Agusta A109S Grand: schneller Turbinenhubschrauber
+
+`a109/` (auf Englisch) zeigt den Agusta A109S Grand (AgustaWestland, heute Leonardo) von aussen bis zur Turbine: Zelle, Einziehfahrwerk, Rotorkopf, Taumelscheibe, Getriebe, Freiläufe, Heckrotor, zwei PW207C, Kraftstoff, Hydraulik, Elektrik und Cockpit (021 Flugzeugkunde und 082 Aerodynamik Hubschrauber; Dejan, 22.12.2026). Reiter Lessons · Parts · Run · View · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/a109](https://djsunji.github.io/3dshizzl/a109/)
+
+- Rund 80 Bauteile zum Antippen, Ausblenden und Durchsichtigmachen; das linke Triebwerk lässt sich aufschneiden (Radialverdichter, Umkehrbrennkammer, freie Nutzturbine, Untersetzungsgetriebe)
+- Triebwerke mit FADEC anlassen, schweben, ein Triebwerk ausfallen lassen, Autorotation, Triebwerksbrand löschen
+- Fahrwerk im Flug ein- und ausfahren; die Leistung ändert sich mit dem Widerstand
+- Förderpumpen und Querventil: eine Pumpe versorgt beide Triebwerke
+- 22 Lektionen in sechs Gruppen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `a109/src/`: `page.html` und `js/` (`00-rechnen.js` Rechenkern, auch mit `node` prüfbar; `05-grundlagen.js`; `07-flugplatz.js`; `10-zelle.js`; `12-fahrwerk.js`; `20-antrieb.js`; `25-triebwerk.js`; `30-systeme.js`; `40-texte.js`; `45-lektionen.js`; `50-lauf.js`; `55-pfeile.js`; `60-bedienung.js`; `70-start.js`). Der Aufbau folgt dem H145.
+
+```sh
+node a109/src/build.js
+node a109/src/pruefen.js
+```
+
+`build.js` fügt alles zu `a109/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Hauptmasse, Massen und Grenzen nach den Musterzulassungen der EASA: R.005 (A109S) und IM.E.017 (PW207C). Einzelne Werte stammen von den Schwestermustern und sind bezeichnet: 384 RPM vom A109E, 140 KIAS für das Fahrwerk vom AW109SP. Die Kontur ist aus einem Seitenfoto zurückgerechnet und mit dem Dreiseitenriss verglichen. Angenähert sind das Innere von Getriebe und Triebwerk, der Einziehweg des Fahrwerks, die Aufteilung der Tanks, die Anordnung im Cockpit, Leitungen, Leistungskurve, Temperaturen und Autorotation. Es gilt das Flughandbuch des einzelnen Hubschraubers.
+
+## Mountain Flying (Gebirgsflug)
+
+Eine Cessna 172S fliegt über den Gotthardpass, auf echtem Gelände mit echten Luftbildern und ohne Überhöhung. Gezeigt wird, was am Berg anders ist: dünne Luft, Talwind, Abwind im Lee, die richtige Höhe am Taleingang und die Umkehrkurve im engen Tal (050, 032). Foehn, Wellen und Rotoren stehen im Modell `foehn/`.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/gebirgsflug](https://djsunji.github.io/3dshizzl/gebirgsflug/)
+
+- Vier Flüge: über den Pass, ins falsche Tal (Unteralp), Start in Ambrì mit Steigen im Tal, Talwind in der Leventina
+- Höhe, Temperatur, Wind, Talseite, Winkel zum Pass, Fahrt und Querlage einstellen; der Flug wird jedes Mal neu gerechnet
+- Aufwind grün, Abwind rot; Gelände auf Flughöhe rot eingefärbt; Höhenprofil zum Pass; Halbkreis der Umkehrkurve
+- 19 Lektionen, je mit Erklärung, Knöpfen, «Exam tip» und Frage; dazu ein Übungsquiz
+
+### Bauen
+
+```sh
+node gebirgsflug/src/build.js
+node gebirgsflug/src/pruefen.js
+```
+
+`build.js` fügt `gebirgsflug/src/` zu `gebirgsflug/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/` und die Cessna 172 aus `instrumente/src/`. `gebirgsflug/werkzeug/gelaende.py` holt Höhenmodell und Luftbilder neu und schreibt `gotthard-data.js` und `gotthard-*.webp`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb und nicht für die Navigation. Luftbilder: SWISSIMAGE © swisstopo. Höhen: Terrain Tiles (AWS Open Data). Höhe am Taleingang, 45° und Talseite nach dem [BAZL](https://www.bazl.admin.ch/en/fliegen-im-gebirge-en) und [SKYbrary](https://skybrary.aero/index.php/articles/flight-mountainous-terrain), Leistung der C172S nach den Eckwerten der [AOPA](https://www.aopa.org/go-fly/aircraft-and-ownership/aircraft-fact-sheets/cessna-172), dazwischen linear angenommen. Lehrwerte ohne Quelle sind die Stärke von Talwind und Lee-Abwind, die Beschleunigung im Pass und 10 % mehr Startstrecke je 1'000 ft Dichtehöhe. Es gilt das Flughandbuch.
+
+## Helicopter Performance: Category A mit H145
+
+`helikopter-leistung/` (auf Englisch) zeigt, was bei einem Triebwerksausfall im Start und in der Landung passiert: Eine H145 startet auf einem Flugplatz, einem Waldlandeplatz und dem Dach eines Spitals, eine H125 zeigt die Leistungsklasse 3 (034 Flugleistung Hubschrauber; Dejan, 22.12.2026). Reiter Lessons · Fly · Practice.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/helikopter-leistung](https://djsunji.github.io/3dshizzl/helikopter-leistung/)
+
+- Entscheidungspunkt als violetter Ring: vor dem TDP zurück auf die Fläche (rot), ab dem TDP weiter (orange), bei der Landung dasselbe mit dem LDP
+- Triebwerk jederzeit ausfallen lassen, Masse, Druckhöhe, Temperatur und Gegenwind einstellen; RTODR, TODR, VTOSS, Steigsegmente und Abstand zu Hindernissen rechnen mit
+- Einmotoren-Stufen 30 Sekunden, 2 Minuten und dauernd, mit Marken am Triebwerksbalken und im Cockpit
+- Leistungsklasse 2 mit DPATO und Expositionszeit, Klasse 3 mit Höhen-Fahrt-Diagramm und Autorotation
+- Diagramme: Höhe über Strecke, Leistungskurve, Schwebemassen, Massengrenze WAT
+- 20 Lektionen in fünf Gruppen; Übung «Decide» (abbrechen oder weiterfliegen), Regeln und Rechnen mit Zufallswerten
+
+### Bauen
+
+Die Quellen liegen in `helikopter-leistung/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `25-gelaende.js` bis `27-baeume.js` Schauplätze; `30-heli.js`; `32-wege.js` Flugwege und Punkte; `50-diagramme.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras und Bedienung).
+
+```sh
+node helikopter-leistung/src/build.js
+node helikopter-leistung/src/pruefen.js
+```
+
+`build.js` fügt alles zu `helikopter-leistung/index.html` zusammen. Rahmen und Wolken kommen aus `gemeinsam/`, die beiden Hubschrauber schneidet `gemeinsam/heli-auszug.js` aus den Quellen von `h145/` und `h125/`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Regeln nach EU 965/2012 (CAT.POL.H) und CS-29. TDP, LDP, VTOSS, Massengrenzen, Strecken und Leistungen sind gerechnete Lehrwerte und keine Angaben aus dem Flughandbuch der H145 oder H125. Die Schauplätze sind erfunden. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.
+
+## Vogelschlag und Wildtiere
+
+`vogelschlag/` (Seitentitel «Bird Strike & Wildlife», auf Englisch) zeigt Vögel am Flughafen, ihre Abwehr und den Vogelschlag an Zelle und Triebwerk aus 070 Operational Procedures (Dejan, 22.12.2026). Reiter Lessons · Airport · Flight · Impact · Info.
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/vogelschlag](https://djsunji.github.io/3dshizzl/vogelschlag/)
+
+- Vier Vogelarten mit Federn und Flügelschlag: Star, Silbermöwe, Mäusebussard, Kanadagans
+- Flughafen mit Deponie, Teich und See: Gras, Teich und Deponie ändern und sehen, welche Vögel bleiben; Kreis von 13 km; Dämmerung
+- Vogelabwehr mit Pyrotechnik, Angstrufen und Laser. Wer immer dasselbe Mittel nimmt, sieht die Gewöhnung
+- Flüge der A321neo: Vogelschlag bei 80 kt, 125 kt und gleich nach V1, Gänse in 2800 ft in beiden Triebwerken, Ausweichen, Stare im kurzen Endteil; jeweils mit beiden Entscheidungen
+- Einschlag in Zeitlupe an Scheibe, Radom, Flügel und Leitwerk mit Energie gegen die Prüfung nach CS-25; Vögel im aufgeschnittenen LEAP-1A durch Nebenstrom oder Kern
+- 20 Lektionen in vier Gruppen, je mit Erklärung, Knöpfen, «Exam tip» und Frage
+
+### Bauen
+
+Die Quellen liegen in `vogelschlag/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `15-landschaft.js` Höhen, Wasser und Wald; `20-szene.js` Gelände, Himmel, Piste, Bäume; `25-wolken.js`; `35-flughafen.js`; `28-voegel.js` Vögel; `38-gelaende.js` Deponie, Teich, Fahrzeug; `40-flughafen.js` Schwärme und Abwehr; `42-flug.js`; `45-einschlag.js`; `50-anzeige.js`; `60-lektionen.js`; `70-start.js`).
+
+```sh
+node vogelschlag/src/build.js
+node vogelschlag/src/pruefen.js
+```
+
+`build.js` fügt alles zu `vogelschlag/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/` sowie die A321neo und das LEAP-1A aus `a321neo/`. Die Luftbilder `nah.webp`, `mitte.webp` und `fern.webp` liegen daneben und kommen wie `15-landschaft.js` aus `vogelschlag/src/werkzeug/landschaft.py`. Für automatische Prüfungen gibt es `window.BIRD`.
+
+### Hinweis
+
+Lernmodell, nicht für den Flugbetrieb. Statistik nach dem FAA-Bericht 1990 bis 2025, Regeln nach CS-25, CS-E, Air OPS und ICAO Doc 9137 Teil 3, Verhalten nach Airbus und Transport Canada. Schäden, Triebwerkswerte, Flugleistungen und die Wirkung der Abwehrmittel sind Lehrwerte. Die Landschaft ist das echte Seeland zwischen Murten-, Neuenburger- und Bielersee mit den Alpen im Süden: Luftbild SWISSIMAGE © swisstopo, Höhen AWS Terrain Tiles. Flughafen, Teich und Deponie sind erfunden.
