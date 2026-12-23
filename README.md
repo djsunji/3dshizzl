@@ -30,10 +30,10 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-247 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+248 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
-<summary><b>010 Air Law</b> (22)</summary>
+<summary><b>010 Air Law</b> (23)</summary>
 
 **Rules & airspace**
 
@@ -57,6 +57,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Instrument Procedures: Holding, SID, STAR & Approach](verfahren/)
 - [Circling & Visual Approach](circling/)
+- [Arrival Sequencing](arrival-sequencing/)
 - [Parallel Runways](parallelpisten/)
 
 **Law, licences & airworthiness**
