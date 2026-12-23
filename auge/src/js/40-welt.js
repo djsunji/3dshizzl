@@ -1,0 +1,64 @@
+// Die Welt draussen in cd/m²: echtes Gelände der Orbe-Ebene mit dem Neuenburgersee (Höhen und Luftbild aus notlandung/), Himmel, Lichter
+// der Orte in der Nacht, Gegenverkehr. 1 Einheit = 1 km, x Ost, z Süd. Das Bild geht in einen Speicher mit grossem Helligkeitsumfang.
+const PIL = new T.Scene(), wcam = new T.PerspectiveCamera(58, 1, 0.004, 120);
+const FTK = 0.0003048, OWNP = { x: -3.4, z: 5.4, y: 4500 * FTK, hdg: 33 };
+const GEO = (() => { const un = o => { const s = atob(o.b), n = o.n, H = new Float32Array(n * n), I = new Int32Array(n * n); let k = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const p = i && j ? I[j * n + i - 1] + I[(j - 1) * n + i] - I[(j - 1) * n + i - 1] : i ? I[j * n + i - 1] : j ? I[(j - 1) * n + i] : 0; let d = s.charCodeAt(k++); if (d === 127) { d = (s.charCodeAt(k) << 8 | s.charCodeAt(k + 1)) - 32768; k += 2; } else if (d > 127) d -= 256; I[j * n + i] = p + d; } for (let i = 0; i < n * n; i++) H[i] = I[i] / 10000; return { H, n, x0: o.x0, z0: o.z0, d: o.d }; }; return { HI: un(window.ORBE.in), HO: un(window.ORBE.out) }; })();
+const bil = (G, x, z) => { const u = clamp((x - G.x0) / G.d, 0, G.n - 1.001), v = clamp((z - G.z0) / G.d, 0, G.n - 1.001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * G.n + i; return (G.H[k] * (1 - a) + G.H[k + 1] * a) * (1 - b) + (G.H[k + G.n] * (1 - a) + G.H[k + G.n + 1] * a) * b; };
+const hAt = (x, z) => Math.abs(x) < 8.95 && Math.abs(z) < 8.95 ? bil(GEO.HI, x, z) : bil(GEO.HO, x, z);
+// Orte: Lage aus LV95 (km), Grösse in km, Zahl der Lichter
+const TOWNS = [['Yverdon', 2.5, -4.8, 1.25, 620], ['Orbe', -5.8, 1.0, 0.6, 170], ['Chavornay', -2.7, 3.5, 0.45, 90], ['Grandson', 3.1, -8.1, 0.45, 110], ['Yvonand', 9.1, -6.8, 0.4, 80], ['Estavayer', 18.6, -12.5, 0.7, 180], ['Neuchâtel', 25.2, -28.2, 2.3, 700], ['Vallorbe', -18, 2.4, 0.6, 90], ['Sainte-Croix', -7.6, -9.2, 0.6, 110], ['Echallens', 2.1, 10.5, 0.6, 120], ['Payerne', 25.6, -9.4, 0.9, 200], ['Ependes', 0.4, -0.7, 0.2, 26], ['Mathod', -3.4, -3.2, 0.2, 26], ['Champvent', -1.2, -6.3, 0.2, 22], ['Concise', 7.6, -11.4, 0.3, 40], ['Saint-Aubin', 12.6, -16.8, 0.4, 70]];
+const SUND = V(0.55, 0.62, 0.56).normalize(), SUNL = V(0.62, 0.2, -0.76).normalize();
+const WU = { tW: { value: null }, tL: { value: null }, tM: { value: null }, uOn: { value: new T.Vector2(0, 0) }, uSun: { value: SUND }, uE: { value: 16000 }, uAmb: { value: 9000 }, uNight: { value: 0 }, uFogC: { value: new T.Color(5200, 6400, 8000) }, uFogD: { value: 0.03 }, uGlow: { value: 0 }, uTn: { value: TOWNS.map(t => V(t[1], t[2], t[3])) }, uTw: { value: TOWNS.map(t => Math.sqrt(t[4] / 600)) }, uZen: { value: new T.Color(1700, 3100, 6900) }, uEmpty: { value: 0 }, uSunL: { value: 0 }, uDirL: { value: SUNL } };
+const ldr = new T.TextureLoader(), ORB = '../notlandung/';
+const texL = (f, k) => { const t = ldr.load(ORB + f, () => { if (k) WU.uOn.value[k] = 1; dirty = true; }); t.anisotropy = 8; return t; };
+WU.tW.value = texL('orbe-weit.webp', 'x'); WU.tL.value = texL('orbe-luftbild.webp', 'y'); WU.tM.value = texL('orbe-maske.png');
+const FOGF = 'vec3 fogC(vec3 c, float d){ return mix(c, uFogC, clamp(1.0 - exp(-pow(d * uFogD, 1.3)), 0.0, 1.0)); }';
+const TERM = new T.ShaderMaterial({ uniforms: WU, vertexShader: 'varying vec3 vP, vN; void main(){ vP = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tW, tL, tM; uniform vec2 uOn; uniform vec3 uSun, uFogC, uZen; uniform float uE, uAmb, uNight, uFogD, uGlow, uEmpty; uniform vec3 uTn[${TOWNS.length}]; uniform float uTw[${TOWNS.length}]; varying vec3 vP, vN; ${FOGF}
+float box(vec2 u, float e){ vec2 a = smoothstep(vec2(0.0), vec2(e), u) * smoothstep(vec2(0.0), vec2(e), 1.0 - u); return a.x * a.y; }
+void main(){ float d = distance(cameraPosition, vP); vec3 n = normalize(vN), c = vec3(0.4, 0.46, 0.33); vec2 u = (vP.xz + 40.0) / 80.0; vec3 w = texture2D(tW, vec2(u.x, 1.0 - u.y)).rgb; c = mix(c, w, uOn.x);
+  float lake = (1.0 - smoothstep(0.4300, 0.4312, vP.y + 0.0009 * dot(vP.xz, vP.xz) / 144.0)) * step(w.r * 0.98, w.b);
+  u = (vP.xz + 9.0) / 18.0; if (u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0) { float b = box(u, 0.05); c = mix(c, texture2D(tL, vec2(u.x, 1.0 - u.y)).rgb, uOn.y * b); lake = mix(lake, texture2D(tM, vec2(u.x, 1.0 - u.y)).g, b); }
+  float l = dot(c, vec3(0.3, 0.55, 0.15)); c = mix(vec3(l), c, 1.12); vec3 a = pow(max(c, 0.0), vec3(2.0)) * 1.15; float s = max(dot(n, uSun), 0.0);
+  vec3 L = a * (uE * s * vec3(1.0, 0.96, 0.88) + uAmb * vec3(0.86, 0.95, 1.1));
+  if (lake > 0.01) { vec3 E = normalize(cameraPosition - vP); float f = 0.03 + 0.97 * pow(1.0 - max(E.y, 0.0), 5.0); L = mix(L, L * 0.7 + mix(uFogC, uZen, 0.45) * f * 1.1, lake); }
+  if (uGlow > 0.0) { float g = 0.0; for (int i = 0; i < ${TOWNS.length}; i++) { vec2 q = (vP.xz - uTn[i].xy) / uTn[i].z; g += uTw[i] * exp(-dot(q, q) * 1.6); } L += a * g * uGlow * vec3(1.0, 0.78, 0.5) * (1.0 - lake); }
+  gl_FragColor = vec4(mix(fogC(L, d), uFogC, uEmpty), 1.0); }` });
+(function gelaende() {
+  const make = (G, st, skip, dy) => { const n = Math.floor((G.n - 1) / st) + 1, pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), I = [], h = (i, j) => { i = clamp(i * st, 0, G.n - 1); j = clamp(j * st, 0, G.n - 1); return G.H[j * G.n + i]; }, D = G.d * st; for (let j = 0, v = 0; j < n; j++) for (let i = 0; i < n; i++, v += 3) { const x = G.x0 + i * D, z = G.z0 + j * D; pos[v] = x; pos[v + 1] = h(i, j) - (dy ? dy(x, z) : 0); pos[v + 2] = z; const a = h(i - 1, j) - h(i + 1, j), b = h(i, j - 1) - h(i, j + 1), L = Math.hypot(a, 2 * D, b); nor[v] = a / L; nor[v + 1] = 2 * D / L; nor[v + 2] = b / L; }
+    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { if (skip && skip(G.x0 + i * D, G.z0 + j * D, D)) continue; const a = j * n + i; I.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setIndex(I); const m = new T.Mesh(g, TERM); m.frustumCulled = false; PIL.add(m); };
+  const HI = GEO.HI, HO = GEO.HO; for (let j = 0; j < HI.n; j++) for (let i = 0; i < HI.n; i++) { const e = Math.min(i, j, HI.n - 1 - i, HI.n - 1 - j), x = HI.x0 + i * HI.d, z = HI.z0 + j * HI.d; if (e < 14) HI.H[j * HI.n + i] += (bil(HO, x, z) - HI.H[j * HI.n + i]) * (1 - e / 14); }
+  make(HI, COARSE ? 3 : 2); make(HO, 1, (x, z, d) => x >= -8.99 && x + d <= 8.99 && z >= -8.99 && z + d <= 8.99, (x, z) => 0.0009 * (Math.hypot(x, z) / 12) ** 2 + (Math.max(Math.abs(x), Math.abs(z)) < 9 ? 0.02 : 0));
+})();
+/* ---------- Himmel ---------- */
+const SKYM = new T.ShaderMaterial({ uniforms: WU, side: T.BackSide, depthWrite: false, depthTest: false, vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position * 10.0, 1.0); gl_Position = p.xyww; }',
+  fragmentShader: `uniform vec3 uFogC, uZen, uDirL; uniform float uNight, uEmpty, uSunL; varying vec3 vD;
+float h3(vec3 p){ p = fract(p * 0.3183099 + vec3(0.11, 0.23, 0.37)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+void main(){ vec3 d = normalize(vD); float h = max(d.y, 0.0); vec3 c = mix(uFogC, uZen, pow(h, 0.55));
+  if (uNight > 0.5 && d.y > 0.03) { vec3 g = d * 150.0, f = floor(g); float r = h3(f); if (r > 0.9945) { float q = length(fract(g) - 0.5); c += vec3(0.9, 0.95, 1.0) * smoothstep(0.36, 0.05, q) * (0.05 + 0.9 * pow(h3(f + 7.0), 7.0)) * smoothstep(0.03, 0.2, d.y); } }
+  c = mix(c, uFogC, uEmpty); if (uSunL > 0.0) { float s = max(dot(d, uDirL), 0.0); c += vec3(1.0, 0.94, 0.82) * uSunL * (60000.0 * smoothstep(0.99986, 0.99994, s) + 9000.0 * pow(s, 900.0) + 3500.0 * pow(s, 60.0)); }
+  gl_FragColor = vec4(min(c, vec3(60000.0)), 1.0); }` });
+{ const m = new T.Mesh(new T.SphereGeometry(1, 48, 24), SKYM); m.frustumCulled = false; m.renderOrder = -10; PIL.add(m); }
+/* ---------- Lichter der Orte, Strassen und das schwache Licht, das man sucht ---------- */
+const PTM = new T.ShaderMaterial({ uniforms: { uPx: { value: 1 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'attribute vec3 aC; attribute float aS; uniform float uPx; varying vec3 vC; void main(){ vec4 p = viewMatrix * vec4(position, 1.0); float d = length(p.xyz), k = clamp(7.0 / d, 0.2, 2.2); vC = aC * k * k; gl_PointSize = aS * uPx; gl_Position = projectionMatrix * p; }', fragmentShader: 'varying vec3 vC; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vC * smoothstep(1.0, 0.35, r), 1.0); }' });
+const NLIGHT = new T.Group(); PIL.add(NLIGHT);
+(function () {
+  const r = rng(41), P = [], C = [], Z = [], kinds = [[1, 0.62, 0.24], [1, 0.84, 0.6], [0.92, 0.96, 1]], add = (x, z, l, s, k) => { P.push(x, hAt(x, z) + 0.012, z); const c = kinds[k === undefined ? (r() < 0.45 ? 0 : r() < 0.6 ? 1 : 2) : k]; C.push(c[0] * l, c[1] * l, c[2] * l); Z.push(s); };
+  for (const [, x, z, s, n] of TOWNS) { const a = r() * 3; for (let i = 0; i < n; i++) { const g = () => (r() + r() + r() - 1.5) * 1.25 * s, st = 0.075; let u = g(), v = g(); if (r() < 0.75) { if (r() < 0.5) u = Math.round(u / st) * st; else v = Math.round(v / st) * st; } add(x + u * Math.cos(a) - v * Math.sin(a), z + u * Math.sin(a) + v * Math.cos(a), 0.7 + 5 * r() * r(), 1.5 + r() * 0.8); } }
+  for (let i = 0; i < 130; i++) { const x = -12 + r() * 26, z = -12 + r() * 24; if (hAt(x, z) < 0.432) continue; add(x, z, 0.3 + r() * 1.2, 1.4); }
+  const road = [[-3.4, 5.6], [-2.1, 2.4], [-0.4, -0.6], [1.4, -3.4], [3.2, -6.2], [6.2, -9.6], [10, -14]]; for (let i = 0; i < road.length - 1; i++) for (let k = 0; k < 9; k++) { const u = (k + r() * 0.6) / 9, x = lerp(road[i][0], road[i + 1][0], u), z = lerp(road[i][1], road[i + 1][1], u); if (hAt(x, z) < 0.4315) continue; add(x, z, 2.2, 1.7, r() < 0.5 ? 2 : 0); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('aC', new T.Float32BufferAttribute(C, 3)); g.setAttribute('aS', new T.Float32BufferAttribute(Z, 1)); const m = new T.Points(g, PTM); m.frustumCulled = false; NLIGHT.add(m);
+})();
+const DIMAZ = -15, DIML = 0.03;                                                      // schwaches Licht am Jurahang: Azimut zur Nase, Leuchtdichte
+const DIM = (function () { const m = new T.Mesh(new T.CircleGeometry(1, 24), new T.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, blending: T.AdditiveBlending, uniforms: { uL: { value: DIML } }, vertexShader: 'varying vec2 vU; void main(){ vU = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float uL; varying vec2 vU; void main(){ gl_FragColor = vec4(vec3(0.82, 1.0, 0.95) * uL * smoothstep(1.0, 0.45, length(vU)), 1.0); }' })); m.renderOrder = 5; PIL.add(m); return m; })();
+/* ---------- Gegenverkehr: eine zweite Cessna 172 ---------- */
+const sunW = new T.DirectionalLight(0xfff4e2, 1500), hemW = new T.HemisphereLight(0xdcecff, 0x55594c, 600); sunW.position.copy(SUND); PIL.add(sunW, hemW);
+const TRAF = new T.Group(); PIL.add(TRAF); if (C2) { const c = C2.root.clone(true), b = new T.Box3().setFromObject(c), m = b.getCenter(V()); c.position.sub(m); const g = new T.Group(); g.add(c); g.scale.setScalar(0.001); TRAF.add(g); }
+const dirOf = (az, el) => { const a = (OWNP.hdg + az) * DEG, e = (el || 0) * DEG; return V(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)); };
+/* ---------- Wolken über dem Jura am Tag: Volumenwolken ---------- */
+const CLU = { uOp: { value: 0.95 }, uSun: { value: SUND.clone() }, uDark: { value: 0 } }, CLG = new T.Group(); PIL.add(CLG);
+(function () {
+  const r = rng(917), F = []; for (let f = 0; f < 2; f++) { const L = [], s = 0.9 + f * 0.3; for (let k = 0; k < 15; k++) { const u = k / 14, a = r() * TAU, d = s * (1 - 0.55 * u) * Math.sqrt(r()) * 0.9, q = s * (0.42 - 0.17 * u) * (0.8 + 0.4 * r()); L.push([Math.cos(a) * d * 1.4, q * 0.35 + s * 0.6 * u, Math.sin(a) * d, q * 1.35, q * 0.95, q * 1.15, clamp(0.42 + 0.55 * u, 0, 1), 0]); }
+    let v = null; try { v = makeVolumenWolke(T, L, { renderer, uniforms: CLU, steps: COARSE ? 30 : 48, res: 44, density: 15 }); } catch (e) { v = null; } if (!v) return; v.material.fragmentShader = v.material.fragmentShader.replace('gl_FragColor = vec4(col * uOp, al);', 'col /= max(1.0 - Tr, 0.001); gl_FragColor = vec4(pow(max(col, 0.0), vec3(2.2)) * 11500.0 * al, al);'); F.push(v); }
+  [[-9, -10, 1.3, 0], [-14, -3, 1.6, 1], [3, -22, 1.8, 1], [15, -24, 2, 0], [22, -14, 1.8, 1], [-4, -18, 1.4, 0], [28, -4, 2, 0]].forEach(([x, z, s, k]) => { const m = F[k].mesh.clone(); m.onBeforeRender = () => {}; m.position.x += x; m.position.y += 2.5; m.position.z += z; m.scale.set(s, s * 0.8, s); CLG.add(m); });
+})();
