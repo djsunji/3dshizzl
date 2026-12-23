@@ -14,7 +14,7 @@ for (const ph in AT) for (const at of AT[ph]) for (const kind of ['freeze', 'col
 }
 for (const ph in AT) { const r = run({ ph, kind: 'none' }); check(ph + ' gesund', r.k === 'fine' && r.P.take === undefined && !r.bad, r.k); }
 // Kernaussagen der Lektionen
-{ const c = run({ kind: 'collapse', at: 1150 }), f = run({ kind: 'freeze', at: 1150 }); check('Sturz schneller bemerkt als still', c.det < 6 && f.det > c.det + 5, [c.det, f.det]); check('Sturz: durchstarten, still: landen', c.k === 'ga' && f.k === 'land', [c.k, f.k]); }
+{ const c = run({ kind: 'collapse', at: 1150 }), f = run({ kind: 'freeze', at: 1150 }); check('Sturz schneller bemerkt als still', c.det < 6 && f.det > c.det + 5, [c.det, f.det]); for (const at of [1150, 700, 300]) check('Sturz: erster Ruf ist Sink rate ' + at, run({ kind: 'collapse', at }).F.C.filter(q => q.t > run({ kind: 'collapse', at }).P.evt)[0].tx === 'Sink rate'); check('Sturz: durchstarten, still: landen', c.k === 'ga' && f.k === 'land', [c.k, f.k]); }
 { const q = run({ kind: 'freeze', at: 1300, react: 'late', delay: 60 }); const s = R.at(q.F, q.P.evt + 30); check('losgelassener Stick hält die Bahn', Math.abs(R.pathFt(s.x) - s.ft) < 200, R.pathFt(s.x) - s.ft); }
 { const l = run({ kind: 'freeze', at: 1150, react: 'late', delay: 90 }); check('90 s sind zu lang', l.bad, l.tx); const h = [700, 300, 150].map(at => run({ kind: 'collapse', at }).min); check('je tiefer, desto knapper', h[0] > h[1] && h[1] >= h[2], h); }
 { const a = run({ ph: 'to', at: 70, kind: 'freeze' }), b = run({ ph: 'to', at: 141, kind: 'freeze' }); check('unter V1 stoppen', a.k === 'stop' && R.at(a.F, a.P.take).kt < R.V1, a.k); check('über V1 weiter', b.k === 'fly' && b.P.lift !== undefined, b.k); }
