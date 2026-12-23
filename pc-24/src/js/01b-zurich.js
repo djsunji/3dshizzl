@@ -101,7 +101,7 @@ const APRON = { x0: -70, x1: 150, z0: -160, z1: 150 };
 /* ---------- Standmarkierung (eine transparente Textur über dem Beton) ----------
    Gelb: Rollführungslinie mit Bogen vom Rollweg, Haltemarke am Bugrad mit Typ, Standnummer. Rot: Geräte-Sperrlinie.
    Weiss: Servicestrasse vor der Nase und Abstellflächen für Bodengeräte. */
-const STAND = { name: 'C21', x0: -40, x1: 200, z0: -60, z1: 60, stopX: 1.97 };
+const STAND = { name: 'C21', x0: -40, x1: 200, z0: -60, z1: 60, stopX: 1.62 };
 (function () {
   const K = LOW ? 10 : 16, W = (STAND.x1 - STAND.x0) * K, H = (STAND.z1 - STAND.z0) * K;
   const cvs = document.createElement('canvas'); cvs.width = W; cvs.height = H; const q = cvs.getContext('2d');
@@ -211,8 +211,8 @@ const STAND = { name: 'C21', x0: -40, x1: 200, z0: -60, z1: 60, stopX: 1.97 };
   ENV.gse.add(new T.Mesh(merge(cones), mCone), new T.Mesh(merge(bands), mBand), new T.Mesh(merge(bases), mBase));
   /* Radkeile vor und hinter den Rädern (gelb) */
   const ch = [], mCh = new T.MeshStandardMaterial({ color: lin(0xd9a81c), roughness: 0.7 });
-  [-0.30, 0.30].forEach(dx => ch.push(box(0.11, 0.09, 0.34, 1.97 + dx, GY + 0.045, 0)));
-  [1.65, -1.65].forEach(z => [-0.39, 0.39].forEach(dx => ch.push(box(0.14, 0.12, 0.60, 9.00 + dx, GY + 0.06, z))));
+  [-0.30, 0.30].forEach(dx => ch.push(box(0.11, 0.09, 0.34, 1.62 + dx, GY + 0.045, 0)));
+  [1.65, -1.65].forEach(z => [-0.39, 0.39].forEach(dx => ch.push(box(0.14, 0.12, 0.60, 8.68 + dx, GY + 0.06, z))));
   ENV.gse.add(new T.Mesh(merge(ch), mCh));
   ENV.gse.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   /* Bodenstromgerät rechts vor dem Bug mit Kabel zur Steckdose unter dem Bug (nur bei Bodenstrom) */

@@ -10,7 +10,7 @@ const src = "const V = (x, y, z) => ({ x, y, z }), PI = Math.PI, D2R = PI / 180;
   core.match(/^const lerp.*$/m)[0] + '\n' + core.match(/^const clamp.*$/m)[0] + '\n' + core.match(/^const sstep.*$/m)[0] + '\n' + core.match(/^const range = .*$/m)[0] + '\n' +
   teil(core, 'function pchip(', '\n}\n') + '\n}\n' + core.match(/^const TILT = .*$/m)[0] + '\n' + core.match(/^const GY = .*$/m)[0] + '\n' + core.match(/^const FLOOR = .*$/m)[0] + '\n' + 'const FLEN = ' + core.match(/FLEN = ([0-9.]+)/)[1] + ';\n' +
   teil(fl, 'const SB = ', 'const VTL = ') + '\n' + fw.match(/^const GEAR = .*$/m)[0] + '\n' + kab.match(/^const SEATS = .*$/m)[0] + '\n' + pof +
-  '\nreturn { W, WL, HT, HTIP, TIP, SB, GEAR, SEATS, VT, HTY, GY, FLOOR, AERO, MACG, isa, pfSolve, pfEnvelope, pfCL, casToM, mToCas, LESSONS, KT };';
+  '\nreturn { W, WL, HT, HTIP, TIP, SB, GEAR, SEATS, VT, HTY, CAPY, TILT, GY, FLOOR, AERO, MACG, isa, pfSolve, pfEnvelope, pfCL, casToM, mToCas, LESSONS, KT };';
 const M = new Function(src)();
 let ok = 0, fehler = 0;
 const T = (name, gut, wert) => { if (gut) ok++; else { fehler++; console.log('FEHLER ' + name + (wert === undefined ? '' : ': ' + wert)); } };
@@ -29,7 +29,8 @@ nah('Vorderkante der MAC', X / S, M.MACG.xle, 0.08);
 nah('Station der MAC', Y / S, M.MACG.ym, 0.12);
 nah('Spannweite Höhenleitwerk', 2 * M.HTIP, 6.80, 0.01);
 T('Sitze', M.SEATS.length === 6, M.SEATS.length);
-nah('Höhe über Grund', M.HTY + 0.125 * 2 - M.GY, 5.30, 0.06);
+/* Oberkante der Leitwerksnase bei x = 14,78; der Rumpf steht um TILT nach vorn geneigt um die Hauptradachse */
+nah('Höhe über Grund', M.CAPY + (14.78 - M.GEAR.MA.x) * Math.tan(M.TILT) - M.GY, 5.30, 0.06);
 const rumpf = lies('02-fuselage.js'), tor = rumpf.match(/const CARGO = \[\{ x0: ([0-9.]+), x1: ([0-9.]+), y0: FLOOR, y1: FLOOR \+ ([0-9.]+)/), tuer = rumpf.match(/x: 4.62, w: ([0-9.]+), y0: FLOOR, y1: FLOOR \+ ([0-9.]+)/);
 nah('Frachttor Breite', tor[2] - tor[1], 1.25, 0.005); nah('Frachttor Höhe', +tor[3], 1.30, 0.005); nah('Fluggasttür Breite', +tuer[1], 0.61, 0.005); nah('Fluggasttür Höhe', +tuer[2], 1.34, 0.005);
 

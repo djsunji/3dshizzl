@@ -1,3 +1,4 @@
+WARP.on = false;                          // Bauraster zu Ende: ab hier nur noch wirkliche Stationen
 /* ====================== SYSTEMFÜHRER NACH ATA-KAPITELN ======================
    Je System: gezeigte Bauteile (comps, deckend), Umfeld (ctx, deckend), Kamera (view), Kurztext, Ablauf, Cockpit, Prüfungswissen
    für die EASA-ATPL-Theorie (021, 022, 040, 050, 062, 081) und Vorführ-Schaltflächen (act). Werte gelten für den PC-24, gerundet;
@@ -99,7 +100,7 @@ const SYSDOC = [
       'FIRE XTING discharges the bottle into the nacelle. The agent interrupts the chemical reaction of the fire.',
       'Smoke in the baggage area is fought by hand with the portable extinguisher, because the area can be reached from the cabin.'
     ],
-    cockpit: 'ENG ISOL 1 and 2 and FIRE XTING on the overhead panel with a test button for the loops.',
+    cockpit: 'L and R ENG ISOL, each with FIRE XTING, beside the flight guidance panel at eye level. Test button for the loops on the overhead panel.',
     pruef: [
       'Fire classes: A solids, B liquids, C gases, D metals. Water only for class A, halon for A, B and C.',
       'Detection loops: with a eutectic salt the resistance drops with heat, with gas the pressure rises. Smoke detectors are optical or ionising.',
@@ -134,7 +135,7 @@ const SYSDOC = [
       'From a difference of about 220 lb the system transfers fuel on its own until the wings are level again.',
       'If one engine stops, crossfeed lets the running engine use the fuel of both wings.'
     ],
-    cockpit: 'PUMP L, CROSSFEED and PUMP R on the overhead panel, normally in AUTO. Quantity per side and total on the upper multifunction display, warnings in the message list.',
+    cockpit: 'PUMP L, CROSSFEED and PUMP R on the overhead panel, normally in AUTO. Quantity per side and total on the lower multifunction display, warnings in the message list.',
     pruef: [
       'A jet pump has no moving parts: a fast jet pulls fuel along (Venturi principle).',
       'Fuel in the wing relieves the wing root in bending. That is why the maximum zero fuel mass exists.',
@@ -181,8 +182,8 @@ const SYSDOC = [
   { id: 'anzeigen', ata: '31', name: 'Displays, warnings, recorders', col: 0xffb224, comps: ['cockpit', 'rechner'], ctx: [], view: 'pilot', act: ['ph_park', 'ph_to', 'ph_cruise'],
     kurz: 'Four 12-inch screens in a T: one primary flight display per pilot, two multifunction displays in the middle. If a screen fails, another one takes over its picture. A separate standby instrument has its own sensors and battery supply.',
     ablauf: [
-      'Outside: the PFDs with attitude, speed, altitude, compass and autopilot modes. The synthetic terrain picture can be shown behind them.',
-      'In the middle at the top: engine values and the map with route, traffic, weather and terrain.',
+      'Outside: the PFDs with attitude, speed, altitude, compass and autopilot modes, and beside them the engine gauges. The synthetic terrain picture can be shown behind them.',
+      'In the middle at the top: flight plan and map with route, traffic, weather and terrain.',
       'In the middle at the bottom: messages of the crew alerting system (CAS) and the diagrams of the aircraft systems.',
       'Messages are sorted by urgency: red warning, amber caution, then advisories and status.',
       'Before take-off the system checks flaps, spoilers and trim. A wrong position gives a NO TAKEOFF message.'
@@ -301,7 +302,7 @@ const SYSDOC = [
       'The jet blast is weak and the noise low, so passengers can board on the left side. The passenger door and cargo door are on that side too.',
       'For taxiing the pilot switches back to normal idle and starts the left engine.'
     ],
-    cockpit: 'Button QUIET PWR in the ENGINES field on the overhead panel. The upper multifunction display shows QPM beside engine 2.',
+    cockpit: 'Button QUIET PWR in the ENGINES field on the overhead panel. The primary flight displays show QPM beside engine 2.',
     pruef: [
       'APU: a small gas turbine, usually in the tail, for electricity and bleed air on the ground and as a backup in flight.',
       'Without an APU the aircraft saves mass, maintenance and a fire zone, but needs a running engine or external power on the ground.',
@@ -334,7 +335,7 @@ const SYSDOC = [
       'A mixer joins hot and cold jet before the common nozzle. That lowers noise and improves thrust. The nozzle turns the jet by about 3° to reduce the pitch change with thrust.',
       'Start: the starter-generator turns the high-pressure shaft; at about 17 % the fuel ignites, and the engine runs up to idle.'
     ],
-    cockpit: 'STOP RUN and START 1 / 2 on the overhead panel. N1, turbine temperature (ITT), N2, fuel flow and oil on the upper multifunction display. No reverser levers: the aircraft has no thrust reversers.',
+    cockpit: 'STOP RUN and START 1 / 2 on the overhead panel. N1, turbine temperature (ITT), N2, fuel flow and oil beside the primary flight displays. No reverser levers: the aircraft has no thrust reversers.',
     pruef: [
       'N1 is the main thrust indication on this type; ITT limits it: 855 °C for take-off (5 minutes), 835 °C continuous.',
       'Bypass ratio = cold mass flow : hot mass flow. A high ratio means low fuel burn and noise.',

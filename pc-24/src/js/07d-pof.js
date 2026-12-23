@@ -25,7 +25,7 @@ const AERO = {
 const MACG = (function () {
   let ah = 0, xh = 0; const nh = 200, dh = HTIP / nh;
   for (let i = 0; i < nh; i++) { const s = (i + 0.5) * dh, c = HT.ch(s); ah += c * dh; xh += c * (HT.le(s) + 0.25 * c) * dh; }
-  const mac = 1.997, xle = 7.815, ym = 3.48;
+  const mac = 1.997, xle = 7.169, ym = 3.48;
   return { mac, xle, ym, xht: xh / ah, yR: W.yr(ym) + 0.30, xRef: xle + 0.25 * mac, yRef: -0.40 };
 })();
 

@@ -51,9 +51,9 @@ function pchip(pts) {
 
 /* ---------- Szene, Kamera ---------- */
 const GY = -2.00;                        // Boden (Reifenaufstandsfläche) im Raum
-/* Der PC-24 steht am Boden waagrecht. Das Flugzeug ist in seinen eigenen Achsen gebaut; eine Neigung bekäme die Gruppe FLY (07e).
+/* Der PC-24 steht am Boden mit rund 1,1° gesenkter Nase (aus Fotos). Das Flugzeug ist in seinen eigenen Achsen gebaut; die Neigung bekommt die Gruppe FLY (07e).
    gyAt = Bodenhöhe im Flugzeugsystem an der Station x */
-const TILT = 0, gyAt = x => GY;
+const TILT = 1.1 * PI / 180, gyAt = x => GY - (x - 8.68) * Math.tan(TILT);
 const scene = new T.Scene();
 const camera = new T.PerspectiveCamera(30, 1, 0.1, 2400);
 camera.position.set(-7, 3.6, 14);
@@ -196,6 +196,17 @@ function mat(color, o) {
 const PAINT = { metal: 0.0, rough: 0.42, cc: 0.6, ccr: 0.09, env: 0.7, side: T.FrontSide };   // glänzender Decklack
 const paint = (o) => Object.assign({}, PAINT, o || {});
 
+/* ---------- Rumpfstationen ----------
+   Rumpf, Türen, Kabine und Anlagen sind auf einem Bauraster x gezeichnet. Die wirklichen Stationen stammen aus vermessenen Fotos
+   (Kameralage aus 14 bekannten Punkten zurückgerechnet): XT rechnet Raster in Station um, XO zurück. Solange WARP.on gilt, nehmen die
+   Querschnittsfunktionen Rasterwerte an, und comp.add und pivot setzen die fertigen Teile auf die wirkliche Station. */
+const WARP = { on: false };
+const XTP = [[0, 0], [0.72, 0.72], [1.5, 1.34], [2.0, 1.78], [3.75, 3.53], [4.2, 4.05], [5.05, 4.90], [9.78, 9.20], [11.03, 10.45], [11.25, 10.65], [15.9, 15.20]];
+const xMap = (i, o) => v => { if (v <= 0) return v; let k = 0; while (k < XTP.length - 2 && v > XTP[k + 1][i]) k++; const a = XTP[k], b = XTP[k + 1]; return a[o] + (v - a[i]) * (b[o] - a[o]) / (b[i] - a[i]); };
+const XT = xMap(0, 1), XO = xMap(1, 0);
+const xs_ = x => WARP.on ? XT(x) : x;      // Eingabe der Querschnittsfunktionen in wirkliche Station
+function warpGeo(g) { if (g.userData.xt) return g; g.userData.xt = true; const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, XT(p.getX(i))); p.needsUpdate = true; return g; }
+
 /* ---------- Bauteil-Register ---------- */
 const comps = [], byId = {};
 function comp(d) {
@@ -203,14 +214,17 @@ function comp(d) {
   c.g = new T.Group(); c.g.name = c.id; root.add(c.g);
   c.m = (col, o) => { const m = mat(col, o); c.mats.push(m); return m; };
   c.add = (geo, m, parent, sub, o) => {
+    if (WARP.on && c.id !== 'cockpit') warpGeo(geo);
     const me = new T.Mesh(geo, m); if (sub) me.userData.sub = sub;
     me.castShadow = o && o.cast != null ? o.cast : c.cast; me.receiveShadow = o && o.recv != null ? o.recv : c.recv;
     (parent || c.g).add(me); return me;
   };
+  if (WARP.on) c.anchor = [XT(c.anchor[0]), c.anchor[1], c.anchor[2]];
   comps.push(c); byId[c.id] = c; return c;
 }
 /* Drehgelenk: Gruppe um die Achse A->B; Teile im inneren Knoten behalten Weltkoordinaten */
 function pivot(parent, A, B, side) {
+  if (WARP.on) { A = V(XT(A.x), A.y, A.z); B = V(XT(B.x), B.y, B.z); }
   const g = new T.Group(); g.position.copy(A); parent.add(g);
   const inner = new T.Group(); inner.position.copy(A).multiplyScalar(-1); g.add(inner);
   return { g, inner, A: A.clone(), ax: B.clone().sub(A).normalize(), side: side || 1 };
@@ -229,7 +243,7 @@ const sideV = (v, side) => V(v.x, v.y, v.z * side);
    Achsen: x nach hinten (0 = Radomspitze), y nach oben (0 = Rumpfmitte), z nach links (Backbord).
    Querschnitt: Superellipse mit eigenem Exponenten für die obere und die untere Hälfte */
 const LEN = 16.80;
-const FLEN = 15.90;                       // Ende des Heckkonus; die Höhenflossenspitze reicht bis 16,80 m
+const FLEN = 15.20;                       // Ende des Heckkonus (wirkliche Station); die Höhenflossenspitze reicht bis 16,80 m
 /* Radom: glatte Reihe y0 + k0·√x + k1·x (runde Spitze mit Radius k0²/2), zwischen X1 und X2 weich in die Stützpunkte f */
 const radSer = (f, y0, k, X1, X2) => x => {
   if (x >= X2) return f(x);
@@ -239,14 +253,14 @@ const radSer = (f, y0, k, X1, X2) => x => {
   return v + (f(x) - v) * u * u * u * (10 - 15 * u + 6 * u * u);
 };
 /* Pilatus PC-24: Kabinenrumpf rund 1,84 m breit und 1,88 m hoch (innen 1,69 × 1,55 m mit flachem Boden), spitze, gesenkte Nase,
-   Heck mit Aufwärtsschwung. Länge, Kabinenmasse und Türen nach Pilatus; die Kurven dazwischen sind an einem Foto der HB-VXA
-   (Roll-out 2014) mit nachgerechneter Kameralage abgeglichen und bleiben angenähert */
-const RF = 0.94, RW = 0.92;
-const FT = radSer(pchip([[0.10, -0.480], [0.25, -0.385], [0.40, -0.310], [0.70, -0.180], [1.10, -0.020], [1.55, 0.135], [1.95, 0.262], [2.18, 0.335], [2.40, 0.450], [2.65, 0.590], [2.92, 0.725], [3.20, 0.825], [3.60, 0.900], [4.15, 0.935], [4.8, RF], [11.4, RF], [12.4, 0.925], [13.4, 0.860], [14.4, 0.730], [15.2, 0.590], [15.90, 0.440]]), -0.63, [0.36, 0.30], 0.10, 0.42);
-const FB = radSer(pchip([[0.10, -0.735], [0.25, -0.790], [0.40, -0.822], [0.70, -0.862], [1.20, -0.900], [2.00, -0.930], [3.0, -RF], [10.4, -RF], [11.3, -0.890], [12.2, -0.740], [13.2, -0.480], [14.2, -0.180], [15.2, 0.080], [15.90, 0.240]]), -0.63, [-0.30, -0.14], 0.10, 0.42);
-const FW = radSer(pchip([[0.10, 0.130], [0.25, 0.225], [0.40, 0.305], [0.70, 0.430], [1.10, 0.560], [1.60, 0.680], [2.10, 0.770], [2.60, 0.838], [3.2, 0.890], [4.0, RW], [10.6, RW], [11.6, 0.890], [12.6, 0.790], [13.6, 0.610], [14.5, 0.400], [15.3, 0.215], [15.90, 0.105]]), 0, [0.36, 0.30], 0.10, 0.42);
-const NU = pchip([[0, 2], [1.8, 2], [2.8, 2.04], [4.2, 2.18], [11.4, 2.18], [13.5, 2], [17, 2]]);
-const NL = pchip([[0, 2], [1.0, 2.1], [2.4, 2.3], [11, 2.3], [13.5, 2], [17, 2]]);
+   Heck mit Aufwärtsschwung, stumpf unter dem Seitenruder endend. Länge, Kabinenmasse und Türen nach Pilatus; die Kurven dazwischen sind
+   an Fotos der VH-JMU und der HB-VLX mit zurückgerechneter Kameralage abgelesen (Stützpunkte in wirklichen Stationen) */
+const RF = 0.94, RW = 0.92, inX = f => x => f(xs_(x));
+const FT = inX(radSer(pchip([[0.10, -0.480], [0.25, -0.395], [0.53, -0.265], [1.00, -0.050], [1.40, 0.110], [1.78, 0.262], [2.00, 0.385], [2.30, 0.570], [2.60, 0.725], [2.90, 0.840], [3.25, 0.915], [3.70, RF], [10.9, RF], [12.0, 0.915], [13.0, 0.850], [14.0, 0.750], [14.7, 0.655], [15.20, 0.560]]), -0.63, [0.36, 0.30], 0.10, 0.42));
+const FB = inX(radSer(pchip([[0.10, -0.735], [0.25, -0.795], [0.43, -0.838], [0.80, -0.885], [1.30, -0.912], [2.00, -0.930], [3.0, -RF], [10.0, -RF], [10.8, -0.880], [11.7, -0.725], [12.4, -0.555], [13.4, -0.290], [14.2, -0.065], [14.8, 0.110], [15.20, 0.240]]), -0.63, [-0.30, -0.14], 0.10, 0.42));
+const FW = inX(radSer(pchip([[0.10, 0.130], [0.25, 0.225], [0.40, 0.305], [0.70, 0.430], [1.05, 0.560], [1.45, 0.680], [1.88, 0.770], [2.38, 0.838], [3.0, 0.890], [3.8, RW], [10.0, RW], [11.0, 0.880], [12.0, 0.770], [13.0, 0.590], [13.9, 0.385], [14.7, 0.215], [15.20, 0.125]]), 0, [0.36, 0.30], 0.10, 0.42));
+const NU = inX(pchip([[0, 2], [1.6, 2], [2.6, 2.04], [4.0, 2.18], [10.8, 2.18], [12.9, 2], [17, 2]]));
+const NL = inX(pchip([[0, 2], [1.0, 2.1], [2.2, 2.3], [10.4, 2.3], [12.9, 2], [17, 2]]));
 function sec(x) { const t = FT(x), b = FB(x); return { w: FW(x), yc: (t + b) / 2, hh: (t - b) / 2, nu: NU(x), nl: NL(x) }; }
 /* Punkt auf der Rumpfhaut: t = Umfangswinkel (0 = links, PI/2 = oben, PI = rechts, -PI/2 = unten), off = Abstand nach aussen */
 function fpt(x, t, off) {
@@ -271,4 +285,4 @@ function tOfP(x, y, z) { const s = sec(x), a = (y - s.yc) / s.hh, b = z / s.w, n
 const NT = LOW ? 104 : 136;
 const TS = range(-PI / 2, 3 * PI / 2, NT);
 const FLOOR = -0.68;                      // Oberkante Kabinenboden
-const skinUV = (xx, t) => [xx / LEN, (t + PI / 2) / TAU];
+const skinUV = (xx, t) => [(WARP.on ? xx : XO(xx)) / LEN, (t + PI / 2) / TAU];

@@ -1,3 +1,5 @@
+WARP.on = true;                           // ab hier Bauraster, siehe Rumpfstationen in 01-core.js
+const FLO = XO(FLEN);
 /* ====================== RUMPFHAUT: LACK UND AUSSCHNITTE ====================== */
 const ANIM = { flaps: [], tabs: [], ail: [], ailTab: [], rudTab: [], spoil: [], elev: [], rud: [], ths: [], gearM: [], gearN: null, mDoors: [], nDoorsF: [], doors: [], stairs: [], cargo: [], radome: null, steer: null, wheels: [] };
 /* Lackierung ATPLReady: weisser Rumpf, Schriftzug ATPL dunkelblau + Ready hellblau, Leitwerk fast schwarzblau mit weissem Ring und AR-Monogramm */
@@ -13,19 +15,20 @@ const FONT_D = '"Barlow Condensed", "Arial Narrow", Arial, sans-serif';
 const XRAD = 0.72;                        // Stoss Radom/Rumpf
 const DOORS = [
   { n: 1, x: 4.62, w: 0.61, y0: FLOOR, y1: FLOOR + 1.34, s: [1], nm: 'Passenger door with airstair (left)' },
-  { n: 2, x: 7.97, w: 0.52, y0: -0.04, y1: 0.66, s: [1, -1], nm: 'Overwing emergency exit' }
+  { n: 2, x: 8.107, w: 0.55, y0: -0.05, y1: 0.64, s: [1, -1], nm: 'Overwing emergency exit' }
 ];
 const doorName = (d, side) => d.nm + (d.n === 2 ? (side > 0 ? ' left' : ' right') : '');
 /* Frachttür links hinten: 1,25 × 1,30 m, elektrisch angetrieben, Scharnier oben, schwingt nach oben auf */
 const CARGO = [{ x0: 9.78, x1: 11.03, y0: FLOOR, y1: FLOOR + 1.30, nm: 'Cargo door' }];
 /* 13 Fenster: 7 rechts, 6 links (dort sitzt hinten die Frachttür) */
-const WIN = { y0: 0.17, y1: 0.59, w: 0.31 }, WINX = range(0, 6, 6).map(i => 5.75 + i * 0.74);
-const winSide = (xx, side) => side < 0 || xx < 9.6, winDoor = xx => DOORS.some(d => Math.abs(xx - d.x) < 0.1);
+const WIN = { y0: 0.11, y1: 0.52, w: 0.34 }, WINX = [5.40, 6.13, 6.86, 7.66, 8.32, 8.94, 9.58].map(XO);     // aus den Fotos, ungleiche Teilung
+const winSide = (xx, side) => side < 0 || xx < 9.7, winDoor = xx => DOORS.some(d => Math.abs(xx - d.x) < 0.1);
 /* Cockpitfenster der linken Seite als Eckpunkte: {x, y} auf der Rumpfseite, {x, z} auf dem Rücken.
-   PC-24: je Seite zwei Scheiben, die grosse gepfeilte Frontscheibe und ein Seitenfenster, zusammen von einem grauen Rahmen eingefasst */
+   PC-24: je Seite zwei Scheiben, die grosse gepfeilte Frontscheibe und ein hinten rundes Seitenfenster, zusammen von einem schwarzen Rahmen eingefasst */
 const CWIN = [
-  [{ x: 2.20, z: 0.035 }, { x: 2.72, y: 0.345 }, { x: 3.13, y: 0.665 }, { x: 2.99, z: 0.035 }],
-  [{ x: 2.86, y: 0.345 }, { x: 3.62, y: 0.325 }, { x: 3.70, y: 0.345 }, { x: 3.725, y: 0.40 }, { x: 3.715, y: 0.61 }, { x: 3.68, y: 0.655 }, { x: 3.60, y: 0.675 }, { x: 3.25, y: 0.672 }]
+  [{ x: 2.02, z: 0.035 }, { x: 2.62, y: 0.262 }, { x: 3.05, y: 0.625 }, { x: 2.76, z: 0.035 }],
+  /* Seitenfenster: vorn spitz, hinten halbrund */
+  [{ x: 2.94, y: 0.262 }, { x: 3.54, y: 0.260 }, { x: 3.595, y: 0.282 }, { x: 3.630, y: 0.325 }, { x: 3.642, y: 0.375 }, { x: 3.632, y: 0.440 }, { x: 3.600, y: 0.500 }, { x: 3.540, y: 0.548 }, { x: 3.440, y: 0.582 }, { x: 3.200, y: 0.614 }, { x: 2.81, y: 0.318 }]
 ];
 const cwPt = (p, side) => p.z != null ? V(p.x, yOfZ(p.x, p.z, true), p.z * side) : V(p.x, p.y, halfW(p.x, p.y) * side);
 /* Station x, an der die Haut durch den Punkt (y, z) läuft (die Nase wird nach hinten breiter) */
@@ -63,7 +66,9 @@ function cwRing(W, side, d, n) {
     return c0.clone().addScaledVector(u, q[0] + m[0] / lm * k).addScaledVector(v, q[1] + m[1] / lm * k).addScaledVector(nr, q[2]);
   });
 }
-const NLG_BAY = { x0: 0.80, x1: 2.30, xm: 1.86, hz: 0.17 }, MLG_BAY = { x0: 8.62, x1: 9.40, yTop: -0.76 };
+/* Fahrwerksschächte in wirklichen Stationen, NLO und MLO dieselben im Bauraster */
+const NLG_BAY = { x0: 0.74, x1: 2.06, xm: 1.70, hz: 0.17 }, MLG_BAY = { x0: 8.30, x1: 9.08, yTop: -0.76 };
+const rast = b => Object.assign({}, b, { x0: XO(b.x0), x1: XO(b.x1), xm: b.xm && XO(b.xm) }), NLO = rast(NLG_BAY), MLO = rast(MLG_BAY);
 
 const SKIN = (function () {
   const TW = LOW ? 2048 : 4096, TH = TW / 2, K = TW / 4096;
@@ -89,19 +94,21 @@ const SKIN = (function () {
 
   /* 1 Lackierung: Rumpf ganz weiss, ohne Zierstreifen; Farbe trägt nur das Leitwerk */
   /* 1 Lackierung «Horizont»: Band, dann der dunkle Boden (beide Seiten) */
-  SIDES.forEach(side => { const xs = stepsBy(0.9, FLEN + 0.3, 0.06), P = xs.map(x => xy(x, HZ(x) + HZW(x), side)); xs.slice().reverse().forEach(x => P.push(xy(x, HZ(x) - 0.03, side))); fill(C, P, LIV.sky); });
-  SIDES.forEach(side => { const xs = stepsBy(0.9, FLEN + 0.3, 0.06), P = xs.map(x => xy(x, HZ(x), side)), yb = side > 0 ? TH + 2 : -2; P.push([PX(FLEN + 0.3), yb], [PX(0.9), yb]); fill(C, P, LIV.night); });
+  SIDES.forEach(side => { const xs = stepsBy(0.9, FLO + 0.3, 0.06), P = xs.map(x => xy(x, HZ(x) + HZW(x), side)); xs.slice().reverse().forEach(x => P.push(xy(x, HZ(x) - 0.03, side))); fill(C, P, LIV.sky); });
+  SIDES.forEach(side => { const xs = stepsBy(0.9, FLO + 0.3, 0.06), P = xs.map(x => xy(x, HZ(x), side)), yb = side > 0 ? TH + 2 : -2; P.push([PX(FLO + 0.3), yb], [PX(0.9), yb]); fill(C, P, LIV.night); });
   /* 2 Blechstösse */
   C.fillStyle = 'rgba(96,108,122,.30)';
   [1.85, 4.05, 6.9, 9.55, 11.25, 12.9, 14.6].forEach(x => C.fillRect(PX(x) - K, 0, 2 * K, TH));
   [1.02, -0.42].forEach(t => [t, PI - t].forEach(q => C.fillRect(PX(4.05), PY(q) - K * 0.7, PX(11.25) - PX(4.05), 1.4 * K)));
+  /* Wartungsklappen beidseits der Nase mit zwei Schnappverschlüssen */
+  SIDES.forEach(side => { stroke(C, rr(1.02, 1.98, -0.60, -0.02, 0.12, side), 'rgba(96,108,122,.55)', 2); [[1.20, -0.44], [1.72, -0.22]].forEach(q => fill(C, [xy(q[0], q[1], side), xy(q[0] + 0.10, q[1] + 0.022, side), xy(q[0] + 0.10, q[1] + 0.036, side), xy(q[0], q[1] + 0.014, side)], '#7b8591')); });
   /* 3 Türen, Frachttüren, Klappen */
   SIDES.forEach(side => {
     DOORS.forEach(d => {
       if (d.s.indexOf(side) < 0) return;
       const x0 = d.x - d.w / 2, x1 = d.x + d.w / 2;
       stroke(C, rr(x0 - 0.012, x1 + 0.012, d.y0 - 0.012, d.y1 + 0.012, 0.09, side), '#7b8591', 3);
-      if (d.n === 2) { fill(C, rr(d.x - WIN.w / 2 - 0.02, d.x + WIN.w / 2 + 0.02, WIN.y0 - 0.02, WIN.y1 + 0.02, 0.12, side), '#aeb6be'); fill(C, rr(d.x - WIN.w / 2, d.x + WIN.w / 2, WIN.y0, WIN.y1, 0.10, side), '#0d141c'); fill(A, rr(x0, x1, d.y0, d.y1, 0.08, side), '#000'); return; }
+      if (d.n === 2) { stroke(C, rr(x0 - 0.028, x1 + 0.028, d.y0 - 0.028, d.y1 + 0.028, 0.10, side), LIV.navy, 7); fill(C, rr(d.x - WIN.w / 2 - 0.02, d.x + WIN.w / 2 + 0.02, WIN.y0 - 0.02, WIN.y1 + 0.02, 0.12, side), '#aeb6be'); fill(C, rr(d.x - WIN.w / 2, d.x + WIN.w / 2, WIN.y0, WIN.y1, 0.10, side), '#0d141c'); fill(A, rr(x0, x1, d.y0, d.y1, 0.08, side), '#000'); return; }
       fill(C, rr(x0 + 0.08, x0 + 0.22, d.y0 + 0.62, d.y0 + 0.68, 0.015, side), '#69747f');
       fill(A, rr(x0, x1, d.y0, d.y1, 0.08, side), '#000');
     });
@@ -111,14 +118,14 @@ const SKIN = (function () {
       const h = rr(xx - WIN.w / 2, xx + WIN.w / 2, WIN.y0, WIN.y1, 0.10, side); fill(A, h, '#000'); fill(G, h, '#fff');
     });
     /* Cockpitfenster: gemeinsamer grauer Rahmen, dunkle Dichtung um jede Scheibe */
-    CWIN.forEach(W => { fill(C, cwPoly(W, side, 0.085), '#6f757c'); });
-    CWIN.forEach(W => { C.setLineDash([1.0 * K, 3.2 * K]); stroke(C, cwPoly(W, side, 0.040), '#565c63', 1.1); C.setLineDash([]); fill(C, cwPoly(W, side, 0.014), '#1b1e22'); fill(A, cwPoly(W, side, 0.008), '#000'); fill(G, cwPoly(W, side, 0.016), '#fff'); });
+    CWIN.forEach(W => { fill(C, cwPoly(W, side, 0.085), '#151a22'); });
+    CWIN.forEach(W => { C.setLineDash([1.0 * K, 3.2 * K]); stroke(C, cwPoly(W, side, 0.040), '#59616b', 1.1); C.setLineDash([]); fill(C, cwPoly(W, side, 0.014), '#1b1e22'); fill(A, cwPoly(W, side, 0.008), '#000'); fill(G, cwPoly(W, side, 0.016), '#fff'); });
   });
   CARGO.forEach(d => { stroke(C, rr(d.x0 - 0.012, d.x1 + 0.012, d.y0 - 0.012, d.y1 + 0.012, 0.07, 1), '#7b8591', 3); fill(A, rr(d.x0, d.x1, d.y0, d.y1, 0.06, 1), '#000'); fill(C, rr(d.x0 + 0.12, d.x0 + 0.28, d.y0 + 0.16, d.y0 + 0.22, 0.015, 1), '#69747f'); });
   /* Bugfahrwerksschacht (offen), Hauptfahrwerksschacht (unter der Verkleidung), Wartungsklappen */
-  const nb = NLG_BAY;
+  const nb = NLO;
   under(nb.x0, nb.x1, nb.hz, -nb.hz).forEach(P => fill(A, P, '#000'));
-  SIDES.forEach(side => { const P = []; [MLG_BAY.x0 - 0.05, MLG_BAY.x1 + 0.05].forEach((x, i) => { const a = xy(x, MLG_BAY.yTop, side), b = [PX(x), PY(side > 0 ? -PI / 2 : 3 * PI / 2)]; if (i) P.push(b, a); else P.push(a, b); }); fill(A, P, '#000'); });
+  SIDES.forEach(side => { const P = []; [MLO.x0 - 0.05, MLO.x1 + 0.05].forEach((x, i) => { const a = xy(x, MLO.yTop, side), b = [PX(x), PY(side > 0 ? -PI / 2 : 3 * PI / 2)]; if (i) P.push(b, a); else P.push(a, b); }); fill(A, P, '#000'); });
   [[2.7, 3.1, 0.16, -0.16], [3.7, 4.05, 0.18, -0.18], [11.6, 12.15, 0.22, -0.22], [12.9, 13.3, 0.14, -0.14], [nb.x0, nb.xm, nb.hz, -nb.hz]].forEach(q => under(q[0], q[1], q[2], q[3]).forEach(P => stroke(C, P, '#8a949e', 2.5)));
   const tex = new T.CanvasTexture(C.canvas); tex.encoding = T.sRGBEncoding; tex.anisotropy = MAXANI;
   const aTex = new T.CanvasTexture(A.canvas), gTex = new T.CanvasTexture(G.canvas); aTex.anisotropy = gTex.anisotropy = 4;
@@ -149,7 +156,7 @@ c = comp({
   parts: ['Outer skin', 'Window panes', 'Cockpit windows', 'Inner lining', 'Tail cone']
 });
 (function () {
-  const xs = uniq([].concat(stepsBy(XRAD, 4.8, 0.05), stepsBy(4.8, 10.4, 0.35), stepsBy(10.4, FLEN, 0.1)));
+  const xs = uniq([].concat(stepsBy(XRAD, 4.8, 0.05), stepsBy(4.8, 10.4, 0.35), stepsBy(10.4, FLO, 0.1)));
   const g = gridGeo(xs, TS, (xx, t) => fpt(xx, t), { uv: skinUV, seam: true });
   const mO = c.m(0xffffff, paint({ map: SKIN.tex })), mI = c.m(0xffffff, { metal: 0.1, rough: 0.75, side: T.BackSide, vc: true });
   /* Innenseite: Grundierung; wo sie durch Fensterausschnitte der Verkleidung sichtbar wird, in Verkleidungsfarbe */
@@ -203,10 +210,10 @@ c = comp({
     }));
     c.add(merge(F), c.m(0x3b3934, { metal: 0.05, rough: 0.62 }), null, 'Cockpit windows', { cast: false });
     /* schmaler Mittelpfosten im Rahmengrau */
-    const W = CWIN[0]; c.add(gridGeo(stepsBy(W[0].x - 0.03, W[3].x + 0.04, 0.02), [-1, 1], (x, u) => fpt(x, tOfZ(x, 0.022 * u, true), 0.0015)), c.m(0x6f757c, { metal: 0.25, rough: 0.45 }), null, 'Cockpit windows', { cast: false });
+    const W = CWIN[0]; c.add(gridGeo(stepsBy(W[0].x - 0.03, W[3].x + 0.04, 0.02), [-1, 1], (x, u) => fpt(x, tOfZ(x, 0.022 * u, true), 0.0015)), c.m(0x2b3036, { metal: 0.25, rough: 0.45 }), null, 'Cockpit windows', { cast: false });
   })();
   /* Innenverkleidung: Kabine hell, Cockpit graublau */
-  const mL = c.m(0xdcdad3, { metal: 0, rough: 0.85, side: T.BackSide }), mLc = c.m(0x8793a0, { metal: 0, rough: 0.85, side: T.BackSide });
+  const mL = c.m(0xdcdad3, { metal: 0, rough: 0.85, side: T.BackSide }), mLc = c.m(0xbfbbb3, { metal: 0, rough: 0.85, side: T.BackSide });
   [mL, mLc].forEach(m => { m.alphaMap = SKIN.aTex; m.alphaTest = 0.5; });
   c.add(gridGeo(uniq(stepsBy(3.86, 4.8, 0.1).concat(stepsBy(4.8, 10.4, 0.4), stepsBy(10.4, 11.2, 0.15))), TS, (xx, t) => fpt(xx, t, -0.055), { uv: skinUV }), mL, null, 'Cabin lining', { cast: false, recv: false });
   /* Cockpitverkleidung mit eigener, feiner Maske für die Fensterausschnitte (die Rumpfmaske ist hier zu grob und zeigt Treppenkanten) */
@@ -229,8 +236,8 @@ c = comp({
   })();
   c.add(gridGeo(stepsBy(CKX0, CKX1, 0.05), TS, (xx, t) => fpt(xx, t, -0.05), { uv: ckUV }), mLc, null, 'Cockpit lining', { cast: false, recv: true });
   /* Heckabschluss mit weisser Navigationsleuchte (kein APU-Auslass: der PC-24 hat keine APU) */
-  const e = sec(FLEN);
-  c.add(gridGeo([1, 0.5, 0.001], TS, (r, t) => [FLEN + 0.05 * Math.sqrt(1 - r * r), e.yc + e.hh * r * Math.sin(t), e.w * r * Math.cos(t)]), c.m(0xf0f2f4, paint({ side: T.DoubleSide })), null, 'Tail cone');
+  const e = sec(FLO);
+  c.add(gridGeo([1, 0.5, 0.001], TS, (r, t) => [FLO + 0.05 * Math.sqrt(1 - r * r), e.yc + e.hh * r * Math.sin(t), e.w * r * Math.cos(t)]), c.m(0xf0f2f4, paint({ side: T.DoubleSide })), null, 'Tail cone');
 })();
 
 c = comp({
@@ -261,9 +268,9 @@ c = comp({
   const F = [], S = [], B = [];
   const frame = (xx, d1, ta, tb) => { const K = [[-0.022, 0.012], [0.022, 0.012], [0.022, d1], [-0.022, d1], [-0.022, 0.012]]; return gridGeo([0, 1, 2, 3, 4], range(ta, tb, Math.max(8, Math.round(72 * (tb - ta) / TAU))), (k, t) => fpt(xx + K[k][0], t, -K[k][1])); };
   for (let xx = 0.95; xx < 15.6; xx += 0.37) {
-    const bay = xx > MLG_BAY.x0 - 0.2 && xx < MLG_BAY.x1 + 0.2, nb = xx > NLG_BAY.x0 && xx < NLG_BAY.x1, d1 = xx < 2.4 || xx > 13.5 ? 0.03 : 0.042;
-    if (bay) { const tl = tOf(xx, MLG_BAY.yTop, 1); F.push(frame(xx, d1, tl, PI - tl)); }
-    else if (nb) { const tl = tOfZ(xx, NLG_BAY.hz + 0.03, false); F.push(frame(xx, d1, tl, 3 * PI / 2 - (tl + PI / 2))); }
+    const bay = xx > MLO.x0 - 0.2 && xx < MLO.x1 + 0.2, nb = xx > NLO.x0 && xx < NLO.x1, d1 = xx < 2.4 || xx > 13.5 ? 0.03 : 0.042;
+    if (bay) { const tl = tOf(xx, MLO.yTop, 1); F.push(frame(xx, d1, tl, PI - tl)); }
+    else if (nb) { const tl = tOfZ(xx, NLO.hz + 0.03, false); F.push(frame(xx, d1, tl, 3 * PI / 2 - (tl + PI / 2))); }
     else F.push(frame(xx, d1, -PI / 2, 3 * PI / 2));
     if (xx > 3.6 && xx < 11.2) { const w = halfW(xx, FLOOR - 0.06, 0.06); if (w > 0.2) B.push(box(0.035, 0.09, 2 * w, xx, FLOOR - 0.06, 0)); }
   }
@@ -284,8 +291,10 @@ c = comp({
 })();
 
 /* ====================== RUMPF-FLÜGEL-VERKLEIDUNG ====================== */
-const BF = { x0: 4.55, x1: 11.9, y0: -0.90 };
-function bfSec(x) { const k = sstep(BF.x0, 7.0, x) * (1 - sstep(9.7, BF.x1, x)), a = Math.min(1, k * 1.2); return { k, yc: lerp(FB(x) + 0.07, BF.y0, a), hw: lerp(0.10, 1.34, Math.pow(k, 0.85)), hb: lerp(0.02, 0.56, a), ht: lerp(0.06, 0.36, k), n: lerp(2, 2.7, k) }; }
+const BF = { x0: 3.95, x1: 11.9, y0: -0.90 };
+/* Unterkante der Verkleidung in wirklichen Stationen, aus den Fotos */
+const BFB = pchip([[3.7, -0.945], [4.2, -0.985], [4.6, -1.065], [5.0, -1.160], [5.5, -1.270], [6.0, -1.345], [6.6, -1.415], [7.4, -1.455], [9.1, -1.455], [9.8, -1.330], [10.5, -1.080], [11.3, -0.850]]);
+function bfSec(x) { const k = sstep(BF.x0, 7.0, x) * (1 - sstep(9.7, BF.x1, x)), a = Math.min(1, k * 1.2); const yc = lerp(FB(x) + 0.07, BF.y0, a); return { k, yc, hw: lerp(0.10, 1.34, Math.pow(k, 0.85)), hb: Math.max(0.02, yc - BFB(XT(x))), ht: lerp(0.06, 0.36, k), n: lerp(2, 2.7, k) }; }
 /* Punkt auf der Verkleidung: t wie am Rumpf (0 links, -PI/2 unten) */
 function bfPt(x, t, off) {
   const s = bfSec(x), st = Math.sin(t), ct = Math.cos(t), n = st >= 0 ? 2 : s.n, h = st >= 0 ? s.ht : s.hb, e = 2 / n, a = spow(ct, e), b = spow(st, e);
@@ -302,9 +311,9 @@ c = comp({
   parts: ['Fairing panels', 'Flush air inlets', 'Gear bay']
 });
 (function () {
-  const XM = (MLG_BAY.x0 + MLG_BAY.x1) / 2, SL = 0.10, tA = bfT(XM, MDOOR.z0), tB = bfT(XM, MDOOR.z1);
-  const xs = uniq(stepsBy(BF.x0, BF.x1, 0.12).concat([MLG_BAY.x0, MLG_BAY.x1, XM - SL, XM + SL])), ts = uniq(range(-PI / 2, 3 * PI / 2, 80).concat([tA, tB, 0, -0.12, PI, PI + 0.12, PI - tA, PI - tB]));
-  const inHole = (x0, x1, t0, t1) => { const xm = (x0 + x1) / 2, tm = (t0 + t1) / 2; return (xm > MLG_BAY.x0 && xm < MLG_BAY.x1 && ((tm > tA && tm < tB) || (tm > PI - tB && tm < PI - tA))) || (xm > XM - SL && xm < XM + SL && ((tm > tB && tm < -0.12) || (tm > PI + 0.12 && tm < PI - tB))); };
+  const XM = (MLO.x0 + MLO.x1) / 2, SL = 0.10, tA = bfT(XM, MDOOR.z0), tB = bfT(XM, MDOOR.z1);
+  const xs = uniq(stepsBy(BF.x0, BF.x1, 0.12).concat([MLO.x0, MLO.x1, XM - SL, XM + SL])), ts = uniq(range(-PI / 2, 3 * PI / 2, 80).concat([tA, tB, 0, -0.12, PI, PI + 0.12, PI - tA, PI - tB]));
+  const inHole = (x0, x1, t0, t1) => { const xm = (x0 + x1) / 2, tm = (t0 + t1) / 2; return (xm > MLO.x0 && xm < MLO.x1 && ((tm > tA && tm < tB) || (tm > PI - tB && tm < PI - tA))) || (xm > XM - SL && xm < XM + SL && ((tm > tB && tm < -0.12) || (tm > PI + 0.12 && tm < PI - tB))); };
   const mP = c.m(NIGHT, paint({ rough: 0.45 }));
   /* bündige Lufteinlässe vorn seitlich: dunkle, nach hinten breiter werdende Öffnung */
   const IN = []; SIDES.forEach(s => IN.push(gridGeo(range(0, 1, 10), range(-1, 1, 6), (u, v) => { const x = 5.32 + u * 0.62, tm = -0.62, h = 0.012 + 0.13 * Math.pow(u, 1.4), t = tm + v * h; return bfPt(x, s > 0 ? t : PI - t, 0.004); })));
@@ -313,7 +322,7 @@ c = comp({
   const inBody = (x0, x1, t0, t1) => { const xm = (x0 + x1) / 2, p = bfPt(xm, (t0 + t1) / 2); return p[1] > bfSec(xm).yc + 0.02 && Math.abs(p[2]) < halfW(xm, p[1], 0.10); };
   c.add(gridGeo(xs, ts, (xx, t) => bfPt(xx, t), { skip: (a, b, u, v) => inHole(a, b, u, v) || inBody(a, b, u, v) }), mP, null, 'Fairing panels');
   /* Schacht: dunkle Auskleidung mit Stirnwänden */
-  const mD = c.m(0x7d868e, { metal: 0.2, rough: 0.7 }), L = [], WY = -0.80, bx = [MLG_BAY.x0 - 0.01, MLG_BAY.x1 + 0.01], zi = MDOOR.z0 - 0.01, skinY = (x, z) => bfPt(x, bfT(x, z), 0)[1], topY = (x, z) => { const q = bfSec(x); return Math.min(WY, q.yc + q.ht * Math.sqrt(Math.max(0, 1 - z * z / q.hw / q.hw)) - 0.03); };
+  const mD = c.m(0x7d868e, { metal: 0.2, rough: 0.7 }), L = [], WY = -0.80, bx = [MLO.x0 - 0.01, MLO.x1 + 0.01], zi = MDOOR.z0 - 0.01, skinY = (x, z) => bfPt(x, bfT(x, z), 0)[1], topY = (x, z) => { const q = bfSec(x); return Math.min(WY, q.yc + q.ht * Math.sqrt(Math.max(0, 1 - z * z / q.hw / q.hw)) - 0.03); };
   SIDES.forEach(s => {
     const zs = range(zi, 1.30, 10);
     L.push(gridGeo(range(bx[0], bx[1], 4), range(zi, 1.30, 8), (x, z) => [x, topY(x, z), z * s]), gridGeo(range(bx[0], bx[1], 6), [0, 1], (x, k) => [x, lerp(skinY(x, zi) + 0.004, WY, k), zi * s]));
@@ -321,8 +330,8 @@ c = comp({
   });
   c.add(merge(L), mD, null, 'Gear bay', { cast: false, recv: false });
   /* Dichtungen rund um die Radschächte */
-  const B = [], ring = (ts, xs2) => { ts.forEach(t => B.push(tube(stepsBy(MLG_BAY.x0, MLG_BAY.x1, 0.1).map(x => bfPt(x, t, 0.004)), 0.008, { rs: 5 }))); xs2.forEach(x => B.push(tube(range(ts[0], ts[1], 8).map(t => bfPt(x, t, 0.004)), 0.008, { rs: 5 }))); };
-  ring([tA, tB], [MLG_BAY.x0, MLG_BAY.x1]); ring([PI - tB, PI - tA], [MLG_BAY.x0, MLG_BAY.x1]);
+  const B = [], ring = (ts, xs2) => { ts.forEach(t => B.push(tube(stepsBy(MLO.x0, MLO.x1, 0.1).map(x => bfPt(x, t, 0.004)), 0.008, { rs: 5 }))); xs2.forEach(x => B.push(tube(range(ts[0], ts[1], 8).map(t => bfPt(x, t, 0.004)), 0.008, { rs: 5 }))); };
+  ring([tA, tB], [MLO.x0, MLO.x1]); ring([PI - tB, PI - tA], [MLO.x0, MLO.x1]);
   c.add(merge(B), c.m(0x1c2126, { metal: 0, rough: 0.95 }), null, 'Seals of the gear bay', { cast: false });
 })();
 

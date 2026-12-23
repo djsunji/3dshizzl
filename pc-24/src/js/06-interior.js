@@ -13,26 +13,36 @@ const SEATS = [[5.86, 1, 1], [5.86, -1, 1], [7.22, 1, -1], [7.22, -1, -1], [8.66
 (function () {
   const cvT = (w, h, f) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; f(cv.getContext('2d'), w, h); const t = new T.CanvasTexture(cv); t.encoding = T.sRGBEncoding; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; return t; };
   let sd = 5; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const CARPET = cvT(256, 256, (x, w, h) => { x.fillStyle = '#6d6862'; x.fillRect(0, 0, w, h); for (let i = 0; i < 5200; i++) { x.fillStyle = rr() < 0.5 ? 'rgba(48,44,40,0.35)' : 'rgba(150,143,134,0.35)'; x.fillRect(rr() * w, rr() * h, 2, 2); } });
-  const WOOD = cvT(512, 128, (x, w, h) => { x.fillStyle = '#5b3a22'; x.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { x.strokeStyle = rr() < 0.5 ? 'rgba(30,16,8,0.35)' : 'rgba(150,100,62,0.28)'; x.lineWidth = 0.6 + rr() * 2.2; const y = rr() * h, a = rr() * 7; x.beginPath(); for (let u = 0; u <= w; u += 16) x.lineTo(u, y + a * Math.sin(u / w * TAU * 2 + i)); x.stroke(); } });
+  const CARPET = cvT(256, 256, (x, w, h) => { x.fillStyle = '#4c5158'; x.fillRect(0, 0, w, h); for (let i = 0; i < 5200; i++) { x.fillStyle = rr() < 0.5 ? 'rgba(28,32,38,0.35)' : 'rgba(116,122,130,0.30)'; x.fillRect(rr() * w, rr() * h, 2, 2); } });
+  const WOOD = cvT(512, 128, (x, w, h) => { x.fillStyle = '#4b413c'; x.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { x.strokeStyle = rr() < 0.5 ? 'rgba(24,18,15,0.40)' : 'rgba(128,112,102,0.26)'; x.lineWidth = 0.6 + rr() * 2.2; const y = rr() * h, a = rr() * 7; x.beginPath(); for (let u = 0; u <= w; u += 16) x.lineTo(u, y + a * Math.sin(u / w * TAU * 2 + i)); x.stroke(); } });
   const mWood = c.m(0xffffff, { map: WOOD, metal: 0.05, rough: 0.28 }), mCream = c.m(0xe9e4da, { metal: 0, rough: 0.6 }), mMet = c.m(0xb9bfc5, { metal: 0.9, rough: 0.3 });
   const X0 = CKR, ZF = x => halfW(x, FLOOR, 0.05);
   c.add(gridGeo(stepsBy(X0, AFTW, 0.3), [-1, 1], (x, u) => [x, FLOOR, u * ZF(x)], { uv: (x, u) => [x * 2, u * 1.4] }), c.m(0xffffff, { map: CARPET, metal: 0, rough: 0.96 }), null, 'Cabin floor with carpet');
 
   /* Ledersessel mit Naht, Kopfstütze, Armlehnen und Drehfuss; gebaut mit Blick nach vorn (−x) */
   const seat = () => {
-    const F = 0xcdbda4, D = 0xb09d82, L = [], w = 0.56;
+    const F = 0xe9e2d6, D = 0xb5aa9d, L = [], w = 0.56;
     L.push(tint(rbox(0.50, 0.15, w - 0.14, 0.055, -0.02, 0.40, 0, { rz: -0.06 }), F), tint(rbox(0.46, 0.10, w - 0.10, 0.03, -0.01, 0.30, 0), D));
-    L.push(tint(rbox(0.15, 0.56, w - 0.12, 0.065, 0.27, 0.68, 0, { rz: -0.22 }), F), tint(rbox(0.055, 0.50, w - 0.24, 0.026, 0.185, 0.70, 0, { rz: -0.22 }), 0xd8cab3));
+    L.push(tint(rbox(0.15, 0.56, w - 0.12, 0.065, 0.27, 0.68, 0, { rz: -0.22 }), F));
     L.push(tint(rbox(0.12, 0.20, w - 0.24, 0.055, 0.35, 1.00, 0, { rz: -0.16 }), F));
     SIDES.forEach(s => { L.push(tint(rbox(0.46, 0.09, 0.075, 0.03, 0.03, 0.56, s * (w / 2 - 0.035)), F), tint(rbox(0.40, 0.24, 0.05, 0.02, 0.05, 0.42, s * (w / 2 - 0.04)), D)); });
     L.push(tint(rbox(0.36, 0.05, 0.36, 0.02, 0.02, 0.21, 0), 0x3a3d41), tint(cyl(0.09, 0.12, 0.16, 'y', 0.02, 0.11, 0, 18), 0x5a5f65), tint(rbox(0.42, 0.03, 0.40, 0.012, 0.02, 0.018, 0), 0x3a3d41));
+    /* Rückenschale mit Tasche */
+    L.push(tint(rbox(0.030, 0.54, w - 0.08, 0.014, 0.345, 0.66, 0, { rz: -0.22 }), D), tint(rbox(0.014, 0.17, w - 0.20, 0.006, 0.352, 0.50, 0, { rz: -0.22 }), 0x9a8f83));
     /* Beckengurt */
     L.push(tint(rbox(0.05, 0.012, w - 0.18, 0.005, 0.06, 0.482, 0), 0x3c3a38), tint(rbox(0.06, 0.018, 0.05, 0.005, 0.06, 0.488, 0), 0xc3c9cf));
     return merge(L);
   };
   const mSeat = c.m(0xffffff, { metal: 0, rough: 0.55, vc: true });
-  SEATS.forEach((q, i) => { const g = seat(); if (q[2] > 0) g.rotateY(PI); g.translate(q[0], FLOOR, 0.475 * q[1]); c.add(g, mSeat, null, (i < 4 ? 'Club seat, facing ' : 'Seat, facing ') + (q[2] > 0 ? 'aft' : 'forward')); });
+  /* gesteppte Einsätze (Rautennaht) auf Rücken und Sitzfläche */
+  const QUILT = cvT(256, 256, (x, w, h) => { x.fillStyle = '#ece5da'; x.fillRect(0, 0, w, h); const n = 4, d = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (const [ox, oy] of [[0, 0], [0.5, 0.5]]) for (const k of [-1, 0]) { const X = (i + ox + 0.5 + k * 0) * d, Y = (j + oy + 0.5) * d, g = x.createRadialGradient(X - 6, Y - 8, 2, X, Y, d * 0.62); g.addColorStop(0, 'rgba(255,252,246,.55)'); g.addColorStop(1, 'rgba(150,138,122,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(X, Y - d / 2); x.lineTo(X + d / 2, Y); x.lineTo(X, Y + d / 2); x.lineTo(X - d / 2, Y); x.fill(); }
+    x.strokeStyle = 'rgba(128,114,98,.75)'; x.lineWidth = 2.4; for (let i = -n; i <= 2 * n; i++) { x.beginPath(); x.moveTo(i * d, 0); x.lineTo(i * d + h, h); x.moveTo(i * d, 0); x.lineTo(i * d - h, h); x.stroke(); } });
+  const quilt = () => { const bend = (g, f) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const q = f(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, q[0], q[1], q[2]); } g.computeVertexNormals(); return g; };
+    const pl = (a, b) => new T.PlaneGeometry(a, b, 12, 12);
+    const back = bend(pl(0.32, 0.46), (x, y) => { const k = 0.012 * (1 - Math.pow(Math.abs(x) / 0.16, 4)) * (1 - Math.pow(Math.abs(y) / 0.23, 4)); return [-0.0765 - k, y, x]; }); back.rotateZ(-0.22); back.translate(0.27, 0.67, 0);
+    const seat = bend(pl(0.34, 0.36), (x, y) => { const k = 0.012 * (1 - Math.pow(Math.abs(x) / 0.17, 4)) * (1 - Math.pow(Math.abs(y) / 0.18, 4)); return [y, 0.0765 + k, x]; }); seat.rotateZ(-0.06); seat.translate(-0.05, 0.40, 0); return merge([back, seat]); };
+  const mQ = c.m(0xffffff, { map: QUILT, metal: 0, rough: 0.6, side: T.DoubleSide });
+  SEATS.forEach((q, i) => [[seat(), mSeat], [quilt(), mQ]].forEach(p => { const g = p[0]; if (q[2] > 0) g.rotateY(PI); g.translate(q[0], FLOOR, 0.475 * q[1]); c.add(g, p[1], null, (i < 4 ? 'Club seat, facing ' : 'Seat, facing ') + (q[2] > 0 ? 'aft' : 'forward')); }));
 
   /* Seitliche Ablagen unter den Fenstern mit Holzdeckel, Becherhalter und ausgeklappte Tische in der Vierergruppe */
   const LB = [], LT = [], CH = [];
@@ -51,9 +61,14 @@ const SEATS = [[5.86, 1, 1], [5.86, -1, 1], [7.22, 1, -1], [7.22, -1, -1], [8.66
   const LS = [], PS = [], PD = [];
   SIDES.forEach(s => {
     LS.push(box(AFTW - 5.35, 0.012, 0.03, (AFTW + 5.35) / 2, CEIL - 0.055, 0.365 * s));
+    LS.push(rbox(AFTW - 5.40, 0.010, 0.022, 0.004, (AFTW + 5.40) / 2, CEIL - 0.152, 0.548 * s));      // zweites Lichtband an der Unterkante, über den Fenstern
     const xs = stepsBy(5.35, AFTW, 0.5); PS.push(gridGeo(xs, [0.38, 0.54], (x, z) => [x, lerp(CEIL - 0.06, CEIL - 0.145, (z - 0.38) / 0.16), z * s], { flip: s > 0 }));
     SEATS.filter(q => q[1] === s).forEach(q => { [-0.06, 0.06].forEach(d => PD.push(cyl(0.022, 0.022, 0.014, 'y', 0, 0, 0, 16).rotateX(0.49 * s).translate(q[0] + d + 0.1 * q[2], CEIL - 0.1025, 0.46 * s))); });
   });
+  /* Lautsprecher und Bedienfelder in der Leiste, je Sitz */
+  { const SP = [], TR = [], y = z => lerp(CEIL - 0.06, CEIL - 0.145, (z - 0.38) / 0.16) - 0.0035, disc = (x, z, rx, rz, s) => gridGeo([0, 1], range(0, TAU, 28), (r, a) => { const X = x + r * rx * spow(Math.cos(a), 0.7), Z = z + r * rz * spow(Math.sin(a), 0.7); return [X, y(Z), Z * s]; });
+    SEATS.forEach(q => { SP.push(disc(q[0] - 0.26 * q[2], 0.46, 0.055, 0.026, q[1])); TR.push(disc(q[0] + 0.1 * q[2], 0.46, 0.115, 0.036, q[1]), disc(q[0] + 0.33 * q[2], 0.46, 0.075, 0.040, q[1])); });
+    c.add(merge(SP), c.m(0x4b4f54, { metal: 0.3, rough: 0.7, side: T.DoubleSide }), null, 'Loudspeakers'); c.add(merge(TR), c.m(0xf1ede5, { metal: 0, rough: 0.5, side: T.DoubleSide }), null, 'Oxygen mask covers'); }
   c.add(merge(LS), c.m(0xfff1dc, { glow: 0xfff1dc, gi: 1.5, metal: 0, rough: 1 }), null, 'Ceiling lights');
   c.add(merge(PS), c.m(0xe4dfd5, { metal: 0, rough: 0.6, side: T.DoubleSide }), null, 'Service panels'); c.add(merge(PD), mMet, null, 'Reading lights and air outlets');
 
@@ -72,6 +87,12 @@ const SEATS = [[5.86, 1, 1], [5.86, -1, 1], [7.22, 1, -1], [7.22, -1, -1], [8.66
   c.add(merge([rbox(0.40, 0.36, 0.42, 0.05, 4.52, FLOOR + 0.20, -0.58), cyl(0.15, 0.15, 0.03, 'y', 4.52, FLOOR + 0.395, -0.55, 24)]), c.m(0xf1f1ee, { metal: 0, rough: 0.35 }), null, 'Toilet');
   c.add(merge([rbox(0.30, 0.05, 0.30, 0.02, 5.12, FLOOR + 0.80, -0.62), cyl(0.012, 0.012, 0.12, 'y', 5.20, FLOOR + 0.88, -0.66, 10)]), mMet, null, 'Wash basin');
   c.add(cab(X0 + 0.03, 4.14, 0.33, -1), mWoodD, null, 'Wardrobe');
+  /* Bildschirm an der vorderen Wand rechts, dunkelblauer Vorhang am Durchgang zum Cockpit, polierter Boden im Eingang */
+  { const TV = cvT(320, 200, (x, w, h) => { x.fillStyle = '#0a1430'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8edf6'; x.font = '600 20px ' + FONT_D; x.fillText('ATPLReady', 14, 28); x.font = '500 15px ' + FONT_D; x.fillText('Zürich – Nice', 14, 50); x.fillStyle = '#16376b'; x.fillRect(14, 62, 292, 124); x.strokeStyle = '#38b6ff'; x.lineWidth = 3; x.beginPath(); x.moveTo(50, 84); x.quadraticCurveTo(120, 120, 250, 168); x.stroke(); x.fillStyle = '#fff'; [[50, 84], [250, 168]].forEach(p => { x.beginPath(); x.arc(p[0], p[1], 5, 0, TAU); x.fill(); }); });
+    c.add(rbox(0.018, 0.21, 0.32, 0.008, 5.345, 0.42, -0.50), c.m(0x55504c, { metal: 0.2, rough: 0.5 }), null, 'Cabin display');
+    c.add(gridGeo([0, 1], [0, 1], (u, v) => [5.3555, lerp(0.51, 0.33, v), lerp(-0.355, -0.645, u)], { uv: (u, v) => [u, 1 - v], flip: true }), c.m(0xffffff, { map: TV, metal: 0, rough: 0.4, glow: 0xffffff, gi: 0.35, side: T.DoubleSide }), null, 'Cabin display');
+    c.add(gridGeo(range(0, 1, 60), range(0, 1, 8), (u, v) => { const n = 1 - 0.35 * Math.sin(PI * Math.pow(v, 1.4)) * 0.9; return [X0 + 0.02 + 0.022 * Math.sin(u * PI * 12), lerp(FLOOR + 0.02, zTop - 0.02, 1 - v), -0.325 + 0.17 * u * n]; }), c.m(0x1f2738, { metal: 0, rough: 0.9, side: T.DoubleSide }), null, 'Cockpit curtain');
+    c.add(gridGeo([X0 + 0.02, 5.30], [-1, 1], (x, u) => [x, FLOOR + 0.003, 0.30 * u]), c.m(0x20252e, { metal: 0.25, rough: 0.12 }), null, 'Entrance floor'); }
   /* Trennwand hinter der Tür links (halbhoch) und bewegliche Trennwand zum Gepäckraum mit Durchgang */
   c.add(cross(5.30, 0.42, 1, 0.02), mWoodD, null, 'Divider behind the door');
   c.add(merge([cross(AFTW, 0.27, 1), cross(AFTW, 0.27, -1)]), mWall, null, 'Movable aft partition');

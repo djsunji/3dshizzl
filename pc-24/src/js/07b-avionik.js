@@ -21,9 +21,9 @@ const ICE = { wing: [], eng: [], heat: [], boots: [] };
   /* 2 Triebwerke: Ringkanal in der Einlauflippe, Leitung vom Hochdruckverdichter oben durch die Gondel */
   const mE = glow(0xff8fd8, 0.55); ICE.eng.push(mE);
   SIDES.forEach(side => {
-    const g = new T.TorusGeometry(0.386, 0.020, 10, 60); g.rotateY(PI / 2); g.translate(XE + 0.025, YE, ZE * side);
+    const g = new T.TorusGeometry(0.312, 0.018, 10, 60); g.rotateY(PI / 2); g.translate(XO(XE + 0.03), YE, ZE * side);
     c.add(g, mE, null, 'Engine intake lip ' + (side > 0 ? '1' : '2'));
-    L.push(tube([engP(1.35, 0.25, 0, side), engP(1.25, 0.415, 0, side), engP(0.7, 0.40, 0, side), engP(0.2, 0.392, 0, side), engP(0.04, 0.386, 0, side)], 0.012));
+    L.push(tube([engP(1.35, 0.25, 0, side), engP(1.25, 0.415, 0, side), engP(0.7, 0.40, 0, side), engP(0.2, 0.345, 0, side), engP(0.04, 0.312, 0, side)], 0.012));
   });
   c.add(merge(L), mP, null, 'Piccolo tubes and anti-ice ducts');
   /* 3 Cockpitscheiben: dünne Heizfolie knapp über dem Glas; Frontscheiben kräftiger (Eis und Beschlag), Seitenfenster schwach (Beschlag) */

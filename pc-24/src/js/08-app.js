@@ -115,8 +115,8 @@ const VIEWS = {
   top: { dir: [0.0001, 1, 0.012], t: [8.4, 0, 0], span: 21 }, front: { dir: [-1, 0.08, 0.05], t: [6, 0.55, 0], span: 17.5 },
   rear: { dir: [1, 0.20, 0.45], t: [10.5, 0.5, 0], span: 14.5 }, eng: { dir: [-0.78, 0.26, 0.62], t: [XE + 1.4, YE, ZE - 0.3], span: 4.4 },
   cabtop: { dir: [-0.10, 1, 0.42], t: [7.3, -0.2, 0], span: 9.5 },
-  cockpit: { pos: [3.80, 0.42, 0.0], t: [2.60, 0.02, 0], fov: 74 }, pilot: { pos: [3.36, 0.47, 0.40], t: [2.60, 0.17, 0.30], fov: 80 },
-  cabin: { pos: [9.45, 0.42, 0.0], t: [5, -0.10, 0], fov: 68 }
+  cockpit: { pos: [3.80 + CKDX, 0.42, 0.0], t: [2.60 + CKDX, 0.02, 0], fov: 74 }, pilot: { pos: [3.36 + CKDX, 0.47, 0.40], t: [2.60 + CKDX, 0.17, 0.30], fov: 80 },
+  cabin: { pos: [XT(9.45), 0.42, 0.0], t: [5, -0.10, 0], fov: 68 }
 };
 let camAnim = null;
 function flyTo(pos, tgt, dur) {
@@ -326,7 +326,7 @@ function applyAnim() {
 
 /* ---------- Cockpitanzeigen ---------- */
 let duKey = '', duT = -1e9, altPrev = 0, vsF = 0;
-const CKC = V(2.62, 0.05, 0);
+const CKC = V(2.62 + CKDX, 0.05, 0);
 function drawDU(now) {
   if (now - duT < 120) return; const dts = Math.min(1, Math.max(0.05, (now - duT) / 1000)); duT = now;
   const appr = A.air && A.gearCmd, any = run(0) || run(1), to = !A.air && run(0) && run(1) && A.thr > 0.5, elec = FS.elec;

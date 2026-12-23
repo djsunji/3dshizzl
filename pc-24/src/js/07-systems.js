@@ -8,7 +8,7 @@ const FLOW = (function () {
 const FLOWMATS = [];
 function flowMat(cc, col, key, o) { const m = cc.m(col, Object.assign({ metal: 0.35, rough: 0.45, glow: col, gi: 0 }, o)); m.emissiveMap = FLOW; m.userData.flowKey = key; m.userData.noHi = false; FLOWMATS.push(m); return m; }
 const onW = (s, f, h, side) => sideV(fv(W, s, f, h || 0), side || 1);
-const engP = (s, y, z, side) => V(XE + s, YE + y, (ZE + z) * side);     // Punkt relativ zum Triebwerk (z nach aussen)
+const engP = (s, y, z, side) => V(XO(XE + s), YE + y, (ZE + z) * side);     // Punkt relativ zum Triebwerk (z nach aussen)
 
 /* Weg vom Triebwerk durch den Pylon in den hinteren Geräteraum: k versetzt parallele Leitungen */
 const viaPylon = (side, k) => [V(12.70 + 0.14 * k, YE - 0.03, 1.12 * side), V(12.70 + 0.14 * k, YE - 0.04, 0.80 * side), V(12.74 + 0.14 * k, 0.32, 0.50 * side)];
@@ -77,7 +77,7 @@ c = comp({
   const mL = flowMat(c, 0x4d7dff, 'hyd'), mC = c.m(0x4d7dff, { metal: 0.5, rough: 0.35 }), B = V(7.75, -1.18, 0), L = [], P = [];
   P.push(rbox(0.30, 0.12, 0.18, 0.02, B.x, B.y, B.z), cyl(0.05, 0.05, 0.18, 'x', B.x + 0.02, B.y + 0.09, 0.03, 16), cyl(0.045, 0.045, 0.30, 'x', B.x, B.y, 0.22, 16), cyl(0.045, 0.045, 0.30, 'x', B.x, B.y, -0.22, 16), sph(0.045, B.x + 0.15, B.y, 0.22), sph(0.045, B.x + 0.15, B.y, -0.22), rbox(0.14, 0.07, 0.12, 0.01, 8.18, -1.20, 0));
   L.push(tube([B, V(8.18, -1.20, 0)], 0.009));
-  SIDES.forEach(side => { L.push(tube([V(8.18, -1.20, 0.03 * side), V(8.50, -1.22, 0.5 * side), V(8.56, -1.10, 1.2 * side), sideV(GEAR.MP, side)], 0.008)); L.push(tube([V(B.x, B.y, 0.22 * side), B], 0.008)); });
+  SIDES.forEach(side => { L.push(tube([V(8.18, -1.20, 0.03 * side), V(8.50, -1.22, 0.5 * side), V(8.56, -1.10, 1.2 * side), V(XO(GEAR.MP.x), GEAR.MP.y, GEAR.MP.z * side)], 0.008)); L.push(tube([V(B.x, B.y, 0.22 * side), B], 0.008)); });
   L.push(tube([B, V(7.0, -1.05, -0.10), V(5.0, -0.82, -0.14), V(3.3, -0.78, -0.12), V(3.0, -0.5, -0.05)], 0.007));             // Leitung zum Park- und Notbremsventil im Sockel
   c.add(merge(L), mL, null, 'Brake lines'); c.add(merge(P), mC, null, 'Electric power pack, accumulators, brake control unit');
 })();
@@ -177,7 +177,7 @@ c = comp({
   const mR = c.m(0xd73a3a, { metal: 0.4, rough: 0.35 }), B = [], L = [];
   SIDES.forEach(side => {
     B.push(sph(0.065, 12.42, 0.12, 0.18 * side)); L.push(tube([V(12.42, 0.12, 0.18 * side)].concat(viaPylon(side, 0.5).reverse(), [engP(1.35, 0.12, -0.31, side), engP(1.25, 0.27, -0.05, side)]), 0.007));
-    [1.15, 1.75].forEach(x => { const g = new T.TorusGeometry(0.29, 0.005, 6, 48); g.rotateY(PI / 2); g.translate(XE + x, YE, ZE * side); L.push(g); });
+    [1.15, 1.75].forEach(x => { const g = new T.TorusGeometry(0.29, 0.005, 6, 48); g.rotateY(PI / 2); g.translate(XO(XE + x), YE, ZE * side); L.push(g); });
   });
   B.push(cyl(0.04, 0.04, 0.02, 'y', 10.4, 0.84, 0, 16));
   c.add(merge(B), mR, null, 'Extinguisher bottles, smoke detector'); c.add(merge(L), flowMat(c, 0xff4f4f, 'fire'), null, 'Extinguishing lines and detection loops');
@@ -190,7 +190,7 @@ c = comp({
   facts: [['Air data', 'pitot-static probes on both sides'], ['Stall protection', '2 vanes: shaker, pusher'], ['Navigation', 'GPS with SBAS, VOR/ILS, DME, inertial reference'], ['Warnings', 'TCAS II, terrain warning (TAWS)']],
   parts: ['Weather radar', 'Pitot-static probes', 'Angle-of-attack vanes', 'Ice detectors', 'VHF', 'ATC and TCAS', 'DME', 'GPS', 'Radio altimeter']
 });
-const PROBES = [[2.30, -0.06, 1], [2.30, -0.06, -1]], VANES = [[2.42, 0.12, 1], [2.42, 0.12, -1]];
+const PROBES = [[2.32, -0.30, 1], [2.32, -0.30, -1]], VANES = [[2.32, -0.09, 1], [2.32, -0.09, -1]];
 const RADAR = new T.Group();
 (function () {
   const mA = c.m(0x2c3440, { metal: 0.4, rough: 0.45 }), mW = c.m(0xf2f4f6, paint()), mP = c.m(0xb7c0c8, { metal: 0.9, rough: 0.25 });
@@ -205,16 +205,16 @@ const RADAR = new T.Group();
     g.applyMatrix4(new T.Matrix4().makeBasis(V(1, 0, 0), n, zA).setPosition(p[0], p[1], p[2])); return g;
   };
   const top = PI / 2, bot = -PI / 2, A2 = [];
-  [[4.35, top, 0.05, 0.14], [6.02, top, 0.24, 0.24, 0.02, 1.25], [7.9, top, 0.045, 0.14], [9.9, top, 0.20, 0.22, 0.02, 1.25], [3.45, bot, 0.26, 0.26, 0.02, 1.3], [4.15, bot, 0.06, 0.12], [11.05, bot, 0.06, 0.12], [11.55, bot, 0.16, 0.18, 0.018, 1.2]].forEach(a => A2.push(blade(a[0], a[1], a[2], a[3], a[4], a[5])));
+  [[XO(7.17), top, 0.075, 0.09, 0.012, 1.3], [XO(7.72), top, 0.31, 0.27, 0.022, 1.75], [3.86, bot, 0.31, 0.22, 0.02, 2.3], [4.15, bot, 0.06, 0.12], [11.05, bot, 0.06, 0.12], [11.55, bot, 0.16, 0.18, 0.018, 1.2]].forEach(a => A2.push(blade(a[0], a[1], a[2], a[3], a[4], a[5])));
   c.add(merge(A2), mW, null, 'Antennas (VHF, ATC, TCAS, DME)');
-  c.add(merge([sph(0.06, 4.75, FT(4.75), 0, 1.3, 0.22, 1), sph(0.06, 5.05, FT(5.05), 0, 1.3, 0.22, 1), sph(0.09, 8.7, FT(8.7), 0, 1.6, 0.25, 0.8), box(0.12, 0.012, 0.09, 12.2, FB(12.2) - 0.003, 0.12), box(0.12, 0.012, 0.09, 12.2, FB(12.2) - 0.003, -0.12)]), mW, null, 'GPS antennas, ELT and radio altimeter antennas');
+  c.add(merge([sph(0.10, XO(3.99), RF, 0, 1.7, 0.32, 0.9), sph(0.055, XO(4.95), RF, 0, 1.3, 0.45, 1), sph(0.055, XO(5.34), RF, 0, 1.3, 0.45, 1), sph(0.06, XO(6.12), RF, 0, 1.4, 0.4, 1), sph(0.075, XO(8.42), RF, 0, 1.6, 0.4, 0.8), box(0.12, 0.012, 0.09, 12.2, FB(12.2) - 0.003, 0.12), box(0.12, 0.012, 0.09, 12.2, FB(12.2) - 0.003, -0.12)]), mW, null, 'GPS antennas, ELT and radio altimeter antennas');
   const P = [];
   PROBES.forEach(q => {
     const t = tOf(q[0], q[1], q[2]), b = fv3(q[0], t, 0), n = fnorm(q[0], t), e = b.clone().addScaledVector(n, 0.075);
     P.push(rod(b, b.clone().addScaledVector(n, 0.004), 0.040, 20), rod(b.clone().add(V(0.02, 0, 0)), e, 0.011, 8), cyl(0.0075, 0.0095, 0.17, 'x', e.x - 0.075, e.y, e.z, 10));
   });
   VANES.forEach(q => { const t = tOf(q[0], q[1], q[2]), b = fv3(q[0], t, 0.001), n = fnorm(q[0], t); P.push(rod(b, b.clone().addScaledVector(n, 0.006), 0.034, 22), rod(b, b.clone().addScaledVector(n, 0.035), 0.006, 8), box(0.075, 0.020, 0.008, b.x + 0.032, b.y + n.y * 0.035, b.z + n.z * 0.035)); });
-  SIDES.forEach(s => { const t = tOf(2.62, -0.38, s), b = fv3(2.62, t, 0), n = fnorm(2.62, t); P.push(rod(b, b.clone().addScaledVector(n, 0.055), 0.010, 8), rod(b, b.clone().addScaledVector(n, 0.004), 0.026, 18)); });
+  SIDES.forEach(s => { const t = tOf(2.82, -0.45, s), b = fv3(2.82, t, 0), n = fnorm(2.82, t); P.push(rod(b, b.clone().addScaledVector(n, 0.055), 0.010, 8), rod(b, b.clone().addScaledVector(n, 0.004), 0.026, 18)); });
   c.add(merge(P), mP, null, 'Pitot-static probes, angle-of-attack vanes, ice detectors');
 })();
 
@@ -238,11 +238,11 @@ const LIGHTS = [];
     const r = kind === 'land' ? 0.034 : kind === 'taxi' ? 0.024 : kind === 'beacon' ? 0.030 : 0.014;
     c.add(kind === 'beacon' ? sph(r, p.x, p.y, p.z, 1.7, 0.9, 1, 14, 10) : sph(r, p.x, p.y, p.z, 1.5, 1, 1, 12, 8), m, null, nm);
     const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: col, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0, fog: false }));
-    sp.position.copy(p); sp.scale.setScalar(size); sp.raycast = () => {}; sp.visible = false; c.g.add(sp);
+    sp.position.set(XT(p.x), p.y, p.z); sp.scale.setScalar(size); sp.raycast = () => {}; sp.visible = false; c.g.add(sp);
     LIGHTS.push({ m, sp, kind, col, size });
   };
   SIDES.forEach(side => {
-    const tip = V(SD.le(0.35) + 0.03, WL(0.35)[1] + 0.012, (WL(0.35)[0] + 0.012) * side);
+    const tip = V(XO(SD.le(0.35) + 0.03), WL(0.35)[1] + 0.012, (WL(0.35)[0] + 0.012) * side);
     add(tip, side > 0 ? 0xff2a2a : 0x2aff6a, 'nav', 1.3, side > 0 ? 'Red navigation light' : 'Green navigation light');
     add(tip.clone().add(V(0.10, 0.004, 0.02 * side)), 0xffffff, 'strobe', 3.4, 'Strobe');
     add(sideV(fv(W, 1.50, 0.004, 0), side), 0xfff3d6, 'land', 2.6, 'Landing light');
@@ -250,7 +250,7 @@ const LIGHTS = [];
     add(sideV(fv(HT, 0.9, 0.35, -1.0), side), 0xfff3d6, 'logo', 1.1, 'Logo light');
   });
   add(V(6.55, 0.02, halfW(6.55, 0.02) + 0.004), 0xfff3d6, 'scan', 0.9, 'Wing ice light');
-  add(V(FLEN + 0.045, sec(FLEN).yc, 0), 0xffffff, 'nav', 1.1, 'White tail light');
-  add(V(10.7, FT(10.7) + 0.008, 0), 0xff2a1a, 'beacon', 1.8, 'Upper beacon');
+  add(V(FLO + 0.045, sec(FLO).yc, 0), 0xffffff, 'nav', 1.1, 'White tail light');
+  add(V(XO(9.45), RF + 0.012, 0), 0xff2a1a, 'beacon', 1.8, 'Upper beacon');
   add(V(9.6, bfPt(9.6, -PI / 2)[1] - 0.006, 0), 0xff2a1a, 'beacon', 1.8, 'Lower beacon');
 })();

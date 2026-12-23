@@ -35,7 +35,7 @@ function knee(A, B, a, b, fd) {
   const n = fd.clone().addScaledVector(u, -fd.dot(u)).normalize();
   return A.clone().addScaledVector(u, k).addScaledVector(n, h);
 }
-const GEAR = { MP: V(8.62, -1.06, 1.62), MA: V(9.00, GY + 0.300, 1.65), MR: 90 * D2R, NP: V(2.10, -0.62, 0), NA: V(1.97, GY + 0.222, 0), NR: -86 * D2R, act: [], brace: null };
+const GEAR = { MP: V(8.22, -1.105, 1.62), MA: V(8.68, GY + 0.300, 1.65), MR: 90 * D2R, NP: V(1.90, -0.62, 0), NA: V(1.62, gyAt(1.62) + 0.222, 0), NR: -86 * D2R, act: [], brace: null };
 
 c = comp({
   id: 'hauptfahrwerk', name: 'Main landing gear', cat: 'Landing gear', ata: '32-10', color: 0x9aa7b3, cast: true, recv: true, anchor: [9.1, -1.5, 2.0],
@@ -45,7 +45,7 @@ c = comp({
 });
 (function () {
   const mS = c.m(0xe4e7ea, { metal: 0.25, rough: 0.42 }), mC = c.m(0xeef2f5, { metal: 1, rough: 0.1 }), mT = c.m(0x2d2f32, { metal: 0, rough: 0.9, env: 0.45 }), mW = c.m(0xc9ced3, { metal: 0.55, rough: 0.42 }), mB = c.m(0x2c2e31, { metal: 0.55, rough: 0.6 }), mH = c.m(0x2a2d31, { metal: 0.3, rough: 0.5 });
-  const P = GEAR.MP, A = GEAR.MA, K = V(8.70, GY + 0.40, 1.68);        // K = Drehpunkt der Schwinge am unteren Ende des Beins
+  const P = GEAR.MP, A = GEAR.MA, K = V(8.33, GY + 0.40, 1.68);        // K = Drehpunkt der Schwinge am unteren Ende des Beins
   const S = [], C = [], H = [], d = K.clone().sub(P), L = d.length(); d.normalize(); const at = k => P.clone().addScaledVector(d, k);
   /* Bein: Lagerachse, schlanker Hauptträger, Gabel für die Schwinge */
   S.push(cyl(0.045, 0.045, 0.46, 'x', P.x, P.y, P.z, 16)); [-0.21, 0.21].forEach(dx => S.push(cyl(0.062, 0.062, 0.05, 'x', P.x + dx, P.y, P.z, 16)));
@@ -79,7 +79,7 @@ c = comp({
     c.add(sideGeo(LD, side), mD, pv.inner, 'Leg door' + nm);
     pv.side = side; ANIM.gearM.push(pv);
     /* elektrischer Stellantrieb (Kugelgewindetrieb): Gehäuse fest im Flügel, Spindel am Bein */
-    const S1 = sideV(V(8.80, -0.98, 1.22), side), arm = V(0.05, 0, -0.05);
+    const S1 = sideV(V(8.40, -1.13, 1.16), side), arm = V(0.05, 0, -0.05);
     const tubeM = stick(mS, 0.030, 12, c.g, 'Electric gear actuator' + nm), rodM = stick(mC, 0.017, 10, c.g, 'Electric gear actuator' + nm);
     GEAR.act.push({ pv, side, S1, loc: at(0.22).add(arm), tubeM, rodM });
     c.add(cyl(0.04, 0.04, 0.13, 'x', S1.x + 0.06, S1.y + 0.03, S1.z, 14), mH, null, 'Electric motor of the actuator' + nm);
@@ -98,7 +98,7 @@ c = comp({
 });
 (function () {
   const mS = c.m(0xe4e7ea, { metal: 0.25, rough: 0.42 }), mC = c.m(0xeef2f5, { metal: 1, rough: 0.1 }), mT = c.m(0x2d2f32, { metal: 0, rough: 0.9, env: 0.45 }), mW = c.m(0xc9ced3, { metal: 0.55, rough: 0.42 }), mH = c.m(0x2c2e31, { metal: 0.55, rough: 0.6 });
-  const P = GEAR.NP, A = GEAR.NA, F = V(2.045, GY + 0.50, 0), d = F.clone().sub(P), L = d.length(); d.normalize(); const at = k => P.clone().addScaledVector(d, k);
+  const P = GEAR.NP, A = GEAR.NA, F = V(1.745, gyAt(1.70) + 0.50, 0), d = F.clone().sub(P), L = d.length(); d.normalize(); const at = k => P.clone().addScaledVector(d, k);
   const pv = pivot(c.g, P, P.clone().add(V(0, 0, 1)), 1); ANIM.gearN = pv;
   const S = [rod(at(-0.05), at(0.10), 0.055, 18), rod(at(0.06), at(0.56), 0.043, 18), rod(at(0.53), at(0.58), 0.050, 18), cyl(0.032, 0.032, 0.30, 'z', P.x, P.y, P.z, 12)];
   SIDES.forEach(s => S.push(cyl(0.044, 0.044, 0.03, 'z', P.x, P.y, 0.135 * s, 14)));
@@ -118,7 +118,7 @@ c = comp({
   c.add(merge([t].concat(ch)), mT, pv.inner, 'Tyre 450 × 190-5 with chine');
   const w1 = wheelGeo(R, WD, RR), w2 = mirrorZ(w1); [w1, w2].forEach(g => g.translate(A.x, A.y, 0)); c.add(merge([w1, w2]), mW, pv.inner, 'Rim');
   /* Knickstrebe: oben vorn im Schacht, unten am Bein */
-  GEAR.brace = { S1: V(1.55, -0.52, 0), loc: at(0.30), a: 0, b: 0, m1: stick(mS, 0.020, 10, c.g, 'Drag strut'), m2: stick(mS, 0.020, 10, c.g, 'Drag strut') };
+  GEAR.brace = { S1: V(1.36, -0.52, 0), loc: at(0.30), a: 0, b: 0, m1: stick(mS, 0.020, 10, c.g, 'Drag strut'), m2: stick(mS, 0.020, 10, c.g, 'Drag strut') };
   const B = GEAR.brace, L0 = B.loc.distanceTo(B.S1); B.a = L0 * 0.5; B.b = L0 * 0.5 + 1e-4;
   /* Schacht */
   const nb = NLG_BAY, mBay = c.m(0x8d969e, { metal: 0.3, rough: 0.7 }), Y1 = -0.44, BW = [], yb = x => FB(x) + 0.02, X = uniq(stepsBy(nb.x0, nb.x1, 0.12));

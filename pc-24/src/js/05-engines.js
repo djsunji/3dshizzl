@@ -3,19 +3,21 @@
    Bauform: Zweiwellen-Mantelstrom, 1 Fan-Stufe mit breiten Schaufeln ohne Dämpfer und axiale Mitteldruckstufen (N1),
    einstufiger Radialverdichter (N2), Ringbrennkammer, 1-stufige Hochdruck- und 2-stufige Niederdruckturbine, gemeinsame lange Düse.
    Kein Schubumkehrer. Die Innenteile sind nach der veröffentlichten Bauform der FJ44-Reihe vereinfacht gezeichnet. */
-const XE = 11.50, YE = 0.47, ZE = 1.43;
-const EN = { R: 0.48, L: 3.15, FN: 3.15, RV: 2.05 };        // grösster Radius, Gesamtlänge, Ende der Düse, Beginn des Düsenteils
-const enOut = pchip([[0, 0.385], [0.03, 0.418], [0.12, 0.445], [0.40, 0.473], [0.85, 0.480], [1.45, 0.474], [2.05, 0.436], [2.65, 0.366], [3.15, 0.298]]);
-const enIn = pchip([[0, 0.385], [0.04, 0.354], [0.20, 0.335], [0.50, 0.326], [0.74, 0.306], [0.95, 0.312], [1.30, 0.356], [1.75, 0.384], [2.20, 0.366], [2.70, 0.320], [3.15, 0.286]]);
-const enCore = pchip([[0.92, 0.178], [1.10, 0.205], [1.40, 0.248], [1.85, 0.250], [2.20, 0.222], [2.52, 0.180]]);
-const enPlug = pchip([[2.28, 0.115], [2.42, 0.118], [2.58, 0.092], [2.72, 0.052], [2.80, 0.012]]);
-/* Austrittsebene leicht schräg: unten etwas länger als oben (Exact-Düse, lenkt den Strahl bei wenig Fahrt rund 3° nach oben) */
-const enScarf = (x, y) => x - 0.055 * sstep(2.6, 3.15, x) * (y / 0.29);
+const XE = 10.83, YE = 0.44, ZE = 1.40;
+const EN = { R: 0.52, L: 2.85, FN: 2.85, RV: 1.95 };        // grösster Radius, Gesamtlänge, Ende der Düse, Beginn des Düsenteils
+/* Gondel nach Fotos: polierte Lippe, bauchige Mitte, stark eingezogen zur kleinen Düse */
+const enOut = pchip([[0, 0.318], [0.03, 0.345], [0.12, 0.380], [0.35, 0.440], [0.65, 0.492], [1.00, 0.518], [1.30, 0.517], [1.65, 0.488], [2.00, 0.428], [2.40, 0.335], [2.70, 0.252], [2.85, 0.208]]);
+const enIn = pchip([[0, 0.318], [0.04, 0.298], [0.20, 0.290], [0.50, 0.300], [0.74, 0.306], [0.95, 0.312], [1.30, 0.356], [1.75, 0.376], [2.05, 0.352], [2.40, 0.292], [2.85, 0.198]]);
+const enCore = pchip([[0.92, 0.178], [1.10, 0.205], [1.40, 0.248], [1.85, 0.245], [2.15, 0.200], [2.40, 0.150]]);
+const enPlug = pchip([[2.16, 0.105], [2.28, 0.108], [2.42, 0.085], [2.56, 0.045], [2.64, 0.012]]);
+/* Austrittsebene leicht schräg: unten etwas länger als oben (Exact-Düse, lenkt den Strahl bei wenig Fahrt rund 3° nach oben);
+   der hintere Teil der Gondel steigt leicht an */
+const enScarf = (x, y) => x - 0.05 * sstep(2.3, 2.85, x) * (y / 0.20), enRise = x => 0.055 * sstep(1.5, 2.85, x) + 0.02 * (1 - sstep(0, 0.6, x));
 function buildFJ44(no) {
   const root = new T.Group(), comps = [], byId = {}, SPIN = [];
   const mk = (id, name, spool, inner) => { const c = { id, name, spool: spool || 0, g: new T.Group(), stat: new T.Group(), rot: new T.Group(), inner: !!inner }; c.g.add(c.stat, c.rot); root.add(c.g); comps.push(c); byId[id] = c; return c; };
   const add = (c, geo, m, rot) => { const me = new T.Mesh(geo, m); (rot ? c.rot : c.stat).add(me); return me; };
-  const scarf = g => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setX(i, enScarf(p.getX(i), p.getY(i))); return g; };
+  const scarf = g => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setXY(i, enScarf(x, y), y + enRise(x)); } return g; };
   const shell = (f, x0, x1, n, seg) => scarf(lathe(range(x0, x1, n).map(x => [f(x), x]), seg || 56, 'x'));
   const disc = (x, r0, r1, w) => lathe([[r0, x - w / 2], [r1, x - w / 2], [r1, x + w / 2], [r0, x + w / 2]], 32, 'x');
   /* Schaufelkranz: n Schaufeln von r0 bis r1 in Station x, Sehne ch, Anstellung st */
@@ -40,13 +42,13 @@ function buildFJ44(no) {
   const mPaint = mat(0xf2f4f6, paint({ rough: 0.35, side: T.DoubleSide })), mLip = mat(0xe3e7ea, { metal: 1, rough: 0.12 }), mDuct = mat(0x8a929a, { metal: 0.4, rough: 0.55, side: T.DoubleSide });
   const inlet = mk('inlet', 'Air intake');
   add(inlet, shell(enOut, 0.08, 0.52, 12), mPaint); add(inlet, shell(enIn, 0.08, 0.60, 14), mDuct);
-  add(inlet, lathe(range(0.08, 0, 8).map(x => [enIn(x), x]).concat(range(0, 0.08, 8).slice(1).map(x => [enOut(x), x])), 56, 'x'), mLip);
+  add(inlet, scarf(lathe(range(0.08, 0, 8).map(x => [enIn(x), x]).concat(range(0, 0.08, 8).slice(1).map(x => [enOut(x), x])), 56, 'x')), mLip);
   const cowl = mk('fancowl', 'Engine cowl');
   add(cowl, shell(enOut, 0.52, EN.RV, 20), mPaint); add(cowl, shell(enIn, 0.60, EN.RV, 18), mDuct);
-  [0.52, EN.RV].forEach(x => add(cowl, lathe([[enOut(x) + 0.0006, x - 0.0025], [enOut(x) + 0.0015, x], [enOut(x) + 0.0006, x + 0.0025]], 56, 'x'), mat(0x7c858d, { metal: 0.6, rough: 0.4 })));
+  [0.52, EN.RV].forEach(x => add(cowl, scarf(lathe([[enOut(x) + 0.0006, x - 0.0025], [enOut(x) + 0.0015, x], [enOut(x) + 0.0006, x + 0.0025]], 56, 'x')), mat(0x7c858d, { metal: 0.6, rough: 0.4 })));
   const noz = mk('nozzle', 'Exact nozzle (no moving parts)');
   add(noz, shell(enOut, EN.RV, EN.FN - 0.10, 16), mPaint); add(noz, shell(enOut, EN.FN - 0.10, EN.FN, 4), mat(0x9a9288, { metal: 0.85, rough: 0.35, side: T.DoubleSide }));
-  add(noz, shell(x => lerp(enIn(x), enOut(x), x > 3.10 ? (x - 3.10) / 0.05 * 0.9 : 0), EN.RV, EN.FN, 20), mat(0x6f675f, { metal: 0.75, rough: 0.5, side: T.DoubleSide }));
+  add(noz, shell(x => lerp(enIn(x), enOut(x), x > 2.80 ? (x - 2.80) / 0.05 * 0.9 : 0), EN.RV, EN.FN, 20), mat(0x6f675f, { metal: 0.75, rough: 0.5, side: T.DoubleSide }));
   const mFan = mat(0x6a737c, { metal: 0.9, rough: 0.28, side: T.DoubleSide }), mLP = mat(0x4f9fd0, { metal: 0.6, rough: 0.35 }), mHP = mat(0x2fb3a8, { metal: 0.6, rough: 0.35, side: T.DoubleSide }), mHot = mat(0xd9643a, { metal: 0.6, rough: 0.4 }), mLPT = mat(0xd39a3a, { metal: 0.6, rough: 0.4 });
   const fan = mk('fan', 'Fan and spinner', 1, false), spN = [[0.001, 0.50], [0.025, 0.525], [0.052, 0.565], [0.080, 0.615], [0.102, 0.675], [0.108, 0.80]];
   add(fan, lathe(spN, 28, 'x'), mat(0x2c3238, { metal: 0.6, rough: 0.35 }), true);
@@ -56,7 +58,7 @@ function buildFJ44(no) {
   const ogv = mk('ogv', 'Outlet guide vanes', 0, false);
   add(ogv, blades(1.02, 0.195, 0.322, 34, 0.07, 0.12, 0.004), mat(0x9aa3ac, { metal: 0.6, rough: 0.4 }));
   const casing = mk('casing', 'Core cowl and case', 0, false);
-  add(casing, lathe(range(0.92, 2.52, 20).map(x => [enCore(x), x]), 48, 'x'), mat(0xaab1b8, { metal: 0.75, rough: 0.35, side: T.DoubleSide }));
+  add(casing, lathe(range(0.92, 2.40, 20).map(x => [enCore(x), x]), 48, 'x'), mat(0xaab1b8, { metal: 0.75, rough: 0.35, side: T.DoubleSide }));
   const ipc = mk('ipc', 'Intermediate-pressure compressor (axial, on the N1 shaft)', 1, true);
   const I1 = []; [0.98, 1.05, 1.12].forEach((x, i) => { const r1 = 0.165 - i * 0.006, r0 = 0.105 + i * 0.008; I1.push(blades(x, r0, r1, 30 + i * 5, 0.030, 0.65, 0.003), disc(x, 0.045, r0, 0.022)); });
   add(ipc, merge(I1), mLP, true);
@@ -76,8 +78,8 @@ function buildFJ44(no) {
   add(shafts, cyl(0.022, 0.022, 1.34, 'x', 1.40, 0, 0, 14), mat(0x4c8fd9, { metal: 0.7, rough: 0.3 }));
   add(shafts, cyl(0.040, 0.040, 0.58, 'x', 1.52, 0, 0, 16, true), mat(0xe27b3b, { metal: 0.7, rough: 0.3, side: T.DoubleSide }));
   const mixer = mk('mixer', 'Core nozzle and exhaust cone', 0, false);
-  add(mixer, lathe(range(2.28, 2.80, 16).map(x => [enPlug(x), x]), 40, 'x'), mat(0x7c746a, { metal: 0.85, rough: 0.45 }));
-  add(mixer, lathe(range(2.20, 2.52, 6).map(x => [enCore(x) - 0.010, x]), 40, 'x'), mat(0x4e4740, { metal: 0.8, rough: 0.5, side: T.DoubleSide }));
+  add(mixer, lathe(range(2.16, 2.64, 16).map(x => [enPlug(x), x]), 40, 'x'), mat(0x7c746a, { metal: 0.85, rough: 0.45 }));
+  add(mixer, lathe(range(2.10, 2.40, 6).map(x => [enCore(x) - 0.010, x]), 40, 'x'), mat(0x4e4740, { metal: 0.8, rough: 0.5, side: T.DoubleSide }));
   /* Anbaugeräte unten am Kerntriebwerk */
   const agb = mk('agb', 'Accessories: gearbox, starter-generator, fuel unit, oil pump and tank', 0, true);
   add(agb, merge([rbox(0.34, 0.05, 0.15, 0.015, 1.42, -0.275, 0), cyl(0.052, 0.052, 0.20, 'x', 1.26, -0.29, 0.045, 18), rbox(0.12, 0.065, 0.075, 0.012, 1.60, -0.29, 0.03), cyl(0.028, 0.028, 0.09, 'x', 1.58, -0.29, -0.05, 14), sph(0.040, 1.40, -0.245, 0.13, 1.9, 1, 1)]), mat(0xd9a54a, { metal: 0.5, rough: 0.45 }));
@@ -109,9 +111,9 @@ c = comp({
   parts: ['Pylon', 'Mount beams']
 });
 (function () {
-  const PY = { le: s => 12.02 + 0.30 * (s - 0.6), ch: s => 1.95 - 0.25 * (s - 0.6), tc: () => 0.10, cam: 0, pt: (x, h, s) => [x, YE - 0.03 + h + 0.03 * (s - 0.6), s] };
+  const PY = { le: s => 11.42 + 0.30 * (s - 0.6), ch: s => 1.95 - 0.25 * (s - 0.6), tc: () => 0.10, cam: 0, pt: (x, h, s) => [x, YE - 0.03 + h + 0.03 * (s - 0.6), s] };
   c.add(both(foilGeo(PY, [0.35, 0.6, 0.8, 1.0, 1.15], 0, 1, { nF: 18 })), c.m(0xffffff, paint({ rough: 0.4 })), null, 'Pylon');
-  c.add(both(merge([12.55, 13.35].map(x => box(0.055, 0.09, 0.75, x, YE - 0.02, 0.86)))), c.m(0x8a939b, { metal: 0.7, rough: 0.4 }), null, 'Mount beams', { cast: false });
+  c.add(both(merge([11.95, 12.75].map(x => box(0.055, 0.09, 0.75, x, YE - 0.02, 0.86)))), c.m(0x8a939b, { metal: 0.7, rough: 0.4 }), null, 'Mount beams', { cast: false });
 })();
 const MAPE = { inlet: 'gondel', fancowl: 'gondel', nozzle: 'gondel', agb: 'anbau' };
 const ENG = [];

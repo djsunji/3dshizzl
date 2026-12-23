@@ -1,3 +1,4 @@
+WARP.on = false;                          // Flügel, Leitwerk, Fahrwerk und Triebwerke stehen auf wirklichen Stationen
 /* ====================== TRAGFLÄCHEN-PROFILE ====================== */
 const NACA = f => 5 * (0.2969 * Math.sqrt(f) - 0.1260 * f - 0.3516 * f * f + 0.2843 * f * f * f - 0.1036 * f * f * f * f);
 /* Punkt auf einem Profil: D = Flächendefinition, s = Spannweitenstation, f = Sehnenanteil, side +1 oben, -1 unten, 0 Skelettlinie */
@@ -6,7 +7,9 @@ function foilPt(D, s, f, side, sc) {
   const le = D.le(s), c = D.ch(s), t = D.tc(s), tw = D.tw ? D.tw(s) : 0, cam = D.cam || 0;
   const h = c * (cam * 4 * f * (1 - f) + side * NACA(f) * t * (sc || 1));
   const dx = f * c - 0.25 * c, xq = le + 0.25 * c;
-  return D.pt(xq + dx * Math.cos(tw) + h * Math.sin(tw), h * Math.cos(tw) - dx * Math.sin(tw), s);
+  const p = D.pt(xq + dx * Math.cos(tw) + h * Math.sin(tw), h * Math.cos(tw) - dx * Math.sin(tw), s);
+  if (WARP.on) p[0] = XO(p[0]);                                // Anlagen im Bauraster greifen auf den Flügel zu
+  return p;
 }
 const fv = (D, s, f, side, sc) => { const p = foilPt(D, s, f, side, sc); return V(p[0], p[1], p[2]); };
 /* geschlossener Flächenabschnitt zwischen den Stationen ss, Sehnenbereich f0..f1 (Zahl oder Funktion der Station), mit Endkappen.
@@ -29,6 +32,7 @@ function foilGeo(D, ss, f0, f1, o) {
     P.forEach(p => pos.push(p[0], p[1], p[2]));
     for (let i = 1; i < P.length; i++) { if ((e === 1) !== !!o.inv) idx.push(0, i, i + 1); else idx.push(0, i + 1, i); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    if (o.uv) { const q = loop.map(L => o.uv(s, Math.max(0, fOf(s, L)), L[1])), m = q.reduce((a, b) => [a[0] + b[0] / q.length, a[1] + b[1] / q.length], [0, 0]); g.setAttribute('uv', new T.Float32BufferAttribute([m, ...q].flat(), 2)); }
     parts.push(g);
   });
   return merge(parts);
@@ -36,15 +40,15 @@ function foilGeo(D, ss, f0, f1, o) {
 
 /* ---------- Flügel (Station s = Abstand von der Rumpfmitte, linke Seite) ---------- */
 /* PC-24: Spannweite 17,00 m, Flügelfläche 30,91 m², MAC 1,997 m (EASA-Datenblatt A.594). Daraus folgt ein Trapezflügel mit 2,81 m
-   Wurzel- und 0,83 m Spitzentiefe; Vorderkante rund 17° gepfeilt, Hinterkante fast gerade. SB = Anschluss an die Verkleidung,
+   Wurzel- und 0,83 m Spitzentiefe; die Vorderkante ist nach den Fotos rund 24° gepfeilt, die Hinterkante rund 12°. SB = Anschluss an die Verkleidung,
    KINK = Trennung der beiden Klappen, TIP = Beginn der Randkappe */
 const SB = 1.30, KINK = 3.56, TIP = 8.12;
 const W = {
-  le: s => 6.75 + 0.306 * s,
-  te: s => 9.557 + 0.0734 * s,
+  le: s => 5.62 + 0.4450 * s,
+  te: s => 8.427 + 0.2124 * s,
   ch: s => W.te(s) - W.le(s),
   tc: s => s <= SB ? 0.150 : lerp(0.150, 0.120, (s - SB) / (TIP - SB)),
-  yr: s => -1.215 + 0.128 * s,                               // rund 7° V-Stellung (aus dem Foto)
+  yr: s => -1.165 + 0.069 * s,                               // rund 4° V-Stellung (aus zwei Fotos)
   tw: s => s <= SB ? 0.035 : lerp(0.035, -0.02, (s - SB) / (TIP - SB)),   // Einstellwinkel an der Wurzel, Schränkung nach aussen
   cam: 0.014,
   pt: (x, h, s) => [x, W.yr(s) + h, s]
@@ -54,13 +58,13 @@ const FLAP_S = [[SB + 0.04, 3.54], [3.58, 5.60]], AIL_S = [5.65, 7.78];
 /* je Flügel zwei Bodenspoiler innen, dann zwei Multifunktionsspoiler */
 const SPOIL_S = [[1.55, 2.42], [2.45, 3.32], [3.66, 4.50], [4.53, 5.37]];
 const SPOIL_NM = ['Inboard ground spoiler', 'Outboard ground spoiler', 'Inboard multifunction spoiler', 'Outboard multifunction spoiler'];
-const CF = s => lerp(0.74, 0.50, clamp((s - SB) / (5.60 - SB), 0, 1));   // Klappentiefe in m
+const CF = s => lerp(0.56, 0.47, clamp((s - SB) / (5.60 - SB), 0, 1));   // Klappentiefe in m
 const fFlap = s => 1 - CF(s) / W.ch(s), fTab = s => 1 - 0.28 * CF(s) / W.ch(s), fFore = s => 1 - 0.84 * CF(s) / W.ch(s), fAil = 0.74;
 const inFlap = s => FLAP_S.some(r => s > r[0] && s < r[1]);
 /* Randkappe: u = 0 bis 1 an der Spitze; Vorderkante läuft gerundet nach hinten, keine Winglets */
 const WL = (function () {
   const N = 60, P = [[TIP, W.yr(TIP), 0]], len = 0.386; let y = W.yr(TIP), z = TIP;
-  for (let i = 1; i <= N; i++) { const u = (i - 0.5) / N, a = lerp(7.3, 13, u) * D2R, d = len / N; y += Math.sin(a) * d; z += Math.cos(a) * d; P.push([z, y, a]); }
+  for (let i = 1; i <= N; i++) { const u = (i - 0.5) / N, a = lerp(3.95, 9, u) * D2R, d = len / N; y += Math.sin(a) * d; z += Math.cos(a) * d; P.push([z, y, a]); }
   return u => { const k = clamp(u, 0, 1) * N, i = Math.min(N - 1, Math.floor(k)), f = k - i, a = P[i], b = P[i + 1]; return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)]; };
 })();
 const SD = {
@@ -68,18 +72,18 @@ const SD = {
   pt: (x, h, u) => { const q = WL(u), a = q[2]; return [x, q[1] + h * Math.cos(a), q[0] - h * Math.sin(a)]; }
 };
 /* T-Leitwerk: trimmbare Höhenflosse oben auf der gepfeilten Seitenflosse. Höhe über Grund 5,30 m */
-const HTY = 3.05;
-const HT = { le: s => 14.70 + 0.397 * s, ch: s => 1.55 - 0.235 * s, tc: () => 0.10, cam: 0, pt: (x, h, s) => [x, HTY + h, s] };     // Spannweite 6,80 m
-const HTIP = 3.40, HPIV = 15.62;           // Drehachse am hinteren Holm
+const HTY = 2.91, CAPY = 3.20;
+const HT = { le: s => 14.42 + 0.318 * s, ch: s => 1.80 - 0.158 * s, tc: () => 0.10, cam: 0, pt: (x, h, s) => [x, HTY + h, s] };     // Spannweite 6,80 m
+const HTIP = 3.40, HPIV = 15.55;           // Drehachse am hinteren Holm
 const VT = {
-  base: 0.40, H: 2.65, leL: h => 12.80 + 0.757 * h, te: h => 15.88 - 0.085 * h,
+  base: 0.40, H: 2.27, leL: h => 11.88 + 0.905 * h, te: h => 15.05 + 0.495 * h,
   le: h => VT.leL(h),
   ch: h => VT.te(h) - VT.le(h), tc: h => 0.095 * (VT.te(h) - VT.leL(h)) / VT.ch(h), cam: 0, pt: (x, t, h) => [x, VT.base + h, t]
 };
 
 /* Seitenleitwerk in ATPLReady-Farben: fast schwarzes Dunkelblau, weisser Ring mit AR-Monogramm, auf beiden Seiten lesbar.
    Die Textur liegt eben in (x, y) über Flosse und Ruder; VTL = Mitte des Rings und Kantenlänge der Textur in m */
-const VTL = { xc: 14.86, yc: 2.06, span: 1.30 };
+const VTL = { xc: 14.60, yc: 1.80, span: 1.62 };
 const VTEX = (function () {
   const N = LOW ? 512 : 1024, cvs = document.createElement('canvas'); cvs.width = cvs.height = N;
   const q = cvs.getContext('2d'); q.fillStyle = LIV.tail; q.fillRect(0, 0, N, N);
@@ -116,23 +120,24 @@ const wingUV = (s, f, side) => [f, (side > 0 ? 0.5 : 0) + 0.5 * s / 9];
 
 /* ====================== FLÜGEL ====================== */
 c = comp({
-  id: 'fluegel', name: 'Wing', short: 'Wing', cat: 'Structure', ata: '57', color: 0xc3c8cd, cast: true, recv: true, anchor: [9.2, -0.45, 5.2],
+  id: 'fluegel', name: 'Wing', short: 'Wing', cat: 'Structure', ata: '57', color: 0xc3c8cd, cast: true, recv: true, anchor: [8.8, -0.45, 5.2],
   text: 'The wing is made for two opposite jobs: 440 knots in cruise and landings on short, even unpaved runways. It has little sweep and a wing area of 30.91 m², only 275 kg/m² wing loading, so the stall speed stays low. The upper and lower skins are milled from solid aluminium and form the two wing tanks. There are no slats, fences or vortex generators: the large flaps alone deliver the extra lift. The wing sits low and passes below the cabin; the engines stand above it, so the wing shields their intakes from stones and spray.',
-  facts: [['Wingspan', '17.00 m'], ['Wing area', '30.91 m²'], ['Aspect ratio', 'approx. 9.3'], ['MAC', '2.00 m'], ['Leading-edge sweep', 'approx. 17° (estimated)'], ['Wing loading', '275 kg/m² at MTOM']],
+  facts: [['Wingspan', '17.00 m'], ['Wing area', '30.91 m²'], ['Aspect ratio', 'approx. 9.3'], ['MAC', '2.00 m'], ['Leading-edge sweep', 'approx. 24° (from photos)'], ['Wing loading', '275 kg/m² at MTOM']],
   parts: ['Wing box', 'Trailing edge', 'Flap track fairings']
 });
 /* Verkleidung einer Klappenschiene: vorderer Teil fest am Flügel, hinterer Teil fährt mit der Klappe */
+const CANOE = [[1.95, 9.27], [3.45, 9.44], [5.20, 9.72]];     // Station und hinteres Ende der drei grossen Verkleidungen, aus zwei Fotos
 function canoe(s, part) {
-  const xa = W.le(s) + 0.56 * W.ch(s), xb = W.te(s) + 0.17, xs = W.le(s) + (fFlap(s) + 0.03) * W.ch(s), secs = [];
-  const us = part === 0 ? range(0, (xs - xa) / (xb - xa), 10) : range((xs - xa) / (xb - xa), 1, 12);
+  const xb = CANOE.find(q => q[0] === s)[1], xa = W.le(s) + 0.50 * W.ch(s), xs = W.le(s) + (fFlap(s) + 0.03) * W.ch(s), secs = [];
+  const us = part === 0 ? range(0, (xs - xa) / (xb - xa), 12) : range((xs - xa) / (xb - xa), 1, 16);
   us.forEach(u => {
-    const xx = lerp(xa, xb, u), f = Math.min(1, (xx - W.le(s)) / W.ch(s)), sh = Math.pow(Math.sin(PI * Math.pow(clamp(u, 0.001, 0.999), 0.75)), 0.7);
-    const yl = foilPt(W, s, f, -1)[1] + (xx > W.te(s) ? -0.02 * (xx - W.te(s)) : 0);
-    secs.push({ x: xx, y1: yl + 0.04 * clamp((1 - f) / 0.25, 0, 1), y0: yl - 0.155 * sh - 0.008, w: 0.012 + 0.055 * sh, z: s });
+    const xx = lerp(xa, xb, u), f = Math.min(1, (xx - W.le(s)) / W.ch(s)), sh = Math.pow(Math.sin(PI * Math.pow(clamp(u, 0.001, 0.999), 0.80)), 0.62);
+    const yl = foilPt(W, s, f, -1)[1] - 0.10 * Math.max(0, xx - W.te(s));
+    secs.push({ x: xx, y1: yl + 0.05 * clamp((1 - f) / 0.25, 0, 1) + 0.004, y0: yl - 0.205 * sh - 0.006, w: 0.010 + 0.072 * sh, z: s });
   });
-  return loft(secs, 2.3, 14);
+  return loft(secs, 2.2, 18);
 }
-const CANOE_S = [2.30, 3.95, 5.30];
+const CANOE_S = CANOE.map(q => q[0]);
 (function () {
   const L = [], WB = uniq([0, SB, SB + 0.04, FLAP_S[0][1], FLAP_S[1][0], FLAP_S[1][1], AIL_S[0], AIL_S[1], TIP]);
   for (let i = 0; i < WB.length - 1; i++) {
@@ -154,7 +159,7 @@ SIDES.forEach(side => c.add(sph(0.022, SD.le(0.35) + 0.05, WL(0.35)[1] + 0.012, 
 c.add(both(merge([].concat([6.9, 7.45, 7.95].map(s => { const p = fv(W, s, 1, 0); return rod(p, p.clone().add(V(0.10, 0, 0)), 0.003, 5); }), [0.6].map(u => { const p = foilPt(SD, u, 1, 0), q = V(p[0], p[1], p[2]); return rod(q, q.clone().add(V(0.10, 0, 0)), 0.003, 5); })))), c.m(0x2a2e33, { metal: 0.3, rough: 0.6 }), null, 'Static dischargers', { cast: false });
 
 c = comp({
-  id: 'fluegelstruktur', name: 'Wing structure', cat: 'Structure', ata: '57-10', color: 0x8fa3b5, vis: false, anchor: [8.7, -0.7, 4.6],
+  id: 'fluegelstruktur', name: 'Wing structure', cat: 'Structure', ata: '57-10', color: 0x8fa3b5, vis: false, anchor: [8.3, -0.7, 4.6],
   text: 'The front and rear spars together with the upper and lower skins form the load-carrying wing box, which runs through below the cabin from tip to tip. The skins are milled from solid plates with their stiffeners in one piece. Ribs hold the shape and divide the tank into cells. The main landing gear is attached behind the rear spar.',
   facts: [['Spars', '2 (at approx. 15 % and 62 % chord, estimated)'], ['Skins', 'milled from solid aluminium'], ['Tank', 'the wing box itself, one tank per side']],
   parts: ['Front spar', 'Rear spar', 'Ribs', 'Gear support beam']
@@ -169,14 +174,14 @@ c = comp({
 
 /* ====================== FLUGSTEUERUNG ====================== */
 c = comp({
-  id: 'vorderkante', name: 'Wing leading edge', short: 'Leading edge', cat: 'Structure', ata: '57-40', color: 0xd3d8dc, cast: true, recv: true, label: false, anchor: [7.9, -0.75, 4.0],
+  id: 'vorderkante', name: 'Wing leading edge', short: 'Leading edge', cat: 'Structure', ata: '57-40', color: 0xd3d8dc, cast: true, recv: true, label: false, anchor: [7.45, -0.75, 4.0],
   text: 'The polished leading edge is bare metal, because warm bleed air flows behind it: it is the only part of the wing that is heated against ice, and paint would not last. It is a fixed, hard leading edge without slats. That makes the wing simple and light, but it also means that even a little frost or ice on it raises the stall speed.',
   facts: [['Slats', 'none'], ['Anti-ice', 'bleed air from the engines'], ['Surface', 'polished metal']], parts: ['Leading edge skin']
 });
 c.add(both(foilGeo(W, stepsBy(SB + 0.02, TIP, 0.4), 0, 0.075, { sc: 1.008, nF: 10, caps: false })), c.m(0xdde1e5, { metal: 0.95, rough: 0.2, side: T.FrontSide }), null, 'Leading edge skin');
 
 c = comp({
-  id: 'klappen', name: 'Flaps', short: 'Flaps', cat: 'Flight controls', ata: '27-50', color: 0xb9c6d2, cast: true, recv: true, anchor: [9.7, -0.85, 3.0],
+  id: 'klappen', name: 'Flaps', short: 'Flaps', cat: 'Flight controls', ata: '27-50', color: 0xb9c6d2, cast: true, recv: true, anchor: [8.95, -0.85, 3.0],
   text: 'An inboard and an outboard double-slotted Fowler flap per wing are the key to the short runways. They first run aft, which makes the wing larger, and then turn down, which adds camber and drag. The slots let fresh air through from below and keep the flow attached. The drive is electric: one power unit turns the shafts to all flaps, and a separate emergency supply can still move them. If the two sides disagree, the system stops so that no asymmetry can build up.',
   facts: [['Number', '2 per wing, double-slotted Fowler flaps'], ['Positions', '0, 8, 15, 33'], ['Take-off', '8 or 15'], ['Landing', '33'], ['V_FE', '200 kt (8 and 15), 175 kt (33)'], ['Drive', 'electric, with emergency power']],
   parts: ['Inboard flap', 'Outboard flap', 'Flap vanes', 'Flap track fairings', 'Drive shaft']
@@ -217,7 +222,7 @@ c = comp({
 })();
 
 c = comp({
-  id: 'spoiler', name: 'Spoilers', short: 'Spoiler', cat: 'Flight controls', ata: '27-60', color: 0xe08bd0, cast: true, recv: true, anchor: [9.0, -0.65, 3.6],
+  id: 'spoiler', name: 'Spoilers', short: 'Spoiler', cat: 'Flight controls', ata: '27-60', color: 0xe08bd0, cast: true, recv: true, anchor: [8.55, -0.65, 3.6],
   text: 'Four panels per wing in the model: two multifunction spoilers outboard and two ground spoilers inboard. The multifunction spoilers do three jobs. They help the ailerons at low speed, they act as airbrake in flight (half or full with the lever), and above Mach 0.75 they extend on their own to keep the aircraft from overspeeding. After touchdown all panels spring open: weight on wheels, thrust levers at idle and turning wheels are enough. This lift dump puts the weight on the wheels, which matters because there is no reverse thrust.',
   facts: [['Multifunction', 'roll assist, airbrake, lift dump'], ['Airbrake', '20° half, 35° full'], ['Ground spoilers', '50°, only on the ground'], ['Automatic', 'lift dump after touchdown, airbrake above M 0.75'], ['Panel count', 'per wing as in press reports, positions estimated']],
   parts: SPOIL_NM.slice()
@@ -240,15 +245,17 @@ c = comp({
   id: 'hoehenleitwerk', name: 'Horizontal stabilizer', short: 'Horizontal stabilizer', cat: 'Structure', ata: '55-10', color: 0xc3c8cd, cast: true, recv: true, anchor: [15.5, 3.1, 1.9],
   text: 'The stabiliser sits on top of the fin, clear of the engine jets. The whole surface tilts for pitch trim, moved by an electric actuator in the fin. Black rubber boots on the leading edge are the ice protection: they inflate in short pulses and break the ice off. The weak point of every T-tail is the deep stall: at a very large angle of attack the turbulent wake of the wing covers the elevators. That is why the PC-24 has a stick shaker and a stick pusher.',
   facts: [['Span', '6.80 m'], ['Trim range', '+10° to −5°'], ['Drive', 'electric trim actuator'], ['Ice protection', 'pneumatic boots'], ['Design', 'T-tail'], ['Protection', 'stick shaker and stick pusher']],
-  parts: ['Stabilizer', 'De-icing boots', 'Trim actuator', 'Bullet fairing']
+  parts: ['Stabilizer', 'De-icing boots', 'Trim actuator', 'Tip fences']
 });
 const THS = pivot(c.g, V(HPIV, HTY, -1), V(HPIV, HTY, 1), 1); ANIM.ths.push(THS);
 (function () {
   const L = [[0, 0.16, 1], [0.16, 3.12, 0.72], [3.12, HTIP, 1]].map(r => foilGeo(HT, stepsBy(r[0], r[1], 0.4), 0, r[2], { nF: 12 }));
   c.add(both(merge(L)), c.m(0xb3b9bf, paint({ rough: 0.46 })), THS.inner, 'Stabilizer');
-  c.add(both(foilGeo(HT, stepsBy(0.20, HTIP - 0.03, 0.4), 0, 0.065, { nF: 12, sc: 1.05, nose: 0, caps: false })), c.m(0x24272b, { metal: 0.05, rough: 0.55, side: T.FrontSide }), THS.inner, 'De-icing boots', { cast: false });
+  c.add(both(foilGeo(HT, stepsBy(0.20, HTIP - 0.03, 0.4), 0, 0.065, { nF: 12, sc: 1.05, nose: 0, caps: false })), c.m(0xaeb4ba, { metal: 0.35, rough: 0.38, side: T.FrontSide }), THS.inner, 'De-icing boots', { cast: false });
+  /* Randkappe: kleine, nach hinten gezogene Sichel auf der Spitze */
+  c.add(both(gridGeo(range(0, 1, 14), range(0, TAU, 12), (u, a) => { const x = lerp(HT.le(HTIP) + 0.20, HT.le(HTIP) + HT.ch(HTIP) + 0.02, u), w = 0.016 * Math.sqrt(Math.max(0, Math.sin(PI * Math.pow(u, 0.6)))) + 0.001, h = 0.060 * Math.pow(Math.sin(PI * Math.pow(clamp(u, 0, 1), 0.55)), 0.8) + 0.001; return [x, HTY + 0.025 + h * Math.sin(a) * 0.9 + 0.018 * (1 - u), HTIP - 0.004 + w * Math.cos(a)]; })), c.m(0x24272b, { metal: 0.05, rough: 0.55, side: T.DoubleSide }), THS.inner, 'Tip fence', { cast: false });
   /* Trimmspindel vorn in der Flosse */
-  c.add(merge([rod([15.05, 2.45, 0], [15.0, HTY - 0.02, 0], 0.02, 12), rbox(0.18, 0.18, 0.10, 0.02, 15.06, 2.42, 0)]), c.m(0xc3c9cf, { metal: 0.8, rough: 0.3 }), null, 'Electric trim actuator', { cast: false });
+  c.add(merge([rod([14.80, 2.25, 0], [14.76, HTY - 0.02, 0], 0.02, 12), rbox(0.18, 0.18, 0.10, 0.02, 14.81, 2.22, 0)]), c.m(0xc3c9cf, { metal: 0.8, rough: 0.3 }), null, 'Electric trim actuator', { cast: false });
   c.add(both(merge([2.6, 3.2].map(s => { const p = fv(HT, s, 1, 0); return rod(p, p.clone().add(V(0.10, 0, 0)), 0.003, 5); }))), c.m(0x2a2e33, { metal: 0.3, rough: 0.6 }), THS.inner, 'Static dischargers', { cast: false });
 })();
 c = comp({
@@ -262,44 +269,57 @@ c = comp({
   SIDES.forEach(side => { const p = pivot(T2.inner, sideV(fv(HT, 0.18, 0.72, 0), side), sideV(fv(HT, 3.10, 0.72, 0), side), side); c.add(sideGeo(g, side), m, p.inner, side > 0 ? 'Left elevator' : 'Right elevator'); ANIM.elev.push(p); });
 })();
 c = comp({
-  id: 'seitenleitwerk', name: 'Vertical tail', short: 'Fin', cat: 'Structure', ata: '55-30', color: NAVYH, cast: true, recv: true, anchor: [14.1, 2.0, 0.12],
+  id: 'seitenleitwerk', name: 'Vertical tail', short: 'Fin', cat: 'Structure', ata: '55-30', color: NAVYH, cast: true, recv: true, anchor: [13.6, 1.9, 0.12],
   text: 'The fin is broad and strong: it carries the whole horizontal tail, so bending and torsion are higher than on a conventional tail. In return the stabiliser on top acts like an end plate and makes the fin more effective. A long dorsal spine runs forward along the back; the opening at its front end feeds cooling air to the equipment bay. A small ventral fin under the tail keeps the aircraft directionally stable at large angles of attack, where the wing shadows the main fin.',
-  facts: [['Height above ground', '5.30 m'], ['Load', 'carries the horizontal tail'], ['Dorsal spine', 'with cooling air inlet'], ['Ventral fin', 'under the tail cone'], ['Ice protection', 'none on the fin']], parts: ['Fin', 'Dorsal spine with air inlet', 'Ventral fin', 'Bullet fairing']
+  facts: [['Height above ground', '5.30 m'], ['Load', 'carries the horizontal tail'], ['Dorsal spine', 'with cooling air inlet'], ['Ventral fin', 'under the tail cone'], ['Ice protection', 'none on the fin']], parts: ['Fin', 'Dorsal spine with air inlet', 'Ventral fin', 'Fin cap']
 });
 /* Flossenwurzel und Rückenflosse enden knapp unter der Rumpfhaut */
+const SPN = [12.20, 12.42];               // blaues Band auf dem Rückenkiel
 const vtClip = g => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), yl = yOfZ(clamp(x, 0.2, FLEN - 0.05), Math.abs(p.getZ(i)), true) - 0.05; if (y < yl) p.setY(i, yl); } g.computeVertexNormals(); return g; };
 (function () {
   const mV = c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 }));
-  c.add(vtClip(merge([[0, 0.30, 1], [0.30, 2.42, 0.74], [2.42, VT.H, 1]].map(r => foilGeo(VT, stepsBy(r[0], r[1], 0.2), 0, r[2], { nF: 16, inv: true, uv: vtUV })))), mV, null, 'Fin');
-  /* Haube am Kreuzungspunkt von Seiten- und Höhenflosse, höchster Punkt 5,30 m über Grund */
-  const B = [], P = [[14.42, 0.010], [14.50, 0.045], [14.65, 0.080], [14.9, 0.110], [15.25, 0.125], [15.65, 0.118], [16.05, 0.085], [16.32, 0.04], [16.42, 0.008]];
-  const bw = x => { let i = 0; while (i < P.length - 2 && x > P[i + 1][0]) i++; const a = P[Math.max(0, i - 1)], b = P[i], d = P[i + 1], e = P[Math.min(P.length - 1, i + 2)], u = (x - b[0]) / (d[0] - b[0]), h = d[0] - b[0], m0 = (d[1] - a[1]) / (d[0] - a[0]) * h, m1 = (e[1] - b[1]) / (e[0] - b[0]) * h; return (2 * u * u * u - 3 * u * u + 1) * b[1] + (u * u * u - 2 * u * u + u) * m0 + (3 * u * u - 2 * u * u * u) * d[1] + (u * u * u - u * u) * m1; };
-  range(0, 1, 40).forEach(u => { const x = lerp(14.42, 16.42, 0.5 * (1 - Math.cos(PI * u))), w = Math.max(0.004, bw(x)); B.push({ x, y0: HTY - w * 1.3, y1: HTY + w * 2.0, w }); });
-  c.add(loft(B, 2, 40), c.m(NIGHT, paint({ rough: 0.4 })), null, 'Bullet fairing');
-  /* Rückenkiel vom Kabinenende bis zur Flosse, vorn offen als Kühllufteinlass */
-  const D = []; range(0, 1, 18).forEach(u => { const x = lerp(11.32, 14.15, u); D.push({ x, y0: FT(x) - 0.12, y1: lerp(1.10, 1.26, Math.pow(u, 0.8)) + 0.10 * sstep(0.6, 1, u), w: lerp(0.155, 0.085, u) * (1 - 0.8 * sstep(0.68, 1, u)) }); });
+  c.add(vtClip(merge([[0, 0.30, 1], [0.30, 2.16, 0.74], [2.16, VT.H, 1]].map(r => foilGeo(VT, stepsBy(r[0], r[1], 0.2), 0, r[2], { nF: 16, inv: true, uv: vtUV })))), mV, null, 'Fin');
+  /* Flossenkopf: Die Seitenflosse läuft über die Höhenflosse hinaus und endet in einer flachen Haube mit runder Vorderkante. Hinten ragt
+     sie über das Seitenruder hinaus und ist stumpf abgeschnitten. Höchster Punkt am Boden 5,30 m (CAPY + Neigung) */
+  const Y0 = VT.base + VT.H - 0.02, leC = pchip([[0, VT.leL(VT.H - 0.02)], [0.30, 13.97], [0.55, 14.10], [0.75, 14.24], [0.90, 14.42], [1, 14.78]]);
+  const teC = v => lerp(VT.te(VT.H), 16.80 + 0.12 * v, sstep(0.10, 0.46, v)), topC = x => CAPY - 0.042 * Math.max(0, x - 14.78);
+  const cp = (u, v, s) => { const vv = Math.min(v, 1), a = leC(vv), b = teC(vv), x = lerp(a, b, u), y = lerp(Y0, topC(x), vv), t = Math.max(0.055 * NACA(u) * 2.3, 0.010 * sstep(0, 0.02, u)); return [x, y, s * t * Math.sqrt(Math.max(0, 1 - Math.pow(vv, 7)))]; };
+  const us = range(0, 1, 34).map(q => 0.5 * (1 - Math.cos(PI * q))), vs = uniq(range(0, 0.9, 18).concat([0.94, 0.97, 0.985, 0.995, 1])), H = SIDES.map(s => gridGeo(us, vs, (u, v) => cp(u, v, s), { flip: s < 0 }));
+  H.push(gridGeo([-1, 1], vs, (s, v) => cp(1, v, s), { flip: false }));
+  c.add(merge(H), c.m(NIGHT, paint({ rough: 0.4, side: T.DoubleSide })), null, 'Fin cap');
+  /* Fuge zwischen Flosse und Haube, Positionsleuchte hinten in der Haube */
+  c.add(merge(SIDES.map(s => tube(range(0.01, 0.99, 24).map(u => { const p = cp(u, 0.03, s); p[2] += 0.0015 * s; return p; }), 0.003, { rs: 4 }))), c.m(0x05080f, { metal: 0, rough: 0.9 }), null, 'Fin cap joint', { cast: false });
+  /* Rückenkiel vom Kabinenende bis zur Flosse, vorn schräg offen als Kühllufteinlass, geht mit einer Rundung in die Vorderkante über */
+  const yS = pchip([[10.52, 0.985], [10.60, 1.075], [10.74, 1.165], [10.95, 1.200], [11.80, 1.305], [12.40, 1.385], [12.70, 1.450], [12.95, 1.600], [13.15, 1.780]]), wS = pchip([[10.52, 0.145], [10.9, 0.150], [11.8, 0.125], [12.5, 0.098], [13.15, 0.060], [14.2, 0.050]]);
+  const D = stepsBy(10.52, 13.14, 0.08).map(x => ({ x, y0: FT(x) - 0.12, y1: yS(x), w: wS(x) }));
+  const dAt = x => ({ x, y0: FT(x) - 0.12, y1: yS(x), w: wS(x) });
   /* Lackierung wie am Rumpf: weiss, blaues Band, hinten dunkelblau */
-  const dAt = x => { let i = 0; while (i < D.length - 2 && x > D[i + 1].x) i++; const a = D[i], b = D[i + 1], u = (x - a.x) / (b.x - a.x); return { x, y0: lerp(a.y0, b.y0, u), y1: lerp(a.y1, b.y1, u), w: lerp(a.w, b.w, u) }; };
-  [[0, 12.86, 0xf4f5f6], [12.86, 13.04, 0x0868e2], [13.04, 99, NIGHT]].forEach(q => c.add(loft([dAt(Math.max(q[0], D[0].x))].concat(D.filter(d => d.x > q[0] + 0.01 && d.x < q[1] - 0.01), [dAt(Math.min(q[1], 14.15))]), 2.8, 28), c.m(q[2], paint({ rough: 0.4 })), null, 'Dorsal spine'));
-  c.add(loft([{ x: 11.318, y0: 0.975, y1: 1.075, w: 0.115 }, { x: 11.32, y0: 1.02, y1: 1.022, w: 0.001 }], 2.6, 24), c.m(0x0e1115, { metal: 0.1, rough: 0.9 }), null, 'Cooling air inlet', { cast: false });
-  c.add(loft([{ x: 11.315, y0: 0.962, y1: 1.09, w: 0.135 }, { x: 11.36, y0: 0.93, y1: 1.108, w: 0.157 }], 2.7, 28), c.m(0xd9dde1, { metal: 0.9, rough: 0.25 }), null, 'Inlet lip', { cast: false });
-  /* Kiemen am Rückenkiel (Abluft) */
-  const G = []; SIDES.forEach(s => [0, 1, 2].forEach(i => G.push(box(0.02, 0.11, 0.004, 12.28 + i * 0.075, 1.055, 0.127 * s, { rz: -0.25 })))); c.add(merge(G), c.m(0x30363c, { metal: 0.1, rough: 0.9 }), null, 'Cooling air outlet', { cast: false });
+  [[0, SPN[0], 0xf4f5f6], [SPN[0], SPN[1], 0x0868e2], [SPN[1], 99, NIGHT]].forEach(q => c.add(loft([dAt(Math.max(q[0], 10.52))].concat(D.filter(d => d.x > q[0] + 0.01 && d.x < q[1] - 0.01), [dAt(Math.min(q[1], 13.14))]), 2.5, 32), c.m(q[2], paint({ rough: 0.4 })), null, 'Dorsal spine'));
+  /* Einlass: schräge dunkle Öffnung mit heller Lippe */
+  const inl = (k, off) => { const O = []; for (let i = 0; i <= 28; i++) { const a = i / 28 * TAU, h = 0.5 + 0.5 * k * spow(Math.sin(a), 0.8), x = lerp(10.535, 10.735, h) - off; O.push([x, lerp(0.985, 1.158, h) + off * 0.7, 0.118 * k * spow(Math.cos(a), 0.8) * lerp(1, 0.72, h)]); } return O; };
+  { const O = inl(0.86, 0.006), g = gridGeo([0, 1], range(0, 28, 28), (r, i) => { const p = O[Math.round(i)]; return [lerp(10.635, p[0], r), lerp(1.075, p[1], r), p[2] * r]; });
+    c.add(g, c.m(0x0a0c0f, { metal: 0.1, rough: 0.9 }), null, 'Cooling air inlet', { cast: false }); c.add(tube(inl(0.94, 0.004), 0.009, { rs: 6 }), c.m(0xd9dde1, { metal: 0.9, rough: 0.25 }), null, 'Inlet lip', { cast: false }); }
+  /* drei schräge Kiemen am Rückenkiel (Abluft) */
+  const G = []; SIDES.forEach(s => [0, 1, 2].forEach(i => G.push(gridGeo([0, 1], range(0, 1, 6), (u, v) => { const x = 11.50 + i * 0.115 + u * 0.035 + v * 0.15, y = lerp(1.01, 1.185, v), h = (yS(x) - (FT(x) - 0.12)) / 2, m = yS(x) - h; return [x, y, s * (wS(x) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(y - m) / h, 2.5)), 0.4) + 0.002)]; })))); c.add(merge(G), c.m(0x14181c, { metal: 0.1, rough: 0.9, side: T.DoubleSide }), null, 'Cooling air outlet', { cast: false });
+  /* kleine Sensorgondel mitten an der Flosse */
+  c.add(merge(SIDES.map(s => { const y = 1.80, x = 14.02, f = (x - VT.le(y - VT.base)) / VT.ch(y - VT.base), z = foilPt(VT, y - VT.base, f, 1)[2]; return merge([sph(0.020, x, y, s * (Math.abs(z) + 0.012), 6, 1, 1, 14, 8), rod([x + 0.1, y, s * (Math.abs(z) + 0.012)], [x + 0.26, y, s * (Math.abs(z) + 0.008)], 0.004, 5)]); })), c.m(0xe6e9ec, { metal: 0.2, rough: 0.4 }), null, 'Fin antenna', { cast: false });
   /* Bauchflosse */
-  const VF = { le: h => 13.25 + 1.15 * h, ch: h => 1.75 - 0.95 * h, tc: () => 0.035, cam: 0, pt: (x, t, h) => [x, FB(x) + 0.06 - h, t] };
-  c.add(foilGeo(VF, range(0, 0.36, 6), 0, 1, { nF: 12 }), c.m(NIGHT, paint({ rough: 0.4 })), null, 'Ventral fin');
+  /* lang und tief: Unterkante fast waagrecht, Hinterkante unter dem Heckkonus nach vorn geneigt */
+  const VY = [0.02, -0.46], VF = { le: h => lerp(13.9, 12.15, h), te: h => lerp(14.95, 14.62, h), ch: h => VF.te(h) - VF.le(h), tc: h => 0.075 / VF.ch(h), cam: 0, pt: (x, t, h) => [x, h < 0.999 ? lerp(VY[0], yBot(x), h) : yBot(x), t] };
+  const yBot = x => -0.60 + 0.052 * (x - 12.15) + 0.10 * sstep(12.6, 14.6, x);
+  c.add(foilGeo(VF, range(0, 1, 10), 0, 1, { nF: 18 }), c.m(NIGHT, paint({ rough: 0.4 })), null, 'Ventral fin');
 })();
 c = comp({
-  id: 'seitenruder', name: 'Rudder', cat: 'Flight controls', ata: '27-20', color: 0x9ccf6a, cast: true, recv: true, anchor: [15.6, 1.9, 0.12],
+  id: 'seitenruder', name: 'Rudder', cat: 'Flight controls', ata: '27-20', color: 0x9ccf6a, cast: true, recv: true, anchor: [15.4, 1.8, 0.12],
   text: 'The pedals move the rudder through cables, again without hydraulics. A tab at the trailing edge lightens the force and is also the rudder trim. A limiter reduces the travel when the flaps are up, because the same deflection would overload the fin at high speed. The yaw damper moves the rudder on its own against Dutch roll and is required above FL300; it also helps the pilot with the first rudder input after an engine failure.',
   facts: [['Travel', '±20° flaps 0, 26° flaps 8, 28° flaps 15 and 33'], ['Drive', 'manual: cables'], ['Tab', 'balance and trim tab'], ['Yaw damper', 'required above FL300']], parts: ['Rudder surface', 'Balance and trim tab', 'Yaw damper']
 });
 (function () {
-  const TB = [0.62, 1.35], fT = 0.93, o = { sc: 0.96, nF: 9, nose: 0.012, inv: true, uv: vtUV }, fH = 0.74;
-  const g = merge([[0.32, TB[0], 1], [TB[0], TB[1], fT - 0.004], [TB[1], 2.40, 1]].map(r => foilGeo(VT, stepsBy(r[0], r[1], 0.2), fH, r[2], o)));
-  const p = pivot(c.g, fv(VT, 0.32, fH + 0.01, 0), fv(VT, 2.40, fH + 0.01, 0), 1), m = c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 }));
+  const TB = [0.42, 1.15], fT = 0.90, o = { sc: 0.96, nF: 9, nose: 0.012, inv: true, uv: vtUV }, fH = 0.74;
+  const g = merge([[0.32, TB[0], 1], [TB[0], TB[1], fT - 0.004], [TB[1], 2.14, 1]].map(r => foilGeo(VT, stepsBy(r[0], r[1], 0.2), fH, r[2], o)));
+  const p = pivot(c.g, fv(VT, 0.32, fH + 0.01, 0), fv(VT, 2.14, fH + 0.01, 0), 1), m = c.m(0xffffff, paint({ map: VTEX, rough: 0.4, cc: 0.35, env: 0.4 }));
   c.add(g, m, p.inner, 'Rudder surface'); ANIM.rud.push(p);
   const q = pivot(p.inner, fv(VT, TB[0], fT, 0), fv(VT, TB[1], fT, 0), 1);
   c.add(foilGeo(VT, stepsBy(TB[0] + 0.01, TB[1] - 0.01, 0.2), fT, 1, Object.assign({}, o, { nF: 5, nose: 0.004 })), m, q.inner, 'Balance and trim tab'); ANIM.rudTab.push(q);
-  c.add(merge([1.6, 2.1].map(h => { const a = fv(VT, h, 1, 0); return rod(a, a.clone().add(V(0.10, 0, 0)), 0.003, 5); })), c.m(0x2a2e33, { metal: 0.3, rough: 0.6 }), p.inner, 'Static dischargers', { cast: false });
+  c.add(merge([1.45, 1.75, 2.05].map(h => { const a = fv(VT, h, 1, 0); return rod(a, a.clone().add(V(0.10, 0, 0)), 0.003, 5); })), c.m(0x2a2e33, { metal: 0.3, rough: 0.6 }), p.inner, 'Static dischargers', { cast: false });
 })();

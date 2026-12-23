@@ -7,7 +7,7 @@ FLY.position.copy(R0); root.position.copy(R0).multiplyScalar(-1);
 /* Lage am Boden: um R0 gedreht (TILT) und so verschoben, dass die Haupträder den Boden (GY) berühren */
 function groundPose() {
   FLY.quaternion.setFromAxisAngle(V(0, 0, 1), TILT); FLY.position.copy(R0); FLY.updateMatrixWorld(true);
-  FLY.position.y += GY - V(9.00, gyAt(9.00), 0).applyMatrix4(root.matrixWorld).y; FLY.updateMatrixWorld(true); syncOccInv();
+  FLY.position.y += GY - V(GEAR.MA.x, gyAt(GEAR.MA.x), 0).applyMatrix4(root.matrixWorld).y; FLY.updateMatrixWorld(true); syncOccInv();
 }
 function flightPose() { FLY.position.copy(R0); FLY.updateMatrixWorld(true); }
 groundPose();
