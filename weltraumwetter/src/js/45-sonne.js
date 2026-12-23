@@ -1,0 +1,40 @@
+// Sonne mit Flare, Röntgenlicht, Protonen, Plasmawolke (CME) als Volumen, Messsatellit bei L1. Alles in der Gruppe HELIO; Abstände nicht massstäblich.
+const SUND = 300, SUNR = 20, L1D = 88, sunG = new T.Group(); sunG.position.copy(SUN0).multiplyScalar(SUND); HELIO.add(sunG);
+const NOISE = `float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n3(p); p = p * 2.07 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }`;
+const toE = SUN0.clone().negate(), sideS = V(0, 0, 0).crossVectors(toE, V(0, 1, 0)).normalize(), spot = toE.clone().addScaledVector(V(0, 1, 0), 0.42).addScaledVector(sideS, 0.3).normalize();
+const sunU = { uT: { value: 0 }, uFl: { value: 0 }, uSpot: { value: spot } };
+sunG.add(new T.Mesh(new T.SphereGeometry(SUNR, 96, 64), new T.ShaderMaterial({ uniforms: sunU, vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(position); vec4 p = modelViewMatrix * vec4(position, 1.0); vV = vec3(dot(normalize(normalMatrix * normal), normalize(-p.xyz))); gl_Position = projectionMatrix * p; }',
+  fragmentShader: `uniform float uT; uniform float uFl; uniform vec3 uSpot; varying vec3 vN; varying vec3 vV; ${NOISE}
+void main(){ float mu = max(vV.x, 0.0); float g = fbm(vN * 9.0 + uT * 0.05), k = fbm(vN * 34.0 - uT * 0.04); vec3 c = mix(vec3(1.0, 0.42, 0.06), vec3(1.0, 0.86, 0.42), clamp(g * 0.9 + k * 0.5 - 0.15, 0.0, 1.0)); c *= 0.55 + 0.6 * pow(mu, 0.5);
+  float a = dot(vN, uSpot), sp = smoothstep(0.985, 0.994, a + (k - 0.5) * 0.012); c = mix(c, vec3(0.30, 0.10, 0.02), sp * (1.0 - uFl) * 0.85); c += vec3(1.0, 0.95, 0.85) * uFl * smoothstep(0.95, 0.995, a + (g - 0.5) * 0.03) * 2.2; gl_FragColor = vec4(c, 1.0); }` })));
+const glowT = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.18, 'rgba(255,235,190,0.6)'); r.addColorStop(0.4, 'rgba(255,190,110,0.16)'); r.addColorStop(1, 'rgba(255,160,80,0)'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return new T.CanvasTexture(c); })();
+const mkGlow = (s, c, p) => { const m = new T.Sprite(new T.SpriteMaterial({ map: glowT, color: c, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); m.scale.setScalar(s); if (p) m.position.copy(p); sunG.add(m); return m; };
+mkGlow(SUNR * 6, '#ffb060'); const flash = mkGlow(1, '#ffffff', spot.clone().multiplyScalar(SUNR * 1.06));
+const src = spot.clone().multiplyScalar(SUNR * 1.03).add(sunG.position), upS = V(0, 0, 0).crossVectors(sideS, SUN0);
+// Röntgenlicht: gerade Linien, nur zur Tagseite. Protonen: gekrümmt entlang des Magnetfelds der Sonne
+function rays(n, w, bend, col, dt) { const segs = []; for (let i = 0; i < n; i++) { const a = rnd() * TAU, r = Math.sqrt(rnd()) * w, e = sideS.clone().multiplyScalar(Math.cos(a) * r).addScaledVector(upS, Math.sin(a) * r), bd = bend ? bend * (0.75 + rnd() * 0.5) : 0; let prev = src, t = rnd() * 5; for (let k = 1; k <= 30; k++) { const u = k / 30, p = src.clone().lerp(e, u).addScaledVector(sideS, Math.sin(u * Math.PI) * bd); if (p.length() < RE * 1.01) break; segs.push([prev.x, prev.y, prev.z, p.x, p.y, p.z, t, t + dt, col, 1.9, rnd()]); prev = p; t += dt; } } return segMesh(segs, { loop: 5, fade: 0.35, scene: HELIO }); }
+const xray = rays(110, 9, 0, '#cfe4ff', 0.045), beam = rays(190, 24, 30, '#ffd37a', 0.085);
+// Plasmawolke: Volumen aus Rauschen, vom Auge aus durchlaufen; nach vorn dichter, mit ausgefranstem Rand
+const cmeU = { uC: { value: V(0, 0, 0) }, uAx: { value: V(0, 0, 0) }, uR: { value: 1 }, uA: { value: 0 }, uT: { value: 0 } };
+const cme = new T.Mesh(new T.SphereGeometry(1.04, 48, 32), new T.ShaderMaterial({ uniforms: cmeU, side: T.BackSide, transparent: true, depthWrite: false, depthTest: false, vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: `uniform vec3 uC; uniform vec3 uAx; uniform float uR; uniform float uA; uniform float uT; varying vec3 vW; ${NOISE.replace('i < 5', 'i < 4')}
+vec2 hit(vec3 o, vec3 d, vec3 c, float r){ vec3 q = o - c; float b = dot(q, d), k = b * b - dot(q, q) + r * r; if (k < 0.0) return vec2(1.0, -1.0); k = sqrt(k); return vec2(-b - k, -b + k); }
+void main(){ vec3 d = normalize(vW - cameraPosition), o = cameraPosition; vec2 h = hit(o, d, uC, uR * 1.04); float t0 = max(h.x, 0.0), t1 = h.y; if (t1 <= t0) discard; vec2 e = hit(o, d, vec3(0.0), 6.4); if (e.y > e.x && e.x > 0.0) t1 = min(t1, e.x); vec2 s = hit(o, d, uC, 20.0); if (s.y > s.x && s.x > 0.0) t1 = min(t1, s.x); if (t1 <= t0) discard;
+  const int N = ${matchMedia('(pointer: coarse)').matches ? 26 : 42}; float dt = (t1 - t0) / float(N), t = t0 + dt * h3(vec3(gl_FragCoord.xy, 1.0)), A = 0.0; vec3 C = vec3(0.0);
+  for (int i = 0; i < N; i++, t += dt) { vec3 q = (o + d * t - uC) / uR; float r = length(q), a = dot(q / r, uAx); if (a < 0.6 || r < 0.08) continue; float n = fbm(q * 7.0 + vec3(0.0, uT * 0.05, uT * 0.03)), f = fbm(q * 19.0 + 4.0); float fil = 1.0 - abs(2.0 * fbm(q * 11.0 + n * 2.5 + 8.0) - 0.96) * 3.2; fil = clamp(fil, 0.0, 1.0); float edge = 0.93 + (n - 0.5) * 0.16 - (1.0 - a) * 0.55, sh = smoothstep(edge - 0.34, edge - 0.05, r) * (1.0 - smoothstep(edge - 0.05, edge + 0.045, r)), co = smoothstep(0.70, 0.93, a + (n - 0.5) * 0.30); float rho = co * (sh * (0.10 + 1.5 * fil * fil * smoothstep(0.25, 0.6, n)) + 0.16 * fil * smoothstep(0.1, 0.4, r) * (1.0 - smoothstep(edge - 0.2, edge, r)));
+    float al = 1.0 - exp(-rho * dt / uR * 6.0); C += (1.0 - A) * al * mix(vec3(0.95, 0.16, 0.07), vec3(1.0, 0.60, 0.30), fil * 0.75 + 0.2 * f); A += (1.0 - A) * al; if (A > 0.97) break; }
+  A *= uA; if (A < 0.004) discard; gl_FragColor = vec4(C / max(A / max(uA, 1e-3), 1e-3) * 1.25, A * 0.9); }` })); cme.renderOrder = 6; cme.frustumCulled = false; sunG.add(cme);
+// Messsatellit bei L1
+const l1 = new T.Mesh(satG, satMat()); HELIO.add(l1); l1.position.copy(SUN0).multiplyScalar(L1D); l1.quaternion.setFromUnitVectors(V(0, 1, 0), SUN0);
+// Front der Wolke (Abstand von der Sonne): erreicht L1 eine halbe Stunde vor der Erde, steht dort still in der Zeit, nicht im Bild
+const frontR = t => t < TA - TL1 ? lerp(SUNR, SUND - L1D, clamp(t / (TA - TL1), 0, 1)) : t < TA ? lerp(SUND - L1D, SUND - 62, (t - TA + TL1) / TL1) : SUND - 62 + (t - TA) * 26;
+let sunClock = 0;
+function placeSun(e, dt) {
+  sunClock += dt; const on = S.mode === 'storm', t = on ? nowH() : -9, w = V(0, 0, 0); sunG.visible = l1.visible = on && (S.view === 'sun' || S.view === 'field'); xray.visible = beam.visible = false; if (!on) return;
+  sunU.uT.value = sunClock; const fl = t < -0.15 ? 0 : smooth(t, -0.15, -0.08) * Math.exp(-Math.max(0, t) / 0.7); sunU.uFl.value = fl; flash.material.opacity = fl; flash.scale.setScalar(8 + 62 * fl);
+  const xs = t < -0.14 ? 0 : t < 0 ? 0.6 : clamp((Math.log10(e.xf) + 5) / 2, 0, 1), xv = sunG.visible && xs > 0.03; xray.visible = xv; xray.U.uKeep.value = xs; xray.U.uT.value = sunClock; const ps = t < 0.35 ? 0 : clamp(Math.sqrt(e.J / 1500), 0, 1); beam.visible = sunG.visible && ps > 0.06; beam.U.uKeep.value = ps; beam.U.uT.value = sunClock; beam.U.uOp.value = 0.75;
+  const R = frontR(t), a = smooth(t, 0.1, 1.2) * (1 - smooth(t, TA + 2, TA + 11)); cme.visible = sunG.visible && a > 0.01; cme.scale.setScalar(R); cmeU.uR.value = R; cmeU.uA.value = a; cmeU.uT.value = sunClock; cmeU.uC.value.copy(sunG.getWorldPosition(w)); cmeU.uAx.value.copy(sunDir).negate();
+  l1.scale.setScalar(pxU(l1.getWorldPosition(w)) * 34 / 2.4);
+}
