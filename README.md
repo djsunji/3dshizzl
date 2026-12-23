@@ -121,7 +121,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>022 Instrumentation</b> (10)</summary>
+<summary><b>022 Instrumentation</b> (11)</summary>
 
 **Instruments & sensors**
 
@@ -137,6 +137,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Head-up Display & Synthetic Vision](hud/)
 - [Computers & Data Buses](bordrechner/)
 - [Warning Systems](warnsysteme/)
+- [Yaw Damper & Mach Trim](yaw-damper/)
 - [Collision Avoidance: TCAS & Terrain Warning](tcas/)
 
 </details>
@@ -174,7 +175,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>033 Flight Planning</b> (7)</summary>
+<summary><b>033 Flight Planning</b> (8)</summary>
 
 **Plan & fuel**
 
@@ -189,6 +190,10 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Descent & Glide Path Planning](sinkflug/)
 - [Minimum Altitudes & Route Charts](mindesthoehen/)
 
+**Charts**
+
+- [Reading an Approach Chart](anflugkarte/)
+
 </details>
 
 <details>
@@ -201,7 +206,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>040 Human Performance</b> (13)</summary>
+<summary><b>040 Human Performance</b> (14)</summary>
 
 **Body & health**
 
@@ -215,6 +220,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Mind & teamwork**
 
 - [Human Information Processing](informationsverarbeitung/)
+- [Learning & Skill](learning-skill/)
 - [Cockpit Design & Ergonomics](cockpit-design/)
 - [Situational Awareness](situational-awareness/)
 - [Stress & Decision Making](stress-entscheidung/)
