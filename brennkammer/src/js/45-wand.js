@@ -1,0 +1,35 @@
+// Teil 2 («wall»): ein Stück der Kammerwand stark vergrössert. Oben heisses Gas, unten die Luft vom Verdichter. Das Blech glüht nach seiner
+// gerechneten Temperatur. Bauarten: ohne Kühlung, mit Kühlspalten (Film), mit vielen feinen Löchern (Effusion), dazu Keramik auf der Gasseite.
+const WN = 25, WD = 6, WT = 0.5;
+function makeWall(parent) {
+  const g = group(parent, [-6, 0, 0]), U = { g }, uW = { value: new Float32Array(WN).fill(600) }, uE = { value: 0 }, uD = { value: 0 }, uC = { value: 0 };
+  const head = `uniform float uW[${WN}]; uniform float uE, uD, uC;\n` + GLOWGL + `float wt(float x){ float u = clamp(x / ${R.WL.toFixed(1)}, 0.0, 1.0) * ${(WN - 1).toFixed(1)}; float r = uW[0]; for (int i = 0; i < ${WN - 1}; i++) { float f = clamp(u - float(i), 0.0, 1.0); r = mix(r, uW[i + 1], f); } return r; }\n`;
+  const holes = `
+  if (uE > 0.5) { float q = vOp.x + (vOp.y + 0.25) * -2.2, row = floor(q / 0.62), a = (q - (row + 0.5) * 0.62) * 0.42, b = mod(vOp.z + mod(row, 2.0) * 0.36, 0.72); b = min(b, 0.72 - b); if (length(vec2(a, b)) < 0.075) discard; }
+  if (uD > 0.02) { float e = length(vec2((vOp.x - 7.5) / 1.25, vOp.z / 1.0)) + 0.28 * (oN(vOp * 3.1) - 0.5) + 0.12 * (oN(vOp * 9.0) - 0.5); if (e < uD) discard; }`;
+  const ext = { uW, uE, uD, uC }, MET = mStd('#a9927b', { metalness: 0.75, roughness: 0.42, side: T.DoubleSide }), COAT = mStd('#efe7d2', { metalness: 0, roughness: 0.75, side: T.DoubleSide });
+  look(MET, 'wallMet', holes, `{ float t = wt(vOp.x) + 110.0 * clamp(vOp.y + 0.2, -0.5, 0.4) + 50.0 * (oN(vOp * 1.7) - 0.5); totalEmissiveRadiance += glow(t) * 0.95; }`, ext, head); look(COAT, 'wallCoat', holes, `{ float t = wt(vOp.x) + 40.0 + 50.0 * (oN(vOp * 1.7) - 0.5); totalEmissiveRadiance += glow(t) * 0.5; }`, ext, head);
+  const slab = (P, m, z) => { const s = new T.Shape(P.map(p => new T.Vector2(...p))), ge = new T.ExtrudeGeometry(s, { depth: WD, bevelEnabled: false }); ge.translate(0, 0, -WD); const q = new T.Mesh(ge, m); q.castShadow = q.receiveShadow = true; return q; };
+  U.flat = group(g); U.flat.add(slab([[0, -WT], [12, -WT], [12, 0], [0, 0]], MET)); U.flatC = slab([[0, 0], [12, 0], [12, 0.13], [0, 0.13]], COAT); U.flat.add(U.flatC);
+  /* Blechringe: jeder beginnt tiefer (weiter weg vom Gas) und steigt zur alten Höhe an */
+  U.steps = group(g); U.stepC = group(g); const D = 0.72, SL = R.SLOT, off = (x, a) => -D * (1 - smooth(x, a + 0.5, a + 1.5)), W0 = [[-0.01, SL[0] + 0.5, false], [SL[0], SL[1] + 0.5, true], [SL[1], SL[2] + 0.5, true], [SL[2], 12, true]];
+  W0.forEach(([a, b, st], i) => { const top = [], N = 26; for (let k = 0; k <= N; k++) { const x = lerp(a, b, k / N); top.push([x, st ? off(x, a) : 0]); } const th = x => 0.32; U.steps.add(slab(top.concat(top.slice().reverse().map(([x, y]) => [x, y - th(x)])), MET)); const c = top.filter(p => p[0] > a + (st ? 0.6 : -1) - 1e-6 || !st); U.stepC.add(slab(c.concat(c.slice().reverse().map(([x, y]) => [x, y + 0.1])).map(p => p), COAT));
+    if (st) { const s = new T.Shape(); s.moveTo(-WD, -D); s.lineTo(0, -D); s.lineTo(0, -0.32); s.lineTo(-WD, -0.32); for (let k = 0; k < 8; k++) { const h = new T.Path(); h.absarc(-0.38 - k * 0.75, -0.53, 0.12, 0, TAU, true); s.holes.push(h); } const ge = new T.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: false }); ge.rotateY(Math.PI / 2); ge.scale(1, 1, -1); ge.translate(a, 0, 0); const w = new T.Mesh(ge, MET); w.castShadow = true; U.steps.add(w); if (i === 2) { U.plug = group(g); for (let k = 0; k < 8; k++) mesh(new T.SphereGeometry(0.17, 12, 10), MATS.rubber, U.plug, [a - 0.02, -0.53, -0.38 - k * 0.75]).scale.set(0.8, 1, 1); } } });
+  /* Gasraum als warmer Schleier, Flammen beim Durchbrand */
+  U.gas = haze(g, [6, 2.15, -WD / 2], [12, 3.9, WD], '#ff8a3a', { k: 0.42, f: 0.7 }); U.gas.m.depthTest = false; U.jet = volume(g, [7.4, 0.3, -0.4], [0, 0, -Math.PI / 2 + 0.3], 3.6, 2.4, 0, { r0: 0.2, sp: 2 }); U.jet.m.depthTest = false;
+  const N = 1900, F = dots(g, N, 0.17), rr = rng(31), P = [], c = new T.Color(); for (let i = 0; i < N; i++) P.push({ x: rr() * 12, y: rr(), z: -0.05 - rr() * (WD - 0.1), k: i < 520 ? 'h' : i < 1000 ? 'c' : 'f', u: rr(), s: (rr() * 3) | 0, q: rr(), e: rr() });
+  U.Tw = [];
+  U.upd = (s, dt) => {
+    const o = { mode: s.wm, coat: s.coat, block: s.block, Tg: s.Tg, Tc: s.Tc }, film = s.wm === 'film', eff = s.wm === 'eff'; U.flat.visible = !film; U.flatC.visible = !film && s.coat; U.steps.visible = film; U.stepC.visible = film && s.coat; if (U.plug) U.plug.visible = film && s.block; uE.value = eff ? 1 : 0;
+    const k = dt < 0.001 ? 1 : 1 - Math.exp(-dt / 0.7); let m = 0; for (let i = 0; i < WN; i++) { const t = R.wall(i / (WN - 1) * R.WL, o).Tw; uW.value[i] += (t - uW.value[i]) * k; if (i > 13 && i < 18) m = Math.max(m, uW.value[i]); }
+    const burn = m > R.MELT ? 1 : 0; U.dm = clamp((U.dm || 0) + (burn ? dt * 0.28 : -dt * 3), 0, 1); uD.value = U.dm; U.jet.set(smooth(U.dm, 0.35, 0.9) * 0.9); U.gas.set(0.8);
+    for (let i = 0; i < N; i++) { const p = P[i]; let x, y, t = s.Tc, a = 0.95, z = p.z;
+      if (p.k === 'h') { p.x += dt * (2.6 + p.y); if (p.x > 12) p.x -= 12; x = p.x; y = 0.35 + p.y * 3.5; t = s.Tg - 250 * p.q; const near = R.film(x, s.wm, s.block); if (y < 0.75 && near > 0.3) a = 0.25; a *= 0.8; }
+      else if (p.k === 'c') { p.x += dt * (1.5 + 0.8 * p.y); if (p.x > 12) p.x -= 12; x = p.x; y = -1.15 - p.y * 1.7; }
+      else if (film) { const sl = R.SLOT[p.s], shut = s.block && p.s === 1; p.u += dt * (0.34 + 0.1 * p.q); if (p.u > 1) p.u -= 1; const d = p.u * 5.6 - 1.1; x = sl + d; const zh = -0.38 - Math.round((-z - 0.38) / 0.75) * 0.75; z = lerp(z, zh, smooth(d, -1.0, -0.1) * (1 - smooth(d, 0.2, 1.4))); const base = off(x, sl) + (d > 0.5 ? 0 : 0); y = d < 0 ? lerp(-1.3, -0.53, smooth(d, -1.0, -0.15)) + (p.y - 0.5) * 0.1 : base + 0.1 + 0.17 * p.y * (d < 0.5 ? 1 : 1 + d * 0.25); t = d < 0 ? s.Tc : lerp(s.Tc, s.Tg, 1 - R.film(x, 'film', false) / 0.82) * 0.82; if (shut) a = d < -0.2 ? 0.9 : 0; if (x > 12) a = 0; a *= 1 - smooth(d, 3.4, 4.5); }
+      else if (eff) { p.u += dt * (0.4 + 0.1 * p.q); if (p.u > 1) { p.u -= 1; p.r = (p.r || 0) + 1; } const row = Math.floor(p.e * 18), hz = -(Math.round(-z / 0.72 - (row % 2 ? 0.5 : 0)) * 0.72 + (row % 2 ? 0.36 : 0)); const v = p.u * 3.2, x0 = (row + 0.5) * 0.62 - 0.55; if (v < 0.9) { y = -1.1 + v * 0.66; x = x0 - 0.7 + v * 0.7; z = lerp(z, hz, smooth(v, 0.2, 0.8)); } else if (v < 1.5) { y = lerp(-WT, 0.02, (v - 0.9) / 0.6); x = x0 + (y + WT) * 2.2; z = hz; } else { const d = v - 1.5; x = x0 + 1.15 + d * 1.6; y = 0.05 + 0.2 * smooth(d, 0, 0.5) * p.y + 0.05 * d; z = hz + (p.q - 0.5) * 0.3 * d; t = lerp(s.Tc, s.Tg * 0.55, smooth(d, 0, 1.8)); a *= 1 - smooth(d, 1.2, 1.7); } if (x > 12 || x < 0) a = 0; if (s.block && x > R.SLOT[1] && x < R.SLOT[2] && v > 0.85) a = 0; }
+      else { x = 0; y = 0; a = 0; }
+      if (p.k === 'c' && U.dm > 0.5 && Math.abs(x - 7.6) < 1.2 && z > -1.4) t = 1400;
+      F.put(i, x, y, Math.min(z, -0.03), tempCol(t, c), a * Math.min(1, x * 3, (12 - x) * 3), p.k === 'f' ? 0.85 : 1); } F.done();
+  }; return U;
+}
