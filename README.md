@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-253 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+256 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (23)</summary>
@@ -76,7 +76,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (36)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (37)</summary>
 
 **Engines & propellers**
 
@@ -106,6 +106,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Helicopter Transmission](getriebe-helikopter/)
 - [Fire Detection & Extinguishing](brandschutz/)
 - [Landing Gear, Wheels & Brakes](fahrwerk/)
+- [Reversers, Spoilers & Autobrake](reversers/)
 - [Electrical Basics](elektrik/)
 - [Emergency Electrical Power](notstrom/)
 - [Air Conditioning & Bleed Air](klimaanlage/)
@@ -166,12 +167,13 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>032 Performance</b> (7)</summary>
+<summary><b>032 Performance</b> (8)</summary>
 
 **Take-off & landing**
 
 - [Take-off & Landing Performance](startstrecken/)
 - [Reduced Thrust & Take-off Optimisation](startschub/)
+- [Rejected Take-off](rejected-takeoff/)
 - [Contaminated Runways & Braking](pistenzustand/)
 - [Light Aircraft Performance: Class B](klasse-b/)
 
@@ -352,7 +354,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (22)</summary>
+<summary><b>070 Operational Procedures</b> (23)</summary>
 
 **Hazards & emergencies**
 
@@ -372,6 +374,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Operations**
 
 - [Operator, AOC & Safety Management](operator/)
+- [Electronic Flight Bag](efb/)
 - [Pushback, Jet Blast & Ground Handling](pushback/)
 - [De-icing Fluids & Holdover Time](enteisung/)
 - [Stabilised Approach & Go-around](stabilised-approach/)
