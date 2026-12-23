@@ -1,0 +1,31 @@
+/* Junkers Ju 52/3m, Teil 35: Kräfte als Pfeile, Schwerpunkt mit seinen Grenzen, Propellerstrahl, Luft durch den Spalt des Doppelflügels. Länge der Pfeile nach dem Rechenkern. */
+const pForce = part('forces', 'prop'), pSlip = part('slipstream', 'prop'), pSlot = part('slot-airflow', 'ctl'), pCG = part('centre-of-gravity', 'prop'), ARR = {}, cgBall = new T.Group(), slotFlap = new T.Group();
+(function () {
+  const mk = (id, col, k) => { k = k || 1; const g = new T.Group(), m = new T.MeshBasicMaterial({ color: lin(col), toneMapped: false }), sh = mesh(new T.CylinderGeometry(0.075 * k, 0.075 * k, 1, 16), m), hd = mesh(new T.ConeGeometry(0.21 * k, 0.55, 20), m); sh.userData.keep = hd.userData.keep = true; g.add(sh, hd); pForce.g.add(g); ARR[id] = { g: g, sh: sh, hd: hd }; };
+  ['t0', 't1', 't2'].forEach(k => mk(k, 0xffb224)); ['d0', 'd1', 'd2'].forEach(k => mk(k, 0xff5a5a)); mk('r', 0x4ade80); mk('w', 0xff5a5a); mk('l', 0x5cc8ff);
+  /* Schraubenstrahl: alle drei Propeller drehen gleich herum, von hinten im Uhrzeigersinn; nach hinten schraubt er sich in derselben Richtung weiter */
+  ENGS.forEach((e, i) => { const mt = new T.Matrix4().makeRotationY(e.rotation.y).setPosition(e.position); for (let k = 0; k < 4; k++) { const P = range(0, 1, 64).map(t => { const a = k * PI / 2 + t * 2.2 * PI, r = 1.18 - 0.2 * Math.min(1, t * 5); return V(0.45 - (i === 1 ? 17.5 : 13) * t, r * Math.cos(a), r * Math.sin(a)).applyMatrix4(mt); }); flow(P, { part: pSlip, col: '#bfe3ff', size: 0.045, gap: 0.5, v: 7, eng0: i, on: () => E.e[i].T > 400, rate: () => 0.4 + E.e[i].T / 9000 }); } });
+  /* Stromlinien am Schnitt z = -5,2 m, einmal mit eingefahrener und einmal mit ausgefahrener Klappe */
+  const zz = 5.2, ax = auxAxis(zz), A = auxAt(zz), L = A[2] - A[1], aux = (c, up, off, de) => { const p = at(A[1] + L * c, lerp(A[3], A[4], c) + L * 0.15 * (camb(c) + up * thk(c)) + up * off, 0), o = at(ax[0], ax[1], 0), d = p.sub(o), t = de * D2R; return V(o.x + d.x * Math.cos(t) - d.y * Math.sin(t), o.y + d.x * Math.sin(t) + d.y * Math.cos(t), 0); }, wp = (c, up, off) => { const p = wingPt(zz, c, up); p.y += up * off; p.z = 0; return p; }, le = wingAt(zz);
+  [[0, () => E.flap < 15], [40, () => E.flap >= 15]].forEach(([de, on]) => [-0.22, 0, 0.22].forEach(dz => {
+    const put = (P, col) => { P.forEach(p => { p.z = -zz + dz; }); const c = new T.CatmullRomCurve3(P, false, 'centripetal').getPoints(90); flow(c, { part: pSlot, col: col, size: 0.022, gap: 0.16, v: 3.2, fix: 1, on: on, rate: () => clamp(E.ias / 130, 0, 1.4) }); }, x0 = at(le[1] - 2.0, 0, 0).x, y0 = le[3] + H0, dn = de ? -0.9 : -0.12;
+    [0.05, 0.16].forEach(o => put([V(x0, y0 - 0.25 + o, 0), wp(0.02, 1, o + 0.05), wp(0.15, 1, o), wp(0.4, 1, o), wp(0.7, 1, o), wp(0.97, 1, o + 0.02), aux(0.5, 1, o + 0.14, de), aux(1, 1, o + 0.14, de), aux(1, 1, o + 0.1, de).add(V(-1.6, dn, 0))], '#7fd4ff'));
+    put([V(x0, y0 - 0.42, 0), wp(0.06, -1, 0.07), wp(0.3, -1, 0.05), wp(0.6, -1, 0.05), aux(0.3, -1, 0.10, de), aux(0.7, -1, 0.05, de), aux(1, -1, 0.05, de), aux(1, -1, 0.05, de).add(V(-1.6, dn, 0))], '#7fd4ff');
+    put([V(x0, y0 - 0.33, 0), wp(0.03, -1, 0.04), wp(0.3, -1, 0.025), wp(0.7, -1, 0.02), wp(0.93, -1, 0.025), aux(0.1, 1, 0.035, de), aux(0.4, 1, 0.03, de), aux(0.75, 1, 0.03, de), aux(1, 1, 0.03, de), aux(1, 1, 0.03, de).add(V(-1.6, dn, 0))], '#ffb224');
+  }));
+  /* Profilschnitt an derselben Stelle: Hauptflügel und Klappe als helle Flächen, die Klappe dreht mit */
+  const prof = f => { const P = [], n = 30; for (let i = 0; i <= n; i++) P.push(f(Math.pow(i / n, 1.6), 1)); for (let i = n - 1; i > 0; i--) P.push(f(Math.pow(i / n, 1.6), -1)); return P; }, o = at(ax[0], ax[1], 0), mw = new T.MeshBasicMaterial({ color: lin(0xe8edf2), side: T.DoubleSide, toneMapped: false }), mf = new T.MeshBasicMaterial({ color: lin(0xffd27a), side: T.DoubleSide, toneMapped: false });
+  const shp = (P, m) => { const q = mesh(new T.ShapeGeometry(new T.Shape(P.map(p => new T.Vector2(p.x, p.y)))), m); q.userData.keep = true; return q; }, sw = shp(prof((c, u) => wp(c, u, 0)), mw), sf = shp(prof((c, u) => aux(c, u, 0, 0).sub(o)), mf);
+  sw.position.z = -zz - 0.3; slotFlap.position.set(o.x, o.y, -zz - 0.3); slotFlap.add(sf); pSlot.g.add(sw, slotFlap);
+  /* Schwerpunkt: Kugel auf einer Schiene, links und rechts davon die Grenzen */
+  const y = 4.95, X = a => 1.95 - a, red = M(0xe0443a, { roughness: 0.5, emissive: 0x7a120c }), good = M(0x35c46a, { roughness: 0.5, emissive: 0x0c4020 }); const rl = box(X(AC.cgF) - X(AC.cgA), 0.07, 0.10, good, (X(AC.cgF) + X(AC.cgA)) / 2, y, 0); pCG.g.add(rl); [[AC.cgF, 1], [AC.cgA, -1]].forEach(q => pCG.g.add(box(0.05, 0.42, 0.42, red, X(q[0]) + q[1] * 0.025, y, 0), box(0.55, 0.05, 0.08, red, X(q[0]) + q[1] * 0.32, y, 0)));
+  const bt = canvasTex(128, 128, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#111'; x.fillRect(0, 0, 64, 64); x.fillRect(64, 64, 64, 64); }); bt.wrapS = T.RepeatWrapping; bt.repeat.x = 2; const b = mesh(new T.SphereGeometry(0.17, 28, 18), new T.MeshStandardMaterial({ map: bt, roughness: 0.4 }), 0, 0, 0); b.userData.keep = true; cgBall.add(b); cgBall.position.set(0, y + 0.02, 0); pCG.g.add(cgBall);
+})();
+function setArrow(q, p, dir, len) { q.g.visible = len > 0.2; if (!q.g.visible) return; q.g.position.copy(p); q.g.quaternion.setFromUnitVectors(_Y, dir); const l = Math.max(0.05, len - 0.55); q.sh.scale.y = l; q.sh.position.y = l / 2; q.hd.position.y = l + 0.27; }
+const _t0 = V(0, 0, 0), _t1 = V(0, 0, 0);
+function setForces() {
+  cgBall.position.x = 1.95 - E.cg; slotFlap.rotation.z = E.flap * D2R; if (!pForce.on) return; const k = 1 / 1900;
+  ENGS.forEach((e, i) => { const t = E.e[i].T, c = E.toe === false && i !== 1 ? 0 : e.rotation.y; _t0.set(0.85, 0, 0).applyAxisAngle(_Y, c).add(e.position); _t1.set(1, 0, 0).applyAxisAngle(_Y, c); setArrow(ARR['t' + i], _t0, _t1, Math.max(0, t) * k); _t1.negate(); setArrow(ARR['d' + i], _t0, _t1, Math.max(0, -t) * k * 3); });
+  const y = E.rud || 0; setArrow(ARR.r, V(-12.9, H0 + 2.3, 0), V(0, 0, y > 0 ? -1 : 1), Math.abs(y) / 31 * Math.pow(E.ias / 145, 2) * 5);
+  const up = S.lift ? 1 : 0; setArrow(ARR.w, V(1.95 - E.cg, 1.3, 0), _t1.set(0, -1, 0), up ? 3.0 : 0); setArrow(ARR.l, V(0.1, 4.7, 0), _t0.set(0, 1, 0), up ? 3.0 * (E.n || 1) * (E.stall ? 0.75 : 1) : 0);
+}
