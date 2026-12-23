@@ -4,6 +4,7 @@
 //   07-flugplatz     Landefläche, Piste, Schiffsdeck auf See, Himmel und Volumenwolken (gemeinsam/volumenwolken.js wird davor eingefügt), Landschaft im Flug
 //   10-zelle         Rumpf, Einläufe mit Beule, Kanzel, Seitenflossen, Struktur, Lackierung
 //   12-fluegel       Flügel, Vorderklappen, Flaperons, Höhenleitwerk, Seitenruder, Waffenschächte
+//   (davor)          gemeinsam/glasmensch.js: durchsichtige Menschen
 //   15-cockpit       Bildschirm, Helmvisier, Schleudersitz, Pilot
 //   17-fahrwerk      Einziehfahrwerk mit Klappen
 //   20-hubsystem     Hubgebläse, Getriebe, Welle, Kupplung, Schwenkdüse, Roll Posts und alle Klappen dazu
@@ -23,8 +24,8 @@ const fs = require('fs'), path = require('path');
 const here = __dirname, outDir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(here, '..');
 const page = fs.readFileSync(path.join(here, 'page.html'), 'utf8');
 const files = fs.readdirSync(path.join(here, 'js')).filter(f => /^\d\d-[\w-]+\.js$/.test(f)).sort();
-const wolken = fs.readFileSync(path.join(here, '..', '..', 'gemeinsam', 'volumenwolken.js'), 'utf8').replace(/^if \(typeof module.*$/m, '');
-let js = files.map(f => (f.startsWith('07') ? wolken : '') + fs.readFileSync(path.join(here, 'js', f), 'utf8')).join('');
+const wolken = fs.readFileSync(path.join(here, '..', '..', 'gemeinsam', 'volumenwolken.js'), 'utf8').replace(/^if \(typeof module.*$/m, ''), glas = fs.readFileSync(path.join(here, '..', '..', 'gemeinsam', 'glasmensch.js'), 'utf8');
+let js = files.map(f => (f.startsWith('07') ? wolken : f.startsWith('15') ? glas : '') + fs.readFileSync(path.join(here, 'js', f), 'utf8')).join('');
 const mark = /^\/\*TEST\*\/\n/m;
 if (!mark.test(js)) throw new Error('Platzhalter /*TEST*/ fehlt in js/');
 js = js.replace(mark, () => process.env.DEBUG ? fs.readFileSync(path.join(here, 'test.js'), 'utf8') : '');
