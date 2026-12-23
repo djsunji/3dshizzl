@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-149 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+156 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (19)</summary>
@@ -275,7 +275,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (7)</summary>
+<summary><b>070 Operational Procedures</b> (8)</summary>
 
 **Hazards & emergencies**
 
@@ -289,17 +289,19 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Operator, AOC & Safety Management](operator/)
 - [RVSM: Reduced Vertical Separation](rvsm/)
 - [Noise Abatement: NADP 1 & 2 and Continuous Descent](laerm/)
+- [Helicopter Offshore & Hoist](offshore-hoist/)
 
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (11)</summary>
+<summary><b>081 Principles of Flight</b> (12)</summary>
 
 **Lift, drag & high speed**
 
 - [Where Lift Comes From](auftrieb/)
 - [Boundary Layer & Stall](grenzschicht/)
 - [High-Lift Devices: Flaps, Slats & Krueger Flaps](hochauftrieb/)
+- [Parasite Drag](widerstand/)
 - [Induced Drag & Winglets](winglets/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
 
@@ -324,13 +326,14 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>Aircraft</b> (26)</summary>
+<summary><b>Aircraft</b> (31)</summary>
 
-**Airliners**
+**Airliners & business jets**
 
 - [Airbus A321neo](a321neo/)
 - [Embraer E195-E2](e195-e2/)
 - [Bombardier CRJ900](crj900/)
+- [Pilatus PC-24](pc-24/)
 - [De Havilland Canada Dash 8‑400](dash8-400/)
 - [Boeing 737-200](b737-200/)
 - [Airbus A350-900](a350-900/)
@@ -339,6 +342,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Boeing 747-8 Intercontinental](b747-8/)
 - [Airbus A380-800](a380/)
 - [Concorde](concorde/)
+- [Junkers Ju 52](ju-52/)
 
 **Light aircraft**
 
@@ -346,6 +350,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Piper Arrow (PA-28R)](piper-arrow/)
 - [Piper Seneca V](piper-seneca/)
 - [Diamond DA42](da42/)
+- [Pilatus PC-12 NGX](pc-12/)
 
 **Helicopters**
 
@@ -355,6 +360,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Airbus H145](h145/)
 - [Agusta A109S Grand](a109/)
 - [Sikorsky UH-60L Black Hawk](uh-60/)
+- [Boeing CH-47F Chinook](ch-47/)
 
 **Military & spy planes**
 
@@ -363,6 +369,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [F-35B Lightning II](f-35b/)
 - [Lockheed SR-71 Blackbird](sr-71/)
 - [Lockheed U-2A](u-2a/)
+- [Lockheed C-130H Hercules](c-130/)
 
 </details>
 
