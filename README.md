@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-156 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+158 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (19)</summary>
@@ -106,7 +106,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>022 Instrumentation</b> (6)</summary>
+<summary><b>022 Instrumentation</b> (7)</summary>
 
 **Instruments & sensors**
 
@@ -116,6 +116,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Cockpit computers & warnings**
 
 - [EFIS, Autopilot & FMS](cockpit-systeme/)
+- [Head-up Display & Synthetic Vision](hud/)
 - [Computers & Data Buses](bordrechner/)
 - [Warning Systems](warnsysteme/)
 - [Collision Avoidance: TCAS & Terrain Warning](tcas/)
