@@ -319,11 +319,15 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (1)</summary>
+<summary><b>082 Principles of Flight (H)</b> (2)</summary>
 
 **Rotor aerodynamics**
 
 - [Vortex Ring & Rotor Limits](rotorgrenzen/)
+
+**Anti-torque & tail rotor**
+
+- [Tail Rotor, Fenestron & NOTAR](heckrotor/)
 
 </details>
 
