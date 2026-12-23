@@ -18,6 +18,8 @@ node sicherheit/src/build.js
 node sicherheit/src/pruefen.js
 ```
 
+Die Menschen im Cockpit sind durchsichtig, mit Gehirn, Herz, Lunge und Adern. Sie kommen aus `gemeinsam/glasmensch.js` (über `gemeinsam/glas-besatzung.js`); nach Änderungen dort neu bauen.
+
 `build.js` fügt alles zu `sicherheit/index.html` zusammen und nimmt Rahmen, Volumenwolken und den Flugzeug-Auszug aus `gemeinsam/`, die A321neo mit Kabine aus `a321neo/` sowie `b787-9/` und `a350-900/`. Für automatische Prüfungen gibt es `window.SECU`; `window.SECU_STOP = true` vor dem Laden hält die Zeichenschleife an.
 
 ## Hinweis

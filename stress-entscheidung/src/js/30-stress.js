@@ -50,6 +50,16 @@ themeHooks.push(d => { nervU.uC.value.set(d ? '#ffc83a' : '#d99a00'); });
 /* ---------- Glasgefäss für die Last ---------- */
 const VESP = V(0.82, 0, -0.86), VESG = group(STUDIO, VESP.toArray()), VH = 1.4, VW = 0.42;
 const VGL = M.glass.clone(); themeHooks.push(d => { VGL.opacity = d ? 0.16 : 0.26; VGL.color.copy(lin(d ? '#cfe0ff' : '#a9c4e4')); });
+// Quader mit runden Kanten
+function roundBox(w, h, d, r, seg) {
+  r = Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001);
+  const s = new T.Shape(), x = w / 2 - r, y = h / 2 - r;
+  s.moveTo(-x, -h / 2); s.lineTo(x, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -y);
+  s.lineTo(w / 2, y); s.quadraticCurveTo(w / 2, h / 2, x, h / 2); s.lineTo(-x, h / 2);
+  s.quadraticCurveTo(-w / 2, h / 2, -w / 2, y); s.lineTo(-w / 2, -y); s.quadraticCurveTo(-w / 2, -h / 2, -x, -h / 2);
+  const g = new T.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r * 0.6, bevelSegments: seg || 3, curveSegments: 5 });
+  g.translate(0, 0, -(d - 2 * r) / 2); g.computeVertexNormals(); return g;
+}
 { const g = roundBox(VW + 0.05, VH, VW + 0.05, 0.03, 4); const m = mesh(g, VGL, VESG, [0, VH / 2, 0]); m.renderOrder = 8; edges(m, 60);
   mesh(roundBox(VW + 0.16, 0.05, VW + 0.16, 0.02), mStd('#2f3743', { metalness: 0.4 }), VESG, [0, -0.03, 0]);
   for (let i = 1; i <= 12; i++) mesh(new T.BoxGeometry(i % 5 ? 0.04 : 0.09, 0.004, 0.004), mStd('#7f8ea3'), VESG, [-VW / 2 + (i % 5 ? 0.02 : 0.045), i / 10, VW / 2 + 0.028]); }

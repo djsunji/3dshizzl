@@ -12,79 +12,8 @@ function roundBox(w, h, d, r, seg) {
   const g = new T.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r * 0.6, bevelSegments: seg || 3, curveSegments: 5 });
   g.translate(0, 0, -(d - 2 * r) / 2); g.computeVertexNormals(); return g;
 }
-function person(o) {
-  const g = new T.Group();
-  const shirt = mStd(o.shirt, { roughness: 0.72 }), skin = mStd(o.skin, { roughness: 0.55 }), hair = mStd(o.hair, { roughness: 0.7 }),
-    tr = mStd(o.trousers || '#1c2433', { roughness: 0.85 }), shoe = mStd('#121418', { roughness: 0.35 }), gold = mStd('#e5b84a', { roughness: 0.3, metalness: 0.7 }),
-    navy = mStd('#141c2c', { roughness: 0.6 }), white = mStd('#fbfbf8', { roughness: 0.4 }), iris = mStd(o.eyes || '#3b2a1e', { roughness: 0.2 }),
-    lip = mStd(o.lip || '#b8736a', { roughness: 0.5 });
-  const hy = o.headY, hx = o.headX, tl = hy - 0.42;
-  // Oberkörper: Brust breiter als Taille (Drehkörper), Hemd mit Krawatte, Kragen, Brusttasche, Schulterklappen
-  const prof = [[0, 0], [0.13, 0.0], [0.14, 0.08], [0.155, tl * 0.55 + 0.1], [0.165, tl + 0.13], [0.135, tl + 0.2], [0.07, tl + 0.24], [0.05, tl + 0.25], [0, tl + 0.25]].map(([r, y]) => new T.Vector2(r, y));
-  const torso = mesh(new T.LatheGeometry(prof, 28), shirt, g, [hx - 0.07, 0.11, 0], [0, 0, 0.1]);
-  torso.scale.set(0.72, 1, 1.32);
-  const front = group(g, [hx - 0.07, 0.11, 0], [0, 0, 0.1]);
-  const tie = new T.Shape(); tie.moveTo(-0.012, 0); tie.lineTo(0.012, 0); tie.lineTo(0.022, -tl - 0.02); tie.lineTo(0, -tl - 0.05); tie.lineTo(-0.022, -tl - 0.02); tie.closePath();
-  mesh(new T.ExtrudeGeometry(tie, { depth: 0.008, bevelEnabled: false }), navy, front, [0.116, tl + 0.17, 0], [0, Math.PI / 2, 0]);
-  mesh(new T.BoxGeometry(0.02, 0.026, 0.03), navy, front, [0.114, tl + 0.175, 0]);
-  for (const s of [-1, 1]) {
-    mesh(new T.BoxGeometry(0.012, 0.05, 0.05), shirt, front, [0.105, tl + 0.18, s * 0.03], [s * 0.6, 0, -0.25]);          // Kragen
-    mesh(new T.BoxGeometry(0.006, 0.07, 0.06), shirt, front, [0.112, tl * 0.62, -0.085 * (o.pocketR ? -1 : 1)]);           // Tasche
-    // Schulterklappe mit Streifen
-    const ep = group(front, [-0.01, tl + 0.2, s * 0.125], [s * -0.18, 0, 0]);
-    mesh(roundBox(0.11, 0.012, 0.05, 0.005), navy, ep);
-    for (let k = 0; k < (o.stripes || 0); k++) mesh(new T.BoxGeometry(0.006, 0.004, 0.052), gold, ep, [0.035 - k * 0.016, 0.007, 0]);
-  }
-  for (let k = 0; k < 4; k++) mesh(new T.SphereGeometry(0.0055, 8, 6), white, front, [0.118, tl * (0.12 + k * 0.2), 0.026]);  // Knöpfe
-  // Beine: Hose, Schuhe
-  mesh(new T.SphereGeometry(0.15, 18, 12), tr, g, [-0.02, 0.07, 0]).scale.set(1, 0.55, 1.2);
-  mesh(roundBox(0.1, 0.03, 0.34, 0.012), tr, g, [-0.03, 0.155, 0]);   // Gürtel
-  mesh(new T.BoxGeometry(0.035, 0.028, 0.05), gold, g, [0.03, 0.155, 0]);
-  const arms = [];
-  for (const s of [-1, 1]) {
-    mesh(new T.CapsuleGeometry(0.07, 0.34, 6, 14), tr, g, [0.2, 0.06, s * 0.095], [0, 0, Math.PI / 2]);
-    mesh(new T.CapsuleGeometry(0.056, 0.32, 6, 14), tr, g, [0.42, -0.17, s * 0.095], [0, 0, 0.08]);
-    mesh(roundBox(0.25, 0.075, 0.095, 0.03), shoe, g, [0.48, -0.39, s * 0.095]);
-    // Arm an der Schulter: kurzer Ärmel, Unterarm Haut, Hand
-    const sh = group(g, [hx - 0.07, hy - 0.25, s * 0.205]);
-    mesh(new T.CapsuleGeometry(0.05, 0.11, 6, 14), shirt, sh, [-0.012, -0.065, 0], [0, 0, 0.18]);
-    mesh(new T.CapsuleGeometry(0.041, 0.12, 6, 12), skin, sh, [-0.025, -0.16, 0], [0, 0, 0.18]);
-    const el = group(sh, [-0.035, -0.25, 0]);
-    mesh(new T.CapsuleGeometry(0.037, 0.21, 6, 12), skin, el, [0.12, 0, 0], [0, 0, Math.PI / 2 - 0.1]);
-    const hand = mesh(new T.SphereGeometry(0.038, 14, 10), skin, el, [0.255, -0.01, 0]); hand.scale.set(1.35, 0.6, 0.85);
-    mesh(new T.CylinderGeometry(0.03, 0.03, 0.012, 16), o.watch && s < 0 ? navy : skin, el, [0.2, 0.005, 0], [0, 0, Math.PI / 2]);
-    arms.push({ sh, el, s });
-  }
-  mesh(new T.CylinderGeometry(0.041, 0.047, 0.09, 16), skin, g, [hx - 0.01, hy - 0.14, 0]);
-  const col = mesh(new T.CylinderGeometry(0.056, 0.066, 0.05, 20, 1, true), shirt, g, [hx - 0.02, hy - 0.155, 0], [0, 0, 0.12]); col.material.side = T.DoubleSide;
-  // Kopf: Drehpunkt im Hals; +x ist das Gesicht
-  const hd = group(g, [hx - 0.01, hy - 0.1, 0]);
-  const head = mesh(new T.SphereGeometry(0.1, 32, 24), skin, hd, [0.0, 0.11, 0]); head.scale.set(0.98, 1.1, 0.84);
-  const jaw = mesh(new T.SphereGeometry(0.07, 24, 16), skin, hd, [0.012, 0.07, 0]); jaw.scale.set(0.95, 0.92, 1.0);
-  const nm = mesh(new T.SphereGeometry(0.016, 14, 10), skin, hd, [0.097, 0.088, 0], [0, 0, -0.5]); nm.scale.set(0.9, 1.7, 0.85);
-  mesh(new T.CapsuleGeometry(0.004, 0.026, 4, 8), lip, hd, [0.094, 0.045, 0], [Math.PI / 2, 0, 0]);
-  for (const s of [-1, 1]) {
-    const ear = mesh(new T.SphereGeometry(0.024, 12, 10), skin, hd, [0.0, 0.1, s * 0.084]); ear.scale.set(0.75, 1.15, 0.35);
-    const ew = mesh(new T.SphereGeometry(0.013, 14, 10), white, hd, [0.083, 0.115, s * 0.033]); ew.scale.set(0.6, 0.8, 1.15);
-    mesh(new T.SphereGeometry(0.0075, 12, 8), iris, hd, [0.09, 0.115, s * 0.033]);
-    mesh(new T.CapsuleGeometry(0.003, 0.026, 4, 8), hair, hd, [0.094, 0.137, s * 0.035], [Math.PI / 2 + s * 0.12, 0, 0]);   // Augenbrauen
-  }
-  // Haare: Kappe über Hinterkopf und Seiten, vorne Scheitel; lange Haare als Knoten
-  const cap = mesh(new T.SphereGeometry(0.106, 32, 18, 0, TAU, 0, Math.PI * 0.5), hair, hd, [-0.006, 0.122, 0], [0, 0, 0.62]); cap.scale.set(1.0, 1.06, 0.9);
-  const back = mesh(new T.SphereGeometry(0.096, 24, 16), hair, hd, [-0.035, 0.1, 0]); back.scale.set(0.8, 1.02, 0.87);
-  if (o.long) { mesh(new T.SphereGeometry(0.045, 16, 12), hair, hd, [-0.1, 0.13, 0]); mesh(new T.TorusGeometry(0.028, 0.008, 8, 20), navy, hd, [-0.075, 0.13, 0], [0, Math.PI / 2, 0]); }
-  else for (const s of [-1, 1]) mesh(new T.SphereGeometry(0.03, 12, 10), o.temple || hair, hd, [0.01, 0.13, s * 0.08]).scale.set(1, 1, 0.4);
-  // Headset mit Mikrofon
-  const hs = mStd('#23272d', { roughness: 0.4 }), pad = mStd('#3a3f47', { roughness: 0.8 });
-  mesh(new T.TorusGeometry(0.115, 0.009, 8, 32, Math.PI), hs, hd, [-0.005, 0.11, 0], [0, Math.PI / 2, 0]);
-  for (const s of [-1, 1]) { mesh(new T.CylinderGeometry(0.036, 0.036, 0.026, 24), hs, hd, [0, 0.1, s * 0.097], [Math.PI / 2, 0, 0]); mesh(new T.TorusGeometry(0.03, 0.008, 8, 24), pad, hd, [0, 0.1, s * 0.085]); }
-  const micS = -1;
-  const mic = new T.CatmullRomCurve3([V(0, 0.085, micS * 0.11), V(0.06, 0.05, micS * 0.1), V(0.105, 0.045, micS * 0.045)]);
-  mesh(new T.TubeGeometry(mic, 14, 0.004, 6, false), hs, hd);
-  mesh(new T.SphereGeometry(0.011, 10, 8), hs, hd, [0.107, 0.045, micS * 0.04]);
-  g.userData = { head: hd, arms, skin };
-  return g;
-}
+// Durchsichtige Menschen mit Gehirn, Herz und Adern (gemeinsam/glasmensch.js); userData: head, arms[{ sh, el, s }]
+const GM = makeGlasmensch(T, { linear: true, low: matchMedia('(pointer: coarse)').matches });
 const CK = { X: 2.86, y: 3.815, z: 0.56 };
 const SHOWCK = { skin: 0, surf: 0, doorP: 0, struct: 0, cabin: 0, interior: 1, gear: 0, eng: 0, cargo: 0, fuel: 0, hyd: 0, apu: 0, nav: 0, water: 0, oxy: 0 }, SHOWAC = { skin: 1, surf: 1, doorP: 1, struct: 0, cabin: 1, interior: 1, gear: 1, eng: 1, cargo: 1, fuel: 1, hyd: 1 };
 function setSkin(op) { if (AC.op === op) return; AC.op = op; for (const m of E.skinMats) { m.transparent = op < 0.999; m.opacity = op; m.depthWrite = op >= 0.999; m.needsUpdate = true; } for (const m of E.decalMats) m.opacity = op; }
@@ -102,8 +31,8 @@ function buildAC() {
   // Für den Blick auf die Besatzung von vorn: Fensterrahmen und Deckenpult weg
   AC.cut = []; { const bx = new T.Box3(); CKP.updateMatrixWorld(true); const y0 = E.ROOT.localToWorld(P(0, 4.8, 0)).y, ck = E.ROOT.getObjectByName('cockpit'); ck.traverse(o => { if (!o.isMesh) return; bx.setFromObject(o); const h = bx.max.y - bx.min.y, w = bx.max.z - bx.min.z; if (bx.min.y > y0 || (h > 1.9 && w > 1.8) || (h > 0.4 && h < 0.8 && w > 2.8 && bx.max.y > 4.7)) AC.cut.push(o); }); }
   AC.bulk = E.pickables.filter(o => o.userData.pid === 'bulk');
-  AC.CREW = [person({ shirt: '#f4f6f8', skin: '#e3bb9a', hair: '#4a3a2e', temple: '#9a958f', headY: 0.86, headX: 0.08, stripes: 4, watch: true, eyes: '#4a5d6e' }), person({ shirt: '#f4f6f8', skin: '#b98868', hair: '#24170f', headY: 0.86, headX: 0.08, stripes: 3, long: true, lip: '#9c5a52' })];
-  AC.CREW.forEach((g, i) => { g.position.copy(P(CK.X, CK.y, (i ? 1 : -1) * CK.z)); ACF.add(g); const u = g.userData; u.skin0 = u.skin.color.clone(); u.mask = maskGroup(u.head); u.tray = group(g, [0.3, 0.2, 0]); mesh(roundBox(0.3, 0.015, 0.38, 0.006), mStd('#3f5876', { roughness: 0.6 }), u.tray); u.ck = dish(u.tray, 'ck', 0.01, 0, 0.2); u.pa = dish(u.tray, 'pa', 0.01, 0, 0.2); u.ck.position.y = u.pa.position.y = 0.01; });
+  AC.CREW = [GM.person({ tint: '#8fc0ff', stripes: 4, headset: true }), GM.person({ tint: '#74dcc6', stripes: 3, headset: true })];
+  AC.CREW.forEach((g, i) => { g.position.copy(P(CK.X, CK.y, (i ? 1 : -1) * CK.z)); ACF.add(g); const u = g.userData; u.mask = maskGroup(u.head); u.tray = group(g, [0.3, 0.2, 0]); mesh(roundBox(0.3, 0.015, 0.38, 0.006), mStd('#3f5876', { roughness: 0.6 }), u.tray); u.ck = dish(u.tray, 'ck', 0.01, 0, 0.2); u.pa = dish(u.tray, 'pa', 0.01, 0, 0.2); u.ck.position.y = u.pa.position.y = 0.01; });
   for (const m of Object.values(HAZE)) m.visible = false;
   buildSpots();
 }
@@ -116,12 +45,12 @@ const HAZE = {}; (function () {
     fragmentShader: `uniform float uT, uA; varying vec2 vU; varying float vI; ${NOISE} void main(){ vec2 p = vU * 3.0; float n = n3(vec3(p.x + vI, p.y - uT * 0.35, uT * 0.2 + vI)) * 0.6 + n3(vec3(p * 2.3 + vI, uT * 0.35)) * 0.3 + n3(vec3(p * 5.0, uT * 0.5 + vI)) * 0.12; float e = 1.0 - smoothstep(0.12, 0.5, length(vU - 0.5)); gl_FragColor = vec4(vec3(0.60, 0.62, 0.66), smoothstep(0.3, 0.85, n) * e * uA); }` });
   for (let i = 0; i < 11; i++) { const q = new T.Mesh(new T.PlaneGeometry(1, 1), m); q.scale.set(1.5, 1.2, 1); q.renderOrder = 12; q.frustumCulled = false; CKP.add(q); HAZE[i] = q; } HAZE.m = null; delete HAZE.m; AC.hm = m;
 })();
-const GREEN = lin('#a9bf7a');
+const GREEN = new T.Color('#a9bf7a');
 // kind: 'meal' (p: Übelkeit je Pilot, t Stunden) oder 'fumes' (t Sekunden)
 function placeCrew(kind, sick, t, wall) {
   const fum = kind === 'fumes', don = fum && S.mask ? smooth(t, 10, 13) : 0, eat = !fum && t > R.EAT - 0.25 && t < R.EAT + 0.6;
   AC.CREW.forEach((g, i) => {
-    const u = g.userData, s = fum ? (S.mask ? 0 : smooth(t, 22, 46)) : sick[i], hd = u.head; u.skin.color.copy(u.skin0).lerp(GREEN, 0.75 * s * (fum ? 0.3 : 1));
+    const u = g.userData, s = fum ? (S.mask ? 0 : smooth(t, 22, 46)) : sick[i], hd = u.head; u.state({ sick: 0.5 * s, brain: 1 - (fum ? 0.6 : 0.25) * s, beat: 1 + 0.35 * s }); u.mat.u.uC.value.copy(u.tint).lerp(GREEN, 0.7 * s * (fum ? 0.3 : 1));
     hd.rotation.z = -0.85 * s + 0.03 * Math.sin(wall * 0.8 + i) - (eat ? 0.25 + 0.1 * Math.sin(wall * 2 + i) : 0); hd.rotation.x = (i ? -1 : 1) * 0.3 * s; hd.rotation.y = (1 - s) * 0.25 * Math.sin(wall * 0.35 + i * 2); u.mask.visible = don > 0.02; u.mask.position.set(0.3 * (1 - don), -0.25 * (1 - don), 0); u.tray.visible = !fum && t < R.EAT + 0.6 && t > R.EAT - 0.6; u.ck.visible = !(S.split && i); u.pa.visible = !u.ck.visible;
     // Arme: fliegen, essen, Bauch halten
     u.arms.forEach(a => { const h = a.s < 0 ? 0 : 1, e = eat && h ? 0.5 + 0.5 * Math.sin(wall * 2.2 + i) : 0; a.sh.rotation.set(0, a.s * 0.75 * s * (fum ? 0 : 1), 0.25 * (1 - s) + 0.35 * e); a.el.rotation.set(0, a.s * 0.85 * s * (fum ? 0 : 1), 0.1 + 1.25 * e); });

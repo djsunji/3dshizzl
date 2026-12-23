@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 const here = __dirname, repo = path.join(here, '..', '..');
 const page = fs.readFileSync(path.join(here, 'page.html'), 'utf8');
 const parts = fs.readdirSync(path.join(here, 'js')).filter(f => /^\d\d-.*\.js$/.test(f)).sort();
-const js = '(function () {\n"use strict";\n' + parts.map(f => '/* ---- ' + f + ' ---- */\n' + fs.readFileSync(path.join(here, 'js', f), 'utf8')).join('\n') + '\n})();';
+const js = '(function () {\n"use strict";\n/* ---- gemeinsam/glasmensch.js ---- */\n' + fs.readFileSync(path.join(repo, 'gemeinsam', 'glasmensch.js'), 'utf8') + parts.map(f => '/* ---- ' + f + ' ---- */\n' + fs.readFileSync(path.join(here, 'js', f), 'utf8')).join('\n') + '\n})();';
 new Function(js);
 // 05-rechnen.js endet mit einem module.exports für node: im Browser ohne Wirkung (typeof module).
 const a321 = require('../../a321neo/src/a321-auszug.js')(repo, { kabine: true, auslassventil: false });

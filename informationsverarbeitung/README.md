@@ -19,6 +19,8 @@ node informationsverarbeitung/src/build.js
 node informationsverarbeitung/src/pruefen.js
 ```
 
+Die Menschen im Cockpit sind durchsichtig, mit Gehirn, Herz, Lunge und Adern. Sie kommen aus `gemeinsam/glasmensch.js`; nach Änderungen dort neu bauen.
+
 `build.js` fügt alles zu `informationsverarbeitung/index.html` zusammen, das Flugzeug kommt aus `a321neo/src/a321-auszug.js` mit `{ kabine: true }`, der Rahmen aus `gemeinsam/`.
 
 ## Hinweis

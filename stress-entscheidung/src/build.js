@@ -19,7 +19,8 @@ const koerper = `/* ---- koerper/ ---- */\nconst { PILOT, SEAT, BU, KHU, KR, lun
 // Gelände am Gotthard und Alpen: laufen erst beim ersten Gebrauch, in einer eigenen Funktion
 const gott = of('gebirgsflug', '05-rechnen.js') + '\n' + swap(of('gebirgsflug', '25-gelaende.js'), "'gotthard-", "'../gebirgsflug/gotthard-") + '\n' + of('gebirgsflug', '27-baeume.js');
 const alpen = cut(of('adsb', '05-rechnen.js'), 'const HG = (() => {', '\n})();') + '\n})();\n' + of('adsb', '25-gelaende.js');
-const js = ['(function () {\n"use strict";', c172, wolken, own('05-rechnen.js'), own('10-basis.js'), iv('20-szene.js'), linien, iv('25-formen.js'), koerper, own('30-stress.js'), iv('40-cockpit.js'), iv('45-welt.js'),
+const glas = '/* ---- gemeinsam/glasmensch.js ---- */\n' + rd(path.join(repo, 'gemeinsam', 'glasmensch.js'));   // die Besatzung in informationsverarbeitung/40-cockpit.js
+const js = ['(function () {\n"use strict";', c172, wolken, glas, own('05-rechnen.js'), own('10-basis.js'), iv('20-szene.js'), linien, iv('25-formen.js'), koerper, own('30-stress.js'), iv('40-cockpit.js'), iv('45-welt.js'),
   cut(iv('50-anzeigen.js'), '/* ---- inf', '/* ---------- Dinge im Cockpit'), own('43-himmel.js'), own('45-pass.js').replace('/*GOTTHARD*/', () => gott), own('48-karte.js').replace('/*ALPEN*/', () => alpen), own('50-cockpit.js'), own('55-versuche.js'), own('60-lektionen.js'), own('70-start.js'), '})();'].join('\n');
 new Function(js);
 const a321 = require('../../a321neo/src/a321-auszug.js')(repo, { kabine: true }); new Function(a321);
