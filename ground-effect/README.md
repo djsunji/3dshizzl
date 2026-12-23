@@ -1,0 +1,14 @@
+# Bodeneffekt (Ground Effect)
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/ground-effect](https://djsunji.github.io/3dshizzl/ground-effect/)
+
+`ground-effect/index.html`, Fach 081. 22 Lektionen in fünf Gruppen (Why the ground matters, What the pilot notices, Landing, Take-off, Fly it yourself), dazu vier freie Reiter: **Height** (Flugzeug in beliebiger Höhe über der Piste, mit Wirbeln, Strömung, Spiegelflugzeug, Kräften, Leitwerk oder Höhenstufen), **Landing** (zu schnell, hinunterdrücken), **Take-off** (normal, zu früh, tief beschleunigen, heiss und hoch, weicher Boden) und **Fly** (Landung und Start von Hand).
+
+- **Flugzeuge:** Cessna 172 (Hochdecker), DA42 (Tiefdecker mit T-Leitwerk) und A321neo aus dem Repo.
+- **Vergleich:** Landung und Start laufen zweimal. Das echte Flugzeug hat eine grüne Spur, das orange fliegt dasselbe in einer Welt ohne Bodeneffekt.
+- **Rechnung** (`src/js/06-bodenflug.js`, ohne Browser prüfbar): Der Wirbellöser aus `winglets/` rechnet den Flügel mit seinem Spiegelbild unter der Piste. Daraus folgen je Höhe der induzierte Widerstand, der Auftriebsgewinn und der Abwind am Leitwerk. Damit fliegt ein Massenpunkt Anflug, Ausschweben, Ausrollen, Startlauf und Steigflug.
+- **Bild:** Wirbelschicht, Rauchfäden und die Strömung in der Ebene hinter dem Flügel stammen aus derselben Rechnung. Szene und Volumenwolken kommen aus `steuerung/` und `gemeinsam/`, Piste und Strömung aus `winglets/`, der Steuerknüppel aus `seitenwind/`.
+- **Vergrössert oder vereinfacht:** Die Neigung des Auftriebs ist 6-fach gezeichnet, die Wirbel rollen sich schneller auf als echt. Rumpf, Triebwerke und Propellerstrahl fehlen in der Wirbelrechnung. Übriger Widerstand, Schub, Abreisswinkel, Anzeigefehler, Geschwindigkeiten und Strecken sind gerundete Lehrwerte, keine Herstellerdaten.
+- **Quellen:** [Bodeneffekt, FAA-Lehrtext](https://www.faatest.com/books/FLT/Chapter17/GroundEffect.htm) (1.4, 23.5 und 47.6 % weniger induzierter Widerstand bei 1, 1/4 und 1/10 Spannweite, Anzeige, Nickmoment, Stabilität), [Code 7700, Ground Effect](https://code7700.com/ground_effect.htm) (kleinerer Abreisswinkel am Boden), [SKYbrary, Gulfstream G650 in Roswell 2011](https://skybrary.aero/accidents-and-incidents/glf6-roswell-nm-usa-2011), [AOPA, Start von weichem Boden](https://aopa.org/news-and-media/all-news/2016/february/29/training-tip), [SKYbrary Ground Effect](https://www.skybrary.aero/index.php/Ground_Effect).
+
+Bauen: `node ground-effect/src/build.js`, prüfen: `node ground-effect/src/pruefen.js` (407 Prüfungen). Nach Änderungen an den drei Flugzeugen, an `winglets/src/js/05-rechnen.js`, `26-boden.js`, `30-stroemung.js`, `65-tafeln.js`, an `steuerung/src/js/20-szene.js`, `25-welt.js`, an `seitenwind/src/js/45-knueppel.js` oder an `gemeinsam/` neu bauen. Für Tests steht `window.GEF` bereit: `GEF.stop = true` hält die Bildschleife an, `GEF.frame(jetzt, dt)` zeichnet ein Bild, `GEF.openLesson(k, schritt)` öffnet eine Lektion.
