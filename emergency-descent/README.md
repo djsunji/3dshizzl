@@ -14,10 +14,11 @@
 - Vier andere Flugzeuge auf derselben Strecke mit dem kleinsten Abstand auf ihrer Höhe.
 - Train: selbst die Besatzung sein, mit zufälligem Leck, Ort und Flugfläche. Die erste Minute läuft in Echtzeit, am Ende gibt es eine Wertung.
 - 24 Lektionen in sieben Gruppen und Übungsfragen nach Thema, auch gerechnete. Wolken als Volumenwolken.
+- Besatzung und Fluggäste sind durchsichtig (`gemeinsam/glasmensch.js`): Ohne Maske wird das Gehirn der Piloten mit dem Sauerstoffmangel blasser, am Ende sinken sie bewusstlos nach vorn.
 
 ## Bauen
 
-Die Quellen liegen in `emergency-descent/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Gelände, Grid MORA, Kabinendruck, Hypoxie, Sinkflug; `06-fragen.js`; `10-basis.js` Zustand; `20-szene.js`, `25-gelaende.js`, `35-wolken.js` aus `sinkflug/`; `30-flugzeug.js` A321neo mit Cockpit, Kabine, Menschen, Masken und Bildschirmen; `32-bild.js` Weg, Vorhang und Stufen; `40-verlauf.js`; `45-spiel.js` Training; `60-lektionen.js`; `65-uebung.js`; `70-start.js`). `build.js` hängt die A321neo mit Kabine, `gemeinsam/volumenwolken.js` und den Rahmen an. Gelände und Satellitenbild lädt die Seite aus `mindesthoehen/`.
+Die Quellen liegen in `emergency-descent/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Gelände, Grid MORA, Kabinendruck, Hypoxie, Sinkflug; `06-fragen.js`; `10-basis.js` Zustand; `20-szene.js`, `25-gelaende.js`, `35-wolken.js` aus `sinkflug/`; `30-flugzeug.js` A321neo mit Cockpit, Kabine, Menschen, Masken und Bildschirmen; `32-bild.js` Weg, Vorhang und Stufen; `40-verlauf.js`; `45-spiel.js` Training; `60-lektionen.js`; `65-uebung.js`; `70-start.js`). `build.js` hängt die A321neo mit Kabine, `gemeinsam/volumenwolken.js`, `gemeinsam/glasmensch.js` und den Rahmen an. Gelände und Satellitenbild lädt die Seite aus `mindesthoehen/`.
 
 ```sh
 node emergency-descent/src/build.js

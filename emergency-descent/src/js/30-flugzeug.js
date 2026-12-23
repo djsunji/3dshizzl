@@ -18,34 +18,37 @@ const cabScene = new T.Scene(), cabCam = new T.PerspectiveCamera(52, 1, 0.04, 60
 let inside = null;
 function setInside(on) { if (on === inside) return; inside = on; for (const k of ['cabin', 'interior']) E.G[k].visible = on; CKBULK.forEach(o => { o.visible = !on; }); INN.visible = on; (on ? cabScene : OWNM).add(ACP); }
 
-/* ---------- Menschen: runde Grundformen in einem Netz mit Eckenfarben; lokal +x nach vorn, Ursprung Hüfte ---------- */
-function mergeCol(L) {   // [Geometrie, Farbe, Lage, Drehung um z, Skalierung]
-  const P_ = [], N_ = [], C_ = [], m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), nm = new T.Matrix3(), v = V(0, 0, 0), c = new T.Color();
-  for (const [g0, col, p, rz, s, rx] of L) { const g = g0.index ? g0.toNonIndexed() : g0, a = g.attributes.position, n = g.attributes.normal; c.set(col); e.set(rx || 0, 0, rz || 0); q.setFromEuler(e); m.compose(V(...p), q, V(...(s || [1, 1, 1]))); nm.getNormalMatrix(m); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(m); P_.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N_.push(v.x, v.y, v.z); C_.push(c.r, c.g, c.b); } }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P_, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N_, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C_, 3)); return g;
-}
-function human(o) {
-  const q = o.q || 1, cap = (r, l) => new T.CapsuleGeometry(r, l, 3 * q, 8 * q), sph = r => new T.SphereGeometry(r, 12 * q, 9 * q), hy = o.hy || 0.74, hx = o.hx === undefined ? -0.04 : o.hx, tl = hy - 0.42, L = [];
-  L.push([cap(0.15, Math.max(0.12, tl)), o.shirt, [hx - 0.06, 0.2 + tl / 2, 0], 0.1, [0.78, 1, 1.18]], [sph(0.15), o.tr, [-0.02, 0.07, 0], 0, [1, 0.55, 1.15]]);
-  for (const s of [-1, 1]) L.push([cap(0.068, 0.32), o.tr, [0.2, 0.06, s * 0.095], Math.PI / 2], [cap(0.053, 0.3), o.tr, [0.41, -0.17, s * 0.095], 0.08], [cap(0.045, 0.14), '#1a1d22', [0.45, -0.4, s * 0.095], Math.PI / 2], [cap(0.047, 0.2), o.shirt, [hx - 0.07, hy - 0.36, s * 0.19], 0.2], [cap(0.04, 0.2), o.long ? o.shirt : o.skin, [hx + 0.08, hy - 0.52, s * 0.19], Math.PI / 2 - 0.1], [sph(0.042), o.skin, [hx + 0.22, hy - 0.54, s * 0.18], 0, [1.3, 0.7, 0.9]], [sph(0.02), o.skin, [hx - 0.005, hy, s * 0.088], 0, [0.6, 1, 0.5]]);
-  L.push([new T.CylinderGeometry(0.045, 0.055, 0.1, 10), o.skin, [hx - 0.01, hy - 0.13, 0]], [sph(0.1), o.skin, [hx, hy, 0], 0, [0.95, 1.12, 0.86]], [new T.SphereGeometry(0.107, 12 * q, 8 * q, 0, TAU, 0, Math.PI * 0.55), o.hair, [hx - 0.016, hy + 0.012, 0], 0.34, [0.98, 1.1, 0.93]]);
-  if (o.bun) L.push([sph(0.075), o.hair, [hx - 0.07, hy - 0.05, 0], 0, [0.8, 1.5, 1.1]]);
-  if (o.stripes) for (const s of [-1, 1]) for (let k = 0; k < 3; k++) L.push([new T.BoxGeometry(0.012, 0.006, 0.05), '#e2b23a', [hx - 0.03 - k * 0.022, hy - 0.205, s * 0.15]]);
-  return mergeCol(L);
-}
-const INN = new T.Group(); ACF.add(INN); const vcM = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, envMapIntensity: 0.35, color: '#c9ced4' });
-const HIP = E.FLY + 0.5, SEATS = [];
+/* ---------- Menschen: durchsichtig, mit Gehirn, Herz und Adern (gemeinsam/glasmensch.js) ---------- */
+const GM = makeGlasmensch(T, { low: COARSE });
+const INN = new T.Group(); ACF.add(INN);
+const HIP = E.FLY + 0.53, HX = s => s.X + (s.biz ? 0.15 : 0.08), SEATS = [];
 for (let r = 0; r < 4; r++) for (const z of [-1.32, -0.62, 0.62, 1.32]) SEATS.push({ X: 6.2 + r * 0.89, z, biz: 1 });
 for (const r of E.rows) for (const z of r.six ? [-1.5, -1.0, -0.49, 0.49, 1.0, 1.5] : [-1.0, -0.49, 0.49, 1.0]) SEATS.push({ X: r.X, z });
-const PAXN = (() => { const R = rng(4711), sk = ['#d9b08d', '#8d5b3e', '#e6c7aa', '#b98a68', '#5f3d2a'], sh = ['#3d6fb8', '#b8486a', '#4f8f5b', '#d9dde3', '#7a5ea8', '#d08a3a', '#39424f', '#7fa8c9'], ha = ['#2a1c14', '#6b4a2b', '#a9804b', '#8b8f95', '#141210'], K = 8, L = [...Array(K)].map(() => []);
-  SEATS.forEach((s, i) => { s.k = i; s.d = 2 + R() * 5; s.ph = R() * TAU; if (R() < 0.9) { s.pax = 1; L[Math.floor(R() * K)].push(s); } });
-  L.forEach((a, k) => { const im = new T.InstancedMesh(human({ shirt: sh[k], skin: sk[k % 5], hair: ha[(k * 3) % 5], tr: k % 2 ? '#2b3340' : '#565d68', long: k % 3 === 0, bun: k % 2 }), vcM, a.length), m = new T.Matrix4(); a.forEach((s, i) => { const p = E.PK(s.X + 0.3, HIP, s.z); m.makeTranslation(p.x, p.y, p.z); im.setMatrixAt(i, m); }); im.frustumCulled = false; INN.add(im); }); return SEATS.filter(s => s.pax).length; })();
+const PK_ = 0.92, CAMX = 14.45, PAX = new T.Group(), PFOG = { value: 0 }; INN.add(PAX);
+// Fluggäste: eine eingefrorene Figur für alle Sitze, nahe bei der Kamera ein feines Netz, weiter weg gröbere ohne die Beine, die der Sitz davor verdeckt; Farbe je Sitz
+const PAXN = (() => { const R = rng(4711), TI = ['#8fc0ff', '#74dcc6', '#cda6ff', '#ffc08a', '#f7a3b5', '#a9d98a', '#9fb4d6'].map(c => new T.Color(c));
+  SEATS.forEach((s, i) => { s.k = i; s.d = 2 + R() * 5; s.ph = R() * TAU; s.c = TI[Math.floor(R() * TI.length)]; if (R() < 0.9) s.pax = 1; });
+  const sets = COARSE ? [[5, 0.35, 5, 99], [3.2, -1, 0, 5]] : [[4, 0.3, 7, 99], [2.8, 0.05, 3.6, 7], [1.8, -1, 0, 3.6]], all = SEATS.filter(s => s.pax); all.forEach(s => { s.dc = Math.abs(s.X - CAMX); }); all.sort((a, b) => b.dc - a.dc || Math.abs(b.z) - Math.abs(a.z));   // von hinten nach vorn, wegen der Durchsicht
+  for (const [low, cut, d0, d1] of sets) {
+    const L = all.filter(s => s.dc >= d0 && s.dc < d1), p = paxFig(low, cut), m = new T.Matrix4(), col = new Float32Array(L.length * 3); L.forEach((s, i) => col.set([s.c.r, s.c.g, s.c.b], i * 3));
+    for (const q of p.children.filter(o => o.isMesh)) {
+      const mt = q.material; mt.vertexShader = mt.vertexShader.replace('attribute vec4 aK;', 'attribute vec4 aK; attribute vec3 iC; varying vec3 vC;').replace('vK = aK;', 'vK = aK; vC = iC;').replace('modelViewMatrix * vec4', 'modelViewMatrix * instanceMatrix * vec4');
+      mt.fragmentShader = mt.fragmentShader.replace('uniform vec3 uC;', 'varying vec3 vC; uniform float uFog;').replace(/\buC\b/g, 'vC').replace(/\}\s*$/, ' gl_FragColor.rgb = mix(vec3(.913, .933, .957), gl_FragColor.rgb, exp(-pow(uFog * vP.z, 2.))); }'); mt.uniforms.uFog = PFOG;
+      q.geometry.setAttribute('iC', new T.InstancedBufferAttribute(col, 3)); const im = new T.InstancedMesh(q.geometry, mt, L.length); L.forEach((s, i) => { const v = E.PK(HX(s), HIP, s.z); m.makeScale(PK_, PK_, PK_).setPosition(v.x, v.y, v.z); im.setMatrixAt(i, m); });
+      im.frustumCulled = false; im.raycast = () => {}; im.renderOrder = q.renderOrder; im.onBeforeRender = q.onBeforeRender; PAX.add(im);
+    }
+  }
+  return all.length; })();
+function paxFig(low, cut) {
+  const G = makeGlasmensch(T, { low }), p = G.person({}); G.pose(p, { lean: -0.12, head: [0, 0, -0.12], hands: [V(0.3, 0.14, -0.08), V(0.31, 0.15, 0.08)], feet: [V(0.4, -0.5, -0.1), V(0.42, -0.5, 0.1)], out: 0.5 }); G.bake(p);
+  p.children.forEach(q => { if (!q.isMesh) return; const g = q.geometry, ix = g.index.array, y = g.attributes.position, id = []; for (let i = 0; i < ix.length; i += 3) if (y.getY(ix[i]) > cut) id.push(ix[i], ix[i + 1], ix[i + 2]); g.setIndex(id); }); return p;
+}
 
 /* ---------- Masken in der Kabine: fallen aus der Serviceeinheit, werden ans Gesicht gezogen ---------- */
 const MK = (() => {
-  const n = SEATS.length, cup = new T.InstancedMesh(new T.CylinderGeometry(0.058, 0.043, 0.08, 14, 1, true), new T.MeshStandardMaterial({ color: '#f2c21c', roughness: 0.45, side: T.DoubleSide, emissive: '#6b5200', emissiveIntensity: 0.2 }), n), bag = new T.InstancedMesh(new T.SphereGeometry(0.05, 10, 7), new T.MeshStandardMaterial({ color: '#e6f3ea', roughness: 0.4, transparent: true, opacity: 0.7 }), n), pos = new Float32Array(n * 6), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3));
+  const n = SEATS.length, cup = new T.InstancedMesh(new T.CylinderGeometry(0.05, 0.036, 0.07, 20), new T.MeshStandardMaterial({ color: '#eca900', roughness: 0.6, envMapIntensity: 0.3 }), n), bag = new T.InstancedMesh(new T.SphereGeometry(0.05, 10, 7), new T.MeshStandardMaterial({ color: '#e6f3ea', roughness: 0.4, transparent: true, opacity: 0.7 }), n), pos = new Float32Array(n * 6), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3));
   const tube = new T.LineSegments(g, new T.LineBasicMaterial({ color: '#f4fbff', transparent: true, opacity: 0.85 })), G = new T.Group(); for (const o of [cup, bag, tube]) { o.frustumCulled = false; G.add(o); } INN.add(G);
-  SEATS.forEach(s => { s.top = E.PK(s.X + 0.18, s.biz ? 4.93 : 4.94, Math.sign(s.z) * (Math.abs(s.z) < 0.6 ? 1.0 : Math.min(1.3, Math.abs(s.z) + 0.06))); s.face = E.PK(s.X + 0.3 - 0.1, HIP + 0.7, s.z); });
+  SEATS.forEach(s => { s.top = E.PK(s.X + 0.18, s.biz ? 4.93 : 4.94, Math.sign(s.z) * (Math.abs(s.z) < 0.6 ? 1.0 : Math.min(1.3, Math.abs(s.z) + 0.06))); s.face = E.PK(HX(s) - 0.1 * PK_, HIP + 0.805 * PK_, s.z); });
   const m = new T.Matrix4(), q = new T.Quaternion(), v = V(0, 0, 0), one = V(1, 1, 1), ax = V(0, 0, 1), b = V(0, 0, 0); let k0 = '';
   return { set(t, drop, now) {
     G.visible = !!drop && t >= drop; if (!G.visible) return; const a = t - drop, k = a < 14 ? 'x' + now : Math.round(now / 90); if (k === k0) return; k0 = k;
@@ -55,15 +58,33 @@ const MK = (() => {
 })();
 
 /* ---------- Piloten mit Schnellmaske (Schale grau, Kopfgeschirr rot) ---------- */
+ACP.updateMatrixWorld(true);
+const locOf = (o, y) => ACF.worldToLocal(o.localToWorld(V(0, y, 0))), STK = AK.COCKPIT.stick.map(g => locOf(g, 0.13)).sort((a, b) => a.z - b.z);
 const PIL = [-0.56, 0.56].map((z, i) => {
-  const g = new T.Group(); g.position.copy(E.PK(2.86, 3.815, z)); INN.add(g); const body = mesh(human({ q: 2, shirt: '#f3f5f7', skin: i ? '#b98a68' : '#e0b896', hair: i ? '#2a1c14' : '#5a3d24', tr: '#1c2433', hy: 0.86, hx: 0.08, long: true, stripes: true, bun: !i }), vcM, g);
-  const m = new T.Group(), red = mStd('#d8262e', { roughness: 0.45 }); g.add(m); mesh(new T.SphereGeometry(0.062, 18, 12), mStd('#59626e'), m, [0.085, -0.035, 0]).scale.set(0.9, 1, 0.9); mesh(new T.CylinderGeometry(0.026, 0.03, 0.05, 14), mStd('#c9ced6', { metalness: 0.5 }), m, [0.145, -0.05, 0], [0, 0, Math.PI / 2]);
-  mesh(new T.TorusGeometry(0.108, 0.013, 8, 36), red, m, [-0.005, 0.01, 0], [Math.PI / 2 - 0.0, 0.25, 0]); mesh(new T.TorusGeometry(0.118, 0.013, 8, 30, Math.PI), red, m, [-0.012, 0.0, 0], [0, Math.PI / 2, 0]);
-  const box = E.PK(2.88, 4.1, Math.sign(z) * 1.25).sub(g.position), hose = new T.Mesh(new T.BufferGeometry(), mStd('#2b3035')); g.add(hose); hose.frustumCulled = false; return { g, body, m, box, hose, face: V(0.08, 0.86, 0), u: -1 };
+  const s = i ? 1 : -1, g = GM.person({ tint: i ? '#74dcc6' : '#8fc0ff', stripes: i ? 3 : 4, headset: true }); g.position.copy(E.PK(2.86, 3.815, z)); INN.add(g);
+  g.userData.legs.forEach(l => { l.kn.rotation.z = 0.06; });
+  const m = new T.Group(), red = mStd('#d8262e', { roughness: 0.45 }); g.add(m); mesh(new T.SphereGeometry(0.055, 24, 16), mStd('#59626e', { transparent: true, opacity: 0.9 }), m, [0.092, 0.045, 0]).scale.set(0.85, 1, 0.9); mesh(new T.CylinderGeometry(0.024, 0.028, 0.045, 18), mStd('#c9ced6', { metalness: 0.5 }), m, [0.142, 0.035, 0], [0, 0, Math.PI / 2]);
+  mesh(new T.TorusGeometry(0.1, 0.009, 8, 40), red, m, [-0.008, 0.075, 0], [Math.PI / 2, 0.22, 0]).scale.set(1.1, 0.86, 1); mesh(new T.TorusGeometry(0.128, 0.009, 8, 32, Math.PI), red, m, [-0.03, 0.1, 0], [0, Math.PI / 2, 0]).scale.set(0.72, 1, 1);
+  const box = E.PK(2.88, 4.1, s * 1.25).sub(g.position), hose = new T.Mesh(new T.BufferGeometry(), mStd('#2b3035')); g.add(hose); hose.frustumCulled = false; return { g, s, m, box, hose, stk: STK[i].clone().sub(g.position), k: '' };
 });
-function setPilots(u, out) {   // u 0 in der Box, 1 auf dem Gesicht; out: bewusstlos, Kopf und Oberkörper sinken nach vorn
-  for (const p of PIL) { p.body.rotation.z = -0.42 * out; p.body.position.y = -0.02 * out; if (p.u === u) continue; p.u = u; p.m.visible = p.hose.visible = u > 0.02; const a = V(0.15, 0.95, 0).add(V(0, 0, p.box.z * 0.4)); p.m.position.copy(u < 0.5 ? p.box.clone().lerp(a, u * 2) : a.lerp(p.face, u * 2 - 1)); if (u > 0.02) { p.hose.geometry.dispose(); const e = p.m.position.clone().add(V(0.14, -0.07, 0)); p.hose.geometry = new T.TubeGeometry(new T.CatmullRomCurve3([p.box, p.box.clone().lerp(e, 0.5).add(V(0.06, -0.16, 0)), e]), 16, 0.012, 7); } }
+// u: Maske 0 in der Box, 1 auf dem Gesicht; out: bewusstlos, Kopf und Oberkörper sinken nach vorn; dose: Anteil der nutzbaren Zeit, der verbraucht ist
+const _f = V(0, 0, 0), _w = V(0, 0, 0);
+function setPilots(u, out, dose, now) {
+  const lev = locOf(AK.COCKPIT.thr[0], 0.36);
+  PIL.forEach((p, i) => {
+    const d = p.g.userData, dz = clamp(dose, 0, 1) * (1 - out), nod = 0.1 * dz * Math.sin(now / 900 + i); d.state({ shut: out > 0.35 || Math.sin(now / 1100 + i * 2) > 0.992 || (dz > 0.6 && Math.sin(now / 700 + i) > 0.6), brain: (1 - 0.7 * dz) * (1 - out), sick: Math.max(0.45 * dz, 0.9 * out), beat: 1 + 0.4 * dz - 0.6 * out });
+    d.up.rotation.z = -0.5 * out; d.hd.rotation.set(p.s * 0.22 * out, 0, -0.06 - 0.6 * out - nod); d.up.updateMatrix(); d.hd.updateMatrix();
+    _f.set(0, 0, 0).applyMatrix4(d.hd.matrix).applyMatrix4(d.up.matrix); p.m.visible = p.hose.visible = u > 0.02; const a = _w.copy(_f).add(V(0.13, 0.03, p.s * 0.2)), v = p.m.position; if (u < 0.5) v.copy(p.box).lerp(a, u * 2); else v.copy(a).lerp(_f, u * 2 - 1); p.m.rotation.set(d.hd.rotation.x * u, 0, (d.up.rotation.z + d.hd.rotation.z) * u);
+    // Aussenhand am Sidestick, beim Aufsetzen an der Maske; Innenhand des Kapitäns am Schubhebel, sonst im Schoss
+    const grab = sstep(0, 0.12, u) * (1 - sstep(0.88, 1, u)), lap = s => V(0.3, 0.15, s * 0.09), ou = (i ? lap(1) : p.stk.clone()).lerp(v.clone().add(V(0.12, 0.02, p.s * 0.03)), grab).lerp(V(0.34, 0.12, p.s * 0.2), out), inn = (i ? lap(-1) : lev.clone().sub(p.g.position)).lerp(V(0.36, 0.12, -p.s * 0.12), out);
+    GM.pose(p.g, { hands: i ? [inn, ou] : [ou, inn], out: 0.35 });
+    const k = [u, out, nod].map(q => q.toFixed(3)).join(); if (k === p.k) return; p.k = k;
+    if (u > 0.02) { p.hose.geometry.dispose(); const e = V(0.16, 0.02, 0).applyEuler(p.m.rotation).add(v); p.hose.geometry = new T.TubeGeometry(new T.CatmullRomCurve3([p.box, p.box.clone().lerp(e, 0.5).add(V(0.1, -0.2, 0)), e]), 24, 0.012, 8); }
+  });
 }
+// Lehnen der Pilotensitze: im Blick von hinten durchscheinend, damit man die Menschen davor sieht
+const SEATG = []; AK.g.traverse(o => { if (o.isMesh && /^(Pilot seats|Harnesses)$/.test(o.userData.sub || '')) { o.material = o.material.clone(); SEATG.push(o); } });
+SEATG.forEach(o => { const m = o.material; m.transparent = true; m.opacity = 0.2; m.depthWrite = false; o.renderOrder = 6; });
 
 /* ---------- Abzüge für den Verkehr ---------- */
 E.pose({ gear: 0, conf: 0, speedbrake: 0, spoiler: 0 }); setInside(false);
@@ -80,8 +101,8 @@ function placeAc(dt) {
   const a = S.ac, q = v => Math.round(v * 40) / 40, cab = inCab(S.view); setInside(cab);
   const p = { gear: q(a.gear), conf: 0, speedbrake: q(a.sb), roll: q(clamp((a.bank > 2 ? 1 : a.bank < -2 ? -1 : 0) * 0.15, -1, 1)) }, pk = JSON.stringify(p); if (pk !== pose0) { pose0 = pk; E.pose(p); }
   OWN.position.set(a.x, Y(a.h), a.z); OWN.rotation.set(a.bank * DEG, headRot(a.hdg), a.pitch * DEG * (cab ? 1 : 1.25));
-  const mt = a.mask ? 1 : 0; maskU = dt < 0 || !S.play ? mt : clamp(maskU + Math.sign(mt - maskU) * dt * 0.5, 0, 1); if (Math.abs(maskU - mt) < 0.02) maskU = mt; outU = a.out ? sstep(0, 6, S.t - a.out) : 0; if (cab) setPilots(maskU, outU);
-  const L = LEAK[FL.o.leak], e = S.t - TEV; fogU = L.fast && e > 0 ? sstep(0, 0.6, e) * Math.exp(-Math.max(0, e - 1.5) / (L.A > 1 ? 4 : 6)) : 0; cabScene.fog.density = fogU * (S.view === 'deck' ? 0.32 : 0.2);
+  const mt = a.mask ? 1 : 0; maskU = dt < 0 || !S.play ? mt : clamp(maskU + Math.sign(mt - maskU) * dt * 0.5, 0, 1); if (Math.abs(maskU - mt) < 0.02) maskU = mt; outU = a.out ? sstep(0, 6, S.t - a.out) : 0; if (cab) { setPilots(maskU, outU, a.mask ? 0 : a.dose, performance.now()); PAX.visible = S.view === 'cabin'; }
+  const L = LEAK[FL.o.leak], e = S.t - TEV; fogU = L.fast && e > 0 ? sstep(0, 0.6, e) * Math.exp(-Math.max(0, e - 1.5) / (L.A > 1 ? 4 : 6)) : 0; cabScene.fog.density = fogU * (S.view === 'deck' ? 0.32 : 0.2); PFOG.value = cabScene.fog.density;
 }
 function spinFans(dt) { fanA += dt * (S.ac && FL.PH[S.ac.i] === 'desc' ? 4 : 9); if (E.fans) for (const f of E.fans) f.set(fanA); }
 const SEATV = { cabin: () => ({ p: PW(14.45, 5.06, 0.0), t: PW(20.0, 4.3, 0.0), fov: 60 }), deck: () => ({ p: PW(3.75, 4.98, 0.0), t: PW(1.6, 4.36, 0.0), fov: 72 }) };
