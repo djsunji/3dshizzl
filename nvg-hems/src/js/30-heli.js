@@ -1,0 +1,31 @@
+// Hubschrauber: Airbus H145 aus dem Vollmodell des Repos (gemeinsam/heli-auszug.js) mit Bildschirmen, Scheinwerfer und Cockpitlicht.
+const HG = group(scene), HM = window.makeH145(T, { low: COARSE }), KIPP = group(HG); KIPP.rotation.order = 'YZX'; HM.ROOT.position.y = -1.5; KIPP.add(HM.ROOT);
+const HMATS = new Set(); HM.ROOT.traverse(o => { if (o.material) [].concat(o.material).forEach(m => HMATS.add(m)); }); HMATS.forEach(m => { if (m.transparent) m.depthWrite = false; });   // Lampen bleiben durch die Scheiben sichtbar
+// Cockpit innen dunkel, wenn der Pilot hinausschaut (wie in offshore-hoist/src/js/30-heli.js)
+const HAUT_M = []; HM.ROOT.traverse(o => { const m = o.material; if (m && m.map && m.color && m.roughness === 0.9 && m.color.r < 0.25 && !HAUT_M.includes(m)) HAUT_M.push(m); });
+let inAn = null; function innen(an) { if (inAn === an) return; inAn = an; const M = HM.MAT; HAUT_M.forEach(m => { m.envMapIntensity = an ? 0.1 : 1; if (!m.userData.hell) m.userData.hell = m.color.clone(); m.color.copy(m.userData.hell).multiplyScalar(an ? 0.3 : 1); }); ['white', 'red', 'cred', 'liner'].forEach(k => { const m = M[k]; if (!m || !m.color) return; if (!m.userData.aus) m.userData.aus = [m.color.clone(), m.roughness, m.envMapIntensity, m.clearcoat]; const a = m.userData.aus; an ? m.color.set('#2c3036').convertSRGBToLinear() : m.color.copy(a[0]); m.roughness = an ? 1 : a[1]; m.envMapIntensity = an ? 0.12 : a[2]; if (a[3] !== undefined) m.clearcoat = an ? 0 : a[3]; }); }
+/* Bildschirme: aussen Fluglage mit Radiohöhe, in der Mitte die bewegte Karte */
+const SCRM = [], SCR = (() => { const pg = HM.byId['instrument-panel'].pg; return [-0.33, 0.055, 0.33].map((z, i) => { mesh(new T.BoxGeometry(0.022, 0.215, 0.268), HM.MAT.panel2, pg, [0.004, 0.022, z]).raycast = () => {}; const k = canvasTex(512, 384), mt = new T.MeshBasicMaterial({ map: k.t, toneMapped: false, fog: false }), m = mesh(new T.PlaneGeometry(0.235, 0.176), mt, pg, [-0.0085, 0.03, z], [0, -PI / 2, 0]); SCRM.push(mt); m.raycast = () => {}; return { k, e: i === 1 }; }); })();
+const raNow = () => { const h = S.st; return Math.max(0, h.h - (h.ph === 'ready' || h.ph === 'lift' || (S.kind === 'roof') || (Math.hypot(h.x, h.z) < 16 && h.h >= DECK - 0.1) ? DECK : hAt(h.x, h.z))); };
+function drawScr(s) {
+  const x = s.k.g, h = S.st, W = 512, H = 384, F = (n, w) => { x.font = `${w || 700} ${n}px Inter, Arial`; }; x.fillStyle = '#05070a'; x.fillRect(0, 0, W, H); x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (s.e) { karte(x, W, H, true); }
+  else { const y = 192 + h.pit / DEG * 6; x.save(); x.beginPath(); x.rect(96, 20, 320, 300); x.clip(); x.translate(256, y); x.rotate(-h.bank); x.fillStyle = '#1f5fa8'; x.fillRect(-400, -700, 800, 700); x.fillStyle = '#5f3a1b'; x.fillRect(-400, 0, 800, 700); x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.moveTo(-400, 0); x.lineTo(400, 0); for (let a = -30; a <= 30; a += 10) if (a) { x.moveTo(-40, a * 6); x.lineTo(40, a * 6); } x.stroke(); x.restore(); x.strokeStyle = '#ffd23c'; x.lineWidth = 7; x.beginPath(); x.moveTo(170, 192); x.lineTo(225, 192); x.lineTo(256, 212); x.lineTo(287, 192); x.lineTo(342, 192); x.stroke();
+    x.fillStyle = '#0c1116'; x.fillRect(0, 20, 88, 300); x.fillRect(424, 20, 88, 300); x.fillStyle = '#f2f5f8'; F(38); x.fillText(Math.round(h.v / KTM), 44, 192); x.fillText(Math.round(h.h / FTM / 10) * 10 + 1300, 468, 192); F(20, 600); x.fillStyle = '#5fd6ff'; x.fillText('KT', 44, 226); x.fillText('FT', 468, 226); const ra = raNow() / FTM; x.fillStyle = ra < 200 ? '#ffc233' : '#3fe06a'; F(30); x.fillText('RA ' + (ra < 2500 ? Math.round(ra / 10) * 10 : '----'), 256, 346); }
+  s.k.t.needsUpdate = true;
+}
+let scrT = 0, rotA = 0;
+const HDISC = (() => { const c = canvasTex(256, 256), r = c.g.createRadialGradient(128, 128, 8, 128, 128, 128); r.addColorStop(0, 'rgba(60,64,68,0)'); r.addColorStop(0.15, 'rgba(60,64,68,.5)'); r.addColorStop(0.92, 'rgba(60,64,68,.32)'); r.addColorStop(1, 'rgba(60,64,68,0)'); c.g.fillStyle = r; c.g.fillRect(0, 0, 256, 256); c.t.needsUpdate = true; const g = new T.RingGeometry(0.3, 5.42, 72, 1), P = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); u.setXY(i, 0.5 + x / 10.84, 0.5 + y / 10.84); P.setXYZ(i, x, 0.045 * Math.hypot(x, y), y); } const m = mesh(g, new T.MeshStandardMaterial({ map: c.t, transparent: true, opacity: 0.5, depthWrite: false, side: T.DoubleSide, roughness: 1 }), HM.root, [0, 3.22, 0]); m.raycast = () => {}; m.renderOrder = 4; return m; })();
+/* Scheinwerfer unter dem Bug, Flutlicht am Einsatzort, Cockpitlicht. Immer in der Szene, damit die Shader gleich bleiben */
+const SPOT = new T.SpotLight(0xfff2dc, 0, 900, 0.2, 0.55, 1); scene.add(SPOT, SPOT.target);
+const FLUT = new T.PointLight(0xfff1dc, 0, 130, 1.4); FLUT.position.set(SITE.x + TLF[0] - 2, 6.4, SITE.z + TLF[1]); scene.add(FLUT);
+const CABL = new T.PointLight(0xffffff, 0, 3, 1.2); HM.ROOT.add(CABL); CABL.position.set(1.35, 2.05, 0);
+const landOn = () => S.land === 'on' || (S.land === 'auto' && (['final', 'short', 'land', 'down', 'ready', 'lift'].includes(S.st.ph)));
+const bodyPt = (a, out) => HM.ROOT.localToWorld((out || V(0, 0, 0)).set(...a));
+const HP = V(0, 0, 0);
+function placeHeli(dt) {
+  const h = S.st, park = h.ph === 'park', gnd = park || h.ph === 'ready' || h.ph === 'down'; HP.set(h.x, h.h, h.z); HG.visible = !inLab(); KIPP.position.set(h.x, h.h + 1.5, h.z); KIPP.rotation.set(h.bank, -h.psi, h.pit, 'YZX'); innen(inCab());
+  const nr = park ? (S.kind === 'site' ? 100 : 0) : 100; rotA += dt * 21 * nr / 100; HM.rotor(rotA, { nr, lift: gnd ? 0.15 : 1, coll: gnd ? 0.1 : 0.55, lon: clamp(-h.pit * 1.5, -0.8, 0.8), lat: 0 }); HDISC.visible = !inCab() && nr > 5; HM.lights(performance.now() / 1000, false, false);
+  HG.updateMatrixWorld(true); bodyPt([2.35, 0.55, 0], SPOT.position); const k = h.ph === 'land' || h.ph === 'down' || h.ph === 'ready' || h.ph === 'lift' ? 14 : h.ph === 'short' ? 28 : 10; if (h.ph === 'final' && S.srch) SPOT.target.position.set(SITE.x, 0, SITE.z); else { const a = h.psi, d = Math.max(4, raNow()) / Math.tan((k + 8) * DEG); SPOT.target.position.set(h.x + Math.cos(a) * d, h.h - Math.max(1, raNow()), h.z + Math.sin(a) * d); }
+  if (inCab() && performance.now() - scrT > 90) { scrT = performance.now(); SCR.forEach(drawScr); }
+}
