@@ -1,0 +1,54 @@
+// Diagramme (Leinwand): Hebelarm über der Krängung, Kenterwahrscheinlichkeit nach Wellenhöhe, Krängung über der Zeit, Zeit bis zur Oberfläche je Sitz,
+// Atem anhalten nach Wassertemperatur, Höhe und Fahrt im Anflug. Alle aus 05-rechnen.js und 06-tafel.js. Zeigen mit Maus oder Finger: Werte an dieser Stelle.
+const CH_H = { gz: 0.64, cap: 0.64, roll: 0.58, esc: 0.72, atem: 0.62, app: 0.62 };
+// Grundlage der Diagramme wie in offshore-hoist/src/js/50-diagramme.js
+function chartBase(c, X, Y0, xl, yl) {
+  const w = c._w, h = c._h2, g = c.getContext('2d'), L = 46, B = 34, Tt = 20, Rr = 12, x = v => L + (v - X[0]) / (X[1] - X[0]) * (w - L - Rr), y = v => h - B - (v - Y0[0]) / (Y0[1] - Y0[0]) * (h - B - Tt);
+  g.setTransform(c._d, 0, 0, c._d, 0, 0); g.clearRect(0, 0, w, h); g.font = '500 11px Inter, system-ui, sans-serif'; g.lineWidth = 1; g.strokeStyle = TH.grid; g.fillStyle = TH.muted; g.textBaseline = 'middle';
+  for (let v = Math.ceil(Y0[0] / Y0[2]) * Y0[2]; v <= Y0[1] + 1e-6; v += Y0[2]) { g.beginPath(); g.moveTo(L, y(v)); g.lineTo(w - Rr, y(v)); g.stroke(); g.textAlign = 'right'; g.fillText(Y0[2] < 1 ? (Math.abs(v) < 1e-9 ? 0 : v).toFixed(1).replace('-', '\u2212') : fmt(v), L - 6, y(v)); }
+  g.textBaseline = 'top'; for (let v = Math.ceil(X[0] / X[2]) * X[2]; v <= X[1] + 1e-6; v += X[2]) { const e = x(v) + g.measureText(fmt(v)).width / 2 > w - 3; g.textAlign = e ? 'right' : 'center'; g.fillText(fmt(v), e ? w - 3 : x(v), h - B + 6); } g.textAlign = 'right'; g.fillText(xl, w - Rr, h - 13); g.textAlign = 'left'; g.fillText(yl, 4, 3);
+  return { g, x, y, w, h, L, B, T: Tt, R: Rr, X, Y: Y0 };
+}
+const lineP = (k, P, c, w, dash) => { const g = k.g; g.save(); g.beginPath(); g.rect(k.L, k.T - 4, k.w - k.L - k.R, k.h - k.B - k.T + 6); g.clip(); g.strokeStyle = c; g.lineWidth = w || 2; g.lineJoin = 'round'; g.setLineDash(dash || []); g.beginPath(); P.forEach(([a, b], i) => i ? g.lineTo(k.x(a), k.y(b)) : g.moveTo(k.x(a), k.y(b))); g.stroke(); g.restore(); };
+const dot = (k, a, b, c, r) => { const g = k.g; if (a < k.X[0] - 1e-6 || a > k.X[1] + 1e-6 || b < k.Y[0] - 1e-6 || b > k.Y[1] + 1e-6) return; g.fillStyle = TH.bg; g.beginPath(); g.arc(k.x(a), k.y(b), (r || 5) + 2, 0, TAU); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(k.x(a), k.y(b), r || 5, 0, TAU); g.fill(); };
+const txt = (k, s, a, b, al, o) => { const g = k.g; g.font = '600 11px Inter, system-ui, sans-serif'; const w = g.measureText(s).width, X = clamp(k.x(a) + (o ? o[0] : 0), k.L + (al === 'right' ? w : al === 'center' ? w / 2 : 0), k.w - k.R - (al === 'right' ? 0 : al === 'center' ? w / 2 : w)); g.fillStyle = TH.bg; g.globalAlpha = 0.78; g.fillRect(X - (al === 'right' ? w : al === 'center' ? w / 2 : 0) - 2, k.y(b) + (o ? o[1] : 0) - 7, w + 4, 14); g.globalAlpha = 1; g.fillStyle = TH.ink; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillText(s, X, k.y(b) + (o ? o[1] : 0)); };
+// Senkrechte Leselinie mit Werten
+function lese(k, c, f) { if (c._hx === undefined || c._hx === null) return; const v = k.X[0] + (c._hx - k.L) / (k.w - k.L - k.R) * (k.X[1] - k.X[0]); if (v < k.X[0] || v > k.X[1]) return; const s = f(v); if (!s) return; const g = k.g; g.strokeStyle = TH.muted; g.lineWidth = 1; g.beginPath(); g.moveTo(k.x(v), k.T); g.lineTo(k.x(v), k.h - k.B); g.stroke(); g.font = '600 11px Inter, system-ui, sans-serif'; const w = Math.max(...s.map(t => g.measureText(t).width)) + 14, X = k.x(v) + 8 + w > k.w - k.R ? k.x(v) - 8 - w : k.x(v) + 8; g.fillStyle = TH.bg; g.strokeStyle = TH.grid; g.beginPath(); g.rect(X, k.T + 2, w, s.length * 15 + 8); g.fill(); g.stroke(); g.fillStyle = TH.ink; g.textAlign = 'left'; g.textBaseline = 'middle'; s.forEach((t, i) => g.fillText(t, X + 7, k.T + 14 + i * 15)); }
+const CB = () => isDark() ? { a: '#4c8df5', r: '#f0596c', g: '#2fbf68', o: '#ff8a2a', v: '#a78bfa' } : { a: '#1d6fe0', r: '#d6243c', g: '#148a42', o: '#e05a00', v: '#7c3aed' };
+const zeit = (R, f, a, b, n) => { const o = [], i0 = Math.max(0, Math.round(a / R.dt)), i1 = Math.min(R.n - 1, Math.round(b / R.dt)), m = Math.max(1, Math.floor((i1 - i0) / (n || 200))); for (let i = i0; i <= i1; i += m) o.push([R.T[i], f(i)]); return o; };
+const jetzt = (k, t) => { const g = k.g; g.strokeStyle = TH.ink; g.lineWidth = 1.4; g.beginPath(); g.moveTo(k.x(t), k.T); g.lineTo(k.x(t), k.h - k.B); g.stroke(); };
+const flaeche = (k, P, c, a) => { const g = k.g; g.save(); g.beginPath(); g.rect(k.L, k.T - 4, k.w - k.L - k.R, k.h - k.B - k.T + 6); g.clip(); g.fillStyle = c; g.globalAlpha = a; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(k.x(x), k.y(y)) : g.moveTo(k.x(x), k.y(y))); g.fill(); g.restore(); };
+const heel = h => { const a = Math.abs(((h.phi / DEG + 180) % 360 + 360) % 360 - 180); return a; };      // Krängung 0 … 180°
+const pct = (k, hs) => { const L = PCT[k]; for (let i = 1; i < L.length; i++) if (hs <= L[i][0]) return lerp(L[i - 1][1], L[i][1], (hs - L[i - 1][0]) / (L[i][0] - L[i - 1][0])); return L[L.length - 1][1]; }, pcNow = () => pct(S.cfg === 'fail' ? 'fail90' : S.bea <= 30 ? 'all20' : S.bea <= 60 ? 'all45' : 'all90', S.hs);
+const CHARTS = {
+  gz(c) {
+    const q = CB(), k = chartBase(c, [0, 180, 30], [-0.8, 0.6, 0.2], 'Heel angle, °', 'Lever arm, m'), f = n => gzCurve(n).filter(p => isFinite(p[1])); flaeche(k, [[0, 0], [180, 0], [180, 0.6], [0, 0.6]], q.g, 0.1); flaeche(k, [[0, 0], [180, 0], [180, -0.8], [0, -0.8]], q.r, 0.1); lineP(k, [[0, 0], [180, 0]], TH.ink, 1.4); txt(k, 'turns back upright', 178, 0.52, 'right'); txt(k, 'turns over', 125, -0.4, 'center');
+    if (S.cfg !== 'all') lineP(k, f('all'), TH.muted, 1.7, [5, 4]); if (S.cfg !== 'none') { lineP(k, f(S.cfg), q.a, 2.8); const v = vanish(S.cfg); lineP(k, [[v, -0.8], [v, 0.42]], q.r, 1.8, [5, 4]); txt(k, 'No return: ' + Math.round(v) + '°', v, 0.42, 'left', [5, 0]); }
+    const a = heel(S.h), g = S.cfg === 'none' ? null : rest(S.cfg, a * DEG, 0); if (g) dot(k, a, clamp(g.gz, -0.8, 0.6), TH.ink, 5.5); lese(k, c, v => { const r = S.cfg === 'none' ? null : rest(S.cfg, v * DEG, 0); return r ? [Math.round(v) + '°', d1(r.gz * 100) + ' cm'] : null; });
+  },
+  cap(c) {
+    const q = CB(), k = chartBase(c, [0, 9, 1], [0, 60, 10], 'Significant wave height, m', 'Capsize within 5 min, %'), P = n => PCT[n].map(([a, b]) => [a, b * 100]); for (const [v, n] of [[3, '3% limit, floats intact'], [30, '30% limit, one chamber burst']]) { lineP(k, [[0, v], [9, v]], q.r, 1.7, [5, 4]); txt(k, n, 0.1, v, 'left', [0, -9]); }
+    lineP(k, P('all20'), q.g, S.bea <= 30 ? 3 : 1.7); lineP(k, P('all90'), q.a, S.bea > 30 && S.cfg !== 'fail' ? 3 : 1.7); lineP(k, P('fail90'), q.o, S.cfg === 'fail' ? 3 : 1.7); dot(k, S.hs, Math.min(60, pcNow() * 100), TH.ink, 5.5); lese(k, c, v => [d1(v) + ' m', 'beam-on ' + d1(pct('all90', v) * 100) + '%', 'burst ' + d1(pct('fail90', v) * 100) + '%', 'nose-on ' + d1(pct('all20', v) * 100) + '%']);
+  },
+  roll(c) {
+    const q = CB(), b = Math.ceil(FL.last), k = chartBase(c, [0, b, 10], [0, 180, 45], 'Time, s', 'Heel angle, °'), v = vanish(S.cfg === 'none' ? 'all' : S.cfg), a = i => heel({ phi: FL.phi[i] }); flaeche(k, [[0, v], [b, v], [b, 180], [0, 180]], q.r, 0.12); if (S.cfg !== 'none') { lineP(k, [[0, v], [b, v]], q.r, 1.8, [5, 4]); txt(k, 'No return: ' + Math.round(v) + '°', b, v, 'right', [0, -9]); } lineP(k, zeit(FL, a, 0, FL.last, 300), q.a, 2.4); jetzt(k, S.t); dot(k, S.t, heel(S.h), TH.ink, 5);
+  },
+  esc(c) {
+    const q = CB(), P = FL.P, k = chartBase(c, [0, 50, 10], [0.001, 8, 9], 'Seconds under water', ''), g = k.g; if (S.kind !== 'esc') return; const t = clamp(S.t - FL.t0, 0, 50), bh = breath(S.temp), N = ['Pilot', 'Co-pilot', 'Front R', 'Front M', 'Front L', 'Rear R', 'Rear M', 'Rear L']; flaeche(k, [[0, 0], [Math.min(50, bh), 0], [Math.min(50, bh), 8], [0, 8]], q.g, 0.14);
+    P.forEach((e, i) => { const y = 7.5 - i, w = Math.min(e.surf, 50), late = e.surf > bh && !e.dry; g.fillStyle = e.dry ? q.g : late ? (S.ebs ? q.o : q.r) : q.a; g.globalAlpha = 0.3; g.fillRect(k.x(0), k.y(y + 0.32), k.x(w) - k.x(0), k.y(0) - k.y(0.64)); g.globalAlpha = 1; g.fillRect(k.x(0), k.y(y + 0.32), k.x(Math.min(w, t)) - k.x(0), k.y(0) - k.y(0.64)); g.fillStyle = TH.muted; g.font = '500 10px Inter, system-ui, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(N[i], k.L - 3, k.y(y)); });
+    lineP(k, [[bh, 0], [bh, 8]], q.r, 2.2); txt(k, 'Breath: ' + Math.round(bh) + ' s', bh, 8, bh > 32 ? 'right' : 'left', [bh > 32 ? -5 : 5, 7]);
+  },
+  atem(c) {
+    const q = CB(), k = chartBase(c, [0, 30, 5], [0, 60, 10], 'Water temperature, °C', 'Seconds'), P = [...Array(31)].map((_, i) => [i, breath(i)]); lineP(k, P, q.a, 2.8); txt(k, 'Breath-hold', 29, breath(29), 'right', [0, -12]); const L = plan(flOpt({ kind: 'esc', react: 'ok' })); for (const [v, n, f] of [[L[ME].surf, 'Window seat', q.g], [L[6].surf, 'Middle seat', q.o]]) { lineP(k, [[0, v], [30, v]], f, 2, [6, 4]); txt(k, n, 0.3, v, 'left', [0, -9]); } flaeche(k, [[0, 45], [30, 45], [30, 60], [0, 60]], q.r, 0.13); txt(k, 'Whole transport helicopter: 45 to 60 s', 0.3, 52, 'left'); dot(k, S.temp, breath(S.temp), TH.ink, 5.5); lese(k, c, v => [Math.round(v) + ' °C', Math.round(breath(v)) + ' s']);
+  },
+  app(c) {
+    const q = CB(), n = Math.round((FL.tTD || FL.last) / DT), s0 = FL.s[n], au = S.react === 'auto', X = au ? [-560, 40, 100] : [-420, 40, 100], hi = au ? 450 : 150, k = chartBase(c, X, [0, hi, au ? 100 : 25], 'Distance to touchdown, m', 'Height, ft  ·  speed, kt'), P = f => { const o = []; for (let i = 0; i <= n; i += 5) o.push([FL.s[i] - s0, f(i)]); return o; }; flaeche(k, [[X[0], 0], [X[1], 0], [X[1], hi * 0.02], [X[0], hi * 0.02]], q.a, 0.5); lineP(k, P(i => FL.h[i] / FTM), q.a, 2.6); lineP(k, P(i => FL.us[i] / KTM), q.o, 2.2); txt(k, 'Speed', X[0] + 6, FL.us[0] / KTM, 'left', [0, -10]); txt(k, 'Height', X[0] + 60, FL.h[Math.round(n * 0.1)] / FTM, 'left', [0, -12]);
+    if (FL.tFl !== undefined && FL.tFl !== null && FL.tFl <= FL.tTD) { const h = stateAt(FL, FL.tFl); dot(k, h.s - s0, h.h / FTM, q.g, 5); txt(k, 'Floats out', h.s - s0, h.h / FTM, 'right', [-8, -4]); } dot(k, Math.min(X[1], S.h.s - s0), Math.max(0, S.h.h / FTM), TH.ink, 5);
+  },
+};
+let chT = 0;
+function drawCharts(force) {
+  const now = performance.now(); if (!force && now - chT < 160) return; chT = now;
+  $$('canvas[data-ch]').forEach(c => { const w = c.clientWidth; if (!w || c.offsetParent === null) return; const d = Math.min(2, devicePixelRatio || 1), h = Math.round(w * (CH_H[c.dataset.ch] || 0.6)); if (c._w !== w || c._d !== d) { c._w = w; c._h2 = h; c._d = d; c.width = w * d; c.height = h * d; c.style.height = h + 'px'; }
+    if (!c._on) { c._on = true; const mv = e => { c._hx = e.clientX - c.getBoundingClientRect().left; drawCharts(true); }; c.addEventListener('pointermove', mv); c.addEventListener('pointerdown', mv); c.addEventListener('pointerleave', () => { c._hx = null; }); } CHARTS[c.dataset.ch](c); });
+}
