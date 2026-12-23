@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-229 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+231 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (21)</summary>
@@ -207,11 +207,12 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>040 Human Performance</b> (14)</summary>
+<summary><b>040 Human Performance</b> (15)</summary>
 
 **Body & health**
 
 - [The Body in Flight: Heart, Blood, Hearing & G-Forces](koerper/)
+- [The Eye & Night Vision](auge/)
 - [Spatial Disorientation: Balance & Vision](orientierung/)
 - [Body Clock: Fatigue, Sleep & Jet Lag](muedigkeit/)
 - [Health & Toxic Hazards](gesundheit/)
@@ -333,7 +334,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (19)</summary>
+<summary><b>070 Operational Procedures</b> (20)</summary>
 
 **Hazards & emergencies**
 
@@ -341,6 +342,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Bird Strike & Wildlife](vogelschlag/)
 - [Dangerous Goods in the Cargo Hold](gefahrgut/)
 - [Smoke, Evacuation & Ditching](notfall/)
+- [Emergency Descent](emergency-descent/)
 - [Lithium Battery Fire](lithium-battery/)
 - [Fuel Jettison & Overweight Landing](treibstoffablass/)
 - [Tail Strike & Bounced Landing](tail-strike/)
