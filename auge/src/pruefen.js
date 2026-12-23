@@ -1,0 +1,26 @@
+// Prüft den Rechenkern und die Lektionen ohne Browser: node auge/src/pruefen.js
+const fs = require('fs'), path = require('path'), R = require('./js/05-rechnen.js'); let n = 0, bad = 0;
+const ok = (c, t) => { n++; if (!c) { bad++; if (bad < 30) console.log('FEHLER', t); } }, near = (a, b, d, t) => ok(Math.abs(a - b) <= d, `${t}: ${a} statt ${b}`);
+// Optik
+near(R.L0, 23.8, 1, 'Länge des Auges'); near((1.3375 - 1) / 7.8 * 1000, 43.3, 0.1, 'Hornhaut');
+for (let a = 0; a < 12; a += 0.25) { ok(R.focusAt(a + 0.25, 0) < R.focusAt(a, 0), 'mehr Akkommodation bricht stärker ' + a); }
+for (const [e, l] of [[-4, 1], [4, -1], [0, 0]]) ok(Math.sign(Math.round((R.lengthFor(e) - R.L0) * 100)) === l, 'Augenlänge ' + e);
+for (let age = 10; age <= 75; age++) { ok(R.amplitude(age + 1) <= R.amplitude(age), 'Akkommodation fällt mit dem Alter'); for (const f of ['none', 'myopia', 'hyper', 'presb']) for (const d of [0.35, 0.8, 1000]) { const s = R.see({ fault: f, age, d, glasses: false }); ok(s.acc >= 0 && s.acc <= s.amp + 1e-9, 'Akkommodation im Bereich'); if (age < 50 || f === 'presb') { const g = R.see({ fault: f, age, d, glasses: true }); ok(Math.abs(g.def) < 0.3 || age >= 45 && f !== 'presb' && d < 1, `Brille hilft: ${f} ${age} ${d} ${g.def}`); } } }
+ok(R.see({ fault: 'myopia', age: 25, d: 1000 }).def < -2, 'kurzsichtig: fern unscharf'); ok(R.see({ fault: 'myopia', age: 25, d: 0.35 }).sharp, 'kurzsichtig: nah fast scharf'); ok(R.see({ fault: 'hyper', age: 45, d: 1000 }).sharp, 'weitsichtig 45: fern scharf'); ok(R.see({ fault: 'hyper', age: 45, d: 0.35 }).def > 1, 'weitsichtig 45: nah unscharf'); ok(!R.see({ fault: 'presb', age: 60, d: 0.35 }).sharp, 'altersweitsichtig'); ok(R.see({ fault: 'none', age: 20, d: 0.35 }).sharp, 'jung');
+for (let l = -4; l < 4; l += 0.05) { const p = R.pupil(l); ok(p >= 2 && p <= 8 && R.pupil(l + 0.05) <= p, 'Pupille'); }
+// Netzhaut
+near(R.cones(0), 199, 1, 'Zapfendichte'); ok(R.rods(0) === 0 && R.rods(0.6) === 0, 'keine Stäbchen in der Mitte'); let mx = 0, at = 0; for (let e = 0; e < 80; e += 0.1) { const v = R.rods(-e); if (v > mx) { mx = v; at = e; } ok(R.cones(-e) >= R.cones(-e - 0.1), 'Zapfen nehmen ab'); ok(R.acuity(e) >= R.acuity(e + 0.1), 'Schärfe nimmt ab'); ok(R.inBlind(e) === (R.cones(e) + R.rods(e) === 0), 'Blinder Fleck ' + e); } near(at, 19, 3, 'meiste Stäbchen');
+near(R.acuity(5), 1 / 3, 0.04, 'Schärfe 5°'); near(R.acuity(20), 0.1, 0.02, 'Schärfe 20°');
+// Dunkelanpassung
+near(R.breakT, 7.5, 1, 'Knick'); for (let t = 0; t < 45; t += 0.02) { const a = R.adapt(t, 'none'), b = R.adapt(t + 0.02, 'none'), w = R.adapt(t, 'white'), r = R.adapt(t, 'red'), c = R.adapt(t, 'white', true); ok(b.thr <= a.thr, 'Schwelle fällt'); ok(w.thr >= r.thr - 1e-9 && r.thr >= a.thr - 1e-9, 'weiss stört mehr als rot ' + t); ok(Math.abs(c.thr - a.thr) < 1e-9, 'geschlossenes Auge'); ok(a.by === (t < R.breakT ? 'cones' : 'rods') || Math.abs(t - R.breakT) < 0.05, 'Zapfen, dann Stäbchen'); }
+ok(R.adapt(0, 'none').thr - R.adapt(30, 'none').thr > 4, 'Gewinn'); near(R.nightLoss(10000), 20, 0.01, '10 000 ft'); near(R.nightLoss(13000), 35, 0.01, '13 000 ft'); for (let f = 0; f < 16000; f += 100) { ok(R.nightLoss(f + 100) >= R.nightLoss(f), 'Verlust steigt'); ok(R.nightLoss(f, true) >= R.nightLoss(f), 'Raucher'); ok(R.nightLoss(f, false, true) === 0, 'Sauerstoff'); }
+// Ausguck
+near(R.REACT.reduce((s, r) => s + r[1], 0), 12.5, 1e-9, 'Reaktionszeit'); for (let b = -30; b <= 30; b++) { let p = null; for (let t = 0; t < 59; t += 0.5) { const q = R.traffic(t, { b, kind: 'conv' }); near(q.b, b, 1e-6, 'stehende Peilung'); if (p) ok(q.d < p.d && q.size > p.size, 'wächst'); p = q; } const s = R.detect('steps', { b, kind: 'conv' }), w = R.detect('sweep', { b, kind: 'conv' }); ok(s.left > w.left, 'Schritte besser als Gleiten ' + b); ok(w.left < R.RT || b === 99, 'Gleiten zu spät ' + b); if (b === 20 || b === -10 || b === 10) ok(s.ok, 'Schritte rechtzeitig ' + b); }
+{ const a = R.traffic(0, { b: 14, kind: 'cross' }), b = R.traffic(55, { b: 14, kind: 'cross' }); ok(Math.abs(a.b - b.b) > 15, 'Vorbeiflug wandert'); }
+near(R.converge(0.4), 9.1, 0.1, 'Konvergenz'); ok(R.converge(6) < 1, 'Konvergenz fern');
+// Lektionen
+const src = fs.readFileSync(path.join(__dirname, 'js/60-lektionen.js'), 'utf8'), L = new Function(src.slice(0, src.indexOf('const lessonItems')) + 'return LESSONS;')(), it = L.filter(l => !l.g); ok(it.length === 24, 'Zahl der Lektionen');
+const page = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8'), keys = [...src.match(/const MODEOF = \{([^}]*)\}/)[1].matchAll(/(\w+):/g)].map(m => m[1]).concat(['view', 't', 'aim', 'gaze', 'mark', 'mode', 'tab']);
+for (const l of it) { ok(l.t && l.s && l.set && l.x && l.b.startsWith('<p>'), l.t); ok(l.q.a.length === 4 && new Set(l.q.a).size === 4 && l.q.c >= 0 && l.q.c < 4 && l.q.why, 'Frage ' + l.t); for (const [c, t] of l.acts) ok(keys.includes(c.split(':')[0]) && t, `Knopf ${c} in ${l.t}`); ok(!/—/.test(JSON.stringify(l)), 'Gedankenstrich ' + l.t); for (const tag of ['p', 'ul', 'li', 'b']) ok((l.b.match(new RegExp('<' + tag + '>', 'g')) || []).length === (l.b.match(new RegExp('</' + tag + '>', 'g')) || []).length, tag + ' ' + l.t); }
+for (const m of page.matchAll(/data-act="([^"]+)"/g)) ok(keys.includes(m[1].split(':')[0]), 'Menü ' + m[1]);
+console.log(`${n} Prüfungen, ${bad} Fehler`); process.exit(bad ? 1 : 0);
