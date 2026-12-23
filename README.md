@@ -292,13 +292,14 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (11)</summary>
+<summary><b>081 Principles of Flight</b> (12)</summary>
 
 **Lift, drag & high speed**
 
 - [Where Lift Comes From](auftrieb/)
 - [Boundary Layer & Stall](grenzschicht/)
 - [High-Lift Devices: Flaps, Slats & Krueger Flaps](hochauftrieb/)
+- [Parasite Drag](widerstand/)
 - [Induced Drag & Winglets](winglets/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
 
