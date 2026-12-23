@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-222 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+228 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (21)</summary>
@@ -121,7 +121,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>022 Instrumentation</b> (10)</summary>
+<summary><b>022 Instrumentation</b> (11)</summary>
 
 **Instruments & sensors**
 
@@ -137,6 +137,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Head-up Display & Synthetic Vision](hud/)
 - [Computers & Data Buses](bordrechner/)
 - [Warning Systems](warnsysteme/)
+- [Yaw Damper & Mach Trim](yaw-damper/)
 - [Collision Avoidance: TCAS & Terrain Warning](tcas/)
 
 </details>
@@ -174,7 +175,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>033 Flight Planning</b> (7)</summary>
+<summary><b>033 Flight Planning</b> (8)</summary>
 
 **Plan & fuel**
 
@@ -189,6 +190,10 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Descent & Glide Path Planning](sinkflug/)
 - [Minimum Altitudes & Route Charts](mindesthoehen/)
 
+**Charts**
+
+- [Reading an Approach Chart](anflugkarte/)
+
 </details>
 
 <details>
@@ -201,7 +206,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>040 Human Performance</b> (13)</summary>
+<summary><b>040 Human Performance</b> (14)</summary>
 
 **Body & health**
 
@@ -215,6 +220,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Mind & teamwork**
 
 - [Human Information Processing](informationsverarbeitung/)
+- [Learning & Skill](learning-skill/)
 - [Cockpit Design & Ergonomics](cockpit-design/)
 - [Situational Awareness](situational-awareness/)
 - [Stress & Decision Making](stress-entscheidung/)
@@ -278,7 +284,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>061 General Navigation</b> (8)</summary>
+<summary><b>061 General Navigation</b> (9)</summary>
 
 **Earth, time & charts**
 
@@ -293,6 +299,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Wind Triangle & Dead Reckoning](winddreieck/)
 - [Relative Motion & Closing Speed](relative-motion/)
 - [VFR Navigation: Chart, Clock & Compass in a C172](sichtnavigation/)
+- [Mental Maths for Pilots](mental-maths/)
 
 </details>
 
@@ -324,7 +331,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (18)</summary>
+<summary><b>070 Operational Procedures</b> (20)</summary>
 
 **Hazards & emergencies**
 
@@ -333,6 +340,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Dangerous Goods in the Cargo Hold](gefahrgut/)
 - [Smoke, Evacuation & Ditching](notfall/)
 - [Emergency Descent](emergency-descent/)
+- [Lithium Battery Fire](lithium-battery/)
 - [Fuel Jettison & Overweight Landing](treibstoffablass/)
 - [Tail Strike & Bounced Landing](tail-strike/)
 - [Turbulence in the Cabin](turbulence-cabin/)
@@ -349,6 +357,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [RVSM: Reduced Vertical Separation](rvsm/)
 - [Noise Abatement: NADP 1 & 2 and Continuous Descent](laerm/)
 - [Helicopter Offshore & Hoist](offshore-hoist/)
+- [Night Vision Goggles & HEMS](nvg-hems/)
 
 </details>
 
