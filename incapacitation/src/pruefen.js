@@ -1,0 +1,38 @@
+// Prüft den Rechenkern (js/05-rechnen.js) ohne Browser: Ausfälle in jeder Phase, Regel der zwei Rufe, Übernahme, Folgen, stetige Wege,
+// Reihenfolge der Handlungen, der Flug vom 17.2.2024, 1-%-Regel, Trainer, Übungsfragen und die Knöpfe der Lektionen.
+// Aufruf: node incapacitation/src/pruefen.js
+const fs = require('fs'), path = require('path'), R = require('./js/05-rechnen.js');
+let ok = 0, bad = 0;
+function check(n, c, i) { if (c) ok++; else { bad++; console.log('FEHLER', n, i === undefined ? '' : i); } }
+const run = o => { const F = R.fly(o); smooth(JSON.stringify(o), F); return Object.assign(R.result(F), { F, P: F.P }); };
+function smooth(n, F) { for (let i = 1; i < F.S.length; i++) { const p = F.S[i - 1], q = F.S[i]; check(n + ' Zahlen', Object.values(q).every(v => typeof v !== 'number' || Number.isFinite(v)), i); check(n + ' Lage', Math.hypot(p.x - q.x, p.z - q.z) < 0.035, i); check(n + ' Höhe', Math.abs(p.ft - q.ft) < 25, [p.ft, q.ft]); check(n + ' über Grund', q.ft >= R.THR_FT - 0.5, q.ft); check(n + ' Fahrt', q.kt >= 0 && q.kt < 480, q.kt); } }
+// Alle Verbindungen: rechnet durch, Übernahme erst nach dem Ausfall, zwei Rufe mit Pause
+const AT = { app: [250, 600, 1150, 1400], to: [45, 70, 110, 141], clb: [2700, 3300], crz: [20, 50] };
+for (const ph in AT) for (const at of AT[ph]) for (const kind of ['freeze', 'collapse', 'seizure']) for (const react of ['sop', 'dev', 'late', 'never']) {
+  const r = run({ ph, at, kind, react, delay: 15 }), n = [ph, at, kind, react].join(' '), P = r.P; check(n + ' Ausfall', P.evt !== undefined); if (P.take !== undefined) check(n + ' Reihenfolge', P.take > P.evt); if (react === 'never') check(n + ' nie', P.take === undefined);
+  if (react === 'late' && P.take !== undefined) check(n + ' 15 s', Math.abs(r.det - 15) < 0.2, r.det); if (P.why === 'two') { const c = r.F.C.filter(q => q.t <= P.take).pop(); check(n + ' zwei Rufe', c.n >= 2 && P.take - c.t > 4 && P.take - c.t < 7, P.take - c.t); }
+}
+for (const ph in AT) { const r = run({ ph, kind: 'none' }); check(ph + ' gesund', r.k === 'fine' && r.P.take === undefined && !r.bad, r.k); }
+// Kernaussagen der Lektionen
+{ const c = run({ kind: 'collapse', at: 1150 }), f = run({ kind: 'freeze', at: 1150 }); check('Sturz schneller bemerkt als still', c.det < 6 && f.det > c.det + 5, [c.det, f.det]); check('Sturz: durchstarten, still: landen', c.k === 'ga' && f.k === 'land', [c.k, f.k]); }
+{ const q = run({ kind: 'freeze', at: 1300, react: 'late', delay: 60 }); const s = R.at(q.F, q.P.evt + 30); check('losgelassener Stick hält die Bahn', Math.abs(R.pathFt(s.x) - s.ft) < 200, R.pathFt(s.x) - s.ft); }
+{ const l = run({ kind: 'freeze', at: 1150, react: 'late', delay: 90 }); check('90 s sind zu lang', l.bad, l.tx); const h = [700, 300, 150].map(at => run({ kind: 'collapse', at }).min); check('je tiefer, desto knapper', h[0] > h[1] && h[1] >= h[2], h); }
+{ const a = run({ ph: 'to', at: 70, kind: 'freeze' }), b = run({ ph: 'to', at: 141, kind: 'freeze' }); check('unter V1 stoppen', a.k === 'stop' && R.at(a.F, a.P.take).kt < R.V1, a.k); check('über V1 weiter', b.k === 'fly' && b.P.lift !== undefined, b.k); }
+{ const a = run({ ph: 'clb', at: 2700, kind: 'freeze', react: 'dev' }), b = run({ ph: 'clb', at: 2700, kind: 'freeze' }); check('Höhe durchstiegen', a.max > R.MAA + 250 && b.max < R.MAA + 60, [a.max, b.max]); }
+{ const a = run({ ph: 'crz', at: 20, kind: 'freeze', react: 'dev' }); check('Reiseflug: nur Rufe zeigen es', a.k === 'unseen' && run({ ph: 'crz', at: 20 }).k === 'seen'); }
+{ for (const kind of ['collapse', 'seizure']) for (const [ph, at] of [['crz', 20], ['to', 70], ['clb', 2700]]) { const a = run({ ph, at, kind, react: 'dev' }); check('Sturz und Krampf sieht man ' + ph, a.det !== null && a.det < 7, a.det); } }
+// Trainer: übernehmen von Hand, gesunde Fälle ohne fälligen Zeitpunkt
+{ const g = R.rng(4711); let last = ''; const n = {}; for (let i = 0; i < 90; i++) { const c = R.randomCase(g, last); last = c.k; n[c.k] = 1; const o = { ph: 'app', kind: c.k === 'slow' || c.k === 'none' ? 'none' : c.k, slow: c.k === 'slow', at: c.at, react: 'sop', manual: true }, r = run(o); check('von Hand: niemand übernimmt', r.P.take === undefined, c); check('fällig nur bei Ausfall', (r.P.due !== undefined) === (o.kind !== 'none'), JSON.stringify(c)); if (r.P.due !== undefined) { const t = run(Object.assign({}, o, { takeAt: r.P.due })); check('rechtzeitig übernommen', Math.abs(t.P.take - r.P.due) < 0.1 && (t.k !== 'crash' || c.at < 250), [c, t.k]); } } check('alle Fälle', Object.keys(n).length === 5, n); }
+// Handlungen: jede Folge, die die Regeln erlaubt, endet mit allen acht
+{ const g = R.rng(7); for (let i = 0; i < 60; i++) { const d = []; let w = 0; while (d.length < 8 && w++ < 400) { const t = R.TASKS[Math.floor(g() * 8)].k; if (!d.includes(t)) { const e = R.early(d, t); if (e === null) d.push(t); else check('Begründung', typeof e === 'string' && e.length > 20, t); } } check('alle Handlungen', d.length === 8 && d[0] === 'ctl' && d[1] === 'ap' && d.indexOf('cab') < d.indexOf('sec') && d.indexOf('sec') < d.indexOf('aid'), d); } }
+// 17.2.2024: Sekunden passen zu den Uhrzeiten des Berichts
+{ const s = q => q.split(':').reduce((a, v) => a * 60 + +v, 0), L = R.SOLO.alone; for (const e of L) check('Uhrzeit ' + e[1], s(e[2]) - s(L[0][2]) === e[0], e); check('rund 10 Minuten', Math.abs(R.unatt('alone') / 60 - 10) < 0.1, R.unatt('alone')); check('zu zweit unter einer Minute', R.unatt('two') < 60); }
+// 1-%-Regel
+{ const r = R.risk(1, 60, 6, 1, 2); check('1 % in 876,000 h', Math.abs(r.every - 876000) < 1); check('1 von 1,000', r.crit === 100 && Math.abs(r.acc - 1) < 1e-9); check('Ziel 10⁻⁹', r.per9 > 1 && r.per9 < 1.2, r.per9); check('allein 1,000-mal mehr', Math.abs(R.risk(1, 60, 6, 1, 1).fatal / r.fatal - 1000) < 1e-6); check('langer Flug', R.risk(1, 180, 6, 1, 2).per9 < r.per9); }
+// Fragen
+{ const g = R.rng(99); for (const t of ['rec', 'act', 'prev', 'num']) for (let i = 0; i < 100; i++) { const q = R.makeQuestion(g, t); check('Frage ' + t, q.a.length === 4 && new Set(q.a).size === 4 && q.c >= 0 && q.why && q.type === t, q.q + JSON.stringify(q.a)); } }
+// Lektionen: jede hat Text, Knöpfe, Tipp, Frage; Knöpfe und Startpunkte sind bekannt
+{ const src = fs.readFileSync(path.join(__dirname, 'js', '60-lektionen.js'), 'utf8'), L = new Function(src.slice(0, src.indexOf('const lessonItems')) + '; return LESSONS;')().filter(l => !l.g), V = ['crew', 'behind', 'pilot', 'door', 'chase', 'side', 'cube'], K = 'mode ph kind at react delay actn occ rp rl rf crew rate view from auto'.split(' ');
+  check('21 Lektionen', L.length === 21, L.length); for (const l of L) { const s = l.set; check(l.t, l.b.startsWith('<p>') && l.x && l.acts.length && l.q.a.length === 4 && new Set(l.q.a).size === 4 && l.q.c === 0 && V.includes(s.view)); check(l.t + ' Schlüssel', Object.keys(s).every(k => K.includes(k)), Object.keys(s)); for (const m of l.b.match(/data-v="(\w+)"/g) || []) check(l.t + ' Wert ' + m, src.includes(`case '${m.slice(8, -1)}'`));
+    for (const [c, n] of l.acts) { const o = Object.assign({}, s); for (const q of c.split('|')) { const [k, v] = [q.slice(0, q.indexOf(':')), q.slice(q.indexOf(':') + 1)]; check(l.t + ' Knopf ' + n, K.includes(k) && v !== '' && (k !== 'view' || V.includes(v)), q); o[k] = k === 'from' ? v.split(',') : ['at', 'delay'].includes(k) ? +v : v; } if (!s.mode && o.from && o.from[0] !== 'go' && o.from[0] !== 'c100') { const F = R.fly({ ph: o.ph, kind: o.kind, at: o.at, react: o.react, delay: o.delay, act: o.actn || 'auto' }); check(l.t + ' Startpunkt ' + n, F.P[o.from[0]] !== undefined, o.from[0]); } } } }
+console.log(`${ok} Prüfungen gut, ${bad} Fehler`); process.exit(bad ? 1 : 0);
