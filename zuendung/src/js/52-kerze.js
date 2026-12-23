@@ -1,0 +1,33 @@
+// Zündkerze gross und halb aufgeschnitten: abgeschirmte Flugzeugkerze mit zwei Masseelektroden, eingeschraubt in den Zylinderkopf.
+// Drei Wärmewerte (Länge der Isolatornase) und fünf Zustände (sauber, Russ, Blei, Öl, abgenutzt). Achse y, Elektroden unten.
+const PLG = new T.Group(); scene.add(PLG); const PG = { t: {}, dirt: {} };
+(function () {
+  const g = PLG, H = { a0: Math.PI / 2, len: Math.PI, seg: 72, crease: 20 }, two = c => { const m = mStd(c, { roughness: 0.5 }); m.side = T.DoubleSide; return m; }, half = (p, m, cut, o) => add(g, rev(p, m, Object.assign({}, H, { cut: cut || CUT2 }, o))), into = (q, p, m, cut) => add(q, rev(p, m, Object.assign({}, H, { cut })));
+  const STEEL = mStd('#9aa3ad', { metalness: 0.8, roughness: 0.34 }), CERC = two('#fbf9f3'), COPC = two('#c8743a'), NIC = two('#7d858e'), RES = two('#4a3b32');
+  // Zylinderkopf
+  { const f = [[1.74, 0.35], [6.2, 0.35], [6.2, 3.9], [1.74, 3.9]], c = new T.MeshStandardMaterial({ color: lin('#8f99a4'), roughness: 0.6, metalness: 0.4, side: T.DoubleSide }); half(f, MATS.head, c); for (let i = 0; i < 4; i++) half([[6.2, 0.8 + i * 0.85], [7.6, 0.9 + i * 0.85], [7.6, 1.05 + i * 0.85], [6.2, 1.15 + i * 0.85]], MATS.head, c); half([[1.8, 3.92], [2.5, 3.92], [2.5, 4.14], [1.8, 4.14]], COP, COPC); }
+  // Anschluss mit Kabel
+  half([[1.78, 11.1], [2.15, 11.1], [2.15, 12.6], [1.3, 13.0], [0.75, 13.4], [0.75, 14.6], [0.5, 14.6], [0.5, 13.2], [1.1, 12.6], [1.78, 12.2]], MATS.bolt); half([[0, 12.2], [0.42, 12.2], [0.42, 15.6], [0, 15.6]], LEADM.L, two('#e87f14')); half([[0, 9.9], [0.95, 9.9], [0.95, 12.3], [0.5, 12.6], [0, 12.6]], M.white, CERC); { const s = helix(0.34, 1.3, 6, 0.06, MATS.shaft); s.position.set(0, 8.55, 0); g.add(s); }
+  // Mittelelektrode, Widerstand, Feder
+  half([[0, -0.1], [0.34, -0.1], [0.34, 4.6], [0, 4.6]], NIC, NIC); half([[0, 0.35], [0.19, 0.35], [0.19, 4.4], [0, 4.4]], COP, COPC).position.z = 0.012; half([[0, 4.6], [0.34, 4.6], [0.34, 6.5], [0, 6.5]], RES, RES); { const s = helix(0.25, 0.9, 5, 0.055, MATS.shaft); s.position.set(0, 6.5, 0); g.add(s); } half([[0, 7.4], [0.45, 7.4], [0.45, 8.5], [0, 8.5]], BRASS, two('#cfa03f'));
+  // Je Wärmewert: Gehäuse und Isolator. seat: Höhe, auf der der Isolator im Gehäuse aufliegt
+  for (const [k, seat] of [['cold', 1.35], ['right', 2.25], ['hot', 3.3]]) {
+    const q = PG.t[k] = group(g); PG.t[k].seat = seat; const sh = [[1.32, 0.12], [1.58, 0.2]]; for (let i = 0; i < 13; i++) { const y = 0.42 + i * 0.26; sh.push([1.7, y], [1.56, y + 0.13]); } sh.push([1.7, 3.85], [2.55, 3.95], [2.55, 5.7], [2.1, 5.95], [1.75, 6.0], [1.75, 11.4], [1.5, 11.4], [1.5, 7.2], [1.36, 6.9], [1.36, seat + 0.12], [1.18, seat - 0.12], [1.18, 0.12]); into(q, sh, STEEL, CUT2);
+    const nose = new T.MeshStandardMaterial({ color: lin('#fbf9f3'), roughness: 0.45, side: T.DoubleSide, emissive: lin('#ff4a10'), emissiveIntensity: 0 }), pr = [[0.35, 0.1], [0.52, 0.08], [0.62, 0.3], [0.9, seat - 0.2], [1.34, seat + 0.14], [1.34, 6.8], [1.48, 7.3], [1.48, 11.0], [1.05, 11.0], [1.05, 7.6], [0.35, 7.3]]; into(q, pr, nose, nose); q.nose = nose;
+    // Wärme: von der Nase hinauf zum Sitz und durch das Gehäuse in den Kopf
+    q.fl = [-1, 1].map(s => flow(q, way([[s * 0.5, 0.2, 0.1], [s * 0.78, Math.max(0.6, seat - 0.3), 0.1], [s * 1.35, seat + 0.05, 0.1], [s * 2.2, seat + 0.15, 0.1], [s * 5.2, seat + 0.2, 0.1]], 0.25), { n: 16, size: 0.24, v: 2.2, rad: 0.05, seed: s + 7, stops: [[0, '#ff4a1a'], [0.45, '#ffae2e'], [1, '#4aa3ff']] }));
+    // Beläge folgen der Nase
+    const coat = (m, d) => { const c = into(q, [[0.53, 0.04], [0.64 + d, 0.28], [0.92 + d, seat - 0.22], [1.17, seat - 0.12], [1.17, seat - 0.16], [0.93 + d * 0.4, seat - 0.27], [0.63, 0.3]], m, m); c.visible = false; return c; };
+    const soot = two('#17181a'), oil = new T.MeshPhysicalMaterial({ color: lin('#1c1206'), roughness: 0.08, clearcoat: 1, side: T.DoubleSide }), rnd = rng(17), bead = new T.InstancedMesh(new T.DodecahedronGeometry(0.13, 0), mStd('#9b9483', { roughness: 0.55, metalness: 0.25 }), 90), o = new T.Object3D(); for (let i = 0; i < 90; i++) { const a = Math.PI + rnd() * Math.PI, y = 0.18 + rnd() * (seat - 0.45), r = lerp(0.72, 1.08, rnd()); o.position.set(r * Math.cos(a), y, r * Math.sin(a) * 0.98); o.rotation.set(rnd() * 6, rnd() * 6, 0); o.scale.set(0.6 + rnd(), 0.5 + rnd() * 0.7, 0.6 + rnd()); o.updateMatrix(); bead.setMatrixAt(i, o.matrix); } bead.visible = false; bead.frustumCulled = false; q.add(bead); q.d = { carbon: coat(soot, 0.05), oil: coat(oil, 0.1), lead: bead };
+  }
+  PG.drops = new T.InstancedMesh(new T.SphereGeometry(0.11, 12, 10), new T.MeshPhysicalMaterial({ color: lin('#2a1a08'), roughness: 0.05, clearcoat: 1 }), 7); { const o = new T.Object3D(); [[-1.05, 0.02], [-0.5, -0.02], [0.52, 0], [1.1, 0.03], [-1.3, 0.12], [1.35, 0.1], [0.1, -0.16]].forEach((p, i) => { o.position.set(p[0], p[1], 0.05); o.scale.set(1, 1.5, 1); o.updateMatrix(); PG.drops.setMatrixAt(i, o.matrix); }); PG.drops.frustumCulled = false; g.add(PG.drops); }
+  PG.sootE = mStd('#17181a', { roughness: 0.9 }); PG.gnd = [-1, 1].map(s => { const b = group(g); rbox(b, 0.95, 0.42, 0.7, MATS.iron, [s * 0.475, 0, -0.1], null, 0.08, 0.04); b.s = s; return b; });
+  PG.arc = [-1, 1].map(s => arc(g, [s * 0.36, 0.02, 0.14], [s * 0.56, 0.02, 0.14], 0.03, { size: 2.6, seed: 31 + s })); PG.wide = [-1, 1].map(s => arc(g, [s * 0.34, 0.02, 0.14], [s * 0.8, 0.02, 0.14], 0.03, { size: 3, seed: 41 + s })); PG.creep = [-1, 1].map(s => arc(g, [s * 0.5, 0.15, 0.2], [s * 1.15, 1.1, 0.2], 0.02, { size: 1.6, glow: 0xff9a4a, col: 0xffd9a8, seed: 51 + s }));
+  { const c = group(g); stand(c, -5.0, -4.6, 0.3, -1.2); stand(c, 5.0, -4.6, 0.3, -1.2); }
+})();
+/* type: cold, right, hot; dirt: clean, carbon, lead, oil, worn; load 0 bis 1 */
+function setPlug(type, dirt, load, time) {
+  const t = R.tip(type, load), ok = R.sparks(dirt, 1800), beat = (time * 1.6) % 1, side = Math.floor(time * 1.6) % 2; for (const k in PG.t) { const q = PG.t[k], me = k === type; q.visible = me; if (!me) continue; q.nose.emissiveIntensity = 1.15 * smooth(t, 600, 1000); for (const f of q.fl) f.v = 0.35 + 0.8 * load; for (const d in q.d) q.d[d].visible = d === dirt; }
+  PG.drops.visible = dirt === 'oil'; const w = dirt === 'worn' ? 0.8 : 0.56; PG.gnd.forEach(b => { b.position.set(b.s * w, 0.02, 0); b.scale.x = (1.62 - w) / 0.95; b.children[0].material = dirt === 'carbon' || dirt === 'oil' ? PG.sootE : MATS.iron; });
+  const on = beat < 0.35 ? 1 - beat / 0.4 : 0; PG.arc.forEach((a, i) => a.set(ok && dirt !== 'worn' && i === side ? on : 0)); PG.wide.forEach((a, i) => a.set(ok && dirt === 'worn' && i === side ? on : 0)); PG.creep.forEach((a, i) => a.set(!ok && i === side ? on * 0.8 : 0));
+}
