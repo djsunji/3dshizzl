@@ -1656,24 +1656,19 @@ const VT = {
 
 /* Seitenleitwerk in ATPLReady-Farben: fast schwarzes Dunkelblau, weisser Ring mit AR-Monogramm, auf beiden Seiten lesbar.
    Die Textur liegt eben in (x, y) über Flosse und Ruder; VTL = Mitte des Rings und Kantenlänge der Textur in m */
-const VTL = { xc: 27.45, yc: VT.base + 4.1, span: 2.1 };
-const VTEX = (function () {
-  const N = LOW ? 512 : 1024, cvs = document.createElement('canvas'); cvs.width = cvs.height = N;
-  const q = cvs.getContext('2d'); q.fillStyle = LIV.tail; q.fillRect(0, 0, N, N);
-  const cx = N / 2, cy = N / 2, R = N * 0.40;                      // Ring 1,8 m Durchmesser
-  q.strokeStyle = '#fff'; q.lineWidth = N * 0.024; q.beginPath(); q.arc(cx, cy, R, 0, TAU); q.stroke();
-  /* Monogramm: A mit steilem rechten Schenkel dicht am R; Einheiten = Versalhöhe */
-  const h = R * 0.98, ox = cx + 0.02 * h, oy = cy + 0.5 * h, P = (x, y) => [ox + x * h, oy - y * h];
-  q.lineWidth = 0.118 * h; q.lineJoin = 'miter'; q.miterLimit = 6; q.lineCap = 'butt';
-  const line = pts => { q.beginPath(); pts.forEach((p, i) => { const r = P(p[0], p[1]); if (i) q.lineTo(r[0], r[1]); else q.moveTo(r[0], r[1]); }); q.stroke(); };
-  line([[-0.60, 0], [-0.24, 1.0], [-0.11, 0]]);                    // A
-  line([[-0.47, 0.34], [-0.15, 0.34]]);                              // Querstrich
-  q.beginPath(); { const a = P(0.05, -0.0), b = P(0.05, 1.0), c1 = P(0.30, 1.0), r = 0.255 * h, m = P(0.30, 0.49);
-    q.moveTo(a[0], a[1]); q.lineTo(b[0], b[1]); q.lineTo(c1[0], c1[1]); q.arc(m[0], m[1] - r, r, -PI / 2, PI / 2); const d = P(0.05, 0.49); q.lineTo(d[0], d[1]); } q.stroke();
-  line([[0.25, 0.49], [0.55, 0]]);                                   // Bein des R
-  const t = new T.CanvasTexture(cvs); t.encoding = TEXENC; t.anisotropy = MAXANI; return t;
-})();
-const vtUV = (s, f, side) => { const x = VT.le(s) + f * VT.ch(s), y = VT.base + s; return [0.5 + side * (x - VTL.xc) / VTL.span, 0.5 + (y - VTL.yc) / VTL.span]; };
+function finArt(q, N, V, L, navy) {
+  const k = N / L.span, X = x => N / 2 + (x - L.xc) * k, Y = h => N / 2 - (V.base + h - L.yc) * k, at = (c, u) => { const h = u * V.H, a = V.leL(h); return [X(a + (V.te(h) - a) * c), Y(h)]; };
+  const deep = q.createLinearGradient(0, Y(0), 0, Y(V.H)); deep.addColorStop(0, navy); deep.addColorStop(0.35, navy); deep.addColorStop(1, '#10276b'); q.fillStyle = deep; q.fillRect(0, 0, N, N);
+  // Band: unten schmal am Fuss, oben breit zur Hinterkante hinaus; a, b = Ränder als kubische Kurven in Anteilen von Tiefe und Höhe
+  const band = (a, b, c0, c1) => { const A = a.map(p => at(p[0], p[1])), B = b.map(p => at(p[0], p[1])), g = q.createLinearGradient(A[0][0], A[0][1], A[3][0], A[3][1]); g.addColorStop(0, c0); g.addColorStop(1, c1); q.fillStyle = g; q.beginPath(); q.moveTo(A[0][0], A[0][1]); q.bezierCurveTo(A[1][0], A[1][1], A[2][0], A[2][1], A[3][0], A[3][1]); q.lineTo(B[3][0], B[3][1]); q.bezierCurveTo(B[2][0], B[2][1], B[1][0], B[1][1], B[0][0], B[0][1]); q.closePath(); q.fill(); };
+  band([[-0.25, -0.04], [0.35, 0.02], [0.8, 0.14], [1.15, 0.46]], [[-0.25, -0.04], [0.45, -0.03], [0.85, 0.04], [1.15, 0.22]], '#0657c4', '#1f7cf0');
+  band([[-0.1, -0.04], [0.5, -0.04], [0.88, 0.0], [1.15, 0.165]], [[-0.1, -0.04], [0.5, -0.05], [0.9, -0.03], [1.15, 0.06]], '#3d97ff', '#6fb4ff');
+  // Zeichen: gefalteter Pfeil, Spitze nach vorn oben; Einheiten = halbe Höhe, gedreht mit der Pfeilung der Flosse
+  const m = at(0.49, 0.585), s = V.H * 0.142 * k, w = 0.50, R = (x, y) => [m[0] + (x * Math.cos(w) - y * Math.sin(w)) * s, m[1] - (x * Math.sin(w) + y * Math.cos(w)) * s], poly = (P, c) => { q.fillStyle = c; q.beginPath(); P.forEach((p, i) => { const r = R(p[0], p[1]); if (i) q.lineTo(r[0], r[1]); else q.moveTo(r[0], r[1]); }); q.closePath(); q.fill(); };
+  poly([[0, 1.15], [-0.80, -0.95], [-0.04, -0.42]], '#ffffff'); poly([[0, 1.15], [0.80, -0.95], [0.04, -0.42]], '#3d97ff');
+}
+const VTL = { xc: 27.2, yc: VT.base + 3.7, span: 8.6 }, VTEX = (function () { const N = LOW ? 1024 : 2048, cvs = document.createElement('canvas'); cvs.width = cvs.height = N; finArt(cvs.getContext('2d'), N, VT, VTL, LIV.tail); const t = new T.CanvasTexture(cvs); t.encoding = TEXENC; t.anisotropy = MAXANI; return t; })();
+const vtUV = (s, f, side) => { const x = VT.le(s) + f * VT.ch(s), y = VT.base + s; return [0.5 + (x - VTL.xc) / VTL.span, 0.5 + (y - VTL.yc) / VTL.span]; };
 
 /* Flügeloberfläche: Rippen- und Holmlinien, Tankdeckel auf der Unterseite */
 const WTEX = (function () {
@@ -2829,7 +2824,7 @@ const LIVS = [
     skin: h => { h.band(x => LV1(x) - 0.06, x => LV1(x) + LV1W(x), LIV.sky, 2, LEN); h.below(LV1, '#0b1a47', 2, LEN); },
     title: { x: 6.10, yB: 1.01, capH: 0.62, c1: LIV.navy, c2: LIV.sky },
     fin: { base: '#0b1a47', mono: '#ffffff' },
-    mats: { radom: 0xeff0f1, fairing: 0x0b1a47, mlg: 0x0b1a47, shark: 0x0b1a47, apu: 0x0b1a47, nac: 0x0b1a47 }, logo: '#ffffff' },
+    mats: { radom: 0xeff0f1, fairing: 0x0b1a47, mlg: 0x0b1a47, shark: 0x0b1a47, apu: 0x0b1a47, nac: 0x0b1a47 }, logo: null },
   { id: 'nachtflug', name: 'Night flight', base: '#0c1c50', ring: '#2b3b68', plate: '#14214b', plateL: '#3a4873',
     title: { x: 6.40, yB: -0.42, capH: 0.78, c1: '#ffffff', c2: '#4d9dff' },
     fin: { base: '#0c1c50', mono: '#ffffff', paint: f => { const g = f.q.createLinearGradient(0, f.Y(2.2), 0, f.Y(8.0)); g.addColorStop(0, '#0c1c50'); g.addColorStop(0.5, '#0a4fc0'); g.addColorStop(1, '#2f8cff'); f.q.fillStyle = g; f.q.fillRect(0, 0, f.N, f.N); } },
@@ -3408,6 +3403,17 @@ const VT = {
 /* Seitenleitwerk in den Farben der Lackierung, mit dem Ring und dem AR-Monogramm, auf beiden Seiten lesbar.
    Die Textur liegt eben in (x, y) über Flosse und Ruder und ist rechts gespiegelt: VTL = Mitte des Rings und Kantenlänge der Textur in m.
    Was eine Lackierung auf die Flosse malt, muss deshalb zur Ringmitte symmetrisch sein oder nur von der Höhe abhängen. */
+function finArt(q, N, V, L, navy) {
+  const k = N / L.span, X = x => N / 2 + (x - L.xc) * k, Y = h => N / 2 - (V.base + h - L.yc) * k, at = (c, u) => { const h = u * V.H, a = V.leL(h); return [X(a + (V.te(h) - a) * c), Y(h)]; };
+  const deep = q.createLinearGradient(0, Y(0), 0, Y(V.H)); deep.addColorStop(0, navy); deep.addColorStop(0.35, navy); deep.addColorStop(1, '#10276b'); q.fillStyle = deep; q.fillRect(0, 0, N, N);
+  // Band: unten schmal am Fuss, oben breit zur Hinterkante hinaus; a, b = Ränder als kubische Kurven in Anteilen von Tiefe und Höhe
+  const band = (a, b, c0, c1) => { const A = a.map(p => at(p[0], p[1])), B = b.map(p => at(p[0], p[1])), g = q.createLinearGradient(A[0][0], A[0][1], A[3][0], A[3][1]); g.addColorStop(0, c0); g.addColorStop(1, c1); q.fillStyle = g; q.beginPath(); q.moveTo(A[0][0], A[0][1]); q.bezierCurveTo(A[1][0], A[1][1], A[2][0], A[2][1], A[3][0], A[3][1]); q.lineTo(B[3][0], B[3][1]); q.bezierCurveTo(B[2][0], B[2][1], B[1][0], B[1][1], B[0][0], B[0][1]); q.closePath(); q.fill(); };
+  band([[-0.25, -0.04], [0.35, 0.02], [0.8, 0.14], [1.15, 0.46]], [[-0.25, -0.04], [0.45, -0.03], [0.85, 0.04], [1.15, 0.22]], '#0657c4', '#1f7cf0');
+  band([[-0.1, -0.04], [0.5, -0.04], [0.88, 0.0], [1.15, 0.165]], [[-0.1, -0.04], [0.5, -0.05], [0.9, -0.03], [1.15, 0.06]], '#3d97ff', '#6fb4ff');
+  // Zeichen: gefalteter Pfeil, Spitze nach vorn oben; Einheiten = halbe Höhe, gedreht mit der Pfeilung der Flosse
+  const m = at(0.49, 0.585), s = V.H * 0.142 * k, w = 0.50, R = (x, y) => [m[0] + (x * Math.cos(w) - y * Math.sin(w)) * s, m[1] - (x * Math.sin(w) + y * Math.cos(w)) * s], poly = (P, c) => { q.fillStyle = c; q.beginPath(); P.forEach((p, i) => { const r = R(p[0], p[1]); if (i) q.lineTo(r[0], r[1]); else q.moveTo(r[0], r[1]); }); q.closePath(); q.fill(); };
+  poly([[0, 1.15], [-0.80, -0.95], [-0.04, -0.42]], '#ffffff'); poly([[0, 1.15], [0.80, -0.95], [0.04, -0.42]], '#3d97ff');
+}
 const VTL = { xc: 40.42, yc: VT.base + 2.75, span: 8.0 };
 const VTEX = (function () {
   const N = LOW ? 1024 : 2048, cvs = document.createElement('canvas'); cvs.width = cvs.height = N;
@@ -3416,13 +3422,13 @@ const VTEX = (function () {
   function draw(L) {
     const f = L.fin; q.setTransform(1, 0, 0, 1, 0, 0); q.fillStyle = f.base; q.fillRect(0, 0, N, N);
     if (f.paint) f.paint({ q, N, k, X, Y });
-    if (f.mono) livMono(q, N / 2, N / 2, 0.9 * k, f.mono);                    // Ring 1,8 m Durchmesser
+    finArt(q, N, VT, VTL, f.base);                    // Ring 1,8 m Durchmesser
     t.needsUpdate = true;
   }
   draw(LIVS[LIVI]); LIVP.fin = draw;
   return t;
 })();
-const vtUV = (s, f, side) => { const x = VT.le(s) + f * VT.ch(s), y = VT.base + s; return [0.5 + side * (x - VTL.xc) / VTL.span, 0.5 + (y - VTL.yc) / VTL.span]; };
+const vtUV = (s, f, side) => { const x = VT.le(s) + f * VT.ch(s), y = VT.base + s; return [0.5 + (x - VTL.xc) / VTL.span, 0.5 + (y - VTL.yc) / VTL.span]; };
 
 /* Flügeloberfläche: Rippen- und Holmlinien, Tankdeckel auf der Unterseite */
 const WTEX = (function () {
@@ -6044,10 +6050,10 @@ function drawForces(s, on) {
 }
 // Schnitt durch das Leitwerk, neben dem Heck: Flosse (orange) und Höhenruder (grün) mit dreifach gezeichneten Winkeln, Rumpfachse weiss
 const ANGK = 3, SEC = (() => {
-  const g = group(ACP), st = group(g), el = group(st, [-0.5, 0, 0]), mat = c => new T.MeshStandardMaterial({ color: lin(c), roughness: 0.5, emissive: lin(c), emissiveIntensity: 0.22 }), ext = (P, m, par) => { const s = new T.Shape(); P.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); const x = new T.ExtrudeGeometry(s, { depth: 0.8, bevelEnabled: false }); x.translate(0, 0, -0.4); return mesh(x, m, par); };
+  const g = group(ACP), st = group(g), el = group(st, [-0.5, 0, 0]), mat = c => new T.MeshStandardMaterial({ color: lin(c), roughness: 0.5, emissive: lin(c), emissiveIntensity: 0.05 }), ext = (P, m, par) => { const s = new T.Shape(); P.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); const x = new T.ExtrudeGeometry(s, { depth: 0.8, bevelEnabled: false }); x.translate(0, 0, -0.4); return mesh(x, m, par); };
   // halbe Dicke eines symmetrischen Profils, u von der Nase (0) bis hinten (1), Tiefe 4.3 m
-  const th = u => 4.3 * 0.6 * (0.2969 * Math.sqrt(u) - 0.126 * u - 0.3516 * u * u + 0.2843 * u ** 3 - 0.1015 * u ** 4) * 1.05, X = u => 2.45 - 4.3 * u, up = [], dn = []; for (let i = 0; i <= 24; i++) { const u = 0.68 * (i / 24) ** 1.8; up.push([X(u), th(u)]); dn.push([X(u), -th(u)]); } ext(up.concat(dn.reverse()), mat('#ff9f1c'), st);
-  const r = th(0.7) * 0.9, e = []; for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + Math.PI * i / 10; e.push([Math.cos(a) * r, Math.sin(a) * r]); } e.push([-1.35, 0.02], [-1.35, -0.02]); ext(e, mat('#2fcf8a'), el); mesh(new T.CylinderGeometry(0.07, 0.07, 0.84, 18), mStd('#1a2230'), st, null, [Math.PI / 2, 0, 0]); g.visible = false; return { g, st, el, th0: V(0, 0, 0) };
+  const th = u => 4.3 * 0.6 * (0.2969 * Math.sqrt(u) - 0.126 * u - 0.3516 * u * u + 0.2843 * u ** 3 - 0.1015 * u ** 4) * 1.05, X = u => 2.45 - 4.3 * u, up = [], dn = []; for (let i = 0; i <= 24; i++) { const u = 0.68 * (i / 24) ** 1.8; up.push([X(u), th(u)]); dn.push([X(u), -th(u)]); } ext(up.concat(dn.reverse()), mat('#c95f00'), st);
+  const r = th(0.7) * 0.9, e = []; for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + Math.PI * i / 10; e.push([Math.cos(a) * r, Math.sin(a) * r]); } e.push([-1.35, 0.02], [-1.35, -0.02]); ext(e, mat('#067a45'), el); mesh(new T.CylinderGeometry(0.07, 0.07, 0.84, 18), mStd('#1a2230'), st, null, [Math.PI / 2, 0, 0]); g.visible = false; return { g, st, el, th0: V(0, 0, 0) };
 })();
 function drawAngles(s, on) {
   angL.visible = SEC.g.visible = on; if (!on) return; const bus = s.id === 'a321'; SEC.g.position.copy(bus ? V(-19.6, -2.6, 8) : PW(28.2, -1.75, 6.3)); SEC.g.scale.setScalar(bus ? 1.15 : 0.95);
@@ -6555,7 +6561,7 @@ function camPose(id) {
   const f = Math.max(phone() ? 1.1 : 1, 1.25 / Math.max(0.5, camera.aspect)), far = (t, c) => ({ t, p: t.clone().add(c.clone().sub(t).multiplyScalar(f)) }), big = busOn() ? 1.42 : 1;
   if (id === 'cockpit') { const t = CP(2.9, 0.06, 0.02), p = CP(3.62, 0.95, 0.1); return { t, p: t.clone().add(p.sub(t).multiplyScalar(phone() ? 1.12 : 1)) }; }
   if (id === 'jack') return far(PW(26.5, 0.3, 0), PW(23.4, 1.5, 6.4));
-  if (id === 'tail') return busOn() ? far(V(-18.8, -0.4, 6.5), V(-18.4, 2.2, 24)) : far(PW(27.6, -0.1, 5), PW(27.3, 1.9, 19));
+  if (id === 'tail') return busOn() ? far(V(-18.6, -0.1, 6.5), V(-18.2, 2.5, 25.6)) : far(PW(27.4, 0.2, 5), PW(27.1, 2.2, 20.4));
   if (id === 'path') { const d = PATH.dist; return { t: V(0, 0, 0), p: V(-d * 0.16, d * 0.13, d * 0.98) }; }
   if (S.mode === 'cmp') return id === 'side' ? far(V(0, -2, 0), V(-14, 13, 134)) : far(V(0, -1, 0), V(-122, 27, 0));
   if (id === 'side') return far(V(-1, 0.5, 0), V(-7, 6, 66 * big)); return far(V(0, 0.6, 0), V(-58 * big, 13 * big, 7));

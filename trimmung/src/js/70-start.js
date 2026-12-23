@@ -18,7 +18,7 @@ function camPose(id) {
   const f = Math.max(phone() ? 1.1 : 1, 1.25 / Math.max(0.5, camera.aspect)), far = (t, c) => ({ t, p: t.clone().add(c.clone().sub(t).multiplyScalar(f)) }), big = busOn() ? 1.42 : 1;
   if (id === 'cockpit') { const t = CP(2.9, 0.06, 0.02), p = CP(3.62, 0.95, 0.1); return { t, p: t.clone().add(p.sub(t).multiplyScalar(phone() ? 1.12 : 1)) }; }
   if (id === 'jack') return far(PW(26.5, 0.3, 0), PW(23.4, 1.5, 6.4));
-  if (id === 'tail') return busOn() ? far(V(-18.8, -0.4, 6.5), V(-18.4, 2.2, 24)) : far(PW(27.6, -0.1, 5), PW(27.3, 1.9, 19));
+  if (id === 'tail') return busOn() ? far(V(-18.6, -0.1, 6.5), V(-18.2, 2.5, 25.6)) : far(PW(27.4, 0.2, 5), PW(27.1, 2.2, 20.4));
   if (id === 'path') { const d = PATH.dist; return { t: V(0, 0, 0), p: V(-d * 0.16, d * 0.13, d * 0.98) }; }
   if (S.mode === 'cmp') return id === 'side' ? far(V(0, -2, 0), V(-14, 13, 134)) : far(V(0, -1, 0), V(-122, 27, 0));
   if (id === 'side') return far(V(-1, 0.5, 0), V(-7, 6, 66 * big)); return far(V(0, 0.6, 0), V(-58 * big, 13 * big, 7));

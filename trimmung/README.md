@@ -22,6 +22,8 @@ node trimmung/src/build.js
 node trimmung/src/pruefen.js
 ```
 
+`leitwerk.js` malt das Leitwerk beider Flugzeuge neu (gefalteter Pfeil und Bänder statt Ring mit Monogramm), nur in diesem Modell.
+
 `build.js` fügt alles zu `trimmung/index.html` zusammen und holt die 737-200 samt Cockpit aus `b737-200/`, die A321neo aus `a321neo/`, Bühne und Welt aus `warnsysteme/`, den Rahmen und die Volumenwolken aus `gemeinsam/`. Nach Änderungen dort neu bauen. `pruefen.js` fliegt alle Störungen ohne Browser ab und prüft die Zahlen und Knöpfe der Lektionen. `window.TRIM` steht für Tests immer zur Verfügung.
 
 ## Quellen

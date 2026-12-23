@@ -11,8 +11,16 @@ const cockpit = rd(path.join(repo, 'b737-200', 'src', 'js', '05b-cockpit.js')).s
 let b732 = require(path.join(repo, 'gemeinsam', 'flugzeug-auszug.js'))(repo, 'b737-200', 'makeB732');
 b732 = swap(b732, "if (typeof poseGear === 'function') poseGear(0);", cockpit + "\nif (typeof poseGear === 'function') poseGear(0);");
 b732 = swap(b732, 'ROOT, root, comps, byId,', 'ROOT, root, comps, byId, COCKPIT, drawMIP, CKM, KRUG_ANG,');
+// Leitwerk beider Flugzeuge mit eigenem Zeichen (leitwerk.js); es zeigt auf beiden Seiten nach vorn, darum fällt die Spiegelung der Textur weg
+const finArt = require(path.join(here, 'leitwerk.js')), cut = (t, a, b, n) => { const i = t.indexOf(a), j = t.indexOf(b, i); if (i < 0 || j < 0) throw new Error('Marke fehlt: ' + a); return t.slice(0, i) + n + t.slice(j); };
+const finUV = t => swap(t, '[0.5 + side * (x - VTL.xc) / VTL.span', '[0.5 + (x - VTL.xc) / VTL.span');
+b732 = finUV(cut(b732, 'const VTL = {', 'const vtUV =', finArt + `
+const VTL = { xc: 27.2, yc: VT.base + 3.7, span: 8.6 }, VTEX = (function () { const N = LOW ? 1024 : 2048, cvs = document.createElement('canvas'); cvs.width = cvs.height = N; finArt(cvs.getContext('2d'), N, VT, VTL, LIV.tail); const t = new T.CanvasTexture(cvs); t.encoding = TEXENC; t.anisotropy = MAXANI; return t; })();
+`));
 new Function(b732);
-const a321 = require(path.join(repo, 'a321neo', 'src', 'a321-auszug.js'))(repo);
+let a321 = require(path.join(repo, 'a321neo', 'src', 'a321-auszug.js'))(repo);
+a321 = finUV(swap(swap(a321, 'const VTL = {', finArt + '\nconst VTL = {'), 'if (f.mono) livMono(q, N / 2, N / 2, 0.9 * k, f.mono);', 'finArt(q, N, VT, VTL, f.base);'));
+a321 = swap(a321, "nac: 0x0b1a47 }, logo: '#ffffff' }", 'nac: 0x0b1a47 }, logo: null }');      // Ring an den Gondeln weglassen
 new Function(a321);
 const own = Object.fromEntries(fs.readdirSync(path.join(here, 'js')).filter(f => /^\d\d-.*\.js$/.test(f)).map(f => [f, rd(path.join(here, 'js', f))]));
 // Bühne: andere Tafeln, denen die Schilder ausweichen
