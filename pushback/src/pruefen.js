@@ -1,0 +1,34 @@
+// Prüft Rechenkern, Lektionen und Übung: node pushback/src/pruefen.js
+const fs = require('fs'), path = require('path'), P = require('./js/05-rechnen.js');
+let n = 0, bad = 0; const ok = (c, t) => { n++; if (!c) { bad++; console.log('FEHLER:', t); } }, near = (a, b, d, t) => ok(Math.abs(a - b) <= d, `${t}: ${a} statt ${b} ± ${d}`);
+const rd = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), KT = P.KT;
+
+// Strahl: Tabellenpunkte der Hersteller getroffen, fällt mit dem Abstand, Reichweite passt zur Umkehrung
+for (const a in P.AC) for (const h in P.AC[a].th) { const q = P.AC[a].th[h]; q.u.forEach(([v, d]) => near(P.U(a, h, d), v, 0.05, `${a} ${h} bei ${d} m`)); let l = 1e9; for (let d = 1; d < 900; d += 3) { const v = P.U(a, h, d); ok(v <= l + 1e-9, `${a} ${h} fällt`); l = v; } near(P.U(a, h, P.reach(a, h, P.LIM)), P.LIM, 0.01, `${a} ${h} Reichweite`); }
+near(P.LIM / KT, 30, 0.5, '30 kt'); near(P.reach('a321', 'idle', P.LIM), 40, 2, 'A321 Leerlauf'); near(P.reach('a321', 'brk', P.LIM), 70, 2, 'A321 Losrollen'); near(P.reach('a321', 'one', P.LIM), 96, 3, 'A321 ein Triebwerk'); near(P.reach('a321', 'to', P.LIM), 190, 4, 'A321 Start'); near(P.reach('b777', 'brk', P.LIM), 143, 2, '777 Losrollen'); near(P.reach('b777', 'to', P.LIM), 722, 8, '777 Start');
+// Dinge im Strahl: was die Lektionen behaupten
+const mv = (a, h, k, d) => { const q = P.simAt(P.sim(a, h, k, d), P.BT); return q[0] > 0.3 || q[1] > 0.5; };
+for (const [a, h, k, d, w] of [['a321', 'idle', 'cone', 25, 1], ['a321', 'idle', 'person', 15, 1], ['a321', 'brk', 'cart', 60, 1], ['a321', 'idle', 'cart', 40, 1], ['a321', 'brk', 'cartb', 60, 0], ['a321', 'one', 'uld', 70, 1], ['a321', 'to', 'c172', 80, 1], ['a321', 'to', 'c172', 250, 0], ['b777', 'brk', 'c172', 60, 1], ['a321', 'brk', 'c172', 60, 0], ['a321', 'brk', 'uld', 45, 1]]) ok(mv(a, h, k, d) === !!w, `${k} hinter ${a} ${h} ${d} m`);
+ok(Object.keys(P.OBJ).every(k => P.limits(k).go >= P.limits('cart').go), 'Wagen ohne Bremse zuerst');
+
+// Pushback: endet auf der Rollleitlinie, Einschlag bleibt im normalen Ablauf unter der Grenze, bei «angle» nicht
+const E = P.PATH.ok[P.PATH.ok.length - 1]; near(E.x, P.TWX, 0.01, 'Ende auf dem Rollweg'); near(E.a / P.DEG, -90, 0.2, 'Ende längs'); ok(P.PATH.ok.every(p => Math.abs(p.d) < 45), 'normaler Einschlag'); ok(P.PATH.angle.some(p => Math.abs(p.d) > P.NOSELIM), 'Grenze überschritten');
+let l = 0; for (let t = 0; t < P.K.T; t += 0.1) { const p = P.pushPose('ok', t); ok(p.s >= l - 1e-6, 'schiebt nur zurück'); l = p.s; near(Math.hypot(p.nx - p.x, p.nz - p.z), P.WB, 0.02, 'Radstand'); } near(P.pushPose('ok', P.K.stop).s, P.SEND, 0.05, 'steht bei K.stop');
+ok(P.K.pin < P.K.conn && P.K.conn < P.K.clr && P.K.clr < P.K.chk && P.K.chk < P.K.rel && P.K.rel < P.K.go && P.K.stop < P.K.set && P.K.set < P.K.dis && P.K.safe < P.K.show && P.K.wave < P.K.taxi, 'Reihenfolge'); ok(P.taxiX('ok', P.K.taxi) === 0 && P.taxiX('ok', P.K.T) > 10, 'rollt erst am Schluss');
+ok(P.gap(0) > 4.5 && P.gap(P.TS2) > 4, 'Abstand beim Halt'); let mn = 1e9; for (let t = P.TS2; t < P.K.stop; t += 0.2) mn = Math.min(mn, P.gap(t)); ok(mn < 0.01, 'ohne Halt Zusammenstoss');
+for (const [L, T] of [[P.EVP, P.TP], [P.EVA, P.TA]]) for (const v in L) L[v].forEach((e, i) => { ok(!i || e[0] > L[v][i - 1][0], v + ' Reihenfolge'); ok(e[0] < T[v], v + ' ' + e[1] + ' im Ablauf'); ok(e[1] && e[2] && ['blue', 'amber', 'red', 'green'].includes(e[3]), v + ' Text'); });
+// Ankunft: Blinklicht aus erst, wenn beide Triebwerke fast stehen
+for (const v in P.TA) for (let t = 0; t < P.TA[v]; t += 0.5) if (!P.beaArr(v, t)) ok(Math.max(...P.rpmArr(v, t)) < 0.03, v + ': Blinklicht aus bei drehendem Fan ' + t);
+// Vorfeld verlassen: weniger Wind mit mehr Winkel, ein Triebwerk wirft die Treppe um, Leerlauf nicht
+for (const h of ['idle', 'brk', 'one']) { let w = 1e9; for (let a = 0; a <= 90; a += 5) { const v = P.stairV(a, h); ok(v <= w + 1e-6, h + ' fällt mit dem Winkel'); w = v; } } ok(P.rate(P.stairV(0, 'one')) === 'no' && P.rate(P.stairV(0, 'idle')) !== 'no' && P.rate(P.stairV(20, 'one')) === 'go', 'Treppe');
+
+// Lektionen, Knöpfe, Ansichten, Beschriftungen
+const src = rd('js/60-lektionen.js'), st = rd('js/70-start.js'), ueb = rd('js/65-uebung.js'), page = rd('page.html'), L = new Function(src.slice(0, src.indexOf('const lessonItems')) + 'return LESSONS;')().filter(q => !q.g), VIEWS = new Function(st.slice(st.indexOf('const VIEWS'), st.indexOf('const views =')) + 'return VIEWS;')(), PRAC = new Function(ueb.slice(0, ueb.indexOf('const PQ')) + 'return PRAC;')();
+ok(L.length === 25, 'Lektionen: ' + L.length); ok(page.includes(L.length + ' lessons'), 'Zahl in page.html'); for (const t of ['lessons', 'blast', 'stand', 'push', 'practice']) ok(page.includes(`data-panel="${t}"`) && page.includes(`data-tab="${t}"`), 'Reiter ' + t);
+const inn = o => v => v in o, num = (a, b) => v => +v >= a && +v <= b, G = { ac: inn(P.AC), th: inn(P.TH), obj: inn(P.OBJ), d: num(10, 250), show: v => ['cont', 'zone'].includes(v), st: v => ['clr', 'idle', 'prop'].includes(v), av: inn(P.VARA), pv: v => v.split('@')[0] in P.VARP, tug: v => ['bar', 'tbl'].includes(v), ang: num(0, 90), lth: v => ['idle', 'brk', 'one'].includes(v), night: v => v === '0' || v === '1', view: () => true, t: () => true }, NAMES = { ...Object.fromEntries(Object.values(P.OBJ).map(o => [o.n, 1])), '777-9': 1, Clearance: 1 };
+const setOk = (s, n) => { ok(VIEWS[s.mode] && VIEWS[s.mode].some(v => v[0] === s.view), n + ': Ansicht'); for (const k in s) if (G[k] && k !== 'view' && k !== 't') ok(G[k](String(s[k])), n + ': ' + k); if (s.t !== undefined) ok(s.t >= (s.mode === 'push' ? P.T0P[s.pv] : 0) && s.t < (s.mode === 'push' ? P.TP[s.pv] : P.TA[s.av]), n + ': Zeit'); };
+for (const q of L) { ok(q.t && q.s && q.b && q.x && q.q && q.labels && q.acts.length >= 2, q.t + ': vollständig'); ok(/^<p>/.test(q.b) && q.b.includes('<ul>'), q.t + ': Watch und Try it'); ok(q.q.a.length === 4 && new Set(q.q.a).size === 4 && q.q.a[q.q.c] && q.q.why, q.t + ': Frage'); ok(!/ß|—/.test(JSON.stringify(q)), q.t + ': Zeichen'); setOk(q.set, q.t); for (const b of q.labels) ok(b in NAMES || st.includes(`'${b}`), q.t + ': Beschriftung ' + b);
+  for (const [a, t] of q.acts) { const i = a.indexOf(':'), k = a.slice(0, i), v = a.slice(i + 1); ok(t && G[k] && G[k](v), q.t + ': ' + a); if (k === 'view') ok(VIEWS[q.set.mode].some(w => w[0] === v), q.t + ': ' + a + ' am Ort'); if (k === 't') ok(+v < (q.set.mode === 'push' ? P.TP[q.set.pv] : P.TA[q.set.av]), q.t + ': ' + a); } }
+ok(PRAC.length === 12, 'Übung'); for (const q of PRAC) { ok(q.a.length === 3 && q.a[q.c] && q.w && q.q, q.n + ': vollständig'); setOk(q.set, q.n); } ok(new Set(PRAC.map(q => q.c)).size === 3, 'richtige Antwort wechselt');
+for (const f of ['page.html', 'js/05-rechnen.js', 'js/65-uebung.js']) ok(!/—|ß/.test(rd(f)), 'Zeichen in ' + f);
+console.log(bad ? bad + ' Fehler' : 'alles gut', '(' + n + ' Prüfungen)'); process.exit(bad ? 1 : 0);

@@ -30,15 +30,16 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-149 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+166 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
-<summary><b>010 Air Law</b> (19)</summary>
+<summary><b>010 Air Law</b> (20)</summary>
 
 **Rules & airspace**
 
 - [Rules of the Air: Right of Way, Lights & Interception](vorflug/)
 - [Airspace Structure & Classes](luftraum/)
+- [Drones & U-space](drohnen/)
 - [Air Traffic Services](flugsicherung/)
 - [En-route Separation & the North Atlantic](staffelung/)
 - [Altimeter Setting: QNH, QFE & Standard](hoehenmesser/)
@@ -72,7 +73,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (20)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (21)</summary>
 
 **Engines & propellers**
 
@@ -90,6 +91,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Airliner Systems: Hydraulics, Gear, Electrics & Fuel](systeme-e195/)
 - [Hydraulic Components](hydraulik/)
+- [Fire Detection & Extinguishing](brandschutz/)
 - [Landing Gear, Wheels & Brakes](fahrwerk/)
 - [Electrical Basics](elektrik/)
 - [Air Conditioning & Bleed Air](klimaanlage/)
@@ -106,7 +108,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>022 Instrumentation</b> (6)</summary>
+<summary><b>022 Instrumentation</b> (7)</summary>
 
 **Instruments & sensors**
 
@@ -116,6 +118,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Cockpit computers & warnings**
 
 - [EFIS, Autopilot & FMS](cockpit-systeme/)
+- [Head-up Display & Synthetic Vision](hud/)
 - [Computers & Data Buses](bordrechner/)
 - [Warning Systems](warnsysteme/)
 - [Collision Avoidance: TCAS & Terrain Warning](tcas/)
@@ -176,7 +179,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>040 Human Performance</b> (7)</summary>
+<summary><b>040 Human Performance</b> (8)</summary>
 
 **Body & health**
 
@@ -189,17 +192,19 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Mind & teamwork**
 
 - [Human Information Processing](informationsverarbeitung/)
+- [Automation Surprise](automation-surprise/)
 - [Human Error, CRM & Threat and Error Management](crm-tem/)
 
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (24)</summary>
+<summary><b>050 Meteorology</b> (25)</summary>
 
 **Atmosphere**
 
 - [Standard Atmosphere & Density Altitude](isa/)
 - [Stability, Lapse Rates & Clouds](atmosphaere/)
+- [Contrails](contrails/)
 - [Air Masses & Visibility](luftmassen/)
 - [Precipitation](niederschlag/)
 - [Upper Winds & Contour Charts](hoehenwind/)
@@ -256,13 +261,14 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>062 Radio Navigation</b> (8)</summary>
+<summary><b>062 Radio Navigation</b> (9)</summary>
 
 **Radio aids & radar**
 
 - [Antennas & Modulation](antennen/)
 - [Radio Propagation: HF, VHF & SATCOM](funk/)
 - [Radio Navigation: VOR, ADF, RMI & HSI](funknavigation/)
+- [ILS from the Inside](ils/)
 - [Primary, Secondary & Weather Radar](radar/)
 - [ADS-B & Surveillance](adsb/)
 
@@ -275,7 +281,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (7)</summary>
+<summary><b>070 Operational Procedures</b> (10)</summary>
 
 **Hazards & emergencies**
 
@@ -283,23 +289,27 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Bird Strike & Wildlife](vogelschlag/)
 - [Dangerous Goods in the Cargo Hold](gefahrgut/)
 - [Smoke, Evacuation & Ditching](notfall/)
+- [Fuel Jettison & Overweight Landing](treibstoffablass/)
 
 **Operations**
 
 - [Operator, AOC & Safety Management](operator/)
+- [Pushback, Jet Blast & Ground Handling](pushback/)
 - [RVSM: Reduced Vertical Separation](rvsm/)
 - [Noise Abatement: NADP 1 & 2 and Continuous Descent](laerm/)
+- [Helicopter Offshore & Hoist](offshore-hoist/)
 
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (11)</summary>
+<summary><b>081 Principles of Flight</b> (12)</summary>
 
 **Lift, drag & high speed**
 
 - [Where Lift Comes From](auftrieb/)
 - [Boundary Layer & Stall](grenzschicht/)
 - [High-Lift Devices: Flaps, Slats & Krueger Flaps](hochauftrieb/)
+- [Parasite Drag](widerstand/)
 - [Induced Drag & Winglets](winglets/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
 
@@ -315,22 +325,28 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (1)</summary>
+<summary><b>082 Principles of Flight (H)</b> (3)</summary>
 
 **Rotor aerodynamics**
 
 - [Vortex Ring & Rotor Limits](rotorgrenzen/)
+- [Rotor Heads](rotorkoepfe/)
+
+**Anti-torque & tail rotor**
+
+- [Tail Rotor, Fenestron & NOTAR](heckrotor/)
 
 </details>
 
 <details>
-<summary><b>Aircraft</b> (26)</summary>
+<summary><b>Aircraft</b> (31)</summary>
 
-**Airliners**
+**Airliners & business jets**
 
 - [Airbus A321neo](a321neo/)
 - [Embraer E195-E2](e195-e2/)
 - [Bombardier CRJ900](crj900/)
+- [Pilatus PC-24](pc-24/)
 - [De Havilland Canada Dash 8‑400](dash8-400/)
 - [Boeing 737-200](b737-200/)
 - [Airbus A350-900](a350-900/)
@@ -339,6 +355,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Boeing 747-8 Intercontinental](b747-8/)
 - [Airbus A380-800](a380/)
 - [Concorde](concorde/)
+- [Junkers Ju 52](ju-52/)
 
 **Light aircraft**
 
@@ -346,6 +363,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Piper Arrow (PA-28R)](piper-arrow/)
 - [Piper Seneca V](piper-seneca/)
 - [Diamond DA42](da42/)
+- [Pilatus PC-12 NGX](pc-12/)
 
 **Helicopters**
 
@@ -355,6 +373,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Airbus H145](h145/)
 - [Agusta A109S Grand](a109/)
 - [Sikorsky UH-60L Black Hawk](uh-60/)
+- [Boeing CH-47F Chinook](ch-47/)
 
 **Military & spy planes**
 
@@ -363,6 +382,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [F-35B Lightning II](f-35b/)
 - [Lockheed SR-71 Blackbird](sr-71/)
 - [Lockheed U-2A](u-2a/)
+- [Lockheed C-130H Hercules](c-130/)
 
 </details>
 
