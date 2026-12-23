@@ -18,6 +18,8 @@ node treibstoff/src/build.js
 node treibstoff/src/pruefen.js
 ```
 
+Die Menschen im Cockpit sind durchsichtig, mit Gehirn, Herz, Lunge und Adern. Sie kommen aus `gemeinsam/glasmensch.js` (über `gemeinsam/glas-besatzung.js`); nach Änderungen dort neu bauen.
+
 ## Hinweis
 
 Lehrmodell, nicht für operative Zwecke. Dichte, Flammpunkt, Gefrierpunkt, Dampfdruck, Farben und Stutzenmasse folgen veröffentlichten Datenblättern und FAA-Unterlagen. Lehrwerte sind die Dampfkurven zwischen den bekannten Punkten, die Wassermengen, das Auskühlen des Tanks, das Wachstum der Bakterien, das Eis am Wärmetauscher, der Durchfluss, die Spannung ohne Erdungskabel, die Oktanzahl von Gemischen und der verkürzte Start.

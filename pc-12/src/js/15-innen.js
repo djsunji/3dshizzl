@@ -1,5 +1,7 @@
 /* PC-12, Teil 15: Cockpit und Kabine. Vier Bildschirme wie beim NGX (zwei Hauptanzeigen, zwei in der Mitte übereinander), ein Leistungshebel, Steuerhörner, Pedale; acht Sitze in vier Reihen,
    Insassen nach Beladung (E.pax), Gepäck hinten (E.cargo). Masse der Kabine nach Datenblatt, Einrichtung vereinfacht. */
+/* ---------- Durchsichtige Menschen (gemeinsam/glasmensch.js) ---------- */
+const GMAN = makeGlasmensch(T, { linear: true, low: TOUCH, pick: true });
 const P_PANEL = part('instrument-panel', 'cockpit'), P_DISP = part('displays', 'cockpit'), P_YOKE = part('control-wheels', 'cockpit'), P_PED = part('rudder-pedals', 'cockpit'), P_PCL = part('power-lever', 'cockpit'), P_CONS = part('centre-console', 'cockpit'), P_EGH = part('emergency-gear-handle', 'cockpit'), P_CST = part('crew-seats', 'cockpit'), P_CREW = part('pilot', 'cockpit'),
   P_CINT = part('cabin-interior', 'cabin'), P_SEAT = part('cabin-seats', 'cabin'), P_PAX = part('passengers', 'cabin'), P_BAG = part('baggage', 'cabin');
 Object.assign(MAT, { leather: M(0xcbb596, { roughness: 0.62, envMapIntensity: 0.5 }), leatherD: M(0x3a332d, { roughness: 0.6 }), wood: M(0x5a3521, { roughness: 0.22, metalness: 0.05, envMapIntensity: 0.9 }), carpet: M(0x6d6256, { roughness: 1, side: T.DoubleSide }), pan: M(0x262b31, { roughness: 0.7, side: T.DoubleSide }), knob: M(0x0f1113, { roughness: 0.5 }), glare: M(0x17191c, { roughness: 1, envMapIntensity: 0.25, side: T.DoubleSide }), skinP: M(0xc99a78, { roughness: 0.7 }), cloth: M(0x2d4668, { roughness: 0.95 }), cloth2: M(0x7a4038, { roughness: 0.95 }), cloth3: M(0x55635a, { roughness: 0.95 }), shirt: M(0xe8ebee, { roughness: 0.9 }), hair: M(0x2a1f18, { roughness: 0.95 }), pants: M(0x232a35, { roughness: 0.95 }) });
@@ -13,15 +15,9 @@ function seat(host, d, z, k, mat, crew) {
   [1, -1].forEach(s => { g.add(put(cushion(0.36, 0.055, 0.06, 0.025, crew ? MAT.leatherD : mat), -0.02, 0.6, s * (W / 2 + 0.03))); g.add(box(0.05, 0.24, 0.03, crew ? MAT.dark : mat, -0.12, 0.48, s * (W / 2 + 0.03))); g.add(rod(V(-0.32, 0.92, s * 0.1), V(0.02, 0.47, s * 0.15), 0.011, MAT.belt, 5)); });
   g.add(box(0.36, 0.26, 0.3, MAT.dark, -0.02, 0.17, 0)); g.add(box(0.46, 0.03, 0.36, MAT.alu, 0, 0.02, 0)); return g;
 }
-/* sitzende Figur, Ursprung am Boden unter der Hüfte, schaut nach +x */
-function person(cloth, o) {
-  const g = new T.Group(); o = o || {}; const L = (a, b, r1, r2, m) => { g.add(rod(a, b, r1, m, 12, r2)); g.add(ball(r2 * 1.0, m, b.x, b.y, b.z, 10)); g.add(ball(r1 * 1.0, m, a.x, a.y, a.z, 10)); };
-  g.add(new T.Mesh(loft([[0.44, 0.115, 0.165, -0.12], [0.55, 0.12, 0.165, -0.14], [0.72, 0.105, 0.175, -0.18], [0.86, 0.105, 0.2, -0.215], [0.93, 0.07, 0.15, -0.225], [0.97, 0.05, 0.06, -0.225]].map(q => { const r = []; for (let k = 0; k < 20; k++) { const a = k / 20 * TAU; r.push(V(q[3] + Math.cos(a) * q[1], q[0], Math.sin(a) * q[2])); } return r; }), { solid: true, capA: true, capB: true }), cloth));
-  { const h = new T.SphereGeometry(0.1, 18, 14); h.scale(0.98, 1.2, 0.8); g.add(mesh(h, MAT.skinP, -0.2, 1.12, 0)); const q = new T.SphereGeometry(0.11, 24, 14, 0, TAU, 0, 1.75); q.rotateZ(0.78); q.scale(0.98, 1.17, 0.85); g.add(put(mesh(q, MAT.hair), -0.206, 1.127, 0)); [1, -1].forEach(s => { g.add(ball(0.0075, MAT.black, -0.111, 1.138, s * 0.031, 8)); g.add(box(0.006, 0.006, 0.026, MAT.hair, -0.111, 1.158, s * 0.031)); g.add(ball(0.016, MAT.skinP, -0.2, 1.115, s * 0.08, 8)); }); g.add(box(0.006, 0.007, 0.032, M(0x9a5648, { roughness: 0.8 }), -0.112, 1.068, 0)); g.add(ball(0.016, MAT.skinP, -0.1, 1.11, 0, 8)); }
-  [1, -1].forEach(s => { const sh = V(-0.215, 0.87, s * 0.185), el = o.fly ? V(-0.08, 0.66, s * 0.25) : V(-0.17, 0.62, s * 0.235), ha = o.fly && (s < 0 || o.both) ? o.fly.clone().add(V(0, 0, s * 0.12)) : V(0.1, 0.6, s * (o.fly ? -0.0 : 0.16)); if (o.lever && s > 0) ha.copy(o.lever); L(sh, el, 0.05, 0.042, cloth); L(el, ha, 0.04, 0.03, o.fly ? MAT.shirt : cloth); g.add(ball(0.036, MAT.skinP, ha.x, ha.y, ha.z, 10));
-    const kn = V(0.3, 0.5, s * 0.115), ft = V(o.fly ? 0.52 : 0.36, 0.1, s * 0.12); L(V(-0.1, 0.46, s * 0.09), kn, 0.08, 0.06, MAT.pants); L(kn, ft, 0.055, 0.04, MAT.pants); g.add(put(cushion(0.24, 0.07, 0.085, 0.03, MAT.black), ft.x + 0.06, ft.y - 0.04, ft.z)); });
-  return g;
-}
+/* Fluggäste: eine feste Figur, sieben Mal kopiert (Ursprung am Boden unter der Hüfte, Blick nach +x) */
+const GPAX = makeGlasmensch(T, { linear: true, low: 2, pick: true }).sitz({ tint: '#7ea6de', k: 0.86, at: [-0.12, 0.42, 0], lean: -0.1, hands: [V(0.16, 0.64, -0.15), V(0.16, 0.64, 0.15)], feet: [V(0.4, 0.09, -0.12), V(0.4, 0.09, 0.12)] });
+const person = () => { const g = new T.Group(); g.add(GPAX.clone()); return g; };
 const PAXG = [], ROWS = [[5.42, -1], [6.52, 1], [7.36, 1], [8.18, 1]], YOKES = [], PEDS = [], DISP = [], EYE = V(X(3.92), 2.36, -0.335);
 let PCL = null, EGH = null, FLEV = null;
 (function () {
@@ -38,7 +34,7 @@ let PCL = null, EGH = null, FLEV = null;
   P_CINT.g.add(put(cushion(0.5, 1.0, 0.44, 0.04, MAT.wood), X(4.62), FLR + 0.5, 0.47)); P_CINT.g.add(box(0.42, 0.02, 0.36, MAT.chrome, X(4.62), FLR + 1.01, 0.47));                                                        // Schrank gegenüber der Tür
   [1, -1].forEach(s => { P_CINT.g.add(put(cushion(0.46, 0.03, 0.4, 0.012, MAT.wood), X(5.97), FLR + 0.62, s * 0.53)); });
 
-  ROWS.forEach((q, i) => [-1, 1].forEach((s, j) => { seat(P_SEAT.g, q[0], s * 0.44, q[1], MAT.leather); const p = person([MAT.cloth, MAT.cloth2, MAT.cloth3, MAT.pants][(i * 2 + j) % 4]); p.position.set(X(q[0]), FLR + 0.02, s * 0.44); if (q[1] < 0) p.rotation.y = PI; P_PAX.g.add(p); PAXG.push(p); }));
+  ROWS.forEach((q, i) => [-1, 1].forEach((s, j) => { seat(P_SEAT.g, q[0], s * 0.44, q[1], MAT.leather); const p = person(); p.position.set(X(q[0]), FLR + 0.02, s * 0.44); if (q[1] < 0) p.rotation.y = PI; P_PAX.g.add(p); PAXG.push(p); }));
   { const B = [[8.66, 0.2, -0.34, 0.5, 0.32, 0.25, MAT.pants], [8.66, 0.2, 0.05, 0.42, 0.34, 0.25, MAT.cloth2], [8.67, 0.2, 0.42, 0.46, 0.3, 0.25, MAT.cloth3], [8.66, 0.52, -0.2, 0.4, 0.28, 0.25, MAT.leatherD], [8.66, 0.52, 0.27, 0.42, 0.3, 0.25, MAT.cloth]]; B.forEach(b => { const m = put(cushion(b[5], b[4], b[3] * 0.78, 0.04, b[6]), X(b[0]), FLR + b[1], b[2]); m.userData.keep = true; P_BAG.g.add(m); }); P_BAG.crates = new T.Group(); P_BAG.g.add(P_BAG.crates); [[7.4, 0], [8.1, 0]].forEach(q => { P_BAG.crates.add(put(cushion(0.6, 0.75, 1.0, 0.02, M(0xa9814f, { roughness: 0.95 })), X(q[0]), FLR + 0.4, q[1])); [0.3, -0.3].forEach(z => P_BAG.crates.add(box(0.615, 0.765, 0.05, MAT.belt, X(q[0]), FLR + 0.4, z))); }); }
 
   /* ---------- Cockpit ---------- */
@@ -59,7 +55,7 @@ let PCL = null, EGH = null, FLEV = null;
   PCL = new T.Group(); PCL.position.set(X(3.62), FLR + 0.38, -0.045); P_PCL.g.add(PCL); PCL.add(box(0.02, 0.21, 0.016, MAT.steel, 0, 0.125, 0)); PCL.add(put(cushion(0.05, 0.06, 0.075, 0.02, MAT.knob), 0, 0.25, 0)); P_PCL.g.add(box(0.3, 0.012, 0.05, MAT.dark, X(3.62), FLR + 0.495, -0.045));
   FLEV = new T.Group(); FLEV.position.set(X(3.62), FLR + 0.38, 0.07); P_CONS.g.add(FLEV); FLEV.add(box(0.012, 0.15, 0.01, MAT.steel, 0, 0.1, 0)); FLEV.add(box(0.016, 0.02, 0.055, MAT.white, 0, 0.18, 0));
   EGH = new T.Group(); EGH.position.set(X(4.0), FLR + 0.40, 0); P_EGH.g.add(EGH); EGH.add(new T.Mesh(sweep(rline([V(0.0, 0, -0.045), V(-0.01, 0.075, -0.045), V(-0.01, 0.075, 0.045), V(0, 0, 0.045)], 0.03, 4), 0.012, 8), MAT.redS));
-  [-0.335, 0.335].forEach(z => seat(P_CST.g, 3.99, z, 1, MAT.leatherD, 1)); { const p = person(MAT.shirt, { fly: V(0.40, 0.66, 0), lever: V(0.33, 0.60, 0.29) }); p.position.set(X(3.99), FLR + 0.02, -0.335); P_CREW.g.add(p); const h = new T.Mesh(new T.TorusGeometry(0.115, 0.009, 8, 24, PI).rotateY(PI / 2), MAT.black); h.position.set(-0.2, 1.13, 0); p.add(h); [1, -1].forEach(s => p.add(mesh(new T.CylinderGeometry(0.036, 0.036, 0.03, 16).rotateX(PI / 2), MAT.black, -0.2, 1.12, s * 0.092))); p.add(rod(V(-0.19, 1.09, -0.1), V(-0.1, 1.05, -0.05), 0.004, MAT.black, 5)); }
+  [-0.335, 0.335].forEach(z => seat(P_CST.g, 3.99, z, 1, MAT.leatherD, 1)); { const p = new T.Group(); P_CREW.g.add(p); p.position.set(X(3.99), FLR + 0.02, -0.335); p.add(GMAN.sitz({ tint: '#8fc0ff', headset: true, stripes: 4, k: 0.86, at: [-0.12, 0.42, 0], lean: -0.08, hands: [V(0.40, 0.66, -0.12), V(0.33, 0.60, 0.29)], feet: [V(0.6, 0.12, -0.12), V(0.6, 0.12, 0.12)] })); }
 })();
 /* Anzeigen zeichnen: links und rechts Hauptanzeige, Mitte oben Triebwerk, Mitte unten Karte und Zustand */
 let _dk = '';

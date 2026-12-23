@@ -15,6 +15,7 @@ ${rd('00-rechnen.js').replace(/^if \(typeof module[^\n]*\n?/m, '')}
 const E = newState();
 ${rnd[0]}
 ${noisy[0]}
+${fs.readFileSync(path.join(repo, 'gemeinsam', 'glasmensch.js'), 'utf8').replace(/\nif \(typeof module[^\n]*\n?/, '\n')}
 ${g.slice(nx, ne)}
 const root = new T.Group();
 const V = V3;

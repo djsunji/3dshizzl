@@ -19,6 +19,7 @@ function applyMode() {
   if (m === 'comp') VB.G.visible = true;
 }
 /* ---------- Leute ---------- */
+glasBesatzung(T, HM, { 0: { tint: '#8fc0ff', headset: true } }, { low: TOUCH, linear: true, hdr: !!PIPE, parent: scene });   // Pilot durchsichtig, siehe gemeinsam/glas-besatzung.js
 const CREW = { th: [1.5, 1.5], kn: [0.55, 0.6], ar: [1.0, 1.0], vest: 0 }, PM4 = new T.Matrix4();
 function people() {
   for (let i = 0; i < NP; i++) HM.hide(i); const put = (i, x, z, yaw, p) => HM.set(i, V(x, HIP + 0.05, z), yaw, p === 'write' ? 0.1 : 0, HM.POSE[p]);

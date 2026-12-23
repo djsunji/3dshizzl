@@ -94,7 +94,7 @@ function runCabin(t) {
   else { st(5.75, -0.2, aft, 0, HM.POSE.stand); st(12.9, 0, aft, 0, HM.POSE.stand); st(23.6, 0, fwd, 0, HM.POSE.stand); st(35.2, 0, fwd, 0, HM.POSE.stand); }
   while (c < NP - 2) HM.hide(c++);
   FD.set(open, lock);
-  for (let i = 0; i < 2; i++) if (sc === 'search') HM.hide(NP - 2 + i); else HM.set(NP - 2 + i, F0.set(OX - 3.52, E.CY + 0.13, i ? 0.56 : -0.56), 0, -0.12, HM.POSE.pilot);
+  for (let i = 0; i < 2; i++) if (sc === 'search') HM.hide(NP - 2 + i); else HM.set(NP - 2 + i, F0.set(OX - 2.86, 3.875, i ? 0.56 : -0.56), 0, 0, HM.POSE.pilot);
   ARE.forEach(a => { const i = sc === 'search' ? R.list.indexOf(a.a) : -1; a.g.visible = i >= 0; if (i < 0) return; const d = t >= (i + 1) * CT.STEP, n = !d && t >= i * CT.STEP, col = lin(d ? C.green : n ? C.amber : '#aab6c4'); a.m.color.copy(col); a.lm.color.copy(col); a.m.opacity = n ? 0.32 : d ? 0.2 : 0.07; });
   if (PRS.im.visible) { const d = SEC.dp(S.alt, S.cab); PRS.set(d, SEC.dpLevel(d)); }
 }

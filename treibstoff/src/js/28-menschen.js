@@ -34,4 +34,5 @@ const HM = (function () {
   const done = () => { for (const k in IM) IM[k].instanceMatrix.needsUpdate = true; };
   return { IM, set, hide, POSE, done };
 })();
+const CREWG = glasBesatzung(T, HM, { [4]: { tint: '#8fc0ff', stripes: 4, headset: true }, [3]: { tint: '#74dcc6', stripes: 3, headset: true } }, { low: matchMedia('(pointer: coarse)').matches, linear: true, parent: scene });   // Piloten durchsichtig, siehe gemeinsam/glas-besatzung.js
 for (let i = 0; i < NP; i++) HM.hide(i); HM.done(); const HMG = v => { for (const k in HM.IM) HM.IM[k].visible = v; };

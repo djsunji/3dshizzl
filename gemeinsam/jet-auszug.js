@@ -35,9 +35,10 @@ const E = newState();
 ${nx[0]}
 ${gr[0]}
 ${rnd[0]}
+${fs.readFileSync(path.join(repo, 'gemeinsam', 'glasmensch.js'), 'utf8')}
 const root = new T.Group();
 ${enc(g.slice(i + m.length))}
-${files.map(f => enc(rd(f))).join('\n')}
+${files.map(f => enc(rd(f)).replace('makeGlasmensch(T, { linear: true', 'makeGlasmensch(T, { linear: opts.srgb !== false')).join('\n')}
 setSurfaces(E, 0); setGear(0); setEngines(E, 0);
 /* Orte der Aussenlichter, bevor die Leuchten wegfallen */
 const lamps = []; root.updateMatrixWorld(true);
@@ -55,7 +56,7 @@ if (opts.fest !== false) festmachen();
 function festmachen() {
   root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), by = new Map(), m4 = new T.Matrix4(), nm = new T.Matrix3(), v = new T.Vector3();
   parts.forEach(p => { if (p.gone || ['ctl', 'gear'].includes(p.grp)) return; const list = []; p.g.traverse(o => list.push(o));
-    list.forEach(o => { if (!o.isMesh || o.isInstancedMesh || o.children.length || !o.visible || (Array.isArray(o.material) && o.material.length > 1)) return; const mat = [].concat(o.material)[0], k = mat.uuid + o.renderOrder; if (!by.has(k)) by.set(k, { mat, ro: o.renderOrder, l: [] }); by.get(k).l.push(o); }); });
+    list.forEach(o => { if (!o.isMesh || o.userData.glas || o.isInstancedMesh || o.children.length || !o.visible || (Array.isArray(o.material) && o.material.length > 1)) return; const mat = [].concat(o.material)[0], k = mat.uuid + o.renderOrder; if (!by.has(k)) by.set(k, { mat, ro: o.renderOrder, l: [] }); by.get(k).l.push(o); }); });
   by.forEach(q => {
     const pos = [], nor = [], uv = [], idx = []; let off = 0;
     q.l.forEach(o => {
