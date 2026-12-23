@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-202 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+205 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (21)</summary>
@@ -191,7 +191,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>040 Human Performance</b> (9)</summary>
+<summary><b>040 Human Performance</b> (10)</summary>
 
 **Body & health**
 
@@ -207,6 +207,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Stress & Decision Making](stress-entscheidung/)
 - [Automation Surprise](automation-surprise/)
 - [Human Error, CRM & Threat and Error Management](crm-tem/)
+- [Hazardous Attitudes & Startle](hazardous-attitudes/)
 
 </details>
 
@@ -263,7 +264,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>061 General Navigation</b> (7)</summary>
+<summary><b>061 General Navigation</b> (8)</summary>
 
 **Earth, time & charts**
 
@@ -276,6 +277,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Compass Swing & Magnetism](compass-swing/)
 - [Wind Triangle & Dead Reckoning](winddreieck/)
+- [Relative Motion & Closing Speed](relative-motion/)
 - [VFR Navigation: Chart, Clock & Compass in a C172](sichtnavigation/)
 
 </details>
@@ -332,7 +334,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (16)</summary>
+<summary><b>081 Principles of Flight</b> (17)</summary>
 
 **Lift, drag & high speed**
 
@@ -343,6 +345,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Induced Drag & Winglets](winglets/)
 - [Wing Planforms & Configurations](fluegelformen/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
+- [Sonic Boom & Area Rule](sonic-boom/)
 
 **Control & manoeuvres**
 
