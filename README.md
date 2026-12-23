@@ -74,7 +74,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (27)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (28)</summary>
 
 **Engines & propellers**
 
@@ -99,6 +99,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Fire Detection & Extinguishing](brandschutz/)
 - [Landing Gear, Wheels & Brakes](fahrwerk/)
 - [Electrical Basics](elektrik/)
+- [Emergency Electrical Power](notstrom/)
 - [Air Conditioning & Bleed Air](klimaanlage/)
 - [Pressurisation, Oxygen & Hypoxia](druckkabine/)
 - [Water & Waste Systems](wasser/)
