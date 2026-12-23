@@ -1,0 +1,20 @@
+// Grafiken für Menü und Bildecke: Minuten bis zum nächsten Platz, Temperaturen im Flug, Gefrierpunkte, Fehler des Höhenmessers, Kabine am Boden.
+/*AXES*/
+const clipA = (A, f) => { const g = A.g; g.save(); g.beginPath(); g.rect(A.L, A.Tp, A.W - A.L - A.R, A.H - A.Tp - A.B); g.clip(); f(); g.restore(); };
+function drawNear(c) {
+  const L = PO.RT[S.rt].L, A = axes(c, { x0: 0, x1: L, y0: 0, y1: 260, xt: [0, 2000, 4000, 6000], xf: v => fmt(v), yt: [0, 60, 120, 180, 240], L: 52, R: 24 }), g = A.g, n = 160, P = [...Array(n + 1)].map((_, i) => { const d = L * i / n; return [d, PO.near(PO.RT[S.rt].at(d), S.set).min]; }); g.fillStyle = 'rgba(224,54,75,.14)'; g.fillRect(A.L, A.Tp, A.W - A.L - A.R, A.Y(180) - A.Tp);
+  P.forEach(([d, m], i) => { if (i) { g.fillStyle = m > 180 ? '#e0364b' : m > 120 ? '#f2a516' : '#22b464'; g.fillRect(A.X(P[i - 1][0]), A.Y(m), A.X(d) - A.X(P[i - 1][0]) + 0.6, A.Y(0) - A.Y(m)); } }); poly(A, [[0, 180], [L, 180]], '#e0364b', 3, [9, 6]); txt(A, 60, 188, '180 min', '#e0364b'); const d = PO.dAt(S.rt, hour()); dot2(A, d, PO.near(PO.RT[S.rt].at(d), S.set).min, '#ff3d8b', 9);
+}
+function drawTemp(c) {
+  const R = fuelNow(), A = axes(c, { x0: 0, x1: R.H, y0: -80, y1: 20, xt: [0, 3, 6, 9, 12], xf: v => v + ' h', yt: [-80, -60, -40, -20, 0, 20], yf: v => neg(v), L: 54, R: 18 }), T_ = hour(), pts = k => R.P.filter((q, i) => i % 5 === 0).map(q => [q.h, q[k]]), g = A.g; g.fillStyle = 'rgba(224,54,75,.14)'; g.fillRect(A.L, A.Y(R.lim), A.W - A.L - A.R, A.Y(-80) - A.Y(R.lim));
+  clipA(A, () => { poly(A, pts('sat'), '#8796ab', 3); poly(A, pts('tat'), '#f2a516', 3); poly(A, pts('main'), '#22b8d8', 3); poly(A, pts('out'), '#2f6bff', 6); }); poly(A, [[0, R.lim], [R.H, R.lim]], '#e0364b', 3, [9, 6]); poly(A, [[0, R.fp], [R.H, R.fp]], '#e0364b', 3); txt(A, R.H * 0.99, R.lim + 2.5, 'limit ' + neg(R.lim), '#e0364b', 'right'); g.strokeStyle = A.ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(A.X(T_), A.Tp); g.lineTo(A.X(T_), A.H - A.B); g.stroke(); dot2(A, T_, R.at(T_).out, '#2f6bff', 9);
+}
+const drawFrz = c => bars(c, [['Jet A (USA)', 40, '#e0364b', '−40 °C'], ['Jet A-1 (most of the world)', 47, '#1d6fe0', '−47 °C'], ['Fuel limit, Jet A', 37, '#f2a516', '−37 °C'], ['Fuel limit, Jet A-1', 44, '#22b8d8', '−44 °C']], { max: 50, fs: 18 });
+function drawErr(c) {
+  const A = axes(c, { x0: -45, x1: 25, y0: 0, y1: 420, xt: [-40, -20, 0, 20], xf: v => neg(v) + '°', yt: [0, 100, 200, 300, 400], L: 52, R: 20 }); for (const [h, col] of [[500, '#22b8d8'], [1000, '#1d6fe0'], [2000, '#7c3aed']]) { const P = []; for (let t = -45; t <= 15; t += 2) P.push([t, PO.altErr(h, t, 79)]); clipA(A, () => poly(A, P, col, h === S.hft ? 6 : 3)); const tx = h > 1000 ? -23 : -38; txt(A, tx, PO.altErr(h, tx, 79) + 14, fmt(h) + ' ft', col, 'left'); } dot2(A, S.temp, PO.altErr(S.hft, S.temp, 79), '#e0364b', 9);
+}
+function drawCab(c) {
+  const G = groundNow(), A = axes(c, { x0: 0, x1: HOURS, y0: -30, y1: 25, xt: [0, 6, 12, 18, 24], xf: v => v + ' h', yt: [-20, 0, 20], yf: v => neg(v), L: 50, R: 18 }), g = A.g, h = hour(); const P = []; for (let t = 0; t <= Math.min(HOURS, G.dep); t += 0.1) P.push([t, G.cab(t)]); g.fillStyle = 'rgba(47,116,255,.14)'; g.fillRect(A.L, A.Y(12), A.W - A.L - A.R, A.Y(-30) - A.Y(12)); poly(A, [[0, PO.TA], [HOURS, PO.TA]], '#8796ab', 3, [7, 5]); poly(A, P, '#ff8a2a', 6);
+  for (const [t, n, col] of [[G.arr, 'rescue lands', '#22b464'], [G.dep, 'leaves', '#d6246e']]) { poly(A, [[t, -30], [t, 25]], col, 3); { const lf = n !== 'leaves' || t > 18; txt(A, t + (lf ? -0.3 : 0.3), n === 'leaves' ? -17 : -9, n, col, lf ? 'right' : 'left'); } } if (h <= G.dep) dot2(A, h, G.cab(h), '#ff8a2a', 9); txt(A, 0.4, -28.5, 'outside', '#8796ab');
+}
+const CARDS = { near: [drawNear, 480, 340, 'Minutes to the nearest airport along the route (NM), one engine out'], temp: [drawTemp, 480, 380, 'Blue: fuel, outer tank. Light blue: inner tank. Orange: TAT. Grey: SAT'], frz: [drawFrz, 480, 210, 'Freezing points and fuel limits'], err: [drawErr, 480, 340, 'Feet too low against airport temperature (°C)'], cab: [drawCab, 480, 340, 'Orange: cabin temperature (°C)'] };
