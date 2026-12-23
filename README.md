@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-241 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+245 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (22)</summary>
@@ -75,7 +75,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (34)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (35)</summary>
 
 **Engines & propellers**
 
@@ -111,6 +111,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Pressurisation, Oxygen & Hypoxia](druckkabine/)
 - [Water & Waste Systems](wasser/)
 - [Aviation Fuel](treibstoff/)
+- [Fuel Leak & Imbalance](treibstoffleck/)
 - [Doors, Windows & Rain Protection](tueren/)
 
 **Airframe & flight controls**
@@ -163,7 +164,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>032 Performance</b> (6)</summary>
+<summary><b>032 Performance</b> (7)</summary>
 
 **Take-off & landing**
 
@@ -171,6 +172,10 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Reduced Thrust & Take-off Optimisation](startschub/)
 - [Contaminated Runways & Braking](pistenzustand/)
 - [Light Aircraft Performance: Class B](klasse-b/)
+
+**Climb**
+
+- [Best Angle & Best Rate of Climb](best-climb/)
 
 **En route**
 
@@ -238,7 +243,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (37)</summary>
+<summary><b>050 Meteorology</b> (38)</summary>
 
 **Atmosphere**
 
@@ -283,6 +288,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [White-out & Brown-out](whiteout/)
 - [Volcanic Ash: Avoidance & Encounter](vulkanasche/)
 - [Mountain Flying: Over the Gotthard in a C172](gebirgsflug/)
+- [Sandstorm & Haboob](haboob/)
 
 **Reports & images**
 
@@ -374,7 +380,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (18)</summary>
+<summary><b>081 Principles of Flight</b> (19)</summary>
 
 **Lift, drag & high speed**
 
@@ -382,6 +388,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Boundary Layer & Stall](grenzschicht/)
 - [High-Lift Devices: Flaps, Slats & Krueger Flaps](hochauftrieb/)
 - [Parasite Drag](widerstand/)
+- [Back Side of the Power Curve: Slower Needs More Thrust](power-curve/)
 - [Induced Drag & Winglets](winglets/)
 - [Wing Planforms & Configurations](fluegelformen/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
