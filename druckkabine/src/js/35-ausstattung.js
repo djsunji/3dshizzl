@@ -3,7 +3,7 @@
 
 
 /* ---------- Menschen (sitzend), lokal: +x nach vorn, y nach oben, Ursprung Hüfte auf dem Kissen ---------- */
-// Durchsichtige Menschen mit Gehirn, Herz und Adern (gemeinsam/glasmensch.js); userData: head, arms[{ sh, el, s }]
+// Durchsichtige Menschen, nur die Hülle (gemeinsam/glasmensch.js); userData: head, arms[{ sh, el, s }]
 const GM = makeGlasmensch(T, { linear: true, low: matchMedia('(pointer: coarse)').matches });
 // Piloten neu: alte Figur leeren, neue einsetzen (Kopf bleibt bei 0.86 über der Hüfte, 0.08 vorn)
 CREW.pilots.forEach((g, i) => {

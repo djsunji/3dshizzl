@@ -6111,7 +6111,7 @@ const cabScene = new T.Scene(), cabCam = new T.PerspectiveCamera(52, 1, 0.04, 60
 let inside = null;
 function setInside(on) { if (on === inside) return; inside = on; for (const k of ['cabin', 'interior']) E.G[k].visible = on; CKBULK.forEach(o => { o.visible = !on; }); INN.visible = on; (on ? cabScene : OWNM).add(ACP); }
 
-/* ---------- Menschen: durchsichtig, mit Gehirn, Herz und Adern (gemeinsam/glasmensch.js) ---------- */
+/* ---------- Menschen: durchsichtig, nur die Hülle (gemeinsam/glasmensch.js) ---------- */
 const GM = makeGlasmensch(T, { low: COARSE });
 const INN = new T.Group(); ACF.add(INN);
 const HIP = E.FLY + 0.53, HX = s => s.X + (s.biz ? 0.15 : 0.08), SEATS = [];

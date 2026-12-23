@@ -7003,7 +7003,7 @@ function roundBox(w, h, d, r, seg) {
   const g = new T.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r * 0.6, bevelSegments: seg || 3, curveSegments: 5 });
   g.translate(0, 0, -(d - 2 * r) / 2); g.computeVertexNormals(); return g;
 }
-// Durchsichtige Menschen mit Gehirn, Herz und Adern (gemeinsam/glasmensch.js); userData: head, arms[{ sh, el, s }]
+// Durchsichtige Menschen, nur die Hülle (gemeinsam/glasmensch.js); userData: head, arms[{ sh, el, s }]
 const GM = makeGlasmensch(T, { linear: true, low: matchMedia('(pointer: coarse)').matches });
 const CK = { X: 2.86, y: 3.815, z: 0.56 };
 const SHOWCK = { skin: 0, surf: 0, doorP: 0, struct: 0, cabin: 0, interior: 1, gear: 0, eng: 0, cargo: 0, fuel: 0, hyd: 0, apu: 0, nav: 0, water: 0, oxy: 0 }, SHOWAC = { skin: 1, surf: 1, doorP: 1, struct: 0, cabin: 1, interior: 1, gear: 1, eng: 1, cargo: 1, fuel: 1, hyd: 1 };
