@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>VMCA &amp; Asymmetric Thrust: Engine Failure at the Edge of Control · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D model of asymmetric thrust and minimum control speeds for airline pilot theory (ATPL 081 and 032). A Diamond DA42 and an A321neo lose an engine: yaw, sideslip, roll, rudder, bank to the live engine, VMCA, VMCG, VMCL, critical engine, feathering, loss of control and recovery. Change bank, thrust, centre of gravity, altitude and mass and watch VMCA move, or fly the engine failure with pedals, stick and thrust lever. 24 lessons with exam tips and quiz questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#c9dcee;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0b1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe6ef}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.tag{transform:translate(-50%,calc(-100% - 6px))}
+.lbl.tag small,.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.note.up{transform:translate(-50%,calc(-100% - 10px))}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note,:root[data-theme=dark] #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small,:root[data-theme=dark] #labels .lbl.tag small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note,:root:not([data-theme=light]) #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small,:root:not([data-theme=light]) #labels .lbl.tag small{color:#a8b6ca}
+}
+/* Ansage oben links: was die Computer gerade tun */
+#call{position:absolute;left:16px;top:14px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 300px);padding:8px 14px 9px 11px;border-radius:13px;background:rgba(6,10,17,.88);border-left:5px solid var(--c,#fff);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}
+#call small{flex:none;font:700 10px/1.2 var(--ar-font);letter-spacing:.07em;text-transform:uppercase;color:#b6c3d4}
+#call b{font:700 15px/1.2 var(--ar-font);color:var(--c)}
+#call.violet{--c:#c4a5ff}#call.red{--c:#ff7a85}#call.amber{--c:#ffc233}#call.green{--c:#42e283}#call.blue{--c:#a9cbff}
+:root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
+#call{max-width:calc(100% - 310px)}
+/* PFD, ECAM und Vergleich oben rechts */
+#pfd{position:absolute;right:12px;top:52px;z-index:4;pointer-events:none}
+#pfd{width:clamp(176px,29.5cqw,272px)}
+#pfd[hidden]{display:none}
+#pfdCv{display:block;width:100%;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+/* Sidestick unten links */
+#stick{position:absolute;left:16px;bottom:72px;z-index:5;width:clamp(132px,24cqw,190px)}
+#stickPad{position:relative;aspect-ratio:1;border-radius:22px;background:rgba(10,16,26,.62);border:1px solid rgba(255,255,255,.22);box-shadow:0 6px 22px rgba(0,0,0,.3);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+#stickPad:active{cursor:grabbing}
+#stickCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#stickPad .ax{position:absolute;font:700 10px/1 var(--ar-font);color:#cfdcec;pointer-events:none;letter-spacing:.02em}
+#stickPad .u{top:8px;left:50%;transform:translateX(-50%)}#stickPad .d{bottom:8px;left:50%;transform:translateX(-50%)}
+#stickPad .l{left:8px;top:50%;transform:translateY(-50%)}#stickPad .r{right:8px;top:50%;transform:translateY(-50%)}
+#stickDot{position:absolute;inset:0;pointer-events:none}
+#stickDot::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#ff9f1c;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5);opacity:.95}
+#stickCap{margin-top:5px;text-align:center;font:600 11px/1.2 var(--ar-font);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+#stick.dead #stickCv{opacity:.45}#stick.dead #stickDot::after{background:#8a94a3}
+/* Schubhebel, Störklappen, Autothrust, Trimmung, Pedale */
+#stick[hidden],#lev[hidden],#pedals[hidden],#ask[hidden]{display:none!important}
+#lev{position:absolute;left:calc(16px + clamp(132px,24cqw,190px) + 8px);bottom:91px;z-index:5;display:grid;grid-template-columns:44px auto;gap:6px;align-items:end;touch-action:none}
+#levPad{position:relative;width:44px;height:clamp(132px,24cqw,190px);border-radius:14px;background:linear-gradient(to top,rgba(10,16,26,.62),rgba(10,16,26,.62));border:1px solid rgba(255,255,255,.22);cursor:grab;touch-action:none}
+#levPad::before{content:"";position:absolute;left:50%;top:14px;bottom:14px;width:4px;margin-left:-2px;border-radius:2px;background:rgba(255,255,255,.28)}
+#levKnob{position:absolute;left:3px;right:3px;height:24px;border-radius:8px;background:#e8edf4;color:#0e1b2c;font:800 10.5px/24px var(--ar-font);text-align:center;box-shadow:0 2px 7px rgba(0,0,0,.45);pointer-events:none}
+body.gnd #lev{left:16px;bottom:72px}.lb2{display:grid;gap:6px}body.gnd .lb2{display:none}
+.lb2 button{min-width:78px;height:36px;padding:0 9px;border:0;border-radius:10px;background:rgba(10,16,26,.68);box-shadow:0 0 0 1px rgba(255,255,255,.22) inset;color:#fff;font:700 11.5px/1.1 var(--ar-font);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.lb2 button[aria-pressed=true]{background:#2f6f49}.lb2 #sbBtn[aria-pressed=true]{background:#ff9f1c;color:#1a1204}
+.lb2 button.hot{background:#c2212f;animation:hot 1s infinite}@keyframes hot{50%{background:#e8404e}}
+/* Pedale: ein Balken, der dort bleibt, wo man ihn hinzieht */
+#pedals{position:absolute;left:16px;bottom:72px;z-index:5;width:clamp(170px,30cqw,230px);touch-action:none}
+body.hand #pedals{left:calc(16px + clamp(132px,24cqw,190px) + 8px + 44px + 6px + 78px + 12px);width:clamp(140px,24cqw,210px)}
+body.gnd #pedals{left:78px;width:clamp(180px,34cqw,260px)}
+#pedPad{position:relative;height:52px;border-radius:15px;background:rgba(10,16,26,.66);box-shadow:0 0 0 1px rgba(255,255,255,.22) inset,0 5px 18px rgba(0,0,0,.28);touch-action:none}
+body.hand #pedPad{cursor:grab}
+#pedPad::before{content:"";position:absolute;left:50%;top:7px;bottom:7px;width:2px;margin-left:-1px;background:rgba(255,255,255,.35)}
+#pedPad i{position:absolute;top:8px;bottom:8px;width:34px;border-radius:9px;background:#39465a;color:#fff;font:800 13px/36px var(--ar-font);font-style:normal;text-align:center;transition:background .12s;pointer-events:none}
+#pedL{left:8px}#pedR{right:8px}#pedPad i.on{background:#2f8bff}#pedPad i.full{background:#e0364b}
+#pedKnob{position:absolute;top:50%;width:22px;height:30px;margin:-15px 0 0 -11px;border-radius:8px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.45);pointer-events:none}
+#pedCap{margin-top:4px;text-align:center;font:600 11px/1.2 var(--ar-font);color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.75)}
+/* Ansage vor dem Flug */
+#ask{position:absolute;left:16px;top:62px;z-index:6;width:min(250px,calc(100% - clamp(176px,29.5cqw,272px) - 40px));padding:10px 12px 12px;border-radius:16px;background:rgba(6,10,17,.9);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#ask p{color:#fff;font:700 14.5px/1.3 var(--ar-font);text-align:center;margin-bottom:8px}
+#ask div{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#ask button{min-height:44px;border:0;border-radius:11px;background:#fff;color:#0b2350;font:700 14px/1.1 var(--ar-font);cursor:pointer}#ask button:hover{background:#dce8fb}
+/* Balken unter dem PFD */
+#sub{margin-top:6px;padding:8px 10px;border-radius:10px;background:#0a0e14;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3);font:500 12px/1.35 var(--ar-font)}
+#sub p{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-top:5px;white-space:nowrap}#sub small{color:#a9b8cc;font-size:11px}
+.rub{position:relative;height:11px;border-radius:5.5px;background:#26303f;overflow:hidden}.rub i{position:absolute;top:0;bottom:0}.rub u{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#8fa0b8;z-index:1}#sub .big{flex-wrap:wrap;gap:0 8px}#sub .big b{font-size:14.5px}
+.chips3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.rng{margin-top:12px}.rng label{display:flex;justify-content:space-between;gap:8px;font:600 13.5px/1.3 var(--ar-font)}.rng output{font-variant-numeric:tabular-nums;color:var(--ar-primary);font-weight:700}.rng input{width:100%;height:34px;margin:0;accent-color:var(--ar-primary);touch-action:pan-y}
+.vnum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}.vnum div{padding:8px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface)}.vnum b{display:block;font:800 19px/1.15 var(--ar-font);font-variant-numeric:tabular-nums}.vnum span{font-size:11.5px;line-height:1.25;color:var(--ar-muted)}.vnum .bad b{color:var(--ar-bad)}
+#vmPick{margin-top:0}
+.verdict .chk{margin-top:6px;display:grid;gap:4px;padding:0}.verdict .chk li{padding-left:22px;position:relative}.verdict .chk li::before{position:absolute;left:2px;font-weight:800}.verdict .chk .y::before{content:"✓";color:var(--ar-good)}.verdict .chk .n::before{content:"✕";color:var(--ar-bad)}
+.wide1{grid-column:1/-1}.btn.ok{border-color:var(--ar-good);background:var(--ar-good-bg);color:var(--ar-good);opacity:1!important}.btn.bad{border-color:var(--ar-bad);background:var(--ar-bad-bg);color:var(--ar-bad);opacity:1!important}.prq{margin-top:12px;font-size:14px}
+#playBtn:disabled{opacity:.4}
+#hint{display:none}
+.ar-chip{flex:none}
+.rl-body sub{white-space:nowrap;line-height:0}
+/* Zeit */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:5px;padding:5px 11px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0;font:700 12.5px/1 var(--ar-font)}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover,#timebar button.sec[aria-pressed=true]{background:var(--ar-accent-bg)}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tOut{flex:none;min-width:30px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(100% - 210px)}}
+@container stage (max-width:760px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+/* Menü */
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+.pick button:disabled{opacity:.42;cursor:default}
+.pick .wide{grid-column:1/-1}
+.rpick{display:grid;gap:6px;margin-top:8px}
+.rpick button{display:grid;grid-template-columns:12px minmax(0,1fr);align-items:center;gap:2px 10px;min-height:48px;padding:6px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;text-align:left;color:var(--ar-text)}
+.rpick button i{grid-row:span 2;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.rpick button b{font:700 13.5px/1.2 var(--ar-font)}
+.rpick button small{grid-column:2;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted)}
+.rpick button[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 1px var(--c);background:var(--ar-accent-bg)}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--ar-border);border-left:5px solid var(--c,var(--ar-border));background:var(--ar-surface);font-size:13.5px;line-height:1.45}
+.verdict b{display:block;font-size:15px;margin-bottom:2px;color:var(--c,var(--ar-text))}
+.rpick button:disabled{opacity:.5}
+.lawtxt{margin:8px 0 0;display:grid;gap:3px;font-size:13px;line-height:1.4;color:var(--ar-muted)}
+.lawtxt li{padding-left:14px;position:relative}.lawtxt li::before{content:"";position:absolute;left:2px;top:.55em;width:5px;height:5px;border-radius:50%;background:var(--ar-primary)}
+.runs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.chips button{min-height:42px;padding:4px 6px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:700 13px/1.15 var(--ar-font);cursor:pointer}
+.chips button::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px}
+.chips button[aria-pressed=true]{border-color:#e0364b;background:var(--ar-bad-bg,#fde8ea);color:var(--ar-bad)}
+.chips button[aria-pressed=true]::before{background:#e0364b}
+.chart{display:block;width:100%;margin-top:8px;border-radius:14px;border:1px solid var(--ar-border);background:var(--ar-bg)}
+.ar-seg.sm button{font-size:12.5px;padding-left:4px;padding-right:4px}
+.keep{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}.keep th{font:700 11.5px/1.2 var(--ar-font);text-align:left;padding:4px 4px}.keep td{padding:6px 4px;border-top:1px solid var(--ar-border)}.keep .y{color:var(--ar-good);font-weight:700}.keep .n{color:var(--ar-bad);font-weight:700}.keep .s{font-weight:700;color:#b45309}
+:root[data-theme=dark] .keep .s{color:#ffc233}
+.ar-panel .note{margin-top:8px;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.btn.wide{width:100%;margin-top:12px}
+@media (max-width:820px){
+  .lbl.tag{font-size:10px}.lbl.tag small{font-size:9.5px}
+  #pfd{width:min(146px,38cqw);top:44px;right:8px}#pfdCv{border-radius:9px}
+  #sub{margin-top:4px;padding:5px 7px;font-size:10px;border-radius:7px}#sub p{font-size:10px;margin-top:3px;flex-wrap:wrap;gap:0 6px}#sub small{display:none}
+  
+  #stick{left:8px;bottom:50px;width:clamp(104px,31cqw,132px)}#stickPad{border-radius:17px}#stickPad .ax{font-size:8.5px}#stickCap{display:none}
+  #lev{left:calc(8px + clamp(104px,31cqw,132px) + 5px);bottom:50px;grid-template-columns:38px auto;gap:5px}#levPad{width:38px;height:clamp(104px,31cqw,132px)}#levKnob{font-size:9px}.lb2{gap:4px}.lb2 button{min-width:58px;height:32px;font-size:10px;padding:0 5px}
+  #pedals{left:8px;bottom:50px;width:150px}body.hand #pedals{left:calc(8px + clamp(104px,31cqw,132px) + 5px + 38px + 5px + 58px + 8px);width:auto;right:8px}body.gnd #pedals{left:56px;right:auto;width:min(230px,58cqw)}#pedPad{height:42px}#pedPad i{width:24px;top:6px;bottom:6px;left:5px;line-height:30px;font-size:11px}#pedPad #pedR{left:auto;right:5px}#pedKnob{width:18px;height:26px;margin:-13px 0 0 -9px}#pedCap{display:none}#sub .big b{font-size:11px}#tOut{display:none}#ask{left:8px;top:44px;width:calc(100% - min(146px,38cqw) - 24px);padding:7px 9px 9px}#ask p{font-size:12.5px;margin-bottom:5px}#ask button{min-height:38px;font-size:12.5px}
+  #timebar{right:8px;bottom:8px;padding:3px 8px 3px 3px;border-radius:13px;gap:3px}#timebar button{min-height:30px;min-width:30px}#restartBtn{display:none!important}
+  #camSeg button{padding:0 7px;font-size:12.5px}
+  #call{left:8px;top:8px;max-width:calc(100% - 118px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}#call b{font-size:12px}#call small{display:none}
+  .rl-quiz #stick,.rl-quiz #lev,.rl-quiz #pedals,.rl-quiz #timebar,.rl-quiz #sub,.rl-quiz #ask{display:none!important}
+  .ar-stage #camSeg{max-width:calc(100% - 104px)}
+}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>VMCA &amp; Asymmetric Thrust<span class="lg">: Engine Failure at the Edge of Control</span></h1><p>One engine out in a DA42 and an A321neo</p></div><span class="ar-chip" title="081 Principles of Flight, 032 Performance">081 · 032</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of an aircraft with one engine failed, with force arrows, pedals and primary flight display">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Building the two aircraft …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint"></p>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="pfd"><canvas id="pfdCv" aria-label="Primary flight display"></canvas><div id="sub"></div></div>
+  <div id="stick" hidden><div id="stickPad" role="application" aria-label="Stick. Drag, or use the arrow keys: down pulls, up pushes"><canvas id="stickCv"></canvas><span class="ax u">Push</span><span class="ax d">Pull</span><span class="ax l">Left</span><span class="ax r">Right</span><div id="stickDot"></div></div><div id="stickCap"></div></div>
+  <div id="lev" hidden><div id="levPad" role="slider" tabindex="0" aria-label="Thrust lever" aria-valuemin="0" aria-valuemax="100"><div id="levKnob"></div></div><div class="lb2"><button type="button" id="gearBtn">Gear up</button><button type="button" id="fL">Feather L</button><button type="button" id="fR">Feather R</button></div></div>
+  <div id="pedals"><div id="pedPad" role="slider" tabindex="0" aria-label="Rudder pedals" aria-valuemin="-100" aria-valuemax="100"><i id="pedL">L</i><i id="pedR">R</i><div id="pedKnob"></div></div><div id="pedCap">Rudder pedals</div></div>
+  <div id="ask" hidden></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><button type="button" class="sec" id="slowBtn" title="Slow motion" aria-label="Slow motion">1×</button><output id="tOut">0 s</output></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="fly" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v9M8 20h8M9 20l1.5-7h3L15 20"/><circle cx="12" cy="4.5" r="2"/></svg>Fly</button><button type="button" class="ar-tab" role="tab" data-tab="vmca" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V9M12 20V4M19 20v-7"/></svg>VMCA</button><button type="button" class="ar-tab" role="tab" data-tab="practice" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Practice</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. One engine fails, and the picture shows which forces turn the aircraft.</p>
+    <div class="les" id="lessons"></div>
+    <h3 class="ar-h3">In numbers</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">Both aircraft move by calculation in six degrees of freedom: thrust, drag of the dead engine, fin, rudder, sideslip and weight. The A321neo is a jet certified to CS-25, the DA42 a light twin with two propellers turning the same way.</p>
+    <p class="ar-intro">Speeds, moments and climb rates are teaching values, not manufacturer data. The arrows are not to scale between the two aircraft. In the aircraft the flight manual and the operator's procedures apply. Never practise VMCA without an instructor and enough height. Teaching model, <b>not for flight</b>.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="fly" hidden>
+    <div class="ar-seg" id="whoSeg" role="group" aria-label="Who flies"><button type="button" data-w="user">Fly it yourself</button><button type="button" data-w="demo">Show me</button></div>
+    <div id="resBox"></div>
+    <h3 class="ar-h3">Situation</h3>
+    <div class="pick" id="flyPick"></div>
+    <label class="opt"><span><b>Coach</b><small>Tells you the next step in the picture</small></span><input type="checkbox" class="ar-sw" id="coachBtn"></label>
+    <h3 class="ar-h3">The flight so far</h3>
+    <div class="ar-seg sm qseg" role="group" aria-label="Quantity"></div>
+    <canvas class="chart" id="flyCv" aria-label="Chart of the flight"></canvas>
+    <p class="note">Pedals: drag the bar, or A and D. They stay where you leave them. Stick: drag, or arrow keys (down pulls). Thrust: lever, or W and S. With the stick released, the bank angle is held for you.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="vmca" hidden>
+    <div class="pick" id="vmPick"><button type="button" data-ac="da42">DA42<small>Two propellers, 1.9 t</small></button><button type="button" data-ac="a321">A321neo<small>Two jets, 60 t</small></button></div>
+    <div class="vnum" id="vnum"></div>
+    <div id="sliders"></div>
+    <div class="ar-seg sm" id="sideSeg" role="group" aria-label="Failed engine" style="margin-top:12px"><button type="button" data-s="0">Left engine dead</button><button type="button" data-s="1">Right engine dead</button></div>
+    <div class="ar-seg sm" id="feaSeg" role="group" aria-label="Dead propeller" style="margin-top:8px"><button type="button" data-f="0">Windmilling</button><button type="button" data-f="1">Feathered</button></div>
+    <button type="button" class="btn wide" id="stdBtn">Back to certification conditions</button>
+    <h3 class="ar-h3">VMCA against</h3>
+    <div class="ar-seg sm" id="xSeg" role="group" aria-label="Horizontal axis"></div>
+    <canvas class="chart" id="vmCv" aria-label="Chart of VMCA and stall speed"></canvas>
+    <p class="note">Red line: VMCA for these conditions. Dashed: stall speed. Red area: full rudder is not enough. Blue dot: your aircraft.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="practice" hidden>
+    <div class="ar-seg" id="prSeg" role="group" aria-label="Practice"><button type="button" data-k="fact">Higher or lower?</button><button type="button" data-k="q">Questions</button></div>
+    <div id="prBox"></div>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*A321*/
+</script>
+<script>
+/*DA42*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
