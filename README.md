@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-154 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+155 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (19)</summary>
@@ -325,7 +325,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>Aircraft</b> (30)</summary>
+<summary><b>Aircraft</b> (31)</summary>
 
 **Airliners & business jets**
 
@@ -368,6 +368,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [F-35B Lightning II](f-35b/)
 - [Lockheed SR-71 Blackbird](sr-71/)
 - [Lockheed U-2A](u-2a/)
+- [Lockheed C-130H Hercules](c-130/)
 
 </details>
 
