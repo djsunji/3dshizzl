@@ -1,0 +1,62 @@
+// Zeichen im Bild: Anstellwinkel zwischen Nase und Bahn, Auftrieb und Gewicht, Spur, und die Wegansicht: der ganze Flug von der Seite,
+// eingefärbt nach der wahren Fahrt (grün sicher, orange knapp, rot überzogen oder zu schnell), dazu gestrichelt die angezeigte Höhe.
+const SC = { ok: '#19b35b', up: '#ffb020', warn: '#ff3b47' };
+const stateCol = h => h.w || h.o > 0 ? SC.warn : h.nr ? SC.up : SC.ok;
+
+/* ---------- Pfeile und Winkel am Flugzeug (Weltachsen, Ursprung im Schwerpunkt) ---------- */
+const aLift = arrow('#1d6fe0', 0.32), aWgt = arrow('#334155', 0.32); scene.add(aLift, aWgt);
+const wedge = tubes(3.2), trail = tubes(3.4); scene.add(wedge, trail);
+const wedgeF = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.32, side: T.DoubleSide, depthWrite: false })); wedgeF.frustumCulled = false; scene.add(wedgeF);
+const TIP = { lift: V(0, 0, 0), wgt: V(0, 0, 0), nose: V(0, 0, 0), path: V(0, 0, 0), aoa: V(0, 0, 0) };
+const vF = V(0, 0, 0), vU = V(0, 0, 0), vR = V(0, 0, 0), vP = V(0, 0, 0);
+function drawAero(s, on) {
+  vF.set(1, 0, 0).applyQuaternion(ACP.quaternion); vU.set(0, 1, 0).applyQuaternion(ACP.quaternion); vR.set(0, 0, 1).applyQuaternion(ACP.quaternion);
+  aLift.visible = aWgt.visible = wedge.visible = wedgeF.visible = on;
+  const c = ACP.position;
+  if (aLift.visible) {
+    const L = clamp(s.n, -1.2, 3) * 11; vP.copy(vF).multiplyScalar(-Math.sin(s.a)).addScaledVector(vU, Math.cos(s.a)); aLift.set(c.clone().addScaledVector(vU, 1), vP.clone().multiplyScalar(L < 0 ? -1 : 1), Math.max(0.5, Math.abs(L))); aWgt.set(c.clone().add(V(0, -1, 0)), V(0, -1, 0), 11);
+    TIP.lift.copy(c).addScaledVector(vP, L + (L < 0 ? -2 : 2.5)); TIP.wgt.copy(c).add(V(0, -14.2, 0));
+    // Anstellwinkel: Rumpfachse (weiss) gegen Bahn (magenta), ab dem Schwerpunkt nach vorn, mit gefülltem Fächer
+    const r0 = 22, r1 = 41, col = s.a > s.cf.sw * DEG ? SC.warn : s.a > s.cf.sw * 0.8 * DEG ? SC.up : SC.ok, at = (a, r) => c.clone().addScaledVector(vF, Math.cos(a) * r).addScaledVector(vU, -Math.sin(a) * r);
+    const arc = [...Array(17)].map((_, i) => at(s.a * i / 16, 36));
+    tubeGeo([{ p: seg(at(0, r0), at(0, r1), 14), c: '#ffffff', a: 0.95, dash: 9 }, { p: seg(at(s.a, 4), at(s.a, r1 + 3), 14), c: '#ff4fa3', a: 1 }, { p: arc, c: col, a: 1 }], wedge.geometry);
+    const Q = []; for (let i = 0; i < 16; i++) { const o = c, a = arc[i], b = arc[i + 1]; Q.push(o.x, o.y, o.z, a.x, a.y, a.z, b.x, b.y, b.z); }
+    wedgeF.geometry.setAttribute('position', new T.Float32BufferAttribute(Q, 3)); wedgeF.material.color.set(col);
+    TIP.nose.copy(at(0, r1 + 1)); TIP.path.copy(at(s.a, r1 + 4)); TIP.aoa.copy(at(s.a / 2, 38));
+  }
+}
+// Spur der letzten Sekunden
+function drawTrail(s, on) {
+  const H = s.hist, pts = []; trail.visible = on; if (!on) return;
+  for (let i = Math.max(0, H.length - 80); i < H.length; i += 2) { const p = H[i].p; pts.push(V(p[0] - s.pos[0], p[1] - s.pos[1], p[2] - s.pos[2])); }
+  if (pts.length > 2) { pts.pop(); pts.push(V(0, 0, 0)); } trail.visible = pts.length > 2; if (trail.visible) tubeGeo([{ p: pts, c: '#ff4fa3', a: 0, a1: 0.85 }], trail.geometry);
+}
+
+/* ---------- Wegansicht ---------- */
+const PATH = (() => {
+  const G = group(scene), rib = tubes(4.6), aux = tubes(1.8); G.add(rib, aux); GHOST.visible = false; GHOST.parent.remove(GHOST); G.add(GHOST);
+  const c = V(0, 3000, 0), box = { x0: 0, x1: 1, y0: 0, y1: 1, z0: 0, z1: 1 }, m4 = new T.Matrix4(), q = new T.Quaternion(), sc = V(1, 1, 1), col = new T.Color(); let t0 = -1e9, dist = 2500, key = '';
+  const start = V(0, 0, 0), low = V(0, 0, 0), ind = V(0, 0, 0), end = [V(0, 0, 0), V(0, 0, 0), V(0, 0, 0)];
+  // Kasten um alle Bahnen, daraus Mitte und Abstand der Kamera
+  function bounds(dt) {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; const add = p => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); };
+    SIMS.forEach(s => { s.hist.forEach(h => { add(h.p); if (SIMS.length === 1 && Math.abs(h.ih - h.p[1]) > 40) add([h.p[0], h.ih, h.p[2]]); }); add(s.pos); }); box.dh = SIMS[0].hist.length ? SIMS[0].hist[SIMS[0].hist.length - 1].ih - SIMS[0].pos[1] : 0; Object.assign(box, { x0, x1, y0, y1, z0, z1 });
+    const k = dt ? 1 - Math.exp(-dt / 0.5) : 1, th = Math.tan(camera.fov * DEG / 2), w = Math.max(x1 - x0, 900), h = Math.max(y1 - y0, 260), d = Math.max(w * (isPhone() ? (S.mode === 'cmp' ? 0.72 : 1.0) : S.mode === 'cmp' ? 0.7 : 1.22) / (th * camera.aspect), h * 0.95 / th) * (isPhone() ? 1.15 : 1.08) + (z1 - z0) * 0.4;
+    c.x += ((x0 + x1) / 2 - c.x) * k; c.y += ((y0 + y1) / 2 - c.y) * k; c.z += ((z0 + z1) / 2 - c.z) * k; const d1 = dist; dist += (d - dist) * k; return dist / d1;
+  }
+  return { G, c, start, low, ind, get indOn() { return SIMS.length === 1 && Math.abs(box.dh) > 120; }, end, bounds, get dist() { return dist; }, show(v) { G.visible = v; GHOST.visible = v; }, dirty() { t0 = -1e9; }, draw(now) {
+    G.position.set(-c.x, -c.y, -c.z); if (now - t0 < 180) return; t0 = now; const one = SIMS.length === 1, L = [], A = []; let n = 0;
+    const k = dist * Math.tan(camera.fov * DEG / 2) * 2 * camera.aspect * (isPhone() ? 0.095 : 0.066) / 44.5, put = (R, p, cc) => { if (n >= GHOST_N) return; quatOf(R, q); m4.compose(V(p[0], p[1], p[2]), q, sc.setScalar(k)); GHOST.setMatrixAt(n, m4); GHOST.setColorAt(n, col.copy(lin(cc))); n++; };
+    SIMS.forEach((s, i) => {
+      const H = s.hist; if (H.length < 2) return; let run = [], cc = '';
+      H.forEach((h, j) => { const cj = one ? stateCol(h) : TCOL[i], p = V(...h.p); if (cj !== cc && run.length) { run.push(p); L.push({ p: run, c: cc, a: 0.95 }); run = []; } cc = cj; run.push(p); }); run.push(V(...s.pos)); if (run.length > 1) L.push({ p: run, c: cc, a: 0.95 });
+      const T_ = H[H.length - 1].t - H[0].t, gap = Math.max(one ? 2 : 4, T_ / (one ? 9 : 5)); let nx = H[0].t; H.forEach(h => { if (h.t >= nx && H[H.length - 1].t - h.t > gap * 0.7) { put(h.R, h.p, one ? stateCol(h) : TCOL[i]); if (one) A.push({ p: [V(...h.p), V(h.p[0], box.y0 - (box.y1 - box.y0) * 0.06, h.p[2])], c: '#ffffff', a: 0.4 }); nx = h.t + gap; } });
+      put(s.R, s.pos, one ? stateCol(H[H.length - 1]) : TCOL[i]); end[i].set(...s.pos).sub(c).add(V(0, k * 9, 0));
+    });
+    const a = SIMS[0].hist[0].p, s0 = SIMS[0].pos; let lo = null; SIMS[0].hist.forEach(h => { if (!lo || h.p[1] < lo[1]) lo = h.p; });
+    if (one && Math.abs(box.dh) > 60) { const Q = SIMS[0].hist.filter((h, j) => j % 5 === 0).map(h => V(h.p[0], h.ih, h.p[2])); Q.push(V(s0[0], s0[1] + box.dh, s0[2])); if (Q.length > 2) L.push({ p: Q, c: SRC[0].c, a: 1, dash: 34 }); ind.copy(Q[Q.length - 1]).sub(c); }
+    A.push({ p: seg(V(box.x0 - 60, a[1], a[2]), V(box.x1 + 60, a[1], a[2]), 20), c: '#ffffff', a: 0.75, dash: 46 }); if (one && lo && a[1] - lo[1] > 25) A.push({ p: seg(V(box.x0 - 60, lo[1], lo[2]), V(box.x1 + 60, lo[1], lo[2]), 20), c: '#ffd43b', a: 0.9, dash: 46 });
+    start.set(a[0], a[1], a[2]).sub(c); if (lo) low.set(lo[0], lo[1], lo[2]).sub(c);
+    GHOST.count = n; GHOST.instanceMatrix.needsUpdate = true; if (GHOST.instanceColor) GHOST.instanceColor.needsUpdate = true; tubeGeo(L, rib.geometry); tubeGeo(A, aux.geometry);
+  } };
+})();
