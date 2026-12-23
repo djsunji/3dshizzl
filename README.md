@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-192 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+196 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (21)</summary>
@@ -74,7 +74,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (27)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (28)</summary>
 
 **Engines & propellers**
 
@@ -99,6 +99,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Fire Detection & Extinguishing](brandschutz/)
 - [Landing Gear, Wheels & Brakes](fahrwerk/)
 - [Electrical Basics](elektrik/)
+- [Emergency Electrical Power](notstrom/)
 - [Air Conditioning & Bleed Air](klimaanlage/)
 - [Pressurisation, Oxygen & Hypoxia](druckkabine/)
 - [Water & Waste Systems](wasser/)
@@ -115,7 +116,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>022 Instrumentation</b> (9)</summary>
+<summary><b>022 Instrumentation</b> (10)</summary>
 
 **Instruments & sensors**
 
@@ -127,6 +128,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [EFIS, Autopilot & FMS](cockpit-systeme/)
 - [Programming the FMS](fms/)
+- [Autoland](autoland/)
 - [Head-up Display & Synthetic Vision](hud/)
 - [Computers & Data Buses](bordrechner/)
 - [Warning Systems](warnsysteme/)
@@ -208,7 +210,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (29)</summary>
+<summary><b>050 Meteorology</b> (30)</summary>
 
 **Atmosphere**
 
@@ -233,6 +235,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Local winds**
 
 - [Local Winds & Turbulence](lokalwinde/)
+- [Inversions & Low-Level Jet](inversionen/)
 - [Foehn: South Foehn, North Foehn & Mountain Waves](foehn/)
 - [Bise: Cold North-East Wind over the Swiss Plateau](bise/)
 - [Mistral & Tramontane: Gap Winds of Southern France](mistral/)
@@ -324,7 +327,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (15)</summary>
+<summary><b>081 Principles of Flight</b> (16)</summary>
 
 **Lift, drag & high speed**
 
@@ -343,6 +346,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Turning Flight: Bank, Radius, Slip & Skid](kurvenflug/)
 - [Flight Envelope: V-n Diagram, Gusts & Spin](flugbereich/)
 - [Upset Recovery: Nose High, Nose Low & Stall](upset-recovery/)
+- [Spin & Recovery](spin-recovery/)
 - [VMCA & Asymmetric Thrust: Engine Failure at the Edge of Control](vmca/)
 - [Crosswind & Landing Technique](seitenwind/)
 - [Forced Landing: Engine Failure in a C172](notlandung/)
