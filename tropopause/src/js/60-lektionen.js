@@ -123,11 +123,11 @@ const LESSONS = [
   { t: 'You will not get over it', s: 'Your ceiling and the storm', labels: ['Overshooting top', 'Tropopause'],
     set: { mode: 'storm', view: 'crew', place: 'reno', at: 80 },
     b: `<p>You fly at <b>FL 390</b>, close to the limit of an A321neo. The anvil in front of you lies <b>higher</b>, and the dome reaches almost 50,000 ft.</p>
-<p>The FAA advice for flying over a severe storm: clear the top by <b>1,000 ft for each 10 kt</b> of wind at the cloud top. Hardly any airliner can do that. So go <b>around</b> it, at least <b>20 miles</b> away from severe storms, and rather upwind.</p>
+<p>The classic rule of thumb for flying over a severe storm: clear the top by <b>1,000 ft for each 10 kt</b> of wind at the cloud top. Hardly any airliner can do that. So go <b>around</b> it, at least <b>20 miles</b> away from severe storms, and rather upwind.</p>
 <ul><li>In the clear air above and beside the top the turbulence can be severe.</li></ul>`,
     acts: [['view:crew', 'From the aircraft'], ['view:side', 'From the side'], ['place:reno', 'Oklahoma'], ['place:hector', 'Tiwi Islands'], ['place:celtic', 'Celtic Sea']],
     x: 'Do not try to overfly a developing CB: it can climb faster than you. Avoid severe storms by at least 20 miles.',
-    q: { q: 'A CB has its top at FL 380. The wind there is 60 kt. How much should you clear the top according to the FAA advice?', a: ['6,000 ft', '1,000 ft', '3,000 ft', '600 ft'], c: 0, why: '1,000 ft for each 10 kt of wind: 60 kt gives 6,000 ft. That would be FL 440, too high for most airliners.' } },
+    q: { q: 'A CB has its top at FL 380. The wind there is 60 kt. How much should you clear the top by the rule of thumb?', a: ['6,000 ft', '1,000 ft', '3,000 ft', '600 ft'], c: 0, why: '1,000 ft for each 10 kt of wind: 60 kt gives 6,000 ft. That would be FL 440, too high for most airliners.' } },
 
   { g: 'Flying through it' },
   { t: 'Suddenly it gets warmer', s: 'Zurich to Reykjavik, FL 350', labels: ['A321neo', 'Stratosphere', 'Troposphere'], vals: true,
