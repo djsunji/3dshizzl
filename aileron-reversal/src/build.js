@@ -18,6 +18,8 @@ for (const f of ['20-szene.js', '25-welt.js']) parts.push(['steuerung/' + f, rd(
 const nr = n => n.replace(/^.*\//, ''); parts.sort((a, b) => nr(a[0]) < nr(b[0]) ? -1 : 1);
 let jet = require(path.join(repo, 'gemeinsam', 'flugzeug-auszug.js'))(repo, 'b777-9', 'makeB7779'); jet = swap(jet, 'ROOT, root, comps, byId, ENG:', 'ROOT, root, foilPt, comps, byId, ENG:');
 let f18 = require(path.join(repo, 'gemeinsam', 'jet-auszug.js'))(repo, 'fa-18c', 'makeFA18C'); f18 = swap(f18, 'return { ROOT, root, byId, MAT, lamps,', 'return { HINGE, ROOT, root, byId, MAT, lamps,');
+// Die F/A-18C bringt ihre eigene Kopie der gläsernen Menschen mit: durch die Figur aus gemeinsam/ ersetzen, damit alle Piloten gleich aussehen
+{ const m = f18.match(/^function makeGlasmensch\(T, opts\) \{\n[\s\S]*?^\}$/m), n = rd(path.join(repo, 'gemeinsam', 'glasmensch.js')).match(/^function makeGlasmensch\(T, opts\) \{\n[\s\S]*?^\}$/m); need(m && n, 'makeGlasmensch'); f18 = f18.replace(m[0], () => n[0]); }
 const flug = jet + '\n' + f18; new Function(flug);
 const wolken = rd(path.join(repo, 'gemeinsam', 'volumenwolken.js')).replace(/^if \(typeof module.*$/m, ''), mensch = rd(path.join(repo, 'gemeinsam', 'glasmensch.js'));
 const dbg = '\nwindow.ARV = { S, R, TN, SK, CR, act, go, setPlace, syncUi, changed, frame, LESSONS, lessonItems, openLesson: (k, s) => LES.open(k, s || 0), settle() { if (tw) tw.s = -1e9; }, VIEWS, camera, controls, renderer, scene, LB, lesVal, TASKS, startTask, taskState };\nrequestAnimationFrame(tick);';
