@@ -73,12 +73,13 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (21)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (22)</summary>
 
 **Engines & propellers**
 
 - [How a Turbofan Engine Works](leap-1a/)
 - [Engine Start & Malfunctions](triebwerksstart/)
+- [Engine Control & FADEC](fadec/)
 - [The Geared Turbofan](pw1900g/)
 - [The Largest Turbofan](ge9x/)
 - [The Low-Bypass Turbofan](jt8d/)
