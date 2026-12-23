@@ -49,7 +49,11 @@ const richt = (az, el) => { const c = Math.cos(el * DEG); return V(Math.cos(az *
 function camPose(id) {
   const B = BOX[S.kind], t = anchorP(), as = Math.max(0.5, camera.aspect), D = B[0] * S.zoom * (id === 'cut' && S.kind === 'flo' ? 0.72 : 1) * (S.kind === 'dit' && S.see ? 1.5 : 1) / (tanF * clamp(as, 0.62, 1.6));
   if (id === 'pilot') { const e = [1.66, 1.98, 0.42], dn = S.kind === 'cru' ? 5 : 11; return { p: bodyPt(e), t: bodyPt([e[0] + 20, e[1] - 20 * Math.tan(dn * DEG), e[2] - 5]), q: true }; }
-  if (id === 'seat') { const l = LEUTE[ME], q = l.q, u = V(0, 1, 0).applyQuaternion(q), f = V(1, 0, 0).applyQuaternion(q), r = V(0, 0, 1).applyQuaternion(q), p = l.pos.clone().addScaledVector(u, 0.76 * PK).addScaledVector(f, 0.07), sw = l.sw || 0, re = l.re || 0, d = f.clone().addScaledVector(u, -0.18 + 1.9 * sw).addScaledVector(r, 0.75 * re * (1 - sw)); const up = u.clone().lerp(f.clone().multiplyScalar(-1), sw); return { p, t: p.clone().add(d.multiplyScalar(5)), up }; }
+  if (id === 'seat') { const l = LEUTE[ME], q = l.q, u = V(0, 1, 0).applyQuaternion(q), f = V(1, 0, 0).applyQuaternion(q), r = V(0, 0, 1).applyQuaternion(q), p = l.pos.clone().addScaledVector(u, 0.76 * PK).addScaledVector(f, 0.07), sw = l.sw || 0, re = l.re || 0, d = f.clone().addScaledVector(u, -0.18 + 1.9 * sw).addScaledVector(r, 0.75 * re * (1 - sw)); 
+    // Los in der Kabine (Gurt oder Weste zu früh): der Kopf hängt unter dem Kabinenboden, der jetzt oben ist, der Blick sucht das Fenster
+    const e = S.kind === 'esc' && FL.P[ME], te = S.t - FL.t0, los = e && (e.lost !== undefined || e.stuck) ? sstep(e.belt + 0.3, e.belt + 2, te) * (1 - sstep((e.stuck ? e.out : e.win) - 3, (e.stuck ? e.out : e.win) - 1, te)) : 0;
+    if (los > 0) { const w = Math.sin(S.t * 0.9), a = bodyPt([-0.05 + 0.08 * w, 1.42, 0.05]), z = bodyPt([-0.2 + 0.5 * w, 1.72, 1.1]), o = bodyPt([0, 0, 0]).sub(bodyPt([0, 1, 0])), m = los > 0.5; if (m) return { p: a, t: z, up: o }; }
+    const up = u.clone().lerp(f.clone().multiplyScalar(-1), sw); return { p, t: p.clone().add(d.multiplyScalar(5)), up }; }
   if (id === 'cut') return frame({ t, p: t.clone().add(S.kind === 'esc' ? V(D * 0.88 + 3, D * 0.05 + 0.5, D * 0.5) : V(D * 1.02 + 3, D * 0.055 + 0.25 + S.hs * 0.12, 0.001)) });
   if (id === 'under') { const n = richt(S.kind === 'esc' ? 62 : 48, 0), q = Math.min(D * 0.86, 12), p = t.clone().addScaledVector(n, q); p.y = Math.min(-2.2, wasser(p.x, p.z) - 1.3) - (S.kind === 'esc' ? 0.6 : 0); return frame({ t, p }); }
   if (id === 'top') return frame({ t, p: t.clone().add(V(-0.05, D * 1.05, 0)) });

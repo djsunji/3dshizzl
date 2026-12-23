@@ -122,7 +122,7 @@ function sim(o) {
         }
         f.us = Math.max(0.3, f.us + ax * dt); f.w += aw * dt; f.s += f.us * dt; f.h += f.w * dt; f.pit += (tp - f.pit) * 2.2 * dt;
         const low = f.fl > 0.5 ? FLT.y - FLT.r * f.fl : 0; if (o.kind === 'dit' && f.h + low <= w[0]) {
-          R.tTD = t; R.vn = Math.max(0, vw + f.us * Math.tan(w[1]) * 0 - f.w); R.slp = w[1] / D2; R.slr = w[2] / D2; R.vTD = f.us; R.wTD = -f.w; R.uTD = t; f.wet = true; q.y = f.h + HK.gy; q.v = f.w; set('touch', t); f.pr = 0.28 * Math.max(0, Math.sin(w[1])) * f.us * 0.35 - (cfg === 'none' ? 0.02 : 0.05) * f.us * Math.max(0, 1 - Math.abs(f.pit) * 6); R.flTD = f.fl; }
+          R.tTD = t; R.vn = Math.max(0, vw - f.w); R.slp = w[1] / D2; R.slr = w[2] / D2; R.vTD = f.us; R.wTD = -f.w; R.uTD = t; f.wet = true; q.y = f.h + HK.gy; q.v = f.w; set('touch', t); f.pr = 0.28 * Math.max(0, Math.sin(w[1])) * f.us * 0.35 - (cfg === 'none' ? 0.02 : 0.05) * f.us * Math.max(0, 1 - Math.abs(f.pit) * 6); R.flTD = f.fl; }
       } else {
         const tS = o.kind === 'dit' ? t - R.tTD : t; f.us = Math.max(0, f.us - (0.09 * f.us * f.us + 0.5 * f.us) * dt); f.s += f.us * dt;
         f.nr = o.kind === 'dit' ? 100 * (1 - sst(2, 22, tS)) : o.kind === 'evac' ? 34 * (1 - sst(0, 9, t)) : 0; if (o.kind === 'dit' && tS > 5) set('float', t);
@@ -147,7 +147,7 @@ function flight(o0) {
   let R; if (o.kind === 'dit' && o.sw > 0) {   // Lage der Dünung: der ruhige Anflug trifft den Kamm oder Rücken, quer zur Dünung zeigt der Lehrfall die steigende Flanke
     let best = -1e9; for (let i = 0; i < 12; i++) { const r = sim(Object.assign({}, o, { ph0: 0.01 + i / 12 * 6.283 })), k = r.tTD === null ? -99 : o.swd === 'into' ? r.slp : o.swd === 'lee' ? -r.slp * 0.2 - r.vn : -Math.abs(r.slr) - r.vn * 2 + (o.react === 'auto' ? 0 : r.eta[Math.round(r.tTD / DT)]); if (k > best) { best = k; R = r; } } }
   else R = sim(o);
-  R.n = R.T.length; R.last = R.T[R.n - 1]; if (o.kind === 'dit') { R.vImp = Math.hypot(R.wTD, 0) + R.vTD * Math.max(0, Math.sin((R.slp || 0) * D2)); R.last = Math.min(R.last, R.tTD + 34); R.n = Math.round(R.last / DT) + 1; }
+  R.n = R.T.length; R.last = R.T[R.n - 1]; if (o.kind === 'dit') { R.vImp = R.vn;   /* Sinken gegen die steigende oder fallende Wasserfläche */ R.last = Math.min(R.last, R.tTD + 34); R.n = Math.round(R.last / DT) + 1; }
   if (o.kind === 'esc') escape(R); if (o.kind === 'evac') evac(R); if (FLC.size > 80) FLC.clear(); FLC.set(key, R); return R;
 }
 function stateAt(R, t) { const f = clampR(t / R.dt, 0, R.n - 1), i = Math.min(R.n - 2, Math.floor(f)), k = f - i, h = { t, ph: R.PH[Math.min(R.n - 1, Math.round(f))] }; for (const c of CHAN) h[c] = lerpR(R[c][i], R[c][i + 1], k); return h; }

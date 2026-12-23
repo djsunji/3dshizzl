@@ -38,10 +38,12 @@ function welt(z, sd, pos, q) {
   if (z.fr === 'w') { pos.set(HP0.x + z.p[0], 0, z.p[2]); pos.y = wasser(pos.x, pos.z) + z.p[1]; q.copy(z.q); return; }
   const o = z.fr === 'r' ? RAFT[sd].G : HM.ROOT; pos.set(...z.p); o.localToWorld(pos); o.getWorldQuaternion(q); q.multiply(z.q);
 }
+// Eigene Figur nicht zeigen, solange man vom Fenster weg treibt (die Kamera hängt dann neben ihr)
+const e0L = () => { const e = FL.P[ME], te = S.t - FL.t0; return e.lost !== undefined && te > e.belt + 0.8 && te < e.win - 1; };
 function leuteStep(now) {
   const da = !((S.kind === 'dit' || S.kind === 'flo') && S.cfg === 'none') && !(S.kind === 'flo' && S.leer), t = S.t, eigen = S.view === 'seat', pil = S.view === 'pilot', P = FL.P;
   for (const l of LEUTE) {
-    const { p, i, s } = l; p.visible = da && !(pil && i === 0); if (!p.visible) continue; const e = P ? P[i] : { i, s }, sd = S.kind === 'evac' ? e.sd : s.side, [z0, M] = schritte(e); welt(z0, sd, l.pos, l.q); let ha = z0.h, hb = z0.h, k = 1, ruh = 0; const gew = n => (hb === n ? k : 0) + (ha === n ? 1 - k : 0);
+    const { p, i, s } = l; p.visible = da && !(pil && i === 0) && !(eigen && i === ME && S.kind === 'esc' && e0L()); if (!p.visible) continue; const e = P ? P[i] : { i, s }, sd = S.kind === 'evac' ? e.sd : s.side, [z0, M] = schritte(e); welt(z0, sd, l.pos, l.q); let ha = z0.h, hb = z0.h, k = 1, ruh = 0; const gew = n => (hb === n ? k : 0) + (ha === n ? 1 - k : 0);
     for (const [a, b, z] of M) { if (t < a) break; const u = sstep(a, b, t); welt(z, sd, _pa, _qa); l.pos.lerp(_pa, u); l.q.slerp(_qa, u); ha = hb; hb = z.h; k = u; ruh = z.h === 'swim' ? 1 : z.h === 'tread' ? 0.45 : 0; }
     l.sw = gew('swim'); l.re = gew('reachR') - gew('reachL'); p.position.copy(l.pos); p.quaternion.copy(l.q); haltung(p, HAL[ha], HAL[hb], k, ruh * 0.28 * Math.sin(now * (ruh > 0.6 ? 7 : 3) + i)); const u = p.userData, te = t - (FL.t0 || 0);
     const esc = S.kind === 'esc', los = esc ? te > e.belt : S.kind === 'evac' ? t > e.go - 0.6 : false; u.belt.visible = !los; p.userData._ebs = esc && FL.o.ebs && !(eigen && i === ME); l.a(!!(esc && !(eigen && i === ME) ? (i === ME && S.hand ? S.hand.ebs && te < e.surf : FL.o.ebs && te > -0.4 && te < e.surf + 0.5) : false));
