@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-153 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+154 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (19)</summary>
@@ -325,7 +325,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>Aircraft</b> (29)</summary>
+<summary><b>Aircraft</b> (30)</summary>
 
 **Airliners & business jets**
 
@@ -359,6 +359,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Airbus H145](h145/)
 - [Agusta A109S Grand](a109/)
 - [Sikorsky UH-60L Black Hawk](uh-60/)
+- [Boeing CH-47F Chinook](ch-47/)
 
 **Military & spy planes**
 
