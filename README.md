@@ -314,13 +314,14 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>062 Radio Navigation</b> (16)</summary>
+<summary><b>062 Radio Navigation</b> (17)</summary>
 
 **Radio aids & radar**
 
 - [Antennas & Modulation](antennen/)
 - [Radio Propagation: HF, VHF & SATCOM](funk/)
 - [Radio Navigation: VOR, ADF, RMI & HSI](funknavigation/)
+- [DME from the Inside](dme/)
 - [NDB & ADF from the Inside](ndb/)
 - [VOR from the Inside](vor/)
 - [ILS from the Inside](ils/)
