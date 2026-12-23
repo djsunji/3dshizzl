@@ -1,5 +1,5 @@
 /* CH-47F, Teil 70: Start */
-fuseAll(root);
+fuseAll(root); castShadows();
 buildFlows(); buildRun(); buildList(); buildLessons(); buildView(); syncInfo();
 if (TOUCH) $('hint').textContent = 'One finger rotates, two fingers zoom and pan. Tap a part for details.';
 setTimeout(() => $('hint').classList.add('gone'), 14000);

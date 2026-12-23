@@ -4,7 +4,7 @@ const TESTMODE = !!window.__TEST;
 const REDUCED = matchMedia('(prefers-reduced-motion:reduce)').matches, TOUCH = matchMedia('(pointer:coarse)').matches;
 const stage = $('stage'), cv = $('cv');
 let renderer;
-try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+try { renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'high-performance' }); }
 catch (e) { $('err').style.display = 'flex'; $('load').style.display = 'none'; throw e; }
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 renderer.setPixelRatio(DPR);
@@ -12,7 +12,7 @@ renderer.outputEncoding = T.sRGBEncoding;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.06;
 renderer.localClippingEnabled = true;
-renderer.setClearColor(0x000000, 0);
+renderer.setClearColor(0x000000, 1);      // ohne durchsichtigen Hintergrund: sonst schimmert an Gittern und Fensterkanten die Seite durch
 
 const scene = new T.Scene();
 const camera = new T.PerspectiveCamera(32, 1, 0.04, 520);
@@ -66,13 +66,13 @@ const MAT = {
   glass: M(0x3f5a68, { roughness: 0.03, metalness: 0.25, transparent: true, opacity: 0.34, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.9 }),
   redF: M(COL.red, { roughness: 0.45, side: T.DoubleSide, envMapIntensity: 0.22 }),
   liner: M(0x676c66, { roughness: 0.85, side: T.DoubleSide }), linerD: M(0x43484e, { roughness: 0.9, side: T.DoubleSide }),
-  alu: M(0xc9ced4, { roughness: 0.34, metalness: 0.92 }), steel: M(0x9da6b0, { roughness: 0.28, metalness: 1 }), chrome: M(0xe3e7ea, { roughness: 0.1, metalness: 1 }), titan: M(0x8d8a86, { roughness: 0.42, metalness: 0.9 }),
+  alu: M(0xc9ced4, { roughness: 0.34, metalness: 0.92 }), steel: M(0x9da6b0, { roughness: 0.28, metalness: 1 }), chrome: M(0xe3e7ea, { roughness: 0.1, metalness: 1 }), titan: M(0x6b645c, { roughness: 0.5, metalness: 0.85 }),
   dark: M(0x343a41, { roughness: 0.5, metalness: 0.65 }), rubber: M(0x1a1b1d, { roughness: 0.93 }), skid: M(0x1b1e22, { roughness: 0.45, metalness: 0.35 }), mesh: M(0x15181b, { roughness: 0.75, metalness: 0.4, side: T.DoubleSide }),
   kase: M(0x8f979f, { roughness: 0.5, metalness: 0.65 }), mag: M(0xa4a893, { roughness: 0.55, metalness: 0.45 }), gear: M(0xb9a26a, { roughness: 0.3, metalness: 0.95 }), gear2: M(0x8fa6bd, { roughness: 0.28, metalness: 0.95 }),
   hot: M(0x9b6a4b, { roughness: 0.45, metalness: 0.85, side: T.DoubleSide }), hotD: M(0x5d4a40, { roughness: 0.6, metalness: 0.75, side: T.DoubleSide }), cold: M(0x9fc0d8, { roughness: 0.3, metalness: 0.95 }), turb: M(0xc58a55, { roughness: 0.35, metalness: 0.95 }), turb2: M(0xd8b36a, { roughness: 0.35, metalness: 0.95 }),
   blade: M(0x24272a, { roughness: 0.62, metalness: 0.05, envMapIntensity: 0.4, side: T.DoubleSide }), bladeD: M(0x4b5142, { roughness: 0.75, envMapIntensity: 0.35, side: T.DoubleSide }), fan: M(0x17191c, { roughness: 0.45, metalness: 0.2, side: T.DoubleSide }),
-  redS: M(0xd6362c, { roughness: 0.45, metalness: 0.2 }), yel: M(0xf0c020, { roughness: 0.55 }), orange: M(0xf07a1e, { roughness: 0.5 }),
-  seat: M(0x2b3038, { roughness: 0.92 }), seatB: M(0x323c4c, { roughness: 0.9 }), belt: M(0x5a5f48, { roughness: 0.8 }), floor: M(0x50555b, { roughness: 0.92, side: T.DoubleSide }), panel: M(0x1a1d21, { roughness: 0.75 }), panel2: M(0x2a2e33, { roughness: 0.7 }),
+  redS: M(0xd6362c, { roughness: 0.45, metalness: 0.2 }), yel: M(0xf0c020, { roughness: 0.55 }), amber: M(0xb07a1c, { roughness: 0.6 }), orange: M(0xf07a1e, { roughness: 0.5 }),
+  seat: M(0x222324, { roughness: 0.92 }), seatB: M(0x323c4c, { roughness: 0.9 }), belt: M(0x5a5f48, { roughness: 0.8 }), floor: M(0x50555b, { roughness: 0.92, side: T.DoubleSide }), panel: M(0x1a1d21, { roughness: 0.75 }), panel2: M(0x2a2e33, { roughness: 0.7 }),
   tank: M(0x3b8cf0, { roughness: 0.4, metalness: 0.1, transparent: true, opacity: 0.3, depthWrite: false, side: T.DoubleSide }), tank2: M(0x29c0d8, { roughness: 0.4, metalness: 0.1, transparent: true, opacity: 0.36, depthWrite: false, side: T.DoubleSide }), liq: M(0x2f7fe6, { roughness: 0.2, transparent: true, opacity: 0.72, side: T.DoubleSide }),
   bay: M(0x3a4047, { roughness: 0.75, metalness: 0.3, side: T.DoubleSide })
 };

@@ -10,6 +10,18 @@ const mapMat = (m, fn) => Array.isArray(m) ? m.map(fn) : fn(m);
 const isGhost = p => p.ghost;
 const COWLED = { 'drive-tunnel': 1, 'engine-nacelles': 1, 'forward-pylon': 1, 'aft-pylon': 1 };                       // was mit «Cowlings off» verschwindet
 function partShown(p) { return p.on && !(p.id === 'sling-load' && !E.load && !E.left) && !(COWLED[p.id] && S.cowl === 'off' && !p.ghost); }
+/* Schatten nur, solange die Haut undurchsichtig ist; am Handy jedes zweite Bild */
+let shTick = 0, shOn = null;
+/* Von innen sind die Scheiben fast klar, von aussen dunkel getönt */
+let glIn = null; const _gv = new T.Vector3();
+function glassView() { root.worldToLocal(_gv.copy(camera.position)); const i = _gv.x > -5.2 && _gv.x < 7.2 && Math.abs(_gv.z) < 1.25 && _gv.y > 0.6 && _gv.y < 3.1; if (i !== glIn) { glIn = i; setGlass(); } }
+function setGlass() { GLASS.forEach(m => { m.opacity = glIn ? 0.09 : 0.05 + 0.37 * S.skin; m.alphaTest = 0.02 * m.opacity; }); }
+function drawShadow() { glassView(); if (!SHD) return; const on = S.skin > 0.6; if (on !== shOn) { shOn = on; sun.castShadow = on; } if (on && (!TOUCH || shTick++ % 2 === 0 || TESTMODE)) renderer.shadowMap.needsUpdate = true; }
+function castShadows() {
+  if (!SHD) return; const drop = ['windows', 'frames', 'nav-lights', 'anti-collision', 'landing-lights'];
+  parts.forEach(p => { if (drop.includes(p.id)) return; const out = ['airframe', 'rotor', 'light', 'load'].includes(p.grp) || p.id === 'exhausts'; p.g.traverse(m => { if (m.isMesh && m !== flowMesh && !m.userData.decal && !(m.material.userData && m.material.userData.glass)) { m.castShadow = out; m.receiveShadow = true; } }); });
+  LANDUNG.traverse(m => { if (m.isMesh && m.material.isMeshStandardMaterial) m.receiveShadow = true; });
+}
 function paintPart(p) {
   const gh = isGhost(p), hi = S.sel === p && !gh;
   p.g.traverse(m => {
@@ -25,7 +37,7 @@ function applyVis() {
   set(SKINS, o); set(COWLS, S.cowl === 'glass' ? Math.min(0.1, o) : o);
   ALPHA.forEach(m => { m.alphaTest = 0.5 * m.opacity; });                              // Ausschnitte bleiben auch bei durchsichtiger Haut offen
   DECALS.forEach(m => { m.opacity = o; m.visible = o > 0.04; });
-  GLASS.forEach(m => { m.opacity = 0.05 + 0.29 * o; m.alphaTest = 0.02 * m.opacity; });
+  setGlass();
   capMeshes.forEach(m => { m.visible = S.cut && !isGhost(partOf(m)); });
   paintSky(false, S.skin); dirty = true; syncList();
 }
@@ -233,7 +245,7 @@ function flyTo(p, t, dur, fov) {
 }
 let inCockpit = false;
 let lastCam = null;                                                                      // letzte feste Ansicht, solange niemand selbst dreht; nach einer neuen Bildgrösse wird sie neu eingepasst
-function goCam(c, wide) { lastCam = [c, wide]; inCockpit = !!c[6]; const t = toWorld(V(c[3], c[4], c[5])), p = toWorld(V(c[0], c[1], c[2])), k = c[6] ? 1 : wide ? clamp(1.5 / camera.aspect, 1, 3) : clamp(1.25 / camera.aspect, 1, 2); p.sub(t).multiplyScalar(k).add(t); flyTo(p, t, undefined, c[6] && clamp(2 * Math.atan(Math.tan(c[6] * D2R / 2) * Math.max(1, 1.45 / camera.aspect)) / D2R, c[6], 92)); }          // im Cockpit weitet sich der Bildwinkel auf schmalen Bildern, damit das Brett hineinpasst
+function goCam(c, wide) { lastCam = [c, wide]; inCockpit = !!c[6]; const t = toWorld(V(c[3], c[4], c[5])), p = toWorld(V(c[0], c[1], c[2])), k = c[6] ? 1 : wide ? clamp(1.42 / camera.aspect, 1, 3) : clamp(1.25 / camera.aspect, 1, 2); p.sub(t).multiplyScalar(k).add(t); flyTo(p, t, undefined, c[6] && clamp(2 * Math.atan(Math.tan(c[6] * D2R / 2) * Math.max(1, 1.45 / camera.aspect)) / D2R, c[6], 92)); }          // im Cockpit weitet sich der Bildwinkel auf schmalen Bildern, damit das Brett hineinpasst
 function goView(n) { if (S.ovr === 'overlap' && ['engine', 'rotor', 'cockpit'].includes(n)) { S.ovr = ''; syncView(); }      // die Fläche läge sonst direkt vor der Kamera
   if ((n === 'engine') && S.cowl === 'on') { S.cowl = 'off'; applyVis(); syncView(); } if (CAMS[n]) goCam(CAMS[n], n !== 'engine' && n !== 'cockpit' && n !== 'rotor' && n !== 'aft' && n !== 'cabin'); }
 const _box = new T.Box3();
@@ -315,7 +327,7 @@ function tick(dt) {
   else if (camera.fov > FOV + 0.5 && camera.position.distanceTo(controls.target) > 2.4) { inCockpit = false; camera.fov = Math.max(FOV, camera.fov - dt * 60); camera.updateProjectionMatrix(); moved = true; }      // aus dem Cockpit herausgezoomt: wieder der normale Bildwinkel
   controls.update();
   if (!E.fly && camera.position.y < GROUND + 0.06) camera.position.y = GROUND + 0.06;                    // nicht unter den Boden
-  if (!S.mute && (moved || fl || dirty || lit || E.seq || E.fly)) { updateLabels(); renderer.render(scene, camera); dirty = false; }
+  if (!S.mute && (moved || fl || dirty || lit || E.seq || E.fly)) { updateLabels(); drawShadow(); renderer.render(scene, camera); dirty = false; }
   syncRun(); drawCharts(); drawPanel();
 }
 function frame(now) { if (!loopOn) return; requestAnimationFrame(frame); const dt = clamp((now - lastT) / 1000, 0, 0.25); lastT = now; tick(dt); }

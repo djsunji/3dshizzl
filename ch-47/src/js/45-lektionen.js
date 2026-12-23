@@ -3,7 +3,7 @@
         only (Gruppen), show, hide, ghost (Teile), run ('off', 'idle', 'flight', 'cruise'), ias (kt im Reiseflug), coll, motion, ovr (Pfeile),
         hud (true, 'eng', 'fuel', 'hyd', 'elec', 'ctl', 'lct', 'load'), then (Befehl nach dem Einstellen). */
 const CAMS = {
-  home: [21, 4.6, 22, -0.3, 2.5, 0], side: [0, 3.0, -38, 0, 2.7, 0], front: [38, 3.6, 0.01, 0, 2.7, 0], top: [0, 48, 0.01, 0, 2.7, 0], rear: [-21, 3.4, 9.5, -5.2, 2.3, 0],
+  home: [17.5, 4.0, 18, -0.5, 2.75, 0], side: [0, 3.0, -38, 0, 2.7, 0], front: [38, 3.6, 0.01, 0, 2.7, 0], top: [0, 48, 0.01, 0, 2.7, 0], rear: [-21, 3.4, 9.5, -5.2, 2.3, 0],
   rotor: [9.0, 5.9, 2.9, 6.0, 4.05, 0], aft: [-9.2, 6.9, 3.4, -6.0, 5.1, 0], engine: [-0.9, 4.9, 5.2, -4.5, 3.4, 0.8], cockpit: [5.80, 2.04, 0.36, 6.90, 1.60, 0.14, 62]
 };
 const FWDG = ['forward-transmission', 'forward-pylon', 'forward-blades'], OPENSET = { skin: 0.1, cowl: 'glass' };

@@ -4,6 +4,9 @@
    Ist die Seite dunkel, Abenddämmerung; ist die Aussenhaut durchsichtig, wird die Umgebung dunkler, damit Leitungen und Strömungspunkte gut zu sehen sind.
    Lage in der Szene: Boden auf GROUND, das Flugzeug schaut nach +x, die Piste liegt quer vor ihm. Masse in Metern. */
 const ENV = new T.Group(); scene.add(ENV);
+/* echter Sonnenschatten: der Hubschrauber wirft ihn auf Platz und Rumpf (castShadows in Teil 70 wählt die Teile) */
+const SHD = renderer.capabilities.isWebGL2;
+if (SHD) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; sun.position.set(13, 27, 14); sun.castShadow = true; const c = sun.shadow.camera; c.left = -23; c.right = 23; c.top = 20; c.bottom = -20; c.near = 2; c.far = 75; sun.shadow.mapSize.set(TOUCH ? 1536 : 3072, TOUCH ? 1536 : 3072); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.035; sun.intensity = 1.25; }
 let envSeed = 1720;
 const erand = () => { envSeed = (envSeed + 0x6D2B79F5) | 0; let t = Math.imul(envSeed ^ (envSeed >>> 15), 1 | envSeed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const ENVMATS = [];                                       // Materialien der Umgebung mit ihrer Grundfarbe: werden in der Dämmerung und bei durchsichtiger Haut dunkler
@@ -25,15 +28,18 @@ sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
 const sunSpr = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: 0xfff3d6, blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false, toneMapped: false }));
 sunSpr.scale.setScalar(SKYR * 0.18); sunSpr.position.copy(sun.position).normalize().multiplyScalar(SKYR * 0.9); sky.add(sunSpr);
 function skyAt(c, y) { if (y >= 0.3) return c.mid.clone().lerp(c.top, sstep(0.3, 0.95, y)); if (y >= 0) return c.hor.clone().lerp(c.mid, sstep(0, 0.3, y)); return c.hor.clone().lerp(c.gnd, sstep(0, -0.1, y)); }
-scene.fog = new T.Fog(lin(SKY.day.hor), 80, 270);
+scene.fog = new T.Fog(lin(SKY.day.hor), 95, 560);
 
 /* ---------- Boden: Wiese, Vorfeld, Rollweg, Piste ---------- */
 const grassTex = rep(canvasTex(512, 512, (g, W, H) => {
-  g.fillStyle = '#5d7b39'; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 16000; i++) { g.fillStyle = 'hsl(' + (76 + erand() * 28 | 0) + ',' + (30 + erand() * 24 | 0) + '%,' + (22 + erand() * 22 | 0) + '%)'; g.fillRect(erand() * W, erand() * H, 1 + erand() * 1.5, 2 + erand() * 3.5); }
+  g.fillStyle = '#5f6a3c'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 16000; i++) { g.fillStyle = 'hsl(' + (54 + erand() * 34 | 0) + ',' + (20 + erand() * 20 | 0) + '%,' + (21 + erand() * 21 | 0) + '%)'; g.fillRect(erand() * W, erand() * H, 1 + erand() * 1.5, 2 + erand() * 3.5); }
 }), 70, 70);
 const grass = new T.Mesh(new T.CircleGeometry(240, 72), envMat({ map: grassTex, roughness: 1 }));
 grass.rotation.x = -PI / 2; grass.position.y = GY - 0.03; ENV.add(grass);
+/* grosse Flecken, gemähte Bahnen: sonst wirkt die Wiese wie ein Teppich */
+{ const t = canvasTex(1024, 1024, (g, W, H) => { g.clearRect(0, 0, W, H); for (let i = 0; i < 26; i++) { g.fillStyle = i % 2 ? 'rgba(36,46,20,.10)' : 'rgba(178,164,96,.09)'; g.fillRect(i * W / 26, 0, W / 26, H); } for (let i = 0; i < 260; i++) { const x = erand() * W, y = erand() * H, r = 12 + erand() * 80, q = g.createRadialGradient(x, y, 0, x, y, r), c = erand() < 0.5 ? '40,52,22' : '186,166,96'; q.addColorStop(0, 'rgba(' + c + ',.20)'); q.addColorStop(1, 'rgba(' + c + ',0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); } });
+  const m = new T.Mesh(new T.CircleGeometry(238, 48), envMat({ map: t, transparent: true, depthWrite: false, roughness: 1 })); m.rotation.x = -PI / 2; m.position.y = GY - 0.024; m.renderOrder = -4; ENV.add(m); }
 const aspTex = canvasTex(512, 512, (g, W, H) => {
   g.fillStyle = '#5c5f62'; g.fillRect(0, 0, W, H); noisy(g, W, H, 30);
   for (let i = 0; i < 18; i++) { g.fillStyle = erand() < 0.6 ? 'rgba(22,24,27,0.035)' : 'rgba(160,162,160,0.035)'; g.beginPath(); g.ellipse(erand() * W, erand() * H, 12 + erand() * 50, 8 + erand() * 30, erand() * PI, 0, TAU); g.fill(); }
@@ -77,8 +83,8 @@ const SHADOW = new T.Group(); ENV.add(SHADOW);
 (function () {
   const mk = (draw, op) => { const t = canvasTex(512, 512, draw), m = new T.Mesh(new T.PlaneGeometry(34, 34), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: op, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 })); m.rotation.x = -PI / 2; m.position.set(0, GY - 0.006, 0); m.renderOrder = -2; m.userData.op = op; SHADOW.add(m); }, K = 512 / 34;
   mk(y => { y.shadowColor = 'rgba(0,0,0,.8)'; y.shadowOffsetX = 2000; y.fillStyle = '#000'; const E = (x, z, a, b, bl) => { y.shadowBlur = bl; y.beginPath(); y.ellipse(256 + x * K - 2000, 256 + z * K, a * K, b * K, 0, 0, TAU); y.fill(); }, B = (x0, x1, z, bl) => { y.shadowBlur = bl; y.beginPath(); y.rect(256 + x0 * K - 2000, 256 - z * K, (x1 - x0) * K, 2 * z * K); y.fill(); };
-    B(-5.6, 4.0, 1.6, 16); E(4.6, 0, 2.6, 1.1, 18); E(-6.2, 0, 1.9, 1.1, 20); [1, -1].forEach(s => { E(2.0, s * 1.6, 0.3, 0.32, 5); E(-4.87, s * 1.7, 0.3, 0.14, 5); }); }, 0.8);
-  mk(y => { [5.97, -5.97].forEach(x => { const c = 256 + x * K, g = y.createRadialGradient(c, 256, 15, c, 256, 9.3 * K); g.addColorStop(0, 'rgba(0,0,0,.24)'); g.addColorStop(0.85, 'rgba(0,0,0,.2)'); g.addColorStop(1, 'rgba(0,0,0,0)'); y.fillStyle = g; y.fillRect(0, 0, 512, 512); }); }, 0.4);
+    B(-5.6, 4.0, 1.6, 16); E(4.6, 0, 2.6, 1.1, 18); E(-6.2, 0, 1.9, 1.1, 20); [1, -1].forEach(s => { E(2.0, s * 1.6, 0.3, 0.32, 5); E(-4.87, s * 1.7, 0.3, 0.14, 5); }); }, SHD ? 0.55 : 0.8);
+  if (!SHD) mk(y => { [5.97, -5.97].forEach(x => { const c = 256 + x * K, g = y.createRadialGradient(c, 256, 15, c, 256, 9.3 * K); g.addColorStop(0, 'rgba(0,0,0,.24)'); g.addColorStop(0.85, 'rgba(0,0,0,.2)'); g.addColorStop(1, 'rgba(0,0,0,0)'); y.fillStyle = g; y.fillRect(0, 0, 512, 512); }); }, 0.4);
 })();
 function moveShadow(h, yaw) { SHADOW.rotation.y = -yaw; SHADOW.children.forEach(m => { m.material.opacity = m.userData.op * clamp(1 - h * 0.13, 0.25, 1); m.scale.setScalar(1 + h * 0.02); }); }
 
@@ -146,8 +152,9 @@ let HORIZ = null;
     g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(245,248,251,0.96)'; g.beginPath(); g.moveTo(0, 0);
     for (let x = 0; x <= W; x += 4) { const u = x / W; g.lineTo(x, H - (0.33 + 0.018 * Math.sin(TAU * 61 * u) + 0.01 * Math.sin(TAU * 137 * u)) * H); }
     g.lineTo(W, 0); g.closePath(); g.fill(); g.restore();                                                  // Schnee über der Schneegrenze
-    band(u => 0.2 + fr(u, [[2, 0.03, 0.3], [5, 0.022, 2.2], [9, 0.012, 1.3], [17, 0.007, 0.2]]), '#91a898', '#7f9786', 0.55);                         // Hügel
-    band(u => 0.13 + fr(u, [[3, 0.014, 1], [7, 0.01, 2.5], [13, 0.006, 0.7]]) + 0.011 * Math.abs(fr(u, [[311, 1, 0], [523, 0.6, 1.3]])), '#4a6642', '#3c5436', 0.7);          // Wald
+    band(u => 0.2 + fr(u, [[2, 0.03, 0.3], [5, 0.022, 2.2], [9, 0.012, 1.3], [17, 0.007, 0.2]]), '#8fa19a', '#7c8f84', 0.55);                         // Hügel
+    band(u => 0.13 + fr(u, [[3, 0.014, 1], [7, 0.01, 2.5], [13, 0.006, 0.7]]) + 0.011 * Math.abs(fr(u, [[311, 1, 0], [523, 0.6, 1.3]])), '#46583a', '#38482f', 0.7);          // Wald
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 2400; i++) { const x = erand() * W, u = x / W, y0 = H - (0.125 + fr(u, [[3, 0.014, 1], [7, 0.01, 2.5], [13, 0.006, 0.7]])) * H + r * 13, h = 10 + erand() * 13, w = 5 + erand() * 6, hue = erand() < 0.08 ? 44 + erand() * 14 : 78 + erand() * 26, L = 27 + erand() * 6 - r * 3; g.fillStyle = 'hsl(' + hue + ',19%,' + L + '%)'; if (erand() < 0.35) { g.beginPath(); g.moveTo(x - w * 0.55, y0 + 14); g.lineTo(x, y0 - h); g.lineTo(x + w * 0.55, y0 + 14); g.fill(); } else for (let k = 0; k < 7; k++) { g.fillStyle = 'hsl(' + hue + ',19%,' + (L + (k > 3 ? 3 : -1) + erand() * 2) + '%)'; g.beginPath(); g.ellipse(x + (erand() - 0.5) * w, y0 - h * (0.15 + 0.6 * erand()), w * (0.3 + 0.25 * erand()), h * (0.2 + 0.14 * erand()), 0, 0, TAU); g.fill(); } }          // einzelne Bäume am Waldrand
   });
   const m = new T.Mesh(new T.CylinderGeometry(R, R, HH, 128, 1, true), envMat({ map: tex, transparent: true, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false }, true));
   m.position.y = GY - 2 + HH / 2; m.renderOrder = -9; ENV.add(m); HORIZ = m;
@@ -185,7 +192,7 @@ let flyShift = 0, inAir = false;
 function moveGround(fly, alt, v, dt) {
   LANDUNG.visible = !fly || alt < 170; LANDUNG.position.set(fly ? alt * 3 : 0, fly ? -alt : 0, 0); SHADOW.position.y = fly ? -alt : 0; SHADOW.visible = !fly || alt < 25;
   FIELDS.visible = fly && alt > 1; if (FIELDS.visible) { FIELDS.position.y = -Math.min(alt, 95) - 0.4; flyShift = mod(flyShift + v * dt * 1.6 / 790 * Math.min(1, 95 / Math.max(alt, 1)), 1); fieldTex.offset.x = flyShift; }
-  const k = fly ? clamp(alt / 100, 0, 1) : 0, far = k > 0.3; HORIZ.visible = !far; HORIZ2.visible = far; HORIZ.position.y = GY + 21 - 30 * k; HORIZ2.position.y = 12; if (far !== inAir) { inAir = far; paintSky(true, S.skin); } scene.fog.near = lerp(80, 110, k); scene.fog.far = lerp(270, 390, k);
+  const k = fly ? clamp(alt / 100, 0, 1) : 0, far = k > 0.3; HORIZ.visible = !far; HORIZ2.visible = far; HORIZ.position.y = GY + 21 - 30 * k; HORIZ2.position.y = 12; if (far !== inAir) { inAir = far; paintSky(true, S.skin); } scene.fog.near = lerp(95, 110, k); scene.fog.far = lerp(560, 390, k);
 }
 
 /* ---------- Tageszeit: hell am Tag, Dämmerung bei dunkler Seite; durchsichtige Haut dunkelt die Umgebung ab ---------- */

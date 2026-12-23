@@ -20,7 +20,7 @@ const fs = require('fs'), path = require('path');
 const here = __dirname, outDir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(here, '..');
 const page = fs.readFileSync(path.join(here, 'page.html'), 'utf8');
 const files = fs.readdirSync(path.join(here, 'js')).filter(f => /^\d\d-[\w-]+\.js$/.test(f)).sort();
-const wolken = fs.readFileSync(path.join(here, '..', '..', 'gemeinsam', 'volumenwolken.js'), 'utf8').replace(/^if \(typeof module.*$/m, '');
+const wolken = fs.readFileSync(path.join(here, '..', '..', 'gemeinsam', 'volumenwolken.js'), 'utf8').replace(/^if \(typeof module.*$/m, '').replace("'#include <tonemapping_fragment>\\n#include <encodings_fragment>'", "'gl_FragColor.rgb /= max(al, 0.001);\\n#include <tonemapping_fragment>\\n#include <encodings_fragment>\\ngl_FragColor.rgb *= al;'");      // Farbe erst wandeln, dann mit der Deckkraft malnehmen: sonst leuchten die Wolkenränder
 let js = files.map(f => (f.startsWith('07') ? wolken : '') + fs.readFileSync(path.join(here, 'js', f), 'utf8')).join('');
 const mark = /^\/\*TEST\*\/\n/m;
 if (!mark.test(js)) throw new Error('Platzhalter /*TEST*/ fehlt in js/');

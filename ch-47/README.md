@@ -31,3 +31,7 @@ node ch-47/src/pruefen.js
 ## Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Angenähert und nicht aus einer Werksquelle bestätigt sind: Rotordrehzahl 225/min, Abstand der Rotorköpfe, Radstand und Spurweite, Masse der Kabine, Grenzen der Lasthaken und der Getriebe, Hydraulikdruck, Bauart der APU, Leitungsführung und das Innere der Triebwerke. Die Systeme folgen teils dem Handbuch der CH-47D; die CH-47F kann abweichen. Leistungsbedarf, Temperaturen, Zeiten beim Anlassen und die Autorotation sind vereinfacht gerechnet. Die Seriennummer ist erfunden. Es gilt das Flughandbuch des einzelnen Hubschraubers.
+
+## Überarbeitung 23.12.
+
+Form und Lack wurden mit Fotos verglichen: Nase, Fenster, Pylone, Gondeln und Rampe haben neue Umrisse. Die Sonne wirft echte Schatten; sie schalten sich aus, sobald die Haut durchsichtig ist. Die Scheiben sind von aussen getönt und von innen klar. `build.js` korrigiert ausserdem den Rand der Volumenwolken, der sonst türkis leuchtet.
