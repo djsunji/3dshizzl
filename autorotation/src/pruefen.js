@@ -1,0 +1,38 @@
+// Prüft den Rechenkern (js/05-rechnen.js) ohne Browser: Gleiten gegen das Flughandbuch, Rotorbereiche, alle Flüge auf stetigen Verlauf und das
+// richtige Ende, die Sperrkurven, dazu Lektionen, Knöpfe und Fragen.
+// Aufruf: node autorotation/src/pruefen.js
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const R = require('./js/05-rechnen.js'), { D2 } = R;
+let ok = 0, bad = 0;
+function check(n, c, i) { if (c) ok++; else { bad++; if (bad < 40) console.log('FEHLER', n, i === undefined ? '' : i); } }
+const nah = (n, v, z, t) => check(n + ' ' + z, Math.abs(v - z) <= t, v);
+
+// Gleiten der R44 II (Flughandbuch: 1,350 ft/min bei 55 kt, 4.7 : 1 bei 90 kt, je 90 %)
+const sl = R.atmo(0, 15), A = (m, v, nr, at, n) => R.auto(at || sl, m, v, nr, n || 1);
+nah('Sinkrate 55 kt', A(1134, 55, 90).fpm, 1350, 70); nah('Gleitzahl 90 kt', A(1134, 90, 90).gr, 4.7, 0.3); check('ganz langsam am schlechtesten', A(1134, 0, 90).fpm > 2500);
+{ let lo = [0, 1e9], be = [0, 0]; for (let v = 0; v <= 110; v += 2.5) { const a = A(1134, v, 90); if (a.fpm < lo[1]) lo = [v, a.fpm]; if (a.gr > be[1]) be = [v, a.gr]; } nah('geringstes Sinken bei kt', lo[0], 55, 5); nah('bestes Gleiten bei kt', be[0], 87, 8); check('bestes Gleiten schneller als geringstes Sinken', be[0] > lo[0] + 15); }
+for (const v of [0, 30, 55, 70, 90]) for (const m of [850, 1000, 1134]) { const n = v + ' kt ' + m; check('Leistung null ' + n, Math.abs(A(m, v, 100).P) < 0.5); check('mehr Blatthebel, weniger Drehzahl ' + n, A(m, v, 90).coll > A(m, v, 108).coll); { const u = R.atmo(8000, 15), w = v / Math.sqrt(u.sig), a = R.nrFree(sl, m, v, 1), b = R.nrFree(u, m, w, 1); check('dünne Luft, Blatthebel unten: mehr Drehzahl, mehr Sinken ' + n, b > a + 8 && A(m, w, b, u).fpm > A(m, v, a).fpm); } check('Kurve sinkt schneller ' + n, 1.4 * A(m, v, 100, sl, 1.4).fpm > A(m, v, 100).fpm); }
+check('schwer dreht schneller', R.nrFree(sl, 1134, 70, 1) > R.nrFree(sl, 850, 70, 1) + 8); check('Last dreht schneller', R.nrFree(sl, 1000, 70, 1.4) > R.nrFree(sl, 1000, 70, 1) + 5);
+
+// Bereiche der Rotorscheibe
+{ const a = A(1088, 0, 100), B = R.bet(sl, 1088, 0, a.w, 100, 1), z = R.zones(B, 1); nah('Ende Stallbereich', z[0], 0.23, 0.06); nah('Ende treibender Bereich', z[1], 0.76, 0.1); check('senkrecht überall gleich', Math.abs(R.zones(B, 0)[1] - R.zones(B, 3)[1]) < 0.02);
+  const b = A(1088, 70, 100), C = R.bet(sl, 1088, 70, b.w, 100, 1), v = R.zones(C, 90 * D2), r = R.zones(C, 270 * D2); check('rücklaufend weiter aussen', r[0] > v[0] + 0.1 && r[1] > v[1] + 0.2, [v, r]); check('Moment über den Umlauf nahe null', (() => { let s = 0, p = 0; for (let i = 0; i < 40; i++) for (let k = 0; k < 40; k++) { const x = 0.13 + (i + 0.5) / 40 * 0.87, q = R.sect(B, x, k / 40 * 6.283); s += q.Fx * x; p += Math.abs(q.Fx) * x; } return Math.abs(s) < 0.6 * p; })()); }
+
+// Flüge: Zahlen, Stetigkeit, Ende
+const lauf = (o, ende) => { const f = R.flight(o), n = JSON.stringify(o); let g = true, s = true; for (const k of ['x', 'z', 'h', 'vx', 'vy', 'nr', 'pit', 'rol', 'coll', 'V']) for (let i = 0; i < f.n; i++) if (!isFinite(f[k][i])) g = false; for (let i = 1; i < f.n; i++) if (Math.abs(f.h[i] - f.h[i - 1]) > 2.5 || Math.abs(f.nr[i] - f.nr[i - 1]) > 4 || (f.h[i] > 0.1 && Math.abs(f.pit[i] - f.pit[i - 1]) > 0.06)) s = false; check('Zahlen ' + n, g); check('stetig ' + n, s); if (ende) check('Ende ' + n + ' erwartet ' + ende, ende.split('|').includes(f.end), f.end); return f; };
+for (const [a, e] of [['ok', 'ok'], ['keep', 'stall'], ['noflare', 'crash'], ['high', 'hard|crash'], ['late', 'tail|fast'], ['early', 'stall|crash'], ['nopull', 'tail|crash|hard'], ['noseup', 'tail']]) for (const m of [1000, 1088, 1134]) lauf({ act: a, mass: m }, e);
+for (const o of [{ kt: 55 }, { kt: 55, nr: 90 }, { kt: 90, nr: 90 }, { wind: 15 }, { wind: 10, wdir: 180 }, { wind: 10, wdir: 90 }, { pa: 5000 }, { turn: 180, wind: 12, wdir: 180, h0: 900 }, { kt0: 60 }, { delay: 0.5 }, { delay: 1.5 }, { kt: 55, nr: 90, h0: 2500 }, { kt: 90, nr: 90, h0: 2500 }, { kt: 30, nr: 90, h0: 2500 }, { wind: 15, h0: 1500 }]) lauf(o, 'ok');
+lauf({ delay: 2.5 }, 'stall'); const K = { kind: 'hover', kt0: 0, h0: 5 }; lauf(K, 'ok'); lauf(Object.assign({ act: 'dump' }, K), 'crash|hard'); lauf(Object.assign({ act: 'nopull' }, K), 'hard|crash'); lauf({ kind: 'hover', kt0: 0, h0: 200, mass: 1134 }, 'crash|stall|hard'); lauf({ kind: 'hover', kt0: 0, h0: 700 }, 'ok');
+{ const f = R.flight({}); nah('höchste Drehzahl', f.nrMax, 104, 5); const iF = Math.round(f.tF / f.dt); check('Nase schwenkt nach links', Math.min(...f.psi.slice(iF, iF + 60)) < -0.01); check('rechtes Pedal', Math.min(...f.ped.slice(iF, iF + 90)) < f.ped[iF] - 0.2); check('Motor steht, Rotor dreht', f.ne[iF + 120] < 40 && f.nr[iF + 120] > 80); const w = o => R.flight(o).dist; check('Gegenwind kürzer', w({ wind: 15 }) < w({}) - 100 && w({ wind: 15, wdir: 180 }) > w({}) + 100); check('90 kt weiter als 55', w({ kt: 90, nr: 90, h0: 2500 }) > w({ kt: 55, nr: 90, h0: 2500 }) + 300); }
+
+// Sperrkurven: innen gelingt keine Landung, aussen schon (Rand ausgenommen)
+const HV = [[0, [[60, 0, 0], [150, 0, 0], [300, 0, 0], [100, 20, 0], [100, 30, 0], [10, 60, 0], [10, 100, 0], [3, 0, 1], [5, 0, 1], [600, 0, 1], [450, 10, 1], [200, 60, 1], [100, 60, 1], [50, 60, 1], [100, 100, 1], [200, 45, 1]]], [1, [[80, 0, 0], [150, 0, 0], [10, 60, 0], [5, 0, 1], [400, 0, 1], [150, 30, 1], [60, 60, 1], [80, 40, 1]]], [2, [[60, 0, 0], [400, 0, 0], [100, 20, 0], [15, 60, 0], [4, 0, 1], [200, 60, 1], [500, 30, 1], [120, 100, 1]]]];
+const innen = (P, v, h) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > h) !== (P[j][1] > h) && v < (P[j][0] - P[i][0]) * (h - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+for (const [i, L] of HV) { const c = R.HVC[i]; for (const [h, v, w] of L) { check(`Kurve ${c.n} ${h} ft ${v} kt`, (innen(c.A, v + 0.01, h) || innen(c.B, v, h)) === !w); check(`Rechnung ${c.n} ${h} ft ${v} kt`, R.hvOk(c.m, c.pa, c.oat, h, v) === !!w); } }
+
+// Lektionen und Fragen: Aufbau, erlaubte Knöpfe und Diagramme, vier verschiedene Antworten
+const src = f => fs.readFileSync(path.join(__dirname, 'js', f), 'utf8'), dia = src('50-diagramme.js'), les = src('60-lektionen.js'), ueb = src('65-uebung.js'), st = src('70-start.js');
+const L = vm.runInNewContext("const CV=(n)=>'<canvas data-ch=\"'+n+'\">',VAL=k=>'<b><span data-v=\"'+k+'\"></span></b>';" + les.slice(les.indexOf('const LESSONS'), les.indexOf('const lessonItems')) + ';LESSONS'), I = L.filter(l => !l.g), KN = ['view', 'act', 'delay', 'pw', 'kt', 'nrh', 'blatt', 'slice', 'cv', 'cw', 'atm', 'bank', 'tu', 'jump', 'hv', 'hw', 'hand', 'tab'];
+check('24 Lektionen', I.length === 24, I.length); for (const l of I) { check('Aufbau ' + l.t, l.t && l.s && l.b.startsWith('<p>') && l.x && l.set && l.acts.length > 1 && Array.isArray(l.labels)); check('Frage ' + l.t, l.q.a.length === 4 && new Set(l.q.a).size === 4 && l.q.why); for (const [c] of l.acts) check('Knopf ' + c, KN.includes(c.split(':')[0])); for (const [, k] of l.b.matchAll(/data-v="(\w+)"/g)) check('Wert ' + k, les.includes(`case '${k}'`)); for (const [, k] of l.b.matchAll(/data-ch="(\w+)"/g)) check('Diagramm ' + k, dia.includes(`\n  ${k}(c)`)); check('kein Gedankenstrich ' + l.t, !/[—–]/.test(l.b + l.x)); }
+for (const m of ueb.matchAll(/^ {2}\['[^\n]*?', \[(.*?)\], '/gm)) check('Regel vier Antworten', (m[1].match(/', '/g) || []).length === 3, m[1].slice(0, 60)); check('Reiter und Kameras', ['side', 'path', 'chase', 'rotor', 'top', 'pilot'].every(v => st.includes(`['${v}', `)));
+console.log(ok + ' Prüfungen bestanden' + (bad ? ', ' + bad + ' FEHLER' : '')); process.exit(bad ? 1 : 0);

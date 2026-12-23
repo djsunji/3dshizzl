@@ -1,6 +1,6 @@
 // Schneidet das Aussenmodell eines Hubschraubers aus seinen Quellen und verpackt es als Funktion für andere Seiten des Repos.
 //   const src = require('gemeinsam/heli-auszug.js')(repo, 'h145', 'makeH145');       // oder 'h125'
-// Auch 'r44' (mit Instrumentenkonsole: panel(werte) zeichnet sie neu).
+// Auch 'uh-60'. Und 'r44' (mit Instrumentenkonsole: panel(werte) zeichnet sie neu).
 //   window.makeH145(THREE, { low })  ->  { ROOT, byId, rotor(phi, zustand), lights(t, an) }
 // ROOT: Nase nach +x, y nach oben (0 = Unterkante der Kufen), z nach rechts, Rotormast bei x = 0, Masse in Metern.
 // Innere Bauteile (Triebwerke, Getriebe, Leitungen, Hydraulik, Kraftstoff) werden gebaut, weil sich die Teile aufeinander beziehen, und dann entfernt.
@@ -18,6 +18,9 @@ const ART = {
     dazu: '50-lauf.js', panel: true,
     rotor: "E.rot = z.nr; const f = clamp((z.nr - 25) / 65, 0, 1), b = f * f * (3 - 2 * f); blur.material.opacity = (z.blur === undefined ? 0.85 : z.blur) * b; P_TROT.blur.material.opacity = 0.16 * b; setRotor({ th: phi, tt: z.tt === undefined ? phi * 6 : z.tt, coll: z.coll, fwd: z.lon || 0, right: z.lat || 0, cone: z.cone === undefined ? 0.045 * z.lift : z.cone, ped: z.ped || 0, pit: z.pit === undefined ? 1.5 + 11 * z.coll : z.pit });",
     lights: 'E.master = E.lights = on; E.land = !!land; setLights(t);' },
+  'uh-60': { teile: /^(10|20|25|30)-/, weg: ['drive', 'engine', 'hyd', 'fuel', 'fire', 'elec'], behalten: ['exhausts', 'engine-intakes'], ohne: ['frames', 'control-rods', 'afcs-actuators', 'mixing-unit', 'stabilator-actuators'],
+    rotor: 'E.nr = z.nr; E.lift = z.lift; E.coll = z.coll; E.cycX = z.lon || 0; E.cycY = z.lat || 0; setRotor(phi, E, 1);',
+    lights: 'E.volts = on ? 28 : 0; E.sw = { nav: on, strobe: on, beacon: on, land: !!land }; setLights(t);' },
 };
 module.exports = function heliAuszug(repo, ordner, fn) {
   const dir = path.join(repo, ordner, 'src', 'js'), rd = f => fs.readFileSync(path.join(dir, f), 'utf8'), art = ART[ordner];
