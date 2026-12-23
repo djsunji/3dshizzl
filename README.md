@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-168 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+169 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (20)</summary>
@@ -282,7 +282,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (10)</summary>
+<summary><b>070 Operational Procedures</b> (11)</summary>
 
 **Hazards & emergencies**
 
@@ -291,6 +291,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Dangerous Goods in the Cargo Hold](gefahrgut/)
 - [Smoke, Evacuation & Ditching](notfall/)
 - [Fuel Jettison & Overweight Landing](treibstoffablass/)
+- [Tail Strike & Bounced Landing](tail-strike/)
 
 **Operations**
 
