@@ -21,7 +21,7 @@ node segelflug/src/build.js
 node segelflug/src/pruefen.js
 ```
 
-`build.js` fügt alles zu `segelflug/index.html` zusammen und nimmt Rahmen, Volumenwolken und die durchsichtigen Piloten (`glasmensch.js`) aus `gemeinsam/`, die Bühne aus `notlandung/src/js/20-szene.js` und die Helfer für Rumpf und Flügel aus `vorflug/src/js/30-flieger.js`. Nach Änderungen dort neu bauen. Das Gelände (`jura-daten.js`, `jura-*.webp`) kommt aus `segelflug/werkzeug/gelaende.py`. Für automatische Prüfungen gibt es `window.GLIDE`; `window.GLIDE_STOP = true` hält die Schleife an.
+`build.js` fügt alles zu `segelflug/index.html` zusammen und nimmt Rahmen, Volumenwolken und die durchsichtigen Piloten ohne Organe (`glasmensch.js`) aus `gemeinsam/`, die Bühne aus `notlandung/src/js/20-szene.js` und die Helfer für Rumpf und Flügel aus `vorflug/src/js/30-flieger.js`. Nach Änderungen dort neu bauen. Das Gelände (`jura-daten.js`, `jura-*.webp`) kommt aus `segelflug/werkzeug/gelaende.py`. Für automatische Prüfungen gibt es `window.GLIDE`; `window.GLIDE_STOP = true` hält die Schleife an.
 
 ## Zahlen und Quellen
 
