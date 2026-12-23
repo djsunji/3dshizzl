@@ -1,0 +1,45 @@
+// Prüft den Rechenkern (js/05-rechnen.js) ohne Browser: Abwind, Wolke, alle Flüge mit allen Reaktionen auf stetigen Verlauf und das
+// richtige Ende, dazu Lektionen, Knöpfe, Schilder und Fragen.
+// Aufruf: node whiteout/src/pruefen.js
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const R = require('./js/05-rechnen.js'), { FTM, KTM } = R;
+let ok = 0, bad = 0;
+function check(n, c, i) { if (c) ok++; else { bad++; if (bad < 40) console.log('FEHLER', n, i === undefined ? '' : i); } }
+const fl = (k, m, h, v) => R.flowOf({ k, vi: R.viH(k, m, 1.1), x: 0, z: 0, h, vx: v || 0, vz: 0, wx: 0, wz: 0, T: 1 });
+
+// Abwind und Bodenwind
+check('Abwind wächst mit der Wurzel der Belastung', Math.abs(R.viH('uh60', 8000, 1.1) / R.viH('uh60', 4000, 1.1) - Math.SQRT2) < 1e-9);
+for (const k of ['h125', 'uh60']) { const m = R.HELI[k].m; let l = 1e9; for (let h = 0; h < 40; h += 2) { const u = fl(k, m, h).U; check(k + ' Bodenwind sinkt mit der Höhe ' + h, u <= l + 1e-9, u); l = u; } check(k + ' Fahrt schwächt den Bodenwind', fl(k, m, 3, 15).U < 0.3 * fl(k, m, 3).U); check(k + ' schwerer, stärker', fl(k, R.HELI[k].m1, 3).U > fl(k, R.HELI[k].m0, 3).U); const F = fl(k, m, 3), o = [0, 0, 0]; R.velAt(F, 0.4 * F.R, 2, 0, o); check(k + ' unter der Scheibe abwärts', o[1] < -1, o[1]); R.velAt(F, 1.4 * F.R, 0.4, 0, o); check(k + ' am Boden auswärts', o[0] > 4, o[0]); check(k + ' am stärksten neben der Scheibe', R.uGround(F, 1.25 * F.R) > R.uGround(F, 0.3 * F.R) && R.uGround(F, 1.25 * F.R) > R.uGround(F, 3 * F.R)); }
+// Flüge: Zahlen, Stetigkeit, Ende
+const lauf = {}, F = o => { const k = JSON.stringify(o); return lauf[k] || (lauf[k] = R.flight(o)); };
+const FALL = [['nohov', 'ok', 'h125', 'powder', 'ok'], ['nohov', 'ok', 'uh60', 'dust', 'ok'], ['nohov', 'ok', 'uh60', 'gravel', 'ok'], ['high', 'ok', 'h125', 'powder', 'ok'], ['high', 'ok', 'h125', 'settled', 'ok'], ['run', 'ok', 'uh60', 'dust', 'ok'], ['run', 'ok', 'h125', 'powder', 'ok'], ['low', 'stay', 'h125', 'powder', 'rolled'], ['low', 'stay', 'uh60', 'dust', 'rolled'], ['low', 'stay', 'uh60', 'sand', 'rolled'], ['low', 'stay', 'h125', 'crust', 'ok'], ['low', 'go', 'h125', 'powder', 'away'], ['low', 'go', 'uh60', 'dust', 'away'], ['dep', 'max', 'h125', 'powder', 'up'], ['dep', 'max', 'uh60', 'dust', 'up'], ['dep', 'slow', 'uh60', 'dust', 'rolled'], ['flat', 'on', 'h125', 'settled', 'cfit'], ['flat', 'turn', 'h125', 'settled', 'away']];
+for (const [kind, react, k, surf, end] of FALL) {
+  const f = F({ kind, react, k, surf }), n = [kind, react, k, surf].join('/'); let z = true, dp = 0, da = 0; for (let i = 0; i < f.n; i++) { for (const c of R.CHAN) if (!isFinite(f[c][i])) z = false; if (i) { dp = Math.max(dp, Math.hypot(f.x[i] - f.x[i - 1], f.z[i] - f.z[i - 1], f.h[i] - f.h[i - 1])); da = Math.max(da, Math.abs(f.rol[i] - f.rol[i - 1])); } }
+  check(n + ' Zahlen', z); check(n + ' Weg stetig', dp < 40 * f.dt, dp); check(n + ' Lage stetig', da < 0.2, da); check(n + ' nicht im Boden', Math.min(...f.h) > -0.05, Math.min(...f.h)); check(n + ' Dauer', f.tEnd > 5 && f.tEnd < 90, f.tEnd); check(n + ' Ende', f.end === end, f.end); check(n + ' ein Bild je 0,2 s', Math.abs(f.frames.length - f.tEnd / f.fdt) < 3);
+}
+{ const f = F({ kind: 'nohov', react: 'ok', k: 'h125', surf: 'powder' }); check('ohne Schweben: Bezug bleibt', f.tLost === null); check('Wolke beginnt vor dem Aufsetzen', f.tCl < f.tTD); check('fernes Zeichen geht verloren', F({ kind: 'nohov', k: 'h125', surf: 'powder', far: 1 }).end === 'away'); }
+check('hoher Schwebeflug über Staub wird nicht klar', F({ kind: 'high', k: 'uh60', surf: 'dust', hh: 23 }).end === 'away'); check('über Kies wird er klar', F({ kind: 'high', k: 'uh60', surf: 'gravel', hh: 23 }).end === 'ok');
+{ const a = F({ kind: 'low', react: 'stay', k: 'h125', surf: 'powder' }); check('Drift überschreitet 0.9 kt', a.vzTD > 0.45, a.vzTD); check('Reihenfolge', a.tCl < a.tLost && a.tLost < a.tTD && a.tTD < a.tHit); }
+{ const w = kt => { const f = F({ kind: 'hold', k: 'h125', surf: 'powder', h0: 4, kt }); return Math.min(...f.vis.slice(-60)); }; check('Fahrt hält die Wolke hinten', w(20) > 1000 && w(0) < 40, [w(20), w(0)].join()); const v = s => { const f = F({ kind: 'hold', k: 'h125', surf: s, h0: 4 }); return f.vis[f.n - 20]; }; check('Pulver schlimmer als Harsch', v('powder') < 60 && v('crust') > 1000); const u = wd => { const f = F({ kind: 'hold', k: 'h125', surf: 'powder', h0: 4, wk: 10, wd }); return f.vis[f.n - 20]; }; check('Gegenwind besser als Rückenwind', u(0) > 2 * u(180), [u(0), u(180)].join()); }
+
+// Lektionen und Fragen
+const les = fs.readFileSync(path.join(__dirname, 'js/60-lektionen.js'), 'utf8'), ueb = fs.readFileSync(path.join(__dirname, 'js/65-uebung.js'), 'utf8'), zei = fs.readFileSync(path.join(__dirname, 'js/40-zeichen.js'), 'utf8'), dia = fs.readFileSync(path.join(__dirname, 'js/50-diagramme.js'), 'utf8');
+const LESSONS = vm.runInNewContext('(() => {' + les.slice(0, les.indexOf('const lessonItems')) + '; return LESSONS; })()'), items = LESSONS.filter(l => !l.g);
+const SCHILD = [...zei.matchAll(/label\('([^']+)'/g)].map(m => m[1]), WERT = [...les.matchAll(/case '(\w+)'/g)].map(m => m[1]), VIEW = ['over', 'side', 'chase', 'top', 'ground', 'pilot'];
+check('27 Lektionen', items.length === 27, items.length);
+const zeit = (f, a) => typeof a === 'number' ? a : a[0][0] === '@' ? (i => i < 0 ? null : f.T[i] + a[1])(f.PH.indexOf(a[0].slice(1))) : f['t' + a[0]] === null || f['t' + a[0]] === undefined ? null : f['t' + a[0]] + a[1];
+const flug = s => { const o = {}; for (const k of ['k', 'kind', 'react', 'surf', 'mass', 'wk', 'wd', 'far']) if (s[k] !== undefined) o[k] = s[k]; if (!o.react) o.react = R.KIND[s.kind].react[0]; if (s.kind === 'hold') { o.h0 = s.h0 || 3; o.kt = s.kt || 0; } if (s.kind === 'high') o.hh = s.hh || 15; return F(o); };
+const satz = (n, s) => { check(n + ' Art', !!R.KIND[s.kind] && !!R.HELI[s.k] && !!R.SURF[s.surf]); if (s.react) check(n + ' Reaktion', R.KIND[s.kind].react.includes(s.react), s.react); if (s.view) check(n + ' Ansicht', VIEW.includes(s.view), s.view); if (s.from !== undefined) { const t = zeit(flug(s), s.from); check(n + ' Startpunkt', t !== null && t < flug(s).tEnd - 1, s.from); } };
+items.forEach((l, i) => {
+  const n = 'Lektion ' + (i + 1), txt = (l.w || '') + l.b; check(n + ' Text', l.t && l.s && l.b && l.x); check(n + ' Frage', l.q.a.length === 4 && l.q.c === 0 && l.q.why && new Set(l.q.a).size === 4); satz(n, l.set); check(n + ' Einleitung endet nicht mit Doppelpunkt', !l.w || !/:\s*<\/p>$/.test(l.w));
+  for (const s of l.labels) check(n + ' Schild ' + s, SCHILD.includes(s), s);
+  for (const [c] of l.acts) { const k = c.slice(0, c.indexOf(':')), v = c.slice(c.indexOf(':') + 1), L = v.split(','); check(n + ' Knopf ' + c, /^(view|react|kind|surf|km|kt|h0|hh|wind|light|air|cut|aid|lamp|far|show|dep|sum)$/.test(k)); if (k === 'react') check(n + ' ' + c, R.KIND[l.set.kind].react.includes(v)); if (k === 'view') check(n + ' ' + c, VIEW.includes(v)); if (k === 'surf') check(n + ' ' + c, !!R.SURF[v]); if (k === 'dep') check(n + ' ' + c, R.KIND.dep.react.includes(L[0]) && !!R.HELI[L[1]] && !!R.SURF[L[2]]); if (k === 'km') check(n + ' ' + c, +L[1] >= R.HELI[L[0]].m0 && +L[1] <= R.HELI[L[0]].m1); }
+  for (const m of txt.matchAll(/data-v="(\w+)"/g)) check(n + ' Wert ' + m[1], WERT.includes(m[1])); for (const m of txt.matchAll(/data-ch="(\w+)"/g)) check(n + ' Diagramm', dia.includes('\n  ' + m[1] + '(c)'), m[1]); for (const t of ['b', 'li', 'ul', 'p', 'table', 'tr', 'td']) check(n + ' HTML ' + t, txt.split('<' + t + '>').length + txt.split('<' + t + ' ').length - 1 === txt.split('</' + t + '>').length, t);
+});
+const RULES = vm.runInNewContext(ueb.slice(ueb.indexOf('const RULES'), ueb.indexOf('const setQ')) + ';RULES', {}), DQ = vm.runInNewContext(ueb.slice(ueb.indexOf('const DQ'), ueb.indexOf('function decide')) + ';DQ', {});
+RULES.forEach(([q, a, why, set]) => { check('Regel ' + q, a.length === 4 && new Set(a).size === 4 && why.length > 20); satz('Regel ' + q, set); });
+DQ.forEach(d => { const n = 'Entscheiden ' + d.q.slice(0, 40); check(n, d.a.length === 4 && new Set(d.a).size === 4 && d.why.length > 20); satz(n, d.set); const f = flug(d.set), t = zeit(f, d.at); check(n + ' Halt', t !== null && t > zeit(f, d.set.from) + 1 && t < f.tEnd, t); });
+const ctx = vm.createContext({ Math, Object, String }); vm.runInContext('const PI = Math.PI, DEG = PI / 180, fmt = x => String(Math.round(x)), pick = a => a[(Math.random() * a.length) | 0];' + ueb.slice(ueb.indexOf('const HOLDQ'), ueb.indexOf('const DQ')) + ';this.CALC = CALC;', ctx);
+ctx.CALC.forEach((f, i) => { for (let k = 0; k < 200; k++) { const q = f(); check('Rechnen ' + i, new Set(q.a).size === 4, q.a.join(' | ')); } satz('Rechnen ' + i, f().set); });
+const html = path.join(__dirname, '..', 'index.html'); if (fs.existsSync(html)) check('index.html ist gebaut', fs.readFileSync(html, 'utf8').includes('White-out &amp; Brown-out · ATPLReady'));
+console.log(bad ? bad + ' Fehler, ' : 'Alles in Ordnung: ', ok + ' Prüfungen bestanden'); process.exit(bad ? 1 : 0);
