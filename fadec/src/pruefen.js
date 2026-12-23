@@ -1,0 +1,38 @@
+// Prüft den Rechenkern und die Lektionen ohne Browser. Aufruf: node fadec/src/pruefen.js
+const fs = require('fs'), path = require('path'), R = require('./js/05-rechnen.js');
+let ok = 0, bad = 0; const check = (n, c, v) => { if (c) ok++; else { bad++; console.log('FEHLER', n, v === undefined ? '' : v); } }, near = (a, b, d) => Math.abs(a - b) <= d;
+const L = R.L, run = (n1, c, t, each) => { const e = R.engine(n1); for (let i = 0; i < t * 50; i++) { R.step(e, typeof c === 'function' ? c(i / 50) : c, 0.02); if (each) each(e, i / 50); } return e; }, fd = (ref, o) => Object.assign({ by: 'fadec', ref }, o);
+// Grenzen liegen in der richtigen Reihenfolge
+for (let n = 66; n <= 108; n += 2) { check('Reihenfolge der Grenzen bei N2 ' + n, R.leanQ < R.decQ && R.decQ < 1 && 1 < R.accQ(n) && R.accQ(n) < R.surgeQ(n)); check('Treibstoff steigt mit N2 ' + n, R.wss(n + 2) > R.wss(n)); }
+// FADEC: beschleunigen und verzögern ohne Pumpen und ohne Flammabriss, ohne Abweichung am Ziel
+{
+  const time = (from, by) => { let t = null, top = 0; const e = run(from, by === 'gov' ? { by: 'gov', set: 1 } : fd(88), 16, (x, s) => { top = Math.max(top, x.n1); if (t === null && R.thr1(x.n1) >= 0.95) t = s; }); return { t, e, top }; };
+  const a = time(L.i1), b = time(L.ap), g = time(L.i1, 'gov'); check('ab Leerlauf 7 bis 8 s', a.t > 7 && a.t < 8, a.t); check('ab Leerlauf im Anflug unter 5 s', b.t < 5 && b.t > 3, b.t); check('Regler ähnlich schnell', near(g.t, a.t, 1.5), g.t); check('kein Pumpen beim Beschleunigen', !a.e.count && !b.e.count && !g.e.count); check('kaum Überschwingen', a.top < 89.5, a.top); check('am Ziel', near(a.e.n1, 88, 0.1), a.e.n1);
+  const d = run(88, fd(L.i1), 15); check('Verzögern ohne Flammabriss', d.lit && near(d.n1, L.i1, 0.3), d.n1);
+  check('zu viel Treibstoff: Pumpen und heiss', (e => e.count > 1 && e.egt > L.egt)(run(L.i1, { by: 'hand', q: 1.95 }, 3))); check('zu wenig Treibstoff: Flamme aus', !run(82, { by: 'hand', q: 0.25 }, 3).lit);
+}
+// Drehzahlabfall: der einfache Regler bleibt zu tief, der Rechner nicht
+{ const g = run(88, { by: 'gov', set: 1, load: 0.15 }, 20), f = run(88, fd(88, { load: 0.15 }), 25); check('Regler: tiefer unter Last', g.n1 < 87 && g.n1 > 83, g.n1); check('FADEC: gleiche Drehzahl unter Last', near(f.n1, 88, 0.3), f.n1); const h = run(88, { by: 'gov', set: 1, hot: 0.1 }, 10); check('heisser Tag: gleiche N2, höhere EGT', near(h.n2, 106, 0.3) && h.egt > 1000, h.egt); }
+// Zumesseinheit
+{ const s = run(74, fd(L.i1, { stuck: R.wss(R.n2At(74)) }), 20); check('klemmendes Ventil hält 74 %', near(s.n1, 74, 0.5), s.n1); check('Absperrventil: aus', (e => !e.lit && e.wf === 0)(run(L.i1, fd(L.i1, { sov: false }), 2))); const o = run(82, fd(82, { fail: 'open' }), 20), x = run(82, fd(82, { fail: 'open', prot: false }), 20); check('Überdrehschutz hält rund 111 %', near(o.n2, L.ovs, 0.6), o.n2); check('ohne Schutz über der Grenze', x.n2 > L.red2, x.n2); check('Schub bleibt trotz klemmendem Umlaufventil', near(run(82, fd(82, { dpBad: true }), 20).n1, 82, 0.5)); check('Zahnradpumpe liefert mehr als nötig', o.byp > 0 && run(88, fd(88), 1).byp > 2000); }
+// Luftweg
+{ const v = run(L.i1, fd(88, { vsv: 0 }), 12), b = run(L.i1, fd(88, { bleed: 0 }), 12); check('Leitschaufeln offen: Pumpen, keine Beschleunigung', v.count > 1 && v.n1 < 40, v.n1); check('Abblaseventil zu: Pumpen, keine Beschleunigung', b.count > 1 && b.n1 < 40, b.n1); check('Schaufeln zu bei Leerlauf, offen bei Startschub', R.vsvNeed(68) > 40 && R.vsvNeed(106) < 1); check('Abblaseventil offen bei Leerlauf, zu bei Startschub', R.bleedNeed(68) === 1 && R.bleedNeed(106) === 0); }
+// Zwei Kanäle: jede Störung
+for (const [f, first, act, mode, src, spare] of [['', 'a', 'a', 'prim', 'alt', 1], ['', 'b', 'b', 'prim', 'alt', 1], ['a', 'a', 'b', 'prim', 'alt', 0], ['b', 'b', 'a', 'prim', 'alt', 0], ['sa', 'a', 'a', 'prim', 'alt', 1], ['sa+link', 'a', 'b', 'prim', 'alt', 0], ['sa+sb', 'a', 'a', 'model', 'alt', 0], ['a+b', 'a', null, 'safe', 'alt', 0], ['alt', 'a', 'a', 'prim', 'ac', 1], ['ac', 'a', 'a', 'prim', 'alt', 1], ['alt+ac', 'a', null, 'safe', 'none', 0], ['air', 'a', 'a', 'alt', 'alt', 1], ['cal', 'a', 'a', 'frozen', 'alt', 1]]) { const o = {}; f.split('+').forEach(k => { if (k) o[k] = true; }); const r = R.eec(o, 90, first); check('Störung ' + (f || 'keine') + '/' + first, r.act === act && r.mode === mode && r.src === src && r.spare === !!spare, r); }
+check('steht: Strom aus dem Flugzeug', R.eec({}, 0, 'a').src === 'ac' && R.eec({}, 9, 'a').src === 'ac' && R.eec({}, 11, 'a').src === 'alt');
+{ const o = run(82, fd(82, { fail: 'min' }), 14); check('Ausfall beider Kanäle: läuft auf Minimum herunter', o.n1 < 22 && o.n1 > 5, o.n1); }
+{ const e = R.rest(); let t = 0; while (!R.crank(e, 0.05) && t < 20) t += 0.05; check('Anlassen endet im Leerlauf', t < 12 && near(e.n2, L.i2, 0.1), t); }
+// Hebel, Schubstufen, Autothrust, flacher Verlauf
+{ let q = 0; for (let a = 0; a <= 45; a += 1) { const n = R.n1Lever(a, 15); check('mehr Hebel, mehr N1 ' + a, n >= q); q = n; } check('Rasten', near(R.n1Lever(25, 15), R.RT.cl, 0.01) && near(R.n1Lever(45, 15), R.RT.toga, 0.01)); const A = (o) => R.athr(Object.assign({ tla: 25, oat: 15, idle: L.i1, on: true, want: 55, floor: false }, o)); check('Autothrust folgt dem Wunsch', A({}).n1 === 55); check('Hebel ist die Obergrenze', A({ want: 90 }).who === 'limit' && near(A({ want: 90 }).n1, 82, 0.01)); check('Alpha Floor: TOGA', A({ floor: true, tla: 0 }).n1 === R.rate('toga', 15)); check('Umkehrung Hebelwinkel', near(R.n1Lever(R.tlaOf(55, 15), 15), 55, 0.1)); check('flach bis 30 °C', R.flat(0) === 100 && R.flat(30) === 100 && R.flat(40) < 100); check('N1 steigt bis 30 °C und fällt danach', R.rate('toga', 30) > R.rate('toga', 0) && R.rate('toga', 45) < R.rate('toga', 30)); check('EGT unter der Grenze', R.egtTo(30) < L.egt && R.egtTo(0) < R.egtTo(30) && R.egtTo(45) === R.egtTo(30)); }
+
+// Lektionen
+const read = f => fs.readFileSync(path.join(__dirname, 'js', f), 'utf8'), src = read('60-lektionen.js'), st = read('70-start.js'), page = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8'), LE = new Function(src.slice(0, src.indexOf('let LES')) + 'return LESSONS;')().filter(x => x.t);
+const VIEWS = new Function(st.slice(st.indexOf('const VIEWS'), st.indexOf('function buildViews')) + 'return VIEWS;')(), names = {}, keys = new Set([...st.slice(st.indexOf('function act('), st.indexOf('function isActive')).matchAll(/k === '(\w+)'/g)].map(x => x[1])); for (const x of st.matchAll(/L0\('(\w+)', \[[^\]]*\], '([^']+)'/g)) (names[x[1]] = names[x[1]] || []).push(x[2].toLowerCase());
+const TABS = ['lessons', 'eng', 'fuel', 'fdc', 'thr']; check('26 Lektionen', LE.length === 26, LE.length);
+for (const x of LE) {
+  check(x.t + ': vollständig', x.b && x.x && x.acts.length && x.q.a.length === 4 && x.q.c >= 0 && x.q.c < 4 && x.q.why); check(x.t + ': Watch beginnt mit einem Absatz', x.b.startsWith('<p>')); check(x.t + ': Antworten verschieden', new Set(x.q.a).size === 4); const md = x.set.mode; check(x.t + ': Ansicht', VIEWS[md].some(v => v[0] === x.set.view), x.set.view);
+  for (const q of x.labels) check(x.t + ': Schild ' + q, names[md].some(y => y.startsWith(q.toLowerCase())));
+  for (const [c] of x.acts) { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); check(x.t + ': Knopf ' + c, keys.has(k)); if (k === 'view') check(x.t + ': Ansicht ' + v, VIEWS[md].some(y => y[0] === v)); if (k === 'tab') check(x.t + ': Reiter ' + v, TABS.includes(v)); }
+}
+for (const x of page.matchAll(/data-act="(\w+):/g)) check('Menüknopf ' + x[1], keys.has(x[1]));
+console.log(ok + ' in Ordnung, ' + bad + ' Fehler'); process.exit(bad ? 1 : 0);
