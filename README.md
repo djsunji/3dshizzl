@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-180 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+182 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (20)</summary>
@@ -73,7 +73,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (24)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (25)</summary>
 
 **Engines & propellers**
 
@@ -92,6 +92,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Airliner Systems: Hydraulics, Gear, Electrics & Fuel](systeme-e195/)
 - [Hydraulic Components](hydraulik/)
+- [Helicopter Transmission](getriebe-helikopter/)
 - [Fire Detection & Extinguishing](brandschutz/)
 - [Landing Gear, Wheels & Brakes](fahrwerk/)
 - [Electrical Basics](elektrik/)
@@ -268,7 +269,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>062 Radio Navigation</b> (11)</summary>
+<summary><b>062 Radio Navigation</b> (12)</summary>
 
 **Radio aids & radar**
 
@@ -284,6 +285,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Satellite & inertial navigation**
 
 - [Satellite Navigation: GNSS, DOP & RAIM](gnss/)
+- [GNSS Jamming & Spoofing](gnss-stoerung/)
 - [PBN: RNAV, RNP, RF Legs & LPV](pbn/)
 - [Inertial Navigation: Laser Gyros & Drift](traegheitsnavigation/)
 
