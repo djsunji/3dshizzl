@@ -4102,6 +4102,7 @@ function setSurfaces(E) {
   HINGE.sbk.forEach(q => { q.p.rotation.z = q.s * E.sbk * 52 * D2R; q.p.updateMatrix(); q.g.updateMatrix(); _s1.copy(q.b).applyMatrix4(q.p.matrix).applyMatrix4(q.g.matrix).sub(q.a); const L = _s1.length(); q.c.visible = E.sbk > 0.03; q.c.scale.y = Math.max(0.02, L); q.c.position.copy(q.a).addScaledVector(_s1, 0.5); q.c.quaternion.setFromUnitVectors(_Y, _s1.normalize()); });
 }
 
+
 /* U-2A, Teil 15: Cockpit. Wanne, Instrumentenbrett mit Rundinstrumenten und dem grossen Sichtschirm des Periskops in der Mitte, Steuerhorn, Schubhebel, Pedale, Sitz,
    Pilot im Teildruckanzug mit Helm und Schläuchen entlang der Glieder. Anordnung nach Fotos, vereinfacht. */
 const P_TUB = part('cockpit-tub', 'cockpit'), P_PAN = part('instrument-panel', 'cockpit'), P_STICK = part('yoke', 'cockpit'), P_THR = part('throttle', 'cockpit'), P_PED = part('rudder-pedals', 'cockpit'), P_SEAT = part('seat', 'cockpit'), P_PIL = part('pilot', 'cockpit'), P_OXY = part('oxygen', 'cockpit');

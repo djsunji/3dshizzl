@@ -7,6 +7,8 @@ const fs = require('fs'), path = require('path');
 module.exports = function u2aAuszug(repo) {
   const dir = path.join(repo, 'u-2a', 'src', 'js'), rd = f => fs.readFileSync(path.join(dir, f), 'utf8');
   const need = (c, w) => { if (!c) throw new Error('U-2A-Auszug: ' + w + ' nicht gefunden'); return c; };
+  // Durchsichtiger Pilot (gemeinsam/glasmensch.js): nur mitnehmen, wenn das Cockpit ihn braucht
+  const glas = rd('15-cockpit.js').includes('makeGlasmensch(') ? fs.readFileSync(path.join(repo, 'gemeinsam', 'glasmensch.js'), 'utf8') : '';
   const g = rd('05-grundlagen.js'), m = 'const root = new T.Group(); scene.add(root);', i = g.indexOf(m), k0 = g.indexOf('/* Koordinaten: x nach vorn'), k1 = g.indexOf('/* Umgebung für Metallreflexe'); need(i > 0 && k0 > 0 && k1 > k0, 'Marken in 05-grundlagen');
   const rnd = need(rd('07-flugplatz.js').match(/^let envSeed = .*\nconst erand = .*$/m), 'erand');
   return `/* U-2A: Aussenmodell aus u-2a/src/js (beim Bauen ausgeschnitten, siehe u-2a/src/u2a-auszug.js) */
@@ -22,7 +24,9 @@ ${g.slice(k0, k1)}
 ${rnd[0]}
 const root = new T.Group();
 ${g.slice(i + m.length)}
-${['10-zelle.js', '12-fluegel.js', '15-cockpit.js', '17-fahrwerk.js'].map(rd).join('\n')}
+${['10-zelle.js', '12-fluegel.js'].map(rd).join('\n')}
+${glas}
+${['15-cockpit.js', '17-fahrwerk.js'].map(rd).join('\n')}
 setCockpit(E); setGear(E, 0);
 const WEG = ['structure', 'intake-ducts', 'tail-joint', 'pogos'];
 parts.forEach(p => { if (WEG.includes(p.id)) { p.g.parent && p.g.parent.remove(p.g); p.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } });
