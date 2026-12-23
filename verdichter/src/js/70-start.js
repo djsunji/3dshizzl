@@ -213,8 +213,10 @@ function tick(now) { requestAnimationFrame(tick); const dt = clamp((now - last) 
 
 /* ---------- Start ---------- */
 reset(); buildLessons(); buildInfo(); applyTheme(); setMode('row', 'all');
+// Der Rahmen lässt am Handy nach einer Frage das kleine Bild stehen, wenn man den Reiter wechselt: hier zurücknehmen
+let quizWas = false; const quizAway = n => { const c = document.body.classList; if (n !== 'lessons') { if (c.contains('rl-quiz')) { quizWas = true; c.remove('rl-quiz'); resize(); } } else if (quizWas) { quizWas = false; if (c.contains('rl-open')) { c.add('rl-quiz'); resize(); } } };
 const TABS = { stg: ['row', 'bld'], stl: ['cell'], eng: ['eng'], typ: ['rad'] };
-Rahmen.init({ onTab: n => { if (TABS[n] && !TABS[n].includes(S.mode)) act('mode:' + TABS[n][0]); syncUi(); }, onLayout: resize });
+Rahmen.init({ onTab: n => { quizAway(n); if (TABS[n] && !TABS[n].includes(S.mode)) act('mode:' + TABS[n][0]); syncUi(); }, onLayout: resize });
 resize(); go(S.view, true); syncUi();
 $('#load').classList.add('done'); setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
