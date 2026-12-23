@@ -176,12 +176,13 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>033 Flight Planning</b> (8)</summary>
+<summary><b>033 Flight Planning</b> (9)</summary>
 
 **Plan & fuel**
 
 - [Flight Plan, NOTAM & Slots](flugplan/)
 - [Fuel Planning](treibstoffplanung/)
+- [Alternates & Planning Minima](alternates/)
 - [EDTO, Critical Point & Point of No Return](edto/)
 
 **Route & profile**
@@ -394,10 +395,11 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (5)</summary>
+<summary><b>082 Principles of Flight (H)</b> (6)</summary>
 
 **Rotor aerodynamics**
 
+- [Dissymmetry & Translational Lift](translational-lift/)
 - [Vortex Ring & Rotor Limits](rotorgrenzen/)
 - [Rotor Heads](rotorkoepfe/)
 
