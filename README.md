@@ -382,7 +382,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (20)</summary>
+<summary><b>081 Principles of Flight</b> (21)</summary>
 
 **Lift, drag & high speed**
 
@@ -404,6 +404,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Turning Flight: Bank, Radius, Slip & Skid](kurvenflug/)
 - [Flight Envelope: V-n Diagram, Gusts & Spin](flugbereich/)
 - [Upset Recovery: Nose High, Nose Low & Stall](upset-recovery/)
+- [Pilot-Induced Oscillation: When the Pilot Swings the Aircraft](pio/)
 - [Spin & Recovery](spin-recovery/)
 - [Tailplane Stall](tailplane-stall/)
 - [VMCA & Asymmetric Thrust: Engine Failure at the Edge of Control](vmca/)
