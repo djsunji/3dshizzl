@@ -1,0 +1,36 @@
+// Hubschrauber: H125 (Schnee) und UH-60L (Wüste) aus den Vollmodellen des Repos (gemeinsam/heli-auszug.js), Rotorscheibe, Bildschirme, Landescheinwerfer.
+const HELIS = {}, HG = group(scene);
+const DISCT = (() => { const c = canvasTex(256, 256), r = c.g.createRadialGradient(128, 128, 8, 128, 128, 128); r.addColorStop(0, 'rgba(50,54,58,0)'); r.addColorStop(0.15, 'rgba(50,54,58,.5)'); r.addColorStop(0.93, 'rgba(50,54,58,.3)'); r.addColorStop(0.985, 'rgba(50,54,58,.42)'); r.addColorStop(1, 'rgba(50,54,58,0)'); c.g.fillStyle = r; c.g.fillRect(0, 0, 256, 256); c.t.needsUpdate = true; return c.t; })();
+// In der Pilotensicht ist die Zelle von innen dunkel ausgekleidet (wie in helikopter-leistung/src/js/30-heli.js)
+function innen(H, an) { if (H.inn === an) return; H.inn = an; const M = H.M.MAT; if (!H.haut) { H.haut = []; H.M.ROOT.traverse(o => { const m = o.material; if (m && m.map && m.color && m.roughness > 0.5 && !H.haut.includes(m) && !m.transparent) H.haut.push(m); }); } H.haut.forEach(m => { if (!m.userData.hell) { m.userData.hell = m.color.clone(); m.userData.env = m.envMapIntensity; } m.envMapIntensity = an ? 0.1 : m.userData.env; m.color.copy(m.userData.hell).multiplyScalar(an ? 0.3 : 1); }); ['white', 'red', 'cred', 'liner'].forEach(k => { const m = M[k]; if (!m || !m.color) return; if (!m.userData.aus) m.userData.aus = [m.color.clone(), m.roughness, m.envMapIntensity, m.clearcoat]; const a = m.userData.aus; an ? m.color.set('#2c3036').convertSRGBToLinear() : m.color.copy(a[0]); m.roughness = an ? 1 : a[1]; m.envMapIntensity = an ? 0.12 : a[2]; if (a[3] !== undefined) m.clearcoat = an ? 0 : a[3]; }); }
+function makeHeli(k) {
+  if (HELIS[k]) return HELIS[k]; const D = HELI[k], M = (k === 'h125' ? window.makeH125 : window.makeUH60)(T, { low: COARSE }), g = group(HG), kipp = group(g); kipp.rotation.order = 'YZX'; kipp.add(M.ROOT); const h = HELIS[k] = { M, g, kipp, scr: [] };
+  { const q = new T.RingGeometry(0.3, D.R, 72, 1), P = q.attributes.position, u = q.attributes.uv; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i); u.setXY(i, 0.5 + x / (2 * D.R), 0.5 + y / (2 * D.R)); P.setXYZ(i, x, 0.045 * Math.hypot(x, y), y); } if (k !== 'h125') { h.disc = mesh(q, new T.MeshBasicMaterial({ map: DISCT, transparent: true, opacity: 0.5, depthWrite: false, side: T.DoubleSide }), M.root, [0, D.hub - 0.12, 0]); h.disc.raycast = () => {}; h.disc.renderOrder = 4; } }
+  if (k === 'h125') { const pg = group(M.byId.panel.pg || M.byId.panel.g, [2.5, 1.16, 0.06]); pg.rotation.z = -0.13; [-0.29, 0, 0.29].forEach((z, i) => { mesh(new T.BoxGeometry(0.014, 0.21, 0.268), M.MAT.black, pg, [-0.006, 0.27, z]).raycast = () => {}; const c = canvasTex(512, 384), m = mesh(new T.PlaneGeometry(0.24, 0.18), new T.MeshBasicMaterial({ map: c.t, toneMapped: false }), pg, [-0.0145, 0.27, z], [0, -PI / 2, 0]); m.raycast = () => {}; h.scr.push({ k: c, e: i }); }); }
+  M.ROOT.traverse(o => { if (o.isMesh) { const m = [].concat(o.material)[0]; if (!m.transparent) o.layers.enable(m.alphaTest > 0 ? 3 : 2); } }); return h;
+}
+const HP0 = V(0, 0, 0); let rotA = 0, scrT = 0;
+const lebt = () => !(FL && !S.hand && FL.end === 'rolled' && FL.tHit && S.t >= FL.tHit - 0.02) && !(S.hand && handEnd && handEnd.roll);
+// Lage: beim Umkippen dreht der Rumpf um die rechte Kufe (das rechte Rad)
+function placeHeli(dt) {
+  const h = S.h, H = makeHeli(S.k), D = HK(), cg = 1.5, roll = h.ph === 'roll' || h.ph === 'rolled'; for (const k in HELIS) HELIS[k].g.visible = k === S.k; const pz = roll ? D.spur : 0, py = roll ? 0 : cg;
+  H.kipp.position.set(h.x, h.h + py, h.z + pz); H.kipp.rotation.set(h.rol, -h.psi, h.pit, 'YZX'); H.M.ROOT.position.set(0, -py, -pz); HP0.set(h.x, h.h + cg, h.z);
+  const run = lebt(), nr = run ? 100 : 0; if (run) rotA += dt * (S.k === 'h125' ? 41 : 27); const lift = clamp(h.th, 0, 1.4), a = -h.pit * 0.2;
+  H.M.rotor(S.k === 'h125' ? -rotA : rotA, { nr: run ? 100 : 30, lift, coll: clamp(0.18 + 0.38 * lift, 0, 1), lon: clamp(a, -0.6, 0.6), lat: 0, stab: 39 * (1 - sstep(8, 26, Math.abs(h.vx || 0))) }); if (H.disc) { H.disc.visible = run && S.view !== 'pilot' || run; H.disc.material.opacity = S.view === 'pilot' ? 0.25 : 0.5; }
+  H.M.lights(performance.now() / 1000, true, S.lamp || S.night); innen(H, S.view === 'pilot'); H.g.updateMatrixWorld(true);
+  const L = BODU.uLamp.value; bodyPt(S.k === 'h125' ? [2.2, 0.55, 0] : [2.6, 0.5, 0], _hv); L.set(_hv.x, _hv.y, _hv.z, S.night && S.lamp ? 1 : 0); BODU.uLampD.value.set(0.72, -0.62, 0.3).normalize();
+  if (H.scr.length && S.view === 'pilot' && performance.now() - scrT > 90) { scrT = performance.now(); H.scr.forEach(drawScr); }
+}
+function drawScr(s) {
+  const x = s.k.g, h = S.h, W = 512, H = 384, F = (n, w) => { x.font = `${w || 700} ${n}px Inter, Arial`; }; x.fillStyle = '#05070a'; x.fillRect(0, 0, W, H); x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (s.e === 1) { drawHover(x, 256, 192, 150, true); }
+  else { const y = 192 + h.pit / DEG * 6; x.save(); x.beginPath(); x.rect(96, 20, 320, 344); x.clip(); x.translate(256, y); x.rotate(-h.rol); x.fillStyle = '#2a78d0'; x.fillRect(-400, -700, 800, 700); x.fillStyle = '#7a4a22'; x.fillRect(-400, 0, 800, 700); x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.moveTo(-400, 0); x.lineTo(400, 0); for (const p of [-10, 10]) { x.moveTo(-40, -p * 6); x.lineTo(40, -p * 6); } x.stroke(); x.restore(); x.strokeStyle = '#ffd21f'; x.lineWidth = 7; x.beginPath(); x.moveTo(176, 192); x.lineTo(226, 192); x.moveTo(286, 192); x.lineTo(336, 192); x.stroke(); x.fillStyle = '#f2f5f8'; F(34); x.fillText(Math.round((h.spd || 0) / KTM), 48, 192); x.fillText(Math.round((h.h - gH(SITEOF(S.surf), h.x, h.z)) / FTM), 464, 192); F(18, 600); x.fillStyle = '#9fb0c2'; x.fillText('GS kt', 48, 160); x.fillText('RA ft', 464, 160); } s.k.t.needsUpdate = true;
+}
+// Schwebeanzeige: Strich = Fahrt über Grund (Ring = 5 kt), nach oben vorwärts, rechts = Drift nach rechts
+function drawHover(x, cx, cy, r, dark) {
+  const h = S.h, c = Math.cos(h.psi), s = Math.sin(h.psi), vf = (h.vx * c + h.vz * s) / KTM, vr = (h.vz * c - h.vx * s) / KTM, k = r / 10; let dx = vr * k, dy = -vf * k; const L = Math.hypot(dx, dy); if (L > r) { dx *= r / L; dy *= r / L; }
+  x.save(); x.lineWidth = r / 50; x.strokeStyle = dark ? '#47566a' : TH.muted; for (const q of [0.5, 1]) { x.beginPath(); x.arc(cx, cy, r * q, 0, TAU); x.stroke(); } x.beginPath(); x.moveTo(cx - r, cy); x.lineTo(cx + r, cy); x.moveTo(cx, cy - r); x.lineTo(cx, cy + r); x.stroke(); const bad = Math.abs(vr) > 1.5; x.strokeStyle = x.fillStyle = bad ? '#ff4a5a' : '#2fd06a'; x.lineWidth = r / 16; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + dx, cy + dy); x.stroke(); x.beginPath(); x.arc(cx + dx, cy + dy, r / 12, 0, TAU); x.fill(); x.fillStyle = dark ? '#cfd9e4' : TH.muted; x.font = `600 ${Math.round(Math.max(10, r / 8))}px Inter, Arial`; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText('5', cx + r * 0.52, cy - r * 0.09); x.fillText('10 kt', cx + r * 0.62, cy + r * 0.12); x.restore();
+}
+const _hv = V(0, 0, 0);
+const bodyPt = (a, out) => { const H = makeHeli(S.k); return H.M.ROOT.localToWorld((out || V(0, 0, 0)).set(...a)); };
+const hubP = out => bodyPt([0, HK().hub, 0], out);
