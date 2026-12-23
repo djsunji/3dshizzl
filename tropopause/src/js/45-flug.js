@@ -1,0 +1,16 @@
+// Reiter Flight, Ansicht «At the aircraft»: die A321neo in wahrer Grösse, Wolkenschichten und Tropopause aus dem Schnitt am selben Ort. Der Flug läuft im Zeitraffer, die Luft zieht langsamer vorbei.
+const WK = {};
+// Wolken entlang der Strecke: tiefe Schicht (unter 5.5 km) und hohe Schicht, geglättet
+function cloudsOf(k) {
+  if (WK[k]) return WK[k]; const r = TP.rIdx(k), L = TP.WX.strecken.lv, tz = TP.tropR(r).z, R = []; for (let i = 0; i < TP.NR; i++) { const u = i / (TP.NR - 1), q = { lt: 1.8, lc: 0, ht: tz[i] - 0.1, hb: Math.max(5.5, tz[i] - 3), hc: 0 }; let top = 0, base = 0; for (let a = 0; a < L.length; a++) { const c = TP.cell('cc', r, u, L[a]), h = TP.cell('H', r, u, L[a]); if (h > 5) { if (c > 0.15) { if (!top) top = h; base = h; } q.hc = Math.max(q.hc, c); } else if (h > 0.6) { if (c > 0.3 && q.lt === 1.8) q.lt = Math.max(1.6, h); q.lc = Math.max(q.lc, c); } } if (top) { q.ht = Math.min(top + 0.2, tz[i]); q.hb = Math.min(base - 0.4, q.ht - 1); } R.push(q); }
+  const o = {}; for (const f in R[0]) { const A = R.map(q => q[f]), w = 4; o[f] = A.map((_, i) => { let s = 0, n = 0; for (let d = -w; d <= w; d++) { const v = A[i + d]; if (v !== undefined) { s += v * (w + 1 - Math.abs(d)); n += w + 1 - Math.abs(d); } } return s / n; }); } return WK[k] = o;
+}
+let airX = 0;
+function placeAir(dt, now) {
+  const a = fNow(), u = uF(), C2 = cloudsOf(S.route), at = f => TP.lerpA(C2[f], u), P = plane('a321'), run = S.play ? dt : 0, L = TP.lenKm(RN.r), tz = TP.tropR(RN.r).z, U = LAY.U; airX += run * 900; if (P.g.parent !== scene) scene.add(P.g); P.g.visible = true; P.g.scale.setScalar(1); P.g.position.set(0, 0, 0); const h2 = TP.flyAt(RN.r, Math.min(1, u + 0.01), S.fl).h; P.g.rotation.set(0, 0, clamp((h2 - a.h) * 0.04, -0.05, 0.09) + 0.035); planeLife(P, run, now);
+  CB.m.visible = false; LAY.m.visible = true; TAF.visible = false; VC.uAlt.value = a.h * 1000; VC.uFar.value = 300000; VC.uHz.value = 150000; SUN.copy(SUN0); setDay(1, 0);
+  const hi = smooth(a.h, 2, 12); skyU.uTop.value.set('#3f86d6').lerp(_ca.set('#123f8f'), hi); skyU.uHor.value.set('#cfe2f3'); skyU.uHazeC.value.set('#bcd3e8'); const [lo, la] = TP.gcAt(TP.WX.strecken.r[RN.r].A, TP.WX.strecken.r[RN.r].B, u), [l2, b2] = TP.gcAt(TP.WX.strecken.r[RN.r].A, TP.WX.strecken.r[RN.r].B, Math.min(1, u + 0.01) === u ? u : u + 0.01), hd = Math.atan2((l2 - lo) * Math.cos(la * DEG), b2 - la);
+  BU.uC.value.set(la * DEG, lo * DEG); BU.uRot.value = Math.PI / 2 - hd; BU.uOff.value = airX; BU.uSee.value = 0; BU.uMix.value = 0; BU.uShd.value.w = 0; boden.visible = true; boden.position.y = -a.h * 1000;
+  U.uFlow.value = airX; const lt = at('lt'), hc = smooth(at('hc'), 0.12, 0.85) * 0.95, ht = at('ht'), hb = at('hb'), du = 0.012, slope = (TP.lerpA(tz, u + du) - TP.lerpA(tz, u - du)) / ((Math.min(1, u + du) - Math.max(0, u - du)) * L); U.uP1.value.set(700, lt * 1000, smooth(at('lc'), 0.1, 0.95) * 0.95, 0); U.uP2.value.set(hb * 1000, ht * 1000, hc, clamp(slope, -0.05, 0.05)); U.uExt.value = 0.01; U.uM.value.set(210000, 210000, 0, 0); U.uB.value.set(400, Math.max(lt, hc > 0.02 ? ht + 10 : 0, 1) * 1000, 0, 1); U.uY.value = 0; U.uH.value = 1;
+  VC.uSh.value.set(TP.lerpA(tz, u) * 1000, clamp(slope, -0.05, 0.05), S.lay ? 0.85 : 0, 130000); VC.uShC.value.set(0, 0);
+}
