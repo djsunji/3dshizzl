@@ -5,7 +5,7 @@
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/sterile-cockpit](https://djsunji.github.io/3dshizzl/sterile-cockpit/)
 
 - Ein A321neo rollt zum Start. Jeder Punkt der Liste ist ein Tor über dem Rollweg: grün erledigt, rot ausgelassen. Ein Funkruf stört bei einem wählbaren Punkt, danach macht die Besatzung einfach weiter, hält den Platz oder beginnt von vorn. Mit oder ohne Startwarnung, bis zum Startlauf
-- Dieselben Abläufe im Cockpit mit durchsichtigen Piloten: Hände, Blicke, Hebel und Ringe an den Bedienteilen
+- Dieselben Abläufe im Cockpit mit durchsichtigen Piloten (nur Hülle, ohne Innenleben): Hände, Blicke, Hebel und Ringe an den Bedienteilen
 - Drei Arten, eine Liste zu brauchen: Ablauf und dann prüfen, lesen und tun, Feuer mit Punkten aus dem Gedächtnis
 - Der Flug als Profil mit steriler Zeit (rot) und Reiseflug (grün), auch als kurzer Flug auf 8000 ft
 - Drei Versuche mit dem Lernenden als Versuchsperson: eine Liste mit Funkstörungen abarbeiten, hinsehen oder nur antworten, und als Kabine entscheiden, ob ein Anruf jetzt sein muss
