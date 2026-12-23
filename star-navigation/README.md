@@ -7,7 +7,7 @@
 **Was heute geprüft wird:** Navigation nach Sternen ist kein Thema der Prüfung 061 mehr. Jeder «Exam tip» trägt darum ein Schild: grün «Still in the 061 exam» (Himmelsäquator, Deklination, 15° pro Stunde, Grosskreis, Standlinie, Koppeln) oder grau «History, not in today’s exam» (Sextant, Tafeln, Sternstandort).
 
 - Reiter Sky: echter Himmel mit 1198 Sternen und den 57 Navigationssternen für fünf Orte, als Blick nach oben, als Himmelskuppel und auf der Erde mit den Bildpunkten der Sterne
-- Reiter Sextant: Flugdeck einer C-130H mit durchsichtiger Besatzung, Periskopsextant im Dach, Blick durch das Okular. Zwei Minuten messen lassen oder selber messen
+- Reiter Sextant: Flugdeck einer C-130H mit gläserner Besatzung (nur Hülle), Periskopsextant im Dach, Blick durch das Okular. Zwei Minuten messen lassen oder selber messen
 - Reiter Fix: Blatt von 120 NM mit Standlinien und Fehlerdreieck, dazu Bewegung des Flugzeugs, Coriolis, Uhrfehler und Sextantfehler
 - Reiter Flight: Nachtflug Kalifornien–Honolulu mit falscher Windvorhersage, mit und ohne Sterne
 - Reiter Practice: Aufgaben in neun Arten mit immer neuen Zahlen und Lösungsweg
