@@ -1,4 +1,4 @@
-// Schneidet das Aussenmodell der F/A-18C aus fa-18c/src/js und verpackt es als Funktion für andere Seiten des Repos.
+// Schneidet das Aussenmodell der F/A-18C (fa-18c/) oder der F-22A (f-22/) aus src/js und verpackt es als Funktion für andere Seiten des Repos.
 //   const src = require('gemeinsam/jet-auszug.js')(repo, 'fa-18c', 'makeFA18C');
 //   window.makeFA18C(THREE, { srgb, low, fest })  ->  { ROOT, byId, gear(k), surfaces(z), nozzle(p), lamps }
 // ROOT: Nase nach +x, y nach oben (0 = Boden unter den Rädern), z nach rechts, Bugspitze bei x = 9.6, Masse in Metern.
@@ -10,6 +10,8 @@
 const fs = require('fs'), path = require('path');
 const ART = {
   'fa-18c': { teile: /^(10|12|15|17|25|30)-/, weg: ['engine', 'fuel', 'hyd', 'elec', 'avio'], behalten: ['nozzles'], ohne: ['structure', 'position-lights', 'landing-light', 'side-consoles', 'throttles', 'rudder-pedals', 'stick'] },
+  // F-22A: Rahmen gleich, Bugspitze bei x = 10.4. surfaces({ lef, fla, ail, stab, rud }); die Düsen stehen still, die Schächte sind zu.
+  'f-22': { teile: /^(10|12|15|17|25|30)-/, weg: ['engine', 'fuel', 'hyd', 'elec', 'avio'], behalten: ['nozzles'], ohne: ['structure', 'position-lights', 'landing-light', 'side-consoles', 'throttles', 'rudder-pedals', 'stick', 'external-tanks', 'medium-range-missiles', 'short-range-missiles'] },
 };
 module.exports = function jetAuszug(repo, ordner, fn) {
   const dir = path.join(repo, ordner, 'src', 'js'), rd = f => fs.readFileSync(path.join(dir, f), 'utf8'), art = ART[ordner];
@@ -18,6 +20,7 @@ module.exports = function jetAuszug(repo, ordner, fn) {
   const g = rd('05-grundlagen.js'), m = 'const root = new T.Group(); scene.add(root);', i = g.indexOf(m), nx = g.match(/^const NX = .*$/m), gr = g.match(/^const GROUND = .*$/m); need(i > 0 && nx && gr, 'root, NX oder GROUND');
   const rnd = rd('07-flugplatz.js').match(/^let envSeed = .*\nconst erand = .*$/m); need(rnd, 'erand');
   const files = fs.readdirSync(dir).filter(f => /\.js$/.test(f) && art.teile.test(f)).sort(); need(files.length > 4, 'Teile');
+  const f22 = ordner === 'f-22', klapp = f22 ? '' : '.concat(FOLDG[0], FOLDG[1])', flaechen = f22 ? "['lef', 'fla', 'ail', 'stab', 'rud']" : "['lef', 'tef', 'ail', 'stab', 'rud', 'sbk']";
   const enc = t => t.split('.convertSRGBToLinear()').join('[SRGB_FN]()').split('T.sRGBEncoding').join('TEXENC');
   return `/* ${ordner.toUpperCase()}: Aussenmodell aus ${ordner}/src/js (beim Bauen ausgeschnitten, siehe gemeinsam/jet-auszug.js) */
 window.${fn} = function (THREE, opts) {
@@ -41,12 +44,12 @@ setSurfaces(E, 0); setGear(0); setEngines(E, 0);
 const lamps = []; root.updateMatrixWorld(true);
 byId['position-lights'].g.traverse(o => { if (o.isMesh) { const p = o.getWorldPosition(new T.Vector3()), c = o.material.color; lamps.push([Math.abs(p.z) > 0.8 && p.y > 3 ? (Math.min(c.g, c.b) > 0.6 ? 'white' : 'beacon') : p.z < 0 ? 'red' : 'green', p.x, p.y, p.z]); } });
 const WEG = ${JSON.stringify(art.weg)}, BLEIB = ${JSON.stringify(art.behalten)}, OHNE = ${JSON.stringify(art.ohne)};
-parts.forEach(p => { if ((WEG.includes(p.grp) && !BLEIB.includes(p.id)) || OHNE.includes(p.id)) { p.gone = true; [p.g].concat(FOLDG[0], FOLDG[1]).forEach(q => { if (q === p.g || partOf(q) === p) { q.parent && q.parent.remove(q); q.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } }); } });
+parts.forEach(p => { if ((WEG.includes(p.grp) && !BLEIB.includes(p.id)) || OHNE.includes(p.id)) { p.gone = true; [p.g]${klapp}.forEach(q => { if (q === p.g || partOf(q) === p) { q.parent && q.parent.remove(q); q.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } }); } });
 capMeshes.forEach(c => { if (c.parent) c.parent.remove(c); });
 root.traverse(o => { if (o.isSprite) o.visible = false; });
 /* dunkle Scheiben im Einlaufkanal und in der Düse, wo das Triebwerk sass */
 const ZU = new T.MeshStandardMaterial({ color: 0x0b0d0f, roughness: 0.95, side: T.DoubleSide, envMapIntensity: 0 });
-[-1, 1].forEach(s => { [[EX0 + 0.02, 0.36, 'intake-ducts'], [EX0 - NOZX + 0.05, 0.41, 'nozzles']].forEach(q => { const d = new T.Mesh(new T.CircleGeometry(q[1], 32).rotateY(PI / 2), ZU); d.position.set(q[0], ENG.y, s * ENG.z); byId[q[2]].g.add(d); }); });
+[-1, 1].forEach(s => { [[EX0 + 0.02, 0.36, 'intake-ducts'], [EX0 - ${f22 ? 3.3 : 'NOZX'} + 0.05, ${f22 ? 0.36 : 0.41}, 'nozzles']].forEach(q => { const d = new T.Mesh(new T.CircleGeometry(q[1], 32).rotateY(PI / 2), ZU); d.position.set(q[0], ENG.y, s * ENG.z); byId[q[2]].g.add(d); }); });
 fuseAll(root);
 if (opts.fest !== false) festmachen();
 /* Alles ausser Fahrwerk und Rudern je Material zu einem Körper: wenige Zeichenaufrufe, auch mit Bildern */
@@ -70,7 +73,7 @@ function festmachen() {
 root.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; o.raycast = () => {}; } });
 const ROOT = new T.Group(); ROOT.add(root);
 return { ROOT, root, byId, MAT, lamps, gear(k) { setGear(k); },
-  surfaces(z) { ['lef', 'tef', 'ail', 'stab', 'rud', 'sbk'].forEach(k => { if (z[k] !== undefined) E[k] = z[k]; }); setSurfaces(E, 0); },
+  surfaces(z) { ${flaechen}.forEach(k => { if (z[k] !== undefined) E[k] = z[k]; }); setSurfaces(E, 0); },
   nozzle(p) { E.e.forEach(e => { e.noz = p; }); setEngines(E, 0); } };
 };
 `;

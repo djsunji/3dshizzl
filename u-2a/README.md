@@ -42,6 +42,8 @@ node u-2a/src/pruefen.js
 
 `build.js` fügt alles zu `u-2a/index.html` zusammen und nimmt den Rahmen, die Volumenwolken und die durchsichtigen Menschen im Cockpit (`glasmensch.js`) aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
 
+`src/u2a-auszug.js` gibt das Flugzeug allein für andere Modelle heraus (`require('./u-2a/src/u2a-auszug.js')(repo)` liefert das Skript mit `window.makeU2A(THREE, { low })`); gebraucht in `coffin-corner/`.
+
 ## Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Nach veröffentlichten Angaben (National Museum of the U.S. Air Force, aero-web, Merlin «Unlimited Horizons» der NASA, Wikipedia): Spannweite 80 ft, Länge 49 ft 7 in, Flügelfläche 600 sq ft, Streckung 10,67, Auslegung auf 2,5 g, 1335 US gal Kraftstoff, Schub rund 11 000 lbf. Es lag kein Dreiseitenriss vor: Die Umrisse sind aus diesen Massen und nach Beschreibungen angenähert. Ebenfalls angenähert oder als Lehrwerte gewählt sind Auftriebs- und Widerstandskurven, Grenzen für Überziehen und Mach-Schütteln, Massen und Zeiten der Flüge, das Innere des Triebwerks, Leitungen, Cockpit, Kamera und Geräteplätze. Die Landschaft ist erfunden.
