@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>Waterspouts &amp; Dust Devils · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D teaching model of waterspouts and dust devils for ATPL theory 050 Meteorology: superadiabatic lapse rate, stretching of rotating air, dark spot, spiral pattern, spray ring, mature, decay, fair-weather and tornadic waterspout, landspout, tornado comparison, cold air over warm lakes, Szilagyi, METAR FC +FC PO VCPO, Cessna 172 landing through a dust devil, tie-down">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#dfe7f1;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0b1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe6ef}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.tag{transform:translate(-50%,calc(-100% - 6px))}
+.lbl.tag small,.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.lf{transform:translate(calc(-100% - 9px),-50%)!important}.lbl.rt{transform:translate(9px,-50%)!important}
+.lbl.note.up{transform:translate(-50%,calc(-100% - 10px))}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note,:root[data-theme=dark] #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small,:root[data-theme=dark] #labels .lbl.tag small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note,:root:not([data-theme=light]) #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small,:root:not([data-theme=light]) #labels .lbl.tag small{color:#a8b6ca}
+}
+/* Ansage oben links: was gerade passiert */
+#call{position:absolute;left:16px;top:14px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 300px);padding:8px 14px 9px 11px;border-radius:13px;background:rgba(6,10,17,.88);border-left:5px solid var(--c,#fff);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}
+#call small{flex:none;font:700 10px/1.2 var(--ar-font);letter-spacing:.07em;text-transform:uppercase;color:#b6c3d4}
+#call b{font:700 15px/1.2 var(--ar-font);color:var(--c)}
+#call.red{--c:#ff7a85}#call.amber{--c:#ffc233}#call.green{--c:#42e283}#call.blue{--c:#a9cbff}
+:root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
+/* Werte oben rechts: wahr und angezeigt */
+#hud{width:252px;padding:9px 11px 10px;pointer-events:auto}
+#hud .hh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#hud .hh b{font:700 12.5px/1.2 var(--ar-font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.25}
+#hud th{font:600 10.5px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:2px 0 3px 6px}
+#hud th:first-child{text-align:left;padding-left:0}
+#hud td{padding:3px 0 3px 6px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--ar-border);white-space:nowrap}
+#hud td:first-child{text-align:left;padding-left:0;color:var(--ar-muted)}
+#hud td.bad{color:var(--ar-bad);font-weight:700}
+#hud td.ok{font-weight:700}
+#hud canvas{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px}
+#hud canvas[hidden],#hud table[hidden],#hud.empty{display:none}
+#hud .cap{margin-top:5px;font-size:11px;line-height:1.35;color:var(--ar-muted)}
+#hud .cap:empty{display:none}
+#hint{max-width:calc(100% - 300px)}
+#labels .lbl[data-ar-f=dot].lf,#labels .lbl[data-ar-f=dot].rt{transform:none!important}
+#hint:not(.gone)~#call{opacity:0}
+/* Zeit: abspielen, anhalten, springen */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover{background:var(--ar-accent-bg)}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tSl{width:clamp(80px,22cqw,240px);height:26px;margin:0;touch-action:pan-x}
+#tOut{flex:none;min-width:44px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(78% - 190px)}}
+@container stage (max-width:800px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@container stage (max-width:540px){#tSl{width:70px}}
+/* Handy: kurzer Titel, Fach klein, damit beides in die Kopfzeile passt */
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+/* Bausteine im Menü */
+.scr{display:block;width:100%;height:auto;margin:4px 0 0;border-radius:14px;touch-action:manipulation}
+.scr.sq{max-width:300px;margin-left:auto;margin-right:auto}
+.scr.chart{background:var(--ar-bg);border:1px solid var(--ar-border)}
+.scrcap{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+.pick button:disabled{opacity:.42;cursor:default}
+.pick .wide{grid-column:1/-1}
+.evs{display:grid;gap:6px;margin-top:8px}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:1px 10px;width:100%;padding:7px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);text-align:left;cursor:pointer}
+.ev:hover{border-color:var(--ar-primary)}
+.ev.now{border-color:var(--ar-primary);background:var(--ar-accent-bg)}
+.ev span{grid-row:span 2;font:700 12px/1 var(--ar-font);color:var(--ar-muted);font-variant-numeric:tabular-nums}
+.ev b{font:700 13px/1.3 var(--ar-font)}
+.ev small{font-size:11.5px;line-height:1.3;color:var(--ar-muted)}
+.legend{margin-top:8px}
+.legend i{height:4px}
+.legend i.th{height:2px;background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+.slrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;font-weight:600;font-size:14px}
+.slrow output{color:var(--ar-muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.box{margin-top:10px}
+.box[hidden]{display:none}
+.btn.wide{width:100%;margin-top:10px}
+@media (max-width:820px){
+  .lbl.st,.lbl.note,.lbl.tag{font-size:10px}.lbl.st small,.lbl.note small,.lbl.tag small{font-size:9.5px}
+  #hud{width:168px;padding:6px 8px}
+  #hud .hh{display:none}
+  #hud table{font-size:10.5px}
+  #hud th{font-size:9.5px}
+  #hud td{padding:2px 0 2px 4px}
+  #hud canvas{margin-top:2px}
+  #hud .cap{display:none}
+  #hud tr.mi,#hud canvas{display:none}
+  #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px 8px 3px 3px;border-radius:13px;gap:4px}
+  #timebar button{min-height:30px;min-width:30px}
+  #timebar .sec{display:none}
+  #tSl{width:clamp(70px,calc(100cqw - 290px),130px)}
+  #tOut{min-width:36px;font-size:11.5px}
+  #call{left:8px;top:50px;max-width:calc(100% - 190px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}
+  #call b{font-size:12px}
+  #call small{font-size:9px}
+  #hint{display:none}
+}
+/* Tabellen, Anzeigen im Bild */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.tbl th{font:600 11px/1.2 var(--ar-font);color:var(--ar-muted);text-align:left;padding:4px 6px 4px 0}
+.tbl td{padding:5px 6px 5px 0;border-top:1px solid var(--ar-border);vertical-align:top;line-height:1.35}
+.tbl td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;padding-right:0}
+.tbl tr.now td{background:var(--ar-accent-bg)}
+.tbl tr.now td:first-child{box-shadow:inset 3px 0 0 var(--ar-primary)}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.big div{padding:8px 9px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface)}
+.big b{display:block;font:800 18px/1.1 var(--ar-font);font-variant-numeric:tabular-nums}
+.big small{display:block;margin-top:3px;font:500 11px/1.25 var(--ar-font);color:var(--ar-muted)}
+.big .bad b{color:var(--ar-bad)}
+.stg{margin-top:10px;padding:9px 11px;border-radius:12px;border-left:5px solid var(--c);background:var(--ar-surface);border-top:1px solid var(--ar-border);border-right:1px solid var(--ar-border);border-bottom:1px solid var(--ar-border)}
+.stg b{display:block;font:700 14px/1.25 var(--ar-font)}
+.stg span{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:var(--ar-muted)}
+#eicas{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px;background:#05080c}
+
+#boxGas[hidden],#lgTd[hidden]{display:none}
+#boxGas .ar-h3{margin-top:18px}
+.met{margin-top:8px;padding:11px 12px;border-radius:12px;background:#0b1426;color:#d7f5e2;font:600 13.5px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.pick button.on{border-color:var(--ar-primary)}
+input[type=range]{width:100%}
+#hud{width:236px}
+#timebar.mini #tSl,#timebar.mini #tOut,#timebar.mini #restartBtn{display:none}
+#timebar.mini{padding:5px}
+.stg.pl{--c:var(--ar-primary)}
+.sig td:last-child{text-align:left!important;font-weight:500!important}
+.sig td:first-child{width:42%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px}
+.ev small{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px}
+#bxDd[hidden],#bxDa[hidden],#bxSp[hidden],#bxWs[hidden],#bxLk[hidden],#bxFl[hidden],#bxPk[hidden]{display:none}
+.cmp td{font-size:12px;text-align:left!important;font-weight:500!important}.cmp td:first-child{color:var(--ar-muted)}
+.lbl.tag.rt{transform:translate(10px,-50%)!important}.lbl.tag.lf{transform:translate(calc(-100% - 10px),-50%)!important}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Waterspouts &amp; Dust Devils</h1><p>Hot ground · stretched air · five stages on the lake · tornado to scale · PO, FC and +FC · landing · tie-down</p></div><span class="ar-chip" title="050 Meteorology">050 Meteorology</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of a dust devil at a hot airfield, a waterspout over a lake, a tornado and a Cessna 172">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Loading the whirls …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan.</p>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="hud"><div class="hh"><b id="hudT">Dust devil</b></div><table id="hudTab"></table><canvas id="hudCv" width="640" height="440" aria-hidden="true"></canvas><p class="cap" id="hudCap"></p></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="100" step="1" value="0" aria-label="Time in the situation"><output id="tOut">0:00</output></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="dd" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M7 9h11M9 13h7M10 17h4M12 21h1"/></svg>Dust</button><button type="button" class="ar-tab" role="tab" data-tab="ws" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a4 4 0 0 1 7-2 4 4 0 0 1 8 2H4zM9 10h6M10 14h4M4 19c3-2 5 2 8 0s5 2 8 0"/></svg>Water</button><button type="button" class="ar-tab" role="tab" data-tab="cm" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-5M12 20V10M19 20V4"/></svg>Compare</button><button type="button" class="ar-tab" role="tab" data-tab="fl" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l18-7-7 15-3-6z"/></svg>Flying</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets the whirl, the time and the view.</p>
+    <div class="les" id="lessons"></div>
+    <h3 class="ar-h3">Show</h3><label class="opt"><span><b>Labels</b><small>Names in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn"></label><h3 class="ar-h3">In numbers</h3><ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">Dust, funnels, spray and clouds are calculated as real volumes, their sizes are true to scale. The airfield HXXX, the lake and all reports are <b>invented</b>. The whirls turn in slow motion, and the life of a waterspout runs twelve times faster than in reality.</p>
+    <p class="ar-intro">Wind, pressure and temperature are <b>teaching values</b> of typical cases, and the forecast for the lake is strongly simplified. The way the aircraft reacts is a simple calculation. <b>Not for real operations.</b></p>
+    <p class="ar-intro">Related models: Supercell &amp; Microburst, Sandstorm &amp; Haboob, Stability, Lapse Rates &amp; Clouds, METAR.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="dd" hidden>
+    <div class="ar-seg" id="ddSeg" role="group" aria-label="Topic"><button type="button" data-v="dd">Whirl</button><button type="button" data-v="da">Hot day</button><button type="button" data-v="sp">Spin</button></div>
+    <div id="bxDd"><h3 class="ar-h3">Size</h3><div class="ar-seg" id="sizeSeg" role="group" aria-label="Size"><button type="button" data-v="small">Small</button><button type="button" data-v="typ">Typical</button><button type="button" data-v="big">Large</button></div><div class="big" id="ddBig"></div><div class="stg pl" id="ddTxt"></div><h3 class="ar-h3">Rotation, seen from above</h3><div class="ar-seg" id="rotSeg" role="group" aria-label="Rotation"><button type="button" data-v="ccw">Anticlockwise</button><button type="button" data-v="cw">Clockwise</button></div><label class="opt"><span><b>Loose dust on the ground</b><small>Without it the whirl is almost invisible</small></span><input type="checkbox" class="ar-sw" id="dustBtn"></label></div>
+    <div id="bxDa" hidden><div class="slrow"><span>Time</span><output id="hSlOut"></output></div><input type="range" id="hSl" min="6" max="21" step="0.5" aria-label="Time"><div class="slrow"><span>Wind</span><output id="wdSlOut"></output></div><input type="range" id="wdSl" min="0" max="25" step="1" aria-label="Wind"><div class="slrow"><span>Cloud cover</span><output id="clSlOut"></output></div><input type="range" id="clSl" min="0" max="8" step="1" aria-label="Cloud cover"><h3 class="ar-h3">Ground</h3><div class="pick three" id="surfSeg" role="group" aria-label="Ground"><button type="button" data-v="sand">Bare soil<small>dry</small></button><button type="button" data-v="grass">Grass<small>dry</small></button><button type="button" data-v="wet">Wet<small>after rain</small></button></div><h3 class="ar-h3">Dust devils during the day</h3><canvas class="scr chart" id="daCv" width="640" height="330" role="img" aria-label="Number of dust devils over the day"></canvas><h3 class="ar-h3">Temperature near the ground</h3><canvas class="scr chart" id="prCv" width="640" height="330" role="img" aria-label="Temperature against height"></canvas><div class="legend"><span><i style="--c:#e0364b"></i>Air now</span><span><i style="--c:#7f8ea3"></i>Dry adiabatic, dashed</span></div></div>
+    <div id="bxSp" hidden><h3 class="ar-h3">Stretch the column</h3><div class="ar-seg" id="strSeg" role="group" aria-label="Stretch"><button type="button" data-v="1">1×</button><button type="button" data-v="2">2×</button><button type="button" data-v="4">4×</button><button type="button" data-v="9">9×</button><button type="button" data-v="16">16×</button></div><div class="big" id="spBig"></div><p class="scrcap">The amount of air and its angular momentum stay the same.</p></div>
+  </div>
+
+  <div class="ar-panel" data-panel="ws" hidden>
+    <div class="ar-seg" id="wsSeg" role="group" aria-label="Topic"><button type="button" data-v="ws">Life</button><button type="button" data-v="lk">Weather</button></div>
+    <div id="bxWs"><h3 class="ar-h3">Stage</h3><div class="pick" id="stgSeg" role="group" aria-label="Stage"><button type="button" data-v="60">1 Dark spot<small>light disc, dark patch</small></button><button type="button" data-v="270">2 Spiral pattern<small>bands around the spot</small></button><button type="button" data-v="430">3 Spray ring<small>over 40 kt</small></button><button type="button" data-v="640">4 Mature<small>longest funnel</small></button><button type="button" data-v="850">5 Decay<small>cool air from a shower</small></button></div><h3 class="ar-h3">Wind during its life</h3><canvas class="scr chart" id="wsCv" width="640" height="330" role="img" aria-label="Wind over the life of the waterspout"></canvas><div class="legend"><span><i style="--c:#1d6fe0"></i>Strongest wind</span><span><i style="--c:#e0364b"></i>40 kt, dashed</span></div><label class="opt"><span><b>Flight routes</b><small>Under the cloud line and around it</small></span><input type="checkbox" class="ar-sw" id="rteBtn"></label></div>
+    <div id="bxLk" hidden><div class="slrow"><span>Water</span><output id="twSlOut"></output></div><input type="range" id="twSl" min="4" max="26" step="1" aria-label="Water"><div class="slrow"><span>Air at 850 hPa, about 5,000 ft</span><output id="taSlOut"></output></div><input type="range" id="taSl" min="-6" max="18" step="1" aria-label="Air at 850 hPa, about 5,000 ft"><div class="slrow"><span>Wind at 850 hPa</span><output id="w8SlOut"></output></div><input type="range" id="w8Sl" min="0" max="60" step="1" aria-label="Wind at 850 hPa"><label class="opt"><span><b>Winds meet over the lake</b><small>Convergence</small></span><input type="checkbox" class="ar-sw" id="convBtn"></label><div class="stg pl" id="lkTxt"></div><h3 class="ar-h3">Air over the lake</h3><canvas class="scr chart" id="lkCv" width="640" height="330" role="img" aria-label="Temperature against height over the lake"></canvas><div class="legend"><span><i style="--c:#e0364b"></i>Rising air</span><span><i style="--c:#1d6fe0"></i>Air around it</span></div><p class="scrcap">Rising air that is warmer than its surroundings keeps rising. Heights in ft above the lake.</p></div>
+  </div>
+
+  <div class="ar-panel" data-panel="cm" hidden>
+    <p class="ar-intro">Typical values of this model. In nature all three vary a lot.</p>
+    <table class="tbl cmp" id="cmTab"></table><h3 class="ar-h3">Wind from the centre outwards</h3><canvas class="scr chart" id="cwCv" width="640" height="330" role="img" aria-label="Wind against distance from the centre"></canvas><h3 class="ar-h3">Pressure across the whirl</h3><canvas class="scr chart" id="cpCv" width="640" height="330" role="img" aria-label="Pressure across the whirl"></canvas><div class="legend"><span><i style="--c:#b97a2c"></i>Dust devil</span><span><i style="--c:#0ea5b7"></i>Waterspout</span><span><i style="--c:#e0364b"></i>Tornado</span></div><h3 class="ar-h3">Read the report</h3><div class="pick" id="rpSeg" role="group" aria-label="Report"><button type="button" data-v="po">PO<small>at the aerodrome</small></button><button type="button" data-v="vc">VCPO<small>in the vicinity</small></button><button type="button" data-v="fc">FC<small>funnel cloud</small></button><button type="button" data-v="pf">+FC<small>reaches the surface</small></button></div><div id="rpTxt"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="fl" hidden>
+    <div class="ar-seg" id="flSeg" role="group" aria-label="Topic"><button type="button" data-v="fl">Landing</button><button type="button" data-v="pk">Parked</button></div>
+    <div id="bxFl"><h3 class="ar-h3">Where the whirl crosses</h3><div class="pick" id="meetSeg" role="group" aria-label="Where the whirl crosses"><button type="button" data-v="final">Short final<small>at about 100 ft</small></button><button type="button" data-v="flare">Flare<small>just above the runway</small></button><button type="button" data-v="roll">Landing roll<small>wheels on the ground</small></button><button type="button" data-v="none">No whirl<small>for comparison</small></button></div><h3 class="ar-h3">Size</h3><div class="ar-seg" id="fszSeg" role="group" aria-label="Size"><button type="button" data-v="small">Small</button><button type="button" data-v="typ">Typical</button><button type="button" data-v="big">Large</button></div><h3 class="ar-h3">Your decision</h3><div class="pick" id="decSeg" role="group" aria-label="Your decision"><button type="button" data-v="none">Continue<small>land</small></button><button type="button" data-v="ga">Go around<small>pass on the upwind side</small></button></div><div class="big" id="flBig"></div><div class="stg pl" id="flTxt"></div><h3 class="ar-h3">Bank angle</h3><canvas class="scr chart" id="flCv" width="640" height="330" role="img" aria-label="Bank angle over time"></canvas><div class="legend"><span><i style="--c:#d6246e"></i>Bank, up is right</span><span><i style="--c:#b97a2c"></i>Time of the encounter</span></div></div>
+    <div id="bxPk" hidden><h3 class="ar-h3">Parked on the apron</h3><label class="opt"><span><b>Tied down</b><small>Ropes on both wings and the tail</small></span><input type="checkbox" class="ar-sw" id="tieBtn"></label><p class="scrcap">The wind of the whirl changes its direction while it passes. Nose into the wind does not help here.</p></div>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
