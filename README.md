@@ -73,7 +73,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (22)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (23)</summary>
 
 **Engines & propellers**
 
@@ -103,6 +103,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Airframe & flight controls**
 
 - [Airframe Loads & Fatigue](struktur/)
+- [How an Airliner Is Built](bauweise/)
 - [Fly-by-Wire: Control Laws & Protections](fly-by-wire/)
 - [Principles of Flight & Aircraft Systems](e195-e2/)
 
