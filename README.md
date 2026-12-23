@@ -73,7 +73,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (23)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (24)</summary>
 
 **Engines & propellers**
 
@@ -92,6 +92,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Airliner Systems: Hydraulics, Gear, Electrics & Fuel](systeme-e195/)
 - [Hydraulic Components](hydraulik/)
+- [Helicopter Transmission](getriebe-helikopter/)
 - [Fire Detection & Extinguishing](brandschutz/)
 - [Landing Gear, Wheels & Brakes](fahrwerk/)
 - [Electrical Basics](elektrik/)
