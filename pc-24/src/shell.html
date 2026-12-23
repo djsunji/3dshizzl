@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilatus PC-24 systems model 3D</title>
+<meta name="claude:search" content="Interactive 3D model of the Pilatus PC-24, a light business jet for short and unpaved runways with two Williams FJ44-4A engines, cargo door and T-tail. Parts, cutaways, aircraft systems by ATA chapter and flight physics lessons for the ATPL theory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Werkstatt-Lehrmodell, sachlich, aviatisch genau
+   IDEA: Wartungshangar mit aufgeschnittenem Flugzeug, wie eine Systemtafel im Schulungsraum
+   PICTURE: das ganze Flugzeug gross in der Mitte, Systeme farbig wie im Schulungsschema
+   COLOUR and TYPE: Hallendunkel, Amber als Auswahl, Systemfarben (Hydraulik grün/blau/gelb); Barlow Condensed + Barlow + Plex Mono
+   LAYOUT: Systemliste links, 3D-Bühne mitte mit Infokarte, Bedienung rechts; am Telefon Bühne oben, Reiter darunter */
+:root {
+  --bg: #0c131b; --panel: #121b25; --raise: #1a2633; --line: #27394b;
+  --text: #e3eaf0; --muted: #8c9cab; --accent: #ffb224; --cold: #56c2f0; --hot: #f0663c;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Barlow", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--text); font: 400 14px/1.45 var(--font-body);
+  display: grid; grid-template-columns: 280px minmax(0, 1fr) 312px; grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: "head head head" "side stage insp"; overflow: hidden; -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: var(--accent); }
+
+#head { grid-area: head; display: flex; align-items: center; gap: 28px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: var(--panel); min-width: 0; }
+.brand { display: flex; align-items: baseline; gap: 14px; min-width: 0; flex: none; }
+.brand h1 { font: 700 26px/1 var(--font-display); letter-spacing: .02em; text-transform: uppercase; white-space: nowrap; }
+.brand h1 span { color: var(--accent); }
+.brand p { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.specs { display: flex; gap: 22px; margin-left: auto; min-width: 0; overflow: hidden; flex-wrap: wrap; height: 34px; justify-content: flex-end; }
+.specs li { display: flex; flex-direction: column; line-height: 1.15; white-space: nowrap; }
+.specs b { font: 500 15px/1.15 var(--font-mono); font-variant-numeric: tabular-nums; }
+.specs span { color: var(--muted); font-size: 11px; }
+
+#side { grid-area: side; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+.sec-h { font: 600 13px/1 var(--font-display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); padding: 14px 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#presets { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 0 12px 12px; border-bottom: 1px solid var(--line); }
+#presets button, .grid-btn button { background: var(--raise); border: 1px solid var(--line); border-radius: 6px; padding: 6px 3px; font: 500 12.5px/1.15 var(--font-body); min-height: 38px; overflow-wrap: break-word; hyphens: auto; }
+#presets button:hover, .grid-btn button:hover { border-color: var(--muted); }
+#presets button[aria-pressed="true"], .grid-btn button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: #2a2210; }
+#list { overflow-y: auto; flex: 1; min-height: 0; padding-bottom: 12px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.grp-h { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 4px 16px; }
+.grp-h h3 { font: 600 13px/1 var(--font-display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.grp-h button { font-size: 11.5px; color: var(--muted); padding: 3px 6px; border-radius: 4px; }
+.grp-h button:hover { color: var(--text); background: var(--raise); }
+.row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 30px; align-items: center; padding: 0 8px 0 10px; border-left: 3px solid transparent; }
+.row:hover { background: #162130; }
+.row.sel { background: #22303f; border-left-color: var(--accent); }
+.row.off .nm { color: var(--muted); }
+.row.off .sw { opacity: .35; }
+.row input { width: 16px; height: 16px; margin: 0 0 0 4px; accent-color: var(--accent); cursor: pointer; }
+.nm { display: flex; align-items: center; gap: 9px; text-align: left; padding: 6px 4px; min-width: 0; width: 100%; }
+.nm span { line-height: 1.2; overflow-wrap: break-word; hyphens: auto; }
+.nm small { color: var(--muted); font: 400 11px var(--font-mono); margin-left: auto; padding-left: 6px; white-space: nowrap; }
+.sw { width: 10px; height: 10px; border-radius: 2px; flex: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.gh { width: 26px; height: 26px; border-radius: 5px; display: grid; place-items: center; color: var(--muted); }
+.gh:hover { background: var(--raise); color: var(--text); }
+.gh[aria-pressed="true"] { color: var(--accent); background: #2a2210; }
+.gh svg { width: 15px; height: 15px; }
+
+#stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: radial-gradient(120% 90% at 50% 35%, #172330 0%, var(--bg) 70%); }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#cv:active { cursor: grabbing; }
+#labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.lbl { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 12px/1 var(--font-display); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--text); background: rgba(12, 19, 27, .82); border: 1px solid var(--line); border-left: 3px solid var(--c, var(--line)); border-radius: 4px; padding: 4px 7px; visibility: hidden; will-change: transform; }
+.lbl.sel { border-color: var(--accent); color: #1a1204; background: var(--accent); }
+#load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font: 500 15px var(--font-display); letter-spacing: .12em; text-transform: uppercase; pointer-events: none; transition: opacity .4s; }
+#load.done { opacity: 0; }
+#err { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--text); background: var(--bg); }
+#hint { position: absolute; left: 14px; top: 12px; color: var(--muted); font-size: 12px; pointer-events: none; transition: opacity .6s; max-width: calc(100% - 380px); }
+#hint.gone { opacity: 0; }
+
+#bar { grid-area: stage; align-self: end; justify-self: center; z-index: 5; margin: 0 12px 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; max-width: calc(100% - 24px); }
+.tool { background: rgba(18, 27, 37, .92); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px 7px; display: flex; flex-direction: column; gap: 5px; backdrop-filter: blur(6px); }
+.tool > span { font: 600 11px/1 var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.tool > div { display: flex; align-items: center; gap: 8px; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { padding: 5px 9px; font: 500 12.5px/1.2 var(--font-body); border-right: 1px solid var(--line); min-height: 28px; white-space: nowrap; flex: 1; }
+.seg button:last-child { border-right: 0; }
+.seg button:hover { background: var(--raise); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: #1a1204; font-weight: 600; }
+.tog { padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; font: 500 12.5px/1.2 var(--font-body); min-height: 28px; white-space: nowrap; }
+.tog:hover { background: var(--raise); }
+.tog[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: #2a2210; }
+input[type="range"] { -webkit-appearance: none; appearance: none; height: 26px; background: transparent; margin: 0; width: 100%; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--line); }
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); margin-top: -6px; }
+input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); }
+
+#insp { grid-area: insp; background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; }
+#ctl { padding: 0 14px 16px; overflow-y: auto; flex: 1; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#ctl .sec-h { padding: 14px 2px 8px; }
+.grid-btn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.grid-btn.five { grid-template-columns: repeat(5, 1fr); }
+.grid-btn.five button { font-size: 12px; padding: 4px 2px; }
+.blk { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+.blk h3 { font: 600 12px/1 var(--font-display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; }
+.blk h3 output { white-space: nowrap; font: 500 12px/1 var(--font-mono); color: var(--text); letter-spacing: 0; text-transform: none; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.btn { background: var(--raise); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; font: 600 13px/1.2 var(--font-body); min-height: 36px; }
+.btn:hover { border-color: var(--muted); }
+.btn.prim { background: var(--accent); border-color: var(--accent); color: #1a1204; }
+.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: #2a2210; }
+.sl { display: grid; grid-template-columns: 74px minmax(0, 1fr) 46px; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.sl output { font: 500 12px var(--font-mono); color: var(--text); text-align: right; }
+.stat { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.stat span { font-size: 11.5px; padding: 3px 7px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+.stat span.on { border-color: var(--accent); color: #1a1204; background: var(--accent); font-weight: 600; }
+.fine { color: var(--muted); font-size: 11.5px; line-height: 1.4; margin-top: 10px; }
+
+#info { grid-area: stage; align-self: start; justify-self: end; z-index: 6; width: 340px; max-width: calc(100% - 24px); max-height: calc(100% - 150px); margin: 12px; overflow-y: auto;
+  background: rgba(18, 27, 37, .96); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px 16px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+#info[hidden] { display: none; }
+#info h2 { font: 600 22px/1.1 var(--font-display); letter-spacing: .01em; text-wrap: balance; }
+.ih { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.ih button { width: 28px; height: 28px; border-radius: 6px; color: var(--muted); font-size: 16px; }
+.ih button:hover { background: var(--raise); color: var(--text); }
+.meta { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0 12px; }
+.meta span { font: 500 11.5px/1 var(--font-mono); padding: 4px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+.hit { margin: 0 0 10px; padding: 7px 9px; border: 1px solid #6b4d12; border-radius: 5px; color: var(--accent); font-size: 12.5px; background: rgba(255, 178, 36, .07); }
+.txt { color: #cbd5de; }
+.live { margin: 0 0 10px; padding: 7px 9px; border: 1px solid #23506a; border-radius: 5px; color: #bfe6f7; font-size: 12.5px; background: rgba(86, 194, 240, .07); }
+.live:empty { display: none; }
+.facts { margin: 14px 0 0; border-top: 1px solid var(--line); }
+.facts div { display: grid; grid-template-columns: 42% minmax(0, 1fr); gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.facts dt { color: var(--muted); font-size: 12.5px; }
+.facts dd { font-size: 13px; }
+#info h3 { font: 600 12px/1 var(--font-display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 16px 0 7px; }
+.parts { display: flex; flex-wrap: wrap; gap: 5px; }
+.parts li { font-size: 12px; padding: 3px 7px; border-radius: 4px; background: var(--raise); }
+.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
+.acts .btn { font-weight: 500; min-height: 34px; padding: 6px 8px; }
+.src { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+
+.grid-btn.four { grid-template-columns: repeat(4, 1fr); }
+.grid-btn.four button { font-size: 12px; padding: 4px 2px; }
+.hyd { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 5px; margin-top: 8px; }
+.hyd span { display: flex; flex-direction: column; gap: 2px; padding: 5px 7px; border-radius: 5px; border: 1px solid var(--line); font: 500 12px/1.1 var(--font-mono); color: var(--muted); }
+.hyd span b { font: 600 10.5px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+.hyd span.on { color: var(--text); border-color: currentColor; }
+.hyd span.on b { color: var(--c); }
+.hyd span.ptu { justify-content: center; font: 600 11px/1 var(--font-display); letter-spacing: .08em; }
+.hyd span.ptu.on { color: #1a1204; background: var(--accent); border-color: var(--accent); }
+#cutX { width: 140px; }
+#legend { position: absolute; left: 12px; bottom: 92px; z-index: 4; display: flex; flex-direction: column; gap: 3px; pointer-events: none; max-width: 46%; }
+#legend span { display: flex; align-items: center; gap: 7px; font: 600 11.5px/1 var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: var(--text); background: rgba(12, 19, 27, .72); padding: 4px 8px 4px 6px; border-radius: 4px; width: max-content; }
+#legend i { width: 14px; height: 4px; border-radius: 2px; background: var(--c); }
+#legend span.off { color: var(--muted); }
+#legend span.off i { opacity: .45; }
+#legend em { font-style: normal; font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-size: 11px; }
+body.inside #legend, body.inside #hint { display: none; }
+
+/* ---------- Modi: Modell, Systeme, Flugphysik ---------- */
+#modes { flex: none; }
+#modes button { padding: 6px 14px; font: 600 14px/1.1 var(--font-display); letter-spacing: .07em; text-transform: uppercase; min-height: 32px; }
+.pane { display: none; flex-direction: column; min-height: 0; flex: 1; }
+body[data-mode="model"] #mPane, body[data-mode="sys"] #sysPane, body[data-mode="pof"] #pofPane { display: flex; }
+.tagline { font: 500 11px/1 var(--font-mono); letter-spacing: 0; text-transform: none; color: var(--muted); }
+#doc, #pofChart, #pofSliders, #pofBar, #pofHud, #pofLabels { display: none; }
+body[data-mode="sys"] { grid-template-columns: 260px minmax(0, 1fr) 400px; }
+body[data-mode="pof"] { grid-template-columns: 300px minmax(0, 1fr) 340px; }
+body[data-mode="sys"] #ctl, body[data-mode="pof"] #ctl { display: none; }
+body[data-mode="sys"] #doc { display: block; }
+body[data-mode="sys"][data-rp="ctl"] #ctl { display: block; }
+body[data-mode="sys"][data-rp="ctl"] #doc { display: none; }
+body[data-mode="pof"] #pofChart, body[data-mode="pof"] #pofSliders { display: block; }
+body[data-mode="pof"] #bar { display: none; }
+body[data-mode="pof"] #pofBar { display: flex; }
+body[data-mode="pof"] #pofHud, body[data-mode="pof"] #pofLabels { display: block; }
+body:not([data-mode="model"]) #info { display: none !important; }
+body:not([data-mode="model"]) #hint, body[data-mode="pof"] #labels, body[data-mode="pof"] #legend { display: none; }
+.rpback { display: none; margin: 12px 0 0; width: 100%; }
+body[data-mode="sys"] .rpback { display: block; }
+
+/* Systemliste nach ATA */
+#sysList { overflow-y: auto; flex: 1; min-height: 0; padding: 0 0 12px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#sysList button { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 6px; width: 100%; text-align: left; padding: 6px 12px 6px 13px; border-left: 3px solid transparent; min-height: 36px; }
+#sysList button:hover { background: #162130; }
+#sysList button[aria-current="true"] { background: #22303f; border-left-color: var(--accent); }
+#sysList .ata { font: 500 11.5px/1 var(--font-mono); color: var(--muted); display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+#sysList .ata i, #doc .chips i { width: 9px; height: 9px; border-radius: 2px; background: var(--c); flex: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+#sysList b { font-weight: 500; font-size: 13.5px; line-height: 1.25; }
+
+/* Erklärkarte eines Systems */
+#doc { padding: 4px 18px 20px; overflow-y: auto; flex: 1; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#doc .dh { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin: 14px 0 10px; }
+#doc .dh .ata { display: inline-flex; align-items: center; gap: 7px; font: 500 12px/1 var(--font-mono); color: var(--muted); margin-bottom: 7px; }
+#doc .dh .ata i { width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
+#doc h2, #lesText h2 { font: 600 23px/1.08 var(--font-display); letter-spacing: .01em; text-wrap: balance; }
+#doc .kurz { color: var(--text); font-size: 14.5px; line-height: 1.5; margin: 0 0 10px; }
+#doc p, #lesText p { color: #cbd5de; margin: 0 0 9px; }
+#doc h3, #lesText h3 { font: 600 12px/1 var(--font-display); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
+#doc .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 0 8px; }
+#doc .demo .btn { font-weight: 500; min-height: 34px; padding: 6px 8px; }
+#doc ol.steps { padding: 0; list-style: none; counter-reset: st; }
+#doc ol.steps li { counter-increment: st; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px; margin: 0 0 8px; color: #cbd5de; }
+#doc ol.steps li::before { content: counter(st); font: 600 11.5px/21px var(--font-mono); text-align: center; width: 21px; height: 21px; border-radius: 50%; background: var(--raise); color: var(--accent); }
+#doc ul.exam, #lesText ul { padding-left: 17px; list-style: disc; color: #cbd5de; }
+#doc ul.exam li, #lesText li { margin: 0 0 7px; padding-left: 2px; }
+#doc ul.exam li::marker, #lesText li::marker { color: var(--accent); }
+#doc .cock { padding: 9px 11px; border-radius: 6px; background: #0d1620; border: 1px solid var(--line); color: #cbd5de; font-size: 13.5px; }
+#doc .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+#doc .chips button { font-size: 12.5px; padding: 4px 8px; border-radius: 4px; background: var(--raise); border: 1px solid var(--line); display: flex; align-items: center; gap: 6px; }
+#doc .chips button:hover { border-color: var(--muted); }
+.pc-next .rl-aw-l { min-height: 42px; }
+/* Handy: nur die wichtigsten Werte, damit das Flugzeug darunter Platz hat («screen and», sonst entfernt der Rahmen den Block) */
+@media screen and (max-width: 820px) {
+  #pofHud { padding: 7px 10px 8px; } #pofHud dl { gap: 4px 14px; } #pofHud .x { display: none; } #pofHud dt { font-size: 10.5px; } #pofHud dt i { width: 7px; margin-right: 3px; }
+  #pofHud .st { margin-top: 6px; }
+}
+
+/* Lektionen */
+#lesList { padding: 0 0 8px; border-bottom: 1px solid var(--line); flex: none; list-style: none; margin: 0; }
+#lesList button { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px; align-items: baseline; width: 100%; text-align: left; padding: 4px 12px 4px 13px; border-left: 3px solid transparent; font-size: 13px; line-height: 1.3; color: #cbd5de; }
+#lesList button:hover { background: #162130; }
+#lesList button span { font: 500 11px var(--font-mono); color: var(--muted); }
+#lesList button[aria-current="true"] { background: #22303f; border-left-color: var(--accent); color: var(--text); }
+#lesText { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 16px 20px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#lesText h2 { margin-top: 14px; }
+#lesText .sub { color: var(--muted); font-size: 12.5px; margin: 3px 0 12px; }
+.fx { margin: 10px 0 12px; padding: 9px 11px; border-radius: 6px; background: #0d1620; border: 1px solid var(--line); font: 500 13px/1.65 var(--font-mono); color: var(--text); }
+.fx sub { font-size: 9.5px; }
+#lesText p.key { font-size: 13px; color: var(--muted); }
+#lesText p.key span { color: var(--text); white-space: nowrap; }
+#lesText p.key span::before { content: ''; display: inline-block; width: 12px; height: 3px; border-radius: 2px; background: var(--c); vertical-align: middle; margin: 0 5px 2px 0; }
+#pofHud dt i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; background: var(--c); vertical-align: middle; margin: 0 5px 2px 0; }
+#lesText p.try { border-left: 3px solid var(--accent); padding: 7px 10px; background: rgba(255, 178, 36, .07); color: var(--text); border-radius: 0 5px 5px 0; margin-top: 14px; }
+@media (max-height: 760px) { #pofPane { overflow-y: auto; } #lesText { flex: none; overflow: visible; } }
+
+/* Flugphysik: Werte im Bild, Beschriftung der Kräfte und Winkel */
+#pofLabels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+.plbl { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 12px/1 var(--font-display); letter-spacing: .04em; color: var(--text); background: rgba(12, 19, 27, .86);
+  border: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 4px; padding: 4px 7px; visibility: hidden; will-change: transform; }
+.plbl.ang { font: 500 13px/1 var(--font-mono); border: 1px solid var(--c); padding: 3px 6px; }
+.plbl.mk { font: 500 11px/1 var(--font-mono); padding: 3px 5px; border-left-width: 3px; }
+.plbl.warn { background: #3a1214; border-color: #dc3c3d; color: #ffe3e3; }
+#pofHud { position: absolute; left: 12px; top: 12px; z-index: 4; background: rgba(12, 19, 27, .88); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px 10px; pointer-events: none; max-width: calc(100% - 24px); }
+#pofHud dl { display: grid; grid-template-columns: repeat(4, auto); gap: 6px 16px; margin: 0; }
+#pofHud dl div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+#pofHud dt { font: 500 11px/1.1 var(--font-body); color: var(--muted); white-space: nowrap; }
+#pofHud dt sub, #pofHud .st sub { font-size: 75%; vertical-align: -0.15em; line-height: 0; }
+#pofHud dd { font: 500 14px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
+#pofHud .st { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 9px; max-width: 360px; }
+#pofHud .st span { font: 600 11.5px/1 var(--font-display); letter-spacing: .05em; text-transform: uppercase; padding: 4px 7px 4px 5px; border-radius: 4px; display: flex; gap: 5px; align-items: center; border: 1px solid; color: var(--text); }
+#pofHud .st b { font: 700 10px/14px var(--font-body); width: 14px; height: 14px; border-radius: 50%; text-align: center; color: #0c131b; flex: none; }
+#pofHud .st .good { border-color: #0aac23; background: rgba(10, 172, 35, .14); } #pofHud .st .good b { background: #0aac23; }
+#pofHud .st .warn { border-color: #fbb315; background: rgba(251, 179, 21, .14); } #pofHud .st .warn b { background: #fbb315; }
+#pofHud .st .ser { border-color: #f18a59; background: rgba(241, 138, 89, .16); } #pofHud .st .ser b { background: #f18a59; }
+#pofHud .st .crit { border-color: #dc3c3d; background: rgba(220, 60, 61, .22); } #pofHud .st .crit b { background: #dc3c3d; color: #fff; }
+#pofHud .st .info { border-color: #3a4a5a; background: rgba(140, 156, 171, .1); text-transform: none; letter-spacing: .01em; font-weight: 500; } #pofHud .st .info b { background: #8c9cab; font-style: italic; }
+#pofBar { grid-area: stage; align-self: end; justify-self: center; z-index: 5; margin: 0 12px 12px; flex-wrap: wrap; justify-content: center; gap: 6px 8px; max-width: calc(100% - 24px); }
+.tg { display: flex; flex-wrap: wrap; gap: 5px; }
+.tog.small { min-height: 24px; padding: 2px 8px; font-size: 12px; }
+
+/* Diagramm und Regler */
+#insp { overflow: hidden; }
+#pofChart { padding: 0 14px 10px; flex: none; border-bottom: 1px solid var(--line); }
+#pofChart .sec-h, #pofSliders .sec-h, #doc .sec-h { padding: 14px 2px 8px; }
+#chartSeg button { min-height: 30px; font-size: 12.5px; padding: 4px 3px; }
+#chartSeg sub { font-size: 9px; }
+.chart { position: relative; margin-top: 8px; height: 226px; }
+#pc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; }
+.ctip { position: absolute; left: 0; top: 0; pointer-events: none; background: rgba(12, 19, 27, .96); border: 1px solid var(--line); border-radius: 5px; padding: 5px 7px; font: 500 11.5px/1.4 var(--font-mono); color: var(--text); white-space: nowrap; z-index: 2; }
+.ctip i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; background: var(--c); margin-right: 6px; vertical-align: middle; }
+.clegend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+.clegend:empty { display: none; }
+.clegend span { display: flex; align-items: center; gap: 6px; }
+.clegend i { width: 14px; height: 3px; border-radius: 2px; background: var(--c); }
+.clegend i.dash { background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px); }
+.clegend i.dot { width: 9px; height: 9px; border-radius: 50%; border: 2px solid #121b25; box-shadow: 0 0 0 1px var(--c); }
+.cap { color: var(--muted); font-size: 12px; line-height: 1.45; margin-top: 7px; }
+.cap b { color: var(--text); font-weight: 500; }
+#pofSliders { padding: 0 14px 16px; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+#pofSliders .sl { grid-template-columns: 82px minmax(0, 1fr) 64px; }
+#pofSliders .sl label { white-space: nowrap; }
+#pofSliders .grid-btn button { font-size: 12.5px; }
+
+#tabs { display: none; }
+@media (max-width: 1240px) {
+  body { grid-template-columns: 250px minmax(0, 1fr) 290px; }
+  body[data-mode="sys"] { grid-template-columns: 236px minmax(0, 1fr) 350px; }
+  body[data-mode="pof"] { grid-template-columns: 270px minmax(0, 1fr) 312px; }
+  #head { gap: 18px; }
+  .brand p { display: none; }
+  #hint { display: none; }
+}
+@media (max-width: 900px) {
+  .rpopen { display: none; }
+  body, body[data-mode] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(230px, 46%) auto minmax(0, 1fr); grid-template-areas: "head" "stage" "tabs" "panel"; }
+  #head { padding: 8px 14px; }
+  .brand h1 { font-size: 21px; }
+  .specs { display: none; }
+  #tabs { grid-area: tabs; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  #tabs button { padding: 11px 4px; font: 600 13px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; }
+  #tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  #insp { display: contents; }
+  body[data-mode] #side, body[data-mode] #ctl, body[data-mode] #info, body[data-mode] #bar, body[data-mode] #doc, body[data-mode] #pofChart, body[data-mode] #pofSliders, body[data-mode] #pofBar { grid-area: panel; display: none; border: 0; min-height: 0; overflow-y: auto; background: var(--panel); }
+  #info { width: auto; max-width: none; max-height: none; margin: 0; border-radius: 0; box-shadow: none; align-self: stretch; justify-self: stretch; }
+  #info[hidden] { display: none !important; }
+  body[data-mode][data-tab="teile"] #side { display: flex; }
+  body[data-mode="model"][data-tab="info"] #info, body[data-mode="sys"][data-tab="info"] #doc, body[data-mode="pof"][data-tab="info"] #pofChart { display: block; }
+  body[data-mode="model"][data-tab="bed"] #ctl, body[data-mode="sys"][data-tab="bed"] #ctl, body[data-mode="pof"][data-tab="bed"] #pofSliders { display: block; }
+  body[data-mode="model"][data-tab="ansicht"] #bar, body[data-mode="sys"][data-tab="ansicht"] #bar, body[data-mode="pof"][data-tab="ansicht"] #pofBar { display: flex; align-self: stretch; justify-self: stretch; margin: 0; max-width: none; padding: 12px; align-content: flex-start; justify-content: flex-start; }
+  body[data-mode="sys"] .rpback { display: none; }
+  #pofPane { overflow-y: auto; } #lesText { flex: none; overflow: visible; }
+  #head { gap: 12px; }
+  #modes button { padding: 5px 9px; font-size: 12.5px; min-height: 30px; }
+  #pofHud { left: 6px; top: 6px; padding: 5px 7px 6px; }
+  #pofHud dl { gap: 3px 10px; }
+  #pofHud dt { font-size: 10px; }
+  #pofHud dd { font-size: 12px; }
+  #pofHud .x { display: none; }
+  #pofHud .st { margin-top: 5px; }
+  #pofHud .st span { font-size: 10px; padding: 3px 5px 3px 4px; }
+  .plbl { font-size: 10.5px; padding: 3px 5px; }
+  .plbl.ang { font-size: 11px; }
+  .tool { background: var(--bg); backdrop-filter: none; flex: 1 1 100%; }
+  .tool > div { flex-wrap: wrap; }
+  .lbl { font-size: 10.5px; padding: 3px 5px; }
+  #legend { left: 8px; bottom: 8px; gap: 2px; }
+  #legend span { font-size: 10px; padding: 3px 6px 3px 5px; }
+  #legend em { display: none; }
+  #cutX { width: 100%; }
+  .seg { flex-wrap: wrap; }
+  .seg button { flex: 1 0 auto; border-bottom: 1px solid var(--line); margin-bottom: -1px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body data-tab="teile" data-mode="model">
+<header id="head">
+  <div class="brand"><h1>PC-<span>24</span></h1><p>Aircraft model for the ATPL theory</p></div>
+  <div class="seg" id="modes" role="group" aria-label="Mode"><button type="button" data-m="model" aria-pressed="true">Model</button><button type="button" data-m="sys" aria-pressed="false">Systems</button><button type="button" data-m="pof" aria-pressed="false">Flight physics</button></div>
+  <ul class="specs" aria-label="Key data">
+    <li><b>16.80 m</b><span>Length</span></li>
+    <li><b>17.00 m</b><span>Wingspan</span></li>
+    <li><b>5.30 m</b><span>Height</span></li>
+    <li><b>8.5 t</b><span>Maximum take-off mass</span></li>
+    <li><b>6–10</b><span>Passenger seats</span></li>
+    <li><b>2 × FJ44-4A</b><span>15.2 kN each</span></li>
+  </ul>
+</header>
+
+<aside id="side" aria-label="Selection">
+  <div class="pane" id="mPane">
+    <div class="sec-h"><span>Views</span></div>
+    <div id="presets"></div>
+    <div id="list"></div>
+  </div>
+  <div class="pane" id="sysPane">
+    <div class="sec-h"><span>Systems by ATA chapter</span></div>
+    <ul id="sysList"></ul>
+  </div>
+  <div class="pane" id="pofPane">
+    <div class="sec-h"><span>Flight physics lessons</span><span class="tagline">ATPL 081</span></div>
+    <ol id="lesList"></ol>
+    <article id="lesText"></article>
+  </div>
+</aside>
+
+<section id="stage" aria-label="3D view of the aircraft">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Building the aircraft</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. Click a part for its details, double-click to fly to it.</p>
+  <div id="legend" aria-hidden="true"></div>
+  <div id="pofLabels" aria-hidden="true"></div>
+  <div id="pofHud" aria-live="polite"></div>
+</section>
+
+<section id="info" aria-live="polite" hidden></section>
+
+<div id="bar" role="toolbar" aria-label="Set the view">
+  <div class="tool"><span>Fuselage cut</span><div>
+    <div class="seg" id="cutSeg"><button type="button" data-c="aus">Off</button><button type="button" data-c="laengs">Lengthwise</button><button type="button" data-c="oben">Top open</button><button type="button" data-c="quer">Cross</button></div>
+    <input type="range" id="cutX" min="0.5" max="15.5" step="0.05" value="7" aria-label="Position of the cross-section" hidden>
+  </div></div>
+  <div class="tool"><span>Labels</span><div>
+    <div class="seg" id="lblSeg"><button type="button" data-l="1">On</button><button type="button" data-l="0">Off</button></div>
+  </div></div>
+  <div class="tool"><span>Camera</span><div>
+    <div class="seg" id="camSeg"><button type="button" data-v="home">Oblique</button><button type="button" data-v="side">Side</button><button type="button" data-v="top">Top</button><button type="button" data-v="front">Front</button><button type="button" data-v="rear">Rear</button><button type="button" data-v="cockpit">Cockpit</button><button type="button" data-v="pilot">Pilot</button><button type="button" data-v="cabin">Cabin</button></div>
+  </div></div>
+</div>
+
+<div id="pofBar" role="toolbar" aria-label="Flight physics view">
+  <div class="tool"><span>Show</span><div class="tg" id="pofShow"><button type="button" class="tog" data-k="forces">Forces</button><button type="button" class="tog" data-k="angles">Angle</button><button type="button" class="tog" data-k="ruler">MAC ruler</button><button type="button" class="tog" data-k="flow">Airflow</button><button type="button" class="tog" data-k="vortex">Vortices</button><button type="button" class="tog" data-k="shock">Shock</button><button type="button" class="tog" data-k="wake">Wing wake</button></div></div>
+  <div class="tool"><span>Camera</span><div>
+    <div class="seg" id="pofCam"><button type="button" data-v="lesson">Lesson</button><button type="button" data-v="pside">Side</button><button type="button" data-v="pmid">Wing from the side</button><button type="button" data-v="p34">Oblique</button><button type="button" data-v="pfront">Front</button><button type="button" data-v="pwing">Wing from above</button><button type="button" data-v="prear">Rear</button><button type="button" data-v="ptop">Top</button></div>
+  </div></div>
+</div>
+
+<aside id="insp">
+  <section id="ctl" aria-label="Controls">
+    <button type="button" class="btn rpback" id="rpBack">‹ Back to the explanation</button>
+    <div class="sec-h"><span>Flight phase</span></div>
+    <div class="grid-btn" id="phases"><button type="button" data-p="park">Parked</button><button type="button" data-p="to">Take-off</button><button type="button" data-p="cruise">Cruise</button><button type="button" data-p="ldg">Landing</button><button type="button" data-p="roll">Roll-out</button></div>
+
+    <div class="blk"><h3>Landing gear <output id="gearOut">down</output></h3>
+      <div class="two"><button type="button" class="btn" id="gearBtn">Retract gear</button><button type="button" class="btn" id="doorBtn" aria-pressed="false">Open doors</button></div>
+    </div>
+
+    <div class="blk"><h3>Flaps <output id="flapOut">0</output></h3>
+      <div class="seg" id="flapSeg"><button type="button" data-f="0">0</button><button type="button" data-f="1">8</button><button type="button" data-f="2">15</button><button type="button" data-f="3">33</button></div>
+    </div>
+
+    <div class="blk"><h3>Spoilers</h3>
+      <div class="sl"><label for="sbS">Speed brake</label><input type="range" id="sbS" min="0" max="100" value="0"><output id="sbOut">0 %</output></div>
+      <button type="button" class="btn" id="gsBtn" aria-pressed="false" style="width:100%;margin-top:6px">Extend ground spoilers</button>
+    </div>
+
+    <div class="blk"><h3>Control column and pedals <button type="button" class="tog" id="ctrNeutral" style="min-height:22px;padding:2px 7px">Neutral</button></h3>
+      <div class="sl"><label for="rollS">Roll</label><input type="range" id="rollS" min="-100" max="100" value="0"><output id="rollOut">0</output></div>
+      <div class="sl"><label for="pitchS">Pitch</label><input type="range" id="pitchS" min="-100" max="100" value="0"><output id="pitchOut">0</output></div>
+      <div class="sl"><label for="yawS">Rudder</label><input type="range" id="yawS" min="-100" max="100" value="0"><output id="yawOut">0</output></div>
+      <div class="sl"><label for="thsS">Stabilizer</label><input type="range" id="thsS" min="-50" max="100" value="0"><output id="thsOut">0.0°</output></div>
+    </div>
+
+    <div class="blk"><h3>Engines <output id="n1Out">N1 0 | 0 %</output></h3>
+      <div class="grid-btn" id="engBtns"><button type="button" data-e="0" aria-pressed="false">ENG 1</button><button type="button" data-e="1" aria-pressed="false">ENG 2</button></div>
+      <div class="sl" style="margin-top:8px"><label for="thrS">Thrust levers</label><input type="range" id="thrS" min="0" max="100" value="0"><output id="thrOut">IDLE</output></div>
+    </div>
+
+    <div class="blk"><h3>Systems <output id="sysOut">Battery</output></h3>
+      <div class="grid-btn" id="sysBtns"><button type="button" data-s="ext" aria-pressed="false">External power</button><button type="button" data-s="qpm" aria-pressed="false">Quiet Power Mode</button><button type="button" data-s="genf" aria-pressed="false">Generators fail</button></div>
+      <div class="hyd" id="hydOut"></div>
+      <div class="sl" style="margin-top:6px"><label for="fuelS">Fuel</label><input type="range" id="fuelS" min="0" max="100" value="62"><output id="fuelOut">62 %</output></div>
+    </div>
+
+    <div class="blk"><h3>Exterior lighting</h3>
+      <div class="two"><button type="button" class="btn" id="lightBtn" aria-pressed="false">Lights on</button><button type="button" class="btn" id="radarBtn" aria-pressed="false">Weather radar</button></div>
+      <div class="stat" id="stat"></div>
+      <p class="fine">Teaching model with the main dimensions of the original; the shape was matched to photos. Movements and system logic are simplified and smoothed over time; contours, engine inside and line routing are approximated. The coloured stripes in the lines show where fuel, hydraulic fluid, electricity or air is flowing.</p>
+    </div>
+  </section>
+
+  <section id="doc" aria-live="polite"></section>
+
+  <section id="pofChart" aria-label="Diagram">
+    <div class="sec-h"><span>Diagram</span><span class="tagline" id="pcSub"></span></div>
+    <div class="grid-btn" id="chartSeg"><button type="button" data-c="profil">Aerofoil</button><button type="button" data-c="cl">C<sub>L</sub>–α</button><button type="button" data-c="drag">Drag</button><button type="button" data-c="mach">Mach–altitude</button><button type="button" data-c="turn">Turn</button><button type="button" data-c="stab">Gust</button></div>
+    <div class="chart" id="pcBox"><canvas id="pc" aria-label="Diagram of the flight state"></canvas><div class="ctip" id="pcTip" hidden></div></div>
+    <div class="clegend" id="pcLeg"></div>
+    <p class="cap" id="pcCap"></p>
+  </section>
+
+  <section id="pofSliders" aria-label="Flight state">
+    <div class="sec-h"><span>Flight state</span><button type="button" class="tog small" id="pofReset">Reload lesson</button></div>
+    <div class="sl"><label for="pIas">Speed IAS</label><input type="range" id="pIas" min="60" max="320" step="1"><output id="pIasO"></output></div>
+    <div class="sl"><label for="pAl">AoA α</label><input type="range" id="pAl" min="-4" max="40" step="0.1"><output id="pAlO"></output></div>
+    <div class="sl"><label for="pGam">Path γ</label><input type="range" id="pGam" min="-10" max="15" step="0.5"><output id="pGamO"></output></div>
+    <div class="sl"><label for="pPhi">Bank φ</label><input type="range" id="pPhi" min="0" max="75" step="1"><output id="pPhiO"></output></div>
+    <div class="sl"><label for="pAlt">Height</label><input type="range" id="pAlt" min="0" max="45000" step="500"><output id="pAltO"></output></div>
+    <div class="sl"><label for="pMass">Mass</label><input type="range" id="pMass" min="5.5" max="8.5" step="0.1"><output id="pMassO"></output></div>
+    <div class="sl"><label for="pCg">Centre of gravity</label><input type="range" id="pCg" min="10" max="60" step="1"><output id="pCgO"></output></div>
+    <div class="blk"><h3>Flaps <output id="pConfO"></output></h3>
+      <div class="seg" id="pConf"><button type="button" data-f="0">0</button><button type="button" data-f="1">8</button><button type="button" data-f="2">15</button><button type="button" data-f="3">33</button></div>
+    </div>
+    <div class="blk"><h3>Systems and failures</h3>
+      <div class="grid-btn"><button type="button" id="pGear" aria-pressed="false">Landing gear</button><button type="button" id="pTrim" aria-pressed="true">Mach trim</button><button type="button" id="pLaw" aria-pressed="true">Stick pusher</button></div>
+      <button type="button" class="btn prim" id="pGust" style="width:100%;margin-top:8px">Trigger gust</button>
+      <p class="fine">Simplified teaching model with rounded values for the PC-24, not manufacturer data. Thrust, drag and tail force are shown five times larger in the picture.</p>
+    </div>
+  </section>
+</aside>
+
+<nav id="tabs" aria-label="Areas">
+  <button type="button" data-tab="teile" aria-selected="true">Systems</button>
+  <button type="button" data-tab="info" aria-selected="false">Info</button>
+  <button type="button" data-tab="bed" aria-selected="false">Controls</button>
+  <button type="button" data-tab="ansicht" aria-selected="false">View</button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="pc24.js"></script>
+</body>
+</html>
