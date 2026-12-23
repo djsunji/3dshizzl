@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-205 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+208 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (21)</summary>
@@ -137,13 +137,17 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>031 Mass &amp; Balance</b> (3)</summary>
+<summary><b>031 Mass &amp; Balance</b> (4)</summary>
 
 **Loading & balance**
 
 - [Mass & Balance: Loading, CG & Trim](beladung/)
 - [Aircraft Weighing & Standard Masses](waegung/)
 - [Cargo Loading & Floor Limits](fracht/)
+
+**Helicopter mass & balance**
+
+- [Helicopter Mass & Balance](helicopter-balance/)
 
 </details>
 
@@ -283,7 +287,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>062 Radio Navigation</b> (14)</summary>
+<summary><b>062 Radio Navigation</b> (15)</summary>
 
 **Radio aids & radar**
 
@@ -295,6 +299,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [ILS from the Inside](ils/)
 - [GBAS & MLS](gbas-mls/)
 - [Primary, Secondary & Weather Radar](radar/)
+- [Radar Vectors & PAR](radar-vectors/)
 - [ADS-B & Surveillance](adsb/)
 - [CPDLC & ACARS](datalink/)
 
@@ -334,7 +339,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (17)</summary>
+<summary><b>081 Principles of Flight</b> (18)</summary>
 
 **Lift, drag & high speed**
 
@@ -355,6 +360,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Flight Envelope: V-n Diagram, Gusts & Spin](flugbereich/)
 - [Upset Recovery: Nose High, Nose Low & Stall](upset-recovery/)
 - [Spin & Recovery](spin-recovery/)
+- [Tailplane Stall](tailplane-stall/)
 - [VMCA & Asymmetric Thrust: Engine Failure at the Edge of Control](vmca/)
 - [Crosswind & Landing Technique](seitenwind/)
 - [Forced Landing: Engine Failure in a C172](notlandung/)
