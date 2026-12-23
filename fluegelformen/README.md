@@ -1,0 +1,15 @@
+# Flügelformen und Bauweisen (Wing Planforms & Configurations)
+
+**Im Browser öffnen:** [djsunji.github.io/3dshizzl/fluegelformen](https://djsunji.github.io/3dshizzl/fluegelformen/)
+
+`fluegelformen/index.html`, Fach 081. 25 Lektionen in fünf Gruppen (Measuring a wing, Where the stall begins, Swept wings, Delta wings, Aircraft layouts), dazu vier freie Reiter: **Stall** (sechs Grundrisse im Windkanal, Anstellwinkel, Schränkung, Grenzschichtzaun, Sägezahn, Vorflügel), **Planform** (neun Flugzeuge mit Spannweite, MAC, Pfeilung, Machzahl senkrecht zum Flügel, V-Stellung), **Layout** (Leitwerk hinten, Ente, T-Leitwerk, Delta mit Elevons, Nurflügler, Hoch- und Tiefdecker) und **Compare** (acht Flugzeuge mit gleicher Flügelfläche oder in wahrer Grösse).
+
+- **Orte:** Prüfflügel in der Windkanalhalle, ein Flugzeug am Himmel, acht Flugzeuge nebeneinander.
+- **Rechnung** (`src/js/05-rechnen.js`, ohne Browser prüfbar): Die Auftriebsverteilung kommt aus den Hufeisenwirbeln von `winglets/`. Ein Streifen reisst ab, sobald sein örtlicher Auftriebsbeiwert die Grenze seines Profils übersteigt. Daraus folgen der Ort des ersten Abrisses, die Wanderung des Druckpunkts und das Aufbäumen. Der Auftrieb des Deltas teilt sich nach Polhamus in einen Anteil der Umströmung und einen der Vorderkantenwirbel. Fläche, MAC und Pfeilung werden am Umriss jedes Flugzeugs gemessen.
+- **Flugzeuge aus dem Repo:** A321neo, Cessna 172, Concorde (mit beweglichen Elevons und Nase), CRJ900 und F/A-18C.
+- **Neu gebaut** (`30-typen.js`): Spitfire V, Long-EZ, X-29A, F-14A mit schwenkbaren Flügeln und B-2A mit Spreizklappen. Die ersten vier folgen Zeichnungen in NACA- und NASA-Berichten. Die B-2A stützt sich nur auf bekannte Hauptmasse, eine offizielle Zeichnung lag nicht vor.
+- **Kamera:** `fitCam()` in `70-start.js` sucht zu jeder Blickrichtung den Abstand, bei dem das ganze Flugzeug neben Wertekarte und Knöpfen Platz hat, am Computer und am Handy.
+- **Lehrwerte, keine Herstellerdaten:** Abrisswinkel, kritische Machzahlen, Kräfte im Schiebeflug, Kräfte an Leitwerk und Ente, das Nicken der Ente und der Deep Stall. Rumpf und Triebwerke fehlen in der Rechnung.
+- **Quellen:** [Spitfire VA, Abrissverhalten, NACA L-353](https://ntrs.nasa.gov/citations/19930092581), [X-29A, Auftrieb und Widerstand, NASA TP-3414](https://ntrs.nasa.gov/citations/19950012150), [X-29A, Programm, NASA TM-100413](https://ntrs.nasa.gov/citations/19880008260), [Long-EZ, NASA TP-2256](https://ntrs.nasa.gov/citations/19840018592), [F-14, NASA TM-88287](https://ntrs.nasa.gov/citations/19870018230) und [NASA TM-100444](https://ntrs.nasa.gov/citations/19880020709).
+
+Bauen: `node fluegelformen/src/build.js`, prüfen: `node fluegelformen/src/pruefen.js` (465 Prüfungen). Nach Änderungen an den Flugzeugen, an `steuerung/src/js/20-szene.js`, `25-welt.js`, `winglets/src/js/05-rechnen.js`, `30-stroemung.js`, `35-pruefling.js` oder an `gemeinsam/` neu bauen. Für Tests steht `window.WPC` bereit: `WPC.stop = true` hält die Bildschleife an, `WPC.frame(jetzt, dt)` zeichnet ein Bild, `WPC.openLesson(k, schritt)` öffnet eine Lektion.
