@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-168 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+169 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (20)</summary>
@@ -199,7 +199,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (25)</summary>
+<summary><b>050 Meteorology</b> (26)</summary>
 
 **Atmosphere**
 
@@ -239,6 +239,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Reports & images**
 
 - [METAR to Sky: Weather Reports in 3D](metar/)
+- [How Weather Is Measured](wettermessung/)
 - [Satellite & Radar Images](satellitenbild/)
 
 </details>
