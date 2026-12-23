@@ -13,6 +13,7 @@
 /*RAHMEN*/
 /*BASECSS*/
 #stage{background:#dfe7f1;container:stage/inline-size}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(8,16,30,.26) 100%)}
 :root[data-theme=dark] #stage{background:#0b1426}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
 /* Beschriftungen im Bild */
@@ -226,7 +227,7 @@
   </div>
 </header>
 <main class="ar-stage" id="stage" aria-label="3D view of a runway with an airliner that stops or continues its take-off">
-  <canvas id="cv"></canvas>
+  <canvas id="cv"></canvas><div class="vig" aria-hidden="true"></div>
   <div id="labels"></div>
   <div id="load">Loading the airport …</div>
   <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>

@@ -90,7 +90,7 @@ function step(now, dt) {
   } else if (S.view === 'end') { controls.target.copy(craft.position).add(V(0, 5, 0)); camera.lookAt(controls.target); }
   else if (ck) { craft.updateMatrixWorld(true); _p1.copy(_p0).invert().premultiply(craft.matrixWorld); if (k0 === craft.scale.x) { camera.position.applyMatrix4(_p1); controls.target.applyMatrix4(_p1); } if (controls.update()) dirty = true; }
   else { if (FOLLOW[S.view] && delta.lengthSq() > 0) { camera.position.add(delta); controls.target.add(delta); } if (controls.update()) dirty = true; }
-  if (S.view === 'end' && !tw) { const d = camera.position.distanceTo(controls.target), f = clamp(2 * Math.atan(64 / d) / DEG, 6, 44); if (Math.abs(f - camera.fov) > 0.02) { camera.fov = f; camera.updateProjectionMatrix(); PX.k = 2 * Math.tan(f / 2 * DEG) / stage.clientHeight; lineMats.forEach(m => { m.uniforms.uPx.value = PX.k; }); dirty = true; } }
+  if (S.view === 'end' && !tw) { const d = camera.position.distanceTo(controls.target), f = clamp(2 * Math.atan(50 / d) / DEG, 6, 44); if (Math.abs(f - camera.fov) > 0.02) { camera.fov = f; camera.updateProjectionMatrix(); PX.k = 2 * Math.tan(f / 2 * DEG) / stage.clientHeight; lineMats.forEach(m => { m.uniforms.uPx.value = PX.k; }); dirty = true; } }
   const dist = camera.position.distanceTo(controls.target), nr = ck || S.view === 'end' ? 2 : S.view === 'wheel' ? 0.12 : clamp(Math.min(dist * 0.02, camera.position.y * 0.3), 0.3, 60); if (Math.abs(camera.near - nr) / nr > 0.2) { camera.near = nr; camera.updateProjectionMatrix(); }
   if (now - lastUi > 150 || uiDirty) { lastUi = now; uiDirty = false; drawHud(); if (S.mode === 'decide' && !TR.done) setOut('#decV', `${Math.round(cur.a.v)} kt  ·  V1 ${Math.round(P0.v1)}`); setOut('#tOut', tTxt()); if (document.activeElement !== tSl) tSl.value = tNow(); }
   if (dirty) { render(); updLabels(); dirty = false; } updCall(); if (callEl.classList.contains('on')) $('#hint').classList.add('gone'); drawPanels(now);
@@ -98,7 +98,7 @@ function step(now, dt) {
 // Cockpit in zwei Durchgängen: erst die Landschaft, dann das Flugzeug mit eigener naher Schnittebene
 function render() {
   if (S.view !== 'cockpit') { camera.layers.enable(0); camera.layers.enable(1); renderer.render(scene, camera); return; }
-  camera.layers.set(0); renderer.render(scene, camera); renderer.autoClear = false; renderer.clearDepth(); camera.layers.set(1); const n = camera.near, f = camera.far; camera.near = 0.04; camera.far = 60; camera.updateProjectionMatrix(); const bg = scene.background; scene.background = null; renderer.shadowMap.autoUpdate = false; renderer.render(scene, camera); renderer.shadowMap.autoUpdate = true; scene.background = bg; camera.near = n; camera.far = f; camera.updateProjectionMatrix(); renderer.autoClear = true;
+  camera.layers.set(0); renderer.render(scene, camera); renderer.autoClear = false; renderer.clearDepth(); camera.layers.set(1); const n = camera.near, f = camera.far; camera.near = 0.04; camera.far = 60; camera.updateProjectionMatrix(); const bg = scene.background; scene.background = null; const hi = hemiL.intensity; hemiL.intensity = hi * 0.62; renderer.shadowMap.autoUpdate = false; renderer.render(scene, camera); renderer.shadowMap.autoUpdate = true; hemiL.intensity = hi; scene.background = bg; camera.near = n; camera.far = f; camera.updateProjectionMatrix(); renderer.autoClear = true;
 }
 let hold = !!window.RTO3D_HOLD;
 function tick(now) { requestAnimationFrame(tick); if (hold) return; const dt = clamp((now - last) / 1000, 0, 0.1); last = now; step(now, dt); }

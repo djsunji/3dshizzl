@@ -17,14 +17,13 @@ function setSurface() {
 /* Tore: V1, erste Handlung und Halt; beim Weiterstarten Abheben und 35 ft */
 const stopTxt = R => R.stop === null ? 'Still rolling' : R.off ? 'Off the end' : 'Stopped';
 function buildMarks() {
-  for (const m of MARKS) m.on = false; const L = [], R = RUN.a; let i = 0; if (S.mode !== 'heat' && !(S.mode === 'decide' && !TR.done)) {
-    const add = (x, h, col, txt, cls) => { if (i >= MARKS.length) return; const w = RW.H + 6, m = MARKS[i++]; m.on = true; m.p.set(x, h + 2, -w); L.push({ p: seg(V(x, 0.3, -w), V(x, h, -w), 6), c: col }, { p: seg(V(x, 0.3, w), V(x, h, w), 6), c: col }, { p: seg(V(x, h, -w), V(x, h, w), 12), c: col, a: 0.6 }); setLabel(m.o, txt, undefined, 'lbl v ' + cls); };
+  for (const m of MARKS) m.on = false; for (const m of CURT) m.visible = false; const R = RUN.a; let i = 0; if (S.mode !== 'heat' && !(S.mode === 'decide' && !TR.done)) {
+    const add = (x, h, col, txt, cls) => { if (i >= MARKS.length) return; const w = RW.H + 6, m = MARKS[i++]; m.on = true; m.p.set(x, h + 2, -w); const q = CURT[i - 1]; q.visible = true; q.position.set(x, 0.1, 0); q.scale.set(1, h, 2 * w); q.material.uniforms.uC.value.set(col); setLabel(m.o, txt, undefined, 'lbl v ' + cls); };
     const v1 = RJ.evOf(R, 'v1') || (() => { const q = R.tr.find(z => z.v >= R.p.v1); return q ? q : null; })(); const ref = v1 || (() => { const g = RUN.b && RUN.b.tr.find(z => z.v >= R.p.v1 - 0.2); return g || null; })();
-    if (ref) add(ref.x, 9, '#0b2350', `V1 <small>${Math.round(R.p.v1)} kt</small>`, ''); const a = RJ.evOf(R, 'act'), e = R.tr[R.tr.length - 1]; if (a && (!ref || Math.abs(a.x - ref.x) > 12)) add(a.x, 14, C.a, `First action <small>${Math.round(a.v)} kt</small>`, 'pk');
+    if (ref) add(ref.x, 11, '#3f7dff', `V1 <small>${Math.round(R.p.v1)} kt</small>`, ''); const a = RJ.evOf(R, 'act'), e = R.tr[R.tr.length - 1]; if (a && (!ref || Math.abs(a.x - ref.x) > 12)) add(a.x, 14, C.a, `First action <small>${Math.round(a.v)} kt</small>`, 'pk');
     if (R.stop !== null) add(e.x, 14, R.off ? C.bad : C.ok, stopTxt(R), R.off ? 'red' : 'grn'); for (const [k, n] of [['lof', 'Lift-off'], ['scr', '35 ft']]) { const q = RJ.evOf(R, k); if (q) add(q.x, Math.max(14, q.h), C.ok, n, 'grn'); }
     if (RUN.b && RUN.b.stop !== null && S.cmp === 'ref' && Math.abs(RUN.b.stop - (R.stop || 0)) > 40) add(RUN.b.stop, 14, C.b, 'Blue stops', 'bl');
   }
-  if (!L.length) L.push({ p: [V(0, -50, 0), V(1, -50, 0)], c: C.a }); tubeGeo(L, markL.geometry);
 }
 
 /* ---------- Flugzeuge an die Stelle ---------- */

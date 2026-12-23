@@ -5,6 +5,7 @@
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/rejected-takeoff](https://djsunji.github.io/3dshizzl/rejected-takeoff/)
 
 - Ein A321neo bricht ab oder startet weiter, ein blaues Vergleichsflugzeug macht es anders. Farbige Bänder neben der Piste zeigen Beschleunigen, Reagieren, Bremsaufbau, volles Bremsen und die Restpiste
+- Ein Triebwerksbrand mit Rauch und Feuerschein, Gischt auf nasser Piste, zerbrochene EMAS-Blöcke und Energie, die in Tropfen von einem Glaszylinder in den nächsten fliesst
 - Störungen: Triebwerksausfall, Triebwerksbrand, Reifenplatzer, Türmeldung, Konfigurationswarnung, offenes Cockpitfenster und klemmendes Höhenruder, bei frei wählbarer Geschwindigkeit
 - Reiter Stop: Reaktionszeit, Autobrake, Pedale, Störklappen, Umkehrschub, Anti-skid, nasse Piste mit trockener V1, Masse, Wind, Temperatur, RESA oder EMAS, dazu Kurve, Energiebilanz und Ablauf
 - Reiter Decide: im Cockpit STOP oder GO drücken. Die Übung misst die Reaktionszeit und zeigt, wo das Flugzeug steht
@@ -21,7 +22,7 @@ node rejected-takeoff/src/build.js
 node rejected-takeoff/src/pruefen.js
 ```
 
-`build.js` fügt alles zu `rejected-takeoff/index.html` zusammen. Es nimmt Rahmen und Volumenwolken aus `gemeinsam/`, Startrechnung, Landschaft und Flughafen aus `startschub/`, das Rad aus `fahrwerk/`, Flammen und Rauch aus `triebwerksstart/` und die A321neo aus `a321neo/`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.RTO3D`; `window.RTO3D_HOLD = true` vor dem Laden hält die Schleife an.
+`build.js` fügt alles zu `rejected-takeoff/index.html` zusammen. Es nimmt Rahmen und Volumenwolken aus `gemeinsam/`, Startrechnung, Landschaft und Flughafen aus `startschub/`, das Rad aus `fahrwerk/`, Flammen und Rauch aus `triebwerksstart/` und die A321neo aus `a321neo/`. Farben, Belag und Wolken der Landschaft stimmt `build.js` für dieses Modell feiner ab (Liste `FEIN`). Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.RTO3D`; `window.RTO3D_HOLD = true` vor dem Laden hält die Schleife an.
 
 ## Hinweis
 
