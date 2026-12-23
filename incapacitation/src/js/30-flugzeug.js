@@ -35,6 +35,9 @@ function takeTris(o, keep) {
 }
 const SEAT = [-1, 1].map(s => { const g = group(ACF); for (const o of SEATM) { const m = mesh(takeTris(o, (x, z) => z * s > 0 && x > XR(3.13)), o.material, g); m.raycast = () => {}; } return g; });
 { const rest = group(ACF); for (const o of SEATM) { const m = mesh(takeTris(o, x => x <= XR(3.13)), o.material, rest); m.raycast = () => {}; o.visible = false; o.userData.gone = true; } SEAT.rest = rest; }
+// Lehnen: im Blick von hinten durchscheinend, damit man die Menschen davor sieht
+const SEATG = []; for (const g of [...SEAT, SEAT.rest]) g.traverse(o => { if (o.isMesh) { const m = o.material = o.material.clone(); m.userData.op = m.opacity; m.userData.tr = m.transparent; SEATG.push(o); } });
+let seatV = null; function seatGlass(on) { if (seatV === on) return; seatV = on; SEATG.forEach(o => { const m = o.material; m.transparent = on || m.userData.tr; m.opacity = on ? 0.2 : m.userData.op; m.depthWrite = !on; m.needsUpdate = true; o.renderOrder = on ? 6 : 0; }); }
 const DOOR = group(ACF); { const b = rootBox(DOORMESH[0]); DOOR.position.set(b.min.x, 0, b.min.z); DOOR.userData.b = b; DOORMESH.forEach(o => { const g = takeTris(o, () => true); g.translate(-b.min.x, 0, -b.min.z); const m = o.material.clone(); m.transparent = true; DOOR.userData.m = m; mesh(g, m, DOOR).raycast = () => {}; o.visible = false; o.userData.gone = true; }); }
 // Grosse Sammelteile (Decke, Verkleidung) quer teilen: für den Blick von vorn verschwindet nur das obere Stück
 for (const o of parts) { const b = rootBox(o); if (o.userData.gone || FRONTCUT.includes(o) || b.max.y < 4.8 || b.max.y - b.min.y < 1) continue; const up = (x, z, y) => (y > 4.72 && x > XR(3.7)) || (y > 4.44 && x > XR(2.35)), hi = mesh(takeTris(o, up), o.material, ACF), lo = mesh(takeTris(o, (x, z, y) => !up(x, z, y)), o.material, ACF); hi.raycast = lo.raycast = () => {}; o.visible = false; o.userData.gone = true; FRONTCUT.push(hi); TOPS.push(lo, hi); }
@@ -47,35 +50,10 @@ function setInside(v) {
   if (cutV !== front || on !== wasIn) { wasIn = on; cutV = front; FRONTCUT.forEach(o => { o.visible = !front; }); for (const k of SKINP) if (E.G[k]) E.G[k].visible = !front; }
 }
 
-/* ---------- Menschen: Gelenke an Hüfte, Knie, Schulter, Ellbogen und Hals ---------- */
-function roundBox(w, h, d, r) {
-  r = Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001); const s = new T.Shape(), x = w / 2 - r, y = h / 2 - r;
-  s.moveTo(-x, -h / 2); s.lineTo(x, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -y); s.lineTo(w / 2, y); s.quadraticCurveTo(w / 2, h / 2, x, h / 2); s.lineTo(-x, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, y); s.lineTo(-w / 2, -y); s.quadraticCurveTo(-w / 2, -h / 2, -x, -h / 2);
-  const g = new T.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r * 0.6, bevelSegments: 3, curveSegments: 5 }); g.translate(0, 0, -(d - 2 * r) / 2); g.computeVertexNormals(); return g;
-}
-// Blick nach +x, linke Seite −z, Ursprung in der Hüfte. Gestalt aus gesundheit/src/js/46-flugzeug.js, hier mit Gelenken
-function person(o) {
-  const g = new T.Group(), up = group(g), sh_ = mStd(o.shirt, { roughness: 0.75 }), skin = mStd(o.skin, { roughness: 0.6 }), hair = mStd(o.hair, { roughness: 0.75 }), tr = mStd('#0c111b', { roughness: 0.85 }), shoe = mStd('#121418', { roughness: 0.35 }), gold = mStd('#e5b84a', { roughness: 0.35, metalness: 0.5 }), navy = mStd(o.tie || '#141c2c', { roughness: 0.6 }), white = mStd('#fbfbf8', { roughness: 0.4 }), iris = mStd('#33404a', { roughness: 0.2 }), lip = mStd(o.lip || '#b8736a', { roughness: 0.5 });
-  const hy = 0.86, tl = hy - 0.42, prof = [[0, 0], [0.13, 0], [0.14, 0.08], [0.155, tl * 0.55 + 0.1], [0.165, tl + 0.13], [0.135, tl + 0.2], [0.07, tl + 0.24], [0.05, tl + 0.25], [0, tl + 0.25]].map(q => new T.Vector2(q[0], q[1]));
-  mesh(new T.LatheGeometry(prof, 28), sh_, up, [0.01, 0.11, 0], [0, 0, 0.1]).scale.set(0.72, 1, 1.32); const fr = group(up, [0.01, 0.11, 0]); fr.rotation.z = 0.1;
-  const tie = new T.Shape(); tie.moveTo(-0.012, 0); tie.lineTo(0.012, 0); tie.lineTo(0.022, -tl - 0.02); tie.lineTo(0, -tl - 0.05); tie.lineTo(-0.022, -tl - 0.02); tie.closePath(); mesh(new T.ExtrudeGeometry(tie, { depth: 0.008, bevelEnabled: false }), navy, fr, [0.116, tl + 0.17, 0], [0, Math.PI / 2, 0]);
-  for (const s of [-1, 1]) { mesh(new T.BoxGeometry(0.012, 0.05, 0.05), sh_, fr, [0.105, tl + 0.18, s * 0.03], [s * 0.6, 0, -0.25]); if (o.stripes) { const ep = group(fr, [-0.01, tl + 0.2, s * 0.125]); ep.rotation.x = s * -0.18; mesh(roundBox(0.11, 0.012, 0.05, 0.005), navy, ep); for (let k = 0; k < o.stripes; k++) mesh(new T.BoxGeometry(0.006, 0.004, 0.052), gold, ep, [0.035 - k * 0.016, 0.007, 0]); } }
-  mesh(new T.SphereGeometry(0.15, 18, 12), tr, g, [-0.02, 0.07, 0]).scale.set(1, 0.55, 1.2); mesh(roundBox(0.1, 0.03, 0.34, 0.012), tr, up, [-0.03, 0.155, 0]);
-  const legs = [-1, 1].map(s => { const hip = group(g, [0.02, 0.06, s * 0.095]); mesh(new T.CapsuleGeometry(0.07, 0.34, 6, 14), tr, hip, [0.19, 0, 0], [0, 0, Math.PI / 2]); const kn = group(hip, [0.4, 0, 0]); mesh(new T.CapsuleGeometry(0.056, 0.32, 6, 14), tr, kn, [0, -0.21, 0]); mesh(roundBox(0.25, 0.075, 0.095, 0.03), shoe, kn, [0.06, -0.44, 0]); return { hip, kn, s }; });
-  const arms = [-1, 1].map(s => { const sh = group(up, [0.01, hy - 0.25, s * 0.205]), tw = group(sh); mesh(new T.CapsuleGeometry(0.05, 0.11, 6, 14), sh_, tw, [0, -0.06, 0]); mesh(new T.CapsuleGeometry(0.041, 0.12, 6, 12), skin, tw, [0, -0.17, 0]); const el = group(tw, [0, -0.27, 0]); mesh(new T.CapsuleGeometry(0.037, 0.2, 6, 12), skin, el, [0.12, 0, 0], [0, 0, Math.PI / 2]); const hand = mesh(new T.SphereGeometry(0.038, 14, 10), skin, el, [0.265, 0, 0]); hand.scale.set(1.35, 0.7, 0.85); return { sh, tw, el, s }; });
-  mesh(new T.CylinderGeometry(0.041, 0.047, 0.09, 16), skin, up, [0.07, hy - 0.14, 0]);
-  const hd = group(up, [0.07, hy - 0.1, 0]); mesh(new T.SphereGeometry(0.1, 32, 24), skin, hd, [0, 0.11, 0]).scale.set(0.98, 1.1, 0.84); mesh(new T.SphereGeometry(0.07, 24, 16), skin, hd, [0.012, 0.07, 0]).scale.set(0.95, 0.92, 1); mesh(new T.SphereGeometry(0.016, 14, 10), skin, hd, [0.097, 0.088, 0], [0, 0, -0.5]).scale.set(0.9, 1.7, 0.85); mesh(new T.CapsuleGeometry(0.004, 0.026, 4, 8), lip, hd, [0.094, 0.045, 0], [Math.PI / 2, 0, 0]);
-  const lids = []; for (const s of [-1, 1]) { mesh(new T.SphereGeometry(0.024, 12, 10), skin, hd, [0, 0.1, s * 0.084]).scale.set(0.75, 1.15, 0.35); mesh(new T.SphereGeometry(0.013, 14, 10), white, hd, [0.083, 0.115, s * 0.033]).scale.set(0.6, 0.8, 1.15); mesh(new T.SphereGeometry(0.0075, 12, 8), iris, hd, [0.09, 0.115, s * 0.033]); const l = mesh(new T.SphereGeometry(0.0145, 14, 10), skin, hd, [0.0845, 0.1155, s * 0.033]); l.scale.set(0.75, 0.85, 1.2); lids.push(l); mesh(new T.CapsuleGeometry(0.003, 0.026, 4, 8), hair, hd, [0.094, 0.137, s * 0.035], [Math.PI / 2 + s * 0.12, 0, 0]); }
-  mesh(new T.SphereGeometry(0.106, 32, 18, 0, TAU, 0, Math.PI * 0.5), hair, hd, [-0.006, 0.122, 0], [0, 0, 0.62]).scale.set(1, 1.06, 0.9); mesh(new T.SphereGeometry(0.096, 24, 16), hair, hd, [-0.035, 0.1, 0]).scale.set(0.8, 1.02, 0.87);
-  if (o.long) mesh(new T.SphereGeometry(0.045, 16, 12), hair, hd, [-0.1, 0.13, 0]); else for (const s of [-1, 1]) mesh(new T.SphereGeometry(0.03, 12, 10), o.temple || hair, hd, [0.01, 0.13, s * 0.08]).scale.set(1, 1, 0.4);
-  const hs = group(hd); if (o.headset) { const m = mStd('#23272d', { roughness: 0.4 }); mesh(new T.TorusGeometry(0.115, 0.009, 8, 32, Math.PI), m, hs, [-0.005, 0.11, 0], [0, Math.PI / 2, 0]); for (const s of [-1, 1]) mesh(new T.CylinderGeometry(0.036, 0.036, 0.026, 24), m, hs, [0, 0.1, s * 0.097], [Math.PI / 2, 0, 0]); mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(0, 0.085, -0.11), V(0.06, 0.05, -0.1), V(0.105, 0.045, -0.045)]), 14, 0.004, 6, false), m, hs); }
-  // Gurt über den Schultern (sichtbar, wenn verriegelt) und Sauerstoffmaske
-  const belt = group(up); { const m = mStd('#d9912b', { roughness: 0.8 }); for (const s of [-1, 1]) mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(-0.06, 0.66, s * 0.09), V(0.05, 0.69, s * 0.095), V(0.125, 0.56, s * 0.08), V(0.135, 0.36, s * 0.05), V(0.125, 0.2, 0.01 * s)]), 24, 0.012, 6, false), m, belt); mesh(new T.CylinderGeometry(0.03, 0.03, 0.02, 20), mStd('#c3c9cf', { metalness: 0.7, roughness: 0.3 }), belt, [0.135, 0.2, 0], [0, 0, Math.PI / 2]); }
-  const mask = group(hd); { const m = mStd('#e8d25a', { roughness: 0.5, transparent: true, opacity: 0.92 }); mesh(new T.SphereGeometry(0.045, 20, 14), m, mask, [0.09, 0.058, 0]).scale.set(0.8, 1.05, 0.95); mesh(new T.TorusGeometry(0.103, 0.004, 6, 32), white, mask, [-0.006, 0.075, 0], [Math.PI / 2, -0.15, 0]).scale.set(1, 0.9, 1); mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(0.12, 0.035, 0), V(0.15, -0.08, 0.03), V(0.12, -0.25, 0.12), V(0.02, -0.42, 0.22)]), 20, 0.007, 6, false), white, mask); }
-  const ms = new Set(); g.traverse(q => { q.raycast = () => {}; if (q.material) ms.add(q.material); }); ms.forEach(m => { m.color.multiplyScalar(0.62); m.envMapIntensity = 0.5; }); g.userData = { up, hd, arms, legs, lids, skin, skin0: skin.color.clone(), belt, mask, hs }; return g;
-}
+/* ---------- Menschen: durchsichtig, mit Gehirn, Herz und Adern (gemeinsam/glasmensch.js) ---------- */
+const GM = makeGlasmensch(T, { low: matchMedia('(pointer: coarse)').matches });
 const PPL = group(ACF), HIPY = 3.815, SX = 2.86, SZ = 0.56;
-const CAP = person({ shirt: '#aeb7c1', skin: '#e3bb9a', hair: '#4a3a2e', stripes: 4, headset: 1 }), FOP = person({ shirt: '#aeb7c1', skin: '#b98868', hair: '#24170f', stripes: 3, long: true, lip: '#9c5a52', headset: 1 }), CCP = person({ shirt: '#23406e', skin: '#e0b48e', hair: '#6a3f22', long: true, tie: '#d6246e' });
+const CAP = GM.person({ tint: '#8fc0ff', stripes: 4, headset: true }), FOP = GM.person({ tint: '#74dcc6', stripes: 3, headset: true }), CCP = GM.person({ tint: '#cda6ff', stand: true });
 PPL.add(CAP, FOP, CCP);
 // Hand zu einem Punkt (im Rahmen des Flugzeugs) führen: Zwei-Glied-Gelenk, w = 0…1 mischt mit der Ruhelage
 const _a = V(0, 0, 0), _b = V(0, 0, 0), _c = V(0, 0, 0), _q = new T.Quaternion(), _q0 = new T.Quaternion(), U1 = 0.27, U2 = 0.27;
@@ -85,7 +63,9 @@ function reach(p, k, tgt, w) {
 }
 const armRest = (p, sit) => p.userData.arms.forEach(a => { a.sh.rotation.set(0, a.s * 0.3 * sit, 0.1 * sit); a.el.rotation.set(0, 0, sit ? -0.2 : -1.35); });
 const legSit = (p, sit, ph) => p.userData.legs.forEach(l => { const w = ph === undefined ? 0 : Math.sin(ph + (l.s > 0 ? Math.PI : 0)) * 0.42; l.hip.rotation.z = lerp(-Math.PI / 2 + w, 0, sit); l.kn.rotation.z = lerp(Math.PI / 2 - Math.max(0, -Math.sin(ph === undefined ? 0 : ph + 1 + (l.s > 0 ? Math.PI : 0))) * 0.5, 0.06, sit); });
-const eyes = (p, shut) => p.userData.lids.forEach(l => { l.visible = shut; });
+const eyes = (p, shut) => p.userData.state({ shut });
+// Zustand des Körpers: wach 1…0 (Gehirn), blass 0…1, Puls
+const body = (p, brain, sick, beat) => p.userData.state({ brain, sick, beat });
 
 /* ---------- Ziele für die Hände, Licht für die Priorität ---------- */
 ACP.updateMatrixWorld(true);
@@ -96,8 +76,7 @@ const PRIO = [-1, 1].map(s => { const c = document.createElement('canvas'); c.wi
 function setPrio(i, st) { const p = PRIO[i]; if (p.k === st) return; p.k = st; const g = p.c.getContext('2d'); g.fillStyle = '#0b0e12'; g.fillRect(0, 0, 128, 64); g.textAlign = 'center'; if (st === 'red') { g.fillStyle = '#ff2d2d'; g.beginPath(); g.moveTo(i ? 14 : 114, 12); g.lineTo(i ? 14 : 114, 52); g.lineTo(i ? 114 : 14, 32); g.fill(); } else { g.font = '700 34px Inter, sans-serif'; g.fillStyle = st === 'green' ? '#35e06a' : '#1c2228'; g.fillText('CAPT', 64, 44); if (i && st) { g.fillStyle = '#0b0e12'; g.fillRect(0, 0, 128, 64); g.fillStyle = '#35e06a'; g.fillText('F/O', 64, 44); } } p.m.visible = !!st; p.t.needsUpdate = true; }
 
 /* ---------- Haltung aller Personen aus dem Zustand C (40-ablauf.js) ---------- */
-const GREY = new T.Color('#7d776c'), RED_ = new T.Color('#8a4432');
-function sitAt(p, s) { p.position.copy(P0(SX, HIPY, s * SZ)); p.rotation.set(0, 0, 0); legSit(p, 1); armRest(p, 1); const u = p.userData; u.up.rotation.set(0, 0, 0); u.hd.rotation.set(0, 0, 0); u.belt.visible = false; u.mask.visible = false; eyes(p, false); u.skin.color.copy(u.skin0); p.visible = true; }
+function sitAt(p, s) { p.position.copy(P0(SX, HIPY, s * SZ)); p.rotation.set(0, 0, 0); legSit(p, 1); armRest(p, 1); const u = p.userData; u.up.rotation.set(0, 0, 0); u.hd.rotation.set(0, 0, 0); u.belt.visible = false; u.mask.visible = false; eyes(p, false); body(p, 1, 0, 1); p.visible = true; }
 // c: { sick: 0|1|null, kind, on 0…1, stiff, sec 0…1, o2 0…1, ctl: wer steuert (0,1,null), prio, tap, cap: { X, sit } , cc: { X, z, face } | null, door 0…1, stk, look }
 function poseCrew(c, wall) {
   [CAP, FOP].forEach((p, i) => {
@@ -106,9 +85,9 @@ function poseCrew(c, wall) {
     u.hs.visible = true;
     if (c.sick === i) {
       const on = c.on, sec = c.sec, kd = c.kind; SEAT[i].position.x = -0.2 * smooth(sec, 0.45, 1); p.position.x += SEAT[i].position.x; const sl = on * (1 - smooth(sec, 0.05, 0.5));
-      if (kd === 'collapse') { u.up.rotation.z = -0.62 * sl + 0.1 * sec; u.up.rotation.x = -s * 0.24 * sl * -1; u.hd.rotation.z = -0.62 * sl - 0.12 * sec * on; u.hd.rotation.x = s * 0.25 * on; eyes(p, on > 0.4); u.skin.color.lerp(GREY, 0.45 * on); u.arms.forEach(a => { a.sh.rotation.z = lerp(a.sh.rotation.z, 0.5, sl); a.el.rotation.z = lerp(a.el.rotation.z, -0.9, on); }); }
-      else if (kd === 'seizure') { const j = c.stiff * Math.sin(wall * 31) * 0.022; u.up.rotation.z = 0.16 * sl + j; u.hd.rotation.z = 0.32 * sl + j * 2; u.hd.rotation.y = -s * 0.35 * sl; eyes(p, on > 0.5 && Math.sin(wall * 2) > -0.6); u.skin.color.lerp(RED_, 0.3 * sl); const l = u.legs[1]; l.kn.rotation.z = lerp(0.06, 0.75, sl); l.hip.rotation.z = -0.08 * sl; }
-      else { u.hd.rotation.z = -0.16 * on; u.hd.rotation.y = 0; u.up.rotation.z = -0.05 * sl; eyes(p, false); u.skin.color.lerp(GREY, 0.22 * on); }
+      if (kd === 'collapse') { u.up.rotation.z = -0.62 * sl + 0.1 * sec; u.up.rotation.x = -s * 0.24 * sl * -1; u.hd.rotation.z = -0.62 * sl - 0.12 * sec * on; u.hd.rotation.x = s * 0.25 * on; eyes(p, on > 0.4); body(p, 1 - on, 0.9 * on, 1 - 0.6 * on); u.arms.forEach(a => { a.sh.rotation.z = lerp(a.sh.rotation.z, 0.5, sl); a.el.rotation.z = lerp(a.el.rotation.z, -0.9, on); }); }
+      else if (kd === 'seizure') { const j = c.stiff * Math.sin(wall * 31) * 0.022; u.up.rotation.z = 0.16 * sl + j; u.hd.rotation.z = 0.32 * sl + j * 2; u.hd.rotation.y = -s * 0.35 * sl; eyes(p, on > 0.5 && Math.sin(wall * 2) > -0.6); body(p, 1 + 0.7 * sl * (0.5 + 0.5 * Math.sin(wall * 23)), 0.15 * on, 1 + 0.5 * sl); const l = u.legs[1]; l.kn.rotation.z = lerp(0.06, 0.75, sl); l.hip.rotation.z = -0.08 * sl; }
+      else { u.hd.rotation.z = -0.16 * on; u.hd.rotation.y = 0; u.up.rotation.z = -0.05 * sl; eyes(p, false); body(p, 1 - 0.75 * on, 0.35 * on, 1); }
       if (sl > 0.02 || on < 1) { if (kd !== 'collapse') { reach(p, i ? 1 : 0, STK[i].p, (kd === 'freeze' ? 1 - 0.45 * on : 1) * (1 - sec)); } else { reach(p, i ? 1 : 0, STK[i].p, 1 - 0.25 * on - 0.75 * sec); } if (on < 0.5 && !c.ap) reach(p, i ? 0 : 1, LEVP(), 1 - on * 2); }
       if (sec > 0.5) u.arms.forEach(a => { a.sh.rotation.set(0, a.s * 0.3, 0.1); a.el.rotation.set(0, 0, -0.2); });
       u.belt.visible = sec > 0.15; u.mask.visible = c.o2 > 0.5;
@@ -117,8 +96,9 @@ function poseCrew(c, wall) {
       if (fly && !c.ap) { reach(p, i ? 1 : 0, STK[i].p, 1); reach(p, i ? 0 : 1, LEVP(), 1); } else if (fly) reach(p, i ? 0 : 1, c.tap === 'fcu' ? P0(1.9, 4.42, s * 0.12) : LEVP(), c.tap ? 1 : 0.0);
     }
   });
-  [CAP, FOP].forEach((p, i) => { const own = S.view === 'pilot' && (i ? 1 : -1) === other(), u = p.userData; u.up.children.forEach(o => { if (o !== u.belt && !u.arms.some(a => a.sh === o)) o.visible = !own; }); });
+  [CAP, FOP].forEach((p, i) => { const own = S.view === 'pilot' && (i ? 1 : -1) === other(), u = p.userData; u.state({ own }); u.hd.visible = !own;});
   const q = CCP, h = c.cc; q.visible = !!h && !(S.view === 'behind' && h.X < 4); if (h) { q.position.copy(P0(h.X, FLOORY + 0.915, h.z)); q.rotation.set(0, h.face, 0); legSit(q, 0, h.walk ? wall * 7 : undefined); armRest(q, 0); const u = q.userData; u.up.rotation.set(0, 0, -(h.lean || 0)); u.hd.rotation.set(0, 0, 0); u.belt.visible = u.mask.visible = false; eyes(q, Math.sin(wall * 0.8) > 0.993); if (h.hold) { const sx = SX + 0.12, zz = h.hold * SZ; reach(q, 0, P0(sx, HIPY + 0.6, zz - 0.14), 1); reach(q, 1, P0(sx, HIPY + 0.6, zz + 0.14), 1); } if (h.phone) reach(q, 1, P0(h.X - 0.14, FLOORY + 1.6, h.z + 0.1), 1); }
+  seatGlass(S.view === 'behind');
   DOOR.rotation.y = -1.45 * c.door; DOOR.userData.m.opacity = S.view === 'door' ? 0.32 : 1; DOOR.userData.m.depthWrite = S.view !== 'door';
   const st = c.stk || [0, 0]; STK.forEach((k, i) => { const m = c.sick === i || c.ctl === i; k.g.rotation.x = m ? -st[0] * 0.28 : 0; k.g.rotation.z = m ? -st[1] * -0.28 : 0; });
   if (AK.COCKPIT.ped) AK.COCKPIT.ped.forEach(g => g.children.forEach(p => { p.position.x = 2.62 - p.userData.q * (c.ped || 0) * 0.05; }));
