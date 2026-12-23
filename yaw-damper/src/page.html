@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>Yaw Damper &amp; Mach Trim · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D model of yaw damper and Mach trim for airline pilot theory (022, 081). A Boeing 747 in Dutch roll: switch the yaw dampers on and off, see the rate gyro, the washout and both rudders work. A Boeing 737-200 with Mach tuck: moving centre of pressure, shock wave, Mach trim, recovery by hand. Lessons with exam tips and quiz questions, accidents Shell 77 and Boeing 707.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#c9dcee;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0b1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe6ef}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.tag{transform:translate(-50%,calc(-100% - 6px))}
+.lbl.tag small,.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.note.up{transform:translate(-50%,calc(-100% - 10px))}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note,:root[data-theme=dark] #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small,:root[data-theme=dark] #labels .lbl.tag small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note,:root:not([data-theme=light]) #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small,:root:not([data-theme=light]) #labels .lbl.tag small{color:#a8b6ca}
+}
+/* Ansage oben links: was die Computer gerade tun */
+#call{position:absolute;left:16px;top:14px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 300px);padding:8px 14px 9px 11px;border-radius:13px;background:rgba(6,10,17,.88);border-left:5px solid var(--c,#fff);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}
+#call small{flex:none;font:700 10px/1.2 var(--ar-font);letter-spacing:.07em;text-transform:uppercase;color:#b6c3d4}
+#call b{font:700 15px/1.2 var(--ar-font);color:var(--c)}
+#call.violet{--c:#c4a5ff}#call.red{--c:#ff7a85}#call.amber{--c:#ffc233}#call.green{--c:#42e283}#call.blue{--c:#a9cbff}
+:root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
+#call{max-width:calc(100% - 310px)}
+/* Instrumente und Vergleich oben rechts */
+#pfd,#cmp{position:absolute;right:12px;top:52px;z-index:4;pointer-events:none}
+#pfd{width:clamp(196px,31cqw,290px);border-radius:14px;overflow:hidden;background:#0a0e14;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+#pfd[hidden],#cmp[hidden]{display:none}
+#pfdCv{display:block;width:100%}
+#cmp{padding:7px 11px 8px;border-radius:14px;background:var(--ar-glass);border:1px solid var(--ar-border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#cmpTab{border-collapse:collapse;font-size:12.5px;line-height:1.3;font-variant-numeric:tabular-nums}
+#cmpTab th{font:700 11.5px/1.2 var(--ar-font);padding:2px 0 5px 12px;text-align:right}
+#cmpTab th::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--c)}
+#cmpTab td{padding:3px 0 3px 12px;text-align:right;border-top:1px solid var(--ar-border);font-weight:600;min-width:58px}
+#cmpTab td:first-child{text-align:left;padding-left:0;color:var(--ar-muted);font-weight:500;min-width:0}
+#cmpTab td.bad{color:var(--ar-bad)}
+/* Schalter und Steuer unten links */
+#deck{position:absolute;left:16px;bottom:72px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 190px)}
+#deck[hidden],#deck [hidden]{display:none!important}
+#sw{display:flex;align-items:stretch;gap:7px;padding:8px;border-radius:14px;background:linear-gradient(#4a5560,#39434d);box-shadow:0 6px 22px rgba(0,0,0,.32),0 0 0 1px rgba(255,255,255,.14) inset;color:#fff}
+#sw .grp{display:grid;grid-template-columns:auto auto;gap:4px 6px;justify-items:center}#sw .grp>span{grid-column:1/-1;font:700 10px/1 var(--ar-font);letter-spacing:.07em;color:#e8edf2}
+.tgl{display:grid;justify-items:center;gap:4px;width:62px;min-height:62px;padding:5px 2px 6px;border:0;border-radius:9px;background:rgba(0,0,0,.32);color:#fff;font:700 10px/1 var(--ar-font);cursor:pointer}
+.tgl i{position:relative;width:26px;height:30px;border-radius:13px;background:#1b2127;box-shadow:0 0 0 1.5px #808b95 inset}.tgl i::after{content:"";position:absolute;left:6px;bottom:4px;width:14px;height:14px;border-radius:50%;background:#dfe5ea;box-shadow:0 1px 3px #000;transition:transform .14s ease-out}
+.tgl em{font-style:normal;font-weight:800;color:#ffb020}.tgl em::before{content:"OFF"}.tgl[aria-pressed=true] i::after{transform:translateY(-8px);background:#42e283}.tgl[aria-pressed=true] em{color:#42e283}.tgl[aria-pressed=true] em::before{content:"ON"}
+#sw .grp.one{grid-template-columns:auto}#sw .grp.one .tgl{width:84px}
+#pokeB{align-self:stretch;min-width:74px;max-width:92px;border:0;border-radius:10px;background:#1d6fe0;color:#fff;font:700 13px/1.2 var(--ar-font);cursor:pointer;padding:0 10px}#pokeB:active{transform:scale(.97)}
+.pads{display:flex;gap:8px;align-items:flex-end}
+.pad{position:relative;border-radius:16px;background:rgba(10,16,26,.62);box-shadow:0 0 0 1px rgba(255,255,255,.22) inset;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;color:#fff}.pad:active{cursor:grabbing}
+.pad>span{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:700 10.5px/1 var(--ar-font);color:#dbe5f1;pointer-events:none}.pad svg{position:absolute;inset:4px 4px 18px;width:calc(100% - 8px);height:calc(100% - 22px);pointer-events:none;overflow:visible}
+#whlPad{width:170px;height:118px}#pedPad{width:112px;height:118px}#colPad{width:112px;height:150px;cursor:ns-resize}#yoke{transform-origin:60px 40px}
+#levPad{position:relative;width:44px;height:150px;border-radius:14px;background:rgba(10,16,26,.62);box-shadow:0 0 0 1px rgba(255,255,255,.22) inset;cursor:ns-resize;touch-action:none}
+#levPad::before{content:"";position:absolute;left:50%;top:14px;bottom:14px;width:4px;margin-left:-2px;border-radius:2px;background:rgba(255,255,255,.28)}
+#levKnob{position:absolute;left:3px;right:3px;height:24px;border-radius:8px;background:#e8edf4;color:#0e1b2c;font:800 10.5px/24px var(--ar-font);text-align:center;box-shadow:0 2px 7px rgba(0,0,0,.45);pointer-events:none}
+.scl.off{opacity:.45}.scl .ptr.mt{background:#c4a5ff}.runs.one{grid-template-columns:1fr!important}.verdict p{margin:4px 0 0}
+#sub .law{margin:8px 0 2px}
+/* Zahlen und Skalen unter den Instrumenten */
+#sub{padding:7px 11px 10px;font:500 12px/1.35 var(--ar-font)}
+#sub .nums{display:flex;justify-content:space-between;gap:8px;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}#sub .nums small{font-weight:500;color:#a9b8cc;font-size:10px}
+#sub .row{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:7px;font-size:11.5px;white-space:nowrap}#sub .row span{color:#b9c6d8;font-weight:700;letter-spacing:.02em}#sub .row b{font-size:13px;font-variant-numeric:tabular-nums}#sub em{font-style:normal;color:#ffb020;margin-left:6px;font-size:10.5px}
+.scl{position:relative;height:12px;margin-top:4px;border-radius:4px;background:#26303f}
+.scl s{position:absolute;top:0;bottom:0;background:#1f8f45}
+.scl u{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.55)}.scl u.lim{background:#ff3b47}
+.scl .ptr{position:absolute;top:-3px;bottom:-3px;width:5px;margin-left:-2.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 1.5px #0a0e14}.scl .ptr.e{background:#3ddc97}.scl .ptr.run{background:#ffb020}
+.scl .need{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px;transform:rotate(45deg);background:#ff6be0}
+.frc{overflow:hidden}.frc i{position:absolute;top:0;bottom:0}
+#sub .ends{display:flex;justify-content:space-between;margin-top:1px}#sub .ends small{font-size:9.5px;color:#93a3b8}
+#sub .law{margin-top:8px;text-align:center;font:700 11px/1.2 var(--ar-font);color:#42e283}#sub .law.bad{color:#ffb020}
+.verdict .chk{margin-top:6px;display:grid;gap:4px;padding:0}.verdict .chk li{padding-left:22px;position:relative}.verdict .chk li::before{position:absolute;left:2px;font-weight:800}.verdict .chk .y::before{content:"✓";color:var(--ar-good)}.verdict .chk .n::before{content:"✕";color:var(--ar-bad)}
+.wide1{grid-column:1/-1}.btn.ok{border-color:var(--ar-good);background:var(--ar-good-bg);color:var(--ar-good);opacity:1!important}.btn.bad{border-color:var(--ar-bad);background:var(--ar-bad-bg);color:var(--ar-bad);opacity:1!important}.prq{margin-top:12px;font-size:14px}
+#playBtn:disabled{opacity:.4}
+#hint{display:none}
+.ar-chip{flex:none}
+.rl-body sub{white-space:nowrap;line-height:0}
+/* Zeit */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:5px;padding:5px 11px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0;font:700 12.5px/1 var(--ar-font)}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover,#timebar button.sec[aria-pressed=true]{background:var(--ar-accent-bg)}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tOut{flex:none;min-width:30px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(100% - 190px)}}
+@container stage (max-width:760px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+/* Menü */
+.fore{display:flex;justify-content:space-between;margin:-2px 0 10px;font:500 11.5px/1.2 var(--ar-font);color:var(--ar-muted)}
+@container stage (max-width:640px){#sub em{font-size:0;margin-left:4px}#sub em::before{content:attr(data-a);font-size:10.5px}}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+.pick button:disabled{opacity:.42;cursor:default}
+.pick .wide{grid-column:1/-1}
+.rpick{display:grid;gap:6px;margin-top:8px}
+.rpick button{display:grid;grid-template-columns:12px minmax(0,1fr);align-items:center;gap:2px 10px;min-height:48px;padding:6px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;text-align:left;color:var(--ar-text)}
+.rpick button i{grid-row:span 2;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.rpick button b{font:700 13.5px/1.2 var(--ar-font)}
+.rpick button small{grid-column:2;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted)}
+.rpick button[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 0 1px var(--c);background:var(--ar-accent-bg)}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--ar-border);border-left:5px solid var(--c,var(--ar-border));background:var(--ar-surface);font-size:13.5px;line-height:1.45}
+.verdict b{display:block;font-size:15px;margin-bottom:2px;color:var(--c,var(--ar-text))}
+.rpick button:disabled{opacity:.5}
+.lawtxt{margin:8px 0 0;display:grid;gap:3px;font-size:13px;line-height:1.4;color:var(--ar-muted)}
+.lawtxt li{padding-left:14px;position:relative}.lawtxt li::before{content:"";position:absolute;left:2px;top:.55em;width:5px;height:5px;border-radius:50%;background:var(--ar-primary)}
+.runs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.chips button{min-height:42px;padding:4px 6px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:700 13px/1.15 var(--ar-font);cursor:pointer}
+.chips button::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px}
+.chips button[aria-pressed=true]{border-color:#e0364b;background:var(--ar-bad-bg,#fde8ea);color:var(--ar-bad)}
+.chips button[aria-pressed=true]::before{background:#e0364b}
+.chart{display:block;width:100%;margin-top:8px;border-radius:14px;border:1px solid var(--ar-border);background:var(--ar-bg)}
+.ar-seg.sm button{font-size:12.5px;padding-left:4px;padding-right:4px}
+.keep{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}.keep th{font:700 11.5px/1.2 var(--ar-font);text-align:left;padding:4px 4px}.keep td{padding:6px 4px;border-top:1px solid var(--ar-border)}.keep .y{color:var(--ar-good);font-weight:700}.keep .n{color:var(--ar-bad);font-weight:700}.keep .s{font-weight:700;color:#b45309}
+:root[data-theme=dark] .keep .s{color:#ffc233}
+.ar-panel .note{margin-top:8px;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.btn.wide{width:100%;margin-top:12px}
+@media (max-width:820px){
+  .lbl.tag{font-size:10px}.lbl.tag small{font-size:9.5px}
+  #pfd{width:min(150px,39cqw);top:44px;right:8px;border-radius:10px}
+  #sub{padding:4px 7px 6px}#sub .nums{font-size:10px;gap:3px}#sub .nums small{display:none}#sub .row{font-size:9px;margin-top:4px}#sub .row b{font-size:10.5px}#sub em{display:none}.scl{height:9px;margin-top:2px}#sub .ends{display:none}#sub .law{font-size:8.5px;margin-top:5px}
+  #cmp{top:44px;right:8px;padding:4px 8px 5px;border-radius:11px}#cmpTab{font-size:10.5px}#cmpTab th{padding-left:7px}#cmpTab td{padding:2px 0 2px 7px;min-width:42px}
+  #deck{display:contents}#sw{position:absolute;z-index:5;left:8px;top:42px;padding:5px;gap:5px;border-radius:12px}.tgl{width:46px;min-height:50px;font-size:8.5px;gap:3px;padding:4px 1px}.tgl i{width:20px;height:22px}.tgl i::after{left:4px;bottom:3px;width:12px;height:12px}.tgl[aria-pressed=true] i::after{transform:translateY(-4px)}#sw .grp>span{font-size:8.5px}#pokeB{min-width:54px;max-width:70px;font-size:11px;padding:0 6px}
+  .pads{position:absolute;z-index:5;left:8px;bottom:52px;gap:6px}#stage.usr #sub>:not(.nums){display:none}#whlPad{width:120px;height:78px}#pedPad{width:78px;height:78px}#colPad{width:78px;height:104px}#levPad{width:38px;height:104px}.pad{border-radius:12px}.pad>span{font-size:9px;bottom:4px}
+  #tOut{display:none}
+  #timebar{right:8px;bottom:8px;padding:3px;border-radius:13px;gap:2px}#timebar button{min-height:30px;min-width:28px}#restartBtn{display:none!important}
+  #camSeg button{padding:0 6px;font-size:12px}
+  #call{left:8px;top:8px;max-width:calc(100% - 118px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}#call b{font-size:12px}#call small{display:none}
+  .rl-quiz #deck,.rl-quiz #timebar,.rl-quiz #sub,.rl-quiz #cmp{display:none!important}
+  .ar-stage #camSeg{max-width:calc(100% - 82px)}
+}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Yaw Damper<span class="lg"> &amp; Mach Trim</span></h1><p>Switch them on and off and see what the aircraft does</p></div><span class="ar-chip" title="022 Instrumentation, 081 Principles of Flight">022 · 081</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of a Boeing 747 or 737-200 in flight with switches and instruments">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Building the 747 …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint"></p>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="pfd"><canvas id="pfdCv" aria-label="Attitude indicator with slip and yaw rate, or Machmeter and altimeter"></canvas><div id="sub"></div></div>
+  <div id="cmp" hidden><table id="cmpTab" aria-label="Values of the three flights"></table></div>
+  <div id="deck"><div class="pads" id="padY" hidden><div class="pad" id="whlPad" role="application" aria-label="Control wheel. Drag left or right, or use the arrow keys"><svg viewBox="0 0 120 80" aria-hidden="true"><g id="yoke" fill="none" stroke="#f1f5fa" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M28 14 Q14 44 32 62 H50 L60 50 L70 62 H88 Q106 44 92 14"/><circle cx="60" cy="50" r="7" fill="#ff9f1c" stroke="none"/></g></svg><span>◀ Wheel ▶</span></div><div class="pad" id="pedPad" role="application" aria-label="Rudder pedals. Drag left or right, or use keys A and D"><svg viewBox="0 0 80 80" aria-hidden="true"><g id="pL"><rect x="10" y="18" width="24" height="42" rx="6" fill="#d7dee7"/><path d="M14 28h16M14 38h16M14 48h16" stroke="#5b6775" stroke-width="3"/></g><g id="pR"><rect x="46" y="18" width="24" height="42" rx="6" fill="#d7dee7"/><path d="M50 28h16M50 38h16M50 48h16" stroke="#5b6775" stroke-width="3"/></g></svg><span>◀ Pedals ▶</span></div></div>
+    <div class="pads" id="padM" hidden><div class="pad" id="colPad" role="application" aria-label="Control column. Drag down to pull, up to push, or use the arrow keys"><svg viewBox="0 0 80 110" aria-hidden="true"><path d="M40 98V60" stroke="#8b97a6" stroke-width="9" stroke-linecap="round"/><g id="col" fill="none" stroke="#f1f5fa" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 22 Q4 46 18 58 H32 L40 50 L48 58 H62 Q76 46 66 22"/><circle cx="40" cy="50" r="6" fill="#ff9f1c" stroke="none"/></g></svg><span>▼ Pull</span></div><div id="levPad" role="slider" tabindex="0" aria-label="Thrust levers" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div id="levKnob"></div></div></div>
+    <div id="sw" role="group" aria-label="Switches"><div class="grp dY"><span>YAW DAMPER</span><button type="button" class="tgl" id="upB" aria-pressed="false">UPPER<i></i><em></em></button><button type="button" class="tgl" id="loB" aria-pressed="false">LOWER<i></i><em></em></button></div><div class="grp one dM" hidden><span>MACH TRIM</span><button type="button" class="tgl" id="mtB" aria-pressed="true" aria-label="Mach trim"><i></i><em></em></button></div><button type="button" id="pokeB">Side gust</button></div></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><button type="button" class="sec" id="slowBtn" title="Slow motion" aria-label="Slow motion">1×</button><output id="tOut">0 s</output></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="yd" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c2.5-8 5-8 7 0s3.500 5 5 0 2.500-3 6 0"/></svg>Yaw damper</button><button type="button" class="ar-tab" role="tab" data-tab="mt" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h9l9 9M21 11v6h-6"/></svg>Mach trim</button><button type="button" class="ar-tab" role="tab" data-tab="cmp" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V9M12 20V4M19 20v-7"/></svg>Compare</button><button type="button" class="ar-tab" role="tab" data-tab="practice" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.5"/><circle cx="12" cy="12" r="9"/></svg>Practice</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order: first the swing called Dutch roll and the yaw damper, then Mach tuck and the Mach trim. The switches in the picture work in every lesson.</p>
+    <div class="les" id="lessons"></div>
+    <h3 class="ar-h3">In numbers</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">The yaw motion is calculated live with the published NASA data of the Boeing 747-100. The 3D aircraft is a 747-8. The Mach trim part flies a Boeing 737-200 of 46 t with rounded teaching values.</p>
+    <p class="ar-intro">Damper authority, faults, pilot reactions, column forces and height losses are teaching values, not manufacturer data. In many cockpits there is no Mach trim switch, only a fail light. Teaching model, <b>not for flight</b>.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="yd" hidden>
+    <h3 class="ar-h3">Where</h3>
+    <div class="ar-seg sm" id="fcSeg" role="group" aria-label="Flight condition"><button type="button" data-f="app">Approach</button><button type="button" data-f="mid">20,000 ft</button><button type="button" data-f="cr">40,000 ft</button></div>
+    <h3 class="ar-h3">What happens</h3>
+    <div class="pick" id="flSeg"><button type="button" data-x="">Gusts<small>Everything works</small></button><button type="button" data-x="turn">25° turn<small>Watch the washout</small></button><button type="button" data-x="hunt">Hunting<small>Dampers feed the swing</small></button><button type="button" data-x="hard">Hard over<small>Upper rudder at the limit</small></button></div>
+    <label class="opt"><span><b>Washout filter</b><small>Lets the damper ignore a steady turn</small></span><input type="checkbox" class="ar-sw" id="washB"></label>
+    <h3 class="ar-h3">Who flies</h3>
+    <div class="ar-seg sm" id="ywSeg" role="group" aria-label="Who flies"><button type="button" data-w="none">Nobody</button><button type="button" data-w="ail">Ailerons</button><button type="button" data-w="chase">Pedals</button><button type="button" data-w="user">You</button></div>
+    <div class="resBox" data-k="yd"></div>
+    <label class="opt"><span><b>Coach</b><small>Tells you the next step when you fly</small></span><input type="checkbox" class="ar-sw coachB"></label>
+    <h3 class="ar-h3">The motion</h3>
+    <dl class="facts" id="ydFacts"></dl>
+    <p class="note" id="ydNote"></p>
+    <div class="ar-seg sm qseg" data-a="yd" role="group" aria-label="Quantity"></div>
+    <canvas class="chart" id="ydCv" aria-label="Chart of the last 40 seconds"></canvas>
+  </div>
+
+  <div class="ar-panel" data-panel="mt" hidden>
+    <p class="ar-intro">Boeing 737-200 at 33,000 ft. Switch the Mach trim on and off in the picture.</p>
+    <h3 class="ar-h3">Who flies</h3>
+    <div class="ar-seg sm" id="mwSeg" role="group" aria-label="Who flies"><button type="button" data-w="none">Nobody</button><button type="button" data-w="early">Early</button><button type="button" data-w="late">Late</button><button type="button" data-w="user">You</button></div>
+    <div class="resBox" data-k="mt"></div>
+    <label class="opt"><span><b>Coach</b><small>Tells you the next step when you fly</small></span><input type="checkbox" class="ar-sw coachB"></label>
+    <div class="ar-seg sm qseg" data-a="mt" role="group" aria-label="Quantity"></div>
+    <canvas class="chart" id="mtCv" aria-label="Chart of the flight"></canvas>
+    <h3 class="ar-h3">Force against Mach number</h3>
+    <label class="slide" for="mR"><span>Hold level at</span><output id="mO"></output></label><input type="range" id="mR" min="70" max="84" step="1">
+    <canvas class="chart" id="frCv" aria-label="Column force against Mach number, with and without Mach trim"></canvas>
+    <p class="note"><b style="color:#e0364b">Red</b>: Mach trim off. <b style="color:#16a34a">Green</b>: on. A green curve that falls means: faster needs a push. That is stable.</p>
+    <p class="note" id="mtNote"></p>
+  </div>
+
+  <div class="ar-panel" data-panel="cmp" hidden>
+    <p class="ar-intro">Two or three aircraft get the same disturbance at the same time.</p>
+    <div class="pick" id="cmpPick"></div>
+    <h3 class="ar-h3">Side by side</h3>
+    <div class="ar-seg sm qseg" data-a="cmp" role="group" aria-label="Quantity"></div>
+    <canvas class="chart" id="cmpCv" aria-label="Chart of the flights"></canvas>
+    <p class="note">In “Flight paths” heights are drawn three times larger and the aircraft are enlarged.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="practice" hidden>
+    <div class="ar-seg sm" id="prSeg" role="group" aria-label="Practice"><button type="button" data-k="read">Read the motion</button><button type="button" data-k="q">Questions</button></div>
+    <div id="prBox"></div>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*B732*/
+</script>
+<script>
+/*B747*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
