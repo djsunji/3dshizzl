@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>Automation Surprise · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D model of automation surprise and situational awareness for airline pilot theory (040 Human performance). Two A321neo fly at once: what the autopilot really does and what the crew expects. Eight situations with a live flight mode annunciator, among them V/S instead of FPA, a go-around without TOGA, mode reversion, NAV armed but not active, thrust at idle and a wrong waypoint. Three levels of situational awareness, levels of automation, a detection game and 23 lessons with quiz questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#c9dcee;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0b1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe6ef}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.tag{transform:translate(-50%,calc(-100% - 6px))}
+.lbl.tag small,.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.note.up{transform:translate(-50%,calc(-100% - 10px))}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note,:root[data-theme=dark] #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small,:root[data-theme=dark] #labels .lbl.tag small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note,:root:not([data-theme=light]) #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small,:root:not([data-theme=light]) #labels .lbl.tag small{color:#a8b6ca}
+}
+/* Ansage oben links: was die Computer gerade tun */
+#call{position:absolute;left:16px;top:14px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 300px);padding:8px 14px 9px 11px;border-radius:13px;background:rgba(6,10,17,.88);border-left:5px solid var(--c,#fff);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}
+#call small{flex:none;font:700 10px/1.2 var(--ar-font);letter-spacing:.07em;text-transform:uppercase;color:#b6c3d4}
+#call b{font:700 15px/1.2 var(--ar-font);color:var(--c)}
+#call.violet{--c:#c4a5ff}#call.red{--c:#ff7a85}#call.amber{--c:#ffc233}#call.green{--c:#42e283}#call.blue{--c:#a9cbff}
+:root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
+#call{max-width:calc(100% - 310px)}
+/* FMA-Tafel oben rechts */
+#fma{position:absolute;right:12px;top:52px;z-index:4;width:clamp(270px,44cqw,420px);padding:7px 8px 8px;border-radius:14px;background:#0d131c;box-shadow:0 6px 22px rgba(0,0,0,.36);color:#eef3fa}
+#fma h5{margin:0 0 4px;font:600 11px/1.2 var(--ar-font);color:#a9b7ca;display:flex;align-items:center;gap:6px}
+#fma h5::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+#fma .row{display:grid;grid-template-columns:1.08fr 1.12fr .95fr .92fr .82fr;background:#000;border-radius:8px;overflow:hidden;min-height:44px}
+#fma .row i{display:block;padding:4px 1px;text-align:center;font-style:normal;border-left:1px solid #59626e;min-width:0;cursor:pointer}
+#fma .row i:first-child{border-left:0}#fma .row i.hl{box-shadow:inset 0 0 0 2px #ffdf1f}
+#fma .row b{display:block;width:max-content;max-width:100%;margin:0 auto;padding:1px 4px;border:1.5px solid transparent;font:600 12.5px/1.15 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;letter-spacing:-.03em}
+#fma b.bx{border-color:#f1f3f5}#fma b.g{color:#3ce46c}#fma b.c{color:#33d3ff}#fma b.w{color:#f1f3f5}#fma b.a{color:#ff9d1e}#fma b.r{color:#ff4a43}
+#fmX{margin-top:7px}#fmX .row i{cursor:default;opacity:.62}#fmX .row i.df{opacity:1;background:#12305c}
+/* Im Cockpit steht dieselbe Anzeige schon gross im Bild: die Tafel zeigt dann nur, was dort fehlt */
+#stage[data-v=pfd] #fma>h5,#stage[data-v=pfd] #fmR,#stage[data-v=pfd] #fcR,#stage[data-v=nd] #fma:not(.nav) #fcR,#stage[data-v=fcu] #fcR{display:none}
+#stage[data-v=pfd] #fmX{margin-top:0}#stage[data-v=pfd] #fma:has(#fmX[hidden]){display:none}
+#fcR{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;margin-top:7px}
+#fcR span{padding:3px 6px 4px;border-radius:7px;background:#1b130a;color:#ffab2e;font:700 14px/1.15 ui-monospace,Menlo,Consolas,monospace;text-align:center;white-space:nowrap}
+#fcR small{display:block;font:600 9.5px/1.2 var(--ar-font);color:#c08a48;letter-spacing:.04em}
+#fcR .df,#fcR .up{box-shadow:inset 0 0 0 2px #ff7a1a}
+/* Zeit */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:5px;padding:5px 11px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0;font:700 12.5px/1 var(--ar-font)}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover,#timebar button.sec[aria-pressed=true]{background:var(--ar-accent-bg)}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tOut{flex:none;min-width:30px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(100% - 220px)}}
+@container stage (max-width:1180px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+/* Menü */
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+.pick button:disabled{opacity:.42;cursor:default}
+.pick .wide{grid-column:1/-1}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--ar-border);border-left:5px solid var(--c,var(--ar-border));background:var(--ar-surface);font-size:13.5px;line-height:1.45}
+.verdict b{display:block;font-size:15px;margin-bottom:2px;color:var(--c,var(--ar-text))}
+
+.runs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+
+.ar-tab{white-space:nowrap}@media (min-width:821px){.ar-tabs{gap:17px!important}}
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.looks button{min-height:66px;padding:6px 4px;border-radius:12px;border:1px solid var(--ar-border);border-bottom:5px solid var(--c);background:var(--ar-surface);color:var(--ar-text);cursor:pointer;text-align:center}
+.looks b{display:block;font:700 12.5px/1.2 var(--ar-font)}.looks span{display:block;font:600 13px/1.3 var(--ar-font);font-variant-numeric:tabular-nums}.looks small{font:600 11px/1.2 var(--ar-font);color:var(--c)}
+.lvt{width:100%;margin-top:8px;border-collapse:collapse;font-size:13px;line-height:1.35}.lvt th{width:38%;text-align:left;font-weight:600;color:var(--ar-muted);padding:7px 8px 7px 0;border-bottom:1px solid var(--ar-border);vertical-align:top}.lvt td{padding:7px 0;border-bottom:1px solid var(--ar-border);font-weight:600}
+.log{margin-top:8px;display:grid;gap:5px}.log li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:10px;border:1px solid var(--ar-border);border-left:4px solid var(--c,var(--ar-border));font-size:13px}.log .ok{--c:#16a34a}.log .no{--c:#e0364b}.log span{color:var(--ar-muted)}
+#gmHit{min-height:58px;font-size:16px;background:#d6362c;border-color:#d6362c;color:#fff}#gmHit:disabled{background:var(--ar-surface);color:var(--ar-muted);border-color:var(--ar-border)}
+#gmHud{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);z-index:5;display:none}.gm-on #gmHud{display:block}#gmHud button{min-height:48px;padding:0 22px;border:0;border-radius:24px;background:#d6362c;color:#fff;font:700 15.5px/1 var(--ar-font);cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);white-space:nowrap}
+.ar-seg.sm button{font-size:12.5px;padding-left:4px;padding-right:4px}
+.ar-panel .note{margin-top:8px;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.btn.wide{width:100%;margin-top:12px}
+@media (max-width:820px){
+  .lbl.tag{font-size:10px}.lbl.tag small{font-size:9.5px}
+  #fma{top:44px;right:6px;width:min(300px,calc(100% - 12px));padding:4px 5px 5px;border-radius:11px}#fma h5{font-size:9.5px;margin-bottom:2px}#fma .row{min-height:32px;grid-template-columns:1.1fr 1.15fr .95fr .8fr}#fma .row i:nth-child(4){display:none}#fma .row b{font-size:10.5px;padding:0 3px;border-width:1px}#fma .row i{padding:2px 1px}
+  #stage[data-v=nd] #fma:not(.nav),#stage[data-v=nd] #fma h5,#stage[data-v=nd] #fma .row,.rl-quiz #fma,.rl-quiz #gmHud{display:none!important}
+  #fmX{margin-top:4px}#fcR{margin-top:4px;gap:3px}#fcR span{font-size:11px;padding:2px 3px;display:flex;gap:4px;justify-content:center;align-items:baseline}#fcR small{font-size:8.5px}
+  #timebar{right:8px;bottom:8px;padding:3px 8px 3px 3px;border-radius:13px;gap:3px}#timebar button{min-height:30px;min-width:30px}#restartBtn{display:none!important}
+  #camSeg button{padding:0 7px;font-size:12.5px}
+  #call{left:8px;top:8px;max-width:calc(100% - 116px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}#call b{font-size:12px}#call small{display:none}
+  .rl-quiz #timebar{display:none}
+  .ar-stage #camSeg{max-width:calc(100% - 128px)}.ar-stage #tOut{min-width:26px;font-size:11px}#gmHud{bottom:52px}body:has([data-tab=game][aria-selected=true]):not(.ar-bare) #gmHud{display:none}#call{max-width:calc(100% - 136px)!important}#gmHud button{min-height:44px;font-size:14px;padding:0 16px}
+}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Automation Surprise</h1><p>What the autopilot does, and what the crew thinks it does</p></div><span class="ar-chip" title="040 Human performance">040<span class="lg"> Human performance</span></span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of two A321neo: the real flight and the flight the crew expects">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Building the A321neo …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="fma" role="group" aria-label="Flight mode annunciator">
+    <h5 style="--c:#ff7a1a">FMA now</h5><div class="row" id="fmR"></div>
+    <div id="fmX" hidden><h5 style="--c:#2f8bff">What the crew expects to read</h5><div class="row" id="fmG"></div></div>
+    <div id="fcR" aria-label="Values set on the flight control unit"></div>
+  </div>
+  <div id="gmHud"><button type="button" id="gmB">Something is wrong</button></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><button type="button" class="sec" id="slowBtn" title="Slow motion" aria-label="Slow motion">1×</button><output id="tOut">0 s</output></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="fly" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3zM12 9v5M12 16.5v.5"/></svg>Situations</button><button type="button" class="ar-tab" role="tab" data-tab="game" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>Catch it</button><button type="button" class="ar-tab" role="tab" data-tab="aw" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"/></svg>Awareness</button><button type="button" class="ar-tab" role="tab" data-tab="lvl" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h4v-4h4v-4h4V7h4"/></svg>Levels</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Orange is what the aircraft really does. Blue is what the crew thinks it does. Work through the lessons in order.</p>
+    <div class="les" id="lessons"></div>
+    <h3 class="ar-h3">In numbers</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">Both aircraft are calculated with the same flight equations. They differ only in the mode or the input. The mountains near Strasbourg and Cali are real terrain at natural height.</p>
+    <p class="ar-intro">Aircraft data, mode logic and times are teaching values and follow A320-family descriptions in simplified form. The accident scenes show the principle with an A321neo. They are not reconstructions. Teaching model, <b>not for flight</b>.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="fly" hidden>
+    <p class="ar-intro">Choose a situation. Find out what the aircraft is doing, and bring it back.</p>
+    <div class="verdict" id="flyOut"></div>
+    <h3 class="ar-h3" id="scnActsH">Your way out</h3>
+    <div class="runs" id="scnActs"></div>
+    <div id="oldBox"><h3 class="ar-h3">Descent rate window</h3><div class="ar-seg sm" role="group" aria-label="Display"><button type="button" data-act="old:1">1992: −33</button><button type="button" data-act="old:0">Today: −3300</button></div></div>
+    <h3 class="ar-h3">Situations</h3>
+    <div class="pick" id="scnPick"></div>
+    <h3 class="ar-h3">The expected flight</h3>
+    <div class="ar-seg sm" role="group" aria-label="Expected flight"><button type="button" data-act="bel:1">Show</button><button type="button" data-act="bel:0">Hide</button></div>
+  </div>
+
+  <div class="ar-panel" data-panel="game" hidden>
+    <p class="ar-intro">You get the plan in words. The blue aircraft is hidden. Read the FMA, and press the button as soon as the aircraft does something else. Sometimes nothing is wrong.</p>
+    <div class="verdict" id="gmOut"></div>
+    <button type="button" class="btn wide" id="gmHit">Something is wrong</button>
+    <button type="button" class="btn prim wide" id="gmNew">Start a round</button>
+    <h3 class="ar-h3">Your last rounds</h3>
+    <ul class="log" id="gmLog"></ul>
+  </div>
+
+  <div class="ar-panel" data-panel="aw" hidden>
+    <p class="ar-intro">Situational awareness has three levels. Each one builds on the one before.</p>
+    <div class="ar-seg sm" role="group" aria-label="Level"><button type="button" data-act="lv:1">1 See</button><button type="button" data-act="lv:2">2 Understand</button><button type="button" data-act="lv:3">3 Project</button></div>
+    <div class="verdict" id="awOut"></div>
+    <h3 class="ar-h3">Situation</h3>
+    <div class="runs" id="awPick"></div>
+    <h3 class="ar-h3">How old is your picture?</h3>
+    <button type="button" class="btn wide" data-act="aw:scan" style="margin-top:8px">Practise the scan</button>
+    <div id="lookBox" hidden><p class="note">The aircraft keeps changing. Tap a value to look at it again.</p><div class="looks" id="lookG"></div></div>
+  </div>
+
+  <div class="ar-panel" data-panel="lvl" hidden>
+    <p class="ar-intro">The same flight at four levels. See who does what.</p>
+    <div class="pick"><button type="button" data-act="auto:1">By hand<small>Nothing engaged</small></button><button type="button" data-act="auto:2">Flight director<small>You follow the bars</small></button><button type="button" data-act="auto:3">AP selected<small>You set the FCU</small></button><button type="button" data-act="auto:4">AP managed<small>The FMS leads</small></button></div>
+    <table class="lvt" id="lvTab"></table>
+    <h3 class="ar-h3">Late change of runway</h3>
+    <div class="runs"><button type="button" class="btn" data-act="scn:rwy+fms">Reprogram the FMS</button><button type="button" class="btn" data-act="scn:rwy">Turn the heading knob</button></div>
+    <div class="verdict" id="rwOut" hidden></div>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*A321*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
