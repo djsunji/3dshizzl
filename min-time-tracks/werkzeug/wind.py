@@ -8,6 +8,7 @@ from numcodecs import Blosc
 CACHE = sys.argv[1]; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'js', '02-wind.js')
 B = 'https://storage.googleapis.com/weatherbench2/datasets/era5/1959-2022-6h-240x121_equiangular_with_poles_conservative.zarr/'
 DAYS = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tage.json')))
+START = D.datetime(1959, 1, 2)   # erster Zeitschritt des Datensatzes (Feld time: 24 h nach 1959-01-01)
 LV = [50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 850, 925, 1000]
 def chunk(v, c):
     p = os.path.join(CACHE, f'{v}_{c}.npy')
@@ -18,7 +19,7 @@ def chunk(v, c):
             if k == 3: raise
             time.sleep(2 ** k)
     a = a.reshape(8, 13, 240, 121)[:, 3:6].copy(); np.save(p, a); return a          # nur 200, 250, 300 hPa
-def field(v, t): i = int((D.datetime.fromisoformat(t) - D.datetime(1959, 1, 1)).total_seconds() // 21600); return chunk(v, i // 8)[i % 8].transpose(0, 2, 1)
+def field(v, t): i = int((D.datetime.fromisoformat(t) - START).total_seconds() // 21600); return chunk(v, i // 8)[i % 8].transpose(0, 2, 1)
 def pack(a, lo, st, wide):
     q = np.clip(np.round((a - lo) / st), 0, 65535 if wide else 255).astype(np.int32); d = q.copy(); d[:, 1:] -= q[:, :-1]; d[1:, 0] -= q[:-1, 0]
     return ((d & 255).astype(np.uint8).tobytes() + ((d >> 8) & 255).astype(np.uint8).tobytes()) if wide else (d & 255).astype(np.uint8).tobytes()

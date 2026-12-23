@@ -11,7 +11,9 @@ const off = r => r.b.reduce((a, b) => Math.abs(b) > Math.abs(a) ? b : a, 0) * M.
 /* Winddaten */
 let top = 0; for (const k in W) for (const fl of M.LV) for (let lo = 0; lo < 360; lo += 5) for (let la = -85; la <= 85; la += 5) { const w = M.windLL({ day: k, fl, wk: 1 }, lo, la), v = Math.hypot(w[0], w[1]); check('Wind ' + k, Number.isFinite(v) && v < 260, [lo, la, v]); }
 for (let lo = -80; lo <= 10; lo += 1.5) for (let la = 30; la <= 65; la += 1.5) top = Math.max(top, Math.hypot(...M.windLL({ day: 'storm', fl: 340, wk: 1 }, lo, la)));
-check('Sturm Ciara: starker Strahlstrom über dem Atlantik', top > 185 && top < 240, top);
+check('Sturm Ciara: starker Strahlstrom über dem Atlantik', near(top, 213, 2), top);
+
+for (const l of ['60-lektionen.js']) { const t = fs.readFileSync(path.join(__dirname, 'js', l), 'utf8'); for (const m of t.match(/\b\d{1,2} (Jan|Feb|Jul) 20\d\d/g)) check('Datum hat Winddaten: ' + m, Object.values(W).some(w => w[0].n === m), m); }
 
 /* Netz und Strecke, ohne Wind = Grosskreis */
 for (const rt of ['atl', 'pac', 'sou']) { const r = M.solve(O('storm', rt, 0, { wk: 0 })); check('ohne Wind: schnellste = Grosskreis ' + rt, near(r.mtt.h, r.gc.h, 0.01) && Math.abs(off(r)) < 40, [r.mtt.h, r.gc.h, off(r)]); check('ohne Wind: Zeit = Weg ÷ TAS', near(r.gc.h, r.gc.nm / 480, 0.002)); }
@@ -23,7 +25,7 @@ for (const [d, rt, dir] of [['storm', 'atl', 0], ['storm', 'atl', 1], ['head', '
 
 /* Zahlen der Lektionen */
 const s0 = M.solve(O('storm', 'atl', 0)), s1 = M.solve(O('storm', 'atl', 1)), h0 = M.solve(O('head', 'atl', 0)), h1 = M.solve(O('head', 'atl', 1)), p0 = M.solve(O('pac', 'pac', 0)), so = M.solve(O('south', 'sou', 1)), t1 = M.solve(O('split', 'atl', 1));
-check('New York–London 5:14 und 4:57', min(s0.gc.h) === 314 && min(s0.mtt.h) === 297, [min(s0.gc.h), min(s0.mtt.h)]); check('2,989 NM', Math.round(s0.gc.nm) === 2989); check('nahe am Rekord von 4:56', near(min(s0.mtt.h), 296, 5));
+check('New York–London 4:58 und 4:44', min(s0.gc.h) === 298 && min(s0.mtt.h) === 284, [min(s0.gc.h), min(s0.mtt.h)]); check('2,989 NM', Math.round(s0.gc.nm) === 2989); check('ohne Steig- und Sinkflug etwas schneller als der Rekord von 4:56', near(min(s0.mtt.h), 286, 6));
 check('gegen den Strahlstrom: 8:15 und 7:11, nach Norden', min(h1.gc.h) === 495 && min(h1.mtt.h) === 431 && off(h1) > 500, [min(h1.gc.h), min(h1.mtt.h), off(h1)]);
 const calm = 2 * s0.gc.nm / 480; check('hin und zurück: Grosskreis langsamer, schnellste schneller als ohne Wind', s0.gc.h + s1.gc.h > calm && s0.mtt.h + s1.mtt.h < calm);
 check('Pazifik: nach Süden, über 45 min gespart', off(p0) < -600 && p0.gc.h - p0.mtt.h > 0.75); check('Süden: über eine Stunde gespart', off(so) < -900 && so.gc.h - so.mtt.h > 1);
@@ -34,9 +36,9 @@ check('langsamer = mehr Einfluss des Windes', [520, 480, 420, 360].map(tas => M.
 { const G = s0.G, i = G.i0 + 50; let n = 0; for (let j = 0; j < G.ny; j++) if (s0.V[j * G.nx + i] < 2) n++; check('Talboden unter 2 min breiter als 100 NM', n * G.st * M.NM > 100, n * G.st * M.NM); }
 { const f = d => { const b = s0.b.map((x, i) => x + d / M.NM * Math.sin(Math.PI * i / M.NS)); return (M.fly(s0.o, s0.f, b).h - s0.mtt.h) * 60; }, a = (f(60) + f(-60)) / 2, b = (f(120) + f(-120)) / 2; check('Kosten wachsen etwa quadratisch, 60 NM rund 2 min', b > 2.8 * a && a > 1 && a < 3, [a, b]); }
 { const z = M.solve(O('storm', 'atl', 0, { zone: true })), c = z.o.zone; check('gesperrtes Gebiet bleibt frei', z.mtt.P.every(p => M.ang(p.p, c.c) > c.r * 0.985)); check('Grosskreis geht hindurch', z.gc.P.some(p => M.ang(p.p, c.c) < c.r)); check('mit Sperrung langsamer', z.mtt.h > s0.mtt.h); }
-{ const a = M.solveOne(O('storm', 'atl', 0)); check('ein Steuerkurs: zwischen Grosskreis und schnellster', a.fl.h < s0.gc.h && a.fl.h > s0.mtt.h); }
-{ const h = M.fly(h0.o, h0.f, s0.b).h; check('alte Strecke langsamer als der Grosskreis', h > h0.gc.h, [h, h0.gc.h]); }
-{ const z = p => M.zAt(s0.o, p) / 0.3048, n = Math.abs(M.bellamy(z(s0.f.A), z(s0.f.B), 480, (M.ll(s0.f.A)[1] + M.ll(s0.f.B)[1]) / 2)), a = M.solveOne(O('storm', 'atl', 0)), d = Math.abs(Math.sin(a.g * M.D) * a.fl.h * 480); check('Bellamy nahe am Modell', near(n, d, 15), [n, d]); }
+{ const a = M.solveOne(O('pac', 'pac', 0)); check('ein Steuerkurs: zwischen Grosskreis und schnellster', a.fl.h < p0.gc.h - 0.1 && a.fl.h > p0.mtt.h); }
+{ const h = M.fly(h0.o, h0.f, s0.b).h; check('alte Strecke nicht schneller als der Grosskreis', h > h0.gc.h, [h, h0.gc.h]); }
+{ const z = p => M.zAt(p0.o, p) / 0.3048, n = M.bellamy(z(p0.f.A), z(p0.f.B), 480, (M.ll(p0.f.A)[1] + M.ll(p0.f.B)[1]) / 2), a = M.solveOne(O('pac', 'pac', 0)), d = -Math.sin(a.g * M.D) * a.fl.h * 480; check('Bellamy nahe am Modell', near(n, d, 15), [n, d]); }
 // Steuerkurs senkrecht zur Zeitfront
 for (const a of [0.3, 0.5, 0.7]) { const i = Math.round(a * M.NS), A = i / M.NS * s0.f.L, b = s0.b[i], e = 0.03, g = [M.gAt(s0.G, A + e, b) - M.gAt(s0.G, A - e, b), M.gAt(s0.G, A, b + e) - M.gAt(s0.G, A, b - e)], P = s0.mtt.P[i], q = M.ll(P.p), w = M.windLL(s0.o, q[0], q[1]), n = M.posAt(s0.mtt, P.h), wca = n.wca, tr = Math.atan2(s0.b[i + 1] - s0.b[i - 1], 2 * s0.f.L / M.NS * Math.cos(b)) / M.D; check('Steuerkurs senkrecht zur Front', near(tr - wca, Math.atan2(g[1], g[0] / Math.cos(b)) / M.D, 4) && w.length === 2, [tr, wca, Math.atan2(g[1], g[0]) / M.D]); }
 

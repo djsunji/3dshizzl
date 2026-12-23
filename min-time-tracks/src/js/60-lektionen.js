@@ -7,7 +7,7 @@ const LESSONS = [
     set: { day: 'storm', rt: 'atl', dir: 0, play: 1, view: 'all' }, labels: ['Great circle', 'Fastest track'],
     b: `<p>Two Boeing 787-9 leave New York at the same moment. One follows the <b>great circle</b>, the shortest line. The other flies a detour through the jet stream.</p>
 <ul><li>Great circle: ${vs('storm.atl.0.gc.nm')}, ${vs('storm.atl.0.gc.h')}</li><li>Fastest track: ${vs('storm.atl.0.mtt.nm')}, ${vs('storm.atl.0.mtt.h')}</li></ul>
-<p>The longer way wins. This is the <b>minimum time track</b>. The wind is real: storm Ciara. In that night a Boeing 747-400 needed 4 h 56 min from New York to London, a record for subsonic airliners.</p>`,
+<p>The longer way wins. This is the <b>minimum time track</b>. The wind is real: storm Ciara. In that night a Boeing 747-400 needed 4 h 56 min from New York to London, a record for subsonic airliners. The model is a little faster because it leaves out climb and descent.</p>`,
     acts: [['h0:0', 'From the start'], ['view:near', 'Beside the aircraft'], ['view:all', 'Whole route'], ['wind:0', 'Hide the wind'], ['wind:1', 'Show the wind']],
     x: 'The great circle is the shortest distance. The minimum time track is the track with the shortest flight time in the wind of the day.',
     q: { q: 'What is a minimum time track?', a: ['The track with the shortest flight time in the forecast wind', 'The shortest distance over the ground', 'The track with the fewest waypoints', 'The track with a constant true course'], c: 0, why: 'It accepts extra distance when the wind gives back more time than the detour costs.' } },
@@ -70,7 +70,7 @@ const LESSONS = [
     q: { q: 'Which data does the system need above all to find the minimum time track?', a: ['Forecast wind along all possible tracks and the TAS', 'Only the QNH of both aerodromes', 'Only the great circle distance', 'The magnetic variation at the destination'], c: 0, why: 'The time follows from distance and ground speed, and the ground speed from TAS and wind.' } },
 
   { g: 'There and back' },
-  { t: 'Against the jet', s: 'London to New York, 13 February 2020',
+  { t: 'Against the jet', s: 'London to New York, 14 February 2020',
     set: { day: 'head', rt: 'atl', dir: 1, play: 1, view: 'all' }, labels: ['Great circle', 'Fastest track'],
     b: `<p>The jet lies right across the direct way. On the great circle the 787 meets a mean headwind of ${vs('head.atl.1.gc.hw')}.</p>
 <ul><li>Great circle: ${vs('head.atl.1.gc.h')}</li><li>Fastest track: ${vs('head.atl.1.mtt.h')}, up to ${vs('head.atl.1.off')}</li></ul>
@@ -82,10 +82,10 @@ const LESSONS = [
     set: { day: 'storm', rt: 'atl', dir: 0, ret: true, play: 1, view: 'all' }, labels: ['Fastest track', 'Way back'],
     b: `<p>Green goes east, blue goes west, both on 9 February. The two tracks lie far apart because the wind helps one and hinders the other.</p>
 <ul><li>On the <b>great circle</b> both ways take ${vs('storm.atl.0.rgc')}. In still air it would be ${vs('storm.atl.0.rcalm')}. On one and the same track a steady wind always costs time in total.</li><li>On the <b>two fastest tracks</b> it is ${vs('storm.atl.0.rmtt')}. That is even faster than without wind.</li></ul>`,
-    acts: [['h0:0', 'From the start'], ['day:storm', '9 Feb 2020'], ['day:head', '13 Feb 2020'], ['day:split', '15 Jul 2020']],
+    acts: [['h0:0', 'From the start'], ['day:storm', '9 Feb 2020'], ['day:head', '14 Feb 2020'], ['day:split', '16 Jul 2020']],
     x: 'With a constant wind, a return flight on the same track always takes longer than in still air, because the headwind acts for a longer time than the tailwind.',
     q: { q: 'TAS 400 kt, 1,200 NM out with 80 kt headwind and back with 80 kt tailwind. What is the total time?', a: ['6 h 15 min', '6 h 00 min', '5 h 45 min', '7 h 30 min'], c: 0, why: '1,200 ÷ 320 = 3 h 45 min and 1,200 ÷ 480 = 2 h 30 min. In still air it would be 6 h.' } },
-  { t: 'Two ways round', s: 'London to New York, 15 July 2020',
+  { t: 'Two ways round', s: 'London to New York, 16 July 2020',
     set: { mode: 'val', day: 'split', rt: 'atl', dir: 1, alt: true, view: 'all' }, labels: ['Fastest track', 'Second valley', 'Great circle'],
     b: `<p>On this summer day a band of headwind lies in the middle. There are two valleys, one north and one south of it:</p>
 <ul><li>Fastest track: ${vs('split.atl.1.mtt.h')}, up to ${vs('split.atl.1.off')}</li><li>Second valley: ${vs('split.atl.1.alt.h')}, up to ${vs('split.atl.1.alt.off')}</li><li>Great circle over the ridge between them: ${vs('split.atl.1.gc.h')}</li></ul>
@@ -128,7 +128,7 @@ const LESSONS = [
     q: { q: 'What usually prevents a flight from using the pure minimum time track?', a: ['Closed airspace, weather, ETOPS limits and route structure', 'The compass deviation', 'The colour of the tracks on the chart', 'The transition altitude'], c: 0, why: 'The calculation has to respect these limits and finds the best track that is left.' } },
 
   { g: 'Around the world' },
-  { t: 'The Pacific', s: 'Tokyo to Los Angeles, 12 January 2019',
+  { t: 'The Pacific', s: 'Tokyo to Los Angeles, 13 January 2019',
     set: { day: 'pac', rt: 'pac', dir: 0, play: 1, view: 'all' }, labels: ['Great circle', 'Fastest track', 'Way back'],
     b: `<p>The great circle runs close to the Aleutian Islands. The winter jet lies much further south.</p>
 <ul><li>Great circle: ${vs('pac.pac.0.gc.nm')}, ${vs('pac.pac.0.gc.h')}</li><li>Fastest track: ${vs('pac.pac.0.mtt.nm')}, ${vs('pac.pac.0.mtt.h')}, up to ${vs('pac.pac.0.off')}</li></ul>
@@ -136,7 +136,7 @@ const LESSONS = [
     acts: [['h0:0', 'From the start'], ['dir:0', 'To Los Angeles'], ['dir:1', 'To Tokyo'], ['ret:1', 'Both directions'], ['ret:0', 'One direction']],
     x: 'The winter jet over the western Pacific is one of the strongest in the world. Tracks to the east can lie far south of the great circle.',
     q: { q: 'Why does the winter track from Tokyo to Los Angeles often lie south of the great circle?', a: ['The jet stream with its tailwind lies there', 'The Earth is flatter there', 'The trade winds blow from the west there', 'The great circle runs over the equator'], c: 0, why: 'The great circle bends to the north. The strongest westerly wind is found further south.' } },
-  { t: 'The southern hemisphere', s: 'Santiago to Sydney, 25 July 2019',
+  { t: 'The southern hemisphere', s: 'Santiago to Sydney, 26 July 2019',
     set: { day: 'south', rt: 'sou', dir: 1, play: 1, view: 'all' }, labels: ['Great circle', 'Fastest track', 'Way back'],
     b: `<p>In the south the jet also blows from the <b>west</b>. The great circle bends towards Antarctica here.</p>
 <ul><li>Great circle: ${vs('south.sou.1.gc.h')}</li><li>Fastest track: ${vs('south.sou.1.mtt.h')}, up to ${vs('south.sou.1.off')}</li></ul>
@@ -147,30 +147,30 @@ const LESSONS = [
 
   { g: 'One heading' },
   { t: 'Let the wind drift you', s: 'Pressure pattern flying',
-    set: { day: 'storm', rt: 'atl', dir: 0, one: true, h0: 2.5, view: 'all' }, labels: ['One heading', 'Great circle', 'Fastest track'],
-    b: `<p>Before computers, navigators used a trick over the ocean. They did not correct the drift all the time. They flew <b>one heading</b>, measured from the great circle, and let the wind push them left and right. Over the whole way the drifts cancelled out except for a small rest.</p>
-<ul><li>Great circle: ${vs('storm.atl.0.gc.h')}</li><li>One heading: ${vs('storm.atl.0.one.h')}</li><li>Fastest track: ${vs('storm.atl.0.mtt.h')}</li></ul>
+    set: { day: 'pac', rt: 'pac', dir: 0, one: true, h0: 4, view: 'all' }, labels: ['One heading', 'Great circle', 'Fastest track'],
+    b: `<p>Before computers, navigators used a trick over the ocean. This is Tokyo to Los Angeles on 13 January 2019. They did not correct the drift all the time. They flew <b>one heading</b>, measured from the great circle, and let the wind push them left and right. Over the whole way the drifts cancelled out except for a small rest.</p>
+<ul><li>Great circle: ${vs('pac.pac.0.gc.h')}</li><li>One heading: ${vs('pac.pac.0.one.h')}</li><li>Fastest track: ${vs('pac.pac.0.mtt.h')}</li></ul>
 <p>It is simple and usually beats the great circle, but it does not find the jet.</p>`,
-    acts: [['day:storm', '9 Feb 2020'], ['day:head', '13 Feb 2020'], ['dir:0', 'Eastbound'], ['dir:1', 'Westbound']],
+    acts: [['set:rt=pac,day=pac', 'Pacific'], ['set:rt=atl,day=head', 'Atlantic'], ['dir:0', 'Eastbound'], ['dir:1', 'Westbound']],
     x: 'Single heading flight corrects only the net drift of the whole leg. It is history, but it shows that constant drift correction costs time.',
     q: { q: 'What does a pilot correct when flying a single heading across an ocean?', a: ['Only the net drift of the whole crossing', 'The drift every ten minutes', 'Only the magnetic deviation', 'Nothing, the aircraft arrives anywhere'], c: 0, why: 'Drift to the left and to the right on the way cancels out. Only the rest is corrected once.' } },
   { t: 'Drift from two heights', s: 'Bellamy’s formula',
-    set: { day: 'storm', rt: 'atl', dir: 0, one: true, mtt: false, h0: 5, view: 'all' }, labels: ['One heading', 'Great circle'],
+    set: { day: 'pac', rt: 'pac', dir: 0, one: true, mtt: false, h0: 9, view: 'all' }, labels: ['One heading', 'Great circle'],
     b: `<p>The geostrophic wind follows the slope of the pressure surface. So two heights are enough to know the net drift:</p>
 <p style="text-align:center"><b>Z = 21.5 × (D₂ − D₁) ÷ (TAS × sin φ)</b></p>
-<p>Z is in NM, the heights D in feet, TAS in kt, φ is the mean latitude. The 250 hPa surface lies at ${vs('storm.atl.0.z1')} over New York and at ${vs('storm.atl.0.z2')} over London. That gives <b data-v="storm.atl.0.bel">…</b>. The model with the real wind finds ${vs('storm.atl.0.net')}.</p>
+<p>Z is in NM, the heights D in feet, TAS in kt, φ is the mean latitude. The 250 hPa surface lies at ${vs('pac.pac.0.z1')} over Tokyo and at ${vs('pac.pac.0.z2')} over Los Angeles. That gives <b data-v="pac.pac.0.bel">…</b>. The model with the real wind finds ${vs('pac.pac.0.net')}. The formula is an estimate: it works best when the flow is steady and the wind follows the height lines.</p>
 <p>In flight the heights came from the radio altimeter minus the pressure altimeter.</p>`,
-    acts: [['day:storm', '9 Feb 2020'], ['day:head', '13 Feb 2020'], ['one:0', 'Hide one heading'], ['one:1', 'Show one heading']],
+    acts: [['dir:0', 'Eastbound'], ['dir:1', 'Westbound'], ['one:0', 'Hide one heading'], ['one:1', 'Show one heading']],
     x: 'Northern hemisphere: flying towards lower pressure aloft the drift is to the right (starboard), towards higher pressure to the left (port). In the southern hemisphere it is reversed.',
     q: { q: 'Northern hemisphere: you fly from a high towards a low at constant pressure altitude. What is the drift, and what happens to the true altitude?', a: ['Drift to the right, true altitude decreases', 'Drift to the left, true altitude decreases', 'Drift to the right, true altitude increases', 'No drift, true altitude is constant'], c: 0, why: 'The wind has the low on its left, so it blows from the left. The pressure surface slopes down towards the low.' } },
 
   { g: 'In practice' },
   { t: 'Forecasts grow old', s: 'Yesterday’s track in today’s wind',
     set: { day: 'head', rt: 'atl', dir: 0, old: 'storm', play: 1, view: 'all' }, labels: ['Old track', 'Fastest track', 'Great circle'],
-    b: `<p>The dashed yellow line was the fastest track on 9 February. Now fly it in the wind of 13 February:</p>
+    b: `<p>The dashed yellow line was the fastest track on 9 February. Now fly it in the wind of 14 February:</p>
 <ul><li>Fastest track today: ${vs('head.atl.0.mtt.h')}</li><li>Great circle: ${vs('head.atl.0.gc.h')}</li><li>Old track: ${vs('head.atl.0.old=storm')}</li></ul>
-<p>The old track is now even slower than the great circle. A minimum time track is only as good as its wind forecast.</p>`,
-    acts: [['dir:0', 'Eastbound'], ['dir:1', 'Westbound'], ['old:storm', 'Track of 9 Feb'], ['old:pac', 'Track of 12 Jan 2019'], ['old:', 'Hide']],
+<p>The old track has lost its advantage: it is no longer faster than the great circle. A minimum time track is only as good as its wind forecast.</p>`,
+    acts: [['dir:0', 'Eastbound'], ['dir:1', 'Westbound'], ['old:storm', 'Track of 9 Feb'], ['old:pac', 'Track of 13 Jan 2019'], ['old:', 'Hide']],
     x: 'Compare the actual wind, time and fuel with the operational flight plan at every waypoint. A trend shows early that the forecast was wrong.',
     q: { q: 'At three waypoints in a row you are later than planned. What is the most likely reason?', a: ['The headwind is stronger than forecast', 'The great circle has moved', 'The QNH has changed', 'The aircraft is lighter than planned'], c: 0, why: 'A steady trend in time points to a wrong wind. Check the fuel at the destination.' } },
   { t: 'From track to flight plan', s: 'Tracks for hundreds of flights',

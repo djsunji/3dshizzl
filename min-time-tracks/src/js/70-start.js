@@ -104,7 +104,7 @@ function syncUi() {
   for (const [id, k] of SWS) $(id).checked = S[k]; $('#tasSl').value = S.tas; $('#wkSl').value = S.wk * 100; setOut('#tasO', S.tas + ' kt'); setOut('#wkO', Math.round(S.wk * 100) + ' %');
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view)); tSl.min = 0; tSl.max = longest().toFixed(2); tSl.step = 0.01; tSl.value = S.t; const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play'); $('#timebar').hidden = !open() || !TR.length && !S.fronts; if (LES) LES.refresh(); changed();
 }
-function buildInfo() { $('#specs').innerHTML = [['New York to London, great circle', '2,989 NM'], ['Record of a subsonic airliner', '4 h 56 min'], ['Wind that night, up to', '194 kt'], ['Tested on each route', '48 directions per point'], ['Two minutes extra', '≈ 60 NM beside the track'], ['Levels', 'FL300, FL340, FL390']].map(([a, b]) => `<li><b>${b}</b><span>${a}</span></li>`).join(''); }
+function buildInfo() { $('#specs').innerHTML = [['New York to London, great circle', '2,989 NM'], ['Record of a subsonic airliner', '4 h 56 min'], ['Wind that night, up to', '213 kt'], ['Tested on each route', '48 directions per point'], ['Two minutes extra', '≈ 50 NM beside the track'], ['Levels', 'FL300, FL340, FL390']].map(([a, b]) => `<li><b>${b}</b><span>${a}</span></li>`).join(''); }
 
 /* ---------- Grösse ---------- */
 let booted = false;

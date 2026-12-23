@@ -28,7 +28,7 @@ node min-time-tracks/src/pruefen.js
 
 ## Daten und Rechnung
 
-- Wind: ERA5 über WeatherBench 2, 1.5°, 300, 250 und 200 hPa, je 0000 UTC (enthält veränderte Informationen des Copernicus Climate Change Service). Tage: 9.2.2020 (Sturm Ciara), 13.2.2020, 12.1.2019, 15.7.2020, 25.7.2019.
+- Wind: ERA5 über WeatherBench 2, 1.5°, 300, 250 und 200 hPa, je 0000 UTC (enthält veränderte Informationen des Copernicus Climate Change Service). Tage: 9.2.2020 (Sturm Ciara), 14.2.2020, 13.1.2019, 16.7.2020, 26.7.2019.
 - Zeitfronten: früheste Ankunft in einem Netz entlang des Grosskreises (48 Richtungen je Punkt), von beiden Enden aus. Die schnellste Strecke wird danach fein nachgerechnet.
 - Rekord 4 h 56 min, Boeing 747-400, 9.2.2020: [Guinness World Records](https://www.guinnessworldrecords.com/world-records/601621-fastest-subsonic-transatlantic-commercial-flight).
 - 1.7 % und 2.5 % möglicher Treibstoff in 35,000 Flügen: [Universität Reading](https://www.eurekalert.org/news-releases/526931).

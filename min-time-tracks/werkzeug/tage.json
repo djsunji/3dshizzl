@@ -1,7 +1,7 @@
 {
   "storm": { "t": "2020-02-09T00", "n": "9 Feb 2020", "s": "Storm Ciara, record tailwind" },
-  "head": { "t": "2020-02-13T00", "n": "13 Feb 2020", "s": "Strong jet, long way west" },
-  "pac": { "t": "2019-01-12T00", "n": "12 Jan 2019", "s": "Strong jet over the Pacific" },
-  "split": { "t": "2020-07-15T00", "n": "15 Jul 2020", "s": "Summer, two ways round" },
-  "south": { "t": "2019-07-25T00", "n": "25 Jul 2019", "s": "Winter in the south" }
+  "head": { "t": "2020-02-14T00", "n": "14 Feb 2020", "s": "Strong jet, long way west" },
+  "pac": { "t": "2019-01-13T00", "n": "13 Jan 2019", "s": "Strong jet over the Pacific" },
+  "split": { "t": "2020-07-16T00", "n": "16 Jul 2020", "s": "Summer, two ways round" },
+  "south": { "t": "2019-07-26T00", "n": "26 Jul 2019", "s": "Winter in the south" }
 }
