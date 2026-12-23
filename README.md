@@ -30,10 +30,10 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-184 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+210 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
-<summary><b>010 Air Law</b> (20)</summary>
+<summary><b>010 Air Law</b> (21)</summary>
 
 **Rules & airspace**
 
@@ -48,6 +48,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Aerodrome Design: Obstacle Surfaces & Safety Areas](flugplatz/)
 - [Runway Lighting, Markings & Radio Aids](piste/)
+- [Heliport Design](heliport/)
 - [Taxiing, Signs & Runway Incursion](rollen/)
 - [Rescue & Fire Fighting](feuerwehr/)
 
@@ -73,14 +74,16 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (26)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (29)</summary>
 
 **Engines & propellers**
 
 - [How a Turbofan Engine Works](leap-1a/)
+- [Turbine Blades, Cooling & Creep](turbinenschaufeln/)
 - [Engine Start & Malfunctions](triebwerksstart/)
 - [Auxiliary Power Unit](apu/)
 - [Engine Control & FADEC](fadec/)
+- [Electric & Hydrogen Propulsion](elektroantrieb/)
 - [The Geared Turbofan](pw1900g/)
 - [The Largest Turbofan](ge9x/)
 - [The Low-Bypass Turbofan](jt8d/)
@@ -97,6 +100,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Fire Detection & Extinguishing](brandschutz/)
 - [Landing Gear, Wheels & Brakes](fahrwerk/)
 - [Electrical Basics](elektrik/)
+- [Emergency Electrical Power](notstrom/)
 - [Air Conditioning & Bleed Air](klimaanlage/)
 - [Pressurisation, Oxygen & Hypoxia](druckkabine/)
 - [Water & Waste Systems](wasser/)
@@ -113,7 +117,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>022 Instrumentation</b> (8)</summary>
+<summary><b>022 Instrumentation</b> (10)</summary>
 
 **Instruments & sensors**
 
@@ -124,6 +128,8 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Cockpit computers & warnings**
 
 - [EFIS, Autopilot & FMS](cockpit-systeme/)
+- [Programming the FMS](fms/)
+- [Autoland](autoland/)
 - [Head-up Display & Synthetic Vision](hud/)
 - [Computers & Data Buses](bordrechner/)
 - [Warning Systems](warnsysteme/)
@@ -132,13 +138,17 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>031 Mass &amp; Balance</b> (3)</summary>
+<summary><b>031 Mass &amp; Balance</b> (4)</summary>
 
 **Loading & balance**
 
 - [Mass & Balance: Loading, CG & Trim](beladung/)
 - [Aircraft Weighing & Standard Masses](waegung/)
 - [Cargo Loading & Floor Limits](fracht/)
+
+**Helicopter mass & balance**
+
+- [Helicopter Mass & Balance](helicopter-balance/)
 
 </details>
 
@@ -186,7 +196,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>040 Human Performance</b> (8)</summary>
+<summary><b>040 Human Performance</b> (10)</summary>
 
 **Body & health**
 
@@ -199,27 +209,32 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Mind & teamwork**
 
 - [Human Information Processing](informationsverarbeitung/)
+- [Stress & Decision Making](stress-entscheidung/)
 - [Automation Surprise](automation-surprise/)
 - [Human Error, CRM & Threat and Error Management](crm-tem/)
+- [Hazardous Attitudes & Startle](hazardous-attitudes/)
 
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (27)</summary>
+<summary><b>050 Meteorology</b> (32)</summary>
 
 **Atmosphere**
 
 - [Standard Atmosphere & Density Altitude](isa/)
 - [Stability, Lapse Rates & Clouds](atmosphaere/)
+- [Cloud Atlas](wolkenatlas/)
 - [Contrails](contrails/)
 - [Air Masses & Visibility](luftmassen/)
 - [Precipitation](niederschlag/)
 - [Upper Winds & Contour Charts](hoehenwind/)
 - [Global Circulation & Climate](zirkulation/)
+- [El Niño & NAO](el-nino/)
 
 **Pressure systems & storms**
 
 - [Pressure Systems, Fronts & Weather Hazards](wettersystem/)
+- [Blocking Highs & Cut-off Lows](blocking/)
 - [Supercells, Tornadoes & Severe Thunderstorms](superzelle/)
 - [Tropical Revolving Storms: Hurricanes, Typhoons & Cyclones](hurrikan/)
 - [Monsoon, ITCZ & Trade Winds](monsun/)
@@ -228,6 +243,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Local winds**
 
 - [Local Winds & Turbulence](lokalwinde/)
+- [Inversions & Low-Level Jet](inversionen/)
 - [Foehn: South Foehn, North Foehn & Mountain Waves](foehn/)
 - [Bise: Cold North-East Wind over the Swiss Plateau](bise/)
 - [Mistral & Tramontane: Gap Winds of Southern France](mistral/)
@@ -237,6 +253,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Weather hazards**
 
 - [Aircraft Icing: Ice, Protection & De-Icing](vereisung/)
+- [High-Altitude Ice Crystals](ice-crystals/)
 - [Lightning & Static](blitzschlag/)
 - [Fog & Low Visibility Operations](nebel/)
 - [Volcanic Ash: Avoidance & Encounter](vulkanasche/)
@@ -252,7 +269,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>061 General Navigation</b> (7)</summary>
+<summary><b>061 General Navigation</b> (8)</summary>
 
 **Earth, time & charts**
 
@@ -265,22 +282,26 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Compass Swing & Magnetism](compass-swing/)
 - [Wind Triangle & Dead Reckoning](winddreieck/)
+- [Relative Motion & Closing Speed](relative-motion/)
 - [VFR Navigation: Chart, Clock & Compass in a C172](sichtnavigation/)
 
 </details>
 
 <details>
-<summary><b>062 Radio Navigation</b> (13)</summary>
+<summary><b>062 Radio Navigation</b> (16)</summary>
 
 **Radio aids & radar**
 
 - [Antennas & Modulation](antennen/)
 - [Radio Propagation: HF, VHF & SATCOM](funk/)
 - [Radio Navigation: VOR, ADF, RMI & HSI](funknavigation/)
+- [NDB & ADF from the Inside](ndb/)
+- [VOR from the Inside](vor/)
 - [ILS from the Inside](ils/)
 - [GBAS & MLS](gbas-mls/)
 - [Primary, Secondary & Weather Radar](radar/)
 - [Weather Radar in the Cockpit](wetterradar/)
+- [Radar Vectors & PAR](radar-vectors/)
 - [ADS-B & Surveillance](adsb/)
 - [CPDLC & ACARS](datalink/)
 
@@ -294,7 +315,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (13)</summary>
+<summary><b>070 Operational Procedures</b> (15)</summary>
 
 **Hazards & emergencies**
 
@@ -304,6 +325,8 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Smoke, Evacuation & Ditching](notfall/)
 - [Fuel Jettison & Overweight Landing](treibstoffablass/)
 - [Tail Strike & Bounced Landing](tail-strike/)
+- [Runway Excursion](runway-excursion/)
+- [All Engines Out](all-engines-out/)
 
 **Operations**
 
@@ -318,7 +341,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (14)</summary>
+<summary><b>081 Principles of Flight</b> (18)</summary>
 
 **Lift, drag & high speed**
 
@@ -327,7 +350,9 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [High-Lift Devices: Flaps, Slats & Krueger Flaps](hochauftrieb/)
 - [Parasite Drag](widerstand/)
 - [Induced Drag & Winglets](winglets/)
+- [Wing Planforms & Configurations](fluegelformen/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
+- [Sonic Boom & Area Rule](sonic-boom/)
 
 **Control & manoeuvres**
 
@@ -336,6 +361,8 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Turning Flight: Bank, Radius, Slip & Skid](kurvenflug/)
 - [Flight Envelope: V-n Diagram, Gusts & Spin](flugbereich/)
 - [Upset Recovery: Nose High, Nose Low & Stall](upset-recovery/)
+- [Spin & Recovery](spin-recovery/)
+- [Tailplane Stall](tailplane-stall/)
 - [VMCA & Asymmetric Thrust: Engine Failure at the Edge of Control](vmca/)
 - [Crosswind & Landing Technique](seitenwind/)
 - [Forced Landing: Engine Failure in a C172](notlandung/)
@@ -343,12 +370,20 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (3)</summary>
+<summary><b>082 Principles of Flight (H)</b> (5)</summary>
 
 **Rotor aerodynamics**
 
 - [Vortex Ring & Rotor Limits](rotorgrenzen/)
 - [Rotor Heads](rotorkoepfe/)
+
+**Engine failure & autorotation**
+
+- [Autorotation](autorotation/)
+
+**Slope landing & rollover**
+
+- [Slope Landing & Dynamic Rollover](slope-rollover/)
 
 **Anti-torque & tail rotor**
 
