@@ -9,7 +9,7 @@ from numcodecs import Blosc
 from scipy.ndimage import map_coordinates, gaussian_filter
 CACHE = sys.argv[1]; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'wetter')
 B = 'https://storage.googleapis.com/weatherbench2/datasets/era5/1959-2022-6h-240x121_equiangular_with_poles_conservative.zarr/'
-CASES = {'west': ((2020, 2, 8), 41, 1), 'omega': ((2010, 7, 30), 31, 2), 'dipole': ((2018, 2, 21), 27, 2), 'cut': ((2019, 9, 7), 33, 1), 'flood': ((2021, 7, 10), 33, 1), 'fog': ((2016, 12, 14), 37, 2)}
+CASES = {'west': ((2020, 2, 9), 41, 1), 'omega': ((2010, 7, 31), 31, 2), 'dipole': ((2018, 2, 22), 27, 2), 'cut': ((2019, 9, 8), 33, 1), 'flood': ((2021, 7, 11), 33, 1), 'fog': ((2016, 12, 15), 37, 2)}
 LV = [50, 100, 150, 200, 250, 300, 400, 500, 600, 700, 850, 925, 1000]
 # Karte: winkeltreue Azimutalprojektion (stereografisch) um 54° N 3° E, x nach Osten, n nach Norden, km
 R, D2, P0, L0, XW, NW, NX, NY = 6371.0, np.pi / 180, 54.0, 3.0, 3600.0, 2880.0, 49, 39
@@ -27,8 +27,9 @@ def chunk(v, c, lev):
             if k == 3: raise
             time.sleep(2 ** k)
     a = a.reshape((8, 13, 240, 121) if lev else (8, 240, 121)); np.save(p, a); return a
+T0 = D.datetime(1959, 1, 2)                                                   # erster Zeitpunkt im Datensatz (Zeitfeld: 24 h nach 1959-01-01)
 def load(v, d0, n, st, lev=False):
-    i0 = int((D.datetime(*d0) - D.datetime(1959, 1, 1)).total_seconds() // 21600); I = i0 + np.arange(n) * st; cs = range(I[0] // 8, I[-1] // 8 + 1)
+    i0 = int((D.datetime(*d0) - T0).total_seconds() // 21600); I = i0 + np.arange(n) * st; cs = range(I[0] // 8, I[-1] // 8 + 1)
     with cf.ThreadPoolExecutor(6) as ex: a = np.concatenate(list(ex.map(lambda c: chunk(v, c, lev), cs)))
     return a[I - cs[0] * 8].astype(np.float32)
 X, N = np.meshgrid(np.linspace(-XW, XW, NX), np.linspace(NW, -NW, NY)); LO, LA = unproj(X, N); GI, GJ = (LO % 360) / 1.5, (LA + 90) / 1.5
