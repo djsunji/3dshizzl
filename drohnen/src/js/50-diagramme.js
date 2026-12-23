@@ -1,0 +1,35 @@
+// Diagramme (Leinwand, Aufbau wie in helikopter-leistung/): Gleitweg gegen die 120-m-Grenze und Bewilligungen als Höhe über Zeit.
+const CH_H = { gp: 0.56, vol: 0.6, size: 0.56 };
+function chartBase(c, X, Y0, xl, yl) {
+  const w = c._w, h = c._h2, g = c.getContext('2d'), L = 40, B = 34, Tt = 20, Rr = 12, x = v => L + (v - X[0]) / (X[1] - X[0]) * (w - L - Rr), y = v => h - B - (v - Y0[0]) / (Y0[1] - Y0[0]) * (h - B - Tt);
+  g.setTransform(c._d, 0, 0, c._d, 0, 0); g.clearRect(0, 0, w, h); g.font = '500 11px Inter, system-ui, sans-serif'; g.lineWidth = 1; g.strokeStyle = TH.grid; g.fillStyle = TH.muted; g.textBaseline = 'middle';
+  for (let v = Math.ceil(Y0[0] / Y0[2]) * Y0[2]; v <= Y0[1] + 1e-6; v += Y0[2]) { g.beginPath(); g.moveTo(L, y(v)); g.lineTo(w - Rr, y(v)); g.stroke(); g.textAlign = 'right'; g.fillText(fmt(v), L - 6, y(v)); }
+  g.textBaseline = 'top'; for (let v = Math.ceil(X[0] / X[2]) * X[2]; v <= X[1] + 1e-6; v += X[2]) { const e = x(v) + g.measureText(fmt(v)).width / 2 > w - 3; g.textAlign = e ? 'right' : 'center'; g.fillText(fmt(v), e ? w - 3 : x(v), h - B + 6); } g.textAlign = 'right'; g.fillText(xl, w - Rr, h - 13); g.textAlign = 'left'; g.fillText(yl, 4, 3);
+  return { g, x, y, w, h, L, B, T: Tt, R: Rr, X, Y: Y0 };
+}
+const lineP = (k, P, c, w, dash) => { const g = k.g; g.save(); g.beginPath(); g.rect(k.L, k.T - 4, k.w - k.L - k.R, k.h - k.B - k.T + 6); g.clip(); g.strokeStyle = c; g.lineWidth = w || 2; g.lineJoin = 'round'; g.setLineDash(dash || []); g.beginPath(); P.forEach(([a, b], i) => i ? g.lineTo(k.x(a), k.y(b)) : g.moveTo(k.x(a), k.y(b))); g.stroke(); g.restore(); };
+const dot = (k, a, b, c, r) => { const g = k.g; if (a < k.X[0] - 1e-6 || a > k.X[1] + 1e-6 || b < k.Y[0] - 1e-6 || b > k.Y[1] + 1e-6) return; g.fillStyle = TH.bg; g.beginPath(); g.arc(k.x(a), k.y(b), (r || 5) + 2, 0, TAU); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(k.x(a), k.y(b), r || 5, 0, TAU); g.fill(); };
+const txt = (k, s, a, b, al, o) => { const g = k.g; g.font = '600 11px Inter, system-ui, sans-serif'; const w = g.measureText(s).width, X = clamp(k.x(a) + (o ? o[0] : 0), k.L + (al === 'right' ? w : al === 'center' ? w / 2 : 0), k.w - k.R - (al === 'right' ? 0 : al === 'center' ? w / 2 : w)); g.fillStyle = TH.bg; g.globalAlpha = 0.78; g.fillRect(X - (al === 'right' ? w : al === 'center' ? w / 2 : 0) - 2, k.y(b) + (o ? o[1] : 0) - 7, w + 4, 14); g.globalAlpha = 1; g.fillStyle = TH.ink; g.textAlign = al || 'left'; g.textBaseline = 'middle'; g.fillText(s, X, k.y(b) + (o ? o[1] : 0)); };
+function lese(k, c, f) { if (c._hx === undefined || c._hx === null) return; const v = k.X[0] + (c._hx - k.L) / (k.w - k.L - k.R) * (k.X[1] - k.X[0]); if (v < k.X[0] || v > k.X[1]) return; const s = f(v); if (!s) return; const g = k.g; g.strokeStyle = TH.muted; g.lineWidth = 1; g.beginPath(); g.moveTo(k.x(v), k.T); g.lineTo(k.x(v), k.h - k.B); g.stroke(); g.font = '600 11px Inter, system-ui, sans-serif'; const w = Math.max(...s.map(t => g.measureText(t).width)) + 14, X = k.x(v) + 8 + w > k.w - k.R ? k.x(v) - 8 - w : k.x(v) + 8; g.fillStyle = TH.bg; g.strokeStyle = TH.grid; g.beginPath(); g.rect(X, k.T + 2, w, s.length * 15 + 8); g.fill(); g.stroke(); g.fillStyle = TH.ink; g.textAlign = 'left'; g.textBaseline = 'middle'; s.forEach((t, i) => g.fillText(t, X + 7, k.T + 14 + i * 15)); }
+const CHARTS = {
+  gp(c) {                                                             // Gleitweg über dem Abstand zum Aufsetzpunkt, darunter das Band der offenen Kategorie
+    const k = chartBase(c, [0, 6, 1], [0, 320, 40], 'Distance to touchdown, km', 'Height, m'), g = k.g, h = d => Math.tan(3 * DEG) * d * 1000, col = isDark() ? '#6ea4ff' : '#1d6fe0'; g.fillStyle = K.lim; g.globalAlpha = 0.2; g.fillRect(k.x(0), k.y(120), k.x(6) - k.x(0), k.y(0) - k.y(120)); g.globalAlpha = 1;
+    lineP(k, [[0, 120], [6, 120]], K.lim, 2, [6, 4]); lineP(k, [[0, 0], [6, h(6)]], col, 2.5); txt(k, 'Glide path 3°', 4.3, h(4.3), 'right', [-8, -6]); txt(k, 'Drones up to 120 m', 5.9, 60, 'right');
+    if (S.sc === 'final') { dot(k, (FL.xd - RW.aim) / 1000, FL.hd, K.bad, 5); const a = at('a321'); dot(k, (a.x - RW.aim) / 1000, a.h, TH.ink, 5); } lese(k, c, v => [v.toFixed(1) + ' km', 'Glide path ' + mtr(h(v)), h(v) > 120 ? mtr(h(v) - 120) + ' above 120 m' : 'Inside the drone band']);
+  },
+  vol(c) {                                                            // beide Flüge am Kreuzungspunkt: Volumen als Kästen in Zeit und Höhe
+    const A = S.sc === 'auth' ? FL.A : antrag(0, 90), k = chartBase(c, [-20, 420, 60], [0, 150, 30], 'Time, s', 'Height, m'), g = k.g; const box = (v, q, bad) => { const x0 = k.x(Math.max(-20, v.t0)), x1 = k.x(Math.min(420, v.t1)), y1 = k.y(v.h1), y0 = k.y(v.h0); g.fillStyle = g.strokeStyle = bad ? K.bad : q; g.globalAlpha = bad ? 0.38 : 0.2; g.fillRect(x0, y1, x1 - x0, y0 - y1); g.globalAlpha = 1; g.lineWidth = bad ? 2 : 1.3; g.strokeRect(x0, y1, x1 - x0, y0 - y1); };
+    const bad = A.c && !A.prio ? A.c : [], w = A.prio && A.c; g.save(); g.beginPath(); g.rect(k.L, k.T - 2, k.w - k.L - k.R, k.h - k.B - k.T + 3); g.clip(); if (!w) A.A.forEach(v => box(v, K.a, bad.includes(v))); A.B.forEach(v => box(v, K.b, bad.includes(v))); g.restore(); if (!w) txt(k, 'Delivery', M2K[2][0], M2H, 'left', [4, -24]); const b = A.KB; txt(k, A.prio ? 'Police' : 'Photo flight', (b[1][0] + b[2][0]) / 2, b[1][2], 'center', [0, 24]);
+    if (S.sc === 'auth') { const t = S.t + FL.off; lineP(k, [[t, 0], [t, 150]], TH.ink, 1.5); }
+  },
+  size(c) {                                                           // scheinbare Grösse in Bogenminuten
+    const k = chartBase(c, [0, 1000, 200], [0, 20, 5], 'Distance, m', 'Apparent size, arc minutes'), q = { mini: '#1fb45a', m3e: K.a, m350: K.b }; for (const ty of ['mini', 'm3e', 'm350']) { const P = []; for (let d = 20; d <= 1000; d += 10) P.push([d, arcmin(UA[ty].w, d)]); lineP(k, P, q[ty], S.op === ty ? 3 : 1.6); } txt(k, 'Mini 4 Pro', 60, 1.1, 'left'); txt(k, 'Matrice 350', 420, arcmin(1.35, 420), 'left', [4, -9]);
+    const p = at('d'), d = Math.hypot(p.x - PILOT.x, p.h - PILOT.y, p.z - PILOT.z); if (S.sc === 'vlos') dot(k, d, Math.min(20, arcmin(UA[S.op || 'mini'].w, d)), TH.ink, 5); lese(k, c, v => [mtr(v), 'Mini ' + arcmin(0.37, v).toFixed(1) + '′', 'Mavic 3E ' + arcmin(0.5, v).toFixed(1) + '′', 'M350 ' + arcmin(1.35, v).toFixed(1) + '′']);
+  },
+};
+let chT = 0;
+function drawCharts(force) {
+  const now = performance.now(); if (!force && now - chT < 160) return; chT = now;
+  $$('canvas[data-ch]').forEach(c => { const w = c.clientWidth; if (!w || c.offsetParent === null) return; const d = Math.min(2, devicePixelRatio || 1), h = Math.round(w * CH_H[c.dataset.ch]); if (c._w !== w || c._d !== d) { c._w = w; c._h2 = h; c._d = d; c.width = w * d; c.height = h * d; c.style.height = h + 'px'; }
+    if (!c._on) { c._on = true; const mv = e => { c._hx = e.clientX - c.getBoundingClientRect().left; drawCharts(true); }; c.addEventListener('pointermove', mv); c.addEventListener('pointerdown', mv); c.addEventListener('pointerleave', () => { c._hx = null; }); } CHARTS[c.dataset.ch](c); });
+}
