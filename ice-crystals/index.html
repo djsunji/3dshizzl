@@ -485,6 +485,9 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 @media (max-width:820px){#stage #call{top:46px;max-width:calc(100% - 174px)}#stage:has(#timebar[hidden]) #camSeg{max-width:calc(100% - 16px)}#hud td:last-child{white-space:nowrap}#hud{width:150px}#hud .cap{display:none}}
 @container stage (max-width:540px){#hud table{font-size:10px}}
 @container stage (max-width:700px){#camSeg{flex-wrap:nowrap}#camSeg button{padding-left:7px;padding-right:7px}}
+/* Handy: vier Ansichten neben dem Zeitregler */
+@container stage (max-width:440px){#tSl{width:46px}#timebar{gap:4px;padding-right:8px}#tOut{font-size:11.5px;min-width:40px}#camSeg button{padding-left:5px;padding-right:5px;font-size:12px}}
+@container stage (max-width:379px){#tOut{display:none}#stage #camSeg{max-width:calc(100% - 144px)}}
 .rl-exam b~b{display:inline;font:inherit;font-weight:700;text-transform:none;letter-spacing:0}
 .specs li b{overflow-wrap:anywhere}
 .legend i.sq{width:11px;height:11px;border-radius:3px}
