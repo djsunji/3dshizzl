@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-190 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+192 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (21)</summary>
@@ -115,7 +115,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>022 Instrumentation</b> (9)</summary>
+<summary><b>022 Instrumentation</b> (10)</summary>
 
 **Instruments & sensors**
 
@@ -130,6 +130,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Head-up Display & Synthetic Vision](hud/)
 - [Computers & Data Buses](bordrechner/)
 - [Warning Systems](warnsysteme/)
+- [Yaw Damper & Mach Trim](yaw-damper/)
 - [Collision Avoidance: TCAS & Terrain Warning](tcas/)
 
 </details>
