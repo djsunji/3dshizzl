@@ -1,0 +1,96 @@
+// An der Piste: farbiger Streifen mit den Abschnitten des Laufs, RESA und EMAS, Reifenspuren, Gummistücke, Rauch und Feuer am Flugzeug,
+// das aufgeschnittene Rad neben dem Hauptfahrwerk und die Säulen der Energie.
+const OV = new T.Group(); scene.add(OV);
+const flatM = (c, a, off) => new T.MeshBasicMaterial({ color: lin(c), transparent: true, opacity: a, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -(off || 10), polygonOffsetUnits: -6 * (off || 10), toneMapped: false });
+const unit = new T.PlaneGeometry(1, 1); unit.rotateX(-Math.PI / 2); unit.translate(0.5, 0, 0);
+const laneOn = () => /^(over|side|end|chase)$/.test(S.view) && S.mode !== 'heat' && !(S.mode === 'decide' && !TR.done);
+const strip = (c, a, z, w, o) => { const m = new T.Mesh(unit, flatM(c, a, o)); m.position.set(0, 0.12, z); m.scale.z = w; m.renderOrder = 9; m.frustumCulled = false; OV.add(m); return m; };
+/* Streifen A (dieses Flugzeug) mit Schildern, Streifen B (blaues Flugzeug) schmal dahinter */
+const SEG = {}, SEGB = {}; let zA = 50, zB = 61;
+for (const k in PH) { SEG[k] = { m: strip(PH[k][0], k === 'left' ? 0.55 : 0.96, 50, 8), x0: 0, x1: 0, on: false }; SEGB[k] = { m: strip(PH[k][0], k === 'left' ? 0.35 : 0.6, 61, 4), on: false };
+  const g = SEG[k]; g.lab = label('dim', () => V((g.x0 + g.x1) / 2, 3, zA + 1), () => laneOn() && g.on && g.x1 - g.x0 > (k === 'over' ? 60 : 8) && !(k === 'acc' && S.view !== 'over'), k === 'over' ? 0 : k === 'left' ? 1 : k === 'rea' ? 2 : 3); }
+// Abschnitte eines Laufs: [Name, von, bis]
+function phases(R) {
+  const e = k => { const z = RJ.evOf(R, k); return z ? z.x : null; }, end = R.tr[R.tr.length - 1].x, ev = e('event'), ac = e('act'), out = [], P = (k, a, b) => { if (b > a + 0.5) out.push([k, a, b]); };
+  if (ac !== null) { const s0 = ev !== null && ev < ac ? ev : ac, full = (R.tr.find(q => q.x > ac && q.brk > 0.98) || { x: end }).x; P('acc', R.x0, s0); P('rea', s0, ac); P('tra', ac, Math.min(full, end)); P('brk', full, Math.min(end, RW.L)); if (R.left > 0) P('left', end, RW.L); if (end > RW.L) P('over', RW.L, end); }
+  else { const lo = e('lof'), sc = e('scr'), x1 = sc !== null ? sc : end; if (ev !== null && lo !== null) { P('acc', R.x0, ev); P('roll', ev, lo); P('air', lo, x1); } else if (lo !== null) { P('acc', R.x0, lo); P('air', lo, x1); } else { P('acc', R.x0, Math.min(end, RW.L)); P('over', RW.L, end); } }
+  return out;
+}
+function setStrips() {
+  for (const [host, R, lab] of [[SEG, RUN.a, 1], [SEGB, RUN.b, 0]]) { for (const k in host) host[k].on = false; if (!R) continue; for (const [k, a, b] of phases(R)) { const g = host[k]; g.on = true; g.x0 = a; g.x1 = b; g.m.position.x = a; g.m.scale.x = b - a; if (lab) setLabel(g.lab, `${PH[k][1]} <small>${fmt(Math.round((b - a) / 5) * 5)} m</small>`, k === 'left' ? C.ok : PH[k][0]); } }
+}
+function placeStrips() {
+  const on = laneOn(), wd = S.view === 'over' ? 4 : 1; zA = wd > 1 ? 64 : 48; zB = wd > 1 ? 94 : 56;
+  for (const [h, z, w] of [[SEG, zA, 8 * wd], [SEGB, zB, 4 * wd]]) for (const k in h) { const g = h[k]; g.m.visible = on && g.on && (h === SEG || !!RUN.b); g.m.position.z = z; g.m.scale.z = w; }
+}
+
+/* ---------- RESA und EMAS ---------- */
+const resaL = tubes(2.5); resaL.renderOrder = 12; scene.add(resaL);
+{ const [a, b] = RJ.RESA, w = 45, y = 0.25, q = [[a, -w], [b, -w], [b, w], [a, w], [a, -w]], L = []; for (let i = 0; i < 4; i++) { const A = V(q[i][0], y, q[i][1]), B = V(q[i + 1][0], y, q[i + 1][1]); for (let k = 0; k < 24; k += 2) L.push({ p: seg(A.clone().lerp(B, k / 24), A.clone().lerp(B, (k + 1.1) / 24), 4), c: '#ffb52e', a: 0.95 }); } tubeGeo(L, resaL.geometry); }
+const resaM = new T.Mesh(unit, flatM('#c9a86a', 0.32, 7)); resaM.position.set(RJ.RESA[0], 0.08, 0); resaM.scale.set(RJ.RESA[1] - RJ.RESA[0], 1, 90); resaM.renderOrder = 6; scene.add(resaM);
+label('tag', () => V(RJ.RESA[0] + 150, 4, -46), () => /^(over|end|side)$/.test(S.view) && S.mode === 'run', 4); const resaLb = LB[LB.length - 1]; setLabel(resaLb, 'RESA <small>240 m</small>', C.amb);
+const EMS = new T.Group(); scene.add(EMS);
+{ // Bett aus Schaumbetonblöcken: 130 m lang, vorne flach, hinten 0,6 m hoch; Fugen als Bild
+  const [a, b] = RJ.EMAS, w = 46, t = cnvT(256, 256, x => { x.fillStyle = '#a8abae'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(${rnd() < 0.5 ? '30,32,36' : '235,238,242'},${rnd() * 0.12})`; x.fillRect(rnd() * 256, rnd() * 256, 3 + rnd() * 10, 3 + rnd() * 10); } x.strokeStyle = 'rgba(30,34,40,.75)'; x.lineWidth = 5; for (let i = 0; i <= 256; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); } });
+  t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set((b - a) / 9.6, w / 9.6); const g = new T.BoxGeometry(b - a, 0.6, w, 40, 1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setY(i, 0.3 - 0.52 * (1 - smooth(p.getX(i) + (b - a) / 2, 0, 45))); g.computeVertexNormals();
+  const m = new T.Mesh(g, mS(0xffffff, { map: t, roughness: 0.95 })); m.position.set((a + b) / 2, 0.3, 0); m.receiveShadow = true; EMS.add(m);
+  const ye = new T.Mesh(unit, flatM('#f2b705', 0.95, 8)); ye.position.set(a - 6, 0.1, 0); ye.scale.set(3, 1, w); EMS.add(ye); }
+const emsLb = label('tag', () => V((RJ.EMAS[0] + RJ.EMAS[1]) / 2, 5, -24), () => EMS.visible && /^(over|end|side|chase)$/.test(S.view), 1); setLabel(emsLb, 'EMAS <small>crushable blocks</small>', '#7c8794');
+
+/* ---------- Reifenspuren, Gummistücke ---------- */
+const TRK = [-4.26, -3.34, 3.34, 4.26].map(z => { const m = new T.Mesh(unit, flatM('#0c0d10', 0.55, 12)); m.position.set(0, 0.1, z); m.scale.z = 0.36; m.renderOrder = 10; m.frustumCulled = false; scene.add(m); return m; });
+const RUTS = [-3.8, 3.8].map(z => { const m = new T.Mesh(unit, flatM('#3b2a1a', 0.8, 13)); m.position.set(0, 0.13, z); m.scale.z = 1.3; m.renderOrder = 11; m.frustumCulled = false; scene.add(m); return m; });
+const BITS = new T.InstancedMesh(new T.BoxGeometry(0.42, 0.07, 0.3), mS(0x15171a, { roughness: 0.95 }), 34), BITD = (() => { const R = rng(977); return [...Array(34)].map(() => [R(), R() - 0.5, R(), R() * 6, R() * 6]); })(); BITS.frustumCulled = false; BITS.castShadow = true; scene.add(BITS); const _bo = new T.Object3D();
+function placeTracks(s) {
+  const a = RJ.evOf(RUN.a, 'act'), on = !!a && s.x > a.x + 2 && s.h < 0.1 && S.view !== 'energy', x0 = a ? a.x + 25 : 0, locked = S.o && !RUN.a.o.skid;
+  TRK.forEach(m => { m.visible = on && s.x > x0 && S.c.sfc === 'dry'; if (m.visible) { m.position.x = x0; m.scale.x = Math.min(s.x, RW.L) - x0; m.material.opacity = locked ? 0.8 : 0.26; m.scale.z = locked ? 0.44 : 0.36; } });
+  const rx = RW.L + 60, h = s.h < 0.1 && s.x > rx; RUTS.forEach(m => { m.visible = h; if (h) { m.position.x = rx; m.scale.x = s.x - rx; m.position.y = EMS.visible ? 0.62 : 0.13; m.material.color.copy(lin(EMS.visible ? '#5b5f64' : '#4b3622')); } });
+  const e = RUN.a.o.ev === 'tyre' ? RJ.evOf(RUN.a, 'event') : null, dt = e ? S.t - e.t : -1; BITS.visible = dt > 0; if (dt > 0) { const v0 = e.v * KT; BITD.forEach((b, i) => { const T1 = 0.5 + b[0], u = Math.min(dt, T1 * 2), fr = 0.15 + 0.5 * b[2]; _bo.position.set(e.x + v0 * fr * (1 - Math.exp(-u * 1.4)) / 1.4 * 1.6, Math.max(0.06, 0.3 + u * (1.5 + 5 * b[0]) - 4.9 * u * u), 3.8 + b[1] * (3 + 9 * u)); _bo.rotation.set(b[3] + u * 9 * (dt < T1 * 2 ? 1 : 0), b[4], _bo.position.y > 0.08 ? u * 7 : 0); _bo.updateMatrix(); BITS.setMatrixAt(i, _bo.matrix); }); BITS.instanceMatrix.needsUpdate = true; }
+}
+
+/* ---------- Rauch und Feuer am Flugzeug (Volumen) ---------- */
+if (A321) for (const E of A321.ENG) { craft.updateMatrixWorld(true); const c = E.byId.fancowl; if (c) new T.Box3().setFromObject(c.g).getCenter(ENGP[E.side > 0 ? 0 : 1]); }
+const FX = group(craft), VX = {
+  fire: volume(FX, [ENGP[1].x - 0.6, ENGP[1].y - 0.5, ENGP[1].z], [0, 0, Math.PI], 11, 4, 0, { r0: 0.3, sp: 1.6 }), fireS: volume(FX, [ENGP[1].x - 3, ENGP[1].y, ENGP[1].z], [0, 0, Math.PI - 0.08], 30, 8, 1, { r0: 0.16, sp: 1.2 }),
+  bang: volume(FX, [ENGP[1].x - 2.2, ENGP[1].y, ENGP[1].z], [0, 0, Math.PI], 9, 3.2, 0, { r0: 0.32, sp: 2.4 }), bangS: volume(FX, [ENGP[1].x - 2.2, ENGP[1].y, ENGP[1].z], [0, 0, Math.PI - 0.05], 22, 6, 1, { r0: 0.18, sp: 1.6 }),
+  tyre: volume(FX, [-0.5, 0.7, 3.8], [0, 0, Math.PI - 0.14], 16, 5, 2, { r0: 0.12, sp: 1.8 }),
+  bl: volume(FX, [-0.2, 0.7, -3.8], [0, 0, Math.PI - 0.1], 9, 2.8, 2, { r0: 0.14, sp: 1.2, soft: 0.3 }), br: volume(FX, [-0.2, 0.7, 3.8], [0, 0, Math.PI - 0.1], 9, 2.8, 2, { r0: 0.14, sp: 1.2, soft: 0.3 }),
+  fl: volume(FX, [0, 0.45, -3.8], [0, 0, Math.PI / 2], 2.2, 1.7, 0, { r0: 0.3, sp: 1.1 }), fr: volume(FX, [0, 0.45, 3.8], [0, 0, Math.PI / 2], 2.2, 1.7, 0, { r0: 0.3, sp: 1.1 }), dust: volume(FX, [-1, 0.6, 0], [0, 0, Math.PI - 0.1], 20, 9, 3, { r0: 0.3, sp: 1.6 }),
+}; L1(FX);
+// s: Zustand des Laufs, T: Temperatur der Scheiben, min: Minuten nach dem Halt (oder null)
+function placeFx(s, T1, min) {
+  const ev = RUN.a.o.ev, e = RJ.evOf(RUN.a, 'event'), dt = e ? S.t - e.t : -1, hide = S.view === 'cockpit' || S.view === 'energy', k = hide ? 0 : 1, sp = clamp(s.gs / 25, 0, 1);
+  VX.fire.set(ev === 'fire' && dt > 0 && min === null ? k * smooth(dt, 0, 0.7) * 0.95 : 0); VX.fireS.set(ev === 'fire' && dt > 0 && min === null ? k * smooth(dt, 0.2, 2) * 0.8 : 0); VX.fire.H.rotation.z = lerp(Math.PI / 2 + 0.35, Math.PI, sp); VX.fireS.H.rotation.z = lerp(Math.PI / 2 + 0.3, Math.PI - 0.08, sp);
+  const en = ev === 'eng' || ev === 'jam2'; VX.bang.set(en && dt > 0 && dt < 0.9 ? k * (1 - dt / 0.9) : 0); VX.bangS.set(en && dt > 0 && dt < 5 ? k * 0.75 * (1 - dt / 5) : 0); VX.tyre.set(ev === 'tyre' && dt > 0 && s.h < 0.2 && s.gs > 4 ? k * 0.55 * Math.exp(-dt / 7) : 0);
+  const sm1 = clamp((T1 - 330) / 520, 0, 1) * (min === null ? 1 : Math.exp(-min / 14)) * (S.view === 'wheel' ? 0.35 : 0.6); for (const n of ['bl', 'br']) { VX[n].set(k * sm1); VX[n].H.rotation.z = lerp(Math.PI / 2 + 0.25, Math.PI - 0.1, sp); }
+  const fl = min !== null && T1 > 1180 && S.view !== 'wheel' ? clamp((T1 - 1180) / 150, 0, 1) * 0.8 : 0; VX.fl.set(k * fl); VX.fr.set(k * fl); VX.dust.set(s.h < 0.2 && s.x > RW.L + 62 && s.gs > 3 ? k * 0.5 * sp : 0);
+}
+
+/* ---------- Das aufgeschnittene Rad (echtes Mass) neben dem rechten Hauptfahrwerk ---------- */
+const WX = { dx: 0.4, dz: 7.4, g: new T.Group(), W: null, CS: null, def: 0.93, a: 0 }; scene.add(WX.g); WX.g.visible = false;
+function buildWheel() {
+  if (WX.W) return; const P = [new T.Plane(V(-1, 0, 0), 0), new T.Plane(V(0, -1, 0), 0)]; WX.CS = WHEEL.cutSet(P); const W = WX.W = WHEEL.makeWheel({ cut: WX.CS, brake: true, axIn: -4.2 }); W.g.scale.setScalar(0.1); WX.g.add(W.g); W.U.uR0.value = WHEEL.WR.R * 0.1; W.U.uRb.value = WHEEL.WR.rb * 0.1; W.brake.lines.visible = false;
+  const st = new T.Mesh(new T.CylinderGeometry(0.9, 0.9, 0.03, 48), mS(0xe9edf2, { roughness: 0.6 })); st.position.set(0, 0.03, -0.05); st.receiveShadow = true; WX.g.add(st); WX.g.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+}
+const wAt = (x, y, z) => V(WX.g.position.x + x, y, WX.g.position.z + z), wheelOn = () => S.view === 'wheel' && WX.g.visible;
+const wLb = { disc: label('note up', () => wAt(0.05, WX.y + 0.27, 0.02), wheelOn, 1), fuse: label('note up', () => wAt(0.26, WX.y + 0.02, 0.1), wheelOn, 2), tyre: label('note up', () => wAt(-0.3, WX.y + 0.56, 0.05), wheelOn, 3) };
+function placeWheel(x, h, brk, worn) {
+  const on = S.view === 'wheel'; WX.g.visible = on; if (!on) return; buildWheel(); const W = WX.W, G = WX.g; G.position.set(x + WX.dx, 0.03, WX.dz); const want = h.melt ? 2.62 : 0.93; WX.def += (want - WX.def) * (S.play || S.hold ? 0.12 : 1); WX.y = 0.045 + (WHEEL.WR.R - WX.def) * 0.1;
+  W.g.position.y = WX.y - 0.03; G.updateMatrixWorld(true); W.g.getWorldPosition(W.U.uC.value); W.U.uDef.value = WX.def * 0.1; WX.CS.planes[0].constant = W.U.uC.value.x; WX.CS.planes[1].constant = W.U.uC.value.y;
+  W.spin.rotation.z = WX.a; WHEEL.setBrake(W, { p: brk, wear: worn ? 1 : 0, ex: 0, sys: 'g' }); WHEEL.heatCols(W, h); W.plugs.forEach(p => { p.core.visible = !h.melt; });
+  setLabel(wLb.disc, `Carbon discs <small>${fmt(Math.round(h.T / 10) * 10)} °C</small>`, WHEEL.thermoCss(h.T)); setLabel(wLb.fuse, h.melt ? 'Fuse plug <small>melted, tyre empty</small>' : `Wheel, fuse plugs <small>${Math.round(h.W)} °C of 177</small>`, WHEEL.thermoCss(h.W)); setLabel(wLb.tyre, `Tyre <small>${Math.round(h.psi)} psi</small>`, WHEEL.thermoCss(h.G));
+}
+
+/* ---------- Säulen der Energie: Bewegungsenergie wird zu Wärme ---------- */
+const EB = new T.Group(); scene.add(EB); const EK = [['ke', 'Kinetic energy', '#2f7de1'], ['Eb', 'Brakes', '#ff3b30'], ['Er', 'Reverse', '#8b5cf6'], ['Ed', 'Drag', '#94a3b8']], EH = 0.115, EBAR = {}, _eg = new T.BoxGeometry(1, 1, 1); _eg.translate(0, 0.5, 0);
+const eFr = tubes(2); eFr.renderOrder = 15; EB.add(eFr);
+EK.forEach(([k, n, c], i) => { const m = new T.Mesh(_eg, new T.MeshStandardMaterial({ color: lin(c).multiplyScalar(0.75), roughness: 0.55, metalness: 0, envMapIntensity: 0.3 })); m.castShadow = true; m.scale.set(4.6, 0.01, 4.6); m.position.x = -9.5 + i * 7.6 + (i ? 3 : 0); EB.add(m); const b = EBAR[k] = { m, h: 0, lab: label('bar', () => V(EB.position.x + m.position.x, EB.position.y + m.scale.y + 0.6, EB.position.z), () => EB.visible && b0(k), 1) }; b.n = n; b.c = c; });
+const b0 = k => k === 'ke' || EBAR[k].mj >= 0.5;
+function placeEnergy(s) {
+  EB.visible = S.view === 'energy'; if (!EB.visible) return; EB.position.set(s.x + 3, 0.1, -34); const F = RUN.a, E = { ke: 0.5 * F.c.m * s.gs * s.gs, Eb: s.Eb, Er: s.Er, Ed: s.Ed };
+  for (const k in EBAR) { const b = EBAR[k], mj = b.mj = E[k] / 1e6; b.m.scale.y = Math.max(0.05, mj * EH); setLabel(b.lab, `${b.n} <small>${Math.round(mj)} MJ</small>`, b.c); }
+  const top = F.ke / 1e6 * EH; if (EB.top !== top) { EB.top = top; const L = [], x = EBAR.ke.m.position.x, w = 2.45, q = [[-w, -w], [w, -w], [w, w], [-w, w]]; q.forEach((p, i) => { const n = q[(i + 1) % 4]; L.push({ p: [V(x + p[0], 0, p[1]), V(x + p[0], top, p[1])], c: '#2f7de1', a: 0.9 }, { p: [V(x + p[0], top, p[1]), V(x + n[0], top, n[1])], c: '#2f7de1', a: 0.9 }); }); tubeGeo(L, eFr.geometry); }
+}
+/* Tore quer zur Piste: V1, erste Handlung, Halt */
+const markL = tubes(3); markL.renderOrder = 23; OV.add(markL);
+const MARKS = [...Array(8)].map((_, i) => ({ o: label('v', () => MARKS[i].p, () => MARKS[i].on && OV.visible && /^(over|side|end|chase)$/.test(S.view), 2), p: V(), on: false }));
