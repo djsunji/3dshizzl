@@ -4368,7 +4368,7 @@ const FIG = {
   // zweimal dieselbe Strecke: Westlage gegen Blockierung
   two: c => cvs(c, (g, W, H, I) => { const R = [['west', 'gan-snn', '#e0364b', 'Westerly train'], ['omega', 'gan-snn', '#1d9d55', 'Omega block']]; const x0 = 78, x1 = W - 14, Y = m => lerp(H - 48, 24, (m - 170) / 160); for (const m of [180, 210, 240, 270, 300, 330]) { g.strokeStyle = I.grid; g.lineWidth = 2; trace(g, [[x0, Y(m)], [x1, Y(m)]]); g.stroke(); txt(g, hmin(m), x0 - 8, Y(m), AXF, I.mut, '', 'right', 600); } for (let d = 1; d <= 10; d++) txt(g, String(d), lerp(x0 + 20, x1 - 20, (d - 1) / 9), H - 20, AXF, I.mut, '', 'center', 600); g.lineWidth = 5; for (const [k, , co] of R) { if (!BK.WX[k]) continue; for (const r of ['gan-snn', 'snn-gan']) { const P = BK.week(k, r, 300).slice(0, 10).map((w, i) => [lerp(x0 + 20, x1 - 20, i / 9), Y(w.min)]); g.strokeStyle = g.fillStyle = co; trace(g, P); g.stroke(); P.forEach(p => { g.beginPath(); g.arc(p[0], p[1], 7, 0, TAU); g.fill(); }); } } txt(g, 'Westbound', (x0 + x1) / 2, Y(322), 23, I.mut, I.pan, 'center', 700); txt(g, 'Eastbound', (x0 + x1) / 2, Y(177), 23, I.mut, I.pan, 'center', 700); txt(g, 'February 2020', (x0 + x1) / 2 - 100, Y(236), 23, '#e0364b', I.pan, 'center', 700); txt(g, 'August 2010', (x0 + x1) / 2 + 100, Y(236), 23, '#1d9d55', I.pan, 'center', 700); }),
   // Vier Schritte zum Kaltlufttropfen
-  evo: c => cvs(c, (g, W, H, I) => { const w = (W - 12) / 2, h = (H - 12) / 2; [[24, '8 Sep: trough'], [54, '9 Sep: neck gets thin'], [84, '10 Sep: cut off'], [126, '12 Sep: alone']].forEach(([t, s], i) => mini(g, (i % 2) * (w + 12), (i >> 1) * (h + 12), w, h, 'cut', t, -200, -900, 1500, I, s)); }),
+  evo: c => cvs(c, (g, W, H, I) => { const w = (W - 12) / 2, h = (H - 12) / 2; [[24, '9 Sep: trough'], [54, '10 Sep: neck gets thin'], [84, '11 Sep: cut off'], [126, '13 Sep: alone']].forEach(([t, s], i) => mini(g, (i % 2) * (w + 12), (i >> 1) * (h + 12), w, h, 'cut', t, -200, -900, 1500, I, s)); }),
   typ: c => cvs(c, (g, W, H, I) => { const w = (W - 12) / 2; [['omega', 216, 'Omega block', 300, 100], ['dipole', 156, 'High over low', -700, 200]].forEach(([k, t, s, x, n], i) => mini(g, i * (w + 12), 0, w, H, k, t, x, n, 2450, I, s)); }),
   cut: c => cvs(c, (g, W, H, I) => { if (!WXR()) return; const L = anomRow(S.cas, tq(), S.cn), x0 = 60, C2 = document.createElement('canvas'); C2.width = W - x0; C2.height = Math.round((H - 14) / 5) * 5; C2.width = Math.round(C2.width / 5) * 5; drawWall(C2.getContext('2d'), C2.width, C2.height, L, { a: 255, lw: 4 }); g.drawImage(C2, x0, 0); for (const z of [0, 5, 10, 15]) txt(g, z + (z ? '' : ' km'), x0 - 8, clamp((1 - z / WALL_H) * C2.height, 12, H - 14), AXF, I.mut, '', 'right', 600); }),
   pro: c => drawPro(c),
@@ -4441,7 +4441,7 @@ const LESSONS = [
 
   { g: 'Types of blocks' },
   { t: 'Omega block', s: 'Low, high, low', set: { cas: 'omega', t: 216, view: 'chart' },
-    b: `<p>8 August 2010. Follow the contour 576 with your finger: around the low near Iceland, far north over the high, down into the next trough at the right edge. It draws the Greek letter <b>Ω</b>.</p>
+    b: `<p>9 August 2010. Follow the contour 576 with your finger: around the low near Iceland, far north over the high, down into the next trough at the right edge. It draws the Greek letter <b>Ω</b>.</p>
 <ul><li>The <b>high</b> stands in the middle.</li><li>One <b>low</b> sits on each side, usually a little further south. Here the eastern one lies over Siberia, just off the map.</li><li>In the west, moist air streams north again and again. Behind the lows, cool air streams south.</li></ul>`,
     acts: [['view:chart', '500 hPa chart'], ['view:relief', 'As a landscape'], ['view:sky', '3D sky'], ['view:relief|col:t', 'Colour = temperature']],
     x: 'Omega block: a high between two lows, contours like the letter Ω. Very stable, often a week or longer.',
@@ -4462,7 +4462,7 @@ const LESSONS = [
 
   { g: 'Weather in a block' },
   { t: 'Summer: heat and haze', s: 'Under the high', set: { cas: 'omega', t: 204, view: 'sky', at: 'Moscow', mk: true },
-    b: `<p>Moscow on 7 August 2010, noon UTC: <b><span data-v="tM"></span> °C</b> and hardly a cloud, day after day.</p>
+    b: `<p>Moscow on 8 August 2010, noon UTC: <b><span data-v="tM"></span> °C</b> and hardly a cloud, day after day.</p>
 <p>Air sinks in the high, warms up and dries. The ground dries out, so the sun heats the air even more. In 2010 forests and peat burned, and <b>smoke</b> under the inversion brought the visibility at Moscow’s airports down.</p>
 <ul><li>See how the cloud bands bend around the high.</li><li>For pilots: high <b>density altitude</b>, haze, and visibility that gets worse each day.</li></ul><canvas class="scr chart" id="lesCv" data-f="dia" width="720" height="380" aria-label="Diary of the marked place"></canvas>`,
     acts: [['at:Moscow', 'Moscow'], ['at:Zurich', 'Zurich'], ['at:London', 'London']],
@@ -4477,7 +4477,7 @@ const LESSONS = [
     q: { q: 'Winter, a blocking high over central Europe. What is the typical problem for a flight to a lowland aerodrome?', a: ['Fog and low stratus that last for days', 'Embedded thunderstorms', 'Strong gusty crosswind', 'Continuous freezing rain'], c: 0, why: 'Under the inversion the cold, moist air stays trapped, and there is no wind to mix it.' } },
   { t: 'Winter: the wrong wind', s: 'Siberian air for Britain', set: { cas: 'dipole', t: 156, view: 'sky', flow: 'sfc', cloud: false, at: 'London', mk: true },
     b: `<p>The high in the north turns clockwise. On its southern side the wind comes from the <b>east</b>. In February 2018 it brought Siberian air all the way to Britain.</p>
-<ul><li>Follow the surface wind across the North Sea.</li><li>London, 27 February, noon UTC: <b><span data-v="tL"></span> °C</b> and wind from the east.</li><li>Over the “warm” sea the air became unstable: <b>snow showers</b> on the east coasts.</li><li>At the same time it was <span data-v="tR"></span> °C in Reykjavik, on the warm side of the block.</li></ul>`,
+<ul><li>Follow the surface wind across the North Sea.</li><li>London, 28 February, noon UTC: <b><span data-v="tL"></span> °C</b> and wind from the east.</li><li>Over the “warm” sea the air became unstable: <b>snow showers</b> on the east coasts.</li><li>At the same time it was <span data-v="tR"></span> °C in Reykjavik, on the warm side of the block.</li></ul>`,
     acts: [['view:sky|flow:sfc|cloud:0', 'Surface wind'], ['view:sky|flow:sfc|cloud:1', 'With clouds'], ['view:relief|col:t', 'Cold air at 500 hPa'], ['at:Reykjavik', 'Reykjavik'], ['at:London', 'London']],
     x: 'A high over Scandinavia or Iceland in winter: easterly flow, very cold continental air over central and western Europe.',
     q: { q: 'A blocking high lies over Scandinavia in January. Which airmass reaches Germany?', a: ['Cold continental air from the east', 'Mild maritime air from the west', 'Hot Saharan air', 'Tropical maritime air'], c: 0, why: 'Germany lies south of the high. There the clockwise flow comes from the east, from the cold continent.' } },
@@ -4491,13 +4491,13 @@ const LESSONS = [
 
   { g: 'The cut-off low' },
   { t: 'Birth of a cut-off low', s: 'Four days in September 2019', set: { cas: 'cut', t: 24, view: 'relief', trk: 'cut', col: 't' },
-    b: `<p>Colour now shows the temperature at 500 hPa. Blue is cold air. Press play.</p><p><canvas class="scr chart" id="lesCv" data-f="evo" width="720" height="540" aria-label="Four 500 hPa charts from 8 to 12 September 2019"></canvas></p>
+    b: `<p>Colour now shows the temperature at 500 hPa. Blue is cold air. Press play.</p><p><canvas class="scr chart" id="lesCv" data-f="evo" width="720" height="540" aria-label="Four 500 hPa charts from 9 to 13 September 2019"></canvas></p>
 <ul><li><b>Trough:</b> a tongue of cold air reaches from the North Sea to the Alps.</li><li><b>Neck:</b> the tongue gets long and narrow.</li><li><b>Cut off:</b> warm air closes behind it. A round pool of cold air stays in the south.</li><li><b>Alone:</b> the jet runs straight again, far in the north.</li></ul>`,
-    acts: [['h:24|play:0', '8 Sep'], ['h:54|play:0', '9 Sep'], ['h:84|play:0', '10 Sep'], ['h:126|play:0', '12 Sep'], ['h:12|play:1', 'Play']],
+    acts: [['h:24|play:0', '9 Sep'], ['h:54|play:0', '10 Sep'], ['h:84|play:0', '11 Sep'], ['h:126|play:0', '13 Sep'], ['h:12|play:1', 'Play']],
     x: 'Cut-off low (cold-air pool, cold-air drop): formed when an upper trough is cut off from the polar air. Closed contours and a cold core on the 500 hPa chart.',
     q: { q: 'How does a cut-off low form?', a: ['An upper trough stretches south and loses its link to the cold air', 'A warm front catches up with a cold front', 'Air sinks and warms in a ridge', 'Warm sea water heats the air from below'], c: 0, why: 'The southern end of the trough is pinched off and turns on its own, south of the jet.' } },
   { t: 'Invisible on the surface chart', s: 'Look at 500 hPa', set: { cas: 'cut', t: 96, view: 'chart', lay: 'sfc', foc: '0,41,0.62', flow: 'off' },
-    b: `<p>This is the <b>surface</b> chart of 11 September 2019. Where is the low? You see high pressure over most of the region.</p>
+    b: `<p>This is the <b>surface</b> chart of 12 September 2019. Where is the low? You see high pressure over most of the region.</p>
 <p>Now switch to <b>500 hPa</b>. A deep, round low sits over the coast of Algeria, with <b><span data-v="t5C"></span> °C</b> in its centre. The surface pressure below it is <b><span data-v="pC"></span> hPa</b>.</p>
 <ul><li>Cold air is heavy and its column is short. So the low is strong aloft and weak or missing at the ground.</li><li>There are <b>no fronts</b>. The coldest air is in the middle.</li></ul>`,
     acts: [['lay:sfc', 'Surface'], ['lay:500', '500 hPa'], ['lay:both', 'Both']],
@@ -4514,28 +4514,28 @@ const LESSONS = [
     b: `<p>Aloft <b>−10 °C to −15 °C</b>, below a warm September sea. The air column is <b>unstable</b>. In addition the air rises on the <b>eastern side</b> of the low, where moist sea wind reaches the coast.</p>
 <ul><li>Find the towers over the east of Spain.</li><li>Look at Valencia. It had rain on <span data-v="wetV"></span> of 8 days, although the surface pressure rose to 1025 hPa.</li></ul><canvas class="scr chart" id="lesCv" data-f="dia" width="720" height="380" aria-label="Diary of the marked place"></canvas>
 <p>The low hardly moves, so the storms form over the <b>same place</b> again and again. In September 2019 this caused severe floods in south-east Spain.</p>`,
-    acts: [['h:102', '11 Sep'], ['h:126', '12 Sep'], ['h:138', '12 Sep, evening'], ['view:relief|foc:', '500 hPa surface']],
+    acts: [['h:102', '12 Sep'], ['h:126', '13 Sep'], ['h:138', '13 Sep, evening'], ['view:relief|foc:', '500 hPa surface']],
     x: 'Dangers of a cold-air pool: CB and thunderstorms, hail, icing, turbulence, heavy showers. In winter snow showers. Over land strongest in the afternoon.',
     q: { q: 'Why do thunderstorms form in a cut-off low?', a: ['Cold air aloft over warmer air below makes the air unstable', 'The surface pressure is very low', 'A warm front lifts the air slowly', 'The air sinks in its centre'], c: 0, why: 'The large temperature drop with height lets warm, moist air from below rise up to the tropopause.' } },
   { t: 'Parked for days', s: 'July 2021', set: { cas: 'flood', t: 96, view: 'relief', trk: 'cut', play: true, foc: '12,49,0.85' },
     b: `<p>A cut-off low has lost the jet that would push it on. It drifts <b>slowly and without a clear direction</b>. It can stop, turn a loop or even go back west.</p>
 <ul><li>This one came from the Atlantic and then stayed near the Alps and southern Germany from the 13th to the 16th.</li><li>On its northern side it wrapped very moist air around western Germany and Belgium. Rain fell on the same hills for hours. Rivers like the <b>Ahr</b> rose to catastrophic floods.</li></ul>
 <p>Forecasters fear these lows. A shift of 200 km decides who gets the rain.</p>`,
-    acts: [['play:1|h:48', 'Play'], ['view:sky|foc:8,50,0.52|h:96|play:0', '14 July, sky'], ['view:chart|foc:|play:0', 'Track on the chart']],
+    acts: [['play:1|h:48', 'Play'], ['view:sky|foc:8,50,0.52|h:96|play:0', '15 July, sky'], ['view:chart|foc:|play:0', 'Track on the chart']],
     x: 'A cold-air pool moves irregularly, often with the low-level wind. It lasts from a few days to more than a week and dies when the air warms up or a new trough picks it up.',
     q: { q: 'How does a cut-off low typically move?', a: ['Slowly and irregularly', 'Eastwards at 50 kt', 'Always towards the north pole', 'Exactly along the jet stream'], c: 0, why: 'It is no longer in the strong westerly flow. The weak wind at low levels pushes it around.' } },
   { t: 'How it ends', s: 'Warmed up or picked up', set: { cas: 'flood', t: 150, view: 'relief', col: 't', trk: 'cut', foc: '14,46,0.9' },
     b: `<p>Two things end a cut-off low.</p>
 <ul><li><b>It fills:</b> showers release heat, the cold core warms, the closed contours disappear.</li><li><b>It is picked up:</b> a new trough comes close, takes it along, and it joins the westerly flow again.</li></ul>
-<p>Watch the core of July 2021: its centre was at <b><span data-v="z72"></span> m</b> on the 13th and at <b><span data-v="z174"></span> m</b> on the 17th. The pool gets shallower while it drifts towards the Balkans.</p>
+<p>Watch the core of July 2021: its centre was at <b><span data-v="z72"></span> m</b> on the 14th and at <b><span data-v="z174"></span> m</b> on the 18th. The pool gets shallower while it drifts towards the Balkans.</p>
 <p>A block ends in a similar way: new waves from the west wear the ridge down. The change is hard to forecast, often only a few days ahead.</p>`,
-    acts: [['h:72', '13 July'], ['h:120', '15 July'], ['h:174', '17 July'], ['h:48|play:1', 'Play']],
+    acts: [['h:72', '14 July'], ['h:120', '16 July'], ['h:174', '18 July'], ['h:48|play:1', 'Play']],
     x: 'Lifetime of a cold-air pool: several days. The heat of condensation in its own showers helps to destroy it.',
     q: { q: 'What weakens a cold-air pool?', a: ['Heat from condensation in its showers', 'Radiation cooling at night', 'Cold air sinking to the ground', 'A stronger temperature difference to its surroundings'], c: 0, why: 'The low lives from its cold core. When the core warms up, the 500 hPa surface rises again.' } },
 
   { g: 'Flying with it' },
   { t: 'Through the cold pool', s: 'Lisbon to Rome at FL300', set: { mode: 'fly', cas: 'cut', t: 84, route: 'lis-rom', fl: 300, u: 0.42, view: 'air' },
-    b: `<p>An A321neo flies through the low of 10 September 2019. The altimeter shows FL300 all the way.</p><canvas class="scr chart" id="lesCv" data-f="pro" width="720" height="360" aria-label="Height profile along the route with tropopause, cloud and thunderstorms"></canvas>
+    b: `<p>An A321neo flies through the low of 11 September 2019. The altimeter shows FL300 all the way.</p><canvas class="scr chart" id="lesCv" data-f="pro" width="720" height="360" aria-label="Height profile along the route with tropopause, cloud and thunderstorms"></canvas>
 <ul><li><b>True altitude:</b> from high to low, look out below. It drops from <span data-v="ftA"></span> ft to <span data-v="ftB"></span> ft without any change on the altimeter.</li><li><b>Wind:</b> the crosswind changes sides at the centre.</li><li><b>Towers:</b> red columns are areas where thunderstorms are likely. Because the tropopause is low, their tops are lower than in the warm air.</li></ul>`,
     acts: [['u:0.05|play:0', 'Before'], ['u:0.42|play:0', 'In the low'], ['u:0.85|play:0', 'Behind'], ['u:0|play:1', 'Fly the leg'], ['view:route', 'Whole route']],
     x: 'Northern hemisphere, flight through the centre of a low from west to east: wind first from the north (left), then from the south (right). True altitude lowest in the centre.',
@@ -4548,7 +4548,7 @@ const LESSONS = [
     x: 'Blocking splits or weakens the jet over the region. Strong winds then lie unusually far north or south.',
     q: { q: 'A blocking high lies on your usual route. Where do you look for the strongest upper winds?', a: ['On its northern side and south of the neighbouring lows', 'In the centre of the high', 'At the surface below the high', 'Nowhere, a block stops all wind'], c: 0, why: 'The jet is diverted or split around the block. In its centre the wind is light.' } },
   { t: 'Read it yourself', s: 'Five questions for each chart', set: { cas: 'fog', t: 120, view: 'chart', lay: '500' },
-    b: `<p>19 December 2016. Look at the 500 hPa chart and answer:</p>
+    b: `<p>20 December 2016. Look at the 500 hPa chart and answer:</p>
 <ul><li><b>Flow:</b> straight from the west, or large waves and closed circles?</li><li><b>High:</b> does a warm high stand in the north?</li><li><b>Lows:</b> is a cold low cut off in the south?</li><li><b>Time:</b> step back and forward. Do the centres stay?</li><li><b>My place:</b> below the high, at its edge or under the cold pool?</li></ul>
 <p>Here a closed high lies over the southern Baltic Sea and a cut-off low over northern France, with ${'<span data-v="pF"></span>'} hPa at the ground below it.</p>`,
     acts: [['view:chart|lay:500', '500 hPa'], ['view:chart|lay:both', 'With the surface'], ['view:relief', 'As a landscape'], ['view:sky', '3D sky'], ['tab:practice', 'To the quiz']],
