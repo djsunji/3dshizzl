@@ -8,7 +8,7 @@
 - Ansichten: Bodenkarte, Himmel mit Volumenwolken, Blick ins Auge, Schnitt durch den warmen Kern, 500-hPa-Fläche als Landschaft; dazu Wind, Bahn, Regen, Meerestemperatur und Wärmefluss
 - Marke auf jeden Ort setzen: Druck, Wind, Böen und Regen während des ganzen Sturms
 - Engine: ein Medicane in fünf Schritten vom kalten Höhentief bis zum Landfall; Regler für Meer und Höhenluft zeigen, warum er auch unter 26,5 °C entsteht
-- Airport: der Sturm zieht über oder neben einem von sechs Flughäfen vorbei, mit METAR, Querwind und der Falle im windstillen Auge
+- Airport: der Sturm zieht über oder neben einem von fünf Flughäfen vorbei, mit METAR, Querwind und der Falle im windstillen Auge
 - Flight: A321neo auf FL350 an den echten Stürmen vorbei, mit Umweg, Wolkenobergrenzen und Strecke im CB
 - 25 Lektionen, je mit Erklärung, Knöpfen, «Exam tip» und Frage; Quiz mit fünf Themen
 
