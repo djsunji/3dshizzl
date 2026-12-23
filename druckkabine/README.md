@@ -18,6 +18,8 @@ Die Quellen liegen in `druckkabine/src/`: `page.html`, `base.css`, und `js/`; da
 node druckkabine/src/build.js
 ```
 
+Die Menschen im Cockpit sind durchsichtig, mit Gehirn, Herz, Lunge und Adern. Sie kommen aus `gemeinsam/glasmensch.js`; nach Änderungen dort neu bauen.
+
 ## Hinweis
 
 Lernmodell, nicht für den Flugbetrieb. Der Druckverlauf ist ein typischer Verlauf für ein Verkehrsflugzeug (etwa 7,8 psi bis FL370, 8,4 psi darüber, Kabine höchstens 8000 ft, CS 25.841), nicht die Werte von Airbus. Druck nach der Normatmosphäre, Luftmengen aus einer einfachen Massenbilanz (Druckkörper 310 m³, Packs 1,6 kg/s), Grössen der Löcher als Beispiele (Türdichtung 140 cm², Fenster 0,09 m², Frachttor 2,2 m²). Masken fallen bei 14'000 ft Kabinenhöhe, Warnung über 10'000 ft. Sauerstoffmengen nach EASA Air OPS CAT.IDE.A.235 und CAT.OP.MPA.285, TUC nach den EASA-Lernzielen 040. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.

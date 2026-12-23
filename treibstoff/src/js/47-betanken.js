@@ -70,6 +70,6 @@ function placePeople() {
   for (let i = 0; i < NP; i++) HM.hide(i); const jet = S.place === 'jet';
   if (jet) {
     HM.set(0, RF, Math.PI * 0.62, 0, HM.POSE.watch); if (S.jt === 'fill') HM.set(1, V(CPL.x + 0.5, HIP, CPL.z + 0.25), Math.PI * 0.95, 0.02, HM.POSE.reach); if (S.jt === 'zones') HM.set(1, V(VENT[1].x + 1.5, HIP, VENT[1].z + 5.2), Math.PI * 0.6, 0, HM.POSE.watch);
-    if (S.jt === 'pax') { HM.set(3, V(ST(3.6), SILL + 0.48, 0.55), 0, 0, HM.POSE.sit); HM.set(4, V(ST(3.6), SILL + 0.48, -0.55), 0, 0, HM.POSE.sit); [5.4, 13.6, 25.2, 36.1].forEach((x, i) => HM.set(6 + i, V(ST(x), SILL + HIP, i % 2 ? 0.6 : -0.6), Math.PI, 0, HM.POSE.stand)); for (let i = 0; i < 36; i++) HM.set(10 + i, V(ST(8.4 + Math.floor(i / 4) * 2.9 + (i % 4) * 0.1), SILL + 0.5, [-1.35, -0.75, 0.75, 1.35][i % 4]), 0, 0, HM.POSE.sit); }
+    if (S.jt === 'pax') { HM.set(3, V(ST(2.86), SILL + 0.485, 0.56), 0, 0, HM.POSE.sit); HM.set(4, V(ST(2.86), SILL + 0.485, -0.56), 0, 0, HM.POSE.sit); [5.4, 13.6, 25.2, 36.1].forEach((x, i) => HM.set(6 + i, V(ST(x), SILL + HIP, i % 2 ? 0.6 : -0.6), Math.PI, 0, HM.POSE.stand)); for (let i = 0; i < 36; i++) HM.set(10 + i, V(ST(8.4 + Math.floor(i / 4) * 2.9 + (i % 4) * 0.1), SILL + 0.5, [-1.35, -0.75, 0.75, 1.35][i % 4]), 0, 0, HM.POSE.sit); }
   } else if (S.place === 'ga') gaPeople(); HM.done();
 }

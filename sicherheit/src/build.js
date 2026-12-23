@@ -6,8 +6,9 @@ const fs = require('fs'), path = require('path');
 const here = __dirname, repo = path.join(here, '..', '..');
 const page = fs.readFileSync(path.join(here, 'page.html'), 'utf8');
 const parts = fs.readdirSync(path.join(here, 'js')).filter(f => /^\d\d-.*\.js$/.test(f)).sort();
+const glas = ['glasmensch.js', 'glas-besatzung.js'].map(f => '/* ---- gemeinsam/' + f + ' ---- */\n' + fs.readFileSync(path.join(repo, 'gemeinsam', f), 'utf8')).join('\n');
 const vol = fs.readFileSync(path.join(repo, 'gemeinsam', 'volumenwolken.js'), 'utf8').replace(/\nif \(typeof module[^\n]*\n?$/, '\n');
-const js = '(function () {\n"use strict";\n/* ---- gemeinsam/volumenwolken.js ---- */\n' + vol + '\n' + parts.map(f => '/* ---- ' + f + ' ---- */\n' + fs.readFileSync(path.join(here, 'js', f), 'utf8')).join('\n') + '\n})();';
+const js = '(function () {\n"use strict";\n/* ---- gemeinsam/volumenwolken.js ---- */\n' + vol + '\n' + glas + '\n' + parts.map(f => '/* ---- ' + f + ' ---- */\n' + fs.readFileSync(path.join(here, 'js', f), 'utf8')).join('\n') + '\n})();';
 new Function(js);
 // 05-rechnen.js endet mit einem module.exports für node: im Browser ohne Wirkung (typeof module).
 const a321 = require('../../a321neo/src/a321-auszug.js')(repo, { kabine: true });

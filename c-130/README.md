@@ -21,7 +21,7 @@ node c-130/src/build.js
 node c-130/src/pruefen.js
 ```
 
-`build.js` fügt alles zu `c-130/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
+`build.js` fügt alles zu `c-130/index.html` zusammen und nimmt den Rahmen, die Volumenwolken und die durchsichtigen Menschen im Cockpit (`glasmensch.js`) aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
 
 ## Hinweis
 

@@ -25,7 +25,7 @@ node u-2a/src/build.js
 node u-2a/src/pruefen.js
 ```
 
-`build.js` fügt alles zu `u-2a/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
+`build.js` fügt alles zu `u-2a/index.html` zusammen und nimmt den Rahmen, die Volumenwolken und die durchsichtigen Menschen im Cockpit (`glasmensch.js`) aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
 
 ### Hinweis
 
@@ -40,7 +40,9 @@ node u-2a/src/build.js
 node u-2a/src/pruefen.js
 ```
 
-`build.js` fügt alles zu `u-2a/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
+`build.js` fügt alles zu `u-2a/index.html` zusammen und nimmt den Rahmen, die Volumenwolken und die durchsichtigen Menschen im Cockpit (`glasmensch.js`) aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
+
+`src/u2a-auszug.js` gibt das Flugzeug allein für andere Modelle heraus (`require('./u-2a/src/u2a-auszug.js')(repo)` liefert das Skript mit `window.makeU2A(THREE, { low })`); gebraucht in `coffin-corner/`.
 
 ## Hinweis
 

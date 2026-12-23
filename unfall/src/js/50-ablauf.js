@@ -29,10 +29,11 @@ const SITE = group(scene), SREL = [];                                    // Ursp
   SITE.traverse(o => { if (o.isMesh) o.castShadow = true; }); SITE.visible = false;
 }
 const TEAM = [[-21.4, -9.3, Math.PI * -0.42, 'kneel'], [-18.7, -9.2, -Math.PI * 0.55, 'write'], [5.0, -15.8, -0.6, 'point'], [-26.4, -20.6, 1.4, 'write'], [-28.2, -20.7, 1.7, 'stand'], [14.2, -4.6, -1.5, 'kneel'], [15.6, -5.6, 2.4, 'write'], [-5.2, -8.6, 0.6, 'point'], [-33, 5.6, 0.3, 'kneel'], [9, 4.6, 1.2, 'write'], [26, 5, 3.4, 'point'], [-40, -16, 0.4, 'vis']];
+const CREWG = glasBesatzung(T, HM, { [0]: { tint: '#8fc0ff', stripes: 4, headset: true }, [1]: { tint: '#74dcc6', stripes: 3, headset: true } }, { low: TOUCH, linear: true, hdr: !!PIPE, parent: scene });   // Piloten durchsichtig, siehe gemeinsam/glas-besatzung.js
 function people() {
   for (let i = 0; i < NP; i++) HM.hide(i);
   if (S.mode === 'run' && S.site) { const x0 = R.xStop; TEAM.forEach(([x, z, a, p], i) => { const o = HM.POSE[p], k = p === 'kneel'; HM.set(i + 2, V(x0 + x, k ? 0.5 : HIP, z), a, k ? 0.35 : p === 'write' ? 0.1 : 0, o); }); }
-  if (S.mode === 'ac') { for (let i = 0; i < 2; i++) HM.set(i, P(3.5, FLY + 0.62, i ? 0.53 : -0.53), 0, 0.02, HM.POSE.pilot, ACF.matrixWorld); }
+  if (S.mode === 'ac') { for (let i = 0; i < 2; i++) HM.set(i, P(2.86, 3.875, i ? 0.56 : -0.56), 0, 0, { th: [1.57, 1.57], kn: [1.45, 1.45], ar: [0.9, 0.9], vest: 0 }, ACF.matrixWorld); }
   HM.done();
 }
 

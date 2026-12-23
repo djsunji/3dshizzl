@@ -2,7 +2,7 @@
    Strömungspunkte und die Schleife, die alles bewegt und zeichnet. */
 /* ---------- Sichtbarkeit und Material ---------- */
 function hiOf(m) {
-  if (!m.isMeshStandardMaterial) return m;
+  if (!m.isMeshStandardMaterial) return m.userData.hi || m;
   if (!m.userData.hi) { const h = m.clone(); h.emissive = lin(0xff9a00); h.emissiveIntensity = 0.42; h.clippingPlanes = m.clippingPlanes; h.onBeforeCompile = m.onBeforeCompile; h.customProgramCacheKey = m.customProgramCacheKey; h.userData = { isHi: true }; m.userData.hi = h; }
   return m.userData.hi;
 }

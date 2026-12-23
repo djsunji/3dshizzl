@@ -76,7 +76,7 @@ function runSmoke(t, dt) {
   st(PHX(), -0.3, 0, on ? 0.1 : 0, on ? { th: [0, 0], kn: [0, 0], ar: [0.1, 2.2], vest: 0 } : HM.POSE.stand); st(23.6, 0, Math.PI, 0, HM.POSE.stand);
   while (c < NP - 2) HM.hide(c++);
   // Piloten: Sauerstoffmaske und Brille ab 1,4 min
-  PIL.forEach((q, i) => { HM.set(NP - 2 + i, F0.set(OX - 3.52, PILY, q.z), 0, -0.12, HM.POSE.pilot); q.g.visible = m >= 1.4; });
+  PIL.forEach((q, i) => { HM.set(NP - 2 + i, F0.set(OX - PILX, PILY, q.z), 0, 0, HM.POSE.pilot); q.g.visible = m >= 1.4; const u = CREWG[NP - 2 + i].userData; u.hs.visible = m < 1.4; u.mask.visible = m >= 1.4; });
   VU.uAg.value.set(OX - sr.X, sr.y - 0.1, sr.z - 0.35, foam ? smooth(m, R.tf - 0.15, R.tf + 0.1) * (1 - smooth(m, R.tf + 0.9, R.tf + 1.6)) : 0);
 }
 
