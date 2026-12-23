@@ -1,0 +1,15 @@
+// Kurve unten links: Faustregel (rosa) und exakte Rechnung (grün) über der wichtigsten Eingabe, Punkt = jetzt.
+const CURVE = (() => {
+  const c = $('#prof'), g = c.getContext('2d'); let key = '', W = 0;
+  return { draw() {
+    const show = !S.hide; $('#inst').hidden = !show; if (!show) return; const ph = phone(), w = ph ? 168 : 292, h = ph ? 84 : 150, k = FL_KEY + w; if (k === key) return; key = k; const q = Math.min(2, devicePixelRatio || 1);
+    if (W !== w) { W = w; c.width = w * q; c.height = h * q; c.style.width = w + 'px'; c.style.height = h + 'px'; }
+    const r = RULE[S.rule], ax = r.ins.find(i => i.k === r.ax), n = 90, A = [], B = []; for (let i = 0; i <= n; i++) { const u = ax.a + (ax.b - ax.a) * i / n, v = { ...S.v, [ax.k]: u }; A.push([u, r.m(v)]); B.push([u, r.x(v)]); }
+    const cur = FL.val, fin = B.concat(A).map(p => p[1]).filter(isFinite), top = Math.max(...fin, Math.min(cur, Math.max(...fin) * 1.15)) * 1.06, lo = Math.min(...fin) > top * 0.35 ? Math.min(...fin) * 0.94 : Math.min(0, ...fin), L = ph ? 34 : 44, R = 10, To = ph ? 8 : 26, Bo = ph ? 16 : 30, X = u => L + (u - ax.a) / (ax.b - ax.a) * (w - L - R), Yy = y => h - Bo - (y - lo) / (top - lo) * (h - To - Bo);
+    g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(8,14,26,.88)'; g.fillRect(0, 0, w, h); g.font = `600 ${ph ? 9 : 10.5}px Inter, system-ui, sans-serif`;
+    const st = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find(s => (top - lo) / s <= (ph ? 3 : 4.2)) || 5000; g.textAlign = 'right'; g.textBaseline = 'middle'; for (let y = Math.ceil(lo / st) * st; y <= top; y += st) { g.strokeStyle = 'rgba(255,255,255,.13)'; g.lineWidth = 1; g.beginPath(); g.moveTo(L, Yy(y)); g.lineTo(w - R, Yy(y)); g.stroke(); g.fillStyle = '#c3cede'; g.fillText(Math.abs(y) >= 1000 ? F0(y) : N1(y, 2), L - 5, Yy(y)); }
+    const line = (P, col, lw) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); P.forEach(([u, y], i) => g[i ? 'lineTo' : 'moveTo'](X(u), Yy(y))); g.stroke(); }; line(B, COL.ref, 3); line(A, COL.own, 2);
+    const u = S.v[ax.k], x = X(clamp(u, ax.a, ax.b)); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, To - 4); g.lineTo(x, h - Bo); g.stroke(); for (const [y, col] of [[FL.x, COL.ref], [cur, COL.own]]) { g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, clamp(Yy(y), 4, h - 4), ph ? 3.4 : 4.6, 0, TAU); g.fill(); g.stroke(); }
+    g.fillStyle = '#e8eef7'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; for (const e of [ax.a, ax.b]) { g.textAlign = e === ax.a ? 'left' : 'right'; g.fillText(ax.f(e), X(e), h - (ph ? 4 : 10)); } if (!ph) { g.textAlign = 'center'; g.fillText(ax.n, (L + w - R) / 2, h - 10); g.textAlign = 'left'; g.font = '700 11.5px Inter, system-ui, sans-serif'; g.fillText(r.what + ' in ' + (r.u === '°' ? 'degrees' : r.u.split(' ')[0]), 10, 16); g.textAlign = 'right'; g.fillStyle = COL.own; g.fillText('rule', w - 56, 16); g.fillStyle = COL.ref; g.fillText('exact', w - 12, 16); }
+  } };
+})();
