@@ -2063,7 +2063,7 @@ function makeGlasmensch(T, opts) {
     [-1, 1].forEach((s, i) => { const h = turn(move(HANDM, 0, 0, s * SH[2], -s), R.fa); G.put(h, fixed(5 + i), (x, y) => [0, 0, 0, ss(0.185, 0.215, R.fa.in(x, y)[0])]); });
 
     /* ---- Augen: Teil der Hülle, in ihrer Farbe. Nur die vordere Schale, von hinten sind sie nicht zu sehen ---- */
-    for (const s of [-1, 1]) { const c = [HD[0] + 0.0785, HD[1] + 0.1085, 0.0318 * s], r = 0.0122, m = ball(c, [r, r, r], 22), vor = i => m.pos[3 * i] > c[0] + 0.1 * r; m.ind = m.ind.filter((v, i, L) => { const k = i - i % 3; return vor(L[k]) && vor(L[k + 1]) && vor(L[k + 2]); }); S.put(m, fixed(2), (x, y, z) => { const d = Math.hypot(y - c[1], z - c[2]) / r; return [2, x > c[0] ? d : 1, 0, 1]; }); }
+    for (const s of [-1, 1]) { const c = [HD[0] + 0.0785, HD[1] + 0.1085, 0.0318 * s], r = 0.0122, m = ball(c, [r, r, r], 22), vor = i => m.pos[3 * i] > c[0] + 0.45 * r; m.ind = m.ind.filter((v, i, L) => { const k = i - i % 3; return vor(L[k]) && vor(L[k + 1]) && vor(L[k + 2]); }); S.put(m, fixed(2), (x, y, z) => { const d = Math.hypot(y - c[1], z - c[2]) / r; return [2, x > c[0] ? d : 1, 0, 1]; }); }
     return (GEO[kind] = { glass: G.geo(), solid: S.geo(), R });
   }
 

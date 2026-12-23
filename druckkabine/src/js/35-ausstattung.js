@@ -10,8 +10,8 @@ CREW.pilots.forEach((g, i) => {
   while (g.children.length) g.remove(g.children[0]);
   g.add(GM.person({ tint: i ? '#74dcc6' : '#8fc0ff', stripes: i ? 3 : 4 }));
 });
-// Fluggäste neu (Kopf 0.74 über der Hüfte, 0.04 hinten)
+// Fluggäste neu (Kopf 0.74 über der Hüfte), der Rücken liegt an der Lehne an
 PAX.forEach((g, i) => {
   while (g.children.length) g.remove(g.children[0]);
-  const p = GM.person({ tint: ['#a9c8f5', '#f3b0c4'][i] }); p.scale.setScalar(0.855); p.position.x = -0.1; g.add(p);
+  const p = GM.person({ tint: ['#a9c8f5', '#f3b0c4'][i] }); p.scale.setScalar(0.855); g.add(p);
 });
