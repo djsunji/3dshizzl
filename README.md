@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-179 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+180 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (20)</summary>
@@ -267,7 +267,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>062 Radio Navigation</b> (11)</summary>
+<summary><b>062 Radio Navigation</b> (12)</summary>
 
 **Radio aids & radar**
 
@@ -283,6 +283,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Satellite & inertial navigation**
 
 - [Satellite Navigation: GNSS, DOP & RAIM](gnss/)
+- [GNSS Jamming & Spoofing](gnss-stoerung/)
 - [PBN: RNAV, RNP, RF Legs & LPV](pbn/)
 - [Inertial Navigation: Laser Gyros & Drift](traegheitsnavigation/)
 
