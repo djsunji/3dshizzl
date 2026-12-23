@@ -25,6 +25,7 @@ function hAt(x, z) {                                                  // HÃ¶he Ã
   const rg = (f, a, b) => 1 - Math.abs(2 * vnoise(x * f + a, z * f + b) - 1), k = rg(0.00042, 31, 7), k2 = rg(0.0011, 5, 17), k3 = rg(0.0034, 8, 2), n = vnoise(x * 0.006 + 40, z * 0.006 + 12), kl = vnoise(x * 0.03, z * 0.03) - 0.5;
   const e = Math.max(0, x - 180), w = Math.max(0, -x - 520), hang = e * 0.3 * sst(0, 120, e) + w * 0.34 * sst(0, 160, w), fern = Math.max(sst(480, 2600, x), sst(760, 2900, -x), sst(5200, 11000, Math.abs(z)) * 0.8);
   let h = hang * (0.86 + 0.28 * n) + fern * (190 + 1050 * k * k + 420 * k2 * k2 * k + 120 * k3 * k) + sst(30, 200, hang) * 9 * kl + 2.2 * kl * sst(40, 150, Math.hypot(x, z)) * sst(0, 60, Math.abs(x + 140));
+  if (h > 120) { const hw = sst(140, 560, h), wx = x + 90 * vnoise(x * 0.002, z * 0.002), wz = z + 90 * vnoise(x * 0.002 + 9, z * 0.002 + 4), g1 = 1 - Math.abs(2 * vnoise(wx * 0.0026 + 3, wz * 0.0026) - 1), g2 = 1 - Math.abs(2 * vnoise(wx * 0.0068, wz * 0.0068 + 6) - 1); h += hw * (150 * (g1 * g1 - 0.42) + 62 * g1 * (g2 - 0.5)); }   // Grate und Runsen
   h -= 3.2 * (1 - sst(6, 26, Math.abs(x - RIVER(z)))) * (1 - fern);
   const t = 1 - sst(46, 120, Math.hypot((x - HUT.x - 8) / 1.15, z)); return h * (1 - t) + HUT.y * t;
 }

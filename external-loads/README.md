@@ -18,7 +18,7 @@
 
 ## Bauen
 
-Die Quellen liegen in `external-loads/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern mit Hubschrauber, Seil und Last, auch mit `node` prüfbar; `10-basis.js` Zustand; `25-gelaende.js` Tal und Berge; `27-natur.js` Wald, Lasten, Lagerplatz, Hütte, Bodenmannschaft; `30-heli.js` H125, Seil, Haken, Pilot und Bildschirme; `40-zeichen.js` Lot, Kräfte, Abwind, Gefahrenbereich, Schilder; `50-diagramme.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Bedienung, Fliegen von Hand).
+Die Quellen liegen in `external-loads/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern mit Hubschrauber, Seil und Last, auch mit `node` prüfbar; `10-basis.js` Zustand; `25-gelaende.js` Tal und Berge mit Waldkarte, Fels, Schnee, Bach und feinem Relief im Shader; `27-natur.js` Wald, Gras, Steine, Lasten, Lagerplatz, Hütte, Dorf mit Kirche, Bodenmannschaft; `30-heli.js` H125, Seil, Haken, Pilot und Bildschirme; `40-zeichen.js` Lot, Kräfte, Abwind, Gefahrenbereich, Schilder; `50-diagramme.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Bedienung, Fliegen von Hand).
 
 ```sh
 node external-loads/src/build.js

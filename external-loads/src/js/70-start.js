@@ -156,7 +156,7 @@ function syncUi() {
 function buildInfo() { $('#specs').innerHTML = [['H125 cargo hook', '1,400 kg'], ['H125 maximum mass with load', '2,800 kg'], ['H125 VNE with a load', '80 kt'], ['HESLO 1, line length', '≤ 20 m'], ['HESLO 2, line length', '> 20 m'], ['HEC 1, line length', '≤ 25 m'], ['Limit load factor, cargo', '2.5'], ['Limit load factor, people', '3.5']].map(([a, b]) => `<li><b>${b}</b><span>${a}</span></li>`).join(''); }
 
 /* ---------- Welt je Bild ---------- */
-function worldStep() { schildStep(); }
+function worldStep() { schildStep(); const nahG = Math.min(camera.position.length(), Math.hypot(camera.position.x - HUT.x, camera.position.y - HUT.y, camera.position.z)) < 230; GRASG.forEach(m => { m.visible = nahG; }); BODU.uZeit.value = (performance.now() / 1000) % 3600; }
 /* ---------- Grösse und Schleife ---------- */
 function resizePx() { PX.k = 2 * Math.tan(camera.fov * DEG / 2) / Math.max(1, stage.clientHeight); BODU.uPx.value = PX.k; lineMats.forEach(m => { m.uniforms.uPx.value = PX.k; }); }
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); resizePx(); dirty = true; drawCharts(true); }
