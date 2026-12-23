@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-165 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+167 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (20)</summary>
@@ -126,11 +126,12 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>031 Mass &amp; Balance</b> (2)</summary>
+<summary><b>031 Mass &amp; Balance</b> (3)</summary>
 
 **Loading & balance**
 
 - [Mass & Balance: Loading, CG & Trim](beladung/)
+- [Aircraft Weighing & Standard Masses](waegung/)
 - [Cargo Loading & Floor Limits](fracht/)
 
 </details>
@@ -325,11 +326,12 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (2)</summary>
+<summary><b>082 Principles of Flight (H)</b> (3)</summary>
 
 **Rotor aerodynamics**
 
 - [Vortex Ring & Rotor Limits](rotorgrenzen/)
+- [Rotor Heads](rotorkoepfe/)
 
 **Anti-torque & tail rotor**
 
