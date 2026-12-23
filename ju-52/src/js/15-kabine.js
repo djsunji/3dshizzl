@@ -1,0 +1,50 @@
+/* Junkers Ju 52/3m, Teil 15: Kabine mit 17 Sitzen, Führerraum mit zwei Handrädern, Gashebelblock, Handrad für Klappen und Höhenflosse, Instrumentenbrett. */
+MAT.leather = M(0x6b3f26, { roughness: 0.62 }); MAT.person = M(0x41607a, { roughness: 0.8 }); MAT.skinc = M(0xd3a27f, { roughness: 0.7 }); MAT.wood = M(0x7c5a3a, { roughness: 0.6 }); MAT.curtain = M(0xa99a78, { roughness: 0.95, side: T.DoubleSide });
+/* Quader mit gerundeten Kanten */
+function rbox(w, h, d, r) { const s = new T.Shape(), a = w / 2 - r, b = h / 2 - r; s.absarc(a, b, r, 0, PI / 2); s.absarc(-a, b, r, PI / 2, PI); s.absarc(-a, -b, r, PI, PI * 1.5); s.absarc(a, -b, r, PI * 1.5, TAU); const g = new T.ExtrudeGeometry(s, { depth: Math.max(0.001, d - 2 * r * 0.6), bevelEnabled: true, bevelThickness: r * 0.6, bevelSize: r * 0.4, bevelOffset: -r * 0.4, bevelSegments: 2, curveSegments: 4 }); g.translate(0, 0, -(d - 2 * r * 0.6) / 2); return g; }
+const pFloor = part('cabin-floor', 'cabin'), pLin = part('cabin-lining', 'cabin'), pPax = part('passenger-seats', 'cabin'), pPeople = part('passengers', 'cabin'), pBag = part('baggage', 'cabin'), pPilot = part('pilot-seats', 'cabin'), pPanel = part('instrument-panel', 'cabin'), pYoke = part('control-wheels', 'ctl'), pPed = part('rudder-pedals', 'ctl'), pQuad = part('throttle-quadrant', 'cabin'), pHand = part('flap-handwheel', 'ctl');
+const FLH = -0.78, CFL = -0.44, xs = d => D0 - d;
+const CLOTH = [0x41607a, 0x7a3b3b, 0x566b4a, 0xb9b2a3, 0x2f3b52, 0x8a7350].map(c => M(c, { roughness: 0.85 })), HAIR = [0x2b1d14, 0x5a3d25, 0x9a8a78, 0x8c6a3c].map(c => M(c, { roughness: 0.9 }));
+const people = [], yokes = [], columns = [], pedals = [], thrL = [], bags = new T.Group(); let handW = null, valveL = [], mixL = null, magK = [];
+(function () {
+  /* Boden, Zwischenwände, Wandverkleidung */
+  const fl = (d0, d1, h, t) => { const n = 12, g = loft(range(d0, d1, n).map(d => { const w = hullZ(d, h) - 0.03; return [at(d, h, -w), at(d, h, w), at(d, h - t, w), at(d, h - t, -w)]; }), { solid: true, capA: true, capB: true }); return mesh(g, MAT.floor); };
+  pFloor.g.add(fl(3.32, 12.0, FLH, 0.03), fl(1.6, 3.30, CFL, 0.03));
+  [-1, 1].forEach(s => pLin.g.add(mesh(shell(range(3.32, 10.4, 20), s, true, 0.035, hullUV), MAT.liningH)));
+  const wall = (d, dz, mat) => { const r = halfRing(d, true).filter(p => p[1] > FLH).map(p => [Math.max(0, p[0] - 0.035), p[1] - 0.035]); [-1, 1].forEach(s => { const P = [[dz, FLH]].concat([[r[0][0], FLH]], r.filter(p => p[0] > dz), [[dz, 0]].map(q => [q[0], r.reduce((a, p) => Math.abs(p[0] - dz) < Math.abs(a[0] - dz) ? p : a)[1]])), sh = new T.Shape(); P.forEach((p, i) => i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1])); const g = new T.ShapeGeometry(sh); g.rotateY(-PI / 2); if (s < 0) g.scale(1, 1, -1); pLin.g.add(mesh(g, mat, xs(d), H0, 0)); }); };
+  MAT.wall = M(0x8a6a49, { roughness: 0.7, side: T.DoubleSide }); wall(3.32, 0.27, MAT.wall); wall(10.3, 0, MAT.wall);
+  { const dr = rbox(0.03, 1.62, 0.56, 0.012), q = mesh(dr, MAT.wood, xs(10.27), H0 + FLH + 0.84, 0); pLin.g.add(q, mesh(new T.SphereGeometry(0.025, 12, 8), MAT.brass, xs(10.27) + 0.04, H0 + FLH + 0.82, 0.21)); }      // Tür zum Gepäckraum, geschlossen
+  /* Gepäcknetze, Vorhänge, Leseleuchten */
+  [-1, 1].forEach(s => { const P = range(3.6, 9.0, 12).map(d => at(d, 0.92, s * (hullZ(d, 0.92) - 0.05))), Q = P.map(p => p.clone().add(V(0, 0.02, -s * 0.24))); pLin.g.add(mesh(sweep(Q, 0.009, 5), MAT.brass)); pLin.g.add(mesh(loft([P, Q], { open: true }), MAT.curtain)); });
+  WINS.l.map(w => [-1, w]).concat(WINS.r.map(w => [1, w])).forEach(([s, w]) => [w[1] + 0.02, w[2] - 0.13].forEach(d => { const r = range(0, 1, 8).map(t => at(d + 0.12 * t, 0.71, s * (0.81 + 0.012 * (Math.round(t * 8) % 2)))); pLin.g.add(mesh(loft([r, r.map(p => p.clone().add(V(0, -0.52, 0)))], { open: true }), MAT.curtain)); }));
+  /* 17 Einzelsitze in neun Reihen, links und rechts vom Gang */
+  const cush = rbox(0.44, 0.13, 0.42, 0.05), back = rbox(0.10, 0.70, 0.42, 0.045), head = rbox(0.09, 0.16, 0.26, 0.04), arm = rbox(0.36, 0.045, 0.05, 0.02), tor = rbox(0.21, 0.50, 0.34, 0.09), leg = rbox(0.42, 0.13, 0.13, 0.05), shin = rbox(0.11, 0.44, 0.11, 0.045);
+  const seat = (g, x, z, h, mat) => { const m = (geo, a, b, c, r) => { const q = mesh(geo, mat, x + a, H0 + h + b, z + c); if (r) q.rotation.z = r; g.add(q); }; m(cush, 0, 0.42, 0); m(back, -0.26, 0.78, 0, 0.16); m(head, -0.33, 1.13, 0, 0.16); [-1, 1].forEach(s => { m(arm, -0.03, 0.63, s * 0.225); g.add(rod(V(x + 0.14, H0 + h, z + s * 0.17), V(x + 0.14, H0 + h + 0.38, z + s * 0.17), 0.012, MAT.alu, 6), rod(V(x - 0.18, H0 + h, z + s * 0.17), V(x - 0.18, H0 + h + 0.38, z + s * 0.17), 0.012, MAT.alu, 6)); }); };
+  for (let i = 0; i < 17; i++) {
+    const x = 1.95 - ROWS[i >> 1], z = (i % 2 ? 1 : -1) * 0.50; seat(pPax.g, x, z, FLH, MAT.leather);
+    const p = new T.Group(), nr = people.length, cloth = CLOTH[(nr * 5 + 2) % CLOTH.length], hair = HAIR[(nr * 3 + 1) % HAIR.length], fem = nr % 3 === 1; p.position.set(x, H0 + FLH, z); const a = (geo, mat, X, Y, Z, r) => { const q = mesh(geo, mat, X, Y, Z); if (r) q.rotation.z = r; p.add(q); }; a(tor, cloth, -0.12, 0.74, 0, 0.14); const hd = new T.SphereGeometry(0.105, 18, 14); hd.scale(0.95, 1.18, 0.82); a(hd, MAT.skinc, -0.12, 1.15, 0); a(new T.CylinderGeometry(0.05, 0.058, 0.12, 12), MAT.skinc, -0.15, 1.02, 0); a(new T.ConeGeometry(0.018, 0.045, 8), MAT.skinc, -0.012, 1.14, 0, -0.3);
+    const hr = new T.SphereGeometry(0.112, 18, 12, 0, 2 * PI, 0, PI * (fem ? 0.64 : 0.52)); hr.scale(0.98, 1.17, 0.88); a(hr, hair, -0.138, 1.158, 0, 0.62); [-1, 1].forEach(s => { a(leg, MAT.black, 0.08, 0.52, s * 0.09); a(shin, MAT.black, 0.26, 0.27, s * 0.09); a(rbox(0.09, 0.34, 0.09, 0.04), cloth, -0.06, 0.76, s * 0.21, 0.5); }); fuse(p); pPeople.g.add(p); people.push(p);
+  }
+  [[-0.3, -0.5], [-0.45, 0.0], [-0.25, 0.45], [-0.75, -0.3], [-0.8, 0.25]].forEach(([dx, z], i) => { const m = mesh(rbox(0.5, 0.34, 0.24, 0.03), i % 2 ? MAT.wood : MAT.leather, xs(10.5) + dx, H0 + FLH + 0.18 + (i > 2 ? 0 : 0), z); m.rotation.y = i * 0.5; bags.add(m); }); pBag.g.add(bags);
+  /* Führersitze, dazwischen der Klappsitz des Bordmechanikers */
+  [-1, 1].forEach(s => seat(pPilot.g, xs(3.02), s * 0.46, CFL, MAT.leather)); { const x = xs(3.16); pPilot.g.add(mesh(rbox(0.26, 0.04, 0.28, 0.015), MAT.leather, x, H0 + CFL + 0.42, 0), rod(V(x, H0 + CFL, 0), V(x, H0 + CFL + 0.4, 0), 0.018, MAT.alu, 8)); }
+})();
+/* ---------- Instrumentenbrett ---------- */
+const PANEL = { x: xs(2.27), y: H0 + 0.46, w: 1.28, h: 0.46, cv: document.createElement('canvas') }; PANEL.cv.width = 1920; PANEL.cv.height = 690; PANEL.tex = new T.CanvasTexture(PANEL.cv); PANEL.tex.encoding = T.sRGBEncoding; PANEL.tex.anisotropy = 8;
+(function () {
+  const g = new T.PlaneGeometry(PANEL.w, PANEL.h); g.rotateY(-PI / 2); const m = mesh(g, new T.MeshStandardMaterial({ map: PANEL.tex, roughness: 0.75, emissive: 0xffffff, emissiveMap: PANEL.tex, emissiveIntensity: 0.18 }), PANEL.x - 0.013, PANEL.y, 0); m.userData.keep = 1; pPanel.g.add(m, box(0.024, PANEL.h, PANEL.w, MAT.panel, PANEL.x, PANEL.y, 0));
+  pPanel.g.add(mesh(sweep(range(-1, 1, 14).map(t => V(PANEL.x + 0.02 - 0.05, PANEL.y + 0.235 + 0.012 * (1 - t * t), t * 0.635)), 0.02, 6), MAT.black));
+  /* Handräder auf Säulen */
+  [-1, 1].forEach(s => {
+    const c = new T.Group(); c.position.set(xs(2.62), H0 + CFL, s * 0.46); c.add(rod(V(0, 0, 0), V(-0.02, 0.62, 0), 0.026, MAT.dark, 14, 0.02), ball(0.045, MAT.dark, 0, 0, 0, 12)); const w = new T.Group(); w.position.set(-0.055, 0.66, 0); const R = 0.155, P = range(0.15 * PI, 1.85 * PI, 28).map(a => V(0, Math.cos(a + 0) * R, Math.sin(a) * R)); w.add(mesh(sweep(P, 0.0125, 8), MAT.black)); [0, 1, 2].forEach(k => { const a = PI * (0.5 + 0.5 * k); w.add(rod(V(0, 0, 0), V(0, Math.cos(a) * R, Math.sin(a) * R), 0.009, MAT.alu, 8)); }); w.add(rod(V(-0.02, 0, 0), V(0.05, 0, 0), 0.03, MAT.dark, 16)); c.add(w); pYoke.g.add(c); columns.push(c); yokes.push(w);
+    [-1, 1].forEach(k => { const p = new T.Group(); p.position.set(xs(2.02), H0 + CFL + 0.02, s * 0.44 + k * 0.10); p.add(rod(V(0, 0, 0), V(-0.02, 0.2, 0), 0.012, MAT.alu, 8), box(0.02, 0.09, 0.10, MAT.dark, -0.025, 0.22, 0)); pPed.g.add(p); p.userData.k = k; pedals.push(p); });
+  });
+  /* Gashebelblock: drei Hebel mit gelben Knöpfen, vorn Vollgas. Hinter dem Leerlauf liegt der Bremsbereich. Daneben Höhengas und Brandhähne */
+  const qx = xs(2.46), qy = H0 - 0.02; pQuad.g.add(box(0.30, 0.42, 0.34, MAT.panel, qx, qy - 0.22, 0)); pQuad.g.add(mesh(new T.CylinderGeometry(0.15, 0.15, 0.335, 28, 1, false, 0, PI).rotateX(PI / 2).rotateZ(0), MAT.dark, qx, qy - 0.02, 0)); MAT.yel = M(0xe9b21c, { roughness: 0.4 });
+  const lev = (z, len, mat, r) => { const h = new T.Group(); h.position.set(qx, qy - 0.02, z); h.add(rod(V(0, 0.1, 0), V(0, len, 0), 0.007, MAT.chrome, 8), ball(r, mat, 0, len, 0, 14)); pQuad.g.add(h); return h; };
+  [-0.05, 0, 0.05].forEach(z => thrL.push(lev(z, 0.27, MAT.yel, 0.021))); mixL = lev(0.12, 0.23, MAT.red, 0.017); [-0.13, -0.105, -0.08].forEach(z => { const v = lev(z - 0.02, 0.19, MAT.brass, 0.012); valveL.push(v); });
+  /* Handrad zwischen den Sitzen: kuppelt Klappen und Höhenflosse */
+  handW = new T.Group(); handW.position.set(xs(3.05), H0 - 0.10, -0.205); handW.add(mesh(new T.TorusGeometry(0.155, 0.012, 8, 36), MAT.wood)); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; handW.add(rod(V(0, 0, 0), V(Math.cos(a) * 0.155, Math.sin(a) * 0.155, 0), 0.007, MAT.alu, 6)); } handW.add(rod(V(0, 0, -0.03), V(0, 0, 0.05), 0.024, MAT.brass, 14), rod(V(0.12, 0.09, 0), V(0.12, 0.09, -0.07), 0.012, MAT.black, 10)); pHand.g.add(handW, rod(V(xs(3.05), H0 - 0.10, -0.15), V(xs(3.05), H0 + CFL, -0.15), 0.02, MAT.dark, 10), box(0.05, 0.05, 0.035, MAT.red, xs(3.05), H0 - 0.10, -0.14));
+  fuse(pPax.g); fuse(pPilot.g);
+})();
+function setCabin(E, dt) { people.forEach((p, i) => { p.visible = E.seats[i]; p.position.x = 1.95 - ROWS[i >> 1] - (E.shift || 0); }); bags.visible = E.bag > 1; bags.children.forEach((b, i) => { b.visible = i < Math.ceil(E.bag / 45); }); }
