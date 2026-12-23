@@ -93,18 +93,20 @@ const DOC = compact(person({ shirt: '#4d8a7a', skin: '#d2a27c', hair: '#5a3d24',
 const PPL = group(scene); PPL.add(FF, AS, CO, DOC, ...RT); const CREW = [FF, AS, CO, DOC, ...RT];
 { const m = mStd('#e9f36b', { emissive: '#e9f36b', emissiveIntensity: 0.25 }); for (const p of RT) for (const y of [0.24, 0.42]) mesh(new T.TorusGeometry(0.135, 0.016, 8, 28), m, p.userData.up, [0.0, y, 0], [Math.PI / 2, 0, 0]).scale.set(0.9, 1.33, 1); }
 
-/* ---------- Durchsichtige Menschen: gemeinsam/glasmensch.js ---------- */
-const GM = makeGlasmensch(T, { low: TOUCH, linear: true });
+/* ---------- Durchsichtige Menschen: Piloten als Hülle (gemeinsam/glasmensch.js), Patient mit Innenleben (patient.js) ---------- */
+const GM = makeGlasmensch(T, { low: TOUCH, linear: true }), PATM = makePatient(T, { low: TOUCH, linear: true });
+const linOut = (m, head, x) => { m.fragmentShader = head + m.fragmentShader.replace(/\}\s*$/, x + ' gl_FragColor.rgb = pow(max(gl_FragColor.rgb, 0.0), vec3(2.2)) * 1.1; }'); m.needsUpdate = true; };
+const shell = o => { const p = GM.person(o), M = p.userData.mat; linOut(M.glass, '', ''); linOut(M.solid, '', ''); return p; };
 // Farben des Schattierers in den linearen Raum dieser Bildkette; uHb und uHh: betroffene Stelle im Gehirn und im Herzen
-function glass(o) {
-  const p = GM.person(o), M = p.userData.mat; M.u.uHb = { value: new T.Vector4(0, 0, 0, 0) }; M.u.uHh = { value: new T.Vector4(0, 0, 0, 0) }; M.u.uLung = { value: 0 };
-  const fx = (m, x) => { m.fragmentShader = 'uniform vec4 uHb, uHh; uniform float uLung;\n' + m.fragmentShader.replace(/\}\s*$/, x + ' gl_FragColor.rgb = pow(max(gl_FragColor.rgb, 0.0), vec3(2.2)) * 1.1; }'); m.needsUpdate = true; };
+function sickBody(o) {
+  const p = PATM.person(o), M = p.userData.mat; M.u.uHb = { value: new T.Vector4(0, 0, 0, 0) }; M.u.uHh = { value: new T.Vector4(0, 0, 0, 0) }; M.u.uLung = { value: 0 };
+  const fx = (m, x) => linOut(m, 'uniform vec4 uHb, uHh; uniform float uLung;\n', x);
   fx(M.glass, ' if (vK.x > 0.5 && vK.x < 1.5 && uHb.w > 0.0) { float h = 1.0 - smoothstep(uHb.w * 0.55, uHb.w, distance(vQ, uHb.xyz)); gl_FragColor = mix(gl_FragColor, vec4(vec3(0.17, 0.15, 0.2), 0.92 * uOp), h); } if (vK.x > 1.5) { float g = uLung * (0.55 + 0.45 * sin(vQ.x * 90.0 + 2.0 * sin(vQ.y * 70.0)) * sin(vQ.y * 80.0 + vQ.z * 60.0)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.62, 0.66, 0.2), g); gl_FragColor.a = max(gl_FragColor.a, 0.55 * g); }');
   fx(M.solid, ' if (vK.x > 0.5 && vK.x < 1.5 && uHh.w > 0.0) { float h = 1.0 - smoothstep(uHh.w * 0.6, uHh.w, distance(vQ, uHh.xyz)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.16, 0.10, 0.13), h * 0.93); }');
   return p;
 }
 // Patient zweimal: sitzend und gestreckt gerechnet, je nach Lage ist einer zu sehen
-const PTS = glass({ tint: '#9cc6f4' }), PTL = glass({ tint: '#9cc6f4', stand: true }), CAP = glass({ stripes: 4, headset: 1 }), FO = glass({ stripes: 3, headset: 1 }); ACF.add(CAP, FO); PPL.add(PTS, PTL);
+const PTS = sickBody({ tint: '#9cc6f4' }), PTL = sickBody({ tint: '#9cc6f4', stand: true }), CAP = shell({ stripes: 4, headset: 1 }), FO = shell({ stripes: 3, headset: 1 }); ACF.add(CAP, FO); PPL.add(PTS, PTL);
 const HEART = V(0.035, 0.47, -0.018), HEADC = V(0.07, 0.875, 0);
 // Cockpit: Griffe von Sidestick und Schubhebeln, Sitze
 ACF.updateMatrixWorld(true);

@@ -9,20 +9,21 @@
 - Reiter Cockpit: einer fliegt, einer spricht mit Kabine, Bodenarzt und Betreiber. Den Funkspruch PAN PAN selbst in die richtige Reihenfolge bringen
 - Reiter Divert: Flug Zürich–Lissabon über echtem Relief mit dreizehn Plätzen. Säulen zeigen die Minuten bis zum richtigen Spital (Flug, Übergabe, Strasse, zweite Fahrt). Minute, Krankheitsbild, Nebel, Gewitter und Nacht wählbar, «New case» stellt eine Aufgabe
 - Reiter Practice: 24 Fragen
+- Piloten sind reine Hüllen ohne Innenleben. Nur der Patient zeigt Herz, Hirn, Lunge und Adern, und nur dort, wo das der Lernstoff ist: im Reiter Patient und im Blick «Chest». In den übrigen Ansichten ist auch er eine Hülle
 - 25 Lektionen in vier Gruppen, je mit Erklärung, «Exam tip» und Frage
 
 Nebel, Gewitter und Wolken sind echte Volumen, keine Kugeln. Verwandte Modelle: [Pilot Incapacitation](../incapacitation/) (ein Pilot fällt aus) und [Health & Toxic Hazards](../gesundheit/).
 
 ## Bauen
 
-Die Quellen liegen in `medical-diversion/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Ablauf, Überleben, EKG, Flug, Plätze und Fragen, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild und Wolkenschicht; `30-flugzeug.js` Kabine, Cockpit und Menschen; `35-geraete.js` AED, Koffer, Treppe, Rettungswagen, Liege; `45-ablauf.js` Haltung und Abläufe; `50-karte.js` Karte; `60-lektionen.js`; `65-uebung.js` Fragen und Übungen; `70-start.js` Kameras, Anzeigen, Bedienung).
+Die Quellen liegen in `medical-diversion/src/`: `page.html`, `base.css`, `patient.js` (Patient mit Innenleben) und `js/` (`05-rechnen.js` Ablauf, Überleben, EKG, Flug, Plätze und Fragen, auch mit `node` prüfbar; `10-basis.js`; `20-szene.js` Bild und Wolkenschicht; `30-flugzeug.js` Kabine, Cockpit und Menschen; `35-geraete.js` AED, Koffer, Treppe, Rettungswagen, Liege; `45-ablauf.js` Haltung und Abläufe; `50-karte.js` Karte; `60-lektionen.js`; `65-uebung.js` Fragen und Übungen; `70-start.js` Kameras, Anzeigen, Bedienung).
 
 ```sh
 node medical-diversion/src/build.js
 node medical-diversion/src/pruefen.js
 ```
 
-`build.js` holt den A321neo mit Kabine aus `a321neo/src/a321-auszug.js`, die durchsichtigen Menschen aus `gemeinsam/glasmensch.js`, die Volumenwolken aus `gemeinsam/volumenwolken.js` und Kartenbild und Höhen aus `flugplan/src/`. `window.MEDIV` dient automatischen Prüfungen.
+`build.js` holt den A321neo mit Kabine aus `a321neo/src/a321-auszug.js`, die Piloten aus `gemeinsam/glasmensch.js`, die Volumenwolken aus `gemeinsam/volumenwolken.js` und Kartenbild und Höhen aus `flugplan/src/`. `window.MEDIV` dient automatischen Prüfungen.
 
 ## Quellen
 

@@ -6,11 +6,13 @@ let PT = PTL;
 // th: 0 aufrecht … π/2 liegend, leg: Beine über der Waagrechten, knee: 0 Unterschenkel hängen, π/2 Beine gestreckt; arms: Haltung je Arm
 const ARM = { rest: (a, s) => [0.1, 0.3 * s, 0, -0.2], lie: (a, s) => [0.02, 0, -0.24 * s, -1.42], lift: (a, s) => [1.4, 0, -0.08 * s, -1.42], hang: (a, s) => [-0.05, 0, -0.05 * s, -1.2] };
 function setArms(p, A, w) { p.userData.arms.forEach((a, i) => { const q = ARM[A[i] || A[0]](a, a.s); a.sh.rotation.order = 'XYZ'; a.sh.rotation.set(q[2], q[1], q[0]); a.el.rotation.set(0, 0, q[3]); }); }
+// Innenleben nur dort, wo es der Lernstoff ist: Reiter Patient und Blick auf die Brust
+const inside = () => S.mode === 'pat' || S.mode === 'cab' && S.view === 'cpr';
 function patient(o) {
   const lie = o.th > 0.8, p = PT = lie ? PTL : PTS; PTS.visible = !lie; PTL.visible = lie; const u = p.userData; p.position.copy(o.pos); p.rotation.set(0, o.yaw || 0, 0); u.up.rotation.set(o.roll || 0, 0, o.th - (o.slump || 0)); u.hd.rotation.set(0.25 * (o.drop || 0), 0, o.head || 0);
   u.legs.forEach(l => { l.hip.rotation.set(0, 0, o.leg || 0); l.kn.rotation.set(0, 0, o.knee === undefined ? 0.06 : o.knee); }); setArms(p, o.arms || ['rest', 'rest']);
   if (o.sink) { const a = u.arms[1], k = o.sink; a.sh.rotation.z = lerp(1.4, 0.15, k); a.el.rotation.z = lerp(-1.42, -1.1, k); }
-  u.state({ brain: o.brain, sick: o.sick, beat: o.beat, shut: o.shut }); u.mask.visible = !!o.oxy; u.sm.visible = !!o.sm; const m = u.mat.u; m.uHb.value.set(...(o.hb || [0, 0, 0, 0])); m.uHh.value.set(...(o.hh || [0, 0, 0, 0])); m.uLung.value = o.lung || 0; p.updateMatrixWorld(true);
+  u.state({ brain: o.brain, sick: o.sick, beat: o.beat, shut: o.shut }); u.mask.visible = !!o.oxy; u.sm.visible = !!o.sm; const m = u.mat.u; m.uHb.value.set(...(o.hb || [0, 0, 0, 0])); m.uHh.value.set(...(o.hh || [0, 0, 0, 0])); m.uLung.value = o.lung || 0; m.uIn.value = inside() ? 1 : 0; p.updateMatrixWorld(true);
 }
 const onUp = (x, y, z) => { const v = V(x, y, z); PT.userData.up.localToWorld(v); return v; }, onHd = (x, y, z) => { const v = V(x, y, z); PT.userData.hd.localToWorld(v); return v; };
 function kneel(p, X, z, yaw, lean) { p.visible = true; p.position.copy(P(X, FLY + 0.4, z)); p.rotation.y = yaw; p.userData.legs.forEach(l => { l.hip.rotation.z = -Math.PI / 2 + 0.1; l.kn.rotation.z = -0.1; }); armRest(p, 0); p.userData.up.rotation.set(0, 0, -(lean || 0)); p.userData.hd.rotation.set(0, 0, 0); }
