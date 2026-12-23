@@ -3,7 +3,7 @@
 const KS = 0.82, TLG = group(scene), TB = group(TLG); TLG.scale.setScalar(KS);   // TB dreht mit dem Anstellwinkel um den Schwerpunkt
 /* ---------- Die beiden Flugzeuge: k = Modell-Einheiten je Meter, x0 = Station des Schwerpunkts, Flügelgrundriss le/te/y bei der Station s ---------- */
 const AC = {
-  T: { n: 'CRJ900', k: 0.467, x0: 18.4, y0: 0, semi: 11.62, sb: 1.36, le: s => 14.78 + 0.577 * s, te: s => s <= 4.72 ? 20.70 + 0.038 * s : 20.879 + (s - 4.72) * 0.280, y: s => -1.235 + 0.04 * s, hx: s => 32.35 + 0.66 * s, hc: s => 2.65 - 0.365 * s, hy: s => 3.72 - 0.045 * s, hs: 4.2, vane: [3.05, 1.27], g: null },
+  T: { n: 'CRJ900', k: 0.467, x0: 18.4, y0: 0, semi: 11.62, sb: 1.36, le: s => 14.78 + 0.577 * s, te: s => s <= 4.72 ? 20.70 + 0.038 * s : 20.879 + (s - 4.72) * 0.280, y: s => -1.235 + 0.04 * s, hx: s => 32.35 + 0.66 * s, hc: s => 2.65 - 0.365 * s, hy: s => 3.92 - 0.045 * s, hs: 4.2, vane: [3.05, 1.27], g: null },
   low: { n: 'A321neo', k: 0.44, x0: 20.9, y0: 0, semi: 16.4, sb: 1.98, le: s => 17.10 + Math.max(0, s - 1.98) * 0.5095, te: s => s <= 6.3 ? 23.17 + Math.max(0, s - 1.98) * 0.0208 : 23.26 + (s - 6.3) * 0.29163, y: s => -1.25 + 0.0893 * s, hx: s => 38.35 + 0.668 * s, hc: s => 3.9 - 0.4578 * s, hy: s => 0.98 + 0.105 * s, hs: 6.2, vane: [3.4, 1.62], g: null },
 };
 const ac = () => AC[S.cfg];
