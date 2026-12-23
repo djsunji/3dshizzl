@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-254 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+256 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (23)</summary>
@@ -354,7 +354,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (22)</summary>
+<summary><b>070 Operational Procedures</b> (23)</summary>
 
 **Hazards & emergencies**
 
@@ -382,6 +382,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [RVSM: Reduced Vertical Separation](rvsm/)
 - [Noise Abatement: NADP 1 & 2 and Continuous Descent](laerm/)
 - [Helicopter Offshore & Hoist](offshore-hoist/)
+- [Helicopter External Loads](external-loads/)
 - [Night Vision Goggles & HEMS](nvg-hems/)
 
 </details>
