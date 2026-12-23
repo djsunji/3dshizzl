@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>Helicopter Offshore &amp; Hoist · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D teaching model of helicopter offshore and hoist operations (034 Performance, 070 Operational procedures, helicopter) for the EASA ATPL(H) and CPL(H) exam. An Airbus H145 lands on an oil platform and on a moving ship deck, takes off with an engine failure, flies a radar approach and hoists people at a wind turbine and a vessel. 27 lessons, a hoist exercise and practice questions.">
+<meta name="claude:search" content="Helideck markings, D-value, t-value, touchdown/positioning circle, obstacle-free sector 210, limited obstacle sector 150, falling gradient 5:1, turbulence, hot gas plume, status light, committal point, rotation point, DPATO, deck-edge clearance 15 ft, drop down, exposure time, performance class 2, airborne radar approach ARA, MDH, pitch roll heave, winching, hi-line, static discharge, cable cutter, HHO, SPA.HOFO, survival suit, life raft.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#dfe7f1;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0b1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe6ef}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.tag{transform:translate(-50%,calc(-100% - 6px))}
+.lbl.tag small,.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.note.up{transform:translate(-50%,calc(-100% - 10px))}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note,:root[data-theme=dark] #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small,:root[data-theme=dark] #labels .lbl.tag small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note,:root:not([data-theme=light]) #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small,:root:not([data-theme=light]) #labels .lbl.tag small{color:#a8b6ca}
+}
+/* Ansage oben links: was gerade passiert */
+#call{position:absolute;left:16px;top:14px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 300px);padding:8px 14px 9px 11px;border-radius:13px;background:rgba(6,10,17,.88);border-left:5px solid var(--c,#fff);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}
+#call small{flex:none;font:700 10px/1.2 var(--ar-font);letter-spacing:.07em;text-transform:uppercase;color:#b6c3d4}
+#call b{font:700 15px/1.2 var(--ar-font);color:var(--c)}
+#call.red{--c:#ff7a85}#call.amber{--c:#ffc233}#call.green{--c:#42e283}#call.blue{--c:#a9cbff}
+:root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
+/* Werte oben rechts: wahr und angezeigt */
+#hud{width:252px;padding:9px 11px 10px;pointer-events:auto}
+#hud .hh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#hud .hh b{font:700 12.5px/1.2 var(--ar-font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.25}
+#hud th{font:600 10.5px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:2px 0 3px 6px}
+#hud th:first-child{text-align:left;padding-left:0}
+#hud td{padding:3px 0 3px 6px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--ar-border);white-space:nowrap}
+#hud td:first-child{text-align:left;padding-left:0;color:var(--ar-muted)}
+#hud td.bad{color:var(--ar-bad);font-weight:700}
+#hud td.ok{font-weight:700}
+#hud canvas{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px}
+#hud canvas[hidden],#hud table[hidden],#hud.empty{display:none}
+#hud .cap{margin-top:5px;font-size:11px;line-height:1.35;color:var(--ar-muted)}
+#hud .cap:empty{display:none}
+#hint{max-width:calc(100% - 300px)}
+/* Zeit: abspielen, anhalten, springen */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover{background:var(--ar-accent-bg)}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tSl{width:clamp(80px,22cqw,240px);height:26px;margin:0;touch-action:pan-x}
+#tOut{flex:none;min-width:44px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(78% - 190px)}}
+@container stage (max-width:800px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@container stage (max-width:540px){#tSl{width:70px}}
+/* Handy: kurzer Titel, Fach klein, damit beides in die Kopfzeile passt */
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+/* Bausteine im Menü */
+.scr{display:block;width:100%;height:auto;margin:4px 0 0;border-radius:14px;touch-action:manipulation}
+.scr.sq{max-width:300px;margin-left:auto;margin-right:auto}
+.scr.chart{background:var(--ar-bg);border:1px solid var(--ar-border)}
+.scrcap{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+.pick button:disabled{opacity:.42;cursor:default}
+.pick .wide{grid-column:1/-1}
+.evs{display:grid;gap:6px;margin-top:8px}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:1px 10px;width:100%;padding:7px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);text-align:left;cursor:pointer}
+.ev:hover{border-color:var(--ar-primary)}
+.ev.now{border-color:var(--ar-primary);background:var(--ar-accent-bg)}
+.ev span{grid-row:span 2;font:700 12px/1 var(--ar-font);color:var(--ar-muted);font-variant-numeric:tabular-nums}
+.ev b{font:700 13px/1.3 var(--ar-font)}
+.ev small{font-size:11.5px;line-height:1.3;color:var(--ar-muted)}
+.legend{margin-top:8px}
+.legend i{height:4px}
+.legend i.th{height:2px;background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+.slrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;font-weight:600;font-size:14px}
+.slrow output{color:var(--ar-muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.box{margin-top:10px}
+.box[hidden]{display:none}
+.btn.wide{width:100%;margin-top:10px}
+@media (max-width:820px){
+  .lbl.st,.lbl.note,.lbl.tag{font-size:10px}.lbl.st small,.lbl.note small,.lbl.tag small{font-size:9.5px}
+  #hud{width:168px;padding:6px 8px}
+  #hud .hh{display:none}
+  #hud table{font-size:10.5px}
+  #hud th{font-size:9.5px}
+  #hud td{padding:2px 0 2px 4px;white-space:normal}
+  #hud td:first-child{white-space:nowrap}
+  #hud canvas{margin-top:2px}
+  #hud .cap{display:none}
+  #hud tr.mi,#hud canvas{display:none}
+  #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px 8px 3px 3px;border-radius:13px;gap:4px}
+  #timebar button{min-height:30px;min-width:30px}
+  #timebar .sec{display:none}
+  #tSl{width:clamp(70px,calc(100cqw - 290px),130px)}
+  #tOut{min-width:36px;font-size:11.5px}
+  #call{left:8px;top:50px;max-width:calc(100% - 190px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}
+  #call b{font-size:12px}
+  #call small{font-size:9px}
+  #hint{display:none}
+}
+/* Helicopter Offshore & Hoist */
+#timebar #rateBtn{min-width:40px;padding:0 8px;font:700 12.5px/1 var(--ar-font);background:transparent;color:var(--ar-text)}
+#timebar #rateBtn:hover{background:var(--ar-accent-bg)}
+.quiz-on #hud,.quiz-on #legend{display:none!important}
+.pick.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pick.four button{text-align:center;padding:6px 4px}
+.steprow{display:flex;gap:6px;margin-top:4px}
+.steprow button{flex:1;min-height:34px;border-radius:10px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:600 13px/1 var(--ar-font);color:var(--ar-text)}
+.steprow button:hover{border-color:var(--ar-primary)}
+.res{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.res td{padding:6px 0;border-top:1px solid var(--ar-border);vertical-align:top}
+.res td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:12px;color:var(--ar-muted)}
+#legend{position:absolute;right:16px;bottom:64px;z-index:3;padding:7px 10px 8px;border-radius:12px;background:var(--ar-glass);border:1px solid var(--ar-border);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);pointer-events:none;font:600 11.5px/1.3 var(--ar-font);color:var(--ar-text);display:grid;gap:3px}
+#legend[hidden]{display:none}
+#legend i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+#qType{grid-template-columns:repeat(3,minmax(0,1fr))}
+#qType button{min-height:38px;text-align:center;font-size:12.5px;padding:4px}
+#qBox{margin-top:12px}
+#qBox .qq{font-weight:700;font-size:15px;line-height:1.4;margin-bottom:8px}
+#qBox button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;margin-top:6px;padding:9px 11px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font-size:14px;line-height:1.35;color:var(--ar-text)}
+#qBox button .oc{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ar-bg);font:700 12px var(--ar-font)}
+#qBox button:hover:not(:disabled){border-color:var(--ar-primary)}
+#qBox button.ok{border-color:var(--ar-good);background:var(--ar-good-bg)}
+#qBox button.bad{border-color:var(--ar-bad);background:var(--ar-bad-bg)}
+#qBox .qwhy{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;background:var(--ar-bg)}
+#qBox .qwhy.ok b{color:var(--ar-good)}#qBox .qwhy.bad b{color:var(--ar-bad)}
+.qrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--ar-muted)}
+@media (max-width:820px){
+  #legend{display:none}
+  #camSeg button{padding:0 9px;font-size:12.5px}
+  #timebar{top:auto;bottom:8px;left:auto;right:8px}
+  .ar-views{max-width:calc(100% - 110px)}
+  #call{gap:1px}
+}
+@container stage (max-width:800px){#camSeg button{padding:0 9px}}
+[data-only][hidden]{display:none!important}
+.rl-body .res{font-size:13.5px}.rl-body .res td{padding:5px 0}
+#call{flex-direction:column;align-items:flex-start;gap:2px}
+#call b{font-size:17px}
+#call small{font:500 12.5px/1.25 var(--ar-font);letter-spacing:0;text-transform:none;color:#d6dfeb}
+#hud .tqs{display:grid;gap:5px;margin-top:8px}
+.tq{display:grid;grid-template-columns:42px 1fr 40px;align-items:center;gap:7px;font-size:11.5px;color:var(--ar-muted)}
+.tq i{position:relative;height:12px;border-radius:4px;background:var(--ar-bg);box-shadow:inset 0 0 0 1px var(--ar-border)}
+.tq u{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#16a34a}
+.tq.hi u{background:#dd8a00}.tq.off u{background:#d3214a}
+.tq s{position:absolute;top:-3px;bottom:-3px;width:2px;background:#e0b400}
+.tq s.b{background:#e8750c}.tq s.c{background:#d3214a}
+.tq b{font:700 12px/1 var(--ar-font);text-align:right;color:var(--ar-text);font-variant-numeric:tabular-nums}
+.tq.off b{color:var(--ar-bad)}
+.res td.good{color:var(--ar-good)}.res td.bad{color:var(--ar-bad)}
+.chart{cursor:crosshair;touch-action:pan-y}
+#legend{bottom:66px}
+.rl-body .res td:last-child{text-align:left;padding-left:12px;font-weight:500}
+.rl-body .res td:first-child{white-space:normal;min-width:64px}
+#actBox[hidden]{display:none}
+.hud-on.hud-on.hud-on #hud{display:block!important}
+@media (max-width:820px){#call b{font-size:13px}#call small{font-size:10.5px}#hud{width:172px}.tq{grid-template-columns:34px 1fr 32px;gap:4px;font-size:10px}.tq b{font-size:10.5px}.tq i{height:9px}#hud .tqs{gap:3px;margin-top:4px}#tSl{display:none}#timebar .sec{display:inline-flex}.quiz-on #call{display:none}}
+#pads{position:absolute;left:0;right:0;bottom:74px;z-index:5;display:none;justify-content:space-between;align-items:flex-end;padding:0 18px;pointer-events:none}
+.hand-on #pads{display:flex}
+.stick{position:relative;width:128px;height:128px;border-radius:50%;background:rgba(8,14,26,.42);border:1.5px solid rgba(255,255,255,.55);pointer-events:auto;touch-action:none;cursor:grab}
+.stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.stick span,.stick em{position:absolute;color:#fff;font:600 11px/1 var(--ar-font);text-shadow:0 1px 3px #000;pointer-events:none}
+.stick span{left:0;right:0;top:-16px;text-align:center}.stick em{left:0;right:0;bottom:-15px;text-align:center}
+#handX{pointer-events:auto;min-height:38px;padding:0 14px;border:0;border-radius:12px;background:rgba(8,14,26,.8);color:#fff;font:600 13px/1 var(--ar-font);cursor:pointer}
+.hand-on #tSl,.hand-on #legend{display:none}
+@media (max-width:820px){.stick{width:104px;height:104px}#pads{bottom:80px;padding:0 10px}.stick i{width:44px;height:44px;margin:-22px}}
+.tq s{background:var(--ar-muted)}
+@container stage (max-width:640px){#camSeg button{padding:0 7px;font-size:12.5px}#tSl{width:56px}}
+.pick button small{margin-top:3px}
+.cabl{display:grid;gap:8px;pointer-events:auto}
+.cabl button{display:flex;align-items:center;gap:8px;min-width:96px;min-height:52px;padding:0 14px;border:1.5px solid rgba(255,255,255,.55);border-radius:14px;background:rgba(8,14,26,.55);color:#fff;font:700 14px/1 var(--ar-font);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.cabl button:active{background:rgba(214,36,110,.85)}
+.cabl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1><span class="lg">Helicopter </span>Offshore &amp; Hoist</h1><p>Helideck · wind and hot gas · landing and take-off · moving deck · hoist · survival at sea</p></div><span class="ar-chip" title="034 Performance (Helicopter), 070 Operational Procedures">034 · 070 Helicopter</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of a helicopter at an oil platform, a ship and a wind turbine">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Loading the platform …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan.</p>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="hud"><div class="hh"><b id="hudT">H145</b></div><div id="hudB"></div></div>
+  <div id="legend" hidden></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><input type="range" id="tSl" min="0" max="60" step="0.05" value="0" aria-label="Time in the flight"><button type="button" id="rateBtn" title="Playback speed">×1</button></div>
+  <div id="pads" aria-label="Hoist controls"><div class="stick" id="stR"><span>Move the helicopter</span><i></i></div><button type="button" id="handX">Stop</button><div class="cabl"><button type="button" id="cabU" aria-label="Cable up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>Up</button><button type="button" id="cabD" aria-label="Cable down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>Down</button></div></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="fly" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19L12 5l8 14zM12 5v14"/></svg>Fly</button><button type="button" class="ar-tab" role="tab" data-tab="practice" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17v.5"/></svg>Practice</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets the flight, the reaction and the view.</p>
+    <div class="les" id="lessons"></div>
+    <h3 class="ar-h3">In numbers</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">Every flight is calculated: power, rotor speed, engine failure, deck motion and the load on the cable. Mass, power and D-value are <b>H145</b> values. Points of the procedures, height loss, turbulence, heat and ship motion are <b>teaching values</b>, not flight manual data.</p>
+    <p class="ar-intro">Sources: EASA Air Operations (SPA.HOFO, SPA.HHO, CAT.POL.H), ICAO Annex 14 Volume II, UK CAA CAP 437, Airbus Safety Promotion Notice 3195. Platform and ship are invented. <b>Not for real operations: use your operations manual, the flight manual and the helideck directory.</b></p>
+  </div>
+
+  <div class="ar-panel" data-panel="fly" hidden>
+    <p class="ar-intro">Choose a situation and change mass, wind and sea. Or work the hoist yourself.</p>
+    <button type="button" class="btn prim wide" id="handBtn">Work the hoist yourself</button>
+    <p class="scrcap">Bring the winchman onto the yellow platform: close to the centre and slowly. Keys: arrows move the helicopter, W and S move the cable.</p>
+    <h3 class="ar-h3">Situation</h3>
+    <div class="pick" id="kindPick"></div>
+    <div id="reactBox"><div class="slrow"><span>What happens</span></div><div class="pick" id="reactPick"></div></div>
+    <canvas class="scr chart" id="flyCh" data-ch="path" role="img" aria-label="Chart of the flight"></canvas>
+    <table class="res" id="flyTbl"></table>
+    <h3 class="ar-h3">Mass, wind and sea</h3>
+    <div class="slrow"><span>Mass</span><output id="mOut"></output></div><input type="range" id="mSl" min="2600" max="3800" step="50" aria-label="Mass">
+    <div class="slrow"><span>Temperature</span><output id="oatOut"></output></div><input type="range" id="oatSl" min="-10" max="40" step="1" aria-label="Temperature">
+    <div class="slrow"><span>Wind speed</span><output id="wOut"></output></div><input type="range" id="wSl" min="0" max="40" step="1" aria-label="Wind speed">
+    <div id="wdBox"><div class="slrow"><span>Wind comes from</span><output id="wdOut"></output></div><input type="range" id="wdSl" min="0" max="350" step="10" aria-label="Wind comes from"></div>
+    <div class="slrow"><span>Wave height</span><output id="hsOut"></output></div><input type="range" id="hsSl" min="0.5" max="4" step="0.5" aria-label="Wave height">
+    <div id="rpBox"><div class="slrow"><span>Rotation point</span><output id="rpOut"></output></div><input type="range" id="rpSl" min="3" max="9" step="1" aria-label="Height of the rotation point"></div>
+    <div id="hhBox"><div class="slrow"><span>Hover height above the deck</span><output id="hhOut"></output></div><input type="range" id="hhSl" min="8" max="20" step="1" aria-label="Hover height"></div>
+    <h3 class="ar-h3">Show</h3>
+    <label class="opt"><span><b>Flight path</b><small>With the decision points</small></span><input type="checkbox" class="ar-sw" id="pathBtn"></label>
+    <div class="slrow"><span>Obstacle sectors</span></div>
+    <div class="ar-seg" id="sectSeg" role="group" aria-label="Obstacle sectors"><button type="button" data-x="off">Off</button><button type="button" data-x="ofs">210°</button><button type="button" data-x="los">150°</button><button type="button" data-x="fall">Below</button></div>
+    <div class="slrow"><span>Airflow at the platform</span></div>
+    <div class="ar-seg" id="flowSeg" role="group" aria-label="Airflow at the platform"><button type="button" data-x="off">Off</button><button type="button" data-x="wake">Wind</button><button type="button" data-x="heat">Hot gas</button></div>
+  </div>
+
+  <div class="ar-panel" data-panel="practice" hidden>
+    <p class="ar-intro">Decide: the flight stops at the critical moment and you choose. Rules and Calculate ask exam-style questions.</p>
+    <div class="pick three" id="qType"></div>
+    <div id="qBox"></div>
+    <button type="button" class="btn prim wide" id="qNext">Next question</button>
+    <div class="qrow"><span id="qScore"></span><button type="button" class="btn" id="qReset">Reset</button></div>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*HELIS*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
