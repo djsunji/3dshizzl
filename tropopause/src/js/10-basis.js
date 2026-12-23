@@ -19,10 +19,10 @@ const RT = { kef: ['Zurich to Reykjavik', '18 Feb 2022, winter'], hot: ['Zurich 
 /* ---------- Zustand ---------- */
 const DEF = {
   src: 'year', m: 0.5, t: 8, card: 'prof', col: 'h', shell: true, cut: false, wall: 'T', jet: false, clouds: true, pin: 'zrh', lon: 8.6, lat: 47.5,   // Reiter Globe; t: 0 … 14 in halben Tagen ab 14. Februar 2022, 15 = 19. Juli
-  place: 'luzern', dT: null, sheet: true, board: true,                                                                          // Reiter Storm
+  place: 'luzern', dT: null, sheet: true, board: false,                                                                          // Reiter Storm
   route: 'kef', fl: 350, fld: 'T', lay: true,                                                                                    // Reiter Flight
 };
-const S = Object.assign({ mode: 'globe', view: 'all', play: true, labels: true, quiz: null, tt: { storm: 0, flight: 0 } }, DEF);
+const S = Object.assign({ mode: 'globe', view: 'all', play: false, labels: true, quiz: null, tt: { storm: 14, flight: 6 } }, DEF);
 const DUR = { storm: 34, flight: 60 }, onGlobe = () => S.mode === 'globe' || S.mode === 'flight' && S.view !== 'plane';
 let ST = null, RN = null;
 function calc() { ST = TP.storm(S.place, S.dT === null ? undefined : S.dT); RN = TP.run(S.route, S.fl); }

@@ -23,7 +23,7 @@ function drawSeason(cvs) {
 }
 function drawStorm(cvs) {
   const s = ST, c = CL || cloudAt(1), z = s.trop, L = s.L, A = grid(cvs, { x0: -92, x1: 40, y0: 0, y1: 19.5, xt: [-80, -40, 0], xf: v => (v < 0 ? '−' : '') + Math.abs(v) + '°', yt: FLT.map(FH), yf: v => Math.round(v * TP.FTM / 10) * 10, L: 56, fs: 21, under(g, X, Y) { strat(g, X(-92), Y, z, X(40) - X(-92)); if (!s.deep) return; g.fillStyle = isDark() ? 'rgba(255,170,60,.32)' : 'rgba(255,160,40,.34)'; g.beginPath(); const Q = L.filter(a => a.h <= s.el); Q.forEach((a, i) => i ? g.lineTo(X(a.T), Y(a.h)) : g.moveTo(X(a.T), Y(a.h))); Q.slice().reverse().forEach(a => g.lineTo(X(a.Te), Y(a.h))); g.fill(); } });
-  line(A, [[-92, z], [40, z]], VIO(), 4); line(A, L.filter(a => a.h < 19.4).map(a => [a.Te, a.h]), '#e0364b', 5); const to = Math.max(c.top, c.dome); line(A, L.filter(a => a.h <= Math.min(to, 19.4)).map(a => [a.T, a.h]), '#e8890c', 5, [12, 7]);
+  line(A, [[-92, z], [40, z]], VIO(), 4); if (s.all[1]) line(A, [[-92, s.all[1].h], [40, s.all[1].h]], VIO(), 3, [10, 8]); line(A, L.filter(a => a.h < 19.4).map(a => [a.Te, a.h]), '#e0364b', 5); const to = Math.max(c.top, c.dome); line(A, L.filter(a => a.h <= Math.min(to, 19.4)).map(a => [a.T, a.h]), '#e8890c', 5, [12, 7]);
 }
 function drawFly(cvs) {
   const W = cvs.width, H = cvs.height, h1 = Math.round(H * 0.6), g = cvs.getContext('2d'), c = drawFly.c || (drawFly.c = document.createElement('canvas')), t = drawFly.t || (drawFly.t = document.createElement('canvas')); c.width = W; c.height = h1; drawCut(c, S.route, S.fld, { fs: 22, dot: uF() }); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(c, 0, 0);

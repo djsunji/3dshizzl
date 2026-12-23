@@ -14,7 +14,8 @@ function camPose(id) {
   if (M === 'globe') {
     const r = RE + (S.cut ? RTOP : 17) + 5, d = Math.max(r / Math.sin(19 * DEG), fitD(r * 2.1, 10)), o = V(0, 0, 0), sq = S.lat < 0 ? -1 : 1;
     if (id === 'pole') return { t: o, p: P3(S.lon, 86 * sq, 0).normalize().multiplyScalar(d) };
-    if (id === 'place') { const u = P3(S.lon, S.lat).normalize(), n = northV(S.lon, S.lat).multiplyScalar(-sq), e = V(0, 0, 0).crossVectors(u, n), a = Math.abs(S.lat) > 80 ? 0 : 1, k = ph ? 1.25 : 1; return { t: u.clone().multiplyScalar(RE + 7), p: u.clone().multiplyScalar(RE + 34 * k).addScaledVector(n, (a ? 62 : 74) * k).addScaledVector(e, 26 * k) }; }
+    if (id === 'place' && S.cut) { const q = S.lat < 0 ? -42 : 42, u = P3(S.lon, q).normalize(); return { t: u.clone().multiplyScalar(RE * 0.93), p: u.clone().multiplyScalar(RE * 0.93).addScaledVector(P3(S.lon + 86, 0, 0).normalize(), fitD(88, 92)).add(V(0, 26 * sq, 0)) }; }
+    if (id === 'place') { const u = P3(S.lon, S.lat).normalize(), n = northV(S.lon, S.lat).multiplyScalar(-sq), e = V(0, 0, 0).crossVectors(u, n), a = Math.abs(S.lat) > 80 ? 0 : 1, k = ph ? 1.25 : 1; return { t: u.clone().multiplyScalar(RE + 7), p: u.clone().multiplyScalar(RE + 62 * k).addScaledVector(n, (a ? 52 : 74) * k).addScaledVector(e, 26 * k) }; }
     return S.cut ? { t: o, p: P3(S.lon + 74, 13, 0).normalize().multiplyScalar(d) } : { t: o, p: P3(S.lon + 14, clamp(S.lat * 0.62, -36, 40), 0).normalize().multiplyScalar(d) };
   }
   if (M === 'flight' && id !== 'plane') {
@@ -25,14 +26,14 @@ function camPose(id) {
   if (M === 'storm') {
     const s = S.place === 'celtic' ? 0.52 : 1;
     if (id === 'crew') { const q = V(CREW.x, 390 / TP.FTM / 10 * 1000, CREW.z), k = ph ? 1.3 : 1; return { t: q.clone().add(V(14, 3, -8)), p: q.clone().add(V(-92 * k, 15, 58 * k)) }; }
-    if (id === 'top') return { t: V(6000 * s, ST.el * 820, 0), p: V(-34000 * s, ST.el * 820 + 27000 * s, 58000 * s * (ph ? 1.35 : 1)) };
-    const l = S.board ? boardX() - (S.place === 'celtic' ? 7000 : 9000) : -PLACES[S.place].W * 0.9 * s, r = PLACES[S.place].W * (S.board ? 1.15 : 1.5), d = fitD(r - l, 25500); return { t: V((l + r) / 2, 9400, 0), p: V((l + r) / 2, 7600, d) };
+    if (id === 'top') return { t: V(6000 * s, ST.el * 820, 0), p: V(-24000 * s, ST.el * 820 + 25000 * s, 48000 * s * (ph ? 1.4 : 1)) };
+    const c = S.place === 'celtic', W0 = PLACES[S.place].W, l = S.board ? boardX() - (c ? 6500 : 8000) : -W0 * 0.72, r = W0 * (S.board ? 1.05 : 1.1), d = fitD(r - l, c ? 15500 : 22500), y = c ? 5900 : 8600; return { t: V((l + r) / 2, y, 0), p: V((l + r) / 2, ST.trop * 1000 + (c ? 1300 : 2600), d) };
   }
   const k = ph ? 1.25 : 1; return { t: V(-1, 0, 0), p: V(-66 * k, 13 * k, 58 * k) };
 }
 const farOf = () => S.mode === 'globe' ? 'g' : S.mode === 'storm' ? (S.view === 'crew' ? 'sc' : 's' + S.place) : S.view === 'plane' ? 'fp' : 'f' + S.route;
 function go(id, instant) {
-  const L = VIEWS[S.mode]; if (!L.some(v => v[0] === id)) id = L[0][0]; S.view = id; calc(); buildViews(); turnTo(S.mode === 'flight' ? S.route : null); const g = onGlobe();
+  const L = VIEWS[S.mode]; if (!L.some(v => v[0] === id)) id = L[0][0]; S.view = id; go.h = hudOn(); calc(); buildViews(); turnTo(S.mode === 'flight' ? S.route : null); const g = onGlobe();
   if (!g) camera.clearViewOffset(); const c = camPose(id), k = farOf(), jump = go.k !== k; go.k = k; controls.minDistance = g ? 18 : 25; controls.maxDistance = g ? 900 : S.mode === 'storm' && id !== 'crew' ? 230000 : 900; controls.maxPolarAngle = g ? Math.PI : id === 'crew' || id === 'plane' ? Math.PI * 0.72 : Math.PI * 0.5;
   if (instant || jump || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(c.p); controls.target.copy(c.t); tw = null; controls.update(); } else tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: c.p, t1: c.t, s: performance.now(), d: 1200 }; uiDirty = true;
 }
@@ -44,17 +45,17 @@ const inG = () => S.mode === 'globe', inS = () => S.mode === 'storm', inW = () =
 // Schilder auf der Kugel: nur auf der sichtbaren Seite
 const gLab = (t, s, c, at, on, pr) => { let q = V(0, 0, 0); return label(t, s, c, () => q, () => { if (!on()) return false; q = gW(at()); return front(q); }, pr); };
 const lbPin = gLab('Place', '', C.mag, () => pinTop.clone().multiplyScalar(1.012), () => inG() && S.shell, 1);
-const cutAt = (la, h, far) => P3(S.lon + (far ? 180 : 0), la, h), cutOn = () => inG() && S.cut && S.view === 'all';
+const cutAt = (la, h, far) => P3(S.lon + (far ? 180 : 0), la, h), cutOn = () => inG() && S.cut && S.view !== 'pole';
 gLab('Stratosphere', 'above', '#7c3aed', () => cutAt(58, 18.4), cutOn, 3); gLab('Troposphere', 'below', '#1d6fe0', () => cutAt(16, 6), cutOn, 3);
 gLab('Tropical tropopause', 'high and cold', '#e0364b', () => cutAt(-8, 17.4), cutOn, 2); gLab('Polar tropopause', 'low and less cold', '#1d6fe0', () => cutAt(82, 9), cutOn, 2);
 // Der steilste Abfall zwischen 20° und 60° Nord auf dem Längenkreis: dort liegt der Bruch
 let brK = '', brP = [35, 14]; function breakAt() { const k = [S.src, S.m.toFixed(1), S.t.toFixed(1), Math.round(S.lon)].join(); if (k !== brK) { brK = k; let m = 0; for (let la = 20; la <= 58; la++) { const d = tropAt(S.lon, la - 2)[0] - tropAt(S.lon, la + 2)[0]; if (d > m) { m = d; brP = [la, (tropAt(S.lon, la - 2)[0] + tropAt(S.lon, la + 2)[0]) / 2]; } } } return brP; }
-gLab('Break', 'jet stream here', '#e8590c', () => { const [la, h] = breakAt(); return P3(S.lon, la, h + 0.8); }, () => inG() && (S.cut && S.view === 'all' || S.jet), 1);
+gLab('Break', 'jet stream here', '#e8590c', () => { const [la, h] = breakAt(); return P3(S.lon, la, h + 0.8); }, () => inG() && (S.cut || S.jet), 1);
 // Höchste und tiefste Stelle der Fläche über dem Nordatlantik und Europa
 let hlK = '', HL = null; function hiLo() { const k = Math.round(S.t * 4); if (k !== hlK) { hlK = k; let a = [99], b = [0]; for (let la = 42; la <= 66; la += 1) for (let lo = -45; lo <= 40; lo += 1.5) { const z = TP.dayAt('zt', S.t, lo, la); if (z < a[0]) a = [z, lo, la]; if (z > b[0]) b = [z, lo, la]; } HL = { lo: a, hi: b }; } return HL; }
 const days = () => inG() && S.src === 'days', lbLo = gLab('Low tropopause', '', '#1d6fe0', () => { const [z, lo, la] = hiLo().lo; return P3(lo, la, z + 1.2); }, () => days() && S.shell, 2), lbHi = gLab('High tropopause', '', '#e0364b', () => { const [z, lo, la] = hiLo().hi; return P3(lo, la, z + 1.2); }, () => days() && S.shell, 2);
-const stX = () => { const c = CL || cloudAt(0); return (0.10 + 0.55 * smooth(ST.shear, 10, 60)) * Math.max(0, c.top - ST.base) * 1000; };
-const lbTr = label('Tropopause', '', '#7c3aed', () => S.view === 'side' ? V((S.place === 'celtic' ? 17000 : 40000) * (S.sheet ? 1 : 0.8), ST.trop * 1000, 0) : V(-26000 * (S.place === 'celtic' ? 0.4 : 1), ST.trop * 1000, 9000), () => inS() && S.sheet && S.view !== 'crew', 1);
+const stX = () => { const c = CL || cloudAt(0); return (0.04 + 0.26 * smooth(ST.shear, 10, 60)) * Math.max(0, c.top - ST.base) * 1000; };
+const lbTr = label('Tropopause', '', '#7c3aed', () => S.view === 'side' ? V(PLACES[S.place].W * 1.25, ST.trop * 1000, 3000) : V(-PLACES[S.place].W * 1.1, ST.trop * 1000, 3000), () => inS() && S.sheet && S.view !== 'crew', 1);
 label('Overshooting top', 'the dome above the anvil', '#e8590c', () => V(stX(), (CL ? CL.dome : 12) * 1000 + 300, 0), () => inS() && CL && CL.dome - CL.top > 0.3, 2);
 label('Anvil', 'the cloud spreads sideways', '#0e1b2c', () => V(stX() + CL.W * 0.62, CL.top * 1000 - 900, 0), () => inS() && S.view !== 'crew' && CL && CL.W > PLACES[S.place].W * 0.45, 3);
 label('Air around', 'white line', '#64748b', () => V(TAF.position.x + TAF.scale.x * 0.30, 3200, 0), () => sd() && TAF.visible, 4); label('Rising air', 'orange line', '#e8890c', () => V(TAF.position.x + TAF.scale.x * 0.26, 8600, 0), () => sd() && TAF.visible && CL && CL.top > 6, 4);
@@ -72,7 +73,7 @@ function hudHtml() {
   if (S.mode === 'storm') { const c = CL || cloudAt(0), top = Math.max(c.top, c.dome); return row('Cloud top', kft(top)) + row('Tropopause', kft(ST.trop)) + row(kurz('Temperature there', 'Temp.'), deg(ST.tropT)) + row(kurz('Strongest updraught', 'Updraught'), ST.deep ? Math.round(ST.wmax) + ' m/s' : '–', '', 1); }
   const a = fNow(); return row('Level', FLs(a.fl)) + row('Tropopause', hFL(a.trop)) + row(kurz('Outside temperature', 'Temp.'), deg(a.T)) + row('ISA', (Math.round(a.dev) ? sg(a.dev) : '±0') + ' °C') + row('Humidity', Math.min(100, Math.round(a.rh * 100)) + ' %', '', 1) + row('Ozone', o3S(a.o3)) + row('Wind', Math.round(a.wind) + ' kt', '', 1);
 }
-const cardOf = () => S.mode === 'globe' ? (S.src === 'days' && S.card !== 'season' ? 'merid' : S.card) : S.mode === 'storm' ? (TAF.visible ? null : 'storm') : 'fly';
+const cardOf = () => S.mode === 'globe' ? (S.src === 'days' && S.card !== 'season' ? 'merid' : S.card) : S.mode === 'storm' ? (TAF.visible ? null : 'storm') : phone() && S.view !== 'plane' ? null : 'fly';
 const CARDS = { prof: [drawProf, 480, 380, 'Red: temperature here. Violet: tropopause. Dashed: standard atmosphere.'], merid: [drawMerid, 480, 330, 'Height of the tropopause in flight levels from pole to pole.'], season: [drawSeason, 480, 330, 'Height of the tropopause here through the year.'], storm: [drawStorm, 480, 380, 'Red: air around. Orange: rising air. Violet: tropopause.'], fly: [drawFly, 480, 420, 'Violet line: tropopause. Below: outside temperature on your level.'] };
 const callEl = $('#call');
 function updCall() {
@@ -119,7 +120,7 @@ cv.addEventListener('pointerup', e => { if (!dn || S.mode !== 'globe' || Math.hy
 /* ---------- Grösse und Bildschleife ---------- */
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); sizeVol(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); uiDirty = true; if (!resize.a || Math.abs(resize.a - camera.aspect) > 0.04) { resize.a = camera.aspect; go(S.view, true); } }
 // Bildmitte neben die Wertekarte rücken, damit sie nichts verdeckt
-let shK = 0, shV = 0; function shiftView(st) { const w = stage.clientWidth, h = stage.clientHeight, hd = $('#hud'), on = hudOn(), ph = phone(), to = on && !ph ? (hd.offsetWidth + 16) / 2 : 0, tv = ph && on ? -h * (S.view === 'sect' || S.view === 'side' ? 0.15 : 0.07) : 0, k = st ? 1 : 0.12; if (shiftView.on !== on) { shiftView.on = on; if (!tw && S.mode !== 'globe') go(S.view, true); } shK += (to - shK) * k; shV += (tv - shV) * k; if (Math.abs(to - shK) < 0.3) shK = to; if (Math.abs(tv - shV) < 0.3) shV = tv; if (shK > 0.3 || Math.abs(shV) > 0.3) camera.setViewOffset(w, h, shK, shV, w, h); else camera.clearViewOffset(); }
+let shK = 0, shV = 0; function shiftView(st) { const w = stage.clientWidth, h = stage.clientHeight, hd = $('#hud'), on = hudOn(), ph = phone(), to = !on ? 0 : !ph ? (hd.offsetWidth + 16) / 2 : S.mode === 'storm' && S.view !== 'side' || S.mode === 'storm' && !S.board || S.view === 'plane' || S.mode === 'globe' && S.view === 'place' ? 62 : 0, tv = ph && on ? -h * (S.view === 'sect' ? 0.15 : S.mode === 'storm' ? 0.02 : 0.07) : 0, k = st ? 1 : 0.12; if (go.h !== on) { go.h = on; if (!tw && S.mode !== 'globe') go(S.view, true); } shK += (to - shK) * k; shV += (tv - shV) * k; if (Math.abs(to - shK) < 0.3) shK = to; if (Math.abs(tv - shV) < 0.3) shV = tv; if (shK > 0.3 || Math.abs(shV) > 0.3) camera.setViewOffset(w, h, shK, shV, w, h); else camera.clearViewOffset(); }
 let last = performance.now(), lastUi = 0; const _c0 = V(0, 0, 0);
 function frame(now, dt) {
   const g = onGlobe();
@@ -131,7 +132,7 @@ function frame(now, dt) {
     if (cut) { drawRing(); RING.rotation.y = Math.round(S.lon) * DEG; const q = P3(Math.round(S.lon) + 90, 0, 0).normalize(); HU.uCut.value.set(q.x, q.y, q.z, 1); } else if (!gl) { const q = _c0.set(0, 0, 1).applyQuaternion(gG.quaternion.clone().invert()); HU.uCut.value.set(q.x, q.y, q.z, 1); const c = gcP(S.route, 0.5, 0).normalize(); HU.uFade.value.set(c.x, c.y, c.z, TP.lenKm(RN.r) / 6371 * 0.5 + 0.34); placeWall(dt, now); } else HU.uCut.value.w = 0; if (gl) { HU.uFade.value.w = 0; drawPin(); }
     gKey.position.copy(camera.position).normalize().add(V(-0.35, 0.75, 0.15)).normalize(); drawGlobe(S.clouds && (S.src === 'days' || !gl));
   } else { if (S.mode === 'storm') placeStorm(dt, now); else placeAir(dt, now); drawLocal(); }
-  if (now - lastUi > 160 || uiDirty) { lastUi = now; uiDirty = false; setOut('#hudTab', hudHtml()); setOut('#tOut', tOut()); if (document.activeElement !== tSl) tSl.value = getT(); if (S.mode === 'globe') { const { z, t } = hNow(); setLabel(lbPin, km1(z), `${kft(z)}, ${deg(t)}`); if (S.src === 'days') { const q = hiLo(); setLabel(lbLo, 'Low tropopause', km1(q.lo[0]) + ' over cold air'); setLabel(lbHi, 'High tropopause', km1(q.hi[0]) + ' over warm air'); } if (S.src === 'year' && S.play) { $('#moSl').value = S.m; setOut('#moOut', MN[Math.floor(S.m) % 12]); } } if (S.mode === 'storm') setLabel(lbTr, 'Tropopause', kft(ST.trop)); if (S.mode === 'flight') { const a = fNow(), d = (a.trop - a.h) * 1000 * TP.FTM; setLabel(lbAc, FLs(a.fl), deg(a.T)); setLabel(lbSh, 'Tropopause', Math.abs(d) < 400 ? 'on your level' : fmt(Math.round(Math.abs(d) / 100) * 100) + ' ft ' + (d > 0 ? 'above you' : 'below you')); } }
+  if (now - lastUi > 160 || uiDirty) { lastUi = now; uiDirty = false; setOut('#hudTab', hudHtml()); setOut('#tOut', tOut()); if (document.activeElement !== tSl) tSl.value = getT(); if (S.mode === 'globe') { const { z, t } = hNow(); setLabel(lbPin, CITY[S.pin] ? CITY[S.pin][0] : 'Here', `${km1(z)}, ${deg(t)}`); if (S.src === 'days') { const q = hiLo(); setLabel(lbLo, 'Low tropopause', km1(q.lo[0]) + ' over cold air'); setLabel(lbHi, 'High tropopause', km1(q.hi[0]) + ' over warm air'); } if (S.src === 'year' && S.play) { $('#moSl').value = S.m; setOut('#moOut', MN[Math.floor(S.m) % 12]); } } if (S.mode === 'storm') setLabel(lbTr, 'Tropopause', kft(ST.trop)); if (S.mode === 'flight') { const a = fNow(), d = (a.trop - a.h) * 1000 * TP.FTM; setLabel(lbAc, 'A321neo', `${FLs(a.fl)}, ${deg(a.T)}`); setLabel(lbSh, 'Tropopause', Math.abs(d) < 400 ? 'on your level' : fmt(Math.round(Math.abs(d) / 100) * 100) + ' ft ' + (d > 0 ? 'above you' : 'below you')); } }
   updCall(); updLabels(); if (callEl.classList.contains('on')) $('#hint').classList.add('gone'); if (now - lastPanel > (S.play ? 250 : 900)) { lastPanel = now; drawCards(); }
 }
 function tick(now) { requestAnimationFrame(tick); const dt = clamp((now - last) / 1000, 0, 0.1); last = now; if (!window.TROP_STOP && !document.hidden) frame(now, dt); }

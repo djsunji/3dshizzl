@@ -78,8 +78,8 @@ const TP = (() => {
   // Flughöhe am Weg: Steigflug und Sinkflug mit 3 Grad im Bild vereinfacht, dazwischen die Flugfläche
   const lenKm = r => WX.strecken.r[r].km, flAt = (r, u, fl) => { const x = u * lenKm(r), y = (1 - u) * lenKm(r); return Math.min(fl, 20 + x * 1.75, 20 + y * 1.65); };
   function flyAt(r, u, fl0) {
-    const fl = flAt(r, u, fl0), p = pFL(fl), T = cell('T', r, u, p), pv = cell('pv', r, u, p), th = T * Math.pow(1000 / p, 0.2857), ul = cell('ul', r, u, p), uq = cell('uq', r, u, p), tas = MACH * 661.4786 * Math.sqrt(T / 288.15) / KTS, Pt = lerpA(tropR(r).p, u), str = (pv >= 2 || th >= 380) && p < 600;
-    return { u, fl, p, h: cell('H', r, u, p), T: T - 273.15, dev: T - 273.15 - isaFL(fl), tail: ul * KTS, cross: uq * KTS, wind: Math.hypot(ul, uq) * KTS, gs: (Math.sqrt(Math.max(0, tas * tas - uq * uq)) + ul) * KTS, tas: tas * KTS, o3: Math.pow(10, cell('o3', r, u, p)), rh: cell('rh', r, u, p), cc: cell('cc', r, u, p), pv, str, trop: lerpA(tropR(r).z, u), tropFL: flP(Pt), km: u * lenKm(r) };
+    const fl = flAt(r, u, fl0), p = pFL(fl), T = cell('T', r, u, p), pv = cell('pv', r, u, p), ul = cell('ul', r, u, p), uq = cell('uq', r, u, p), tas = MACH * 661.4786 * Math.sqrt(T / 288.15) / KTS, Pt = lerpA(tropR(r).p, u), h = cell('H', r, u, p), zt = lerpA(tropR(r).z, u), str = h > zt;
+    return { u, fl, p, h, T: T - 273.15, dev: T - 273.15 - isaFL(fl), tail: ul * KTS, cross: uq * KTS, wind: Math.hypot(ul, uq) * KTS, gs: (Math.sqrt(Math.max(0, tas * tas - uq * uq)) + ul) * KTS, tas: tas * KTS, o3: Math.pow(10, cell('o3', r, u, p)), rh: cell('rh', r, u, p), cc: cell('cc', r, u, p), pv, str, trop: zt, tropFL: flP(Pt), km: u * lenKm(r) };
   }
   const RUN = {};
   // Der ganze Flug: Stützstellen, Dauer (min), Anteil in der Stratosphäre, Extremwerte im Reiseflug
@@ -96,14 +96,14 @@ const TP = (() => {
      Bodennahe Luft = Mittel der untersten 600 m, dT = zusätzliche Erwärmung. Unter der Wolke trockenadiabatisch, darin feuchtadiabatisch (das Wasser fällt aus).
      EL: letzte Höhe, wo das Paket wärmer (leichter) ist. Darüber bremst es; ein Viertel der Energie bleibt nach Vermischung übrig (Lehrwert) und trägt den Dom. */
   const es = T => 6.112 * Math.exp(17.67 * (T - 273.15) / (T - 29.65)), qs = (T, p) => 0.622 * es(T) / Math.max(1, p - es(T));
-  let ST = []; const SN = { hector: { n: 'Tiwi Islands, Australia', s: '30 Nov 2005, tropics', w: 'Hector', dT: 2 }, reno: { n: 'Oklahoma, USA', s: '31 May 2013, spring', w: 'El Reno', dT: 2 }, luzern: { n: 'Lucerne, Switzerland', s: '28 June 2021, summer', w: 'Hail', dT: 1 }, celtic: { n: 'Celtic Sea', s: '18 Feb 2022, winter', w: 'Polar air', dT: 1.5 } }, SC = {};
+  let ST = []; const SN = { hector: { n: 'Tiwi Islands, Australia', s: '30 Nov 2005, tropics', w: 'Hector', dT: 2 }, reno: { n: 'Oklahoma, USA', s: '31 May 2013, spring', w: 'El Reno', dT: 2 }, luzern: { n: 'Lucerne, Switzerland', s: '28 June 2021, summer', w: 'Hail', dT: 1 }, celtic: { n: 'Celtic Sea', s: '18 Feb 2022, winter', w: 'Polar air', dT: 2 } }, SC = {};
   const setStorms = L => { ST = L; };
   function storm(k, dT) {
     if (dT === undefined) dT = SN[k].dT; const key = k + Math.round(dT * 10); if (SC[key]) return SC[key]; const s = ST.find(x => x.k === k), n = s.p.length, P = []; for (let i = n - 1; i >= 0; i--) if (s.H[i] > s.z0 - 0.02 || (s.H[i - 1] > s.z0 && s.H[i] <= s.z0)) P.push({ p: s.p[i], h: s.H[i], T: s.T[i], q: s.q[i] / 1000, u: s.u[i], v: s.v[i] });
     const lnp = h => { let i = 0; while (i < P.length - 2 && P[i + 1].h < h) i++; const a = P[i], b = P[i + 1]; return Math.exp(mix(Math.log(a.p), Math.log(b.p), (h - a.h) / (b.h - a.h))); }, C = curve(P);
     let sth = 0, sq = 0, c = 0; for (let h = s.z0; h <= s.z0 + 0.6; h += 0.05) { sth += (C.at(h) + 273.15) * Math.pow(1000 / lnp(h), 0.2857); sq += onH(P, h, 'q'); c++; } const q0 = sq / c, p0 = lnp(s.z0); let T = sth / c * Math.pow(p0 / 1000, 0.2857) + dT;
     const Ts = T - 273.15, dh = 0.05, L = [], M = Math.floor((20.5 - s.z0) / dh); let e = 0, base = null, el = s.z0, eEl = 0, wm = 0;
-    for (let i = 0; i <= M; i++) { const h = s.z0 + i * dh, p = lnp(h); let q = q0; if (i) { const r = qs(T, p); if (q0 <= r) T -= G / CP * dh * 1000; else { if (base === null) base = h; const lv = 2.5e6 - 2361 * (T - 273.15); T -= G / CP * (1 + lv * r / RD / T) / (1 + lv * lv * r * 0.622 / CP / RD / T / T) * dh * 1000; q = qs(T, p); } }
+    for (let i = 0; i <= M; i++) { const h = s.z0 + i * dh, p = lnp(h); let q = q0; if (i) { for (let j = 4; j >= 0; j--) { const r = qs(T, p * (1 + j * dh / 40)); if (q0 <= r) T -= G / CP * dh * 200; else { if (base === null) base = h - j * dh / 5; const lv = 2.5e6 - 2361 * (T - 273.15); T -= G / CP * (1 + lv * r / RD / T) / (1 + lv * lv * r * 0.622 / CP / RD / T / T) * dh * 200; } } if (base !== null) q = qs(T, p); }   // fünf Teilschritte, damit die Wolkenbasis genau liegt
       const Te = C.at(h) + 273.15, qe = onH(P, h, 'q'), b = G * (T * (1 + 0.608 * q) / (Te * (1 + 0.608 * qe)) - 1); e += b * dh * 1000; L.push({ h, p, T: T - 273.15, Te: Te - 273.15, b, e }); }
     let mx = 0; for (const a of L) if (a.e > mx) { mx = a.e; el = a.h; } eEl = mx; let top = el; if (mx > 20) { for (const a of L) if (a.h > el && eEl - a.e > 0.25 * eEl) { top = a.h; break; } if (top === el) top = L[L.length - 1].h; }
     const w = wmo(P), all = wmo2(P), tr = w || { h: s.wmo, T: 0 }, i = L.findIndex(a => a.h >= el), vWind = h => [onH(P, h, 'u'), onH(P, h, 'v')], we = vWind(Math.max(el, 3)), wb = vWind(1.5 + s.z0);

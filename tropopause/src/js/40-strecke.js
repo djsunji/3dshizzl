@@ -40,7 +40,7 @@ const gPL = new T.Group(); gG.add(gPL); let gPlane = null;
 function wallPlane() { const P = plane('a321'); if (P.g.parent !== gPL) gPL.add(P.g); P.g.visible = true; P.g.position.set(0, 0, 0); P.g.rotation.set(0, 0, 0); P.g.scale.setScalar(5.2 / P.len); return P; }
 const _bx = new T.Matrix4();
 function placeWall(dt, now) {
-  drawWall(); frameWall(); const u = uF(), a = fNow(), p = gcP(S.route, u, a.h), q = gcP(S.route, Math.min(1, u + 0.004), TP.flyAt(RN.r, Math.min(1, u + 0.004), S.fl).h), r0 = gcP(S.route, Math.max(0, u - 0.004), a.h), up = p.clone().normalize(), x = (u > 0.99 ? p.clone().sub(r0) : q.sub(p)); x.normalize(); const z = V(0, 0, 0).crossVectors(x, up).normalize(), y = V(0, 0, 0).crossVectors(z, x);
+  drawWall(); frameWall(); const u = uF(), a = fNow(), p = gcP(S.route, u, a.h), q = gcP(S.route, Math.min(1, u + 0.004), TP.flyAt(RN.r, Math.min(1, u + 0.004), S.fl).h), r0 = gcP(S.route, Math.max(0, u - 0.004), a.h), up = p.clone().normalize(), x = (u > 0.99 ? p.clone().sub(r0) : q.sub(p)); { const v = x.dot(up), h = Math.sqrt(Math.max(1e-12, x.dot(x) - v * v)); x.addScaledVector(up, clamp(v, -0.3 * h, 0.3 * h) - v); } x.normalize(); const z = V(0, 0, 0).crossVectors(x, up).normalize(), y = V(0, 0, 0).crossVectors(z, x);
   const P = wallPlane(); gPL.position.copy(p).addScaledVector(z, side() * 1.6); gPL.quaternion.setFromRotationMatrix(_bx.makeBasis(x, y, z)); planeLife(P, S.play ? dt : 0, now);
 }
 const side = () => 1;                                                                                          // die Kamera steht auf der Seite +z der gedrehten Kugel

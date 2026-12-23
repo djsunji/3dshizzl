@@ -499,6 +499,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 @container stage (max-width:540px){#hud table{font-size:10px}}
 @container stage (max-width:700px){#camSeg{flex-wrap:nowrap}#camSeg button{padding-left:5px;padding-right:5px}}
 /* Farbleisten */
+#waBox{margin-top:16px}
 .bar{height:12px;border-radius:6px;margin-top:10px}.bar.h{background:linear-gradient(90deg,#482ea0 7%,#2e5cd6 21%,#2ca0e2 36%,#5cceb0 50%,#f0d65c 64%,#f88e3c 79%,#e2344a 93%)}.bar.T{background:linear-gradient(90deg,#5c2496 4%,#4646ce 21%,#348ae8 39%,#60c8e2 54%,#ece296 68%,#f89c4a 82%,#d63a3c 96%)}
 .bart{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ar-muted);margin-top:3px}
 .snd{width:100%;border-collapse:collapse;font-size:13.5px;margin:0 0 10px}.snd th{font-weight:600;font-size:12px;color:var(--ar-muted);text-align:right;padding:3px 0}.snd td{padding:4px 0;border-top:1px solid var(--ar-border);text-align:right;font-variant-numeric:tabular-nums}.snd th:first-child,.snd td:first-child{text-align:left}
@@ -3626,8 +3627,8 @@ const TP = (() => {
   // Flughöhe am Weg: Steigflug und Sinkflug mit 3 Grad im Bild vereinfacht, dazwischen die Flugfläche
   const lenKm = r => WX.strecken.r[r].km, flAt = (r, u, fl) => { const x = u * lenKm(r), y = (1 - u) * lenKm(r); return Math.min(fl, 20 + x * 1.75, 20 + y * 1.65); };
   function flyAt(r, u, fl0) {
-    const fl = flAt(r, u, fl0), p = pFL(fl), T = cell('T', r, u, p), pv = cell('pv', r, u, p), th = T * Math.pow(1000 / p, 0.2857), ul = cell('ul', r, u, p), uq = cell('uq', r, u, p), tas = MACH * 661.4786 * Math.sqrt(T / 288.15) / KTS, Pt = lerpA(tropR(r).p, u), str = (pv >= 2 || th >= 380) && p < 600;
-    return { u, fl, p, h: cell('H', r, u, p), T: T - 273.15, dev: T - 273.15 - isaFL(fl), tail: ul * KTS, cross: uq * KTS, wind: Math.hypot(ul, uq) * KTS, gs: (Math.sqrt(Math.max(0, tas * tas - uq * uq)) + ul) * KTS, tas: tas * KTS, o3: Math.pow(10, cell('o3', r, u, p)), rh: cell('rh', r, u, p), cc: cell('cc', r, u, p), pv, str, trop: lerpA(tropR(r).z, u), tropFL: flP(Pt), km: u * lenKm(r) };
+    const fl = flAt(r, u, fl0), p = pFL(fl), T = cell('T', r, u, p), pv = cell('pv', r, u, p), ul = cell('ul', r, u, p), uq = cell('uq', r, u, p), tas = MACH * 661.4786 * Math.sqrt(T / 288.15) / KTS, Pt = lerpA(tropR(r).p, u), h = cell('H', r, u, p), zt = lerpA(tropR(r).z, u), str = h > zt;
+    return { u, fl, p, h, T: T - 273.15, dev: T - 273.15 - isaFL(fl), tail: ul * KTS, cross: uq * KTS, wind: Math.hypot(ul, uq) * KTS, gs: (Math.sqrt(Math.max(0, tas * tas - uq * uq)) + ul) * KTS, tas: tas * KTS, o3: Math.pow(10, cell('o3', r, u, p)), rh: cell('rh', r, u, p), cc: cell('cc', r, u, p), pv, str, trop: zt, tropFL: flP(Pt), km: u * lenKm(r) };
   }
   const RUN = {};
   // Der ganze Flug: Stützstellen, Dauer (min), Anteil in der Stratosphäre, Extremwerte im Reiseflug
@@ -3644,14 +3645,14 @@ const TP = (() => {
      Bodennahe Luft = Mittel der untersten 600 m, dT = zusätzliche Erwärmung. Unter der Wolke trockenadiabatisch, darin feuchtadiabatisch (das Wasser fällt aus).
      EL: letzte Höhe, wo das Paket wärmer (leichter) ist. Darüber bremst es; ein Viertel der Energie bleibt nach Vermischung übrig (Lehrwert) und trägt den Dom. */
   const es = T => 6.112 * Math.exp(17.67 * (T - 273.15) / (T - 29.65)), qs = (T, p) => 0.622 * es(T) / Math.max(1, p - es(T));
-  let ST = []; const SN = { hector: { n: 'Tiwi Islands, Australia', s: '30 Nov 2005, tropics', w: 'Hector', dT: 2 }, reno: { n: 'Oklahoma, USA', s: '31 May 2013, spring', w: 'El Reno', dT: 2 }, luzern: { n: 'Lucerne, Switzerland', s: '28 June 2021, summer', w: 'Hail', dT: 1 }, celtic: { n: 'Celtic Sea', s: '18 Feb 2022, winter', w: 'Polar air', dT: 1.5 } }, SC = {};
+  let ST = []; const SN = { hector: { n: 'Tiwi Islands, Australia', s: '30 Nov 2005, tropics', w: 'Hector', dT: 2 }, reno: { n: 'Oklahoma, USA', s: '31 May 2013, spring', w: 'El Reno', dT: 2 }, luzern: { n: 'Lucerne, Switzerland', s: '28 June 2021, summer', w: 'Hail', dT: 1 }, celtic: { n: 'Celtic Sea', s: '18 Feb 2022, winter', w: 'Polar air', dT: 2 } }, SC = {};
   const setStorms = L => { ST = L; };
   function storm(k, dT) {
     if (dT === undefined) dT = SN[k].dT; const key = k + Math.round(dT * 10); if (SC[key]) return SC[key]; const s = ST.find(x => x.k === k), n = s.p.length, P = []; for (let i = n - 1; i >= 0; i--) if (s.H[i] > s.z0 - 0.02 || (s.H[i - 1] > s.z0 && s.H[i] <= s.z0)) P.push({ p: s.p[i], h: s.H[i], T: s.T[i], q: s.q[i] / 1000, u: s.u[i], v: s.v[i] });
     const lnp = h => { let i = 0; while (i < P.length - 2 && P[i + 1].h < h) i++; const a = P[i], b = P[i + 1]; return Math.exp(mix(Math.log(a.p), Math.log(b.p), (h - a.h) / (b.h - a.h))); }, C = curve(P);
     let sth = 0, sq = 0, c = 0; for (let h = s.z0; h <= s.z0 + 0.6; h += 0.05) { sth += (C.at(h) + 273.15) * Math.pow(1000 / lnp(h), 0.2857); sq += onH(P, h, 'q'); c++; } const q0 = sq / c, p0 = lnp(s.z0); let T = sth / c * Math.pow(p0 / 1000, 0.2857) + dT;
     const Ts = T - 273.15, dh = 0.05, L = [], M = Math.floor((20.5 - s.z0) / dh); let e = 0, base = null, el = s.z0, eEl = 0, wm = 0;
-    for (let i = 0; i <= M; i++) { const h = s.z0 + i * dh, p = lnp(h); let q = q0; if (i) { const r = qs(T, p); if (q0 <= r) T -= G / CP * dh * 1000; else { if (base === null) base = h; const lv = 2.5e6 - 2361 * (T - 273.15); T -= G / CP * (1 + lv * r / RD / T) / (1 + lv * lv * r * 0.622 / CP / RD / T / T) * dh * 1000; q = qs(T, p); } }
+    for (let i = 0; i <= M; i++) { const h = s.z0 + i * dh, p = lnp(h); let q = q0; if (i) { for (let j = 4; j >= 0; j--) { const r = qs(T, p * (1 + j * dh / 40)); if (q0 <= r) T -= G / CP * dh * 200; else { if (base === null) base = h - j * dh / 5; const lv = 2.5e6 - 2361 * (T - 273.15); T -= G / CP * (1 + lv * r / RD / T) / (1 + lv * lv * r * 0.622 / CP / RD / T / T) * dh * 200; } } if (base !== null) q = qs(T, p); }   // fünf Teilschritte, damit die Wolkenbasis genau liegt
       const Te = C.at(h) + 273.15, qe = onH(P, h, 'q'), b = G * (T * (1 + 0.608 * q) / (Te * (1 + 0.608 * qe)) - 1); e += b * dh * 1000; L.push({ h, p, T: T - 273.15, Te: Te - 273.15, b, e }); }
     let mx = 0; for (const a of L) if (a.e > mx) { mx = a.e; el = a.h; } eEl = mx; let top = el; if (mx > 20) { for (const a of L) if (a.h > el && eEl - a.e > 0.25 * eEl) { top = a.h; break; } if (top === el) top = L[L.length - 1].h; }
     const w = wmo(P), all = wmo2(P), tr = w || { h: s.wmo, T: 0 }, i = L.findIndex(a => a.h >= el), vWind = h => [onH(P, h, 'u'), onH(P, h, 'v')], we = vWind(Math.max(el, 3)), wb = vWind(1.5 + s.z0);
@@ -3662,7 +3663,48 @@ const TP = (() => {
 if (typeof module !== 'undefined') module.exports = TP;
 
 /* ---- 06-fragen.js ---- */
-const FRAGEN = { makeQ: () => ({ type:'x', q:'q', a:['1','2','3','4'], c:0, why:'w', show:{mode:'globe',view:'all'} }) };
+// Übungsfragen aus dem Rechenkern, auch mit node prüfbar. makeQ(rnd, typ) → { type, q, tab?, a: [4], c, why, show }; show stellt nach der Antwort den passenden Fall ein.
+const FRAGEN = (() => {
+  const J = typeof TP !== 'undefined' ? TP : require('./05-rechnen.js'), pick = (r, l) => l[Math.floor(r() * l.length)], FL = f => 'FL ' + String(f).padStart(3, '0'), C = t => (t < 0 ? '−' : t > 0 ? '+' : '') + Math.abs(t) + ' °C', ft = v => v.toLocaleString('en-US') + ' ft';
+  function pack(r, type, q, right, wrong, why, show, tab) { const a = [right]; for (const w of wrong) if (a.length < 4 && !a.includes(w)) a.push(w); const o = a.map((t, i) => [r(), t, i]).sort((x, y) => x[0] - y[0]); return { type, q, tab, a: o.map(x => x[1]), c: o.findIndex(x => x[2] === 0), why, show }; }
+  // Ort auf dem Längenkreis von Zürich, wo die Tropopause im Januar etwa auf dieser Höhe liegt
+  function latFor(km) { let b = [99, 47.5]; for (let la = 10; la <= 86; la++) { const d = Math.abs(J.yearAt('zt', 0.5, 8.6, la) - km); if (d < b[0]) b = [d, la]; } return b[1]; }
+  const G = (o) => Object.assign({ mode: 'globe', view: 'place', card: 'prof' }, o);
+  const Q = {
+    find(r) {                                                                                                        // Temperaturen aus dem Steigflug, die Tropopause ist die Stelle, wo die Abnahme aufhört
+      const f = pick(r, [270, 290, 310, 330, 350, 370, 390]), l = pick(r, [3.5, 4, 4]), t0 = Math.round(pick(r, [-62, -58, -56, -54, -50]) - (f - 330) * 0.08), rows = []; for (let k = -4; k <= 3; k++) rows.push([f + k * 20, Math.round(k < 0 ? t0 - k * l : t0 + pick(r, [0, 0, 1]))]);
+      return pack(r, 'find', 'You climb and note the outside temperature every 2,000 ft. Where is the tropopause?', FL(f), [FL(f - 40), FL(f + 40), FL(f - 60), FL(f + 60)], `Up to ${FL(f)} it gets colder by about ${l} °C every 2,000 ft. Above that the temperature stays about the same.`, G({ lon: 8.6, lat: latFor(f / J.FTM / 10) }), '<table class="snd"><tr><th>Level</th><th>Temperature</th></tr>' + rows.reverse().map(([a, b]) => `<tr><td>${FL(a)}</td><td>${C(b)}</td></tr>`).join('') + '</table>');
+    },
+    height(r) {
+      const n = pick(r, [0, 1, 2, 3, 4]); if (n === 0) { const a = pick(r, [['Singapore', 'sin', '55,000 ft'], ['the North Pole', 'pole', '27,000 ft']]), low = a[1] === 'pole'; return pack(r, 'height', `About how high is the tropopause over ${a[0]} on average?`, a[2], ['27,000 ft', '40,000 ft', '55,000 ft', '75,000 ft', '15,000 ft'].filter(x => x !== a[2]), low ? 'Over the poles it lies at about 8 to 9 km, which is 26,000 to 30,000 ft.' : 'Near the equator it lies at about 16 to 17 km, which is 52,000 to 56,000 ft.', G({ pin: a[1] })); }
+      if (n === 1) return pack(r, 'height', 'In which case is the tropopause highest over central Europe?', 'A warm high in summer', ['A cold low in winter', 'A trough behind a cold front', 'A polar air mass in January'], 'Warm air makes the troposphere taller. Summer and a warm high both push the tropopause up.', { mode: 'globe', view: 'place', src: 'days', t: 15, pin: 'zrh', card: 'merid' });
+      if (n === 2) return pack(r, 'height', 'How does the height of the tropopause change from the warm side to the cold side of a jet stream?', 'It drops by several thousand feet', ['It rises by several thousand feet', 'It stays the same', 'It first falls to the ground'], 'At the jet the tropopause breaks: high over the warm air, low over the cold air.', { mode: 'globe', view: 'place', cut: true, wall: 'U', lon: 140, lat: 38, card: 'merid' });
+      if (n === 3) return pack(r, 'height', 'Where is the difference between summer and winter height of the tropopause smallest?', 'Near the equator', ['Over Siberia', 'Over Canada', 'Over central Europe'], 'The temperature in the tropics hardly changes through the year.', { mode: 'globe', view: 'all', pin: 'sin', card: 'season', play: true });
+      const k = pick(r, [8, 9, 10, 12, 16]), v = x => ft(Math.round(x * 3.28084) * 1000); return pack(r, 'height', `The tropopause lies at ${k} km. How many feet is that, about?`, v(k), [v(k + 3), v(k - 2), v(k + 6), v(k - 4)], '1 km is about 3,280 ft.', G(k === 16 ? { pin: 'sin' } : { lon: 8.6, lat: latFor(k) }));
+    },
+    temp(r) {
+      const n = pick(r, [0, 0, 1, 2, 3]); if (n === 0) { const f = pick(r, [310, 330, 350, 370, 390]), isa = Math.round(J.isaFL(f) - 0.01), d = pick(r, [-12, -8, -5, 5, 8, 10, 12]); return pack(r, 'temp', `At ${FL(f)} the outside temperature is ${C(isa + d)}. What is the ISA deviation, about?`, 'ISA ' + C(d), ['ISA ' + C(-d), 'ISA ' + C(d + (d > 0 ? 6 : -6)), 'ISA ' + C(isa), 'ISA ' + C(d + (d > 0 ? -14 : 14))], `ISA at ${FL(f)} is ${C(isa)}. ${f > 361 ? 'Above 36,090 ft ISA stays at −56.5 °C.' : '15 °C minus 1.98 °C for every 1,000 ft.'}`, { mode: 'flight', view: 'sect', route: 'kef', fl: f, at: 40, play: false }); }
+      if (n === 1) return pack(r, 'temp', 'What is the typical temperature of the tropopause over the equator?', 'About −80 °C', ['About −56 °C', 'About −45 °C', 'About −30 °C'], 'It lies at 16 to 17 km there, and the air cools all the way up.', G({ pin: 'sin', col: 'T' }));
+      if (n === 2) return pack(r, 'temp', 'Which statement about FL 550 is right?', 'It is warmer over the pole than over the equator', ['It is warmer over the equator than over the pole', 'It is −56.5 °C everywhere', 'It is above 0 °C over the equator'], 'Over the pole FL 550 is far up in the stratosphere. Over the equator it is right at the very cold tropopause.', { mode: 'globe', view: 'place', cut: true, wall: 'T', card: 'merid' });
+      return pack(r, 'temp', 'What does the temperature do above the tropopause, in the lower stratosphere?', 'It stays about the same or rises slowly', ['It falls by 2 °C per 1,000 ft', 'It falls by 3 °C per 1,000 ft', 'It jumps to 0 °C'], 'Ozone absorbs sunlight and warms the stratosphere from above, so the cooling stops.', G({ pin: 'zrh' }));
+    },
+    storm(r) {
+      const n = pick(r, [0, 0, 1, 2, 3]); if (n === 0) { const f = pick(r, [340, 360, 380, 400, 420]), w = pick(r, [30, 40, 50, 60, 80]), c = f + w; return pack(r, 'storm', `A severe thunderstorm has its top at ${FL(f)}. The wind there is ${w} kt. Which level clears the top according to the FAA advice?`, FL(c), [FL(f + 10), FL(f + w * 2), FL(f + 20), FL(c + 50)], `1,000 ft for every 10 kt of wind at the top: ${w} kt gives ${ft(w * 100)}. ${c > 410 ? 'Most airliners cannot fly that high, so go around the storm.' : 'Better still, go around the storm.'}`, { mode: 'storm', view: 'crew', place: 'luzern', at: 90 }); }
+      if (n === 1) { const k = pick(r, ['hector', 'celtic', 'reno']), s = J.storm(k), v = x => ft(Math.round(x * J.FTM / 1) * 1000), a = v(s.trop), W = { hector: 'the tropics', celtic: 'polar air in winter', reno: 'Oklahoma in May' }[k]; return pack(r, 'storm', `A CB grows in ${W}. The tropopause lies at ${a}. Where do you expect the anvil?`, 'Just below ' + a, ['Always at 36,000 ft', 'About ' + ft(Math.round(s.trop * J.FTM * 0.5) * 1000), 'About ' + ft(Math.round(s.trop * J.FTM * 1.6) * 1000)], 'The rising air loses its lift near the tropopause of the day and spreads out there.', { mode: 'storm', view: 'side', place: k, at: 90, play: false }); }
+      if (n === 2) return pack(r, 'storm', 'What is an overshooting top?', 'A dome of cloud that shoots through the tropopause above the anvil', ['The front edge of the anvil', 'A cloud below the base of the storm', 'Snow blown from the anvil by the jet'], 'The updraught has so much momentum that it breaks into the stratosphere before it sinks back.', { mode: 'storm', view: 'top', place: 'hector', at: 60 });
+      return pack(r, 'storm', 'Why is the stratosphere a lid for thunderstorms?', 'Its air does not cool with height, so rising air soon becomes the colder one', ['Its air is unstable', 'Its air is much heavier because of ozone', 'It has no pressure'], 'Convection needs surroundings that cool faster than the rising air. In the stratosphere the opposite is true.', { mode: 'storm', view: 'side', place: 'luzern', board: true, at: 80 });
+    },
+    fly(r) {
+      const n = pick(r, [0, 1, 2, 3, 4]), K = { mode: 'flight', view: 'sect', route: 'kef', fl: 350, at: 24 }; if (n === 0) return pack(r, 'fly', 'In level cruise the temperature rises by 10 °C and the cirrus ends. What happened?', 'You entered the stratosphere', ['You entered a thunderstorm', 'You left the stratosphere into tropical air', 'The altimeter setting changed'], 'Warmer and much drier air on the same level is the sign of the stratosphere over cold air.', K);
+      if (n === 1) return pack(r, 'fly', 'Cabin crew report coughing and burning eyes on a polar route in March at FL 390. What helps?', 'Descend below the tropopause', ['Climb to FL 410', 'Reduce the cabin temperature', 'Nothing, it is normal'], 'These are signs of ozone. Below the tropopause the air holds only about a tenth of it.', Object.assign({}, K, { fld: 'o3', fl: 390 }));
+      if (n === 2) return pack(r, 'fly', 'Where along your route do you expect clear air turbulence?', 'Where the tropopause slopes steeply', ['Where the tropopause is flat', 'Deep in the stratosphere', 'Only inside clouds'], 'A steep tropopause means strong contrasts of wind and temperature over a short distance.', { mode: 'flight', view: 'sect', route: 'dub', fl: 350, fld: 'w', at: 26 });
+      if (n === 3) return pack(r, 'fly', 'The air at your cruise level gets 10 °C warmer. What happens to the aircraft?', 'The maximum altitude and the thrust decrease', ['The maximum altitude increases', 'The engines give more thrust', 'Nothing changes'], 'Warm air is thinner. Wing and engines get less out of it.', K);
+      const a = pick(r, [['kef', 'February', 65], ['hot', 'July', 33]]), R = J.run(a[0], 350), p = Math.round(R.strat * 100); return pack(r, 'fly', `Zurich to Reykjavik at FL 350 in ${a[1]} 2022. The tropopause lies between ${FL(Math.round(J.ftK(R.lo) / 1000) * 10)} and ${FL(Math.round(J.ftK(R.hi) / 1000) * 10)}. Does the flight touch the stratosphere?`, 'Yes, on the part where the tropopause is below FL 350', ['No, never', 'Yes, on the whole way', 'Only during the climb'], `You are in the stratosphere wherever the tropopause is below you. Here that is about ${p} % of the flight.`, { mode: 'flight', view: 'sect', route: a[0], fl: 350, at: 30 });
+    },
+  };
+  const makeQ = (r, type) => Q[type || pick(r, Object.keys(Q))](r); return { makeQ, TYPES: Object.keys(Q) };
+})();
+if (typeof module !== 'undefined') module.exports = FRAGEN;
 
 /* ---- 10-basis.js ---- */
 // Grundlagen: Hilfen, Massstab, Zustand, Daten laden. Die Rechnungen stehen in 05-rechnen.js.
@@ -3686,10 +3728,10 @@ const RT = { kef: ['Zurich to Reykjavik', '18 Feb 2022, winter'], hot: ['Zurich 
 /* ---------- Zustand ---------- */
 const DEF = {
   src: 'year', m: 0.5, t: 8, card: 'prof', col: 'h', shell: true, cut: false, wall: 'T', jet: false, clouds: true, pin: 'zrh', lon: 8.6, lat: 47.5,   // Reiter Globe; t: 0 … 14 in halben Tagen ab 14. Februar 2022, 15 = 19. Juli
-  place: 'luzern', dT: null, sheet: true, board: true,                                                                          // Reiter Storm
+  place: 'luzern', dT: null, sheet: true, board: false,                                                                          // Reiter Storm
   route: 'kef', fl: 350, fld: 'T', lay: true,                                                                                    // Reiter Flight
 };
-const S = Object.assign({ mode: 'globe', view: 'all', play: true, labels: true, quiz: null, tt: { storm: 0, flight: 0 } }, DEF);
+const S = Object.assign({ mode: 'globe', view: 'all', play: false, labels: true, quiz: null, tt: { storm: 14, flight: 6 } }, DEF);
 const DUR = { storm: 34, flight: 60 }, onGlobe = () => S.mode === 'globe' || S.mode === 'flight' && S.view !== 'plane';
 let ST = null, RN = null;
 function calc() { ST = TP.storm(S.place, S.dT === null ? undefined : S.dT); RN = TP.run(S.route, S.fl); }
@@ -3957,7 +3999,7 @@ float h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.3
 float fb(vec2 p, float w){ float s = 0.0, a = 0.5, q = 1.0; for (int i = 0; i < 6; i++) { s += a * mix(n2(p), 0.5, smoothstep(0.25, 0.9, w * q)); p = p * 2.03 + 17.1; q *= 2.03; a *= 0.52; } return s; }
 void main(){ vec2 p = vec2(vP.x + uOff, vP.z); float d = length(cameraPosition - vW), px = max(length(fwidth(p)), 1e-3); vec2 e = vec2(vP.x * cos(uRot) + vP.z * sin(uRot), vP.x * sin(uRot) - vP.z * cos(uRot)) / 6371000.0; float r = length(e), c = 2.0 * atan(r * 0.5), sc = sin(c), cc = cos(c), la = asin(clamp(cc * sin(uC.x) + (r > 1e-6 ? e.y * sc * cos(uC.x) / r : 0.0), -1.0, 1.0)), lo = uC.y + atan(e.x * sc, r * cos(uC.x) * cc - e.y * sin(uC.x) * sc);
   vec3 k = uOn > 0.5 ? pow(textureLod(tE, vec2(fract(lo / 6.2831853 + 0.5), la / 3.14159265 + 0.5), 0.0).rgb, vec3(0.80)) : uGr; float see = max(uSee, smoothstep(0.03, 0.15, k.b - max(k.r, k.g * 0.92)));
-  float a = fb(p / 9000.0, px / 9000.0), b = fb(p / 1500.0 + 40.0, px / 1500.0), f = n2(floor(p / vec2(620.0, 430.0)) * 0.73); f = mix(f, 0.5, smoothstep(60.0, 420.0, px)); vec3 land = mix(k * 1.05, uGr, uMix) * (0.62 + 0.55 * a + 0.30 * b) * (0.82 + 0.36 * f); land = mix(land, vec3(0.10, 0.18, 0.10), smoothstep(0.56, 0.66, a + 0.25 * b - 0.10) * 0.7 * (1.0 - uSee));
+  float a = fb(p / 9000.0, px / 9000.0), b = fb(p / 1500.0 + 40.0, px / 1500.0), f = n2(floor(p / vec2(620.0, 430.0)) * 0.73); f = mix(f, 0.5, smoothstep(60.0, 420.0, px)); vec3 land = mix(k * 1.05, uGr, uMix) * (0.62 + 0.55 * a + 0.30 * b) * (0.91 + 0.18 * f); land = mix(land, vec3(0.10, 0.18, 0.10), smoothstep(0.56, 0.66, a + 0.25 * b - 0.10) * 0.7 * (1.0 - uSee));
   vec3 W = normalize(cameraPosition - vW), H = normalize(normalize(uSun) + W); float gl = pow(max(H.y, 0.0), 90.0), wv = fb(p / 700.0, px / 700.0); vec3 meer = mix(vec3(0.035, 0.115, 0.21), vec3(0.07, 0.21, 0.32), 0.4 * a + 0.6 * wv) + vec3(1.0, 0.93, 0.82) * gl * 0.42; vec3 col = mix(land, meer, see);
   vec2 s = (vP.xz - uShd.xy) / uShd.z; col *= 1.0 - uShd.w * smoothstep(1.25, 0.35, length(s)); float hz = 1.0 - exp(-pow(d / 135000.0, 1.25)); gl_FragColor = vec4(mix(col, uHz, hz), 1.0); }` })); m.frustumCulled = false; scene.add(m); return m; })();
 
@@ -4001,7 +4043,7 @@ float gStep = 100.0;
 // Tropopause als Fläche: Höhe uSh.x + uSh.y · x (m), Deckkraft uSh.z, Radius uSh.w
 vec4 flaeche(vec3 ro, vec3 rd, float tD, out float ts){ ts = -1.0; if (uSh.z < 0.001) return vec4(0.0); float q = rd.y - uSh.y * rd.x; if (abs(q) < 1e-6) return vec4(0.0); ts = (uSh.x + uSh.y * ro.x - ro.y - uAlt) / q; if (ts <= 0.0 || ts > tD) { ts = -1.0; return vec4(0.0); }
   vec3 p = ro + rd * ts; float r = length(p.xz - uShC) / uSh.w; if (r > 1.0) { ts = -1.0; return vec4(0.0); } vec2 g = (p.xz + vec2(uFlow, 0.0)) / 10000.0, w = vec2(ts * uPix / 10000.0) / max(abs(q), 0.02) + 1e-5, l = smoothstep(w * 2.2, w * 0.8, abs(fract(g - 0.5) - 0.5)); float fr = pow(1.0 - abs(q), 5.0), li = max(l.x, l.y) * (1.0 - smoothstep(0.05, 0.25, max(w.x, w.y)));
-  float a = uSh.z * (0.17 + 0.40 * fr + 0.30 * li) * smoothstep(1.0, 0.55, r) * smoothstep(0.0, 900.0, ts); vec3 c = mix(vec3(0.50, 0.30, 0.92), vec3(0.86, 0.80, 1.0), max(li * 0.8, fr * 0.35)); return vec4(c * a, a); }`;
+  float a = uSh.z * (0.10 + 0.42 * fr + 0.20 * li) * smoothstep(1.0, 0.55, r) * smoothstep(0.0, 900.0, ts); vec3 c = mix(vec3(0.50, 0.30, 0.92), vec3(0.86, 0.80, 1.0), max(li * 0.8, fr * 0.35)); return vec4(c * a, a); }`;
 // Licht: tau = optische Dicke zur Sonne, mu = Winkel zur Sonne, h = Höhe in der Wolke 0 … 1, ao = Abschattung in den Falten
 const LICHT = `
 vec3 sonne(){ return mix(vec3(1.0, 0.975, 0.93), vec3(1.0, 0.66, 0.40), uLow); }
@@ -4036,7 +4078,7 @@ vec2 den(vec3 p, float t, int q){ gFt = t * uPix * 1.3; float y = p.y + uAlt, A 
   if (s > -A * 2.2) { vec4 a = nl(w / (A * 7.5), A * 7.5); float b = (ball(wp.g) - 0.75) * A * 2.6 + (ball(a.g) - 0.75) * A * mix(1.4, 0.8, fern) + (a.r - 0.5) * A * 0.8; if (q > 0) { vec4 c = nl(w.zxy / (A * 3.1) + 0.37, A * 3.1); b += (ball(c.a) - 0.75) * A * 0.5 * (1.0 - 0.6 * fern); if (q > 1 && t < 90000.0) b += ((max(c.b, 0.3) - 0.5) * A * 0.24 + (nl(w.yzx / (A * 0.8), A * 0.8).a - 0.5) * A * 0.14) * (1.0 - fern); }
     b *= 1.0 - 0.35 * hoch; float d = min(s + b, y - uP1.x + (a.r - 0.5) * 220.0); if (d > 0.0) { x = uExt * mix(1.0, 0.5, hoch) * smoothstep(0.0, mix(90.0, 300.0, hoch), d); st = max(60.0, t * uPix * 1.6); } else st = max(-d * 0.5, 36.0 + t * uPix * 1.6); } else st = (-s - A * 1.2) * 0.7;
   if (uP2.x > 200.0 && y > uP1.y * 0.55) { vec4 e = nl(vec3(p.x / 34000.0, 0.31, p.z / 26000.0), 12000.0); float sa = amboss(p, y, e.r); if (sa > -900.0) { vec4 f = nl(vec3((p.x - uFlow * 2.0) / 15000.0, y / 4200.0, p.z / 5600.0), 5400.0); sa += ((f.r - 0.5) * 620.0 + (f.a - 0.5) * 260.0) * smoothstep(uP1.y * 1.01, uP1.y * 0.90, y); if (q > 1) sa += (nl(vec3(p.x / 5400.0, y / 1900.0, p.z / 1900.0) + 0.3, 2200.0).r - 0.5) * 260.0;
-      if (sa > 0.0) { x = max(x, uExt * 0.26 * smoothstep(0.0, 420.0, sa)); st = min(st, max(90.0, t * uPix * 1.6)); } else st = min(st, max(-sa * 0.45, 44.0 + t * uPix * 1.5)); } else st = min(st, -sa * 0.55); } else if (uP2.x > 200.0) st = min(st, max((uP1.y * 0.55 - y) * 0.9, 80.0));
+      if (sa > 0.0) { x = max(x, uExt * 0.42 * smoothstep(0.0, 420.0, sa)); st = min(st, max(90.0, t * uPix * 1.6)); } else st = min(st, max(-sa * 0.45, 44.0 + t * uPix * 1.5)); } else st = min(st, -sa * 0.55); } else if (uP2.x > 200.0) st = min(st, max((uP1.y * 0.55 - y) * 0.9, 80.0));
   if (y < uP1.x + 500.0 && uP2.w > 0.01) { float r = length((p.xz - vec2(uP1.w * 0.1 - (uP1.x - y) * 0.25, 0.0)) / uP1.w), l = nz(vec3((p.x + y * 0.25) / 5200.0, 0.4, p.z / 4300.0)).r, z = 0.0009 * uP2.w * smoothstep(1.05, 0.45, r) * (0.25 + 1.6 * smoothstep(0.34, 0.68, l)); if (z > 1e-6) { x = max(x, z); st = min(st, max(160.0, t * uPix * 2.0)); } else st = min(st, max((r - 1.05) * uP1.w * 0.6, 200.0)); }
   return vec2(x, x > 0.0 ? st : max(st, 12.0 + t * uPix)); }`;
 /* ---------- Wolkenschichten am Flugzeug: uP1 = tiefe Schicht (unten, oben, Bedeckung, –), uP2 = hohe Schicht (unten, oben, Bedeckung, Neigung der Obergrenze in m je m) ---------- */
@@ -4045,7 +4087,7 @@ vec2 den(vec3 p, float t, int q){ gFt = t * uPix * 1.3; float y = p.y + uAlt, x 
   if (a <= 0.0 && uP1.z > 0.02) { float h = (y - uP1.x) / (o1 - uP1.x); vec4 g = nl(r / vec3(61000.0, 30000.0, 47000.0), 40000.0), f = nl(dreh(r) / 9200.0, 9200.0); float n = g.r * 0.62 + (ball(f.g) * 0.6 + f.r * 0.4) * 0.38; if (q > 0) n += (nl(dreh(r) / 2600.0, 2600.0).a - 0.5) * 0.10; float d = n - mix(0.74, 0.34, uP1.z) - 0.34 * h * h - 0.10 * smoothstep(0.12, 0.0, h); x = 0.0055 * smoothstep(0.0, 0.10, d); st = x > 0.0 ? max(130.0, t * 0.010) : max(170.0, max(-d * 2600.0, t * 0.012)); }
   if (b <= 0.0) { float H = o2 - uP2.x, h = (y - uP2.x) / H; vec4 g = nl(vec3(r.x / 90000.0, y / 26000.0, r.z / 42000.0) + 0.2, 40000.0), f = nl(vec3(r.x / 26000.0, y / 6000.0, r.z / 7000.0), 7000.0); float n = g.r * 0.6 + f.r * 0.4; if (q > 0) n += (nl(vec3(r.x / 8000.0, y / 2300.0, r.z / 1900.0), 2300.0).r - 0.5) * 0.16; float d = n - mix(0.66, 0.30, uP2.z) - 0.22 * (1.0 - h) * (1.0 - h), z = 0.00042 * smoothstep(0.0, 0.22, d) * smoothstep(0.0, 0.05, 1.0 - h); if (z > 0.0) { x = max(x, z); st = max(min(st, 420.0), t * 0.014); } else st = min(st, max(260.0, t * 0.014)); }
   return vec2(x, st); }`;
-const KIND = { cb: { d: D_CB, steps: [92, 62], lit: TAPS + ` float hh = clamp((p.y + uAlt - uY) / uH, 0.0, 1.0), y = p.y + uAlt; tau += (1.0 - hh) * 1.6 * smoothstep(0.25, 0.0, hh); float up = 420.0 + t * uPix * 5.0, ao = exp(-0.16 * up * (den(p + vec3(0.25 * up, up, 0.0), t, 1).x + 0.6 * den(p + vec3(0.7 * up, 2.3 * up, 0.0), t, 0).x)); c = licht(tau * 0.95, mu, hh, mix(0.46, 1.0, ao)) * 0.98; if (d.x < 0.0016 && y < uP1.x + 200.0) c = vec3(0.45, 0.50, 0.57);` },
+const KIND = { cb: { d: D_CB, steps: [92, 62], lit: TAPS + ` float hh = clamp((p.y + uAlt - uY) / uH, 0.0, 1.0), y = p.y + uAlt; tau += (1.0 - hh) * 1.6 * smoothstep(0.25, 0.0, hh); float up = 420.0 + t * uPix * 5.0, ao = exp(-0.16 * up * (den(p + vec3(0.25 * up, up, 0.0), t, 1).x + 0.6 * den(p + vec3(0.7 * up, 2.3 * up, 0.0), t, 0).x)); c = licht(tau * 0.62, mu, hh, mix(0.60, 1.0, ao)); if (d.x < 0.0016 && y < uP1.x + 200.0) c = vec3(0.45, 0.50, 0.57);` },
   lay: { d: D_LAY, steps: [84, 56], lit: 'float s1 = 260.0, tau = 0.0; for (int k = 0; k < 3; k++) { tau += den(p + L * s1 * 0.8, t, 0).x * s1; s1 *= 2.1; } float hh = clamp((p.y + uAlt) / 9000.0, 0.0, 1.0); c = licht(tau * 0.8, mu, 0.45 + 0.5 * hh, exp(-tau * 0.25) * 0.4 + 0.6) * 1.02;' } };
 const FULL = { transparent: true, depthTest: false, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.OneFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor }, volScene = new T.Scene(), v4 = (a, b, c, d) => new T.Vector4(a || 0, b || 0, c || 0, d || 0);
 function volume(kind, layer) { const K = KIND[kind], U = Object.assign({}, VC, { uM: { value: v4() }, uB: { value: v4(0, 0, 0, layer ? 1 : 0) }, uFlow: { value: 0 }, uY: { value: 0 }, uH: { value: 1 }, uExt: { value: 0.022 }, uLs: { value: 150 }, uP1: { value: v4() }, uP2: { value: v4() }, uP3: { value: v4() }, uP4: { value: v4() }, uSteps: { value: K.steps[COARSE ? 1 : 0] } });
@@ -4102,33 +4144,33 @@ function planeLife(p, dt, now) { fanA += dt * 9; if (p.A && p.A.fans) for (const
 
 /* ---- 35-gewitter.js ---- */
 // Reiter Storm: ein Gewitter wächst bis zur Tropopause. Höhen, Temperaturen und Wind kommen aus dem echten Profil des Tages, der Verlauf über die Zeit ist ein Lehrwert.
-const PLACES = { hector: { gr: '#4b6b34', see: 0, mix: 0.45, R: 4300, W: 25000, A: 640, z: [-12.4, 131] }, reno: { gr: '#6f7a43', see: 0, mix: 0.5, R: 5600, W: 30000, A: 700, z: [35.5, -98.2] }, luzern: { gr: '#55763b', see: 0, mix: 0.5, R: 4400, W: 24000, A: 600, z: [47, 8] }, celtic: { gr: '#2d4a5c', see: 1, mix: 0, R: 2500, W: 9500, A: 380, z: [51, -7] } };
+const PLACES = { hector: { gr: '#4b6b34', see: 0, mix: 0.45, R: 4300, W: 17000, A: 800, z: [-12.4, 131] }, reno: { gr: '#6f7a43', see: 0, mix: 0.5, R: 5600, W: 22000, A: 900, z: [35.5, -98.2] }, luzern: { gr: '#55763b', see: 0, mix: 0.5, R: 4400, W: 16000, A: 780, z: [47, 8] }, celtic: { gr: '#2d4a5c', see: 1, mix: 0, R: 2500, W: 7000, A: 460, z: [51, -7] } };
 // Zustand der Wolke zur Zeit g (0 … 1): Höhe des Turms, des Doms, Breite des Ambosses, Regen
 function cloudAt(g) { const s = ST, b = s.base, o = PLACES[S.place], u = smooth(g, 0, 0.46); if (!s.deep) { const t = b + Math.max(0.25, s.el - b) * smooth(g, 0, 0.5); return { top: t, dome: t, W: 0, rain: 0, st: g < 0.5 ? 'grow' : 'flat' }; }
   const top = lerp(b + 0.7, s.el, u), k = smooth(g, 0.42, 0.58), pul = 1 - 0.28 * (0.5 + 0.5 * Math.sin(g * 60)) * smooth(g, 0.6, 0.66); return { top, dome: top + (s.top - s.el) * k * pul, W: o.W * Math.pow(smooth(g, 0.38, 1.05), 0.8), rain: smooth(g, 0.42, 0.6), st: g < 0.40 ? 'grow' : g < 0.60 ? 'hit' : 'anvil' }; }
 let CL = null;
 function setCloud(g) {
   const o = PLACES[S.place], c = CL = cloudAt(g), U = CB.U, small = !ST.deep, R = small ? o.R * 0.55 : o.R * lerp(0.62, 1, smooth(g, 0, 0.5)), wi = smooth(ST.wEl, 12, 75);
-  U.uP1.value.set(ST.base * 1000, c.top * 1000, c.dome * 1000, R); U.uP2.value.set(c.W, 0.10 + 0.55 * smooth(ST.shear, 10, 60), o.A * (small ? 0.6 : 1), c.rain); U.uP3.value.set(g, wi, 0, 0); U.uY.value = ST.base * 1000; U.uH.value = (c.top - ST.base) * 1000; U.uFlow.value = g * 2600; U.uExt.value = 0.022;
+  U.uP1.value.set(ST.base * 1000, c.top * 1000, c.dome * 1000, R); U.uP2.value.set(c.W, 0.04 + 0.26 * smooth(ST.shear, 10, 60), o.A * (small ? 0.6 : 1), c.rain); U.uP3.value.set(g, wi, 0, 0); U.uY.value = ST.base * 1000; U.uH.value = (c.top - ST.base) * 1000; U.uFlow.value = g * 2600; U.uExt.value = 0.022;
   U.uM.value.set(Math.max(c.W * 1.75, R * 4.5) + 4000, Math.max(c.W * 1.3, R * 3), c.W * 0.55 + 1500, 0); U.uB.value.set(small ? ST.base * 1000 - 300 : 100, Math.max(c.dome, c.top) * 1000 + 900, 0, 0); return c;
 }
 /* ---------- Tafel im Bild: Temperatur der Luft und der aufsteigenden Luft, die Höhen stimmen mit der Wolke überein ---------- */
 const TB = canvasTex(760, 900), TBH = 20, TAF = mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: TB.t, transparent: true, side: T.DoubleSide, depthWrite: false }), scene); TAF.renderOrder = 3; let tbKey = '';
 function drawBoard(c) {
   const k = [S.place, ST.dT, c.top.toFixed(1), isDark()].join(); if (k === tbKey) return; tbKey = k; const g = TB.g, W = 760, H = 900, X = t => 80 + (t + 90) / 130 * (W - 110), Y = h => H - 24 - h / TBH * (H - 40); g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(8,20,44,.66)'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, W - 3, H - 3); g.font = `600 30px ${FONT}`; g.textBaseline = 'middle';
-  for (const f of [100, 200, 300, 400, 500, 600]) { const y = Y(f / TP.FTM / 10); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.beginPath(); g.moveTo(80, y); g.lineTo(W - 10, y); g.stroke(); g.fillStyle = 'rgba(255,255,255,.85)'; g.textAlign = 'right'; g.fillText(f, 72, y); } g.textAlign = 'center'; for (const t of [-80, -40, 0]) { g.strokeStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.moveTo(X(t), 10); g.lineTo(X(t), H - 24); g.stroke(); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillText((t < 0 ? '−' : '') + Math.abs(t) + '°', X(t), H - 42); }
+  for (const f of [100, 200, 300, 400, 500, 600]) { const y = Y(f / TP.FTM / 10); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.beginPath(); g.moveTo(80, y); g.lineTo(W - 10, y); g.stroke(); g.fillStyle = 'rgba(255,255,255,.85)'; g.textAlign = 'right'; g.fillText(f, 72, y); } g.textAlign = 'center'; for (const t of [-80, -40, 0]) { g.strokeStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.moveTo(X(t), 52); g.lineTo(X(t), H - 24); g.stroke(); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText((t < 0 ? '−' : '') + Math.abs(t) + '°', X(t), 30); }
   const L = ST.L, path = (q, col, w, to, d) => { g.strokeStyle = col; g.lineWidth = w; g.setLineDash(d || []); g.lineJoin = 'round'; g.beginPath(); let on = false; for (const a of L) { if (a.h > to) break; on ? g.lineTo(X(a[q]), Y(a.h)) : g.moveTo(X(a[q]), Y(a.h)); on = true; } g.stroke(); g.setLineDash([]); };
   { g.fillStyle = 'rgba(255,170,70,.32)'; g.beginPath(); const P = L.filter(a => a.h <= Math.min(c.top, ST.el)); if (P.length > 2) { P.forEach((a, i) => i ? g.lineTo(X(a.T), Y(a.h)) : g.moveTo(X(a.T), Y(a.h))); P.slice().reverse().forEach(a => g.lineTo(X(a.Te), Y(a.h))); g.fill(); } }
   g.strokeStyle = '#b79bff'; g.lineWidth = 5; g.beginPath(); g.moveTo(80, Y(ST.trop)); g.lineTo(W - 4, Y(ST.trop)); g.stroke(); path('Te', '#ffffff', 7, 19.4); path('T', '#ffb03a', 7, Math.min(Math.max(c.dome, c.top), 19.4), [20, 11]); TB.t.needsUpdate = true;
 }
 const CREW = { x: -46000, z: 20000 };
 function placeStorm(dt, now) {
-  const g = S.tt.storm / 100, c = setCloud(g), o = PLACES[S.place]; CB.m.visible = true; LAY.m.visible = false; VC.uAlt.value = 0; VC.uFar.value = 260000; VC.uHz.value = 190000; VC.uSh.value.set(ST.trop * 1000, 0, S.sheet ? 1 : 0, S.place === 'celtic' ? 34000 : 62000); VC.uShC.value.set(4000, 0);
+  const g = S.tt.storm / 100, c = setCloud(g), o = PLACES[S.place]; CB.m.visible = true; LAY.m.visible = false; VC.uAlt.value = 0; VC.uFar.value = 260000; VC.uHz.value = 190000; VC.uSh.value.set(ST.trop * 1000, 0, S.sheet ? 1 : 0, o.W * (S.place === 'celtic' ? 2.6 : 1.9)); VC.uShC.value.set(o.W * 0.35, 0);
   SUN.copy(SUN0); setDay(1, 0); skyU.uTop.value.set('#2a68bd'); skyU.uHor.value.set('#cfe3f5'); skyU.uHazeC.value.set('#bfd4e8'); BU.uC.value.set(o.z[0] * DEG, o.z[1] * DEG); BU.uRot.value = 0; BU.uOff.value = 0; BU.uSee.value = o.see; BU.uMix.value = o.mix; BU.uGr.value.set(o.gr); boden.visible = true; boden.position.y = ST.s.z0 * 1000; const sh = c.W ? c.W * 1.05 : CB.U.uP1.value.w * 1.3; BU.uShd.value.set(c.W * 0.4 - 4000, -3000, sh, 0.42);
-  const cel = S.place === 'celtic', tw = cel ? 13000 : 16000; TAF.visible = S.board && S.view === 'side'; TAF.scale.set(tw, TBH * 1000 * 900 / 860, 1); TAF.position.set(boardX(), TBH * 1000 / 2 - 20, 0); if (TAF.visible) drawBoard(c);
-  const P = plane('a321'); if (P.g.parent !== scene) scene.add(P.g); P.g.visible = S.view === 'crew'; P.g.scale.setScalar(1); if (P.g.visible) { P.g.position.set(CREW.x, 390 / TP.FTM / 10 * 1000, CREW.z); P.g.rotation.set(0, 0, 2 * DEG); planeLife(P, S.play ? dt : 0, now); }
+  const cel = S.place === 'celtic', tw = cel ? 12000 : 15000; TAF.visible = S.board && S.view === 'side'; TAF.scale.set(tw, TBH * 1000 * 900 / 860, 1); TAF.position.set(boardX(), TBH * 1000 / 2 - 20, 0); if (TAF.visible) drawBoard(c);
+  const P = plane('a321'); if (P.g.parent !== scene) scene.add(P.g); P.g.visible = S.view === 'crew'; P.g.scale.setScalar(1); if (P.g.visible) { P.g.position.set(CREW.x, 390 / TP.FTM / 10 * 1000, CREW.z); P.g.rotation.set(0, 0, 0.5 * DEG); planeLife(P, S.play ? dt : 0, now); }
 }
-const boardX = () => S.place === 'celtic' ? -17500 : -PLACES[S.place].W * 0.62 - 15000;
+const boardX = () => S.place === 'celtic' ? -13500 : -PLACES[S.place].W * 0.5 - 9500;
 
 /* ---- 40-strecke.js ---- */
 // Reiter Flight: der Schnitt durch die Luft entlang der Strecke. Dieselbe Zeichnung steht als Wand auf dem Globus, klein in der Bildecke und gross im Menü.
@@ -4173,7 +4215,7 @@ const gPL = new T.Group(); gG.add(gPL); let gPlane = null;
 function wallPlane() { const P = plane('a321'); if (P.g.parent !== gPL) gPL.add(P.g); P.g.visible = true; P.g.position.set(0, 0, 0); P.g.rotation.set(0, 0, 0); P.g.scale.setScalar(5.2 / P.len); return P; }
 const _bx = new T.Matrix4();
 function placeWall(dt, now) {
-  drawWall(); frameWall(); const u = uF(), a = fNow(), p = gcP(S.route, u, a.h), q = gcP(S.route, Math.min(1, u + 0.004), TP.flyAt(RN.r, Math.min(1, u + 0.004), S.fl).h), r0 = gcP(S.route, Math.max(0, u - 0.004), a.h), up = p.clone().normalize(), x = (u > 0.99 ? p.clone().sub(r0) : q.sub(p)); x.normalize(); const z = V(0, 0, 0).crossVectors(x, up).normalize(), y = V(0, 0, 0).crossVectors(z, x);
+  drawWall(); frameWall(); const u = uF(), a = fNow(), p = gcP(S.route, u, a.h), q = gcP(S.route, Math.min(1, u + 0.004), TP.flyAt(RN.r, Math.min(1, u + 0.004), S.fl).h), r0 = gcP(S.route, Math.max(0, u - 0.004), a.h), up = p.clone().normalize(), x = (u > 0.99 ? p.clone().sub(r0) : q.sub(p)); { const v = x.dot(up), h = Math.sqrt(Math.max(1e-12, x.dot(x) - v * v)); x.addScaledVector(up, clamp(v, -0.3 * h, 0.3 * h) - v); } x.normalize(); const z = V(0, 0, 0).crossVectors(x, up).normalize(), y = V(0, 0, 0).crossVectors(z, x);
   const P = wallPlane(); gPL.position.copy(p).addScaledVector(z, side() * 1.6); gPL.quaternion.setFromRotationMatrix(_bx.makeBasis(x, y, z)); planeLife(P, S.play ? dt : 0, now);
 }
 const side = () => 1;                                                                                          // die Kamera steht auf der Seite +z der gedrehten Kugel
@@ -4188,7 +4230,7 @@ function cloudsOf(k) {
 }
 let airX = 0;
 function placeAir(dt, now) {
-  const a = fNow(), u = uF(), C2 = cloudsOf(S.route), at = f => TP.lerpA(C2[f], u), P = plane('a321'), run = S.play ? dt : 0, L = TP.lenKm(RN.r), tz = TP.tropR(RN.r).z, U = LAY.U; airX += run * 900; if (P.g.parent !== scene) scene.add(P.g); P.g.visible = true; P.g.scale.setScalar(1); P.g.position.set(0, 0, 0); const h2 = TP.flyAt(RN.r, Math.min(1, u + 0.01), S.fl).h; P.g.rotation.set(0, 0, clamp((h2 - a.h) * 0.04, -0.05, 0.09) + 0.035); planeLife(P, run, now);
+  const a = fNow(), u = uF(), C2 = cloudsOf(S.route), at = f => TP.lerpA(C2[f], u), P = plane('a321'), run = S.play ? dt : 0, L = TP.lenKm(RN.r), tz = TP.tropR(RN.r).z, U = LAY.U; airX += run * 900; if (P.g.parent !== scene) scene.add(P.g); P.g.visible = true; P.g.scale.setScalar(1); P.g.position.set(0, 0, 0); const h2 = TP.flyAt(RN.r, Math.min(1, u + 0.01), S.fl).h; P.g.rotation.set(0, 0, clamp((h2 - a.h) * 0.04, -0.05, 0.09) + 0.02); planeLife(P, run, now);
   CB.m.visible = false; LAY.m.visible = true; TAF.visible = false; VC.uAlt.value = a.h * 1000; VC.uFar.value = 300000; VC.uHz.value = 150000; SUN.copy(SUN0); setDay(1, 0);
   const hi = smooth(a.h, 2, 12); skyU.uTop.value.set('#3f86d6').lerp(_ca.set('#123f8f'), hi); skyU.uHor.value.set('#cfe2f3'); skyU.uHazeC.value.set('#bcd3e8'); const [lo, la] = TP.gcAt(TP.WX.strecken.r[RN.r].A, TP.WX.strecken.r[RN.r].B, u), [l2, b2] = TP.gcAt(TP.WX.strecken.r[RN.r].A, TP.WX.strecken.r[RN.r].B, Math.min(1, u + 0.01) === u ? u : u + 0.01), hd = Math.atan2((l2 - lo) * Math.cos(la * DEG), b2 - la);
   BU.uC.value.set(la * DEG, lo * DEG); BU.uRot.value = Math.PI / 2 - hd; BU.uOff.value = airX; BU.uSee.value = 0; BU.uMix.value = 0; BU.uShd.value.w = 0; boden.visible = true; boden.position.y = -a.h * 1000;
@@ -4222,7 +4264,7 @@ function drawSeason(cvs) {
 }
 function drawStorm(cvs) {
   const s = ST, c = CL || cloudAt(1), z = s.trop, L = s.L, A = grid(cvs, { x0: -92, x1: 40, y0: 0, y1: 19.5, xt: [-80, -40, 0], xf: v => (v < 0 ? '−' : '') + Math.abs(v) + '°', yt: FLT.map(FH), yf: v => Math.round(v * TP.FTM / 10) * 10, L: 56, fs: 21, under(g, X, Y) { strat(g, X(-92), Y, z, X(40) - X(-92)); if (!s.deep) return; g.fillStyle = isDark() ? 'rgba(255,170,60,.32)' : 'rgba(255,160,40,.34)'; g.beginPath(); const Q = L.filter(a => a.h <= s.el); Q.forEach((a, i) => i ? g.lineTo(X(a.T), Y(a.h)) : g.moveTo(X(a.T), Y(a.h))); Q.slice().reverse().forEach(a => g.lineTo(X(a.Te), Y(a.h))); g.fill(); } });
-  line(A, [[-92, z], [40, z]], VIO(), 4); line(A, L.filter(a => a.h < 19.4).map(a => [a.Te, a.h]), '#e0364b', 5); const to = Math.max(c.top, c.dome); line(A, L.filter(a => a.h <= Math.min(to, 19.4)).map(a => [a.T, a.h]), '#e8890c', 5, [12, 7]);
+  line(A, [[-92, z], [40, z]], VIO(), 4); if (s.all[1]) line(A, [[-92, s.all[1].h], [40, s.all[1].h]], VIO(), 3, [10, 8]); line(A, L.filter(a => a.h < 19.4).map(a => [a.Te, a.h]), '#e0364b', 5); const to = Math.max(c.top, c.dome); line(A, L.filter(a => a.h <= Math.min(to, 19.4)).map(a => [a.T, a.h]), '#e8890c', 5, [12, 7]);
 }
 function drawFly(cvs) {
   const W = cvs.width, H = cvs.height, h1 = Math.round(H * 0.6), g = cvs.getContext('2d'), c = drawFly.c || (drawFly.c = document.createElement('canvas')), t = drawFly.t || (drawFly.t = document.createElement('canvas')); c.width = W; c.height = h1; drawCut(c, S.route, S.fld, { fs: 22, dot: uF() }); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(c, 0, 0);
@@ -4230,9 +4272,213 @@ function drawFly(cvs) {
 }
 
 /* ---- 60-lektionen.js ---- */
-const LESSONS = [{ g: 'x' }, { t: 'Test', s: 'x', labels: [], set: { mode: 'globe', view: 'all' }, b: '<p>a</p>', acts: [['view:all', 'a']], x: 'x', q: { q: 'q', a: ['1', '2', '3', '4'], c: 0, why: 'w' } }];
+// Lektionen: Watch · Try it · Exam tip · Question. «set» stellt Reiter, Zeit, Ort und Ansicht ein (alles andere fällt auf DEF zurück).
+// Inhalt nach den EASA-Lernzielen 050 (Atmosphäre, Tropopause, Gewitter). Quellen stehen im README. Zahlen aus den Daten prüft pruefen.js.
+const LESSONS = [
+  { g: 'The lid on the weather' },
+  { t: 'Where the weather ends', s: 'Two layers and a border', labels: ['Zurich', 'Here'],
+    set: { mode: 'globe', view: 'all' },
+    b: `<p>The air near the ground is the <b>troposphere</b>. It holds almost all the water vapour, and so almost all clouds and weather. Above it lies the <b>stratosphere</b>: dry, clear and calm in the vertical.</p>
+<p>The border between them is the <b>tropopause</b>. The coloured surface shows how high it lies. Heights are stretched 64 times, or you would see no difference at all.</p>
+<ul><li>Blue is low, red is high. Each white line is 1 km.</li><li>Tap the globe to read any place.</li></ul>`,
+    acts: [['shell:0', 'Hide the tropopause'], ['shell:1', 'Show the tropopause'], ['view:all', 'Whole globe'], ['view:place', 'At the marker']],
+    x: 'Troposphere: temperature falls with height, almost all weather. Tropopause: the border. Stratosphere: temperature steady or rising, stable and dry.',
+    q: { q: 'Which layer holds almost all the water vapour and the weather?', a: ['The troposphere', 'The stratosphere', 'The tropopause itself', 'The mesosphere'], c: 0, why: 'Water vapour comes from the ground and rises only as far as the air can climb, which is up to the tropopause.' } },
+  { t: 'Find it in the temperature', s: 'The WMO rule', labels: ['Zurich', 'Singapore', 'North Pole', 'New York', 'South Pole', 'Here'], vals: true,
+    set: { mode: 'globe', view: 'place', card: 'prof' },
+    b: `<p>You cannot see the tropopause, but a thermometer finds it. Climb and it gets colder, about <b>2 °C per 1,000 ft</b>. Then the cooling simply stops.</p>
+<p>The rule of the WMO: the tropopause is the <b>lowest level</b> where the temperature falls by only <b>2 °C per km or less</b>, and stays like that on average for the next <b>2 km</b>.</p>
+<ul><li>In the card the red line is the temperature here. The bend marks the tropopause.</li><li>Move the marker and watch the bend move.</li></ul>`,
+    acts: [['pin:zrh', 'Zurich'], ['pin:sin', 'Singapore'], ['pin:pole', 'North Pole'], ['pin:jfk', 'New York']],
+    x: 'WMO: lowest level where the lapse rate drops to 2 °C/km or less, and the average lapse rate to all levels within the next 2 km is not above 2 °C/km.',
+    q: { q: 'A thin inversion at 3 km is only 500 m thick, above it cools normally again. Is this the tropopause?', a: ['No, the small lapse rate must last for 2 km', 'Yes, every inversion is a tropopause', 'Yes, if the air is dry', 'No, the tropopause always lies at 11 km'], c: 0, why: 'The rule needs an average lapse rate of 2 °C/km or less up to 2 km above the level. A thin inversion fails that test.' } },
+  { t: 'Eleven kilometres is a model', s: 'ISA and the real air', labels: ['Zurich', 'Singapore', 'North Pole', 'New York', 'South Pole', 'Here'], vals: true,
+    set: { mode: 'globe', view: 'place', pin: 'sin', card: 'prof' },
+    b: `<p>The standard atmosphere has one fixed tropopause: <b>11 km</b> or <b>36,090 ft</b> at <b>−56.5 °C</b>. That is the dashed line in the card.</p>
+<p>The real one almost never sits exactly there. In Singapore the air keeps cooling for another 5 to 6 km, so it ends far colder. Near the pole the cooling stops earlier.</p>
+<ul><li>Compare the red line with the dashed one at each place.</li></ul>`,
+    acts: [['pin:sin', 'Singapore'], ['pin:zrh', 'Zurich'], ['pin:pole', 'North Pole'], ['pin:sp', 'South Pole']],
+    x: 'ISA tropopause: 11 km, 36,090 ft, −56.5 °C, 226 hPa. It is a fixed reference, not a forecast.',
+    q: { q: 'What are height and temperature of the ISA tropopause?', a: ['36,090 ft and −56.5 °C', '36,090 ft and −80 °C', '26,000 ft and −56.5 °C', '52,000 ft and −50 °C'], c: 0, why: 'ISA cools by 1.98 °C per 1,000 ft from +15 °C to −56.5 °C, which is reached at 36,090 ft.' } },
+
+  { g: 'High in the tropics, low at the poles' },
+  { t: 'From the equator to the pole', s: 'Warm air is tall air', labels: ['Tropical tropopause', 'Polar tropopause', 'Troposphere'],
+    set: { mode: 'globe', view: 'all', cut: true, wall: 'T', card: 'merid' },
+    b: `<p>We cut the air open from pole to pole. The colours show temperature, the violet line is the tropopause.</p>
+<p>Over the <b>equator</b> it lies at about <b>16 to 17 km</b>, near FL 550. Over the <b>poles</b> it lies at about <b>8 to 9 km</b>, below FL 300. The sun heats the tropics, warm air takes more room and strong convection pushes the border up.</p>
+<ul><li>The card shows the same line, with FL 390 dashed: in the tropics an airliner always stays below, near the poles it flies above.</li></ul>`,
+    acts: [['view:all', 'Whole globe'], ['view:place', 'Closer'], ['pin:zrh', 'Through Zurich'], ['pin:sin', 'Through Singapore']],
+    x: 'Average height: about 8 to 9 km (26,000 to 30,000 ft) at the poles, 11 km at mid latitudes, 16 to 18 km (52,000 to 60,000 ft) at the equator.',
+    q: { q: 'Where is the tropopause highest?', a: ['Over the equator', 'Over the poles', 'Over 45° latitude', 'It is the same everywhere'], c: 0, why: 'The warmest air column is the tallest. Heating and convection are strongest in the tropics.' } },
+  { t: 'Coldest over the hottest place', s: 'The temperature at the border', labels: ['Singapore', 'North Pole', 'South Pole', 'Zurich', 'Here'],
+    set: { mode: 'globe', view: 'all', pin: 'sin', col: 'T' },
+    b: `<p>Now the colour shows the <b>temperature at the tropopause</b>. Violet is coldest. It is coldest over the <b>equator</b>, about <b>−80 °C</b>, and warmer towards the poles, about −45 to −60 °C.</p>
+<p>That sounds wrong, but it follows from the height: in the tropics the air cools over 17 km, near the poles only over 8 or 9 km.</p>
+<ul><li>In the winter dark the stratosphere cools too. Over the South Pole in July the tropopause is about as cold as in the subtropics.</li></ul>`,
+    acts: [['pin:sin', 'Singapore'], ['pin:zrh', 'Zurich'], ['pin:pole', 'North Pole'], ['pin:sp', 'South Pole'], ['col:h', 'Colour: height'], ['col:T', 'Colour: temperature']],
+    x: 'High tropopause = cold tropopause. Equator about −80 °C, poles about −50 °C. At the same level in the lower stratosphere it is warmer over the pole than over the equator.',
+    q: { q: 'Where do you find the lowest temperature at the tropopause?', a: ['Over the equator', 'Over the North Pole', 'Over 50° latitude', 'It is −56.5 °C everywhere'], c: 0, why: 'The air cools with height all the way up to 16 or 17 km there. So the highest tropopause is the coldest.' } },
+  { t: 'Summer lifts the lid', s: 'The year in one minute', labels: ['Yakutsk', 'Zurich', 'Singapore', 'Dubai', 'Here'],
+    set: { mode: 'globe', view: 'all', pin: 'yak', card: 'season', play: true },
+    b: `<p>The year runs. Watch the northern half: the tropopause <b>rises in summer</b> and <b>sinks in winter</b>, because the air below gets warmer and colder.</p>
+<p>The change is largest over the <b>continents</b>, where summer and winter differ most. Over Singapore almost nothing happens. South of the equator it is the other way round.</p>
+<ul><li>The curve in the card shows the height at the marker through the year.</li></ul>`,
+    acts: [['pin:yak', 'Yakutsk, Siberia'], ['pin:zrh', 'Zurich'], ['pin:sin', 'Singapore'], ['pin:dub', 'Dubai'], ['m:0.5', 'January'], ['m:6.5', 'July']],
+    x: 'The tropopause is higher in summer than in winter. The seasonal change is small near the equator and large at middle and high latitudes.',
+    q: { q: 'When is the tropopause highest over Europe?', a: ['In summer', 'In winter', 'In spring', 'It does not change'], c: 0, why: 'Warm air takes more room, so the whole layer is taller in summer.' } },
+  { t: 'It does not slope, it breaks', s: 'Jet streams at the steps', labels: ['Break', 'Troposphere', 'Stratosphere'],
+    set: { mode: 'globe', view: 'place', cut: true, wall: 'U', lon: 140, lat: 38, card: 'merid' },
+    b: `<p>This cut goes through <b>Japan in January</b>. The tropopause does not fall evenly from the equator to the pole. It drops by several kilometres within a few degrees: this is a <b>tropopause break</b>.</p>
+<p>The colours now show the west wind. Right at the break blows the <b>jet stream</b>. Both have the same cause: warm tall air next to cold short air.</p>
+<ul><li>On single days the breaks are even sharper, near 30° and near 50 to 60°. There you find the subtropical and the polar front jet.</li></ul>`,
+    acts: [['open:U', 'Wind'], ['open:T', 'Temperature'], ['view:all', 'Whole globe'], ['view:place', 'Closer'], ['jet:1', 'Mark the jets on the surface']],
+    x: 'The tropopause is broken near the jet streams. High on the warm side, low on the cold side. Breaks are typical places for clear air turbulence.',
+    q: { q: 'What do you usually find where the tropopause breaks?', a: ['A jet stream', 'Calm air', 'The centre of a surface high', 'The equator'], c: 0, why: 'A sharp change between warm and cold air makes both the step in the tropopause and the strong wind.' } },
+
+  { g: 'Up and down with the weather' },
+  { t: 'Warm bumps and cold dents', s: 'Storm Eunice, 18 February 2022', labels: ['Low tropopause', 'High tropopause'],
+    set: { mode: 'globe', view: 'place', src: 'days', t: 8, lon: -10, lat: 48, card: 'merid' },
+    b: `<p>So far you saw averages. This is one real night, when storm <b>Eunice</b> raced towards Britain. The surface is a landscape with mountains and craters.</p>
+<p>Over <b>warm air</b> it bulges up to more than 14 km. Over the <b>cold air</b> behind the storm it drops to about 5 km, below FL 180. Both lie only about 2,000 km apart.</p>
+<ul><li>The clouds are real too. Almost all of them stay under the surface.</li></ul>`,
+    acts: [['day:8', '18 Feb, 00 UTC'], ['day:14', '21 Feb, 00 UTC'], ['when:15', 'July heat wave'], ['shell:0', 'Clouds only'], ['shell:1', 'With the tropopause']],
+    x: 'Warm high (high at altitude): high and cold tropopause. Cold low (low at altitude): low and relatively warm tropopause.',
+    q: { q: 'What does the tropopause look like over a deep trough filled with cold air?', a: ['Low and relatively warm', 'High and very cold', 'High and warm', 'It vanishes'], c: 0, why: 'A cold column is short. The cooling stops early, so the tropopause is low and not very cold.' } },
+  { t: 'Eight days over Zurich', s: 'It moves every day', labels: ['Zurich'],
+    set: { mode: 'globe', view: 'place', src: 'days', t: 0, play: true, card: 'merid' },
+    b: `<p>Keep your eyes on the marker over Zurich. Within one week the tropopause there moves between about <b>8 km</b> and <b>13 km</b>, or FL 270 and FL 430.</p>
+<p>So on one day your FL 350 is well below the tropopause, and on the next day well above it. That is why every flight needs the forecast of the day.</p>
+<ul><li>Stop at the two days and read the values.</li></ul>`,
+    acts: [['day:3', '15 Feb: low'], ['day:14', '21 Feb: high'], ['run:1', 'Run the week'], ['view:all', 'Whole globe']],
+    x: 'At middle latitudes the tropopause can change by several thousand feet from day to day. The average height is only a rough guide.',
+    q: { q: 'Why does the tropopause over Europe change so much from day to day?', a: ['Warm and cold air masses take turns', 'The sun moves', 'The tides pull at the air', 'The standard atmosphere is updated'], c: 0, why: 'Each air mass brings its own tropopause: high with warm air, low with cold air.' } },
+  { t: 'When the lid folds in', s: 'A tropopause fold', labels: ['Fold', 'Stratosphere', 'Troposphere'],
+    set: { mode: 'flight', view: 'sect', route: 'dub', fld: 'rh', play: false, at: 30 },
+    b: `<p>A cut from <b>Dublin to Warsaw</b> through storm Eunice. The violet line does not only drop. A tongue of <b>stratospheric air</b> reaches down to about <b>4 km</b>. This is a <b>tropopause fold</b>.</p>
+<p>The colour shows humidity. Brown is dry. The dry air follows the fold far down. Ozone comes down with it.</p>
+<ul><li>Switch to wind: the strongest wind sits right above the edge of the fold.</li></ul>`,
+    acts: [['fld:rh', 'Humidity'], ['fld:o3', 'Ozone'], ['fld:w', 'Wind'], ['fld:T', 'Temperature']],
+    x: 'Tropopause fold: a tongue of dry, ozone-rich stratospheric air under the jet. Typical with strong jets and fast deepening lows, and a place for clear air turbulence.',
+    q: { q: 'What air do you find inside a tropopause fold?', a: ['Dry air with much ozone from the stratosphere', 'Humid air from the sea', 'Warm air from the tropics near the ground', 'Volcanic ash'], c: 0, why: 'The fold pulls air from the stratosphere down into the troposphere, and that air is dry and rich in ozone.' } },
+
+  { g: 'Storms under the lid' },
+  { t: 'Why the cloud must stop', s: 'Warmer air is a ceiling', labels: ['Rising air', 'Air around', 'Tropopause'],
+    set: { mode: 'storm', view: 'side', place: 'luzern', board: true },
+    b: `<p>28 June 2021 near <b>Lucerne</b>, a day with severe hail. The board shows the real temperature of that day, at the same heights as the cloud. White: air around. Orange: the rising air.</p>
+<p>As long as orange lies <b>right</b> of white, the rising air is warmer and lighter and keeps climbing. At the tropopause the air around stops cooling, the rising air does not. The lines cross and the lift is gone.</p>
+<ul><li>The orange area is the energy of the storm.</li><li>Heat the ground a little more: the cloud gets stronger, but hardly higher.</li></ul>`,
+    acts: [['t:0', 'From the start'], ['t:45', 'It reaches the lid'], ['dT:0', 'No extra heating'], ['dT:4', '4 °C extra heating'], ['board:1', 'Show the board'], ['board:0', 'Hide the board']],
+    x: 'The stratosphere is stable. Rising air soon becomes colder and heavier than its surroundings, so the tropopause acts as a lid for convection.',
+    q: { q: 'Why does a thunderstorm normally stop growing near the tropopause?', a: ['Above it the air around no longer gets colder, so the rising air loses its lift', 'There is no oxygen above it', 'The wind always blows downwards there', 'The water runs out exactly there'], c: 0, why: 'Lift needs rising air that is warmer than its surroundings. In the stratosphere it quickly becomes the colder one.' } },
+  { t: 'The anvil shows the lid', s: 'The cloud goes sideways', labels: ['Anvil', 'Tropopause'],
+    set: { mode: 'storm', view: 'side', place: 'reno', at: 40 },
+    b: `<p>The air can go no higher, but more air keeps coming from below. So it <b>spreads sideways</b> just under the tropopause. This flat ice cloud is the <b>anvil</b>.</p>
+<p>The wind at height pulls it out <b>downwind</b>. In calm air it spreads almost evenly to all sides.</p>
+<ul><li>Oklahoma has strong wind at height. Compare it with the islands near Australia.</li></ul>`,
+    acts: [['place:reno', 'Oklahoma, windy'], ['place:hector', 'Tiwi Islands, light wind'], ['view:side', 'From the side'], ['view:top', 'From above'], ['t:100', 'After 60 minutes']],
+    x: 'The top of the anvil marks the tropopause. The anvil points downwind. Avoid flying below it: hail can fall out of it.',
+    q: { q: 'What does the flat top of an anvil tell you?', a: ['Roughly the height of the tropopause', 'The height of the freezing level', 'The base of the jet stream', 'That the storm has no updraught'], c: 0, why: 'The rising air spreads out where its lift ends, and that is near the tropopause.' } },
+  { t: 'The dome on top', s: 'Overshooting tops', labels: ['Overshooting top', 'Anvil'],
+    set: { mode: 'storm', view: 'top', place: 'hector', at: 62 },
+    b: `<p>The updraught is fast. It cannot stop at once and shoots <b>through the tropopause</b>, like a cork that jumps out of the water. A dome rises above the anvil: the <b>overshooting top</b>.</p>
+<p>Up there the cloud is colder and heavier than the air around, so it sinks back within minutes. If the dome <b>stays longer than about 10 minutes</b>, the updraught is very strong and the storm is likely severe.</p>
+<ul><li>In this model the tops overshoot by about 4,000 to 6,000 ft.</li></ul>`,
+    acts: [['view:top', 'From above'], ['view:side', 'From the side'], ['place:hector', 'Tiwi Islands'], ['place:luzern', 'Lucerne'], ['sheet:0', 'Without the tropopause'], ['sheet:1', 'With the tropopause']],
+    x: 'An overshooting top marks the strongest updraught. It shows that a CB can reach into the stratosphere, well above the forecast tropopause.',
+    q: { q: 'You see a dome above the anvil for more than 10 minutes. What does it mean?', a: ['A very strong updraught, probably a severe storm', 'The storm is dying', 'The air above is unstable', 'It is a mountain wave cloud'], c: 0, why: 'Only a strong and steady updraught can keep pushing cloud into the stable stratosphere.' } },
+  { t: 'Four days, four ceilings', s: 'Tops from FL 200 to FL 600', labels: ['Tropopause', 'Overshooting top'],
+    set: { mode: 'storm', view: 'side', place: 'hector', at: 85, play: false },
+    b: `<p>How high a CB can grow depends on the <b>tropopause of the day</b>. Here are four real ones.</p>
+<p>In the tropics the lid lies near 54,000 ft. In cold polar air over the Celtic Sea it lies below 20,000 ft. The small winter CB there is still a real CB, with ice, gusts and lightning.</p>
+<ul><li><b>Tiwi Islands:</b> about 54,000 ft.</li><li><b>Oklahoma:</b> about 44,500 ft.</li><li><b>Lucerne:</b> about 40,000 ft.</li><li><b>Celtic Sea:</b> about 19,500 ft.</li></ul>`,
+    acts: [['place:hector', 'Tiwi Islands'], ['place:reno', 'Oklahoma'], ['place:luzern', 'Lucerne'], ['place:celtic', 'Celtic Sea, winter']],
+    x: 'CB tops: about 20,000 to 30,000 ft in winter polar air, 35,000 to 45,000 ft in mid-latitude summer, above 50,000 ft in the tropics.',
+    q: { q: 'Where do you expect the highest CB tops?', a: ['In the tropics', 'Over the poles in summer', 'Over the North Atlantic in winter', 'Behind a cold front in Scotland'], c: 0, why: 'The tropopause is highest there, so the air can rise the longest way.' } },
+  { t: 'You will not get over it', s: 'Your ceiling and the storm', labels: ['Overshooting top', 'Tropopause'],
+    set: { mode: 'storm', view: 'crew', place: 'reno', at: 80 },
+    b: `<p>You fly at <b>FL 390</b>, close to the limit of an A321neo. The anvil in front of you lies <b>higher</b>, and the dome reaches almost 50,000 ft.</p>
+<p>The FAA advice for flying over a severe storm: clear the top by <b>1,000 ft for each 10 kt</b> of wind at the cloud top. Hardly any airliner can do that. So go <b>around</b> it, at least <b>20 miles</b> away from severe storms, and rather upwind.</p>
+<ul><li>In the clear air above and beside the top the turbulence can be severe.</li></ul>`,
+    acts: [['view:crew', 'From the aircraft'], ['view:side', 'From the side'], ['place:reno', 'Oklahoma'], ['place:hector', 'Tiwi Islands'], ['place:celtic', 'Celtic Sea']],
+    x: 'Do not try to overfly a developing CB: it can climb faster than you. Avoid severe storms by at least 20 miles.',
+    q: { q: 'A CB has its top at FL 380. The wind there is 60 kt. How much should you clear the top according to the FAA advice?', a: ['6,000 ft', '1,000 ft', '3,000 ft', '600 ft'], c: 0, why: '1,000 ft for each 10 kt of wind: 60 kt gives 6,000 ft. That would be FL 440, too high for most airliners.' } },
+
+  { g: 'Flying through it' },
+  { t: 'Suddenly it gets warmer', s: 'Zurich to Reykjavik, FL 350', labels: ['A321neo', 'Stratosphere', 'Troposphere'], vals: true,
+    set: { mode: 'flight', view: 'sect', route: 'kef', fl: 350, at: 14 },
+    b: `<p>You do not climb and do not descend. But the tropopause sinks towards the cold north and you fly <b>straight through it</b>.</p>
+<p>Watch the outside temperature in the card: it <b>rises by about 10 °C</b> within a few minutes. The warning is only on the thermometer, outside you see almost nothing.</p>
+<ul><li>Later it falls again, as the tropopause climbs back towards you.</li></ul>`,
+    acts: [['t:20', 'Before the crossing'], ['t:28', 'The crossing'], ['view:sect', 'Cross-section'], ['view:map', 'Over the route'], ['view:plane', 'At the aircraft']],
+    x: 'Outside temperature rising at a constant level on the way to colder air: you probably entered the stratosphere. Warmer than ISA means less thrust and a lower maximum altitude.',
+    q: { q: 'At FL 350 the outside temperature rises from −55 °C to −45 °C within minutes. What is the most likely reason?', a: ['You flew through the tropopause into the stratosphere', 'You flew into a thunderstorm', 'The engines heat the probe', 'You entered the tropics'], c: 0, why: 'Over cold air the tropopause is low. Above it the air stopped cooling earlier and is warmer than at the same level before.' } },
+  { t: 'Dry, clear and smooth', s: 'The air above the lid', labels: ['Tropopause'],
+    set: { mode: 'flight', view: 'plane', route: 'kef', fl: 350, at: 22 },
+    b: `<p>Now from close by. Before the crossing the air is humid, about 50 % relative humidity. After it only about <b>3 %</b>.</p>
+<p>So there are <b>no clouds</b> on your level, the sky is dark blue and contrails vanish quickly. All the weather lies below you. The air is stable, so it is mostly <b>smooth</b>, except near the tropopause itself.</p>
+<ul><li>The violet sheet is the tropopause. It drops away below you.</li></ul>`,
+    acts: [['t:20', 'Before the crossing'], ['t:28', 'The crossing'], ['view:plane', 'At the aircraft'], ['fld:rh', 'Humidity in the card'], ['fld:T', 'Temperature in the card']],
+    x: 'Lower stratosphere: very dry, no weather clouds, good visibility, stable. Thin haze and cirrus often end just below the tropopause.',
+    q: { q: 'Why are there almost no clouds in the stratosphere?', a: ['The air is far too dry', 'The air is too warm for ice', 'The wind blows them away', 'The pressure is too high'], c: 0, why: 'Water vapour hardly gets through the cold tropopause. The air above holds only a trace of it.' } },
+  { t: 'Ozone in the cabin', s: 'What changes in your bleed air', labels: ['A321neo', 'Stratosphere'],
+    set: { mode: 'flight', view: 'sect', route: 'kef', fl: 350, fld: 'o3', at: 14 },
+    b: `<p>The stratosphere is full of <b>ozone</b>. Before the crossing the air holds about 0.05 ppm, after it up to <b>0.5 ppm</b>. Your engines breathe it in and bleed air carries it to the cabin.</p>
+<p>Ozone irritates eyes, nose and lungs. The FAA limits for the cabin: never above <b>0.25 ppm</b> above FL 320, and on average not above <b>0.1 ppm</b> over 3 hours above FL 270.</p>
+<ul><li>Two ways out: an <b>ozone converter</b> in the bleed air system, or a level below the tropopause.</li></ul>`,
+    acts: [['fl:350', 'FL 350'], ['fl:290', 'FL 290'], ['fl:390', 'FL 390'], ['fld:o3', 'Ozone'], ['route:hot', 'Same route in July'], ['route:kef', 'Back to February']],
+    x: 'Ozone is highest on polar routes in late winter and spring, when the tropopause is low. Signs: cough, dry throat, burning eyes, headache. Remedy: descend or use converters.',
+    q: { q: 'On which flight do you expect most ozone at FL 390?', a: ['A polar route in late winter', 'A flight along the equator', 'A summer flight over the Sahara', 'It is the same on all flights'], c: 0, why: 'There the tropopause is low and the cruise is deep in the stratosphere. In the tropics FL 390 is far below it.' } },
+  { t: 'The wind peaks at the lid', s: 'Dublin to Warsaw', labels: ['Fold', 'A321neo'],
+    set: { mode: 'flight', view: 'sect', route: 'dub', fl: 350, fld: 'w', at: 20 },
+    b: `<p>Look at the wind along the violet line. In the troposphere it gets stronger with height, in the stratosphere weaker again. The <b>maximum sits near the tropopause</b>.</p>
+<p>Where the tropopause is steep, wind speed and temperature change quickly over a short distance. That is <b>wind shear</b>, and it means <b>clear air turbulence</b>.</p>
+<ul><li>Flat tropopause: mostly smooth. Steep or broken tropopause: seat belts on.</li></ul>`,
+    acts: [['fld:w', 'Wind'], ['fld:T', 'Temperature'], ['view:sect', 'Cross-section'], ['view:map', 'Over the route'], ['t:33', 'At the edge of the fold']],
+    x: 'Maximum wind lies close to the tropopause. Expect turbulence where the tropopause slopes steeply or breaks. Choose a level well above or below it.',
+    q: { q: 'Where is the wind usually strongest?', a: ['Just below the tropopause', 'In the middle of the stratosphere', 'At 5,000 ft', 'Exactly where the tropopause is flat and low'], c: 0, why: 'The temperature contrast makes the wind grow with height up to the tropopause. Above it the contrast reverses.' } },
+  { t: 'Same route, five months later', s: 'Winter and summer', labels: ['A321neo', 'Stratosphere', 'Troposphere'],
+    set: { mode: 'flight', view: 'sect', route: 'hot', fl: 350, at: 40, play: false },
+    b: `<p>Zurich to Reykjavik again, now on <b>19 July 2022</b>, in the heat wave with 40 °C in England. The warm air lifts the tropopause above FL 360 for more than half of the way.</p>
+<p>In February you spent <b>two thirds</b> of this flight in the stratosphere, now only <b>one third</b>. Same route, same level, different air.</p>
+<ul><li>Change the level and watch the share in the Flight tab.</li></ul>`,
+    acts: [['route:kef', '18 February'], ['route:hot', '19 July'], ['fl:290', 'FL 290'], ['fl:390', 'FL 390'], ['tab:flight', 'Open the Flight tab']],
+    x: 'In summer the tropopause is higher, so airliners spend more time in the troposphere, with more cloud and convection on their level.',
+    q: { q: 'When does an airliner at FL 370 over the North Atlantic spend most time in the stratosphere?', a: ['In winter', 'In summer', 'Only at noon', 'Never'], c: 0, why: 'In winter the tropopause over the north lies often below FL 300.' } },
+  { t: 'Out of the tropics', s: 'Addis Ababa to Frankfurt', labels: ['A321neo', 'Troposphere', 'Stratosphere'],
+    set: { mode: 'flight', view: 'sect', route: 'add', fl: 350, at: 12 },
+    b: `<p>You start under a tropopause of <b>almost 17 km</b>, higher than any airliner flies. At FL 350 it is about −45 °C there, <b>10 °C warmer than ISA</b>. High up at FL 550 it is far colder than ISA.</p>
+<p>On the way north the tropopause comes down. Near the Mediterranean you cross a deep dent of cold air, where it drops to about 6 km.</p>
+<ul><li>Warm air at your level costs climb performance. That is why heavy aircraft often start lower in the tropics.</li></ul>`,
+    acts: [['t:20', 'In the tropics'], ['t:48', 'In the dent'], ['t:80', 'Further north'], ['view:map', 'Over the route'], ['view:sect', 'Cross-section']],
+    x: 'In the tropics it is warmer than ISA at cruise levels, but much colder than ISA above about 45,000 ft, because the tropopause lies so high.',
+    q: { q: 'Compared with ISA, what is typical for the tropics?', a: ['Warmer at FL 350, much colder at FL 550', 'Colder at FL 350, warmer at FL 550', 'Warmer at all levels', 'Equal to ISA at all levels'], c: 0, why: 'The column starts warm and stays warm for long, but it keeps cooling up to 17 km while ISA stops at 11 km.' } },
+
+  { g: 'Charts and change' },
+  { t: 'Boxes on the chart', s: 'Tropopause on SIGWX charts', labels: ['Low tropopause', 'High tropopause'],
+    set: { mode: 'globe', view: 'all', src: 'days', t: 9, lon: -10, lat: 48, card: 'merid' },
+    b: `<p>On a high level significant weather chart (SIGWX) the tropopause stands in <b>small boxes</b>: a flight level such as <b>340</b>. A box with an <b>H</b> marks the highest point, a box with an <b>L</b> the lowest.</p>
+<p>The globe shows what the boxes mean: a height at one point of a surface with hills and dents. Between two boxes you estimate.</p>
+<ul><li>Two very different numbers close together mean a steep tropopause: look for the jet.</li></ul>`,
+    acts: [['day:9', '18 Feb, 12 UTC'], ['day:0', '14 Feb, 00 UTC'], ['jet:1', 'Mark the jets'], ['jet:0', 'Hide the jets'], ['view:place', 'Closer']],
+    x: 'SIGWX: tropopause heights in boxes as flight levels, H and L for the highest and lowest points. Wind and temperature charts tell you the rest.',
+    q: { q: 'A box on the SIGWX chart shows 340. What does it mean?', a: ['The tropopause is at FL 340 there', 'The wind comes from 340°', 'CB tops reach FL 340', 'The temperature is −34 °C'], c: 0, why: 'Spot heights of the tropopause are given as flight levels in a small box.' } },
+  { t: 'Sometimes there are two', s: 'A second tropopause', labels: ['Tropopause'], vals: true,
+    set: { mode: 'storm', view: 'side', place: 'celtic', at: 80, play: false },
+    b: `<p>Look at the red line in the card, Celtic Sea on 18 February 2022. The cooling stops at 19,500 ft. But higher up the air <b>starts to cool again</b> and stops a second time, near 35,000 ft (dashed line).</p>
+<p>The WMO allows a <b>second tropopause</b> if the temperature above the first falls again by <b>more than 3 °C per km</b> over at least 1 km. You find this often near the breaks, where polar and tropical air lie on top of each other.</p>`,
+    acts: [['place:celtic', 'Celtic Sea: two'], ['place:hector', 'Tiwi Islands: one'], ['board:1', 'Show the board'], ['board:0', 'Hide the board']],
+    x: 'Second tropopause: above the first, the lapse rate must again exceed 3 °C/km over 1 km. Then the 2 °C/km rule is applied again.',
+    q: { q: 'Where are two tropopauses above each other most likely?', a: ['Near the jet streams, where the tropopause breaks', 'At the equator', 'At the poles in summer', 'Only over mountains'], c: 0, why: 'At a break the high tropical tropopause reaches out over the low polar one.' } },
+  { t: 'The lid is rising', s: 'About 50 m in ten years', labels: ['Zurich'],
+    set: { mode: 'globe', view: 'all', play: true, card: 'season' },
+    b: `<p>Weather balloons in the northern hemisphere show that the tropopause <b>rises by about 50 m every ten years</b>, since 1980 by around 200 m.</p>
+<p>The main reason: the troposphere gets <b>warmer</b> and takes more room. Before 2000 the cooling stratosphere helped too. For one flight this is nothing. For climate research the tropopause is a very sensitive thermometer.</p>`,
+    acts: [['m:0.5', 'January'], ['m:6.5', 'July'], ['run:1', 'Run the year'], ['open:T', 'Cut open'], ['open:0', 'Closed']],
+    x: 'A warmer troposphere means a higher tropopause. The same rule works for latitude, season, weather and climate.',
+    q: { q: 'Which rule explains the height of the tropopause in all lessons?', a: ['The warmer the troposphere, the higher the tropopause', 'The stronger the sun at noon, the lower the tropopause', 'The higher the surface pressure, the lower the tropopause', 'The tropopause follows the terrain'], c: 0, why: 'Tropics and poles, summer and winter, warm and cold air masses and climate change: warm air makes a taller layer.' } },
+];
 let LES = null;
-function buildLessons() { LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'tropopause', open: openLesson, act, isActive }); }
+function buildLessons() { LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'tropopause', open: openLesson, act, isActive, after: (k, n) => { const l = k >= 0 && LESSONS.filter(x => x.t)[k], b = $('[data-fk=vals]'); if (l && l.vals && n === 'Watch' && b && b.getAttribute('aria-pressed') !== 'true') b.click(); } }); }   // vals: Der Text in Watch spricht von der Wertekarte
 // Reiter, Zeit und Ansicht nach einer Vorgabe einstellen; alles, was fehlt, fällt auf DEF zurück. pin setzt auch Länge und Breite
 function useSet(s) {
   Object.assign(S, JSON.parse(JSON.stringify(DEF))); for (const n in DEF) if (s[n] !== undefined) S[n] = s[n]; if (s.pin) { S.lat = CITY[s.pin][1]; S.lon = CITY[s.pin][2]; } if (s.lon !== undefined) { S.lon = s.lon; S.lat = s.lat; S.pin = ''; }
@@ -4243,19 +4489,19 @@ const TAB1 = { when: 'globe', m: 'globe', day: 'globe', col: 'globe', open: 'glo
 function act(g) {
   const i = g.indexOf(':'), k = g.slice(0, i), v = g.slice(i + 1); if (k === 'tab') { Rahmen.show(v, true); return; } if (k === 'view') { go(v); syncUi(); return; }
   if (k === 't') { if (S.mode === 'globe') return; S.tt[S.mode] = +v; S.play = true; syncUi(); return; }
-  if (k === 'run') { S.play = v === '1'; syncUi(); return; }
-  if (TAB1[k] && S.mode !== TAB1[k]) setMode(TAB1[k]); if (BOOL.includes(k)) { S[k] = v === '1'; if (k === 'board' && S.view === 'side') go('side'); syncUi(); return; }
+  if (k === 'run') { if (S.mode === 'globe' && S.src === 'days' && S.t > 13.9) S.t = 0; S.play = v === '1'; syncUi(); return; }
+  if (TAB1[k] && S.mode !== TAB1[k]) setMode(TAB1[k]); if (BOOL.includes(k)) { S[k] = v === '1'; if (k === 'jet' && S.jet && S.cut) { S.cut = false; go('all'); } if (k === 'board' && S.view === 'side') go('side'); syncUi(); return; }
   if (k === 'when') { S.play = false; if (v === 'year') S.src = 'year'; else { S.src = 'days'; S.t = +v; S.cut = false; if (v === '15') S.play = false; } go(S.view); }
   else if (k === 'm') { S.src = 'year'; S.m = +v; S.play = false; } else if (k === 'day') { S.src = 'days'; S.t = +v; S.cut = false; S.play = false; }
   else if (k === 'open') { S.cut = v !== '0'; if (S.cut) { S.src = 'year'; S.wall = v; } go('all'); }
   else if (k === 'pin') { S.pin = v; S.lat = CITY[v][1]; S.lon = CITY[v][2]; go(S.view); }
-  else if (k === 'place') { S.place = v; S.dT = null; S.tt.storm = 0; S.play = true; go(S.view); } else if (k === 'dT') { S.dT = +v; if (S.tt.storm > 99) { S.tt.storm = 0; S.play = true; } }
-  else if (k === 'route') { S.route = v; S.tt.flight = 0; S.play = true; go(S.view); } else if (k === 'fl') S.fl = +v; else S[k] = v;
+  else if (k === 'place') { S.place = v; S.dT = null; if (S.play || S.tt.storm < 40) { S.tt.storm = S.tt.storm < 40 ? 0 : 40; S.play = true; } go(S.view); } else if (k === 'dT') { S.dT = +v; if (S.tt.storm > 99) { S.tt.storm = 0; S.play = true; } }
+  else if (k === 'route') { S.route = v; if (S.play || S.tt.flight > 99) { S.tt.flight = 10; S.play = true; } go(S.view); } else if (k === 'fl') S.fl = +v; else S[k] = v;
   syncUi();
 }
 function isActive(g) {
   const i = g.indexOf(':'), k = g.slice(0, i), v = g.slice(i + 1); if (k === 'tab' || k === 't') return false; if (k === 'view') return S.view === v; if (k === 'run') return S.play === (v === '1');
-  if (k === 'when') return v === 'year' ? S.src === 'year' : S.src === 'days' && (v === '15') === (S.t > 14.5); if (k === 'm') return S.src === 'year' && Math.abs(S.m - v) < 0.3; if (k === 'day') return S.src === 'days' && Math.abs(S.t - v) < 0.3; if (k === 'open') return v === '0' ? !S.cut : S.cut && S.wall === v; if (k === 'dT') return !!ST && Math.abs(ST.dT - v) < 0.05;
+  if (k === 'when') return v === 'year' ? S.src === 'year' : S.src === 'days' && (v === '15') === (S.t > 14.5); if (k === 'm') return S.src === 'year' && !S.play && Math.abs(S.m - v) < 0.3; if (k === 'day') return S.src === 'days' && !S.play && Math.abs(S.t - v) < 0.3; if (k === 'open') return v === '0' ? !S.cut : S.cut && S.wall === v; if (k === 'dT') return !!ST && Math.abs(ST.dT - v) < 0.05;
   if (BOOL.includes(k)) return S[k] === (v === '1'); return String(S[k]) === v;
 }
 
@@ -4295,7 +4541,8 @@ function camPose(id) {
   if (M === 'globe') {
     const r = RE + (S.cut ? RTOP : 17) + 5, d = Math.max(r / Math.sin(19 * DEG), fitD(r * 2.1, 10)), o = V(0, 0, 0), sq = S.lat < 0 ? -1 : 1;
     if (id === 'pole') return { t: o, p: P3(S.lon, 86 * sq, 0).normalize().multiplyScalar(d) };
-    if (id === 'place') { const u = P3(S.lon, S.lat).normalize(), n = northV(S.lon, S.lat).multiplyScalar(-sq), e = V(0, 0, 0).crossVectors(u, n), a = Math.abs(S.lat) > 80 ? 0 : 1, k = ph ? 1.25 : 1; return { t: u.clone().multiplyScalar(RE + 7), p: u.clone().multiplyScalar(RE + 34 * k).addScaledVector(n, (a ? 62 : 74) * k).addScaledVector(e, 26 * k) }; }
+    if (id === 'place' && S.cut) { const q = S.lat < 0 ? -42 : 42, u = P3(S.lon, q).normalize(); return { t: u.clone().multiplyScalar(RE * 0.93), p: u.clone().multiplyScalar(RE * 0.93).addScaledVector(P3(S.lon + 86, 0, 0).normalize(), fitD(88, 92)).add(V(0, 26 * sq, 0)) }; }
+    if (id === 'place') { const u = P3(S.lon, S.lat).normalize(), n = northV(S.lon, S.lat).multiplyScalar(-sq), e = V(0, 0, 0).crossVectors(u, n), a = Math.abs(S.lat) > 80 ? 0 : 1, k = ph ? 1.25 : 1; return { t: u.clone().multiplyScalar(RE + 7), p: u.clone().multiplyScalar(RE + 62 * k).addScaledVector(n, (a ? 52 : 74) * k).addScaledVector(e, 26 * k) }; }
     return S.cut ? { t: o, p: P3(S.lon + 74, 13, 0).normalize().multiplyScalar(d) } : { t: o, p: P3(S.lon + 14, clamp(S.lat * 0.62, -36, 40), 0).normalize().multiplyScalar(d) };
   }
   if (M === 'flight' && id !== 'plane') {
@@ -4306,14 +4553,14 @@ function camPose(id) {
   if (M === 'storm') {
     const s = S.place === 'celtic' ? 0.52 : 1;
     if (id === 'crew') { const q = V(CREW.x, 390 / TP.FTM / 10 * 1000, CREW.z), k = ph ? 1.3 : 1; return { t: q.clone().add(V(14, 3, -8)), p: q.clone().add(V(-92 * k, 15, 58 * k)) }; }
-    if (id === 'top') return { t: V(6000 * s, ST.el * 820, 0), p: V(-34000 * s, ST.el * 820 + 27000 * s, 58000 * s * (ph ? 1.35 : 1)) };
-    const l = S.board ? boardX() - (S.place === 'celtic' ? 7000 : 9000) : -PLACES[S.place].W * 0.9 * s, r = PLACES[S.place].W * (S.board ? 1.15 : 1.5), d = fitD(r - l, 25500); return { t: V((l + r) / 2, 9400, 0), p: V((l + r) / 2, 7600, d) };
+    if (id === 'top') return { t: V(6000 * s, ST.el * 820, 0), p: V(-24000 * s, ST.el * 820 + 25000 * s, 48000 * s * (ph ? 1.4 : 1)) };
+    const c = S.place === 'celtic', W0 = PLACES[S.place].W, l = S.board ? boardX() - (c ? 6500 : 8000) : -W0 * 0.72, r = W0 * (S.board ? 1.05 : 1.1), d = fitD(r - l, c ? 15500 : 22500), y = c ? 5900 : 8600; return { t: V((l + r) / 2, y, 0), p: V((l + r) / 2, ST.trop * 1000 + (c ? 1300 : 2600), d) };
   }
   const k = ph ? 1.25 : 1; return { t: V(-1, 0, 0), p: V(-66 * k, 13 * k, 58 * k) };
 }
 const farOf = () => S.mode === 'globe' ? 'g' : S.mode === 'storm' ? (S.view === 'crew' ? 'sc' : 's' + S.place) : S.view === 'plane' ? 'fp' : 'f' + S.route;
 function go(id, instant) {
-  const L = VIEWS[S.mode]; if (!L.some(v => v[0] === id)) id = L[0][0]; S.view = id; calc(); buildViews(); turnTo(S.mode === 'flight' ? S.route : null); const g = onGlobe();
+  const L = VIEWS[S.mode]; if (!L.some(v => v[0] === id)) id = L[0][0]; S.view = id; go.h = hudOn(); calc(); buildViews(); turnTo(S.mode === 'flight' ? S.route : null); const g = onGlobe();
   if (!g) camera.clearViewOffset(); const c = camPose(id), k = farOf(), jump = go.k !== k; go.k = k; controls.minDistance = g ? 18 : 25; controls.maxDistance = g ? 900 : S.mode === 'storm' && id !== 'crew' ? 230000 : 900; controls.maxPolarAngle = g ? Math.PI : id === 'crew' || id === 'plane' ? Math.PI * 0.72 : Math.PI * 0.5;
   if (instant || jump || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(c.p); controls.target.copy(c.t); tw = null; controls.update(); } else tw = { p0: camera.position.clone(), t0: controls.target.clone(), p1: c.p, t1: c.t, s: performance.now(), d: 1200 }; uiDirty = true;
 }
@@ -4325,17 +4572,17 @@ const inG = () => S.mode === 'globe', inS = () => S.mode === 'storm', inW = () =
 // Schilder auf der Kugel: nur auf der sichtbaren Seite
 const gLab = (t, s, c, at, on, pr) => { let q = V(0, 0, 0); return label(t, s, c, () => q, () => { if (!on()) return false; q = gW(at()); return front(q); }, pr); };
 const lbPin = gLab('Place', '', C.mag, () => pinTop.clone().multiplyScalar(1.012), () => inG() && S.shell, 1);
-const cutAt = (la, h, far) => P3(S.lon + (far ? 180 : 0), la, h), cutOn = () => inG() && S.cut && S.view === 'all';
+const cutAt = (la, h, far) => P3(S.lon + (far ? 180 : 0), la, h), cutOn = () => inG() && S.cut && S.view !== 'pole';
 gLab('Stratosphere', 'above', '#7c3aed', () => cutAt(58, 18.4), cutOn, 3); gLab('Troposphere', 'below', '#1d6fe0', () => cutAt(16, 6), cutOn, 3);
 gLab('Tropical tropopause', 'high and cold', '#e0364b', () => cutAt(-8, 17.4), cutOn, 2); gLab('Polar tropopause', 'low and less cold', '#1d6fe0', () => cutAt(82, 9), cutOn, 2);
 // Der steilste Abfall zwischen 20° und 60° Nord auf dem Längenkreis: dort liegt der Bruch
 let brK = '', brP = [35, 14]; function breakAt() { const k = [S.src, S.m.toFixed(1), S.t.toFixed(1), Math.round(S.lon)].join(); if (k !== brK) { brK = k; let m = 0; for (let la = 20; la <= 58; la++) { const d = tropAt(S.lon, la - 2)[0] - tropAt(S.lon, la + 2)[0]; if (d > m) { m = d; brP = [la, (tropAt(S.lon, la - 2)[0] + tropAt(S.lon, la + 2)[0]) / 2]; } } } return brP; }
-gLab('Break', 'jet stream here', '#e8590c', () => { const [la, h] = breakAt(); return P3(S.lon, la, h + 0.8); }, () => inG() && (S.cut && S.view === 'all' || S.jet), 1);
+gLab('Break', 'jet stream here', '#e8590c', () => { const [la, h] = breakAt(); return P3(S.lon, la, h + 0.8); }, () => inG() && (S.cut || S.jet), 1);
 // Höchste und tiefste Stelle der Fläche über dem Nordatlantik und Europa
 let hlK = '', HL = null; function hiLo() { const k = Math.round(S.t * 4); if (k !== hlK) { hlK = k; let a = [99], b = [0]; for (let la = 42; la <= 66; la += 1) for (let lo = -45; lo <= 40; lo += 1.5) { const z = TP.dayAt('zt', S.t, lo, la); if (z < a[0]) a = [z, lo, la]; if (z > b[0]) b = [z, lo, la]; } HL = { lo: a, hi: b }; } return HL; }
 const days = () => inG() && S.src === 'days', lbLo = gLab('Low tropopause', '', '#1d6fe0', () => { const [z, lo, la] = hiLo().lo; return P3(lo, la, z + 1.2); }, () => days() && S.shell, 2), lbHi = gLab('High tropopause', '', '#e0364b', () => { const [z, lo, la] = hiLo().hi; return P3(lo, la, z + 1.2); }, () => days() && S.shell, 2);
-const stX = () => { const c = CL || cloudAt(0); return (0.10 + 0.55 * smooth(ST.shear, 10, 60)) * Math.max(0, c.top - ST.base) * 1000; };
-const lbTr = label('Tropopause', '', '#7c3aed', () => S.view === 'side' ? V((S.place === 'celtic' ? 17000 : 40000) * (S.sheet ? 1 : 0.8), ST.trop * 1000, 0) : V(-26000 * (S.place === 'celtic' ? 0.4 : 1), ST.trop * 1000, 9000), () => inS() && S.sheet && S.view !== 'crew', 1);
+const stX = () => { const c = CL || cloudAt(0); return (0.04 + 0.26 * smooth(ST.shear, 10, 60)) * Math.max(0, c.top - ST.base) * 1000; };
+const lbTr = label('Tropopause', '', '#7c3aed', () => S.view === 'side' ? V(PLACES[S.place].W * 1.25, ST.trop * 1000, 3000) : V(-PLACES[S.place].W * 1.1, ST.trop * 1000, 3000), () => inS() && S.sheet && S.view !== 'crew', 1);
 label('Overshooting top', 'the dome above the anvil', '#e8590c', () => V(stX(), (CL ? CL.dome : 12) * 1000 + 300, 0), () => inS() && CL && CL.dome - CL.top > 0.3, 2);
 label('Anvil', 'the cloud spreads sideways', '#0e1b2c', () => V(stX() + CL.W * 0.62, CL.top * 1000 - 900, 0), () => inS() && S.view !== 'crew' && CL && CL.W > PLACES[S.place].W * 0.45, 3);
 label('Air around', 'white line', '#64748b', () => V(TAF.position.x + TAF.scale.x * 0.30, 3200, 0), () => sd() && TAF.visible, 4); label('Rising air', 'orange line', '#e8890c', () => V(TAF.position.x + TAF.scale.x * 0.26, 8600, 0), () => sd() && TAF.visible && CL && CL.top > 6, 4);
@@ -4353,7 +4600,7 @@ function hudHtml() {
   if (S.mode === 'storm') { const c = CL || cloudAt(0), top = Math.max(c.top, c.dome); return row('Cloud top', kft(top)) + row('Tropopause', kft(ST.trop)) + row(kurz('Temperature there', 'Temp.'), deg(ST.tropT)) + row(kurz('Strongest updraught', 'Updraught'), ST.deep ? Math.round(ST.wmax) + ' m/s' : '–', '', 1); }
   const a = fNow(); return row('Level', FLs(a.fl)) + row('Tropopause', hFL(a.trop)) + row(kurz('Outside temperature', 'Temp.'), deg(a.T)) + row('ISA', (Math.round(a.dev) ? sg(a.dev) : '±0') + ' °C') + row('Humidity', Math.min(100, Math.round(a.rh * 100)) + ' %', '', 1) + row('Ozone', o3S(a.o3)) + row('Wind', Math.round(a.wind) + ' kt', '', 1);
 }
-const cardOf = () => S.mode === 'globe' ? (S.src === 'days' && S.card !== 'season' ? 'merid' : S.card) : S.mode === 'storm' ? (TAF.visible ? null : 'storm') : 'fly';
+const cardOf = () => S.mode === 'globe' ? (S.src === 'days' && S.card !== 'season' ? 'merid' : S.card) : S.mode === 'storm' ? (TAF.visible ? null : 'storm') : phone() && S.view !== 'plane' ? null : 'fly';
 const CARDS = { prof: [drawProf, 480, 380, 'Red: temperature here. Violet: tropopause. Dashed: standard atmosphere.'], merid: [drawMerid, 480, 330, 'Height of the tropopause in flight levels from pole to pole.'], season: [drawSeason, 480, 330, 'Height of the tropopause here through the year.'], storm: [drawStorm, 480, 380, 'Red: air around. Orange: rising air. Violet: tropopause.'], fly: [drawFly, 480, 420, 'Violet line: tropopause. Below: outside temperature on your level.'] };
 const callEl = $('#call');
 function updCall() {
@@ -4400,7 +4647,7 @@ cv.addEventListener('pointerup', e => { if (!dn || S.mode !== 'globe' || Math.hy
 /* ---------- Grösse und Bildschleife ---------- */
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); sizeVol(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); uiDirty = true; if (!resize.a || Math.abs(resize.a - camera.aspect) > 0.04) { resize.a = camera.aspect; go(S.view, true); } }
 // Bildmitte neben die Wertekarte rücken, damit sie nichts verdeckt
-let shK = 0, shV = 0; function shiftView(st) { const w = stage.clientWidth, h = stage.clientHeight, hd = $('#hud'), on = hudOn(), ph = phone(), to = on && !ph ? (hd.offsetWidth + 16) / 2 : 0, tv = ph && on ? -h * (S.view === 'sect' || S.view === 'side' ? 0.15 : 0.07) : 0, k = st ? 1 : 0.12; if (shiftView.on !== on) { shiftView.on = on; if (!tw && S.mode !== 'globe') go(S.view, true); } shK += (to - shK) * k; shV += (tv - shV) * k; if (Math.abs(to - shK) < 0.3) shK = to; if (Math.abs(tv - shV) < 0.3) shV = tv; if (shK > 0.3 || Math.abs(shV) > 0.3) camera.setViewOffset(w, h, shK, shV, w, h); else camera.clearViewOffset(); }
+let shK = 0, shV = 0; function shiftView(st) { const w = stage.clientWidth, h = stage.clientHeight, hd = $('#hud'), on = hudOn(), ph = phone(), to = !on ? 0 : !ph ? (hd.offsetWidth + 16) / 2 : S.mode === 'storm' && S.view !== 'side' || S.mode === 'storm' && !S.board || S.view === 'plane' || S.mode === 'globe' && S.view === 'place' ? 62 : 0, tv = ph && on ? -h * (S.view === 'sect' ? 0.15 : S.mode === 'storm' ? 0.02 : 0.07) : 0, k = st ? 1 : 0.12; if (go.h !== on) { go.h = on; if (!tw && S.mode !== 'globe') go(S.view, true); } shK += (to - shK) * k; shV += (tv - shV) * k; if (Math.abs(to - shK) < 0.3) shK = to; if (Math.abs(tv - shV) < 0.3) shV = tv; if (shK > 0.3 || Math.abs(shV) > 0.3) camera.setViewOffset(w, h, shK, shV, w, h); else camera.clearViewOffset(); }
 let last = performance.now(), lastUi = 0; const _c0 = V(0, 0, 0);
 function frame(now, dt) {
   const g = onGlobe();
@@ -4412,7 +4659,7 @@ function frame(now, dt) {
     if (cut) { drawRing(); RING.rotation.y = Math.round(S.lon) * DEG; const q = P3(Math.round(S.lon) + 90, 0, 0).normalize(); HU.uCut.value.set(q.x, q.y, q.z, 1); } else if (!gl) { const q = _c0.set(0, 0, 1).applyQuaternion(gG.quaternion.clone().invert()); HU.uCut.value.set(q.x, q.y, q.z, 1); const c = gcP(S.route, 0.5, 0).normalize(); HU.uFade.value.set(c.x, c.y, c.z, TP.lenKm(RN.r) / 6371 * 0.5 + 0.34); placeWall(dt, now); } else HU.uCut.value.w = 0; if (gl) { HU.uFade.value.w = 0; drawPin(); }
     gKey.position.copy(camera.position).normalize().add(V(-0.35, 0.75, 0.15)).normalize(); drawGlobe(S.clouds && (S.src === 'days' || !gl));
   } else { if (S.mode === 'storm') placeStorm(dt, now); else placeAir(dt, now); drawLocal(); }
-  if (now - lastUi > 160 || uiDirty) { lastUi = now; uiDirty = false; setOut('#hudTab', hudHtml()); setOut('#tOut', tOut()); if (document.activeElement !== tSl) tSl.value = getT(); if (S.mode === 'globe') { const { z, t } = hNow(); setLabel(lbPin, km1(z), `${kft(z)}, ${deg(t)}`); if (S.src === 'days') { const q = hiLo(); setLabel(lbLo, 'Low tropopause', km1(q.lo[0]) + ' over cold air'); setLabel(lbHi, 'High tropopause', km1(q.hi[0]) + ' over warm air'); } if (S.src === 'year' && S.play) { $('#moSl').value = S.m; setOut('#moOut', MN[Math.floor(S.m) % 12]); } } if (S.mode === 'storm') setLabel(lbTr, 'Tropopause', kft(ST.trop)); if (S.mode === 'flight') { const a = fNow(), d = (a.trop - a.h) * 1000 * TP.FTM; setLabel(lbAc, FLs(a.fl), deg(a.T)); setLabel(lbSh, 'Tropopause', Math.abs(d) < 400 ? 'on your level' : fmt(Math.round(Math.abs(d) / 100) * 100) + ' ft ' + (d > 0 ? 'above you' : 'below you')); } }
+  if (now - lastUi > 160 || uiDirty) { lastUi = now; uiDirty = false; setOut('#hudTab', hudHtml()); setOut('#tOut', tOut()); if (document.activeElement !== tSl) tSl.value = getT(); if (S.mode === 'globe') { const { z, t } = hNow(); setLabel(lbPin, CITY[S.pin] ? CITY[S.pin][0] : 'Here', `${km1(z)}, ${deg(t)}`); if (S.src === 'days') { const q = hiLo(); setLabel(lbLo, 'Low tropopause', km1(q.lo[0]) + ' over cold air'); setLabel(lbHi, 'High tropopause', km1(q.hi[0]) + ' over warm air'); } if (S.src === 'year' && S.play) { $('#moSl').value = S.m; setOut('#moOut', MN[Math.floor(S.m) % 12]); } } if (S.mode === 'storm') setLabel(lbTr, 'Tropopause', kft(ST.trop)); if (S.mode === 'flight') { const a = fNow(), d = (a.trop - a.h) * 1000 * TP.FTM; setLabel(lbAc, 'A321neo', `${FLs(a.fl)}, ${deg(a.T)}`); setLabel(lbSh, 'Tropopause', Math.abs(d) < 400 ? 'on your level' : fmt(Math.round(Math.abs(d) / 100) * 100) + ' ft ' + (d > 0 ? 'above you' : 'below you')); } }
   updCall(); updLabels(); if (callEl.classList.contains('on')) $('#hint').classList.add('gone'); if (now - lastPanel > (S.play ? 250 : 900)) { lastPanel = now; drawCards(); }
 }
 function tick(now) { requestAnimationFrame(tick); const dt = clamp((now - last) / 1000, 0, 0.1); last = now; if (!window.TROP_STOP && !document.hidden) frame(now, dt); }

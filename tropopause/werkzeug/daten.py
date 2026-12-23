@@ -1,9 +1,9 @@
 # Schreibt die Wetterdaten des Modells «Tropopause» nach tropopause/daten/ (ERA5, Copernicus Climate Change Service, über gcp-public-data-arco-era5):
-#   jahr.js       Tropopause im Mittel jedes Monats (3°) und Temperatur und Westwind auf 24 Flächen als Jahresmittel + Jahresgang
+#   jahr.js       Tropopause Monat für Monat (3°, Mittel aus 192 Tagen von 1990 bis 2021, geglättet mit Jahres- und Halbjahresgang), Temperatur und Westwind auf 20 Flächen als Jahresmittel + Jahresgang
 #   tage.js       Tropopause, Wind und Wolken vom 14. bis 21. Februar 2022 alle 12 Stunden (Sturm Eunice) und vom 19. Juli 2022 (Hitze in Europa)
 #   strecken.js   Schnitte entlang von Flugstrecken an diesen Tagen: Temperatur, Höhe, Wind, Ozon, potenzielle Wirbelstärke, Wolken, Feuchte
 #   gewitter.js   vier echte Vertikalprofile für Gewitter
-# Aufruf: python3 werkzeug/daten.py <Zwischenspeicher> [jahr tage strecken gewitter]   (braucht numpy, scipy, numcodecs; «jahr» lädt rund 25 GB, die anderen zusammen 10 GB)
+# Aufruf: python3 werkzeug/daten.py <Zwischenspeicher> [jahr tage strecken gewitter]   (braucht numpy, scipy, numcodecs; «jahr» lädt rund 70 GB, die anderen zusammen 10 GB)
 import base64, concurrent.futures as cf, json, os, sys, zlib
 import numpy as np
 from scipy.ndimage import map_coordinates, gaussian_filter
@@ -35,7 +35,7 @@ def eins(d):                                                    # ein Zeitpunkt 
     b = lambda a: gaussian_filter(a, [0] * (a.ndim - 2) + [1.2, 1.2], mode=['nearest'] * (a.ndim - 1) + ['wrap'])[..., ::3, ::3]
     return d[1], b(zt), b(tt), b(T[KL]), b(U[KL]), b(Z[KL] / 9806.65)
 def jahr():
-    D = [(y, m, d, 12) for m in range(1, 13) for y, d in ((1994, 4), (1998, 14), (2003, 24), (2008, 9), (2014, 19), (2019, 27))]
+    D = [(1990 + 2 * i + m % 2, m, 1 + (i * 7 + 3 * m) % 28, 12) for m in range(1, 13) for i in range(16)]   # 192 Tage, 1990 bis 2021
     A = {m: [] for m in range(1, 13)}
     with cf.ProcessPoolExecutor(4) as ex:
         for r in ex.map(eins, D): A[r[0]].append(r[1:])
@@ -43,8 +43,9 @@ def jahr():
     ph = 2 * np.pi * (np.arange(12) + 0.5) / 12; C = np.stack([np.full(12, 1 / 12), np.cos(ph) / 6, np.sin(ph) / 6])
     har = lambda X: np.tensordot(C, np.stack(X), 1)             # Mittel, cos, sin
     T3, U3 = har(M[2]), har(M[3]); z3 = np.stack(M[4]).mean((0, 3))
+    C5 = np.stack([np.full(12, 1.)] + [f(k * ph) for k in (1, 2) for f in (np.cos, np.sin)]); W5 = C5.T @ np.linalg.inv(C5 @ C5.T) @ C5; glatt = lambda X: np.tensordot(W5, np.stack(X), 1)   # Jahresgang und halbjährlicher Gang: einzelne Wetterlagen fallen heraus
     write('jahr', dict(lv=[int(LV[k]) for k in KL], hz=np.round(np.stack(M[4]).mean((2, 3)).mean(0), 3).tolist(), zl=np.round(z3, 2).tolist()),
-          [('zt', np.stack(M[0]), 4, .06, 0), ('tt', np.stack(M[1]), 180, .3, 0), ('t0', T3[0], 180, .5, 0), ('t1', T3[1:], -32, .25, 0), ('u0', U3[0], -60, .5, 0), ('u1', U3[1:], -32, .25, 0)])
+          [('zt', glatt(M[0]), 4, .06, 0), ('tt', glatt(M[1]), 180, .3, 0), ('t0', T3[0], 180, .5, 0), ('t1', T3[1:], -32, .25, 0), ('u0', U3[0], -60, .5, 0), ('u1', U3[1:], -32, .25, 0)])
 DAYS = [(2022, 2, 14 + i // 2, 12 * (i % 2)) for i in range(15)] + [(2022, 7, 19, 12)]
 def tag(d):
     T, Z, PV, U, V, CC, TC = (load(v, *d, CACHE, 2) for v in ('t', 'z', 'pv', 'u', 'v', 'cc', 'tcc')); zt, tt = flaeche(T, Z, PV); W = np.hypot(U, V)
