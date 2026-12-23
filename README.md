@@ -354,7 +354,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (21)</summary>
+<summary><b>070 Operational Procedures</b> (22)</summary>
 
 **Hazards & emergencies**
 
@@ -374,6 +374,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Operations**
 
 - [Operator, AOC & Safety Management](operator/)
+- [Electronic Flight Bag](efb/)
 - [Pushback, Jet Blast & Ground Handling](pushback/)
 - [De-icing Fluids & Holdover Time](enteisung/)
 - [Stabilised Approach & Go-around](stabilised-approach/)
