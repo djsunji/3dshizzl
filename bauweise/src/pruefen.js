@@ -1,0 +1,36 @@
+// Prüft den Rechenkern und die Lektionen ohne Browser. Aufruf: node bauweise/src/pruefen.js
+const fs = require('fs'), path = require('path'), R = require('./js/05-rechnen.js');
+let ok = 0, bad = 0; const check = (n, c, v) => { if (c) ok++; else { bad++; console.log('FEHLER', n, v === undefined ? '' : v); } }, near = (a, b, d) => Math.abs(a - b) <= d;
+// Endmontage und Niet
+check('sechs Schritte', R.FAL.length === 6); check('Nietzahlen', R.FAL[2].riv === 3000 && R.FAL[3].riv === 2400);
+{ const a = R.tail(0), b = R.tail(1); check('Überstand 1,5 D', a.h === 1.5 && a.d === 1); check('Schliesskopf 1,5 D × 0,5 D', near(b.h, 0.5, 0.001) && near(b.d, 1.5, 0.001), b); check('Schaft füllt zuerst die Bohrung', R.fill(0) < 1 && R.fill(0.5) === 1 && R.tail(0.45).d < 1.25, R.tail(0.45)); for (let q = 0; q <= 1; q += 0.1) check('Volumen nimmt nie zu ' + q.toFixed(1), R.tail(q).v <= 1.5001); }
+// Zugstäbe
+{ const m = h => Object.fromEntries(Object.keys(R.MAT).map(k => [k, R.bar(k, h)])), s = m('size'), f = m('strength'), e = m('stiff'), sp = (o, L) => Math.max(...L.map(k => o[k].kg)) / Math.min(...L.map(k => o[k].kg)), ME = ['steel', 'ti', 'al'];
+  check('gleiche Dicke: Stahl hält am meisten und wiegt am meisten', s.steel.kg > s.ti.kg && s.ti.kg > s.al.kg && s.steel.cap >= s.cf.cap); check('gleiche Steifigkeit: Metalle gleich schwer', sp(e, ME) < 1.05, sp(e, ME)); check('gleiche Festigkeit: Metalle ähnlich schwer', sp(f, ME) < 1.15, sp(f, ME)); check('Kohlefaser längs: ein Fünftel', near(f.al.kg / f.cf.kg, 5.3, 0.4), f.al.kg / f.cf.kg); check('vier Richtungen: Vorsprung schrumpft', f.cq.kg > 2 * f.cf.kg && f.cq.kg < f.al.kg); check('1 mm Dehnung', near(e.al.mm, 1, 1e-6) && near(e.cf.mm, 1, 1e-6)); }
+// Blechprofile: gleiche Fläche, sehr verschiedene Durchbiegung (Text der Lektion)
+{ const w = k => R.sec(k).w; for (const k in R.PROF) check(k + ': 240 mm²', near(R.sec(k).A, 240, 2), R.sec(k).A); check('flach 79 mm', near(w('flat'), 79, 1), w('flat')); check('Z und I unter 0,1 mm', w('Z') < 0.1 && w('I') < 0.1); check('alle gefalteten unter 0,2 mm', ['L', 'Z', 'hat', 'I'].every(k => w(k) < 0.2)); check('tausendfach steifer', w('flat') / w('I') > 1000); }
+// Laminat
+{ const E = R.Eat; check('UD längs fast doppelt so steif wie Aluminium', E('ud', 0) / 71 > 1.8 && E('ud', 0) / 71 < 2); check('UD quer schwach', E('ud', 90) < 12); const q = [0, 15, 30, 45, 60, 90].map(t => E('quasi', t)); check('vier Richtungen: überall gleich', Math.max(...q) - Math.min(...q) < 0.5, q); check('Flügelhaut: längs mehr als quer', E('wing', 0) > 1.8 * E('wing', 90), [E('wing', 0), E('wing', 90)]); check('0/90: bei 45° weich', E('cross', 45) < 0.35 * E('cross', 0)); for (const k in R.LAY) { const a = R.LAY[k].a; check(k + ': symmetrisch', a.every((v, i) => v === a[a.length - 1 - i])); } check('Stabwert vier Richtungen = Laminat', near(R.MAT.cq.E, E('quasi', 0), 1)); }
+// Sandwich
+{ const a = R.sand(1), b = R.sand(2), c = R.sand(4); check('Vollblech', near(a.k, 1, 1e-6) && near(a.m, 1, 1e-6)); check('doppelt dick', near(b.k, 7, 0.1) && near(b.s, 3.5, 0.05), b); check('vierfach dick', near(c.k, 37, 0.1) && near(c.s, 9.25, 0.05), c); check('kaum schwerer', c.m < 1.12, c.m); }
+// Flügelbiegung
+{ const n = R.wingM('c172', false), s = R.wingM('c172', true), a = R.wingM('a321', false); check('ohne Strebe: am grössten an der Wurzel', near(Math.abs(n.M[0]), n.max, 1e-6)); check('mehr als dreimal so viel', n.max / s.max > 3, n.max / s.max); check('mit Strebe: an der Wurzel fast nichts', Math.abs(s.M[0]) < 0.15 * n.max, s.M[0]); check('an der Spitze null', Math.abs(n.M[n.M.length - 1]) < 0.02 * n.max && Math.abs(s.M[s.M.length - 1]) < 0.02 * n.max); check('Strebe zieht', s.V > 0); check('A321: im Bild der Achse', a.max > 1500 && a.max < 3000, a.max); }
+// Autoklav
+{ const c = R.cure; check('Anfang', c(0).T < 25 && c(0).p === 0 && c(0).c < 0.01); check('Druck 7 bar', near(c(100).p, 7, 0.05)); check('180 °C', near(Math.max(...[...Array(421).keys()].map(t => c(t).T)), 180, 1)); check('am Ende hart, kalt, ohne Druck', c(420).c > 0.97 && c(420).T < 60 && c(420).p < 0.1, c(420)); check('Luft weg, bevor das Harz hart ist', c(150).air < 0.1 && c(150).c < 0.5, c(150)); let q = -1; for (let t = 0; t <= 420; t += 5) { check('härtet nur ' + t, c(t).c >= q - 1e-9); q = c(t).c; } }
+// Stösse
+{ const cf = R.HIT.cf, al = R.HIT.al; check('5 J: Kohlefaser heil', cf(5).in < 5); for (const J of [15, 30]) check(J + ' J: innen Schaden, aussen kaum sichtbar', cf(J).in > 10 && cf(J).dent < R.BVID, cf(J)); check('50 J: Delle sichtbar', cf(50).dent > R.BVID, cf(50)); check('Aluminium: Delle immer sichtbar ab 15 J', al(15).dent > R.BVID); let q = -1; for (let J = 5; J <= 50; J += 5) { check('mehr Energie, mehr Schaden ' + J, cf(J).in >= q); q = cf(J).in; } }
+
+// Lektionen
+const read = f => fs.readFileSync(path.join(__dirname, 'js', f), 'utf8'), src = read('60-lektionen.js'), st = read('70-start.js'), page = fs.readFileSync(path.join(__dirname, 'page.html'), 'utf8'), L = new Function(src.slice(0, src.indexOf('let LES')) + 'return LESSONS;')().filter(x => x.t);
+const VIEWS = new Function(st.slice(st.indexOf('const VIEWS'), st.indexOf('function buildViews')) + 'return VIEWS;')(), S = new Function('window', read('10-basis.js').match(/const S = \{[\s\S]*?\};/)[0] + 'return S;')({});
+const names = [...st.matchAll(/L0\('\w+', \[[^\]]*\], '([^']+)'/g)].map(x => x[1].toLowerCase()).concat(Object.values(R.MAT).map(m => m.n.toLowerCase()), Object.values(R.PROF).map(p => p.n.toLowerCase()), ['0°', '+45°', '−45°', '90°']);
+const keys = new Set([...st.slice(st.indexOf('function act('), st.indexOf('function isActive')).matchAll(/k === '(\w+)'/g)].map(x => x[1])); for (const k of ['fa', 'bs', 'ws', 'rt', 'ft', 'cp', 'ct']) keys.add(k);
+const TABS = ['lessons', 'air', 'wing', 'join', 'mat'], MODES = Object.keys(VIEWS); check('30 Lektionen', L.length === 30, L.length); check('jedes Teil kommt vor', MODES.every(m => L.some(x => x.set.mode === m)), MODES.filter(m => !L.some(x => x.set.mode === m)));
+for (const x of L) {
+  check(x.t + ': vollständig', x.b && x.x && x.acts.length && x.q.a.length === 4 && x.q.c >= 0 && x.q.c < 4 && x.q.why); check(x.t + ': Watch beginnt mit einem Absatz', x.b.startsWith('<p>')); check(x.t + ': Antworten verschieden', new Set(x.q.a).size === 4); const md = x.set.mode; check(x.t + ': Ansicht', VIEWS[md].some(v => v[0] === x.set.view), x.set.view);
+  for (const k in x.set) check(x.t + ': Zustand ' + k, ['mode', 'view', 'run', 'to'].includes(k) || k in S, k);
+  for (const q of x.labels) check(x.t + ': Schild ' + q, names.some(y => y.startsWith(q.toLowerCase())), q);
+  for (const [c] of x.acts) { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); check(x.t + ': Knopf ' + c, keys.has(k)); if (k === 'view') check(x.t + ': Ansicht ' + v, VIEWS[md].some(y => y[0] === v)); if (k === 'tab') check(x.t + ': Reiter ' + v, TABS.includes(v)); if (k === 'mode') check(x.t + ': Teil ' + v, MODES.includes(v)); }
+}
+for (const x of page.matchAll(/data-act="(\w+):([^"]*)"/g)) { check('Menüknopf ' + x[1], keys.has(x[1])); if (x[1] === 'mode') check('Menü: Teil ' + x[2], MODES.includes(x[2])); }
+console.log(ok + ' in Ordnung, ' + bad + ' Fehler'); process.exit(bad ? 1 : 0);
