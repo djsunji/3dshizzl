@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-250 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+253 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (23)</summary>
@@ -246,7 +246,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (38)</summary>
+<summary><b>050 Meteorology</b> (39)</summary>
 
 **Atmosphere**
 
@@ -292,6 +292,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Volcanic Ash: Avoidance & Encounter](vulkanasche/)
 - [Mountain Flying: Over the Gotthard in a C172](gebirgsflug/)
 - [Sandstorm & Haboob](haboob/)
+- [Space Weather](weltraumwetter/)
 
 **Reports & images**
 
@@ -352,7 +353,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (20)</summary>
+<summary><b>070 Operational Procedures</b> (21)</summary>
 
 **Hazards & emergencies**
 
@@ -373,6 +374,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Operator, AOC & Safety Management](operator/)
 - [Pushback, Jet Blast & Ground Handling](pushback/)
+- [De-icing Fluids & Holdover Time](enteisung/)
 - [Stabilised Approach & Go-around](stabilised-approach/)
 - [Steep Approach: London City](steilanflug/)
 - [RVSM: Reduced Vertical Separation](rvsm/)
@@ -383,7 +385,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (21)</summary>
+<summary><b>081 Principles of Flight</b> (22)</summary>
 
 **Lift, drag & high speed**
 
@@ -393,6 +395,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Parasite Drag](widerstand/)
 - [Back Side of the Power Curve: Slower Needs More Thrust](power-curve/)
 - [Induced Drag & Winglets](winglets/)
+- [Ground Effect](ground-effect/)
 - [Wing Planforms & Configurations](fluegelformen/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
 - [Sonic Boom & Area Rule](sonic-boom/)
