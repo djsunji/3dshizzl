@@ -27,4 +27,4 @@ node power-curve/src/pruefen.js
 
 ## Hinweis
 
-Lernmodell, nicht für den Flugbetrieb. Widerstandsbeiwerte, Schub, Fahrten und Höhenverluste sind Lehrwerte, keine Herstellerdaten; Fahrten sind angezeigte Fahrten ohne Anzeigefehler. Das Flugzeug ist über dem Tal grösser gezeichnet als dessen Massstab. Die Angaben zu Asiana 214 (Zielfahrt 137 kt, tiefste Fahrt um 103 kt) stammen aus dem Bericht NTSB AAR-14/01, aus dem Gedächtnis wiedergegeben. Langsamflug nur mit Lehrperson und genug Höhe üben. Es gelten Flughandbuch und Verfahren des Betreibers.
+Lernmodell, nicht für den Flugbetrieb. Widerstandsbeiwerte, Schub, Fahrten und Höhenverluste sind Lehrwerte, keine Herstellerdaten; Fahrten sind angezeigte Fahrten ohne Anzeigefehler. Das Flugzeug ist über dem Tal grösser gezeichnet als dessen Massstab. Die Angaben zu Asiana 214 (Zielfahrt 137 kt, tiefste Fahrt um 103 kt) stammen aus dem Bericht NTSB AAR-14/01. Langsamflug nur mit Lehrperson und genug Höhe üben. Es gelten Flughandbuch und Verfahren des Betreibers.
