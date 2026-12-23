@@ -324,11 +324,12 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (2)</summary>
+<summary><b>082 Principles of Flight (H)</b> (3)</summary>
 
 **Rotor aerodynamics**
 
 - [Vortex Ring & Rotor Limits](rotorgrenzen/)
+- [Rotor Heads](rotorkoepfe/)
 
 **Anti-torque & tail rotor**
 
