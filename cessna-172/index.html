@@ -1901,7 +1901,7 @@ P_FLAPS.hinges = {}; P_AILS.hinges = {};
 [1, -1].forEach(s => {
   const W = P_WINGS.g, seg = (z0, z1, a, b, mat, cap) => mesh(loft([wingRing(s * z0, a, b), wingRing(s * z1, a, b)], { capA: cap ? true : null, capB: cap ? true : null }), mat);
   const wuv = g => sheetUV(g, p => { const w = wingSec(p.z), xc = clamp((w.x - p.x) / w.c, 0, 1); return [(Math.abs(p.z) - 0.25) / 0.92, p.y > wingPt(p.z, xc, true, 0).y, xc]; });
-  const skin = (z0, z1, a, b) => { const m = seg(z0, z1, a, b, MAT.sheet, true); wuv(m.geometry); m.userData.keep = true; return m; };
+  const skin = (z0, z1, a, b) => { const m = seg(z0, z1, a, b, MAT.sheet, true); wuv(m.geometry); const q = m.geometry.attributes.uv; for (let i = 2 * wingRing(s * z0, a, b).length; i < q.count; i++) q.setXY(i, 0.13, 0.175); m.userData.keep = true; return m; };          // Deckel ohne Blechstoss, sonst schimmert er am Rumpf in die Kabine
   W.add(skin(WING.root, WING.flap[0], 0, 1));
   W.add(skin(WING.flap[0], WING.flap[1], 0, WING.flap[2]));
   W.add(skin(WING.ail[0], WING.ail[1], 0, WING.ail[2]));
