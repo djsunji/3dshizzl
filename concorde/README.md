@@ -22,7 +22,7 @@ node concorde/src/build.js
 node concorde/src/pruefen.js
 ```
 
-`build.js` fügt alles zu `concorde/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
+`build.js` fügt alles zu `concorde/index.html` zusammen und nimmt den Rahmen, die Volumenwolken und die durchsichtigen Menschen im Cockpit (`glasmensch.js`) aus `gemeinsam/`. Mit `DEBUG=1` entsteht `debug.html` für automatische Prüfungen; diese Datei gehört nicht ins Repository.
 
 ## Hinweis
 

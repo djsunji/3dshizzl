@@ -7,7 +7,7 @@ const rd = f => fs.readFileSync(f, 'utf8').replace(/\n$/, '');
 const parts = fs.readdirSync(path.join(here, 'js')).filter(f => /^\d\d-.*\.js$/.test(f)).sort();
 const c172 = require(path.join(repo, 'propeller', 'src', 'c172-auszug.js'))(path.join(repo, 'cessna-172', 'src', 'js'));
 const a321 = require(path.join(repo, 'a321neo', 'src', 'a321-auszug.js'))(repo); new Function(a321);
-const js = '(function () {\n"use strict";\n' + c172 + '\n' + parts.map(f => '/* ---- ' + f + ' ---- */\n' + rd(path.join(here, 'js', f)).replace(/^if \(typeof module.*$/m, '')).join('\n') + '\n})();';
+const js = '(function () {\n"use strict";\n' + ['glasmensch.js', 'glas-besatzung.js'].map(f => '/* ---- gemeinsam/' + f + ' ---- */\n' + rd(path.join(repo, 'gemeinsam', f))).join('\n') + '\n' + c172 + '\n' + parts.map(f => '/* ---- ' + f + ' ---- */\n' + rd(path.join(here, 'js', f)).replace(/^if \(typeof module.*$/m, '')).join('\n') + '\n})();';
 new Function(js);
 let out = rd(path.join(here, 'page.html'));
 for (const [k, v] of [['/*RAHMEN*/', rd(path.join(repo, 'gemeinsam', 'rahmen.css'))], ['/*BASECSS*/', rd(path.join(here, 'base.css'))], ['/*RAHMENJS*/', rd(path.join(repo, 'gemeinsam', 'rahmen.js'))], ['/*A321*/', a321], ['/*JS*/', js]]) {

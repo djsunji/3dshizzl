@@ -98,20 +98,20 @@ const HM = (function () {
       qz.setFromAxisAngle(az, -o.kn[s]); L.compose(pp.set(0, -0.42, 0), qz, one); M.multiply(L); setK('shin', j, M); setK('shoe', j, M); }
   }
   function hide(i) { for (const k in IM) if (n2[k]) { setK(k, 2 * i, Z); setK(k, 2 * i + 1, Z); } else setK(k, i, Z); }
-  const POSE = { pilot: { th: [1.4, 1.4], kn: [1.1, 1.1], ar: [1.0, 1.0], vest: 0 }, sit: { th: [1.45, 1.45], kn: [1.4, 1.4], ar: [0.45, 0.45], vest: 0 }, brace: { th: [1.45, 1.45], kn: [1.55, 1.55], ar: [2.3, 2.3], vest: 0 }, stand: { th: [0, 0], kn: [0, 0], ar: [0.05, 0.05], vest: 0 }, slide: { th: [1.5, 1.42], kn: [0.12, 0.2], ar: [1.25, 1.25], vest: 0 }, raft: { th: [1.5, 1.45], kn: [0.9, 1.0], ar: [0.8, 0.8], vest: 0 } };
+  const POSE = { pilot: { th: [1.57, 1.57], kn: [1.45, 1.45], ar: [0.9, 0.9], vest: 0 }, sit: { th: [1.45, 1.45], kn: [1.4, 1.4], ar: [0.45, 0.45], vest: 0 }, brace: { th: [1.45, 1.45], kn: [1.55, 1.55], ar: [2.3, 2.3], vest: 0 }, stand: { th: [0, 0], kn: [0, 0], ar: [0.05, 0.05], vest: 0 }, slide: { th: [1.5, 1.42], kn: [0.12, 0.2], ar: [1.25, 1.25], vest: 0 }, raft: { th: [1.5, 1.45], kn: [0.9, 1.0], ar: [0.8, 0.8], vest: 0 } };
   const wk = { th: [0, 0], kn: [0, 0], ar: [0, 0], vest: 0 };
   const walk = (ph, a) => { const s = Math.sin(ph) * a; wk.th[0] = s; wk.th[1] = -s; wk.kn[0] = Math.max(0, -Math.cos(ph)) * a * 1.5; wk.kn[1] = Math.max(0, Math.cos(ph)) * a * 1.5; wk.ar[0] = -s * 0.9; wk.ar[1] = s * 0.9; return wk; };
   const done = () => { for (const k in IM) IM[k].instanceMatrix.needsUpdate = true; };
   return { IM, set, hide, POSE, walk, done };
 })();
+const CREWG = glasBesatzung(T, HM, { [NP - 2]: { tint: '#8fc0ff', stripes: 4, headset: true }, [NP - 1]: { tint: '#74dcc6', stripes: 3, headset: true } }, { low: TOUCH, linear: true, hdr: !!PIPE, parent: scene });   // Piloten durchsichtig, siehe gemeinsam/glas-besatzung.js
 // Rauchschutzhaube (PBE) und Handfeuerlöscher der Crew
 const PBE = [0, 1].map(() => { const m = mesh(new T.SphereGeometry(0.175, 20, 14), new T.MeshPhysicalMaterial({ color: lin('#f2c53a'), roughness: 0.2, transparent: true, opacity: 0.55, depthWrite: false }), ACF); m.scale.set(1, 1.15, 0.95); m.visible = false; return m; });
 // Piloten: Maske mit Schlauch und Rauchschutzbrille
-const PILY = E.CY + 0.13, PIL = [-0.56, 0.56].map(z => { const g = group(ACF, [OX - 3.52, PILY, z]); g.rotation.z = 0.12; const dk = mStd('#23272d', { roughness: 0.5 });
-  const mk = mesh(new T.SphereGeometry(0.066, 14, 10), mStd('#5b6470', { roughness: 0.6 }), g, [0.085, 0.70, 0]); mk.scale.set(1.0, 1.05, 0.9); mesh(new T.CylinderGeometry(0.032, 0.026, 0.07, 12), dk, g, [0.145, 0.685, 0], [0, 0, 1.4]);
+const PILX = 2.86, PILY = 3.875, PIL = [-0.56, 0.56].map(z => { const g = group(ACF, [OX - PILX + 0.065, PILY + 0.045, z]); const dk = mStd('#23272d', { roughness: 0.5 });
   const go = mesh(new T.CapsuleGeometry(0.036, 0.085, 4, 10), new T.MeshPhysicalMaterial({ color: lin('#9fd0e6'), roughness: 0.1, transparent: true, opacity: 0.75 }), g, [0.078, 0.79, 0], [Math.PI / 2, 0, 0]); go.scale.x = 0.9;
   mesh(new T.TorusGeometry(0.108, 0.011, 6, 24), dk, g, [0, 0.785, 0], [Math.PI / 2, 0, 0]);
-  const c = new T.CatmullRomCurve3([V(0.16, 0.66, 0), V(0.19, 0.42, 0.06 * Math.sign(z)), V(0.10, 0.16, 0.24 * Math.sign(z)), V(0, 0.0, 0.34 * Math.sign(z))]); mesh(new T.TubeGeometry(c, 20, 0.013, 8), dk, g); return { g, z }; });
+  return { g, z }; });
 const HANDX = extBottle(ACF, [0, 0, 0], 1.15); HANDX.visible = false;
 
 /* ---------- Wasser: Spritzer beim Aufsetzen ---------- */

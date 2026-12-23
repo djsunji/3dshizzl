@@ -19,6 +19,8 @@ node compass-swing/src/build.js
 node compass-swing/src/pruefen.js
 ```
 
+Die Menschen im Cockpit sind durchsichtig, mit Gehirn, Herz, Lunge und Adern. Sie kommen aus `gemeinsam/glasmensch.js` (über `gemeinsam/glas-besatzung.js`); nach Änderungen dort neu bauen.
+
 `build.js` fügt alles zu `compass-swing/index.html` zusammen und nimmt Rahmen und Volumenwolken aus `gemeinsam/`, die Cessna 172 aus `cessna-172/` (mit `instrumente/src/c172-auszug.js`), Bild, Umland und Menschen aus `unfall/src/` und den Schlepper aus `geschaeftsmodelle/src/`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.SWING`.
 
 ## Hinweis

@@ -5195,12 +5195,14 @@ return API;
 /* ---- gemeinsam/glasmensch.js ---- */
 // Durchsichtiger Mensch für alle Szenen mit einer Besatzung: gläserner Körper mit Kopf, Händen und Füssen, darin Gehirn, Augen,
 // Herz, Lunge und Adern (Arterien rot, Venen blau). Ein Netz mit weichen Gelenken, in der Art von koerper/ und informationsverarbeitung/.
-//   const GM = makeGlasmensch(THREE, { low, linear })       low: gröberes Netz (Telefon), linear: Farben der Zubehörteile linear umrechnen
+//   const GM = makeGlasmensch(THREE, { low, linear, pick }) low: gröberes Netz (Telefon), linear: Zubehörfarben linear umrechnen, pick: antippbar
 //   const p = GM.person({ tint, stripes, headset, stand })  Gruppe: Blick nach +x, y nach oben, links −z, Ursprung Hüfte auf dem Kissen (m)
 //     p.userData: up (Rumpf), hd (Kopf), arms[{ sh, tw, el, s }], legs[{ hip, kn, s }], belt, mask, hs (Gruppen zum Ein- und Ausblenden)
 //     p.userData.state({ shut, sick, brain, beat, own, op })  Augen zu, Blässe 0…1, Gehirn wach 1…0, Puls 0…1.5,
 //                                                           own: Blick aus den eigenen Augen (nur Arme und Beine), op Deckkraft
 //   GM.pose(p, { hands: [l, r], feet: [l, r], out })        Hände und Füsse zu Punkten im Rahmen von p führen (null = Ruhelage)
+//   GM.sitz({ at, k, lean, hands, feet, ... })             fertige, feste Figur: Ursprung at, Grösse k, Punkte im Rahmen des Ziels;
+//     userData.J: Orte der Gelenke { sh, el, ha, hip, kn, an } als [links, rechts]; helm: 'jet' (Helm und Maske) oder 'druck' (Druckanzug)
 //   GM.bake(p)                                              Haltung einfrieren: feste Netze ohne Gelenke (für Flugzeugseiten)
 // Alle Drehungen null = sitzend, Oberarme hängen, Unterarme nach vorn. stand: Netz in aufrechter Haltung gerechnet (für Kabinenbesatzung).
 function makeGlasmensch(T, opts) {
@@ -5312,7 +5314,7 @@ function makeGlasmensch(T, opts) {
   const turn = (m, F) => { const o = { pos: m.pos.slice(), nor: Array.from(m.nor), ind: m.ind }; for (let i = 0; i < o.pos.length; i += 3) { const p = F.out(o.pos[i], o.pos[i + 1]); const nx = o.nor[i], ny = o.nor[i + 1]; o.pos[i] = p[0]; o.pos[i + 1] = p[1]; o.nor[i] = nx * F.cs - ny * F.sn; o.nor[i + 1] = nx * F.sn + ny * F.cs; } return o; };
   const ball = (c, r, n) => { const g = new T.SphereGeometry(1, n || 18, Math.round((n || 18) * 0.7)), p = g.attributes.position, o = { pos: [], nor: [], ind: Array.from(g.index.array) }; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), l = Math.hypot(x / r[0], y / r[1], z / r[2]); o.pos.push(c[0] + x * r[0], c[1] + y * r[1], c[2] + z * r[2]); o.nor.push(x / r[0] / l, y / r[1] / l, z / r[2] / l); } return o; };
 
-  let HEAD = null, HANDM = null; const GEO = {}, Q = opts.low ? 1.35 : 1;
+  let HEAD = null, HANDM = null; const GEO = {}, Q = opts.low ? (opts.low === true ? 1.35 : opts.low) : 1;
   function geos(kind) {
     if (GEO[kind]) return GEO[kind];
     const R = rig(REST[kind]), P = parts(R), W = weigher(R, P), G = sink(), S = sink(), fixed = (b) => () => [[b, 0, 0, 0], [1, 0, 0, 0]];
@@ -5383,7 +5385,7 @@ void main(){
  if (vK.x < .5) { c = mix(vec3(.88, .17, .18), vec3(.25, .39, .85), smoothstep(.25, .75, vK.y)); float b = fract(vK.z * 15. - uT * .9 * uFlow), k = smoothstep(.55, .8, b) * (1. - smoothstep(.92, 1., b)); c = mix(c, vec3(.55, .5, .56), uSick * .45) * l + vec3(1., .86, .8) * k * .26 * min(uFlow, 1.) + sp * .35; }
  else if (vK.x < 1.5) c = mix(vec3(.80, .16, .17), vec3(.42, .22, .26), uSick * .6) * l + sp * .5;
  else { float d = vK.y; c = mix(vec3(.02, .03, .05), mix(vec3(.16, .36, .60), vec3(.10, .2, .36), smoothstep(.36, .56, d)), smoothstep(.22, .27, d)); c = mix(c, vec3(.95, .96, .97), smoothstep(.56, .61, d)); c = c * l + sp * .7; c = mix(c, uC * .72 * l, uShut); }
- gl_FragColor = vec4(c, 1.); }`;
+ gl_FragColor = vec4(c, uOp); }`;
   const T0 = { value: 0 }, now = () => { T0.value = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000 % 1000; };
   function mats(tint) {
     const u = { uC: { value: new T.Color(tint || '#8fbcf2') }, uK: { value: 0.86 }, uA: { value: 0.11 }, uT: T0, uSick: { value: 0 }, uBrain: { value: 1 }, uShut: { value: 0 }, uBeat: { value: 1 }, uFlow: { value: 1 }, uOp: { value: 1 }, uOwn: { value: 0 } };
@@ -5408,7 +5410,14 @@ void main(){
     const hs = grp(hd); if (o.headset) { const m = std('#262b32', { roughness: 0.4 }); add(hs, new T.TorusGeometry(0.116, 0.008, 8, 36, Math.PI), m, [-0.012, 0.108, 0], [0, Math.PI / 2, 0]).scale.set(0.84, 1, 1); for (const s of [-1, 1]) { add(hs, new T.CylinderGeometry(0.034, 0.034, 0.022, 28), m, [-0.014, 0.093, s * 0.094], [Math.PI / 2, 0, 0]); add(hs, new T.TorusGeometry(0.026, 0.0085, 8, 28), std('#12151a', { roughness: 0.8 }), [-0.014, 0.093, s * 0.083]); } add(hs, wire([[-0.01, 0.08, -0.105], [0.06, 0.045, -0.094], [0.108, 0.036, -0.04]], 0.0035), m); add(hs, new T.SphereGeometry(0.008, 12, 10), m, [0.109, 0.036, -0.036]); }
     const belt = grp(up); belt.visible = !!o.belt; { const m = std('#d9912b', { roughness: 0.8 }); for (const s of [-1, 1]) add(belt, wire([[-0.075, 0.62, s * 0.085], [-0.01, 0.678, s * 0.088], [0.06, 0.64, s * 0.086], [0.118, 0.53, s * 0.07], [0.118, 0.36, s * 0.04], [0.112, 0.22, 0.01 * s]], 0.0095, 30), m).scale.set(1, 1, 1); add(belt, new T.CylinderGeometry(0.028, 0.028, 0.018, 24), std('#c3c9cf', { metalness: 0.7, roughness: 0.3 }), [0.118, 0.21, 0], [0, 0, Math.PI / 2]); }
     const mask = grp(hd); mask.visible = !!o.mask; { const m = std('#e8d25a', { roughness: 0.45, transparent: true, opacity: 0.88 }), w = std('#eef1f4', { roughness: 0.5 }); add(mask, new T.SphereGeometry(0.043, 24, 16), m, [0.095, 0.045, 0]).scale.set(0.75, 1.1, 0.92); add(mask, new T.TorusGeometry(0.1, 0.0038, 6, 40), w, [-0.012, 0.062, 0], [Math.PI / 2, -0.15, 0]).scale.set(1.06, 0.88, 1); add(mask, wire([[0.122, 0.03, 0], [0.15, -0.08, 0.03], [0.12, -0.25, 0.12], [0.02, -0.42, 0.22]], 0.0065), w); }
-    g.traverse(q => { q.raycast = () => {}; });
+    if (o.helm) {   // Helm als Glasschale mit dunklerem Visier: das Gehirn bleibt sichtbar
+      const h = grp(hd), sh = (c, op, r) => std(c, { transparent: true, opacity: op, roughness: r, depthWrite: false, side: T.FrontSide }), put = (geo, m, x, y, z, a, b, c, ro) => { const q = add(h, geo, m, [x, y, z]); q.scale.set(a, b, c); q.renderOrder = (o.order || 3) + ro; q.userData.keep = true; return q; }, dr = o.helm === 'druck';
+      put(new T.SphereGeometry(1, 40, 28), sh(o.helmC || (dr ? '#f2f4f5' : '#c3cace'), 0.3, 0.25), dr ? 0.012 : -0.01, 0.118, 0, dr ? 0.165 : 0.142, dr ? 0.17 : 0.146, dr ? 0.155 : 0.128, 2);
+      put(new T.SphereGeometry(1, 40, 20, Math.PI - 1.15, 2.3, dr ? 0.8 : 0.95, dr ? 1.3 : 0.75), sh('#10161c', 0.5, 0.05), dr ? 0.016 : -0.006, 0.12, 0, dr ? 0.172 : 0.15, dr ? 0.172 : 0.15, dr ? 0.16 : 0.133, 3);
+      if (dr) { const r = add(h, new T.TorusGeometry(0.125, 0.018, 12, 44), std('#aeb6bd', { metalness: 0.8, roughness: 0.3 }), [0.004, -0.04, 0], [Math.PI / 2, 0, 0]); r.userData.keep = true; }
+      else { put(new T.SphereGeometry(1, 28, 20), std('#2d332c', { roughness: 0.8 }), 0.112, 0.045, 0, 0.042, 0.05, 0.043, 0); add(h, wire([[0.145, 0.02, 0], [0.165, -0.08, -0.02], [0.13, -0.2, -0.05], [0.115, -0.3, -0.1]], 0.012, 24), std('#22262a', { roughness: 0.9 })); }
+    }
+    if (!opts.pick) g.traverse(q => { q.raycast = () => {}; });
     const u = M.u; g.userData = { up, hd, head: hd, arms, legs, belt, mask, hs, skins, mat: M, kind, glas: true, tint: new T.Color(o.tint || '#8fbcf2'),
       state(s) { if (s.shut !== undefined) u.uShut.value = +s.shut; if (s.sick !== undefined) u.uSick.value = s.sick; if (s.brain !== undefined) u.uBrain.value = s.brain; if (s.beat !== undefined) { u.uBeat.value = s.beat; u.uFlow.value = Math.min(1, s.beat); } if (s.op !== undefined) u.uOp.value = s.op; if (s.own !== undefined) { u.uOwn.value = +s.own; up.children.forEach(c => { if (c.userData.zub) c.visible = !s.own; }); } } };
     if (o.stand) pose(g, { stand: true }); return g;
@@ -5426,17 +5435,27 @@ void main(){
       l.hip.rotation.order = 'YZX'; l.hip.rotation.set(0, -Math.atan2(z, Math.max(0.2, x)), Math.atan2(y, Math.hypot(x, z)) + A); l.kn.rotation.set(0, 0, C - Math.PI / 2); });
     return p;
   }
+  // Andere Fassung eines Stoffs mit eigenen Werten, sonst denselben (für Auswahl und Geisterbild auf den Flugzeugseiten)
+  function variant(m, v, o) { const u = {}; for (const k in m.uniforms) u[k] = k in v ? { value: v[k] } : m.uniforms[k]; return new T.ShaderMaterial(Object.assign({ uniforms: u, vertexShader: m.vertexShader, fragmentShader: m.fragmentShader, clipping: true, transparent: m.transparent, depthWrite: m.depthWrite }, o)); }
+  function sitz(o) {
+    const k = o.k || 1, at = o.at || [0, 0, 0], p = person(o), loc = q => q && V((q.x - at[0]) / k, (q.y - at[1]) / k, (q.z - (at[2] || 0)) / k), l = o.lean || 0;
+    pose(p, { lean: l, head: o.head || [0, 0, l], hands: (o.hands || []).map(loc), feet: (o.feet || []).map(loc), out: o.out }); p.updateMatrixWorld(true);
+    const J = {}, u = p.userData, w = (g, x, y) => { const q = V(x || 0, y || 0, 0).applyMatrix4(g.matrixWorld).multiplyScalar(k); q.x += at[0]; q.y += at[1]; q.z += at[2] || 0; return q; };
+    J.sh = u.arms.map(a => w(a.tw)); J.el = u.arms.map(a => w(a.el)); J.ha = u.arms.map(a => w(a.el, U)); J.hip = u.legs.map(a => w(a.hip)); J.kn = u.legs.map(a => w(a.kn)); J.an = u.legs.map(a => w(a.kn, 0, -0.42)); J.head = w(u.hd, 0, 0.115); J.neck = w(u.hd, -0.02, 0);
+    bake(p); for (const m of [u.mat.glass, u.mat.solid]) { m.userData.hi = m.transparent ? variant(m, { uC: new T.Color('#ffb040'), uA: 0.3 }) : m; m.userData.gh = variant(m, { uOp: 0.16 }, { transparent: true, depthWrite: false }); }
+    p.scale.setScalar(k); p.position.set(at[0], at[1], at[2] || 0); p.userData = { glas: true, J }; return p;
+  }
   function bake(p) {
     const par = p.parent; if (par) par.remove(p); const pos = p.position.clone(), qu = p.quaternion.clone(), sc = p.scale.clone(); p.position.set(0, 0, 0); p.quaternion.set(0, 0, 0, 1); p.scale.set(1, 1, 1); p.updateMatrixWorld(true);
     for (const m of p.userData.skins) {
       const g = m.geometry, B = m.skeleton.bones.map((b, i) => new T.Matrix4().multiplyMatrices(b.matrixWorld, m.skeleton.boneInverses[i]).elements), P = g.attributes.position.array, N = g.attributes.normal.array, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array, n = P.length / 3, p2 = new Float32Array(n * 3), n2 = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const w = sw[4 * i + k]; if (!w) continue; const e = B[si[4 * i + k]], x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2], a = N[3 * i], b = N[3 * i + 1], c = N[3 * i + 2]; for (let r = 0; r < 3; r++) { p2[3 * i + r] += w * (e[r] * x + e[4 + r] * y + e[8 + r] * z + e[12 + r]); n2[3 * i + r] += w * (e[r] * a + e[4 + r] * b + e[8 + r] * c); } }
       const h = new T.BufferGeometry(); h.setAttribute('position', new T.BufferAttribute(p2, 3)); h.setAttribute('normal', new T.BufferAttribute(n2, 3)); h.setAttribute('aK', g.attributes.aK); h.setIndex(g.index); if (m.userData.glas === 'glass') h.setAttribute('aO', g.attributes.position);
-      if (OLD) m.material.skinning = false; if (m.userData.glas === 'glass') m.material.vertexShader = m.material.vertexShader.replace('attribute vec4 aK;', 'attribute vec4 aK; attribute vec3 aO;').replace('vQ = position;', 'vQ = aO;'); const q = new T.Mesh(h, m.material); q.renderOrder = m.renderOrder; q.onBeforeRender = now; q.raycast = () => {}; q.userData = { glas: m.userData.glas, keep: true }; p.remove(m); p.add(q);
+      if (OLD) m.material.skinning = false; if (m.userData.glas === 'glass') m.material.vertexShader = m.material.vertexShader.replace('attribute vec4 aK;', 'attribute vec4 aK; attribute vec3 aO;').replace('vQ = position;', 'vQ = aO;'); const q = new T.Mesh(h, m.material); q.renderOrder = m.renderOrder; q.onBeforeRender = now; if (!opts.pick) q.raycast = () => {}; q.userData = { glas: m.userData.glas, keep: true }; p.remove(m); p.add(q);
     }
     p.position.copy(pos); p.quaternion.copy(qu); p.scale.copy(sc); p.userData.baked = true; if (par) par.add(p); return p;
   }
-  return { person, pose, bake, geos };
+  return { person, pose, bake, sitz, geos };
 }
 /* ---- 05-rechnen.js ---- */
 // Rechenkern: Ablauf der Informationsverarbeitung im Kopf, Reaktionszeit, Behalten, Übung und die Versuche.
