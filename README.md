@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-190 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+192 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (21)</summary>
@@ -274,7 +274,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>062 Radio Navigation</b> (13)</summary>
+<summary><b>062 Radio Navigation</b> (14)</summary>
 
 **Radio aids & radar**
 
@@ -285,6 +285,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [ILS from the Inside](ils/)
 - [GBAS & MLS](gbas-mls/)
 - [Primary, Secondary & Weather Radar](radar/)
+- [Radar Vectors & PAR](radar-vectors/)
 - [ADS-B & Surveillance](adsb/)
 - [CPDLC & ACARS](datalink/)
 
