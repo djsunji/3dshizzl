@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-202 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+203 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (21)</summary>
@@ -264,7 +264,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>061 General Navigation</b> (7)</summary>
+<summary><b>061 General Navigation</b> (8)</summary>
 
 **Earth, time & charts**
 
@@ -277,6 +277,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Compass Swing & Magnetism](compass-swing/)
 - [Wind Triangle & Dead Reckoning](winddreieck/)
+- [Relative Motion & Closing Speed](relative-motion/)
 - [VFR Navigation: Chart, Clock & Compass in a C172](sichtnavigation/)
 
 </details>
