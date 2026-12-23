@@ -9,7 +9,7 @@
 - Ride: Flug mit der A321neo quer durch den Strahl oder ihm entlang. Beginnt die Turbulenz, hält der Flug an und man entscheidet: halten, steigen, sinken oder abdrehen. Danach Minuten in Turbulenz im Vergleich, Last und EDR
 - 22 Lektionen, je mit Watch, Try it, «Exam tip» und Frage, dazu ein Quiz mit gerechneten Fragen
 
-Strahl, Turbulenzzone, Cirrus, Rauch und Fluctus sind echte Volumen: Ein Strahl läuft im Shader durch die Dichte, mit der Tiefe von Flugzeug und Gelände.
+Strahl, Turbulenzzone, Cirrus, Rauch und Fluctus sind echte Volumen: Ein Strahl läuft im Shader durch die Dichte, mit der Tiefe von Flugzeug und Gelände. Die Querschnitt-Wand ist aus Glas, leuchtende Stromfäden ziehen je nach Wind schneller oder langsamer durch den Strahl, und um das Flugzeug zeigen Luftfäden die Turbulenz (rot steigt, blau sinkt, in ruhiger Luft gerade).
 
 ## Bauen
 

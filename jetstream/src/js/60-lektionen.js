@@ -132,8 +132,8 @@ const LESSONS = [
     set: { mode: 'ride', view: 'chase', rc: 'fall', way: 'hold', t: 40, seeR: 'smoke' },
     b: `<p>Follow the A321neo into the front below a 130 kt jet. The value that matters is the load at the centre of gravity. Smooth flight is 1 g.</p>
 <p><b>Light:</b> up to 0.5 g more or less. <b>Moderate:</b> 0.5 to 1 g. Unsecured things move and walking is hard. <b>Severe:</b> more than 1 g. People and objects without belts hit the ceiling and the aircraft may be out of control for a moment.</p>
-<ul><li>The smoke is only shown for you. Switch it off to see the real sky.</li><li>Open the <b>Ride</b> tab to see the load as a curve.</li></ul>`,
-    acts: [['t:30', 'Before the front'], ['t:47', 'Moderate'], ['t:55', 'Worst part'], ['seeR:eyes', 'Clear sky'], ['seeR:smoke', 'Smoke'], ['tab:ride', 'Open the load curve']],
+<ul><li>The lines show how the air moves: red up, blue down. In smooth air they are straight. Switch them off to see the real sky.</li><li>Open the <b>Ride</b> tab to see the load as a curve.</li></ul>`,
+    acts: [['t:30', 'Before the front'], ['t:47', 'Moderate'], ['t:55', 'Worst part'], ['seeR:eyes', 'Clear sky'], ['seeR:smoke', 'Air made visible'], ['tab:ride', 'Open the load curve']],
     x: 'Change of load at the centre of gravity: light below 0.5 g, moderate 0.5 to 1.0 g, severe above 1.0 g. Severe turbulence must be reported.',
     q: { q: 'The load factor swings between 0.4 g and 1.6 g. Which intensity is this?', a: ['Moderate', 'Light', 'Severe', 'Extreme'], c: 0, why: 'The change is 0.6 g, between 0.5 and 1.0 g.' } },
   { t: 'EDR: the air, not the aircraft', s: 'A common scale', labels: ['A321neo'],
@@ -173,7 +173,7 @@ const LESSONS = [
     b: `<p>On 28 December 1997 a Boeing 747 cruised at FL 310 over the Pacific. In clear air the load went to <b>1.8 g</b> and within seconds to <b>−0.8 g</b>. One passenger without a belt died, about 100 people were injured.</p>
 <p>So the first step is always the same: <b>belts on</b>, for passengers and cabin crew.</p>
 <ul><li>Severe turbulence: fly the <b>turbulence penetration speed</b> from the QRH. It keeps margin to the stall and to the load limits.</li><li>Leave the autopilot on as long as it does its job. Do not chase the altitude and do not use the rudder.</li><li><b>Report</b> it: position, level, time, intensity, aircraft type. The next crew needs it.</li></ul>`,
-    acts: [['seeR:eyes', 'Clear sky'], ['seeR:smoke', 'With smoke'], ['t:42', 'Before the front'], ['t:55', 'Worst part']],
+    acts: [['seeR:eyes', 'Clear sky'], ['seeR:smoke', 'Air made visible'], ['t:42', 'Before the front'], ['t:55', 'Worst part']],
     x: 'Severe turbulence: belts, penetration speed, avoid large control inputs, report as a special air-report. A SIGMET warns others.',
     q: { q: 'What is the turbulence penetration speed for?', a: ['Margin to the stall in gusts and to the structural limits', 'Leaving the area as fast as possible', 'Saving fuel in bumpy air', 'Keeping the cabin quiet'], c: 0, why: 'Too slow, a gust can stall the wing. Too fast, a gust can overload the structure.' } },
   { t: 'More of it than before', s: 'Climate and CAT', labels: ['CAT', 'Jet core'],
