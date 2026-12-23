@@ -35,7 +35,7 @@ function applyVis() {
   const o = S.skin, set = (list, k) => list.forEach(m => { m.transparent = k < 0.995; m.opacity = k; m.depthWrite = k > 0.6; });
   set(SKINS, o);
   DECALS.forEach(m => { m.opacity = o; m.visible = o > 0.04; });
-  MAT.glass.opacity = 0.05 + 0.25 * o; MAT.glassD.opacity = inside() ? 0.1 : 0.05 + 0.6 * o;
+  MAT.glass.opacity = 0.05 + 0.25 * o; MAT.glassD.opacity = inside() ? 0.1 : 0.05 + 0.72 * o;
   crewVis(); capMeshes.forEach(m => { m.visible = S.cut && !isGhost(partOf(m)); });
   paintSky(false, S.skin); dirty = true; syncList();
 }
