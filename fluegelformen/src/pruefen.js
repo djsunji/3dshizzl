@@ -1,0 +1,33 @@
+// Prüft die Rechnungen und die Lektionen ohne Browser. Aufruf: node fluegelformen/src/pruefen.js
+const fs = require('fs'), path = require('path'), P = require('./js/05-rechnen.js');
+let n = 0, bad = 0; const ok = (t, c) => { n++; if (!c) { bad++; console.log('FEHLER:', t); } }, near = (a, b, e) => Math.abs(a - b) <= e;
+// Wo reisst es zuerst ab
+const F = (id, f) => P.firstStall(id, f || 'none'), A = (id, f) => P.alphaStall(id, f || 'none');
+ok('Rechteck: Wurzel zuerst', F('rect').t < 0.15); ok('verjüngt: weiter aussen', F('tap').t > 0.5 && F('tap').t < 0.8); ok('gepfeilt: Spitze zuerst', F('swept').t > 0.75); ok('nach vorn gepfeilt: Wurzel zuerst', F('fwd').t < 0.15);
+{ const q = P.stall('ell', 18.5, 'none').st.filter(p => p.t < 0.9).map(p => p.sep); ok('Ellipse: überall gleichzeitig', Math.max(...q) - Math.min(...q) < 0.12 && Math.min(...q) > 0.05); }
+ok('Ellipse hat den grössten Auftrieb', ['rect', 'tap', 'swept', 'fwd'].every(k => A('ell').CL > A(k).CL)); ok('Pfeilung kostet Höchstauftrieb', A('swept').CL < A('tap').CL);
+{ const d = a => P.stall('swept', a, 'none').dcp; ok('Druckpunkt wandert nach vorn', d(17) > 0.08 && d(9) < 0.01); ok('Rechteck bleibt ruhig', Math.abs(P.stall('rect', 15, 'none').dcp) < 0.02); }
+for (const f of ['wash', 'fence', 'saw', 'slat']) { ok(f + ' verschiebt den Abriss', F('swept', f).al > F('swept').al + 2); ok(f + ' bringt Auftrieb', A('swept', f).CL > A('swept').CL); ok(f + ' dämpft das Aufbäumen', P.stall('swept', 16, f).dcp < P.stall('swept', 16, 'none').dcp); }
+ok('Text: 11.5° ohne Hilfe', near(F('swept').al, 11.5, 0.01));
+// Delta
+{ const d = P.delta; ok('Wirbelauftrieb wächst', d(22).v > 4 * d(10).v); ok('Wirbel platzen', d(38).CL < d(32).CL); ok('Delta flacher als gerader Flügel', d(10).CL < P.stall('tap', 10, 'none').CL); ok('und reisst später ab', d(30).CL > d(20).CL); }
+// Echte Flugzeuge: Masse aus den Stationen gegen die Buchwerte
+const MAC = { a321: 4.19, c172: 1.49, x29: 2.2, conc: 27.7 }; for (const id in P.AC) { const a = P.AC[id], g = P.geo(a.w); ok(id + ': Spannweite', near(g.b, a.b, a.b * 0.02)); ok(id + ': Streckung', near(a.ar, a.b ** 2 / a.S, 1e-9)); ok(id + ': MAC länger als mittlere Tiefe', g.mac >= g.S / g.b - 1e-6); ok(id + ': MAC liegt im Flügel', g.sm > 0 && g.sm < g.h && g.xm > 0); }
+ok('A321: MAC', near(P.geo(P.AC.a321.w).mac, MAC.a321, 0.1)); ok('172: MAC', near(P.geo(P.AC.c172.w).mac, MAC.c172, 0.06)); ok('A321: Pfeilung 25°', near(P.geo(P.AC.a321.w).sw, 25, 1)); ok('X-29: Pfeilung -34°', near(P.geo(P.AC.x29.w).sw, -33.7, 1)); ok('B-2: Fläche', near(P.geo(P.AC.b2.w).S, 478, 20)); ok('Spitfire: Fläche', near(P.geo(P.AC.spit.w).S, 22.5, 0.6));
+ok('F-14: Spannweite vorn', near(P.f14Span(20), 19.54, 0.1)); ok('F-14: Spannweite hinten', near(P.f14Span(68), 11.65, 0.25)); ok('F-14: Fläche des Umrisses bleibt etwa gleich', near(P.geo(P.f14Wing(68)).S / P.geo(P.f14Wing(20)).S, 1, 0.25));
+// Pfeilung, Schiebeflug, Kräfte
+ok('Machzahl senkrecht', near(P.mach(0.78, 25).n, 0.707, 0.001)); ok('Pfeilung hebt die kritische Machzahl', P.mcritReal(25) > P.mcritReal(0)); ok('A321 fliegt darunter', P.mcritReal(25) > 0.78); ok('nie über 0.95', P.mcritReal(68) <= 0.95);
+ok('Pfeilflügel rollt vom Wind weg', P.slip(25, 5.1, 10, -2).roll < -0.05); ok('Hochdecker auch', P.slip(0, 1.7, 10, 4).roll < -0.02); ok('Tiefdecker ohne V-Form rollt in den Wind', P.slip(0, 0, 10, -4).roll > 0); ok('geradeaus gleich', near(P.slip(25, 5, 0).roll, 0, 1e-9));
+for (const id in P.LAY) for (const k of [0, 0.5, 1]) { const q = P.LAY[id], cg = q.cg[0] + (q.cg[1] - q.cg[0]) * k, t = P.trim(id, cg); ok(id + ': Summe ist das Gewicht', near(t.w + t.t, 1, 1e-9)); ok(id + ': Momente im Gleichgewicht', near(t.w * t.a + t.t * t.l - q.cm, 0, 1e-9)); ok(id + ': Richtung', id === 'lez' ? t.t > 0 : t.t < 0); }
+ok('Schwerpunkt hinten: weniger Abtrieb', P.trim('a321', 21.3).t > P.trim('a321', 19.9).t); ok('Ente vorn: mehr Last', P.trim('lez', 2.5).t > P.trim('lez', 2.74).t);
+for (const m of ['can', 'wing']) { const z = { a: 3, q: 0 }; let mx = 0, sw = 0, last = 0, ws = 0; for (let t = 0; t < 30; t += 0.02) { z.e = Math.max(0, Math.min(1, (t - 1) / 5)); const r = P.canStep(z, 0.02, m); mx = Math.max(mx, z.a); ws = Math.max(ws, r.ws); if (r.cs > 0.5 !== last > 0.5) sw++; last = r.cs; } if (m === 'can') { ok('Ente nickt auf und ab', sw > 6); ok('Hauptflügel reisst nie ab', mx < 12 && ws < 0.05); } else ok('falsche Auslegung bäumt sich auf', mx > 30); }
+ok('Deep Stall beim T-Leitwerk', P.wakeHit('crj9', 24).hit > 0.9); ok('normal ist es frei', P.wakeHit('crj9', 8).hit === 0); ok('tiefes Leitwerk frei', P.wakeHit('a321', 24).hit < 0.05);
+// Lektionen: Fragen, Knöpfe, Platzhalter, Schilder
+const rd = f => fs.readFileSync(path.join(__dirname, 'js', f), 'utf8'), src = rd('60-lektionen.js'), start = rd('70-start.js'), L = new Function(src.slice(src.indexOf('const LESSONS'), src.indexOf('for (const l of LESSONS)')) + 'return LESSONS;')().filter(l => !l.g);
+const keys = [...src.slice(src.indexOf('function lesVal')).matchAll(/case '(\w+)'/g)].map(m => m[1]), ACT = ['view', 'play', 'lay', 'mode', 'fsw', 'ac', 'demo', 'pick', 'al', 'mach', 'sw', 'beta', 'aoa', 'cg', 'elev', 'yawr', 'shape', 'fix', 'scale'], MODE = ['dim', 'mac', 'sweep', 'comp', 'dih', 'plain', 'vortex', 'elev', 'trim', 'can', 'deep', 'slip', 'wing'];
+const PLACE = {}; for (const p of ['tun', 'sky', 'cmp']) { const i = start.indexOf('  ' + p + ': {'), t = start.slice(i, start.indexOf('\n  },', i)); PLACE[p] = [...t.matchAll(/\b(\w+): \['/g)].map(m => m[1]); }
+ok('Anzahl Lektionen', L.length === 25); const typ = Object.values(P.AC).map(a => a.s);
+for (const l of L) { ok(l.t + ': Frage', l.q.a.length === 4 && new Set(l.q.a).size === 4 && l.q.c === 0 && l.q.why && l.x); ok(l.t + ': Knöpfe', l.acts.length >= 3); for (const m of l.b.matchAll(/data-v="(\w+)"/g)) ok(l.t + ': Wert ' + m[1], keys.includes(m[1])); ok(l.t + ': kein Gedankenstrich', !/[—–]/.test(JSON.stringify(l))); ok(l.t + ': Ansicht', PLACE[l.set.place].includes(l.set.view)); ok(l.t + ': Text in Watch und Try it', /^<p>/.test(l.b) && l.b.includes('<ul>'));
+  for (const [c] of l.acts) { const [k, v] = c.split(':'); ok(l.t + ': Knopf ' + c, ACT.includes(k) && (k !== 'view' || PLACE[l.set.place].includes(v)) && (!['ac', 'pick'].includes(k) || P.AC[v]) && (k !== 'shape' || P.SH[v]) && (k !== 'fix' || P.FIX[v]) && (k !== 'lay' || (MODE.includes(v.split('.')[0]) && P.AC[v.split('.')[1]]))); }
+  for (const s of l.labels) ok(l.t + ': Schild ' + s, start.includes("'" + s + "'") || typ.includes(s)); }
+console.log(bad ? bad + ' Fehler von ' + n : 'alles gut: ' + n + ' Prüfungen'); process.exit(bad ? 1 : 0);
