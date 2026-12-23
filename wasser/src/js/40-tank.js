@@ -1,0 +1,30 @@
+// Frischwassertank im Schnitt: Luftpolster, drei Druckquellen, Füllen, Überlauf, Entleeren.
+function makeTank(parent) {
+  const g = group(parent), U = { g }, a = 4.6, r = 1.95, ty = -0.55; board(g, -9.2, -4.7, 9.2, 5.0, -2.75);
+  U.w = lyingTank(g, [0, ty, 0], a, r, 1.1, 0.16, GRP, WAT); for (const x of [-3.0, 3.0]) { rbox(g, 0.5, 0.5, 2.3, STAND, [x, ty - r - 0.32, -1.3], null, 0.06, 0.03); halfRev(g, [[r + 0.16, -0.2], [r + 0.24, -0.2], [r + 0.24, 0.2], [r + 0.16, 0.2]], MATS.bolt, [x, ty], 0); }
+  // Luft im Tank: Teilchenzahl zeigt den Druck
+  const NA = 230, am = new T.InstancedMesh(new T.SphereGeometry(0.045, 8, 6), new T.MeshBasicMaterial({ color: lin('#bfe0ff'), toneMapped: false }), NA), o = new T.Object3D(), rd = rng(515), P = Array.from({ length: NA }, () => [rd(), rd(), rd() * TAU, 0.6 + rd()]); am.frustumCulled = false; g.add(am); let t = 0;
+  // Luftseite: drei Anschlüsse links oben, Sammelleitung, Rückschlagventil, in den Tank
+  const hx0 = -6.2, hy = 3.35, src = U.src = {};
+  duct(g, [[-8.4, 4.25, 0], [hx0, 4.25, 0]], 0.2, '#ffb27a', { bands: [0.01] }); duct(g, [[-7.0, 2.45, 0], [hx0, 2.45, 0]], 0.2, '#a9cbff', { bands: false }); duct(g, [[-8.3, 0.75, 0], [hx0, 0.75, 0]], 0.2, '#a9cbff', { bands: [0.01] }); duct(g, [[hx0, 0.55, 0], [hx0, 4.45, 0]], 0.2, '#a9cbff', { bands: false }); duct(g, [[hx0, 3.35, 0], [-2.6, 3.35, 0], [-2.6, ty + r - 0.1, 0]], 0.2, '#a9cbff', { bands: [0.99], rad: 0.5 });
+  const fan = group(g, [-7.7, 2.45, 0]); fullRev(fan, [[0, -0.7], [0.62, -0.7], [0.68, -0.6], [0.68, 0.5], [0.5, 0.65], [0, 0.65]], M.dark, [0, 0], 0); fullRev(fan, [[0.68, -0.35], [0.74, -0.35], [0.74, -0.2], [0.68, -0.2]], MATS.bolt, [0, 0], 0); U.led = glow('#42e283'); mesh(new T.SphereGeometry(0.1, 12, 8), U.led, fan, [-0.1, 0.72, 0]); fullRev(g, [[0.2, 0], [0.4, 0], [0.4, 0.3], [0.2, 0.3]], MATS.gold, [-8.6, 0.75], 0, { seg: 8 });
+  const reg = group(g, [-7.4, 4.25, 0]); fullRev(reg, [[0, -0.4], [0.42, -0.4], [0.42, 0.4], [0, 0.4]], MATS.gold, [0, 0], 0); fullRev(reg, [[0, 0.35], [0.5, 0.35], [0.5, 0.5], [0.3, 0.75], [0, 0.75]], MATS.bolt, [0, 0], 90);
+  // Rückschlagventil: Klappe
+  const cvb = group(g, [-4.4, 3.35, 0]); block(cvb, 'rv', { boxes: [[-0.6, -0.55, 0.6, 0.55, 0.5]], bores: [[[-1, 0], [1, 0], 0.22], [[-0.35, 0], [0.4, 0], 0.4]], h: 0.05, mat: STEEL, screws: false }); const fp = group(cvb, [-0.28, 0.36, -0.02]); rbox(fp, 0.07, 0.68, 0.5, REDP, [0, -0.34, -0.2], null, 0.02, 0.01); U.fp = fp;
+  U.fa = { bleed: arr(g, [[-8.4, 4.25], [hx0, 4.25], [hx0, 3.35], [-2.6, 3.35], [-2.6, 1.2]], '#ffb27a'), comp: arr(g, [[-7.0, 2.45], [hx0, 2.45], [hx0, 3.35], [-2.6, 3.35], [-2.6, 1.2]], '#dcebff'), ground: arr(g, [[-8.4, 0.75], [hx0, 0.75], [hx0, 3.35], [-2.6, 3.35], [-2.6, 1.2]], '#dcebff') };
+  // Belüftung und Überlauf rechts: Ventil, Leitung zur Klappe
+  duct(g, [[2.6, ty + r - 0.55, 0], [2.6, 2.6, 0], [7.4, 2.6, 0], [7.4, -4.3, 0]], 0.2, '#a9cbff', { bands: [0.99], rad: 0.5 }); U.vv = ballValve(g, [4.9, 2.6, 0], 0.22, 0, MATS.gold, 'bv'); U.fv = arr(g, [[2.6, 1.0], [2.6, 2.6], [7.4, 2.6], [7.4, -4.2]], '#dcebff'); U.fo = drops(g, [[2.6, 1.2, 0.05], [2.6, 2.6, 0.05], [7.35, 2.6, 0.05], [7.4, 0, 0.05], [7.4, -4.6, 0.05]], KW.fresh, { n: 60, v: 5, rad: 0.1 });
+  // unten: zu den Hähnen (rechts), Füllen und Entleeren (links)
+  const yb = ty - r; duct(g, [[1.6, yb - 0.05, 0], [1.6, -3.55, 0], [5.6, -3.55, 0], [5.6, 0.9, 0], [8.8, 0.9, 0]], 0.2, '#8fc4ff', { bands: [0.99], rad: 0.45 }); U.fu = arr(g, [[1.6, yb + 0.4], [1.6, -3.55], [5.6, -3.55], [5.6, 0.9], [8.8, 0.9]], '#1769d2');
+  duct(g, [[-1.6, yb - 0.05, 0], [-1.6, -3.7, 0], [-7.6, -3.7, 0], [-7.6, -4.4, 0]], 0.24, '#8fc4ff', { bands: [0.99], rad: 0.35 }); U.bv = ballValve(g, [-4.6, -3.7, 0], 0.25, 0, MATS.gold, 'bv2'); U.ff = arr(g, [[-7.6, -4.4], [-7.6, -3.7], [-1.6, -3.7], [-1.6, yb + 0.5]], '#1769d2'); U.fd = arr(g, [[-1.6, yb + 0.4], [-1.6, -3.7], [-7.6, -3.7], [-7.6, -4.6]], '#1769d2');
+  // Füllstand: Stabsonde
+  rod(g, [0.3, ty + r + 0.4, -0.5], [0.3, ty - r + 0.12, -0.5], 0.06, MATS.bolt); fullRev(g, [[0, 0], [0.3, 0], [0.3, 0.35], [0, 0.35]], MATS.lead, [0.3, ty + r + 0.14], 90).position.z = -0.5; wire(g, [[0.3, ty + r + 0.5, -0.5], [0.3, 2.9, -0.9], [0.3, 3.1, -1.6]], 0.045, '#ff9d2e', 0.2);
+  U.dq = dial(g, [0.5, 3.75, -1.4], 0.95, { max: 200, big: 50, small: 10, unit: 'litres', name: 'water', fs: 26 }); U.dp = dial(g, [-1.6, 3.75, -1.4].map((v, i) => i ? v : -1.75), 0.95, { max: 40, big: 10, small: 5, unit: 'psi', name: 'pressure', zones: [[20, 30, '#2fae5e'], [35, 40, '#d6362c']], fs: 26 }); // Sicherheitsventil
+  const rv = group(g, [3.9, ty + capR(3.9, a, r, 1.1) + 0.1, 0]); fullRev(rv, [[0, -0.1], [0.2, -0.1], [0.2, 0.3], [0.32, 0.3], [0.32, 0.7], [0, 0.7]], MATS.gold, [0, 0], 90);
+  let sh = 0; U.upd = (s, dt) => {
+    t += dt; U.w.set(s.w / 200); U.dq.set(s.w, dt); U.dp.set(s.p, dt); const nz = clamp((s.p + 14.7) / 40, 0.2, 1), y0 = ty + U.w.y, top = ty + r;
+    P.forEach((p, i) => { const on = i < NA * nz * clamp((top - y0) / 2.4, 0.12, 1), x = -a * 0.93 + 2 * a * 0.93 * ((p[0] + 0.02 * Math.sin(t * p[3] + p[2])) % 1), q = capR(x, a, r, 1.1) * 0.95, u = 0.5 + 0.5 * Math.sin(p[2] + t * p[3] * 1.6), y = lerp(y0 + 0.07, ty + q, u * 0.6 + p[1] * 0.4); o.position.set(x, y, 0.03); o.scale.setScalar(on && ty + q > y0 + 0.1 ? 1 : 0.0001); o.updateMatrix(); am.setMatrixAt(i, o.matrix); }); am.instanceMatrix.needsUpdate = true;
+    const q = s.air > 2 ? clamp(s.air / 250, 0.35, 1.2) : 0; for (const k in U.fa) U.fa[k].run(S.src === k && !s.svc ? q : 0); sh += ((q > 0 ? 1 : 0) - sh) * Math.min(1, dt * 6); fp.rotation.z = sh * 0.9; U.led.set(s.comp ? 1.6 : 0); fan.position.x = -7.7 + (s.comp ? 0.012 * Math.sin(t * 70) : 0);
+    U.vv.set(s.svc ? 1 : 0); U.bv.set(s.svc ? 1 : 0); U.fv.run(s.svc === 'fill' && s.over <= 0 ? 0.8 : 0); U.fo.set2(s.over > 0 ? 1 : 0); U.fu.run(s.out > 0.1 ? s.out / 5 : 0); U.ff.run(s.svc === 'fill' && s.p < 2 ? 1 : 0); U.fd.run(s.svc === 'drain' && s.w > 0 && s.p < 2 ? 1 : 0);
+  }; return U;
+}
