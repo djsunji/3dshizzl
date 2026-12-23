@@ -1,0 +1,29 @@
+// Bildschirme im Cockpit (PFD, ND, Triebwerke) und das PFD oben links im Standbild-Test. Sie zeigen immer die Wirklichkeit.
+const insC = $('#insC'), insG = insC.getContext('2d'); insC.width = 520; insC.height = 520;
+const DC = { g: '#3ce46c', c: '#33d3ff', w: '#f1f3f5' };
+function pfdOf(r) {
+  const c = S.mode === 'case' ? S.c : 'none', g = DC.g, cr = c === 'none', altT = { bulb: 2000, runway: 6000, ridge: 1800, taxiway: 3000, none: cr ? fzOf().clr : 0 }[c], fma = { bulb: [[['SPEED', g]], [[S.t < 0.5 || r.see ? 'ALT' : 'V/S', g]], [['HDG', g]]], runway: [[], [], []], ridge: [[['SPEED', g]], [[r.vs < -300 ? 'DES' : 'ALT', g]], [['NAV', g]]], taxiway: [[], [], []], none: [[['SPEED', g]], [[r.vs > 0 ? 'CLB' : 'DES', g]], [['HDG', g]]] }[c].concat([[], [['AP1', DC.w], ['1 FD 2', DC.w], ['A/THR', DC.w]]]); if (c === 'taxiway' || c === 'runway') fma[4] = [];
+  return { pwr: 1, roll: (r.bank || 0) * DEG, pitch: r.pitch || 0, slip: 0, fd: 0, fdp: 0, fdr: 0, ias: r.kt, iasT: Math.round(cr ? r.kt : c === 'taxiway' ? 134 : c === 'runway' ? 137 : r.kt), spdMan: false, vmax: 340, vls: Math.min(125, r.kt - 5), trend: 0, mach: 0, alt: r.ft, altT, altMan: true, gnd: r.agl < 2500, vs: r.vs, hdg: r.hdg, trk: r.hdg, fma, std: false, ils: null };
+}
+let scrT = -1e9, ewT = -1e9;
+function drawScreens(now, force) {
+  if ((S.mode !== 'case' || S.view !== 'cockpit') && S.mode !== 'freeze' && S.mode !== 'crew') return; if (!force && now - scrT < 90 && now > scrT) return; scrT = now; const r = S.r, ps = pfdOf(r), LS = S.mode === 'freeze' ? [AK.DU.pfd[0]] : AK.DU.pfd; for (const d of LS) { AK.drawPFD(d, ps); if (r.agl < 2500) AK.tx(d.x, String(Math.round(r.agl / 10) * 10), 238, 366, DC.g, 27, 'center', 700); AK.duEnd(d); } if (S.mode === 'freeze') insG.drawImage(AK.DU.pfd[0].cv, 0, 0, 520, 520);
+  if (S.mode === 'freeze' || (!force && now - ewT < 400 && now > ewT)) return; ewT = now; AK.drawISIS(AK.DU.isis, ps); const m = Object.assign({}, ps, { gs: Math.round(r.kt), tas: Math.round(r.kt), air: r.agl > 5, rng: 20 }); AK.DU.nd.forEach(d => AK.drawND(d, m)); const n2 = 0.6 + (r.n1 || 0.4) * 0.38, i = Math.round(r.conf);
+  AK.drawEWD(AK.DU.ewd, { pwr: 1, n1: [r.n1, r.n1], n2: [n2, n2], thr: 0.74, lim: ['CLB', '86.0%'], fob: 5200, slat: [0, 18, 22, 22, 27, 27][i] / 27, flap: [0, 10, 14, 21, 25, 25][i] / 25, conf: ['0', '1', '1+F', '2', '3', 'FULL'][i], memo: [] }); if (!drawScreens.sd) { drawScreens.sd = 1; AK.drawSD(AK.DU.sd, { pwr: 1, page: 'hyd', hyd: [3000, 3000, 3000], ptu: 0, rat: 0, eng: [1, 1], bluePump: 1, yelec: 0, tat: 12, sat: 11, gw: 75000 }); }
+}
+function liveCockpit(r) { const C_ = AK.COCKPIT; C_.thr.forEach(g => { g.rotation.z = -0.30 + clamp(r.n1 || 0.4, 0, 1) * 0.7; }); (AK.mov.gearLever || []).forEach(g => { g.position.y = r.gear > 0.5 ? -0.045 : 0.045; }); if (C_.flap) C_.flap.rotation.z = 0.28 - Math.min(4, Math.round(r.conf)) * 0.14; }
+
+/* ---------- Köpfe der Teilbilder ---------- */
+const ageTxt = s => (s < 90 ? Math.round(s) + ' s' : Math.floor(s / 60) + ' min ' + String(Math.round(s % 60)).padStart(2, '0') + ' s');
+function headOf(k) {
+  const r = S.r, m = S.m, c = S.c, see = m.see, a10 = v => fmt(Math.round(v / 10) * 10) + ' ft';
+  if (k === 'gap') return ['Both pictures in one', see ? 'Picture and reality agree' : 'Gap: ' + gapOf(c, r, m), ''];
+  const mv = see && (c === 'runway' || c === 'taxiway') ? [c === 'runway' ? 'Runway 26' : 'Taxiway C', 'now they see it'] : { bulb: [a10(m.ft), see ? 'climbing back' : 'level, on autopilot'], runway: r.ph === 'taxi' || r.ph === 'arc' ? ['Runway 22', 'taxiing to it'] : ['Runway 22', '2,135 m long'], ridge: [a10(m.agl), 'above the ground'], taxiway: ['Runway 28R', see || S.t >= 97 ? 'not the row below' : 'straight ahead'] }[c], rv = { bulb: [a10(r.ft), r.vs < -60 ? 'sinking ' + fmt(Math.max(50, Math.round(-r.vs / 50) * 50)) + ' ft/min' : r.vs > 60 ? 'climbing' : 'level'], runway: ['Runway 26', r.ph === 'taxi' ? 'the next one on the way' : r.over ? 'overrun' : r.ph === 'roll' ? fmt(Math.round(r.left / 10) * 10) + ' m left' : '1,067 m long'], ridge: [a10(r.agl), 'above the ground'], taxiway: S.t >= 97 || S.t > F.end - 20 && F.out.rec ? [a10(r.ft - 13), 'above the ground'] : ['Taxiway C', '4 aircraft waiting'] }[c];
+  return k === 'mind' ? ['In the crew’s heads', ...mv] : ['What really happens', ...rv];
+}
+const PH = { mind: $('#pMind'), real: $('#pReal'), gap: $('#pGap') }, VG = $('#vig'), setH = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } };
+function heads() {
+  const cs = S.mode === 'case' && !S.quiz; for (const k in PH) { const p = cs && PANES.find(q => q.k === k), e = PH[k]; e.hidden = !p; if (!p) continue; const [a, b, c] = headOf(k); e.classList.toggle('sm', p.w < 260 || p.h < 230); e.style.left = p.x + (p.w < 260 ? 6 : 10) + 'px'; e.style.top = p.y + (p.w < 260 ? 6 : 10) + 'px'; e.style.maxWidth = p.w - 14 + 'px'; const age = ageOf(S.c, S.t, S.tc), old = k === 'mind' ? `<em class="${age < 5 ? 'ok' : age < 40 ? '' : 'old'}">${S.m.see || age < 3 ? 'Just checked' : 'Last check ' + ageTxt(age) + ' ago'}</em>` : ''; setH(e, `<small>${a}</small><b>${b}</b>${c ? `<span>${c}</span>` : ''}${old}`); p.headW = e.offsetWidth + 8; p.head = Math.min(e.offsetHeight + 12, p.h * 0.4); }
+  const m = cs && PANES.find(q => q.k === 'mind'); VG.hidden = !m; if (m) { VG.style.cssText = `left:${m.x}px;top:${m.y}px;width:${m.w}px;height:${m.h}px;--a:${(0.25 + 0.75 * smooth(ageOf(S.c, S.t, S.tc), 0, 150)).toFixed(2)}`; }
+  const G = $('#gapPill'), r = PANES.find(q => q.k === 'real'), two = cs && m && r; const g = two && !S.m.see ? gapOf(S.c, S.r, S.m) : ''; G.hidden = !two || /^0 |^0°/.test(g); if (!G.hidden) { setH(G, g ? 'Gap ' + g : 'Same picture'); G.classList.toggle('ok', !g); const side = r.x > m.x; G.style.left = (side ? r.x - 1 : m.w / 2) + 'px'; G.style.top = (side ? (S.view === 'cockpit' ? m.y + m.h - 16 : m.y + m.h * 0.5) : r.y - 1) + 'px'; }
+}
