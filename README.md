@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-233 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+239 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (21)</summary>
@@ -122,11 +122,12 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>022 Instrumentation</b> (11)</summary>
+<summary><b>022 Instrumentation</b> (12)</summary>
 
 **Instruments & sensors**
 
 - [Flight Instruments: Pitot-Static, Gyros & Compass](instrumente/)
+- [Airspeeds: IAS to Mach](airspeeds/)
 - [Sensors & Engine Instruments](sensoren/)
 - [Radio Altimeter](radiohoehe/)
 
@@ -144,11 +145,12 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>031 Mass &amp; Balance</b> (4)</summary>
+<summary><b>031 Mass &amp; Balance</b> (5)</summary>
 
 **Loading & balance**
 
 - [Mass & Balance: Loading, CG & Trim](beladung/)
+- [Load Sheet & Last-Minute Changes](loadsheet/)
 - [Aircraft Weighing & Standard Masses](waegung/)
 - [Cargo Loading & Floor Limits](fracht/)
 
@@ -234,11 +236,12 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (33)</summary>
+<summary><b>050 Meteorology</b> (37)</summary>
 
 **Atmosphere**
 
 - [Standard Atmosphere & Density Altitude](isa/)
+- [Humidity & Dew Point](luftfeuchte/)
 - [Stability, Lapse Rates & Clouds](atmosphaere/)
 - [Cloud Atlas](wolkenatlas/)
 - [Contrails](contrails/)
@@ -253,6 +256,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Pressure Systems, Fronts & Weather Hazards](wettersystem/)
 - [Blocking Highs & Cut-off Lows](blocking/)
 - [Supercells, Tornadoes & Severe Thunderstorms](superzelle/)
+- [Squall Lines](squall-line/)
 - [Tropical Revolving Storms: Hurricanes, Typhoons & Cyclones](hurrikan/)
 - [Monsoon, ITCZ & Trade Winds](monsun/)
 - [Polar Lows & Arctic Cold-Air Outbreaks](polartief/)
@@ -270,9 +274,11 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Weather hazards**
 
 - [Aircraft Icing: Ice, Protection & De-Icing](vereisung/)
+- [Jet Stream & Clear-Air Turbulence](jetstream/)
 - [High-Altitude Ice Crystals](ice-crystals/)
 - [Lightning & Static](blitzschlag/)
 - [Fog & Low Visibility Operations](nebel/)
+- [White-out & Brown-out](whiteout/)
 - [Volcanic Ash: Avoidance & Encounter](vulkanasche/)
 - [Mountain Flying: Over the Gotthard in a C172](gebirgsflug/)
 
