@@ -241,7 +241,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (37)</summary>
+<summary><b>050 Meteorology</b> (38)</summary>
 
 **Atmosphere**
 
@@ -286,6 +286,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [White-out & Brown-out](whiteout/)
 - [Volcanic Ash: Avoidance & Encounter](vulkanasche/)
 - [Mountain Flying: Over the Gotthard in a C172](gebirgsflug/)
+- [Sandstorm & Haboob](haboob/)
 
 **Reports & images**
 
