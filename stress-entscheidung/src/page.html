@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>Stress &amp; Decision Making · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D lesson on stress and decision making for the ATPL subject Human Performance (040). A see-through pilot shows adrenaline and cortisol, a glass fills with stressors, a cockpit shows tunnel vision and startle, a Cessna 172 flies towards a closing mountain pass and an A321neo holds near Zurich while alternates close. 22 short lessons with experiments, exam tips and questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Stress <span class="lg">&amp; Decision Making</span><span class="sh">&amp; Decisions</span></h1><p>Stress and coping · arousal · startle and surprise · time pressure · biases · plan continuation · FOR-DEC</p></div><span class="ar-chip" title="040 Human Performance &amp; Limitations">040 Human Performance &amp; Limitations</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view: pilot, cockpit, Gotthard pass and map of the Alps">
+  <canvas id="cv"></canvas>
+  <div id="tun" hidden></div><div id="call" aria-live="polite"></div><div id="note" role="status"></div>
+  <div id="labels"></div>
+  <div id="load">Loading …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan.</p>
+  <div id="hud"><div class="hh"><b id="hudT">The glass</b></div><table id="hudTab"></table></div>
+  <div id="exp" role="group" aria-label="Experiment" hidden></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="100" step="0.05" value="0" aria-label="Time"><output id="tOut">0:00</output></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="stress" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>Stress</button><button type="button" class="ar-tab" role="tab" data-tab="cockpit" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>Cockpit</button><button type="button" class="ar-tab" role="tab" data-tab="pass" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-10 4 6 2-3 6 7z"/></svg>Pass</button><button type="button" class="ar-tab" role="tab" data-tab="divert" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9a4 4 0 014-4h10M15 1l4 4-4 4"/></svg>Divert</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. In several of them you are the test person: answer honestly, not cleverly.</p>
+    <div class="les" id="lessons"></div>
+    <h3 class="ar-h3">Show</h3>
+    <label class="opt"><span><b>Labels</b><small>Names in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn"></label>
+    <h3 class="ar-h3">In numbers</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">Heart rate, hormones, resistance and the glass with its blocks are teaching values: the course is right, the exact numbers differ from person to person and from day to day. The flight over the Gotthard uses the real terrain (swisstopo) and a Cessna 172, with invented weather. Fuel, times and storms at Zürich are invented too, and the reserve is a round number.</p>
+    <p class="ar-intro">Your results stay on this page and are gone when you close it. Content after the EASA learning objectives 040 03 03 (Decision making) and 040 03 06 (Stress). Teaching model, <b>not a psychological test and not for operating an aircraft</b>.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="stress" hidden>
+    <p class="ar-intro">What stress is, and what it does to the body.</p>
+    <div class="pick three"><button type="button" data-act="mode:load">The glass<small>Demand and limit</small></button><button type="button" data-act="mode:acute">90 minutes<small>The two waves</small></button><button type="button" data-act="mode:gas">12 weeks<small>Three phases</small></button></div>
+    <div class="sub" id="loadBox">
+      <h3 class="ar-h3">In the glass</h3>
+      <div class="pick" id="itemBox"></div>
+      <h3 class="ar-h3">Coping</h3>
+      <label class="opt"><span><b>Act</b><small>Give up the slot, route around the storm</small></span><input type="checkbox" class="ar-sw" id="actBtn"></label><label class="opt"><span><b>Think differently</b><small>Home and check weigh half</small></span><input type="checkbox" class="ar-sw" id="cogBtn"></label><label class="opt"><span><b>Breathe and move</b><small>The limit rises a little</small></span><input type="checkbox" class="ar-sw" id="symBtn"></label><label class="opt"><span><b>Experience</b><small>Flying tasks weigh less</small></span><input type="checkbox" class="ar-sw" id="expBtn"></label>
+      <h3 class="ar-h3">Life events of the last year</h3>
+      <div class="pick" id="lifeBox"></div>
+      <canvas class="scr chart" data-ch="life" width="640" height="126" aria-label="Life event points"></canvas>
+      <p class="scrcap">After Holmes and Rahe (1967), a selection. The points show a tendency, not your future.</p>
+    </div>
+    <div class="sub" id="acuBox" hidden><canvas class="scr chart" data-ch="acute" width="640" height="330" aria-label="Adrenaline and cortisol over 90 minutes"></canvas><p class="scrcap">Red: the time of the threat, minutes 2 to 7.</p></div>
+    <div class="sub" id="gasBox" hidden><label class="opt"><span><b>Rest in week 6</b><small>The stress stops</small></span><input type="checkbox" class="ar-sw" id="restBtn"></label><canvas class="scr chart" data-ch="gas" width="640" height="330" aria-label="Resistance over twelve weeks"></canvas></div>
+  </div>
+
+  <div class="ar-panel" data-panel="cockpit" hidden>
+    <p class="ar-intro">What pressure does to seeing and deciding.</p>
+    <div class="pick"><button type="button" data-act="mode:tunnel">The spotlight<small>Arousal and field of view</small></button><button type="button" data-act="mode:startle">Startle<small>Wake turbulence on approach</small></button><button type="button" data-act="mode:quick">Quick decisions<small>Experiment</small></button><button type="button" data-act="mode:rule">Find the rule<small>Experiment</small></button><button type="button" class="wide" data-act="mode:frame">Gain or loss?<small>Experiment</small></button></div>
+    <div class="sub" id="tunBox"><div class="slrow"><span>Arousal</span><output id="arOut"></output></div><input type="range" id="arSl" min="0.05" max="1" step="0.01" value="0.4" aria-label="Arousal"><canvas class="scr chart" data-ch="yerkes" width="640" height="330" aria-label="Performance over arousal"></canvas></div>
+    <div class="sub" id="staBox" hidden><div class="pick three"><button type="button" data-act="how:act">Act at once</button><button type="button" data-act="how:roc">Observe first</button><button type="button" data-act="how:brief">Briefed</button></div><canvas class="scr chart" data-ch="startle" width="640" height="330" aria-label="Room to think after the startle"></canvas><p class="scrcap">Room to think: how much of the head is free for the task.</p></div>
+    <div class="sub" id="quiBox" hidden><label class="opt"><span><b>In a hurry</b><small>Three seconds for each decision</small></span><input type="checkbox" class="ar-sw" id="pressBtn"></label></div>
+  </div>
+
+  <div class="ar-panel" data-panel="pass" hidden>
+    <p class="ar-intro">A Cessna 172 on the way over the Gotthard, and the clouds come down.</p>
+    <div class="pick"><button type="button" data-act="go:fly">Fly it yourself<small>When do you turn back?</small></button><button type="button" data-act="mode:pass">Look back<small>The whole flight</small></button><button type="button" data-act="mode:eyes">Fresh eyes<small>Six single pictures</small></button><button type="button" data-act="mode:anchor">How far?<small>Estimate the distance</small></button></div>
+    <label class="opt"><span><b>Gate in the valley</b><small>Cloud base 2,000 ft above the pass, or back</small></span><input type="checkbox" class="ar-sw" id="gateBtn"></label>
+    <h3 class="ar-h3">Cloud base</h3>
+    <canvas class="scr chart" data-ch="base" width="640" height="330" aria-label="Cloud base over time"></canvas>
+  </div>
+
+  <div class="ar-panel" data-panel="divert" hidden>
+    <p class="ar-intro">Holding near Zürich in a thunderstorm. Every minute costs 40 kg, and doors close.</p>
+    <h3 class="ar-h3">Leave now for</h3>
+    <div class="pick"><button type="button" data-act="div:zrh">Zürich<small>when it opens</small></button><button type="button" data-act="div:bsl">Basel<small>62 NM</small></button><button type="button" data-act="div:fdh">Friedrichshafen<small>34 NM</small></button><button type="button" data-act="div:mxp">Milan Malpensa<small>98 NM</small></button></div>
+    <div class="out" id="divOut"></div>
+    <h3 class="ar-h3">Open doors</h3>
+    <canvas class="scr chart" data-ch="doors" width="640" height="260" aria-label="How long each airport can be used"></canvas>
+    <h3 class="ar-h3">The same plan on 100 days</h3>
+    <div class="slrow"><span>Hold at most until</span><output id="dayOut"></output></div><input type="range" id="daySl" min="0" max="75" step="1" value="45" aria-label="Limit of the hold in minutes">
+    <canvas class="scr chart" data-ch="hundred" width="640" height="270" aria-label="Result of the same plan on 100 days"></canvas>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*A321*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
