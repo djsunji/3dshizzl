@@ -115,13 +115,9 @@ const FP = { u0: -0.2, u1: 2.8, v0: -0.37, v1: 0.43 };
   // Windsack
   mesh(new T.CylinderGeometry(0.0004, 0.0004, 0.008, 4), wall, RWY, [0.3, 0.0045, 0.06]); mesh(new T.ConeGeometry(0.0012, 0.005, 8, 1, true), st('#e8641a', { side: T.DoubleSide }), RWY, [0.3025, 0.008, 0.06], [0, 0, Math.PI / 2]);
   // Anflugbefeuerung 27: 900 m Mittellinie mit Querbalken; PAPI an beiden Enden; Randfeuer
-  const P = [], bar = (u, v) => P.push([u, v]);
-  for (let u = 0.03; u <= 0.9; u += 0.03) for (const k of [-1, 0, 1]) bar(-u, k * 0.003);
-  for (const u of [0.15, 0.3, 0.45, 0.6, 0.75]) for (let k = -5; k <= 5; k++) bar(-u, k * 0.004);
-  const ed = []; for (let u = 0; u <= RWY_LEN; u += 0.06) for (const s of [-1, 1]) ed.push([u, s * 0.024]);
   // Lichter als runde Punkte in fester Bildgrösse: von weitem sichtbar, aus der Nähe nicht klobig
-  const RT = (() => { const K = canvasTex(32, 32), q = K.g.createRadialGradient(16, 16, 2, 16, 16, 15); q.addColorStop(0, '#fff'); q.addColorStop(0.55, 'rgba(255,255,255,.95)'); q.addColorStop(1, 'rgba(255,255,255,0)'); K.g.fillStyle = q; K.g.fillRect(0, 0, 32, 32); K.t.needsUpdate = true; return K.t; })();
+  const RT = (() => { const K = canvasTex(32, 32), q = K.g.createRadialGradient(16, 16, 2, 16, 16, 15); q.addColorStop(0, '#fff'); q.addColorStop(0.3, 'rgba(255,255,255,.9)'); q.addColorStop(0.6, 'rgba(255,255,255,.22)'); q.addColorStop(1, 'rgba(255,255,255,0)'); K.g.fillStyle = q; K.g.fillRect(0, 0, 32, 32); K.t.needsUpdate = true; return K.t; })();
   const pr = renderer.getPixelRatio(), dots = (L, c, s, y) => { const p = []; for (const q of L) p.push(q[0], q[0] < 0 ? hAt(THR.x + dirT(RWY_TRK).x * q[0], THR.z + dirT(RWY_TRK).z * q[0]) - THR_EL + 0.004 : y, q[1]); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); const m = new T.Points(g, new T.PointsMaterial({ color: c, size: s * pr, sizeAttenuation: false, map: RT, transparent: true, depthWrite: false })); m.raycast = () => {}; m.renderOrder = 2; RWY.add(m); };
-  dots(P, '#fff7d6', 3, 0.002); dots(ed, '#fff4cf', 2.4, 0.0015); dots([...Array(9)].map((_, i) => [0, (i - 4) * 0.0055]), '#38d07a', 3, 0.0012); dots([...Array(9)].map((_, i) => [RWY_LEN, (i - 4) * 0.0055]), '#38d07a', 3, 0.0012);
-  for (const [k0, c] of [[0, '#ff3b3b'], [2, '#ffffff']]) dots([0, 1].flatMap(k => [[0.4, -0.04 - (k + k0) * 0.009], [RWY_LEN - 0.4, 0.04 + (k + k0) * 0.009]]), c, 5, 0.002);
+  // Anflug- und Pistenlichter zeichnet 28-anlage.js, hier bleibt das PAPI
+  for (const [k0, c] of [[0, '#ff3b3b'], [2, '#ffffff']]) dots([0, 1].flatMap(k => [[0.4, -0.04 - (k + k0) * 0.009], [RWY_LEN - 0.4, 0.04 + (k + k0) * 0.009]]), c, 6, 0.002);
 })();

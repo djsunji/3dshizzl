@@ -15,9 +15,10 @@ const CKBULK = E.pickables.filter(o => o.userData.pid === 'bulk' || o.userData.p
 const inCab = v => v === 'pilot';
 const OWN = group(scene), OWNM = group(OWN); OWN.rotation.order = 'YZX'; OWNM.scale.setScalar(0.001);
 const cabScene = new T.Scene(), cabCam = new T.PerspectiveCamera(52, 1, 0.04, 60);
-{ const h = new T.HemisphereLight(0xeaf2ff, 0x59606b, 0.85), k = new T.DirectionalLight(0xfff1dc, 0.8), r = new T.DirectionalLight(0xbfd6ff, 0.25); k.position.set(-3, 8, 4); r.position.set(6, 3, -6); cabScene.add(h, k, r); cabScene.userData = { h, k }; }
+{ const h = new T.HemisphereLight(0xeaf2ff, 0x59606b, 0.85), k = new T.DirectionalLight(0xffdcae, 0.9), r = new T.DirectionalLight(0xbfd6ff, 0.25); k.position.set(-3, 8, 4); r.position.set(6, 3, -6); cabScene.add(h, k, r); cabScene.userData = { h, k }; }
 let inside = null;
-function setInside(on) { if (on === inside) return; inside = on; for (const k of ['cabin', 'interior']) E.G[k].visible = on; CKBULK.forEach(o => { o.visible = !on; }); (on ? cabScene : OWNM).add(ACP); }
+const CKLIGHT = [];   // Cockpitlicht des A321neo: Reichweite in Metern, darum nur in cabScene an
+function setInside(on) { if (on === inside) return; inside = on; for (const k of ['cabin', 'interior']) E.G[k].visible = on; CKBULK.forEach(o => { o.visible = !on; }); CKLIGHT.forEach(o => { o.visible = on; }); (on ? cabScene : OWNM).add(ACP); }
 /* ---------- Abzüge: Geist (durchscheinend) und Flugzeug auf der Piste ---------- */
 E.pose({ gear: 1, conf: 5, speedbrake: 0, spoiler: 0, ths: 0, pitch: 0, roll: 0, yaw: 0 }); setInside(false);
 function flatCopy(mat) {
@@ -54,7 +55,7 @@ function placeAc(dt) {
   const a = S.ac; if (!a) return; const k = OWN.scale.x, cab = inCab(S.view), q = v => Math.round(v * 40) / 40; setInside(cab);
   const da = a.bank < -1 ? -1 : a.bank > 1 ? 1 : 0, al = FL.P.align !== undefined && a.t >= FL.P.align && !a.ga && a.ph === 'flare' ? clamp(w180(a.hdg - 270) / 6, -1, 1) : a.ph === 'roll' ? clamp((FL.o.cw || 0) / 30 * a.kt / 140 + w180(a.hdg - 270) / 8, -0.6, 0.6) : 0;
   const p = { gear: q(a.gear), conf: q(a.conf), roll: q(clamp(da * 0.2, -1, 1)), pitch: q(clamp(((a.nz || 1) - 1) * 1.6 + 0.12, -0.6, 0.8)), yaw: q(-al), spoiler: a.ph === 'roll' && a.lev === 'IDLE' ? 1 : 0 }, pk = JSON.stringify(p); if (pk !== pose0) { pose0 = pk; E.pose(p); }
-  setAtt(OWN, a, k); OWN.visible = S.view !== 'sys'; setShadow(OWNSH, a.x, Y(a.ft), a.z, a.hdg, LEN * k, !cab);
+  setAtt(OWN, a, k); OWN.visible = S.view !== 'sys'; setShadow(OWNSH, a.x, Y(a.ft), a.z, a.hdg, LEN * k, !cab && S.view !== 'sys');
   const lv = LVA[a.lev] ?? 0.74; levA += dt < 0 ? lv - levA : clamp(lv - levA, -1.6 * dt, 1.6 * dt);
   const g = S.gh; if (g) { const G = ghost(), sep = Math.hypot(g.x - a.x, Y(g.ft - a.ft), g.z - a.z); G.visible = S.view !== 'sys' && sep > LEN * k * (cab ? 1.4 : 0.07); G.scale.setScalar(k); setAtt(G, g, k); } else if (GHOST) GHOST.visible = false;
   const b = FL.o.f === 'bend' && FL.P.fault !== undefined && S.t > FL.P.fault - 8 && S.t < FL.P.fault + 30; if (b) departing(S.t - FL.P.fault + 3); if (DEP) DEP.visible = b;

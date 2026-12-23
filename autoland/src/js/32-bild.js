@@ -23,7 +23,7 @@ const MON = group(scene);
   tubeGeo(l, L.geometry); MON.add(L, pane(Q, CP.lost, 0.13)); }
 
 /* ---------- Geflogene Bahn ---------- */
-const mkPath = () => { const d = tubes(4), c = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.15, depthWrite: false, side: T.DoubleSide, fog: false })); d.renderOrder = 8; c.renderOrder = 3; c.frustumCulled = false; c.raycast = () => {}; scene.add(d, c); return { d, c, T: [], K: [] }; };
+const mkPath = () => { const d = tubes(4), c = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.15, depthWrite: false, side: T.DoubleSide, fog: false })); d.renderOrder = 8; c.renderOrder = 3; c.frustumCulled = false; c.raycast = () => {}; const h = new T.Mesh(d.geometry, lineMat(15, { fragmentShader: 'varying vec4 vCol; void main(){ gl_FragColor = vec4(vCol.rgb, 0.13); }', depthTest: true })); h.renderOrder = 7; h.frustumCulled = false; h.raycast = () => {}; scene.add(d, c, h); return { d, c, h, T: [], K: [] }; };
 const PO = mkPath(), PG = mkPath();
 const phase = (r, F) => { const P = F.P; if (r.ga) return 'ga'; if (P.fault !== undefined && r.t >= P.fault && (r.ap === 0 && !r.man || (F.o.arch === 'mono' && F.o.f === 'ap1') || (F.o.f === 'roll' && !r.man))) return 'lost'; if (r.ph === 'roll') return 'roll'; if (r.ph === 'flare') return 'flare'; return P.land !== undefined && r.t >= P.land ? 'land' : 'ils'; };
 function buildPath(P_, F, col) {
@@ -38,7 +38,7 @@ let pathN = '';
 function drawPaths() {
   const k = FL_N + ''; if (k !== pathN) { pathN = k; buildPath(PO, FL, null); if (FG) buildPath(PG, FG, CGO); }
   const vis = !S.quiz && !inCab(S.view) && S.view !== 'sys' && S.mode !== 'drill';
-  for (const [P_, F, on] of [[PO, FL, vis], [PG, FG, vis && !!FG]]) { P_.d.visible = on; P_.c.visible = on && S.view !== 'chase' && S.view !== 'top'; if (!on) continue; let lo = 0, hi = P_.T.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (P_.T[m] <= S.t) lo = m; else hi = m - 1; } const n = P_.K[lo] || 0; P_.d.geometry.setDrawRange(0, n * SIDES * 6); P_.c.geometry.setDrawRange(0, n * 6); }
+  for (const [P_, F, on] of [[PO, FL, vis], [PG, FG, vis && !!FG]]) { P_.d.visible = P_.h.visible = on; P_.c.visible = on && S.view !== 'chase' && S.view !== 'top'; if (!on) continue; let lo = 0, hi = P_.T.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (P_.T[m] <= S.t) lo = m; else hi = m - 1; } const n = P_.K[lo] || 0; P_.d.geometry.setDrawRange(0, n * SIDES * 6); P_.c.geometry.setDrawRange(0, n * 6); }
 }
 
 /* ---------- Pfosten an den Moduswechseln ---------- */
@@ -52,7 +52,7 @@ function drawPosts() {
 
 /* ---------- Radiohöhe: Strahl vom Rumpf zum Boden, Skala 100 bis 10 ft neben der Bahn ---------- */
 const RAB = tubes(3); RAB.renderOrder = 8; scene.add(RAB); const RASC = tubes(1.4); RASC.renderOrder = 4; scene.add(RASC);
-{ const z = 0.0305, xa = THR27.x + 0.16, xb = THR27.x - 0.62; tubeGeo([100, 50, 40, 30, 20, 10].map(h => ({ p: seg(V(xa, THR_EL + Y(h), z), V(xb, THR_EL + Y(h), z), 90), c: h === 40 || h === 30 ? CP.flare : '#94a3b8', a: h === 40 || h === 30 ? 0.9 : 0.55, dash: 60 })), RASC.geometry); }
+{ const z = -0.034, xa = THR27.x + 0.16, xb = THR27.x - 0.62; tubeGeo([100, 50, 40, 30, 20, 10].map(h => ({ p: seg(V(xa, THR_EL + Y(h), z), V(xb, THR_EL + Y(h), z), 90), c: h === 40 ? CP.flare : '#ffffff', a: h === 40 ? 0.85 : 0.32 })), RASC.geometry); }
 let raK = '';
 function drawRa() { const a = S.ac, on = S.ra && !S.quiz && !inCab(S.view) && S.view !== 'sys' && a.ft - THR_FT < 2500 && a.ph !== 'roll'; RAB.visible = on; RASC.visible = S.ra && !S.quiz && S.view === 'td'; if (!on) return; const k = S.t.toFixed(2) + OWN.scale.x.toFixed(2); if (k === raK) return; raK = k; const d = dirT(a.hdg), x = a.x - d.x * 0.008, z = a.z - d.z * 0.008, y0 = hAt(x, z) + 0.0008; tubeGeo([{ p: seg(V(x, Y(a.ft) + GH * 0.55 * OWN.scale.x, z), V(x, y0, z), 16), c: '#22d3ee', dash: 0 }, { p: seg(V(x - 0.006, y0, z), V(x + 0.006, y0, z), 4), c: '#22d3ee' }], RAB.geometry); }
 

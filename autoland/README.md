@@ -9,7 +9,7 @@
 - Neun Ausfälle in wählbarer Höhe: ein Autopilot, beide, Radiohöhe falsch, Localizer weg, Gleitweg weg, Localizer verbogen, Autothrust, FLARE fehlt, ROLL OUT fehlt. Die Crew reagiert richtig oder gar nicht, ein blaues Flugzeug fliegt zum Vergleich ohne Ausfall.
 - Ein, zwei oder ein unüberwachter Autopilot: fail-passive, fail-operational und warum einer allein nicht genügt. Alert Height, DH, Anflugverbot bei 1,000 ft.
 - Rote AUTOLAND-Leuchte mit ihren Grenzen als Rahmen in der Luft.
-- Nebel nach RVR im Blick aus dem Cockpit, CAT-II/III-Befeuerung bei Tag und Nacht.
+- Nebel nach RVR im Blick aus dem Cockpit, von aussen nur dünner Bodennebel, CAT-II/III-Befeuerung bei Tag und Nacht.
 - 240 berechnete Landungen als Punkte in der Landezone.
 - Monitor: zufälliger Anflug im Nebel, der Mensch entscheidet zwischen durchstarten, von Hand übernehmen und nichts tun.
 - 22 Lektionen in vier Gruppen und Übungsfragen nach Thema. Wolken als Volumenwolken.

@@ -412,7 +412,7 @@ groundMat.onBeforeCompile = sh => {
   g = mix(g, mix(vec3(0.33, 0.44, 0.19), vec3(0.44, 0.52, 0.26), vn(vXZ * 3.1)) * (0.9 + 0.2 * vn(vXZ * 17.0)), 0.65 * (1.0 - smoothstep(0.05, 0.16, slo)) * (1.0 - smoothstep(0.85, 1.0, vH)));
   if (flach > 0.01 && px < 0.25) { float dorf = 0.0; for (int i = 0; i < 12; i++) dorf = max(dorf, 1.0 - smoothstep(0.28, 0.46, length(vXZ - uDorf[i].xy) / uDorf[i].z + 0.12 * (vn(vXZ * 14.0) - 0.5)));
     g = mix(g, mix(acker(vXZ, px), mix(vec3(0.33, 0.43, 0.20), vec3(0.45, 0.49, 0.29), vn(vXZ * 48.0)), dorf), flach * 0.95); }
-  { float mb = step(0.5, fract(vXZ.y / 0.022)) * 2.0 - 1.0; g = mix(g, vec3(0.40, 0.505, 0.25) * (1.0 + 0.035 * mb * (1.0 - smoothstep(0.004, 0.012, px))) * (0.94 + 0.12 * vn(vXZ * 24.0)), platz); }
+  { float mb = step(0.5, fract(vXZ.y / 0.022)) * 2.0 - 1.0; g = mix(g, vec3(0.42, 0.49, 0.27) * (1.0 + 0.016 * mb * (1.0 - smoothstep(0.004, 0.012, px))) * (0.94 + 0.12 * vn(vXZ * 24.0)), platz); }
   vec3 wc = mix(vec3(0.115, 0.205, 0.11), vec3(0.205, 0.30, 0.13), 0.55 * vn(vXZ * 40.0) + 0.45 * vn(vXZ * 4.0));
   g = mix(g, wc, wald * (1.0 - platz) * 0.9);
   g = mix(g, vec3(0.47, 0.455, 0.41) * (0.62 + 0.6 * d2.b), mk.g * 0.6);

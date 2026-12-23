@@ -193,8 +193,9 @@ function render(now) {
   }
   scaleAc(); placeAc(0); if (cab) cabCams(); liveCockpit(S.ac); showFields(now); drawPaths(); drawSys(now); CU.step(); TREES.step(camera.position, window.ALAND_STOP); waterU.uT.value = now / 1000; haze();
   { const nr = cab ? 0.012 : clamp(Math.min(camera.position.y - hAt(camera.position.x, camera.position.z), camera.position.distanceTo(S.view === 'td' && S.box ? controls.target : OWN.position)) * 0.05, 0.0012, 1.5); if (Math.abs(nr - camera.near) > camera.near * 0.1) { camera.near = nr; camera.updateProjectionMatrix(); } }
-  syncLabels(); drawScreens(now); drawLamp(now); renderer.render(scene, camera);
-  if (cab) { cabScene.environment = scene.environment; const d = isDark() || S.night; cabScene.userData.h.intensity = d ? 0.35 : 0.85; cabScene.userData.k.intensity = d ? 0.15 : 0.8; renderer.autoClear = false; renderer.clearDepth(); renderer.render(cabScene, cabCam); renderer.autoClear = true; }
+  syncLabels(); drawScreens(now); drawLamp(now); LUX.uN.value = isDark() || S.night || cab ? 1 : 0; postBegin(); renderer.render(scene, camera);
+  if (cab) { cabScene.environment = scene.environment; const d = isDark() || S.night; cabScene.userData.h.intensity = d ? 0.35 : 0.85; cabScene.userData.k.intensity = d ? 0.15 : 1.0; renderer.autoClear = false; renderer.clearDepth(); renderer.render(cabScene, cabCam); renderer.autoClear = true; }
+  postEnd(isDark() || S.night || S.view === 'sys', S.view === 'sys' ? 0.75 : isDark() || S.night ? 0.85 : 0.5);
   updLabels(); updCall(now);
 }
 function tick(now) {
@@ -211,7 +212,8 @@ function tick(now) {
 /* ---------- Los ---------- */
 controls.addEventListener('start', () => { tw = null; });
 controls.maxDistance = 60; controls.minDistance = 0.03; camera.far = 400; camera.updateProjectionMatrix();
-acUpdate(); buildLessons(); buildInfo(); applyTheme();
+OWN.traverse(o => { if (o.isPointLight) { CKLIGHT.push(o); o.visible = inside; } });
+postInit(); acUpdate(); buildLessons(); buildInfo(); applyTheme();
 let tab0 = 'lessons';
 Rahmen.init({ onTab: n => {
   if (n !== 'practice') quizOff(); if (n !== 'train') trainOff(); if (n === tab0) return; tab0 = n;

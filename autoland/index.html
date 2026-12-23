@@ -588,7 +588,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <ul class="specs" id="specs"></ul>
     <h3 class="ar-h3">About the model</h3>
     <p class="ar-intro">The A321neo flies with calculated lift, drag, thrust and wind, and its autopilot really follows the signals. Heights of the modes follow the A320 family, minima EASA Air Operations, the touchdown limits EASA CS-AWO.</p>
-    <p class="ar-intro">Waldau and its approach are invented. Weight 75 t, control laws, size of the errors and reaction times are teaching values, not manufacturer data. Fog is drawn only in the pilot view, and aircraft are drawn larger from far away. <b>Not for operational use</b>.</p>
+    <p class="ar-intro">Waldau and its approach are invented. Weight 75 t, control laws, size of the errors and reaction times are teaching values, not manufacturer data. The fog of the RVR is drawn only in the pilot view, outside there is just thin ground mist, and aircraft are drawn larger from far away. <b>Not for operational use</b>.</p>
   </div>
 
   <div class="ar-panel" data-panel="app" hidden>
@@ -5775,6 +5775,61 @@ function flight() {
   setFlight(fly(o), CMP[S.cmp] ? fly(CMP[S.cmp](o)) : null, k); return FL;
 }
 const flEnd = () => FL.end;
+/* ---- 15-optik.js ---- */
+// Stimmung: Bodennebel im Tal für alle Werkstoffe und die Nachbearbeitung des Bildes (Leuchten heller Stellen, Farben, Randabdunklung).
+
+/* ---------- Bodennebel: dünne Schicht über dem Talboden, Dichte fällt mit der Höhe; gegen die Sonne leuchtet der Dunst ---------- */
+// Der Weg durch die Schicht wird geschlossen gerechnet (exponentielle Dichte), darum gilt er für jede Kamerahöhe. Ersetzt die
+// Nebelbausteine von three.js, bevor der erste Shader entsteht (Kameraort aus viewMatrix, denn cameraPosition fehlt beim Lambert-Werkstoff); die Dichte nach RVR (fogDensity) bleibt wie sie war.
+const SUN_ = [-0.66, 0.34, 0.55], SL = Math.hypot(...SUN_), GL3 = a => `vec3(${a.map(v => (v / SL).toFixed(4)).join(', ')})`;
+T.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth; varying vec3 vFogW; varying vec3 vFogR;\n#endif';
+T.ShaderChunk.fog_vertex = '#ifdef USE_FOG\n\tvFogDepth = - mvPosition.z; vFogR = transpose( mat3( viewMatrix ) ) * mvPosition.xyz; vFogW = vFogR - transpose( mat3( viewMatrix ) ) * viewMatrix[ 3 ].xyz;\n#endif';
+T.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
+  uniform vec3 fogColor; varying float vFogDepth; varying vec3 vFogW; varying vec3 vFogR; uniform float fogDensity;
+  float fgH(vec2 p){ vec3 a = fract(vec3(p.xyx) * 0.1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); }
+  float fgN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(fgH(i), fgH(i + vec2(1.0, 0.0)), f.x), mix(fgH(i + vec2(0.0, 1.0)), fgH(i + vec2(1.0, 1.0)), f.x), f.y); }
+#endif`;
+T.ShaderChunk.fog_fragment = `#ifdef USE_FOG
+  { vec3 fr = vFogR; float fL = length(fr), y0 = vFogW.y - vFogR.y - ${(THR_FT * FTK).toFixed(4)}, y1 = vFogW.y - ${(THR_FT * FTK).toFixed(4)}, H = 0.045, dy = y1 - y0;
+    float e0 = exp(-max(y0, -0.02) / H), e1 = exp(-max(y1, -0.02) / H), lay = abs(dy) < 0.0008 ? 0.5 * (e0 + e1) : (e0 - e1) * H / dy;
+    float n = fgN(vFogW.xz * 0.55 + 3.0) * 0.65 + fgN(vFogW.xz * 1.7 - 7.0) * 0.35, pist = smoothstep(0.25, 1.3, abs(vFogW.z)), tau = fL * max(lay, 0.0) * mix(0.10, 0.2 + 4.2 * smoothstep(0.42, 0.8, n), pist);
+    float tag = smoothstep(0.35, 0.6, fogColor.r), so = pow(max(dot(fr / max(fL, 1e-5), ${GL3(SUN_)}), 0.0), 5.0);
+    vec3 fc = mix(fogColor, vec3(1.0, 0.86, 0.66), 0.75 * so * tag);
+    float ff = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth) * exp(-min(tau, 2.2) * 0.8);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, fc, ff); }
+#endif`;
+
+/* ---------- Nachbearbeitung: Szene → Textur, helle Stellen weichzeichnen (¼ Grösse), Farbkurve ---------- */
+const POST = { on: false, rt: null, a: null, b: null, str: 0.55 };
+function postInit() {
+  if (!renderer.capabilities.isWebGL2) return; const par = { minFilter: T.LinearFilter, magFilter: T.LinearFilter, format: T.RGBAFormat };
+  POST.rt = new T.WebGLRenderTarget(4, 4, Object.assign({ stencilBuffer: true, samples: 4 }, par)); for (const k of ['a', 'b']) POST[k] = new T.WebGLRenderTarget(4, 4, Object.assign({ depthBuffer: false }, par));
+  const vs = 'varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', mat = (u, f) => new T.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: f, depthTest: false, depthWrite: false });
+  POST.cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); POST.sc = new T.Scene(); POST.q = new T.Mesh(new T.PlaneGeometry(2, 2)); POST.q.frustumCulled = false; POST.sc.add(POST.q);
+  POST.hell = mat({ t: { value: null }, px: { value: new T.Vector2() }, uC: { value: 0.8 } }, 'uniform sampler2D t; uniform vec2 px; uniform float uC; varying vec2 vU; void main(){ vec3 s = vec3(0.0); for (int i = 0; i < 4; i++) { vec3 c = texture2D(t, vU + px * (vec2(float(i / 2), float(i - (i / 2) * 2)) - 0.5) * 2.0).rgb; float m = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)); s += c * max(smoothstep(uC, 1.0, m) * 0.9, 0.55 * smoothstep(0.45, 0.8, m - lo) * smoothstep(0.55, 0.95, m)); } gl_FragColor = vec4(s * 0.25, 1.0); }');
+  POST.blur = mat({ t: { value: null }, d: { value: new T.Vector2() } }, 'uniform sampler2D t; uniform vec2 d; varying vec2 vU; void main(){ vec3 s = texture2D(t, vU).rgb * 0.227; s += (texture2D(t, vU + d * 1.3846).rgb + texture2D(t, vU - d * 1.3846).rgb) * 0.316; s += (texture2D(t, vU + d * 3.2308).rgb + texture2D(t, vU - d * 3.2308).rgb) * 0.0702; gl_FragColor = vec4(s, 1.0); }');
+  POST.end = mat({ t: { value: null }, g: { value: null }, uB: { value: 0.5 }, uN: { value: 0 }, uAs: { value: 1 } }, `uniform sampler2D t; uniform sampler2D g; uniform float uB; uniform float uN; uniform float uAs; varying vec2 vU;
+void main(){
+  vec3 c = texture2D(t, vU).rgb, b = texture2D(g, vU).rgb; c = 1.0 - (1.0 - c) * (1.0 - min(b * uB, vec3(0.9)));
+  c = mix(1.0 - pow(1.0 - min(c, vec3(1.0)), vec3(1.16)), c, uN);                                 // bei Tag etwas heller
+  float l = dot(c, vec3(0.299, 0.587, 0.114)), gr = clamp((c.g - max(c.r, c.b)) * 5.0, 0.0, 1.0) * (1.0 - smoothstep(0.62, 0.8, c.g));
+  c = mix(c, mix(vec3(l), c, 0.72) * vec3(1.05, 1.0, 0.94), gr);                                    // Wiesen ruhiger und wärmer
+  c = mix(c, c * c * (3.0 - 2.0 * c), 0.32);                                                        // sanfte Kurve
+  c += mix(vec3(-0.012, 0.0, 0.022), vec3(0.022, 0.008, -0.02), smoothstep(0.1, 0.75, l)) * (1.0 - uN);   // Schatten kühl, Lichter warm
+  vec2 q = (vU - 0.5) * vec2(min(uAs, 1.4), 1.0); c *= 1.0 - 0.2 * smoothstep(0.3, 0.95, length(q));
+  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+  gl_FragColor = vec4(c, 1.0);
+}`);
+  POST.on = true;
+}
+const _sz = new T.Vector2();
+function postBegin() { if (!POST.on) return; renderer.getDrawingBufferSize(_sz); if (POST.rt.width !== _sz.x || POST.rt.height !== _sz.y) { POST.rt.setSize(_sz.x, _sz.y); const w = Math.max(2, _sz.x >> 2), h = Math.max(2, _sz.y >> 2); POST.a.setSize(w, h); POST.b.setSize(w, h); } renderer.setRenderTarget(POST.rt); }
+function postEnd(night, str) {
+  if (!POST.on) return; const go = (m, to) => { POST.q.material = m; renderer.setRenderTarget(to); renderer.render(POST.sc, POST.cam); }, w = POST.a.width, h = POST.a.height;
+  POST.hell.uniforms.t.value = POST.rt.texture; POST.hell.uniforms.px.value.set(1 / _sz.x, 1 / _sz.y); POST.hell.uniforms.uC.value = night ? 0.45 : 0.9; go(POST.hell, POST.a);
+  for (const r of [1, 2.2]) { POST.blur.uniforms.t.value = POST.a.texture; POST.blur.uniforms.d.value.set(r / w, 0); go(POST.blur, POST.b); POST.blur.uniforms.t.value = POST.b.texture; POST.blur.uniforms.d.value.set(0, r / h); go(POST.blur, POST.a); }
+  const u = POST.end.uniforms; u.t.value = POST.rt.texture; u.g.value = POST.a.texture; u.uB.value = str; u.uN.value = night ? 1 : 0; u.uAs.value = _sz.x / _sz.y; go(POST.end, null);
+}
 /* ---- 20-szene.js ---- */
 // Bühne: Renderer, Kamera, Himmel, Licht, Werkstoffe, Linien mit fester Breite, Beschriftungen im Bild, hell und dunkel.
 // Übernommen aus pbn/src/js/20-szene.js (dort aus winddreieck/ und funknavigation/); neu: Dunst am Horizont (uHaze).
@@ -5788,9 +5843,9 @@ const camera = new T.PerspectiveCamera(40, 1, 0.02, 3000);
 camera.position.set(30, 40, 80);
 const controls = new T.OrbitControls(camera, cv);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 400; controls.minDistance = 0.1; controls.maxPolarAngle = Math.PI * 0.49; controls.zoomSpeed = 1.1;
-const SUN = V(-0.72, 0.6, 0.3).normalize();
-const hemiL = new T.HemisphereLight(0xdfeaff, 0x8a8f7c, 0.75); scene.add(hemiL);
-const keyL = new T.DirectionalLight(0xfff1dc, 0.85); keyL.position.copy(SUN).multiplyScalar(200); scene.add(keyL);
+const SUN = V(...SUN_).normalize();   // tiefe Sonne, gleiche Richtung wie im Bodennebel (15-optik.js)
+const hemiL = new T.HemisphereLight(0xcfdcf6, 0x8d8566, 0.75); scene.add(hemiL);
+const keyL = new T.DirectionalLight(0xffdcae, 0.85); keyL.position.copy(SUN).multiplyScalar(200); scene.add(keyL);
 const rimL = new T.DirectionalLight(0xbfd6ff, 0.25); rimL.position.set(60, 20, -80); scene.add(rimL);
 
 /* ---------- Himmel: Verlauf, Sonne, Sterne in der Nacht; je höher, desto tiefer das Blau ---------- */
@@ -5803,11 +5858,11 @@ varying vec3 vD;
 float hash(vec3 p){ p = fract(p * 0.3183099 + vec3(0.11, 0.23, 0.37)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec3 o = vec3(0.0, 1.0, 0.5); return mix(mix(hash(vec3(i, 0.0) + o.xxz), hash(vec3(i + o.yx, 0.0) + o.xxz), f.x), mix(hash(vec3(i + o.xy, 0.0) + o.xxz), hash(vec3(i + 1.0, 0.0) + o.xxz), f.x), f.y); }
 void main(){
-  vec3 d = normalize(vD); float h = d.y;
+  vec3 d = normalize(vD); float h = d.y, s = max(dot(d, uSun), 0.0);
   vec3 top = mix(uTop, uTop * vec3(0.55, 0.62, 0.85), uHigh * (1.0 - uDark));
-  vec3 c = h > 0.0 ? mix(uHor, top, pow(clamp(h, 0.0, 1.0), 0.5)) : mix(uHor, uBot, smoothstep(0.0, 0.2, -h));
-  float s = max(dot(d, uSun), 0.0);
-  c += vec3(1.0, 0.95, 0.85) * (smoothstep(0.9993, 0.9997, s) * 1.1 + pow(s, 30.0) * 0.22 + pow(s, 5.0) * 0.05) * (1.0 - uDark) * smoothstep(-0.02, 0.03, h);
+  vec3 hor = mix(uHor, vec3(1.0, 0.86, 0.66), (1.0 - uDark) * 0.8 * pow(s, 2.0));   // zur Sonne hin warm
+  vec3 c = h > 0.0 ? mix(hor, top, pow(clamp(h, 0.0, 1.0), 0.5)) : mix(uHor, uBot, smoothstep(0.0, 0.2, -h));
+  c += vec3(1.0, 0.95, 0.85) * (smoothstep(0.9993, 0.9997, s) * 1.1 + pow(s, 60.0) * 0.4 + pow(s, 8.0) * 0.2) * (1.0 - uDark) * smoothstep(-0.02, 0.03, h);
   if (uDark > 0.5 && h > 0.04) { float st = step(0.9985, hash(floor(d * 380.0))); c += vec3(0.8) * st * smoothstep(0.04, 0.3, h); }
   if (h > 0.0) { vec2 q = d.xz / (h + 0.13); float ci = ns(q * vec2(0.7, 2.3) + ns(q * 1.4) * 1.3) * 0.5 + ns(q * vec2(1.9, 6.1) + 7.0) * 0.3 + ns(q * vec2(4.0, 14.0)) * 0.2;   // Schleierwolken
     c = mix(c, mix(vec3(1.0), vec3(0.2, 0.25, 0.36), uDark), 0.5 * smoothstep(0.5, 0.85, ci) * smoothstep(0.03, 0.22, h)); }
@@ -5922,8 +5977,8 @@ function updLabels() {
 /* ---------- Hell und dunkel ---------- */
 function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 const THEME = {
-  light: { top: '#3f86d6', hor: '#cfe2f4', bot: '#a9bfd6', fog: '#c6d6e6', hemi: 0.78, key: 0.85, ink: '#0e1b2c', muted: '#5a6b80', bg: '#f3f7fc', grid: '#dce5f0', field: 0 },
-  dark: { top: '#050a18', hor: '#1d2c4c', bot: '#0d1526', fog: '#18233a', hemi: 0.5, key: 0.55, ink: '#eaf1fb', muted: '#8fa0bc', bg: '#091327', grid: '#22355a', field: 1 },
+  light: { top: '#3f7fcb', hor: '#e3e6e4', bot: '#bcc6cf', fog: '#d6dbdf', hemi: 0.82, key: 1.2, ink: '#0e1b2c', muted: '#5a6b80', bg: '#f3f7fc', grid: '#dce5f0', field: 0 },
+  dark: { top: '#050a1a', hor: '#2a3b63', bot: '#0d1526', fog: '#1b2742', hemi: 0.85, key: 0.95, ink: '#eaf1fb', muted: '#8fa0bc', bg: '#091327', grid: '#22355a', field: 1 },
 };
 let TH = THEME.light;
 const themeHooks = [];
@@ -5939,7 +5994,7 @@ function buildEnv() {
 function applyTheme() {
   const d = isDark() || S.night; TH = THEME[d ? 'dark' : 'light'];
   skyU.uTop.value.set(TH.top); skyU.uHor.value.set(TH.hor); skyU.uBot.value.set(TH.bot); skyU.uDark.value = d ? 1 : 0;
-  hemiL.intensity = TH.hemi * 0.55; keyL.intensity = TH.key * 1.15;
+  keyL.color.set(d ? '#a9c0ff' : '#ffdcae'); hemiL.intensity = TH.hemi * 0.55; keyL.intensity = TH.key * 1.15;
   try { buildEnv(); } catch (e) { console.warn('env', e); }
   themeHooks.forEach(f => f(d));
   dirty = true;
@@ -6417,7 +6472,7 @@ groundMat.onBeforeCompile = sh => {
   g = mix(g, mix(vec3(0.33, 0.44, 0.19), vec3(0.44, 0.52, 0.26), vn(vXZ * 3.1)) * (0.9 + 0.2 * vn(vXZ * 17.0)), 0.65 * (1.0 - smoothstep(0.05, 0.16, slo)) * (1.0 - smoothstep(0.85, 1.0, vH)));
   if (flach > 0.01 && px < 0.25) { float dorf = 0.0; for (int i = 0; i < 12; i++) dorf = max(dorf, 1.0 - smoothstep(0.28, 0.46, length(vXZ - uDorf[i].xy) / uDorf[i].z + 0.12 * (vn(vXZ * 14.0) - 0.5)));
     g = mix(g, mix(acker(vXZ, px), mix(vec3(0.33, 0.43, 0.20), vec3(0.45, 0.49, 0.29), vn(vXZ * 48.0)), dorf), flach * 0.95); }
-  { float mb = step(0.5, fract(vXZ.y / 0.022)) * 2.0 - 1.0; g = mix(g, vec3(0.40, 0.505, 0.25) * (1.0 + 0.035 * mb * (1.0 - smoothstep(0.004, 0.012, px))) * (0.94 + 0.12 * vn(vXZ * 24.0)), platz); }
+  { float mb = step(0.5, fract(vXZ.y / 0.022)) * 2.0 - 1.0; g = mix(g, vec3(0.42, 0.49, 0.27) * (1.0 + 0.016 * mb * (1.0 - smoothstep(0.004, 0.012, px))) * (0.94 + 0.12 * vn(vXZ * 24.0)), platz); }
   vec3 wc = mix(vec3(0.115, 0.205, 0.11), vec3(0.205, 0.30, 0.13), 0.55 * vn(vXZ * 40.0) + 0.45 * vn(vXZ * 4.0));
   g = mix(g, wc, wald * (1.0 - platz) * 0.9);
   g = mix(g, vec3(0.47, 0.455, 0.41) * (0.62 + 0.6 * d2.b), mk.g * 0.6);
@@ -6588,15 +6643,11 @@ const FP = { u0: -0.2, u1: 2.8, v0: -0.37, v1: 0.43 };
   // Windsack
   mesh(new T.CylinderGeometry(0.0004, 0.0004, 0.008, 4), wall, RWY, [0.3, 0.0045, 0.06]); mesh(new T.ConeGeometry(0.0012, 0.005, 8, 1, true), st('#e8641a', { side: T.DoubleSide }), RWY, [0.3025, 0.008, 0.06], [0, 0, Math.PI / 2]);
   // Anflugbefeuerung 27: 900 m Mittellinie mit Querbalken; PAPI an beiden Enden; Randfeuer
-  const P = [], bar = (u, v) => P.push([u, v]);
-  for (let u = 0.03; u <= 0.9; u += 0.03) for (const k of [-1, 0, 1]) bar(-u, k * 0.003);
-  for (const u of [0.15, 0.3, 0.45, 0.6, 0.75]) for (let k = -5; k <= 5; k++) bar(-u, k * 0.004);
-  const ed = []; for (let u = 0; u <= RWY_LEN; u += 0.06) for (const s of [-1, 1]) ed.push([u, s * 0.024]);
   // Lichter als runde Punkte in fester Bildgrösse: von weitem sichtbar, aus der Nähe nicht klobig
-  const RT = (() => { const K = canvasTex(32, 32), q = K.g.createRadialGradient(16, 16, 2, 16, 16, 15); q.addColorStop(0, '#fff'); q.addColorStop(0.55, 'rgba(255,255,255,.95)'); q.addColorStop(1, 'rgba(255,255,255,0)'); K.g.fillStyle = q; K.g.fillRect(0, 0, 32, 32); K.t.needsUpdate = true; return K.t; })();
+  const RT = (() => { const K = canvasTex(32, 32), q = K.g.createRadialGradient(16, 16, 2, 16, 16, 15); q.addColorStop(0, '#fff'); q.addColorStop(0.3, 'rgba(255,255,255,.9)'); q.addColorStop(0.6, 'rgba(255,255,255,.22)'); q.addColorStop(1, 'rgba(255,255,255,0)'); K.g.fillStyle = q; K.g.fillRect(0, 0, 32, 32); K.t.needsUpdate = true; return K.t; })();
   const pr = renderer.getPixelRatio(), dots = (L, c, s, y) => { const p = []; for (const q of L) p.push(q[0], q[0] < 0 ? hAt(THR.x + dirT(RWY_TRK).x * q[0], THR.z + dirT(RWY_TRK).z * q[0]) - THR_EL + 0.004 : y, q[1]); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); const m = new T.Points(g, new T.PointsMaterial({ color: c, size: s * pr, sizeAttenuation: false, map: RT, transparent: true, depthWrite: false })); m.raycast = () => {}; m.renderOrder = 2; RWY.add(m); };
-  dots(P, '#fff7d6', 3, 0.002); dots(ed, '#fff4cf', 2.4, 0.0015); dots([...Array(9)].map((_, i) => [0, (i - 4) * 0.0055]), '#38d07a', 3, 0.0012); dots([...Array(9)].map((_, i) => [RWY_LEN, (i - 4) * 0.0055]), '#38d07a', 3, 0.0012);
-  for (const [k0, c] of [[0, '#ff3b3b'], [2, '#ffffff']]) dots([0, 1].flatMap(k => [[0.4, -0.04 - (k + k0) * 0.009], [RWY_LEN - 0.4, 0.04 + (k + k0) * 0.009]]), c, 5, 0.002);
+  // Anflug- und Pistenlichter zeichnet 28-anlage.js, hier bleibt das PAPI
+  for (const [k0, c] of [[0, '#ff3b3b'], [2, '#ffffff']]) dots([0, 1].flatMap(k => [[0.4, -0.04 - (k + k0) * 0.009], [RWY_LEN - 0.4, 0.04 + (k + k0) * 0.009]]), c, 6, 0.002);
 })();
 /* ---- 27-baeume.js ---- */
 // Wald in zwei Stufen. Fern: einfache Bäume im Schutzbereich und unter dem Visual Approach, fest verteilt. Nah (rund 1.4 km um die
@@ -6669,10 +6720,10 @@ const boxG = (l, h, b, x, y, z) => { const g = new T.BoxGeometry(l, h, b); g.tra
 { const g = group(ANL, [GS.x, THR_EL + 0.0004, GS.z]), L = []; g.scale.setScalar(0.001);
   for (const [x, z] of [[-0.42, -0.42], [0.42, -0.42], [0.42, 0.42], [-0.42, 0.42]]) L.push(boxG(0.09, 11.4, 0.09, x, 5.7, z)); for (let k = 1; k < 12; k++) L.push(boxG(0.9, 0.05, 0.9, 0, k * 0.95, 0)); mesh(mergeGeo(L), AM.wh, g); mesh(mergeGeo([boxG(0.35, 0.55, 4.2, 0.75, 4.3, 0), boxG(0.35, 0.55, 4.2, 0.75, 8.6, 0)]), AM.or, g); mesh(boxG(3.4, 2.6, 2.6, -9, 1.3, 5), AM.hut, g); }
 // Lichter: runde Punkte in fester Bildgrösse, im Nebel bis zur Pistensichtweite zu sehen (uK aus haze() in 70-start.js)
-const LUX = { uK: { value: 0 }, uS: { value: 1 } };
+const LUX = { uK: { value: 0 }, uS: { value: 1 }, uN: { value: 0 } };
 const luxMat = new T.ShaderMaterial({ uniforms: LUX, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexColors: true,
-  vertexShader: 'uniform float uS; uniform float uK; varying vec3 vC; varying float vF; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); float d = length(p.xyz); vF = exp(-pow(uK * d, 2.0) * 0.62); vC = color; gl_Position = projectionMatrix * p; gl_PointSize = uS * clamp(2.2 + 0.16 / max(d, 0.012), 2.2, 9.0) * (1.0 + 0.9 * step(0.5, uK) * (1.0 - vF)); }',
-  fragmentShader: 'varying vec3 vC; varying float vF; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; float a = (1.0 - smoothstep(0.35, 1.0, r)) * vF; if (a < 0.01) discard; gl_FragColor = vec4(mix(vC, vec3(1.0), 0.45 * (1.0 - smoothstep(0.0, 0.5, r))) * a, a); }' });
+  vertexShader: 'uniform float uS; uniform float uK; varying vec3 vC; varying float vF; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); float d = length(p.xyz); vF = exp(-pow(uK * d, 2.0) * 0.62); vC = color; gl_Position = projectionMatrix * p; gl_PointSize = uS * clamp(4.5 + 0.55 / max(d, 0.012), 4.5, 26.0) * (1.0 + 0.9 * step(0.5, uK) * (1.0 - vF)); }',
+  fragmentShader: 'uniform float uN; varying vec3 vC; varying float vF; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0, k = exp(-r * r * 22.0), h = max(0.0, 1.0 - r); float a = (k + mix(0.16, 0.4, uN) * h * h) * vF * mix(0.85, 1.0, uN); if (a < 0.008) discard; gl_FragColor = vec4(mix(vC, vec3(1.0), 0.6 * k) * a, a); }' });
 { const p = [], c = [], C_ = new T.Color(), add = (u, v, col) => { p.push(u, u < 0 ? hAt(THR27.x - u, -v) - THR_EL + 0.004 : 0.0012, v); C_.set(col); c.push(C_.r, C_.g, C_.b); };
   for (let u = 0.015; u < RWY_LEN; u += 0.015) { const rest = RWY_LEN - u, i = Math.round(u / 0.015); add(u, 0.0004, rest < 0.3 ? '#ff3020' : rest < 0.9 && i % 2 ? '#ff3020' : '#fff6df'); }
   for (let u = 0.03; u <= 0.9; u += 0.03) for (const s of [-1, 1]) for (const k of [0, 1, 2]) add(u, s * (0.009 + k * 0.0015), '#fff6df');
@@ -6699,9 +6750,10 @@ const CKBULK = E.pickables.filter(o => o.userData.pid === 'bulk' || o.userData.p
 const inCab = v => v === 'pilot';
 const OWN = group(scene), OWNM = group(OWN); OWN.rotation.order = 'YZX'; OWNM.scale.setScalar(0.001);
 const cabScene = new T.Scene(), cabCam = new T.PerspectiveCamera(52, 1, 0.04, 60);
-{ const h = new T.HemisphereLight(0xeaf2ff, 0x59606b, 0.85), k = new T.DirectionalLight(0xfff1dc, 0.8), r = new T.DirectionalLight(0xbfd6ff, 0.25); k.position.set(-3, 8, 4); r.position.set(6, 3, -6); cabScene.add(h, k, r); cabScene.userData = { h, k }; }
+{ const h = new T.HemisphereLight(0xeaf2ff, 0x59606b, 0.85), k = new T.DirectionalLight(0xffdcae, 0.9), r = new T.DirectionalLight(0xbfd6ff, 0.25); k.position.set(-3, 8, 4); r.position.set(6, 3, -6); cabScene.add(h, k, r); cabScene.userData = { h, k }; }
 let inside = null;
-function setInside(on) { if (on === inside) return; inside = on; for (const k of ['cabin', 'interior']) E.G[k].visible = on; CKBULK.forEach(o => { o.visible = !on; }); (on ? cabScene : OWNM).add(ACP); }
+const CKLIGHT = [];   // Cockpitlicht des A321neo: Reichweite in Metern, darum nur in cabScene an
+function setInside(on) { if (on === inside) return; inside = on; for (const k of ['cabin', 'interior']) E.G[k].visible = on; CKBULK.forEach(o => { o.visible = !on; }); CKLIGHT.forEach(o => { o.visible = on; }); (on ? cabScene : OWNM).add(ACP); }
 /* ---------- Abzüge: Geist (durchscheinend) und Flugzeug auf der Piste ---------- */
 E.pose({ gear: 1, conf: 5, speedbrake: 0, spoiler: 0, ths: 0, pitch: 0, roll: 0, yaw: 0 }); setInside(false);
 function flatCopy(mat) {
@@ -6738,7 +6790,7 @@ function placeAc(dt) {
   const a = S.ac; if (!a) return; const k = OWN.scale.x, cab = inCab(S.view), q = v => Math.round(v * 40) / 40; setInside(cab);
   const da = a.bank < -1 ? -1 : a.bank > 1 ? 1 : 0, al = FL.P.align !== undefined && a.t >= FL.P.align && !a.ga && a.ph === 'flare' ? clamp(w180(a.hdg - 270) / 6, -1, 1) : a.ph === 'roll' ? clamp((FL.o.cw || 0) / 30 * a.kt / 140 + w180(a.hdg - 270) / 8, -0.6, 0.6) : 0;
   const p = { gear: q(a.gear), conf: q(a.conf), roll: q(clamp(da * 0.2, -1, 1)), pitch: q(clamp(((a.nz || 1) - 1) * 1.6 + 0.12, -0.6, 0.8)), yaw: q(-al), spoiler: a.ph === 'roll' && a.lev === 'IDLE' ? 1 : 0 }, pk = JSON.stringify(p); if (pk !== pose0) { pose0 = pk; E.pose(p); }
-  setAtt(OWN, a, k); OWN.visible = S.view !== 'sys'; setShadow(OWNSH, a.x, Y(a.ft), a.z, a.hdg, LEN * k, !cab);
+  setAtt(OWN, a, k); OWN.visible = S.view !== 'sys'; setShadow(OWNSH, a.x, Y(a.ft), a.z, a.hdg, LEN * k, !cab && S.view !== 'sys');
   const lv = LVA[a.lev] ?? 0.74; levA += dt < 0 ? lv - levA : clamp(lv - levA, -1.6 * dt, 1.6 * dt);
   const g = S.gh; if (g) { const G = ghost(), sep = Math.hypot(g.x - a.x, Y(g.ft - a.ft), g.z - a.z); G.visible = S.view !== 'sys' && sep > LEN * k * (cab ? 1.4 : 0.07); G.scale.setScalar(k); setAtt(G, g, k); } else if (GHOST) GHOST.visible = false;
   const b = FL.o.f === 'bend' && FL.P.fault !== undefined && S.t > FL.P.fault - 8 && S.t < FL.P.fault + 30; if (b) departing(S.t - FL.P.fault + 3); if (DEP) DEP.visible = b;
@@ -6784,7 +6836,7 @@ const MON = group(scene);
   tubeGeo(l, L.geometry); MON.add(L, pane(Q, CP.lost, 0.13)); }
 
 /* ---------- Geflogene Bahn ---------- */
-const mkPath = () => { const d = tubes(4), c = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.15, depthWrite: false, side: T.DoubleSide, fog: false })); d.renderOrder = 8; c.renderOrder = 3; c.frustumCulled = false; c.raycast = () => {}; scene.add(d, c); return { d, c, T: [], K: [] }; };
+const mkPath = () => { const d = tubes(4), c = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.15, depthWrite: false, side: T.DoubleSide, fog: false })); d.renderOrder = 8; c.renderOrder = 3; c.frustumCulled = false; c.raycast = () => {}; const h = new T.Mesh(d.geometry, lineMat(15, { fragmentShader: 'varying vec4 vCol; void main(){ gl_FragColor = vec4(vCol.rgb, 0.13); }', depthTest: true })); h.renderOrder = 7; h.frustumCulled = false; h.raycast = () => {}; scene.add(d, c, h); return { d, c, h, T: [], K: [] }; };
 const PO = mkPath(), PG = mkPath();
 const phase = (r, F) => { const P = F.P; if (r.ga) return 'ga'; if (P.fault !== undefined && r.t >= P.fault && (r.ap === 0 && !r.man || (F.o.arch === 'mono' && F.o.f === 'ap1') || (F.o.f === 'roll' && !r.man))) return 'lost'; if (r.ph === 'roll') return 'roll'; if (r.ph === 'flare') return 'flare'; return P.land !== undefined && r.t >= P.land ? 'land' : 'ils'; };
 function buildPath(P_, F, col) {
@@ -6799,7 +6851,7 @@ let pathN = '';
 function drawPaths() {
   const k = FL_N + ''; if (k !== pathN) { pathN = k; buildPath(PO, FL, null); if (FG) buildPath(PG, FG, CGO); }
   const vis = !S.quiz && !inCab(S.view) && S.view !== 'sys' && S.mode !== 'drill';
-  for (const [P_, F, on] of [[PO, FL, vis], [PG, FG, vis && !!FG]]) { P_.d.visible = on; P_.c.visible = on && S.view !== 'chase' && S.view !== 'top'; if (!on) continue; let lo = 0, hi = P_.T.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (P_.T[m] <= S.t) lo = m; else hi = m - 1; } const n = P_.K[lo] || 0; P_.d.geometry.setDrawRange(0, n * SIDES * 6); P_.c.geometry.setDrawRange(0, n * 6); }
+  for (const [P_, F, on] of [[PO, FL, vis], [PG, FG, vis && !!FG]]) { P_.d.visible = P_.h.visible = on; P_.c.visible = on && S.view !== 'chase' && S.view !== 'top'; if (!on) continue; let lo = 0, hi = P_.T.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (P_.T[m] <= S.t) lo = m; else hi = m - 1; } const n = P_.K[lo] || 0; P_.d.geometry.setDrawRange(0, n * SIDES * 6); P_.c.geometry.setDrawRange(0, n * 6); }
 }
 
 /* ---------- Pfosten an den Moduswechseln ---------- */
@@ -6813,7 +6865,7 @@ function drawPosts() {
 
 /* ---------- Radiohöhe: Strahl vom Rumpf zum Boden, Skala 100 bis 10 ft neben der Bahn ---------- */
 const RAB = tubes(3); RAB.renderOrder = 8; scene.add(RAB); const RASC = tubes(1.4); RASC.renderOrder = 4; scene.add(RASC);
-{ const z = 0.0305, xa = THR27.x + 0.16, xb = THR27.x - 0.62; tubeGeo([100, 50, 40, 30, 20, 10].map(h => ({ p: seg(V(xa, THR_EL + Y(h), z), V(xb, THR_EL + Y(h), z), 90), c: h === 40 || h === 30 ? CP.flare : '#94a3b8', a: h === 40 || h === 30 ? 0.9 : 0.55, dash: 60 })), RASC.geometry); }
+{ const z = -0.034, xa = THR27.x + 0.16, xb = THR27.x - 0.62; tubeGeo([100, 50, 40, 30, 20, 10].map(h => ({ p: seg(V(xa, THR_EL + Y(h), z), V(xb, THR_EL + Y(h), z), 90), c: h === 40 ? CP.flare : '#ffffff', a: h === 40 ? 0.85 : 0.32 })), RASC.geometry); }
 let raK = '';
 function drawRa() { const a = S.ac, on = S.ra && !S.quiz && !inCab(S.view) && S.view !== 'sys' && a.ft - THR_FT < 2500 && a.ph !== 'roll'; RAB.visible = on; RASC.visible = S.ra && !S.quiz && S.view === 'td'; if (!on) return; const k = S.t.toFixed(2) + OWN.scale.x.toFixed(2); if (k === raK) return; raK = k; const d = dirT(a.hdg), x = a.x - d.x * 0.008, z = a.z - d.z * 0.008, y0 = hAt(x, z) + 0.0008; tubeGeo([{ p: seg(V(x, Y(a.ft) + GH * 0.55 * OWN.scale.x, z), V(x, y0, z), 16), c: '#22d3ee', dash: 0 }, { p: seg(V(x - 0.006, y0, z), V(x + 0.006, y0, z), 4), c: '#22d3ee' }], RAB.geometry); }
 
@@ -6841,12 +6893,14 @@ function showFields(now) {
 // das Teil arbeitet; ein ausgefallenes Teil wird rot, seine Leitung grau. Ort der Teile vereinfacht.
 const GLM = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uD: { value: 0 } },
   vertexShader: 'varying vec3 vN; varying vec3 vP; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); vP = p.xyz; vN = normalMatrix * normal; gl_Position = projectionMatrix * p; }',
-  fragmentShader: 'uniform float uD; varying vec3 vN; varying vec3 vP; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(-vP))); gl_FragColor = vec4(mix(vec3(0.33, 0.46, 0.64), vec3(0.62, 0.78, 1.0), uD), 0.035 + 0.3 * pow(f, 2.6)); }' });
-themeHooks.push(d => { GLM.uniforms.uD.value = d ? 1 : 0; });
-let SYS = null; const SC = { 1: '#16a34a', 2: '#2f7df6', bad: '#ff2d4b', off: '#94a3b8' };
+  fragmentShader: 'uniform float uD; varying vec3 vN; varying vec3 vP; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(-vP))); gl_FragColor = vec4(mix(vec3(0.33, 0.46, 0.64), vec3(0.62, 0.78, 1.0), uD), 0.05 + 0.55 * pow(f, 2.2)); }' });
+// Dunkle Bühne: die Landschaft bleibt nur angedeutet, die Leitungen leuchten
+const NIGHTQ = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vU; void main(){ vU = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: 'varying vec2 vU; void main(){ float r = length(vU * vec2(0.8, 1.0)); gl_FragColor = vec4(mix(vec3(0.055, 0.115, 0.21), vec3(0.012, 0.025, 0.055), smoothstep(0.0, 1.2, r)), 0.9); }' })); NIGHTQ.renderOrder = 3.9; NIGHTQ.frustumCulled = false; NIGHTQ.raycast = () => {}; NIGHTQ.visible = false; scene.add(NIGHTQ);
+themeHooks.push(d => { GLM.uniforms.uD.value = 1; });
+let SYS = null; const SC = { 1: '#22c55e', 2: '#3f8cff', bad: '#ff2d4b', off: '#94a3b8' };
 function buildSys() {
   const g = flatCopy(GLM); g.traverse(o => { if (o.isMesh) o.renderOrder = 4; }); const M_ = group(g); M_.scale.setScalar(0.001);
-  const parts = {}, mk = (id, sy, X, y, z, l, h, b) => { const m = new T.Mesh(new T.BoxGeometry(l, h, b), new T.MeshStandardMaterial({ color: SC[sy], emissive: SC[sy], emissiveIntensity: 0.45, roughness: 0.4 })); m.position.copy(PW(X, y, z)); m.renderOrder = 5; M_.add(m); parts[id] = { m, sy, p: m.position }; };
+  const parts = {}, mk = (id, sy, X, y, z, l, h, b) => { const m = new T.Mesh(new T.BoxGeometry(l, h, b), new T.MeshStandardMaterial({ color: SC[sy], emissive: SC[sy], emissiveIntensity: 0.75, roughness: 0.4, transparent: true, fog: false })); m.position.copy(PW(X, y, z)); m.renderOrder = 5; M_.add(m); parts[id] = { m, sy, p: m.position }; };
   const D = E.DIM, hx = D.htp.x + 3.2, hy = D.htp.y + 0.4;
   for (const s of [1, 2]) { const z = s === 1 ? -0.55 : 0.55; mk('ant' + s, s, 0.75, 3.35 + (s === 1 ? 0.22 : -0.22), 0, 0.12, 0.16, 1.1); mk('ils' + s, s, 4.3, 2.75, z, 0.7, 0.42, 0.5); mk('fg' + s, s, 6.6, 2.75, z, 0.95, 0.62, 0.62); mk('ra' + s, s, s === 1 ? 29.2 : 31, 2.08, 0, 0.42, 0.12, 0.42); }
   const act = { elL: [hx, hy, -4.2], elR: [hx, hy, 4.2], rud: [D.fin.x + 4.2, D.fin.y + 3.2, 0], aiL: [24.6, 4.35, -14.6], aiR: [24.6, 4.35, 14.6], nws: [D.nlg.x, 0.75, 0], enL: [D.eng.x + 1.8, D.eng.y, -D.eng.z], enR: [D.eng.x + 1.8, D.eng.y, D.eng.z] };
@@ -6865,7 +6919,7 @@ function sysState() {
   const ga = S.ac.ga, fg = s => !bad.has('fg' + s) && (s === 1 || two) && !(ga && P.ga <= S.t), run = f === 'ap1' && o.arch === 'mono'; return { f, two, bad, fg, run, ath: f !== 'ath', nws: S.ac.ph === 'roll' && f !== 'roll', roll: f === 'roll' };
 }
 function drawSys(now) {
-  const on = S.view === 'sys' && !S.quiz; if (SYS) SYS.g.visible = on; if (!on) return; if (!SYS) buildSys(); setAtt(SYS.g, S.ac, 1); SYS.g.visible = true; const st = sysState(), a1 = st.fg(1) || st.run, act = a1 ? 1 : st.fg(2) ? 2 : 0;
+  const on = S.view === 'sys' && !S.quiz; NIGHTQ.visible = on; if (SYS) SYS.g.visible = on; if (!on) return; if (!SYS) buildSys(); setAtt(SYS.g, S.ac, 1); SYS.g.visible = true; const st = sysState(), a1 = st.fg(1) || st.run, act = a1 ? 1 : st.fg(2) ? 2 : 0;
   const k = JSON.stringify([st.f, st.two, [...st.bad], a1, st.fg(2), st.nws, act, S.ac.ph === 'flare', S.ac.ga]); if (k !== SYS.k) {
     SYS.k = k; const grey = []; for (const s of [1, 2]) { const L = []; if (s === 1 || st.two) for (const [from, pts, kind] of SYS.W[s]) { const src = from + s, dead = st.bad.has(src) || (from === 'fg' && !(s === 1 ? a1 : st.fg(2))) || (kind === 'ath' && !st.ath) || (kind === 'nws' && !st.nws); if (kind === 'nws' && !st.nws && !st.roll) continue; const p = SYS.poly(pts, 14); if (dead) grey.push({ p, c: kind === 'nws' && st.roll ? SC.bad : SC.off, a: 0.7, dash: Math.max(6, Math.round(p.length / 4)) }); else L.push({ p, c: st.run ? SC.bad : SC[s], a: from === 'fg' && s !== act ? 0.55 : 1, dash: Math.max(2, Math.round(pts.length * 1.6)) }); } tubeGeo(L, SYS.L[s].geometry); }
     tubeGeo(grey, SYS.off.geometry);
@@ -7008,7 +7062,7 @@ const LESSONS = [
   { t: 'Flare at 40 ft', s: 'From 700 to under 200 ft/min',
     set: { from: ['h100', -1], view: 'td', ra: true, rate: 0.5 }, labels: ['FLARE', 'THR IDLE', 'Radio height'],
     b: `<p>The glide path would lead into the runway with <b>720 ft/min</b>. At about <b>40 ft</b> the display shows FLARE and the nose rises. Sink rate now: <b><span data-v="vs"></span></b>.</p>
-<ul><li>The lower the aircraft, the slower it sinks. Touchdown here: <b><span data-v="fpm"></span></b>.</li><li>The glide path signal is no longer used. Only the radio height counts.</li><li>The dashed lines stand at 100, 50, 40, 30, 20 and 10 ft.</li></ul>`,
+<ul><li>The lower the aircraft, the slower it sinks. Touchdown here: <b><span data-v="fpm"></span></b>.</li><li>The glide path signal is no longer used. Only the radio height counts.</li><li>The thin lines behind the aircraft stand at 100, 50, 40, 30, 20 and 10 ft. The amber one is 40 ft.</li></ul>`,
     acts: [['from:h100,-1|rate:0.5', 'Half speed'], ['from:h100,-1|rate:1', 'Real time'], ['view:td', 'Touchdown'], ['view:pilot', 'Pilot'], ['view:sys', 'Systems']],
     x: 'The flare law reduces the sink rate in proportion to the radio height. It starts at a height of about 40 to 50 ft, depending on the sink rate.',
     q: { q: 'What does the automatic flare do with the sink rate?', a: ['It reduces it as the radio height gets smaller', 'It keeps it constant', 'It reduces it to zero at 50 ft', 'It follows the glide path to the ground'], c: 0, why: 'Height and sink rate become small together, like a curve that touches the runway gently.' } },
@@ -7436,8 +7490,9 @@ function render(now) {
   }
   scaleAc(); placeAc(0); if (cab) cabCams(); liveCockpit(S.ac); showFields(now); drawPaths(); drawSys(now); CU.step(); TREES.step(camera.position, window.ALAND_STOP); waterU.uT.value = now / 1000; haze();
   { const nr = cab ? 0.012 : clamp(Math.min(camera.position.y - hAt(camera.position.x, camera.position.z), camera.position.distanceTo(S.view === 'td' && S.box ? controls.target : OWN.position)) * 0.05, 0.0012, 1.5); if (Math.abs(nr - camera.near) > camera.near * 0.1) { camera.near = nr; camera.updateProjectionMatrix(); } }
-  syncLabels(); drawScreens(now); drawLamp(now); renderer.render(scene, camera);
-  if (cab) { cabScene.environment = scene.environment; const d = isDark() || S.night; cabScene.userData.h.intensity = d ? 0.35 : 0.85; cabScene.userData.k.intensity = d ? 0.15 : 0.8; renderer.autoClear = false; renderer.clearDepth(); renderer.render(cabScene, cabCam); renderer.autoClear = true; }
+  syncLabels(); drawScreens(now); drawLamp(now); LUX.uN.value = isDark() || S.night || cab ? 1 : 0; postBegin(); renderer.render(scene, camera);
+  if (cab) { cabScene.environment = scene.environment; const d = isDark() || S.night; cabScene.userData.h.intensity = d ? 0.35 : 0.85; cabScene.userData.k.intensity = d ? 0.15 : 1.0; renderer.autoClear = false; renderer.clearDepth(); renderer.render(cabScene, cabCam); renderer.autoClear = true; }
+  postEnd(isDark() || S.night || S.view === 'sys', S.view === 'sys' ? 0.75 : isDark() || S.night ? 0.85 : 0.5);
   updLabels(); updCall(now);
 }
 function tick(now) {
@@ -7454,7 +7509,8 @@ function tick(now) {
 /* ---------- Los ---------- */
 controls.addEventListener('start', () => { tw = null; });
 controls.maxDistance = 60; controls.minDistance = 0.03; camera.far = 400; camera.updateProjectionMatrix();
-acUpdate(); buildLessons(); buildInfo(); applyTheme();
+OWN.traverse(o => { if (o.isPointLight) { CKLIGHT.push(o); o.visible = inside; } });
+postInit(); acUpdate(); buildLessons(); buildInfo(); applyTheme();
 let tab0 = 'lessons';
 Rahmen.init({ onTab: n => {
   if (n !== 'practice') quizOff(); if (n !== 'train') trainOff(); if (n === tab0) return; tab0 = n;

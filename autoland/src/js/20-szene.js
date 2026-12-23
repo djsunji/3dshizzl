@@ -10,9 +10,9 @@ const camera = new T.PerspectiveCamera(40, 1, 0.02, 3000);
 camera.position.set(30, 40, 80);
 const controls = new T.OrbitControls(camera, cv);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 400; controls.minDistance = 0.1; controls.maxPolarAngle = Math.PI * 0.49; controls.zoomSpeed = 1.1;
-const SUN = V(-0.72, 0.6, 0.3).normalize();
-const hemiL = new T.HemisphereLight(0xdfeaff, 0x8a8f7c, 0.75); scene.add(hemiL);
-const keyL = new T.DirectionalLight(0xfff1dc, 0.85); keyL.position.copy(SUN).multiplyScalar(200); scene.add(keyL);
+const SUN = V(...SUN_).normalize();   // tiefe Sonne, gleiche Richtung wie im Bodennebel (15-optik.js)
+const hemiL = new T.HemisphereLight(0xcfdcf6, 0x8d8566, 0.75); scene.add(hemiL);
+const keyL = new T.DirectionalLight(0xffdcae, 0.85); keyL.position.copy(SUN).multiplyScalar(200); scene.add(keyL);
 const rimL = new T.DirectionalLight(0xbfd6ff, 0.25); rimL.position.set(60, 20, -80); scene.add(rimL);
 
 /* ---------- Himmel: Verlauf, Sonne, Sterne in der Nacht; je höher, desto tiefer das Blau ---------- */
@@ -25,11 +25,11 @@ varying vec3 vD;
 float hash(vec3 p){ p = fract(p * 0.3183099 + vec3(0.11, 0.23, 0.37)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec3 o = vec3(0.0, 1.0, 0.5); return mix(mix(hash(vec3(i, 0.0) + o.xxz), hash(vec3(i + o.yx, 0.0) + o.xxz), f.x), mix(hash(vec3(i + o.xy, 0.0) + o.xxz), hash(vec3(i + 1.0, 0.0) + o.xxz), f.x), f.y); }
 void main(){
-  vec3 d = normalize(vD); float h = d.y;
+  vec3 d = normalize(vD); float h = d.y, s = max(dot(d, uSun), 0.0);
   vec3 top = mix(uTop, uTop * vec3(0.55, 0.62, 0.85), uHigh * (1.0 - uDark));
-  vec3 c = h > 0.0 ? mix(uHor, top, pow(clamp(h, 0.0, 1.0), 0.5)) : mix(uHor, uBot, smoothstep(0.0, 0.2, -h));
-  float s = max(dot(d, uSun), 0.0);
-  c += vec3(1.0, 0.95, 0.85) * (smoothstep(0.9993, 0.9997, s) * 1.1 + pow(s, 30.0) * 0.22 + pow(s, 5.0) * 0.05) * (1.0 - uDark) * smoothstep(-0.02, 0.03, h);
+  vec3 hor = mix(uHor, vec3(1.0, 0.86, 0.66), (1.0 - uDark) * 0.8 * pow(s, 2.0));   // zur Sonne hin warm
+  vec3 c = h > 0.0 ? mix(hor, top, pow(clamp(h, 0.0, 1.0), 0.5)) : mix(uHor, uBot, smoothstep(0.0, 0.2, -h));
+  c += vec3(1.0, 0.95, 0.85) * (smoothstep(0.9993, 0.9997, s) * 1.1 + pow(s, 60.0) * 0.4 + pow(s, 8.0) * 0.2) * (1.0 - uDark) * smoothstep(-0.02, 0.03, h);
   if (uDark > 0.5 && h > 0.04) { float st = step(0.9985, hash(floor(d * 380.0))); c += vec3(0.8) * st * smoothstep(0.04, 0.3, h); }
   if (h > 0.0) { vec2 q = d.xz / (h + 0.13); float ci = ns(q * vec2(0.7, 2.3) + ns(q * 1.4) * 1.3) * 0.5 + ns(q * vec2(1.9, 6.1) + 7.0) * 0.3 + ns(q * vec2(4.0, 14.0)) * 0.2;   // Schleierwolken
     c = mix(c, mix(vec3(1.0), vec3(0.2, 0.25, 0.36), uDark), 0.5 * smoothstep(0.5, 0.85, ci) * smoothstep(0.03, 0.22, h)); }
@@ -144,8 +144,8 @@ function updLabels() {
 /* ---------- Hell und dunkel ---------- */
 function isDark() { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
 const THEME = {
-  light: { top: '#3f86d6', hor: '#cfe2f4', bot: '#a9bfd6', fog: '#c6d6e6', hemi: 0.78, key: 0.85, ink: '#0e1b2c', muted: '#5a6b80', bg: '#f3f7fc', grid: '#dce5f0', field: 0 },
-  dark: { top: '#050a18', hor: '#1d2c4c', bot: '#0d1526', fog: '#18233a', hemi: 0.5, key: 0.55, ink: '#eaf1fb', muted: '#8fa0bc', bg: '#091327', grid: '#22355a', field: 1 },
+  light: { top: '#3f7fcb', hor: '#e3e6e4', bot: '#bcc6cf', fog: '#d6dbdf', hemi: 0.82, key: 1.2, ink: '#0e1b2c', muted: '#5a6b80', bg: '#f3f7fc', grid: '#dce5f0', field: 0 },
+  dark: { top: '#050a1a', hor: '#2a3b63', bot: '#0d1526', fog: '#1b2742', hemi: 0.85, key: 0.95, ink: '#eaf1fb', muted: '#8fa0bc', bg: '#091327', grid: '#22355a', field: 1 },
 };
 let TH = THEME.light;
 const themeHooks = [];
@@ -161,7 +161,7 @@ function buildEnv() {
 function applyTheme() {
   const d = isDark() || S.night; TH = THEME[d ? 'dark' : 'light'];
   skyU.uTop.value.set(TH.top); skyU.uHor.value.set(TH.hor); skyU.uBot.value.set(TH.bot); skyU.uDark.value = d ? 1 : 0;
-  hemiL.intensity = TH.hemi * 0.55; keyL.intensity = TH.key * 1.15;
+  keyL.color.set(d ? '#a9c0ff' : '#ffdcae'); hemiL.intensity = TH.hemi * 0.55; keyL.intensity = TH.key * 1.15;
   try { buildEnv(); } catch (e) { console.warn('env', e); }
   themeHooks.forEach(f => f(d));
   dirty = true;

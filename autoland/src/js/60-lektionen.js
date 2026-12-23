@@ -36,7 +36,7 @@ const LESSONS = [
   { t: 'Flare at 40 ft', s: 'From 700 to under 200 ft/min',
     set: { from: ['h100', -1], view: 'td', ra: true, rate: 0.5 }, labels: ['FLARE', 'THR IDLE', 'Radio height'],
     b: `<p>The glide path would lead into the runway with <b>720 ft/min</b>. At about <b>40 ft</b> the display shows FLARE and the nose rises. Sink rate now: <b><span data-v="vs"></span></b>.</p>
-<ul><li>The lower the aircraft, the slower it sinks. Touchdown here: <b><span data-v="fpm"></span></b>.</li><li>The glide path signal is no longer used. Only the radio height counts.</li><li>The dashed lines stand at 100, 50, 40, 30, 20 and 10 ft.</li></ul>`,
+<ul><li>The lower the aircraft, the slower it sinks. Touchdown here: <b><span data-v="fpm"></span></b>.</li><li>The glide path signal is no longer used. Only the radio height counts.</li><li>The thin lines behind the aircraft stand at 100, 50, 40, 30, 20 and 10 ft. The amber one is 40 ft.</li></ul>`,
     acts: [['from:h100,-1|rate:0.5', 'Half speed'], ['from:h100,-1|rate:1', 'Real time'], ['view:td', 'Touchdown'], ['view:pilot', 'Pilot'], ['view:sys', 'Systems']],
     x: 'The flare law reduces the sink rate in proportion to the radio height. It starts at a height of about 40 to 50 ft, depending on the sink rate.',
     q: { q: 'What does the automatic flare do with the sink rate?', a: ['It reduces it as the radio height gets smaller', 'It keeps it constant', 'It reduces it to zero at 50 ft', 'It follows the glide path to the ground'], c: 0, why: 'Height and sink rate become small together, like a curve that touches the runway gently.' } },
