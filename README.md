@@ -30,10 +30,10 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-248 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+254 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
-<summary><b>010 Air Law</b> (22)</summary>
+<summary><b>010 Air Law</b> (23)</summary>
 
 **Rules & airspace**
 
@@ -57,6 +57,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Instrument Procedures: Holding, SID, STAR & Approach](verfahren/)
 - [Circling & Visual Approach](circling/)
+- [Arrival Sequencing](arrival-sequencing/)
 - [Parallel Runways](parallelpisten/)
 
 **Law, licences & airworthiness**
@@ -165,12 +166,13 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>032 Performance</b> (7)</summary>
+<summary><b>032 Performance</b> (8)</summary>
 
 **Take-off & landing**
 
 - [Take-off & Landing Performance](startstrecken/)
 - [Reduced Thrust & Take-off Optimisation](startschub/)
+- [Rejected Take-off](rejected-takeoff/)
 - [Contaminated Runways & Braking](pistenzustand/)
 - [Light Aircraft Performance: Class B](klasse-b/)
 
@@ -244,7 +246,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (38)</summary>
+<summary><b>050 Meteorology</b> (39)</summary>
 
 **Atmosphere**
 
@@ -290,6 +292,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Volcanic Ash: Avoidance & Encounter](vulkanasche/)
 - [Mountain Flying: Over the Gotthard in a C172](gebirgsflug/)
 - [Sandstorm & Haboob](haboob/)
+- [Space Weather](weltraumwetter/)
 
 **Reports & images**
 
@@ -350,7 +353,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (21)</summary>
+<summary><b>070 Operational Procedures</b> (22)</summary>
 
 **Hazards & emergencies**
 
@@ -372,6 +375,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Operator, AOC & Safety Management](operator/)
 - [Electronic Flight Bag](efb/)
 - [Pushback, Jet Blast & Ground Handling](pushback/)
+- [De-icing Fluids & Holdover Time](enteisung/)
 - [Stabilised Approach & Go-around](stabilised-approach/)
 - [Steep Approach: London City](steilanflug/)
 - [RVSM: Reduced Vertical Separation](rvsm/)
@@ -382,7 +386,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (20)</summary>
+<summary><b>081 Principles of Flight</b> (22)</summary>
 
 **Lift, drag & high speed**
 
@@ -392,6 +396,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Parasite Drag](widerstand/)
 - [Back Side of the Power Curve: Slower Needs More Thrust](power-curve/)
 - [Induced Drag & Winglets](winglets/)
+- [Ground Effect](ground-effect/)
 - [Wing Planforms & Configurations](fluegelformen/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
 - [Sonic Boom & Area Rule](sonic-boom/)
@@ -404,6 +409,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Turning Flight: Bank, Radius, Slip & Skid](kurvenflug/)
 - [Flight Envelope: V-n Diagram, Gusts & Spin](flugbereich/)
 - [Upset Recovery: Nose High, Nose Low & Stall](upset-recovery/)
+- [Pilot-Induced Oscillation: When the Pilot Swings the Aircraft](pio/)
 - [Spin & Recovery](spin-recovery/)
 - [Tailplane Stall](tailplane-stall/)
 - [VMCA & Asymmetric Thrust: Engine Failure at the Edge of Control](vmca/)
