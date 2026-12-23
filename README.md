@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-216 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+222 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (21)</summary>
@@ -74,13 +74,15 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (31)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (33)</summary>
 
 **Engines & propellers**
 
 - [How a Turbofan Engine Works](leap-1a/)
+- [Thrust & Propulsive Efficiency](thrust/)
 - [Inside the Compressor](verdichter/)
 - [Turbine Blades, Cooling & Creep](turbinenschaufeln/)
+- [Inside the Combustion Chamber](brennkammer/)
 - [Engine Start & Malfunctions](triebwerksstart/)
 - [Auxiliary Power Unit](apu/)
 - [Engine Control & FADEC](fadec/)
@@ -199,7 +201,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>040 Human Performance</b> (12)</summary>
+<summary><b>040 Human Performance</b> (13)</summary>
 
 **Body & health**
 
@@ -213,6 +215,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Mind & teamwork**
 
 - [Human Information Processing](informationsverarbeitung/)
+- [Cockpit Design & Ergonomics](cockpit-design/)
 - [Situational Awareness](situational-awareness/)
 - [Stress & Decision Making](stress-entscheidung/)
 - [Automation Surprise](automation-surprise/)
@@ -222,7 +225,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (32)</summary>
+<summary><b>050 Meteorology</b> (33)</summary>
 
 **Atmosphere**
 
@@ -269,6 +272,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [METAR to Sky: Weather Reports in 3D](metar/)
 - [How Weather Is Measured](wettermessung/)
 - [Satellite & Radar Images](satellitenbild/)
+- [Reading a Synoptic Chart](bodenkarte/)
 - [Significant Weather Charts & SIGMET](sigwx/)
 
 </details>
@@ -293,7 +297,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>062 Radio Navigation</b> (15)</summary>
+<summary><b>062 Radio Navigation</b> (16)</summary>
 
 **Radio aids & radar**
 
@@ -305,6 +309,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [ILS from the Inside](ils/)
 - [GBAS & MLS](gbas-mls/)
 - [Primary, Secondary & Weather Radar](radar/)
+- [Weather Radar in the Cockpit](wetterradar/)
 - [Radar Vectors & PAR](radar-vectors/)
 - [ADS-B & Surveillance](adsb/)
 - [CPDLC & ACARS](datalink/)
@@ -319,7 +324,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (17)</summary>
+<summary><b>070 Operational Procedures</b> (18)</summary>
 
 **Hazards & emergencies**
 
@@ -330,6 +335,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Emergency Descent](emergency-descent/)
 - [Fuel Jettison & Overweight Landing](treibstoffablass/)
 - [Tail Strike & Bounced Landing](tail-strike/)
+- [Turbulence in the Cabin](turbulence-cabin/)
 - [Runway Excursion](runway-excursion/)
 - [All Engines Out](all-engines-out/)
 - [Survival After Landing](survival/)
