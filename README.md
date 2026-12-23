@@ -332,7 +332,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (19)</summary>
+<summary><b>070 Operational Procedures</b> (20)</summary>
 
 **Hazards & emergencies**
 
@@ -340,6 +340,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Bird Strike & Wildlife](vogelschlag/)
 - [Dangerous Goods in the Cargo Hold](gefahrgut/)
 - [Smoke, Evacuation & Ditching](notfall/)
+- [Emergency Descent](emergency-descent/)
 - [Lithium Battery Fire](lithium-battery/)
 - [Fuel Jettison & Overweight Landing](treibstoffablass/)
 - [Tail Strike & Bounced Landing](tail-strike/)
