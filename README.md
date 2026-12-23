@@ -201,7 +201,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (26)</summary>
+<summary><b>050 Meteorology</b> (27)</summary>
 
 **Atmosphere**
 
@@ -243,6 +243,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [METAR to Sky: Weather Reports in 3D](metar/)
 - [How Weather Is Measured](wettermessung/)
 - [Satellite & Radar Images](satellitenbild/)
+- [Significant Weather Charts & SIGMET](sigwx/)
 
 </details>
 
