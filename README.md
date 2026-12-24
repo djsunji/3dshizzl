@@ -439,7 +439,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (33)</summary>
+<summary><b>081 Principles of Flight</b> (34)</summary>
 
 **Lift, drag & high speed**
 
@@ -454,6 +454,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Frost on the Wing](wing-frost/)
 - [Wing Planforms & Configurations](fluegelformen/)
 - [Delta Wings & Vortex Lift](delta-wings/)
+- [Vortex Generators & Wing Fences](vortex-generators/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
 - [Coffin Corner: Stall Meets Mach Limit](coffin-corner/)
 - [Sonic Boom & Area Rule](sonic-boom/)
