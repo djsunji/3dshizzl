@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-261 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+263 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (23)</summary>
@@ -248,7 +248,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (41)</summary>
+<summary><b>050 Meteorology</b> (42)</summary>
 
 **Atmosphere**
 
@@ -305,6 +305,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Satellite & Radar Images](satellitenbild/)
 - [Reading a Synoptic Chart](bodenkarte/)
 - [Significant Weather Charts & SIGMET](sigwx/)
+- [How Forecasts Are Made](forecasts/)
 
 </details>
 
@@ -426,13 +427,14 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (6)</summary>
+<summary><b>082 Principles of Flight (H)</b> (7)</summary>
 
 **Rotor aerodynamics**
 
 - [Dissymmetry & Translational Lift](translational-lift/)
 - [Vortex Ring & Rotor Limits](rotorgrenzen/)
 - [Rotor Heads](rotorkoepfe/)
+- [Rotor Configurations](rotor-configurations/)
 
 **Engine failure & autorotation**
 
