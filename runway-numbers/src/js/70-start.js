@@ -5,7 +5,7 @@ const setOut = (id, h) => { const e = typeof id === 'string' ? $(id) : id; if (e
 function camPose(id) {
   const f = Math.max(1, (phone() ? 1.05 : 1.12) / clamp(camera.aspect, 0.4, 1.3)), r = RW(), P = (e, s, w, y) => { const q = rpt(r, e, s + r.dt, w); return V(q[0], y, q[1]); }, c = V(r.c[0], 0, r.c[1]);
   if (id === 'over') return { t: c, p: c.clone().add(V(0, 12400 * f, 1900 * f)), n: 900, x: 26000 };
-  if (id === 'side') { const h = f * (S.par ? phone() ? 1.3 : 1.15 : 1); return { t: c.clone().add(V(0, 0, -150)), p: c.clone().add(V(-3300 * h, 2300 * h, 4700 * h)), n: 300, x: 20000 }; }
+  if (id === 'side') { const h = f * (S.par ? phone() ? 1.45 : 1.15 : 1); return { t: c.clone().add(V(0, 0, -150)), p: c.clone().add(V(-3300 * h, 2300 * h, 4700 * h)), n: 300, x: 20000 }; }
   if (id === 'thr') return { t: P(0, 78, 0, 1), p: P(0, 78 - 86 * f, -22 * f, 27 * f), n: 12, x: 1500 };
   if (id === 'sign') { return { t: P(0, 78, -42, 1.9), p: P(0, 74 - 7 * f, -47 - 10.5 * f, 2.5), n: 4, x: 400 }; }
   if (id === 'core') { const a = 45 * DEG, q = V(Math.cos(a) * Math.cos(CUTA) - Math.sin(a) * Math.sin(CUTA), 0.78, Math.cos(a) * Math.sin(CUTA) + Math.sin(a) * Math.cos(CUTA)).normalize(); return { t: V(0, 0, 0), p: q.multiplyScalar(25 * f), n: 8, x: 60 }; }
