@@ -134,7 +134,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>022 Instrumentation</b> (14)</summary>
+<summary><b>022 Instrumentation</b> (15)</summary>
 
 **Instruments & sensors**
 
@@ -144,6 +144,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Sensors & Engine Instruments](sensoren/)
 - [Radio Altimeter](radiohoehe/)
 - [Unreliable Airspeed](unreliable-airspeed/)
+- [Angle of Attack Sensors](aoa-sensors/)
 
 **Cockpit computers & warnings**
 
