@@ -27,7 +27,7 @@ void main(){ if (uCut > 0.5 && inCut(vW)) discard; vec3 N = normalize(vN); float
   float fr = pow(1.0 - max(dot(N, W), 0.0), 2.6); c = mix(c, vec3(0.42, 0.66, 1.0), fr * 0.55 * (0.3 + 0.7 * day)); gl_FragColor = vec4(c, 1.0); }` }));
 scene.add(earth);
 earthU.tDay.value = texL.load('../navigationsglobus/earth.webp', t => { aniso(t); t.wrapS = T.RepeatWrapping; loaded(); }, undefined, loaded); earthU.tNight.value = texL.load('../gnss/earth-night.webp', loaded, undefined, loaded); earthU.tWater.value = texL.load('../gnss/earth-water.webp', loaded, undefined, loaded);
-sunDir.set(...vOf([28, -30])).normalize();
+sunDir.set(...vOf([28, -30])).normalize(); sunSp.position.copy(sunDir).multiplyScalar(1200);
 /* ---------- Kern: Schnittflächen, flüssiges Eisen, Feldlinien ---------- */
 const CORE = new T.Group(); scene.add(CORE); const coreU = { uT: { value: 0 } };
 {
@@ -50,6 +50,7 @@ const dotS = (c, s) => { const m = new T.Sprite(new T.SpriteMaterial({ map: sprT
 const mPole = dotS('#ffa02e', 0.034), gPole = dotS('#37d67a', 0.026), SITE = Object.keys(SITES).map(k => { const d = dotS('#ffffff', 0.020); d.position.copy(ballOf(SITES[k].ll, 0.03)); d.userData.k = k; return d; }), TICK = PTR.filter(q => q.y % (Y1 - Y0 > 40 ? 20 : 1) === 0).map(q => { const d = dotS('#ffd9a3', 0.012); d.position.copy(ballOf(q.ll, 0.03)); d.userData.y = q.y; return d; });
 gPole.position.copy(ballOf([90, 0], 0.03));
 function updEarth(now) {
+  sunSp.visible = S.view !== 'core';
   setEpoch(); const core = S.view === 'core'; earthU.uCut.value = core ? 1 : 0; CORE.visible = fieldL.visible = core; coreU.uT.value = now / 1000; earthU.uIso.value = S.map === 'var' && !core ? 1 : 0; earthU.uStep.value = S.view === 'europe' ? 2 : 10;
   const p = poleAt(S.year), tr = S.track && !core; mPole.position.copy(ballOf(p, 0.04)); mPole.visible = !core; gPole.visible = !core; trackBg.visible = trackL.visible = tr; for (const d of TICK) d.visible = tr; for (const d of SITE) { d.visible = S.sites && !core; d.material.color.set(d.userData.k === S.site ? '#4fb3ff' : '#ffffff'); }
   for (const d of [mPole, gPole, ...SITE, ...TICK]) { const q = camera.position.distanceTo(d.position); d.scale.setScalar(q * d.userData.s * (phone() ? 1.3 : 1)); }

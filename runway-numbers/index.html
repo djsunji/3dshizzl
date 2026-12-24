@@ -529,7 +529,7 @@ body.quizopen #hud{display:none!important}
 #qBox .qwhy{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;background:var(--ar-bg)}
 #qBox .qwhy.ok b{color:var(--ar-good)}#qBox .qwhy.bad b{color:var(--ar-bad)}
 #qScore{font-weight:600}
-@media (max-width:820px){#camSeg button{padding-left:6px;padding-right:6px;font-size:11px}#hud{width:176px}.lbl.nth{font-size:10px;padding:1px 4px 2px}.lbl.mer{font-size:9.5px}}
+@media (max-width:820px){#camSeg button{padding-left:4.5px;padding-right:4.5px;font-size:10.5px}#hud td:first-child{width:42%}#hud{width:176px}.lbl.nth{font-size:10px;padding:1px 4px 2px}.lbl.mer{font-size:9.5px}}
 .lbl.rwn{background:#24272c;color:#fff;border:2px solid #fff;border-radius:7px;padding:2px 9px 4px;font:700 26px/1 var(--font-display);letter-spacing:.03em;box-shadow:0 3px 12px rgba(0,0,0,.45)}
 .lbl.rwn.bad{background:#b3202c}
 .lbl.rwn.sm{font-size:14px;padding:2px 6px 3px;border-width:1px;opacity:.88}
@@ -3658,7 +3658,7 @@ let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 21474836
 const phone = () => matchMedia('(max-width:820px)').matches;
 const NOW = Math.min(2027, Y1);
 // mo: nur für die aus polar-grid/ übernommenen Beschriftungen (1 = keine Prüfung, ob die Erde davor steht)
-const S = { mode: 'field', view: 'over', year: NOW, play: false, rw: '16', num: 'old', paint: 0, ring: true, norths: true, labels: true, map: 'var', core: false, track: true, sites: true, site: 'ZRH', quiz: null, mo: 1 };
+const S = { par: false, mode: 'field', view: 'over', year: NOW, play: false, rw: '16', num: 'old', paint: 0, ring: true, norths: true, labels: true, map: 'var', core: false, track: true, sites: true, site: 'ZRH', quiz: null, mo: 1 };
 const COL = { t: '#37d67a', m: '#ffa02e', old: '#ff5d6c', neu: '#4fb3ff' };
 const RW = () => RWS.find(r => r.id === S.rw), vNow = () => varAt(ZRH, S.year);
 const paintedNum = r => S.num === 'new' ? r.neu : r.old;
@@ -3958,7 +3958,7 @@ for (const [cx, cz, sd] of (phone() ? [[-9500, -9000, 3]] : [[-10500, -8200, 3],
   const W = makeVolumenWolke(T, L, { renderer, sun: SUN, density: 0.012, noise: 0.0011, colorChunks: false }); if (W) { W.mesh.renderOrder = 3; field3.add(W.mesh); CLOUDS.push(W); }
 }
 /* ---------- Pisten ---------- */
-const asphT = cnvT(512, 512, (x, w, h) => { x.fillStyle = '#57585a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 26000; i++) { const v = 62 + rnd() * 62 | 0; x.fillStyle = `rgba(${v},${v},${v + 2},.45)`; x.fillRect(rnd() * w, rnd() * h, 1.6, 1.6); } x.strokeStyle = 'rgba(30,30,32,.35)'; for (let i = 0; i < 7; i++) { x.lineWidth = 1 + rnd(); x.beginPath(); let a = rnd() * w, b = 0; x.moveTo(a, b); while (b < h) { a += (rnd() - 0.5) * 22; b += 20; x.lineTo(a, b); } x.stroke(); } }); asphT.wrapS = asphT.wrapT = T.RepeatWrapping;
+const asphT = cnvT(512, 512, (x, w, h) => { x.fillStyle = '#57585a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 26000; i++) { const v = 62 + rnd() * 62 | 0; x.fillStyle = `rgba(${v},${v},${v + 2},.45)`; x.fillRect(rnd() * w, rnd() * h, 1.6, 1.6); } x.strokeStyle = 'rgba(30,30,32,.16)'; for (let i = 0; i < 3; i++) { x.lineWidth = 1 + rnd(); x.beginPath(); let a = rnd() * w, b = 0; x.moveTo(a, b); while (b < h) { a += (rnd() - 0.5) * 22; b += 20; x.lineTo(a, b); } x.stroke(); } }); asphT.wrapS = asphT.wrapT = T.RepeatWrapping;
 const off = (o, k) => Object.assign(o, { polygonOffset: true, polygonOffsetFactor: -k, polygonOffsetUnits: -4 * k });
 const rwM = new T.MeshStandardMaterial(off({ map: asphT, roughness: 0.93, envMapIntensity: 0.35 }, 2)), whM = new T.MeshStandardMaterial(off({ color: 0xe9e8e2, roughness: 0.8, transparent: true, opacity: 0.93, depthWrite: false }, 4));
 const rubM = new T.MeshBasicMaterial(off({ transparent: true, depthWrite: false, map: cnvT(256, 512, (x, w, h) => { for (let i = 0; i < 260; i++) { const s = rnd() < 0.5 ? 0.38 : 0.62, a = (s + (rnd() - 0.5) * 0.13) * w, y = rnd() * h * 0.8, l = 30 + rnd() * 130; const g = x.createLinearGradient(0, y, 0, y + l); g.addColorStop(0, 'rgba(18,18,20,0)'); g.addColorStop(0.3, 'rgba(18,18,20,.22)'); g.addColorStop(1, 'rgba(18,18,20,0)'); x.fillStyle = g; x.fillRect(a, y, 2 + rnd() * 3, l); } }) }, 3));
@@ -3971,7 +3971,7 @@ const NUMT = {}, numT = k => NUMT[k] || (NUMT[k] = cnvT(512, 512, (x, w, h) => {
 const PAINT = { value: 0 }, NUMS = [];
 const numMat = (a, b) => new T.ShaderMaterial(off({ transparent: true, depthWrite: false, uniforms: { tO: { value: numT(a) }, tN: { value: numT(b) }, uP: PAINT }, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `uniform sampler2D tO, tN; uniform float uP; varying vec2 vU; ${NOISE}
-void main(){ float o = texture2D(tO, vU).a, n = texture2D(tN, vU).a, e = smoothstep(uP * 2.2 + 0.02, uP * 2.2 - 0.02, vU.y), f = smoothstep((uP - 0.55) * 2.3 + 0.02, (uP - 0.55) * 2.3 - 0.02, vU.y); float wear = 0.80 + 0.35 * n2(vU * 90.0); vec4 a = vec4(vec3(0.86, 0.855, 0.83) * wear, o), g = vec4(vec3(0.20, 0.20, 0.21), o * 0.75), b = vec4(vec3(0.97), n);
+void main(){ float o = texture2D(tO, vU).a, n = texture2D(tN, vU).a, e = smoothstep(uP * 2.2 + 0.02, uP * 2.2 - 0.02, vU.y), f = smoothstep((uP - 0.55) * 2.3 + 0.02, (uP - 0.55) * 2.3 - 0.02, vU.y); float wear = 0.93 + 0.09 * n2(vU * 60.0); vec4 a = vec4(vec3(0.86, 0.855, 0.83) * wear, o), g = vec4(vec3(0.27, 0.27, 0.28), o * 0.38), b = vec4(vec3(0.97), n);
   vec4 c = mix(a, g, e); c = vec4(mix(c.rgb, b.rgb, b.a * f), max(c.a, b.a * f)); if (c.a < 0.01) discard; gl_FragColor = c; }` }, 6));
 for (const r of RWS) {
   const W = 30, S0 = 0.05, uv = []; const bed = [rqA(r, 0, -60, r.L + 60, -W, W, S0)]; uv.push([[0, 0], [5, 0], [5, (r.L + 120) / 12], [0, (r.L + 120) / 12]]); const m = new T.Mesh(quadsG(bed, uv), rwM); m.receiveShadow = true; field3.add(m);
@@ -4036,8 +4036,18 @@ const GRASS = (() => { const n = phone() ? 9000 : 22000, g = new T.BufferGeometr
 const LAMPS = (() => { const n = 1200, p = []; for (const r of RWS) for (let s = 0; s <= r.L; s += 60) for (const k of [-1, 1]) { const q = rpt(r, 0, s, k * 31.5); p.push([q[0], q[1]]); } const g = new T.SphereGeometry(0.22, 10, 6), m = new T.InstancedMesh(g, mS('#ffffff', { emissive: '#fff3cf', emissiveIntensity: 0.9 }), Math.min(n, p.length)), M = new T.Matrix4(); p.slice(0, n).forEach((q, i) => m.setMatrixAt(i, M.makeTranslation(q[0], 0.3, q[1]))); m.frustumCulled = false; field3.add(m); return m; })(); void LAMPS;
 // alles an die Schwelle der gewählten Piste stellen
 const dirY = r => -Math.atan2(r.u[1], r.u[0]);
+// Zwei gedachte Parallelpisten für die Lektion über L, C und R
+const PAR = new T.Group(), PARW = 1050; PAR.visible = false; field3.add(PAR); let parKey = '';
+function placePar() {
+  PAR.visible = !!S.par && S.view !== 'thr' && S.view !== 'sign'; if (!PAR.visible || parKey === S.rw) return; parKey = S.rw; PAR.children.slice().forEach(m => { m.geometry.dispose(); PAR.remove(m); }); const r = RW();
+  for (const o of [-PARW, PARW]) {
+    const m = new T.Mesh(quadsG([rqA(r, 0, 0, r.L, o - 30, o + 30, 9)], [[[0, 0], [5, 0], [5, r.L / 12], [0, r.L / 12]]]), rwM), w = []; for (const k of [-29, 27.6]) w.push(rqA(r, 0, 0, r.L, o + k, o + k + 1.4, 9.2)); for (let s = 90; s < r.L - 90; s += 60) w.push(rqA(r, 0, s, s + 32, o - 0.6, o + 0.6, 9.2));
+    for (const e of [0, 1]) for (let i = 0; i < 12; i++) { const a = (i - 6) * 4.4 + 0.6; w.push(rqA(r, e, 8, 40, (e ? -o : o) + a, (e ? -o : o) + a + 2.6, 9.2)); } PAR.add(m, new T.Mesh(quadsG(w), whM));
+  }
+}
 function placeThr() {
-  const r = RW(), a = dirY(r), j = rpt(r, 0, r.dt + 128, 0), s = rpt(r, 0, r.dt + 74, -47); JET.position.set(j[0], 0.07, j[1]); JET.rotation.y = a; SIGN.position.set(s[0], 0, s[1]); SIGN.rotation.y = a - Math.PI / 2 + 0.25;
+  placePar();
+  const r = RW(), a = dirY(r), j = rpt(r, 0, r.dt + 128, 0), s = rpt(r, 0, r.dt + 74, -47); JET.position.set(j[0], 0.07, j[1]); JET.rotation.y = a; SIGN.position.set(s[0], 0, s[1]); SIGN.rotation.y = a + Math.PI + 0.45;
   const c = rpt(r, 0, r.dt + 43 + clamp((S.paint < 0.5 ? S.paint * 2.2 : (S.paint - 0.55) * 2.3), 0, 1.25) * 12.8 + 3.7, 0); GRASS.visible = S.view === 'sign'; CREW.visible = S.paint > 0 && S.paint < 1; CREW.position.set(c[0], 0.07, c[1]); CREW.rotation.y = a; JET.visible = !CREW.visible;
   if (S.view === 'thr' || S.view === 'sign') thrTex(r); const n = paintedNum(r), k = p2(n) + p2(opp(n)); if (k !== signKey) { signKey = k; if (signM.map) signM.map.dispose(); signM.map = signM.emissiveMap = signTex(p2(n), p2(opp(n))); signM.emissive.set(0xffffff); signM.needsUpdate = true; }
   const t = S.view === 'sign' ? s : rpt(r, 0, r.dt + 92, 0); sunF.target.position.set(t[0], 0, t[1]); sunF.position.copy(sunF.target.position).addScaledVector(SUN, 220); sunF.target.updateMatrixWorld();
@@ -4072,7 +4082,7 @@ void main(){ if (uCut > 0.5 && inCut(vW)) discard; vec3 N = normalize(vN); float
   float fr = pow(1.0 - max(dot(N, W), 0.0), 2.6); c = mix(c, vec3(0.42, 0.66, 1.0), fr * 0.55 * (0.3 + 0.7 * day)); gl_FragColor = vec4(c, 1.0); }` }));
 scene.add(earth);
 earthU.tDay.value = texL.load('../navigationsglobus/earth.webp', t => { aniso(t); t.wrapS = T.RepeatWrapping; loaded(); }, undefined, loaded); earthU.tNight.value = texL.load('../gnss/earth-night.webp', loaded, undefined, loaded); earthU.tWater.value = texL.load('../gnss/earth-water.webp', loaded, undefined, loaded);
-sunDir.set(...vOf([28, -30])).normalize();
+sunDir.set(...vOf([28, -30])).normalize(); sunSp.position.copy(sunDir).multiplyScalar(1200);
 /* ---------- Kern: Schnittflächen, flüssiges Eisen, Feldlinien ---------- */
 const CORE = new T.Group(); scene.add(CORE); const coreU = { uT: { value: 0 } };
 {
@@ -4095,6 +4105,7 @@ const dotS = (c, s) => { const m = new T.Sprite(new T.SpriteMaterial({ map: sprT
 const mPole = dotS('#ffa02e', 0.034), gPole = dotS('#37d67a', 0.026), SITE = Object.keys(SITES).map(k => { const d = dotS('#ffffff', 0.020); d.position.copy(ballOf(SITES[k].ll, 0.03)); d.userData.k = k; return d; }), TICK = PTR.filter(q => q.y % (Y1 - Y0 > 40 ? 20 : 1) === 0).map(q => { const d = dotS('#ffd9a3', 0.012); d.position.copy(ballOf(q.ll, 0.03)); d.userData.y = q.y; return d; });
 gPole.position.copy(ballOf([90, 0], 0.03));
 function updEarth(now) {
+  sunSp.visible = S.view !== 'core';
   setEpoch(); const core = S.view === 'core'; earthU.uCut.value = core ? 1 : 0; CORE.visible = fieldL.visible = core; coreU.uT.value = now / 1000; earthU.uIso.value = S.map === 'var' && !core ? 1 : 0; earthU.uStep.value = S.view === 'europe' ? 2 : 10;
   const p = poleAt(S.year), tr = S.track && !core; mPole.position.copy(ballOf(p, 0.04)); mPole.visible = !core; gPole.visible = !core; trackBg.visible = trackL.visible = tr; for (const d of TICK) d.visible = tr; for (const d of SITE) { d.visible = S.sites && !core; d.material.color.set(d.userData.k === S.site ? '#4fb3ff' : '#ffffff'); }
   for (const d of [mPole, gPole, ...SITE, ...TICK]) { const q = camera.position.distanceTo(d.position); d.scale.setScalar(q * d.userData.s * (phone() ? 1.3 : 1)); }
@@ -4103,35 +4114,36 @@ function updEarth(now) {
 // Anzeige: Beschriftungen, Kompassrose, Kurven der Missweisung und der Abweichung, Tabelle der drei Pisten.
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; };
-const inField = () => S.mode === 'field', rv = (x, y, z) => V(x, y, z).applyAxisAngle(V(0, 1, 0), 0);
+const inField = () => S.mode === 'field';
 const at = (r, b0) => { const b = b0 - GC; return V(RG.position.x + sinD(b) * r, 70, RG.position.z - cosD(b) * r); };
 const gp = (ll, h) => ballOf(ll, h || 0.03);
 mkLabel('True north', 'tag', () => at(2300, 0), { pr: 1, c: '#178f4c', keep: 1, show: () => RG.visible && S.norths && inField() });
-mkLabel('Magnetic north', 'tag', () => at(1450, vNow()), { pr: 2, c: '#c96a00', keep: 1, show: () => RG.visible && S.norths && inField() });
-const varLb = mkLabel('', 'tag', () => at(900, vNow() / 2), { pr: 3, c: '#c9a400', show: () => RG.visible && S.norths && inField() });
+mkLabel('Magnetic north', 'tag', () => at(1180, vNow()), { pr: 2, c: '#c96a00', keep: 1, show: () => RG.visible && S.norths && inField() });
+const varLb = mkLabel('', 'tag', () => at(620, vNow() / 2), { pr: 3, c: '#c9a400', show: () => RG.visible && S.norths && inField() });
 const EL = [0, 1].map(e => mkLabel('', 'rwn', () => { const r = RW(), q = rpt(r, e, -140, 0); return V(q[0], 60, q[1]); }, { pr: 0, keep: 1, show: () => inField() && S.view !== 'thr' && S.view !== 'sign' }));
+const PL = [0, 1, 2, 3].map(i => mkLabel('', 'rwn', () => { const e = i >> 1, q = rpt(RW(), e, -140, i & 1 ? PARW : -PARW); return V(q[0], 60, q[1]); }, { pr: 0, keep: 1, show: () => inField() && PAR.visible }));
 const OL = RWS.map(r => mkLabel('', 'rwn sm', () => { const q = rpt(r, 0, r.L * 0.25, 0); return V(q[0], 60, q[1]); }, { pr: 4, keep: 1, show: () => inField() && S.view !== 'thr' && S.view !== 'sign' && r.id !== S.rw }));
 mkLabel('A321neo', 'tag', () => JET.localToWorld(V(-20, 13, 0)), { pr: 4, c: '#2f7dff', show: () => inField() && S.view === 'thr' && JET.visible });
 mkLabel('Painting crew', 'tag', () => CREW.localToWorld(V(0, 4, 0)), { pr: 3, c: '#e09a00', show: () => inField() && CREW.visible && S.view === 'thr' });
 const onE = () => S.mode === 'globe' && S.view !== 'core';
-mkLabel('Geographic pole', 'tag', () => gp([90, 0]), { pr: 2, c: '#178f4c', keep: 1, show: () => onE() && S.view === 'pole' });
+mkLabel('Geographic pole', 'tag', () => gp([86.4, -62]), { pr: 2, c: '#178f4c', keep: 1, show: () => onE() && S.view === 'pole' });
 const mpLb = mkLabel('', 'tag', () => mPole.position, { pr: 0, c: '#c96a00', keep: 1, show: onE });
 for (const d of TICK) mkLabel(String(d.userData.y), 'mer', () => d.position, { pr: 5, keep: 1, edge: false, show: () => onE() && S.track && S.view === 'pole' });
-for (const d of SITE) { const k = d.userData.k, l = mkLabel(SITES[k].n, 'ap click', () => d.position, { pr: k === 'ZRH' ? 3 : 4, c: '#4fb3ff', show: () => onE() && S.sites && S.view !== 'pole' }); l.d.addEventListener('click', () => act('site:' + k)); }
+for (const d of SITE) { const k = d.userData.k, l = mkLabel(SITES[k].n, 'ap click', () => k === 'ORK' ? gp([50.4, -8.5]) : d.position, { pr: k === 'ZRH' ? 3 : 4, c: '#4fb3ff', show: () => onE() && S.sites && S.view !== 'pole' }); l.d.addEventListener('click', () => act('site:' + k)); }
 // Werte der Linien: Schnittpunkte mit Breitenkreisen
 const ISO = [], isoL = []; let isoKey = '';
 function updIso() {
   const eu = S.view === 'europe', st = eu ? 2 : 10, k = onE() && S.map === 'var' ? Math.round(S.year / 2) + '/' + st : ''; if (k === isoKey) return; isoKey = k; ISO.length = 0;
   if (k) { const c = coefAt(S.year); for (const la of eu ? [55, 43] : [62, 25, -20]) { const a0 = eu ? -14 : -180, a1 = eu ? 34 : 180, ds = eu ? 1 : 4; let a = field([la, a0], 0, c).d, la0 = null; for (let l = a0 + ds; l <= a1; l += ds) { const b = field([la, l], 0, c).d; if (Math.abs(b - a) < 25) { const lo = Math.min(a, b), hi = Math.max(a, b); for (let m = Math.ceil(lo / st) * st; m < hi; m += st) { const lon = l - ds + ds * Math.abs((m - a) / (b - a)); if (la0 === null || lon - la0 > (eu ? 3 : 12)) { ISO.push({ ll: [la, lon], t: m === 0 ? '0°' : ewT(m), z: m === 0 }); la0 = lon; } } } a = b; } } }
-  while (isoL.length < ISO.length) { const i = isoL.length; isoL.push(mkLabel('', 'iso', () => ISO[i] ? gp(ISO[i].ll, 0.012) : null, { pr: 6, keep: 1, edge: false, show: () => !!ISO[i] && !!isoKey })); } ISO.forEach((x, i) => { setLabel(isoL[i], x.t); isoL[i].d.classList.toggle('z', x.z); });
+  while (isoL.length < ISO.length) { const i = isoL.length; isoL.push(mkLabel('', 'iso', () => ISO[i] ? gp(ISO[i].ll, 0.012) : null, { pr: 6, keep: 1, edge: false, show: () => onE() && !!ISO[i] && !!isoKey })); } ISO.forEach((x, i) => { setLabel(isoL[i], x.t); isoL[i].d.classList.toggle('z', x.z); });
 }
-mkLabel('Mantle<small>solid rock</small>', 'tag', () => coreP(5.1, 38), { pr: 1, c: '#a2492a', keep: 1, show: () => S.mode === 'globe' && S.view === 'core' });
-mkLabel('Outer core<small>liquid iron, flows</small>', 'tag', () => coreP(2.6, 30), { pr: 0, c: '#ff7a1a', keep: 1, show: () => S.mode === 'globe' && S.view === 'core' });
-mkLabel('Inner core<small>solid</small>', 'tag', () => coreP(1.2, 20), { pr: 2, c: '#ffd27a', keep: 1, show: () => S.mode === 'globe' && S.view === 'core' });
+mkLabel('Mantle<small>solid rock</small>', 'tag', () => coreP(5.0, 45), { pr: 1, c: '#a2492a', keep: 1, show: () => S.mode === 'globe' && S.view === 'core' });
+mkLabel('Outer core<small>liquid iron, flows</small>', 'tag', () => coreP(2.9, 25), { pr: 0, c: '#ff7a1a', keep: 1, show: () => S.mode === 'globe' && S.view === 'core' });
+mkLabel('Inner core<small>solid</small>', 'tag', () => coreP(0.9, -12), { pr: 2, c: '#ffd27a', keep: 1, show: () => S.mode === 'globe' && S.view === 'core' });
 function coreP(r, la) { const c = Math.cos(la * DEG) * r; return V(Math.cos(CUTA) * c, Math.sin(la * DEG) * r, Math.sin(CUTA) * c); }
 function updText() {
   const r = RW(), v = vNow(), p = paintedNum(r), f = numOf(magOf(r, S.year)); setLabel(varLb, 'Variation ' + vT(v));
-  EL.forEach((l, e) => { setLabel(l, p2(e ? opp(p) : p)); l.d.classList.toggle('bad', p !== f); }); OL.forEach((l, i) => setLabel(l, pairT(paintedNum(RWS[i])))); if (onE()) setLabel(mpLb, `Magnetic pole<small>${Math.round(S.year)}</small>`);
+  EL.forEach((l, e) => { setLabel(l, p2(e ? opp(p) : p) + (PAR.visible ? 'C' : '')); l.d.classList.toggle('bad', p !== f); }); PL.forEach((l, i) => setLabel(l, p2(i >> 1 ? opp(p) : p) + 'LR'[i & 1])); OL.forEach((l, i) => setLabel(l, pairT(paintedNum(RWS[i])))); if (onE()) setLabel(mpLb, `Magnetic pole<small>${Math.round(S.year)}</small>`);
 }
 /* ---------- Kompassrose: missweisende Rose, Piste und gemalte Nummer ---------- */
 function drawDial() {
@@ -4144,9 +4156,9 @@ function drawDial() {
 /* ---------- Werte ---------- */
 const row = (n, a, c, mi) => `<tr${mi ? ' class="mi"' : ''}><td>${n}</td><td class="${c || 'ok'}">${a}</td></tr>`;
 function hudHtml() {
-  if (inField()) { const r = RW(), m = magOf(r, S.year), o = offOf(paintedNum(r), m); return row('Runway, true', m1(r.tt)) + row('Variation', vT(vNow())) + row('Runway, magnetic', m1(m)) + row('Off the number', f1(Math.abs(o)) + '°', Math.abs(o) > 5 ? 'bad' : 'good'); }
-  if (S.view === 'core') return row('Outer core', '2,890 to 5,150 km deep') + row('Metal', 'liquid iron and nickel');
-  const s = SITES[S.site], a = poleAt(S.year - 0.5 < Y0 ? Y0 : S.year - 0.5), b = poleAt(Math.min(Y1, S.year + 0.5)); return row(s.n, vT(varAt(s.ll, S.year))) + row('Pole at', f1(poleAt(S.year)[0]) + '°N ' + (l => f1(Math.abs(l)) + '°' + (l > 0 ? 'E' : 'W'))(poleAt(S.year)[1])) + row('Pole moves', Math.round(distKm(a, b) / Math.max(0.5, Math.min(Y1, S.year + 0.5) - Math.max(Y0, S.year - 0.5))) + ' km a year');
+  if (inField()) { const r = RW(), m = magOf(r, S.year), o = offOf(paintedNum(r), m); return row('True track', m1(r.tt)) + row('Variation', vT(vNow())) + row(phone() ? 'Magnetic' : 'Magnetic track', m1(m)) + row('Off by', f1(Math.abs(o)) + '°', Math.abs(o) > 5 ? 'bad' : 'good'); }
+  if (S.view === 'core') return row('Core depth', '2,890–5,150 km') + row('Made of', 'liquid iron');
+  const s = SITES[S.site], a = poleAt(S.year - 0.5 < Y0 ? Y0 : S.year - 0.5), b = poleAt(Math.min(Y1, S.year + 0.5)); return row(s.n, vT(varAt(s.ll, S.year))) + row('Pole at', (phone() ? Math.round : f1)(poleAt(S.year)[0]) + '°N ' + (l => (phone() ? Math.round : f1)(Math.abs(l)) + '°' + (l > 0 ? 'E' : 'W'))(poleAt(S.year)[1])) + row('Pole moves', Math.round(distKm(a, b) / Math.max(0.5, Math.min(Y1, S.year + 0.5) - Math.max(Y0, S.year - 0.5))) + ' km a year');
 }
 const hudTitle = () => inField() ? 'Runway ' + pairT(paintedNum(RW())) + ', ' + Math.round(S.year) : S.view === 'core' ? 'Inside the Earth' : 'The field in ' + Math.round(S.year);
 /* ---------- Kurven ---------- */
@@ -4166,15 +4178,15 @@ function drawSite() {
   const C = curve(S.site), a = Math.floor(Math.min(0, ...C.map(p => p[1])) / 5) * 5, b = Math.ceil(Math.max(0, ...C.map(p => p[1])) / 5) * 5, yt = []; for (let v = a; v <= b; v += b - a > 20 ? 10 : 5) yt.push(v); const A = axes($('#siteCv'), { x0: Y0, x1: Y1, y0: a, y1: b, xt: YT, yt, yf: ewT }); poly(A, C, COL.m, 4.5); dotC(A, clamp(S.year, Y0, Y1), varAt(SITES[S.site].ll, S.year), COL.m);
 }
 const tblHtml = () => '<tr><th>Runway</th><th>Magnetic</th><th>Off</th><th>Fits</th></tr>' + RWS.map(r => { const m = magOf(r, S.year), n = paintedNum(r), o = Math.abs(offOf(n, m)); return `<tr${r.id === S.rw ? ' class="hi"' : ''}><td>${pairT(n)}</td><td class="num">${m1(m)}</td><td class="num"${o > 5 ? ' style="color:var(--ar-bad)"' : ''}>${f1(o)}°</td><td>${pairT(numOf(m))}</td></tr>`; }).join('');
-const siteHtml = () => { const s = SITES[S.site]; return `<b>${s.n}</b>: ${s.a} becomes ${s.b}, ${s.w}.`; };
-void rv;
+const siteHtml = () => { const s = SITES[S.site]; return `<b>${s.n}</b>: ${s.a} ${S.site === 'ZRH' ? 'become' : 'becomes'} ${s.b}, ${s.w}.`; };
 /* ---- 60-lektionen.js ---- */
 // Lektionen: Watch · Try it · Exam tip · Question. «set» überschreibt BASE. Jahre und Winkel kommen aus 05-rechnen.js.
-const BASE = { view: 'over', year: NOW, play: false, rw: '16', num: 'old', paint: 0, ring: true, norths: true, map: 'var', track: true, sites: true, site: 'ZRH' };
+const BASE = { view: 'over', year: NOW, play: false, rw: '16', num: 'old', paint: 0, ring: true, norths: true, par: false, map: 'var', track: true, sites: true, site: 'ZRH' };
 const mN = id => Math.round(magOf(RWS.find(r => r.id === id), NOW)), tN = id => Math.round(RWS.find(r => r.id === id).tt), vN = vT(varAt(ZRH, NOW));
-const past = (id, lim) => { const r = RWS.find(q => q.id === id); return Math.round(yearPast(r.tt, ZRH, r.old, lim)); };
+const past = (id, lim) => { const r = RWS.find(q => q.id === id); return Math.ceil(yearPast(r.tt, ZRH, r.old, lim)); };
 const vy = y => vT(varAt(ZRH, y)), kmA = y => Math.round(distKm(poleAt(y - 1), poleAt(y + 1)) / 2);
 const Y16 = past('16', 5), Y14 = past('14', 5), Y10 = past('10', 5), OLDY = Math.max(Y0, 1950), wrap3 = a => String(a).padStart(3, '0') + '°';
+const LIMY = { 16: Y16, 14: Y14, 10: Y10 };
 const LESSONS = [
   { g: 'What the number says' },
   { t: 'Two digits from the compass', s: 'Magnetic direction, divided by ten', labels: ['Magnetic north'],
@@ -4193,11 +4205,11 @@ const LESSONS = [
     x: 'Reciprocal designator: add or subtract 18. Runway 04 has 22 at the other end.',
     q: { q: 'Which number stands at the far end of runway 33?', a: ['15', '13', '51', '23'], c: 0, why: '33 − 18 = 15.' } },
   { t: 'Letters for parallel runways', s: 'L, C, R and a trick for four', labels: [],
-    set: { view: 'side', rw: '14', num: 'new' },
+    set: { rw: '14', num: 'new', par: true, ring: false, norths: false },
     b: `<p>Parallel runways have the same direction, so they get letters as seen by the landing pilot: <b>L</b>eft, <b>C</b>entre, <b>R</b>ight.</p>
 <p>With four or more parallels, one group takes the nearest number and the other group the <b>next nearest</b>. So two different numbers can stand on parallel runways.</p>
-<ul><li>Zürich has three runways in three directions and needs no letters.</li><li>Berlin has 06L/24R and 06R/24L.</li></ul>`,
-    acts: [['rw:10', '09/27'], ['rw:14', '13/31'], ['rw:16', '15/33']],
+<ul><li>The two outer runways are only imagined here. The real Zürich has three runways in three directions and needs no letters.</li><li>Berlin has 06L/24R and 06R/24L.</li></ul>`,
+    acts: [['view:over', 'From above'], ['view:side', 'From the side'], ['par:0', 'The real runway'], ['par:1', 'Three parallels']],
     x: 'Seen from the other end, left and right swap: 06L is 24R.',
     q: { q: 'The other end of runway 06L is:', a: ['24R', '24L', '24C', '06R'], c: 0, why: 'The number changes by 18. Left becomes right, because the pilot now looks the other way.' } },
   { t: 'You fly the direction, not the number', s: 'The number is rounded', labels: ['A321neo'],
@@ -4261,7 +4273,7 @@ const LESSONS = [
     b: `<p>A number fits up to <b>5°</b> either side. In this model runway 16 passed that limit around <b>${Y16}</b>, runway 10 around <b>${Y10}</b> and runway 14 around <b>${Y14}</b>.</p>
 <p>An airport does not repaint on that day. It may ask the authority for time. Zürich got such an exception, with the duty to rename all three.</p>
 <ul><li>Open the curves: the red band starts at 5°.</li></ul>`,
-    acts: [['year:' + Y16, '16 passes 5°'], ['year:' + Y10, '10 passes 5°'], ['year:' + Y14, '14 passes 5°'], ['tab:runway', 'See the curves']],
+    acts: [['lim:16', '16 passes 5°'], ['lim:10', '10 passes 5°'], ['lim:14', '14 passes 5°'], ['tab:runway', 'See the curves']],
     x: 'EU rule: the number is the whole number nearest to one tenth of the magnetic direction. That allows a difference of up to 5°.',
     q: { q: 'Runway 14 has a magnetic direction of 134°. What is true?', a: ['The number 13 would fit', 'The number 14 still fits', 'The number 15 would fit', 'The runway must be rebuilt'], c: 0, why: '134 ÷ 10 = 13.4, rounded to 13.' } },
   { t: 'New paint', s: 'From 16 to 15', labels: ['Painting crew'],
@@ -4326,12 +4338,12 @@ function openLesson(k) { const s = Object.assign({}, BASE, LESSONS.filter(x => x
 function act(c) {
   const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1);
   if (k === 'tab') { Rahmen.show(v, true); return; }
-  if (k === 'view') go(v); else if (k === 'year') { S.year = clamp(+v, Y0, Y1); S.play = false; } else if (k === 'play') { S.year = Y0 < OLDY && S.view !== 'pole' ? OLDY : Y0; S.play = true; }
-  else if (k === 'paint') { S.num = 'old'; S.paint = 0.001; crew = true; if (S.view !== 'thr') go('thr'); } else if (k === 'num') { crew = false; S.paint = 0; S.num = v; } else if (k === 'norths') S.norths = v === '1';
-  else if (k === 'rw') { S.rw = v; if (S.view !== 'over') go(S.view, S.view !== 'side'); } else if (k === 'site') { S.site = v; if (S.mode === 'globe') { if (v === 'LGB') go('world'); else if (S.view !== 'europe') go('europe'); } } else S[k] = v;
+  if (k === 'lim') { S.rw = v; go(S.view); S.year = LIMY[v]; S.play = false; } else if (k === 'view') go(v); else if (k === 'year') { S.year = clamp(+v, Y0, Y1); S.play = false; } else if (k === 'play') { S.year = Y0 < OLDY && S.view !== 'pole' ? OLDY : Y0; S.play = true; }
+  else if (k === 'paint') { S.num = 'old'; S.paint = 0.001; crew = true; if (S.view !== 'thr') go('thr'); } else if (k === 'num') { crew = false; S.paint = 0; S.num = v; } else if (k === 'norths' || k === 'par') S[k] = v === '1';
+  else if (k === 'rw') { S.rw = v; go(S.view, S.view === 'thr' || S.view === 'sign'); } else if (k === 'site') { S.site = v; if (S.mode === 'globe') { if (v === 'LGB') go('world'); else if (S.view !== 'europe') go('europe'); } } else S[k] = v;
   syncUi();
 }
-function isActive(c) { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'year') return !S.play && Math.abs(S.year - v) < 0.3; if (k === 'play') return S.play; if (k === 'paint') return crew; if (k === 'norths') return S.norths === (v === '1'); if (k === 'num') return !crew && S.num === v; return String(S[k]) === v; }
+function isActive(c) { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'year') return !S.play && Math.abs(S.year - v) < 0.3; if (k === 'lim') return !S.play && S.rw === v && Math.abs(S.year - LIMY[v]) < 0.3; if (k === 'play') return S.play; if (k === 'paint') return crew; if (k === 'norths' || k === 'par') return S[k] === (v === '1'); if (k === 'num') return !crew && S.num === v; return String(S[k]) === v; }
 function buildLessons() { LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'runway-numbers', open: openLesson, act, isActive }); }
 /* ---- 65-uebung.js ---- */
 // Übung: Aufgaben mit zufälligen Zahlen (makeQuestion in 05-rechnen.js). Punkte bleiben im Browser.
@@ -4359,11 +4371,11 @@ const setOut = (id, h) => { const e = typeof id === 'string' ? $(id) : id; if (e
 function camPose(id) {
   const f = Math.max(1, (phone() ? 1.05 : 1.12) / clamp(camera.aspect, 0.4, 1.3)), r = RW(), P = (e, s, w, y) => { const q = rpt(r, e, s + r.dt, w); return V(q[0], y, q[1]); }, c = V(r.c[0], 0, r.c[1]);
   if (id === 'over') return { t: c, p: c.clone().add(V(0, 12400 * f, 1900 * f)), n: 900, x: 26000 };
-  if (id === 'side') return { t: c.clone().add(V(0, 0, -150)), p: c.clone().add(V(-3300 * f, 2300 * f, 4700 * f)), n: 300, x: 20000 };
+  if (id === 'side') { const h = f * (S.par ? phone() ? 1.3 : 1.15 : 1); return { t: c.clone().add(V(0, 0, -150)), p: c.clone().add(V(-3300 * h, 2300 * h, 4700 * h)), n: 300, x: 20000 }; }
   if (id === 'thr') return { t: P(0, 78, 0, 1), p: P(0, 78 - 86 * f, -22 * f, 27 * f), n: 12, x: 1500 };
-  if (id === 'sign') { const q = P(0, 74, -47, 1.4); return { t: q, p: P(0, 74 - 13 * f, -47 + 5.5 * f, 3.1), n: 4, x: 400 }; }
+  if (id === 'sign') { return { t: P(0, 78, -42, 1.9), p: P(0, 74 - 7 * f, -47 - 10.5 * f, 2.5), n: 4, x: 400 }; }
   if (id === 'core') { const a = 45 * DEG, q = V(Math.cos(a) * Math.cos(CUTA) - Math.sin(a) * Math.sin(CUTA), 0.78, Math.cos(a) * Math.sin(CUTA) + Math.sin(a) * Math.cos(CUTA)).normalize(); return { t: V(0, 0, 0), p: q.multiplyScalar(25 * f), n: 8, x: 60 }; }
-  const g = { pole: [[79, -110], 21.5, 0.55], europe: [[49, 6], 10.6, 0.96], world: [[34, -20], 27, 0] }[id], d = V(...vOf(g[0])); return { t: d.clone().multiplyScalar(RE * g[2]), p: d.multiplyScalar(id === 'europe' ? 6.37 + (g[1] - 6.37) * f : g[1] * f), n: 7, x: 60 };
+  const g = { pole: [[79, -110], 21.5, 0.55], europe: [[49, 6], 10.6, 0.96], world: [[34, -45], 27, 0] }[id], d = V(...vOf(g[0])); return { t: d.clone().multiplyScalar(RE * g[2]), p: d.multiplyScalar(id === 'europe' ? 6.37 + (g[1] - 6.37) * f : g[1] * f), n: 7, x: 60 };
 }
 function go(id, instant) {
   const m = modeOf(id), sw = m !== S.mode; S.mode = m; S.view = id; const c = camPose(id); controls.minDistance = c.n; controls.maxDistance = c.x; controls.maxPolarAngle = m === 'field' ? 86 * DEG : Math.PI;
@@ -4376,7 +4388,7 @@ function buildViews() {
 /* ---------- Ansage ---------- */
 let uiDirty = true, lastPanel = 0; const callEl = $('#call');
 function updCall() {
-  let c = null; if (inField()) { const r = RW(), o = Math.abs(offOf(paintedNum(r), magOf(r, S.year))); if (S.paint > 0 && S.paint < 1) c = ['amber', 'Painting', S.paint < 0.5 ? 'The old number is ground off' : 'The new number is painted']; else c = o > 5 ? ['red', 'Runway ' + pairT(paintedNum(r)), f1(o) + '° off: the number no longer fits'] : ['green', 'Runway ' + pairT(paintedNum(r)), 'The number fits']; }
+  let c = null; if (inField()) { const r = RW(), o = Math.abs(offOf(paintedNum(r), magOf(r, S.year))); if (S.paint > 0 && S.paint < 1) c = ['amber', 'Painting', S.paint < 0.5 ? 'The old number is ground off' : 'The new number is painted']; else c = o > 5 ? ['red', 'Runway ' + pairT(paintedNum(r)), f1(o) + '° off: no longer fits'] : ['green', 'Runway ' + pairT(paintedNum(r)), 'The number fits']; }
   const key = c ? c.join() : ''; if (callEl._k === key) return; callEl._k = key; callEl.className = c ? 'on ' + c[0] : ''; callEl.innerHTML = c ? `<small>${c[1]}</small><b>${c[2]}</b>` : '';
 }
 /* ---------- Menü ---------- */
@@ -4416,7 +4428,7 @@ Object.defineProperty(S, 'mo', { get: () => S.mode === 'field' || S.view === 'co
 buildLessons(); Rahmen.init({ onTab, onLayout: resize }); syncUi(); resize(); go('over', true);
 setTimeout(() => $('#hint').classList.add('gone'), 8000); requestAnimationFrame(tick);
 // Für Prüfungen: hold(true) hält die Schleife an, step(dt) zeichnet ein Bild
-window.RWNUM = { S, act, go, syncUi, camera, controls, LESSONS, renderer, QZ, answer, openLesson: (k, s) => LES.open(k, s || 0), hold: v => { hold = v; }, step: dt => { const n = performance.now(); if (tw) tw.s = n - 1e5; lastUi = lastPanel = 0; frame(n, dt || 0); } };
+window.RWNUM = { S, scene, field3, act, go, syncUi, camera, controls, LESSONS, renderer, QZ, answer, openLesson: (k, s) => LES.open(k, s || 0), hold: v => { hold = v; }, step: dt => { const n = performance.now(); if (tw) tw.s = n - 1e5; lastUi = lastPanel = 0; frame(n, dt || 0); } };
 })();
 </script>
 </body>

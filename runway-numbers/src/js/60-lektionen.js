@@ -1,9 +1,10 @@
 // Lektionen: Watch · Try it · Exam tip · Question. «set» überschreibt BASE. Jahre und Winkel kommen aus 05-rechnen.js.
-const BASE = { view: 'over', year: NOW, play: false, rw: '16', num: 'old', paint: 0, ring: true, norths: true, map: 'var', track: true, sites: true, site: 'ZRH' };
+const BASE = { view: 'over', year: NOW, play: false, rw: '16', num: 'old', paint: 0, ring: true, norths: true, par: false, map: 'var', track: true, sites: true, site: 'ZRH' };
 const mN = id => Math.round(magOf(RWS.find(r => r.id === id), NOW)), tN = id => Math.round(RWS.find(r => r.id === id).tt), vN = vT(varAt(ZRH, NOW));
-const past = (id, lim) => { const r = RWS.find(q => q.id === id); return Math.round(yearPast(r.tt, ZRH, r.old, lim)); };
+const past = (id, lim) => { const r = RWS.find(q => q.id === id); return Math.ceil(yearPast(r.tt, ZRH, r.old, lim)); };
 const vy = y => vT(varAt(ZRH, y)), kmA = y => Math.round(distKm(poleAt(y - 1), poleAt(y + 1)) / 2);
 const Y16 = past('16', 5), Y14 = past('14', 5), Y10 = past('10', 5), OLDY = Math.max(Y0, 1950), wrap3 = a => String(a).padStart(3, '0') + '°';
+const LIMY = { 16: Y16, 14: Y14, 10: Y10 };
 const LESSONS = [
   { g: 'What the number says' },
   { t: 'Two digits from the compass', s: 'Magnetic direction, divided by ten', labels: ['Magnetic north'],
@@ -22,11 +23,11 @@ const LESSONS = [
     x: 'Reciprocal designator: add or subtract 18. Runway 04 has 22 at the other end.',
     q: { q: 'Which number stands at the far end of runway 33?', a: ['15', '13', '51', '23'], c: 0, why: '33 − 18 = 15.' } },
   { t: 'Letters for parallel runways', s: 'L, C, R and a trick for four', labels: [],
-    set: { view: 'side', rw: '14', num: 'new' },
+    set: { rw: '14', num: 'new', par: true, ring: false, norths: false },
     b: `<p>Parallel runways have the same direction, so they get letters as seen by the landing pilot: <b>L</b>eft, <b>C</b>entre, <b>R</b>ight.</p>
 <p>With four or more parallels, one group takes the nearest number and the other group the <b>next nearest</b>. So two different numbers can stand on parallel runways.</p>
-<ul><li>Zürich has three runways in three directions and needs no letters.</li><li>Berlin has 06L/24R and 06R/24L.</li></ul>`,
-    acts: [['rw:10', '09/27'], ['rw:14', '13/31'], ['rw:16', '15/33']],
+<ul><li>The two outer runways are only imagined here. The real Zürich has three runways in three directions and needs no letters.</li><li>Berlin has 06L/24R and 06R/24L.</li></ul>`,
+    acts: [['view:over', 'From above'], ['view:side', 'From the side'], ['par:0', 'The real runway'], ['par:1', 'Three parallels']],
     x: 'Seen from the other end, left and right swap: 06L is 24R.',
     q: { q: 'The other end of runway 06L is:', a: ['24R', '24L', '24C', '06R'], c: 0, why: 'The number changes by 18. Left becomes right, because the pilot now looks the other way.' } },
   { t: 'You fly the direction, not the number', s: 'The number is rounded', labels: ['A321neo'],
@@ -90,7 +91,7 @@ const LESSONS = [
     b: `<p>A number fits up to <b>5°</b> either side. In this model runway 16 passed that limit around <b>${Y16}</b>, runway 10 around <b>${Y10}</b> and runway 14 around <b>${Y14}</b>.</p>
 <p>An airport does not repaint on that day. It may ask the authority for time. Zürich got such an exception, with the duty to rename all three.</p>
 <ul><li>Open the curves: the red band starts at 5°.</li></ul>`,
-    acts: [['year:' + Y16, '16 passes 5°'], ['year:' + Y10, '10 passes 5°'], ['year:' + Y14, '14 passes 5°'], ['tab:runway', 'See the curves']],
+    acts: [['lim:16', '16 passes 5°'], ['lim:10', '10 passes 5°'], ['lim:14', '14 passes 5°'], ['tab:runway', 'See the curves']],
     x: 'EU rule: the number is the whole number nearest to one tenth of the magnetic direction. That allows a difference of up to 5°.',
     q: { q: 'Runway 14 has a magnetic direction of 134°. What is true?', a: ['The number 13 would fit', 'The number 14 still fits', 'The number 15 would fit', 'The runway must be rebuilt'], c: 0, why: '134 ÷ 10 = 13.4, rounded to 13.' } },
   { t: 'New paint', s: 'From 16 to 15', labels: ['Painting crew'],
@@ -155,10 +156,10 @@ function openLesson(k) { const s = Object.assign({}, BASE, LESSONS.filter(x => x
 function act(c) {
   const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1);
   if (k === 'tab') { Rahmen.show(v, true); return; }
-  if (k === 'view') go(v); else if (k === 'year') { S.year = clamp(+v, Y0, Y1); S.play = false; } else if (k === 'play') { S.year = Y0 < OLDY && S.view !== 'pole' ? OLDY : Y0; S.play = true; }
-  else if (k === 'paint') { S.num = 'old'; S.paint = 0.001; crew = true; if (S.view !== 'thr') go('thr'); } else if (k === 'num') { crew = false; S.paint = 0; S.num = v; } else if (k === 'norths') S.norths = v === '1';
-  else if (k === 'rw') { S.rw = v; if (S.view !== 'over') go(S.view, S.view !== 'side'); } else if (k === 'site') { S.site = v; if (S.mode === 'globe') { if (v === 'LGB') go('world'); else if (S.view !== 'europe') go('europe'); } } else S[k] = v;
+  if (k === 'lim') { S.rw = v; go(S.view); S.year = LIMY[v]; S.play = false; } else if (k === 'view') go(v); else if (k === 'year') { S.year = clamp(+v, Y0, Y1); S.play = false; } else if (k === 'play') { S.year = Y0 < OLDY && S.view !== 'pole' ? OLDY : Y0; S.play = true; }
+  else if (k === 'paint') { S.num = 'old'; S.paint = 0.001; crew = true; if (S.view !== 'thr') go('thr'); } else if (k === 'num') { crew = false; S.paint = 0; S.num = v; } else if (k === 'norths' || k === 'par') S[k] = v === '1';
+  else if (k === 'rw') { S.rw = v; go(S.view, S.view === 'thr' || S.view === 'sign'); } else if (k === 'site') { S.site = v; if (S.mode === 'globe') { if (v === 'LGB') go('world'); else if (S.view !== 'europe') go('europe'); } } else S[k] = v;
   syncUi();
 }
-function isActive(c) { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'year') return !S.play && Math.abs(S.year - v) < 0.3; if (k === 'play') return S.play; if (k === 'paint') return crew; if (k === 'norths') return S.norths === (v === '1'); if (k === 'num') return !crew && S.num === v; return String(S[k]) === v; }
+function isActive(c) { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'year') return !S.play && Math.abs(S.year - v) < 0.3; if (k === 'lim') return !S.play && S.rw === v && Math.abs(S.year - LIMY[v]) < 0.3; if (k === 'play') return S.play; if (k === 'paint') return crew; if (k === 'norths' || k === 'par') return S[k] === (v === '1'); if (k === 'num') return !crew && S.num === v; return String(S[k]) === v; }
 function buildLessons() { LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'runway-numbers', open: openLesson, act, isActive }); }

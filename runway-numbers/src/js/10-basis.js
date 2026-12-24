@@ -9,7 +9,7 @@ let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 21474836
 const phone = () => matchMedia('(max-width:820px)').matches;
 const NOW = Math.min(2027, Y1);
 // mo: nur für die aus polar-grid/ übernommenen Beschriftungen (1 = keine Prüfung, ob die Erde davor steht)
-const S = { mode: 'field', view: 'over', year: NOW, play: false, rw: '16', num: 'old', paint: 0, ring: true, norths: true, labels: true, map: 'var', core: false, track: true, sites: true, site: 'ZRH', quiz: null, mo: 1 };
+const S = { par: false, mode: 'field', view: 'over', year: NOW, play: false, rw: '16', num: 'old', paint: 0, ring: true, norths: true, labels: true, map: 'var', core: false, track: true, sites: true, site: 'ZRH', quiz: null, mo: 1 };
 const COL = { t: '#37d67a', m: '#ffa02e', old: '#ff5d6c', neu: '#4fb3ff' };
 const RW = () => RWS.find(r => r.id === S.rw), vNow = () => varAt(ZRH, S.year);
 const paintedNum = r => S.num === 'new' ? r.neu : r.old;

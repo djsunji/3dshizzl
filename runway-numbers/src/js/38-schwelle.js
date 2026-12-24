@@ -24,8 +24,18 @@ const GRASS = (() => { const n = phone() ? 9000 : 22000, g = new T.BufferGeometr
 const LAMPS = (() => { const n = 1200, p = []; for (const r of RWS) for (let s = 0; s <= r.L; s += 60) for (const k of [-1, 1]) { const q = rpt(r, 0, s, k * 31.5); p.push([q[0], q[1]]); } const g = new T.SphereGeometry(0.22, 10, 6), m = new T.InstancedMesh(g, mS('#ffffff', { emissive: '#fff3cf', emissiveIntensity: 0.9 }), Math.min(n, p.length)), M = new T.Matrix4(); p.slice(0, n).forEach((q, i) => m.setMatrixAt(i, M.makeTranslation(q[0], 0.3, q[1]))); m.frustumCulled = false; field3.add(m); return m; })(); void LAMPS;
 // alles an die Schwelle der gewählten Piste stellen
 const dirY = r => -Math.atan2(r.u[1], r.u[0]);
+// Zwei gedachte Parallelpisten für die Lektion über L, C und R
+const PAR = new T.Group(), PARW = 1050; PAR.visible = false; field3.add(PAR); let parKey = '';
+function placePar() {
+  PAR.visible = !!S.par && S.view !== 'thr' && S.view !== 'sign'; if (!PAR.visible || parKey === S.rw) return; parKey = S.rw; PAR.children.slice().forEach(m => { m.geometry.dispose(); PAR.remove(m); }); const r = RW();
+  for (const o of [-PARW, PARW]) {
+    const m = new T.Mesh(quadsG([rqA(r, 0, 0, r.L, o - 30, o + 30, 9)], [[[0, 0], [5, 0], [5, r.L / 12], [0, r.L / 12]]]), rwM), w = []; for (const k of [-29, 27.6]) w.push(rqA(r, 0, 0, r.L, o + k, o + k + 1.4, 9.2)); for (let s = 90; s < r.L - 90; s += 60) w.push(rqA(r, 0, s, s + 32, o - 0.6, o + 0.6, 9.2));
+    for (const e of [0, 1]) for (let i = 0; i < 12; i++) { const a = (i - 6) * 4.4 + 0.6; w.push(rqA(r, e, 8, 40, (e ? -o : o) + a, (e ? -o : o) + a + 2.6, 9.2)); } PAR.add(m, new T.Mesh(quadsG(w), whM));
+  }
+}
 function placeThr() {
-  const r = RW(), a = dirY(r), j = rpt(r, 0, r.dt + 128, 0), s = rpt(r, 0, r.dt + 74, -47); JET.position.set(j[0], 0.07, j[1]); JET.rotation.y = a; SIGN.position.set(s[0], 0, s[1]); SIGN.rotation.y = a - Math.PI / 2 + 0.25;
+  placePar();
+  const r = RW(), a = dirY(r), j = rpt(r, 0, r.dt + 128, 0), s = rpt(r, 0, r.dt + 74, -47); JET.position.set(j[0], 0.07, j[1]); JET.rotation.y = a; SIGN.position.set(s[0], 0, s[1]); SIGN.rotation.y = a + Math.PI + 0.45;
   const c = rpt(r, 0, r.dt + 43 + clamp((S.paint < 0.5 ? S.paint * 2.2 : (S.paint - 0.55) * 2.3), 0, 1.25) * 12.8 + 3.7, 0); GRASS.visible = S.view === 'sign'; CREW.visible = S.paint > 0 && S.paint < 1; CREW.position.set(c[0], 0.07, c[1]); CREW.rotation.y = a; JET.visible = !CREW.visible;
   if (S.view === 'thr' || S.view === 'sign') thrTex(r); const n = paintedNum(r), k = p2(n) + p2(opp(n)); if (k !== signKey) { signKey = k; if (signM.map) signM.map.dispose(); signM.map = signM.emissiveMap = signTex(p2(n), p2(opp(n))); signM.emissive.set(0xffffff); signM.needsUpdate = true; }
   const t = S.view === 'sign' ? s : rpt(r, 0, r.dt + 92, 0); sunF.target.position.set(t[0], 0, t[1]); sunF.position.copy(sunF.target.position).addScaledVector(SUN, 220); sunF.target.updateMatrixWorld();
