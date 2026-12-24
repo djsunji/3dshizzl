@@ -1,0 +1,183 @@
+// Lektionen: jede setzt Ablauf, Reaktion, Schwimmer, Wellen, Wassertemperatur und Ansicht. Werte in <span data-v> kommen laufend aus der Rechnung.
+const CV = (n, t) => `<canvas class="scr chart" data-ch="${n}" role="img" aria-label="${t}"></canvas>`;
+const LESSONS = [
+  { g: 'The plan' },
+  { t: 'A landing on water', s: 'Ditching or water impact', labels: [], set: { kind: 'dit', react: 'power', view: 'side', from: 16 },
+    b: `<p>An H145 with eight people must land on the sea. The crew chooses the place, slows down and touches the water <b>under control</b>. This is a <b>ditching</b>.</p><ul><li>A <b>water impact</b> is different: nobody planned it, and there is often no time to warn the cabin.</li><li>Speed at touchdown here: <b><span data-v="vtd"></span></b>.</li></ul>`,
+    acts: [['view:side', 'Side'], ['view:over', 'Overview'], ['view:pilot', 'Pilot']],
+    x: 'CS-29 calls ditching an <b>emergency landing on water</b>, carried out on purpose, so that everybody can leave the helicopter quickly and safely.',
+    q: { q: 'What makes a landing on water a ditching?', a: ['It is deliberate and controlled', 'The helicopter has floats', 'The engines have stopped', 'It happens far from the coast'], c: 0, why: 'Ditching is a planned emergency landing on water. An uncontrolled contact is a water impact.' } },
+  { t: 'Why crews choose the water', s: 'Two ditchings in 2012', labels: [], set: { kind: 'dit', react: 'power', view: 'over', from: 20 },
+    b: `<p>In <b>May and October 2012</b> two EC225 ditched in the North Sea. A cracked shaft in the main gearbox had stopped both oil pumps. Warnings told the crews to land at once.</p><ul><li>Both landed in daylight with <b>engine power</b> and with their floats inflated.</li><li>Everybody got into the <b>life rafts</b>, without serious injuries.</li></ul>`,
+    acts: [['view:over', 'Overview'], ['view:side', 'Side'], ['view:pilot', 'Pilot']],
+    x: '<b>Land immediately</b> over the sea means ditching. Typical reasons are loss of gearbox oil pressure, a fire that does not go out, and loss of all engines.',
+    q: { q: 'Over the open sea the main gearbox loses its oil pressure and the checklist says "land immediately". What does it mean?', a: ['Ditch while the helicopter still flies normally', 'Continue to the nearest airport', 'Climb and wait for a rescue helicopter', 'Shut down both engines and autorotate'], c: 0, why: 'A controlled ditching with power is far better than a gearbox that seizes in flight.' } },
+  { t: 'What is on board', s: 'Floats, exits, rafts, clothing', labels: ['Packed floats', 'Emergency exit'], set: { kind: 'cru', react: 'pack', view: 'side', exits: true, zoom: 0.8 },
+    w: `<p>For flights far from land the helicopter carries:</p><table class="res"><tr><td>Floats</td><td>on the skids, packed</td></tr><tr><td>Exits</td><td>windows to push out</td></tr><tr><td>Life rafts</td><td>on both sides, each with a survival ELT</td></tr><tr><td>Each person</td><td>life jacket, emergency breathing system</td></tr></table>`,
+    b: `<p>The yellow and black frames show the <b>emergency exits</b>. The marking must be visible in the dark and when the cabin is upside down.</p>`,
+    acts: [['view:side', 'Side'], ['view:over', 'Overview'], ['view:top', 'Top']],
+    x: 'Under <b>SPA.HOFO</b> everybody wears the life jacket <b>during the whole flight</b>, not only after a warning. The emergency breathing system is carried and explained in the briefing.',
+    q: { q: 'Offshore flight under SPA.HOFO: when must the life jackets be worn?', a: ['During the whole flight', 'Only after the captain orders it', 'Only for take-off and landing', 'Only at night'], c: 0, why: 'A water impact comes without warning. There is no time to put a jacket on.' } },
+  { g: 'Floats and approach' },
+  { t: 'Arm the floats', s: 'Below the speed limit', labels: ['Packed floats', 'Float'], set: { kind: 'cru', react: 'infl', view: 'over', from: 2, zoom: 0.85 },
+    b: `<p>Gas from a bottle fills the bags in about <b>3 seconds</b>. For this H145 float kit the limit is <b>80 KIAS</b>, for the inflation and for flight with the bags out.</p><ul><li><b>Armed</b>, the system can fire with one press.</li><li>Newer designs arm themselves over water and inflate <b>automatically</b> when they touch it.</li></ul>`,
+    acts: [['react:pack', 'Packed'], ['react:infl', 'Inflate now'], ['view:side', 'Side']],
+    x: 'In fast cruise the system is <b>not armed</b>: an unwanted inflation at high speed can damage the helicopter or make it hard to control. Arm it over water <b>below the limit speed</b>.',
+    q: { q: 'Why is the emergency float system not armed in fast cruise?', a: ['An unwanted inflation at high speed is dangerous', 'The gas would freeze', 'The floats need the airflow to fill', 'It would drain the battery'], c: 0, why: 'The bags have large drag and sit off the centre. Above the limit speed they can overload the attachment or pitch the helicopter.' } },
+  { t: 'Read the sea', s: 'Swell first, then wind', labels: ['Swell', 'Wind'], set: { kind: 'dit', react: 'power', sw: 3, swd: 'along', see: true, view: 'top', zoom: 1.15, from: 22 },
+    b: `<p><b>Swell</b> is the long wave from a distant storm. <b>Wind</b> makes the short waves on top. They often come from different directions.</p><ul><li><b>Along the swell</b>, on the crest or its back, the surface stays almost level. Accept some crosswind.</li><li><b>Into the swell</b>, the helicopter meets a rising wall of water.</li><li>The water comes at you with <b><span data-v="imp"></span></b>.</li></ul>`,
+    acts: [['swd:along', 'Along the swell'], ['swd:into', 'Into the swell'], ['view:side', 'Side'], ['view:top', 'Top']],
+    x: 'In strong wind (guide value above about 25 to 30 kt) turn <b>more into the wind</b> and touch down on the back of a wave, never against its rising face.',
+    q: { q: 'Large swell, wind 15 kt across it. Which direction is best for a ditching?', a: ['Along the swell, accepting a crosswind', 'Straight into the swell', 'With the swell and with tailwind', 'Any direction, the floats are strong enough'], c: 0, why: 'The slope of a big swell is more dangerous than a moderate crosswind. Along the crests the surface stays level.' } },
+  { t: 'Touch down with power', s: 'Hover, then settle', labels: ['Float'], set: { kind: 'dit', react: 'power', view: 'side', from: 20, hs: 1.5 },
+    b: `<p>With the engines running, the crew slows to a low <b>hover</b>, chooses a calm moment and lets the helicopter settle.</p><ul><li>Touchdown at <b><span data-v="vtd"></span></b> and <b><span data-v="sink"></span></b> sink rate.</li><li>Look at the <b>horizon</b>, not down: moving water gives a false feeling of drift.</li></ul>`,
+    acts: [['view:side', 'Side'], ['view:pilot', 'Pilot'], ['view:over', 'Overview']],
+    x: 'If you can choose, ditch <b>while you still have power</b>. Waiting until the fuel or the gearbox is gone takes away the hover and the choice of the place.',
+    q: { q: 'Where should the pilot look when hovering just above the waves?', a: ['Towards the horizon', 'At the water below the nose', 'At the rotor tips', 'Only at the radio altimeter'], c: 0, why: 'Moving waves and spray suggest movement that is not there. The horizon gives a stable reference.' } },
+  { t: 'Touch down without power', s: 'Autorotation to the sea', labels: ['Float'], set: { kind: 'dit', react: 'auto', view: 'side', from: 6 },
+    w: `<p>Both engines have stopped. The height and speed of this approach:</p>${CV('app', 'Height and speed over the distance to touchdown')}`,
+    b: `<ul><li><b>Flare</b> to lose speed and sink rate.</li><li><b>Level</b> the helicopter, so that the tail does not strike first.</li><li>Use the energy in the rotor to <b>cushion</b> the touchdown.</li></ul><p>Touchdown here: <b><span data-v="vtd"></span></b>. You cannot hover and wait for a flat piece of water.</p>`,
+    acts: [['react:auto', 'Autorotation'], ['react:power', 'With power'], ['view:pilot', 'Pilot']],
+    x: 'Heights are hard to judge over smooth water. Use the <b>radio altimeter</b> for the start of the flare and the inflation of the floats.',
+    q: { q: 'Why is a ditching from autorotation harder than one with power?', a: ['There is one touchdown and no hover to choose the moment', 'The floats do not work without engines', 'The rotor stops during the flare', 'The helicopter must land with a tailwind'], c: 0, why: 'The rotor energy is enough for one cushion. The wave below you at that moment is the wave you get.' } },
+  { t: 'Floats out in time', s: 'Before the hull is in the water', labels: ['Float'], set: { kind: 'dit', react: 'auto', flt: 'late', view: 'over', from: ['TD', -4], zoom: 0.85 },
+    b: `<p>Compare three cases after the same touchdown:</p><ul><li><b>In the air</b>: the bags carry the weight from the first contact.</li><li><b>Late</b>: the hull drops in first and takes water before the bags lift it.</li><li><b>No floats</b>: the engines and gearbox on the roof pull it over, and it sinks.</li></ul>`,
+    acts: [['flt:air', 'In the air'], ['flt:late', 'Late'], ['cfg:none', 'No floats']],
+    x: 'CS-29 asks for a design that inflates <b>automatically on contact with water</b>. The pilot switch stays, but survival must not depend on it.',
+    q: { q: 'Why do modern designs inflate the floats automatically on water contact?', a: ['After a water impact the crew may be unable to press the switch', 'The gas bottles last longer', 'The floats then need less gas', 'It allows inflation at any speed'], c: 0, why: 'In several accidents the floats were not armed or not fired in time. Automatic inflation removes that step.' } },
+  { t: 'Wait for the rotor', s: 'Stay strapped in', labels: [], set: { kind: 'dit', react: 'power', view: 'over', from: ['TD', 1], hs: 1.5, zoom: 0.9 },
+    b: `<p>The helicopter floats, but the blades still turn. They now pass <b>low over the waves</b>, because the helicopter rolls.</p><ul><li>Engines off, stay <b>strapped in</b> until the rotor has stopped.</li><li>Rotor speed now: <b><span data-v="nr"></span></b>.</li></ul>`,
+    acts: [['view:over', 'Overview'], ['view:side', 'Side'], ['view:pilot', 'Pilot']],
+    x: 'The <b>rotor brake</b> is generally not recommended after a ditching: its torque can turn the floating helicopter. Follow the flight manual.',
+    q: { q: 'The helicopter floats upright after a ditching. When do the passengers leave?', a: ['After the rotor has stopped, on command', 'At once, before the floats lose gas', 'As soon as the doors can be opened', 'Only when a rescue helicopter arrives'], c: 0, why: 'A turning blade can hit people and rafts. If the helicopter capsizes earlier, everybody gets out at once.' } },
+  { g: 'Upright or capsized' },
+  { t: 'All the weight is on top', s: 'Two forces decide', labels: ['Weight', 'Buoyancy'], set: { kind: 'flo', react: 'ride', cfg: 'all', hs: 1, view: 'cut', kraft: true, leer: true },
+    b: `<p>Engines, gearbox and rotor sit on the roof. So the <b>weight</b> acts high above the water, and the <b>buoyancy</b> acts low, in the floats.</p><ul><li>Upright, both forces are on one line.</li><li>When the helicopter heels, more float goes under on the low side. The buoyancy moves there and pushes it back.</li></ul>`,
+    acts: [['hs:1', 'Waves 1 m'], ['hs:3', 'Waves 3 m'], ['view:over', 'Overview'], ['view:cut', 'Cutaway']],
+    x: 'A ship can be stable with weight low in the hull. A helicopter is stable only because of the <b>width of its floats</b>.',
+    q: { q: 'Why does a helicopter without floats capsize so easily on water?', a: ['Its centre of gravity is high', 'Its cabin is too light', 'The rotor produces lift', 'The tail boom sinks first'], c: 0, why: 'Engines, gearbox and rotor are on top of the cabin. A small heel is enough to bring this weight over the side.' } },
+  { t: 'The lever arm', s: 'What brings it back upright', labels: ['Lever arm', 'Weight', 'Buoyancy'], set: { kind: 'flo', react: 'brk', brk: 5, cfg: 'all', hs: 3, view: 'cut', kraft: true, leer: true, rate: 0.5, from: ['Br', -2] },
+    w: `<p>The distance between the two force lines is the <b>lever arm</b>. The chart shows it for every heel angle:</p>${CV('gz', 'Lever arm over the heel angle')}`,
+    b: `<p>Lever arm now: <b><span data-v="arm"></span></b>. Largest arm: <b><span data-v="gzm"></span></b>.</p><ul><li><b>Green</b>: the arm turns the helicopter back upright.</li><li><b>Red</b>: the buoyancy is on the wrong side and turns it over.</li><li>The line is for calm water. In waves the dot jumps around it.</li></ul>`,
+    acts: [['brk:5', 'Breaker 5 m'], ['brk:9', 'Breaker 9 m'], ['hs:1', 'Waves 1 m']],
+    x: 'Lever arm times weight is the <b>righting moment</b>. Wider floats and a lower centre of gravity both make the arm longer.',
+    q: { q: 'What makes the righting arm of a floating helicopter longer?', a: ['Floats farther apart', 'A higher centre of gravity', 'A heavier rotor head', 'Floats closer together'], c: 0, why: 'The farther out the buoyancy can move, the longer its lever arm against the weight.' } },
+  { t: 'The point of no return', s: 'A breaking wave from the side', labels: ['Breaking wave'], set: { kind: 'flo', react: 'brk', brk: 9, cfg: 'all', hs: 3, view: 'over', leer: true, from: ['Br', -4] },
+    w: `<p>A breaking wave throws tonnes of water against the side. The heel angle over time:</p>${CV('roll', 'Heel angle over time')}`,
+    b: `<p>Beyond <b><span data-v="van"></span></b> this helicopter does not come back.</p><ul><li>A breaker of 5 m only makes it roll.</li><li>A breaker of 9 m pushes it past the limit within two seconds.</li></ul>`,
+    acts: [['brk:5', 'Breaker 5 m'], ['brk:9', 'Breaker 9 m'], ['view:cut', 'Cutaway'], ['view:over', 'Overview']],
+    x: 'It is usually <b>one breaking wave</b> that capsizes a floating helicopter, not the normal rolling in the swell.',
+    q: { q: 'What usually capsizes a helicopter that floats on intact floats?', a: ['A breaking wave from the side', 'Long, smooth swell', 'The weight of the passengers', 'Rain water in the cabin'], c: 0, why: 'Smooth waves tilt the helicopter with the surface. A breaker adds a sudden sideways force high on the hull.' } },
+  { t: 'Nose to the waves', s: 'Less area, less heel', labels: ['Breaking wave', 'Sea anchor'], set: { kind: 'flo', react: 'brk', brk: 9, cfg: 'all', hs: 3, bea: 20, anker: true, view: 'over', leer: true, from: ['Br', -4], zoom: 1.35 },
+    b: `<p>The same 9 m breaker again. From <b>ahead</b> it hits a smaller area, and the helicopter is much longer than it is wide.</p><ul><li>A <b>sea anchor</b> at the nose holds it into the waves.</li><li>Without it, wind and waves slowly turn the helicopter <b>beam on</b>.</li></ul>`,
+    acts: [['bea:20', 'From ahead'], ['bea:90', 'From the side'], ['view:over', 'Overview'], ['view:side', 'Side']],
+    x: 'A sea anchor is a small parachute under water. It works by <b>drag</b>, it does not reach the ground.',
+    q: { q: 'What is the job of a sea anchor on a floating helicopter?', a: ['To hold the nose into the waves', 'To hold it at a fixed position', 'To lower the centre of gravity', 'To stop the rotor'], c: 0, why: 'The drag at the nose turns the helicopter like a weather vane, so that breakers hit it from ahead.' } },
+  { t: 'How high may the waves be?', s: 'Sea state and certification', labels: [], set: { kind: 'flo', react: 'ride', cfg: 'all', hs: 4, view: 'over', leer: true, zoom: 1.6 },
+    w: `<p>The manufacturer shows by tests how often the helicopter capsizes in <b>5 minutes</b>, the time to evacuate. This model, by wave height:</p>${CV('cap', 'Capsize probability over the wave height')}`,
+    b: `<p>Limits in CS-29: <b>3%</b> with all floats, <b>30%</b> with the critical chamber burst. Now: <b><span data-v="pc"></span></b> in <b><span data-v="ss"></span></b> seas.</p>`,
+    acts: [['hs:2', '2 m'], ['hs:4', '4 m'], ['hs:6', '6 m'], ['hs:9', '9 m']],
+    x: 'The approved <b>sea state</b> is in the flight manual. Sea state 6 means waves of <b>4 to 6 m</b>. With <b>emergency flotation</b> only, 10% is allowed, and the helicopter is not certified for ditching.',
+    q: { q: 'CS-29 ditching approval: how likely may a capsize within 5 minutes be with intact floats?', a: ['At most 3%', 'At most 30%', 'At most 50%', 'It must be impossible'], c: 0, why: 'No float system survives every wave. The limit is 3% intact and 30% with the critical compartment failed.' } },
+  { t: 'One chamber bursts', s: 'The first defence is gone', labels: ['Burst chamber', 'Lever arm'], set: { kind: 'flo', react: 'ride', cfg: 'fail', hs: 3, view: 'cut', kraft: true, leer: true },
+    w: `<p>The rear chamber on the right is torn. Compare the lever arm with the grey line of the intact floats:</p>${CV('gz', 'Lever arm with a burst chamber')}`,
+    b: `<p>The helicopter heels to the damaged side before any wave arrives. Its longest arm drops from 49 cm to <b><span data-v="gzm"></span></b>.</p>`,
+    acts: [['cfg:all', 'Intact'], ['cfg:fail', 'One burst'], ['view:over', 'Overview'], ['view:under', 'Under water']],
+    x: 'Floats have <b>several separate chambers</b>, so that one hole does not empty the whole system. In CS-29 the failure of the <b>most critical</b> one is part of the test.',
+    q: { q: 'Why is an emergency float divided into several chambers?', a: ['One leak must not remove all buoyancy', 'It inflates faster', 'It weighs less', 'It allows higher airspeed'], c: 0, why: 'Skids, debris or a blade can puncture a bag. The rest must still keep the helicopter afloat.' } },
+  { t: 'Upside down is stable too', s: 'The floats hold it there', labels: [], set: { kind: 'flo', react: 'brk', brk: 9, cfg: 'all', hs: 3, view: 'cut', leer: true, from: ['Br', -1] },
+    b: `<p>After the capsize the floats are at the surface and the cabin hangs <b>below them, full of water</b>. The heavy roof is now at the bottom, so the helicopter stays like this.</p><ul><li>Heel now: <b><span data-v="roll"></span></b>.</li><li>The floats still do their job: it does <b>not sink</b>, and rescuers can find it.</li></ul>`,
+    acts: [['view:cut', 'Cutaway'], ['view:under', 'Under water'], ['view:over', 'Overview']],
+    x: 'Do not expect it to roll back upright. All exits are now <b>under water</b>, so CS-29 asks for exits that work with the cabin <b>flooded and inverted</b>.',
+    q: { q: 'A helicopter has capsized on intact skid floats. What happens next?', a: ['It floats upside down with the cabin flooded', 'It rolls back upright after a few seconds', 'It sinks at once', 'It floats on its nose with a dry cabin'], c: 0, why: 'With the heavy roof below and the floats on top, the inverted position is stable.' } },
+  { t: 'Floating on its side', s: 'Extra floats up high', labels: ['Extra floats'], set: { kind: 'esc', react: 'ok', cfg: 'high', temp: 5, ebs: false, view: 'cut', from: 0.8 },
+    b: `<p>Additional floats next to the engine cowling stop the roll at about <b><span data-v="set"></span></b> instead of 180°.</p><ul><li>One side of the cabin stays near the surface, with a <b>pocket of air</b>.</li><li>Heads above water here: <b><span data-v="dry"></span></b>.</li></ul>`,
+    acts: [['cfg:high', 'Extra floats'], ['cfg:all', 'Only on the skids'], ['view:under', 'Under water']],
+    x: 'Studies for EASA and the UK CAA found that side-floating would leave a usable <b>air pocket</b> in most survivable water impacts. It is not standard equipment today.',
+    q: { q: 'What is the purpose of extra floats high on the fuselage?', a: ['A capsized helicopter keeps an air pocket', 'The helicopter can take off from water', 'They replace the life rafts', 'They reduce the rotor noise'], c: 0, why: 'They prevent the complete inversion. Some windows and heads stay above the water.' } },
+  { g: 'Escape under water' },
+  { t: 'The cabin turns over', s: 'Dark, cold, upside down', labels: ['You'], set: { kind: 'esc', react: 'ok', view: 'seat', from: 0 },
+    b: `<p>You sit in the rear, at the right window. Within seconds the cabin is <b>upside down and full of water</b>. The exit is still on your right, but up and down have changed.</p><ul><li>Hold a <b>fixed point</b> next to the window before it rolls.</li><li>Wait until the violent motion stops.</li></ul>`,
+    acts: [['view:seat', 'Your seat'], ['view:cut', 'Cutaway'], ['view:under', 'Under water']],
+    x: 'Sumburgh, 2013: an AS332 L2 hit the water on the approach, filled and <b>inverted almost at once</b>. The floats kept it at the surface. Four of 18 people died.',
+    q: { q: 'The helicopter begins to capsize. What is the first thing to do?', a: ['Hold a reference point near your exit', 'Release the belt', 'Inflate the life jacket', 'Swim to the middle of the cabin'], c: 0, why: 'Without a fixed point you lose all orientation as soon as you hang upside down in dark water.' } },
+  { t: 'Window, belt, out', s: 'The order that works', labels: ['You', 'Emergency exit'], set: { kind: 'esc', react: 'ok', view: 'cut', from: 0.8, rate: 0.5 },
+    b: `<ol class="num"><li>One hand on the <b>window frame</b>.</li><li>Wait until the motion stops.</li><li>Push the <b>window out</b>.</li><li>Only now release the <b>belt</b>.</li><li><b>Pull</b> yourself out, do not kick.</li><li>Outside: inflate the <b>life jacket</b>.</li></ol><p>You reach the surface after <b><span data-v="me"></span></b>.</p>`,
+    acts: [['view:cut', 'Cutaway'], ['view:seat', 'Your seat'], ['view:under', 'Under water'], ['view:over', 'Overview']],
+    x: 'Practice in a pool simulator is called <b>HUET</b>, helicopter underwater escape training. In one US Navy study survival rose from about <b>66% to 91%</b> with this training.',
+    q: { q: 'You hang upside down under water in your seat. What comes directly before releasing the belt?', a: ['Opening the exit', 'Inflating the life jacket', 'Taking off the headset of the neighbour', 'Turning yourself upright'], c: 0, why: 'The belt gives you the hold to push the window out. Without it you push yourself away instead.' } },
+  { t: 'Belt first is a mistake', s: 'You float away', labels: ['You'], set: { kind: 'esc', react: 'belt', view: 'cut', from: 0.8 },
+    b: `<p>The pink person releases the belt <b>too early</b>. The body rises to the cabin floor, which is now on top, and the window is somewhere else.</p><ul><li>Pushing the window without a hold does not work.</li><li>To the surface: <b><span data-v="me"></span></b> instead of 19 s.</li></ul>`,
+    acts: [['react:belt', 'Belt first'], ['react:ok', 'Right order'], ['view:seat', 'Your seat'], ['view:under', 'Under water']],
+    x: 'Releasing the belt too early is one of the classic errors. The belt is your <b>last fixed point</b> in the cabin.',
+    q: { q: 'Why should you stay strapped in until the window is open?', a: ['The belt holds you in place while you push', 'The belt keeps you warm', 'The belt opens automatically', 'The belt is needed to breathe'], c: 0, why: 'In water you have no weight to push against. The seat and belt give you the counterforce.' } },
+  { t: 'How long can you hold your breath?', s: 'Cold water decides', labels: [], set: { kind: 'esc', react: 'ok', ebs: false, temp: 5, view: 'cut', from: 0.8 },
+    w: `<p>In cold water you gasp, and the breath-hold becomes short. Against the time needed:</p>${CV('atem', 'Breath-hold over the water temperature')}`,
+    b: `<p>At <b><span data-v="temp"></span></b> you have about <b><span data-v="bh"></span></b>. People without air here: <b><span data-v="nlate"></span></b>.</p>`,
+    acts: [['temp:5', '5 °C'], ['temp:10', '10 °C'], ['temp:25', '25 °C']],
+    x: 'Typical numbers: breath-hold in water below 10 °C about <b>20 s</b> or less, escape from a full capsized transport helicopter <b>45 to 60 s</b>.',
+    q: { q: 'Why does cold water shorten the breath-hold so much?', a: ['The cold shock makes you gasp', 'Cold water contains less oxygen', 'The lungs freeze', 'The life jacket gets stiff'], c: 0, why: 'Sudden cooling of the skin triggers deep, uncontrolled breaths in the first minute or two.' } },
+  { t: 'A minute of air', s: 'Emergency breathing system', labels: ['You', 'Middle seat'], set: { kind: 'esc', react: 'ok', ebs: false, temp: 5, view: 'cut', from: 0.8 },
+    w: `<p>The <b>emergency breathing system</b> (EBS) has a mouthpiece and a small bottle on the chest. Time under water, by seat:</p>${CV('esc', 'Time to the surface for every seat')}`,
+    b: `<p>With it, all eight have enough air, even in water of 5 °C. Without it, <b><span data-v="nlate"></span></b> do not.</p>`,
+    acts: [['ebs:off', 'Without EBS'], ['ebs:on', 'With EBS'], ['view:seat', 'Your seat'], ['view:under', 'Under water']],
+    x: 'Compressed air works <b>after</b> you are under water. A pure <b>rebreather</b> needs a deep breath before. When you come up with compressed air, <b>keep breathing out</b>.',
+    q: { q: 'What does an emergency breathing system do for the escape?', a: ['It bridges the gap between breath-hold and escape time', 'It lifts you to the surface', 'It keeps the cabin dry', 'It replaces the survival suit'], c: 0, why: 'The escape can take a minute, the breath-hold in cold water lasts 10 to 20 seconds. The EBS closes the gap.' } },
+  { t: 'The middle seat', s: 'Second in the queue', labels: ['Middle seat', 'You'], set: { kind: 'esc', react: 'ok', ebs: true, view: 'under', from: 1.5 },
+    b: `<p>The person in the middle has no window. They must <b>wait</b> until the neighbour is outside, then cross the cabin and use the same exit.</p><ul><li>Window seat: <b><span data-v="win"></span></b></li><li>Middle seat: <b><span data-v="mid"></span></b></li></ul>`,
+    acts: [['view:under', 'Under water'], ['view:cut', 'Cutaway'], ['view:over', 'Overview']],
+    x: 'CS-29 asks for one underwater exit <b>on each side for every 4 passenger seats</b> or part of 4. So nobody sits more than one seat away from an exit.',
+    q: { q: 'CS-29: how many underwater emergency exits does a cabin with 12 passenger seats need?', a: ['3 on each side', '1 on each side', '6 on each side', '2 in the roof'], c: 0, why: 'One on each side for every unit of 4 seats: 12 ÷ 4 = 3 per side.' } },
+  { t: 'Never inflate it inside', s: 'The jacket pins you', labels: ['You'], set: { kind: 'esc', react: 'jacket', view: 'cut', from: 0.8 },
+    b: `<p>The pink person has pulled the jacket handle <b>inside the cabin</b>. The buoyancy pushes the body up against the floor. The way out leads <b>down</b> through the window, and it is blocked for the neighbour too.</p><ul><li>To the surface: <b><span data-v="me"></span></b>, for the middle seat <b><span data-v="mid2"></span></b>.</li></ul>`,
+    acts: [['react:jacket', 'Inside'], ['react:ok', 'Outside'], ['view:under', 'Under water'], ['view:seat', 'Your seat']],
+    x: 'This is why jackets that inflate <b>automatically</b> in water are not used in helicopters and aeroplanes. Inflate by hand, <b>after</b> you have left.',
+    q: { q: 'When do you inflate the life jacket after a capsize?', a: ['After leaving the helicopter', 'As soon as the water reaches the seat', 'Before opening the window', 'Before releasing the belt'], c: 0, why: 'Inside a flooded cabin the buoyancy presses you against the highest point, away from the exit.' } },
+  { t: 'Now you', s: 'Escape against the clock', labels: [], set: { kind: 'esc', react: 'ok', view: 'seat', from: 0 },
+    b: `<p>Press the six actions in the right order. The bar <b>Your air</b> shows what is left.</p><ul><li>Prepare before the helicopter rolls.</li><li>Every mistake costs time.</li></ul>`,
+    acts: [['hand:10', 'Start, 10 °C'], ['hand:3', 'Start, 3 °C'], ['view:seat', 'Watch it again']],
+    x: 'Repeat the order in your head on every flight: <b>brace, hold, breathe, window, belt, out</b>. Count the seats to the second exit as well.',
+    q: { q: 'Which order is correct for an escape under water?', a: ['Hold, window, belt, out, inflate', 'Belt, window, hold, inflate, out', 'Inflate, belt, window, out, hold', 'Window, inflate, belt, hold, out'], c: 0, why: 'Reference first, then the exit, then the belt. The jacket comes last, outside.' } },
+  { g: 'Into the rafts' },
+  { t: 'Dry into the raft', s: 'When it stays upright', labels: ['Life raft'], set: { kind: 'evac', view: 'over', from: 5 },
+    b: `<p>The rotor has stopped, the helicopter floats. Now the crew releases the <b>rafts on both sides</b> and the people step across, one after the other.</p><ul><li>Stay dry: cold water costs strength within minutes.</li><li>All on board after <b><span data-v="evac"></span></b>.</li></ul>`,
+    acts: [['from:@raft', 'Rafts inflate'], ['from:16', 'Step across'], ['view:top', 'Top'], ['view:side', 'Side']],
+    x: 'CS-29 asks for an evacuation <b>directly into the rafts</b> within <b>90 seconds</b>, with the helicopter upright. Do not jump onto the canopy, and never swim when you can step.',
+    q: { q: 'What is the aim of the evacuation of a helicopter that floats upright?', a: ['To step directly into the rafts and stay dry', 'To swim away as far as possible', 'To wait on the roof', 'To stay in the cabin until rescue arrives'], c: 0, why: 'The helicopter can still capsize. In the raft people are dry and together.' } },
+  { t: 'Together and easy to find', s: 'Headcount, sea anchor, ELT', labels: ['Survival ELT', 'Sea anchor'], set: { kind: 'evac', view: 'over', from: ['@cut', -3], zoom: 1.5 },
+    b: `<p>Count heads, then <b>cut the lines</b> and get clear of the blades and the tail, because the helicopter may capsize later.</p><ul><li>Put out the <b>sea anchor</b>: less drift, less risk of turning over.</li><li><b>Tie the rafts together</b>, close the canopy and switch on the <b>ELT</b>.</li></ul>`,
+    acts: [['from:@cut', 'Cut the lines'], ['view:over', 'Overview'], ['view:top', 'Top'], ['view:under', 'Under water']],
+    x: 'Survival suits are required with a forecast sea temperature <b>below +10 °C</b>, at night, or when the rescue would take longer than people survive. An automatic ELT sends on <b>121.5 and 406 MHz</b>.',
+    q: { q: 'Two rafts have left the helicopter. What should the crew do?', a: ['Tie them together and stream the sea anchors', 'Paddle in different directions', 'Tie both to the capsized helicopter', 'Empty one raft and sink it'], c: 0, why: 'Two rafts together are easier to see, drift less and can help each other.' } },
+];
+const lessonItems = LESSONS.filter(l => !l.g);
+// Richtige Antwort nicht immer an derselben Stelle
+lessonItems.forEach((l, i) => { const q = l.q, k = [2, 0, 3, 1][i % 4], a = q.a.slice(), r = a.shift(); a.splice(k, 0, r); q.a = a; q.c = k; });
+let LES = null;
+function buildLessons() { LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'helicopter-ditching', open: setupLesson, act, isActive: lesActive, after: () => { lesAfter(); drawCharts(true); } }); }
+
+/* ---------- Werte in den Texten ---------- */
+const sek = v => Math.round(v) + ' s';
+function lesVal(k) {
+  const h = S.h, R = FL, P = R.P; switch (k) {
+    case 'vtd': return R.vTD === undefined ? '' : Math.round(R.vTD / KTM) + ' kt'; case 'sink': return R.wTD === undefined ? '' : fmt(Math.round(R.wTD * FPM / 10) * 10) + ' ft/min'; case 'imp': return R.vImp === undefined ? '' : R.vImp.toFixed(1) + ' m/s'; case 'nr': return Math.round(h.nr) + '%';
+    case 'arm': return S.kraft && KR.on ? Math.round(KR.arm * 100) + ' cm' : 'see the cutaway'; case 'gzm': return S.cfg === 'none' ? 'none' : Math.round(gzMax(S.cfg)[1] * 100) + ' cm'; case 'van': return S.cfg === 'none' ? 'any angle' : Math.round(vanish(S.cfg)) + '°'; case 'roll': return Math.round(heel(h)) + '°'; case 'set': return Math.round(settle('high')) + '°';
+    case 'pc': return pcNow() < 0.005 ? 'below 1%' : Math.round(pcNow() * 100) + '%'; case 'ss': return seaState(S.hs)[1]; case 'temp': return S.temp + ' °C'; case 'bh': return sek(breath(S.temp));
+    case 'me': return P && P[ME].surf ? sek(P[ME].surf) : ''; case 'win': return P && P[ME].surf ? sek(P[ME].surf) : ''; case 'mid': return P && P[3].surf ? sek(P[3].surf) : ''; case 'mid2': return P && P[6].surf ? sek(P[6].surf) : ''; case 'nlate': return P && P[0].surf ? P.filter(e => e.surf > breath(S.temp) && !e.dry).length + ' of 8' : ''; case 'dry': return P && P[0].surf ? P.filter(e => e.dry).length + ' of 8' : ''; case 'evac': return P && P[0].in ? sek(Math.max(...P.map(e => e.in))) : '';
+  } return '';
+}
+function lesAfter() { $$('#lessons [data-v]').forEach(e => { if (e.offsetParent === null) return; const v = lesVal(e.dataset.v).replace('-', '\u2212'); if (e.textContent !== v) e.textContent = v; }); }
+let curSet = {};
+function setupLesson(k) { if (k < 0) return; const s = curSet = lessonItems[k].set || {}; quizOff(); setKind(s.kind, s); S.play = true; curFlight(); startAt(t0Of()); go(S.view); syncUi(); }
+// Knöpfe: «react:…», «view:…», «cfg:…», «hs:m», «bea:°», «brk:m», «swd:along | into», «flt:air | late», «temp:°C», «ebs:on | off», «from:@Abschnitt | s», «hand:°C»
+function act(c) {
+  const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1), n = +v; if (k === 'hand') { S.temp = n; handOn(); return; } if (S.hand) { handOff(); setKind(curSet.kind || 'esc', curSet); curFlight(); startAt(t0Of()); }
+  if (k === 'view') { go(v); syncUi(); return; }
+  if (k === 'react') { S.react = v; if (S.kind === 'dit') S.from = v === 'auto' ? 6 : 16; } else if (k === 'cfg') { S.cfg = v; if (S.kind === 'dit' && v === 'none') S.flt = 'air'; } else if (k === 'hs') S.hs = n; else if (k === 'bea') { S.bea = n; S.anker = n < 45 && !!curSet.anker; } else if (k === 'brk') { S.brk = n; S.react = 'brk'; } else if (k === 'swd') S.swd = v; else if (k === 'flt') { S.flt = v; S.cfg = 'all'; } else if (k === 'temp') S.temp = n; else if (k === 'ebs') S.ebs = v === 'on'; else if (k === 'from') S.from = v[0] === '@' ? [v, -1] : n;
+  curFlight(); startAt(t0Of()); S.play = true; syncUi();
+}
+function lesActive(c) {
+  const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1), n = +v;
+  switch (k) { case 'view': return S.view === v && !S.hand; case 'react': return S.react === v; case 'cfg': return S.cfg === v; case 'hs': return S.hs === n; case 'bea': return S.bea === n; case 'brk': return S.brk === n && S.react === 'brk'; case 'swd': return S.swd === v; case 'flt': return S.flt === v && S.cfg !== 'none'; case 'temp': return S.temp === n; case 'ebs': return S.ebs === (v === 'on'); case 'from': return v[0] === '@' ? S.from[0] === v : S.from === n; case 'hand': return !!S.hand && S.temp === n; }
+  return false;
+}
