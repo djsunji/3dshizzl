@@ -14,24 +14,26 @@ camera.position.set(3, 2, 3);
 const controls = new T.OrbitControls(camera, cv);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 40; controls.minDistance = 0.6; controls.zoomSpeed = 1.1;
 /* Umgebung für Spiegelungen: Studio mit Lichtbändern (wie beim Cessna-Modell), nach verlorenem Grafikkontext neu */
-function makeEnv() {
+const ENV = {};
+function makeEnv() { envOf('day', 1); envOf('dim', 0.62); envOf('low', 0.3); scene.environment = ENV.day; }
+function envOf(name, br) {
   const es = new T.Scene();
   const sky = new T.Mesh(new T.SphereGeometry(40, 32, 16), new T.MeshBasicMaterial({ side: T.BackSide, vertexColors: true }));
   const p = sky.geometry.attributes.position, col = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {
     const h = p.getY(i) / 40, k = Math.max(0, h);
-    col[i * 3] = 0.07 + 0.26 * k; col[i * 3 + 1] = 0.08 + 0.3 * k; col[i * 3 + 2] = 0.1 + 0.36 * k;
+    col[i * 3] = br * (0.07 + 0.26 * k); col[i * 3 + 1] = br * (0.08 + 0.3 * k); col[i * 3 + 2] = br * (0.1 + 0.36 * k);
     if (h < 0) { col[i * 3] = 0.07 - 0.02 * h; col[i * 3 + 1] = 0.075 - 0.02 * h; col[i * 3 + 2] = 0.08 - 0.02 * h; }
   }
   sky.geometry.setAttribute('color', new T.BufferAttribute(col, 3)); es.add(sky);
-  const pane = (x, y, z, w, h, i, t) => { t = t || [1, 1, 1]; const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(i * t[0], i * t[1], i * t[2]), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
+  const pane = (x, y, z, w, h, i, t) => { t = t || [1, 1, 1]; const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(i * br * t[0], i * br * t[1], i * br * t[2]), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
   pane(0, 24, 0, 34, 10, 7); pane(-12, 22, 12, 6, 18, 5); pane(13, 22, -11, 6, 18, 5);
   pane(-24, 6, 9, 10, 13, 2.4, [1, .96, .9]); pane(24, 7, -7, 10, 15, 2.0, [.85, .93, 1]);
   pane(0, 5, 28, 20, 8, 2.2); pane(0, 4, -28, 20, 8, 1.5, [.8, .9, 1]); pane(0, -16, 0, 44, 44, .4);
-  const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, 0.035).texture; pm.dispose();
+  const pm = new T.PMREMGenerator(renderer); ENV[name] = pm.fromScene(es, 0.035).texture; pm.dispose();
 }
 makeEnv();
-cv.addEventListener('webglcontextrestored', () => { makeEnv(); dirty = true; });
+cv.addEventListener('webglcontextrestored', () => { makeEnv(); setRoom(); dirty = true; });
 const hemiL = new T.HemisphereLight(0xdcebf8, 0x2a333e, 0.45); scene.add(hemiL);
 const keyL = new T.DirectionalLight(0xfff6ea, 0.9); keyL.position.set(6, 12, 8); scene.add(keyL);
 const rimL = new T.DirectionalLight(0x9cc8ff, 0.35); rimL.position.set(-10, 4, -8); scene.add(rimL);

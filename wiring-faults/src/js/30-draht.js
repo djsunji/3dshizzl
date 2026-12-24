@@ -1,15 +1,18 @@
 // Drähte, die sich biegen und abnützen (Netz wird auf der CPU nachgeführt), und der Lichtbogen mit Funken und Licht.
 const LITZE = (function () { const c = canvasTex(128, 128), g = c.g; g.fillStyle = '#d9a071'; g.fillRect(0, 0, 128, 128); g.lineWidth = 9; for (let k = -2; k < 9; k++) { g.strokeStyle = '#7d421c'; g.beginPath(); g.moveTo(k * 21.33, 0); g.lineTo(k * 21.33 + 64, 128); g.stroke(); g.strokeStyle = 'rgba(255,232,205,.75)'; g.lineWidth = 3; g.beginPath(); g.moveTo(k * 21.33 + 11, 0); g.lineTo(k * 21.33 + 75, 128); g.stroke(); g.lineWidth = 9; } c.t.wrapS = c.t.wrapT = T.RepeatWrapping; c.t.needsUpdate = true; return c.t; })();
 const COPW = new T.MeshStandardMaterial({ map: LITZE, metalness: 0.6, roughness: 0.32 });
+// Isolierung mit aufgedruckter Kennung: uv.x läuft um den Draht, uv.y entlang
+function wireMat(col, id, o, sh) { const c = canvasTex(256, 1024), g = c.g; g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 1024); g.fillStyle = '#4b5058'; g.font = `600 30px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const [x, y] of [[54, 250], [182, 760]]) { g.save(); g.translate(x, y); g.rotate(-Math.PI / 2); g.fillText(id, 0, 0); g.restore(); } c.t.wrapS = c.t.wrapT = T.RepeatWrapping; c.t.repeat.set(1, 0.2); c.t.offset.y = sh || 0; c.t.needsUpdate = true; return skin(new T.MeshPhysicalMaterial(Object.assign({ color: lin(col), map: c.t, roughness: 0.42, metalness: 0, clearcoat: 0.45, clearcoatRoughness: 0.35 }, o)), { sc: [5, 14, 14], c: 0.05, r: 0.3, b: 0.012 }); }
 /* Ein Draht entlang x von x0 bis x1. fn(x) → [y, z, Radius, Schnittebene unten (Abstand vom Drahtmittelpunkt) oder null, r, g, b (nur mit Farben)] */
-function strand(parent, mat, x0, x1, nx, nr, colors) {
+function strand(parent, mat, x0, x1, nx, nr, colors, warp) { // warp: Verteilung der Ringe, u von -1 bis 1
+  const X = i => { const u = i / nx; return warp ? lerp(x0, x1, 0.5 + 0.5 * warp(u * 2 - 1)) : lerp(x0, x1, u); };
   const N = (nx + 1) * (nr + 1), pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), uv = new Float32Array(N * 2), col = colors ? new Float32Array(N * 3) : null, idx = [];
-  for (let i = 0; i <= nx; i++) for (let j = 0; j <= nr; j++) { const k = i * (nr + 1) + j; uv[k * 2] = j / nr; uv[k * 2 + 1] = lerp(x0, x1, i / nx) * 0.8; if (i < nx && j < nr) idx.push(k, k + 1, k + nr + 1, k + 1, k + nr + 2, k + nr + 1); }
+  for (let i = 0; i <= nx; i++) for (let j = 0; j <= nr; j++) { const k = i * (nr + 1) + j; uv[k * 2] = j / nr; uv[k * 2 + 1] = X(i) * 0.8; if (i < nx && j < nr) idx.push(k, k + 1, k + nr + 1, k + 1, k + nr + 2, k + nr + 1); }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); if (col) g.setAttribute('color', new T.BufferAttribute(col, 3)); g.setIndex(idx);
   const m = new T.Mesh(g, mat); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; parent.add(m); const cs = [], sn = []; for (let j = 0; j <= nr; j++) { cs.push(Math.cos(j / nr * TAU)); sn.push(Math.sin(j / nr * TAU)); }
   return { m, set(fn) {
     let p = null; for (let i = 0; i <= nx; i++) {
-      const x = lerp(x0, x1, i / nx), q = fn(x, i); if (!p) p = fn(x + 0.01); else p = fn(x - 0.01); const s = i ? -1 : 1, dy = (p[0] - q[0]) / (0.01 * s), dz = (p[1] - q[1]) / (0.01 * s), dr = (p[2] - q[2]) / (0.01 * s);
+      const x = X(i), q = fn(x, i); if (!p) p = fn(x + 0.01); else p = fn(x - 0.01); const s = i ? -1 : 1, dy = (p[0] - q[0]) / (0.01 * s), dz = (p[1] - q[1]) / (0.01 * s), dr = (p[2] - q[2]) / (0.01 * s);
       for (let j = 0; j <= nr; j++) {
         const k = (i * (nr + 1) + j) * 3, c = cs[j], e = sn[j]; let y = q[2] * c, ny = c, nz = e, nx_ = -(dy * c + dz * e) - clamp(dr, -2, 2); if (q[3] !== null && q[3] !== undefined && y < -q[3]) { y = -q[3]; ny = -1; nz = 0; nx_ = 0; }
         pos[k] = x; pos[k + 1] = q[0] + y; pos[k + 2] = q[1] + q[2] * e; const l = Math.hypot(nx_, ny, nz) || 1; nor[k] = nx_ / l; nor[k + 1] = ny / l; nor[k + 2] = nz / l; if (col) { const w = q[7] ? q[7](x, j / nr) : 0; col[k] = lerp(q[4], 0.012, w); col[k + 1] = lerp(q[5], 0.011, w); col[k + 2] = lerp(q[6], 0.01, w); }

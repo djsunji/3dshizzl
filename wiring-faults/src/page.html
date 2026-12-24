@@ -123,9 +123,10 @@
 }
 /* Farben der Ansage, Zeitleiste */
 #call.grey{--c:#cbd5e1}
-#stage{background:radial-gradient(120% 90% at 45% 35%,#f4f8fd 0,#dbe5f1 60%,#c6d4e4 100%)}
-:root[data-theme=dark] #stage{background:radial-gradient(120% 90% at 45% 35%,#16233c 0,#0b1426 65%,#070d1a 100%)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:radial-gradient(120% 90% at 45% 35%,#16233c 0,#0b1426 65%,#070d1a 100%)}}
+/* Dunkler Raum in beiden Farbschemen: Lichtbogen, Feuer und Strom leuchten darin */
+#stage,:root[data-theme=dark] #stage,:root:not([data-theme=light]) #stage{background:radial-gradient(110% 95% at 48% 40%,#3a4c63 0,#1c2a3d 52%,#0b1220 100%)}
+#stage[data-room=fir]{background:radial-gradient(110% 95% at 48% 45%,#2b2724 0,#171618 55%,#0a0b0f 100%)!important}
+#stage[data-room=jet]{background:radial-gradient(110% 95% at 48% 40%,#466689 0,#23395a 52%,#101d33 100%)!important}
 .sub{margin-top:10px}
 .sub[hidden]{display:none}
 #timebar[hidden]{display:none}

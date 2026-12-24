@@ -20,7 +20,7 @@ function buildViews() {
   seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { act('view:' + b.dataset.v); }));
 }
 function place() {
-  const m = S.mode, wire = m === 'chf' && S.view === 'wire'; if (m === 'jet') buildJet(); for (const k in GR) GR[k].visible = k === m; CHF.visible = m === 'chf' && !wire; WIR.visible = wire; const jet = m === 'jet';
+  const m = S.mode, wire = m === 'chf' && S.view === 'wire'; if (m === 'jet') buildJet(); for (const k in GR) GR[k].visible = k === m; CHF.visible = m === 'chf' && !wire; WIR.visible = wire; const jet = m === 'jet'; setRoom(wire ? 'wire' : m);
   FLOOR.m.visible = m === 'brk' || wire; FLOOR.s.visible = false; if (wire) FLOOR.put(0, -1.8, 0, 15, 8); else FLOOR.put(-0.4, BK.RAIL - 0.4, 0, 19, 8); keyL.position.set(...{ chf: [4, 9, 12], ins: [-4, 9, 12], brk: [-4, 11, 13], trk: [-4, 11, 9], fir: [3, 2, 13], jet: [6, 14, 10] }[m]); if (wire) keyL.position.set(4, 12, 9); keyL.target.position.set(0, 0, 0); keyL.target.updateMatrixWorld();
   camera.near = jet ? 0.3 : 0.1; camera.far = jet ? 400 : 200; camera.updateProjectionMatrix(); controls.maxDistance = jet ? 170 : 45; controls.minDistance = jet ? 2.5 : 0.8;
 }
@@ -47,7 +47,7 @@ function camPose(id) {
     ins: { all: () => P(0.9, 0.1, -0.2, 0.06, 0.14, 1, 16.4, 6.4), mid: () => P(0.2, 0.75, 0, 0.25, 0.42, 1, 5.4, 2.8), line: () => P(0.6, 0.25, 0, 0.3, 0.12, 1, 6.2, 3.6), loop: () => P(6.0, -0.3, 0, 0.05, 0.1, 1, 4.6, 4.6) },
     brk: { all: () => P(-0.5, 0.05, 0, 0.05, 0.12, 1, 14.4, 6.8), cb: () => P(-3.9, 0.75, 0, 0.12, 0.12, 1, 5.4, 6.0), arc: () => P(BK.FX, 0.6, 0, 0.35, 0.16, 1, 3.4, 3.0), term: () => P(BK.TX, 0.65, 0, 0.12, 0.3, 1, 2.8, 2.4) },
     trk: { all: () => P(0, 1.5, 0, 0.1, 0.26, 1, 11.4, 7.6), close: () => P(0, 0.75, 0.3, 0.12, 0.42, 1, 5.2, 3.8) },
-    fir: { all: () => P(0, 0, -0.6, 0.12, -0.03, 1, 12.6, 5.8), close: () => P(FK.O[0], FK.wy + 0.2, FK.wz - 0.3, 0.45, -0.1, 1, 4.6, 3.0) },
+    fir: { all: () => P(-0.5, 0.15, -0.6, 0.12, -0.03, 1, 7.6, 4.3), close: () => P(FK.O[0], FK.wy + 0.2, FK.wz - 0.3, 0.45, -0.1, 1, 4.6, 3.0) },
     jet: { all: () => P(-0.5, 1.2, 0, 0.75, 0.55, 1, 41, 19), top: () => P(-0.3, 0, 0, 0, 1, 0.02, 45, 36), front: () => P(6, 1.4, 0, 1, 0.12, 0.05, 37, 15), spot: () => { const q = AQ(...sp.p); return P(q.x, q.y, q.z, sp.d[0], sp.d[1], -sp.d[2] * (sp.p[2] < 0 ? -1 : 1), 6.2, 4.4); } },
   }[vKey()][id]();
 }

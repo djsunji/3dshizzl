@@ -13,7 +13,7 @@
 
 ## Bauen
 
-Die Quellen liegen in `wiring-faults/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand und Farben; `20-szene.js` Bühne und `28-teile.js` Formen und Strompfeile aus `generatoren-parallel/`; `30-draht.js` biegsamer Draht und Lichtbogen; `35-flammen.js` Flammen und Rauch als Volumen aus `brandschutz/`; `40-scheuern.js`; `45-sicherung.js`; `50-kriechspur.js`; `52-einbau.js`; `55-feuer.js`; `57-flugzeug.js`; `60-lektionen.js`; `70-start.js` Ablauf, Kameras, Beschriftungen, Kurven, Bedienung). Das Flugzeug kommt aus `a321neo/`, der Rahmen aus `gemeinsam/`: nach Änderungen dort neu bauen.
+Die Quellen liegen in `wiring-faults/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand und Farben; `20-szene.js` Bühne und `28-teile.js` Formen und Strompfeile aus `generatoren-parallel/`; `24-stoffe.js` Oberflächen mit Rauschen und Licht je Szene; `29-raum.js` Isoliermatten, Nieten, Spanten und Tisch; `30-draht.js` biegsamer Draht und Lichtbogen; `35-flammen.js` Flammen und Rauch als Volumen aus `brandschutz/`; `40-scheuern.js`; `45-sicherung.js`; `50-kriechspur.js`; `52-einbau.js`; `55-feuer.js`; `57-flugzeug.js`; `60-lektionen.js`; `70-start.js` Ablauf, Kameras, Beschriftungen, Kurven, Bedienung). Das Flugzeug kommt aus `a321neo/`, der Rahmen aus `gemeinsam/`: nach Änderungen dort neu bauen.
 
 ```sh
 node wiring-faults/src/build.js
