@@ -18,7 +18,7 @@ Die Quellen liegen in `druckkabine/src/`: `page.html`, `base.css`, und `js/`; da
 node druckkabine/src/build.js
 ```
 
-Die Menschen im Cockpit sind durchsichtig, mit Gehirn, Herz, Lunge und Adern. Sie kommen aus `gemeinsam/glasmensch.js`; nach Änderungen dort neu bauen.
+Die Menschen im Cockpit sind durchsichtige Hüllen ohne Innenleben. Sie kommen aus `gemeinsam/glasmensch.js`; nach Änderungen dort neu bauen.
 
 ## Hinweis
 
