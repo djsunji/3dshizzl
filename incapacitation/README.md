@@ -17,7 +17,7 @@
 
 Die Quellen liegen in `incapacitation/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Flug, Rufe, Übernahme, Handlungen, 1-%-Regel und Fragen, auch mit `node` prüfbar; `10-basis.js` Zustand; `30-flugzeug.js` A321neo, Cockpit, bewegliche Sitze und Tür, Menschen; `40-ablauf.js` Haltung der Menschen, Bahnen, Würfel; `45-anzeige.js` PFD und Kurven; `60-lektionen.js`; `65-uebung.js` Fragen, Trainer, Handlungen; `70-start.js`). `build.js` holt Landschaft, Flugplatz und Wolken aus `stabilised-approach/src/js/`, dazu die A321neo mit Kabine, `gemeinsam/volumenwolken.js`, `gemeinsam/glasmensch.js` und den Rahmen.
 
-Die Menschen sind durchsichtig wie in den Modellen zu Human Performance (`gemeinsam/glasmensch.js`): Gehirn, Augen, Herz, Lunge und Adern sind sichtbar. Beim ausgefallenen Piloten verblasst das Gehirn, und der Puls ändert sich mit dem Zustand.
+Die Menschen sind durchsichtige Hüllen ohne Innenleben (`gemeinsam/glasmensch.js`). Der ausgefallene Pilot wird grau.
 
 ```sh
 node incapacitation/src/build.js
