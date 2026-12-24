@@ -2,13 +2,13 @@
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const dark = () => { const t = document.documentElement.dataset.theme; return t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches; };
 const inField = () => S.mode === 'field', rv = (x, y, z) => V(x, y, z).applyAxisAngle(V(0, 1, 0), 0);
-const at = (r, b) => V(RG.position.x + sinD(b) * r, 70, RG.position.z - cosD(b) * r);
+const at = (r, b0) => { const b = b0 - GC; return V(RG.position.x + sinD(b) * r, 70, RG.position.z - cosD(b) * r); };
 const gp = (ll, h) => ballOf(ll, h || 0.03);
 mkLabel('True north', 'tag', () => at(2300, 0), { pr: 1, c: '#178f4c', keep: 1, show: () => RG.visible && S.norths && inField() });
 mkLabel('Magnetic north', 'tag', () => at(1450, vNow()), { pr: 2, c: '#c96a00', keep: 1, show: () => RG.visible && S.norths && inField() });
 const varLb = mkLabel('', 'tag', () => at(900, vNow() / 2), { pr: 3, c: '#c9a400', show: () => RG.visible && S.norths && inField() });
 const EL = [0, 1].map(e => mkLabel('', 'rwn', () => { const r = RW(), q = rpt(r, e, -140, 0); return V(q[0], 60, q[1]); }, { pr: 0, keep: 1, show: () => inField() && S.view !== 'thr' && S.view !== 'sign' }));
-const OL = RWS.map(r => mkLabel('', 'rwn sm', () => { const q = rpt(r, 0, 60, 0); return V(q[0], 60, q[1]); }, { pr: 4, keep: 1, show: () => inField() && S.view !== 'thr' && S.view !== 'sign' && r.id !== S.rw }));
+const OL = RWS.map(r => mkLabel('', 'rwn sm', () => { const q = rpt(r, 0, r.L * 0.25, 0); return V(q[0], 60, q[1]); }, { pr: 4, keep: 1, show: () => inField() && S.view !== 'thr' && S.view !== 'sign' && r.id !== S.rw }));
 mkLabel('A321neo', 'tag', () => JET.localToWorld(V(-20, 13, 0)), { pr: 4, c: '#2f7dff', show: () => inField() && S.view === 'thr' && JET.visible });
 mkLabel('Painting crew', 'tag', () => CREW.localToWorld(V(0, 4, 0)), { pr: 3, c: '#e09a00', show: () => inField() && CREW.visible && S.view === 'thr' });
 const onE = () => S.mode === 'globe' && S.view !== 'core';
@@ -24,8 +24,8 @@ function updIso() {
   while (isoL.length < ISO.length) { const i = isoL.length; isoL.push(mkLabel('', 'iso', () => ISO[i] ? gp(ISO[i].ll, 0.012) : null, { pr: 6, keep: 1, edge: false, show: () => !!ISO[i] && !!isoKey })); } ISO.forEach((x, i) => { setLabel(isoL[i], x.t); isoL[i].d.classList.toggle('z', x.z); });
 }
 mkLabel('Mantle<small>solid rock</small>', 'tag', () => coreP(5.1, 38), { pr: 1, c: '#a2492a', keep: 1, show: () => S.mode === 'globe' && S.view === 'core' });
-mkLabel('Outer core<small>liquid iron, flows</small>', 'tag', () => coreP(2.5, 5), { pr: 0, c: '#ff7a1a', keep: 1, show: () => S.mode === 'globe' && S.view === 'core' });
-mkLabel('Inner core<small>solid</small>', 'tag', () => coreP(0.9, -20), { pr: 2, c: '#ffd27a', keep: 1, show: () => S.mode === 'globe' && S.view === 'core' });
+mkLabel('Outer core<small>liquid iron, flows</small>', 'tag', () => coreP(2.6, 30), { pr: 0, c: '#ff7a1a', keep: 1, show: () => S.mode === 'globe' && S.view === 'core' });
+mkLabel('Inner core<small>solid</small>', 'tag', () => coreP(1.2, 20), { pr: 2, c: '#ffd27a', keep: 1, show: () => S.mode === 'globe' && S.view === 'core' });
 function coreP(r, la) { const c = Math.cos(la * DEG) * r; return V(Math.cos(CUTA) * c, Math.sin(la * DEG) * r, Math.sin(CUTA) * c); }
 function updText() {
   const r = RW(), v = vNow(), p = paintedNum(r), f = numOf(magOf(r, S.year)); setLabel(varLb, 'Variation ' + vT(v));

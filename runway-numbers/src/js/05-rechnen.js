@@ -55,9 +55,12 @@ const ZRH = [47.458, 8.548];
 const thr = (a, b) => { const dn = (b[0] - a[0]) * 111.19, de = (b[1] - a[1]) * 111.32 * cosD(ZRH[0]); return n360(Math.atan2(de, dn) / RAD); };
 const RWS = [
   { id: '10', a: [47.4589, 8.53747], b: [47.4566, 8.57045], len: 2500, old: 10, neu: 9 },
-  { id: '14', a: [47.4831, 8.53473], b: [47.4613, 8.56446], len: 3300, old: 14, neu: 13 },
+  { id: '14', a: [47.4831, 8.53473], b: [47.4613, 8.56446], len: 3300, dt: 150, old: 14, neu: 13 },
   { id: '16', a: [47.4756, 8.53595], b: [47.4454, 8.55673], len: 3700, old: 16, neu: 15 },
-]; for (const r of RWS) r.tt = thr(r.a, r.b);
+]; for (const r of RWS) r.dt = r.dt || 0, r.tt = thr(r.a, r.b);
+// Lage im Landesnetz LV95 (Näherung swisstopo, rund 1 m), m ab 2 683 650 / 1 256 970; Gitter-Nord liegt GC Grad rechts von rechtweisend Nord
+const lv95 = ll => { const p = (ll[0] * 3600 - 169028.66) / 1e4, l = (ll[1] * 3600 - 26782.5) / 1e4; return [2600072.37 + 211455.93 * l - 10938.51 * l * p - 0.36 * l * p * p - 44.54 * l ** 3 - 2683650, 1200147.07 + 308807.95 * p + 3745.25 * l * l + 76.63 * p * p - 194.56 * l * l * p + 119.79 * p ** 3 - 1256970]; };
+const GC = (() => { const a = lv95(ZRH), b = lv95([ZRH[0] + 0.02, ZRH[1]]); return -Math.atan2(b[0] - a[0], b[1] - a[1]) / RAD; })();
 const magOf = (r, year) => n360(r.tt - varAt(ZRH, year));
 // Erstes Jahr, in dem die Richtung um mehr als lim Grad von der Nummer abweicht (null: nie im Zeitraum)
 function yearPast(tt, ll, num, lim) { const f = y => Math.abs(offOf(num, tt - varAt(ll, y))) - lim; let a = Y1; if (f(Y1) <= 0) return null; while (a > Y0 && f(a) > 0) a -= 1; if (a <= Y0) return Y0; let b = a + 1; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; f(m) > 0 ? b = m : a = m; } return (a + b) / 2; }
@@ -76,4 +79,4 @@ function makeQuestion(rnd, type) {
   const o = []; for (const b of [...bad, ...(type === 'track' ? [p3(k * 10 + 10), p3(k * 10 - 10)] : [w(k + 3), w(k + 5)].map(p2))]) if (b !== good && !o.includes(b) && o.length < 3) o.push(b);
   const a = [good, ...o]; for (let i = 3; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return { type, q, a, c: a.indexOf(good), why };
 }
-if (typeof module !== 'undefined') module.exports = { RAD, vOf, llOf, field, varAt, dipPole, distKm, numOf, opp, pairT, offOf, RWS, ZRH, magOf, yearPast, makeQuestion, QTYPES, n360, n180, p3, p2, Y0, Y1 };
+if (typeof module !== 'undefined') module.exports = { RAD, vOf, llOf, field, varAt, dipPole, distKm, numOf, lv95, GC, opp, pairT, offOf, RWS, ZRH, magOf, yearPast, makeQuestion, QTYPES, n360, n180, p3, p2, Y0, Y1 };
