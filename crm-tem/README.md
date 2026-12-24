@@ -18,6 +18,6 @@ Quellen in `crm-tem/src/` (`page.html`, `base.css`, `js/`: `10-basis.js`, `20-sz
 node crm-tem/src/build.js
 ```
 
-Die Menschen im Cockpit sind durchsichtig, mit Gehirn, Herz, Lunge und Adern. Sie kommen aus `gemeinsam/glasmensch.js`; nach Änderungen dort neu bauen.
+Die Menschen im Cockpit sind durchsichtige Hüllen ohne Innenleben. Sie kommen aus `gemeinsam/glasmensch.js`; nach Änderungen dort neu bauen.
 
 Lernmodell, nicht für den Flugbetrieb. Quellen: EASA-Lernziele 040.03, ICAO Doc 9683 und Doc 9803 (LOSA/TEM), Reason 1990.
