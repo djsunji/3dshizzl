@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-293 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+299 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (24)</summary>
@@ -77,12 +77,13 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (41)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (43)</summary>
 
 **Engines & propellers**
 
 - [How a Turbofan Engine Works](leap-1a/)
 - [Thrust & Propulsive Efficiency](thrust/)
+- [Propfan & Open Rotor](propfan/)
 - [Engine Intakes](engine-intakes/)
 - [Inside the Compressor](verdichter/)
 - [Turbine Blades, Cooling & Creep](turbinenschaufeln/)
@@ -127,6 +128,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Airframe Loads & Fatigue](struktur/)
 - [How an Airliner Is Built](bauweise/)
 - [Fly-by-Wire: Control Laws & Protections](fly-by-wire/)
+- [Whole-Aircraft Parachute](airframe-parachute/)
 - [Principles of Flight & Aircraft Systems](e195-e2/)
 
 </details>
@@ -198,12 +200,13 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>033 Flight Planning</b> (12)</summary>
+<summary><b>033 Flight Planning</b> (14)</summary>
 
 **Plan & fuel**
 
 - [Flight Plan, NOTAM & Slots](flugplan/)
 - [Fuel Planning](treibstoffplanung/)
+- [Fuel Tankering & Emissions](fuel-tankering/)
 - [Minimum Fuel & Mayday Fuel](minimum-fuel/)
 - [Alternates & Planning Minima](alternates/)
 - [EDTO, Critical Point & Point of No Return](edto/)
@@ -212,6 +215,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Flight Profile: Climb, Cruise & Descent](flugprofil/)
 - [Step Climb & Optimum Altitude](step-climb/)
+- [Minimum Time Tracks](min-time-tracks/)
 - [Descent & Glide Path Planning](sinkflug/)
 - [Minimum Altitudes & Route Charts](mindesthoehen/)
 - [Free Route Airspace](free-route-airspace/)
@@ -233,7 +237,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>040 Human Performance</b> (17)</summary>
+<summary><b>040 Human Performance</b> (18)</summary>
 
 **Body & health**
 
@@ -249,6 +253,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Human Information Processing](informationsverarbeitung/)
 - [Learning & Skill](learning-skill/)
+- [Inside a Full Flight Simulator](flight-simulator/)
 - [Cockpit Design & Ergonomics](cockpit-design/)
 - [Situational Awareness](situational-awareness/)
 - [Sterile Cockpit & Checklists](sterile-cockpit/)
@@ -415,7 +420,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (29)</summary>
+<summary><b>081 Principles of Flight</b> (30)</summary>
 
 **Lift, drag & high speed**
 
@@ -438,6 +443,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Stability & Control: Static & Dynamic Modes](stabilitaet/)
 - [Flight Controls & Flutter](steuerung/)
 - [Stabiliser Trim & Runaway](trimmung/)
+- [Thrust Line & Pitch](thrust-line/)
 - [Propeller Effects](propeller-effects/)
 - [Adverse Yaw & Roll Control](adverse-yaw/)
 - [Turning Flight: Bank, Radius, Slip & Skid](kurvenflug/)
