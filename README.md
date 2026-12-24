@@ -192,7 +192,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>033 Flight Planning</b> (10)</summary>
+<summary><b>033 Flight Planning</b> (11)</summary>
 
 **Plan & fuel**
 
@@ -212,6 +212,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Charts**
 
 - [Reading an Approach Chart](anflugkarte/)
+- [Cold Temperature Corrections](cold-temperature/)
 
 </details>
 
