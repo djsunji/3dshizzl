@@ -18,7 +18,7 @@ node treibstoff/src/build.js
 node treibstoff/src/pruefen.js
 ```
 
-Die Menschen im Cockpit sind durchsichtig, mit Gehirn, Herz, Lunge und Adern. Sie kommen aus `gemeinsam/glasmensch.js` (über `gemeinsam/glas-besatzung.js`); nach Änderungen dort neu bauen.
+Die Menschen im Cockpit sind durchsichtige Hüllen ohne Innenleben. Sie kommen aus `gemeinsam/glasmensch.js` (über `gemeinsam/glas-besatzung.js`); nach Änderungen dort neu bauen.
 
 ## Hinweis
 
