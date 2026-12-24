@@ -14,7 +14,7 @@
 - Vier andere Flugzeuge auf derselben Strecke mit dem kleinsten Abstand auf ihrer Höhe.
 - Train: selbst die Besatzung sein, mit zufälligem Leck, Ort und Flugfläche. Die erste Minute läuft in Echtzeit, am Ende gibt es eine Wertung.
 - 24 Lektionen in sieben Gruppen und Übungsfragen nach Thema, auch gerechnete. Wolken als Volumenwolken.
-- Besatzung und Fluggäste sind durchsichtig (`gemeinsam/glasmensch.js`): Ohne Maske wird das Gehirn der Piloten mit dem Sauerstoffmangel blasser, am Ende sinken sie bewusstlos nach vorn.
+- Besatzung und Fluggäste sind durchsichtig (`gemeinsam/glasmensch.js`): Ohne Maske werden die Piloten mit dem Sauerstoffmangel grau, am Ende sinken sie bewusstlos nach vorn.
 
 ## Bauen
 
