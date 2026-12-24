@@ -1,0 +1,69 @@
+// Diagramme (Leinwand), alle aus 05-rechnen.js mit dem laufenden Flug als Punkt: Rotordrehzahl, Leistung über Fahrt, Sinken über Fahrt, Drehzahl über
+// Last, Blattschnitt, Schlagwinkel, Landung, Höhe über Fahrt, Last und Lage. Zeigen mit Maus oder Finger: Werte an dieser Stelle; manche reagieren auf Antippen.
+const CH_H = { rpm: 0.6, power: 0.66, polar: 0.66, load: 0.6, sect: 0.8, flap: 0.6, land: 0.6, hv: 0.85, gload: 0.6 };
+const flugT = (R, v) => clamp(v, 0, tMax(R)), KUR = {}, merk = (k, f) => KUR[k] || (KUR[k] = f());
+const kurveP = () => merk(['p', S.mass, S.pa, S.oat].join(), () => { const at = siteAt(), e = Math.sqrt(at.sig), P = [], A = []; for (let v = 24; v <= 104; v += 2) { const t = trim(at, S.mass, v * KTM / e, 'level'); if (t) { P.push([v, t.P / AG.eta / 745.7, t.rpm]); A.push([v, t.Tm * t.V / AG.eta / 745.7]); } } return { P, A, lo: P.reduce((a, b) => b[1] < a[1] ? b : a) }; });
+const kurveG = () => merk(['g', S.mass, S.pa, S.oat].join(), () => { const at = siteAt(), e = Math.sqrt(at.sig), P = [[0, vert(at, S.mass).fpm, 0]]; for (let v = 22; v <= 104; v += 2) { const t = trim(at, S.mass, v * KTM / e, 'glide'); if (t) P.push([v, t.fpm, t.gr]); } return { P, lo: P.reduce((a, b) => b[1] < a[1] ? b : a), be: P.reduce((a, b) => b[2] > a[2] ? b : a) }; });
+const kurveL = () => merk(['l', S.pa, S.oat].join(), () => { const P = []; for (let m = 300; m <= 1050; m += 25) { const t = trim(siteAt(), m, 60 * KTM, 'level'); if (t) P.push([m, t.rpm]); } return P; });
+const LANDA = [['ok', 'Correct', 'g'], ['high', 'Flare too high', 'o'], ['noflare', 'No flare', 'r'], ['slow', 'Too slow', 'v']];
+const CHARTS = {
+  rpm(c) {
+    const R = FL, q = CB(), k = chartBase(c, zAx(R), [0, 700, 100], 'Time, s', 'Rotor speed, RPM'), band = (a, b, f, o) => flaeche(k, [[k.X[0], a], [k.X[1], a], [k.X[1], b], [k.X[0], b]], f, o); band(200, 550, q.g, 0.17); band(0, 200, q.o, 0.13); band(550, 610, q.o, 0.2); lineP(k, [[k.X[0], 610], [k.X[1], 610]], q.r, 2.4); txt(k, 'Red line 610', k.X[1], 610, 'right', [-2, -9]); txt(k, 'Too slow for flight', k.X[1], 40, 'right', [-2, 0]);
+    lineP(k, zeit(R, 'rpm', v => v, 400), q.a, 2.8); jetzt(k, S.t); dot(k, S.t, S.h.rpm, TH.ink, 5); lese(k, c, v => { const h = stateAt(R, flugT(R, v)); return [v.toFixed(1) + ' s', Math.round(h.rpm) + ' RPM', Math.round(iasKt(h)) + ' kt']; });
+  },
+  power(c) {
+    const q = CB(), K = kurveP(), k = chartBase(c, [20, 105, 10], [0, 160, 20], 'Airspeed, kt', 'Engine power, hp'); flaeche(k, [[k.X[0], 0], [K.lo[0], 0], [K.lo[0], 160], [k.X[0], 160]], q.o, 0.15); lineP(k, K.A, q.g, 2.4); lineP(k, K.P, q.a, 2.8); txt(k, 'Available', K.A[10][0], K.A[10][1], 'left', [0, -11]); txt(k, 'Needed for level flight', 101, 96, 'right'); txt(k, 'Back side', K.lo[0], 148, 'right', [-6, 0]); dot(k, K.lo[0], K.lo[1], q.o, 5); txt(k, 'Least power', K.lo[0], K.lo[1], 'left', [2, 14]);
+    const h = S.h, v = iasKt(h); if (v > 20) dot(k, v, clamp(h.Th * h.V / AG.eta / 745.7, 0, 160), TH.ink, 5.5); lese(k, c, x => { const p = K.P.reduce((a, b) => Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a), a = K.A.find(a => a[0] === p[0]); return [p[0] + ' kt', 'needs ' + Math.round(p[1]) + ' hp', 'has ' + Math.round(a[1]) + ' hp']; });
+  },
+  polar(c) {
+    const q = CB(), K = kurveG(), k = chartBase(c, [0, 105, 10], [-3000, 0, 500], 'Airspeed, kt', 'Vertical speed, ft/min'), P = K.P.map(([v, f]) => [v, -f]); lineP(k, [[0, 0], [K.be[0] * 1.45, -K.be[1] * 1.45]], q.g, 1.6, [5, 4]); lineP(k, P.slice(1), q.a, 2.8); lineP(k, P.slice(0, 2), q.a, 2, [4, 4]);
+    dot(k, 0, P[0][1], q.a, 4.5); txt(k, 'Straight down', 0, P[0][1], 'left', [8, 6]); dot(k, K.lo[0], -K.lo[1], q.o, 5); txt(k, 'Slowest descent', K.lo[0], -K.lo[1], 'center', [-6, -13]); dot(k, K.be[0], -K.be[1], q.g, 5); txt(k, 'Longest glide', K.be[0], -K.be[1], 'left', [8, -4]); const h = S.h; if (h.Th < 50) dot(k, clamp(iasKt(h), 0, 105), clamp(h.vy * FPM, -3000, 0), TH.ink, 5.5);
+    lese(k, c, x => { const p = K.P.reduce((a, b) => Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a); return [p[0] + ' kt', fmt(rund(p[1], 10)) + ' ft/min', p[2] ? 'glide ' + p[2].toFixed(1) + ' : 1' : 'no glide']; });
+  },
+  load(c) {
+    const q = CB(), k = chartBase(c, [250, 1050, 100], [200, 600, 100], 'Load on the rotor, kg', 'Rotor speed, RPM'); lineP(k, kurveL(), q.a, 2.8); lineP(k, [[250, 550], [1050, 550]], q.o, 1.8, [5, 4]); txt(k, 'Caution above 550', 262, 550, 'left', [0, -9]); const L = S.h.T / G; dot(k, clamp(L, 250, 1050), clamp(S.h.rpm, 200, 600), TH.ink, 5.5); txt(k, fmt(L) + ' kg', clamp(L, 250, 1050), clamp(S.h.rpm, 200, 600), 'center', [0, 16]); lese(k, c, x => { const p = kurveL().reduce((a, b) => Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a); return [fmt(p[0]) + ' kg', Math.round(p[1]) + ' RPM']; });
+  },
+  // Blattschnitt: Luft, Auftrieb, Widerstand und die Luftkraft gegen die Drehachse. Winkel mehrfach vergrössert, das Verhältnis bleibt
+  sect(c) {
+    const g = c.getContext('2d'), w = c._w, H = c._h2, q = CB(), B = betNow(), psi = 180 * DEG, s = sect(B, Math.max(RIN, S.blatt), psi), [za, zb] = zones(B, psi), z = S.blatt < RIN ? 'stall' : s.z; g.setTransform(c._d, 0, 0, c._d, 0, 0); g.clearRect(0, 0, w, H);
+    const x0 = 16, bw = w - 32, X = r => x0 + r * bw, bar = (a, b, f) => { g.fillStyle = f; g.fillRect(X(a), 26, Math.max(0, X(b) - X(a)), 16); }; bar(0, za, ZC.stall); bar(za, zb, ZC.drive); bar(zb, 1, ZC.driven); g.font = '600 11px Inter, system-ui, sans-serif'; g.fillStyle = TH.muted; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText('Hub', x0, 14); g.textAlign = 'right'; g.fillText('Blade tip', x0 + bw, 14); g.textAlign = 'center'; g.fillText('Tap the blade', x0 + bw / 2, 14);
+    g.strokeStyle = TH.ink; g.lineWidth = 2.5; g.strokeRect(X(S.blatt) - 5, 22, 10, 24);
+    const cx = w * 0.5, cy = H * 0.76, K = 3.6, dw = Math.atan2(s.D, s.L), q0 = Math.min(1, 0.72 / Math.max(0.01, K * Math.max(s.phi, dw))), ph = s.phi * K * q0, al = clamp(s.th * 2, -0.3, 0.6), tau = (s.phi - dw) * K * q0, l = H * 0.42;
+    const pf = (dx, dy, f, lw, bx, by) => { const L = Math.hypot(dx, dy); if (L < 3) return; const ux = dx / L, uy = dy / L, a = Math.min(11, L * 0.6), sx = bx === undefined ? cx : bx, sy = by === undefined ? cy : by, ex = sx + dx, ey = sy + dy; g.strokeStyle = g.fillStyle = f; g.lineWidth = lw; g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex - ux * a, ey - uy * a); g.stroke(); g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex - ux * a - uy * a * 0.5, ey - uy * a + ux * a * 0.5); g.lineTo(ex - ux * a + uy * a * 0.5, ey - uy * a - ux * a * 0.5); g.fill(); };
+    const te = (t, x, y, f, a) => { g.font = '700 11.5px Inter, system-ui, sans-serif'; const m = g.measureText(t).width; x = clamp(x, a === 'right' ? m + 6 : a === 'center' ? m / 2 + 6 : 6, w - (a === 'right' ? 6 : a === 'center' ? m / 2 + 6 : m + 6)); g.fillStyle = TH.bg; g.globalAlpha = 0.8; g.fillRect(x - (a === 'right' ? m : a === 'center' ? m / 2 : 0) - 2, y - 7, m + 4, 14); g.globalAlpha = 1; g.fillStyle = f; g.textAlign = a || 'left'; g.fillText(t, x, y); };
+    // Profil: Bewegung nach links, Nase links; Einstellwinkel hebt die Nase
+    g.save(); g.translate(cx, cy); g.rotate(al); const ch = w * 0.34; g.beginPath(); for (let i = 0; i <= 40; i++) { const u = i <= 20 ? 1 - i / 20 : (i - 20) / 20, t = 0.6 * (0.2969 * Math.sqrt(u) - 0.126 * u - 0.3516 * u * u + 0.2843 * u * u * u - 0.1036 * Math.pow(u, 4)), px = (u - 0.27) * ch, py = (i <= 20 ? -1 : 1) * t * ch; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.fillStyle = isDark() ? '#33445f' : '#c9d5e4'; g.fill(); g.strokeStyle = TH.muted; g.lineWidth = 1.2; g.stroke(); g.restore();
+    g.setLineDash([5, 4]); g.strokeStyle = TH.muted; g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx, cy + 34); g.lineTo(cx, cy - l - 14); g.stroke(); g.setLineDash([]); te('Rotor axis', cx + 6, cy + 42, TH.muted);
+    const ax = Math.cos(ph), ay = -Math.sin(ph); for (const o of [-14, 6]) pf(ax * w * 0.17, ay * w * 0.17, isDark() ? '#8fd0ff' : '#0b84d8', 2, cx - ch * 0.42 - ax * w * 0.17, cy + 12 + o - ay * w * 0.17); te('Airflow', 8, cy + 12 + Math.sin(ph) * w * 0.17 + 18, isDark() ? '#8fd0ff' : '#0b6fb8');
+    const Lx = -Math.sin(ph) * l, Ly = -Math.cos(ph) * l, dl = l * Math.tan(clamp(ph - tau, 0, 1)); pf(Lx, Ly, q.a, 3); pf(ax * dl, ay * dl, q.r, 3); const Tx = Lx + ax * dl, Ty = Ly + ay * dl; pf(Tx, Ty, TH.ink, 3.6); te('Lift', cx + Lx - 6, cy + Ly + 4, q.a, 'right'); te('Drag', cx + ax * dl + 6, cy + ay * dl - 2, q.r); te('Total force', cx + Tx + 8, cy + Ty + 12, TH.ink);
+    const n = { drive: ['Leans forward: turns the rotor', q.g], driven: ['Leans back: slows the rotor', q.a], stall: ['High drag: slows the rotor', q.r], rev: ['Air from behind', TH.muted] }[z]; te(n[0], cx, 60, n[1], 'center');
+  },
+  flap(c) {
+    const R = FL, q = CB(), k = chartBase(c, zAx(R), [0, 12, 2], 'Time, s', 'Blade flap, degrees'); flaeche(k, [[k.X[0], 9.5], [k.X[1], 9.5], [k.X[1], 12], [k.X[0], 12]], q.r, 0.2); txt(k, 'Hits the stops', k.X[1], 10.8, 'right', [-2, 0]); lineP(k, zeit(R, 'B1', v => clamp(v / DEG, 0, 12), 400), q.o, 2.8); jetzt(k, S.t); dot(k, S.t, clamp(S.h.B1 / DEG, 0, 12), TH.ink, 5); lese(k, c, v => { const h = stateAt(R, flugT(R, v)); return [v.toFixed(1) + ' s', (h.B1 / DEG).toFixed(1) + '° flap', Math.round(h.rpm) + ' RPM, ' + Math.round(iasKt(h)) + ' kt']; });
+  },
+  gload(c) {
+    const R = FL, q = CB(), k = chartBase(c, zAx(R), [0, 1.6, 0.5], 'Time, s', 'Load factor, g'); flaeche(k, [[k.X[0], 0], [k.X[1], 0], [k.X[1], 0.5], [k.X[0], 0.5]], q.r, 0.15); txt(k, 'Rotor unloaded', k.X[1], 0.1, 'right', [-2, 0]); lineP(k, zeit(R, 'g', v => clamp(v, 0, 1.6), 400), q.a, 2.8); jetzt(k, S.t); dot(k, S.t, clamp(S.h.g, 0, 1.6), TH.ink, 5); lese(k, c, v => { const h = stateAt(R, flugT(R, v)); return [v.toFixed(1) + ' s', h.g.toFixed(2) + ' g', Math.round(h.rpm) + ' RPM', 'nose ' + Math.round(h.pit / DEG) + '°']; });
+  },
+  land(c) {
+    const q = CB(), k = chartBase(c, [-240, 40, 40], [0, 120, 20], 'Distance to the aiming point, m', 'Height, ft'), base = S.kind === 'land' ? flOpt() : { kind: 'land', m: 450, h0: 300 }, of = OFF[0] - AIM; for (const [a, n, f] of LANDA) { const R = getFlight(Object.assign({}, base, { act: a })), P = []; for (let i = 0; i < R.n; i += 3) { const x = R.x[i] + of; if (x > -240 && R.h[i] / FTM < 120) P.push([x, R.h[i] / FTM]); if (R.tTD && R.T[i] > R.tTD) break; } lineP(k, P, q[f], S.act === a ? 3.6 : 1.7); if (S.act === a && P.length) { const m = P[Math.floor(P.length * 0.5)]; txt(k, n, m[0], clamp(m[1], 0, 108), 'left', [6, -12]); } }
+    if (S.kind === 'land' && S.h.x + of > -240 && S.h.h / FTM < 120) dot(k, S.h.x + of, S.h.h / FTM, TH.ink, 5.5);
+  },
+  // Höhe über Fahrt mit Wurzelmassstab, damit die unteren Meter Platz haben
+  hv(c) {
+    const q = CB(), Y = f => Math.sqrt(Math.max(0, f)), k = chartBase(c, [27.5, 92.5, 10], [0, Y(520), 99], 'Airspeed, kt', 'Height, ft'), g = k.g, F = HVT.ft, y0 = i => i ? (Y(F[i]) + Y(F[i - 1])) / 2 : 0, y1 = i => i < F.length - 1 ? (Y(F[i]) + Y(F[i + 1])) / 2 : Y(520);
+    F.forEach((f, i) => HVT.kt.forEach((v, j) => { const z = HVT.z[i][j]; g.fillStyle = z === '0' ? q.g : z === '1' ? q.o : q.r; g.globalAlpha = z === '0' ? 0.16 : z === '1' ? 0.45 : 0.55; const a = k.x(v - 2.5), b = k.x(v + 2.5), t = k.y(y1(i)), u = k.y(y0(i)); g.fillRect(a, t, b - a + 0.5, u - t + 0.5); })); g.globalAlpha = 1; g.font = '500 11px Inter, system-ui, sans-serif'; for (const f of [0, 10, 30, 60, 100, 200, 300, 500]) { g.fillStyle = TH.muted; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(f, k.L - 6, k.y(Y(f))); g.strokeStyle = TH.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(k.L, k.y(Y(f))); g.lineTo(k.w - k.R, k.y(Y(f))); g.stroke(); }
+    txt(k, 'Too slow, too low', 30, Y(72), 'left'); txt(k, 'Room to land', 72, Y(260), 'center'); if (S.kind === 'land') { const L = [], i1 = Math.min(FL.n - 1, Math.round(S.t / FL.dt)); for (let i = 0; i <= i1; i += 4) L.push([clamp(FL.V[i] / KTM, 27.5, 92.5), Y(FL.h[i] / FTM)]); if (L.length > 1) lineP(k, L, q.a, 2.2); dot(k, S.kt, Y(S.h0), q.a, 5); dot(k, clamp(iasKt(S.h), 27.5, 92.5), Y(S.h.h / FTM), TH.ink, 5.5); }
+  },
+};
+const CHTAP = {
+  sect(c, x, y) { if (y > 60) return; S.blatt = clamp((x - 16) / (c._w - 32), 0.05, 1); drawCharts(true); if (LES) LES.refresh(); },
+  hv(c, x, y) { const L = 46, v = 27.5 + (x - L) / (c._w - L - 12) * 65, u = (c._h2 - 34 - y) / (c._h2 - 54) * Math.sqrt(520); if (v < 26 || u < 0) return; hvStart(rund(clamp(u * u, 5, 500), u * u < 40 ? 5 : 10), rund(clamp(v, 30, 90), 5)); },
+  power(c, x) { const v = 20 + (x - 46) / (c._w - 58) * 85; if (S.kind === 'level' && !S.hand) { S.kt = rund(clamp(v, 30, 85), 5); re(); } },
+  polar(c, x) { const v = (x - 46) / (c._w - 58) * 105; if (['glide', 'vert'].includes(S.kind) && !S.hand) { S.kind = v < 12 ? 'vert' : 'glide'; if (v >= 12) S.kt = rund(clamp(v, 25, 90), 5); re(); } },
+};
+let chT = 0;
+function drawCharts(force) {
+  const now = performance.now(); if (!force && now - chT < 160) return; chT = now;
+  $$('canvas[data-ch]').forEach(c => { const w = c.clientWidth; if (!w || c.offsetParent === null) return; const d = Math.min(2, devicePixelRatio || 1), h = Math.round(w * (CH_H[c.dataset.ch] || 0.6)); if (c._w !== w || c._d !== d || c._n !== c.dataset.ch) { c._w = w; c._h2 = h; c._d = d; c._n = c.dataset.ch; c.width = w * d; c.height = h * d; c.style.height = h + 'px'; }
+    if (!c._on) { c._on = true; const mv = e => { c._hx = e.clientX - c.getBoundingClientRect().left; drawCharts(true); }; c.addEventListener('pointermove', mv); c.addEventListener('pointerdown', mv); c.addEventListener('pointerleave', () => { c._hx = null; }); c.addEventListener('click', e => { const f = CHTAP[c.dataset.ch], r = c.getBoundingClientRect(); if (f) f(c, e.clientX - r.left, e.clientY - r.top); }); } CHARTS[c.dataset.ch](c); });
+}
