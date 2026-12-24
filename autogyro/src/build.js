@@ -21,8 +21,10 @@ const NEU = {
   '26-plaetze.js': [['const q = Math.abs(S.hw), bl = clamp(q / 15, 0.06, 1), dir = S.hw >= 0 ? 0 : PI;', 'const q = S.wind, bl = clamp(q / 15, 0.06, 1), dir = -S.wdir * DEG;'], ['for (let x = -20; x <= 380; x += 25) for (const z of [-14, 14])', 'for (let x = -30; x <= 630; x += 30) for (const z of [-11.5, 11.5])'], ["k.fertig(G, MMET); lichter(G, [[kx, 46.4, 0], [kx, 41.6, 42]], '#ff3b30', 9);", ''], ['windsack(G, -26, -24);', 'windsack(G, 60, -26);']],
   '27-baeume.js': [['(x > -300 && x < 700 && Math.abs(z) < 190)', '(x > -430 && x < 1030 && Math.abs(z) < 196)'], ['for (let z = -150; z <= 150; z += 7) for (const dx of [0, 9])', 'for (let z = 1; z < 0; z += 7) for (const dx of [0, 9])']],
 };
+const NATUR = require('./natur.js'); for (const f in NATUR.NEU) NEU[f] = (NEU[f] || []).concat(NATUR.NEU[f]);
 const teil = f => {
   let t = rd(LEIH[f] ? path.join(LEIH[f], f) : path.join(here, 'js', f)); for (const [a, b] of NEU[f] || []) { if (!t.includes(a)) throw new Error('Stelle in ' + f + ' nicht gefunden: ' + a.slice(0, 50)); t = t.replace(a, () => b); }
+  for (const [g, a, b, neu] of NATUR.STUECKE) if (g === f) { const i = t.indexOf(a), j = t.indexOf(b, i); if (i < 0 || j < 0) throw new Error('Stück in ' + f + ' nicht gefunden: ' + a); t = t.slice(0, i) + neu + t.slice(j); }
   if (f === '26-plaetze.js') { const i = t.indexOf('schild(G, 9, 9, 256, 256'), j = t.indexOf('const b = bau();', i); if (i < 0 || j < 0) throw new Error('Pistenmarken in 26-plaetze.js nicht gefunden'); t = t.slice(0, i) + PISTE + '  ' + t.slice(j); }
   return (VOR[f] ? VOR[f]() : '') + '/* ---- ' + f + ' ---- */\n' + t;
 };

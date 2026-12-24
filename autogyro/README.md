@@ -17,7 +17,7 @@
 
 ## Bauen
 
-Die Quellen liegen in `autogyro/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `06-karte.js` erzeugte Karte der Motorausfälle; `10-basis.js` Zustand; `30-modell.js` MTOsport und R44; `41-luft.js` Luftteilchen; `42-zeichen.js` Scheibe, Kräfte, Flugbahn, Schilder; `50-diagramme.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Bedienung, selber fliegen).
+Die Quellen liegen in `autogyro/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `06-karte.js` erzeugte Karte der Motorausfälle; `10-basis.js` Zustand; `29-lack.js` Lack mit gerechneten Farbfeldern und runde Formen; `30-modell.js` MTOsport und R44; `41-luft.js` Luftteilchen; `42-zeichen.js` Scheibe, Kräfte, Flugbahn, Schilder; `50-diagramme.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Bedienung, selber fliegen).
 
 ```sh
 node autogyro/src/tabelle.js   # nur nach Änderungen am Rechenkern, rund 20 s
@@ -25,7 +25,7 @@ node autogyro/src/build.js
 node autogyro/src/pruefen.js
 ```
 
-`build.js` fügt alles zu `autogyro/index.html` zusammen. Szene, Flugplatz und Wolken kommen aus `helikopter-leistung/src/js/` und `circling/src/js/`, die Formen aus `rotor-configurations/src/js/`, Luftteilchen und Diagrammgerüst aus `rotorgrenzen/src/js/`, Rahmen, Volumenwolken und die gläsernen Menschen aus `gemeinsam/`, die R44 schneidet `gemeinsam/heli-auszug.js` aus den Quellen von `r44/`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.GYRO`: `window.GYRO_STOP = true` vor dem Laden hält die Schleife an, `GYRO.advance(s)` und `GYRO.render(now, dt)` rechnen und zeichnen ein Bild.
+`build.js` fügt alles zu `autogyro/index.html` zusammen. Szene, Flugplatz und Wolken kommen aus `helikopter-leistung/src/js/` und `circling/src/js/`, die Formen aus `rotor-configurations/src/js/`, Luftteilchen und Diagrammgerüst aus `rotorgrenzen/src/js/`. Berge, Bäume und Spiegelungen schärft `natur.js` beim Zusammenfügen nach (nur in diesem Modell), der Rest bleibt gleich, Rahmen, Volumenwolken und die gläsernen Menschen aus `gemeinsam/`, die R44 schneidet `gemeinsam/heli-auszug.js` aus den Quellen von `r44/`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.GYRO`: `window.GYRO_STOP = true` vor dem Laden hält die Schleife an, `GYRO.advance(s)` und `GYRO.render(now, dt)` rechnen und zeichnen ein Bild.
 
 ## Hinweis
 
