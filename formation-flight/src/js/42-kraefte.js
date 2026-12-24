@@ -1,0 +1,13 @@
+// Ansicht Forces: warum steigende Luft Treibstoff spart. Pfeile unter dem Flügel zeigen den Aufwind über die Spannweite, der Auftrieb kippt nach vorn
+// (stark übertrieben gezeichnet), dieser Teil hilft dem Schub. Schub vor dem Flugzeug, Widerstand dahinter, beide im gleichen Massstab.
+const NW = 17, WA = [...Array(NW)].map(() => { const a = arrow(COL.up, 0.42); ovS.add(a); return a; }), TILT = 22;
+const FA = { lift: arrow('#3ddc84', 0.85), ghost: tubes(3), push: arrow('#ffe23d', 0.85), thr: arrow('#ff9a2e', 1.0), drag: arrow('#ff4d6a', 1.0) }; for (const k in FA) ovS.add(FA[k]); FA.ghost.renderOrder = 6; const TH = tubes(3); TH.renderOrder = 6; ovS.add(TH);
+const FP = { lift: V(0, 0, 0), push: V(0, 0, 0), thr: V(0, 0, 0), drag: V(0, 0, 0), sv: V(0, 0, 0), up: V(0, 0, 0) }; let fKey = '';
+function placeForces() {
+  const on = inAir() && S.view === 'forces' && !geese(); WA.forEach(a => { a.visible = on; }); for (const k in FA) FA[k].visible = on; TH.visible = on; if (!on) return;
+  const F = FOL.p, A = FF.AC[F.k], h = A.b / 2, c = V(FOL.x, folZ(), folY()), H = 30 * h / 32; WA.forEach((a, i) => { const u = (i / (NW - 1) - 0.5) * 1.96, s = u * h, w = FF.air(K, RES.Y + s, RES.Z)[1], L = Math.min(20, Math.abs(w) * 2.1), xx = FOL.x + 7 * h / 32 - Math.abs(s) * 0.62, y = c.y + Math.abs(s) * 0.09 - 1.2; a.set(V(xx, w > 0 ? y - L - 1.2 : y - 1.2, c.z + s), V(0, w > 0 ? 1 : -1, 0), Math.max(0.02, L)); a.userData.mat.color.set(w > 0 ? COL.up : COL.dn); a.userData.mat.emissive.copy(a.userData.mat.color); if (i === (RES.Y > 0 ? 1 : NW - 2)) FP.up.set(xx, y - L - 3, c.z + s); });
+  const t = clamp(RES.tilt * TILT, -40, 40) * DEG, top = c.clone().add(V(0, 5, 0)), tip = top.clone().add(V(Math.sin(t) * H, Math.cos(t) * H, 0)), up = top.clone().add(V(0, Math.cos(t) * H, 0)); FA.lift.set(top, V(Math.sin(t), Math.cos(t), 0), H); const px = Math.abs(tip.x - up.x); FA.push.set(up, V(Math.sign(t) || 1, 0, 0), Math.max(0.02, px)); FA.push.visible = px > 1.2;
+  const D0 = 26, th = D0 * (1 - RES.save / 100 * 3), nose = V(FOL.x + F.half + 3, c.y, c.z), tail = V(FOL.x - F.half - 3, c.y + 2, c.z); FA.thr.set(nose, V(1, 0, 0), clamp(th, 2, 46)); FA.drag.set(tail, V(-1, 0, 0), clamp(th, 2, 46));
+  const k = [c.x | 0, c.y.toFixed(1), c.z.toFixed(1), t.toFixed(3)].join(); if (k !== fKey) { fKey = k; tubeGeo([{ p: seg(top, top.clone().add(V(0, H, 0)), 12), c: '#ffffff', a: 0.9, dash: 9 }], FA.ghost.geometry); tubeGeo([{ p: ell(3.2, 3.2, 28).map(p => p.add(nose).add(V(D0, 0, 0))), closed: true, c: '#ffffff', a: 0.95 }], TH.geometry); }
+  FP.lift.copy(tip); FP.push.copy(tip).lerp(up, 0.5).add(V(0, 1, 0)); FP.thr.copy(nose).add(V(clamp(th, 2, 46) * 0.5, 1, 0)); FP.drag.copy(tail).add(V(-clamp(th, 2, 46) * 0.5, 1, 0)); FP.sv.copy(nose).add(V(D0, 4, 0));
+}
