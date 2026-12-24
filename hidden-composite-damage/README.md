@@ -7,7 +7,7 @@
 - Der Regler unten rechts im Bild ändert je nach Teil Zeit, Last, abgesuchte Fläche, Arbeitsschritt oder Kategorie; daneben Abspielen und Pause
 - Reiter Impact, «The blow»: Platte aus 32 Lagen, aufgeschnitten oder mit auseinandergezogenen Lagen; Schraubenschlüssel, Hagelkorn oder Stein mit wählbarer Energie; zum Vergleich Aluminium und Wabe; wahre Dicke und Delle nach einem Tag
 - Reiter Impact, «The load afterwards»: die Platte wird zusammengedrückt, die losen Lagen beulen aus und brechen; vier Schadensgrössen gegen Limit Load und Ultimate Load
-- Reiter Fuselage, «The piece»: Bandlader gegen ein Rumpfstück der A350, von aussen, innen, nahe und von der Seite; Tempo und Stossfänger wählbar, Haut durchsichtig
+- Reiter Fuselage, «The piece»: Bandlader gegen den Rumpf der A350, von aussen, innen, nahe und von der Seite; Tempo und Stossfänger wählbar, Haut durchsichtig
 - Reiter Fuselage, «Whole aircraft»: die fünf Schadenskategorien an der A350-900
 - Reiter Inspect: Platte mit drei Schäden, absuchen mit Lampe, Klopfhammer (mit Ton), Ja/Nein-Gerät, Ultraschall oder Wärmebild; Antippen setzt das Gerät
 - Reiter Repair: geklebte Reparatur in sieben Schritten mit wählbarer Schäftung, oder geschraubte Platten
@@ -15,7 +15,7 @@
 
 ## Bauen
 
-Die Quellen liegen in `hidden-composite-damage/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Schlag, Ablösung, Restfestigkeit, Bandlader, Prüfverfahren und Schäftung, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js`, `25-formen.js`, `28-bauteile.js`, `29-optik.js` Licht und Formen aus `blade-off/`; `40-platte.js` Platte, Wabe, Schlagkörper und Presse; `50-rumpf.js` Rumpfstück, Bandlader und A350; `60-lektionen.js`; `60-pruefen3d.js` Prüfplatte, Geräte und Reparatur; `70-start.js` Ansichten, Diagramme und Bedienung).
+Die Quellen liegen in `hidden-composite-damage/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Schlag, Ablösung, Restfestigkeit, Bandlader, Prüfverfahren und Schäftung, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js`, `25-formen.js`, `28-bauteile.js`, `29-optik.js` Licht und Formen aus `blade-off/`; `32-kulisse.js` Werkstatt und Vorfeld als Hintergrund und Spiegelung, Holzbank, Beton; `40-platte.js` Platte, Wabe, Schlagkörper und Presse; `50-rumpf.js` Rumpf aussen, Struktur innen, Bandlader und A350; `60-lektionen.js`; `60-pruefen3d.js` Prüfplatte, Geräte und Reparatur; `70-start.js` Ansichten, Diagramme und Bedienung).
 
 ```sh
 node hidden-composite-damage/src/build.js

@@ -5,10 +5,10 @@ function changed() { uiDirty = true; lastPanel = 0; renderer.shadowMap.needsUpda
 /* ---------- Teile: gebaut, wenn sie zum ersten Mal gebraucht werden ---------- */
 const BUILD = { hit: makeHit, cmp: makeComp, fus: makeFus, air: makeAir, ndt: makeNdt, rep: makeRep };
 const B = {}, part = m => { if (!B[m]) { B[m] = BUILD[m](scene); scene.updateMatrixWorld(true); } return B[m]; };
-const FLOORS = { hit: [0, -4.3, 26, 16], cmp: [0, -5.2, 28, 16], fus: [0, -17, 40, 34], air: [0, -60, 1, 1], ndt: [0, -3.65, 44, 32], rep: [0, -4.4, 30, 22] };
+const FLOORS = { hit: -4.3, cmp: -5.2, fus: -34, air: 0, ndt: -3.65, rep: -4.4 };                // Höhe von Bank oder Vorfeld
 function setMode(m, view) {
-  S.mode = m; const u = part(m); for (const k in B) B[k].g.visible = false; u.g.visible = true; const f = FLOORS[m], big = m === 'air'; FLOOR.put(f[0], f[1], m === 'fus' ? 4 : -2.5, f[2], f[3]); for (const o of [BENCH, FLOOR.m, FLOOR.s]) o.visible = !big;
-  const w = big ? 40 : m === 'fus' ? 22 : 17; keyL.target.position.set(0, 0, m === 'fus' ? 2 : -2); if (big) keyL.position.set(20, 60, 45); else if (m === 'fus') keyL.position.set(-16, 26, 24); else keyL.position.set(-9, 20, 12); keyL.target.updateMatrixWorld(); Object.assign(keyL.shadow.camera, { left: -w, right: w, top: w, bottom: -w, near: 1, far: big ? 160 : 90 }); keyL.shadow.camera.updateProjectionMatrix();
+  S.mode = m; const u = part(m); for (const k in B) B[k].g.visible = false; u.g.visible = true; const big = m === 'air', fus = m === 'fus'; KUL.set(m, FLOORS[m]);
+  const w = big ? 46 : fus ? 46 : 17; keyL.target.position.set(0, 0, fus ? 22 : -2); if (big) keyL.position.set(-34, 60, 48); else if (fus) keyL.position.set(-52, 62, 78); else keyL.position.set(-10, 21, 9); keyL.target.updateMatrixWorld(); Object.assign(keyL.shadow.camera, { left: -w, right: w, top: w, bottom: -w, near: 1, far: big || fus ? 190 : 60 }); keyL.shadow.camera.updateProjectionMatrix(); keyL.shadow.normalBias = big ? 0.12 : 0.05; camera.near = big || fus ? 0.6 : 0.2; camera.far = fus ? 2600 : 600; camera.updateProjectionMatrix();
   S.view = view || VIEWS[m][0][0]; buildViews(); slider(); place(0); snap = performance.now() + 600; go(S.view); changed();
 }
 
@@ -45,12 +45,12 @@ let moved = false; controls.addEventListener('start', () => { moved = true; tw =
 function camPose(id) {
   const P = (x, y, z, dx, dy, dz, w, h) => { fitW = w; fitH = h; const F = free(), tn = Math.tan(camera.fov / 2 * DEG) / F.H, k = Math.max(h / 2 / tn / F.h, w / 2 / tn / F.w), t = V(x, y, z); return { t, p: t.clone().addScaledVector(V(dx, dy, dz).normalize(), k) }; };
   return ({
-    hit: { cut: () => P(0, 0, 0, 0.16, 0.42, 1, 14, 8), top: () => P(0, 0, -1.8, 0.3, 1.0, 1, 12.5, 7.5), apart: () => S.mat === 'sw' ? P(0, 0, -1, 0.3, 0.42, 1, 15, 8) : P(0, 3.2, -1.6, 0.42, 0.5, 1, 16, 13), back: () => P(0, -2, -1.8, 0.3, -0.75, 1, 12, 7.5) },
-    cmp: { cut: () => P(0, -0.9, 0, 0.12, 0.34, 1, 25.5, 8), near: () => P(0, -1, 0, 0.1, 0.2, 1, 10, 6), top: () => P(0, -1, -2, 0.25, 1, 0.8, 21, 9) },
-    fus: { out: () => P(0, 0, 1, -0.85, 0.42, 1, 25, 24), in: () => P(0, 0.2, -1.5, -0.42, 0.22, -1, 20, 17), near: () => P(2.6, 0.4, -1.2, -0.75, 0.3, -1, 8.6, 7.4), side: () => P(0, 0, 1.5, -1, 0.12, 0.05, 19, 22) },
-    air: { spot: () => { const q = PLACE[S.cat], p = B.air.at[S.cat]; return P(p.x, p.y, p.z, ...q.d, q.w, q.h); }, all: () => P(0, 4.5, 2, 0.62, 0.42, 1, 74, 34) },
-    ndt: { all: () => P(0, 0, S.me === 'heat' ? -2 : 0.4, 0.12, 1.05, 1, 32, S.me === 'heat' ? 28 : 21), near: () => P(clamp(S.px / 10, -9, 9), 0.6, clamp(-S.py / 10, -7, 7), 0.25, 0.7, 1, 13, 9), low: () => P(0, 0, 3, 0.1, 0.3, 1, 31, 12) },
-    rep: { all: () => P(0, 0.2, -1.5, 0.22, 0.52, 1, 21, 11), cut: () => P(0, -0.6, 0, 0.05, 0.16, 1, 18.5, 6.5), top: () => P(0, 0, -3.6, 0.1, 1.5, 0.7, 20, 11) },
+    hit: { cut: () => P(0, 0, 0, 0.2, 0.3, 1, 14.4, 8.4), top: () => P(0, 0, -1.8, 0.3, 1.0, 1, 12.5, 7.5), apart: () => S.mat === 'sw' ? P(0, 0, -1, 0.3, 0.42, 1, 15, 8) : P(0, 3.2, -1.6, 0.42, 0.5, 1, 16, 13), back: () => P(0, -2, -1.8, 0.3, -0.75, 1, 12, 7.5) },
+    cmp: { cut: () => P(0, -1.3, 0, 0.16, 0.26, 1, 25.5, 9), near: () => P(0, -1, 0, 0.1, 0.2, 1, 10, 6), top: () => P(0, -1, -2, 0.25, 1, 0.8, 21, 9) },
+    fus: { out: () => P(2, 0, 3, -0.8, 0.3, 1, 33, 27), in: () => P(0, 0.2, -1.5, -0.42, 0.22, -1, 20, 17), near: () => P(2.6, 0.4, -1.2, -0.75, 0.3, -1, 8.6, 7.4), side: () => P(0, 0, 2.2, -1, 0.1, 0.16, 18, 18) },
+    air: { spot: () => { const q = PLACE[S.cat], p = B.air.at[S.cat]; return P(p.x, p.y, p.z, ...q.d, q.w, q.h); }, all: () => P(0, 4.5, 2, 0.62, 0.23, 1, 74, 30) },
+    ndt: { all: () => P(0, 0, S.me === 'heat' ? -2 : 0.4, 0.14, 0.8, 1, 32, S.me === 'heat' ? 28 : 20), near: () => P(clamp(S.px / 10, -9, 9), 0.6, clamp(-S.py / 10, -7, 7), 0.25, 0.7, 1, 13, 9), low: () => P(0, 0, 3, 0.1, 0.3, 1, 31, 12) },
+    rep: { all: () => P(0, 0, -1.5, 0.26, 0.4, 1, 21, 11), cut: () => P(0, -0.6, 0, 0.05, 0.16, 1, 18.5, 6.5), top: () => P(0, 0, -3.6, 0.1, 1.5, 0.7, 20, 11) },
   })[S.mode][id]();
 }
 let tw = null, lastMode = '';
@@ -239,7 +239,7 @@ function place(dt) {
     const e = m === 'rep' && stT !== null ? stT : endOf(m); if (S[L[0]] >= e) { S[L[0]] = m === 'rep' ? e : endOf(m); S[L[5]] = false; stT = null; if (m === 'cmp') S.broke = true; syncUi(); } if (cT > 0.1) { cT = 0; slider(); acts(); if (m === 'cmp') { $('#PSl').value = S.P; setOut('#POut', pct(S.P)); } if (m === 'rep') $('#rH').textContent = CHN[chart()]; }
   }
   if (m === 'ndt' && S.me === 'tap' && dt > 0.001 && (S.ugo || S.free)) { TAP.ph += dt * 2.6; if (Math.floor(TAP.ph) !== TAP.n) { TAP.n = Math.floor(TAP.ph); if (!hold) tapSound(); } }
-  u.upd(dt); if (m === 'hit') setLabel(LT0, { tool: 'Wrench', hail: 'Hailstone', stone: 'Stone' }[S.k], ''); if (m === 'cmp') setLabel(LP, 'Load', pct(S.P)); if (m === 'ndt') setLabel(LTL, TOOLN[S.me], '');
+  u.upd(dt); KUL.look(); if (m === 'hit') setLabel(LT0, { tool: 'Wrench', hail: 'Hailstone', stone: 'Stone' }[S.k], ''); if (m === 'cmp') setLabel(LP, 'Load', pct(S.P)); if (m === 'ndt') setLabel(LTL, TOOLN[S.me], '');
   for (const F of FLOWS) if (shownUp(F.im.parent)) stepFlow(F, dt); if (shT > 0.1 && m !== 'air') { shT = 0; renderer.shadowMap.needsUpdate = true; }
 }
 const shownUp = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };

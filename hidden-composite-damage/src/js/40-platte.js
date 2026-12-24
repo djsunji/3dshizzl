@@ -34,7 +34,7 @@ float gRough = 0.5; vec3 gEm = vec3(0.0);
 const LAMC = `
   { int pi = int(vP + 0.5); float an = 0.0; for (int i = 0; i < 16; i++) if (i == pi) an = uAng[i]; float ca = cos(an), sa = sin(an);
     vec2 p = vO.xz; float along = p.x * ca + p.y * sa, across = -p.x * sa + p.y * ca; bool topF = vN0.y > 0.5, botF = vN0.y < -0.5; vec3 c;
-    if (uMetal > 0.5) { c = topF && uPaint > 0.5 ? vec3(0.40, 0.415, 0.435) : vec3(0.42, 0.44, 0.47); float b = oN(vec3(vO.x * 1.5, vO.y * 40.0, vO.z * 30.0)); if (!topF) c *= 0.92 + 0.12 * b; gRough = topF ? 0.22 : 0.36; }
+    if (uMetal > 0.5) { c = topF && uPaint > 0.5 ? vec3(0.40, 0.415, 0.435) : vec3(0.42, 0.44, 0.47); float b = oN(vec3((vO.x + vO.y * 1.4) * 26.0, (vO.y - vO.x * 0.2) * 5.0, vO.z * 9.0)); if (!topF) c *= 0.86 + 0.22 * b; gRough = topF ? 0.22 : 0.36; }
     else {
       float tow = oN(vec3(across * 9.0, along * 0.35, vP)) * 0.6 + oN(vec3(across * 38.0, along * 0.9, vP * 3.0)) * 0.4;
       vec3 tint = an > 1.2 ? vec3(0.36, 0.30, 0.52) : an > 0.3 ? vec3(0.20, 0.42, 0.46) : an < -0.3 ? vec3(0.50, 0.38, 0.22) : vec3(0.22, 0.34, 0.58);
@@ -54,6 +54,7 @@ const LAMC = `
       if (topF && vP < 0.5 && uPaint > 0.5) { c = vec3(0.40, 0.415, 0.435); gRough = 0.16; }
       if (vP < 0.5 && !topF && !botF && uPaint > 0.5 && vO.y > -0.018) { c = vec3(0.9); }
     }
+    if (topF && vP < 0.5 && uPaint > 0.5) { float fz = fwidth(p.y); c = mix(c, vec3(0.03, 0.17, 0.55), smoothstep(-3.75 + fz, -3.75, p.y) * smoothstep(-4.55 - fz, -4.55, p.y)); }
     diffuseColor.rgb = c; }
 `;
 function makeLam(parent, mat0) {
@@ -72,10 +73,13 @@ let LAMG = null;
 
 /* ---------- Schlagkörper ---------- */
 const ICEM = new T.MeshPhysicalMaterial({ color: lin('#e6f3fb'), roughness: 0.2, transparent: true, opacity: 0.9, clearcoat: 1, envMapIntensity: 1.6 });
+const WRM = new T.MeshStandardMaterial({ color: lin('#c9cdd1'), metalness: 1, roughness: 0.2, envMapIntensity: 1.15 });
 function wrench(parent) {                                                      // Ringgabelschlüssel, Ring unten. 1 Einheit = 10 mm, Spitze unten bei y = 0
   const g = group(parent), s = new T.Shape(), w = 0.42; s.moveTo(-w, 2.0); s.lineTo(-w * 0.8, 11); s.absarc(0, 13.1, 1.75, Math.PI * 1.32, Math.PI * 0.72, true); s.lineTo(-0.72, 13.4); s.lineTo(-0.72, 12.5); s.lineTo(0.72, 12.5); s.lineTo(0.72, 13.4); s.absarc(0, 13.1, 1.75, Math.PI * 0.28, -Math.PI * 0.32, true); s.lineTo(w, 2.0); s.absarc(0, 1.25, 1.25, 0.9, Math.PI - 0.9, true);
   const h = new T.Path(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = i % 2 ? 0.7 : 0.8; i ? h.lineTo(r * Math.cos(a), 1.25 + r * Math.sin(a)) : h.moveTo(r, 1.25); } s.holes.push(h);
-  const m = new T.Mesh(new T.ExtrudeGeometry(s, { depth: 0.5, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.1, bevelSegments: 3, curveSegments: 24 }), MATS.shaft); m.position.z = -0.25; m.castShadow = true; g.add(m); m.position.y = 0.08; return g;
+  const m = new T.Mesh(new T.ExtrudeGeometry(s, { depth: 0.5, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.1, bevelSegments: 3, curveSegments: 24 }), WRM); m.position.z = -0.25; m.castShadow = true; g.add(m); m.position.y = 0.08;
+  { const c = canvasTex(64, 768), x = c.g; x.translate(32, 384); x.rotate(-Math.PI / 2); x.fillStyle = 'rgba(26,30,36,.82)'; x.font = '700 34px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('24    CHROME VANADIUM    24', 0, 2); c.t.needsUpdate = true; for (const s of [-1, 1]) { const p = new T.Mesh(new T.PlaneGeometry(0.56, 6.7), new T.MeshStandardMaterial({ map: c.t, transparent: true, roughness: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); p.position.set(0, 6.6, s * 0.362); if (s < 0) p.rotation.y = Math.PI; g.add(p); } }
+  return g;
 }
 function rock(parent) { const g = new T.IcosahedronGeometry(1, 3), p = g.attributes.position, n = V(); for (let i = 0; i < p.count; i++) { n.fromBufferAttribute(p, i); const k = 1 + 0.16 * Math.sin(n.x * 4.1 + 1) * Math.cos(n.y * 3.3) + 0.12 * Math.sin(n.z * 5.7 + n.x * 2); n.multiplyScalar(k); p.setXYZ(i, n.x, n.y * 0.9, n.z); } g.computeVertexNormals(); const m = new T.Mesh(g, mStd('#8b8378', { roughness: 0.9, metalness: 0, flatShading: true })); m.castShadow = true; parent.add(m); return m; }
 
@@ -114,7 +118,7 @@ function makeHit(parent) {
 
 /* ---------- Druckversuch: die Platte zwischen zwei Backen ---------- */
 function makeComp(parent) {
-  const g = group(parent), U = { g }, lam = U.lam = makeLam(g), u = lam.userData.u; u.uMid.value = 1; const JW = [-1, 1].map(s => { const j = group(g); rbox(j, 2.2, 4.4, LZ + 1.2, MATS.head, [s * 1.12, -1, -LZ / 2], null, 0.15, 0.06); rbox(j, 0.5, 3.0, LZ + 0.5, MATS.iron, [s * 0.1, -1, -LZ / 2], null, 0.05, 0.03); bolts(j, [[s * 1.1, 0.5, 0.62], [s * 1.1, -2.5, 0.62]], [0, 0, 1], 0.24, 0.2); return j; }), AR = [-1, 1].map(() => { const a = arrow(KC.load, 0.16); g.add(a); return a; }); U.ar = AR; let br = 0; const vis = { none: [0, 0, 0], bvid: [35, 1, 0], vis: [60, 1.23, 0.6], big: [60, 1.75, 1] };
+  const g = group(parent), U = { g }, lam = U.lam = makeLam(g), u = lam.userData.u; u.uMid.value = 1; const BED = group(g), JW = [-1, 1].map(s => { const j = group(g); rbox(j, 2.6, 1.7, LZ + 0.4, MATS.iron, [s * 1.12, -3.95, -LZ / 2], null, 0.12, 0.05); rbox(j, 2.2, 4.4, LZ + 1.2, MATS.head, [s * 1.12, -1, -LZ / 2], null, 0.15, 0.06); rbox(j, 0.5, 3.0, LZ + 0.5, MATS.iron, [s * 0.1, -1, -LZ / 2], null, 0.05, 0.03); bolts(j, [[s * 1.1, 0.5, 0.62], [s * 1.1, -2.5, 0.62]], [0, 0, 1], 0.24, 0.2); return j; }), _ = [rbox(BED, 27, 0.55, LZ + 2.4, HOUSE, [0, -5.02, -LZ / 2], null, 0.3, 0.1), [-1, 1].map(s => rod(BED, [-12.6, -4.45, -LZ / 2 + s * 1.9], [12.6, -4.45, -LZ / 2 + s * 1.9], 0.3, M.chrome, 24)), [-1, 1].map(s => rbox(BED, 0.9, 1.1, LZ + 1.6, HOUSE, [s * 12.8, -4.5, -LZ / 2], null, 0.15, 0.06))], AR = [-1, 1].map(() => { const a = arrow(KC.load, 0.16); g.add(a); return a; }); U.ar = AR; let br = 0; const vis = { none: [0, 0, 0], bvid: [35, 1, 0], vis: [60, 1.23, 0.6], big: [60, 1.75, 1] };
   U.brk = () => br; U.upd = dt => {
     const A = R.DMG[S.dm].A, lim = R.res(A), k = dt ? 1 - Math.exp(-dt * 9) : 1; if (S.P >= lim - 0.01) S.broke = true; br += ((S.broke ? 1 : 0) - br) * k; const [J, sc] = vis[S.dm], P = S.broke ? Math.min(S.P, 0.35 * lim) : S.P, b = S.broke ? 1 : R.buckle(S.P, A); U.P = P;
     lam.dmg(J, 'tool', 1, sc * (1 + (S.broke ? 1.3 : 0.12 * b))); u.uDent.value = R.DMG[S.dm].dent * 0.5; u.uDr.value = S.dm === 'big' ? 1.6 : 0.8; u.uOpen.value = J ? 0.045 + 0.05 * b : 0; u.uCrk.value = J ? 1 : 0; u.uFib.value = J ? R.fibre(R.DMG[S.dm].J) : 0; u.uBk.value = (S.broke ? 0.9 : 0.62 * b); u.uBrk.value = br; u.uSh.value = 0.012 * P / 150 + 0.05 * br;

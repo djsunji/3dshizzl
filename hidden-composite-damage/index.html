@@ -548,8 +548,8 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   </div>
 
   <div class="ar-panel" data-panel="fus" hidden>
-    <p class="ar-intro">A piece of an A350 fuselage and the front of a belt loader.</p>
-    <div class="pick"><button type="button" data-act="mode:fus">The piece<small>2.5 m long</small></button><button type="button" data-act="mode:air">Whole aircraft<small>Five categories</small></button></div>
+    <p class="ar-intro">The side of an A350 and a belt loader. Inside you see 2.5 metres of the structure.</p>
+    <div class="pick"><button type="button" data-act="mode:fus">The blow<small>Belt loader at the door</small></button><button type="button" data-act="mode:air">Whole aircraft<small>Five categories</small></button></div>
     <div class="out" id="fTxt" aria-live="polite"></div>
     <div class="sub" id="fusBox"><div class="pick"><button type="button" class="wide" data-act="ram:1">Drive against it again</button></div><div class="slrow"><span>Speed of the loader</span><output id="vOut"></output></div><input type="range" id="vSl" min="1" max="8" step="0.5" value="1" aria-label="Speed of the loader"><h3 class="ar-h3">Front of the loader</h3><div class="pick"><button type="button" data-act="rub:1">Rubber bumper</button><button type="button" data-act="rub:0">Steel edge</button></div><h3 class="ar-h3">Skin</h3><div class="pick"><button type="button" data-act="xr:0">Painted</button><button type="button" data-act="xr:1">See through</button></div></div>
     <div class="sub" id="airBox"><h3 class="ar-h3">Category</h3><div class="pick"><button type="button" data-act="cat:1">1<small>Hidden, allowed</small></button><button type="button" data-act="cat:2">2<small>Found at an inspection</small></button><button type="button" data-act="cat:3">3<small>Plain to see</small></button><button type="button" data-act="cat:4">4<small>Known event in flight</small></button></div><div class="pick"><button type="button" class="wide" data-act="cat:5">5<small>Hit harder than any design case</small></button></div></div>
@@ -2569,12 +2569,6 @@ function stepFlow(F, dt) {
   });
   F.im.instanceMatrix.needsUpdate = true; F.im.instanceColor.needsUpdate = true;
 }
-/* Boden: weicher Schatten */
-const FLOOR = (function () {
-  const c = canvasTex(256, 256), gr = c.g.createRadialGradient(128, 128, 10, 128, 128, 126); gr.addColorStop(0, 'rgba(12,20,34,.42)'); gr.addColorStop(0.55, 'rgba(12,20,34,.2)'); gr.addColorStop(1, 'rgba(12,20,34,0)'); c.g.fillStyle = gr; c.g.fillRect(0, 0, 256, 256);
-  const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: c.t, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = -2; scene.add(m);
-  const s = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity: 0.16 })); s.rotation.x = -Math.PI / 2; s.receiveShadow = true; s.renderOrder = -1; scene.add(s); return { put(x, y, z, w, d) { BENCH.position.set(x, y - 0.01, z); BENCH.scale.setScalar(Math.max(1, w / 13)); m.position.set(x, y, z); m.scale.set(w, d, 1); s.position.set(x, y + 0.004, z); }, m, s };
-})();
 
 /* ---- 29-optik.js ---- */
 // Oberflächen: Flüssigkeit mit Tiefe, gefräste Schnittflächen mit Fase und Kante, Gusshaut, Werkbank, Ständer und Schautafel.
@@ -2633,18 +2627,86 @@ const HOUSE = castLook(mStd('#4d6078', { metalness: 0.55, roughness: 0.46 }));
 const EDGE = new T.LineBasicMaterial({ color: 0x1b2230, transparent: true, opacity: 0.6 });
 
 /* ---------- Werkbank, Ständer, Schautafel ---------- */
-const BENCH = (function () {
-  const c = canvasTex(1024, 1024), draw = d => {
-    const x = c.g; x.clearRect(0, 0, 1024, 1024); const g = x.createRadialGradient(512, 512, 20, 512, 512, 505); const rgb = d ? '70,92,128' : '178,194,214'; g.addColorStop(0, `rgba(${rgb},.62)`); g.addColorStop(0.5, `rgba(${rgb},.34)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024);
-    x.globalCompositeOperation = 'source-atop'; x.strokeStyle = d ? 'rgba(160,190,235,.13)' : 'rgba(235,244,255,.2)'; x.lineWidth = 1.5; for (let i = 0; i <= 32; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32, 1024); x.moveTo(0, i * 32); x.lineTo(1024, i * 32); x.stroke(); } x.globalCompositeOperation = 'source-over'; c.t.needsUpdate = true;
-  }; draw(false); themeHooks.push(draw);
-  const m = new T.Mesh(new T.PlaneGeometry(44, 44), new T.MeshBasicMaterial({ map: c.t, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = -3; scene.add(m); return m;
-})();
 const STAND = mStd('#59626d', { metalness: 0.85, roughness: 0.35 }), BOARD = castLook(mStd('#4a586b', { metalness: 0.25, roughness: 0.62 }), 0.3);
 /* Ständer: Stab mit Teller und Fuss. y0 Bank, y1 Unterkante des Bauteils */
 function stand(parent, x, y0, y1, z) { const g = group(parent, [x, 0, z === undefined ? -0.42 : z]); fullRev(g, [[0, 0], [0.62, 0], [0.62, 0.07], [0.56, 0.12], [0.16, 0.14], [0.11, 0.26], [0.11, y1 - y0 - 0.1], [0.3, y1 - y0 - 0.04], [0.3, y1 - y0 + 0.03], [0, y1 - y0 + 0.03]], STAND, [0, y0], 90, { crease: 25 }); return g; }
 /* Schautafel wie am Schulungsstand, mit Schrauben in den Ecken */
 function board(parent, x0, y0, x1, y1, z) { const w = x1 - x0, h = y1 - y0, g = group(parent, [(x0 + x1) / 2, (y0 + y1) / 2, z]); const m = mesh(rgeo(w, h, 0.3, 0.5, 0.06), BOARD, g); m.receiveShadow = true; m.castShadow = true; const p = []; for (const a of [-1, 1]) for (const b of [-1, 1]) p.push([a * (w / 2 - 0.55), b * (h / 2 - 0.55), 0.2]); bolts(g, p, [0, 0, 1], 0.2, 0.14, MATS.bolt); return g; }
+
+/* ---- 32-kulisse.js ---- */
+// Kulisse: Werkstatt mit Holzbank für Platten, Prüfung und Reparatur; Vorfeld für Rumpf und Flugzeug.
+// Beide Räume werden einmal in eine Umgebungskarte gezeichnet. Sie ist der unscharfe Hintergrund und zugleich die Spiegelung auf Lack und Metall.
+const KUL = (function () {
+  const box = (es, w, h, d, x, y, z, c, ry) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(...c), toneMapped: false })); m.position.set(x, y, z); if (ry) m.rotation.y = ry; es.add(m); return m; };
+  const dome = (es, f) => { const g = new T.SphereGeometry(400, 48, 32), p = g.attributes.position, col = []; for (let i = 0; i < p.count; i++) col.push(...f(p.getY(i) / 400, p.getX(i) / 400, p.getZ(i) / 400)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); es.add(new T.Mesh(g, new T.MeshBasicMaterial({ side: T.BackSide, vertexColors: true, toneMapped: false }))); };
+  /* Werkstatt, Auge auf Höhe der Bank. Einheiten in Metern */
+  function hall() {
+    const es = new T.Scene(), F = -1.15, r = rng(12); dome(es, () => [0.12, 0.13, 0.15]);
+    box(es, 60, 0.1, 60, 0, F - 0.05, 0, [0.30, 0.32, 0.345]); for (const [x, z] of [[-12, -30], [12, -30]]) box(es, 24, 14, 0.4, x, F + 7, z, [0.42, 0.45, 0.49]); for (const x of [-26, 26]) box(es, 0.4, 14, 60, x, F + 7, 0, [0.36, 0.385, 0.42]); box(es, 60, 14, 0.4, 0, F + 7, 30, [0.33, 0.35, 0.38]); box(es, 60, 0.3, 60, 0, F + 14, 0, [0.13, 0.14, 0.155]);
+    for (let i = 0; i < 6; i++) box(es, 5.6, 5.4, 0.2, -20 + i * 8, F + 9, -29.6, [2.3, 2.55, 2.9]); for (let i = 0; i < 6; i++) box(es, 0.2, 4, 5.4, -25.6, F + 9, -22 + i * 8.6, [3.6, 3.7, 3.9]); // Fenster
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) box(es, 3.8, 0.12, 0.9, i * 9, F + 11.5, j * 9, [13, 12.6, 11.8]);                                                                    // Lampen
+    for (let j = -2; j <= 2; j++) box(es, 58, 0.6, 0.4, 0, F + 12.6, j * 9 + 4, [0.2, 0.21, 0.24]);
+    for (let i = 0; i < 6; i++) { const m = new T.Mesh(new T.PlaneGeometry(3.2, 11), new T.MeshBasicMaterial({ color: new T.Color(0.52, 0.56, 0.62), toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.set(-20 + i * 8, F + 0.01, -17); es.add(m); }
+    // Werkzeugschränke, Regale, Arbeitsbühne: farbige Flecken in der Unschärfe
+    for (let i = 0; i < 9; i++) { const x = -13.5 + i * 3.1 + r() * 0.7, h = 1.1 + 0.9 * r(), c = [[0.05, 0.12, 0.30], [0.40, 0.42, 0.45], [0.34, 0.07, 0.05], [0.10, 0.17, 0.27], [0.46, 0.47, 0.49], [0.42, 0.26, 0.06]][i % 6]; box(es, 2.1, h, 0.9, x, F + h / 2, -8.2 - 1.8 * r(), c); for (let k = 0; k < 4; k++) box(es, 1.9, 0.05, 0.02, x, F + 0.25 + k * h / 4.3, -7.4, c.map(v => v * 0.5)); }
+    for (const x of [-20, 20]) for (let k = 0; k < 4; k++) { box(es, 1.2, 0.08, 14, x, F + 0.6 + k * 1.3, -8, [0.55, 0.26, 0.03]); for (let j = 0; j < 7; j++) if (r() > 0.2) box(es, 1, 0.8, 1.4, x, F + 1.05 + k * 1.3, -14 + j * 2, [0.2 + 0.4 * r(), 0.2 + 0.3 * r(), 0.2 + 0.25 * r()]); }
+    box(es, 5, 0.15, 3, 8, F + 2.6, -15, [0.6, 0.45, 0.03]); for (const x of [5.6, 10.4]) box(es, 0.15, 2.6, 0.15, x, F + 1.3, -13.6, [0.6, 0.45, 0.03]);
+    box(es, 9, 5.5, 0.2, 7, F + 5.5, 14, [2.6, 2.6, 2.6]); return es;
+  }
+  /* Vorfeld am Nachmittag: Himmel, Terminal, Hallen, Bäume, Hügel. Auge 4 m über dem Boden */
+  function field() {
+    const es = new T.Scene(), F = -4, r = rng(4); dome(es, (h, x) => { const k = Math.pow(Math.max(0, h), 0.42), w = Math.pow(Math.max(0, 1 - Math.abs(h) * 3), 3); return [lerp(0.66, 0.09, k) + 0.12 * w * (1 - x) * 0.5, lerp(0.76, 0.24, k) + 0.06 * w, lerp(0.86, 0.62, k)]; });
+    const gr = new T.Mesh(new T.CircleGeometry(390, 64), new T.MeshBasicMaterial({ color: new T.Color(0.27, 0.275, 0.275), toneMapped: false })); gr.rotation.x = -Math.PI / 2; gr.position.y = F; es.add(gr);
+    for (let i = 0; i < 60; i++) { const a = i / 60 * TAU, h = 9 + 9 * Math.sin(a * 3 + 1) * Math.sin(a * 5) + 5 * r(); box(es, 44, h * 2, 2, 370 * Math.sin(a), F, 370 * Math.cos(a), [0.27, 0.36, 0.42], a); }
+    for (let i = 0; i < 90; i++) { const a = i / 90 * TAU + 0.02 * r(), h = 5 + 5 * r(); box(es, 20, h, 2, 300 * Math.sin(a), F + h / 2, 300 * Math.cos(a), [0.085 + 0.03 * r(), 0.15 + 0.03 * r(), 0.085], a); }
+    const G = [0.36, 0.44, 0.27]; for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; box(es, 46, 0.2, 60, 250 * Math.sin(a), F, 250 * Math.cos(a), G.map(v => v * 0.62), a); }
+    // Terminal hinten: Glasband unter hellem Dach, Fluggastbrücken
+    box(es, 230, 15, 24, -20, F + 7.5, -165, [0.62, 0.64, 0.66]); box(es, 226, 8, 0.6, -20, F + 8, -152.6, [0.12, 0.2, 0.28]); for (let i = 0; i < 38; i++) box(es, 0.5, 8, 0.4, -132 + i * 6, F + 8, -152, [0.6, 0.62, 0.64]); box(es, 240, 1.6, 34, -20, F + 16, -163, [0.92, 0.93, 0.94]); for (let i = 0; i < 6; i++) { box(es, 4, 4, 30, -110 + i * 40, F + 6.5, -138, [0.7, 0.72, 0.74]); box(es, 1.2, 5, 1.2, -110 + i * 40, F + 2.4, -126, [0.3, 0.32, 0.35]); }
+    box(es, 5, 38, 5, 118, F + 19, -190, [0.7, 0.71, 0.73]); box(es, 11, 5, 11, 118, F + 40, -190, [0.14, 0.2, 0.26]); box(es, 12, 1, 12, 118, F + 43, -190, [0.85, 0.86, 0.87]);
+    for (const [x, z, a, c] of [[190, -60, -1.2, [0.55, 0.6, 0.66]], [205, 40, -1.6, [0.62, 0.62, 0.6]], [-200, -30, 1.4, [0.5, 0.56, 0.63]], [-190, 70, 1.8, [0.66, 0.66, 0.65]]]) { box(es, 80, 24, 50, x, F + 12, z, c, a); box(es, 60, 18, 52, x, F + 9, z, c.map(v => v * 0.55), a); }
+    // Lichter und Rückwand für den Glanz auf dem Lack
+    box(es, 60, 60, 2, -150, 210, 190, [9, 8.6, 7.8]).lookAt(0, 0, 0); return es;
+  }
+  const maps = {}; let lk = '', cur = '', mode = 'hit';
+  function get(k) { if (maps[k]) return maps[k]; const es = k === 'hall' ? hall() : field(), pm = new T.PMREMGenerator(renderer), tm = renderer.toneMapping; const t = pm.fromScene(es, 0, 0.1, 900).texture; renderer.toneMapping = tm; pm.dispose(); es.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); return maps[k] = t; }
+  cv.addEventListener('webglcontextrestored', () => { for (const k in maps) delete maps[k]; use(cur, true); });
+
+  /* ---------- Holzbank: Bretter mit Maserung, gefaste Kante ---------- */
+  const world = 'varying vec3 vKw;\n', ground = (m, key, u, body) => { m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = world + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vKw = (modelMatrix * vec4(position, 1.0)).xyz;'); s.fragmentShader = world + Object.keys(u).map(k => `uniform float ${k};`).join('') + 'float kR = 0.6;\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + body).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = kR;'); }; m.customProgramCacheKey = () => key; return m; };
+  const wood = ground(new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, envMapIntensity: 0.6 }), 'kwood', {}, `
+    { float pw = 9.0, k = floor(vKw.z / pw), z = vKw.z - (k + 0.5) * pw, sh = oH(vec3(k, 3.0, 7.0)), x = vKw.x + sh * 90.0; float fw = fwidth(vKw.z) + fwidth(vKw.x) * 0.1, fd = 1.0 - smoothstep(0.15, 0.6, fw);
+      float bend = 1.6 * oN(vec3(x * 0.035, k, 2.0)) + 0.5 * oN(vec3(x * 0.11, k, 9.0)), ring = oN(vec3((z + bend) * 1.5, x * 0.012 + k * 3.0, 4.0)), fine = oN(vec3((z + bend) * 9.0, x * 0.12, k)), pore = oN(vec3(z * 26.0, x * 0.55, k + 5.0));
+      vec3 a = vec3(0.105, 0.048, 0.020), b = vec3(0.225, 0.118, 0.054); vec3 c = mix(a, b, smoothstep(0.2, 0.8, ring) * 0.75 + 0.25 * fine) * (0.86 + 0.28 * sh); c *= 1.0 - 0.28 * smoothstep(0.62, 0.8, pore) * fd; c *= 1.0 - 0.6 * smoothstep(pw * 0.5 - 0.14 - fw, pw * 0.5, abs(z)); c *= 0.9 + 0.2 * oN(vKw * 0.12);
+      diffuseColor.rgb = c; kR = 0.46 + 0.2 * fine; }`);
+  const TB = group(scene); { const m = new T.Mesh(rgeo(150, 63, 4, 0.8, 0.35), wood); m.rotation.x = -Math.PI / 2; m.position.set(4, -4.02, -4.5); m.receiveShadow = true; TB.add(m); }
+  // Matte unter dem Prüfstück, eine Rolle Carbongewebe, ein paar Werkzeuge am hinteren Rand
+  const MAT = new T.Mesh(rgeo(46, 32, 0.24, 1.2, 0.06), ground(new T.MeshStandardMaterial({ color: 0xffffff, envMapIntensity: 0.5 }), 'kmat', { uY: { value: 0 } }, `{ vec2 g = abs(fract(vKw.xz / 2.0) - 0.5) * 2.0, w = fwidth(vKw.xz) * 1.3; float ln = max(smoothstep(1.0 - w.x - 0.012, 1.0, g.x), smoothstep(1.0 - w.y - 0.012, 1.0, g.y)); diffuseColor.rgb = mix(vec3(0.022, 0.050, 0.062), vec3(0.075, 0.125, 0.14), ln * 0.6) * (0.9 + 0.2 * oN(vKw * 9.0)); kR = 0.72; }`)); MAT.rotation.x = -Math.PI / 2; MAT.receiveShadow = true; TB.add(MAT);
+  const PR = group(TB); {
+    const weave = ground(new T.MeshStandardMaterial({ color: 0xffffff, metalness: 0.25 }), 'kweave', {}, `{ vec2 q = vec2(vKw.x, vKw.y + vKw.z) * 3.4; float a = mod(floor(q.x) + floor(q.y), 4.0); vec2 f = fract(q); float w = a < 2.0 ? sin(f.y * 3.1416) : sin(f.x * 3.1416); float fd = 1.0 - smoothstep(0.25, 0.9, fwidth(q.x)); diffuseColor.rgb = vec3(0.035, 0.038, 0.045) * mix(1.1, (a < 2.0 ? 1.7 : 0.7) * (0.5 + 0.6 * w), fd); kR = a < 2.0 ? 0.32 : 0.5; }`);
+    const ro = group(PR, [-26, 2.7, -27]); ro.rotation.y = 0.12; const c = new T.Mesh(new T.CylinderGeometry(2.7, 2.7, 26, 48), weave); c.rotation.z = Math.PI / 2; shadow(c); ro.add(c); const kern = new T.Mesh(new T.CylinderGeometry(1.3, 1.3, 28, 32), mStd('#a88660', { roughness: 0.85, metalness: 0 })); kern.rotation.z = Math.PI / 2; shadow(kern); ro.add(kern);
+    const cu = mStd('#d9361f', { roughness: 0.38, metalness: 0 }), bk = mStd('#17191c', { roughness: 0.6 }); for (const [x, z, a, m] of [[17, -22, 0.35, cu], [21.5, -21, 0.28, MATS.leadB]]) { const s = group(PR, [x, 0.75, z]); s.rotation.y = a + Math.PI / 2; const h = new T.Mesh(new T.CapsuleGeometry(0.72, 5.2, 8, 20), m); h.rotation.z = Math.PI / 2; h.position.x = -4; shadow(h); s.add(h); rod(s, [-1.2, 0, 0], [7, -0.35, 0], 0.22, M.chrome, 20); rod(s, [-1.6, 0, 0], [-0.6, 0, 0], 0.5, bk); }
+    const cl = group(PR, [30, 0.35, -19]); cl.rotation.y = -0.4; rbox(cl, 13, 0.32, 1.3, M.metal, [0, 0, 0], null, 0.08, 0.04); rbox(cl, 0.5, 0.32, 4.2, M.metal, [-6.2, 0, 1.9], null, 0.08, 0.04); rbox(cl, 2.6, 0.55, 2.0, bk, [-3.6, 0.1, 0.2], null, 0.2, 0.06); rbox(cl, 0.5, 0.32, 3.8, M.metal, [-4.7, 0, 1.9], null, 0.08, 0.04);
+  }
+
+  /* ---------- Vorfeld: Betonplatten mit Fugen, Flecken, Reifenspuren und gelber Linie. uK = Einheiten je Meter ---------- */
+  const uK = { value: 1 }, uL = { value: 0 }, apM = ground(new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, envMapIntensity: 0.5 }), 'kap', { uK, uL }, `
+    { vec2 p = vKw.xz / uK; float fw = length(fwidth(p)); vec2 s = p / 7.5, id = floor(s), f = abs(fract(s) - 0.5) * 7.5; float e = 3.75 - max(f.x, f.y);
+      float big = oN(vec3(p * 0.09, 1.0)), mid = oN(vec3(p * 0.55, 5.0)), grit = oN(vec3(p * 26.0, 2.0)), gf = 1.0 - smoothstep(0.02, 0.09, fw); vec3 c = vec3(0.185, 0.188, 0.185) * (0.84 + 0.2 * big + 0.12 * (mid - 0.5) + 0.10 * (oH(vec3(id, 3.0)) - 0.5) + 0.22 * (grit - 0.5) * gf);
+      float st = smoothstep(0.66, 0.86, oN(vec3(p * 0.33 + 20.0, 8.0))) * (0.6 + 0.4 * mid); c *= 1.0 - 0.16 * st; c *= 1.0 - 0.55 * smoothstep(0.03 + fw, 0.012, e) * (1.0 - smoothstep(0.05, 0.35, fw) * 0.75);
+      float tr = 0.0; for (int i = 0; i < 2; i++) { float y = p.y - uL - (i == 0 ? 5.3 : -5.3) - 0.3 * sin(p.x * 0.05); tr += smoothstep(0.55, 0.1, abs(y)) * (0.4 + 0.6 * oN(vec3(p.x * 0.3, y * 7.0, 1.0))); } c *= 1.0 - 0.2 * tr;
+      float ly = abs(p.y - uL); c = mix(c, vec3(0.04), smoothstep(0.17 + fw, 0.15, ly) * 0.75); c = mix(c, vec3(0.66, 0.40, 0.02) * (0.85 + 0.25 * mid), smoothstep(0.085 + fw * 0.6, 0.07, ly));
+      diffuseColor.rgb = c; diffuseColor.a = 1.0 - smoothstep(70.0, 118.0, length(p)); kR = 0.82 - 0.25 * st; }`);
+  const AP = new T.Mesh(new T.CircleGeometry(120, 72), apM); AP.rotation.x = -Math.PI / 2; AP.receiveShadow = true; AP.renderOrder = -2; scene.add(AP);
+
+  function use(k, force) { if (cur === k && !force) return; cur = k; const t = get(k); scene.environment = t; scene.background = t; }
+  function light() { const d = isDark(), h = cur === 'hall'; scene.backgroundBlurriness = h ? 0.075 : mode === 'fus' ? 0.05 : 0.02; scene.backgroundIntensity = d ? (h ? 0.3 : 0.2) : (h ? 0.95 : 0.9); renderer.toneMappingExposure = d ? (h ? 0.8 : 0.72) : (h ? 1.0 : 0.95); hemiL.intensity = d ? 0.1 : h ? 0.22 : 0.4; keyL.intensity = d ? (h ? 1.4 : 1.0) : (h ? 1.5 : 2.0); keyL.color.setHex(d && !h ? 0xcfe0ff : h ? 0xfff1de : 0xfff3e0); const inn = mode === 'fus' && (S.view === 'in' || S.view === 'near'); rimL.intensity = inn ? 1.35 : h ? 0.5 : 0.15; rimL.color.setHex(inn ? 0xfff0dc : 0x9cc8ff); rimL.position.set(...(inn ? [-14, 16, -30] : [-10, 4, -8])); }
+  themeHooks.push(light);
+  return {
+    set(m, y) { mode = m; const out = m === 'fus' || m === 'air'; use(out ? 'field' : 'hall'); TB.visible = !out; AP.visible = out; TB.position.y = y; lk = ''; MAT.position.set(0, 0, -2.5); MAT.visible = m === 'ndt' || m === 'rep' || m === 'cmp'; uK.value = m === 'fus' ? 10 : 1; uL.value = m === 'fus' ? 16 : 0; AP.scale.setScalar(uK.value); AP.position.y = m === 'fus' ? y : 0; light(); },
+    /* Ansicht: von unten ohne Bank, im Rumpf mit Kabinenlicht */
+    look() { const k = mode + S.view; if (k === lk) return; lk = k; TB.visible = cur === 'hall' && !(mode === 'hit' && S.view === 'back'); light(); }
+  };
+})();
 
 /* ---- 40-platte.js ---- */
 // Platte aus 16 gezeichneten Lagen, vorn aufgeschnitten. Alle Lagen sind ein Netz; Delle, Ablösung, Beulen und das Auseinanderziehen rechnet der Vertex-Shader.
@@ -2683,7 +2745,7 @@ float gRough = 0.5; vec3 gEm = vec3(0.0);
 const LAMC = `
   { int pi = int(vP + 0.5); float an = 0.0; for (int i = 0; i < 16; i++) if (i == pi) an = uAng[i]; float ca = cos(an), sa = sin(an);
     vec2 p = vO.xz; float along = p.x * ca + p.y * sa, across = -p.x * sa + p.y * ca; bool topF = vN0.y > 0.5, botF = vN0.y < -0.5; vec3 c;
-    if (uMetal > 0.5) { c = topF && uPaint > 0.5 ? vec3(0.40, 0.415, 0.435) : vec3(0.42, 0.44, 0.47); float b = oN(vec3(vO.x * 1.5, vO.y * 40.0, vO.z * 30.0)); if (!topF) c *= 0.92 + 0.12 * b; gRough = topF ? 0.22 : 0.36; }
+    if (uMetal > 0.5) { c = topF && uPaint > 0.5 ? vec3(0.40, 0.415, 0.435) : vec3(0.42, 0.44, 0.47); float b = oN(vec3((vO.x + vO.y * 1.4) * 26.0, (vO.y - vO.x * 0.2) * 5.0, vO.z * 9.0)); if (!topF) c *= 0.86 + 0.22 * b; gRough = topF ? 0.22 : 0.36; }
     else {
       float tow = oN(vec3(across * 9.0, along * 0.35, vP)) * 0.6 + oN(vec3(across * 38.0, along * 0.9, vP * 3.0)) * 0.4;
       vec3 tint = an > 1.2 ? vec3(0.36, 0.30, 0.52) : an > 0.3 ? vec3(0.20, 0.42, 0.46) : an < -0.3 ? vec3(0.50, 0.38, 0.22) : vec3(0.22, 0.34, 0.58);
@@ -2703,6 +2765,7 @@ const LAMC = `
       if (topF && vP < 0.5 && uPaint > 0.5) { c = vec3(0.40, 0.415, 0.435); gRough = 0.16; }
       if (vP < 0.5 && !topF && !botF && uPaint > 0.5 && vO.y > -0.018) { c = vec3(0.9); }
     }
+    if (topF && vP < 0.5 && uPaint > 0.5) { float fz = fwidth(p.y); c = mix(c, vec3(0.03, 0.17, 0.55), smoothstep(-3.75 + fz, -3.75, p.y) * smoothstep(-4.55 - fz, -4.55, p.y)); }
     diffuseColor.rgb = c; }
 `;
 function makeLam(parent, mat0) {
@@ -2721,10 +2784,13 @@ let LAMG = null;
 
 /* ---------- Schlagkörper ---------- */
 const ICEM = new T.MeshPhysicalMaterial({ color: lin('#e6f3fb'), roughness: 0.2, transparent: true, opacity: 0.9, clearcoat: 1, envMapIntensity: 1.6 });
+const WRM = new T.MeshStandardMaterial({ color: lin('#c9cdd1'), metalness: 1, roughness: 0.2, envMapIntensity: 1.15 });
 function wrench(parent) {                                                      // Ringgabelschlüssel, Ring unten. 1 Einheit = 10 mm, Spitze unten bei y = 0
   const g = group(parent), s = new T.Shape(), w = 0.42; s.moveTo(-w, 2.0); s.lineTo(-w * 0.8, 11); s.absarc(0, 13.1, 1.75, Math.PI * 1.32, Math.PI * 0.72, true); s.lineTo(-0.72, 13.4); s.lineTo(-0.72, 12.5); s.lineTo(0.72, 12.5); s.lineTo(0.72, 13.4); s.absarc(0, 13.1, 1.75, Math.PI * 0.28, -Math.PI * 0.32, true); s.lineTo(w, 2.0); s.absarc(0, 1.25, 1.25, 0.9, Math.PI - 0.9, true);
   const h = new T.Path(); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, r = i % 2 ? 0.7 : 0.8; i ? h.lineTo(r * Math.cos(a), 1.25 + r * Math.sin(a)) : h.moveTo(r, 1.25); } s.holes.push(h);
-  const m = new T.Mesh(new T.ExtrudeGeometry(s, { depth: 0.5, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.1, bevelSegments: 3, curveSegments: 24 }), MATS.shaft); m.position.z = -0.25; m.castShadow = true; g.add(m); m.position.y = 0.08; return g;
+  const m = new T.Mesh(new T.ExtrudeGeometry(s, { depth: 0.5, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.1, bevelSegments: 3, curveSegments: 24 }), WRM); m.position.z = -0.25; m.castShadow = true; g.add(m); m.position.y = 0.08;
+  { const c = canvasTex(64, 768), x = c.g; x.translate(32, 384); x.rotate(-Math.PI / 2); x.fillStyle = 'rgba(26,30,36,.82)'; x.font = '700 34px ' + FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('24    CHROME VANADIUM    24', 0, 2); c.t.needsUpdate = true; for (const s of [-1, 1]) { const p = new T.Mesh(new T.PlaneGeometry(0.56, 6.7), new T.MeshStandardMaterial({ map: c.t, transparent: true, roughness: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); p.position.set(0, 6.6, s * 0.362); if (s < 0) p.rotation.y = Math.PI; g.add(p); } }
+  return g;
 }
 function rock(parent) { const g = new T.IcosahedronGeometry(1, 3), p = g.attributes.position, n = V(); for (let i = 0; i < p.count; i++) { n.fromBufferAttribute(p, i); const k = 1 + 0.16 * Math.sin(n.x * 4.1 + 1) * Math.cos(n.y * 3.3) + 0.12 * Math.sin(n.z * 5.7 + n.x * 2); n.multiplyScalar(k); p.setXYZ(i, n.x, n.y * 0.9, n.z); } g.computeVertexNormals(); const m = new T.Mesh(g, mStd('#8b8378', { roughness: 0.9, metalness: 0, flatShading: true })); m.castShadow = true; parent.add(m); return m; }
 
@@ -2763,7 +2829,7 @@ function makeHit(parent) {
 
 /* ---------- Druckversuch: die Platte zwischen zwei Backen ---------- */
 function makeComp(parent) {
-  const g = group(parent), U = { g }, lam = U.lam = makeLam(g), u = lam.userData.u; u.uMid.value = 1; const JW = [-1, 1].map(s => { const j = group(g); rbox(j, 2.2, 4.4, LZ + 1.2, MATS.head, [s * 1.12, -1, -LZ / 2], null, 0.15, 0.06); rbox(j, 0.5, 3.0, LZ + 0.5, MATS.iron, [s * 0.1, -1, -LZ / 2], null, 0.05, 0.03); bolts(j, [[s * 1.1, 0.5, 0.62], [s * 1.1, -2.5, 0.62]], [0, 0, 1], 0.24, 0.2); return j; }), AR = [-1, 1].map(() => { const a = arrow(KC.load, 0.16); g.add(a); return a; }); U.ar = AR; let br = 0; const vis = { none: [0, 0, 0], bvid: [35, 1, 0], vis: [60, 1.23, 0.6], big: [60, 1.75, 1] };
+  const g = group(parent), U = { g }, lam = U.lam = makeLam(g), u = lam.userData.u; u.uMid.value = 1; const BED = group(g), JW = [-1, 1].map(s => { const j = group(g); rbox(j, 2.6, 1.7, LZ + 0.4, MATS.iron, [s * 1.12, -3.95, -LZ / 2], null, 0.12, 0.05); rbox(j, 2.2, 4.4, LZ + 1.2, MATS.head, [s * 1.12, -1, -LZ / 2], null, 0.15, 0.06); rbox(j, 0.5, 3.0, LZ + 0.5, MATS.iron, [s * 0.1, -1, -LZ / 2], null, 0.05, 0.03); bolts(j, [[s * 1.1, 0.5, 0.62], [s * 1.1, -2.5, 0.62]], [0, 0, 1], 0.24, 0.2); return j; }), _ = [rbox(BED, 27, 0.55, LZ + 2.4, HOUSE, [0, -5.02, -LZ / 2], null, 0.3, 0.1), [-1, 1].map(s => rod(BED, [-12.6, -4.45, -LZ / 2 + s * 1.9], [12.6, -4.45, -LZ / 2 + s * 1.9], 0.3, M.chrome, 24)), [-1, 1].map(s => rbox(BED, 0.9, 1.1, LZ + 1.6, HOUSE, [s * 12.8, -4.5, -LZ / 2], null, 0.15, 0.06))], AR = [-1, 1].map(() => { const a = arrow(KC.load, 0.16); g.add(a); return a; }); U.ar = AR; let br = 0; const vis = { none: [0, 0, 0], bvid: [35, 1, 0], vis: [60, 1.23, 0.6], big: [60, 1.75, 1] };
   U.brk = () => br; U.upd = dt => {
     const A = R.DMG[S.dm].A, lim = R.res(A), k = dt ? 1 - Math.exp(-dt * 9) : 1; if (S.P >= lim - 0.01) S.broke = true; br += ((S.broke ? 1 : 0) - br) * k; const [J, sc] = vis[S.dm], P = S.broke ? Math.min(S.P, 0.35 * lim) : S.P, b = S.broke ? 1 : R.buckle(S.P, A); U.P = P;
     lam.dmg(J, 'tool', 1, sc * (1 + (S.broke ? 1.3 : 0.12 * b))); u.uDent.value = R.DMG[S.dm].dent * 0.5; u.uDr.value = S.dm === 'big' ? 1.6 : 0.8; u.uOpen.value = J ? 0.045 + 0.05 * b : 0; u.uCrk.value = J ? 1 : 0; u.uFib.value = J ? R.fibre(R.DMG[S.dm].J) : 0; u.uBk.value = (S.broke ? 0.9 : 0.62 * b); u.uBrk.value = br; u.uSh.value = 0.012 * P / 150 + 0.05 * br;
@@ -2778,8 +2844,8 @@ const FR0 = 29.8, FW = 12.4, FA = 25 * DEG, FP = 6.35, FX = [-1.5, -0.5, 0.5, 1.
 const BENDV = 'uniform float uB; varying vec3 vO; varying vec3 vN0;\n float bg(vec3 p){ return uB * exp(-p.x * p.x / 62.0 - p.y * p.y / 26.0); }\n';
 function bendM(mat, key, U, frag, extraV, rough) {
   mat.onBeforeCompile = s => { Object.assign(s.uniforms, U);
-    s.vertexShader = BENDV + 'attribute float aS; uniform float uTie, uFrm, uStr;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', 'vO = position; vN0 = normal; vec3 objectNormal = normal; { float e = 0.1, b0 = bg(position); vec2 g = vec2(bg(position + vec3(e, 0.0, 0.0)) - b0, bg(position + vec3(0.0, e, 0.0)) - b0) / e; objectNormal = normalize(vec3(normal.x + g.x * normal.z, normal.y + g.y * normal.z, normal.z)); }').replace('#include <begin_vertex>', 'vec3 transformed = position; transformed.z -= bg(position);\n' + (extraV || ''));
-    s.fragmentShader = 'varying vec3 vO; varying vec3 vN0; uniform float uTie, uFrm, uStr, uSkn, uShow, uScf, uT; vec3 gEm = vec3(0.0);\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (frag || '')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += gEm;'); };
+    s.vertexShader = BENDV + 'attribute float aS; uniform float uTie, uFrm, uStr;\n' + s.vertexShader.replace('#include <beginnormal_vertex>', 'vO = position; vN0 = normal; vec3 objectNormal = normal; { float e = 0.1, b0 = bg(position); vec2 g = vec2(bg(position + vec3(e, 0.0, 0.0)) - b0, bg(position + vec3(0.0, e, 0.0)) - b0) / e; objectNormal = normalize(vec3(normal.x + 0.45 * g.x * normal.z, normal.y + 0.45 * g.y * normal.z, normal.z)); }').replace('#include <begin_vertex>', 'vec3 transformed = position; transformed.z -= bg(position);\n' + (extraV || ''));
+    s.fragmentShader = 'varying vec3 vO; varying vec3 vN0; uniform float uTie, uFrm, uStr, uSkn, uShow, uScf, uT; vec3 gEm = vec3(0.0);\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + (frag || '')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += gEm;').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n if (dot(normal, vViewPosition) < 0.0) { normal = -normal; geometryNormal = normal; }'); };
   mat.customProgramCacheKey = () => 'rb' + key; return mat;
 }
 // Netze in Rumpfkoordinaten: Profil [[Tiefe nach innen, Lage quer], …] entlang x (Stringer) oder entlang des Umfangs (Spant)
@@ -2787,14 +2853,51 @@ const onArc = (a, d) => [(FR0 - d) * Math.sin(a), (FR0 - d) * Math.cos(a) - FR0]
 function geoAcc() { return { p: [], i: [], s: [] }; }
 function sweep(G, prof, n, at, closed, aS) { const m = prof.length, b = G.p.length / 3; for (let k = 0; k <= n; k++) for (const q of prof) { G.p.push(...at(k / n, q)); G.s.push(aS || 0); } const e = closed ? m : m - 1; for (let k = 0; k < n; k++) for (let j = 0; j < e; j++) { const a = b + k * m + j, c = b + k * m + (j + 1) % m, d = a + m, f = c + m; G.i.push(a, c, f, a, f, d); } }
 function done(G, mat, parent) { const g0 = new T.BufferGeometry(); g0.setAttribute('position', new T.Float32BufferAttribute(G.p, 3)); g0.setAttribute('aS', new T.Float32BufferAttribute(G.s, 1)); g0.setIndex(G.i); const g = g0.toNonIndexed(); g.computeVertexNormals(); const m = new T.Mesh(g, mat); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
+/* Bandlader. 1 Einheit = 100 mm, Spitze des Bands bei (0, 0, 0), fährt nach −z, Boden bei y = −34 */
+function makeLoader(parent) {
+  const g = group(parent), G = -34, yel = new T.MeshPhysicalMaterial({ color: lin('#f2b10e'), roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.25 }), dk = mStd('#1b1e22', { roughness: 0.72, metalness: 0.05 }), gr = mStd('#5a626b', { roughness: 0.5, metalness: 0.5 }), tilt = 0.2, B1 = group(g); B1.rotation.x = tilt; const bump = group(B1), LEN = 74;
+  const bar = new T.Mesh(new T.CapsuleGeometry(0.75, 9.5, 12, 32), mStd('#131416', { roughness: 0.88, metalness: 0 })); bar.rotation.z = Math.PI / 2; bar.position.z = 0.75; shadow(bar); bump.add(bar); for (const x of [-4.4, 0, 4.4]) { const c = new T.Mesh(new T.CylinderGeometry(0.8, 0.8, 0.28, 32), MATS.head); c.rotation.z = Math.PI / 2; c.position.set(x, 0, 0.78); shadow(c); c.scale.set(0.97, 1, 0.97); bump.add(c); }
+  const sharp = rbox(B1, 11, 0.5, 0.9, MATS.head, [0, 0, 0.45], null, 0.08, 0.05);
+  // Band mit Stollen, Rollen und Längsträger
+  rbox(B1, 11, 1.2, 0.5, yel, [0, 0, 1.6], null, 0.1, 0.05); for (const s of [-1, 1]) { rbox(B1, 0.35, 1.7, LEN, yel, [s * 5.3, 0, 1.6 + LEN / 2], null, 0.12, 0.05); rbox(B1, 0.2, 0.36, LEN - 0.6, gr, [s * 5.55, 0, 1.6 + LEN / 2], null, 0.05, 0.03); const p = []; for (let i = 0; i < 26; i++) p.push([s * 5.52, 0.52, 3 + i * 2.8], [s * 5.52, -0.52, 3 + i * 2.8]); bolts(B1, p, [1, 0, 0], 0.11, 0.1); rod(B1, [s * 5.3, 3.2, 26], [s * 5.3, 3.2, 72], 0.17, yel); for (let i = 0; i < 6; i++) rod(B1, [s * 5.3, 0.7, 26 + i * 9.2], [s * 5.3, 3.2, 26 + i * 9.2], 0.13, yel); }
+  const belt = ground2(mStd('#24272c', { roughness: 0.8, metalness: 0 })); rbox(B1, 10.2, 0.16, LEN - 1, belt, [0, 0.55, 1.6 + LEN / 2], null, 0.05, 0.02); { const n = 44, im = new T.InstancedMesh(rgeo(9.6, 0.16, 0.34, 0.05, 0.03), MATS.rubber, n), o = new T.Object3D(); for (let i = 0; i < n; i++) { o.position.set(0, 0.70, 2.9 + i * 1.65); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } im.castShadow = im.receiveShadow = true; im.frustumCulled = false; B1.add(im); }
+  for (const z of [2.1, 1 + LEN]) { const r = new T.Mesh(new T.CylinderGeometry(0.62, 0.62, 10.4, 32), MATS.head); r.rotation.z = Math.PI / 2; r.position.set(0, 0, z); shadow(r); B1.add(r); }
+  for (let i = 0; i < 12; i++) { const a = 5 + i * 5.6; rbox(B1, 10.3, 0.5, 0.5, gr, [0, -0.7, a], null, 0.1, 0.05); }
+  // Fahrgestell: Rahmen, Haube, Fahrersitz, Räder, Hubarme, Leuchten
+  const on = (z, y) => [y === undefined ? 0 : y, z], top = z => -Math.sin(tilt) * z, bd = (w, h, d, m, p, r, k) => rbox(g, w, h, d, m, p, r || null, k || 0.4, 0.12);
+  bd(13.4, 3.0, 50, yel, [0, G + 6.6, 47], null, 0.6); bd(12.6, 1.4, 44, dk, [0, G + 4.8, 47]); bd(6.4, 4.6, 15, yel, [5.4, G + 10.1, 62], null, 0.8); bd(5.2, 0.12, 9, dk, [5.4, G + 12.48, 62]); for (let i = 0; i < 6; i++) bd(0.12, 0.24, 8, dk, [8.62, G + 8.8 + i * 0.5, 62], null, 0.05);
+  for (const s of [-1, 1]) { for (const z of [30, 64]) { const w = group(g, [s * 6.9, G + 3.5, z]); add(w, rev([[0, -1.5], [1.9, -1.5], [2.1, -1.2], [3.1, -1.45], [3.5, -1.0], [3.5, 1.0], [3.1, 1.45], [2.1, 1.2], [1.9, 1.0], [0, 1.0]], MATS.rubber, { seg: 48 }), null, [0, 0, Math.PI / 2]); add(w, rev([[0, 1.0], [1.95, 1.0], [2.05, 1.28], [1.7, 1.3], [1.3, 0.95], [0.6, 0.95], [0.55, 1.5], [0, 1.5]], M.white, { seg: 40 }), null, [0, 0, s > 0 ? -Math.PI / 2 : Math.PI / 2]); bolts(w, Array.from({ length: 6 }, (_, i) => [s * 1.1, 0.95 * Math.cos(i * TAU / 6), 0.95 * Math.sin(i * TAU / 6)]), [1, 0, 0], 0.15, 0.3); bd(3.5, 0.25, 8.4, yel, [s * 6.9, G + 7.6, z], null, 0.1); }
+    rod(g, [s * 4.2, G + 8, 44], [s * 4.2, top(20) - 1.2, 20], 0.55, gr); rod(g, [s * 4.2, G + 8, 34], [s * 4.2, top(27) - 1.2, 27], 0.42, M.chrome); rod(g, [s * 4.2, G + 8, 34], [s * 4.2, (G + 8 + top(27)) / 2, 30.6], 0.68, dk); rod(g, [s * 4.2, G + 8, 69], [s * 4.2, top(70) - 1, 69.5], 0.5, gr);
+    const l = new T.Mesh(new T.CylinderGeometry(0.75, 0.75, 0.3, 28), new T.MeshBasicMaterial({ color: 0xfff3d0 })); l.rotation.x = Math.PI / 2; l.position.set(s * 5.2, G + 6.8, 21.9); g.add(l); }
+  { const c = canvasTex(256, 32), x = c.g; x.fillStyle = '#f2b10e'; x.fillRect(0, 0, 256, 32); x.fillStyle = '#17191c'; for (let i = -1; i < 9; i++) { x.beginPath(); x.moveTo(i * 32, 32); x.lineTo(i * 32 + 16, 32); x.lineTo(i * 32 + 48, 0); x.lineTo(i * 32 + 32, 0); x.fill(); } c.t.needsUpdate = true; const p = new T.Mesh(new T.PlaneGeometry(13, 1.1), new T.MeshStandardMaterial({ map: c.t, roughness: 0.5 })); p.rotation.y = Math.PI; p.position.set(0, G + 5.6, 21.9); g.add(p); }
+  bd(4.6, 0.9, 4.4, dk, [-7.6, G + 9.5, 58], null, 0.8); bd(4.6, 5, 0.9, dk, [-7.6, G + 12.0, 60.2], [0.14, 0, 0], 0.8); bd(5.2, 0.3, 17, gr, [-7.6, G + 7.4, 52]); rod(g, [-7.6, G + 7.5, 48.5], [-7.6, G + 13, 51.2], 0.24, gr); { const w = new T.Mesh(new T.TorusGeometry(1.7, 0.18, 12, 40), dk); w.position.set(-7.6, G + 13, 51.2); w.rotation.x = 1.15; shadow(w); g.add(w); }
+  { const b = new T.Mesh(new T.CapsuleGeometry(0.55, 0.7, 8, 20), new T.MeshStandardMaterial({ color: lin('#ff8a1a'), emissive: lin('#ff7a10'), emissiveIntensity: 0.7, roughness: 0.25 })); b.position.set(7.6, G + 13.2, 67); g.add(b); }
+  void on; return { g, bump, sharp };
+}
+const ground2 = m => { m.onBeforeCompile = s => { s.vertexShader = 'varying vec3 vKo;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vKo = position;'); s.fragmentShader = 'varying vec3 vKo;\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= 0.75 + 0.5 * oN(vec3(vKo.x * 0.8, vKo.y, vKo.z * 0.25)) ;'); }; m.customProgramCacheKey = () => 'belt'; return m; };
+/* Der Rumpf rund um das Stück: gleiche Haut, Fenster, Frachttor, blaues Band. In der Seitenansicht fehlt die nahe Hälfte */
+function makeHull(P, O, U) {
+  const m = new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.06, side: T.DoubleSide });
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = BENDV + s.vertexShader.replace('#include <begin_vertex>', 'vO = position; vN0 = normal; vec3 transformed = position; transformed.z -= bg(position);');
+    s.fragmentShader = 'varying vec3 vO, vN0; uniform float uCut; float gR = 0.38, gC = 1.0;\n float rr(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }\n' + NOISE + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      { if (uCut > 0.5 && vO.x < -12.38) discard; float a = atan(vO.y, vO.z + 29.8) * 29.8, fw = fwidth(a) + fwidth(vO.x); vec3 c = vec3(0.60, 0.61, 0.62);
+        float w1 = a + 17.5 - 0.02 * vO.x; c = mix(c, vec3(0.035, 0.22, 0.68), smoothstep(fw, 0.0, w1)); c = mix(c, vec3(0.012, 0.03, 0.14), smoothstep(fw, 0.0, w1 + 4.2));
+        float k = floor(vO.x / 6.35), x = vO.x - (k + 0.5) * 6.35, d = rr(vec2(x, a - 17.6), vec2(1.32, 1.9), 1.0); c = mix(c, vec3(0.42), smoothstep(0.42 + fw, 0.36, d)); c = mix(c, vec3(0.16), smoothstep(0.16 + fw, 0.1, d)); float gl = smoothstep(0.02 + fw, 0.0, d); c = mix(c, vec3(0.012, 0.017, 0.024) + vec3(0.02, 0.03, 0.04) * smoothstep(-2.0, 2.0, a - 17.6), gl); gR = mix(gR, 0.05, gl);
+        float dr = rr(vec2(vO.x - 32.0, a + 4.0), vec2(14.5, 9.5), 2.6); c *= 1.0 - 0.72 * smoothstep(0.10 + fw, 0.04, abs(dr)); float hb = rr(vec2(vO.x - 32.0, a + 10.6), vec2(1.7, 0.5), 0.25); c = mix(c, vec3(0.2), smoothstep(fw, 0.0, hb)); 
+        c *= 1.0 - 0.25 * smoothstep(0.05 + fw, 0.0, abs(mod(vO.x + 76.2, 152.4) - 76.2)) * step(20.0, abs(vO.x)); if (!gl_FrontFacing) { float ri = smoothstep(0.86, 0.94, abs(fract(vO.x / 6.35) - 0.5) * 2.0); c = mix(vec3(0.27, 0.28, 0.27), vec3(0.13, 0.135, 0.14), ri); gC = 0.0; gR = 0.7; } diffuseColor.rgb = c; }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = gR;').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.clearcoat *= gC;'); }; m.customProgramCacheKey = () => 'hull';
+  const H = O.hull = group(P), part = (x0, x1, a0, a1, nx, na) => { const p = [], n = [], ix = []; for (let i = 0; i <= nx; i++) for (let j = 0; j <= na; j++) { const a = lerp(a0, a1, j / na), q = onArc(a, 0.03); p.push(lerp(x0, x1, i / nx), q[0], q[1]); n.push(0, Math.sin(a), Math.cos(a)); if (i && j) { const k = i * (na + 1) + j, l = k - na - 1; ix.push(l - 1, k - 1, k, l - 1, k, l); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); g.setIndex(ix); const q = new T.Mesh(g, m); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; H.add(q); };
+  const A = 175 * DEG; const o = 0.15, oa = o / FR0; part(-FW, FW, FA - oa, A, 24, 60); part(-FW, FW, -A, oa - FA, 24, 60); part(FW - o, 230, -A, A, 30, 140); part(-160, o - FW, -A, A, 24, 140);
+}
 function makeFus(parent) {
-  const g = group(parent), O = { g }, U = O.u = { uB: { value: 0 }, uTie: { value: 0 }, uFrm: { value: 0 }, uStr: { value: 0 }, uSkn: { value: 0 }, uShow: { value: 1 }, uScf: { value: 0 }, uT: UT }, P = O.P = group(g);
+  const g = group(parent), O = { g }, U = O.u = { uB: { value: 0 }, uTie: { value: 0 }, uFrm: { value: 0 }, uStr: { value: 0 }, uSkn: { value: 0 }, uShow: { value: 1 }, uScf: { value: 0 }, uT: UT, uCut: { value: 0 } }, P = O.P = group(g);
   const RED = 'vec3(0.75, 0.05, 0.02)', carb = 'float tw = oN(vec3(vO.x * 1.3, vO.y * 16.0, vO.z * 16.0)); diffuseColor.rgb *= 0.95 + 0.1 * tw;';
   /* Haut: aussen lackiert, innen Carbon */
-  const skinF = `bool ou = vN0.z > 0.0; if (ou) { diffuseColor.rgb = vec3(0.47, 0.485, 0.505); float sc = uScf * smoothstep(1.0, 0.2, abs(vO.y) / 0.62) * smoothstep(7.6, 5.0, abs(vO.x)) * smoothstep(0.42, 0.75, oN(vec3(vO.x * 2.2, vO.y * 16.0, 1.0))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.2, 0.21), 0.34 * sc); }
+  const skinF = `#define PAINT vec3(0.60, 0.61, 0.62)
+    bool ou = vN0.z > 0.0; if (ou) { diffuseColor.rgb = PAINT; float sc = uScf * smoothstep(1.0, 0.2, abs(vO.y) / 0.62) * smoothstep(7.6, 5.0, abs(vO.x)) * smoothstep(0.42, 0.75, oN(vec3(vO.x * 2.2, vO.y * 16.0, 1.0))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.2, 0.21), 0.5 * sc); }
     else { diffuseColor.rgb = vec3(0.075, 0.08, 0.09); ${carb} float d = abs(fract(vO.y / 2.0) - 0.5) * 2.0; float on = smoothstep(0.18, 0.36, d) * smoothstep(1.0, 0.7, length(vec2(vO.x / 7.0, vO.y / 4.4))) * uStr; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.105, 0.004), on * uShow); gEm += vec3(0.2, 0.05, 0.0) * on * uShow; }
     if (uSkn > 0.0) { float zz = 0.5 * (oN(vec3(vO.x * 1.3, 2.0, 5.0)) - 0.5) + 0.2 * (oN(vec3(vO.x * 6.0, 1.0, 5.0)) - 0.5), a = abs(vO.y - 0.4 + zz), L = 6.5 * uSkn, w = 0.13 * uSkn * smoothstep(L, L * 0.6, abs(vO.x)); if (a < w) discard; if (a < w + 0.12 && abs(vO.x) < L) diffuseColor.rgb = vec3(0.09); }`;
-  const sm = O.skin = bendM(new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.24, side: T.DoubleSide }), 'skin', U, skinF);
+  const sm = O.skin = bendM(new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.06, side: T.DoubleSide }), 'skin', U, skinF);
+  makeHull(P, O, U);
   { const G = geoAcc(), nx = 70, na = 60; sweep(G, Array.from({ length: na + 1 }, (_, i) => lerp(-FA, FA, i / na)), nx, (u, a) => { const q = onArc(a, 0); return [lerp(-FW, FW, u), q[0], q[1]]; }); const m = O.sm = done(G, sm, P); const N = m.geometry.attributes.normal, p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.asin(p.getY(i) / FR0); N.setXYZ(i, 0, Math.sin(a), Math.cos(a)); }
     // Innenseite als eigenes Netz mit umgekehrter Richtung, 3 mm weiter innen
     const G2 = geoAcc(); sweep(G2, Array.from({ length: na + 1 }, (_, i) => lerp(-FA, FA, i / na)), nx, (u, a) => { const q = onArc(a, 0.05); return [lerp(-FW, FW, u), q[0], q[1]]; }); const m2 = O.sm2 = done(G2, sm, P), N2 = m2.geometry.attributes.normal; for (let i = 0; i < N2.count; i++) { const a = Math.asin(p.getY(i) / FR0); N2.setXYZ(i, 0, -Math.sin(a), -Math.cos(a)); } }
@@ -2809,23 +2912,17 @@ function makeFus(parent) {
   const tieF = `${carb} { float dd = length(vec2(vO.x / 9.5, vO.y / 5.6)); float br = smoothstep(dd, dd + 0.25, uTie * 1.1); float ln = -0.62 - vO.y * vO.y / ${(2 * FR0).toFixed(1)} + 0.32 * (oN(vec3(vO.y * 3.5, vO.x, 2.0)) - 0.5) + 0.12 * (oN(vec3(vO.y * 14.0, vO.x, 6.0)) - 0.5); float a = abs(vO.z - ln); if (a < 0.085 * br) discard; float ed = smoothstep(0.32, 0.07, a) * smoothstep(0.02, 0.3, br); diffuseColor.rgb = mix(diffuseColor.rgb, ${RED} * 0.9, ed * uShow); gEm += vec3(0.45, 0.05, 0.0) * ed * uShow; }`;
   { const G = geoAcc(), bp = []; for (const x of FX) for (let k = 0; k < SA.length - 1; k++) { const a0 = SA[k] + 0.72 / FR0, a1 = SA[k + 1] - 0.72 / FR0; for (const [d0, d1, dx] of [[0.06, 1.62, 0]]) sweep(G, Array.from({ length: 13 }, (_, i) => lerp(d0, d1, i / 12)), 12, (u, d) => { const f = smooth(d, 0.3, 0.75) * 0.5, r = onArc(lerp(a0 - f / FR0, a1 + f / FR0, u), d); return [x - 0.07 + dx, r[0], r[1]]; }); sweep(G, [[0.1, -0.05], [0.1, -0.72]], 10, (u, q) => { const r = onArc(lerp(a0, a1, u), q[0]); return [x + q[1], r[0], r[1]]; }); for (const u of [0.2, 0.8]) { const r = onArc(lerp(a0, a1, u), 1.38); bp.push([x - 0.12, r[0], r[1]]); } } O.tie = done(G, bendM(cfM('#b98f4e', 0.5), 'tie', U, tieF), P); O.bp = bp; }
   { const m = MATS.bolt.clone(); bolts(P, O.bp, [1, 0, 0], 0.1, 0.12, m).visible = true; }
-  /* Vorderes Ende des Bandladers: Gummiwulst, Band, Rahmen. Berührt die Haut bei z = 0 */
-  const L = O.L = group(g), yel = mStd('#f0b91c', { roughness: 0.42 }), dk = mStd('#23282f', { roughness: 0.7 }), B1 = group(L); B1.rotation.x = 0.2; const rubM = mStd('#17191b', { roughness: 0.92, metalness: 0 }), stM = MATS.head, bump = group(B1); O.bump = bump;
-  const bar = new T.Mesh(new T.CapsuleGeometry(0.75, 9.5, 12, 32), rubM); bar.rotation.z = Math.PI / 2; bar.position.z = 0.75; shadow(bar); bump.add(bar); const sharp = rbox(B1, 11, 0.5, 0.9, stM, [0, 0, 0.45], null, 0.08, 0.05); O.sharp = sharp; O.barM = bar;
-  rbox(B1, 11, 1.2, 0.5, yel, [0, 0, 1.6], null, 0.1, 0.05); for (const s of [-1, 1]) { rbox(B1, 0.35, 1.7, 26, yel, [s * 5.3, 0, 14.6], null, 0.08, 0.04); for (let i = 0; i < 9; i++) bolts(B1, [[s * 5.52, 0.4, 3 + i * 2.8], [s * 5.52, -0.4, 3 + i * 2.8]], [1, 0, 0], 0.13, 0.1); }
-  rbox(B1, 10.2, 0.16, 25, dk, [0, 0.55, 14.4], null, 0.05, 0.02); for (let i = 0; i < 12; i++) rbox(B1, 10.0, 0.08, 0.16, MATS.rubber, [0, 0.67, 2.6 + i * 2.1], null, 0.03, 0.02); { const r = new T.Mesh(new T.CylinderGeometry(0.55, 0.55, 10.4, 28), MATS.head); r.rotation.z = Math.PI / 2; r.position.set(0, 0.05, 2.1); shadow(r); B1.add(r); }
+  const LD = makeLoader(g), L = O.L = LD.g, bump = LD.bump, sharp = LD.sharp; O.bump = bump;
   O.upd = () => {
     const c = R.crash(S.v, S.rub), t = S.t, q = R.push(t), E = O.c = c, grow = smooth(t, 1.7, 2.6); O.q = q; U.uB.value = E.bend / 100 * 1.6 * q; U.uTie.value = E.tie * smooth(t, 1.7, 2.15); U.uFrm.value = E.frame * smooth(t, 2.1, 2.6); U.uStr.value = E.str * grow; U.uSkn.value = E.skin * grow; U.uScf.value = S.rub ? smooth(t, 1.6, 2.4) : 0;
     const z = t < 1.5 ? 11 * Math.pow((1.5 - t) / 1.5, 1.0) : t < 2.6 ? -U.uB.value : t < 3.6 ? -U.uB.value + (t - 2.6) * 1.0 : 1.0 + (t - 3.6) * 8; L.position.set(0, 0, Math.max(z, t < 3.4 && t > 1.5 ? -U.uB.value : z)); bump.visible = S.rub; sharp.visible = !S.rub; L.visible = S.view !== 'in' || true;
-    const tr = S.xr; if (sm.transparent !== tr) { sm.transparent = tr; sm.opacity = tr ? 0.2 : 1; sm.depthWrite = !tr; O.sm2.visible = !tr; O.sm.castShadow = !tr; sm.needsUpdate = true; }
+    const tr = S.xr; if (sm.transparent !== tr) { sm.transparent = tr; sm.opacity = tr ? 0.2 : 1; sm.depthWrite = !tr; O.sm2.visible = !tr; sm.needsUpdate = true; }
+    const inn = S.view === 'in' || S.view === 'near'; O.sm.castShadow = O.sm2.castShadow = false; for (const q of [O.str, O.frm, O.tie]) q.castShadow = inn; L.visible = !inn || tr; // der Schattenlauf kennt die Delle nicht
+    O.hull.visible = !tr && (S.view === 'out' || S.view === 'side'); U.uCut.value = S.view === 'side' ? 1 : 0;
   }; return O;
 }
 
 /* ---------- Die ganze A350-900 am Stand, 1 Einheit = 1 m ---------- */
-function makeLoaderBig(parent) {                                               // Bandlader, vorn = −z, Boden y = 0, Spitze des Bands bei (0, 3.2, 0)
-  const g = group(parent), y = mStd('#f0b91c', { roughness: 0.42 }), d = mStd('#23282f', { roughness: 0.75 }), b = (w, h, q, m, p, r) => rbox(g, w, h, q, m, p, r, 0.06, 0.03); b(1.7, 0.5, 5.2, y, [0, 0.75, 4.6]); b(0.9, 0.7, 0.9, y, [0.4, 1.3, 6.3]); b(0.7, 0.12, 0.6, d, [0.4, 1.7, 6.2]); for (const x of [-0.8, 0.8]) for (const z of [2.9, 6.3]) { const w = new T.Mesh(new T.CylinderGeometry(0.36, 0.36, 0.28, 28), MATS.rubber); w.rotation.z = Math.PI / 2; w.position.set(x, 0.36, z); shadow(w); g.add(w); }
-  const L = Math.hypot(7.4, 2.1), a = Math.atan2(2.1, 7.4); for (const x of [-0.55, 0.55]) b(0.08, 0.28, L, y, [x, 2.1, 3.75], [a, 0, 0]); b(1.04, 0.08, L, d, [0, 2.18, 3.75], [a, 0, 0]); const r = new T.Mesh(new T.CapsuleGeometry(0.09, 1.0, 8, 18), MATS.rubber); r.rotation.z = Math.PI / 2; r.position.set(0, 3.14, 0.05); g.add(r); for (const x of [-0.4, 0.4]) { rod(g, [x, 1.0, 2.6], [x, 2.35, 2.7], 0.06, MATS.head); rod(g, [x, 1.0, 6.2], [x, 1.35, 6.5], 0.06, MATS.head); } return g;
-}
 const PLACE = {                                                                // [von wo, x ab Nase, y oder z, Beschriftung, Zusatz, Grösse in m, Richtung zur Kamera]
   1: { from: 'top', x: 33.6, z: 13, r: 0.32, n: 'Wing skin', s: 'dropped tool', d: [0.25, 0.75, 0.75], w: 20, h: 13 },
   2: { from: 'right', x: 20.6, y: -0.9, r: 0.3, n: 'Edge of a door', s: 'steps, small dent', d: [0.35, 0.12, 1], w: 13, h: 8 },
@@ -2835,14 +2932,13 @@ const PLACE = {                                                                /
 function makeAir(parent) {
   const g = group(parent), U = { g }; let E; try { E = window.makeA359(T, renderer, { low: false }); } catch (e) { console.error('A350', e); fail('The aircraft could not be built.'); throw e; } if (E.poseGear) E.poseGear(1); E.spin(0.3); U.E = E; const G0 = 5.48, ac = group(g, [33.4, G0, 0]); ac.add(E.ROOT);
   E.ROOT.traverse(o => { if (o.isSprite) o.visible = false; }); for (const c of E.comps) if (c.vis === false) c.g.visible = false; g.updateMatrixWorld(true);
-  const ap = new T.Mesh(new T.PlaneGeometry(190, 190), (() => { const c = canvasTex(1024, 1024), x = c.g; x.fillStyle = '#8f979f'; x.fillRect(0, 0, 1024, 1024); const r = rng(5); for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(${r() < 0.5 ? '60,66,74' : '190,196,202'},${0.05 * r()})`; x.fillRect(r() * 1024, r() * 1024, 2 + 9 * r(), 2 + 5 * r()); } x.strokeStyle = 'rgba(60,66,74,.45)'; x.lineWidth = 1.4; for (let i = 0; i <= 25; i++) { x.beginPath(); x.moveTo(i * 41, 0); x.lineTo(i * 41, 1024); x.moveTo(0, i * 41); x.lineTo(1024, i * 41); x.stroke(); } x.strokeStyle = '#e9c21c'; x.lineWidth = 2.6; x.beginPath(); x.moveTo(0, 512); x.lineTo(1024, 512); x.stroke(); const gr = x.createRadialGradient(512, 512, 200, 512, 512, 512); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = gr; x.fillRect(0, 0, 1024, 1024); c.t.needsUpdate = true; return new T.MeshStandardMaterial({ map: c.t, transparent: true, roughness: 0.95, metalness: 0 }); })()); ap.rotation.x = -Math.PI / 2; ap.receiveShadow = true; g.add(ap);
   /* Stellen: Strahl auf die Haut, Marke in Richtung der Fläche */
   const rc = new T.Raycaster(), meshes = []; E.ROOT.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o.visible) meshes.push(o); }); U.at = {}; U.mk = {};
   for (const k in PLACE) { const q = PLACE[k], X = x => 33.4 - x; let o, d; if (q.from === 'top') { o = V(X(q.x), 40, q.z); d = V(0, -1, 0); } else if (q.from === 'right') { o = V(X(q.x), G0 + q.y, 30); d = V(0, 0, -1); } else { o = V(q.x0 ? X(q.x0) + 0.1 : 45, G0 + q.y, q.z); d = V(-1, 0, 0); }
     rc.set(o, d); let h = rc.intersectObjects(meshes, false).find(i => i.face); if (!h && q.from === 'front') for (let y = 0; y < 60 && !h; y++) { rc.ray.origin.y = G0 + q.y + (y % 2 ? 1 : -1) * Math.ceil(y / 2) * 0.12; h = rc.intersectObjects(meshes, false).find(i => i.face); } const n = d.clone().negate(), p = h ? h.point : o.clone().addScaledVector(d, 20); if (!h) console.warn('Stelle', k); U.at[k] = p; if (h && q.from === 'right') { n.copy(h.face.normal).transformDirection(h.object.matrixWorld); if (n.z < 0) n.negate(); }
     const m = U.mk[k] = group(g, [p.x, p.y, p.z]); m.quaternion.setFromUnitVectors(V(0, 0, 1), n); const col = { 1: '#1fa866', 2: '#2f7de0', 3: '#e8a013', 4: '#ff5a1f', 5: '#dc3340' }[k], ring = new T.Mesh(new T.TorusGeometry(q.r * 1.9, 0.07, 12, 64), new T.MeshBasicMaterial({ color: lin(col), toneMapped: false, depthTest: false, transparent: true })); ring.renderOrder = 9; m.add(ring); m.ring = ring;
     if (k > 1) { const s = new T.Shape(), r = rng(k * 91 + 3), n2 = 22; for (let i = 0; i <= n2; i++) { const a = i / n2 * TAU, rr = q.r * (k === '2' ? 0.4 : 0.62 + 0.55 * r()) * (i === n2 ? 0 : 1); if (i < n2) i ? s.lineTo(rr * Math.cos(a), rr * Math.sin(a) * 0.7) : s.moveTo(rr, 0); } const dm = new T.Mesh(new T.ShapeGeometry(s), new T.MeshStandardMaterial({ color: lin(k === '2' ? '#9aa1a9' : k === '5' ? '#6a6f76' : '#1a1c20'), roughness: 0.9, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -60, transparent: k === '5' || k === '2', opacity: k === '5' ? 0.28 : k === '2' ? 0.6 : 1 })); dm.position.z = 0.02; m.add(dm); } }
-  const LO = U.lo = makeLoaderBig(g); { const p = U.at[5]; LO.position.set(p.x, p.y - 3.2, p.z); LO.position.y = Math.min(0.02, 0); LO.scale.y = p.y / 3.14; }
+  const LO = U.lo = makeLoader(g).g; { const p = U.at[5]; LO.position.set(p.x, p.y, p.z); LO.scale.set(0.1, p.y / 34, 0.1); }
   U.upd = () => { for (const k in U.mk) { U.mk[k].visible = +k === S.cat || S.view === 'all'; U.mk[k].ring.scale.setScalar((S.view === 'all' ? 2.1 : 1) * (1 + 0.05 * Math.sin(UT.value * 4 + +k))); } LO.position.z = U.at[5].z + (S.cat === 5 ? 0 : 7); }; return U;
 }
 
@@ -2932,7 +3028,7 @@ const LESSONS = [
   { g: 'The loader at the door' },
   { t: 'A soft push', s: 'Rubber against the skin', labels: ['Rubber bumper', 'Belt loader', 'Skin', 'Rubber marks'],
     set: { mode: 'fus', view: 'out', v: 3 },
-    b: `<p>A belt loader rolls to the cargo door of an A350. Its driver brakes a little too late. The model shows a piece of the fuselage, 2.5 metres long.</p>
+    b: `<p>A belt loader rolls to the cargo door of an A350. Its driver brakes a little too late. Inside, the model shows 2.5 metres of the fuselage.</p>
 <ul><li>The loader weighs about <b>3 tonnes</b>. It moves at 3 km/h, slower than you walk.</li><li>That is already about <b>1,000 joules</b>, thirty times the falling wrench.</li><li>The rubber spreads the load. The skin gives way by some centimetres and comes back.</li><li>Then you see a few rubber marks, and nothing else.</li></ul>`,
     acts: [['ram:1', 'Again'], ['t:2.6', 'Deepest point'], ['t:6', 'After'], ['view:out', 'Outside'], ['view:side', 'From the side']],
     x: 'Blunt impact with high energy over a wide area, for example by ground vehicles with rubber bumpers, can cause severe internal damage without clear external signs.',
@@ -2944,7 +3040,7 @@ const LESSONS = [
     acts: [['ram:1', 'Again'], ['view:in', 'Inside'], ['view:near', 'Broken clips'], ['view:out', 'Outside'], ['xr:1', 'See through'], ['xr:0', 'Painted']],
     x: 'Tests on full size panels: first the shear ties (clips) fail, then the frames, while the skin can stay without a visible crack.',
     q: { q: 'A loader has pushed against a composite fuselage. Which parts usually break first?', a: ['The clips between skin and frames', 'The outer skin', 'The cabin windows', 'The paint'], c: 0, why: 'They are squeezed between the skin that moves in and the stiff frames.' } },
-  { t: 'Walking speed is enough', s: 'Speed and energy', labels: ['Broken clip', 'Broken frame', 'Belt loader'],
+  { t: 'Walking speed is enough', s: 'Speed and energy', labels: ['Broken clip', 'Broken frame'],
     set: { mode: 'fus', view: 'near', v: 2, t: 6 },
     b: `<p>Change the speed of the loader and watch which bars turn red.</p>
 <ul><li>At <b>1 km/h</b> the fuselage only springs.</li><li>At 2 km/h the first clips crack.</li><li>At 4 km/h clips, frames and stringers are broken. The skin still looks good.</li><li>Twice the speed means <b>four times</b> the energy.</li><li>Guides for mechanics treat a hit above about 3 km/h as serious.</li></ul>`,
@@ -3126,12 +3222,13 @@ function makeRep(parent) {
   const ext = (s, h) => { const q = new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 48 }); q.rotateX(-Math.PI / 2); return q; };
   const old = [], neu = [], film = []; const cOld = i => i % 2 ? '#2b2f35' : '#363b42', cNew = i => i % 2 ? '#2563c4' : '#3f86e6';
   for (let i = 0; i < R.NP; i++) { const y = -(i + 1) * tp, an = { value: R.ANG[i] * DEG }, a = new T.Mesh(new T.BufferGeometry(), plyM(cOld(i), an)), b = new T.Mesh(new T.BufferGeometry(), plyM(cNew(i), an)), f = new T.Mesh(new T.BufferGeometry(), mStd(KC.film, { roughness: 0.4, emissive: KC.film, emissiveIntensity: 0.25 })); f.material.side = T.DoubleSide; for (const q of [a, b, f]) { q.position.y = y; shadow(q); g.add(q); } old.push(a); neu.push(b); film.push(f); }
+  for (const s of [-1, 1]) { rbox(g, 1.6, 2.3, D - 0.6, MATS.head, [s * (W - 1.1), -LT - 1.22, -D / 2], null, 0.15, 0.06); rbox(g, 1.9, 0.12, D - 0.5, MATS.rubber, [s * (W - 1.1), -LT - 0.05, -D / 2], null, 0.04, 0.02); }
   const paintTop = new T.Mesh(new T.BufferGeometry(), mStd('#eef1f4', { roughness: 0.25 })), paintNew = new T.Mesh(new T.BufferGeometry(), mStd('#eef1f4', { roughness: 0.22 })); paintTop.receiveShadow = true; g.add(paintTop, paintNew);
   /* Schaden im Schritt 0: kleine Ablösungen auf der Schnittfläche und Ring auf dem Lack */
   const DG = group(g), dm = new T.MeshStandardMaterial({ color: lin(KC.del), emissive: lin(KC.del), emissiveIntensity: 0.4 }); for (let i = 0; i < 15; i++) { const e = R.delam(i, 35, 'tool'); if (!e.a) continue; const a = e.a * K; rbox(DG, 2 * a, 0.045, 0.04, dm, [0, -(i + 1) * tp, 0.012], null, 0.01, 0); } const bord = new T.Mesh(new T.TorusGeometry(1.15, 0.05, 8, 60, Math.PI), new T.MeshBasicMaterial({ color: lin('#d6246e'), toneMapped: false })); bord.rotation.x = -Math.PI / 2; bord.position.y = 0.06; DG.add(bord);
   /* Heizmatte, Vakuumsack, Schleifer */
   const HEAT = group(g), hm = new T.MeshStandardMaterial({ color: lin('#c2452a'), roughness: 0.7, emissive: lin('#ff4a12'), emissiveIntensity: 0 }); { const q = new T.Mesh(ext(halfDisc(8.1), 0.14), hm); q.position.y = 0.1; HEAT.add(q); const bag = new T.Mesh(new T.PlaneGeometry(2 * W - 0.5, D - 0.3, 100, 50), new T.MeshPhysicalMaterial({ color: lin('#cfe39a'), roughness: 0.16, transparent: true, opacity: 0.32, side: T.DoubleSide, depthWrite: false, clearcoat: 1 })); bag.rotation.x = -Math.PI / 2; bag.position.set(0, 0, -D / 2 + 0.1); const p = bag.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = -(p.getY(i) + D / 2 - 0.1), r = Math.hypot(x, z), e = Math.min(1, Math.max(0, (8.7 - r) / 0.7)); p.setZ(i, 0.09 + 0.24 * e + 0.05 * Math.abs(Math.sin(x * 3.1 + Math.sin(z * 2.3) * 1.5)) * (0.3 + 0.7 * (1 - e)) * Math.min(1, (W - 0.3 - Math.abs(x)) * 2)); } bag.geometry.computeVertexNormals(); bag.renderOrder = 4; HEAT.add(bag); const tape = MATS.rubber; for (const s of [-1, 1]) rbox(HEAT, 0.32, 0.16, D - 0.4, mStd('#d8b23a', { roughness: 0.8 }), [s * (W - 0.35), 0.1, -D / 2], null, 0.04, 0.03); rbox(HEAT, 2 * W - 0.4, 0.16, 0.32, mStd('#d8b23a', { roughness: 0.8 }), [0, 0.1, -D + 0.3], null, 0.04, 0.03); hose(HEAT, [[6.2, 0.5, -6.2], [6.2, 2.4, -6.2], [9.5, 3.4, -7.5], [13, 1.6, -9]], 0.18, tape, 1); const v = new T.Mesh(new T.CylinderGeometry(0.42, 0.5, 0.4, 28), M.steel); v.position.set(6.2, 0.5, -6.2); HEAT.add(v); }
-  const DRY = group(g); { const l = rbox(DRY, 7, 0.5, 2.2, MATS.iron, [0, 4.2, -2], [0.3, 0, 0], 0.15, 0.06); l.castShadow = false; const e = new T.Mesh(new T.PlaneGeometry(6.6, 1.8), new T.MeshBasicMaterial({ color: 0xff7a2a, toneMapped: false })); e.rotation.x = Math.PI / 2 + 0.3; e.position.set(0, 3.93, -1.92); DRY.add(e); } const steam = flow(DRY, [-1, -0.3, 0.5, 1.1].map((x, i) => new T.CatmullRomCurve3([V(x, -1.6, -0.3 - i * 0.2), V(x * 1.1, 0.4, -0.4), V(x * 1.4 + 0.2, 1.8, -0.6), V(x * 1.7, 3.2, -0.9)])), { n: 28, size: 0.09, col: '#4aa8ff', v: 1.1, rad: 0.25 });
+  const DRY = group(g); { rod(DRY, [0, 4.4, -2.1], [0, 5.6, -5.4], 0.2, STAND); rod(DRY, [0, 5.6, -5.4], [0, -4.3, -9.6], 0.24, STAND); const l = rbox(DRY, 7, 0.5, 2.2, MATS.iron, [0, 4.2, -2], [0.3, 0, 0], 0.15, 0.06); l.castShadow = false; const e = new T.Mesh(new T.PlaneGeometry(6.6, 1.8), new T.MeshBasicMaterial({ color: 0xff7a2a, toneMapped: false })); e.rotation.x = Math.PI / 2 + 0.3; e.position.set(0, 3.93, -1.92); DRY.add(e); } const steam = flow(DRY, [-1, -0.3, 0.5, 1.1].map((x, i) => new T.CatmullRomCurve3([V(x, -1.6, -0.3 - i * 0.2), V(x * 1.1, 0.4, -0.4), V(x * 1.4 + 0.2, 1.8, -0.6), V(x * 1.7, 3.2, -0.9)])), { n: 28, size: 0.09, col: '#4aa8ff', v: 1.1, rad: 0.25 });
   const GR = group(g); { const d = new T.Mesh(new T.CylinderGeometry(1.0, 1.0, 0.12, 40), mStd('#a5532a', { roughness: 0.95 })); d.position.y = 0.06; GR.add(d); const b = new T.Mesh(new T.CylinderGeometry(0.42, 0.62, 1.1, 32), M.dark); b.position.y = 0.7; GR.add(b); rod(GR, [0, 1.1, 0], [0.6, 1.9, -3.2], 0.34, mStd('#2453c7', { roughness: 0.4 })); }
   /* Geschraubte Reparatur: Titanplatte aussen, Schrauben rundum */
   const BO = group(g), tb = mStd('#a9adb3', { metalness: 0.85, roughness: 0.36 }); { const q = new T.Mesh(ext(halfDisc(5.2), 0.3), tb); q.position.y = 0.05; shadow(q); BO.add(q); const q2 = new T.Mesh(ext(halfDisc(5.2), 0.3), tb); q2.position.y = -LT - 0.36; shadow(q2); BO.add(q2); for (const r of [2.6, 3.6, 4.6]) { const n = Math.round(r * 3.1); for (let i = 0; i <= n; i++) { const a = Math.PI * i / n, x = r * Math.cos(a), z = -r * Math.sin(a); const cutB = i === 0 || i === n, h = new T.Mesh(new T.CylinderGeometry(0.24, 0.24, 0.14, 20), MATS.bolt), s = new T.Mesh(new T.CylinderGeometry(0.13, 0.13, LT + 0.8, 16), MATS.shaft), k = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.22, 6), MATS.bolt); h.position.set(x, 0.42, z); s.position.set(x, -LT / 2, z); k.position.set(x, -LT - 0.46, z); for (const o of [h, s, k]) { shadow(o); BO.add(o); } void cutB; } } }
@@ -3154,10 +3251,10 @@ function changed() { uiDirty = true; lastPanel = 0; renderer.shadowMap.needsUpda
 /* ---------- Teile: gebaut, wenn sie zum ersten Mal gebraucht werden ---------- */
 const BUILD = { hit: makeHit, cmp: makeComp, fus: makeFus, air: makeAir, ndt: makeNdt, rep: makeRep };
 const B = {}, part = m => { if (!B[m]) { B[m] = BUILD[m](scene); scene.updateMatrixWorld(true); } return B[m]; };
-const FLOORS = { hit: [0, -4.3, 26, 16], cmp: [0, -5.2, 28, 16], fus: [0, -17, 40, 34], air: [0, -60, 1, 1], ndt: [0, -3.65, 44, 32], rep: [0, -4.4, 30, 22] };
+const FLOORS = { hit: -4.3, cmp: -5.2, fus: -34, air: 0, ndt: -3.65, rep: -4.4 };                // Höhe von Bank oder Vorfeld
 function setMode(m, view) {
-  S.mode = m; const u = part(m); for (const k in B) B[k].g.visible = false; u.g.visible = true; const f = FLOORS[m], big = m === 'air'; FLOOR.put(f[0], f[1], m === 'fus' ? 4 : -2.5, f[2], f[3]); for (const o of [BENCH, FLOOR.m, FLOOR.s]) o.visible = !big;
-  const w = big ? 40 : m === 'fus' ? 22 : 17; keyL.target.position.set(0, 0, m === 'fus' ? 2 : -2); if (big) keyL.position.set(20, 60, 45); else if (m === 'fus') keyL.position.set(-16, 26, 24); else keyL.position.set(-9, 20, 12); keyL.target.updateMatrixWorld(); Object.assign(keyL.shadow.camera, { left: -w, right: w, top: w, bottom: -w, near: 1, far: big ? 160 : 90 }); keyL.shadow.camera.updateProjectionMatrix();
+  S.mode = m; const u = part(m); for (const k in B) B[k].g.visible = false; u.g.visible = true; const big = m === 'air', fus = m === 'fus'; KUL.set(m, FLOORS[m]);
+  const w = big ? 46 : fus ? 46 : 17; keyL.target.position.set(0, 0, fus ? 22 : -2); if (big) keyL.position.set(-34, 60, 48); else if (fus) keyL.position.set(-52, 62, 78); else keyL.position.set(-10, 21, 9); keyL.target.updateMatrixWorld(); Object.assign(keyL.shadow.camera, { left: -w, right: w, top: w, bottom: -w, near: 1, far: big || fus ? 190 : 60 }); keyL.shadow.camera.updateProjectionMatrix(); keyL.shadow.normalBias = big ? 0.12 : 0.05; camera.near = big || fus ? 0.6 : 0.2; camera.far = fus ? 2600 : 600; camera.updateProjectionMatrix();
   S.view = view || VIEWS[m][0][0]; buildViews(); slider(); place(0); snap = performance.now() + 600; go(S.view); changed();
 }
 
@@ -3194,12 +3291,12 @@ let moved = false; controls.addEventListener('start', () => { moved = true; tw =
 function camPose(id) {
   const P = (x, y, z, dx, dy, dz, w, h) => { fitW = w; fitH = h; const F = free(), tn = Math.tan(camera.fov / 2 * DEG) / F.H, k = Math.max(h / 2 / tn / F.h, w / 2 / tn / F.w), t = V(x, y, z); return { t, p: t.clone().addScaledVector(V(dx, dy, dz).normalize(), k) }; };
   return ({
-    hit: { cut: () => P(0, 0, 0, 0.16, 0.42, 1, 14, 8), top: () => P(0, 0, -1.8, 0.3, 1.0, 1, 12.5, 7.5), apart: () => S.mat === 'sw' ? P(0, 0, -1, 0.3, 0.42, 1, 15, 8) : P(0, 3.2, -1.6, 0.42, 0.5, 1, 16, 13), back: () => P(0, -2, -1.8, 0.3, -0.75, 1, 12, 7.5) },
-    cmp: { cut: () => P(0, -0.9, 0, 0.12, 0.34, 1, 25.5, 8), near: () => P(0, -1, 0, 0.1, 0.2, 1, 10, 6), top: () => P(0, -1, -2, 0.25, 1, 0.8, 21, 9) },
-    fus: { out: () => P(0, 0, 1, -0.85, 0.42, 1, 25, 24), in: () => P(0, 0.2, -1.5, -0.42, 0.22, -1, 20, 17), near: () => P(2.6, 0.4, -1.2, -0.75, 0.3, -1, 8.6, 7.4), side: () => P(0, 0, 1.5, -1, 0.12, 0.05, 19, 22) },
-    air: { spot: () => { const q = PLACE[S.cat], p = B.air.at[S.cat]; return P(p.x, p.y, p.z, ...q.d, q.w, q.h); }, all: () => P(0, 4.5, 2, 0.62, 0.42, 1, 74, 34) },
-    ndt: { all: () => P(0, 0, S.me === 'heat' ? -2 : 0.4, 0.12, 1.05, 1, 32, S.me === 'heat' ? 28 : 21), near: () => P(clamp(S.px / 10, -9, 9), 0.6, clamp(-S.py / 10, -7, 7), 0.25, 0.7, 1, 13, 9), low: () => P(0, 0, 3, 0.1, 0.3, 1, 31, 12) },
-    rep: { all: () => P(0, 0.2, -1.5, 0.22, 0.52, 1, 21, 11), cut: () => P(0, -0.6, 0, 0.05, 0.16, 1, 18.5, 6.5), top: () => P(0, 0, -3.6, 0.1, 1.5, 0.7, 20, 11) },
+    hit: { cut: () => P(0, 0, 0, 0.2, 0.3, 1, 14.4, 8.4), top: () => P(0, 0, -1.8, 0.3, 1.0, 1, 12.5, 7.5), apart: () => S.mat === 'sw' ? P(0, 0, -1, 0.3, 0.42, 1, 15, 8) : P(0, 3.2, -1.6, 0.42, 0.5, 1, 16, 13), back: () => P(0, -2, -1.8, 0.3, -0.75, 1, 12, 7.5) },
+    cmp: { cut: () => P(0, -1.3, 0, 0.16, 0.26, 1, 25.5, 9), near: () => P(0, -1, 0, 0.1, 0.2, 1, 10, 6), top: () => P(0, -1, -2, 0.25, 1, 0.8, 21, 9) },
+    fus: { out: () => P(2, 0, 3, -0.8, 0.3, 1, 33, 27), in: () => P(0, 0.2, -1.5, -0.42, 0.22, -1, 20, 17), near: () => P(2.6, 0.4, -1.2, -0.75, 0.3, -1, 8.6, 7.4), side: () => P(0, 0, 2.2, -1, 0.1, 0.16, 18, 18) },
+    air: { spot: () => { const q = PLACE[S.cat], p = B.air.at[S.cat]; return P(p.x, p.y, p.z, ...q.d, q.w, q.h); }, all: () => P(0, 4.5, 2, 0.62, 0.23, 1, 74, 30) },
+    ndt: { all: () => P(0, 0, S.me === 'heat' ? -2 : 0.4, 0.14, 0.8, 1, 32, S.me === 'heat' ? 28 : 20), near: () => P(clamp(S.px / 10, -9, 9), 0.6, clamp(-S.py / 10, -7, 7), 0.25, 0.7, 1, 13, 9), low: () => P(0, 0, 3, 0.1, 0.3, 1, 31, 12) },
+    rep: { all: () => P(0, 0, -1.5, 0.26, 0.4, 1, 21, 11), cut: () => P(0, -0.6, 0, 0.05, 0.16, 1, 18.5, 6.5), top: () => P(0, 0, -3.6, 0.1, 1.5, 0.7, 20, 11) },
   })[S.mode][id]();
 }
 let tw = null, lastMode = '';
@@ -3388,7 +3485,7 @@ function place(dt) {
     const e = m === 'rep' && stT !== null ? stT : endOf(m); if (S[L[0]] >= e) { S[L[0]] = m === 'rep' ? e : endOf(m); S[L[5]] = false; stT = null; if (m === 'cmp') S.broke = true; syncUi(); } if (cT > 0.1) { cT = 0; slider(); acts(); if (m === 'cmp') { $('#PSl').value = S.P; setOut('#POut', pct(S.P)); } if (m === 'rep') $('#rH').textContent = CHN[chart()]; }
   }
   if (m === 'ndt' && S.me === 'tap' && dt > 0.001 && (S.ugo || S.free)) { TAP.ph += dt * 2.6; if (Math.floor(TAP.ph) !== TAP.n) { TAP.n = Math.floor(TAP.ph); if (!hold) tapSound(); } }
-  u.upd(dt); if (m === 'hit') setLabel(LT0, { tool: 'Wrench', hail: 'Hailstone', stone: 'Stone' }[S.k], ''); if (m === 'cmp') setLabel(LP, 'Load', pct(S.P)); if (m === 'ndt') setLabel(LTL, TOOLN[S.me], '');
+  u.upd(dt); KUL.look(); if (m === 'hit') setLabel(LT0, { tool: 'Wrench', hail: 'Hailstone', stone: 'Stone' }[S.k], ''); if (m === 'cmp') setLabel(LP, 'Load', pct(S.P)); if (m === 'ndt') setLabel(LTL, TOOLN[S.me], '');
   for (const F of FLOWS) if (shownUp(F.im.parent)) stepFlow(F, dt); if (shT > 0.1 && m !== 'air') { shT = 0; renderer.shadowMap.needsUpdate = true; }
 }
 const shownUp = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };

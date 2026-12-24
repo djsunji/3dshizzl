@@ -83,7 +83,7 @@ const LESSONS = [
   { g: 'The loader at the door' },
   { t: 'A soft push', s: 'Rubber against the skin', labels: ['Rubber bumper', 'Belt loader', 'Skin', 'Rubber marks'],
     set: { mode: 'fus', view: 'out', v: 3 },
-    b: `<p>A belt loader rolls to the cargo door of an A350. Its driver brakes a little too late. The model shows a piece of the fuselage, 2.5 metres long.</p>
+    b: `<p>A belt loader rolls to the cargo door of an A350. Its driver brakes a little too late. Inside, the model shows 2.5 metres of the fuselage.</p>
 <ul><li>The loader weighs about <b>3 tonnes</b>. It moves at 3 km/h, slower than you walk.</li><li>That is already about <b>1,000 joules</b>, thirty times the falling wrench.</li><li>The rubber spreads the load. The skin gives way by some centimetres and comes back.</li><li>Then you see a few rubber marks, and nothing else.</li></ul>`,
     acts: [['ram:1', 'Again'], ['t:2.6', 'Deepest point'], ['t:6', 'After'], ['view:out', 'Outside'], ['view:side', 'From the side']],
     x: 'Blunt impact with high energy over a wide area, for example by ground vehicles with rubber bumpers, can cause severe internal damage without clear external signs.',
@@ -95,7 +95,7 @@ const LESSONS = [
     acts: [['ram:1', 'Again'], ['view:in', 'Inside'], ['view:near', 'Broken clips'], ['view:out', 'Outside'], ['xr:1', 'See through'], ['xr:0', 'Painted']],
     x: 'Tests on full size panels: first the shear ties (clips) fail, then the frames, while the skin can stay without a visible crack.',
     q: { q: 'A loader has pushed against a composite fuselage. Which parts usually break first?', a: ['The clips between skin and frames', 'The outer skin', 'The cabin windows', 'The paint'], c: 0, why: 'They are squeezed between the skin that moves in and the stiff frames.' } },
-  { t: 'Walking speed is enough', s: 'Speed and energy', labels: ['Broken clip', 'Broken frame', 'Belt loader'],
+  { t: 'Walking speed is enough', s: 'Speed and energy', labels: ['Broken clip', 'Broken frame'],
     set: { mode: 'fus', view: 'near', v: 2, t: 6 },
     b: `<p>Change the speed of the loader and watch which bars turn red.</p>
 <ul><li>At <b>1 km/h</b> the fuselage only springs.</li><li>At 2 km/h the first clips crack.</li><li>At 4 km/h clips, frames and stringers are broken. The skin still looks good.</li><li>Twice the speed means <b>four times</b> the energy.</li><li>Guides for mechanics treat a hit above about 3 km/h as serious.</li></ul>`,
