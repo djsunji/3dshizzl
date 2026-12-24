@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>Ferry Flights · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D lessons on ferry flights for ATPL 032 Performance and 070 Operational Procedures. Take off in a Boeing 747-8 with three engines, keep it straight as the lone outboard engine comes up, fly an Airbus A321neo home with the landing gear down, compare range, climb and terrain, and ask every State on the route for permission. With real cases, exam tips and quiz questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#dfe7f1;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0b1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe6ef}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.tag{transform:translate(-50%,calc(-100% - 6px))}
+.lbl.tag small,.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.note.up{transform:translate(-50%,calc(-100% - 10px))}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note,:root[data-theme=dark] #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small,:root[data-theme=dark] #labels .lbl.tag small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note,:root:not([data-theme=light]) #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small,:root:not([data-theme=light]) #labels .lbl.tag small{color:#a8b6ca}
+}
+/* Ansage oben links: was gerade passiert */
+#call{position:absolute;left:16px;top:14px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 300px);padding:8px 14px 9px 11px;border-radius:13px;background:rgba(6,10,17,.88);border-left:5px solid var(--c,#fff);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}
+#call small{flex:none;font:700 10px/1.2 var(--ar-font);letter-spacing:.07em;text-transform:uppercase;color:#b6c3d4}
+#call b{font:700 15px/1.2 var(--ar-font);color:var(--c)}
+#call.red{--c:#ff7a85}#call.amber{--c:#ffc233}#call.green{--c:#42e283}#call.blue{--c:#a9cbff}
+:root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
+/* Werte oben rechts: wahr und angezeigt */
+#hud{width:252px;padding:9px 11px 10px;pointer-events:auto}
+#hud .hh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#hud .hh b{font:700 12.5px/1.2 var(--ar-font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.25}
+#hud th{font:600 10.5px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:2px 0 3px 6px}
+#hud th:first-child{text-align:left;padding-left:0}
+#hud td{padding:3px 0 3px 6px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--ar-border);white-space:nowrap}
+#hud td:first-child{text-align:left;padding-left:0;color:var(--ar-muted)}
+#hud td.bad{color:var(--ar-bad);font-weight:700}
+#hud td.ok{font-weight:700}
+#hud canvas{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px}
+#hud canvas[hidden],#hud table[hidden],#hud.empty{display:none}
+#hud .cap{margin-top:5px;font-size:11px;line-height:1.35;color:var(--ar-muted)}
+#hud .cap:empty{display:none}
+#hint{max-width:calc(100% - 300px)}
+/* Zeit: abspielen, anhalten, springen */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover{background:var(--ar-accent-bg)}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tSl{width:clamp(80px,22cqw,240px);height:26px;margin:0;touch-action:pan-x}
+#tOut{flex:none;min-width:44px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(78% - 190px)}}
+@container stage (max-width:800px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@container stage (max-width:540px){#tSl{width:70px}}
+/* Handy: kurzer Titel, Fach klein, damit beides in die Kopfzeile passt */
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+/* Bausteine im Menü */
+.scr{display:block;width:100%;height:auto;margin:4px 0 0;border-radius:14px;touch-action:manipulation}
+.scr.sq{max-width:300px;margin-left:auto;margin-right:auto}
+.scr.chart{background:var(--ar-bg);border:1px solid var(--ar-border)}
+.scrcap{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+.pick button:disabled{opacity:.42;cursor:default}
+.pick .wide{grid-column:1/-1}
+.evs{display:grid;gap:6px;margin-top:8px}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:1px 10px;width:100%;padding:7px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);text-align:left;cursor:pointer}
+.ev:hover{border-color:var(--ar-primary)}
+.ev.now{border-color:var(--ar-primary);background:var(--ar-accent-bg)}
+.ev span{grid-row:span 2;font:700 12px/1 var(--ar-font);color:var(--ar-muted);font-variant-numeric:tabular-nums}
+.ev b{font:700 13px/1.3 var(--ar-font)}
+.ev small{font-size:11.5px;line-height:1.3;color:var(--ar-muted)}
+.legend{margin-top:8px}
+.legend i{height:4px}
+.legend i.th{height:2px;background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+.slrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;font-weight:600;font-size:14px}
+.slrow output{color:var(--ar-muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.box{margin-top:10px}
+.box[hidden]{display:none}
+.btn.wide{width:100%;margin-top:10px}
+@media (max-width:820px){
+  .lbl.st,.lbl.note,.lbl.tag{font-size:10px}.lbl.st small,.lbl.note small,.lbl.tag small{font-size:9.5px}
+  #hud{width:150px;padding:4px}
+  #hud .hh{display:none}
+  #hud table{font-size:10.5px}
+  #hud th{font-size:9.5px}
+  #hud td{padding:2px 0 2px 4px}
+  #hud canvas{margin-top:2px}
+  #hud .cap{display:none}
+  #hud table,#hud tr.mi{display:none}
+  #hud canvas{display:block;width:100%;height:auto;margin-top:0}
+  #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px 8px 3px 3px;border-radius:13px;gap:4px}
+  #timebar button{min-height:30px;min-width:30px}
+  #timebar .sec{display:none}
+  #tSl{width:clamp(70px,calc(100cqw - 290px),130px)}
+  #tOut{min-width:36px;font-size:11.5px}
+  #call{left:8px;top:50px;max-width:calc(100% - 190px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}
+  #call b{font-size:12px}
+  #call small{font-size:9px}
+  #hint{display:none}
+}
+/* Start- und Landestrecken: Tabellen, Bahn-Schema, Druck des Fahrtmessers */
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.tbl th{font:600 11px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:4px 0 4px 6px}
+.tbl th:first-child{text-align:left;padding-left:0}
+.tbl td{padding:5px 0 5px 6px;border-top:1px solid var(--ar-border);vertical-align:top;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl td:first-child{text-align:left;padding-left:0;white-space:normal}
+.tbl td small{display:block;color:var(--ar-muted);font-size:11px;font-weight:500;white-space:normal}
+.tbl td b{font-weight:700}
+.tbl td.ok{color:var(--ar-good);font-weight:700}
+.tbl td.bad{color:var(--ar-bad);font-weight:700}
+.tbl tr.now td{background:var(--ar-accent-bg)}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.45;border:1px solid var(--ar-border);background:var(--ar-bg)}
+.verdict b{display:block;font-size:14px}
+.verdict.ok{border-color:var(--ar-good);background:var(--ar-good-bg)}
+.verdict.ok b{color:var(--ar-good)}
+.verdict.bad{border-color:var(--ar-bad);background:var(--ar-bad-bg)}
+.verdict.bad b{color:var(--ar-bad)}
+.pick button.warn[aria-pressed=true]{border-color:var(--ar-bad);background:var(--ar-bad-bg);color:var(--ar-bad)}
+.pick button.warn small{color:var(--ar-bad)}
+#hud{width:214px}
+#hud canvas{border-radius:10px;background:#0b111c}
+.lbl.v{background:#0b2350;color:#fff;border:0;border-radius:6px;padding:3px 7px 4px;font:800 11.5px/1.1 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 6px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.v small{color:#d9e3f2;font:600 10px/1.2 var(--ar-font)}
+.lbl.v.red{background:#c42d3d}.lbl.v.amb{background:#b26b00}.lbl.v.grn{background:#11804a}
+.lbl.dim{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:800 11.5px/1.2 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18);transform:translate(-50%,-50%)}
+.lbl.dim small{color:#5a6b80;font:600 10.5px/1.2 var(--ar-font)}
+:root[data-theme=dark] #labels .lbl.dim{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.dim small{color:#a8b6ca}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #labels .lbl.dim{background:rgba(13,21,37,.94);color:#eaf1fb}:root:not([data-theme=light]) #labels .lbl.dim small{color:#a8b6ca}}
+@media (max-width:820px){.lbl.v{font-size:10px;padding:2px 5px 3px}.lbl.v small{font-size:9px}.lbl.dim{font-size:10px;padding:2px 6px 3px}.lbl.dim small{font-size:9px}#hud{width:150px}}
+/* Ferry Flights */
+@media (max-width:820px){.ar-stage #call{top:46px!important}}
+#timebar[hidden]{display:none}
+.verdict.warn{border-color:#c98a10;background:rgba(232,160,30,.12)}
+.verdict.warn b{color:var(--ar-text)}
+#call b{max-width:34ch}
+.ar-stage:not(.ar-has-time) #camSeg{max-width:calc(100% - 32px)!important;right:auto}
+#hud{width:234px}.ar-chip{flex:none}
+@media (min-width:821px){.ar-tabs{gap:17px!important}}
+@media (max-width:820px){#hud{width:158px}}
+#timebar #rateBtn{background:transparent;color:var(--ar-text);font:700 13px/1 var(--ar-font);min-width:38px;font-variant-numeric:tabular-nums}
+#timebar #rateBtn:hover{background:var(--ar-accent-bg)}
+.lg2{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--ar-muted)}
+.lg2 i{display:inline-block;width:16px;height:4px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:middle}
+#camSeg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+@media (min-width:821px){#camSeg{max-width:calc(100% - 420px)}}
+@container stage (max-width:900px){#tSl{width:clamp(54px,9cqw,130px)}}
+@container stage (min-width:541px) and (max-width:900px){#camSeg{max-width:calc(100% - 290px)}}
+.tbl.rules td{text-align:left;white-space:normal;font-size:13px;line-height:1.4}.tbl.rules td:first-child{color:var(--ar-text);font-weight:700;width:36%}
+@container stage (max-width:1120px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@media (max-width:820px){#timebar #rateBtn{min-width:28px;font-size:12px}.ar-has-time #tSl{width:58px!important}.ar-has-time .ar-views{max-width:calc(100% - 212px)!important}}
+.chart{display:block;width:100%;height:190px;margin-top:8px;border:1px solid var(--ar-border);border-radius:12px;background:var(--ar-surface)}
+.chart[hidden],.tbl[hidden],#hud.off,#drill[hidden],#holdBox[hidden],#drill button[hidden]{display:none!important}
+#call b span{display:block;margin-top:2px;font:500 12.5px/1.3 var(--ar-font);color:#dbe5f2}
+.ar-fk-on.ar-fk-nov .wheel #hud{display:block!important}
+/* Übung: Knopf unten, Regler links */
+#drill{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:5;display:flex;gap:10px;justify-content:center;width:max-content;max-width:calc(100% - 24px)}
+#drill button{min-height:52px;padding:0 22px;border:1px solid rgba(255,255,255,.28);border-radius:15px;background:#1d6fe0;color:#fff;font:700 15px/1.15 var(--ar-font);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 5px 18px rgba(0,0,0,.3)}
+#drill #offBtn{background:#b3202f}
+#drill button:disabled{opacity:.55;cursor:default;background:#3a4454}
+#holdBox{position:absolute;left:16px;top:50%;transform:translateY(-46%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px 8px;border-radius:15px;background:rgba(10,16,26,.8);color:#fff;border:1px solid rgba(255,255,255,.2);touch-action:none}
+#holdBox label{font:700 12.5px/1.15 var(--ar-font);text-align:center;max-width:52px}
+#holdBox small{font:600 11px/1 var(--ar-font);color:#b6c3d4}
+#holdSl{-webkit-appearance:slider-vertical;appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:44px;height:min(230px,38cqh,34vh);margin:0;touch-action:none;accent-color:#ffb52e}
+.rl-quiz #drill,.rl-quiz #holdBox,#holdBox[hidden]{display:none}
+.pick .tg[aria-pressed=true]::before{content:"✓ "}
+@media (max-width:820px){#call b span{font-size:10.5px}#drill{bottom:58px;gap:7px}#drill button{min-height:46px;padding:0 14px;font-size:13.5px}#holdBox{left:8px;top:54%;padding:7px 4px 6px}#holdSl{height:min(150px,20vh)}.live .ar-views{max-width:calc(100% - 20px)!important}}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Ferry Flights</h1><p>Three engines · gear down · permit to fly · fuel and range · terrain · permission of the States · real cases</p></div><span class="ar-chip" title="032 Performance · 070 Operational Procedures">032 · 070</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of ferry flights: take-off on three engines, flight with gear down, map of the route">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Loading the airport …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan. Use the time bar to go back and forth.</p>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="hud"><div class="hh"><b id="hudT">Boeing 747-8</b></div><canvas id="hudCv" width="380" height="332"></canvas></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><button type="button" id="rateBtn" title="Playback speed: ¼ to 4 times">×1</button><input type="range" id="tSl" min="0" max="100" step="0.1" value="0" aria-label="Time"><output id="tOut">0:00</output></div>
+  <div id="drill" hidden><button type="button" id="newBtn">New take-off</button></div>
+  <div id="holdBox" hidden><label for="holdSl" id="holdLbl">Engine 4</label><input type="range" id="holdSl" min="0" max="100" step="1" value="0" orient="vertical"><small id="holdOut">0 %</small></div>
+    <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="to" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4 14l8-5 8 5M9 20l3-2 3 2"/></svg>Take-off</button><button type="button" class="ar-tab" role="tab" data-tab="gd" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10M8 6l4 4M16 6l-4 4"/><circle cx="8" cy="17" r="3"/><circle cx="16" cy="17" r="3"/></svg>Gear</button><button type="button" class="ar-tab" role="tab" data-tab="map" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c6 0 2-9 8-9s2-5 6-5"/><circle cx="5" cy="19" r="1.500"/><circle cx="19" cy="5" r="1.500"/></svg>Route</button><button type="button" class="ar-tab" role="tab" data-tab="live" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v9M9 7l3-3 3 3"/><circle cx="12" cy="17" r="4"/></svg>Practice</button><button type="button" class="ar-tab" role="tab" data-tab="info" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/></svg>Info</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets up the aircraft and the view.</p>
+    <div class="les" id="lessons"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="to" hidden>
+    <p class="ar-intro">Boeing 747-8, one engine dead, dry runway, 2,800 m. Choose how the crew bring up the lone outboard engine.</p>
+    <div class="pick three"><button type="button" data-g="tech:book">By the book<small>With the speed</small></button><button type="button" data-g="tech:fast">Too early<small>Full thrust at 50 kt</small></button><button type="button" data-g="tech:slow">Too late<small>Rudder to spare</small></button></div>
+    <div class="verdict" id="toVerdict"></div>
+    <h3 class="ar-h3">Dead engine</h3>
+    <div class="pick"><button type="button" data-g="dead:1">Engine 1<small>Outboard, long arm</small></button><button type="button" data-g="dead:2">Engine 2<small>Inboard, short arm</small></button><button type="button" data-g="off:0">Windmilling<small>Fan turns in the wind</small></button><button type="button" data-g="off:1">Blades removed<small>Less drag</small></button></div>
+    <h3 class="ar-h3">Second failure after take-off</h3>
+    <div class="pick three"><button type="button" data-g="f2:0">None<small></small></button><button type="button" data-g="f2:2">Same side<small>Engines 1 and 2</small></button><button type="button" data-g="f2:4">Other side<small>Engines 1 and 4</small></button></div>
+    <div class="slrow"><label for="m7Sl">Take-off mass</label><output id="m7Out"></output></div>
+    <input type="range" id="m7Sl" min="230" max="430" step="10" value="260">
+    <div class="slrow"><label for="wSl">Crosswind</label><output id="wOut"></output></div>
+    <input type="range" id="wSl" min="-25" max="30" step="1" value="0">
+    <h3 class="ar-h3">Engines against rudder</h3>
+    <canvas class="chart" id="yawChart" aria-label="Diagram: yawing moment over speed, engines against rudder"></canvas>
+    <div class="lg2"><span><i style="--c:#ff9f1c"></i>This take-off, MNm</span><span><i style="--c:#e0364b"></i>Full thrust</span><span><i style="--c:#1d8cff"></i>Rudder alone</span></div>
+    <h3 class="ar-h3">Runway needed, with the factor 1.15</h3>
+    <canvas class="chart" id="massChart" aria-label="Diagram: runway needed over take-off mass"></canvas>
+    <div class="lg2"><span><i style="--c:#ff9f1c"></i>Three engines, m</span><span><i style="--c:#16a34a"></i>Four engines, m</span></div>
+    <table class="tbl" id="toTab"></table>
+    <h3 class="ar-h3">What happens</h3>
+    <div class="evs" id="toEv"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="gd" hidden>
+    <p class="ar-intro">Airbus A321neo. The green aircraft shows the same flight with the gear up.</p>
+    <div class="pick"><button type="button" data-g="down:1">Gear down<small>Cannot be retracted</small></button><button type="button" data-g="down:0">Gear up<small>For comparison</small></button><button type="button" data-g="fail:1">One engine fails<small>At V1</small></button><button type="button" data-g="fail:0">Both engines run<small>Normal</small></button></div>
+    <div class="verdict" id="gdVerdict"></div>
+    <div class="slrow"><label for="m3Sl">Take-off mass</label><output id="m3Out"></output></div>
+    <input type="range" id="m3Sl" min="55" max="95" step="1" value="72">
+    <h3 class="ar-h3">Height in ft over distance in m</h3>
+    <canvas class="chart" id="pathChart" aria-label="Diagram: height over distance with gear up and gear down"></canvas>
+    <div class="lg2"><span><i style="--c:#17b35a"></i>Gear up</span><span><i style="--c:#d6246e"></i>Gear down</span></div>
+    <table class="tbl" id="gdTab"></table>
+    <h3 class="ar-h3">What happens</h3>
+    <div class="evs" id="gdEv"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="map" hidden>
+    <p class="ar-intro">Bring the aircraft home to Zurich. Choose aircraft, start and route.</p>
+    <div class="pick three"><button type="button" data-g="ac:down">A321neo<br>gear down<small>FL250</small></button><button type="button" data-g="ac:up">A321neo<br>gear up<small>FL390</small></button><button type="button" data-g="ac:b3">747-8<br>3 engines<small>FL310</small></button></div>
+    <h3 class="ar-h3">From</h3>
+    <div class="pick three"><button type="button" data-g="from:CHQ">Chania<small>Greece</small></button><button type="button" data-g="from:IST">Istanbul<small>Türkiye</small></button><button type="button" data-g="from:FCO">Rome<small>Italy</small></button><button type="button" data-g="from:LIS">Lisbon<small>Portugal</small></button><button type="button" data-g="from:HEL">Helsinki<small>Finland</small></button></div>
+    <h3 class="ar-h3">Route</h3>
+    <div class="pick"><button type="button" data-g="way:d"><span data-n="d">Direct</span><small>Shortest way</small></button><button type="button" data-g="way:a"><span data-n="a">Around</span><small>Lower ground or land below</small></button></div>
+    <h3 class="ar-h3">What to look at</h3>
+    <div class="pick"><button type="button" data-g="out:0">Normal flight<small>All goes well</small></button><button type="button" data-g="out:1">Engine failure<small>In cruise</small></button><button type="button" data-g="perm:0">Permissions<small>Who must be asked</small></button><button type="button" data-g="perm:1">All agree<small>Answers are in</small></button><button type="button" data-g="perm:2">Serbia says no<small>An example</small></button><button type="button" data-g="show:range">Range<small>With 6 t of fuel</small></button><button type="button" data-g="show:story">Crete, 2000<small>The real case</small></button></div>
+    <div class="verdict" id="mapVerdict"></div>
+    <h3 class="ar-h3">Height profile</h3>
+    <canvas class="chart" id="profChart" aria-label="Diagram: mountains and flight level along the route"></canvas>
+    <div class="lg2"><span><i style="--c:#d6246e"></i>Flight</span><span><i style="--c:#ffb03f"></i>Highest safe level after a failure</span><span><i style="--c:#7d6a55"></i>Mountains</span></div>
+    <table class="tbl" id="mapTab"></table>
+  </div>
+
+  <div class="ar-panel" data-panel="live" hidden>
+    <p class="ar-intro">Take off on three engines. The lever on the left moves the lone outboard engine. Push it up as the rudder gains power.</p>
+    <div class="verdict" id="liveVerdict"></div>
+    <div class="pick"><button type="button" class="wide" data-g="new:1">New take-off<small>Dead engine, mass and wind change</small></button></div>
+    <table class="tbl" id="liveTab" hidden></table>
+    <p class="scrcap">Keep the upper bar on the display shorter than the blue one. Arrow keys up and down work as well.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="info" hidden>
+    <p class="ar-intro">The essentials on one page.</p>
+    <table class="tbl rules" id="specs"></table>
+    <label class="opt"><span><b>Labels in the picture</b><small>Names and numbers at the aircraft and on the map</small></span><input type="checkbox" id="lblBtn" checked></label>
+    <p class="scrcap">Teaching model. Masses, thrust, speeds, distances and fuel figures are invented teaching values. A real ferry flight follows the flight manual and the approved conditions. The permission of each State is only an example.</p>
+    <p class="scrcap">On the map mountains and flight levels are stretched about 8 times, by the same amount.</p>
+    <p class="scrcap">Sources: 14 CFR 91.611; EU Part 21, Subpart P; Chicago Convention, Article 40; NTSB report on the DC-8 at Kansas City, 1995; reports on Hapag-Lloyd flight 3378, 2000. Map: NASA Blue Marble, Natural Earth, Terrain Tiles. Aerial images © swisstopo.</p>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*FLUGZEUGE*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
