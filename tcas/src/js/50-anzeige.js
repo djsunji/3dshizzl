@@ -125,14 +125,6 @@ function updCall() {
   callEl.innerHTML = pre + '<b>' + e.txt + '</b>';
   callEl.className = 'on ' + e.c;
 }
-// gesprochene Ansagen (auf Wunsch), nur beim Abspielen
-function speakBetween(t0, t1) {
-  if (!S.speak || !window.speechSynthesis || t1 <= t0) return;
-  for (const q of RUN.ev) {
-    if (q.t <= t0 || q.t > t1 || q.who === 'i' || !['red', 'amber', 'green'].includes(q.c)) continue;
-    try { const u = new SpeechSynthesisUtterance(q.txt.toLowerCase()); u.rate = 1.05; u.lang = 'en-US'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* ohne Ton weiter */ }
-  }
-}
 
 /* ---------- TCAS im Variometer (TCAS/VSI) ---------- */
 const VS_PTS = [[0, 0], [500, 28], [1000, 52], [2000, 92], [4000, 140], [6000, 168]];

@@ -31,7 +31,7 @@ function quizOff() { if (!S.quiz && !QZ.saved) return; S.quiz = null; document.b
 const GM = { saved: null, lvl: 'easy', st: { n: 0, ok: 0, best: null } }; load('vdf-game', r => { if (r.n >= 0) GM.st = r; });
 const GDIST = 1.1, GMAX = 25 * 60;                           // geschafft: näher als 1.1 km; Treibstoff für 25 min
 function gameStart(o) {
-  quizOff(); hush(); if (!GM.saved) GM.saved = save(); const R = (o && o.rnd) || Math.random, hb = o && o.hb !== undefined ? o.hb : 20 + Math.floor(R() * 90), hn = 7 + R() * 5, hd = 10 * Math.floor(R() * 36), wk = GM.lvl === 'easy' ? 5 + Math.round(R() * 5) : 20 + Math.round(R() * 15), wd = w360(hb + VAR + (R() < 0.5 ? 1 : -1) * (60 + R() * 60));
+  quizOff(); if (!GM.saved) GM.saved = save(); const R = (o && o.rnd) || Math.random, hb = o && o.hb !== undefined ? o.hb : 20 + Math.floor(R() * 90), hn = 7 + R() * 5, hd = 10 * Math.floor(R() * 36), wk = GM.lvl === 'easy' ? 5 + Math.round(R() * 5) : 20 + Math.round(R() * 15), wd = w360(hb + VAR + (R() < 0.5 ? 1 : -1) * (60 + R() * 60));
   Object.assign(S, DEF, { scn: 'game', wd, wk, low: true, ceil: 1800, aux: 'hist', rate: 12, hold: false }); const a = new Craft({ ...onRadial(hb, hn, 6000), h: w360(hd + VAR), wd, wk });
   S.gm = { a, P: [], R: [], EV: [], tx: 0, hc: hd, hb, hn, wd, wk, want: null, past: null, end: 480, len: 0, min: 1e9 }; S.game = { done: false }; $('#gmRes').hidden = true; document.body.classList.add('quiz-on'); restart(); go('top'); syncUi(); gameShow();
 }

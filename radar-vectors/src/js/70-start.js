@@ -4,11 +4,8 @@
 /* ---------- Ablauf ---------- */
 let callMsg = null, callT = 0;
 function say(k, s, b, ms) { callMsg = { k, s, b }; callT = performance.now() + (ms || 5000); }
-const syn = window.speechSynthesis; function hush() { try { syn && syn.cancel(); } catch (e) {} }
-// Zahlen so, wie der Lotse sie spricht: Kurs Ziffer für Ziffer
-function speak(b) { if (!S.voice || !syn) return; try { syn.cancel(); const u = new SpeechSynthesisUtterance(b.replace(/(heading|runway) (\d+)/gi, (m, w, d) => w + ' ' + d.split('').join(' ')).replace(/ILS/g, 'I L S').replace(/½/g, ' and a half')); u.lang = 'en-GB'; u.rate = 1.1; syn.speak(u); } catch (e) {} }
 function acUpdate() { flight(); if (FL.live) growLive(); S.t = clamp(S.t, 0, flEnd()); S.ac = at(FL, S.t); }
-function events() { for (const e of FL.EV) if (e.t > S.evT && e.t <= S.t) { say(e.c, e.s, e.b, 6500); if (e.s === 'Controller') speak(e.v); } S.evT = S.t; }
+function events() { for (const e of FL.EV) if (e.t > S.evT && e.t <= S.t) say(e.c, e.s, e.b, 6500); S.evT = S.t; }
 function advance(dt) {
   S.clk += dt; if (S.t >= flEnd() - 0.01) { if (FL.live) return; S.hold = (S.hold || 0) + dt; if (S.hold > 3) { startAt(...S.from); go(S.view); } return; }
   S.hold = 0; S.t += dt * S.rate; acUpdate(); events();
@@ -120,11 +117,11 @@ function togglePlay() { S.play = !S.play; syncUi(); }
 $('#playBtn').addEventListener('click', togglePlay);
 $('#rateBtn').addEventListener('click', () => { S.rate = RATES[(RATES.indexOf(S.rate) + 1) % RATES.length]; syncUi(); });
 document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') return; if (e.key === ' ' && e.target.tagName !== 'BUTTON') { togglePlay(); e.preventDefault(); } });
-const openTool = (o, v) => { const vo = S.voice; Object.assign(S, DEF, o); S.voice = vo; };
+const openTool = (o, v) => { Object.assign(S, DEF, o); };
 const TOOL = { vector: () => { openTool({ beam: 'asr', scope: 'ppi' }); newVecGame(true); go(phone() ? 'scr' : 'over'); syncUi(); }, talkdown: () => { openTool({ beam: 'both', scope: 'par' }); newTalkGame(); go(phone() ? 'scr' : 'over'); syncUi(); } };
 const tr = (a, b, c) => `<tr><td>${a}</td><td${c ? ` class="${c}"` : ''}>${b}</td></tr>`;
 function syncUi() {
-  acUpdate(); $$('#camSeg [data-v]').forEach(b => { b.hidden = !viewOk(b.dataset.v); b.setAttribute('aria-pressed', b.dataset.v === S.view); }); $$('[data-voice]').forEach(e => { e.checked = S.voice; });
+  acUpdate(); $$('#camSeg [data-v]').forEach(b => { b.hidden = !viewOk(b.dataset.v); b.setAttribute('aria-pressed', b.dataset.v === S.view); });
   const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play'); setOut('#rateBtn', '×' + S.rate); setOut('#hudT', TITLE()); gameUi(); if (LES) { LES.refresh(); if (LES.current >= 0) lesAfter(); } visibility(); changed();
 }
 function visibility() {
@@ -174,7 +171,7 @@ controls.maxDistance = 150; controls.minDistance = 0.008; camera.far = 500; came
 let tab0 = 'lessons';
 acUpdate(); buildLessons(); buildInfo(); applyTheme();
 Rahmen.init({ onTab: n => {
-  if (n !== 'practice') quizOff(); if (n === tab0) return; tab0 = n; hush();
+  if (n !== 'practice') quizOff(); if (n === tab0) return; tab0 = n;
   if (n === 'practice') { if (!S.quiz) newQuestion(); } else if (TOOL[n]) TOOL[n](); else if (LES && LES.current >= 0) setupLesson(LES.current); else { openTool({ beam: 'asr' }); startAt('base', -20); go('over'); syncUi(); }
   changed();
 }, onLayout: resize });

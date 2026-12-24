@@ -67,7 +67,3 @@ function drawInst() {
   const f1 = $('#inst'), aux = $('#auxF'), a = auxOn(), show = S.inst && !S.quiz, k = show + '|' + a; if (k !== instK) { instK = k; f1.hidden = !show; aux.hidden = !a; }
   if (!show) return; drawIns(); if (a) AUX[S.aux]();
 }
-// Funkspruch anhören: Pilot und Lotse mit zwei Stimmlagen
-const syn = window.speechSynthesis; function hush() { try { syn && syn.cancel(); } catch (e) {} }
-const spell = s => s.replace(/Q([A-Z])([A-Z])/g, 'Q $1 $2').replace(/G-ABCD/g, 'Golf Alpha Bravo Charlie Delta').replace(/\d+/g, d => d.split('').join(' '));
-function hear() { if (!syn) return; hush(); const q = shown(), n = q.v === undefined ? 'no bearing' : UP[S.q] + ' ' + r3(q.v) + ', class ' + ({ A: 'Alpha', B: 'Bravo', C: 'Charlie', D: 'Delta' }[S.cls || RX.cls]); [['Waldau Tower, G-ABCD, request ' + UP[S.q], 1.25], ['G-ABCD, ' + n, 0.8], [n + ', G-ABCD', 1.25]].forEach(([t, p]) => { const u = new SpeechSynthesisUtterance(spell(t)); u.lang = 'en-GB'; u.pitch = p; u.rate = 1.05; syn.speak(u); }); }

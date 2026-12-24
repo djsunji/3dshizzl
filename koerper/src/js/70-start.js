@@ -1,4 +1,4 @@
-// Start: Teil wählen, Zeit, Kameras, Beschriftungen, Anzeigen (oben rechts und im Menü), Bedienung, Ton, Bildschleife.
+// Start: Teil wählen, Zeit, Kameras, Beschriftungen, Anzeigen (oben rechts und im Menü), Bedienung, Bildschleife.
 scene.add(HEART); HEART.rotation.y = Math.PI / 2; HEART.scale.setScalar(0.62);
 const LEADH = (function () { const l = new T.Line(new T.BufferGeometry().setFromPoints([V(), V()]), new T.LineDashedMaterial({ color: lin('#7f8ea3'), dashSize: 0.03, gapSize: 0.02, transparent: true, opacity: 0.8 })); scene.add(l); return l; })();
 const HPOS = V(0.18, 0.62, -0.98);
@@ -26,7 +26,7 @@ function setMode(m, t, view) {
   BLOOD.visible = m === 'blood'; EARG.visible = m === 'ear'; GG.visible = m === 'g';
   if (m === 'ear') buildEar();
   keyL.position.set(m === 'ear' ? -3 : 6, m === 'ear' ? 7 : 12, 8);
-  buildViews(); setTime(t || 0); place(0); go(view || defView()); tone(); changed();
+  buildViews(); setTime(t || 0); place(0); go(view || defView()); changed();
 }
 const defView = () => ({ body: 'all', heart: 'heart', coro: 'coro', blood: 'all', ear: S.ear === 'baro' ? 'tube' : S.ear === 'noise' ? 'coch' : 'all', g: S.g === 'turn' ? 'all' : 'pilot' })[S.mode];
 
@@ -119,14 +119,6 @@ const GL = label('Load', '', '#e8590c', () => GARR.getWorldPosition(V()).add(V(0
 label('Load factor', 'lift = 2 × weight at 60°', '#1d6fe0', () => LIFTA.position.clone().add(V(0, 1.7 * (cur && cur.G || 1), 0).applyEuler(ATT.rotation)), () => S.mode === 'g' && S.g === 'turn' && S.view === 'all', 1); label('Weight', '', '#334155', () => V(0, -2.1, 0), () => S.mode === 'g' && S.g === 'turn' && S.view === 'all', 1);
 label('Centrifuge arm', '8 m', '#2f6fc4', () => ARM.localToWorld(V(0, 0.5, 4)), () => S.mode === 'g' && S.g !== 'turn' && S.view === 'all', 2);
 
-/* ---------- Ton (nur auf Wunsch, leise, unabhängig vom Regler für die Lautstärke) ---------- */
-let AC = null, osc = null, gn = null;
-function tone() {
-  const on = S.snd && S.mode === 'ear' && S.ear === 'hear' && !document.hidden;
-  if (!on) { if (gn) gn.gain.setTargetAtTime(0, AC.currentTime, 0.03); return; }
-  try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); osc = AC.createOscillator(); gn = AC.createGain(); gn.gain.value = 0; osc.connect(gn).connect(AC.destination); osc.start(); } AC.resume(); osc.frequency.setTargetAtTime(S.f, AC.currentTime, 0.02); gn.gain.setTargetAtTime(0.035, AC.currentTime, 0.05); } catch (e) { S.snd = false; }
-}
-document.addEventListener('visibilitychange', tone);
 
 /* ---------- Anzeigen ---------- */
 const hudTab = $('#hudTab'), hudCv = $('#hudCv');
@@ -244,7 +236,7 @@ function act(c) {
   else if (k === 'blood') { const b = { alt18: ['alt', 18000, 0], give8: ['give', 0, 8] }[v]; setBlood(b ? b[0] : v); if (b && b[1]) S.ft = b[1]; if (b && b[2]) S.hb = b[2]; S.t = 0; to('blood', 0); S.play = true; }
   else if (k === 'ft') { S.ft = +v; to('blood', 0); } else if (k === 'smo') { setBlood('smoke'); S.ft = +v; to('blood', 0); } else if (k === 'hb') { setBlood('give'); S.hb = +v; to('blood', 0); }
   else if (k === 'ox') { S.o2 = v === '1'; setTime(R.CO_OFF); S.play = true; }
-  else if (k === 'ear') { S.ear = v; S.play = true; setMode('ear', 0); } else if (k === 'tone') { S.ear = 'hear'; S.f = +v; to('ear', 0); tone(); } else if (k === 'snd') { S.snd = v === '1'; tone(); }
+  else if (k === 'ear') { S.ear = v; S.play = true; setMode('ear', 0); } else if (k === 'tone') { S.ear = 'hear'; S.f = +v; to('ear', 0); }
   else if (k === 'noi') { const [a, b] = v.split(':'); S.ear = 'noise'; S.L = +a; S.hours = +b; to('ear', 0); } else if (k === 'hl') { S.hl = v; go(v === 'cond' ? 'middle' : 'coch'); } else if (k === 'prot') S.prot = v === '1';
   else if (k === 'bar') { S.baro = v; vclear(); S.ear = 'baro'; to('ear', 0); setTime(R.BT.cr); S.play = true; } else if (k === 'val') { S.baro = 'none'; S.vals = [+v]; setTime(+v - 90); S.play = true; }
   else if (k === 'g') { S.g = v; S.strain = S.suit = S.rec = S.weak = false; S.play = true; setMode('g', 0); }
@@ -257,7 +249,7 @@ function isActive(c) {
     case 'view': return S.view === v; case 'slow': return S.play && S.slow === +v; case 'beat': return !S.play && Math.abs(((S.tb % 1) + 1) % 1 - +v) < 0.01; case 'body': return S.body === v;
     case 'cor': { const [n, e] = v.split(':'); return Math.abs(S.nar - +n) < 0.005 && S.effort === (e === '1'); }
     case 'blood': return v === 'alt18' ? S.blood === 'alt' && S.ft === 18000 : v === 'give8' ? S.blood === 'give' && S.hb === 8 : v === 'give' ? S.blood === 'give' && S.hb > 13 : S.blood === v; case 'ft': return S.ft === +v; case 'smo': return S.blood === 'smoke' && S.ft === +v; case 'hb': return S.hb === +v; case 'ox': return S.t >= R.CO_OFF && S.o2 === (v === '1');
-    case 'tone': return S.f === +v; case 'snd': return S.snd === (v === '1'); case 'noi': return S.L + ':' + S.hours === v; case 'hl': return S.hl === v; case 'prot': return S.prot === (v === '1'); case 'bar': return S.baro === v && !S.vals.length; case 'val': return S.vals[0] === +v;
+    case 'tone': return S.f === +v; case 'noi': return S.L + ':' + S.hours === v; case 'hl': return S.hl === v; case 'prot': return S.prot === (v === '1'); case 'bar': return S.baro === v && !S.vals.length; case 'val': return S.vals[0] === +v;
     case 'cm': { const m = CM[v]; return S.strain === !!m[0] && S.suit === !!m[1] && S.rec === !!m[2]; } case 'wk': return S.weak === (v === '1');
   }
   return false;
@@ -271,9 +263,9 @@ slide('#hr', v => { S.hr = v; own(); }); slide('#sv', v => { S.sv = v; own(); })
 const bl = fn => v => { if (S.blood === 'co') { S.co = R.coRun(S.t, S.o2); S.blood = 'own'; } else if (S.blood !== 'stag' && S.blood !== 'hist') S.blood = 'own'; fn(v); };
 slide('#ft', bl(v => { S.ft = v; })); slide('#co', bl(v => { S.co = v / 100; })); slide('#hb', bl(v => { S.hb = v; }));
 const fOf = u => 20 * Math.pow(1000, u / 100), uOf = f => 100 * Math.log(f / 20) / Math.log(1000);
-slide('#fq', v => { S.f = fOf(v); tone(); }); slide('#lv', v => { S.L = v; }); slide('#nl', v => { S.L = v; }); slide('#nh', v => { S.hours = v; }); slide('#gg', v => { S.G = v; setTime(0); S.play = true; }); slide('#gr', v => { S.rate = v; setTime(0); S.play = true; });
+slide('#fq', v => { S.f = fOf(v); }); slide('#lv', v => { S.L = v; }); slide('#nl', v => { S.L = v; }); slide('#nh', v => { S.hours = v; }); slide('#gg', v => { S.G = v; setTime(0); S.play = true; }); slide('#gr', v => { S.rate = v; setTime(0); S.play = true; });
 const swi = (id, k, fn) => $(id).addEventListener('change', e => { S[k] = e.target.checked; if (fn) fn(); changed(); syncUi(); });
-swi('#lblBtn', 'labels'); swi('#effBtn', 'effort'); swi('#oxBtn', 'o2', () => { if (S.t < R.CO_OFF) setTime(R.CO_OFF); S.play = true; }); swi('#sndBtn', 'snd', tone); swi('#protBtn', 'prot');
+swi('#lblBtn', 'labels'); swi('#effBtn', 'effort'); swi('#oxBtn', 'o2', () => { if (S.t < R.CO_OFF) setTime(R.CO_OFF); S.play = true; }); swi('#protBtn', 'prot');
 const again = () => { setTime(0); S.play = true; }; swi('#strBtn', 'strain', again); swi('#suitBtn', 'suit', again); swi('#recBtn', 'rec', () => { again(); go(S.view); }); swi('#weakBtn', 'weak', again);
 $('#valBtn').addEventListener('click', () => { S.vals.push(S.t + 2); S.play = true; changed(); syncUi(); });
 const PLAY_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
@@ -293,7 +285,7 @@ function syncUi() {
   sl('#hr', S.hr, Math.round(S.hr) + ' per minute'); sl('#sv', S.sv, Math.round(S.sv) + ' ml'); sl('#rs', S.res, S.res < 12 ? 'wide open' : S.res < 17 ? 'low' : S.res < 21 ? 'normal' : 'high'); sl('#nr', Math.round(S.nar * 100), S.nar >= 0.995 ? 'blocked' : pc(S.nar));
   sl('#ft', S.ft, ft(S.ft)); if (S.blood !== 'co') sl('#co', Math.round(S.co * 100), pc(S.co)); sl('#hb', S.hb, f1(S.hb) + ' g/dl');
   sl('#fq', uOf(S.f), Hz(S.f)); sl('#lv', S.L, Math.round(S.L) + ' dB'); sl('#nl', S.L, Math.round(S.L) + ' dB(A)'); sl('#nh', S.hours, dur(S.hours)); sl('#gg', S.G, f1(S.G) + ' G'); sl('#gr', S.rate, f1(S.rate) + ' G per second');
-  for (const [id, k] of [['lbl', 'labels'], ['eff', 'effort'], ['ox', 'o2'], ['snd', 'snd'], ['prot', 'prot'], ['str', 'strain'], ['suit', 'suit'], ['rec', 'rec'], ['weak', 'weak']]) $('#' + id + 'Btn').checked = S[k];
+  for (const [id, k] of [['lbl', 'labels'], ['eff', 'effort'], ['ox', 'o2'], ['prot', 'prot'], ['str', 'strain'], ['suit', 'suit'], ['rec', 'rec'], ['weak', 'weak']]) $('#' + id + 'Btn').checked = S[k];
   const T0 = runT(); $('#timebar').hidden = !T0; stage.classList.toggle('ar-has-time', !!T0); tSl.max = T0 || 1; tSl.value = S.t; setOut('#tOut', fmtT(S.t));
   const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play');
   setOut('#hudT', { body: 'Circulation', heart: 'Heart', coro: 'Coronary artery', blood: 'Oxygen in the blood', ear: { hear: 'Hearing', noise: 'Noise', baro: 'Ear pressure' }[S.ear], g: S.g === 'turn' ? 'Turn in the Cessna 172' : 'Centrifuge' }[S.mode]);

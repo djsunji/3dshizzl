@@ -8,7 +8,7 @@
 - Reiter Arrival: Anflug aus 26 NM, kontinuierlicher Sinkflug gegen Stufenanflug mit Horizontalflug auf 4000 ft; Fahrwerk und Landeklappen spät oder früh
 - Lärmteppich auf dem Boden: Spitzenpegel in Stufen von 5 dB(A) ab 50, er entsteht mit dem Flug. Mit zwei Flugzeugen zeigt die Karte, welches Verfahren wo leiser ist
 - Landschaft mit Fluss, Seen, Strassen, Wäldern und Feldern in tiefer Nachmittagssonne; Dörfer mit Gassen, Gärten und Kirche, in der dunklen Ansicht mit Lichtern. Ringe am Boden zeigen den Schall, der vom Flugzeug wegläuft
-- Sechs Dörfer als Messstellen (Birchwil, Hofmatt, Moosegg; Hochfeld, Rietdorf, Erlenau) mit Säule, laufendem Pegel und Spitzenpegel, auf Wunsch mit Ton. Fünf Ansichten, darunter «From the village» mit wahren Höhen
+- Sechs Dörfer als Messstellen (Birchwil, Hofmatt, Moosegg; Hochfeld, Rietdorf, Erlenau) mit Säule, laufendem Pegel und Spitzenpegel. Fünf Ansichten, darunter «From the village» mit wahren Höhen
 - 15 Lektionen in drei Gruppen, je mit Erklärung, «Try it», «Exam tip» und Frage
 
 ## Bauen

@@ -242,6 +242,20 @@ html,body{overscroll-behavior:none}
 .ar-fk-on #hint{max-width:calc(100% - 250px)!important}
 .ar-fk-few.rl-open #hint,.ar-fk-off.rl-open #hint{display:none!important}
 @media (max-width:820px){.ar-fk-on #hint{max-width:calc(100% - 215px)!important}.ar-fk{right:8px;top:8px}.ar-fk button{min-height:30px;padding:0 10px;font-size:12px}.ar-fk-on .ar-stage>#hud{margin-top:34px}}
+/* Vorlesen (Dejan, 24.12.2026): «Read aloud» in jedem Lektionsschritt; der gelesene Absatz ist hinterlegt */
+.ar-lies{display:flex;align-items:center;gap:6px;flex:none}
+.ar-lies.frei{margin:8px 0 10px}
+.rl-top .ar-lies{margin-left:auto}
+.rl-top>span{white-space:nowrap}
+.ar-lies button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 12px 0 9px;border-radius:17px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-primary);font:600 13px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+.ar-lies button:hover{border-color:var(--ar-primary)}
+.ar-lies button[hidden]{display:none}
+.ar-lies .ar-lies-t{padding:0 9px;color:var(--ar-text);font-variant-numeric:tabular-nums}
+.ar-lies .ar-lies-b[aria-pressed=true]{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+.rl-top .ar-lies span{font:inherit;color:inherit}
+.ar-lies svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ar-liest{background:var(--ar-accent-bg)!important;box-shadow:0 0 0 5px var(--ar-accent-bg);border-radius:4px}
+@media (max-width:420px){.rl-top{gap:8px}.ar-lies{gap:4px}.ar-lies button{padding:0 10px 0 8px}}
 *{box-sizing:border-box}
 button,input{font:inherit;color:inherit}
 h1,h2,h3,h4,p,ul,dl,dd{margin:0}
@@ -460,7 +474,6 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   #hint{display:none}
 }
 /* Blade Slap & Rotor Noise */
-#tonBtn[aria-pressed=true]{color:var(--ar-primary)!important}
 #timebar #rateBtn{min-width:40px;padding:0 8px;font:700 12.5px/1 var(--ar-font);background:transparent;color:var(--ar-text)}
 #timebar #rateBtn:hover{background:var(--ar-accent-bg)}
 .quiz-on #hud,.quiz-on #legend{display:none!important}
@@ -552,7 +565,7 @@ body.ar-body.ar-body.ar-body #legend.karte:not([hidden]){display:grid!important}
   <div id="call" role="status" aria-live="polite"></div>
   <div id="hud"><div class="hh"><b id="hudT">R44</b></div><div id="hudB"></div></div>
   <div id="legend" hidden></div>
-  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><input type="range" id="tSl" min="0" max="360" step="1" value="0" aria-label="Position of the blade"><button type="button" class="sec" id="tonBtn" aria-pressed="false" aria-label="Sound on" title="Sound"></button><button type="button" class="sec" id="rateBtn" title="Slow motion">1:40</button></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><input type="range" id="tSl" min="0" max="360" step="1" value="0" aria-label="Position of the blade"><button type="button" class="sec" id="rateBtn" title="Slow motion">1:40</button></div>
   <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
 </main>
 <aside class="ar-side" aria-label="Menu">
@@ -779,6 +792,7 @@ window.Rahmen = (function () {
     var host = typeof o.el === 'string' ? document.querySelector(o.el) : o.el;
     var panel = host.closest('.ar-panel');
     host.classList.add('rl-host');
+    if (window.ArLesen) window.ArLesen.beobachte(host);
     var items = [], groups = [], g = null;
     o.items.forEach(function (l) {
       if (l.g) { g = { g: l.g, ks: [] }; groups.push(g); return; }
@@ -973,6 +987,152 @@ window.Rahmen = (function () {
     return { open: go, list: list, refresh: syncActs, get current() { return cur; } };
   }
   return { init: init, show: show, setMenu: setMenu, setFull: setFull, lessons: lessons, fitFoot: fitFoot };
+})();
+
+// ==== Vorlesen (Dejan, 24.12.2026: «die Funktion zum Vorlesen» in allen Apps, ohne Ton) ====
+// Läuft auf jeder Seite von selbst. Die Wetter-Apps haben kein Rahmen-Objekt und setzen nur diesen Teil ein (gemeinsam/wetter/build.js schneidet ab der Zeile «==== Vorlesen»).
+// Knopf «Read aloud» in jedem Lektionsschritt und bei den Erklärungen der Flugzeugseiten, mit der Stimme des Geräts (speechSynthesis). Einmal an, liest es nach «Next» gleich weiter, bis man «Stop» drückt.
+//   ArLesen.beobachte(el) gibt einem Behälter den Knopf, ArLesen.sprich(text) macht aus Einheiten und Abkürzungen gesprochene Wörter.
+window.ArLesen = (function () {
+  var de = function () { return /^de/.test(document.documentElement.lang); };
+  function lies(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function merke(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  var syn = window.speechSynthesis, kann = !!(syn && window.SpeechSynthesisUtterance), TEMPO = [1, 1.2, 1.4, 0.8], tempo = TEMPO.indexOf(+lies('ar-read-rate')) >= 0 ? +lies('ar-read-rate') : 1, orte = [], satz = null, liest = null;
+  function spricht() { return !!(liest && !liest.fertig); }
+  var ZAHL = { ft: ['foot', 'feet'], kt: ['knot', 'knots'], KT: ['knot', 'knots'], kts: ['knot', 'knots'], NM: ['nautical mile', 'nautical miles'], km: ['kilometre', 'kilometres'], m: ['metre', 'metres'], cm: ['centimetre', 'centimetres'], mm: ['millimetre', 'millimetres'], kg: ['kilogram', 'kilograms'], t: ['tonne', 'tonnes'], lb: ['pound', 'pounds'], hPa: ['hectopascal', 'hectopascals'], min: ['minute', 'minutes'], h: ['hour', 'hours'], s: ['second', 'seconds'], psi: ['P S I', 'P S I'], bar: ['bar', 'bar'], kN: ['kilonewton', 'kilonewtons'], kW: ['kilowatt', 'kilowatts'], MW: ['megawatt', 'megawatts'], kVA: ['K V A', 'K V A'], V: ['volt', 'volts'], Hz: ['hertz', 'hertz'], kHz: ['kilohertz', 'kilohertz'], MHz: ['megahertz', 'megahertz'], GHz: ['gigahertz', 'gigahertz'], dB: ['decibel', 'decibels'], ms: ['millisecond', 'milliseconds'], 'µs': ['microsecond', 'microseconds'], 'µm': ['micrometre', 'micrometres'], Wh: ['watt-hour', 'watt-hours'], kWh: ['kilowatt-hour', 'kilowatt-hours'], mAh: ['milliampere-hour', 'milliampere-hours'], Ah: ['ampere-hour', 'ampere-hours'], rpm: ['R P M', 'R P M'], mSv: ['millisievert', 'millisieverts'], 'µSv': ['microsievert', 'microsieverts'], Nm: ['newton metre', 'newton metres'], l: ['litre', 'litres'], L: ['litre', 'litres'] };
+  var EINHEIT = Object.keys(ZAHL).sort(function (a, b) { return b.length - a.length; }).join('|');
+  var BUCHST = ' TAS CAS IAS EAS ILS IRS IRU INS APU MEL EDTO AOC AOA EPR EGT ITT IMC VMC UTC OFP IFR VFR ADF NDB VOR DME RMI HSI CDI RA TA DA DH MDA MDH SID ATS AIS AIP ATIS AFM POH CP PNR ETP ISO MTOM CG AC DC RVR LVP GPU PIO IDG CSD FMA FMS AIC ASI VSI OAT TAT SAT OEI AEO ';
+  function sprich(t) {
+    t = String(t).replace(/[\u00a0\u2009\u202f]/g, ' ').replace(/[‐‑]/g, '-').replace(/\s+/g, ' ').trim();
+    t = t.replace(/(\d)[ ’'](?=\d{3}(?!\d))/g, '$1').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/₀/g, '0').replace(/₁/g, '1').replace(/₂/g, '2').replace(/₃/g, '3');
+    t = t.replace(/(\d) ?([⁻]?)([⁴⁵⁶⁷⁸⁹])/g, function (_, z, m, h) { return z + ' to the power of ' + (m ? 'minus ' : '') + '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(h); }).replace(/⅓/g, 'a third').replace(/⅔/g, 'two thirds').replace(/η/g, ' eta ');
+    t = t.replace(/\bFL ?(\d{2,3})\b/g, function (_, d) { return 'flight level ' + d.split('').join(' '); });
+    t = t.replace(/\b(runway|rwy) (\d\d?)([LRC]?)\b/gi, function (_, r, d, s) { return 'runway ' + d.split('').join(' ') + ({ L: ' left', R: ' right', C: ' centre' }[s] || ''); }).replace(/\b(\d{3})\.(\d{1,3}) ?MHz/g, '$1 decimal $2 megahertz');
+    t = t.replace(/ft\/min\b|\bfpm\b/g, 'feet per minute').replace(/\bft\/s\b/g, 'feet per second').replace(/\bm\/s²/g, 'metres per second squared').replace(/\bm\/s\b/g, 'metres per second').replace(/\bkm\/h\b/g, 'kilometres per hour').replace(/\bkm\/s\b/g, 'kilometres per second').replace(/€\/t\b/g, 'euros per tonne').replace(/kg\/m³/g, 'kilograms per cubic metre').replace(/kg\/m²/g, 'kilograms per square metre').replace(/\bg\/kg\b/g, 'grams per kilogram').replace(/\b(kg|t|l|lb)\/h\b/g, function (_, u) { return ZAHL[u][1] + ' per hour'; }).replace(/°\/s\b/g, ' degrees per second').replace(/°C\/(\d)/g, ' degrees Celsius per $1').replace(/\/min\b/g, ' per minute').replace(/\bm²/g, 'square metres').replace(/\bm³/g, 'cubic metres');
+    t = t.replace(new RegExp('(\\d|½|¼|¾)( ?)(' + EINHEIT + ')(?![A-Za-z0-9µ²³])', 'g'), function (alles, z, l, u, pos, ganz) { if (!l && /^(m|t|s|h|l|L|V)$/.test(u) && /[A-Za-z-]\d*$/.test(ganz.slice(Math.max(0, pos - 6), pos + 1).replace(/\d+$/, ''))) return alles; return z + ' ' + ZAHL[u][/(^|[^\d.,])$/.test(ganz.slice(Math.max(0, pos - 1), pos)) && z === '1' ? 0 : 1]; });
+    t = t.replace(/ ?°C\b/g, ' degrees Celsius').replace(/ ?°F\b/g, ' degrees Fahrenheit').replace(/(\d) ?°([NSEW])\b/g, function (_, z, r) { return z + ' degrees ' + { N: 'north', S: 'south', E: 'east', W: 'west' }[r]; }).replace(/ ?°/g, ' degrees').replace(/(^|[^\d])1 degrees/g, '$11 degree');
+    t = t.replace(/(^|[\s(=≈<>≤≥×])[−–-] ?(?=\d)/g, '$1minus ').replace(/(\d)\s?[–−]\s?(?=\d)/g, '$1 to ').replace(/(\S) − (?=\S)/g, '$1 minus ').replace(/−/g, ' minus ').replace(/±/g, ' plus or minus ').replace(/(^|[\s(])\+ ?(?=\d)/g, '$1plus ').replace(/ \+ /g, ' plus ');
+    t = t.replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/≈|~(?=\d)/g, ' about ').replace(/√/g, ' the square root of ').replace(/²/g, ' squared').replace(/³/g, ' cubed').replace(/(\d)½/g, '$1 and a half').replace(/½/g, 'half').replace(/¼/g, 'a quarter').replace(/¾/g, 'three quarters').replace(/‰/g, ' per mille').replace(/≥/g, ' at least ').replace(/≤/g, ' at most ').replace(/=/g, ' equals ').replace(/ > /g, ' is more than ').replace(/ < /g, ' is less than ').replace(/(^|\s)[<](?=\s?\d)/g, '$1less than ').replace(/(^|\s)[>](?=\s?\d)/g, '$1more than ').replace(/∝/g, ' is proportional to ').replace(/€ ?(\d+)/g, '$1 euros').replace(/ ?&/g, ' and');
+    t = t.replace(/α/g, ' alpha ').replace(/β/g, ' beta ').replace(/γ/g, ' gamma ').replace(/[Δ∆]/g, ' delta ').replace(/θ/g, ' theta ').replace(/λ/g, ' lambda ').replace(/[μµ]/g, ' micro ').replace(/π/g, ' pi ').replace(/ρ/g, ' rho ').replace(/σ/g, ' sigma ').replace(/φ/g, ' phi ').replace(/ω/g, ' omega ').replace(/Ω/g, ' ohms').replace(/ø/g, ' diameter ').replace(/[Γ]/g, ' gamma ').replace(/Λ/g, ' lambda ');
+    t = t.replace(/\bCAT ?(III|II|I)\b/g, function (_, r) { return 'cat ' + { I: 'one', II: 'two', III: 'three' }[r]; }).replace(/\bV(REF|APP)\b/g, function (_, r) { return 'V ' + r.toLowerCase(); }).replace(/\bV([A-Z]{1,4})(\d?)\b/g, function (a, b, d) { return /^(OR|HF|FR|MC|SI|NAV|TOL|OLMET|ASI)$/.test(b) && !d ? a : 'V ' + b.split('').join(' ') + (d ? ' ' + d : ''); }).replace(/\bC(L|D|M)(max|MAX)?\b(?! ?\d)/g, function (_, b, m) { return 'C ' + b + (m ? ' max' : ''); }).replace(/\bN([12])\b/g, 'N $1');
+    t = t.replace(/\b[A-Z]{2,5}\b/g, function (w) { return BUCHST.indexOf(' ' + w + ' ') >= 0 ? w.split('').join(' ') : w; });
+    return t.replace(/\s*(→|⇒|▶|►)\s*/g, ', ').replace(/ [·•|] /g, ', ').replace(/…/g, '. ').replace(/[«»“”"„›‹✓✕◀↑↓↔]/g, '').replace(/\s+([.,;:!?)])/g, '$1').replace(/\s+/g, ' ').trim();
+  }
+  var WAHL = 'h2,h3,h4,p,li,dt,dd,tr,.goals>b,.rl-exam,.rl-q button,.rl-why', WEG = '.rl-acts,.rl-foot,.rl-top,.rl-steps,.rl-grp,.pn,.sub,nav,canvas,svg,[aria-hidden=true],.rel,.src,.fine';
+  function sichtbar(e) { return !!(e.offsetWidth || e.offsetHeight) && getComputedStyle(e).visibility !== 'hidden'; }
+  // Text eines Blocks: Zellen einer Tabelle und Zeilenumbrüche mit Komma getrennt, der Buchstabe einer Antwort mit Doppelpunkt
+  function textVon(e) {
+    var k = e.cloneNode(true); k.querySelectorAll('svg,canvas,button.x,[aria-hidden=true],input,select,.ar-lies').forEach(function (x) { x.remove(); });
+    k.querySelectorAll('td,th,br,small,output,.rl-exam>b:first-child').forEach(function (x) { x.appendChild(document.createTextNode(x.matches('.rl-exam>b:first-child') ? '. ' : ', ')); if (x.tagName === 'BR') x.replaceWith(', '); });
+    var oc = k.querySelector('.oc'); if (oc) oc.textContent = oc.textContent + ': ';
+    return k.textContent.replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '').replace(/([.:!?]) ?,/g, '$1').replace(/(, )+/g, ', ');
+  }
+  function bloecke(el) {
+    var alle = Array.prototype.filter.call(el.querySelectorAll(WAHL), function (e) { return !e.closest(WEG) && sichtbar(e); });
+    // ein Block mit eigenen Blöcken darin (Liste in einer Karte) zählt nur über seine Teile
+    alle = alle.filter(function (e) { return !alle.some(function (x) { return x !== e && e.contains(x); }) || (e.matches('.rl-exam') && !e.querySelector('p,li')); });
+    alle = alle.filter(function (e) { var ex = e.closest('.rl-exam'); return !ex || ex === e || ex.querySelector('p,li'); });
+    var schritt = el.querySelector('.rl-steps [aria-current=step]');
+    if (schritt && schritt !== schritt.parentNode.querySelector('button')) alle = alle.filter(function (e) { return !e.matches('.rl-t'); });
+    alle = alle.map(function (e) { return { e: e, t: textVon(e) }; }).filter(function (b) { return /[A-Za-zÄÖÜäöü0-9]/.test(b.t); });
+    // ein Schritt nur mit Knöpfen («Try it» ohne Text): die Knöpfe nennen
+    var kn = el.querySelector('.rl-acts'); if (!alle.length && kn && sichtbar(kn)) alle.push({ e: kn, t: (de() ? 'Zum Ausprobieren: ' : 'Try it: ') + Array.prototype.map.call(kn.querySelectorAll('button'), function (b) { return b.textContent.trim(); }).join(', ') });
+    return alle;
+  }
+  // in Sätze teilen (lange Texte bricht Chrome nach etwa 15 Sekunden ab)
+  function saetze(t) {
+    var r = [], s = ''; t.split(/([.!?;:]\s+)/).forEach(function (x, i) { s += x; if (i % 2 && s.length > 40) { r.push(s.trim()); s = ''; } }); if (s.trim()) r.push(s.trim());
+    var out = []; r.forEach(function (x) { while (x.length > 240) { var i = x.lastIndexOf(', ', 240); if (i < 60) i = x.lastIndexOf(' ', 240); if (i < 60) break; out.push(x.slice(0, i + 1)); x = x.slice(i + 1).trim(); } out.push(x); }); return out;
+  }
+  function stimme() {
+    var l = de() ? /^de/i : /^en/i, best = null, bp = -1e9;
+    syn.getVoices().forEach(function (v) {
+      if (!l.test(v.lang)) return; var n = v.name + ' ' + (v.voiceURI || ''), p = 0;
+      if (/siri|premium|natural/i.test(n)) p += 60; else if (/enhanced|neural/i.test(n)) p += 45; else if (/google/i.test(n)) p += 25;
+      if (/en[-_]GB|de[-_](CH|DE)/i.test(v.lang)) p += 20; else if (/en[-_](US|AU|IE)/i.test(v.lang)) p += 12;
+      if (/samantha|daniel|serena|kate|karen|moira|anna/i.test(n)) p += 8; if (v.default) p += 4;
+      if (/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|espeak|eloquence/i.test(n)) p -= 80;
+      if (p > bp) { bp = p; best = v; }
+    });
+    return best;
+  }
+  function stopp() { var l = liest; liest = null; satz = null; if (l) { clearTimeout(l.uhr); if (l.mark) l.mark.classList.remove('ar-liest'); } if (kann) syn.cancel(); orte.forEach(knoepfe); }
+  function lesen(ort, nur) {
+    var war = !!liest; if (liest) { clearTimeout(liest.uhr); if (liest.mark) liest.mark.classList.remove('ar-liest'); }
+    var bl = nur || bloecke(ort.el), teile = []; if (!bl.length) { if (war) stopp(); return; }
+    bl.forEach(function (b) { saetze(de() ? b.t : sprich(b.t)).forEach(function (s) { teile.push([b.e, s]); }); });
+    var L = liest = { ort: ort, i: 0, mark: null, teile: teile, inhalt: inhalt(ort.el), sagte: false };
+    if (syn.speaking || syn.pending) syn.cancel();
+    orte.forEach(knoepfe); weiter(L);
+  }
+  function weiter(L) {
+    if (liest !== L) return;
+    if (L.mark) L.mark.classList.remove('ar-liest');
+    if (L.i >= L.teile.length) { L.mark = null; L.fertig = true; satz = null; knoepfe(L.ort); return; }
+    var x = L.teile[L.i++], u = satz = new SpeechSynthesisUtterance(x[1]), v = stimme(), ende = false;
+    if (v) u.voice = v; u.lang = v ? v.lang.replace('_', '-') : de() ? 'de-CH' : 'en-GB'; u.rate = tempo;
+    L.mark = x[0]; x[0].classList.add('ar-liest'); zeigeBlock(x[0]);
+    var dann = function () { if (ende || liest !== L || satz !== u) return; ende = true; clearTimeout(L.uhr); weiter(L); };
+    u.onstart = function () { L.sagte = true; };
+    u.onend = dann; u.onerror = function (e) { if (satz !== u || liest !== L) return; if (/cancel|interrupt/.test(e.error || '')) { stopp(); return; } if (!L.sagte) stumm(L); else dann(); };
+    // Geräte ohne Stimme melden manchmal gar nichts: nach 5 Sekunden Bescheid geben
+    if (!L.sagte) L.uhr = setTimeout(function () { if (liest === L && !L.sagte && !syn.speaking) stumm(L); }, 5000);
+    syn.speak(u);
+  }
+  function stumm(L) { var o = L.ort; stopp(); o.stumm = true; knoepfe(o); setTimeout(function () { o.stumm = false; knoepfe(o); }, 5000); }
+  // nur scrollen, wenn der Block ganz ausserhalb liegt (am Handy steht das 3D-Bild oben fest)
+  function zeigeBlock(e) {
+    var r = e.getBoundingClientRect(), sc = e.closest('.rl-scroll,.ar-panel'), schmal = matchMedia('(max-width:820px)').matches, st = document.querySelector('.ar-stage'), oben = schmal ? (st ? st.getBoundingClientRect().bottom : 60) : sc ? sc.getBoundingClientRect().top : 0, unten = schmal ? innerHeight - 90 : sc ? sc.getBoundingClientRect().bottom : innerHeight;
+    if (r.top >= oben && r.bottom <= unten) return; var d = r.top - oben - 12, ziel = schmal || !sc || sc.scrollHeight <= sc.clientHeight + 1 ? window : sc; if (r.top >= oben && r.height > unten - oben) return;
+    ziel.scrollBy({ top: d, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function inhalt(el) { var k = el.cloneNode(true); k.querySelectorAll('.ar-lies,.rl-why,.rl-foot').forEach(function (x) { x.remove(); }); var s = k.querySelector('.rl-steps [aria-current=step]'); return (s ? s.textContent : '') + '|' + k.textContent.replace(/[\d.,−-]+/g, '').slice(0, 1500); }
+  var LIES_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7"/></svg>', STOPP_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>';
+  function knoepfe(ort) {
+    if (!kann) return; var el = ort.el, d = el.querySelector('.ar-lies'), auf = spricht() && liest.ort === ort, nochmal = !auf && !!(liest && liest.ort === ort);
+    var top = el.querySelector('.rl-top'), h = el.querySelector('h2');
+    if (!top && !h) { if (d) d.remove(); return; }
+    if (!d) {
+      d = document.createElement('div'); d.className = 'ar-lies'; d.innerHTML = '<button type="button" class="ar-lies-t"></button><button type="button" class="ar-lies-b"></button>';
+      if (top) top.appendChild(d); else { var kopf = h.parentNode === el ? h : h.parentNode; kopf.parentNode.insertBefore(d, kopf.nextSibling); d.classList.add('frei'); }
+      d.querySelector('.ar-lies-b').addEventListener('click', function (e) { e.stopPropagation(); if (spricht() && liest.ort === ort) stopp(); else lesen(ort); });
+      d.querySelector('.ar-lies-t').addEventListener('click', function (e) { e.stopPropagation(); tempo = TEMPO[(TEMPO.indexOf(tempo) + 1) % TEMPO.length]; merke('ar-read-rate', tempo); if (liest && !liest.fertig) { var L = liest; satz = null; clearTimeout(L.uhr); syn.cancel(); L.i = Math.max(0, L.i - 1); weiter(L); } orte.forEach(knoepfe); });
+    }
+    var b = d.querySelector('.ar-lies-b'), t = d.querySelector('.ar-lies-t'), D = de(), txt = ort.stumm ? (D ? 'Keine Stimme gefunden' : 'No voice found') : auf ? 'Stop' : D ? (nochmal ? 'Nochmal' : 'Vorlesen') : nochmal ? 'Read again' : 'Read aloud';
+    if (b.dataset.z !== txt) { b.dataset.z = txt; b.innerHTML = (auf ? STOPP_I : LIES_I) + '<span>' + txt + '</span>'; b.setAttribute('aria-pressed', auf ? 'true' : 'false'); }
+    t.hidden = !auf; t.textContent = tempo + '×'; t.setAttribute('aria-label', (D ? 'Tempo ' : 'Reading speed ') + tempo);
+  }
+  function neu(ort) {
+    knoepfe(ort); if (!liest || liest.ort !== ort) return;
+    if (!ort.el.querySelector('.rl-top') && !ort.el.querySelector('h2')) { stopp(); return; }
+    if (inhalt(ort.el) === liest.inhalt) return;
+    // neuer Schritt: gleich weiterlesen, kurz warten, bis die Seite ihre Werte in den Text gesetzt hat
+    clearTimeout(ort.uhr); var L = liest; satz = null; clearTimeout(L.uhr); syn.cancel(); ort.uhr = setTimeout(function () { if (liest === L) lesen(ort); }, 200);
+  }
+  function beobachte(el) {
+    if (!el || orte.some(function (o) { return o.el === el; })) return; var ort = { el: el }; orte.push(ort);
+    new MutationObserver(function () { neu(ort); }).observe(el, { childList: true }); knoepfe(ort);
+  }
+
+  // ---------------- Anschluss an die Seite ----------------
+  // nach einer Antwort die Erklärung lesen, wenn gerade vorgelesen wird
+  function klick(e) {
+    var b = e.target.closest && e.target.closest('.rl-q button'); if (!b || b.disabled) return;
+    setTimeout(function () {
+      if (!b.classList.contains('ok') && !b.classList.contains('bad')) return;
+      var why = b.closest('.rl-q').querySelector('.rl-why'); if (liest && why && !why.hidden) lesen(liest.ort, [{ e: why, t: textVon(why) }]);
+    }, 0);
+  }
+  function anschluss() {
+    document.addEventListener('click', klick, true);
+    ['les-view', 'lesText', 'doc', 'info', 'art'].forEach(function (i) { beobachte(document.getElementById(i)); });
+    if (kann) { try { syn.getVoices(); syn.cancel(); } catch (e) {} }
+    window.addEventListener('pagehide', function () { stopp(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden && liest) stopp(); });
+  }
+  anschluss();
+  return { beobachte: beobachte, sprich: sprich, stopp: stopp, bloecke: bloecke, zustand: function () { return { liest: !!liest, spricht: spricht(), orte: orte.length }; } };
 })();
 </script>
 <script>
@@ -4370,7 +4530,7 @@ let dirty = true;
 // kind: disc (stetiger Flug, der Rotor läuft in Zeitlupe), app (Anflug), turn (Sinkflugkurve), over (Überflug)
 // wake Wirbelspirale, hits Treffer am Blatt, wave Druckwellen, beat Welle bei jedem Blattdurchgang, dome Lärm nach Richtung, map Lärm am Boden, weg Flugweg
 const DEF = { kind: 'disc', head: 'r44', kt: 60, fpm: 0, dec: 0, bank: 0, T: 15, wake: true, near: true, hits: true, wave: false, beat: false, dome: false, map: true, weg: true, path: 'norm', side: 'L', lev: false, ft: 1000, view: 'rotor', rate: 40, from: 0, ps: null, play: true, t: 0 };
-const S = Object.assign({ labels: true, site: 'field', quiz: null, night: false, ton: false }, DEF);
+const S = Object.assign({ labels: true, site: 'field', quiz: null, night: false }, DEF);
 const HX = () => HD[S.head], disc = () => S.kind === 'disc';
 const SITES = { field: { below: 0 }, pad: { below: 0 }, deck: { below: 32 } };
 const groundY = () => 0;
@@ -5138,29 +5298,6 @@ label('Loudest direction', '', '#e0243c', () => { let b = -99, v = null; for (le
 label('Helicopter', '', FARB.own, () => WP.copy(HC), () => !disc() && (S.view === 'map' || (S.view === 'house' && HC.distanceTo(camera.position) > 60)), 0);
 label('Village', '', '#8796ab', () => WP.set(DORF.x + 22, 36, -34), () => !disc() && ['map', 'side', 'chase'].includes(S.view), 2); label('Microphone', '', '#20262f', () => WP.set(MIC.x, 1.8, MIC.z), () => !disc() && camera.position.distanceTo(WP.set(MIC.x, 1.8, MIC.z)) < 400, 4);
 label('Landing site', '', '#8796ab', () => WP.set(0, 3, 0), () => S.kind === 'app' && S.view === 'map', 3);
-/* ---- 43-ton.js ---- */
-// Klang (nur auf Knopfdruck): Grundton im Takt der Blätter, Knall der Wirbeltreffer, Hochgeschwindigkeitsknall und Heckrotor. Die Lautstärken folgen den gerechneten Pegeln.
-let AC = null, TQ = null;
-function tonPuffer(H) {
-  const sr = AC.sampleRate, n = Math.round(sr * TAU / H.om) * 6, rev = n / 6, per = rev / H.N, R = rnd(77), mk = f => { const b = AC.createBuffer(1, n, sr), d = b.getChannelData(0); f(d); let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(d[i])); for (let i = 0; i < n; i++) d[i] /= m || 1; return b; };
-  const puls = (d, bei, w, k) => { const i0 = Math.round(bei), W = Math.round(w * sr); for (let i = -4 * W; i <= 4 * W; i++) { const q = i / W; d[((i0 + i) % n + n) % n] += -q * Math.exp(-q * q) * k; } };
-  return {
-    base: mk(d => { let lp = 0, l2 = 0; for (let i = 0; i < n; i++) { lp += (R() * 2 - 1 - lp) * 0.09; l2 += (lp - l2) * 0.35; const a = (i % per) / per; d[i] = l2 * (0.35 + 0.65 * Math.pow(Math.max(0, Math.cos((a - 0.5) * TAU)), 2)) * Math.min(1, i / 400, (n - i) / 400); } for (let i = 0; i < n / per; i++) puls(d, (i + 0.5) * per, 0.0045, 0.28); }),
-    bvi: mk(d => { for (let i = 0; i < n / per; i++) { const k = 0.85 + 0.3 * R(); puls(d, (i + 0.5) * per, 0.0007, k); puls(d, (i + 0.5) * per + 0.0022 * sr, 0.0005, 0.5 * k); puls(d, (i + 0.5) * per, 0.0024, 0.45 * k); } }),
-    hsi: mk(d => { for (let i = 0; i < n / per; i++) { puls(d, (i + 0.3) * per, 0.0017, 1); puls(d, (i + 0.3) * per, 0.005, 0.5); } }),
-    tail: mk(d => { const k = Math.round(H.hr * n / sr); for (let i = 0; i < n; i++) { const a = i / n * k * TAU; d[i] = Math.sin(a) * 0.4 + Math.sin(2 * a + 1) * 0.5 + Math.sin(3 * a + 2) * 0.32 + Math.sin(4 * a) * 0.2; } }),
-  };
-}
-const TAN = { base: 1, bvi: 1, hsi: 1, tail: 0.35 };
-function tonAn() {
-  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { S.ton = false; return; }
-  tonAus(); const B = tonPuffer(HX()), m = AC.createGain(), t0 = AC.currentTime + 0.03; m.gain.value = 0; m.connect(AC.destination); TQ = { head: S.head, m, k: {} }; for (const q in B) { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = B[q]; s.loop = true; g.gain.value = 0; s.connect(g); g.connect(m); s.start(t0); TQ.k[q] = { s, g }; }
-}
-function tonAus() { if (!TQ) return; const q = TQ; TQ = null; q.m.gain.setTargetAtTime(0, AC.currentTime, 0.04); for (const k in q.k) q.k[k].s.stop(AC.currentTime + 0.3); }
-// Hörer: im stetigen Flug 150 m vorn unten auf der vorlaufenden Seite, in den Flügen das Mikrofon beim Haus
-function tonTeile() { if (disc()) return Object.assign({ d: 0 }, pegelTeile(CN.q, ..._cB)); const c = schall(S.T); let s = H0; for (let k = 0; k < 3; k++) s = stateAt(FL, Math.max(0, S.t - Math.hypot(s.x - MIC.x, s.h, s.z - MIC.z) / c)); const w = richtung(HX(), s, MIC.x, MIC.y, MIC.z), p = pegelTeile(s, w.a, w.y, w.u); return Object.assign(p, { d: daempf(w.d) }); }
-function tonStep() { if (!S.ton) { if (TQ) tonAus(); return; } if (!TQ || TQ.head !== S.head) tonAn(); if (!TQ) return; const t = AC.currentTime, p = tonTeile(); TQ.m.gain.setTargetAtTime(S.play && !S.quiz && !document.hidden ? 0.9 : 0, t, 0.06); for (const k in TQ.k) TQ.k[k].g.gain.setTargetAtTime(S.solo && disc() && S.solo !== k ? 0 : clamp(TAN[k] * Math.pow(10, (p[k] + p.d - 86) / 20), 0, 0.9), t, 0.09); }
-document.addEventListener('visibilitychange', () => { if (document.hidden && TQ) TQ.m.gain.setTargetAtTime(0, AC.currentTime, 0.05); });
 /* ---- rotorgrenzen/src/js/50-diagramme.js ---- */
 function chartBase(c, X, Y0, xl, yl) {
   const w = c._w, h = c._h2, g = c.getContext('2d'), L = 46, B = 34, Tt = 20, Rr = 12, x = v => L + (v - X[0]) / (X[1] - X[0]) * (w - L - Rr), y = v => h - B - (v - Y0[0]) / (Y0[1] - Y0[0]) * (h - B - Tt);
@@ -5211,7 +5348,7 @@ const CHARTS = {
   dist(c) { const q = CB(), R = FL, h = disc() ? 1000 : S.ft, L0 = 74, P = [], f = x => R ? R.L150[Math.round(R.n / 2)] + daempf(x * FTM) : 0, k = chartBase(c, [0, 4000, 1000], [45, 85, 10], 'Height above you, ft', 'Loudest moment directly below, dB(A)'); for (let x = 300; x <= 4000; x += 50) P.push([x, f(x)]); lineP(k, P, q.a, 2.8); for (const x of [500, 1000, 2000]) { dot(k, x, f(x), TH.muted, 4); txt(k, String(Math.round(f(x))), x, f(x), 'left', [8, -9]); } dot(k, h, f(h), q.r, 6); lese(k, c, x => [fmt(rund(x, 50)) + ' ft', Math.round(f(Math.max(300, x))) + ' dB(A)']); },
   // Anteile der Quellen, laut nach Richtung vorn unten oder beim Haus
   src(c) {
-    const g = c.getContext('2d'), w = c._w, h = c._h2, q = CB(), p = tonTeile(), A = Object.keys(SRC), F = { base: q.a, bvi: q.o, hsi: q.v, tail: q.g }, lo = disc() ? 55 : 35, hi = disc() ? 95 : 85, L = 96, X = v => L + clamp((v - lo) / (hi - lo), 0, 1) * (w - L - 44); g.setTransform(c._d, 0, 0, c._d, 0, 0); g.clearRect(0, 0, w, h); g.textBaseline = 'middle'; g.font = '600 11.5px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.fillStyle = TH.muted; g.fillText(disc() ? 'dB(A) at 150 m, ahead and below' : 'dB(A) at the house, now', 4, 11);
+    const g = c.getContext('2d'), w = c._w, h = c._h2, q = CB(), p = pegelHier(), A = Object.keys(SRC), F = { base: q.a, bvi: q.o, hsi: q.v, tail: q.g }, lo = disc() ? 55 : 35, hi = disc() ? 95 : 85, L = 96, X = v => L + clamp((v - lo) / (hi - lo), 0, 1) * (w - L - 44); g.setTransform(c._d, 0, 0, c._d, 0, 0); g.clearRect(0, 0, w, h); g.textBaseline = 'middle'; g.font = '600 11.5px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.fillStyle = TH.muted; g.fillText(disc() ? 'dB(A) at 150 m, ahead and below' : 'dB(A) at the house, now', 4, 11);
     const rh = (h - 24) / 4; A.forEach((s, i) => { const y = 24 + rh * (i + 0.5), v = p[s] + p.d; g.fillStyle = TH.ink; g.fillText(SRC[s], 4, y); g.fillStyle = TH.grid; g.fillRect(L, y - rh * 0.28, w - L - 44, rh * 0.56); g.fillStyle = F[s]; g.fillRect(L, y - rh * 0.28, X(v) - L, rh * 0.56); g.fillStyle = TH.ink; g.fillText(v < lo ? '<' + lo : String(Math.round(v)), w - 38, y); });
   },
   // Zeitlauf: Höhe, Fahrt und Pegel beim Haus übereinander
@@ -5235,6 +5372,8 @@ function drawCharts(force) {
   $$('canvas[data-ch]').forEach(c => { const w = c.clientWidth; if (!w || c.offsetParent === null) return; const d = Math.min(2, devicePixelRatio || 1), h = Math.round(w * (CH_H[c.dataset.ch] || 0.6)); if (c._w !== w || c._d !== d || c._n !== c.dataset.ch) { c._w = w; c._h2 = h; c._d = d; c._n = c.dataset.ch; c.width = w * d; c.height = h * d; c.style.height = h + 'px'; }
     if (!c._on) { c._on = true; const mv = e => { const b = c.getBoundingClientRect(); c._hx = e.clientX - b.left; c._hy = e.clientY - b.top; drawCharts(true); }; c.addEventListener('pointermove', mv); c.addEventListener('pointerdown', mv); c.addEventListener('pointerleave', () => { c._hx = null; }); c.addEventListener('click', e => { const f = CHTAP[c.dataset.ch], b = c.getBoundingClientRect(); if (f) f(c, e.clientX - b.left, e.clientY - b.top); }); } CHARTS[c.dataset.ch](c); });
 }
+// Pegel am Hörer: im stetigen Flug 150 m vorn unten auf der vorlaufenden Seite, in den Flügen das Mikrofon beim Haus
+function pegelHier() { if (disc()) return Object.assign({ d: 0 }, pegelTeile(CN.q, ..._cB)); const c = schall(S.T); let s = H0; for (let k = 0; k < 3; k++) s = stateAt(FL, Math.max(0, S.t - Math.hypot(s.x - MIC.x, s.h, s.z - MIC.z) / c)); const w = richtung(HX(), s, MIC.x, MIC.y, MIC.z), p = pegelTeile(s, w.a, w.y, w.u); return Object.assign(p, { d: daempf(w.d) }); }
 /* ---- 60-lektionen.js ---- */
 // Lektionen: jede setzt Flug, Anzeigen und Ansicht. Werte in <span data-v> kommen laufend aus der Rechnung.
 const CV = (n, t) => `<canvas class="scr chart" data-ch="${n}" role="img" aria-label="${t}"></canvas>`;
@@ -5244,17 +5383,17 @@ const LESSONS = [
   { g: 'What you hear' },
   { t: 'Four sounds, one helicopter', s: 'Who makes the noise', labels: ['Loudest direction', 'Flight direction'], set: { kt: 80, wake: false, dome: true, view: 'side' },
     b: `<p>An R44 cruises at 80 kt. The bowl under it shows how loud it is in <b>every direction</b>, 150 m away. Its sound has four parts.</p>${CV('src', 'Level of the four sound sources')}<ul><li>Tap a part to see only its own bowl.</li></ul>`,
-    acts: [['solo:', 'All'], ['solo:base', 'Rotor, steady'], ['solo:tail', 'Tail rotor'], ['solo:bvi', 'Blade slap'], ['solo:hsi', 'High speed'], ['ton:1', 'Sound on'], ['ton:0', 'Sound off']],
+    acts: [['solo:', 'All'], ['solo:base', 'Rotor, steady'], ['solo:tail', 'Tail rotor'], ['solo:bvi', 'Blade slap'], ['solo:hsi', 'High speed']],
     x: 'Steady rotor noise has two parts. <b>Loading noise</b> comes from lift and drag and is strongest <b>below</b>. <b>Thickness noise</b> comes from the blade pushing air aside and is strongest <b>in the plane of the rotor</b>.',
     q: { q: 'Which part of the rotor noise is strongest directly below the helicopter?', a: ['Loading noise from the lift of the blades', 'Thickness noise', 'High-speed impulsive noise', 'Noise from the air intakes only'], c: 0, why: 'Lift pushes the air down, so its sound goes mostly downwards. Thickness and high-speed noise stay near the rotor plane.' } },
   { t: 'The beat of the blades', s: 'Blade passing frequency', labels: [], set: { kt: 40, wake: false, hits: false, beat: true, view: 'top', rate: 40 },
     b: `<p>Each blade sends out one pressure wave per turn. This rotor makes ${VAL('bpf')} beats per second. The rings grow with the <b>speed of sound</b>, in the same slow motion as the blades.</p><ul><li>Two blades give a slow chop. Five blades beat so fast that it becomes a hum.</li></ul>`,
-    acts: [['head:r44', 'R44, 2 blades'], ['head:h125', 'H125, 3 blades'], ['head:h145', 'H145, 5 blades'], ['ton:1', 'Sound on'], ['ton:0', 'Sound off']],
+    acts: [['head:r44', 'R44, 2 blades'], ['head:h125', 'H125, 3 blades'], ['head:h145', 'H145, 5 blades']],
     x: '<b>Blade passing frequency</b> = number of blades × revolutions per second. An R44 at 408 RPM: 2 × 6.8 = 13.6 per second.',
     q: { q: 'A 3-blade rotor turns at 390 RPM. Blade passing frequency?', a: ['19.5 per second', '6.5 per second', '130 per second', '39 per second'], c: 0, why: '390 ÷ 60 = 6.5 turns per second, times 3 blades = 19.5.' } },
   { t: 'The tail rotor', s: 'The whine behind', labels: ['Loudest direction'], set: { kt: 80, wake: false, dome: true, solo: 'tail', view: 'behind' },
     b: `<p>The tail rotor is small and turns fast. In the R44 its two blades pass about <b>81 times per second</b>, six times as often as those of the main rotor. The ear hears a <b>higher tone</b>.</p><ul><li>The sound here plays the tail rotor alone.</li></ul>`,
-    acts: [['head:r44', 'R44, open'], ['head:h125', 'H125, open'], ['head:h145', 'H145, Fenestron'], ['ton:1', 'Sound on'], ['ton:0', 'Sound off']],
+    acts: [['head:r44', 'R44, open'], ['head:h125', 'H125, open'], ['head:h145', 'H145, Fenestron']],
     x: 'Higher tones lose more on their way through the air. A <b>Fenestron</b> sounds high and fades quickly with distance. The deep beat of a main rotor carries far.',
     q: { q: 'Why does the main rotor carry further than the tail rotor?', a: ['Low tones are weakened less by the air', 'It is always the louder source close by', 'Its sound travels faster', 'The tail boom blocks the tail rotor'], c: 0, why: 'All tones travel at the same speed, but the air swallows high tones first.' } },
   { t: 'Every tip leaves a vortex', s: 'The wake of a rotor', labels: ['Tip vortex', 'Flight direction'], set: { kt: 60, near: false, hits: false, view: 'rotor' },
@@ -5317,7 +5456,7 @@ const LESSONS = [
   { g: 'High-speed noise' },
   { t: 'The fastest tip', s: 'Close to the speed of sound', labels: ['Fastest tip', 'Advancing side'], set: { head: 'h125', kt: 130, wave: true, wake: false, view: 'top', rate: 60 },
     b: `<p>At the advancing tip, rotation and airspeed <b>add up</b>. This H125 reaches Mach ${VAL('mach')}. The violet waves leave from there, straight <b>ahead</b>.</p>${CV('mach', 'Mach number of the advancing tip over airspeed')}`,
-    acts: [['kt:80', '80 kt'], ['kt:110', '110 kt'], ['kt:130', '130 kt'], ['kt:140', '140 kt'], ['ton:1', 'Sound on'], ['ton:0', 'Sound off']],
+    acts: [['kt:80', '80 kt'], ['kt:110', '110 kt'], ['kt:130', '130 kt'], ['kt:140', '140 kt']],
     x: 'Tip Mach number = (tip speed from rotation + airspeed) ÷ speed of sound. <b>Compressibility</b> at the advancing tip limits the top speed, just like the stall of the retreating blade.',
     q: { q: 'Tip speed 218 m/s, airspeed 67 m/s, speed of sound 340 m/s. Mach number of the advancing tip?', a: ['0.84', '0.64', '0.44', '0.97'], c: 0, why: '(218 + 67) ÷ 340 = 0.84. The retreating tip only has (218 − 67) ÷ 340 = 0.44.' } },
   { t: 'A cold day is louder', s: 'Temperature and Mach', labels: ['Loudest direction', 'Fastest tip'], set: { head: 'h125', kt: 140, T: -20, dome: true, solo: 'hsi', wake: false, view: 'side' },
@@ -5327,12 +5466,12 @@ const LESSONS = [
     q: { q: 'Same airspeed and RPM, but the air is much colder. The Mach number of the advancing tip', a: ['increases', 'decreases', 'stays the same', 'becomes zero'], c: 0, why: 'The speed of sound falls with temperature, so the ratio rises.' } },
   { t: 'Two different bangs', s: 'Slap or speed?', labels: ['Loudest direction', 'Blade slap', 'Fastest tip'], set: { head: 'h125', kt: 65, fpm: 600, dome: true, view: 'side' },
     b: `<p>Both sound like chopping, but they need <b>opposite</b> cures. Compare the pressure at the ground.</p>${CV('pulse', 'Sound pressure over one turn')}<ul><li>Slap: narrow spikes, down and ahead, in a descent. High speed: broader pulses, level and ahead, in fast flight.</li></ul>`,
-    acts: [['fly:65,600', 'Slap'], ['fast:1', 'High speed'], ['fly:80,0', 'Quiet cruise'], ['ton:1', 'Sound on'], ['ton:0', 'Sound off']],
+    acts: [['fly:65,600', 'Slap'], ['fast:1', 'High speed'], ['fly:80,0', 'Quiet cruise']],
     x: 'Slap: change the <b>rate of descent</b>. High-speed noise: reduce <b>airspeed</b>.',
     q: { q: 'A helicopter chops loudly in level flight at 140 kt on a freezing day. The most likely reason?', a: ['High Mach number at the advancing tip', 'Blade-vortex interaction', 'Vortex ring state', 'Ground resonance'], c: 0, why: 'Fast, cold and level: compressibility at the advancing tip.' } },
   { t: 'Quieter rotors', s: 'What designers can do', labels: ['Blade slap'], set: { head: 'h145', kt: 65, fpm: 500, wave: true, view: 'rotor', rate: 60 },
     b: `<p>The H145 has <b>five blades</b>. Each carries less, so each vortex is weaker for its size. The beat is ${VAL('bpf')} per second and sounds smoother.</p><ul><li><b>Lower tip speed</b> is the strongest tool, but it costs lift and kinetic energy for an autorotation.</li><li><b>Swept or curved tips</b> meet the vortex bit by bit instead of all at once.</li></ul>`,
-    acts: [['head:r44', '2 blades'], ['head:h125', '3 blades'], ['head:h145', '5 blades'], ['view:top', 'Top'], ['ton:1', 'Sound on'], ['ton:0', 'Sound off']],
+    acts: [['head:r44', '2 blades'], ['head:h125', '3 blades'], ['head:h145', '5 blades'], ['view:top', 'Top']],
     x: 'The <b>Blue Edge</b> blade of the Airbus H160 is bent forward and then back. It is never parallel to a vortex over its whole length. Airbus gives 3 to 4 dB less noise.',
     q: { q: 'How does a double-swept blade reduce blade slap?', a: ['It meets the vortex bit by bit, not over its whole length at once', 'It makes no tip vortex', 'It turns faster', 'It keeps the vortex inside the hub'], c: 0, why: 'The small pulses are spread out in time and no longer add up.' } },
   { g: 'Flying quietly' },
@@ -5357,8 +5496,8 @@ const LESSONS = [
     x: 'NASA and FAA flight tests with eight to ten helicopter types gave the same order: <b>level turns are quieter than descending turns</b>, and in a descent turning away from the advancing blade is quieter.',
     q: { q: 'You must turn over a village. What is best for noise?', a: ['A level, gentle turn away from the advancing blade', 'A tight descending turn', 'A decelerating turn towards the advancing blade', 'A series of quick reversals'], c: 0, why: 'Low load, no descent, and the loud side points away from the ground.' } },
   { t: 'Listen from the house', s: 'You hear it before you see it', labels: ['Helicopter'], set: { kind: 'app', path: 'norm', view: 'house', from: 55 },
-    b: `<p>You stand beside the microphone. Turn the <b>sound on</b> and wait. Level now: ${VAL('Lh')}. The sound arrives late: the helicopter is ${VAL('d')} away, so what you hear is ${VAL('late')} old.</p>${CV('src', 'Level of the four sound sources at the house')}`,
-    acts: [['ton:1', 'Sound on'], ['ton:0', 'Sound off'], ['path:flat', '3°'], ['path:norm', '6°'], ['path:steep', '9°'], ['re:v', 'Near the village']],
+    b: `<p>You stand beside the microphone. Watch the level while the helicopter comes closer. Level now: ${VAL('Lh')}. The sound arrives late: the helicopter is ${VAL('d')} away, so what you hear is ${VAL('late')} old.</p>${CV('src', 'Level of the four sound sources at the house')}`,
+    acts: [['path:flat', '3°'], ['path:norm', '6°'], ['path:steep', '9°'], ['re:v', 'Near the village']],
     x: 'Impulsive noise annoys more than a steady sound of the same level. The meter shows dB(A), the ear reacts to the <b>bangs</b>.',
     q: { q: 'Sound travels about 340 m per second. A helicopter is 1,700 m away. How old is the sound you hear?', a: ['5 s', '2 s', '0.2 s', '17 s'], c: 0, why: '1,700 ÷ 340 = 5 s.' } },
   { t: 'Safety comes first', s: 'Limits of the quiet approach', labels: ['Old vortices'], set: { kt: 30, fpm: 1000, view: 'side' },
@@ -5391,7 +5530,7 @@ function act(c) {
   const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1), n = +v, wieder = () => { const t = S.from; neuFlug(); startAt(t || 0); };
   switch (k) {
     case 'view': go(v); break; case 'kt': case 'fpm': case 'dec': case 'bank': case 'T': S[k] = n; break; case 'fly': [S.kt, S.fpm] = v.split(',').map(Number); S.dec = S.bank = 0; S.T = 15; break; case 'fast': S.kt = 140; S.fpm = 0; S.T = -20; break;
-    case 'head': S.head = v; if (disc()) go(S.view, true); else { wieder(); go(S.view, true); } break; case 'dome': case 'wave': S[k] = v === '1'; break; case 'solo': S.solo = v; S.hits = v === '' || v === 'bvi'; break; case 'ton': S.ton = v === '1'; if (S.ton) { S.play = true; S.ps = null; } break;
+    case 'head': S.head = v; if (disc()) go(S.view, true); else { wieder(); go(S.view, true); } break; case 'dome': case 'wave': S[k] = v === '1'; break; case 'solo': S.solo = v; S.hits = v === '' || v === 'bvi'; break;
     case 'ps': if (v === 'hit') { const e = CN && evA(); halte(e ? e.p : 38 * DEG); } else if (n < 0) { S.ps = null; S.play = true; } else halte(n * DEG); break; case 'path': S.path = v; S.from = { flat: 138, norm: 55, steep: 50 }[v]; wieder(); if (S.view !== 'map' && S.view !== 'house') go(S.view, true); break; case 'turn': S.side = v === 'R' ? 'R' : 'L'; S.lev = v === 'V'; wieder(); go(S.view, true); break; case 'ft': S.ft = n; wieder(); if (S.view !== 'map') go(S.view, true); break;
     case 're': startAt(v === 'v' ? Math.max(0, (FL.M.vill || 20) - 14) : 0); S.play = true; if (S.view !== 'map') go(S.view, true); break;
   }
@@ -5399,7 +5538,7 @@ function act(c) {
 }
 function lesActive(c) {
   const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1), n = +v;
-  switch (k) { case 'view': case 'head': case 'path': return S[k] === v; case 'solo': return (S.solo || '') === v; case 'kt': case 'fpm': case 'dec': case 'bank': case 'T': case 'ft': return S[k] === n; case 'fly': return v === S.kt + ',' + S.fpm && !S.dec && !S.bank; case 'fast': return S.kt === 140 && S.T === -20; case 'dome': case 'wave': case 'ton': return !!S[k] === (v === '1'); case 'ps': if (v === 'hit') { const e = CN && evA(); return !!e && S.ps !== null && Math.abs(S.ps - e.p) < 0.01; } return n < 0 ? S.ps === null : S.ps !== null && Math.abs(S.ps - n * DEG) < 0.01; case 'turn': return S.lev ? v === 'V' : v === S.side; } return false;
+  switch (k) { case 'view': case 'head': case 'path': return S[k] === v; case 'solo': return (S.solo || '') === v; case 'kt': case 'fpm': case 'dec': case 'bank': case 'T': case 'ft': return S[k] === n; case 'fly': return v === S.kt + ',' + S.fpm && !S.dec && !S.bank; case 'fast': return S.kt === 140 && S.T === -20; case 'dome': case 'wave': return !!S[k] === (v === '1'); case 'ps': if (v === 'hit') { const e = CN && evA(); return !!e && S.ps !== null && Math.abs(S.ps - e.p) < 0.01; } return n < 0 ? S.ps === null : S.ps !== null && Math.abs(S.ps - n * DEG) < 0.01; case 'turn': return S.lev ? v === 'V' : v === S.side; } return false;
 }
 /* ---- 65-uebung.js ---- */
 // Übung: «Which is quieter?» (zwei gerechnete Flüge vergleichen), Regeln, Rechnen mit Zufallswerten.
@@ -5537,8 +5676,6 @@ for (const [id, k] of SW) $(id).addEventListener('change', e => { S[k] = e.targe
 const PLAY_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 function togglePlay() { S.play = !S.play; if (S.play) S.ps = null; else if (disc()) S.ps = PSI; syncUi(); }
 const RATES = [120, 60, 40, 20], FRS = [1, 2, 4, 8];
-$('#tonBtn').addEventListener('click', () => { act('ton:' + (S.ton ? 0 : 1)); });
-const TON_A = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>', TON_O = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 $('#playBtn').addEventListener('click', togglePlay); $('#rateBtn').addEventListener('click', () => { if (disc()) S.rate = RATES[(RATES.indexOf(S.rate) + 1) % RATES.length]; else S.fr = FRS[(FRS.indexOf(S.fr) + 1) % FRS.length]; syncUi(); });
 $('#tSl').addEventListener('input', e => { const v = +e.target.value; if (disc()) halte(v * DEG); else { S.play = false; S.t = v; hold = 0; callT = 0; setEv(); syncUi(); } });
 document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') return; if (e.key === ' ' && e.target.tagName !== 'BUTTON') { togglePlay(); e.preventDefault(); } }, true);
@@ -5555,9 +5692,9 @@ function syncUi() {
   press('#headPick [data-h]', 'h', S.head); press('#headPick2 [data-h]', 'h', S.head); press('#chSeg [data-x]', 'x', rotCh); press('#kindSeg [data-x]', 'x', S.kind); press('#pathPick [data-p]', 'p', S.path); press('#turnPick [data-p]', 'p', S.lev ? 'V' : S.side); press('#camSeg [data-v]', 'v', S.view); $$('#camSeg [data-v]').forEach(b => { b.hidden = !(D ? VD : VF).includes(b.dataset.v); });
   for (const [id, k] of [['#appBox', 'app'], ['#turnBox', 'turn'], ['#overBox', 'over']]) $(id).hidden = S.kind !== k; if (!D && !['app', 'turn', 'over'].includes(S.kind)) S.kind = 'app';
   const vz = (v, u) => (v < 0 ? '\u2212' : '') + fmt(Math.abs(v)) + u; $('#ktSl').value = S.kt; setOut('#ktOut', S.kt + ' kt'); $('#fpmSl').value = S.fpm; setOut('#fpmOut', S.fpm > 0 ? fmt(S.fpm) + ' ft/min down' : S.fpm < 0 ? fmt(-S.fpm) + ' ft/min up' : 'level'); $('#decSl').value = S.dec; setOut('#decOut', S.dec ? S.dec + ' kt per second' : 'steady speed'); $('#bankSl').value = S.bank; setOut('#bankOut', S.bank ? Math.abs(S.bank) + '° ' + (S.bank > 0 ? 'right' : 'left') : 'straight'); $('#tpSl').value = S.T; setOut('#tpOut', vz(S.T, ' °C')); $('#ftSl').value = S.ft; setOut('#ftOut', fmt(S.ft) + ' ft'); $('#oktSl').value = S.okt || 100; setOut('#oktOut', (S.okt || 100) + ' kt'); $('#rotCh').dataset.ch = rotCh; if (!D) setOut('#flTbl', flTable());
-  for (const [id, k] of SW) $(id).checked = !!S[k]; const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play'); const tb = $('#tonBtn'); tb.innerHTML = S.ton ? TON_A : TON_O; tb.setAttribute('aria-pressed', S.ton); tb.setAttribute('aria-label', S.ton ? 'Sound off' : 'Sound on'); const rb = $('#rateBtn'); setOut('#rateBtn', D ? '1:' + S.rate : '×' + S.fr); rb.title = D ? 'Slow motion' : 'Playback speed'; const ts = $('#tSl'); ts.max = D ? 360 : FL.tEnd.toFixed(2); ts.step = D ? 1 : 0.25; ts.setAttribute('aria-label', D ? 'Position of the blade' : 'Time in the flight');
+  for (const [id, k] of SW) $(id).checked = !!S[k]; const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play'); const rb = $('#rateBtn'); setOut('#rateBtn', D ? '1:' + S.rate : '×' + S.fr); rb.title = D ? 'Slow motion' : 'Playback speed'; const ts = $('#tSl'); ts.max = D ? 360 : FL.tEnd.toFixed(2); ts.step = D ? 1 : 0.25; ts.setAttribute('aria-label', D ? 'Position of the blade' : 'Time in the flight');
   setOut('#hudT', HX().k + (D ? '' : S.kind === 'app' ? ' · approach ' + GAMMA[S.path] + '°' : S.kind === 'turn' ? ' · turn' : ' · overflight')); const l = legende(), lg = $('#legend'); lg.hidden = !l; lg.classList.toggle('karte', !!(l && (l[0] || l[2]))); setOut('#legend', l ? l[0] ? l[1] : l[1].map(([c, n]) => `<span><i style="--c:${c}"></i>${n}</span>`).join('') : '');
-  if (LES) LES.refresh(); drawCharts(true); tonStep(); dirty = true; lastUi = 0;
+  if (LES) LES.refresh(); drawCharts(true); dirty = true; lastUi = 0;
 }
 function buildInfo() { $('#specs').innerHTML = [['R44: blades passing per second', '13.6'], ['H125', '19.5'], ['H145', '31.9'], ['Strongest slap, light helicopters', 'about 50 to 80 kt, 300 to 700 ft/min'], ['Losing 1 kt per second', 'like 3° steeper'], ['Twice the distance', '6 to 7 dB less'], ['High-speed noise', 'tip above about Mach 0.85'], ['Counter-clockwise rotor', 'loud side right'], ['Clockwise rotor', 'loud side left']].map(([a, b]) => `<li><b>${b}</b><span>${a}</span></li>`).join(''); }
 
@@ -5577,7 +5714,7 @@ function render(now, dt) {
   sunAt(S.view === 'house' ? HAUS : HC, S.view === 'house' ? 90 : mp ? 900 : 16); sky.position.copy(cp); zeichenStep(); wellen(dt || 0); windStep(now / 1000); CU.step(); renderer.render(scene, camera); updLabels(); updCall(now);
 }
 function tick(now) { if (!window.SLAP_STOP) requestAnimationFrame(tick); const dt = clamp((now - last) / 1000, 0, 0.06); last = now; if (S.play) advance(dt); render(now, S.play ? dt : 0); ui(now); }
-function ui(now) { if (now - lastUi < 120) return; lastUi = now; const hh = hudHtml(); if (hudB._h !== hh) { hudB._h = hh; hudB.innerHTML = hh; } const ts = $('#tSl'); if (document.activeElement !== ts || S.play) ts.value = disc() ? PSI / DEG % 360 : S.t; if (LES && LES.current >= 0) lesAfter(); tonStep(); drawCharts(); }
+function ui(now) { if (now - lastUi < 120) return; lastUi = now; const hh = hudHtml(); if (hudB._h !== hh) { hudB._h = hh; hudB.innerHTML = hh; } const ts = $('#tSl'); if (document.activeElement !== ts || S.play) ts.value = disc() ? PSI / DEG % 360 : S.t; if (LES && LES.current >= 0) lesAfter(); drawCharts(); }
 
 /* ---------- Los ---------- */
 controls.addEventListener('start', () => { tw = null; });
@@ -5589,7 +5726,7 @@ Rahmen.init({ onTab: n => {
 }, onLayout: resize });
 syncUi(); resize(); go(S.view, true); setTimeout(() => $('#hint').classList.add('gone'), 6000);
 requestAnimationFrame(t => { last = t; $('#load').classList.add('done'); tick(t); });
-window.SLAP = { wellen, S, act, syncUi, go, setzen, advance, render, ui, resize, LESSONS, lessonItems, setupLesson, lesVal, rotorNow, rotorOf, WL, DOM, tonTeile, get CN() { return CN; }, get FL() { return FL; }, get LES() { return LES; }, QZ, newQuestion, answer, KOPFE, camera, controls, renderer, scene, HC, LB, get psi() { return PSI; }, startAt, settle() { tw = null; placeAll(); setCam(camPose(S.view)); lastAnchor = HC.clone(); } };
+window.SLAP = { wellen, S, act, syncUi, go, setzen, advance, render, ui, resize, LESSONS, lessonItems, setupLesson, lesVal, rotorNow, rotorOf, WL, DOM, get CN() { return CN; }, get FL() { return FL; }, get LES() { return LES; }, QZ, newQuestion, answer, KOPFE, camera, controls, renderer, scene, HC, LB, get psi() { return PSI; }, startAt, settle() { tw = null; placeAll(); setCam(camPose(S.view)); lastAnchor = HC.clone(); } };
 })();
 </script>
 </body>

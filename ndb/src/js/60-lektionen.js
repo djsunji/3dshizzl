@@ -18,10 +18,10 @@ const LESSONS = [
     q: { q: 'What is the wavelength of an NDB on 300 kHz?', a: ['1,000 m', '100 m', '1 m', '10 km'], c: 0, why: '300,000 km/s divided by 300 kHz is 1 km.' } },
   { t: 'What you hear', s: 'Ident, A1A, A2A and BFO',
     set: { scn: 'orbit', obrg: 100, view: 'over', aux: 'key', rate: 6 }, labels: ['NDB WLD', 'A321neo', 'Antenna wires', 'Transmitter', 'Mast'],
-    b: `<p>The station sends its name in Morse. Press the button and listen. This one is <b>WLD</b>.</p>
+    b: `<p>The station sends its name in Morse. This one is <b>WLD</b>.</p>
 <p style="font:700 17px/1.6 ui-monospace,monospace;letter-spacing:.12em">W ·−− &nbsp; L ·−·· &nbsp; D −··</p>
 <ul><li><b>A2A:</b> the carrier stays on, the ident is a tone on top. You hear it directly.</li><li><b>A1A:</b> the carrier itself is switched. It has no tone, so the receiver adds one: the <b>BFO</b>. The needle may wander in the gaps.</li><li>The ident is your <b>only</b> proof that the station works.</li></ul>`,
-    acts: [['ident:1', 'Hear the ident'], ['em:a2a', 'A2A'], ['em:a1a', 'A1A'], ['view:over', 'Overview'], ['view:stn', 'Station']],
+    acts: [['em:a2a', 'A2A'], ['em:a1a', 'A1A'], ['view:over', 'Overview'], ['view:stn', 'Station']],
     x: 'N0N A1A: BFO on for tuning, ident and monitoring. N0N A2A: BFO helps with tuning, off for the ident.',
     q: { q: 'You tune an NDB with emission N0N A1A and hear nothing. What do you do first?', a: ['Switch on the BFO', 'Switch off the sense antenna', 'Climb', 'Turn the aircraft by 90°'], c: 0, why: 'A bare carrier has no tone. The beat frequency oscillator makes it audible.' } },
   { g: 'Finding the direction' },
@@ -115,7 +115,7 @@ const LESSONS = [
     set: { scn: 'storm', storm: true, waves: false, view: 'over', rate: 1, t0: 2 }, labels: ['NDB WLD', 'A321neo', 'Thunderstorm'],
     b: `<p>Every flash of lightning is a powerful transmitter, above all at the low frequencies that NDBs use. For a moment the storm is louder than WLD. The needle <b>jumps towards the storm</b> and swings back.</p>
 <ul><li>The violet line lights up with each stroke. Error now: <b><span data-v="err"></span></b>.</li><li>In the headset you hear crackling over the ident.</li><li>Do not use a needle that jumps. Take a VOR or GNSS.</li></ul>`,
-    acts: [['storm:1|scn:storm|t0:2', 'Fly past again'], ['ident:1', 'Listen'], ['storm:0', 'Without the storm'], ['view:over', 'Overview'], ['view:side', 'Side'], ['view:chase', 'Behind']],
+    acts: [['storm:1|scn:storm|t0:2', 'Fly past again'], ['storm:0', 'Without the storm'], ['view:over', 'Overview'], ['view:side', 'Side'], ['view:chase', 'Behind']],
     x: 'Static from a Cb gives the largest errors of all ADF influences.',
     q: { q: 'What can cause the largest error of an ADF?', a: ['A nearby thunderstorm', 'Rain', 'A strong headwind', 'A cold front without Cb'], c: 0, why: 'The needle may even point at the Cb instead of the station.' } },
   { g: 'Errors on board' },
@@ -145,7 +145,7 @@ const LESSONS = [
     set: { scn: 'out', waves: true, view: 'over', rate: 2, t0: 8 }, labels: ['NDB WLD', 'A321neo'],
     b: `<p>Watch the needle. After a few seconds the station fails. Status: <b><span data-v="stat"></span></b>. The ADF raises <b>no warning flag</b>. On this display the needle simply stays where it was, and it still looks fine.</p>
 <ul><li>You keep flying, the needle stays. Error now: <b><span data-v="err2"></span></b>.</li><li>Only the ident has gone. That is why you leave it <b>audible</b> during an NDB approach.</li><li>On the ground a monitor switches off when the power falls to <b>half</b>, the ident is missing, or the monitor itself fails.</li></ul>`,
-    acts: [['scn:out|t0:8', 'Fly again'], ['ident:1', 'Hear the ident'], ['view:over', 'Overview'], ['view:top', 'Map'], ['view:chase', 'Behind']],
+    acts: [['scn:out|t0:8', 'Fly again'], ['view:over', 'Overview'], ['view:top', 'Map'], ['view:chase', 'Behind']],
     x: 'Continuous ident monitoring is the only failure warning for an NDB.',
     q: { q: 'During an NDB approach the ident stops, but the needle is steady. What does it mean?', a: ['The station is not usable, go around if not visual', 'The needle is steady, so all is well', 'Switch off the sense antenna', 'You are over the station'], c: 0, why: 'A parked needle looks steady too.' } },
   { t: 'How good is it?', s: 'Adding up',
@@ -179,18 +179,18 @@ function setupLesson(k) {
 }
 // Flug von vorn (t0 = Startzeit)
 function restart() { S.t = isFlight() ? S.t0 : 0; S.end = 0; callT = 0; evK = ''; acUpdate(); receive(-1); }
-// Knöpfe: «Schlüssel:Wert», mehrere mit | getrennt. view und ident haben eigene Regeln, alle anderen setzen einen Wert in S.
+// Knöpfe: «Schlüssel:Wert», mehrere mit | getrennt. view hat eigene Regeln, alle anderen setzen einen Wert in S.
 const NUM = { pbrg: 1, pnm: 1, pft: 1, phdg: 1, pbank: 1, bk: 1, obrg: 1, onm: 1, oft: 1, t0: 1, rbrg: 1, rnm: 1, rft: 1, rhdg: 1, P: 1, lt: 1, qe: 1 }, BOOL = { waves: 1, pat: 1, cone: 1, storm: 1, echo: 1, oth: 1, cov: 1, sky: 1, cst: 1, sense: 1 };
 const RESTART = ['scn', 'obrg', 'onm', 't0'];
 function act(code) {
-  let re = false, vw = null, mv = false; if (code !== 'ident:1') S.play = true;
+  let re = false, vw = null, mv = false; S.play = true;
   for (const c of code.split('|')) {
     const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1);
-    if (k === 'view') vw = v; else if (k === 'ident') playIdent();
+    if (k === 'view') vw = v;
     else { S[k] = NUM[k] ? +v : BOOL[k] ? v === '1' : v; if (RESTART.includes(k)) re = true; if (['rbrg', 'rnm', 'site', 'pbrg', 'pnm'].includes(k)) mv = true; }
   }
   if (re) restart(); else { acUpdate(); receive(-1); } if (vw || re || mv) go(vw || S.view); syncUi();
 }
 function lesActive(code) {
-  return code.split('|').every(c => { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') return S.view === v; if (k === 'ident') return false; if (k === 't0') return true; return NUM[k] ? Math.abs(S[k] - +v) < 1e-6 : BOOL[k] ? S[k] === (v === '1') : S[k] === v; });
+  return code.split('|').every(c => { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') return S.view === v; if (k === 't0') return true; return NUM[k] ? Math.abs(S[k] - +v) < 1e-6 : BOOL[k] ? S[k] === (v === '1') : S[k] === v; });
 }

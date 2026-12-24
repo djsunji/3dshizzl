@@ -115,9 +115,9 @@ const LESSONS = [
   { g: 'The talkdown' },
   { t: 'Before the descent', s: 'What you hear first',
     set: { scn: 'par', scope: 'par', beam: 'both', y0: 0.25, wk: 10, wd: 200, from: ['go', 0], view: 'chase', rate: 2 }, labels: [],
-    b: `<p>Listen to the start. The precision controller takes over from the approach controller before the glide path. A few things are settled now, because later there is no time.</p>
+    b: `<p>Watch the start. The precision controller takes over from the approach controller before the glide path. A few things are settled now, because later there is no time.</p>
 <ul><li>Runway, minimum, glide path angle, and what to do <b>if the radio fails</b>.</li><li>“Check wheels”: gear down and locked.</li><li>“<b>Do not acknowledge further transmissions</b>”: from here only the controller speaks.</li><li>“Approaching glide path” gives you some seconds to get ready, then “<b>commence descent now</b>”.</li></ul>`,
-    acts: [['from:go,0', 'From the start'], ['from:near,-3', 'Approaching glide path'], ['from:gp,-3', 'Commence descent'], ['voice:1', 'Voice on'], ['voice:0', 'Voice off'], ...PV],
+    acts: [['from:go,0', 'From the start'], ['from:near,-3', 'Approaching glide path'], ['from:gp,-3', 'Commence descent'], ...PV],
     x: 'You stop answering so that nothing covers the guidance. In an emergency you speak anyway.',
     q: { q: 'Why does the pilot stop answering on a PAR final?', a: ['The controller must be able to speak without gaps', 'The transmitter would disturb the radar', 'The crew is not allowed to use the radio below 3,000 ft', 'Answers are sent by transponder'], c: 0, why: 'You receive a message about every 5 seconds.' } },
   { t: 'Rate of descent', s: 'Ground speed × 5',
@@ -187,17 +187,16 @@ function lesVal(k) {
 }
 function lesAfter() { if (!S.ac || !FL) return; $$('#lessons [data-v]').forEach(e => { const v = lesVal(e.dataset.v); if (e.textContent !== v) e.textContent = v; }); }
 function setupLesson(k) {
-  if (k < 0) return; const s = lessonItems[k].set || {}; quizOff(); const vo = S.voice; Object.assign(S, DEF); S.voice = vo; for (const n of Object.keys(DEF)) if (s[n] !== undefined) S[n] = s[n];
+  if (k < 0) return; const s = lessonItems[k].set || {}; quizOff(); Object.assign(S, DEF); for (const n of Object.keys(DEF)) if (s[n] !== undefined) S[n] = s[n];
   S.clk = 0; startAt(...(s.from || ['go', 0])); go(s.view || 'over'); syncUi();
 }
 // Startpunkt: Phase plus Sekunden
 function startAt(ph, dt) { S.from = [ph, dt || 0]; callT = 0; S.hold = 0; flight(); const p = FL.P[ph] === undefined ? 0 : FL.P[ph]; S.t = clamp(p + (dt || 0), 0, flEnd() - 1); S.evT = S.t - 0.01; acUpdate(); placeAc(-1); }
 // Knöpfe: «Schlüssel:Wert», mehrere mit | getrennt. view und from haben eigene Regeln, alle anderen setzen einen Wert in S.
-const NUM = { ang: 1, D: 1, alt: 1, wk: 1, wd: 1, y0: 1, end: 1, app: 1, ceil: 1 }, BOOL = { corr: 1, cold: 1, say: 1, vis: 1, clr: 1, cov: 1, voice: 1, low: 1, mva: 1, acc: 1 };
+const NUM = { ang: 1, D: 1, alt: 1, wk: 1, wd: 1, y0: 1, end: 1, app: 1, ceil: 1 }, BOOL = { corr: 1, cold: 1, say: 1, vis: 1, clr: 1, cov: 1, low: 1, mva: 1, acc: 1 };
 function act(code) {
   let re = false, vw = null, fr = null; const v0 = S.view;
   for (const c of code.split('|')) { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') vw = v; else if (k === 'from') { const [p, d] = v.split(','); fr = [p, +d]; } else { const n = NUM[k] ? +v : BOOL[k] ? v === '1' : v; if ((k in FLY || k === 'scn') && S[k] !== n) re = true; S[k] = n; } }
-  if (code === 'voice:1') speak('Voice on'); if (code === 'voice:0') hush();
   if (vw && code.startsWith('view') && !code.includes('|')) { go(vw); return; }
   if (fr) startAt(...fr); else if (re) startAt(...S.from); acUpdate(); if (vw || fr || re || /cov:/.test(code)) go(vw || v0); S.play = true; syncUi();
 }

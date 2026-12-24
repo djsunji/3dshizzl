@@ -14,7 +14,6 @@ $$('#vecW [data-w]').forEach(b => b.addEventListener('click', () => { vecW = +b.
 function tkCmd(k, v) { if (S.scn !== 'gt' || gameOver()) return; document.body.classList.add('gm-on'); talk(FL.s, k, v); S.play = true; gameUi(true); }
 $$('#tkH [data-h]').forEach(b => b.addEventListener('click', () => tkCmd('h', +b.dataset.h))); $$('#tkV [data-e]').forEach(b => b.addEventListener('click', () => tkCmd('v', b.dataset.e))); $('#tkOk').addEventListener('click', () => tkCmd('ok'));
 $('#tkNew').addEventListener('click', () => { newTalkGame(); go(S.view); syncUi(); }); $$('#tkL [data-l]').forEach(b => b.addEventListener('click', () => { tkLvl = b.dataset.l; newTalkGame(); go(S.view); syncUi(); }));
-$$('[data-voice]').forEach(e => e.addEventListener('change', () => { S.voice = e.checked; if (S.voice) speak('Voice on'); else hush(); }));
 const row3 = L => L.map(([a, b, ok]) => `<tr><td>${a}</td><td class="${ok ? 'y' : 'n'}">${b}</td></tr>`).join('');
 function gameUi() {
   if (!FL || !FL.live) return; const s = FL.s, a = S.ac || s.a, pr = (q, f) => $$(q).forEach(b => b.setAttribute('aria-pressed', !!f(b.dataset)));

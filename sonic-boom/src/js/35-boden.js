@@ -97,12 +97,3 @@ function placeGnd(dt) {
   DROP.position.set(p.x, 0, 0); DROP.scale.y = p.y - 0.5; PSH.position.set(p.x, 0.04, 0); setCone(fl, S.t); cU.uT.value = S.t; cU.uOn.value = S.carpet ? 1 : 0.0; RAYL.U.uT.value = S.t; RAYL.g.visible = S.rays; FOC.visible = false;
   for (const q of PIN) { if (!q.on) continue; q.g.visible = S.view !== 'house' || q === PIN[0]; const a1 = q.hit ? S.t - q.hit.t : -1, on = a1 >= 0; q.ago = a1; q.ring.visible = on && a1 < 26; if (q.ring.visible) { q.ring.scale.setScalar(3.8 + a1 * 0.34); q.ring.material.opacity = 1 - a1 / 26; } q.disc.material.color.copy(lin(on ? S.ac === 'x59' ? CG.soft : CG.boom : '#ffffff')); q.disc.material.opacity = on ? 0.6 : 0.32; }
 }
-
-/* ---------- Anhören: Druckverlauf am Boden als Ton ---------- */
-let AU = null, auT = 0;
-function listen() {
-  try { AU = AU || new (window.AudioContext || window.webkitAudioContext)(); AU.resume(); } catch (e) { return; }
-  const soft = S.ac === 'x59', b = soft ? null : BM.boom(S.ac, Math.max(S.M, BM.cutoff(S.ft * 304.8) + 0.02), S.ft * 304.8, 0), dur = soft ? 0.16 : b.dt * 1.0, sr = AU.sampleRate, u = BM.aged(S.ac, 1), n = Math.round(sr * 1.6), buf = AU.createBuffer(1, n, sr), d = buf.getChannelData(0), L = BM.X1 - BM.X0, x0 = -0.55, len = 2.2, amp = soft ? 0.5 : clamp(b.dp / 95, 0.3, 1.3); let lp = 0, lp2 = 0, hp = 0, pv = 0; const k = 1 - Math.exp(-TAU * (soft ? 45 : 900) / sr);
-  for (let i = 0; i < n; i++) { const x = x0 + (i / sr - 0.05) / dur * len, j = (x - BM.X0) / L * (BM.NX - 1), v = j > 0 && j < BM.NX - 1 ? lerp(u[Math.floor(j)], u[Math.floor(j) + 1], j % 1) * 3 : 0; lp += (v - lp) * k; lp2 += (lp - lp2) * k; hp = 0.9965 * (hp + lp2 - pv); pv = lp2; d[i] = Math.tanh(hp * amp * 1.4) * 0.9; }
-  const s = AU.createBufferSource(); s.buffer = buf; s.connect(AU.destination); s.start(); auT = performance.now();
-}

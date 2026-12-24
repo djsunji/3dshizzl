@@ -141,7 +141,7 @@ const FLARE = { vs0: -740, vs1: -60, T: 2.4 };
 function flareStep(s, dt) { if (s.pull) s.vs += (FLARE.vs1 - s.vs) * Math.min(1, dt / FLARE.T); s.h += s.vs / 60 * dt; s.x -= 140 * KT / 1000 * dt; if (s.pull) s.fl += dt; return s; }
 function flareFrom(h) { const s = { h, vs: FLARE.vs0, pull: h > 0, x: 0, fl: 0 }; for (let i = 0; i < 4000 && s.h > 0; i++) flareStep(s, 0.02); return { vs: -s.vs, t: s.fl, m: -s.x * 1000 }; }
 function flareGrade(vs, m) {
-  if (vs > 480) return [false, 'Hard landing.', 'You pulled too late. Start when you hear THIRTY.'];
+  if (vs > 480) return [false, 'Hard landing.', 'You pulled too late. Start when THIRTY appears.'];
   if (vs > 300) return [false, 'Firm landing.', 'A little too late. Pull just before THIRTY.'];
   if (m > 780) return [false, 'Long landing.', 'You pulled too early and floated along the runway.'];
   return [true, 'Good landing.', 'The rhythm of the callouts told you when to pull.'];

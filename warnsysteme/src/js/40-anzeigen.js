@@ -78,7 +78,7 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function updAlert(now) {
   const bench = S.mode === 'bench', inE = !bench && S.view === 'ewd', L = bench ? { L: [], R: [] } : ewdLines(FW, st), id = curSnd();
   $('#mwB').classList.toggle('on', !bench && !!FW.mw && now % 560 < 300); $('#mcB').classList.toggle('on', !bench && !!FW.mc); alEl.classList.toggle('bench', bench); alEl.classList.toggle('ine', inE);
-  const mute = !S.sound ? ' · sound is off' : ''; setOut('#sndN', id ? SND[id].n : 'No sound'); $('#sndN').className = id ? 'on' : ''; $('#sndN').title = id ? SND[id].n + mute : '';
+  setOut('#sndN', id ? SND[id].n : 'No sound'); $('#sndN').className = id ? 'on' : ''; $('#sndN').title = id ? SND[id].n : '';
   const inh = L.R.filter(l => l[1] === 'm').concat(L.R.filter(l => l[1] !== 'm'));
   setOut('#ewL', (FW.sts && !bench ? [['STATUS', 'w']].concat(stsLines(FW).map(t => [t, /^INOP/.test(t) ? 'a' : 'c'])) : L.L).map(l => `<i class="${l[1]}">${esc(l[0])}</i>`).join('')); setOut('#ewR', inh.map(l => `<i class="${l[1]}">${esc(l[0])}</i>`).join(''));
 }
@@ -86,21 +86,3 @@ function updAlert(now) {
   let tm = 0, held = false; if (k === 'rcl') { b.addEventListener('pointerdown', () => { held = false; tm = setTimeout(() => { held = true; key('rclh'); }, 1200); }); b.addEventListener('pointerup', () => clearTimeout(tm)); b.addEventListener('pointerleave', () => clearTimeout(tm)); }
   b.addEventListener('click', () => { if (held) { held = false; return; } key(k); });
 }));
-
-/* ---------- Töne (Web Audio) und Stimmen (Sprachausgabe des Browsers): nachgebildet, nicht die Originale ---------- */
-const AUD = (() => {
-  let ac = null, out = null, cur = '', next = 0, n = 0, noiseB = null;
-  const on = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; ac = new A(); noiseB = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } if (ac.state === 'suspended') ac.resume(); return true; };
-  const tone = (t, f, dur, type, vol, dec) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.004); if (dec) g.gain.exponentialRampToValueAtTime(0.0008, t + dur); else { g.gain.setValueAtTime(vol, t + dur - 0.01); g.gain.linearRampToValueAtTime(0, t + dur); } o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02); };
-  const ding = (t, f, v) => { tone(t, f, 0.3, 'sine', v, 1); tone(t, f * 2.76, 0.16, 'sine', v * 0.35, 1); };
-  const say = w => { try { const q = window.speechSynthesis; if (!q) return; q.cancel(); const u = new SpeechSynthesisUtterance(w); u.lang = 'en-GB'; u.rate = 1.15; u.pitch = 0.7; q.speak(u); } catch (e) {} };
-  const PL = {
-    crc: [0.31, t => ding(t, 1050, 0.28)], sc: [0, t => ding(t, 780, 0.34)], cch: [1.0, t => [523, 659, 784].forEach(f => tone(t, f, 1.0, 'sine', 0.09))],
-    cav: [1.5, t => [523, 523, 659, 784, 659, 784].forEach((f, i) => tone(t + i * 0.17, f, 0.15, 'square', 0.07))], horn: [0.5, t => { tone(t, 440, 0.5, 'sawtooth', 0.08); tone(t, 447, 0.5, 'square', 0.05); }],
-    stall: [2.0, t => { for (let i = 0; i < 10; i++) { tone(t + i * 0.104, 2700, 0.055, 'square', 0.05); tone(t + i * 0.104 + 0.02, 3400, 0.03, 'square', 0.03); } setTimeout(() => cur === 'stall' && say('Stall'), 1120); }],
-    shk: [0.25, t => { for (let i = 0; i < 6; i++) { const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); s.buffer = noiseB; f.type = 'bandpass'; f.frequency.value = 340; g.gain.setValueAtTime(0.5, t + i * 0.0415); g.gain.exponentialRampToValueAtTime(0.01, t + i * 0.0415 + 0.035); s.connect(f); f.connect(g); g.connect(out); s.start(t + i * 0.0415, Math.random() * 0.5, 0.04); } }],
-    wind: [1.3, () => say('Windshear')], terr: [1.3, () => say('Pull up')], tcas: [2.6, () => say('Climb, climb')],
-  };
-  const stop = () => { if (out) { try { out.gain.setTargetAtTime(0, ac.currentTime, 0.015); } catch (e) {} out = null; } if (/stall|wind|terr|tcas/.test(cur)) try { speechSynthesis.cancel(); } catch (e) {} cur = ''; };
-  return { on, stop, tick(id) { if (!S.sound || !ac) id = ''; if (id !== cur) { stop(); cur = id; if (id) { out = ac.createGain(); out.gain.value = 0.8; out.connect(ac.destination); next = ac.currentTime + 0.02; n = 0; } } if (!id) return; const p = PL[id]; while (next < ac.currentTime + 0.12) { if (!p[0] && n) return; p[1](Math.max(next, ac.currentTime)); n++; next += p[0] || 1e6; } } };
-})();

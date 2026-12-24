@@ -170,7 +170,7 @@ function updCall() {
 
 /* ---------- Handeln: Knöpfe der Lektionen und des Menüs ---------- */
 function reset() { Object.assign(S, { ch: '', ms: -4, go: true, J: 35, k: 'tool', mat: 'cf', true: false, day: false, P: 0, cgo: false, dm: 'bvid', broke: false, t: 0, tgo: true, v: 3, rub: true, xr: false, u: 0, ugo: true, me: 'us', see: false, px: 0, py: 0, free: false, st: 0, sgo: false, sc: 30, how: 'bond', cat: 1 }); stT = null; }
-const NUM = { ms: 'hit', J: 'hit', P: 'cmp', t: 'fus', v: 'fus', u: 'ndt', st: 'rep', sc: 'rep', cat: 'air' }, FLAG = { true: 'hit', day: 'hit', rub: 'fus', xr: 'fus', see: 'ndt', snd: 'ndt' }, WORD = { k: 'hit', mat: 'hit', dm: 'cmp', me: 'ndt', how: 'rep' }, CHS = { see: 'hit', res: 'cmp', grow: 'cmp', parts: 'fus', cats: 'air', echo: 'ndt', find: 'ndt', cure: 'rep', slope: 'rep' };
+const NUM = { ms: 'hit', J: 'hit', P: 'cmp', t: 'fus', v: 'fus', u: 'ndt', st: 'rep', sc: 'rep', cat: 'air' }, FLAG = { true: 'hit', day: 'hit', rub: 'fus', xr: 'fus', see: 'ndt' }, WORD = { k: 'hit', mat: 'hit', dm: 'cmp', me: 'ndt', how: 'rep' }, CHS = { see: 'hit', res: 'cmp', grow: 'cmp', parts: 'fus', cats: 'air', echo: 'ndt', find: 'ndt', cure: 'rep', slope: 'rep' };
 const drop = () => { S.ms = -4; S.go = true; S.day = false; if (S.view === 'apart' || S.view === 'back') { S.ms = 0.2; } }, ram = () => { S.t = 0; S.tgo = true; }, scan = () => { S.u = 0; S.ugo = true; S.free = false; }; let stT = null;
 function act(c) {
   const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1), to = m => { if (S.mode !== m) act('mode:' + m); };
@@ -238,7 +238,7 @@ function place(dt) {
     if (m === 'hit') S.ms += dt * (S.ms < -0.2 ? 3 : S.ms < 5 ? 1.5 : 4); else if (m === 'cmp') S.P += dt * (S.P < 90 ? 45 : 28); else if (m === 'fus') S.t += dt * (S.t > 1.4 && S.t < 3.4 ? 0.6 : 1); else if (m === 'ndt') S.u += dt * (S.me === 'heat' ? 8 : S.me === 'tap' ? 3.2 : 5.5); else S.st += dt * (S.st > 4 && S.st < 5 ? 0.16 : 0.42);
     const e = m === 'rep' && stT !== null ? stT : endOf(m); if (S[L[0]] >= e) { S[L[0]] = m === 'rep' ? e : endOf(m); S[L[5]] = false; stT = null; if (m === 'cmp') S.broke = true; syncUi(); } if (cT > 0.1) { cT = 0; slider(); acts(); if (m === 'cmp') { $('#PSl').value = S.P; setOut('#POut', pct(S.P)); } if (m === 'rep') $('#rH').textContent = CHN[chart()]; }
   }
-  if (m === 'ndt' && S.me === 'tap' && dt > 0.001 && (S.ugo || S.free)) { TAP.ph += dt * 2.6; if (Math.floor(TAP.ph) !== TAP.n) { TAP.n = Math.floor(TAP.ph); if (!hold) tapSound(); } }
+  if (m === 'ndt' && S.me === 'tap' && dt > 0.001 && (S.ugo || S.free)) { TAP.ph += dt * 2.6; if (Math.floor(TAP.ph) !== TAP.n) { TAP.n = Math.floor(TAP.ph); } }
   u.upd(dt); KUL.look(); if (m === 'hit') setLabel(LT0, { tool: 'Wrench', hail: 'Hailstone', stone: 'Stone' }[S.k], ''); if (m === 'cmp') setLabel(LP, 'Load', pct(S.P)); if (m === 'ndt') setLabel(LTL, TOOLN[S.me], '');
   for (const F of FLOWS) if (shownUp(F.im.parent)) stepFlow(F, dt); if (shT > 0.1 && m !== 'air') { shT = 0; renderer.shadowMap.needsUpdate = true; }
 }

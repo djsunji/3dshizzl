@@ -7,7 +7,7 @@
 - Drei echte Typen nebeneinander: Robinson R44 mit offenem Heckrotor, Airbus H145 mit Fenestron, MD 520N mit NOTAR. Dazu die Airbus H125, deren Hauptrotor im Uhrzeigersinn dreht: alles gespiegelt
 - Drehmoment, Schub am Heck, Kraft der Flosse und Pedal als Pfeile, mit laufender Gierbewegung: Leistung ändern, Füsse still oder Pilot hält die Nase
 - Seitendrift im Schweben und hängende Kufe, Heckrotor mit Verstellung und Schlagen
-- Fenestron waagrecht aufgeschnitten: schnelle Luft an der Lippe, Leitschaufeln mit und ohne, gleiche und ungleiche Blattabstände zum Anhören
+- Fenestron waagrecht aufgeschnitten: schnelle Luft an der Lippe, Leitschaufeln mit und ohne, gleiche und ungleiche Blattabstände im Vergleich
 - NOTAR durchsichtig und als Schnitt durch den Ausleger: Gebläse, Schlitze, Coandă-Effekt mit Druckverteilung, drehbare Düse, Leitwerk im Vorwärtsflug
 - Ausfall des Heckantriebs im Schweben und in Fahrt, klemmende Pedale, Autorotation
 - Compare: Typ, Fahrt, Steigen, Pedale, Masse, Höhe und Ausfälle frei einstellen, mit fünf Diagrammen
@@ -15,7 +15,7 @@
 
 ## Bauen
 
-Die Quellen liegen in `heckrotor/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `28-md520n.js` der MD 520N; `30-heli.js` Lage und Schnitte; `40-luft.js` Luftteilchen an Fenestron und NOTAR; `42-zeichen.js` Pfeile, Schnittbild, Schilder; `50-diagramme.js` Diagramme und Klang; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Ablauf, Kameras, Bedienung).
+Die Quellen liegen in `heckrotor/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `28-md520n.js` der MD 520N; `30-heli.js` Lage und Schnitte; `40-luft.js` Luftteilchen an Fenestron und NOTAR; `42-zeichen.js` Pfeile, Schnittbild, Schilder; `50-diagramme.js` Diagramme; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Ablauf, Kameras, Bedienung).
 
 ```sh
 node heckrotor/src/build.js

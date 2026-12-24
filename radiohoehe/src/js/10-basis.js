@@ -19,7 +19,7 @@ const DEF = {
   h: 1000, bank: 0, pitch: 3, place: 'field', err: 'none', snow: 0,
   beam: true, aux: 'none', path: true, area: false, clouds: true, low: false, ceil: 1500, inst: true,
 };
-const S = Object.assign({ view: 'side', labels: true, night: false, voice: false, t: 0, evT: 0, quiz: null, ac: null }, DEF);
+const S = Object.assign({ view: 'side', labels: true, night: false, t: 0, evT: 0, quiz: null, ac: null }, DEF);
 let FL = null, FL_KEY = '';
 const isFlight = () => S.scn !== 'probe' && S.scn !== 'user';
 function flight() {

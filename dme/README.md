@@ -5,7 +5,7 @@
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/dme](https://djsunji.github.io/3dshizzl/dme/)
 
 - Frage und Antwort in Zeitlupe: orange Wellen vom A321neo, türkise zurück, 50 µs Wartezeit am Boden, 12.36 µs je NM.
-- Impulspaare und Decoder, X- und Y-Kanäle, Paarung der VHF-Frequenz mit dem UHF-Kanal, 63 MHz Abstand, Morsekennung bei 1,350 Hz (mit Ton).
+- Impulspaare und Decoder, X- und Y-Kanäle, Paarung der VHF-Frequenz mit dem UHF-Kanal, 63 MHz Abstand, Morsekennung bei 1,350 Hz.
 - Wessen Antwort ist es? Der zufällige Rhythmus, das Suchfenster, Suchen und Verfolgen, 10 Sekunden Gedächtnis, ein Umweg über den Berg.
 - Schrägentfernung als Dreieck, der Überflug, das falsche Tempo neben der Station, der DME-Bogen, das DME des ILS mit Null an der Schwelle.
 - Region mit 440 km Umkreis: Horizont über der gekrümmten Erde und bis zu 240 Flugzeuge an einer Station. Bei Überlastung bleiben die stärksten Signale.

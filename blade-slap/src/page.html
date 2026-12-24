@@ -111,7 +111,6 @@
   #hint{display:none}
 }
 /* Blade Slap & Rotor Noise */
-#tonBtn[aria-pressed=true]{color:var(--ar-primary)!important}
 #timebar #rateBtn{min-width:40px;padding:0 8px;font:700 12.5px/1 var(--ar-font);background:transparent;color:var(--ar-text)}
 #timebar #rateBtn:hover{background:var(--ar-accent-bg)}
 .quiz-on #hud,.quiz-on #legend{display:none!important}
@@ -203,7 +202,7 @@ body.ar-body.ar-body.ar-body #legend.karte:not([hidden]){display:grid!important}
   <div id="call" role="status" aria-live="polite"></div>
   <div id="hud"><div class="hh"><b id="hudT">R44</b></div><div id="hudB"></div></div>
   <div id="legend" hidden></div>
-  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><input type="range" id="tSl" min="0" max="360" step="1" value="0" aria-label="Position of the blade"><button type="button" class="sec" id="tonBtn" aria-pressed="false" aria-label="Sound on" title="Sound"></button><button type="button" class="sec" id="rateBtn" title="Slow motion">1:40</button></div>
+  <div id="timebar" role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button><input type="range" id="tSl" min="0" max="360" step="1" value="0" aria-label="Position of the blade"><button type="button" class="sec" id="rateBtn" title="Slow motion">1:40</button></div>
   <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
 </main>
 <aside class="ar-side" aria-label="Menu">

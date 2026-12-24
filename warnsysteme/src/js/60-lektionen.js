@@ -11,7 +11,7 @@ const LESSONS = [
   { t: 'Two senses at once', s: 'Light and sound', set: { one: 'hyd', view: 'lights' }, labels: ['MASTER WARN', 'MASTER CAUT'],
     b: `<p>A pilot who looks outside misses a light. A pilot who listens to the radio misses a sound. So warnings and cautions must reach <b>two senses</b>, here eye and ear.</p>
 <ul><li>Red warning: flashing light and a <b>repeating</b> chime until someone reacts.</li><li>Amber caution: steady light and <b>one</b> chime.</li><li>The lights sit in the glareshield, close to the line of sight.</li></ul>`,
-    acts: [['one:fire', 'Red warning'], ['one:hyd', 'Amber caution'], ['key:mw', 'Press MASTER WARN'], ['key:mc', 'Press MASTER CAUT'], ['sound:1', 'Sound on or off']],
+    acts: [['one:fire', 'Red warning'], ['one:hyd', 'Amber caution'], ['key:mw', 'Press MASTER WARN'], ['key:mc', 'Press MASTER CAUT']],
     x: 'The attention getters are the master lights and the sound. They say how urgent it is. The display then says what it is.',
     q: { q: 'Which sound belongs to an amber caution on the A320 family?', a: ['A continuous repetitive chime', 'A cricket', 'A single chime', 'A cavalry charge'], c: 2, why: 'One single chime. The continuous repetitive chime goes with red warnings.' } },
   { t: 'From the sensor to the loudspeaker', s: 'FWC and SDAC', set: { one: 'fire', view: 'path' }, labels: ['FWC 1', 'SDAC 1', 'Loudspeaker', 'Master lights', 'E/WD'],
@@ -23,7 +23,7 @@ const LESSONS = [
   { t: 'Time-critical warnings', s: 'No time to read a list', set: { one: 'terr', view: 'pfd' }, labels: [],
     b: `<p>Some dangers leave only seconds. These warnings <b>speak the action</b> and put it on the PFD, where the pilot already looks.</p>
 <ul><li>Stall, windshear, terrain and a TCAS resolution advisory each have their own voice or sound.</li><li>There is no checklist to read first. The memory action comes at once.</li><li>The words also show on the primary flight display.</li></ul>`,
-    acts: [['one:terr', 'Terrain'], ['one:wind', 'Windshear'], ['one:tcas', 'TCAS'], ['one:stall', 'Stall'], ['sound:1', 'Sound on or off']],
+    acts: [['one:terr', 'Terrain'], ['one:wind', 'Windshear'], ['one:tcas', 'TCAS'], ['one:stall', 'Stall']],
     x: 'Time-critical warnings need a unique voice or tone and a visual indication in the primary field of view of each pilot.',
     q: { q: 'Where must the visual part of a time-critical warning appear?', a: ['In the primary field of view of each pilot', 'On the overhead panel', 'On the status page', 'In the cabin'], c: 0, why: 'The crew must act within seconds, so it appears where they already look.' } },
   { g: 'Before and during take-off' },
@@ -55,7 +55,7 @@ const LESSONS = [
   { t: 'Overspeed', s: 'Faster than the aircraft allows', set: { scn: 'over', view: 'pfd' }, labels: [],
     b: `<p>A steep descent with too much thrust. Watch the red and black band on the speed scale. A few knots <b>above VMO</b> the chime starts.</p>
 <ul><li>Here VMO is 350 kt. The warning comes at VMO + 4 kt, or at MMO + 0.006.</li><li>It works for flaps and gear too: above VFE or VLE.</li><li>You cannot cancel it. Only a <b>lower speed</b> stops it.</li></ul>`,
-    acts: [['key:mw', 'Try to cancel it'], ['do:slow', 'Idle, speed brakes'], ['scn:over', 'Again'], ['view:ewd', 'The message'], ['sound:1', 'Sound on or off']],
+    acts: [['key:mw', 'Try to cancel it'], ['do:slow', 'Idle, speed brakes'], ['scn:over', 'Again'], ['view:ewd', 'The message']],
     x: 'A speed warning must sound before VMO + 6 kt or MMO + 0.01, with a sound that differs from all others. It stops only when you are below the limit.',
     q: { q: 'How does the crew stop an overspeed warning?', a: ['Press MASTER WARN', 'Press CLR', 'Slow down below the limit', 'Pull the circuit breaker'], c: 2, why: 'The warning stays as long as the danger stays. It ends only below VMO, MMO or VFE.' } },
   { t: 'VMO and MMO', s: 'Two limits, one warning', set: { scn: 'over', view: 'out', chart: 'lim', tab: 1 }, labels: [],
@@ -67,19 +67,19 @@ const LESSONS = [
   { t: 'Stall warning', s: 'It listens to the angle of attack', set: { scn: 'stall', view: 'vane' }, labels: ['Airflow', 'Warning angle', 'Fuselage axis'],
     b: `<p>The thrust is idle and the pilot holds the height. The aircraft slows, the nose rises, and the small <b>vane</b> on the fuselage turns with the airflow. When it reaches the red line, the warning starts.</p>
 <ul><li>The warning measures <b>angle of attack</b>, not airspeed.</li><li>It must come at least 5 kt or 5 % before the stall.</li><li>Lower the nose: the vane turns back and the warning stops.</li></ul>`,
-    acts: [['do:nose', 'Nose down'], ['scn:stall', 'Again'], ['view:pfd', 'PFD'], ['view:out', 'Outside'], ['key:mw', 'Try to cancel it'], ['sound:1', 'Sound on or off']],
+    acts: [['do:nose', 'Nose down'], ['scn:stall', 'Again'], ['view:pfd', 'PFD'], ['view:out', 'Outside'], ['key:mw', 'Try to cancel it']],
     x: 'The warning must begin at the greater of 5 kt or 5 % above the stall speed when slowing by 1 kt per second. A light alone is not enough. Flap position and, at high altitude, Mach change the warning angle.',
     q: { q: 'What does a stall warning system measure?', a: ['Pitch attitude', 'Indicated airspeed', 'Angle of attack', 'Load factor only'], c: 2, why: 'A wing always stalls at a critical angle of attack, whatever the speed.' } },
   { t: 'The flapper switch', s: 'Stall warning of light aircraft', set: { bench: 'flapper', a: 5 }, labels: ['Tab', 'Stagnation point', 'Horn'],
     b: `<p>The air splits at the <b>stagnation point</b>. At a low angle of attack this point is above the small tab, and the air pushes the tab down. The switch is open.</p>
 <ul><li>Raise the angle of attack: the stagnation point moves down and back.</li><li>When it is below the tab, the air flows <b>up</b> and lifts the tab. The switch closes and the horn sounds.</li><li>Move the slider below the picture to find the angle.</li></ul>`,
-    acts: [['a:5', '5°'], ['a:9', '9°'], ['a:12', '12°'], ['sound:1', 'Sound on or off'], ['view:shaker', 'Stick shaker']],
+    acts: [['a:5', '5°'], ['a:9', '9°'], ['a:12', '12°'], ['view:shaker', 'Stick shaker']],
     x: 'Flapper switch: the stagnation point moves below the vane, the airflow lifts it, the contact closes. It works with angle of attack, but it does not know the flap position.',
     q: { q: 'Why does the tab of a flapper switch lift?', a: ['The airspeed falls below VS', 'The stagnation point moves below the tab', 'The static pressure rises', 'The flaps extend'], c: 1, why: 'With a high angle of attack the stagnation point moves down and back. The flow at the tab then runs upward.' } },
   { t: 'Shaker and pusher', s: 'Warning you can feel', set: { bench: 'shaker', a: 8 }, labels: ['AoA vane', 'Stick shaker', 'Stick pusher', 'Computer'],
     b: `<p>With a control column the warning can go through the hands. A motor with an <b>unbalanced weight</b> shakes the column before the stall.</p>
 <ul><li>At the warning angle the computer starts the <b>stick shaker</b>. That is a warning.</li><li>If the angle rises further, a <b>stick pusher</b> moves the column forward. That is an action.</li><li>Pushers are used where a deep stall threatens, for example with a T-tail.</li></ul>`,
-    acts: [['a:8', '8°'], ['a:12', '12°: shaker'], ['a:16', '16°: pusher'], ['a:5', 'Lower again'], ['sound:1', 'Sound on or off']],
+    acts: [['a:8', '8°'], ['a:12', '12°: shaker'], ['a:16', '16°: pusher'], ['a:5', 'Lower again']],
     x: 'Shaker = artificial stall warning. Pusher = stall prevention: it pitches the nose down by itself. The computer uses angle of attack, flap position and often Mach or thrust.',
     q: { q: 'What is the task of a stick pusher?', a: ['To warn with vibration only', 'To push the nose down before the stall becomes dangerous', 'To trim the aircraft', 'To help with crosswind'], c: 1, why: 'The shaker warns. The pusher acts and lowers the nose, mainly on aircraft with a risk of deep stall.' } },
   { t: 'Warning or protection?', s: 'Two ways to stay out of the stall', set: { scn: 'stalln', view: 'vane' }, labels: ['Warning angle', 'Airflow'],
@@ -97,7 +97,7 @@ const LESSONS = [
   { t: 'Altitude alert', s: 'Approaching and leaving', set: { scn: 'alt', view: 'pfd' }, labels: [],
     b: `<p>6,000 ft is selected, and the aircraft climbs. It gives a short tone <b>when you come close</b>. This pilot does not level off, so the alert returns, and now it stays.</p>
 <ul><li>Here the first alert comes 750 ft before the selected altitude.</li><li>The second comes when the aircraft has reached it and then leaves it by more than 250 ft.</li><li>With the gear down, or on the glide slope, it is switched off.</li></ul>`,
-    acts: [['do:level', 'Level off'], ['key:mw', 'Silence it'], ['scn:alt', 'Again'], ['view:seat', 'From the seat'], ['sound:1', 'Sound on or off']],
+    acts: [['do:level', 'Level off'], ['key:mw', 'Silence it'], ['scn:alt', 'Again'], ['view:seat', 'From the seat']],
     x: 'The altitude alert compares the selected altitude with the barometric altitude. It protects against a level bust. It knows nothing about terrain: that is the task of the GPWS.',
     q: { q: 'What does an altitude alerting system compare?', a: ['Radio altitude and terrain', 'Selected altitude and barometric altitude', 'Cabin altitude and aircraft altitude', 'GPS height and geoid'], c: 1, why: 'It warns when you approach or leave the altitude set by the crew.' } },
   { g: 'Working with ECAM' },
