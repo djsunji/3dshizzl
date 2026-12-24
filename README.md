@@ -312,7 +312,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>061 General Navigation</b> (9)</summary>
+<summary><b>061 General Navigation</b> (10)</summary>
 
 **Earth, time & charts**
 
@@ -328,6 +328,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Relative Motion & Closing Speed](relative-motion/)
 - [VFR Navigation: Chart, Clock & Compass in a C172](sichtnavigation/)
 - [Mental Maths for Pilots](mental-maths/)
+- [The Flight Computer](flight-computer/)
 
 </details>
 
