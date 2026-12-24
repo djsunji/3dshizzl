@@ -197,7 +197,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>033 Flight Planning</b> (11)</summary>
+<summary><b>033 Flight Planning</b> (12)</summary>
 
 **Plan & fuel**
 
@@ -213,6 +213,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Step Climb & Optimum Altitude](step-climb/)
 - [Descent & Glide Path Planning](sinkflug/)
 - [Minimum Altitudes & Route Charts](mindesthoehen/)
+- [Free Route Airspace](free-route-airspace/)
 
 **Charts**
 
