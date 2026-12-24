@@ -77,12 +77,13 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (37)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (38)</summary>
 
 **Engines & propellers**
 
 - [How a Turbofan Engine Works](leap-1a/)
 - [Thrust & Propulsive Efficiency](thrust/)
+- [Engine Intakes](engine-intakes/)
 - [Inside the Compressor](verdichter/)
 - [Turbine Blades, Cooling & Creep](turbinenschaufeln/)
 - [Inside the Combustion Chamber](brennkammer/)
