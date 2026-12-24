@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-301 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+305 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (24)</summary>
@@ -134,11 +134,12 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>022 Instrumentation</b> (13)</summary>
+<summary><b>022 Instrumentation</b> (14)</summary>
 
 **Instruments & sensors**
 
 - [Flight Instruments: Pitot-Static, Gyros & Compass](instrumente/)
+- [AHRS & MEMS Gyros](ahrs/)
 - [Airspeeds: IAS to Mach](airspeeds/)
 - [Sensors & Engine Instruments](sensoren/)
 - [Radio Altimeter](radiohoehe/)
@@ -334,7 +335,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>061 General Navigation</b> (10)</summary>
+<summary><b>061 General Navigation</b> (11)</summary>
 
 **Earth, time & charts**
 
@@ -342,6 +343,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Time, Sunrise & Twilight](zeit/)
 - [Chart Projections: Mercator, Lambert & Polar Stereographic](karten/)
 - [Polar & Grid Navigation](polar-grid/)
+- [Star Navigation](star-navigation/)
 
 **Compass & dead reckoning**
 
@@ -383,7 +385,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (26)</summary>
+<summary><b>070 Operational Procedures</b> (27)</summary>
 
 **Hazards & emergencies**
 
@@ -405,6 +407,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Operations**
 
 - [Operator, AOC & Safety Management](operator/)
+- [Flight Data Monitoring](flight-data-monitoring/)
 - [Electronic Flight Bag](efb/)
 - [Pushback, Jet Blast & Ground Handling](pushback/)
 - [De-icing Fluids & Holdover Time](enteisung/)
@@ -462,7 +465,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (10)</summary>
+<summary><b>082 Principles of Flight (H)</b> (11)</summary>
 
 **Rotor aerodynamics**
 
@@ -471,6 +474,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Rotor Heads](rotorkoepfe/)
 - [Rotor Configurations](rotor-configurations/)
 - [Tiltrotor & Compound Helicopter](tiltrotor/)
+- [Rotor Vibration, Track & Balance](rotor-balance/)
 
 **Engine failure & autorotation**
 
