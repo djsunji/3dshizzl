@@ -367,7 +367,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>062 Radio Navigation</b> (17)</summary>
+<summary><b>062 Radio Navigation</b> (18)</summary>
 
 **Radio aids & radar**
 
@@ -377,6 +377,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [DME from the Inside](dme/)
 - [NDB & ADF from the Inside](ndb/)
 - [VOR from the Inside](vor/)
+- [VDF & Homing](vdf-homing/)
 - [ILS from the Inside](ils/)
 - [GBAS & MLS](gbas-mls/)
 - [Primary, Secondary & Weather Radar](radar/)
