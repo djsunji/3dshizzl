@@ -4,11 +4,11 @@ function neu(from) { SIM = AF.newSim(S.scn, { ph: S.hph, th: S.hth, from: from &
 const night = () => S.mode === 'fly' && S.scn === 'x498';
 let nightOn = null;
 function lights() {
-  const m = S.mode, f = m === 'fly', d = isDark(), n = night(); if (nightOn !== n) { nightOn = n; const D = THEME[n || d ? 'dark' : 'light']; skyU.uTop.value.set(D.top); skyU.uHor.value.set(D.hor); skyU.uBot.value.set(D.bot); skyU.uDark.value = n || d ? 1 : 0; groundU.uFog.value.set(D.hor); groundU.uDark.value = n || d ? 1 : 0; }
-  hemiL.intensity = f ? n ? 0.4 : TH.hemi : d ? 0.42 : 0.5; keyL.intensity = f ? n ? 0.34 : TH.key : m === 'field' ? 0.7 : d ? 0.12 : 0.2; labL.intensity = m === 'bench' || m === 'test' ? d ? 1.05 : 0.95 : 0; labL.visible = !f;
+  const m = S.mode, f = m === 'fly', d = isDark(), n = night(); if (nightOn !== n) { nightOn = n; const D = n ? NIGHT : THEME[d ? 'dark' : 'light']; skyU.uTop.value.set(D.top); skyU.uHor.value.set(D.hor); skyU.uBot.value.set(D.bot); skyU.uDark.value = n || d ? 1 : 0; groundU.uFog.value.set(D.hor); groundU.uDark.value = n || d ? 1 : 0; groundU.uLight.value = n ? 1.7 : d ? 1.35 : 1.16; skyU.uGlow.value.set(n ? '#3c2614' : d ? '#3a2418' : '#1c140a'); keyL.color.set(n || d ? '#a9c0ff' : '#ffe6c2').convertSRGBToLinear(); if (CU.U) { CU.U.uDark.value = n || d ? 1 : 0; CU.U.uTint.value.set(n ? '#9fb2dc' : d ? '#b4c2e4' : '#fffaf0'); CU.sh.material.opacity = 0.34; } }
+  hemiL.intensity = f ? n ? NIGHT.hemi : TH.hemi : d ? 0.42 : 0.5; keyL.intensity = f ? n ? NIGHT.key : TH.key : m === 'field' ? 0.7 : d ? 0.12 : 0.2; labL.intensity = f ? 0 : m === 'field' ? d ? 1.1 : 1.0 : d ? 1.15 : 1.05; labL.visible = !f; keyL.castShadow = f; const E_ = f ? n || d ? ENVS.night : ENVS.day : ENVS.lab; if (scene.environment !== E_) scene.environment = E_;
 }
 function setMode(m) { const nu = S.mode !== m; S.mode = m; const f = m === 'fly'; LAB.visible = m === 'bench' || m === 'test'; FIELD.visible = m === 'field'; FLY.visible = f; sky.visible = ground.visible = f; CU.show(f); if (!f) APT.visible = false; scene.background = f ? null : BGT.t; if (m !== 'test') stopTest(); lights(); return nu; }
-themeHooks.push(d => { floorM.opacity = d ? 0.45 : 0.24; nightOn = null; if (SIM) lights(); });
+themeHooks.push(d => { floorM.opacity = d ? 0.5 : 0.2; POOL.material.opacity = d ? 0.16 : 0.9; nightOn = null; if (SIM) lights(); });
 /* ---------- Eigener Versuch ---------- */
 // Q: noch zu prüfende Anzeigen, i: laufender Versuch, st: wait (geradeaus), show (Schräglage da, Eingabe erwartet), after (Antwort), end
 const TS = { on: 0, f: 'W', Q: [], L: [], A: [], i: 0, st: 'idle', t: 0, ph: 0, a0: 0, msg: '' };

@@ -13,7 +13,7 @@
 
 ## Bauen
 
-Die Quellen liegen in `attitude-formats/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Anzeigearten, Flüge, Daten von Flug 498, Studien, Versuch und Aufgaben, auch mit `node` prüfbar; `10-basis.js` Zustand; `30-flugzeug.js` DA42, Saab 340B, farbige Schatten; `40-instrument.js` die offenen Instrumente; `45-feld.js` hundert kleine Flugzeuge; `50-anzeigen.js` gezeichnete Horizonte und Karten; `55-ablauf.js` Befehle und Reaktionstest; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, geteiltes Bild, Menü, Bedienung).
+Die Quellen liegen in `attitude-formats/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Anzeigearten, Flüge, Daten von Flug 498, Studien, Versuch und Aufgaben, auch mit `node` prüfbar; `10-basis.js` Zustand; `28-licht.js` Sonne, Spiegelbild des Himmels, Schatten, Lichtschein; `30-flugzeug.js` DA42, Saab 340B, farbige Schatten; `40-instrument.js` die offenen Instrumente; `45-feld.js` hundert kleine Flugzeuge; `50-anzeigen.js` gezeichnete Horizonte und Karten; `55-ablauf.js` Befehle und Reaktionstest; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, geteiltes Bild, Menü, Bedienung).
 
 ```sh
 node attitude-formats/src/build.js
