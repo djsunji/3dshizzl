@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-298 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+303 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (24)</summary>
@@ -77,7 +77,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (42)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (43)</summary>
 
 **Engines & propellers**
 
@@ -128,6 +128,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Airframe Loads & Fatigue](struktur/)
 - [How an Airliner Is Built](bauweise/)
 - [Fly-by-Wire: Control Laws & Protections](fly-by-wire/)
+- [Whole-Aircraft Parachute](airframe-parachute/)
 - [Principles of Flight & Aircraft Systems](e195-e2/)
 
 </details>
@@ -237,7 +238,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>040 Human Performance</b> (17)</summary>
+<summary><b>040 Human Performance</b> (18)</summary>
 
 **Body & health**
 
@@ -256,6 +257,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Inside a Full Flight Simulator](flight-simulator/)
 - [Cockpit Design & Ergonomics](cockpit-design/)
 - [Situational Awareness](situational-awareness/)
+- [Sterile Cockpit & Checklists](sterile-cockpit/)
 - [Stress & Decision Making](stress-entscheidung/)
 - [Automation Surprise](automation-surprise/)
 - [Pilot Monitoring](pilot-monitoring/)
@@ -333,7 +335,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>061 General Navigation</b> (10)</summary>
+<summary><b>061 General Navigation</b> (11)</summary>
 
 **Earth, time & charts**
 
@@ -341,6 +343,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Time, Sunrise & Twilight](zeit/)
 - [Chart Projections: Mercator, Lambert & Polar Stereographic](karten/)
 - [Polar & Grid Navigation](polar-grid/)
+- [Star Navigation](star-navigation/)
 
 **Compass & dead reckoning**
 
@@ -460,7 +463,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (9)</summary>
+<summary><b>082 Principles of Flight (H)</b> (11)</summary>
 
 **Rotor aerodynamics**
 
@@ -469,6 +472,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Rotor Heads](rotorkoepfe/)
 - [Rotor Configurations](rotor-configurations/)
 - [Tiltrotor & Compound Helicopter](tiltrotor/)
+- [Rotor Vibration, Track & Balance](rotor-balance/)
 
 **Engine failure & autorotation**
 
@@ -477,6 +481,10 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Slope landing & rollover**
 
 - [Slope Landing & Dynamic Rollover](slope-rollover/)
+
+**Ground resonance**
+
+- [Ground Resonance](ground-resonance/)
 
 **Stability & autopilot**
 
