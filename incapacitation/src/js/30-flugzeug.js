@@ -50,7 +50,7 @@ function setInside(v) {
   if (cutV !== front || on !== wasIn) { wasIn = on; cutV = front; FRONTCUT.forEach(o => { o.visible = !front; }); for (const k of SKINP) if (E.G[k]) E.G[k].visible = !front; }
 }
 
-/* ---------- Menschen: durchsichtig, mit Gehirn, Herz und Adern (gemeinsam/glasmensch.js) ---------- */
+/* ---------- Menschen: durchsichtig, nur die Hülle (gemeinsam/glasmensch.js) ---------- */
 const GM = makeGlasmensch(T, { low: matchMedia('(pointer: coarse)').matches });
 const PPL = group(ACF), HIPY = 3.815, SX = 2.86, SZ = 0.56;
 const CAP = GM.person({ tint: '#8fc0ff', stripes: 4, headset: true }), FOP = GM.person({ tint: '#74dcc6', stripes: 3, headset: true }), CCP = GM.person({ tint: '#cda6ff', stand: true });
@@ -64,7 +64,7 @@ function reach(p, k, tgt, w) {
 const armRest = (p, sit) => p.userData.arms.forEach(a => { a.sh.rotation.set(0, a.s * 0.3 * sit, 0.1 * sit); a.el.rotation.set(0, 0, sit ? -0.2 : -1.35); });
 const legSit = (p, sit, ph) => p.userData.legs.forEach(l => { const w = ph === undefined ? 0 : Math.sin(ph + (l.s > 0 ? Math.PI : 0)) * 0.42; l.hip.rotation.z = lerp(-Math.PI / 2 + w, 0, sit); l.kn.rotation.z = lerp(Math.PI / 2 - Math.max(0, -Math.sin(ph === undefined ? 0 : ph + 1 + (l.s > 0 ? Math.PI : 0))) * 0.5, 0.06, sit); });
 const eyes = (p, shut) => p.userData.state({ shut });
-// Zustand des Körpers: wach 1…0 (Gehirn), blass 0…1, Puls
+// Zustand des Körpers: wach 1…0 (die Hülle wird grau), blass 0…1
 const body = (p, brain, sick, beat) => p.userData.state({ brain, sick, beat });
 
 /* ---------- Ziele für die Hände, Licht für die Priorität ---------- */
