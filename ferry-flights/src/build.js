@@ -1,7 +1,7 @@
 // Baut ferry-flights/index.html aus page.html, base.css, dem gemeinsamen Rahmen und den Volumenwolken (../../gemeinsam), der A321neo
 // (a321neo/), der Boeing 747-8 (b747-8/, über gemeinsam/flugzeug-auszug.js) und den Skripten in js/ (der Reihe nach). Szene, Wolken,
 // Windpfeile und Flughafen kommen aus seitenwind/, die Landschaft aus vogelschlag/ (dort liegen die drei Luftbilder), Staatsgrenzen und
-// Europakarte aus free-route-airspace/ (dort liegen karte.webp und karte-hoehe.webp).
+// Höhenkarte aus free-route-airspace/ (dort liegt karte-hoehe.webp); relief.webp kommt aus ../werkzeug/relief.py.
 // Aufruf: node ferry-flights/src/build.js
 const fs = require('fs'), path = require('path');
 const here = __dirname, repo = path.join(here, '..', '..');

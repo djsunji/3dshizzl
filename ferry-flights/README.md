@@ -8,7 +8,7 @@
 - Pfeile für den Schub und Bögen für die Drehung: rot drehen die Triebwerke, blau halten Seitenruder und Bugräder dagegen
 - Seitenwind, Masse, nasse Piste, stehendes oder drehendes Triebwerk, Ausfall eines zweiten Triebwerks
 - Sicherungsstifte mit roten Fahnen an allen drei Beinen, Flug mit Fahrwerk unten neben dem normalen Flug
-- Europakarte mit echtem Relief: Reichweite, Gipfelhöhe und der Weg um die Alpen
+- Europakarte mit scharfem Relief, Meerestiefe und Dunst: Reichweite, Gipfelhöhe und der Weg um die Alpen
 - Permit to fly und die Erlaubnis der Staaten auf dem Weg
 - Übung: Schubhebel, Seitenruder und Bugräder selbst bedienen, mit Bewertung
 - Echte Fälle: DC-8 in Kansas City 1995 und Hapag-Lloyd 3378 im Jahr 2000
@@ -16,14 +16,14 @@
 
 ## Bauen
 
-Die Quellen liegen in `ferry-flights/src/`: `page.html`, `base.css` und `js/` (`03-hoehen.js` höchste Geländepunkte je 25 km; `06-ferry.js` Rechenkern für Start, Flug und Strecken, auch mit `node` nutzbar; `10-basis.js`; `33-bild.js` Flugzeuge, Pfeile, Stifte; `42-ablauf.js` abspielen und Übung; `45-karte.js` Europakarte; `47-schilder.js`; `50-anzeige.js`; `60-lektionen.js`; `70-start.js`).
+Die Quellen liegen in `ferry-flights/src/`: `page.html`, `base.css` und `js/` (`03-hoehen.js` höchste Geländepunkte je 25 km; `06-ferry.js` Rechenkern für Start, Flug und Strecken, auch mit `node` nutzbar; `10-basis.js`; `21-licht.js` Sonne, Himmel, Wasser und Spiegelungen; `33-bild.js` Flugzeuge, Pfeile, Abgasstrahl, Stifte; `42-ablauf.js` abspielen und Übung; `45-karte.js` Europakarte; `47-schilder.js`; `50-anzeige.js`; `60-lektionen.js`; `70-start.js`).
 
 ```sh
 node ferry-flights/src/build.js
 node ferry-flights/src/pruefen.js
 ```
 
-`build.js` fügt alles zu `ferry-flights/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`, die Szene aus `seitenwind/` und `vogelschlag/`, die Karte aus `free-route-airspace/`, die Flugzeuge aus `b747-8/` und `a321neo/`. Nach Änderungen dort muss diese Seite neu gebaut werden. Die Luftbilder lädt die Seite aus `vogelschlag/`, die Kartenbilder aus `free-route-airspace/`. `ferry-flights/werkzeug/hoehen.py` hat die Höhendaten aus den AWS Terrain Tiles berechnet und ist nur bei einem neuen Gebiet nötig. Für automatische Prüfungen gibt es `window.FERRY`.
+`build.js` fügt alles zu `ferry-flights/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`, die Szene aus `seitenwind/` und `vogelschlag/`, die Karte aus `free-route-airspace/`, die Flugzeuge aus `b747-8/` und `a321neo/`. Nach Änderungen dort muss diese Seite neu gebaut werden. Die Luftbilder lädt die Seite aus `vogelschlag/`, die Höhenkarte aus `free-route-airspace/`. Das Kartenbild `relief.webp` liegt hier und kommt aus `ferry-flights/werkzeug/relief.py` (Höhen und Meerestiefe aus den AWS Terrain Tiles, Farbe des Landes aus der Karte von `free-route-airspace/`). `ferry-flights/werkzeug/hoehen.py` hat die Höhendaten aus den AWS Terrain Tiles berechnet und ist nur bei einem neuen Gebiet nötig. Für automatische Prüfungen gibt es `window.FERRY`.
 
 ## Hinweis
 

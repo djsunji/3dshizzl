@@ -28,18 +28,18 @@ function fit(pts_, d, fill) {
 function camPose(id) {
   const asp = Math.max(0.5, stage.clientWidth / Math.max(1, stage.clientHeight)), f = Math.max(phone() ? 1.1 : 1, 1.35 / asp), P = (t, o) => ({ t, p: t.clone().add(o.multiplyScalar(f)) }), sc = S.scene;
   if (sc === 'map') {
-    const R = MAP.R, pt = d => mapPt(R, d, FY.lvl(R, MAP.tp.c.fl, d)); if (id === 'chaseM') { const p = MJET.position.clone(), a = FY.ptAt(R, cur.d).dir; return P(p.add(V(0, -0.2, 0)), V(-Math.cos(a) * 9 + Math.sin(a) * 9, 5.5, Math.sin(a) * 9 + Math.cos(a) * 9)); }
-    if (id === 'range') { return fit([[-1, -0.9], [1, -0.9], [-1, 0.9], [1, 0.9]].map(q => V(q[0] * MW * 0.46, 0, q[1] * MH * 0.46)), V(0, 1, 0.55), 1); }
+    const R = MAP.R, pt = d => mapPt(R, d, FY.lvl(R, MAP.tp.c.fl, d)); if (id === 'chaseM') { const p = MJET.position.clone(), a = FY.ptAt(R, cur.d).dir; return P(p.add(V(0, -0.2, 0)), V(-Math.cos(a) * 11 + Math.sin(a) * 10, 5.2, Math.sin(a) * 11 + Math.cos(a) * 10)); }
+    if (id === 'range') { return fit([[-1, -0.9], [1, -0.9], [-1, 0.9], [1, 0.9]].map(q => V(q[0] * MW * 0.37, 0, q[1] * MH * 0.41)), V(0, 1, 0.55), 1); }
     if (id === 'alps') { const z = S.out ? R.nm - (R.k === 'd' ? 70 : 170) : R.nm - 90, a = Math.max(MAP.xf ? MAP.xf + 60 : 0, R.nm * 0.6), L = []; for (let i = 0; i <= 8; i++) L.push(pt(lerp(a, z, i / 8))); return fit(L, V(-0.75, 0.55, 0.85), 0.62); }
     const L = []; for (let i = 0; i <= 24; i++) L.push(pt(R.nm * i / 24)); const O = MAP.O; if (S.show === 'story') L.push(V(APD.HAJ.p.x, 0, APD.HAJ.p.z)); else for (let i = 0; i <= 12; i++) L.push(mapPt(O, O.nm * i / 12, 0)); return fit(L, V(0.1, 1, 0.82), 0.86);
   }
   if (sc === 'prep') {
-    if (S.what === 'pins') { if (id === 'gearM') return P(acPt(0.2, 1.3, -3.5), V(4.0, -0.25, 3.4)); if (id === 'gearN') return P(acPt(16.8, 1.25, -0.2), V(2.6, 0.35, -3.6)); return P(acPt(5, 2.6, 0), V(24, 9, -44)); }
+    if (S.what === 'pins') { if (id === 'gearM') return P(acPt(0.3, 1.45, -3.7), V(3.1, 0.12, -4.3)); if (id === 'gearN') return P(acPt(16.8, 1.25, -0.2), V(2.6, 0.35, -3.6)); return P(acPt(5, 2.6, 0), V(24, 9, -44)); }
     const e = J7[S.dead - 1] || { x: 1.5, y: 3.8, z: -21 }, p = jPt(e.x + 1.4, e.y, e.z); return id === 'engS' ? P(p.add(V(-2.6, 0, 0)), V(3, 1.6, -17)) : P(p, V(11.5, 1.2, -6.2));
   }
   const c = (sc === 'gd' ? craft : jumbo).position.clone(); if (sc === 'gd') { if (id === 'chase') return P(c.add(V(4, 3, 0)), V(-52, 13, 24)); if (id === 'way') { const g = Math.max(120, pathH(0, 8000) - pathH(1, 8000)); return P(MID.position.clone().add(V(g * 0.2, 0, 0)), V(g * 0.8, g * 0.25 + 12, g * 2.6)); } return P(c.add(V(2, 5, 0)), V(16, 5, 66)); }
   if (id === 'top') return P(c.add(V(12, 0, 0)), V(-0.1, 175, 0.01)); if (id === 'chase') return P(c.add(V(4, 6, 0)), V(-100, 32, 0.1)); if (id === 'side') return P(c.add(V(2, 6, 0)), V(26, 12, 108));
-  return P(c.add(V(4, 5, 0)), V(104, 17, -34));
+  return P(c.add(V(4, 5, 0)), V(94, 15, -36));
 }
 let tw = null;
 function go(id, instant) {
@@ -97,7 +97,7 @@ let last = performance.now(), lastUi = 0; const _b = V(0, 0, 0), _d = V(0, 0, 0)
 function step(now, dt) {
   const run = S.play ? dt : 0, sc = S.scene, mp = sc === 'map', F0 = follow(); shift(dt); if (F0) _b.copy(F0.position);
   if (S.play) { if (sc === 'live') stepLive(dt); else if (sc !== 'prep') { S.t = Math.min(RUN.T, S.t + dt * S.rate); if (S.t >= RUN.T) { S.play = false; syncUi(); } } }
-  if (dirty || S.play) placeAll(run); _d.set(0, 0, 0); if (F0) _d.copy(F0.position).sub(_b);
+  FLOW.value = (FLOW.value + dt) % 1000; if (S.play) dirty = true; if (dirty || S.play) placeAll(run); _d.set(0, 0, 0); if (F0) _d.copy(F0.position).sub(_b);
   for (const f of FANS) { f.w += (f.target - f.w) * Math.min(1, dt * 0.8); f.a += run * f.w * 9; f.set(f.a); } spin7(run); if (!mp) acLights(now / 1000); if (S.play || tw) dirty = true; const delta = _d;
   if (CUSTOM(S.view)) ownCam();
   else if (tw) { const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; for (const v of [tw.p0, tw.p1, tw.t0, tw.t1]) v.add(delta); camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e); if (u >= 1) tw = null; dirty = true; camera.lookAt(controls.target); }
