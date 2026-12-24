@@ -30,10 +30,10 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-265 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+268 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
-<summary><b>010 Air Law</b> (23)</summary>
+<summary><b>010 Air Law</b> (24)</summary>
 
 **Rules & airspace**
 
@@ -48,6 +48,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Aerodromes**
 
 - [Aerodrome Design: Obstacle Surfaces & Safety Areas](flugplatz/)
+- [Runway Strength: ACR & PCR](runway-strength/)
 - [Runway Lighting, Markings & Radio Aids](piste/)
 - [Heliport Design](heliport/)
 - [Taxiing, Signs & Runway Incursion](rollen/)
@@ -312,7 +313,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>061 General Navigation</b> (9)</summary>
+<summary><b>061 General Navigation</b> (10)</summary>
 
 **Earth, time & charts**
 
@@ -328,6 +329,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Relative Motion & Closing Speed](relative-motion/)
 - [VFR Navigation: Chart, Clock & Compass in a C172](sichtnavigation/)
 - [Mental Maths for Pilots](mental-maths/)
+- [The Flight Computer](flight-computer/)
 
 </details>
 
@@ -394,7 +396,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (24)</summary>
+<summary><b>081 Principles of Flight</b> (25)</summary>
 
 **Lift, drag & high speed**
 
@@ -416,6 +418,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Stability & Control: Static & Dynamic Modes](stabilitaet/)
 - [Flight Controls & Flutter](steuerung/)
 - [Stabiliser Trim & Runaway](trimmung/)
+- [Adverse Yaw & Roll Control](adverse-yaw/)
 - [Turning Flight: Bank, Radius, Slip & Skid](kurvenflug/)
 - [Flight Envelope: V-n Diagram, Gusts & Spin](flugbereich/)
 - [Upset Recovery: Nose High, Nose Low & Stall](upset-recovery/)
