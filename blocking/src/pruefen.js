@@ -26,6 +26,14 @@ for (const k in BK.CASES) { const W = BK.WX[k]; ok(!!W, 'Lage fehlt ' + k); for 
   const T = BK.tracks('flood', 'z5', 'L', 25)[0], z = t => T.find(q => q.t === t).v; ok(z(174) > z(72), 'Juli 2021 füllt sich'); { const q = BK.city('Cologne'), a = BK.at('fog', 264, q.x, q.y); ok(a.w === 'st', 'Köln an Weihnachten 2016: Stratus, ist ' + a.w); }
   { const q = BK.city('London'), a = BK.at('dipole', 156, q.x, q.y); ok(a.dd > 40 && a.dd < 130 && a.T < 0, 'London 2018 Ostwind und Frost'); }
   { const F = BK.flight('cut', 'lis-rom', 84, 300).P; ok(F[8].xw > 15 && F[56].xw < -10, 'Querwind wechselt die Seite'); const w = BK.week('west', 'snn-gan', 300), e = BK.week('west', 'gan-snn', 300); ok(Math.min(...w.map(a => a.min)) > Math.max(...e.map(a => a.min)) + 20, 'Westflug länger als Ostflug'); } }
+// Datum: bekannte Ereignisse liegen am richtigen Tag, und jedes Datum in Lektionen und Zeichnungen passt zur Stunde
+{ const deep = (c, t, lo, la) => { const p = BK.proj(lo, la); return Math.min(...BK.centres(c, 'pm', t, 'L', 8).filter(q => Math.hypot(q.x - p[0], q.n - p[1]) < 900).map(q => q.v)); }, at = (c, iso) => (Date.parse(iso) - Date.parse(BK.WX[c].d0 + 'T00:00Z')) / 36e5;
+  ok(deep('west', at('west', '2020-02-10T00:00Z'), 5, 64) < 950, 'Ciara am 10. Februar 2020 vor Norwegen'); ok(deep('west', at('west', '2020-02-16T12:00Z'), -19, 62) < 945, 'Dennis am 16. Februar 2020 bei Island');
+  { const q = BK.city('Cologne'), a = BK.at('flood', at('flood', '2021-07-14T12:00Z'), q.x, q.y); ok(a.w === 'hr', 'Köln am 14. Juli 2021: starker Regen, ist ' + a.w); }
+  const day = (c, t, d, m, w) => { const q = BK.date(c, t); ok(q.getUTCDate() === +d && q.toLocaleString('en', { month: 'short', timeZone: 'UTC' }) === m.slice(0, 3), `${w}: ${d} ${m}, Daten vom ${BK.dateS(c, t)}`); };
+  for (const l of LESSONS) if (!l.g) { const c = l.set.cas, txt = l.b.replace(/aria-label="[^"]*"/g, ''), m = txt.match(/(\d{1,2}) (August|February|September|December) 20\d\d/) || txt.match(/(\d{1,2}) (August|February|September|December), noon/); if (m && c && l.set.t !== undefined) day(c, l.set.t, m[1], m[2], l.t);
+    for (const [a, s] of l.acts || []) { const h = a.match(/(?:^|\|)h:(\d+)/), k = a.match(/cas:(\w+)/), d = s.match(/^(\d{1,2}) ([A-Z][a-z]+)/); if (h && d) day(k ? k[1] : c, +h[1], d[1], d[2], l.t + ' / ' + s); } }
+  for (const m of rd('50-tafeln.js').matchAll(/\[(\d+), '(\d{1,2}) (Sep): /g)) day('cut', +m[1], m[2], m[3], 'Zeichnung'); }
 // Lektionen: Aufbau, Knöpfe, Orte, Zeiten
 const V = { wx: ['chart', 'relief', 'sky', 'trop', 'cut'], wave: ['tilt', 'pole'], fly: ['air', 'route', 'map'] }, L = LESSONS.filter(l => !l.g), N = M.lesNums(), FIGS = [...rd('50-tafeln.js').matchAll(/^ {2}(\w+): c =>/gm)].map(a => a[1]).concat('dia');
 for (const l of L) {
