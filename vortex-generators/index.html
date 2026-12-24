@@ -2607,19 +2607,32 @@ float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); 
 float fb(vec2 p){ return vn(p) * 0.5 + vn(p * 2.03 + 7.1) * 0.25 + vn(p * 4.1 + 3.7) * 0.125 + vn(p * 8.3 + 1.3) * 0.0625; }
 void main(){
   vec3 d = normalize(vD); float up = max(d.y, 0.0);
-  vec3 hor = vec3(0.70, 0.81, 0.92), top = vec3(0.10, 0.28, 0.62);
+  vec3 hor = vec3(0.66, 0.79, 0.93), top = vec3(0.07, 0.25, 0.64);
   vec3 c = mix(hor, top, 1.0 - exp(-up * 4.2));
   float ci = fb(d.xz / (d.y + 0.12) * vec2(1.2, 3.4)); c = mix(c, vec3(0.93, 0.95, 0.98), smoothstep(0.52, 0.8, ci) * 0.4 * smoothstep(0.05, 0.3, d.y));
   float sd = max(dot(d, uSun), 0.0); c += vec3(1.0, 0.86, 0.62) * (pow(sd, 900.0) * 3.0 + pow(sd, 24.0) * 0.14);
   if (d.y < 0.0) {
     float t = 3.0 / max(-d.y, 0.012); vec2 g = d.xz * t + uPos;
-    float e = smoothstep(26.0, 5.0, t);
-    vec2 cell = floor(g * vec2(2.6, 3.7) + vn(g * 1.7) * 0.6); float r = h2(cell);
-    vec3 f = mix(vec3(0.19, 0.30, 0.11), vec3(0.42, 0.42, 0.20), r); f = mix(f, vec3(0.28, 0.36, 0.13), smoothstep(0.3, 0.7, vn(g * 14.0)) * 0.5);
-    float wood = smoothstep(0.52, 0.56, fb(g * 0.55 + 4.0)); f = mix(f, vec3(0.055, 0.12, 0.06) * (0.62 + 0.45 * vn(g * 22.0) + 0.28 * vn(g * 61.0 + 5.0) + 0.24 * vn(g * 170.0) * smoothstep(9.0, 4.0, t)), wood);
-    float river = abs(fb(g * 0.22 + 11.0) - 0.47); f = mix(f, vec3(0.16, 0.27, 0.36), smoothstep(0.010, 0.006, river));
-    f *= 0.86 + 0.3 * fb(g * 0.8);
-    c = mix(hor, f, e * 0.88);
+    float e = smoothstep(27.0, 4.0, t), nah = smoothstep(11.0, 4.5, t);
+    // Fluren: unregelmässige Gebiete (Voronoi), in jedem liegen die Felder anders gedreht, dazwischen Wege
+    vec2 q = g * 0.85 + 0.25 * vec2(vn(g * 1.3), vn(g * 1.3 + 9.0)), ip = floor(q), fp = fract(q), id = vec2(0.0); float d1 = 9.0, d2 = 9.0;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 o = vec2(float(i), float(j)), s = o + vec2(h2(ip + o), h2(ip + o + 37.0)) - fp; float l = dot(s, s); if (l < d1) { d2 = d1; d1 = l; id = ip + o; } else if (l < d2) d2 = l; }
+    float rnd = h2(id + 5.0), an = rnd * 3.14159, rand = sqrt(d2) - sqrt(d1); mat2 R = mat2(cos(an), -sin(an), sin(an), cos(an));
+    vec2 f1 = R * g * vec2(4.6, 2.3 + 1.6 * rnd); f1.x += 0.5 * step(0.5, fract(floor(f1.y) * 0.5)); vec2 c1 = floor(f1), f2 = fract(f1); float r = h2(c1 + id * 7.0), r2 = h2(c1 + id * 3.0 + 19.0);
+    vec3 f = r < 0.34 ? vec3(0.135, 0.245, 0.060) : r < 0.55 ? vec3(0.215, 0.315, 0.085) : r < 0.70 ? vec3(0.42, 0.365, 0.150) : r < 0.84 ? vec3(0.085, 0.185, 0.050) : r < 0.94 ? vec3(0.33, 0.35, 0.11) : vec3(0.235, 0.175, 0.105);
+    f *= 0.85 + 0.30 * r2; f *= 1.0 + 0.09 * nah * sin((r2 > 0.5 ? f1.x : f1.y) * 60.0) ; f *= 0.90 + 0.20 * vn(g * 17.0);
+    float ab = min(min(f2.x, 1.0 - f2.x) / 4.6, min(f2.y, 1.0 - f2.y) / 3.0), he = smoothstep(0.012, 0.004, ab) * step(0.45, h2(c1 + 3.0)); f = mix(f, vec3(0.045, 0.095, 0.035), he * 0.8 * nah);
+    float weg = smoothstep(0.022, 0.012, rand); f = mix(f, vec3(0.44, 0.42, 0.37), weg * 0.75 * smoothstep(18.0, 6.0, t));
+    // Dörfer: Dächer und Gärten um die Wegkreuzungen
+    float dorf = step(rnd, 0.24) * smoothstep(0.30, 0.16, sqrt(d1)); if (dorf > 0.01) { vec2 hq = R * g * 26.0, hi = floor(hq), hf = fract(hq) - 0.5; float hr = h2(hi + 1.0), ha = h2(hi + 8.0) * 3.14159; hf -= 0.40 * (vec2(h2(hi + 4.0), h2(hi + 6.0)) - 0.5); hf = mat2(cos(ha), -sin(ha), sin(ha), cos(ha)) * hf; float da = step(max(abs(hf.x), abs(hf.y) * 1.5), 0.16 + 0.14 * h2(hi + 2.0)) * step(1.0 - dorf * 0.8, hr); f = mix(f, vec3(0.14, 0.21, 0.08), dorf * 0.7); f = mix(f, (hr > 0.75 ? vec3(0.42, 0.17, 0.10) : hr > 0.4 ? vec3(0.32, 0.22, 0.17) : vec3(0.46, 0.45, 0.43)) * (hf.x > 0.0 ? 1.15 : 0.80), da * mix(0.5, 1.0, nah)); }
+    // Wald mit Kronen, Schatten am Rand gegenüber der Sonne
+    float wn1 = fb(g * 0.55 + 4.0) + 0.035 * vn(g * 9.0), wn2 = fb((g + vec2(0.030, -0.043)) * 0.55 + 4.0) + 0.035 * vn((g + vec2(0.030, -0.043)) * 9.0), wood = smoothstep(0.535, 0.545, wn1);
+    f *= 1.0 - 0.45 * smoothstep(0.530, 0.545, wn2) * (1.0 - wood); float kr = vn(g * 42.0) * 0.55 + vn(g * 95.0 + 5.0) * 0.45; f = mix(f, mix(vec3(0.030, 0.075, 0.032), vec3(0.105, 0.185, 0.062), smoothstep(0.25, 0.80, kr)) * (0.80 + 0.45 * vn(g * 3.1)), wood);
+    // Fluss mit Ufer und Glanz
+    float ri = abs(fb(g * 0.22 + 11.0) - 0.47), wa = smoothstep(0.0075, 0.0060, ri); f = mix(f, vec3(0.10, 0.16, 0.06), smoothstep(0.0115, 0.0080, ri) * 0.8); vec3 rf = reflect(d, normalize(vec3(0.05 * (vn(g * 90.0) - 0.5), 1.0, 0.05 * (vn(g * 90.0 + 7.0) - 0.5)))); f = mix(f, vec3(0.085, 0.175, 0.225) + 0.35 * hor * pow(1.0 - max(-d.y, 0.0), 3.0) + vec3(1.0, 0.9, 0.7) * pow(max(dot(rf, uSun), 0.0), 60.0) * 0.5, wa);
+    // Wolkenschatten und leichte Wellen im Gelände
+    f *= 0.82 + 0.36 * fb(g * 0.8); f *= 1.0 - 0.30 * smoothstep(0.50, 0.66, fb(g * 0.30 + 21.0));
+    c = mix(hor, f * 1.10, e * 0.94);
   }
   c = mix(c, c * vec3(0.18, 0.23, 0.36), uDark);
   gl_FragColor = vec4(c, 1.0);
@@ -2633,7 +2646,7 @@ const CLOUDS = (() => {
   const U = { uOp: { value: 0.95 }, uDark: { value: 0 }, uSun: { value: SUN.clone() } }, forms = [], g = group(scene), items = [];
   for (let f = 0; f < 3; f++) {
     const L = [], s = 34 + 12 * f;
-    for (let k = 0; k < 15 + f * 3; k++) { const u = k / (14 + f * 3), a = rnd() * TAU, d = s * (1 - 0.65 * u) * Math.sqrt(rnd()), r = s * (0.44 - 0.2 * u) * (0.8 + 0.4 * rnd()); L.push([Math.cos(a) * d * 1.5, r * 0.4 + s * 0.7 * u * (0.7 + 0.5 * rnd()), Math.sin(a) * d, r * 1.3, r * 0.9, r * 1.1, clamp(0.15 + 0.8 * Math.pow(u, 0.7), 0.05, 1), 0]); }
+    for (let k = 0; k < 15 + f * 3; k++) { const u = k / (14 + f * 3), a = rnd() * TAU, d = s * (1 - 0.65 * u) * Math.sqrt(rnd()), r = s * (0.44 - 0.2 * u) * (0.8 + 0.4 * rnd()); L.push([Math.cos(a) * d * 1.5, r * 0.4 + s * 0.7 * u * (0.7 + 0.5 * rnd()), Math.sin(a) * d, r * 1.3, r * 0.9, r * 1.1, clamp(0.52 + 0.48 * Math.pow(u, 0.6), 0.05, 1), 0]); }
     const v = makeVolumenWolke(T, L, { renderer, uniforms: U, steps: LOW ? 36 : 56, res: 48, colorChunks: true });
     if (!v) return { step(dt, hd) { SKY.rotation.y = hd * DEG; }, g };                                  // ohne WebGL2: lieber keine Wolken als Kugeln
     v.mesh.raycast = () => {}; forms.push(v);
@@ -2692,6 +2705,67 @@ function board(w, h, px, parent, pos, rot) {
   let key = null;
   return { g, draw(k, fn) { if (k === key) return; key = k; c.g.setTransform(1, 0, 0, 1, 0, 0); c.g.clearRect(0, 0, c.c.width, c.c.height); fn(c.g, c.c.width, c.c.height); c.t.needsUpdate = true; dirty = true; } };
 }
+/* ---- 26-schoen.js ---- */
+// Aussehen: eigene Landschaft, Spiegelung für den Himmel, aufgewertete Halle, Blech mit Fugen und Nieten, Rippe am Schnitt.
+
+/* ---------- Spiegelung am Himmel: heller Himmel, Sonne, grünes Land (in der Halle bleibt das Studio) ---------- */
+const ENV = { hall: scene.environment, sky: null };
+function makeSkyEnv() {
+  const es = new T.Scene(), g = new T.SphereGeometry(40, 48, 32), p = g.attributes.position, c = new Float32Array(p.count * 3), a = [0.62, 0.72, 0.84], b = [0.16, 0.34, 0.72], e = [0.20, 0.25, 0.17]; for (let i = 0; i < p.count; i++) { const h = p.getY(i) / 40; for (let k = 0; k < 3; k++) c[i * 3 + k] = h > 0 ? lerp(a[k], b[k], 1 - Math.exp(-h * 3)) : lerp(a[k], e[k], 1 - Math.exp(h * 9)); }
+  g.setAttribute('color', new T.BufferAttribute(c, 3)); es.add(new T.Mesh(g, new T.MeshBasicMaterial({ side: T.BackSide, vertexColors: true }))); const s = new T.Mesh(new T.SphereGeometry(3.2, 16, 12), new T.MeshBasicMaterial({ color: new T.Color(26, 23, 18) })); s.position.copy(SUN).multiplyScalar(36); es.add(s);
+  const pm = new T.PMREMGenerator(renderer); ENV.sky = pm.fromScene(es, 0.02).texture; pm.dispose();
+}
+makeSkyEnv(); cv.addEventListener('webglcontextrestored', () => { ENV.hall = scene.environment; makeSkyEnv(); useEnv(ENV.on); });
+function useEnv(hall) { ENV.on = hall; scene.environment = hall ? ENV.hall : ENV.sky; HFOG.density = hall ? 0.017 : 0; }
+const HFOG = scene.fog = new T.FogExp2(0xffffff, 0); themeHooks.push(d => { HFOG.color.copy(lin(d ? '#0b1322' : '#b4c2d2')); });
+
+/* ---------- Blech: Fugen und Nieten nach dem Ort auf dem Bauteil ---------- */
+const PANEL = `
+float th(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float tn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(th(i), th(i + vec2(1, 0)), f.x), mix(th(i + vec2(0, 1)), th(i + vec2(1, 1)), f.x), f.y); }
+float ln(float d, float w){ float a = fwidth(d) + 1e-5; return (1.0 - smoothstep(w, w + a, abs(d))) * clamp(w * 3.0 / a, 0.0, 1.0); }
+float rv(float d, float s, float g, float r){ vec2 q = vec2(d, (fract(s / g) - 0.5) * g); float a = max(fwidth(d), fwidth(s)) + 1e-5; return (1.0 - smoothstep(r, r + a, length(q))) * clamp(r * 2.0 / a, 0.0, 1.0); }
+`;
+function panelMat(col, code, o, un) {
+  const m = new T.MeshPhysicalMaterial(Object.assign({ color: lin(col), metalness: 0.12, roughness: 0.36, clearcoat: 0.6, clearcoatRoughness: 0.22, side: T.DoubleSide }, o));
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, un || {}); s.vertexShader = 'varying vec3 vPp;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPp = position;'); const u = Object.keys(un || {}).map(k => 'uniform vec4 ' + k + ';').join('\n'); s.fragmentShader = 'varying vec3 vPp;\n' + u + PANEL + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{ vec3 p = vPp; float k = 1.0; ' + code + ' diffuseColor.rgb *= k; }'); };
+  m.customProgramCacheKey = () => code; return m;
+}
+/* ---------- Schnittfläche: Haut, Holme, Rippe mit Erleichterungslöchern. P: Umriss in Metern, X0 … X1, Y0 … Y1 Ausschnitt ---------- */
+function ribTexture(P, X0, X1, Y0, Y1) {
+  const w = 2048, k = w / (X1 - X0), h = Math.ceil((Y1 - Y0) * k), c = canvasTex(w, h), g = c.g, X = x => (x - X0) * k, Y = y => (Y1 - y) * k, at = x => { let a = -9, b = 9; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; if ((p[0] - x) * (q[0] - x) <= 0 && p[0] !== q[0]) { const y = lerp(p[1], q[1], (x - p[0]) / (q[0] - p[0])); a = Math.max(a, y); b = Math.min(b, y); } } return [a, b]; };
+  const path = () => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.closePath(); };
+  g.fillStyle = '#93a5ba'; g.fillRect(0, 0, w, h); path(); g.save(); g.clip(); const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#4a6687'); gr.addColorStop(1, '#2c4159'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const sx = [lerp(X1, X0, 0.20), lerp(X1, X0, 0.66)], hole = (x, y, r) => { const q = g.createRadialGradient(X(x) + r * k * 0.2, Y(y) + r * k * 0.3, 0, X(x), Y(y), r * k); q.addColorStop(0, '#16222f'); q.addColorStop(1, '#0d1620'); g.beginPath(); g.arc(X(x), Y(y), r * k, 0, TAU); g.fillStyle = q; g.fill(); g.lineWidth = 0.007 * k; g.strokeStyle = '#7f98b4'; g.stroke(); g.lineWidth = 0.002 * k; g.strokeStyle = '#1d2b3a'; g.beginPath(); g.arc(X(x), Y(y), r * k + 0.005 * k, 0, TAU); g.stroke(); };
+  for (const f of [0.09, 0.30, 0.405, 0.51, 0.59, 0.735, 0.80]) { const x = lerp(X1, X0, f), [a, b] = at(x), r = Math.min(0.062, (a - b) * 0.29); if (r > 0.012) hole(x, (a + b) / 2, r); }
+  for (const x of sx) { const [a, b] = at(x), t = 0.012, l = g.createLinearGradient(X(x - t), 0, X(x + t), 0); l.addColorStop(0, '#8fa6c0'); l.addColorStop(0.5, '#dbe5ef'); l.addColorStop(1, '#7d93ad'); g.fillStyle = l; g.fillRect(X(x - t / 2), Y(a), t * k, (a - b) * k); g.fillStyle = '#b7c7d8'; g.fillRect(X(x - 0.035), Y(a) + 0.006 * k, 0.07 * k, 0.016 * k); g.fillRect(X(x - 0.035), Y(b) - 0.022 * k, 0.07 * k, 0.016 * k); }
+  path(); g.lineWidth = 0.044 * k; g.strokeStyle = '#6d86a2'; g.stroke(); g.lineWidth = 0.022 * k; g.strokeStyle = '#e4ebf2'; g.stroke();
+  g.fillStyle = 'rgba(20,32,46,.75)'; for (let f = 0.05; f < 0.90; f += 0.022) { const x = lerp(X1, X0, f), [a, b] = at(x); if (a - b < 0.05) continue; for (const y of [a - 0.0165, b + 0.0165]) { g.beginPath(); g.arc(X(x), Y(y), 0.0026 * k, 0, TAU); g.fill(); } }
+  g.restore(); c.t.repeat.set(1 / (X1 - X0), 1 / (Y1 - Y0)); c.t.offset.set(-X0 / (X1 - X0), -Y0 / (Y1 - Y0)); c.t.needsUpdate = true; return c.t;
+}
+
+/* ---------- Halle: Boden mit Messplatz und Drehteller, hellere Wände, Lichtinseln ---------- */
+{
+  const W = 46, D = 30, w = LOW ? 1024 : 2048, k = w / W, h = Math.round(D * k), c = canvasTex(w, h), g = c.g, X = x => (x + W / 2) * k, Y = z => (z + D / 2) * k, box = (x0, z0, x1, z1) => g.rect(X(x0), Y(z0), (x1 - x0) * k, (z1 - z0) * k);
+  g.fillStyle = '#5b6877'; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const v = rnd() < 0.5 ? '255,255,255' : '10,20,32'; g.fillStyle = `rgba(${v},${0.008 + rnd() * 0.018})`; const r = (0.02 + rnd() * 0.04) * k; g.beginPath(); g.arc(rnd() * w, rnd() * h, r, 0, TAU); g.fill(); }
+  g.strokeStyle = 'rgba(20,30,42,.45)'; g.lineWidth = 0.02 * k; for (let x = -23; x <= 23; x += 4) { g.beginPath(); g.moveTo(X(x), 0); g.lineTo(X(x), h); g.stroke(); } for (let z = -15; z <= 15; z += 4) { g.beginPath(); g.moveTo(0, Y(z)); g.lineTo(w, Y(z)); g.stroke(); }
+  // Messplatz zwischen Düse und Fänger
+  g.fillStyle = 'rgba(28,62,108,.55)'; g.beginPath(); box(-9.0, -4.2, 4.2, 4.2); g.fill(); g.lineWidth = 0.09 * k; g.strokeStyle = '#e9b93a'; g.beginPath(); box(-9.0, -4.2, 4.2, 4.2); g.stroke();
+  g.lineWidth = 0.03 * k; g.strokeStyle = 'rgba(235,242,250,.75)'; g.beginPath(); g.arc(X(0), Y(0), 1.5 * k, 0, TAU); g.stroke(); g.beginPath(); g.arc(X(0), Y(0), 1.15 * k, 0, TAU); g.fillStyle = 'rgba(16,30,50,.45)'; g.fill(); for (let i = 0; i < 72; i++) { const a = i / 72 * TAU, r0 = i % 6 ? 1.42 : 1.32; g.lineWidth = (i % 6 ? 0.012 : 0.024) * k; g.beginPath(); g.moveTo(X(Math.cos(a) * r0), Y(Math.sin(a) * r0)); g.lineTo(X(Math.cos(a) * 1.5), Y(Math.sin(a) * 1.5)); g.stroke(); }
+  g.lineWidth = 0.025 * k; g.setLineDash([0.3 * k, 0.2 * k]); g.strokeStyle = 'rgba(235,242,250,.55)'; g.beginPath(); g.moveTo(X(-8.8), Y(0)); g.lineTo(X(-1.5), Y(0)); g.moveTo(X(1.5), Y(0)); g.lineTo(X(4), Y(0)); g.stroke(); g.setLineDash([]);
+  // Lichtinsel in der Mitte, weiche Schatten unter Düse und Fänger
+  g.globalCompositeOperation = 'multiply'; const q = g.createRadialGradient(X(-1), Y(0), 1.5 * k, X(-1), Y(0), 19 * k); q.addColorStop(0, '#fff'); q.addColorStop(0.35, '#d3dae3'); q.addColorStop(1, '#6e7a8a'); g.fillStyle = q; g.fillRect(0, 0, w, h);
+  g.shadowColor = 'rgba(12,20,32,.6)'; g.shadowBlur = 1.2 * k; g.shadowOffsetX = 3 * w; g.fillStyle = '#000'; for (const [x0, x1] of [[4.8, 9.6], [-15, -9.6]]) { g.beginPath(); box(x0 - 3 * W, -4.4, x1 - 3 * W, 4.4); g.fill(); } g.shadowColor = 'transparent'; g.shadowBlur = g.shadowOffsetX = 0; g.globalCompositeOperation = 'source-over';
+  c.t.needsUpdate = true; HM.floor.map.dispose(); HM.floor.map = c.t; Object.assign(HM.floor, { roughness: 0.30, metalness: 0.0, envMapIntensity: 0.55 });
+  const wc = canvasTex(1024, 512), v = wc.g, gr = v.createLinearGradient(0, 0, 0, 512); [[0, '#8ea0b4'], [0.20, '#dfe7ef'], [0.55, '#c3cedb'], [0.70, '#aebccb'], [0.701, '#1c4a8c'], [0.735, '#1c4a8c'], [0.736, '#6b7c90'], [1, '#4c5a6b']].forEach(a => gr.addColorStop(...a)); v.fillStyle = gr; v.fillRect(0, 0, 1024, 512);
+  for (let i = 0; i < 1024; i += 128) { v.fillStyle = 'rgba(18,30,46,.35)'; v.fillRect(i, 0, 3, 512); v.fillStyle = 'rgba(255,255,255,.35)'; v.fillRect(i + 3, 0, 2, 512); } v.fillStyle = 'rgba(18,30,46,.22)'; for (const y of [120, 240]) v.fillRect(0, y, 1024, 2);
+  wc.t.wrapS = T.RepeatWrapping; wc.t.repeat.set(5, 1); HM.wall.map.dispose(); HM.wall.map = wc.t; HM.wall.roughness = 0.7;
+}
+// Wabengitter in der Düse: macht die Luft gleichmässig und füllt den Blick nach vorn
+function honeycomb(parent, x, w, h) {
+  const c = canvasTex(256, 148), g = c.g, r = 256 / 3; g.fillStyle = '#3b4f66'; g.fillRect(0, 0, 256, 148); g.strokeStyle = '#8196ad'; g.lineWidth = 10; const hex = (a, b) => { g.beginPath(); for (let i = 0; i <= 6; i++) { const t = i * Math.PI / 3; g.lineTo(a + r * Math.cos(t), b + r * Math.sin(t)); } g.stroke(); }; for (const a of [0, 256]) for (const b of [0, 148]) hex(a, b); hex(128, 74);
+  c.t.wrapS = c.t.wrapT = T.RepeatWrapping; c.t.repeat.set(w / 0.30, h / 0.173); const m = mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: c.t, roughness: 0.5, metalness: 0.2, side: T.DoubleSide }), parent, [x, 0, 0], [0, Math.PI / 2, 0]); return m;
+}
 /* ---- 28-stroemung.js ---- */
 // Strömung sichtbar gemacht: Wirbelschicht hinter dem Flügel (rollt sich auf), Rauchfäden um Flügel und Spitze, Abwindpfeile, Auftriebsberg über dem Flügel.
 // Alles liegt im Bezugssystem des Flügels: Punkt (x hinten, s rechts, z oben) → Bild V(−x, z, s).
@@ -2728,7 +2802,7 @@ function makeStrands(parent, w) {
     vertexShader: `attribute vec3 aD; attribute vec4 aU; attribute vec3 aC; uniform float uW, uPx; varying vec4 vU; varying vec3 vC;
 void main(){ vU = aU; vC = aC; vec4 p = modelViewMatrix * vec4(position, 1.0); vec3 d = mat3(modelViewMatrix) * aD; vec3 s = cross(d, p.xyz); float l = length(s); s = l > 1e-6 ? s / l : vec3(0.0, 1.0, 0.0);
   float hw = max(uW * length(modelMatrix[0].xyz), -p.z * uPx); p.xyz += s * hw * aU.x; gl_Position = projectionMatrix * p; }`,
-    fragmentShader: `varying vec4 vU; varying vec3 vC; uniform float uT, uL, uV, uDark; void main(){ float r = 1.0 - vU.x * vU.x; float q = fract(vU.y / uL - uT * uV + vU.z); float k = smoothstep(0.0, 0.55, q) * (1.0 - smoothstep(0.86, 1.0, q)); vec3 c = mix(vC, vec3(1.0), (0.12 + 0.35 * k) * r); gl_FragColor = vec4(c, (0.34 + 0.6 * k) * smoothstep(0.0, 0.6, r) * vU.w); }` });
+    fragmentShader: `varying vec4 vU; varying vec3 vC; uniform float uT, uL, uV, uDark; void main(){ float r = 1.0 - vU.x * vU.x; float q = fract(vU.y / uL - uT * uV + vU.z); float k = smoothstep(0.0, 0.55, q) * (1.0 - smoothstep(0.86, 1.0, q)); vec3 c = mix(vC, vec3(1.0), (0.10 + 0.30 * k) * r); c *= 0.60 + 0.46 * sqrt(max(r, 0.0)); gl_FragColor = vec4(c, (0.34 + 0.6 * k) * smoothstep(0.0, 0.6, r) * vU.w); }` });
   const me = new T.Mesh(new T.BufferGeometry(), m); me.frustumCulled = false; me.renderOrder = 7; parent.add(me);
   // L: [{ p: [V…], c: Farbe, a: Deckkraft }]; Länge eines Pulses uL in Metern
   me.set = (L, puls, v) => {
@@ -2973,7 +3047,7 @@ float e = 0.0; e = max(e, ln(q - 0.75, 0.02)); e = max(e, ln(q - 3.3, 0.02) * st
   }
     /* ================= MiG-15bis (kommt beim Bauen in die Typen aus fluegelformen/): Länge 10.10 m, Spannweite 10.08 m, 20.6 m², 35° Pfeilung ================= */
   function mig15() {
-    const g = group(null), sil = 'c = vec3(0.66, 0.69, 0.72); c *= 0.95 + 0.07 * tn(p.xz * 5.0) + 0.04 * tn(p.xy * 11.0); ', O = { roughness: 0.36, metalness: 0.45, envMapIntensity: 0.65 };
+    const g = group(null), sil = 'c = vec3(0.66, 0.69, 0.72); c *= 0.93 + 0.05 * tn(p.xz * vec2(2.0, 9.0)) + 0.03 * tn(p.xy * vec2(3.0, 23.0)) + 0.07 * th(floor(vec2(p.x * 1.25, abs(p.z) * 1.6 + (p.y > 0.1 ? 7.0 : 0.0)))); ', O = { roughness: 0.34, metalness: 0.62, envMapIntensity: 0.95 };
     const skin = paint(sil + `c *= 1.0 - 0.30 * (ln(p.x - 0.62, 0.006) + ln(p.x - 1.75, 0.006) + ln(p.x - 4.15, 0.005) + ln(p.x - 5.35, 0.010) + ln(p.x - 7.2, 0.006)); c *= 1.0 - 0.22 * ln(p.y - 0.10, 0.004) * step(p.x, 5.3); if (p.y < -0.30 && abs(p.x - 1.35) < 0.34) c *= 1.0 - 0.3 * ln(abs(p.z) - 0.30, 0.005); if (p.x < 0.10) c = vec3(0.70, 0.12, 0.12); if (p.x > 7.62) c *= vec3(0.62, 0.56, 0.52);`, O);
     const wg = paint(sil + `float z = abs(p.z), le = 2.35 + z * 0.770, ch = 2.75 - z * 0.2778, q = (p.x - le) / ch; c *= 1.0 - 0.45 * ln(q - 0.74, 0.004) * step(0.9, z) * step(z, 4.75); c *= 1.0 - 0.45 * (ln(z - 2.72, 0.006) + ln(z - 4.75, 0.006)) * step(0.74, q); c *= 1.0 - 0.18 * (ln(q - 0.16, 0.003) + ln(q - 0.42, 0.003) + ln(z - 1.45, 0.005) + ln(z - 3.9, 0.005));`, O);
     const tl = paint(sil + `c *= 1.0 - 0.4 * ln(p.x - (p.y > 1.76 ? 8.72 + (p.y - 1.76) * 0.62 : 8.40 + (p.y - 0.6) * 0.36), 0.006) * step(abs(p.z), 0.12) * step(0.7, p.y); c *= 1.0 - 0.4 * ln(p.x - 8.88 - abs(p.z) * 0.50, 0.005) * step(0.12, abs(p.z)); if (p.y > 2.42) c = vec3(0.70, 0.12, 0.12);`, O);
@@ -3012,7 +3086,7 @@ function makeLines(parent, N, M, w) {
 void main(){ vU = aU; vC = aC; float b = aC.w, s = aU.z * 40.0, q = aU.y / uL * 5.0 - uT * uV * 5.0; vec3 j = uAmp * b * vec3(sin(q * 1.1 + s) * 0.7, sin(q * 1.6 + s * 1.7) + 0.6 * sin(q * 3.1 + s * 3.0), sin(q * 1.35 + s * 2.3) + 0.6 * sin(q * 2.7 + s));
   vec4 p = modelViewMatrix * vec4(position + j, 1.0); vec3 d = mat3(modelViewMatrix) * aD, n = cross(d, p.xyz); float l = length(n); n = l > 1e-9 ? n / l : vec3(0.0, 1.0, 0.0);
   p.xyz += n * max(uW * length(modelMatrix[0].xyz) * (1.0 + 0.5 * b), -p.z * uPx) * aU.x; gl_Position = projectionMatrix * p; }`,
-    fragmentShader: `varying vec4 vU; varying vec4 vC; uniform float uT, uL, uV, uOp; void main(){ if (vU.w < 0.01) discard; float r = 1.0 - vU.x * vU.x, q = fract(vU.y / uL - uT * uV + vU.z), k = smoothstep(0.0, 0.55, q) * (1.0 - smoothstep(0.86, 1.0, q)); vec3 c = mix(vC.rgb, vec3(1.0), (0.10 + 0.35 * k) * r); c = mix(c, vec3(1.0, 0.30, 0.24), 0.80 * vC.w); gl_FragColor = vec4(c, (0.34 + 0.6 * k) * smoothstep(0.0, 0.6, r) * vU.w * (1.0 - 0.35 * vC.w) * uOp); }` });
+    fragmentShader: `varying vec4 vU; varying vec4 vC; uniform float uT, uL, uV, uOp; void main(){ if (vU.w < 0.01) discard; float r = 1.0 - vU.x * vU.x, q = fract(vU.y / uL - uT * uV + vU.z), k = smoothstep(0.0, 0.55, q) * (1.0 - smoothstep(0.86, 1.0, q)); vec3 c = mix(vC.rgb, vec3(1.0), (0.10 + 0.35 * k) * r); c = mix(c, vec3(1.0, 0.30, 0.24), 0.80 * vC.w); c *= 0.60 + 0.46 * sqrt(max(r, 0.0)); gl_FragColor = vec4(c, (0.34 + 0.6 * k) * smoothstep(0.0, 0.6, r) * vU.w * (1.0 - 0.35 * vC.w) * uOp); }` });
   const me = new T.Mesh(g, m), col = {}; me.frustumCulled = false; me.renderOrder = 7; parent.add(me); const cOf = c => col[c] || (col[c] = lin(c).convertLinearToSRGB());
   // Faden i: Punkte Q (x, y, z, Platzgrad) ab Stelle o; map(x, y, z) → [X, Y, Z] im Bild
   me.put = (i, Q, o, n, c, a, map, fade) => {
@@ -3033,7 +3107,7 @@ function makeWake(parent, N, w) {
   const m = new T.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, vertexShader: `attribute vec3 aA; attribute float aB; uniform float uT, uW, uPx, uL, uAmp, uV; uniform vec3 uDir; varying vec4 v;
 vec3 off(float t){ float s = aA.y, q = t * 7.0 - uT * 5.0 * uV, a = uAmp * pow(t, 0.65); return uDir * uL * t + a * vec3(sin(q * 1.1 + s * 3.0) * 0.6, sin(q * 1.7 + s * 5.0) + 0.6 * sin(q * 3.1 + s), sin(q * 1.4 + s * 7.0) + 0.6 * sin(q * 2.7 + s * 2.0)); }
 void main(){ vec4 p = modelViewMatrix * vec4(position + off(aA.x), 1.0), p2 = modelViewMatrix * vec4(position + off(aA.x + 0.02), 1.0); vec3 d = p2.xyz - p.xyz, s = cross(d, p.xyz); float l = length(s); s = l > 1e-7 ? s / l : vec3(0.0, 1.0, 0.0); p.xyz += s * max(uW * (0.6 + 1.4 * aA.x), -p.z * uPx) * aA.z; v = vec4(aA.xyz, aB); gl_Position = projectionMatrix * p; }`,
-    fragmentShader: 'varying vec4 v; uniform float uT, uV; uniform vec3 uC; void main(){ float r = 1.0 - v.z * v.z, q = fract(v.x * 2.0 - uT * 0.9 * uV + v.y), k = 0.45 + 0.55 * smoothstep(0.0, 0.5, q) * (1.0 - smoothstep(0.8, 1.0, q)); gl_FragColor = vec4(mix(uC, vec3(1.0), 0.35 * v.x), v.w * k * smoothstep(0.0, 0.5, r) * smoothstep(0.0, 0.05, v.x) * (1.0 - smoothstep(0.55, 1.0, v.x))); }' });
+    fragmentShader: 'varying vec4 v; uniform float uT, uV; uniform vec3 uC; void main(){ float r = 1.0 - v.z * v.z, q = fract(v.x * 2.0 - uT * 0.9 * uV + v.y), k = 0.45 + 0.55 * smoothstep(0.0, 0.5, q) * (1.0 - smoothstep(0.8, 1.0, q)); vec3 c = mix(uC, vec3(1.0, 0.86, 0.76), v.x); c *= 0.60 + 0.46 * sqrt(max(r, 0.0)); gl_FragColor = vec4(c, 0.85 * v.w * k * smoothstep(0.0, 0.5, r) * smoothstep(0.0, 0.05, v.x) * (1.0 - smoothstep(0.55, 1.0, v.x))); }' });
   const me = new T.Mesh(g, m); me.frustumCulled = false; me.renderOrder = 7; parent.add(me);
   me.set = L => { const p = g.attributes.position, b = g.attributes.aB; for (let i = 0; i < N; i++) { const q = L[i]; for (let k = 0; k < MM * 2; k++) { const o = i * MM * 2 + k; if (q) { p.setXYZ(o, q[0], q[1], q[2]); b.setX(o, q[3]); } else b.setX(o, 0); } } p.needsUpdate = b.needsUpdate = true; }; me.U = U; return me;
 }
@@ -3047,15 +3121,19 @@ function sepSkin(parent, pt, o) {
     fragmentShader: `varying vec2 v; varying vec3 q; uniform sampler2D uF; uniform float uT, uS;
 float wh(vec2 p){ vec3 k = fract(vec3(p.xyx) * 0.1031); k += dot(k, k.yzx + 33.33); return fract((k.x + k.y) * k.z); }
 float wn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(wh(i), wh(i + vec2(1, 0)), f.x), mix(wh(i + vec2(0, 1)), wh(i + vec2(1, 1)), f.x), f.y); }
-void main(){ float f = texture2D(uF, vec2(v.x, 0.5)).r; vec2 p = q.xz * uS; float e = f * 1.03 + 0.05 * (wn(vec2(p.y * 7.0, uT * 2.2)) - 0.5); float k = smoothstep(e - 0.02, e + 0.03, v.y) * (1.0 - smoothstep(0.93, 0.985, f)); if (k < 0.01) discard;
-  vec3 c = mix(vec3(0.80, 0.10, 0.10), vec3(0.98, 0.42, 0.20), wn(p * 15.0 + vec2(uT * 2.6, 0.0))); gl_FragColor = vec4(c, 0.86 * k); }` });
+void main(){ float f = texture2D(uF, vec2(v.x, 0.5)).r; vec2 p = q.xz * uS; float e = f * 1.03 + 0.05 * (wn(vec2(p.y * 7.0, uT * 2.2)) - 0.5); float k = smoothstep(e - 0.025, e + 0.045, v.y) * (1.0 - smoothstep(0.93, 0.985, f)); if (k < 0.01) discard;
+  vec2 w0 = p * 7.0 + vec2(uT * 1.6, 0.0); w0 += 1.6 * vec2(wn(w0 * 0.7 + uT * 0.5), wn(w0 * 0.7 + 17.0 - uT * 0.4)); float n1 = 0.55 * wn(w0) + 0.30 * wn(mat2(1.6, 1.2, -1.2, 1.6) * w0) + 0.15 * wn(mat2(3.0, -2.6, 2.6, 3.0) * w0);
+  vec3 c = mix(vec3(0.62, 0.05, 0.09), vec3(0.97, 0.36, 0.16), smoothstep(0.22, 0.78, n1)); c = mix(vec3(1.0, 0.62, 0.30), c, smoothstep(e, e + 0.10, v.y)); gl_FragColor = vec4(c, 0.86 * k); }` });
   const me = new T.Mesh(new T.BufferGeometry(), m); me.renderOrder = 3; parent.add(me);
   me.build = pt1 => { const P = [], A = [], I = []; for (let i = 0; i <= NU; i++) for (let k = 0; k <= NX; k++) { const u = i / NU, x = 0.01 + 0.985 * k / NX, p = pt1(u, x), n = frameAt(pt1, u, x).n; p.addScaledVector(n, o.off || 0.003); P.push(p.x, p.y, p.z); A.push(u, x); if (i < NU && k < NX) { const a = i * (NX + 1) + k; I.push(a, a + 1, a + NX + 1, a + 1, a + NX + 2, a + NX + 1); } } me.geometry.dispose(); const g = me.geometry = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('aV', new T.Float32BufferAttribute(A, 2)); g.setIndex(I); };
   me.set = f => { for (let i = 0; i < N; i++) d[i * 4] = Math.round(255 * clamp(f(i / (N - 1)), 0, 1)); tx.needsUpdate = true; }; me.build(pt); return me;
 }
-/* ---------- Wollfäden ---------- */
+/* ---------- Wollfäden: dünner Faden mit einem Klebepunkt am Anfang ---------- */
+function tuftGeo(r, L) { const a = new T.CylinderGeometry(r * 0.35, r * 0.85, 1, 6).translate(0, 0.5, 0), b = new T.SphereGeometry(r * 1.35, 8, 6).scale(1, 1 / L, 1), g = new T.BufferGeometry(), na = a.attributes.position.count; for (const k of ['position', 'normal']) g.setAttribute(k, new T.Float32BufferAttribute([...a.attributes[k].array, ...b.attributes[k].array], 3)); g.setIndex([...a.index.array, ...[...b.index.array].map(i => i + na)]); return g; }
+// Vortilon: gerundete Platte unter der Nase, ragt vor die Vorderkante. m([Anteil der Tiefe, Höhe]) → Punkt der Form
+function vortShape(m) { const s = new T.Shape(), M2 = (x, y) => { const p = m([x, y]); return [p.x, p.y]; }; s.moveTo(...M2(0.06, -0.012)); s.lineTo(...M2(-0.005, 0.004)); s.quadraticCurveTo(...M2(-0.10, 0.004), ...M2(-0.165, -0.040)); s.quadraticCurveTo(...M2(-0.205, -0.070), ...M2(-0.165, -0.098)); s.quadraticCurveTo(...M2(-0.13, -0.118), ...M2(-0.05, -0.118)); s.lineTo(...M2(0.13, -0.108)); s.quadraticCurveTo(...M2(0.24, -0.098), ...M2(0.31, -0.035)); s.lineTo(...M2(0.30, -0.020)); s.closePath(); return s; }
 function makeTufts(parent, NU, NC, L, r) {
-  const im = new T.InstancedMesh(new T.CylinderGeometry(r, r * 0.6, 1, 5).translate(0, 0.5, 0), mStd('#16181c', { roughness: 0.9 }), NU * NC), A = []; im.frustumCulled = false; parent.add(im); const m4 = new T.Matrix4(), q = new T.Quaternion(), s = V(1, L, 1), up = V(0, 1, 0), d = V(0, 0, 0);
+  const im = new T.InstancedMesh(tuftGeo(r, L), mStd('#1b2a40', { roughness: 0.85, envMapIntensity: 0.4 }), NU * NC), A = []; im.frustumCulled = false; parent.add(im); const m4 = new T.Matrix4(), q = new T.Quaternion(), s = V(1, L, 1), up = V(0, 1, 0), d = V(0, 0, 0);
   im.build = (pt, x0, x1) => { A.length = 0; for (let i = 0; i < NU; i++) for (let j = 0; j < NC; j++) { const u = (i + 0.5) / NU, x = lerp(x0 || 0.12, x1 || 0.93, j / (NC - 1)), f = frameAt(pt, u, x); A.push({ u, x, p: pt(u, x).addScaledVector(f.n, r * 1.2), f, ph: i * 7.3 + j * 13.7 }); } };
   // f(u): Anteil der Tiefe mit anliegender Strömung, dr(u, x): Neigung zur Seite
   im.step = (t, f, dr) => { A.forEach((a, k) => { const off = a.x > f(a.u) + 0.01, w = a.ph; let b = 1, n = 0.06, z = 0.05 * Math.sin(t * 17 + w) + (dr ? dr(a.u, a.x) : 0); if (off) { b = Math.sin(t * 11 + w) * 0.9 - 0.25; n = 0.45 + 0.4 * Math.sin(t * 14.3 + w * 2); z = Math.sin(t * 9.1 + w * 1.7); } d.set(0, 0, 0).addScaledVector(a.f.t, b).addScaledVector(a.f.n, n).addScaledVector(a.f.s, z).normalize(); im.setMatrixAt(k, m4.compose(a.p, q.setFromUnitVectors(up, d), s)); }); im.count = A.length; im.instanceMatrix.needsUpdate = true; };
@@ -3081,8 +3159,11 @@ function streaks(L, i0, n, o) {
 /* ---- 35-halle.js ---- */
 // Windkanal: gemeinsame Halle für das Flügelstück und den Pfeilflügel. TUN liegt 2.9 m über dem Boden.
 const TUN = group(scene, [0, 2.9, 0]); TUN.visible = false;
-const skinM = mStd('#cfd8e2', { metalness: 0.15, roughness: 0.4, side: T.DoubleSide }), devM = mStd('#d6246e', { metalness: 0.1, roughness: 0.36, side: T.DoubleSide, emissive: '#d6246e', emissiveIntensity: 0.18 }), cutM = mStd('#3d5878', { roughness: 0.7 });
-const TM = { post: mStd('#3a4653', { metalness: 0.7, roughness: 0.35 }), ring: mStd('#1f4f8f', { metalness: 0.25, roughness: 0.45, side: T.DoubleSide }), in: mStd('#c8d1db', { roughness: 0.6, side: T.DoubleSide }) };
+const secM = panelMat('#dbe2ea', 'k *= 1.0 - 0.45 * (ln(p.x - 0.18, 0.0026) + ln(p.x + 0.648, 0.0026) + ln(abs(p.z) - 0.5, 0.0026)); k *= 1.0 - 0.42 * (rv(abs(p.x - 0.18) - 0.018, p.z, 0.05, 0.0027) + rv(abs(p.x + 0.648) - 0.018, p.z, 0.05, 0.0027) + rv(abs(abs(p.z) - 0.5) - 0.018, p.x, 0.05, 0.0027)); k *= 0.97 + 0.05 * tn(p.xz * 4.0);');
+const SWU = { uW: { value: new T.Vector4(0, 1, 0, 1) }, uH: { value: new T.Vector4(1, 0, 0, 0) } };   // Vorderkante und Tiefe innen und aussen, halbe Spannweite
+const skinM = panelMat('#dbe2ea', 'float s = abs(p.z), h = s / uH.x, q = (-p.x - mix(uW.x, uW.z, h)) / mix(uW.y, uW.w, h); k *= 1.0 - 0.45 * (ln(q - 0.16, 0.0034) + ln(q - 0.70, 0.0034) + ln(abs(h - 0.5) - 0.17, 0.0014) + ln(s, 0.0034)); k *= 1.0 - 0.45 * step(0.70, q) * (ln(h - 0.62, 0.0026) + ln(h - 0.94, 0.0026)); k *= 1.0 - 0.40 * (rv(abs(q - 0.16) - 0.02, s, 0.04, 0.0027) + rv(abs(q - 0.70) - 0.02, s, 0.04, 0.0027)); k *= 0.97 + 0.05 * tn(p.xz * 4.0);', {}, SWU);
+const devM = new T.MeshPhysicalMaterial({ color: lin('#d6246e'), metalness: 0.05, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15, side: T.DoubleSide, emissive: lin('#d6246e'), emissiveIntensity: 0.14 }), cutM = mStd('#ffffff', { roughness: 0.55, metalness: 0.1 });
+const TM = { post: mStd('#8996a5', { metalness: 0.75, roughness: 0.34 }), ring: mStd('#1d57a8', { metalness: 0.25, roughness: 0.45, side: T.DoubleSide }), in: mStd('#dde4ec', { roughness: 0.6, side: T.DoubleSide }) };
 const TH0 = 0.12;                                                       // Profildicke
 const prof = (() => { const N = 22, r = []; for (let i = N; i >= 0; i--) r.push([(1 - Math.cos(i / N * Math.PI)) / 2, 1]); for (let i = 1; i <= N; i++) r.push([(1 - Math.cos(i / N * Math.PI)) / 2, -1]); return r; })();
 const hT = x => 5 * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4), hC = x => 0.12 * x * (1 - x);
@@ -3107,6 +3188,7 @@ const cutC = (C, t0, t1, h) => { const q = t => { const s = t * h; let i = 1; wh
   const st = [mesh(new T.CylinderGeometry(0.045, 0.075, 2.7, 20), TM.post, TUN, [0, -1.42, 0]), mesh(new T.CylinderGeometry(0.42, 0.5, 0.16, 32), TM.post, TUN, [0, -2.82, 0]), mesh(new T.BoxGeometry(0.5, 0.3, 0.34), mStd('#1d6fe0', { roughness: 0.45 }), TUN, [0, -2.62, 0])]; st[0].scale.z = 0.5; st.forEach(o => { o.castShadow = true; }); st[0].receiveShadow = false;
 }
 
+honeycomb(TUN, 9.0, 9.7, 5.5);
 const arcArrow = (R0, r, col, a0, a1, par) => { const g = group(par), n = 40, m = mStd(col, { emissive: col, emissiveIntensity: 0.35 }), P = []; for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n); P.push(V(Math.cos(a) * R0, Math.sin(a) * R0, 0)); } mesh(new T.TubeGeometry(new T.CatmullRomCurve3(P), 40, r, 8), m, g); const h = mesh(new T.ConeGeometry(r * 3, r * 7, 16), m, g); h.position.copy(P[n]); const s = Math.sign(a1 - a0); h.quaternion.setFromUnitVectors(V(0, 1, 0), V(-Math.sin(a1) * s, Math.cos(a1) * s, 0)); return g; };
 /* ---- 36-schnitt.js ---- */
 // Flügelstück im Windkanal: Grenzschicht am Rand, Wirbelbleche, gewundene Fäden, Lichtschnitt quer zur Strömung, abgerissene Zone, Verdichtungsstoss.
@@ -3115,7 +3197,8 @@ const SEC = group(TUN), SB = group(SEC), CC1 = 1.8, WW = 2.0, ZF = 8, PIV = 0.3;
 const secPt = (u, x) => { const p = BL.surf('round', x, 1); return V((PIV - x) * CC1, p[1] * CC1, (u - 0.5) * WW); }, dDraw = x => VG.delta(x) / VG.CH * CC1 * ZF;
 { // Körper: vorne und hinten angeschnitten
   const P = [], N = 60; for (let i = 0; i <= N; i++) { const x = (1 - Math.cos(i / N * Math.PI)) / 2; P.push(BL.surf('round', x, 1)); } for (let i = N - 1; i > 0; i--) { const x = (1 - Math.cos(i / N * Math.PI)) / 2; P.push(BL.surf('round', x, 0)); }
-  const sh = new T.Shape(P.map(p => new T.Vector2((PIV - p[0]) * CC1, p[1] * CC1))), g = new T.ExtrudeGeometry(sh, { depth: WW, bevelEnabled: false, curveSegments: 4 }).translate(0, 0, -WW / 2), m = mesh(g, [cutM, skinM], SB); m.castShadow = m.receiveShadow = true;
+  cutM.map = ribTexture(P.map(p => [(PIV - p[0]) * CC1, p[1] * CC1]), (PIV - 1) * CC1, PIV * CC1, -0.16, 0.30);
+  const sh = new T.Shape(P.map(p => new T.Vector2((PIV - p[0]) * CC1, p[1] * CC1))), g = new T.ExtrudeGeometry(sh, { depth: WW, bevelEnabled: false, curveSegments: 4 }).translate(0, 0, -WW / 2), m = mesh(g, [cutM, secM], SB); m.castShadow = m.receiveShadow = true;
   const nm = g.attributes.normal, ps = g.attributes.position; for (let i = 0; i < nm.count; i++) if (Math.abs(nm.getZ(i)) < 0.5) { const x = clamp(PIV - ps.getX(i) / CC1, 0.0005, 0.999), up = ps.getY(i) >= BL.FOILS.round.yc(x) * CC1 ? 1 : 0, a = BL.surf('round', Math.max(0, x - 0.002), up), b = BL.surf('round', Math.min(1, x + 0.002), up), tx = -(b[0] - a[0]), ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1, s = up ? 1 : -1; if (x > 0.003) nm.setXYZ(i, s * ty / l, s * -tx / l, 0); }
 }
 const SSK = sepSkin(SB, secPt, { scale: 1 }), STF = makeTufts(SB, 13, 6, 0.10, 0.0042); STF.build(secPt, 0.34, 0.94);
@@ -3175,10 +3258,10 @@ PB.w = PL.wingT('swept', 'none').w;
 const PSK = [1, -1].map(s => sepSkin(SW, swPt(s), { nu: 60, scale: 1 })), PTF = [1, -1].map(s => makeTufts(SW, 14, 6, 0.075, 0.0036)), PST = makeLines(SW, 56, LOW ? 50 : 80, 0.0060), PHX = makeLines(SW, 40, LOW ? 80 : 120, 0.0045), PVN = makeVanes(SW, 90, devM), PSM = makeStrands(SWP, 0.007), PWK = makeWake(SWP, LOW ? 60 : 110, 0.0075); PWK.U.uAmp.value = 0.13; PWK.U.uL.value = 3.0;
 const MOM = group(SWP); MOM.up = arcArrow(1.15, 0.022, '#e0364b', -0.25, 0.75, MOM); MOM.position.set(-0.25, 0, 0);
 function buildSw() {
-  for (const c of SD.children.slice()) { SD.remove(c); c.geometry.dispose(); } const w = PB.w, M0 = w.chains[0], h = w.h, cu = VG.cuts(fixKey());
+  for (const c of SD.children.slice()) { SD.remove(c); c.geometry.dispose(); } const w = PB.w, M0 = w.chains[0], h = w.h, me = M0[M0.length - 1]; SWU.uW.value.set(M0[0].le, M0[0].c, me.le, me.c); SWU.uH.value.x = me.s; const cu = VG.cuts(fixKey());
   for (const sd of [1, -1]) { loftWing(M0, sd, 0, 1, 0, skinM, SD, 0.12);
-    if (S.fix === 'fence') for (const c of cu) { const q = secAt(c), n = 24, sh = new T.Shape(), up = x => x > 0 ? hC(x) + hT(x) * 0.12 : 0; for (let i = 0; i <= n; i++) { const x = lerp(-0.05, 0.92, i / n), y = 0.105 * Math.pow(Math.sin(Math.PI * clamp((x + 0.05) / 0.97, 0, 1)), 0.45) + up(x); i ? sh.lineTo(-(q.le + x * q.c), y * q.c) : sh.moveTo(-(q.le + x * q.c), y * q.c); } for (let i = n; i >= 0; i--) { const x = lerp(-0.05, 0.92, i / n); sh.lineTo(-(q.le + x * q.c), (up(x) - 0.02) * q.c); } mesh(new T.ExtrudeGeometry(sh, { depth: 0.009, bevelEnabled: false }), devM, SD, [0, 0, sd * q.s - 0.0045]).castShadow = true; }
-    if (S.fix === 'vort') for (const c of cu) { const q = secAt(c), sh = new T.Shape([[-0.17, -0.035], [-0.13, 0.0], [0.03, 0.0], [0.30, -0.03], [0.30, -0.06], [0.12, -0.13], [-0.10, -0.13]].map(p => new T.Vector2(-(q.le + p[0] * q.c), p[1] * q.c))); mesh(new T.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: false }), devM, SD, [0, 0, sd * q.s - 0.006]).castShadow = true; }
+    if (S.fix === 'fence') for (const c of cu) { const q = secAt(c), n = 24, sh = new T.Shape(), up = x => x > 0 ? hC(x) + hT(x) * 0.12 : 0; for (let i = 0; i <= n; i++) { const x = lerp(-0.05, 0.92, i / n), y = 0.105 * Math.pow(Math.sin(Math.PI * clamp((x + 0.05) / 0.97, 0, 1)), 0.45) + up(x); i ? sh.lineTo(-(q.le + x * q.c), y * q.c) : sh.moveTo(-(q.le + x * q.c), y * q.c); } for (let i = n; i >= 0; i--) { const x = lerp(-0.05, 0.92, i / n); sh.lineTo(-(q.le + x * q.c), (up(x) - 0.02) * q.c); } mesh(new T.ExtrudeGeometry(sh, { depth: 0.005, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2 }), devM, SD, [0, 0, sd * q.s - 0.0045]).castShadow = true; }
+    if (S.fix === 'vort') for (const c of cu) { const q = secAt(c), sh = vortShape(p => new T.Vector2(-(q.le + p[0] * q.c), p[1] * q.c)); mesh(new T.ExtrudeGeometry(sh, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2 }), devM, SD, [0, 0, sd * q.s - 0.006]).castShadow = true; }
     if (S.fix === 'saw') { const C = cutC(M0, cu[0] + 0.012, 0.995, h).map(q => Object.assign({}, q, { le: q.le - 0.002, c: q.c * 1.004 })); loftWing(C, sd, 0, 0.055, 0, devM, SD, 0.128); } }
   const L = []; if (S.fix === 'vg') for (const sd of [1, -1]) for (let i = 0; i < 36; i++) { const t = lerp(0.45, 0.965, i / 35), pt = swPt(sd), f = frameAt(pt, t, 0.15); L.push({ p: pt(t, 0.15), n: f.n, t: V(-1, f.t.y, 0).normalize(), yaw: sd * 20 * DEG, l: 0.045, h: 0.018, w: 0.004 }); } PVN.set(L);
   [1, -1].forEach((s, i) => { PSK[i].build(swPt(s)); PTF[i].build(swPt(s), 0.14, 0.92); });
@@ -3226,7 +3309,7 @@ function dress(id, kit) {
   // Flosse: 20 je Seite kurz vor dem Ruder; Höhenflosse: 20 je Seite auf der Unterseite
   for (const sd of [1, -1]) for (let i = 0; i < 20; i++) { const y = lerp(0.62, 1.58, (i + 0.5) / 20), a = C1.vtPt(y, 0.42, sd), b = C1.vtPt(y, 0.48, sd), n = V(0, 0, sd); L.push({ k: 'f', p: b.clone().add(f.M.off), n, t: b.clone().sub(a).normalize(), yaw: (i % 2 ? 1 : -1) * 16 * DEG, l, h, w: 0.004 }); }
   for (const sd of [1, -1]) for (let i = 0; i < 20; i++) { const z = sd * lerp(0.22, 1.60, (i + 0.5) / 20), a = C1.htPt(z, 0.36, false), b = C1.htPt(z, 0.42, false); L.push({ k: 'h', p: b.clone().add(f.M.off), n: V(0, -1, 0), t: b.clone().sub(a).normalize(), yaw: (i % 2 ? 1 : -1) * 16 * DEG, l, h, w: 0.004 }); }
-  f.vanes = makeVanes(f.body, L.length, vaneM); f.hx = makeLines(f.body, 40, LOW ? 60 : 90, 0.0045); f.tufts = makeTufts(f.body, 12, 5, 0.17, 0.0065); f.tufts.build(cPt(f, 1), 0.25, 0.92); return f;
+  f.vanes = makeVanes(f.body, L.length, vaneM); f.hx = makeLines(f.body, 40, LOW ? 60 : 90, 0.0045); f.tufts = makeTufts(f.body, 12, 5, 0.16, 0.0046); f.tufts.build(cPt(f, 1), 0.25, 0.92); return f;
 }
 const MISS = [17, 24];                                                  // diese Bleche fehlen in der Kontrolle vor dem Flug
 function kitSet(f, miss, helix1) {
@@ -3238,9 +3321,9 @@ const RNG = { mig: [0.82, 4.95], lez: [1.5, 3.86] }, TH1 = { mig: 0.11, lez: 0.1
 const upPt = (id, sd) => (u, x) => { const s = lerp(RNG[id][0], RNG[id][1], u), [le, c, y] = wst(id, s), r = REFP[id]; return V(r[0] - le - x * c, y - r[1] + c * (CAM[id] * 4 * x * (1 - x) + hT(clamp(x, 0, 1)) * TH1[id]), sd * s); };
 const uOf = (id, z) => (z - RNG[id][0]) / (RNG[id][1] - RNG[id][0]), FZ = [2.05, 3.35], VZ = [1.80, 2.52, 3.24], FMAT = mStd('#d6246e', { roughness: 0.4, metalness: 0.1, side: T.DoubleSide, emissive: '#d6246e', emissiveIntensity: 0.15 });
 function gear2(id) {
-  const f = craft(id); if (f.sep) return f; f.sep = [1, -1].map(s => sepSkin(f.body, upPt(id, s), { nu: 44, scale: 0.9, off: 0.008 })); f.st = makeLines(f.body, 48, LOW ? 50 : 80, id === 'mig' ? 0.011 : 0.007); f.hx = makeLines(f.body, 48, LOW ? 80 : 120, id === 'mig' ? 0.011 : 0.007); f.wake = makeWake(f.body, LOW ? 50 : 90, 0.012); f.wake.U.uAmp.value = 0.30; f.wake.U.uL.value = 5; f.dev = group(f.body);
-  for (const sd of [1, -1]) if (id === 'mig') for (const z of FZ) { const pt = upPt('mig', sd), u = uOf('mig', z), sh = new T.Shape(), n = 26, y0 = i => pt(u, clamp(lerp(0.03, 0.97, i / n), 0, 1)); for (let i = 0; i <= n; i++) { const p = y0(i), h = 0.105 * Math.min(1, i / 3, (n - i) / 5); i ? sh.lineTo(p.x, p.y + h) : sh.moveTo(p.x, p.y); } for (let i = n; i >= 0; i--) { const p = y0(i); sh.lineTo(p.x, p.y - 0.03); } mesh(new T.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: false }), FMAT, f.dev, [0, 0, sd * z - 0.006]).castShadow = true; }
-  else for (const z of VZ) { const [le, c, y] = wst('lez', z), r = REFP.lez, sh = new T.Shape([[-0.16, -0.02], [-0.11, 0.012], [0.02, 0.0], [0.30, -0.04], [0.30, -0.06], [0.12, -0.12], [-0.10, -0.11]].map(p => new T.Vector2(r[0] - le - p[0] * c, y - r[1] + p[1] * c))); mesh(new T.ExtrudeGeometry(sh, { depth: 0.008, bevelEnabled: false }), FMAT, f.dev, [0, 0, sd * z - 0.004]).castShadow = true; }
+  const f = craft(id); if (f.sep) return f; f.sep = [1, -1].map(s => sepSkin(f.body, upPt(id, s), { nu: 44, scale: 0.9, off: 0.008 })); f.st = makeLines(f.body, 48, LOW ? 50 : 80, id === 'mig' ? 0.011 : 0.007); f.hx = makeLines(f.body, 48, LOW ? 80 : 120, id === 'mig' ? 0.011 : 0.007); f.wake = makeWake(f.body, LOW ? 50 : 90, 0.010); f.wake.U.uAmp.value = id === 'mig' ? 0.24 : 0.15; f.wake.U.uL.value = id === 'mig' ? 5 : 3.4; f.dev = group(f.body);
+  for (const sd of [1, -1]) if (id === 'mig') for (const z of FZ) { const pt = upPt('mig', sd), u = uOf('mig', z), sh = new T.Shape(), n = 26, y0 = i => pt(u, clamp(lerp(0.03, 0.97, i / n), 0, 1)); for (let i = 0; i <= n; i++) { const p = y0(i), h = 0.105 * Math.min(1, i / 3, (n - i) / 5); i ? sh.lineTo(p.x, p.y + h) : sh.moveTo(p.x, p.y); } for (let i = n; i >= 0; i--) { const p = y0(i); sh.lineTo(p.x, p.y - 0.03); } mesh(new T.ExtrudeGeometry(sh, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2 }), FMAT, f.dev, [0, 0, sd * z - 0.006]).castShadow = true; }
+  else for (const z of VZ) { const [le, c, y] = wst('lez', z), r = REFP.lez, sh = vortShape(p => new T.Vector2(r[0] - le - p[0] * c, y - r[1] + p[1] * c)); mesh(new T.ExtrudeGeometry(sh, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2 }), FMAT, f.dev, [0, 0, sd * z - 0.004]).castShadow = true; }
   return f;
 }
 // Ablösung nach der Rechnung des Pfeilflügels, Platz auf die halbe Spannweite bezogen
@@ -3249,7 +3332,7 @@ function flowW(id, al, on) {
   const f = gear2(id), ar = Math.round(al * 2) / 2, key = ar + '|' + on; f.dev.visible = !!on; if (f.key === key) return f; f.key = key; const mig = id === 'mig', fx = mig ? MFIX() : LFIX(), st = PL.stall('swept', Math.min(ar, 22), fx), H = PB.w.h, b2 = SPAN[id] / 2, tOf = u => lerp(RNG[id][0], RNG[id][1], u) / b2, fu = u => 1 - PL.sepAt(st, Math.min(0.985, tOf(u)) * H); f.q = st; f.sep.forEach(m => m.set(fu));
   const cu = on ? (mig ? FZ : VZ).map(z => uOf(id, z)) : [], hs = RNG[id][1] - RNG[id][0], dv = VG.sm(ar, 10, 14), kt = u => { let c0 = -1; for (const c of cu) if (u > c) c0 = c; const near = c0 >= 0 ? 0.35 + 0.8 * (u - c0) : 0.55 + 0.6 * u; return mig ? near : lerp(0.55 + 0.6 * u, near * 0.8, dv); };
   [1, -1].forEach((sd, i) => streaks(f.st, i * 24, 24, { pt: upPt(id, sd), hs, c: u => wst(id, lerp(RNG[id][0], RNG[id][1], u))[1], cuts: mig ? cu : [], k: (mig ? 1.5 : 1.1) * VG.sm(ar, 0.5, 13), kt, f: fu, off: 0.014 })); f.st.done(1.6, 0.9, 0.03);
-  let k = 0; const am = mig ? VG.sm(ar, 4, 10) * 0.95 : dv * 0.95; if (am > 0.03) for (const c of cu) for (const sd of [1, -1]) for (let j = 0; j < 4; j++) { const pt = upPt(id, sd), ch = wst(id, lerp(RNG[id][0], RNG[id][1], c))[1]; helix(f.hx, k++, u => { const x = lerp(-0.08, 1.9, u), xx = clamp(x, 0.01, 0.985), u1 = c + 0.02 + 0.03 * clamp(x, 0, 1), fr = frameAt(pt, u1, xx), p = pt(u1, xx).addScaledVector(fr.n, mig ? 0.12 + 0.05 * u : 0.05 + 0.07 * u); if (x > 0.985) p.x -= (x - 0.985) * ch; if (x < 0.01) p.x += (0.01 - x) * ch; return { p, n: fr.n, s: fr.s }; }, u => (mig ? 0.10 : 0.065) * lerp(0.3, 1, Math.min(1, u * 1.8)) * (0.7 + 0.3 * (j % 2)), 4, sd, j / 4 * TAU, j % 2 ? '#ffffff' : LINE.edge, am); } while (k < 48) f.hx.off(k++); f.hx.done(1.4, 1.2, 0.05);
+  let k = 0; const am = mig ? VG.sm(ar, 4, 10) * 0.95 : dv * 0.95; if (am > 0.03) for (const c of cu) for (const sd of [1, -1]) for (let j = 0; j < 4; j++) { const pt = upPt(id, sd), ch = wst(id, lerp(RNG[id][0], RNG[id][1], c))[1]; helix(f.hx, k++, u => { const x = lerp(-0.08, 1.9, u), xx = clamp(x, 0.01, 0.985), u1 = c + 0.02 + 0.03 * clamp(x, 0, 1), fr = frameAt(pt, u1, xx), p = pt(u1, xx).addScaledVector(fr.n, mig ? 0.12 + 0.05 * u : 0.040 + 0.035 * u); if (x > 0.985) p.x -= (x - 0.985) * ch; if (x < 0.01) p.x += (0.01 - x) * ch; return { p, n: fr.n, s: fr.s }; }, u => (mig ? 0.10 : 0.046) * lerp(0.3, 1, Math.min(1, u * 1.8)) * (0.7 + 0.3 * (j % 2)), 4, sd, j / 4 * TAU, j % 2 ? '#ffffff' : LINE.edge, am); } while (k < 48) f.hx.off(k++); f.hx.done(1.4, 1.2, 0.05);
   wakeOf(f, sd => upPt(id, sd), fu); return f;
 }
 function wakeOf(f, ptOf, fu) { const L = [], n = LOW ? 50 : 90; for (let i = 0; i < n; i++) { const u = (i * 0.618034) % 1, sd = i % 2 ? 1 : -1, g = fu(u); if (g > 0.95) continue; const p = ptOf(sd)(u, lerp(g, 0.98, (i * 0.381) % 1)); L.push([p.x, p.y + 0.03, p.z, 0.8 * VG.sm(1 - g, 0.03, 0.3)]); } f.wake.set(L); }
@@ -3490,7 +3573,7 @@ function drawDuo(b) { const g = b.g, a = axes(b, { x0: 0, x1: 24, y0: 0, y1: 2, 
 let uiDirty = true, lastPanel = 0;
 const hallOn = () => S.place !== 'sky';
 function setPlace(p, view) {
-  const ch = S.place !== p || !setPlace.on || setPlace.m !== S.mode; setPlace.on = 1; setPlace.m = S.mode; S.place = p; const hall = p !== 'sky'; HALL.visible = TUN.visible = hall; SEC.visible = p === 'sec'; SWP.visible = p === 'swp'; SKY.visible = CLOUDS.g.visible = !hall; renderer.toneMappingExposure = hall ? 0.72 : 0.95;
+  const ch = S.place !== p || !setPlace.on || setPlace.m !== S.mode; setPlace.on = 1; setPlace.m = S.mode; S.place = p; const hall = p !== 'sky'; HALL.visible = TUN.visible = hall; SEC.visible = p === 'sec'; SWP.visible = p === 'swp'; SKY.visible = CLOUDS.g.visible = !hall; useEnv(hall); renderer.toneMappingExposure = hall ? 0.72 : 0.95;
   if (hall) { hideAll([]); AR.sink.visible = false; } placeAll(0); shadowBox(); placeAll(0); go(view || Object.keys(viewsOf())[0], ch); shadows(); changed();
 }
 const bodyL = () => S.mode === 'duo' ? 24 : SIZE(S.mode === 'kit' ? 'c172' : S.mode);

@@ -2,7 +2,7 @@
 let uiDirty = true, lastPanel = 0;
 const hallOn = () => S.place !== 'sky';
 function setPlace(p, view) {
-  const ch = S.place !== p || !setPlace.on || setPlace.m !== S.mode; setPlace.on = 1; setPlace.m = S.mode; S.place = p; const hall = p !== 'sky'; HALL.visible = TUN.visible = hall; SEC.visible = p === 'sec'; SWP.visible = p === 'swp'; SKY.visible = CLOUDS.g.visible = !hall; renderer.toneMappingExposure = hall ? 0.72 : 0.95;
+  const ch = S.place !== p || !setPlace.on || setPlace.m !== S.mode; setPlace.on = 1; setPlace.m = S.mode; S.place = p; const hall = p !== 'sky'; HALL.visible = TUN.visible = hall; SEC.visible = p === 'sec'; SWP.visible = p === 'swp'; SKY.visible = CLOUDS.g.visible = !hall; useEnv(hall); renderer.toneMappingExposure = hall ? 0.72 : 0.95;
   if (hall) { hideAll([]); AR.sink.visible = false; } placeAll(0); shadowBox(); placeAll(0); go(view || Object.keys(viewsOf())[0], ch); shadows(); changed();
 }
 const bodyL = () => S.mode === 'duo' ? 24 : SIZE(S.mode === 'kit' ? 'c172' : S.mode);

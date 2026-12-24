@@ -4,7 +4,8 @@ const SEC = group(TUN), SB = group(SEC), CC1 = 1.8, WW = 2.0, ZF = 8, PIV = 0.3;
 const secPt = (u, x) => { const p = BL.surf('round', x, 1); return V((PIV - x) * CC1, p[1] * CC1, (u - 0.5) * WW); }, dDraw = x => VG.delta(x) / VG.CH * CC1 * ZF;
 { // Körper: vorne und hinten angeschnitten
   const P = [], N = 60; for (let i = 0; i <= N; i++) { const x = (1 - Math.cos(i / N * Math.PI)) / 2; P.push(BL.surf('round', x, 1)); } for (let i = N - 1; i > 0; i--) { const x = (1 - Math.cos(i / N * Math.PI)) / 2; P.push(BL.surf('round', x, 0)); }
-  const sh = new T.Shape(P.map(p => new T.Vector2((PIV - p[0]) * CC1, p[1] * CC1))), g = new T.ExtrudeGeometry(sh, { depth: WW, bevelEnabled: false, curveSegments: 4 }).translate(0, 0, -WW / 2), m = mesh(g, [cutM, skinM], SB); m.castShadow = m.receiveShadow = true;
+  cutM.map = ribTexture(P.map(p => [(PIV - p[0]) * CC1, p[1] * CC1]), (PIV - 1) * CC1, PIV * CC1, -0.16, 0.30);
+  const sh = new T.Shape(P.map(p => new T.Vector2((PIV - p[0]) * CC1, p[1] * CC1))), g = new T.ExtrudeGeometry(sh, { depth: WW, bevelEnabled: false, curveSegments: 4 }).translate(0, 0, -WW / 2), m = mesh(g, [cutM, secM], SB); m.castShadow = m.receiveShadow = true;
   const nm = g.attributes.normal, ps = g.attributes.position; for (let i = 0; i < nm.count; i++) if (Math.abs(nm.getZ(i)) < 0.5) { const x = clamp(PIV - ps.getX(i) / CC1, 0.0005, 0.999), up = ps.getY(i) >= BL.FOILS.round.yc(x) * CC1 ? 1 : 0, a = BL.surf('round', Math.max(0, x - 0.002), up), b = BL.surf('round', Math.min(1, x + 0.002), up), tx = -(b[0] - a[0]), ty = b[1] - a[1], l = Math.hypot(tx, ty) || 1, s = up ? 1 : -1; if (x > 0.003) nm.setXYZ(i, s * ty / l, s * -tx / l, 0); }
 }
 const SSK = sepSkin(SB, secPt, { scale: 1 }), STF = makeTufts(SB, 13, 6, 0.10, 0.0042); STF.build(secPt, 0.34, 0.94);
