@@ -12,7 +12,9 @@
 
 ## Bauen
 
-Die Quellen liegen in `runway-debris/src/`: `page.html`, `base.css` und `js/` (`05-fod.js` Startlauf, Reifen, Sog, Suche, Räumen und Übungsfälle, auch mit `node` prüfbar; `10-basis.js` Zustand; `30-objekte.js` Flugzeuge; `33-teile.js` Gegenstände und Rad mit platzendem Reifen; `35-bild.js` Tank, Treibstoff, Feuer, Sog, Fahrzeuge, Radar, Kameras; `40-ablauf.js`; `50-anzeige.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Bedienung).
+Die Löschfahrzeuge der Übung kommen aus `feuerwehr/`: nach Änderungen dort hier neu bauen.
+
+Die Quellen liegen in `runway-debris/src/`: `page.html`, `base.css` und `js/` (`05-fod.js` Startlauf, Reifen, Sog, Suche, Räumen und Übungsfälle, auch mit `node` prüfbar; `10-basis.js` Zustand; `22-belag.js` Asphalt, Farbe und Gummiabrieb aus der Nähe, Grashalme; `30-objekte.js` Flugzeuge; `33-teile.js` Gegenstände und Rad mit platzendem Reifen; `34-fahrzeuge.js` Kontrollauto und Kehrmaschine; `35-bild.js` Tank, Treibstoff, Feuer und Feuerschein, Flügelstück, Sog, Radar, Kameras, Blick aus dem Sitz; `40-ablauf.js`; `50-anzeige.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Kameras, Bedienung).
 
 ```sh
 node runway-debris/src/build.js

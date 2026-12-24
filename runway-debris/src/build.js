@@ -33,6 +33,10 @@ const list = fs.readdirSync(path.join(here, 'js')).filter(f => /^\d\d-.*\.js$/.t
 for (const f of ['20-szene.js', '25-wolken.js', '35-flughafen.js']) list.push([f, gras(fein(f, noMod(rd('startschub', 'src', 'js', f)))) + '\n']);
 { // Vorderseiten statt Rückseiten: die Kästen reichen hier in den Boden
   let s = cut(rd('triebwerksstart', 'src', 'js', '35-flammen.js'), 'const VOLS = [];'); s = s.slice(0, s.indexOf('const VF = {')); s = once('35-flammen.js', s, 'T.BackSide', 'T.FrontSide'); list.push(['31b-rauch.js', once('35-flammen.js', s, 'k = d * 3.4 * st', 'k = d * 7.0 * st') + '\n']); }
+{ // Löschfahrzeug samt den Hilfen dazu aus feuerwehr/, in einer eigenen Hülle; LT.bake fasst feste Teile zusammen
+  const w = rd('feuerwehr', 'src', 'js', '20-szene.js'), pick = (a, b) => { const i = w.indexOf(a), j = w.indexOf(b, i); if (i < 0 || j < 0) throw new Error('feuerwehr/20-szene.js: ' + a); return w.slice(i, j); };
+  let f = rd('feuerwehr', 'src', 'js', '26-fahrzeug.js'); f = f.replace(/\nconst TRUCKS =[^\n]*/, ''); if (!/function mkTruck/.test(f)) throw new Error('feuerwehr/26-fahrzeug.js: mkTruck fehlt');
+  list.push(['32-loeschfahrzeug.js', "const LT = (() => { const LAND = new T.Group(), glowT = TXR.glow;\n" + pick('const mStd =', 'function mesh(') + pick('function canvasTex', '// Breiter Pfeil') + f + '\nreturn { LAND, bake, merge, mkTruck, blink }; })();\n']); }
 list.sort((a, b) => a[0] < b[0] ? -1 : 1);
 const vol = noMod(rd('gemeinsam', 'volumenwolken.js') + '\n');
 const js = '(function () {\n"use strict";\n/* ---- gemeinsam/volumenwolken.js ---- */\n' + vol + '\n' + list.map(f => '/* ---- ' + f[0] + ' ---- */\n' + f[1]).join('\n') + '\n})();';

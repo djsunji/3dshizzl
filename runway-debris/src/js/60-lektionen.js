@@ -159,7 +159,7 @@ function act(g) {
     if (k === 'view') { view = v; continue; } if (k === 't') { t = +v; continue; }
     need = true; if (KEYM[k]) mode = KEYM[k];
     if (k === 'dm') mode = v; else if (k === 'sw') mode = v; else if (k === 'o') S.y.o = v; else if (k === 'kt') S.y.kt = +v; else if (k === 'ty') S.y.ty = v; else if (k === 'eo') S.e.o = v; else if (k === 'p') S.e.p = v; else if (k === 'd') S.e.d = +v;
-    else if (k === 'm') S.f.m = v; else if (k === 'kmh') S.f.kmh = +v; else if (k === 'pass') S.f.pass = +v; else if (k === 'seed') S.f.seed = v === 'next' ? S.f.seed % 40 + 1 : +v; else if (k === 'tool') S.c.tool = v;
+    else if (k === 'm') S.f.m = v; else if (k === 'kmh') S.f.kmh = +v; else if (k === 'pass') S.f.pass = +v; else if (k === 'seed') S.f.seed = v === 'next' ? S.f.seed % 40 + 1 : +v; else if (k === 'tool') { S.c.tool = v; if (!view && S.view === 'rside') view = 'rside'; }
   }
   if (view && !fits(view, mode)) { const z = VIEWS.find(q => q[0] === view)[3]; if (z !== mode) { mode = z; need = true; } }
   const nm_ = mode !== S.mode; if (nm_) { S.mode = mode; S.rate = 1; caseUi(); } if (need) recompute(); const wasEnd = S.t >= RUN.T - 0.05, wasMap = S.view === 'map';

@@ -11,15 +11,15 @@ function buildViews() { const seg = $('#camSeg'); seg.innerHTML = VIEWS.filter(v
 function camPose(id) {
   const ph = phone(), asp = Math.max(0.5, stage.clientWidth / Math.max(1, stage.clientHeight)), f = Math.max(ph ? 1.12 : 1, 1.3 / asp), far = (t, p) => ({ t, p: t.clone().add(p.clone().sub(t).multiplyScalar(f)) }), c = V(craft.position.x, craft.position.y, craft.position.z), w = LW.g.position, k = CAR.g.position, z = -Math.abs(JD.z);
   switch (id) {
-    case 'over': return far(V(1700, 0, -40), V(-300, 700, 650)); case 'side': return far(c.add(V(-8, 6, 0)), c.clone().add(V(20, 16, -122)));
-    case 'chase': return far(c.add(V(-20, 6, -2)), c.clone().add(V(-105, 24, -72))); case 'wheel': return far(c.add(V(1.5, 1.35, WZ)), c.clone().add(V(3.7, 0.4, 3.5)));
+    case 'over': return far(V(1700, 0, -40), V(-300, 700, 650)); case 'side': return far(c.add(V(-6, 6, 0)), c.clone().add(V(20, 11, -110)));
+    case 'chase': return far(c.add(V(-20, 6, -2)), c.clone().add(V(-88, 19, -60))); case 'wheel': return far(c.add(V(1.5, 1.35, WZ)), c.clone().add(V(3.7, 0.4, 3.5)));
     case 'tank': return far(c.add(V(1.9, 2.9, -4)), c.clone().add(V(4.8, -1.95, -8.4))); case 'map': return far(V(2300, 0, 60), V(2050, 850, 1560));
-    case 'lab': return far(w.clone().add(V(1.35, 0.85, 0)), w.clone().add(V(2.3, 0.7, 7.8))); case 'low': return far(w.clone().add(V(0.4, 0.55, 0)), w.clone().add(V(5.3, 0.2, 3.6))); case 'obj': return far(V(LX, 0.05, 0), V(LX + 0.35, 0.55, 0.95));
+    case 'lab': return far(w.clone().add(V(1.2, 1.1, 0)), w.clone().add(V(2.9, 0.75, 7.9))); case 'low': return far(w.clone().add(V(0.4, 0.55, 0)), w.clone().add(V(5.3, 0.2, 3.6))); case 'obj': return far(V(LX, 0.05, 0), V(LX + 0.26, 0.40, 0.70));
     case 'efront': return far(V(EX + 1.6, 1.3, z), V(EX + 11, 3.6, z - 8.2)); case 'eside': return far(V(EX + 1.6, 1.4, z), V(EX + 2.8, 2.2, z - 13));
     case 'fover': return far(V(1500, 0, -10), V(-1300, 1000, 850)); case 'ftrk': return far(k.clone().add(V(9, 1, 0)), k.clone().add(V(-15, 8, 13))); case 'fcar': return { p: k.clone().add(V(0.9, 1.85, 0)), t: k.clone().add(V(26, -0.4, 0)) };
-    case 'fsens': return S.f.m === 'radar' ? far(V(2112, 3.5, 36), V(2080, 10, 96)) : far(V(2118, 4, 110), V(2068, 20, 184));
-    case 'row': return far(V(CX + 1.7, 0, -0.3), V(CX + 1.4, 2.9, 4.3)); case 'rside': return far(V(CX + 1, 0.5, 0), V(CX + 8.6, 4.4, 8)); case 'rtop': return far(V(CX + 1.7, 0, 0), V(CX + 1.65, 7, 0.9));
-    case 'eye': return { p: cur.eye.clone(), t: cur.eye.clone().add(TR.K && TR.K.scene === 'final' ? V(60, -3.6, 0) : V(60, -1.2, 0)) }; case 'twr': return far(V(1050, 2, -2), V(890, 42, 130)); case 'fnd': return far(V(CX - 0.9, -0.1, -0.2), V(CX + 1.7, 2.2, 5.0)); case 'gar': return far(V(110, 0.1, -RW.H - 45), V(119, 4.2, -RW.H - 55)); default: return TR.K.id === 'walk' ? far(V(601, 3.4, TWZ + 8), V(612, 3.4, TWZ + 25)) : far(V(613, 1.4, TWZ + 5), V(630, 4, TWZ + 17));
+    case 'fsens': return S.f.m === 'radar' ? far(V(FOD.RAD[1] - 1, 3.9, 60), V(FOD.RAD[1] - 9, 5.6, 75)) : far(V(FOD.CAM[2] + 0.6, 5.2, 148), V(FOD.CAM[2] - 8, 9.5, 166));
+    case 'row': return far(V(CX + 1.42, 0, -0.10), V(CX + 1.22, 2.05, 3.15)); case 'rside': return S.c.tool === 'swp' ? far(V(CX + 4.2, 0.9, 0), V(CX + 11.6, 4.2, 9.8)) : S.c.tool === 'mt' ? far(V(CX + 5.2, 0.4, 0), V(CX + 11.9, 4.2, 9.6)) : far(V(CX + 4.2, 0.5, 0), V(CX + 10.4, 3.7, 8.4)); case 'rtop': return far(V(CX + 1.35, 0, 0.1), V(CX + 1.32, 4.3, 0.6));
+    case 'eye': return { p: cur.eye.clone(), t: cur.eye.clone().add(TR.K && TR.K.scene === 'final' ? V(60, -3.6, 0) : V(60, -1.2, 0)) }; case 'twr': return far(V(1050, 2, -2), V(890, 42, 130)); case 'fnd': return far(V(CX - 0.9, -0.1, -0.2), V(CX + 1.7, 2.2, 5.0)); case 'gar': return far(V(CX + 2, 1.0, 3), V(CX - 27, 5.4, 25)); default: return TR.K.id === 'walk' ? far(V(601, 3.4, TWZ + 8), V(612, 3.4, TWZ + 25)) : far(V(613, 1.4, TWZ + 5), V(630, 4, TWZ + 17));
   }
 }
 let tw = null;
