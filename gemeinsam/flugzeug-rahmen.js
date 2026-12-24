@@ -6,7 +6,7 @@
 // Die Logik der Seiten bleibt: Reiter wählen den Modus über die (versteckten) Knöpfe in #modes.
 //
 // Aufruf: node gemeinsam/flugzeug-rahmen.js <shell.html> <rahmen.json> <ziel.html>
-// rahmen.json: { title, short, sub, chip, chipTitle, about: [Absätze HTML] }
+// rahmen.json: { title, short, sub, chip, chipTitle, about: [Absätze HTML], ton: Geräuschkulisse (rahmen.js, «Ton») }
 const fs = require('fs'), path = require('path');
 
 function block(html, id, tag) {
@@ -167,7 +167,7 @@ function build(shell, meta) {
   // alles zwischen <body> und dem ersten <script> ersetzen; data-ar-fk="off": die Flugzeugseiten haben ihren eigenen Schalter für die Schilder
   // (Ansichtsoptionen), darum ohne «Labels · Values» aus rahmen.js
   const b0 = h.indexOf('<body'), b1 = h.indexOf('>', b0) + 1, s0 = h.indexOf('<script', b1);
-  h = h.slice(0, b0) + h.slice(b0, b1).replace('<body', '<body class="ar-body" data-ar-fk="off"') + '\n' + layout + h.slice(s0);
+  h = h.slice(0, b0) + h.slice(b0, b1).replace('<body', '<body class="ar-body" data-ar-fk="off" data-ar-ton="' + (meta.ton || 'jet') + '"') + '\n' + layout + h.slice(s0);
   // Rahmen-Skript und Verbindung Reiter ↔ Modus vor </body>
   const glue = `<script>
 /*RAHMENJS*/

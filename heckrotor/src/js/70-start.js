@@ -37,7 +37,7 @@ function frame(c) {
 function camPose(id) {
   const t = heliC(), as = Math.max(0.5, camera.aspect), dist = r => r / (tanF * clamp(as, 0.62, 1.7)), s = S.st;
   if (S.fleet) { const D = dist(as < 1 ? 17.5 : 17); return { t: t.clone().add(V(0, 0.2, 0)), p: t.clone().add(V(-0.88, 0.36, -0.48).normalize().multiplyScalar(D)) }; }
-  if (istNah()) { const [, d, r] = NAHV[id][S.k], c = Math.cos(s.psi), q = Math.sin(s.psi), v = V(d[0] * c - d[2] * q, d[1], d[0] * q + d[2] * c).normalize().multiplyScalar(dist(r)); return frame({ t: t.clone(), p: t.clone().add(v) }); }
+  if (istNah() && NAHV[id]) { const [, d, r] = NAHV[id][S.k], c = Math.cos(s.psi), q = Math.sin(s.psi), v = V(d[0] * c - d[2] * q, d[1], d[0] * q + d[2] * c).normalize().multiplyScalar(dist(r)); return frame({ t: t.clone(), p: t.clone().add(v) }); }
   const D = dist({ over: 8.2, side: 8.4, top: 8.6, behind: 7.2 }[id] * S.zoom);
   if (id === 'top') return frame({ t: t.clone(), p: t.clone().add(V(-D * 0.03, D * 1.03, 0)) });
   if (id === 'behind') { const b = t.clone().add(V(2.0, S.hang ? -0.6 : 0, 0)); return frame({ t: b, p: b.clone().add(V(-D, S.hang ? D * 0.02 : D * 0.2, 0)) }); }

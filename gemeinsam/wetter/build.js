@@ -2,7 +2,7 @@
 //   gemeinsam/wetter/page.html     Seite mit Platzhaltern ({{TITLE}}, {{LEGEND}} …), Layout und Stil
 //   gemeinsam/wetter/boot.js       Sprache wählen (#de in der Adresse, sonst Englisch) und die festen deutschen Texte übersetzen
 //   gemeinsam/wetter/js/NN-*.js    Kern: 10 Grundlagen, 40 Renderer und Kamera, 50 Volumenwolken, 52 Szenen und Zeitleiste, 60 Bedienung
-//   <app>/src/app.json             Titel, Untertitel, Fach, Suchtext, Name und Kurzbeschreibung für die Links zwischen den Apps
+//   <app>/src/app.json             Titel, Untertitel, Fach, Suchtext, Name und Kurzbeschreibung für die Links zwischen den Apps, Geräuschkulisse (ton)
 //   <app>/src/legende.html         Legende im Reiter Info (deutsch), legende-en.json die englischen Texte dazu
 //   <app>/src/js/NN-*.js           Themen (20–24), Lektionen (25–29), je deutsch und englisch, und die Szenen der App (53–59)
 //   gemeinsam/wetter/extra/NN-*.js Bausteine, die nur einige Apps brauchen (in app.json unter "teile", z.B. 55-lokal für die Lokalwinde)
@@ -42,12 +42,14 @@ function build(id) {
   const legFile = path.join(dir, 'legende.html');
   const legend = fs.existsSync(legFile) ? fs.readFileSync(legFile, 'utf8').replace(/\n$/, '') : '';
   const rahmen = fs.readFileSync(path.join(root, 'gemeinsam', 'rahmen.css'), 'utf8').replace(/\n$/, '');
+  const rjs = fs.readFileSync(path.join(root, 'gemeinsam', 'rahmen.js'), 'utf8'), ab = rjs.indexOf('// ==== Ton und Vorlesen');/* Ton und Vorlesen: der letzte Teil von rahmen.js */
+  if (ab < 0) throw new Error('Teil «Ton und Vorlesen» in gemeinsam/rahmen.js nicht gefunden');
   let out = fs.readFileSync(path.join(kern, 'page.html'), 'utf8');
   const put = (k, v) => { if (!out.includes(k)) throw new Error('Platzhalter ' + k + ' fehlt in page.html'); out = out.split(k).join(v); };
   put('{{TITLE}}', esc(A.title)); put('{{SEARCH}}', esc(A.search)); put('{{H1}}', A.h1 || esc(A.title)); put('{{SUB}}', esc(A.sub));
-  put('{{CHIP}}', esc(A.chip)); put('{{CANVAS}}', esc(A.canvas)); put('{{ANIM}}', esc(A.anim[0])); put('{{LEGEND}}', legend); put('{{SRC}}', A.src || '');
-  for (const p of ['/*RAHMEN*/', '/*BOOT*/', '/*JS*/']) if (!out.includes(p)) throw new Error('Platzhalter ' + p + ' fehlt in page.html');
-  out = out.replace('/*RAHMEN*/', () => rahmen).replace('/*BOOT*/', () => boot.replace(/\n$/, '')).replace('/*JS*/', () => js.replace(/\n$/, ''));
+  put('{{CHIP}}', esc(A.chip)); put('{{CANVAS}}', esc(A.canvas)); put('{{ANIM}}', esc(A.anim[0])); put('{{LEGEND}}', legend); put('{{SRC}}', A.src || ''); put('{{TON}}', esc(A.ton || 'wind'));
+  for (const p of ['/*RAHMEN*/', '/*BOOT*/', '/*JS*/', '/*TON*/']) if (!out.includes(p)) throw new Error('Platzhalter ' + p + ' fehlt in page.html');
+  out = out.replace('/*RAHMEN*/', () => rahmen).replace('/*BOOT*/', () => boot.replace(/\n$/, '')).replace('/*JS*/', () => js.replace(/\n$/, '')).replace('/*TON*/', () => rjs.slice(ab).replace(/\n$/, ''));
   const outDir = process.env.OUT ? path.join(path.resolve(process.env.OUT), id) : path.join(root, id);
   fs.mkdirSync(outDir, { recursive: true });
   const file = path.join(outDir, process.env.DEBUG ? 'debug.html' : 'index.html');
