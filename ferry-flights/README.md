@@ -23,7 +23,7 @@ node ferry-flights/src/build.js
 node ferry-flights/src/pruefen.js
 ```
 
-`build.js` fügt alles zu `ferry-flights/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`, die Szene aus `seitenwind/` und `vogelschlag/`, die Karte aus `free-route-airspace/`, die Flugzeuge aus `b747-8/` und `a321neo/`. Nach Änderungen dort muss diese Seite neu gebaut werden. Die Luftbilder lädt die Seite aus `vogelschlag/`, die Kartenbilder aus `free-route-airspace/`. `src/werkzeug/hoehen.py` hat die Höhendaten aus den AWS Terrain Tiles berechnet und ist nur bei einem neuen Gebiet nötig. Für automatische Prüfungen gibt es `window.FERRY`.
+`build.js` fügt alles zu `ferry-flights/index.html` zusammen und nimmt den Rahmen und die Volumenwolken aus `gemeinsam/`, die Szene aus `seitenwind/` und `vogelschlag/`, die Karte aus `free-route-airspace/`, die Flugzeuge aus `b747-8/` und `a321neo/`. Nach Änderungen dort muss diese Seite neu gebaut werden. Die Luftbilder lädt die Seite aus `vogelschlag/`, die Kartenbilder aus `free-route-airspace/`. `ferry-flights/werkzeug/hoehen.py` hat die Höhendaten aus den AWS Terrain Tiles berechnet und ist nur bei einem neuen Gebiet nötig. Für automatische Prüfungen gibt es `window.FERRY`.
 
 ## Hinweis
 
