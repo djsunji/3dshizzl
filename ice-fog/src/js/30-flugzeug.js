@@ -13,6 +13,8 @@ function plane() {
     const env = t => R.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.isMeshStandardMaterial) { m.envMap = t; m.needsUpdate = true; } }); }); envHooks.push(env); if (envRT) env(envRT.texture);
     const two = PLN.two = new T.Group(); two.add(h.clone(true)); two.visible = false; scene.add(two);
     for (const r of [g, two]) PLN.lamps.push(lamp(r, '#ff3030', 1.5, 'nav', L), lamp(r, '#30ff60', 1.5, 'nav', Q), lamp(r, '#ffffff', 3.4, 'strobe', L.clone().add(V(-0.5, 0, 0))), lamp(r, '#ffffff', 3.4, 'strobe', Q.clone().add(V(-0.5, 0, 0))), lamp(r, '#fff4d8', 4, 'land', V(PLN.len / 2 - 5, 2.2, 0)));
+    // Drei A321neo stehen am Terminal, Nase zum Gebäude
+    PLN.park = new T.Group(); for (const x of COARSE ? [-28] : [-28, 28, 84]) { const c = h.clone(true), p = rel(150 + x - 9.5, 446 - PLN.len / 2); c.position.set(p[0], GND + 0.55, p[1]); c.rotation.y = yaw - Math.PI / 2; PLN.park.add(c); } PLN.park.visible = false; scene.add(PLN.park); for (const o of [g, two, PLN.park]) wirft(o);
   } catch (e) { console.error(e); fail('The aircraft could not be built. Please reload the page.'); }
   g.visible = false; scene.add(g); return PLN;
 }

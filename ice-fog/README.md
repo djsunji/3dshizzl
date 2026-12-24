@@ -10,11 +10,11 @@
 - Identify: acht Beobachtungen benennen, mit Punktzahl und Begründung
 - 23 Lektionen, je mit Watch, Try it, «Exam tip» und Frage
 
-Nebel, Rauchfahnen und Nebelspur sind ein Volumen, durch das ein Strahl läuft. Kugeln als Wolken kommen nicht vor.
+Nebel, Rauchfahnen und Nebelspur sind ein Volumen, durch das ein Strahl läuft. Kugeln als Wolken kommen nicht vor. Die Sonne steht 6° hoch: Gebäude, Bäume und Flugzeuge werfen lange Schatten, auch auf den Nebel. Läuft das Bild langsamer als 30 Mal je Sekunde, wird der Nebel von selbst gröber gerechnet.
 
 ## Bauen
 
-Die Quellen liegen in `ice-fog/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Sättigung, Mischung, Nebelbilanz, Nebelspur, RVR, auch mit `node` prüfbar; `10-basis.js` Zustand; `25-gelaende.js` Gelände, Häuser, Wald; `30-flugzeug.js` zwei A321neo; `35-platz.js` Flugplatz, Lichter, Kraftwerke, Lichtsäulen; `40-nebel.js` Volumen und Glitzern; `45-wetter.js` Wetter und Ablauf des Starts; `55-labor.js` Teilchen und Diagramme; `60-lektionen.js`; `70-start.js` Kameras und Bedienung).
+Die Quellen liegen in `ice-fog/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Sättigung, Mischung, Nebelbilanz, Nebelspur, RVR, auch mit `node` prüfbar; `10-basis.js` Zustand; `25-gelaende.js` Gelände, Häuser, Wald; `30-flugzeug.js` A321neo; `35-platz.js` Flugplatz, Lichter, Kraftwerke, Lichtsäulen; `37-schatten.js` Schattenkarte und Lampenschein; `40-nebel.js` Volumen und Glitzern; `45-wetter.js` Wetter und Ablauf des Starts; `55-labor.js` Teilchen und Diagramme; `60-lektionen.js`; `70-start.js` Kameras und Bedienung).
 
 ```sh
 node ice-fog/src/build.js
@@ -28,7 +28,7 @@ python3 ice-fog/werkzeug/gelaende.py   # nur für neues Gelände, braucht raster
 
 Lernmodell, nicht für den Flugbetrieb. Quellen: [Wolkenatlas der WMO](https://cloudatlas.wmo.int/en/ice-fog.html) (Eisnebel, Diamond Dust, gefrierender Nebel), C. S. Benson, Ice Fog: Low Temperature Air Pollution, 1965 (DTIC AD0631553: Wasserquellen, Dichte und Tiefe des Nebels in Fairbanks), Bericht zu Eisnebel auf Flugplätzen in Alaska, 1966 (DTIC AD0632960: Nebelspur nach dem Start, 5 bis 15 Minuten), Geophysical Institute der Universität von Alaska, FAA AIM 7-1-29 (METAR). Pistendaten: AirNav, PAFA.
 
-Lehrwerte sind die Nebelbilanz mit ihren Verlusten, Breite, Tiefe und Lebensdauer der Nebelspur, die Feuchte der Talluft, die Radien 5 und 50 µm, die Höhe der Rauchfahnen und die acht Fälle. Die Wassermengen stammen aus den 1960er-Jahren. Gebäude und Rollwege sind vereinfacht und stehen ungefähr. Dass manche Stationen Eisnebel als FZFG melden, stammt aus dem Gedächtnis; die EASA-Grenze 550 m für LVTO ebenso. Ringe und Nebensonnen sind gerechnet und etwas heller gezeichnet, als sie meist sind.
+Lehrwerte sind die Nebelbilanz mit ihren Verlusten, Breite, Tiefe und Lebensdauer der Nebelspur, die Feuchte der Talluft, die Radien 5 und 50 µm, die Höhe der Rauchfahnen und die acht Fälle. Die Wassermengen stammen aus den 1960er-Jahren. Gebäude und Rollwege sind vereinfacht und stehen ungefähr. Hauskamine und Polarlicht sind Schmuck, sie stehen für keine gemessene Lage. Dass manche Stationen Eisnebel als FZFG melden, stammt aus dem Gedächtnis; die EASA-Grenze 550 m für LVTO ebenso. Ringe und Nebensonnen sind gerechnet und etwas heller gezeichnet, als sie meist sind.
 
 Gelände: Copernicus DEM. Bild: Copernicus Sentinel-2 vom 10. Februar 2025. Wald und Häuser: ESA WorldCover.
 

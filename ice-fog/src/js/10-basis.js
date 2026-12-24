@@ -18,3 +18,12 @@ const RL = Math.hypot(FB.b[0] - FB.a[0], FB.b[1] - FB.a[1]), RU = [(FB.b[0] - FB
 const rel = (s, q) => [RU[0] * s + RQ[0] * q, RU[1] * s + RQ[1] * q], relV = (s, y, q) => { const p = rel(s, q || 0); return V(p[0], GND + y, p[1]); }, yaw = -Math.atan2(RU[1], RU[0]);
 const TOWN = [6805, -3110], PLANT = [6098, -3519], UNI = [1981, -4283];               // Stadtmitte, Kraftwerk am Chena River, Kraftwerk der Universität
 const FLUSS = [6400, -3300];                                                         // offenes Wasser unterhalb des Kraftwerks
+
+/* ---------- Gemeinsames GLSL für Himmel, Boden, Häuser und Nebel ---------- */
+// Horizont bei tiefer Sonne: golden zur Sonne hin, rosa gegenüber. uWarm 0 … 1; f = Farbe des Dunsts ohne Sonne. Braucht uSun
+const RANDL = 'uniform float uWarm; vec3 rand(vec3 d, vec3 f){ float a = dot(normalize(d.xz + vec2(1e-5)), normalize(uSun.xz)); return mix(f, mix(vec3(0.80, 0.735, 0.835), vec3(0.99, 0.85, 0.68), smoothstep(-0.7, 1.0, a)), uWarm); }';
+// Polarlicht: Vorhänge entlang gewellter Linien, unten grün, oben violett
+const POLARL = `float ph(vec2 p){ vec3 a = fract(vec3(p.xyx) * 0.1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); } float pn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(ph(i), ph(i + vec2(1.0, 0.0)), f.x), mix(ph(i + vec2(0.0, 1.0)), ph(i + vec2(1.0, 1.0)), f.x), f.y); }
+vec3 polar(vec3 d){ vec3 c = vec3(0.0); for (int i = 0; i < 22; i++) { float k = float(i) / 21.0; vec2 p = d.xz / (d.y + 0.07) * (1.0 + 0.55 * k); float w = p.y + 1.1 * sin(p.x * 0.42 + uT * 0.02) + 1.5 * (pn(p * 0.33 + uT * 0.012) - 0.5), a = exp(-pow((w + 4.2) * 1.6, 2.0)) + 0.55 * exp(-pow((w + 8.0) * 0.9, 2.0)); a *= 0.35 + 0.65 * pn(vec2(p.x * 5.5 + uT * 0.10, w * 0.7)); a *= smoothstep(0.15, 0.75, pn(vec2(p.x * 0.28 - uT * 0.015, 3.0))); c += a * mix(vec3(0.10, 0.95, 0.48), vec3(0.50, 0.22, 0.85), smoothstep(0.25, 1.0, k)) * exp(-k * 2.3); } return c * 0.085 * smoothstep(0.015, 0.16, d.y); }`;
+// Karte des Lampenscheins in der Nacht (37-schatten.js): Mitte und Breite in m
+const GLOW = { x: 3400, z: -1700, w: 10400 };

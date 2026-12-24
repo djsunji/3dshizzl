@@ -7,7 +7,8 @@ const halo = f => rd(path.join(repo, 'halos', 'src', 'js', f)), muss = (s, a, b)
 const parts = fs.readdirSync(path.join(here, 'js')).filter(f => /^\d\d-.*\.js$/.test(f)).sort(), jets = require(path.join(repo, 'a321neo', 'src', 'a321-auszug.js'))(repo);
 // Aus halos: nur das Eis, die Mie-Tabelle der Tropfen (0,2 MB) bleibt weg
 const LEIH = {
-  '05': halo('05-rechnen.js'), '06': halo('06-tabellen.js').replace(/drop: '[^']*'/, "drop: ''"), '20': muss(halo('20-szene.js'), "'#legend'", "'#hudC'"),
+  '05': halo('05-rechnen.js'), '06': halo('06-tabellen.js').replace(/drop: '[^']*'/, "drop: ''"), // Himmel dazu: Farben der tiefen Sonne am Horizont (rand, siehe 10-basis.js) und Polarlicht in der Nacht
+  '20': [["'#legend'", "'#hudC'"], ["const skyU = { ", "const skyU = { uWarm: { value: 0 }, uAur: { value: 0 }, uT: { value: 0 }, "], ['fragmentShader: `uniform vec3 uTop;', 'fragmentShader: `uniform float uAur, uT; uniform vec3 uTop;'], ['varying vec3 vD;\nfloat hash', 'varying vec3 vD;\n${RANDL}\n${POLARL}\nfloat hash'], ['  float s = max(dot(d, uSun)', '  if (uWarm > 0.0) { vec3 r = rand(d, uHazeC); c = mix(c, r, h > 0.0 ? exp(-h * 7.5) : 1.0); }\n  if (uAur > 0.0 && h > 0.0) c += uAur * polar(d);\n  float s = max(dot(d, uSun)']].reduce((s, [a, b]) => muss(s, a, b), halo('20-szene.js')),
   '35': (s => s.slice(0, s.indexOf('/* ---------- Tropfen: Zeile')) + s.slice(s.indexOf('/* ---------- Eis ausgerichtet')))(halo('35-licht.js')),
 };
 if (LEIH['06'].length > 2e4) throw new Error('Tropfentabelle nicht entfernt');

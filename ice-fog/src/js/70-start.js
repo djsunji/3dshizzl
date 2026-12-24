@@ -7,10 +7,10 @@ const look = (p, d, fov) => ({ p: p.clone(), t: p.clone().addScaledVector(d.norm
 const AX = V(RU[0], 0, RU[1]), QX = V(RQ[0], 0, RQ[1]), dirV = (a, q, y) => V(0, y, 0).addScaledVector(AX, a).addScaledVector(QX, q);
 function camPose(id) {
   const f = Math.max(1, 1.3 / Math.max(0.45, camera.aspect));
-  if (S.mode === 'lab') { if (S.lab === 'mix') { const t = relV(RP[0] - 14, 3, RP[1]); return { t, p: t.clone().add(id === 'tilt' ? dirV(-52 * f, -46 * f, 30 * f) : dirV(16 * f, -66 * f, 9 * f)), fov: 42 }; } const g = Math.max(1, (S.lab === 'light' ? 2.05 : 1) / camera.aspect), D = (S.lab === 'light' ? 8.2 : 6.6) * g, t = V(0, 0, 0); return { t, p: id === 'tilt' ? V(-0.5, 0.42, 0.8).normalize().multiplyScalar(D) : V(0, 0.02, D), fov: 40 }; }
-  if (id === 'eye') return look(relV(-RL / 2 + (S.mode === 'takeoff' ? -6 : 40), 5.4, 0), dirV(1, 0, -0.012), fitW(52, 40, 58)); if (id === 'tower') return look(relV(TWR[0], 40, TWR[1] - 14), S.mode === 'takeoff' ? dirV(-0.75, -1, -0.045) : W.dd && S.night ? dirV(1, 0.02, -0.02) : dirV(0.55, -1, -0.05), fitW(72, 46, 66));
+  if (S.mode === 'lab') { if (S.lab === 'mix') { const t = relV(RP[0] - 14, 3, RP[1]); return { t, p: t.clone().add(id === 'tilt' ? dirV(-52 * f, -46 * f, 30 * f) : dirV(10 * f, -84 * f, 13 * f)), fov: 42 }; } const g = Math.max(1, (S.lab === 'light' ? 2.05 : 1) / camera.aspect), D = (S.lab === 'light' ? 8.2 : 6.6) * g, t = V(0, 0, 0); return { t, p: id === 'tilt' ? V(-0.5, 0.42, 0.8).normalize().multiplyScalar(D) : V(0, 0.02, D), fov: 40 }; }
+  if (id === 'eye') return look(relV(-RL / 2 + (S.mode === 'takeoff' ? -6 : 40), 5.4, 0), dirV(1, 0, -0.012), fitW(52, 40, 58)); if (id === 'tower') return look(relV(TWR[0], 40, TWR[1] - 14), S.mode === 'takeoff' ? dirV(-1, -0.95, -0.04) : W.dd && S.night ? dirV(1, -0.42, 0.005) : dirV(0.55, -1, -0.05), S.mode === 'takeoff' ? fitW(58, 38, 60) : fitW(72, 46, 66));
   if (id === 'app') return look(relV(-RL / 2 - 750, 56, 0), dirV(1, 0, -0.052), fitW(50, 38, 56)); if (id === 'sun') return look(relV(-150, 2.6, -200), V(0.12, Math.tan(12 * DEG), 1), fitW(70, 58, 78));
-  if (id === 'town') { const t = V(PLANT[0] + 170, GND + 45, PLANT[1] + 40); return { t, p: t.clone().add(V(-330 * f, 150 * f, 560 * f)), fov: 44 }; }
+  if (id === 'town') { const t = V(PLANT[0] + 170, GND + 45, PLANT[1] + 40); return { t, p: t.clone().add(V(-450 * f, 66 * f, 500 * f)), fov: 44 }; }
   if (id === 'front') { const x = Math.min(IF.posAt(S.st), 3000) - RL / 2 + 45, t = relV(x - 60, 6, 0); return { t, p: t.clone().add(dirV(150 * f, -46 * f, 34 * f)), fov: 46 }; }
   if (id === 'trail') { const t = relV(-1000, 0, 0); return { t, p: t.clone().add(dirV(-1010 * f, 165 * f, 98 * f)), fov: 44 }; }
   const t = V(2250, GND, -1250); return { t, p: V(-1500, GND + 780, 3300).sub(t).multiplyScalar(f).add(t), fov: 46 };
@@ -91,7 +91,7 @@ let shK = 0; function shiftView() { const w = stage.clientWidth, h = stage.clien
 let last = performance.now(), lastUi = 0, drift = 0; const _d = V(0, 0, 0);
 function frame(now, dt) {
   const M_ = S.mode, w = W.wind * 0.514; if (M_ === 'takeoff' && S.play) { S.st += dt * (S.st < 115 ? 4 : 32); if (S.st >= END) { S.st = END; S.play = false; syncUi(); } }
-  if (M_ === 'takeoff') { rechneStart(); NU.uWk.value.x = S.st; const v = S.view === 'front' && PLN.g ? _d.copy(PLN.g.position) : null; platziere(); if (v && IF.posAt(S.st) < 3000) { _d.subVectors(PLN.g.position, _d); _d.y = 0; if (_d.length() < 400) { if (tw) { tw.p0.add(_d); tw.p1.add(_d); tw.t0.add(_d); tw.t1.add(_d); } else { camera.position.add(_d); controls.target.add(_d); } } } } else NU.uWk.value.x = now / 1000 % 100000; planeLife(dt, now);
+  if (M_ === 'takeoff') { rechneStart(); NU.uWk.value.x = S.st; const v = S.view === 'front' && PLN.g ? _d.copy(PLN.g.position) : null; platziere(); if (v && IF.posAt(S.st) < 3000) { _d.subVectors(PLN.g.position, _d); _d.y = 0; if (_d.length() < 400) { if (tw) { tw.p0.add(_d); tw.p1.add(_d); tw.t0.add(_d); tw.t1.add(_d); } else { camera.position.add(_d); controls.target.add(_d); } } } } else NU.uWk.value.x = now / 1000 % 100000; planeLife(dt, now); skyU.uT.value = now / 1000 % 10000;
   drift = (drift + dt * Math.max(0.25, w)) % 143550; NU.uDr.value.set(0.94 * drift, 0.34 * drift);
   if (tw) { const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e); camera.lookAt(controls.target); if (u >= 1) tw = null; } else controls.update();
   camera.fov += (go.f - camera.fov) * Math.min(1, dt ? dt * 6 : 1); const cd = camera.position.distanceTo(controls.target), L = inLab();
@@ -101,7 +101,9 @@ function frame(now, dt) {
   if (now - lastUi > 160 || uiDirty) { lastUi = now; uiDirty = false; setOut('#hudTab', hudHtml()); drawHudC(); setOut('#tOut', mmss(Math.max(0, S.st - IF.TO.at))); if (S.mode === 'takeoff') { if (document.activeElement !== tSl) tSl.value = S.st; lR.forEach((l, i) => setLabel(l, IF.SPOT[i][0], IF.rvrT(TOFF.now[i]))); } }
   updCall(); updLabels(); if (callEl.classList.contains('on')) $('#hint').classList.add('gone');
 }
-function tick(now) { requestAnimationFrame(tick); const dt = clamp((now - last) / 1000, 0, 0.1); last = now; if (!window.ICEFOG_STOP && !document.hidden) frame(now, dt); }
+// Läuft das Bild langsamer als 30 Mal je Sekunde, wird der Nebel gröber gerechnet, danach das ganze Bild
+const TEMPO = { n: 0, s: 0 }; function tempo(ms) { if (ms > 400 || tw) { TEMPO.n = TEMPO.s = 0; return; } TEMPO.s += ms; if (++TEMPO.n < 45) return; const m = TEMPO.s / TEMPO.n; TEMPO.n = TEMPO.s = 0; if (m < 34) return; if (volScale > 0.26) volScale = Math.max(0.25, volScale * 0.82); else if (renderer.getPixelRatio() > 1) renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() * 0.85)); else return; resize(); }
+function tick(now) { requestAnimationFrame(tick); if (!window.ICEFOG_STOP && !document.hidden) tempo(now - last); const dt = clamp((now - last) / 1000, 0, 0.1); last = now; if (!window.ICEFOG_STOP && !document.hidden) frame(now, dt); }
 
 /* ---------- Los ---------- */
 buildLessons(); Rahmen.init({ onTab: n => { if (VIEWS[n] && S.mode !== n) { if (n === 'takeoff') { S.st = 0; S.play = true; if (S.t > -35 || S.k !== 'ice') S.t = -42; S.k = 'ice'; } if (n === 'lab' && S.t > 0) S.t = -42; setMode(n); } else syncUi(); }, onLayout: resize });
