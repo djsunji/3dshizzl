@@ -414,7 +414,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (28)</summary>
+<summary><b>081 Principles of Flight</b> (29)</summary>
 
 **Lift, drag & high speed**
 
@@ -448,6 +448,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Tailplane Stall](tailplane-stall/)
 - [VMCA & Asymmetric Thrust: Engine Failure at the Edge of Control](vmca/)
 - [Crosswind & Landing Technique](seitenwind/)
+- [Gliding & Speed to Fly](segelflug/)
 - [Forced Landing: Engine Failure in a C172](notlandung/)
 
 </details>
