@@ -30,14 +30,15 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-290 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+316 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
-<summary><b>010 Air Law</b> (24)</summary>
+<summary><b>010 Air Law</b> (25)</summary>
 
 **Rules & airspace**
 
 - [Rules of the Air: Right of Way, Lights & Interception](vorflug/)
+- [VMC Minima & Special VFR](vmc-minima/)
 - [Airspace Structure & Classes](luftraum/)
 - [Drones & U-space](drohnen/)
 - [Air Traffic Services](flugsicherung/)
@@ -77,17 +78,19 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (41)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (44)</summary>
 
 **Engines & propellers**
 
 - [How a Turbofan Engine Works](leap-1a/)
 - [Thrust & Propulsive Efficiency](thrust/)
+- [Propfan & Open Rotor](propfan/)
 - [Engine Intakes](engine-intakes/)
 - [Inside the Compressor](verdichter/)
 - [Turbine Blades, Cooling & Creep](turbinenschaufeln/)
 - [Fan Blade-Off & Containment](blade-off/)
 - [Inside the Combustion Chamber](brennkammer/)
+- [Engine Inspection & Borescope](borescope/)
 - [Engine Start & Malfunctions](triebwerksstart/)
 - [Engine Oil & Bearings](engine-oil/)
 - [Auxiliary Power Unit](apu/)
@@ -127,20 +130,24 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Airframe Loads & Fatigue](struktur/)
 - [How an Airliner Is Built](bauweise/)
 - [Fly-by-Wire: Control Laws & Protections](fly-by-wire/)
+- [Whole-Aircraft Parachute](airframe-parachute/)
 - [Principles of Flight & Aircraft Systems](e195-e2/)
 
 </details>
 
 <details>
-<summary><b>022 Instrumentation</b> (13)</summary>
+<summary><b>022 Instrumentation</b> (16)</summary>
 
 **Instruments & sensors**
 
 - [Flight Instruments: Pitot-Static, Gyros & Compass](instrumente/)
+- [Gyro Drift & Topple](gyro-drift/)
+- [AHRS & MEMS Gyros](ahrs/)
 - [Airspeeds: IAS to Mach](airspeeds/)
 - [Sensors & Engine Instruments](sensoren/)
 - [Radio Altimeter](radiohoehe/)
 - [Unreliable Airspeed](unreliable-airspeed/)
+- [Angle of Attack Sensors](aoa-sensors/)
 
 **Cockpit computers & warnings**
 
@@ -198,12 +205,14 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>033 Flight Planning</b> (12)</summary>
+<summary><b>033 Flight Planning</b> (15)</summary>
 
 **Plan & fuel**
 
 - [Flight Plan, NOTAM & Slots](flugplan/)
+- [Reading an Operational Flight Plan](ofp/)
 - [Fuel Planning](treibstoffplanung/)
+- [Fuel Tankering & Emissions](fuel-tankering/)
 - [Minimum Fuel & Mayday Fuel](minimum-fuel/)
 - [Alternates & Planning Minima](alternates/)
 - [EDTO, Critical Point & Point of No Return](edto/)
@@ -212,6 +221,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Flight Profile: Climb, Cruise & Descent](flugprofil/)
 - [Step Climb & Optimum Altitude](step-climb/)
+- [Minimum Time Tracks](min-time-tracks/)
 - [Descent & Glide Path Planning](sinkflug/)
 - [Minimum Altitudes & Route Charts](mindesthoehen/)
 - [Free Route Airspace](free-route-airspace/)
@@ -233,7 +243,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>040 Human Performance</b> (16)</summary>
+<summary><b>040 Human Performance</b> (18)</summary>
 
 **Body & health**
 
@@ -249,8 +259,10 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Human Information Processing](informationsverarbeitung/)
 - [Learning & Skill](learning-skill/)
+- [Inside a Full Flight Simulator](flight-simulator/)
 - [Cockpit Design & Ergonomics](cockpit-design/)
 - [Situational Awareness](situational-awareness/)
+- [Sterile Cockpit & Checklists](sterile-cockpit/)
 - [Stress & Decision Making](stress-entscheidung/)
 - [Automation Surprise](automation-surprise/)
 - [Pilot Monitoring](pilot-monitoring/)
@@ -260,7 +272,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (47)</summary>
+<summary><b>050 Meteorology</b> (50)</summary>
 
 **Atmosphere**
 
@@ -275,6 +287,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Tropopause](tropopause/)
 - [Upper Winds & Contour Charts](hoehenwind/)
 - [Global Circulation & Climate](zirkulation/)
+- [Polar Vortex & Sudden Warming](polar-vortex/)
 - [El Niño & NAO](el-nino/)
 
 **Pressure systems & storms**
@@ -286,6 +299,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Supercells, Tornadoes & Severe Thunderstorms](superzelle/)
 - [Squall Lines](squall-line/)
 - [Waterspouts & Dust Devils](waterspouts/)
+- [Wildfire Smoke & Fire Clouds](wildfire-smoke/)
 - [Tropical Revolving Storms: Hurricanes, Typhoons & Cyclones](hurrikan/)
 - [Medicanes](medicanes/)
 - [Monsoon, ITCZ & Trade Winds](monsun/)
@@ -296,6 +310,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Local Winds & Turbulence](lokalwinde/)
 - [Inversions & Low-Level Jet](inversionen/)
+- [Gravity Waves & Morning Glory](gravity-waves/)
 - [Foehn: South Foehn, North Foehn & Mountain Waves](foehn/)
 - [Bise: Cold North-East Wind over the Swiss Plateau](bise/)
 - [Mistral & Tramontane: Gap Winds of Southern France](mistral/)
@@ -327,7 +342,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>061 General Navigation</b> (10)</summary>
+<summary><b>061 General Navigation</b> (11)</summary>
 
 **Earth, time & charts**
 
@@ -335,6 +350,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Time, Sunrise & Twilight](zeit/)
 - [Chart Projections: Mercator, Lambert & Polar Stereographic](karten/)
 - [Polar & Grid Navigation](polar-grid/)
+- [Star Navigation](star-navigation/)
 
 **Compass & dead reckoning**
 
@@ -376,7 +392,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (26)</summary>
+<summary><b>070 Operational Procedures</b> (29)</summary>
 
 **Hazards & emergencies**
 
@@ -398,6 +414,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Operations**
 
 - [Operator, AOC & Safety Management](operator/)
+- [Flight Data Monitoring](flight-data-monitoring/)
 - [Electronic Flight Bag](efb/)
 - [Pushback, Jet Blast & Ground Handling](pushback/)
 - [De-icing Fluids & Holdover Time](enteisung/)
@@ -407,13 +424,15 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Polar Operations](polar-operations/)
 - [Noise Abatement: NADP 1 & 2 and Continuous Descent](laerm/)
 - [Helicopter Offshore & Hoist](offshore-hoist/)
+- [Helicopter Ditching & Floats](helicopter-ditching/)
 - [Helicopter External Loads](external-loads/)
+- [Aerial Firefighting](aerial-firefighting/)
 - [Night Vision Goggles & HEMS](nvg-hems/)
 
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (28)</summary>
+<summary><b>081 Principles of Flight</b> (33)</summary>
 
 **Lift, drag & high speed**
 
@@ -423,6 +442,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Parasite Drag](widerstand/)
 - [Back Side of the Power Curve: Slower Needs More Thrust](power-curve/)
 - [Induced Drag & Winglets](winglets/)
+- [Formation Flight & Wake Surfing](formation-flight/)
 - [Ground Effect](ground-effect/)
 - [Frost on the Wing](wing-frost/)
 - [Wing Planforms & Configurations](fluegelformen/)
@@ -435,7 +455,9 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Stability & Control: Static & Dynamic Modes](stabilitaet/)
 - [Flight Controls & Flutter](steuerung/)
+- [Aileron Reversal & Wing Twist](aileron-reversal/)
 - [Stabiliser Trim & Runaway](trimmung/)
+- [Thrust Line & Pitch](thrust-line/)
 - [Propeller Effects](propeller-effects/)
 - [Adverse Yaw & Roll Control](adverse-yaw/)
 - [Turning Flight: Bank, Radius, Slip & Skid](kurvenflug/)
@@ -445,14 +467,16 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Pilot-Induced Oscillation: When the Pilot Swings the Aircraft](pio/)
 - [Spin & Recovery](spin-recovery/)
 - [Tailplane Stall](tailplane-stall/)
+- [Deep Stall & T-Tail](deep-stall/)
 - [VMCA & Asymmetric Thrust: Engine Failure at the Edge of Control](vmca/)
 - [Crosswind & Landing Technique](seitenwind/)
+- [Gliding & Speed to Fly](segelflug/)
 - [Forced Landing: Engine Failure in a C172](notlandung/)
 
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (9)</summary>
+<summary><b>082 Principles of Flight (H)</b> (12)</summary>
 
 **Rotor aerodynamics**
 
@@ -461,6 +485,8 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Rotor Heads](rotorkoepfe/)
 - [Rotor Configurations](rotor-configurations/)
 - [Tiltrotor & Compound Helicopter](tiltrotor/)
+- [Rotor Vibration, Track & Balance](rotor-balance/)
+- [Blade Slap & Rotor Noise](blade-slap/)
 
 **Engine failure & autorotation**
 
@@ -469,6 +495,10 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Slope landing & rollover**
 
 - [Slope Landing & Dynamic Rollover](slope-rollover/)
+
+**Ground resonance**
+
+- [Ground Resonance](ground-resonance/)
 
 **Stability & autopilot**
 

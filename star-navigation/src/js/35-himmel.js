@@ -1,0 +1,53 @@
+// Himmel über einem Beobachter: im Freien stehen und schauen (look) oder die Kuppel von aussen (dome). Achsen: x Ost, y oben, z Süd.
+const SK = SC.sky, DR = 10; { const h = new T.HemisphereLight(0xdfeaff, 0x5a6478, 1.0), l = new T.DirectionalLight(0xffffff, 0.9); l.position.set(-4, 8, 6); SK.add(h, l); }
+const skyG = new T.Group(); skyG.matrixAutoUpdate = false; SK.add(skyG); const skyS = mkStars(DR, 1, true); skyG.add(skyS);
+const lookSky = mkSky(60, 0, '#071326'); SK.add(lookSky);
+const sea = new T.Mesh(new T.CircleGeometry(DR, 128).rotateX(-PI / 2), new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `varying vec2 vP; float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+void main(){ float n = n2(vP * 5.0) * 0.5 + n2(vP * vec2(13.0, 21.0)) * 0.3 + n2(vP * 47.0) * 0.2; vec3 c = mix(vec3(0.045, 0.13, 0.22), vec3(0.10, 0.25, 0.37), n); gl_FragColor = vec4(c * (1.05 - 0.35 * length(vP) / 10.0), 1.0); }` })); SK.add(sea);
+// Glaskuppel: nur ein feiner Rand
+const glass = new T.Mesh(new T.SphereGeometry(DR * 1.004, 96, 40, 0, TAU, 0, PI / 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: 'varying vec3 vN, vV; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }', fragmentShader: 'varying vec3 vN, vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 3.0); gl_FragColor = vec4(0.55, 0.72, 1.0, 0.03 + f * 0.42); }' })); glass.renderOrder = 3; SK.add(glass);
+const skM = new T.Matrix4(), _r = new T.Matrix4();
+function skyMatrix(ll, g) { const f = frameOf(ll); return skM.set(f.e.x, f.e.y, f.e.z, 0, f.up.x, f.up.y, f.up.z, 0, -f.n.x, -f.n.y, -f.n.z, 0, 0, 0, 0, 1).multiply(_r.makeRotationY(-g * DEG)); }
+/* ---------- Sternbilder, Leitlinien, Sternspuren ---------- */
+const eqV = (s, r) => { const v = vOf([s[1], s[0]]); return V(v[0] * r, v[1] * r, v[2] * r); }, stV = (n, r) => eqV(starOf(n), r || DR);
+const LMAT = (c, op) => new T.ShaderMaterial({ uniforms: { uC: { value: new T.Color(c) }, uO: { value: op } }, transparent: true, depthWrite: false, vertexShader: 'varying float vY; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: 'uniform vec3 uC; uniform float uO; varying float vY; void main(){ if (vY < 0.0) discard; gl_FragColor = vec4(uC, uO); }' });
+const segs = L => { const p = []; L.forEach(l => { for (let i = 1; i < l.length; i++) p.push(...l[i - 1].toArray(), ...l[i].toArray()); }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); return g; };
+const bilder = new T.LineSegments(segs(BILDER.map(b => b.p.map(q => eqV(q, DR)))), LMAT('#7fa2e0', 0.42)); bilder.frustumCulled = false; skyG.add(bilder);
+const NG = 120, spuren = (() => { const p = [], c = [], a = []; STERNE.slice(0, 330).forEach(s => { const k = bvC(s[3]).map(x => x * clamp(1.05 - s[2] * 0.17, 0.25, 1)); for (let i = 0; i < NG; i++) for (const j of [i, i + 1]) { const w = j / NG * 360, v = vOf([s[1], s[0] + w]); p.push(v[0] * DR, v[1] * DR, v[2] * DR); c.push(...k); a.push(w); } }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('aC', new T.Float32BufferAttribute(c, 3)); g.setAttribute('aW', new T.Float32BufferAttribute(a, 1));
+  const m = new T.LineSegments(g, new T.ShaderMaterial({ uniforms: { uW: { value: 0 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'attribute vec3 aC; attribute float aW; uniform float uW; varying vec3 vC; varying float vA, vY; void main(){ vC = aC; vA = aW; vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: 'uniform float uW; varying vec3 vC; varying float vA, vY; void main(){ if (vY < 0.0 || vA > uW) discard; gl_FragColor = vec4(vC * (0.4 + 0.6 * (1.0 - vA / max(uW, 1.0))), 1.0); }' })); m.frustumCulled = false; skyG.add(m); return m; })();
+const gcE = (a, b, n) => { const p = stV(a), q = stV(b); return Array.from({ length: (n || 24) + 1 }, (_, i) => p.clone().lerp(q, i / (n || 24)).setLength(DR * 0.998)); };
+const GUIDE = {
+  dipper: { l: () => [{ p: gcE('Merak', 'Dubhe'), c: COL.star, w: 4 }, { p: gcE('Dubhe', 'Polaris'), c: COL.star, w: 3, dash: 0.35 }, { p: gcE('Alkaid', 'Arcturus'), c: '#ff9d3c', w: 3, dash: 0.35 }, { p: gcE('Arcturus', 'Spica'), c: '#5ad1ff', w: 3, dash: 0.35 }], n: ['Merak', 'Dubhe', 'Polaris', 'Alkaid', 'Arcturus', 'Spica'], az: 40, h: 42 },
+  orion: { l: () => [{ p: gcE('Mintaka', 'Alnitak'), c: COL.star, w: 4 }, { p: gcE('Alnitak', 'Sirius'), c: COL.star, w: 3, dash: 0.35 }, { p: gcE('Mintaka', 'Aldebaran'), c: '#ff9d3c', w: 3, dash: 0.35 }, { p: gcE('Betelgeuse', 'Procyon'), c: '#5ad1ff', w: 3, dash: 0.35 }], n: ['Betelgeuse', 'Rigel', 'Sirius', 'Aldebaran', 'Procyon', 'Alnilam'], az: 196, h: 42 },
+  triangle: { l: () => [{ p: gcE('Vega', 'Deneb'), c: COL.star, w: 3 }, { p: gcE('Deneb', 'Altair'), c: COL.star, w: 3 }, { p: gcE('Altair', 'Vega'), c: COL.star, w: 3 }], n: ['Vega', 'Deneb', 'Altair'], az: 200, h: 48 },
+  cross: { l: () => [{ p: gcE('Gacrux', 'Acrux'), c: COL.star, w: 4 }, { p: (() => { const a = stV('Gacrux'), b = stV('Acrux'), d = b.clone().sub(a); return Array.from({ length: 25 }, (_, i) => b.clone().addScaledVector(d, 4.5 * i / 24).setLength(DR * 0.998)); })(), c: COL.star, w: 3, dash: 0.35 }], n: ['Acrux', 'Gacrux', 'Hadar', 'Rigil Kentaurus'], az: 180, h: 42 },
+};
+/* ---------- Beobachter, Höhe, Azimut ---------- */
+const domG = new T.Group(); SK.add(domG); const acH = new T.Group(); SK.add(acH);
+const arcV = (az, a, b, r) => Array.from({ length: 41 }, (_, i) => dirOf(az, lerp(a, b, i / 40), r)), ringV = (h, r) => Array.from({ length: 121 }, (_, i) => dirOf(i * 3, h, r));
+dyn('sHor', domG, 'h', () => { const L = [{ p: ringV(0, DR), c: '#dfe9f7', w: 2.5 }]; for (let a = 0; a < 360; a += 10) L.push({ p: [dirOf(a, 0, DR), dirOf(a, 0, a % 30 ? DR * 0.97 : DR * 0.94)], c: '#dfe9f7', w: 1.5 }); return L; });
+const three = () => S.mode === 'fix' || S.tri, dList = () => three() ? sel3() : S.sel ? [S.sel] : [], dC = i => three() ? STC[i] : COL.star;
+function updSky() {
+  const L = S.view === 'look', ll = cur.ll; skyG.matrix.copy(skyMatrix(ll, cur.gst)); skyG.matrixWorldNeedsUpdate = true; sea.visible = glass.visible = domG.visible = acH.visible = !L; lookSky.visible = L; camera.updateMatrixWorld(); if (L) lookSky.position.copy(camera.position);
+  skyS.material.uniforms.uD.value = Math.min(2, devicePixelRatio || 1) * (L ? 2 : 0.8); bilder.visible = S.lines; bilder.material.uniforms.uO.value = L ? 0.42 : 0.26;
+  const tr = S.trail ? clamp(S.play || S.t > S.st0 ? (S.t - S.st0) * 15.041 : 0, 0, 359) : 0; spuren.visible = tr > 0.3; spuren.material.uniforms.uW.value = tr;
+  dyn('sGuide', skyG, S.guide && L ? S.guide : '', () => GUIDE[S.guide].l());
+  const A = dList().map(n => ({ n, q: haOf(n, ll) })), k = A.map(a => a.n + a.q.h.toFixed(1) + a.q.z.toFixed(1)).join(), up = A.filter(a => a.q.h > 0);
+  dyn('sAlt', SK, up.length && !S.guide && !S.trail ? (L ? 'l' : 'd') + k + (S.pole ? 'p' : '') : '', () => up.flatMap(a => { const c = dC(A.indexOf(a)), o = [{ p: arcV(a.q.z, 0, a.q.h, DR * 0.995), c, w: L ? 3 : 4 }]; if (!L) o.push({ p: [V(0, 0, 0), dirOf(a.q.z, a.q.h, DR)], c, w: 3, dash: 0.5 }, { p: [V(0, 0, 0), dirOf(a.q.z, 0, DR)], c: '#dfe9f7', w: 1.5, dash: 0.35 }); if (!L && !three()) o.push({ p: arcV(a.q.z, a.q.h, 90, DR * 0.995), c: '#ffffff', w: 3, dash: 0.3 }, { p: Array.from({ length: 61 }, (_, i) => dirOf(a.q.z * i / 60, 0, DR * 0.86)), c: '#5ad1ff', w: 3 }); return o; }));
+  dyn('sBand', domG, S.band ? 'b' : '', () => [25, 75].map(h => ({ p: ringV(h, DR), c: '#3ddc97', w: 2, dash: 0.4 })));
+  if (!L && acH.visible) { const C = c130(); if (C.at !== acH) { acH.add(C.ROOT); C.at = acH; C.ROOT.position.set(-NXC + 14.9, -2.2, 0); C.ROOT.rotation.set(0, 0, 0); C.clip(null); acH.scale.setScalar(2.6 / 29.8); } acH.position.y = 0.14; acH.rotation.y = (90 - 240) * DEG; C.spin(performance.now() / 90); }
+}
+/* ---------- Schilder ---------- */
+const skyP = n => { const a = haOf(n, cur.ll); return a.h > 0.5 ? dirOf(a.z, a.h, DR) : null; }, sL = {}, bright = Object.keys(NAVST).filter(n => starOf(n)[2] < 1.65);
+Object.keys(NAVST).concat(Object.keys(MEHR)).forEach(n => { sL[n] = mkLabel(n, 'ap', () => skyP(n), { pr: 6, sc: 'sky', c: COL.star, edge: false, show: () => S.guide ? S.view === 'look' && GUIDE[S.guide].n.includes(n) : dList().includes(n) || (S.view === 'look' ? S.names !== false && bright.includes(n) : false) || (S.pole && n === 'Polaris') }); });
+[['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]].forEach(([t, a]) => mkLabel(t, 'nth', () => dirOf(a, S.view === 'look' ? 1.2 : 0, DR * (S.view === 'look' ? 1 : 1.07)), { pr: 0, sc: 'sky', c: '#33507e', keep: true, edge: false, show: () => S.view === 'look' || a % 90 === 0 }));
+mkLabel('Zenith', 'tag', () => V(0, DR, 0), { pr: 4, sc: 'sky', c: '#ffffff', show: () => S.view === 'dome' && !three() && !S.trail });
+mkLabel('Altitude', 'note', () => dirOf(cur.z, cur.h * 0.45, DR), { pr: 2, sc: 'sky', c: COL.star, id: 'sAlt', show: () => S.view === 'dome' && !three() && !S.trail && cur.h > 1 });
+mkLabel('Zenith distance', 'note', () => dirOf(cur.z, 90 - (90 - cur.h) * 0.45, DR), { pr: 3, sc: 'sky', c: '#ffffff', id: 'sZd', show: () => S.view === 'dome' && !three() && !S.trail && cur.h > 1 });
+mkLabel('Azimuth', 'note', () => dirOf(cur.z * 0.5, 0, DR * 0.86), { pr: 3, sc: 'sky', c: '#5ad1ff', id: 'sAz', show: () => S.view === 'dome' && !three() && !S.trail && cur.h > 1 });
+LB.forEach(l => { if (l.id) LID[l.id] = l; });
+function skyLabels() {
+  for (const n in sL) { if (!sL[n].show()) continue; const i = dList().indexOf(n), a = haOf(n, cur.ll); setLabel(sL[n], i >= 0 && !S.guide || S.pole && n === 'Polaris' ? `${n}<small>altitude ${dmT(a.h)}, azimuth ${p3(a.z)}</small>` : n, i >= 0 ? dC(i) : '#8fa9d6'); sL[n].pr = i >= 0 || S.guide ? 1 : 6 + starOf(n)[2] * 0.1; }
+  setLabel(LID.sAlt, `Altitude ${dmT(cur.h)}`); setLabel(LID.sZd, `Zenith distance ${dmT(90 - cur.h)}`); setLabel(LID.sAz, `Azimuth ${p3(cur.z)}`);
+}
