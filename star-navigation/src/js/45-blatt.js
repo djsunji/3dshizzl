@@ -1,0 +1,30 @@
+// Zeichenblatt des Navigators: 120 × 120 NM um den angenommenen Ort. 1 Einheit = 5 NM, x Ost, z Süd.
+const SH = SC.sheet, NMU = 0.2, SHR = 60, TRK = 240, TGS = 290, POFF = [13, 8], DTS = [8, 4, 0]; { const h = new T.HemisphereLight(0xf2f5ff, 0x8a8f98, 1.0), l = new T.DirectionalLight(0xffffff, 0.8); l.position.set(-6, 12, 5); SH.add(h, l); }
+const pS = (x, y, h) => V(x * NMU, h || 0, -y * NMU);
+const sheetT = (() => { const N = 1536, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), k = N / 120, X = x => N / 2 + x * k; g.fillStyle = '#f3efe2'; g.fillRect(0, 0, N, N); g.lineWidth = 1.5; for (let v = -60; v <= 60; v += 10) { g.strokeStyle = v % 30 ? 'rgba(70,105,150,.30)' : 'rgba(50,85,135,.62)'; g.beginPath(); g.moveTo(X(v), 0); g.lineTo(X(v), N); g.moveTo(0, X(v)); g.lineTo(N, X(v)); g.stroke(); } g.strokeStyle = 'rgba(50,85,135,.8)'; g.lineWidth = 8; g.strokeRect(4, 4, N - 8, N - 8); g.fillStyle = '#33507e'; g.font = `600 26px ${FONT}`; for (const v of [-40, -20, 20, 40]) { g.fillText((v > 0 ? v + ' NM N' : -v + ' NM S'), 16, X(-v) - 8); g.fillText((v > 0 ? v + ' NM E' : -v + ' NM W'), X(v) + 8, N - 18); } const t = new T.CanvasTexture(c); t.anisotropy = 8; return t; })();
+SH.add(new T.Mesh(new T.PlaneGeometry(24, 24).rotateX(-PI / 2), new T.MeshBasicMaterial({ map: sheetT }))); { const b = new T.Mesh(new T.BoxGeometry(24.6, 0.3, 24.6), new T.MeshStandardMaterial({ color: '#3a4456', roughness: 0.8 })); b.position.y = -0.17; SH.add(b); }
+const shAc = new T.Group(); SH.add(shAc); const shSt = [0, 1, 2].map(() => { const s = mkGlow(1.9); SH.add(s); return s; }), drDot = mkDot(SH, '#e06a00', 17), fDot = mkDot(SH, '#0c9b5a', 19), tDot = mkDot(SH, '#1b2a40', 15);
+const SC3 = ['#0b7fc4', '#d3308f', '#4c8a00'];                    // dieselben drei Farben, dunkler für das Papier
+let FX = null;
+const ERR = { avg: [0.7, -0.9, 0.6], one: [12, -14, 9] };
+function fixCalc() {
+  const n = sel3(), st = n.map(x => haOf(x, S.ll)), o = { P: POFF, st, err: S.avg ? ERR.avg : ERR.one, bias: S.bias, watch: S.watch, lat: S.ll[0], gs: TGS, trk: TRK, move: S.move, cor: S.cor, dt: DTS };
+  const L = shots(o), raw = shots(Object.assign({}, o, { move: false })), F = L.length > 1 ? fixOf(L) : null, t = triOf(L); let size = 0; if (t.length && t.every(Boolean)) size = Math.max(...t.map((p, i) => Math.hypot(p[0] - t[(i + 1) % 3][0], p[1] - t[(i + 1) % 3][1])));
+  return (FX = { n, st, L, raw, F, t, size, err: F ? Math.hypot(F[0] - POFF[0], F[1] - POFF[1]) : null });
+}
+const lineP = (l, r, h) => { let a = -90, b = 90; const ok = s => { const p = lineAt(l, s); return Math.abs(p[0]) <= SHR && Math.abs(p[1]) <= SHR; }; const S1 = []; for (let s = -90; s <= 90; s += 0.5) if (ok(s)) S1.push(s); if (!S1.length) return null; a = S1[0]; b = S1[S1.length - 1]; if (r) { a = Math.max(a, -r); b = Math.min(b, r); } return [a, b].map(s => { const p = lineAt(l, s); return pS(p[0], p[1], h); }); };
+const vis = i => i < sel3().length && S.step >= i * 2 + 1, visL = i => i < sel3().length && S.step >= i * 2 + 2, visF = () => !!FX.F && S.step >= 7 - 2 * (3 - S.n);
+function updSheet() {
+  const f = fixCalc(), t3 = S.view === 'tilt', k = JSON.stringify([f.n, S.move, S.cor, S.watch, S.bias, S.avg, S.step, S.truth, S.view, S.t, S.ll, S.rev]);
+  dyn('hA', SH, k, () => f.st.flatMap((s, i) => { if (!vis(i)) return []; const L = f.L[i], o = [], c = SC3[i], q = r => pS(sinD(s.z) * r, cosD(s.z) * r, 0.03); o.push({ p: [q(0), q(46)], c, w: 2.5, dash: 0.32 }); if (t3) o.push({ p: [pS(0, 0, 0.03), dirOf(s.z, s.h, 13)], c: STC[i], w: 3, dash: 0.5 }); if (visL(i)) { const l = lineP(L, 0, 0.05); if (l) o.push({ p: l, c, w: 5 }); o.push({ p: [q(0), q(L.a)], c: '#1b2a40', w: 4 }); if (S.rev && S.move && DTS[i]) { const b = lineP(f.raw[i], 0, 0.04); if (b) o.push({ p: b, c, w: 2.5, dash: 0.7 }); } } return o; }));
+  dyn('hT', SH, visF() && f.t.length ? k : '', () => f.t.every(Boolean) ? [{ p: [0, 1, 2, 0].map(i => pS(f.t[i][0], f.t[i][1], 0.07)), c: '#e0364b', w: 5 }] : []);
+  dyn('hTrk', SH, 'trk', () => [{ p: [pS(-sinD(TRK) * 52, -cosD(TRK) * 52, 0.02), pS(sinD(TRK) * 52, cosD(TRK) * 52, 0.02)], c: '#7a8799', w: 2, dash: 0.5 }]);
+  drDot.position.copy(pS(0, 0, 0.08)); fDot.visible = visF(); if (fDot.visible) fDot.position.copy(pS(f.F[0], f.F[1], 0.1)); tDot.visible = S.truth; tDot.position.copy(pS(POFF[0], POFF[1], 0.09));
+  shSt.forEach((s, i) => { s.visible = t3 && vis(i); if (s.visible) s.position.copy(dirOf(f.st[i].z, f.st[i].h, 13)); });
+  const on = S.truth; shAc.visible = on; if (on) { const C = c130(); if (C.at !== shAc) { shAc.add(C.ROOT); C.at = shAc; C.ROOT.position.set(-NXC + 14.9, -2.2, 0); C.ROOT.rotation.set(0, 0, 0); C.clip(null); shAc.scale.setScalar(1.7 / 29.8); } shAc.position.copy(pS(POFF[0], POFF[1], 0.9)); shAc.rotation.y = (90 - TRK) * DEG; C.spin(performance.now() / 90); }
+}
+const shL = (t, get, o) => mkLabel(t, o.lf ? 'note lf' : 'note', get, Object.assign({ sc: 'sheet', pr: 4, c: '#8fa3c0' }, o));
+shL('Assumed position', () => drDot.position, { pr: 1, c: '#e06a00', lf: true }); shL('Fix', () => fDot.position, { pr: 1, c: '#0c9b5a', id: 'hFix', show: () => fDot.visible }); shL('True position', () => tDot.position, { pr: 2, c: '#1b2a40', show: () => tDot.visible });
+[0, 1, 2].forEach(i => { shL('', () => S.view === 'tilt' ? shSt[i].position : pS(sinD(FX.st[i].z) * 48, cosD(FX.st[i].z) * 48, 0.1), { pr: 2, id: 'hS' + i, show: () => vis(i) }); shL('', () => { const l = lineP(FX.L[i], 0, 0.05); return l ? l[0].clone().lerp(l[1], i === 1 ? 0.82 : 0.16) : null; }, { pr: 3, id: 'hL' + i, show: () => visL(i) && S.view === 'sheet' }); });
+LB.forEach(l => { if (l.id) LID[l.id] = l; });
+function sheetLabels() { FX.n.forEach((n, i) => { setLabel(LID['hS' + i], `${n}<small>azimuth ${p3(FX.st[i].z)}</small>`, SC3[i]); const a = FX.L[i].a; setLabel(LID['hL' + i], `Position line ${i + 1}<small>${f0(Math.abs(a))} NM ${a < 0 ? 'away' : 'towards'}</small>`, SC3[i]); }); if (FX.F) setLabel(LID.hFix, `Fix<small>${S.truth ? f1(FX.err) + ' NM from the truth' : ''}</small>`); }
