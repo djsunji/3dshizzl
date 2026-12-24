@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-275 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+279 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (24)</summary>
@@ -77,12 +77,13 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (38)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (39)</summary>
 
 **Engines & propellers**
 
 - [How a Turbofan Engine Works](leap-1a/)
 - [Thrust & Propulsive Efficiency](thrust/)
+- [Engine Intakes](engine-intakes/)
 - [Inside the Compressor](verdichter/)
 - [Turbine Blades, Cooling & Creep](turbinenschaufeln/)
 - [Fan Blade-Off & Containment](blade-off/)
@@ -153,12 +154,13 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>031 Mass &amp; Balance</b> (5)</summary>
+<summary><b>031 Mass &amp; Balance</b> (6)</summary>
 
 **Loading & balance**
 
 - [Mass & Balance: Loading, CG & Trim](beladung/)
 - [Load Sheet & Last-Minute Changes](loadsheet/)
+- [CG in Flight](cg-in-flight/)
 - [Aircraft Weighing & Standard Masses](waegung/)
 - [Cargo Loading & Floor Limits](fracht/)
 
@@ -227,7 +229,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>040 Human Performance</b> (15)</summary>
+<summary><b>040 Human Performance</b> (16)</summary>
 
 **Body & health**
 
@@ -247,6 +249,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Situational Awareness](situational-awareness/)
 - [Stress & Decision Making](stress-entscheidung/)
 - [Automation Surprise](automation-surprise/)
+- [Pilot Monitoring](pilot-monitoring/)
 - [Human Error, CRM & Threat and Error Management](crm-tem/)
 - [Hazardous Attitudes & Startle](hazardous-attitudes/)
 
@@ -367,7 +370,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (23)</summary>
+<summary><b>070 Operational Procedures</b> (24)</summary>
 
 **Hazards & emergencies**
 
@@ -377,6 +380,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Smoke, Evacuation & Ditching](notfall/)
 - [Emergency Descent](emergency-descent/)
 - [Lithium Battery Fire](lithium-battery/)
+- [Medical Emergency & Diversion](medical-diversion/)
 - [Fuel Jettison & Overweight Landing](treibstoffablass/)
 - [Tail Strike & Bounced Landing](tail-strike/)
 - [Turbulence in the Cabin](turbulence-cabin/)
