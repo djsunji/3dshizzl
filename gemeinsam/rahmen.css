@@ -229,9 +229,7 @@ html,body{overscroll-behavior:none}
 .ar-fk-on #hint{max-width:calc(100% - 250px)!important}
 .ar-fk-few.rl-open #hint,.ar-fk-off.rl-open #hint{display:none!important}
 @media (max-width:820px){.ar-fk-on #hint{max-width:calc(100% - 215px)!important}.ar-fk{right:8px;top:8px}.ar-fk button{min-height:30px;padding:0 10px;font-size:12px}.ar-fk-on .ar-stage>#hud{margin-top:34px}}
-/* Ton und Vorlesen (Dejan, 24.12.2026): Lautsprecher in der Kopfzeile, «Read aloud» in jedem Lektionsschritt; der gelesene Absatz ist hinterlegt */
-.ar-btn.ar-ton{padding:0;width:40px;flex:none}
-.ar-ton[aria-pressed=false]{color:var(--ar-muted)}
+/* Vorlesen (Dejan, 24.12.2026): «Read aloud» in jedem Lektionsschritt; der gelesene Absatz ist hinterlegt */
 .ar-lies{display:flex;align-items:center;gap:6px;flex:none}
 .ar-lies.frei{margin:8px 0 10px}
 .rl-top .ar-lies{margin-left:auto}
@@ -244,5 +242,4 @@ html,body{overscroll-behavior:none}
 .rl-top .ar-lies span{font:inherit;color:inherit}
 .ar-lies svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ar-liest{background:var(--ar-accent-bg)!important;box-shadow:0 0 0 5px var(--ar-accent-bg);border-radius:4px}
-@media (max-width:820px){.ar-btn.ar-ton{width:38px}}
 @media (max-width:420px){.rl-top{gap:8px}.ar-lies{gap:4px}.ar-lies button{padding:0 10px 0 8px}}
