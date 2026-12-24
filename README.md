@@ -203,11 +203,12 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>033 Flight Planning</b> (14)</summary>
+<summary><b>033 Flight Planning</b> (15)</summary>
 
 **Plan & fuel**
 
 - [Flight Plan, NOTAM & Slots](flugplan/)
+- [Reading an Operational Flight Plan](ofp/)
 - [Fuel Planning](treibstoffplanung/)
 - [Fuel Tankering & Emissions](fuel-tankering/)
 - [Minimum Fuel & Mayday Fuel](minimum-fuel/)
@@ -471,7 +472,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (11)</summary>
+<summary><b>082 Principles of Flight (H)</b> (12)</summary>
 
 **Rotor aerodynamics**
 
@@ -481,6 +482,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Rotor Configurations](rotor-configurations/)
 - [Tiltrotor & Compound Helicopter](tiltrotor/)
 - [Rotor Vibration, Track & Balance](rotor-balance/)
+- [Blade Slap & Rotor Noise](blade-slap/)
 
 **Engine failure & autorotation**
 
