@@ -393,7 +393,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (29)</summary>
+<summary><b>070 Operational Procedures</b> (30)</summary>
 
 **Hazards & emergencies**
 
@@ -427,6 +427,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Helicopter Offshore & Hoist](offshore-hoist/)
 - [Helicopter Ditching & Floats](helicopter-ditching/)
 - [Helicopter External Loads](external-loads/)
+- [Confined Areas & Pinnacles](confined-areas/)
 - [Aerial Firefighting](aerial-firefighting/)
 - [Night Vision Goggles & HEMS](nvg-hems/)
 
