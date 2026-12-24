@@ -29,7 +29,7 @@ function quizOff() { if (!S.quiz && !QZ.saved) return; S.quiz = null; document.b
 
 /* ---------- Find it: selbst der ADF-Empfänger sein ---------- */
 // ang: Richtung, in die der Zeiger des Rahmens zeigt (relativ zur Nase). Das Rahmensignal ist null, wenn der Zeiger auf oder genau gegen die Station zeigt.
-const FD = { saved: null, ang: 0, night: false, snd: false, st: { n: 0, sum: 0, side: 0 } }; load('ndb-find', r => { if (r.n >= 0) FD.st = r; });
+const FD = { saved: null, ang: 0, night: false, st: { n: 0, sum: 0, side: 0 } }; load('ndb-find', r => { if (r.n >= 0) FD.st = r; });
 function findStart(o) {
   quizOff(); if (!FD.saved) FD.saved = save(); const R = (o && o.rnd) || Math.random, b = o && o.b !== undefined ? o.b : Math.floor(R() * 360), h = o && o.h !== undefined ? o.h : 10 * Math.floor(R() * 36); FD.ang = 0;
   // Nacht: Flugzeug in der Region, wo Raumwellen ankommen; Tag: bei Waldau
@@ -38,7 +38,7 @@ function findStart(o) {
 const findSig = () => { const f = S.find, a = FD.ang; if (!f) return 0; const l = loopTrace(RX, a + 90); return f.sense ? clamp((1 - Math.cos((a - RX.rb) * DEG)) / 2 + RX.blur * 0.3, 0, 1) : l; };
 const fdC = $('#fdC'), fdG = fdC.getContext('2d'); fdC.width = 660; fdC.height = 400; fdG.scale(2, 2);
 function drawFind() {
-  const f = S.find; if (!f || !RX) return; const g = fdG, v = f.done ? 0 : findSig(), cx = 100, cy = 100, R = 78; g.fillStyle = '#0b1119'; g.fillRect(0, 0, 330, 200); toneSet(FD.snd && !f.done ? v : 0);
+  const f = S.find; if (!f || !RX) return; const g = fdG, v = f.done ? 0 : findSig(), cx = 100, cy = 100, R = 78; g.fillStyle = '#0b1119'; g.fillRect(0, 0, 330, 200);
   g.save(); g.translate(cx, cy); g.strokeStyle = g.fillStyle = '#e8eef6'; g.textAlign = 'center'; for (let a = 0; a < 360; a += 10) { const s = Math.sin(a * DEG), c = -Math.cos(a * DEG), l = a % 30 ? 4 : 8; g.lineWidth = 1.2; g.beginPath(); g.moveTo(s * R, c * R); g.lineTo(s * (R - l), c * (R - l)); g.stroke(); if (a % 90 === 0) { F2(g, 10, 700); g.fillText(a, s * (R + 11), c * (R + 11) + 3.5); } }
   g.fillStyle = 'rgba(232,238,246,.28)'; g.beginPath(); g.moveTo(0, -34); g.lineTo(5, -8); g.lineTo(32, 8); g.lineTo(32, 13); g.lineTo(5, 8); g.lineTo(4, 24); g.lineTo(12, 30); g.lineTo(-12, 30); g.lineTo(-4, 24); g.lineTo(-5, 8); g.lineTo(-32, 13); g.lineTo(-32, 8); g.lineTo(-5, -8); g.fill();
   g.rotate(FD.ang * DEG); g.strokeStyle = g.fillStyle = CNDL; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 60); g.lineTo(0, -56); g.stroke(); g.beginPath(); g.moveTo(0, -68); g.lineTo(-7, -54); g.lineTo(7, -54); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.moveTo(-15, 0); g.lineTo(15, 0); g.stroke(); g.restore();
@@ -46,17 +46,16 @@ function drawFind() {
   g.textAlign = 'left'; F2(g, 11, 700); g.fillStyle = '#a9b8ca'; g.fillText(f.sense ? 'Loop + sense' : 'Loop signal', 212, 26); const H = 140; g.fillStyle = '#1b2736'; g.fillRect(214, 36, 34, H); g.fillStyle = v < 0.08 ? '#42e283' : v < 0.35 ? '#ffc233' : '#5b9bff'; g.fillRect(214, 36 + H * (1 - v), 34, H * v); F2(g, 20, 800); g.fillStyle = '#fff'; g.fillText(Math.round(v * 100), 260, 112); F2(g, 11, 600); g.fillStyle = '#a9b8ca'; g.fillText('of 100', 260, 128);
 }
 function findShow() {
-  const f = S.find; if (!f) return; $('#fdSl').value = FD.ang; for (const id of ['#fdSl', '#fdGo', '#fdSense']) $(id).disabled = f.done; setOut('#fdOut', r3(FD.ang) + '° from the nose'); $('#fdSense').setAttribute('aria-pressed', f.sense); setOut('#fdSense', f.sense ? 'Sense antenna on' : 'Switch on the sense antenna'); $('#fdSnd').checked = FD.snd; $$('#fdTod [data-n]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.n === '1') === FD.night));
+  const f = S.find; if (!f) return; $('#fdSl').value = FD.ang; for (const id of ['#fdSl', '#fdGo', '#fdSense']) $(id).disabled = f.done; setOut('#fdOut', r3(FD.ang) + '° from the nose'); $('#fdSense').setAttribute('aria-pressed', f.sense); setOut('#fdSense', f.sense ? 'Sense antenna on' : 'Switch on the sense antenna'); $$('#fdTod [data-n]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.n === '1') === FD.night));
   setOut('#fdStat', FD.st.n ? `${FD.st.n} ${FD.st.n === 1 ? 'bearing' : 'bearings'} · right side ${FD.st.side} of ${FD.st.n} · average error ${(FD.st.sum / Math.max(1, FD.st.side)).toFixed(1)}°` : 'No bearing yet'); drawFind();
 }
 function findDone() {
-  const f = S.find; if (!f || f.done) return; f.done = true; const e = Math.abs(w180(FD.ang - RX.trb)), back = e > 135, off = Math.round(back ? 180 - e : e), s = FD.st; s.n++; if (!back) { s.side++; s.sum += e; } store('ndb-find', s); toneSet(0);
+  const f = S.find; if (!f || f.done) return; f.done = true; const e = Math.abs(w180(FD.ang - RX.trb)), back = e > 135, off = Math.round(back ? 180 - e : e), s = FD.st; s.n++; if (!back) { s.side++; s.sum += e; } store('ndb-find', s);
   const r = $('#fdRes'), ok = e <= (FD.night ? 20 : 5); r.hidden = false; r.className = 'gres ' + (ok ? 'ok' : 'bad'); r.innerHTML = `<b>${ok ? 'Found it.' : back ? 'Exactly the wrong way.' : 'Not on the null.'}</b> The station is ${r3(RX.trb)}° from the nose, you said ${r3(FD.ang)}°. ` + (back ? `You were on the other null, ${off}° beside it. The sense antenna tells the two apart.` : `Error ${off}°.` + (FD.night ? ' At night the null is blurred and moves, so nobody gets it exactly.' : off <= 5 ? ' That is within the ±5° of a real ADF.' : ' Look for the lowest signal, not the highest.')); document.body.classList.remove('quiz-on'); go('top'); syncUi(); findShow(); r.scrollIntoView({ block: 'nearest' });
 }
-function findOff() { toneOn(false); if (!S.find && !FD.saved) return; S.find = null; $('#fdRes').hidden = true; document.body.classList.remove('quiz-on'); restore(FD); }
+function findOff() { if (!S.find && !FD.saved) return; S.find = null; $('#fdRes').hidden = true; document.body.classList.remove('quiz-on'); restore(FD); }
 $('#fdSl').addEventListener('input', e => { FD.ang = +e.target.value; findShow(); });
 $$('#fdStep [data-s]').forEach(b => b.addEventListener('click', () => { if (S.find && !S.find.done) { FD.ang = w360(FD.ang + +b.dataset.s); findShow(); } }));
 $('#fdSense').addEventListener('click', () => { if (S.find && !S.find.done) { S.find.sense = !S.find.sense; S.find.used = true; findShow(); } });
-$('#fdSnd').addEventListener('change', e => { FD.snd = e.target.checked; toneOn(FD.snd); findShow(); });
-$('#fdGo').addEventListener('click', findDone); $('#fdNew').addEventListener('click', () => { findStart(); if (FD.snd) toneOn(true); });
-$$('#fdTod [data-n]').forEach(b => b.addEventListener('click', () => { FD.night = b.dataset.n === '1'; findStart(); if (FD.snd) toneOn(true); }));
+$('#fdGo').addEventListener('click', findDone); $('#fdNew').addEventListener('click', () => findStart());
+$$('#fdTod [data-n]').forEach(b => b.addEventListener('click', () => { FD.night = b.dataset.n === '1'; findStart(); }));

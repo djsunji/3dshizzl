@@ -75,8 +75,8 @@ const LESSONS = [
     x: 'The stator <b>recovers the energy of the swirl</b> as extra thrust. It also carries the gearbox in the middle of the duct.',
     q: { q: 'What do the stator vanes of a Fenestron do?', a: ['They straighten the rotating airflow and recover energy', 'They change the thrust when the pedals move', 'They protect the blades from stones only', 'They cool the tail gearbox'], why: 'Only the fan blades change their pitch. The fixed vanes remove the swirl.' } },
   { t: 'Ten blades, uneven gaps', s: 'Why it sounds softer', labels: ['Fan blades'], set: { k: 'h145', view: 'tail', force: false, air: false },
-    b: `<p>Ten blades at <b><span data-v="rpmT"></span></b>: with equal gaps that is one piercing tone. The H145 blades have <b>uneven gaps</b>. The same noise energy is spread over many frequencies.</p>${CV('klang', 'Strength of the tones of the blades')}<ul><li>Switch on the sound and compare. Watch the blades.</li></ul>`,
-    acts: [['klang:even', 'Even gaps'], ['klang:uneven', 'Uneven gaps'], ['klang:r44', 'R44 tail rotor'], ['klang:off', 'Sound off']],
+    b: `<p>Ten blades at <b><span data-v="rpmT"></span></b>: with equal gaps that is one piercing tone. The H145 blades have <b>uneven gaps</b>. The same noise energy is spread over many frequencies.</p>${CV('klang', 'Strength of the tones of the blades')}<ul><li>Compare the two. Watch the blades.</li></ul>`,
+    acts: [['klang:even', 'Even gaps'], ['klang:uneven', 'Uneven gaps'], ['klang:r44', 'R44 tail rotor']],
     x: 'Uneven (phase-modulated) blade spacing does not remove noise. It <b>spreads the tones</b>, so the ear finds them less annoying. High tones also fade faster with distance.',
     q: { q: 'Why are the blades of modern Fenestrons unevenly spaced?', a: ['To spread the noise over several frequencies', 'To increase the RPM', 'To balance the weight of the gearbox', 'To allow autorotation'], why: 'Equal spacing gives one strong tone at the blade passing frequency. Uneven spacing splits it up.' } },
   { t: 'What it costs, what it gives', s: 'Hover, cruise, safety', labels: ['Fin force', 'Tail thrust'], set: { k: 'h145', view: 'tail', kt: 0, h0: 120 },
@@ -151,13 +151,13 @@ function lesAfter() { $$('#lessons [data-v]').forEach(e => { if (e.offsetParent 
 let curSet = {};
 // Lage setzen: Vorgabe, dann Lektion, dann Variante
 function setze(o) { const v = o.view; Object.assign(S, VORGABE, { hang: false, ev: null, sz: null }, o); if (o.sz) Object.assign(S, SZ[o.sz], { sz: o.sz }); if (v) S.view = v; if (S.k !== 'md520' && S.view === 'slice') S.view = 'inside'; S.play = true; callT = 0; beginn(); luftRes(); }
-function setupLesson(k) { if (k < 0) { ton(null); return; } ton(null); quizOff(); curSet = Object.assign({}, lessonItems[k].set); setze(curSet); go(S.view); syncUi(); }
+function setupLesson(k) { if (k < 0) return; quizOff(); curSet = Object.assign({}, lessonItems[k].set); setze(curSet); go(S.view); syncUi(); }
 // Knöpfe: «sz:NAME», «typ:…», «kt:…», «mass:…», «view:…», «slots:0|1», «stat:0|1», «klang:…», «flotte:1»
 function act(c) {
   const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1);
   if (k === 'view') { go(v); syncUi(); return; }
   if (k === 'slots') { S.slots = v === '1'; cpKey = ''; syncUi(); return; } if (k === 'stat') { S.stat = v === '1'; syncUi(); return; }
-  if (k === 'klang') { if (v === 'off') ton(null); else { if (v === 'r44') { if (S.k !== 'r44') { setze(Object.assign({}, curSet, { k: 'r44' })); go('tail'); } } else { if (S.k !== 'h145') { setze(Object.assign({}, curSet, { k: 'h145' })); go('tail'); } S.even = v === 'even'; } ton(v); } syncUi(); return; }
+  if (k === 'klang') { if (v === 'r44') { if (S.k !== 'r44') { setze(Object.assign({}, curSet, { k: 'r44' })); go('tail'); } } else { if (S.k !== 'h145') { setze(Object.assign({}, curSet, { k: 'h145' })); go('tail'); } S.even = v === 'even'; } syncUi(); return; }
   if (k === 'flotte') { setze(Object.assign({}, curSet, { fleet: true, view: 'over' })); go('over'); syncUi(); return; }
   const sz = S.sz, o = { k: S.k, m: S.m, view: S.view, kt: S.kt, vs: S.vs, h0: S.h0, slots: S.slots, stat: S.stat, zoom: S.zoom };
   if (k === 'typ') { const nk = { k: v, m: null }; if (curSet.fleet) { setze(Object.assign({}, curSet, { k: v, fleet: false, air: true, view: 'tail', zoom: 1 })); go('tail'); } else { setze(Object.assign({}, curSet, sz ? { sz } : { kt: S.kt }, nk, { view: S.view })); go(S.view); } }
@@ -168,5 +168,5 @@ function act(c) {
 }
 function lesActive(c) {
   const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1);
-  switch (k) { case 'view': return S.view === v; case 'slots': return S.slots === (v === '1'); case 'stat': return S.stat === (v === '1'); case 'klang': return v === 'off' ? !S.ton : S.ton === v; case 'flotte': return S.fleet; case 'typ': return !S.fleet && S.k === v; case 'sz': return S.sz === v || (v === 'schweben' && !S.sz); case 'kt': return S.kt === +v; case 'mass': return massNow() === +v; } return false;
+  switch (k) { case 'view': return S.view === v; case 'slots': return S.slots === (v === '1'); case 'stat': return S.stat === (v === '1'); case 'klang': return v === 'r44' ? S.k === 'r44' : S.k === 'h145' && S.even === (v === 'even'); case 'flotte': return S.fleet; case 'typ': return !S.fleet && S.k === v; case 'sz': return S.sz === v || (v === 'schweben' && !S.sz); case 'kt': return S.kt === +v; case 'mass': return massNow() === +v; } return false;
 }

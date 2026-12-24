@@ -14,5 +14,5 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 
 /* ---------- Zustand ---------- */
 // mode: 'fly' (Szenario gerechnet) · 'phase' (ganzer Flug mit Flugphasen) · 'bench' (Prüfstand: Fühler am Flügel, Stick shaker)
-const S = { mode: 'fly', scn: 'hyd', opt: {}, view: 'seat', play: true, slow: 1, labels: true, sound: false, t: 0, al: 6, alT: 6, chart: 'cl', inj: null };
+const S = { mode: 'fly', scn: 'hyd', opt: {}, view: 'seat', play: true, slow: 1, labels: true, t: 0, al: 6, alT: 6, chart: 'cl', inj: null };
 let st = null, FW = newFwc();       // Flugzustand und Warnrechner

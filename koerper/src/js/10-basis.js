@@ -21,7 +21,7 @@ const S = {
   slow: 1,                                                                 // Herz in Zeitlupe
   nar: 0, effort: false,                                                   // Herzkranzgefäss: Verengung (Durchmesser), Anstrengung
   blood: 'normal', ft: 0, co: 0, hb: 15, o2: false,                        // Blut: Fall, Höhe, CO-Anteil, Hämoglobin (g/dl), Heizung aus mit Sauerstoff
-  ear: 'hear', f: 1000, L: 60, hours: 8, prot: false, hl: 'ok', baro: 'ok', vals: [], snd: false,
+  ear: 'hear', f: 1000, L: 60, hours: 8, prot: false, hl: 'ok', baro: 'ok', vals: [],
   g: 'turn', G: 4, rate: 1, strain: false, suit: false, rec: false, weak: false,
   labels: true, view: 'all',
 };

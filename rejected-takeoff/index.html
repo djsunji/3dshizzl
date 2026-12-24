@@ -644,7 +644,6 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <div class="verdict" id="dcVerdict"></div>
     <button type="button" class="btn prim wide" id="dcGo">Start the take-off</button>
     <div class="qrow"><span id="dcScore"></span><button type="button" class="btn" id="dcReset">Reset</button></div>
-    <label class="opt"><span><b>Sound</b><small>Warning chimes and bangs</small></span><input type="checkbox" class="ar-sw" id="sndBtn"></label>
     <h3 class="ar-h3">Your rules</h3>
     <table class="tbl rules"><tr><td>Below 100 kt</td><td>STOP for any fault</td></tr><tr><td>100 kt to V<sub>1</sub></td><td>STOP for fire, engine failure, red warnings. GO for the rest</td></tr><tr><td>Last 20 kt before V<sub>1</sub></td><td>Tyre burst: GO</td></tr><tr><td>Above V<sub>1</sub></td><td>GO, unless the aircraft cannot fly</td></tr></table>
   </div>
@@ -5910,7 +5909,7 @@ const lin = c => new T.Color(c).convertSRGBToLinear();
 /* ---------- Zustand ---------- */
 // c: Bedingungen (RJ.defaults), o: Störung und Handgriffe (RJ.opt). mode: run (Lauf in Sekunden), heat (Bremswärme nach dem Halt in Minuten), decide (Übung)
 // cmp: blaues Vergleichsflugzeug: ref (sauberer Abbruch bei V1), go (dieselbe Störung, Start fortgesetzt), off
-const S = { c: RJ.defaults(), o: RJ.opt(), mode: 'run', cmp: 'ref', view: 'over', play: true, t: 0, hm: 0, rate: 1, labels: true, ck: null, fan: false, hide: false, sound: false };
+const S = { c: RJ.defaults(), o: RJ.opt(), mode: 'run', cmp: 'ref', view: 'over', play: true, t: 0, hm: 0, rate: 1, labels: true, ck: null, fan: false, hide: false };
 const C = { a: '#d6246e', b: '#1d6fe0', ok: '#16a34a', bad: '#e0364b', amb: '#d98200', navy: '#0b2350' };
 // Farben der Abschnitte im Streifen neben der Piste
 const PH = { acc: ['#2f7de1', 'Accelerate'], rea: ['#ffb000', 'React'], tra: ['#ff6d1f', 'Brakes build up'], brk: ['#12a150', 'Full braking'], roll: ['#7c3aed', 'One engine'], air: ['#38b6ff', 'Climb to 35 ft'], left: ['#ffffff', 'Left'], over: ['#ff1f3d', 'Past the end'] };
@@ -7597,7 +7596,7 @@ function isActive(g) {
 
 /* ---- 65-uebung.js ---- */
 // Übung «Decide»: ein Start mit zufälliger Störung in Echtzeit. STOP oder GO, danach Urteil, Reaktionszeit und der Ort des Halts.
-const RANDOM = () => Math.random(); let lastCase = '', AC1 = null;
+const RANDOM = () => Math.random(); let lastCase = '';
 try { const r = JSON.parse(localStorage.getItem('rto-decide') || 'null'); if (r && r.n >= 0 && Array.isArray(r.rt)) TR.score = r; } catch (e) {}
 function newCase(f) {
   const q = f || RJ.randomCase(RANDOM, lastCase); lastCase = q.id; TR.c = q; TR.on = false; TR.done = false; TR.go = null; TR.res = null; S.c = RJ.defaults(); S.o = RJ.opt(); S.mode = 'decide'; S.rate = 1; S.play = false;
@@ -7618,23 +7617,18 @@ function finish(stopped) {
 }
 // Entscheidet niemand, zählt es als Weiterstarten: beim Abheben, ohne Abheben am Pistenende
 function stepCase() {
-  if (S.mode !== 'decide' || !TR.on) return; const e = RJ.evOf(TR.base, 'event'); if (!TR.done) { const l = RJ.evOf(TR.base, 'lof') || RJ.evOf(TR.base, 'end'); if (l && S.t >= l.t - 0.01) finish(false); }
-  if (S.sound && e && !TR.snd && S.t >= e.t) { TR.snd = 1; chime(TR.c.ev); }
-}
-function chime(ev) {
-  try { AC1 = AC1 || new (window.AudioContext || window.webkitAudioContext)(); const a = AC1, t0 = a.currentTime, tone = (t, f, d, v) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; o.type = 'triangle'; g.gain.setValueAtTime(0, t0 + t); g.gain.linearRampToValueAtTime(v, t0 + t + 0.01); g.gain.exponentialRampToValueAtTime(0.0008, t0 + t + d); o.connect(g).connect(a.destination); o.start(t0 + t); o.stop(t0 + t + d); };
-    if (/fire|config/.test(ev)) for (let i = 0; i < 6; i++) tone(i * 0.28, i % 3 === 2 ? 880 : 660, 0.26, 0.16); else if (/door|eng/.test(ev)) tone(0, 740, 0.9, 0.16); else if (/tyre|window/.test(ev)) { const n = a.createBufferSource(), b = a.createBuffer(1, a.sampleRate * 0.7, a.sampleRate), d = b.getChannelData(0), g = a.createGain(); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / a.sampleRate * (ev === 'tyre' ? 11 : 3)); n.buffer = b; g.gain.value = 0.3; n.connect(g).connect(a.destination); n.start(); } } catch (e) {}
+  if (S.mode !== 'decide' || !TR.on) return; if (!TR.done) { const l = RJ.evOf(TR.base, 'lof') || RJ.evOf(TR.base, 'end'); if (l && S.t >= l.t - 0.01) finish(false); }
 }
 const decEl = $('#dec');
 function decUi() {
   const on = S.mode === 'decide', st = !on ? 'off' : TR.done ? 'done' : TR.on ? 'run' : 'ready'; document.body.classList.toggle('in-dec', on); decEl.hidden = !on; if (!on) return; decEl.className = st;
   if (st === 'done') { const r = TR.res; $('#decRes').className = r.ok ? 'ok' : 'bad'; setHtml('#decRes', `<b>${r.t}</b><span>${r.b}</span>`); }
-  const r = $('#dcVerdict'); r.className = 'verdict' + (st === 'done' ? TR.res.ok ? ' ok' : ' bad' : ''); setHtml(r, st === 'done' ? `<b>${TR.res.t}</b>${TR.res.b}` : st === 'run' ? '<b>Watch and listen</b>Something may happen, or nothing.' : `<b>Ready for take-off</b>79 t, dry runway, V<sub>1</sub> ${Math.round(P0.v1)} kt, V<sub>R</sub> ${Math.round(P0.vr)} kt.`);
+  const r = $('#dcVerdict'); r.className = 'verdict' + (st === 'done' ? TR.res.ok ? ' ok' : ' bad' : ''); setHtml(r, st === 'done' ? `<b>${TR.res.t}</b>${TR.res.b}` : st === 'run' ? '<b>Watch</b>Something may happen, or nothing.' : `<b>Ready for take-off</b>79 t, dry runway, V<sub>1</sub> ${Math.round(P0.v1)} kt, V<sub>R</sub> ${Math.round(P0.vr)} kt.`);
   setOut('#dcGo', st === 'ready' ? 'Start the take-off' : 'New take-off'); const s = TR.score, m = s.rt.length ? s.rt.reduce((a, b) => a + b, 0) / s.rt.length : null; setOut('#dcScore', s.n ? `${s.ok} of ${s.n} right${m ? `, reaction ${m.toFixed(1)} s` : ''}` : 'No take-off yet');
 }
 $('#dcGo').addEventListener('click', () => { if (S.mode === 'decide' && !TR.on) startCase(); else { newCase(); startCase(); } }); $('#decStart').addEventListener('click', startCase); $('#decNext').addEventListener('click', () => { go('cockpit'); newCase(); startCase(); });
 for (const k of ['stop', 'go']) $('#dec_' + k).addEventListener('pointerdown', e => { e.preventDefault(); press(k); }); for (const k of ['stop', 'go']) $('#dec_' + k).addEventListener('click', () => press(k));
-$('#dcReset').addEventListener('click', () => { TR.score = { n: 0, ok: 0, rt: [] }; try { localStorage.removeItem('rto-decide'); } catch (e) {} decUi(); }); $('#sndBtn').addEventListener('change', e => { S.sound = e.target.checked; if (S.sound) chime('door'); });
+$('#dcReset').addEventListener('click', () => { TR.score = { n: 0, ok: 0, rt: [] }; try { localStorage.removeItem('rto-decide'); } catch (e) {} decUi(); });
 document.addEventListener('keydown', e => { if (S.mode !== 'decide' || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); if (k === 's') press('stop'); else if (k === 'g') press('go'); });
 
 /* ---- 70-start.js ---- */
@@ -7698,7 +7692,7 @@ function syncUi() {
   const c = S.c, o = S.o; for (const id in segs) $$(id + ' [data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === val(segs[id])))); const go1 = o.dec === 'go'; $('#stopBox').hidden = go1;
   const sl = (id, v, t, z) => { const e = $(id); if (document.activeElement !== e || +e.value !== v) e.value = v; setOut(t, z); }, vE = o.vE === null ? RUN.a.vE : o.vE, jam = RJ.EV[o.ev].jam;
   $('#vESl').disabled = !!jam || o.ev === 'none'; sl('#vESl', Math.round(jam ? RUN.a.vE : Math.min(vE, 160)), '#vEO', o.ev === 'none' ? 'none' : `${Math.round(jam ? RUN.a.vE : vE)} kt${jam ? ', when rotating' : ''}`); sl('#rtSl', o.react, '#rtO', o.react.toFixed(1) + ' s'); for (const [a, b] of [['#mSl', '#mO'], ['#m2Sl', '#m2O']]) sl(a, c.m / 1000, b, tons(c.m) + ' t'); const wt = c.wind ? Math.abs(c.wind) + ' kt ' + (c.wind > 0 ? 'headwind' : 'tailwind') : 'calm'; sl('#windSl', c.wind, '#windO', wt); sl('#wind2Sl', c.wind, '#wind2O', wt); sl('#oatSl', c.oat, '#oatO', c.oat + ' °C');
-  $('#splBtn').checked = o.spl; $('#skidBtn').checked = o.skid; $('#dryBtn').checked = o.dryV1; $('#dryRow').hidden = c.sfc === 'dry'; $('#wornBtn').checked = $('#worn2Btn').checked = o.worn; $('#fanBtn').checked = S.fan; $('#lblBtn').checked = S.labels; $('#sndBtn').checked = S.sound; setOut('#cmpNo', S.o.dec === 'go' ? 'Stop' : 'Continue');
+  $('#splBtn').checked = o.spl; $('#skidBtn').checked = o.skid; $('#dryBtn').checked = o.dryV1; $('#dryRow').hidden = c.sfc === 'dry'; $('#wornBtn').checked = $('#worn2Btn').checked = o.worn; $('#fanBtn').checked = S.fan; $('#lblBtn').checked = S.labels; setOut('#cmpNo', S.o.dec === 'go' ? 'Stop' : 'Continue');
   tSl.max = tMax(); tSl.step = heatM() ? 0.1 : 0.02; tSl.value = tNow(); setOut('#tOut', tTxt()); setOut('#rateBtn', rateTxt()); $('#rateBtn').hidden = heatM(); const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play'); changed();
 }
 function buildInfo() {

@@ -605,10 +605,9 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   </div>
 
   <div class="ar-panel" data-panel="flare" hidden>
-    <p class="ar-intro">You come down at 740 ft/min. Listen to the callouts and pull once at the right moment.</p>
+    <p class="ar-intro">You come down at 740 ft/min. Watch the callouts and pull once at the right moment.</p>
     <button type="button" class="btn prim wide" id="flBtn" style="min-height:64px;font-size:18px">Start the approach</button>
     <div class="gres" id="flRes" hidden></div>
-    <label class="opt"><span><b>Voice</b><small>Reads the callouts aloud</small></span><input type="checkbox" class="ar-sw" id="flVoice"></label>
     <p class="ar-intro" id="flBest"></p>
     <p class="ar-intro">The space bar works as well. Too early: you float and use up runway. Too late: a hard landing. On your aircraft the right height depends on type, weight and wind.</p>
   </div>
@@ -4124,7 +4123,7 @@ const FLARE = { vs0: -740, vs1: -60, T: 2.4 };
 function flareStep(s, dt) { if (s.pull) s.vs += (FLARE.vs1 - s.vs) * Math.min(1, dt / FLARE.T); s.h += s.vs / 60 * dt; s.x -= 140 * KT / 1000 * dt; if (s.pull) s.fl += dt; return s; }
 function flareFrom(h) { const s = { h, vs: FLARE.vs0, pull: h > 0, x: 0, fl: 0 }; for (let i = 0; i < 4000 && s.h > 0; i++) flareStep(s, 0.02); return { vs: -s.vs, t: s.fl, m: -s.x * 1000 }; }
 function flareGrade(vs, m) {
-  if (vs > 480) return [false, 'Hard landing.', 'You pulled too late. Start when you hear THIRTY.'];
+  if (vs > 480) return [false, 'Hard landing.', 'You pulled too late. Start when THIRTY appears.'];
   if (vs > 300) return [false, 'Firm landing.', 'A little too late. Pull just before THIRTY.'];
   if (m > 780) return [false, 'Long landing.', 'You pulled too early and floated along the runway.'];
   return [true, 'Good landing.', 'The rhythm of the callouts told you when to pull.'];
@@ -4194,7 +4193,7 @@ const DEF = {
   h: 1000, bank: 0, pitch: 3, place: 'field', err: 'none', snow: 0,
   beam: true, aux: 'none', path: true, area: false, clouds: true, low: false, ceil: 1500, inst: true,
 };
-const S = Object.assign({ view: 'side', labels: true, night: false, voice: false, t: 0, evT: 0, quiz: null, ac: null }, DEF);
+const S = Object.assign({ view: 'side', labels: true, night: false, t: 0, evT: 0, quiz: null, ac: null }, DEF);
 let FL = null, FL_KEY = '';
 const isFlight = () => S.scn !== 'probe' && S.scn !== 'user';
 function flight() {
@@ -5384,7 +5383,7 @@ const LESSONS = [
     labels: ['Runway 27'],
     b: `<p>The voice reads the radio height aloud. The numbers matter less than the <b>rhythm</b>: quick calls mean a high descent rate. Now: <b><span data-v="ra"></span></b> with <b><span data-v="vs"></span></b>.</p>
 <ul><li>At 740 ft/min there are about 0.8 seconds between two calls.</li><li>When the flare works the calls come more slowly.</li><li>Try it yourself in the tab <b>Flare</b>.</li></ul>`,
-    acts: [['from:c50,-5', 'Watch again'], ['from:h200,0', 'From 200 ft'], ['voice', 'Voice on or off'], ['view:pilot', 'Pilot'], ['view:chase', 'Behind'], ['view:side', 'Side']],
+    acts: [['from:c50,-5', 'Watch again'], ['from:h200,0', 'From 200 ft'], ['view:pilot', 'Pilot'], ['view:chase', 'Behind'], ['view:side', 'Side']],
     x: 'Automatic callouts come from the radio altimeter, not from the barometric altimeter.',
     q: { q: 'The callouts FIFTY, FORTY, THIRTY come unusually fast. What does that tell you?', a: ['The descent rate is high', 'The runway is short', 'The QNH is wrong', 'The wind is from behind'], c: 0, why: 'The same ten feet are passed in less time.' } },
   { g: 'Terrain below the approach' },
@@ -5508,14 +5507,12 @@ function startAt(ph, dt) {
 // Knöpfe: «Schlüssel:Wert», mehrere mit | getrennt. view und from haben eigene Regeln, alle anderen setzen einen Wert in S.
 const NUM = { h: 1, bank: 1, pitch: 1, dh: 1, snow: 1, rate: 1 }, BOOL = { caught: 1, g5: 1, area: 1, beam: 1, low: 1 };
 function act(code) {
-  if (code === 'voice') { setVoice(!S.voice); syncUi(); return; }
   let vw = null, fr = null, re = false;
   for (const c of code.split('|')) { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') vw = v; else if (k === 'from') { const [p, d] = v.split(','); fr = [p, +d]; } else { S[k] = NUM[k] ? +v : BOOL[k] ? v === '1' : v; re = true; } }
   if (fr) startAt(...fr); else if (re) { if (isFlight()) { const t = S.t; flight(); S.t = Math.min(t, flEnd() - 1); S.evT = S.t; } acUpdate(); placeAc(-1); }
   if (vw || fr || re) go(vw || S.view); if (!vw || fr) S.play = true; syncUi();
 }
 function lesActive(code) {
-  if (code === 'voice') return S.voice;
   return code.split('|').every(c => { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') return S.view === v; if (k === 'from') return code.includes('|') && S.from.join() === v; return NUM[k] ? S[k] === +v : BOOL[k] ? S[k] === (v === '1') : S[k] === v; });
 }
 /* ---- 65-uebung.js ---- */
@@ -5553,12 +5550,6 @@ function answer(j) {
 function restore(o) { const s = o.saved; o.saved = null; if (!s) return; Object.assign(S, s); startAt(...s.from); S.play = true; changed(); }
 function quizOff() { if (!S.quiz && !QZ.saved) return; S.quiz = null; document.body.classList.remove('quiz-on'); restore(QZ); }
 
-/* ---------- Stimme ---------- */
-// Ansagen mit der Sprachausgabe des Browsers, nur auf Wunsch und nur in Echtzeit
-const canSpeak = typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
-function setVoice(on) { S.voice = on && canSpeak; if (canSpeak && !S.voice) speechSynthesis.cancel(); }
-function speak(t) { if (!S.voice || !t || S.rate > 1 && isFlight()) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 1.35; speechSynthesis.speak(u); } catch (e) {} }
-
 /* ---------- Flare: von Hand abfangen ---------- */
 const US = { on: false, over: false, wait: false, saved: null, tr: [], n: 0, st: null, pulledAt: null, best: null };
 try { const v = JSON.parse(localStorage.getItem('radiohoehe-flare') || 'null'); if (v > 0) US.best = v; } catch (e) {}
@@ -5569,7 +5560,7 @@ function userAc() { const s = US.st, x = userX(), p = { x, z: 0, ft: THR_FT + Ma
 function userStep(dt) {
   if (!US.on || US.over || US.wait) return; const s = US.st, n = Math.max(1, Math.ceil(dt / 0.02)); for (let i = 0; i < n && s.h > 0; i++) flareStep(s, dt / n);
   US.pitch += clamp((s.pull ? 5.5 : 2.4) - US.pitch, -2.5 * dt, 2.5 * dt); const a = userAc(), r = a.ra1; US.tr.push([a.x, a.ft]);
-  if (r !== null) { for (const c of CALLS) if (c < 200 && US.last > c && r <= c && s.h > 0) { say('blue', 'Callout', CWORD[c], 1400); speak(CWORD[c].toLowerCase()); } US.last = r; }
+  if (r !== null) { for (const c of CALLS) if (c < 200 && US.last > c && r <= c && s.h > 0) { say('blue', 'Callout', CWORD[c], 1400); } US.last = r; }
   if (s.h <= 0) { const vs = -s.vs, m = s.pull ? (US.pullX - s.x) * 1000 : 0, g = flareGrade(vs, m); US.over = true; const e = $('#flRes'); e.hidden = false; e.className = 'gres ' + (g[0] ? 'ok' : 'bad'); e.innerHTML = `<b>${g[1]}</b> Touchdown with ${fmt(vs / 10) * 10} ft/min. ${US.pulledAt === null ? 'You did not flare at all.' : `You pulled at ${fmt(US.pulledAt)} ft and flew ${fmt(m / 10) * 10} m to the touchdown.`} ${g[2]}`; if (g[0] && (US.best === null || vs < US.best)) { US.best = vs; try { localStorage.setItem('radiohoehe-flare', JSON.stringify(vs)); } catch (x) {} } syncUi(); }
   flShow();
 }
@@ -5577,8 +5568,6 @@ function flarePull() { if (!US.on) return; if (US.over) { userReady(); return; }
 function flShow() { const b = $('#flBtn'), t = US.wait ? 'Start the approach' : US.over ? 'Try again' : US.st && US.st.pull ? 'Pulling …' : 'Flare'; setOut('#flBtn', t); b.disabled = !!(US.st && US.st.pull && !US.over); setOut('#flBest', US.best === null ? 'No good landing yet.' : `Softest good landing: ${Math.round(US.best / 10) * 10} ft/min.`); }
 function userOff() { if (!US.on && !US.saved) return; US.on = false; US.over = false; US.tr = []; $('#flRes').hidden = true; restore(US); }
 $('#flBtn').addEventListener('click', flarePull);
-$('#flVoice').addEventListener('change', e => { setVoice(e.target.checked); syncUi(); });
-if (!canSpeak) $('#flVoice').closest('label').hidden = true;
 /* ---- 70-start.js ---- */
 // Start: Flug oder Standort abspielen, Beschriftungen, Kameras, Werte oben rechts, Ansagen, Menüs «Signal» und «Approach», hell/dunkel,
 // Grösse, Bildschleife. Aufbau wie in ils/src/js/70-start.js.
@@ -5593,7 +5582,7 @@ function acUpdate() {
   flight(); S.t = clamp(S.t, 0, flEnd()); const a = at(FL, S.t); a.e = echo(a); a.ra = a.ra2; if (a.ra === null) a.e = a.e && a.e.ft < 3200 ? a.e : null; S.ac = a;
 }
 const groundFt = x => W.ground(x, 0) / FTK;
-function events() { for (const e of FL.EV) if (e.t > S.evT && e.t <= S.t) { say(e.c, e.s, e.b, e.s === 'Callout' ? 2200 : 5000); speak(e.say); } S.evT = S.t; }
+function events() { for (const e of FL.EV) if (e.t > S.evT && e.t <= S.t) say(e.c, e.s, e.b, e.s === 'Callout' ? 2200 : 5000); S.evT = S.t; }
 function advance(dt) {
   if (S.scn === 'user') { userStep(dt * S.rate); acUpdate(); return; } if (!isFlight()) { acUpdate(); return; }
   if (S.t >= flEnd() - 0.01) { S.hold = (S.hold || 0) + dt; if (S.hold > 3) { startAt(...S.from); go(S.view); } return; }
@@ -5708,7 +5697,7 @@ function syncUi() {
   pr('#placeSeg [data-p]', d => d.p === S.place); pr('#errSeg [data-e]', d => d.e === S.err); pr('#hSeg [data-h]', d => +d.h === S.h); pr('#dhSeg [data-d]', d => +d.d === S.dh); pr('#auxSeg [data-x]', d => d.x === S.aux); pr('#fromSeg [data-s]', d => d.s === S.from.join()); pr('#camSeg [data-v]', d => d.v === S.view);
   pr('#trSeg [data-t]', d => d.t === (S.g5 ? 'g5' : S.fault ? (S.caught ? 'ra1c' : 'ra1') : 'ok'));
   $('#hSl').value = vOf(S.h); setOut('#hOut', fmt(S.h) + ' ft'); $('#bSl').value = S.bank; setOut('#bOut', S.bank + '°'); $('#pSl').value = S.pitch; setOut('#pOut', (S.pitch < 0 ? '−' : '') + Math.abs(S.pitch) + '°'); $('#sSl').value = S.snow; setOut('#sOut', S.snow ? S.snow + ' m' : 'none');
-  $('#areaBtn').checked = S.area; $('#swBtn').checked = S.aux === 'sweep'; $('#flVoice').checked = S.voice; AREA.visible = AREAF.visible = S.area;
+  $('#areaBtn').checked = S.area; $('#swBtn').checked = S.aux === 'sweep'; AREA.visible = AREAF.visible = S.area;
   const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play'); $('#timebar').hidden = !isFlight(); setOut('#rateBtn', '×' + S.rate); setOut('#hudT', TITLE[S.scn]);
   if (S.scn === 'probe') setOut('#sigTbl', tr('Radio height', raTxt(S.ac.ra1)) + tr('Height above the ' + (S.snow ? 'snow' : 'ground'), fmt(S.h) + ' ft') + tr('Way down and back', S.ac.ra === null ? 'no echo' : tau(Math.max(0, S.ac.ra)).toFixed(2) + ' µs') + tr('Frequency difference', S.ac.ra === null ? 'no echo' : beat(Math.max(0, S.ac.ra)).toFixed(1) + ' kHz'));
   if (LES) { LES.refresh(); if (LES.current >= 0) lesAfter(); }

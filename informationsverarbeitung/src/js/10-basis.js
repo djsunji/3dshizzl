@@ -23,7 +23,7 @@ const S = {
   need: 0,                                                                 // Bedürfnis (Stufe 0 … 4)
   n: 4, stress: false, moving: false, rare: false,                         // Reaktion
   chunk: false, dist: false,                                               // Gedächtnis
-  blank: true, voice: false,                                               // Veränderung finden, Funk
+  blank: true,                                               // Veränderung finden, Funk
 };
 const STUDIO = ['mind', 'srk', 'perc', 'need'];
 const inStudio = () => STUDIO.includes(S.mode);

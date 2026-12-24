@@ -68,8 +68,3 @@ function drawInst() {
   const f1 = $('#inst'), aux = $('#auxF'), a = auxOn(), show = S.inst && !S.quiz && !S.meas, k = show + '|' + a; if (k !== instK) { instK = k; f1.hidden = !show; aux.hidden = !a; }
   if (!show) return; drawIns(); if (a) AUX[S.aux]();
 }
-// Kennung hören: 1,020 Hz, sieben Wörter je Minute
-let AC0 = null;
-function playIdent() {
-  try { AC0 = AC0 || new (window.AudioContext || window.webkitAudioContext)(); AC0.resume(); const o = AC0.createOscillator(), g = AC0.createGain(), u = 0.13; o.frequency.value = 1020; g.gain.value = 0; o.connect(g).connect(AC0.destination); let t = AC0.currentTime + 0.05; for (const [on, n] of identSeq(STN.id)) { if (on) { g.gain.setTargetAtTime(0.18, t, 0.004); g.gain.setTargetAtTime(0, t + n * u, 0.004); } t += n * u; } o.start(); o.stop(t + 0.2); } catch (e) {}
-}

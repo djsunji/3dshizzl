@@ -16,7 +16,7 @@ const S = {
   ms: -4, go: true, J: 35, k: 'tool', mat: 'cf', true: false, day: false,   // Schlag: Zeit in ms, Energie, Schlagkörper, Werkstoff, wahre Dicke, einen Tag später
   P: 0, cgo: false, dm: 'bvid', broke: false,                              // Druck: Last in % der grössten Betriebslast, Schaden
   t: 0, tgo: true, v: 3, rub: true, xr: false,                             // Zusammenstoss: Zeit in s, km/h, Gummi, Haut durchsichtig
-  u: 0, ugo: true, me: 'us', see: false, px: 0, py: 0, free: false, snd: true, // Prüfen: Weg in %, Verfahren, Schaden zeigen, Lage der Sonde in mm
+  u: 0, ugo: true, me: 'us', see: false, px: 0, py: 0, free: false, // Prüfen: Weg in %, Verfahren, Schaden zeigen, Lage der Sonde in mm
   st: 0, sgo: false, sc: 30, how: 'bond',                                  // Reparatur: Schritt, Verhältnis der Schäftung, geklebt oder geschraubt
   cat: 1,                                                                  // Flugzeug: Kategorie 1 … 5
 };

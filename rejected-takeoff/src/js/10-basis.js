@@ -26,7 +26,7 @@ const lin = c => new T.Color(c).convertSRGBToLinear();
 /* ---------- Zustand ---------- */
 // c: Bedingungen (RJ.defaults), o: Störung und Handgriffe (RJ.opt). mode: run (Lauf in Sekunden), heat (Bremswärme nach dem Halt in Minuten), decide (Übung)
 // cmp: blaues Vergleichsflugzeug: ref (sauberer Abbruch bei V1), go (dieselbe Störung, Start fortgesetzt), off
-const S = { c: RJ.defaults(), o: RJ.opt(), mode: 'run', cmp: 'ref', view: 'over', play: true, t: 0, hm: 0, rate: 1, labels: true, ck: null, fan: false, hide: false, sound: false };
+const S = { c: RJ.defaults(), o: RJ.opt(), mode: 'run', cmp: 'ref', view: 'over', play: true, t: 0, hm: 0, rate: 1, labels: true, ck: null, fan: false, hide: false };
 const C = { a: '#d6246e', b: '#1d6fe0', ok: '#16a34a', bad: '#e0364b', amb: '#d98200', navy: '#0b2350' };
 // Farben der Abschnitte im Streifen neben der Piste
 const PH = { acc: ['#2f7de1', 'Accelerate'], rea: ['#ffb000', 'React'], tra: ['#ff6d1f', 'Brakes build up'], brk: ['#12a150', 'Full braking'], roll: ['#7c3aed', 'One engine'], air: ['#38b6ff', 'Climb to 35 ft'], left: ['#ffffff', 'Left'], over: ['#ff1f3d', 'Past the end'] };

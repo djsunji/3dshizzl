@@ -546,7 +546,6 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <label class="opt"><span><b>Look-ahead of the terrain warning</b><small>Caution area about 60 s and warning area about 30 s ahead</small></span><input type="checkbox" class="ar-sw" id="envBtn" checked></label>
     <label class="opt"><span><b>Terrain colours on the ground</b><small>Like the terrain display: red and yellow above us, green below</small></span><input type="checkbox" class="ar-sw" id="tawsBtn"></label>
     <h3 class="ar-h3">Sound</h3>
-    <label class="opt"><span><b>Speak the callouts</b><small>The computer voice of your device says them while the situation plays</small></span><input type="checkbox" class="ar-sw" id="speakBtn"></label>
   </div>
 
   <div class="ar-panel" data-panel="info" hidden>
@@ -3732,7 +3731,7 @@ const GPWS = { sink: 'Mode 1', dontsink: 'Mode 3', gear: 'Mode 4', gs: 'Mode 5' 
 /* ---------- Zustand ---------- */
 const S = {
   play: true, t: 0, sc: 'tcas', intr: 'a320', resp: 'follow', mtn: 'now', gv: 'gs',
-  labels: true, paths: true, vol: true, taws: false, env: true, speak: false,
+  labels: true, paths: true, vol: true, taws: false, env: true,
   view: 'all', notes: {},
 };
 let RUN = null; // die gerechnete Lage, siehe 40-tcas.js und 45-gpws.js
@@ -4457,14 +4456,6 @@ function updCall() {
   callEl.innerHTML = pre + '<b>' + e.txt + '</b>';
   callEl.className = 'on ' + e.c;
 }
-// gesprochene Ansagen (auf Wunsch), nur beim Abspielen
-function speakBetween(t0, t1) {
-  if (!S.speak || !window.speechSynthesis || t1 <= t0) return;
-  for (const q of RUN.ev) {
-    if (q.t <= t0 || q.t > t1 || q.who === 'i' || !['red', 'amber', 'green'].includes(q.c)) continue;
-    try { const u = new SpeechSynthesisUtterance(q.txt.toLowerCase()); u.rate = 1.05; u.lang = 'en-US'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { /* ohne Ton weiter */ }
-  }
-}
 
 /* ---------- TCAS im Variometer (TCAS/VSI) ---------- */
 const VS_PTS = [[0, 0], [500, 28], [1000, 52], [2000, 92], [4000, 140], [6000, 168]];
@@ -5036,7 +5027,6 @@ const TR_INTRO = {
 };
 const sw = (id, k, fn) => { const e = $(id); e.addEventListener('change', () => { S[k] = e.checked; if (fn) fn(); changed(); syncUi(); }); };
 sw('#lblBtn', 'labels'); sw('#pathBtn', 'paths'); sw('#volBtn', 'vol'); sw('#envBtn', 'env'); sw('#tawsBtn', 'taws');
-sw('#speakBtn', 'speak', () => { if (!S.speak && window.speechSynthesis) speechSynthesis.cancel(); });
 $$('#intrSeg [data-i]').forEach(b => b.addEventListener('click', () => act('intr:' + b.dataset.i)));
 $$('#respSeg [data-r]').forEach(b => b.addEventListener('click', () => act('resp:' + b.dataset.r)));
 $$('#mtnSeg [data-m]').forEach(b => b.addEventListener('click', () => act('mtn:' + b.dataset.m)));
@@ -5053,7 +5043,7 @@ document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|BUTTON|
 function setOut(id, v) { const e = $(id); if (e.textContent !== v) e.textContent = v; }
 const tTxt = () => Math.floor(S.t + 1e-6) + ' s';
 function syncUi() {
-  [['#lblBtn', 'labels'], ['#pathBtn', 'paths'], ['#volBtn', 'vol'], ['#envBtn', 'env'], ['#tawsBtn', 'taws'], ['#speakBtn', 'speak']].forEach(([i, k]) => { $(i).checked = !!S[k]; });
+  [['#lblBtn', 'labels'], ['#pathBtn', 'paths'], ['#volBtn', 'vol'], ['#envBtn', 'env'], ['#tawsBtn', 'taws']].forEach(([i, k]) => { $(i).checked = !!S[k]; });
   const I = INTR[S.intr], er = effResp();
   $$('#intrSeg [data-i]').forEach(b => b.setAttribute('aria-pressed', b.dataset.i === S.intr));
   $$('#respSeg [data-r]').forEach(b => { const r = b.dataset.r; b.disabled = !I.xp || !I.alt || (r === 'atc' && !I.tcas); b.setAttribute('aria-pressed', r === er); });
@@ -5118,9 +5108,9 @@ function tick(now) {
   requestAnimationFrame(tick);
   const dt = clamp((now - last) / 1000, 0, 0.1); last = now; // das erste Bild kann einen früheren Zeitstempel haben: nie rückwärts
   if (S.play) {
-    const t0 = S.t; S.t = Math.min(RUN.T, S.t + dt);
+    S.t = Math.min(RUN.T, S.t + dt);
     if (S.t >= RUN.T) { S.play = false; syncUi(); }
-    speakBetween(t0, S.t); updCur(); dirty = true;
+    updCur(); dirty = true;
   }
   place(); follow();
   if (tw) {

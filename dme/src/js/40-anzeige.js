@@ -96,5 +96,3 @@ function drawInst() {
 }
 
 /* ---------- Morsezeichen hören ---------- */
-let AC = null;
-function playId(hz) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); const t0 = AC.currentTime + 0.08, g = AC.createGain(), o = AC.createOscillator(); o.frequency.value = hz; g.gain.value = 0; o.connect(g); g.connect(AC.destination); const q = morse('WAL'), u = 0.11; for (const [t, d] of q.L) { g.gain.setTargetAtTime(0.16, t0 + t * u, 0.004); g.gain.setTargetAtTime(0, t0 + (t + d) * u, 0.004); } o.start(t0); o.stop(t0 + q.len * u + 0.2); } catch (e) {} }

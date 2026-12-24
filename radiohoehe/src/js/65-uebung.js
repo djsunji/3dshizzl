@@ -32,12 +32,6 @@ function answer(j) {
 function restore(o) { const s = o.saved; o.saved = null; if (!s) return; Object.assign(S, s); startAt(...s.from); S.play = true; changed(); }
 function quizOff() { if (!S.quiz && !QZ.saved) return; S.quiz = null; document.body.classList.remove('quiz-on'); restore(QZ); }
 
-/* ---------- Stimme ---------- */
-// Ansagen mit der Sprachausgabe des Browsers, nur auf Wunsch und nur in Echtzeit
-const canSpeak = typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
-function setVoice(on) { S.voice = on && canSpeak; if (canSpeak && !S.voice) speechSynthesis.cancel(); }
-function speak(t) { if (!S.voice || !t || S.rate > 1 && isFlight()) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 1.35; speechSynthesis.speak(u); } catch (e) {} }
-
 /* ---------- Flare: von Hand abfangen ---------- */
 const US = { on: false, over: false, wait: false, saved: null, tr: [], n: 0, st: null, pulledAt: null, best: null };
 try { const v = JSON.parse(localStorage.getItem('radiohoehe-flare') || 'null'); if (v > 0) US.best = v; } catch (e) {}
@@ -48,7 +42,7 @@ function userAc() { const s = US.st, x = userX(), p = { x, z: 0, ft: THR_FT + Ma
 function userStep(dt) {
   if (!US.on || US.over || US.wait) return; const s = US.st, n = Math.max(1, Math.ceil(dt / 0.02)); for (let i = 0; i < n && s.h > 0; i++) flareStep(s, dt / n);
   US.pitch += clamp((s.pull ? 5.5 : 2.4) - US.pitch, -2.5 * dt, 2.5 * dt); const a = userAc(), r = a.ra1; US.tr.push([a.x, a.ft]);
-  if (r !== null) { for (const c of CALLS) if (c < 200 && US.last > c && r <= c && s.h > 0) { say('blue', 'Callout', CWORD[c], 1400); speak(CWORD[c].toLowerCase()); } US.last = r; }
+  if (r !== null) { for (const c of CALLS) if (c < 200 && US.last > c && r <= c && s.h > 0) { say('blue', 'Callout', CWORD[c], 1400); } US.last = r; }
   if (s.h <= 0) { const vs = -s.vs, m = s.pull ? (US.pullX - s.x) * 1000 : 0, g = flareGrade(vs, m); US.over = true; const e = $('#flRes'); e.hidden = false; e.className = 'gres ' + (g[0] ? 'ok' : 'bad'); e.innerHTML = `<b>${g[1]}</b> Touchdown with ${fmt(vs / 10) * 10} ft/min. ${US.pulledAt === null ? 'You did not flare at all.' : `You pulled at ${fmt(US.pulledAt)} ft and flew ${fmt(m / 10) * 10} m to the touchdown.`} ${g[2]}`; if (g[0] && (US.best === null || vs < US.best)) { US.best = vs; try { localStorage.setItem('radiohoehe-flare', JSON.stringify(vs)); } catch (x) {} } syncUi(); }
   flShow();
 }
@@ -56,5 +50,3 @@ function flarePull() { if (!US.on) return; if (US.over) { userReady(); return; }
 function flShow() { const b = $('#flBtn'), t = US.wait ? 'Start the approach' : US.over ? 'Try again' : US.st && US.st.pull ? 'Pulling …' : 'Flare'; setOut('#flBtn', t); b.disabled = !!(US.st && US.st.pull && !US.over); setOut('#flBest', US.best === null ? 'No good landing yet.' : `Softest good landing: ${Math.round(US.best / 10) * 10} ft/min.`); }
 function userOff() { if (!US.on && !US.saved) return; US.on = false; US.over = false; US.tr = []; $('#flRes').hidden = true; restore(US); }
 $('#flBtn').addEventListener('click', flarePull);
-$('#flVoice').addEventListener('change', e => { setVoice(e.target.checked); syncUi(); });
-if (!canSpeak) $('#flVoice').closest('label').hidden = true;

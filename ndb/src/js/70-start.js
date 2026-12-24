@@ -171,7 +171,7 @@ let tab0 = 'lessons';
 acUpdate(); receive(-1); placeStation(0); buildLessons(); buildInfo(); setTod();
 Rahmen.init({ onTab: n => {
   if (n !== 'practice') quizOff(); if (n !== 'find') findOff(); if (n === tab0) return; tab0 = n;
-  if (n === 'practice') { if (!S.quiz) newQuestion(); } else if (n === 'find') { findStart(); if (FD.snd) toneOn(true); } else if (n === 'receiver') openReceiver(); else if (n === 'errors') openCase(curCase); else if (LES && LES.current >= 0) setupLesson(LES.current); else { Object.assign(S, DEF); restart(); go('over'); syncUi(); }
+  if (n === 'practice') { if (!S.quiz) newQuestion(); } else if (n === 'find') findStart(); else if (n === 'receiver') openReceiver(); else if (n === 'errors') openCase(curCase); else if (LES && LES.current >= 0) setupLesson(LES.current); else { Object.assign(S, DEF); restart(); go('over'); syncUi(); }
   changed();
 }, onLayout: resize });
 if (LES.current < 0 && tab0 === 'lessons') { restart(); go('over', true); }

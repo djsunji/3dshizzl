@@ -551,7 +551,6 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   <div class="ar-panel" data-panel="mod" hidden>
     <p class="ar-intro">Put a message on the carrier, send it and get it back.</p>
     <div class="pick"><button type="button" data-act="kind:cw">Carrier only<small>No message</small></button><button type="button" data-act="kind:key">Morse<small>A1A</small></button><button type="button" data-act="kind:am">AM<small>A3E</small></button><button type="button" data-act="kind:ssb">SSB<small>J3E</small></button><button type="button" data-act="kind:fm">FM<small>Frequency</small></button><button type="button" data-act="kind:pulse">Pulse<small>Radar, DME</small></button><button type="button" data-act="kind:psk">Phase<small>GPS</small></button></div><div class="pick"><button type="button" data-act="side:tx">Transmitter</button><button type="button" data-act="side:rx">Receiver</button></div><div class="sub" id="auBox"><div class="pick"><button type="button" data-act="src:tone">One tone</button><button type="button" data-act="src:voice">Voice</button></div></div><div class="sub" id="toBox"><div class="slrow"><span>Pitch of the tone</span><output id="toOut"></output></div><input type="range" id="toSl" min="1" max="6" step="1" value="2" aria-label="Pitch of the tone"></div><div class="sub" id="mdBox"><div class="slrow"><span>Modulation depth</span><output id="mdOut"></output></div><input type="range" id="mdSl" min="0" max="150" step="5" value="70" aria-label="Modulation depth"></div><div class="sub" id="dvBox"><div class="slrow"><span>Frequency swing</span><output id="dvOut"></output></div><input type="range" id="dvSl" min="1" max="12" step="1" value="8" aria-label="Frequency swing"></div><div class="sub" id="puBox"><div class="slrow"><span>Pulse length</span><output id="pwOut"></output></div><input type="range" id="pwSl" min="5" max="50" step="5" value="10" aria-label="Pulse length"><div class="slrow"><span>Pulses per second</span><output id="pfOut"></output></div><input type="range" id="pfSl" min="1" max="4" step="1" value="2" aria-label="Pulses per second"></div><div class="sub" id="bfBox"><label class="opt" id="bfRow"><span><b>Carrier added in the receiver</b><small>BFO</small></span><input type="checkbox" class="ar-sw" id="bfBtn"></label></div><div class="sub" id="ofBox"><div class="slrow"><span>Receiver off tune</span><output id="ofOut"></output></div><input type="range" id="ofSl" min="-3" max="3" step="1" value="0" aria-label="Receiver off tune"></div>
-    <button type="button" class="btn wide" id="heBtn" data-act="hear:1">Listen to the receiver</button>
     <div class="out" id="moOut" aria-live="polite"></div>
     <h3 class="ar-h3">Spectrum</h3><canvas class="scr chart" id="spCv" width="640" height="340" aria-label="Spectrum"></canvas>
   </div>
@@ -5133,25 +5132,6 @@ function drawSize() {
 for (let i = 0; i < NP; i++) HM.hide(i); HM.set(1, V(0, HIP, 0), 0, 0, HM.POSE.stand); HM.done();
 const hmShow = on => { for (const k in HM.IM) HM.IM[k].visible = on; };
 function placeHuman() { const h = sizeL(), x = h > 12 ? h * 0.05 + 2 : Math.max(0.55, h * 0.35); HM.set(1, V(x, HIP, h > 12 ? 2 : -0.1), -Math.PI / 2 + 0.35, 0, HM.POSE.stand); HM.done(); }
-/* ---- 55-ton.js ---- */
-// Hörprobe: was nach dem Empfänger aus dem Kopfhörer kommt, mit denselben Einstellungen wie im Bild. Sprache aus Obertönen mit wandernden Formanten.
-let AU = null, AUS = null;
-function hush() { if (AUS) { try { AUS.stop(); } catch (e) {} AUS = null; } }
-const VOW = [[730, 1090], [530, 1840], [270, 2290], [570, 840], [300, 870], [730, 1090]];
-function soundOf(q, sr) {
-  const T0 = q.kind === 'key' ? 3.4 : 2.0, N = Math.floor(T0 * sr), out = new Float32Array(N), voice = q.src === 'voice', K = 24, ph = new Float64Array(K), noise = () => Math.random() * 2 - 1; let amps = new Float32Array(K), p1 = 0, on = 0;
-  for (let i = 0; i < N; i++) {
-    const t = i / sr; let y = 0; if (q.kind === 'am' || q.kind === 'ssb' || q.kind === 'fm') {
-      let a = 0, b = 0; const sh = q.kind === 'ssb' && q.bfo ? q.off * 140 : 0;
-      if (voice) { const f0 = 128 + 14 * Math.sin(t * 5.2) - 10 * t, u = clamp(t / T0, 0, 0.999) * (VOW.length - 1), k = u | 0, w = smooth(u - k, 0.35, 0.65), F = [0, 1].map(j => lerp(VOW[k][j], VOW[k + 1][j], w)), syl = 0.35 + 0.65 * Math.pow(Math.abs(Math.sin(u * Math.PI)), 0.5);
-        if (i % 64 === 0) for (let n = 0; n < K; n++) { const f = f0 * (n + 1); amps[n] = (0.9 / (1 + ((f - F[0]) / 90) ** 2) + 0.55 / (1 + ((f - F[1]) / 120) ** 2) + 0.05) * (f < 3200 ? 1 : 0) * 0.62; } for (let n = 0; n < K; n++) { ph[n] += TAU * (f0 * (n + 1) + sh) / sr; a += amps[n] * syl * Math.cos(ph[n]); b += amps[n] * syl * Math.sin(ph[n]); } }
-      else { ph[0] += TAU * (q.n * 500 + sh) / sr; a = Math.cos(ph[0]); b = Math.sin(ph[0]); }
-      y = q.kind === 'am' ? Math.max(0, 1 + q.m * a) - 1 : q.kind === 'ssb' ? (q.bfo ? a : Math.hypot(a, b) - 0.6) * q.m : a; y += noise() * (q.kind === 'fm' ? 0.004 : 0.02);
-    } else if (q.kind === 'key') { const w = R.key(clamp(t / 3.2, 0, 0.9999)); on += (w - on) * 0.01; p1 += TAU * 800 / sr; y = (q.bfo ? on * Math.cos(p1) : 0) + noise() * (0.035 - 0.025 * on); } else if (q.kind === 'pulse') y = (t * 180 * q.prf) % 1 < q.pw / 100 ? 0.8 : -0.1; else if (q.kind === 'psk') y = R.BITS[Math.floor(t * 1200) * 5 % 8] ? 0.4 : -0.4; else y = noise() * 0.012;
-    out[i] = clamp(y, -1.2, 1.2) * 0.3 * smooth(t, 0, 0.02) * smooth(T0 - t, 0, 0.05);
-  } return out;
-}
-function hear() { hush(); const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { AU = AU || new A(); if (AU.state === 'suspended') AU.resume(); const sr = 22050, d = soundOf(sig(), sr), b = AU.createBuffer(1, d.length, sr); b.copyToChannel(d, 0); AUS = AU.createBufferSource(); AUS.buffer = b; AUS.connect(AU.destination); AUS.start(); } catch (e) { console.warn('Ton', e); } }
 /* ---- 60-lektionen.js ---- */
 // Lektionen: Text, Knöpfe, Prüfungstipp und eine Frage. «set» stellt Szene, Zustand und Ansicht ein.
 // Inhalt nach den EASA-Lernzielen 062 01 (Basic Radio Propagation Theory): Wellen, Modulation, Antennen.
@@ -5279,21 +5259,21 @@ const LESSONS = [
     set: { mode: 'mod', view: 'all', kind: 'key', side: 'tx' },
     b: `<p>A steady <b>carrier</b> says nothing. To carry a message, something about it has to change. The oldest way: switch it <b>on and off</b> with a key. This is called <b>keying</b>. Here the identifier ZUE.</p>
 <ul><li>A receiver alone makes no sound from a keyed carrier. It adds a second frequency close by, the <b>BFO</b> (beat frequency oscillator). The difference between the two is an audible tone.</li><li>Some NDBs send their identifier like this. On the ADF you select BFO or TONE to hear it.</li></ul>`,
-    acts: [['kind:cw', 'Carrier only'], ['kind:key', 'Morse'], ['side:rx', 'Receiver'], ['bfo:0', 'BFO off'], ['bfo:1', 'BFO on'], ['hear:1', 'Listen']],
+    acts: [['kind:cw', 'Carrier only'], ['kind:key', 'Morse'], ['side:rx', 'Receiver'], ['bfo:0', 'BFO off'], ['bfo:1', 'BFO on']],
     x: 'N0N A1A: NDB with a keyed carrier, BFO needed to hear the identifier. N0N A2A: the identifier is a keyed audio tone on the carrier, no BFO needed. During identification an A1A beacon interrupts its carrier and the needle may wander.',
     q: { q: 'An NDB is marked N0N A1A. What do you need to hear its identifier?', a: ['The BFO switched on', 'The BFO switched off', 'A second VHF receiver', 'Nothing, it is audible anyway'], c: 0, why: 'A1A is a carrier that is only switched on and off. It contains no tone, the BFO has to make one.' } },
   { t: 'Amplitude modulation', s: 'How your voice rides on VHF', labels: ['Voice', 'Carrier', 'Modulated wave', 'Audio'],
     set: { mode: 'mod', view: 'all', kind: 'am', src: 'voice', m: 0.8, side: 'tx' },
     b: `<p>Top: the <b>voice</b> from the microphone. Middle: the <b>carrier</b>. Bottom: the voice makes the carrier stronger and weaker. Its outline, the <b>envelope</b>, is a copy of the voice. The frequency of the carrier does not change.</p>
 <ul><li>This is <b>AM</b>, used by all civil VHF radio (118 to 137 MHz).</li><li>In the receiver a <b>diode</b> keeps only one half of the wave and a <b>filter</b> smooths it. What remains is the voice.</li><li>AM is simple, and if two stations send at once you usually notice it: both are heard, with a whistle.</li></ul>`,
-    acts: [['side:tx', 'Transmitter'], ['side:rx', 'Receiver'], ['src:tone', 'One tone'], ['src:voice', 'Voice'], ['hear:1', 'Listen']],
+    acts: [['side:tx', 'Transmitter'], ['side:rx', 'Receiver'], ['src:tone', 'One tone'], ['src:voice', 'Voice']],
     x: 'VHF communication is A3E: amplitude modulation, double sideband, analogue, telephony. Modulation is the process of putting information on a carrier. Demodulation gets it back.',
     q: { q: 'What changes in the carrier with amplitude modulation?', a: ['Its strength', 'Its frequency', 'Its speed', 'Its polarisation'], c: 0, why: 'The amplitude follows the audio signal. The carrier frequency stays the same.' } },
   { t: 'Modulation depth', s: 'Too little, just right, too much', labels: ['Modulated wave', 'Envelope', 'Audio'],
     set: { mode: 'mod', view: 'wav', kind: 'am', src: 'tone', n1: 2, m: 0.7, side: 'tx' },
     b: `<p>The <b>modulation depth</b> tells how much the message changes the carrier. At 100 % the wave just touches zero.</p>
 <ul><li><b>Too low</b>: the carrier arrives, but the voice is quiet.</li><li><b>Above 100 %</b>: the carrier is cut off in the troughs. The voice is <b>distorted</b>, and new frequencies appear beside the channel (red bars). This is <b>overmodulation</b>.</li><li>Do not shout into the microphone. Speak normally, close to it.</li></ul>`,
-    acts: [['m:20', '20 %'], ['m:70', '70 %'], ['m:100', '100 %'], ['m:150', '150 %, too much'], ['side:rx', 'Receiver'], ['hear:1', 'Listen']],
+    acts: [['m:20', '20 %'], ['m:70', '70 %'], ['m:100', '100 %'], ['m:150', '150 %, too much'], ['side:rx', 'Receiver']],
     x: 'Depth of modulation = amplitude of the audio / amplitude of the carrier × 100 %. The ILS uses this idea: the difference in depth of modulation (DDM) of the 90 Hz and 150 Hz tones moves the needle.',
     q: { q: 'What happens when the modulation depth exceeds 100 %?', a: ['The signal is distorted and spreads into other channels', 'The range doubles', 'The carrier frequency rises', 'The voice becomes clearer'], c: 0, why: 'The carrier is cut off during part of the cycle. The envelope is no longer a copy of the voice, and extra frequencies are created.' } },
   { t: 'Sidebands and bandwidth', s: 'Where the message really sits', labels: ['Carrier line', 'Lower sideband', 'Upper sideband', '8.33 kHz channel'],
@@ -5307,7 +5287,7 @@ const LESSONS = [
     set: { mode: 'mod', view: 'all', kind: 'ssb', src: 'tone', n1: 4, m: 1, side: 'tx' },
     b: `<p>Both sidebands say the same, and the carrier says nothing. So leave out the <b>carrier</b> and one <b>sideband</b> and put all the power into the other. That is <b>SSB</b>.</p>
 <ul><li>It needs <b>half the bandwidth</b> and reaches further with the same power. This matters on the crowded HF bands.</li><li>If nobody speaks, nothing is sent.</li><li>The receiver has to <b>add the missing carrier</b>. If it is slightly off, all the voices sound too high or too low.</li><li>Aviation HF uses the <b>upper</b> sideband (USB).</li></ul>`,
-    acts: [['side:tx', 'Transmitter'], ['side:rx', 'Receiver'], ['src:voice', 'Voice'], ['off:1', 'Slightly off tune'], ['off:0', 'On tune'], ['hear:1', 'Listen']],
+    acts: [['side:tx', 'Transmitter'], ['side:rx', 'Receiver'], ['src:voice', 'Voice'], ['off:1', 'Slightly off tune'], ['off:0', 'On tune']],
     x: 'HF two-way communication and VOLMET on HF use SSB, class J3E. Advantages: less power needed, less bandwidth, better signal-to-noise ratio. If the HF set is in AM mode, an SSB station sounds like Donald Duck.',
     q: { q: 'What is an advantage of SSB over double sideband AM?', a: ['Half the bandwidth and all the power in the message', 'It needs no receiver tuning', 'It is free of static', 'It works without an antenna tuner'], c: 0, why: 'The carrier and one sideband are left out. The power goes into the remaining sideband, which holds the full message.' } },
   { t: 'Frequency modulation', s: 'The height stays, the spacing changes', labels: ['Modulated wave', 'Audio'],
@@ -5367,7 +5347,7 @@ function buildLessons() {
   LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'antennen', open(k) { openLesson(k); }, act, isActive });
 }
 function openLesson(k) {
-  const l = LESSONS.filter(x => x.t)[k], s = l.set; Object.assign(S, S0); hush(); S.t = 0; lap = 0; S.play = true;
+  const l = LESSONS.filter(x => x.t)[k], s = l.set; Object.assign(S, S0); S.t = 0; lap = 0; S.play = true;
   for (const q in s) if (q !== 'mode' && q !== 'view') S[q] = s[q]; setMode(s.mode, s.view, true); syncUi();
 }
 /* ---- 70-start.js ---- */
@@ -5401,7 +5381,7 @@ function placeFloor() {
 }
 function setMode(m, view, force) {
   const same = S.mode === m && !force; S.mode = m; for (const k in PLACES) PLACES[k].visible = false; PLACES[m].visible = true; if (m === 'size') ACG.visible = true; hmShow(m === 'size');
-  if (m === 'typ' && (S.type === 'dipole' || S.type === 'mono')) S.type = 'yagi'; if (m === 'ac') drawAc(); if (m === 'size') { drawSize(); placeHuman(); } placeFloor(); controls.minDistance = m === 'size' ? 0.01 : 0.6; controls.maxDistance = m === 'ac' ? 170 : m === 'size' ? 1500 : 40; if (m !== 'mod') hush();
+  if (m === 'typ' && (S.type === 'dipole' || S.type === 'mono')) S.type = 'yagi'; if (m === 'ac') drawAc(); if (m === 'size') { drawSize(); placeHuman(); } placeFloor(); controls.minDistance = m === 'size' ? 0.01 : 0.6; controls.maxDistance = m === 'ac' ? 170 : m === 'size' ? 1500 : 40;
   buildViews(); go(view || (same ? S.view : 'all'), force && false); changed();
 }
 // Freie Fläche im Bild neben Wertekarte, Knöpfen und Zeitleiste. Das Bild rückt in ihre Mitte (setViewOffset)
@@ -5525,8 +5505,8 @@ function act(c) {
   else if (k === 'type') { S.play = true; if (v === 'dipole' || v === 'mono') { S.type = v; S.gnd = v === 'mono'; S.L = 0.5; setMode('dip', S.show === 'pat' ? 'pat' : S.gnd ? 'gnd' : 'all', true); } else { S.type = v; setMode('typ', v === 'loop' ? 'loop' : 'all', true); } }
   else if (k === 'L') { to('dip'); S.L = +v / 100; if (S.view === 'near') go('near'); } else if (k === 'gnd') { to('dip'); S.gnd = v === '1'; S.type = S.gnd ? 'mono' : 'dipole'; buildViews(); go(S.show === 'pat' ? 'pat' : S.gnd ? 'gnd' : 'all'); } else if (k === 'show') { to('dip'); S.show = v; S.play = true; if (v !== 'pat' && (S.view === 'pat' || S.view === 'top')) go(S.gnd ? 'gnd' : 'all'); else if (v === 'pat' && S.view !== 'top') go('pat'); }
   else if (k === 'look') { to('typ'); S.look = v; S.play = true; } else if (k === 'el') { if (S.type !== 'yagi') act('type:yagi'); S.el = +v; } else if (k === 'D') { if (S.type !== 'dish' && S.type !== 'plate') act('type:dish'); S.D = +v; } else if (k === 'n' || k === 'steer') { if (S.type !== 'array') act('type:array'); S[k] = +v; if (k === 'n' && S.view === 'ant') go('ant'); } else if (k === 'turn') { if (S.type !== 'loop') act('type:loop'); S.turn = +v; } else if (k === 'sense') { if (S.type !== 'loop') act('type:loop'); S.sense = v === '1'; }
-  else if (k === 'kind') { to('mod'); S.kind = v; S.play = true; S.bfo = true; S.off = 0; hush(); } else if (k === 'side') { to('mod'); S.side = v; S.play = true; if (S.view === 'wav') go('wav'); } else if (k === 'src') { to('mod'); S.src = v; } else if (k === 'tone') { to('mod'); S.src = 'tone'; S.n1 = +v; } else if (k === 'm') { to('mod'); if (S.kind !== 'ssb') S.kind = 'am'; S.m = +v / 100; } else if (k === 'dev') { to('mod'); S.kind = 'fm'; S.dev = +v; }
-  else if (k === 'pw' || k === 'prf') { to('mod'); S.kind = 'pulse'; S[k] = +v; } else if (k === 'bfo') { to('mod'); S.bfo = v === '1'; if (S.kind !== 'ssb' && S.kind !== 'key') S.kind = 'key'; S.side = 'rx'; } else if (k === 'off') { to('mod'); S.kind = 'ssb'; S.off = +v; S.bfo = true; S.side = 'rx'; } else if (k === 'hear') { to('mod'); if (S.side !== 'rx') { S.side = 'rx'; if (S.view === 'wav') go('wav'); } hear(); }
+  else if (k === 'kind') { to('mod'); S.kind = v; S.play = true; S.bfo = true; S.off = 0; } else if (k === 'side') { to('mod'); S.side = v; S.play = true; if (S.view === 'wav') go('wav'); } else if (k === 'src') { to('mod'); S.src = v; } else if (k === 'tone') { to('mod'); S.src = 'tone'; S.n1 = +v; } else if (k === 'm') { to('mod'); if (S.kind !== 'ssb') S.kind = 'am'; S.m = +v / 100; } else if (k === 'dev') { to('mod'); S.kind = 'fm'; S.dev = +v; }
+  else if (k === 'pw' || k === 'prf') { to('mod'); S.kind = 'pulse'; S[k] = +v; } else if (k === 'bfo') { to('mod'); S.bfo = v === '1'; if (S.kind !== 'ssb' && S.kind !== 'key') S.kind = 'key'; S.side = 'rx'; } else if (k === 'off') { to('mod'); S.kind = 'ssb'; S.off = +v; S.bfo = true; S.side = 'rx'; }
   else if (k === 'plane') { S.plane = v; S.ant = ''; setMode('ac', 'all', true); } else if (k === 'ant') { const p = R.ANT.some(a => a.id === v) ? 'a321' : 'c172', nw = S.mode !== 'ac' || S.plane !== p; S.plane = p; S.ant = v; if (nw) setMode('ac', 'one', true); else { drawAc(); buildViews(); go('one'); } }
   else if (k === 'size') { if (+v > 1) S.sf = +v; setMode('size', 'all', true); } else if (k === 'sf') { S.sf = +v; if (S.mode !== 'size') setMode('size', 'all', true); else { placeHuman(); drawSize(); placeFloor(); go('all'); } }
   changed(); syncUi();
@@ -5561,9 +5541,9 @@ document.addEventListener('keydown', e => {
   cv.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; }); cv.addEventListener('pointerup', e => { if (!dn || S.mode !== 'ac' || Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 6) return; const id = find(e); if (id) act('ant:' + id); }); cv.addEventListener('pointermove', e => { if (S.mode === 'ac' && !e.buttons && e.pointerType === 'mouse') cv.style.cursor = find(e) ? 'pointer' : ''; else if (cv.style.cursor) cv.style.cursor = ''; }); }
 function syncUi() {
   const m = S.mode, sh = (id, on) => { $(id).hidden = !on; }, k = S.kind, tn = tone(); buildViews();
-  sh('#phBox', S.two); sh('#diBox', m !== 'typ'); sh('#lkBox', m === 'typ'); sh('#yaBox', m === 'typ' && S.type === 'yagi'); sh('#dmBox', m === 'typ' && (S.type === 'dish' || S.type === 'plate')); sh('#arBox', m === 'typ' && S.type === 'array'); sh('#loBox', m === 'typ' && S.type === 'loop'); sh('#auBox', tn); sh('#toBox', tn && S.src === 'tone'); sh('#mdBox', k === 'am'); sh('#dvBox', k === 'fm'); sh('#puBox', k === 'pulse'); sh('#bfBox', k === 'ssb' || k === 'key'); sh('#ofBox', k === 'ssb'); sh('#szBox', m === 'size'); sh('#acList', m !== 'size'); $('#heBtn').disabled = k === 'cw';
+  sh('#phBox', S.two); sh('#diBox', m !== 'typ'); sh('#lkBox', m === 'typ'); sh('#yaBox', m === 'typ' && S.type === 'yagi'); sh('#dmBox', m === 'typ' && (S.type === 'dish' || S.type === 'plate')); sh('#arBox', m === 'typ' && S.type === 'array'); sh('#loBox', m === 'typ' && S.type === 'loop'); sh('#auBox', tn); sh('#toBox', tn && S.src === 'tone'); sh('#mdBox', k === 'am'); sh('#dvBox', k === 'fm'); sh('#puBox', k === 'pulse'); sh('#bfBox', k === 'ssb' || k === 'key'); sh('#ofBox', k === 'ssb'); sh('#szBox', m === 'size'); sh('#acList', m !== 'size');
   const lk = S.plane + S.ant; if ($('#acList')._k !== lk) { $('#acList')._k = lk; $('#acList').innerHTML = antList().map(a => `<button type="button" class="ev${a.id === S.ant ? ' now' : ''}" data-act="ant:${a.id}"><span style="color:${kindOf(a.id)}">${R.band(a.f)}</span><b>${a.n}</b><small>${hz(a.f)} · ${a.shape}</small></button>`).join(''); }
-  $$('[data-act]').forEach(b => { if (!/^hear/.test(b.dataset.act)) b.setAttribute('aria-pressed', isActive(b.dataset.act)); }); $$('#camSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
+  $$('[data-act]').forEach(b => { b.setAttribute('aria-pressed', isActive(b.dataset.act)); }); $$('#camSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
   const sl = (id, v, o) => { const e = $(id + 'Sl'); if (+e.value !== v) e.value = v; setOut(id + 'Out', o); };
   sl('#fr', S.f, S.f + ' MHz'); sl('#am', Math.round(S.amp * 100), pc(S.amp)); sl('#ti', S.tilt, S.tilt + '°'); sl('#dp', S.dph, S.dph + '°'); sl('#le', Math.round(S.L * 100), f2(S.L) + ' λ'); sl('#el', S.el, String(S.el)); sl('#di', S.D, S.D + ' λ'); sl('#nn', S.n, `${S.n} × ${S.n}`); sl('#st', S.steer, S.steer + '°'); sl('#tu', S.turn, S.turn + '°'); sl('#to', S.n1, f1(S.n1 / 2) + ' kHz'); sl('#md', Math.round(S.m * 100), pc(S.m)); sl('#dv', S.dev, '± ' + f1(S.dev / 2) + ' kHz'); sl('#pw', S.pw, S.pw + ' % of the cycle'); sl('#pf', S.prf, String(S.prf)); sl('#of', S.off, S.off ? (S.off > 0 ? '+' : '−') + Math.abs(S.off) : 'on tune'); sl('#sf', sfTo(S.sf), hz(S.sf));
   for (const [id, q] of [['lbl', 'labels'], ['hf', 'hf'], ['tw', 'two'], ['iv', 'iv'], ['se', 'sense'], ['bf', 'bfo']]) $('#' + id + 'Btn').checked = S[q];
@@ -5605,7 +5585,7 @@ resize(); go(S.view, true); syncUi();
 $('#load').classList.add('done'); setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
 // Für Prüfungen: hold(true) hält die Schleife an, step(dt) zeichnet ein Bild
-window.ANT3D = { S, R, act, go, setMode, setTime, syncUi, camera, controls, LESSONS, scene, renderer, LB, AC, soundOf, sig, openLesson: k => LES.open(k, 0), hold: v => { hold = v; }, step: dt => { const n = performance.now(); if (tw) tw.s = n - 1e4; lastUi = lastPanel = 0; frame(n, dt || 0); } };
+window.ANT3D = { S, R, act, go, setMode, setTime, syncUi, camera, controls, LESSONS, scene, renderer, LB, AC, sig, openLesson: k => LES.open(k, 0), hold: v => { hold = v; }, step: dt => { const n = performance.now(); if (tw) tw.s = n - 1e4; lastUi = lastPanel = 0; frame(n, dt || 0); } };
 })();
 </script>
 </body>

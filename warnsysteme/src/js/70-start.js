@@ -118,15 +118,12 @@ $('.ar-side').addEventListener('click', e => { const b = e.target.closest('[data
 const PLAY_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 function togglePlay() { if (!S.play && S.mode === 'fly' && st.end) start(S.scn, S.opt); else if (!S.play && S.mode === 'phase' && phT >= FLIGHT.T) phSeek(0); S.play = !S.play || S.mode === 'fly' && S.t === 0; syncUi(); }
 function restart() { if (S.mode === 'phase') { phSeek(S.inj ? Math.max(0, S.inj.t - 7) : 0); S.play = true; } else if (S.mode === 'bench') { S.alT = 5; S.play = true; } else if (S.opt.dead) act('dead:1'); else { const f = S.scn === 'prio' ? st.f : null; start(S.scn, S.opt); if (f) st.f = f; } syncUi(); }
-function setSound(on) { S.sound = on; if (on) { AUD.on(); try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} } else AUD.stop(); syncUi(); }
-$('#playBtn').addEventListener('click', togglePlay); $('#restartBtn').addEventListener('click', restart); $('#slowBtn').addEventListener('click', () => { S.slow = S.slow === 1 ? 0.5 : 1; syncUi(); }); $('#sndBtn').addEventListener('click', () => setSound(!S.sound));
+$('#playBtn').addEventListener('click', togglePlay); $('#restartBtn').addEventListener('click', restart); $('#slowBtn').addEventListener('click', () => { S.slow = S.slow === 1 ? 0.5 : 1; syncUi(); });
 const tSl = $('#tSl'); tSl.addEventListener('input', () => { if (S.mode === 'phase') { phSeek(+tSl.value); S.play = false; syncUi(); } else { S.alT = S.al = +tSl.value; S.play = true; uiDirty = true; } });
 document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|BUTTON|TEXTAREA|SELECT/.test(e.target.tagName)) { togglePlay(); e.preventDefault(); } });
 function syncUi() {
   $$('.ar-side [data-act]').forEach(b => { if (!b.closest('#lessons') && !/^(key|do:next)/.test(b.dataset.act)) b.setAttribute('aria-pressed', isAct(b.dataset.act)); });
   const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play'); $('#slowBtn').textContent = S.slow === 1 ? '1×' : '½×'; $('#slowBtn').setAttribute('aria-pressed', S.slow !== 1);
-  const sb = $('#sndBtn'); sb.setAttribute('aria-pressed', S.sound); sb.setAttribute('aria-label', S.sound ? 'Sound on' : 'Sound off'); sb.title = S.sound ? 'Sound is on' : 'Sound is off';
-  sb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>' + (S.sound ? '<path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/>') + '</svg>';
   $('#timebar').dataset.m = S.mode; tSl.hidden = S.mode === 'fly'; if (S.mode === 'phase') { tSl.min = 0; tSl.max = Math.floor(FLIGHT.T); tSl.step = 1; tSl.setAttribute('aria-label', 'Time of the flight'); } else { tSl.min = 2; tSl.max = 17; tSl.step = 0.1; tSl.setAttribute('aria-label', 'Angle of attack'); }
   if (S.mode === 'fly') { const A = SCN[S.scn].acts; setOut('#scnActs', S.scn === 'to' || S.scn === 'prio' ? '' : A.map(btn).join('')); $('#scnActsH').hidden = S.scn === 'to' || S.scn === 'prio'; }
   if (LES) LES.refresh(); uiDirty = true;
@@ -185,7 +182,7 @@ function frame(now, dt) {
   shiftView(dt); ACP.updateMatrixWorld(true); if (S.mode !== 'bench') drawScreens(now);
   if (now - lastUi > 80 || uiDirty) { lastUi = now; uiDirty = false; updAlert(now); setOut('#tOut', S.mode === 'bench' ? f1(S.al) + '°' : S.mode === 'phase' ? Math.floor(phT / 60) + ':' + String(Math.floor(phT % 60)).padStart(2, '0') : Math.floor(S.t) + ' s'); if (document.activeElement !== tSl || S.play && S.mode === 'phase') { if (S.mode === 'phase') tSl.value = phT; else if (S.mode === 'bench') tSl.value = S.al; }
     const pb = $('#playBtn'); if (pb._p !== S.play) { pb._p = S.play; pb.innerHTML = S.play ? PAUSE_I : PLAY_I; } drawSnd(); if (LES && S._st !== stKey()) { S._st = stKey(); LES.refresh(); $$('.ar-side [data-act]').forEach(b => { if (!b.closest('#lessons') && !/^(key|do:next)/.test(b.dataset.act)) b.setAttribute('aria-pressed', isAct(b.dataset.act)); }); } }
-  panels(now); camIn(() => { renderer.render(scene, camera); updLabels(); }); updCall(now); AUD.tick(S.play ? curSnd() : '');
+  panels(now); camIn(() => { renderer.render(scene, camera); updLabels(); }); updCall(now);
 }
 const stKey = () => S.mode + S.scn + (st ? [st.thrC > 0.8, st.gear, st.sb, st.conf].join() : '') + (S.mode === 'phase' ? phNow().ph : '');
 function tick(now) { if (!window.__stop) requestAnimationFrame(tick); const dt = clamp((now - last) / 1000, 0, 0.1); last = now; frame(now, dt); }

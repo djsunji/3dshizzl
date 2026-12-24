@@ -20,7 +20,7 @@ const INFO = {
   count: () => ['Count the speed alerts', 'You are on final approach. The speed box on the PFD turns <b>amber</b> now and then. Count exactly how often.'],
   flick: () => ['Find the change', `One thing in the cockpit keeps changing. Tap it. Four rounds${S.blank ? ', with a blank in between' : ', no blank'}.`],
 };
-function xReset() { X.ph = 'idle'; X.kind = S.mode; X.typed = []; X.item = null; X.stick = 0; X.bank = 0; X.msg = ''; X.held = 0; say(null); $('#blank').hidden = true; $('#ring').hidden = true; idleScreens(); xDraw(); }
+function xReset() { X.ph = 'idle'; X.kind = S.mode; X.typed = []; X.item = null; X.stick = 0; X.bank = 0; X.msg = ''; X.held = 0; $('#blank').hidden = true; $('#ring').hidden = true; idleScreens(); xDraw(); }
 function idleScreens() {
   if (inStudio()) return; X.bank = 0; X.mc = X.mw = 0; X.lab = false;
   cockpitRest(); applyItem('', 0); drawPFD({ spd: 142, alt: 1800, pitch: 2, bank: 0 }); placeWorld(2600, 160, 0, 0); placeOther(0);
@@ -41,7 +41,7 @@ function xStart() {
   if (S.mode === 'flick') { X.L = R.shuffle(ITEMS.map(x => x.k), R.rng(X.seed)).slice(0, 4); X.o = { blank: S.blank }; flickNext(); }
   xDraw(); changed();
 }
-function finish() { X.ph = 'done'; X.fin = performance.now(); X.mc = X.mw = 0; $('#blank').hidden = true; say(null); syncUi(); xDraw(); if (LES && LES.refresh) LES.refresh(); }
+function finish() { X.ph = 'done'; X.fin = performance.now(); X.mc = X.mw = 0; $('#blank').hidden = true; syncUi(); xDraw(); if (LES && LES.refresh) LES.refresh(); }
 
 /* ---------- Reaktion ---------- */
 function reactNext() {
@@ -83,12 +83,11 @@ function spanKey(v) {
 
 /* ---------- Funk ---------- */
 const CALLT = 3.1;
-function say(txt) { try { if (!window.speechSynthesis) return; if (!txt) { speechSynthesis.cancel(); return; } if (!S.voice) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.replace(/(\d)/g, '$1 ').replace('.', ' decimal ')); u.lang = 'en-GB'; u.rate = 1.25; speechSynthesis.speak(u); } catch (e) { S.voice = false; } }
 function radioTick(now) {
   const i = Math.floor((now - X.t0 - 1) / CALLT), L = X.plan.L; if (i === X.last || i < 0) return;
   if (X.last >= 0 && L[X.last] && L[X.last].own && !X.ans) X.miss++;
   X.last = i; X.ans = false; X.msg = ''; if (i >= L.length) { X.ph = 'ask'; X.sub = 'said'; xDraw(); return; }
-  say(L[i].w + ', ' + L[i].say); xDraw();
+  xDraw();
 }
 function radioHit() { const c = X.plan.L[X.last]; if (!c || X.ans) return; X.ans = true; if (c.own) { X.hit++; X.msg = 'Yes, that was you'; } else { X.fa++; if (c.near) X.near++; X.msg = `No: that was ${c.w}`; } xDraw(); changed(); }
 
@@ -170,7 +169,7 @@ function xHtml() {
     if (X.sub === 'hold') return head(`${X.q.q} = ?`, `<div class="k n3">${X.q.a.map((a, i) => kbtn('s' + i, a)).join('')}</div>`);
     return head(X.sub === 'show' ? 'Watch the screen' : X.sub === 'type' ? 'Type the digits' : X.ok ? 'Right' : 'Not quite', `<div class="k n6${X.sub === 'type' ? '' : ' off'}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => kbtn(d, d)).join('')}${kbtn('del', '⌫', 'w2')}</div>`).replace('class="ms"', X.sub === 'fb' && !X.ok ? 'class="ms bad"' : 'class="ms"');
   }
-  if (k === 'radio') { const c = X.plan.L[X.last]; return head(`You are ${R.OWN}`, `<p class="call">${c ? `“${c.w}, ${c.say}.”` : 'Listen …'}</p><div class="k n1">${kbtn('us', 'That\'s us')}</div>`); }
+  if (k === 'radio') { const c = X.plan.L[X.last]; return head(`You are ${R.OWN}`, `<p class="call">${c ? `“${c.w}, ${c.say}.”` : 'Wait for the calls …'}</p><div class="k n1">${kbtn('us', 'That\'s us')}</div>`); }
   if (k === 'dual') { const p = X.part; return head(p === 'fly' ? '1. Keep the wings level' : p === 'watch' ? '2. Only cancel the light' : '3. Both together', `<div class="du"><div class="pad${p === 'watch' ? ' off' : ''}" id="pad"><span>◂ left</span><span class="r">right ▸</span><i></i></div>${kbtn('mc', 'MASTER CAUT', p === 'fly' ? 'mc off' : 'mc')}</div>`); }
   if (k === 'count') return head(X.replay ? 'Now look at the runway' : 'Count the amber speed boxes', X.replay ? '' : '<p>Keep counting in your head.</p>');
   if (k === 'flick') return X.sub === 'found' ? `<div class="h"><span class="ms l">${X.msg}</span>${stop}</div>` : head(`Round ${X.i + 1} of 4: tap what changes`, `<div class="r">${kbtn('give', 'Show me', 'sec')}</div>`);

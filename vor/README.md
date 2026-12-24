@@ -8,7 +8,7 @@
 - Limaçon mit 30 % Modulation, Hilfsträger 9960 Hz, Spektrum, Weg durch den Empfänger, OBS, TO/FROM, Missweisung.
 - Konventionelle Station und Doppler-VOR zum Umschalten: Antennenring von 13,5 m, laufende Quelle, Wellen vorn enger und hinten weiter, AM und FM vertauscht, Drehsinn umgekehrt.
 - Fehler: Echo an Windrad oder Hangars mit Fehlerkurve für beide Bauarten, Scalloping, Cone of Confusion, Geländeschatten, Propeller der Cessna 172 bei 1800 RPM, defekte Station mit und ohne Monitor, VOT.
-- Kennung WAL als Morseton.
+- Kennung WAL als Morsezeichen.
 - Measure: selbst Empfänger sein, die Töne übereinanderschieben und den Radial ablesen.
 - 23 Lektionen und Übungsfragen nach Thema. A321neo und Cessna 172 aus dem Repo, Wolken als Volumenwolken.
 

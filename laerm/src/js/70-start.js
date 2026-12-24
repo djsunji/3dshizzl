@@ -57,7 +57,6 @@ for (const id in segs) $$(id + ' [data-v]').forEach(b => b.addEventListener('cli
 $$('.mapSeg [data-v]').forEach(b => b.addEventListener('click', () => act('map:' + b.dataset.v)));
 $('#lblBtn').addEventListener('change', e => { S.labels = e.target.checked; changed(); });
 $('#mapBtn').addEventListener('change', e => { S.map = e.target.checked ? (isBoth() ? 'diff' : mainK()) : 'off'; changed(); syncUi(); });
-$('#sndBtn').addEventListener('change', e => { soundOn(e.target.checked); syncUi(); });
 const slider = (id, f) => $(id).addEventListener('input', e => { f(+e.target.value); syncUi(); recomputeSoon(); });
 slider('#cutSl', v => { S.cut = v; S.proc = 'own'; }); slider('#accSl', v => { S.acc = v; S.proc = 'own'; }); slider('#mSl', v => { S.m = v; });
 for (const id of ['#depMics', '#arrMics']) { const h = $(id), m = id === '#depMics' ? 'dep' : 'arr'; h.innerHTML = VK(m).map(k => `<button type="button" data-v="${k}">${NA.VIL[k].n}<small>${NA.VIL[k].s}</small></button>`).join(''); h.querySelectorAll('button').forEach(b => b.addEventListener('click', () => act('mic:' + b.dataset.v))); }
@@ -75,7 +74,7 @@ function syncUi() {
   $('#ownBox').hidden = S.proc !== 'own';
   $$('#depMics button, #arrMics button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.mic)));
   $('#cutSl').value = S.cut; setOut('#cutOut', fmt(S.cut) + ' ft'); $('#accSl').value = S.acc; setOut('#accOut', fmt(S.acc) + ' ft'); $('#mSl').value = S.m; setOut('#mOut', fmt(S.m / 1000 * 10) / 10 + ' t');
-  $('#lblBtn').checked = S.labels; $('#mapBtn').checked = S.map !== 'off'; $('#sndBtn').checked = S.sound;
+  $('#lblBtn').checked = S.labels; $('#mapBtn').checked = S.map !== 'off';
   tSl.max = RUNS.T; tSl.value = S.t; setOut('#tOut', mmss(S.t)); setOut('#rateBtn', '×' + S.rate);
   const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play');
   setOut('#hudT', S.mode === 'dep' ? 'Departure' : 'Arrival'); updScale(); changed();
@@ -111,7 +110,7 @@ function step(now, dt) {
   if (S.play) { S.t = Math.min(RUNS.T, S.t + dt * S.rate); if (S.t >= RUNS.T) { S.play = false; syncUi(); } dirty = true; }
   if (Math.abs(HX.v - HX.to) > 0.004) { HX.v += (HX.to - HX.v) * Math.min(1, dt * 4); dirty = true; } else HX.v = HX.to;
   _b.copy(craft.position);
-  if (dirty || S.play || S.view === 'vill') placeCraft(); spinFans(dt); acLights(now / 1000); stepSound();
+  if (dirty || S.play || S.view === 'vill') placeCraft(); spinFans(dt); acLights(now / 1000);
   if (S.view === 'chase' || S.view === 'vill') dirty = true;
   const delta = craft.position.clone().sub(_b);
   if (S.view === 'vill') villCam();

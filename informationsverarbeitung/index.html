@@ -580,7 +580,6 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   <div class="ar-panel" data-panel="attention" hidden>
     <p class="ar-intro">Four experiments in the cockpit. Press Start in the picture.</p>
     <div class="pick "><button type="button" data-act="mode:radio">A busy frequency<small>Selective attention</small></button><button type="button" data-act="mode:dual">Two tasks at once<small>Divided attention</small></button><button type="button" data-act="mode:count">Count the alerts<small>Full concentration</small></button><button type="button" data-act="mode:flick">Find the change<small>Compare two pictures</small></button></div>
-    <div class="sub" id="radBox"><label class="opt"><span><b>Read the calls out loud</b><small>With the voice of your device</small></span><input type="checkbox" class="ar-sw" id="voBtn"></label></div>
     <div class="sub" id="fliBox"><label class="opt"><span><b>Blank in between</b><small>Hides the movement of the change</small></span><input type="checkbox" class="ar-sw" id="vo2Btn"></label></div>
     <h3 class="ar-h3">Alone and together</h3>
     <canvas class="scr chart" id="duCv" width="640" height="250" aria-label="Results of the dual task"></canvas>
@@ -5722,7 +5721,7 @@ const S = {
   need: 0,                                                                 // Bedürfnis (Stufe 0 … 4)
   n: 4, stress: false, moving: false, rare: false,                         // Reaktion
   chunk: false, dist: false,                                               // Gedächtnis
-  blank: true, voice: false,                                               // Veränderung finden, Funk
+  blank: true,                                               // Veränderung finden, Funk
 };
 const STUDIO = ['mind', 'srk', 'perc', 'need'];
 const inStudio = () => STUDIO.includes(S.mode);
@@ -6597,7 +6596,7 @@ const INFO = {
   count: () => ['Count the speed alerts', 'You are on final approach. The speed box on the PFD turns <b>amber</b> now and then. Count exactly how often.'],
   flick: () => ['Find the change', `One thing in the cockpit keeps changing. Tap it. Four rounds${S.blank ? ', with a blank in between' : ', no blank'}.`],
 };
-function xReset() { X.ph = 'idle'; X.kind = S.mode; X.typed = []; X.item = null; X.stick = 0; X.bank = 0; X.msg = ''; X.held = 0; say(null); $('#blank').hidden = true; $('#ring').hidden = true; idleScreens(); xDraw(); }
+function xReset() { X.ph = 'idle'; X.kind = S.mode; X.typed = []; X.item = null; X.stick = 0; X.bank = 0; X.msg = ''; X.held = 0; $('#blank').hidden = true; $('#ring').hidden = true; idleScreens(); xDraw(); }
 function idleScreens() {
   if (inStudio()) return; X.bank = 0; X.mc = X.mw = 0; X.lab = false;
   cockpitRest(); applyItem('', 0); drawPFD({ spd: 142, alt: 1800, pitch: 2, bank: 0 }); placeWorld(2600, 160, 0, 0); placeOther(0);
@@ -6618,7 +6617,7 @@ function xStart() {
   if (S.mode === 'flick') { X.L = R.shuffle(ITEMS.map(x => x.k), R.rng(X.seed)).slice(0, 4); X.o = { blank: S.blank }; flickNext(); }
   xDraw(); changed();
 }
-function finish() { X.ph = 'done'; X.fin = performance.now(); X.mc = X.mw = 0; $('#blank').hidden = true; say(null); syncUi(); xDraw(); if (LES && LES.refresh) LES.refresh(); }
+function finish() { X.ph = 'done'; X.fin = performance.now(); X.mc = X.mw = 0; $('#blank').hidden = true; syncUi(); xDraw(); if (LES && LES.refresh) LES.refresh(); }
 
 /* ---------- Reaktion ---------- */
 function reactNext() {
@@ -6660,12 +6659,11 @@ function spanKey(v) {
 
 /* ---------- Funk ---------- */
 const CALLT = 3.1;
-function say(txt) { try { if (!window.speechSynthesis) return; if (!txt) { speechSynthesis.cancel(); return; } if (!S.voice) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt.replace(/(\d)/g, '$1 ').replace('.', ' decimal ')); u.lang = 'en-GB'; u.rate = 1.25; speechSynthesis.speak(u); } catch (e) { S.voice = false; } }
 function radioTick(now) {
   const i = Math.floor((now - X.t0 - 1) / CALLT), L = X.plan.L; if (i === X.last || i < 0) return;
   if (X.last >= 0 && L[X.last] && L[X.last].own && !X.ans) X.miss++;
   X.last = i; X.ans = false; X.msg = ''; if (i >= L.length) { X.ph = 'ask'; X.sub = 'said'; xDraw(); return; }
-  say(L[i].w + ', ' + L[i].say); xDraw();
+  xDraw();
 }
 function radioHit() { const c = X.plan.L[X.last]; if (!c || X.ans) return; X.ans = true; if (c.own) { X.hit++; X.msg = 'Yes, that was you'; } else { X.fa++; if (c.near) X.near++; X.msg = `No: that was ${c.w}`; } xDraw(); changed(); }
 
@@ -6747,7 +6745,7 @@ function xHtml() {
     if (X.sub === 'hold') return head(`${X.q.q} = ?`, `<div class="k n3">${X.q.a.map((a, i) => kbtn('s' + i, a)).join('')}</div>`);
     return head(X.sub === 'show' ? 'Watch the screen' : X.sub === 'type' ? 'Type the digits' : X.ok ? 'Right' : 'Not quite', `<div class="k n6${X.sub === 'type' ? '' : ' off'}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => kbtn(d, d)).join('')}${kbtn('del', '⌫', 'w2')}</div>`).replace('class="ms"', X.sub === 'fb' && !X.ok ? 'class="ms bad"' : 'class="ms"');
   }
-  if (k === 'radio') { const c = X.plan.L[X.last]; return head(`You are ${R.OWN}`, `<p class="call">${c ? `“${c.w}, ${c.say}.”` : 'Listen …'}</p><div class="k n1">${kbtn('us', 'That\'s us')}</div>`); }
+  if (k === 'radio') { const c = X.plan.L[X.last]; return head(`You are ${R.OWN}`, `<p class="call">${c ? `“${c.w}, ${c.say}.”` : 'Wait for the calls …'}</p><div class="k n1">${kbtn('us', 'That\'s us')}</div>`); }
   if (k === 'dual') { const p = X.part; return head(p === 'fly' ? '1. Keep the wings level' : p === 'watch' ? '2. Only cancel the light' : '3. Both together', `<div class="du"><div class="pad${p === 'watch' ? ' off' : ''}" id="pad"><span>◂ left</span><span class="r">right ▸</span><i></i></div>${kbtn('mc', 'MASTER CAUT', p === 'fly' ? 'mc off' : 'mc')}</div>`); }
   if (k === 'count') return head(X.replay ? 'Now look at the runway' : 'Count the amber speed boxes', X.replay ? '' : '<p>Keep counting in your head.</p>');
   if (k === 'flick') return X.sub === 'found' ? `<div class="h"><span class="ms l">${X.msg}</span>${stop}</div>` : head(`Round ${X.i + 1} of 4: tap what changes`, `<div class="r">${kbtn('give', 'Show me', 'sec')}</div>`);
@@ -6823,9 +6821,8 @@ const LESSONS = [
   { t: 'Picking one voice', s: 'Selective attention',
     set: { mode: 'radio' },
     b: `<p>You are <b>Alpine 214</b>. Many crews are on the frequency. Answer only your own calls. Press <b>Start</b> in the picture.</p>
-<p>If you like, let the calls be read out loud.</p>
 <ul><li class="lr" data-r="radio"></li><li>Your callsign gets through even when you are busy. This is the <b>cocktail party effect</b>.</li><li>The rest is filtered out and hardly reaches memory: the last question shows it.</li><li><b>Similar callsigns</b> slip through the filter. That is why ATC changes them or warns you.</li></ul>`,
-    acts: [['voice:1', 'Read the calls out loud'], ['voice:0', 'Text only']],
+    acts: [['view:eye', 'Captain\'s eyes'], ['view:ck', 'Cockpit']],
     x: 'Selective attention: concentrating on one source and suppressing others. Cocktail party effect: a personally important signal, such as your callsign, breaks through.',
     q: { q: 'You talk to your colleague and still react when your callsign is called. What is this called?', a: ['Cocktail party effect', 'Divided attention', 'Environmental capture', 'Echoic decay'], c: 0, why: 'Important signals pass the filter although your attention is somewhere else.' } },
   { t: 'Two things at once', s: 'Divided attention',
@@ -6970,7 +6967,7 @@ function isActive(c) {
   if (typeof S[k] === 'boolean') return S[k] === (v === '1'); return String(S[k]) === v;
 }
 // Knöpfe in den Lektionen und im Menü
-const MODEOF = { rate: 'mind', focus: 'mind', rehearse: 'mind', amn: 'mind', srk: 'srk', reps: 'srk', perc: 'perc', ctx: 'perc', face: 'perc', dials: 'perc', lines: 'perc', need: 'need', n: 'react', stress: 'react', moving: 'react', rare: 'react', chunk: 'span', dist: 'span', blank: 'flick', voice: 'radio' };
+const MODEOF = { rate: 'mind', focus: 'mind', rehearse: 'mind', amn: 'mind', srk: 'srk', reps: 'srk', perc: 'perc', ctx: 'perc', face: 'perc', dials: 'perc', lines: 'perc', need: 'need', n: 'react', stress: 'react', moving: 'react', rare: 'react', chunk: 'span', dist: 'span', blank: 'flick' };
 function act(c) {
   const [k, v] = c.split(':');
   if (k === 'tab') { Rahmen.show(v, true); return; }
@@ -6981,7 +6978,7 @@ function act(c) {
   if (k === 'ctx') S.perc = 'b13'; if (k === 'face') S.perc = 'cube'; if (k === 'dials') S.perc = 'dials'; if (k === 'n') S.rare = false; if (k === 'rare' && !S.rare) S.n = 1; if (k === 'chunk') S.dist = false; if (k === 'dist' && S.dist) S.chunk = false;
   if (k === 'srk') S.reps = { skill: 1000, rule: 50, know: 1 }[v]; if (k === 'reps') S.srk = ['know', 'rule', 'skill'][R.phase(S.reps)];
   const m = MODEOF[k]; if (m && S.mode !== m) { S.play = true; setMode(m); } else if (S.mode === 'srk') { S.t = 0; S.play = true; } else if (S.mode === 'perc' && ['perc', 'lines', 'dials', 'ctx', 'face'].includes(k)) { if (S.pv !== S.perc) go('pfront'); }
-  if (!inStudio() && k !== 'voice') xReset(); changed(); syncUi();
+  if (!inStudio()) xReset(); changed(); syncUi();
 }
 
 /* ---- 70-start.js ---- */
@@ -7082,7 +7079,7 @@ function drawPanels(now) {
 $$('.ar-panel [data-act]').forEach(b => b.addEventListener('click', () => act(b.dataset.act)));
 $('#rateSl').addEventListener('input', e => act('rate:' + e.target.value));
 $('#repSl').addEventListener('input', e => act('reps:' + Math.round(Math.pow(10, +e.target.value))));
-[['#rehBtn', 'rehearse'], ['#amnBtn', 'amn'], ['#voBtn', 'voice'], ['#vo2Btn', 'blank'], ['#stBtn', 'stress'], ['#mvBtn', 'moving']].forEach(([i, k]) => $(i).addEventListener('change', e => act(k + ':' + (e.target.checked ? 1 : 0))));
+[['#rehBtn', 'rehearse'], ['#amnBtn', 'amn'], ['#vo2Btn', 'blank'], ['#stBtn', 'stress'], ['#mvBtn', 'moving']].forEach(([i, k]) => $(i).addEventListener('change', e => act(k + ':' + (e.target.checked ? 1 : 0))));
 $('#lblBtn').addEventListener('change', e => { S.labels = e.target.checked; changed(); });
 const PLAY_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>', tSl = $('#tSl');
 function togglePlay() { S.play = !S.play; syncUi(); }
@@ -7094,9 +7091,9 @@ const TITLE = { mind: 'Inside the head', srk: 'Skill, rule, knowledge' };
 function syncUi() {
   $$('.ar-panel [data-act]').forEach(b => { const [k, v] = b.dataset.act.split(':'); b.setAttribute('aria-pressed', k === 'mode' ? S.mode === v : k === 'need' ? S.mode === 'need' && isActive(b.dataset.act) : isActive(b.dataset.act)); });
   $('#mindBox').hidden = S.mode !== 'mind'; $('#srkBox').hidden = S.mode !== 'srk'; $('#percBox').hidden = S.mode !== 'perc'; $('#needBox').hidden = S.mode !== 'need';
-  $('#radBox').hidden = S.mode !== 'radio'; $('#fliBox').hidden = S.mode !== 'flick'; $('#b13Box').hidden = S.perc !== 'b13'; $('#cubBox').hidden = S.perc !== 'cube'; $('#linBox').hidden = S.perc !== 'lines'; $('#diaBox').hidden = S.perc !== 'dials';
+  $('#fliBox').hidden = S.mode !== 'flick'; $('#b13Box').hidden = S.perc !== 'b13'; $('#cubBox').hidden = S.perc !== 'cube'; $('#linBox').hidden = S.perc !== 'lines'; $('#diaBox').hidden = S.perc !== 'dials';
   $('#rateSl').value = S.rate; setOut('#rateOut', f1(S.rate) + ' per second'); $('#repSl').value = Math.log10(S.reps); setOut('#repOut', fmt(S.reps) + (S.reps === 1 ? ' try' : ' tries'));
-  $('#rehBtn').checked = S.rehearse; $('#amnBtn').checked = S.amn; $('#voBtn').checked = S.voice; $('#vo2Btn').checked = S.blank; $('#stBtn').checked = S.stress; $('#mvBtn').checked = S.moving; $('#lblBtn').checked = S.labels;
+  $('#rehBtn').checked = S.rehearse; $('#amnBtn').checked = S.amn; $('#vo2Btn').checked = S.blank; $('#stBtn').checked = S.stress; $('#mvBtn').checked = S.moving; $('#lblBtn').checked = S.labels;
   $('#stBtn').disabled = S.rare; $('#mvBtn').disabled = S.rare || S.n === 1; setHtml($('#needOut'), `<b>${NEEDS[S.need][0]}</b>: ${NEEDS[S.need][1]}`);
   const T0 = runT() > 0; $('#timebar').hidden = !T0; stage.classList.toggle('ar-has-time', T0); $('#hud').classList.toggle('empty', !T0); document.body.classList.toggle('nohud', !T0); tSl.max = runT() || 1; tSl.value = S.t; setOut('#tOut', mmss(S.t));
   const pb = $('#playBtn'); setHtml(pb, S.play ? PAUSE_I : PLAY_I); pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play'); setOut('#hudT', TITLE[S.mode] || ''); $('#hint').hidden = !inStudio(); uiDirty = true; lastPanel = 0; if (LES) LES.refresh();

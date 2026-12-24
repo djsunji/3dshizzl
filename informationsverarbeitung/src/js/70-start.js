@@ -95,7 +95,7 @@ function drawPanels(now) {
 $$('.ar-panel [data-act]').forEach(b => b.addEventListener('click', () => act(b.dataset.act)));
 $('#rateSl').addEventListener('input', e => act('rate:' + e.target.value));
 $('#repSl').addEventListener('input', e => act('reps:' + Math.round(Math.pow(10, +e.target.value))));
-[['#rehBtn', 'rehearse'], ['#amnBtn', 'amn'], ['#voBtn', 'voice'], ['#vo2Btn', 'blank'], ['#stBtn', 'stress'], ['#mvBtn', 'moving']].forEach(([i, k]) => $(i).addEventListener('change', e => act(k + ':' + (e.target.checked ? 1 : 0))));
+[['#rehBtn', 'rehearse'], ['#amnBtn', 'amn'], ['#vo2Btn', 'blank'], ['#stBtn', 'stress'], ['#mvBtn', 'moving']].forEach(([i, k]) => $(i).addEventListener('change', e => act(k + ':' + (e.target.checked ? 1 : 0))));
 $('#lblBtn').addEventListener('change', e => { S.labels = e.target.checked; changed(); });
 const PLAY_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>', tSl = $('#tSl');
 function togglePlay() { S.play = !S.play; syncUi(); }
@@ -107,9 +107,9 @@ const TITLE = { mind: 'Inside the head', srk: 'Skill, rule, knowledge' };
 function syncUi() {
   $$('.ar-panel [data-act]').forEach(b => { const [k, v] = b.dataset.act.split(':'); b.setAttribute('aria-pressed', k === 'mode' ? S.mode === v : k === 'need' ? S.mode === 'need' && isActive(b.dataset.act) : isActive(b.dataset.act)); });
   $('#mindBox').hidden = S.mode !== 'mind'; $('#srkBox').hidden = S.mode !== 'srk'; $('#percBox').hidden = S.mode !== 'perc'; $('#needBox').hidden = S.mode !== 'need';
-  $('#radBox').hidden = S.mode !== 'radio'; $('#fliBox').hidden = S.mode !== 'flick'; $('#b13Box').hidden = S.perc !== 'b13'; $('#cubBox').hidden = S.perc !== 'cube'; $('#linBox').hidden = S.perc !== 'lines'; $('#diaBox').hidden = S.perc !== 'dials';
+  $('#fliBox').hidden = S.mode !== 'flick'; $('#b13Box').hidden = S.perc !== 'b13'; $('#cubBox').hidden = S.perc !== 'cube'; $('#linBox').hidden = S.perc !== 'lines'; $('#diaBox').hidden = S.perc !== 'dials';
   $('#rateSl').value = S.rate; setOut('#rateOut', f1(S.rate) + ' per second'); $('#repSl').value = Math.log10(S.reps); setOut('#repOut', fmt(S.reps) + (S.reps === 1 ? ' try' : ' tries'));
-  $('#rehBtn').checked = S.rehearse; $('#amnBtn').checked = S.amn; $('#voBtn').checked = S.voice; $('#vo2Btn').checked = S.blank; $('#stBtn').checked = S.stress; $('#mvBtn').checked = S.moving; $('#lblBtn').checked = S.labels;
+  $('#rehBtn').checked = S.rehearse; $('#amnBtn').checked = S.amn; $('#vo2Btn').checked = S.blank; $('#stBtn').checked = S.stress; $('#mvBtn').checked = S.moving; $('#lblBtn').checked = S.labels;
   $('#stBtn').disabled = S.rare; $('#mvBtn').disabled = S.rare || S.n === 1; setHtml($('#needOut'), `<b>${NEEDS[S.need][0]}</b>: ${NEEDS[S.need][1]}`);
   const T0 = runT() > 0; $('#timebar').hidden = !T0; stage.classList.toggle('ar-has-time', T0); $('#hud').classList.toggle('empty', !T0); document.body.classList.toggle('nohud', !T0); tSl.max = runT() || 1; tSl.value = S.t; setOut('#tOut', mmss(S.t));
   const pb = $('#playBtn'); setHtml(pb, S.play ? PAUSE_I : PLAY_I); pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play'); setOut('#hudT', TITLE[S.mode] || ''); $('#hint').hidden = !inStudio(); uiDirty = true; lastPanel = 0; if (LES) LES.refresh();

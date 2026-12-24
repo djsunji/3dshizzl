@@ -125,7 +125,7 @@ const LESSONS = [
     set: { mode: 'ear', ear: 'hear', f: 4000, L: 75, view: 'coch', hl: 'ok' },
     b: `<p>The pitch of a tone is its <b>frequency</b> in hertz (vibrations per second). Each frequency makes the <b>basilar membrane</b> swing most at one place.</p>
 <ul><li><b>High tones</b> peak at the entrance of the cochlea, <b>low tones</b> at the tip.</li><li>A healthy young ear hears from <b>20 Hz to 20,000 Hz</b>. It is most sensitive between about 750 and 3,000 Hz, where speech lies.</li><li>Speech uses roughly 300 to 3,000 Hz. Radio channels carry little more than that.</li></ul>`,
-    acts: [['tone:125', '125 Hz'], ['tone:1000', '1,000 Hz'], ['tone:4000', '4,000 Hz'], ['tone:12000', '12,000 Hz'], ['snd:1', 'Sound on'], ['snd:0', 'Sound off']],
+    acts: [['tone:125', '125 Hz'], ['tone:1000', '1,000 Hz'], ['tone:4000', '4,000 Hz'], ['tone:12000', '12,000 Hz']],
     x: 'Audible range 20 Hz to 20 kHz. Highest sensitivity about 750 to 3,000 Hz.',
     q: { q: 'What is the hearing range of a healthy young person?', a: ['20 Hz to 20,000 Hz', '20 Hz to 2,000 Hz', '200 Hz to 200,000 Hz', '500 Hz to 3,000 Hz'], c: 0, why: 'About 20 Hz to 20 kHz. The upper limit falls with age.' } },
   { t: 'Decibels and dose', s: '3 dB more, half the time', labels: ['Hair cells', 'Cochlea'],

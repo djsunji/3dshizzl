@@ -25,7 +25,7 @@ ok('Anzahl Lektionen', L.length === 23);
 for (const l of L) {
   ok(l.t + ': Frage', l.q.a.length === 4 && new Set(l.q.a).size === 4 && l.q.c === 0 && l.q.why && l.x); ok(l.t + ': Knöpfe', l.acts.length >= 3); ok(l.t + ': kein Gedankenstrich', !/[—–]/.test(JSON.stringify(l))); ok(l.t + ': Ansicht ' + l.set.view, PLACE[l.set.place].includes(l.set.view));
   for (const k in l.set) ok(l.t + ': Zustand ' + k, k === 'place' || k === 'view' || k in DEF); for (const m of l.b.matchAll(/data-v="(\w+)"/g)) ok(l.t + ': Wert ' + m[1], keys.includes(m[1]));
-  for (const [c] of l.acts) { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') ok(l.t + ': ' + c, PLACE[l.set.place].includes(v)); else if (k === 'set') for (const q of v.split(';')) { const [a, b] = q.split('='); ok(l.t + ': ' + q, a in DEF && (!ENUM[a] || ENUM[a].includes(b))); } else ok(l.t + ': ' + c, ['listen', 'scan', 'sweep', 'tab'].includes(k)); }
+  for (const [c] of l.acts) { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') ok(l.t + ': ' + c, PLACE[l.set.place].includes(v)); else if (k === 'set') for (const q of v.split(';')) { const [a, b] = q.split('='); ok(l.t + ': ' + q, a in DEF && (!ENUM[a] || ENUM[a].includes(b))); } else ok(l.t + ': ' + c, ['scan', 'sweep', 'tab'].includes(k)); }
   for (const s of l.labels) ok(l.t + ': Schild ' + s, start.includes("'" + s + "'") || near2.includes(s) || ['A', 'B', 'C'].includes(s));
 }
 console.log(bad ? bad + ' Fehler von ' + n : 'alles gut: ' + n + ' Prüfungen'); process.exit(bad ? 1 : 0);

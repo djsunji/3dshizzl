@@ -48,11 +48,7 @@ function makeNdt(parent) {
   }; return U;
 }
 
-/* ---------- Klang des Klopfens: heller Ton über gutem, dumpfer über abgelöstem Laminat ---------- */
-const TAP = { ph: 0, ac: null, n: 0 };
-function tapSound() { if (!S.snd || !TAP.ac) return; const a = TAP.ac, s = R.hitAt(S.px, S.py), dull = s && R.FIND.tap[s.id], t = a.currentTime, G = a.createGain(); G.connect(a.destination); G.gain.setValueAtTime(dull ? 0.3 : 0.16, t); G.gain.exponentialRampToValueAtTime(0.0008, t + (dull ? 0.09 : 0.16)); for (const [f, k] of dull ? [[210, 1], [330, 0.5]] : [[1900, 1], [3150, 0.6], [4700, 0.3]]) { const o = a.createOscillator(), q = a.createGain(); o.frequency.value = f; o.type = dull ? 'triangle' : 'sine'; q.gain.value = k; o.connect(q); q.connect(G); o.start(t); o.stop(t + 0.2); } }
-const wake = () => { if (!TAP.ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) try { TAP.ac = new A(); } catch (e) { TAP.ac = null; } } if (TAP.ac && TAP.ac.state === 'suspended') TAP.ac.resume(); };
-document.addEventListener('pointerdown', wake, { passive: true });
+const TAP = { ph: 0, n: 0 };
 
 /* ---------- Reparatur: Platte 360 mm breit, vorn aufgeschnitten. 1 Einheit = 20 mm, Dicke zehnfach grösser (4 mm = 2 Einheiten) ---------- */
 function makeRep(parent) {

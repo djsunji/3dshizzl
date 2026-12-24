@@ -614,7 +614,6 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
     <div class="slrow"><span>Pointer</span><output id="fdOut"></output></div><input type="range" id="fdSl" min="0" max="359" step="1" aria-label="Pointer">
     <div class="steprow" id="fdStep"><button type="button" data-s="-10">−10°</button><button type="button" data-s="-1">−1°</button><button type="button" data-s="1">+1°</button><button type="button" data-s="10">+10°</button><button type="button" data-s="180">180°</button></div>
     <button type="button" class="btn wide" id="fdSense" aria-pressed="false">Switch on the sense antenna</button>
-    <label class="opt"><span><b>Sound</b><small>Louder means more signal</small></span><input type="checkbox" class="ar-sw" id="fdSnd"></label>
     <button type="button" class="btn prim wide" id="fdGo">This is the station</button>
     <div class="gres" id="fdRes" hidden></div>
     <button type="button" class="btn wide" id="fdNew">New position</button>
@@ -5417,16 +5416,6 @@ function drawInst() {
   const f1 = $('#inst'), aux = $('#auxF'), a = auxOn(), show = S.inst && !S.quiz && !(S.find && !S.find.done), k = show + '|' + a; if (k !== instK) { instK = k; f1.hidden = !show; aux.hidden = !a; }
   if (!show) return; SM = insC.clientWidth < 200; drawIns(); if (a) AUX[S.aux]();
 }
-/* ---------- Ton ---------- */
-let AC0 = null; const audio = () => { AC0 = AC0 || new (window.AudioContext || window.webkitAudioContext)(); AC0.resume(); return AC0; };
-// Kennung hören: 1,020 Hz, rund sieben Wörter je Minute; Gewitter: Knistern darunter
-function playIdent() {
-  try { const c = audio(), o = c.createOscillator(), g = c.createGain(), u = 0.13; o.frequency.value = 1020; g.gain.value = 0; o.connect(g).connect(c.destination); let t = c.currentTime + 0.05; const t0 = t; for (const [on, n] of identSeq(isReg() ? 'PIN' : 'WLD')) { if (on) { g.gain.setTargetAtTime(0.18, t, 0.004); g.gain.setTargetAtTime(0, t + n * u, 0.004); } t += n * u; } o.start(); o.stop(t + 0.2);
-    if (S.storm) { const L = Math.ceil((t - t0 + 0.4) * c.sampleRate), b = c.createBuffer(1, L, c.sampleRate), D = b.getChannelData(0); let e = 0; for (let i = 0; i < L; i++) { if (Math.random() < 9 / c.sampleRate) e = 0.5 + 0.5 * Math.random(); e *= 0.9994; D[i] = (Math.random() * 2 - 1) * e * 0.35; } const n = c.createBufferSource(); n.buffer = b; n.connect(c.destination); n.start(t0); } } catch (e) {}
-}
-// Dauerton für «Find it»: Lautstärke folgt dem Rahmensignal
-let TONE = null; function toneSet(v) { if (!TONE) return; TONE.g.gain.setTargetAtTime(v * 0.16, AC0.currentTime, 0.03); }
-function toneOn(on) { try { if (on && !TONE) { const c = audio(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 400; g.gain.value = 0; o.connect(g).connect(c.destination); o.start(); TONE = { o, g }; } else if (!on && TONE) { TONE.o.stop(); TONE = null; } } catch (e) { TONE = null; } }
 
 /* ---- 60-lektionen.js ---- */
 // Lektionen: Text, Knöpfe, Prüfungstipp und eine Frage. «set» stellt Ort, Tageszeit, Felder und Ansicht ein. Inhalt nach den
@@ -5449,10 +5438,10 @@ const LESSONS = [
     q: { q: 'What is the wavelength of an NDB on 300 kHz?', a: ['1,000 m', '100 m', '1 m', '10 km'], c: 0, why: '300,000 km/s divided by 300 kHz is 1 km.' } },
   { t: 'What you hear', s: 'Ident, A1A, A2A and BFO',
     set: { scn: 'orbit', obrg: 100, view: 'over', aux: 'key', rate: 6 }, labels: ['NDB WLD', 'A321neo', 'Antenna wires', 'Transmitter', 'Mast'],
-    b: `<p>The station sends its name in Morse. Press the button and listen. This one is <b>WLD</b>.</p>
+    b: `<p>The station sends its name in Morse. This one is <b>WLD</b>.</p>
 <p style="font:700 17px/1.6 ui-monospace,monospace;letter-spacing:.12em">W ·−− &nbsp; L ·−·· &nbsp; D −··</p>
 <ul><li><b>A2A:</b> the carrier stays on, the ident is a tone on top. You hear it directly.</li><li><b>A1A:</b> the carrier itself is switched. It has no tone, so the receiver adds one: the <b>BFO</b>. The needle may wander in the gaps.</li><li>The ident is your <b>only</b> proof that the station works.</li></ul>`,
-    acts: [['ident:1', 'Hear the ident'], ['em:a2a', 'A2A'], ['em:a1a', 'A1A'], ['view:over', 'Overview'], ['view:stn', 'Station']],
+    acts: [['em:a2a', 'A2A'], ['em:a1a', 'A1A'], ['view:over', 'Overview'], ['view:stn', 'Station']],
     x: 'N0N A1A: BFO on for tuning, ident and monitoring. N0N A2A: BFO helps with tuning, off for the ident.',
     q: { q: 'You tune an NDB with emission N0N A1A and hear nothing. What do you do first?', a: ['Switch on the BFO', 'Switch off the sense antenna', 'Climb', 'Turn the aircraft by 90°'], c: 0, why: 'A bare carrier has no tone. The beat frequency oscillator makes it audible.' } },
   { g: 'Finding the direction' },
@@ -5546,7 +5535,7 @@ const LESSONS = [
     set: { scn: 'storm', storm: true, waves: false, view: 'over', rate: 1, t0: 2 }, labels: ['NDB WLD', 'A321neo', 'Thunderstorm'],
     b: `<p>Every flash of lightning is a powerful transmitter, above all at the low frequencies that NDBs use. For a moment the storm is louder than WLD. The needle <b>jumps towards the storm</b> and swings back.</p>
 <ul><li>The violet line lights up with each stroke. Error now: <b><span data-v="err"></span></b>.</li><li>In the headset you hear crackling over the ident.</li><li>Do not use a needle that jumps. Take a VOR or GNSS.</li></ul>`,
-    acts: [['storm:1|scn:storm|t0:2', 'Fly past again'], ['ident:1', 'Listen'], ['storm:0', 'Without the storm'], ['view:over', 'Overview'], ['view:side', 'Side'], ['view:chase', 'Behind']],
+    acts: [['storm:1|scn:storm|t0:2', 'Fly past again'], ['storm:0', 'Without the storm'], ['view:over', 'Overview'], ['view:side', 'Side'], ['view:chase', 'Behind']],
     x: 'Static from a Cb gives the largest errors of all ADF influences.',
     q: { q: 'What can cause the largest error of an ADF?', a: ['A nearby thunderstorm', 'Rain', 'A strong headwind', 'A cold front without Cb'], c: 0, why: 'The needle may even point at the Cb instead of the station.' } },
   { g: 'Errors on board' },
@@ -5576,7 +5565,7 @@ const LESSONS = [
     set: { scn: 'out', waves: true, view: 'over', rate: 2, t0: 8 }, labels: ['NDB WLD', 'A321neo'],
     b: `<p>Watch the needle. After a few seconds the station fails. Status: <b><span data-v="stat"></span></b>. The ADF raises <b>no warning flag</b>. On this display the needle simply stays where it was, and it still looks fine.</p>
 <ul><li>You keep flying, the needle stays. Error now: <b><span data-v="err2"></span></b>.</li><li>Only the ident has gone. That is why you leave it <b>audible</b> during an NDB approach.</li><li>On the ground a monitor switches off when the power falls to <b>half</b>, the ident is missing, or the monitor itself fails.</li></ul>`,
-    acts: [['scn:out|t0:8', 'Fly again'], ['ident:1', 'Hear the ident'], ['view:over', 'Overview'], ['view:top', 'Map'], ['view:chase', 'Behind']],
+    acts: [['scn:out|t0:8', 'Fly again'], ['view:over', 'Overview'], ['view:top', 'Map'], ['view:chase', 'Behind']],
     x: 'Continuous ident monitoring is the only failure warning for an NDB.',
     q: { q: 'During an NDB approach the ident stops, but the needle is steady. What does it mean?', a: ['The station is not usable, go around if not visual', 'The needle is steady, so all is well', 'Switch off the sense antenna', 'You are over the station'], c: 0, why: 'A parked needle looks steady too.' } },
   { t: 'How good is it?', s: 'Adding up',
@@ -5610,20 +5599,20 @@ function setupLesson(k) {
 }
 // Flug von vorn (t0 = Startzeit)
 function restart() { S.t = isFlight() ? S.t0 : 0; S.end = 0; callT = 0; evK = ''; acUpdate(); receive(-1); }
-// Knöpfe: «Schlüssel:Wert», mehrere mit | getrennt. view und ident haben eigene Regeln, alle anderen setzen einen Wert in S.
+// Knöpfe: «Schlüssel:Wert», mehrere mit | getrennt. view hat eigene Regeln, alle anderen setzen einen Wert in S.
 const NUM = { pbrg: 1, pnm: 1, pft: 1, phdg: 1, pbank: 1, bk: 1, obrg: 1, onm: 1, oft: 1, t0: 1, rbrg: 1, rnm: 1, rft: 1, rhdg: 1, P: 1, lt: 1, qe: 1 }, BOOL = { waves: 1, pat: 1, cone: 1, storm: 1, echo: 1, oth: 1, cov: 1, sky: 1, cst: 1, sense: 1 };
 const RESTART = ['scn', 'obrg', 'onm', 't0'];
 function act(code) {
-  let re = false, vw = null, mv = false; if (code !== 'ident:1') S.play = true;
+  let re = false, vw = null, mv = false; S.play = true;
   for (const c of code.split('|')) {
     const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1);
-    if (k === 'view') vw = v; else if (k === 'ident') playIdent();
+    if (k === 'view') vw = v;
     else { S[k] = NUM[k] ? +v : BOOL[k] ? v === '1' : v; if (RESTART.includes(k)) re = true; if (['rbrg', 'rnm', 'site', 'pbrg', 'pnm'].includes(k)) mv = true; }
   }
   if (re) restart(); else { acUpdate(); receive(-1); } if (vw || re || mv) go(vw || S.view); syncUi();
 }
 function lesActive(code) {
-  return code.split('|').every(c => { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') return S.view === v; if (k === 'ident') return false; if (k === 't0') return true; return NUM[k] ? Math.abs(S[k] - +v) < 1e-6 : BOOL[k] ? S[k] === (v === '1') : S[k] === v; });
+  return code.split('|').every(c => { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') return S.view === v; if (k === 't0') return true; return NUM[k] ? Math.abs(S[k] - +v) < 1e-6 : BOOL[k] ? S[k] === (v === '1') : S[k] === v; });
 }
 
 /* ---- 65-uebung.js ---- */
@@ -5658,7 +5647,7 @@ function quizOff() { if (!S.quiz && !QZ.saved) return; S.quiz = null; document.b
 
 /* ---------- Find it: selbst der ADF-Empfänger sein ---------- */
 // ang: Richtung, in die der Zeiger des Rahmens zeigt (relativ zur Nase). Das Rahmensignal ist null, wenn der Zeiger auf oder genau gegen die Station zeigt.
-const FD = { saved: null, ang: 0, night: false, snd: false, st: { n: 0, sum: 0, side: 0 } }; load('ndb-find', r => { if (r.n >= 0) FD.st = r; });
+const FD = { saved: null, ang: 0, night: false, st: { n: 0, sum: 0, side: 0 } }; load('ndb-find', r => { if (r.n >= 0) FD.st = r; });
 function findStart(o) {
   quizOff(); if (!FD.saved) FD.saved = save(); const R = (o && o.rnd) || Math.random, b = o && o.b !== undefined ? o.b : Math.floor(R() * 360), h = o && o.h !== undefined ? o.h : 10 * Math.floor(R() * 36); FD.ang = 0;
   // Nacht: Flugzeug in der Region, wo Raumwellen ankommen; Tag: bei Waldau
@@ -5667,7 +5656,7 @@ function findStart(o) {
 const findSig = () => { const f = S.find, a = FD.ang; if (!f) return 0; const l = loopTrace(RX, a + 90); return f.sense ? clamp((1 - Math.cos((a - RX.rb) * DEG)) / 2 + RX.blur * 0.3, 0, 1) : l; };
 const fdC = $('#fdC'), fdG = fdC.getContext('2d'); fdC.width = 660; fdC.height = 400; fdG.scale(2, 2);
 function drawFind() {
-  const f = S.find; if (!f || !RX) return; const g = fdG, v = f.done ? 0 : findSig(), cx = 100, cy = 100, R = 78; g.fillStyle = '#0b1119'; g.fillRect(0, 0, 330, 200); toneSet(FD.snd && !f.done ? v : 0);
+  const f = S.find; if (!f || !RX) return; const g = fdG, v = f.done ? 0 : findSig(), cx = 100, cy = 100, R = 78; g.fillStyle = '#0b1119'; g.fillRect(0, 0, 330, 200);
   g.save(); g.translate(cx, cy); g.strokeStyle = g.fillStyle = '#e8eef6'; g.textAlign = 'center'; for (let a = 0; a < 360; a += 10) { const s = Math.sin(a * DEG), c = -Math.cos(a * DEG), l = a % 30 ? 4 : 8; g.lineWidth = 1.2; g.beginPath(); g.moveTo(s * R, c * R); g.lineTo(s * (R - l), c * (R - l)); g.stroke(); if (a % 90 === 0) { F2(g, 10, 700); g.fillText(a, s * (R + 11), c * (R + 11) + 3.5); } }
   g.fillStyle = 'rgba(232,238,246,.28)'; g.beginPath(); g.moveTo(0, -34); g.lineTo(5, -8); g.lineTo(32, 8); g.lineTo(32, 13); g.lineTo(5, 8); g.lineTo(4, 24); g.lineTo(12, 30); g.lineTo(-12, 30); g.lineTo(-4, 24); g.lineTo(-5, 8); g.lineTo(-32, 13); g.lineTo(-32, 8); g.lineTo(-5, -8); g.fill();
   g.rotate(FD.ang * DEG); g.strokeStyle = g.fillStyle = CNDL; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 60); g.lineTo(0, -56); g.stroke(); g.beginPath(); g.moveTo(0, -68); g.lineTo(-7, -54); g.lineTo(7, -54); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.moveTo(-15, 0); g.lineTo(15, 0); g.stroke(); g.restore();
@@ -5675,20 +5664,19 @@ function drawFind() {
   g.textAlign = 'left'; F2(g, 11, 700); g.fillStyle = '#a9b8ca'; g.fillText(f.sense ? 'Loop + sense' : 'Loop signal', 212, 26); const H = 140; g.fillStyle = '#1b2736'; g.fillRect(214, 36, 34, H); g.fillStyle = v < 0.08 ? '#42e283' : v < 0.35 ? '#ffc233' : '#5b9bff'; g.fillRect(214, 36 + H * (1 - v), 34, H * v); F2(g, 20, 800); g.fillStyle = '#fff'; g.fillText(Math.round(v * 100), 260, 112); F2(g, 11, 600); g.fillStyle = '#a9b8ca'; g.fillText('of 100', 260, 128);
 }
 function findShow() {
-  const f = S.find; if (!f) return; $('#fdSl').value = FD.ang; for (const id of ['#fdSl', '#fdGo', '#fdSense']) $(id).disabled = f.done; setOut('#fdOut', r3(FD.ang) + '° from the nose'); $('#fdSense').setAttribute('aria-pressed', f.sense); setOut('#fdSense', f.sense ? 'Sense antenna on' : 'Switch on the sense antenna'); $('#fdSnd').checked = FD.snd; $$('#fdTod [data-n]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.n === '1') === FD.night));
+  const f = S.find; if (!f) return; $('#fdSl').value = FD.ang; for (const id of ['#fdSl', '#fdGo', '#fdSense']) $(id).disabled = f.done; setOut('#fdOut', r3(FD.ang) + '° from the nose'); $('#fdSense').setAttribute('aria-pressed', f.sense); setOut('#fdSense', f.sense ? 'Sense antenna on' : 'Switch on the sense antenna'); $$('#fdTod [data-n]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.n === '1') === FD.night));
   setOut('#fdStat', FD.st.n ? `${FD.st.n} ${FD.st.n === 1 ? 'bearing' : 'bearings'} · right side ${FD.st.side} of ${FD.st.n} · average error ${(FD.st.sum / Math.max(1, FD.st.side)).toFixed(1)}°` : 'No bearing yet'); drawFind();
 }
 function findDone() {
-  const f = S.find; if (!f || f.done) return; f.done = true; const e = Math.abs(w180(FD.ang - RX.trb)), back = e > 135, off = Math.round(back ? 180 - e : e), s = FD.st; s.n++; if (!back) { s.side++; s.sum += e; } store('ndb-find', s); toneSet(0);
+  const f = S.find; if (!f || f.done) return; f.done = true; const e = Math.abs(w180(FD.ang - RX.trb)), back = e > 135, off = Math.round(back ? 180 - e : e), s = FD.st; s.n++; if (!back) { s.side++; s.sum += e; } store('ndb-find', s);
   const r = $('#fdRes'), ok = e <= (FD.night ? 20 : 5); r.hidden = false; r.className = 'gres ' + (ok ? 'ok' : 'bad'); r.innerHTML = `<b>${ok ? 'Found it.' : back ? 'Exactly the wrong way.' : 'Not on the null.'}</b> The station is ${r3(RX.trb)}° from the nose, you said ${r3(FD.ang)}°. ` + (back ? `You were on the other null, ${off}° beside it. The sense antenna tells the two apart.` : `Error ${off}°.` + (FD.night ? ' At night the null is blurred and moves, so nobody gets it exactly.' : off <= 5 ? ' That is within the ±5° of a real ADF.' : ' Look for the lowest signal, not the highest.')); document.body.classList.remove('quiz-on'); go('top'); syncUi(); findShow(); r.scrollIntoView({ block: 'nearest' });
 }
-function findOff() { toneOn(false); if (!S.find && !FD.saved) return; S.find = null; $('#fdRes').hidden = true; document.body.classList.remove('quiz-on'); restore(FD); }
+function findOff() { if (!S.find && !FD.saved) return; S.find = null; $('#fdRes').hidden = true; document.body.classList.remove('quiz-on'); restore(FD); }
 $('#fdSl').addEventListener('input', e => { FD.ang = +e.target.value; findShow(); });
 $$('#fdStep [data-s]').forEach(b => b.addEventListener('click', () => { if (S.find && !S.find.done) { FD.ang = w360(FD.ang + +b.dataset.s); findShow(); } }));
 $('#fdSense').addEventListener('click', () => { if (S.find && !S.find.done) { S.find.sense = !S.find.sense; S.find.used = true; findShow(); } });
-$('#fdSnd').addEventListener('change', e => { FD.snd = e.target.checked; toneOn(FD.snd); findShow(); });
-$('#fdGo').addEventListener('click', findDone); $('#fdNew').addEventListener('click', () => { findStart(); if (FD.snd) toneOn(true); });
-$$('#fdTod [data-n]').forEach(b => b.addEventListener('click', () => { FD.night = b.dataset.n === '1'; findStart(); if (FD.snd) toneOn(true); }));
+$('#fdGo').addEventListener('click', findDone); $('#fdNew').addEventListener('click', () => findStart());
+$$('#fdTod [data-n]').forEach(b => b.addEventListener('click', () => { FD.night = b.dataset.n === '1'; findStart(); }));
 
 /* ---- 70-start.js ---- */
 // Start: Ablauf, Beschriftungen, Kameras, Werte oben rechts, Ansagen, Menüs «Receiver» und «Errors», Tageszeit, Grösse, Bildschleife.
@@ -5864,7 +5852,7 @@ let tab0 = 'lessons';
 acUpdate(); receive(-1); placeStation(0); buildLessons(); buildInfo(); setTod();
 Rahmen.init({ onTab: n => {
   if (n !== 'practice') quizOff(); if (n !== 'find') findOff(); if (n === tab0) return; tab0 = n;
-  if (n === 'practice') { if (!S.quiz) newQuestion(); } else if (n === 'find') { findStart(); if (FD.snd) toneOn(true); } else if (n === 'receiver') openReceiver(); else if (n === 'errors') openCase(curCase); else if (LES && LES.current >= 0) setupLesson(LES.current); else { Object.assign(S, DEF); restart(); go('over'); syncUi(); }
+  if (n === 'practice') { if (!S.quiz) newQuestion(); } else if (n === 'find') findStart(); else if (n === 'receiver') openReceiver(); else if (n === 'errors') openCase(curCase); else if (LES && LES.current >= 0) setupLesson(LES.current); else { Object.assign(S, DEF); restart(); go('over'); syncUi(); }
   changed();
 }, onLayout: resize });
 if (LES.current < 0 && tab0 === 'lessons') { restart(); go('over', true); }

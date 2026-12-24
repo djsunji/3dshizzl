@@ -6142,11 +6142,6 @@ function drawInst() {
   const f1 = $('#inst'), aux = $('#auxF'), a = auxOn(), show = S.inst && !S.quiz && !S.meas, k = show + '|' + a; if (k !== instK) { instK = k; f1.hidden = !show; aux.hidden = !a; }
   if (!show) return; drawIns(); if (a) AUX[S.aux]();
 }
-// Kennung hören: 1,020 Hz, sieben Wörter je Minute
-let AC0 = null;
-function playIdent() {
-  try { AC0 = AC0 || new (window.AudioContext || window.webkitAudioContext)(); AC0.resume(); const o = AC0.createOscillator(), g = AC0.createGain(), u = 0.13; o.frequency.value = 1020; g.gain.value = 0; o.connect(g).connect(AC0.destination); let t = AC0.currentTime + 0.05; for (const [on, n] of identSeq(STN.id)) { if (on) { g.gain.setTargetAtTime(0.18, t, 0.004); g.gain.setTargetAtTime(0, t + n * u, 0.004); } t += n * u; } o.start(); o.stop(t + 0.2); } catch (e) {}
-}
 
 /* ---- 60-lektionen.js ---- */
 // Lektionen: Text, Knöpfe, Prüfungstipp und eine Frage. «set» stellt Flug oder Ort, Station, Felder und Ansicht ein. Inhalt nach
@@ -6300,10 +6295,10 @@ const LESSONS = [
     q: { q: 'You receive a VOR with a steady needle but no ident. What does that mean?', a: ['It may be under maintenance or faulty, do not use it', 'It is a Doppler VOR', 'You are in the cone', 'You are out of range'], c: 0, why: 'Ident is removed when the signal must not be used. Some stations send TEST instead.' } },
   { t: 'Tune and identify', s: 'Frequency and name',
     set: { scn: 'orbit', obrg: 100, fld: 'both', view: 'over', rate: 6, aux: 'spec' }, labels: ['VOR WAL', 'A321neo'],
-    b: `<p>Our station works on <b>113.40 MHz</b> and calls itself <b>WAL</b>. Press the button and listen.</p>
+    b: `<p>Our station works on <b>113.40 MHz</b> and calls itself <b>WAL</b>. In Morse:</p>
 <p style="font:700 17px/1.6 ui-monospace,monospace;letter-spacing:.12em">W ·−− &nbsp; A ·− &nbsp; L ·−··</p>
 <ul><li>Band: <b>108.00 to 117.95 MHz</b>, 50 kHz steps, horizontal polarisation.</li><li>Between 108 and 112 MHz VOR and ILS share the band. <b>Even</b> first decimal: VOR (110.20). <b>Odd</b>: ILS (110.30).</li><li>The ident is a 1,020 Hz tone, repeated at least every 10 seconds. A co-located DME sends a higher tone.</li></ul>`,
-    acts: [['ident:1', 'Hear the ident'], ['aux:spec', 'Spectrum'], ['aux:none', 'Close spectrum'], ['view:over', 'Overview'], ['view:stn', 'Station']],
+    acts: [['aux:spec', 'Spectrum'], ['aux:none', 'Close spectrum'], ['view:over', 'Overview'], ['view:stn', 'Station']],
     x: 'VOR emission: A9W. Always tune, identify, test.',
     q: { q: 'Which frequency belongs to a VOR?', a: ['108.45 MHz', '108.35 MHz', '111.70 MHz', '118.05 MHz'], c: 0, why: 'First decimal 4 is even. 108.35 and 111.70 are ILS frequencies, 118.05 is a voice channel.' } },
   { t: 'Test on the ground', s: 'VOT: always radial 360',
@@ -6348,14 +6343,14 @@ function setupLesson(k) {
 }
 // Flug von vorn (t0 = Startzeit)
 function restart() { S.t = isFlight() ? S.t0 : 0; S.end = 0; callT = 0; acUpdate(); receive(-1); }
-// Knöpfe: «Schlüssel:Wert», mehrere mit | getrennt. view, ph und ident haben eigene Regeln, alle anderen setzen einen Wert in S.
+// Knöpfe: «Schlüssel:Wert», mehrere mit | getrennt. view und ph haben eigene Regeln, alle anderen setzen einen Wert in S.
 const NUM = { pbrg: 1, pnm: 1, pft: 1, phdg: 1, obs: 1, obrg: 1, onm: 1, oft: 1, dia: 1, rpm: 1, losFt: 1, spot: 1, t0: 1 }, BOOL = { waves: 1, mon: 1, body: 1, cone: 1, north: 1, crs: 1, rad: 1, fault: 1 };
 const RESTART = ['scn', 'obrg', 'onm', 't0'];
 function act(code) {
   let re = false, vw = null;
   for (const c of code.split('|')) {
     const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1);
-    if (k === 'view') vw = v; else if (k === 'ident') playIdent();
+    if (k === 'view') vw = v;
     else if (k === 'ph') { S.hold = v === 'run' ? '' : v; if (S.hold) setPhase(); }
     else { S[k] = NUM[k] ? +v : BOOL[k] ? v === '1' : v; if (RESTART.includes(k)) re = true; }
   }
@@ -6364,7 +6359,7 @@ function act(code) {
 // Schwingung an einer Stelle festhalten: beim Bezug (Blitz) oder wenn das umlaufende Signal beim Flugzeug ist
 function setPhase() { WT = S.hold === 'ref' ? 0 : w360(S.type === 'dvor' ? -RX.brg : RX.brg) * DEG; }
 function lesActive(code) {
-  return code.split('|').every(c => { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') return S.view === v; if (k === 'ident' || k === 't0') return code.includes('|') && k === 't0'; if (k === 'ph') return (S.hold || 'run') === v; return NUM[k] ? Math.abs(S[k] - +v) < 1e-6 : BOOL[k] ? S[k] === (v === '1') : S[k] === v; });
+  return code.split('|').every(c => { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') return S.view === v; if (k === 't0') return code.includes('|') && k === 't0'; if (k === 'ph') return (S.hold || 'run') === v; return NUM[k] ? Math.abs(S[k] - +v) < 1e-6 : BOOL[k] ? S[k] === (v === '1') : S[k] === v; });
 }
 
 /* ---- 65-uebung.js ---- */

@@ -11,7 +11,7 @@ function acUpdate() {
   flight(); S.t = clamp(S.t, 0, flEnd()); const a = at(FL, S.t); a.e = echo(a); a.ra = a.ra2; if (a.ra === null) a.e = a.e && a.e.ft < 3200 ? a.e : null; S.ac = a;
 }
 const groundFt = x => W.ground(x, 0) / FTK;
-function events() { for (const e of FL.EV) if (e.t > S.evT && e.t <= S.t) { say(e.c, e.s, e.b, e.s === 'Callout' ? 2200 : 5000); speak(e.say); } S.evT = S.t; }
+function events() { for (const e of FL.EV) if (e.t > S.evT && e.t <= S.t) say(e.c, e.s, e.b, e.s === 'Callout' ? 2200 : 5000); S.evT = S.t; }
 function advance(dt) {
   if (S.scn === 'user') { userStep(dt * S.rate); acUpdate(); return; } if (!isFlight()) { acUpdate(); return; }
   if (S.t >= flEnd() - 0.01) { S.hold = (S.hold || 0) + dt; if (S.hold > 3) { startAt(...S.from); go(S.view); } return; }
@@ -126,7 +126,7 @@ function syncUi() {
   pr('#placeSeg [data-p]', d => d.p === S.place); pr('#errSeg [data-e]', d => d.e === S.err); pr('#hSeg [data-h]', d => +d.h === S.h); pr('#dhSeg [data-d]', d => +d.d === S.dh); pr('#auxSeg [data-x]', d => d.x === S.aux); pr('#fromSeg [data-s]', d => d.s === S.from.join()); pr('#camSeg [data-v]', d => d.v === S.view);
   pr('#trSeg [data-t]', d => d.t === (S.g5 ? 'g5' : S.fault ? (S.caught ? 'ra1c' : 'ra1') : 'ok'));
   $('#hSl').value = vOf(S.h); setOut('#hOut', fmt(S.h) + ' ft'); $('#bSl').value = S.bank; setOut('#bOut', S.bank + '°'); $('#pSl').value = S.pitch; setOut('#pOut', (S.pitch < 0 ? '−' : '') + Math.abs(S.pitch) + '°'); $('#sSl').value = S.snow; setOut('#sOut', S.snow ? S.snow + ' m' : 'none');
-  $('#areaBtn').checked = S.area; $('#swBtn').checked = S.aux === 'sweep'; $('#flVoice').checked = S.voice; AREA.visible = AREAF.visible = S.area;
+  $('#areaBtn').checked = S.area; $('#swBtn').checked = S.aux === 'sweep'; AREA.visible = AREAF.visible = S.area;
   const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play'); $('#timebar').hidden = !isFlight(); setOut('#rateBtn', '×' + S.rate); setOut('#hudT', TITLE[S.scn]);
   if (S.scn === 'probe') setOut('#sigTbl', tr('Radio height', raTxt(S.ac.ra1)) + tr('Height above the ' + (S.snow ? 'snow' : 'ground'), fmt(S.h) + ' ft') + tr('Way down and back', S.ac.ra === null ? 'no echo' : tau(Math.max(0, S.ac.ra)).toFixed(2) + ' µs') + tr('Frequency difference', S.ac.ra === null ? 'no echo' : beat(Math.max(0, S.ac.ra)).toFixed(1) + ' kHz'));
   if (LES) { LES.refresh(); if (LES.current >= 0) lesAfter(); }

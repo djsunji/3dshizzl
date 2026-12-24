@@ -36,7 +36,7 @@ const LESSONS = [
     set: { nm: 9, ft: 8000, aux: 'id', view: 'over' }, labels: ['Waldau VOR/DME'],
     b: `<p>VOR and DME of Waldau share the same three letters: <b>WAL</b>. The VOR identifies itself about three times, then the DME once. That is <b>about every 40 seconds</b>.</p>
 <ul><li>You can tell them apart by ear: the VOR sounds at 1,020 Hz, the DME higher at <b>1,350 Hz</b>.</li><li>Do you hear only one of the two? Then the other is not working, even if you still see a value for a moment.</li><li>During its identification the station does not reply. The aircraft bridges this gap with its memory.</li></ul>`,
-    acts: [['snd:1020', '♪ VOR 1,020 Hz'], ['snd:1350', '♪ DME 1,350 Hz'], ['view:sta', 'Station'], ['view:over', 'Overview']],
+    acts: [['view:sta', 'Station'], ['view:over', 'Overview']],
     x: 'Hear only one code about every 40 seconds? Only the DME works. Some stations are paired but not at one place: check the chart.',
     q: { q: 'You tune a VOR/DME and hear only a high Morse code about every 40 seconds. What does it mean?', a: ['Only the DME is in service', 'Only the VOR is in service', 'Both work normally', 'You are too close to the station'], c: 0, why: 'The rare high code belongs to the DME. The VOR code is missing.' } },
   { t: 'One place, one fix', s: 'VOR/DME and VORTAC',
@@ -200,14 +200,14 @@ function setupLesson(k) {
 function startAt(ph, dt) {
   S.from = [ph, dt || 0]; callT = 0; S.hold = 0; S.t = isFlight() ? clamp(dt || 0, 0, flEnd() - 1) : 0; if (S.slow) S.clk = 0; trK = ''; acUpdate(); receive(-1); placeAc(-1);
 }
-// Knöpfe: «Schlüssel:Wert», mehrere mit | getrennt. view, from und snd haben eigene Regeln, alle anderen setzen einen Wert in S.
+// Knöpfe: «Schlüssel:Wert», mehrere mit | getrennt. view und from haben eigene Regeln, alle anderen setzen einen Wert in S.
 const NUM = { nm: 1, ft: 1, brg: 1, f: 1, n: 1, rd: 1, rft: 1, slow: 1 }, BOOL = { jit: 1, crowd: 1, sta: 1, srch: 1, zero: 1, echo: 1, reg: 1, los: 1, tri: 1, ring: 1, spd: 1, dd: 1, vor: 1 };
 const MOVE = ['scn', 'nm', 'ft', 'brg', 'st', 'reg', 'los', 'rd', 'rft', 'crowd'];
 function act(code) {
   let mv = false, vw = null, fr = null; const v0 = S.view, was = S.reg;
   for (const c of code.split('|')) {
     const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1);
-    if (k === 'view') vw = v; else if (k === 'snd') { playId(+v); return; } else if (k === 'from') { const [p, d] = v.split(','); fr = [p, +d]; }
+    if (k === 'view') vw = v; else if (k === 'from') { const [p, d] = v.split(','); fr = [p, +d]; }
     else { const n = NUM[k] ? +v : BOOL[k] ? v === '1' : v; if (MOVE.includes(k) && S[k] !== n || k === 'srch') mv = true; S[k] = n; if (k === 'f') S.m = chanOf(n).m; if (k === 'm' && S.slow) S.clk = 0; }
   }
   if (vw && code.startsWith('view') && !code.includes('|')) { go(vw); return; }
@@ -216,7 +216,6 @@ function act(code) {
   acUpdate(); if (vw || fr || mv) go(vw || v0); S.play = true; syncUi();
 }
 function lesActive(code) {
-  if (code.startsWith('snd')) return false;
   return code.split('|').every(c => {
     const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') return code.includes('|') || S.view === v; if (k === 'from') return code.includes('|') && !code.startsWith('from'); if (k === 'srch') return S.srch === (v === '1');
     return NUM[k] ? Math.abs(S[k] - +v) < 1e-6 : BOOL[k] ? S[k] === (v === '1') : S[k] === v;

@@ -613,7 +613,6 @@ body.scr-on #hud{display:none}
     <div class="cmd v" id="tkV"><button type="button" data-e="high">Too high</button><button type="button" data-e="on">On glide path</button><button type="button" data-e="low">Too low</button></div>
     <div class="gres" id="tkR" hidden></div>
     <table class="res" id="tkT"></table>
-    <label class="opt"><span><b>Voice</b><small>Your words are spoken aloud</small></span><input type="checkbox" class="ar-sw" data-voice></label>
     <div class="slrow"><span>Wind</span></div><div class="ar-seg sm" id="tkL" role="group" aria-label="Wind"><button type="button" data-l="easy">Moderate</button><button type="button" data-l="hard">Strong</button></div>
     <div class="steprow" style="margin-top:12px"><button type="button" id="tkNew">New approach</button></div>
   </div>
@@ -4263,7 +4262,7 @@ const COL = { path: '#22d3ee', az: '#8b5cf6', el: '#ec4899', asr: '#22c55e', cmd
 // scn: vec, thru, drift, desc, sra, par (Drehbuch in 05-rechnen.js) oder gv, gt (Spiel); die Werte darunter gehen in den Flug
 const FLY = { ang: 30, D: 12, alt: 4000, kt: 180, wd: 180, wk: 0, y0: 0, vis: true, clr: true, fail: 'none', end: 2, say: true, cold: false, corr: true, app: 140, bias: 60 };
 const DEF = Object.assign({ scn: 'vec', rate: 6, play: true, from: ['go', 0], beam: 'none', scope: 'ppi', cov: false, mva: false, acc: false, pics: 'none', path: true, plan: true, arrows: false, angle: false, link: true, clouds: true, low: false, ceil: 1500, inst: true }, FLY);
-const S = Object.assign({ view: 'over', labels: true, night: false, voice: false, t: 0, evT: 0, clk: 0, quiz: null, ac: null }, DEF);
+const S = Object.assign({ view: 'over', labels: true, night: false, t: 0, evT: 0, clk: 0, quiz: null, ac: null }, DEF);
 const live = () => S.scn === 'gv' || S.scn === 'gt', radarF = () => S.scn === 'par' || S.scn === 'sra' || S.scn === 'gt', ilsF = () => S.scn === 'vec' || S.scn === 'thru' || S.scn === 'gv';
 let FL = null, FL_KEY = '';
 function flight() {
@@ -5521,9 +5520,9 @@ const LESSONS = [
   { g: 'The talkdown' },
   { t: 'Before the descent', s: 'What you hear first',
     set: { scn: 'par', scope: 'par', beam: 'both', y0: 0.25, wk: 10, wd: 200, from: ['go', 0], view: 'chase', rate: 2 }, labels: [],
-    b: `<p>Listen to the start. The precision controller takes over from the approach controller before the glide path. A few things are settled now, because later there is no time.</p>
+    b: `<p>Watch the start. The precision controller takes over from the approach controller before the glide path. A few things are settled now, because later there is no time.</p>
 <ul><li>Runway, minimum, glide path angle, and what to do <b>if the radio fails</b>.</li><li>“Check wheels”: gear down and locked.</li><li>“<b>Do not acknowledge further transmissions</b>”: from here only the controller speaks.</li><li>“Approaching glide path” gives you some seconds to get ready, then “<b>commence descent now</b>”.</li></ul>`,
-    acts: [['from:go,0', 'From the start'], ['from:near,-3', 'Approaching glide path'], ['from:gp,-3', 'Commence descent'], ['voice:1', 'Voice on'], ['voice:0', 'Voice off'], ...PV],
+    acts: [['from:go,0', 'From the start'], ['from:near,-3', 'Approaching glide path'], ['from:gp,-3', 'Commence descent'], ...PV],
     x: 'You stop answering so that nothing covers the guidance. In an emergency you speak anyway.',
     q: { q: 'Why does the pilot stop answering on a PAR final?', a: ['The controller must be able to speak without gaps', 'The transmitter would disturb the radar', 'The crew is not allowed to use the radio below 3,000 ft', 'Answers are sent by transponder'], c: 0, why: 'You receive a message about every 5 seconds.' } },
   { t: 'Rate of descent', s: 'Ground speed × 5',
@@ -5593,17 +5592,16 @@ function lesVal(k) {
 }
 function lesAfter() { if (!S.ac || !FL) return; $$('#lessons [data-v]').forEach(e => { const v = lesVal(e.dataset.v); if (e.textContent !== v) e.textContent = v; }); }
 function setupLesson(k) {
-  if (k < 0) return; const s = lessonItems[k].set || {}; quizOff(); const vo = S.voice; Object.assign(S, DEF); S.voice = vo; for (const n of Object.keys(DEF)) if (s[n] !== undefined) S[n] = s[n];
+  if (k < 0) return; const s = lessonItems[k].set || {}; quizOff(); Object.assign(S, DEF); for (const n of Object.keys(DEF)) if (s[n] !== undefined) S[n] = s[n];
   S.clk = 0; startAt(...(s.from || ['go', 0])); go(s.view || 'over'); syncUi();
 }
 // Startpunkt: Phase plus Sekunden
 function startAt(ph, dt) { S.from = [ph, dt || 0]; callT = 0; S.hold = 0; flight(); const p = FL.P[ph] === undefined ? 0 : FL.P[ph]; S.t = clamp(p + (dt || 0), 0, flEnd() - 1); S.evT = S.t - 0.01; acUpdate(); placeAc(-1); }
 // Knöpfe: «Schlüssel:Wert», mehrere mit | getrennt. view und from haben eigene Regeln, alle anderen setzen einen Wert in S.
-const NUM = { ang: 1, D: 1, alt: 1, wk: 1, wd: 1, y0: 1, end: 1, app: 1, ceil: 1 }, BOOL = { corr: 1, cold: 1, say: 1, vis: 1, clr: 1, cov: 1, voice: 1, low: 1, mva: 1, acc: 1 };
+const NUM = { ang: 1, D: 1, alt: 1, wk: 1, wd: 1, y0: 1, end: 1, app: 1, ceil: 1 }, BOOL = { corr: 1, cold: 1, say: 1, vis: 1, clr: 1, cov: 1, low: 1, mva: 1, acc: 1 };
 function act(code) {
   let re = false, vw = null, fr = null; const v0 = S.view;
   for (const c of code.split('|')) { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') vw = v; else if (k === 'from') { const [p, d] = v.split(','); fr = [p, +d]; } else { const n = NUM[k] ? +v : BOOL[k] ? v === '1' : v; if ((k in FLY || k === 'scn') && S[k] !== n) re = true; S[k] = n; } }
-  if (code === 'voice:1') speak('Voice on'); if (code === 'voice:0') hush();
   if (vw && code.startsWith('view') && !code.includes('|')) { go(vw); return; }
   if (fr) startAt(...fr); else if (re) startAt(...S.from); acUpdate(); if (vw || fr || re || /cov:/.test(code)) go(vw || v0); S.play = true; syncUi();
 }
@@ -5626,7 +5624,6 @@ $$('#vecW [data-w]').forEach(b => b.addEventListener('click', () => { vecW = +b.
 function tkCmd(k, v) { if (S.scn !== 'gt' || gameOver()) return; document.body.classList.add('gm-on'); talk(FL.s, k, v); S.play = true; gameUi(true); }
 $$('#tkH [data-h]').forEach(b => b.addEventListener('click', () => tkCmd('h', +b.dataset.h))); $$('#tkV [data-e]').forEach(b => b.addEventListener('click', () => tkCmd('v', b.dataset.e))); $('#tkOk').addEventListener('click', () => tkCmd('ok'));
 $('#tkNew').addEventListener('click', () => { newTalkGame(); go(S.view); syncUi(); }); $$('#tkL [data-l]').forEach(b => b.addEventListener('click', () => { tkLvl = b.dataset.l; newTalkGame(); go(S.view); syncUi(); }));
-$$('[data-voice]').forEach(e => e.addEventListener('change', () => { S.voice = e.checked; if (S.voice) speak('Voice on'); else hush(); }));
 const row3 = L => L.map(([a, b, ok]) => `<tr><td>${a}</td><td class="${ok ? 'y' : 'n'}">${b}</td></tr>`).join('');
 function gameUi() {
   if (!FL || !FL.live) return; const s = FL.s, a = S.ac || s.a, pr = (q, f) => $$(q).forEach(b => b.setAttribute('aria-pressed', !!f(b.dataset)));
@@ -5673,11 +5670,8 @@ function quizOff() { if (!S.quiz && !QZ.saved) return; S.quiz = null; document.b
 /* ---------- Ablauf ---------- */
 let callMsg = null, callT = 0;
 function say(k, s, b, ms) { callMsg = { k, s, b }; callT = performance.now() + (ms || 5000); }
-const syn = window.speechSynthesis; function hush() { try { syn && syn.cancel(); } catch (e) {} }
-// Zahlen so, wie der Lotse sie spricht: Kurs Ziffer für Ziffer
-function speak(b) { if (!S.voice || !syn) return; try { syn.cancel(); const u = new SpeechSynthesisUtterance(b.replace(/(heading|runway) (\d+)/gi, (m, w, d) => w + ' ' + d.split('').join(' ')).replace(/ILS/g, 'I L S').replace(/½/g, ' and a half')); u.lang = 'en-GB'; u.rate = 1.1; syn.speak(u); } catch (e) {} }
 function acUpdate() { flight(); if (FL.live) growLive(); S.t = clamp(S.t, 0, flEnd()); S.ac = at(FL, S.t); }
-function events() { for (const e of FL.EV) if (e.t > S.evT && e.t <= S.t) { say(e.c, e.s, e.b, 6500); if (e.s === 'Controller') speak(e.v); } S.evT = S.t; }
+function events() { for (const e of FL.EV) if (e.t > S.evT && e.t <= S.t) say(e.c, e.s, e.b, 6500); S.evT = S.t; }
 function advance(dt) {
   S.clk += dt; if (S.t >= flEnd() - 0.01) { if (FL.live) return; S.hold = (S.hold || 0) + dt; if (S.hold > 3) { startAt(...S.from); go(S.view); } return; }
   S.hold = 0; S.t += dt * S.rate; acUpdate(); events();
@@ -5789,11 +5783,11 @@ function togglePlay() { S.play = !S.play; syncUi(); }
 $('#playBtn').addEventListener('click', togglePlay);
 $('#rateBtn').addEventListener('click', () => { S.rate = RATES[(RATES.indexOf(S.rate) + 1) % RATES.length]; syncUi(); });
 document.addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') return; if (e.key === ' ' && e.target.tagName !== 'BUTTON') { togglePlay(); e.preventDefault(); } });
-const openTool = (o, v) => { const vo = S.voice; Object.assign(S, DEF, o); S.voice = vo; };
+const openTool = (o, v) => { Object.assign(S, DEF, o); };
 const TOOL = { vector: () => { openTool({ beam: 'asr', scope: 'ppi' }); newVecGame(true); go(phone() ? 'scr' : 'over'); syncUi(); }, talkdown: () => { openTool({ beam: 'both', scope: 'par' }); newTalkGame(); go(phone() ? 'scr' : 'over'); syncUi(); } };
 const tr = (a, b, c) => `<tr><td>${a}</td><td${c ? ` class="${c}"` : ''}>${b}</td></tr>`;
 function syncUi() {
-  acUpdate(); $$('#camSeg [data-v]').forEach(b => { b.hidden = !viewOk(b.dataset.v); b.setAttribute('aria-pressed', b.dataset.v === S.view); }); $$('[data-voice]').forEach(e => { e.checked = S.voice; });
+  acUpdate(); $$('#camSeg [data-v]').forEach(b => { b.hidden = !viewOk(b.dataset.v); b.setAttribute('aria-pressed', b.dataset.v === S.view); });
   const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play'); setOut('#rateBtn', '×' + S.rate); setOut('#hudT', TITLE()); gameUi(); if (LES) { LES.refresh(); if (LES.current >= 0) lesAfter(); } visibility(); changed();
 }
 function visibility() {
@@ -5843,7 +5837,7 @@ controls.maxDistance = 150; controls.minDistance = 0.008; camera.far = 500; came
 let tab0 = 'lessons';
 acUpdate(); buildLessons(); buildInfo(); applyTheme();
 Rahmen.init({ onTab: n => {
-  if (n !== 'practice') quizOff(); if (n === tab0) return; tab0 = n; hush();
+  if (n !== 'practice') quizOff(); if (n === tab0) return; tab0 = n;
   if (n === 'practice') { if (!S.quiz) newQuestion(); } else if (TOOL[n]) TOOL[n](); else if (LES && LES.current >= 0) setupLesson(LES.current); else { openTool({ beam: 'asr' }); startAt('base', -20); go('over'); syncUi(); }
   changed();
 }, onLayout: resize });
