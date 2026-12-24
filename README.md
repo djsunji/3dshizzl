@@ -406,7 +406,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (26)</summary>
+<summary><b>081 Principles of Flight</b> (27)</summary>
 
 **Lift, drag & high speed**
 
@@ -417,6 +417,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Back Side of the Power Curve: Slower Needs More Thrust](power-curve/)
 - [Induced Drag & Winglets](winglets/)
 - [Ground Effect](ground-effect/)
+- [Frost on the Wing](wing-frost/)
 - [Wing Planforms & Configurations](fluegelformen/)
 - [Delta Wings & Vortex Lift](delta-wings/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
