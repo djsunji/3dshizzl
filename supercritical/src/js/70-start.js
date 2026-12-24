@@ -1,7 +1,7 @@
 // Start: Ort wählen, Kameras, Schilder, Werte, Bedienung, hell/dunkel, Grösse, Bildschleife.
 let uiDirty = true, lastPanel = 0;
 function setPlace(p, view) {
-  const ch = S.place !== p || setPlace.m !== S.mode || !setPlace.on; setPlace.on = 1; setPlace.m = S.mode; S.place = p; const hall = p !== 'sky'; HALL.visible = hall; TUN.visible = FW.visible = p === 'tun'; UW.visible = p === 'use'; SKY.visible = CLOUDS.g.visible = !hall; renderer.toneMappingExposure = hall ? 0.72 : 0.95;
+  const ch = S.place !== p || setPlace.m !== S.mode || !setPlace.on; setPlace.on = 1; setPlace.m = S.mode; S.place = p; const hall = p !== 'sky'; HALL.visible = false; ROOM.visible = hall; FW.visible = p === 'tun'; UW.visible = p === 'use'; SKY.visible = CLOUDS.g.visible = !hall; renderer.toneMappingExposure = hall ? 0.86 : 0.95;
   if (hall) { hideAll([]); AR.L.visible = AR.T.visible = false; } placeAll(0); shadowBox(); placeAll(0); go(view || Object.keys(VIEWS[p])[0], ch); shadows(); changed();
 }
 function shadowBox() { const p = S.place, r = p === 'sky' ? LENG[S.mode] * 0.62 : 4, c = keyL.shadow.camera; if (c.right === r) return; Object.assign(c, { left: -r, right: r, top: r, bottom: -r, near: 1, far: p === 'sky' ? r * 6 + 60 : 60 }); c.updateProjectionMatrix(); shadows(); }
@@ -115,7 +115,6 @@ const themeCh = () => { applyTheme(); shadows(); changed(); };
 new MutationObserver(themeCh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeCh);
 
 /* ---------- Bildschleife ---------- */
-const ROOF = []; HALL.children.forEach(o => { const b = new T.Box3().setFromObject(o); if (b.min.y > 6.4) ROOF.push(o); });
 function placeAll(dt) {
   FL.t.value += dt; if (S.place !== 'sky') { keyL.position.set(-3, 13, 8); keyL.target.position.set(0, 2.4, 0); hemiL.intensity = TH.hemi * 0.6; keyL.intensity = TH.key * 0.95; if (S.place === 'tun') placeTun(dt); else placeUse(dt); return; }
   const r = keyL.shadow.camera.right; placeSky(dt); CLOUDS.step(dt, 0, S.mode === 'f8' ? 260 : 230); keyL.position.copy(SUN).multiplyScalar(r * 3 + 20); keyL.target.position.set(0, 0, 0); hemiL.intensity = TH.hemi; keyL.intensity = TH.key * 1.1;
@@ -128,7 +127,7 @@ function drawPanels(now) { if (now - lastPanel < 250) return; lastPanel = now; f
 const settle = () => { if (S.place === 'tun') settleTun(); else { const f = swR(); placeAll(0); f.settle(); } if (tw) tw.s = -1e9; uiDirty = true; lastPanel = 0; };
 let last = performance.now(), lastUi = 0;
 function frame(now, dt) {
-  placeAll(dt); if (S.place === 'tun') { fieldVis(); } for (const o of ROOF) o.visible = camera.position.y < 6.3;
+  placeAll(dt); if (S.place === 'tun') { fieldVis(); } RM.step();
   if (tw) { const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e); if (u >= 1) tw = null; camera.lookAt(controls.target); } else controls.update();
   if (now - lastUi > 200 || uiDirty) { lastUi = now; uiDirty = false; const [ti, h] = hudHtml(), tc = $('#trace'); setOut('#hudT', ti); if (hudTab._h !== h) { hudTab._h = h; hudTab.innerHTML = h; } $('#hud').classList.toggle('empty', !h); updCall(); const D = phone() ? null : CHART[chartKey()]; tc.hidden = !D; if (D) D(small(tc)); refit(); }   // am Handy ist neben der Karte kein Platz für das Diagramm
   renderer.render(scene, camera); updLabels(); drawPanels(now);

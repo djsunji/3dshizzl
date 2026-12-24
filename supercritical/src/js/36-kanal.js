@@ -1,11 +1,6 @@
 // Windkanal: ein Flügelstück, oder zwei übereinander zum Vergleich (oben klassisch, unten überkritisch). Die Nase zeigt nach links, die Luft kommt von links.
-const TUN = group(scene, [0, 3.3, 0]); TUN.rotation.y = Math.PI; TUN.visible = false;
-const TM = { post: mStd('#3a4653', { metalness: 0.7, roughness: 0.35 }), ring: mStd('#1f4f8f', { metalness: 0.25, roughness: 0.45, side: T.DoubleSide }), in: mStd('#c8d1db', { roughness: 0.6, side: T.DoubleSide }) };
-/*WINGLETS-TEILE*/
-TUN.children.slice(-3).forEach(o => { o.visible = false; });                                       // Waage weg: das Flügelstück hängt zwischen zwei Seitenwänden
 const FW = group(scene, [0, 3.5, 0]), CL0 = 2.7, CW0 = 1.9; FW.visible = false;
 const A1 = makeFlow(FW, CL0, CW0), B1 = makeFlow(FW, CL0, CW0); let lay = '';
-{ const gm = new T.MeshPhysicalMaterial({ color: lin('#dbe9f5'), roughness: 0.05, transparent: true, opacity: 0.10, depthWrite: false, side: T.DoubleSide }), wall = mesh(new T.PlaneGeometry(5.6, 4.3), gm, FW, [0.2, 0.15, -CW0 / 2 - 0.02]); wall.renderOrder = 1; for (const x of [-2.6, 3.0]) { const p = mesh(new T.BoxGeometry(0.09, 5.4, 0.09), TM.post, FW, [x, -0.75, -CW0 / 2 - 0.05]); p.castShadow = true; } }
 const foilA = () => S.foil === 'own' ? foilOf('own', S.t, S.a, S.b) : foilOf(S.foil, S.t);
 function placeTun(dt) {
   const k = String(S.duo); if (lay !== k) { lay = k; const h = 1.02 * CL0; A1.g.position.y = S.duo ? -h / 2 + 0.02 : 0; B1.g.position.y = h / 2 + 0.02; A1.window(S.duo ? -0.34 : -0.62, S.duo ? 0.62 : 0.86); B1.window(-0.34, 0.62); B1.g.visible = S.duo; shadows(); }
