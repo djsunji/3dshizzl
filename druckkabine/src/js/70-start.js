@@ -75,6 +75,8 @@ function camPose(id) {
 }
 let tw = null;
 function go(id, instant) {
+  // Cockpit und Maske zeigen die Besatzung, Reihe und Generator die Kabine
+  if (S.mode === 'oxy') { const w = id === 'cockpit' || id === 'mask' ? 'crew' : 'pax'; if (w !== S.oxy) { S.oxy = w; S.t = w === 'crew' ? 8 : 12; } }
   S.view = id; const c = camPose(id);
   $$('#camSeg [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === id));
   controls.minDistance = S.mode === 'oxy' || S.mode === 'hyp' ? 0.15 : 0.3;

@@ -1,5 +1,5 @@
 // Flugzeug: A321neo mit Kabine und Cockpit (a321neo/src/a321-auszug.js), in der Mitte aufgeschnitten, ein Gepäckfach zum Öffnen,
-// Menschen mit Gelenken: Fluggäste, Kabinenbesatzung und durchsichtige Piloten mit Lunge, Herz und Gehirn.
+// Menschen mit Gelenken: Fluggäste, Kabinenbesatzung und durchsichtige Piloten (nur die Hülle).
 let E;
 try { E = window.makeA321Kabine(T, renderer); } catch (e) { console.error('A321', e); fail('The aircraft could not be built.'); throw e; }
 const P = E.PK, ACF = E.ROOT, OX = 21, FLY = E.FLY, CY = E.CY, CFL = E.CFY; scene.add(ACF);
