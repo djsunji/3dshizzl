@@ -23,7 +23,7 @@ node low-g/src/build.js
 node low-g/src/pruefen.js
 ```
 
-`build.js` fügt alles zu `low-g/index.html` zusammen. Bühne, Boden, Bäume und Wolken kommen aus `helikopter-leistung/src/js/` und `circling/src/js/`, das Gerüst der Diagramme aus `rotorgrenzen/src/js/`, Rahmen und Pilot (`glasmensch.js`) aus `gemeinsam/`, R44 und H145 schneidet `gemeinsam/heli-auszug.js` aus den Vollmodellen. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.LOWG`: `window.LOWG_STOP = true` vor dem Laden hält die Schleife an, `LOWG.advance(s)` und `LOWG.render(now, dt)` rechnen und zeichnen ein Bild.
+`build.js` fügt alles zu `low-g/index.html` zusammen. `22-landschaft.js` macht aus dem Tal ein Seetal mit gezackten Bergen (Höhe, Bodenfarben, Wasser, Licht), `28-wirkung.js` enthält Lack, Rotorscheibe mit Schweif sowie Funken und Splitter beim Bruch. Bühne, Boden, Bäume und Wolken kommen aus `helikopter-leistung/src/js/` und `circling/src/js/`, das Gerüst der Diagramme aus `rotorgrenzen/src/js/`, Rahmen und Pilot (`glasmensch.js`) aus `gemeinsam/`, R44 und H145 schneidet `gemeinsam/heli-auszug.js` aus den Vollmodellen. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.LOWG`: `window.LOWG_STOP = true` vor dem Laden hält die Schleife an, `LOWG.advance(s)` und `LOWG.render(now, dt)` rechnen und zeichnen ein Bild.
 
 ## Hinweis
 

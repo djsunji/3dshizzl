@@ -41,8 +41,8 @@ const fest = () => S.view === 'pilot' || S.view === 'head';
 function camPose(id) {
   const as = Math.max(0.5, camera.aspect), kA = clamp(as, 0.62, 1.6), b = anker(), r44 = S.heli === 'r44';
   if (id === 'pilot') { const e = HDAT[S.heli].eye, n = as < 1 ? 14 : 11; return { p: bodyPt(e), t: bodyPt([e[0] + 20, e[1] - 20 * Math.tan(n * DEG), e[2] - 3]), q: true }; }
-  if (id === 'head') { const y = ART[S.heli].hub, d = (r44 ? 1.05 : 1.3) / (tanF * clamp(as, 0.62, 1.25)), hy = phone() ? 0.3 : 0; return { p: bodyPt([-d * 0.86, y + d * 0.3, -d * 0.42]), t: bodyPt([0, y - 0.1 + hy, 0]), q: true }; }
-  if (id === 'wide') { const D = 12 / (tanF * clamp(as, 0.7, 1.4)); return frame({ t: b, p: b.clone().add(V(-D * 0.62, D * 0.22, D * 0.75)) }); }
+  if (id === 'head') { const y = ART[S.heli].hub, d = (r44 ? 1.05 : 1.3) / (tanF * clamp(as, 0.62, 1.25)), hy = phone() ? 0.3 : 0; const s = phone() ? 0 : 0.16; return { p: bodyPt([-d * 0.86 - s * 0.44, y + d * 0.2, -d * 0.42 + s * 0.9]), t: bodyPt([-s * 0.44, y - 0.1 + hy, s * 0.9]), q: true }; }
+  if (id === 'wide') { const D = 10 / (tanF * clamp(as, 0.7, 1.4)), q = b.clone().add(V(0, 1.2, 0)); return frame({ t: q, p: q.clone().add(V(-D * 0.62, D * 0.1, D * 0.75)) }); }
   if (id === 'side') { const s = (r44 ? 7.4 : 8.6) * S.zoom / (tanF * kA), q = b.clone().add(V(-1.4, 0.5, 0)); return frame({ t: q, p: q.clone().add(V(0, s * 0.07, s)) }); }
   const D = (r44 ? 6.4 : 7) * S.zoom / (tanF * clamp(as, 0.62, 1.4)), q = b.clone().add(V(0, 0.4, 0)); return frame({ t: q, p: q.clone().add(V(-D, D * 0.1, D * 0.06)) });
 }

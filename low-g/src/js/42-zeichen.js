@@ -5,7 +5,7 @@ const pfeilV = (c, r) => { const a = arrow(c, r), m = vorne(c); a.traverse(o => 
 const KF = { T: pfeilV(FARB.T, 0.08), tr: pfeilV(FARB.tr, 0.07), st: pfeilV(FARB.st, 0.07) }, TIP = {}; for (const k in KF) TIP[k] = V(0, 0, 0);
 const _a1 = V(0, 0, 0), _a2 = V(0, 0, 0), _yy = V(0, 1, 0);
 const linie = (w, o, ro) => { const m = tubes(w, o); m.renderOrder = ro || 8; m.raycast = () => {}; scene.add(m); return m; };
-const WINK = linie(2.8, { depthTest: false }), WEG = linie(3.4, null, 5), WT = V(0, 0, 0), ARM = linie(2.2, { depthTest: false }), AT = V(0, 0, 0);
+const WINK = linie(2.8, { depthTest: false }), WEG = linie(2.4, null, 5), WT = V(0, 0, 0), ARM = linie(2.2, { depthTest: false }), AT = V(0, 0, 0);
 const RING = linie(2.8, null, 6); tubeGeo([{ p: [...Array(72)].map((_, i) => V(Math.cos(i / 72 * TAU), 0, Math.sin(i / 72 * TAU))), c: FARB.disc, closed: true, a: 0.95 }], RING.geometry);
 /* Winkelmesser am Rotorkopf: liegt in der Ebene, in die sich die Rotorebene neigt */
 const MESS = linie(3, { depthTest: false }, 10), MD = V(0, 0, -1), MT = { disc: V(0, 0, 0), s1: V(0, 0, 0), s2: V(0, 0, 0) };
@@ -17,16 +17,17 @@ function messer() {
   L.push({ p: [P(te, R + 0.02, -1), P(te, R + 0.02, 1)], c: FARB.disc }); tubeGeo(L, MESS.geometry); MT.disc.copy(P(te, R + 0.02, -1));
 }
 /* Böe: Pfeile auf und ab, fest im Raum, über der Flugbahn der Rechnung */
-const LM = {}; for (const [k, c] of [['u', FARB.up], ['d', FARB.dn]]) LM[k] = new T.MeshBasicMaterial({ color: lin(c), toneMapped: false, transparent: true, opacity: 0.8, depthWrite: false });
-const LUFT = (() => { const g = group(scene), A = []; for (let i = 0; i < 31; i++) for (const z of i % 2 ? [-10] : [-10, 10]) { const m = { u: arrow(FARB.up, 0.2), d: arrow(FARB.dn, 0.2) }; for (const k in m) { m[k].traverse(o => { if (o.material) o.material = LM[k]; o.raycast = () => {}; }); g.add(m[k]); } A.push([5 + i * 10, z, m]); } return { g, A, key: '', up: V(0, 0, 0), dn: V(0, 0, 0) }; })();
+const LM = {}; for (const [k, c] of [['u', FARB.up], ['d', FARB.dn]]) { LM[k] = new T.MeshBasicMaterial({ color: lin(c), toneMapped: false, transparent: true, opacity: 0.75, depthWrite: false }); // der Schaft läuft hinten ins Durchsichtige aus
+  LM[k].onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vY;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vY = position.y;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vY;').replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.a *= smoothstep(-0.52, 0.45, vY) * 0.92 + 0.08;'); }; }
+const LUFT = (() => { const g = group(scene), A = []; for (let i = 0; i < 31; i++) for (const z of i % 2 ? [-10] : [-10, 10]) { const m = { u: arrow(FARB.up, 0.26), d: arrow(FARB.dn, 0.26) }; for (const k in m) { m[k].traverse(o => { if (o.material) o.material = LM[k]; o.raycast = () => {}; }); g.add(m[k]); } A.push([5 + i * 10, z, m]); } return { g, A, key: '', up: V(0, 0, 0), dn: V(0, 0, 0) }; })();
 function luft() {
   const on = S.kind === 'gust' && !cabV() && !kopfV(); LUFT.g.visible = on; if (!on) return; for (const [, z, m] of LUFT.A) if (z > 0) for (const k in m) m[k].children.forEach(c => { c.visible = S.view !== 'side'; }); const x0 = S.kt * KTM * T0, key = [S.amp, S.kt, S.hand].join(); if (key === LUFT.key) return; LUFT.key = key; const y = 450, o = { kind: 'gust', amp: S.amp };
   for (const [x, z, m] of LUFT.A) { const w = luftW(o, x), L = Math.abs(w) * 0.42, p = V(x + x0 + X0(), y - Math.sign(w) * L / 2, z); m.u.visible = m.d.visible = false; if (L > 0.5) (w > 0 ? m.u : m.d).set(p, V(0, Math.sign(w), 0), L); } LUFT.up.set(35 + x0 + X0(), y + 7, -10); LUFT.dn.set(143 + x0 + X0(), y + 7, -10);
 }
 let wegKey = '';
 function weg() {
-  const an = S.path && !cabV() && !kopfV(), i1 = Math.max(1, Math.min(FL.T.length - 1, Math.round(S.t / FL.dt))), key = [FL_KEY, S.hand ? FL.T.length : i1, an].join(); WEG.visible = an && FL.T.length > 2; if (!an || key === wegKey) return; wegKey = key;
-  const n = S.hand ? FL.T.length - 1 : i1, P = [], st = Math.max(1, Math.floor(n / 160)); for (let i = 0; i <= n; i += st) P.push(V(FL.x[i] + X0() - 1.5, FL.h[i] - 0.4, FL.y[i])); if (P.length > 1) tubeGeo([{ p: P, c: FARB.path, a: 0.1, a1: 0.85 }], WEG.geometry);
+  const an = S.path && !cabV() && !kopfV() && S.view !== 'back', i1 = Math.max(1, Math.min(FL.T.length - 1, Math.round(S.t / FL.dt))), key = [FL_KEY, S.hand ? FL.T.length : i1, an].join(); WEG.visible = an && FL.T.length > 2; if (!an || key === wegKey) return; wegKey = key;
+  const n = S.hand ? FL.T.length - 1 : i1, P = [], st = Math.max(1, Math.floor(n / 160)); for (let i = 0; i <= n; i += st) P.push(V(FL.x[i] + X0() - 6.6, FL.h[i] + 6.6 * Math.sin(-FL.th[i]) * 0.9, FL.y[i])); if (P.length > 1) tubeGeo([{ p: P, c: FARB.path, a: 0, a1: 0.8 }], WEG.geometry);
 }
 function zeichenStep() {
   const h = S.h, frei = !cabV() && !kopfV(), a = ART[S.heli], p = HP0, back = S.view === 'back', ab = riss();
