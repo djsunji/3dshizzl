@@ -1,0 +1,32 @@
+// Prüft die Rechnungen ohne Browser: node hot-and-high/src/pruefen.js
+const path = require('path'), dir = path.join(__dirname, '..');
+globalThis.window = globalThis; require(path.join(dir, 'lapaz-daten.js')); const R = require('./js/05-rechnen.js');
+let ok = 0, bad = 0; const check = (n, v, x) => { if (v) ok++; else { bad++; console.log('FEHLER', n, x === undefined ? '' : JSON.stringify(x)); } }, nah = (n, a, b, t) => check(n, Math.abs(a - b) <= t, [a, b]), O = o => Object.assign({}, R.BASE, o);
+// Gelände, Piste, Luft
+nah('Schwelle 10', R.groundM(0, 0), 13110 * R.FTM, 15); nah('Schwelle 28', R.groundM(R.RWY.d.x * 4, R.RWY.d.z * 4), 13314 * R.FTM, 15); check('Illimani über 6,000 m', R.FAR.H.reduce((a, b) => Math.max(a, b)) > 6000); nah('Neigung', R.SLOPE, 0.0155, 1e-3); nah('along', R.along(R.RWY.d.x * 3, R.RWY.d.z * 3), 3, 1e-6);
+nah('Druck 60 %', R.isaP(R.ELEV) / 101325, 0.603, 0.003); nah('ISA am Platz', R.isaT(R.ELEV), -11.4, 0.1); nah('Dichtehöhe bei ISA', R.densAlt(8000, R.isaT(8000)), 8000, 15); nah('120 ft je °C', R.densAlt(8000, R.isaT(8000) + 20) - 8000, 2400, 200); nah('TAS-Regel 2 %', R.tasOf(140, R.rhoAt(10000, R.isaT(10000))), 168, 6);
+nah('Radius im Verhältnis der Dichte', R.turnR(210, 0.6125, 25) / R.turnR(210, 1.225, 25), 2, 1e-6);
+// Flüge: stetig, richtiger Ausgang
+function flug(o) {
+  const F = R.fly(o), n = JSON.stringify(o), S = F.S, L = o.cs === 'land'; check(n + ' endet ohne Unfall', F.end < 430 && F.P.hit === undefined, F.P); let g = true;
+  for (let i = 1; i < S.length; i++) { const a = S[i - 1], b = S[i]; if (!isFinite(b.ft + b.x + b.z + b.kt + b.gs + b.pitch + b.T) || Math.hypot(b.x - a.x, b.z - a.z) > 0.06 || Math.abs(b.ft - a.ft) > 40 || Math.abs(b.kt - a.kt) > 3 || Math.abs(b.pitch) > 22 || Math.abs(b.bank) > 25.1 || Math.abs(b.pitch - a.pitch) > 1.6) { g = false; check(n + ' stetig', false, [a, b]); break; } if (b.ft < b.fl - 3 && !(L && b.u < 0)) { g = false; check(n + ' unter Grund', false, [b.t, b.ph, b.ft, b.fl]); break; } } if (g) ok++; return F;
+}
+for (const air of ['lpb', 'sea']) for (const rwy of ['28', '10']) for (const cs of ['go', 'eo', 'stop']) for (const w of [54, 60, 66]) for (const oat of [-5, 10, 20]) { if (cs === 'eo' && w > R.limits(O({ rwy, oat, air })).max) continue; const F = flug({ air, rwy, cs, w, oat }); if (cs === 'stop') check('hält auf der Piste', F.uStop < 4); else check('hebt ab', F.uLo < 3.4, F.uLo); }
+for (const rwy of ['28', '10']) for (const w of [56, 64, 72]) for (const air of ['lpb', 'sea']) { const F = flug({ cs: 'land', rwy, w, air }); check('Landung: Marken', F.P.thr < F.P.flare + 3 && F.P.flare < F.P.td && F.P.td < F.P.stop); check('Aufsetzen in der Zone', F.uTd > 0.25 && F.uTd < 1.1, F.uTd); check('Stillstand', F.uStop < 3.4, F.uStop); }
+flug({ turn: 1 }); flug({ turn: 1, air: 'sea', oat: 15 }); { const F = R.fly({ turn: 1 }); check('voller Kreis', F.P.round > F.P.turn); }
+// Vergleiche, wie sie in den Lektionen stehen
+{ const a = R.fly({}), b = R.fly({ air: 'sea', oat: 15 }); check('mehr als doppelte Rollstrecke', a.uLo > 2 * b.uLo); check('schneller über Grund', a.gsLo > b.gsLo + 25); check('bergauf länger', R.fly({ rwy: '10' }).uLo > a.uLo + 0.1); check('warm länger', R.fly({ oat: 20 }).uLo > R.fly({ oat: -5 }).uLo + 0.2); check('74 t mit Rückenwind über der Reifengrenze', R.fly({ w: 74, wind: -10 }).gsLo > R.TYRE); check('74 t ohne Wind darunter', R.fly({ w: 74 }).gsLo < R.TYRE);
+  const s = R.fly({ cs: 'stop' }), t = R.fly({ cs: 'stop', air: 'sea', oat: 15 }); check('Bremsenergie grösser', s.E > 1.4 * t.E); check('unter 42 MJ', s.E / 8 < R.BRK); check('bergab länger bei der Landung', R.fly({ cs: 'land', w: 64 }).uStop - R.fly({ cs: 'land', w: 64 }).uTd > R.fly({ cs: 'land', w: 64, rwy: '10' }).uStop - R.fly({ cs: 'land', w: 64, rwy: '10' }).uTd); }
+// Strecken für die Grenzen passen zum Flug
+for (const o of [{}, { rwy: '10' }, { w: 58 }, { oat: 20, w: 62 }, { oat: -5 }, { air: 'sea', oat: 15 }]) { const s = R.strecken(O(o)), b = R.fly(O(Object.assign({ cs: 'eo' }, o))), c = R.fly(O(Object.assign({ cs: 'stop' }, o))); nah(JSON.stringify(o) + ' 35 ft', s.eo / (b.u35 * 1000), 1, 0.07); nah(JSON.stringify(o) + ' Halt', s.stop / (c.uStop * 1000), 1, 0.04); }
+// Grenzen und Nutzlast
+for (const oat of [-10, -5, 0, 5, 10, 15, 20, 25]) { const l = R.limits(O({ oat })); check('kleinste zählt ' + oat, l.max === Math.min(l.field, l.climb, l.tyre, l.brake, l.struct)); check('2.4 % an der Steiggrenze ' + oat, Math.abs(R.segment2(O({ oat, w: l.climb })) - 0.024) < 4e-4); check('Wind ändert die Steiggrenze nicht ' + oat, R.limits(O({ oat, wind: -10 })).climb === l.climb); }
+nah('kalte Luft bringt unter der Knicktemperatur nichts', R.limits(O({ oat: -10 })).max, R.limits(O({ oat: 0 })).max, 0.1); check('Rückenwind: Reifen entscheiden', R.limits(O({ wind: -10 })).by === 'tyre'); check('Meereshöhe: Struktur', R.limits(O({ air: 'sea', oat: 15 })).by === 'struct');
+{ const p = R.DEST.map(d => R.payload(O({}), d[0])); check('weiter heisst weniger', p[0].pax > p[1].pax && p[1].pax > p[2].pax && p[4].pax === 0, p.map(x => x.pax)); for (const x of p) check('Masse geht auf', Math.abs(x.tow - R.OEW - x.fuel - x.pay) < 1e-6); for (const d of R.DEST.slice(1)) check('ab Santa Cruz voll ' + d[0], R.payload({ oat: 30, pa: 1224, sl: 0, len: 3500 }, d[0], R.VVIP).pax === R.SEATS); }
+for (const p of R.PORTS) { const i = R.limits(R.portCase(p, 'isa')), w = R.limits(R.portCase(p, 'warm')); check(p.n + ' warm nie besser', w.max <= i.max + 0.01); check(p.n + ' passt mit 60 t', R.strecken(R.portCase(p, 'warm', 60)).need < p.len); }
+// Kabine
+for (const d of ['in', 'out']) for (let t = 0; t <= 62; t += 0.25) { const q = R.cabAt(d, t); if (!(q.dp >= -0.05 && q.dp < 8.6 && Math.abs(q.cbr) < 800)) check('Kabine ' + d + t, false, q); else ok++; } nah('Kabine am Platz', R.cabAt('in', 61).cab, R.ELEV, 30); check('Kabine steigt im Sinkflug', R.cabAt('in', 50).cbr > 100 && R.cabAt('in', 50).acr < -100);
+// Fragen
+for (const q of R.QBANK) check('Frage: ' + q[1], q.length === 4 && q[2].length === 4 && new Set(q[2]).size === 4 && R.QTYPES.includes(q[0]) && q[3].length > 20);
+{ const r = R.rng(77); for (let i = 0; i < 1500; i++) { const q = R.makeQuestion(r, R.QTYPES[i % 6]); if (q.a.length === 4 && new Set(q.a).size === 4 && q.c >= 0 && !/NaN|undefined/.test(JSON.stringify(q))) ok++; else check('makeQuestion', false, q); } }
+console.log(ok + ' Prüfungen in Ordnung, ' + bad + ' Fehler'); process.exit(bad ? 1 : 0);
