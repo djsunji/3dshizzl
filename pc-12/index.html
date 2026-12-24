@@ -2013,12 +2013,12 @@ function setSurfaces(E) {
   FFAIR.forEach(q => { const k = E.flap / 40; q[0].rotation.z = q[1] * E.flap * 0.6 * D2R; q[2].position.set(-0.12 * Math.sqrt(k), -0.03 * k, 0); });
   HINGE.ail.forEach(q => { const a = -q[1] * E.ail; q[0].rotation.z = q[1] * (a > 0 ? a * 0.75 : a) * D2R; }); HINGE.elev.forEach(q => { q[0].rotation.z = q[1] * E.elev * D2R; }); HINGE.rud.rotation.z = E.rud * D2R; AOA.forEach(v => { v.rotation.z = -clamp(E.alpha, -10, 25) * D2R; }); TRIMS.forEach(g => { g.rotation.z = E.trim * D2R; }); setBoots(E); setDoors(E);
 }
-// Durchsichtiger Mensch für alle Szenen mit einer Besatzung: gläserner Körper mit Kopf, Händen und Füssen, darin Gehirn, Augen,
-// Herz, Lunge und Adern (Arterien rot, Venen blau). Ein Netz mit weichen Gelenken, in der Art von koerper/ und informationsverarbeitung/.
+// Durchsichtiger Mensch für alle Szenen mit einer Besatzung: nur die gläserne Hülle mit Kopf, Augen, Händen und Füssen, ohne Organe
+// und Adern (Wunsch von Dejan, 23.12.2026). Ein Netz mit weichen Gelenken, in der Art von koerper/ und informationsverarbeitung/.
 //   const GM = makeGlasmensch(THREE, { low, linear, pick }) low: gröberes Netz (Telefon), linear: Zubehörfarben linear umrechnen, pick: antippbar
 //   const p = GM.person({ tint, stripes, headset, stand })  Gruppe: Blick nach +x, y nach oben, links −z, Ursprung Hüfte auf dem Kissen (m)
 //     p.userData: up (Rumpf), hd (Kopf), arms[{ sh, tw, el, s }], legs[{ hip, kn, s }], belt, mask, hs (Gruppen zum Ein- und Ausblenden)
-//     p.userData.state({ shut, sick, brain, beat, own, op })  Augen zu, Blässe 0…1, Gehirn wach 1…0, Puls 0…1.5,
+//     p.userData.state({ shut, sick, brain, own, op })        Augen zu, Blässe 0…1, Bewusstsein 1…0 (die Hülle wird grau und matt),
 //                                                           own: Blick aus den eigenen Augen (nur Arme und Beine), op Deckkraft
 //   GM.pose(p, { hands: [l, r], feet: [l, r], out })        Hände und Füsse zu Punkten im Rahmen von p führen (null = Ruhelage)
 //   GM.sitz({ at, k, lean, hands, feet, ... })             fertige, feste Figur: Ursprung at, Grösse k, Punkte im Rahmen des Ziels;
@@ -2139,79 +2139,37 @@ function makeGlasmensch(T, opts) {
     if (GEO[kind]) return GEO[kind];
     const R = rig(REST[kind]), P = parts(R), W = weigher(R, P), G = sink(), S = sink(), fixed = (b) => () => [[b, 0, 0, 0], [1, 0, 0, 0]];
     HEAD = HEAD || netz(headF, [-0.13, -0.085, -0.1], [0.14, 0.24, 0.1], 0.0052 * Q); HANDM = HANDM || netz(handF, [0.18, -0.06, -0.05], [0.37, 0.04, 0.075], 0.0044 * Q);
-    /* ---- innen, gläsern: Gehirn und Lunge (zuerst gezeichnet) ---- */
-    const brain = netz((x, y, z) => { const q = Math.abs(z), X = hx(x), Y = hy(y), Z = q / HC; let d = ell(X, Y, Z, 0.42, 0.88, 0.5, 1.5, 1.04, 0.64); d = smin(d, ell(X, Y, Z, 0, 0.32, 0.72, 0.9, 0.42, 0.36), 0.25); d = smin(d, ell(X, Y, Z, 1.32, -0.12, 0.34, 0.52, 0.36, 0.5), 0.06); return smin(d, cap(X, Y, z / HC, 0.62, 0.1, 0, 0.8, -1.7, 0, 0.24, 0.13), 0.2) * HC; }, [-0.12, -0.01, -0.08], [0.1, 0.22, 0.08], 0.0052 * Q);
-    G.put(move(brain, HD[0], HD[1], 0), fixed(2), () => [1, 0, 0, 1]);
-    const lung = netz((x, y, z0) => { const z = Math.abs(z0); return smax(smax(ell(x, y, z, -0.008, 0.45, 0.079, 0.082, 0.14, 0.054), -(y - 0.34 + z * 0.2), 0.03), -ell(x, y, z0, 0.045, 0.45, -0.02, 0.055, 0.075, 0.055), 0.02); }, [-0.11, 0.29, -0.15], [0.1, 0.62, 0.15], 0.0085 * Q);
-    G.put(lung, (x, y, z) => W(x, y, z, 0), () => [2, 0, 0, 1]);
     /* ---- Haut: Körper, Kopf und Hände gehen weich ineinander über ---- */
     const bx = kind === 'sit' ? [[-0.17, -0.45, -0.3], [0.62, 0.8, 0.3]] : [[-0.17, -0.87, -0.3], [0.32, 0.8, 0.3]];
     G.put(netz(P.all, bx[0], bx[1], 0.0125 * Q), (x, y, z) => W(x, y, z), (x, y, z) => { const b = R.fa.in(x, y); return [0, 0, 0, Math.min(1 - ss(0.7, 0.75, y), Math.abs(z) > 0.15 && Math.abs(b[1]) < 0.06 ? 1 - ss(0.185, 0.215, b[0]) : 1)]; });
     G.put(move(HEAD, HD[0], HD[1], 0), (x, y, z) => W(x, y, z, 3), (x, y) => [0, 0, 0, ss(0.695, 0.745, y)]);
     [-1, 1].forEach((s, i) => { const h = turn(move(HANDM, 0, 0, s * SH[2], -s), R.fa); G.put(h, fixed(5 + i), (x, y) => [0, 0, 0, ss(0.185, 0.215, R.fa.in(x, y)[0])]); });
 
-    /* ---- innen, fest: Adern, Herz, Augen ---- */
-    const C = p => new T.CatmullRomCurve3(p.map(q => V(q[0], q[1], q[2])), false, 'catmullrom', 0.5);
-    function tube(pts, r0, r1, v0, v1, d0, ch, step) {
-      const c = C(pts), L = c.getLength(), n = Math.max(6, Math.round(L / (step || 0.024) / Q)), fr = c.computeFrenetFrames(n, false), K = r0 > 0.003 ? 7 : 4, b = S.A.p.length / 3, A = S.A;
-      for (let i = 0; i <= n; i++) { const u = i / n, p = c.getPointAt(u), r = r0 + (r1 - r0) * u, w = W(p.x, p.y, p.z, ch), N = fr.normals[i], M = fr.binormals[i];
-        for (let j = 0; j < K; j++) { const a = j / K * TAU, cs = Math.cos(a), sn = Math.sin(a), x = N.x * cs + M.x * sn, y = N.y * cs + M.y * sn, z = N.z * cs + M.z * sn; A.p.push(p.x + x * r, p.y + y * r, p.z + z * r); A.n.push(x, y, z); A.k.push(0, v0 + (v1 - v0) * u, d0 + L * u, r); A.si.push(...w[0]); A.sw.push(...w[1]); } }
-      for (let i = 0; i < n; i++) for (let j = 0; j < K; j++) { const a = b + i * K + j, e = b + i * K + (j + 1) % K; A.ix.push(a, e, a + K, e, e + K, a + K); }
-      return d0 + L;
-    }
-    let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    const bed = (a, b, c, r, n, v0, v1, d0, w, ch) => { n = Math.round(n / Q); for (let i = 0; i < n; i++) { const th = rnd() * TAU, u = rnd() * 2 - 1, k = Math.pow(rnd(), 0.35), s = Math.sqrt(1 - u * u), m = [c[0] + r[0] * k * s * Math.cos(th), c[1] + r[1] * k * u, c[2] + r[2] * k * s * Math.sin(th)], q = (e, f) => [e[0] + (m[0] - e[0]) * f + (rnd() - 0.5) * 0.01, e[1] + (m[1] - e[1]) * f + (rnd() - 0.5) * 0.01, e[2] + (m[2] - e[2]) * f + (rnd() - 0.5) * 0.01]; tube([a, q(a, 0.55), m, q(b, 0.55), b], w, w, v0, v1, d0, ch, 0.03); } };
-    const H = [0.035, 0.47, -0.018], ua = (x, y, z, s) => { const p = R.ua.out(x, y); return [p[0], p[1], s * (SH[2] + z)]; }, fa = (x, y, z, s) => { const p = R.fa.out(x, y); return [p[0], p[1], s * (SH[2] + z)]; }, th = (x, y, z, s) => { const p = R.th.out(x, y); return [p[0], p[1], s * (HI[2] + z)]; }, sn = (x, y, z, s) => { const p = R.sn.out(x, y); return [p[0], p[1], s * (HI[2] + z)]; };
-    tube([H, [0.03, 0.53, -0.006], [0.008, 0.565, -0.004], [-0.032, 0.555, -0.012], [-0.05, 0.5, -0.014], [-0.05, 0.36, -0.012], [-0.046, 0.24, -0.01], [-0.045, 0.14, -0.006]], 0.0125, 0.0085, 0, 0, 0, 0);
-    tube([[-0.045, 0.14, 0.016], [-0.04, 0.28, 0.02], [-0.018, 0.41, 0.03], [0.034, 0.48, 0.02]], 0.0085, 0.011, 1, 1, 0, 0); tube([[0, 0.59, 0.02], [0.014, 0.54, 0.03], [0.034, 0.5, 0.022]], 0.0095, 0.011, 1, 1, 0, 0);
-    for (const s of [-1, 1]) {
-      tube([[0.006, 0.565, 0.004 * s], [0.004, 0.61, 0.022 * s], [0.022, 0.69, 0.027 * s], [0.036, 0.77, 0.027 * s], [0.045, 0.83, 0.022 * s]], 0.005, 0.0034, 0, 0, 0.1, 0); tube([[0.022, 0.84, 0.032 * s], [0.018, 0.76, 0.036 * s], [0.002, 0.67, 0.036 * s], [0, 0.59, 0.02]], 0.0036, 0.0058, 1, 1, 0.3, 0);
-      bed([0.045, 0.83, 0.022 * s], [0.022, 0.84, 0.032 * s], [0.055, 0.91, 0.03 * s], [0.07, 0.048, 0.03], 16, 0, 1, 0.4, 0.0011, 3);
-      const ar = [[0, 0.568, 0.01 * s], [-0.008, 0.585, 0.07 * s], [-0.004, 0.6, 0.15 * s], ua(0.012, -0.08, 0, s), ua(0.012, -0.21, 0, s), fa(0.04, 0.005, 0, s), fa(0.16, 0, 0, s), fa(0.235, 0, 0, s)], ve = ar.map((p, i) => i < 3 ? [p[0], p[1] - 0.012, p[2] + 0.004] : i < 5 ? ua(-0.008, i === 3 ? -0.08 : -0.23, 0.006, s) : fa([0.02, 0.16, 0.235][i - 5], -0.006, -0.012, s));
-      const da = tube(ar, 0.0062, 0.0034, 0, 0, 0.1, 1); tube(ve.reverse().concat([[0, 0.59, 0.02]]), 0.0036, 0.0066, 1, 1, 0.4, 1);
-      bed(fa(0.235, 0, 0, s), fa(0.235, -0.006, -0.012, s), fa(0.275, -0.002, 0, s), [0.03, 0.006, 0.022], 9, 0, 1, da, 0.0012, 1); for (let i = 0; i < 4; i++) { const w = -0.024 + i * 0.0165, l = [0.86, 1, 0.95, 0.76][3 - i]; tube([fa(0.24, 0, 0, s), fa(0.29, 0.002, -w, s), fa(0.33, -0.006, -w * 1.1, s), fa(0.296 + 0.047 * l, -0.03 * l, -w * 1.08, s)], 0.0014, 0.0008, 0.1, 0.5, da, 1, 0.012); }
-      bed(ua(0.012, -0.06, 0, s), ua(-0.008, -0.08, 0.006, s), ua(0.004, -0.13, 0, s), [0.028, 0.075, 0.026], 8, 0, 1, 0.3, 0.0012, 1); bed(fa(0.03, 0.004, 0, s), fa(0.03, -0.006, -0.01, s), fa(0.09, 0, 0, s), [0.07, 0.022, 0.022], 7, 0, 1, 0.45, 0.0012, 1);
-      const le = [[-0.045, 0.145, -0.006], [-0.03, 0.1, 0.045 * s], th(0.03, 0.004, -0.006, s), th(0.2, 0.004, 0, s), th(0.34, 0.002, 0, s), sn(-0.004, -0.06, 0, s), sn(0, -0.22, 0, s), sn(0.004, -0.4, 0, s), sn(0.04, -0.438, 0.002, s), sn(0.12, -0.45, 0.004, s)], lv = [[-0.045, 0.145, 0.016], [-0.04, 0.095, 0.05 * s], th(0.03, -0.014, 0.012, s), th(0.2, -0.014, 0.016, s), th(0.33, -0.016, 0.014, s), sn(-0.018, -0.07, 0.014, s), sn(-0.014, -0.22, 0.014, s), sn(-0.008, -0.4, 0.012, s), sn(0.03, -0.446, 0.014, s), sn(0.11, -0.456, 0.016, s)];
-      const dl = tube(le, 0.0078, 0.0036, 0, 0, 0.5, 2); tube(lv.reverse(), 0.004, 0.0082, 1, 1, 1.1, 2);
-      bed(sn(0.1, -0.45, 0, s), sn(0.1, -0.456, 0.014, s), sn(0.13, -0.455, 0.004, s), [0.04, 0.008, 0.026], 7, 0, 1, dl, 0.0012, 2); bed(th(0.14, 0.004, 0, s), th(0.14, -0.014, 0.014, s), th(0.2, 0, 0, s), [0.14, 0.05, 0.046], 14, 0, 1, 0.8, 0.0013, 2); bed(sn(0, -0.1, 0, s), sn(-0.014, -0.1, 0.014, s), sn(-0.014, -0.15, 0, s), [0.032, 0.11, 0.03], 10, 0, 1, 1.1, 0.0012, 2);
-      tube([H, [0.034, 0.5, 0.01 * s], [0.002, 0.495, 0.042 * s], [-0.01, 0.48, 0.06 * s]], 0.0085, 0.0055, 1, 1, 0, 0); tube([[-0.014, 0.45, 0.06 * s], [0.004, 0.455, 0.03 * s], [0.024, 0.465, -0.01]], 0.005, 0.0075, 0, 0, 0.3, 0); bed([-0.01, 0.48, 0.06 * s], [-0.014, 0.45, 0.06 * s], [-0.006, 0.45, 0.085 * s], [0.064, 0.105, 0.036], 24, 1, 0, 0.2, 0.0013, 0);
-      bed([-0.05, 0.3, -0.01], [-0.042, 0.29, 0.018], [-0.055, 0.29, 0.066 * s], [0.02, 0.036, 0.02], 7, 0, 1, 0.35, 0.0013, 0);
-    }
-    bed([-0.046, 0.25, -0.01], [-0.042, 0.25, 0.018], [0.022, 0.22, 0], [0.05, 0.08, 0.085], 24, 0, 1, 0.42, 0.0014, 0);
-    const heart = netz((x, y, z) => { let d = ell(x, y, z, 0.032, 0.448, -0.02, 0.034, 0.042, 0.036); d = smin(d, ell(x, y, z, 0.046, 0.415, -0.034, 0.02, 0.026, 0.021), 0.03); d = smin(d, ell(x, y, z, 0.02, 0.478, 0.006, 0.024, 0.024, 0.024), 0.012); return smin(d, ell(x, y, z, 0.026, 0.482, -0.036, 0.021, 0.02, 0.02), 0.012); }, [-0.02, 0.37, -0.075], [0.085, 0.52, 0.045], 0.006 * Q);
-    S.put(heart, (x, y, z) => W(x, y, z, 0), () => [1, 0, 0, 1]);
-    for (const s of [-1, 1]) { const c = [HD[0] + 0.0785, HD[1] + 0.1085, 0.0318 * s], r = 0.0122; S.put(ball(c, [r, r, r], 22), fixed(2), (x, y, z) => { const d = Math.hypot(y - c[1], z - c[2]) / r; return [2, x > c[0] ? d : 1, 0, 1]; }); }
+    /* ---- Augen: Teil der Hülle, in ihrer Farbe. Nur die vordere Schale, von hinten sind sie nicht zu sehen ---- */
+    for (const s of [-1, 1]) { const c = [HD[0] + 0.0785, HD[1] + 0.1085, 0.0318 * s], r = 0.0122, m = ball(c, [r, r, r], 22), vor = i => m.pos[3 * i] > c[0] + 0.45 * r; m.ind = m.ind.filter((v, i, L) => { const k = i - i % 3; return vor(L[k]) && vor(L[k + 1]) && vor(L[k + 2]); }); S.put(m, fixed(2), (x, y, z) => { const d = Math.hypot(y - c[1], z - c[2]) / r; return [2, x > c[0] ? d : 1, 0, 1]; }); }
     return (GEO[kind] = { glass: G.geo(), solid: S.geo(), R });
   }
 
   /* ---------- Schattierer ---------- */
-  const VS = 'attribute vec4 aK; uniform float uT, uBeat, uOwn; varying vec3 vN, vP, vQ; varying vec4 vK; varying float vO;\n#include <common>\n#include <skinning_pars_vertex>\n#include <logdepthbuf_pars_vertex>\n#include <clipping_planes_pars_vertex>\nvoid main(){ vK = aK; vQ = position; vO = 0.;\n#ifdef USE_SKINNING\n vO = uOwn * dot(skinWeight, step(vec4(.5), skinIndex) * step(skinIndex, vec4(2.5)));\n#endif\n#include <beginnormal_vertex>\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n vec3 transformed = position; DISP\n#include <skinning_vertex>\n vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.); vP = mvPosition.xyz; vN = normalize(normalMatrix * objectNormal); gl_Position = projectionMatrix * mvPosition;\n#include <logdepthbuf_vertex>\n#include <clipping_planes_vertex>\n}';
-  const FH = 'uniform vec3 uC; uniform float uK, uA, uT, uSick, uBrain, uShut, uOp; varying vec3 vN, vP, vQ; varying vec4 vK; varying float vO;\n#include <common>\n#include <logdepthbuf_pars_fragment>\n#include <clipping_planes_pars_fragment>\n';
-  const GLASS = FH + `float fold(vec3 p){ p.z = abs(p.z); p *= 1.3; vec3 a = p + .34 * sin(p.yzx * 2.7 + vec3(.3, 1.9, 4.1)); a += .17 * sin(a.zxy * 5.3 + vec3(2.2, .4, 1.1)); a += .06 * sin(a.yzx * 11.); return sin(a.x * 6.2 + 1.3 * sin(a.y * 4.1)) + sin(a.y * 7.1 + 1.2 * sin(a.z * 4.7)) + sin(a.z * 6.6 + 1.1 * sin(a.x * 3.9)); }
-void main(){
+  const VS = 'attribute vec4 aK; uniform float uOwn; varying vec3 vN, vP; varying vec4 vK; varying float vO;\n#include <common>\n#include <skinning_pars_vertex>\n#include <logdepthbuf_pars_vertex>\n#include <clipping_planes_pars_vertex>\nvoid main(){ vK = aK; vO = 0.;\n#ifdef USE_SKINNING\n vO = uOwn * dot(skinWeight, step(vec4(.5), skinIndex) * step(skinIndex, vec4(2.5)));\n#endif\n#include <beginnormal_vertex>\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n vec3 transformed = position;\n#include <skinning_vertex>\n vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.); vP = mvPosition.xyz; vN = normalize(normalMatrix * objectNormal); gl_Position = projectionMatrix * mvPosition;\n#include <logdepthbuf_vertex>\n#include <clipping_planes_vertex>\n}';
+  const FH = 'uniform vec3 uC; uniform float uK, uA, uSick, uBrain, uShut, uOp; varying vec3 vN, vP; varying vec4 vK; varying float vO;\n#include <common>\n#include <logdepthbuf_pars_fragment>\n#include <clipping_planes_pars_fragment>\n';
+  const TON = ' vec3 k = mix(uC, vec3(.74, .72, .68), uSick * .75); k = mix(k, vec3(.52, .55, .61), (1. - uBrain) * .6);\n';   // Farbe der Hülle: blass, grau
+  const GLASS = FH + `void main(){
 #include <clipping_planes_fragment>
 #include <logdepthbuf_fragment>
- vec3 n = normalize(vN), v = normalize(-vP); float f = 1. - abs(dot(n, v)), s = pow(max(dot(n, normalize(vec3(-.4, .8, .5))), 0.), 18.); vec4 c;
- if (vK.x < .5) { vec3 k = mix(uC, vec3(.74, .72, .68), uSick * .75); c = vec4(k * (.86 + .3 * f) + s * .4, clamp(uA + uK * pow(f, 2.1) + s * .28, 0., .96) * vK.w); }
- else if (vK.x < 1.5) { vec3 q = (vQ - vec3(${(HD[0]).toFixed(3)}, ${(HD[1] + 0.115).toFixed(4)}, 0.)) / ${HC}; q = vec3(.1 - q.x, .35 + q.y, q.z); float w = fold(q), l = 1. - smoothstep(.0, .42, abs(w)); l *= 1. - smoothstep(-.35, -.6, q.y);
-  float go = uBrain * (.5 + .5 * sin(uT * 2.1 + q.x * 2.4 + q.y * 1.7)); vec3 k = mix(vec3(.46, .49, .56), vec3(.96, .56, .72), uBrain) + s * .25 - .12 * l + go * .1; c = vec4(k, clamp(.24 + .3 * l + .55 * pow(f, 2.2) + s * .2, 0., .92)); }
- else c = vec4(vec3(.95, .56, .62) * mix(1., .72, uSick) + s * .2, clamp(.05 + .5 * pow(f, 2.1) + s * .15, 0., 1.));
- gl_FragColor = vec4(c.rgb, c.a * uOp * (1. - vO)); }`;
-  const SOLID = FH + `uniform float uFlow;
-void main(){
+ vec3 n = normalize(vN), v = normalize(-vP); float f = 1. - abs(dot(n, v)), l = max(dot(n, normalize(vec3(-.3, .7, .65))), 0.), s = pow(max(dot(n, normalize(vec3(-.4, .8, .5))), 0.), 18.);
+${TON} vec3 c = k * (.72 + .22 * l + .3 * f) + s * .4;
+ gl_FragColor = vec4(c, clamp(uA + uK * pow(f, 2.1) + s * .28, 0., .96) * vK.w * uOp * (1. - vO)); }`;
+  const SOLID = FH + `void main(){
 #include <clipping_planes_fragment>
 #include <logdepthbuf_fragment>
- if (vO > .5) discard; vec3 n = normalize(vN), c; float l = .62 + .5 * max(dot(n, normalize(vec3(-.3, .7, .65))), 0.), sp = pow(max(dot(n, normalize(vec3(-.2, .5, .85))), 0.), 30.);
- if (vK.x < .5) { c = mix(vec3(.88, .17, .18), vec3(.25, .39, .85), smoothstep(.25, .75, vK.y)); float b = fract(vK.z * 15. - uT * .9 * uFlow), k = smoothstep(.55, .8, b) * (1. - smoothstep(.92, 1., b)); c = mix(c, vec3(.55, .5, .56), uSick * .45) * l + vec3(1., .86, .8) * k * .26 * min(uFlow, 1.) + sp * .35; }
- else if (vK.x < 1.5) c = mix(vec3(.80, .16, .17), vec3(.42, .22, .26), uSick * .6) * l + sp * .5;
- else { float d = vK.y; c = mix(vec3(.02, .03, .05), mix(vec3(.16, .36, .60), vec3(.10, .2, .36), smoothstep(.36, .56, d)), smoothstep(.22, .27, d)); c = mix(c, vec3(.95, .96, .97), smoothstep(.56, .61, d)); c = c * l + sp * .7; c = mix(c, uC * .72 * l, uShut); }
+ if (vO > .5) discard; vec3 n = normalize(vN); float l = .62 + .5 * max(dot(n, normalize(vec3(-.3, .7, .65))), 0.), sp = pow(max(dot(n, normalize(vec3(-.2, .5, .85))), 0.), 30.), d = vK.y;
+${TON} vec3 c = mix(k * .22, k * .5, smoothstep(.22, .27, d)); c = mix(c, mix(k, vec3(1.), .6), smoothstep(.54, .61, d)); c = mix(c * l + sp * .5, mix(k, vec3(1.), .3) * (.4 + .6 * l), uShut);
  gl_FragColor = vec4(c, uOp); }`;
-  const T0 = { value: 0 }, now = () => { T0.value = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000 % 1000; };
   function mats(tint) {
-    const u = { uC: { value: new T.Color(tint || '#8fbcf2') }, uK: { value: 0.86 }, uA: { value: 0.11 }, uT: T0, uSick: { value: 0 }, uBrain: { value: 1 }, uShut: { value: 0 }, uBeat: { value: 1 }, uFlow: { value: 1 }, uOp: { value: 1 }, uOwn: { value: 0 } };
-    const mk = (fs, disp, o) => { const m = new T.ShaderMaterial(Object.assign({ uniforms: u, vertexShader: VS.replace('DISP', disp), fragmentShader: fs, clipping: true }, o)); if (OLD) m.skinning = true; return m; };
-    const pulse = 'float ph = fract(uT * 1.15), pu = uBeat * smoothstep(0., .08, ph) * exp(-ph * 6.);';
-    return { u, glass: mk(GLASS, '', { transparent: true, depthWrite: false }), solid: mk(SOLID, pulse + ' transformed += normal * (aK.x < .5 ? aK.w * .35 * pu * (1. - aK.y) : aK.x < 1.5 ? -.0035 * pu : 0.);', {}) };
+    const u = { uC: { value: new T.Color(tint || '#8fbcf2') }, uK: { value: 0.82 }, uA: { value: 0.2 }, uSick: { value: 0 }, uBrain: { value: 1 }, uShut: { value: 0 }, uOp: { value: 1 }, uOwn: { value: 0 } };
+    const mk = (fs, o) => { const m = new T.ShaderMaterial(Object.assign({ uniforms: u, vertexShader: VS, fragmentShader: fs, clipping: true }, o)); if (OLD) m.skinning = true; return m; };
+    return { u, glass: mk(GLASS, { transparent: true, depthWrite: false }), solid: mk(SOLID, {}) };
   }
 
   /* ---------- Figur ---------- */
@@ -2224,13 +2182,13 @@ void main(){
     const bones = [g, up, hd, arms[0].tw, arms[1].tw, arms[0].el, arms[1].el, legs[0].hip, legs[1].hip, legs[0].kn, legs[1].kn], R = B.R;
     const inv = (x, y, z, w) => new T.Matrix4().makeRotationZ(w).setPosition(x, y, z), I = m => { const q = new T.Matrix4(); return q.invert ? q.copy(m).invert() : q.getInverse(m); };
     const bi = [inv(0, 0, 0, 0), inv(0, 0, 0, 0), inv(HD[0], HD[1], 0, 0), ...[-1, 1].map(s => inv(R.ua.p[0], R.ua.p[1], s * SH[2], R.ua.w)), ...[-1, 1].map(s => inv(R.fa.p[0], R.fa.p[1], s * SH[2], R.fa.w)), ...[-1, 1].map(s => inv(R.th.p[0], R.th.p[1], s * HI[2], R.th.w)), ...[-1, 1].map(s => inv(R.sn.p[0], R.sn.p[1], s * HI[2], R.sn.w))].map(I);
-    const sk = new T.Skeleton(bones, bi), one = new T.Matrix4(), skins = [['solid', o.order || 3], ['glass', (o.order || 3) + 1]].map(([k, ro]) => { const m = new T.SkinnedMesh(B[k], M[k]); m.bind(sk, one); m.frustumCulled = false; m.renderOrder = ro; m.onBeforeRender = now; m.raycast = () => {}; m.userData.glas = k; m.userData.keep = true; g.add(m); return m; });
+    const sk = new T.Skeleton(bones, bi), one = new T.Matrix4(), skins = [['solid', o.order || 3], ['glass', (o.order || 3) + 1]].map(([k, ro]) => { const m = new T.SkinnedMesh(B[k], M[k]); m.bind(sk, one); m.frustumCulled = false; m.renderOrder = ro; m.raycast = () => {}; m.userData.glas = k; m.userData.keep = true; g.add(m); return m; });
     // Zubehör: Schulterklappen, Kopfhörer, Schultergurte, Sauerstoffmaske
     if (o.stripes) for (const s of [-1, 1]) { const ep = grp(up, -0.004, 0.668, s * 0.125); ep.userData.zub = true; ep.rotation.x = s * 0.26; for (let k = 0; k < o.stripes; k++) add(ep, new T.BoxGeometry(0.008, 0.004, 0.042), M.gold = M.gold || std('#e9b93e', { roughness: 0.3, metalness: 0.4, emissive: col('#7a5510'), emissiveIntensity: 0.5 }), [0.026 - k * 0.0165, 0, 0]); }
     const hs = grp(hd); if (o.headset) { const m = std('#262b32', { roughness: 0.4 }); add(hs, new T.TorusGeometry(0.116, 0.008, 8, 36, Math.PI), m, [-0.012, 0.108, 0], [0, Math.PI / 2, 0]).scale.set(0.84, 1, 1); for (const s of [-1, 1]) { add(hs, new T.CylinderGeometry(0.034, 0.034, 0.022, 28), m, [-0.014, 0.093, s * 0.094], [Math.PI / 2, 0, 0]); add(hs, new T.TorusGeometry(0.026, 0.0085, 8, 28), std('#12151a', { roughness: 0.8 }), [-0.014, 0.093, s * 0.083]); } add(hs, wire([[-0.01, 0.08, -0.105], [0.06, 0.045, -0.094], [0.108, 0.036, -0.04]], 0.0035), m); add(hs, new T.SphereGeometry(0.008, 12, 10), m, [0.109, 0.036, -0.036]); }
     const belt = grp(up); belt.visible = !!o.belt; { const m = std('#d9912b', { roughness: 0.8 }); for (const s of [-1, 1]) add(belt, wire([[-0.075, 0.62, s * 0.085], [-0.01, 0.678, s * 0.088], [0.06, 0.64, s * 0.086], [0.118, 0.53, s * 0.07], [0.118, 0.36, s * 0.04], [0.112, 0.22, 0.01 * s]], 0.0095, 30), m).scale.set(1, 1, 1); add(belt, new T.CylinderGeometry(0.028, 0.028, 0.018, 24), std('#c3c9cf', { metalness: 0.7, roughness: 0.3 }), [0.118, 0.21, 0], [0, 0, Math.PI / 2]); }
     const mask = grp(hd); mask.visible = !!o.mask; { const m = std('#e8d25a', { roughness: 0.45, transparent: true, opacity: 0.88 }), w = std('#eef1f4', { roughness: 0.5 }); add(mask, new T.SphereGeometry(0.043, 24, 16), m, [0.095, 0.045, 0]).scale.set(0.75, 1.1, 0.92); add(mask, new T.TorusGeometry(0.1, 0.0038, 6, 40), w, [-0.012, 0.062, 0], [Math.PI / 2, -0.15, 0]).scale.set(1.06, 0.88, 1); add(mask, wire([[0.122, 0.03, 0], [0.15, -0.08, 0.03], [0.12, -0.25, 0.12], [0.02, -0.42, 0.22]], 0.0065), w); }
-    if (o.helm) {   // Helm als Glasschale mit dunklerem Visier: das Gehirn bleibt sichtbar
+    if (o.helm) {   // Helm als Glasschale mit dunklerem Visier: der Kopf bleibt sichtbar
       const h = grp(hd), sh = (c, op, r) => std(c, { transparent: true, opacity: op, roughness: r, depthWrite: false, side: T.FrontSide }), put = (geo, m, x, y, z, a, b, c, ro) => { const q = add(h, geo, m, [x, y, z]); q.scale.set(a, b, c); q.renderOrder = (o.order || 3) + ro; q.userData.keep = true; return q; }, dr = o.helm === 'druck';
       put(new T.SphereGeometry(1, 40, 28), sh(o.helmC || (dr ? '#f2f4f5' : '#c3cace'), 0.3, 0.25), dr ? 0.012 : -0.01, 0.118, 0, dr ? 0.165 : 0.142, dr ? 0.17 : 0.146, dr ? 0.155 : 0.128, 2);
       put(new T.SphereGeometry(1, 40, 20, Math.PI - 1.15, 2.3, dr ? 0.8 : 0.95, dr ? 1.3 : 0.75), sh('#10161c', 0.5, 0.05), dr ? 0.016 : -0.006, 0.12, 0, dr ? 0.172 : 0.15, dr ? 0.172 : 0.15, dr ? 0.16 : 0.133, 3);
@@ -2239,7 +2197,7 @@ void main(){
     }
     if (!opts.pick) g.traverse(q => { q.raycast = () => {}; });
     const u = M.u; g.userData = { up, hd, head: hd, arms, legs, belt, mask, hs, skins, mat: M, kind, glas: true, tint: new T.Color(o.tint || '#8fbcf2'),
-      state(s) { if (s.shut !== undefined) u.uShut.value = +s.shut; if (s.sick !== undefined) u.uSick.value = s.sick; if (s.brain !== undefined) u.uBrain.value = s.brain; if (s.beat !== undefined) { u.uBeat.value = s.beat; u.uFlow.value = Math.min(1, s.beat); } if (s.op !== undefined) u.uOp.value = s.op; if (s.own !== undefined) { u.uOwn.value = +s.own; up.children.forEach(c => { if (c.userData.zub) c.visible = !s.own; }); } } };
+      state(s) { if (s.shut !== undefined) u.uShut.value = +s.shut; if (s.sick !== undefined) u.uSick.value = s.sick; if (s.brain !== undefined) u.uBrain.value = s.brain; if (s.op !== undefined) u.uOp.value = s.op; if (s.own !== undefined) { u.uOwn.value = +s.own; up.children.forEach(c => { if (c.userData.zub) c.visible = !s.own; }); } } };
     if (o.stand) pose(g, { stand: true }); return g;
   }
   /* ---------- Haltung ---------- */
@@ -2270,8 +2228,8 @@ void main(){
     for (const m of p.userData.skins) {
       const g = m.geometry, B = m.skeleton.bones.map((b, i) => new T.Matrix4().multiplyMatrices(b.matrixWorld, m.skeleton.boneInverses[i]).elements), P = g.attributes.position.array, N = g.attributes.normal.array, si = g.attributes.skinIndex.array, sw = g.attributes.skinWeight.array, n = P.length / 3, p2 = new Float32Array(n * 3), n2 = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) { const w = sw[4 * i + k]; if (!w) continue; const e = B[si[4 * i + k]], x = P[3 * i], y = P[3 * i + 1], z = P[3 * i + 2], a = N[3 * i], b = N[3 * i + 1], c = N[3 * i + 2]; for (let r = 0; r < 3; r++) { p2[3 * i + r] += w * (e[r] * x + e[4 + r] * y + e[8 + r] * z + e[12 + r]); n2[3 * i + r] += w * (e[r] * a + e[4 + r] * b + e[8 + r] * c); } }
-      const h = new T.BufferGeometry(); h.setAttribute('position', new T.BufferAttribute(p2, 3)); h.setAttribute('normal', new T.BufferAttribute(n2, 3)); h.setAttribute('aK', g.attributes.aK); h.setIndex(g.index); if (m.userData.glas === 'glass') h.setAttribute('aO', g.attributes.position);
-      if (OLD) m.material.skinning = false; if (m.userData.glas === 'glass') m.material.vertexShader = m.material.vertexShader.replace('attribute vec4 aK;', 'attribute vec4 aK; attribute vec3 aO;').replace('vQ = position;', 'vQ = aO;'); const q = new T.Mesh(h, m.material); q.renderOrder = m.renderOrder; q.onBeforeRender = now; if (!opts.pick) q.raycast = () => {}; q.userData = { glas: m.userData.glas, keep: true }; p.remove(m); p.add(q);
+      const h = new T.BufferGeometry(); h.setAttribute('position', new T.BufferAttribute(p2, 3)); h.setAttribute('normal', new T.BufferAttribute(n2, 3)); h.setAttribute('aK', g.attributes.aK); h.setIndex(g.index);
+      if (OLD) m.material.skinning = false; const q = new T.Mesh(h, m.material); q.renderOrder = m.renderOrder; if (!opts.pick) q.raycast = () => {}; q.userData = { glas: m.userData.glas, keep: true }; p.remove(m); p.add(q);
     }
     p.position.copy(pos); p.quaternion.copy(qu); p.scale.copy(sc); p.userData.baked = true; if (par) par.add(p); return p;
   }
