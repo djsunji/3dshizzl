@@ -50,7 +50,7 @@ function setInside(v) {
   if (cutV !== front || on !== wasIn) { wasIn = on; cutV = front; FRONTCUT.forEach(o => { o.visible = !front; }); for (const k of SKINP) if (E.G[k]) E.G[k].visible = !front; }
 }
 
-/* ---------- Menschen: durchsichtig, mit Gehirn, Herz und Adern (gemeinsam/glasmensch.js) ---------- */
+/* ---------- Menschen: durchsichtig, nur die Hülle (gemeinsam/glasmensch.js) ---------- */
 const GM = makeGlasmensch(T, { low: matchMedia('(pointer: coarse)').matches });
 const PPL = group(ACF), HIPY = 3.815, SX = 2.86, SZ = 0.56;
 const CAP = GM.person({ tint: '#8fc0ff', stripes: 4, headset: true }), FOP = GM.person({ tint: '#74dcc6', stripes: 3, headset: true });

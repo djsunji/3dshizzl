@@ -1,0 +1,14 @@
+// Verkehr: alle Flüge als Radarziele mit Geschwindigkeitsvektor (nächste 3 Minuten), ihre Wege als dünne Linien,
+// jeder Ort mit Konflikten als Säule: je höher, desto mehr Konflikte bis jetzt.
+const TRG = group(RAUM), TPATH = tubes(1.4), TVEC = tubes(2.2), TDOT = dots(160, 9), CYL = []; TRG.add(TPATH, TVEC, TDOT); TPATH.renderOrder = 12; TVEC.renderOrder = 19; TDOT.renderOrder = 20; TDOT.material.depthTest = false; TVEC.material.depthTest = false;
+for (let i = 0; i < 40; i++) { const m = mesh(new T.CylinderGeometry(0.55, 0.55, 1, 20), new T.MeshStandardMaterial({ color: '#a81f30', emissive: '#e0364b', emissiveIntensity: 0.4, roughness: 0.5, transparent: true, opacity: 0.9 }), TRG); m.visible = false; m.renderOrder = 14; CYL.push(m); }
+const FCOLS = { 350: '#1d6fe0', 360: '#0ea5a5', 370: '#7c3aed', 380: '#f08a24' }, TBASE = YF(350); let TR = null, trKey = '', trAt = -1;
+const conNow = () => TR ? TR.X.filter(c => c.t <= S.t).length : 0, siteNow = () => TR ? TR.S.map(s => ({ s, n: s.c.filter(c => c.t <= S.t).length })).filter(q => q.n) : [];
+function updTraffic() {
+  const on = S.mode === 'traffic'; TRG.visible = on; if (!on) return; const k = S.kind + S.cnt; if (k !== trKey) { trKey = k; trAt = -1; TR = FR.traffic(S.kind, S.cnt); tubeGeo(TR.F.map(f => ({ p: f.P.map(p => V(X3(p[0]), TBASE - 0.05, Z3(p[1]))), c: S.kind === 'awy' ? COL.awy : COL.fra, a: S.kind === 'awy' ? 0.55 : 0.4 })), TPATH.geometry); }
+  if (Math.abs(trAt - S.t) < 1e-5) return; trAt = S.t; const p = TDOT.geometry.attributes.position.array, c = TDOT.geometry.attributes.color.array, z = TDOT.geometry.attributes.aS.array, L = [], col = new T.Color(), hot = new Set(); for (const x of TR.X) if (Math.abs(x.t - S.t) < 0.05) { hot.add(x.i); hot.add(x.j); }
+  z.fill(0); TR.F.forEach((f, i) => { const q = TR.pos(f, S.t); if (!q) return; const h = TBASE + (f.fl - 350) * 0.012 + 0.1, r = hot.has(i); p[i * 3] = X3(q[0]); p[i * 3 + 1] = h; p[i * 3 + 2] = Z3(q[1]); col.set(r ? '#e0364b' : FCOLS[f.fl]); c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; z[i] = r ? 1.7 : 1; const e = TR.pos(f, Math.min(f.t1, S.t + 0.05)); if (e && (Math.abs(e[0] - q[0]) + Math.abs(e[1] - q[1])) > 4) L.push({ p: [V(X3(q[0]), h, Z3(q[1])), V(X3(e[0]), h, Z3(e[1]))], c: '#' + col.getHexString() }); });
+  for (const a of ['position', 'color', 'aS']) TDOT.geometry.attributes[a].needsUpdate = true; TVEC.visible = L.length > 0; if (L.length) tubeGeo(L, TVEC.geometry);
+  const Q = siteNow(); CYL.forEach((m, i) => { const q = Q[i]; m.visible = !!q; if (q) { const h = q.n * 2; m.scale.set(1, h, 1); m.position.set(X3(q.s.p[0]), TBASE + h / 2, Z3(q.s.p[1])); } });
+}
+const DISC = tubes(2.5); { const c = FR.TC, r = FR.TRAD * 1.1; tubeGeo([{ p: [...Array(90)].map((_, i) => V(X3(c[0] + r * Math.cos(i / 90 * TAU)), TBASE, Z3(c[1] + r * Math.sin(i / 90 * TAU)))), c: '#64748b', closed: true, dash: 90 }], DISC.geometry); TRG.add(DISC); }
