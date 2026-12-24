@@ -1,0 +1,31 @@
+// Zeichen im Bild: Kräfte, Druck am Schwimmerboden, Strömung unter dem Schwimmer, Wind. Senkrechte Kräfte 1 m je 4000 N, waagrechte 1 m je 1333 N.
+const KV = 1 / 4000, KH = 1 / 1333, over = a => { a.traverse(o => { if (o.material) { o.material.depthTest = false; o.material.transparent = true; } o.renderOrder = 9; }); a.visible = false; scene.add(a); return a; };
+const AR = {}; for (const [k, c, r] of [['lift', CC.air, 0.05], ['weight', CC.weight, 0.05], ['buoy', CC.buoy, 0.05], ['dyn', CC.water, 0.05], ['thrust', CC.thrust, 0.045], ['wdrag', CC.drag, 0.045], ['adrag', '#f472b6', 0.04], ['bl', CC.buoy, 0.05], ['br', CC.buoy, 0.05]]) AR[k] = over(arrow(c, r));
+const UP = V(0, 1, 0), DN = V(0, -1, 0), fwd = () => V(WU.uDir.value.x, 0, WU.uDir.value.y), side1 = z => V(-WU.uDir.value.y * z, 0, WU.uDir.value.x * z), at3 = (x, y, z) => fwd().multiplyScalar(x).add(side1(z)).setY(y);
+const PRS = Array.from({ length: 15 }, () => over(arrow(CC.water, 0.018)));
+// Strömung unter dem rechten Schwimmer
+const FN = 5 * 15, FLOW = new T.InstancedMesh(new T.CapsuleGeometry(0.011, 1, 3, 6), new T.MeshBasicMaterial({ color: lin('#e6fbff'), transparent: true, opacity: 0.9, depthTest: false }), FN); FLOW.renderOrder = 7; FLOW.frustumCulled = false; FLOW.visible = false; scene.add(FLOW); let flowT = 0; const _m4 = new T.Matrix4(), _s = new T.Vector3(), _qq = new T.Quaternion(), LAY = [0.05, 0.16, 0.32, 0.55, 0.85];
+const keelY = x => -NOW.d + (S.noStep && x < 0 ? 0 : R.keel(x)) + x * Math.tan(NOW.t * DEG);
+function flowY(x, l) {                                                 // Höhe der Stromlinie l unter dem Wasserspiegel
+  const w = NOW.w, k = Math.exp(-l * 0.9), xf = NOW.xw; let b; if (x > xf) b = -0.02 * Math.exp(-(x - xf) * 1.4); else if (x > 0) b = Math.min(0, keelY(x)); else if (S.noStep && x > -R.F.aft) b = Math.min(0, keelY(x)); else { const c = S.noStep ? keelY(-R.F.aft) : -NOW.d - (S.noStep ? 0 : 0.02), x0 = S.noStep ? -R.F.aft : 0, L = 2.2 + 3.5 * w; b = w > 0.5 || S.noStep ? Math.min(0, c) * Math.exp(-Math.pow((x0 - x) / L, 2)) : Math.min(0, x > -R.F.aft ? keelY(x) : keelY(-R.F.aft) * Math.exp(x + R.F.aft)); } return b * k - l;
+}
+const WINDA = over(arrow(CC.wind, 0.09)), CGB = over(mesh(new T.SphereGeometry(0.07, 18, 12), new T.MeshBasicMaterial({ color: lin(CC.weight) })));
+// Geplanter Kurs beim Rollen mit Seitenwind: Striche auf dem Wasser
+const TRK = group(scene); { const m = new T.MeshBasicMaterial({ color: lin('#ffe08a'), transparent: true, opacity: 0.9 }); for (let i = 0; i < 17; i++) { const k = mesh(new T.PlaneGeometry(1.5, 0.16), m, TRK, [(i - 8) * 3, 0.14, 0]); k.rotation.x = -Math.PI / 2; k.renderOrder = 3; } TRK.rotation.y = -START.h; TRK.visible = false; }
+function placeSigns(dt) {
+  TRK.visible = S.mode === 'taxi' && !!S.side; if (TRK.visible) TRK.position.set(-Math.cos(START.h), 0, -Math.sin(START.h)).multiplyScalar((SIM.x * 0.8) % 3);
+  const s = SIM, W = S.m * R.G, on = S.force, cg = AC.localToWorld(CGM.clone()), z = 1.0, H = s.H || {}, rest = S.mode === 'rest', lift = rest ? 0 : s.A.L, f = fwd(), bk = f.clone().negate();
+  const put = (a, p, d, n) => { a.set(p, d, n > 0.05 ? n : 0); }; const o = [Math.cos(POS.h), Math.sin(POS.h)]; void o; const hv = on === true || on === 'v', hh = on === true || on === 'h', sd = side1(z);
+  put(AR.weight, cg.clone().add(V(0, 0, 0)), DN, hv || rest && on ? W * KV : 0); CGB.visible = !!on && (on !== 'h' && S.view !== 'top' || S.mode === 'air'); CGB.position.copy(cg);
+  put(AR.lift, onAC(-1.15, 1.12, 0), UP, hv ? Math.min(lift, W * 1.15) * KV : 0);
+  const buo = rest ? 0 : s.air ? 0 : H.B, dyn = rest || s.air ? 0 : H.L, xb = lerp(0.5, 0.2, NOW.w);
+  put(AR.buoy, at3(-0.55, -NOW.d + 0.0, 1.12).add(V(0, NOW.z, 0)), UP, hv ? buo * KV : 0); put(AR.dyn, at3(Math.max(0.35, Math.min(1.6, (H.Lk || 0) * 0.62)), -NOW.d * 0.8, 1.12), UP, hv ? dyn * KV : 0); void xb;
+  for (const [a, q, i] of [[AR.bl, -1, 0], [AR.br, 1, 1]]) put(a, at3(0.4, -0.25, q * R.F.zc), UP, rest && on ? RST.B[i] * KV * 0.9 : 0);
+  put(AR.thrust, onAC(1.1, 0, 0), f, hh && !rest ? s.T * KH : 0); put(AR.wdrag, at3(-0.05, -NOW.d * 0.5 + 0.02, 1.12).addScaledVector(sd, 0.0), bk, hh && !rest && !s.air ? H.R * KH : 0); put(AR.adrag, onAC(-6.2, 0.35, 0), bk, hh && !rest ? s.A.D * KH : 0);
+  // Druck am Boden: hydrostatisch mit der Tiefe, im Gleiten vor allem kurz hinter dem vordersten benetzten Punkt
+  const show = S.press && !s.air; let mx = 1e-6; const L = PRS.map((a, i) => { const x = lerp(-R.F.aft + 0.1, R.F.fore - 0.35, i / (PRS.length - 1)), y = keelY(x), hol = x < 0 && !S.noStep ? 0.13 * NOW.w : 0, hd = Math.max(0, -y - hol) * 9810, xi = (NOW.xw - x) / Math.max(0.3, NOW.xw), pd = x > 0 && xi > 0 ? 0.5 * 1000 * NOW.V * NOW.V * 0.16 * Math.sin(Math.max(1, NOW.t) * DEG) * (0.5 + 1.9 * Math.exp(-Math.pow((xi - 0.10) / 0.16, 2)) + 0.4 * (1 - xi)) * NOW.w : 0, p = hd * (1 - 0.4 * NOW.w) + pd; mx = Math.max(mx, p); return [a, x, y, p]; });
+  for (const [a, x, y, p] of L) { const l = show && p > 0.03 * mx ? 0.12 + 0.75 * p / Math.max(mx, 2600) : 0; a.set(at3(x, y - l - 0.01, 1.12), UP, l); }
+  FLOW.visible = !!S.flow && !s.air && NOW.V > 0.4; if (FLOW.visible) { flowT += dt * NOW.V * (S.slow ? 0.35 : 1) * 0.28; const D1 = 14 / 15; let i = 0; for (let j = 0; j < 5; j++) for (let k = 0; k < 15; k++) { const x = 5 - (((k + j * 0.37) * D1 + flowT) % 14), l = LAY[j], y0 = flowY(x + 0.16, l), y1 = flowY(x - 0.16, l), a = Math.atan2(y0 - y1, 0.32), p = at3(x, (y0 + y1) / 2, 1.12 + R.F.b * 0.42), d = f.clone().multiplyScalar(Math.cos(a)).setY(Math.sin(a)); _qq.setFromUnitVectors(UP, d); _s.set(1, 0.34, 1); _m4.compose(p, _qq, _s); FLOW.setMatrixAt(i++, _m4); } FLOW.instanceMatrix.needsUpdate = true; }
+  // Wind von rechts (Weltrichtung fest)
+  if (S.side) { const a = START.h + 90 * DEG, d = V(-Math.cos(a), 0, -Math.sin(a)); WINDA.set(d.clone().multiplyScalar(-7.4).setY(1.2).add(V(Math.cos(START.h), 0, Math.sin(START.h)).multiplyScalar(-4.5)), d, 2.4); } else if (S.wind && S.showWind) { const d = V(-Math.cos(START.h), 0, -Math.sin(START.h)).multiplyScalar(Math.sign(S.wind)); WINDA.set(d.clone().multiplyScalar(-6.6 - (S.wind < 0 ? 3.5 : 0)).setY(1.6 + (SIM.air ? SIM.z : 0)), d, 0.7 + Math.abs(S.wind) * 0.12); } else WINDA.visible = false;
+}

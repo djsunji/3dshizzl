@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>Sea Fog · ATPLReady</title>
+<meta name="claude:search" content="Interactive 3D sea fog (haar, advection fog) for pilot theory (050 Meteorology). Warm, moist air crosses the cold North Sea and hides the real Scottish coast around Aberdeen: volumetric fog calculated from sea temperature, dew point, wind and sun. Section along the wind, a June day at Aberdeen airport with sea breeze, METAR and RVR, an A321neo approach with four decisions, and arctic sea smoke. 23 lessons with questions and endless practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#dfe7f1;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0b1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+/* Beschriftungen im Bild */
+.lbl.ac{background:#0b2350;color:#fff;border:0;border-radius:7px;padding:3px 7px 4px;font:800 11px/1.15 var(--ar-font);letter-spacing:.01em;transform:translate(-50%,calc(-100% - 10px));box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.lbl.ac small{color:#e4ebf6;font:500 10px/1.2 var(--ar-font)}
+.lbl.ac.own{background:#d6246e}
+.lbl.ac.own small{color:#ffe6ef}
+.lbl.st{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-radius:7px;padding:3px 7px 4px 6px;font:700 11px/1.2 var(--ar-font);letter-spacing:0;transform:translate(-50%,calc(-100% - 8px));box-shadow:0 2px 8px rgba(14,27,44,.2)}
+.lbl.st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px;vertical-align:0}
+.lbl.st small{color:#5a6b80;font:500 10px/1.2 var(--ar-font);margin-left:12px}
+.lbl.tag,.lbl.note{background:rgba(255,255,255,.95);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px 4px;font:700 11px/1.25 var(--ar-font);letter-spacing:0;box-shadow:0 2px 10px rgba(14,27,44,.18)}
+.lbl.tag{transform:translate(-50%,calc(-100% - 6px))}
+.lbl.tag small,.lbl.note small{color:#5a6b80;font:500 10.5px/1.25 var(--ar-font)}
+.lbl.note.up{transform:translate(-50%,calc(-100% - 10px))}
+:root[data-theme=dark] #labels .lbl.st,:root[data-theme=dark] #labels .lbl.note,:root[data-theme=dark] #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb;box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+:root[data-theme=dark] #labels .lbl.st small,:root[data-theme=dark] #labels .lbl.note small,:root[data-theme=dark] #labels .lbl.tag small{color:#a8b6ca}
+:root[data-theme=dark] #labels .lbl.ac{box-shadow:0 2px 8px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) #labels .lbl.st,:root:not([data-theme=light]) #labels .lbl.note,:root:not([data-theme=light]) #labels .lbl.tag{background:rgba(13,21,37,.94);color:#eaf1fb}
+  :root:not([data-theme=light]) #labels .lbl.st small,:root:not([data-theme=light]) #labels .lbl.note small,:root:not([data-theme=light]) #labels .lbl.tag small{color:#a8b6ca}
+}
+/* Ansage oben links: was gerade passiert */
+#call{position:absolute;left:16px;top:14px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 300px);padding:8px 14px 9px 11px;border-radius:13px;background:rgba(6,10,17,.88);border-left:5px solid var(--c,#fff);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}
+#call small{flex:none;font:700 10px/1.2 var(--ar-font);letter-spacing:.07em;text-transform:uppercase;color:#b6c3d4}
+#call b{font:700 15px/1.2 var(--ar-font);color:var(--c)}
+#call.red{--c:#ff7a85}#call.amber{--c:#ffc233}#call.green{--c:#42e283}#call.blue{--c:#a9cbff}
+:root[data-theme=dark] #call{box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1)}
+/* Werte oben rechts: wahr und angezeigt */
+#hud{width:252px;padding:9px 11px 10px;pointer-events:auto}
+#hud .hh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#hud .hh b{font:700 12.5px/1.2 var(--ar-font);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.25}
+#hud th{font:600 10.5px/1.2 var(--ar-font);color:var(--ar-muted);text-align:right;padding:2px 0 3px 6px}
+#hud th:first-child{text-align:left;padding-left:0}
+#hud td{padding:3px 0 3px 6px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--ar-border);white-space:nowrap}
+#hud td:first-child{text-align:left;padding-left:0;color:var(--ar-muted)}
+#hud td.bad{color:var(--ar-bad);font-weight:700}
+#hud td.ok{font-weight:700}
+#hud canvas{display:block;width:100%;height:auto;border-radius:10px;margin-top:6px}
+#hud canvas[hidden],#hud table[hidden],#hud.empty{display:none}
+#hud .cap{margin-top:5px;font-size:11px;line-height:1.35;color:var(--ar-muted)}
+#hud .cap:empty{display:none}
+#hint{max-width:calc(100% - 300px)}
+/* Zeit: abspielen, anhalten, springen */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover{background:var(--ar-accent-bg)}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tSl{width:clamp(80px,22cqw,240px);height:26px;margin:0;touch-action:pan-x}
+#tOut{flex:none;min-width:44px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(78% - 190px)}}
+@container stage (max-width:800px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+@container stage (max-width:540px){#tSl{width:70px}}
+/* Handy: kurzer Titel, Fach klein, damit beides in die Kopfzeile passt */
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+/* Bausteine im Menü */
+.scr{display:block;width:100%;height:auto;margin:4px 0 0;border-radius:14px;touch-action:manipulation}
+.scr.sq{max-width:300px;margin-left:auto;margin-right:auto}
+.scr.chart{background:var(--ar-bg);border:1px solid var(--ar-border)}
+.scrcap{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--ar-muted)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+.pick button:disabled{opacity:.42;cursor:default}
+.pick .wide{grid-column:1/-1}
+.evs{display:grid;gap:6px;margin-top:8px}
+.ev{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:1px 10px;width:100%;padding:7px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);text-align:left;cursor:pointer}
+.ev:hover{border-color:var(--ar-primary)}
+.ev.now{border-color:var(--ar-primary);background:var(--ar-accent-bg)}
+.ev span{grid-row:span 2;font:700 12px/1 var(--ar-font);color:var(--ar-muted);font-variant-numeric:tabular-nums}
+.ev b{font:700 13px/1.3 var(--ar-font)}
+.ev small{font-size:11.5px;line-height:1.3;color:var(--ar-muted)}
+.legend{margin-top:8px}
+.legend i{height:4px}
+.legend i.th{height:2px;background:repeating-linear-gradient(90deg,var(--c) 0 4px,transparent 4px 7px)}
+.slrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;font-weight:600;font-size:14px}
+.slrow output{color:var(--ar-muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.box{margin-top:10px}
+.box[hidden]{display:none}
+.btn.wide{width:100%;margin-top:10px}
+@media (max-width:820px){
+  .lbl.st,.lbl.note,.lbl.tag{font-size:10px}.lbl.st small,.lbl.note small,.lbl.tag small{font-size:9.5px}
+  #hud{width:168px;padding:6px 8px}
+  #hud .hh{display:none}
+  #hud table{font-size:10.5px}
+  #hud th{font-size:9.5px}
+  #hud td{padding:2px 0 2px 4px;white-space:normal}
+  #hud td:first-child{white-space:nowrap}
+  #hud canvas{margin-top:2px}
+  #hud .cap{display:none}
+  #hud tr.mi{display:none}
+  #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px 8px 3px 3px;border-radius:13px;gap:4px}
+  #timebar button{min-height:30px;min-width:30px}
+  #timebar .sec{display:none}
+  #tSl{width:clamp(70px,calc(100cqw - 290px),130px)}
+  #tOut{min-width:36px;font-size:11.5px}
+  #call{left:8px;top:50px;max-width:calc(100% - 190px);padding:5px 10px 6px 8px;gap:7px;border-radius:11px;border-left-width:4px}
+  #call b{font-size:12px}
+  #call small{font-size:9px}
+  #hint{display:none}
+}
+/* Sea Fog */
+@media (min-width:821px){#stage:has(#timebar[hidden]) #camSeg{max-width:calc(100% - 32px)}}
+.quiz-on #hud{display:none!important}
+#hud.empty,#timebar[hidden],#camSeg[hidden]{display:none!important}
+#hud td.warn{color:#b26a00;font-weight:700}#hud td.cold{color:var(--ar-primary);font-weight:700}
+.verdict{margin-top:10px;padding:10px 12px;border-radius:12px;border-left:4px solid var(--ar-primary);background:var(--ar-accent-bg);font-size:13.5px;line-height:1.45}
+.verdict.good{border-color:var(--ar-good);background:var(--ar-good-bg)}
+.verdict.bad{border-color:var(--ar-bad);background:var(--ar-bad-bg)}
+.pick button[aria-pressed=true]{box-shadow:0 0 0 1px var(--ar-primary)}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.tbl td{padding:8px 0;border-top:1px solid var(--ar-border)}
+.tbl td:last-child{text-align:right;font-weight:600}
+.tbl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.qz{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.qz button{min-height:52px;padding:8px 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:600 14px/1.2 var(--ar-font);cursor:pointer;text-align:left}
+.qz button:not(:disabled):hover{border-color:var(--ar-primary)}
+.qz .ok{border-color:var(--ar-good);background:var(--ar-good-bg);color:var(--ar-good)}
+.qz .bad{border-color:var(--ar-bad);background:var(--ar-bad-bg);color:var(--ar-bad)}
+.qzs{font-size:14px}.qzs b{font-size:20px}
+.ul{margin:8px 0 0;padding-left:18px;list-style:disc;font-size:13.5px;line-height:1.5}
+@media (max-width:820px){#stage #call{top:46px;max-width:calc(100% - 174px)}#stage:has(#timebar[hidden]) #camSeg{max-width:calc(100% - 16px)}#hud td:last-child{white-space:nowrap}#hud{width:150px}#hud .cap{display:none}}
+@container stage (max-width:540px){#hud table{font-size:10px}}
+@media (min-width:821px){@container stage (max-width:700px){#camSeg{max-width:none!important}#timebar input{min-width:40px}}}
+@container stage (max-width:700px){#camSeg{flex-wrap:nowrap}#camSeg button{padding-left:7px;padding-right:7px}#stage:has(#timebar:not([hidden])) #camSeg button{padding-left:4.5px;padding-right:4.5px}}
+.qzq{margin-top:10px;font-weight:600;font-size:15px;line-height:1.45}
+.qzq code,.evs code{display:block;font:600 12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--ar-bg);border:1px solid var(--ar-border);overflow-wrap:anywhere}
+.qz.one{grid-template-columns:1fr}
+.evs .ev small{font-family:ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;color:var(--ar-text)}
+.ev.sg{grid-template-columns:minmax(0,1fr);cursor:default}
+.ev.sg b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;overflow-wrap:anywhere}
+.ev.sg small{font-family:var(--ar-font);color:var(--ar-muted)}
+.rl-exam b~b{display:inline;font:inherit;font-weight:700;text-transform:none;letter-spacing:0}
+.legend i.gr{width:64px;height:8px;border-radius:4px;background:linear-gradient(90deg,#2766d8,#57b2f0,#ffd76a,#f0641e)}
+@media (max-width:820px){#hud{width:158px}}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>Sea Fog</h1><p>Warm air over a cold sea · why the coast disappears in fog while the sun shines inland</p></div><span class="ar-chip" title="050 Meteorology">050 Meteorology</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of sea fog on the coast near Aberdeen">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Building the coast …</div>
+  <div id="err">This device cannot show the 3D view because WebGL 2 is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to look around, scroll or pinch to zoom.</p>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="hud"><div class="hh"><b id="hudT">Air on its way to the shore</b></div><canvas id="hudC" width="480" height="330" hidden></canvas><table id="hudTab"></table></div>
+  <div id="timebar" hidden role="group" aria-label="Time"><button type="button" id="playBtn" aria-label="Pause" title="Pause or play (space)"></button><button type="button" class="sec" id="restartBtn" aria-label="From the start" title="From the start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14l-9.5-7z"/></svg></button><input type="range" id="tSl" min="0" max="100" step="0.1" value="0" aria-label="Time"><output id="tOut"></output></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="coast" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11h10a3.6 3.6 0 0 0 .4-7.1A5.4 5.4 0 0 0 7 4.2 3.5 3.5 0 0 0 7 11zM3 16c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0M3 20c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0"/></svg>Coast</button><button type="button" class="ar-tab" role="tab" data-tab="day" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Day</button><button type="button" class="ar-tab" role="tab" data-tab="flight" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l18-8-6 16-3-7z"/></svg>Flight</button><button type="button" class="ar-tab" role="tab" data-tab="practice" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18v.5M4 4h16v17H4z"/></svg>Practice</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Each one sets up the weather and the view.</p>
+    <div class="les" id="lessons"></div>
+    <h3 class="ar-h3">Show</h3>
+    <label class="opt"><span><b>Labels</b><small>Names in the 3D view</small></span><input type="checkbox" class="ar-sw" id="lblBtn" checked></label>
+    <h3 class="ar-h3">In numbers</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">Coast, hills, forests and towns are real. The fog is calculated: the model follows the air along the wind, cools it over the sea and heats it over the land. Heights are stretched 1.8 times in the wide views and 60 times in the section. Views at the shore, at the airport and in flight are true to scale.</p>
+    <p class="ar-intro">Fog depth, visibility, the sea temperature pattern and the day at the airport are teaching values. Real fog is patchier and often surprises the forecasters. Time runs faster than in reality. Buildings are simplified.</p>
+    <p class="ar-intro">Aircraft: A321neo. Land cover: © ESA WorldCover project 2021, contains modified Copernicus Sentinel data (CC BY 4.0). Heights: Terrain Tiles on AWS. Teaching model, <b>not for flight planning</b>.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="coast" hidden>
+    <p class="ar-intro">Mix the ingredients yourself. The fog answers at once.</p>
+    <div class="verdict" id="lkV"></div>
+    <h3 class="ar-h3">Situations</h3><div class="pick" id="cSeg"></div>
+    <h3 class="ar-h3">Ingredients</h3>
+    <div class="slrow"><span>Sea temperature at the coast</span><output id="oTs"></output></div><input type="range" id="rTs" min="4" max="16" step="1" aria-label="Sea temperature at the coast">
+    <div class="slrow"><span>Air temperature</span><output id="oTa"></output></div><input type="range" id="rTa" min="-12" max="26" step="1" aria-label="Air temperature">
+    <div class="slrow"><span>Dew point</span><output id="oTd"></output></div><input type="range" id="rTd" min="-14" max="22" step="1" aria-label="Dew point">
+    <div class="slrow"><span>Wind direction</span><output id="oDir"></output></div><input type="range" id="rDir" min="0" max="355" step="5" aria-label="Wind direction">
+    <div class="slrow"><span>Wind speed</span><output id="oV"></output></div><input type="range" id="rV" min="0" max="35" step="1" aria-label="Wind speed">
+    <div class="slrow"><span>Sun on the land</span><output id="oHeat"></output></div><input type="range" id="rHeat" min="0" max="100" step="5" aria-label="Sun on the land">
+    <h3 class="ar-h3">Show</h3><div class="pick" id="shSeg"></div>
+    <div class="legend" id="lg"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="day" hidden>
+    <p class="ar-intro">A sunny day in June at Aberdeen Airport, 8 km from the sea. The fog comes twice: with the night, and with the sea breeze. Times are UTC, local time is one hour later.</p>
+    <h3 class="ar-h3">Reports from the airport</h3><div class="evs" id="repL"></div>
+  </div>
+
+  <div class="ar-panel" data-panel="flight" hidden>
+    <p class="ar-intro">You approach Aberdeen from the south at 14:36 UTC. The fog has just reached the airport. What do you do?</p>
+    <h3 class="ar-h3">Your decision</h3><div class="pick" id="rSeg"></div>
+    <div class="verdict" id="rtV"></div>
+    <dl class="facts" id="rtF"></dl>
+  </div>
+
+  <div class="ar-panel" data-panel="practice" hidden>
+    <p class="ar-intro">Read, look and decide. The picture shows the situation after your answer.</p>
+    <p class="qzs" id="qzS"></p>
+    <p class="qzq" id="qzQ"></p>
+    <div class="qz one" id="qzO"></div>
+    <div class="verdict" id="qzW" hidden></div>
+    <button type="button" class="btn prim wide" id="qzN">Skip this one ›</button>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="schottland-data.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*JETS*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
