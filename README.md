@@ -489,7 +489,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (13)</summary>
+<summary><b>082 Principles of Flight (H)</b> (14)</summary>
 
 **Rotor aerodynamics**
 
@@ -509,6 +509,10 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Slope landing & rollover**
 
 - [Slope Landing & Dynamic Rollover](slope-rollover/)
+
+**Low-g & mast bumping**
+
+- [Low-G & Mast Bumping](low-g/)
 
 **Ground resonance**
 
