@@ -78,7 +78,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (43)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (44)</summary>
 
 **Engines & propellers**
 
@@ -90,6 +90,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Turbine Blades, Cooling & Creep](turbinenschaufeln/)
 - [Fan Blade-Off & Containment](blade-off/)
 - [Inside the Combustion Chamber](brennkammer/)
+- [Engine Inspection & Borescope](borescope/)
 - [Engine Start & Malfunctions](triebwerksstart/)
 - [Engine Oil & Bearings](engine-oil/)
 - [Auxiliary Power Unit](apu/)
