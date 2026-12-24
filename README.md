@@ -30,14 +30,15 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-315 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+316 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
-<summary><b>010 Air Law</b> (24)</summary>
+<summary><b>010 Air Law</b> (25)</summary>
 
 **Rules & airspace**
 
 - [Rules of the Air: Right of Way, Lights & Interception](vorflug/)
+- [VMC Minima & Special VFR](vmc-minima/)
 - [Airspace Structure & Classes](luftraum/)
 - [Drones & U-space](drohnen/)
 - [Air Traffic Services](flugsicherung/)
