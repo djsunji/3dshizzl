@@ -92,12 +92,13 @@ function camPose0(id) {
   const as = Math.max(0.5, camera.aspect), f = Math.max(phone() ? 1.15 : 1, 1.25 / as), a = S.ac, t = anchor(id);
   if (id === 'chase') { const L = TYPES.c172.len, d = dirT(a.h), n = dirT(a.h + 90), b = L * 3.8 * f; return { t: t.clone().add(V(d.x * L * 6, L * 0.1, d.z * L * 6)), p: t.clone().add(V(-d.x * b + n.x * b * 0.3, L * 1.15 * f, -d.z * b + n.z * b * 0.3)) }; }
   if (inCab(id)) { const d = dirT(a.h), hx = TYPES.c172.len * 0.1, e = V(a.x + d.x * hx, Y(a.ft) + 0.002, a.z + d.z * hx); return { p: e, t: e.clone().add(V(d.x * 2, -2 * Math.tan(5 * DEG), d.z * 2)) }; }
-  if (id === 'stn') { const w = (S.ant === 'ring' ? 0.0075 : 0.0034) * f * (phone() && S.inst && !S.quiz && auxOn() ? 1.2 : 1), c = V(STN.x, antY() - (S.ant === 'ring' ? 0.0006 : 0.0001), STN.z); return { t: c, p: c.clone().add(V(-0.35, 0.62, 1).normalize().multiplyScalar(w)) }; }
+  if (id === 'stn' && S.ant === 'ring' && !S.quiz && !auxOn()) { const c = V(STN.x + 0.0012, antY() - 0.0032, STN.z); return { t: c, p: c.clone().add(V(-0.42, 0.42, 1).normalize().multiplyScalar(0.0165 * f)) }; }   // ohne Kurve: der ganze Platz mit Haus und Zaun
+  if (id === 'stn') { const w = (S.ant === 'ring' ? (phone() ? 0.0075 : 0.0086) : 0.0034) * f * (phone() && S.inst && !S.quiz && auxOn() ? 1.2 : 1), c = V(STN.x, antY() - (S.ant === 'ring' ? 0.0006 : 0.0001), STN.z); return { t: c, p: c.clone().add(V(-0.35, 0.62, 1).normalize().multiplyScalar(w)) }; }
   const two = S.inst && !S.quiz && auxOn(), r = box(id).r * f * (two && !(id === 'top' && isFlight()) ? 1.32 : phone() ? 1.12 : 1);
   if (id === 'side') return { t, p: V(t.x - r * 0.1, t.y + r * 0.26, t.z + r * 2.2) };
   if (id === 'top') return { t, p: t.clone().add(V(0, r * 2.75, 0.02)) };
   if (S.scn === 'low') return { t, p: t.clone().add(V(0.75, 0.9, 0.3).normalize().multiplyScalar(r * 2.6)) };
-  return { t, p: t.clone().add(V(0.12, 0.62, 0.85).normalize().multiplyScalar(r * 2.5)) };
+  return { t, p: t.clone().add(V(0.12, 0.52, 0.88).normalize().multiplyScalar(r * 2.5)) };
 }
 let tw = null, lastAnchor = null, lastTrk = 0, lastR = 0;
 function showBtn(id) { const s = $('#camSeg'), b = s.querySelector(`[data-v="${id}"]`); if (b && s.scrollWidth > s.clientWidth) s.scrollLeft = b.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; }
@@ -177,7 +178,7 @@ let rsT = 0; window.addEventListener('resize', () => { resize(); clearTimeout(rs
 function changed() { dirty = true; }
 new MutationObserver(() => applyTheme()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
-function haze() { const k = inCab(S.view) || S.view === 'chase' ? 0.02 : S.view === 'top' ? 0.004 : 0.009; scene.fog.density += (k - scene.fog.density) * 0.12; skyU.uHazeC.value.set(TH.fog); }
+function haze() { const k = inCab(S.view) || S.view === 'chase' ? 0.02 : S.view === 'top' ? 0.004 : 0.0125; scene.fog.density += (k - scene.fog.density) * 0.12; skyU.uHazeC.value.set(TH.fog); }
 
 /* ---------- Bildschleife ---------- */
 let last = performance.now(), lastUi = 0;
@@ -187,7 +188,7 @@ function render(now) {
     followCam(); if (tw) { camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e); camera.lookAt(controls.target); if (u >= 1) tw = null; }
   } else { followCam(); if (!inCab(S.view)) controls.update(); }
   const g = hAt(camera.position.x, camera.position.z) + (nah() ? 0.0025 : 0.02); if (!inCab(S.view) && camera.position.y < g) camera.position.y = g;
-  scaleAc(); placeAc(); showFields(); drawTrail(); drawLines(); drawWind(); { const k = S.view === 'top' ? 1.6 : 1; DFM.forEach(g => g.scale.setScalar(clamp(camera.position.distanceTo(g.position) * 0.03, 1, 3) * k)); } CU.step(); TREES.step(camera.position, window.VDF_STOP); waterU.uT.value = now / 1000; haze();
+  scaleAc(); placeAc(); showFields(); drawTrail(); drawLines(); drawWind(); { const k = S.view === 'top' ? 1.6 : 1; DFM.forEach(g => g.scale.setScalar(clamp(camera.position.distanceTo(g.position) * 0.03, 1, 3) * k)); } placeBeacon(); CU.step(); TREES.step(camera.position, window.VDF_STOP); waterU.uT.value = now / 1000; haze();
   { const fp = nah() ? anchor('stn') : OWN.position, nr = clamp(Math.min(camera.position.y - hAt(camera.position.x, camera.position.z), inCab(S.view) ? 9 : camera.position.distanceTo(fp)) * 0.05, 0.0002, 1.5); if (Math.abs(nr - camera.near) > camera.near * 0.1) { camera.near = nr; camera.updateProjectionMatrix(); } }
   syncLabels(); renderer.render(scene, camera); updLabels(); updCall(now); drawInst();
 }

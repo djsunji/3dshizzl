@@ -10,9 +10,10 @@ A3.ROOT.traverse(c => { if (c.isSprite || (c.userData && c.userData.kind === 'be
 const PROPS = [];
 TYPES.c172.base = (() => {
   const c = makeC172(T), r = c.root; r.rotation.z = 0; r.updateMatrixWorld(true);
+  // Die Höhenbilder (Nieten, Sicken) gelten in Metern, hier ist 1 = 1 km: ohne Umrechnung wären sie tausendmal zu tief.
   // Cessna-Farben sind für sRGB-Ausgabe nach linear gerechnet; diese Bühne gibt linear aus: zurückrechnen
   if (c.byId.propeller) PROPS.push(c.byId.propeller.g || c.byId.propeller.group);
-  r.traverse(o => { if (o.userData && o.userData.part) o.userData = {}; for (const m of o.material ? [].concat(o.material) : []) { if (m._lin) continue; m._lin = 1; if (m.envMapIntensity !== undefined) m.envMapIntensity *= 0.35; if (m.color) m.color.convertLinearToSRGB().multiplyScalar(0.88); if (m.emissive) m.emissive.convertLinearToSRGB(); } });
+  r.traverse(o => { if (o.userData && o.userData.part) o.userData = {}; for (const m of o.material ? [].concat(o.material) : []) { if (m._lin) continue; m._lin = 1; if (m.envMapIntensity !== undefined) m.envMapIntensity *= 0.45; if (m.bumpMap) m.bumpScale *= 0.001; if (m.color) m.color.convertLinearToSRGB().multiplyScalar(0.82); if (m.emissive) m.emissive.convertLinearToSRGB(); } });
   return centre(TYPES.c172, r);
 })();
 const shTex = (() => {
@@ -39,11 +40,14 @@ function placeAc() {
 function scaleAc() { const real = inCab(S.view) || S.view === 'chase' || S.view === 'stn', f = (g, L) => g.scale.setScalar(real ? 1 : clamp(camera.position.distanceTo(g.position) * PX.k * 60 / L, 1, 1400)); f(OWN, TYPES.c172.len); if (S.fix > 1 && !real) OWN.scale.multiplyScalar(0.55); f(OTH, TYPES.a321.len); }
 // Spur: geflogener Weg; an jeder Peilung ein kurzer Strich in Richtung der Nase
 const TRAILM = tubes(2.8), REPM = tubes(3.2), PLANM = tubes(2.2); [[PLANM, 5.8], [TRAILM, 6], [REPM, 6.2]].forEach(([m, o]) => { m.renderOrder = o; scene.add(m); }); let trK = '';
+// Vorhang unter der Spur bis zum Boden: zeigt Höhe und Lage über Grund
+const CURT = new T.Mesh(new T.BufferGeometry(), new T.ShaderMaterial({ uniforms: { uC: { value: new T.Color('#d6246e') } }, transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: 'attribute float aH; varying float vH; void main(){ vH = aH; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform vec3 uC; varying float vH; void main(){ gl_FragColor = vec4(mix(uC, vec3(1.0), 0.18), 0.05 + 0.33 * vH * vH); }' })); CURT.frustumCulled = false; CURT.raycast = () => {}; CURT.renderOrder = 5.6; scene.add(CURT);
+function curtain(P) { const p = [], h = [], ix = []; P.forEach((q, i) => { p.push(q.x, q.y, q.z, q.x, Math.min(q.y, hAt(q.x, q.z)), q.z); h.push(1, 0); if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k, k - 1, k + 1); } }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('aH', new T.Float32BufferAttribute(h, 1)); g.setIndex(ix); CURT.geometry.dispose(); CURT.geometry = g; }
 const flNow = () => (S.scn === 'game' ? S.gm : isFlight() && S.scn !== 'low' ? flight(S.scn, S) : null);
 function drawTrail() {
-  const on = moving() && !inCab(S.view) && S.view !== 'stn' && !acHidden(); const F0 = on ? flNow() : null; TRAILM.visible = on && S.t > 1; PLANM.visible = !!F0 && S.plan && F0.want !== undefined; REPM.visible = !!F0 && S.rep && S.t > 1 && S.view !== 'chase'; if (!on) return; const k = [S.scn, S.t * 2 | 0, S.view, S.wk, S.wd, S.hb, S.plan, S.rep].join(); if (k === trK) return; trK = k;
+  const on = moving() && !inCab(S.view) && S.view !== 'stn' && !acHidden(); const F0 = on ? flNow() : null; TRAILM.visible = on && S.t > 1; CURT.visible = TRAILM.visible && S.view !== 'chase' && S.view !== 'top'; PLANM.visible = !!F0 && S.plan && F0.want !== undefined; REPM.visible = !!F0 && S.rep && S.t > 1 && S.view !== 'chase'; if (!on) return; const k = [S.scn, S.t * 2 | 0, S.view, S.wk, S.wd, S.hb, S.plan, S.rep].join(); if (k === trK) return; trK = k;
   const F = flNow(), P = [], n = 160; for (let i = 0; i <= n; i++) { const q = F ? F.P[Math.min(F.P.length - 1, Math.floor(S.t / DT * i / n))] : null, a = q ? { x: q[0], z: q[1], ft: q[2] } : place(S.scn, S, Math.max(0, S.t - 90 * (1 - i / n))); P.push(V(a.x, Y(a.ft), a.z)); }
-  P.push(V(S.ac.x, Y(S.ac.ft), S.ac.z)); if (S.t > 1) tubeGeo([{ p: P, c: '#d6246e', a: 0.95 }], TRAILM.geometry);;
+  P.push(V(S.ac.x, Y(S.ac.ft), S.ac.z)); if (S.t > 1) tubeGeo([{ p: P, c: '#e62a78', a: 1 }], TRAILM.geometry), curtain(P);
   if (F && S.plan) { const p0 = F.P[0], A = V(p0[0], Y(p0[2]), p0[1]), w = F.want; let L; if (S.scn === 'icpt') { const d = dirT(w + 180); L = seg(V(STN.x, Y(S.hft), STN.z), V(STN.x + d.x * 18, Y(S.hft), STN.z + d.z * 18), 50); } else L = seg(A, V(STN.x, Y(p0[2]), STN.z), 50); tubeGeo([{ p: L, c: CWNT, dash: 28 }], PLANM.geometry); }
   if (F && S.rep) { const L = F.R.filter((r, i) => r.t <= S.t && i % 2 === 0).map(r => { const d = dirT(r.h), A = V(r.x, Y(r.ft) + 0.02, r.z); return { p: [A, A.clone().add(V(d.x * 1.1, 0, d.z * 1.1))], c: '#ffffff' }; }); if (L.length) tubeGeo(L, REPM.geometry); }
 }

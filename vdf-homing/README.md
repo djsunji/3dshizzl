@@ -35,3 +35,4 @@ Vereinfacht oder angenommen:
 - Die Peilungen der drei Stationen für den Standort haben feste Fehler von +4°, −4° und +5°, damit das Fehlerdreieck sichtbar ist.
 - Peilung alle 20 Sekunden, im Anflug alle 10 Sekunden. Eigengeschwindigkeit 100 kt, im Anflug 90 kt.
 - Flugplatz, Gelände, Verfahren und die Stationen Waldau, Nordholz und Ostried sind erfunden. Flugzeuge sind aus der Ferne vergrössert.
+- Die Welle an der Antenne ist in der Länge massstäblich (2,5 m), ihr Ausschlag von rund 30 cm ist nur gezeichnet. Die Lichtsäule über der Station ist ein Zeichen, damit man sie von weitem findet.

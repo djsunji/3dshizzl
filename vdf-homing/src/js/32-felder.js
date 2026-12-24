@@ -29,15 +29,22 @@ const CONEH = 3.6, CONEM = (() => { const R = CONEH / Math.tan(NOBRG * DEG), g =
 
 /* ---------- Funkwelle: Kreise um das sendende Flugzeug, in einer Ebene durch Flugzeug und Station ---------- */
 const mkWave = c => { const m = new T.Mesh(new T.CircleGeometry(1, 96).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: { uT: { value: 0 }, uC: { value: new T.Color(c) }, uN: { value: 9 } }, transparent: true, depthWrite: false, side: T.DoubleSide, vertexShader: 'varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: 'uniform float uT; uniform float uN; uniform vec3 uC; varying vec2 vP; void main(){ float r = length(vP), w = pow(0.5 + 0.5 * cos((r * uN - uT) * 6.28318), 5.0); gl_FragColor = vec4(mix(uC, vec3(1.0), 0.3 * w), (0.05 + 0.5 * w) * smoothstep(1.0, 0.7, r) * smoothstep(0.02, 0.1, r)); }' })); m.frustumCulled = false; m.renderOrder = 4.5; m.raycast = () => {}; scene.add(m); return m; };
+  extensions: { derivatives: true },
+  // Wellenberg: feine helle Kante vorn, dahinter ein Schleier, der ausläuft; gegen aussen wird die Welle schwächer
+  fragmentShader: 'uniform float uT; uniform float uN; uniform vec3 uC; varying vec2 vP; void main(){ float r = length(vP), q = r * uN - uT, f = fract(q), d = min(f, 1.0 - f), a = max(fwidth(q), 0.0001), k = max(0.022, a * 1.1); float edge = 1.0 - smoothstep(k * 0.35, k, d), veil = pow(f, 3.5); float far = smoothstep(1.0, 0.55, r) * smoothstep(0.02, 0.09, r); gl_FragColor = vec4(mix(uC, vec3(1.0), 0.62 * edge), (0.03 + 0.40 * veil + 0.62 * edge) * far); }' })); m.frustumCulled = false; m.renderOrder = 4.5; m.raycast = () => {}; scene.add(m); return m; };
 const WVA = mkWave(CSIG), WVB = mkWave(CVAR), _x = V(0, 0, 0), _y = V(0, 0, 0), _z = V(0, 0, 0), _m = new T.Matrix4();
 function setWave(m, p, on) { m.visible = on; if (!on) return; const s = V(STN.x, antY(), STN.z), R = p.distanceTo(s) * 1.25; _x.subVectors(s, p).normalize(); _z.crossVectors(_x, _y.set(0, 1, 0)).normalize(); _y.crossVectors(_z, _x); _m.makeBasis(_x, _y, _z); m.quaternion.setFromRotationMatrix(_m); m.position.copy(p); m.scale.setScalar(R); m.material.uniforms.uN.value = clamp(R * 0.75, 4, 11); }
 
 /* ---------- Wellen an der Antenne: Summe aus direkter Welle und Echo, Wellenlänge 2.5 m in echter Grösse ---------- */
-const WSZ = 0.028, WAV = new T.Mesh(new T.PlaneGeometry(WSZ, WSZ).rotateX(-Math.PI / 2), fMat({ uA: { value: new T.Vector4(0, 1, 1, 0) }, uB: { value: new T.Vector4(0, 1, 0, 0) } }, `uniform vec4 uA; uniform vec4 uB;
-void main(){ vec2 p = vec2(vW.x - (${STN.x.toFixed(5)}), -(vW.z - (${STN.z.toFixed(5)}))) * 1000.0; float r = length(p), k = ${(TAU / STN.lam).toFixed(5)};
-  float f1 = dot(p, uA.xy) * k + uA.w + uW * 6.0, f2 = dot(p, uB.xy) * k + uB.w + uW * 6.0; vec2 s = uA.z * vec2(cos(f1), sin(f1)) + uB.z * vec2(cos(f2), sin(f2)); float c = s.x / max(uA.z, 0.2), w = pow(clamp(0.5 + 0.5 * c, 0.0, 1.2), 3.0);
-  gl_FragColor = vec4(mix(vec3(0.10, 0.36, 0.86), vec3(0.75, 0.88, 1.0), w), (0.12 + 0.6 * w) * smoothstep(${(WSZ * 490).toFixed(1)}, ${(WSZ * 300).toFixed(1)}, r)); }`)); WAV.renderOrder = 3.5; WAV.raycast = () => {}; scene.add(WAV);
+// Die Fläche schwingt mit (Ausschlag gezeichnet, rund 30 cm), das Licht zeigt Berg und Tal
+const WSZ = 0.03, WSEG = COARSE ? 110 : 180, WAVG = `uniform vec4 uA; uniform vec4 uB; const float WK = ${(TAU / STN.lam).toFixed(5)};
+float welleA(vec2 p, float t){ float f1 = dot(p, uA.xy) * WK + uA.w + t, f2 = dot(p, uB.xy) * WK + uB.w + t; return (uA.z * cos(f1) + uB.z * cos(f2)) / max(uA.z, 0.2); }
+`, WAV = new T.Mesh(new T.PlaneGeometry(WSZ, WSZ, WSEG, WSEG).rotateX(-Math.PI / 2), fMat({ uA: { value: new T.Vector4(0, 1, 1, 0) }, uB: { value: new T.Vector4(0, 1, 0, 0) } }, WAVG + `varying vec2 vL;
+void main(){ float c = clamp(welleA(vL, uW * 6.0), -1.2, 1.2), r = length(vL), e = 0.06; vec2 g = vec2(welleA(vL + vec2(e, 0.0), uW * 6.0) - c, welleA(vL + vec2(0.0, e), uW * 6.0) - c) / e * 0.3;
+  vec3 n = normalize(vec3(-g.x, 1.0, g.y)), v = normalize(cameraPosition - vW); float w = pow(clamp(0.5 + 0.5 * c, 0.0, 1.0), 2.2), sp = pow(max(dot(n, normalize(v + vec3(-0.74, 0.5, 0.36))), 0.0), 42.0), li = 0.72 + 0.38 * dot(n, normalize(vec3(-0.74, 0.5, 0.36)));
+  vec3 col = mix(vec3(0.03, 0.20, 0.62), vec3(0.20, 0.60, 1.0), w) * li + vec3(0.75, 0.90, 1.0) * (0.45 * sp + 0.22 * pow(w, 6.0));
+  gl_FragColor = vec4(col, (0.16 + 0.44 * w + 0.3 * sp) * smoothstep(14.6, 8.5, r) * smoothstep(0.15, 0.9, r)); }`, { vertexShader: `uniform float uW; varying vec3 vW; varying vec2 vL;
+` + WAVG + `void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vL = vec2(position.x, -position.z) * 1000.0; w.y += clamp(welleA(vL, uW * 6.0), -1.2, 1.2) * 0.0003 * smoothstep(14.6, 7.0, length(vL)); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }` })); WAV.renderOrder = 3.5; WAV.raycast = () => {}; scene.add(WAV);
 
 /* ---------- Linien ---------- */
 const RADM = tubes(1.5), NORM = tubes(3), LINKM = tubes(3.4, { depthTest: false }), RAYM = tubes(2.6, { depthTest: false }), ARCM = tubes(3.4, { depthTest: false }), WEDGE = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: CBRG, transparent: true, opacity: 0.28, depthWrite: false, side: T.DoubleSide })), HATM = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.55, depthWrite: false, depthTest: false, side: T.DoubleSide }));
@@ -66,6 +73,6 @@ function drawLines() {
 function showFields() {
   FU.uW.value = WT % (TAU * 100); const far = !inCab(S.view) && S.view !== 'stn', on = RX.flag !== 'idle' && !acHidden() && far && S.waves && S.scn !== 'game', a = S.ac;
   setWave(WVA, V(a.x, Y(a.ft), a.z), on); const o = S.oth ? OTHA() : null; setWave(WVB, o ? V(o.x, Y(o.ft), o.z) : V(0, 0, 0), on && !!o); WVA.material.uniforms.uT.value = WVB.material.uniforms.uT.value = WT / TAU * 6;
-  LFLD.visible = far && S.fld === 'los'; LFLD.position.y = Y(S.losFt); LFLD.material.uniforms.uH.value = Y(S.losFt); CONEM.visible = far && S.cone;
+  LFLD.visible = far && S.fld === 'los'; LFLD.position.y = Y(S.losFt); LFLD.material.uniforms.uH.value = Y(S.losFt); CONEM.visible = far && S.cone; CONEM.material.uniforms.uO.value = S.view === 'chase' ? 0.12 : 0.3;
   WAV.visible = S.view === 'stn' && RX.flag !== 'idle' && RX.flag !== 'los'; if (WAV.visible) { WAV.position.set(STN.x, antY() - 0.0002, STN.z); const W = RX.W, s = (u, w) => (w ? u.set(Math.sin(w.b * DEG), Math.cos(w.b * DEG), w.a, w.ph || 0) : u.set(0, 1, 0, 0)); s(WAV.material.uniforms.uA.value, W[0]); s(WAV.material.uniforms.uB.value, W[1]); }
 }

@@ -29,9 +29,13 @@ vec3 acker(vec2 p, float px){
   float hk = step(0.72, k.y) * step(0.3, vn(q * 7.0)); col = mix(col, vec3(0.135, 0.215, 0.10) * (0.75 + 0.5 * zack), hk * strich(e, 0.0028 + 0.0045 * zack, px));
   col = mix(col, vec3(0.60, 0.565, 0.47), 0.8 * strich(rand, 0.003, px));
   float al = step(0.45, h21(id + 3.0)); col = mix(col, vec3(0.13, 0.21, 0.10) * (0.75 + 0.5 * zack), al * strich(abs(rand - 0.011), 0.0022 + 0.0042 * zack, px));
-  return mix(col, vec3(0.375, 0.455, 0.215) * (0.93 + 0.14 * vn(p * 1.3)), 0.6 * smoothstep(0.008, 0.045, px));   // aus grosser Höhe ruhiger
+  // aus grosser Höhe ruhiger: jedes Gewann behält seine eigene Farbe (Wiese, Getreide, Stoppeln), dazu grosse helle und dunkle Räume
+  vec2 gk = h22(id + 5.1); float gt = gk.x + 0.5 * (vn(p * 0.22 + 4.0) - 0.5);
+  vec3 fern = mix(vec3(0.305, 0.43, 0.175), vec3(0.42, 0.515, 0.22), smoothstep(0.1, 0.6, gt)); fern = mix(fern, vec3(0.58, 0.55, 0.30), 0.62 * smoothstep(0.68, 0.98, gt));
+  fern *= (0.90 + 0.20 * gk.y) * (0.90 + 0.20 * fb(p * 0.45)) * (1.0 - 0.28 * strich(rand, 0.012, px));
+  return mix(col, fern, 0.76 * smoothstep(0.007, 0.04, px));
 }
-float wolkenschatten(vec2 p){ return 1.0 - 0.17 * smoothstep(0.5, 0.66, fb(p * 0.21 + 3.1)); }
+float wolkenschatten(vec2 p){ return 1.0 - 0.2 * smoothstep(0.5, 0.64, fb(p * 0.21 + 3.1)); }
 `;
 // Glatte Kurve durch Stützpunkte [x, z], alle `st` km ein Punkt
 function kurve(P, st) {
