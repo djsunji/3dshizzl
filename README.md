@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-269 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+270 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (24)</summary>
@@ -399,7 +399,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (25)</summary>
+<summary><b>081 Principles of Flight</b> (26)</summary>
 
 **Lift, drag & high speed**
 
@@ -411,6 +411,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Induced Drag & Winglets](winglets/)
 - [Ground Effect](ground-effect/)
 - [Wing Planforms & Configurations](fluegelformen/)
+- [Delta Wings & Vortex Lift](delta-wings/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
 - [Coffin Corner: Stall Meets Mach Limit](coffin-corner/)
 - [Sonic Boom & Area Rule](sonic-boom/)
