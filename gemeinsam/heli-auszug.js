@@ -1,6 +1,6 @@
 // Schneidet das Aussenmodell eines Hubschraubers aus seinen Quellen und verpackt es als Funktion für andere Seiten des Repos.
 //   const src = require('gemeinsam/heli-auszug.js')(repo, 'h145', 'makeH145');       // oder 'h125'
-// Auch 'uh-60'. Und 'r44' (mit Instrumentenkonsole: panel(werte) zeichnet sie neu).
+// Auch 'uh-60' und 'ch-47' (x = 0 mitten zwischen den beiden Rotoren). Und 'r44' (mit Instrumentenkonsole: panel(werte) zeichnet sie neu).
 //   window.makeH145(THREE, { low })  ->  { ROOT, byId, rotor(phi, zustand), lights(t, an) }
 // ROOT: Nase nach +x, y nach oben (0 = Unterkante der Kufen), z nach rechts, Rotormast bei x = 0, Masse in Metern.
 // Innere Bauteile (Triebwerke, Getriebe, Leitungen, Hydraulik, Kraftstoff) werden gebaut, weil sich die Teile aufeinander beziehen, und dann entfernt.
@@ -20,6 +20,10 @@ const ART = {
     lights: 'E.master = E.lights = on; E.land = !!land; setLights(t);' },
   'uh-60': { teile: /^(10|20|25|30)-/, weg: ['drive', 'engine', 'hyd', 'fuel', 'fire', 'elec'], behalten: ['exhausts', 'engine-intakes'], ohne: ['frames', 'control-rods', 'afcs-actuators', 'mixing-unit', 'stabilator-actuators'],
     rotor: 'E.nr = z.nr; E.lift = z.lift; E.coll = z.coll; E.cycX = z.lon || 0; E.cycY = z.lat || 0; setRotor(phi, E, 1);',
+    lights: 'E.volts = on ? 28 : 0; E.sw = { nav: on, strobe: on, beacon: on, land: !!land }; setLights(t);' },
+  // z: coll, lon (Differential Collective, + = Nase nach unten), lat und ped (rechts +), exag = Übertreibung der Scheibenneigung
+  'ch-47': { teile: /^(10|20|25|30)-/, weg: ['drive', 'engine', 'hyd', 'fuel', 'fire', 'elec', 'load'], behalten: ['exhausts'], ohne: ['frames', 'control-rods', 'afcs-actuators', 'mixing-unit', 'dash-actuator', 'lct-actuators'],
+    rotor: 'E.nr = z.nr; E.lift = z.lift; E.coll = z.coll; E.cycX = z.lon || 0; E.cycY = z.lat || 0; E.ped = z.ped || 0; E.lct = z.lct || 0; setRotor(phi, E, z.exag || 1);',
     lights: 'E.volts = on ? 28 : 0; E.sw = { nav: on, strobe: on, beacon: on, land: !!land }; setLights(t);' },
 };
 module.exports = function heliAuszug(repo, ordner, fn) {
