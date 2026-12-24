@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-312 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+313 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (24)</summary>
@@ -203,11 +203,12 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>033 Flight Planning</b> (14)</summary>
+<summary><b>033 Flight Planning</b> (15)</summary>
 
 **Plan & fuel**
 
 - [Flight Plan, NOTAM & Slots](flugplan/)
+- [Reading an Operational Flight Plan](ofp/)
 - [Fuel Planning](treibstoffplanung/)
 - [Fuel Tankering & Emissions](fuel-tankering/)
 - [Minimum Fuel & Mayday Fuel](minimum-fuel/)
