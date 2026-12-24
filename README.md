@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-279 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+283 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (24)</summary>
@@ -77,7 +77,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (38)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (40)</summary>
 
 **Engines & propellers**
 
@@ -88,6 +88,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Turbine Blades, Cooling & Creep](turbinenschaufeln/)
 - [Inside the Combustion Chamber](brennkammer/)
 - [Engine Start & Malfunctions](triebwerksstart/)
+- [Engine Oil & Bearings](engine-oil/)
 - [Auxiliary Power Unit](apu/)
 - [Engine Control & FADEC](fadec/)
 - [Electric & Hydrogen Propulsion](elektroantrieb/)
@@ -111,6 +112,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Reversers, Spoilers & Autobrake](reversers/)
 - [Electrical Basics](elektrik/)
 - [Emergency Electrical Power](notstrom/)
+- [Generators in Parallel](generatoren-parallel/)
 - [Air Conditioning & Bleed Air](klimaanlage/)
 - [Pressurisation, Oxygen & Hypoxia](druckkabine/)
 - [Water & Waste Systems](wasser/)
@@ -255,7 +257,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (45)</summary>
+<summary><b>050 Meteorology</b> (46)</summary>
 
 **Atmosphere**
 
@@ -284,6 +286,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Tropical Revolving Storms: Hurricanes, Typhoons & Cyclones](hurrikan/)
 - [Monsoon, ITCZ & Trade Winds](monsun/)
 - [Polar Lows & Arctic Cold-Air Outbreaks](polartief/)
+- [Lake-Effect Snow](lake-effect-snow/)
 
 **Local winds**
 
@@ -404,7 +407,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (27)</summary>
+<summary><b>081 Principles of Flight</b> (28)</summary>
 
 **Lift, drag & high speed**
 
@@ -415,6 +418,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Back Side of the Power Curve: Slower Needs More Thrust](power-curve/)
 - [Induced Drag & Winglets](winglets/)
 - [Ground Effect](ground-effect/)
+- [Frost on the Wing](wing-frost/)
 - [Wing Planforms & Configurations](fluegelformen/)
 - [Delta Wings & Vortex Lift](delta-wings/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
