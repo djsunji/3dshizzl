@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-321 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+331 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (26)</summary>
@@ -79,7 +79,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (44)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (46)</summary>
 
 **Engines & propellers**
 
@@ -106,6 +106,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Carburettor Icing & Mixture](vergaser/)
 - [Magnetos & Ignition](zuendung/)
 - [Turbocharger & Diesel Engine](turbolader/)
+- [Two-Stroke & Rotax Engines](two-stroke-rotax/)
 
 **Aircraft systems**
 
@@ -130,6 +131,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Airframe Loads & Fatigue](struktur/)
 - [How an Airliner Is Built](bauweise/)
+- [Hidden Composite Damage](hidden-composite-damage/)
 - [Fly-by-Wire: Control Laws & Protections](fly-by-wire/)
 - [Whole-Aircraft Parachute](airframe-parachute/)
 - [Principles of Flight & Aircraft Systems](e195-e2/)
@@ -182,7 +184,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>032 Performance</b> (11)</summary>
+<summary><b>032 Performance</b> (12)</summary>
 
 **Take-off & landing**
 
@@ -191,6 +193,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Intersection Take-off](intersection-takeoff/)
 - [Rejected Take-off](rejected-takeoff/)
 - [Hot & High Airports](hot-and-high/)
+- [Ferry Flights](ferry-flights/)
 - [Contaminated Runways & Braking](pistenzustand/)
 - [Light Aircraft Performance: Class B](klasse-b/)
 
@@ -245,13 +248,14 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>040 Human Performance</b> (18)</summary>
+<summary><b>040 Human Performance</b> (19)</summary>
 
 **Body & health**
 
 - [The Body in Flight: Heart, Blood, Hearing & G-Forces](koerper/)
 - [The Eye & Night Vision](auge/)
 - [Spatial Disorientation: Balance & Vision](orientierung/)
+- [Motion Sickness](motion-sickness/)
 - [Body Clock: Fatigue, Sleep & Jet Lag](muedigkeit/)
 - [Health & Toxic Hazards](gesundheit/)
 - [Cosmic Radiation](strahlung/)
@@ -274,7 +278,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (51)</summary>
+<summary><b>050 Meteorology</b> (53)</summary>
 
 **Atmosphere**
 
@@ -326,7 +330,9 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Jet Stream & Clear-Air Turbulence](jetstream/)
 - [High-Altitude Ice Crystals](ice-crystals/)
 - [Lightning & Static](blitzschlag/)
+- [Sprites & Blue Jets](sprites/)
 - [Fog & Low Visibility Operations](nebel/)
+- [Ice Fog & Diamond Dust](ice-fog/)
 - [White-out & Brown-out](whiteout/)
 - [Volcanic Ash: Avoidance & Encounter](vulkanasche/)
 - [Mountain Flying: Over the Gotthard in a C172](gebirgsflug/)
@@ -367,7 +373,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>062 Radio Navigation</b> (17)</summary>
+<summary><b>062 Radio Navigation</b> (18)</summary>
 
 **Radio aids & radar**
 
@@ -377,6 +383,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [DME from the Inside](dme/)
 - [NDB & ADF from the Inside](ndb/)
 - [VOR from the Inside](vor/)
+- [VDF & Homing](vdf-homing/)
 - [ILS from the Inside](ils/)
 - [GBAS & MLS](gbas-mls/)
 - [Primary, Secondary & Weather Radar](radar/)
@@ -436,7 +443,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (33)</summary>
+<summary><b>081 Principles of Flight</b> (35)</summary>
 
 **Lift, drag & high speed**
 
@@ -448,9 +455,11 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Induced Drag & Winglets](winglets/)
 - [Formation Flight & Wake Surfing](formation-flight/)
 - [Ground Effect](ground-effect/)
+- [Flying in Ground Effect Only: Ekranoplan](ekranoplan/)
 - [Frost on the Wing](wing-frost/)
 - [Wing Planforms & Configurations](fluegelformen/)
 - [Delta Wings & Vortex Lift](delta-wings/)
+- [Vortex Generators & Wing Fences](vortex-generators/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
 - [Coffin Corner: Stall Meets Mach Limit](coffin-corner/)
 - [Sonic Boom & Area Rule](sonic-boom/)
@@ -480,7 +489,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (12)</summary>
+<summary><b>082 Principles of Flight (H)</b> (13)</summary>
 
 **Rotor aerodynamics**
 
@@ -495,6 +504,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Engine failure & autorotation**
 
 - [Autorotation](autorotation/)
+- [Autogyro](autogyro/)
 
 **Slope landing & rollover**
 
