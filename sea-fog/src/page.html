@@ -143,7 +143,8 @@
 .ul{margin:8px 0 0;padding-left:18px;list-style:disc;font-size:13.5px;line-height:1.5}
 @media (max-width:820px){#stage #call{top:46px;max-width:calc(100% - 174px)}#stage:has(#timebar[hidden]) #camSeg{max-width:calc(100% - 16px)}#hud td:last-child{white-space:nowrap}#hud{width:150px}#hud .cap{display:none}}
 @container stage (max-width:540px){#hud table{font-size:10px}}
-@container stage (max-width:700px){#camSeg{flex-wrap:nowrap}#camSeg button{padding-left:7px;padding-right:7px}}
+@media (min-width:821px){@container stage (max-width:700px){#camSeg{max-width:none!important}#timebar input{min-width:40px}}}
+@container stage (max-width:700px){#camSeg{flex-wrap:nowrap}#camSeg button{padding-left:7px;padding-right:7px}#stage:has(#timebar:not([hidden])) #camSeg button{padding-left:4.5px;padding-right:4.5px}}
 .qzq{margin-top:10px;font-weight:600;font-size:15px;line-height:1.45}
 .qzq code,.evs code{display:block;font:600 12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--ar-bg);border:1px solid var(--ar-border);overflow-wrap:anywhere}
 .qz.one{grid-template-columns:1fr}

@@ -6,7 +6,7 @@ const VIEWS = {
 };
 const viewsOf = () => VIEWS[S.mode], phone = () => matchMedia('(max-width:820px)').matches;
 let tw = null; controls.addEventListener('start', () => { tw = null; });
-const PX3 = V(0, 0, 0), POSE = { hd: 0 }, EYE = V(EYE0[0] * 1000, GY + 5, EYE0[1] * 1000), UFER = V(LH.p[0] - 330, 0, LH.p[1] + 190); UFER.y = Math.max(wahr(UFER.x / 1000, UFER.z / 1000), 6) + 12; let AIR = SF.fly('go', 0);
+const PX3 = V(0, 0, 0), POSE = { hd: 0 }, EYE = V(EYE0[0] * 1000, GY + 5, EYE0[1] * 1000); let AIR = SF.fly('go', 0);
 const RI = (az, el) => V(Math.sin(az * DEG) * Math.cos(el), Math.sin(el), -Math.cos(az * DEG) * Math.cos(el));   // Kompassrichtung, Winkel nach oben
 function look(p, d, fov) { return { p: p.clone(), t: p.clone().addScaledVector(d, 2), fov, l: true }; }
 const km = (x, h, z) => V(x * 1000, h * 1000, z * 1000);
@@ -16,9 +16,9 @@ function camPose(id) {
   if (id === 'coast') return { t: km(-2, 0, 0), p: km(-2 + 44 * f, 25 * f, 0 + 46 * f), fov: 40 };
   if (id === 'city') return look(V(-6000, 900, 14000), RI(phone() ? 40 : 38, phone() ? -0.13 : -0.17), phone() ? 62 : 52);
   if (id === 'beach') return look(UFER, RI(phone() ? 69 : 66, phone() ? 0.05 : 0.035), phone() ? 52 : 46);
-  if (id === 'cut') { const u = LG.u, w = 104, c = -14, D = w / 2 / Math.tan(14 * DEG) / Math.max(as, 0.62), h = 20, n = [-u[1], u[0]]; return { t: km(u[0] * c, h, u[1] * c), p: km(u[0] * c + n[0] * D, h + D * 0.04, u[1] * c + n[1] * D), fov: 28 }; }
-  if (id === 'ground') return look(EYE, RI(108, phone() ? 0.10 : 0.06), phone() ? 64 : 56);
-  if (id === 'field') { const g = f * (SF.wx(S.t).vis < 1500 ? 0.5 : 1), p = [PARK[0] * 1000, PARK[1] * 1000]; return { t: V(p[0] + 40, GY + 8, p[1] - 10), p: V(p[0] - 92 * g, GY + 40 * g, p[1] + 96 * g), fov: 50 }; }
+  if (id === 'cut') { const u = LG.u, w = 104, c = -14, D = w / 2 / Math.tan(14 * DEG) / Math.max(as, 0.62), h = as < 1 ? 20 : 25, n = [-u[1], u[0]]; return { t: km(u[0] * c, h, u[1] * c), p: km(u[0] * c + n[0] * D, h + D * 0.04, u[1] * c + n[1] * D), fov: 28 }; }
+  if (id === 'ground') { const e = clamp((1.3 - as) / 0.4, 0, 1); return phone() ? look(EYE, RI(110, 0.05), 56) : look(EYE, RI(117 - 7 * e, 0.04 + 0.06 * e), 43 + 15 * e); }
+  if (id === 'field') { const g = f * (SF.wx(S.t).vis < 1500 ? 0.45 : 0.66), p = [PARK[0] * 1000, PARK[1] * 1000]; return { t: V(p[0] + 40, GY + 8, p[1] - 10), p: V(p[0] - 92 * g, GY + 40 * g, p[1] + 96 * g), fov: 50 }; }
   const p = PX3, h = POSE.hd, fx = Math.sin(h), fz = -Math.cos(h), R = (a, b, y) => V(p.x + fx * a - fz * b, p.y + y, p.z + fz * a + fx * b);
   if (id === 'cockpit') return look(R(20, 0, 2), V(fx, -0.07, fz), 58); return { t: R(8, 0, 1), p: R(-84 * f, 26 * f, 19 * f), fov: 46 };
 }
@@ -106,7 +106,7 @@ function placeAir(dt, now) {
   const P = plane(), a = SF.fly(S.rt, Math.max(0, S.p / 100 - 0.008)), b = SF.fly(S.rt, Math.min(1, S.p / 100 + 0.008)), dh = Math.atan2(Math.sin(b.hd - a.hd), Math.cos(b.hd - a.hd)), pm = SF.pMin(S.rt) * 100, tief = pm < 100 ? S.p > pm - 16 && S.p < pm + 3 : S.p > 86; P.pose({ gear: tief ? 1 : 0, conf: tief ? 4 : 0 });
   P.g.position.copy(PX3); P.g.position.y += tbS * 1.4 * wob(t, 4.1, 6.3, 9.9); P.g.rotation.order = 'YZX'; P.g.rotation.set(clamp(dh * 2.2, -0.42, 0.42) + tbS * 0.09 * wob(t + 9, 2.3, 3.7, 6.1), Math.PI / 2 - q.hd, clamp(q.pit, -0.1, 0.16) + 0.045); P.g.visible = S.view === 'chase'; planeLife(dt, now);
 }
-function parkAir() { const P = plane(); P.g.visible = true; P.pose({ gear: 1, conf: 0 }); P.g.rotation.set(0, -Math.atan2(RU[1], RU[0]) - Math.PI / 2, 0); P.g.position.set(PARK[0] * 1000, GY + 0.45 + P.low, PARK[1] * 1000); for (const l of P.lamps) l.visible = l.userData.kind !== 'strobe'; }
+function parkAir() { const P = plane(); if (!P.wirft) { P.wirft = true; werfen(P.g); SCH.k = ''; } P.g.visible = true; P.pose({ gear: 1, conf: 0 }); P.g.rotation.set(0, -Math.atan2(RU[1], RU[0]) - Math.PI / 2, 0); P.g.position.set(PARK[0] * 1000, GY + 0.45 + P.low, PARK[1] * 1000); for (const l of P.lamps) l.visible = l.userData.kind !== 'strobe'; }
 
 /* ---------- Grösse und Bildschleife ---------- */
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); sizeVol(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); uiDirty = true; if (!resize.a || Math.abs(resize.a - camera.aspect) > 0.12) { resize.a = camera.aspect; go(S.view, true); } }
@@ -126,11 +126,12 @@ function frame(now, dt) {
   if (M === 'flight') { const o = PX3.clone(), h0 = POSE.hd; placeAir(dt, now); if (go.n) { const d = PX3.clone().sub(o), dh = h0 - POSE.hd, tu = q => { q.sub(o).applyAxisAngle(V(0, 1, 0), dh).add(PX3); }; if (tw) { const c = camPose(S.view); tw.p1 = c.p; tw.t1 = c.t; tw.p0.add(d); tw.t0.add(d); } else { tu(camera.position); tu(controls.target); } } }
   if (M !== 'coast') setLage(); const nah = nahV(), k = licht(); if (M === 'day' && /ground|field/.test(S.view)) parkAir(); else if (PLN.g && !(M === 'flight' && S.view === 'chase')) PLN.g.visible = false;
   FIELD.visible = nah; TREES.visible = nah; if (nah) { windsack({ dir: LG.e.dir, wind: LG.e.v }, now); LAMPS.material.uniforms.uPx.value = PX.k; const bl = (now / 1000) % 5; LH.L.scale.setScalar(4 + 14 * Math.exp(-Math.pow((bl - 1) * 4, 2)) + 14 * Math.exp(-Math.pow((bl - 2) * 4, 2))); SHIP.g.position.y = 0.5 * Math.sin(now / 1400); SHIP.g.rotation.x = 0.015 * Math.sin(now / 1100); }
+  skyU.uSee.value = /^(sat|map)$/.test(S.view) ? 1 : 0; if (nah && /ground|field/.test(S.view)) schatten(PLATZ, 190); else if (nah && S.view === 'beach') schatten(LICHT_M, 260); else schatten(null); schmuck(now);
   strom(); weg(); for (const m of [WIND, HEIZ]) m.material.uniforms.uT.value = now / 1000; terrU.uTi.value = now / 1000 % 3600; VOL.U.uTi.value = LG.e.v / 10 * (now / 1000 % 3600) * (nah ? 1 : 4);
   if (tw) { const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e); camera.lookAt(controls.target); if (u >= 1) tw = null; } else controls.update();
   camera.fov += (go.f - camera.fov) * Math.min(1, dt ? dt * 6 : 1); const cd = camera.position.distanceTo(controls.target); if (!go.l) { const g = groundY(camera.position.x, camera.position.z) + (go.n ? 3 : 400); if (camera.position.y < g) camera.position.y = g; }
   camera.near = go.l ? 1.2 : clamp(cd * 0.02, 0.8, 6000); camera.far = 2.4e6; VC.uNr.value = nah && M === 'flight' && S.view === 'chase' ? cd * 1.15 : 0; VC.uFar.value = nah ? 150000 : 2.2e6; VC.uHz.value = nah ? 62000 : 3e6; terrU.uVis.value = nah ? 62 : 3000;
-  COV = covK(); const hell = lerp(0.36, 1, smooth(k, 0.5, 1)); terrU.uAmb.value = hell * lerp(1, 1.7, COV); terrU.uKey.value = hell * (1 - 0.9 * COV); hemiL.intensity = hell * lerp(0.5, 0.72, COV); keyL.intensity = hell * lerp(1, 0.12, COV); VOL.U.uDay.value = lerp(0.46, 1, smooth(k, 0.5, 1));
+  COV = covK(); const hell = lerp(0.36, 1, smooth(k, 0.5, 1)); terrU.uAmb.value = hell * lerp(1, 1.7, COV); terrU.uKey.value = hell * (1 - 0.9 * COV); hemiL.intensity = hell * lerp(0.42, 0.72, COV); keyL.intensity = hell * lerp(0.86, 0.12, COV); VOL.U.uDay.value = lerp(0.46, 1, smooth(k, 0.5, 1));
   skyU.uHaze.value = lerp(0.45, 1, COV); skyU.uHigh.value = lerp(0.35, 0.85, smooth(camera.position.y, 6000, 60000)); HC.copy(HZ0).lerp(NACHT, 1 - smooth(k, 0.5, 1)); skyU.uHazeC.value.copy(HC).lerp(_ca.copy(GRAU).multiplyScalar(lerp(0.36, 1, smooth(k, 0.5, 1))), COV);
   shiftView(); camera.updateProjectionMatrix(); PX.k = 2 * Math.tan(camera.fov * DEG / 2) / stage.clientHeight; lineMats.forEach(m => { m.uniforms.uPx.value = PX.k; });
   draw(); if (now - lastUi > 160 || uiDirty) { lastUi = now; uiDirty = false; setOut('#hudTab', hudHtml()); hudCanvas(); setLabel(lbA, 'A321neo', V_('map') ? fmt(Math.round(AIR.ft / 100) * 100) + ' ft' : ''); const di = o => camera.position.distanceTo(_t.copy(o)); setLabel(lbL, 'Lighthouse', V_('beach') ? Math.round(di(LH.g.position) / 10) * 10 + ' m away' : ''); setLabel(lbS, 'Ship', V_('beach') ? fmt(Math.round(di(SHIP.g.position) / 50) * 50) + ' m away' : ''); setOut('#tOut', SF.clock(M === 'day' ? S.t : AIR.t) + 'Z'); if (document.activeElement !== tSl) tSl.value = tGet(); if (M === 'day') { const n = REP.filter(t => t <= S.t + 0.01).pop(); $$('#repL .ev').forEach(b => b.classList.toggle('now', +b.dataset.m === n)); } if (LES && S.play) LES.refresh(); }

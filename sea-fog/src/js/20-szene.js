@@ -13,14 +13,14 @@ controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistan
 const SUN = V(0.35, 0.72, 0.60).normalize();   // wird je Lage gesetzt (70-start.js); alle Werkstoffe teilen diesen Vektor
 const hemiL = new T.HemisphereLight(0xdfeaff, 0x8a8f7c, 0.75); scene.add(hemiL);
 const keyL = new T.DirectionalLight(0xfff1dc, 0.85); keyL.position.copy(SUN).multiplyScalar(200); scene.add(keyL);
-const rimL = new T.DirectionalLight(0xbfd6ff, 0.25); rimL.position.set(60, 20, -80); scene.add(rimL);
+const rimL = new T.DirectionalLight(0xbfd6ff, 0.25); rimL.position.set(60, 20, -80); scene.add(rimL); for (const l of [hemiL, keyL, rimL]) l.layers.enableAll();
 
 /* ---------- Himmel: Verlauf, Sonne, Sterne in der Nacht; je höher, desto tiefer das Blau ---------- */
-const skyU = { uTop: { value: new T.Color() }, uHor: { value: new T.Color() }, uBot: { value: new T.Color() }, uSun: { value: SUN }, uDark: { value: 0 }, uHigh: { value: 0.75 }, uHaze: { value: 0 }, uHazeC: { value: new T.Color('#c6d6e6') } };
+const skyU = { uTop: { value: new T.Color() }, uHor: { value: new T.Color() }, uBot: { value: new T.Color() }, uSun: { value: SUN }, uDark: { value: 0 }, uHigh: { value: 0.75 }, uHaze: { value: 0 }, uHazeC: { value: new T.Color('#c6d6e6') }, uSee: { value: 0 } };
 const sky = new T.Mesh(new T.SphereGeometry(1, 64, 32), new T.ShaderMaterial({
   uniforms: skyU, side: T.BackSide, depthWrite: false, depthTest: false,
   vertexShader: 'varying vec3 vD;\nvoid main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position * 10.0, 1.0); gl_Position = p.xyww; }',
-  fragmentShader: `uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uBot; uniform vec3 uSun; uniform float uDark; uniform float uHigh; uniform float uHaze; uniform vec3 uHazeC;
+  fragmentShader: `uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uBot; uniform vec3 uSun; uniform float uDark; uniform float uHigh; uniform float uHaze, uSee; uniform vec3 uHazeC;
 varying vec3 vD;
 float hash(vec3 p){ p = fract(p * 0.3183099 + vec3(0.11, 0.23, 0.37)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 void main(){
@@ -31,6 +31,7 @@ void main(){
   c += vec3(1.0, 0.95, 0.85) * (smoothstep(0.9993, 0.9997, s) * 1.1 + pow(s, 30.0) * 0.22 + pow(s, 5.0) * 0.05) * (1.0 - uDark) * smoothstep(-0.02, 0.03, h);
   if (uDark > 0.05 && h > 0.0) { float st = step(0.9985, hash(floor(d * 380.0))); c += vec3(0.8) * st * smoothstep(0.0, 0.2, h) * uDark; }
   c = mix(c, uHazeC, uHaze * (1.0 - smoothstep(0.02, 0.4, h)));   // Dunst: der Horizont hat die Farbe des Nebels
+  c = mix(c, vec3(0.075, 0.215, 0.275), uSee);                    // Karte von oben: rundherum Meer
   gl_FragColor = vec4(c, 1.0);
 }`,
 }));
@@ -53,6 +54,13 @@ function arrow(color, r, op) {
   g.userData = { sh, hd, r, mat };
   g.set = (a, d, L) => { const u = d.clone().normalize(), hl = Math.min(r * 6, L * 0.5); g.position.copy(a); g.quaternion.setFromUnitVectors(V(0, 1, 0), u); sh.scale.set(1, Math.max(0.001, L - hl), 1); sh.position.y = (L - hl) / 2; hd.position.y = L - hl / 2; hd.scale.set(1, hl / (r * 6), 1); g.visible = L > 0.01; };
   return g;
+}
+// Schattenbild: alles auf Ebene 2 von der Sonne aus gesehen; Boden und Vorfeld lesen daraus, wo kein Licht ankommt
+const SCH = { rt: new T.WebGLRenderTarget(2048, 2048, { minFilter: T.LinearFilter, magFilter: T.LinearFilter }), cam: new T.OrthographicCamera(-1, 1, 1, -1, 1, 3000), k: '', tS: { value: null }, uSM: { value: new T.Matrix4() }, uSo: { value: 0 } }; SCH.tS.value = SCH.rt.texture; SCH.cam.layers.set(2);
+const SCHATTEN = `uniform sampler2D tS; uniform mat4 uSM; uniform float uSo; float schat(vec3 w){ if (uSo < 0.5) return 1.0; vec2 q = (uSM * vec4(w, 1.0)).xy; if (min(q.x, q.y) < 0.004 || max(q.x, q.y) > 0.996) return 1.0; float a = 0.0; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) a += texture2D(tS, q + vec2(float(i), float(j)) * 0.00085).a; return 1.0 - a / 9.0; }`;
+function schatten(mitte, r) {   // mitte = null: aus
+  SCH.uSo.value = mitte ? 1 : 0; if (!mitte) return; const k = [mitte.x, mitte.z, r, SUN.x.toFixed(2), SUN.y.toFixed(2), SUN.z.toFixed(2), scene.children.length].join(); if (k === SCH.k) return; SCH.k = k; const c = SCH.cam; c.left = c.bottom = -r; c.right = c.top = r; c.position.copy(mitte).addScaledVector(SUN, 1500); c.up.set(0, 0, -1); c.lookAt(mitte); c.updateProjectionMatrix(); c.updateMatrixWorld();
+  const cc = renderer.getClearAlpha(); renderer.setRenderTarget(SCH.rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(scene, c); renderer.setRenderTarget(null); renderer.setClearColor(0, cc); SCH.uSM.value.makeTranslation(0.5, 0.5, 0).multiply(new T.Matrix4().makeScale(0.5, 0.5, 1)).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
 }
 const FONT = '"Inter", system-ui, sans-serif';
 function canvasTex(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new T.CanvasTexture(c); t.anisotropy = 8; return { c, g: c.getContext('2d'), t }; }
