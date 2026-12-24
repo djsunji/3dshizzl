@@ -3554,6 +3554,7 @@ window.ArTon = (function () {
   var zuletzt = {};
   function spiele(name, v) {
     if (!an || !AC || AC.state !== 'running' || !EREIGNIS[name]) return false;
+    if (fremdLaut()) return false;
     var t = Date.now(); if (t - (zuletzt[name] || 0) < 250) return false; zuletzt[name] = t;
     var g = AC.createGain(); g.gain.value = (v || 1) * (STARK[name] || 1) * (spricht() ? 0.35 : 1); g.connect(haupt); EREIGNIS[name](AC, g);
     setTimeout(function () { g.disconnect(); }, 6000); return true;
@@ -3586,16 +3587,30 @@ window.ArTon = (function () {
       if (!bett) bett = bettAn(AC, haupt);
     } catch (e) { AC = null; an = false; zeige(); }
   }
+  // Eigener Ton einer Seite (Morsekennung, Rotorknall, Warnungen …): Er läuft über einen gemeinsamen Regler, damit der Lautsprecher
+  // in der Kopfzeile auch ihn abstellt, und einen Messer, damit die Kulisse leise wird, solange er klingt.
+  var fremde = [], fremdBis = 0, Seite = window.AudioContext || window.webkitAudioContext;
+  if (Seite && window.AudioNode) { var verbinde = AudioNode.prototype.connect; AudioNode.prototype.connect = function (z) {
+    var c = this.context; if (c === AC || !(c instanceof Seite) || z !== c.destination) return verbinde.apply(this, arguments);
+    var F = fremde.filter(function (x) { return x.c === c; })[0];
+    if (!F) { F = { c: c, g: c.createGain(), m: c.createAnalyser(), d: new Uint8Array(2048) }; F.m.fftSize = 2048; F.g.gain.value = an ? 1 : 0; verbinde.call(F.g, F.m); verbinde.call(F.m, z); fremde.push(F); }
+    verbinde.call(this, F.g); return z;
+  }; }
+  function fremdLaut() {
+    fremde.forEach(function (F) { if (F.c.state !== 'running') return; F.m.getByteTimeDomainData(F.d); for (var i = 0; i < 2048; i++) if (Math.abs(F.d[i] - 128) > 2) { fremdBis = Date.now() + 1500; break; } });
+    return Date.now() < fremdBis;
+  }
   function takt() {
+    fremde.forEach(function (F) { F.g.gain.setTargetAtTime(an ? 1 : 0, F.c.currentTime, 0.05); });
     if (!AC || !bett) return;
-    bett.g.gain.setTargetAtTime(!an || document.hidden ? 0 : (laeuft() ? 1 : 0.12) * (spricht() ? 0.25 : 1), AC.currentTime, 0.35); bett.stufe(drehzahl());
+    bett.g.gain.setTargetAtTime(!an || document.hidden ? 0 : (laeuft() ? 1 : 0.12) * (spricht() || fremdLaut() ? 0.25 : 1), AC.currentTime, 0.35); bett.stufe(drehzahl());
   }
   var AN_I = '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>', AUS_I = '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>';
   function zeige() {
     if (!knopf) return; var t = de() ? (an ? 'Ton ist an' : 'Ton ist aus') : an ? 'Sound is on' : 'Sound is off';
     knopf.setAttribute('aria-pressed', an ? 'true' : 'false'); knopf.setAttribute('aria-label', de() ? 'Ton' : 'Sound'); knopf.title = t; knopf.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (an ? AN_I : AUS_I) + '</svg>';
   }
-  function schalte(x) { an = x; merke('ar-sound', an ? 'on' : 'off'); zeige(); if (an) { start(); takt(); setTimeout(function () { spiele('click'); }, 60); } else if (AC) { takt(); setTimeout(function () { if (!an && AC) AC.suspend(); }, 900); } }
+  function schalte(x) { an = x; merke('ar-sound', an ? 'on' : 'off'); zeige(); takt(); if (an) { start(); takt(); setTimeout(function () { spiele('click'); }, 60); } else if (AC) { takt(); setTimeout(function () { if (!an && AC) AC.suspend(); }, 900); } }
 
   // ---------------- Vorlesen ----------------
   var syn = window.speechSynthesis, kann = !!(syn && window.SpeechSynthesisUtterance), TEMPO = [1, 1.2, 1.4, 0.8], tempo = TEMPO.indexOf(+lies('ar-read-rate')) >= 0 ? +lies('ar-read-rate') : 1, orte = [], satz = null;
@@ -3747,7 +3762,7 @@ window.ArTon = (function () {
   return { spiele: spiele, beobachte: beobachte, sprich: sprich, schalte: schalte, stopp: stopp, KULISSE: KULISSE, EREIGNIS: EREIGNIS, wort: wort,
     // für Tests: Kulisse oder Geräusch in einen OfflineAudioContext rechnen, Zustand, Blöcke eines Behälters
     probe: function (c, name) { rausch = rauschen(c); if (EREIGNIS[name]) { EREIGNIS[name](c, c.destination); return; } var p = name.split(':'), g = c.createGain(); g.gain.value = 0.55 * LAUT[p[0]]; g.connect(c.destination); var k = kasten(c, g); k.immer = function () {}; KULISSE[p[0]](k, +p[1] || 0); k.stufe(0.8); rausch = AC ? rauschen(AC) : null; },
-    zustand: function () { return { an: an, ac: AC && AC.state, pegel: bett ? bett.g.gain.value : 0, laeuft: laeuft(), drehzahl: drehzahl(), liest: !!liest, orte: orte.length }; }, bloecke: bloecke };
+    zustand: function () { return { an: an, ac: AC && AC.state, pegel: bett ? bett.g.gain.value : 0, laeuft: laeuft(), drehzahl: drehzahl(), liest: !!liest, orte: orte.length, fremd: fremde.map(function (F) { return +F.g.gain.value.toFixed(2); }) }; }, bloecke: bloecke };
 })();
 Rahmen.init({});
 </script>
