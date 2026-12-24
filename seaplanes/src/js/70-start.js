@@ -1,7 +1,7 @@
 // Start: Kameras, Schilder, Werte, Ansage, Bedienung, hell/dunkel, Grösse, Bildschleife.
 let uiDirty = true, lastPanel = 0, fresh = false; const _e = new T.Vector3();
 function changed() { uiDirty = true; dirty = true; lastPanel = 0; }
-renderer.toneMappingExposure = 0.95;
+renderer.toneMappingExposure = 1.0;
 /* ---------- Kameras: Richtung und Punkte im Rahmen des Flugzeugs (vorn, hoch, rechts), Ursprung am Wasser unter der Stufe ---------- */
 const BODY = [[3.0, 2.0, 0], [-5.9, 3.3, 0], [2.0, -0.3, 1.2], [-3.2, -0.3, 1.2], [0.3, 3.2, 5.5], [0.3, 3.2, -5.5]], LOWP = [[3.6, 0.85, 1.5], [-4.1, 0.85, 1.5], [0, -0.95, 1.5], [2, -0.95, 1.5], [0, 1.9, 0]], UPW = [[0.3, 5.2, 0]];
 const VIEWS = {
@@ -118,7 +118,7 @@ function frame(now, dt) {
   else if (tw) { const u = clamp((now - tw.s) / tw.d, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; camera.position.lerpVectors(tw.p0, tw.p1, e); controls.target.lerpVectors(tw.t0, tw.t1, e); if (u >= 1) tw = null; camera.lookAt(controls.target); } else controls.update();
   if (S.view !== 'pilot' && !isCut() && camera.position.y < 0.3) camera.position.y = 0.3; placeSigns(dt); if (S.man) padDraw();
   if (now - lastUi > 160 || uiDirty) { lastUi = now; uiDirty = false; const [ti, h] = hudHtml(), tc = $('#trace'); setOut('#hudT', ti); if (hudTab._h !== h) { hudTab._h = h; hudTab.innerHTML = h; } updCall(); const hd = S.man ? 'trim' : S.hud, D = HUDC[hd]; tc.hidden = !D; if (D) { const ht = hd === 'bars' ? 150 : 220; if (tc.height !== ht) tc.height = ht; D(chartBase(tc)); } refit(); }
-  renderer.render(scene, camera); updLabels(); drawPanels(now);
+  MIR(); renderer.render(scene, camera); updLabels(); drawPanels(now);
 }
 function tick(now) { if (window.SEA.stop) return; requestAnimationFrame(tick); const dt = clamp((now - last) / 1000, 0, 0.1); last = now; frame(now, dt); }
 

@@ -41,4 +41,16 @@ def main():
     Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).save(os.path.join(HIER, '..', 'see.webp'), quality=62, method=4)
     v = np.round((y + 10) * 10).clip(0, 65535).astype('<u2').tobytes()
     open(os.path.join(HIER, '..', 'src', 'js', '15-landschaft.js'), 'w').write('// Erzeugt von werkzeug/landschaft.py: Höhen über dem Seespiegel (Lago Maggiore vor Locarno), (Wert / 10 − 10) m, Zeilen von Nord nach Süd.\nconst LAND = { n: %d, half: %d, d: "%s" };\n' % (N, HALB, base64.b64encode(v).decode()))
-if __name__ == '__main__': main()
+def ufer():
+    # Bäume und Häuser am Ufer: Orte aus den Farben des Luftbilds, nur wo man sie vom Startweg aus sieht. Schreibt src/js/16-ufer.js
+    y = np.load(f'{ARB}/hoch.npy') - 190.0; a = np.asarray(Image.open(os.path.join(HIER, '..', 'see.webp')).convert('RGB')).astype(np.float32) / 255; rng = np.random.default_rng(11); s = BILD / (2 * HALB)
+    blur = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(np.float32) / 255
+    hy = lambda x, z: y[np.clip(np.round((z / HALB + 1) / 2 * (N - 1)).astype(int), 0, N - 1), np.clip(np.round((x / HALB + 1) / 2 * (N - 1)).astype(int), 0, N - 1)]
+    out = []
+    for kind, st in ((0, 17.0), (1, 27.0)):
+        g = np.arange(-3800, 4400, st); X, Z = [q.ravel() + rng.uniform(-.42, .42, g.size ** 2) * st for q in np.meshgrid(g, g)]; dx, dz = math.cos(math.radians(-42)), math.sin(math.radians(-42)); t = np.clip((X + 350) * dx + (Z - 980) * dz, 0, 1500); d = np.hypot(X + 350 - t * dx, Z - 980 - t * dz)
+        h = hy(X, Z); c = blur[np.clip(((Z + HALB) * s).astype(int), 0, BILD - 1), np.clip(((X + HALB) * s).astype(int), 0, BILD - 1)]; r, gr, b = c.T; l = c @ np.array([.3, .59, .11]); see = np.min([hy(X + k * 160 * math.cos(w), Z + k * 160 * math.sin(w)) for k in (1, 2) for w in np.arange(8) * math.pi / 4], axis=0) < .6
+        green = gr - np.maximum(r, b); ok = (h > 1.0) & (d < 2700) & see & ((h < 60) if kind else (h < 120)); ok &= ((green > .025) & (l < .42) & (rng.random(X.size) < .8)) if kind == 0 else ((green < .02) & (l > .42) & (b < .75))
+        i = np.nonzero(ok)[0]; i = i[np.argsort(d[i])][:6500 if kind == 0 else 1500]; print('Bäume' if kind == 0 else 'Häuser', len(i)); out.append(np.stack([(X[i] + HALB) * 4, (Z[i] + HALB) * 4], 1).round().astype('<u2').tobytes())
+    open(os.path.join(HIER, '..', 'src', 'js', '16-ufer.js'), 'w').write('// Erzeugt von werkzeug/landschaft.py: Bäume und Häuser am Ufer, x und z in Viertelmetern ab der Nordwestecke.\nconst UFER = { baum: "%s", haus: "%s" };\n' % tuple(base64.b64encode(o).decode() for o in out))
+if __name__ == '__main__': main(); ufer()
