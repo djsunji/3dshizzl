@@ -30,10 +30,10 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-319 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+325 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
-<summary><b>010 Air Law</b> (25)</summary>
+<summary><b>010 Air Law</b> (26)</summary>
 
 **Rules & airspace**
 
@@ -53,6 +53,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Runway Lighting, Markings & Radio Aids](piste/)
 - [Heliport Design](heliport/)
 - [Taxiing, Signs & Runway Incursion](rollen/)
+- [Runway Debris (FOD)](runway-debris/)
 - [Rescue & Fire Fighting](feuerwehr/)
 
 **Approach procedures**
@@ -180,7 +181,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>032 Performance</b> (11)</summary>
+<summary><b>032 Performance</b> (12)</summary>
 
 **Take-off & landing**
 
@@ -189,6 +190,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Intersection Take-off](intersection-takeoff/)
 - [Rejected Take-off](rejected-takeoff/)
 - [Hot & High Airports](hot-and-high/)
+- [Ferry Flights](ferry-flights/)
 - [Contaminated Runways & Braking](pistenzustand/)
 - [Light Aircraft Performance: Class B](klasse-b/)
 
@@ -272,7 +274,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (52)</summary>
+<summary><b>050 Meteorology</b> (53)</summary>
 
 **Atmosphere**
 
@@ -326,6 +328,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Lightning & Static](blitzschlag/)
 - [Fog & Low Visibility Operations](nebel/)
 - [Sea Fog](sea-fog/)
+- [Ice Fog & Diamond Dust](ice-fog/)
 - [White-out & Brown-out](whiteout/)
 - [Volcanic Ash: Avoidance & Encounter](vulkanasche/)
 - [Mountain Flying: Over the Gotthard in a C172](gebirgsflug/)
@@ -366,7 +369,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>062 Radio Navigation</b> (17)</summary>
+<summary><b>062 Radio Navigation</b> (18)</summary>
 
 **Radio aids & radar**
 
@@ -376,6 +379,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [DME from the Inside](dme/)
 - [NDB & ADF from the Inside](ndb/)
 - [VOR from the Inside](vor/)
+- [VDF & Homing](vdf-homing/)
 - [ILS from the Inside](ils/)
 - [GBAS & MLS](gbas-mls/)
 - [Primary, Secondary & Weather Radar](radar/)
@@ -394,7 +398,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (29)</summary>
+<summary><b>070 Operational Procedures</b> (30)</summary>
 
 **Hazards & emergencies**
 
@@ -428,6 +432,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Helicopter Offshore & Hoist](offshore-hoist/)
 - [Helicopter Ditching & Floats](helicopter-ditching/)
 - [Helicopter External Loads](external-loads/)
+- [Confined Areas & Pinnacles](confined-areas/)
 - [Aerial Firefighting](aerial-firefighting/)
 - [Night Vision Goggles & HEMS](nvg-hems/)
 
@@ -478,7 +483,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (12)</summary>
+<summary><b>082 Principles of Flight (H)</b> (13)</summary>
 
 **Rotor aerodynamics**
 
@@ -493,6 +498,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Engine failure & autorotation**
 
 - [Autorotation](autorotation/)
+- [Autogyro](autogyro/)
 
 **Slope landing & rollover**
 

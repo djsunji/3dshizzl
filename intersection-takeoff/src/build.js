@@ -19,8 +19,6 @@ const FEIN = {
     ["white: flat(0xd9d7d0, 5, { roughness: 0.85 })", "white: flat(0xd9d7d0, 5, { roughness: 0.85, transparent: true, opacity: 0.86, depthWrite: false })"],
     ["0.42, 0.33 + rnd() * 0.12)", "0.30, 0.30 + rnd() * 0.10)"], ["0.45, 0.36 + rnd() * 0.13)", "0.31, 0.33 + rnd() * 0.11)"], ["mS(0x4c6d2e,", "mS(0x4f6440,"],
     ["loc.position.set(RW.resa + 70, 0, 0)", "loc.position.set(RW.resa + 260, 0, 0)"],
-    // Flugplatzgras auch in der ersten Pistenhälfte (im Original mit falschem Vorzeichen: Äcker bis an die Piste)
-    ["smoothstep(-1300.0, -1180.0, -p.x)", "smoothstep(1180.0, 1300.0, -p.x)"],
     // Einmündungen: hintere Kante am Beginn der Strecken, gelbe Linie bis zum Anfang der Kurve, keine Wendefläche
     ["sg(q, x, TZ, x, -RW.H - 1, 0.16);", "sg(q, x, TZ, x, -IS.RL, 0.18);"], ["q = []; q.push(0, -H, 60, -H, 45, -H - 22, 0, -H - 22); g.add(quads(q, RM.rwy, 1 / 24));", ""]],
   '25-wolken.js': [["{ renderer, uniforms: VOLU,", "{ renderer, uniforms: VOLU, density: 0.018, noise: 0.0024,"]],
