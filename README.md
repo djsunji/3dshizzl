@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-309 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+313 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (24)</summary>
@@ -134,7 +134,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>022 Instrumentation</b> (14)</summary>
+<summary><b>022 Instrumentation</b> (15)</summary>
 
 **Instruments & sensors**
 
@@ -144,6 +144,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Sensors & Engine Instruments](sensoren/)
 - [Radio Altimeter](radiohoehe/)
 - [Unreliable Airspeed](unreliable-airspeed/)
+- [Angle of Attack Sensors](aoa-sensors/)
 
 **Cockpit computers & warnings**
 
@@ -201,11 +202,12 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>033 Flight Planning</b> (14)</summary>
+<summary><b>033 Flight Planning</b> (15)</summary>
 
 **Plan & fuel**
 
 - [Flight Plan, NOTAM & Slots](flugplan/)
+- [Reading an Operational Flight Plan](ofp/)
 - [Fuel Planning](treibstoffplanung/)
 - [Fuel Tankering & Emissions](fuel-tankering/)
 - [Minimum Fuel & Mayday Fuel](minimum-fuel/)
@@ -267,7 +269,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (49)</summary>
+<summary><b>050 Meteorology</b> (50)</summary>
 
 **Atmosphere**
 
@@ -282,6 +284,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Tropopause](tropopause/)
 - [Upper Winds & Contour Charts](hoehenwind/)
 - [Global Circulation & Climate](zirkulation/)
+- [Polar Vortex & Sudden Warming](polar-vortex/)
 - [El Niño & NAO](el-nino/)
 
 **Pressure systems & storms**
@@ -469,7 +472,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (11)</summary>
+<summary><b>082 Principles of Flight (H)</b> (12)</summary>
 
 **Rotor aerodynamics**
 
@@ -479,6 +482,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Rotor Configurations](rotor-configurations/)
 - [Tiltrotor & Compound Helicopter](tiltrotor/)
 - [Rotor Vibration, Track & Balance](rotor-balance/)
+- [Blade Slap & Rotor Noise](blade-slap/)
 
 **Engine failure & autorotation**
 
