@@ -32,7 +32,7 @@ label('No bearing', 'overhead', CBAD, () => V(STN.x, VY + CONEH * 0.96, STN.z), 
 label('Wanted line', 'QDM 267', CWNT, () => { const d = dirT(90); return V(STN.x + d.x * 5, Y(S.hft), STN.z); }, () => far() && S.scn === 'icpt' && S.plan, 3);
 const lbW = label('Wind', '', CWIND, () => WINDP.clone(), () => WARR.visible, 2);
 const sR = () => nah() && S.ant === 'ring', sA = () => nah() && S.ant === 'adc';
-label('Sampled antenna', '', CWNT, () => SP(GLO.position.x, GLO.position.y + 0.8, GLO.position.z), () => sR() && GLO.visible, 1); label('16 dipoles', '3 m circle', '#64748b', () => SP(-1.2, AH + 0.7, 1), () => sR(), 3); label('Reference antenna', '', '#e4581f', () => SP(0, AH + 0.8, 0), () => sR(), 2);
+label('Sampled antenna', '', CWNT, () => SP(GLO.position.x, GLO.position.y + 0.8, GLO.position.z), () => sR() && GLO.visible, 1); label('16 dipoles', '3 m circle', '#64748b', () => SP(-1.2, AH + 0.7, 1), () => sR() && !phone(), 3); label('Reference antenna', '', '#e4581f', () => SP(0, AH + 0.8, 0), () => sR() && !phone(), 2);
 label('Pair north–south', '', CWNT, () => SP(0, AH + 0.75, -ADC_D / 2), () => sA(), 1); label('Pair east–west', '', CVAR, () => SP(ADC_D / 2 + 0.3, AH + 0.2, 0), () => sA(), 2); label('Sense antenna', '', '#e4581f', () => SP(-0.15, AH - 0.45, 0.1), () => sA() && S.sense, 3);
 function syncLabels() { const t = UP[S.q] + ' ' + r3(RX.tc[S.q]); if (lbQ._t !== t) { lbQ._t = t; setLabel(lbQ, t, ''); } const w = r3(S.wd) + '° / ' + S.wk + ' kt'; if (lbW._t !== w) { lbW._t = w; setLabel(lbW, 'Wind', w); } }
 // Windpfeil neben dem Weg
@@ -54,7 +54,7 @@ function box(v) {
   if (S.scn === 'low') return { x: (STN.x + a.x) / 2, z: (STN.z + a.z) / 2 + 0.6, y: 0.8, r: Math.max(8, R * 0.62) };
   if (S.scn === 'over') return S.cone ? { x: STN.x, z: STN.z, y: 1.3, r: v === 'side' ? 4 : 5 } : { x: STN.x, z: STN.z, y: 0.8, r: 9 };
   if (isFlight()) { const b = flight(S.scn, S).box; return { x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2, y: y, r: Math.max(5, Math.max(b.x1 - b.x0, (b.z1 - b.z0) * 1.35) * 0.53) }; }
-  if (S.fix > 1) return { x: S.fix > 2 ? 15 : 8, z: S.fix > 2 ? -10.5 : -12.5, y: 0.6, r: S.fix > 2 ? 21 : 17 };
+  if (S.fix > 1) return { x: S.fix > 2 ? 9.5 : 8, z: S.fix > 2 ? -10.5 : -12.5, y: 0.6, r: S.fix > 2 ? 23 : 17 };
   if (S.oth) { const o = OTHA(); return { x: (STN.x + a.x + o.x) / 3, z: (STN.z + a.z + o.z) / 3, y: 0.8, r: Math.max(8, S.on * 1.35) }; }
   const k = S.arc ? 0.95 : 0.72, r = clamp(R * k, 3.2, 15); return { x: (STN.x + a.x) / 2, z: (STN.z + a.z) / 2, y: v === 'side' ? 0.9 : 0.5, r };
 }
@@ -63,7 +63,8 @@ function anchor(v) { if (v === 'chase' || inCab(v)) return apos(); if (v === 'st
 function frameC(c, id) {
   const h = stage.clientHeight, ph = phone(), hud = $('#hud'), hw = !ph && hud && hud.offsetParent ? hud.offsetWidth + 16 : 0, inst = S.inst && !S.quiz, two = inst && auxOn(), k = c.p.distanceTo(c.t) * PX.k;
   const flat = id === 'top' && isFlight();   // Karte eines Flugs: der flache, breite Weg liegt unter den Anzeigen und braucht die ganze Breite
-  const dx = flat ? 0 : clamp((two ? (ph ? 40 : 300) : 0) - hw, -260, 260) * 0.34, dy = !inst ? 0 : h * (two ? (ph ? 0.15 : 0.08) : ph ? 0.09 : 0.06), fw = c.t.clone().sub(c.p).normalize(), rt = fw.clone().cross(V(0, 1, 0)); if (rt.lengthSq() < 0.001) rt.set(1, 0, 0); rt.normalize();
+  const near = ph && id === 'stn';
+  const dx = flat ? 0 : clamp((two ? (near ? 150 : ph ? 40 : 300) : 0) - hw, -260, 260) * 0.34, dy = !inst ? 0 : h * (two ? (near ? 0.17 : ph ? 0.15 : 0.08) : ph ? 0.09 : 0.06), fw = c.t.clone().sub(c.p).normalize(), rt = fw.clone().cross(V(0, 1, 0)); if (rt.lengthSq() < 0.001) rt.set(1, 0, 0); rt.normalize();
   const up = rt.clone().cross(fw), sh = rt.multiplyScalar(-dx * k).addScaledVector(up, dy * k); return { t: c.t.clone().add(sh), p: c.p.clone().add(sh) };
 }
 // Punkte, die im freien Teil des Bildes liegen müssen; reicht der Abstand nicht, geht die Kamera weiter weg
@@ -77,19 +78,21 @@ const FITC = new T.PerspectiveCamera();
 function camPose(id) {
   if (id === 'chase' || inCab(id)) return camPose0(id); const c = frameC(camPose0(id), id); if (id === 'stn') return c;
   const P = mustSee(), h = stage.clientHeight || 1, w = stage.clientWidth || 1, mx = 1 - 90 / w, lo = -1 + (phone() ? 130 : 170) / h, hi = 1 - 90 / h; FITC.fov = camera.fov; FITC.aspect = camera.aspect; FITC.updateProjectionMatrix();
-  const ins = $('#inst'), iv = S.inst && !S.quiz && !ins.hidden, ix = iv ? (ins.offsetLeft + ins.offsetWidth) / w * 2 - 1 : -2, iy = iv ? 1 - (ins.offsetTop + ins.offsetHeight) / h * 2 : 2; let g = null;   // g: im Bild, aber ein Punkt liegt noch hinter den Anzeigen
-  for (let i = 0; i < 9; i++) {
-    FITC.position.copy(c.p); FITC.lookAt(c.t); FITC.updateMatrixWorld(); const Q = P.map(p => p.clone().project(FITC));
-    if (Q.every(q => Math.abs(q.x) < mx && q.y > lo && q.y < hi)) { if (!Q.some(q => q.x < ix && q.y > iy)) return c; if (!g) g = c.p.clone(); }
-    c.p.sub(c.t).multiplyScalar(1.09).add(c.t);
+  const ins = $('#inst'), iv = S.inst && !S.quiz && !ins.hidden, ix = iv ? (ins.offsetLeft + ins.offsetWidth) / w * 2 - 1 : -2, hd = $('#hud'), hb = phone() && S.fix > 1 && hd.offsetParent ? hd.offsetTop + hd.offsetHeight : 0, full = hb > 0, iy = iv || full ? 1 - Math.max(iv ? ins.offsetTop + ins.offsetHeight : 0, hb) / h * 2 : 2; let g = null;   // full: Standort-Lektion am Handy, dort zählt auch die Karte mit den Werten. g: im Bild, aber ein Punkt liegt noch hinter den Anzeigen
+  for (let i = 0; i < 16; i++) {
+    FITC.position.copy(c.p); FITC.lookAt(c.t); FITC.updateMatrixWorld(); const Q = P.map(p => p.clone().project(FITC)), low = Math.min(...Q.map(q => q.y)), H = Q.filter(q => (full || q.x < ix + 0.06) && q.y > iy - 0.08);
+    if (Q.every(q => Math.abs(q.x) < mx && q.y > lo && q.y < hi)) { if (!H.length) return c; if (!g) g = { p: c.p.clone(), t: c.t.clone() }; }
+    // zuerst das Bild nach unten schieben, solange unten Platz ist, erst dann weiter weg
+    const room = low - lo; if (H.length && room > 0.02) { const up = V(0, 1, 0).applyQuaternion(FITC.quaternion).multiplyScalar(Math.min(room, Math.max(...H.map(q => q.y)) - iy + 0.1) * c.p.distanceTo(c.t) * Math.tan(camera.fov * DEG / 2)); c.p.add(up); c.t.add(up); }
+    else c.p.sub(c.t).multiplyScalar(1.09).add(c.t);
   }
-  if (g) c.p.copy(g); return c;
+  if (g) { c.p.copy(g.p); c.t.copy(g.t); } return c;
 }
 function camPose0(id) {
   const as = Math.max(0.5, camera.aspect), f = Math.max(phone() ? 1.15 : 1, 1.25 / as), a = S.ac, t = anchor(id);
   if (id === 'chase') { const L = TYPES.c172.len, d = dirT(a.h), n = dirT(a.h + 90), b = L * 3.8 * f; return { t: t.clone().add(V(d.x * L * 6, L * 0.1, d.z * L * 6)), p: t.clone().add(V(-d.x * b + n.x * b * 0.3, L * 1.15 * f, -d.z * b + n.z * b * 0.3)) }; }
   if (inCab(id)) { const d = dirT(a.h), hx = TYPES.c172.len * 0.1, e = V(a.x + d.x * hx, Y(a.ft) + 0.002, a.z + d.z * hx); return { p: e, t: e.clone().add(V(d.x * 2, -2 * Math.tan(5 * DEG), d.z * 2)) }; }
-  if (id === 'stn') { const w = (S.ant === 'ring' ? 0.0075 : 0.0034) * f, c = V(STN.x, antY() - (S.ant === 'ring' ? 0.0006 : 0.0001), STN.z); return { t: c, p: c.clone().add(V(-0.35, 0.62, 1).normalize().multiplyScalar(w)) }; }
+  if (id === 'stn') { const w = (S.ant === 'ring' ? 0.0075 : 0.0034) * f * (phone() && S.inst && !S.quiz && auxOn() ? 1.2 : 1), c = V(STN.x, antY() - (S.ant === 'ring' ? 0.0006 : 0.0001), STN.z); return { t: c, p: c.clone().add(V(-0.35, 0.62, 1).normalize().multiplyScalar(w)) }; }
   const two = S.inst && !S.quiz && auxOn(), r = box(id).r * f * (two && !(id === 'top' && isFlight()) ? 1.32 : phone() ? 1.12 : 1);
   if (id === 'side') return { t, p: V(t.x - r * 0.1, t.y + r * 0.26, t.z + r * 2.2) };
   if (id === 'top') return { t, p: t.clone().add(V(0, r * 2.75, 0.02)) };
