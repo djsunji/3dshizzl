@@ -140,11 +140,12 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>022 Instrumentation</b> (16)</summary>
+<summary><b>022 Instrumentation</b> (17)</summary>
 
 **Instruments & sensors**
 
 - [Flight Instruments: Pitot-Static, Gyros & Compass](instrumente/)
+- [Moving Horizon or Moving Aircraft](attitude-formats/)
 - [Gyro Drift & Topple](gyro-drift/)
 - [AHRS & MEMS Gyros](ahrs/)
 - [Airspeeds: IAS to Mach](airspeeds/)
