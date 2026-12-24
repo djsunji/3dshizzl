@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-303 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+306 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (24)</summary>
@@ -134,11 +134,12 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>022 Instrumentation</b> (13)</summary>
+<summary><b>022 Instrumentation</b> (14)</summary>
 
 **Instruments & sensors**
 
 - [Flight Instruments: Pitot-Static, Gyros & Compass](instrumente/)
+- [AHRS & MEMS Gyros](ahrs/)
 - [Airspeeds: IAS to Mach](airspeeds/)
 - [Sensors & Engine Instruments](sensoren/)
 - [Radio Altimeter](radiohoehe/)
@@ -384,7 +385,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>070 Operational Procedures</b> (27)</summary>
+<summary><b>070 Operational Procedures</b> (28)</summary>
 
 **Hazards & emergencies**
 
@@ -406,6 +407,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Operations**
 
 - [Operator, AOC & Safety Management](operator/)
+- [Flight Data Monitoring](flight-data-monitoring/)
 - [Electronic Flight Bag](efb/)
 - [Pushback, Jet Blast & Ground Handling](pushback/)
 - [De-icing Fluids & Holdover Time](enteisung/)
@@ -422,7 +424,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (30)</summary>
+<summary><b>081 Principles of Flight</b> (31)</summary>
 
 **Lift, drag & high speed**
 
@@ -432,6 +434,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Parasite Drag](widerstand/)
 - [Back Side of the Power Curve: Slower Needs More Thrust](power-curve/)
 - [Induced Drag & Winglets](winglets/)
+- [Formation Flight & Wake Surfing](formation-flight/)
 - [Ground Effect](ground-effect/)
 - [Frost on the Wing](wing-frost/)
 - [Wing Planforms & Configurations](fluegelformen/)
