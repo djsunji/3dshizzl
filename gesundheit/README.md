@@ -19,7 +19,7 @@ node gesundheit/src/build.js
 node gesundheit/src/pruefen.js
 ```
 
-Die Menschen im Cockpit sind durchsichtig, mit Gehirn, Herz, Lunge und Adern. Sie kommen aus `gemeinsam/glasmensch.js`; nach Änderungen dort neu bauen.
+Die Menschen im Cockpit sind durchsichtige Hüllen ohne Innenleben. Sie kommen aus `gemeinsam/glasmensch.js`; nach Änderungen dort neu bauen.
 
 `build.js` fügt alles zu `gesundheit/index.html` zusammen und nimmt den Rahmen aus `gemeinsam/`, den Piloten und das Blutgefäss aus `koerper/`, die A321neo aus `a321neo/` und die Cessna 172 aus `cessna-172/`. Für automatische Prüfungen gibt es `window.HEALTH3D`: `hold(true)` hält die Schleife an, `step(dt)` zeichnet ein Bild.
 
