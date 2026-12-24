@@ -18,7 +18,7 @@ node notfall/src/build.js
 node notfall/src/pruefen.js
 ```
 
-Die Menschen im Cockpit sind durchsichtig, mit Gehirn, Herz, Lunge und Adern. Sie kommen aus `gemeinsam/glasmensch.js` (über `gemeinsam/glas-besatzung.js`); nach Änderungen dort neu bauen.
+Die Menschen im Cockpit sind durchsichtige Hüllen ohne Innenleben. Sie kommen aus `gemeinsam/glasmensch.js` (über `gemeinsam/glas-besatzung.js`); nach Änderungen dort neu bauen.
 
 `build.js` holt den A321neo mit Kabine aus `a321neo/src/a321-auszug.js` und das Rauschen der Wolken aus `gemeinsam/volumenwolken.js`. `pruefen.js` prüft Rechnung, Regeln und die Zahlen in den Fragen ohne Browser. `window.NOT` dient automatischen Prüfungen.
 
