@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-271 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+274 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (24)</summary>
@@ -192,7 +192,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>033 Flight Planning</b> (10)</summary>
+<summary><b>033 Flight Planning</b> (11)</summary>
 
 **Plan & fuel**
 
@@ -212,6 +212,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Charts**
 
 - [Reading an Approach Chart](anflugkarte/)
+- [Cold Temperature Corrections](cold-temperature/)
 
 </details>
 
@@ -252,7 +253,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (44)</summary>
+<summary><b>050 Meteorology</b> (45)</summary>
 
 **Atmosphere**
 
@@ -274,6 +275,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Pressure Systems, Fronts & Weather Hazards](wettersystem/)
 - [Bomb Cyclones](bomb-cyclones/)
 - [Blocking Highs & Cut-off Lows](blocking/)
+- [Atmospheric Rivers](atmospheric-rivers/)
 - [Supercells, Tornadoes & Severe Thunderstorms](superzelle/)
 - [Squall Lines](squall-line/)
 - [Waterspouts & Dust Devils](waterspouts/)
@@ -399,7 +401,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (25)</summary>
+<summary><b>081 Principles of Flight</b> (26)</summary>
 
 **Lift, drag & high speed**
 
@@ -411,6 +413,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Induced Drag & Winglets](winglets/)
 - [Ground Effect](ground-effect/)
 - [Wing Planforms & Configurations](fluegelformen/)
+- [Delta Wings & Vortex Lift](delta-wings/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
 - [Coffin Corner: Stall Meets Mach Limit](coffin-corner/)
 - [Sonic Boom & Area Rule](sonic-boom/)
