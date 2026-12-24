@@ -441,7 +441,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (34)</summary>
+<summary><b>081 Principles of Flight</b> (35)</summary>
 
 **Lift, drag & high speed**
 
@@ -453,6 +453,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Induced Drag & Winglets](winglets/)
 - [Formation Flight & Wake Surfing](formation-flight/)
 - [Ground Effect](ground-effect/)
+- [Flying in Ground Effect Only: Ekranoplan](ekranoplan/)
 - [Frost on the Wing](wing-frost/)
 - [Wing Planforms & Configurations](fluegelformen/)
 - [Delta Wings & Vortex Lift](delta-wings/)
