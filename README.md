@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-325 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+330 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (26)</summary>
@@ -79,7 +79,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>021 Airframe &amp; Systems</b> (44)</summary>
+<summary><b>021 Airframe &amp; Systems</b> (45)</summary>
 
 **Engines & propellers**
 
@@ -130,6 +130,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 - [Airframe Loads & Fatigue](struktur/)
 - [How an Airliner Is Built](bauweise/)
+- [Hidden Composite Damage](hidden-composite-damage/)
 - [Fly-by-Wire: Control Laws & Protections](fly-by-wire/)
 - [Whole-Aircraft Parachute](airframe-parachute/)
 - [Principles of Flight & Aircraft Systems](e195-e2/)
@@ -245,13 +246,14 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>040 Human Performance</b> (18)</summary>
+<summary><b>040 Human Performance</b> (19)</summary>
 
 **Body & health**
 
 - [The Body in Flight: Heart, Blood, Hearing & G-Forces](koerper/)
 - [The Eye & Night Vision](auge/)
 - [Spatial Disorientation: Balance & Vision](orientierung/)
+- [Motion Sickness](motion-sickness/)
 - [Body Clock: Fatigue, Sleep & Jet Lag](muedigkeit/)
 - [Health & Toxic Hazards](gesundheit/)
 - [Cosmic Radiation](strahlung/)
@@ -274,7 +276,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (53)</summary>
+<summary><b>050 Meteorology</b> (54)</summary>
 
 **Atmosphere**
 
@@ -326,6 +328,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Jet Stream & Clear-Air Turbulence](jetstream/)
 - [High-Altitude Ice Crystals](ice-crystals/)
 - [Lightning & Static](blitzschlag/)
+- [Sprites & Blue Jets](sprites/)
 - [Fog & Low Visibility Operations](nebel/)
 - [Sea Fog](sea-fog/)
 - [Ice Fog & Diamond Dust](ice-fog/)
@@ -439,7 +442,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (33)</summary>
+<summary><b>081 Principles of Flight</b> (35)</summary>
 
 **Lift, drag & high speed**
 
@@ -451,9 +454,11 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Induced Drag & Winglets](winglets/)
 - [Formation Flight & Wake Surfing](formation-flight/)
 - [Ground Effect](ground-effect/)
+- [Flying in Ground Effect Only: Ekranoplan](ekranoplan/)
 - [Frost on the Wing](wing-frost/)
 - [Wing Planforms & Configurations](fluegelformen/)
 - [Delta Wings & Vortex Lift](delta-wings/)
+- [Vortex Generators & Wing Fences](vortex-generators/)
 - [High-Speed Flight: Mach, Shock Waves & Swept Wings](hochgeschwindigkeit/)
 - [Coffin Corner: Stall Meets Mach Limit](coffin-corner/)
 - [Sonic Boom & Area Rule](sonic-boom/)
