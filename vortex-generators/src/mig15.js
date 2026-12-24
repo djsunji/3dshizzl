@@ -1,0 +1,25 @@
+  /* ================= MiG-15bis (kommt beim Bauen in die Typen aus fluegelformen/): Länge 10.10 m, Spannweite 10.08 m, 20.6 m², 35° Pfeilung ================= */
+  function mig15() {
+    const g = group(null), sil = 'c = vec3(0.66, 0.69, 0.72); c *= 0.93 + 0.05 * tn(p.xz * vec2(2.0, 9.0)) + 0.03 * tn(p.xy * vec2(3.0, 23.0)) + 0.07 * th(floor(vec2(p.x * 1.25, abs(p.z) * 1.6 + (p.y > 0.1 ? 7.0 : 0.0)))); ', O = { roughness: 0.34, metalness: 0.62, envMapIntensity: 0.95 };
+    const skin = paint(sil + `c *= 1.0 - 0.30 * (ln(p.x - 0.62, 0.006) + ln(p.x - 1.75, 0.006) + ln(p.x - 4.15, 0.005) + ln(p.x - 5.35, 0.010) + ln(p.x - 7.2, 0.006)); c *= 1.0 - 0.22 * ln(p.y - 0.10, 0.004) * step(p.x, 5.3); if (p.y < -0.30 && abs(p.x - 1.35) < 0.34) c *= 1.0 - 0.3 * ln(abs(p.z) - 0.30, 0.005); if (p.x < 0.10) c = vec3(0.70, 0.12, 0.12); if (p.x > 7.62) c *= vec3(0.62, 0.56, 0.52);`, O);
+    const wg = paint(sil + `float z = abs(p.z), le = 2.35 + z * 0.770, ch = 2.75 - z * 0.2778, q = (p.x - le) / ch; c *= 1.0 - 0.45 * ln(q - 0.74, 0.004) * step(0.9, z) * step(z, 4.75); c *= 1.0 - 0.45 * (ln(z - 2.72, 0.006) + ln(z - 4.75, 0.006)) * step(0.74, q); c *= 1.0 - 0.18 * (ln(q - 0.16, 0.003) + ln(q - 0.42, 0.003) + ln(z - 1.45, 0.005) + ln(z - 3.9, 0.005));`, O);
+    const tl = paint(sil + `c *= 1.0 - 0.4 * ln(p.x - (p.y > 1.76 ? 8.72 + (p.y - 1.76) * 0.62 : 8.40 + (p.y - 0.6) * 0.36), 0.006) * step(abs(p.z), 0.12) * step(0.7, p.y); c *= 1.0 - 0.4 * ln(p.x - 8.88 - abs(p.z) * 0.50, 0.005) * step(0.12, abs(p.z)); if (p.y > 2.42) c = vec3(0.70, 0.12, 0.12);`, O);
+    body([[0, -0.36, 0.36, 0.36, 0.5, 2, 2], [0.06, -0.41, 0.41, 0.41, 0.5, 2, 2], [0.4, -0.50, 0.51, 0.505, 0.5, 2, 2], [1.0, -0.61, 0.62, 0.60, 0.5, 2, 2], [2.0, -0.71, 0.71, 0.69, 0.5, 2, 2], [3.4, -0.74, 0.74, 0.725, 0.5, 2, 2], [4.9, -0.71, 0.74, 0.72, 0.5, 2, 2], [6.0, -0.58, 0.69, 0.63, 0.5, 2, 2], [7.0, -0.43, 0.61, 0.51, 0.5, 2, 2], [7.7, -0.31, 0.53, 0.42, 0.5, 2, 2], [8.08, -0.24, 0.49, 0.365, 0.5, 2, 2]], skin, g, { nose: false, n: 80 });
+    // Lufteinlauf mit Lippe, dunklem Schacht und der senkrechten Trennwand; hinten das Strahlrohr
+    body([[0, -0.36, 0.36, 0.36, 0.5, 2, 2], [0.12, -0.33, 0.33, 0.33, 0.5, 2, 2], [0.5, -0.32, 0.32, 0.32, 0.5, 2, 2]], flat('#5d646b', { roughness: 0.5, metalness: 0.5 }), g, { nose: false, n: 10 }); disc(0.48, 0, 0, 0.325, BLK, g);
+    const lip = mesh(new T.TorusGeometry(0.375, 0.030, 12, 48), flat('#9b1f22', { roughness: 0.4 }), g, [-0.012, 0, 0], [0, Math.PI / 2, 0]); lip.castShadow = true;
+    wing([{ p: [0.02, -0.34, 0], c: 0.46, t: 0.17 }, { p: [0.0, 0, 0], c: 0.48, t: 0.17 }, { p: [0.02, 0.34, 0], c: 0.46, t: 0.17 }], skin, g, { fin: true }); const jet = mesh(new T.CircleGeometry(0.33, 36), BLK, g, [-7.98, 0.125, 0], [0, -Math.PI / 2, 0]); jet.castShadow = false; mesh(new T.CylinderGeometry(0.355, 0.355, 0.3, 40, 1, true).rotateZ(Math.PI / 2), STEEL, g, [-7.96, 0.125, 0]);
+    // Haube mit Rahmen, dahinter der Rücken bis zur Seitenflosse
+    const cp = [[2.02, 0.62, 0.70, 0.20, 0.2, 2, 2], [2.35, 0.62, 1.00, 0.30, 0.2, 2, 2], [2.75, 0.62, 1.16, 0.335, 0.2, 2, 2], [3.25, 0.62, 1.17, 0.335, 0.2, 2, 2], [3.75, 0.62, 1.08, 0.30, 0.2, 2, 2], [4.15, 0.62, 0.95, 0.24, 0.2, 2, 2]]; body(cp, GLASS, g, { nose: false, n: 36 });
+    const fr = flat('#a9b0b6', { roughness: 0.4, metalness: 0.4 }), rib = (x, w) => { const [a, b, z, f] = smt(cp, x), r = []; for (let k = 0; k < 2; k++) { const row = []; for (let i = 0; i <= 16; i++) { const t = Math.PI * i / 16, ym = lerp(a, b, f); row.push([x + (k - 0.5) * w, ym + Math.sin(t) * (b - ym) + 0.008, Math.cos(t) * (z + 0.008)]); } r.push(row); } grid(r, fr, g); }; rib(2.60, 0.07); rib(3.92, 0.09);
+    body([[3.9, 0.55, 1.03, 0.25, 0.3, 2, 2], [4.4, 0.55, 0.95, 0.22, 0.3, 2, 2], [5.2, 0.55, 0.85, 0.14, 0.3, 2, 2], [6.1, 0.55, 0.74, 0.05, 0.3, 2, 2]], skin, g, { nose: false, n: 24 });
+    const FL1 = y => 5.55 + (y - 0.6) * 1.50, FT = y => 8.20 + (y - 0.5) * 0.66; wing([0.45, 0.8, 1.2, 1.6, 2.0, 2.3, 2.48].map(y => ({ p: [FL1(y), y, 0], c: FT(y) - FL1(y), t: 0.10 })).concat([{ p: [FL1(2.55) + 0.12, 2.55, 0], c: FT(2.55) - FL1(2.55) - 0.2, t: 0.07 }]), tl, g, { fin: true });
+    both(s => {
+      wing(stat(MIGW, s, 0.11, 26, 0.45), wg, g, { cam: 0.005 });
+      wing([[0.03, 7.92, 1.28], [0.8, 8.60, 1.00], [1.45, 9.18, 0.77], [1.57, 9.34, 0.60]].map(q => ({ p: [q[1], 1.76, s * q[0]], c: q[2], t: 0.09 })), tl, g);
+      const f = []; for (let i = 0; i <= 18; i++) { const u = i / 18, x = lerp(2.72, 5.15, u), r = []; for (let j = 0; j <= 6; j++) { const v = j / 6, e = Math.sin(Math.PI * Math.pow(u, 0.8)); r.push([x, -0.05 + 0.10 * e + 0.22 * (1 - v) * (1 - v), s * lerp(0.62, 0.74 + 0.16 * e, v)]); } f.push(r); } grid(f, skin, g, { out: () => [3.9, -1.5, 0] });
+    });
+    // Kanonen links zwei, rechts eine
+    tube([[0.70, -0.52, 0.27], [1.6, -0.60, 0.29]], 0.045, DARK, g); tube([[0.85, -0.50, -0.30], [1.7, -0.58, -0.33]], 0.032, DARK, g); tube([[0.95, -0.57, -0.17], [1.8, -0.64, -0.19]], 0.032, DARK, g); tube([[5.05, -0.21, 4.4], [6.1, -0.21, 4.4]], 0.014, STEEL, g);
+    return { g, props: [] };
+  }
