@@ -1,0 +1,51 @@
+// Boden: Eriesee und Ontariosee, 660 × 380 km, Höhen im Raster von 1 km, Wald, Stadt und Wasser aus ESA WorldCover; um Buffalo 48 km in 23 m Auflösung.
+// Winterfarben, Schneedecke (aus dem Rechenkern), Wellen und Eis rechnet der Shader. Höhen im Bild = wahre Höhe × uVE.
+const EL = LE.RW.el, terrU = { tB: { value: null }, tN2: { value: null }, uOn: { value: new T.Vector2(0, 0) }, uSun: { value: SUN }, uFog: skyU.uHazeC, uVis: { value: 900 }, tS: TV.tS, tF: TV.tF, uVE: TV.uVE, uSh: { value: new T.Vector4(0, 0, 1, 1) }, uAmb: { value: 1 }, uCut: { value: 1e9 }, uU: { value: new T.Vector2(1, 0) }, uTot: { value: 0 }, uTi: { value: 0 }, uLow: { value: 0 }, uBase: { value: 1.5 } };
+let geladen = 0; for (const [f, k, i] of [['seen-boden.webp', 'tB', 'x'], ['buffalo-boden.webp', 'tN2', 'y']]) new T.TextureLoader().load(f, t => { t.anisotropy = 8; terrU[k].value = t; terrU.uOn.value[i] = 1; if (++geladen === 2) $('#load').classList.add('done'); }, undefined, () => fail('The map could not be loaded. Please reload the page.'));
+const flat = (x, z, h) => lerp(EL, h, smooth(Math.hypot(x, z), 3.2, 7));                                   // am Flughafen eben
+const groundY = (x, z) => { const a = x / 1000, b = z / 1000; return flat(a, b, LE.height(a, b)) * TV.uVE.value; };
+const X0 = LE.G.x0, Z0 = LE.G.z0, TW = LE.G.n - 1, TH = LE.G.m - 1;
+const BODEN_FS = `uniform sampler2D tB, tN2, tS, tF; uniform vec2 uOn, uU; uniform float uVis, uAmb, uCut, uVE, uTot, uTi, uBase; uniform vec4 uSh; uniform vec3 uSun, uFog; varying vec3 vW; varying vec3 vN;
+float h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+float fb(vec2 p){ return vn(p) * 0.55 + vn(p * 2.3 + 7.1) * 0.28 + vn(p * 5.1 + 3.3) * 0.17; }
+vec3 skala(float d){ vec3 c = vec3(0.62, 0.80, 0.95); c = mix(c, vec3(0.20, 0.50, 0.88), smoothstep(8.0, 12.0, d)); c = mix(c, vec3(0.36, 0.22, 0.72), smoothstep(23.0, 27.0, d)); c = mix(c, vec3(0.80, 0.16, 0.55), smoothstep(48.0, 52.0, d)); return mix(c, vec3(0.98, 0.62, 0.20), smoothstep(98.0, 104.0, d)); }
+void main(){
+  if (-vW.x * uU.y + vW.z * uU.x > uCut) discard;
+  vec2 k = vW.xz / 1000.0; float dm = distance(cameraPosition, vW), d = dm / 1000.0, px = fwidth(vW.x) + fwidth(vW.z);
+  vec2 g = (k - vec2(${X0}.0, ${Z0}.0)) / vec2(${TW}.0, ${TH}.0); vec3 m = uOn.x > 0.5 ? texture2D(tB, vec2(g.x, 1.0 - g.y)).rgb : vec3(0.3, 0.05, 0.0); float ra = max(abs(k.x), abs(k.y)); if (uOn.y > 0.5 && ra < 24.0) m = mix(texture2D(tN2, vec2(k.x / 48.0 + 0.5, 0.5 - k.y / 48.0)).rgb, m, smoothstep(22.0, 24.0, ra));
+  vec4 f = texture2D(tF, (k - vec2(${X0}.0, ${Z0}.0) + ${LE.CELL / 2}) / vec2(${(LE.NX * LE.CELL).toFixed(1)}, ${(LE.NZ * LE.CELL).toFixed(1)}));
+  vec3 n = normalize(vN * vec3(1.0, 1.0 / uVE, 1.0)); float wald = m.r, bau = m.g, wa = smoothstep(0.42, 0.58, m.b), cm = f.b + uBase, nah = 1.0 - smoothstep(4000.0, 16000.0, dm);
+  // Land im November: abgeerntete Felder, kahler Wald, Stadt
+  vec2 q = mat2(0.98, -0.17, 0.17, 0.98) * vW.xz / vec2(430.0, 300.0); float h = h2(floor(q)), fe = 1.0 - smoothstep(60.0, 400.0, px); vec3 acker = mix(vec3(0.47, 0.43, 0.30), vec3(0.40, 0.44, 0.27), fb(k / 9.0)); acker = mix(acker, h < 0.5 ? vec3(0.44, 0.47, 0.28) : h < 0.8 ? vec3(0.53, 0.46, 0.32) : vec3(0.38, 0.31, 0.23), fe * 0.75);
+  vec3 baum = mix(vec3(0.26, 0.23, 0.18), vec3(0.15, 0.21, 0.16), smoothstep(0.35, 0.7, fb(k / 5.0 + 3.0))), stadt = mix(vec3(0.42, 0.41, 0.41), vec3(0.55, 0.52, 0.50), vn(vW.xz / 38.0) * (1.0 - smoothstep(12.0, 60.0, px)));
+  float s = smoothstep(0.3, 4.5, cm * (0.65 + 0.7 * fb(k * 1.7))); vec3 schnee = vec3(0.93, 0.95, 0.985) * (0.94 + 0.08 * fb(vW.xz / 60.0));
+  vec3 c = mix(acker, schnee, s * 0.97); c = mix(c, mix(baum, schnee, s * (0.26 + 0.22 * smoothstep(15.0, 60.0, cm))), wald * 0.94); c = mix(c, mix(stadt, schnee, s * (0.42 + 0.35 * smoothstep(8.0, 50.0, cm))), bau * 0.9);
+  if (nah > 0.0) c *= mix(1.0, 0.92 + 0.16 * vn(vW.xz / 7.0) * (1.0 - smoothstep(2.0, 9.0, px)) + 0.04, nah);
+  if (uTot > 0.0 && f.b > 1.0) c = mix(c, skala(f.b), 0.80 * uTot * smoothstep(1.0, 4.0, f.b) * (1.0 - wa));
+  float li = clamp(dot(n, uSun), 0.0, 1.0), glanz = 0.0;
+  if (wa > 0.0) { vec3 v = normalize(cameraPosition - vW); vec2 wv = vW.xz + uU * uTi * 9.0; float det = 1.0 - smoothstep(20.0, 160.0, px); vec3 nn = normalize(vec3((vn(wv / 34.0) + vn(wv / 11.0) - 1.0) * 0.30 * det, 1.0, (vn(wv.yx / 29.0) + vn(wv.yx / 9.0) - 1.0) * 0.30 * det)); float fr = 0.03 + 0.97 * pow(1.0 - max(dot(v, nn), 0.0), 5.0), sp = pow(max(dot(reflect(-uSun, nn), v), 0.0), 90.0);
+    vec3 w = mix(vec3(0.055, 0.155, 0.225), vec3(0.09, 0.22, 0.28), fb(k / 24.0)); float ka = smoothstep(0.72, 0.86, vn(wv / vec2(26.0, 60.0)) * 0.5 + vn(wv / 13.0) * 0.5) * det; w = mix(w, vec3(0.80), ka * 0.55); w = mix(w, uFog, min(fr, 0.62)) + vec3(1.0, 0.93, 0.8) * sp * 0.30;
+    float ei = f.g, ri = abs(fb(k / 7.0 + 0.8 * fb(k / 13.0)) - 0.5), scholle = smoothstep(1.0 - ei * 1.15, 1.12 - ei * 1.1, fb(k / 3.1) * 0.6 + 0.4 * fb(k / 14.0 + 5.0)); vec3 eis = mix(vec3(0.60, 0.72, 0.80), vec3(0.90, 0.94, 0.97), smoothstep(0.0, 0.05, ri)) * (0.92 + 0.12 * fb(k / 1.1)); w = mix(w, eis, ei > 0.01 ? clamp(max(scholle, smoothstep(0.8, 1.0, ei)), 0.0, 1.0) : 0.0); c = mix(c, w, wa); li = mix(li, 0.55, wa); }
+  vec2 o = (vW.xz - uSun.xz / uSun.y * (vW.y - 174.0 * uVE) + uSh.xy) * uSh.z; float e = max(abs(o.x), abs(o.y)), sh = mix(texture2D(tS, o + 0.5).r, 1.0, smoothstep(0.42, 0.5, e)); if (uCut < 1e8) sh = max(sh, 0.8);
+  c *= vec3(0.50, 0.56, 0.66) * uAmb + vec3(0.72, 0.66, 0.56) * li * sh; float fo = exp(-pow(d / uVis, 1.35)), ed = max(max(${X0}.0 - k.x, k.x - ${X0 + TW}.0), max(${Z0}.0 - k.y, k.y - ${Z0 + TH}.0)); fo *= 1.0 - smoothstep(-26.0, 0.0, ed); gl_FragColor = vec4(mix(uFog, c, fo), 1.0); }`;
+const terrM = new T.ShaderMaterial({ uniforms: terrU, extensions: { derivatives: true }, vertexShader: 'varying vec3 vW; varying vec3 vN; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normal; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: BODEN_FS });
+const NETZ = (function netz() {
+  const G = LE.G, st = COARSE ? 2 : 1, nx = Math.floor((G.n - 1) / st) + 1, nz = Math.floor((G.m - 1) / st) + 1, P = new Float32Array(nx * nz * 3), I = new Uint32Array((nx - 1) * (nz - 1) * 6);
+  for (let b = 0, v = 0; b < nz; b++) for (let a = 0; a < nx; a++, v += 3) { const x = G.x0 + a * st, z = G.z0 + b * st; P[v] = x * 1000; P[v + 1] = flat(x, z, G.H[b * st * G.n + a * st]); P[v + 2] = z * 1000; }
+  let k = 0; for (let b = 0; b < nz - 1; b++) for (let a = 0; a < nx - 1; a++) { const p = b * nx + a; I[k++] = p; I[k++] = p + nx; I[k++] = p + 1; I[k++] = p + 1; I[k++] = p + nx; I[k++] = p + nx + 1; }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setIndex(new T.BufferAttribute(I, 1)); g.computeVertexNormals(); const m = mesh(g, terrM, scene); m.frustumCulled = false; return m;                                   // scale.y = Überhöhung
+})();
+// Bäume um den Flughafen: gemalte Bilder, die zur Kamera schauen; verschneite Fichten und kahle Laubbäume
+const TREES = (() => {
+  const K = canvasTex(1024, 256), g = K.g; let sd = 7; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 4; k++) { const cx = 128 + k * 256; if (k < 2) { g.fillStyle = '#3b2f24'; g.fillRect(cx - 4, 200, 8, 54); for (let i = 0; i < 1900; i++) { const u = Math.pow(rn(), 0.7), y = 12 + u * 222, x = cx + (rn() - 0.5) * 2 * u * 62 * (0.72 + 0.28 * Math.sin(u * 38 + k)), r = 2 + rn() * 4, w = rn() < 0.42; g.fillStyle = w ? `hsl(210 25% ${82 + rn() * 14}%)` : `hsl(140 22% ${13 + rn() * 14}%)`; g.beginPath(); g.ellipse(x, y - (w ? 2 : 0), r * (w ? 1.3 : 1), r * 0.7, 0, 0, TAU); g.fill(); } }
+    else { const zweig = (x, y, a, L, w) => { if (L < 5) return; const u = x + Math.cos(a) * L, v = y + Math.sin(a) * L; g.strokeStyle = `hsl(28 14% ${26 + rn() * 12}%)`; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(u, v); g.stroke(); for (let i = 0; i < 3; i++) zweig(u, v, a + (rn() - 0.5) * 1.5, L * (0.62 + rn() * 0.18), w * 0.66); }; zweig(cx, 254, -Math.PI / 2, 62, 8); } }
+  const n = 620, O = new Float32Array(n * 4), A = new Float32Array(n), q = new T.PlaneGeometry(1, 1), geo = new T.InstancedBufferGeometry(); geo.index = q.index; geo.setAttribute('position', q.attributes.position); geo.setAttribute('uv', q.attributes.uv);
+  for (let i = 0; i < n; i++) { let x, z, j = 0; do { const a = rn() * TAU, r = 700 + 2300 * rn(); x = Math.cos(a) * r; z = Math.sin(a) * r; } while (j++ < 60 && (inField(x, z, 260))); const h = 9 + 10 * rn(); O.set([x, EL + h * 0.48, z, h], i * 4); A[i] = Math.floor(rn() * 4); }
+  geo.setAttribute('aO', new T.InstancedBufferAttribute(O, 4)); geo.setAttribute('aK', new T.InstancedBufferAttribute(A, 1)); geo.instanceCount = n;
+  const m = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: Object.assign({ tT: { value: K.t } }, terrU), vertexShader: 'attribute vec4 aO; attribute float aK; varying vec2 vU; void main(){ vec3 d = normalize(vec3(cameraPosition.x - aO.x, 0.0, cameraPosition.z - aO.z)); vec3 r = vec3(d.z, 0.0, -d.x); vec3 p = aO.xyz + (r * position.x + vec3(0.0, position.y, 0.0)) * aO.w; vU = vec2((uv.x + aK) * 0.25, uv.y); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }',
+    fragmentShader: 'uniform sampler2D tT; uniform float uAmb; varying vec2 vU; void main(){ vec4 c = texture2D(tT, vU); if (c.a < 0.45) discard; gl_FragColor = vec4(c.rgb * (0.35 + 0.6 * uAmb), 1.0); }' })); m.frustumCulled = false; scene.add(m); return m;
+})();
+// Abstand der Pisten und des Vorfelds: dort stehen keine Bäume
+function inField(x, z, w) { const R = LE.RW, f = (a, b, W) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), px = x / 1000 - a[0], pz = z / 1000 - a[1], s = (px * dx + pz * dz) / L, q = Math.abs(px * dz - pz * dx) / L; return s > -0.9 && s < L + 0.9 && q * 1000 < W; }; return f(R.t05, R.t23, w) || f(LE.xy(-78.741699, 42.946899), LE.xy(-78.7202, 42.9352), w) || Math.hypot(x - 330, z - 640) < 520; }
