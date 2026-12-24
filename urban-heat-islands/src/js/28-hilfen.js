@@ -78,7 +78,7 @@ function updLabels() {
 
 /* ---------- Pfeil (Schaft und Spitze), aus inversionen/src/js/20-szene.js ---------- */
 function arrow(color, r, parent) {
-  const g = new T.Group(), mat = new T.MeshStandardMaterial({ color: new T.Color(color).convertSRGBToLinear(), roughness: 0.45, emissive: new T.Color(color).convertSRGBToLinear(), emissiveIntensity: 0.55 });
+  const g = new T.Group(), mat = new T.MeshStandardMaterial({ color: new T.Color(color).convertSRGBToLinear(), roughness: 0.45, emissive: new T.Color(color).convertSRGBToLinear(), emissiveIntensity: 0.22 });
   const sh = new T.Mesh(new T.CylinderGeometry(r, r, 1, 16), mat), hd = new T.Mesh(new T.ConeGeometry(r * 2.3, r * 4.6, 22), mat); g.add(sh, hd); g.userData = { mat, tip: V() };
   g.set = (a, d, L) => { const u = d.clone().normalize(), hl = Math.min(r * 4.6, L * 0.55); g.position.copy(a); g.quaternion.setFromUnitVectors(V(0, 1, 0), u); sh.scale.set(1, Math.max(0.001, L - hl), 1); sh.position.y = (L - hl) / 2; hd.position.y = L - hl / 2; hd.scale.set(hl / (r * 4.6), hl / (r * 4.6), hl / (r * 4.6)); g.visible = L > r * 0.8; g.userData.tip.copy(a).addScaledVector(u, L); };
   (parent || scene).add(g); return g;
@@ -86,9 +86,9 @@ function arrow(color, r, parent) {
 /* ---------- Licht nach Uhrzeit ---------- */
 // Drei Stimmungen, gemischt nach der Sonnenhöhe: Nacht, Dämmerung (Sonne am Horizont), Tag
 const SKY = {
-  day: { top: '#2f6fbd', hor: '#d3e1ea', bot: '#cad7e0', sunC: '#fff3d6', glow: '#140c04', fog: '#b4cadf', hemi: 0.72, sun: 2.05, light: 0.55, exp: 0.88 },
-  dusk: { top: '#35528a', hor: '#efbd96', bot: '#a08c90', sunC: '#ffb27a', glow: '#8a3a18', fog: '#a8979f', hemi: 0.55, sun: 0.9, light: 1.35, exp: 0.98 },
-  night: { top: '#070e22', hor: '#2a3252', bot: '#141a2e', sunC: '#8fa4d0', glow: '#1a1420', fog: '#232c48', hemi: 0.38, sun: 0.42, light: 1.7, exp: 1.05 },
+  day: { top: '#2768b8', hor: '#cfe0ec', bot: '#b9cbd8', sunC: '#fff3d6', glow: '#140c04', fog: '#b4cadf', hemi: 0.72, sun: 2.05, light: 0.55, exp: 0.88 },
+  dusk: { top: '#2f4d88', hor: '#f0b48a', bot: '#86788a', sunC: '#ffb27a', glow: '#8a3a18', fog: '#a8979f', hemi: 0.55, sun: 0.9, light: 1.35, exp: 0.98 },
+  night: { top: '#070e22', hor: '#2a3252', bot: '#0c1122', sunC: '#8fa4d0', glow: '#1a1420', fog: '#232c48', hemi: 0.38, sun: 0.42, light: 1.7, exp: 1.05 },
 };
 let envRT = null, envK = ''; const _ca = new T.Color(), _cb = new T.Color(), LITE = { el: 1, dark: 0 };
 function light(h) {

@@ -14,12 +14,19 @@ void main(){
     vec2 sz = ty > 0.9 ? vec2(1.6, 3.9) : ty > 0.6 ? vec2(9.0, 6.0) : vec2(3.4, 3.0), q = vec2(vU, vW.y) / sz, f = fract(q), aa = max(fwidth(q), vec2(1e-4)); float fade = 1.0 - smoothstep(0.35, 0.9, max(aa.x, aa.y));
     vec2 lo = ty > 0.9 ? vec2(0.07, 0.16) : vec2(0.28, 0.30), hi = ty > 0.9 ? vec2(0.93, 0.97) : vec2(0.74, 0.78);
     vec2 w2 = smoothstep(lo - aa, lo + aa, f) * (1.0 - smoothstep(hi - aa, hi + aa, f)); float cov = (hi.x - lo.x) * (hi.y - lo.y), wn = mix(cov, w2.x * w2.y, fade) * (ty > 0.6 && ty < 0.9 ? 0.25 : 1.0) * step(1.2, vW.y);
-    vec3 rf = reflect(-E, N); vec3 gl = ty > 0.9 ? mix(vec3(0.17, 0.24, 0.31), mix(uHor, uTop, clamp(rf.y * 1.5 + 0.35, 0.0, 1.0)), 0.42) : vec3(0.20, 0.24, 0.29); float hs = h21(floor(q) + floor(vC.rg * 91.0));
-    c = mix(c, gl * (0.85 + 0.3 * hs), wn); lit = wn * step(0.62, hs);
-    c *= mix(0.80, 1.0, smoothstep(0.0, 10.0, vW.y));
+    vec3 rf = reflect(-E, N); float hb = h21(floor(vC.rg * 191.0) + floor(vC.b * 83.0)), hs = h21(floor(q) + floor(vC.rg * 91.0)), hf = h21(vec2(floor(q.y), hb * 77.0)); vec3 gl = vec3(0.20, 0.24, 0.29);
+    if (ty > 0.9) {   // Glasturm: getöntes Glas, spiegelt den Himmel oder die Stadt gegenüber, dazu Pfosten und Brüstungen
+      vec3 ton = hb < 0.3 ? vec3(0.13, 0.21, 0.29) : hb < 0.5 ? vec3(0.13, 0.24, 0.25) : hb < 0.68 ? vec3(0.27, 0.23, 0.19) : hb < 0.86 ? vec3(0.19, 0.22, 0.26) : vec3(0.09, 0.12, 0.17);
+      float az = atan(rf.z, rf.x), sil = 0.02 + 0.13 * vn(vec2(az * 9.0, hb * 40.0)) * vn(vec2(az * 31.0, 3.0 + hb * 9.0)), oben = smoothstep(-0.02, 0.05, rf.y + (vW.y - 60.0) / 1500.0 - sil + 0.03);
+      vec3 sp = mix(vec3(0.30, 0.31, 0.32) * (0.7 + 0.6 * vn(vec2(az * 60.0, rf.y * 50.0))), mix(uHor, uTop, pow(clamp(rf.y * 1.3 + 0.12, 0.0, 1.0), 0.6)), oben); float fr = 0.30 + 0.62 * pow(1.0 - max(dot(E, N), 0.0), 3.0);
+      gl = mix(ton, sp, fr) + vec3(1.0, 0.88, 0.66) * pow(max(dot(normalize(rf + (hs - 0.5) * 0.02), uSun), 0.0), 90.0) * 1.1 * (1.0 - uDark); c = hb > 0.86 ? vec3(0.66, 0.66, 0.64) : mix(ton * 1.5, vec3(0.46, 0.50, 0.54), 0.45);
+      if (hb > 0.68 && hb < 0.86) { float br = step(0.42, f.y); wn *= mix(0.58, br, fade); c = vec3(0.60, 0.61, 0.62); } }
+    c = mix(c, gl * mix(1.0, 0.92 + 0.16 * hs, fade), wn); float an = ty > 0.9 ? 0.38 * step(0.45, hf) : 0.0; lit = wn * mix(0.30, step(0.70 - an, hs), max(fade, 0.35));
+    if (ty > 0.6 && ty < 0.9) c *= 0.94 + 0.06 * step(0.5, fract(vU / 1.2));
+    c *= mix(0.66, 1.0, smoothstep(0.0, ty > 0.9 ? 34.0 : 12.0, vW.y));
   } else c *= 0.94 + 0.14 * vn(vW.xz / 2.3);
-  float d = max(dot(N, uSun), 0.0); c *= 0.60 + 0.56 * d; c *= mix(vec3(0.95, 0.98, 1.06), vec3(1.03, 1.0, 0.95), clamp(d * 1.6, 0.0, 1.0));
-  c = mix(c, c * vec3(0.17, 0.20, 0.32) + vec3(1.0, 0.76, 0.44) * lit * 0.75, uDark);
+  float d = max(dot(N, uSun), 0.0); c *= 0.60 + 0.56 * d; c *= mix(vec3(0.95, 0.98, 1.06), vec3(1.03, 1.0, 0.95), clamp(d * 1.6, 0.0, 1.0)); c *= mix(vec3(1.0), mix(vec3(0.94, 0.90, 0.98), vec3(1.55, 1.12, 0.74), clamp(d * 1.5, 0.0, 1.0)), 1.0 - smoothstep(0.08, 0.34, uSun.y));
+  { float w1 = h21(floor(vC.rg * 191.0)), w2 = ty > 0.9 ? h21(vec2(floor(vW.y / 3.9), w1 * 50.0)) : w1; c = mix(c, c * vec3(0.22, 0.25, 0.38), pow(uDark, 1.5)) + mix(vec3(1.0, 0.72, 0.40), vec3(0.95, 0.88, 0.72), step(0.55, 0.5 * (w1 + w2))) * lit * (0.62 + 0.55 * w2) * sqrt(uDark); }
   // Wärmebild: Dächer hell oder dunkel, Wände nach Süden und Westen am Tag wärmer, Fenster kühler
   if (uIR > 0.01) { float r1 = h21(floor(vC.rg * 255.0) + 3.0), t = abs(N.y) > 0.5 ? mix(uT1.y, uT1.w, smoothstep(0.72, 0.95, r1)) + (vn(vW.xz / 7.0) - 0.5) * 3.0 : uT1.z + (d - 0.25) * 14.0 * (1.0 - uDark) + (r1 - 0.5) * 2.0 - lit * 1.0; c = mix(c, iron((t - uTR.x) / (uTR.y - uTR.x)) * (0.86 + 0.14 * max(N.y, abs(N.x))), uIR); }
   gl_FragColor = vec4(haze(c, dist * (1.0 - 0.85 * uIR), 0.0), 1.0);
