@@ -281,7 +281,7 @@ function placeMasks(d, t, focusRow, pull, bag) {
     let v = m.top.clone(); v.y -= drop;
     const sw = 0.025 * Math.sin(t * 1.7 + m.ph) * (1 - (m.k === focusRow ? pull : 0));
     v.x += sw; v.z += sw * 0.5;
-    if (m.k === focusRow && m.j < 2 && pull > 0) { const face = P(m.r.X + 0.2, MASK.faceY, m.r.sd * MASK.seatZ[m.j]); v.lerp(face, smooth(pull, 0, 1)); }
+    if (m.k === focusRow && m.j < 2 && pull > 0) { const face = P(m.r.X + 0.1, MASK.faceY, m.r.sd * MASK.seatZ[m.j]); v.lerp(face, smooth(pull, 0, 1)); }
     _q.setFromAxisAngle(V(0, 0, 1), m.k === focusRow && m.j < 2 ? smooth(pull, 0, 1) * 90 * DEG : 0);
     _sc.set(1, 1, 1); _m4.compose(v, _q, _sc); MASKS.cup.setMatrixAt(i, _m4);
     const b = m.k === focusRow ? bag : 0.25; _v.copy(v).add(V(0, -0.075, 0)); _sc.set(1 + b * 0.25, 0.8 + b * 0.6, 1 + b * 0.25); _m4.compose(_v, _q.identity(), _sc); MASKS.bag.setMatrixAt(i, _m4);
