@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-316 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+318 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (25)</summary>
@@ -476,7 +476,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (12)</summary>
+<summary><b>082 Principles of Flight (H)</b> (13)</summary>
 
 **Rotor aerodynamics**
 
@@ -495,6 +495,10 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Slope landing & rollover**
 
 - [Slope Landing & Dynamic Rollover](slope-rollover/)
+
+**Low-g & mast bumping**
+
+- [Low-G & Mast Bumping](low-g/)
 
 **Ground resonance**
 
