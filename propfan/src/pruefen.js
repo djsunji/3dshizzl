@@ -1,0 +1,34 @@
+// Prüft den Rechenkern und die Lektionen ohne Browser. Aufruf: node propfan/src/pruefen.js
+const fs = require('fs'), path = require('path'), R = require('./js/05-rechnen.js');
+let ok = 0, bad = 0; const check = (n, c, v) => { if (c) ok++; else { bad++; console.log('FEHLER', n, v === undefined ? '' : v); } }, near = (a, b, d) => Math.abs(a - b) <= d;
+const src = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
+// Blattspitzen und Blattbruch
+check('GE36 Blattspitze 260 m/s', near(R.tip(R.ENG.ge36), 260, 2)); check('Open Fan 209 m/s', near(R.tip(R.ENG.rise), 209, 2)); check('D-27 236 m/s', near(R.tip(R.ENG.d27), 236, 2)); check('LEAP 400 m/s', near(R.tip(R.ENG.leap), 400, 3));
+{ const q = R.off(R.ENG.ge36, R.MB); check('Blatt 156 m/s', near(q.v, 156, 1), q.v); check('Blatt 124 kJ', near(q.E / 1e3, 124, 1), q.E); }
+// Rotor als Scheibe: Impuls, Energie, zurückgewonnener Drall
+for (const f of ['cruise', 'to']) for (const D of [3, 3.5, 4, 4.5]) {
+  const a = R.disc(f, 'one', D), b = R.disc(f, 'two', D), c = R.disc(f, 'vane', D), n = f + ' ' + D;
+  check('Schub = m · w ' + n, near(a.m * a.w / a.f.F, 1, 1e-6)); check('Drehmoment = Drall ' + n, near(a.m * a.vt * a.rm * a.om / a.P0, 1, 1e-9)); check('Reihenfolge Leistung ' + n, b.P < c.P && c.P < a.P); check('Leistung über Nutzleistung ' + n, b.P > a.use); check('Restdrall ' + n, b.vt2 < c.vt2 && c.vt2 < a.vt2);
+}
+check('Drall im Start grösser als im Reiseflug', R.disc('to', 'one').ang > R.disc('cruise', 'one').ang * 1.8);
+// Hülle
+for (let D = 1.75; D <= 5; D += 0.05) { const a = R.cowl(D, false), b = R.cowl(D, true); check('Hülle endlich ' + D.toFixed(2), [a.sfc, b.sfc, a.eta, b.eta].every(Number.isFinite) && a.eta > 0.4 && a.eta < 0.85 && b.eta > 0.4 && b.eta < 0.85); check('offen ohne Hüllenwiderstand ' + D.toFixed(2), b.dn === 0 && a.dn > 0); check('gleicher Nettoschub ' + D.toFixed(2), near(a.m * a.w - a.dn - a.dw, 23e3, 40)); }
+{ const l = R.cowl(1.98, false), o = R.cowl(4, true); check('bester Durchmesser mit Hülle rund 2,5 m', near(R.best(false).D, 2.5, 0.12), R.best(false).D); check('LEAP-Verbrauch rund 14,4 g/kNs', near(l.sfc, 14.4, 0.3), l.sfc); check('rund 12 % weniger', near(1 - o.sfc / l.sfc, 0.12, 0.01), 1 - o.sfc / l.sfc); check('Hülle 3 % und 14 %', near(l.dnp, 0.03, 0.006) && near(R.cowl(4, false).dnp, 0.14, 0.006)); check('kleiner offener Rotor schlechter', R.cowl(1.98, true).sfc > l.sfc); check('flach bei 4 bis 5 m', near(R.cowl(5, true).sfc, o.sfc, 0.2)); }
+// Wirkungsgrad gegen Mach: Stützpunkte und Reihenfolge
+check('NASA: Turbofan 65 % bei Mach 0,8', near(R.cur('fan', 0.8), 0.65, 1e-6)); check('NASA: SR-7A 79,3 %', near(R.cur('one', 0.8), 0.793, 1e-6)); check('gegenläufig 6 Punkte mehr', near(R.cur('two', 0.8) - R.cur('one', 0.8), 0.06, 0.001));
+for (let M = 0.7; M <= 0.85; M += 0.01) check('Propfan vorn bei Mach ' + M.toFixed(2), R.cur('two', M) > R.cur('fan', M) && (M > 0.8 || R.cur('two', M) > R.cur('prop', M))); check('Mach 0,5: Propeller vorn', R.cur('prop', 0.5) > R.cur('two', 0.5) && R.cur('two', 0.5) > R.cur('fan', 0.5)); check('Reihenfolge bei Mach 0,8', R.cur('two', 0.8) > R.cur('fan', 0.8) && R.cur('fan', 0.8) > R.cur('prop', 0.8));
+// Blätter
+check('Mach 0,6: kein Stoss', ['str', 'mid', 'fan'].every(k => R.bad(k, 0.6) === 0)); check('Mach 0,65: Spitze des geraden Blatts', R.bad('str', 0.65) > 0 && R.bad('str', 0.65) < 0.2, R.bad('str', 0.65)); check('Mach 0,75: gerades Blatt mehr als halb', R.bad('str', 0.75) > 0.5, R.bad('str', 0.75)); check('Mach 0,8: Propfan noch frei', R.bad('fan', 0.8) === 0); check('Mach 0,85: Propfan auch betroffen', R.bad('fan', 0.85) > 0 && R.bad('fan', 0.85) < R.bad('mid', 0.85)); check('Spitze Mach 1,15', near(R.at('fan', 0.8, 1).hel, 1.15, 0.01)); check('spürt rund 0,8', near(R.at('fan', 0.8, 1).eff, 0.81, 0.02));
+for (const k of ['str', 'mid', 'fan']) for (let M = 0.4; M < 0.88; M += 0.02) check('Stoss wächst ' + k + M.toFixed(2), R.bad(k, M + 0.02) >= R.bad(k, M));
+// Lärm: Treffer durch Abzählen der Winkel
+const count = (a, b) => { const H = {}; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) for (let n = 0; n < 2; n++) { const t = ((j / b - i / a + n) / 2 % 1 + 1) % 1, k = Math.round(t * 1e6) % 1e6; H[k] = (H[k] || 0) + 1; } const v = Object.values(H); return { at: Math.max(...v), moments: v.length }; };
+for (const [a, b] of [[8, 8], [10, 8], [12, 10], [8, 6], [12, 8]]) { const h = R.hits(a, b), c = count(a, b); check('Treffer ' + a + '+' + b, h.at === c.at && h.moments === c.moments, JSON.stringify([h, c])); }
+check('10 + 8 leiser als 8 + 8', R.level(10, 8, 0.2, false) < R.level(8, 8, 0.2, false) - 5); check('Abstand und Kürzung helfen', R.level(12, 10, 0.3, false) < R.level(12, 10, 0.2, false) && R.level(12, 10, 0.2, true) < R.level(12, 10, 0.2, false));
+// Lektionen: Aufbau, Knöpfe, Fragen
+const T = new Function(src('js/60-lektionen.js').split('let LES')[0] + '; return LESSONS;')().filter(l => l.t), S0 = src('js/70-start.js'), page = src('page.html'), VW = {}; for (const m of S0.split('const VIEWS')[1].split('};')[0].matchAll(/^\s+(\w+): \[(.*)\],$/gm)) VW[m[1]] = [...m[2].matchAll(/\['(\w+)'/g)].map(x => x[1]); const CHM = new Function(S0.match(/const CHM = .*;/)[0] + ' return CHM;')();
+const OK = { mode: v => !!VW[v], eng: v => !!R.ENG[v], cut: v => /^[01]$/.test(v), pit: v => ['to', 'cruise', 'feather', 'rev'].includes(v), kind: v => v in R.REC, fly: v => v in R.FLY, D: v => +v >= 1.75 && +v <= 5, M: v => +v >= 0.4 && +v <= 0.88, nz: v => /^\d+,\d+$/.test(v), gap: v => +v >= 0.15 && +v <= 0.35, clip: v => /^[01]$/.test(v), ac: v => ['md80', 'a380'].includes(v), off: v => /^[01]$/.test(v), dir: v => ['body', 'up', 'away'].includes(v), ch: v => Object.values(CHM).flat().includes(v) };
+const actOk = (a, m) => { const i = a.indexOf(':'), k = a.slice(0, i), v = a.slice(i + 1); return k === 'view' ? VW[m].includes(v) : !!OK[k] && OK[k](v); };
+check('20 Lektionen', T.length === 20, T.length); check('Zahl in der Beschreibung', page.includes(T.length + ' lessons'));
+for (const l of T) { check(l.t + ': Aufbau', l.s && l.b && l.x && l.acts.length >= 2 && VW[l.set.mode].includes(l.set.view) && CHM[l.set.mode].includes(l.set.ch)); for (const k in l.set) if (OK[k]) check(l.t + ': set ' + k, OK[k](k === 'cut' || k === 'clip' ? (l.set[k] ? '1' : '0') : String(l.set[k]))); for (const [a] of l.acts) check(l.t + ': Knopf ' + a, actOk(a, l.set.mode)); check(l.t + ': Frage', l.q && l.q.a.length === 4 && new Set(l.q.a).size === 4 && l.q.c === 0 && l.q.why); check(l.t + ': keine Gedankenstriche', !/[—–]/.test(JSON.stringify(l))); check(l.t + ': Tags', (l.b.match(/<(ul|li|p|b)>/g) || []).length === (l.b.match(/<\/(ul|li|p|b)>/g) || []).length); }
+for (const m of page.matchAll(/data-act="([^"]+)"/g)) check('Knopf im Menü ' + m[1], actOk(m[1], 'eng'));
+console.log(ok + ' in Ordnung, ' + bad + ' Fehler'); process.exit(bad ? 1 : 0);
