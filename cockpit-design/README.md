@@ -5,7 +5,7 @@
 **Im Browser öffnen:** [djsunji.github.io/3dshizzl/cockpit-design](https://djsunji.github.io/3dshizzl/cockpit-design/)
 
 - Aufgeschnittenes Cockpit des A321neo mit Besatzung: Augpunkt, Sicht über die Nase, drei Kugeln zum Einstellen des Sitzes. Von aussen sieht man, wie viel Boden 100 ft über der Piste verdeckt ist und ob es für 3 Sekunden reicht, je nach Sitzhöhe und Sichtweite
-- Durchsichtige Piloten mit Gehirn, Herz, Lunge und Adern: kleine und grosse (1,58 bis 1,90 m) greifen nach Hebeln und Schaltern; das Modell rechnet, wie weit sie sich vorlehnen
+- Durchsichtige Piloten: kleine und grosse (1,58 bis 1,90 m) greifen nach Hebeln und Schaltern; das Modell rechnet, wie weit sie sich vorlehnen
 - Sechs Versuche, der Lernende ist die Versuchsperson: Klappen oder Fahrwerk bei gleichen und geformten Hebeln, welche Richtung, welcher Hebel zu welcher Anzeige (auch mit Wechsel des Musters), Höhenmesser ablesen (drei Zeiger, Trommel, Band), Triebwerke mit einem Blick prüfen, Störung im Überkopfpaneel finden (Lichter an oder dunkles Cockpit). Zeit und Fehler erscheinen im Vergleich
 - Hebelformen bei Tag und Nacht, Sperren und Schutzklappen zum Bewegen, Basic T von der Uhrensammlung bis zum PFD, Blickfeld mit 15° und 35°, Farben der Meldungen, auch mit Rot-Grün-Schwäche und ohne Farbe
 - 22 Lektionen in sieben Gruppen, je mit Watch, Try it, «Exam tip» und Frage
