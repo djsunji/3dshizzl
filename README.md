@@ -470,7 +470,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (11)</summary>
+<summary><b>082 Principles of Flight (H)</b> (12)</summary>
 
 **Rotor aerodynamics**
 
@@ -480,6 +480,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Rotor Configurations](rotor-configurations/)
 - [Tiltrotor & Compound Helicopter](tiltrotor/)
 - [Rotor Vibration, Track & Balance](rotor-balance/)
+- [Blade Slap & Rotor Noise](blade-slap/)
 
 **Engine failure & autorotation**
 
