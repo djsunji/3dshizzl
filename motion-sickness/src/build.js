@@ -6,7 +6,12 @@ const fs = require('fs'), path = require('path');
 const here = __dirname, repo = path.join(here, '..', '..'), rd = f => fs.readFileSync(f, 'utf8').replace(/\n$/, ''), noMod = s => s.replace(/\nif \(typeof module[^\n]*\n?$/, '\n');
 const tc = f => rd(path.join(repo, 'turbulence-cabin', 'src', 'js', f)), need = (s, a) => { const i = s.indexOf(a); if (i < 0) throw new Error('Marke fehlt: ' + a); return i; };
 const gem = f => '/* ---- gemeinsam/' + f + ' ---- */\n' + noMod(rd(path.join(repo, 'gemeinsam', f)) + '\n'), own = f => '/* ---- ' + f + ' ---- */\n' + rd(path.join(here, 'js', f));
-const fz = tc('30-flugzeug.js'), kabine = fz.slice(0, need(fz, '/* ---------- Fluggäste als Instanzen')), buehne = tc('20-szene.js'); need(kabine, 'const SEATS'); need(kabine, 'function setCut');
+const fz = tc('30-flugzeug.js'), kabine = fz.slice(0, need(fz, '/* ---------- Fluggäste als Instanzen')), ersetze = (s, L) => L.reduce((t, [a, b]) => { need(t, a); return t.replace(a, () => b); }, s),
+  // Studio dunkel mit hellem Band auf Augenhöhe, damit das Glas leuchtet; im letzten Schritt etwas mehr Farbe und Vignette
+  buehne = ersetze(tc('20-szene.js'), [
+    ['mix(mix(vec3(0.27, 0.33, 0.41), vec3(0.12, 0.17, 0.25), smoothstep(-0.15, 0.7, d.y)), mix(vec3(0.030, 0.040, 0.062), vec3(0.010, 0.014, 0.026), smoothstep(-0.15, 0.7, d.y)), uNight)', 'mix(vec3(0.020, 0.032, 0.058), vec3(0.085, 0.150, 0.235), exp(-pow((d.y + 0.03) * 3.4, 2.0))) * mix(1.0, 0.42, uNight)'],
+    ['top = vec3(0.075, 0.20, 0.47), hor = vec3(0.50, 0.63, 0.77)', 'top = vec3(0.050, 0.165, 0.46), hor = vec3(0.40, 0.58, 0.80)'],
+    ['c = aces(c * (1.0 - v.a) + v.rgb);', 'c = c * (1.0 - v.a) + v.rgb; c = max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.22), 0.0); vec2 vg = vUv - 0.5; c *= 1.06 - 0.62 * dot(vg, vg); c = aces(c);']]); need(kabine, 'const SEATS'); need(kabine, 'function setCut');
 // Instrumentenbrett der Cessna aus notlandung/, der Zustand kommt hier aus FST
 const no = rd(path.join(repo, 'notlandung', 'src', 'js', '30-objekte.js')), i0 = need(no, 'const DIALS = '), dials = no.slice(i0, no.indexOf('\n})();', i0) + 6).replace('const a = S.ac;', 'const a = FST;').replace('LSGY', 'LSZK'); need(dials, 'FST'); need(no, '\n})();');
 const c172 = require('../../instrumente/src/c172-auszug.js')(path.join(repo, 'cessna-172', 'src', 'js'));

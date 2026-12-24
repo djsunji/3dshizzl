@@ -6555,7 +6555,7 @@ const SKY_GLSL = `
 uniform vec3 uSun; uniform float uNight; uniform float uHaze; uniform float uGrey;
 vec3 skyCol(vec3 d){
   float h = max(d.y, 0.0), s = max(dot(d, uSun), 0.0);
-  vec3 top = vec3(0.075, 0.20, 0.47), hor = vec3(0.50, 0.63, 0.77);
+  vec3 top = vec3(0.050, 0.165, 0.46), hor = vec3(0.40, 0.58, 0.80);
   vec3 c = mix(hor, top, pow(h, 0.48));
   c = mix(c, vec3(0.42, 0.47, 0.53) * (0.8 + 0.5 * h), uGrey * 0.85);
   c += vec3(1.0, 0.82, 0.55) * (pow(s, 6.0) * 0.10 + pow(s, 60.0) * 0.25) * (1.0 - 0.7 * uGrey);
@@ -6576,7 +6576,7 @@ void main(){ vec3 d = normalize(vD); vec3 c = skyCol(d); float s = dot(d, uSun);
   c += vec3(9.0, 7.6, 5.6) * smoothstep(0.99988, 0.99995, s) * (1.0 - uNight) * (1.0 - uGrey);
   if (uNight > 0.5 && d.y > 0.05) c += vec3(0.6) * step(0.9984, hs(floor(d * 420.0))) * smoothstep(0.05, 0.3, d.y);
   if (d.y < 0.0) c = mix(c, c * vec3(0.62, 0.70, 0.80), smoothstep(0.0, 0.5, -d.y));
-  c = mix(c, mix(mix(vec3(0.27, 0.33, 0.41), vec3(0.12, 0.17, 0.25), smoothstep(-0.15, 0.7, d.y)), mix(vec3(0.030, 0.040, 0.062), vec3(0.010, 0.014, 0.026), smoothstep(-0.15, 0.7, d.y)), uNight), uStu);
+  c = mix(c, mix(vec3(0.020, 0.032, 0.058), vec3(0.085, 0.150, 0.235), exp(-pow((d.y + 0.03) * 3.4, 2.0))) * mix(1.0, 0.42, uNight), uStu);
   gl_FragColor = vec4(c, 1.0); }` }));
 sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
 
@@ -6650,7 +6650,7 @@ vec3 rrt(vec3 v){ vec3 a = v * (v + 0.0245786) - 0.000090537, b = v * (0.983729 
 vec3 aces(vec3 c){ const mat3 A = mat3(0.59719, 0.07600, 0.02840, 0.35458, 0.90834, 0.13383, 0.04823, 0.01566, 0.83777), B = mat3(1.60475, -0.10208, -0.00327, -0.53108, 1.10813, -0.07276, -0.07367, -0.00605, 1.07602); return clamp(B * rrt(A * (c * uExp / 0.6)), 0.0, 1.0); }
 void main(){ vec3 c = texture2D(tC, vUv).rgb;
   vec4 v = texture2D(tV, vUv) * 0.36; v += (texture2D(tV, vUv + vec2(uPx.x, 0.0)) + texture2D(tV, vUv - vec2(uPx.x, 0.0)) + texture2D(tV, vUv + vec2(0.0, uPx.y)) + texture2D(tV, vUv - vec2(0.0, uPx.y))) * 0.16;
-  c = aces(c * (1.0 - v.a) + v.rgb);
+  c = c * (1.0 - v.a) + v.rgb; c = max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.22), 0.0); vec2 vg = vUv - 0.5; c *= 1.06 - 0.62 * dot(vg, vg); c = aces(c);
   c = mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); gl_FragColor = vec4(c, 1.0); }` });
     const q = new T.Mesh(geo, volM); q.frustumCulled = false; const qs = new T.Scene(); qs.add(q);
     PIPE = { rt: null, rv: null, size(w, h) {
@@ -6791,10 +6791,19 @@ const glow = (c, k, o) => new T.MeshStandardMaterial(Object.assign({ color: lin(
 const flat = (c, op, o) => new T.MeshBasicMaterial(Object.assign({ color: lin(c), transparent: op < 1, opacity: op, depthWrite: op >= 1, side: T.DoubleSide }, o));
 
 /* ---------- Sitz und Boden ---------- */
-{ const pad = mStd('#35506f', { roughness: 0.85 }), dk = mStd('#2b323b', { roughness: 0.5, metalness: 0.4 }), b = (w, h, d, m, p, r) => { const q = mesh(roundBox(w, h, d, Math.min(w, h, d) * 0.3), m, FIG, p, r); q.castShadow = q.receiveShadow = true; return q; };
-  b(0.5, 0.11, 0.5, pad, [0.1, FY - 0.09, 0]); b(0.11, 0.62, 0.48, pad, [-0.2, FY + 0.25, 0], [0, 0, 0.12]); b(0.36, 0.08, 0.36, dk, [0.08, FY - 0.18, 0]); mesh(new T.CylinderGeometry(0.045, 0.045, 0.34, 20), dk, FIG, [0.08, FY - 0.36, 0]); b(0.42, 0.03, 0.42, dk, [0.42, FY - 0.52, 0]); }
-const DISC = (() => { const c = canvasTex(1024, 1024, g => { g.fillStyle = '#aebccd'; g.fillRect(0, 0, 1024, 1024); g.strokeStyle = 'rgba(30,50,80,.35)'; g.lineWidth = 4; for (let i = 0; i < 24; i++) { const a = i * TAU / 24; g.beginPath(); g.moveTo(512 + Math.cos(a) * 170, 512 + Math.sin(a) * 170); g.lineTo(512 + Math.cos(a) * 505, 512 + Math.sin(a) * 505); g.stroke(); } for (const r of [170, 340, 505]) { g.beginPath(); g.arc(512, 512, r, 0, TAU); g.stroke(); } });
-  const m = mesh(new T.CircleGeometry(1.5, 72), new T.MeshStandardMaterial({ map: c.t, roughness: 0.9 }), HEADG, [0, 0, 0], [-Math.PI / 2, 0, 0]); m.receiveShadow = true; return m; })();
+{ const pad = mStd('#2c4f86', { roughness: 0.62 }), wing = mStd('#1d3763', { roughness: 0.66 }), seam = mStd('#9fb8dc', { roughness: 0.7 }), al = mStd('#aeb7c2', { roughness: 0.32, metalness: 0.75 }), dk = mStd('#1c222a', { roughness: 0.45, metalness: 0.3 });
+  const b = (w, h, d, m, p, r, par, k) => { const q = mesh(roundBox(w, h, d, Math.min(w, h, d) * (k || 0.42)), m, par || FIG, p, r); q.castShadow = q.receiveShadow = true; return q; }, line = (L, m, r, par) => { const q = mesh(new T.TubeGeometry(new T.CatmullRomCurve3(L), 40, r, 8), m, par || FIG); q.castShadow = true; return q; };
+  // Sitzfläche mit Seitenwangen und Nähten
+  b(0.5, 0.12, 0.38, pad, [0.12, FY - 0.095, 0]); for (const s of [-1, 1]) { b(0.5, 0.135, 0.08, wing, [0.12, FY - 0.085, s * 0.215]); line([V(-0.1, FY - 0.034, s * 0.172), V(0.12, FY - 0.03, s * 0.172), V(0.34, FY - 0.04, s * 0.172)], seam, 0.0022); }
+  // Rückenlehne aus Polstern, Kopfstütze
+  const bk = group(FIG, [-0.17, FY - 0.03, 0]); bk.rotation.z = 0.12; for (const [y, h] of [[0.12, 0.2], [0.325, 0.2], [0.51, 0.16]]) b(0.105, h, 0.35, pad, [0, y, 0], null, bk); for (const s of [-1, 1]) { b(0.13, 0.56, 0.075, wing, [0.012, 0.31, s * 0.2], null, bk); line([V(0.056, 0.05, s * 0.166), V(0.058, 0.32, s * 0.166), V(0.05, 0.57, s * 0.166)], seam, 0.002, bk); }
+  b(0.04, 0.6, 0.44, dk, [-0.062, 0.31, 0], null, bk); b(0.09, 0.17, 0.27, wing, [0.0, 0.7, 0], null, bk); for (const s of [-1, 1]) mesh(new T.CylinderGeometry(0.007, 0.007, 0.12, 12), al, bk, [-0.005, 0.63, s * 0.07]);
+  // Armlehnen, Gestell, Fussplatte
+  for (const s of [-1, 1]) { b(0.34, 0.035, 0.055, dk, [0.06, FY + 0.2, s * 0.285]); line([V(-0.1, FY + 0.19, s * 0.285), V(-0.13, FY + 0.08, s * 0.28), V(-0.1, FY - 0.1, s * 0.25)], al, 0.011); }
+  b(0.42, 0.045, 0.42, dk, [0.1, FY - 0.18, 0]); const st = mesh(new T.LatheGeometry([[0.2, 0.0], [0.19, 0.018], [0.09, 0.035], [0.05, 0.08], [0.046, 0.4]].map(q => new T.Vector2(...q)), 48), al, FIG, [0.09, FY - 0.6, 0]); st.castShadow = true; b(0.42, 0.028, 0.44, dk, [0.46, FY - 0.52, 0]); for (let i = 0; i < 6; i++) mesh(roundBox(0.38, 0.006, 0.012, 0.002), al, FIG, [0.46, FY - 0.503, -0.15 + i * 0.06]); }
+// Drehscheibe: dunkel, glänzend, mit Teilung und Leuchtring
+const DISC = (() => { const c = canvasTex(1024, 1024, g => { const q = g.createRadialGradient(512, 512, 40, 512, 512, 512); q.addColorStop(0, '#31465f'); q.addColorStop(0.7, '#1c2a3d'); q.addColorStop(1, '#142031'); g.fillStyle = q; g.fillRect(0, 0, 1024, 1024); g.strokeStyle = 'rgba(150,190,240,.34)'; g.lineWidth = 3; for (let i = 0; i < 72; i++) { const a = i * TAU / 72, r = i % 6 ? 462 : 400; g.beginPath(); g.moveTo(512 + Math.cos(a) * r, 512 + Math.sin(a) * r); g.lineTo(512 + Math.cos(a) * 492, 512 + Math.sin(a) * 492); g.stroke(); } for (const r of [200, 350]) { g.beginPath(); g.arc(512, 512, r, 0, TAU); g.stroke(); } });
+  const m = mesh(new T.CircleGeometry(1.35, 96), new T.MeshStandardMaterial({ map: c.t, roughness: 0.34, metalness: 0.25 }), HEADG, [0, 0, 0], [-Math.PI / 2, 0, 0]); m.receiveShadow = true; mesh(new T.TorusGeometry(1.35, 0.012, 12, 120), glow('#4f9bff', 1.5), m); mesh(new T.CylinderGeometry(1.36, 1.4, 0.05, 96, 1, true), mStd('#1a2533', { roughness: 0.4, metalness: 0.5 }), HEADG, [0, -0.028, 0]); return m; })();
 
 /* ---------- Auge, Innenohr, Vergleich, Nerven (im Rahmen des Kopfes) ---------- */
 const HD = MU.hd, XR = { depthTest: false }, EYEP = V(0.07, 0.108, -0.032), EARP = V(-0.012, 0.098, -0.04), CMP = V(-0.02, 0.155, 0), EXPP = V(-0.07, 0.185, 0);
@@ -6829,17 +6838,18 @@ void main(){ vec2 p = (vU - 0.5) * vec2(1.5, 1.0); float c = cos(uR), s = sin(uR
 const PICU = { uY: { value: 0 }, uR: { value: 0 }, uT: U.uT, uNight: U.uNight }, PICM = new T.ShaderMaterial({ uniforms: PICU, side: T.DoubleSide, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: PIC_FS });
 const PANE = group(FIG, [0.7, FY + 0.88, 0]); { const w = 0.62, h = 0.44; mesh(new T.PlaneGeometry(w, h), PICM, PANE, null, [0, -Math.PI / 2, 0]); const f = mStd('#e3e8ee', { roughness: 0.5 }), d = mStd('#2b323b', { roughness: 0.5 }), fr = (m, g) => { for (const s of [-1, 1]) { mesh(roundBox(0.05, 0.045, w + 0.09, 0.015), m, g, [0.01, s * (h / 2 + 0.018), 0]); mesh(roundBox(0.05, h, 0.045, 0.015), m, g, [0.01, 0, s * (w / 2 + 0.018)]); } mesh(new T.PlaneGeometry(w + 0.05, h + 0.05), m, g, [0.02, 0, 0], [0, Math.PI / 2, 0]); }; PANE.userData.win = group(PANE); PANE.userData.scr = group(PANE); fr(f, PANE.userData.win); fr(d, PANE.userData.scr); mesh(new T.CylinderGeometry(0.02, 0.03, 0.9, 16), d, PANE.userData.scr, [0.04, -0.68, 0]); mesh(roundBox(0.3, 0.03, 0.4, 0.01), d, PANE.userData.scr, [0.04, -1.12 - 0.35, 0]).position.y = -1.14; }
 // Blick von den Augen zum Ziel
-const GAZE = [-1, 1].map(s => { const m = mesh(new T.CylinderGeometry(0.0016, 0.0016, 1, 6), flat(C.eye, 0.55), FIG); m.userData.s = s; return m; });
+const GAZE = [-1, 1].map(s => { const m = mesh(new T.CylinderGeometry(0.0016, 0.0016, 1, 6), flat('#55a8ff', 0.7), FIG); m.userData.s = s; return m; });
 const YOKE = group(FIG, [0.42, FY + 0.28, 0]); { const m = mStd('#1d2126', { roughness: 0.5 }), c = new T.CatmullRomCurve3([V(0, 0.09, -0.14), V(0, 0.0, -0.14), V(0, -0.02, -0.06), V(0, -0.02, 0.06), V(0, 0.0, 0.14), V(0, 0.09, 0.14)]); const w = group(YOKE); mesh(new T.TubeGeometry(c, 60, 0.013, 10), m, w).castShadow = true; mesh(new T.CylinderGeometry(0.012, 0.012, 0.42, 12), m, YOKE, [0.2, -0.04, 0], [0, 0, Math.PI / 2 - 0.1]); YOKE.userData.w = w; HANDS.stick = [V(0.41, 0.31, -0.14), V(0.41, 0.31, 0.14)]; }
 
 /* ---------- Bänder: drei Signale und ihr Unterschied ---------- */
-const TAPE = group(HEADG), TN = 150, TL = 0.62, LANE = [['eye', 1.665, C.eye], ['ear', 1.545, C.ear], ['exp', 1.425, C.exp], ['dif', 1.29, C.bad]].map(([k, y, c]) => {
+const LC = { eye: '#55a8ff', ear: '#ff5fa2', exp: '#ffc640', dif: '#ff5468' }, TAPE = group(HEADG, [-0.05, 0.15, 0]), TN = 150, TL = 0.62, LANE = [['eye', 1.665, C.eye], ['ear', 1.545, C.ear], ['exp', 1.425, C.exp], ['dif', 1.29, C.bad]].map(([k, y, c]) => {
   const p = new Float32Array(TN * 6), ix = []; for (let i = 0; i < TN - 1; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setIndex(ix);
-  const m = mesh(g, flat(c, k === 'dif' ? 0.78 : 1, { side: T.DoubleSide }), TAPE); m.frustumCulled = false; m.renderOrder = 4; const bg = mesh(new T.PlaneGeometry(TL, 0.105), flat('#ffffff', 0.5), TAPE, [-0.24 - TL / 2, y, 0.004], [0, Math.PI, 0]); bg.renderOrder = 2; const ax = mesh(new T.PlaneGeometry(TL, 0.0015), flat('#5b6b80', 0.6), TAPE, [-0.24 - TL / 2, y, 0.002], [0, Math.PI, 0]); ax.renderOrder = 3; return { k, y, m, p, g, bg };
+  const m = mesh(g, flat(LC[k], k === 'dif' ? 0.85 : 1, { side: T.DoubleSide }), TAPE); m.frustumCulled = false; m.renderOrder = 4; const bg = mesh(roundBox(TL + 0.03, 0.108, 0.012, 0.004), mStd('#0d1828', { roughness: 0.28, metalness: 0.2, transparent: true, opacity: 0.86 }), TAPE, [-0.24 - TL / 2, y, 0.012]); bg.renderOrder = 2; bg.castShadow = false; mesh(roundBox(0.006, 0.108, 0.014, 0.002), glow(LC[k], 0.9), TAPE, [-0.22, y, 0.012]); const ax = mesh(new T.PlaneGeometry(TL, 0.0014), flat('#7f9cc4', 0.45), TAPE, [-0.24 - TL / 2, y, 0.002], [0, Math.PI, 0]); ax.renderOrder = 3;
+  const dot = mesh(new T.SphereGeometry(0.0085, 20, 14), glow(LC[k], 1.4), TAPE, [-0.236, y, -0.002]); return { k, y, m, p, g, bg, dot };
 });
 const PH = () => S.wall * TAU * 0.2 * 1.25;                                    // Phase der gezeigten Schwingung (rund 0,2 Hz)
 function drawTapes(ph) {
-  const ad = S.ad ? 1 : 0; for (const L of LANE) { for (let i = 0; i < TN; i++) { const u = i / (TN - 1), q = MS.signals(S.sit, ph - u * 11, ad), x = -0.24 - u * TL, A = 0.036, v = L.k === 'dif' ? Math.min(Math.abs(q.ear - q.exp), 1.35) : q[L.k], j = i * 6; let y0, y1; if (L.k === 'dif') { y0 = L.y - 0.045; y1 = y0 + 0.0015 + v * 0.062; } else { y0 = L.y + v * A - 0.0035; y1 = y0 + 0.007; } L.p[j] = x; L.p[j + 1] = y0; L.p[j + 3] = x; L.p[j + 4] = y1; L.p[j + 2] = L.p[j + 5] = 0; } L.g.attributes.position.needsUpdate = true; }
+  const ad = S.ad ? 1 : 0; for (const L of LANE) { for (let i = 0; i < TN; i++) { const u = i / (TN - 1), q = MS.signals(S.sit, ph - u * 11, ad), x = -0.24 - u * TL, A = 0.036, v = L.k === 'dif' ? Math.min(Math.abs(q.ear - q.exp), 1.35) : q[L.k], j = i * 6; let y0, y1; if (L.k === 'dif') { y0 = L.y - 0.045; y1 = y0 + 0.0015 + v * 0.062; } else { y0 = L.y + v * A - 0.004; y1 = y0 + 0.008; } if (!i) L.dot.position.y = L.k === 'dif' ? y1 : (y0 + y1) / 2; L.p[j] = x; L.p[j + 1] = y0; L.p[j + 3] = x; L.p[j + 4] = y1; L.p[j + 2] = L.p[j + 5] = 0; } L.g.attributes.position.needsUpdate = true; }
 }
 const TMPC = new T.Color(), cOK = lin(C.ok), cBAD = lin(C.bad), _e = V(0, 0, 0), _t = V(0, 0, 0);
 let CNOW = 0;
@@ -6857,7 +6867,7 @@ function runHead(dt) {
   const see = BOOK.visible || PANE.visible; GAZE.forEach(m => { m.visible = see; }); if (see) { HEADG.updateMatrixWorld(true); GAZE.forEach(m => { const s = m.userData.s; _e.set(0.083, 0.108, 0.032 * s); HD.localToWorld(_e); FIG.worldToLocal(_e); if (BOOK.visible) _t.set(0.43, FY + 0.61, 0.03 * s); else _t.set(0.695, FY + 0.88 - w * 0.05, 0.05 * s); m.position.copy(_e).add(_t).multiplyScalar(0.5); m.scale.y = _e.distanceTo(_t); m.quaternion.setFromUnitVectors(V(0, 1, 0), _t.clone().sub(_e).normalize()); }); }
   drawTapes(ph); return { L, st, sg, c };
 }
-const laneAt = k => () => V(-0.24 - TL + 0.12, LANE.find(l => l.k === k).y + 0.03, 0);
+const laneAt = k => () => TAPE.localToWorld(V(-0.24 - TL + 0.09, LANE.find(l => l.k === k).y + 0.035, 0));
 /* ---- 35-kabine.js ---- */
 // Kabine des A321neo mit Fluggästen: jeder hat eine eigene Empfindlichkeit, eine Scheibe über dem Kopf zeigt die Stufe, eine Tüte das Ende.
 // Säulen über dem Rumpf: Anteil, der an diesem Ort erbricht. Dazu das Cockpit als Simulator mit Bildschirm.
@@ -6865,14 +6875,14 @@ const SIGNL = { visible: true };                                              //
 const STC = MS.STAGE.map(q => lin(q.c));
 const calmPose = (i, q) => { const p = person(outfit(i, q)); legSit(p, 1); armRest(p, 1); return p; };
 const flatten = p => { p.updateMatrixWorld(true); const L = []; p.traverse(o => { if (o.isMesh) L.push({ geo: o.geometry, m: o.matrixWorld, c: o.material.color }); }); return mergeC(L); };
-const BAGG = (() => { const g = new T.CylinderGeometry(0.055, 0.045, 0.16, 4, 1); g.rotateY(Math.PI / 4); g.scale(0.7, 1, 1.1); return g; })(), DISG = new T.CylinderGeometry(0.12, 0.12, 0.055, 28);
+const BAGG = (() => { const g = new T.CylinderGeometry(0.055, 0.045, 0.16, 4, 1); g.rotateY(Math.PI / 4); g.scale(0.7, 1, 1.1); return g; })(), DISG = new T.CylinderGeometry(0.12, 0.12, 0.05, 28), RING = new T.TorusGeometry(0.1, 0.02, 10, 32).rotateX(Math.PI / 2);
 // Gruppe sitzender Menschen als Instanzen; list: [{ x, y, z, ry? }], stageOf(i) -> 0 … 4
 function crowd(list, parent, k, q) {
   const K = 10, z0 = new T.Matrix4().makeScale(0, 0, 0), o3 = new T.Object3D(), A = [], B = [];
   for (let v = 0; v < Math.min(K, list.length); v++) for (const sick of [0, 1]) { const p = calmPose(v, q); if (sick) { p.userData.up.rotation.z = -0.42; p.userData.hd.rotation.z = -0.35; p.userData.arms.forEach(a => { a.sh.rotation.set(0, -a.s * 0.35, 0.55); a.el.rotation.set(0, 0, 0.95); }); } else p.userData.hd.rotation.z = -0.12; const sub = list.map((s, i) => i).filter(i => i % K === v), m = new T.InstancedMesh(flatten(p), PM, sub.length); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; parent.add(m); (sick ? B : A).push({ m, sub }); }
-  const dm = new T.MeshStandardMaterial({ roughness: 0.5, emissive: 0xffffff, emissiveIntensity: 0.0 }), D = new T.InstancedMesh(DISG, dm, list.length), G = new T.InstancedMesh(BAGG, mStd('#f4f4ee', { roughness: 0.8 }), list.length); for (const m of [D, G]) { m.frustumCulled = false; m.castShadow = true; parent.add(m); } let key = '';
+  const dm = new T.MeshStandardMaterial({ roughness: 0.5, emissive: 0x000000 }), D = new T.InstancedMesh(DISG, dm, list.length); dm.onBeforeCompile = h => { h.fragmentShader = h.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * 0.75;'); }; const G = new T.InstancedMesh(BAGG, mStd('#f4f4ee', { roughness: 0.8 }), list.length); for (const m of [D, G]) { m.frustumCulled = false; m.castShadow = true; parent.add(m); } let key = '';
   return { n: list.length, D, show(st, dy) {
-    const kk = st.join('') + (dy || 0); if (kk === key) return; key = kk;
+    const kk = st.join('') + (dy || 0); if (kk === key) return; key = kk; D.geometry = (dy || 1) > 1 ? DISG : RING;
     for (const [L, s] of [[A, 0], [B, 1]]) for (const { m, sub } of L) { sub.forEach((i, j) => { const a = list[i]; if ((st[i] >= 3 ? 1 : 0) !== s) { m.setMatrixAt(j, z0); return; } o3.position.set(a.x, a.y, a.z); o3.rotation.set(0, ((i * 0.37) % 1 - 0.5) * 0.12, 0); o3.scale.setScalar(k); o3.updateMatrix(); m.setMatrixAt(j, o3.matrix); }); m.instanceMatrix.needsUpdate = true; }
     list.forEach((a, i) => { const s = st[i]; o3.rotation.set(0, 0, 0); o3.scale.setScalar((s ? 1 : 0.55) * (dy || 1)); o3.position.set(a.x + (s >= 3 ? 0.3 : 0.05), a.y + (s >= 3 ? 0.97 : 1.03) * k, a.z); o3.updateMatrix(); D.setMatrixAt(i, o3.matrix); D.setColorAt(i, STC[s]); if (s === 4) { o3.position.set(a.x + 0.47 * k, a.y + 0.62 * k, a.z); o3.rotation.set(0, 0, -0.35); o3.scale.setScalar(1); o3.updateMatrix(); G.setMatrixAt(i, o3.matrix); } else G.setMatrixAt(i, z0); });
     D.instanceMatrix.needsUpdate = G.instanceMatrix.needsUpdate = true; D.instanceColor.needsUpdate = true;
@@ -6891,10 +6901,10 @@ function cabState() { const st = PAXL.map(p => stageFor(MS.seatMsi(S.f, S.a, S.t
 
 /* ---------- Säulen je Reihe über dem Rumpf ---------- */
 const BARX = []; for (let X = 5.5; X <= 37; X += 1.05) BARX.push(X);
-const BARS = new T.InstancedMesh(new T.BoxGeometry(0.72, 1, 0.72).translate(0, 0.5, 0), new T.MeshStandardMaterial({ roughness: 0.45 }), BARX.length); BARS.frustumCulled = false; ACF.add(BARS); const BY = FLY + 2.62;
+const BARS = new T.InstancedMesh(new T.CylinderGeometry(0.34, 0.34, 1, 28).translate(0, 0.5, 0), new T.MeshStandardMaterial({ roughness: 0.25, metalness: 0.1 }), BARX.length); BARS.frustumCulled = false; ACF.add(BARS); const BY = FLY + 2.62;
 function showBars() { const o = new T.Object3D(), c = new T.Color(); BARX.forEach((X, i) => { const v = MS.seatMsi(S.f, S.a, S.t, X, MS.conflict(S.gaze === 'mix' ? 'read' : S.gaze, S.ad ? 1 : 0)); o.position.copy(P(X, BY, 0)); o.scale.set(1, 0.04 + v * 0.075, 1); o.updateMatrix(); BARS.setMatrixAt(i, o.matrix); const s = MS.stage(v); BARS.setColorAt(i, c.copy(STC[s])); }); BARS.instanceMatrix.needsUpdate = true; BARS.instanceColor.needsUpdate = true; }
 // Ruhelinie in der Luft und Achse durch den Schwerpunkt
-const REST = group(scene); { const m = flat('#16305c', 0.9), a = P(-6, FLY - 1.9, -7), b = P(48, FLY - 1.9, -7), n = 40; for (let i = 0; i < n; i++) { const q = mesh(new T.BoxGeometry(Math.abs(b.x - a.x) / n * 0.55, 0.09, 0.05), m, REST); q.position.copy(a).lerp(b, (i + 0.5) / n); } }
+const REST = group(scene); { const m = flat('#2f6fd6', 1), a = P(-6, FLY - 1.9, -7), b = P(48, FLY - 1.9, -7), n = 40; for (let i = 0; i < n; i++) { const q = mesh(new T.BoxGeometry(Math.abs(b.x - a.x) / n * 0.55, 0.15, 0.08), m, REST); q.position.copy(a).lerp(b, (i + 0.5) / n); } }
 const CGM = group(ACF, P(MS.XCG, FLY + 0.35, -2.3).toArray()); { const t = canvasTex(128, 128, g => { g.fillStyle = '#fff'; g.beginPath(); g.arc(64, 64, 62, 0, TAU); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.moveTo(64, 64); g.arc(64, 64, 56, 0, Math.PI / 2); g.fill(); g.beginPath(); g.moveTo(64, 64); g.arc(64, 64, 56, Math.PI, Math.PI * 1.5); g.fill(); g.lineWidth = 6; g.strokeStyle = '#111'; g.beginPath(); g.arc(64, 64, 57, 0, TAU); g.stroke(); }); const m = mesh(new T.CircleGeometry(0.62, 40), new T.MeshBasicMaterial({ map: t.t, side: T.DoubleSide, depthTest: false, transparent: true }), CGM, null, [0, Math.PI, 0]); m.renderOrder = 20; }
 
 /* ---------- Sitzplan von oben: Dach und Fächer mit einer Ebene weg, die mit dem Flugzeug geht ---------- */
@@ -6933,9 +6943,10 @@ C2R.traverse(o => { if (o.userData && o.userData.part) o.userData = {}; if (o.is
 C2.setSurfaces({ flap: 0, roll: 0, pitch: 0, yaw: 0, trim: 0, doors: 0, brake: false }); const CSEAT = C2R.getObjectByName('seats'); if (CSEAT) CSEAT.visible = true;
 // Schnitt in der Ansicht «Crew»: Haut auf der Seite des Schülers weg, die andere Seite bleibt als dunkler Hintergrund
 const SK0 = [], GHM = new Map(), CUTL = new T.Plane(V(0, 0, 1), 0.05), CUTW = new T.Plane(), CUTA = [CUTW]; ['fuselage', 'doors', 'firewall', 'cowl', 'wings', 'flaps', 'ailerons', 'struts'].forEach(id => { const g = C2R.getObjectByName(id); if (g) g.traverse(o => { if (o.isMesh) SK0.push([o, o.material]); }); });
-const cutM = m => { if (!GHM.has(m)) { const g = m.clone(); g.clippingPlanes = CUTA; g.side = T.DoubleSide; if (!(m.transparent && !m.map) && g.color) g.color.multiplyScalar(0.34); GHM.set(m, g); } return GHM.get(m); };
+const cutM = m => { if (!GHM.has(m)) { const g = m.clone(); g.clippingPlanes = CUTA; g.side = T.DoubleSide; if (!(m.transparent && !m.map) && g.color) g.color.multiplyScalar(0.16); GHM.set(m, g); } return GHM.get(m); };
 let xrK = -1; function setXray(x) { if (xrK === x) return; xrK = x; for (const [o, m] of SK0) { o.material = x ? Array.isArray(m) ? m.map(cutM) : cutM(m) : m; o.castShadow = false; } }
 const cutPlane = () => { C2R.updateWorldMatrix(true, false); CUTW.copy(CUTL).applyMatrix4(C2R.matrixWorld); };
+if (C2.MAT.panel) C2.MAT.panel.color.set('#4d4f52').convertSRGBToLinear(); if (C2.MAT.black) C2.MAT.black.color.set('#30363e').convertSRGBToLinear();
 const PROP = C2R.getObjectByName('propeller'); { const c = canvasTex(256, 256, g => { const q = g.createRadialGradient(128, 128, 10, 128, 128, 126); q.addColorStop(0, 'rgba(60,66,76,.2)'); q.addColorStop(0.75, 'rgba(70,76,86,.10)'); q.addColorStop(0.92, 'rgba(235,238,242,.16)'); q.addColorStop(1, 'rgba(235,238,242,0)'); g.fillStyle = q; g.fillRect(0, 0, 256, 256); });
   C2R.updateMatrixWorld(true); const b = new T.Box3().setFromObject(PROP), m = b.getCenter(V(0, 0, 0)), r = Math.max(b.max.y - b.min.y, b.max.z - b.min.z) / 2; const d = mesh(new T.CircleGeometry(r, 48), new T.MeshBasicMaterial({ map: c.t, transparent: true, depthWrite: false, side: T.DoubleSide }), CESS, [m.x, m.y, m.z], [0, Math.PI / 2, 0]); d.renderOrder = 12; PROP.visible = false; }
 const CREW2 = [['#8fbcf2', -0.27], ['#7fd6ae', 0.27]].map(([tint, z]) => { const p = hdrGlass(GM.person({ tint, headset: 1 })); C2R.add(p); p.scale.setScalar(0.9); p.position.set(-1.02, -0.2, z); return p; });
@@ -6949,8 +6960,8 @@ function runAir(on) { AIRP.visible = on; if (!on) return; const o = new T.Object
 const LANDU = { uSun: U.uSun, uNight: U.uNight, uHaze: U.uHaze, uGrey: U.uGrey, uO: { value: new T.Vector2() } };
 const LAND = mesh(new T.PlaneGeometry(70000, 70000), new T.ShaderMaterial({ uniforms: LANDU, vertexShader: 'varying vec3 vP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: SKY_GLSL + NOISE_GLSL + `varying vec3 vP; uniform vec2 uO;
 void main(){ vec2 p = (vP.xz + uO) * 0.001; vec3 v = vP - cameraPosition; float d = length(v); float a = fb(p * 0.7), b = fb(p * 2.6 + 7.0), c = fb(p * 11.0 + 3.0), e = vn(p * 60.0);
-  vec3 col = mix(vec3(0.095, 0.155, 0.055), vec3(0.20, 0.235, 0.085), smoothstep(0.35, 0.65, b)); float f = smoothstep(0.50, 0.56, a * 0.6 + b * 0.25 + c * 0.18); col = mix(col, vec3(0.028, 0.062, 0.026) * (0.75 + 0.5 * e), f); float w = smoothstep(0.012, 0.006, abs(fb(p * 0.45 + 31.0) - 0.5)); col = mix(col, vec3(0.07, 0.13, 0.18), w); col *= 0.85 + 0.3 * c; col *= mix(1.25, 0.06, uNight);
-  vec3 n = normalize(v); col = mix(col, skyCol(normalize(vec3(n.x, 0.02, n.z))), 1.0 - exp(-d / 15000.0)); gl_FragColor = vec4(col, 1.0); }` }), FLYG, [0, -900, 0], [-Math.PI / 2, 0, 0]); LAND.frustumCulled = false;
+  vec3 col = mix(vec3(0.095, 0.155, 0.055), vec3(0.20, 0.235, 0.085), smoothstep(0.35, 0.65, b)); float f = smoothstep(0.50, 0.56, a * 0.6 + b * 0.25 + c * 0.18); col = mix(col, vec3(0.028, 0.062, 0.026) * (0.75 + 0.5 * e), f); float w = smoothstep(0.012, 0.006, abs(fb(p * 0.45 + 31.0) - 0.5)); col = mix(col, vec3(0.07, 0.13, 0.18), w); float tr = fb(p * 46.0); col *= mix(1.0, 0.62 + 0.8 * tr, f * exp(-d / 5000.0)); col *= 0.8 + 0.4 * c; float sh = smoothstep(0.52, 0.66, fb((vP.xz + uO + uSun.xz / uSun.y * 1200.0) * 0.00055 + 3.0)); col *= 1.0 - 0.42 * sh; col *= mix(1.42, 0.06, uNight);
+  vec3 n = normalize(v); col = mix(col, skyCol(normalize(vec3(n.x, 0.02, n.z))), 1.0 - exp(-d / 21000.0)); gl_FragColor = vec4(col, 1.0); }` }), FLYG, [0, -900, 0], [-Math.PI / 2, 0, 0]); LAND.frustumCulled = false;
 
 /* ---------- Ablauf ---------- */
 let LSN = MS.lesson([]);
@@ -7001,10 +7012,11 @@ const CRG = group(scene), CSET = {
   hab: { t: 'Two hours of motion a day', g: [['Day 1', '11 of 14 vomited', 14, 11, 0], ['Day 5', '1 of 9', 9, 1, 0], ['One week later', '4 of 9', 9, 4, 0]], w: 3 },
   sim: { t: 'Symptoms after the simulator', g: [['Instructors', '60 %', 25, 0, 15], ['Students', '12 %', 25, 0, 3]], w: 5 },
 };
-const FLOORC = mesh(new T.CircleGeometry(9, 72), mStd('#aebccd', { roughness: 0.92 }), CRG, null, [-Math.PI / 2, 0, 0]); FLOORC.receiveShadow = true;
+const FLOORC = mesh(new T.CircleGeometry(14, 96), mStd('#1b2838', { roughness: 0.42, metalness: 0.2 }), CRG, [0, -0.13, 0], [-Math.PI / 2, 0, 0]); FLOORC.receiveShadow = true;
 for (const k in CSET) { const s = CSET[k], g = s.grp = group(CRG), GAP = 1.25, DX = 1.15, DZ = 0.74; let z = 0; s.lab = []; const L = [], st = []; const tot = s.g.length * (s.w * DZ) + (s.g.length - 1) * GAP; z = -tot / 2 + DZ / 2;
   for (const [n, sm, N, vom, ill] of s.g) { const rows = Math.ceil(N / s.w), r = rng(N + vom), idx = Array.from({ length: N }, (_, i) => i).sort((a, b) => ((a * 7 + 3) % N) - ((b * 7 + 3) % N)); const S0 = Array(N).fill(0); idx.slice(0, vom).forEach(i => { S0[i] = 4; }); idx.slice(vom, vom + ill).forEach(i => { S0[i] = 3; });
-    for (let i = 0; i < N; i++) { const c = i % s.w, q = Math.floor(i / s.w); L.push({ x: 1.6 - q * DX, y: 0.5, z: -z - c * DZ }); st.push(S0[i]); } s.lab.push([n, sm, V(1.6 - (Math.ceil(N / s.w) - 1) * DX, 1.72, -z - (s.w - 1) * DZ / 2)]); z += s.w * DZ + GAP; }
+    for (let i = 0; i < N; i++) { const c = i % s.w, q = Math.floor(i / s.w); L.push({ x: 1.6 - q * DX, y: 0.5, z: -z - c * DZ }); st.push(S0[i]); } { const w = s.w * DZ + 0.5, d = rows * DX + 0.55, m = V(1.6 - (rows - 1) * DX / 2 + 0.12, -0.06, -z - (s.w - 1) * DZ / 2), c = STC[vom / N > 0.5 || ill / N > 0.5 ? 4 : vom + ill ? 2 : 0]; const p = mesh(roundBox(d, 0.12, w, 0.05), mStd('#33475f', { roughness: 0.6 }), g, m.toArray()); p.receiveShadow = p.castShadow = true; const e = mStd('#ffffff', { roughness: 0.5 }); e.color.copy(c); e.emissive.copy(c); e.emissiveIntensity = 1.1; mesh(roundBox(0.02, 0.03, w - 0.16, 0.008), e, g, [m.x + d / 2 + 0.006, 0.0, m.z]); }
+    s.lab.push([n, sm, V(1.6 - (Math.ceil(N / s.w) - 1) * DX, 1.72, -z - (s.w - 1) * DZ / 2)]); z += s.w * DZ + GAP; }
   const seat = new T.InstancedMesh(roundBox(0.46, 0.1, 0.5, 0.04), mStd('#35506f', { roughness: 0.85 }), L.length), leg = new T.InstancedMesh(new T.CylinderGeometry(0.04, 0.05, 0.4, 14), mStd('#2b323b', { metalness: 0.4 }), L.length), o = new T.Object3D(); L.forEach((q, i) => { o.position.set(q.x + 0.03, 0.43, q.z); o.updateMatrix(); seat.setMatrixAt(i, o.matrix); o.position.y = 0.2; o.updateMatrix(); leg.setMatrixAt(i, o.matrix); }); for (const m of [seat, leg]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); }
   const c = crowd(L, g, 0.95, 0.5); c.show(st); s.c = c; }
 
@@ -7259,18 +7271,20 @@ const VIEWS = {
 function buildViews() { const seg = $('#camSeg'); if (seg._k === S.mode) return; seg._k = S.mode; seg.innerHTML = VIEWS[S.mode].map(([v, w, s]) => `<button type="button" data-v="${v}"><span class="w">${w}</span><span class="s">${s}</span></button>`).join(''); seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { go(b.dataset.v); if (LES) LES.refresh(); })); }
 const phone = () => matchMedia('(max-width:820px)').matches;
 function camPose(id) {
-  const m = S.mode, asp = Math.max(0.5, stage.clientWidth / Math.max(1, stage.clientHeight)), f = Math.max(phone() ? 1.1 : 1, 1.3 / asp), up = phone() ? 0.075 : 0, far = (t, p, k) => { const d = p.clone().sub(t).multiplyScalar(f * (k || 1)), y = V(0, m !== 'cab' && id !== 'out' ? up * d.length() : 0, 0); return { t: t.clone().add(y), p: t.clone().add(d).add(y) }; }, W = (X, y, z) => P(X, FLY + y, z);
-  if (m === 'head') return id === 'all' ? far(V(-0.12, 1.08, 0), V(0.6, 1.45, -3.0)) : id === 'body' ? far(V(0.0, 1.27, 0), V(0.4, 1.42, -1.62)) : far(V(phone() ? -0.17 : -0.1, 1.42, 0), V(phone() ? 0.05 : 0.12, 1.55, -1.85));
-  if (m === 'sim') return id === 'fwd' ? { t: W(1, 1.0, 0), p: W(4.35, 1.42, -0.1), fov: 62 } : far(W(2.25, 0.98, 0), W(2.5, 1.5, -3.3));
+  const m = S.mode, asp = Math.max(0.5, stage.clientWidth / Math.max(1, stage.clientHeight)), f = Math.max(phone() ? 1.1 : 1, 1.3 / asp), up = phone() ? (m === 'head' ? 0.035 : 0.075) : 0, far = (t, p, k) => { const d = p.clone().sub(t).multiplyScalar(f * (k || 1)), y = V(0, m !== 'cab' && id !== 'out' ? up * d.length() : 0, 0); return { t: t.clone().add(y), p: t.clone().add(d).add(y) }; }, W = (X, y, z) => P(X, FLY + y, z);
+  if (m === 'head') return id === 'all' ? far(V(-0.12, 0.98, 0), V(-1.0, 1.55, -3.05)) : id === 'body' ? far(V(-0.16, 1.38, 0), V(0.1, 1.5, -2.0), phone() ? 0.9 : 1) : far(V(phone() ? -0.2 : -0.17, 1.47, 0), V(-0.3, 1.58, -2.0), phone() ? 0.94 : 1);
+  if (m === 'sim') return id === 'fwd' ? { t: W(1, 1.0, 0), p: W(3.75, 1.42, -0.0), fov: 74 } : far(W(2.25, 0.98, 0), W(2.5, 1.5, -3.3));
   if (m === 'fly') return id === 'out' ? far(V(-0.6, 0, 0), V(6.2, 1.9, -9.6)) : id === 'eyes' ? { eyes: true, t: V(0, 0, 0), p: V(1, 0, 0), fov: 70 } : far(V(0.32, 0.12, 0), V(1.0, 0.46, -2.75));
-  if (m === 'crowd') { const w = S.set === 'sim' ? 9.6 : S.set === 'ear' ? 9.6 : 10.6, d = w / (2 * Math.tan(18 * DEG) * Math.min(asp, 1.9)) * 1.0 + 0.9; return id === 'top' ? { t: V(-0.3, 0.3, 0), p: V(1.2, d * 1.0 + 1.5, 0) } : { t: V(-0.4, 0.8, 0), p: V(d * 0.9, d * 0.42 + 0.6, 0) }; }
-  if (id === 'plan') { const d = 40 / (2 * Math.tan(18 * DEG) * asp); return { t: W(20.5, 0, 0), p: W(20.5, Math.max(d, 11), -0.02) }; } if (id === 'side') { const d = 50 / (2 * Math.tan(18 * DEG) * asp); return { t: W(20.5, 2.0, 0), p: W(16.5, 7.5, -Math.max(d, 34)) }; }
+  if (m === 'crowd') { const w = S.set === 'sim' ? 10.4 : S.set === 'ear' ? 10.2 : 11.2, d = w / (2 * Math.tan(18 * DEG) * Math.min(asp, 1.9)) * 1.0 + 0.9; return id === 'top' ? { t: V(-0.3, 0.3, 0), p: V(1.2, d * 1.0 + 1.5, 0) } : { t: V(-0.4, 1.15, 0), p: V(d * 0.9, d * 0.42 + 0.95, 0) }; }
+  if (id === 'plan') { const d = 40 / (2 * Math.tan(18 * DEG) * asp); return { t: W(20.5, 0, 0), p: W(20.5, Math.max(d, 11), -0.02) }; } if (id === 'side') { const d = 45 / (2 * Math.tan(18 * DEG) * asp); return { t: W(20.5, 1.6, 0), p: W(13.5, 8.5, -Math.max(d, 31)) }; }
   const X = { rear: 31.6, wing: 20.6, front: 8.2 }[id] || 20; return far(W(X, 0.95, 0.1), W(X - 1.5, 2.35, -9.1));
 }
 let tw = null, lastFov = 0; const EYE1 = { a: V(0, 0, 0), b: V(0, 0, 0) };
-function eyeCam() { const h = CREW2[0].userData.hd; h.updateWorldMatrix(true, false); EYE1.a.set(0.1, 0.165, 0); h.localToWorld(EYE1.a); EYE1.b.set(3, -0.8, 0); h.localToWorld(EYE1.b); camera.position.copy(EYE1.a); camera.up.set(0, 1, 0).applyQuaternion(CESS.quaternion); camera.lookAt(EYE1.b); camera.up.set(0, 1, 0); }
+function eyeCam() { const h = CREW2[0].userData.hd; h.updateWorldMatrix(true, false); EYE1.a.set(0.1, 0.165, 0); h.localToWorld(EYE1.a); EYE1.b.set(3, -0.95, 0); h.localToWorld(EYE1.b); camera.position.copy(EYE1.a); camera.up.set(0, 1, 0).applyQuaternion(CESS.quaternion); camera.lookAt(EYE1.b); camera.up.set(0, 1, 0); }
+// Ein Simulator hat keine Nase: Haut vor der Scheibe weg. setCut stellt die Ebenen beim nächsten Wechsel neu
+function noNose() { const c = [...CUT, new T.Plane(V(-1, 0, 0), P(1.62, 0, 0).x)]; for (const m of [...FUSM, ...E.decalMats].filter(Boolean)) { m.clippingPlanes = c; m.needsUpdate = true; } }
 function go(id, instant) {
-  S.view = id; if (inCb()) { setPlan(id === 'plan'); if (id !== 'plan') setCut('cab'); FIN.forEach(c => { c.g.visible = id === 'side'; }); } else if (inS()) { setPlan(false); setCut('deck'); FIN.forEach(c => { c.g.visible = false; }); } if (inF()) { setXray(id === 'crew' ? 1 : 0); CREW2[0].userData.state({ own: id === 'eyes' }); CREW2[0].userData.hs.visible = id !== 'eyes'; }
+  S.view = id; if (inCb()) { setPlan(id === 'plan'); if (id !== 'plan') { if (cutNow === 'deck') cutNow = null; setCut('cab'); } FIN.forEach(c => { c.g.visible = id === 'side'; }); } else if (inS()) { setPlan(false); cutNow = null; setCut('deck'); noNose(); FIN.forEach(c => { c.g.visible = false; }); } if (inF()) { setXray(id === 'crew' ? 1 : 0); CREW2[0].userData.state({ own: id === 'eyes' }); CREW2[0].userData.hs.visible = id !== 'eyes'; }
   $$('#camSeg [data-v]').forEach(b => { const on = b.dataset.v === id; b.setAttribute('aria-pressed', String(on)); if (on) { const s = b.closest('#camSeg'); if (s.scrollWidth > s.clientWidth) s.scrollLeft = b.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; } });
   const c = camPose(id), fv = c.fov ? clamp(c.fov * (camera.aspect < 1 ? 1.2 : 1), 40, 78) : 36, far = !controls.target.lengthSq() || controls.target.distanceTo(c.t) > 9; camera.fov = fv; camera.near = inH() ? 0.02 : 0.05; camera.updateProjectionMatrix(); controls.enabled = !c.eyes; controls.maxDistance = inCb() && farView(id) ? 130 : inH() ? 8 : 26; controls.maxPolarAngle = inH() || inG() ? Math.PI * 0.52 : Math.PI * 0.85;
   if (instant || c.fov || lastFov !== fv || far || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(c.p); controls.target.copy(c.t); if (!c.eyes) controls.update(); tw = null; }
