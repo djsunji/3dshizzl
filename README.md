@@ -437,7 +437,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (7)</summary>
+<summary><b>082 Principles of Flight (H)</b> (8)</summary>
 
 **Rotor aerodynamics**
 
@@ -453,6 +453,10 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 **Slope landing & rollover**
 
 - [Slope Landing & Dynamic Rollover](slope-rollover/)
+
+**Stability & autopilot**
+
+- [Helicopter Stability & Autopilot](helicopter-stability/)
 
 **Anti-torque & tail rotor**
 
