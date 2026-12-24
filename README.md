@@ -30,7 +30,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 
 <!-- liste:anfang (geschrieben von gemeinsam/uebersicht.js, nicht von Hand ändern) -->
 
-314 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
+316 Modelle, geordnet nach dem Hauptfach. Ein Fach anklicken, um es aufzuklappen.
 
 <details>
 <summary><b>010 Air Law</b> (25)</summary>
@@ -431,7 +431,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (32)</summary>
+<summary><b>081 Principles of Flight</b> (33)</summary>
 
 **Lift, drag & high speed**
 
@@ -466,6 +466,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Pilot-Induced Oscillation: When the Pilot Swings the Aircraft](pio/)
 - [Spin & Recovery](spin-recovery/)
 - [Tailplane Stall](tailplane-stall/)
+- [Deep Stall & T-Tail](deep-stall/)
 - [VMCA & Asymmetric Thrust: Engine Failure at the Edge of Control](vmca/)
 - [Crosswind & Landing Technique](seitenwind/)
 - [Gliding & Speed to Fly](segelflug/)
