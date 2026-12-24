@@ -410,7 +410,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>081 Principles of Flight</b> (27)</summary>
+<summary><b>081 Principles of Flight</b> (28)</summary>
 
 **Lift, drag & high speed**
 
@@ -437,6 +437,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Adverse Yaw & Roll Control](adverse-yaw/)
 - [Turning Flight: Bank, Radius, Slip & Skid](kurvenflug/)
 - [Flight Envelope: V-n Diagram, Gusts & Spin](flugbereich/)
+- [Gust Load Alleviation](gust-load-alleviation/)
 - [Upset Recovery: Nose High, Nose Low & Stall](upset-recovery/)
 - [Pilot-Induced Oscillation: When the Pilot Swings the Aircraft](pio/)
 - [Spin & Recovery](spin-recovery/)
