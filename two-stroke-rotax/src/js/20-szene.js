@@ -9,10 +9,10 @@ renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.96;
 renderer.localClippingEnabled = true;
 const scene = new T.Scene();
-const camera = new T.PerspectiveCamera(32, 1, 0.1, 200);
+const camera = new T.PerspectiveCamera(32, 1, 0.4, 700);
 camera.position.set(3, 2, 3);
 const controls = new T.OrbitControls(camera, cv);
-controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 160; controls.minDistance = 0.6; controls.zoomSpeed = 1.1;
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 160; controls.maxPolarAngle = 1.62; controls.minDistance = 0.6; controls.zoomSpeed = 1.1;
 /* Umgebung für Spiegelungen: Studio mit Lichtbändern (wie beim Cessna-Modell), nach verlorenem Grafikkontext neu */
 function makeEnv() {
   const es = new T.Scene();
@@ -25,9 +25,10 @@ function makeEnv() {
   }
   sky.geometry.setAttribute('color', new T.BufferAttribute(col, 3)); es.add(sky);
   const pane = (x, y, z, w, h, i, t) => { t = t || [1, 1, 1]; const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(i * t[0], i * t[1], i * t[2]), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
-  pane(0, 24, 0, 34, 10, 7); pane(-12, 22, 12, 6, 18, 5); pane(13, 22, -11, 6, 18, 5);
-  pane(-24, 6, 9, 10, 13, 2.4, [1, .96, .9]); pane(24, 7, -7, 10, 15, 2.0, [.85, .93, 1]);
-  pane(0, 5, 28, 20, 8, 2.2); pane(0, 4, -28, 20, 8, 1.5, [.8, .9, 1]); pane(0, -16, 0, 44, 44, .4);
+  // Lichtwannen an der Decke, hohe Fenster links, warmes Licht rechts, heller Boden
+  for (const x of [-13, 0, 13]) pane(x, 23, 2, 4.5, 30, 8);
+  for (const z of [-14, -4, 6, 16]) pane(-26, 9, z, 7, 15, 4.2, [.9, .96, 1]);
+  pane(25, 9, 8, 14, 9, 2.6, [1, .9, .76]); pane(6, 7, 28, 18, 5, 2.6); pane(-4, 9, -28, 26, 8, 2.0, [.85, .93, 1]); pane(0, -16, 0, 44, 44, .55, [1, .97, .93]);
   const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, 0.035).texture; pm.dispose();
 }
 makeEnv();

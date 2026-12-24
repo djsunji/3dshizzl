@@ -41,3 +41,26 @@ function bearing(ri, ro, w, n, o) {
 }
 /* Drehpfeil: Bogen um y mit Spitze */
 function turnArrow(parent, r, col, len, t) { const g = group(parent), m = mStd(col, { emissive: col, emissiveIntensity: 0.35, roughness: 0.4 }), L = len || 1.6; const a = new T.Mesh(new T.TorusGeometry(r, t || 0.06, 10, 40, L), m); a.rotation.x = -Math.PI / 2; g.add(a); const h = mesh(new T.ConeGeometry((t || 0.06) * 2.8, (t || 0.06) * 7, 16), m, g); h.position.set(r * Math.cos(L), 0, -r * Math.sin(L)); h.quaternion.setFromUnitVectors(YY, V(-Math.sin(L), 0, -Math.cos(L))); return g; }
+
+/* Kegelfilter mit Falten: Gummisockel mit Schelle, gefaltetes Gewebe, blanker Deckel. Achse y, von 0 bis L */
+const FILTR = mStd('#a8261f', { roughness: 0.88, metalness: 0 });
+function airFilter(parent, r0, r1, L, pos, rot) {
+  const g = group(parent, pos), n = 36, m = n * 4, pos2 = [], ix = [], Y = [0.16 * L, 0.2 * L, 0.88 * L, 0.92 * L]; if (rot) g.rotation.set(...rot);
+  Y.forEach((y, i) => { const R1 = lerp(r0, r1, y / L), d = i === 0 || i === 3 ? 0.4 : 1; for (let j = 0; j <= m; j++) { const a = j / m * TAU, r = R1 * (0.955 + 0.045 * d * Math.cos(j / 4 * TAU)); pos2.push(r * Math.cos(a), y, r * Math.sin(a)); } });
+  for (let i = 0; i < 3; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(pos2, 3)); q.setIndex(ix); q.computeVertexNormals(); const w = new T.Mesh(q, FILTR); shadow(w); g.add(w);
+  add(g, rev([[0, 0], [r0 * 0.96, 0], [r0 * 1.03, 0.03 * L], [r0 * 1.03, 0.17 * L], [r0 * 0.9, 0.19 * L], [0, 0.19 * L]], MATS.rubber, { seg: 44 })); add(g, rev([[r0 * 1.02, 0.06 * L], [r0 * 1.06, 0.06 * L], [r0 * 1.06, 0.12 * L], [r0 * 1.02, 0.12 * L]], M.chrome, { seg: 44 }));
+  const e = r1 * 1.02; add(g, rev([[0, 0.9 * L], [e, 0.9 * L], [e, 0.96 * L], [e * 0.9, L], [e * 0.3, L * 1.01], [0, L * 1.01]], M.chrome, { seg: 44 })); return g;
+}
+/* Schlauchschelle um eine Kurve an der Stelle u */
+function clip(parent, c, u, r) { const p = c.getPointAt(u), t = c.getTangentAt(u), b = rev([[r * 0.98, -0.04], [r * 1.1, -0.04], [r * 1.1, 0.04], [r * 0.98, 0.04]], M.chrome, { seg: 28 }); b.position.copy(p); b.quaternion.setFromUnitVectors(YY, t); add(b, rev([[0, -0.05], [0.028, -0.05], [0.028, 0.05], [0, 0.05]], MATS.bolt, { seg: 8 }), [r * 1.12, 0, 0], [Math.PI / 2, 0, 0]); parent.add(b); return b; }
+/* Umriss zweier Kreise mit Tangenten (Getriebedeckel): Punkte in y und z. a = [Höhe, Radius] */
+function eggPts(a, b, n, k) { return Array.from({ length: n }, (_, i) => { const w = (i + 0.5) / n * TAU, c = Math.cos(w), s = Math.sin(w), A = a[0] * c + a[1], B = b[0] * c + b[1], q = A > B ? a : b; return [q[0] + (q[1] + k) * c, (q[1] + k) * s]; }); }
+/* Deckel in dieser Form, quer zu x, mit Schrauben in Augen am Rand */
+function eggCover(parent, a, b, x, w, mat, n, bolt) {
+  const P = eggPts(a, b, 96, 0), s = new T.Shape(P.map(p => new T.Vector2(-p[1], p[0]))), e = new T.ExtrudeGeometry(s, { depth: w, bevelEnabled: true, bevelSize: 0.035, bevelThickness: 0.035, bevelSegments: 3 }); e.rotateY(Math.PI / 2); const m = new T.Mesh(e, mat); shadow(m); add(parent, m, [x, 0, 0]);
+  if (n) { const Q = eggPts(a, b, n, 0.02); for (const [y, z] of Q) rod(parent, [x - 0.02, y, z], [x + w + 0.05, y, z], 0.1, mat, 16); bolts(parent, Q.map(([y, z]) => [x + w + 0.09, y, z]), [1, 0, 0], bolt || 0.055, 0.08); } return m;
+}
+/* Rippen quer zu x auf beiden Seiten eines Gehäuses */
+function ribs(parent, xs, y0, y1, z, mat, d) { for (const x of xs) for (const s of [-1, 1]) rbox(parent, 0.055, y1 - y0, d || 0.12, mat, [x, (y0 + y1) / 2, s * z], null, 0.02, 0.015); }
+/* Zündmodul oder Gerät mit Kühlrippen und Stecker */
+function ebox(parent, w, h, d, mat, pos) { const g = group(parent, pos); rbox(g, w, h, d, mat, null, null, 0.05, 0.03); for (let i = 0; i < 6; i++) rbox(g, w * 0.9, 0.05, 0.03, mat, [0, h / 2 + 0.02, (i - 2.5) * d * 0.15], null, 0.01, 0.006); rbox(g, 0.12, h * 0.5, d * 0.5, MATS.plastic, [-w / 2 - 0.05, 0, 0], null, 0.03, 0.02); for (const a of [-1, 1]) for (const b of [-1, 1]) add(g, rev([[0, 0], [0.04, 0], [0.04, 0.03], [0, 0.03]], MATS.bolt, { seg: 10 }), [a * w * 0.42, h / 2, b * d * 0.42]); return g; }

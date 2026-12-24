@@ -27,4 +27,6 @@ Aus Unterlagen von Rotax (Betriebs- und Reparaturhandbuch 582 UL, Betriebshandbu
 
 Lehrwerte, für dieses Modell gerechnet oder gewählt: Steuerzeiten von Auslass und Überströmer, Gasströmung und Drücke, Spülverlust, Leistungskurve neben 6'500 rpm, Temperaturen und Dehnung von Kolben und Zylinder, die Zeit bis zum Fresser, die Anzeigen bei einem Fehler, der Verlauf des Drehmoments und die Werte beim Propellerschlag. Beim Unfall sind Ablauf und Temperaturen im Zylinder nachgestellt, nicht gemessen.
 
+Aussehen: Die Motoren stehen in einer unscharf gezeichneten Werkstatt (29-optik.js, ROOM). Schnittflächen sind rot lackiert wie bei Schulungsmodellen, nur im Teil Seizure bleiben sie grau, weil dort die Farbe die Temperatur zeigt. 57-buendeln.js verbindet feste Teile gleichen Werkstoffs zu einem Netz.
+
 Vereinfacht gezeichnet: Überströmer und Einlass liegen in Wirklichkeit seitlich, hier in der Schnittebene. Der Resonanzauspuff und die Propeller sind verkürzt. Die Motoren sind nach Daten und Beschreibung frei gezeichnet und nicht mit Fotos abgeglichen. Leitungen, Kühler und Tank liegen je nach Flugzeug anders. Die Lektionen ersetzen den Unterricht einer Flugschule nicht.

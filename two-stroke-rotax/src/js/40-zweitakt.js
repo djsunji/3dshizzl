@@ -37,7 +37,7 @@ const TW = (function () {
     halfRev(c, [[0.4, -3.95], [0.8, -4.0], [0.8, -4.9], [0.72, -5.0], [0.0, -5.0], [0.0, -4.92], [0.66, -4.9], [0.7, -4.8], [0.7, -4.1], [0.4, -4.05]], mStd('#a83a2c', { roughness: 0.9, metalness: 0 }), [0, 0], 0, { cut: new T.MeshStandardMaterial({ color: lin('#c98a7c'), roughness: 0.9, side: T.DoubleSide }) }); }
   /* Resonanzauspuff: Diffusor, Trommel, Gegenkonus, Endrohr. Verkürzt gezeichnet */
   const PX = u.PX = [[1.84, 0.27], [2.7, 0.33], [4.7, 0.92], [6.1, 0.92], [7.6, 0.22], [8.9, 0.2]], PY = u.PY = 2.55; u.pr = x => { for (let i = 1; i < PX.length; i++) if (x <= PX[i][0]) return lerp(PX[i - 1][1], PX[i][1], clamp((x - PX[i - 1][0]) / (PX[i][0] - PX[i - 1][0]), 0, 1)); return PX[5][1]; };
-  { const w = 0.055, pr = [...PX.map(p => [p[1], p[0]]), ...PX.slice().reverse().map(p => [p[1] + w, p[0]])]; halfRev(g, pr, MATS.inox, [0, PY], 0, { seg: 72, crease: 40 }); for (const x of [1.98]) halfRev(g, [[0.32, x - 0.07], [0.5, x - 0.07], [0.5, x + 0.07], [0.32, x + 0.07]], MATS.bolt, [0, PY], 0); }
+  { const w = 0.055, pr = [...PX.map(p => [p[1], p[0]]), ...PX.slice().reverse().map(p => [p[1] + w, p[0]])]; halfRev(g, pr, heatLook(MATS.inox.clone(), 'P', 1.84, 4.2, PX.slice(1, 5).map(p => p[0])), [0, PY], 0, { seg: 72, crease: 40 }); for (const x of [1.98]) halfRev(g, [[0.32, x - 0.07], [0.5, x - 0.07], [0.5, x + 0.07], [0.32, x + 0.07]], MATS.bolt, [0, PY], 0); }
   return u;
 })();
 /* Gas in der Schnittebene: Farbe zeigt frisch oder verbrannt, Dichte zeigt den Druck, im Auspuff läuft die Druckwelle */
@@ -99,3 +99,10 @@ function setTwo(th, cy, rpm, time) {
   for (let i = 0; i < u.N; i++) for (let k = 0; k < 3; k++) { const q = u.A[i], j = (i * 3 + k) * 3, p = partAt(q, th + 360 * k, cy); if (!p) { u.pp[j + 1] = -999; continue; } const vib = 0.01; u.pp[j] = p[0] + Math.sin(time * 7 + i) * vib; u.pp[j + 1] = p[1] + Math.cos(time * 6 + i * 2) * vib; u.pp[j + 2] = 0.13; const C0 = p[2] ? cEx2 : q.fuel ? cFu2 : cAir2; u.pc[j] = C0.r; u.pc[j + 1] = C0.g; u.pc[j + 2] = C0.b; }
   u.pg.attributes.position.needsUpdate = u.pg.attributes.color.needsUpdate = true; u.now = { th, n };
 }
+
+/* Sockel und Stützen: der Zweitakter und daneben der Viertakter */
+const TWOS = group(scene), CYCS = group(scene), CYY = -5.95 + 5.2 * 0.52 - 5.2 * CY.yo; TWOS.visible = CYCS.visible = false;
+(function () {
+  const y = -6.05; plinth(TWOS, 6.4, y, -1.2, 51, 9.6); rbox(TWOS, 5.2, 1.5, 3.2, M.dark, [0, -5.3, -1.8], null, 0.3, 0.1);
+  post(TWOS, 5.4 * K2, y, (TW.PY - 0.975) * K2, -1.5, 0.3); post(TWOS, -3.3 * K2, y, (0.15 - 1.0) * K2, -0.75, 0.24); post(TWOS, -4.45 * K2, y, (0.15 - 0.8) * K2, -1.4, 0.24); plinth(CYCS, -31, y, -1.2, 14, 9.6);
+})();

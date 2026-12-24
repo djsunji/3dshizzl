@@ -43,7 +43,7 @@ const DUCTS = [];
 function duct(parent, pts, r, tint, o) {                                      // durchsichtiges Rohr mit Schellen an den Enden
   o = o || {}; const c = pts.getPointAt ? pts : way(pts, o.rad || r * 2.4), n = Math.min(260, Math.max(20, Math.round(c.getLength() / (r * 0.35)))), g = new T.TubeGeometry(c, n, r, 28, false);
   const glass = new T.MeshPhysicalMaterial({ color: lin(tint), roughness: 0.08, metalness: 0.0, transparent: true, opacity: 0.24, depthWrite: false, side: T.DoubleSide, envMapIntensity: 1.6, clearcoat: 1 }), solid = o.solid || MATS.inox, m = new T.Mesh(g, glass); m.renderOrder = 3; parent.add(m);
-  for (const u of o.bands === false ? [] : (o.bands || [0.004, 0.996])) { const p = c.getPointAt(u), t = c.getTangentAt(u), b = rev([[r * 0.99, -0.07], [r * 1.16, -0.07], [r * 1.16, 0.07], [r * 0.99, 0.07]], MATS.bolt, { seg: 32 }); b.position.copy(p); b.quaternion.setFromUnitVectors(V(0, 1, 0), t); b.scale.y = Math.min(1, r * 2.6); parent.add(b); }
+  for (const u of o.bands === false ? [] : (o.bands || [0.004, 0.996])) { const p = c.getPointAt(u), t = c.getTangentAt(u), b = rev([[r * 0.99, -0.07], [r * 1.16, -0.07], [r * 1.16, 0.07], [r * 0.99, 0.07]], MATS.bolt, { seg: 32 }); b.position.copy(p); b.quaternion.setFromUnitVectors(V(0, 1, 0), t); b.scale.y = Math.min(1, r * 2.6); b.traverse(m => { m.castShadow = false; }); parent.add(b); }
   DUCTS.push({ m, glass, solid }); m.userData.curve = c; return m;
 }
 function seeThrough(on) { DUCTS.forEach(d => { d.m.material = on ? d.glass : d.solid; d.m.castShadow = !on; }); renderer.shadowMap.needsUpdate = true; }
@@ -80,10 +80,11 @@ function cast(f, lo, hi, h, mat, ax, at, keep, cutMat, o) {
 
 /* ---------- Strömung: kleine Pfeilspitzen auf einem Weg ---------- */
 const FLOWS = [];
-const DART = (function () { const g = new T.ConeGeometry(0.5, 1.6, 7, 1); g.rotateX(Math.PI / 2); return g; })();     // Spitze nach +z
+const DART = (function () { const g = new T.LatheGeometry([[0, -0.3], [0.44, -0.72], [0.47, -0.6], [0.24, 0.2], [0, 0.95]].map(p => new T.Vector2(...p)), 12); g.rotateX(Math.PI / 2); return g; })();     // Spitze nach +z
 // o: { n, size, stops: [[u, '#farbe'], …], v (Wege je Sekunde bei Stärke 1), lanes, rad: Streuung quer }
+const flowLook = m => { m.onBeforeCompile = s => { s.vertexShader = 'varying float vSh;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vec3 fn = normalize(mat3(viewMatrix * modelMatrix * instanceMatrix) * normal); vSh = 0.8 + 0.34 * dot(fn, vec3(-0.3, 0.75, 0.59));'); s.fragmentShader = 'varying float vSh;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= vSh;'); }; m.customProgramCacheKey = () => 'flow'; return m; };
 function flow(parent, curves, o) {
-  curves = Array.isArray(curves) ? curves : [curves]; const n = o.n || 40, N = 90, mat = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, transparent: true, opacity: o.a || 0.95 }), im = new T.InstancedMesh(DART, mat, n), rnd = rng(o.seed || 77), it = [];
+  curves = Array.isArray(curves) ? curves : [curves]; const n = o.n || 40, N = 90, mat = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, transparent: true, opacity: o.a || 0.95 }), im = flowLook(mat) && new T.InstancedMesh(DART, mat, n), rnd = rng(o.seed || 77), it = [];
   const S0 = curves.map(c => { const fr = c.computeFrenetFrames(N, false), P = c.getSpacedPoints(N); return { P, T: fr.tangents, A: fr.normals, B: fr.binormals, L: c.getLength() }; });
   for (let i = 0; i < n; i++) { const a = rnd() * TAU, q = Math.sqrt(rnd()) * (o.rad || 0); it.push({ c: i % curves.length, u: (Math.floor(i / curves.length) + (o.even ? 0 : 0.6 * rnd())) / Math.ceil(n / curves.length), x: Math.cos(a) * q, y: Math.sin(a) * q, k: o.even ? 1 : 0.8 + 0.4 * rnd() }); }
   im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3), 3); im.frustumCulled = false; im.renderOrder = 4; parent.add(im);
@@ -104,5 +105,5 @@ function stepFlow(F, dt) {
 const FLOOR = (function () {
   const c = canvasTex(256, 256), gr = c.g.createRadialGradient(128, 128, 10, 128, 128, 126); gr.addColorStop(0, 'rgba(12,20,34,.42)'); gr.addColorStop(0.55, 'rgba(12,20,34,.2)'); gr.addColorStop(1, 'rgba(12,20,34,0)'); c.g.fillStyle = gr; c.g.fillRect(0, 0, 256, 256);
   const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: c.t, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = -2; scene.add(m);
-  const s = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity: 0.16 })); s.rotation.x = -Math.PI / 2; s.receiveShadow = true; s.renderOrder = -1; scene.add(s); return { put(x, y, z, w, d) { BENCH.position.set(x, y - 0.01, z); BENCH.scale.setScalar(Math.max(1, w / 13)); m.position.set(x, y, z); m.scale.set(w, d, 1); s.position.set(x, y + 0.004, z); }, m, s };
+  const s = new T.Mesh(new T.PlaneGeometry(90, 90), new T.ShadowMaterial({ opacity: 0.3 })); s.rotation.x = -Math.PI / 2; s.receiveShadow = true; s.renderOrder = -1; scene.add(s); return { put(x, y, z, w, d) { ROOM.put(x, y - 0.02, z); m.position.set(x, y, z); m.scale.set(w, d, 1); s.position.set(x, y + 0.004, z); }, m, s };
 })();

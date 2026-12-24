@@ -1127,10 +1127,10 @@ renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.96;
 renderer.localClippingEnabled = true;
 const scene = new T.Scene();
-const camera = new T.PerspectiveCamera(32, 1, 0.1, 200);
+const camera = new T.PerspectiveCamera(32, 1, 0.4, 700);
 camera.position.set(3, 2, 3);
 const controls = new T.OrbitControls(camera, cv);
-controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 160; controls.minDistance = 0.6; controls.zoomSpeed = 1.1;
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxDistance = 160; controls.maxPolarAngle = 1.62; controls.minDistance = 0.6; controls.zoomSpeed = 1.1;
 /* Umgebung für Spiegelungen: Studio mit Lichtbändern (wie beim Cessna-Modell), nach verlorenem Grafikkontext neu */
 function makeEnv() {
   const es = new T.Scene();
@@ -1143,9 +1143,10 @@ function makeEnv() {
   }
   sky.geometry.setAttribute('color', new T.BufferAttribute(col, 3)); es.add(sky);
   const pane = (x, y, z, w, h, i, t) => { t = t || [1, 1, 1]; const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(i * t[0], i * t[1], i * t[2]), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
-  pane(0, 24, 0, 34, 10, 7); pane(-12, 22, 12, 6, 18, 5); pane(13, 22, -11, 6, 18, 5);
-  pane(-24, 6, 9, 10, 13, 2.4, [1, .96, .9]); pane(24, 7, -7, 10, 15, 2.0, [.85, .93, 1]);
-  pane(0, 5, 28, 20, 8, 2.2); pane(0, 4, -28, 20, 8, 1.5, [.8, .9, 1]); pane(0, -16, 0, 44, 44, .4);
+  // Lichtwannen an der Decke, hohe Fenster links, warmes Licht rechts, heller Boden
+  for (const x of [-13, 0, 13]) pane(x, 23, 2, 4.5, 30, 8);
+  for (const z of [-14, -4, 6, 16]) pane(-26, 9, z, 7, 15, 4.2, [.9, .96, 1]);
+  pane(25, 9, 8, 14, 9, 2.6, [1, .9, .76]); pane(6, 7, 28, 18, 5, 2.6); pane(-4, 9, -28, 26, 8, 2.0, [.85, .93, 1]); pane(0, -16, 0, 44, 44, .55, [1, .97, .93]);
   const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(es, 0.035).texture; pm.dispose();
 }
 makeEnv();
@@ -1360,7 +1361,7 @@ const DUCTS = [];
 function duct(parent, pts, r, tint, o) {                                      // durchsichtiges Rohr mit Schellen an den Enden
   o = o || {}; const c = pts.getPointAt ? pts : way(pts, o.rad || r * 2.4), n = Math.min(260, Math.max(20, Math.round(c.getLength() / (r * 0.35)))), g = new T.TubeGeometry(c, n, r, 28, false);
   const glass = new T.MeshPhysicalMaterial({ color: lin(tint), roughness: 0.08, metalness: 0.0, transparent: true, opacity: 0.24, depthWrite: false, side: T.DoubleSide, envMapIntensity: 1.6, clearcoat: 1 }), solid = o.solid || MATS.inox, m = new T.Mesh(g, glass); m.renderOrder = 3; parent.add(m);
-  for (const u of o.bands === false ? [] : (o.bands || [0.004, 0.996])) { const p = c.getPointAt(u), t = c.getTangentAt(u), b = rev([[r * 0.99, -0.07], [r * 1.16, -0.07], [r * 1.16, 0.07], [r * 0.99, 0.07]], MATS.bolt, { seg: 32 }); b.position.copy(p); b.quaternion.setFromUnitVectors(V(0, 1, 0), t); b.scale.y = Math.min(1, r * 2.6); parent.add(b); }
+  for (const u of o.bands === false ? [] : (o.bands || [0.004, 0.996])) { const p = c.getPointAt(u), t = c.getTangentAt(u), b = rev([[r * 0.99, -0.07], [r * 1.16, -0.07], [r * 1.16, 0.07], [r * 0.99, 0.07]], MATS.bolt, { seg: 32 }); b.position.copy(p); b.quaternion.setFromUnitVectors(V(0, 1, 0), t); b.scale.y = Math.min(1, r * 2.6); b.traverse(m => { m.castShadow = false; }); parent.add(b); }
   DUCTS.push({ m, glass, solid }); m.userData.curve = c; return m;
 }
 function seeThrough(on) { DUCTS.forEach(d => { d.m.material = on ? d.glass : d.solid; d.m.castShadow = !on; }); renderer.shadowMap.needsUpdate = true; }
@@ -1397,10 +1398,11 @@ function cast(f, lo, hi, h, mat, ax, at, keep, cutMat, o) {
 
 /* ---------- Strömung: kleine Pfeilspitzen auf einem Weg ---------- */
 const FLOWS = [];
-const DART = (function () { const g = new T.ConeGeometry(0.5, 1.6, 7, 1); g.rotateX(Math.PI / 2); return g; })();     // Spitze nach +z
+const DART = (function () { const g = new T.LatheGeometry([[0, -0.3], [0.44, -0.72], [0.47, -0.6], [0.24, 0.2], [0, 0.95]].map(p => new T.Vector2(...p)), 12); g.rotateX(Math.PI / 2); return g; })();     // Spitze nach +z
 // o: { n, size, stops: [[u, '#farbe'], …], v (Wege je Sekunde bei Stärke 1), lanes, rad: Streuung quer }
+const flowLook = m => { m.onBeforeCompile = s => { s.vertexShader = 'varying float vSh;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vec3 fn = normalize(mat3(viewMatrix * modelMatrix * instanceMatrix) * normal); vSh = 0.8 + 0.34 * dot(fn, vec3(-0.3, 0.75, 0.59));'); s.fragmentShader = 'varying float vSh;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= vSh;'); }; m.customProgramCacheKey = () => 'flow'; return m; };
 function flow(parent, curves, o) {
-  curves = Array.isArray(curves) ? curves : [curves]; const n = o.n || 40, N = 90, mat = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, transparent: true, opacity: o.a || 0.95 }), im = new T.InstancedMesh(DART, mat, n), rnd = rng(o.seed || 77), it = [];
+  curves = Array.isArray(curves) ? curves : [curves]; const n = o.n || 40, N = 90, mat = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, transparent: true, opacity: o.a || 0.95 }), im = flowLook(mat) && new T.InstancedMesh(DART, mat, n), rnd = rng(o.seed || 77), it = [];
   const S0 = curves.map(c => { const fr = c.computeFrenetFrames(N, false), P = c.getSpacedPoints(N); return { P, T: fr.tangents, A: fr.normals, B: fr.binormals, L: c.getLength() }; });
   for (let i = 0; i < n; i++) { const a = rnd() * TAU, q = Math.sqrt(rnd()) * (o.rad || 0); it.push({ c: i % curves.length, u: (Math.floor(i / curves.length) + (o.even ? 0 : 0.6 * rnd())) / Math.ceil(n / curves.length), x: Math.cos(a) * q, y: Math.sin(a) * q, k: o.even ? 1 : 0.8 + 0.4 * rnd() }); }
   im.instanceMatrix.setUsage(T.DynamicDrawUsage); im.instanceColor = new T.InstancedBufferAttribute(new Float32Array(n * 3), 3); im.frustumCulled = false; im.renderOrder = 4; parent.add(im);
@@ -1421,7 +1423,7 @@ function stepFlow(F, dt) {
 const FLOOR = (function () {
   const c = canvasTex(256, 256), gr = c.g.createRadialGradient(128, 128, 10, 128, 128, 126); gr.addColorStop(0, 'rgba(12,20,34,.42)'); gr.addColorStop(0.55, 'rgba(12,20,34,.2)'); gr.addColorStop(1, 'rgba(12,20,34,0)'); c.g.fillStyle = gr; c.g.fillRect(0, 0, 256, 256);
   const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: c.t, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = -2; scene.add(m);
-  const s = new T.Mesh(new T.PlaneGeometry(60, 60), new T.ShadowMaterial({ opacity: 0.16 })); s.rotation.x = -Math.PI / 2; s.receiveShadow = true; s.renderOrder = -1; scene.add(s); return { put(x, y, z, w, d) { BENCH.position.set(x, y - 0.01, z); BENCH.scale.setScalar(Math.max(1, w / 13)); m.position.set(x, y, z); m.scale.set(w, d, 1); s.position.set(x, y + 0.004, z); }, m, s };
+  const s = new T.Mesh(new T.PlaneGeometry(90, 90), new T.ShadowMaterial({ opacity: 0.3 })); s.rotation.x = -Math.PI / 2; s.receiveShadow = true; s.renderOrder = -1; scene.add(s); return { put(x, y, z, w, d) { ROOM.put(x, y - 0.02, z); m.position.set(x, y, z); m.scale.set(w, d, 1); s.position.set(x, y + 0.004, z); }, m, s };
 })();
 /* ---- 29-optik.js ---- */
 // Oberflächen: Flüssigkeit mit Tiefe, gefräste Schnittflächen mit Fase und Kante, Gusshaut, Werkbank, Ständer und Schautafel.
@@ -1454,11 +1456,11 @@ const oilLook = m => look(m, 'oil', `
   if (vU.y > 0.5) { float ou = clamp(vU.x, -1.0, 1.0); normal = normalize(mix(normal, normalize(-vAx * ou + normal * max(sqrt(1.0 - ou * ou), 0.22)), 0.72)); }`);
 /* Gusshaut: feines Korn */
 const castLook = (m, k) => look(m, 'cast' + (k || 1), '', `
-  { vec3 q = vWp * 34.0; float e = 0.35, n0 = oN(q); vec3 g = vec3(oN(q + vec3(e,0,0)) - n0, oN(q + vec3(0,e,0)) - n0, oN(q + vec3(0,0,e)) - n0); normal = normalize(normal - (viewMatrix * vec4(g, 0.0)).xyz * ${(0.24 * (k || 1)).toFixed(2)}); }`);
+  { vec3 q = vWp * 34.0; float e = 0.35, n0 = oN(q); vec3 g = vec3(oN(q + vec3(e,0,0)) - n0, oN(q + vec3(0,e,0)) - n0, oN(q + vec3(0,0,e)) - n0); normal = normalize(normal - (viewMatrix * vec4(g, 0.0)).xyz * ${(0.13 * (k || 1)).toFixed(2)}); }`);
 /* Gefräste Schnittfläche: feine Schleifspuren */
 const BRUSH = `
-  { vec2 q = vWp.xy; float s = (q.x + q.y) * 0.7071, t = (q.x - q.y) * 0.7071; float b = oN(vec3(s * 46.0, t * 1.6, 3.0)) * 0.6 + oN(vec3(s * 110.0, t * 3.0, 7.0)) * 0.4; diffuseColor.rgb *= 0.9 + 0.2 * b; }`;
-const CUTC = { color: lin('#c3b79f'), roughness: 0.44, metalness: 0.5, side: T.DoubleSide, envMapIntensity: 0.9 };
+  { vec2 q = vWp.xy; float s = (q.x + q.y) * 0.7071, t = (q.x - q.y) * 0.7071; float b = oN(vec3(s * 46.0, t * 1.6, 3.0)) * 0.6 + oN(vec3(s * 110.0, t * 3.0, 7.0)) * 0.4; diffuseColor.rgb *= 0.95 + 0.1 * b; }`;
+const CUTC = { color: lin('#b8332a'), roughness: 0.42, metalness: 0.12, side: T.DoubleSide, envMapIntensity: 0.9 };
 CUT2.setValues(CUTC); look(CUT2, 'cut', BRUSH, '');
 /* Schnittfläche eines Gehäuses: Abstand zur Kante als Textur, daraus scharfe Ränder, Fase und dunkle Kante */
 function sdfCut(tex, lo, size) {
@@ -1479,14 +1481,62 @@ function sdfCap(f, lo, hi, q) {
 const HOUSE = castLook(mStd('#4d6078', { metalness: 0.55, roughness: 0.46 }));
 const EDGE = new T.LineBasicMaterial({ color: 0x1b2230, transparent: true, opacity: 0.6 });
 
-/* ---------- Werkbank, Ständer, Schautafel ---------- */
-const BENCH = (function () {
-  const c = canvasTex(1024, 1024), draw = d => {
-    const x = c.g; x.clearRect(0, 0, 1024, 1024); const g = x.createRadialGradient(512, 512, 20, 512, 512, 505); const rgb = d ? '70,92,128' : '178,194,214'; g.addColorStop(0, `rgba(${rgb},.62)`); g.addColorStop(0.5, `rgba(${rgb},.34)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, 1024, 1024);
-    x.globalCompositeOperation = 'source-atop'; x.strokeStyle = d ? 'rgba(160,190,235,.13)' : 'rgba(235,244,255,.2)'; x.lineWidth = 1.5; for (let i = 0; i <= 32; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32, 1024); x.moveTo(0, i * 32); x.lineTo(1024, i * 32); x.stroke(); } x.globalCompositeOperation = 'source-over'; c.t.needsUpdate = true;
-  }; draw(false); themeHooks.push(draw);
-  const m = new T.Mesh(new T.PlaneGeometry(44, 44), new T.MeshBasicMaterial({ map: c.t, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = -3; scene.add(m); return m;
+/* ---------- Werkstatt: unscharfer Hintergrund, Boden mit Spiegelung ---------- */
+const ROOM = (function () {
+  const R0 = 190, H0 = 120, W = 2048, H = 256, g = group(scene), c = canvasTex(W, H), a = document.createElement('canvas'), b = document.createElement('canvas'), xa = a.getContext('2d'), xb = b.getContext('2d'); a.width = W; a.height = H;
+  c.t.encoding = T.LinearEncoding; c.t.wrapS = T.RepeatWrapping; c.t.generateMipmaps = false; c.t.minFilter = T.LinearFilter; c.t.anisotropy = 1;
+  // u: Lage rundum in Bildpunkten, v: Höhe über dem Boden 0 bis 1
+  const draw = d => {
+    const x = xa, r = (u, v, w, h, col) => { x.fillStyle = col; const k = W / 1536; for (const o of [0, W, -W]) x.fillRect(u * k + o, H * (1 - v - h), w * k, H * h); }, rnd = rng(31), pick = l => l[Math.floor(rnd() * l.length)];
+    const gr = x.createLinearGradient(0, 0, 0, H); (d ? [[0, '#070d18'], [0.45, '#111c30'], [0.86, '#1b2942'], [1, '#141f34']] : [[0, '#f4f8fc'], [0.4, '#dde7f1'], [0.84, '#c3d0de'], [1, '#aebdcd']]).forEach(q => gr.addColorStop(q[0], q[1])); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+    r(0, 0, 1536, 0.16, d ? 'rgba(20,32,54,.9)' : 'rgba(152,170,190,.75)'); r(0, 0.16, 1536, 0.012, d ? '#2c4064' : '#eef3f8');
+    for (let i = 0; i < 6; i++) { // sechs Felder: Fenster, dazwischen Regal, Werkzeugwand oder Schrank
+      const u = i * 256 + 24; for (let k = 0; k < 2; k++) { const q = u + k * 62; r(q, 0.27, 52, 0.42, d ? '#24426e' : '#fbfdff'); for (let m = 1; m < 3; m++) r(q + m * 17.3, 0.27, 2, 0.42, d ? '#16263f' : '#b9c8d8'); r(q, 0.47, 52, 0.012, d ? '#16263f' : '#b9c8d8'); }
+      r(u + 134, 0, 9, 0.8, d ? '#0d1728' : '#a5b5c6'); const s = u + 152, P = d ? ['#3a5078', '#4b3a35', '#2d4a5c', '#55627a'] : ['#6f8fb8', '#c98a6a', '#8fa9a0', '#e2c27a', '#93a4b8'];
+      if (i % 3 === 0) { r(s, 0, 78, 0.42, d ? '#16233a' : '#9fb0c2'); for (let l = 0; l < 4; l++) { r(s, 0.02 + l * 0.1, 78, 0.012, d ? '#33496d' : '#6d7f93'); let w = s + 3; while (w < s + 70) { const e = 6 + rnd() * 12; r(w, 0.032 + l * 0.1, e, 0.03 + rnd() * 0.045, pick(P)); w += e + 2; } } }
+      else if (i % 3 === 1) { r(s, 0.2, 78, 0.26, d ? '#22334f' : '#d8c3a4'); for (let k = 0; k < 11; k++) r(s + 5 + k * 6.6, 0.3 - rnd() * 0.06, 2.4, 0.08 + rnd() * 0.07, d ? '#5b6f92' : '#5e6f83'); r(s - 4, 0, 86, 0.13, d ? '#2c3f60' : '#7d90a5'); r(s - 6, 0.13, 90, 0.015, d ? '#4a5f86' : '#c99d6d'); }
+      else { r(s + 6, 0, 56, 0.3, d ? '#2b456f' : '#8ba6c6'); for (let l = 0; l < 6; l++) r(s + 10, 0.03 + l * 0.045, 48, 0.006, d ? '#4d6a99' : '#dbe6f2'); }
+    }
+    for (let i = 0; i < 12; i++) r(i * 128 + 20, 0.86, 74, 0.022, d ? '#ffe3b4' : '#ffffff');
+    // Unschärfe wie bei offener Blende: mehrfach verkleinern und wieder vergrössern (geht in jedem Browser)
+    x.imageSmoothingEnabled = xb.imageSmoothingEnabled = true; x.imageSmoothingQuality = xb.imageSmoothingQuality = 'high'; for (const k of [2, 4, 5, 4, 3]) { b.width = Math.round(W / k); b.height = Math.round(H / k); xb.drawImage(a, 0, 0, b.width, b.height); x.drawImage(b, 0, 0, W, H); }
+    c.g.drawImage(a, 0, 0); c.t.needsUpdate = true; U.uD.value = d ? 1 : 0;
+  };
+  const U = { uM: { value: c.t }, uD: { value: 0 }, uR: { value: R0 }, uH: { value: H0 }, uO: { value: V() } };
+  const pr = [[R0, -0.1], [R0, H0], [R0 * 0.97, H0 * 1.06], [0, H0 * 1.1]], wall = new T.Mesh(new T.LatheGeometry(pr.map(p => new T.Vector2(...p)), 72), new T.ShaderMaterial({ uniforms: U, side: T.DoubleSide, depthWrite: false,
+    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: 'uniform sampler2D uM; uniform float uH; varying vec3 vP; float hs(vec2 p){ return fract(sin(dot(p, vec2(12.9, 78.2))) * 43758.5); } void main(){ float u = atan(vP.x, vP.z) / 6.2831853; vec3 c = texture2D(uM, vec2(u, clamp(vP.y / uH, .004, .99))).rgb; gl_FragColor = vec4(c + (hs(gl_FragCoord.xy) - .5) / 200., 1.); }' }));
+  wall.renderOrder = -10; wall.frustumCulled = false; g.add(wall);
+  // Boden: Gussbeton mit Fugen; Fenster und Lampen spiegeln sich weich darin
+  const floor = new T.Mesh(new T.CircleGeometry(R0, 72), new T.ShaderMaterial({ uniforms: U, depthWrite: false, extensions: { derivatives: true },
+    vertexShader: 'varying vec3 vP, vW; void main(){ vP = vec3(position.x, 0., -position.y); vW = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform sampler2D uM; uniform float uD, uR, uH; varying vec3 vP, vW; ${NOISE}
+    vec3 wl(vec3 p){ float a = atan(p.x, p.z) / 6.2831853; return texture2D(uM, vec2(a, clamp(p.y / uH, .004, .99))).rgb; }
+    void main(){
+      vec3 V0 = normalize(vW - cameraPosition), D = vec3(V0.x, -V0.y, V0.z); float r = length(vP.xz);
+      float n = oN(vec3(vP.xz * .16, 1.)) * .5 + oN(vec3(vP.xz * .55, 4.)) * .3 + oN(vec3(vP.xz * 2.3, 9.)) * .2;
+      vec3 c = mix(vec3(.70, .75, .81), vec3(.075, .115, .19), uD) * (.93 + .14 * n);
+      vec2 q = abs(fract(vP.xz / 26. + .5) - .5) * 26., w = fwidth(vP.xz); vec2 j = smoothstep(.07 + w, vec2(.02), q); c *= 1. - .2 * max(j.x, j.y) * smoothstep(120., 40., r);
+      c = mix(c, c * (uD > .5 ? 1.75 : 1.16), exp(-r * r / 1600.));
+      // Strahl gespiegelt bis zur Wand
+      vec2 d = D.xz; float A = max(dot(d, d), 1e-5), B = dot(vP.xz, d), C = r * r - uR * uR, t = (-B + sqrt(max(0., B * B - A * C))) / A; vec3 hp = vP + D * t; hp.y *= .9 + .2 * oN(vec3(vP.xz * .7, 2.));
+      vec3 s = vec3(0.); float sp = .10; for (int i = 0; i < 5; i++) { float k = float(i) - 2.; vec3 o = hp; o.y = abs(o.y + k * 5.); o.xz += vec2(-d.y, d.x) * k * 4.; s += wl(o); } s /= 5.;
+      float f = .10 + .62 * pow(1. - abs(V0.y), 4.); c = mix(c, s, f);
+      c = mix(c, texture2D(uM, vec2(atan(vP.x, vP.z) / 6.2831853, .012)).rgb, smoothstep(uR * .72, uR * .995, r) * .8);
+      gl_FragColor = vec4(c + (oH(vec3(gl_FragCoord.xy, 1.)) - .5) / 200., 1.);
+    }` }));
+  floor.rotation.x = -Math.PI / 2; floor.renderOrder = -9; g.add(floor); draw(false); themeHooks.push(draw);
+  return { g, put(x, y, z) { g.position.set(x, y, z); } };
 })();
+/* Sockel für die Schnittmodelle: dunkler Lack mit Leiste aus Aluminium. y: Oberkante */
+const PLINTH = new T.MeshPhysicalMaterial({ color: lin('#20262e'), roughness: 0.38, metalness: 0.1, clearcoat: 0.7, clearcoatRoughness: 0.25 });
+function plinth(parent, x, y, z, w, d) { const g = group(parent, [x, y, z]), s = (W, D, h, m, py, b) => { const q = rgeo(W, D, h, 0.8, b); q.rotateX(Math.PI / 2); const o = new T.Mesh(q, m); shadow(o); add(g, o, [0, py, 0]); }; s(w, d, 1.0, PLINTH, -0.5, 0.12); s(w + 0.14, d + 0.14, 0.14, M.alu, -0.78, 0.04); s(w - 1.4, d - 1.4, 0.5, M.black, -1.2, 0); return g; }
+/* Stütze auf dem Sockel mit Gabel */
+function post(parent, x, y0, y1, z, r) { r = r || 0.22; add(parent, rev([[0, 0], [r * 3, 0], [r * 3, 0.12], [r * 1.5, 0.22], [r, 0.5], [r, y1 - y0 - 0.5], [r * 1.7, y1 - y0 - 0.12], [r * 1.7, y1 - y0], [0, y1 - y0]], M.steel, { seg: 28 }), [x, y0, z]); }
+/* Edelstahl mit Anlassfarben: von a an über die Länge L gelb, violett, blau, dann blank; an den Nähten dunkle Schweissraupen */
+const heatLook = (m, key, a, L, seams) => look(m, 'heat' + key, `
+  { float t = clamp((vOp.y - ${a.toFixed(3)}) / ${L.toFixed(3)}, 0.0, 1.0) + (oN(vOp * 1.2) - 0.5) * 0.08; vec3 h = mix(vec3(0.42, 0.55, 0.95), vec3(0.78, 0.5, 0.85), smoothstep(0.1, 0.32, t)); h = mix(h, vec3(1.1, 0.82, 0.45), smoothstep(0.3, 0.55, t)); h = mix(h, vec3(1.0), smoothstep(0.55, 1.0, t)); diffuseColor.rgb *= h;
+    float s = 1e3; ${seams.map(v => `s = min(s, abs(vOp.y - ${v.toFixed(3)}));`).join(' ')} float w = smoothstep(0.045, 0.03, s); diffuseColor.rgb *= 1.0 - 0.45 * w * (0.6 + 0.4 * sin(atan(vOp.x, vOp.z) * 90.0)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.0, 0.82, 0.6), smoothstep(0.22, 0.05, s) * 0.6); }`, '');
 const STAND = mStd('#59626d', { metalness: 0.85, roughness: 0.35 }), BOARD = castLook(mStd('#4a586b', { metalness: 0.25, roughness: 0.62 }), 0.3);
 /* Ständer: Stab mit Teller und Fuss. y0 Bank, y1 Unterkante des Bauteils */
 function stand(parent, x, y0, y1, z) { const g = group(parent, [x, 0, z === undefined ? -0.42 : z]); fullRev(g, [[0, 0], [0.62, 0], [0.62, 0.07], [0.56, 0.12], [0.16, 0.14], [0.11, 0.26], [0.11, y1 - y0 - 0.1], [0.3, y1 - y0 - 0.04], [0.3, y1 - y0 + 0.03], [0, y1 - y0 + 0.03]], STAND, [0, y0], 90, { crease: 25 }); return g; }
@@ -1536,6 +1586,29 @@ function bearing(ri, ro, w, n, o) {
 }
 /* Drehpfeil: Bogen um y mit Spitze */
 function turnArrow(parent, r, col, len, t) { const g = group(parent), m = mStd(col, { emissive: col, emissiveIntensity: 0.35, roughness: 0.4 }), L = len || 1.6; const a = new T.Mesh(new T.TorusGeometry(r, t || 0.06, 10, 40, L), m); a.rotation.x = -Math.PI / 2; g.add(a); const h = mesh(new T.ConeGeometry((t || 0.06) * 2.8, (t || 0.06) * 7, 16), m, g); h.position.set(r * Math.cos(L), 0, -r * Math.sin(L)); h.quaternion.setFromUnitVectors(YY, V(-Math.sin(L), 0, -Math.cos(L))); return g; }
+
+/* Kegelfilter mit Falten: Gummisockel mit Schelle, gefaltetes Gewebe, blanker Deckel. Achse y, von 0 bis L */
+const FILTR = mStd('#a8261f', { roughness: 0.88, metalness: 0 });
+function airFilter(parent, r0, r1, L, pos, rot) {
+  const g = group(parent, pos), n = 36, m = n * 4, pos2 = [], ix = [], Y = [0.16 * L, 0.2 * L, 0.88 * L, 0.92 * L]; if (rot) g.rotation.set(...rot);
+  Y.forEach((y, i) => { const R1 = lerp(r0, r1, y / L), d = i === 0 || i === 3 ? 0.4 : 1; for (let j = 0; j <= m; j++) { const a = j / m * TAU, r = R1 * (0.955 + 0.045 * d * Math.cos(j / 4 * TAU)); pos2.push(r * Math.cos(a), y, r * Math.sin(a)); } });
+  for (let i = 0; i < 3; i++) for (let j = 0; j < m; j++) { const a = i * (m + 1) + j, b = a + m + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(pos2, 3)); q.setIndex(ix); q.computeVertexNormals(); const w = new T.Mesh(q, FILTR); shadow(w); g.add(w);
+  add(g, rev([[0, 0], [r0 * 0.96, 0], [r0 * 1.03, 0.03 * L], [r0 * 1.03, 0.17 * L], [r0 * 0.9, 0.19 * L], [0, 0.19 * L]], MATS.rubber, { seg: 44 })); add(g, rev([[r0 * 1.02, 0.06 * L], [r0 * 1.06, 0.06 * L], [r0 * 1.06, 0.12 * L], [r0 * 1.02, 0.12 * L]], M.chrome, { seg: 44 }));
+  const e = r1 * 1.02; add(g, rev([[0, 0.9 * L], [e, 0.9 * L], [e, 0.96 * L], [e * 0.9, L], [e * 0.3, L * 1.01], [0, L * 1.01]], M.chrome, { seg: 44 })); return g;
+}
+/* Schlauchschelle um eine Kurve an der Stelle u */
+function clip(parent, c, u, r) { const p = c.getPointAt(u), t = c.getTangentAt(u), b = rev([[r * 0.98, -0.04], [r * 1.1, -0.04], [r * 1.1, 0.04], [r * 0.98, 0.04]], M.chrome, { seg: 28 }); b.position.copy(p); b.quaternion.setFromUnitVectors(YY, t); add(b, rev([[0, -0.05], [0.028, -0.05], [0.028, 0.05], [0, 0.05]], MATS.bolt, { seg: 8 }), [r * 1.12, 0, 0], [Math.PI / 2, 0, 0]); parent.add(b); return b; }
+/* Umriss zweier Kreise mit Tangenten (Getriebedeckel): Punkte in y und z. a = [Höhe, Radius] */
+function eggPts(a, b, n, k) { return Array.from({ length: n }, (_, i) => { const w = (i + 0.5) / n * TAU, c = Math.cos(w), s = Math.sin(w), A = a[0] * c + a[1], B = b[0] * c + b[1], q = A > B ? a : b; return [q[0] + (q[1] + k) * c, (q[1] + k) * s]; }); }
+/* Deckel in dieser Form, quer zu x, mit Schrauben in Augen am Rand */
+function eggCover(parent, a, b, x, w, mat, n, bolt) {
+  const P = eggPts(a, b, 96, 0), s = new T.Shape(P.map(p => new T.Vector2(-p[1], p[0]))), e = new T.ExtrudeGeometry(s, { depth: w, bevelEnabled: true, bevelSize: 0.035, bevelThickness: 0.035, bevelSegments: 3 }); e.rotateY(Math.PI / 2); const m = new T.Mesh(e, mat); shadow(m); add(parent, m, [x, 0, 0]);
+  if (n) { const Q = eggPts(a, b, n, 0.02); for (const [y, z] of Q) rod(parent, [x - 0.02, y, z], [x + w + 0.05, y, z], 0.1, mat, 16); bolts(parent, Q.map(([y, z]) => [x + w + 0.09, y, z]), [1, 0, 0], bolt || 0.055, 0.08); } return m;
+}
+/* Rippen quer zu x auf beiden Seiten eines Gehäuses */
+function ribs(parent, xs, y0, y1, z, mat, d) { for (const x of xs) for (const s of [-1, 1]) rbox(parent, 0.055, y1 - y0, d || 0.12, mat, [x, (y0 + y1) / 2, s * z], null, 0.02, 0.015); }
+/* Zündmodul oder Gerät mit Kühlrippen und Stecker */
+function ebox(parent, w, h, d, mat, pos) { const g = group(parent, pos); rbox(g, w, h, d, mat, null, null, 0.05, 0.03); for (let i = 0; i < 6; i++) rbox(g, w * 0.9, 0.05, 0.03, mat, [0, h / 2 + 0.02, (i - 2.5) * d * 0.15], null, 0.01, 0.006); rbox(g, 0.12, h * 0.5, d * 0.5, MATS.plastic, [-w / 2 - 0.05, 0, 0], null, 0.03, 0.02); for (const a of [-1, 1]) for (const b of [-1, 1]) add(g, rev([[0, 0], [0.04, 0], [0.04, 0.03], [0, 0.03]], MATS.bolt, { seg: 10 }), [a * w * 0.42, h / 2, b * d * 0.42]); return g; }
 /* ---- 38-viertakt.js ---- */
 // Viertakter zum Vergleich: der Zylinder aus zuendung/ mit zwei Kerzen.
 // In Wirklichkeit sitzen die Kerzen oben und unten, hier liegen sie in der Schnittebene.
@@ -1644,7 +1717,7 @@ const TW = (function () {
     halfRev(c, [[0.4, -3.95], [0.8, -4.0], [0.8, -4.9], [0.72, -5.0], [0.0, -5.0], [0.0, -4.92], [0.66, -4.9], [0.7, -4.8], [0.7, -4.1], [0.4, -4.05]], mStd('#a83a2c', { roughness: 0.9, metalness: 0 }), [0, 0], 0, { cut: new T.MeshStandardMaterial({ color: lin('#c98a7c'), roughness: 0.9, side: T.DoubleSide }) }); }
   /* Resonanzauspuff: Diffusor, Trommel, Gegenkonus, Endrohr. Verkürzt gezeichnet */
   const PX = u.PX = [[1.84, 0.27], [2.7, 0.33], [4.7, 0.92], [6.1, 0.92], [7.6, 0.22], [8.9, 0.2]], PY = u.PY = 2.55; u.pr = x => { for (let i = 1; i < PX.length; i++) if (x <= PX[i][0]) return lerp(PX[i - 1][1], PX[i][1], clamp((x - PX[i - 1][0]) / (PX[i][0] - PX[i - 1][0]), 0, 1)); return PX[5][1]; };
-  { const w = 0.055, pr = [...PX.map(p => [p[1], p[0]]), ...PX.slice().reverse().map(p => [p[1] + w, p[0]])]; halfRev(g, pr, MATS.inox, [0, PY], 0, { seg: 72, crease: 40 }); for (const x of [1.98]) halfRev(g, [[0.32, x - 0.07], [0.5, x - 0.07], [0.5, x + 0.07], [0.32, x + 0.07]], MATS.bolt, [0, PY], 0); }
+  { const w = 0.055, pr = [...PX.map(p => [p[1], p[0]]), ...PX.slice().reverse().map(p => [p[1] + w, p[0]])]; halfRev(g, pr, heatLook(MATS.inox.clone(), 'P', 1.84, 4.2, PX.slice(1, 5).map(p => p[0])), [0, PY], 0, { seg: 72, crease: 40 }); for (const x of [1.98]) halfRev(g, [[0.32, x - 0.07], [0.5, x - 0.07], [0.5, x + 0.07], [0.32, x + 0.07]], MATS.bolt, [0, PY], 0); }
   return u;
 })();
 /* Gas in der Schnittebene: Farbe zeigt frisch oder verbrannt, Dichte zeigt den Druck, im Auspuff läuft die Druckwelle */
@@ -1706,14 +1779,21 @@ function setTwo(th, cy, rpm, time) {
   for (let i = 0; i < u.N; i++) for (let k = 0; k < 3; k++) { const q = u.A[i], j = (i * 3 + k) * 3, p = partAt(q, th + 360 * k, cy); if (!p) { u.pp[j + 1] = -999; continue; } const vib = 0.01; u.pp[j] = p[0] + Math.sin(time * 7 + i) * vib; u.pp[j + 1] = p[1] + Math.cos(time * 6 + i * 2) * vib; u.pp[j + 2] = 0.13; const C0 = p[2] ? cEx2 : q.fuel ? cFu2 : cAir2; u.pc[j] = C0.r; u.pc[j + 1] = C0.g; u.pc[j + 2] = C0.b; }
   u.pg.attributes.position.needsUpdate = u.pg.attributes.color.needsUpdate = true; u.now = { th, n };
 }
+
+/* Sockel und Stützen: der Zweitakter und daneben der Viertakter */
+const TWOS = group(scene), CYCS = group(scene), CYY = -5.95 + 5.2 * 0.52 - 5.2 * CY.yo; TWOS.visible = CYCS.visible = false;
+(function () {
+  const y = -6.05; plinth(TWOS, 6.4, y, -1.2, 51, 9.6); rbox(TWOS, 5.2, 1.5, 3.2, M.dark, [0, -5.3, -1.8], null, 0.3, 0.1);
+  post(TWOS, 5.4 * K2, y, (TW.PY - 0.975) * K2, -1.5, 0.3); post(TWOS, -3.3 * K2, y, (0.15 - 1.0) * K2, -0.75, 0.24); post(TWOS, -4.45 * K2, y, (0.15 - 0.8) * K2, -1.4, 0.24); plinth(CYCS, -31, y, -1.2, 14, 9.6);
+})();
 /* ---- 44-fresser.js ---- */
 // Kolbenspiel: Kolben und Zylinder im Schnitt. Der Spalt ist stark vergrössert, damit man die Hundertstel sieht. Farbe zeigt die Temperatur.
 const SEI = new T.Group(); scene.add(SEI); SEI.visible = false;
 const SZ = (function () {
-  const g = SEI, u = { R0: 4, GX: 7, H: 5.4 }, R0 = u.R0, half = { a0: Math.PI / 2, len: Math.PI, seg: 80 }, hm = c => new T.MeshStandardMaterial({ color: lin(c), metalness: 0.45, roughness: 0.48, side: T.DoubleSide, emissive: lin('#ff2a00'), emissiveIntensity: 0 });
-  u.mc = hm('#aab2ba'); u.mp = hm('#b9c0c7'); u.mc2 = hm('#aab2ba'); u.mp2 = hm('#b9c0c7');
+  const g = SEI, u = { R0: 4, GX: 7, H: 5.4 }, R0 = u.R0, JK = { a0: Math.PI / 2, len: Math.PI, seg: 80, cut: new T.MeshStandardMaterial({ color: lin('#7f8c9b'), roughness: 0.42, metalness: 0.5, side: T.DoubleSide }) }, half = { a0: Math.PI / 2, len: Math.PI, seg: 80 }, hm = c => new T.MeshStandardMaterial({ color: lin(c), metalness: 0.88, roughness: 0.34, side: T.DoubleSide, emissive: lin('#ff2a00'), emissiveIntensity: 0 });
+  u.mc = look(hm('#aab2ba'), 'hon', `{ float a = atan(vOp.x, vOp.z) * 4.0, y = vOp.y; float h = max(pow(abs(sin((a + y) * 9.0)), 24.0), pow(abs(sin((a - y) * 9.0)), 24.0)); diffuseColor.rgb *= 1.0 - 0.16 * h * step(vU.y, 0.5) + 0.05 * oN(vec3(a * 9.0, y * 9.0, 1.0)); }`, ''); u.mp = look(hm('#b9c0c7'), 'skirt', `{ diffuseColor.rgb *= 0.95 + 0.07 * sin(vOp.y * 46.0) * step(vU.y, 0.5) * step(vOp.y, -1.8); }`, ''); u.mc2 = hm('#aab2ba'); u.mp2 = hm('#b9c0c7');
   // Zylinder mit Wassermantel
-  add(g, rev([[R0, -7.4], [R0 + 0.75, -7.4], [R0 + 0.75, 4.6], [R0, 4.6]], u.mc, Object.assign({ cut: u.mc2 }, half))); add(g, rev([[R0 + 1.75, -7.4], [R0 + 2.35, -7.4], [R0 + 2.35, 4.6], [R0 + 0.75, 4.6], [R0 + 0.75, 4.0], [R0 + 1.75, 4.0]], MATS.head, half)); add(g, rev([[R0 + 0.75, -7.4], [R0 + 1.75, -7.4], [R0 + 1.75, -6.8], [R0 + 0.75, -6.8]], MATS.head, half));
+  add(g, rev([[R0, -7.4], [R0 + 0.75, -7.4], [R0 + 0.75, 4.6], [R0, 4.6]], u.mc, Object.assign({ cut: u.mc2 }, half))); add(g, rev([[R0 + 1.75, -7.4], [R0 + 2.35, -7.4], [R0 + 2.35, 4.6], [R0 + 0.75, 4.6], [R0 + 0.75, 4.0], [R0 + 1.75, 4.0]], MATS.head, JK)); add(g, rev([[R0 + 0.75, -7.4], [R0 + 1.75, -7.4], [R0 + 1.75, -6.8], [R0 + 0.75, -6.8]], MATS.head, JK));
   u.water = new T.MeshPhysicalMaterial({ color: lin('#2f86d8'), roughness: 0.15, transparent: true, opacity: 0.8, side: T.DoubleSide }); add(g, rev([[R0 + 0.77, -6.78], [R0 + 1.73, -6.78], [R0 + 1.73, 3.98], [R0 + 0.77, 3.98]], u.water, Object.assign({ cut: u.water }, half)));
   u.wf = [-1, 1].map(s => flow(g, new T.CatmullRomCurve3([V(s * (R0 + 1.25), -6.6, 0.1), V(s * (R0 + 1.25), 3.8, 0.1)]), { n: 14, size: 0.24, v: 2.2, rad: 0.2, col: '#dff1ff', seed: s + 5 }));
   // Kolben: Die Skala in x und z wird gerechnet, die Ringe bleiben am Zylinder
@@ -1728,51 +1808,51 @@ const SZ = (function () {
   u.hot = new T.Mesh(new T.PlaneGeometry(2 * R0 - 0.1, 3.4), new T.ShaderMaterial({ uniforms: { uT: { value: 0 }, uA: { value: 0 }, uL: { value: 0 } }, transparent: true, depthWrite: false, vertexShader: 'varying vec2 vU; void main(){ vU = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying vec2 vU; uniform float uT, uA, uL; ${NOISE} void main(){ float n = oN(vec3(vU.x * 7., vU.y * 5. - uT * 1.5, uT * .8)) * .6 + oN(vec3(vU.x * 15., vU.y * 11. - uT * 2.5, uT)) * .4; vec3 c = mix(mix(vec3(1., .35, .05), vec3(1., .8, .35), n), vec3(.75, .85, 1.), uL * .55); gl_FragColor = vec4(c, uA * (.35 + .65 * n) * smoothstep(1., .55, vU.y)); }` })); u.hot.position.set(0, 1.7, -0.2); u.hot.renderOrder = 2; g.add(u.hot);
   for (const x of [-5.2, 5.2]) rod(g, [x, -10.6, -2.5], [x, -7.4, -2.5], 0.28, M.dark); rbox(g, 13.4, 0.4, 6, M.dark, [0, -10.7, -2.0], null, 0.3, 0.08); return u;
 })();
-const TCOL = [[0, '#3f86d6'], [60, '#8fa9bf'], [90, '#c9a27a'], [120, '#e07a3a'], [150, '#d8301c']].map(a => [a[0], lin(a[1])]), tCol = (t, c) => { let i = 0; while (i < 3 && t > TCOL[i + 1][0]) i++; return c.copy(TCOL[i][1]).lerp(TCOL[i + 1][1], clamp((t - TCOL[i][0]) / (TCOL[i + 1][0] - TCOL[i][0]), 0, 1)); };
+const TCOL = [[0, '#4f93dc'], [60, '#c3ccd4'], [95, '#d9ccb2'], [120, '#ee9a48'], [150, '#e0402a']].map(a => [a[0], lin(a[1])]), tCol = (t, c) => { let i = 0; while (i < 3 && t > TCOL[i + 1][0]) i++; return c.copy(TCOL[i][1]).lerp(TCOL[i + 1][1], clamp((t - TCOL[i][0]) / (TCOL[i + 1][0] - TCOL[i][0]), 0, 1)); };
 function setSeiz(z, load, time, oil, lean) {
   const u = SZ, gap = clamp(z.cl, 0, 0.09) * u.GX, r = u.R0 - gap; z.th = (z.th + z.run * (0.8 + 1.6 * load) * 60 * time.dt) % 360; const y = 3.0 - R.pos2(z.th) * 4.2; u.P.position.y = y; u.rod.position.y = y - 3.2; u.rod.rotation.z = Math.asin(0.24 * Math.sin(z.th * DEG)); u.sk.scale.set(r, 1, r);
   [-1, 1].forEach((s, i) => { const f = u.film[i]; f.scale.set(Math.max(0.012, gap), 4.6, 1); f.position.set(s * (u.R0 - gap / 2), -4.2, 0.02); f.material.opacity = z.dead ? 0.1 : oil ? 0.92 : 0.18; f.material.color.copy(lin(oil ? '#ffb21e' : '#c7ccd2')); u.scar[i].visible = z.score > 0.15; u.scar[i].children.forEach(m => { m.material.opacity = clamp(z.score, 0, 1); }); u.glow[i].material.opacity = z.dead ? 0.35 * (0.6 + 0.4 * z.run) : clamp(z.score * 2, 0, 0.9); });
-  tCol(z.Tp, u.mp.color); u.mp2.color.copy(u.mp.color); tCol(z.Tc, u.mc.color); u.mc2.color.copy(u.mc.color); u.water.color.copy(lin('#2f86d8')).lerp(lin('#d8664a'), smooth(z.J, 30, 100)); u.wf.forEach(f => { f.v = z.dead ? 0 : 0.3 + 0.7 * z.open; }); const H = u.hot.material.uniforms, yt = 4.55, h = Math.max(0.2, yt - y - 0.05); H.uT.value = time.t; H.uA.value = z.dead ? 0 : (0.3 + 0.7 * load) * smooth(4.2 - h, 0, 3.4); H.uL.value = lean; u.hot.scale.y = h / 3.4; u.hot.position.y = y + 0.1 + h / 2;
+  tCol(z.Tp, u.mp.color); u.mp2.color.copy(u.mp.color); tCol(z.Tc, u.mc.color); u.mc2.color.copy(u.mc.color); u.water.color.copy(lin('#2f86d8')).lerp(lin('#d8664a'), smooth(z.J, 78, 125)); u.wf.forEach(f => { f.v = z.dead ? 0 : 0.3 + 0.7 * z.open; }); const H = u.hot.material.uniforms, yt = 4.55, h = Math.max(0.2, yt - y - 0.05); H.uT.value = time.t; H.uA.value = z.dead ? 0 : (0.3 + 0.7 * load) * smooth(4.2 - h, 0, 3.4); H.uL.value = lean; u.hot.scale.y = h / 3.4; u.hot.position.y = y + 0.1 + h / 2;
 }
 /* ---- 46-r582.js ---- */
 // Ganzer Rotax 582 UL: zwei Zylinder in Reihe, Wasserkühlung mit Kühler, zwei Schiebervergaser am Drehschieber, Resonanzauspuff, Getriebe.
 // Nach Beschreibung und Daten des Handbuchs frei gezeichnet. 1 Einheit = 100 mm, x zeigt zum Propeller.
-const E5G = new T.Group(); scene.add(E5G); E5G.scale.setScalar(2.6); E5G.visible = false; const E5 = { fl: {}, spin: null };
+const FRAME = mStd('#3a434e', { roughness: 0.38, metalness: 0.45 }), E5G = new T.Group(); scene.add(E5G); E5G.scale.setScalar(2.6); E5G.visible = false; const E5 = { fl: {}, spin: null };
 const STAINL = mStd('#a89c90', { metalness: 0.9, roughness: 0.34 }), BLK = castLook(mStd('#2a2e34', { metalness: 0.35, roughness: 0.55 })), CASTG = castLook(mStd('#a4abb1', { metalness: 0.55, roughness: 0.48 })), BLUEH = castLook(mStd('#2b5fb0', { metalness: 0.4, roughness: 0.42 })), HOSEB = mStd('#22262b', { roughness: 0.7, metalness: 0.02 });
 const xbox = (g, w, h, d, m, p, r, bv) => { const q = rgeo(d, h, w, r === undefined ? 0.15 : r, bv === undefined ? 0.04 : bv); q.rotateY(Math.PI / 2); const o = new T.Mesh(q, m); shadow(o); add(g, o, p); return o; };   // w entlang x, runde Kanten in der yz-Ebene
 const xrev = (g, prof, m, p, o) => add(g, rev(prof, m, Object.assign({ seg: 44 }, o)), p, [0, 0, -Math.PI / 2]);           // Drehkörper um x
 /* Propeller aus Verbundwerkstoff, drei Blätter, gekürzt gezeichnet */
 function prop3(parent, x, L, o) {
-  o = o || {}; const s = group(parent, [x, 0, 0]); xrev(s, [[0, 0], [0.62, 0], [0.62, 0.28], [0, 0.28]], MATS.bolt, [0, 0, 0]); bolts(s, [0, 1, 2, 3, 4, 5].map(i => [0.33, 0.42 * Math.cos(i * 60 * DEG), 0.42 * Math.sin(i * 60 * DEG)]), [1, 0, 0], 0.07, 0.16); xrev(s, [[0, 0.3], [0.5, 0.3], [0.46, 0.62], [0.3, 0.92], [0, 1.05]], M.white, [0, 0, 0]);
-  for (let k = 0; k < 3; k++) { const b = group(s, [0.14, 0, 0]); b.rotation.x = k * 120 * DEG; const n = 26, m = 16, pos = [], ix = []; for (let i = 0; i <= n; i++) { const u = i / n, y = 0.35 + u * (L - 0.35), c = (u < 0.18 ? lerp(0.24, 0.62, smooth(u, 0, 0.18)) : lerp(0.62, 0.4, (u - 0.18) / 0.82)) * (u > 0.94 ? Math.sqrt(1 - Math.pow((u - 0.94) / 0.062, 2)) : 1), tw = lerp(62, 20, Math.pow(u, 0.7)) * DEG, th = lerp(0.2, 0.05, Math.min(1, u * 2.2)); for (let j = 0; j < m; j++) { const a = j / m * TAU, zc = Math.cos(a) * c / 2, xc = Math.sin(a) * th / 2 * (1 + 0.4 * Math.cos(a)); pos.push(xc * Math.cos(tw) + zc * Math.sin(tw), y, zc * Math.cos(tw) - xc * Math.sin(tw)); } } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * m + j, d = i * m + (j + 1) % m; ix.push(a, d, a + m, d, d + m, a + m); }
-    const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); q.setIndex(ix); q.computeVertexNormals(); const e = new T.Mesh(q, o.mat || PROPM); shadow(e); b.add(e); }
+  o = o || {}; const s = group(parent, [x, 0, 0]); xrev(s, [[0, 0], [0.62, 0], [0.62, 0.28], [0, 0.28]], MATS.bolt, [0, 0, 0]); bolts(s, [0, 1, 2, 3, 4, 5].map(i => [0.33, 0.42 * Math.cos(i * 60 * DEG), 0.42 * Math.sin(i * 60 * DEG)]), [1, 0, 0], 0.07, 0.16); xrev(s, [[0.4, 0.27], [0.66, 0.27], [0.66, 0.31], [0.4, 0.31]], M.chrome, [0, 0, 0]); xrev(s, [[0, 0.3], ...Array.from({ length: 17 }, (_, i) => { const u = i / 16; return [0.63 * Math.pow(Math.max(0, 1 - Math.pow(u, 1.9)), 0.62), 0.31 + u * 1.15]; })], SPINM, [0, 0, 0], { seg: 64 });
+  for (let k = 0; k < 3; k++) { const b = group(s, [0.14, 0, 0]); b.rotation.x = k * 120 * DEG; for (const [ua, ub, bm, n] of [[0, 0.8, o.mat || PROPM, 24], [0.8, 0.845, TIPW, 2], [0.845, 0.93, TIPR, 4], [0.93, 1, TIPR, 12]]) { const m = 20, pos = [], ix = []; for (let i = 0; i <= n; i++) { const u = lerp(ua, ub, i / n), y = 0.35 + u * (L - 0.35), c = (u < 0.18 ? lerp(0.26, 0.6, smooth(u, 0, 0.18)) : lerp(0.6, 0.36, Math.pow((u - 0.18) / 0.82, 1.4))) * (u > 0.94 ? Math.sqrt(1 - Math.pow((u - 0.94) / 0.062, 2)) : 1), tw = lerp(62, 20, Math.pow(u, 0.7)) * DEG, th = lerp(0.2, 0.05, Math.min(1, u * 2.2)); for (let j = 0; j < m; j++) { const a = j / m * TAU, zc = Math.cos(a) * c / 2, xc = Math.sin(a) * th / 2 * (1 + 0.4 * Math.cos(a)); pos.push(xc * Math.cos(tw) + zc * Math.sin(tw), y, zc * Math.cos(tw) - xc * Math.sin(tw)); } } for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = i * m + j, d = i * m + (j + 1) % m; ix.push(a, d, a + m, d, d + m, a + m); }
+    const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); q.setIndex(ix); q.computeVertexNormals(); const e = new T.Mesh(q, bm); shadow(e); b.add(e); } }
   return s;
 }
-const PROPM = mStd('#1d2126', { roughness: 0.32, metalness: 0.15, side: T.DoubleSide });
+const lack = (c, r) => new T.MeshPhysicalMaterial({ color: lin(c), roughness: r || 0.35, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, side: T.DoubleSide }), PROPM = lack('#16191d', 0.5), TIPW = lack('#f2f4f6'), TIPR = lack('#d3262b'), SPINM = lack('#f4f6f8', 0.3);
 /* Kühler: Lamellenpaket mit Wasserkästen */
-function radiator(parent, w, h, d, pos, rot) { const g = group(parent, pos); if (rot) g.rotation.set(...rot); rbox(g, w, h, d * 0.86, mStd('#30343a', { metalness: 0.6, roughness: 0.5 }), null, null, 0.03, 0.02); const n = Math.round(w / 0.045), im = new T.InstancedMesh(new T.BoxGeometry(0.012, h * 0.98, d), MATS.alu || M.alu, n), o = new T.Object3D(); for (let i = 0; i < n; i++) { o.position.set(-w / 2 + (i + 0.5) * w / n, 0, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } g.add(im); for (let i = 1; i < 5; i++) rbox(g, w, 0.03, d * 1.05, M.alu, [0, -h / 2 + i * h / 5, 0], null, 0.01, 0.005); for (const s of [-1, 1]) rbox(g, 0.2, h * 1.06, d * 1.3, M.alu, [s * (w / 2 + 0.08), 0, 0], null, 0.05, 0.03); return g; }
+function radiator(parent, w, h, d, pos, rot) { const g = group(parent, pos); if (rot) g.rotation.set(...rot); for (const s of [-1, 1]) rbox(g, w + 0.3, 0.07, d * 1.3, M.alu, [0, s * h * 0.53, 0], null, 0.03, 0.02); rbox(g, w, h, d * 0.86, mStd('#22262b', { metalness: 0.6, roughness: 0.5 }), null, null, 0.03, 0.02); const n = Math.round(w / 0.045), im = new T.InstancedMesh(new T.BoxGeometry(0.012, h * 0.98, d), MATS.alu || M.alu, n), o = new T.Object3D(); for (let i = 0; i < n; i++) { o.position.set(-w / 2 + (i + 0.5) * w / n, 0, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } g.add(im); for (let i = 1; i < 5; i++) rbox(g, w, 0.03, d * 1.05, M.alu, [0, -h / 2 + i * h / 5, 0], null, 0.01, 0.005); for (const s of [-1, 1]) rbox(g, 0.2, h * 1.06, d * 1.3, M.alu, [s * (w / 2 + 0.08), 0, 0], null, 0.05, 0.03); return g; }
 (function () {
   const g = E5G, X = [0.62, -0.62];
-  xbox(g, 3.0, 1.0, 1.75, CASTG, [0, -0.35, 0], 0.4); xbox(g, 3.1, 0.12, 1.95, CASTG, [0, -0.3, 0], 0.06, 0.03); bolts(g, Array.from({ length: 6 }, (_, i) => [-1.3 + i * 0.52, -0.22, 0.93]), [0, 1, 0], 0.05, 0.08);
+  xbox(g, 3.0, 1.0, 1.75, CASTG, [0, -0.35, 0], 0.4); xbox(g, 3.1, 0.12, 1.95, CASTG, [0, -0.3, 0], 0.06, 0.03); for (const s of [-1, 1]) bolts(g, Array.from({ length: 6 }, (_, i) => [-1.3 + i * 0.52, -0.22, s * 0.93]), [0, 1, 0], 0.055, 0.1); ribs(g, Array.from({ length: 9 }, (_, i) => -1.3 + i * 0.325), -0.74, -0.4, 0.86, CASTG); xbox(g, 2.5, 0.14, 1.2, CASTG, [0, -0.9, 0], 0.06, 0.03);
   // Zylinder (Wassermantel, darum ohne Kühlrippen) und gemeinsamer Kopf mit blauem Deckel
-  for (const x of X) { rbox(g, 1.12, 1.5, 1.3, CASTG, [x, 0.92, 0], null, 0.3, 0.06); rbox(g, 1.2, 0.1, 1.4, CASTG, [x, 0.2, 0], null, 0.2, 0.03); }
-  rbox(g, 2.5, 0.16, 1.44, CASTG, [0, 1.72, 0], null, 0.12, 0.03); rbox(g, 2.44, 0.5, 1.36, BLUEH, [0, 2.02, 0], null, 0.2, 0.09); bolts(g, [-1.08, -0.36, 0.36, 1.08].flatMap(x => [[x, 2.28, 0.54], [x, 2.28, -0.54]]), [0, 1, 0], 0.06, 0.1); for (const x of X) for (const d of [-0.22, 0.22]) { sparkPlug(g, [x + d, 1.92, 0], [0, 0, -d * 0.5], 0.3); hose(g, [[x + d * 1.3, 2.6, 0], [x + d * 1.6, 2.95, -0.1], [x * 0.6, 3.0, -0.6], [-1.3, 2.3, -0.95], [-1.75, 0.9, -0.95]], 0.045, MATS.lead, 0.3); }
-  for (const z of [-0.95]) for (const y of [0.45, 0.85]) rbox(g, 0.42, 0.34, 0.3, BLK, [-1.75, y, z], null, 0.05, 0.03);
+  for (const x of X) { rbox(g, 1.12, 1.5, 1.3, CASTG, [x, 0.92, 0], null, 0.3, 0.06); rbox(g, 1.2, 0.1, 1.4, CASTG, [x, 0.2, 0], null, 0.2, 0.03); bolts(g, [-1, 1].flatMap(a => [-1, 1].map(b => [x + a * 0.5, 0.29, b * 0.6])), [0, 1, 0], 0.055, 0.1); for (const s of [-1, 1]) { rbox(g, 0.72, 0.86, 0.06, CASTG, [x, 1.0, s * 0.67], null, 0.16, 0.025); bolts(g, [-1, 1].flatMap(a => [-1, 1].map(b => [x + a * 0.28, 1.0 + b * 0.35, s * 0.72])), [0, 0, s], 0.04, 0.05); } }
+  rbox(g, 2.5, 0.16, 1.44, CASTG, [0, 1.72, 0], null, 0.12, 0.03); rbox(g, 2.44, 0.46, 1.36, BLUEH, [0, 2.0, 0], null, 0.2, 0.09); for (const z of [-0.36, -0.24, 0.24, 0.36]) rbox(g, 2.0, 0.06, 0.05, BLUEH, [0, 2.24, z], null, 0.02, 0.015); add(g, rev([[0.16, 0], [0.24, 0], [0.24, 0.05], [0.16, 0.05]], MATS.bolt, { seg: 24 }), [-1.0, 2.23, 0]); bolts(g, [-1.08, -0.36, 0.36, 1.08].flatMap(x => [[x, 2.28, 0.54], [x, 2.28, -0.54]]), [0, 1, 0], 0.06, 0.1); for (const x of X) for (const d of [-0.22, 0.22]) { sparkPlug(g, [x + d, 1.92, 0], [0, 0, -d * 0.5], 0.3); hose(g, [[x + d * 1.3, 2.6, 0], [x + d * 1.6, 2.95, -0.1], [x * 0.6, 3.0, -0.6], [-1.3, 2.3, -0.95], [-1.75, 0.9, -0.95]], 0.045, MATS.lead, 0.3); }
+  for (const z of [-0.95]) for (const y of [0.45, 0.85]) ebox(g, 0.42, 0.3, 0.34, BLK, [-1.75, y, z]);
   // Generator und Seilzugstarter hinten, Getriebe vorne
-  xrev(g, [[0, 0], [0.86, 0], [0.86, 0.5], [0.7, 0.66], [0.3, 0.72], [0, 0.72]], BLK, [-2.2, -0.3, 0]); for (let i = 0; i < 10; i++) { const a = i * 36 * DEG; rbox(g, 0.05, 0.26, 0.09, MATS.bolt, [-2.24, -0.3 + 0.55 * Math.cos(a), 0.55 * Math.sin(a)], [a, 0, 0], 0.02, 0.01); }
-  { const q = new T.Shape(); q.absarc(0, 0.42, 0.82, 0, Math.PI, false); q.absarc(0, -0.5, 0.62, Math.PI, TAU, false); const e = new T.ExtrudeGeometry(q, { depth: 0.75, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 3, curveSegments: 30 }); e.rotateY(Math.PI / 2); const m = new T.Mesh(e, CASTG); shadow(m); add(g, m, [1.52, 0.12, 0]); } xrev(g, [[0, 0], [0.34, 0], [0.34, 0.4], [0, 0.4]], MATS.shaft, [2.3, 0.54, 0]);
+  xrev(g, [[0, 0], [0.86, 0], [0.86, 0.5], [0.7, 0.66], [0.3, 0.72], [0, 0.72]], BLK, [-2.2, -0.3, 0]); for (let i = 0; i < 10; i++) { const a = i * 36 * DEG; rbox(g, 0.05, 0.26, 0.09, M.black, [-2.21, -0.3 + 0.55 * Math.cos(a), 0.55 * Math.sin(a)], [a, 0, 0], 0.02, 0.01); } xrev(g, [[0.8, -0.02], [0.88, -0.02], [0.88, 0.08], [0.8, 0.08]], MATS.nickel, [-2.18, -0.3, 0], { seg: 60 }); bolts(g, [0, 60, 120, 180, 240, 300].map(a => [-2.24, -0.3 + 0.24 * Math.cos(a * DEG), 0.24 * Math.sin(a * DEG)]), [-1, 0, 0], 0.045, 0.06);
+  { const a = [0.54, 0.8], b = [-0.38, 0.6]; eggCover(g, a, b, 1.52, 0.42, CASTG); eggCover(g, [0.54, 0.86], [-0.38, 0.66], 1.92, 0.1, CASTG, 10); eggCover(g, [0.54, 0.7], [-0.34, 0.48], 2.0, 0.24, CASTG); xrev(g, [[0, 0], [0.5, 0], [0.46, 0.12], [0, 0.12]], CASTG, [2.22, 0.54, 0]); for (let i = 0; i < 5; i++) { const w = (-70 + i * 35) * DEG; rbox(g, 0.1, 0.3, 0.05, CASTG, [2.27, 0.54 - 0.53 * Math.cos(w), 0.53 * Math.sin(w)], [-w, 0, 0], 0.02, 0.012); } } xrev(g, [[0, 0], [0.34, 0], [0.34, 0.4], [0, 0.4]], MATS.shaft, [2.3, 0.54, 0]);
   E5.spin = group(g, [0, 0.54, 0]); prop3(E5.spin, 2.66, 3.6);
   // Drehschiebergehäuse mit zwei Vergasern (eine Seite), Auspuff auf der anderen
   add(g, rev([[0, 0], [0.7, 0], [0.7, 0.22], [0, 0.26]], CASTG, { seg: 44 }), [0, -0.25, 0.86], [Math.PI / 2, 0, 0]);
-  for (const x of X) { const y = 0.02, k = x * 0.72; hose(g, [[k * 0.8, y, 1.0], [k, y, 1.35]], 0.22, MATS.rubber, 0.1); const c = group(g, [k * 1.05, y, 1.66]); rbox(c, 0.46, 0.5, 0.62, HOUSE, null, null, 0.12, 0.04); add(c, rev([[0, 0], [0.24, 0], [0.24, 0.5], [0.14, 0.56], [0.14, 0.7], [0, 0.7]], HOUSE, { seg: 30 }), [0, 0.2, 0]); add(c, rev([[0, 0], [0.26, 0], [0.28, 0.34], [0, 0.34]], HOUSE, { seg: 30 }), [0, -0.55, 0]); hose(c, [[0, 0.88, 0], [0, 1.15, 0], [-0.3, 1.6, -0.6], [-1.2, 1.7, -1.6]], 0.03, MATS.lead, 0.3); add(g, rev([[0, 0], [0.32, 0], [0.36, 0.6], [0.3, 0.68], [0, 0.68]], mStd('#a83a2c', { roughness: 0.95, metalness: 0 }), { seg: 36 }), [k * 1.05, y, 1.98], [Math.PI / 2, 0, 0]); }
+  for (const x of X) { const y = 0.02, k = x * 0.72; hose(g, [[k * 0.8, y, 1.0], [k, y, 1.35]], 0.22, MATS.rubber, 0.1); const c = group(g, [k * 1.05, y, 1.66]); rbox(c, 0.46, 0.5, 0.62, HOUSE, null, null, 0.12, 0.04); add(c, rev([[0, 0], [0.24, 0], [0.24, 0.5], [0.14, 0.56], [0.14, 0.7], [0, 0.7]], HOUSE, { seg: 30 }), [0, 0.2, 0]); add(c, rev([[0, 0], [0.26, 0], [0.28, 0.34], [0, 0.34]], HOUSE, { seg: 30 }), [0, -0.55, 0]); hose(c, [[0, 0.88, 0], [0, 1.15, 0], [-0.3, 1.6, -0.6], [-1.2, 1.7, -1.6]], 0.03, MATS.lead, 0.3); airFilter(g, 0.32, 0.25, 0.86, [k * 1.05, y, 1.96], [Math.PI / 2, 0, 0]); add(c, rev([[0.25, 0.42], [0.285, 0.42], [0.285, 0.5], [0.25, 0.5]], M.chrome, { seg: 30 }), [0, 0.2, 0]); add(c, rev([[0, 0], [0.07, 0], [0.07, 0.1], [0, 0.1]], M.brass, { seg: 6, crease: 5 }), [0, -0.64, 0]); rod(c, [0.2, -0.05, 0.12], [0.36, -0.05, 0.12], 0.05, M.brass, 14); }
   E5.fl.air = flow(g, X.map(x => way([[x * 0.76, 0.02, 4.0], [x * 0.76, 0.02, 1.9], [x * 0.5, 0.0, 1.0], [x * 0.2, -0.1, 0.4]], 0.2)), { n: 26, size: 0.15, v: 2.4, rad: 0.16, col: FL.air });
-  { const L = [0.62, -0.62].map(x => way([[x, 0.92, -0.62], [x, 0.9, -1.25], [x * 0.3, 0.75, -1.8], [-0.4, 0.6, -2.2]], 0.35)); for (const c of L) hose(g, c, 0.2, STAINL); const mu = group(g, [-0.4, 0.6, -2.25]); mu.rotation.set(0, 0, Math.PI / 2 + 0.05); add(mu, rev([[0, -0.1], [0.22, -0.1], [0.5, 1.0], [0.5, 2.0], [0.16, 2.9], [0.14, 3.3], [0, 3.3]], STAINL, { seg: 48 })); E5.fl.ex = flow(g, L.map(c => new T.CatmullRomCurve3([...c.getSpacedPoints(16), V(-1.4, 0.55, -2.25), V(-2.6, 0.5, -2.25), V(-3.6, 0.45, -2.25), V(-4.7, 0.4, -2.25)])), { n: 44, size: 0.16, v: 3.2, rad: 0.13, stops: [[0, FL.ex], [0.6, FL.exLow], [1, '#8f8a86']] }); for (const q of [0.45, 0.62]) flow; }
+  { const L = [0.62, -0.62].map(x => way([[x, 0.92, -0.62], [x, 0.9, -1.25], [x * 0.3, 0.75, -1.8], [-0.4, 0.6, -2.2]], 0.35)); for (const c of L) { hose(g, c, 0.2, STAINL); clip(g, c, 0.32, 0.2); } for (const x of X) { rbox(g, 0.62, 0.5, 0.09, STAINL, [x, 0.92, -0.76], null, 0.12, 0.02); bolts(g, [-1, 1].map(a => [x + a * 0.23, 0.92, -0.83]), [0, 0, -1], 0.05, 0.08); } const mu = group(g, [-0.4, 0.6, -2.25]); mu.rotation.set(0, 0, Math.PI / 2 + 0.05); add(mu, rev([[0, -0.1], [0.22, -0.1], [0.5, 1.0], [0.5, 2.0], [0.16, 2.9], [0.14, 3.3], [0, 3.3]], heatLook(mStd('#a89c90', { metalness: 0.95, roughness: 0.3 }), 'M', -0.4, 1.9, [0.0, 1.0, 2.0, 2.9]), { seg: 64 })); E5.fl.ex = flow(g, L.map(c => new T.CatmullRomCurve3([...c.getSpacedPoints(16), V(-1.4, 0.55, -2.25), V(-2.6, 0.5, -2.25), V(-3.6, 0.45, -2.25), V(-4.7, 0.4, -2.25)])), { n: 44, size: 0.16, v: 3.2, rad: 0.13, stops: [[0, FL.ex], [0.6, FL.exLow], [1, '#8f8a86']] }); }
   // Wasser: Pumpe unten, durch Zylinder und Kopf, oben mit Thermostat hinaus zum Kühler
   E5.rad = radiator(g, 2.6, 1.7, 0.4, [-0.2, -2.75, 1.5], [-0.35, 0, 0]); const hot = way([[0, 2.25, 0.3], [0, 2.75, 0.45], [1.25, 2.75, 1.1], [1.75, 1.6, 2.2], [1.75, -1.6, 2.2], [1.35, -2.15, 1.75]], 0.45), cold = way([[-1.75, -3.35, 1.3], [-2.05, -3.2, 0.4], [-1.9, -1.2, 0.15], [-0.9, -1.0, 0.2], [-0.3, -0.95, 0.4], [-0.3, -0.7, 0.6]], 0.35); duct(g, hot, 0.15, '#ff9a86', { solid: HOSEB }); duct(g, cold, 0.15, '#8fc4ff', { solid: HOSEB });
   xrev(g, [[0, 0], [0.32, 0], [0.32, 0.3], [0, 0.34]], CASTG, [-0.45, -0.78, 0.7]); add(g, rev([[0, 0], [0.24, 0], [0.27, 0.2], [0.2, 0.42], [0, 0.44]], CASTG, { seg: 30 }), [0, 2.22, 0.3]);
-  E5.fl.hot = flow(g, hot, { n: 42, size: 0.15, v: 2, rad: 0.06, col: FL.warm }); E5.fl.cold = flow(g, cold, { n: 34, size: 0.15, v: 2, rad: 0.06, col: FL.cold }); E5.fl.up = flow(g, X.flatMap(x => [-0.62, 0.62].map(s => way([[x * 0.6, 0.2, s * 0.98], [x, 0.5, s * 1.02], [x, 1.7, s * 1.02], [x * 0.5, 2.36, s * 0.6]], 0.3))), { n: 40, size: 0.12, v: 1.5, rad: 0.12, stops: [[0, FL.cold], [1, FL.warm]] });
+  E5.fl.hot = flow(g, hot, { n: 34, size: 0.12, v: 2, rad: 0.05, col: FL.warm }); E5.fl.cold = flow(g, cold, { n: 26, size: 0.12, v: 2, rad: 0.05, col: FL.cold }); E5.fl.up = flow(g, X.flatMap(x => [-0.62, 0.62].map(s => way([[x * 0.6, 0.2, s * 0.98], [x, 0.5, s * 1.02], [x, 1.7, s * 1.02], [x * 0.5, 2.36, s * 0.6]], 0.3))), { n: 40, size: 0.12, v: 1.5, rad: 0.12, stops: [[0, FL.cold], [1, FL.warm]] });
   E5.tank = group(g, [2.9, 2.6, -2.1]); { const c = E5.tank; add(c, new T.Mesh(rgeo(0.9, 1.1, 0.7, 0.15, 0.05), new T.MeshPhysicalMaterial({ color: lin('#eef2f5'), transparent: true, opacity: 0.4, roughness: 0.2, depthWrite: false }))); rbox(c, 0.8, 0.62, 0.6, MATS.oilG, [0, -0.2, 0], null, 0.1, 0.02); add(c, rev([[0, 0], [0.18, 0], [0.18, 0.14], [0, 0.14]], M.dark, { seg: 24 }), [0, 0.55, 0]); hose(c, [[-0.2, -0.55, 0], [-0.4, -1.2, 0.2], [-1.4, -1.9, 1.2], [-2.0, -2.2, 1.7]], 0.045, MATS.oilG, 0.4); } E5.tank.visible = true;
-  for (const x of [-1.1, 1.1]) for (const z of [-0.6, 0.6]) rod(g, [x, -0.8, z], [x * 1.25, -4.2, z * 1.9], 0.07, M.dark, 12); for (const x of [-1.38, 1.38]) rbox(g, 0.24, 0.1, 3.0, M.dark, [x, -4.24, 0], null, 0.04, 0.02);
+  for (const x of [-1.1, 1.1]) for (const z of [-0.6, 0.6]) { rod(g, [x, -0.85, z], [x * 1.25, -4.2, z * 1.9], 0.075, FRAME, 18); rbox(g, 0.3, 0.16, 0.3, MATS.rubber, [x, -0.84, z], null, 0.06, 0.03); } for (const x of [-1.38, 1.38]) { rbox(g, 0.24, 0.1, 3.0, FRAME, [x, -4.24, 0], null, 0.04, 0.02); rod(g, [x * 0.92, -2.4, -0.88], [x * 0.92, -2.4, 0.88], 0.05, FRAME, 14); }
 })();
 /* ---- 50-r912.js ---- */
 // Rotax 912 ULS: vier Zylinder im Boxer, Zylinder luftgekühlt, Köpfe wassergekühlt, Trockensumpf mit Öltank, zwei Gleichdruckvergaser,
@@ -1782,35 +1862,35 @@ const X9 = [[0.95, 1], [0.55, -1], [-0.55, 1], [-0.95, -1]];                    
 (function () {
   const g = N9G, near = N9.near = group(g), side = s => s > 0 ? near : g, solid = N9.solid = CASTG.clone(); solid.onBeforeCompile = CASTG.onBeforeCompile; solid.customProgramCacheKey = CASTG.customProgramCacheKey; const HEADM = N9.headM = castLook(mStd('#b9bfc4', { metalness: 0.5, roughness: 0.48 })), COVER = castLook(mStd('#1f2328', { metalness: 0.3, roughness: 0.5 })), GREENC = castLook(mStd('#2c3138', { metalness: 0.4, roughness: 0.45 }));
   // Kurbelgehäuse (zwei Hälften), durchsichtig in der Ölansicht
-  N9.casing = [xbox(g, 3.0, 1.5, 1.5, solid, [0, 0, 0], 0.4), xbox(g, 3.1, 1.62, 0.12, solid, [0, 0, 0], 0.05, 0.02)]; bolts(g, [-1.3, -0.65, 0, 0.65, 1.3].map(x => [x, 0.84, 0]), [0, 1, 0], 0.06, 0.1); N9.glass = glassMat('#9fb4cc', 0.5, 0.07);
+  N9.casing = [xbox(g, 3.0, 1.5, 1.5, solid, [0, 0, 0], 0.4), xbox(g, 3.1, 1.62, 0.12, solid, [0, 0, 0], 0.05, 0.02)]; N9.rib = group(g); ribs(N9.rib, [-1.15, -0.2, 0.2, 1.25], -0.5, 0.5, 0.75, solid, 0.14); for (const z of [-0.5, -0.3, 0.3, 0.5]) rbox(N9.rib, 2.6, 0.05, 0.05, solid, [0, 0.76, z], null, 0.02, 0.015); for (const y of [0.84, -0.84]) bolts(g, [-1.3, -0.78, -0.26, 0.26, 0.78, 1.3].map(x => [x, y, 0]), [0, 1, 0], 0.06, 0.1); N9.glass = glassMat('#9fb4cc', 0.5, 0.07);
   // Kurbelwelle und Öl innen
   N9.in = group(g); xrev(N9.in, [[0, -1.6], [0.18, -1.6], [0.18, 1.6], [0, 1.6]], MATS.shaft, [0, 0, 0]); N9.crank = group(N9.in); X9.forEach(([x], i) => { const s = i === 0 || i === 3 ? 1 : -1; xrev(N9.crank, [[0, -0.05], [0.46, -0.05], [0.46, 0.05], [0, 0.05]], MATS.iron, [x - 0.14, 0, 0]); rod(N9.crank, [x - 0.14, s * 0.3, 0], [x + 0.14, s * 0.3, 0], 0.14, MATS.shaft, 20); }); N9.pool = rbox(N9.in, 2.8, 0.34, 1.2, MATS.oilG, [0, -0.52, 0], null, 0.12, 0.02);
   X9.forEach(([x, s], i) => {
     const G = side(s), c = group(G, [x, 0, 0]); c.rotation.x = s * Math.PI / 2; const pr = [[0.42, 0.72], [0.52, 0.72], [0.52, 0.8]]; for (let k = 0; k < 9; k++) { const y = 0.82 + k * 0.078; pr.push([0.52, y], [0.68, y + 0.01], [0.68, y + 0.026], [0.52, y + 0.036]); } pr.push([0.52, 1.56], [0.42, 1.56]); add(c, rev(pr, MATS.nickel, { seg: 44, crease: 20 }));
     const hd = rgeo(1.02, 1.12, 0.62, 0.2, 0.05); hd.rotateX(Math.PI / 2); const h = new T.Mesh(hd, HEADM); shadow(h); add(c, h, [0, 1.88, 0]); N9.head.push(h); const jk = rgeo(0.78, 0.88, 0.34, 0.16, 0.04); jk.rotateX(Math.PI / 2); const w = new T.Mesh(jk, new T.MeshStandardMaterial({ color: lin('#2f86d8'), roughness: 0.3, emissive: lin('#1556a0'), emissiveIntensity: 0.4 })); add(c, w, [0, 1.84, 0]); w.visible = false; (N9.jk = N9.jk || []).push(w);
-    const cv0 = rgeo(0.98, 1.0, 0.36, 0.3, 0.12); cv0.rotateX(Math.PI / 2); const cvm = new T.Mesh(cv0, COVER); shadow(cvm); add(c, cvm, [0, 2.36, 0]); bolts(c, [[0, 2.55, 0]], [0, 1, 0], 0.09, 0.08); for (const d of [-0.17, 0.17]) rod(c, [d, 0.7, 0.62 * -s], [d, 1.7, 0.5 * -s], 0.055, MATS.bolt, 12);
+    const cv0 = rgeo(0.98, 1.0, 0.36, 0.3, 0.12); cv0.rotateX(Math.PI / 2); const cvm = new T.Mesh(cv0, COVER); shadow(cvm); add(c, cvm, [0, 2.36, 0]); { const rg = rgeo(1.06, 1.08, 0.07, 0.32, 0.025); rg.rotateX(Math.PI / 2); const rm = new T.Mesh(rg, MATS.nickel); shadow(rm); add(c, rm, [0, 2.2, 0]); } for (const q of [-0.24, -0.12, 0.12, 0.24]) rbox(c, 0.6, 0.05, 0.04, COVER, [0, 2.54, q], null, 0.015, 0.012); add(c, rev([[0, 0], [0.13, 0], [0.13, 0.03], [0, 0.03]], M.chrome, { seg: 24 }), [0, 2.53, 0]); bolts(c, [[0, 2.6, 0]], [0, 1, 0], 0.085, 0.09); for (const a of [-1, 1]) for (const b of [-1, 1]) rod(c, [a * 0.42, 1.5, b * 0.46], [a * 0.42, 1.62, b * 0.46], 0.06, MATS.bolt, 6); for (let k = 0; k < 4; k++) rbox(c, 1.08, 0.035, 0.8, HEADM, [0, 1.68 + k * 0.1, 0], null, 0.015, 0.01); for (const d of [-0.17, 0.17]) rod(c, [d, 0.7, 0.62 * -s], [d, 1.7, 0.5 * -s], 0.055, MATS.bolt, 12);
     // Zwei Kerzen je Zylinder: oben und unten
     for (const q of [1, -1]) { sparkPlug(G, [x - 0.32, q * 0.42, s * 1.86], [0, 0, q > 0 ? 0.35 : Math.PI - 0.35], 0.2); hose(G, [[x - 0.32 - 0.17, q * 0.88, s * 1.86], [x - 0.5, q * 1.1, s * 1.6], [x - 0.6, q > 0 ? 1.2 : -1.15, s * 0.95], [-1.3, q > 0 ? 1.35 : -0.6, s * 0.72], [-1.35, 1.25, s * 0.4]], 0.035, MATS.lead, 0.2); }
     // Auspuff nach unten
-    const em = new T.MeshStandardMaterial({ color: lin('#9a8b7e'), metalness: 0.85, roughness: 0.36, emissive: lin('#ff4a10'), emissiveIntensity: 0 }), p = way([[x + 0.18, -0.5, s * 1.9], [x + 0.18, -1.2, s * 1.9], [x * 0.6 + 0.1, -1.95, s * 1.2], [x * 0.5, -2.2, s * 0.5]], 0.45); hose(G, p, 0.135, em); N9.ex.push(em); (N9.exP = N9.exP || []).push(p);
+    const em = new T.MeshStandardMaterial({ color: lin('#9a8b7e'), metalness: 0.85, roughness: 0.36, emissive: lin('#d62a00'), emissiveIntensity: 0 }), p = way([[x + 0.18, -0.5, s * 1.9], [x + 0.18, -1.2, s * 1.9], [x * 0.6 + 0.1, -1.95, s * 1.2], [x * 0.5, -2.2, s * 0.5]], 0.45); hose(G, p, 0.135, em); N9.ex.push(em); (N9.exP = N9.exP || []).push(p);
   });
   add(g, rev([[0, -1.3], [0.42, -1.3], [0.46, -1.2], [0.46, 1.2], [0.42, 1.3], [0, 1.3]], STAINL, { seg: 48 }), [0, -2.35, 0], [0, 0, Math.PI / 2]); hose(g, [[0.6, -2.7, 0], [0.6, -3.2, 0.2]], 0.17, STAINL, 0.1);
   // Zündgenerator hinten, zwei Zündmodule oben, Anlasser
-  xrev(g, [[0, 0], [0.98, 0], [0.98, 0.42], [0.8, 0.56], [0, 0.6]], GREENC, [-2.1, 0, 0]); for (const z of [-0.36, 0.36]) rbox(g, 0.8, 0.34, 0.6, BLK, [-1.15, 1.12, z], null, 0.06, 0.03); xrev(g, [[0, 0], [0.24, 0], [0.24, 0.95], [0.2, 1.0], [0, 1.0]], M.dark, [-1.95, 0.35, 1.05]);
+  xrev(g, [[0, 0], [0.98, 0], [0.98, 0.42], [0.8, 0.56], [0, 0.6]], GREENC, [-2.1, 0, 0]); xrev(g, [[0.92, -0.02], [1.0, -0.02], [1.0, 0.08], [0.92, 0.08]], MATS.nickel, [-2.08, 0, 0], { seg: 60 }); bolts(g, Array.from({ length: 8 }, (_, i) => [-2.12, 0.86 * Math.cos((i + 0.5) * 45 * DEG), 0.86 * Math.sin((i + 0.5) * 45 * DEG)]), [-1, 0, 0], 0.05, 0.07); for (let i = 0; i < 12; i++) { const a = i * 30 * DEG; rbox(g, 0.05, 0.34, 0.05, GREENC, [-2.12, 0.5 * Math.cos(a), 0.5 * Math.sin(a)], [a, 0, 0], 0.02, 0.012); } for (const z of [-0.36, 0.36]) ebox(g, 0.8, 0.3, 0.6, BLK, [-1.15, 1.12, z]); xrev(g, [[0, 0], [0.24, 0], [0.24, 0.95], [0.2, 1.0], [0, 1.0]], M.dark, [-1.95, 0.35, 1.05]);
   // Getriebe: Welle 0,95 über der Kurbelwelle
-  { const q = new T.Shape(); q.absarc(0, 0.62, 0.86, 0, Math.PI, false); q.absarc(0, -0.05, 0.62, Math.PI, TAU, false); const e = new T.ExtrudeGeometry(q, { depth: 0.9, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.06, bevelSegments: 3, curveSegments: 34 }); e.rotateY(Math.PI / 2); const m = new T.Mesh(e, solid); shadow(m); add(g, m, [1.58, 0, 0]); N9.gear = m; } xrev(g, [[0, 0], [0.42, 0], [0.38, 0.35], [0.3, 0.42], [0, 0.42]], solid, [2.52, 0.62, 0]); N9.spin = group(g, [0, 0.62, 0]); xrev(N9.spin, [[0, 0], [0.24, 0], [0.24, 0.3], [0.52, 0.32], [0.52, 0.44], [0, 0.44]], MATS.shaft, [2.8, 0, 0]); prop3(N9.spin, 3.24, 3.9);
+  { N9.gear = eggCover(g, [0.62, 0.84], [-0.05, 0.62], 1.56, 0.5, solid); eggCover(g, [0.62, 0.9], [-0.05, 0.68], 2.04, 0.1, solid, 11); eggCover(g, [0.62, 0.76], [0, 0.52], 2.14, 0.28, solid); for (let i = 0; i < 8; i++) { const a = i * 45 * DEG; rbox(g, 0.14, 0.32, 0.05, solid, [2.47, 0.62 + 0.55 * Math.cos(a), 0.55 * Math.sin(a)], [a, 0, 0], 0.02, 0.012); } } xrev(g, [[0, 0], [0.42, 0], [0.38, 0.35], [0.3, 0.42], [0, 0.42]], solid, [2.52, 0.62, 0]); N9.spin = group(g, [0, 0.62, 0]); xrev(N9.spin, [[0, 0], [0.24, 0], [0.24, 0.3], [0.52, 0.32], [0.52, 0.44], [0, 0.44]], MATS.shaft, [2.8, 0, 0]); prop3(N9.spin, 3.24, 3.9);
   // Vergaser: zwei Gleichdruckvergaser oben hinten, jeder speist die zwei Zylinder seiner Seite
-  N9.carb = [1, -1].map(s => { const G = side(s), c = group(G, [-1.75, 1.0, s * 1.55]), b = HOUSE; xrev(c, [[0, -0.36], [0.26, -0.36], [0.26, 0.36], [0, 0.36]], b); add(c, rev([[0, 0], [0.2, 0], [0.2, 0.18], [0.36, 0.26], [0.38, 0.36], [0.3, 0.48], [0.1, 0.56], [0, 0.56]], b, { seg: 40 }), [0, 0.16, 0]); add(c, rev([[0, 0], [0.27, 0], [0.29, 0.3], [0, 0.3]], b, { seg: 36 }), [0, -0.52, 0]); rbox(c, 0.06, 0.34, 0.06, M.brass, [0.12, 0, s * 0.32], [0, 0, 0.5], 0.02, 0.01); xrev(c, [[0, 0], [0.34, 0], [0.38, 0.62], [0.3, 0.7], [0, 0.7]], mStd('#a83a2c', { roughness: 0.95, metalness: 0 }), [-1.06, 0, 0]);
-    const xs = X9.filter(q => q[1] === s).map(q => q[0]); const P = xs.map(x => way([[-1.38, 1.0, s * 1.55], [-0.95, 1.02, s * 1.62], [x - 0.35, 1.02, s * 1.72], [x + 0.18, 0.98, s * 1.86], [x + 0.18, 0.5, s * 1.88]], 0.28)); P.forEach(p => hose(G, p, 0.13, MATS.head)); (N9.inP = N9.inP || []).push(...P.map(p => new T.CatmullRomCurve3([V(-3.4, 1.0, s * 1.55), V(-2.7, 1.0, s * 1.55), V(-1.9, 1.0, s * 1.55), ...p.getSpacedPoints(14)]))); return c; });
+  N9.carb = [1, -1].map(s => { const G = side(s), c = group(G, [-1.75, 1.0, s * 1.55]), b = HOUSE; xrev(c, [[0, -0.36], [0.26, -0.36], [0.26, 0.36], [0, 0.36]], b); add(c, rev([[0, 0], [0.2, 0], [0.2, 0.18], [0.36, 0.26], [0.38, 0.36], [0.3, 0.48], [0.1, 0.56], [0, 0.56]], b, { seg: 40 }), [0, 0.16, 0]); add(c, rev([[0, 0], [0.27, 0], [0.29, 0.3], [0, 0.3]], b, { seg: 36 }), [0, -0.52, 0]); rbox(c, 0.06, 0.34, 0.06, M.brass, [0.12, 0, s * 0.32], [0, 0, 0.5], 0.02, 0.01); airFilter(c, 0.33, 0.26, 0.86, [-0.34, 0, 0], [0, 0, Math.PI / 2]); add(c, rev([[0.36, 0.42], [0.4, 0.42], [0.4, 0.46], [0.36, 0.46]], M.chrome, { seg: 36 }), [0, 0.02, 0]); bolts(c, [45, 135, 225, 315].map(a => [0.3 * Math.cos(a * DEG), 0.6, 0.3 * Math.sin(a * DEG)]), [0, 1, 0], 0.035, 0.12); xrev(c, [[0, 0.3], [0.3, 0.3], [0.3, 0.5], [0, 0.5]], MATS.rubber, [0, 0, 0]);
+    const xs = X9.filter(q => q[1] === s).map(q => q[0]); const P = xs.map(x => way([[-1.38, 1.0, s * 1.55], [-0.95, 1.02, s * 1.62], [x - 0.35, 1.02, s * 1.72], [x + 0.18, 0.98, s * 1.86], [x + 0.18, 0.5, s * 1.88]], 0.28)); P.forEach(p => { hose(G, p, 0.13, MATS.head); clip(G, p, 0.12, 0.13); }); (N9.inP = N9.inP || []).push(...P.map(p => new T.CatmullRomCurve3([V(-3.4, 1.0, s * 1.55), V(-2.7, 1.0, s * 1.55), V(-1.9, 1.0, s * 1.55), ...p.getSpacedPoints(14)]))); return c; });
   hose(g, [[-1.38, 1.0, 1.5], [-1.38, 1.62, 1.1], [-1.38, 1.62, -1.1], [-1.38, 1.0, -1.5]], 0.06, STAINL, 0.3);
   /* ---- Wasser: Pumpe hinten unten, je ein Schlauch zu jedem Kopf unten, oben hinaus in den Ausgleichsbehälter, von dort zum Kühler ---- */
   const TK = [0.75, 1.72, 0]; add(g, rev([[0, 0], [0.36, 0], [0.42, 0.08], [0.42, 0.52], [0.34, 0.62], [0.2, 0.66], [0.2, 0.78], [0, 0.78]], M.alu, { seg: 44 }), [TK[0], TK[1] - 0.35, 0]); add(g, rev([[0, 0], [0.24, 0], [0.24, 0.14], [0, 0.16]], M.brass, { seg: 12, crease: 5 }), [TK[0], TK[1] + 0.43, 0]); rbox(g, 0.5, 0.5, 0.3, solid, [TK[0], 1.08, 0], null, 0.08, 0.03);
   xrev(g, [[0, 0], [0.4, 0], [0.4, 0.26], [0, 0.32]], M.alu, [-2.28, -0.78, 0.3]); radiator(g, 2.9, 1.25, 0.4, [2.0, -3.1, 0], [0, Math.PI / 2, 0]);
-  const up = X9.map(([x, s]) => way([[x + 0.3, 0.5, s * 1.72], [x + 0.32, 0.95, s * 1.6], [lerp(x, TK[0], 0.75), 1.66, s * 0.95], [TK[0], 1.72, s * 0.4]], 0.32)), dn = X9.map(([x, s]) => way([[-2.2, -0.78, 0.3 + s * 0.12], [-1.7, -1.15, s * 0.75], [x + 0.25, -1.15, s * 1.35], [x + 0.28, -0.55, s * 1.66]], 0.28)), rh = way([[TK[0] + 0.3, 1.6, 0], [1.7, 1.75, -0.35], [2.05, 1.7, -1.25], [2.05, -1.0, -1.55], [2.0, -2.55, -1.55]], 0.4), rc = way([[2.0, -3.4, 1.55], [1.6, -3.75, 1.75], [-1.6, -3.6, 1.6], [-2.35, -2.2, 0.8], [-2.35, -1.1, 0.35]], 0.45);
+  const up = X9.map(([x, s]) => way([[x + 0.3, 0.5, s * 1.72], [x + 0.32, 0.95, s * 1.6], [lerp(x, TK[0], 0.75), 1.66, s * 0.95], [TK[0], 1.72, s * 0.4]], 0.32)), dn = X9.map(([x, s]) => way([[-2.2, -0.78, 0.3 + s * 0.12], [-1.7, -1.15, s * 0.75], [x + 0.25, -1.15, s * 1.35], [x + 0.28, -0.55, s * 1.66]], 0.28)), rh = N9.rh = way([[TK[0] + 0.3, 1.6, 0], [1.7, 1.75, -0.35], [2.05, 1.7, -1.25], [2.05, -1.0, -1.55], [2.0, -2.55, -1.55]], 0.4), rc = way([[2.0, -3.4, 1.55], [1.6, -3.75, 1.75], [-1.6, -3.6, 1.6], [-2.35, -2.2, 0.8], [-2.35, -1.1, 0.35]], 0.45);
   N9.hw = [...up.map((p, i) => duct(side(X9[i][1]), p, 0.1, '#ff9a86', { solid: HOSEB })), ...dn.map((p, i) => duct(side(X9[i][1]), p, 0.1, '#8fc4ff', { solid: HOSEB })), duct(g, rh, 0.14, '#ff9a86', { solid: HOSEB }), duct(g, rc, 0.14, '#8fc4ff', { solid: HOSEB })];
-  N9.fl.w = [flow(g, up, { n: 40, size: 0.12, v: 1.8, rad: 0.04, col: FL.warm }), flow(g, dn, { n: 48, size: 0.12, v: 1.8, rad: 0.04, col: FL.cold }), flow(g, rh, { n: 34, size: 0.15, v: 2.4, rad: 0.06, col: FL.warm }), flow(g, rc, { n: 44, size: 0.15, v: 2.4, rad: 0.06, col: FL.cold })];
+  N9.fl.w = [flow(g, up, { n: 34, size: 0.1, v: 1.8, rad: 0.04, col: FL.warm }), flow(g, dn, { n: 40, size: 0.1, v: 1.8, rad: 0.04, col: FL.cold }), flow(g, rh, { n: 30, size: 0.12, v: 2.4, rad: 0.045, col: FL.warm }), flow(g, rc, { n: 38, size: 0.12, v: 2.4, rad: 0.045, col: FL.cold })];
   // Kühlluft zwischen den Rippen
-  N9.fl.air = [flow(g, X9.flatMap(([x, s]) => [-1, 1].map(q => new T.CatmullRomCurve3([V(3.0, 2.5 + q * 0.1, s * 1.15), V(x + 0.7, 2.0, s * 1.15), V(x + q * 0.35, 1.0, s * 1.15), V(x + q * 0.78, 0, s * 1.15), V(x + q * 0.35, -0.95, s * 1.15), V(x - 0.8, -1.7, s * 1.35)]))), { n: 130, size: 0.12, v: 3, rad: 0.2, stops: [[0, '#8fd0ff'], [0.45, '#49b2ff'], [0.75, '#ff9b66'], [1, '#ff8f5c']] })];
+  N9.fl.air = [flow(g, X9.flatMap(([x, s]) => [-1, 1].map(q => new T.CatmullRomCurve3([V(3.0, 2.5 + q * 0.1, s * 1.15), V(x + 0.7, 2.0, s * 1.15), V(x + q * 0.35, 1.0, s * 1.15), V(x + q * 0.78, 0, s * 1.15), V(x + q * 0.35, -0.95, s * 1.15), V(x - 0.8, -1.7, s * 1.35)]))), { n: 130, size: 0.1, v: 3, rad: 0.2, stops: [[0, '#8fd0ff'], [0.45, '#49b2ff'], [0.75, '#ff9b66'], [1, '#ff8f5c']] })];
   /* ---- Öl: Tank, Kühler, Pumpe mit Filter, Lager, Kurbelgehäuse, zurück durch den Gasdruck ---- */
   const tx = -4.7, tz = -0.6; N9.tank = group(g, [tx, 0.1, tz]); N9.shell = add(N9.tank, rev([[0, -1.25], [0.68, -1.25], [0.74, -1.18], [0.74, 1.05], [0.62, 1.2], [0.34, 1.26], [0.34, 1.4], [0, 1.4]], new T.MeshPhysicalMaterial({ color: lin('#e8f0f8'), transparent: true, opacity: 0.26, roughness: 0.08, depthWrite: false, side: T.DoubleSide, clearcoat: 1 }), { seg: 60 })); add(N9.tank, rev([[0, 1.4], [0.38, 1.4], [0.38, 1.52], [0, 1.56]], M.dark, { seg: 12, crease: 5 })); N9.lv = group(N9.tank, [0, -1.22, 0]); add(N9.lv, rev([[0, 0], [0.71, 0], [0.71, 1], [0, 1]], MATS.oilG, { seg: 60 })); const by = l => -1.22 + 0.54 * l * 1.0;
   N9.by = by; rod(N9.tank, [0.2, 1.7, 0], [0.2, by(1.9), 0], 0.035, M.white, 10); for (const [l, m] of [[R.OILT.min, M.red], [R.OILT.max, M.green]]) add(N9.tank, rev([[0.035, -0.03], [0.09, -0.03], [0.09, 0.03], [0.035, 0.03]], m, { seg: 20 }), [0.2, by(l), 0]); rbox(N9.tank, 1.7, 0.16, 1.1, M.dark, [0, -1.36, 0], null, 0.1, 0.03);
@@ -1821,7 +1901,7 @@ const X9 = [[0.95, 1], [0.55, -1], [-0.55, 1], [-0.95, -1]];                    
   N9.fl.in = [flow(g, N9.inP, { n: 60, size: 0.12, v: 2.6, rad: 0.05, col: FL.air })]; N9.fl.ex = [flow(g, N9.exP, { n: 48, size: 0.13, v: 2.8, rad: 0.04, stops: [[0, FL.ex], [1, FL.exLow]] })];
   /* ---- Instrumente auf einem Brett neben dem Motor ---- */
   N9.pan = group(g, [-5.6, 0.5, 2.4]); N9.pan.rotation.y = -0.62; { const p = N9.pan; rbox(p, 4.5, 2.9, 0.14, M.dark, [0, 0, -0.1], null, 0.2, 0.05); N9.pc = canvasTex(1440, 900); mesh(new T.PlaneGeometry(4.32, 2.7), new T.MeshBasicMaterial({ map: N9.pc.t, toneMapped: false }), p, [0, 0, 0.012]); rod(p, [0, -4.3, -0.3], [0, -1.3, -0.2], 0.09, M.dark, 14); rbox(p, 1.6, 0.1, 1.2, M.dark, [0, -4.3, -0.3], null, 0.1, 0.03); }
-  for (const x of [-1.2, 1.2]) for (const z of [-0.65, 0.65]) rod(g, [x, -0.72, z], [x * 1.2, -3.95, z * 1.7], 0.07, M.dark, 12); for (const x of [-1.45, 1.45]) rbox(g, 0.24, 0.1, 2.8, M.dark, [x, -3.98, 0], null, 0.04, 0.02); rod(g, [tx, -3.95, tz], [tx, -1.3, tz], 0.07, M.dark, 12); rbox(g, 1.2, 0.1, 1.2, M.dark, [tx, -3.98, tz], null, 0.1, 0.03);
+  for (const x of [-1.2, 1.2]) for (const z of [-0.65, 0.65]) { rod(g, [x, -0.72, z], [x * 1.2, -3.95, z * 1.7], 0.075, FRAME, 18); rbox(g, 0.3, 0.14, 0.3, MATS.rubber, [x, -0.78, z], null, 0.06, 0.03); } for (const x of [-1.45, 1.45]) rbox(g, 0.24, 0.1, 2.8, FRAME, [x, -3.98, 0], null, 0.04, 0.02); rod(g, [tx, -3.95, tz], [tx, -1.3, tz], 0.09, FRAME, 18); rbox(g, 1.2, 0.1, 1.2, FRAME, [tx, -3.98, tz], null, 0.1, 0.03);
 })();
 /* Rundinstrumente: grün, gelb, rot nach dem Handbuch des 912 ULS */
 const GAU = [
@@ -1839,13 +1919,13 @@ function drawPanel(x, W, H, e) {
 let panT = 1;
 /* show: all, water, oil, carb, tank, panel; burp: Umdrehungen von Hand oder −1; hand: der Propeller wird gerade gedreht */
 function setN9(e, show, dt, burp, inCase, hand) {
-  const oil = show === 'oil' || show === 'tank', w = show === 'water', g = N9, run = e.rpm > 200 ? 0.35 + 0.65 * e.rpm / 5800 : 0; g.casing.forEach(m => { m.material = oil ? g.glass : g.solid; m.castShadow = !oil; }); g.in.visible = oil; g.near.visible = !oil; g.pan.visible = show === 'panel'; g.head.forEach(m => { m.material = w ? g.glass : g.headM; }); g.jk.forEach(m => { m.visible = w; m.material.color.copy(lin('#2f86d8')).lerp(lin('#e0523a'), smooth(e.cht, 80, 150)); });
+  const oil = show === 'oil' || show === 'tank', w = show === 'water', g = N9, run = e.rpm > 200 ? 0.35 + 0.65 * e.rpm / 5800 : 0; g.casing.forEach(m => { m.material = oil ? g.glass : g.solid; m.castShadow = !oil; }); g.in.visible = oil; g.rib.visible = !oil; g.near.visible = !oil; g.pan.visible = show === 'panel'; g.head.forEach(m => { m.material = w ? g.glass : g.headM; }); g.jk.forEach(m => { m.visible = w; m.material.color.copy(lin('#2f86d8')).lerp(lin('#e0523a'), smooth(e.cht, 80, 150)); });
   g.hw.forEach(m => { const d = DUCTS.find(q => q.m === m); m.material = w ? d.glass : d.solid; }); g.ho.forEach(m => { const d = DUCTS.find(q => q.m === m); m.material = oil ? d.glass : d.solid; });
   const wl = S.fault === 'water' && S.show ? 0.1 : 1; g.fl.w.forEach(f => { f.on = w; f.v = run * wl; f.dens = S.fault === 'water' ? 0.25 : 1; }); g.fl.air.forEach(f => { f.on = show === 'water'; f.v = run; }); const bp = burp >= 0; g.fl.oil.forEach((f, i) => { f.on = oil && (!bp || i === 3 && hand); f.v = bp ? (i === 3 && inCase > 0.05 ? 0.7 : 0) : run; }); g.gas.on = oil && (!bp || hand); g.gas.v = bp ? (hand ? 0.8 : 0) : run; g.fl.in.forEach(f => { f.on = show === 'carb'; f.v = run; }); g.fl.ex.forEach(f => { f.on = false; });
   const am = bp ? 234 * DEG * dt : clamp(e.rpm / 600, 0, 9) * dt; if (!bp || hand) { g.crank.rotation.x -= am; g.spin.rotation.x -= am / R.N9.ratio; }
   const lit = bp ? 2.7 - inCase : S.fault === 'oil' ? 1.3 : 2.55; g.lv.scale.y = 0.54 * lit; g.pool.scale.y = clamp(0.25 + inCase * 1.5, 0.1, 1.6); g.pool.position.y = -0.68 + 0.17 * g.pool.scale.y;
   const gu = bp && hand && inCase < 0.08; g.bub.forEach(b => { b.visible = gu && oil; if (gu) { b.userData.p = (b.userData.p + dt * 0.9) % 1; b.position.set(b.userData.r * Math.cos(b.userData.a), lerp(-0.6, g.by(lit), b.userData.p), b.userData.r * Math.sin(b.userData.a)); } });
-  g.ex.forEach((m, i) => { m.emissiveIntensity = 0.75 * smooth(e.egt[i], 640, 900); }); const sh = e.rough * 0.02; N9G.position.set(0, sh * Math.sin(UT.value * 38), sh * Math.cos(UT.value * 31)); panT += dt; if (panT > 0.1 || !dt) { panT = 0; drawPanel(g.pc.g, 1440, 900, e); g.pc.t.needsUpdate = true; }
+  g.ex.forEach((m, i) => { m.emissiveIntensity = 0.5 * smooth(e.egt[i], 760, 920); }); const sh = e.rough * 0.02; N9G.position.set(0, sh * Math.sin(UT.value * 38), sh * Math.cos(UT.value * 31)); panT += dt; if (panT > 0.1 || !dt) { panT = 0; drawPanel(g.pc.g, 1440, 900, e); g.pc.t.needsUpdate = true; }
 }
 /* ---- 55-getriebe.js ---- */
 // Untersetzungsgetriebe des 912 ULS, vorne aufgeschnitten: Ritzel mit 21 und Rad mit 51 Zähnen, Klauen mit Rampen, Tellerfedern, Überlastkupplung.
@@ -1878,6 +1958,25 @@ function setGB(o) {
   const hit = o.hit >= 0; u.c.rotation.y = -o.a * DEG; const ga = o.a * k * DEG + Math.PI / 51; u.rim.rotation.y = ga; u.hub.rotation.y = ga - o.slip * TAU; u.p.rotation.y = ga - o.slip * TAU - tw * DEG; const push = o.spring ? 0.26 * (1 - Math.cos(3 * tw * DEG)) + 0.012 * Math.abs(tw) : 0; u.dog.position.y = push; const y0 = 2.0 + push, sp = (3.28 - y0) / 6; u.disc.forEach((d, i) => { d.position.y = y0 + (i + 0.55) * sp; d.scale.y = sp / 0.213; d.visible = o.spring; });
   u.hitS.material.opacity = hit && o.clutch && o.hit < 0.42 ? 0.85 * (1 - o.hit / 0.5) : 0; u.crackS.material.opacity = hit && !o.clutch ? 0.9 * Math.max(0.35, 1 - o.hit) : 0; u.now = { tq, tw };
 }
+/* ---- 57-buendeln.js ---- */
+// Feste Teile der beiden ganzen Motoren mit gleichem Werkstoff zu einem Netz verbinden: viel weniger Zeichenaufrufe, gleiches Bild.
+// Alles, was bewegt, ein- und ausgeblendet oder umgefärbt wird (die Teile in refs), bleibt einzeln.
+function fuse(root, refs) {
+  const keep = new Set(), mark = v => { if (!v || typeof v !== 'object') return; if (v.isObject3D) { if (v !== root) keep.add(v); } else if (Array.isArray(v)) v.forEach(mark); else if (v.im) keep.add(v.im); };
+  Object.values(refs).forEach(v => { mark(v); if (v && !v.isObject3D && !Array.isArray(v) && v.constructor === Object) Object.values(v).forEach(mark); });
+  root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), by = new Map(), old = [];
+  (function walk(o) {
+    for (const c of o.children) { if (keep.has(c) || !c.visible || c.isInstancedMesh || c.isSprite) continue; const m = c.material; if (c.isMesh && !c.children.length && !Array.isArray(m) && !m.transparent && !(m.customProgramCacheKey && /^heat/.test(m.customProgramCacheKey()))) { const k = m.uuid + c.castShadow; if (!by.has(k)) by.set(k, []); by.get(k).push(c); } walk(c); }
+  })(root);
+  for (const L of by.values()) if (L.length > 1) {
+    let nv = 0, ni = 0; for (const c of L) { const n = c.geometry.attributes.position.count; nv += n; ni += c.geometry.index ? c.geometry.index.count : n; }
+    const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), idx = new Uint32Array(ni), M4 = new T.Matrix4(), N3 = new T.Matrix3(), p = V(); let v = 0, i = 0;
+    for (const c of L) { const g = c.geometry, P = g.attributes.position, N = g.attributes.normal, n = P.count; M4.multiplyMatrices(inv, c.matrixWorld); N3.getNormalMatrix(M4); for (let k = 0; k < n; k++) { p.fromBufferAttribute(P, k).applyMatrix4(M4).toArray(pos, (v + k) * 3); p.fromBufferAttribute(N, k).applyMatrix3(N3).normalize().toArray(nor, (v + k) * 3); } if (g.index) for (let k = 0; k < g.index.count; k++) idx[i++] = g.index.getX(k) + v; else for (let k = 0; k < n; k++) idx[i++] = k + v; v += n; old.push(c); }
+    const G = new T.BufferGeometry(); G.setAttribute('position', new T.BufferAttribute(pos, 3)); G.setAttribute('normal', new T.BufferAttribute(nor, 3)); G.setIndex(new T.BufferAttribute(idx, 1)); const q = new T.Mesh(G, L[0].material); q.castShadow = L[0].castShadow; q.receiveShadow = L[0].receiveShadow; root.add(q);
+  }
+  old.forEach(c => { c.parent.remove(c); c.geometry.dispose(); });
+}
+fuse(E5.spin, {}); fuse(E5G, E5); fuse(N9.spin, {}); fuse(N9.rib, {}); fuse(N9.near, N9); N9.carb.forEach(c => fuse(c, {})); fuse(N9G, N9);
 /* ---- 60-lektionen.js ---- */
 // Lektionen: Text, Knöpfe, Prüfungstipp und eine Frage. «set» stellt Teil, Zustand und Ansicht ein.
 // Inhalt nach den EASA-Lernzielen 021 (Kolbenmotor). Quellen und Lehrwerte im README.
@@ -2091,10 +2190,10 @@ function reset(o) {
   for (const k of ['at', 'view', 'case', 'run']) delete q[k]; Object.assign(S, q); FA.on = false; SQ.k = ''; S.slipA = 0; HIT.on = false; settle9(); settleZ(); if (S.burp >= 0) { E.rpm = 0; E.P = 0; S.key = 'OFF'; }
 }
 function changed() { uiDirty = true; lastPanel = 0; renderer.shadowMap.needsUpdate = true; }
-const GRP = { two: [TWO], cmp: [TWO, CYC], e5: [E5G], seiz: [SEI], n9: [N9G], gb: [GBG] };
+const GRP = { two: [TWO, TWOS], cmp: [TWO, TWOS, CYC, CYCS], e5: [E5G], seiz: [SEI], n9: [N9G], gb: [GBG] };
 function setMode(m, view) {
-  S.mode = m; for (const g of [TWO, CYC, E5G, SEI, N9G, GBG]) g.visible = GRP[m].includes(g); CYC.position.set(-31, 14.5, 0);
-  const f = { two: [6, -5.2, -1, 46, 15], cmp: [-12, -5.2, -1, 46, 15], e5: [0, -11.2, 0, 30, 24], seiz: [0, -10.95, -1, 24, 13], n9: [-3, -9.75, 0, 34, 24], gb: [2, -9.25, -1, 26, 15] }[m];
+  S.mode = m; for (const g of [TWO, TWOS, CYC, CYCS, E5G, SEI, N9G, GBG]) g.visible = GRP[m].includes(g); CYC.position.set(-31, CYY, 0);
+  const f = { two: [6, -7.5, -1, 62, 20], cmp: [-6, -7.5, -1, 80, 20], e5: [0, -11.2, 0, 30, 24], seiz: [0, -10.95, -1, 24, 13], n9: [-3, -9.75, 0, 34, 24], gb: [2, -9.25, -1, 26, 15] }[m];
   FLOOR.put(...f); keyL.target.position.set(m === 'two' ? 4 : m === 'cmp' ? -14 : 0, m === 'two' || m === 'cmp' ? 7 : 0, 0); const k = keyL.target.position; keyL.position.set(k.x - 7, k.y + 14, 16); keyL.target.updateMatrixWorld(); controls.maxDistance = 130; controls.minDistance = 2; buildViews(); go(view || 'all'); changed();
 }
 const to = (m, v) => { if (S.mode !== m) { S.play = true; setMode(m, v); } else if (v && S.view !== v) go(v); };
@@ -2129,10 +2228,10 @@ function shift(dt) {
 function camPose(id) {
   const F = free(), P = (x, y, z, dx, dy, dz, w, h) => { const tn = Math.tan(camera.fov / 2 * DEG) / F.H, k = Math.max(h / 2 / tn / F.h, w / 2 / tn / F.w), t = V(x, y, z); return { t, p: t.clone().addScaledVector(V(dx, dy, dz).normalize(), k) }; }, m = S.mode;
   if (m === 'two') return { all: () => P(7, 6.6, 0, 0, 0.1, 1, 52, 24), cyl: () => P(-0.6, 7.0, 0, 0.02, 0.08, 1, 14, 24.5), valve: () => P(-7.4, 1.2, 0, 0.1, 0.12, 1, 18, 13), pipe: () => P(14.5, 9.2, 0, 0, 0.08, 1, 36, 9) }[id]();
-  if (m === 'cmp') return P(-16, 7.0, 0, 0, 0.08, 1, 47, 27);
-  if (m === 'e5') return { all: () => P(0.5, -1.5, 0, 0.62, 0.32, 1, 25, 22), side: () => P(0, -0.8, 1, 0.08, 0.16, 1, 19, 20), back: () => P(-1, -0.6, -1, -0.25, 0.3, -1, 24, 20) }[id]();
+  if (m === 'cmp') return P(-15.6, 6.4, 0, 0, 0.1, 1, 50, 28);
+  if (m === 'e5') return { all: () => P(0.5, -1.5, 0, 0.62, 0.32, 1, 23, 20.5), side: () => P(0, -0.8, 1, 0.08, 0.16, 1, 19, 20), back: () => P(-1, -0.6, -1, -0.25, 0.3, -1, 24, 20) }[id]();
   if (m === 'seiz') return { all: () => P(0, -1.8, 0, 0.05, 0.1, 1, 14, 14.5), gap: () => P(3.7, -1.6, 0, 0.02, 0.05, 1, 5.4, 6.6) }[id]();
-  if (m === 'n9') return { all: () => P(-1.4, 0.2, 0, 0.62, 0.42, 1, 27, 23), water: () => P(1.0, -2.4, 0, 0.8, 0.36, 1, 20, 18), oil: () => P(-3.6, -2.0, 0, 0.02, 0.42, 1, 21, 14), carb: () => P(-1.6, 1.2, 0, -0.5, 0.75, 1, 19, 12), tank: () => P(-10.2, -0.4, -1.4, 0.2, 0.14, 1, 10, 11), panel: () => P(-13.4, 1.2, 5.8, -0.58, 0.04, 0.81, 11.6, 7.6) }[id]();
+  if (m === 'n9') return { all: () => P(-1.4, 0.2, 0, 0.62, 0.42, 1, 25, 21), water: () => P(1.0, -2.4, 0, 0.8, 0.36, 1, 20, 18), oil: () => P(-3.6, -2.0, 0, 0.02, 0.42, 1, 21, 14), carb: () => P(-1.6, 1.2, 0, -0.5, 0.75, 1, 19, 12), tank: () => P(-10.2, -0.4, -1.4, 0.2, 0.14, 1, 10, 11), panel: () => P(-13.4, 1.2, 5.8, -0.58, 0.04, 0.81, 11.6, 7.6) }[id]();
   return { all: () => P(1.6, -1.2, 0, -0.22, 0.14, 1, 17, 18), dogs: () => P(2.2, GB.y2, 0.6, -0.12, 0.16, 1, 7.4, 5.4), clutch: () => P(-0.6, GB.y2 + 0.6, 1, -0.5, 0.14, 1, 8, 8) }[id]();
 }
 let tw = null, lastMode = '', posed = '', own = false;
@@ -2151,7 +2250,7 @@ function go(id, instant) {
 const at = (m, ...v) => () => S.mode === m && (!v.length || v.includes(S.view)), sc3 = k => (x, y, z) => { const p = V(x, y, z).multiplyScalar(k); return () => p; }, W3 = sc3(1), T3 = sc3(K2), E3 = sc3(2.6), N3 = sc3(2.4), tw2 = (...v) => at('two', ...v), CO = { fresh: '#1d6fe0', ex: '#e8590c', met: '#6b7784' };
 label('Piston', '', CO.met, () => V(0, TW.P.position.y * K2 - 1.6, 1), tw2('all', 'cyl'), 2); label('Crankcase', 'closed, holds fresh gas', CO.fresh, T3(-0.55, -0.55, 0.2), tw2('all', 'cyl', 'valve'), 1); label('Transfer port', '', CO.fresh, T3(-1.2, 1.9, 0.1), tw2('all', 'cyl'), 1); label('Exhaust port', '', CO.ex, T3(1.0, 2.62, 0.1), tw2('all', 'cyl', 'pipe'), 1); label('Water jacket', '', '#2f86d8', T3(-1.02, 3.35, 0), tw2('cyl'), 3); label('Spark plugs', 'two per cylinder', CO.met, T3(0.3, 4.75, 0), tw2('all', 'cyl'), 3);
 label('Rotary valve', 'turns with the crankshaft', '#0b9c88', T3(-1.74, 0.55, 0.2), tw2('all', 'valve', 'cyl'), 1); label('Carburettor', '', CO.met, T3(-2.7, 0.75, 0), tw2('all', 'valve'), 2); label('Expansion chamber', '', CO.ex, T3(5.3, 3.5, 0), tw2('all', 'pipe'), 1); label('Fresh gas in the exhaust', '', CO.fresh, T3(2.0, 2.3, 0.1), () => S.mode === 'two' && ['pipe', 'all', 'cyl'].includes(S.view) && TW.now && TW.now.n.lost > 0.09, 1);
-label('Rotax 582', 'two-stroke', '#d6246e', T3(0, 4.95, 0), at('cmp'), 1); label('Four-stroke', '', '#d6246e', () => V(-31, -8.2, 3), at('cmp'), 1); label('Ports', 'the piston opens them', CO.fresh, T3(-1.15, 2.4, 0.1), at('cmp'), 2); label('Valves', '', CO.met, () => V(-31, 14.5 + 4.6, 0), at('cmp'), 2); label('Oil sump', 'oil stays here', '#b8860b', () => V(-31, 14.5 + (CY.yo - 0.05) * 5.2, 0.3), at('cmp'), 3);
+label('Rotax 582', 'two-stroke', '#d6246e', T3(0, 4.95, 0), at('cmp'), 1); label('Four-stroke', '', '#d6246e', () => V(-31, -6.6, 5), at('cmp'), 1); label('Ports', 'the piston opens them', CO.fresh, T3(-1.15, 2.4, 0.1), at('cmp'), 2); label('Valves', '', CO.met, () => V(-31, CYY + 4.6, 0), at('cmp'), 2); label('Oil sump', 'oil stays here', '#b8860b', () => V(-31, CYY + (CY.yo - 0.05) * 5.2, 0.3), at('cmp'), 3);
 const e5 = (...v) => at('e5', ...v); label('Water-cooled cylinders', '', CO.met, E3(0.4, 1.0, 0.7), e5('all', 'side'), 1); label('Two carburettors', '', '#4d6078', E3(-0.4, 0.1, 1.9), e5('all', 'side'), 1); label('Radiator', '', '#2f86d8', E3(-0.6, -2.7, 1.8), e5('all', 'side'), 1); label('Gearbox', '', CO.met, E3(1.9, 0.9, 0.5), e5(), 2); label('Expansion chamber', '', CO.ex, E3(-2.6, 0.9, -2.2), e5('all', 'back'), 2); label('Oil tank', 'for oil injection', '#b8860b', E3(2.9, 3.2, -2.1), e5(), 2); label('Four spark plugs', '', CO.met, E3(0, 2.7, 0), e5(), 3); label('Ignition boxes', 'two circuits', CO.met, E3(-1.75, 1.0, -0.9), e5('back'), 2);
 const sz = (...v) => at('seiz', ...v); label('Piston', 'aluminium', '#e8590c', () => V(-1.2, SEI.children.length ? SZ.P.position.y - 0.4 : 0, 0.3), sz('all'), 1); label('Cylinder', '', '#2f7de0', W3(-4.4, 3.4, 0.2), sz('all'), 1); label('Cooling water', '', '#2f86d8', W3(5.3, -3, 0.2), sz(), 2); const GPL = label('Gap', '', '#e58900', () => V(4.0, SZ.P.position.y - 3.4, 0.2), () => S.mode === 'seiz' && !Z.dead, 0.5); label('Seized', 'metal on metal', '#d6362c', () => V(3.9, SZ.P.position.y - 3.0, 0.2), () => S.mode === 'seiz' && Z.dead, 0.5); label('Piston rings', '', CO.met, () => V(-3.8, SZ.P.position.y - 1.2, 0.2), sz('all', 'gap'), 3);
 const n9 = (...v) => at('n9', ...v); label('Water-cooled head', '', '#2f86d8', N3(0.95, 0.4, 2.3), n9('all', 'water'), 1); label('Air-cooled cylinder', 'with fins', '#49a0e0', N3(-0.55, 0.55, 1.2), n9('all', 'water'), 1); label('Expansion tank', '', '#2f86d8', N3(0.75, 2.3, 0), n9('all', 'water'), 2); label('Radiator', '', '#2f86d8', N3(2.0, -2.5, 0.7), n9('all', 'water'), 2); label('Water pump', '', '#2f86d8', N3(-2.3, -0.7, 0.4), n9('water'), 2); label('Oil tank', '', '#b8860b', N3(-4.7, 1.75, -0.6), n9('all', 'oil'), 1); label('Oil cooler', '', '#b8860b', N3(-3.3, -2.6, 0.3), n9('oil'), 2); label('Oil pump and filter', '', '#b8860b', N3(1.25, -0.5, 1.4), n9('oil'), 1); label('Return line', 'gas pushes the oil back', '#e58900', N3(-1.9, -1.2, -0.9), n9('oil'), 1); label('Crankcase', '', CO.met, N3(0, 0.75, 0.5), n9('oil'), 3);
