@@ -5834,7 +5834,7 @@ void main(){
   c = mix(c, vec3(0.16, 0.26, 0.11), hedge * 0.85);
   c = mix(c, c * 0.88 + vec3(0.03, 0.02, 0.0), 1.0 - smoothstep(0.0, 2.0, edge)); // Ackergrenzen
   // Flugplatz: gemähtes Gras mit Streifen
-  float apt = (1.0 - smoothstep(420.0, 470.0, abs(p.y + 100.0))) * (1.0 - smoothstep(-1300.0, -1180.0, -p.x)) * (1.0 - smoothstep(3250.0, 3380.0, p.x));
+  float apt = (1.0 - smoothstep(420.0, 470.0, abs(p.y + 100.0))) * (1.0 - smoothstep(1180.0, 1300.0, -p.x)) * (1.0 - smoothstep(3250.0, 3380.0, p.x));
   float d2 = abs((p.x - 350.0) * -0.8660254 + (p.y + 190.0) * 0.5), a2 = (p.x - 350.0) * 0.5 + (p.y + 190.0) * 0.8660254;
   apt = max(apt, (1.0 - smoothstep(75.0, 95.0, d2)) * (1.0 - smoothstep(860.0, 900.0, abs(a2)))); // Streifen der Piste 15/33
   vec3 grass = vec3(0.40, 0.56, 0.24) * (0.95 + 0.06 * smoothstep(0.35, 0.65, abs(fract(p.y / 24.0) - 0.5) * 2.0)) * (0.86 + 0.16 * vn(p / 25.0) + 0.08 * vn(p / 3.0));
