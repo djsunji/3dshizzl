@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<style>html{touch-action:pan-x pan-y}</style><script>/* Seite nicht zoomen (Dejan 14.12.2026): nur das 3D-Modell bewegt sich */document.addEventListener("gesturestart",function(e){e.preventDefault()});</script>
+<title>The Flight Computer · ATPLReady</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*RAHMEN*/
+/*BASECSS*/
+#stage{background:#e8edf4;container:stage/inline-size}
+:root[data-theme=dark] #stage{background:#0b1426}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #stage{background:#0b1426}}
+/* Beschriftungen im Bild */
+/* Ansage oben links: was gerade passiert */
+/* Werte oben rechts: wahr und angezeigt */
+/* Zeit: abspielen, anhalten, springen */
+#timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
+#timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
+#timebar button.sec{background:transparent;color:var(--ar-text)}
+#timebar button.sec:hover{background:var(--ar-accent-bg)}
+#timebar svg{width:16px;height:16px;fill:currentColor}
+#tOut{flex:none;min-width:44px;text-align:right;font:600 12.5px/1 var(--ar-font);font-variant-numeric:tabular-nums;color:var(--ar-text)}
+#camSeg .s{display:none}
+@media (min-width:821px){#camSeg{max-width:calc(78% - 190px)}}
+@media (min-width:821px) and (max-width:1180px){#camSeg{max-width:calc(100% - 180px);flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}#camSeg button{flex:none}}
+@container stage (max-width:800px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+/* Handy: kurzer Titel, Fach klein, damit beides in die Kopfzeile passt */
+@media (max-width:600px){.ar-title h1 .lg{display:none}.ar-chip{max-width:128px;padding:3px 8px;font-size:10px;line-height:1.2;border-radius:10px}}
+@media (max-width:820px){html{scroll-padding-top:calc(var(--ar-head) + max(46svh,280px) + 8px);scroll-padding-bottom:calc(var(--ar-tabbar) + 8px)}}
+/* Bausteine im Menü */
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.pick.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick button{min-height:46px;padding:6px 8px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:700 13.5px/1.15 var(--ar-font);color:var(--ar-text);text-align:left}
+.pick button small{display:block;font:500 11.5px/1.25 var(--ar-font);color:var(--ar-muted);margin-top:2px}
+.pick button[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.pick button[aria-pressed=true] small{color:var(--ar-text)}
+.pick button:disabled{opacity:.42;cursor:default}
+.pick .wide{grid-column:1/-1}
+.slrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;font-weight:600;font-size:14px}
+.slrow output{color:var(--ar-muted);font-weight:500;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.box{margin-top:10px}
+.box[hidden]{display:none}
+.btn.wide{width:100%;margin-top:10px}
+@media (max-width:820px){
+  #timebar{right:auto;left:8px;top:8px;bottom:auto;padding:3px 8px 3px 3px;border-radius:13px;gap:4px}
+  #timebar button{min-height:30px;min-width:30px}
+  #timebar .sec{display:none}
+  #tOut{min-width:36px;font-size:11.5px}
+}
+.pick.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pick.four button{text-align:center;padding:6px 4px}
+.steprow{display:flex;gap:6px;margin-top:4px}
+.steprow button{flex:1;min-height:34px;border-radius:10px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font:600 13px/1 var(--ar-font);color:var(--ar-text)}
+.steprow button:hover{border-color:var(--ar-primary)}
+.res{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.res td{padding:6px 0;border-top:1px solid var(--ar-border);vertical-align:top}
+.res td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+#qType{grid-template-columns:repeat(3,minmax(0,1fr))}
+#qType button{min-height:38px;text-align:center;font-size:12.5px;padding:4px}
+#qBox{margin-top:12px}
+#qBox .qq{font-weight:700;font-size:15px;line-height:1.4;margin-bottom:8px}
+#qBox button{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;margin-top:6px;padding:9px 11px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);cursor:pointer;font-size:14px;line-height:1.35;color:var(--ar-text)}
+#qBox button .oc{flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ar-bg);font:700 12px var(--ar-font)}
+#qBox button:hover:not(:disabled){border-color:var(--ar-primary)}
+#qBox button.ok{border-color:var(--ar-good);background:var(--ar-good-bg)}
+#qBox button.bad{border-color:var(--ar-bad);background:var(--ar-bad-bg)}
+#qBox .qwhy{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;background:var(--ar-bg)}
+#qBox .qwhy.ok b{color:var(--ar-good)}#qBox .qwhy.bad b{color:var(--ar-bad)}
+.qrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--ar-muted)}
+@media (max-width:820px){
+  #camSeg button{padding:0 9px;font-size:12.5px}
+  #timebar{top:auto;bottom:8px;left:auto;right:8px}
+  .ar-views{max-width:calc(100% - 110px)}
+}
+@container stage (max-width:800px){#camSeg button{padding:0 9px}}
+[data-only][hidden]{display:none!important}
+.rl-body .res{font-size:13.5px}.rl-body .res td{padding:5px 0}
+.pick.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.verd{margin-top:10px;padding:11px 13px;border-radius:12px;font-size:14px;line-height:1.45;background:var(--ar-good-bg)}.verd.bad{background:var(--ar-bad-bg)}
+.rl-body sup{font-size:.7em;line-height:0}
+.btn.wide.big{min-height:52px;font-size:16px}
+.btn[aria-pressed=true]{border-color:var(--ar-primary);background:var(--ar-accent-bg);color:var(--ar-primary)}
+.btn:disabled{opacity:.6;cursor:default}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.res .sum td{font-size:16px;font-weight:700;padding-top:9px}.res .sum td:last-child{color:var(--ar-primary);font-weight:800}
+[hidden]{display:none!important}
+.rl-body ol{margin:8px 0 8px 20px;padding:0;list-style:decimal}.rl-body ol li{margin:4px 0}
+@container stage (max-width:1000px){#camSeg .w{display:none}#camSeg .s{display:inline}}
+.rsel{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
+.rsel select{height:46px;min-width:0;padding:0 10px;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:600 14px/1.2 var(--ar-font)}
+#playBtn:disabled{opacity:.4}
+/* Flight Computer */
+.lbl.tag{background:rgba(255,255,255,.96);color:#0e1b2c;border:0;border-left:4px solid var(--c);border-radius:6px;padding:4px 8px;font:700 12.5px/1.2 var(--ar-font);letter-spacing:0;transform:none;box-shadow:0 2px 10px rgba(14,27,44,.24);font-variant-numeric:tabular-nums}
+.lbl.st{--c:#e8590c}.lbl.rd{--c:#12a150}
+.lbl.pl{background:#d6246e;color:#fff;border:0;border-radius:7px;padding:4px 8px;font:700 12px/1.2 var(--ar-font);letter-spacing:0;transform:none;box-shadow:0 2px 8px rgba(0,0,0,.28);font-variant-numeric:tabular-nums}
+:root[data-theme=dark] #labels .lbl.tag{background:rgba(13,21,37,.95);color:#eaf1fb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #labels .lbl.tag{background:rgba(13,21,37,.95);color:#eaf1fb}}
+#call{position:absolute;left:16px;top:12px;z-index:4;display:none;align-items:center;gap:10px;max-width:calc(100% - 270px);padding:8px 14px 8px 9px;border-radius:13px;background:rgba(6,10,17,.9);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none}
+#call.on{display:flex}#call b{font:600 14.5px/1.3 var(--ar-font);padding-left:3px}#call i{flex:none;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#fff;color:#0b1426;font:800 13px/1 var(--ar-font)}
+#hud{width:216px;padding:9px 11px 10px}#hud .hh b{font:700 12.5px/1.2 var(--ar-font)}#hud table{width:100%;border-collapse:collapse;font-size:12px;line-height:1.25;margin-top:4px}#hud td{padding:3px 0;border-top:1px solid var(--ar-border);vertical-align:top}#hud td:first-child{color:var(--ar-muted)}#hud td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;padding-left:6px}#hud .sum td{color:#0d7a3d;font-weight:800}
+:root[data-theme=dark] #hud .sum td{color:#4be08c}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #hud .sum td{color:#4be08c}}
+#hud.empty{display:none!important}
+#hint{top:auto;bottom:74px}
+#tOut{min-width:34px;text-align:center}
+#timebar .sec:disabled{opacity:.3}
+.task{margin-top:12px;padding:13px 14px;border-radius:16px;background:var(--ar-bg)}
+.task .qq{font-weight:700;font-size:15.5px;line-height:1.45;margin:0 0 8px}.task .how{font-size:13.5px;line-height:1.5;color:var(--ar-muted);margin:0 0 10px}.task .how b{color:var(--ar-text)}
+.num{display:flex;align-items:center;gap:10px;margin-top:8px}.num input{flex:1;min-width:0;width:100%;height:48px;padding:0 14px;border-radius:13px;border:2px solid var(--ar-primary);background:var(--ar-surface);color:var(--ar-text);font:700 20px/1 var(--ar-font)}.num input::placeholder{font-weight:500;font-size:15px;color:var(--ar-muted)}.num input:disabled{border-color:var(--ar-border)}.num span{min-width:44px;font-weight:600;font-size:14px;color:var(--ar-muted)}
+.nudge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.nudge.three{grid-template-columns:repeat(3,minmax(0,1fr))}.nudge .btn{padding:0 4px;font-size:13px}
+#cSteps{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:s}#cSteps button{display:block;width:100%;text-align:left;padding:9px 11px 9px 38px;position:relative;border-radius:12px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-text);font:500 13.5px/1.4 var(--ar-font);cursor:pointer;counter-increment:s}#cSteps button::before{content:counter(s);position:absolute;left:10px;top:9px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--ar-bg);font:700 11.5px var(--ar-font)}#cSteps button.on{border-color:var(--ar-primary);background:var(--ar-accent-bg)}
+#hGrp button{min-height:38px;text-align:center;font-size:12.5px;padding:4px}
+.pick.four button{font-size:12.5px;min-height:38px}
+@media (max-width:820px){.lbl.tag{font-size:11px;padding:3px 6px}.lbl.pl{font-size:10.5px}#call{left:8px;top:8px;max-width:calc(100% - 222px);padding:5px 9px 5px 6px;gap:6px}#call b{font-size:11.5px;line-height:1.25}#call i{width:19px;height:19px;font-size:11px}#hud{width:150px;padding:6px 8px}#hud .hh{display:none}#hud table{font-size:10.5px;margin:0}#timebar{left:auto;right:8px;top:auto;bottom:8px;padding:3px;gap:0;border-radius:13px}#timebar button{min-height:30px;min-width:30px}#tOut{min-width:30px;font-size:11px}#hint{display:none}.ar-views{max-width:calc(100% - 158px)!important}}
+</style>
+</head>
+<body class="ar-body">
+<div class="ar">
+<header class="ar-head">
+  <a class="ar-brand" href="../">ATPL<b>Ready</b></a><span class="ar-sep"></span>
+  <div class="ar-title"><h1>The Flight Computer</h1><p>The circular slide rule and wind side in 3D: time, fuel, units, air data and wind</p></div><span class="ar-chip" title="061 General Navigation">061</span>
+  <div class="ar-act">
+    <button type="button" class="ar-btn" data-ar="menu" aria-expanded="true" title="Hide menu (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM15 5v14"/></svg><span class="ar-lbl">Hide menu</span></button>
+    <button type="button" class="ar-btn" data-ar="fs" aria-pressed="false" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="ar-lbl">Full screen</span></button>
+  </div>
+</header>
+<main class="ar-stage" id="stage" aria-label="3D view of a flight computer on a table beside a chart">
+  <canvas id="cv"></canvas>
+  <div id="labels"></div>
+  <div id="load">Loading …</div>
+  <div id="err">This device cannot show the 3D view because WebGL is missing or switched off. The model works in a current browser with hardware acceleration switched on.</div>
+  <p id="hint">Drag to rotate, scroll or pinch to zoom, right-click to pan.</p>
+  <div id="call" role="status" aria-live="polite"></div>
+  <div id="hud"><div class="hh"><b id="hudT"></b></div><table id="hudTab"></table></div>
+  <div id="timebar" role="group" aria-label="Steps"><button type="button" class="sec" id="stPrev" aria-label="Step back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5v14L6 12z"/></svg></button><button type="button" id="playBtn" aria-label="Pause"></button><button type="button" class="sec" id="stNext" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5v14L18 12z"/></svg></button><span id="tOut"></span></div>
+  <div class="ar-views" id="camSeg" role="group" aria-label="Camera views"></div>
+</main>
+<aside class="ar-side" aria-label="Menu">
+  <nav class="ar-tabs" role="tablist" aria-label="Menu"><button type="button" class="ar-tab" role="tab" data-tab="lessons" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg>Lessons</button><button type="button" class="ar-tab" role="tab" data-tab="calc" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 12h1M14 12h1M9 16h1M14 16h1"/></svg>Calculate</button><button type="button" class="ar-tab" role="tab" data-tab="hand" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 3.500v5M12 12l4 3"/></svg>By hand</button><button type="button" class="ar-tab" role="tab" data-tab="practice" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.500 2.300c-.6.3-1 .9-1 1.6V14M12 17v.5"/></svg>Practice</button></nav>
+
+  <div class="ar-panel" data-panel="lessons">
+    <p class="ar-intro">Work through the lessons in order. Orange is what you set, green is what you read.</p>
+    <div class="les" id="lessons"></div>
+    <h3 class="ar-h3">Where is what</h3>
+    <ul class="specs" id="specs"></ul>
+    <h3 class="ar-h3">About the model</h3>
+    <p class="ar-intro">The computer is modelled on the CRP-5 and works to its scales. The place of the unit marks, the size of the windows and the layout differ from the real one. The scale for the <b>temperature rise</b> is left out. <b>Not for navigation.</b></p>
+    <p class="ar-intro">The chart shows real terrain at 1 : 1,000,000 from Milano Linate to Zurich. The Cessna 172 is much too large on it. The flights are examples with no wind and constant speed.</p>
+    <p class="ar-intro">Heights: Terrain Tiles on AWS (SRTM, EU-DEM and others). Lakes: contains modified Copernicus Sentinel data 2025 to 2026.</p>
+  </div>
+
+  <div class="ar-panel" data-panel="calc" hidden>
+    <p class="ar-intro">Pick a problem, move the sliders and the computer sets itself.</p>
+    <div class="rsel"><button type="button" class="btn" id="cPrev" aria-label="Previous problem">‹</button><select id="cSel" aria-label="Problem"></select><button type="button" class="btn" id="cNext" aria-label="Next problem">›</button></div>
+    <div id="cIns"></div>
+    <div class="verd" id="cRes" role="status"></div>
+    <p class="ar-intro" id="cNote" style="margin-top:8px"></p>
+    <h3 class="ar-h3">Steps</h3>
+    <ol id="cSteps"></ol>
+  </div>
+
+  <div class="ar-panel" data-panel="hand" hidden>
+    <p class="ar-intro">Turn the computer yourself, read it and type the number.</p>
+    <div class="pick four" id="hGrp"></div>
+    <div class="task"><p class="qq" id="hQ"></p><p class="how" id="hHow"></p>
+      <div class="nudge three" id="hSlide" hidden><button type="button" class="btn" data-sd="L">Slide L</button><button type="button" class="btn" data-sd="H">Slide H</button><button type="button" class="btn" data-sd="G">Squared grid</button></div>
+      <div class="nudge" id="hNudge" aria-label="Turn in small steps"><button type="button" class="btn" data-n="-5">↺ more</button><button type="button" class="btn" data-n="-0.5">↺ a little</button><button type="button" class="btn" data-n="0.5">↻ a little</button><button type="button" class="btn" data-n="5">↻ more</button></div>
+      <div class="num"><input type="text" inputmode="decimal" autocomplete="off" id="hNum" aria-label="Your reading"><span id="hUnit"></span></div>
+      <div class="num" id="hRow2" hidden><input type="text" inputmode="decimal" autocomplete="off" id="hNum2" aria-label="Second reading"><span>kt</span></div>
+      <button type="button" class="btn prim wide" id="hCheck">Check</button>
+    </div>
+    <div class="verd" id="hRes" role="status" hidden></div>
+    <button type="button" class="btn wide" id="hNew">Another task</button>
+    <div class="qrow"><span id="hScore"></span></div>
+  </div>
+
+  <div class="ar-panel" data-panel="practice" hidden>
+    <p class="ar-intro">The numbers are new every time. Work it out on your own computer if you have one. After the answer the steps are shown.</p>
+    <div class="pick three" id="qType"></div>
+    <div id="qBox"></div>
+    <button type="button" class="btn prim wide" id="qNext">Next question</button>
+    <div class="qrow"><span id="qScore"></span><button type="button" class="btn" id="qReset">Reset</button></div>
+  </div>
+</aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/*RAHMENJS*/
+</script>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
