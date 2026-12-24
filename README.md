@@ -425,13 +425,14 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>082 Principles of Flight (H)</b> (6)</summary>
+<summary><b>082 Principles of Flight (H)</b> (7)</summary>
 
 **Rotor aerodynamics**
 
 - [Dissymmetry & Translational Lift](translational-lift/)
 - [Vortex Ring & Rotor Limits](rotorgrenzen/)
 - [Rotor Heads](rotorkoepfe/)
+- [Rotor Configurations](rotor-configurations/)
 
 **Engine failure & autorotation**
 
