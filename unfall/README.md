@@ -20,7 +20,7 @@ node unfall/src/build.js
 node unfall/src/pruefen.js
 ```
 
-Die Menschen im Cockpit sind durchsichtig, mit Gehirn, Herz, Lunge und Adern. Sie kommen aus `gemeinsam/glasmensch.js` (über `gemeinsam/glas-besatzung.js`); nach Änderungen dort neu bauen.
+Die Menschen im Cockpit sind durchsichtige Hüllen ohne Innenleben. Sie kommen aus `gemeinsam/glasmensch.js` (über `gemeinsam/glas-besatzung.js`); nach Änderungen dort neu bauen.
 
 `build.js` fügt alles zu `unfall/index.html` zusammen und nimmt den Rahmen und das Rauschen der Volumenwolken aus `gemeinsam/`, die A321neo mit Kabine aus `a321neo/` sowie Kartenbild und Höhen aus `flugplan/src/`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.ACCI`.
 
