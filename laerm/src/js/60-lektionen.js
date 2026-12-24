@@ -4,8 +4,8 @@ const LESSONS = [
   { t: 'The noise carpet', s: 'Peak level in dB(A) along the track',
     set: { mode: 'dep', proc: '1', view: 'over' },
     b: `<p>An A321neo takes off on runway 27. As it flies, the colours on the ground show the loudest moment at every place: the <b>peak level</b> in dB(A). Three villages have a measuring station: Birchwil, Hofmatt and Moosegg.</p>
-<ul><li>Double the distance and the level drops by about 6 dB, plus a little for the air itself.</li><li>10 dB more sounds about twice as loud.</li><li>Stand in the village and switch the sound on.</li></ul>`,
-    acts: [['view:vill', 'Stand in the village'], ['snd:1', 'Sound on'], ['view:over', 'Overview'], ['view:top', 'From above']],
+<ul><li>Double the distance and the level drops by about 6 dB, plus a little for the air itself.</li><li>10 dB more sounds about twice as loud.</li><li>Stand in the village and watch the level.</li></ul>`,
+    acts: [['view:vill', 'Stand in the village'], ['view:over', 'Overview'], ['view:top', 'From above']],
     x: 'Noise falls with distance: about 6 dB for each doubling. A change of 3 dB is just noticeable, 10 dB sounds about twice as loud.',
     q: { q: 'An aircraft passes at twice the height with the same thrust. The peak level on the ground is about …', a: ['6 dB lower', '3 dB lower', 'half in dB', '20 dB lower'], c: 0, why: 'Twice the distance spreads the sound over four times the area: minus 6 dB.' } },
   { t: 'Engine and airframe', s: 'Two sources of noise',
@@ -112,7 +112,7 @@ const lessonItems = LESSONS.filter(l => !l.g);
 function buildLessons() { LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'laerm', open: setupLesson, act, isActive }); }
 function setupLesson(k) {
   curLes = k; if (k < 0) return;
-  const s = lessonItems[k].set || {}; Object.assign(S, STD); if (S.sound) soundOn(false);
+  const s = lessonItems[k].set || {}; Object.assign(S, STD);
   for (const n of ['proc', 'cut', 'acc', 'thr', 'route', 'prof', 'cfg', 'map']) if (s[n] !== undefined) S[n] = s[n];
   S.cert = !!s.cert; setMode(s.mode, s.t || 0, s.view || 'over', s.mic);
   S.play = s.play !== 0; syncUi();
@@ -124,7 +124,6 @@ function act(g) {
   if (k === 'tab') { Rahmen.show(v, true); return; }
   if (k === 't') { setTime(+v); S.play = true; syncUi(); return; }
   if (k === 'view') { if (v === 'vill' && S.t > (peakT(RUNS[mainK()], S.mic) + 15)) { setTime(Math.max(0, peakT(RUNS[mainK()], S.mic) - 60)); S.play = true; } go(v); syncUi(); return; }
-  if (k === 'snd') { soundOn(!S.sound); if (S.sound) { const p = peakT(RUNS[mainK()], S.mic); if (S.t > p) setTime(Math.max(0, p - 60)); S.play = true; } syncUi(); if (LES) LES.refresh(); return; }
   if (k === 'mic') { const m = NA.VIL[v].m; if (m !== S.mode) setMode(m, 0, 'vill', v); else S.mic = v; const p = peakT(RUNS[mainK()], v); setTime(Math.max(0, p - 60)); S.play = true; go('vill'); syncUi(); return; }
   if (k === 'ev') { const dep = /^(cut|acc|clean|end|lof)$/.test(v); if (dep !== (S.mode === 'dep')) { S.prof = 'cdo'; setMode(dep ? 'dep' : 'arr', 0, 'chase'); }
     if (v === 'level' && S.prof === 'cdo') { S.prof = 'step'; recompute(); }
@@ -140,7 +139,7 @@ function act(g) {
 }
 function isActive(g) {
   const i = g.indexOf(':'), k = g.slice(0, i), v = g.slice(i + 1);
-  if (k === 'view') return S.view === v; if (k === 'mic') return S.mic === v && S.view === 'vill'; if (k === 'snd') return S.sound;
+  if (k === 'view') return S.view === v; if (k === 'mic') return S.mic === v && S.view === 'vill';
   if (k === 'cut' || k === 'acc') return S.proc === 'own' && S[k] === +v;
   if (k === 'proc' || k === 'thr' || k === 'route') return S.mode === 'dep' && S[k] === v;
   if (k === 'prof' || k === 'cfg') return S.mode === 'arr' && S[k] === v;

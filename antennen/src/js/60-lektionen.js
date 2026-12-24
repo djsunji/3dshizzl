@@ -124,21 +124,21 @@ const LESSONS = [
     set: { mode: 'mod', view: 'all', kind: 'key', side: 'tx' },
     b: `<p>A steady <b>carrier</b> says nothing. To carry a message, something about it has to change. The oldest way: switch it <b>on and off</b> with a key. This is called <b>keying</b>. Here the identifier ZUE.</p>
 <ul><li>A receiver alone makes no sound from a keyed carrier. It adds a second frequency close by, the <b>BFO</b> (beat frequency oscillator). The difference between the two is an audible tone.</li><li>Some NDBs send their identifier like this. On the ADF you select BFO or TONE to hear it.</li></ul>`,
-    acts: [['kind:cw', 'Carrier only'], ['kind:key', 'Morse'], ['side:rx', 'Receiver'], ['bfo:0', 'BFO off'], ['bfo:1', 'BFO on'], ['hear:1', 'Listen']],
+    acts: [['kind:cw', 'Carrier only'], ['kind:key', 'Morse'], ['side:rx', 'Receiver'], ['bfo:0', 'BFO off'], ['bfo:1', 'BFO on']],
     x: 'N0N A1A: NDB with a keyed carrier, BFO needed to hear the identifier. N0N A2A: the identifier is a keyed audio tone on the carrier, no BFO needed. During identification an A1A beacon interrupts its carrier and the needle may wander.',
     q: { q: 'An NDB is marked N0N A1A. What do you need to hear its identifier?', a: ['The BFO switched on', 'The BFO switched off', 'A second VHF receiver', 'Nothing, it is audible anyway'], c: 0, why: 'A1A is a carrier that is only switched on and off. It contains no tone, the BFO has to make one.' } },
   { t: 'Amplitude modulation', s: 'How your voice rides on VHF', labels: ['Voice', 'Carrier', 'Modulated wave', 'Audio'],
     set: { mode: 'mod', view: 'all', kind: 'am', src: 'voice', m: 0.8, side: 'tx' },
     b: `<p>Top: the <b>voice</b> from the microphone. Middle: the <b>carrier</b>. Bottom: the voice makes the carrier stronger and weaker. Its outline, the <b>envelope</b>, is a copy of the voice. The frequency of the carrier does not change.</p>
 <ul><li>This is <b>AM</b>, used by all civil VHF radio (118 to 137 MHz).</li><li>In the receiver a <b>diode</b> keeps only one half of the wave and a <b>filter</b> smooths it. What remains is the voice.</li><li>AM is simple, and if two stations send at once you usually notice it: both are heard, with a whistle.</li></ul>`,
-    acts: [['side:tx', 'Transmitter'], ['side:rx', 'Receiver'], ['src:tone', 'One tone'], ['src:voice', 'Voice'], ['hear:1', 'Listen']],
+    acts: [['side:tx', 'Transmitter'], ['side:rx', 'Receiver'], ['src:tone', 'One tone'], ['src:voice', 'Voice']],
     x: 'VHF communication is A3E: amplitude modulation, double sideband, analogue, telephony. Modulation is the process of putting information on a carrier. Demodulation gets it back.',
     q: { q: 'What changes in the carrier with amplitude modulation?', a: ['Its strength', 'Its frequency', 'Its speed', 'Its polarisation'], c: 0, why: 'The amplitude follows the audio signal. The carrier frequency stays the same.' } },
   { t: 'Modulation depth', s: 'Too little, just right, too much', labels: ['Modulated wave', 'Envelope', 'Audio'],
     set: { mode: 'mod', view: 'wav', kind: 'am', src: 'tone', n1: 2, m: 0.7, side: 'tx' },
     b: `<p>The <b>modulation depth</b> tells how much the message changes the carrier. At 100 % the wave just touches zero.</p>
 <ul><li><b>Too low</b>: the carrier arrives, but the voice is quiet.</li><li><b>Above 100 %</b>: the carrier is cut off in the troughs. The voice is <b>distorted</b>, and new frequencies appear beside the channel (red bars). This is <b>overmodulation</b>.</li><li>Do not shout into the microphone. Speak normally, close to it.</li></ul>`,
-    acts: [['m:20', '20 %'], ['m:70', '70 %'], ['m:100', '100 %'], ['m:150', '150 %, too much'], ['side:rx', 'Receiver'], ['hear:1', 'Listen']],
+    acts: [['m:20', '20 %'], ['m:70', '70 %'], ['m:100', '100 %'], ['m:150', '150 %, too much'], ['side:rx', 'Receiver']],
     x: 'Depth of modulation = amplitude of the audio / amplitude of the carrier × 100 %. The ILS uses this idea: the difference in depth of modulation (DDM) of the 90 Hz and 150 Hz tones moves the needle.',
     q: { q: 'What happens when the modulation depth exceeds 100 %?', a: ['The signal is distorted and spreads into other channels', 'The range doubles', 'The carrier frequency rises', 'The voice becomes clearer'], c: 0, why: 'The carrier is cut off during part of the cycle. The envelope is no longer a copy of the voice, and extra frequencies are created.' } },
   { t: 'Sidebands and bandwidth', s: 'Where the message really sits', labels: ['Carrier line', 'Lower sideband', 'Upper sideband', '8.33 kHz channel'],
@@ -152,7 +152,7 @@ const LESSONS = [
     set: { mode: 'mod', view: 'all', kind: 'ssb', src: 'tone', n1: 4, m: 1, side: 'tx' },
     b: `<p>Both sidebands say the same, and the carrier says nothing. So leave out the <b>carrier</b> and one <b>sideband</b> and put all the power into the other. That is <b>SSB</b>.</p>
 <ul><li>It needs <b>half the bandwidth</b> and reaches further with the same power. This matters on the crowded HF bands.</li><li>If nobody speaks, nothing is sent.</li><li>The receiver has to <b>add the missing carrier</b>. If it is slightly off, all the voices sound too high or too low.</li><li>Aviation HF uses the <b>upper</b> sideband (USB).</li></ul>`,
-    acts: [['side:tx', 'Transmitter'], ['side:rx', 'Receiver'], ['src:voice', 'Voice'], ['off:1', 'Slightly off tune'], ['off:0', 'On tune'], ['hear:1', 'Listen']],
+    acts: [['side:tx', 'Transmitter'], ['side:rx', 'Receiver'], ['src:voice', 'Voice'], ['off:1', 'Slightly off tune'], ['off:0', 'On tune']],
     x: 'HF two-way communication and VOLMET on HF use SSB, class J3E. Advantages: less power needed, less bandwidth, better signal-to-noise ratio. If the HF set is in AM mode, an SSB station sounds like Donald Duck.',
     q: { q: 'What is an advantage of SSB over double sideband AM?', a: ['Half the bandwidth and all the power in the message', 'It needs no receiver tuning', 'It is free of static', 'It works without an antenna tuner'], c: 0, why: 'The carrier and one sideband are left out. The power goes into the remaining sideband, which holds the full message.' } },
   { t: 'Frequency modulation', s: 'The height stays, the spacing changes', labels: ['Modulated wave', 'Audio'],
@@ -212,6 +212,6 @@ function buildLessons() {
   LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'antennen', open(k) { openLesson(k); }, act, isActive });
 }
 function openLesson(k) {
-  const l = LESSONS.filter(x => x.t)[k], s = l.set; Object.assign(S, S0); hush(); S.t = 0; lap = 0; S.play = true;
+  const l = LESSONS.filter(x => x.t)[k], s = l.set; Object.assign(S, S0); S.t = 0; lap = 0; S.play = true;
   for (const q in s) if (q !== 'mode' && q !== 'view') S[q] = s[q]; setMode(s.mode, s.view, true); syncUi();
 }

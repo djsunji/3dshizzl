@@ -91,18 +91,3 @@ function placeCraft() {
 }
 function peakT(r, k) { r.pt = r.pt || {}; if (r.pt[k] === undefined) r.pt[k] = NA.peakAt(r.R.tr, NA.VIL[k].x, NA.VIL[k].z).t; return r.pt[k]; }
 function spinFans(dt) { for (const f of FANS) { f.w = lerp(f.w, f.target, clamp(dt * 1.5, 0, 1)); f.a += f.w * TAU * dt; f.set(f.a); } }
-
-/* ---------- Ton an der Messstelle (nur wenn eingeschaltet) ---------- */
-const SND = { c: null, g: null, f: null };
-function soundOn(on) {
-  S.sound = on;
-  if (on && !SND.c) { try { const c = SND.c = new (window.AudioContext || window.webkitAudioContext)(), n = c.sampleRate * 3, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let p = 0;
-    for (let i = 0; i < n; i++) { p = 0.96 * p + 0.04 * (Math.random() * 2 - 1); d[i] = p * 3 + (Math.random() * 2 - 1) * 0.12; }
-    const s = c.createBufferSource(); s.buffer = b; s.loop = true; SND.f = c.createBiquadFilter(); SND.f.type = 'lowpass'; SND.f.frequency.value = 900; SND.g = c.createGain(); SND.g.gain.value = 0; s.connect(SND.f); SND.f.connect(SND.g); SND.g.connect(c.destination); s.start(); } catch (e) { S.sound = false; } }
-  if (SND.c) on ? SND.c.resume() : SND.c.suspend();
-}
-function stepSound() {
-  if (!S.sound || !SND.g) return; const m = MIC[S.mic]; if (!m || m.v.m !== S.mode) return;
-  const q = S.map === 'b' ? 'b' : mainK(), L = m.L[q] ? m.L[q].live : 0, t = SND.c.currentTime;
-  SND.g.gain.setTargetAtTime(S.play ? clamp(Math.pow(10, (L - 78) / 20), 0, 1) * 0.6 : 0, t, 0.12); SND.f.frequency.setTargetAtTime(300 + 25 * Math.max(0, L - 40), t, 0.15);
-}

@@ -23,7 +23,7 @@ const LESSONS = [
     b: `<p>Ask for the bearing you want. The reply holds two things: the <b>bearing</b> and its <b>class</b>. Read both back.</p>
 <table class="res"><tr><td>Pilot</td><td>Waldau Tower, G-ABCD, request QDM</td></tr><tr><td>Tower</td><td>G-ABCD, QDM <span data-v="qdm3"></span>, class <span data-v="cw"></span></td></tr><tr><td>Pilot</td><td>QDM <span data-v="qdm3"></span>, class <span data-v="cw"></span>, G-ABCD</td></tr></table>
 <ul><li>Long enough matters more than loud: the station needs a moment of steady signal.</li><li>With an old set the tower may ask you to transmit for the bearing.</li></ul>`,
-    acts: [['hear:1', 'Hear the call'], ['pbrg:57', 'Position 1'], ['pbrg:27', 'Position 2'], ['view:chase', 'Behind'], ['view:over', 'Overview']],
+    acts: [['pbrg:57', 'Position 1'], ['pbrg:27', 'Position 2'], ['view:chase', 'Behind'], ['view:over', 'Overview']],
     x: 'Bearings and position classes belong to the messages you read back.',
     q: { q: 'What does "QDM 180, class B" tell you?', a: ['Steer 180 magnetic in still air, accurate to ±5°', 'You are south of the station, accurate to ±2°', 'Your track is 180 true', 'You are 5 NM away'], c: 0, why: 'QDM leads to the station, class B means ±5°.' } },
   { g: 'Inside the antenna' },
@@ -158,7 +158,7 @@ const LESSONS = [
     b: `<p>Clouds below, no idea where you are. Now VDF is worth a lot: no setting, no needle, only talking.</p>
 <ol><li>Stay calm, fly level, stay in visual conditions.</li><li>Climb if you can. That helps the line of sight.</li><li>Call a station with VDF, or <b>121.5 MHz</b>: "request QDM".</li><li>Steer the QDM, ask again and again, watch the change.</li></ol>
 <ul><li>A station may <b>refuse</b> a bearing when conditions are poor or you are outside its calibrated sector. It has to say why.</li><li>VDF is not meant for normal en-route navigation. It is a help when other aids are missing.</li></ul>`,
-    acts: [['hear:1', 'Hear the call'], ['scn:home|t0:0', 'Fly again'], ['view:chase', 'Behind'], ['view:pilot', 'Pilot'], ['view:top', 'Map'], ['view:over', 'Overview']],
+    acts: [['scn:home|t0:0', 'Fly again'], ['view:chase', 'Behind'], ['view:pilot', 'Pilot'], ['view:top', 'Map'], ['view:over', 'Overview']],
     x: 'Which aerodromes have VDF, and in which sectors, is published in the AIP.',
     q: { q: 'A VDF station refuses your request for a bearing. What must it do?', a: ['Give the reason', 'Send you to another country', 'Switch to 7700', 'Nothing'], c: 0, why: 'For example poor conditions or a position outside the calibrated sector.' } },
   { t: 'Who measures what?', s: 'VDF next to its relatives',
@@ -190,15 +190,15 @@ function lesVal(k) {
   return '';
 }
 function lesAfter() { if (!RX) return; $$('#lessons [data-v]').forEach(e => { const v = lesVal(e.dataset.v); if (e.textContent !== v) e.textContent = v; }); }
-function setupLesson(k) { if (k < 0) return; const s = lessonItems[k].set || {}; quizOff(); gameOff(); hush(); Object.assign(S, DEF, s); WT = 0; restart(); go(s.view || 'over'); syncUi(); }
+function setupLesson(k) { if (k < 0) return; const s = lessonItems[k].set || {}; quizOff(); gameOff(); Object.assign(S, DEF, s); WT = 0; restart(); go(s.view || 'over'); syncUi(); }
 // Flug von vorn (t0 = Startzeit)
 function restart() { S.t = isFlight() ? S.t0 : 0; S.end = 0; callT = 0; evT = S.t - 0.01; HELD = null; trK = ''; acUpdate(); receive(); }
-// Knöpfe: «Schlüssel:Wert», mehrere mit | getrennt. view und hear haben eigene Regeln, alle anderen setzen einen Wert in S.
+// Knöpfe: «Schlüssel:Wert», mehrere mit | getrennt. view hat eigene Regeln, alle anderen setzen einen Wert in S.
 const NUM = { pbrg: 1, pnm: 1, pft: 1, phdg: 1, pbank: 1, hb: 1, hn: 1, hft: 1, wd: 1, wk: 1, losFt: 1, t0: 1, fix: 1, ob: 1, on: 1 }, BOOL = { tx: 1, waves: 1, arc: 1, cone: 1, north: 1, rad: 1, sense: 1, oth: 1, hold: 1, low: 1 };
 const RESTART = ['scn', 'hb', 'hn', 'wd', 'wk', 't0'];
 function act(code) {
   let re = false, vw = null; if (S.game) return;
-  for (const c of code.split('|')) { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') vw = v; else if (k === 'hear') hear(); else { S[k] = NUM[k] ? +v : BOOL[k] ? v === '1' : v; if (RESTART.includes(k)) { re = true; if (k !== 't0' && !code.includes('t0:')) S.t0 = 0; } if (k === 'scn' && S.view === 'stn') vw = vw || 'over'; } }
+  for (const c of code.split('|')) { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') vw = v; else { S[k] = NUM[k] ? +v : BOOL[k] ? v === '1' : v; if (RESTART.includes(k)) { re = true; if (k !== 't0' && !code.includes('t0:')) S.t0 = 0; } if (k === 'scn' && S.view === 'stn') vw = vw || 'over'; } }
   if (re) restart(); else { acUpdate(); receive(); } if (vw || re) go(vw || S.view); else if (/pbrg|pnm|fix|on:/.test(code)) go(S.view); S.play = true; syncUi();
 }
-function lesActive(code) { return code.split('|').every(c => { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') return S.view === v; if (k === 'hear') return false; if (k === 't0' && code.includes('scn:')) return S.t0 === +v; return NUM[k] ? Math.abs(S[k] - +v) < 1e-6 : BOOL[k] ? S[k] === (v === '1') : S[k] === v; }); }
+function lesActive(code) { return code.split('|').every(c => { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') return S.view === v; if (k === 't0' && code.includes('scn:')) return S.t0 === +v; return NUM[k] ? Math.abs(S[k] - +v) < 1e-6 : BOOL[k] ? S[k] === (v === '1') : S[k] === v; }); }

@@ -241,6 +241,20 @@ html,body{overscroll-behavior:none}
 .ar-fk-on #hint{max-width:calc(100% - 250px)!important}
 .ar-fk-few.rl-open #hint,.ar-fk-off.rl-open #hint{display:none!important}
 @media (max-width:820px){.ar-fk-on #hint{max-width:calc(100% - 215px)!important}.ar-fk{right:8px;top:8px}.ar-fk button{min-height:30px;padding:0 10px;font-size:12px}.ar-fk-on .ar-stage>#hud{margin-top:34px}}
+/* Vorlesen (Dejan, 24.12.2026): «Read aloud» in jedem Lektionsschritt; der gelesene Absatz ist hinterlegt */
+.ar-lies{display:flex;align-items:center;gap:6px;flex:none}
+.ar-lies.frei{margin:8px 0 10px}
+.rl-top .ar-lies{margin-left:auto}
+.rl-top>span{white-space:nowrap}
+.ar-lies button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 12px 0 9px;border-radius:17px;border:1px solid var(--ar-border);background:var(--ar-surface);color:var(--ar-primary);font:600 13px/1 var(--ar-font);cursor:pointer;white-space:nowrap}
+.ar-lies button:hover{border-color:var(--ar-primary)}
+.ar-lies button[hidden]{display:none}
+.ar-lies .ar-lies-t{padding:0 9px;color:var(--ar-text);font-variant-numeric:tabular-nums}
+.ar-lies .ar-lies-b[aria-pressed=true]{background:var(--ar-primary);border-color:var(--ar-primary);color:var(--ar-ptext)}
+.rl-top .ar-lies span{font:inherit;color:inherit}
+.ar-lies svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ar-liest{background:var(--ar-accent-bg)!important;box-shadow:0 0 0 5px var(--ar-accent-bg);border-radius:4px}
+@media (max-width:420px){.rl-top{gap:8px}.ar-lies{gap:4px}.ar-lies button{padding:0 10px 0 8px}}
 *{box-sizing:border-box}
 button,input{font:inherit;color:inherit}
 h1,h2,h3,h4,p,ul,dl,dd{margin:0}
@@ -537,7 +551,6 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   <div class="ar-panel" data-panel="mod" hidden>
     <p class="ar-intro">Put a message on the carrier, send it and get it back.</p>
     <div class="pick"><button type="button" data-act="kind:cw">Carrier only<small>No message</small></button><button type="button" data-act="kind:key">Morse<small>A1A</small></button><button type="button" data-act="kind:am">AM<small>A3E</small></button><button type="button" data-act="kind:ssb">SSB<small>J3E</small></button><button type="button" data-act="kind:fm">FM<small>Frequency</small></button><button type="button" data-act="kind:pulse">Pulse<small>Radar, DME</small></button><button type="button" data-act="kind:psk">Phase<small>GPS</small></button></div><div class="pick"><button type="button" data-act="side:tx">Transmitter</button><button type="button" data-act="side:rx">Receiver</button></div><div class="sub" id="auBox"><div class="pick"><button type="button" data-act="src:tone">One tone</button><button type="button" data-act="src:voice">Voice</button></div></div><div class="sub" id="toBox"><div class="slrow"><span>Pitch of the tone</span><output id="toOut"></output></div><input type="range" id="toSl" min="1" max="6" step="1" value="2" aria-label="Pitch of the tone"></div><div class="sub" id="mdBox"><div class="slrow"><span>Modulation depth</span><output id="mdOut"></output></div><input type="range" id="mdSl" min="0" max="150" step="5" value="70" aria-label="Modulation depth"></div><div class="sub" id="dvBox"><div class="slrow"><span>Frequency swing</span><output id="dvOut"></output></div><input type="range" id="dvSl" min="1" max="12" step="1" value="8" aria-label="Frequency swing"></div><div class="sub" id="puBox"><div class="slrow"><span>Pulse length</span><output id="pwOut"></output></div><input type="range" id="pwSl" min="5" max="50" step="5" value="10" aria-label="Pulse length"><div class="slrow"><span>Pulses per second</span><output id="pfOut"></output></div><input type="range" id="pfSl" min="1" max="4" step="1" value="2" aria-label="Pulses per second"></div><div class="sub" id="bfBox"><label class="opt" id="bfRow"><span><b>Carrier added in the receiver</b><small>BFO</small></span><input type="checkbox" class="ar-sw" id="bfBtn"></label></div><div class="sub" id="ofBox"><div class="slrow"><span>Receiver off tune</span><output id="ofOut"></output></div><input type="range" id="ofSl" min="-3" max="3" step="1" value="0" aria-label="Receiver off tune"></div>
-    <button type="button" class="btn wide" id="heBtn" data-act="hear:1">Listen to the receiver</button>
     <div class="out" id="moOut" aria-live="polite"></div>
     <h3 class="ar-h3">Spectrum</h3><canvas class="scr chart" id="spCv" width="640" height="340" aria-label="Spectrum"></canvas>
   </div>
@@ -718,6 +731,7 @@ window.Rahmen = (function () {
     var host = typeof o.el === 'string' ? document.querySelector(o.el) : o.el;
     var panel = host.closest('.ar-panel');
     host.classList.add('rl-host');
+    if (window.ArLesen) window.ArLesen.beobachte(host);
     var items = [], groups = [], g = null;
     o.items.forEach(function (l) {
       if (l.g) { g = { g: l.g, ks: [] }; groups.push(g); return; }
@@ -912,6 +926,152 @@ window.Rahmen = (function () {
     return { open: go, list: list, refresh: syncActs, get current() { return cur; } };
   }
   return { init: init, show: show, setMenu: setMenu, setFull: setFull, lessons: lessons, fitFoot: fitFoot };
+})();
+
+// ==== Vorlesen (Dejan, 24.12.2026: «die Funktion zum Vorlesen» in allen Apps, ohne Ton) ====
+// Läuft auf jeder Seite von selbst. Die Wetter-Apps haben kein Rahmen-Objekt und setzen nur diesen Teil ein (gemeinsam/wetter/build.js schneidet ab der Zeile «==== Vorlesen»).
+// Knopf «Read aloud» in jedem Lektionsschritt und bei den Erklärungen der Flugzeugseiten, mit der Stimme des Geräts (speechSynthesis). Einmal an, liest es nach «Next» gleich weiter, bis man «Stop» drückt.
+//   ArLesen.beobachte(el) gibt einem Behälter den Knopf, ArLesen.sprich(text) macht aus Einheiten und Abkürzungen gesprochene Wörter.
+window.ArLesen = (function () {
+  var de = function () { return /^de/.test(document.documentElement.lang); };
+  function lies(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function merke(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  var syn = window.speechSynthesis, kann = !!(syn && window.SpeechSynthesisUtterance), TEMPO = [1, 1.2, 1.4, 0.8], tempo = TEMPO.indexOf(+lies('ar-read-rate')) >= 0 ? +lies('ar-read-rate') : 1, orte = [], satz = null, liest = null;
+  function spricht() { return !!(liest && !liest.fertig); }
+  var ZAHL = { ft: ['foot', 'feet'], kt: ['knot', 'knots'], KT: ['knot', 'knots'], kts: ['knot', 'knots'], NM: ['nautical mile', 'nautical miles'], km: ['kilometre', 'kilometres'], m: ['metre', 'metres'], cm: ['centimetre', 'centimetres'], mm: ['millimetre', 'millimetres'], kg: ['kilogram', 'kilograms'], t: ['tonne', 'tonnes'], lb: ['pound', 'pounds'], hPa: ['hectopascal', 'hectopascals'], min: ['minute', 'minutes'], h: ['hour', 'hours'], s: ['second', 'seconds'], psi: ['P S I', 'P S I'], bar: ['bar', 'bar'], kN: ['kilonewton', 'kilonewtons'], kW: ['kilowatt', 'kilowatts'], MW: ['megawatt', 'megawatts'], kVA: ['K V A', 'K V A'], V: ['volt', 'volts'], Hz: ['hertz', 'hertz'], kHz: ['kilohertz', 'kilohertz'], MHz: ['megahertz', 'megahertz'], GHz: ['gigahertz', 'gigahertz'], dB: ['decibel', 'decibels'], ms: ['millisecond', 'milliseconds'], 'µs': ['microsecond', 'microseconds'], 'µm': ['micrometre', 'micrometres'], Wh: ['watt-hour', 'watt-hours'], kWh: ['kilowatt-hour', 'kilowatt-hours'], mAh: ['milliampere-hour', 'milliampere-hours'], Ah: ['ampere-hour', 'ampere-hours'], rpm: ['R P M', 'R P M'], mSv: ['millisievert', 'millisieverts'], 'µSv': ['microsievert', 'microsieverts'], Nm: ['newton metre', 'newton metres'], l: ['litre', 'litres'], L: ['litre', 'litres'] };
+  var EINHEIT = Object.keys(ZAHL).sort(function (a, b) { return b.length - a.length; }).join('|');
+  var BUCHST = ' TAS CAS IAS EAS ILS IRS IRU INS APU MEL EDTO AOC AOA EPR EGT ITT IMC VMC UTC OFP IFR VFR ADF NDB VOR DME RMI HSI CDI RA TA DA DH MDA MDH SID ATS AIS AIP ATIS AFM POH CP PNR ETP ISO MTOM CG AC DC RVR LVP GPU PIO IDG CSD FMA FMS AIC ASI VSI OAT TAT SAT OEI AEO ';
+  function sprich(t) {
+    t = String(t).replace(/[\u00a0\u2009\u202f]/g, ' ').replace(/[‐‑]/g, '-').replace(/\s+/g, ' ').trim();
+    t = t.replace(/(\d)[ ’'](?=\d{3}(?!\d))/g, '$1').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/₀/g, '0').replace(/₁/g, '1').replace(/₂/g, '2').replace(/₃/g, '3');
+    t = t.replace(/(\d) ?([⁻]?)([⁴⁵⁶⁷⁸⁹])/g, function (_, z, m, h) { return z + ' to the power of ' + (m ? 'minus ' : '') + '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(h); }).replace(/⅓/g, 'a third').replace(/⅔/g, 'two thirds').replace(/η/g, ' eta ');
+    t = t.replace(/\bFL ?(\d{2,3})\b/g, function (_, d) { return 'flight level ' + d.split('').join(' '); });
+    t = t.replace(/\b(runway|rwy) (\d\d?)([LRC]?)\b/gi, function (_, r, d, s) { return 'runway ' + d.split('').join(' ') + ({ L: ' left', R: ' right', C: ' centre' }[s] || ''); }).replace(/\b(\d{3})\.(\d{1,3}) ?MHz/g, '$1 decimal $2 megahertz');
+    t = t.replace(/ft\/min\b|\bfpm\b/g, 'feet per minute').replace(/\bft\/s\b/g, 'feet per second').replace(/\bm\/s²/g, 'metres per second squared').replace(/\bm\/s\b/g, 'metres per second').replace(/\bkm\/h\b/g, 'kilometres per hour').replace(/\bkm\/s\b/g, 'kilometres per second').replace(/€\/t\b/g, 'euros per tonne').replace(/kg\/m³/g, 'kilograms per cubic metre').replace(/kg\/m²/g, 'kilograms per square metre').replace(/\bg\/kg\b/g, 'grams per kilogram').replace(/\b(kg|t|l|lb)\/h\b/g, function (_, u) { return ZAHL[u][1] + ' per hour'; }).replace(/°\/s\b/g, ' degrees per second').replace(/°C\/(\d)/g, ' degrees Celsius per $1').replace(/\/min\b/g, ' per minute').replace(/\bm²/g, 'square metres').replace(/\bm³/g, 'cubic metres');
+    t = t.replace(new RegExp('(\\d|½|¼|¾)( ?)(' + EINHEIT + ')(?![A-Za-z0-9µ²³])', 'g'), function (alles, z, l, u, pos, ganz) { if (!l && /^(m|t|s|h|l|L|V)$/.test(u) && /[A-Za-z-]\d*$/.test(ganz.slice(Math.max(0, pos - 6), pos + 1).replace(/\d+$/, ''))) return alles; return z + ' ' + ZAHL[u][/(^|[^\d.,])$/.test(ganz.slice(Math.max(0, pos - 1), pos)) && z === '1' ? 0 : 1]; });
+    t = t.replace(/ ?°C\b/g, ' degrees Celsius').replace(/ ?°F\b/g, ' degrees Fahrenheit').replace(/(\d) ?°([NSEW])\b/g, function (_, z, r) { return z + ' degrees ' + { N: 'north', S: 'south', E: 'east', W: 'west' }[r]; }).replace(/ ?°/g, ' degrees').replace(/(^|[^\d])1 degrees/g, '$11 degree');
+    t = t.replace(/(^|[\s(=≈<>≤≥×])[−–-] ?(?=\d)/g, '$1minus ').replace(/(\d)\s?[–−]\s?(?=\d)/g, '$1 to ').replace(/(\S) − (?=\S)/g, '$1 minus ').replace(/−/g, ' minus ').replace(/±/g, ' plus or minus ').replace(/(^|[\s(])\+ ?(?=\d)/g, '$1plus ').replace(/ \+ /g, ' plus ');
+    t = t.replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/≈|~(?=\d)/g, ' about ').replace(/√/g, ' the square root of ').replace(/²/g, ' squared').replace(/³/g, ' cubed').replace(/(\d)½/g, '$1 and a half').replace(/½/g, 'half').replace(/¼/g, 'a quarter').replace(/¾/g, 'three quarters').replace(/‰/g, ' per mille').replace(/≥/g, ' at least ').replace(/≤/g, ' at most ').replace(/=/g, ' equals ').replace(/ > /g, ' is more than ').replace(/ < /g, ' is less than ').replace(/(^|\s)[<](?=\s?\d)/g, '$1less than ').replace(/(^|\s)[>](?=\s?\d)/g, '$1more than ').replace(/∝/g, ' is proportional to ').replace(/€ ?(\d+)/g, '$1 euros').replace(/ ?&/g, ' and');
+    t = t.replace(/α/g, ' alpha ').replace(/β/g, ' beta ').replace(/γ/g, ' gamma ').replace(/[Δ∆]/g, ' delta ').replace(/θ/g, ' theta ').replace(/λ/g, ' lambda ').replace(/[μµ]/g, ' micro ').replace(/π/g, ' pi ').replace(/ρ/g, ' rho ').replace(/σ/g, ' sigma ').replace(/φ/g, ' phi ').replace(/ω/g, ' omega ').replace(/Ω/g, ' ohms').replace(/ø/g, ' diameter ').replace(/[Γ]/g, ' gamma ').replace(/Λ/g, ' lambda ');
+    t = t.replace(/\bCAT ?(III|II|I)\b/g, function (_, r) { return 'cat ' + { I: 'one', II: 'two', III: 'three' }[r]; }).replace(/\bV(REF|APP)\b/g, function (_, r) { return 'V ' + r.toLowerCase(); }).replace(/\bV([A-Z]{1,4})(\d?)\b/g, function (a, b, d) { return /^(OR|HF|FR|MC|SI|NAV|TOL|OLMET|ASI)$/.test(b) && !d ? a : 'V ' + b.split('').join(' ') + (d ? ' ' + d : ''); }).replace(/\bC(L|D|M)(max|MAX)?\b(?! ?\d)/g, function (_, b, m) { return 'C ' + b + (m ? ' max' : ''); }).replace(/\bN([12])\b/g, 'N $1');
+    t = t.replace(/\b[A-Z]{2,5}\b/g, function (w) { return BUCHST.indexOf(' ' + w + ' ') >= 0 ? w.split('').join(' ') : w; });
+    return t.replace(/\s*(→|⇒|▶|►)\s*/g, ', ').replace(/ [·•|] /g, ', ').replace(/…/g, '. ').replace(/[«»“”"„›‹✓✕◀↑↓↔]/g, '').replace(/\s+([.,;:!?)])/g, '$1').replace(/\s+/g, ' ').trim();
+  }
+  var WAHL = 'h2,h3,h4,p,li,dt,dd,tr,.goals>b,.rl-exam,.rl-q button,.rl-why', WEG = '.rl-acts,.rl-foot,.rl-top,.rl-steps,.rl-grp,.pn,.sub,nav,canvas,svg,[aria-hidden=true],.rel,.src,.fine';
+  function sichtbar(e) { return !!(e.offsetWidth || e.offsetHeight) && getComputedStyle(e).visibility !== 'hidden'; }
+  // Text eines Blocks: Zellen einer Tabelle und Zeilenumbrüche mit Komma getrennt, der Buchstabe einer Antwort mit Doppelpunkt
+  function textVon(e) {
+    var k = e.cloneNode(true); k.querySelectorAll('svg,canvas,button.x,[aria-hidden=true],input,select,.ar-lies').forEach(function (x) { x.remove(); });
+    k.querySelectorAll('td,th,br,small,output,.rl-exam>b:first-child').forEach(function (x) { x.appendChild(document.createTextNode(x.matches('.rl-exam>b:first-child') ? '. ' : ', ')); if (x.tagName === 'BR') x.replaceWith(', '); });
+    var oc = k.querySelector('.oc'); if (oc) oc.textContent = oc.textContent + ': ';
+    return k.textContent.replace(/\s+/g, ' ').replace(/^[\s,]+|[\s,]+$/g, '').replace(/([.:!?]) ?,/g, '$1').replace(/(, )+/g, ', ');
+  }
+  function bloecke(el) {
+    var alle = Array.prototype.filter.call(el.querySelectorAll(WAHL), function (e) { return !e.closest(WEG) && sichtbar(e); });
+    // ein Block mit eigenen Blöcken darin (Liste in einer Karte) zählt nur über seine Teile
+    alle = alle.filter(function (e) { return !alle.some(function (x) { return x !== e && e.contains(x); }) || (e.matches('.rl-exam') && !e.querySelector('p,li')); });
+    alle = alle.filter(function (e) { var ex = e.closest('.rl-exam'); return !ex || ex === e || ex.querySelector('p,li'); });
+    var schritt = el.querySelector('.rl-steps [aria-current=step]');
+    if (schritt && schritt !== schritt.parentNode.querySelector('button')) alle = alle.filter(function (e) { return !e.matches('.rl-t'); });
+    alle = alle.map(function (e) { return { e: e, t: textVon(e) }; }).filter(function (b) { return /[A-Za-zÄÖÜäöü0-9]/.test(b.t); });
+    // ein Schritt nur mit Knöpfen («Try it» ohne Text): die Knöpfe nennen
+    var kn = el.querySelector('.rl-acts'); if (!alle.length && kn && sichtbar(kn)) alle.push({ e: kn, t: (de() ? 'Zum Ausprobieren: ' : 'Try it: ') + Array.prototype.map.call(kn.querySelectorAll('button'), function (b) { return b.textContent.trim(); }).join(', ') });
+    return alle;
+  }
+  // in Sätze teilen (lange Texte bricht Chrome nach etwa 15 Sekunden ab)
+  function saetze(t) {
+    var r = [], s = ''; t.split(/([.!?;:]\s+)/).forEach(function (x, i) { s += x; if (i % 2 && s.length > 40) { r.push(s.trim()); s = ''; } }); if (s.trim()) r.push(s.trim());
+    var out = []; r.forEach(function (x) { while (x.length > 240) { var i = x.lastIndexOf(', ', 240); if (i < 60) i = x.lastIndexOf(' ', 240); if (i < 60) break; out.push(x.slice(0, i + 1)); x = x.slice(i + 1).trim(); } out.push(x); }); return out;
+  }
+  function stimme() {
+    var l = de() ? /^de/i : /^en/i, best = null, bp = -1e9;
+    syn.getVoices().forEach(function (v) {
+      if (!l.test(v.lang)) return; var n = v.name + ' ' + (v.voiceURI || ''), p = 0;
+      if (/siri|premium|natural/i.test(n)) p += 60; else if (/enhanced|neural/i.test(n)) p += 45; else if (/google/i.test(n)) p += 25;
+      if (/en[-_]GB|de[-_](CH|DE)/i.test(v.lang)) p += 20; else if (/en[-_](US|AU|IE)/i.test(v.lang)) p += 12;
+      if (/samantha|daniel|serena|kate|karen|moira|anna/i.test(n)) p += 8; if (v.default) p += 4;
+      if (/albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|espeak|eloquence/i.test(n)) p -= 80;
+      if (p > bp) { bp = p; best = v; }
+    });
+    return best;
+  }
+  function stopp() { var l = liest; liest = null; satz = null; if (l) { clearTimeout(l.uhr); if (l.mark) l.mark.classList.remove('ar-liest'); } if (kann) syn.cancel(); orte.forEach(knoepfe); }
+  function lesen(ort, nur) {
+    var war = !!liest; if (liest) { clearTimeout(liest.uhr); if (liest.mark) liest.mark.classList.remove('ar-liest'); }
+    var bl = nur || bloecke(ort.el), teile = []; if (!bl.length) { if (war) stopp(); return; }
+    bl.forEach(function (b) { saetze(de() ? b.t : sprich(b.t)).forEach(function (s) { teile.push([b.e, s]); }); });
+    var L = liest = { ort: ort, i: 0, mark: null, teile: teile, inhalt: inhalt(ort.el), sagte: false };
+    if (syn.speaking || syn.pending) syn.cancel();
+    orte.forEach(knoepfe); weiter(L);
+  }
+  function weiter(L) {
+    if (liest !== L) return;
+    if (L.mark) L.mark.classList.remove('ar-liest');
+    if (L.i >= L.teile.length) { L.mark = null; L.fertig = true; satz = null; knoepfe(L.ort); return; }
+    var x = L.teile[L.i++], u = satz = new SpeechSynthesisUtterance(x[1]), v = stimme(), ende = false;
+    if (v) u.voice = v; u.lang = v ? v.lang.replace('_', '-') : de() ? 'de-CH' : 'en-GB'; u.rate = tempo;
+    L.mark = x[0]; x[0].classList.add('ar-liest'); zeigeBlock(x[0]);
+    var dann = function () { if (ende || liest !== L || satz !== u) return; ende = true; clearTimeout(L.uhr); weiter(L); };
+    u.onstart = function () { L.sagte = true; };
+    u.onend = dann; u.onerror = function (e) { if (satz !== u || liest !== L) return; if (/cancel|interrupt/.test(e.error || '')) { stopp(); return; } if (!L.sagte) stumm(L); else dann(); };
+    // Geräte ohne Stimme melden manchmal gar nichts: nach 5 Sekunden Bescheid geben
+    if (!L.sagte) L.uhr = setTimeout(function () { if (liest === L && !L.sagte && !syn.speaking) stumm(L); }, 5000);
+    syn.speak(u);
+  }
+  function stumm(L) { var o = L.ort; stopp(); o.stumm = true; knoepfe(o); setTimeout(function () { o.stumm = false; knoepfe(o); }, 5000); }
+  // nur scrollen, wenn der Block ganz ausserhalb liegt (am Handy steht das 3D-Bild oben fest)
+  function zeigeBlock(e) {
+    var r = e.getBoundingClientRect(), sc = e.closest('.rl-scroll,.ar-panel'), schmal = matchMedia('(max-width:820px)').matches, st = document.querySelector('.ar-stage'), oben = schmal ? (st ? st.getBoundingClientRect().bottom : 60) : sc ? sc.getBoundingClientRect().top : 0, unten = schmal ? innerHeight - 90 : sc ? sc.getBoundingClientRect().bottom : innerHeight;
+    if (r.top >= oben && r.bottom <= unten) return; var d = r.top - oben - 12, ziel = schmal || !sc || sc.scrollHeight <= sc.clientHeight + 1 ? window : sc; if (r.top >= oben && r.height > unten - oben) return;
+    ziel.scrollBy({ top: d, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function inhalt(el) { var k = el.cloneNode(true); k.querySelectorAll('.ar-lies,.rl-why,.rl-foot').forEach(function (x) { x.remove(); }); var s = k.querySelector('.rl-steps [aria-current=step]'); return (s ? s.textContent : '') + '|' + k.textContent.replace(/[\d.,−-]+/g, '').slice(0, 1500); }
+  var LIES_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7"/></svg>', STOPP_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>';
+  function knoepfe(ort) {
+    if (!kann) return; var el = ort.el, d = el.querySelector('.ar-lies'), auf = spricht() && liest.ort === ort, nochmal = !auf && !!(liest && liest.ort === ort);
+    var top = el.querySelector('.rl-top'), h = el.querySelector('h2');
+    if (!top && !h) { if (d) d.remove(); return; }
+    if (!d) {
+      d = document.createElement('div'); d.className = 'ar-lies'; d.innerHTML = '<button type="button" class="ar-lies-t"></button><button type="button" class="ar-lies-b"></button>';
+      if (top) top.appendChild(d); else { var kopf = h.parentNode === el ? h : h.parentNode; kopf.parentNode.insertBefore(d, kopf.nextSibling); d.classList.add('frei'); }
+      d.querySelector('.ar-lies-b').addEventListener('click', function (e) { e.stopPropagation(); if (spricht() && liest.ort === ort) stopp(); else lesen(ort); });
+      d.querySelector('.ar-lies-t').addEventListener('click', function (e) { e.stopPropagation(); tempo = TEMPO[(TEMPO.indexOf(tempo) + 1) % TEMPO.length]; merke('ar-read-rate', tempo); if (liest && !liest.fertig) { var L = liest; satz = null; clearTimeout(L.uhr); syn.cancel(); L.i = Math.max(0, L.i - 1); weiter(L); } orte.forEach(knoepfe); });
+    }
+    var b = d.querySelector('.ar-lies-b'), t = d.querySelector('.ar-lies-t'), D = de(), txt = ort.stumm ? (D ? 'Keine Stimme gefunden' : 'No voice found') : auf ? 'Stop' : D ? (nochmal ? 'Nochmal' : 'Vorlesen') : nochmal ? 'Read again' : 'Read aloud';
+    if (b.dataset.z !== txt) { b.dataset.z = txt; b.innerHTML = (auf ? STOPP_I : LIES_I) + '<span>' + txt + '</span>'; b.setAttribute('aria-pressed', auf ? 'true' : 'false'); }
+    t.hidden = !auf; t.textContent = tempo + '×'; t.setAttribute('aria-label', (D ? 'Tempo ' : 'Reading speed ') + tempo);
+  }
+  function neu(ort) {
+    knoepfe(ort); if (!liest || liest.ort !== ort) return;
+    if (!ort.el.querySelector('.rl-top') && !ort.el.querySelector('h2')) { stopp(); return; }
+    if (inhalt(ort.el) === liest.inhalt) return;
+    // neuer Schritt: gleich weiterlesen, kurz warten, bis die Seite ihre Werte in den Text gesetzt hat
+    clearTimeout(ort.uhr); var L = liest; satz = null; clearTimeout(L.uhr); syn.cancel(); ort.uhr = setTimeout(function () { if (liest === L) lesen(ort); }, 200);
+  }
+  function beobachte(el) {
+    if (!el || orte.some(function (o) { return o.el === el; })) return; var ort = { el: el }; orte.push(ort);
+    new MutationObserver(function () { neu(ort); }).observe(el, { childList: true }); knoepfe(ort);
+  }
+
+  // ---------------- Anschluss an die Seite ----------------
+  // nach einer Antwort die Erklärung lesen, wenn gerade vorgelesen wird
+  function klick(e) {
+    var b = e.target.closest && e.target.closest('.rl-q button'); if (!b || b.disabled) return;
+    setTimeout(function () {
+      if (!b.classList.contains('ok') && !b.classList.contains('bad')) return;
+      var why = b.closest('.rl-q').querySelector('.rl-why'); if (liest && why && !why.hidden) lesen(liest.ort, [{ e: why, t: textVon(why) }]);
+    }, 0);
+  }
+  function anschluss() {
+    document.addEventListener('click', klick, true);
+    ['les-view', 'lesText', 'doc', 'info', 'art'].forEach(function (i) { beobachte(document.getElementById(i)); });
+    if (kann) { try { syn.getVoices(); syn.cancel(); } catch (e) {} }
+    window.addEventListener('pagehide', function () { stopp(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden && liest) stopp(); });
+  }
+  anschluss();
+  return { beobachte: beobachte, sprich: sprich, stopp: stopp, bloecke: bloecke, zustand: function () { return { liest: !!liest, spricht: spricht(), orte: orte.length }; } };
 })();
 </script>
 <script>
@@ -4972,25 +5132,6 @@ function drawSize() {
 for (let i = 0; i < NP; i++) HM.hide(i); HM.set(1, V(0, HIP, 0), 0, 0, HM.POSE.stand); HM.done();
 const hmShow = on => { for (const k in HM.IM) HM.IM[k].visible = on; };
 function placeHuman() { const h = sizeL(), x = h > 12 ? h * 0.05 + 2 : Math.max(0.55, h * 0.35); HM.set(1, V(x, HIP, h > 12 ? 2 : -0.1), -Math.PI / 2 + 0.35, 0, HM.POSE.stand); HM.done(); }
-/* ---- 55-ton.js ---- */
-// Hörprobe: was nach dem Empfänger aus dem Kopfhörer kommt, mit denselben Einstellungen wie im Bild. Sprache aus Obertönen mit wandernden Formanten.
-let AU = null, AUS = null;
-function hush() { if (AUS) { try { AUS.stop(); } catch (e) {} AUS = null; } }
-const VOW = [[730, 1090], [530, 1840], [270, 2290], [570, 840], [300, 870], [730, 1090]];
-function soundOf(q, sr) {
-  const T0 = q.kind === 'key' ? 3.4 : 2.0, N = Math.floor(T0 * sr), out = new Float32Array(N), voice = q.src === 'voice', K = 24, ph = new Float64Array(K), noise = () => Math.random() * 2 - 1; let amps = new Float32Array(K), p1 = 0, on = 0;
-  for (let i = 0; i < N; i++) {
-    const t = i / sr; let y = 0; if (q.kind === 'am' || q.kind === 'ssb' || q.kind === 'fm') {
-      let a = 0, b = 0; const sh = q.kind === 'ssb' && q.bfo ? q.off * 140 : 0;
-      if (voice) { const f0 = 128 + 14 * Math.sin(t * 5.2) - 10 * t, u = clamp(t / T0, 0, 0.999) * (VOW.length - 1), k = u | 0, w = smooth(u - k, 0.35, 0.65), F = [0, 1].map(j => lerp(VOW[k][j], VOW[k + 1][j], w)), syl = 0.35 + 0.65 * Math.pow(Math.abs(Math.sin(u * Math.PI)), 0.5);
-        if (i % 64 === 0) for (let n = 0; n < K; n++) { const f = f0 * (n + 1); amps[n] = (0.9 / (1 + ((f - F[0]) / 90) ** 2) + 0.55 / (1 + ((f - F[1]) / 120) ** 2) + 0.05) * (f < 3200 ? 1 : 0) * 0.62; } for (let n = 0; n < K; n++) { ph[n] += TAU * (f0 * (n + 1) + sh) / sr; a += amps[n] * syl * Math.cos(ph[n]); b += amps[n] * syl * Math.sin(ph[n]); } }
-      else { ph[0] += TAU * (q.n * 500 + sh) / sr; a = Math.cos(ph[0]); b = Math.sin(ph[0]); }
-      y = q.kind === 'am' ? Math.max(0, 1 + q.m * a) - 1 : q.kind === 'ssb' ? (q.bfo ? a : Math.hypot(a, b) - 0.6) * q.m : a; y += noise() * (q.kind === 'fm' ? 0.004 : 0.02);
-    } else if (q.kind === 'key') { const w = R.key(clamp(t / 3.2, 0, 0.9999)); on += (w - on) * 0.01; p1 += TAU * 800 / sr; y = (q.bfo ? on * Math.cos(p1) : 0) + noise() * (0.035 - 0.025 * on); } else if (q.kind === 'pulse') y = (t * 180 * q.prf) % 1 < q.pw / 100 ? 0.8 : -0.1; else if (q.kind === 'psk') y = R.BITS[Math.floor(t * 1200) * 5 % 8] ? 0.4 : -0.4; else y = noise() * 0.012;
-    out[i] = clamp(y, -1.2, 1.2) * 0.3 * smooth(t, 0, 0.02) * smooth(T0 - t, 0, 0.05);
-  } return out;
-}
-function hear() { hush(); const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { AU = AU || new A(); if (AU.state === 'suspended') AU.resume(); const sr = 22050, d = soundOf(sig(), sr), b = AU.createBuffer(1, d.length, sr); b.copyToChannel(d, 0); AUS = AU.createBufferSource(); AUS.buffer = b; AUS.connect(AU.destination); AUS.start(); } catch (e) { console.warn('Ton', e); } }
 /* ---- 60-lektionen.js ---- */
 // Lektionen: Text, Knöpfe, Prüfungstipp und eine Frage. «set» stellt Szene, Zustand und Ansicht ein.
 // Inhalt nach den EASA-Lernzielen 062 01 (Basic Radio Propagation Theory): Wellen, Modulation, Antennen.
@@ -5118,21 +5259,21 @@ const LESSONS = [
     set: { mode: 'mod', view: 'all', kind: 'key', side: 'tx' },
     b: `<p>A steady <b>carrier</b> says nothing. To carry a message, something about it has to change. The oldest way: switch it <b>on and off</b> with a key. This is called <b>keying</b>. Here the identifier ZUE.</p>
 <ul><li>A receiver alone makes no sound from a keyed carrier. It adds a second frequency close by, the <b>BFO</b> (beat frequency oscillator). The difference between the two is an audible tone.</li><li>Some NDBs send their identifier like this. On the ADF you select BFO or TONE to hear it.</li></ul>`,
-    acts: [['kind:cw', 'Carrier only'], ['kind:key', 'Morse'], ['side:rx', 'Receiver'], ['bfo:0', 'BFO off'], ['bfo:1', 'BFO on'], ['hear:1', 'Listen']],
+    acts: [['kind:cw', 'Carrier only'], ['kind:key', 'Morse'], ['side:rx', 'Receiver'], ['bfo:0', 'BFO off'], ['bfo:1', 'BFO on']],
     x: 'N0N A1A: NDB with a keyed carrier, BFO needed to hear the identifier. N0N A2A: the identifier is a keyed audio tone on the carrier, no BFO needed. During identification an A1A beacon interrupts its carrier and the needle may wander.',
     q: { q: 'An NDB is marked N0N A1A. What do you need to hear its identifier?', a: ['The BFO switched on', 'The BFO switched off', 'A second VHF receiver', 'Nothing, it is audible anyway'], c: 0, why: 'A1A is a carrier that is only switched on and off. It contains no tone, the BFO has to make one.' } },
   { t: 'Amplitude modulation', s: 'How your voice rides on VHF', labels: ['Voice', 'Carrier', 'Modulated wave', 'Audio'],
     set: { mode: 'mod', view: 'all', kind: 'am', src: 'voice', m: 0.8, side: 'tx' },
     b: `<p>Top: the <b>voice</b> from the microphone. Middle: the <b>carrier</b>. Bottom: the voice makes the carrier stronger and weaker. Its outline, the <b>envelope</b>, is a copy of the voice. The frequency of the carrier does not change.</p>
 <ul><li>This is <b>AM</b>, used by all civil VHF radio (118 to 137 MHz).</li><li>In the receiver a <b>diode</b> keeps only one half of the wave and a <b>filter</b> smooths it. What remains is the voice.</li><li>AM is simple, and if two stations send at once you usually notice it: both are heard, with a whistle.</li></ul>`,
-    acts: [['side:tx', 'Transmitter'], ['side:rx', 'Receiver'], ['src:tone', 'One tone'], ['src:voice', 'Voice'], ['hear:1', 'Listen']],
+    acts: [['side:tx', 'Transmitter'], ['side:rx', 'Receiver'], ['src:tone', 'One tone'], ['src:voice', 'Voice']],
     x: 'VHF communication is A3E: amplitude modulation, double sideband, analogue, telephony. Modulation is the process of putting information on a carrier. Demodulation gets it back.',
     q: { q: 'What changes in the carrier with amplitude modulation?', a: ['Its strength', 'Its frequency', 'Its speed', 'Its polarisation'], c: 0, why: 'The amplitude follows the audio signal. The carrier frequency stays the same.' } },
   { t: 'Modulation depth', s: 'Too little, just right, too much', labels: ['Modulated wave', 'Envelope', 'Audio'],
     set: { mode: 'mod', view: 'wav', kind: 'am', src: 'tone', n1: 2, m: 0.7, side: 'tx' },
     b: `<p>The <b>modulation depth</b> tells how much the message changes the carrier. At 100 % the wave just touches zero.</p>
 <ul><li><b>Too low</b>: the carrier arrives, but the voice is quiet.</li><li><b>Above 100 %</b>: the carrier is cut off in the troughs. The voice is <b>distorted</b>, and new frequencies appear beside the channel (red bars). This is <b>overmodulation</b>.</li><li>Do not shout into the microphone. Speak normally, close to it.</li></ul>`,
-    acts: [['m:20', '20 %'], ['m:70', '70 %'], ['m:100', '100 %'], ['m:150', '150 %, too much'], ['side:rx', 'Receiver'], ['hear:1', 'Listen']],
+    acts: [['m:20', '20 %'], ['m:70', '70 %'], ['m:100', '100 %'], ['m:150', '150 %, too much'], ['side:rx', 'Receiver']],
     x: 'Depth of modulation = amplitude of the audio / amplitude of the carrier × 100 %. The ILS uses this idea: the difference in depth of modulation (DDM) of the 90 Hz and 150 Hz tones moves the needle.',
     q: { q: 'What happens when the modulation depth exceeds 100 %?', a: ['The signal is distorted and spreads into other channels', 'The range doubles', 'The carrier frequency rises', 'The voice becomes clearer'], c: 0, why: 'The carrier is cut off during part of the cycle. The envelope is no longer a copy of the voice, and extra frequencies are created.' } },
   { t: 'Sidebands and bandwidth', s: 'Where the message really sits', labels: ['Carrier line', 'Lower sideband', 'Upper sideband', '8.33 kHz channel'],
@@ -5146,7 +5287,7 @@ const LESSONS = [
     set: { mode: 'mod', view: 'all', kind: 'ssb', src: 'tone', n1: 4, m: 1, side: 'tx' },
     b: `<p>Both sidebands say the same, and the carrier says nothing. So leave out the <b>carrier</b> and one <b>sideband</b> and put all the power into the other. That is <b>SSB</b>.</p>
 <ul><li>It needs <b>half the bandwidth</b> and reaches further with the same power. This matters on the crowded HF bands.</li><li>If nobody speaks, nothing is sent.</li><li>The receiver has to <b>add the missing carrier</b>. If it is slightly off, all the voices sound too high or too low.</li><li>Aviation HF uses the <b>upper</b> sideband (USB).</li></ul>`,
-    acts: [['side:tx', 'Transmitter'], ['side:rx', 'Receiver'], ['src:voice', 'Voice'], ['off:1', 'Slightly off tune'], ['off:0', 'On tune'], ['hear:1', 'Listen']],
+    acts: [['side:tx', 'Transmitter'], ['side:rx', 'Receiver'], ['src:voice', 'Voice'], ['off:1', 'Slightly off tune'], ['off:0', 'On tune']],
     x: 'HF two-way communication and VOLMET on HF use SSB, class J3E. Advantages: less power needed, less bandwidth, better signal-to-noise ratio. If the HF set is in AM mode, an SSB station sounds like Donald Duck.',
     q: { q: 'What is an advantage of SSB over double sideband AM?', a: ['Half the bandwidth and all the power in the message', 'It needs no receiver tuning', 'It is free of static', 'It works without an antenna tuner'], c: 0, why: 'The carrier and one sideband are left out. The power goes into the remaining sideband, which holds the full message.' } },
   { t: 'Frequency modulation', s: 'The height stays, the spacing changes', labels: ['Modulated wave', 'Audio'],
@@ -5206,7 +5347,7 @@ function buildLessons() {
   LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'antennen', open(k) { openLesson(k); }, act, isActive });
 }
 function openLesson(k) {
-  const l = LESSONS.filter(x => x.t)[k], s = l.set; Object.assign(S, S0); hush(); S.t = 0; lap = 0; S.play = true;
+  const l = LESSONS.filter(x => x.t)[k], s = l.set; Object.assign(S, S0); S.t = 0; lap = 0; S.play = true;
   for (const q in s) if (q !== 'mode' && q !== 'view') S[q] = s[q]; setMode(s.mode, s.view, true); syncUi();
 }
 /* ---- 70-start.js ---- */
@@ -5240,7 +5381,7 @@ function placeFloor() {
 }
 function setMode(m, view, force) {
   const same = S.mode === m && !force; S.mode = m; for (const k in PLACES) PLACES[k].visible = false; PLACES[m].visible = true; if (m === 'size') ACG.visible = true; hmShow(m === 'size');
-  if (m === 'typ' && (S.type === 'dipole' || S.type === 'mono')) S.type = 'yagi'; if (m === 'ac') drawAc(); if (m === 'size') { drawSize(); placeHuman(); } placeFloor(); controls.minDistance = m === 'size' ? 0.01 : 0.6; controls.maxDistance = m === 'ac' ? 170 : m === 'size' ? 1500 : 40; if (m !== 'mod') hush();
+  if (m === 'typ' && (S.type === 'dipole' || S.type === 'mono')) S.type = 'yagi'; if (m === 'ac') drawAc(); if (m === 'size') { drawSize(); placeHuman(); } placeFloor(); controls.minDistance = m === 'size' ? 0.01 : 0.6; controls.maxDistance = m === 'ac' ? 170 : m === 'size' ? 1500 : 40;
   buildViews(); go(view || (same ? S.view : 'all'), force && false); changed();
 }
 // Freie Fläche im Bild neben Wertekarte, Knöpfen und Zeitleiste. Das Bild rückt in ihre Mitte (setViewOffset)
@@ -5364,8 +5505,8 @@ function act(c) {
   else if (k === 'type') { S.play = true; if (v === 'dipole' || v === 'mono') { S.type = v; S.gnd = v === 'mono'; S.L = 0.5; setMode('dip', S.show === 'pat' ? 'pat' : S.gnd ? 'gnd' : 'all', true); } else { S.type = v; setMode('typ', v === 'loop' ? 'loop' : 'all', true); } }
   else if (k === 'L') { to('dip'); S.L = +v / 100; if (S.view === 'near') go('near'); } else if (k === 'gnd') { to('dip'); S.gnd = v === '1'; S.type = S.gnd ? 'mono' : 'dipole'; buildViews(); go(S.show === 'pat' ? 'pat' : S.gnd ? 'gnd' : 'all'); } else if (k === 'show') { to('dip'); S.show = v; S.play = true; if (v !== 'pat' && (S.view === 'pat' || S.view === 'top')) go(S.gnd ? 'gnd' : 'all'); else if (v === 'pat' && S.view !== 'top') go('pat'); }
   else if (k === 'look') { to('typ'); S.look = v; S.play = true; } else if (k === 'el') { if (S.type !== 'yagi') act('type:yagi'); S.el = +v; } else if (k === 'D') { if (S.type !== 'dish' && S.type !== 'plate') act('type:dish'); S.D = +v; } else if (k === 'n' || k === 'steer') { if (S.type !== 'array') act('type:array'); S[k] = +v; if (k === 'n' && S.view === 'ant') go('ant'); } else if (k === 'turn') { if (S.type !== 'loop') act('type:loop'); S.turn = +v; } else if (k === 'sense') { if (S.type !== 'loop') act('type:loop'); S.sense = v === '1'; }
-  else if (k === 'kind') { to('mod'); S.kind = v; S.play = true; S.bfo = true; S.off = 0; hush(); } else if (k === 'side') { to('mod'); S.side = v; S.play = true; if (S.view === 'wav') go('wav'); } else if (k === 'src') { to('mod'); S.src = v; } else if (k === 'tone') { to('mod'); S.src = 'tone'; S.n1 = +v; } else if (k === 'm') { to('mod'); if (S.kind !== 'ssb') S.kind = 'am'; S.m = +v / 100; } else if (k === 'dev') { to('mod'); S.kind = 'fm'; S.dev = +v; }
-  else if (k === 'pw' || k === 'prf') { to('mod'); S.kind = 'pulse'; S[k] = +v; } else if (k === 'bfo') { to('mod'); S.bfo = v === '1'; if (S.kind !== 'ssb' && S.kind !== 'key') S.kind = 'key'; S.side = 'rx'; } else if (k === 'off') { to('mod'); S.kind = 'ssb'; S.off = +v; S.bfo = true; S.side = 'rx'; } else if (k === 'hear') { to('mod'); if (S.side !== 'rx') { S.side = 'rx'; if (S.view === 'wav') go('wav'); } hear(); }
+  else if (k === 'kind') { to('mod'); S.kind = v; S.play = true; S.bfo = true; S.off = 0; } else if (k === 'side') { to('mod'); S.side = v; S.play = true; if (S.view === 'wav') go('wav'); } else if (k === 'src') { to('mod'); S.src = v; } else if (k === 'tone') { to('mod'); S.src = 'tone'; S.n1 = +v; } else if (k === 'm') { to('mod'); if (S.kind !== 'ssb') S.kind = 'am'; S.m = +v / 100; } else if (k === 'dev') { to('mod'); S.kind = 'fm'; S.dev = +v; }
+  else if (k === 'pw' || k === 'prf') { to('mod'); S.kind = 'pulse'; S[k] = +v; } else if (k === 'bfo') { to('mod'); S.bfo = v === '1'; if (S.kind !== 'ssb' && S.kind !== 'key') S.kind = 'key'; S.side = 'rx'; } else if (k === 'off') { to('mod'); S.kind = 'ssb'; S.off = +v; S.bfo = true; S.side = 'rx'; }
   else if (k === 'plane') { S.plane = v; S.ant = ''; setMode('ac', 'all', true); } else if (k === 'ant') { const p = R.ANT.some(a => a.id === v) ? 'a321' : 'c172', nw = S.mode !== 'ac' || S.plane !== p; S.plane = p; S.ant = v; if (nw) setMode('ac', 'one', true); else { drawAc(); buildViews(); go('one'); } }
   else if (k === 'size') { if (+v > 1) S.sf = +v; setMode('size', 'all', true); } else if (k === 'sf') { S.sf = +v; if (S.mode !== 'size') setMode('size', 'all', true); else { placeHuman(); drawSize(); placeFloor(); go('all'); } }
   changed(); syncUi();
@@ -5400,9 +5541,9 @@ document.addEventListener('keydown', e => {
   cv.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; }); cv.addEventListener('pointerup', e => { if (!dn || S.mode !== 'ac' || Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 6) return; const id = find(e); if (id) act('ant:' + id); }); cv.addEventListener('pointermove', e => { if (S.mode === 'ac' && !e.buttons && e.pointerType === 'mouse') cv.style.cursor = find(e) ? 'pointer' : ''; else if (cv.style.cursor) cv.style.cursor = ''; }); }
 function syncUi() {
   const m = S.mode, sh = (id, on) => { $(id).hidden = !on; }, k = S.kind, tn = tone(); buildViews();
-  sh('#phBox', S.two); sh('#diBox', m !== 'typ'); sh('#lkBox', m === 'typ'); sh('#yaBox', m === 'typ' && S.type === 'yagi'); sh('#dmBox', m === 'typ' && (S.type === 'dish' || S.type === 'plate')); sh('#arBox', m === 'typ' && S.type === 'array'); sh('#loBox', m === 'typ' && S.type === 'loop'); sh('#auBox', tn); sh('#toBox', tn && S.src === 'tone'); sh('#mdBox', k === 'am'); sh('#dvBox', k === 'fm'); sh('#puBox', k === 'pulse'); sh('#bfBox', k === 'ssb' || k === 'key'); sh('#ofBox', k === 'ssb'); sh('#szBox', m === 'size'); sh('#acList', m !== 'size'); $('#heBtn').disabled = k === 'cw';
+  sh('#phBox', S.two); sh('#diBox', m !== 'typ'); sh('#lkBox', m === 'typ'); sh('#yaBox', m === 'typ' && S.type === 'yagi'); sh('#dmBox', m === 'typ' && (S.type === 'dish' || S.type === 'plate')); sh('#arBox', m === 'typ' && S.type === 'array'); sh('#loBox', m === 'typ' && S.type === 'loop'); sh('#auBox', tn); sh('#toBox', tn && S.src === 'tone'); sh('#mdBox', k === 'am'); sh('#dvBox', k === 'fm'); sh('#puBox', k === 'pulse'); sh('#bfBox', k === 'ssb' || k === 'key'); sh('#ofBox', k === 'ssb'); sh('#szBox', m === 'size'); sh('#acList', m !== 'size');
   const lk = S.plane + S.ant; if ($('#acList')._k !== lk) { $('#acList')._k = lk; $('#acList').innerHTML = antList().map(a => `<button type="button" class="ev${a.id === S.ant ? ' now' : ''}" data-act="ant:${a.id}"><span style="color:${kindOf(a.id)}">${R.band(a.f)}</span><b>${a.n}</b><small>${hz(a.f)} · ${a.shape}</small></button>`).join(''); }
-  $$('[data-act]').forEach(b => { if (!/^hear/.test(b.dataset.act)) b.setAttribute('aria-pressed', isActive(b.dataset.act)); }); $$('#camSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
+  $$('[data-act]').forEach(b => { b.setAttribute('aria-pressed', isActive(b.dataset.act)); }); $$('#camSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.view));
   const sl = (id, v, o) => { const e = $(id + 'Sl'); if (+e.value !== v) e.value = v; setOut(id + 'Out', o); };
   sl('#fr', S.f, S.f + ' MHz'); sl('#am', Math.round(S.amp * 100), pc(S.amp)); sl('#ti', S.tilt, S.tilt + '°'); sl('#dp', S.dph, S.dph + '°'); sl('#le', Math.round(S.L * 100), f2(S.L) + ' λ'); sl('#el', S.el, String(S.el)); sl('#di', S.D, S.D + ' λ'); sl('#nn', S.n, `${S.n} × ${S.n}`); sl('#st', S.steer, S.steer + '°'); sl('#tu', S.turn, S.turn + '°'); sl('#to', S.n1, f1(S.n1 / 2) + ' kHz'); sl('#md', Math.round(S.m * 100), pc(S.m)); sl('#dv', S.dev, '± ' + f1(S.dev / 2) + ' kHz'); sl('#pw', S.pw, S.pw + ' % of the cycle'); sl('#pf', S.prf, String(S.prf)); sl('#of', S.off, S.off ? (S.off > 0 ? '+' : '−') + Math.abs(S.off) : 'on tune'); sl('#sf', sfTo(S.sf), hz(S.sf));
   for (const [id, q] of [['lbl', 'labels'], ['hf', 'hf'], ['tw', 'two'], ['iv', 'iv'], ['se', 'sense'], ['bf', 'bfo']]) $('#' + id + 'Btn').checked = S[q];
@@ -5444,7 +5585,7 @@ resize(); go(S.view, true); syncUi();
 $('#load').classList.add('done'); setTimeout(() => { $('#hint').classList.add('gone'); }, 9000);
 requestAnimationFrame(tick);
 // Für Prüfungen: hold(true) hält die Schleife an, step(dt) zeichnet ein Bild
-window.ANT3D = { S, R, act, go, setMode, setTime, syncUi, camera, controls, LESSONS, scene, renderer, LB, AC, soundOf, sig, openLesson: k => LES.open(k, 0), hold: v => { hold = v; }, step: dt => { const n = performance.now(); if (tw) tw.s = n - 1e4; lastUi = lastPanel = 0; frame(n, dt || 0); } };
+window.ANT3D = { S, R, act, go, setMode, setTime, syncUi, camera, controls, LESSONS, scene, renderer, LB, AC, sig, openLesson: k => LES.open(k, 0), hold: v => { hold = v; }, step: dt => { const n = performance.now(); if (tw) tw.s = n - 1e4; lastUi = lastPanel = 0; frame(n, dt || 0); } };
 })();
 </script>
 </body>

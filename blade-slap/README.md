@@ -9,13 +9,12 @@
 - Schale um den Hubschrauber mit dem Lärm in jeder Richtung, getrennt nach vier Quellen
 - Karte des Lärms über Fahrt und Sinken («Spiegelei»), Wirkung von Verzögerung, Kurve und Kälte, Mach-Zahl der Blattspitze
 - R44 (gegen den Uhrzeigersinn), H125 (im Uhrzeigersinn, alles gespiegelt) und H145 mit fünf Blättern
-- Anflug mit 3°, 6° und 9°, Kurven links und rechts, Überflug: Lärmteppich am Boden, Pegel beim Haus, Blick und Ton vom Haus aus mit der Laufzeit des Schalls
-- Gerechneter Ton zum Einschalten: Grundschlag, Knattern, Heckrotor
+- Anflug mit 3°, 6° und 9°, Kurven links und rechts, Überflug: Lärmteppich am Boden, Pegel beim Haus, Blick vom Haus aus mit der Laufzeit des Schalls
 - 25 Lektionen in fünf Gruppen; Übung «Which is quieter?», Regeln und Rechnen mit Zufallswerten
 
 ## Bauen
 
-Die Quellen liegen in `blade-slap/src/`: `page.html`, `base.css` und `js/` (`04-tabelle.js` erzeugte Lärmkarte; `05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `28-dorf.js` Dorf und Messstelle; `31-flug.js` Hubschrauber stellen; `42-zeichen.js` Wirbel, Treffer, Wellen, Schale, Lärmteppich, Schilder; `43-ton.js`; `50-diagramme.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Ablauf, Kameras, Bedienung).
+Die Quellen liegen in `blade-slap/src/`: `page.html`, `base.css` und `js/` (`04-tabelle.js` erzeugte Lärmkarte; `05-rechnen.js` Rechenkern, auch mit `node` prüfbar; `10-basis.js` Zustand; `28-dorf.js` Dorf und Messstelle; `31-flug.js` Hubschrauber stellen; `42-zeichen.js` Wirbel, Treffer, Wellen, Schale, Lärmteppich, Schilder; `50-diagramme.js`; `60-lektionen.js`; `65-uebung.js`; `70-start.js` Ablauf, Kameras, Bedienung).
 
 ```sh
 node blade-slap/src/tabelle.js   # nur wenn sich Wirbel oder Rotor in 05-rechnen.js ändern, etwa 20 s

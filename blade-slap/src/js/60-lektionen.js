@@ -6,17 +6,17 @@ const LESSONS = [
   { g: 'What you hear' },
   { t: 'Four sounds, one helicopter', s: 'Who makes the noise', labels: ['Loudest direction', 'Flight direction'], set: { kt: 80, wake: false, dome: true, view: 'side' },
     b: `<p>An R44 cruises at 80 kt. The bowl under it shows how loud it is in <b>every direction</b>, 150 m away. Its sound has four parts.</p>${CV('src', 'Level of the four sound sources')}<ul><li>Tap a part to see only its own bowl.</li></ul>`,
-    acts: [['solo:', 'All'], ['solo:base', 'Rotor, steady'], ['solo:tail', 'Tail rotor'], ['solo:bvi', 'Blade slap'], ['solo:hsi', 'High speed'], ['ton:1', 'Sound on'], ['ton:0', 'Sound off']],
+    acts: [['solo:', 'All'], ['solo:base', 'Rotor, steady'], ['solo:tail', 'Tail rotor'], ['solo:bvi', 'Blade slap'], ['solo:hsi', 'High speed']],
     x: 'Steady rotor noise has two parts. <b>Loading noise</b> comes from lift and drag and is strongest <b>below</b>. <b>Thickness noise</b> comes from the blade pushing air aside and is strongest <b>in the plane of the rotor</b>.',
     q: { q: 'Which part of the rotor noise is strongest directly below the helicopter?', a: ['Loading noise from the lift of the blades', 'Thickness noise', 'High-speed impulsive noise', 'Noise from the air intakes only'], c: 0, why: 'Lift pushes the air down, so its sound goes mostly downwards. Thickness and high-speed noise stay near the rotor plane.' } },
   { t: 'The beat of the blades', s: 'Blade passing frequency', labels: [], set: { kt: 40, wake: false, hits: false, beat: true, view: 'top', rate: 40 },
     b: `<p>Each blade sends out one pressure wave per turn. This rotor makes ${VAL('bpf')} beats per second. The rings grow with the <b>speed of sound</b>, in the same slow motion as the blades.</p><ul><li>Two blades give a slow chop. Five blades beat so fast that it becomes a hum.</li></ul>`,
-    acts: [['head:r44', 'R44, 2 blades'], ['head:h125', 'H125, 3 blades'], ['head:h145', 'H145, 5 blades'], ['ton:1', 'Sound on'], ['ton:0', 'Sound off']],
+    acts: [['head:r44', 'R44, 2 blades'], ['head:h125', 'H125, 3 blades'], ['head:h145', 'H145, 5 blades']],
     x: '<b>Blade passing frequency</b> = number of blades × revolutions per second. An R44 at 408 RPM: 2 × 6.8 = 13.6 per second.',
     q: { q: 'A 3-blade rotor turns at 390 RPM. Blade passing frequency?', a: ['19.5 per second', '6.5 per second', '130 per second', '39 per second'], c: 0, why: '390 ÷ 60 = 6.5 turns per second, times 3 blades = 19.5.' } },
   { t: 'The tail rotor', s: 'The whine behind', labels: ['Loudest direction'], set: { kt: 80, wake: false, dome: true, solo: 'tail', view: 'behind' },
     b: `<p>The tail rotor is small and turns fast. In the R44 its two blades pass about <b>81 times per second</b>, six times as often as those of the main rotor. The ear hears a <b>higher tone</b>.</p><ul><li>The sound here plays the tail rotor alone.</li></ul>`,
-    acts: [['head:r44', 'R44, open'], ['head:h125', 'H125, open'], ['head:h145', 'H145, Fenestron'], ['ton:1', 'Sound on'], ['ton:0', 'Sound off']],
+    acts: [['head:r44', 'R44, open'], ['head:h125', 'H125, open'], ['head:h145', 'H145, Fenestron']],
     x: 'Higher tones lose more on their way through the air. A <b>Fenestron</b> sounds high and fades quickly with distance. The deep beat of a main rotor carries far.',
     q: { q: 'Why does the main rotor carry further than the tail rotor?', a: ['Low tones are weakened less by the air', 'It is always the louder source close by', 'Its sound travels faster', 'The tail boom blocks the tail rotor'], c: 0, why: 'All tones travel at the same speed, but the air swallows high tones first.' } },
   { t: 'Every tip leaves a vortex', s: 'The wake of a rotor', labels: ['Tip vortex', 'Flight direction'], set: { kt: 60, near: false, hits: false, view: 'rotor' },
@@ -79,7 +79,7 @@ const LESSONS = [
   { g: 'High-speed noise' },
   { t: 'The fastest tip', s: 'Close to the speed of sound', labels: ['Fastest tip', 'Advancing side'], set: { head: 'h125', kt: 130, wave: true, wake: false, view: 'top', rate: 60 },
     b: `<p>At the advancing tip, rotation and airspeed <b>add up</b>. This H125 reaches Mach ${VAL('mach')}. The violet waves leave from there, straight <b>ahead</b>.</p>${CV('mach', 'Mach number of the advancing tip over airspeed')}`,
-    acts: [['kt:80', '80 kt'], ['kt:110', '110 kt'], ['kt:130', '130 kt'], ['kt:140', '140 kt'], ['ton:1', 'Sound on'], ['ton:0', 'Sound off']],
+    acts: [['kt:80', '80 kt'], ['kt:110', '110 kt'], ['kt:130', '130 kt'], ['kt:140', '140 kt']],
     x: 'Tip Mach number = (tip speed from rotation + airspeed) ÷ speed of sound. <b>Compressibility</b> at the advancing tip limits the top speed, just like the stall of the retreating blade.',
     q: { q: 'Tip speed 218 m/s, airspeed 67 m/s, speed of sound 340 m/s. Mach number of the advancing tip?', a: ['0.84', '0.64', '0.44', '0.97'], c: 0, why: '(218 + 67) ÷ 340 = 0.84. The retreating tip only has (218 − 67) ÷ 340 = 0.44.' } },
   { t: 'A cold day is louder', s: 'Temperature and Mach', labels: ['Loudest direction', 'Fastest tip'], set: { head: 'h125', kt: 140, T: -20, dome: true, solo: 'hsi', wake: false, view: 'side' },
@@ -89,12 +89,12 @@ const LESSONS = [
     q: { q: 'Same airspeed and RPM, but the air is much colder. The Mach number of the advancing tip', a: ['increases', 'decreases', 'stays the same', 'becomes zero'], c: 0, why: 'The speed of sound falls with temperature, so the ratio rises.' } },
   { t: 'Two different bangs', s: 'Slap or speed?', labels: ['Loudest direction', 'Blade slap', 'Fastest tip'], set: { head: 'h125', kt: 65, fpm: 600, dome: true, view: 'side' },
     b: `<p>Both sound like chopping, but they need <b>opposite</b> cures. Compare the pressure at the ground.</p>${CV('pulse', 'Sound pressure over one turn')}<ul><li>Slap: narrow spikes, down and ahead, in a descent. High speed: broader pulses, level and ahead, in fast flight.</li></ul>`,
-    acts: [['fly:65,600', 'Slap'], ['fast:1', 'High speed'], ['fly:80,0', 'Quiet cruise'], ['ton:1', 'Sound on'], ['ton:0', 'Sound off']],
+    acts: [['fly:65,600', 'Slap'], ['fast:1', 'High speed'], ['fly:80,0', 'Quiet cruise']],
     x: 'Slap: change the <b>rate of descent</b>. High-speed noise: reduce <b>airspeed</b>.',
     q: { q: 'A helicopter chops loudly in level flight at 140 kt on a freezing day. The most likely reason?', a: ['High Mach number at the advancing tip', 'Blade-vortex interaction', 'Vortex ring state', 'Ground resonance'], c: 0, why: 'Fast, cold and level: compressibility at the advancing tip.' } },
   { t: 'Quieter rotors', s: 'What designers can do', labels: ['Blade slap'], set: { head: 'h145', kt: 65, fpm: 500, wave: true, view: 'rotor', rate: 60 },
     b: `<p>The H145 has <b>five blades</b>. Each carries less, so each vortex is weaker for its size. The beat is ${VAL('bpf')} per second and sounds smoother.</p><ul><li><b>Lower tip speed</b> is the strongest tool, but it costs lift and kinetic energy for an autorotation.</li><li><b>Swept or curved tips</b> meet the vortex bit by bit instead of all at once.</li></ul>`,
-    acts: [['head:r44', '2 blades'], ['head:h125', '3 blades'], ['head:h145', '5 blades'], ['view:top', 'Top'], ['ton:1', 'Sound on'], ['ton:0', 'Sound off']],
+    acts: [['head:r44', '2 blades'], ['head:h125', '3 blades'], ['head:h145', '5 blades'], ['view:top', 'Top']],
     x: 'The <b>Blue Edge</b> blade of the Airbus H160 is bent forward and then back. It is never parallel to a vortex over its whole length. Airbus gives 3 to 4 dB less noise.',
     q: { q: 'How does a double-swept blade reduce blade slap?', a: ['It meets the vortex bit by bit, not over its whole length at once', 'It makes no tip vortex', 'It turns faster', 'It keeps the vortex inside the hub'], c: 0, why: 'The small pulses are spread out in time and no longer add up.' } },
   { g: 'Flying quietly' },
@@ -119,8 +119,8 @@ const LESSONS = [
     x: 'NASA and FAA flight tests with eight to ten helicopter types gave the same order: <b>level turns are quieter than descending turns</b>, and in a descent turning away from the advancing blade is quieter.',
     q: { q: 'You must turn over a village. What is best for noise?', a: ['A level, gentle turn away from the advancing blade', 'A tight descending turn', 'A decelerating turn towards the advancing blade', 'A series of quick reversals'], c: 0, why: 'Low load, no descent, and the loud side points away from the ground.' } },
   { t: 'Listen from the house', s: 'You hear it before you see it', labels: ['Helicopter'], set: { kind: 'app', path: 'norm', view: 'house', from: 55 },
-    b: `<p>You stand beside the microphone. Turn the <b>sound on</b> and wait. Level now: ${VAL('Lh')}. The sound arrives late: the helicopter is ${VAL('d')} away, so what you hear is ${VAL('late')} old.</p>${CV('src', 'Level of the four sound sources at the house')}`,
-    acts: [['ton:1', 'Sound on'], ['ton:0', 'Sound off'], ['path:flat', '3°'], ['path:norm', '6°'], ['path:steep', '9°'], ['re:v', 'Near the village']],
+    b: `<p>You stand beside the microphone. Watch the level while the helicopter comes closer. Level now: ${VAL('Lh')}. The sound arrives late: the helicopter is ${VAL('d')} away, so what you hear is ${VAL('late')} old.</p>${CV('src', 'Level of the four sound sources at the house')}`,
+    acts: [['path:flat', '3°'], ['path:norm', '6°'], ['path:steep', '9°'], ['re:v', 'Near the village']],
     x: 'Impulsive noise annoys more than a steady sound of the same level. The meter shows dB(A), the ear reacts to the <b>bangs</b>.',
     q: { q: 'Sound travels about 340 m per second. A helicopter is 1,700 m away. How old is the sound you hear?', a: ['5 s', '2 s', '0.2 s', '17 s'], c: 0, why: '1,700 ÷ 340 = 5 s.' } },
   { t: 'Safety comes first', s: 'Limits of the quiet approach', labels: ['Old vortices'], set: { kt: 30, fpm: 1000, view: 'side' },
@@ -153,7 +153,7 @@ function act(c) {
   const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1), n = +v, wieder = () => { const t = S.from; neuFlug(); startAt(t || 0); };
   switch (k) {
     case 'view': go(v); break; case 'kt': case 'fpm': case 'dec': case 'bank': case 'T': S[k] = n; break; case 'fly': [S.kt, S.fpm] = v.split(',').map(Number); S.dec = S.bank = 0; S.T = 15; break; case 'fast': S.kt = 140; S.fpm = 0; S.T = -20; break;
-    case 'head': S.head = v; if (disc()) go(S.view, true); else { wieder(); go(S.view, true); } break; case 'dome': case 'wave': S[k] = v === '1'; break; case 'solo': S.solo = v; S.hits = v === '' || v === 'bvi'; break; case 'ton': S.ton = v === '1'; if (S.ton) { S.play = true; S.ps = null; } break;
+    case 'head': S.head = v; if (disc()) go(S.view, true); else { wieder(); go(S.view, true); } break; case 'dome': case 'wave': S[k] = v === '1'; break; case 'solo': S.solo = v; S.hits = v === '' || v === 'bvi'; break;
     case 'ps': if (v === 'hit') { const e = CN && evA(); halte(e ? e.p : 38 * DEG); } else if (n < 0) { S.ps = null; S.play = true; } else halte(n * DEG); break; case 'path': S.path = v; S.from = { flat: 138, norm: 55, steep: 50 }[v]; wieder(); if (S.view !== 'map' && S.view !== 'house') go(S.view, true); break; case 'turn': S.side = v === 'R' ? 'R' : 'L'; S.lev = v === 'V'; wieder(); go(S.view, true); break; case 'ft': S.ft = n; wieder(); if (S.view !== 'map') go(S.view, true); break;
     case 're': startAt(v === 'v' ? Math.max(0, (FL.M.vill || 20) - 14) : 0); S.play = true; if (S.view !== 'map') go(S.view, true); break;
   }
@@ -161,5 +161,5 @@ function act(c) {
 }
 function lesActive(c) {
   const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1), n = +v;
-  switch (k) { case 'view': case 'head': case 'path': return S[k] === v; case 'solo': return (S.solo || '') === v; case 'kt': case 'fpm': case 'dec': case 'bank': case 'T': case 'ft': return S[k] === n; case 'fly': return v === S.kt + ',' + S.fpm && !S.dec && !S.bank; case 'fast': return S.kt === 140 && S.T === -20; case 'dome': case 'wave': case 'ton': return !!S[k] === (v === '1'); case 'ps': if (v === 'hit') { const e = CN && evA(); return !!e && S.ps !== null && Math.abs(S.ps - e.p) < 0.01; } return n < 0 ? S.ps === null : S.ps !== null && Math.abs(S.ps - n * DEG) < 0.01; case 'turn': return S.lev ? v === 'V' : v === S.side; } return false;
+  switch (k) { case 'view': case 'head': case 'path': return S[k] === v; case 'solo': return (S.solo || '') === v; case 'kt': case 'fpm': case 'dec': case 'bank': case 'T': case 'ft': return S[k] === n; case 'fly': return v === S.kt + ',' + S.fpm && !S.dec && !S.bank; case 'fast': return S.kt === 140 && S.T === -20; case 'dome': case 'wave': return !!S[k] === (v === '1'); case 'ps': if (v === 'hit') { const e = CN && evA(); return !!e && S.ps !== null && Math.abs(S.ps - e.p) < 0.01; } return n < 0 ? S.ps === null : S.ps !== null && Math.abs(S.ps - n * DEG) < 0.01; case 'turn': return S.lev ? v === 'V' : v === S.side; } return false;
 }

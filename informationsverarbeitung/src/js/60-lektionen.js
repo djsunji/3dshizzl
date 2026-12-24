@@ -45,9 +45,8 @@ const LESSONS = [
   { t: 'Picking one voice', s: 'Selective attention',
     set: { mode: 'radio' },
     b: `<p>You are <b>Alpine 214</b>. Many crews are on the frequency. Answer only your own calls. Press <b>Start</b> in the picture.</p>
-<p>If you like, let the calls be read out loud.</p>
 <ul><li class="lr" data-r="radio"></li><li>Your callsign gets through even when you are busy. This is the <b>cocktail party effect</b>.</li><li>The rest is filtered out and hardly reaches memory: the last question shows it.</li><li><b>Similar callsigns</b> slip through the filter. That is why ATC changes them or warns you.</li></ul>`,
-    acts: [['voice:1', 'Read the calls out loud'], ['voice:0', 'Text only']],
+    acts: [['view:eye', 'Captain\'s eyes'], ['view:ck', 'Cockpit']],
     x: 'Selective attention: concentrating on one source and suppressing others. Cocktail party effect: a personally important signal, such as your callsign, breaks through.',
     q: { q: 'You talk to your colleague and still react when your callsign is called. What is this called?', a: ['Cocktail party effect', 'Divided attention', 'Environmental capture', 'Echoic decay'], c: 0, why: 'Important signals pass the filter although your attention is somewhere else.' } },
   { t: 'Two things at once', s: 'Divided attention',
@@ -192,7 +191,7 @@ function isActive(c) {
   if (typeof S[k] === 'boolean') return S[k] === (v === '1'); return String(S[k]) === v;
 }
 // Knöpfe in den Lektionen und im Menü
-const MODEOF = { rate: 'mind', focus: 'mind', rehearse: 'mind', amn: 'mind', srk: 'srk', reps: 'srk', perc: 'perc', ctx: 'perc', face: 'perc', dials: 'perc', lines: 'perc', need: 'need', n: 'react', stress: 'react', moving: 'react', rare: 'react', chunk: 'span', dist: 'span', blank: 'flick', voice: 'radio' };
+const MODEOF = { rate: 'mind', focus: 'mind', rehearse: 'mind', amn: 'mind', srk: 'srk', reps: 'srk', perc: 'perc', ctx: 'perc', face: 'perc', dials: 'perc', lines: 'perc', need: 'need', n: 'react', stress: 'react', moving: 'react', rare: 'react', chunk: 'span', dist: 'span', blank: 'flick' };
 function act(c) {
   const [k, v] = c.split(':');
   if (k === 'tab') { Rahmen.show(v, true); return; }
@@ -203,5 +202,5 @@ function act(c) {
   if (k === 'ctx') S.perc = 'b13'; if (k === 'face') S.perc = 'cube'; if (k === 'dials') S.perc = 'dials'; if (k === 'n') S.rare = false; if (k === 'rare' && !S.rare) S.n = 1; if (k === 'chunk') S.dist = false; if (k === 'dist' && S.dist) S.chunk = false;
   if (k === 'srk') S.reps = { skill: 1000, rule: 50, know: 1 }[v]; if (k === 'reps') S.srk = ['know', 'rule', 'skill'][R.phase(S.reps)];
   const m = MODEOF[k]; if (m && S.mode !== m) { S.play = true; setMode(m); } else if (S.mode === 'srk') { S.t = 0; S.play = true; } else if (S.mode === 'perc' && ['perc', 'lines', 'dials', 'ctx', 'face'].includes(k)) { if (S.pv !== S.perc) go('pfront'); }
-  if (!inStudio() && k !== 'voice') xReset(); changed(); syncUi();
+  if (!inStudio()) xReset(); changed(); syncUi();
 }

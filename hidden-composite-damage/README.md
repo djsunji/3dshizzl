@@ -9,7 +9,7 @@
 - Reiter Impact, «The load afterwards»: die Platte wird zusammengedrückt, die losen Lagen beulen aus und brechen; vier Schadensgrössen gegen Limit Load und Ultimate Load
 - Reiter Fuselage, «The piece»: Bandlader gegen den Rumpf der A350, von aussen, innen, nahe und von der Seite; Tempo und Stossfänger wählbar, Haut durchsichtig
 - Reiter Fuselage, «Whole aircraft»: die fünf Schadenskategorien an der A350-900
-- Reiter Inspect: Platte mit drei Schäden, absuchen mit Lampe, Klopfhammer (mit Ton), Ja/Nein-Gerät, Ultraschall oder Wärmebild; Antippen setzt das Gerät
+- Reiter Inspect: Platte mit drei Schäden, absuchen mit Lampe, Klopfhammer, Ja/Nein-Gerät, Ultraschall oder Wärmebild; Antippen setzt das Gerät
 - Reiter Repair: geklebte Reparatur in sieben Schritten mit wählbarer Schäftung, oder geschraubte Platten
 - 28 Lektionen, je mit Watch, Try it, «Exam tip» und Frage; zwei Fälle: MD-83 in Seattle 2005 und Air Transat 961
 

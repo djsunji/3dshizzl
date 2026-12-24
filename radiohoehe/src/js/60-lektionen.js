@@ -65,7 +65,7 @@ const LESSONS = [
     labels: ['Runway 27'],
     b: `<p>The voice reads the radio height aloud. The numbers matter less than the <b>rhythm</b>: quick calls mean a high descent rate. Now: <b><span data-v="ra"></span></b> with <b><span data-v="vs"></span></b>.</p>
 <ul><li>At 740 ft/min there are about 0.8 seconds between two calls.</li><li>When the flare works the calls come more slowly.</li><li>Try it yourself in the tab <b>Flare</b>.</li></ul>`,
-    acts: [['from:c50,-5', 'Watch again'], ['from:h200,0', 'From 200 ft'], ['voice', 'Voice on or off'], ['view:pilot', 'Pilot'], ['view:chase', 'Behind'], ['view:side', 'Side']],
+    acts: [['from:c50,-5', 'Watch again'], ['from:h200,0', 'From 200 ft'], ['view:pilot', 'Pilot'], ['view:chase', 'Behind'], ['view:side', 'Side']],
     x: 'Automatic callouts come from the radio altimeter, not from the barometric altimeter.',
     q: { q: 'The callouts FIFTY, FORTY, THIRTY come unusually fast. What does that tell you?', a: ['The descent rate is high', 'The runway is short', 'The QNH is wrong', 'The wind is from behind'], c: 0, why: 'The same ten feet are passed in less time.' } },
   { g: 'Terrain below the approach' },
@@ -189,13 +189,11 @@ function startAt(ph, dt) {
 // Knöpfe: «Schlüssel:Wert», mehrere mit | getrennt. view und from haben eigene Regeln, alle anderen setzen einen Wert in S.
 const NUM = { h: 1, bank: 1, pitch: 1, dh: 1, snow: 1, rate: 1 }, BOOL = { caught: 1, g5: 1, area: 1, beam: 1, low: 1 };
 function act(code) {
-  if (code === 'voice') { setVoice(!S.voice); syncUi(); return; }
   let vw = null, fr = null, re = false;
   for (const c of code.split('|')) { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') vw = v; else if (k === 'from') { const [p, d] = v.split(','); fr = [p, +d]; } else { S[k] = NUM[k] ? +v : BOOL[k] ? v === '1' : v; re = true; } }
   if (fr) startAt(...fr); else if (re) { if (isFlight()) { const t = S.t; flight(); S.t = Math.min(t, flEnd() - 1); S.evT = S.t; } acUpdate(); placeAc(-1); }
   if (vw || fr || re) go(vw || S.view); if (!vw || fr) S.play = true; syncUi();
 }
 function lesActive(code) {
-  if (code === 'voice') return S.voice;
   return code.split('|').every(c => { const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1); if (k === 'view') return S.view === v; if (k === 'from') return code.includes('|') && S.from.join() === v; return NUM[k] ? S[k] === +v : BOOL[k] ? S[k] === (v === '1') : S[k] === v; });
 }

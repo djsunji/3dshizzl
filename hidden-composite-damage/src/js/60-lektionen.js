@@ -135,7 +135,7 @@ const LESSONS = [
   { t: 'Look and tap', s: 'Lamp and light hammer', labels: ['Light hammer', 'Found'],
     set: { mode: 'ndt', view: 'all', me: 'tap', u: 0 },
     b: `<p>Three damages hide in this panel. Start with the oldest tools. <b>Touch the panel</b> to place the hammer.</p>
-<ul><li>A <b>lamp</b> held flat shows dents by their shadow. Here the dents are too small.</li><li>The <b>tap test</b>: whole material rings clearly, loose layers sound <b>dull</b>. Switch your sound on.</li><li>It works for thin skins. Here it finds only the damage just under the paint.</li><li>For thick laminates it is not reliable.</li></ul>`,
+<ul><li>A <b>lamp</b> held flat shows dents by their shadow. Here the dents are too small.</li><li>The <b>tap test</b>: whole material rings clearly, loose layers sound <b>dull</b>.</li><li>It works for thin skins. Here it finds only the damage just under the paint.</li><li>For thick laminates it is not reliable.</li></ul>`,
     acts: [['scan:1', 'Search the panel'], ['spot:none', 'Tap a good place'], ['spot:near', 'Tap the shallow one'], ['spot:deep', 'Tap the deep one'], ['me:eye', 'Lamp'], ['me:tap', 'Hammer'], ['see:1', 'Show the damage'], ['see:0', 'Hide it']],
     x: 'Tap test: a clear ring means bonded, a dull sound means a disbond or a delamination. It is only good for thin skins and depends on the ear of the inspector.',
     q: { q: 'During a tap test one spot sounds dull. What does this suggest?', a: ['A disbond or a delamination near the surface', 'Very good bonding', 'A thicker layer of paint', 'A warm surface'], c: 0, why: 'Loose layers do not ring. They absorb the knock.' } },

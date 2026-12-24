@@ -72,13 +72,3 @@ function drawInst() {
   const f1 = $('#inst'), aux = $('#auxF'), a = auxOn(), show = S.inst && !S.quiz && !(S.find && !S.find.done), k = show + '|' + a; if (k !== instK) { instK = k; f1.hidden = !show; aux.hidden = !a; }
   if (!show) return; SM = insC.clientWidth < 200; drawIns(); if (a) AUX[S.aux]();
 }
-/* ---------- Ton ---------- */
-let AC0 = null; const audio = () => { AC0 = AC0 || new (window.AudioContext || window.webkitAudioContext)(); AC0.resume(); return AC0; };
-// Kennung hören: 1,020 Hz, rund sieben Wörter je Minute; Gewitter: Knistern darunter
-function playIdent() {
-  try { const c = audio(), o = c.createOscillator(), g = c.createGain(), u = 0.13; o.frequency.value = 1020; g.gain.value = 0; o.connect(g).connect(c.destination); let t = c.currentTime + 0.05; const t0 = t; for (const [on, n] of identSeq(isReg() ? 'PIN' : 'WLD')) { if (on) { g.gain.setTargetAtTime(0.18, t, 0.004); g.gain.setTargetAtTime(0, t + n * u, 0.004); } t += n * u; } o.start(); o.stop(t + 0.2);
-    if (S.storm) { const L = Math.ceil((t - t0 + 0.4) * c.sampleRate), b = c.createBuffer(1, L, c.sampleRate), D = b.getChannelData(0); let e = 0; for (let i = 0; i < L; i++) { if (Math.random() < 9 / c.sampleRate) e = 0.5 + 0.5 * Math.random(); e *= 0.9994; D[i] = (Math.random() * 2 - 1) * e * 0.35; } const n = c.createBufferSource(); n.buffer = b; n.connect(c.destination); n.start(t0); } } catch (e) {}
-}
-// Dauerton für «Find it»: Lautstärke folgt dem Rahmensignal
-let TONE = null; function toneSet(v) { if (!TONE) return; TONE.g.gain.setTargetAtTime(v * 0.16, AC0.currentTime, 0.03); }
-function toneOn(on) { try { if (on && !TONE) { const c = audio(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 400; g.gain.value = 0; o.connect(g).connect(c.destination); o.start(); TONE = { o, g }; } else if (!on && TONE) { TONE.o.stop(); TONE = null; } } catch (e) { TONE = null; } }

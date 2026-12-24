@@ -171,7 +171,6 @@ const TR_INTRO = {
 };
 const sw = (id, k, fn) => { const e = $(id); e.addEventListener('change', () => { S[k] = e.checked; if (fn) fn(); changed(); syncUi(); }); };
 sw('#lblBtn', 'labels'); sw('#pathBtn', 'paths'); sw('#volBtn', 'vol'); sw('#envBtn', 'env'); sw('#tawsBtn', 'taws');
-sw('#speakBtn', 'speak', () => { if (!S.speak && window.speechSynthesis) speechSynthesis.cancel(); });
 $$('#intrSeg [data-i]').forEach(b => b.addEventListener('click', () => act('intr:' + b.dataset.i)));
 $$('#respSeg [data-r]').forEach(b => b.addEventListener('click', () => act('resp:' + b.dataset.r)));
 $$('#mtnSeg [data-m]').forEach(b => b.addEventListener('click', () => act('mtn:' + b.dataset.m)));
@@ -188,7 +187,7 @@ document.addEventListener('keydown', e => { if (e.key === ' ' && !/INPUT|BUTTON|
 function setOut(id, v) { const e = $(id); if (e.textContent !== v) e.textContent = v; }
 const tTxt = () => Math.floor(S.t + 1e-6) + ' s';
 function syncUi() {
-  [['#lblBtn', 'labels'], ['#pathBtn', 'paths'], ['#volBtn', 'vol'], ['#envBtn', 'env'], ['#tawsBtn', 'taws'], ['#speakBtn', 'speak']].forEach(([i, k]) => { $(i).checked = !!S[k]; });
+  [['#lblBtn', 'labels'], ['#pathBtn', 'paths'], ['#volBtn', 'vol'], ['#envBtn', 'env'], ['#tawsBtn', 'taws']].forEach(([i, k]) => { $(i).checked = !!S[k]; });
   const I = INTR[S.intr], er = effResp();
   $$('#intrSeg [data-i]').forEach(b => b.setAttribute('aria-pressed', b.dataset.i === S.intr));
   $$('#respSeg [data-r]').forEach(b => { const r = b.dataset.r; b.disabled = !I.xp || !I.alt || (r === 'atc' && !I.tcas); b.setAttribute('aria-pressed', r === er); });
@@ -253,9 +252,9 @@ function tick(now) {
   requestAnimationFrame(tick);
   const dt = clamp((now - last) / 1000, 0, 0.1); last = now; // das erste Bild kann einen früheren Zeitstempel haben: nie rückwärts
   if (S.play) {
-    const t0 = S.t; S.t = Math.min(RUN.T, S.t + dt);
+    S.t = Math.min(RUN.T, S.t + dt);
     if (S.t >= RUN.T) { S.play = false; syncUi(); }
-    speakBetween(t0, S.t); updCur(); dirty = true;
+    updCur(); dirty = true;
   }
   place(); follow();
   if (tw) {

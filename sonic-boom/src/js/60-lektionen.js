@@ -19,12 +19,12 @@ const LESSONS = [
     q: { q: 'A supersonic aircraft is exactly overhead in level flight. The observer on the ground hears…', a: ['nothing yet', 'the boom at this moment', 'the boom and then the engine from the front', 'the engine only'], c: 0, why: 'The observer is still outside the cone. The boom comes many seconds later.' } },
   { t: 'Two bangs: the N-wave', s: 'Pressure at the ground', set: { place: 'gnd', view: 'house', ac: 'conc', M: 2, ft: 52, t: 215 }, labels: ['A'],
     b: `<p>The air pressure at house A <b>jumps up</b>, falls <b>below normal</b> and <b>jumps back</b>. Drawn over time it looks like the letter <b>N</b>.</p><ul><li>See the small chart in the picture.</li><li>First jump: the <b>bow shock</b>. Second jump: the <b>tail shock</b>.</li><li>The ear hears each jump as a bang. So a big aircraft gives a <b>double boom</b>.</li><li>Time between them now: <b><span data-v="dt"></span></b>.</li></ul>`,
-    acts: [['set:ac=conc;M=2;ft=52', 'Concorde'], ['set:ac=fa18;M=1.4;ft=36', 'F/A-18C'], ['listen:1', 'Listen']],
+    acts: [['set:ac=conc;M=2;ft=52', 'Concorde'], ['set:ac=fa18;M=1.4;ft=36', 'F/A-18C']],
     x: 'Far from the aircraft the pressure pattern is an N-wave: bow shock, expansion, tail shock. Fighter about 0.1 s, large aircraft 0.3 s and more.',
     q: { q: 'Why does a large supersonic aircraft often cause two bangs?', a: ['The bow shock and the tail shock arrive one after the other', 'It has two engines on each side', 'The boom is reflected by the clouds', 'It passes Mach 1 twice'], c: 0, why: 'Two pressure jumps, one at each end of the N-wave.' } },
   { t: 'How strong is a boom?', s: 'Overpressure in psf', set: { place: 'gnd', view: 'all', ac: 'conc', M: 2, ft: 52, t: 215 }, labels: ['A', 'Boom carpet'],
     b: `<p>The strength is the first pressure jump, the <b>overpressure</b>. It is given in pounds per square foot (psf). 1 psf is about 48 Pa.</p><ul><li>Now: <b><span data-v="psf"></span></b>. That is less than 0.1 % of the normal air pressure.</li><li>The <b>speed</b> of the jump makes it loud, not the size.</li><li>At 1 psf no damage is expected. From 1.5 psf people complain. From 2 to 5 psf minor damage is possible but rare.</li></ul>`,
-    acts: [['set:ac=conc;M=2;ft=52', 'Concorde'], ['set:ac=fa18;M=1.4;ft=36', 'F/A-18C'], ['listen:1', 'Listen'], ['tab:boom', 'Try it yourself']],
+    acts: [['set:ac=conc;M=2;ft=52', 'Concorde'], ['set:ac=fa18;M=1.4;ft=36', 'F/A-18C'], ['tab:boom', 'Try it yourself']],
     x: 'Concorde in cruise: about 1.9 psf (93 Pa) on the ground below the track. The values come from NASA.',
     q: { q: 'What is the usual order of size of the overpressure of a Concorde boom on the ground?', a: ['About 100 Pa', 'About 100 hPa', 'About 1000 hPa', 'About 10 hPa'], c: 0, why: 'Close to 2 psf or 93 Pa. This is about 1 hPa.' } },
   { g: 'How far the boom reaches' },
@@ -50,7 +50,7 @@ const LESSONS = [
     q: { q: 'A supersonic aircraft climbs at constant Mach number. The boom on the ground becomes…', a: ['weaker and the carpet wider', 'stronger and the carpet wider', 'weaker and the carpet narrower', 'stronger and the carpet narrower'], c: 0, why: 'The sound travels further: it loses strength and spreads over a wider strip.' } },
   { t: 'Size and weight', s: 'Concorde and F/A-18C', set: { place: 'gnd', view: 'rear', ac: 'conc', M: 1.7, ft: 48, t: 280 }, labels: ['A', 'Boom carpet'],
     b: `<p>Same height, same Mach number, two aircraft. The larger and heavier one pushes more air aside.</p><ul><li>Overpressure now: <b><span data-v="psf"></span></b>. Duration: <b><span data-v="dt"></span></b>.</li><li>A <b>long</b> aircraft gives a <b>long</b> N-wave.</li><li>Mach number itself has a small effect above about Mach 1.3.</li></ul>`,
-    acts: [['set:ac=conc;M=1.7;ft=48', 'Concorde'], ['set:ac=fa18;M=1.7;ft=48', 'F/A-18C'], ['listen:1', 'Listen']],
+    acts: [['set:ac=conc;M=1.7;ft=48', 'Concorde'], ['set:ac=fa18;M=1.7;ft=48', 'F/A-18C']],
     x: 'The boom depends on weight, size and shape of the aircraft, on altitude, attitude, flight path and the atmosphere. Lift also causes shock waves.',
     q: { q: 'Which change makes the sonic boom on the ground weaker?', a: ['Lower aircraft weight', 'Lower altitude', 'A shorter and thicker aircraft', 'A dive towards the observer'], c: 0, why: 'Less weight needs less lift, so the shock waves are weaker.' } },
   { t: 'Focus boom', s: 'Acceleration through Mach 1', set: { place: 'gnd', view: 'side', ac: 'fa18', M: 1.5, ft: 36, kind: 'acc', t: 130, rays: true, cone: false }, labels: ['Focus line', 'A', 'B'],
@@ -81,7 +81,7 @@ const LESSONS = [
     q: { q: 'What is the main idea of a low-boom aircraft?', a: ['Keep the shocks weak and apart', 'Fly without any shock wave', 'Reflect the boom with the wings', 'Cancel the boom with loudspeakers'], c: 0, why: 'Many weak steps are much quieter than two strong jumps.' } },
   { t: 'X-59 over the houses', s: 'Compare on the ground', set: { place: 'gnd', view: 'house', ac: 'x59', M: 1.4, ft: 55, t: 320 }, labels: ['A'],
     b: `<p>The X-59 also has a cone and a carpet. What changes is the <b>shape of the pressure curve</b> in the chart.</p><ul><li>Many small steps instead of two jumps.</li><li>In the USA, civil supersonic flight over land is <b>banned</b> without a special authorisation. In July 2026 the FAA proposed a <b>noise limit</b> instead.</li><li>NASA will ask people on the ground how they hear the thump.</li></ul>`,
-    acts: [['set:ac=x59;M=1.4;ft=55', 'X-59'], ['set:ac=conc;M=2;ft=52', 'Concorde'], ['listen:1', 'Listen'], ['view:all', 'Whole picture']],
+    acts: [['set:ac=x59;M=1.4;ft=55', 'X-59'], ['set:ac=conc;M=2;ft=52', 'Concorde'], ['view:all', 'Whole picture']],
     x: 'The limits for supersonic flight over land are national rules. ICAO asks its members to protect the public from unacceptable sonic booms.',
     q: { q: 'A low-boom aircraft in level flight at Mach 1.4…', a: ['still trails shock waves over the ground', 'has no Mach cone', 'flies below its cut-off Mach number', 'can only be heard ahead of it'], c: 0, why: 'The waves are weaker and rise slowly, but they are still there.' } },
   { g: 'The area rule' },
@@ -149,7 +149,7 @@ const cap = () => { const l = LIM[S.ac]; S.M = clamp(S.M, l[0], l[1]); S.ft = cl
 const keepPos = u => { if (S.kind !== 'steady') return; plan(); S.t = u * FL.f.T; };
 function act(c) {
   const i = c.indexOf(':'), k = i < 0 ? c : c.slice(0, i), v = i < 0 ? '' : c.slice(i + 1);
-  if (k === 'tab') { Rahmen.show(v, true); return; } if (k === 'view') { go(v); return; } if (k === 'listen') { listen(); return; } if (k === 'task') { startTask(+v); return; }
+  if (k === 'tab') { Rahmen.show(v, true); return; } if (k === 'view') { go(v); return; } if (k === 'task') { startTask(+v); return; }
   if (k === 'scan') { if (S.place !== 'near') setPlace('near', 'all'); S.d = 0; S.scan = true; } else if (k === 'sweep') { if (S.place !== 'area') setPlace('area', 'all'); if (S.mode !== 'real') S.mode = 'slice'; S.x = 0; S.sweep = true; }
   else if (k === 'set') {
     const L = parseSet(v), p = PL_OF[L[0][0]], om = S.mode, ok = S.kind, u0 = FL.f ? S.t / FL.f.T : 0, oa = S.ac + S.ft; for (const [a, b] of L) S[a] = b; cap(); if (L.some(q => q[0] === 'd')) S.scan = false; if (L.some(q => q[0] === 'x')) S.sweep = false; if (L.some(q => q[0] === 't')) S.play = true;

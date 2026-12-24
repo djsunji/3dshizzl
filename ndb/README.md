@@ -8,7 +8,7 @@
 - Rahmenantenne zum Drehen: Maximum, scharfes Minimum, Achterdiagramm, Hilfsantenne und Kardioide. Dazu der Rahmen im A321neo.
 - Region Südwestfrankreich mit echter Küstenlinie, 330 km in jede Richtung: Reichweite über Land und Meer, D- und E-Schicht in wahrer Höhe, Bodenwelle und Raumwelle, zweiter Sender auf derselben Frequenz.
 - Fehler: Nacht und Dämmerung, Küste, Berg, Gewitter, Rumpf (Quadrantal), Querlage, Kegel über dem Sender, Ausfall ohne Warnflagge.
-- Kennung WLD oder PIN als Morseton, A1A und A2A mit BFO.
+- Kennung WLD oder PIN als Morsezeichen, A1A und A2A mit BFO.
 - Find it: selbst der ADF sein, den Rahmen auf das leiseste Signal drehen und die Seite bestimmen, bei Tag und bei Nacht.
 - 21 Lektionen und Übungsfragen nach Thema. A321neo aus dem Repo, Wolken und Gewitter als Volumenwolken.
 

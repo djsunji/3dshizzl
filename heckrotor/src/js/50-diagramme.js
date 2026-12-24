@@ -28,13 +28,3 @@ const CHARTS = {
     const q = CB(), t1 = Math.max(10, S.t), t0 = Math.max(0, t1 - 24), k = chartBase(c, [t0, t1, t1 - t0 > 12 ? 5 : 2], [-150, 150, 50], 'Time, s', 'Yaw rate °/s · pedal %'); lineP(k, LAUF.map(p => [p[0], p[2] * H_().dir * -1]), q.y, 2.2); lineP(k, LAUF.map(p => [p[0], clamp(p[1], -150, 150)]), q.a, 2.8); txt(k, 'Right', t0 + 0.1, 138, 'left'); txt(k, 'Left', t0 + 0.1, -138, 'left'); jetzt(k, S.t); const l = LAUF[LAUF.length - 1]; if (l) { txt(k, 'Yaw rate', l[0], clamp(l[1], -130, 130), 'right', [-6, -11]); txt(k, 'Pedal', l[0], -l[2] * H_().dir, 'right', [-6, 12]); }
   },
 };
-/* ---------- Klang der Blätter (nur auf Knopfdruck) ---------- */
-let AC = null, tonQ = null;
-function ton(m) {
-  if (tonQ) { try { tonQ.g.gain.setTargetAtTime(0, AC.currentTime, 0.04); tonQ.s.stop(AC.currentTime + 0.25); } catch (e) {} tonQ = null; } S.ton = m; if (!m || m === 'off') { S.ton = null; return; }
-  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { S.ton = null; return; }
-  const sr = AC.sampleRate, H = TYP[m === 'even' || m === 'uneven' ? 'h145' : m], fw = H.rpmT / 60, n = Math.round(sr / fw) * Math.round(fw), per = n / Math.round(fw), b = AC.createBuffer(1, n, sr), d = b.getChannelData(0), W = m === 'uneven' ? UNGLEICH : GLEICH(H.nb), R = rnd(99); let lp = 0, mx = 0;
-  if (m === 'md520') { for (let i = 0; i < n; i++) { lp += (R() * 2 - 1 - lp) * 0.16; d[i] = lp * Math.min(1, i / 600, (n - i) / 600); } } else { const w = m === 'r44' ? 0.035 : 0.011; for (let i = 0; i < n; i++) { const a = (i % per) / per; let v = 0; for (const x of W) { let q = a - x / 360; q -= Math.round(q); q /= w; v += -q * Math.exp(-q * q); } d[i] = v; } }
-  for (let i = 0; i < n; i++) mx = Math.max(mx, Math.abs(d[i])); for (let i = 0; i < n; i++) d[i] /= mx || 1; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(m === 'md520' ? 0.10 : m === 'r44' ? 0.42 : 0.16, AC.currentTime, 0.05); s.connect(g); g.connect(AC.destination); s.start(); tonQ = { s, g };
-}
-document.addEventListener('visibilitychange', () => { if (document.hidden) { ton(null); dirty = true; } });

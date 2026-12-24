@@ -39,13 +39,12 @@ function advance(dt) {
 function key(k) {
   if (S.mode === 'bench') return; const m = press(FW, st, k); flashKey(k === 'rclh' ? 'rcl' : k); if (m) say_(m); if (k !== 'to') fwcStep(FW, st, 0.0001, S.mode === 'phase' ? phNow().ph : 0); else fwcStep(FW, st, 0.0001); lastSlow = 0; uiDirty = true;
 }
-/* ---------- Knöpfe: «scn:», «do:», «key:», «one:», «al:», «view:», «tab:», «inj:id@phase», «ph:», «a:», «to:conf=0,park=1», «chart:», «slow:», «sound:1» ---------- */
+/* ---------- Knöpfe: «scn:», «do:», «key:», «one:», «al:», «view:», «tab:», «inj:id@phase», «ph:», «a:», «to:conf=0,park=1», «chart:», «slow:» ---------- */
 const parseO = v => { const o = {}; (v || '').split(',').filter(Boolean).forEach(p => { const [a, b] = p.split('='); o[a] = +b; }); return o; };
 function act(c) {
-  const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1), s = st; if (k !== 'view' && k !== 'sound') msg = '';
+  const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1), s = st; if (k !== 'view') msg = '';
   if (k === 'tab') { Rahmen.show(v, true); return; } if (k === 'view') { go(v); return; } if (k === 'key') { key(v); return; }
   if (k === 'slow') { S.slow = S.slow === +v ? 1 : +v; syncUi(); return; } if (k === 'chart') { S.chart = v; syncUi(); return; }
-  if (k === 'sound') { setSound(!S.sound); return; }
   if (k === 'scn') { const nv = S.mode === 'fly' ? null : SCN[v].view; if (S.mode !== 'fly') setMode('fly', nv); start(v); syncUi(); return; }
   if (k === 'to') { if (S.mode !== 'fly') setMode('fly', 'seat'); start('to', parseO(v)); syncUi(); return; }
   if (k === 'dead') { if (S.mode !== 'fly') setMode('fly', 'out'); start('to', { conf: 0, dead: 1 }); act('do:toga'); return; }
@@ -63,7 +62,7 @@ function act(c) {
 }
 function isAct(c) {
   const i = c.indexOf(':'), k = c.slice(0, i), v = c.slice(i + 1);
-  if (k === 'view') return S.view === v; if (k === 'slow') return S.slow === +v; if (k === 'chart') return S.chart === v; if (k === 'sound') return S.sound;
+  if (k === 'view') return S.view === v; if (k === 'slow') return S.slow === +v; if (k === 'chart') return S.chart === v;
   if (k === 'scn') return S.mode === 'fly' && S.scn === v; if (k === 'dead') return S.scn === 'to' && !!S.opt.dead; if (k === 'a') return S.mode === 'bench' && S.alT === +v;
   if (k === 'to') { const o = parseO(v); return S.mode === 'fly' && S.scn === 'to' && !S.opt.dead && ['conf', 'sb', 'trim', 'park'].every(q => (S.opt[q] === undefined ? { conf: 2, sb: 0, trim: 1, park: 0 }[q] : S.opt[q]) === (o[q] === undefined ? { conf: 2, sb: 0, trim: 1, park: 0 }[q] : o[q])); }
   if (k === 'one' || k === 'al') { if (S.scn !== 'prio' || S.mode !== 'fly') return false; const on = Object.keys(st.f).filter(q => st.f[q]).sort().join('+'); return v === 'none' ? !on : v.includes('+') || k === 'one' ? on === v.split('+').sort().join('+') : !!st.f[v]; }

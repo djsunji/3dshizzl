@@ -17,7 +17,7 @@ const COL = { path: '#22d3ee', az: '#8b5cf6', el: '#ec4899', asr: '#22c55e', cmd
 // scn: vec, thru, drift, desc, sra, par (Drehbuch in 05-rechnen.js) oder gv, gt (Spiel); die Werte darunter gehen in den Flug
 const FLY = { ang: 30, D: 12, alt: 4000, kt: 180, wd: 180, wk: 0, y0: 0, vis: true, clr: true, fail: 'none', end: 2, say: true, cold: false, corr: true, app: 140, bias: 60 };
 const DEF = Object.assign({ scn: 'vec', rate: 6, play: true, from: ['go', 0], beam: 'none', scope: 'ppi', cov: false, mva: false, acc: false, pics: 'none', path: true, plan: true, arrows: false, angle: false, link: true, clouds: true, low: false, ceil: 1500, inst: true }, FLY);
-const S = Object.assign({ view: 'over', labels: true, night: false, voice: false, t: 0, evT: 0, clk: 0, quiz: null, ac: null }, DEF);
+const S = Object.assign({ view: 'over', labels: true, night: false, t: 0, evT: 0, clk: 0, quiz: null, ac: null }, DEF);
 const live = () => S.scn === 'gv' || S.scn === 'gt', radarF = () => S.scn === 'par' || S.scn === 'sra' || S.scn === 'gt', ilsF = () => S.scn === 'vec' || S.scn === 'thru' || S.scn === 'gv';
 let FL = null, FL_KEY = '';
 function flight() {

@@ -10,13 +10,13 @@
 - Wald, tiefer Schnee und Wasser unter dem Flugzeug.
 - Wer die Radiohöhe braucht: TCAS, GPWS, Ansagen, Autoland. Flug auf einen Berghang zu: Das Gerät schaut nach unten, nicht nach vorn.
 - Fehler: −8 ft und RETARD wie bei Turkish Airlines 1951, Übersprechen, doppelter Weg, 5G-Störung, zwei Geräte zeigen Verschiedenes.
-- Flare: selbst nach den Ansagen abfangen, mit Wertung. Auf Wunsch liest eine Stimme die Ansagen vor.
+- Flare: selbst nach den Ansagen abfangen, mit Wertung.
 - 19 Lektionen in vier Gruppen und Übungsfragen nach Thema. Wolken als Volumenwolken.
 - Ansichten: Side, Behind, Pilot, Front, Antennas, Overview.
 
 ## Bauen
 
-Die Quellen liegen in `radiohoehe/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Signal, Echo, Flüge und Übungsfragen, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` bis `27-baeume.js` Gelände und Flugplatz; `30-objekte.js` Flugzeug, Antennen, Schnee, Sendemast; `32-strahl.js` Strahl, Höhenlinie und falsche Echos; `35-wolken.js`; `40-anzeige.js` Anzeigen und Kurven; `60-lektionen.js`; `65-uebung.js` Fragen, Stimme und Abfangen von Hand; `70-start.js` Kameras und Menüs). `build.js` hängt den A321neo, `gemeinsam/volumenwolken.js` und den Rahmen an.
+Die Quellen liegen in `radiohoehe/src/`: `page.html`, `base.css` und `js/` (`05-rechnen.js` Signal, Echo, Flüge und Übungsfragen, auch mit `node` prüfbar; `10-basis.js` Zustand; `20-szene.js` bis `27-baeume.js` Gelände und Flugplatz; `30-objekte.js` Flugzeug, Antennen, Schnee, Sendemast; `32-strahl.js` Strahl, Höhenlinie und falsche Echos; `35-wolken.js`; `40-anzeige.js` Anzeigen und Kurven; `60-lektionen.js`; `65-uebung.js` Fragen und Abfangen von Hand; `70-start.js` Kameras und Menüs). `build.js` hängt den A321neo, `gemeinsam/volumenwolken.js` und den Rahmen an.
 
 ```sh
 node radiohoehe/src/build.js

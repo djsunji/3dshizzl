@@ -42,12 +42,14 @@ function build(id) {
   const legFile = path.join(dir, 'legende.html');
   const legend = fs.existsSync(legFile) ? fs.readFileSync(legFile, 'utf8').replace(/\n$/, '') : '';
   const rahmen = fs.readFileSync(path.join(root, 'gemeinsam', 'rahmen.css'), 'utf8').replace(/\n$/, '');
+  const rjs = fs.readFileSync(path.join(root, 'gemeinsam', 'rahmen.js'), 'utf8'), ab = rjs.indexOf('// ==== Vorlesen');/* Vorlesen: der letzte Teil von rahmen.js */
+  if (ab < 0) throw new Error('Teil «Vorlesen» in gemeinsam/rahmen.js nicht gefunden');
   let out = fs.readFileSync(path.join(kern, 'page.html'), 'utf8');
   const put = (k, v) => { if (!out.includes(k)) throw new Error('Platzhalter ' + k + ' fehlt in page.html'); out = out.split(k).join(v); };
   put('{{TITLE}}', esc(A.title)); put('{{SEARCH}}', esc(A.search)); put('{{H1}}', A.h1 || esc(A.title)); put('{{SUB}}', esc(A.sub));
   put('{{CHIP}}', esc(A.chip)); put('{{CANVAS}}', esc(A.canvas)); put('{{ANIM}}', esc(A.anim[0])); put('{{LEGEND}}', legend); put('{{SRC}}', A.src || '');
-  for (const p of ['/*RAHMEN*/', '/*BOOT*/', '/*JS*/']) if (!out.includes(p)) throw new Error('Platzhalter ' + p + ' fehlt in page.html');
-  out = out.replace('/*RAHMEN*/', () => rahmen).replace('/*BOOT*/', () => boot.replace(/\n$/, '')).replace('/*JS*/', () => js.replace(/\n$/, ''));
+  for (const p of ['/*RAHMEN*/', '/*BOOT*/', '/*JS*/', '/*LESEN*/']) if (!out.includes(p)) throw new Error('Platzhalter ' + p + ' fehlt in page.html');
+  out = out.replace('/*RAHMEN*/', () => rahmen).replace('/*BOOT*/', () => boot.replace(/\n$/, '')).replace('/*JS*/', () => js.replace(/\n$/, '')).replace('/*LESEN*/', () => rjs.slice(ab).replace(/\n$/, ''));
   const outDir = process.env.OUT ? path.join(path.resolve(process.env.OUT), id) : path.join(root, id);
   fs.mkdirSync(outDir, { recursive: true });
   const file = path.join(outDir, process.env.DEBUG ? 'debug.html' : 'index.html');

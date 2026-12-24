@@ -19,7 +19,7 @@ let dirty = true;
 // kind: disc (stetiger Flug, der Rotor läuft in Zeitlupe), app (Anflug), turn (Sinkflugkurve), over (Überflug)
 // wake Wirbelspirale, hits Treffer am Blatt, wave Druckwellen, beat Welle bei jedem Blattdurchgang, dome Lärm nach Richtung, map Lärm am Boden, weg Flugweg
 const DEF = { kind: 'disc', head: 'r44', kt: 60, fpm: 0, dec: 0, bank: 0, T: 15, wake: true, near: true, hits: true, wave: false, beat: false, dome: false, map: true, weg: true, path: 'norm', side: 'L', lev: false, ft: 1000, view: 'rotor', rate: 40, from: 0, ps: null, play: true, t: 0 };
-const S = Object.assign({ labels: true, site: 'field', quiz: null, night: false, ton: false }, DEF);
+const S = Object.assign({ labels: true, site: 'field', quiz: null, night: false }, DEF);
 const HX = () => HD[S.head], disc = () => S.kind === 'disc';
 const SITES = { field: { below: 0 }, pad: { below: 0 }, deck: { below: 32 } };
 const groundY = () => 0;

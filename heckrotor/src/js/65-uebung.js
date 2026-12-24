@@ -29,7 +29,7 @@ const CALC = [
   () => { const P = pick([200, 400, 500]), p = pick([6, 8, 10, 12]), k = P * p / 100; return { set: { k: 'h145', view: 'over' }, q: `A helicopter hovers with ${P} kW in total. The tail rotor takes ${p}%. How much is left for the main rotor (no other losses)?`, a: [P - k + ' kW', k + ' kW', P + k + ' kW', P - 2 * k + ' kW'], why: `${p}% of ${P} kW = ${k} kW. ${P} − ${k} = ${P - k} kW.` }; },
   () => { const s = pick([50, 60, 70]), n = pick([800, 1000, 1200]), a = n * s / 100, b = n - a; return { set: { k: 'md520', view: 'tail' }, q: `A NOTAR helicopter needs ${fmt(n)} N at the tail in the hover. The slots give ${s}%. What must the nozzle give?`, a: [fmt(b) + ' N', fmt(b === a ? a * 1.5 : a) + ' N', fmt(n) + ' N', fmt(b / 2) + ' N'], why: `${fmt(n)} − ${fmt(a)} = ${fmt(b)} N.` }; },
 ];
-const setQ = o => { ton(null); curSet = Object.assign({}, o); setze(curSet); go(S.view); syncUi(); };
+const setQ = o => { curSet = Object.assign({}, o); setze(curSet); go(S.view); syncUi(); };
 const PEDQ = [['frei', 'mit', 1, 'The pilot raises the collective, feet still.', 'More torque reaction needs more tail thrust.'], ['runter', 'runtermit', -1, 'The pilot lowers the collective, feet still.', 'Less torque reaction needs less tail thrust.'], ['ausP', 'auto', -1, 'The engine fails in cruise and the pilot enters autorotation, feet still.', 'The torque reaction is gone, so the tail thrust must go as well.']];
 SZ.ausP = { feet: 'fixed', loop: 12, h0: 260, kt: 60, ev: [[2, { eng: false, vs: -1700 }, ['red', 'Engine failure', 'No torque reaction any more']]] };
 function pedal() {

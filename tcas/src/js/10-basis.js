@@ -69,7 +69,7 @@ const GPWS = { sink: 'Mode 1', dontsink: 'Mode 3', gear: 'Mode 4', gs: 'Mode 5' 
 /* ---------- Zustand ---------- */
 const S = {
   play: true, t: 0, sc: 'tcas', intr: 'a320', resp: 'follow', mtn: 'now', gv: 'gs',
-  labels: true, paths: true, vol: true, taws: false, env: true, speak: false,
+  labels: true, paths: true, vol: true, taws: false, env: true,
   view: 'all', notes: {},
 };
 let RUN = null; // die gerechnete Lage, siehe 40-tcas.js und 45-gpws.js

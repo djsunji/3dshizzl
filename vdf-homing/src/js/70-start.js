@@ -205,7 +205,7 @@ controls.maxDistance = 90; controls.minDistance = 0.002; camera.far = 400; camer
 let tab0 = 'lessons';
 acUpdate(); receive(); placeStation(0); buildLessons(); buildInfo(); applyTheme();
 Rahmen.init({ onTab: n => {
-  if (n !== 'practice') quizOff(); if (n !== 'home') gameOff(); if (n === tab0) return; tab0 = n; hush(); S.play = true;
+  if (n !== 'practice') quizOff(); if (n !== 'home') gameOff(); if (n === tab0) return; tab0 = n; S.play = true;
   if (n === 'practice') { if (!S.quiz) newQuestion(); } else if (n === 'home') gameStart(); else if (n === 'bearing') openBearing(); else if (LES && LES.current >= 0) setupLesson(LES.current); else { Object.assign(S, DEF); restart(); go('over'); syncUi(); }
   changed();
 }, onLayout: resize });

@@ -37,7 +37,7 @@ function frame(c) {
 function camPose(id) {
   const t = heliC(), as = Math.max(0.5, camera.aspect), dist = r => r / (tanF * clamp(as, 0.62, 1.7)), s = S.st;
   if (S.fleet) { const D = dist(as < 1 ? 17.5 : 17); return { t: t.clone().add(V(0, 0.2, 0)), p: t.clone().add(V(-0.88, 0.36, -0.48).normalize().multiplyScalar(D)) }; }
-  if (istNah()) { const [, d, r] = NAHV[id][S.k], c = Math.cos(s.psi), q = Math.sin(s.psi), v = V(d[0] * c - d[2] * q, d[1], d[0] * q + d[2] * c).normalize().multiplyScalar(dist(r)); return frame({ t: t.clone(), p: t.clone().add(v) }); }
+  if (istNah() && NAHV[id]) { const [, d, r] = NAHV[id][S.k], c = Math.cos(s.psi), q = Math.sin(s.psi), v = V(d[0] * c - d[2] * q, d[1], d[0] * q + d[2] * c).normalize().multiplyScalar(dist(r)); return frame({ t: t.clone(), p: t.clone().add(v) }); }
   const D = dist({ over: 8.2, side: 8.4, top: 8.6, behind: 7.2 }[id] * S.zoom);
   if (id === 'top') return frame({ t: t.clone(), p: t.clone().add(V(-D * 0.03, D * 1.03, 0)) });
   if (id === 'behind') { const b = t.clone().add(V(2.0, S.hang ? -0.6 : 0, 0)); return frame({ t: b, p: b.clone().add(V(-D, S.hang ? D * 0.02 : D * 0.2, 0)) }); }
@@ -75,16 +75,15 @@ let MCH = 'anteil', frei = {};
 // Freier Flug: Regler wirken sofort, keine Ereignisse
 function freiAn(o) { Object.assign(frei, o); curSet = Object.assign({ k: S.k, view: S.view, air: S.air, force: S.force, drill: S.drill, kt: 0, vs: 0 }, frei); }
 function freiFlug(o, neu) { const alt = Object.assign({}, S); S.fleet = false; S.ev = null; S.loop = 0; S.sz = null; S.cyc = true; S.hang = false; Object.assign(S, o); freiAn(o); S.h0 = S.kt > 10 || S.vs < 0 || S.vs > 0 ? 120 : 3.2; if (neu) { beginn(); luftRes(); } else { const s = S.st; if (s.gnd || Math.abs(S.h0 - s.h) > 60 && s.h < 12) { s.h = S.h0; luftRes(); } if (S.kt > 10 && alt.kt <= 10 && s.x > -100) s.x = -2600; } S.play = true; }
-$$('#typPick [data-k]').forEach(b => b.addEventListener('click', () => { ton(null); freiFlug({ k: b.dataset.k, m: null, drv: true, eng: true }, true); go(S.view); syncUi(); }));
+$$('#typPick [data-k]').forEach(b => b.addEventListener('click', () => { freiFlug({ k: b.dataset.k, m: null, drv: true, eng: true }, true); go(S.view); syncUi(); }));
 const sl = (id, f) => $(id).addEventListener('input', e => { f(+e.target.value); syncUi(); });
 sl('#ktSl', v => freiFlug({ kt: v })); sl('#vsSl', v => freiFlug({ vs: v })); sl('#mSl', v => { S.m = v; }); sl('#paSl', v => { S.pa = v; }); sl('#pdSl', v => freiFlug({ feet: 'man', pman: -v / 100 * H_().dir }));
 $('#feetSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.f === 'hold') S.psiT = S.st.psi; freiFlug({ feet: b.dataset.f, pman: S.st.ped }); syncUi(); });
 $('#drvBtn').addEventListener('change', e => { freiFlug({ drv: e.target.checked, feet: e.target.checked ? 'hold' : 'fixed' }); if (S.drv) S.psiT = S.st.psi; else say('red', 'Tail drive fails', 'The torque reaction wins'); syncUi(); });
 $('#engBtn').addEventListener('change', e => { freiFlug(e.target.checked ? { eng: true, vs: 0 } : { eng: false, vs: -1700, kt: Math.max(60, S.kt) }); if (!S.eng) say('blue', 'Autorotation', 'The torque reaction is gone'); syncUi(); });
 const SW = [['#airBtn', 'air'], ['#forceBtn', 'force'], ['#drillBtn', 'drill'], ['#slotBtn', 'slots'], ['#statBtn', 'stat'], ['#evenBtn', 'even']];
-for (const [id, k] of SW) $(id).addEventListener('change', e => { S[k] = e.target.checked; if (k === 'even' && S.ton) ton(S.even ? 'even' : 'uneven'); luftRes(); syncUi(); });
+for (const [id, k] of SW) $(id).addEventListener('change', e => { S[k] = e.target.checked; luftRes(); syncUi(); });
 $('#mchSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { MCH = b.dataset.c; syncUi(); } });
-$('#tonBtn').addEventListener('click', () => { ton(S.ton ? null : S.k === 'h145' ? (S.even ? 'even' : 'uneven') : S.k === 'md520' ? 'md520' : 'r44'); syncUi(); });
 const PLAY_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>', PAUSE_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 function togglePlay() { S.play = !S.play; syncUi(); }
 $('#playBtn').addEventListener('click', togglePlay); $('#againBtn').addEventListener('click', () => { vonVorn(); S.play = true; syncUi(); });
@@ -98,7 +97,7 @@ function legendItems() {
 function syncUi() {
   const press = (sel, at, v) => $$(sel).forEach(b => b.setAttribute('aria-pressed', b.dataset[at] === String(v))), H = H_(); press('#typPick [data-k]', 'k', S.fleet ? '' : S.k); press('#camSeg [data-v]', 'v', S.view); press('#feetSeg [data-f]', 'f', S.feet === 'hold' ? 'hold' : 'man'); press('#mchSeg [data-c]', 'c', MCH);
   const m = $('#mSl'); m.min = H.mMin; m.max = H.mMax; m.value = massNow(); setOut('#mOut', fmt(massNow()) + ' kg'); $('#ktSl').value = S.kt; setOut('#ktOut', S.kt + ' kt'); $('#vsSl').value = S.vs; setOut('#vsOut', (S.vs > 0 ? '+' : '') + fmt(S.vs) + ' ft/min'); $('#paSl').value = S.pa; setOut('#paOut', fmt(S.pa) + ' ft'); const pd = Math.round(-S.pman * H.dir * 100); $('#pdBox').hidden = S.feet === 'hold'; $('#pdSl').value = pd; setOut('#pdOut', pd ? Math.abs(pd) + '% ' + (pd > 0 ? 'right' : 'left') : 'neutral');
-  for (const [id, k] of SW) $(id).checked = !!S[k]; $('#drvBtn').checked = S.drv; $('#engBtn').checked = S.eng; $('#slotRow').hidden = S.k !== 'md520'; $('#statRow').hidden = $('#evenRow').hidden = S.k !== 'h145'; $('#tonBtn').textContent = S.ton ? 'Stop the sound' : 'Hear the tail'; $('#cmpCh').dataset.ch = MCH; setOut('#cmpTbl', tabelle());
+  for (const [id, k] of SW) $(id).checked = !!S[k]; $('#drvBtn').checked = S.drv; $('#engBtn').checked = S.eng; $('#slotRow').hidden = S.k !== 'md520'; $('#statRow').hidden = $('#evenRow').hidden = S.k !== 'h145'; $('#cmpCh').dataset.ch = MCH; setOut('#cmpTbl', tabelle());
   const pb = $('#playBtn'); pb.innerHTML = S.play ? PAUSE_I : PLAY_I; pb.setAttribute('aria-label', S.play ? 'Pause' : 'Play'); setOut('#rateBtn', '×' + S.speed); document.body.classList.toggle('flotte', !!S.fleet); setOut('#hudT', H.n + ' · ' + H.dev);
   const it = legendItems(); $('#legend').hidden = !it.length; setOut('#legend', it.map(([c, n]) => `<span><i style="--c:${c}"></i>${n}</span>`).join('')); if (LES) LES.refresh(); drawCharts(true); dirty = true; lastUi = 0;
 }
@@ -125,6 +124,6 @@ function ui(now) { if (now - lastUi < 110) return; lastUi = now; const hh = hudH
 /* ---------- Los ---------- */
 controls.addEventListener('start', () => { tw = null; });
 camera.up.set(0, 1, 0); setze({ k: 'h145', fleet: true, view: 'over', force: false, air: false }); buildLessons(); buildInfo(); buildPractice(); applyTheme();
-Rahmen.init({ onTab: n => { ton(null); if (n === 'practice') { if (!S.quiz) newQuestion(); } else { if (S.quiz) quizOff(); if (n === 'compare') { freiFlug({ kt: S.kt, vs: 0, drv: true, eng: true, feet: 'hold' }, true); S.force = S.drill = S.air = true; go(S.view); } else if (n === 'lessons' && LES && LES.current >= 0) { setupLesson(LES.current); } } syncUi(); dirty = true; }, onLayout: resize });
+Rahmen.init({ onTab: n => { if (n === 'practice') { if (!S.quiz) newQuestion(); } else { if (S.quiz) quizOff(); if (n === 'compare') { freiFlug({ kt: S.kt, vs: 0, drv: true, eng: true, feet: 'hold' }, true); S.force = S.drill = S.air = true; go(S.view); } else if (n === 'lessons' && LES && LES.current >= 0) { setupLesson(LES.current); } } syncUi(); dirty = true; }, onLayout: resize });
 syncUi(); resize(); go(S.view, true); setTimeout(() => $('#hint').classList.add('gone'), 6000);
 requestAnimationFrame(t => { last = t; $('#load').classList.add('done'); tick(t); });
