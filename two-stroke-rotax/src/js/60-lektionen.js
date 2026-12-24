@@ -1,0 +1,192 @@
+// Lektionen: Text, Knöpfe, Prüfungstipp und eine Frage. «set» stellt Teil, Zustand und Ansicht ein.
+// Inhalt nach den EASA-Lernzielen 021 (Kolbenmotor). Quellen und Lehrwerte im README.
+const LESSONS = [
+  { g: 'Two strokes' },
+  { t: 'Small, light and simple', s: 'Meet the Rotax 582', labels: ['Water-cooled cylinders', 'Two carburettors', 'Gearbox', 'Expansion chamber', 'Radiator'],
+    set: { mode: 'e5', view: 'all' },
+    b: `<p>This is a <b>Rotax 582 UL</b>. It has only two cylinders, but it gives <b>48 kW</b> (64 hp). Many ultralights fly with it.</p>
+<ul><li>It is a <b>two-stroke</b>: every piston gives power on <b>every turn</b> of the crankshaft.</li><li>It has <b>no valves and no camshaft</b>. That saves weight and parts.</li><li>It turns fast, up to <b>6,800 rpm</b>. A gearbox slows the propeller down.</li><li>Water cools the cylinders, a radiator cools the water.</li></ul>`,
+    acts: [['view:side', 'Carburettor side'], ['view:back', 'Exhaust side'], ['mode:two', 'Cut one cylinder open']],
+    x: 'Compared with a four-stroke of the same power, a two-stroke is lighter and simpler. The price is more fuel, more noise and a shorter life.',
+    q: { q: 'How often does one cylinder of a two-stroke engine give power?', a: ['Once per turn of the crankshaft', 'Once every two turns', 'Twice per turn', 'Once every four turns'], c: 0, why: 'All steps happen during one move up and one move down. So there is one power stroke in each turn.' } },
+  { t: 'Down: power and fresh gas', s: 'The piston opens the ports', labels: ['Exhaust port', 'Transfer port', 'Crankcase', 'Piston'],
+    set: { mode: 'two', view: 'cyl', rpm: 6500, at: 20, slow: 1 },
+    b: `<p>Watch the piston on its way <b>down</b>. The burnt gas (brown) pushes it. At the same time the piston squeezes the fresh gas (blue) <b>below</b> it.</p>
+<ul><li>First the piston uncovers the <b>exhaust port</b>. The burnt gas shoots out.</li><li>A little later it uncovers the <b>transfer port</b>. Now the squeezed fresh gas flows up into the cylinder.</li><li>The fresh gas pushes the rest of the burnt gas out. This is called <b>scavenging</b>.</li><li>There are no valves. The <b>piston itself</b> opens and closes the ports.</li></ul>`,
+    acts: [['at:40', 'Power'], ['at:105', 'Exhaust opens'], ['at:160', 'Fresh gas flows in'], ['play:1', 'Let it turn']],
+    x: 'In a two-stroke engine the piston controls the ports. The exhaust port opens before the transfer port, so that the pressure falls before the fresh gas comes in.',
+    q: { q: 'Which port does the piston open first on its way down?', a: ['The exhaust port', 'The transfer port', 'Both at the same time', 'The rotary valve'], c: 0, why: 'The pressure of the burnt gas must fall first. Otherwise it would flow down into the crankcase.' } },
+  { t: 'Up: two jobs at once', s: 'Squeeze above, suck below', labels: ['Crankcase', 'Piston', 'Rotary valve', 'Spark plugs'],
+    set: { mode: 'two', view: 'cyl', rpm: 6500, at: 262 },
+    b: `<p>Now the piston moves <b>up</b>. It closes the ports and does two jobs at the same time.</p>
+<ul><li><b>Above</b> it, the mixture is compressed. Shortly before the top, the spark lights it.</li><li><b>Below</b> it, the space gets bigger. The pressure in the crankcase falls <b>below 1 bar</b>, and new mixture flows in.</li><li>So the <b>crankcase</b> is a pump. It must be <b>airtight</b>.</li><li>Then everything starts again: two strokes, one turn.</li></ul>`,
+    acts: [['at:268', 'Ports closed'], ['at:300', 'Squeeze and suck'], ['at:345', 'Spark'], ['play:1', 'Let it turn']],
+    x: 'The crankcase of a two-stroke works as a pump for the mixture. A leaking crankshaft seal lets in extra air, and the mixture becomes too lean.',
+    q: { q: 'Why must the crankcase of a two-stroke engine be airtight?', a: ['It sucks in and compresses the fresh mixture', 'It holds the engine oil under pressure', 'It keeps the cooling water in', 'It muffles the noise'], c: 0, why: 'The space below the piston draws the mixture in and pushes it up through the transfer port.' } },
+  { t: 'A door that turns', s: 'The rotary valve', labels: ['Rotary valve', 'Carburettor', 'Crankcase'],
+    set: { mode: 'two', view: 'valve', rpm: 6500, at: 240 },
+    b: `<p>Between carburettor and crankcase turns a thin <b>disc with a gap</b>. It turns with the crankshaft.</p>
+<ul><li>When the gap passes the opening, the mixture can flow into the crankcase.</li><li>In the 582 it opens <b>130° before</b> top dead centre and closes <b>50° after</b> it.</li><li>Then the disc shuts the way back. The mixture cannot flow back into the carburettor when the piston comes down.</li><li>Other two-strokes use thin <b>reed valves</b> or let the piston open an inlet port.</li></ul>`,
+    acts: [['at:240', 'It opens'], ['at:320', 'Wide open'], ['at:60', 'Closed'], ['slow:0.3', 'Slow motion']],
+    x: 'A two-stroke can control its intake with the piston (piston port), with reed valves or with a rotary valve.',
+    q: { q: 'What does the rotary valve in the Rotax 582 control?', a: ['When mixture flows into the crankcase', 'When burnt gas leaves the cylinder', 'How much cooling water flows', 'The moment of the spark'], c: 0, why: 'The disc sits between carburettor and crankcase. The ports in the cylinder are controlled by the piston.' } },
+  { t: 'An exhaust that helps', s: 'The expansion chamber', labels: ['Expansion chamber', 'Exhaust port', 'Fresh gas in the exhaust'],
+    set: { mode: 'two', view: 'pipe', rpm: 6500, at: 100, play: true, slow: 0.3 },
+    b: `<p>A little fresh gas always slips out through the open exhaust port. The strange shape of the exhaust brings it back.</p>
+<ul><li>The burnt gas sends a <b>pressure wave</b> (orange) into the pipe.</li><li>Where the pipe gets wider, a <b>suction wave</b> (light blue) runs back. It pulls the burnt gas out.</li><li>Where the pipe gets narrow again, a <b>pressure wave</b> (red) runs back. It pushes the fresh gas into the cylinder, just before the port closes.</li><li>The waves always need about the <b>same time</b>. So it only fits well in a narrow range of rpm.</li></ul>`,
+    acts: [['rpm:4000', '4,000 rpm: too early'], ['rpm:6500', '6,500 rpm: just right'], ['at:252', 'The pulse arrives'], ['tab:two', 'Power over rpm']],
+    x: 'A tuned exhaust gives a two-stroke its power, but only near one engine speed. Never change the exhaust: pipe, jets and gearbox are matched.',
+    q: { q: 'What does the returning pressure wave do in a tuned two-stroke exhaust?', a: ['It pushes fresh gas back into the cylinder', 'It cools the piston', 'It opens the exhaust valve', 'It turns a turbine'], c: 0, why: 'Before the exhaust port closes, the wave stops fresh gas from escaping and presses it back.' } },
+  { t: 'One turn or two', s: 'Two-stroke and four-stroke', labels: ['Rotax 582', 'Four-stroke', 'Ports', 'Valves', 'Oil sump'],
+    set: { mode: 'cmp', view: 'all', th: 300, play: true },
+    b: `<p>Both cranks turn at the same speed. Count the flames. The two are not drawn to the same scale.</p>
+<ul><li>The two-stroke fires <b>every turn</b>, the four-stroke <b>every second turn</b>.</li><li>So a two-stroke gives <b>more power for its weight</b>.</li><li>But it has no separate stroke to push the burnt gas out. Some fresh fuel is lost, so it <b>uses more fuel</b>.</li><li>The four-stroke keeps its oil in a <b>sump</b> and pumps it round. The two-stroke has no sump, because its crankcase is full of mixture.</li></ul>`,
+    acts: [['at:0', '0°: the two-stroke fires'], ['at:360', '360°: both fire'], ['play:1', 'Let them turn'], ['slow:0.3', 'Slow motion']],
+    x: 'Two-stroke: lighter, simpler, one power stroke per turn, but higher fuel consumption, hotter and noisier. It does not give twice the power, because the ports take part of the stroke.',
+    q: { q: 'What is a typical disadvantage of a two-stroke compared with a four-stroke engine?', a: ['It uses more fuel for the same power', 'It is heavier for the same power', 'It has more moving parts', 'It needs a camshaft'], c: 0, why: 'Part of the fresh mixture escapes through the open exhaust port without burning.' } },
+
+  { g: 'Oil in the fuel' },
+  { t: 'Fuel that also oils', s: 'Premix 1 to 50', labels: ['Crankcase', 'Piston', 'Carburettor'],
+    set: { mode: 'two', view: 'all', rpm: 6500, th: 250, play: true },
+    b: `<p>Follow the blue mixture: it flows through the <b>crankcase</b>, past the bearings and the piston. That is why the oil comes <b>with the fuel</b>.</p>
+<ul><li>For the Rotax 582: <b>1 litre of oil to 50 litres of fuel</b>, that is 2 %.</li><li>It must be a special <b>two-stroke oil</b>, because it is burnt in the cylinder.</li><li>The oil is used only once and then leaves through the exhaust. That is the blue smoke.</li><li>Wrong fuel from the pump, without oil, destroys the engine within a <b>short time</b>.</li></ul>`,
+    acts: [['at:300', 'Mixture enters the crankcase'], ['run:oil', 'What if the oil is missing?'], ['mode:two', 'Back to the cylinder']],
+    x: 'Most simple two-strokes use total-loss lubrication: oil mixed with the fuel. For 20 litres of fuel at 1:50 you need 0.4 litres of oil.',
+    q: { q: 'You refuel 30 litres for a two-stroke that needs a 1:50 mixture. How much oil do you add?', a: ['0.6 litres', '0.3 litres', '1.5 litres', '0.06 litres'], c: 0, why: '30 litres divided by 50 is 0.6 litres.' } },
+  { t: 'A pump does the mixing', s: 'Oil injection', labels: ['Oil tank', 'Two carburettors'],
+    set: { mode: 'e5', view: 'all' },
+    b: `<p>Some 582 engines have a separate <b>oil tank</b>, up here on the right. A small pump mixes the oil in for you.</p>
+<ul><li>The crankshaft drives the pump. The <b>throttle lever</b> also moves it: more power, more oil.</li><li>At idle the engine gets <b>less oil</b>, so it smokes less and the plugs stay cleaner.</li><li>You fill <b>plain fuel</b> in the fuel tank and oil in the oil tank.</li><li>Before each flight check the <b>oil level</b> in this tank. When it is empty, there is no warning from the engine until it is too late.</li></ul>`,
+    acts: [['view:all', 'The oil tank'], ['view:side', 'Where the oil goes in'], ['run:oil', 'If the tank is empty']],
+    x: 'Oil injection meters the oil by rpm and throttle position. Check before every flight which system your aircraft has.',
+    q: { q: 'What decides how much oil the injection pump of the Rotax 582 delivers?', a: ['Engine speed and throttle position', 'The oil temperature', 'The pilot, with a switch', 'The height above sea level'], c: 0, why: 'The crankshaft drives the pump, and a linkage to the throttle changes the amount per turn.' } },
+  { t: 'Long descent, little oil', s: 'Throttle closed at high rpm', labels: ['Gap', 'Seized', 'Piston'],
+    set: { mode: 'seiz', view: 'all', run: 'soft' },
+    b: `<p>With oil in the fuel there is a trap: <b>little fuel also means little oil</b>.</p>
+<ul><li>In a long descent the throttle is closed. Hardly any fuel and oil reaches the piston, but the wind can keep the engine <b>turning fast</b>.</li><li>At the same time the engine <b>cools down</b>. If you then open the throttle quickly, the piston gets hot before the cylinder does.</li><li>So descend with <b>some power</b>, and open the throttle again <b>gently</b>.</li></ul>`,
+    acts: [['run:full', 'Closed throttle, then full'], ['run:soft', 'Some power, then gently'], ['view:gap', 'Look at the gap'], ['tab:seiz', 'See the curves']],
+    x: 'Avoid long descents at idle with a two-stroke: poor lubrication and shock cooling. Keep some power and warm the engine from time to time.',
+    q: { q: 'Why is a long descent with closed throttle bad for a two-stroke with oil in the fuel?', a: ['The engine turns fast but gets very little oil', 'The oil sump runs empty', 'The oil pressure gets too high', 'The mixture gets too rich in oil'], c: 0, why: 'The oil comes only with the fuel. Closed throttle means almost no fuel and almost no oil.' } },
+
+  { g: 'The piston must stay free' },
+  { t: 'Seven hundredths', s: 'The gap around the piston', labels: ['Gap', 'Piston', 'Cylinder', 'Cooling water'],
+    set: { mode: 'seiz', view: 'gap', thr2: 0.7 },
+    b: `<p>Between piston and cylinder there is a tiny gap with an oil film (yellow). In the picture it is drawn much larger than it is.</p>
+<ul><li>Cold, it measures only <b>0.06 to 0.08 mm</b>. That is about the thickness of a hair.</li><li>The <b>aluminium piston</b> gets hotter than the cylinder, so it <b>grows more</b>. The gap gets smaller.</li><li>The cylinder grows too when it is warm. As long as <b>both</b> are warm, enough room is left.</li><li>If the gap disappears, metal rubs on metal. The piston <b>seizes</b>, and the engine stops at once.</li></ul>`,
+    acts: [['view:gap', 'Close to the gap'], ['view:all', 'Whole piston'], ['tab:seiz', 'Gap over time']],
+    x: 'A piston seizure means the piston is stuck in the cylinder. Causes: too fast heating, too little oil, too lean a mixture, poor cooling.',
+    q: { q: 'Why does the gap between piston and cylinder get smaller at full power?', a: ['The piston gets hotter than the cylinder and grows more', 'The cylinder shrinks when it gets hot', 'The oil film swells', 'The piston rings push the cylinder together'], c: 0, why: 'The top of the piston faces the flame. The cylinder is cooled by water, so it stays cooler.' } },
+  { t: 'Cold seizure', s: 'Why you warm up', labels: ['Gap', 'Seized', 'Piston', 'Cylinder'],
+    set: { mode: 'seiz', view: 'all', run: 'cold' },
+    b: `<p>It is 5 °C, the engine has just started, and the pilot opens the throttle fully. Watch the colours.</p>
+<ul><li>The small piston gets hot <b>within seconds</b>. The big cylinder with its water stays <b>cold</b>.</li><li>The piston grows, the cylinder does not. The gap closes: <b>cold seizure</b>.</li><li>Warm-up for the 582: <b>2 minutes at 2,000 rpm</b>, then 2,500 rpm, until the water has at least <b>65 °C</b>.</li><li>Then piston and cylinder grow together.</li></ul>`,
+    acts: [['run:cold', 'Full power when cold'], ['run:warm', 'Warm up first'], ['view:gap', 'Look at the gap'], ['tab:seiz', 'See the curves']],
+    x: 'Cold seizure happens when full power is set before the engine is warm. A normal idle and then a slow increase protects the engine.',
+    q: { q: 'What causes a cold seizure?', a: ['The piston warms up faster than the cylinder', 'Ice in the carburettor', 'Cold oil that is too thin', 'A battery that is too weak'], c: 0, why: 'The piston expands quickly while the cylinder is still cold and narrow.' } },
+  { t: 'Lean seizure', s: 'What the EGT tells you', labels: ['Gap', 'Seized', 'Piston'],
+    set: { mode: 'seiz', view: 'all', run: 'lean' },
+    b: `<p>The engine is warm and runs at full power. Then the mixture turns <b>lean</b>: too much air, too little fuel.</p>
+<ul><li>In a two-stroke the fresh mixture also <b>cools the piston</b>. Less fuel means less cooling and less oil.</li><li>The <b>exhaust gas temperature (EGT)</b> rises. For the 582 the limit is <b>650 °C</b>.</li><li>Causes: a blocked jet, a leak in the intake, a bad seal, or jets for warm weather on a <b>cold day</b>, because cold air is denser.</li><li>The EGT reacts in seconds. The cylinder head temperature is slower.</li></ul>`,
+    acts: [['run:lean', 'Mixture turns lean'], ['mix:good', 'Good mixture'], ['view:gap', 'Look at the gap'], ['tab:seiz', 'See the curves']],
+    x: 'With a two-stroke watch the EGT. A sudden rise means a lean mixture: reduce power at once. At colder temperatures larger jets may be needed.',
+    q: { q: 'The EGT of a two-stroke suddenly rises above the limit at full throttle. What is the likely cause?', a: ['The mixture has become too lean', 'There is too much oil in the fuel', 'The mixture has become too rich', 'The propeller is too fine'], c: 0, why: 'A lean mixture burns hotter, and there is less fuel to cool the piston. Reduce power.' } },
+  { t: 'Rivière-du-Loup, 1994', s: 'Four small things together', labels: ['Gap', 'Seized', 'Cylinder', 'Cooling water'],
+    set: { mode: 'seiz', view: 'all', run: 'acc' },
+    b: `<p>Quebec, 1994, <b>−14 °C</b>. An ultralight with a Rotax 582 takes off. At about <b>200 ft</b> the engine stops. The aircraft stalls and crashes, and both people on board die.</p>
+<ul><li>A bad <b>crankshaft seal</b> let air into the crankcase: lean mixture.</li><li>The <b>jets</b> were still those for warm weather: leaner again.</li><li>The <b>cooling system</b> was fitted wrongly, and the radiator was too big. The cylinders stayed too cold.</li><li>So a hot piston met a narrow cylinder. The rear piston <b>seized</b>.</li></ul>
+<p>And the last link: after an engine failure at low height, <b>lower the nose at once</b> and land ahead.</p>`,
+    acts: [['run:acc', 'Take-off at −14 °C'], ['run:warm', 'Warm engine, good mixture'], ['tab:seiz', 'See the curves']],
+    x: 'Rotax warns in its manual that this engine can stop suddenly. Always fly so that you can glide to a landing area.',
+    q: { q: 'Your single engine stops at 200 ft after take-off. What is the first thing you do?', a: ['Lower the nose to keep the speed', 'Turn back to the runway', 'Try to restart the engine', 'Pull up to gain height'], c: 0, why: 'Without thrust the speed falls very quickly in the climb attitude. First keep flying, then land ahead.' } },
+  { t: 'Water instead of fins', s: 'Liquid cooling', labels: ['Water-cooled cylinders', 'Radiator'],
+    set: { mode: 'e5', view: 'side' },
+    b: `<p>Follow the arrows: <b>blue</b> is cool water, <b>red</b> is warm water. A pump keeps it moving.</p>
+<ul><li>The water flows around the cylinders and the head and takes the heat to the <b>radiator</b>.</li><li>The temperature stays <b>even</b>, on the climb and on the descent. So the gap at the piston can be small.</li><li>A <b>thermostat</b> lets the engine warm up first. Normal for the 582: <b>65 to 80 °C</b>.</li><li>The price: more weight and parts, and a leak can stop the engine.</li></ul>`,
+    acts: [['view:side', 'Follow the water'], ['view:all', 'Whole engine'], ['mode:n9', 'How the 912 does it']],
+    x: 'Liquid cooling: more even temperatures and tighter clearances, less risk of shock cooling. Disadvantages: weight, more parts, possible leaks.',
+    q: { q: 'What is an advantage of liquid cooling over air cooling?', a: ['More even temperatures in all flight phases', 'Lower weight', 'Fewer parts', 'No drag at all'], c: 0, why: 'Water carries heat well, and the thermostat keeps its temperature nearly constant.' } },
+
+  { g: 'The Rotax 912' },
+  { t: 'Small, fast and geared', s: 'Four strokes, 100 hp', labels: ['Air-cooled cylinder', 'Water-cooled head', 'Gearbox', 'Oil tank', 'Radiator'],
+    set: { mode: 'n9', view: 'all' },
+    b: `<p>This is the <b>Rotax 912 ULS</b>, a <b>four-stroke</b> with four flat cylinders. Many light sport aircraft fly with it.</p>
+<ul><li>It has only <b>1.35 litres</b>. A Lycoming O-235 of similar power has about 3.8 litres.</li><li>It makes its power with <b>speed</b>: 73.5 kW (100 hp) at <b>5,800 rpm</b>.</li><li>The gearbox turns the propeller <b>2.43 times slower</b>.</li><li>It needs <b>no oil in the fuel</b>. Car petrol is fine, 100LL is allowed.</li></ul>`,
+    acts: [['view:water', 'Water'], ['view:oil', 'Oil'], ['view:carb', 'Intake'], ['view:panel', 'Gauges']],
+    x: 'Power is torque times speed. A small engine can give the same power as a big one if it turns faster, but then the propeller needs a reduction gear.',
+    q: { q: 'How can the small Rotax 912 give as much power as a much bigger aircraft engine?', a: ['It turns about twice as fast', 'It has a turbocharger', 'It is a two-stroke', 'It burns jet fuel'], c: 0, why: 'More power strokes per minute make up for the small cylinders.' } },
+  { t: 'Water heads, air cylinders', s: 'Two kinds of cooling', labels: ['Water-cooled head', 'Air-cooled cylinder', 'Expansion tank', 'Radiator'],
+    set: { mode: 'n9', view: 'water' },
+    b: `<p>The heads are now see-through. The hottest part, the <b>cylinder head</b>, gets <b>water</b>. The <b>cylinder</b> with its fins only gets <b>air</b>.</p>
+<ul><li>The pump sends cool water (blue) to each head. Warm water (red) rises to the <b>expansion tank</b> and goes to the radiator.</li><li>The tank has a pressure cap, so the water boils later. Check its level <b>only when the engine is cold</b>.</li><li>The limit for the heads of the ULS is <b>135 °C</b>.</li><li>If the water is lost, the oil gauge can still look good. Watch the <b>cylinder head temperature</b>.</li></ul>`,
+    acts: [['fault:', 'Normal'], ['fault:water', 'Coolant lost'], ['view:panel', 'Look at the gauges'], ['view:water', 'Back to the water']],
+    x: 'The Rotax 912 has liquid-cooled cylinder heads and ram-air-cooled cylinders. Never open the cap of a hot cooling system.',
+    q: { q: 'How is the Rotax 912 cooled?', a: ['Heads by liquid, cylinders by air', 'Everything by air', 'Everything by liquid', 'Heads by air, cylinders by liquid'], c: 0, why: 'The head is the hottest part and gets water. The finned cylinders stand in the air stream.' } },
+  { t: 'Oil in its own tank', s: 'Dry sump', labels: ['Oil tank', 'Oil cooler', 'Oil pump and filter', 'Return line', 'Crankcase'],
+    set: { mode: 'n9', view: 'oil' },
+    b: `<p>The front cylinders are removed, and the crankcase is see-through. The oil lives in a <b>separate tank</b>. This is a <b>dry sump</b>.</p>
+<ul><li>The pump <b>sucks</b> the oil from the tank through the cooler. Then it pushes it through the filter to the bearings.</li><li>The oil drips to the bottom of the crankcase. How does it get back? There is <b>no second pump</b>.</li><li>A little gas always slips past the pistons. This <b>blow-by gas</b> pushes the oil back into the tank.</li><li>Oil pressure above 3,500 rpm: <b>2 to 5 bar</b>.</li></ul>`,
+    acts: [['view:oil', 'Follow the oil'], ['fault:oil', 'Too little oil'], ['fault:', 'Normal'], ['view:panel', 'Look at the gauges']],
+    x: 'Dry sump: the oil is stored in a separate tank. Most dry-sump engines use a scavenge pump. The Rotax 912 uses the pressure of the blow-by gas instead.',
+    q: { q: 'What brings the oil of a Rotax 912 from the crankcase back to the tank?', a: ['The pressure of the blow-by gas', 'An electric scavenge pump', 'The weight of the oil alone', 'The suction of the carburettors'], c: 0, why: 'Gas that passes the piston rings builds up a small pressure in the crankcase. It pushes the oil up through the return line.' } },
+  { t: 'Turn it until it gurgles', s: 'The oil check', labels: ['MAX', 'MIN', 'Gurgling'],
+    set: { mode: 'n9', view: 'tank', burp: 0 },
+    b: `<p>The engine has just stopped. The dipstick shows <b>too little</b> oil, but the oil is not lost. It still lies in the crankcase.</p>
+<ul><li>Ignition <b>OFF</b>. Then turn the propeller by hand, <b>only in its normal direction</b>.</li><li>Each turn pushes gas past the pistons and drives the oil back into the tank.</li><li>When all oil is back, only gas comes. It <b>gurgles</b> in the tank.</li><li><b>Now</b> read the dipstick. The level must be between MIN and MAX.</li></ul>`,
+    acts: [['dip:1', 'Read at once'], ['burp:1', 'Turn the propeller']],
+    x: 'If you top up oil without turning the propeller first, the tank gets too full. Treat every propeller as live: ignition off, brakes on, stand safely.',
+    q: { q: 'Why do you turn the propeller of a Rotax 912 by hand before you read the oil level?', a: ['To bring the oil from the crankcase back to the tank', 'To warm up the oil', 'To charge the battery', 'To test the overload clutch'], c: 0, why: 'After shutdown part of the oil stays in the crankcase. Without this step the dipstick shows too little.' } },
+  { t: 'No mixture lever', s: 'Two carburettors that adapt', labels: ['Carburettor 1', 'Carburettor 2', 'Balance tube'],
+    set: { mode: 'n9', view: 'carb' },
+    b: `<p>Each carburettor feeds <b>two cylinders</b>, the ones on its own side. Look for a mixture lever in such a cockpit: there is none.</p>
+<ul><li>These are <b>constant-depression carburettors</b>. A membrane lifts a slide with a needle, and that sets the fuel.</li><li>They also react to <b>air pressure</b>. So the mixture gets leaner by itself as you climb.</li><li>For a cold start there is a <b>choke</b>: it makes the mixture rich.</li><li>Both must open <b>equally</b>. If not, one side works harder: the engine <b>shakes</b>, and the EGTs differ.</li></ul>`,
+    acts: [['fault:', 'Both equal'], ['fault:carb', 'Uneven'], ['view:panel', 'Compare the EGTs'], ['view:carb', 'Back to the carburettors']],
+    x: 'The carburettors of the Rotax 912 correct the mixture for altitude automatically. The pilot has no mixture control and stops the engine with the ignition.',
+    q: { q: 'How does a pilot lean the mixture of a carburettor Rotax 912 in the climb?', a: ['Not at all, the carburettors do it', 'With the red mixture lever', 'With the choke', 'By switching one ignition off'], c: 0, why: 'The constant-depression carburettors react to the lower air pressure by themselves.' } },
+  { t: 'Two ignitions, no battery', s: 'Circuits A and B', labels: [],
+    set: { mode: 'n9', view: 'panel', thr: 0.52 },
+    b: `<p>Each cylinder has <b>two spark plugs</b>, one from circuit A and one from circuit B. Try the switches in the picture and watch the rpm.</p>
+<ul><li>The circuits are <b>electronic</b>. Coils on the engine make their power, so they work <b>without the battery</b>.</li><li>Below about <b>220 rpm</b> there is no spark. The starter must turn the engine fast enough.</li><li>Check at <b>4,000 rpm</b>: the rpm may drop by <b>300 at most</b>, and the two drops may differ by <b>120 at most</b>.</li><li>No drop at all is not good news: the other circuit may not be switched off.</li></ul>`,
+    acts: [['key:A', 'Only A'], ['key:B', 'Only B'], ['key:BOTH', 'Both'], ['fault:ign', 'B is dead: try A and B']],
+    x: 'Dual ignition gives safety and better combustion. Limits for the Rotax 912: check at 4,000 rpm, 300 rpm drop, 120 rpm difference.',
+    q: { q: 'At 4,000 rpm the drop is 150 rpm on A and 330 rpm on B. What do you conclude?', a: ['The check has failed', 'All is good', 'Only the difference counts, so it is good', 'The propeller is out of balance'], c: 0, why: 'One drop is above 300 rpm, and the difference of 180 rpm is above 120 rpm.' } },
+  { t: 'Warm first, then power', s: 'Limits of the 912 ULS', labels: [],
+    set: { mode: 'n9', view: 'panel', fault: 'cold', thr: 0.08 },
+    b: `<p>The engine is cold. The needle for the <b>oil temperature</b> is left of the red line at <b>50 °C</b>. Time runs faster here.</p>
+<ul><li>Start with <b>2,000 rpm for about 2 minutes</b>, then 2,500 rpm.</li><li>Take-off only when the oil has reached <b>50 °C</b>. Normal in flight is <b>90 to 110 °C</b>, the limit is <b>130 °C</b>.</li><li>Take-off power, <b>5,800 rpm</b>, is allowed for <b>5 minutes</b>. After that 5,500 rpm at most.</li><li>Do not idle too slowly: at least <b>1,400 rpm</b>.</li></ul>`,
+    acts: [['fault:cold', 'Cold engine'], ['thr:0.08', 'Warm-up power'], ['thr:0.75', 'Cruise'], ['thr:1', 'Take-off power'], ['tab:n9', 'Temperature over time']],
+    x: 'Cold oil is thick and does not reach all bearings. Oil that never gets hot is bad too: once a day it should reach about 100 °C, so that water boils out of it.',
+    q: { q: 'What is the lowest oil temperature for take-off with a Rotax 912 ULS?', a: ['50 °C', '20 °C', '90 °C', '130 °C'], c: 0, why: 'Below 50 °C the oil is still too thick for full power. 90 to 110 °C is the normal range in flight.' } },
+  { t: 'Find the fault', s: 'Read six gauges', labels: [],
+    set: { mode: 'n9', view: 'panel', case: true },
+    b: `<p>Something may be wrong with this engine. Read the gauges, try the ignition switches, and decide in the <b>Rotax 912</b> tab.</p>
+<ul><li><b>Oil pressure low</b> and unsteady: too little oil.</li><li><b>Cylinder heads hot</b>, oil good: the coolant is lost.</li><li><b>EGTs apart</b> and shaking: the carburettors are uneven.</li><li><b>Engine dies on one switch</b>: that ignition circuit is dead.</li><li><b>Oil below 50 °C</b>: warm up longer.</li></ul>`,
+    acts: [['case:1', 'New case'], ['tab:n9', 'Decide in the Rotax 912 tab'], ['key:A', 'Only A'], ['key:B', 'Only B']],
+    x: 'Never trust one gauge alone. Oil pressure low and oil temperature high together mean a real oil problem. Only one of them can be a bad sensor.',
+    q: { q: 'Oil pressure is normal, but the cylinder head temperature rises above the red line. What is likely?', a: ['The coolant is lost', 'The oil tank is empty', 'One ignition is dead', 'The gearbox is worn'], c: 0, why: 'The heads are cooled by liquid. When it leaks out, they overheat while the oil still circulates.' } },
+
+  { g: 'The gearbox' },
+  { t: 'Fast engine, slow propeller', s: 'Why gears?', labels: ['Small gear', 'Large gear', 'Crankshaft', 'Propeller'],
+    set: { mode: 'gb', view: 'all', grpm: 5800 },
+    b: `<p><b>Orange</b> turns with the engine, <b>blue</b> belongs to the propeller. The small gear has <b>21 teeth</b>, the large one <b>51</b>.</p>
+<ul><li>51 divided by 21 is <b>2.43</b>. At 5,800 rpm the propeller makes only about <b>2,390 rpm</b>.</li><li>Without gears the blade tips would fly <b>faster than sound</b>: very loud, and little thrust.</li><li>The propeller turns slower, but with <b>2.43 times the torque</b>.</li><li>Look closely: the gears turn in <b>opposite directions</b>.</li></ul>`,
+    acts: [['grpm:5800', 'Take-off, 5,800 rpm'], ['grpm:4000', '4,000 rpm'], ['tab:gb', 'Speed of the blade tips']],
+    x: 'A reduction gear lets the engine turn fast for power and the propeller slowly for efficiency. The rpm gauge normally shows the ENGINE speed.',
+    q: { q: 'A Rotax 912 with a 2.43 gearbox runs at 5,000 rpm. How fast does the propeller turn?', a: ['About 2,060 rpm', 'About 12,150 rpm', 'About 5,000 rpm', 'About 2,570 rpm'], c: 0, why: '5,000 divided by 2.43 is about 2,060.' } },
+  { t: 'Springs against the jerks', s: 'Dogs and disc springs', labels: ['Dogs', 'Disc springs', 'Large gear'],
+    set: { mode: 'gb', view: 'dogs', grpm: 5000, spring: true },
+    b: `<p>A piston engine does not pull evenly. Each power stroke gives a <b>jerk</b>. The heavy propeller does not like that.</p>
+<ul><li>The orange and the blue <b>dogs</b> have sloping faces. A jerk makes them slide up on each other.</li><li>That presses the <b>disc springs</b> together. They take the jerk and give it back softly.</li><li>So the torque at the propeller stays almost <b>even</b>.</li><li>At very <b>low rpm</b> the springs swing along with the engine and the gears rattle. So do not idle too slowly.</li></ul>`,
+    acts: [['spring:1', 'With springs'], ['spring:0', 'Rigid'], ['grpm:800', 'Too slow: 800 rpm'], ['grpm:5000', '5,000 rpm'], ['tab:gb', 'See the torque']],
+    x: 'The torsional shock absorber protects gears and crankshaft. A cracking gearbox at start or shutdown is a sign of too low idle speed or worn springs.',
+    q: { q: 'What do the disc springs in the gearbox do?', a: ['They smooth the torque pulses of the engine', 'They change the pitch of the propeller', 'They press the oil into the bearings', 'They change the gear ratio in flight'], c: 0, why: 'The dogs slide up their ramps and compress the springs. This takes the peaks out of the torque.' } },
+  { t: 'When the propeller hits', s: 'The overload clutch', labels: ['Overload clutch', 'Large gear'],
+    set: { mode: 'gb', view: 'clutch', grpm: 4000, clutch: true },
+    b: `<p>The propeller touches the ground and stops at once. The crankshaft is still turning fast. Something has to <b>give</b>.</p>
+<ul><li>The <b>overload clutch</b> is a pack of plates pressed together by springs. If the torque gets too high, they <b>slip</b>.</li><li>The propeller stands still, and the crankshaft runs down in a fraction of a second. The shock stays small.</li><li><b>Without</b> the clutch the full shock goes into the crankshaft. It can twist or break.</li><li>In any case: <b>do not fly</b>. After every ground contact the engine and the gearbox must be inspected.</li></ul>`,
+    acts: [['hit:1', 'Strike with clutch'], ['hit:0', 'Strike without clutch'], ['spring:1', 'Normal run'], ['tab:gb', 'See the speeds']],
+    x: 'The clutch protects the crankshaft, not the propeller. It is not a freewheel: in normal flight it never slips.',
+    q: { q: 'What is the purpose of the overload clutch in a Rotax gearbox?', a: ['To protect the crankshaft when the propeller hits something', 'To let the propeller turn freely in a glide', 'To disconnect the propeller for the start', 'To change the gear ratio'], c: 0, why: 'Above a set torque the plates slip. The sudden stop of the propeller does not reach the crankshaft in full.' } },
+];
+let LES = null;
+function buildLessons() { LES = Rahmen.lessons({ el: '#lessons', items: LESSONS, key: 'two-stroke-rotax', open: openLesson, act, isActive }); }
+function openLesson(k) { const s = LESSONS.filter(x => x.t)[k].set; reset(s); setMode(s.mode, s.view); if (s.run) startRun(s.run); if (s.case) newCase(); syncUi(); }
