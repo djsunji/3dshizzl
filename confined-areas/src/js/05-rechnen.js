@@ -21,7 +21,7 @@ const RIVER = z => -760 + 70 * Math.sin(z * 0.0031) + 30 * Math.sin(z * 0.0083 +
 const CLR = { a: -45, b: 85, w: 28, r: 20 };
 const clrD = (s, l) => { const c = (CLR.a + CLR.b) / 2, L = (CLR.b - CLR.a) / 2, e = 2.6 * (vnoise(s * 0.09 + 7, l * 0.09 + 3) - 0.5), x = Math.abs(s - c) - L + CLR.r, y = Math.abs(l) - CLR.w + CLR.r; return Math.hypot(Math.max(0, x), Math.max(0, y)) + Math.min(0, Math.max(x, y)) - CLR.r + e; };
 const LEIT = 122;                                                                  // Schneise mit der Freileitung quer vor der Lichtung (s)
-const gipfel = d => d < 8 ? 0 : d < 90 ? (d - 8) * 1.08 : d < 400 ? 88.6 + (d - 90) * 0.72 : 311.8 + 640 * (1 - Math.exp(-(d - 400) / 1030));
+const gipfel = d => d < 8 ? 0 : d < 90 ? 1.159 * (d - 8) * (d - 8) / (d - 2) : d < 400 ? 88.6 + (d - 90) * 0.72 : 311.8 + 640 * (1 - Math.exp(-(d - 400) / 1030));
 function hAt(x, z) {                                                               // Höhe über dem Aufsetzpunkt der Lichtung (m); x nach Osten, z nach Süden
   const rg = (f, a, b) => 1 - Math.abs(2 * vnoise(x * f + a, z * f + b) - 1), R0 = Math.hypot(x, z), eben = sst(110, 420, Math.max(R0, 0)), n = vnoise(x * 0.0032 + 40, z * 0.0032 + 12), kl = vnoise(x * 0.03, z * 0.03) - 0.5;
   const tal = sst(60, 420, Math.abs(x - RIVER(z))), fern = Math.max(sst(3600, 6400, x), sst(1500, 4200, -x), sst(5600, 10500, Math.abs(z)));
@@ -29,7 +29,7 @@ function hAt(x, z) {                                                            
   // Gipfel und Grat: Höhe über dem Hügelland, unten auslaufend
   const px = x - PK.x, pz = z - PK.z, w = Math.atan2(pz, px), dg = Math.hypot(px, pz), d = dg * (1 + 0.14 * sst(30, 260, dg) * (Math.sin(w * 3 + 1) * 0.6 + Math.sin(w * 7 + 2) * 0.4)); if (dg > 5200) return h;
   const u = px, gu = PK.h - 62 - 0.16 * Math.max(0, u - 200) + 40 * (1 - sst(40, 200, u)) - 0.0011 * Math.max(0, u - 700) ** 2, gd = Math.max(0, Math.abs(pz) - 5 - 3 * Math.abs(u - 330 < 40 && u - 330 > -40 ? 0 : 0)), grat = u > 20 ? gu - (gd < 160 ? 0.95 * gd : 152 + 0.62 * (gd - 160)) : -1e9;
-  let p = Math.max(PK.h - gipfel(d), grat); const frei = Math.min(sst(9, 60, dg), sst(12, 60, Math.hypot(x - GR.x, z - GR.z))), k1 = rg(0.021, 2, 9), k2 = rg(0.058, 7, 3), hoch = sst(40, 300, p); p += frei * hoch * (17 * (k1 - 0.62) + 7 * (k2 - 0.6)); if (p <= 0) return h;
+  let p = Math.max(PK.h - gipfel(d), grat); const frei = Math.min(sst(9, 60, dg), sst(12, 60, Math.hypot(x - GR.x, z - GR.z))), k1 = rg(0.021, 2, 9), k2 = rg(0.058, 7, 3), hoch = sst(40, 300, p); p += frei * hoch * (17 * (k1 - 0.62) + 7 * (k2 - 0.6)); const nah = Math.min(dg, Math.hypot(x - GR.x, z - GR.z)); if (nah < 95 && nah > 8.5) p += sst(8.5, 21, nah) * sst(95, 60, nah) * (3.4 * (rg(0.105, 4, 1) - 0.62) + 1.5 * (rg(0.27, 1, 6) - 0.6)); if (p <= 0) return h;
   const mix = sst(0, 240, p); return h * (1 - mix) + p + 0.12 * kl * (1 - frei);
 }
 /* Orte: Ursprung und Landerichtung */

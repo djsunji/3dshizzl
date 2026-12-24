@@ -24,7 +24,7 @@ node confined-areas/src/build.js
 node confined-areas/src/pruefen.js
 ```
 
-`build.js` fügt alles zu `confined-areas/index.html` zusammen. Szene und Wolken kommen aus `helikopter-leistung/src/js/`, der Baukasten aus `offshore-hoist/src/js/24-bau.js`, Teile von Gelände, Wald und Diagrammen aus `external-loads/src/js/`, der Rahmen, die Volumenwolken und der gläserne Mensch aus `gemeinsam/`, die beiden Helikopter schneidet das Skript aus den Quellen von `r44/` und `h125/`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.CONF`: `window.CONF_STOP = true` vor dem Laden hält die Schleife an, `CONF.advance(s)` und `CONF.render(now, dt)` rechnen und zeichnen ein Bild.
+`build.js` fügt alles zu `confined-areas/index.html` zusammen. Szene und Wolken kommen aus `helikopter-leistung/src/js/`, der Baukasten aus `offshore-hoist/src/js/24-bau.js`, Teile von Gelände, Wald und Diagrammen aus `external-loads/src/js/`, der Rahmen, die Volumenwolken und der gläserne Mensch aus `gemeinsam/`, die beiden Helikopter schneidet das Skript aus den Quellen von `r44/` und `h125/`. Nach Änderungen dort neu bauen. Für automatische Prüfungen gibt es `window.CONF`: `window.CONF_STOP = true` vor dem Laden hält die Schleife an, `CONF.advance(s)` und `CONF.render(now, dt)` rechnen und zeichnen ein Bild. Dunst, Sonnenstand und die Innenverkleidung des R44 passt `build.js` für dieses Modell an.
 
 ## Hinweis
 

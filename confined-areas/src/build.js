@@ -16,7 +16,7 @@ const VOR = {
 // Anpassungen der übernommenen Bühne: Tag bleibt Tag, auch im dunklen Design (SH färbt die Welt, TH die Diagramme); Wolken über dem Gipfel
 const NEU = {
   '20-szene.js': [["const d = isDark() || S.night; TH = THEME[d ? 'dark' : 'light'];", "const d = false; TH = THEME[isDark() ? 'dark' : 'light']; SH = THEME.light;"], ['function applyTheme()', 'let SH = null;\nfunction applyTheme()'],
-    ['skyU.uTop.value.set(TH.top); skyU.uHor.value.set(TH.hor); skyU.uBot.value.set(TH.bot);', 'skyU.uTop.value.set(SH.top); skyU.uHor.value.set(SH.hor); skyU.uBot.value.set(SH.bot);'], ['scene.fog.color.set(TH.fog);', 'scene.fog.color.set(SH.fog);'], ['V(-0.42, 0.62, 0.55)', 'V(-0.55, 0.68, 0.48)']],
+    ['skyU.uTop.value.set(TH.top); skyU.uHor.value.set(TH.hor); skyU.uBot.value.set(TH.bot);', 'skyU.uTop.value.set(SH.top); skyU.uHor.value.set(SH.hor); skyU.uBot.value.set(SH.bot);'], ['scene.fog.color.set(TH.fog);', "scene.fog.color.set('#a9c5e4');"], ['const scene = new T.Scene();', "// Dunst: gleichmässig zunehmend statt erst in grosser Ferne, damit Täler und Berge Tiefe bekommen\nT.ShaderChunk.fog_fragment = T.ShaderChunk.fog_fragment.replace('- fogDensity * fogDensity * vFogDepth * vFogDepth', '- fogDensity * max(0.0, vFogDepth - 250.0)');\nconst scene = new T.Scene();"], ['new T.FogExp2(TH.fog, 0.00006)', 'new T.FogExp2(TH.fog, 0.000062)'], ['V(-0.42, 0.62, 0.55)', 'V(-0.55, 0.68, 0.48)']],
   '35-wolken.js': [['BASE = 1650', 'BASE = 2300']],
 };
 const teil = f => { let t = rd(path.join(LEIH[f] || path.join(here, 'js'), f)); for (const [a, b] of NEU[f] || []) { if (!t.includes(a)) throw new Error('Stelle in ' + f + ' nicht gefunden: ' + a.slice(0, 50)); t = t.replace(a, () => b); } return ohne((VOR[f] ? VOR[f]() : '') + '/* ---- ' + f + ' ---- */\n' + t); };
@@ -26,7 +26,8 @@ const js = '(function () {\n"use strict";\n' + ['puffwolken.js', 'volumenwolken.
 new Function(js);
 const aus = require(path.join(repo, 'gemeinsam', 'heli-auszug.js'));
 let h125 = aus(repo, 'h125', 'makeH125'); if (!h125.includes('E.b1 = 0;')) throw new Error('Rotorneigung des H125 nicht gefunden'); h125 = h125.replace('E.b1 = 0;', 'E.b1 = (z.lat || 0) / D2R;');
-const helis = aus(repo, 'r44', 'makeR44') + '\n' + h125; new Function(helis);
+let r44 = aus(repo, 'r44', 'makeR44'); if (!r44.includes('vec3(0.17, 0.18, 0.2)')) throw new Error('Innenverkleidung des R44 nicht gefunden'); r44 = r44.replace('vec3(0.17, 0.18, 0.2)', 'vec3(0.07, 0.075, 0.084)');   // dunklere Verkleidung, damit in der Pilotensicht die Landschaft zählt
+const helis = r44 + '\n' + h125; new Function(helis);
 let out = rd(path.join(here, 'page.html')) + '\n';
 for (const [m, t] of [['/*RAHMEN*/', rd(path.join(repo, 'gemeinsam', 'rahmen.css'))], ['/*BASECSS*/', rd(path.join(here, 'base.css'))], ['/*RAHMENJS*/', rd(path.join(repo, 'gemeinsam', 'rahmen.js'))], ['/*HELIS*/', helis], ['/*JS*/', js]]) { if (!out.includes(m)) throw new Error('Platzhalter ' + m + ' fehlt in page.html'); out = out.replace(m, () => t); }
 const file = path.join(here, '..', 'index.html');
