@@ -278,7 +278,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 </details>
 
 <details>
-<summary><b>050 Meteorology</b> (53)</summary>
+<summary><b>050 Meteorology</b> (54)</summary>
 
 **Atmosphere**
 
@@ -332,6 +332,7 @@ Die Ordner bitte nicht umbenennen oder verschieben: Ihre Namen sind die Adressen
 - [Lightning & Static](blitzschlag/)
 - [Sprites & Blue Jets](sprites/)
 - [Fog & Low Visibility Operations](nebel/)
+- [Sea Fog](sea-fog/)
 - [Ice Fog & Diamond Dust](ice-fog/)
 - [White-out & Brown-out](whiteout/)
 - [Volcanic Ash: Avoidance & Encounter](vulkanasche/)
