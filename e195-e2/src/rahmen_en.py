@@ -137,7 +137,8 @@ h2{font-size:20px;font-weight:700}
 .views.ar-views button{min-height:34px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:var(--ar-text);font:600 13px/1 var(--ar-font);backdrop-filter:none}
 .views.ar-views button[aria-pressed=true]{background:var(--ar-primary);color:var(--ar-ptext)}
 .hud{top:12px}
-.info{top:12px;max-height:calc(100% - 88px)}
+/* unter den Knöpfen «Labels» und «Values», sonst liegt «Schliessen» darunter (Bug-Check 25.12.2026) */
+.info{top:56px;max-height:calc(100% - 132px)}
 .foil{bottom:72px}
 .hint{display:none}
 .btn{border-radius:10px}
@@ -160,7 +161,7 @@ h2{font-size:20px;font-weight:700}
  #side.ar-side{overflow:visible;border-top:0}
  .info{top:auto;bottom:56px;max-height:calc(100% - 70px)}
  /* Bug-Check 13.12.2026: Karte und Hinweis lagen am Handy über den Ansichtsknöpfen (zwei Reihen) */
- .info{top:8px;bottom:auto;max-height:calc(100% - 108px)}
+ .info{top:46px;bottom:auto;max-height:calc(100% - 100px)}
  .toast{bottom:100px}
 }
 </style>'''
