@@ -230,7 +230,7 @@ html,body{overscroll-behavior:none}
 #labels .lbl[data-ar-f=hide]{display:none!important}
 .ar-fk-on #hint{max-width:calc(100% - 250px)!important}
 .ar-fk-few.rl-open #hint,.ar-fk-off.rl-open #hint{display:none!important}
-@media (max-width:820px){.ar-fk-on #hint{max-width:calc(100% - 215px)!important}.ar-fk{right:8px;top:8px}.ar-fk button{min-height:30px;padding:0 10px;font-size:12px}.ar-fk-on .ar-stage>#hud{margin-top:34px}}
+@media (max-width:820px){.ar-fk-on #hint,.ar-fk-on #call{max-width:calc(100% - 215px)!important}.ar-fk{right:8px;top:8px}.ar-fk button{min-height:30px;padding:0 10px;font-size:12px}.ar-fk-on .ar-stage>#hud{margin-top:34px}}
 /* Vorlesen (Dejan, 24.12.2026): «Read aloud» in jedem Lektionsschritt; der gelesene Absatz ist hinterlegt */
 .ar-lies{display:flex;align-items:center;gap:6px;flex:none}
 .ar-lies.frei{margin:8px 0 10px}
