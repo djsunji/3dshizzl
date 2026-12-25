@@ -44,6 +44,8 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
 .ar-tab:hover{color:var(--ar-text)}
 .ar-tab[aria-selected=true]{color:var(--ar-primary);border-bottom-color:var(--ar-primary)}
 .ar-tab[hidden]{display:none}
+/* Sechs Reiter passen am Computer nur mit engerem Abstand in das 420 px breite Panel (sonst fehlt der letzte) */
+@media (min-width:821px){.ar-tabs:has(>.ar-tab:nth-of-type(6)){gap:11px}}
 .ar-panel{flex:1;min-height:0;overflow-y:auto;padding:18px 20px 32px}
 .ar-panel[hidden]{display:none}
 /* Ansichten unten links im Bild */
@@ -268,7 +270,7 @@ html,body{overscroll-behavior:none}
 .papi i{width:16px;height:16px;border-radius:50%;background:#333;transition:background .15s,box-shadow .15s}
 #papiT{font-weight:700;font-size:14px}
 #pos{color:var(--ar-muted);font-size:12px;font-variant-numeric:tabular-nums}
-#hint{position:absolute;right:16px;top:14px;z-index:3;color:#c7d0e2;font-size:12px;text-align:right;background:rgba(5,9,18,.62);padding:6px 10px;border-radius:10px;pointer-events:none}
+#hint{position:absolute;left:16px;top:14px;z-index:3;color:#c7d0e2;font-size:12px;text-align:left;background:rgba(5,9,18,.62);padding:6px 10px;border-radius:10px;pointer-events:none}
 #tip{position:fixed;z-index:30;pointer-events:none;background:var(--ar-surface);color:var(--ar-text);border:1px solid var(--ar-border);box-shadow:var(--ar-shadow);border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.4;max-width:300px;display:none}
 #tip b{display:block;font-size:14px}
 /* Bausteine im Panel */
