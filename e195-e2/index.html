@@ -448,7 +448,11 @@ h2{font-size:20px;font-weight:700}
  /* Bug-Check 13.12.2026: Karte und Hinweis lagen am Handy über den Ansichtsknöpfen (zwei Reihen) */
  .info{top:46px;bottom:auto;max-height:calc(100% - 54px)}
  #stage:has(.info:not([hidden])) .ar-views{display:none!important}
- .toast{bottom:100px}
+ /* eine Reihe zum Wischen statt drei, sonst verdecken die Knöpfe das halbe Bild; Bug-Check 25.12.2026 */
+ .views.ar-views{left:8px;right:8px;bottom:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .views.ar-views button{flex:none;white-space:nowrap;min-height:32px;padding:0 10px}
+ .toast{bottom:62px}
+ .ctl{grid-template-columns:96px minmax(0,1fr) 62px}
 }
 </style>
 </head>
@@ -2786,7 +2790,7 @@ function drawFoil(o){const svg=$('#foilSvg');if(!svg||!svg.setAttribute)return;c
   h+=`<line x1="${cpP[0].toFixed(1)}" y1="${cpP[1].toFixed(1)}" x2="${(cpP[0]+Dl).toFixed(1)}" y2="${cpP[1].toFixed(1)}" stroke="var(--drag)" stroke-width="3" marker-end="url(#mD)"/>`;
   h+=`<text x="${(cpP[0]+6).toFixed(1)}" y="${(cpP[1]-Ll+10).toFixed(1)}" class="ft">L</text><text x="${(cpP[0]+Dl+3).toFixed(1)}" y="${(cpP[1]+12).toFixed(1)}" class="ft">D</text>`;}
  if(fo.includes('cp'))h+=`<circle cx="${cpP[0].toFixed(1)}" cy="${cpP[1].toFixed(1)}" r="5" fill="#e8443a" stroke="var(--panel)" stroke-width="2"/><text x="${(cpP[0]).toFixed(1)}" y="${(cpP[1]+24).toFixed(1)}" class="ft" text-anchor="middle">CP ${fmt(o.xcp*100,0)} %${o.xcp>1.15?' (behind the trailing edge)':''}</text>`;
- if(fo.includes('ac'))h+=`<rect x="${(acP[0]-4).toFixed(1)}" y="${(acP[1]-4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${acP[0].toFixed(1)} ${acP[1].toFixed(1)})" fill="#0ca678" stroke="var(--panel)" stroke-width="1.5"/><text x="${(acP[0]).toFixed(1)}" y="${(acP[1]+38).toFixed(1)}" class="ft" text-anchor="middle">AC ${fmt(o.xac*100,0)} %</text>`;
+ if(fo.includes('ac'))h+=`<rect x="${(acP[0]-4).toFixed(1)}" y="${(acP[1]-4).toFixed(1)}" width="8" height="8" transform="rotate(45 ${acP[0].toFixed(1)} ${acP[1].toFixed(1)})" fill="#0ca678" stroke="var(--panel)" stroke-width="1.5"/><text x="${(acP[0]).toFixed(1)}" y="${(Math.max(acP[1],cpP[1])+38).toFixed(1)}" class="ft" text-anchor="middle">AC ${fmt(o.xac*100,0)} %</text>`;
  for(const y of [cy-46,cy+44])h+=`<line x1="6" y1="${y}" x2="34" y2="${y}" stroke="var(--fl)" stroke-width="2" marker-end="url(#mF)"/>`;
  h+=`<text x="6" y="${cy+62}" class="ft">Relative airflow</text>`;
  if(o.stall)h+=`<text x="${Wd-8}" y="18" class="ft bad" text-anchor="end">Flow separated</text>`;

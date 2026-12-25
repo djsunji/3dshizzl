@@ -163,7 +163,11 @@ h2{font-size:20px;font-weight:700}
  /* Bug-Check 13.12.2026: Karte und Hinweis lagen am Handy über den Ansichtsknöpfen (zwei Reihen) */
  .info{top:46px;bottom:auto;max-height:calc(100% - 54px)}
  #stage:has(.info:not([hidden])) .ar-views{display:none!important}
- .toast{bottom:100px}
+ /* eine Reihe zum Wischen statt drei, sonst verdecken die Knöpfe das halbe Bild; Bug-Check 25.12.2026 */
+ .views.ar-views{left:8px;right:8px;bottom:8px;max-width:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .views.ar-views button{flex:none;white-space:nowrap;min-height:32px;padding:0 10px}
+ .toast{bottom:62px}
+ .ctl{grid-template-columns:96px minmax(0,1fr) 62px}
 }
 </style>'''
 k = s.index('</style>')

@@ -44,6 +44,8 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
 .ar-tab:hover{color:var(--ar-text)}
 .ar-tab[aria-selected=true]{color:var(--ar-primary);border-bottom-color:var(--ar-primary)}
 .ar-tab[hidden]{display:none}
+/* Sechs Reiter passen am Computer nur mit engerem Abstand in das 420 px breite Panel (sonst fehlt der letzte) */
+@media (min-width:821px){.ar-tabs:has(>.ar-tab:nth-of-type(6)){gap:11px}}
 .ar-panel{flex:1;min-height:0;overflow-y:auto;padding:18px 20px 32px}
 .ar-panel[hidden]{display:none}
 /* Ansichten unten links im Bild */
@@ -419,7 +421,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 #hud canvas[hidden],#hud table[hidden],#hud.empty{display:none}
 #hud .cap{margin-top:5px;font-size:11px;line-height:1.35;color:var(--ar-muted)}
 #hud .cap:empty{display:none}
-#hint{max-width:calc(100% - 300px)}
+#hint{max-width:calc(100% - 300px)}.ar-stage:has(#call.on) #hint{display:none}
 /* Zeit: abspielen, anhalten, springen */
 #timebar{position:absolute;right:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 5px;background:var(--ar-glass);border:1px solid var(--ar-border);border-radius:16px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);touch-action:manipulation}
 #timebar button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;border:0;border-radius:11px;background:var(--ar-primary);color:var(--ar-ptext);cursor:pointer;padding:0}
