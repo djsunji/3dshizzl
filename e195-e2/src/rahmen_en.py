@@ -161,7 +161,8 @@ h2{font-size:20px;font-weight:700}
  #side.ar-side{overflow:visible;border-top:0}
  .info{top:auto;bottom:56px;max-height:calc(100% - 70px)}
  /* Bug-Check 13.12.2026: Karte und Hinweis lagen am Handy über den Ansichtsknöpfen (zwei Reihen) */
- .info{top:46px;bottom:auto;max-height:calc(100% - 100px)}
+ .info{top:46px;bottom:auto;max-height:calc(100% - 54px)}
+ #stage:has(.info:not([hidden])) .ar-views{display:none!important}
  .toast{bottom:100px}
 }
 </style>'''
