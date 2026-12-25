@@ -116,3 +116,5 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
   #hud{right:8px;top:8px;width:200px;padding:7px 9px 8px;font-size:11.5px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Fünf lange Reiter: enger, damit «Hypoxia» am Computer ganz zu sehen ist */
+@media (min-width:821px){.ar-tabs{gap:11px}}
