@@ -238,6 +238,7 @@ html,body{overscroll-behavior:none}
 #labels .lbl[data-ar-f=dot] *,#labels .lbl[data-ar-f=dot]::before,#labels .lbl[data-ar-f=dot]::after{display:none!important}
 #labels .lbl[data-ar-f=dot]::before{content:"";display:block!important;position:absolute!important;inset:-14px;background:none!important;border:0!important}
 #labels .lbl[data-ar-f=hide]{display:none!important}
+#labels .lbl[data-ar-u]{opacity:0!important;pointer-events:none!important}
 .ar-fk-on #hint{max-width:calc(100% - 250px)!important}
 .ar-fk-few.rl-open #hint,.ar-fk-off.rl-open #hint{display:none!important}
 @media (max-width:820px){.ar-fk-on #hint,.ar-fk-on #call{max-width:calc(100% - 215px)!important}.ar-fk{right:8px;top:8px}.ar-fk button{min-height:30px;padding:0 10px;font-size:12px}.ar-fk-on .ar-stage>#hud{margin-top:34px}}
@@ -710,6 +711,14 @@ window.Rahmen = (function () {
         if (!keys) return fkSet(l, 'name');
         if (keys.indexOf(l) >= 0) return fkSet(l, null);
         fkSet(l, fkWords(fkName(l)).length ? 'dot' : 'hide');
+      });
+    }
+    // Schilder, die unter die Knöpfe oben rechts rutschen, ausblenden (Bug-Check 25.12.2026); nur durchsichtig, damit das Mass gleich bleibt
+    if (box && FK.el) {
+      var fr = FK.el.getBoundingClientRect();
+      ls.forEach(function (l) {
+        var r = l.getBoundingClientRect(), u = r.width > 0 && r.right > fr.left - 2 && r.left < fr.right + 2 && r.bottom > fr.top - 2 && r.top < fr.bottom + 2;
+        if (u !== l.hasAttribute('data-ar-u')) l.toggleAttribute('data-ar-u', u);
       });
     }
     var showV = FK.vals !== null ? FK.vals : FK.mode === 'all' || !FK.ctx || FK.ctx.step === 'Try it';

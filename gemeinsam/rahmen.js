@@ -108,6 +108,14 @@ window.Rahmen = (function () {
         fkSet(l, fkWords(fkName(l)).length ? 'dot' : 'hide');
       });
     }
+    // Schilder, die unter die Knöpfe oben rechts rutschen, ausblenden (Bug-Check 25.12.2026); nur durchsichtig, damit das Mass gleich bleibt
+    if (box && FK.el) {
+      var fr = FK.el.getBoundingClientRect();
+      ls.forEach(function (l) {
+        var r = l.getBoundingClientRect(), u = r.width > 0 && r.right > fr.left - 2 && r.left < fr.right + 2 && r.bottom > fr.top - 2 && r.top < fr.bottom + 2;
+        if (u !== l.hasAttribute('data-ar-u')) l.toggleAttribute('data-ar-u', u);
+      });
+    }
     var showV = FK.vals !== null ? FK.vals : FK.mode === 'all' || !FK.ctx || FK.ctx.step === 'Try it';
     body.classList.toggle('ar-fk-nov', !showV);
     body.classList.toggle('ar-fk-few', FK.mode === 'few'); body.classList.toggle('ar-fk-off', FK.mode === 'off');
