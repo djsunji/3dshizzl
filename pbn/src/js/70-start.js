@@ -72,9 +72,11 @@ function fly(dt) {
     if (S.done) break;
   }
 }
+// Nähe zum Boden (0 in der Luft, 1 auf der Piste): Flugzeug dann in echter Grösse, Räder auf der Piste
+function groundK() { const a = S.ac; if (a.phase === 'land') return 1; if (!PATH || S.s < PATH.sThr - 1.5 || a.phase === 'ga') return 0; return clamp(1 - (a.ft - THR_FT - TCH) / 250, 0, 1); }
 function placeOwn() {
   const a = S.ac;
-  OWN.position.set(a.x, Y(a.ft), a.z);
+  OWN.position.set(a.x, Y(a.ft) + (GEAR_Y * OWN.scale.x + 0.0003) * groundK(), a.z);
   const pitch = a.phase === 'land' ? 0.5 : clamp(Math.atan2(a.vs * FTK / 60, Math.max(1, a.gs) * KT / 1000) / DEG + 2.5, -4, 14);
   OWN.rotation.set(a.bank * DEG, headRot(a.hdg), pitch * DEG);
   OWN.visible = S.view !== 'pilot';
@@ -85,7 +87,7 @@ function placeOwn() {
 }
 function scaleOwn() {
   const d = camera.position.distanceTo(OWN.position), k = clamp(d * PX.k * (S.view === 'chase' ? 150 : S.view === 'top' ? 40 : 70) / PLANE_L, 1, 300);
-  OWN.scale.setScalar(k);
+  OWN.scale.setScalar(lerp(k, Math.min(k, 1.15), groundK()));
 }
 
 /* ---------- Beschriftungen im Bild ---------- */

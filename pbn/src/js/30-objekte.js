@@ -5,6 +5,7 @@ const OWN = group(scene), OWN_IN = group(OWN);
 OWN.rotation.order = 'YXZ';
 let A321 = null;
 const PLANE_L = 0.0445;
+let GEAR_Y = 0.0035;
 (function makeOwn() {
   try {
     A321 = window.makeA321(T, renderer, { srgb: false });
@@ -13,6 +14,7 @@ const PLANE_L = 0.0445;
     A321.ROOT.position.set(-(A321.OX - 21.5) * k, -A321.CY * k, 0);
     OWN_IN.add(A321.ROOT);
     A321.pose({ gear: 1, conf: 3 });
+    OWN.updateMatrixWorld(true); GEAR_Y = Math.max(0, -new T.Box3().setFromObject(OWN_IN).min.y);   // Räder unter der Rumpfmitte (km bei Massstab 1)
   } catch (e) {
     console.error('A321', e);
     const m = mStd('#f2f4f7'); mesh(new T.CylinderGeometry(0.002, 0.002, 0.044, 12), m, OWN_IN, [0, 0, 0], [0, 0, Math.PI / 2]);

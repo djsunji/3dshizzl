@@ -247,7 +247,7 @@ function hT(x, z) {
   h = smin(h, capAt(x, z), 0.04);
   // Flugplatz: ebene Fläche knapp unter der Piste
   { const d = dirT(RWY_TRK), q = dirT(RWY_TRK + 90), u = (x - THR.x) * d.x + (z - THR.z) * d.z, v = (x - THR.x) * q.x + (z - THR.z) * q.z, k = 1 - sstep(0, 0.6, Math.hypot(Math.max(-1.1 - u, u - RWY_LEN - 0.5, 0), Math.max(0, Math.abs(v) - 0.4)));
-    if (k > 0) h = lerp(h, THR_EL - 0.003, k); }
+    if (k > 0) h = lerp(h, THR_EL - 0.0009, k); }
   // Seebecken
   { const e = lakeE(x, z); if (e < 1.3) { const b = LAKE.y + 0.05 * (e - 1); h = e < 1 ? Math.min(h, b) : Math.min(h, lerp(b, h, sstep(1, 1.3, e))); } }
   return h;
@@ -490,15 +490,42 @@ themeHooks.push(d => farMat.color.set(d ? '#56606d' : '#ffffff'));
 const RWY = group(ENV, [THR.x, THR_FT * FTK, THR.z]);
 RWY.rotation.y = -Math.atan2(dirT(RWY_TRK).z, dirT(RWY_TRK).x);   // +x des Halters = Pistenrichtung 240
 (function runway() {
-  const asph = mStd('#3b4048', { roughness: 0.9, envMapIntensity: 0.2 }), wht = new T.MeshBasicMaterial({ color: '#f4f4f4' });
-  mesh(new T.BoxGeometry(RWY_LEN, 0.006, 0.045), asph, RWY, [RWY_LEN / 2, 0.001, 0]);
-  mesh(new T.BoxGeometry(RWY_LEN + 0.1, 0.004, 0.09), mStd('#7e8a6e', { roughness: 1 }), RWY, [RWY_LEN / 2, -0.001, 0]);
-  for (let u = 0.12; u < RWY_LEN - 0.1; u += 0.06) mesh(new T.BoxGeometry(0.03, 0.0008, 0.0009), wht, RWY, [u, 0.0045, 0]);
-  for (const e of [0.012, RWY_LEN - 0.012]) for (let k = -7; k <= 7; k++) if (k) mesh(new T.BoxGeometry(0.03, 0.0008, 0.0018), wht, RWY, [e + (e > 1 ? -0.015 : 0.015), 0.0045, k * 0.0028]);
-  for (const e of [0.3, RWY_LEN - 0.3]) for (const s of [-1, 1]) mesh(new T.BoxGeometry(0.045, 0.0008, 0.006), wht, RWY, [e, 0.0045, s * 0.011]);
-  // Rollweg, Vorfeld, Halle
-  mesh(new T.BoxGeometry(RWY_LEN * 0.8, 0.004, 0.018), asph, RWY, [RWY_LEN / 2, 0.0005, 0.12]);
-  mesh(new T.BoxGeometry(0.4, 0.004, 0.09), mStd('#9aa0a6', { roughness: 0.9 }), RWY, [1.3, 0.0005, 0.19]);
+  // Oberfläche der Piste 0,3 m über der Schwellenhöhe, damit das Flugzeug auf der Piste steht und nicht darin versinkt.
+  // Markierungen nach ICAO Annex 14 vereinfacht: Schwellenbalken, Pistennummer, Mittellinie, Aufsetzzone, Zielpunkt, Randlinien.
+  const Y0 = 0.0003, YM = Y0 + 0.0003;
+  const asph = mStd('#3b4048', { roughness: 0.9, envMapIntensity: 0.2 }), twy = mStd('#4a4f57', { roughness: 0.9, envMapIntensity: 0.2 });
+  const flat = c => { const m = new T.MeshBasicMaterial({ color: c, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); return m; };
+  const wht = flat('#f4f4f4'), yel = flat('#f2c230');
+  const mark = (L, W, u, z, m) => mesh(new T.BoxGeometry(L, 0.0004, W), m || wht, RWY, [u, YM, z]);
+  mesh(new T.BoxGeometry(RWY_LEN, 0.006, 0.045), asph, RWY, [RWY_LEN / 2, Y0 - 0.003, 0]);
+  // Pistenstreifen: gemähtes Gras, dunkel gewählt (nach oben zeigende Flächen werden in der Szene sehr hell)
+  mesh(new T.BoxGeometry(RWY_LEN + 0.12, 0.004, 0.15), mStd('#71845a', { roughness: 1, envMapIntensity: 0.1 }), RWY, [RWY_LEN / 2, Y0 - 0.0006 - 0.002, 0]);
+  for (const end of [0, 1]) {
+    const U = u => end ? RWY_LEN - u : u;                     // Abstand ab der Schwelle (24 bei u = 0, 06 bei u = RWY_LEN)
+    for (let k = -6; k <= 6; k++) if (k) mark(0.03, 0.0018, U(0.021), (k + (k > 0 ? -0.5 : 0.5)) * 0.0034);     // 12 Schwellenbalken
+    // Aufsetzzone (3-3-2-2-1-1 Streifen) und Zielpunkt bei 400 m
+    for (const [u, n] of [[0.15, 3], [0.3, 3], [0.55, 2], [0.7, 2], [0.85, 1], [1.0, 1]]) for (const sd of [-1, 1]) for (let i = 0; i < n; i++) mark(0.0225, 0.0018, U(u), sd * (0.0035 + i * 0.0032));
+    for (const sd of [-1, 1]) mark(0.045, 0.008, U(0.4), sd * 0.0105);
+  }
+  for (let u = 0.1; u < RWY_LEN - 0.1; u += 0.05) mark(0.03, 0.0009, u, 0);               // Mittellinie 30 m Strich, 20 m Lücke
+  for (const sd of [-1, 1]) mark(RWY_LEN - 0.01, 0.0009, RWY_LEN / 2, sd * 0.0215);       // Randlinien
+  // Pistennummern 24 und 06, 9 m hoch, 12 m nach den Schwellenbalken, lesbar aus der Anflugrichtung
+  const num = (txt, u, rot) => { const K = canvasTex(256, 128); K.g.fillStyle = '#fff'; K.g.font = 'bold 120px Arial, Helvetica, sans-serif'; K.g.textAlign = 'center'; K.g.textBaseline = 'middle'; K.g.fillText(txt, 128, 68); K.t.needsUpdate = true;
+    const m = new T.MeshBasicMaterial({ map: K.t, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    const g = new T.PlaneGeometry(0.024, 0.012); g.rotateX(-Math.PI / 2); g.rotateY(rot); const o = mesh(g, m, RWY, [u, YM + 0.0001, 0]); o.renderOrder = 2; return o; };
+  num('24', 0.06, -Math.PI / 2); num('06', RWY_LEN - 0.06, Math.PI / 2);
+  // Parallel-Rollweg mit gelber Mittellinie, Verbindungen zur Piste und zum Vorfeld (sonst wirkt er wie eine zweite Piste)
+  const TZ = 0.12, TU0 = 0.25, TU1 = RWY_LEN - 0.25;
+  mesh(new T.BoxGeometry(TU1 - TU0 + 0.018, 0.004, 0.018), twy, RWY, [(TU0 + TU1) / 2, Y0 - 0.0002 - 0.002, TZ]);
+  mark(TU1 - TU0, 0.0006, (TU0 + TU1) / 2, TZ, yel);
+  for (const u of [TU0, 1.0, 1.8, TU1]) {
+    mesh(new T.BoxGeometry(0.018, 0.004, TZ - 0.0225), twy, RWY, [u, Y0 - 0.0002 - 0.002, (TZ + 0.0225) / 2]);
+    mark(0.0006, TZ - 0.03, u, (TZ + 0.03) / 2, yel);
+    for (let i = 0; i < 4; i++) mark(0.0004, 0.018, u, 0.07 + i * 0.0012, yel);   // Haltelinie vor der Piste
+  }
+  // Vorfeld schliesst an den Rollweg an
+  mesh(new T.BoxGeometry(0.4, 0.004, 0.105), mStd('#727880', { roughness: 0.95, envMapIntensity: 0.1 }), RWY, [1.3, Y0 - 0.0002 - 0.002, 0.1815]);
+  for (const u of [1.2, 1.3, 1.4]) mark(0.0006, 0.05, u, 0.16, yel);
   mesh(new T.BoxGeometry(0.09, 0.022, 0.05), mStd('#d9dde2', { roughness: 0.6 }), RWY, [1.1, 0.011, 0.26]);
   mesh(new T.BoxGeometry(0.06, 0.03, 0.03), mStd('#c4c9cf', { roughness: 0.6 }), RWY, [1.45, 0.015, 0.25]);
   // Abfertigungsgebäude mit Glasfront, Turm, Hallen mit Bogendach, Windsack
@@ -506,11 +533,11 @@ RWY.rotation.y = -Math.atan2(dirT(RWY_TRK).z, dirT(RWY_TRK).x);   // +x des Halt
   mesh(new T.BoxGeometry(0.16, 0.012, 0.03), wallM, RWY, [1.3, 0.006, 0.25]); mesh(new T.BoxGeometry(0.15, 0.006, 0.0012), glass, RWY, [1.3, 0.007, 0.2345]);
   mesh(new T.CylinderGeometry(0.0028, 0.0034, 0.03, 10), wallM, RWY, [1.2, 0.015, 0.215]); mesh(new T.CylinderGeometry(0.0062, 0.005, 0.0055, 8), glass, RWY, [1.2, 0.0325, 0.215]); mesh(new T.CylinderGeometry(0.0068, 0.0068, 0.0012, 8), wallM, RWY, [1.2, 0.0358, 0.215]);
   for (const u of [1.62, 1.72]) { const hg = new T.CylinderGeometry(0.022, 0.022, 0.05, 16, 1, false, 0, Math.PI); hg.rotateX(Math.PI / 2); hg.scale(1, 0.55, 1); mesh(hg, mStd('#b9c0c7', { roughness: 0.5, metalness: 0.3 }), RWY, [u, 0, 0.24]); }
-  mesh(new T.CylinderGeometry(0.0004, 0.0004, 0.008, 4), wallM, RWY, [0.25, 0.004, 0.06]); mesh(new T.ConeGeometry(0.0012, 0.005, 8, 1, true), mStd('#ff7a1a'), RWY, [0.2525, 0.0075, 0.06], [0, 0, Math.PI / 2]);
+  mesh(new T.CylinderGeometry(0.0004, 0.0004, 0.008, 4), wallM, RWY, [0.18, 0.004, 0.06]); mesh(new T.ConeGeometry(0.0012, 0.005, 8, 1, true), mStd('#ff7a1a'), RWY, [0.1825, 0.0075, 0.06], [0, 0, Math.PI / 2]);
   // Anflugbefeuerung: 900 m Mittellinie mit Querbalken, PAPI links
-  const L = new T.MeshBasicMaterial({ color: '#fff7d6' }), geoL = new T.BoxGeometry(0.006, 0.004, 0.006);
-  for (let u = 0.03; u <= 0.9; u += 0.03) for (const k of [-1, 0, 1]) mesh(geoL, L, RWY, [-u, hAt(THR.x - dirT(RWY_TRK).x * u, THR.z - dirT(RWY_TRK).z * u) - THR_FT * FTK + 0.006, k * 0.003]);
-  for (const u of [0.3, 0.6]) for (let k = -5; k <= 5; k++) mesh(geoL, L, RWY, [-u, 0.006, k * 0.004]);
+  const L = new T.MeshBasicMaterial({ color: '#fff7d6' }), geoL = new T.BoxGeometry(0.0035, 0.0012, 0.0035);
+  for (let u = 0.03; u <= 0.9; u += 0.03) for (const k of [-1, 0, 1]) mesh(geoL, L, RWY, [-u, hAt(THR.x - dirT(RWY_TRK).x * u, THR.z - dirT(RWY_TRK).z * u) - THR_FT * FTK + 0.0025, k * 0.0035]);
+  for (const u of [0.3, 0.6]) for (let k = -5; k <= 5; k++) mesh(geoL, L, RWY, [-u, hAt(THR.x - dirT(RWY_TRK).x * u, THR.z - dirT(RWY_TRK).z * u) - THR_FT * FTK + 0.0025, k * 0.0035]);
   const papi = [new T.MeshBasicMaterial({ color: '#ff4040' }), new T.MeshBasicMaterial({ color: '#ffffff' })];
   for (let k = 0; k < 4; k++) mesh(new T.BoxGeometry(0.008, 0.005, 0.006), papi[k < 2 ? 0 : 1], RWY, [0.32, 0.004, -0.04 - k * 0.01]);
 })();
