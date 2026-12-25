@@ -265,6 +265,7 @@ body[data-mode="sys"] .rpback { display: block; }
 #pofHud .st .ser { border-color: #f18a59; background: rgba(241, 138, 89, .16); } #pofHud .st .ser b { background: #f18a59; }
 #pofHud .st .crit { border-color: #dc3c3d; background: rgba(220, 60, 61, .22); } #pofHud .st .crit b { background: #dc3c3d; color: #fff; }
 #pofHud .st .info { border-color: #3a4a5a; background: rgba(140, 156, 171, .1); text-transform: none; letter-spacing: .01em; font-weight: 500; } #pofHud .st .info b { background: #8c9cab; font-style: italic; }
+@media (max-width: 820px) { #pofHud { left: 8px; top: 8px; right: 8px; max-width: none; padding: 5px 9px 6px; } #pofHud dl { gap: 1px 8px; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: space-between; } #pofHud dl div { gap: 0; } #pofHud dt { font-size: 9.5px; } #pofHud dd { font-size: 12px; } #pofHud .st { margin-top: 4px; gap: 3px; max-width: none; } #pofHud .st span { font-size: 10px; padding: 2px 5px 2px 3px; } }   /* Handy: Werte klein, das Flugzeug bleibt sichtbar (Bug-Check 25.12.2026) */
 #pofBar { grid-area: stage; align-self: end; justify-self: center; z-index: 5; margin: 0 12px 12px; flex-wrap: wrap; justify-content: center; gap: 6px 8px; max-width: calc(100% - 24px); }
 .tg { display: flex; flex-wrap: wrap; gap: 5px; }
 .tog.small { min-height: 24px; padding: 2px 8px; font-size: 12px; }
