@@ -44,6 +44,8 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
 .ar-tab:hover{color:var(--ar-text)}
 .ar-tab[aria-selected=true]{color:var(--ar-primary);border-bottom-color:var(--ar-primary)}
 .ar-tab[hidden]{display:none}
+/* Sechs Reiter passen am Computer nur mit engerem Abstand in das 420 px breite Panel (sonst fehlt der letzte) */
+@media (min-width:821px){.ar-tabs:has(>.ar-tab:nth-of-type(6)){gap:11px}}
 .ar-panel{flex:1;min-height:0;overflow-y:auto;padding:18px 20px 32px}
 .ar-panel[hidden]{display:none}
 /* Ansichten unten links im Bild */
@@ -962,10 +964,13 @@ window.ArLesen = (function () {
     t = t.replace(/(\d)[ ’'](?=\d{3}(?!\d))/g, '$1').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/₀/g, '0').replace(/₁/g, '1').replace(/₂/g, '2').replace(/₃/g, '3');
     t = t.replace(/(\d) ?([⁻]?)([⁴⁵⁶⁷⁸⁹])/g, function (_, z, m, h) { return z + ' to the power of ' + (m ? 'minus ' : '') + '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(h); }).replace(/⅓/g, 'a third').replace(/⅔/g, 'two thirds').replace(/η/g, ' eta ');
     t = t.replace(/\bFL ?(\d{2,3})\b/g, function (_, d) { return 'flight level ' + d.split('').join(' '); });
-    // Pistennummern ohne das Wort «runway»: «09/27» (Gegenrichtung = 18 Unterschied) und «06L»
+    // Pistennummern, Ziffer für Ziffer: «09/27» (Gegenrichtung = 18 Unterschied), «runway 28», «runways 14, 28 and 16», «06L», «27R». «14C» nur, wenn es um Pisten geht (sonst Sitz, Zone …). Türen: «door 1L»
     t = t.replace(/\b(\d\d)([LRC]?)\/(\d\d)([LRC]?)(?![\d/])/g, function (alles, a, x, b, y) { return +a && +b && Math.abs(a - b) === 18 && Math.max(a, b) <= 36 ? a.split('').join(' ') + PISTE[x] + ', ' + b.split('').join(' ') + PISTE[y] : alles; });
-    t = t.replace(/(^|[\s(,])(0[1-9]|[12]\d|3[0-6])([LR])\b/g, function (_, v, d, s) { return v + d.split('').join(' ') + PISTE[s]; });
-    t = t.replace(/\b(runway|rwy) (\d\d?)([LRC]?)\b/gi, function (_, r, d, s) { return 'runway ' + d.split('').join(' ') + ({ L: ' left', R: ' right', C: ' centre' }[s] || ''); }).replace(/\b(\d{3})\.(\d{1,3}) ?MHz/g, '$1 decimal $2 megahertz');
+    var zf = function (d, s) { return d.split('').join(' ') + PISTE[s || '']; }, piste = /\b(runways?|rwys?|parallels?)\b/i.test(t);
+    t = t.replace(new RegExp('\\b(runway|rwy)(s?) ((?:0?[1-9]|[12]\\d|3[0-6])[LRC]?(?:(?:, | and | or |, and |\\/)(?:0[1-9]|[12]\\d|3[0-6])[LRC]?(?!\\d|\\.\\d))*)(?![A-Za-z\\d]|[.,]\\d| ?(?:' + EINHEIT + '|%|°)(?![A-Za-z]))', 'gi'), function (_, r, mz, l) { return 'runway' + mz.toLowerCase() + ' ' + l.replace(/(\d\d?)([LRC]?)/gi, function (_, d, s) { return zf(d, s.toUpperCase()); }).replace(/\//g, ', '); });
+    t = t.replace(/(^|[\s(,/])(0[1-9]|[12]\d|3[0-6])([LRC])(?![A-Za-z\d-])/g, function (alles, v, d, s, pos, ganz) { return s === 'C' && (/\b(seat|row|zone|passenger|in) ?$/i.test(ganz.slice(0, pos)) || !(piste || (alles === ganz && /runway/i.test(document.title)) || new RegExp('\\b' + d + '[LR]\\b').test(ganz) || new RegExp('\\b' + zf(d) + ' (left|right)').test(ganz))) ? alles : (v === '/' ? ', ' : v) + zf(d, s); });
+    if (/\b(doors?|stairs|catering)\b/i.test(t)) t = t.replace(/(^|[\s(,/])([1-5])([LR])\b/g, function (_, v, d, s) { return (v === '/' ? ', ' : v) + d + PISTE[s]; });
+    t = t.replace(/\b(\d{3})\.(\d{1,3}) ?MHz/g, '$1 decimal $2 megahertz');
     t = t.replace(/ft\/min\b|\bfpm\b/g, 'feet per minute').replace(/\bft\/s\b/g, 'feet per second').replace(/\bm\/s²/g, 'metres per second squared').replace(/\bm\/s\b/g, 'metres per second').replace(/\bkm\/h\b/g, 'kilometres per hour').replace(/\bkm\/s\b/g, 'kilometres per second').replace(/€\/t\b/g, 'euros per tonne').replace(/kg\/m³/g, 'kilograms per cubic metre').replace(/kg\/m²/g, 'kilograms per square metre').replace(/\bg\/kg\b/g, 'grams per kilogram').replace(/\b(kg|t|l|lb)\/h\b/g, function (_, u) { return ZAHL[u][1] + ' per hour'; }).replace(/°\/s\b/g, ' degrees per second').replace(/°C\/(\d)/g, ' degrees Celsius per $1').replace(/\/min\b/g, ' per minute').replace(/\bm²/g, 'square metres').replace(/\bm³/g, 'cubic metres');
     t = t.replace(new RegExp('(\\d|½|¼|¾)( ?)(' + EINHEIT + ')(?![A-Za-z0-9µ²³])', 'g'), function (alles, z, l, u, pos, ganz) { if (!l && /^(m|t|s|h|l|L|V)$/.test(u) && /[A-Za-z-]\d*$/.test(ganz.slice(Math.max(0, pos - 6), pos + 1).replace(/\d+$/, ''))) return alles; return z + ' ' + ZAHL[u][/(^|[^\d.,])$/.test(ganz.slice(Math.max(0, pos - 1), pos)) && z === '1' ? 0 : 1]; });
     t = t.replace(/ ?°C\b/g, ' degrees Celsius').replace(/ ?°F\b/g, ' degrees Fahrenheit').replace(/(\d) ?°([NSEW])\b/g, function (_, z, r) { return z + ' degrees ' + { N: 'north', S: 'south', E: 'east', W: 'west' }[r]; }).replace(/ ?°/g, ' degrees').replace(/(^|[^\d])1 degrees/g, '$11 degree');
@@ -4942,7 +4947,7 @@ const LESSONS = [
     q: { q: 'A supersonic aircraft is exactly overhead in level flight. The observer on the ground hears…', a: ['nothing yet', 'the boom at this moment', 'the boom and then the engine from the front', 'the engine only'], c: 0, why: 'The observer is still outside the cone. The boom comes many seconds later.' } },
   { t: 'Two bangs: the N-wave', s: 'Pressure at the ground', set: { place: 'gnd', view: 'house', ac: 'conc', M: 2, ft: 52, t: 215 }, labels: ['A'],
     b: `<p>The air pressure at house A <b>jumps up</b>, falls <b>below normal</b> and <b>jumps back</b>. Drawn over time it looks like the letter <b>N</b>.</p><ul><li>See the small chart in the picture.</li><li>First jump: the <b>bow shock</b>. Second jump: the <b>tail shock</b>.</li><li>The ear hears each jump as a bang. So a big aircraft gives a <b>double boom</b>.</li><li>Time between them now: <b><span data-v="dt"></span></b>.</li></ul>`,
-    acts: [['set:ac=conc;M=2;ft=52', 'Concorde'], ['set:ac=fa18;M=1.4;ft=36', 'F/A-18C']],
+    acts: [['set:ac=conc;M=2;ft=52', 'Concorde'], ['set:ac=fa18;M=1.4;ft=36', 'F/A-18C'], ['view:all', 'Whole picture']],
     x: 'Far from the aircraft the pressure pattern is an N-wave: bow shock, expansion, tail shock. Fighter about 0.1 s, large aircraft 0.3 s and more.',
     q: { q: 'Why does a large supersonic aircraft often cause two bangs?', a: ['The bow shock and the tail shock arrive one after the other', 'It has two engines on each side', 'The boom is reflected by the clouds', 'It passes Mach 1 twice'], c: 0, why: 'Two pressure jumps, one at each end of the N-wave.' } },
   { t: 'How strong is a boom?', s: 'Overpressure in psf', set: { place: 'gnd', view: 'all', ac: 'conc', M: 2, ft: 52, t: 215 }, labels: ['A', 'Boom carpet'],
@@ -4973,7 +4978,7 @@ const LESSONS = [
     q: { q: 'A supersonic aircraft climbs at constant Mach number. The boom on the ground becomes…', a: ['weaker and the carpet wider', 'stronger and the carpet wider', 'weaker and the carpet narrower', 'stronger and the carpet narrower'], c: 0, why: 'The sound travels further: it loses strength and spreads over a wider strip.' } },
   { t: 'Size and weight', s: 'Concorde and F/A-18C', set: { place: 'gnd', view: 'rear', ac: 'conc', M: 1.7, ft: 48, t: 280 }, labels: ['A', 'Boom carpet'],
     b: `<p>Same height, same Mach number, two aircraft. The larger and heavier one pushes more air aside.</p><ul><li>Overpressure now: <b><span data-v="psf"></span></b>. Duration: <b><span data-v="dt"></span></b>.</li><li>A <b>long</b> aircraft gives a <b>long</b> N-wave.</li><li>Mach number itself has a small effect above about Mach 1.3.</li></ul>`,
-    acts: [['set:ac=conc;M=1.7;ft=48', 'Concorde'], ['set:ac=fa18;M=1.7;ft=48', 'F/A-18C']],
+    acts: [['set:ac=conc;M=1.7;ft=48', 'Concorde'], ['set:ac=fa18;M=1.7;ft=48', 'F/A-18C'], ['view:side', 'From the side']],
     x: 'The boom depends on weight, size and shape of the aircraft, on altitude, attitude, flight path and the atmosphere. Lift also causes shock waves.',
     q: { q: 'Which change makes the sonic boom on the ground weaker?', a: ['Lower aircraft weight', 'Lower altitude', 'A shorter and thicker aircraft', 'A dive towards the observer'], c: 0, why: 'Less weight needs less lift, so the shock waves are weaker.' } },
   { t: 'Focus boom', s: 'Acceleration through Mach 1', set: { place: 'gnd', view: 'side', ac: 'fa18', M: 1.5, ft: 36, kind: 'acc', t: 130, rays: true, cone: false }, labels: ['Focus line', 'A', 'B'],
