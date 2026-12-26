@@ -951,7 +951,7 @@ window.Rahmen = (function () {
       clearMarks();
       var ev = (items[k].acts || []).filter(function (a) { return /^t:/.test(a[0]); }).map(function (a) { return [+a[0].slice(2), a[1]]; }).sort(function (a, b) { return a[0] - b[0]; });
       var sl = document.getElementById('tSl'), tb = document.getElementById('timebar');
-      if (!ev.length || !sl || !tb || tb.hidden || !tb.offsetWidth) return;
+      if (!ev.length || !sl || !tb || tb.hidden || !tb.offsetWidth || !sl.offsetWidth) return;
       var min = +sl.min || 0, max = +sl.max || 0; if (max <= min) return;
       var rs = sl.getBoundingClientRect(), rb = tb.getBoundingClientRect(), th = 8, rows = [];
       ev.forEach(function (e) {
