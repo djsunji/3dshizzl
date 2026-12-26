@@ -1000,7 +1000,7 @@ window.Rahmen = (function () {
       var min = +sl.min || 0, max = +sl.max || 0; if (max <= min) return;
       var rs = sl.getBoundingClientRect(), rb = tb.getBoundingClientRect(), th = 8, rows = [];
       ev.forEach(function (e) {
-        if (e[0] < min || e[0] > max) return;
+        if (!(e[0] >= min && e[0] <= max)) return;   // auch NaN: Knöpfe wie «t:first»
         var x = rs.left - rb.left + th + (rs.width - 2 * th) * (e[0] - min) / (max - min);
         var t = document.createElement('i'); t.className = 'rl-mk'; t.style.left = x + 'px'; tb.appendChild(t); mk.push(t);
         var lb = document.createElement('span'); lb.className = 'rl-ml'; lb.textContent = e[1]; lb.style.left = x + 'px'; tb.appendChild(lb); mk.push(lb);
