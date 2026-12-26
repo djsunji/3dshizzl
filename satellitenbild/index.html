@@ -44,6 +44,8 @@ body.ar-body{background:var(--ar-bg);color:var(--ar-text);font:15px/1.5 var(--ar
 .ar-tab:hover{color:var(--ar-text)}
 .ar-tab[aria-selected=true]{color:var(--ar-primary);border-bottom-color:var(--ar-primary)}
 .ar-tab[hidden]{display:none}
+/* Sechs Reiter passen am Computer nur mit engerem Abstand in das 420 px breite Panel (sonst fehlt der letzte) */
+@media (min-width:821px){.ar-tabs:has(>.ar-tab:nth-of-type(6)){gap:11px}}
 .ar-panel{flex:1;min-height:0;overflow-y:auto;padding:18px 20px 32px}
 .ar-panel[hidden]{display:none}
 /* Ansichten unten links im Bild */
@@ -526,6 +528,7 @@ input[type=range].red::-moz-range-thumb{background:#d6362c}
 #qBox button.bad{border-color:var(--ar-bad);background:var(--ar-bad-bg)}
 #qBox .qwhy{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;background:var(--ar-bg)}
 #qBox .qwhy.ok b{color:var(--ar-good)}#qBox .qwhy.bad b{color:var(--ar-bad)}
+@media (max-width:820px){.ar-stage #chanSeg{top:auto;bottom:60px}.ar-stage #hud{width:152px;padding:5px 7px;font-size:10px}.ar-stage #hud *{font-size:10px}}
 </style>
 </head>
 <body class="ar-body">
